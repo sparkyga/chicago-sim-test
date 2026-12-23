@@ -34,6 +34,8 @@ chunk loading over a 5.7 km crossing, all four map edges). All passed.
 
 ## Stage 2: heights, terrain and lake
 
+Working copy: commit `3b2c8ae`.
+
 Built: ground heights from the USGS terrain model, building heights and roof shapes from LiDAR (49,338 of
 52,209 buildings), 163 raised decks (road bridges, expressway ramps, footbridges, L platforms), 82 km of
 rail with L structure, 129,000 trees from LiDAR, 38,000 parked cars, street lamps, signals, stop signs,
@@ -58,3 +60,21 @@ Wrong or approximate:
 Tested: 5 data checks (now with terrain edges matching between chunks), 11 walking checks and 7 terrain checks
 (walks over the river on the North Avenue bridge, 58 railings hold, stands on the L, wades and swims from
 North Avenue Beach, stands on 251 roofs). All passed.
+
+## Stage 3: bike, jetpack and boat
+
+Working copy: commit `85b09ad`.
+
+Built: bike, jetpack and motorboat to call up anywhere they fit, ten more vehicles that XP unlocks and a hidden one, a person to
+play as, first and third person view, a ceiling of 320 m (1,050 ft) for everything that flies.
+
+Wrong or approximate:
+
+- Vehicles follow simple rules, not real physics. They do not tip over, take damage or run out of fuel.
+- The ceiling is a game rule. The tallest building on the map reaches 249 m.
+- One personal vehicle at a time. Calling another one, a teleport, or walking 180 m away removes the old one.
+- Boats can beach anywhere the water ends. Docks have no moorings.
+- Cars, the bus and the helicopter treat fences and railings as walls, and drive through hedges and small signs.
+
+Tested: 21 riding checks (getting on and off, height limit, no boats on land, no bikes on water, driving at walls,
+nothing left behind after a teleport). All passed.
