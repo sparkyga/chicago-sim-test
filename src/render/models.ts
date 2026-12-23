@@ -33,7 +33,7 @@ export function treeGeometry(detail: 0 | 1) {
     }
   };
   trunk(detail ? 6 : 4);
-  if (detail) { blob(0, 0.66, 0, 0.8, 0.33, 1, 1); blob(0.38, 0.52, 0.22, 0.56, 0.2, 1, 4); blob(-0.4, 0.56, 0.1, 0.55, 0.21, 0, 7); blob(0.02, 0.5, -0.45, 0.55, 0.19, 0, 9); } else blob(0, 0.63, 0, 0.98, 0.36, 0, 1);
+  if (detail) { blob(0, 0.66, 0, 0.8, 0.33, 1, 1); blob(0.38, 0.52, 0.22, 0.56, 0.2, 1, 4); blob(-0.4, 0.56, 0.1, 0.55, 0.21, 1, 7); blob(0.02, 0.5, -0.45, 0.55, 0.19, 1, 9); } else blob(0, 0.63, 0, 0.98, 0.36, 0, 1);
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));

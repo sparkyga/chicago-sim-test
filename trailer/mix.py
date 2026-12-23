@@ -2,8 +2,9 @@
 
     .venv/bin/python trailer/mix.py [--music out/music.wav] [--cut cut.json] [--shots out] [--out out/track.wav] [--loud -14]
 
-The cut is a list of { "shot": id, "start": seconds in the film, "seconds": n }. Three more are possible: "gain": 1.5 makes
-the game louder in this shot, "from": 0.5 leaves out the beginning of the shot, "dip": 3 lowers the music by 3 dB for all of it.
+The cut is a list of { "shot": id, "start": seconds in the film, "seconds": n }. Four more are possible: "gain": 1.5 makes
+the game louder in this shot, "from": 0.5 leaves out the beginning of the shot, "dip": 3 lowers the music by 3 dB for all of
+it, and "tail": 0.8 lets its sound ring on over the next shot for so many seconds (one at most).
 
 The music stays in front. Quiet shots are brought up and loud ones held, half of the way. When something happens in the game
 (a bat, a splash, a bleat) the music steps back by itself, by 4.5 dB at most. Then everything goes to -14 LUFS, with true
@@ -23,7 +24,7 @@ from scipy.signal import lfilter
 from music import SR, band, db, limit, soft, write
 
 HERE = Path(__file__).resolve().parent
-IN, OUT = 0.03, 0.06  # seconds a shot fades in after its cut, and out after the next one
+IN, OUT = 0.03, 0.06  # seconds in which a shot fades in after its cut, and out after the next one
 STEP = 480  # loudness is followed in steps of 10 ms
 DIP = {"platform": 3, "ride": 1.5}  # trains have something to say for as long as one sees them, in dB. "dip" in the cut comes first
 
@@ -81,18 +82,21 @@ def place(cut, shots, music):
         want = -19 + 0.45 * (top + 22)
         if loud[min(len(loud) - 1, i // STEP + int(l.argmax()))] < -45:
             want += 5  # nobody else is playing
-        g = db(min(14, want - top)) * c.get("gain", 1) if top > -65 else 0
-        m = min(x.shape[1], k + int(OUT * SR), game.shape[1] - i)
-        y = band(x[:, :m], 80) * g
-        game[:, i:i + m] += (y * soft(m, IN, OUT)).astype(np.float32)
         dips[i // STEP:(i + k) // STEP] = c.get("dip", DIP.get(c["shot"], 0))
-        notes.append((c, top + 20 * np.log10(max(g, 1e-6)), f"{20 * np.log10(max(g, 1e-6)):+.1f} dB" + (", OLDER THAN ITS sound.json" if old else "")))
+        if top < -65:
+            notes.append((c, None, "nothing to hear"))
+            continue
+        g, tail = db(min(14, want - top)) * c.get("gain", 1), c.get("tail", OUT)
+        m = min(x.shape[1], k + int(tail * SR), game.shape[1] - i)
+        game[:, i:i + m] += (band(x[:, :m], 80) * g * soft(m, IN, tail)).astype(np.float32)
+        notes.append((c, top, f"{20 * np.log10(g):+.1f} dB" + (", OLDER THAN ITS sound.json" if old else "")))
     return game, dips, notes
 
 
 def room(game, music, dips):
-    """How far the music steps back, in dB every 10 ms: `dips`, or more when something happens. The game begins to count 12 dB below the music and has all its room at 4 dB below.
-    What is quiet by itself, such as waves, never counts, and what goes on for a while, such as an engine, counts for a third."""
+    """How far the music steps back, in dB every 10 ms: `dips`, or more when something happens. The game begins to count when it
+    is 12 dB below the music and has all its room at 4 dB below. What is quiet by itself, such as waves, never counts, and what
+    goes on for a while, such as an engine, counts for a third."""
     l = follow(game, 0.1)
     new = np.clip((l - follow(game, 2.0) - 2) / 5, 0, 1)
     d = np.clip((l - np.maximum(follow(music, 0.4), -45) + 12) / 8, 0, 1) * np.clip((l + 29) / 5, 0, 1) * (0.33 + 0.67 * new) * 4.5
@@ -129,9 +133,9 @@ def main():
     write(o.out, y)
     back, lm = follow(music, 0.4), follow(game, 0.1)
     print("  from  shot       game  music  the music steps back")
-    for c, l, note in notes:
+    for c, top, note in notes:
         a, b = int(c["start"] * SR / STEP) + 12, int((c["start"] + c["seconds"]) * SR / STEP)
-        print(f"{c['start']:6.1f}  {c['shot']:<9}" + (f"{lm[a:b].max():6.1f} {back[a:b].max():6.1f}  {d[a:b].max():4.1f} dB   level {note}" if l is not None else f"     -        {note}"))
+        print(f"{c['start']:6.1f}  {c['shot']:<9}" + (f"{lm[a:b].max():6.1f} {back[a:b].max():6.1f}  {d[a:b].max():4.1f} dB   level {note}" if top is not None else f"     -        {note}"))
     i, r, pk = meter(o.out)
     print(f"{o.out}: {n / SR:.3f} s, {i:.1f} LUFS, range {r:.1f} LU, true peak {pk:.1f} dB, held back at most {-20 * np.log10(held.min()):.1f} dB")
 

@@ -93,12 +93,13 @@ module.exports = [
       const M = sim.game.sites.live.get('courts:35').root.children, H = (this.H = M.find((m) => m.userData.hoops).userData.hoops), Y = M.find((m) => m.userData.yard).userData.yard, h = (this.h = Y.courts[0].hoops[1]), d = 5, s = 0.9;
       H.pick(Y, 0); sim.advance(0.5, 1 / 30);
       const x = h.x + h.dx * d - h.dz * s, z = h.z + h.dz * d + h.dx * s;
-      this.cues = Y.cues.mesh; P.x = x; P.z = z; P.yaw = H.face = Math.atan2(x - h.x, z - h.z); P.pitch = 0; P.vx = P.vz = 0; this.aim(); sim.advance(1.2, 1 / 30); P.yaw = Math.atan2(P.x - h.x, P.z - h.z); this.aim();
+      this.cues = Y.cues.mesh; P.x = x; P.z = z; P.yaw = H.face = Math.atan2(x - h.x, z - h.z); P.pitch = 0; P.vx = P.vz = 0; this.aim(); sim.advance(1.2, 1 / 30); P.yaw = Math.atan2(P.x - h.x, P.z - h.z);
+      R.keys('Space'); for (let i = 0; i < 12; i++) { this.aim(); sim.advance(1 / 30, 1 / 30); } this.aim(); // the ball goes through the net at a second and a half
     },
     /** The game aims from the eye of the camera, so for that moment it goes behind the player, as it is when one plays. */
     aim() { const P = sim.player, h = this.h; sim.stage.camera.position.set(P.x + (P.x - h.x) * 0.6, P.y + 2, P.z + (P.z - h.z) * 0.6); },
     frame() { if (!this.shot) R.keys('Space'); if (this.H.state === 'load' && this.H.t >= 0.65) { this.shot = true; R.keys(); } this.aim(); }, // let go at the top of the jump
-    camera(t) { const h = this.h, f = h.y - 3.05, [a, b, y, c, d, e] = this.way([[0, 3.0, -6.7, 1.1, 2.5, 0, 2.02], [2, 2.75, -6.45, 1.1, 2.4, 0, 2.02]], t), at = (u, v) => [h.x + h.dx * u - h.dz * v, h.z + h.dz * u + h.dx * v], p = at(a, b), q = at(c, d); this.cues.visible = false; R.look([p[0], f + y, p[1]], [q[0], f + e, q[1]], 44); },
+    camera(t) { const h = this.h, f = h.y - 3.05, [a, b, y, c, d, e] = this.way([[0, 3.0, -6.8, 1.1, 2.55, 0, 2.16], [2, 2.75, -6.5, 1.1, 2.45, 0, 2.16]], t), at = (u, v) => [h.x + h.dx * u - h.dz * v, h.z + h.dz * u + h.dx * v], p = at(a, b), q = at(c, d); this.cues.visible = false; R.look([p[0], f + y, p[1]], [q[0], f + e, q[1]], 40); },
   },
   {
     id: 'tennis', seconds: 2, way, dice, date: '2026-06-20T19:10:00-05:00', caption: { text: 'Tennis', from: 0.15 },
