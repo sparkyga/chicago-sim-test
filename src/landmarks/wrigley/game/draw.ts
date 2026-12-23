@@ -125,7 +125,8 @@ export class Words {
   private list: { e: HTMLElement; x: number; y: number; z: number; t: number; big?: boolean }[] = [];
   private v = new THREE.Vector3();
   constructor(private g: Game, n = 3) { for (let i = 0; i < n; i++) { const e = el('div'); e.style.cssText = MARK; e.hidden = true; g.hud.root.append(e); this.list.push({ e, x: 0, y: 0, z: 0, t: 0 }); } }
-  /** `slot` 0 is the timing of a swing, 1 the length of a hit, 2 the aim. Big ones stand below their place, clear of the announcement above. */
+  /** `slot` 0 is the timing of a swing, 1 the length of a hit, 2 the aim. Big ones stand below their place, clear of the announcement above.
+   *  Without an x they stand in the middle of the screen, `y` of the way down. */
   say(slot: number, t: string, x: number, y: number, z: number, seconds: number, big = false) {
     const w = this.list[slot];
     text(w.e, t); w.e.style.fontSize = big ? '46px' : slot === 2 ? '21px' : '30px';
@@ -137,7 +138,9 @@ export class Words {
     for (const w of this.list) {
       if (w.t <= 0) { if (!w.e.hidden) w.e.hidden = true; continue; }
       w.t -= dt;
-      const v = this.v.set(w.x, w.y, w.z).project(this.g.stage.camera), show = w.t > 0 && v.z < 1 && !off;
+      const v = this.v.set(w.x, w.y, w.z).project(this.g.stage.camera);
+      if (Number.isNaN(w.x)) v.set(0, 1 - 2 * w.y, 0);
+      const show = w.t > 0 && v.z < 1 && !off;
       w.e.hidden = !show;
       if (!show) continue;
       // Never over the edge of a small screen.
