@@ -345,7 +345,4 @@ export class Angler {
   private about(f: Fish) { f.dir = -f.dir as 1 | -1; f.turn = 1.5 + 2 * this.o.rnd(); this.cues.push('turn'); }
 
   private lose(why: 'snap' | 'free') { this.fish = null; this.tension = this.strain = this.slack = 0; this.reeling = false; this.dip = 0; this.cues.push(why); this.go('back'); }
-
-  /** Let everything go. */
-  stop() { this.fish = null; this.plan = null; this.tension = this.strain = this.slack = 0; this.reeling = false; this.dip = 0; this.go('ready'); }
 }

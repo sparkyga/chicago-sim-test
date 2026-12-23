@@ -33,7 +33,7 @@ for (const [name, want, yaw, x0, z0, x1, z1] of [
     if (label() !== 'Fish here') { missed.push(`${P.x.toFixed(0)}, ${P.z.toFixed(0)} facing ${a.toFixed(2)}: ${label() || 'nothing'}`); continue; }
     offers++;
     s.tap('KeyE'); s.run(0.3);
-    if (F.water === want) right++; else missed.push(`${P.x.toFixed(0)}, ${P.z.toFixed(0)} is ${F.water}`);
+    if (F.water === want && game.act.note.includes(want) && F.span) right++; else missed.push(`${P.x.toFixed(0)}, ${P.z.toFixed(0)} is ${F.water}, says ${game.act.note}`);
     if (A()) s.tap('KeyE');
   }
   t.ok(walks > 5 && offers >= walks - 1 && right === offers, `${name}: ${offers} of ${walks} walks to the water end with an offer, all of them ${want}${missed.length ? ` (${missed.join('; ')})` : ''}`);

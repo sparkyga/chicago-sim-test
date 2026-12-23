@@ -59,6 +59,8 @@ class Fishing {
   private hop: { t: number; h: number } | null = null;
   // Waiting for the player to stand still.
   private still = 0; private look = 0; private found: Water | null = null;
+  /** How far to turn, when the open water is a little to one side. */
+  private lead = 0;
   // The cast: direction, height of the water, stretch of water ahead, and what kind it is.
   private aim = 0; private sea = 0; private span: [number, number] | null = null; private water: Water = 'lake'; private spanT = 0; private spanYaw = 9;
   private face = 0; private env!: Env; private envT = 0;
@@ -101,7 +103,11 @@ class Fishing {
     const idle = !g.act && !g.tutorial.running && g.settled && g.input.active && !g.emote && !g.wheel.on && (v ? hypot(v.vx, v.vz) < 0.4 : G.walking && P.grounded && !P.swimming && hypot(P.vx, P.vz) < 0.15);
     if (!idle) { this.still = 0; this.look = 0; this.found = null; return; }
     if ((this.still += dt) < 1) return;
-    if ((this.look -= dt) <= 0) { this.look = 0.25; const s = this.stretch(P.yaw, 12); this.found = s && waterAt(g.world, P.x - sin(P.yaw) * (s[0] + 1), P.z - cos(P.yaw) * (s[0] + 1)); }
+    if ((this.look -= dt) <= 0) {
+      this.look = 0.25; this.found = null;
+      // Straight ahead first, then past whatever is in the way: a moored boat, a post, the end of a dock.
+      for (this.lead of [0, 0.22, -0.22, 0.45, -0.45]) { const w = P.yaw + this.lead, s = this.stretch(w, 12); if (s && (this.found = waterAt(g.world, P.x - sin(w) * (s[0] + 1), P.z - cos(w) * (s[0] + 1)))) break; }
+    }
     // Far away on paper, so that anything else within reach wins.
     if (this.found) g.prompts.offer({ label: 'Fish here', dist: 99, act: () => this.begin(), ...(v ? { key: 'KeyC', keyName: 'C' } : {}) });
   }
@@ -207,12 +213,12 @@ class Fishing {
   private survey(now = false) {
     const { g } = this, P = g.player, p = this.angler!.phase;
     if (p === 'ready' || p === 'load') {
-      this.aim = P.yaw;
-      if (now || abs(turnTo(this.spanYaw, P.yaw)) > 0.02 || this.spanT <= 0) {
-        this.spanYaw = P.yaw; this.spanT = 0.3;
-        const s = this.stretch(P.yaw, rod(this.log.rod).cast), w = s && waterAt(g.world, ...this.place(s[0] + 1, 0));
+      const to = this.aim = P.yaw + this.lead;
+      if (now || abs(turnTo(this.spanYaw, to)) > 0.02 || this.spanT <= 0) {
+        this.spanYaw = to; this.spanT = 0.3;
+        const s = this.stretch(to, rod(this.log.rod).cast), w = s && waterAt(g.world, ...this.place(s[0] + 1, 0));
         this.span = w ? s : null;
-        if (w && s) { if (w !== this.water) this.envT = 0; this.water = w; this.sea = g.world.surface(...this.place(s[0] + 1, 0)).y; }
+        if (w && s) { this.sea = g.world.surface(...this.place(s[0] + 1, 0)).y; if (w !== this.water) { this.water = w; this.envT = 0; this.keys(); } }
       }
     }
     if (now || this.envT <= 0) { this.envT = 1; this.env = outside(g, this.water); }
@@ -264,6 +270,7 @@ class Fishing {
   private steer(dt: number, a: Angler) {
     const P = this.g.player, moved = abs(turnTo(this.yaw0, P.yaw)) > 1e-5 || abs(P.pitch - this.pitch0) > 1e-5;
     this.calm = moved ? 0 : this.calm + dt;
+    if (this.lead) { const k = Math.sign(this.lead) * min(abs(this.lead), 1.5 * dt); P.yaw += k; this.lead -= k; }
     const [, y] = this.base(), down = (d: number) => clamp(-Math.atan2(y + 1.9 - this.sea, d + 3) + 0.07, -0.55, 0.05);
     if (a.phase === 'fight' && this.calm > 0.45) { const k = 1 - exp(-2.4 * dt); P.yaw += turnTo(P.yaw, this.aim - a.side * 0.75) * k; P.pitch += (down(a.dist) - P.pitch) * k * 0.7; } else if (a.phase === 'land' && this.calm > 0.3) P.pitch += ((this.first ? (this.lone ? -0.42 : -0.58) : innerHeight > innerWidth ? -0.36 : -0.2) - P.pitch) * (1 - exp(-4 * dt)); else if (this.age < 1.4 && this.calm > 0.1) P.pitch += (down(11) - P.pitch) * (1 - exp(-3.5 * dt));
     this.yaw0 = P.yaw; this.pitch0 = P.pitch;

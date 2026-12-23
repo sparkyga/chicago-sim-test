@@ -1,4 +1,4 @@
-import { ALL, GOLDEN, JUNK, KINDS, TASTE, WATERS, HOURS, type Hour, type Junk, type Kind, type Rod, type Taste, type Water } from './kinds';
+import { GOLDEN, JUNK, KINDS, TASTE, WATERS, HOURS, type Hour, type Junk, type Kind, type Rod, type Taste, type Water } from './kinds';
 
 /** Everything outside that decides what bites. */
 export interface Env {
@@ -94,5 +94,3 @@ export function worth(c: Catch, first: boolean) {
   if (q === GOLDEN) return first ? q.xp : 250;
   return Math.max(1, Math.round(q.xp * clamp((c.len / q.len[1]) ** 1.2, 0.8, 1.4))) * (first ? 3 : 1);
 }
-
-export const count = (past: Past) => ALL.filter((q) => past.kinds[q.id]).length;
