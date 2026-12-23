@@ -24,15 +24,20 @@ const { devices } = require('playwright');
       Object.assign(window, { plan, stance });
       await sim.teleport(...plan.fromHome(-1.3, 1.3), plan.YAW_OUT); sim.advance(0.5); sim.hud.tick(20); sim.hud.tick(20);
       window.B = sim.stage.scene.children.find((c) => c.name === 'ballgame').userData.batting;
+      /** A place at the plate on the screen, in pixels: metres toward the pitcher, to the right, up. */
+      window.spot = (f, x, y) => { const [X, Z] = plan.fromHome(f, x), C = sim.stage.camera, v = C.position.clone().set(X, plan.fieldY(X, Z) + y, Z).project(C); return [((v.x + 1) * innerWidth) / 2, ((1 - v.y) * innerHeight) / 2]; };
     });
     const label = await run(() => document.querySelector('.prompt')?.textContent);
     await tap('.prompt'); await adv(1.3);
-    let r = await run(() => ({ act: sim.game.act?.title, keys: [...document.querySelectorAll('.pads button')].map((e) => e.textContent.trim()), said: said() }));
+    // The line that says what to do does not lie on the ring it is about.
+    let r = await run(() => { sim.draw(); const n = document.querySelector('.notes .note').getBoundingClientRect(), [x, y] = spot(0.75, 0, 0.85), R = Math.abs(spot(0.75, 0, 0.6)[1] - y); return { text: document.querySelector('.notes').textContent, ring: y + R, note: n.top, clear: y + R < n.top || y - R > n.bottom || x + R < n.left || x - R > n.right }; });
+    t.ok(r.clear, `${side}: "${r.text}" begins at ${r.note.toFixed(0)}, below the ring, which ends at ${r.ring.toFixed(0)}`);
+    r = await run(() => ({ act: sim.game.act?.title, keys: [...document.querySelectorAll('.pads button')].map((e) => e.textContent.trim()), said: said() }));
     t.ok(/Step up/.test(label) && r.act === 'Batting practice' && r.keys.join() === 'Swing,Leave,View' && /Tap Swing/.test(r.said), `${side}: a tap steps up, the buttons are ${r.keys.join(', ')} ("${r.said}")`);
     const bad = await layout();
     t.ok(!bad, `${side}: nothing in the way of anything ${bad}`);
     // Everybody is in the picture, and clear of the thumbs.
-    r = await run(() => { sim.draw(); const C = sim.stage.camera, q = (f, x, y) => { const [X, Z] = plan.fromHome(f, x), v = C.position.clone().set(X, plan.fieldY(X, Z) + y, Z).project(C); return [(v.x + 1) * 50, (1 - v.y) * 50]; }; return { batter: q(0.42, -0.97, 1.6), plate: q(0.75, 0, 0.85), pitcher: q(18, 0, 1.6) }; });
+    r = await run(() => { sim.draw(); const q = (...a) => { const [x, y] = spot(...a); return [(100 * x) / innerWidth, (100 * y) / innerHeight]; }; return { batter: q(0.42, -0.97, 1.6), plate: q(0.75, 0, 0.85), pitcher: q(18, 0, 1.6) }; });
     t.ok(Object.values(r).every(([x, y]) => x > 8 && x < 92 && y > 12 && y < 78), `${side}: batter, ball and pitcher are in the picture (${Object.entries(r).map(([k, v]) => `${k} ${v.map((n) => n.toFixed(0)).join('/')}%`).join(', ')})`);
     // The left thumb aims, the right one swings.
     const up0 = await run(() => B.peek().aim.up);
@@ -42,11 +47,11 @@ const { devices } = require('playwright');
     let hits = 0;
     for (let i = 0; i < 3; i++) {
       await run(() => { let n = 0; while (B.peek().phase !== 'pitch' && n++ < 900) sim.advance(1 / 60); const q = B.peek().pitch; n = 0; while (B.peek().t < q.time - stance.SWING + 0.045 - 1 / 120 && n++ < 200) sim.advance(1 / 120, 1 / 120); });
-      const s = await at('.pads button', 'Swing');
+      const s = i < 2 ? await at('.pads button', 'Swing') : await run(() => { sim.draw(); return spot(0.75, 0.1, 0.85); }); // the last time on the ring itself
       await down(3, ...s); await adv(1 / 60); await up(3);
       hits += await run(() => { let n = 0; const k = B.peek().n; while (B.peek().n === k && n++ < 1500) sim.advance(1 / 60); return B.peek().score.marks.at(-1) === 'miss' || B.peek().score.marks.at(-1) === 'take' ? 0 : 1; });
     }
-    t.ok(hits === 3, `${side}: the big button meets the ball ${hits} times out of 3`);
+    t.ok(hits === 3, `${side}: the big button and a tap on the ring meet the ball ${hits} times out of 3`);
     // The rest of the round without swinging. The notes stay clear of the buttons, even the longest there can be.
     const wide = [], widest = async (hits) => { await run((h) => { const s = B.peek().score, was = [s.hits, s.homers, s.longest]; s.hits = h; s.homers = h; s.longest = 488; sim.advance(1 / 60); sim.draw(); window.was = was; }, hits); wide.push(await layout()); const n = await run(() => { const s = B.peek().score, n = document.querySelector('.ridenote').textContent; [s.hits, s.homers, s.longest] = was; return n; }); return n; };
     const during = await widest(10);

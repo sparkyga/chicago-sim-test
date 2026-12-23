@@ -101,7 +101,7 @@ export class Signs {
         void main() {
           float d = length(q), e = max(fwidth(d), 1e-4), a; vec3 c = v.rgb;
           if (k < ${RING}.0 - 0.5) a = clamp((0.8 - d) / e + 0.5, 0.0, 1.0);
-          else if (k < ${MEETS}.5) { float w = 0.045 + e; a = clamp((w - abs(d - 0.9)) / e + 0.5, 0.0, 1.0); float o = clamp((w + 0.05 - abs(d - 0.9)) / e + 0.5, 0.0, 1.0) * 0.45; c = mix(vec3(0.05, 0.08, 0.10), c, a); a = max(a, o); }
+          else if (k < ${MEETS}.5) { float w = 0.045 + e * (k < ${RING}.5 ? 1.5 : 0.8); a = clamp((w - abs(d - 0.9)) / e + 0.5, 0.0, 1.0); float o = clamp((w + 0.05 - abs(d - 0.9)) / e + 0.5, 0.0, 1.0) * 0.45; c = mix(vec3(0.05, 0.08, 0.10), c, a); a = max(a, o); }
           else if (k < ${SHADE}.5) { a = smoothstep(1.0, 0.2, d); c = vec3(0.02, 0.03, 0.03); }
           else a = clamp((0.05 + e - abs(d - 0.9)) / e + 0.5, 0.0, 1.0);
           a *= v.w;
@@ -125,7 +125,7 @@ export class Words {
   private list: { e: HTMLElement; x: number; y: number; z: number; t: number; big?: boolean }[] = [];
   private v = new THREE.Vector3();
   constructor(private g: Game, n = 3) { for (let i = 0; i < n; i++) { const e = el('div'); e.style.cssText = MARK; e.hidden = true; g.hud.root.append(e); this.list.push({ e, x: 0, y: 0, z: 0, t: 0 }); } }
-  /** `slot` 0 is the timing of a swing, 1 the length of a hit, 2 the aim. Big ones stand below their place, clear of the announcement above.
+  /** `slot` 0 is the timing of a swing, 1 the length of a hit, 2 the aim. Big ones stand below their place, clear of the announcement above, on a phone right on it, clear of the messages as well.
    *  Without an x they stand in the middle of the screen, `y` of the way down. */
   say(slot: number, t: string, x: number, y: number, z: number, seconds: number, big = false) {
     const w = this.list[slot];
@@ -145,7 +145,7 @@ export class Words {
       if (!show) continue;
       // Never over the edge of a small screen.
       const X = Math.min(innerWidth - 90, Math.max(90, ((v.x + 1) * innerWidth) / 2)), Y = Math.min(innerHeight - 120, Math.max(60, ((1 - v.y) * innerHeight) / 2));
-      w.e.style.transform = `translate(${X.toFixed(1)}px, ${Y.toFixed(1)}px) translate(-50%, ${w.big ? 45 : -100}%)`; w.e.style.opacity = w.t < 0.25 ? '0' : '1';
+      w.e.style.transform = `translate(${X.toFixed(1)}px, ${Y.toFixed(1)}px) translate(-50%, ${!w.big ? -100 : this.g.hud.touch ? -45 : 45}%)`; w.e.style.opacity = w.t < 0.25 ? '0' : '1';
     }
   }
 }

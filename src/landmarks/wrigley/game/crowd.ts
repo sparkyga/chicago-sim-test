@@ -51,7 +51,7 @@ export class Crowd {
   /** Fill the seats while nobody is looking. The same people sit there all day. */
   arrive() {
     this.leave();
-    const rnd = dice(Math.floor(this.g.stage.conditions.time.getTime() / 864e5) * 97 + 13), cold = U.uSnow.value > 0.05 || U.uLeaf.value < 0.25, taken: P2[] = [];
+    const rnd = dice(Math.floor(this.g.stage.conditions.time.getTime() / 864e5) * 97 + 13), cold = U.uSnow.value > 0.05 || U.uLeaf.value < 0.25, taken: P2[] = [[this.g.player.x, this.g.player.z]];
     for (let i = 0, n = this.size; i < n; i++) {
       let s = { x: 0, y: 0, z: 0, yaw: 0 }, step = 0.2;
       for (let k = 0; k < 40; k++) {
@@ -96,6 +96,7 @@ export class Crowd {
       this.clock = 4;
       const n = this.size, P = this.g.player; // they go one by one, out of sight
       for (let i = this.fans.length - 1; i >= 0 && this.fans.length > n; i--) { const f = this.fans[i]; if (Math.hypot(f.p.x - P.x, f.p.z - P.z) > 45) { this.people.remove(f.p); this.fans.splice(i, 1); } }
+      if (this.fans.length < n - 3 && !ball) this.arrive(); // the rain is over, or somebody has switched on the daylight
     }
     const n = this.fans.length, P = this.g.player;
     let d = 1e9;
