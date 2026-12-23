@@ -136,6 +136,7 @@ export class Game {
       busy: () => (this.act ? this.act.why ?? 'Not right now' : null),
     });
     this.tutorial = new Tutorial(this);
+    this.progress.quiet = () => this.tutorial.running;
     this.locals = new Locals(this);
     this.wheel.onPick = (i) => { this.wheel.close(); this.gesture(i); };
     this.question.onPick = (i) => this.answer(i);
@@ -336,7 +337,7 @@ export class Game {
     audio.listen(P.x, P.z);
     this.sites.update(dt, P.x, P.z);
     this.others(dt);
-    this.explore.update(dt, P.x, P.y, P.z, Math.hypot(P.vx, P.vz));
+    this.explore.update(dt, P.x, P.y, P.z, Math.hypot(P.vx, P.vz), this.tutorial.early);
     this.travel();
     this.tutorial.update(dt);
     this.prompts.update(dt, input);

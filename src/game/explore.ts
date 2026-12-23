@@ -31,7 +31,8 @@ export class Explore {
   /** Forget the current area, so arriving somewhere by teleport announces it. */
   reset() { this.area = this.maybe = ''; this.place = null; this.street = -1; this.wait = 0; this.since = 9; }
 
-  update(dt: number, x: number, y: number, z: number, speed: number) {
+  /** With `hold` the signs follow along, but nothing counts as visited yet. */
+  update(dt: number, x: number, y: number, z: number, speed: number, hold = false) {
     this.now += dt;
     this.since += dt;
     if ((this.wait -= dt) > 0) return;
@@ -48,7 +49,7 @@ export class Explore {
     if ((a !== this.area || (high < 150 && !d.hoods.includes(a))) && this.since > 1.1) { // seen from high up it does not count yet
       this.area = a;
       const hood = this.atlas.hoods.some((h) => h.name === a), fresh = !d.hoods.includes(a);
-      if (fresh && high < 150) {
+      if (hold) { /* later */ } else if (fresh && high < 150) {
         d.hoods.push(a);
         this.store.touch();
         const n = this.atlas.hoods.filter((h) => d.hoods.includes(h.name)).length;
@@ -65,6 +66,7 @@ export class Explore {
     // Places.
     let best: Place | null = null, bd = Infinity;
     for (const p of PLACES) { const q = Math.hypot(p.x - x, p.z - z) / p.r; if (q < 1 && q < bd && high < 60) { bd = q; best = p; } }
+    if (hold) best = null;
     if (best && best !== this.place) {
       const first = !d.places.includes(best.id);
       if (first) {

@@ -2,7 +2,7 @@ import type { Game } from './game';
 
 interface Step { text: string; /** The same for fingers. */ tap: string; keys: string[]; /** 0..1 */ done: (dt: number) => number }
 
-/** Six short things to try. Each one ends when it has been done. */
+/** Seven short things to try. Each one ends when it has been done. */
 export class Tutorial {
   running = false;
   private i = 0;
@@ -15,7 +15,7 @@ export class Tutorial {
     const P = g.player, G = g.garage, go = (need: number, ok: () => boolean) => (dt: number) => { if (ok()) this.a += Math.hypot(P.vx, P.vz) * dt; return this.a / need; };
     this.steps = [
       { text: 'Look around', tap: 'Drag on the right side to look around', keys: ['Mouse'], done: () => Math.min(1, g.looked / 2.2) },
-      { text: 'Walk toward the water. Shift runs, Space jumps.', tap: 'Walk toward the water with your left thumb', keys: ['W', 'A', 'S', 'D'], done: go(14, () => G.walking) },
+      { text: 'Walk down the path. Shift runs, Space jumps.', tap: 'Walk down the path with your left thumb', keys: ['W', 'A', 'S', 'D'], done: go(14, () => G.walking) },
       { text: 'Get your bike', tap: 'Tap Rides and pick the bike', keys: ['1'], done: () => (G.def?.id === 'bike' ? 1 : 0) },
       { text: 'Ride it. E gets you off, H rings the bell.', tap: 'Ride it. The left thumb steers.', keys: ['W'], done: go(45, () => G.def?.id === 'bike') },
       { text: 'Put on the jetpack', tap: 'Tap Rides again and put on the jetpack', keys: ['2'], done: () => (G.def?.id === 'jetpack' ? 1 : 0) },
@@ -23,6 +23,9 @@ export class Tutorial {
       { text: 'Open the map. Click any spot to drop a pin, then teleport to it.', tap: 'Open the map. Tap any spot to drop a pin, then teleport to it.', keys: ['M'], done: () => (g.mapOpened ? 1 : 0) },
     ];
   }
+
+  /** The first steps, when nothing else should ask for attention. */
+  get early() { return this.running && this.i < 2; }
 
   begin() { this.running = true; this.i = 0; this.reset(); }
   private reset() { this.a = 0; this.p = 0; this.hold = 0; this.g.looked = 0; this.g.mapOpened = false; }
@@ -35,7 +38,7 @@ export class Tutorial {
     const d = this.g.store.data, first = !d.tutorial;
     d.tutorial = true;
     this.g.store.touch();
-    if (finished && first) this.g.progress.gain(50, 'Basics done');
+    if (finished && first) this.g.progress.gain(50, 'Basics done'); else this.g.progress.check();
     this.g.hud.say(finished ? 'That is all of it. New places give XP, and XP unlocks vehicles. ' + this.g.hud.how('J opens your journal.', 'The journal is in the menu.') : this.g.hud.how('Skipped. All keys are listed under Esc.', 'Skipped. Menu has the controls.'), 6);
   }
 

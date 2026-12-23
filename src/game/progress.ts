@@ -13,6 +13,9 @@ export const KEYS: [string, string][] = [['Digit1', '1'], ['Digit2', '2'], ['Dig
 export class Progress {
   constructor(private store: Store, private hud: Hud) {}
 
+  /** While this is true, what gets unlocked is told later. */
+  quiet = () => false;
+
   get xp() { return this.store.data.xp; }
 
   /** The next vehicle that XP will unlock, with the threshold before it. */
@@ -39,6 +42,7 @@ export class Progress {
 
   /** Announce whatever has just been unlocked. */
   check() {
+    if (this.quiet()) return;
     const d = this.store.data, before = d.known.length;
     VEHICLES.forEach((v, i) => {
       if (v.hunt || !v.xp || v.xp > d.xp || d.known.includes(v.id)) return;

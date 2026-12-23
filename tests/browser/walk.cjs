@@ -4,7 +4,7 @@ const { open, suite } = require('./lib.cjs');
   const { b, p, errs } = await open({ start: false });
   const t = suite('walk');
   const start = await p.evaluate(() => { sim.play(); sim.game.tutorial.stop(false); const P = sim.player; return { x: P.x, z: P.z, on: sim.world.surface(P.x, P.z).cls, lake: sim.world.classAt(1950, 214) }; });
-  t.ok(Math.hypot(start.x - 1790, start.z - 214) < 8 && [8, 9, 16].includes(start.on), `starts on the path at North Avenue Beach (class ${start.on})`);
+  t.ok(Math.hypot(start.x - 2067, start.z - 655) < 8 && [8, 9, 16].includes(start.on), `starts on the path at North Avenue Beach (class ${start.on})`);
 
   // Open road, away from walls.
   const walk = await p.evaluate(async () => {

@@ -372,7 +372,8 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
   .is-touch .sign { max-width: calc(100vw - 236px); }
   .is-touch .topkeys { flex-direction: column; }
   .is-touch .br { right: auto; left: calc(var(--edge) + env(safe-area-inset-left)); top: calc(var(--edge) + 150px + env(safe-area-inset-top)); justify-items: start; }
-  .is-touch .arrive { top: calc(208px + env(safe-area-inset-top)); width: calc(100vw - 150px); }
+  /* Grows upward, away from the messages below it. */
+  .is-touch .arrive { top: auto; bottom: calc(352px + env(safe-area-inset-bottom)); width: calc(100vw - 150px); }
   .is-touch .tabs button:not(.back) { font-size: 18px; padding: 13px 8px 11px; }
   .is-touch .panel { top: auto; left: 0; width: 100%; height: 54%; border-top: 2px solid var(--ink); }
   .is-touch .drag { bottom: calc(54% + 10px); left: 16px; }

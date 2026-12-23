@@ -22,8 +22,8 @@ import { loadManifest } from './world/manifest';
 import { World } from './world/world';
 
 const BASE = `${import.meta.env.BASE_URL}data`;
-/** On the beach path near North Avenue, looking down the shore. */
-const SPAWN = { x: 1793.4, z: 214, yaw: -2.52 };
+/** On the path at North Avenue Beach: the beach house on the left, downtown straight ahead. */
+const SPAWN = { x: 2067, z: 655, yaw: -2.95 };
 
 async function boot() {
   const host = document.getElementById('app')!;
