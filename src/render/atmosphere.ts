@@ -53,6 +53,8 @@ export class Atmosphere {
   /** Keep drops this many metres from the eye, for bridges and canopies. */
   cover = 0;
   flash = 0;
+  /** Weaker for people who ask their device for less motion. */
+  private bolt = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.2 : 1;
   /** Fixed day of the year for plants, or null to follow the date. */
   day: number | null = null;
   private skyU = { uCloudAmt: { value: 0 }, uCloudCol: { value: new THREE.Color() }, uCloudDark: { value: new THREE.Color() }, uMoonDir: { value: new THREE.Vector3() }, uMoonLit: { value: 1 }, uStars: { value: 0 }, uDrift: { value: new THREE.Vector2() }, uDisc: { value: new THREE.Color() } };
@@ -200,7 +202,7 @@ export class Atmosphere {
     D.uTint.value.copy(low).multiplyScalar(q.snow > q.rain ? 1.1 : 0.9).addScalar(q.snow > q.rain ? 0.22 * day + 0.12 : 0.10);
 
     this.flash = Math.max(0, this.flash - dt * 5);
-    if (q.thunder) { this.nextFlash -= dt; if (this.nextFlash < 0) { this.flash = 0.7 + Math.random() * 0.5; this.nextFlash = Math.random() < 0.3 ? 0.25 : 6 + Math.random() * 14; } }
+    if (q.thunder) { this.nextFlash -= dt; if (this.nextFlash < 0) { this.flash = (0.7 + Math.random() * 0.5) * this.bolt; this.nextFlash = Math.random() < 0.3 ? 0.25 : 6 + Math.random() * 14; } }
   }
 }
 

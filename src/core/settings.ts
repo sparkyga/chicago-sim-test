@@ -18,6 +18,8 @@ export interface Settings {
   hints: boolean;
   /** Lower the picture quality by itself when frames get slow. */
   auto: boolean;
+  /** Draw at most 30 frames a second, which keeps phones and laptops cool. */
+  calm: boolean;
 }
 
 export const DEFAULTS: Settings = {
@@ -35,6 +37,7 @@ export const DEFAULTS: Settings = {
   minimap: true,
   hints: true,
   auto: true,
+  calm: false,
 };
 
 /** A phone or tablet: fingers, and either no mouse at all or a small screen. */

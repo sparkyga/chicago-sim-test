@@ -191,6 +191,7 @@ export class Menu {
         pick('renderScale', 'Sharpness', [[0.6, 'Low'], [0.8, 'Medium'], [1, 'Full']]),
         pick('shadows', 'Shadows', onoff),
         pick('auto', 'Adjust by itself', onoff, 'Lowers the picture settings when it runs slowly'),
+        pick('calm', 'Save battery', onoff, 'At most 30 frames a second'),
         el('h3', '', 'On screen'),
         document.fullscreenEnabled ? el('div', 'set', el('div', '', el('b', '', 'Full screen')), button(document.fullscreenElement ? 'Leave' : 'Turn on', () => { void fullscreen(!document.fullscreenElement).then(() => this.settings()); }, 'plain')) : null,
         pick('minimap', 'Small map', onoff),

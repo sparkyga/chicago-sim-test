@@ -28,11 +28,13 @@ export interface Site {
 export class Sites {
   private list: Site[] = [];
   readonly live = new Map<string, Built>();
+  /** Sites that broke. They stay away, and the rest of the city goes on. */
+  private broken = new Set<string>();
 
   constructor(private world: World, private scene: THREE.Object3D, private rooms: Rooms) {}
 
   /** Everything near the point has been built. */
-  ready(x: number, z: number) { return this.list.every((s) => this.live.has(s.id) || (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : Math.hypot(s.x - x, s.z - z) >= s.r)); }
+  ready(x: number, z: number) { return this.list.every((s) => this.live.has(s.id) || this.broken.has(s.id) || (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : Math.hypot(s.x - x, s.z - z) >= s.r)); }
 
   add(...s: Site[]) { this.list.push(...s); }
 
@@ -41,18 +43,21 @@ export class Sites {
     for (const s of this.list) {
       const d = Math.hypot(s.x - x, s.z - z), b = this.live.get(s.id);
       if (b) {
-        if (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : d > s.r + 90) this.drop(s.id); else b.update?.(dt, d);
-      } else if (performance.now() - t0 > 12) continue; else if (s.r === 'chunk' ? this.world.chunkAt(s.x, s.z) : d < s.r && this.world.isReady(s.x, s.z, 30)) {
-        const n = s.build();
+        if (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : d > s.r + 90) this.drop(s.id); else try { b.update?.(dt, d); } catch (e) { this.fail(s.id, e); }
+      } else if (this.broken.has(s.id) || performance.now() - t0 > 12) continue; else if (s.r === 'chunk' ? this.world.chunkAt(s.x, s.z) : d < s.r && this.world.isReady(s.x, s.z, 30)) {
+        let n: Built;
+        try { n = s.build(); } catch (e) { this.fail(s.id, e); continue; }
         if (n.root) this.scene.add(n.root);
         if (n.solids) this.world.collision.add(full(n.solids));
         if (n.floors) this.world.walks.add(n.floors);
         if (n.rooms) this.rooms.add(...n.rooms);
         this.live.set(s.id, n);
-        n.update?.(0, d);
+        try { n.update?.(0, d); } catch (e) { this.fail(s.id, e); }
       }
     }
   }
+
+  private fail(id: string, e: unknown) { console.error(`site ${id}`, e); this.broken.add(id); this.drop(id); }
 
   /** Take a site away; it comes back by itself if the player is near. */
   drop(id: string) {

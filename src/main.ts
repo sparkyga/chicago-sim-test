@@ -107,7 +107,7 @@ async function boot() {
     let undo: { fps: number; was: Pick<Settings, 'renderScale' | 'viewRadius' | 'shadows'> } | null = null, settled = false;
     const adapt = () => {
       if (!settings.auto || settled || !input.active || document.hidden || world.pending > 2) { slow = 0; return; }
-      slow = fps < 33 ? slow + 1 : 0;
+      slow = fps < (settings.calm ? 24 : 33) ? slow + 1 : 0;
       if (undo && slow === 0) undo = null;
       if (slow < 8) return;
       slow = 0;
@@ -119,12 +119,13 @@ async function boot() {
       hud.say('Running slowly, so I lowered the picture quality. Settings has the switches.', 5);
     };
     const loop = (t: number) => {
+      requestAnimationFrame(loop);
+      if (settings.calm && t - last < 31) return;
       const dt = Math.min(0.1, (t - last) / 1000);
       last = t;
       frames++;
       if (t - fpsAt > 500) { fps = (frames * 1000) / (t - fpsAt); frames = 0; fpsAt = t; if (started && !sim.paused) adapt(); }
       if (!sim.paused) frame(dt, true);
-      requestAnimationFrame(loop);
     };
 
     hud.onStart = (fresh) => {

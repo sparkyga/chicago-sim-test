@@ -274,7 +274,7 @@ export class Game {
     this.still = mx || my ? 0 : this.still + dt;
     if (input.active) this.looked += (Math.abs(mx) + Math.abs(my)) * s;
     if (input.hit('F3') || input.hit('Backquote')) hud.toggleDebug();
-    if (!this.settled || !input.active) { this.wheel.close(); if (this.settled && this.studio !== null) this.pose(dt); this.view(dt, zoom); this.shelter(dt); this.sites.update(dt, P.x, P.z); for (const f of this.each) f(dt); return; }
+    if (!this.settled || !input.active) { this.wheel.close(); if (this.settled && this.studio !== null) this.pose(dt); this.view(dt, zoom); this.shelter(dt); this.sites.update(dt, P.x, P.z); this.others(dt); return; }
 
     if (this.asking) {
       const a = this.asking;
@@ -299,7 +299,7 @@ export class Game {
     }
     audio.listen(P.x, P.z);
     this.sites.update(dt, P.x, P.z);
-    for (const f of this.each) f(dt);
+    this.others(dt);
     this.explore.update(dt, P.x, P.y, P.z, Math.hypot(P.vx, P.vz));
     this.travel();
     this.tutorial.update(dt);
@@ -311,6 +311,20 @@ export class Game {
     this.fx.update(dt, this.stage.renderer.domElement.height);
     this.status();
     this.guide();
+  }
+
+  private faults = new Map<(dt: number) => void, number>();
+  /** Everything landmarks do each frame. One that keeps failing is left out, so the rest goes on. */
+  private others(dt: number) {
+    for (let i = 0; i < this.each.length; i++) {
+      const f = this.each[i];
+      try { f(dt); } catch (e) {
+        console.error(e);
+        const n = (this.faults.get(f) ?? 0) + 1;
+        this.faults.set(f, n);
+        if (n > 5) this.each.splice(i--, 1);
+      }
+    }
   }
 
   /** Is there a roof over the camera? */
