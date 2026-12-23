@@ -4,6 +4,8 @@ import { key, type Key } from '../../core/input';
 import { DISPLAY, PROP } from '../../game/art';
 import { ANKLE, type Pose } from '../../game/avatar';
 import type { Game } from '../../game/game';
+import { PLACES } from '../../game/places';
+import { QUESTS } from '../../game/quests';
 import { SURFACE } from '../../render/glsl';
 import { decalMaterial, lambert } from '../../render/materials';
 import { geometry } from '../../render/models';
@@ -21,6 +23,13 @@ export const tone = (c: number, k: number) => [16, 8, 0].reduce((o, s) => o | (M
 const MONTH = new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: 'America/Chicago' });
 /** Beach season: June to September. */
 export const warm = (g: Game) => { const m = Number(MONTH.format(g.stage.conditions.time)); return m >= 6 && m <= 9; };
+
+/** Moves the pins of a place and its quest from the middle of the building to the street door: a teleport ends at the
+ *  nearest open ground, and that should be in front of the place, not in the alley behind it. */
+export function door(place: string, quest: string, x: number, z: number, r: number) {
+  Object.assign(PLACES.find((p) => p.id === place) ?? {}, { x, z, r });
+  Object.assign(QUESTS.find((q) => q.id === quest) ?? {}, { x, z });
+}
 
 /** An opening in a wall. With `arch` its top is round and v1 is where the curve starts. */
 export interface Hole { u0: number; u1: number; v0: number; v1: number; arch?: boolean }
@@ -194,21 +203,50 @@ export function words(c: CanvasRenderingContext2D, s: string, x: number, y: numb
 /** A fixed lamp whose light is worked out once and stored in the corners of the walls. */
 export interface Lamp { at: P3; /** Reach in metres. */ r: number; color: number; /** Strength. */ k?: number }
 
-/** Geometry for `bakedMaterial`: the shape plus the light that the lamps throw on it. */
-export function bake(S: Shape, lamps: Lamp[]) {
+/** Geometry for `bakedMaterial`: the shape plus the light that the lamps throw on it. Stops now and then. */
+export function* baking(S: Shape, lamps: Lamp[]) {
   const g = geometry(S.done()), P = g.getAttribute('position').array, N = g.getAttribute('normal').array, n = P.length / 3, out = new Float32Array(n * 3), col = new THREE.Color();
+  // Corners come in the order they were drawn, so a run of them lies close together. A lamp skips the runs out of its reach.
+  const RUN = 192, m = Math.ceil(n / RUN), box = new Float32Array(m * 6);
+  yield;
+  for (let b = 0; b < m; b++) for (let k = 0; k < 3; k++) { let lo = 1e9, hi = -1e9; for (let i = b * RUN * 3 + k, e = Math.min(n, (b + 1) * RUN) * 3; i < e; i += 3) { if (P[i] < lo) lo = P[i]; if (P[i] > hi) hi = P[i]; } box[b * 6 + k] = lo; box[b * 6 + 3 + k] = hi; }
+  let work = 0;
   for (const l of lamps) {
     col.setHex(l.color, THREE.SRGBColorSpace);
     const [lx, ly, lz] = l.at, R2 = l.r * l.r, k = l.k ?? 1, r = col.r * k, q = col.g * k, b = col.b * k;
-    for (let i = 0, p = 0, m = 0; i < n; i++, p += 3, m += 4) {
-      const dx = lx - P[p], dy = ly - P[p + 1], dz = lz - P[p + 2], d2 = dx * dx + dy * dy + dz * dz;
-      if (d2 > R2) continue;
-      const d = Math.sqrt(d2) + 1e-4, f = 1 - d2 / R2, face = (N[m] * dx + N[m + 1] * dy + N[m + 2] * dz) / (127 * d), e = (f * f * Math.max(0, face * 0.8 + 0.2)) / (0.35 + d2 * 0.5);
-      out[p] += r * e; out[p + 1] += q * e; out[p + 2] += b * e;
+    for (let c = 0; c < m; c++) {
+      const o = c * 6, ex = Math.max(box[o] - lx, 0, lx - box[o + 3]), ey = Math.max(box[o + 1] - ly, 0, ly - box[o + 4]), ez = Math.max(box[o + 2] - lz, 0, lz - box[o + 5]);
+      if (ex * ex + ey * ey + ez * ez > R2) continue;
+      const i0 = c * RUN, i1 = Math.min(n, i0 + RUN);
+      work += i1 - i0;
+      for (let i = i0, p = i0 * 3, t = i0 * 4; i < i1; i++, p += 3, t += 4) {
+        const dx = lx - P[p], dy = ly - P[p + 1], dz = lz - P[p + 2], d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 > R2) continue;
+        const d = Math.sqrt(d2) + 1e-4, f = 1 - d2 / R2, face = (N[t] * dx + N[t + 1] * dy + N[t + 2] * dz) / (127 * d), e = (f * f * Math.max(0, face * 0.8 + 0.2)) / (0.35 + d2 * 0.5);
+        out[p] += r * e; out[p + 1] += q * e; out[p + 2] += b * e;
+      }
     }
+    if (work > 60000) { work = 0; yield; }
   }
   g.setAttribute('bake', new THREE.BufferAttribute(out, 3));
   return g;
+}
+/** The same in one go. */
+export function bake(S: Shape, lamps: Lamp[]) { const it = baking(S, lamps); for (;;) { const r = it.next(); if (r.done) return r.value; } }
+
+/** Something big that is made a little per frame while the player walks up to it. Whoever takes it early waits for the rest. */
+export class Slow<T> {
+  private it: Generator<void, T> | null = null;
+  private made: { v: T } | null = null;
+  constructor(private make: () => Generator<void, T>) {}
+  /** Work on it for about this many milliseconds. */
+  step(ms: number) {
+    const t0 = performance.now();
+    while (!this.made) { this.it ??= this.make(); const r = this.it.next(); if (r.done) { this.made = { v: r.value }; this.it = null; } if (performance.now() - t0 > ms) break; }
+  }
+  /** Hand it over. The next one starts from nothing. */
+  take(): T { while (!this.made) this.step(1e9); const { v } = this.made; this.made = null; return v; }
+  drop() { this.it = null; this.made = null; }
 }
 
 /** Inside of a room with stored lamp light. `dim` is 1 with the house lights up and 0 in the dark. */

@@ -42,7 +42,11 @@ export function plating(B: Builder, glass: Shape, art: Prints) {
     // Solid shell: thin along the rooms, filled at both ends.
     if (x0 >= SHOP[0] - 1e-6 && x1 <= CHANGE[1] + 1e-6 && a.side === b.side) { const p = skin(a, 0.4), q = skin(b, 0.4), r = skin(b, 0.4, -TH - 0.1), s = skin(a, 0.4, -TH - 0.1); B.block([[p[0], p[2]], [q[0], q[2]], [r[0], r[2]], [s[0], s[2]]], open ? HEAD : FOOT, 2.6); }
   }
-  for (const [lo, hi] of [[-52, SHOP[0]], [CHANGE[1], 52]]) { const R = L.filter((e) => e.x >= lo - 1e-6 && e.x <= hi + 1e-6).map((e) => { const p = skin(e, 0.4); return [p[0], p[2]] as [number, number]; }); B.block(R, FOOT, 2.6); }
+  // The closed ends are solid, apart from the stairs in the back funnel.
+  const foot = (e: Edge) => { const p = skin(e, 0.4); return [p[0], p[2]] as [number, number]; }, cut = FUNNELS[1] - R1, part = (side: number, lo: number, hi: number) => [edgeAt(L, lo, side), ...L.filter((e) => e.side === side && e.x > lo + 0.01 && e.x < hi - 0.01).sort((a, b) => a.x - b.x), edgeAt(L, hi, side)].map(foot);
+  B.block(L.filter((e) => e.x >= CHANGE[1] - 1e-6).map(foot), FOOT, 2.6);
+  B.block([...part(1, -51, cut), ...part(-1, -51, cut).reverse()], FOOT, 2.6);
+  for (const side of [1, -1]) B.block([[cut, side * 1.98], ...part(side, cut, SHOP[0]), [SHOP[0], side * 1.98]], FOOT, 2.6);
   // Jambs of the openings.
   for (const [x0, x1, s] of GATES) for (const x of [x0, x1]) {
     const e = edgeAt(L, x, s), i = skin(e, 0, -TH - 0.02), d = x === x0 ? 1 : -1;

@@ -1,0 +1,141 @@
+import * as THREE from 'three';
+import { audio } from '../../core/audio';
+import type { Game } from '../../game/game';
+import type { Room } from '../../render/rooms';
+import { ease, sit, type Tune } from '../shows/kit';
+import { CUES, type Film, LENGTH } from './film';
+import { CONSOLE, floorAt, HOUSE, builder, MID, PER_ROW, PITCH, ROW0, ROWS, seatAt, STAGE } from './plan';
+import { noise, overture, pit } from './score';
+
+/** Seconds after the player sits down: organ, curtain, film, lights. */
+const ORGAN = 2.2, CURTAIN = 20.9, FILM = 25.2, END = FILM + LENGTH;
+/** Seats that are taken. */
+export const TAKEN: [number, number][] = [[6, 9], [6, 10], [9, 15], [12, 3], [12, 4], [16, 12], [18, 20], [10, 21], [21, 8]];
+
+/** What the hall has to offer for a show, handed over when it is built. */
+export interface Stagehands {
+  /** Folded seats, all of them, and open ones: a place for the player first, then the seats that are taken. */
+  seats: THREE.InstancedMesh; open: THREE.InstancedMesh;
+  left: THREE.Object3D; right: THREE.Object3D; beam: THREE.Object3D; screen: THREE.Object3D;
+  /** Light in the hall, and around the organ. */
+  room: Room; organ: Room;
+  film: Film;
+}
+const GONE = new THREE.Matrix4().makeScale(0, 0, 0);
+/** Blend of two colours. */
+const mix = (a: number, b: number, k: number) => [16, 8, 0].reduce((o, s) => o | (Math.round(((a >> s) & 255) + (((b >> s) & 255) - ((a >> s) & 255)) * k) << s), 0);
+
+/** One performance: the lights go down, the organist plays, the curtain opens, the goat tries to get in. */
+export class Show {
+  /** House lights, the painted sky's idea of darkness, and the projector lamp. */
+  readonly house = { value: 1 }; readonly dark = { value: 0 }; readonly lamp = { value: 0 };
+  /** Seconds since the lights went down, or null. */
+  t: number | null = null;
+  hands: Stagehands | null = null;
+  private curtain = 0;
+  private cue = 0;
+  private clap = 0; private clapT = 0;
+  private fov = 0;
+  private spotlight = 0;
+  private music: Tune; private piano: Tune;
+  private B = builder();
+  private spot: [number, number, number];
+
+  constructor(private g: Game) {
+    this.spot = this.B.world(CONSOLE.x, 0, CONSOLE.z);
+    const near = () => 0.35 + 0.65 * audio.near(this.spot[0], this.spot[2], 60);
+    this.music = overture(near); this.piano = pit(near);
+  }
+
+  get playing() { return this.t !== null; }
+  get organ() { return this.t !== null && this.t > ORGAN - 0.4 && this.t < CURTAIN - 0.6; }
+
+  /** Seat nearest to a local point, if one is free and close enough. */
+  seat(x: number, z: number, reach: number): { row: number; k: number; d: number } | null {
+    let best: { row: number; k: number; d: number } | null = null;
+    const r0 = Math.round((z - ROW0) / PITCH);
+    for (let row = Math.max(0, r0 - 1); row <= Math.min(ROWS - 1, r0 + 1); row++) for (let k = 0; k < PER_ROW; k++) { const s = seatAt(row, k), d = Math.hypot(s.x - x, (s.z - z) * 1.3); if (d < reach && (!best || d < best.d) && !TAKEN.some(([a, b]) => a === row && b === k)) best = { row, k, d }; }
+    return best;
+  }
+
+  /** Put the seats in place: folded, or open under somebody. */
+  furnish(H: Stagehands) {
+    const m = new THREE.Matrix4(), n = ROWS * PER_ROW;
+    for (let i = 0; i < n; i++) H.seats.setMatrixAt(i, this.place(i, m));
+    TAKEN.forEach(([row, k], j) => { const i = row * PER_ROW + k; H.seats.setMatrixAt(i, GONE); H.open.setMatrixAt(j + 1, this.place(i, m)); });
+    H.open.setMatrixAt(0, GONE);
+    H.seats.computeBoundingSphere(); H.open.frustumCulled = false;
+  }
+  private place(i: number, m: THREE.Matrix4) { const s = seatAt(Math.floor(i / PER_ROW), i % PER_ROW); return m.makeTranslation(s.x, floorAt(s.z), s.z); }
+  private fold(i: number, open: boolean) {
+    const H = this.hands, m = new THREE.Matrix4();
+    if (!H) return;
+    H.seats.setMatrixAt(i, open ? GONE : this.place(i, m)); H.open.setMatrixAt(0, open ? this.place(i, m) : GONE);
+    H.seats.instanceMatrix.needsUpdate = H.open.instanceMatrix.needsUpdate = true;
+  }
+
+  start(row: number, k: number) {
+    const { g, B } = this, s = seatAt(row, k), [x, , z] = B.world(s.x, 0, s.z - 0.02), y = HOUSE.y + floorAt(s.z), P = g.player, i = row * PER_ROW + k, d = STAGE.screen - s.z, eye = floorAt(s.z) + 1.19, up = Math.atan2(STAGE.low + STAGE.high / 2 - eye, d), yaw = B.yaw((MID - s.x) / d, 1);
+    this.fold(i, true);
+    this.t = 0; this.cue = 0; this.music.rewind(); this.piano.rewind(); this.hands?.film.blank();
+    const act = sit(g, {
+      x, y, z, yaw, h: 0.45, title: 'Music Box Theatre', leave: 'Leave',
+      update: (dt) => { this.run(dt); act.note = this.t! < ORGAN ? 'The lights go down' : this.t! < CURTAIN ? 'At the organ' : this.t! < END ? 'The goat at the gate' : 'The end'; },
+      view: (dt, cam) => {
+        if (!g.first) { if (this.fov) { this.fov = 0; g.stage.lens(); } return false; }
+        // Lean in a little for the picture, so that it fills the view on any screen.
+        const T = Math.tan, w = (STAGE.high * 4) / 3 / 2, on = this.t !== null && this.t > CURTAIN + 1 && this.t < END + 1, off = Math.abs(Math.atan2(Math.sin(P.yaw - yaw), Math.cos(P.yaw - yaw))) + Math.abs(P.pitch - up) * 0.8;
+        const fit = (Math.max(2 * Math.atan((STAGE.high / 2) * 1.16 / d), 2 * Math.atan(T(Math.atan((w * 1.1) / d)) / cam.aspect)) * 180) / Math.PI, want = on && off < 0.5 ? Math.min(g.settings.fov, fit) : g.settings.fov;
+        if (!this.fov) this.fov = g.settings.fov;
+        this.fov += (want - this.fov) * (1 - Math.exp(-1.7 * dt));
+        cam.position.set(P.x, P.eyeY, P.z); cam.rotation.set(P.pitch, P.yaw, 0);
+        if (Math.abs(cam.fov - this.fov) > 0.01) { cam.fov = this.fov; cam.updateProjectionMatrix(); }
+        return true;
+      },
+      done: () => { this.t = null; this.fold(i, false); if (this.fov) { this.fov = 0; g.stage.lens(); } },
+    });
+    const pose = act.pose!;
+    act.pose = (dt) => { pose(dt); g.avatar.root.visible = !g.first; };
+    P.pitch = Math.min(0.32, up);
+  }
+
+  /** Next step of the performance. Only runs while the player sits there. */
+  private run(dt: number) {
+    const a = this.t!, t = (this.t = a + dt), { g } = this, was = (s: number) => a < s && t >= s;
+    if (t > ORGAN && t < CURTAIN) this.music.play(t - ORGAN);
+    if (was(CURTAIN - 0.9) || was(END + 0.2)) this.clap = 2.6;
+    if (was(CURTAIN)) audio.hiss(900, 0.6, 0.05, 2.2, 0, 0.6);
+    if (t > FILM && t < END) {
+      const f = t - FILM;
+      this.hands?.film.show(f);
+      this.piano.play(f);
+      while (this.cue < CUES.length && CUES[this.cue][0] <= f) { const [, n, v] = CUES[this.cue++]; noise(n, v); }
+      if (Math.floor(f * 12) !== Math.floor((f - dt) * 12)) audio.hiss(3400, 2.5, 0.012, 0.03); // the projector, far behind
+    }
+    if (was(CURTAIN + 0.4)) g.quests.complete('movie'); // the projector is running, and the banner is gone before the title
+    if (was(END) && !g.store.data.counts['movie:end']) { g.store.data.counts['movie:end'] = 1; g.store.touch(); g.progress.gain(25, 'Stayed to the end'); }
+  }
+
+  /** Lights, curtain and applause follow the performance, or go back to normal without one. */
+  update(dt: number) {
+    const H = this.hands, t = this.t;
+    if (this.clap > 0 && dt > 0) { this.clap -= dt; if ((this.clapT -= dt) <= 0) { this.clapT = 0.05 + Math.random() * 0.07; if (t !== null) audio.play('clap', 0.16 * Math.min(1, this.clap)); else this.clap = 0; } }
+    const up = t === null || t > END ? 1 : 1 - ease(t, 0.2, 3.2), open = t !== null && t > CURTAIN && t < END + 0.4 ? 1 : 0, k = (r: number) => 1 - Math.exp(-r * dt);
+    this.house.value += (up - this.house.value) * k(t === null ? 1.6 : 2.2);
+    this.dark.value = 1 - this.house.value;
+    this.curtain += Math.max(-dt / 2.2, Math.min(dt / 2.6, open - this.curtain));
+    if (!H) return;
+    const e = ease(this.curtain, 0, 1), sx = 1 - 0.84 * e;
+    H.left.scale.x = H.right.scale.x = sx;
+    const film = t !== null && t > CURTAIN + 0.2 && t < END, glow = film ? (t! < FILM ? 0.22 + 0.05 * Math.sin(t! * 31) : H.film.glow) : 0;
+    this.lamp.value = glow;
+    H.beam.visible = glow > 0.02; H.screen.visible = this.curtain > 0.01;
+    // The light has the colour of the lamps on the walls, then of the painted sky, then of the film.
+    const h = this.house.value, c = glow * e, spot = this.organ ? 1 : 0;
+    H.room.level = 0.05 + 0.27 * h + 0.10 * c;
+    H.room.color = mix(c > 0.02 ? mix(0xc9b8c8, 0xcfdcff, Math.min(1, c * 2)) : 0xc9b8c8, 0xffdcae, h);
+    this.spotlight += (spot - this.spotlight) * k(3);
+    H.organ.level = H.room.level + 0.75 * this.spotlight;
+    H.organ.color = mix(H.room.color, 0xffe6c4, this.spotlight);
+  }
+}
