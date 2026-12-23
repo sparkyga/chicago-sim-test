@@ -69,7 +69,7 @@ function sheffield(K: Kit, signs: Signs) {
   // The drive onto the field.
   const S = SERVICE, x0 = -376.3, x1 = -367.05, top = UNDER, D = K.draw, head = S.head;
   { const B = Bay.world(K, [x1, S.z1], [x1, S.z0]); B.rect(0, B.w, head, top, 0, PAINT.brick, M.BRICK).back(0, B.w, head, top, -0.35, PAINT.brick, M.BRICK).level(0, B.w, -0.35, 0, head, CREAM, M.CONCRETE, true).box(-0.3, B.w + 0.3, head, head + 0.3, 0, 0.12, CREAM, M.CONCRETE).solid(0, B.w, head, top, -0.35, 0); signs.put(signs.text('SERVICE GATE', 8, '#f4efe0', '#234a39', 64), B.p(B.w / 2, head + 0.85, 0.05), B.right, UP, 3.6, 0.45, true); }
-  floor(K, [[x0 + 0.01, S.z0], [x1, S.z0], [x1, S.z1], [x0 + 0.01, S.z1]], (x) => yardY.service(x));
+  floor(K, [[x0 - 0.05, S.z0], [x1, S.z0], [x1, S.z1], [x0 - 0.05, S.z1]], (x) => yardY.service(x));
   D.quad(K.w(x0 + 0.4, head, S.z0), K.w(x1 - 0.3, head, S.z0), K.w(x1 - 0.3, head, S.z1), K.w(x0 + 0.4, head, S.z1), shade(PAINT.cream, 0.62), M.CONCRETE);
   // Its two side walls; the one to the south has the way into the right field yard.
   { const B = Bay.world(K, [x0, S.z0], [x1, S.z0]); B.rect(0, B.w, 5, head, 0, shade(PAINT.brick, 0.85), M.BRICK).solid(0, B.w, 4, head, -0.3, 0); }

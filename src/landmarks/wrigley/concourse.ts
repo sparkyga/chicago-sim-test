@@ -96,17 +96,17 @@ function shops(K: Kit, signs: Signs, cream: number, green: number) {
     }
     solid(0, w);
     if (shop.kind === 'food') {
-      const h = Math.min(2.2, m - 0.45), y = Y(b, S), lo = 1.08, hi = 2.55, D = 1.3, [a, c] = [k(m - h), k(m + h)], steel = 0x9ea5a6;
+      const h = Math.min(2.2, m - 0.45), y = Y(b, S), lo = 1.08, hi = 2.55, D = 1.3, [a, c] = [k(m - h), k(m + h)], steel = 0x9ea5a6, Z = (d: number) => (q: number) => Y(q, S) + d; // the floor slopes near both ends
       wall(b, a, null, null); wall(c, b + 1, null, null); wall(a, c, null, lo); wall(a, c, hi, null);
       // Counter, the room behind it, shelves with goods, and a lit board over the opening.
-      K.sheet(a, c, S - 0.28, S + 0.32, y + lo + 0.02, steel, M.GLOSS).face(a, c, S - 0.28, y + lo - 0.06, y + lo + 0.02, steel).sheet(a, c, S - 0.28, S, y + lo - 0.06, shade(steel, 0.6), 0, true);
-      K.face(a, c, S + D, y + 0.6, y + hi + 0.1, 0xd9cfb4, M.TILE).sheet(a, c, S, S + D, y + hi, 0xcfc6ae, 0, true).sheet(a, c, S + 0.32, S + D, y + 0.85, 0x5c5a52); K.end(a, S, S + D, y + 0.6, y + hi, 0xcfc4a8, 0, true).end(c, S, S + D, y + 0.6, y + hi, 0xcfc4a8);
+      K.sheet(a, c, S - 0.28, S + 0.32, Z(lo + 0.02), steel, M.GLOSS).face(a, c, S - 0.28, Z(lo - 0.06), Z(lo + 0.02), steel).sheet(a, c, S - 0.28, S, Z(lo - 0.06), shade(steel, 0.6), 0, true);
+      K.face(a, c, S + D, Z(0.6), Z(hi + 0.1), 0xd9cfb4, M.TILE).sheet(a, c, S, S + D, Z(hi), 0xcfc6ae, 0, true).sheet(a, c, S + 0.32, S + D, Z(0.85), 0x5c5a52); K.end(a, S, S + D, Z(0.6), Z(hi), 0xcfc4a8, 0, true).end(c, S, S + D, Z(0.6), Z(hi), 0xcfc4a8);
       const col = [0xc8452f, 0xe0a93b, 0x3f7fae, 0xf0e6cf, 0x7fa65a, 0xb0603a];
-      for (const sy of [1.25, 1.75]) { K.sheet(a, c, S + D - 0.34, S + D, y + sy, steel).sheet(a, c, S + D - 0.34, S + D, y + sy - 0.04, shade(steel, 0.6), 0, true).face(a, c, S + D - 0.34, y + sy - 0.04, y + sy, steel); for (let i = 0; i < 9; i++) { const u = m - h + 0.3 + ((2 * h - 0.6) * i) / 8, p = K.p(k(u), S + D - 0.18, 0), hh = 0.2 + ((i * 7 + b * 3 + sy * 4) % 5) * 0.045; K.draw.box(p[0], y + sy + hh / 2, p[2], 0.2, hh, 0.2, col[Math.floor(i * 1.7 + b + sy * 2) % col.length], 0, 'b'); } }
+      for (const sy of [1.25, 1.75]) { K.sheet(a, c, S + D - 0.34, S + D, Z(sy), steel).sheet(a, c, S + D - 0.34, S + D, Z(sy - 0.04), shade(steel, 0.6), 0, true).face(a, c, S + D - 0.34, Z(sy - 0.04), Z(sy), steel); for (let i = 0; i < 9; i++) { const u = m - h + 0.3 + ((2 * h - 0.6) * i) / 8, p = K.p(k(u), S + D - 0.18, 0), hh = 0.2 + ((i * 7 + b * 3 + sy * 4) % 5) * 0.045; K.draw.box(p[0], y + sy + hh / 2, p[2], 0.2, hh, 0.2, col[Math.floor(i * 1.7 + b + sy * 2) % col.length], 0, 'b'); } }
       const p = K.p(b + 0.5, S - 0.22, 0); K.draw.box(p[0], y + lo + 0.2, p[2], 0.34, 0.36, 0.34, 0xc9432f, 0, 'b');
-      K.sheet(a, c, S + 0.35, S + 0.75, y + hi - 0.02, 0xffeccb, M.LIT, true);
+      K.sheet(a, c, S + 0.35, S + 0.75, Z(hi - 0.02), 0xffeccb, M.LIT, true);
       const r = signs.text(shop.name, 5.4, '#ffe9b0', '#8f2620', 80), q = K.p(b + 0.5, S - 0.08, y + hi + 0.52);
-      K.face(a, c, S - 0.05, y + hi + 0.12, y + hi + 0.92, 0x8f2620).sheet(a, c, S - 0.05, S, y + hi + 0.92, 0x8f2620).sheet(a, c, S - 0.05, S, y + hi + 0.12, 0x8f2620, 0, true);
+      K.face(a, c, S - 0.05, Z(hi + 0.12), Z(hi + 0.92), 0x8f2620).sheet(a, c, S - 0.05, S, Z(hi + 0.92), 0x8f2620).sheet(a, c, S - 0.05, S, Z(hi + 0.12), 0x8f2620, 0, true);
       signs.put(r, q, readK(b + 0.5), UP, Math.min(3.8, 2 * h - 0.2), Math.min(3.8, 2 * h - 0.2) / 5.4, true);
       return;
     }

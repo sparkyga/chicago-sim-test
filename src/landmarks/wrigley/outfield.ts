@@ -66,7 +66,7 @@ export function outfieldWall(signs: Signs): Kit {
     f(-1.2, 1.2, -0.05, 2.4, 0.03, shade(GREEN, 0.7)); f(-1.12, -0.03, 0, 2.32, 0.05, GREEN, M.BOARDS); f(0.03, 1.12, 0, 2.32, 0.05, GREEN, M.BOARDS);
   }
   // Doors of the drive, folded back against the wall.
-  for (const [e, s] of [[drive[0], -1], [drive[1], 1]] as const) { const f = [P(e, -0.12, 5.7), P(e + s * 2.25, -0.12, 5.7), P(e + s * 2.25, -0.12, SERVICE.head), P(e, -0.12, SERVICE.head)]; if (s < 0) { f.reverse(); D.quad(f[2], f[3], f[0], f[1], GREEN, M.BOARDS); } else D.quad(f[0], f[1], f[2], f[3], GREEN, M.BOARDS); }
+  for (const [e, s] of [[drive[0], -1], [drive[1], 1]] as const) { for (const u of [0, 2.25]) D.quad(P(e + s * u, -0.12, 5.7), P(e + s * u, 0, 5.7), P(e + s * u, 0, SERVICE.head), P(e + s * u, -0.12, SERVICE.head), shade(GREEN, 0.8), 0, true); const f = [P(e, -0.12, 5.7), P(e + s * 2.25, -0.12, 5.7), P(e + s * 2.25, -0.12, SERVICE.head), P(e, -0.12, SERVICE.head)]; if (s < 0) { f.reverse(); D.quad(f[2], f[3], f[0], f[1], GREEN, M.BOARDS); } else D.quad(f[0], f[1], f[2], f[3], GREEN, M.BOARDS); }
   return K;
 }
 const xz = (p: number[]): [number, number] => [p[0], p[2]];
