@@ -182,7 +182,7 @@ Quests:
 - The 606 is only the mile east of Western Avenue. The real trail is 2.7 miles long.
 
 Tested: 7 data checks, 21 suites in which a simulated player walks, rides, jumps, talks and plays without a picture
-(265 checks), and 59 suites in a real browser, as a desktop and as an emulated phone (about 670 checks). AI agents played
+(267 checks), and 59 suites in a real browser, as a desktop and as an emulated phone (about 670 checks). AI agents played
 it as users would and wrote down more than 120 faults. Those are repaired or listed above. An hour of simulated travel did
 not make the page use more memory.
 
