@@ -91,7 +91,8 @@ export function sprint(g: Game) {
 }
 
 /** Flags swing a little with the wind. */
-function waving(g: Game, flags: THREE.Object3D[]) {
+function waving(g: Game, all: THREE.Object3D[]) {
+  const flags = all.filter((f) => f.userData.flag);
   let t = Math.random() * 9;
   return (dt: number) => { t += dt; const [wx, wz] = g.stage.conditions.wind, a = Math.atan2(-wz, wx), v = Math.min(1, Math.hypot(wx, wz) / 8); flags.forEach((f, i) => { f.rotation.y = a + Math.sin(t * (1.5 + v * 3) + i * 2) * (0.12 + 0.2 * v); }); };
 }
