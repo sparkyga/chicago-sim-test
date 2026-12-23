@@ -52,7 +52,7 @@ function rows(K: Kit, t: Tier, dim: (s: number) => number, below: number) {
     // Half steps and pale edges in the aisles.
     for (const a of AISLES) {
       const w = (AISLE - 0.05) / bayWidth(a, s0), end = low ? kRight(s0) : FRAMES;
-      if (a > end - w || holes.some((h) => a > h[0] && a < h[1]) || (t.id === 'A' && wallAt(a) > s0 - 0.35)) continue;
+      if (a > end - w || holes.some((h) => a > h[0] && a < h[1]) || (t.id === 'A' && (wallAt(a) > s0 - 0.35 || DUGOUTS.some((d) => { const [x, z] = at(a, s0 + 0.2); return inside(ringOf(d), x, z); })))) continue;
       const m = (s0 + s1) / 2, h = t.rise / 2;
       if (t.rise > 0.2 && (i < t.rows - 1 || t.id === 'D')) { K.sheet(a - w, a + w, m, s1, (k) => y(k) + h, top, M.CONCRETE); K.face(a - w, a + w, m, (k) => y(k), (k) => y(k) + h, front, M.CONCRETE); K.end(a - w, m, s1, (k) => y(k), (k) => y(k) + h, front, M.CONCRETE).end(a + w, m, s1, (k) => y(k), (k) => y(k) + h, front, M.CONCRETE, true); K.sheet(a - w, a + w, m + 0.004, m + 0.07, (k) => y(k) + h + 0.004, shade(PAINT.white, dim(s0))); }
       K.sheet(a - w, a + w, s0 + 0.004, s0 + 0.07, (k) => y(k) + 0.004, shade(PAINT.white, dim(s0)));
@@ -70,7 +70,7 @@ function well(K: Kit, k: number, s0: number, s1: number, floor: (s: number) => n
     const T = [P(o(a), a, hi(a)), P(o(b), b, hi(b)), P(q(b), b, hi(b)), P(q(a), a, hi(a))]; if (e < 0) T.reverse(); K.draw.quad(T[0], T[1], T[2], T[3], shade(color, 1.1), M.CONCRETE);
     const c = [[o(a), a], [o(b), b], [q(b), b], [q(a), a]].map(([kk, s]): [number, number] => { const r = P(kk, s, 0); return [r[0], r[2]]; });
     K.block(c, lo(b), Math.max(hi(a), hi(b)));
-    if (!i) { const A = [P(o(a), a, lo(a)), P(q(a), a, lo(a)), P(q(a), a, hi(a)), P(o(a), a, hi(a))]; if (e > 0) A.reverse(); K.draw.quad(A[0], A[1], A[2], A[3], color, M.CONCRETE); }
+    if (!i) { const f = a - 0.012, A = [P(o(a), f, lo(a)), P(q(a), f, lo(a)), P(q(a), f, hi(a)), P(o(a), f, hi(a))]; if (e > 0) A.reverse(); K.draw.quad(A[0], A[1], A[2], A[3], color, M.CONCRETE); }
   }
   const W = w(s1) + th / bayWidth(k, s1);
   K.wallK(k - W, k + W, s1 - 0.02, s1 + th, down(s1) + 2.05, floor(s1) + up, color, M.CONCRETE).sheet(k - W, k + W, s1 - 0.02, s1 + th, down(s1) + 2.05, color, M.CONCRETE, true);
@@ -100,7 +100,7 @@ export function lowerDeck(): Kit {
     well(K, k, lower.s1, s1, (s) => rowY(B, Math.min(n - 1, Math.max(0, Math.floor((s - B.s0) / B.tread))), k), (s) => Math.max(CONCOURSE_Y, lower.y + L - (s - lower.s1) * sl), shade(PAINT.cream, 0.95));
   }
   // Back of the deck, up to the gallery behind it.
-  const sB = rowS(D, D.rows), back = (k: number) => Math.max(GALLERY_Y, rowY(D, D.rows - 1, k) + 1.05), open: P2[] = BACKSTAIRS.map((k): P2 => { const w = 0.75 / bayWidth(k, sB); return [k - w, k + w]; });
+  const sB = rowS(D, D.rows), back = (k: number) => Math.max(GALLERY_Y - 0.01, rowY(D, D.rows - 1, k) + 1.05), open: P2[] = BACKSTAIRS.map((k): P2 => { const w = 0.75 / bayWidth(k, sB); return [k - w, k + w]; });
   for (const [a, b] of spans(K_LEFT, kRight(sB), open)) K.wallK(a, b, sB + 0.02, sB + 0.26, (k) => rowY(D, D.rows - 1, k) - 0.3, back, shade(PAINT.cream, 0.55), M.CONCRETE);
   // Ends of the deck: a solid parapet that follows the rows.
   const cap = (k: (s: number) => number, right: boolean) => {
@@ -127,9 +127,9 @@ export function lowerDeck(): Kit {
     for (const s of [s0, s1]) K.draw.quad(q(s, CONCOURSE_Y - 0.4, 0), q(s, CONCOURSE_Y - 0.4, 0.32), q(s, way.head, 0.32), q(s, way.head, 0), PAINT.brick, M.BRICK, true);
     K.draw.quad(q(s0, way.head, 0), q(s1, way.head, 0), q(s1, way.head, 0.32), q(s0, way.head, 0.32), PAINT.brick, M.BRICK, true);
   }
-  // Steel columns, from the concourse to the ridge of the roof.
+  // Steel columns, from the deck to the ridge of the roof. The concourse draws the part that stands in it.
   for (let k = 0; k <= FRAMES; k++) {
-    for (const [ds, dk] of [[0.34, 0.07], [0.07, 0.34]]) K.boxK(k, S_COL, CONCOURSE_Y - 0.1, 34.4, ds, dk, PAINT.steel, 0, false, 'tb');
+    for (const [ds, dk] of [[0.34, 0.07], [0.07, 0.3]]) K.boxK(k, S_COL, 11.62 + lift(k), 34.4, ds, dk, PAINT.steel, 0, false, 'tb');
     const [x, z] = at(k, S_COL), q = K.w(x, 0, z);
     K.post(q[0], q[2], 0.2, CONCOURSE_Y - 1, 34.4);
   }
@@ -180,7 +180,7 @@ export function upperDeck(): Kit {
   for (const [a, b] of spans(0, FRAMES, open)) K.sheet(a, b, W.s1, rowS(E, WELL_ROWS.E), soffit, cream, M.BOARDS, true);
   K.sheet(0, FRAMES, rowS(E, WELL_ROWS.E), 11, soffit, shade(PAINT.cream, 0.54), M.BOARDS, true).sheet(0, FRAMES, 11, S_BACK, soffit, shade(PAINT.cream, 0.46), M.BOARDS, true);
   // Front: green fascia with a white line, and the railing.
-  K.face(0, FRAMES, -0.8, 19.8, D.y0, PAINT.steel).face(0, FRAMES, -0.815, 20.2, 20.32, PAINT.white);
+  K.face(0, FRAMES, -0.85, 19.8, D.y0, PAINT.steel).face(0, FRAMES, -0.89, 20.2, 20.32, PAINT.white).sheet(0, FRAMES, -0.85, -0.8, D.y0, PAINT.steel);
   K.railK(0.02, FRAMES - 0.02, -0.77, D.y0);
   // Fence at the back, open to the wind.
   K.face(0, FRAMES, S_BACK, 24, yT, shade(PAINT.steel, 0.8), M.LOUVER, true).face(0, FRAMES, S_BACK - 0.02, 23.8, yT, shade(PAINT.steel, 0.7), M.LOUVER);

@@ -20,7 +20,7 @@ function stretch(K: Kit, signs: Signs, a: P2, b: P2, ground: number, top: number
   const hole: [number, number, number, number][] = kind === 'gate' || kind === 'door' || kind === 'window' ? [[m - half, m + half, y0, y1]] : [];
   if (kind === 'gate') B.wall(0, w, lo, top, -0.35, 0, PAINT.brick, M.BRICK, hole); else B.skin(0, w, lo, top, 0, 0.22, PAINT.brick, M.BRICK, hole);
   for (const [u0, u1] of [[0, 0.42], [w - 0.42, w]]) B.box(u0, u1, lo, top, 0, 0.12, CREAM, M.CONCRETE, 'kbt');
-  B.box(0, w, lo, ground + 0.42, 0, 0.16, PAINT.stone, M.STONE, 'kb'.concat(kind === 'gate' || kind === 'door' ? 'f' : ''));
+  B.box(-0.008, w + 0.008, lo, ground + 0.42, 0, 0.16, PAINT.stone, M.STONE, 'kb'.concat(kind === 'gate' || kind === 'door' ? 'f' : ''));
   if (kind === 'gate' || kind === 'door') for (const [u0, u1] of [[0, m - half], [m + half, w]]) B.rect(u0, u1, lo, ground + 0.42, 0.16, PAINT.stone, M.STONE);
   B.box(0, w, y1 + (hole.length ? 0 : 1), y1 + (hole.length ? 0.24 : 1.18), 0, 0.09, CREAM, M.CONCRETE);
   if (kind === 'door') { B.rect(m - half, m + half, lo, y1, -0.2, shade(GREEN, 1.05), M.BOARDS); B.strip(m, ground, m, y1, -0.18, 0.06, shade(GREEN, 0.6)); for (const o of [-0.16, 0.16]) B.rect(m + o - 0.03, m + o + 0.03, ground + 0.95, ground + 1.3, -0.17, PAINT.brass); }
@@ -70,17 +70,17 @@ function sheffield(K: Kit, signs: Signs) {
   const S = SERVICE, x0 = -376.3, x1 = -367.05, top = UNDER, D = K.draw, head = S.head;
   { const B = Bay.world(K, [x1, S.z1], [x1, S.z0]); B.rect(0, B.w, head, top, 0, PAINT.brick, M.BRICK).back(0, B.w, head, top, -0.35, PAINT.brick, M.BRICK).level(0, B.w, -0.35, 0, head, CREAM, M.CONCRETE, true).box(-0.3, B.w + 0.3, head, head + 0.3, 0, 0.12, CREAM, M.CONCRETE).solid(0, B.w, head, top, -0.35, 0); signs.put(signs.text('SERVICE GATE', 8, '#f4efe0', '#234a39', 64), B.p(B.w / 2, head + 0.85, 0.05), B.right, UP, 3.6, 0.45, true); }
   floor(K, [[x0 - 0.05, S.z0], [x1, S.z0], [x1, S.z1], [x0 - 0.05, S.z1]], (x) => yardY.service(x));
-  D.quad(K.w(x0 + 0.4, head, S.z0), K.w(x1 - 0.3, head, S.z0), K.w(x1 - 0.3, head, S.z1), K.w(x0 + 0.4, head, S.z1), shade(PAINT.cream, 0.62), M.CONCRETE);
+  D.quad(K.w(x0 + 0.4, head + 0.01, S.z0), K.w(x1 - 0.3, head + 0.01, S.z0), K.w(x1 - 0.3, head + 0.01, S.z1), K.w(x0 + 0.4, head + 0.01, S.z1), shade(PAINT.cream, 0.62), M.CONCRETE);
   // Its two side walls; the one to the south has the way into the right field yard.
-  { const B = Bay.world(K, [x0, S.z0], [x1, S.z0]); B.rect(0, B.w, 5, head, 0, shade(PAINT.brick, 0.85), M.BRICK).solid(0, B.w, 4, head, -0.3, 0); }
-  { const B = Bay.world(K, [x1, S.z1], [x0, S.z1]), u0 = 3.05, u1 = 5.8, wall = shade(PAINT.brick, 0.85); B.wall(0, B.w, 5, head, -4.2, 0, wall, M.BRICK, [[u0, u1, 5, 8.35]]); B.solid(0, u0, 4, head, -4.2, 0).solid(u1, B.w, 4, head, -4.2, 0).solid(u0, u1, 8.35, head, -4.2, 0); const p = (u: number): P2 => { const q = B.p(u, 0, 0); return [q[0] + K.x, q[2] + K.z]; }; floor(K, [[p(u1)[0], S.z1], [p(u0)[0], S.z1], [p(u0)[0], -3113.4], [p(u1)[0], -3113.4]], yardY.pass); }
+  { const B = Bay.world(K, [x0 - 0.08, S.z0], [x1, S.z0]); B.rect(0, B.w, 5, head + 0.02, 0, shade(PAINT.brick, 0.85), M.BRICK).solid(0, B.w, 4, head, -0.3, 0); }
+  { const B = Bay.world(K, [x1, S.z1], [x0 - 0.08, S.z1]), u0 = 3.05, u1 = 5.8, wall = shade(PAINT.brick, 0.85); B.skin(0, B.w, 5, head + 0.02, 0, 4.2, wall, M.BRICK, [[u0, u1, 5, 8.35]]); B.solid(0, u0, 4, head, -4.2, 0).solid(u1, B.w, 4, head, -4.2, 0).solid(u0, u1, 8.35, head, -4.2, 0); const p = (u: number): P2 => { const q = B.p(u, 0, 0); return [q[0] + K.x, q[2] + K.z]; }; floor(K, [[p(u1)[0], S.z1], [p(u0)[0], S.z1], [p(u0)[0], -3113.4], [p(u1)[0], -3113.4]], yardY.pass); }
   for (const x of [-374, -369.5]) D.quad(K.w(x - 0.6, head - 0.03, -3120.15), K.w(x + 0.6, head - 0.03, -3120.15), K.w(x + 0.6, head - 0.03, -3119.85), K.w(x - 0.6, head - 0.03, -3119.85), 0xfff2d8, M.LIT);
   // Between the drive and the plain wall.
   { const B = Bay.world(K, [x1, -3113.48], [x1, S.z1]); B.rect(0, B.w, 5.1, top, 0, PAINT.brick, M.BRICK).box(0, B.w, 5.1, 6.2, 0, 0.16, PAINT.stone, M.STONE, 'kb').solid(0, B.w, 4, top, -0.3, 0.1); }
   // South part: a wall with nothing behind it but a yard. It stays plain for the small locked door at SPOTS.goatDoor.
   const X = SHEFFIELD_X, T = 10.6, zs = [-3073.2, -3079.8, -3086.4, -3093, -3099.6, -3106.4];
   free(K, [X, -3073.2], [X, -3114.3], 5.1, T);
-  for (let i = 0; i < zs.length; i++) { const B = Bay.world(K, [X, -3073.2], [X, -3114.3]), u = -3073.2 - zs[i]; B.box(u, u + 0.6, 5.1, T, 0, 0.14, CREAM, M.CONCRETE, 'kb'); if (i < 5) { const m = u + 3.6, g = 6.05 - i * 0.04; if (i % 2) { signs.put(signs.text((i === 1 ? 'WRIGLEY FIELD' : 'HOME OF THE IVY').split(' '), 0.8, '#f0e9d6', '#234a39', 128, { edge: '#e8dfc7', size: 0.78 }), B.p(m, g + 2, 0.12), B.right, UP, 1.6, 2); B.box(m - 0.88, m + 0.88, g + 0.92, g + 3.08, 0, 0.08, GREEN); } else { B.box(m - 1.9, m + 1.9, g + 1.2, g + 3.3, 0, 0.08, CREAM, M.CONCRETE).rect(m - 1.75, m + 1.75, g + 1.35, g + 3.15, 0.09, 0x33463f, M.LOUVER); } } }
+  for (let i = 0; i < zs.length; i++) { const B = Bay.world(K, [X, -3073.2], [X, -3114.3]), u = -3073.2 - zs[i]; B.box(u, u + 0.6, 5.1, T, 0, 0.14, CREAM, M.CONCRETE, 'kb'); if (i < 5) { const m = u + 3.6, g = 6.05 - i * 0.04; if (i % 2) { signs.put(signs.text((i === 1 ? 'WRIGLEY FIELD' : 'HOME OF THE IVY').split(' '), 0.8, '#f0e9d6', '#234a39', 128, { edge: '#e8dfc7', size: 0.78 }), B.p(m, g + 2, 0.12), B.right, UP, 1.6, 2); B.box(m - 0.88, m + 0.88, g + 0.92, g + 3.08, 0, 0.08, GREEN); } else { B.box(m - 1.9, m + 1.9, g + 1.2, g + 3.3, 0, 0.08, CREAM, M.CONCRETE).rect(m - 1.75, m + 1.75, g + 1.35, g + 3.15, 0.12, 0x33463f, M.LOUVER); } } }
   { const B = Bay.world(K, [X, -3073.2], [X, -3114.3]); B.box(0, 33.3, 5.1, 6.35, 0, 0.08, PAINT.stone, M.STONE, 'kb'); }
 }
 
@@ -89,7 +89,7 @@ function leftYard(K: Kit, signs: Signs) {
   const D = K.draw, T = 11.3, x0 = -540, zN = -3217.35, xE = -505.4, g = yardY.left;
   // North wall with the gate, west wall, and the gap to the caretaker's house.
   stretch(K, signs, [-526.2, -3217.7], [x0, -3217.35], 7.78, T, 'gate', 'LEFT FIELD GATE'); stretch(K, signs, [-516, -3217.95], [-526.2, -3217.7], 7.62, T, 'poster', 'ROOFTOPS ACROSS THE STREET'); stretch(K, signs, [xE, -3218.25], [-516, -3217.95], 7.5, T, 'door');
-  { const B = Bay.world(K, [xE, -3218.25], [x0, zN]); B.back(0, B.w - 6.9 - 2.6 - 4.4, 6.8, T, -0.36, PAINT.brick, M.BRICK).box(-0.05, B.w + 0.05, T, T + 0.12, -0.42, 0.14, PAINT.stone, M.CONCRETE, '').level(0, B.w, -0.36, 0, T, PAINT.brick); }
+  { const B = Bay.world(K, [xE, -3218.25], [x0, zN]); B.back(0, B.w - 6.9 - 2.6 - 4.4, 6.8, T, -0.36, PAINT.brick, M.BRICK).box(-0.05, B.w + 0.05, T, T + 0.12, -0.42, 0.14, PAINT.stone, M.CONCRETE, ''); }
   free(K, [x0, zN], [x0, -3207.85], 6.9, T);
   { const [ex, ez] = at(0, 29.6); free(K, [x0, -3208.55], [ex, ez], 6.9, T); }
   floor(K, [[x0, zN], [-495.7, -3218], [-495.7, -3209], [x0, -3209.6]], (x) => g(x)); floor(K, [[x0, -3209.6], [-495.7, -3209], [-495.7, -3207.9], [-543.9, -3208.4]], (x) => g(x));
@@ -150,7 +150,7 @@ function lobby(K: Kit, signs: Signs) {
   // Up on the right, round the landing, and on up on the left.
   const land = 10.9;
   K.flight(P(3.5, 1.6, y0), P(land, 1.6, yM), 2.7, stone, M.CONCRETE); K.flight(P(land, -1.6, yM), P(3.5, -1.6, DECK_Y), 2.7, stone, M.CONCRETE);
-  D.quad(P(land, -R, yM), P(Q, -R, yM), P(Q, R, yM), P(land, R, yM), stone, M.CONCRETE, true); D.quad(P(land, -R, yM - 0.25), P(land, R, yM - 0.25), P(land, R, yM), P(land, -R, yM), shade(stone, 0.8), M.CONCRETE, true); K.floors.quad(W(land, -R, yM), W(Q, -R, yM), W(Q, R, yM), W(land, R, yM), 0.25, C.PAVED);
+  D.quad(P(land, -R, yM), P(Q, -R, yM), P(Q, R, yM), P(land, R, yM), stone, M.CONCRETE, true); D.quad(P(land + 0.012, -R, yM - 0.25), P(land + 0.012, R, yM - 0.25), P(land + 0.012, R, yM), P(land + 0.012, -R, yM), shade(stone, 0.8), M.CONCRETE, true); K.floors.quad(W(land, -R, yM), W(Q, -R, yM), W(Q, R, yM), W(land, R, yM), 0.25, C.PAVED);
   D.quad(P(3.5, -2.95, DECK_Y - 0.4), P(land, -2.95, yM - 0.4), P(land, -0.25, yM - 0.4), P(3.5, -0.25, DECK_Y - 0.4), shade(PAINT.cream, 0.6), M.CONCRETE, true);
   // The first flight is closed below; rails follow both.
   D.quad(P(3.5, 0.23, y0 - 0.1), P(land, 0.23, y0 - 0.1), P(land, 0.23, yM), P(3.5, 0.23, y0), wall, M.BRICK, true);

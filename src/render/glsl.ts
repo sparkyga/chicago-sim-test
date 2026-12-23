@@ -302,6 +302,7 @@ void surface(inout vec3 c, inout vec3 glow, int k, vec3 p, vec3 m, vec3 n, vec3 
   vec2 q = flat_ ? p.xz : vec2(dot(p.xz, t), p.y);
   float near = 1.0 - smoothstep(0.02, 0.10, px), mid = 1.0 - smoothstep(0.08, 0.35, px), n1 = vnoise(q * 0.35 + 7.0), n2 = vnoise(q * 2.1);
   if (k == 20) { // brick
+    near *= 1.0 - smoothstep(0.012, 0.032, px); // gone before the courses are as fine as the pixels, or they make rings
     float r = floor(q.y / 0.075), u = q.x / 0.215 + r * 0.5;
     c *= 0.93 + 0.12 * n1 + near * 0.22 * (h21(vec2(floor(u), r)) - 0.5);
     c = mix(c, vec3(0.42, 0.39, 0.35), near * 0.55 * max(1.0 - band(fract(q.y / 0.075), 0.13, 1.2, px / 0.075), 1.0 - band(fract(u), 0.05, 1.2, px / 0.215)));

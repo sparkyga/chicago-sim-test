@@ -12,7 +12,7 @@ export function suites(K: Kit, soffit: (k: number, s: number) => number) {
   const D = K.draw, cream = shade(PAINT.cream, 0.92), green = shade(PAINT.steel, 0.95), under = shade(PAINT.cream, 0.55), B = SUITES.back;
   const upright = (k: number, s: number, y0: number, y1: number, w: number, c: number) => { const [nx, nz] = out(Math.min(51.9, k)); K.strip(K.p(k, s, y0), K.p(k, s, y1), w, [-nx, 0, -nz], c); };
   const shell = (k0: number, k1: number, s: number, y: number) => {
-    K.face(k0, k1, s, y, y + 0.5, cream, M.CONCRETE).face(k0, k1, s, HEAD, (k) => soffit(k, s) + 0.02, green).face(k0, k1, s - 0.012, y + 0.06, y + 0.14, green);
+    K.face(k0, k1, s, y, y + 0.5, cream, M.CONCRETE).face(k0, k1, s, HEAD, (k) => soffit(k, s) + 0.02, green).face(k0, k1, s - 0.04, y + 0.06, y + 0.14, green);
     K.sheet(k0, k1, s, B, y, under, M.BOARDS, true).face(k0, k1, B, y, TOP, shade(PAINT.cream, 0.5), M.CONCRETE, true);
     // Above them the stairs to the upper deck come through.
     const w = (k: number) => 1.32 / bayWidth(k, 5.5), stairs = UPSTAIRS.filter((k) => k > k0 && k < k1);
@@ -28,12 +28,12 @@ export function suites(K: Kit, soffit: (k: number, s: number) => number) {
     K.face(k0, k1, s, y + 0.5, sill, green, M.BOARDS).face(k0, k1, s + 0.05, sill, HEAD, 0x263638, M.GLASS);
     for (let k = k0; k <= k1; k++) {
       K.bar(K.p(k, s - 0.02, y + 0.5), K.p(k, s - 0.02, HEAD), 0.2, green);
-      if (k < k1) for (let i = 0; i < 4; i++) { const a = k + i / 4; if (i) upright(a, s + 0.02, sill, HEAD, 0.07, green); if ((k * 5 + i * 3) % 7 < 4) K.face(a + 0.025, a + 0.225, s + 0.035, sill + 0.08, HEAD - 0.08, 0x3f3423, M.TAIL); }
+      if (k < k1) for (let i = 0; i < 4; i++) { const a = k + i / 4; if (i) upright(a, s + 0.02, sill, HEAD, 0.07, green); if ((k * 5 + i * 3) % 7 < 4) K.face(a + 0.025, a + 0.225, s - 0.01, sill + 0.08, HEAD - 0.08, 0x3f3423, M.TAIL); }
     }
-    for (const e of frames(k0, k1).slice(1).map((v, i) => [frames(k0, k1)[i], v])) K.strip(K.p(e[0], s + 0.02, HEAD - 0.62), K.p(e[1], s + 0.02, HEAD - 0.62), 0.06, UP, green);
+    for (const e of frames(k0, k1).slice(1).map((v, i) => [frames(k0, k1)[i], v])) K.strip(K.p(e[0], s - 0.04, HEAD - 0.62), K.p(e[1], s - 0.04, HEAD - 0.62), 0.06, UP, green);
   }
   // Closed ends, and the sides of the press box where it stands out from the suites.
-  K.end(6, SUITES.s, B, SUITES.y, soffit, cream, M.CONCRETE).end(47, SUITES.s, B, SUITES.y, soffit, cream, M.CONCRETE, true);
+  K.end(5.975, SUITES.s, B, SUITES.y, soffit, cream, M.CONCRETE).end(47.025, SUITES.s, B, SUITES.y, soffit, cream, M.CONCRETE, true);
   const { k0, k1, s, y } = PRESS, desk = y + 1.2, room = 4.4, warm = 0x6a5a42;
   K.end(k0, s, SUITES.s + 0.1, y, soffit, cream, M.CONCRETE).end(k1, s, SUITES.s + 0.1, y, soffit, cream, M.CONCRETE, true);
   K.end(k0, SUITES.s, B, y, SUITES.y + 0.01, cream, M.CONCRETE).end(k1, SUITES.s, B, y, SUITES.y + 0.01, cream, M.CONCRETE, true);

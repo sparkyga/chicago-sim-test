@@ -129,9 +129,9 @@ function dugout(K: Kit, d: Dugout) {
   // u runs along the wall and w away from the field, so (u, w, up) is left-handed for one of the two dugouts and right-handed for the other: both have n on their left.
   const flat = (u0: number, u1: number, w0: number, w1: number, y: number, c: number, m = 0, up = true) => { const q = [W(u0, w1, y), W(u0, w0, y), W(u1, w0, y), W(u1, w1, y)]; if (faceUp(q) !== up) q.reverse(); D.quad(q[0], q[1], q[2], q[3], c, m); };
   const upright = (u0: number, w0: number, u1: number, w1: number, y0: number, y1: number, c: number, m = 0, y0b = y0, y1b = y1) => { const q = [W(u0, w0, y0), W(u1, w1, y0b), W(u1, w1, y1b), W(u0, w0, y1)]; D.quad(q[0], q[1], q[2], q[3], c, m, true); };
-  flat(0, L, 0, dep, F, floor, M.BOARDS);
+  flat(0, L, STEP_OUT, dep, F, floor, M.BOARDS); flat(s, L - s, 0.18, STEP_OUT, F, floor, M.BOARDS);
   upright(0, dep, L, dep, F, soffit, wall, M.BOARDS);
-  for (const u of [0, L]) upright(u, -STEP_OUT, u, dep, F, G(u, -STEP_OUT), PAINT.creamDark, M.CONCRETE, F, soffit);
+  for (const u of [0.01, L - 0.01]) upright(u, -STEP_OUT, u, dep, F, G(u, -STEP_OUT), PAINT.creamDark, M.CONCRETE, F, soffit);
   // Front below the grass between the steps, with a padded rail.
   upright(s, 0, L - s, 0, F, G(L / 2, 0) + 0.12, PAINT.creamDark, M.CONCRETE); upright(s, 0.18, L - s, 0.18, F, G(L / 2, 0) + 0.12, PAINT.creamDark, M.CONCRETE); flat(s, L - s, 0, 0.18, G(L / 2, 0) + 0.12, PAINT.creamDark, M.CONCRETE);
   for (const u of [s, L - s]) upright(u, -STEP_OUT, u, 0.18, F, G(u, -STEP_OUT) + 0.005, PAINT.creamDark, M.CONCRETE, F, G(u, 0) + 0.12);
@@ -141,7 +141,7 @@ function dugout(K: Kit, d: Dugout) {
   // Steps at both ends.
   for (const u0 of [0, L - s]) {
     const n = 6, y0 = G(u0 + s / 2, -STEP_OUT), run = (STEP_OUT * 2) / n, rise = (y0 - F) / n;
-    for (let i = 0; i < n; i++) { const w = -STEP_OUT + run * i, y = y0 - rise * (i + 1); flat(u0, u0 + s, w, w + run, y, PAINT.concrete, M.CONCRETE); upright(u0, w, u0 + s, w, y, y + rise, shade(PAINT.concrete, 0.8), M.CONCRETE); }
+    for (let i = 0; i < n; i++) { const w = -STEP_OUT + run * i, y = y0 - rise * (i + 1); flat(u0, u0 + s, w, w + run, y, PAINT.concrete, M.CONCRETE); upright(u0, w, u0 + s, w, y, y + rise, shade(PAINT.concrete, 0.8), M.CONCRETE); if (w + run > 0.2 && y > F + 0.01) upright(u0 || s, Math.max(w, 0.18), u0 || s, w + run, F, y, shade(PAINT.concrete, 0.85), M.CONCRETE); }
   }
   // Roof, with the bench, bat rack and a row of hooks below it.
   flat(-0.15, L + 0.15, 0.1, dep + 0.3, top, PAINT.steel); flat(-0.15, L + 0.15, 0.1, dep + 0.3, soffit, shade(PAINT.cream, 0.5), M.BOARDS, false);

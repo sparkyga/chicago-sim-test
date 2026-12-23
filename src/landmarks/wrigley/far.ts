@@ -77,7 +77,7 @@ function boards(K: Kit) {
   K.bar(K.w(MAST.x, MAST.y0, MAST.z), K.w(MAST.x, MAST.y1, MAST.z), 0.35, 0xe9e8e2);
   for (const s of SCREENS) {
     D.at(s.x - OX - s.nx, 0, s.z - OZ - s.nz, Math.atan2(s.nx, s.nz));
-    D.box(0, (s.y0 + s.y1) / 2, 0, s.half * 2 + 1, s.y1 - s.y0 + 1, 1.6, back); D.box(0, s.y0 - 3, 0, s.half * 1.6, 7, 0.4, shade(back, 0.6), 0, 'tb'); D.quad([-s.half, s.y0, 0.85], [s.half, s.y0, 0.85], [s.half, s.y1, 0.85], [-s.half, s.y1, 0.85], 0x2c6a72, M.SIGN);
+    D.box(0, (s.y0 + s.y1) / 2, 0, s.half * 2 + 1, s.y1 - s.y0 + 1, 1.6, back); D.box(0, s.y0 - 3, 0, s.half * 1.6, 7, 0.4, shade(back, 0.6), 0, 'tb'); D.quad([-s.half, s.y0, 0.85], [s.half, s.y0, 0.85], [s.half, s.y1, 0.85], [-s.half, s.y1, 0.85], 0x1c4650, M.SIGN);
     D.at(0, 0, 0, 0);
   }
 }
