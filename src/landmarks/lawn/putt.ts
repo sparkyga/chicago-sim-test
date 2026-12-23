@@ -42,6 +42,13 @@ function slope(L: Lane, x: number, z: number, y: number, t: number): P2 {
   return [d(E, 0), d(0, E)];
 }
 
+/** The steepest way down from a spot: direction and slope. On top of a ridge that is not the slope of the felt, which is level there. */
+function drop(L: Lane, x: number, z: number, y: number, t: number): [number, number, number] {
+  let best: [number, number, number] = [0, 0, 0];
+  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const h = L.h(x + dx * E, z + dz * E, t); if (h !== null && (y - h) / E > best[2]) best = [dx, dz, (y - h) / E]; }
+  return best;
+}
+
 function bounce(b: Ball, L: Lane, t: number, heard?: Heard) {
   const h0 = L.h(b.x, b.z, t) ?? 0;
   const off = (nx: number, nz: number, e: number, vz = 0) => {
@@ -113,7 +120,11 @@ export function step(L: Lane, b: Ball, t: number, heard?: Heard) {
   const pull = (ROLL * G + bend) / q, grip = (FRICTION + DRAG * v) * Math.max(0.2, 1 + bend / G);
   b.vx -= gx * pull * dt; b.vz -= gz * pull * dt;
   const w = Math.hypot(b.vx, b.vz), cut = grip * dt;
-  if (w <= cut) { b.vx = b.vz = 0; if (Math.hypot(gx, gz) * ROLL * G <= FRICTION * 1.15) { b.state = 'rest'; b.t = 0; return; } } else { b.vx -= (b.vx / w) * cut; b.vz -= (b.vz / w) * cut; }
+  if (w <= cut) {
+    const [dx, dz, steep] = drop(L, b.x, b.z, y, t);
+    if (Math.max(steep, Math.hypot(gx, gz)) * ROLL * G <= FRICTION * 1.15) { b.vx = b.vz = 0; b.state = 'rest'; b.t = 0; return; }
+    b.vx = dx * 0.02; b.vz = dz * 0.02;
+  } else { b.vx -= (b.vx / w) * cut; b.vz -= (b.vz / w) * cut; }
   const x0 = b.x;
   b.x += b.vx * dt; b.z += b.vz * dt;
   for (const p of L.pipes ?? []) if (x0 < p.x && b.x >= p.x - R && b.vx > 0 && Math.abs(b.z - p.z) < p.w - R * 0.4) { b.pipe = p; b.state = 'pipe'; b.t = -p.len / Math.max(0.7, w); heard?.('pipe', w); return; }

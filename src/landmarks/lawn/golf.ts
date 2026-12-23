@@ -60,7 +60,7 @@ export function minigolf(g: Game, kit: Kit) {
     if (hd < 1.9) g.prompts.offer(card ? { label: 'Give back the putter', dist: hd, act: () => { card = null; audio.play('click'); g.hud.say('Come back any time.'); } } : { label: 'Take a putter', dist: hd, act: () => { fresh(); audio.play('mount'); face(HOLES[0]); g.hud.say(`Nine holes, par ${PAR}. Play them in any order.`, 3); } });
     for (const h of HOLES) {
       if (card?.[h.id] || Math.abs(P.y - course.base[h.id]) > 1.3) continue;
-      const [x, z] = toLocal(h, P.x, P.z), was = open.get(h.id), q = min(hypot(x + 0.35, z), was ? hypot(x - was.at[0], z - was.at[1]) : 9);
+      const [x, z] = toLocal(h, P.x, P.z), was = card ? open.get(h.id) : undefined, q = min(hypot(x + 0.35, z), was ? hypot(x - was.at[0], z - was.at[1]) : 9);
       if (q < 1.7) g.prompts.offer({ label: was ? `Go on with hole ${h.id}` : `Play hole ${h.id}`, dist: q, act: () => { if (!card) fresh(); tee(h); } });
     }
   });
@@ -70,6 +70,7 @@ export function minigolf(g: Game, kit: Kit) {
     const HOW = ['Hold Space for strength, let go to putt', 'Drag to aim. Hold Putt, let go to hit'] as const, was = open.get(h.id);
     let phase: 'aim' | 'swing' | 'roll' | 'end' = 'aim', n = was?.n ?? 0, s = 0, mark = -1, wait = 0, acc = 0, swing = 0, from: P2 = [...h.tee], high = false, dist = 2.2, sunk = 0, tip = kit.how('golf', ...HOW);
     if (was) Object.assign(b, ball(...was.at));
+    kit.room((x, z) => { const [u, w] = toLocal(h, x, z); return min(...h.path.slice(1).flatMap(([c, d], i) => { const [p, q] = h.path[i]; return [0, 0.25, 0.5, 0.75, 1].map((t) => hypot(u - p - (c - p) * t, w - q - (d - q) * t)); })) - 1.6; });
     // The golfer stands beside the ball, watches it roll, and steps up to it again where it stopped.
     const you = { x: P.x, z: P.z, yaw: P.yaw, v: 0 };
     const stance = (yaw = P.yaw): P2 => { const [X, , Z] = at(b.x, b.z), side = yaw + PI / 2; return [X - sin(side) * STANCE, Z - cos(side) * STANCE]; };
@@ -88,11 +89,12 @@ export function minigolf(g: Game, kit: Kit) {
     /** The view turns by itself with the lane, until the player looks somewhere. */
     let turning = false, yaw1 = 0, looked = 0;
     P.yaw = yaw1 = lineUp(); P.pitch = -0.27;
+    if (was) stepUp(); // the ball may lie on the other side of the mill
     away(); g.stage.scene.add(makePutter()); playing = true;
     const near = () => audio.near(...at(b.x, b.z).filter((_, i) => i !== 1) as [number, number], 30);
     const heard: Heard = (what, f) => {
       const L = near();
-      if (what === 'wall') { audio.tone(620 + f * 160, 0.05 * min(1, f / 1.4) * L, 0.05, 'triangle', 0, 0.001, 420); audio.hiss(1500, 1.4, 0.16 * min(1, f / 1.6) * L, 0.035, 0, 0.001); }
+      if (what === 'wall') { audio.tone(620 + f * 160, 0.10 * min(1, f / 1.4) * L, 0.05, 'triangle', 0, 0.001, 420); audio.hiss(1500, 1.4, 0.28 * min(1, f / 1.6) * L, 0.035, 0, 0.001); }
       if (what === 'cup') { for (let i = 0; i < 3; i++) audio.tone(520 - i * 70, 0.10 * L, 0.05, 'triangle', i * 0.055, 0.001, 360); audio.hiss(320, 0.9, 0.3 * L, 0.10, 0.02); }
       if (what === 'lip') audio.tone(780, 0.06 * L, 0.05, 'triangle', 0, 0.001, 600);
       if (what === 'splash') { audio.play('splash', 0.5 * L); const [x, y, z] = at(b.x, b.z, -0.28); g.fx.burst(x, y, z, 14, 1.1, { color: 0xe8f4f8, size: 0.07, life: 0.6, up: 2.2 }); }
@@ -151,7 +153,7 @@ export function minigolf(g: Game, kit: Kit) {
           swing += dt;
           if (swing > 0.1) {
             hit(b, h.a - P.yaw - PI / 2, s); n++; phase = 'roll'; acc = 0;
-            const L = near(); audio.tone(1150, 0.07 + 0.08 * s, 0.045, 'triangle', 0, 0.001, 760); audio.hiss(2300, 1.6, (0.12 + 0.3 * s) * L, 0.03, 0, 0.001);
+            const L = near(); audio.tone(1150, 0.09 + 0.08 * s, 0.045, 'triangle', 0, 0.001, 760); audio.hiss(2300, 1.6, (0.18 + 0.3 * s) * L, 0.03, 0, 0.001);
           }
         } else if (phase === 'roll') {
           swing += dt; acc += dt;
@@ -198,13 +200,18 @@ export function minigolf(g: Game, kit: Kit) {
           kit.figure(dt, you.x, P.y, you.z, you.yaw, WATCH); lay(you.yaw, WATCH.hands[0], REST); return;
         }
         const back = hold.on ? 0.12 + 0.62 * s : 0, f = phase === 'swing' ? (0.12 + 0.62 * s) * (1 - swing / 0.1) : phase === 'roll' ? -(0.1 + 0.55 * s) * sin(min(1, b.run / 0.35) * (PI / 2)) * (1 - clamp((b.run - 0.45) / 0.3)) : back;
-        // Beside the lane the ground lies lower or higher than the felt: the hands make up for it.
-        const yaw = phase === 'roll' ? you.yaw : (you.yaw = P.yaw - PI / 2), { pose, hands, shaft } = swingPose(f, { rise: phase === 'roll' ? rise : (rise = clamp(by - P.y, -0.15, 0.4)) });
+        const yaw = phase === 'roll' ? you.yaw : (you.yaw = P.yaw - PI / 2);
+        if (phase !== 'roll') {
+          // Beside the lane the ground lies lower or higher than the felt, and next to the mill or the rock there is no room to stand: the arms make up for both.
+          const [tx, tz] = stance(), dx = tx - you.x, dz = tz - you.z, d = hypot(dx, dz), k = d > 0.9 ? 0 : min(1, 0.5 / max(0.01, d));
+          rise = clamp(by - P.y, -0.15, 0.4); reach = [(-sin(yaw) * dx - cos(yaw) * dz) * k, (cos(yaw) * dx - sin(yaw) * dz) * k];
+        }
+        const { pose, hands, shaft } = swingPose(f, { rise, reach });
         kit.figure(dt, you.x, P.y, you.z, yaw, pose);
         lay(yaw, hands, shaft);
       },
     };
-    let rise = 0, tilt = 0;
+    let rise = 0, reach: P2 = [0, 0], tilt = 0;
     const settle = () => { if (n >= MOST - 1) { finish(MOST, `Picked up, ${MOST}`); return; } phase = 'aim'; hold.take(); if (looked < 0.6) { turning = true; yaw1 = P.yaw; } stepUp(); };
     const over = () => {
       kit.stop(true);

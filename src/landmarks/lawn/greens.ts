@@ -232,7 +232,8 @@ export function buildCourse(g: Game, kit: Kit): Built {
   // 7: the rock, and stones on the strip between the two lanes.
   on(H7);
   boulder(S, ROCK.x, 0.32, ROCK.z, ROCK.r * 0.98, 0.72, 0x9b968a, 11, rnd);
-  S.cyl(ROCK.x, ROCK.z, lowAt(H7, ROCK.x, ROCK.z), 0.06, ROCK.r + 0.002, ROCK.r - 0.05, 20, 0x8f8a7e, M.ROCK, false);
+  S.cyl(ROCK.x, ROCK.z, lowAt(H7, ROCK.x, ROCK.z), 0.01, ROCK.r + 0.016, ROCK.r + 0.016, 20, 0x8f8a7e, M.ROCK, false);
+  S.cyl(ROCK.x, ROCK.z, 0.01, 0.08, ROCK.r + 0.016, ROCK.r - 0.06, 20, 0x8f8a7e, M.ROCK);
   for (let i = 0; i < 7; i++) boulder(S, 3 - i * 0.52, lowAt(H7, 3 - i * 0.52, -1.6) + 0.2, -1.6 + (rnd() - 0.5) * 0.7, 0.16 + rnd() * 0.16, 0.14 + rnd() * 0.12, 0xa29d90, 6, rnd);
   { const [X, Z] = at(H7, ROCK.x, ROCK.z); BB.post(X, Z, ROCK.r * 0.9, course.base[7] - 0.6, course.base[7] + 0.95); }
 

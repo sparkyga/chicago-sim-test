@@ -54,6 +54,12 @@ const begin = async (L, u, w, answer) => { P.place(...L.at(u, w), 0); s.run(0.3)
   t.ok(!g.act && !slow.length && ends.size === 2 && most >= 7 && r.jump < 0.12 && /(You|They) win/.test(s.said.join()) && S.best.bags > 0 && S.counts['rounds:bags'] >= 1, `a whole game of bags: ${throws} throws from both ends in ${clock.toFixed(0)} s, "${s.said.find((q) => /win/.test(q))}"${slow.join('; ')}`);
 }
 
+{ // A bike left between the boards is put away, one beside the lane stays where it is.
+  const L = lane(LANES[4]), left = [];
+  for (const w of [0.5, 7]) { await s.put(...L.at(0, w), 0); s.run(0.4); g.garage.summon('bike'); s.run(0.4); s.tap('KeyE'); s.run(0.3); const v = !!g.garage.current && !g.garage.riding, on = await begin(L, -4.6, 1.2, 'Digit2'); left.push(v && on && !!g.garage.current); s.tap('KeyE'); s.run(0.2); g.garage.forget(); }
+  t.ok(left.join() === 'false,true', `a bike between the boards is put away before a game, one beside the lane stays${left.join() === 'false,true' ? '' : `: ${left}`}`);
+}
+
 // ------------------------------------------------------------------ golf --
 const built = () => g.sites.live.get('minigolf').root.userData.course;
 /** Try strokes in the head and take the best one, as somebody who knows the hole. */
@@ -96,6 +102,14 @@ const toTee = (h) => { const near = new RegExp(`hole ${h.id}$`); walk(...toWorld
   const said = s.said.at(-1), left = traces(); walk(...toWorld(h, -2.6, 0.4)); toTee(h); const again = label(); s.tap('KeyE'); s.run(0.5); const q = peek();
   t.ok(rolling === 'roll' && /waits with 1 stroke/.test(said) && !left && again === 'Go on with hole 1' && q?.strokes === 1 && Math.hypot(q.x, q.z) > 0.3 && h.h(q.x, q.z, 0) !== null, `a hole left in the middle waits: "${said}", "${again}", the ball lies ${Math.hypot(q?.x ?? 0, q?.z ?? 0).toFixed(1)} m from the tee`);
   s.tap('KeyE'); s.run(0.2);
+  { // The ball behind the mill and the player back at the tee.
+    const m = HOLES[2]; P.place(...toWorld(m, -0.75, 0)); s.run(0.3); s.tap('KeyE'); s.run(0.4);
+    for (let i = 0; i < 5 && peek() && peek().x < 6.1; i++) { const k = think(); stroke(k.yaw, k.frames); }
+    const past = peek()?.x ?? 0; s.tap('KeyE'); s.run(0.3); P.place(...toWorld(m, -0.75, 0)); s.run(0.3); const on = label(); s.tap('KeyE');
+    const [x, z] = toWorld(m, peek()?.x ?? 0, peek()?.z ?? 0), late = until(() => Math.hypot(P.x - x, P.z - z) < 0.85, 6);
+    t.ok(past > 6 && on === 'Go on with hole 3' && late < 1.6, `with the ball behind the mill (${past.toFixed(1)} m) "${on}" from the tee has the golfer beside it after ${late.toFixed(1)} s`);
+    s.tap('KeyE'); s.run(0.2);
+  }
   // Runs across the course.
   const bad = []; let runs = 0, way = 0;
   const fence = [[1247.6, -1527.7], [1261.3, -1516.5], [1309.2, -1545.7], [1315.8, -1555.2], [1302.9, -1576.9], [1268.1, -1556.7], [1243.6, -1550.2]], inside = (x, z) => fence.reduce((on, [ax, az], i) => { const [bx, bz] = fence[(i + 1) % fence.length]; return (az > z) !== (bz > z) && x < ((bx - ax) * (z - az)) / (bz - az) + ax ? !on : on; }, false);
