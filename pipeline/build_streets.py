@@ -1235,7 +1235,8 @@ for L, a, b, za, zb in plates:
     P["px"].append(cm(np.stack([l[:, 0], r[:, 0]], 1)).ravel())
     P["pz"].append(cm(np.stack([-l[:, 1], -r[:, 1]], 1)).ravel())
     P["py"].append(cm(np.interp(t, [a, b], [za, zb])))
-    P["pn"].append([len(t), L["k"] | any(q["alone"][0] for q in w) << 3 | any(q["alone"][1] for q in w) << 4])  # no sidewalk towards the other carriageway
+    side = [1 if any(q["alone"][k] for q in w) else 5 if ROAD[RAS[cells(*(e + n * (1 - 2 * k) * 1.1).T)]].mean() > 0.3 else 0 for k, e in enumerate((l, r))]
+    P["pn"].append([len(t), L["k"] | side[0] << 3 | side[1] << 4])  # to the left and right a sidewalk, or nothing (8, 16), or more pavement (40, 80)
 for k, t in (("px", "i4"), ("pz", "i4"), ("py", "i2"), ("pn", "u1")):
     arrays[k] = (np.concatenate(P[k]) if P[k] else np.zeros(0)).astype(np.dtype(t))
 
