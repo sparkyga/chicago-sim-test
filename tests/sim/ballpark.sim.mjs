@@ -33,7 +33,9 @@ for (const [name, x, z, y] of spots) {
 }
 t.ok(spots.length > 20 && !bad.length, `${spots.length} seats all over the park${bad.length ? `: ${bad.join('; ')}` : ''}`);
 // In third person one looks over the backs of the rows behind, at the player and the field.
-{ const low = []; store.data.camera.foot = 'third'; for (const [name, x, z, y] of [spots[1], spots[4], spots[7], spots[13], spots[16]]) { await s.put(x, z, 0, y + 0.3); s.run(0.4); s.tap('KeyE'); s.run(1.5); const c = s.stage.camera.position, d = Math.hypot(c.x - P.x, c.z - P.z); if (!game.act || d < 1 || d > 3 || c.y - P.eyeY < 0.8) low.push(`${name}: ${d.toFixed(1)} m behind, ${(c.y - P.eyeY).toFixed(1)} above`); s.tap('KeyE'); s.run(0.3); } store.data.camera.foot = 'first'; t.ok(!low.length, `sitting in third person one sees oneself and the field${low.length ? `, not at ${low.join('; ')}` : ''}`); }
+{ const low = []; store.data.camera.foot = 'third'; for (const [name, x, z, y] of [spots[1], spots[4], spots[7], spots[13], spots[16]]) { await s.put(x, z, 0, y + 0.3); s.run(0.4); s.tap('KeyE'); s.run(1.5); const c = s.stage.camera.position, d = Math.hypot(c.x - P.x, c.z - P.z); if (!game.act || d < 1 || d > 3 || c.y - P.eyeY < 0.8) low.push(`${name}: ${d.toFixed(1)} m behind, ${(c.y - P.eyeY).toFixed(1)} above`); s.tap('KeyE'); s.run(0.3); }
+  for (const [name, x, z, y] of spots.slice(-2)) { await s.put(x, z, 0, y + 0.3); s.run(0.4); s.tap('KeyE'); s.run(1.5); const c = s.stage.camera.position; if (!game.act || Math.hypot(c.x - P.x, c.z - P.z) > 0.05 || game.avatar.root.visible) low.push(name); s.tap('KeyE'); s.run(0.3); if (!game.avatar.root.visible) low.push(`${name}, afterwards`); } // with a wall behind, through one's own eyes
+  store.data.camera.foot = 'first'; t.ok(!low.length, `sitting in third person one sees oneself and the field${low.length ? `, not at ${low.join('; ')}` : ''}`); }
 const seat = spots[1]; await s.put(seat[1], seat[2], 0, seat[3] + 0.3); s.run(0.4); s.tap('KeyE'); s.run(0.2);
 await s.go(-620, -3060); t.ok(!game.act, 'a teleport while sitting down leaves nothing behind');
 
@@ -68,8 +70,8 @@ s.settings.life = 2; const many = count('2026-06-21T20:00:00Z'); s.settings.life
 t.ok(day > 20 && many <= MOST && many <= 40 && eve < day && rain < day / 2 && snow < day / 2 && night === 0 && none === 0, `people: ${day} by day, ${many} when life is busy, ${eve} at 11 pm, ${night} at 3 am, ${rain} in rain, ${snow} in snow`);
 { const at = (time, o = {}) => { Object.assign(s.conditions, { rain: 0, snow: 0, ...o, time: new Date(time) }); s.run(9); return crowd.fans.length; }, noon = '2026-06-21T18:00:00Z', all = at(noon), wet = at(noon, { rain: 0.6 }), dry = at(noon); t.ok(all > 20 && wet < all && dry === all, `they go when it rains and come back when it is over (${all}, ${wet}, ${dry})`); }
 { const sunk = crowd.fans.filter((f) => { const g = W.floor(f.x - Math.sin(f.p.yaw) * f.step, f.z - Math.cos(f.p.yaw) * f.step, f.y + 0.3).y; return Math.abs(g - f.y) > 0.12; }), close = crowd.fans.filter((f, i) => crowd.fans.some((q, j) => j > i && Math.hypot(q.x - f.x, q.z - f.z) < 0.44)); t.ok(crowd.fans.length > 20 && !sunk.length && !close.length, `${crowd.fans.length} of them sit on seats, not in the air (${sunk.length}) and not on each other (${close.length})`); }
-let answers = 0; for (let i = 0; i < 6; i++) { crowd.answer('wave', P.x, P.z); s.run(1.3); answers += crowd.fans.some((f) => f.p.mode === 'wave') ? 1 : 0; s.run(4.5); }
-t.ok(answers > 1 && crowd.fans.every((f) => f.p.mode === 'sit'), `they answer a wave now and then (${answers} of 6), and sit down again`);
+let answers = 0; for (let i = 0; i < 10; i++) { crowd.answer('wave', P.x, P.z); s.run(1.3); answers += crowd.fans.some((f) => f.p.mode === 'wave') ? 1 : 0; s.run(4.5); }
+t.ok(answers > 1 && crowd.fans.every((f) => f.p.mode === 'sit'), `they answer a wave now and then (${answers} of 10), and sit down again`);
 
 // What the scoreboard makes of the news.
 const r = runs('Cubs beat Cardinals 5–3, Sep 27'), l = runs('Cubs lost to White Sox 2–4, Sep 26'), v = runs('Cubs 3, Brewers 2, live'), n = runs('Cubs vs Brewers in 98 days');

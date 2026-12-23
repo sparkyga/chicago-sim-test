@@ -92,9 +92,10 @@ export class Seats {
         const f = s.step ?? 0.18; P.x = s.x + fx * f; P.z = s.z + fz * f; P.eyeY = s.y + 1.3 + high * 0.5;
         g.act = null;
       },
-      pose: (dt) => { const R = g.avatar.root; R.visible = true; R.position.set(P.x, s.y + high * t * t * (3 - 2 * t), P.z); R.rotation.set(0, s.yaw + Math.PI / 2, 0); g.avatar.update(dt, 'ride', 0, { pose: fed || sat < 0.4 ? POSE : lunch.pose(sat - 0.4, 0.44) }); },
-      // From behind, at the usual height, one would see nothing but the backs of the next rows. In a dugout there is no room for this.
-      view: (dt) => { if (g.first || high) return false; g.rig.third(dt, P.x, P.eyeY + OVER, P.z, P.yaw, P.pitch - DOWN, this.back(P.pitch - DOWN)); return true; },
+      pose: (dt) => { const R = g.avatar.root; R.visible = g.first || !high; R.position.set(P.x, s.y + high * t * t * (3 - 2 * t), P.z); R.rotation.set(0, s.yaw + Math.PI / 2, 0); g.avatar.update(dt, 'ride', 0, { pose: fed || sat < 0.4 ? POSE : lunch.pose(sat - 0.4, 0.44) }); },
+      // From behind, at the usual height, one would see nothing but the backs of the next rows. In a dugout there is a wall behind, so there one always
+      // looks through one's own eyes.
+      view: (dt) => { if (g.first) return false; if (high) g.rig.first(P.x, P.eyeY, P.z, P.yaw, P.pitch); else g.rig.third(dt, P.x, P.eyeY + OVER, P.z, P.yaw, P.pitch - DOWN, this.back(P.pitch - DOWN)); return true; },
       cancel: () => { lunch.eating = null; },
     };
   }
