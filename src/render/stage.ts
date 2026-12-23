@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { SunLight } from 'three/addons/lights/SunLight.js';
-import type { Settings } from '../core/settings';
+import { handheld, type Settings } from '../core/settings';
 import { Atmosphere, CLEAR, type Conditions } from './atmosphere';
 
 /** Renderer, camera, sun and sky. */
@@ -21,7 +21,8 @@ export class Stage {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     host.appendChild(this.renderer.domElement);
     this.camera.rotation.order = 'YXZ';
-    this.sun.shadow.mapSize.set(2048, 2048);
+    const map = handheld() ? 1024 : 2048;
+    this.sun.shadow.mapSize.set(map, map);
     this.sun.shadow.camera.near = 1;
     this.sun.shadow.normalBias = 0.12;
     this.sun.shadow.bias = -0.0002;
@@ -45,9 +46,15 @@ export class Stage {
     this.lens();
   }
 
+  /** Set the field of view. Tall screens get more height so there is enough width, very wide ones less. */
   lens() {
-    this.camera.fov = this.settings.fov + this.zoom;
-    this.camera.updateProjectionMatrix();
+    const c = this.camera, R = Math.PI / 180, across = (v: number) => (2 * Math.atan(Math.tan((v * R) / 2) * c.aspect)) / R, up = (h: number) => (2 * Math.atan(Math.tan((h * R) / 2) / c.aspect)) / R;
+    let f = this.settings.fov;
+    const hi = f + 32;
+    if (across(f) < 52) f = Math.min(94, up(52)); else if (across(f) > hi) f = up(hi);
+    c.fov = (f * (this.settings.fov + this.zoom)) / this.settings.fov;
+    c.clearViewOffset();
+    c.updateProjectionMatrix();
   }
 
   /** `height` is the eye's height above the ground: shadows reach further from up high. */

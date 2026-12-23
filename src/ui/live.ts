@@ -38,6 +38,8 @@ export class LiveWidget {
 
   constructor() {
     this.el.setAttribute('aria-label', 'Chicago right now');
+    // Small on phones; a tap opens the rest.
+    this.el.addEventListener('click', () => this.el.classList.toggle('open'));
     const arc = 'M8 33A38 30 0 0 1 84 33';
     this.done = svg('path', { d: arc, stroke: '#ffd166', 'stroke-width': 2.4, 'stroke-dasharray': '0 200' });
     this.ray = svg('circle', { r: 5.4, fill: '#ffd166', stroke: 'none' });

@@ -43,13 +43,13 @@ export class Progress {
     VEHICLES.forEach((v, i) => {
       if (v.hunt || !v.xp || v.xp > d.xp || d.known.includes(v.id)) return;
       d.known.push(v.id);
-      this.hud.say(`Unlocked: ${v.name}. Press ${KEYS[i][1]}.`, 7);
+      this.hud.say(`Unlocked: ${v.name}. ${this.hud.how(`Press ${KEYS[i][1]}.`, 'It is under Rides.')}`, 7);
     });
     for (const [slot, , items] of SLOTS) for (const it of items) {
       const k = `${slot}:${it.id}`;
       if (!it.need?.xp || it.need.xp > d.xp || d.known.includes(k)) continue;
       d.known.push(k);
-      this.hud.say(`New in Look: ${it.name}. Press L.`, 6);
+      this.hud.say(`New in Look: ${it.name}.${this.hud.how(' Press L.', '')}`, 6);
     }
     if (d.known.length > before) { audio.play('level'); this.store.touch(); }
   }

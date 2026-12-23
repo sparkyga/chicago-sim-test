@@ -37,12 +37,17 @@ export const DEFAULTS: Settings = {
   auto: true,
 };
 
+/** A phone or tablet: fingers, and either no mouse at all or a small screen. */
+export const handheld = () => matchMedia('(pointer: coarse)').matches && (!matchMedia('(any-pointer: fine)').matches || Math.min(screen.width, screen.height) < 520);
+/** Lighter picture for phones, used until the player changes it. */
+const PHONE: Partial<Settings> = { viewRadius: 320, renderScale: 0.75 };
+
 const KEY = 'chicago-sim.settings';
 
 export function loadSettings(): Settings {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Settings>;
-    const s = { ...DEFAULTS };
+    const s = { ...DEFAULTS, ...(handheld() ? PHONE : {}) };
     for (const k of Object.keys(DEFAULTS) as (keyof Settings)[])
       if (typeof raw[k] === typeof DEFAULTS[k]) (s as Record<string, unknown>)[k] = raw[k];
     return s;

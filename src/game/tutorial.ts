@@ -1,6 +1,6 @@
 import type { Game } from './game';
 
-interface Step { text: string; keys: string[]; /** 0..1 */ done: (dt: number) => number }
+interface Step { text: string; /** The same for fingers. */ tap: string; keys: string[]; /** 0..1 */ done: (dt: number) => number }
 
 /** Six short things to try. Each one ends when it has been done. */
 export class Tutorial {
@@ -14,13 +14,13 @@ export class Tutorial {
   constructor(private g: Game) {
     const P = g.player, G = g.garage, go = (need: number, ok: () => boolean) => (dt: number) => { if (ok()) this.a += Math.hypot(P.vx, P.vz) * dt; return this.a / need; };
     this.steps = [
-      { text: 'Look around', keys: ['Mouse'], done: () => Math.min(1, g.looked / 2.2) },
-      { text: 'Walk toward the water. Shift runs, Space jumps.', keys: ['W', 'A', 'S', 'D'], done: go(14, () => G.walking) },
-      { text: 'Get your bike', keys: ['1'], done: () => (G.def?.id === 'bike' ? 1 : 0) },
-      { text: 'Ride it. E gets you off, H rings the bell.', keys: ['W'], done: go(45, () => G.def?.id === 'bike') },
-      { text: 'Put on the jetpack', keys: ['2'], done: () => (G.def?.id === 'jetpack' ? 1 : 0) },
-      { text: 'Hold Space to rise and C to come down', keys: ['Space', 'C'], done: () => (G.def?.kind === 'pack' && !G.current!.grounded ? Math.min(1, (P.y - g.world.surface(P.x, P.z).y) / 25) : 0) },
-      { text: 'Open the map. Click any spot to drop a pin, then teleport to it.', keys: ['M'], done: () => (g.mapOpened ? 1 : 0) },
+      { text: 'Look around', tap: 'Drag on the right side to look around', keys: ['Mouse'], done: () => Math.min(1, g.looked / 2.2) },
+      { text: 'Walk toward the water. Shift runs, Space jumps.', tap: 'Walk toward the water with your left thumb', keys: ['W', 'A', 'S', 'D'], done: go(14, () => G.walking) },
+      { text: 'Get your bike', tap: 'Tap Rides and pick the bike', keys: ['1'], done: () => (G.def?.id === 'bike' ? 1 : 0) },
+      { text: 'Ride it. E gets you off, H rings the bell.', tap: 'Ride it. The left thumb steers.', keys: ['W'], done: go(45, () => G.def?.id === 'bike') },
+      { text: 'Put on the jetpack', tap: 'Tap Rides again and put on the jetpack', keys: ['2'], done: () => (G.def?.id === 'jetpack' ? 1 : 0) },
+      { text: 'Hold Space to rise and C to come down', tap: 'Hold Up to rise and Down to come down', keys: ['Space', 'C'], done: () => (G.def?.kind === 'pack' && !G.current!.grounded ? Math.min(1, (P.y - g.world.surface(P.x, P.z).y) / 25) : 0) },
+      { text: 'Open the map. Click any spot to drop a pin, then teleport to it.', tap: 'Open the map. Tap any spot to drop a pin, then teleport to it.', keys: ['M'], done: () => (g.mapOpened ? 1 : 0) },
     ];
   }
 
@@ -36,7 +36,7 @@ export class Tutorial {
     d.tutorial = true;
     this.g.store.touch();
     if (finished && first) this.g.progress.gain(50, 'Basics done');
-    this.g.hud.say(finished ? 'That is all of it. New places give XP, and XP unlocks vehicles. J opens your journal.' : 'Skipped. All keys are listed under Esc.', 6);
+    this.g.hud.say(finished ? 'That is all of it. New places give XP, and XP unlocks vehicles. ' + this.g.hud.how('J opens your journal.', 'The journal is in the menu.') : this.g.hud.how('Skipped. All keys are listed under Esc.', 'Skipped. Menu has the controls.'), 6);
   }
 
   update(dt: number) {
@@ -44,7 +44,7 @@ export class Tutorial {
     if (this.g.input.hit('Backspace')) { this.stop(false); return; }
     const s = this.steps[this.i];
     this.p = Math.max(this.p, Math.min(1, s.done(dt)));
-    this.g.hud.setTask({ text: s.text, keys: s.keys, i: this.i, n: this.steps.length, p: this.p });
+    this.g.hud.setTask({ text: this.g.hud.how(s.text, s.tap), keys: s.keys, i: this.i, n: this.steps.length, p: this.p });
     if (this.p >= 1 && (this.hold += dt) > 0.45) {
       if (++this.i >= this.steps.length) this.stop(true); else this.reset();
     }

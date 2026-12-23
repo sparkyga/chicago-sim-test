@@ -1,7 +1,5 @@
 import type { Emote } from '../game/emotes';
-import { el, show, text } from './dom';
-
-const NS = 'http://www.w3.org/2000/svg';
+import { el, glyph, show, text } from './dom';
 
 /** Ring of gestures. Push the mouse, stick or a finger toward one. */
 export class Wheel {
@@ -17,10 +15,8 @@ export class Wheel {
 
   constructor(private list: Emote[]) {
     list.forEach((e, i) => {
-      const b = el('button'), s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path'), a = (i / list.length) * Math.PI * 2;
+      const b = el('button', '', glyph(e.icon)), a = (i / list.length) * Math.PI * 2;
       b.type = 'button';
-      s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', e.icon); s.append(p);
-      b.append(s);
       b.setAttribute('aria-label', e.name);
       b.style.setProperty('--x', Math.sin(a).toFixed(4)); b.style.setProperty('--y', (-Math.cos(a)).toFixed(4));
       b.addEventListener('pointerenter', () => { if (this.on) this.pick(i); });
@@ -29,6 +25,7 @@ export class Wheel {
     });
     this.ring.append(...this.items, this.mid);
     this.root.append(this.ring);
+    this.root.addEventListener('click', (e) => { if (e.target === this.root) this.close(); });
     this.root.hidden = true;
   }
 

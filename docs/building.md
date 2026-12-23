@@ -81,6 +81,7 @@ A closed interior needs a `Room`: `{ x, z, a, hx, hz, y0, y1, color, level, keep
 - `g.act = { title, keys, note, why, update, view, pose, cancel }` takes over the player: a seat, a batter's box, a train. `update` replaces walking. `keys` lists the controls; **on phones each key in it becomes a button**, so everything an act needs must be in that list and nothing may depend on a mouse click alone. Always give a way out with E, and clean up in `cancel`, which also runs on teleport.
 - Input: `g.input.hit('Space')`, `held`, `eat`, `move()` for the direction keys or thumb stick, `key(code, name, label)` for the list.
 - `g.quests.complete(id)`, `has(id)`; `g.progress.gain(n, 'why')`; `g.store.data.counts[k]` and `best[k]` for anything to remember, then `g.store.touch()`.
+- A small game with a best result: `g.games.add({ id, name, say, low?, x, z })` when the module registers, `g.games.result(id, value)` at the end of a round. It handles records, XP (20 for the first round, 10 for a new best, three times a day at most) and the journal.
 - `g.fx.burst(...)`, `g.fx.add(...)` for particles. `audio.play(name, level)`, `audio.loop(name, level)`, `audio.tone(...)`, `audio.hiss(...)`; multiply by `audio.near(x, z, range)` for sounds that belong to a place.
 - Time and weather: `g.stage.conditions` (time, cloud, rain, snow, wind, wet), `U.uNight.value` from 0 to 1, `g.live.data.cubs`.
 - `g.each.push((dt) => …)` runs every frame, everywhere, also behind the start screen and while loading. Return early when the player is far away.

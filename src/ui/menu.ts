@@ -12,10 +12,17 @@ import { MapView, type MapBase, type MapModel } from './map';
 export type Tab = 'map' | 'garage' | 'journal' | 'look' | 'settings' | 'help';
 const TABS: [Tab, string, string][] = [['map', 'Map', 'M'], ['garage', 'Garage', 'G'], ['journal', 'Journal', 'J'], ['look', 'Look', 'L'], ['settings', 'Settings', 'O'], ['help', 'Controls', 'Esc']];
 const CONTROLS: [string, [string[], string][]][] = [
-  ['On foot', [[['W', 'A', 'S', 'D'], 'Walk'], [['Mouse'], 'Look around'], [['Shift'], 'Run'], [['Space'], 'Jump'], [['E'], 'Use what is in front of you'], [['X'], 'Walk by itself'], [['Z'], 'Zoom in']]],
+  ['On foot', [[['W', 'A', 'S', 'D'], 'Walk'], [['Mouse'], 'Look around'], [['Shift'], 'Run'], [['Space'], 'Jump'], [['E'], 'Use what is in front of you'], [['T'], 'Gestures'], [['X'], 'Walk by itself'], [['Z'], 'Zoom in']]],
   ['Riding', [[['1'], 'Bike'], [['2'], 'Jetpack'], [['3'], 'Boat, near water'], [['G'], 'All vehicles'], [['E'], 'Get on or off'], [['Space'], 'Hop, brake or climb'], [['C'], 'Descend'], [['H'], 'Horn or bell'], [['F'], 'Light']]],
   ['Finding your way', [[['M'], 'Map, search and teleport'], [['J'], 'Journal and quests'], [['L'], 'Change your look'], [['V'], 'First or third person'], [['R'], 'Get unstuck'], [['N'], 'Daylight on or off'], [['P'], 'Hide the interface']]],
 ];
+const FINGERS: [string, string[]][] = [
+  ['Moving', ['Left thumb: walk, ride, steer. Put it down anywhere on the left.', 'Right side: drag to look around.', 'Run stays on until you tap it again.']],
+  ['Buttons', ['The round buttons are what you can do right now.', 'Tap the box in the middle of the screen to use what is in front of you.', 'Rides has every vehicle. The boat needs water close by.', 'View switches between first and third person.']],
+  ['Finding your way', ['Map: tap a spot, then teleport or set a waypoint. Two fingers zoom.', 'Journal: quests, places and neighborhoods.', 'Tap the clock for weather, air and lake.']],
+];
+/** Fill the screen, where the browser allows it. */
+export const fullscreen = (on: boolean) => (on ? document.documentElement.requestFullscreen({ navigationUI: 'hide' }) : document.exitFullscreen()).catch(() => {});
 const MILES = 1609.34, FT = 3.28084;
 
 /** Full-screen menu with one tab per hotkey. */
@@ -33,9 +40,11 @@ export class Menu {
 
   constructor(host: HTMLElement, private game: Game, base: MapBase, model: MapModel) {
     this.map = new MapView(base, game.atlas, model);
-    const bar = el('nav', 'tabs');
-    for (const [id, name, k] of TABS) { const b = button('', () => this.open(id)); b.append(name, el('kbd', '', k)); this.tabs.set(id, b); bar.append(b); }
-    bar.append(button('Back to the street', () => this.close(), 'go small back'));
+    const bar = el('nav', 'tabs'), row = el('div', 'tabrow');
+    for (const [id, name, k] of TABS) { const b = button('', () => this.open(id)); b.append(name, el('kbd', '', k)); this.tabs.set(id, b); row.append(b); }
+    const back = button('', () => this.close(), 'go small back');
+    back.append(el('span', 'long', 'Back to the street'), el('span', 'short', 'Close'));
+    bar.append(row, back);
     this.root.append(bar);
     this.panes.set('map', this.map.el);
     for (const id of ['garage', 'journal', 'look', 'settings', 'help'] as Tab[]) this.panes.set(id, el('div', `pane ${id}`));
@@ -60,7 +69,7 @@ export class Menu {
     show(this.root, true);
     this.root.classList.toggle('studio', tab === 'look');
     for (const [id, p] of this.panes) show(p, id === tab);
-    for (const [id, b] of this.tabs) { b.classList.toggle('on', id === tab); if (id === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+    for (const [id, b] of this.tabs) { b.classList.toggle('on', id === tab); if (id === tab) { b.setAttribute('aria-current', 'page'); b.scrollIntoView({ inline: 'center', block: 'nearest' }); } else b.removeAttribute('aria-current'); }
     if (!was) this.onOpen();
     if (tab === 'map') this.map.opened();
     if (tab === 'garage') this.garage();
@@ -81,7 +90,7 @@ export class Menu {
       const im = el('img'); im.src = `${import.meta.env.BASE_URL}thumbs/${v.id}.png`; im.alt = ''; im.width = 320; im.height = 190; im.decoding = 'async';
       b.disabled = !open;
       if (hide) b.classList.add('secret');
-      b.append(im, el('div', 'vrow', el('b', '', hide ? 'Something with horns' : v.name), el('kbd', '', KEYS[i][1])), el('span', 'vsub', open ? (now === v.id ? 'Out now. Press to put it away.' : `${Math.round(v.fast * 2.237)} mph${v.kind === 'water' ? ', water only' : v.kind === 'air' || v.kind === 'pack' ? ', flies' : v.kind === 'hover' ? ', land and water' : ''}`) : hide ? 'Behind a small locked door' : `Unlocks at ${v.xp.toLocaleString('en-US')} XP`));
+      b.append(el('div', 'pic', im), el('div', 'vrow', el('b', '', hide ? 'Something with horns' : v.name), el('kbd', '', KEYS[i][1])), el('span', 'vsub', open ? (now === v.id ? 'Out now. Press to put it away.' : `${Math.round(v.fast * 2.237)} mph${v.kind === 'water' ? ', water only' : v.kind === 'air' || v.kind === 'pack' ? ', flies' : v.kind === 'hover' ? ', land and water' : ''}`) : hide ? 'Behind a small locked door' : `Unlocks at ${v.xp.toLocaleString('en-US')} XP`));
       if (!open && !hide) { const f = el('i', 'meter'); f.style.setProperty('--p', String(Math.min(1, xp / v.xp))); b.append(f); }
       return b;
     })));
@@ -112,6 +121,7 @@ export class Menu {
         el('div', '',
           el('section', 'score', el('h2', '', `${d.xp.toLocaleString('en-US')} XP`), el('p', '', next ? `${next.def.name} unlocks at ${next.def.xp.toLocaleString('en-US')}.` : 'Every vehicle that takes XP is unlocked.'), keys ? el('p', 'hunt', keys) : null),
           el('section', '', el('h3', '', `Quests, ${QUESTS.filter((q) => g.quests.has(q.id)).length} of ${QUESTS.length}`), el('ul', 'quests', ...quests)),
+          g.games.list.length ? el('section', '', el('h3', '', 'Games'), el('ul', 'quests', ...g.games.list.map((q) => { const n = g.games.rounds(q.id), b = g.games.best(q.id), e = el('li', '', el('div', '', el('b', '', q.name), el('span', '', b !== undefined ? `Best: ${q.say(b)}` : n ? 'No best yet' : 'Not played yet'))); if (q.x !== undefined) e.append(button('Show', () => jump(q.x!, q.z!, q.name), 'plain')); return e; }))) : null,
           el('section', '', el('h3', '', 'Distance'), el('dl', 'stats', ...[['On foot', 'foot'], ['On wheels', 'wheels'], ['On water', 'water'], ['In the air', 'air'], ['On the L', 'rail']].flatMap(([n, k]) => [el('dt', '', n), el('dd', '', total(k))])))),
         el('div', '',
           el('section', '', el('h3', '', `Neighborhoods, ${g.atlas.hoods.filter((h) => d.hoods.includes(h.name)).length} of ${g.atlas.hoods.length}`), el('div', 'chips', ...hoods)),
@@ -124,7 +134,7 @@ export class Menu {
     const g = this.game, P = this.panes.get('look')!, L = g.store.data.look;
     const open = (i: Item) => !i.need || (i.need.hunt ? g.store.data.door : i.need.quest ? g.quests.has(i.need.quest) : (i.need.xp ?? 0) <= g.store.data.xp);
     const set = (slot: keyof Look, id: string) => { L[slot] = id; g.store.touch(); g.avatar.dress(L); this.look(); };
-    const top = P.firstElementChild?.scrollTop ?? 0;
+    const top = P.querySelector('.scroll')?.scrollTop ?? 0;
     const row = ([slot, name, items]: (typeof SLOTS)[number]) => {
       const cur = items.find((i) => i.id === L[slot]) ?? items[0], swatches = slot === 'skin' || slot === 'hairColor';
       return el('section', '', el('h3', '', name, el('small', '', cur.name)), el('div', swatches ? 'swatches' : 'opts', ...items.map((i) => {
@@ -137,9 +147,17 @@ export class Menu {
       })));
     };
     const mix = button('Surprise me', () => { for (const [slot, , items] of SLOTS) { const l = items.filter(open); L[slot] = l[Math.floor(Math.random() * l.length)].id; } g.store.touch(); g.avatar.dress(L); this.look(); }, 'plain');
-    const box = el('div', 'panel', ...SLOTS.map(row), mix);
-    P.replaceChildren(box, el('p', 'drag', 'Drag to turn'));
+    // The scroller sits inside the panel: a scroller with its own background makes Chromium skip the picture behind it.
+    const box = el('div', 'scroll', ...SLOTS.map(row), mix);
+    P.replaceChildren(el('div', 'panel', box), el('p', 'drag', 'Drag to turn'));
     box.scrollTop = top;
+  }
+
+  /** Part of the screen that the Look tab leaves to the avatar. */
+  free(): [number, number, number, number] {
+    const p = this.panes.get('look')!.firstElementChild?.getBoundingClientRect(), y = this.root.firstElementChild!.getBoundingClientRect().bottom;
+    if (!p || !p.width) return [0, 0, innerWidth, innerHeight];
+    return p.left < 20 ? [0, y, innerWidth, Math.max(60, p.top - y)] : [0, y, p.left, innerHeight - y];
   }
 
   // -------------------------------------------------------------- settings --
@@ -164,7 +182,7 @@ export class Menu {
         pick('life', 'Street life', [[0, 'Off'], [1, 'Some'], [2, 'More']], 'People, cars and animals'),
         el('h3', '', 'Sound and controls'),
         slide('volume', 'Volume', 0, 1, 0.05, (v) => `${Math.round(v * 100)}%`),
-        slide('sensitivity', 'Mouse speed', 0.2, 3, 0.05, (v) => `${v.toFixed(2)}×`),
+        slide('sensitivity', 'Look speed', 0.2, 3, 0.05, (v) => `${v.toFixed(2)}×`),
         pick('invertY', 'Flip up and down', onoff)),
       el('div', '',
         el('h3', '', 'Picture'),
@@ -174,14 +192,15 @@ export class Menu {
         pick('shadows', 'Shadows', onoff),
         pick('auto', 'Adjust by itself', onoff, 'Lowers the picture settings when it runs slowly'),
         el('h3', '', 'On screen'),
+        document.fullscreenEnabled ? el('div', 'set', el('div', '', el('b', '', 'Full screen')), button(document.fullscreenElement ? 'Leave' : 'Turn on', () => { void fullscreen(!document.fullscreenElement).then(() => this.settings()); }, 'plain')) : null,
         pick('minimap', 'Small map', onoff),
-        pick('hints', 'Key hints', onoff),
+        g.hud.touch ? null : pick('hints', 'Key hints', onoff),
         el('h3', '', 'Progress'),
         el('div', 'row', button('Run the tutorial', () => { this.close(); g.tutorial.begin(); }, 'plain'), wipe),
         el('p', 'fine', 'Saved in this browser only. Map data © OpenStreetMap contributors (ODbL). Buildings and neighborhoods from the City of Chicago data portal, heights from USGS LiDAR. Weather and waves by Open-Meteo.com (CC BY 4.0) or the National Weather Service.'))));
   }
 
   private help() {
-    this.panes.get('help')!.replaceChildren(el('div', 'cols three', ...CONTROLS.map(([h, rows]) => el('section', '', el('h3', '', h), el('dl', 'keysdl', ...rows.flatMap(([k, t]) => [el('dt', '', ...k.map((q) => el('kbd', '', q))), el('dd', '', t)]))))), el('div', 'row', button('Back to the street', () => this.close(), 'go'), button('Run the tutorial', () => { this.close(); this.game.tutorial.begin(); }, 'plain')));
+    this.panes.get('help')!.replaceChildren(el('div', 'cols three', ...(this.game.hud.touch ? FINGERS.map(([h, rows]) => el('section', '', el('h3', '', h), ...rows.map((t) => el('p', 'tip', t)))) : CONTROLS.map(([h, rows]) => el('section', '', el('h3', '', h), el('dl', 'keysdl', ...rows.flatMap(([k, t]) => [el('dt', '', ...k.map((q) => el('kbd', '', q))), el('dd', '', t)])))))), el('div', 'row', button('Back to the street', () => this.close(), 'go'), button('Run the tutorial', () => { this.close(); this.game.tutorial.begin(); }, 'plain')));
   }
 }

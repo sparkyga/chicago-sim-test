@@ -23,6 +23,7 @@ import { Avatar } from './avatar';
 import { Beacon } from './beacon';
 import { EMOTES, type Emote } from './emotes';
 import { Explore } from './explore';
+import { Games } from './games';
 import { Garage } from './garage';
 import { Locals } from './locals';
 import { KEYS, Progress } from './progress';
@@ -67,6 +68,8 @@ export class Game {
   readonly explore: Explore;
   readonly progress: Progress;
   readonly quests: Quests;
+  /** Small games with a best result. */
+  readonly games: Games;
   readonly sites: Sites;
   readonly tutorial: Tutorial;
   /** People who will talk. */
@@ -120,6 +123,7 @@ export class Game {
     this.progress = new Progress(store, hud);
     this.explore = new Explore(atlas, world, store, this.progress, hud);
     this.quests = new Quests(store, this.progress, hud, atlas);
+    this.games = new Games(store, this.progress, hud);
     this.sites = new Sites(world, stage.scene, this.rooms);
     this.tutorial = new Tutorial(this);
     this.garage = new Garage(world, stage.scene, this.player, this.avatar, this.fx, {
@@ -331,7 +335,7 @@ export class Game {
     s.time = s.time === 'live' ? 'noon' : 'live';
     saveSettings(s);
     this.clock = 0;
-    this.hud.say(s.time === 'live' ? 'Back to Chicago time' : 'Daylight on. N goes back to Chicago time.');
+    this.hud.say(s.time === 'live' ? 'Back to Chicago time' : this.hud.how('Daylight on. N goes back to Chicago time.', 'Daylight on'));
   }
 
   /** Count distance by way of travel, with a little XP for it. */
@@ -414,17 +418,21 @@ export class Game {
     else rig.third(dt, P.x, P.eyeY - EYE + 1.55, P.z, P.yaw, P.pitch, pack ? 4.8 : 3.4, 0.32);
   }
 
-  /** Camera for the Look tab: in front of the avatar, which stands left of the panel. */
+  /** Part of the screen the Look tab leaves free: x, y, width, height. */
+  studioBox: () => [number, number, number, number] = () => [0, 0, innerWidth, innerHeight];
+
+  /** Camera for the Look tab: in front of the avatar. */
   private portrait() {
-    const cam = this.stage.camera, R = this.avatar.root, a = this.studio!, fov = 34, d = 4.1;
-    if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); }
+    const cam = this.stage.camera, R = this.avatar.root, a = this.studio!, W = innerWidth, H = innerHeight, [bx, by, bw, bh] = this.studioBox();
+    cam.fov = 34;
+    // Slide the picture so the figure stands in the part of the screen that the panel leaves free.
+    cam.setViewOffset(W, H, W / 2 - bx - bw / 2, H / 2 - by - bh / 2, W, H);
     this.avatar.ghost('none');
-    const w = Math.min(0.5, 205 / innerWidth) * 2 * Math.tan((fov * Math.PI) / 360) * d * cam.aspect;
-    let r = d;
-    const y = R.position.y + 1.05;
+    const need = Math.max(2.15 * (H / Math.max(80, bh)), (1.5 * H) / Math.max(80, bw)), y = R.position.y + 1;
+    let r = Math.min(11, need / 2 / Math.tan((34 * Math.PI) / 360));
     while (r > 1.6 && this.world.collision.blocked(R.position.x + Math.sin(a) * r, R.position.z + Math.cos(a) * r, y - 0.2, y + 0.5)) r -= 0.3;
-    cam.position.set(R.position.x + Math.sin(a) * r + Math.cos(a) * w, y + 0.12, R.position.z + Math.cos(a) * r - Math.sin(a) * w);
-    cam.rotation.set(-0.03, a, 0);
+    cam.position.set(R.position.x + Math.sin(a) * r, y + 0.06, R.position.z + Math.cos(a) * r);
+    cam.rotation.set(-0.02, a, 0);
   }
 
   private status() {

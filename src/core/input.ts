@@ -1,3 +1,5 @@
+import { handheld } from './settings';
+
 /** A control worth showing: physical key code, the name printed on the key, and what it does.
  *  On phones each one becomes a round button. */
 export interface Key { code: string; name: string; label: string }
@@ -22,7 +24,7 @@ export class Input {
   /** When false (menus open) movement keys are ignored. */
   active = false;
   /** The last input was a finger rather than a mouse or a keyboard. */
-  touch = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
+  touch = handheld();
   onLockChange: (locked: boolean) => void = () => {};
   onTouch: (on: boolean) => void = () => {};
 
@@ -104,7 +106,8 @@ export class Input {
 
   /** Read a controller, if one is connected. Standard layout: left stick moves, right stick looks. */
   poll(dt: number) {
-    const g = navigator.getGamepads?.().find((p) => p && p.mapping === 'standard' && p.connected);
+    let g: Gamepad | null | undefined;
+    try { g = navigator.getGamepads?.().find((p) => p && p.mapping === 'standard' && p.connected); } catch { /* not allowed on this page */ }
     if (!g) { if (this.pad.size) { this.pad.clear(); this.padAxis = [0, 0]; } return; }
     const dead = (v: number) => (Math.abs(v) < 0.16 ? 0 : (v - Math.sign(v) * 0.16) / 0.84);
     this.padAxis = [dead(g.axes[0]), -dead(g.axes[1])];

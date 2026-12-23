@@ -221,7 +221,7 @@ export class Garage {
       v.wind = wind;
       if (!this.riding) {
         const far = Math.hypot(v.x - P.x, v.z - P.z);
-        if (far > FORGET) { this.retire(true); this.hooks.say(`${v.def.name} left behind. Press its key to bring it back.`); } else {
+        if (far > FORGET) { this.retire(true); this.hooks.say(`${v.def.name} left behind. Call it again any time.`); } else {
           v.update(dt, IDLE);
           if (far < v.def.r + Math.max(...v.def.off) + 1.7 && Math.abs(v.y - P.y) < 3) prompts.offer({ label: `Ride the ${v.def.name.toLowerCase()}`, dist: far, act: () => this.mount() });
         }

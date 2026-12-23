@@ -3,7 +3,7 @@ import { audio } from './core/audio';
 import { Input } from './core/input';
 import { Live } from './core/live';
 import { Store } from './core/save';
-import { loadSettings, saveSettings } from './core/settings';
+import { loadSettings, saveSettings, type Settings } from './core/settings';
 import { Atlas } from './game/atlas';
 import { Game } from './game/game';
 import { QUESTS } from './game/quests';
@@ -27,6 +27,7 @@ async function boot() {
   const settings = loadSettings(), store = new Store();
   const stage = new Stage(host, settings);
   const input = new Input(stage.renderer.domElement);
+  document.body.classList.toggle('is-touch', input.touch);
   const hud = new Hud(document.body);
   try {
     const [man, atlas] = await Promise.all([loadManifest(BASE), Atlas.load(BASE)]);
@@ -51,6 +52,7 @@ async function boot() {
       go: (p) => { menu.close(); if (game.waypoint && Math.hypot(game.waypoint.x - p.x, game.waypoint.z - p.z) < 60) game.waypoint = null; game.goTo(p.x, p.z, p.place ? { face: [p.x, p.z] } : {}); },
     };
     const mini = new MiniMap(base, atlas, model), menu = new Menu(document.body, game, base, model);
+    game.studioBox = () => menu.free();
     hud.right.append(widget.el);
     hud.low.insertBefore(mini.el, hud.low.lastElementChild);
     hud.mid.insertBefore(game.question.root, hud.mid.lastElementChild);
@@ -97,13 +99,18 @@ async function boot() {
       input.endFrame();
     };
 
-    /** Step the picture quality down when frames stay slow. */
+    /** Step the picture quality down when frames stay slow. If that does not help, something else sets the pace,
+     *  such as a phone saving power, so put the last step back and leave it. */
+    let undo: { fps: number; was: Pick<Settings, 'renderScale' | 'viewRadius' | 'shadows'> } | null = null, settled = false;
     const adapt = () => {
-      if (!settings.auto || !input.active || document.hidden || world.pending > 2) { slow = 0; return; }
+      if (!settings.auto || settled || !input.active || document.hidden || world.pending > 2) { slow = 0; return; }
       slow = fps < 33 ? slow + 1 : 0;
+      if (undo && slow === 0) undo = null;
       if (slow < 8) return;
       slow = 0;
-      if (settings.renderScale > 0.8) settings.renderScale = 0.8; else if (settings.viewRadius > 440) settings.viewRadius = 440; else if (settings.shadows) settings.shadows = false; else if (settings.renderScale > 0.6) settings.renderScale = 0.6; else return;
+      if (undo && fps < undo.fps * 1.08) { Object.assign(settings, undo.was); settled = true; saveSettings(settings); game.applySettings(); return; }
+      undo = { fps, was: { renderScale: settings.renderScale, viewRadius: settings.viewRadius, shadows: settings.shadows } };
+      if (settings.renderScale > 0.8) settings.renderScale = 0.8; else if (settings.viewRadius > 440) settings.viewRadius = 440; else if (settings.shadows) settings.shadows = false; else if (settings.renderScale > 0.6) settings.renderScale = 0.6; else if (settings.viewRadius > 320) settings.viewRadius = 320; else return;
       saveSettings(settings);
       game.applySettings();
       hud.say('Running slowly, so I lowered the picture quality. Settings has the switches.', 5);
@@ -135,6 +142,9 @@ async function boot() {
     stage.renderer.domElement.addEventListener('pointerdown', () => { turning = game.studio !== null; });
     addEventListener('pointerup', () => { turning = false; });
     addEventListener('pointermove', (e) => { if (turning && game.studio !== null) game.studio -= e.movementX * 0.011; });
+    // Phones: no page zoom, no long-press menus over the picture.
+    for (const t of ['gesturestart', 'gesturechange']) addEventListener(t, (e) => e.preventDefault(), { passive: false });
+    stage.renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
     const tab = menu.open.bind(menu);
     menu.open = (t) => { tab(t); game.studio = t === 'look' ? game.studio ?? game.avatar.root.rotation.y + Math.PI / 2 - 0.35 : null; if (t !== 'look') stage.lens(); if (t === 'map') game.mapOpened = true; };
 

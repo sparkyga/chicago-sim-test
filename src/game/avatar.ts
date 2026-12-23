@@ -39,7 +39,7 @@ export class Avatar {
     const add = (name: string, f: (S: Shape) => void) => { const S = new Shape(), g = new THREE.Group(); f(S); const m = new THREE.Mesh(geometry(S.done()), PROP); m.castShadow = m.receiveShadow = true; g.add(m); this.root.add(g); this.parts[name] = g; return g; };
     for (const k of ['R', 'L']) {
       const s = k === 'R' ? 1 : -1;
-      add('thigh' + k, (S) => { if (bare) { S.tube([[0, 0.02, 0], [0, -THIGH, 0]], [0.075, 0.052], 9, skin); S.tube([[0, 0, 0], [0, -0.27, 0]], [0.082, 0.084], 10, low.color); } else S.tube([[0, 0, 0], [0, -0.2, 0], [0, -THIGH, 0]], [0.082, 0.077, 0.062], 10, low.color); S.ball(0, 0, 0, 0.082, 0.082, 0.082, 10, low.color); S.ball(0, -THIGH, 0, 0.056, 0.056, 0.056, 8, bare ? skin : low.color); });
+      add('thigh' + k, (S) => { if (bare) { S.tube([[0, 0.02, 0], [0, -THIGH, 0]], [0.075, 0.052], 9, skin); S.tube([[0, 0, 0], [0, -0.27, 0]], [0.082, 0.084], 10, low.color); } else S.tube([[0, 0, 0], [0, -0.2, 0], [0, -THIGH, 0]], [0.082, 0.077, 0.062], 10, low.color); S.ball(0, 0, 0, 0.079, 0.079, 0.079, 10, low.color); S.ball(0, -THIGH, 0, 0.056, 0.056, 0.056, 8, bare ? skin : low.color); });
       add('shin' + k, (S) => S.tube([[0, 0, 0], [0, -0.14, 0], [0, -SHIN, 0]], bare ? [0.052, 0.056, 0.036] : [0.062, 0.06, 0.05], 9, bare ? skin : low.color));
       add('foot' + k, (S) => { S.ball(0.055, -0.005, 0, 0.145, 0.062, 0.056, 10, 0xf1efe9, 0, -0.6, 1); S.box(0.055, -0.058, 0, 0.27, 0.034, 0.105, 0xd8d4ca); S.tube([[0, 0.0, 0], [0, 0.055, 0]], [0.05, 0.047], 8, 0xe4e1da); S.box(0.075, 0.045, 0, 0.09, 0.012, 0.05, 0xc4c0b6); });
       add('upper' + k, (S) => { S.tube([[0, 0, 0], [0, -UPPER, 0]], [0.044, 0.037], 8, long ? top.color : skin); S.tube([[0, 0, 0], [0, -0.05, 0], [0, long ? -UPPER : -0.15, 0]], [0.06, 0.061, long ? 0.05 : 0.06], 9, top.color); S.ball(0, 0, 0, 0.06, 0.06, 0.06, 10, top.color); S.ball(0, -UPPER, 0, long ? 0.05 : 0.038, 0.04, 0.045, 7, long ? top.color : skin); });
@@ -49,7 +49,8 @@ export class Avatar {
     const body = add('torso', (S) => {
       const c = top.color, puff = top.id === 'parka' ? 1.16 : top.id === 'hoodie' ? 1.07 : 1;
       S.tube([[0, -0.085, 0], [0, -0.05, 0], [0, 0.03, 0]], [[0.09, 0.07], [0.142, 0.1], [0.146, 0.106]], 14, low.color);
-      S.tube([[0, -0.03, 0], [0, 0.1, 0], [0, 0.32, 0], [0, 0.42, 0], [0, 0.485, 0], [0, 0.51, 0]], ([[0.157, 0.114], [0.142, 0.106], [0.178, 0.12], [0.172, 0.105], [0.11, 0.075], [0.066, 0.058]] as [number, number][]).map(([a, b]) => [a * puff, b * puff]), 16, c);
+      S.tube([[0, -0.055, 0], [0, 0.03, 0], [0, 0.13, 0], [0, 0.32, 0], [0, 0.42, 0], [0, 0.485, 0], [0, 0.51, 0]], ([[0.172, 0.128], [0.162, 0.12], [0.146, 0.108], [0.178, 0.12], [0.172, 0.105], [0.11, 0.075], [0.066, 0.058]] as [number, number][]).map(([a, b]) => [a * puff, b * puff]), 16, c);
+      S.tube([[0, 0.424, -0.185], [0, 0.436, -0.09], [0, 0.44, 0], [0, 0.436, 0.09], [0, 0.424, 0.185]], [0.06, 0.068, 0.07, 0.068, 0.06].map((r) => r * puff), 12, c); // shoulders
       S.tube([[0, 0.47, 0], [0.008, 0.58, 0]], [0.05, 0.046], 9, skin);
       if (look.bottom === 'skirt') S.tube([[0, 0.02, 0], [0, -0.16, 0], [0, -0.34, 0]], [[0.142, 0.106], [0.19, 0.16], [0.235, 0.2]], 16, low.color, 0, false);
       if (top.id === 'hoodie') { S.tube([[-0.06, 0.47, 0.09], [-0.1, 0.47, 0], [-0.06, 0.47, -0.09]], [0.05, 0.06, 0.05], 8, 0x8a9094); S.box(0.122, 0.08, 0, 0.02, 0.12, 0.2, 0x8d9397); }
@@ -68,7 +69,7 @@ export class Avatar {
         S.ball(0.1, 0.112, s * 0.043, 0.012, 0.018, 0.012, 7, 0x241c1a); S.ball(0.1115, 0.118, s * 0.047, 0.003, 0.005, 0.004, 4, 0xffffff, LIT);
         if (look.hair !== 'bald' || look.hat === 'none') S.box(0.106, 0.146, s * 0.043, 0.012, 0.009, 0.042, hair);
       }
-      S.box(0.113, 0.034, 0, 0.008, 0.007, 0.044, 0x7d3f36);
+      S.tube([[0.107, 0.041, -0.03], [0.1145, 0.033, -0.014], [0.1145, 0.033, 0.014], [0.107, 0.041, 0.03]], [0.0035, 0.005, 0.005, 0.0035], 5, 0x7d3f36); // a small smile
       const hat = look.hat !== 'none' && look.hat !== 'hotdog';
       if (look.hair === 'buzz') S.ball(-0.008, 0.106, 0, 0.12, 0.146, 0.113, 14, hair, 0, 0.18, 1);
       if (look.hair === 'short') { if (!hat) { S.ball(-0.014, 0.112, 0, 0.128, 0.156, 0.12, 14, hair, 0, 0.22, 1); S.ball(0.05, 0.215, 0.02, 0.075, 0.04, 0.085, 10, hair); } S.ball(-0.045, 0.085, 0, 0.09, 0.1, 0.113, 12, hair, 0, -0.75, 0.6); }
@@ -79,7 +80,7 @@ export class Avatar {
       if (H.id === 'cap') { S.ball(-0.005, 0.135, 0, 0.135, 0.14, 0.125, 16, H.color, 0, 0.08, 1); S.box(0.165, 0.15, 0, 0.13, 0.012, 0.17, 0xd3243b); S.ball(-0.005, 0.275, 0, 0.014, 0.008, 0.014, 6, 0xd3243b); }
       if (H.id === 'beanie') { S.ball(-0.008, 0.135, 0, 0.134, 0.165, 0.126, 16, H.color, 0, 0.1, 1); S.tube([[-0.008, 0.13, 0], [-0.008, 0.175, 0]], [[0.133, 0.142], [0.13, 0.139]], 16, 0xf3f1ea); S.ball(-0.008, 0.315, 0, 0.04, 0.04, 0.04, 8, 0xf3f1ea); }
       if (H.id === 'fedora') { S.tube([[-0.005, 0.158, 0], [-0.005, 0.17, 0]], [[0.185, 0.215], [0.19, 0.22]], 18, H.color); S.tube([[-0.005, 0.165, 0], [-0.005, 0.2, 0]], [[0.127, 0.138], [0.126, 0.137]], 16, 0x1d1b1a); S.tube([[-0.005, 0.2, 0], [-0.01, 0.285, 0], [-0.015, 0.3, 0]], [[0.125, 0.136], [0.1, 0.12], [0.06, 0.08]], 16, H.color); }
-      if (H.id === 'hotdog') { for (const s of [0.045, -0.045]) S.tube([[-0.17, 0.275, s], [-0.12, 0.262, s], [0.12, 0.262, s], [0.17, 0.275, s]], [0.02, 0.05, 0.05, 0.02], 9, 0xd99f57); S.tube([[-0.22, 0.32, 0], [-0.17, 0.3, 0], [0, 0.295, 0], [0.17, 0.3, 0], [0.22, 0.32, 0]], [0.012, 0.036, 0.038, 0.036, 0.012], 9, 0xa93c20, GLOSS); S.tube(Array.from({ length: 15 }, (_, i) => [-0.16 + i * 0.023, 0.335, Math.sin(i * 1.4) * 0.018]), Array(15).fill(0.008), 5, 0xf6c711); }
+      if (H.id === 'hotdog') { for (const s of [0.048, -0.048]) S.tube([[s, 0.29, -0.19], [s, 0.278, -0.15], [s, 0.27, 0], [s, 0.278, 0.15], [s, 0.29, 0.19]], [0.012, 0.047, 0.054, 0.047, 0.012], 12, 0xdba45f); S.tube([[0, 0.345, -0.235], [0, 0.322, -0.18], [0, 0.312, 0], [0, 0.322, 0.18], [0, 0.345, 0.235]], [0.01, 0.036, 0.039, 0.036, 0.01], 12, 0xb1432a, GLOSS); S.tube(Array.from({ length: 21 }, (_, i) => [Math.sin(i * 1.25) * 0.017, 0.353 + Math.abs(i - 10) ** 2 * 0.0001, -0.16 + i * 0.016]), Array(21).fill(0.0075), 6, 0xf6c711); }
       const G = pick(GLASSES, look.glasses);
       if (G.id !== 'none') for (const s of [1, -1]) {
         if (G.id === 'shades') S.box(0.12, 0.112, s * 0.045, 0.012, 0.045, 0.066, 0x111214, GLOSS);
@@ -200,9 +201,8 @@ function chest() {
   rows.forEach(([y, a, b], j) => {
     for (let i = 0; i <= N; i++) { const t = ((i / N) * 2 - 1) * 0.86, z = -Math.sin(t) * a, x = Math.cos(t) * b; pos.push(x, y, z); nrm.push(Math.cos(t), 0, -Math.sin(t)); uv.push(i / N, j / (rows.length - 1)); if (i && j) { const o = j * (N + 1) + i, c = o - N - 1; idx.push(c - 1, c, o, c - 1, o, o - 1); } }
   });
-  // Seen from the front, the wearer's right is on the left of the picture.
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv.map((q, i) => (i % 2 ? q : 1 - q)), 2));
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx);
   return g;
 }

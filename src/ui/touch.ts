@@ -1,5 +1,8 @@
 import type { Input, Key } from '../core/input';
-import { button, el, show } from './dom';
+import { EMOTES } from '../game/emotes';
+import { button, el, glyph, show } from './dom';
+
+const MAP = 'M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4zM9 4v13M15 6.5v13', RIDE = 'M5.5 18.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM18.5 18.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5.5 15l4-7h6l3 7M9.5 8l3.4 7H5.5M8 8h3M15.5 8l-.9-2.6H17', MENU = 'M4 7h16M4 12h16M4 17h16';
 
 /** Thumb stick, drag-to-look and round buttons for phones and tablets.
  *  Left half of the screen moves, right half looks. */
@@ -15,7 +18,7 @@ export class Touch {
 
   constructor(private input: Input, surface: HTMLElement, open: (t: 'map' | 'garage' | 'help' | 'gestures') => void) {
     this.ring.append(this.knob);
-    this.bar.append(button('Map', () => open('map')), button('Rides', () => open('garage')), button('Gestures', () => open('gestures')), button('Menu', () => open('help')));
+    for (const [name, d, t] of [['Map', MAP, 'map'], ['Rides', RIDE, 'garage'], ['Wave', EMOTES[0].icon, 'gestures'], ['Menu', MENU, 'help']] as const) { const b = button('', () => open(t)); b.append(glyph(d), el('span', '', name)); if (t === 'gestures') b.setAttribute('aria-label', 'Gestures'); this.bar.append(b); }
     this.root.append(this.ring, this.pads, this.bar);
     this.root.hidden = !input.touch;
     document.body.classList.toggle('is-touch', input.touch);
@@ -78,7 +81,7 @@ export class Touch {
     const b = el('button');
     b.type = 'button';
     b.addEventListener('contextmenu', (e) => e.preventDefault());
-    if (code === 'run') { b.addEventListener('click', () => this.sprint(!this.run)); b.setAttribute('aria-pressed', 'false'); this.runBtn = b; return b; }
+    if (code === 'run') { b.addEventListener('pointerdown', (e) => { e.preventDefault(); this.sprint(!this.run); }); b.setAttribute('aria-pressed', 'false'); this.runBtn = b; return b; }
     // Let go only of what this button pressed: the same key may be held on a keyboard.
     const off = () => { if (b.classList.contains('down')) { b.classList.remove('down'); this.input.set(code, false); } };
     b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { /* a synthetic event */ } b.classList.add('down'); this.input.set(code, true); });

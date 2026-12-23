@@ -1,5 +1,6 @@
 import type { Input, Key } from '../core/input';
 import type { Offer } from '../core/prompts';
+import { handheld } from '../core/settings';
 import { button, el, show, text } from './dom';
 
 const KEY = '<svg viewBox="0 0 26 12" width="26" height="12" aria-hidden="true"><path d="M6 .9a5.1 5.1 0 1 0 4.7 7.1h4.1l1.3-1.4 1.4 1.4 1.4-1.4 1.4 1.4h2.2L25 5.6 22.9 4H10.7A5.1 5.1 0 0 0 6 .9zM5 4.3a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4z"/></svg>';
@@ -51,7 +52,8 @@ export class Hud {
     this.go.disabled = true;
     this.again = button('Start over at the beach', () => this.onStart(true), 'plain');
     this.again.hidden = true;
-    const card = el('div', 'card', el('h1', '', 'Chicago walk sim'), this.lead, el('div', 'row', this.go, this.again));
+    const full = handheld() && document.fullscreenEnabled ? button('Full screen', () => { void document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => { full!.hidden = true; }, () => {}); }, 'plain') : null;
+    const card = el('div', 'card', el('h1', '', 'Chicago walk sim'), this.lead, el('div', 'row', this.go, this.again, full));
     this.start.append(card);
     this.prompt.append(this.promptKey, this.promptText, this.promptBar);
     this.ride.append(el('div', 'row', this.rideName, this.rideSpeed, this.rideAlt), this.rideNote, this.rideKeys);
@@ -73,6 +75,8 @@ export class Hud {
   hints = true;
   /** Fingers instead of keys: no key names. */
   touch = false;
+  /** How to do something, for the way the player is playing. */
+  how(keys: string, fingers: string) { return this.touch ? fingers : keys; }
   /** The aiming dot only helps in first person. */
   dot(on: boolean) { show(this.aim, on); }
   ready(label = 'Start', again = false) { this.go.disabled = false; text(this.go, label); show(this.again, again); this.go.focus(); }
