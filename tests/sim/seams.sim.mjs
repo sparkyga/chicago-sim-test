@@ -92,6 +92,12 @@ const shut = (T, from, a, b, over = 1.1, n = 240) => { let gone = 0; for (let i 
   t.ok(!thin.length, `the floors of the halls overlap that of the concourse${thin.length ? `, but not at frames ${near(thin)}` : ''}`);
 }
 { const out = []; for (const b of BLOCKS) for (const [x, z] of b.inner) if (inside(FIELD, x, z)) out.push(`(${x}, ${z})`); t.ok(!out.length, `the bleachers stay behind the outfield wall${out.length ? `, but not at ${near(out)}` : ''}`); }
+{
+  // The walkway ends inside the wall behind the batter's eye. Where the wall bent and it did not, its slab stuck out of the front.
+  const B = [[-418.5, -3206.2], [-414.5, -3205.5], [-409.5, -3203.9], [-404.3, -3201.6], [-398.4, -3197.8], [-394.97, -3194.97]], out = [];
+  for (let i = 0; i + 1 < B.length; i++) for (let f = 0.1; f < 1; f += 0.2) { const [a, b] = [B[i], B[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), x = a[0] + (b[0] - a[0]) * f - ((b[1] - a[1]) / l) * 0.02, z = a[1] + (b[1] - a[1]) * f + ((b[0] - a[0]) / l) * 0.02; if (W.floor(x, z, 13.4).y > 12) out.push(`(${x.toFixed(1)}, ${z.toFixed(1)})`); }
+  t.ok(!out.length, `the walkway does not stick out of the batter's eye${out.length ? `, but at ${near(out)}` : ''}`);
+}
 
 // ------------------------------------------------------------------ what is solid
 // Gaps in the floors, wide enough for the middle of a player, that lead down into the hollow below. Every edge of every floor is followed.

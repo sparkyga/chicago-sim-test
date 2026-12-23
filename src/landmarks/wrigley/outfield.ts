@@ -11,7 +11,7 @@ const GREEN = shade(PAINT.steel, 1.05), BENCH = 0x2f6a4a;
 
 // ---------------------------------------------------------------- the wall
 /** Yellow figures on the brick: distance along the wall from the left field pole, and feet. */
-const SIGNS: [number, string][] = [[3.2, '355'], [60.5, '368'], [93.5, '400'], [142.3, '368'], [186.6, '353']];
+const SIGNS: [number, string][] = [[3.2, '355'], [60.5, '368'], [93.5, '400'], [142.3, '368'], [183.35, '353']];
 /** Green doors in the wall, by distance along it, and the drive from Sheffield Avenue, which stands open. */
 const DOORS = [14, 106, 134];
 export const SERVICE = { z0: -3122.3, z1: -3117.7, head: 9.35 };
@@ -214,7 +214,8 @@ function stall(K: Kit, signs: Signs, at: (u: number, y: number, d: number) => nu
  *  bleachers: a gap of a few centimetres there is enough to fall through. */
 const DECK: [P2, P2][] = [
   [[-496.2, -3215.4], [-496.2, -3221.4]], [[-482, -3215.4], [-482, -3221.6]], [[-466.7, -3215.4], [-466.7, -3221.9]], [[-466.7, -3216.7], [-466.7, -3221.9]], [[-442, -3215.35], [-442, -3222.4]], [[-418.5, -3213.95], [-418.5, -3222.9]],
-  [[-418.5, -3206.2], [-418.5, -3222.9]], [[-411.5, -3204.8], [-408, -3223.1]], [[-405, -3202.1], [-397, -3223.35]], [[-399.4, -3198.6], [-390.5, -3222.9]], [[-394.97, -3194.97], [-385.5, -3221.1]],
+  // Behind the slope it bends with the wall there, 5 cm inside it, or the slab sticks out of its front.
+  [[-418.5, -3206.25], [-418.5, -3222.9]], [[-414.49, -3205.55], [-413.25, -3223]], [[-409.48, -3203.95], [-408, -3223.1]], [[-404.28, -3201.64], [-397, -3223.35]], [[-398.37, -3197.84], [-390.5, -3222.9]], [[-394.97, -3194.97], [-385.5, -3221.1]],
   [[-392.4, -3197.5], [-382.2, -3219.2]], [[-388.6, -3193.75], [-376.6, -3214.7]], [[-383.95, -3188], [-370.6, -3208.5]], [[-380.35, -3181.6], [-366.4, -3201.5]], [[-377.95, -3172.75], [-364.95, -3172.75]],
   [[-373.9, -3172.75], [-364.95, -3172.75]], [[-373.2, -3167.9], [-364.83, -3167.9]], [[-371.3, -3139.3], [-364.25, -3139.3]], [[-373, -3139.3], [-364.25, -3139.3]], [[-373, -3113.45], [-363.95, -3113.45]],
 ];
@@ -313,7 +314,7 @@ function batterEye(K: Kit, wall: (a: P2, b: P2, y0: number, y1: number, c?: numb
     K.floors.quad([a[0], 8.6, a[1]], [b[0], 8.6, b[1]], [c[0], 10.6, c[1]], [d[0], 10.6, d[1]], 0.4, C.WOODS);
     wall(c, d, 10.2, DECK_Y + 1.25, shade(GREEN, 0.75), M.BOARDS); for (const [at_, on] of [[c, i === inn.length - 2], [d, !i]] as [P2, boolean][]) if (on) { const l = Math.hypot(d[0] - c[0], d[1] - c[1]), e: P2 = [at_[0] - ((d[1] - c[1]) / l) * 0.12, at_[1] + ((d[0] - c[0]) / l) * 0.12]; D.quad(K.w(at_[0], 10.2, at_[1]), K.w(e[0], 10.2, e[1]), K.w(e[0], DECK_Y + 1.25, e[1]), K.w(at_[0], DECK_Y + 1.25, at_[1]), GREEN, 0, true); }
     if (i === inn.length - 2) wall([-392.4, -3197.5], c, 10.2, DECK_Y, shade(PAINT.concrete, 0.78));
-    const B = Bay.world(K, c, d); B.rect(-0.025, B.w + 0.025, DECK_Y - 0.4, DECK_Y + 1.25, 0.12, shade(GREEN, 0.75), M.BOARDS).level(0, B.w, 0, 0.12, DECK_Y + 1.25, GREEN);
+    const B = Bay.world(K, c, d); B.rect(i === inn.length - 2 ? 0 : -0.025, B.w + (i ? 0.025 : 0), DECK_Y - 0.4, DECK_Y + 1.25, 0.12, shade(GREEN, 0.75), M.BOARDS).level(0, B.w, 0, 0.12, DECK_Y + 1.25, GREEN);
   }
   for (let i = 0; i < 46; i++) { const f = (rnd(i) * 4.99), j = Math.floor(f), g = rnd(i * 3 + 1) * 0.86 + 0.07, p = lerp(lerp(inn[j], inn[j + 1], f - j), lerp(outr[j], outr[j + 1], f - j), g), r = 0.55 + 0.5 * rnd(i * 7); D.ball(p[0] - K.x, 8.6 + g * 2 + 0.12, p[1] - K.z, r, 0.42 + 0.3 * rnd(i * 5), r, 6, [0x35573a, 0x2f4f35, 0x3e6340][i % 3], M.FOLIAGE, -0.3, 1); }
 }
@@ -363,7 +364,7 @@ export function boards(): Kit {
     K.floors.quad(...([[-w, 0.1], [w, 0.1], [w, -dp], [-w, -dp]].map(([e, p]) => { const q = Q(e, p, b + 0.3); return [q[0] + K.x, q[1], q[2] + K.z]; }) as [number[], number[], number[], number[]]), 0.3, C.DECK);
     for (let e = -w + 0.6; e < w; e += (2 * w - 1.2) / 4) for (const p of [-0.5, -dp + 0.4]) { const q = Q(e, p, 0), foot = !i && p > -1 && e < -5 ? 15.45 : DECK_Y; /* two of them stand in the last row of the bleachers, the others on the walkway */ D.box(q[0], (foot - 0.2 + a) / 2, q[2], 0.32, a - foot + 0.2, 0.32, GREEN, 0, 'tb'); K.post(q[0], q[2], 0.22, foot - 0.4, a); }
     // Floodlights on top, aimed at the field.
-    for (let e = -w + 1.2; e < w; e += i ? 1.9 : 2.3) { const v = (de: number, p: number, y: number) => Q(e + de, p, b + 0.3 + y); K.bar(v(0, -0.8, 0), v(0, -0.8, 1.5), 0.08, GREEN); for (const y of [0.9, 1.9]) { D.quad(v(-0.34, -0.42, y - 0.3), v(0.34, -0.42, y - 0.3), v(0.34, -0.62, y + 0.3), v(-0.34, -0.62, y + 0.3), 0xf6f7ee, M.SIGN); D.quad(v(0.34, -0.95, y - 0.2), v(-0.34, -0.95, y - 0.2), v(-0.34, -0.9, y + 0.3), v(0.34, -0.9, y + 0.3), shade(GREEN, 0.8)); D.quad(v(-0.34, -0.62, y + 0.3), v(0.34, -0.62, y + 0.3), v(0.34, -0.9, y + 0.3), v(-0.34, -0.9, y + 0.3), shade(GREEN, 0.8)); D.quad(v(-0.34, -0.95, y - 0.2), v(0.34, -0.95, y - 0.2), v(0.34, -0.42, y - 0.3), v(-0.34, -0.42, y - 0.3), shade(GREEN, 0.7)); for (const e of [-0.34, 0.34]) { const c = [v(e, -0.95, y - 0.2), v(e, -0.42, y - 0.3), v(e, -0.62, y + 0.3), v(e, -0.9, y + 0.3)]; if (e > 0) c.reverse(); D.quad(c[0], c[1], c[2], c[3], shade(GREEN, 0.75)); } } }
+    for (let e = -w + 1.2; e < w; e += i ? 1.9 : 2.3) { const v = (de: number, p: number, y: number) => Q(e + de, p, b + 0.3 + y); K.bar(v(0, -0.8, 0), v(0, -0.8, 1.72), 0.08, GREEN); for (const y of [0.9, 1.9]) { D.quad(v(-0.34, -0.42, y - 0.3), v(0.34, -0.42, y - 0.3), v(0.34, -0.62, y + 0.3), v(-0.34, -0.62, y + 0.3), 0xf6f7ee, M.SIGN); D.quad(v(0.34, -0.95, y - 0.2), v(-0.34, -0.95, y - 0.2), v(-0.34, -0.9, y + 0.3), v(0.34, -0.9, y + 0.3), shade(GREEN, 0.8)); D.quad(v(-0.34, -0.62, y + 0.3), v(0.34, -0.62, y + 0.3), v(0.34, -0.9, y + 0.3), v(-0.34, -0.9, y + 0.3), shade(GREEN, 0.8)); D.quad(v(-0.34, -0.95, y - 0.2), v(0.34, -0.95, y - 0.2), v(0.34, -0.42, y - 0.3), v(-0.34, -0.42, y - 0.3), shade(GREEN, 0.7)); for (const e of [-0.34, 0.34]) { const c = [v(e, -0.95, y - 0.2), v(e, -0.42, y - 0.3), v(e, -0.62, y + 0.3), v(e, -0.9, y + 0.3)]; if (e > 0) c.reverse(); D.quad(c[0], c[1], c[2], c[3], shade(GREEN, 0.75)); } } }
   });
   return K;
 }
