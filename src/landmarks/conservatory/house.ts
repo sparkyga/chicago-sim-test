@@ -47,6 +47,8 @@ function both(a: THREE.BufferGeometry, b: THREE.BufferGeometry) {
   return casters;
 }
 
+/** Low walls and front blocks. Deep inside, their shadow is not missed. */
+let walls: THREE.Mesh | null = null;
 /** All of it as seen from the park, with the big trees. */
 export function house(): Built {
   const K = SHELL.get(), T = TREES.get(), root = framed(new THREE.Group()), panes = put(K.panes, GLASS);
@@ -58,7 +60,8 @@ export function house(): Built {
   const name = panel(paint(2048, 118, (c, w, h) => { c.fillStyle = '#eceee8'; c.fillRect(0, 0, w, h); c.fillStyle = '#2f4038'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `600 92px ${DISPLAY}`; c.letterSpacing = '26px'; c.fillText('LINCOLN PARK CONSERVATORY', w / 2 + 13, h * 0.54, w * 0.94); }), 6.6, 0.38, 0.12);
   name.material.userData.own = true;
   name.rotation.y = -Math.PI / 2; name.position.set(0, 9.6, 26.37);
-  root.add(name, steel, put(K.stone, PROP, true), put(K.inside, HOUSE), put(K.fern, GROTTO), put(both(K.cast, T.shade), SHADOW, true), put(T.palms, LEAF), put(T.ferns, LEAF_SHADE), panes);
+  walls = put(K.stone, PROP, true);
+  root.add(name, steel, walls, put(K.inside, HOUSE), put(K.fern, GROTTO), put(both(K.cast, T.shade), SHADOW, true), put(T.palms, LEAF), put(T.ferns, LEAF_SHADE), panes);
   return { root, solids: K.solids, floors: K.floors, update: lightGlass };
 }
 
@@ -116,6 +119,7 @@ export function planting(g: Game, now: () => Season): Built {
       flowers();
       const dx = cam.x - SITE.x, dz = cam.z - SITE.z, x = dx * C - dz * S, z = dx * S + dz * C, high = Math.max(0, cam.y - 22), at = high ? null : roomAt(x, z) ?? (x > -5.6 && x < -1.8 && z < X.back && z > X.north ? 'yard' : null);
       for (const [k, x0, x1, z0, z1] of BOX) { const on = at ? seen(at, x, z, k) : Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1), high) < (k[0] === 'p' ? 60 : 16); for (const o of R[k]) o.visible = on; }
+      if (walls) walls.castShadow = !at || at === 'lobby' || z > 1;
       const n = U.uNight.value;
       for (const r of ROOMS) { r.level = r.id === 'fern' ? 0.10 + 0.34 * n : 0.18 + 0.50 * n; r.color = r.id === 'fern' ? 0xcfe6b8 : 0xffdcb0; }
     },
