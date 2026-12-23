@@ -35,11 +35,14 @@ export class LiveWidget {
   private cubs = el('div', 'cubs'); private tag = el('div', 'tag');
   private dot: SVGElement; private moon: SVGElement; private ray: SVGElement; private done: SVGElement;
   private last = -1e9; private kind = '';
+  /** When the open card closes by itself; 0 while it is small. */
+  private until = 0;
 
   constructor() {
     this.el.setAttribute('aria-label', 'Chicago right now');
-    // Small on phones; a tap opens the rest.
-    press(this.el, () => this.el.classList.toggle('open'));
+    // Small on phones; a tap opens the rest. Any other tap closes it again, or nine seconds: it covers the buttons.
+    press(this.el, () => { this.until = this.el.classList.toggle('open') ? performance.now() + 9000 : 0; });
+    addEventListener('pointerdown', (e) => { if (this.until && !this.el.contains(e.target as Node)) this.shut(); }, true);
     const arc = 'M8 33A38 30 0 0 1 84 33';
     this.done = svg('path', { d: arc, stroke: '#ffd166', 'stroke-width': 2.4, 'stroke-dasharray': '0 200' });
     this.ray = svg('circle', { r: 5.4, fill: '#ffd166', stroke: 'none' });
@@ -51,7 +54,10 @@ export class LiveWidget {
     this.el.append(el('div', 'top', el('div', '', this.time, this.day), el('div', 'sun', g as unknown as Node, this.sunLine)), el('div', 'wx', this.ico, this.temp, this.sky), el('div', 'more', this.wind, this.air, this.waves), this.cubs, this.tag);
   }
 
+  private shut() { this.until = 0; this.el.classList.remove('open'); }
+
   update(now: Date, shown: Date, live: Live, s: Settings) {
+    if (this.until && performance.now() > this.until) this.shut();
     if (Math.abs(now.getTime() - this.last) < 1000) return;
     this.last = now.getTime();
     text(this.time, clockText(now));

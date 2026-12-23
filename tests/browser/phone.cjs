@@ -119,6 +119,8 @@ const { devices } = require('playwright');
     await tap('.pads button', 'Run'); await adv(0.4);
     await tap('.corner .live'); await p.waitForTimeout(40); await look('clock card'); await tap('.corner .live');
     t.ok(await run(() => !document.querySelector('.corner .live').classList.contains('open')), `${side}: the clock card opens and closes`);
+    await tap('.corner .live'); const wide = await run(() => document.querySelector('.corner .live').classList.contains('open')), v = p.viewportSize(); await p.touchscreen.tap(v.width / 2, v.height / 2);
+    t.ok(wide && (await run(() => !document.querySelector('.corner .live').classList.contains('open'))), `${side}: a tap anywhere else closes the clock card`);
 
     // A long place name, a message and a task at the same time: they must not run into each other.
     const clash = await run(() => {
