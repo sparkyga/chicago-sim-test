@@ -87,8 +87,8 @@ export const RULES: Rule[] = [
       for (let i = 0; i < 34; i++) {
         const [px, pz] = within(x, z, n, d);
         if (swim && i < 18) { if (l.cls(px, pz) !== C.POND || !l.wet(px, pz, 1.5)) continue; const s = l.pool(px, pz, 5, Math.min(7, k) + 5, 1.05, d); if (s.length >= Math.min(7, k)) return [new Geese(l, s, Math.min(7, k), d, true)]; continue; }
-        if (!SOFT.has(l.cls(px, pz)) || !l.free(px, pz, 1)) continue;
-        // Not on somebody's front lawn: room on all sides.
+        if (!SOFT.has(l.cls(px, pz)) || !l.free(px, pz, 1) || !l.open(px, pz, 14)) continue;
+        // Not on somebody's front lawn: grass on all sides, and they like to see who is coming.
         let room = 0; for (let e = 0; e < 8; e++) if (SOFT.has(l.cls(px + Math.cos(e * 0.785) * 9, pz + Math.sin(e * 0.785) * 9))) room++;
         if (room < 7) continue;
         const s = l.patch(px, pz, 5.5, k + 6, 1.1, SOFT, d);

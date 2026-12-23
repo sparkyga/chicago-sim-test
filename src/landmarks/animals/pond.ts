@@ -73,7 +73,7 @@ export class Geese extends Band {
     if (close || s.night || (this.move -= s.dt) > 0) return;
     this.move = 3;
     const a = Math.random() * TAU, x = this.x + Math.cos(a) * 9, z = this.z + Math.sin(a) * 9, { land } = s, n = this.all.length;
-    const l = this.wet ? land.pool(x, z, 5, n + 5, 1, Math.random) : SOFT.has(land.cls(x, z)) ? land.patch(x, z, 5, n + 5, 1.05, SOFT, Math.random) : [];
+    const l = this.wet ? land.pool(x, z, 5, n + 5, 1, Math.random) : SOFT.has(land.cls(x, z)) && land.open(x, z, 9) ? land.patch(x, z, 5, n + 5, 1.05, SOFT, Math.random) : [];
     if (l.length >= n) { this.habits.spots = l; this.habits.far = 16; this.move = 50 + Math.random() * 60; }
   }
   /** Out of the way of a car, with a lot of wing. */

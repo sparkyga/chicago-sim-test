@@ -86,7 +86,7 @@ export class Land {
   private turf = new WeakMap<Chunk, Turf>();
   /** Goes up whenever more of the ground is known the way it is drawn. */
   age = 0;
-  /** Get to know the ground around a point the way it is drawn, some triangles at a time. */
+  /** Get to know the ground around a point the way it is drawn, up to n triangles at a time, and never too many beyond the chunk right here. */
   survey(x: number, z: number, n: number) {
     for (const [a, b] of [[0, 0], [45, 0], [-45, 0], [0, 45], [0, -45]]) {
       const c = this.g.world.chunkAt(x + a, z + b);
@@ -94,7 +94,7 @@ export class Land {
       let t = this.turf.get(c);
       if (!t) this.turf.set(c, (t = new Turf(c)));
       if (t.done) continue;
-      if (t.read(n)) this.age++;
+      if (t.read(a || b ? Math.min(n, 3000) : n)) this.age++;
       return;
     }
   }
@@ -133,6 +133,8 @@ export class Land {
     if (ok) for (const l of g.locals.list) if (Math.abs(l.x - x) < 0.6 + r && Math.abs(l.z - z) < 0.6 + r) return false;
     return ok;
   }
+  /** No house within r metres? */
+  open(x: number, z: number, r: number) { for (const p of this.g.world.collision.near(x, z, r, near)) if (p.style >= 0 && touches(p, x, z, r)) return false; return true; }
   /** Can one walk straight from a to b? The steps are short enough not to miss a fence. */
   clear(ax: number, az: number, bx: number, bz: number, r: number, on: Set<number> | null = null) { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / Math.min(0.25, r * 2)); for (let i = 1; i <= n; i++) if (!this.free(ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n, r, on)) return false; return true; }
 
