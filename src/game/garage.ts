@@ -235,10 +235,11 @@ export class Garage {
       if (!this.riding) {
         const far = Math.hypot(v.x - P.x, v.z - P.z);
         if (far > FORGET) { this.retire(true); this.hooks.say(`${v.def.name} left behind. Call it again any time.`); } else {
-          // Its own box must not push it away.
-          const box = !!this.solid;
+          // Neither its own box nor the traffic may push it away.
+          const box = !!this.solid, M = this.world.collision.moving, cars = M.splice(0);
           this.unsolid();
           v.update(dt, IDLE);
+          M.push(...cars);
           if (box) this.makeSolid(v);
           if (far < v.def.r + Math.max(...v.def.off) + 1.7 && Math.abs(v.y - P.y) < 3) prompts.offer({ label: `Ride the ${v.def.name.toLowerCase()}`, dist: far, act: () => this.mount() });
         }

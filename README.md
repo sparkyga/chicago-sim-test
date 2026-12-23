@@ -111,7 +111,7 @@ npm test
 ```
 
 This checks the map data, then plays the game without drawing it: every teleport, every vehicle,
-falls onto roofs, everyone you can talk to. It takes about a minute. The browser tests need a test
+falls onto roofs, everyone you can talk to. It takes two to five minutes. The browser tests need a test
 browser once, about 150 MB, which also stays inside this folder:
 
 ```bash

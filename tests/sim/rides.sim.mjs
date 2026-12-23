@@ -44,6 +44,13 @@ t.ok(!bad.length, `positions stay sound${bad.length ? `: ${bad.join('; ')}` : ''
 t.ok(!jumps.length, `a parked vehicle is not thrown about${jumps.length ? `: ${jumps.slice(0, 5).join('; ')}` : ''}`);
 t.ok(!off.length, `a parked vehicle stays where it was left${off.length ? `: ${off.slice(0, 5).join('; ')}` : ''}`);
 
+// A car of the street traffic that brushes a parked vehicle does not push it away.
+await s.put(-1870, 640); G.summon('cab'); s.run(0.6); G.leave(); s.run(0.3);
+const cab = G.current, spot = [cab.x, cab.z], fx = -Math.sin(cab.yaw), fz = -Math.cos(cab.yaw), ring = [[4, 0.2], [4, 2.2], [-4, 2.2], [-4, 0.2]].map(([a, b]) => [cab.x + fx * a - fz * b, cab.z + fz * a + fx * b]); // beside it, 0.2 m from its middle
+const xs = ring.map((q) => q[0]), zs = ring.map((q) => q[1]), car = { minX: Math.min(...xs), minZ: Math.min(...zs), maxX: Math.max(...xs), maxZ: Math.max(...zs), z0: cab.y - 1, z1: cab.y + 1.5, rings: [new Float32Array(ring.flat())], style: 0 };
+W.collision.moving.push(car); s.run(1); W.collision.moving.splice(W.collision.moving.indexOf(car), 1);
+t.ok(!G.riding && Math.hypot(cab.x - spot[0], cab.z - spot[1]) < 0.05, `traffic does not push a parked cab (${Math.hypot(cab.x - spot[0], cab.z - spot[1]).toFixed(2)} m)`);
+
 // Aircraft can be changed without landing.
 await s.put(-1870, 640);
 G.summon('jetpack'); s.hold('Space', 4);
