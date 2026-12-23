@@ -95,6 +95,24 @@ const { open, suite } = require('./lib.cjs');
   });
   t.ok(!r.length, `nobody gets through the outer wall${r.length ? ': ' + r.join('; ') : ''}`);
 
+  // Under the seats, at the ramps and on the stairs nobody looks through a face from behind, or into nothing below the street.
+  r = await run(() => {
+    const E = (k, s, y) => { const [x, z] = plan.at(k, s); return [x, y, z]; }, open = [], meshes = [];
+    for (const [, s] of sites()) s.root?.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.geometry.index) { o.updateMatrixWorld(true); meshes.push(o); } });
+    const looks = { 'left ramp': [E(11.5, 17, 7.2), E(11.5, 29.4, 6.5)], 'right ramp': [E(39.5, 17, 7.2), E(39.5, 29.4, 6.2)], 'main stair': [[-504.76, 7.21, -3071.47], [-504.2, 7.35, -3072.26]], 'stair at the bleacher gate': [[-383.4, 8.5, -3213.1], [-381.57, 11.1, -3210.16]], 'below its landing': [[-386.27, 7.08, -3207.63], [-383.91, 8.59, -3209.08]], 'step into a passage': [[-433.8, 12.41, -3206.06], [-433.459, 12.926, -3210.68]], 'edge of the terrace': [[-379.47, 13.61, -3165.6], [-372.2, 16.25, -3165.6]], 'end of the walkway': [[-419.41, 13.61, -3207.34], [-418.38, 12.68, -3206.53]] };
+    for (const [n, [e, to]] of Object.entries(looks)) {
+      const d = to.map((v, i) => v - e[i]), far = Math.hypot(...d), u = d.map((v) => v / far); let best = 1e9;
+      for (const o of meshes) {
+        const q = o.geometry.getAttribute('position'), I = o.geometry.index, m = o.matrixWorld.elements, both = o.material.side === 2, v = (i) => { const x = q.getX(i), y = q.getY(i), z = q.getZ(i); return [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]]; };
+        for (let i = 0; i < I.count; i += 3) { const a = v(I.getX(i)), b = v(I.getX(i + 1)), c = v(I.getX(i + 2)), p = b.map((w, j) => w - a[j]), r = c.map((w, j) => w - a[j]), h = [u[1] * r[2] - u[2] * r[1], u[2] * r[0] - u[0] * r[2], u[0] * r[1] - u[1] * r[0]], g = p[0] * h[0] + p[1] * h[1] + p[2] * h[2]; if (g < 1e-9 && !(both && g < -1e-9)) continue; const s = e.map((w, j) => w - a[j]), f = (s[0] * h[0] + s[1] * h[1] + s[2] * h[2]) / g; if (f < 0 || f > 1) continue; const k = [s[1] * p[2] - s[2] * p[1], s[2] * p[0] - s[0] * p[2], s[0] * p[1] - s[1] * p[0]], w = (u[0] * k[0] + u[1] * k[1] + u[2] * k[2]) / g; if (w < 0 || f + w > 1) continue; const l = (r[0] * k[0] + r[1] * k[1] + r[2] * k[2]) / g; if (l > 0.03 && l < best) best = l; }
+      }
+      if (best > far + 0.1) open.push(`${n} (${best > 1e8 ? 'nothing there' : `${(best - far).toFixed(1)} m too far`})`);
+    }
+    const out = [11.5, 39.5].map((k) => { const [x, z] = plan.at(k, 27), [a, b] = plan.at(k, 30); P.place(x, z, Math.atan2(x - a, z - b)); P.y = 5.55; P.vx = P.vy = P.vz = 0; P.grounded = true; hold(['KeyW'], 1.5); return plan.locate(P.x, P.z).s; });
+    return { n: Object.keys(looks).length, open, out };
+  });
+  t.ok(!r.open.length && r.out.every((s) => s > 28 && s < 29.1), `no gaps to look through at ${r.n} places${r.open.length ? ', but: ' + r.open.join(', ') : ''}, and the street wall holds at the foot of the ramps (${r.out.map((s) => s.toFixed(2)).join(', ')} of 29.3 m)`);
+
   // The wall on Sheffield Avenue stays plain for 3 m on both sides of the small door.
   r = await run(async () => {
     const { SPOTS } = await import('/src/landmarks/spots.ts'), d = SPOTS.goatDoor, off = [], face = [-2.8, -1, 1, 2.8].map((o) => sim.world.collision.resolve(d.x + 0.2, d.z + o, 5.9, 7.6, 0.3, 0.4).x - 0.3);

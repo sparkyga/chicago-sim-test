@@ -36,7 +36,7 @@ export function concourse(signs: Signs): Kit {
   toEnd(K_LEFT, s1, 1.92, soffit, dark, M.CONCRETE, true); toEnd(K_LEFT, 1.92, 3.1, soffit, dark, M.CONCRETE, true); toEnd(K_LEFT, 3.1, S_COL, soffit, shade(dark, 0.95), M.CONCRETE, true); toEnd(K_LEFT, S_COL, S1, soffit, shade(dark, 0.9), M.CONCRETE, true);
   for (let k = 0; k <= FRAMES; k++) {
     const P = (s: number, d: number) => K.p(k, s, soffit(k, s) - d);
-    K.bar(P(S_INNER, 0.2), P(1.92, 0.2), 0.34, beam).bar(P(1.92, 0.2), P(3.1, 0.2), 0.34, beam).bar(P(3.1, 0.2), P(S_SHOPS, 0.2), 0.34, beam);
+    K.bar(P(S_INNER, 0.2), P(1.92, 0.2), 0.34, beam).bar(P(1.92, 0.2), P(3.1, 0.2), 0.34, beam).bar(P(3.02, 0.2), P(S_SHOPS, 0.2), 0.34, beam);
     const y = Y(k, 2.5), top = soffit(k, 2.5) - 0.3;
     K.boxK(k, 2.5, y - 0.1, y + 1.5, 0.34, 0.34, beam, 0, false, 'b').boxK(k, 2.5, y + 1.5, top, 0.3, 0.3, cream, 0, false, 'tb');
     const q = K.p(k, 2.5, 0); K.post(q[0], q[2], 0.22, y - 1, top);
@@ -68,7 +68,8 @@ function tunnel(K: Kit, k: number, signs: Signs) {
   const w = wellHalf(k), W = WALKS.lower, top = W.y + lift(k), low = concourseY(k, 0), run = (top - low) / STAIR, s1 = rowS(tier('B'), wellRows(k)), e = (s: number) => w / bayWidth(k, s), wall = shade(PAINT.cream, 0.86);
   K.flight(K.p(k, W.s1 + run, low), K.p(k, W.s1, top), w * 2, shade(PAINT.concrete, 0.9), M.CONCRETE);
   // Cheeks between the wall and the opening, and rails on both sides.
-  for (const o of [-1, 1]) { const q = k + o * e(-5.5); if (s1 < S_INNER) K.end(q, s1, S_INNER, low - 0.1, soffit, wall, M.CONCRETE, o < 0); else { const t = 0.16 / bayWidth(k, s1), a = Math.min(q, q + o * t), b = Math.max(q, q + o * t); K.end(q + o * t, S_INNER, s1, low - 0.1, soffit, wall, M.CONCRETE, o > 0).face(a, b, s1, low - 0.1, soffit, wall, M.CONCRETE, true); } K.handrail(Array.from({ length: 3 }, (_, i) => { const s = W.s1 + 0.2 + ((run - 0.4) * i) / 2; return K.p(k + (o * (w - 0.08)) / bayWidth(k, s), s, top - (s - W.s1) * STAIR); }), 0.95); }
+  for (const o of [-1, 1]) { const q = k + o * e(-5.5); if (s1 < S_INNER) K.end(q, s1, S_INNER, low - 0.1, soffit, wall, M.CONCRETE, o < 0); else { const t = 0.16 / bayWidth(k, s1), i = k + o * e(s1), a = Math.min(i, q + o * t), b = Math.max(i, q + o * t); // the end closes the gap to the side of the stair, which bends away here
+      K.end(q + o * t, S_INNER, s1, low - 0.1, soffit, wall, M.CONCRETE, o > 0).face(a, b, s1, low - 0.1, soffit, wall, M.CONCRETE, true); } K.handrail(Array.from({ length: 3 }, (_, i) => { const s = W.s1 + 0.2 + ((run - 0.4) * i) / 2; return K.p(k + (o * (w - 0.08)) / bayWidth(k, s), s, top - (s - W.s1) * STAIR); }), 0.95); }
   // Section numbers on the wall, on the side on which each section lies. The ceiling is too low to hang anything in the way.
   const j = AISLES.indexOf(k), y = low + 1.62;
   for (const o of [-1, 1]) {
@@ -106,7 +107,7 @@ function shops(K: Kit, signs: Signs, cream: number, green: number) {
       const h = Math.min(2.2, m - 0.45), y = Y(b, S), lo = 1.08, hi = 2.55, D = 1.3, [a, c] = [k(m - h), k(m + h)], steel = 0x9ea5a6, Z = (d: number) => (q: number) => Y(q, S) + d; // the floor slopes near both ends
       wall(b, a, null, null); wall(c, b + 1, null, null); wall(a, c, null, lo); wall(a, c, hi, null);
       // Counter, the room behind it, shelves with goods, and a lit board over the opening.
-      K.sheet(a, c, S - 0.28, S + 0.32, Z(lo + 0.02), steel, M.GLOSS).face(a, c, S - 0.28, Z(lo - 0.06), Z(lo + 0.02), steel).sheet(a, c, S - 0.28, S, Z(lo - 0.06), shade(steel, 0.6), 0, true);
+      K.sheet(a, c, S - 0.28, S + 0.32, Z(lo + 0.02), steel, M.GLOSS).face(a, c, S - 0.28, Z(lo - 0.06), Z(lo + 0.02), steel).sheet(a, c, S - 0.28, S, Z(lo - 0.06), shade(steel, 0.6), 0, true).end(a, S - 0.28, S, Z(lo - 0.06), Z(lo + 0.02), steel).end(c, S - 0.28, S, Z(lo - 0.06), Z(lo + 0.02), steel, 0, true).mass(a, c, S - 0.28, S, 4.5, Z(lo));
       K.face(a, c, S + D, Z(0.6), Z(hi + 0.1), 0xd9cfb4, M.TILE).sheet(a, c, S, S + D, Z(hi), 0xcfc6ae, 0, true).sheet(a, c, S + 0.32, S + D, Z(0.85), 0x5c5a52); K.end(a, S, S + D, Z(0.6), Z(hi), 0xcfc4a8, 0, true).end(c, S, S + D, Z(0.6), Z(hi), 0xcfc4a8);
       const col = [0xc8452f, 0xe0a93b, 0x3f7fae, 0xf0e6cf, 0x7fa65a, 0xb0603a];
       for (const sy of [1.25, 1.75]) { K.sheet(a, c, S + D - 0.34, S + D, Z(sy), steel).sheet(a, c, S + D - 0.34, S + D, Z(sy - 0.04), shade(steel, 0.6), 0, true).face(a, c, S + D - 0.34, Z(sy - 0.04), Z(sy), steel); for (let i = 0; i < 9; i++) { const u = m - h + 0.3 + ((2 * h - 0.6) * i) / 8, p = K.p(k(u), S + D - 0.18, 0), hh = 0.2 + ((i * 7 + b * 3 + sy * 4) % 5) * 0.045; K.draw.box(p[0], y + sy + hh / 2, p[2], 0.2, hh, 0.2, col[Math.floor(i * 1.7 + b + sy * 2) % col.length], 0, 'b'); } }
@@ -138,7 +139,7 @@ function hall(K: Kit, a: number, b: number, signs: Signs) {
   K.sheet(a, b, s0, 29.31, HALL_Y, shade(PAINT.cream, 0.7), M.BOARDS, true).face(a, b, 29.3, GATE_TOP, HALL_Y, cream, M.CONCRETE, true).face(a, b, s0, HALL_Y, (k) => soffit(k, s0), cream, M.BRICK);
   for (const [k, right] of [[a, true], [b, false]] as const) for (const [p, q] of [[s0, HALL_S[0]], [HALL_S[0], HALL_S[1]], [HALL_S[1], 29.31]]) { K.end(k, p, q, (kk, s) => Y(kk, s) - 0.1, (kk, s) => Y(kk, s) + 1.25, green, M.TILE, right).end(k, p, q, (kk, s) => Y(kk, s) + 1.25, HALL_Y, cream, M.BRICK, right); }
   for (const [k, o] of [[a, -0.03], [b, 0.03]]) K.mass(Math.min(k, k + o), Math.max(k, k + o), s0, 29.31, 4.5, 12);
-  for (let k = a; k <= b; k++) for (const s of k > a && k < b ? [s0 + 0.2, 20.5] : []) { K.boxK(k, s, Y(k, s) - 0.3, Y(k, s) + 1.5, 0.5, 0.5, green, 0, false, 'tb').boxK(k, s, Y(k, s) + 1.5, HALL_Y, 0.44, 0.44, cream, 0, false, 'tb'); const q = K.p(k, s, 0); K.post(q[0], q[2], 0.32, 4.5, HALL_Y); }
+  for (let k = a; k <= b; k++) for (const s of k > a && k < b ? [s0 + 0.2, 20.5] : []) { K.boxK(k, s, Y(k, s) - 0.3, Y(k, s) + 1.5, 0.5, 0.5, green, 0, false, 'b').boxK(k, s, Y(k, s) + 1.5, HALL_Y, 0.44, 0.44, cream, 0, false, 'tb'); const q = K.p(k, s, 0); K.post(q[0], q[2], 0.32, 4.5, HALL_Y); }
   for (let k = a; k <= b; k++) K.bar(K.p(k, s0, HALL_Y - 0.15), K.p(k, 29.3, HALL_Y - 0.15), 0.3, green);
   for (let k = a; k < b; k++) for (const s of [14.5, 18.5, 22.5, 26.5]) lamp(K, k + 0.5, s, HALL_Y - 0.35);
   // Turnstiles with their arms down. One lane in each bay is wide enough for a wheelchair, or a bicycle.
