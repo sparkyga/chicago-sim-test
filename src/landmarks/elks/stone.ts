@@ -156,7 +156,7 @@ export const INSIDE = lambert({
   fHead: `${VARY.fHead}${LIGHT}${HALLFRAG}`,
   color: `int k = int(vCol.a * 255.0 + 0.5);
     vec3 c = pow(vCol.rgb, vec3(2.2)), m = normalize(vON), v = inHall(V), L = hallLight(vOP, m);
-    float px = max(length(fwidth(vOP)) * 0.6, 1e-4), nv = max(dot(m, v), 0.0), fr = pow(1.0 - nv, 5.0);
+    float px = max(length(fwidth(vOP)) * 0.6, 1e-4), nv = max(dot(m, v), 0.0), fr = pow(max(0.0, 1.0 - nv), 5.0);
     vec3 R = reflect(-v, m);
     if (k == 0) c *= 0.95 + 0.08 * vnoise3(vOP * 1.3);
     else if (k == 1) { c = veins(c, vOP, 1.0); glow = (uLamp.rgb * 0.16 * smoothstep(-0.3, 1.0, R.y) + uSkyMid * 0.28 * pow(max(R.y, 0.0), 3.0) * eyeShare(vOP)) * (0.08 + 0.75 * fr); }
