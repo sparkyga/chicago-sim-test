@@ -98,6 +98,7 @@ export class Ride {
     g.rooms.remove(this.room);
     if (g.act === this.act) g.act = null;
     g.stage.zoom = 0; g.stage.lens();
+    g.player.autoRun = false;
     U.uBeamP.value.w = 0;
     g.rig.cut();
   }

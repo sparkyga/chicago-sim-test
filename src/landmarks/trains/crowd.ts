@@ -30,6 +30,8 @@ interface Walker {
   off: number;
   /** Seconds spent waiting for the player to step aside. */
   held: number;
+  /** Closest so far to the next point, seconds without getting closer, and seconds left of squeezing past whatever is in the way. */
+  best: number; lost: number; squeeze: number;
 }
 
 /** Passengers in the cars nearby and a few people on the platforms. Nobody is kept anywhere else. */
@@ -88,6 +90,7 @@ export class Crowd {
       let best: Station | null = null, bd = 95;
       for (const s of this.stations) { const [x, z] = s.local(cam.x, cam.z), d = Math.hypot(Math.max(0, Math.abs(x) - 66), z); if (d < bd) { bd = d; best = s; } }
       if (best !== this.st) { this.st = best; this.walkers.length = 0; this.served.clear(); if (best) this.fill(best); }
+      for (const w of this.walkers) if (w.state === 'wait') this.dodge(w, 0.3);
     }
     if (this.st && dt > 0) this.life(this.st, dt);
     for (const w of this.walkers) this.put(w.who, w.x, w.y, w.z, w.yaw, w.mode, PACE);
@@ -113,6 +116,9 @@ export class Crowd {
   }
 
   private settle(st: Station, w: Walker) { const r = hash(w.who, 3, 9); w.state = 'wait'; w.yaw = this.face(st, w.route, w.plat) + (r - 0.5) * 0.9; w.mode = r < 0.35 ? 'phone' : r < 0.5 ? 'lean' : 'stand'; }
+
+  /** Step out of posts, benches and walls. */
+  private dodge(w: Walker, r: number) { const q = this.g.world.collision.resolve(w.x, w.z, w.y + 0.1, w.y + 1.7, r, 0.4); if (q.hx || q.hz) { w.x = q.x; w.z = q.z; } }
 
   /** World position beside one track of a platform, `deep` metres in from the edge. */
   private place(st: Station, i: number, route: number, x: number, deep: number) {
@@ -175,9 +181,14 @@ export class Crowd {
         if (pd < 0.75 && Math.abs(P.y - w.y) < 1.5 && px * dx + pz * dz > 0 && (w.held += dt) < 2.5) { w.mode = 'stand'; continue; }
         if (pd > 1.2) w.held = 0;
         w.mode = 'walk';
-        if (d <= step) { [w.x, w.y, w.z] = t; w.path.shift(); } else { w.x += (dx / d) * step; w.z += (dz / d) * step; w.y += ((t[1] - w.y) * step) / d; w.yaw = turn(w.yaw, Math.atan2(-dx, -dz), dt * 9); }
+        if (d <= step) { [w.x, w.y, w.z] = t; w.path.shift(); w.best = 1e9; w.lost = 0; } else {
+          w.x += (dx / d) * step; w.z += (dz / d) * step; w.y += ((t[1] - w.y) * step) / d; w.yaw = turn(w.yaw, Math.atan2(-dx, -dz), dt * 9);
+          // Around whatever stands in the way; through it if there is no way around.
+          if (d < w.best - 0.02) { w.best = d; w.lost = 0; } else if ((w.lost += dt) > 0.8) { w.squeeze = 2; w.lost = 0; }
+          if ((w.squeeze -= dt) <= 0) this.dodge(w, 0.24);
+        }
       } else if (w.state === 'walk') this.settle(st, w);
-      else if (w.state === 'leave') { w.state = 'rest'; w.mode = 'phone'; }
+      else if (w.state === 'leave') { w.state = 'rest'; w.mode = 'phone'; this.dodge(w, 0.35); }
       else { // through the door, then a step further in
         const tr = w.tr!, z = tr.side;
         if (tr.open < 0.3) { w.state = 'walk'; w.tr = null; w.path = [this.place(st, w.plat, w.route, w.spot, 1.05)]; continue; }
@@ -200,6 +211,7 @@ export class Crowd {
     tr.line.car(Fleet.carAt(tr, w.car), Q);
     const c = Math.cos(Q.a), s = Math.sin(Q.a);
     if (w.off && tr.halt >= 0 && tr.open > 0.85) {
+      [w.x, w.z] = this.world(w.cx, w.cz); w.y = Q.y + FLOOR;
       const i = w.plat, x = st.local(...this.world(w.off, 0))[0], r = hash(w.who, 1, 1), [dx, dz] = st.plan.door, [ex, ez] = st.world(dx, dz + (Math.sign(dz) || 1) * (1 + r * 5));
       w.state = 'leave'; w.mode = 'walk'; w.tr = null;
       w.path = [this.door(tr, w.car, w.off), this.place(st, i, w.route, x, 1.1), this.place(st, i, w.route, this.top(st, i)[0], 1.1), ...this.wayUp(st, i).reverse(), [ex, this.g.world.surface(ex, ez).y, ez]];
@@ -218,6 +230,6 @@ export class Crowd {
   private door(tr: Train, car: number, x: number): number[] { tr.line.car(Fleet.carAt(tr, car), Q); const [X, Z] = this.world(x, (EDGE + 0.7) * tr.side); return [X, Q.y + FLOOR, Z]; }
 }
 
-const BLANK: Walker = { who: 0, mode: 'stand', x: 0, y: -99, z: 0, yaw: 0, state: 'wait', path: [], plat: 0, route: 0, spot: 0, tr: null, car: 0, cx: 0, cz: 0, tx: 0, tz: 0, off: 0, held: 0 };
+const BLANK: Walker = { who: 0, mode: 'stand', x: 0, y: -99, z: 0, yaw: 0, state: 'wait', path: [], plat: 0, route: 0, spot: 0, tr: null, car: 0, cx: 0, cz: 0, tx: 0, tz: 0, off: 0, held: 0, best: 1e9, lost: 0, squeeze: 0 };
 const turn = (a: number, b: number, k: number) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2; return a + d * Math.min(1, k); };
 const Q: Pose = { x: 0, y: 0, z: 0, a: 0, p: 0 };
