@@ -87,7 +87,7 @@ export function plaza(w: World, signs: Signs): Kit {
   statue(K, -580.7, -3162.9, G(-580.7, -3162.9), Math.PI, POSES.swinging); statue(K, -576, -3163.1, G(-576, -3163.1), Math.PI, POSES.fielding); statue(K, -571.5, -3163.1, G(-571.5, -3163.1), Math.PI, POSES.waiting);
   // Benches round the lawn, planters, and lines of bulbs over the promenade.
   for (const [x, z, a] of [[-586.4, -3131.6, 0], [-577.4, -3130.8, 0], [-563.6, -3145, Math.PI / 2], [-563.6, -3151, Math.PI / 2], [-586, -3164.4, Math.PI], [-566.8, -3163, Math.PI]] as const) bench(K, x, G(x, z), z, a);
-  for (const [x, z] of [[-561.4, -3141.6], [-561.4, -3126.4], [-561.6, -3154.8]]) { const y = G(x, z); D.cyl(x - K.x, z - K.z, y - 0.1, y + 0.62, 0.5, 0.62, 12, 0x5b5f5b); for (let i = 0; i < 6; i++) D.ball(x - K.x + Math.cos(i) * 0.3, y + 0.76, z - K.z + Math.sin(i * 1.7) * 0.3, 0.3, 0.26, 0.3, 6, [0x5f9a4a, 0xc8455a, 0xe0b23b][i % 3], M.FOLIAGE); K.post(x - K.x, z - K.z, 0.6, y - 0.5, y + 0.9); }
+  for (const [x, z] of [[-561.4, -3141.6], [-561.4, -3126.4], [-561.6, -3154.8]]) { const y = G(x, z); D.cyl(x - K.x, z - K.z, y - 0.1, y + 0.62, 0.5, 0.62, 12, 0x5b5f5b); planter(K, x - K.x, y + 0.62, z - K.z); K.post(x - K.x, z - K.z, 0.6, y - 0.5, y + 0.9); }
   const poles: P2[] = [[-588.6, -3129.2], [-580, -3112.8], [-575.4, -3129.6], [-572.4, -3113], [-560.6, -3129.5], [-560.6, -3113.4]], hgt = 5.2;
   const tops = poles.map(([x, z]) => { const y = G(x, z); D.cyl(x - K.x, z - K.z, y - 0.2, y + hgt, 0.08, 0.06, 8, PAINT.steel); D.cyl(x - K.x, z - K.z, y - 0.1, y + 0.35, 0.17, 0.13, 8, PAINT.steel); K.post(x - K.x, z - K.z, 0.14, y - 0.5, y + hgt); return K.w(x, y + hgt - 0.05, z); });
   for (const [i, j] of [[0, 1], [0, 3], [2, 1], [2, 3], [2, 5], [4, 3], [4, 5]]) lights(K, tops[i], tops[j]);
@@ -96,6 +96,12 @@ export function plaza(w: World, signs: Signs): Kit {
   return K;
 }
 const at3 = (p: P2, y: number) => [p[0], y, p[1]];
+/** What grows in a tub: a low green mound with small flowers on it. */
+function planter(K: Kit, x: number, y: number, z: number) {
+  const D = K.draw;
+  D.ball(x, y - 0.06, z, 0.56, 0.34, 0.56, 10, 0x4f8442, M.FOLIAGE, 0);
+  for (let i = 0; i < 22; i++) { const a = i * 2.4, r = Math.sqrt((i + 0.5) / 22), h = Math.sqrt(1 - r * r * 0.86); D.ball(x + Math.cos(a) * r * 0.52, y - 0.04 + h * 0.33, z + Math.sin(a) * r * 0.52, 0.055, 0.045, 0.055, 4, [0xc8455a, 0xe0b23b, 0xe9e4da][i % 3]); }
+}
 
 /** Six wooden booths for the weeks before Christmas. */
 export function market(w: World, signs: Signs): Kit {
