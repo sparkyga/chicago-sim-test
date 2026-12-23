@@ -38,7 +38,7 @@ Working copy: commit `3b2c8ae`.
 
 Built: ground heights from the USGS terrain model, building heights and roof shapes from LiDAR (49,338 of
 52,209 buildings), 163 raised decks (road bridges, expressway ramps, footbridges, L platforms), 82 km of
-rail with L structure, 129,000 trees from LiDAR, 38,000 parked cars, street lamps, signals, stop signs,
+rail with L structure, 120,000 trees from LiDAR, 38,000 parked cars, street lamps, signals, stop signs,
 the lake, river, harbors and lagoons, sun and moon positions, weather, seasons, and lit windows at night.
 
 Wrong or approximate:
@@ -50,6 +50,10 @@ Wrong or approximate:
 - Shop signs are abstract. Real business names are not shown.
 - Parked cars are placed by rule along streets that allow parking. Lamps are placed by rule except 292 that are mapped.
 - Trees come from laser returns. A few are still something else, such as a tall sign. Species are not known.
+  The laser sees the top of a crown, not the trunk. Trunks that would stand in a road, in a wall or against one
+  were moved to the nearest lawn or curb. About 9,000 returns over roofs and expressways had no such spot and were left out.
+- 59 buildings stand on only part of the city's outline. The rest of the outline was open ground when the LiDAR was flown.
+- The surveyed ground has holes beside some bridge ends. 36 plates of pavement cover them. Their outer edges have no railing.
 - Traffic signals all share one 60-second cycle.
 - Depths of the lake, river and harbors are made up. Beaches shelve, everything else drops off.
 - The pedestrian tunnels under DuSable Lake Shore Drive are not modelled. Use a bridge or a crosswalk.
@@ -78,3 +82,84 @@ Wrong or approximate:
 
 Tested: 21 riding checks (getting on and off, height limit, no boats on land, no bikes on water, driving at walls,
 nothing left behind after a teleport). All passed.
+
+## Stage 4: landmarks, and things to do
+
+Working copy: commit `STAGE4`.
+
+Built:
+
+- Places to walk into: Wrigley Field (gates, concourse, all tiers of seats, field, bleachers, a room in the scoreboard),
+  Lincoln Park Zoo with 27 kinds of animals, the Lion House, a farm and a carousel, the Lincoln Park Conservatory, the
+  Elks National Memorial, the Music Box Theatre, the North Avenue beach house and The Wieners Circle.
+- The outside of 78 more landmarks, the downtown skyline, and Lake Shore Drive's and The 606's underpasses.
+- Fourteen L stations and trains to ride.
+- Traffic, pedestrians, buses, eleven kinds of city animals, and people to talk to.
+- XP, fifteen quests, a hunt for three keys, clothes, gestures, a journal, a map with search and teleport.
+- Batting practice, basketball, tennis, bags, mini golf, a driving range, skipping stones and fishing.
+- A phone version with touch controls.
+
+Wrong or approximate, everywhere:
+
+- Nothing was tried on a real phone, a real graphics card or with a real controller. Phones were emulated.
+- Nobody has listened to the sounds. They are made in code. Only their level, length and rhythm were measured.
+- No photographs were used. Outlines and heights are measured. Colours, ornament, signs and most interiors come from
+  general knowledge or are invented.
+- Facts on signs and in people's lines come from general knowledge. Most were not looked up.
+- The games were tuned with simulated players, not with people.
+
+Wrigley Field:
+
+- The shape is from 2017 LiDAR and the 2026 map. Later changes to the building may be missing.
+- Suites, press box, clubhouses, kitchens and offices are closed. The room in the scoreboard is invented.
+- Section numbers are simplified. There is no net behind home plate and there are no bullpens.
+- Batting practice has a pitcher and three outfielders, no infield and no base running. Drag and lift are round figures.
+  A long run without a home run gives a little hidden help.
+- The small green door is made up.
+
+Zoo and Conservatory:
+
+- Fences, rocks, shelters and planting are guessed. The Primate, Small Mammal, Ape, Bird, Antelope and Children's Zoo
+  houses are closed. The train ride is missing. The carousel has 19 figures instead of 48.
+- Which plant stands where in the Conservatory is made up. So are the dates when the flower beds change.
+
+Music Box, Elks memorial, beach house, Wieners Circle:
+
+- The lobby and the hall of the Music Box are invented from descriptions. The second, small screen is missing.
+- The paintings, statues and reliefs in the memorial are my own designs, not copies. Both wings are closed.
+- The beach season is June to September by date. Volleyball courts stand only near the beach house.
+- The Wieners Circle's kitchen, menu and yard are guesses. It never closes.
+
+Other landmarks:
+
+- They have no inside. Signs use plain lettering instead of logos, and marquee texts are invented.
+- The Rat Hole still shows the print. The city took the slab away in 2024.
+- Some Legacy Walk pylons stand a few metres off to keep the sidewalk free, one of them about 30 m.
+- The graves in Wunder's Cemetery are generated.
+
+Street life:
+
+- Signals and stop signs come from the map, with guesses where it says nothing. At six-way junctions two streets have
+  green together. Nobody turns right on red. Buses do not stop at bus stops.
+- Racine, Elston and Augusta by the river and a piece of Milwaukee have no traffic, because the terrain climbs a bank there.
+- Pedestrians do not enter buildings and turn round at bridges.
+- Numbers and places of the animals are guesses. The carts in the alleys are invented. Rabbits, mallards and monarchs are
+  gone in winter; real rabbits and many mallards stay.
+
+Fishing:
+
+- Which fish live where follows what is generally known about Illinois waters, partly checked. How common they are, how they
+  fight and what they pay is invented.
+- Fishing is probably not allowed at North Pond and South Pond in reality. I did not verify it.
+- The water is opaque, so fish and shadows are flat shapes on its surface.
+
+Small games:
+
+- Mini golf has nine holes of my own design. The real course has 18. The driving range ends at a net 248 yards out.
+- Courts stand where the map has them. Colours, paving and most masts follow rules. Four rooftop courts are missing.
+- A tennis ball is drawn up to 2.6 times its size, or nobody would see it. Shots get a little quiet help.
+
+Quests:
+
+- The keys, the chest, the slalom, the rings and the playground equipment at Walsh Park are invented.
+- The 606 is only the mile east of Western Avenue. The real trail is 2.7 miles long.

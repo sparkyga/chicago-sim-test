@@ -78,12 +78,13 @@ games give XP. XP unlocks ten more vehicles and some clothes. The journal (J) ke
 - **Go inside:** Wrigley Field, the Music Box Theatre, Lincoln Park Zoo, the Conservatory, the Elks
   National Memorial, the North Avenue beach house and The Wieners Circle.
 - **Ride the L:** the Red, Brown and Blue Lines, with trains on a timetable.
-- **Quests:** thirteen on the map and two about fish. One of them takes you along The 606.
+- **Quests:** fifteen, from a home run at Wrigley Field to a ride along The 606.
 - **Small games:** batting practice, basketball, tennis, bags, mini golf, the driving range,
   skipping stones.
 - **Fishing:** stand at the edge of any water, or in a boat. What bites depends on the water, the hour,
   the weather and the season.
 - **People:** the ones with a speech mark over their heads have something to say.
+- **Animals:** eleven kinds live in the city, not counting the zoo. The journal says where to look.
 - **Three empty slots** beside the XP bar want keys. That is all this file will tell you.
 
 The time and the weather are Chicago's own. N switches to daylight, Settings has the rest.
