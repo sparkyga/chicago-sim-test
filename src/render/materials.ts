@@ -127,7 +127,7 @@ export function waterMaterial() {
   });
 }
 
-const WATER = /* glsl */ `
+export const WATER = /* glsl */ `
 void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
   vec3 ax = k == 27 ? auxAt(w) : vec3(0.0);
   vec2 gu = (w - uGrid.xy) / (uGrid.z * uGrid.w);
