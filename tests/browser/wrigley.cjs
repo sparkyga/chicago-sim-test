@@ -32,14 +32,16 @@ const { open, suite } = require('./lib.cjs');
   await go(400, 600);
   const before = await run(() => sim.world.collision.count);
   await go(-470, -3110);
+  // `all` is what the parts hold, `seen` what is drawn from here: the street front, the plaza and the concourse are hidden.
   let r = await run(() => {
-    let tri = 0, calls = 0; const slow = [];
-    for (const [, s] of sites()) s.root?.traverse((o) => { if (!o.isMesh) return; calls++; const g = o.geometry; tri += ((g.index ? g.index.count : g.getAttribute('position').count) / 3) * (o.isInstancedMesh ? o.count : 1); });
+    const n = { all: 0, seen: 0, calls: 0 }, slow = [];
+    sim.advance(0.1);
+    for (const [, s] of sites()) s.root?.traverse((o) => { if (!o.isMesh) return; const g = o.geometry, k = g.index ? g.index.count : g.getAttribute('position').count, on = (() => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; })(), t = (k / 3) * (o.isInstancedMesh ? o.count : 1); n.all += t; if (on) { n.seen += Math.min(t, g.drawRange.count / 3); n.calls++; } });
     for (const [k, v] of Object.entries(reg.times)) slow.push(`${k} ${v.toFixed(0)}`);
-    return { n: sites().length, tri: Math.round(tri), calls, slow: slow.join(', '), inside: ground.inField(P.x, P.z) };
+    return { n: sites().length, ...n, slow: slow.join(', '), inside: ground.inField(P.x, P.z) };
   });
   t.ok(r.n >= 14 && r.inside, `${r.n} parts of the park are built around the player`);
-  t.ok(r.tri < 220000 && r.calls <= 60, `${r.tri} triangles in ${r.calls} draw calls (build ms: ${r.slow})`);
+  t.ok(r.all < 220000 && r.seen < 170000 && r.calls <= 60, `from the field ${Math.round(r.seen)} triangles in ${r.calls} draw calls, ${Math.round(r.all)} in all (build ms: ${r.slow})`);
 
   // In through every gate and out again.
   const trips = await run(() => {

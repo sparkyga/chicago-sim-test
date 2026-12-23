@@ -5,11 +5,11 @@ import { C } from '../../world/classes';
 import { Bay } from './bay';
 import { face } from './faces';
 import { Kit, PAINT, Signs, UP, readK, shade } from './kit';
-import { FLAGPOLES, GALLERY_Y, S_WALL, at, out, type P2 } from './plan';
+import { GALLERY_Y, S_WALL, at, out, type P2 } from './plan';
 import { MARQUEE_K, TERRACE_BAYS } from './ring';
 import { bayWidth } from './seats';
 
-/** The red marquee over the main gate, the building at the Gallagher Way gate, and the poles on the corner. */
+/** The red marquee over the main gate and the building at the Gallagher Way gate. */
 
 /** Outline of the marquee, metres from the middle of its foot, right half from the bottom up. */
 const HALF: P2[] = (() => { const r: P2[] = [[4.85, 0], [4.85, 3.2]]; for (let i = 1; i <= 5; i++) { const a = (i / 5) * Math.PI / 2; r.push([4.85 - 0.75 * Math.sin(a), 3.2 + 0.75 * (1 - Math.cos(a))]); } r.push([4.1, 5]); for (let i = 1; i <= 6; i++) { const a = (i / 6) * Math.PI / 2; r.push([4.1 - 0.95 * (1 - Math.cos(a)), 5 + 0.95 * Math.sin(a)]); } return r; })();
@@ -38,8 +38,6 @@ export function marquee(): { K: Kit; extra: THREE.Object3D[] } {
   const mat = decalMaterial(map, 0.95); mat.userData.own = true;
   const front = new THREE.Mesh(g, mat), strip = face('strip', 8.8, 0.88, 1.6), box = new THREE.Group(), o = P(0, 0, OUT1 + 0.01);
   strip.position.set(0, 0.9, 0.04); box.add(front, strip); box.position.set(o[0], o[1], o[2]); box.rotation.y = Math.atan2(nx, nz);
-  // Flagpoles on the wall by the gates.
-  FLAGPOLES.forEach(([x, z], i) => { if (i === 4) { D.cyl(x - K.x, z - K.z, 5, 27.8, 0.12, 0.06, 8, 0xe9e8e2); D.ball(x - K.x, 27.9, z - K.z, 0.13, 0.13, 0.13, 8, PAINT.brass); return; } D.cyl(x - K.x, z - K.z, 20.6, 30.8, 0.1, 0.05, 8, 0xe9e8e2); D.ball(x - K.x, 30.9, z - K.z, 0.12, 0.12, 0.12, 8, PAINT.brass); });
   return { K, extra: [box] };
 }
 

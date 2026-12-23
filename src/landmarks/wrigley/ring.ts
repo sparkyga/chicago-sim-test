@@ -23,8 +23,9 @@ export function minus(k0: number, k1: number, holes: P2[]): P2[] {
   return free;
 }
 
-export function facade(signs: Signs): Kit {
-  const K = new Kit(), pier = shade(PAINT.cream, 0.97), g2 = PAINT.grille;
+/** The street front as two models: `street` is everything up to the floor of the gallery, `upper` the open gallery above it. */
+export function facade(signs: Signs): { street: Kit; upper: Kit } {
+  const K = new Kit(), U = new Kit(), pier = shade(PAINT.cream, 0.97), g2 = PAINT.grille;
   for (let b = 0; b < FRAMES; b++) {
     const B = Bay.of(K, b, b + 1, S_WALL), w = B.w, g = Math.min(street(b), street(b + 1)), lo = g - 0.6, gate = GATE_BAYS.includes(b), ramp = isRamp(b), m = w / 2, p = 0.45, covered = b >= 10 && b < 16; // behind the Gallagher Way annex
     // Piers, half on each side of the frame line.
@@ -72,19 +73,19 @@ export function facade(signs: Signs): Kit {
       B.box(0, w, Y_WINDOW, Y_LEDGE, 0, 0.3, pier, M.CONCRETE, `k${b ? 'l' : ''}${b < FRAMES - 1 ? 'r' : ''}`);
     }
     // Gallery: parapet, posts and grilles under the eave. The middle stays open to look out.
-    const door = TERRACE_BAYS.includes(b), hd: [number, number, number, number][] = door ? [[m - 1.2, m + 1.2, GALLERY_Y, 18.5]] : [];
-    B.wall(0, w, Y_LEDGE - 0.05, Y_PARAPET, -0.22, 0, pier, M.CONCRETE, hd.map((h) => [h[0], h[1], Y_LEDGE - 0.05, Y_PARAPET]), shade(pier, 0.72));
-    B.back(0, w, GALLERY_Y - 0.1, Y_LEDGE, -0.22, shade(pier, 0.72), M.CONCRETE);
-    for (const u of w > 7 ? [0, w / 3, (w * 2) / 3] : [0, m]) K.bar(B.p(u, Y_PARAPET, -0.12), B.p(u, Y_BEAM, -0.12), u ? 0.12 : 0.26, PAINT.steel);
-    K.bar(B.p(0, Y_PARAPET + 0.04, -0.11), B.p(w, Y_PARAPET + 0.04, -0.11), 0.1, PAINT.steel);
-    { const cells: P2[] = w > 7 ? [[0.16, w / 3 - 0.08], [w / 3 + 0.08, (w * 2) / 3 - 0.08], [(w * 2) / 3 + 0.08, w - 0.16]] : [[0.16, m - 0.08], [m + 0.08, w - 0.16]]; for (const [u0, u1] of cells) B.sunburst(u0, u1, 19.15, Y_BEAM - 0.04, -0.12, g2, 7, 0.055); }
-    B.box(0, w, Y_BEAM, 21, -0.24, 0.02, pier, M.CONCRETE, '').rect(0, w, 21, lowRoofY(b, S_WALL) - 0.2, -0.05, shade(PAINT.steel, 0.9), M.LOUVER).back(0, w, 21, lowRoofY(b, S_WALL) - 0.2, -0.1, shade(PAINT.steel, 0.7), M.LOUVER);
+    const V = Bay.of(U, b, b + 1, S_WALL), door = TERRACE_BAYS.includes(b), hd: [number, number, number, number][] = door ? [[m - 1.2, m + 1.2, GALLERY_Y, 18.5]] : [];
+    V.wall(0, w, Y_LEDGE - 0.05, Y_PARAPET, -0.22, 0, pier, M.CONCRETE, hd.map((h) => [h[0], h[1], Y_LEDGE - 0.05, Y_PARAPET]), shade(pier, 0.72));
+    V.back(0, w, GALLERY_Y - 0.1, Y_LEDGE, -0.22, shade(pier, 0.72), M.CONCRETE);
+    for (const u of w > 7 ? [0, w / 3, (w * 2) / 3] : [0, m]) U.bar(V.p(u, Y_PARAPET, -0.12), V.p(u, Y_BEAM, -0.12), u ? 0.12 : 0.26, PAINT.steel);
+    U.bar(V.p(0, Y_PARAPET + 0.04, -0.11), V.p(w, Y_PARAPET + 0.04, -0.11), 0.1, PAINT.steel);
+    { const cells: P2[] = w > 7 ? [[0.16, w / 3 - 0.08], [w / 3 + 0.08, (w * 2) / 3 - 0.08], [(w * 2) / 3 + 0.08, w - 0.16]] : [[0.16, m - 0.08], [m + 0.08, w - 0.16]]; for (const [u0, u1] of cells) V.sunburst(u0, u1, 19.15, Y_BEAM - 0.04, -0.12, g2, 7, 0.055); }
+    V.box(0, w, Y_BEAM, 21, -0.24, 0.02, pier, M.CONCRETE, '').rect(0, w, 21, lowRoofY(b, S_WALL) - 0.2, -0.05, shade(PAINT.steel, 0.9), M.LOUVER).back(0, w, 21, lowRoofY(b, S_WALL) - 0.2, -0.1, shade(PAINT.steel, 0.7), M.LOUVER);
     // The wall is solid all the way up, apart from the doors onto the terrace.
-    if (door) B.solid(0, m - 1.2, 15, 21, -0.3, 0).solid(m + 1.2, w, 15, 21, -0.3, 0).solid(m - 1.2, m + 1.2, 18.5, 21, -0.3, 0);
+    if (door) V.solid(0, m - 1.2, 15, 21, -0.3, 0).solid(m + 1.2, w, 15, 21, -0.3, 0).solid(m - 1.2, m + 1.2, 18.5, 21, -0.3, 0);
   }
   gateSigns(K, signs);
-  ends(K);
-  return K;
+  ends(U);
+  return { street: K, upper: U };
 }
 
 function gateSigns(K: Kit, signs: Signs) {
@@ -122,7 +123,7 @@ export function gallery(signs: Signs): Kit {
   for (const k of BACKSTAIRS) {
     const s0 = 18.05, s1 = BACK_END, y0 = rowY(C, C.rows - 1, k), e = 0.75;
     K.flight(K.p(k, s0, y0), K.p(k, s1, y), e * 2, shade(PAINT.concrete, 0.7), M.CONCRETE);
-    for (const o of [-1, 1]) { K.handrail([K.p(k + (o * 0.82) / bayWidth(k, G0), G0 + 0.14, y), K.p(k + (o * 0.82) / bayWidth(k, s1), s1, y)]); const a = k + (o * 0.76) / bayWidth(k, 20); K.end(a, G0, s1, y0 - 0.2, y, shade(PAINT.cream, 0.5), M.CONCRETE, o < 0); }
+    for (const o of [-1, 1]) { K.handrail([K.p(k + (o * 0.82) / bayWidth(k, G0), G0 + 0.14, y), K.p(k + (o * 0.82) / bayWidth(k, s1), s1, y)]); const a = k + (o * 0.76) / bayWidth(k, 20); K.end(a, 18, s1, y0 - 0.2, y, shade(PAINT.cream, 0.5), M.CONCRETE, o < 0); }
   }
   for (const r of RAMPS) ramp(K, r.a, r.b);
   // Where the deck rises above the gallery, a wall closes the gap.

@@ -174,3 +174,11 @@ function furniture(K: Kit) {
     const w = bayWidth(b, s); for (const [u, c, h] of [[-0.55, 0xe3b52c, 0.2], [-0.42, 0xc23a2e, 0.2], [-0.2, 0x5f8f4a, 0.16], [0.25, 0xf2efe6, 0.14], [0.6, 0xb9bfbe, 0.24]]) { const p = K.p(k + u / w, s, 0); D.box(p[0], y + 0.97 + h / 2, p[2], u === 0.25 ? 0.26 : 0.09, h, u === 0.25 ? 0.16 : 0.09, c, 0, 'b'); }
   });
 }
+
+/** Dark panels at the foot of every stair and in both ends, for when the concourse itself is not drawn. */
+export function plugs(): Kit {
+  const K = new Kit(true), c = shade(PAINT.cream, 0.42);
+  for (const k of TUNNELS) { const s = S_INNER + (k === 26.5 ? 0.7 : 0.1), w = (wellHalf(k) + 0.1) / bayWidth(k, s); K.face(k - w, k + w, s, (q, e) => concourseY(q, e) - 0.1, soffit, c); }
+  K.end(K_LEFT + 0.02, WAY_LEFT.s0 - 0.3, WAY_LEFT.s1 + 0.3, (k, s) => concourseY(k, s) - 0.1, WAY_LEFT.head + 0.2, c); K.end(kRight(WAY_RIGHT.s0) - 0.05, WAY_RIGHT.s0 - 0.3, WAY_RIGHT.s1 + 0.3, 5.5, WAY_RIGHT.head + 0.2, c, 0, true);
+  return K;
+}

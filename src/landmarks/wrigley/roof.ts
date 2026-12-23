@@ -46,6 +46,7 @@ export function roofs(): Kit {
   for (const [p, q] of [[0, 18], [34, FRAMES]]) for (const [a, b] of runs(p, q)) for (const y of [36.1, 36.7, 37.2]) K.rod(K.p(a, 10.4, y), K.p(b, 10.4, y), 0.08, g);
   for (const [a, b] of [[5, 7], [12, 15], [38, 40], [44, 47]]) for (let k = a + 1; k < b; k++) K.bar(K.p(k, 10.4, 34.7), K.p(k, 10.4, 37.2), 0.1, g);
   // Poles for the pennants along the front edge, on the wall by the gates and on the scoreboard.
+  FLAGPOLES.forEach(([x, z], i) => { const [y0, y1, r] = i === 4 ? [5, 27.8, 0.12] : [20.6, 30.8, 0.1]; K.draw.cyl(x - K.x, z - K.z, y0, y1, r, r / 2, 8, 0xe9e8e2); K.draw.ball(x - K.x, y1 + 0.1, z - K.z, r + 0.02, r + 0.02, r + 0.02, 8, PAINT.brass); });
   for (const [x, y, z, h] of poles()) { K.draw.cyl(x - K.x, z - K.z, y, y + h, h > 8 ? 0.09 : 0.045, h > 8 ? 0.05 : 0.03, 6, 0xe9e8e2); K.draw.ball(x - K.x, y + h + 0.06, z - K.z, 0.08, 0.08, 0.08, 6, PAINT.brass); }
   return K;
 }
