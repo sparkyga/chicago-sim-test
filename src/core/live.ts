@@ -15,7 +15,7 @@ export interface Weather {
   source: string;
 }
 export interface Cubs { text: string; /** Flag over the scoreboard after the last home game. */ flag: 'W' | 'L' | null }
-export interface LiveData { at: number; weather: Weather | null; aqi: number | null; waves: number | null; cubs: Cubs | null }
+export interface LiveData { at: number; weather: Weather | null; aqi: number | null; waves: number | null; cubs: Cubs | null; /** When air, waves and scores last came through. */ seen: [number, number, number] }
 
 const KEY = 'chicago-sim.live', EVERY = 12 * 60000, AT = 'latitude=41.92&longitude=-87.65';
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -78,6 +78,8 @@ export function fromNws(j: any): Weather {
   };
 }
 
+/** Counts calendar days in Chicago. */
+const dayNumber = (t: Date) => { const [m, d, y] = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'America/Chicago' }).format(t).split('/').map(Number); return Date.UTC(y, m - 1, d) / 86400000; };
 const NICK: Record<string, string> = { 'Arizona Diamondbacks': 'D-backs' };
 const nick = (n: string) => NICK[n] ?? n.replace(/^(Chicago|New York|Los Angeles|San Francisco|San Diego|St\. Louis|Kansas City|Tampa Bay|Boston|Toronto|Baltimore|Cleveland|Detroit|Minnesota|Houston|Seattle|Texas|Atlanta|Miami|Philadelphia|Washington|Milwaukee|Cincinnati|Pittsburgh|Colorado) /, '');
 /** Last result, next game, and the flag that would fly after the last home game. */
@@ -92,7 +94,7 @@ export function cubsFrom(j: any, now: Date): Cubs | null {
   if (live) { const [a, b] = side(live); return { text: `Cubs ${a.score ?? 0}, ${nick(b.team.name)} ${b.score ?? 0}, live`, flag }; }
   if (last && now.getTime() - new Date(last.gameDate).getTime() < 9 * 86400000) { const [a, b] = side(last); return { text: `Cubs ${a.score > b.score ? 'beat' : 'lost to'} ${nick(b.team.name)} ${Math.max(a.score, b.score)}–${Math.min(a.score, b.score)}, ${day(last.gameDate)}`, flag }; }
   const next = games.find((g: any) => new Date(g.gameDate) > now && g.gameType === 'R');
-  if (next) { const [, b, h] = side(next), n = Math.ceil((new Date(next.gameDate).getTime() - now.getTime()) / 86400000); return { text: `Cubs ${h ? 'vs' : 'at'} ${nick(b.team.name)} in ${n} day${n === 1 ? '' : 's'}`, flag }; }
+  if (next) { const [, b, h] = side(next), n = dayNumber(new Date(next.gameDate)) - dayNumber(now); return { text: `Cubs ${h ? 'vs' : 'at'} ${nick(b.team.name)} ${n < 1 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`}`, flag }; }
   return last ? { text: `Cubs ${side(last)[0].score > side(last)[1].score ? 'won' : 'lost'} the last one, ${day(last.gameDate)}`, flag } : null;
 }
 
@@ -100,7 +102,7 @@ const ymd = (t: number) => new Date(t).toISOString().slice(0, 10);
 
 /** Live Chicago data. Sends nothing but the city's coordinates. */
 export class Live {
-  data: LiveData = { at: 0, weather: null, aqi: null, waves: null, cubs: null };
+  data: LiveData = { at: 0, weather: null, aqi: null, waves: null, cubs: null, seen: [0, 0, 0] };
   /** True once a first attempt has finished. */
   tried = false;
   private busy = false;
@@ -110,7 +112,7 @@ export class Live {
   constructor() {
     try {
       const q = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-      if (q && typeof q.at === 'number' && Date.now() - q.at < 3 * 3600000 && q.at <= Date.now()) { this.data = { ...this.data, ...q }; this.next = q.at + EVERY; this.tried = true; }
+      if (q && typeof q.at === 'number' && Date.now() - q.at < 3 * 3600000 && q.at <= Date.now()) { this.data = { ...this.data, ...q, seen: Array.isArray(q.seen) ? q.seen : [q.at, q.at, q.at] }; this.next = q.at + EVERY; this.tried = true; }
     } catch { /* fetch again */ }
   }
 
@@ -131,9 +133,11 @@ export class Live {
       json(`https://statsapi.mlb.com/api/v1/schedule?sportId=1&teamId=112&startDate=${ymd(now - 100 * 86400000)}&endDate=${ymd(now + 125 * 86400000)}&fields=dates,date,games,gameDate,gameType,status,abstractGameState,teams,home,away,score,team,id,name`).then((j) => cubsFrom(j, new Date(now))).catch(() => null),
     ]);
     if (w) { d.weather = w; d.at = now; }
-    if (a !== null) d.aqi = Math.round(a);
-    if (v !== null) d.waves = v;
-    if (c) d.cubs = c;
+    // A value whose service has stopped answering is dropped after a while: old news would look current.
+    const H = 3600000, old = (i: number, h: number) => now - d.seen[i] > h * H;
+    if (a !== null) { d.aqi = Math.round(a); d.seen[0] = now; } else if (old(0, 3)) d.aqi = null;
+    if (v !== null) { d.waves = v; d.seen[1] = now; } else if (old(1, 3)) d.waves = null;
+    if (c) { d.cubs = c; d.seen[2] = now; } else if (old(2, d.cubs?.text.endsWith('live') ? 0.4 : 12)) d.cubs = null;
     this.wait = w ? EVERY : Math.min(EVERY, this.wait * 2);
     this.next = now + this.wait;
     this.tried = true;

@@ -3,7 +3,7 @@ import type { Live, Weather } from '../core/live';
 import type { Settings } from '../core/settings';
 import { moonAt } from '../core/sun';
 import { LAT, LON } from '../render/atmosphere';
-import { el, show, text } from './dom';
+import { el, press, show, text } from './dom';
 
 const NS = 'http://www.w3.org/2000/svg';
 function svg(tag: string, a: Record<string, string | number>, ...kids: SVGElement[]) { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, String(a[k])); e.append(...kids); return e; }
@@ -39,7 +39,7 @@ export class LiveWidget {
   constructor() {
     this.el.setAttribute('aria-label', 'Chicago right now');
     // Small on phones; a tap opens the rest.
-    this.el.addEventListener('click', () => this.el.classList.toggle('open'));
+    press(this.el, () => this.el.classList.toggle('open'));
     const arc = 'M8 33A38 30 0 0 1 84 33';
     this.done = svg('path', { d: arc, stroke: '#ffd166', 'stroke-width': 2.4, 'stroke-dasharray': '0 200' });
     this.ray = svg('circle', { r: 5.4, fill: '#ffd166', stroke: 'none' });
@@ -63,7 +63,7 @@ export class LiveWidget {
     this.done.setAttribute('stroke-dasharray', `${(day ? f * 108 : 0).toFixed(1)} 200`);
     this.ray.setAttribute('visibility', day ? 'visible' : 'hidden');
     this.moon.setAttribute('visibility', day ? 'hidden' : 'visible');
-    if (!day) { const lit = moonAt(now, LAT, LON).lit, r = 5.2, k = (1 - 2 * lit) * r; this.moon.setAttribute('d', lit > 0.97 ? `M0 ${-r}A${r} ${r} 0 1 1 0 ${r}A${r} ${r} 0 1 1 0 ${-r}z` : `M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${Math.abs(k).toFixed(2)} ${r} 0 0 ${k > 0 ? 0 : 1} 0 ${-r}z`); }
+    if (!day) { const { lit, waxing } = moonAt(now, LAT, LON), r = 5.2, k = (1 - 2 * lit) * r; this.moon.setAttribute('d', lit > 0.97 ? `M0 ${-r}A${r} ${r} 0 1 1 0 ${r}A${r} ${r} 0 1 1 0 ${-r}z` : `M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${Math.abs(k).toFixed(2)} ${r} 0 0 ${k > 0 ? 0 : 1} 0 ${-r}z`); this.moon.setAttribute('transform', waxing ? '' : 'scale(-1 1)'); }
     text(this.sunLine, day ? `Sets ${clockText(new Date(sun.set))}` : `Rises ${clockText(new Date(to))}`);
 
     const w = live.data.weather, d = live.data, fresh = live.age < 180;

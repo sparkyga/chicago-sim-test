@@ -41,7 +41,7 @@ vec3 lampLight(vec3 albedo, vec2 w, float above) {
 /** Rain darkens, snow covers whatever faces up. */
 vec3 weathered(vec3 c, vec3 n, vec2 w, float hold) {
   float up = smoothstep(0.45, 0.85, n.y);
-  if (gDry > 0.5) return c;
+  if (gDry > 0.2) return c;
   c *= 1.0 - uWet * (0.12 + 0.26 * up);
   if (uSnow > 0.0) {
     float k = vnoise(w * 0.22) * 0.55 + vnoise(w * 1.3) * 0.45;

@@ -334,7 +334,7 @@ export class Game {
     if ((this.coverT -= dt) > 0) return;
     this.coverT = 0.12;
     this.inside = this.rooms.at(c.x, c.y, c.z);
-    this.stage.air.sheltered = !!this.inside && this.inside.keep < 0.25;
+    this.stage.air.sheltered = !!this.inside && this.inside.keep < 0.9;
     this.stage.air.cover = this.inside || this.world.ceiling(c.x, c.z, c.y) < Infinity ? 5 : 0;
   }
 
@@ -394,6 +394,12 @@ export class Game {
     if (v && !pack) {
       const seat = v.riderPose();
       A.root.visible = !!seat && v.age > 0.1;
+      if (!seat && this.studio !== null) { // nobody to see at the wheel of a bus: stand beside it to change clothes
+        const [x, z] = v.forward(v.def.eye[0], -v.def.r - 1.1);
+        R.position.set(x, this.world.floor(x, z, v.y + 1).y, z); R.rotation.set(0, v.yaw + Math.PI / 2, 0); A.root.visible = true;
+        A.update(dt, 'stand', 0); this.faceYaw = v.yaw;
+        return;
+      }
       if (seat) {
         R.position.copy(v.model.root.position); R.quaternion.copy(v.model.root.quaternion);
         A.update(dt, 'ride', 0, { pose: seat });

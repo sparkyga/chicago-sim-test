@@ -103,7 +103,8 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .pips i { flex: 1; max-width: 46px; height: 5px; border-radius: 3px; background: linear-gradient(var(--flag-blue) 0 0) 0 0 / calc(var(--p, 0) * 100%) 100% no-repeat #f7f5ee33; }
 .pips small { margin-left: auto; padding-left: 14px; font-size: 12.5px; opacity: .85; }
 .arrive.soft strong { font-size: clamp(28px, 3.6vw, 46px); }
-.bare .corner, .bare .mid, .bare .dot { visibility: hidden; }
+.bare .corner, .bare .mid, .bare .dot, .bare .touch { visibility: hidden; }
+.bare .notes { visibility: visible; }
 
 /* ---- live corner ---- */
 .live { width: 232px; background: #17252fd9; border-radius: 6px; padding: 10px 14px 9px; font-size: 14px; line-height: 1.3; }
@@ -149,9 +150,9 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .mapview { padding: 0; overflow: hidden; }
 .mapview > canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; outline-offset: -4px; }
 .mapview > canvas:active { cursor: grabbing; }
-.find { position: absolute; left: 18px; top: 16px; width: min(350px, calc(100% - 100px)); }
+.find { position: absolute; z-index: 1; left: 18px; top: 16px; width: min(350px, calc(100% - 100px)); }
 .find input { width: 100%; font: 600 16px/1.2 var(--body); color: var(--ink); padding: 12px 14px 10px; border: 2px solid var(--ink); border-radius: 5px; background: #fff; }
-.hits { list-style: none; margin: 4px 0 0; padding: 4px; background: #fff; border-radius: 5px; box-shadow: 0 8px 26px #17252f40; }
+.hits { list-style: none; margin: 4px 0 0; padding: 4px; max-height: min(420px, calc(100vh - 146px)); overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; background: #fff; border-radius: 5px; box-shadow: 0 8px 26px #17252f40; }
 .hits button { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; width: 100%; border: 0; background: none; text-align: left; padding: 9px 10px 7px; border-radius: 3px; cursor: pointer; }
 .hits button span { font-size: 13px; color: #4b5a64; }
 .hits button.on, .hits button:hover { background: #b3ddf27a; }
@@ -268,7 +269,8 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .ask p { margin: 0; }
 .answers { display: grid; gap: 5px; margin-top: 3px; }
 .answers button { appearance: none; border: 0; border-radius: 4px; background: #f7f5ee1f; color: var(--paper); text-align: left; font-weight: 600; padding: 9px 11px 7px; display: flex; gap: 11px; align-items: baseline; cursor: pointer; }
-.answers button:hover { background: #f7f5ee38; }
+.answers button:hover, .answers .at { background: #f7f5ee38; }
+.answers .at { box-shadow: 0 0 0 2px var(--flag-blue); }
 .answers .leave { background: none; font-weight: 400; padding: 5px 11px 2px; opacity: .9; }
 .wheel { position: absolute; inset: 0; display: grid; place-items: center; }
 .ring { --r: 132px; position: relative; width: 372px; height: 372px; border-radius: 50%; background: #17252fcc; pointer-events: auto; animation: ring .14s ease-out; }
@@ -378,6 +380,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
   .pads { width: 196px; }
 }
 /* One thing at a time on a small screen. */
+.is-touch .hud:has(.live.open) .topkeys { visibility: hidden; }
 .is-touch .hud:has(.wheel:not([hidden])) :is(.corner, .mid, .arrive, .stick, .pads, .topkeys, .dot) { visibility: hidden; }
 .is-touch .hud:has(.ask:not([hidden])) :is(.pads, .topkeys, .arrive) { visibility: hidden; }
 .is-touch .wheel { pointer-events: auto; }

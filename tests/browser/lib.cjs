@@ -29,7 +29,7 @@ async function slot() {
  *  before (called with the context and page before the page loads). */
 exports.open = async (o = {}) => {
   const url = process.env.URL || 'http://localhost:5173/';
-  await slot();
+  await (slot.mine ??= slot()); // one per process, however many browsers it opens in turn
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const ctx = await b.newContext(o.device ?? { viewport: { width: o.w || 960, height: o.h || 540 }, deviceScaleFactor: o.dsf || 1 }), p = await ctx.newPage(), errs = [];
   p.setDefaultTimeout(90000); // slow only when the machine is busy

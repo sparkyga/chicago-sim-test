@@ -87,7 +87,7 @@ void person(float t) {
   float ph = doing.y * 6.2832, w = t + doing.y * 9.0, sd = (L & 1) == 0 ? 1.0 : -1.0; // right, left
   float hip = 0.0, knee = 0.0, sh = 0.05, up = 0.06, el = 0.12, lean = 0.0, bob = 0.0, nod = 0.0, turn = 0.0;
   if (m == 1) { // walk, run
-    float run = smoothstep(2.2, 3.4, doing.z), a = ph + t * doing.z * mix(4.0, 2.9, run), s = sin(a) * sd;
+    float run = smoothstep(2.2, 3.4, doing.z), a = ph, s = sin(a) * sd; // the caller's clock drives the legs, so a change of pace does not make them spin
     hip = s * mix(0.52, 0.85, run); knee = -max(0.0, -cos(a) * sd) * mix(0.75, 1.5, run) - 0.05; sh = -s * mix(0.5, 0.9, run); el = mix(0.22, 1.35, run); lean = mix(0.03, 0.16, run); bob = -0.02 + 0.035 * abs(cos(a));
   } else if (m == 2) { hip = 1.5; knee = -1.5; sh = 0.55; el = 0.75; bob = -0.44; nod = 0.05 * sin(w * 0.6); }
   else if (m == 3) { float j = abs(sin(w * 5.0)); sh = 2.75 + 0.25 * sin(w * 9.0 + sd); up = 0.35; el = 0.35 * j; bob = 0.10 * j; knee = -0.25 * (1.0 - j); hip = 0.13 * (1.0 - j); }
@@ -176,6 +176,7 @@ export class People {
   readonly root = new THREE.Group();
   readonly all: Person[] = [];
   private near: Batch; private plain: Batch;
+  private then = 0;
 
   constructor(readonly max: number, private far = 170, private split = 26) {
     const p = parts();
@@ -193,9 +194,11 @@ export class People {
 
   /** Send everyone to the graphics card. Call once per frame with the camera position. */
   update(cam: { x: number; y: number; z: number }) {
-    const { near, plain, all } = this;
+    const { near, plain, all } = this, dt = Math.min(0.2, Math.max(0, U.uTime.value - this.then));
+    this.then = U.uTime.value;
     near.n = plain.n = 0;
     for (const p of all) {
+      if (p.mode === 'walk') { const k = Math.min(1, Math.max(0, (p.speed - 2.2) / 1.2)); p.phase = (p.phase + (dt * p.speed * (4 - 1.1 * k * k * (3 - 2 * k))) / 6.2832) % 1; }
       if (p.hidden) continue;
       const d = (p.x - cam.x) ** 2 + (p.y - cam.y) ** 2 + (p.z - cam.z) ** 2;
       if (d > this.far * this.far) continue;

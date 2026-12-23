@@ -57,7 +57,7 @@ export class Atmosphere {
   private bolt = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.2 : 1;
   /** Fixed day of the year for plants, or null to follow the date. */
   day: number | null = null;
-  private skyU = { uCloudAmt: { value: 0 }, uCloudCol: { value: new THREE.Color() }, uCloudDark: { value: new THREE.Color() }, uMoonDir: { value: new THREE.Vector3() }, uMoonLit: { value: 1 }, uStars: { value: 0 }, uDrift: { value: new THREE.Vector2() }, uDisc: { value: new THREE.Color() } };
+  private skyU = { uCloudAmt: { value: 0 }, uCloudCol: { value: new THREE.Color() }, uCloudDark: { value: new THREE.Color() }, uMoonDir: { value: new THREE.Vector3() }, uMoonLit: { value: 1 }, uMoonSide: { value: 1 }, uStars: { value: 0 }, uDrift: { value: new THREE.Vector2() }, uDisc: { value: new THREE.Color() } };
   private dropU = { uKind: { value: 0 }, uAmt: { value: 0 }, uCam: { value: new THREE.Vector3() }, uCover: { value: 0 }, uTint: { value: new THREE.Color() } };
   private col = [new THREE.Color(), new THREE.Color(), new THREE.Color(), new THREE.Color()];
   sunElevation = 45;
@@ -69,7 +69,7 @@ export class Atmosphere {
       uniforms: { ...U, ...this.skyU } as never,
       vertexShader: 'varying vec3 d; void main() { d = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.0); gl_Position = p.xyww; }',
       fragmentShader: `varying vec3 d;
-        uniform float uCloudAmt, uStars, uMoonLit; uniform vec3 uCloudCol, uCloudDark, uMoonDir, uDisc; uniform vec2 uDrift;
+        uniform float uCloudAmt, uStars, uMoonLit, uMoonSide; uniform vec3 uCloudCol, uCloudDark, uMoonDir, uDisc; uniform vec2 uDrift;
         ${LIB}
         float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * vnoise(p); p = p * 2.03 + 17.0; a *= 0.5; } return s; }
         void main() {
@@ -85,7 +85,7 @@ export class Atmosphere {
           if (m > 0.9996 && uMoonDir.y > -0.02) {
             vec3 r = normalize(cross(uMoonDir, vec3(0.0, 1.0, 0.0)));
             float x = dot(v, r) / 0.0225, y = dot(v, cross(r, uMoonDir)) / 0.0225, e = sqrt(max(1.0 - y * y, 0.0));
-            float disc = smoothstep(1.0, 0.92, length(vec2(x, y))), lit = smoothstep(-0.05, 0.05, x - e * (1.0 - 2.0 * uMoonLit));
+            float disc = smoothstep(1.0, 0.92, length(vec2(x, y))), lit = smoothstep(-0.05, 0.05, x * uMoonSide - e * (1.0 - 2.0 * uMoonLit));
             c = mix(c, vec3(0.85, 0.86, 0.80) * (0.85 + 0.15 * vnoise(vec2(x, y) * 3.0)), disc * (0.05 + 0.95 * lit) * (0.35 + 0.65 * uNight));
           }
           float s = max(dot(v, uSunDir), 0.0);
@@ -141,7 +141,8 @@ export class Atmosphere {
 
   /** Bring lights, sky, fog and surfaces in line with the conditions. */
   apply(q: Conditions, cam: THREE.Vector3, dt: number) {
-    const s = sunAt(q.time, LAT, LON), m = moonAt(q.time, LAT, LON), el = (s.elevation * 180) / Math.PI;
+    // Whole minutes: light that turns a little every second makes the edges of shadows twitch.
+    const at = new Date(Math.floor(q.time.getTime() / 60000) * 60000), s = sunAt(at, LAT, LON), m = moonAt(at, LAT, LON), el = (s.elevation * 180) / Math.PI;
     this.sunElevation = el;
     let i = 0;
     while (i < KEYS.length - 2 && el > KEYS[i + 1][0]) i++;
@@ -183,7 +184,7 @@ export class Atmosphere {
     S.uCloudAmt.value = cloud;
     S.uCloudCol.value.copy(low).multiplyScalar(0.55).add(this.sun.color.clone().multiplyScalar(0.52 * sunUp * (1 - 0.6 * cloud))).add(new THREE.Color(0.10, 0.10, 0.11).multiplyScalar(day));
     S.uCloudDark.value.copy(mid).multiplyScalar(0.72).lerp(grey.clone().multiplyScalar(0.8), 0.6);
-    S.uMoonDir.value.set(...direction(m)); S.uMoonLit.value = m.lit;
+    S.uMoonDir.value.set(...direction(m)); S.uMoonLit.value = m.lit; S.uMoonSide.value = m.waxing ? 1 : -1;
     S.uStars.value = night * (1 - smooth(0.2, 0.9, cloud)) * 0.9;
     S.uDisc.value.copy(sunC).multiplyScalar(sunUp * (1 - smooth(0.2, 0.8, cloud)) * 2);
     S.uDrift.value.x += q.wind[0] * dt * 0.0016; S.uDrift.value.y += q.wind[1] * dt * 0.0016;

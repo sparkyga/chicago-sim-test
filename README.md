@@ -33,7 +33,9 @@ phone's camera. It stops when you press Ctrl+C. Nothing is put on the internet.
 
 - If the computer asks whether Node may use the network, allow it for private networks.
 - iPhones need iOS 16.4 or newer.
-- "Add to Home Screen" in the phone's browser menu gives it an icon and more room.
+- "Add to Home Screen" in the phone's browser menu gives it an icon and more room. On an iPhone do
+  that first and play from the icon: Safari clears the progress of pages that were not opened for
+  some weeks, and the icon starts with its own.
 - The phone keeps its own progress. Settings, "Move to another device" turns progress into a
   code you can send yourself.
 

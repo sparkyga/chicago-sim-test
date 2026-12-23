@@ -7,6 +7,9 @@ export const key = (code: string, name: string, label: string): Key => ({ code, 
 
 const PAD: [number, string][] = [[0, 'Space'], [1, 'KeyC'], [2, 'KeyE'], [3, 'KeyV'], [4, 'KeyH'], [5, 'KeyF'], [6, 'KeyC'], [7, 'Space'], [8, 'KeyM'], [9, 'Escape'], [10, 'ShiftLeft'], [11, 'KeyR'], [12, 'KeyG'], [13, 'KeyJ'], [14, 'KeyL'], [15, 'KeyT']];
 
+/** Is somebody writing in a text field? A slider is an input too, but takes no letters. */
+export const typing = (t: EventTarget | null) => t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement || (t instanceof HTMLInputElement && t.type !== 'range');
+
 /** Keyboard, mouse, touch and gamepad state. Keys are physical codes, so WASD
  *  sits in the same place on every layout. */
 export class Input {
@@ -17,6 +20,9 @@ export class Input {
   private dragging = false;
   private pad = new Set<string>();
   private padAxis: [number, number] = [0, 0];
+  private buttons = new Set<number>();
+  /** Controller buttons that went down in this frame, by their number in the standard layout. Also while a menu is open. */
+  readonly pressed = new Set<number>();
   /** Thumb stick on phones: right and forward, each -1 to 1. */
   stick: [number, number] = [0, 0];
   /** Pixels scrolled since the last frame. */
@@ -30,7 +36,7 @@ export class Input {
 
   constructor(private el: HTMLElement) {
     addEventListener('keydown', (e) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement) return;
+      if (typing(e.target)) return;
       if (e.metaKey || e.altKey || (e.ctrlKey && e.code !== 'ControlLeft')) return;
       if (this.active && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
       if (!e.repeat) this.edge.add(e.code);
@@ -116,12 +122,14 @@ export class Input {
   poll(dt: number) {
     let g: Gamepad | null | undefined;
     try { g = navigator.getGamepads?.().find((p) => p && p.mapping === 'standard' && p.connected); } catch { /* not allowed on this page */ }
-    if (!g) { if (this.pad.size) { this.pad.clear(); this.padAxis = [0, 0]; } return; }
+    this.pressed.clear();
+    if (!g) { this.pad.clear(); this.padAxis = [0, 0]; this.buttons.clear(); return; }
     const dead = (v: number) => (Math.abs(v) < 0.16 ? 0 : (v - Math.sign(v) * 0.16) / 0.84);
     this.padAxis = [dead(g.axes[0]), -dead(g.axes[1])];
     const lx = dead(g.axes[2]), ly = dead(g.axes[3]);
     this.dx += lx * Math.abs(lx) * 1500 * dt; this.dy += ly * Math.abs(ly) * 1000 * dt;
     const now = new Set<string>();
+    g.buttons.forEach((b, i) => { if (!b.pressed) this.buttons.delete(i); else if (!this.buttons.has(i)) { this.buttons.add(i); this.pressed.add(i); } });
     for (const [i, c] of PAD) if (g.buttons[i]?.pressed) now.add(c);
     for (const c of now) if (!this.pad.has(c)) this.edge.add(c);
     this.pad = now;

@@ -23,7 +23,7 @@ class Audio {
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
 
-  set volume(v: number) { this.vol = v; if (this.ctx) this.out.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05); }
+  set volume(v: number) { this.vol = v; if (this.ctx && !this.hushed) this.out.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05); }
   get volume() { return this.vol; }
   private ear: [number, number] = [0, 0];
   /** Where the player stands. Set once per frame. */
@@ -31,7 +31,8 @@ class Audio {
   /** Loudness 0..1 of something at a place that can be heard `range` metres away. */
   near(x: number, z: number, range: number) { const d = Math.hypot(x - this.ear[0], z - this.ear[1]); return d >= range ? 0 : (1 - d / range) ** 2; }
   /** Silence everything while paused. */
-  hush(on: boolean) { if (this.ctx) this.out.gain.setTargetAtTime(on ? 0 : this.vol, this.ctx.currentTime, 0.08); }
+  private hushed = false;
+  hush(on: boolean) { this.hushed = on; if (this.ctx) this.out.gain.setTargetAtTime(on ? 0 : this.vol, this.ctx.currentTime, 0.08); }
   /** Stop the sound engine while the page is out of sight, such as a locked phone. */
   sleep(on: boolean) { if (this.ctx) void (on ? this.ctx.suspend() : this.ctx.resume()); }
 

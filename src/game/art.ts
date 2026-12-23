@@ -1,11 +1,12 @@
 import * as THREE from 'three';
-import { decalMaterial, glassMaterial, propMaterial } from '../render/materials';
+import { decalMaterial, glassMaterial, propMaterial, thinDepth } from '../render/materials';
 import { geometry } from '../render/models';
 import type { Shape } from '../world/build/shape';
 
 /** One material for every hand-built model. */
 export const PROP = propMaterial();
 export const PROP2 = propMaterial(true);
+const THIN = thinDepth();
 /** Shared see-through glass. */
 export const PANE = glassMaterial();
 
@@ -28,6 +29,7 @@ export const M = {
 
 export function solid(S: Shape, both = false) {
   const m = new THREE.Mesh(geometry(S.done()), both ? PROP2 : PROP);
+  if (both) m.customDepthMaterial = THIN;
   m.castShadow = m.receiveShadow = true;
   return m;
 }

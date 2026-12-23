@@ -3,7 +3,7 @@ import { PLACES, type Place } from '../game/places';
 import type { Quest } from '../game/quests';
 import { C } from '../world/classes';
 import type { World } from '../world/world';
-import { button, el, show, text } from './dom';
+import { button, el, noClick, show, text } from './dom';
 
 const INK = '#17252f', PAPER = '#f7f5ee', RED = '#e4002b', DISPLAY = "'Big Shoulders Variable', Impact, sans-serif", BODY = "Overpass, system-ui, sans-serif";
 
@@ -273,7 +273,8 @@ export class MapView {
 
   private drop(px: number, py: number) {
     const q = this.pickAt(px, py);
-    if (q) { this.sel = { x: q.x, z: q.z, label: q.quest ? q.quest.name : q.name, place: q.place?.id }; if (q.quest) { this.refresh(); text(this.sub, 'Quest'); text(this.blurb, q.quest.what); show(this.blurb, true); this.paint(); return; } } else {
+    // A quest's marker is drawn above its spot.
+    if (q) { this.sel = { x: q.x, z: q.quest ? q.quest.z! : q.z, label: q.quest ? q.quest.name : q.name, place: q.place?.id }; if (q.quest) { this.refresh(); text(this.sub, 'Quest'); text(this.blurb, q.quest.what); show(this.blurb, true); this.paint(); return; } } else {
       const [x, z] = this.base.world.clampToPlay(...this.world(px, py));
       this.sel = { x, z, label: this.atlas.describe(x, z).split(',')[0] || (this.base.world.classAt(x, z) === C.LAKE ? 'Lake Michigan' : 'Dropped pin') };
     }
@@ -283,17 +284,19 @@ export class MapView {
 
   private events() {
     const cv = this.cv, down = new Map<number, [number, number]>();
-    let moved = 0, gap = 0;
-    cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); down.set(e.pointerId, [e.offsetX, e.offsetY]); if (down.size === 1) moved = 0; gap = 0; this.hidehits(); });
+    let from = [0, 0], drag = false, gap = 0;
+    noClick(cv); // or the card that opens under the finger would be pressed too
+    cv.addEventListener('pointerdown', (e) => { if (e.button) return; cv.setPointerCapture(e.pointerId); down.set(e.pointerId, [e.offsetX, e.offsetY]); if (down.size === 1) { from = [e.offsetX, e.offsetY]; drag = false; } else drag = true; gap = 0; this.hidehits(); });
     cv.addEventListener('pointermove', (e) => {
       const d = down.get(e.pointerId);
       if (!d) { const h = this.pickAt(e.offsetX, e.offsetY); if (h !== this.hover) { this.hover = h; cv.style.cursor = h ? 'pointer' : ''; this.paint(); } return; }
       const o = [...down.entries()].find(([k]) => k !== e.pointerId);
-      moved += Math.hypot(e.offsetX - d[0], e.offsetY - d[1]);
-      if (o) { const g = Math.hypot(e.offsetX - o[1][0], e.offsetY - o[1][1]); if (gap) this.zoom(g / gap, (e.offsetX + o[1][0]) / 2, (e.offsetY + o[1][1]) / 2); gap = g; } else if (moved > 5) { this.cx -= (e.offsetX - d[0]) / this.s; this.cz -= (e.offsetY - d[1]) / this.s; this.paint(); }
+      // A thumb is never quite still: measure from where it came down.
+      if (Math.hypot(e.offsetX - from[0], e.offsetY - from[1]) > (e.pointerType === 'touch' ? 11 : 5)) drag = true;
+      if (o) { const g = Math.hypot(e.offsetX - o[1][0], e.offsetY - o[1][1]); if (gap) this.zoom(g / gap, (e.offsetX + o[1][0]) / 2, (e.offsetY + o[1][1]) / 2); gap = g; } else if (drag) { this.cx -= (e.offsetX - d[0]) / this.s; this.cz -= (e.offsetY - d[1]) / this.s; this.paint(); }
       down.set(e.pointerId, [e.offsetX, e.offsetY]);
     });
-    const up = (e: PointerEvent) => { const was = down.delete(e.pointerId); if (was && e.type === 'pointerup' && moved <= 5 && !down.size) this.drop(e.offsetX, e.offsetY); };
+    const up = (e: PointerEvent) => { const was = down.delete(e.pointerId); if (was && e.type === 'pointerup' && !drag && !down.size) this.drop(e.offsetX, e.offsetY); };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('dblclick', () => { if (this.sel && !this.m.stuck()) this.m.go(this.sel); });
     cv.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom(Math.exp(-Math.max(-60, Math.min(60, e.deltaY * (e.deltaMode ? 20 : 1))) * 0.006), e.offsetX, e.offsetY); }, { passive: false });

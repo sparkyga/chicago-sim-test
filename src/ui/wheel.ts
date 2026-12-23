@@ -1,5 +1,5 @@
 import type { Emote } from '../game/emotes';
-import { el, glyph, show, text } from './dom';
+import { el, glyph, press, show, text } from './dom';
 
 /** Ring of gestures. Push the mouse, stick or a finger toward one. */
 export class Wheel {
@@ -20,12 +20,13 @@ export class Wheel {
       b.setAttribute('aria-label', e.name);
       b.style.setProperty('--x', Math.sin(a).toFixed(4)); b.style.setProperty('--y', (-Math.cos(a)).toFixed(4));
       b.addEventListener('pointerenter', () => { if (this.on) this.pick(i); });
-      b.addEventListener('click', () => this.onPick(i));
+      press(b, () => this.onPick(i));
       this.items.push(b);
     });
     this.ring.append(...this.items, this.mid);
     this.root.append(this.ring);
-    this.root.addEventListener('click', (e) => { if (e.target === this.root) this.close(); });
+    // A press beside the ring closes it, but not the one that opened it.
+    this.root.addEventListener('pointerdown', (e) => { if (e.target === this.root) this.close(); });
     this.root.hidden = true;
   }
 

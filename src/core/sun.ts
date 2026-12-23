@@ -20,13 +20,13 @@ export function sunAt(t: Date, lat: number, lon: number): Body {
   return toLocal(Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), Math.asin(Math.sin(e) * Math.sin(L)), d, lat, lon);
 }
 
-/** Moon position and lit fraction. */
-export function moonAt(t: Date, lat: number, lon: number): Body & { lit: number } {
+/** Moon position, lit fraction, and whether it is growing: then the right side shines, seen from Chicago. */
+export function moonAt(t: Date, lat: number, lon: number): Body & { lit: number; waxing: boolean } {
   const d = days(t), e = 23.439 * R;
   const l = (218.316 + 13.176396 * d) * R, m = (134.963 + 13.064993 * d) * R, f = (93.272 + 13.22935 * d) * R;
   const L = l + 6.289 * R * Math.sin(m), B = 5.128 * R * Math.sin(f);
   const ra = Math.atan2(Math.sin(L) * Math.cos(e) - Math.tan(B) * Math.sin(e), Math.cos(L)), dec = Math.asin(Math.sin(B) * Math.cos(e) + Math.cos(B) * Math.sin(e) * Math.sin(L));
-  return { ...toLocal(ra, dec, d, lat, lon), lit: (1 - Math.cos(L - sunEcliptic(d))) / 2 };
+  return { ...toLocal(ra, dec, d, lat, lon), lit: (1 - Math.cos(L - sunEcliptic(d))) / 2, waxing: Math.sin(L - sunEcliptic(d)) > 0 };
 }
 
 /** Next (or same day) crossing of the horizon, by scanning the local day. */

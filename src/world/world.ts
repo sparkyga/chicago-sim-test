@@ -83,6 +83,7 @@ export class World {
   constructor(readonly man: Manifest, readonly base: string, public radius: number) {
     for (const [i, j] of man.chunks) this.known.add(this.key(i, j));
     this.play = new Float32Array(man.play.flat());
+    addEventListener('online', () => this.failed.clear());
     this.root.add(this.trees.root, ...this.cars.map((c) => c.root));
     U.uMask.value = byteTexture(new Uint8Array(man.nx * man.nz), man.nx, man.nz);
     U.uGrid.value.set(man.x0, man.z0, man.chunk, man.nx);
@@ -247,6 +248,7 @@ export class World {
       .catch((e) => {
         this.loading.delete(k);
         this.failed.set(k, (this.failed.get(k) ?? 0) + 1);
+        setTimeout(() => this.failed.delete(k), 4000); // the network may be back by then
         this.stats.errors++;
         console.error(`chunk ${i},${j}:`, e);
       });
@@ -346,7 +348,7 @@ export class World {
         if (i < 0 || j < 0 || i >= this.man.nx || j >= this.man.nz || !this.known.has(k)) continue;
         const cx = this.man.x0 + i * s, cz = this.man.z0 + j * s;
         const d = Math.hypot(Math.max(cx - x, 0, x - cx - s), Math.max(cz - z, 0, z - cz - s));
-        if (d <= r && !this.chunks.has(k) && (this.failed.get(k) ?? 0) <= 2) return false;
+        if (d <= r && !this.chunks.has(k)) return false;
       }
     return true;
   }

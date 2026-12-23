@@ -246,7 +246,7 @@ export class Garage {
       v.yaw = P.yaw;
       if (input.held('Space') || (P.vy < -9 && !P.grounded)) { v.grounded = false; v.vy = Math.max(5, v.vy); v.y += 0.05; audio.play('pop', 0.5); } else { v.pose(dt); if (P.swimming) v.grounded = true; return; }
     }
-    const q: Drive = { fwd, side: Math.max(-1, Math.min(1, side)), up: (input.held('Space') ? 1 : 0) - (input.held('KeyC', 'ControlLeft') ? 1 : 0), boost: input.held('ShiftLeft', 'ShiftRight'), jump: input.held('Space'), brake: input.held('Space') && !d.jump, yaw: P.yaw };
+    const q: Drive = { fwd, side: Math.max(-1, Math.min(1, side)), up: (input.held('Space') ? 1 : 0) - (input.held('KeyC') ? 1 : 0), boost: input.held('ShiftLeft', 'ShiftRight'), jump: input.held('Space'), brake: input.held('Space') && !d.jump, yaw: P.yaw };
     const yaw0 = v.yaw, was = v.grounded;
     v.update(dt, q);
     if (!aim) P.yaw += v.yaw - yaw0; // the view turns with the vehicle

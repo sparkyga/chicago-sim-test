@@ -102,6 +102,21 @@ const { open, suite } = require('./lib.cjs');
     await run(() => { window.got = -1; sim.game.ask('Cook', 'What do you want on it?', ['Everything', 'Just mustard', 'Ketchup']).then((i) => { window.got = i; }); sim.advance(0.3); });
     await p.waitForTimeout(260); await look('question'); await tap('.answers button', '2Just mustard'); await adv(0.05); await p.waitForTimeout(20);
     t.ok((await run(() => window.got)) === 1, `${side}: a tap answers a question`);
+    // The tap that opens a question must not answer it: the box is gone before the finger is.
+    await run(() => { window.got = -1; window.order = true; sim.game.each.push(() => { if (window.order) sim.game.prompts.offer({ label: 'Order', dist: 0, act: () => { window.order = false; sim.game.ask('Cook', 'What?', ['Dog', 'Fries', 'Lemonade']).then((i) => { window.got = i; }); } }); }); sim.advance(0.1); });
+    { const q = await at('.prompt'); await down(4, ...q); await adv(0.1); const seen = await run(() => !document.querySelector('.ask').hidden); await up(4); await p.waitForTimeout(120); await adv(0.1); t.ok(seen && (await run(() => !document.querySelector('.ask').hidden && window.got === -1)), `${side}: the tap that opens a question does not answer it`); }
+    await tap('.answers button', '3Lemonade'); await adv(0.05); await p.waitForTimeout(20);
+    t.ok((await run(() => window.got)) === 2, `${side}: the next tap does`);
+
+    // A second finger can open the map while the first one walks. Run survives a menu.
+    await tap('.pads button', 'Run');
+    await down(1, sx, sy); await move(1, sx, sy - 56); await adv(0.5); { const q = await at('.topkeys button', 'Map'); await run(([x, y]) => { const b = document.elementFromPoint(x, y); for (const t of ['pointerdown', 'pointerup']) b.dispatchEvent(new PointerEvent(t, { pointerId: 77, pointerType: 'touch', isPrimary: false, bubbles: true, clientX: x, clientY: y })); }, q); } // the test tool cannot lift one of two fingers
+    const opened = await run(() => sim.menu.isOpen && sim.menu.tab === 'map'); await up(1); await tap('.tabs .back'); await adv(0.1);
+    await down(1, sx, sy); await move(1, sx, sy - 56); await adv(1.2); const again = await run(() => Math.hypot(sim.player.vx, sim.player.vz)); await up(1);
+    t.ok(opened && again > 7, `${side}: a second finger opens the map while walking, and Run still runs afterwards (${again.toFixed(1)} m/s)`);
+    await tap('.pads button', 'Run'); await adv(0.4);
+    await tap('.live'); await p.waitForTimeout(40); await look('clock card'); await tap('.live');
+
     await run(() => { sim.garage.forget(); sim.advance(0.2); });
     await tap('.topkeys button', 'Wave'); await adv(0.05); await p.waitForTimeout(200); await look('gestures'); await tap('.ring button'); await adv(0.3);
     t.ok((await run(() => sim.game.emote?.e.id)) === 'wave', `${side}: the wheel makes a gesture`);

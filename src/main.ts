@@ -26,12 +26,12 @@ const SPAWN = { x: 1793.4, z: 214, yaw: -2.52 };
 
 async function boot() {
   const host = document.getElementById('app')!;
-  const settings = loadSettings(), store = new Store();
-  const stage = new Stage(host, settings);
-  const input = new Input(stage.renderer.domElement);
-  document.body.classList.toggle('is-touch', input.touch);
-  const hud = new Hud(document.body);
+  const settings = loadSettings(), store = new Store(), hud = new Hud(document.body);
   try {
+    let stage: Stage;
+    try { stage = new Stage(host, settings); } catch (e) { console.error(e); throw new Error('This browser gives no 3D graphics (WebGL 2). Switch on graphics acceleration in its settings, or use another browser.'); }
+    const input = new Input(stage.renderer.domElement);
+    document.body.classList.toggle('is-touch', input.touch);
     const [man, atlas] = await Promise.all([loadManifest(BASE), Atlas.load(BASE)]);
     const world = new World(man, BASE, settings.viewRadius), live = new Live();
     stage.scene.add(world.root);
@@ -74,14 +74,25 @@ async function boot() {
 
     let started = false, last = performance.now(), fps = 0, frames = 0, fpsAt = last, slow = 0;
     const play = () => { started = true; input.active = true; hud.showStart(false); input.lock(); audio.start(); audio.hush(false); };
+    /** Controller buttons that belong to the interface: closing menus, answering questions. */
+    const pad = () => {
+      const down = input.pressed, Q = game.question, any = (...b: number[]) => b.some((i) => down.has(i));
+      if (!down.size) return;
+      if (menu.isOpen) { if (any(1, 8, 9, 12, 13, 14)) { menu.close(); input.clear(); } return; }
+      if (any(9)) { if (started) menu.open('help'); return; }
+      if (Q.root.hidden) return;
+      if (any(12, 14)) Q.step(-1); else if (any(13, 15)) Q.step(1); else if (any(0)) Q.take(); else return;
+      input.clear(); // not the garage, the journal or a jump
+    };
     const frame = (dt: number, render: boolean) => {
       input.poll(dt);
+      pad();
       game.frame(dt);
       if (!game.settled && !started && world.isReady(player.x, player.z)) {
         const spot = back ? game.openSpot(player.x, player.z) : null;
         game.settled = true;
         game.arrive(spot?.[0] ?? player.x, spot?.[1] ?? player.z, player.yaw, back ? 0 : -0.04);
-        hud.ready(back ? `Continue in ${game.explore.areaAt(player.x, player.z).replace(/^The /, 'the ')}`.replace('in Lake', 'at Lake').replace('in the lakefront', 'at the lakefront') : 'Start', back);
+        hud.ready(back ? `Continue in ${game.explore.areaAt(player.x, player.z).replace(/^The /, 'the ')}`.replace('in Lake Michigan', 'at Lake Michigan').replace('in the lakefront', 'at the lakefront') : 'Start', back);
       }
       hud.message(started && (!game.settled || !world.isReady(player.x, player.z, 20)) ? 'Loading this block' : null);
       hud.tick(dt);
@@ -141,14 +152,20 @@ async function boot() {
     const show = (on: boolean) => { hud.root.classList.toggle('under', on); if (on && menu.tab === 'map') game.mapOpened = true; };
     // Losing the mouse, as with Escape, opens the menu. Notices can come late, so look again a moment later.
     input.onLockChange = (on) => { if (!on) setTimeout(() => { if (!input.locked && started && input.active && !menu.isOpen) menu.open('help'); }, 90); };
-    addEventListener('keydown', (e) => { if (e.key === 'Escape' && started && input.active && !menu.isOpen) { e.stopImmediatePropagation(); menu.open('help'); } }, true);
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.repeat && started && input.active && !menu.isOpen) { e.stopImmediatePropagation(); menu.open('help'); } }, true);
     // Turn the avatar in the Look tab.
-    let turning = false;
+    let turning = false, turnX = 0;
     menu.root.addEventListener('pointerdown', () => { turning = false; });
-    stage.renderer.domElement.addEventListener('pointerdown', () => { turning = game.studio !== null; });
+    stage.renderer.domElement.addEventListener('pointerdown', (e) => { turning = game.studio !== null; turnX = e.clientX; });
     addEventListener('pointerup', () => { turning = false; });
-    addEventListener('pointermove', (e) => { if (turning && game.studio !== null) game.studio -= e.movementX * 0.011; });
+    addEventListener('pointermove', (e) => { if (turning && game.studio !== null) { game.studio -= (e.clientX - turnX) * 0.011; turnX = e.clientX; } });
     document.addEventListener('visibilitychange', () => { audio.sleep(document.hidden); if (document.hidden) input.clear(); });
+    // Android: a swipe from the edge means Back, which would leave the game. Open or close the menu instead.
+    if (/Android/i.test(navigator.userAgent)) {
+      const guard = () => history.pushState({ sim: 1 }, '');
+      addEventListener('popstate', () => { if (!started) return; guard(); if (menu.isOpen) menu.close(); else menu.open('help'); });
+      hud.onStart = ((start) => (fresh: boolean) => { if (!started) guard(); start(fresh); })(hud.onStart);
+    }
     // Phones: no page zoom, no long-press menus over the picture.
     for (const t of ['gesturestart', 'gesturechange']) addEventListener(t, (e) => e.preventDefault(), { passive: false });
     stage.renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());

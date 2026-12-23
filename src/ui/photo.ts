@@ -4,8 +4,8 @@ import { el } from './dom';
 
 /** Save what the camera sees, without the interface: to the share sheet on phones, else as a download. */
 export async function photo(stage: Stage, say: (t: string) => void) {
-  // The canvas can only be read in the same task that drew it.
-  stage.render(0, 2);
+  // The canvas can only be read in the same task that drew it. Light and shadows stay as they are on the screen.
+  stage.renderer.render(stage.scene, stage.camera);
   const blob = await new Promise<Blob | null>((done) => stage.renderer.domElement.toBlob(done, 'image/png'));
   if (!blob) { say('That did not work'); return; }
   const flash = el('div', 'flash');

@@ -74,6 +74,8 @@ export class Store {
   private timer = 0;
 
   constructor() {
+    // Another tab saved: go on from there, or the two would overwrite each other.
+    addEventListener('storage', (e) => { if (e.key === KEY && e.newValue) { this.data = read(); this.dirty = false; } });
     addEventListener('pagehide', () => this.flush());
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.flush(); });
   }

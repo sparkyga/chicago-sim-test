@@ -82,6 +82,9 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
       .replace('#include <common>', `#include <common>\nvarying vec3 vWP;\nvarying vec3 vWN;\n${LIB}${BEAM}\n${p.fHead ?? ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 n = normalize(vWN), V = normalize(cameraPosition - vWP), glow = vec3(0.0);
+        #ifdef DOUBLE_SIDED
+          if (!gl_FrontFacing) n = -n;
+        #endif
         vec2 w = vWP.xz;
         vec4 rm = roomAt(vWP);
         gDry = 1.0 - rm.a;
@@ -89,7 +92,7 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         reflectedLight.directDiffuse *= rm.a;
         reflectedLight.indirectDiffuse = reflectedLight.indirectDiffuse * rm.a + diffuseColor.rgb * rm.rgb * (0.76 + 0.20 * n.y + 0.07 * n.x);`)
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += glow + beam(diffuseColor.rgb, n);\n${p.glow ?? 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, 0.0);'}`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += glow + beam(diffuseColor.rgb, n);\n${p.glow ?? 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, max(vWP.y - 9.0, 0.0));'}`)
       .replace('#include <fog_fragment>', 'gl_FragColor.rgb = fogged(gl_FragColor.rgb, vWP);');
   };
   return m;
@@ -180,7 +183,7 @@ export function facadeMaterial() {
     color: `vec3 c = diffuseColor.rgb;
       facade(c, glow, n, V, vInf, vec4(vF, vLH), vWP, max(fwidth(vF.x), 1e-4), max(fwidth(vF.y), 1e-4));
       diffuseColor.rgb = weathered(c, n, w, 1.0);`,
-    glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w + n.xz * 1.5, max(vF.y, 0.0));',
+    glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w + n.xz * 1.5, n.y > 0.5 ? max(vWP.y - 5.0, 0.0) : max(vF.y, 0.0));',
   }, { vertexColors: true });
 }
 
@@ -234,8 +237,19 @@ export function propMaterial(double = false) {
       else if (k == 12) glow = c * 1.5; // always lit
       else if (k >= 20) surface(c, glow, k, vOP, normalize(vON), n, V, max(length(fwidth(vOP)) * 0.6, 1e-4), hold);
       diffuseColor.rgb = weathered(c, n, w, k == 9 ? 0.3 : hold);`,
-    glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, 0.0) * 0.8;',
+    glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, max(vWP.y - 9.0, 0.0)) * 0.8;',
   }, double ? { side: THREE.DoubleSide } : {});
+}
+
+/** Shadows of thin sheets. A chain-link fence lets nearly all light through, so it throws none. */
+export function thinDepth() {
+  const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
+  m.customProgramCacheKey = () => 'thin-depth';
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 pcol;\nvarying float vCode;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCode = pcol.a * 255.0;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCode;').replace('#include <clipping_planes_fragment>', 'if (abs(vCode - 27.0) < 0.5) discard;\n#include <clipping_planes_fragment>');
+  };
+  return m;
 }
 
 /** Flat artwork: signs, flags, shirts. `lit` makes it glow at night. */
@@ -291,7 +305,8 @@ export function treeMaterial(far = false) {
       }
       diffuseColor.rgb = weathered(c, n, w, ${far ? '0.8 * uLeaf' : '0.8'});`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, 5.0) * 0.55;',
-  }, far ? {} : { side: THREE.FrontSide });
+  // Alpha only decides how many samples a far tree covers. It must not reach the canvas, or the page would show through.
+  }, far ? { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor } : { side: THREE.FrontSide });
 }
 
 /** Cars and other instanced props with per-instance paint. */

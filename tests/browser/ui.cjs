@@ -52,6 +52,16 @@ const { open, suite } = require('./lib.cjs');
   await p.reload(); await p.waitForFunction(() => window.sim && !document.querySelector('.go').disabled, null, { timeout: 45000 });
   t.ok((await run(() => JSON.stringify([sim.store.data.xp, sim.store.data.look, sim.store.data.places]))) === keep, 'progress survives a reload');
 
+  // Quests on the big map: the pin goes to the quest, not to the marker above it.
+  r = await run(() => { sim.paused = true; sim.play(); sim.menu.open('map'); const m = sim.menu.map; m.s = 0.3; m.cx = 509; m.cz = -1128; m.draw(); const q = m.spots.find((e) => e.quest?.id === 'hotdog'), px = m.W / 2, py = m.H / 2 - 13; m.drop(px, py); return { q: !!q, x: m.sel.x, z: m.sel.z, at: [q?.quest.x, q?.quest.z] }; });
+  t.ok(r.q && r.x === r.at[0] && r.z === r.at[1], 'a quest marker leads to the quest itself');
+  // Two presses to erase, and a double-click is one.
+  r = await run(() => { sim.menu.open('settings'); const find = (re) => [...document.querySelectorAll('.pane.settings button')].find((e) => re.test(e.textContent)); const xp = sim.store.data.xp; find(/^Erase progress/).click(); find(/^Really erase/).click(); return sim.store.data.xp === xp && !!find(/^Really erase/); });
+  t.ok(r, 'a double-click does not erase progress');
+  // Holding the key of a page does not close it again.
+  r = await run(() => { sim.menu.close(); tap('KeyM'); dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyM', key: 'm', repeat: true })); const o = sim.menu.isOpen; sim.menu.close(); return o; });
+  t.ok(r, 'holding M keeps the map open');
+
   // Moving progress to another device, through a text code.
   await run(() => { sim.paused = true; sim.play(); sim.menu.open('settings'); [...document.querySelectorAll('.pane.settings button')].find((e) => /another device/.test(e.textContent)).click(); });
   await p.waitForFunction(() => /^CHI-/.test(document.querySelector('.code').value));

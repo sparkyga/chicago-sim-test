@@ -43,7 +43,7 @@ export const DEFAULTS: Settings = {
 /** A phone or tablet: fingers, and either no mouse at all or a small screen. */
 export const handheld = () => matchMedia('(pointer: coarse)').matches && (!matchMedia('(any-pointer: fine)').matches || Math.min(screen.width, screen.height) < 520);
 /** Lighter picture for phones, used until the player changes it. */
-const PHONE: Partial<Settings> = { viewRadius: 320, renderScale: 0.75 };
+const PHONE: Partial<Settings> = { viewRadius: 320, renderScale: 0.8 };
 
 const KEY = 'chicago-sim.settings';
 

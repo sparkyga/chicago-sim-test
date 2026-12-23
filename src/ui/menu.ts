@@ -1,4 +1,5 @@
 import { packSave, unpackSave, type Look } from '../core/save';
+import { typing } from '../core/input';
 import { saveSettings, type Settings } from '../core/settings';
 import { SLOTS, type Item } from '../game/looks';
 import { PLACES } from '../game/places';
@@ -36,7 +37,8 @@ export class Menu {
   onOpen: () => void = () => {};
   private panes = new Map<Tab, HTMLElement>();
   private tabs = new Map<Tab, HTMLButtonElement>();
-  private wipe = 0;
+  /** Erasing takes two presses, and a double-click is only one. */
+  private wipe = 0; private wipeAt = 0;
 
   constructor(host: HTMLElement, private game: Game, base: MapBase, model: MapModel) {
     this.map = new MapView(base, game.atlas, model);
@@ -54,9 +56,9 @@ export class Menu {
     this.root.setAttribute('aria-label', 'Menu');
     host.append(this.root);
     addEventListener('keydown', (e) => {
-      if (!this.isOpen) return;
+      if (!this.isOpen || e.repeat) return;
       if (e.key === 'Escape') { this.close(); e.preventDefault(); return; }
-      if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (typing(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
       const t = TABS.find(([, , k]) => `Key${k}` === e.code);
       if (t) { e.preventDefault(); if (t[0] === this.tab) this.close(); else this.open(t[0]); }
     });
@@ -84,13 +86,13 @@ export class Menu {
 
   // ---------------------------------------------------------------- garage --
   private garage() {
-    const g = this.game, xp = g.store.data.xp, now = g.garage.current?.def.id;
+    const g = this.game, xp = g.store.data.xp, now = g.garage.def?.id, parked = g.garage.current?.def.id;
     this.panes.get('garage')!.replaceChildren(el('div', 'grid', ...VEHICLES.map((v, i) => {
       const open = g.unlocked(v), hide = !!v.hunt && !open, b = button('', () => { this.close(); g.garage.summon(v.id); }, 'veh');
       const im = el('img'); im.src = `${import.meta.env.BASE_URL}thumbs/${v.id}.png`; im.alt = ''; im.width = 320; im.height = 190; im.decoding = 'async';
       b.disabled = !open;
       if (hide) b.classList.add('secret');
-      b.append(el('div', 'pic', im), el('div', 'vrow', el('b', '', hide ? 'Something with horns' : v.name), el('kbd', '', KEYS[i][1])), el('span', 'vsub', open ? (now === v.id ? 'Out now. Press to put it away.' : `${Math.round(v.fast * 2.237)} mph${v.kind === 'water' ? ', water only' : v.kind === 'air' || v.kind === 'pack' ? ', flies' : v.kind === 'hover' ? ', land and water' : ''}`) : hide ? 'Behind a small locked door' : `Unlocks at ${v.xp.toLocaleString('en-US')} XP`));
+      b.append(el('div', 'pic', im), el('div', 'vrow', el('b', '', hide ? 'Something with horns' : v.name), el('kbd', '', KEYS[i][1])), el('span', 'vsub', open ? (now === v.id ? 'Out now. Press to put it away.' : parked === v.id ? 'Parked. Press to bring it here.' : `${Math.round(v.fast * 2.237)} mph${v.kind === 'water' ? ', water only' : v.kind === 'air' || v.kind === 'pack' ? ', flies' : v.kind === 'hover' ? ', land and water' : ''}`) : hide ? 'Behind a small locked door' : `Unlocks at ${v.xp.toLocaleString('en-US')} XP`));
       if (!open && !hide) { const f = el('i', 'meter'); f.style.setProperty('--p', String(Math.min(1, xp / v.xp))); b.append(f); }
       return b;
     })));
@@ -172,7 +174,7 @@ export class Menu {
       return el('div', 'set', el('div', '', el('b', '', name)), el('div', 'slide', i, o));
     };
     const onoff: [boolean, string][] = [[true, 'On'], [false, 'Off']], w = g.live.data.weather;
-    const wipe = button(this.wipe ? 'Really erase everything' : 'Erase progress', () => { if (!this.wipe) { this.wipe = 1; this.settings(); setTimeout(() => { if (this.wipe) { this.wipe = 0; if (this.isOpen && this.tab === 'settings') this.settings(); } }, 5000); } else { this.wipe = 0; g.restart(); } }, this.wipe ? 'go small' : 'plain');
+    const wipe = button(this.wipe ? 'Really erase everything' : 'Erase progress', () => { if (!this.wipe) { this.wipe = 1; this.wipeAt = performance.now(); this.settings(); setTimeout(() => { if (this.wipe) { this.wipe = 0; if (this.isOpen && this.tab === 'settings') this.settings(); } }, 5000); } else if (performance.now() - this.wipeAt > 700) { this.wipe = 0; g.restart(); } }, this.wipe ? 'go small' : 'plain');
     P.replaceChildren(el('div', 'cols',
       el('div', '',
         el('h3', '', 'Outside'),
@@ -199,7 +201,7 @@ export class Menu {
         el('h3', '', 'Progress'),
         el('div', 'row', button('Run the tutorial', () => { this.close(); g.tutorial.begin(); }, 'plain'), button('Move to another device', () => { this.moving = !this.moving; this.settings(); }, 'plain'), wipe),
         this.moving ? this.move() : null,
-        el('p', 'fine', 'Saved in this browser only. Map data © OpenStreetMap contributors (ODbL). Buildings and neighborhoods from the City of Chicago data portal, heights from USGS LiDAR. Weather and waves by Open-Meteo.com (CC BY 4.0) or the National Weather Service.'))));
+        el('p', 'fine', `Saved in this browser only.${/iPhone|iPad/.test(navigator.userAgent) ? ' Safari forgets pages you have not opened for some weeks. An icon on the Home Screen keeps its progress.' : ''} Map data © OpenStreetMap contributors (ODbL). Buildings and neighborhoods from the City of Chicago data portal, heights from USGS LiDAR. Weather and waves by Open-Meteo.com (CC BY 4.0) or the National Weather Service.`))));
   }
 
   private moving = false;
@@ -210,7 +212,8 @@ export class Menu {
     inp.rows = 3; inp.placeholder = 'Paste a code from the other device'; inp.setAttribute('aria-label', 'Code from the other device'); inp.spellcheck = false;
     void packSave(g.store.data).then((t) => { out.value = t; });
     const copy = button('Copy', () => { out.select(); const ok = () => text(copy, 'Copied'); if (navigator.clipboard) void navigator.clipboard.writeText(out.value).then(ok, () => { if (document.execCommand('copy')) ok(); }); else if (document.execCommand('copy')) ok(); }, 'plain');
-    const load = button('Use this code', () => { void unpackSave(inp.value).then((s) => { if (!s) { text(note, 'That is not a complete code. Copy all of it, from CHI- to the end.'); return; } if (s.xp < g.store.data.xp && load.textContent === 'Use this code') { text(note, `This code has ${s.xp.toLocaleString('en-US')} XP. You have ${g.store.data.xp.toLocaleString('en-US')} here, and it would be replaced.`); text(load, 'Replace it'); return; } g.store.replace(s); location.reload(); }); }, 'plain');
+    let warned = 0;
+    const load = button('Use this code', () => { if (performance.now() - warned < 700) return; void unpackSave(inp.value).then((s) => { if (!s) { text(note, 'That is not a complete code. Copy all of it, from CHI- to the end.'); return; } if (s.xp < g.store.data.xp && load.textContent === 'Use this code') { text(note, `This code has ${s.xp.toLocaleString('en-US')} XP. You have ${g.store.data.xp.toLocaleString('en-US')} here, and it would be replaced.`); text(load, 'Replace it'); warned = performance.now(); return; } g.store.replace(s); location.reload(); }); }, 'plain');
     return el('div', 'move', el('p', '', 'Copy this on one device, send it to yourself, and paste it on the other.'), out, copy, inp, load, note);
   }
 

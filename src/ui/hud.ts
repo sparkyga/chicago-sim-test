@@ -1,7 +1,7 @@
 import type { Input, Key } from '../core/input';
 import type { Offer } from '../core/prompts';
 import { handheld } from '../core/settings';
-import { button, el, show, text } from './dom';
+import { button, el, noClick, press, show, text } from './dom';
 
 const KEY = '<svg viewBox="0 0 26 12" width="26" height="12" aria-hidden="true"><path d="M6 .9a5.1 5.1 0 1 0 4.7 7.1h4.1l1.3-1.4 1.4 1.4 1.4-1.4 1.4 1.4h2.2L25 5.6 22.9 4H10.7A5.1 5.1 0 0 0 6 .9zM5 4.3a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4z"/></svg>';
 
@@ -109,6 +109,7 @@ export class Hud {
     setTimeout(() => n.remove(), seconds * 1000 + 300);
   }
 
+  private skip = () => {};
   /** On phones the prompt itself is the button. */
   tappable(input: Input) {
     let code = '';
@@ -116,7 +117,8 @@ export class Hud {
     const off = () => { if (code) input.set(code, false); code = ''; };
     this.prompt.addEventListener('pointerup', off); this.prompt.addEventListener('pointercancel', off);
     this.prompt.addEventListener('contextmenu', (e) => e.preventDefault());
-    this.taskPips.addEventListener('click', (e) => { if ((e.target as HTMLElement).tagName === 'SMALL') input.set('Backspace', true), setTimeout(() => input.set('Backspace', false), 60); });
+    noClick(this.prompt);
+    this.skip = () => { input.set('Backspace', true); setTimeout(() => input.set('Backspace', false), 60); };
   }
 
   setPrompt(o: Offer | null, progress: number) {
@@ -183,7 +185,9 @@ export class Hud {
       this.taskKey = t.text + this.touch;
       this.taskKeys.replaceChildren(...(this.touch ? [] : t.keys.map((k) => el('kbd', '', k))));
       text(this.taskText, t.text);
-      this.taskPips.replaceChildren(...Array.from({ length: t.n }, () => el('i')), el('small', '', this.touch ? 'Skip' : 'Backspace skips'));
+      const skip = el('small', '', this.touch ? 'Skip' : 'Backspace skips');
+      press(skip, () => this.skip());
+      this.taskPips.replaceChildren(...Array.from({ length: t.n }, () => el('i')), skip);
       this.task.classList.remove('in'); void this.task.offsetWidth; this.task.classList.add('in');
     }
     [...this.taskPips.querySelectorAll('i')].forEach((e, i) => { e.style.setProperty('--p', String(i < t.i ? 1 : i === t.i ? t.p : 0)); });
