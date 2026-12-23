@@ -60,8 +60,8 @@ export class Hoops {
   private note = '';
   /** The arc stays for a moment after letting go: where the ball was, in the world and seen from the eye. */
   private mark = { t: 9, x: 0, y: 0, z: 0, eye: [0, 0, 0] as V, full: 0, from: 1, at: -1 };
-  /** The number over the ring after a basket. */
-  private tally = { t: 9, x: 0, y: 0, z: 0, n: 0, best: false };
+  /** The number over the board after a basket. */
+  private tally = { t: 9, hoop: null as Hoop | null, n: 0, best: false };
   private sight = new Sight();
   private arms: Arms | null = null;
   /** How far the hands have come up for a ball on its way back. */
@@ -183,7 +183,7 @@ export class Hoops {
   private shown(o: V): V { const P = this.g.player, q = this.sight.level(o); return [q[0], q[1], q[2] + P.eyeY - P.y]; }
   /** The way of the ball in the hands: forward, right, up. `most` ends the way down early, for the hand that rides on it. */
   private dribble(speed: number, most = 1): V {
-    const s = this.beat < 0.5 ? this.beat * 2 : (1 - this.beat) * 2, drop = min(most, 0.55 * s + 0.45 * s * s), S = this.sight, o: V = this.seen ? this.shown(S.at(S.hold.low)) : [0.36 + min(9, speed) * 0.035, 0.3, 0.84 + min(0.1, speed * 0.014)];
+    const s = this.beat < 0.5 ? this.beat * 2 : (1 - this.beat) * 2, drop = min(most, 0.55 * s + 0.45 * s * s), S = this.sight, o: V = this.seen ? this.shown(S.at(S.hold.low)) : [0.36 + min(9, speed) * 0.026, 0.3, 0.84 + min(0.1, speed * 0.014)];
     const [x, , z] = this.place([o[0], o[1], 0]), low = this.ball.ground.y(x, z) + R - this.g.player.y;
     o[2] += (low - o[2]) * drop;
     return o;
@@ -191,7 +191,7 @@ export class Hoops {
   /** Up from the hip to over the head, then slowly down again if nobody lets go: how far up, 0 to 1. */
   private lift(t: number) { return max(0, t < TOP ? sin((max(0, t - 0.1) / (TOP - 0.1)) * PI / 2) : 1 - 4.7 * max(0, t - TOP - 0.1) ** 2); }
   private raise(t: number): V {
-    const first = this.seen, P = this.g.player, S = this.sight, up = this.lift(t), low: V = first ? this.shown(S.at(S.hold.from)) : [0.36, 0.1, 1.0], top: V = first ? this.shown(S.at(S.hold.top)) : [0.3, 0.05, 2.03 + this.hop()];
+    const first = this.seen, P = this.g.player, S = this.sight, up = this.lift(t), low: V = first ? this.shown(S.at(S.hold.from)) : [0.36, 0.1, 1.0], top: V = first ? this.shown(S.at(S.hold.top)) : [0.25, 0.05, 1.93 + this.hop()];
     // Close to the ring the ball has to start beside it.
     if (this.aim) { const h = this.aim.hoop, [x, , z] = this.place(top); if (!first || hypot(x - h.x, z - h.z) < 0.68) [top[0], top[1]] = this.mine(...((q) => [q[0], 0, q[1]] as V)(release(h, P.x, P.z))); }
     const o = mix(low, top, up);
@@ -304,7 +304,7 @@ export class Hoops {
     const how = s.glass ? 'off the glass' : s.iron ? 'rattled in' : 'swish', from = s.court.kind === 0 && s.court.l > 10 && s.far > s.court.l - 2 ? 'from half court' : s.far > 8.4 ? 'from way out' : s.far > arcAt(s.court) ? 'from behind the arc' : '';
     const best = g.games.best('hoops') ?? 0, word = from ? `${how} ${from}` : how, row = this.run > 1 ? `, ${this.run} in a row` : '';
     this.note = word[0].toUpperCase() + word.slice(1) + row;
-    this.tally = { t: this.run > 1 ? 0 : 9, x: h.x, y: h.y, z: h.z, n: this.run, best: best > 1 && this.run > best };
+    this.tally = { t: this.run > 1 ? 0 : 9, hoop: h, n: this.run, best: best > 1 && this.run > best };
     if (this.run === 10 && best < 10) g.games.result('hoops', 10); // the headband comes at once, not after the next miss
   }
   /** The shot came to nothing, if it had not come to something before. `caught` is a rebound out of the air. */
@@ -374,7 +374,7 @@ export class Hoops {
     if (h && b.y < h.y - 0.42) { b.made = null; if (my) { kindly(b, this.g.player.x, this.g.player.z); this.home = 2.6; } }
   }
 
-  /** The arc beside the ball, the number over the ring, and on a picture without shadows a soft one under the ball. */
+  /** The arc beside the ball, the number over the board, and on a picture without shadows a soft one under the ball. */
   private signs(dt: number) {
     const y = this.yard!, b = this.ball, C = this.g.stage.camera.position, m = this.mark, n = this.tally, S = this.sight, first = this.seen, w = this.good(), T = (2 * TOP) / (1 + w), load = this.state === 'load';
     m.t += dt; n.t += dt;
@@ -383,7 +383,11 @@ export class Hoops {
     if (load) y.cues.show(0, x, yy, z, size, smooth(0, 0.12, this.t) * (1 - smooth(T + 0.02, T + 0.3, this.t)), this.t / T, w); else if (m.t < 0.75) y.cues.show(0, x, yy, z, size, 1 - smooth(0.4, 0.75, m.t), m.full, m.from, m.at); else y.cues.hide(0);
     const up = b.y - b.ground.y(b.x, b.z) - R;
     if (!this.g.settings.shadows && up > 0.1) y.cues.show(1, b.x, b.y - up - R + 0.02, b.z, 0.13 + up * 0.02, 0.8 / (1 + up * 0.35)); else y.cues.hide(1);
-    if (n.t < 1.9) { const k = max(0.17, hypot(n.x - C.x, n.y - C.y, n.z - C.z) * 0.042); y.cues.show(2, n.x, n.y + 0.98 + k + 0.12 * smooth(0, 0.3, n.t), n.z, k * (0.8 + 0.2 * smooth(0, 0.15, n.t)), smooth(0, 0.1, n.t) * (1 - smooth(1.4, 1.9, n.t)), n.n, n.best ? 1 : 0); } else y.cues.hide(2);
+    if (n.t < 1.9 && n.hoop) {
+      // Over the board, or on phones, where the buttons are up there, in dark figures on the board itself.
+      const h = n.hoop, a = this.g.stage.camera.aspect, over = a > 0.9 && a < 1.95, k = max(0.17, hypot(h.x - C.x, h.y - C.y, h.z - C.z) * 0.042), back = over ? 0 : 0.34;
+      y.cues.show(2, h.x - h.dx * back, h.y + (over ? 0.98 + k + 0.12 * smooth(0, 0.3, n.t) : 0.66), h.z - h.dz * back, k * (0.8 + 0.2 * smooth(0, 0.15, n.t)), smooth(0, 0.1, n.t) * (1 - smooth(1.4, 1.9, n.t)), n.n, n.best ? 1 : over ? 0 : -1);
+    } else y.cues.hide(2);
     this.act.note = this.note;
   }
 
@@ -394,16 +398,18 @@ export class Hoops {
     A.root.rotation.set(0, this.face + PI / 2, 0);
     A.update(dt, P.grounded || (P.vy > -2 && P.vy <= 0) ? 'stand' : 'air', sp, { vy: P.vy, look: load || this.state === 'loose' ? -0.45 : 0.05 });
     const [x, z, up] = this.mine(b.x, b.y, b.z), h = up - hop;
+    // A ball on its way back, and how far the hands have come up for it.
+    const dx = b.x - P.x, dz = b.z - P.z, near = hypot(dx, dz), coming = this.state === 'back' ? this.t > this.toss!.T - 0.4 : this.state === 'loose' && this.t > 0.6 && near < 2.6 && dx * b.vx + dz * b.vz < -0.6 * near;
+    this.reach += ((coming ? 1 : 0) - this.reach) * (1 - Math.exp(-10 * dt));
     // Right hand and left hand, with the way their elbows point.
     const hands = (r: V, re: V, l?: V, le?: V) => A.adjust((p) => { p.hands[0] = r; p.bend![0] = re; if (l) { p.hands[1] = l; p.bend![1] = le!; } });
-    if (this.state === 'hands') hands([x - 0.05, max(h + 0.13, 0.86), z], [-1, 0.1, 0.7]);
+    if (this.state === 'hands') { if (this.t < 0.16 && h > 0.6) hands([x - 0.04, h, z + 0.13], [-1, -0.4, 0.5], [x - 0.04, h, z - 0.13], [-1, -0.4, -0.5]); else hands([x - 0.05, max(h + 0.13, 0.86), z], [-1, 0.1, 0.7]); }
     else if (load) { const u = smooth(0.05, 0.3, this.t); hands([x - 0.11 * u, h - 0.04 * u + 0.1 * (1 - u), z + 0.05], [-0.2, -1, 0.9], [x - 0.02, h - 0.02, z - 0.13], [-0.3, -0.9, -0.9]); } else if (this.mark.t < 0.55) { // follow through
       const u = 1 - smooth(0.3, 0.55, this.mark.t);
       hands([0.05 + 0.33 * u, 0.86 + 1.02 * u, 0.26 - 0.18 * u], [-0.2, -1, 0.9], [0.05 + 0.2 * u, 0.86 + 0.85 * u, -0.26 + 0.04 * u], [-0.3, -0.9, -0.9]);
-    } else if (this.state === 'back' && this.t > this.toss!.T - 0.35) hands([0.36, 1.12, 0.16], [-1, -0.55, 0.4], [0.36, 1.12, -0.08], [-1, -0.55, -0.4]);
+    } else if (this.reach > 0.02) { const k = this.reach; hands([0.05 + 0.37 * k, 0.86 + 0.32 * k, 0.26 - 0.11 * k], [-1, -0.55, 0.4], [0.05 + 0.37 * k, 0.86 + 0.32 * k, -0.26 + 0.11 * k], [-1, -0.55, -0.4]); }
     if (!first || !this.arms) return;
-    const S = this.sight, dx = b.x - P.x, dz = b.z - P.z, near = hypot(dx, dz), coming = this.state === 'back' ? this.t > this.toss!.T - 0.4 : this.state === 'loose' && this.t > 0.6 && near < 2.6 && dx * b.vx + dz * b.vz < -0.6 * near;
-    this.reach += ((coming ? 1 : 0) - this.reach) * (1 - Math.exp(-10 * dt));
+    const S = this.sight;
     this.arms.draw(dt, S.eye, S.view, this.state === 'hands' ? grips.dribble(S.see(...this.place(this.dribble(sp, 0.16)))) : load ? grips.lift(S.see(b.x, b.y, b.z), this.lift(this.t)) : this.mark.t < 0.65 ? grips.follow(this.mark.eye, this.mark.t) : grips.wait(S.at(S.hold.got), this.reach));
   }
 }
