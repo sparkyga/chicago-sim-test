@@ -67,7 +67,7 @@ export function anySeat(rnd: () => number, ids: Tier['id'][] = ['A', 'B', 'C', '
 /** Backs of the seats stop people, so that they walk in the rows and in the aisles. Next to a column there is room to squeeze past. */
 export function seatBacks(K: Kit, ids: Tier['id'][]) {
   for (const t of TIERS) if (ids.includes(t.id)) for (let i = 0; i < t.rows; i++) {
-    const s = rowS(t, i) + t.tread - 0.1, pass = S_COL - s > -0.4 && S_COL - s < 1.1;
+    const s = rowS(t, i) + t.tread - 0.1, pass = S_COL - s > -0.9 && S_COL - s < 1.1;
     for (const [p, q] of pieces(t, i)) {
       let run: P2[] = [[p, q]];
       if (pass) for (let k = Math.ceil(p - 0.2); k <= q + 0.2; k++) { const w = 0.95 / bayWidth(Math.min(FRAMES - 1, k), s); run = run.flatMap(([a, b]): P2[] => (k + w <= a || k - w >= b ? [[a, b]] : ([[a, k - w], [k + w, b]] as P2[]).filter(([x, y]) => y - x > 0.02))); }

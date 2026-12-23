@@ -18,7 +18,7 @@ export type Shop = { kind: 'food' | 'door' | 'brick' | 'open' | 'ramp'; name: st
 const FOOD = ['HOT DOGS', 'PEANUTS', 'COLD DRINKS', 'POPCORN', 'ITALIAN BEEF', 'ICE CREAM', 'PIZZA', 'SOUVENIRS', 'COFFEE'], DOORS = ['WOMEN', 'MEN', 'FIRST AID', 'WOMEN', 'MEN', 'GUEST SERVICES'];
 export const SHOPS: Shop[] = (() => { let f = 0, d = 0; return Array.from({ length: FRAMES }, (_, b): Shop => (inHall(b + 0.5) ? { kind: 'open', name: '' } : rampDoor(b) ? { kind: 'ramp', name: 'UPPER DECK' } : b % 5 === 1 || b % 5 === 3 ? { kind: 'food', name: FOOD[f++ % FOOD.length] } : b % 5 === 4 ? { kind: 'door', name: DOORS[d++ % DOORS.length] } : { kind: 'brick', name: '' })); })();
 
-/** Everything under the lower deck: floors, walls, shops, stairs to the seats, gate halls. */
+/** Under the lower deck, first part: floor, inner wall, stairs to the seats, ceiling with its beams, pipes and lamps. */
 export function concourse(signs: Signs): Kit {
   const K = new Kit(true), floor = shade(PAINT.floor, 0.86), cream = shade(PAINT.cream, 0.88), green = shade(PAINT.steel, 1.25), kEnd = (s: number) => kRight(s) - 0.02, S1 = S_SHOPS + 0.4;
   const Y = (k: number, s: number) => concourseY(k, s) + 0.005;
@@ -43,11 +43,17 @@ export function concourse(signs: Signs): Kit {
   }
   for (const [s, d, w, c] of [[2.5, 0.42, 0.26, beam], [S_COL, 0.42, 0.26, beam], [-1.6, 0.5, 0.09, 0xa93a30], [4.6, 0.55, 0.16, cream], [5.1, 0.5, 0.09, 0x6c7a80]] as const) for (let k = 0; k < FRAMES; k++) K.bar(K.p(k, s, soffit(k, s) - d), K.p(k + 1, s, soffit(k + 1, s) - d), w, c);
   for (let b = 0; b < FRAMES; b++) for (const s of [-0.6, 6.8]) lamp(K, b + 0.5, s, soffit(b + 0.5, s) - 0.55);
-  shops(K, signs, cream, green);
-  for (const [a, b] of HALLS) hall(K, a, b, signs);
-  hanging(K, signs); furniture(K);
   // Both ends: a frame round the way out into the corner yards.
   for (const [k, w] of [[K_LEFT + 0.01, WAY_LEFT], [0, WAY_RIGHT]] as const) { const at = (s: number) => (k ? k : kEnd(s)); for (const s of [w.s0, w.s1]) K.bar(K.p(at(s), s, concourseY(at(s), s) - 0.1), K.p(at(s), s, w.head), 0.3, beam); K.bar(K.p(at(w.s0), w.s0, w.head - 0.1), K.p(at(w.s1), w.s1, w.head - 0.1), 0.3, beam); }
+  return K;
+}
+
+/** Second part: the outer wall with its shops, the halls behind the gates, boards and furniture. */
+export function concessions(signs: Signs): Kit {
+  const K = new Kit(true);
+  shops(K, signs, shade(PAINT.cream, 0.88), shade(PAINT.steel, 1.25));
+  for (const [a, b] of HALLS) hall(K, a, b, signs);
+  hanging(K, signs); furniture(K);
   return K;
 }
 
@@ -65,7 +71,7 @@ function tunnel(K: Kit, k: number, signs: Signs) {
   // Section numbers on the wall, on the side on which each section lies. The ceiling is too low to hang anything in the way.
   const j = AISLES.indexOf(k), y = low + 1.62;
   for (const o of [-1, 1]) {
-    const q = (u: number) => k + (o * u) / bayWidth(k, S_INNER), a = q(w + 0.28), b = q(w + 1.32), r = signs.text(['SECTION', `${j + (o < 0 ? 1 : 2)}`], 0.9, '#f4efe0', '#234a39', 130, { edge: '#e8dfc7' }), p = K.p((a + b) / 2, S_INNER + 0.05, y);
+    const q = (u: number) => k + (o * u) / bayWidth(k, S_INNER), gap = k === 26.5 ? 1 : 0.28, a = q(w + gap), b = q(w + gap + 1.04), r = signs.text(['SECTION', `${j + (o < 0 ? 1 : 2)}`], 0.9, '#f4efe0', '#234a39', 130, { edge: '#e8dfc7' }), p = K.p((a + b) / 2, S_INNER + 0.05, y);
     K.face(Math.min(a, b), Math.max(a, b), S_INNER + 0.03, y - 0.58, y + 0.58, PAINT.steel, 0, true); signs.put(r, p, readK(k, true), UP, 0.96, 1.066, true);
   }
 }
