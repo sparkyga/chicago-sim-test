@@ -134,7 +134,7 @@ export function bags(g: Game, kit: Kit) {
     const tally = () => {
       const a = count(true), b = count(false), p = place({ u: 0.7, w: 0, y: 1 } as Bag);
       best = max(best, a);
-      if (versus) { const d = a - b; if (d > 0) you += d; else them -= d; if (d) lead = d > 0; note = d > 0 ? `+${d} for you` : d < 0 ? `+${-d} for them` : 'No points'; kit.word(note, ...p, 1.9); } else { note = `${a} ${a === 1 ? 'point' : 'points'}`; kit.word(note, ...p, 1.6); }
+      if (versus) { const d = a - b; if (d > 0) you += d; else them -= d; if (d) lead = d > 0; note = d > 0 ? `+${d} for you` : d < 0 ? `+${-d} for them` : a ? `${a} each, no points` : 'No points'; kit.word(note, ...p, 1.9); } else { note = `${a} ${a === 1 ? 'point' : 'points'}`; kit.word(note, ...p, 1.6); }
       if (a === 12) { audio.play('fanfare', 0.6); g.hud.say('Four in the hole.', 5); }
       if (a > (g.games.best('bags') ?? 0)) record();
     };

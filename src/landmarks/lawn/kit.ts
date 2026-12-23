@@ -72,7 +72,7 @@ export class Hold {
   step(dt: number): '' | 'down' | 'up' | 'off' {
     const I = this.kit.g.input;
     if (this.on && this.kit.broken) { this.t = -1; return 'off'; }
-    if (!this.on) { if (!I.hit(this.code)) return ''; I.eat(this.code); this.t = 0; return 'down'; }
+    if (!this.on) { if (!I.hit(this.code)) return ''; I.eat(this.code); this.t = 0; this.kit.broken = false; return 'down'; }
     this.t += dt;
     return I.held(this.code) ? '' : 'up';
   }
@@ -88,7 +88,7 @@ export class Kit {
   /** Aiming dots, and one more ball for golf. */
   readonly dots: Many;
   readonly people = new People(6, 120, 30);
-  /** A menu was open since the last step of an act. */
+  /** A menu was open since the button went down. */
   broken = false;
   private words: { e: HTMLElement; tag: string; x: number; y: number; z: number; t: number; px: number; pz: number }[] = [];
   private keep = false;

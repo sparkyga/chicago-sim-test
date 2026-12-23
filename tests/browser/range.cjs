@@ -7,6 +7,7 @@ const { open, suite } = require('./lib.cjs');
     window.range = await import(new URL('/src/landmarks/lawn/range.ts', location.href).href);
     window.P = sim.player; window.S = sim.store.data; window.G = sim.game; window.peek = () => G.act?.peek?.() ?? null; window.label = () => G.prompts.current?.label ?? '';
     window.walk = (x, z, near = 0.4, stop = null) => { for (let i = 0; i < 500; i++) { const d = Math.hypot(x - P.x, z - P.z); if (d < near || (stop && stop.test(label()))) return d; P.yaw = Math.atan2(P.x - x, P.z - z); hold(['KeyW'], Math.min(0.1, d / 4)); } return Math.hypot(x - P.x, z - P.z); };
+    window.glance = async (tab) => { const beat = () => new Promise((r) => setTimeout(r, 120)); sim.menu.open(tab); await beat(); sim.advance(0.3); sim.menu.close(); await beat(); sim.advance(0.5); return sim.input.active && !sim.menu.isOpen; };
     window.clean = () => { const g = sim.stage.scene.children; return { act: !G.act, dots: !g.find((o) => o.name === 'lawn-dots').visible, club: !g.some((o) => /^lawn-(putter|club)$/.test(o.name)), zoom: sim.stage.zoom === 0 }; };
   });
   const tidy = (c) => Object.entries(c).filter(([, v]) => !v).map(([k]) => k).join(', ');
@@ -42,6 +43,10 @@ const { open, suite } = require('./lib.cjs');
   });
   t.ok(!r.through, `the nets hold (stopped after ${r.out.join(", ")} m)`);
   t.ok(r.home[2] > -1562, 'whoever landed on the grass walks out through the bays');
+
+  // A look at the map with the club in the air.
+  r = await run(async () => { walk(1231, -1564, 0.4); walk(1231.2, -1566.2, 0.2, /ten balls/); tap('KeyE'); sim.advance(0.3); sim.input.set('Space', true); sim.advance(0.8); const on = await glance('map'), a = peek()?.left; sim.input.set('Space', false); sim.advance(0.2); const b = peek()?.left; sim.input.set('Space', true); sim.advance(63 / 60 + 0.001); sim.input.set('Space', false); sim.advance(0.5); const c = peek()?.left; tap('KeyE'); sim.advance(0.2); return { on, a, b, c, tidy: clean() }; });
+  t.ok(r.on && r.a === 10 && r.b === 10 && r.c === 9 && !tidy(r.tidy), `opening the map in the middle of a swing hits nothing, the next swing does (${r.a}, ${r.b}, ${r.c}) ${tidy(r.tidy)}`);
 
   // The ball picker.
   r = await run(() => {

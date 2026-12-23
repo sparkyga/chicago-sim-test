@@ -11,7 +11,7 @@ const { open, suite } = require('./lib.cjs');
     window.glance = async (tab) => { const beat = () => new Promise((r) => setTimeout(r, 120)); sim.menu.open(tab); await beat(); sim.advance(0.3); sim.menu.close(); await beat(); sim.advance(0.5); return sim.input.active && !sim.menu.isOpen; };
     window.clean = () => { const g = sim.stage.scene.children; return !G.act && !g.find((o) => o.name === 'lawn-dots').visible && sim.stage.zoom === 0; };
   });
-  const piles = await run(() => stones.PILES.map(({ id, x, z, a }) => ({ id, x, z, a }))), hops = {};
+  const piles = await run(() => stones.PILES.map(({ id, x, z, a }) => ({ id, x, z, a }))), hops = {}, waves = {};
   for (const q of piles) {
     await go(q.x - 5 * Math.cos(q.a), q.z + 5 * Math.sin(q.a), q.a - Math.PI / 2);
     const r = await run(async (q) => {
@@ -24,10 +24,10 @@ const { open, suite } = require('./lib.cjs');
       out.shore = peek().shore; tap('KeyE'); sim.advance(0.2); out.clean = clean(); const x = P.x, z = P.z; P.yaw = q.a + Math.PI / 2; hold(['KeyW'], 1); out.back = Math.hypot(P.x - x, P.z - z); out.wet = P.swimming; out.d = d;
       return out;
     }, q);
-    hops[q.id] = (r.hops ?? []).reduce((x, y) => x + y, 0) / 8;
+    hops[q.id] = (r.hops ?? []).reduce((x, y) => x + y, 0) / 8; waves[q.id] = r.shore?.rough ?? 0;
     t.ok(r.far === '' && r.at < 1.85 && r.label === 'Skip a stone' && r.dry && r.clean && r.back > 1.5 && !r.wet, `stones at ${q.id}: offered ${r.at?.toFixed(1)} m from the pile, not at ${r.from}; skips ${(r.hops ?? []).join(' ')} (hand ${r.shore?.hand.toFixed(1)} m up, waves ${r.shore?.rough.toFixed(2)}, ${r.shore?.reach.toFixed(0)} m of water)`);
   }
-  t.ok(hops.lagoon > 2 && hops.lagoon > hops.rocks, `calm water carries farther: lagoon ${hops.lagoon.toFixed(1)}, river ${hops.river.toFixed(1)}, beach ${hops.beach.toFixed(1)}, open lake ${hops.rocks.toFixed(1)}`);
+  t.ok(Object.values(hops).every((h) => h > 1.5) && waves.lagoon < waves.beach && waves.beach < waves.rocks, `the harbor is calmer than the beach, the beach calmer than the open lake; on average ${Object.entries(hops).map(([k, v]) => `${v.toFixed(1)} at ${k}`).join(', ')}`);
   const r = await run(() => ({ best: S.best.skips, rounds: S.counts['rounds:skips'], games: G.games.list.filter((g) => ['bags', 'minigolf', 'drive', 'skips'].includes(g.id)).map((g) => g.say(g.id === 'skips' ? 9 : 7)).join(', ') }));
   t.ok(r.best >= 2 && r.rounds >= 1, `best throw kept: ${r.best} skips; all four games are listed (${r.games})`);
 

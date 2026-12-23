@@ -31,7 +31,7 @@ export function minigolf(g: Game, kit: Kit) {
     if (card && d > LEAVE) { card = null; if (g.settled) g.hud.say('You left the putter at the hut.'); }
     if (d > 60 || g.act || !g.input.active || !g.garage.walking || !course.base[1] || !g.sites.live.has('minigolf')) return;
     const hd = hypot(P.x - (HUT.x - 1.7), P.z - HUT.z);
-    if (hd < 1.9) g.prompts.offer(card ? { label: 'Give back the putter', dist: hd, act: () => { card = null; audio.play('click'); g.hud.say('Come back any time.'); } } : { label: 'Take a putter', dist: hd, act: () => { card = Array(10).fill(0); audio.play('mount'); face(HOLES[0]); g.hud.say(`Nine holes, par ${PAR}. Play them in any order.`, 4); } });
+    if (hd < 1.9) g.prompts.offer(card ? { label: 'Give back the putter', dist: hd, act: () => { card = null; audio.play('click'); g.hud.say('Come back any time.'); } } : { label: 'Take a putter', dist: hd, act: () => { card = Array(10).fill(0); audio.play('mount'); face(HOLES[0]); g.hud.say(`Nine holes, par ${PAR}. Play them in any order.`, 3); } });
     for (const h of HOLES) {
       if (card?.[h.id]) continue;
       const [x, z] = toLocal(h, P.x, P.z), q = hypot(x + 0.35, z);
