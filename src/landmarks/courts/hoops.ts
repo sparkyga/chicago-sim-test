@@ -353,7 +353,7 @@ export class Hoops {
     const k = first ? 0.12 : 0, lift = first ? 0.14 + P.eyeY - P.y - EYE - hop : 0;
     A.root.position.set(P.x - s * k, P.y + lift + hop + (first ? 0 : P.eyeY - P.y - EYE), P.z - c * k);
     A.root.rotation.set(0, this.face + PI / 2, 0);
-    A.update(dt, P.grounded || (P.vy > -2 && P.vy <= 0) ? 'stand' : 'air', sp, { vy: P.vy, look: load || this.state === 'loose' ? 0.45 : 0.05 });
+    A.update(dt, P.grounded || (P.vy > -2 && P.vy <= 0) ? 'stand' : 'air', sp, { vy: P.vy, look: load || this.state === 'loose' ? -0.45 : 0.05 });
     const o = this.mine(b.x, b.y, b.z), x = o[0] - k, z = o[1], h = o[2] - lift - hop;
     // Right hand and left hand, with the way their elbows point.
     const hands = (r: V, re: V, l?: V, le?: V) => A.adjust((p) => { p.hands[0] = r; p.bend![0] = re; if (l) { p.hands[1] = l; p.bend![1] = le!; } });

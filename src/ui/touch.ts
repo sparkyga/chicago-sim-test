@@ -32,7 +32,7 @@ export class Touch {
 
   private gestures(s: HTMLElement) {
     let move = -1, look = -1, lx = 0, ly = 0;
-    const R = 56, put = (x: number, y: number) => { this.ring.style.left = `${x}px`; this.ring.style.top = `${y}px`; this.ring.classList.add('live'); }, reset = () => { this.ring.style.left = this.ring.style.top = ''; this.ring.classList.remove('live'); this.knob.style.transform = ''; this.input.stick = [0, 0]; };
+    const R = 56, put = (x: number, y: number) => { this.ring.style.left = `${x}px`; this.ring.style.top = `${y}px`; this.ring.classList.add('held'); }, reset = () => { this.ring.style.left = this.ring.style.top = ''; this.ring.classList.remove('held'); this.knob.style.transform = ''; this.input.stick = [0, 0]; };
     const tilt = (x: number, y: number) => {
       let dx = x - this.home[0], dy = y - this.home[1];
       const d = Math.hypot(dx, dy);

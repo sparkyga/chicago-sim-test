@@ -335,7 +335,7 @@ export class Game {
     if (input.hit('KeyP')) { document.body.classList.toggle('bare'); if (document.body.classList.contains('bare')) setTimeout(() => hud.say('P shows it again', 2, true), 0); }
     if (input.hit('KeyV')) { const k = this.cam, c = this.store.data.camera; c[k] = c[k] === 'first' ? 'third' : 'first'; this.store.touch(); }
     if (input.hit('KeyR')) this.unstick();
-    if (input.hit('KeyX')) { P.autoRun = !P.autoRun; hud.say(P.autoRun ? 'Auto-walk on. X or S to stop.' : 'Auto-walk off', 2); }
+    if (!this.act && input.hit('KeyX')) { P.autoRun = !P.autoRun; hud.say(P.autoRun ? 'Auto-walk on. X or S to stop.' : 'Auto-walk off', 2); }
     if (G.riding && !this.act && input.hit('KeyE')) { if (!G.walking || !this.prompts.current) input.eat('KeyE'); G.leave(); } // with the jetpack on, the same press also does what the prompt says
 
     if (this.act) { this.act.update(dt); audio.loop('wind', 0, 1); } else {
@@ -464,7 +464,7 @@ export class Game {
     R.rotation.set(0, this.faceYaw + Math.PI / 2, 0);
     const gait = pack && !v!.grounded ? 'fly' : P.swimming ? 'swim' : P.grounded || P.vy > -2 && P.vy <= 0 ? 'stand' : 'air';
     if (this.emote) { A.update(dt, 'ride', 0, { pose: this.emote.e.pose(this.emote.t) }); return; }
-    A.update(dt, gait, sp, { vy: P.vy, look: this.first ? 0 : Math.max(-0.5, Math.min(0.5, P.pitch * 0.5)) });
+    A.update(dt, gait, sp, { vy: P.vy, look: this.first ? 0 : Math.max(-0.5, Math.min(0.5, -P.pitch * 0.5)) });
   }
 
   private view(dt: number, zoom: boolean) {

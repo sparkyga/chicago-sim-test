@@ -44,6 +44,8 @@ const { devices } = require('playwright');
     await down(2, W * 0.75, H * 0.45); for (let i = 1; i <= 6; i++) await move(2, W * 0.75 - i * 12, H * 0.45);
     await adv(1);
     let c = await run(() => [sim.player.x, sim.player.z, sim.player.yaw]);
+    const ring = await run(() => { const q = document.querySelector('.stick').getBoundingClientRect(); return [q.width, q.height, q.x + q.width / 2, q.y + q.height / 2]; });
+    t.ok(ring[0] === 116 && ring[1] === 116 && Math.hypot(ring[2] - sx, ring[3] - sy) < 2, `${side}: the ring stands round the thumb (${ring.map((q) => Math.round(q))})`);
     t.ok(Math.hypot(c[0] - a[0], c[1] - a[1]) > 5 && Math.abs(c[2] - a[2]) > 0.25, `${side}: left thumb walks (${Math.hypot(c[0] - a[0], c[1] - a[1]).toFixed(1)} m) while the right one turns (${(c[2] - a[2]).toFixed(2)} rad)`);
     await up(2); await up(1); await adv(0.6);
     t.ok(await run(() => Math.hypot(sim.player.vx, sim.player.vz) < 0.1), `${side}: lifting the thumb stops`);

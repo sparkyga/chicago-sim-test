@@ -288,7 +288,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 /* ---- phones and tablets ---- */
 .touch { position: absolute; inset: 0; pointer-events: none; }
 .stick { position: absolute; left: calc(30px + env(safe-area-inset-left)); top: calc(100% - 146px - env(safe-area-inset-bottom)); width: 116px; height: 116px; border-radius: 50%; border: 2px solid #f7f5ee80; background: #17252f2e; opacity: .55; }
-.stick.live { opacity: 1; margin: -58px 0 0 -58px; }
+.stick.held { opacity: 1; margin: -58px 0 0 -58px; }
 .stick i { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px; border-radius: 50%; background: #f7f5eed9; box-shadow: 0 1px 5px #17252f66; }
 .pads { position: absolute; right: calc(16px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); width: 224px; display: flex; flex-flow: row-reverse wrap-reverse; gap: 10px; align-items: center; }
 .pads button { appearance: none; width: 66px; height: 66px; border-radius: 50%; border: 2px solid #f7f5ee8c; background: #17252f8c; color: var(--paper); font-weight: 700; font-size: 13.5px; line-height: 1.05; padding: 3px 2px 0; pointer-events: auto; touch-action: none; display: grid; place-items: center; text-align: center; }
