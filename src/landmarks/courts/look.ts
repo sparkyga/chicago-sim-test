@@ -334,7 +334,7 @@ export function furnish(g: Group): Look {
     const from = S.idx.n;
     S.at(x - ox, y, z - oz, a); D.at(x - ox, y, z - oz, a);
     S.cyl(0, 0, -0.3, 9.4, 0.12, 0.07, 5, 0x4a5254, 0, false);
-    S.box(0.12, 9.42, 0, 0.12, 0.1, 1.5, 0x4a5254);
+    S.box(0.12, 9.42, 0, 0.12, 0.1, 1.5, 0x4a5254, 0, 'lr');
     cast(x, z, y, 0.8, 9.5, from);
     for (const s of [-0.48, 0.48]) { D.box(0.34, 9.36, s, 0.42, 0.13, 0.5, 0x3a4042, 0, 'b'); D.quad([0.15, 9.285, s - 0.2], [0.54, 9.285, s - 0.2], [0.54, 9.285, s + 0.2], [0.15, 9.285, s + 0.2], 0xfff2d8, 1); }
     posts(x, z, y, 0.13, 9.4);

@@ -145,13 +145,15 @@ export class Hoops {
     }
   }
 
-  /** A phone held upright shows little to the sides, and its buttons cover the lower right. */
+  /** A phone held upright shows little to the sides, and its buttons cover the lower right. Held sideways it shows
+   *  little above and below, like any very wide window, and the top is full of buttons. */
   private get tall() { return this.g.stage.camera.aspect < 0.9; }
+  private get low() { return this.g.stage.camera.aspect > 1.95; }
   /** In first person things are held where they show: up and right of the middle of the picture, this far away. */
   private inView(up: number, right: number, far: number): V { const P = this.g.player, e = max(-0.25, min(0.8, P.pitch)) + up; return [far * cos(e) * cos(right), far * sin(right), P.eyeY - P.y + far * sin(e)]; }
   /** The way of the ball in the hands: forward, right, up. */
   private dribble(speed: number): V {
-    const s = this.beat < 0.5 ? this.beat * 2 : (1 - this.beat) * 2, drop = 0.55 * s + 0.45 * s * s, o: V = this.seen ? this.tall ? this.inView(-0.42 - max(0, this.g.player.pitch), -0.03, 0.85) : this.inView(-0.5 - max(0, this.g.player.pitch), 0.34, 0.8) : [0.36, 0.3, 0.84 + min(0.1, speed * 0.014)];
+    const s = this.beat < 0.5 ? this.beat * 2 : (1 - this.beat) * 2, drop = 0.55 * s + 0.45 * s * s, o: V = this.seen ? this.tall ? this.inView(-0.42 - max(0, this.g.player.pitch), -0.03, 0.85) : this.inView((this.low ? -0.36 : -0.5) - max(0, this.g.player.pitch), 0.34, 0.8) : [0.36, 0.3, 0.84 + min(0.1, speed * 0.014)];
     o[0] += min(9, speed) * 0.035;
     const [x, , z] = this.place([o[0], o[1], 0]), low = this.ball.ground.y(x, z) + R - this.g.player.y;
     o[2] += (low - o[2]) * drop;
@@ -161,12 +163,12 @@ export class Hoops {
   private raise(t: number): V {
     const first = this.seen, P = this.g.player, up = t < TOP ? sin((max(0, t - 0.1) / (TOP - 0.1)) * PI / 2) : 1 - 4.7 * max(0, t - TOP - 0.1) ** 2;
     let low: V, top: V;
-    if (first) { low = this.inView(-0.46, this.tall ? 0.15 : 0.24, 0.62); top = this.inView(0.27, 0.15, 0.62); } else { low = [0.36, 0.1, 1.0]; top = [0.3, 0.05, 2.03 + this.hop(t)]; }
+    if (first) [low, top] = this.low ? [this.inView(-0.36, 0.34, 0.62), this.inView(-0.03, 0.36, 0.62)] : [this.inView(-0.46, this.tall ? 0.15 : 0.24, 0.62), this.inView(0.27, 0.15, 0.62)]; else { low = [0.36, 0.1, 1.0]; top = [0.3, 0.05, 2.03 + this.hop(t)]; }
     // Close to the ring the ball has to start beside it.
     if (this.aim) { const h = this.aim.hoop, [x, , z] = this.place(top); if (!first || hypot(x - h.x, z - h.z) < 0.68) [top[0], top[1]] = this.mine(...((q) => [q[0], 0, q[1]] as V)(release(h, P.x, P.z))); }
     const o = mix(low, top, max(0, up));
     // Past the face on the right, so that the hoop stays in view.
-    o[1] += (first ? this.tall ? 0.03 : 0.1 : 0.03) * sin(PI * min(1, max(0, up)));
+    o[1] += (first && !this.tall && !this.low ? 0.1 : 0.03) * sin(PI * min(1, max(0, up)));
     return o;
   }
   /** Feet off the ground around the top of the motion. */

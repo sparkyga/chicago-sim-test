@@ -197,7 +197,7 @@ export class Tennis {
     r.step(dt, mx, mz);
     if (r.phase === 'toss' && was !== 'toss') { this.heard = 0; this.said = false; this.wasN = 0; }
     this.listen(r, f, 1);
-    if (r.n !== this.wasN) { this.wasN = r.n; this.note = `Rally ${r.n}`; }
+    if (r.n !== this.wasN) { this.wasN = r.n; if (r.n) this.note = `Rally ${r.n}`; }
     if (r.phase === 'over' && !this.said) {
       this.said = true;
       const n = r.n, best = g.games.best('tennis') ?? 0;
@@ -245,7 +245,7 @@ export class Tennis {
     // The stage widens or narrows the setting to the shape of the screen, so that is taken out again.
     const fov = g.settings.fov, base = (cam.fov * fov) / (fov + st.zoom), high = tall ? (atan(0.325 / cam.aspect) * 360) / PI : 33 * min(1.25, max(1, 1.6 / cam.aspect)), want = (high * fov) / base - fov;
     st.zoom += (want - st.zoom) * (1 - Math.exp(-5 * dt));
-    cam.near = c.k < 0.6 ? 0.12 : 4.4;
+    cam.near = c.k < 0.6 ? 0.12 : 6.4;
     st.lens();
     return true;
   }
