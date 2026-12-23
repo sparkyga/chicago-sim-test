@@ -359,6 +359,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .is-touch .answers .leave { min-height: 40px; }
 .is-touch .arrive { top: 26%; width: 92vw; max-width: none; }
 .is-touch .arrive strong { font-size: clamp(32px, 9vmin, 60px); }
+.is-touch .hud:has(.arrive:not([hidden])) .note:not(:last-child) { display: none; } /* there is room for one message below a title */
 .is-touch .tabs { padding: calc(6px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 0 calc(8px + env(safe-area-inset-left)); }
 .is-touch .tabs button:not(.back) { font-size: 20px; padding: 13px 11px 11px; }
 .is-touch .tabs { gap: 8px; }
@@ -442,7 +443,6 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
   .is-touch .arrive { top: max(22%, 88px); width: auto; max-width: calc(100vw - 236px - 2 * env(safe-area-inset-left)); }
   .is-touch .hud:has(.pads > :nth-child(5)) .arrive { left: calc(50vw - 77px); max-width: calc(100vw - 378px - 2 * env(safe-area-inset-left)); }
   .is-touch .hud:has(.arrive:not([hidden])) .way { visibility: hidden; }
-  .is-touch .hud:has(.arrive:not([hidden])) .note:not(:last-child) { display: none; } /* there is room for one below a title */
   .is-touch .card h1 { font-size: 38px; }
   .is-touch .ask { max-height: calc(100vh - 90px); overflow: auto; }
   .is-touch .answers { grid-template-columns: 1fr 1fr; }

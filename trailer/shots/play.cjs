@@ -149,7 +149,7 @@ module.exports = [
   // The map: a pin on the Honeycomb, and there one stands.
   { ...hands, id: 'map', seconds: 3, hud: true, date: '2026-06-20T19:20:00-05:00', save: { xp: 2655, camera: third, look: flag, quests: { homerun: 1, lride: 1, hotdog: 1 }, places: ['wrigley', 'northbeach', 'wieners', 'zoo', 'belmontharbor', 'oakbeach', 'gallagher', 'chess'], hoods: ['Lake View', 'Lincoln Park', 'Old Town', 'Wrigleyville'] }, weather: { temp: 77, feels: 77, wind: 7 },
     caption: { text: 'Teleport anywhere on the map', at: 'high', from: 0.1, to: 1.49 },
-    async setup() { await R.go(2067, 655, 0.3); await this.luck(19); await this.run(1.6); this.tidy(); this.st = 0; R.tap('KeyM'); await this.run(0.1); const M = sim.menu.map; M.cx = 1640; M.cz = 266; M.s = 0.62; M.draw(); this.style('.film .cap.high { background: #17252fe8; border-radius: 8px; padding: 13px 24px 11px; text-shadow: none; }'); },
+    async setup() { await R.go(2067, 655, 0.3); await this.luck(19); await this.run(1.6); this.tidy(); this.st = 0; R.tap('KeyM'); await this.run(0.1); const M = sim.menu.map; M.cx = 1640; M.cz = 266; M.s = 0.62; M.draw(); this.style('.film .cap.high { top: 134px; background: #17252fe8; border-radius: 8px; padding: 13px 24px 11px; text-shadow: none; }'); },
     frame(t) {
       const M = sim.menu.map, box = M.el.getBoundingClientRect(), px = (1463 - M.cx) * M.s + M.W / 2 + box.left, py = (240 - M.cz) * M.s + M.H / 2 + box.top;
       const b = M.goBtn.getBoundingClientRect(), bx = b.width ? b.left + b.width * 0.55 : px, by = b.width ? b.top + b.height * 0.6 : py;
