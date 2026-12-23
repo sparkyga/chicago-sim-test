@@ -28,7 +28,8 @@ export function glass(x: number, z: number): number {
 /** Pull a point that would stick out back under the glass, towards a place inside. */
 export function press(p: [number, number, number], x0: number, z0: number): [number, number, number] {
   let [x, y, z] = p;
-  for (let i = 0; i < 12; i++) { const g = glass(x, z); if (g > max(F + 0.4, y - 0.7)) return [x, min(y, g - 0.09), z]; x += (x0 - x) * 0.12; z += (z0 - z) * 0.12; }
+  // The further it would reach through, the more it bends down, so that no two leaves end up in one plane.
+  for (let i = 0; i < 12; i++) { const g = glass(x, z) - 0.09; if (g > max(F + 0.4, y - 0.7)) return [x, y > g ? g - (y - g) * 0.4 : y, z]; x += (x0 - x) * 0.12; z += (z0 - z) * 0.12; }
   return [x, min(y, max(F, glass(x, z) - 0.09)), z];
 }
 

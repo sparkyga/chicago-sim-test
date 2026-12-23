@@ -127,7 +127,7 @@ function doorway(B: Builder) {
   bar(D, f, -h - w, -h, Y.terrace, WAY.top, 0, 0.2, PALE); bar(D, f, h, h + w, Y.terrace, WAY.top, 0, 0.2, PALE); bar(D, f, -h - w, h + w, WAY.top, WAY.top + w, 0, 0.2, PALE, 0, 3);
   bar(D, f, -h - w - 0.25, h + w + 0.25, WAY.top + w, WAY.top + w + 0.22, 0, 0.46, TRIM, 0, 3);
   const x0 = WAY.door, x1 = sqrt(R.base ** 2 - h * h), y0 = Y.terrace, y1 = WAY.top;
-  D.quad([x0, y0, -h], [x1, y0, -h], [x1, y1, -h], [x0, y1, -h], LIME, M.STONE); D.quad([x1, y0, h], [x0, y0, h], [x0, y1, h], [x1, y1, h], LIME, M.STONE); D.quad([x1 + 0.1, y1, -h], [x1 + 0.1, y1, h], [x0, y1, h], [x0, y1, -h], TRIM);
+  D.quad([x0, y0, -h], [x1, y0, -h], [x1, y1, -h], [x0, y1, -h], LIME, M.STONE); D.quad([x1, y0, h], [x0, y0, h], [x0, y1, h], [x1, y1, h], LIME, M.STONE); D.quad([x1, y1, -h], [x1, y1, h], [x0, y1, h], [x0, y1, -h], TRIM);
   D.quad([x0 - 3.4, y0 + 0.05, h], [x1 + 0.2, y0 + 0.05, h], [x1 + 0.2, y0 + 0.05, -h], [x0 - 3.4, y0 + 0.05, -h], STEP);
   screen(D, x0);
 }
@@ -203,7 +203,7 @@ function wing(D: Shape, s: number) {
 
 /** Cornice and string course at the top of the low walls. */
 function band(D: Shape, f: Face, a: number, b: number) {
-  bar(D, f, a, b, 13.55, 13.8, 0, 0.1, TRIM); bar(D, f, a, b, 16.25, 16.45, 0, 0.16, TRIM); bar(D, f, a - 0.12, b + 0.12, 16.45, 16.72, -0.2, 0.36, TRIM); bar(D, f, a, b, 16.72, 17.05, -0.45, 0.04, PALE);
+  bar(D, f, a, b, 13.55, 13.8, 0, 0.08, TRIM); bar(D, f, a, b, 16.25, 16.45, 0, 0.16, TRIM); bar(D, f, a - 0.12, b + 0.12, 16.45, 16.72, -0.2, 0.36, TRIM); bar(D, f, a, b, 16.72, 17.05, -0.45, 0.04, PALE);
   // The back of the parapet, seen from the roof.
   D.quad(f(b, 16.55, -0.45), f(a, 16.55, -0.45), f(a, 17.05, -0.45), f(b, 17.05, -0.45), PALE);
   bar(D, f, a, b, 8.35, 8.62, 0, 0.1, TRIM);

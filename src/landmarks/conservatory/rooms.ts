@@ -153,8 +153,9 @@ export function* grotto(D: Shape) {
   // Path of flat stones, laid a little proud of the ground.
   for (const w of FERN.ways) for (let i = 1; i < w.length; i++) {
     const a = w[i - 1], b = w[i], l = hypot(b[0] - a[0], b[1] - a[1]), nx2 = (-(b[1] - a[1]) / l) * (FERN.half + 0.06), nz2 = ((b[0] - a[0]) / l) * (FERN.half + 0.06);
-    D.quad([a[0] + nx2, a[2], a[1] + nz2], [b[0] + nx2, b[2], b[1] + nz2], [b[0] - nx2, b[2], b[1] - nz2], [a[0] - nx2, a[2], a[1] - nz2], SLATE, G.FLAGS);
-    if (i + 1 < w.length) lathe(D, [[FERN.half + 0.06, b[2] - 0.003], [0.01, b[2] - 0.003]], SLATE, G.FLAGS, { n: 14, cx: b[0], cz: b[1] });
+    const h = 0.005;
+    D.quad([a[0] + nx2, a[2] + h, a[1] + nz2], [b[0] + nx2, b[2] + h, b[1] + nz2], [b[0] - nx2, b[2] + h, b[1] - nz2], [a[0] - nx2, a[2] + h, a[1] - nz2], SLATE, G.FLAGS);
+    if (i + 1 < w.length) lathe(D, [[FERN.half + 0.06, b[2] + 0.002], [0.01, b[2] + 0.002]], SLATE, G.FLAGS, { n: 14, cx: b[0], cz: b[1] });
   }
   for (const [x, z] of [[7.0, -19.5], [5.7, -31.6], [5.66, -37.0], [6, -13.3]]) { const y = fernPath(x, z)[1]; lathe(D, [[FERN.half + 0.06, y - 0.003], [0.01, y - 0.003]], SLATE, G.FLAGS, { n: 14, cx: x, cz: z }); }
   for (const [x, z, y] of [[10.35, -15.35, PATH], [1.95, -33.6, LOW], [9.95, -33.4, LOW], [8.3, -13.8, F], [3.5, -36.5, F], [8.3, -36.5, F]]) lathe(D, [[FERN.half + 0.06, y - 0.004], [0.01, y - 0.004]], SLATE, G.FLAGS, { n: 14, cx: x, cz: z });
