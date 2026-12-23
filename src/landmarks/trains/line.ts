@@ -14,10 +14,17 @@ export interface Pose extends Vec { a: number; p: number }
 /** One stop: station id, where the middle of the train stands, and the seconds since departure when it stands still. */
 export interface Halt { id: string; name: string; s: number; from: number; to: number }
 
-/** What the drawn track does where names.json mixes up two tracks: heights by world z, for the Red Line's way into the subway. */
-const INCLINE: [number, number][] = [[270, 11.0], [284, 10.65], [296, 9.98], [308, 8.6], [320, 7.05], [332, 6.05], [344, 5.72], [368, 5.62], [392, 5.86], [416, 6.14], [440, 6.1], [464, 5.55], [488, 4.92], [512, 4.24], [536, 3.56], [560, 2.86], [584, 2.13], [608, 1.4], [632, 0.68], [656, 0.02], [684, -0.72], [790, -4.6]];
-/** Where a wall stands closer to the track than a car is wide: route, metres along, metres to move over. Positive is to the right. */
-const NUDGE: [number, number, number][] = [[0, 7612, -0.22], [1, 4272, -0.12]];
+/** The Red Line's way down from the steel structure over an embankment into the subway: height of the rail by world z. The mapped heights
+ *  dip to the street and mix in the Brown Line, which runs right above. */
+export const INCLINE: [number, number][] = [[268, 11.05], [284, 10.92], [300, 10.55], [340, 9.42], [376, 8.42], [400, 7.8], [424, 7.05], [448, 6.28], [472, 5.42], [496, 4.7], [512, 4.24], [536, 3.56], [560, 2.86], [584, 2.13], [608, 1.4], [632, 0.68], [656, 0.02], [684, -0.72], [790, -4.6]];
+/** World z where the embankment begins. */
+export const BANK = 389;
+/** Where a wall or the next track is closer than a car is wide: route, metres along, metres to move over (positive is to the right), and how far that reaches to both sides. */
+const NUDGE: [number, number, number, number][] = [
+  [0, 7612, -0.22, 48], [1, 4272, -0.12, 48],
+  [0, 2350, 0.17, 60], [1, 7157, 0.17, 60], [0, 2470, 0.12, 50], [1, 7054, 0.12, 50], [0, 2655, 0.32, 90], [1, 6860, 0.32, 90],
+  [2, 4622, 0.18, 70], [3, 718, 0.18, 70], [2, 4762, 0.18, 90], [3, 572, 0.18, 90], [1, 6024, 0.27, 100], [3, 4695, -0.16, 100],
+];
 
 const lerp = (t: [number, number][], u: number) => { let i = 1; while (i < t.length - 1 && t[i][0] < u) i++; const [a, b] = [t[i - 1], t[i]], f = Math.min(1, Math.max(0, (u - a[0]) / (b[0] - a[0]))); return a[1] + (b[1] - a[1]) * f; };
 
@@ -29,6 +36,8 @@ export class Line {
   total = 0;
   /** Seconds that shift this line's trains against the others. */
   phase = 0;
+  /** Part of the track, in metres along it, where cars can be seen: the rest is under ground or off the map. */
+  from = 8; till: number;
   private n: number;
   private X: Float64Array; private Y: Float64Array; private Z: Float64Array;
   private S = new Float32Array(0);
@@ -38,19 +47,24 @@ export class Line {
     this.X = new Float64Array(n); this.Y = new Float64Array(n); this.Z = new Float64Array(n);
     for (let i = 0; i < n; i++) { this.X[i] = p[i * 3] / 20; this.Y[i] = p[i * 3 + 1] / 20; this.Z[i] = p[i * 3 + 2] / 20; }
     this.length = (n - 1) * STEP;
+    this.till = this.length - 8;
     this.mend();
   }
 
   private mend() {
     const { X, Y, Z, n } = this, red = /Red/.test(this.route.line), brown = /Brown/.test(this.route.line);
-    for (let i = 0; i < n; i++) if (Math.abs(X[i] + 208) < 40 && Z[i] > 268) {
+    for (let i = 0; i < n; i++) if (Math.abs(X[i] + 208) < 40 && Z[i] > 266) {
       if (red) Y[i] = lerp(INCLINE, Z[i]); else if (brown && Z[i] > 500 && Z[i] < 690) Y[i] = 10.98;
     }
-    for (const [r, s, d] of NUDGE) if (r === this.index) {
-      const at = [...Array(17).keys()].map((k) => Math.round(s / STEP) - 8 + k), t = at.map((i) => { const l = Math.hypot(X[i + 1] - X[i - 1], Z[i + 1] - Z[i - 1]); return [-(Z[i + 1] - Z[i - 1]) / l, (X[i + 1] - X[i - 1]) / l]; });
-      at.forEach((i, k) => { const w = d * (0.5 + 0.5 * Math.cos(((k - 8) / 8) * Math.PI)); X[i] += t[k][0] * w; Z[i] += t[k][1] * w; });
+    for (const [r, s, d, reach] of NUDGE) if (r === this.index) {
+      const n = Math.ceil(reach / STEP), i0 = Math.round(s / STEP), idx = [...Array(2 * n + 1).keys()].map((k) => i0 - n + k), side = idx.map((i) => { const l = Math.hypot(X[i + 1] - X[i - 1], Z[i + 1] - Z[i - 1]); return [-(Z[i + 1] - Z[i - 1]) / l, (X[i + 1] - X[i - 1]) / l]; }), at: number[] = [], o = { x: 0, y: 0, z: 0 };
+      for (let q = s - reach; q <= s + reach; q += 1.5) { this.at(q, o); at.push(q, o.x, o.z); }
+      idx.forEach((i, k) => { const w = d * (0.5 + 0.5 * Math.cos(Math.max(0, Math.abs(k - n) / n - 0.35) / 0.65 * Math.PI)); X[i] += side[k][0] * w; Z[i] += side[k][1] * w; });
+      for (let k = 0; k < at.length; k += 3) { this.at(at[k], o); this.moved.push([at[k + 1], at[k + 2], NaN, 0, o.x - at[k + 1], o.z - at[k + 2]]); }
     }
   }
+  /** Where the track was moved: mapped x and z, no height, and the way it went. For `World.regrade`. */
+  readonly moved: number[][] = [];
 
   /** Point on the rails, `s` metres along. Smooth through curves. */
   at(s: number, o: Vec) {
@@ -88,15 +102,15 @@ export class Line {
       const s = i * DS;
       this.at(s - 10, p); this.at(s, q); this.at(s + 10, r);
       const a = Math.hypot(q.x - p.x, q.z - p.z), b = Math.hypot(r.x - q.x, r.z - q.z), c = Math.hypot(r.x - p.x, r.z - p.z), area = Math.abs((q.x - p.x) * (r.z - p.z) - (r.x - p.x) * (q.z - p.z)) / 2;
-      lim[i] = Math.min(top, Math.max(6.5, Math.sqrt((1.2 * a * b * c) / (4 * area + 1e-6))));
+      lim[i] = Math.min(top, Math.max(8, Math.sqrt((1.8 * a * b * c) / (4 * area + 1e-6))));
     }
     // The whole train has to be through a curve before it speeds up again.
     const half = Math.round(52 / DS);
     for (let i = 0; i < N; i++) { let m = top; for (let k = Math.max(0, i - half); k <= Math.min(N - 1, i + half); k++) if (lim[k] < m) m = lim[k]; v[i] = m; }
     const halt = new Map(stops.map((h) => [Math.round(h.s / DS), h]));
     for (const i of halt.keys()) v[i] = 0;
-    for (let i = 1; i < N; i++) v[i] = Math.min(v[i], Math.sqrt(v[i - 1] ** 2 + 2 * 1.15 * (1 - (0.55 * v[i - 1]) / top) * DS));
-    for (let i = N - 2; i >= 0; i--) v[i] = Math.min(v[i], Math.sqrt(v[i + 1] ** 2 + 2 * 1.05 * DS));
+    for (let i = 1; i < N; i++) v[i] = Math.min(v[i], Math.sqrt(v[i - 1] ** 2 + 2 * 1.35 * (1 - (0.5 * v[i - 1]) / top) * DS));
+    for (let i = N - 2; i >= 0; i--) v[i] = Math.min(v[i], Math.sqrt(v[i + 1] ** 2 + 2 * 1.2 * DS));
     // Times at every 2 m, then places at every quarter second.
     const T: number[] = [0], P: number[] = [0], stand: { h: { id: string; name: string; s: number }; a: number }[] = [];
     let t = 0;

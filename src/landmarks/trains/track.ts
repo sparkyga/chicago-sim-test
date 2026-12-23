@@ -28,6 +28,7 @@ export function makeWay(g: Game, lines: Line[]) {
   for (const [x, z] of LAMPS) W.clearing([[x - 0.6, z - 0.6], [x + 0.6, z - 0.6], [x + 0.6, z + 0.6], [x - 0.6, z + 0.6]], { trees: false, cars: false });
   for (const [x, z, top] of LOWER) W.cut(x, z, top);
   for (const [x, z] of GONE) W.cut(x, z);
+  for (const l of lines) if (l.moved.length) W.regrade(l.moved, 99);
   const track = tracks(lines);
   W.onChunk.push((c, on) => { if (on) { prune(g, c, track); patch(g, c, mat); } });
 }
