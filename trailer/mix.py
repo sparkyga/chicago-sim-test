@@ -8,7 +8,7 @@ it, and "tail": 0.8 lets its sound ring on over the next shot for so many second
 
 The music stays in front. Quiet shots are brought up and loud ones held, half of the way. When something happens in the game
 (a bat, a splash, a bleat) the music steps back by itself, by 4.5 dB at most. Then everything goes to -14 LUFS, with true
-peaks below -1.5 dB, so that they stay below -1 when the film is packed.
+peaks below -2 dB, so that they stay below -1 when the film is packed.
 """
 import argparse
 import json
@@ -129,9 +129,9 @@ def main():
     x = music * np.interp(np.arange(n), np.arange(len(d)) * STEP + STEP / 2, db(-d)).astype(np.float32) + game
     g = o.loud - loudness(x)
     for _ in range(4):
-        y, held = limit(x * db(g), db(-1.5))
+        y, held = limit(x * db(g), db(-2))
         g += o.loud - loudness(y)
-    y = np.clip(y, -db(-1.4), db(-1.4))
+    y = np.clip(y, -db(-1.9), db(-1.9))
     write(o.out, y)
     back, lm = follow(music, 0.4), follow(game, 0.1)
     print("  from  shot       game  music  the music steps back")

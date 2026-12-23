@@ -104,10 +104,12 @@ module.exports = [
       const P = sim.player; P.vx = P.vz = 0; if (!t) this.camera(0);
       if (t >= 0.15 && !this.roared) { this.roared = true; this.lion.greet({ x: P.x, y: P.y, z: P.z, near: () => 1 }); }
       if (t >= 2 && !this.there) { // to the other side of the Lion House
-        this.there = true; Object.assign(P, { x: 1374, z: -47 }); for (let i = 0; i < 3; i++) { this.zone('water').look = 0; sim.advance(1 / 30, 1 / 30); }
+        // One roar, as long as the mouth is open, and none over the flamingos.
+        this.there = true; R.log = R.log.filter((e) => !(e[2][4] > 1)); for (const e of R.log) if (e[1] !== 'loop') e[2][e[1] === 'tone' ? 2 : 3] *= 3;
+        Object.assign(P, { x: 1374, z: -47 }); for (let i = 0; i < 3; i++) { this.zone('water').look = 0; sim.advance(1 / 30, 1 / 30); }
         this.stand();
       }
-      if (t >= 2.4 && !this.flapped) { this.flapped = true; this.pink?.greet({ x: P.x, y: P.y, z: P.z, near: () => 1 }); }
+      if (t >= 2.4 && !this.flapped) { this.flapped = true; this.pink?.greet({ x: P.x, y: P.y, z: P.z, near: () => 1 }); for (const e of R.log) if (e[0] === R.f && e[1] !== 'loop') e[2][1] *= 3; }
     },
     /** They walk about as they like: stand where most of them are in the picture, with the low sun on the water behind them. */
     stand() {
@@ -188,7 +190,7 @@ module.exports = [
     camera(t) { const y = this.K.base[3], [a, b, h, c, d, e] = this.way([[0, 10.05, -0.66, 0.42, 6.4, 0.1, 0.71], [2, 9.9, -0.54, 0.38, 6.4, 0.14, 0.68]], t), p = this.C.toWorld(this.h, a, b), q = this.C.toWorld(this.h, c, d); const o = sim.stage.scene.getObjectByName('lawn-dots').instanceMatrix; o.array.fill(0, 0, 14 * 16); o.needsUpdate = true; R.look([p[0], y + h, p[1]], [q[0], y + e, q[1]], 54); }, // the ball, without the aiming dots
   },
   {
-    id: 'bags', seconds: 2, way, dice, frame: first, date: '2026-06-20T19:25:00-05:00', caption: { text: 'Bags', from: 0.15 },
+    id: 'bags', seconds: 2, way, dice, frame(t) { if (!t) this.camera(0); for (const e of R.log) if (e[0] === 43) e[0] = 36; }, /* heard when it drops in, not when it lands below */ date: '2026-06-20T19:25:00-05:00', caption: { text: 'Bags', from: 0.15 },
     async setup() {
       const P = sim.player, W = sim.world, G = sim.game, { LANES } = await import('/src/landmarks/lawn/bags.ts'), T = await import('/src/landmarks/lawn/toss.ts'), l = LANES[0], H = T.APART / 2, D = Math.PI / 180;
       const at = (this.at2 = (x, z) => { const c = Math.cos(l.a), s = Math.sin(l.a); return [l.x + x * c + z * s, l.z - x * s + z * c]; }), y = (x, z) => W.surface(...at(x, z)).y;
@@ -258,7 +260,7 @@ module.exports = [
       if (G.act?.title !== 'Three locks') throw new Error('the door did not open');
       sim.advance(4.42, 1 / 30); G.fx.life.fill(1e-3); sim.advance(1 / 30, 1 / 30); // without the confetti
     },
-    frame(t, dt) { if (!t) this.camera(0); sim.advance(dt * this.pace, dt * this.pace); }, // faster than life, so that the bleat is over before the last note of the music
+    frame(t, dt) { if (!t) this.camera(0); sim.advance(dt * this.pace, dt * this.pace); for (const e of R.log) if (e[2][0] === 'bleat' && e[0] === 32) e[0] = 36; /* with the head up */ }, // on top of the step every shot makes: 2.3 times as fast as in the game, so that the goat has bleated and gone when the music ends
     camera(t) { const y = sim.world.surface(-366.1, -3110).y, [a, h, b, c, k, d] = this.way([[0, -363.5, 0.74, -3112.8, -366.25, 0.54, -3109.95], [1.8, -363.8, 0.75, -3112.5, -366.0, 0.64, -3110.0], [3, -364.62, 0.77, -3112.35, -365.8, 0.72, -3110.0]], t * this.pace); R.look([a, y + h, b], [c, y + k, d], 38); }, // round to where it looks
   },
 ];
