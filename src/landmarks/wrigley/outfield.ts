@@ -134,7 +134,7 @@ function block(K: Kit, b: Block) {
   if (yN < DECK_Y) for (let j = 0; j + 1 < c.length; j++) D.quad(P(c[j], 1, yN), P(c[j + 1], 1, yN), P(c[j + 1], 1, DECK_Y), P(c[j], 1, DECK_Y), front, M.CONCRETE);
   else {
     let back: P2[] = [[0, L]]; for (const s of b.slots ?? []) back = minus(back, s.e - slotH - 0.14, s.e + slotH + 0.14);
-    const in_ = 1 - 0.96 / Math.hypot(at(1, 1)[0] - at(1, 0)[0], at(1, 1)[1] - at(1, 0)[1]), lo = yN - 0.62;
+    const in_ = 1 - 1.1 / Math.hypot(at(1, 1)[0] - at(1, 0)[0], at(1, 1)[1] - at(1, 0)[1]), lo = yN - 0.62;
     for (const [e0, e1] of back) for (const d = cuts(e0, e1), J = { j: 0 }; J.j + 1 < d.length; J.j++) { const [p, q] = [d[J.j], d[J.j + 1]]; D.quad(P(q, in_, lo), P(p, in_, lo), P(p, 1, lo), P(q, 1, lo), shade(PAINT.cream, 0.55), M.CONCRETE); K.floors.quad(W(p, in_, lo + 0.1), W(q, in_, lo + 0.1), W(q, 1, lo + 0.1), W(p, 1, lo + 0.1), 0.1, C.BUILDING); const yR = b.terrace ? TERRACE_Y : yN; D.quad(P(q, 1, lo), P(p, 1, lo), P(p, 1, yR), P(q, 1, yR), GREEN); if (b.terrace) D.quad(P(p, 1, yN), P(q, 1, yN), P(q, 1, yR), P(p, 1, yR), front, M.CONCRETE); if (!b.terrace) K.handrail([P(p, 0.995, yN), P(q, 0.995, yN)], 1.07, GREEN, 2.4); }
   }
   // Passages: level with the walkway behind, walls on both sides and rails on top of them.
@@ -175,7 +175,8 @@ function topBlock(K: Kit, signs: Signs) {
     D.quad(P(-H, p, y), P(H, p, y), P(H, q, y), P(-H, q, y), stone, M.CONCRETE); K.floors.quad(W(-H, p, y), W(H, p, y), W(H, q, y), W(-H, q, y), 0.25, C.PAVED);
     if (i) D.quad(P(-H, p, y - T.rise), P(H, p, y - T.rise), P(H, p, y), P(-H, p, y), front, M.CONCRETE);
     for (const [a, b] of [[-H + 0.15, -4.7], [-3.5, 3.5], [4.7, H - 0.15]]) {
-      D.quad(P(a, p - 0.36, h), P(b, p - 0.36, h), P(b, q + 0.08, h), P(a, q + 0.08, h), BENCH, M.BOARDS); D.quad(P(a, p - 0.36, h - 0.26), P(b, p - 0.36, h - 0.26), P(b, p - 0.36, h), P(a, p - 0.36, h), shade(BENCH, 0.92), M.BOARDS); D.quad(P(b, q + 0.08, h - 0.07), P(a, q + 0.08, h - 0.07), P(a, q + 0.08, h), P(b, q + 0.08, h), shade(BENCH, 0.8)); if (i < 2) D.quad(P(b, p - 0.36, h - 0.06), P(a, p - 0.36, h - 0.06), P(a, q + 0.08, h - 0.06), P(b, q + 0.08, h - 0.06), shade(BENCH, 0.6));
+      D.quad(P(a, p - 0.36, h), P(b, p - 0.36, h), P(b, q + 0.08, h), P(a, q + 0.08, h), BENCH, M.BOARDS); D.quad(P(a, p - 0.36, h - 0.26), P(b, p - 0.36, h - 0.26), P(b, p - 0.36, h), P(a, p - 0.36, h), shade(BENCH, 0.92), M.BOARDS); D.quad(P(b, q + 0.08, h - 0.07), P(a, q + 0.08, h - 0.07), P(a, q + 0.08, h), P(b, q + 0.08, h), shade(BENCH, 0.8)); D.quad(P(b, p - 0.36, h - 0.06), P(a, p - 0.36, h - 0.06), P(a, q + 0.08, h - 0.06), P(b, q + 0.08, h - 0.06), shade(BENCH, 0.6));
+      for (const e of [a, b]) K.thin.quad(P(e, p - 0.36, h - 0.26), P(e, q + 0.08, h - 0.07), P(e, q + 0.08, h), P(e, p - 0.36, h), shade(BENCH, 0.75)); // ends along the aisles
       for (let k = 0; k <= 4; k++) { const e = a + ((b - a) * k) / 4; K.thin.quad(P(e, p - 0.38, y), P(e, q + 0.2, y), P(e, q + 0.2, h - 0.05), P(e, p - 0.38, h - 0.05), shade(GREEN, 0.7)); }
       K.floors.quad(W(a, p - 0.36, h), W(b, p - 0.36, h), W(b, q + 0.08, h), W(a, q + 0.08, h), 0.07, C.PAVED);
     }
@@ -259,6 +260,7 @@ export function bleachers(signs: Signs): Kit {
   }
   // Its edge beside the slope in dead centre, which shows over the last seats.
   { const [[x, z0], [, z1]] = [DECK[6][0], DECK[5][0]]; D.quad(K.w(x, Y - th, z1), K.w(x, Y - th, z0), K.w(x, Y, z0), K.w(x, Y, z1), shade(PAINT.cream, 0.8), M.CONCRETE); }
+  { const [[xi, z], [xo]] = DECK[DECK.length - 1]; D.quad(K.w(xi, Y - th, z), K.w(xo, Y - th, z), K.w(xo, Y, z), K.w(xi, Y, z), shade(PAINT.cream, 0.8), M.CONCRETE); } // and at the head of the right field stair
   // Inner edge: where rows rise above the walkway a wall closes the space below them.
   const wall = (a: P2, b: P2, y0: number, y1: number, c = shade(PAINT.cream, 0.92), m: number = M.CONCRETE) => { const B = Bay.world(K, b, a); B.rect(0, B.w, y0, y1, 0, c, m); B.solid(0, B.w, y0 - 0.4, y1, -0.2, 0); };
   slotWall(BLOCKS[1], wall); slotWall(BLOCKS[3], wall);
@@ -293,7 +295,7 @@ function terrace(K: Kit) {
   const q = [[xa(z0), z0], [xa(z1), z1], [x1, z1], [x1, z0]] as P2[], L = (p: P2, y: number) => K.w(p[0], y, p[1]);
   D.quad(L(q[0], Y), L(q[1], Y), L(q[2], Y), L(q[3], Y), stone, M.CONCRETE); D.quad(L(q[3], Y - 0.3), L(q[2], Y - 0.3), L(q[1], Y - 0.3), L(q[0], Y - 0.3), shade(PAINT.cream, 0.6), M.CONCRETE); K.floors.quad(...(q.map((p) => [p[0], Y, p[1]]) as [number[], number[], number[], number[]]), 0.3, C.PAVED);
   D.quad(L(q[0], Y - 0.3), L(q[1], Y - 0.3), L(q[1], Y), L(q[0], Y), shade(PAINT.concrete, 0.86), M.CONCRETE);
-  for (const [a, b] of [[q[2], q[3]], [q[3], [xa(z0), z0]], [[xa(z1), z1], [-367.4, z1]]] as [P2, P2][]) { const B = Bay.world(K, a, b); B.rect(0, B.w, Y - 0.5, Y + 0.12, 0, GREEN).back(0, B.w, Y - 0.5, Y - 0.29, -0.06, GREEN).level(0, B.w, -0.06, 0, Y - 0.5, GREEN, 0, true).rect(0, B.w, Y + 0.12, Y + 1.15, -0.05, GREEN, M.BOARDS).back(0, B.w, Y - 0.01, Y + 1.15, -0.06, shade(GREEN, 0.85), M.BOARDS).side(0, Y - 0.5, Y + 1.15, -0.06, 0, GREEN).side(B.w, Y - 0.5, Y + 1.15, -0.06, 0, GREEN, 0, true); K.bar(B.p(0, Y + 1.18, -0.05), B.p(B.w, Y + 1.18, -0.05), 0.08, GREEN, 0, 3); B.solid(0, B.w, Y - 0.5, Y + 1.24, -0.12, 0); }
+  for (const [a, b] of [[q[2], q[3]], [q[3], [xa(z0), z0]], [[xa(z1), z1], [-367.4, z1]]] as [P2, P2][]) { const B = Bay.world(K, a, b); B.rect(0, B.w, Y - 0.5, Y + 0.12, 0, GREEN).back(0, B.w, Y - 0.5, Y - 0.29, -0.06, GREEN).level(0, B.w, -0.06, 0, Y - 0.5, GREEN, 0, true).rect(0, B.w, Y + 0.12, Y + 1.15, -0.05, GREEN, M.BOARDS).level(0, B.w, -0.05, 0, Y + 0.12, GREEN).back(0, B.w, Y - 0.01, Y + 1.15, -0.06, shade(GREEN, 0.85), M.BOARDS); for (const [lo, hi, d] of [[Y - 0.5, Y + 0.12, 0], [Y + 0.12, Y + 1.15, -0.05]]) B.side(0, lo, hi, -0.06, d, GREEN).side(B.w, lo, hi, -0.06, d, GREEN, 0, true); K.bar(B.p(0, Y + 1.18, -0.05), B.p(B.w, Y + 1.18, -0.05), 0.08, GREEN, 0, 3); B.solid(0, B.w, Y - 0.5, Y + 1.24, -0.12, 0); }
   // Posts, the outer ones just inside the edge of the walkway, which is not quite parallel to that of the terrace.
   const edge = (z: number) => { let i = 0; const E = DECK.map((s) => s[1]).filter(([x, w]) => x > -366 && w < -3130); while (i < E.length - 2 && z > E[i + 1][1]) i++; return E[i][0] + ((E[i + 1][0] - E[i][0]) * (z - E[i][1])) / (E[i + 1][1] - E[i][1] || 1); };
   for (let z = z0 + 0.4; z < z1; z += 5.9) for (const x of [x0 - 0.6, Math.min(x1 - 0.2, edge(z) - 0.3)]) { D.box(x - K.x, (DECK_Y + Y) / 2, z - K.z, 0.24, Y - DECK_Y, 0.24, GREEN, 0, 'tb'); K.post(x - K.x, z - K.z, 0.17, DECK_Y - 0.3, Y); }
@@ -301,7 +303,7 @@ function terrace(K: Kit) {
   K.freeFlight(K.w(-366, DECK_Y, -3136.7), K.w(-366, Y, z1), 2.7, shade(PAINT.concrete, 0.95), M.CONCRETE, GREEN, shade(PAINT.cream, 0.6)); for (const x of [-367.4, -364.6]) K.handrail([K.w(x, DECK_Y, -3136.7), K.w(x, Y, z1)], 1.02, GREEN); // on the side of the street too, or one slips behind the windscreen
   // Rail where a passage cuts the top rows.
   for (const s of BLOCKS[3].slots!) { const c = -3172.6 + s.e; K.handrail([K.w(xa(c) + 0.1, Y, c - 1.15), K.w(xa(c) + 0.1, Y, c + 1.15)], 1.05, GREEN); }
-  for (let z = -3169; z < -3142; z += 6.5) { D.quad(K.w(-368.6, Y - 0.32, z - 0.6), K.w(-368.2, Y - 0.32, z - 0.6), K.w(-368.2, Y - 0.32, z + 0.6), K.w(-368.6, Y - 0.32, z + 0.6), 0xfff2d8, M.LAMP); }
+  for (let z = -3169.6; z < -3143; z += 6.5) { D.quad(K.w(-368.6, Y - 0.32, z - 0.6), K.w(-368.2, Y - 0.32, z - 0.6), K.w(-368.2, Y - 0.32, z + 0.6), K.w(-368.6, Y - 0.32, z + 0.6), 0xfff2d8, M.LAMP); }
 }
 
 /** Dead centre: juniper on a slope below a dark green wall, so that a batter sees the ball against nothing. */

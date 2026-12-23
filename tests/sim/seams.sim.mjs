@@ -4,7 +4,7 @@ import { boot, suite, THREE } from './boot.mjs';
 import { BLOCKS, lobbyAt } from '../../src/landmarks/wrigley/outfield';
 import { BACKSTAIRS, FIELD, GAPS, GATES, S_SHOPS, TUNNELS, at, inside, lift, wallAt } from '../../src/landmarks/wrigley/plan';
 import { CUT, HALLS, inCut } from '../../src/landmarks/wrigley/ground';
-import { bayWidth } from '../../src/landmarks/wrigley/seats';
+import { bayWidth, kRight, wellHalf } from '../../src/landmarks/wrigley/seats';
 
 const t = suite('seams'), s = await boot({ radius: 200, settings: { life: 0 } }), { game, player: P, world: W } = s;
 await s.put(-462, -3130, 0); s.run(1);
@@ -73,7 +73,7 @@ const EYES = [
   // the same kind, found afterwards
   ['the left field gate', [-533.2, 9.4, -3213], [-533.2, 7.8, -3217.4]], ['the doorway to the right field yard', [-376, 7.7, -3088.6], [-373.2, 6, -3088.2]], ['that doorway from outside', [-370.4, 7.7, -3087.6], [-373.3, 6, -3088]], ['the foot of the wall in the left field yard', [-534.4, 9.38, -3209.4], [-533.4, 7.4, -3207.8]],
   ...GAPS.map((k) => [`the step to the field at frame ${k}`, ks(k, wallAt(k) + 2.2, 7.32), ks(k, wallAt(k), 5.8)]),
-  ...TUNNELS.map((k) => [`the stairwell at frame ${k}`, ks(k + 0.05, -8.4, 7.1 + lift(k) + 1.66), ks(k + 0.32, -5.3, 7.2 + lift(k))]), ['the head of the stair at section 26', ks(48.75, -9.9, 9.74), ks(48.62, -8.9, 8.1)],
+  ...TUNNELS.map((k) => [`the stairwell at frame ${k}`, ks(k + 0.05, -8.4, 7.1 + lift(k) + 1.66), ks(k + 0.32, -5.3, 7.2 + lift(k))]), ['the arch on Gallagher Way', [-556.4, 9.87, -3131.5], [-556.9, 9.2, -3129.2]], ['the head of the stair at section 26', ks(48.75, -9.9, 9.74), ks(48.62, -8.9, 8.1)],
 ];
 { const open = []; for (const [name, eye, to] of EYES) { const q = look(eye, to); if (process.env.SEE) console.log(name, (q * 100).toFixed(3)); if (q > 0.0002) open.push(`${name} (${(q * 100).toFixed(2)} %)`); } t.ok(!open.length, `nothing shines through where parts meet, from ${EYES.length} places${open.length ? `; but at ${near(open)}` : ''}`); }
 
@@ -90,6 +90,16 @@ const shut = (T, from, a, b, over = 1.1, n = 240) => { let gone = 0; for (let i 
   const T = drawn(), thin = [];
   for (const [a, b] of HALLS) for (let k = a + 0.13; k < b; k += 0.17) { const [x, , z] = ks(k, S_SHOPS + 0.385, 0); let n = 0, y = 8; for (let i = 0; i < 4; i++) { const h = ray(T, [x, y, z], [0.0001, 5 - y, 0.0001]); if (!h) break; y += (5 - y) * h.f - 0.0005; if (y < 5.5) break; n++; } if (n < 2) thin.push(k.toFixed(2)); }
   t.ok(!thin.length, `the floors of the halls overlap that of the concourse${thin.length ? `, but not at frames ${near(thin)}` : ''}`);
+}
+{
+  // In the seats the concourse is not drawn. Its stairs and dark panels stand in for it, or one looks through the stairwells and the doorway of a yard into the sky below.
+  const open = new Set(), w = (k, q) => wellHalf(k) / bayWidth(k, q);
+  for (const [a, b, y] of [[6, 1.5, 23], [16, 7, 26.5], [22, 1.5, 23], [27, 14, 30], [31, 7, 26.5], [40, 1.5, 23], [47, 7, 26.5]]) {
+    const eye = ks(a, b, y); stand(eye[0], eye[2], y - 1.66); s.run(0.1); const T = drawn();
+    for (const k of TUNNELS) for (const u of [-0.95, -0.5, 0, 0.5, 0.95]) for (const q of [-8.6, -7.8, -7, -6.2, -5.6]) { const p = ks(k + u * w(k, q), q, 7.1 + lift(k)); if (!ray(T, eye, p.map((v, e) => (v - eye[e]) * 1.5))) open.add(`stairwell at ${k}`); }
+  }
+  stand(-368.35, -3108, 10.5); s.run(0.1); const T = drawn(); for (const q of [5.2, 7.6, 10]) { const [, z] = at(kRight(q), q), h = ray(T, [-371, 7.6, z], [-2.8, 0, 0.0001]); if (!h || Math.abs(2.8 * h.f - 2.43) > 0.1) open.add('doorway to the right field yard'); }
+  t.ok(!open.size, `stairwells and doorways are closed when seen from the seats${open.size ? `, but not the ${near([...open])}` : ''}`);
 }
 { const out = []; for (const b of BLOCKS) for (const [x, z] of b.inner) if (inside(FIELD, x, z)) out.push(`(${x}, ${z})`); t.ok(!out.length, `the bleachers stay behind the outfield wall${out.length ? `, but not at ${near(out)}` : ''}`); }
 {
@@ -115,6 +125,18 @@ const shut = (T, from, a, b, over = 1.1, n = 240) => { let gone = 0; for (let i 
     }
   }
   t.ok(n > 1e5 && !holes.size, `no gap in the floors leads into the hollow under the stands (${n} places along their edges)${holes.size ? `, but ${near([...holes.keys()])}` : ''}`);
+}
+{
+  // And the other way round: wherever one can stand something is drawn, so that nobody walks on air.
+  stand(-575, -3135, 8.4); s.run(0.3); const T = drawn(), air = new Map(); let n = 0;
+  for (const [id, b] of game.sites.live) if (/^wrigley/.test(id) && b.floors) for (let o = 0, F = b.floors.tri; o < F.length; o += 11) {
+    const area = Math.abs((F[o + 3] - F[o]) * (F[o + 8] - F[o + 2]) - (F[o + 5] - F[o + 2]) * (F[o + 6] - F[o])) / 2, m = Math.min(10, Math.ceil(Math.sqrt(area) / 0.7)); if (area < 0.02) continue;
+    for (let i = 0; i < m; i++) for (let j = 0; j < m - i; j++) {
+      const u = (i + 1 / 3) / m, v = (j + 1 / 3) / m, [x, y, z] = [0, 1, 2].map((e) => F[o + e] * (1 - u - v) + F[o + 3 + e] * u + F[o + 6 + e] * v); if (x > -341 || z < -3249 || Math.abs(W.floor(x, z, y + 0.55).y - y) > 0.03) continue; // the rest lies outside the grid
+      n++; if (!ray(T, [x, y + 0.3, z], [0.0001, -0.8, 0.0001])) air.set(`${id.slice(8)} at (${x.toFixed(0)}, ${z.toFixed(0)}, ${y.toFixed(1)})`, 1);
+    }
+  }
+  t.ok(n > 4e4 && !air.size, `something is drawn under every place to stand on (${n})${air.size ? `, but not ${near([...air.keys()])}` : ''}`);
 }
 {
   stand(-418.6, -3206.8, 12.63, 5.11); let low = 99; s.hold('KeyW', 1.2, () => { low = Math.min(low, P.y); });

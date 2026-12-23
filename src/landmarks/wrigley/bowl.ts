@@ -108,7 +108,7 @@ export function lowerDeck(): Kit {
   const cap = (k: (s: number) => number, right: boolean) => {
     let front = true; // the first piece shows its end to the field, the last one to the street
     for (const t of [A, B, D]) for (let i = 0; i < t.rows; i++) {
-      const s0 = rowS(t, i) - 0.004, s1 = s0 + t.tread + 0.008, a = k(s0), b = k(s1), y = rowY(t, i, a) + 1.15, // strips overlap a little, so that no sky shows between them
+      const s0 = rowS(t, i) - 0.004, s1 = s0 + t.tread + (t === D && i === t.rows - 1 ? 0.04 : 0.008), a = k(s0), b = k(s1), y = rowY(t, i, a) + 1.15, // strips overlap a little, so that no sky shows between them, and the last one reaches into the wall behind the seats
         way = right ? WAY_RIGHT : WAY_LEFT, lo = s0 >= way.s0 && s1 <= way.s1 ? way.head : CONCOURSE_Y - 0.4, p = (s: number, kk: number, yy: number, o: number) => { const q = K.p(kk, s, yy); return [q[0] + (right ? o : 0), q[1], q[2] - (right ? 0 : o)]; };
       if (wallAt(a) > s1 - 0.1) continue;
       const q = (o: number) => [p(s0, a, lo, o), p(s1, b, lo, o), p(s1, b, y, o), p(s0, a, y, o)], [F, G] = [q(0), q(0.32)], col = PAINT.brick;
