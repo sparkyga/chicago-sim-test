@@ -358,7 +358,7 @@ export class Traffic {
       if (best < 5) { a = Math.min(a, s - o.r); b = Math.max(b, s + o.r); out = Math.max(out, c.hw + 0.58 + o.r - side); }
     }
     const front = c.s + 0.3 * c.len, from = a - k, to = b + k, end = Math.min(to + out * 3 + 3, P.len - 1);
-    if (!out || from - front < out * 1.7 || end - to < out * 1.7) return false;
+    if (!out || from - front < out * 1.35 || end - to < out * 1.7) return false;
     // Pavement: further lanes of this direction, or those of the other one.
     const r = c.r + (a + b) / 2 - c.s;
     let edge = c.d;

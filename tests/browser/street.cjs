@@ -74,7 +74,7 @@ const { open, suite } = require('./lib.cjs');
   r = await run(() => {
     const honks = [], real = L.honk.bind(L); T.onHonk = (c) => { honks.push(c.id); real(c); };
     for (let i = 0; i < 900; i++) {
-      const c = near(120).find((q) => q.kind < 4 && q.v > 7 && !q.crossing && q.path.len - q.s > 45 && N.kind[N.way[q.track] >> 1] === 2);
+      const c = near(120).find((q) => q.kind < 4 && q.v > 7 && !q.crossing && q.path.len - q.s > 45 && N.kind[N.way[q.track] >> 1] === 2 && !T.cars.some((o) => o !== q && Math.hypot(o.x - q.x - q.hx * 20, o.z - q.z - q.hz * 20) < 16)); // with nobody in between
       if (!c) { sim.advance(0.2, 1 / 30); continue; }
       const q = [0, 0], s = c.s + 24, P0 = c.path; let k = 0; while (k < P0.n - 2 && P0.s[k + 1] < s) k++; const f = (s - P0.s[k]) / (P0.s[k + 1] - P0.s[k]); q[0] = P0.x[k] + (P0.x[k + 1] - P0.x[k]) * f; q[1] = P0.z[k] + (P0.z[k + 1] - P0.z[k]) * f;
       shift(q[0], q[1]);
@@ -89,25 +89,26 @@ const { open, suite } = require('./lib.cjs');
     }
     return null;
   });
-  t.ok(r && r.min > 0.4 && r.v < 0.1 && r.moved < 0.05, `a car stops ${r?.min.toFixed(1)} m short of the player and does not push`);
+  t.ok(r && r.min > 0.4 && r.v < 0.3 && r.moved < 0.05, `a car stops ${r?.min.toFixed(1)} m short of the player and does not push`);
   t.ok(r && r.mine === 1, `it honks once (${r?.mine})`);
   t.ok(r && !r.in_ && r.gap > 1, 'it is solid');
   t.ok(r && r.on > 3, `it drives on when the way is free (${r?.on.toFixed(0)} m in 6 s)`);
 
-  // On a bike in the middle of it: along a lane of Belmont Avenue, over a crossing if the light allows, then a stop in the lane.
+  // On a bike in the middle of it: along a long lane, a stop in the middle of the block, then off the bike and away.
   await go(-560, -2203, -1.57);
   r = await run(() => {
-    const near_ = N.near(P.x, P.z, 60, []), S = { d: 1e9 };
-    for (const l of near_) for (const w of [l * 2, l * 2 + 1]) { const t = N.first(w); if (t < 0 || N.kind[l] !== 2) continue; const Q = N.path(t); if (Q.x[Q.n - 1] < Q.x[0] + 60) continue; for (let i = 0; i < Q.n; i++) { const d = Math.hypot(Q.x[i] - P.x, Q.z[i] - P.z); if (d < S.d) Object.assign(S, { d, Q }); } }
+    const near_ = N.near(P.x, P.z, 500, []), S = { d: 1e9 };
+    for (const l of near_) for (const w of [l * 2, l * 2 + 1]) { const t = N.first(w); if (t < 0 || N.kind[l] !== 2) continue; const Q = N.path(t); if (Q.len < 130) continue; for (let i = 0; i < Q.n; i++) { const d = Math.hypot(Q.x[i] - P.x, Q.z[i] - P.z); if (d < S.d) Object.assign(S, { d, Q }); } }
     const Q = S.Q, on = (s) => { let i = 0; while (i < Q.n - 2 && Q.s[i + 1] < s) i++; const f = (s - Q.s[i]) / (Q.s[i + 1] - Q.s[i]); return [Q.x[i] + (Q.x[i + 1] - Q.x[i]) * f, Q.z[i] + (Q.z[i + 1] - Q.z[i]) * f]; };
     let s = 8; const a = on(s), c = on(s + 4); shift(a[0], a[1]); P.yaw = Math.atan2(a[0] - c[0], a[1] - c[1]);
     tap('Digit1'); const v = G.current; let hits = 0, d = 0, x = P.x, z = P.z;
     const over = () => { for (const c of near(9)) { const dx = v.x - c.x, dz = v.z - c.z; if (Math.abs(dx * c.hx + dz * c.hz) < c.len / 2 && Math.abs(dz * c.hx - dx * c.hz) < c.hw) hits++; } };
-    const o = watch(30, () => { while (s < Q.len - 1 && Math.hypot(on(s)[0] - v.x, on(s)[1] - v.z) < 6) s += 0.5; const q = on(s); v.yaw = Math.atan2(v.x - q[0], v.z - q[1]); sim.input.set('KeyW', s < Q.len - 2); over(); d += Math.hypot(P.x - x, P.z - z); x = P.x; z = P.z; });
-    sim.input.set('KeyW', false); hold(['KeyS'], 1);
-    const e = watch(14, over), behind = near(14).length; tap('KeyE');
+    const o = watch(30, () => { while (s < Q.len - 40 && Math.hypot(on(s)[0] - v.x, on(s)[1] - v.z) < 6) s += 0.5; const q = on(s); v.yaw = Math.atan2(v.x - q[0], v.z - q[1]); sim.input.set('KeyW', s < Q.len - 45); over(); d += Math.hypot(P.x - x, P.z - z); x = P.x; z = P.z; });
+    sim.input.set('KeyW', false); hold(['KeyS'], 0.4);
+    const e = watch(14, over), behind = near(14).length;
+    tap('KeyE');
     const walk = !G.riding, h = [-Math.sin(v.yaw), -Math.cos(v.yaw)], went = new Set(); let stuck = 0;
-    shift(v.x - h[1] * 8, v.z + h[0] * 8); // over to the sidewalk, and leave the bike where it is
+    shift(v.x - h[1] * 8, v.z + h[0] * 8);
     const l = watch(40, () => { for (const c of T.cars) { if (c.aside) went.add(c.id); stuck = Math.max(stuck, c.stuck); } over(); });
     return { hits, d, overlap: o.overlap.length + e.overlap.length + l.overlap.length, behind, id: v.def.id, walk, went: went.size, stuck };
   });

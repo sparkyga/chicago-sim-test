@@ -122,7 +122,7 @@ export class Walkers {
       const left = w.forth ? w.line.len - w.s : w.s;
       if (w.next < 0 && left < 3) this.choose(w);
       // At a kerb: wait for the light and for gaps.
-      if (w.next >= 0 && left < 0.7 && N.wk[w.next] !== WALK && N.wk[w.walk] === WALK) {
+      if (w.next >= 0 && left < 0.7 && N.wk[w.next] !== WALK && (N.wk[w.walk] === WALK || (N.wk[w.walk] === CROSS && N.wk[w.next] !== CROSS))) {
         if (!this.mayCross(w, T)) {
           go = 0;
           w.wait += dt;

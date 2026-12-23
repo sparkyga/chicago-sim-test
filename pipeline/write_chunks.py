@@ -259,6 +259,8 @@ def split_extras():
                 X.setdefault((int(ti[s]), int(tj[s])), {}).setdefault("rails", []).append((xy[s: q + 1], z[s: q + 1], np.append(f[s:q], f[q - 1])))
                 s = q
     P = pickle.loads((WORK / "props.pkl").read_bytes())
+    roads = shapely.union_all([shapely.Polygon(t) for d in D["decks"] if d["kind"] in ("road", "motorway") for t in d["tri"]]).buffer(0.5)
+    P["trees"] = P["trees"][~shapely.contains_xy(roads, P["trees"][:, 0], P["trees"][:, 1])]  # none on a bridge or below it
     for name in ("trees", "cars", "props"):
         a = P[name]
         ti, tj = by_chunk(a[:, 0], a[:, 1])
