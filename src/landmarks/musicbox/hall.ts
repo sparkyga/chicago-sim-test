@@ -4,7 +4,7 @@ import type { Builder } from '../../game/builder';
 import { C } from '../../world/classes';
 import { Shape } from '../../world/build/shape';
 import { bake, bakedMaterial, baking, dice, Face, facing, type Lamp, type P3, rod, tone } from '../shows/kit';
-import { BACK, CONSOLE, floorAt, FRONT_Y, IN, MID, PASS, PER_ROW, PITCH, ROW0, ROWS, seatAt, SLOPE, STAGE } from './plan';
+import { BACK, CONSOLE, floorAt, FRONT_Y, IN, MID, PASS, PITCH, ROW0, ROWS, seatAt, SLOPE, STAGE } from './plan';
 import { vault } from './sky';
 
 const PLASTER = 0xc9a47a, LIGHT = 0xe2c79b, ROSE = 0xb98363, TILE = 0xa5472d, GOLD = 0xd6a441, DEEP = 0x24405a, WINE = 0x7a1a20, AMBER = 0xffb75c;
@@ -218,8 +218,7 @@ export function drape(mat: THREE.Material, lamps: Lamp[], dir: number) {
   return m;
 }
 /** Swags across the top of the opening. They stay where they are. */
-export function valance(S: Shape) {
+function valance(S: Shape) {
   const W = STAGE.open + 0.3, n = 5, z = STAGE.curtain - 0.32;
   for (let i = 0; i < n; i++) { const a = MID - W + ((2 * W) * i) / n, w = (2 * W) / n, m = 10; for (let k = 0; k < m; k++) { const f = k / m, g = (k + 1) / m, y = (t: number) => 7.35 - Math.sin(t * Math.PI) * 0.62 + 0.18, zz = (t: number) => z - Math.sin(t * Math.PI) * 0.14; for (let j = 0; j < 4; j++) { const v = (t: number, q: number) => 8.4 + (y(t) - 8.4) * q; facing(S, [a + w * f, v(f, j / 4), zz(f) + (j % 2 ? 0 : 0.04)], [a + w * g, v(g, j / 4), zz(g) + (j % 2 ? 0 : 0.04)], [a + w * g, v(g, (j + 1) / 4), zz(g) + (j % 2 ? 0.04 : 0)], [a + w * f, v(f, (j + 1) / 4), zz(f) + (j % 2 ? 0.04 : 0)], [0, j % 2 ? 0.3 : -0.3, -1], tone(0x9e1c23, j % 2 ? 1.05 : 0.78), M.FABRIC); } facing(S, [a + w * f, y(f), zz(f) - 0.01], [a + w * g, y(g), zz(g) - 0.01], [a + w * g, y(g) - 0.16, zz(g) - 0.01], [a + w * f, y(f) - 0.16, zz(f) - 0.01], [0, 0, -1], k % 2 ? GOLD : tone(GOLD, 0.75), M.FABRIC); } }
 }
-export { PER_ROW };

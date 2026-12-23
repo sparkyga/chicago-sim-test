@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { audio } from '../../core/audio';
 import { key, type Key } from '../../core/input';
-import { DISPLAY, PROP } from '../../game/art';
+import { DISPLAY } from '../../game/art';
 import { ANKLE, type Pose } from '../../game/avatar';
 import type { Game } from '../../game/game';
 import { PLACES } from '../../game/places';
@@ -16,7 +16,6 @@ export type P3 = number[];
 export const ease = (t: number, a: number, b: number) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
 /** Repeatable random numbers, so a place looks the same on every visit. */
 export const dice = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-export const hex = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
 /** One colour a bit lighter or darker than another. */
 export const tone = (c: number, k: number) => [16, 8, 0].reduce((o, s) => o | (Math.min(255, Math.round(((c >> s) & 255) * k)) << s), 0);
 
@@ -346,15 +345,6 @@ export class Bunting {
     q.frustumCulled = false;
     return q;
   }
-}
-
-/** The same thing many times: one shape and where each copy stands. */
-export function many(S: Shape, at: { x: number; y: number; z: number; a?: number; s?: number }[], mat: THREE.Material = PROP) {
-  const m = new THREE.InstancedMesh(geometry(S.done()), mat, at.length), o = new THREE.Object3D();
-  at.forEach((p, i) => { o.position.set(p.x, p.y, p.z); o.rotation.y = p.a ?? 0; o.scale.setScalar(p.s ?? 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
-  m.castShadow = m.receiveShadow = true;
-  m.computeBoundingSphere();
-  return m;
 }
 
 export const E = (label: string) => key('KeyE', 'E', label);
