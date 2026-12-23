@@ -6,6 +6,7 @@ import type { Built } from '../../game/sites';
 import { geometry } from '../../render/models';
 import { Shape } from '../../world/build/shape';
 import { ART, ART_LIT, Prints, shapeOf, zooMesh } from './art';
+import { NearShadow } from './cast';
 import type { P2 } from './life';
 import { alongX, alongZ, Masonry, type Hole } from './walls';
 
@@ -138,8 +139,8 @@ export function lionhouse(g: Game): Built {
   wall(X0, -BAY - 2.2); wall(-BAY + 2.2, -2.2); wall(2.2, BAY - 2.2); wall(BAY + 2.2, X1); for (const c of [-BAY, 0, BAY]) wall(c - 2.2, c + 2.2, 11.3);
 
   pavilion(H);
-  const root = H.root(g.input.touch);
-  return { root, solids: B.solids, floors: B.floors, update: (_dt, d) => { root.children[0].castShadow = d < 105; if (root.children[1]) root.children[1].visible = d < 130; } };
+  const root = H.root(g.input.touch), dark = new NearShadow(root.children[0] as THREE.Mesh, 60);
+  return { root, solids: B.solids, floors: B.floors, update: (_dt, d) => { dark.update(g.player.x, g.player.z); if (root.children[1]) root.children[1].visible = d < 130; } };
 }
 
 /** Glass pavilion: a wide window on the mall, a passage, and a round room among the lions. */

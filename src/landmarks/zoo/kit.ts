@@ -8,6 +8,7 @@ import { geometry } from '../../render/models';
 import { Shape } from '../../world/build/shape';
 import { inRing } from '../../world/collision';
 import { ART, ART_LIT, Prints, shapeOf, zooMesh } from './art';
+import { NearShadow } from './cast';
 import type { P2 } from './life';
 
 /** Water seen from the side, through a window. */
@@ -322,23 +323,24 @@ export class Kit {
     return top;
   }
 
-  /** What was built, and the ground it covers: from x, to x, from z, to z. */
-  mesh: THREE.Mesh | null = null;
+  /** The ground covered by what was built: from x, to x, from z, to z. */
   readonly panes: THREE.Mesh[] = [];
   readonly box: [number, number, number, number] = [0, 0, 0, 0];
   /** How far a place is from anything built here. */
   away(x: number, z: number) { const [a, b, c, d] = this.box; return Math.hypot(Math.max(0, a - x, x - b), Math.max(0, c - z, z - d)); }
+  private shadow: NearShadow | null = null;
   /** Only things close by throw shadows, and glass far off is not worth drawing. */
-  thin(x: number, z: number, near: number) { const d = this.away(x, z); if (this.mesh) this.mesh.castShadow = d < near; for (const p of this.panes) p.visible = d < 70; }
+  thin(x: number, z: number, glass = 70) { this.shadow?.update(x, z); const d = this.away(x, z); for (const p of this.panes) p.visible = d < glass; }
 
-  /** The finished mesh and glass, plus anything else that belongs to the place. */
-  group(...extra: THREE.Object3D[]) {
+  /** The finished mesh and glass, plus anything else that belongs to the place. `dark` is how far its shadows are drawn. */
+  group(dark = 26, ...extra: THREE.Object3D[]) {
     const G = new THREE.Group();
     if (this.S.v) {
-      const m = (this.mesh = zooMesh(this.S, this.prints, this.g.input.touch)), p = m.geometry.getAttribute('position').array, b = this.box;
+      const m = zooMesh(this.S, this.prints, this.g.input.touch), p = m.geometry.getAttribute('position').array, b = this.box;
       b[0] = b[2] = 1e9; b[1] = b[3] = -1e9;
       for (let i = 0; i < p.length; i += 3) { b[0] = Math.min(b[0], p[i] + this.x0); b[1] = Math.max(b[1], p[i] + this.x0); b[2] = Math.min(b[2], p[i + 2] + this.z0); b[3] = Math.max(b[3], p[i + 2] + this.z0); }
       m.customDepthMaterial = shade(); G.add(m);
+      this.shadow = new NearShadow(m, dark);
     }
     if (this.glass.v) { const m = new THREE.Mesh(geometry(this.glass.done()), PANE); m.renderOrder = 4; this.panes.push(m); G.add(m); }
     if (this.deep.v) { const m = new THREE.Mesh(geometry(this.deep.done()), DEEP); m.renderOrder = 3; this.panes.push(m); G.add(m); }

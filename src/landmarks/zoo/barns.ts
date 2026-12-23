@@ -106,7 +106,7 @@ export const MILKING = { floor: 5.8, turn: 0.02, cow: at(1.75, -4.35), stall: [a
 export function barns(g: Game): Built {
   const k = new Kit(g, 1364, 312), rooms: Room[] = [];
   dairy(k, rooms); main(k, rooms); plain(k);
-  return { root: k.group(), solids: k.B.solids, floors: k.B.floors, rooms, update: () => k.thin(g.player.x, g.player.z, 45) };
+  return { root: k.group(52), solids: k.B.solids, floors: k.B.floors, rooms, update: () => k.thin(g.player.x, g.player.z) };
 }
 
 /** Tall nave with a passage from the west, and low wings around it. */

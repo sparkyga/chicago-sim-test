@@ -9,7 +9,7 @@ import { seapool } from './seapool';
 import { apes, children, hoofed, water } from './south';
 import { Animal, Yard, type Env, type Habits, type P2 } from './life';
 import { PENS, type PenId } from './pens';
-import { Herd } from './rig';
+import { DARK, FINE, GONE, Herd, PLAIN } from './rig';
 
 /** A place where visitors meet some kinds of animals. */
 export interface Meeting {
@@ -70,18 +70,10 @@ export class Zone {
   extra(m: Meeting, kind: KindId, look: number, at: P2, turn: number, habits: Partial<Habits>, size = 1, yard = m.yard) { this.plan.push({ kind, look, size, yard, at, turn, meet: m, habits: { ...kindOf(kind), ...habits } }); if (!m.kinds.includes(kind)) m.kinds.push(kind); }
 
   private look = 0;
-  private plain = false;
-  /** Spend triangles where they can be seen. */
+  /** Spend triangles where they can be seen: all sides close by, shadows only there. */
   private detail(e: Env) {
-    this.kit.thin(e.x, e.z, 24);
-    if (!this.herd) return;
-    let d = 1e9;
-    for (const { a } of this.animals) if (!a.away) d = Math.min(d, (a.x - e.x) ** 2 + (a.z - e.z) ** 2);
-    d = Math.sqrt(d);
-    this.plain = d > (this.plain ? 36 : 42);
-    this.herd.plain = this.plain;
-    this.herd.mesh.castShadow = d < 42;
-    this.herd.mesh.visible = d < 1e6;
+    this.kit.thin(e.x, e.z);
+    this.herd?.detail((i, was) => { const { a } = this.animals[i]; if (a.away) return GONE; const d = Math.hypot(a.x - e.x, a.z - e.z) - a.body.half * a.size; return (d < (was & FINE ? 32 : 28) ? FINE : PLAIN) | (d < 36 ? DARK : 0); });
   }
 
   /** Bring everything to life. */
@@ -92,7 +84,7 @@ export class Zone {
       P.forEach((p, i) => { const a = new Animal(p.kind, p.habits ?? kindOf(p.kind), body(p.kind, p.look), this.herd!.beasts[i], p.yard, p.at, p.turn, p.size); this.animals.push({ kind: p.kind, a }); p.meet.animals.push(a); });
     }
     return {
-      root: this.kit.group(...(this.herd ? [this.herd.mesh] : [])), solids: this.kit.B.solids, floors: this.kit.B.floors,
+      root: this.kit.group(26, ...(this.herd ? [this.herd.mesh] : [])), solids: this.kit.B.solids, floors: this.kit.B.floors,
       update: (dt, dist) => {
         for (const f of this.each) f(dt, dist);
         if ((this.look -= dt) <= 0) { this.look = 0.25; this.detail(env); }

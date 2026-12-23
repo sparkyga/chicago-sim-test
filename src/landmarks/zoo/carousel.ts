@@ -16,7 +16,7 @@ import type { P2 } from './life';
 import { apply, Body, rest } from './motion';
 import type { Breed } from './parts';
 import { HOUSES } from './pens';
-import { Beast, CARVED, COAT, coarse, freeze, Herd, type Model, type Ring } from './rig';
+import { Beast, CARVED, COAT, coarse, FINE, freeze, GONE, Herd, PLAIN, type Model, type Ring } from './rig';
 
 /** Middle of the turntable, the terrace it stands on, and the height of the turntable itself. */
 export const CAROUSEL = { x: 1459, z: -166, y: 7.3 };
@@ -72,7 +72,7 @@ export function terrace(g: Game): Built {
   ramp(k, rail);
   canopy(k);
   eastGate(k);
-  return { root: k.group(), solids: B.solids, floors: B.floors, update: () => k.thin(g.player.x, g.player.z, 40) };
+  return { root: k.group(48), solids: B.solids, floors: B.floors, update: () => k.thin(g.player.x, g.player.z) };
 }
 
 /** Gentle way up for wheels, along the mapped path. */
@@ -203,7 +203,6 @@ export class Ride {
   constructor(private g: Game) {
     while (carveNext());
     this.herd = new Herd(this.S.map((s) => mounts[s.ride].model), [CX, 9.4, CZ], 8.5, this.S.map((s) => plain[s.ride]));
-    this.herd.mesh.castShadow = false;
     this.rotor = this.table();
     const B = new Builder(CX, 0, CZ), root = new THREE.Group();
     B.block(Array.from({ length: 12 }, (_, i): P2 => [Math.cos((i / 12) * TAU) * (HUB + 0.05), Math.sin((i / 12) * TAU) * (HUB + 0.05)]), DECK - 0.2, CEIL);
@@ -252,7 +251,7 @@ export class Ride {
 
   private update(dt: number) {
     const { g } = this, P = g.player, far = Math.hypot(P.x - CX, P.z - CZ);
-    this.herd.plain = far > 30; this.herd.mesh.visible = far < 130;
+    this.herd.detail(() => (far > 130 ? GONE : far > 28 ? PLAIN : FINE)); // they stand in the shade of the roof
     if (dt > 0 && (this.left > 0 || this.speed > 0)) {
       const top = TAU / (TURN - (UP + DOWN) / 2), stop = (top * DOWN) / 2, want = this.left > 0 ? (this.left < stop ? top * Math.sqrt(this.left / stop) : top) : 0;
       this.speed += Math.max(-(top / DOWN) * 1.6 * dt, Math.min((top / UP) * dt, want - this.speed));
