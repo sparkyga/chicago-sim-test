@@ -133,6 +133,14 @@ export function dodge(m: Member, x: number, z: number, { spots, all, gap, path }
   for (let i = 0; i < 7; i++) { const q = a + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.4, d = 2.6 - i * 0.15; if (run({ x: b.x + Math.cos(q) * d, y: m.at.y, z: b.z + Math.sin(q) * d })) return true; }
   return false;
 }
+/** The bow wave of a boat shoves aside what still floats in its way. */
+export function wave(b: Bird, s: Scene) {
+  if (!s.r || s.v < 0.3 || Math.abs(s.y - b.y) > 2) return;
+  const ux = s.vx / s.v, uz = s.vz / s.v, dx = b.x - s.x, dz = b.z - s.z, f = dx * ux + dz * uz, l = dz * ux - dx * uz, w = s.r + 0.4 - Math.abs(l);
+  if (w <= 0 || f < -2.6 || f > 2.6 + s.v * 0.3) return;
+  const k = Math.min(w, (1 + s.v * 0.5) * s.dt) * (l < 0 ? -1 : 1), x = b.x - uz * k, z = b.z + ux * k;
+  if (s.land.wet(x, z, 0.3)) b.put(x, b.y, z);
+}
 /** Keep feet on the ground. */
 export function settle(b: Bird, land: Land, y: number, dt: number) { const g = land.foot(b, y), p = b.y + b.low - b.hop, n = p + clamp(g - p, -4 * dt, 4 * dt); b.put(b.x, n - b.low + b.hop, b.z); return g; }
 
@@ -141,7 +149,7 @@ export function launch(land: Land, list: Member[], route: Route, to: (Spot | nul
   list.forEach((m, i) => { const b = m.bird, d = Math.hypot(b.x - fromX, b.z - fromZ), at = { x: b.x, y: b.y, z: b.z }; m.goal = null; b.pace = 0; m.trip = new Trip(route, Math.min(1.1, d * quick) + Math.random() * 0.12, offs[i], at, to[i], b).thread(land); if (to[i]) m.at = to[i]!; });
 }
 /** Each for itself: a short flight to somewhere else, for when there is no way out for all of them together. Gives how many got away. */
-export function scatter(land: Land, list: Member[], x: number, z: number, near: number, far: number, speed: number, ok: (x: number, z: number) => boolean) {
+export function scatter(land: Land, list: Member[], x: number, z: number, near: number, far: number, speed: number, ok: (x: number, z: number) => boolean, quick = 0.04) {
   const taken: Spot[] = [];
   let n = 0;
   for (const m of list) {
@@ -151,7 +159,7 @@ export function scatter(land: Land, list: Member[], x: number, z: number, near: 
       if (taken.some((t) => Math.hypot(t.x - px, t.z - pz) < 0.4) || !ok(px, pz)) continue;
       const to = { x: px, y: land.ground(px, pz, b.y), z: pz }, R = flutter(land, from, to, speed, 0);
       if (!R) continue;
-      launch(land, [m], R, [b.afloat ? { ...to, y: to.y - b.k.water * b.size } : to], [[0, 0, 0]], x, z, 0.04);
+      launch(land, [m], R, [b.afloat ? { ...to, y: to.y - b.k.water * b.size } : to], [[0, 0, 0]], x, z, quick);
       m.at = to;
       taken.push(to); n++;
       break;
