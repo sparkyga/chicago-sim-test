@@ -42,7 +42,9 @@ export class Crowd {
     return Math.round((this.g.settings.life === 0 ? 0 : this.g.settings.life === 2 ? MOST : 30) * late * (c.rain > 0.05 ? 0.3 : 1) * (c.snow > 0.05 ? 0.25 : 1) * (U.uSnow.value > 0.4 ? 0.7 : 1));
   }
 
-  private seat(s: { x: number; y: number; z: number; yaw: number }, step: number, rnd: () => number, cold: boolean) {
+  private seat(s: { x: number; y: number; z: number; yaw: number }, far: number, rnd: () => number, cold: boolean) {
+    // As much of a step forward as the tread allows.
+    const step = [far, far * 0.6, far * 0.3].find((k) => Math.abs(this.g.world.floor(s.x - Math.sin(s.yaw) * k, s.z - Math.cos(s.yaw) * k, s.y + 0.3).y - s.y) < 0.12) ?? 0;
     this.fans.push({ p: this.people.add({ x: s.x, y: s.y + SEAT, z: s.z, yaw: s.yaw, mode: 'sit', scale: 0.94 + rnd() * 0.1, phase: rnd(), folk: visitor(rnd, cold) }), wait: 0, up: 0, as: 'cheer', x: s.x, y: s.y, z: s.z, step });
   }
   /** Up on their feet, or down again. */
