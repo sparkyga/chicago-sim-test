@@ -22,12 +22,17 @@ const GONE: [number, number][] = [
   [-226.8, -575.2], [-239.7, -575], [-207.9, 232.4], [-229.3, 235.2], [-208.6, 190.8], [-227.8, 192.6], [-218.8, 178.5], [933.2, 1074.6], [933, 1055.4], [919.7, 1065.4], [926.6, 1060], [926.7, 1070.4], [969.4, 1073], [-300.6, -3048.3], [-493.1, -3759],
 ];
 
+/** Mapped stairs that climb into the middle of the track: x and z from, x and z to. */
+const STAIRS: [number, number, number, number][] = [[-511, -2667, -495.5, -2660.3]];
+
 /** Clear the way for trains: lamps, trees and buildings that the map puts inside the track. */
 export function makeWay(g: Game, lines: Line[]) {
   const W = g.world, mat = groundMaterial();
   for (const [x, z] of LAMPS) W.clearing([[x - 0.6, z - 0.6], [x + 0.6, z - 0.6], [x + 0.6, z + 0.6], [x - 0.6, z + 0.6]], { trees: false, cars: false });
+  for (const [a, b, c, d] of STAIRS) W.clearing([[a, b], [c, b], [c, d], [a, d]], { trees: false, furniture: false, cars: false, decks: true });
   for (const [x, z, top] of LOWER) W.cut(x, z, top);
   for (const [x, z] of GONE) W.cut(x, z);
+  for (const l of lines) if (l.moved.length) W.regrade(l.moved, 99);
   const track = tracks(lines);
   W.onChunk.push((c, on) => { if (on) { prune(g, c, track); patch(g, c, mat); } });
 }

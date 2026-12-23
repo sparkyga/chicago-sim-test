@@ -18,8 +18,8 @@ for (const s of [1, -1]) {
 export const STAND: [number, number][] = [[3.1, -0.55], [4.05, 0.6], [-3.05, 0.5], [-4.1, -0.6], [2.45, 0.1], [-2.5, -0.05], [4.75, 0.05], [-4.8, 0.1]];
 
 /** Surface codes of the train material. */
-const T = { STEEL: 40, BAND: 41, HEADLIGHT: 42, TAIL: 43, LAMP: 44, FLOOR: 45, WINDOW: 46, SEAT: 47, DARK: 48 } as const;
-const STEEL = 0xc3c7c9, MASK = 0x24282b, WALL = 0xd9dad4, FRAME = 0x33383b, YELLOW = 0xe6b933, POLE = 0xd5d8d8, BELLY = 0x3b3e40;
+const T = { STEEL: 40, BAND: 41, HEADLIGHT: 42, TAIL: 43, LAMP: 44, FLOOR: 45, WINDOW: 46, SEAT: 47, STRIP: 48 } as const;
+const STEEL = 0xc3c7c9, MASK = 0x24282b, WALL = 0xe3e3dc, FRAME = 0x33383b, YELLOW = 0xe6b933, POLE = 0xd5d8d8, BELLY = 0x3b3e40;
 
 /** Collects quads with the extra per-vertex numbers the shader needs. */
 class Car extends Shape {
@@ -67,9 +67,9 @@ export function nearCar() {
     });
     // Door leaves: two per opening, each with its own window.
     for (const d of [DOOR, -DOOR]) for (const e of [1, -1]) {
-      const x0 = e > 0 ? d : d - GAPE, x1 = x0 + GAPE, w0 = x0 + 0.12, w1 = x1 - 0.12, leaf = (s > 0 ? 0 : 2) + (e > 0 ? 1 : 2);
+      const x0 = e > 0 ? d - 0.005 : d - GAPE, x1 = e > 0 ? d + GAPE : d + 0.005, w0 = x0 + 0.12, w1 = x1 - 0.12, leaf = (s > 0 ? 0 : 2) + (e > 0 ? 1 : 2);
       const face = (zz: number, o: number, col: number, m: number) => { wall(zz, o, x0, x1, FLOOR + 0.01, 1.84, col, m); wall(zz, o, x0, x1, HEAD + 0.02, 3.09, col, m); wall(zz, o, x0, w0, 1.84, HEAD + 0.02, col, m); wall(zz, o, w1, x1, 1.84, HEAD + 0.02, col, m); };
-      S.mark(leaf, 0, () => { face(1.372 * s, s, STEEL, T.STEEL); const x = d + 0.002 * e, a = 1.372 * s, b = 1.332 * s; if (e * s > 0) S.quad([x, FLOOR, b], [x, FLOOR, a], [x, 3.09, a], [x, 3.09, b], 0x1c1e20); else S.quad([x, FLOOR, a], [x, FLOOR, b], [x, 3.09, b], [x, 3.09, a], 0x1c1e20); });
+      S.mark(leaf, 0, () => { face(1.372 * s, s, STEEL, T.STEEL); const x = d - 0.004 * e, a = 1.372 * s, b = 1.332 * s; if (e * s > 0) S.quad([x, FLOOR, b], [x, FLOOR, a], [x, 3.09, a], [x, 3.09, b], 0x1c1e20); else S.quad([x, FLOOR, a], [x, FLOOR, b], [x, 3.09, b], [x, 3.09, a], 0x1c1e20); });
       S.mark(leaf, 1, () => face(1.332 * s, -s, 0xc9ccca, 0));
     }
   }
@@ -78,12 +78,13 @@ export function nearCar() {
     S.quad([-BODY, FLOOR, INNER], [BODY, FLOOR, INNER], [BODY, FLOOR, -INNER], [-BODY, FLOOR, -INNER], 0x6b6f72, T.FLOOR);
     for (const d of DOORS) for (const s of [1, -1]) { const z0 = s * 1.0, z1 = s * 1.36, a = Math.min(z0, z1), b = Math.max(z0, z1); S.quad([d[0], FLOOR + 0.004, b], [d[1], FLOOR + 0.004, b], [d[1], FLOOR + 0.004, a], [d[0], FLOOR + 0.004, a], YELLOW); }
     // Ceiling with coves and two rows of lamps.
-    S.quad([-BODY, 3.24, -0.86], [BODY, 3.24, -0.86], [BODY, 3.24, 0.86], [-BODY, 3.24, 0.86], 0xe6e6e0);
-    for (const s of [1, -1]) { const p = [[-BODY, 3.06, INNER * s], [BODY, 3.06, INNER * s], [BODY, 3.24, 0.86 * s], [-BODY, 3.24, 0.86 * s]]; if (s > 0) S.quad(p[3], p[2], p[1], p[0], 0xdcdcd6); else S.quad(p[0], p[1], p[2], p[3], 0xdcdcd6); S.quad([-6.9, 3.225, s * 0.62 - 0.09], [6.9, 3.225, s * 0.62 - 0.09], [6.9, 3.225, s * 0.62 + 0.09], [-6.9, 3.225, s * 0.62 + 0.09], 0xfff6e4, T.LAMP); }
+    S.quad([-BODY, 3.24, -0.86], [BODY, 3.24, -0.86], [BODY, 3.24, 0.86], [-BODY, 3.24, 0.86], 0xf0f0ea);
+    for (const s of [1, -1]) { const p = [[-BODY, 3.06, INNER * s], [BODY, 3.06, INNER * s], [BODY, 3.24, 0.86 * s], [-BODY, 3.24, 0.86 * s]]; if (s > 0) S.quad(p[3], p[2], p[1], p[0], 0xe8e8e2); else S.quad(p[0], p[1], p[2], p[3], 0xe8e8e2); S.quad([-6.9, 3.225, s * 0.62 - 0.09], [6.9, 3.225, s * 0.62 - 0.09], [6.9, 3.225, s * 0.62 + 0.09], [-6.9, 3.225, s * 0.62 + 0.09], 0xfff6e4, T.LAMP); }
     seats(S);
     for (const x of [2.5, 4.62]) for (const e of [1, -1]) for (const s of [1, -1]) {
       S.cyl(x * e, s * 0.44, FLOOR, 3.24, 0.018, 0.018, 5, POLE, 10, false);
-      S.quad([x * e, FLOOR + 0.2, 0.46 * s], [x * e, FLOOR + 0.2, 1.29 * s], [x * e, 2.5, 1.29 * s], [x * e, 2.5, 0.46 * s], 0x9aa3a6, 0, true);
+      S.quad([x * e, FLOOR + 0.12, 0.46 * s], [x * e, FLOOR + 0.12, 1.29 * s], [x * e, 1.92, 1.29 * s], [x * e, 1.92, 0.46 * s], 0xb4bbbc, 0, true);
+      S.beam([x * e, 1.92, 0.44 * s], [x * e, 1.92, 1.29 * s], 0.03, POLE, 10);
     }
     for (const s of [1, -1]) S.beam([-6.9, 3.0, s * 0.44], [6.9, 3.0, s * 0.44], 0.032, POLE, 10);
   });
@@ -165,6 +166,36 @@ export function farCar() {
   return S.done2();
 }
 
+/** The car as seen from a block away: windows and doors are painted on in the shader. */
+export function distantCar() {
+  const S = new Car();
+  S.mark(0, 0, () => {
+    for (const s of [1, -1]) {
+      const z = SIDE * s, row = (y0: number, y1: number, col: number, m: number) => (s > 0 ? S.quad([-BODY, y0, z], [BODY, y0, z], [BODY, y1, z], [-BODY, y1, z], col, m) : S.quad([BODY, y0, z], [-BODY, y0, z], [-BODY, y1, z], [BODY, y1, z], col, m));
+      row(0.9, 1.72, STEEL, T.STEEL); row(1.72, 1.87, 0xffffff, T.BAND); row(1.87, SILL, STEEL, T.STEEL); row(SILL, HEAD, STEEL, T.STRIP); row(HEAD, EAVE, STEEL, T.STEEL);
+      const q = [[-BODY, EAVE, z], [BODY, EAVE, z], [BODY, 3.52, 0.9 * s], [-BODY, 3.52, 0.9 * s]], t = [q[3], q[2], [BODY, TOP, 0], [-BODY, TOP, 0]];
+      for (const r of [q, t]) if (s > 0) S.quad(r[0], r[1], r[2], r[3], 0xb4b9bb, T.STEEL); else S.quad(r[1], r[0], r[3], r[2], 0xb4b9bb, T.STEEL);
+      const x = BODY * s, end = (X: number, z0: number, z1: number, y0: number, y1: number, col: number, m = 0) => S.quad([X, y0, z1 * s], [X, y0, z0 * s], [X, y1, z0 * s], [X, y1, z1 * s], col, m);
+      end(x, -SIDE, SIDE, 0.9, 1.87, STEEL, T.STEEL); end(x, -SIDE, SIDE, 1.87, 3.4, MASK);
+      for (const e of [1, -1]) end(x + 0.03 * s, e * 0.9 - 0.13, e * 0.9 + 0.13, 1.17, 1.43, s > 0 ? 0xfff4dc : 0xd9261c, s > 0 ? T.HEADLIGHT : T.TAIL);
+    }
+    S.box(0, 0.62, 0, 13.2, 0.5, 2.0, BELLY, 0, 't');
+  });
+  return S.done2();
+}
+
+/** Stand-in that throws the shadow of a car, light through the windows included. */
+export function shadeCar() {
+  const S = new Shape(), piers = [[-BODY, -6.5], [-4.98, -2.14], [2.14, 4.98], [6.5, BODY]];
+  for (const s of [1, -1]) {
+    const z = SIDE * s, row = (x0: number, x1: number, y0: number, y1: number) => (s > 0 ? S.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], 0) : S.quad([x1, y0, z], [x0, y0, z], [x0, y1, z], [x1, y1, z], 0)), x = BODY * s;
+    row(-BODY, BODY, 0.5, SILL); row(-BODY, BODY, HEAD, 3.3); for (const [a, b] of piers) row(a, b, SILL, HEAD);
+    S.quad([x, 0.5, SIDE * s], [x, 0.5, -SIDE * s], [x, 3.3, -SIDE * s], [x, 3.3, SIDE * s], 0);
+  }
+  S.box(0, 2.0, 0, 2 * BODY, 3.0, 2 * SIDE, 0, 0, 'fklr');
+  return geometry(S.done());
+}
+
 /** See-through panes: side windows, door windows, car ends. */
 export function panes() {
   const S = new Car();
@@ -172,6 +203,7 @@ export function panes() {
     const pane = (z: number, a: number, b: number, y0: number, y1: number) => S.quad([a, y0, z], [b, y0, z], [b, y1, z], [a, y1, z], 0xffffff);
     S.mark(0, 0, () => { for (const [a, b] of WINDOWS) pane(1.36 * s, a, b, SILL, HEAD); });
     for (const d of [DOOR, -DOOR]) for (const e of [1, -1]) { const x0 = e > 0 ? d : d - GAPE; S.mark((s > 0 ? 0 : 2) + (e > 0 ? 1 : 2), 0, () => pane(1.352 * s, x0 + 0.12, x0 + GAPE - 0.12, 1.84, HEAD + 0.02)); }
+    S.mark(0, 0, () => { for (const x of [2.5, 4.62]) for (const e of [1, -1]) S.quad([x * e, 1.93, 0.46 * s], [x * e, 1.93, 1.29 * s], [x * e, 2.62, 1.29 * s], [x * e, 2.62, 0.46 * s], 0xffffff); });
     S.mark(0, 0, () => { for (const [a, b] of [[-1.18, -0.42], [-0.27, 0.27], [0.42, 1.18]]) S.quad([(BODY - 0.05) * s, 1.95, a], [(BODY - 0.05) * s, 1.95, b], [(BODY - 0.05) * s, 2.84, b], [(BODY - 0.05) * s, 2.84, a], 0xffffff); });
   }
   return S.done2();
@@ -235,7 +267,7 @@ export function signs() {
 const INST = 'attribute vec4 iLine;\nattribute vec4 iDoor;\nattribute vec2 part;\n';
 const SLIDE = 'if (part.x > 0.5) { float o = part.x < 2.5 ? iDoor.x : iDoor.y; transformed.x += (part.x == 1.0 || part.x == 3.0 ? 1.0 : -1.0) * o * 0.645; }';
 /** The lamps are always on, but only count once it gets dark outside. */
-const LIGHT = 'rm = vec4(vec3(1.0, 0.95, 0.86) * mix(0.34, 0.80, uNight), 0.46);\ngDry = 1.0;';
+const LIGHT = 'rm = vec4(vec3(1.0, 0.95, 0.86) * mix(0.46, 0.64, uNight), 0.5);\ngDry = 1.0;';
 
 export function trainMaterial() {
   return lambert({
@@ -262,9 +294,13 @@ export function trainMaterial() {
       else if (k == 46) { // windows from far off: dark glass by day, a lit car at night
         float w = vnoise(vec2(vOP.x * 2.6 + vRole.y * 31.0, sign(vOP.z) * 3.0));
         glow = skyAt(reflect(-V, n)) * (0.10 + 0.6 * fr) + vec3(1.0, 0.88, 0.66) * uNight * (0.42 + 0.30 * w) * (0.75 + 0.35 * smoothstep(1.9, 2.9, vOP.y));
-      } else if (k == 47) c *= 0.86 + 0.18 * h21(floor(vec2(vOP.x + vOP.y, vOP.z) * 60.0)) * (1.0 - smoothstep(0.01, 0.05, px));
+      } else if (k == 48) {
+        float a = abs(vOP.x), g = max(max(step(a, 2.14), step(4.98, a) * step(a, 6.5)), step(3.01, a) * step(a, 4.09)), v = vnoise(vec2(vOP.x * 2.6 + vRole.y * 31.0, sign(vOP.z) * 3.0));
+        c = mix(c, vec3(0.005, 0.008, 0.01), g);
+        glow = mix(skyAt(reflect(-V, n)) * (0.11 + 0.34 * fr), skyAt(reflect(-V, n)) * (0.10 + 0.6 * fr) + vec3(1.0, 0.88, 0.66) * uNight * (0.42 + 0.30 * v), g);
+      } else if (k == 47) c *= 0.84 + 0.2 * h31(floor(vOP * 70.0) + 3.0) * (1.0 - smoothstep(0.006, 0.03, px)) + 0.08 * vnoise(vOP.xz * 6.0 + vOP.y * 5.0);
       else if (k == 10) glow = skyAt(reflect(-V, n)) * (0.05 + 0.3 * fr) * (0.35 + 0.4 * uNight);
-      diffuseColor.rgb = weathered(c, n, w, 0.55);`,
+      diffuseColor.rgb = weathered(c, n, vOP.xz + vRole.y * 13.0, 0.55); // snow stays put on a moving roof`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, 6.0) * 0.6;',
   });
 }

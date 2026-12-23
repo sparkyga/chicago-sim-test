@@ -24,8 +24,14 @@ export class Sheet {
     if (y + h > this.h) throw new Error('sign sheet is full');
     c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.translate(x, y); draw(c, w, h); c.restore();
     this.x += w + 4; this.row = Math.max(this.row, h);
-    return [(x + 0.5) / this.w, (x + w - 0.5) / this.w, 1 - (y + h - 0.5) / this.h, 1 - (y + 0.5) / this.h];
+    const b: Box = [(x + 0.5) / this.w, (x + w - 0.5) / this.w, 1 - (y + h - 0.5) / this.h, 1 - (y + 0.5) / this.h];
+    this.where.set(b, [x, y, w, h]);
+    return b;
   }
+  private where = new Map<Box, [number, number, number, number]>();
+
+  /** Draw into a cell once more. The caller tells the texture. */
+  again(cell: Box, draw: (c: CanvasRenderingContext2D, w: number, h: number) => void) { const [x, y, w, h] = this.where.get(cell)!, c = this.c; c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.translate(x, y); draw(c, w, h); c.restore(); }
 
   /** Hang a cell: middle, the way it faces in the frame, width and height in metres. `back` shows it from behind too. */
   hang(cell: Box, x: number, y: number, z: number, dx: number, dz: number, w: number, h: number, back = false) {
@@ -60,14 +66,21 @@ export function fit(c: CanvasRenderingContext2D, t: string, x: number, y: number
   c.fillText(t, x, y);
 }
 
-interface Edge { ax: number; az: number; ay: number; bx: number; bz: number; by: number }
+/** Drop the points of a line that lie within `tol` of the straight way past them. */
+function thin(p: number[][], tol: number): number[][] {
+  if (p.length < 3) return p;
+  const a = p[0], b = p[p.length - 1], d = b.map((v, i) => v - a[i]), l2 = d.reduce((s, v) => s + v * v, 0) || 1;
+  let far = 0, at = 0;
+  for (let i = 1; i + 1 < p.length; i++) { const f = p[i].reduce((s, v, j) => s + (v - a[j]) * d[j], 0) / l2, e = Math.hypot(...p[i].map((v, j) => v - a[j] - d[j] * f)); if (e > far) { far = e; at = i; } }
+  return far <= tol ? [a, b] : [...thin(p.slice(0, at + 1), tol), ...thin(p.slice(at), tol).slice(1)];
+}
 
 /** Builder with the parts stations share. Heights are world heights. */
 export class Kit extends Builder {
   readonly glass = new Shape();
   /** Places where a stair meets a floor: no railing there. */
   readonly mouths: Box[] = [];
-  private edges: Edge[] = [];
+  private edges: [number[], number[]][] = [];
 
   constructor(x: number, z: number, a: number) { super(x, 0, z, a); }
 
@@ -77,30 +90,55 @@ export class Kit extends Builder {
     if (hard) this.fence(ax, az, bx, bz, y0 - 0.2, y1);
   }
 
-  /** Remember the open side of a floor. It gets a railing in `guard()` unless a stair arrives there. */
-  edge(ax: number, ay: number, az: number, bx: number, by: number, bz: number) { if (Math.hypot(bx - ax, bz - az) > 0.12) this.edges.push({ ax, ay, az, bx, by, bz }); }
+  /** Draw something that needs no shadow of its own: thin things, and tops, since only faces turned away from the light throw one. */
+  fine(f: () => void) { if (this.inFine) { f(); return; } const a = this.draw.idx.n; this.inFine = true; f(); this.inFine = false; this.soft.push([a, this.draw.idx.n]); }
+  private inFine = false;
+  private soft: [number, number][] = [];
 
-  /** Railings along every remembered edge, with gaps at the mouths. */
+  /** Shadow passes draw only the first part of the triangles, so the fine ones go last. */
+  override group(...extra: THREE.Object3D[]) {
+    const g = super.group(...extra), m = g.children[0] as THREE.Mesh;
+    if (!this.draw.v || !this.soft.length) return g;
+    const from = m.geometry.index!.array, to = from.slice();
+    let n = 0, at = 0;
+    for (const [a, b] of this.soft) { to.set(from.subarray(at, a), n); n += a - at; at = b; }
+    to.set(from.subarray(at), n); n += from.length - at;
+    for (const [a, b] of this.soft) { to.set(from.subarray(a, b), at = n); n = at + b - a; }
+    const solid = from.length - this.soft.reduce((k, [a, b]) => k + b - a, 0);
+    m.geometry.index!.array.set(to);
+    m.onBeforeShadow = () => { m.geometry.setDrawRange(0, solid); };
+    m.onAfterShadow = () => { m.geometry.setDrawRange(0, Infinity); };
+    return g;
+  }
+
+  /** Remember the open side of a floor. It gets a railing in `guard()` unless a stair arrives there. */
+  edge(ax: number, ay: number, az: number, bx: number, by: number, bz: number) { if (Math.hypot(bx - ax, bz - az) > 0.12) this.edges.push([[ax, ay, az], [bx, by, bz]]); }
+
+  /** Railings along every remembered edge, with gaps at the mouths. Pieces that run straight on become one. */
   guard() {
-    for (const e of this.edges) {
-      const l = Math.hypot(e.bx - e.ax, e.bz - e.az), at = (f: number) => [e.ax + (e.bx - e.ax) * f, e.ay + (e.by - e.ay) * f, e.az + (e.bz - e.az) * f];
-      let on = -1;
-      const n = Math.ceil(l / 0.1);
-      const free = (f: number) => { const [x, , z] = at(f); return !this.mouths.some((m) => x > m[0] && x < m[1] && z > m[2] && z < m[3]); };
-      for (let i = 0; i <= n; i++) {
-        const ok = i < n && free((i + 0.5) / n);
-        if (ok && on < 0) on = i; else if (!ok && on >= 0) { if ((i - on) * (l / n) > 0.2) { const p = at(on / n), q = at(i / n); this.railing(p[0], p[1], p[2], q[0], q[1], q[2]); } on = -1; }
+    const far = (p: number[], q: number[]) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), runs: number[][][] = [];
+    for (const [a, b] of this.edges) { const r = runs.find((q) => far(q[q.length - 1], a) < 0.02); if (r) r.push(b); else runs.push([a, b]); }
+    for (const r of runs) {
+      const p = thin(r, 0.02);
+      for (let k = 0; k + 1 < p.length; k++) {
+        const a = p[k], b = p[k + 1], n = Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / 0.1), l = far(a, b), at = (f: number) => a.map((v, i) => v + (b[i] - v) * f);
+        const free = (f: number) => { const [x, , z] = at(f); return !this.mouths.some((m) => x > m[0] && x < m[1] && z > m[2] && z < m[3]); };
+        let on = -1;
+        for (let i = 0; i <= n; i++) {
+          const ok = i < n && free((i + 0.5) / n);
+          if (ok && on < 0) on = i; else if (!ok && on >= 0) { if ((i - on) * (l / n) > 0.2) { const q = at(on / n), s = at(i / n); this.railing(q[0], q[1], q[2], s[0], s[1], s[2], 1.07, 1.9, i < n || k + 2 >= p.length); } on = -1; }
+        }
       }
     }
     this.edges.length = 0;
   }
 
-  /** Posts and four rails. Level or sloped; the barrier follows the slope. */
-  railing(ax: number, ay: number, az: number, bx: number, by: number, bz: number, h = 1.07, step = 1.9) {
+  /** Posts and four rails. Level or sloped; the barrier follows the slope. `last` is false when another piece follows on. */
+  railing(ax: number, ay: number, az: number, bx: number, by: number, bz: number, h = 1.07, step = 1.9, last = true) {
     const l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / step)), D = this.draw, p = (f: number, y: number) => [ax + (bx - ax) * f, ay + (by - ay) * f + y, az + (bz - az) * f];
-    for (let i = 0; i <= n; i++) D.beam(p(i / n, 0), p(i / n, h), 0.05, IRON);
+    for (let i = 0; i < n + (last ? 1 : 0); i++) D.beam(p(i / n, 0), p(i / n, h), 0.05, IRON);
     D.beam(p(0, h), p(1, h), 0.06, IRON);
-    for (const y of [0.16, 0.46, 0.76]) D.beam(p(0, y), p(1, y), 0.028, IRON);
+    this.fine(() => { for (const y of [0.16, 0.46, 0.76]) D.beam(p(0, y), p(1, y), 0.028, IRON); });
     const k = Math.abs(by - ay) < 0.05 ? 1 : Math.max(1, Math.ceil(Math.abs(by - ay) / 0.5));
     for (let i = 0; i < k; i++) { const q = p(i / k, 0), r = p((i + 1) / k, 0); this.fence(q[0], q[2], r[0], r[2], Math.min(q[1], r[1]) - 0.12, Math.max(q[1], r[1]) + h); }
   }
@@ -111,13 +149,13 @@ export class Kit extends Builder {
     const { rails = true, color = 0xa9a79f, cover = false, moving = false } = o;
     const run = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round((by - ay) / 0.175)), ux = (bx - ax) / run, uz = (bz - az) / run, d = run / n, r = (by - ay) / n, hw = w / 2, D = this.draw;
     const p = (f: number, k: number, y: number) => [ax + ux * f - uz * hw * k, y, az + uz * f + ux * hw * k];
-    for (let i = 0; i < n; i++) {
+    this.fine(() => { for (let i = 0; i < n; i++) {
       const y = ay + r * (i + 1), f0 = d * i, f1 = f0 + d;
       const g = f0 + 0.05; // nosing
       D.quad(p(f0, 1, y), p(g, 1, y), p(g, -1, y), p(f0, -1, y), moving ? 0xe0b52e : 0x6b6963);
       D.quad(p(g, 1, y), p(f1, 1, y), p(f1, -1, y), p(g, -1, y), moving ? 0x84898b : color, moving ? M.LOUVER : M.CONCRETE);
       D.quad(p(f0, -1, y - r), p(f0, 1, y - r), p(f0, 1, y), p(f0, -1, y), moving ? 0x55595b : 0x8d8b84);
-    }
+    } });
     // Stringers and soffit.
     const t = moving ? 0.55 : 0.34, up = moving ? 0.95 : 0.1, col = moving ? 0x8d9396 : BEAM, wall = moving ? 0.16 : 0.09;
     for (const s of [1, -1]) {
@@ -160,14 +198,14 @@ export class Kit extends Builder {
   sheet(a: number[], b: number[], c: number[], d: number[], top = 0xc9cec9, under = 0xdfe1da) {
     const up = (v: number[]) => [v[0], v[1] + 0.06, v[2]], dn = (v: number[]) => [v[0], v[1] - 0.05, v[2]], D = this.draw;
     const [A, B, E, F] = (c[2] - a[2]) * (d[0] - b[0]) - (c[0] - a[0]) * (d[2] - b[2]) > 0 ? [a, b, c, d] : [d, c, b, a];
-    D.quad(up(A), up(B), up(E), up(F), top, M.CORRUGATED); D.quad(dn(F), dn(E), dn(B), dn(A), under);
-    for (const [m, n] of [[A, B], [B, E], [E, F], [F, A]]) D.quad(dn(m), dn(n), up(n), up(m), BEAM);
+    D.quad(dn(F), dn(E), dn(B), dn(A), under);
+    this.fine(() => { D.quad(up(A), up(B), up(E), up(F), top, M.CORRUGATED); for (const [m, n] of [[A, B], [B, E], [E, F], [F, A]]) D.quad(dn(m), dn(n), up(n), up(m), BEAM); });
   }
 
   /** Level or gently sloped floor between two sections. `h` gives the height at a point. */
   slab(xa: number, xb: number, za0: number, za1: number, zb0: number, zb1: number, h: (x: number, z: number) => number, th: number, color: number, code: number, walk = true) {
     const a = [xa, h(xa, za0), za0], b = [xb, h(xb, zb0), zb0], c = [xb, h(xb, zb1), zb1], d = [xa, h(xa, za1), za1], D = this.draw;
-    D.quad(d, c, b, a, color, code);
+    this.fine(() => D.quad(d, c, b, a, color, code));
     if (!walk) return;
     const dn = (p: number[]) => [p[0], p[1] - th, p[2]];
     D.quad(dn(a), dn(b), dn(c), dn(d), 0x8a877e, M.CONCRETE);
@@ -175,9 +213,9 @@ export class Kit extends Builder {
   }
 
   /** Vertical face from (ax, az) to (bx, bz), hanging `th` below two floor heights, seen from the right-hand side of that direction. */
-  skirt(ax: number, ay: number, az: number, bx: number, by: number, bz: number, th: number, color = 0x9b978c, code: number = M.CONCRETE) { this.draw.quad([ax, ay - th, az], [bx, by - th, bz], [bx, by, bz], [ax, ay, az], color, code); }
+  skirt(ax: number, ay: number, az: number, bx: number, by: number, bz: number, th: number, color = 0x9b978c, code: number = M.CONCRETE) { this.fine(() => this.draw.quad([ax, ay - th, az], [bx, by - th, bz], [bx, by, bz], [ax, ay, az], color, code)); }
 
-  /** All meshes: solid parts, panes, signs. */
+  /** Panes and signs, for `built`. */
   meshes(sheet?: Sheet, lit = 0.55) {
     const out: THREE.Object3D[] = [];
     if (this.glass.v) { const m = solid(this.glass); m.material = PANE; m.castShadow = false; m.renderOrder = 2; out.push(m); }

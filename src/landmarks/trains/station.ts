@@ -1,13 +1,18 @@
-import type * as THREE from 'three';
+import * as THREE from 'three';
+import { audio } from '../../core/audio';
 import { M } from '../../game/art';
 import type { Gap } from '../../game/builder';
 import type { Game } from '../../game/game';
 import type { Built } from '../../game/sites';
 import { U } from '../../render/materials';
 import type { Room } from '../../render/rooms';
+import { Boards, booth, fareGates, fareMachine, furnish, heatMesh, mapSpot, shelterAt, Warm } from './furnish';
 import { BEAM, BLUE, CONCRETE, fit, IRON, Kit, PLANK, Sheet, type Box } from './kit';
-import { EDGE, FLOOR, type Line } from './line';
+import { EDGE, FLOOR, PITCH, type Line } from './line';
 import { LINES, TO, type Plan, type Plat } from './plans';
+
+/** Places along a car, in metres from its middle: those that swing out the most in curves, and the doorways. */
+const OUTLINE = [-7.3, -6.6, -2.4, -1.2, 0, 1.2, 2.4, 6.6, 7.3], DOORWAYS = [-4.3, -3.9, -3.55, -3.2, -2.8, 2.8, 3.2, 3.55, 3.9, 4.3];
 
 /** One track as seen from a station: its place, height and distance along the route for every metre of the station's length. */
 class Track {
@@ -15,7 +20,7 @@ class Track {
   private z = new Float32Array(Track.REACH * 2 + 1); private y = new Float32Array(Track.REACH * 2 + 1); private s = new Float32Array(Track.REACH * 2 + 1);
   /** 1 when trains run toward +x. */
   readonly dir: 1 | -1;
-  constructor(st: Station, readonly line: Line) {
+  constructor(private st: Station, readonly line: Line, private stop: number) {
     const n = line.nearest(st.plan.x, st.plan.z), p = { x: 0, y: 0, z: 0 }, at = (s: number) => { line.at(s, p); return [...st.local(p.x, p.z), p.y]; }, R = Track.REACH;
     this.dir = at(n.s + 5)[0] > at(n.s - 5)[0] ? 1 : -1;
     let [px, pz, py] = at(n.s - 140 * this.dir), ps = n.s - 140 * this.dir;
@@ -30,18 +35,40 @@ class Track {
   mid(x: number) { return this.get(this.z, x); }
   rail(x: number) { return this.get(this.y, x); }
   along(x: number) { return this.get(this.s, x); }
-  /** Platform edge on the side `k` (1 at higher z). */
-  edge(x: number, k: number) { const t = this.mid(x + 0.5) - this.mid(x - 0.5); return this.mid(x) + k * EDGE * Math.hypot(1, t); }
+  /** Platform edge on the side `k` (1 at higher z). In curves it keeps clear of the car ends and middles that swing out. */
+  edge(x: number, k: number) { this.ready(); const t = this.mid(x + 0.5) - this.mid(x - 0.5); return this.mid(x) + k * Math.max(EDGE, this.get(k > 0 ? this.right : this.left, x)) * Math.hypot(1, t); }
+  /** Is the edge set back here? */
+  bent(x: number) { this.ready(); return Math.max(this.get(this.right, x), this.get(this.left, x)) > EDGE + 0.01; }
+  private left = new Float32Array(Track.REACH * 2 + 1); private right = new Float32Array(Track.REACH * 2 + 1);
+  /** The sweep takes a few milliseconds, so it waits until somebody comes near. */
+  ready() { if (this.swept) return; this.swept = true; this.sweep(this.st, this.stop); }
+  private swept = false;
+  /** Work out how far cars reach to both sides when they roll through, and at the doors of a train standing at x = `stop`. */
+  private sweep(st: Station, stop: number) {
+    const R = Track.REACH, q = { x: 0, y: 0, z: 0, a: 0, p: 0 }, cars = /Brown/.test(this.line.route.line) ? 6 : 8, s0 = this.along(stop), doors = [new Map<number, number>(), new Map<number, number>()];
+    const run = (s: number, door: boolean) => {
+      this.line.car(s, q);
+      const c = Math.cos(q.a), n = Math.sin(q.a);
+      for (const u of door ? DOORWAYS : OUTLINE) for (const w of [1.4, -1.4]) {
+        const [x, z] = st.local(q.x + u * c + w * n, q.z - u * n + w * c), i = Math.round(x) + R, o = z - this.mid(x), k = o > 0 ? 1 : 0, a = k ? this.right : this.left;
+        if (i < 0 || i > 2 * R) continue;
+        const d = Math.abs(o) / Math.hypot(1, this.mid(x + 0.5) - this.mid(x - 0.5));
+        if (!door) a[i] = Math.max(a[i], d + 0.05); else doors[k].set(i, Math.min(doors[k].get(i) ?? 9, d + 0.17));
+      }
+    };
+    for (let s = s0 - 84; s <= s0 + 84; s += 0.8) run(s, false);
+    for (let i = 0; i < cars; i++) run(s0 + ((cars - 1) / 2 - i) * PITCH, true);
+    for (const k of [0, 1]) for (const [i, d] of doors[k]) { const a = k ? this.right : this.left; for (const e of [i - 1, i, i + 1]) if (a[e] > d) a[e] = d; }
+  }
 }
-
-const mod = (a: number, n: number) => ((a % n) + n) % n;
 
 export class Station {
   readonly tracks = new Map<number, Track>();
   private c: number; private s: number;
-  constructor(readonly plan: Plan, readonly lines: Line[]) {
+  /** `level` gives the height of the ground in world metres. */
+  constructor(readonly plan: Plan, readonly lines: Line[], private level: (x: number, z: number) => number) {
     this.c = Math.cos(plan.a); this.s = Math.sin(plan.a);
-    for (const p of plan.plats) for (const r of [p.lo, p.hi]) if (r !== undefined) this.tracks.set(r, new Track(this, lines[r]));
+    for (const p of plan.plats) for (const r of [p.lo, p.hi]) if (r !== undefined) this.tracks.set(r, new Track(this, lines[r], p.stop ?? (p.from + p.to) / 2));
   }
 
   local(x: number, z: number): [number, number] { const dx = x - this.plan.x, dz = z - this.plan.z; return [dx * this.c - dz * this.s, dx * this.s + dz * this.c]; }
@@ -80,11 +107,30 @@ export class Station {
   private depth(p: Plat, x0: number, x1: number) { let w = 99; for (let x = x0; x <= x1; x += 0.5) { const [a, b] = this.span(p, x); w = Math.min(w, b - a); } return w; }
 
   // --------------------------------------------------------------- shell --
-  /** Platforms, stairs, canopies and the station house: everything that is seen from a distance. */
-  shell(): Built {
+  /** Platforms, stairs, canopies and the station house: everything that is seen from a distance. What stops people and
+   *  carries them is kept for `detail`. */
+  shell(): Built { this.work(Infinity, true); const b = this.made!; this.made = this.job = null; return b; }
+
+  private job: Generator<boolean, Built> | null = null;
+  private made: Built | null = null;
+  /** Get on with the shell for about `ms`, so that it is ready before anybody sees it. The station house has to wait for the `ground` around it. */
+  work(ms: number, ground: boolean) {
+    const t0 = performance.now();
+    if (!this.job) { this.job = this.steps(); this.stuck = false; }
+    while (!this.made && (ground || !this.stuck)) {
+      const r = this.job.next();
+      if (r.done) this.made = r.value; else this.stuck = r.value;
+      if (performance.now() - t0 > ms) return;
+    }
+  }
+  private stuck = false;
+
+  /** The shell, piece by piece. Gives true when the next piece needs the ground. */
+  private *steps(): Generator<boolean, Built> {
     const { plan } = this, B = new Kit(plan.x, plan.z, plan.a), S = new Sheet(1024, 1024), G = plan.floor;
-    const pads: Room[] = [];
-    this.house(B, S, G);
+    for (const t of this.tracks.values()) { t.ready(); yield false; }
+    this.cells(S);
+    yield false;
     plan.stairs.forEach((st) => {
       const p = plan.plats[st.to], P = (h: number, x: number, z: number) => G + (this.height(p, x, z) - G) * h, top = st.up[st.up.length - 1];
       for (const f of st.up) B.flight(f[0], P(f[2], top[3], top[4]), f[1], f[3], f[5] === 1 ? this.height(p, f[3], f[4]) : P(f[5], top[3], top[4]), f[4], f[6], { cover: st.cover, moving: st.moving });
@@ -97,20 +143,70 @@ export class Station {
         if (y - G > 1) for (const x of [x0 + 0.12, x1 - 0.12]) for (const z of [z0 + 0.12, z1 - 0.12]) { B.draw.box(x, (G + y) / 2 - 0.15, z, 0.14, y - G - 0.3, 0.14, BEAM, 0, 'tb'); B.post(x, z, 0.09, G, y - 0.3); }
       }
     });
-    plan.plats.forEach((p, i) => { this.platform(B, p); this.canopy(B, p); this.names(B, S, p, i); });
+    yield false;
+    for (const [i, p] of plan.plats.entries()) { this.platform(B, p); yield false; this.canopy(B, p); yield false; this.names(B, S, p, i); yield false; }
     B.guard();
+    yield true;
+    this.house(B, S, G);
+    yield false;
+    this.hard = { solids: B.solids, floors: B.floors };
     // Light on the platforms at night.
     const zs = plan.plats.flatMap((p) => [-40, 0, 40].flatMap((x) => this.span(p, Math.max(p.from, Math.min(p.to, x))))), z0 = Math.min(...zs), z1 = Math.max(...zs), from = Math.min(...plan.plats.map((p) => p.from)), to = Math.max(...plan.plats.map((p) => p.to)), y = this.height(plan.plats[0], 0, 0), [rx, rz] = this.world((from + to) / 2, (z0 + z1) / 2);
-    pads.push({ x: rx, z: rz, a: plan.a, hx: (to - from) / 2 + 1, hz: (z1 - z0) / 2 + 0.5, y0: y - 1.6, y1: y + 4.4, color: 0xffe6bd, level: 0, keep: 1 });
-    const h = plan.house.box, [hx, hz] = this.world((h[0] + h[1]) / 2, (h[2] + h[3]) / 2);
-    pads.push({ x: hx, z: hz, a: plan.a, hx: (h[1] - h[0]) / 2, hz: (h[3] - h[2]) / 2, y0: G - 0.3, y1: G + 3.7, color: 0xffeed2, level: 0.3, keep: plan.house.hall ? 0.9 : 0.55 });
-    return B.built({ extra: B.meshes(S), rooms: pads, update: () => { const n = U.uNight.value; pads[0].level = 0.62 * n; pads[1].level = 0.22 + 0.42 * n; } });
+    const h = plan.house.box, [hx, hz] = this.world((h[0] + h[1]) / 2, (h[2] + h[3]) / 2), pads: Room[] = [
+      { x: rx, z: rz, a: plan.a, hx: (to - from) / 2 + 1, hz: (z1 - z0) / 2 + 0.5, y0: y - 1.6, y1: y + 4.4, color: 0xffe6bd, level: 0, keep: 1 },
+      // Just inside the glass: panes on the very edge would flicker between lit and dark.
+      { x: hx, z: hz, a: plan.a, hx: (h[1] - h[0]) / 2 - 0.06, hz: (h[3] - h[2]) / 2 - 0.06, y0: G - 0.3, y1: G + 3.7, color: 0xffeed2, level: 0.3, keep: plan.house.hall ? 0.9 : 0.55 },
+    ];
+    const extra = B.meshes(S), root = B.group(...extra);
+    return { root, rooms: pads, update: (_, d) => { const n = U.uNight.value; pads[0].level = 0.62 * n; pads[1].level = 0.22 + 0.42 * n; for (const m of extra) m.visible = d < 260; } };
+  }
+  private hard: Pick<Kit, 'solids' | 'floors'> | null = null;
+
+  /** Floors, walls and everything small, for when the player is close. */
+  detail(g: Game, clock: () => number): Built {
+    if (!this.hard) this.shell();
+    const { plan } = this, B = new Kit(plan.x, plan.z, plan.a), G = plan.floor, hard = this.hard!, H = plan.house, f = H.face, [x0, x1, z0, z1] = H.box, fx = f > 0 ? x1 : x0, bx = f > 0 ? x0 : x1, zc = (z0 + z1) / 2, color = this.lines[[...this.tracks.keys()][0]].route.color;
+    const warm = plan.plats.map((p) => new Warm(this, p)), boards = new Boards(this, this.lines), P = g.player;
+    plan.plats.forEach((p) => furnish(B, this, p));
+    for (const w of warm) w.build(B);
+    // Station house: gates, machines, and at Belmont a booth.
+    for (const q of plan.gates ?? []) fareGates(B, q, G);
+    const across = plan.gates?.length === 1 ? plan.gates[0].a[0] : null, m = plan.machines ?? (across !== null ? [[(fx + across) / 2, z0 + 0.42, 0, 1], [(fx + across) / 2, z1 - 0.42, 0, -1]] : [[bx + f * 0.42, zc - 1.2, f, 0], [bx + f * 0.42, zc + 1.2, f, 0]]);
+    for (const [x, z, dx, dz] of m) fareMachine(B, x, z, dx, dz, G, new THREE.Color(color).getHex());
+    if (plan.booth) booth(B, plan.booth, G, new THREE.Color(color).getHex());
+    // Minutes to the next trains, hung by the stairs.
+    plan.plats.forEach((p, i) => this.gantry(B, p, i, 6.4, (x, y, z) => { boards.sheet.hang(boards.cells[i], x + 0.06, y, z, 1, 0, 2.3, 0.434); boards.sheet.hang(boards.cells[i], x - 0.06, y, z, -1, 0, 2.3, 0.434); B.draw.box(x, y, z, 0.1, 0.5, 2.4, 0x14181a); }));
+    boards.mesh = boards.sheet.mesh(1);
+    const heat = heatMesh(warm, 0, 0, 0), left = warm.map(() => 0), lamp: Room[] = warm.map((w) => { const [a, b, c, d] = w.box, [x, z] = this.world((a + b) / 2, (c + d) / 2); return { x, z, a: plan.a, hx: (b - a) / 2 + 0.1, hz: (d - c) / 2 + 0.25, y0: w.y - 0.1, y1: w.y + 2.4, color: 0xffa55c, level: 0.4, keep: 0.92 }; });
+    const extra = [...B.meshes(), boards.mesh, ...heat], root = B.group(...extra);
+    root.children[0].castShadow = false;
+    B.floors.tri.push(...hard.floors.tri);
+    let side = 0;
+    return {
+      root, floors: B.floors,
+      solids: { prisms: [...hard.solids.prisms, ...B.solids.prisms], segs: [...hard.solids.segs, ...B.solids.segs], posts: [...hard.solids.posts, ...B.solids.posts] },
+      update: (dt) => {
+        boards.update(dt, clock());
+        const [lx, lz] = this.local(P.x, P.z), up = P.y;
+        warm.forEach((w, i) => {
+          if (left[i] > 0 && (left[i] -= dt) <= 0) { heat[i].visible = false; g.rooms.remove(lamp[i]); }
+          const [x, y, z] = w.button, d = Math.hypot(lx - x, lz - z);
+          if (left[i] <= 0 && d < 1.7 && Math.abs(up + 1.2 - y) < 1 && !g.act && g.garage.walking) g.prompts.offer({ label: 'Turn on the heat', dist: d, act: () => { left[i] = 60; heat[i].visible = true; g.rooms.add(lamp[i]); audio.play('click'); audio.hiss(900, 0.6, 0.03, 1.4, 0.1, 0.4); g.hud.say('Heat for one minute. Everyone stands closer than usual.'); } });
+        });
+        // A beep for whoever walks through a gate.
+        let now = 0;
+        for (const [i, q] of (plan.gates ?? []).entries()) { const along = q.a[1] === q.b[1], l = along ? lx : lz, d = along ? lz - q.a[1] : lx - q.a[0]; if (Math.abs(l - q.mid) < q.n * 0.63 && Math.abs(d) < 0.6 && Math.abs(up - G) < 1) now = (i + 1) * (d > 0 ? 1 : -1); }
+        if (now && side === -now && g.garage.walking) { audio.tone(1568, 0.05, 0.09); audio.tone(2093, 0.05, 0.14, 'sine', 0.1); }
+        side = now;
+      },
+      dispose: () => g.rooms.remove(...lamp),
+    };
   }
 
   private platform(B: Kit, p: Plat) {
     const plank = this.plan.deck === 'plank', col = plank ? PLANK : CONCRETE, code = plank ? M.BOARDS : M.CONCRETE, TH = 0.4, h = (x: number, z: number) => this.height(p, x, z), holes = p.holes ?? [];
     const cuts = new Set<number>([p.from, p.to]);
-    for (let x = Math.ceil(p.from / 6) * 6; x < p.to; x += 6) cuts.add(x);
+    for (let x = Math.ceil(p.from / 2) * 2; x < p.to; x += 2) if (x % 6 === 0 || [p.lo, p.hi].some((r) => r !== undefined && this.tracks.get(r)!.bent(x))) cuts.add(x);
     for (const q of holes) { cuts.add(q[0]); cuts.add(q[1]); }
     for (const [x] of p.back ?? []) if (x > p.from && x < p.to) cuts.add(x);
     const X = [...cuts].sort((a, b) => a - b).filter((x, i, l) => !i || x - l[i - 1] > 0.02);
@@ -156,7 +252,7 @@ export class Station {
     B.floors.quad(B.world(a[0], a[1], a[2]), B.world(b[0], b[1], b[2]), B.world(c[0], c[1], c[2]), B.world(d[0], d[1], d[2]), th, 43);
     // Joists on a leg here and there carry the platform.
     const x = (xa + xb) / 2, z = (a0 + a1 + b0 + b1) / 4;
-    if (xb - xa > 3 && Math.min(a1 - a0, b1 - b0) > 1.2) B.draw.box(x, h(x, z) - th - 0.13, z, 0.22, 0.26, Math.min(a1 - a0, b1 - b0) - 0.1, 0x6f675a, 0, 't');
+    if (xb - xa > 3 && Math.min(a1 - a0, b1 - b0) > 1.2) B.fine(() => B.draw.box(x, h(x, z) - th - 0.13, z, 0.22, 0.26, Math.min(a1 - a0, b1 - b0) - 0.1, 0x6f675a, 0, 't'));
   }
 
   /** Lines along which the canopy stands: one behind a side platform, two in the middle of an island. */
@@ -180,16 +276,17 @@ export class Station {
           B.floors.quad(q[0], q[1], q[2], q[3], 0.12);
         }
         const x = x0 + step * (i + 0.5), M2 = line(x), mid = island ? M2[1] : [(M2[0][0] + M2[1][0]) / 2, (M2[0][1] + M2[1][1]) / 2, (M2[0][2] + M2[1][2]) / 2];
-        for (const dz of island ? [-1.5, 1.5] : [0]) { const y = island ? mid[1] + 0.36 * (Math.abs(dz) / (Math.abs(M2[2][2] - M2[1][2]) || 1)) : mid[1]; D.box(x, y - 0.1, mid[2] + dz, 1.5, 0.06, 0.16, 0xf6efdd, M.LAMP, 't'); }
+        B.fine(() => { for (const dz of island ? [-1.5, 1.5] : [0]) { const y = island ? mid[1] + 0.36 * (Math.abs(dz) / (Math.abs(M2[2][2] - M2[1][2]) || 1)) : mid[1]; D.box(x, y - 0.1, mid[2] + dz, 1.5, 0.06, 0.16, 0xf6efdd, M.LAMP, 't'); } });
       }
       for (let i = 0; i <= n; i++) {
         let x = Math.min(x1 - 0.3, Math.max(x0 + 0.3, x0 + step * i));
         const L = line(x), c = this.columns(p, x);
-        for (let j = 0; j + 1 < L.length; j++) D.beam([x, L[j][1] - 0.13, L[j][2]], [x, L[j + 1][1] - 0.13, L[j + 1][2]], 0.16, BEAM);
+        B.fine(() => { for (let j = 0; j + 1 < L.length; j++) D.beam([x, L[j][1] - 0.13, L[j][2]], [x, L[j + 1][1] - 0.13, L[j + 1][2]], 0.16, BEAM); });
         for (const z of c) {
           if (!free(x, z)) { const alt = [1.2, -1.2, 2, -2].find((d) => free(x + d, z)); if (alt === undefined) continue; D.beam([x, this.height(p, x, z) + 2.98, z], [x + alt, this.height(p, x, z) + 2.98, z], 0.14, BEAM); x += alt; }
           const y = this.height(p, x, z);
-          D.box(x, y + 1.5, z, 0.17, 3.0, 0.05, BEAM, 0, 'tb'); D.box(x, y + 1.5, z, 0.05, 3.0, 0.17, BEAM, 0, 'tb'); D.box(x, y + 0.09, z, 0.3, 0.18, 0.3, 0x59635f, 0, 'b');
+          D.box(x, y + 1.5, z, 0.17, 3.0, 0.05, BEAM, 0, 'tb');
+          B.fine(() => { D.box(x, y + 1.5, z, 0.05, 3.0, 0.17, BEAM, 0, 'tb'); D.box(x, y + 0.09, z, 0.3, 0.18, 0.3, 0x59635f, 0, 'b'); });
           B.post(x, z, 0.12, y, y + 3);
         }
       }
@@ -200,15 +297,21 @@ export class Station {
   private names(B: Kit, S: Sheet, p: Plat, i: number) {
     const name = this.cells(S).name, D = B.draw, island = p.lo !== undefined && p.hi !== undefined;
     const under = (x: number) => p.roofs.some(([a, b]) => x > a + 1 && x < b - 1);
-    for (let k = 0, x = p.from + 9; x < p.to - 6; x += 15, k++) {
+    const box = shelterAt(p), names = () => { for (let k = 0, x = p.from + 9; x < p.to - 6; x += 15, k++) {
+      if (Math.abs(x - box) < 3.4) continue;
       const c = this.columns(p, x), y = this.height(p, x, c[0]), roof = under(x);
       if (B.mouths.some((m) => x > m[0] - 1.6 && x < m[1] + 1.6 && c.some((z) => z > m[2] - 0.4 && z < m[3] + 0.4))) continue;
-      const put = (z: number, dz: number) => { if (p.holes?.some((h) => x > h[0] - 1.2 && x < h[1] + 1.2) && roof) { /* over the rail beside a stair */ } S.hang(name, x, y + 2.3, z, 0, dz, 2.1, 0.44, !island); if (!roof || island) for (const e of [-0.85, 0.85]) D.beam([x + e, y, z - dz * 0.03], [x + e, y + (roof ? 3.05 : 2.55), z - dz * 0.03], 0.06, BEAM); else D.beam([x, y + 2.5, z - dz * 0.03], [x, y + 3.0, z - dz * 0.03], 0.06, BEAM); };
+      const put = (z: number, dz: number) => { S.hang(name, x, y + 2.44, z, 0, dz, 2.1, 0.44, !island); if (!roof || island) for (const e of [-0.85, 0.85]) D.beam([x + e, y, z - dz * 0.03], [x + e, y + (roof ? 3.05 : 2.69), z - dz * 0.03], 0.06, BEAM); else D.beam([x, y + 2.64, z - dz * 0.03], [x, y + 3.0, z - dz * 0.03], 0.06, BEAM); };
       if (island) { put(c[0] - 0.12, -1); put(c[1] + 0.12, 1); } else put(c[0] + (p.lo !== undefined ? -0.14 : 0.14), p.lo !== undefined ? -1 : 1);
-    }
+    } };
+    B.fine(names);
+    const at = mapSpot(this, p), map = this.cells(S).map;
+    if (at) { S.hang(map, at.x, at.y, at.z - at.s * 0.04, 0, -(at.s || 1), 1.08, 1.22); if (!at.s) S.hang(map, at.x, at.y, at.z + 0.04, 0, 1, 1.08, 1.22); }
+    const [bx, by, bz] = new Warm(this, p).button;
+    S.hang(this.cells(S).heat!, bx - 0.05, by + 0.28, bz, -1, 0, 0.42, 0.1);
     // Lamp posts where there is no canopy.
     for (let x = p.from + 4; x < p.to - 2; x += 11) {
-      if (under(x) || p.roofs.some(([a, b]) => x > a - 2 && x < b + 2)) continue;
+      if (under(x) || p.roofs.some(([a, b]) => x > a - 2 && x < b + 2) || Math.abs(x - box) < 2.6) continue;
       const [a, b] = this.span(p, x), z = island ? (a + b) / 2 : p.lo !== undefined ? Math.min(b - 0.3, a + 4) : Math.max(a + 0.3, b - 4), y = this.height(p, x, z);
       if (p.holes?.some((h) => x > h[0] - 0.5 && x < h[1] + 0.5 && z > h[2] - 0.4 && z < h[3] + 0.4) || B.mouths.some((m) => x > m[0] - 0.4 && x < m[1] + 0.4 && z > m[2] - 0.4 && z < m[3] + 0.4)) continue;
       D.cyl(x, z, y, y + 3.7, 0.07, 0.05, 6, IRON, 0, false); B.post(x, z, 0.08, y, y + 3.7);
@@ -218,14 +321,18 @@ export class Station {
   }
 
   /** Hanging direction boards by the stairs. */
-  private boards(B: Kit, S: Sheet, p: Plat, i: number) {
-    const { way } = this.cells(S), [plus, minus] = way[i], tops = this.plan.stairs.filter((q) => q.to === i && q.up[q.up.length - 1][5] === 1).map((q) => q.up[q.up.length - 1]);
-    for (const t of tops) {
-      const d = Math.abs(t[3] - t[0]) > 0.1 ? Math.sign(t[3] - t[0]) : 1, x = t[3] + d * 2.6, [a, b] = this.span(p, Math.max(p.from, Math.min(p.to, x))), z = p.lo !== undefined && p.hi !== undefined ? (a + b) / 2 : p.lo !== undefined ? a + 1.75 : b - 1.75, y = this.height(p, x, z);
-      S.hang(minus, x + 0.04, y + 2.62, z, 1, 0, 2.3, 0.42); S.hang(plus, x - 0.04, y + 2.62, z, -1, 0, 2.3, 0.42);
-      const roof = p.roofs.some(([m, n]) => x > m && x < n);
+  private boards(B: Kit, S: Sheet, p: Plat, i: number) { const [plus, minus] = this.cells(S).way[i]; this.gantry(B, p, i, 2.6, (x, y, z) => { S.hang(minus, x + 0.04, y, z, 1, 0, 2.3, 0.42); S.hang(plus, x - 0.04, y, z, -1, 0, 2.3, 0.42); }); }
+
+  /** Hang something over the walkway `off` metres past the top of each stair, from the canopy or from a frame of its own. */
+  private gantry(B: Kit, p: Plat, i: number, off: number, put: (x: number, y: number, z: number) => void) {
+    const seen: number[] = [];
+    for (const q of this.plan.stairs) if (q.to === i && q.up[q.up.length - 1][5] === 1) {
+      const t = q.up[q.up.length - 1], d = Math.abs(t[3] - t[0]) > 0.1 ? Math.sign(t[3] - t[0]) : 1, x = Math.max(p.from + 1, Math.min(p.to - 1, t[3] + d * off)), [a, b] = this.span(p, x), z = p.lo !== undefined && p.hi !== undefined ? (a + b) / 2 : p.lo !== undefined ? a + 1.75 : b - 1.75, y = this.height(p, x, z), roof = p.roofs.some(([m, n]) => x > m && x < n);
+      if (seen.some((v) => Math.abs(v - x) < 9)) continue;
+      seen.push(x);
+      put(x, y + 2.62, z);
       for (const e of [-0.95, 0.95]) B.draw.beam([x, y + 2.8, z + e], [x, y + (roof ? 3.2 : 2.85), z + e], 0.05, BEAM);
-      if (!roof) { B.draw.beam([x, y + 2.86, z - 1.2], [x, y + 2.86, z + 1.2], 0.08, BEAM); for (const e of [-1.2, 1.2]) { B.draw.beam([x, y, z + e], [x, y + 2.86, z + e], 0.08, BEAM); B.post(x, z + e, 0.06, y, y + 2.8); } }
+      if (!roof) { B.draw.beam([x, y + 2.88, z - 1.2], [x, y + 2.88, z + 1.2], 0.08, BEAM); for (const e of [-1.2, 1.2]) { B.draw.beam([x, y, z + e], [x, y + 2.88, z + e], 0.08, BEAM); B.post(x, z + e, 0.06, y, y + 2.8); } }
     }
   }
 
@@ -268,17 +375,23 @@ export class Station {
     c.save(); c.beginPath(); c.rect(4, 36, w - 8, h - 40); c.clip();
     for (const l of [this.lines[0], this.lines[2], this.lines[4]]) { c.strokeStyle = l.route.color; c.lineWidth = 7; c.lineJoin = 'round'; c.beginPath(); for (let s = 0; s < l.length; s += 40) { l.at(s, p); c.lineTo(X(p.x) + (l.index === 2 ? 5 : 0), Z(p.z)); } c.stroke(); }
     c.restore();
-    for (const l of [this.lines[0], this.lines[2], this.lines[4]]) for (const q of l.halts) { l.at(q.s, p); const me = q.id === this.plan.id, x = X(p.x) + (l.index === 2 ? 5 : 0), y = Z(p.z); c.beginPath(); c.arc(x, y, me ? 9 : 5, 0, 7); c.fillStyle = me ? '#e4002b' : '#fff'; c.fill(); c.lineWidth = 2.4; c.strokeStyle = '#17252f'; c.stroke(); if (l.index === 2 && (q.name === 'Belmont' || q.name === 'Fullerton')) continue; c.textBaseline = 'middle'; fit(c, q.name, x + (me ? 14 : 10), y + 1, 90, me ? 20 : 15, '#17252f', me ? 800 : 650, 'left'); }
+    for (const l of [this.lines[0], this.lines[2], this.lines[4]]) for (const q of l.halts) { l.at(q.s, p); const me = q.id === this.plan.id, x = X(p.x) + (l.index === 2 ? 5 : 0), y = Z(p.z); c.beginPath(); c.arc(x, y, me ? 9 : 5, 0, 7); c.fillStyle = me ? '#e4002b' : '#fff'; c.fill(); c.lineWidth = 2.4; c.strokeStyle = '#17252f'; c.stroke(); if (l.index === 2 && (q.name === 'Belmont' || q.name === 'Fullerton')) continue; c.save(); c.translate(x, y); if (q.id === 'paulina' || q.id === 'southport') { c.translate(0, -7); c.rotate(-0.75); } /* these lie side by side */ fit(c, q.name, me ? 14 : 10, 1, 90, me ? 20 : 15, '#17252f', me ? 800 : 650, 'left'); c.restore(); }
     c.strokeStyle = '#17252f'; c.lineWidth = 3; c.strokeRect(1.5, 1.5, w - 3, h - 3);
   }
 
   // --------------------------------------------------------------- house --
+  /** Steps up to the street doors where the pavement lies lower than the floor inside. */
+  private stoop(B: Kit, fx: number, f: number, zc: number, half: number, G: number) {
+    const h = G - this.level(...this.world(fx + f * 1.6, zc)), n = h < 0.2 ? 0 : Math.ceil(h / 0.19) - 1;
+    for (let k = 1; k <= n; k++) { const a = fx + f * (0.1 + 0.36 * (k - 1)), b = fx + f * (0.12 + 0.36 * k); B.floor(Math.min(a, b), zc - half, Math.max(a, b), zc + half, G - (h * k) / (n + 1), 0xb9b4a8, M.CONCRETE, 0.5); }
+  }
+
   private house(B: Kit, S: Sheet, G: number) {
     const { plan } = this, H = plan.house, [x0, x1, z0, z1] = H.box, D = B.draw, f = H.face, fx = f > 0 ? x1 : x0, bx = f > 0 ? x0 : x1, W = z1 - z0, zc = (z0 + z1) / 2, h = 3.45, T = 0.24, art = this.cells(S);
-    const look = { brick: [0x9a5c49, M.BRICK, 0xcfc6b4], old: [0x8d4637, M.BRICK, 0xe4dcc8], cream: [0xd8cbb0, M.STONE, 0xf0e7d2], glass: [0x8b9694, M.CONCRETE, 0x5d6b68], kiosk: [0x9a5c49, M.BRICK, 0xcfc6b4] }[H.look] as [number, number, number];
+    const look = { brick: [0x9a5c49, M.BRICK, 0xcfc6b4], old: [0x8d4637, M.BRICK, 0xe4dcc8], cream: [0xd8cbb0, M.STONE, 0xf0e7d2], glass: [0x8b9694, M.CONCRETE, 0x5d6b68] }[H.look] as [number, number, number];
     const [wall, code, trim] = look, sill = H.look === 'glass' ? 0.35 : 0.95;
     // Floor and paving.
-    for (const [a, b, c, d] of [H.box, ...plan.yard]) { B.floor(a - 0.02, c - 0.02, b + 0.02, d + 0.02, G, H.box === undefined ? CONCRETE : 0xb6b1a6, M.TILE, 0.55); }
+    for (const [a, b, c, d] of [H.box, ...plan.yard]) { B.floor(a - 0.02, c - 0.02, b + 0.02, d + 0.02, G, 0xb6b1a6, M.TILE, 0.55); }
     // Front: two doorways in the middle, windows beside them.
     const dw = Math.min(1.7, W / 4), gap = 0.36, doors: Gap[] = [[W / 2 - gap / 2 - dw, W / 2 - gap / 2, 0, 2.45], [W / 2 + gap / 2, W / 2 + gap / 2 + dw, 0, 2.45]], gaps: Gap[] = [...doors];
     const room = W / 2 - gap / 2 - dw - 0.45, n = Math.floor(room / 1.5);
@@ -298,8 +411,8 @@ export class Station {
     side(x0, z0, x1, z0, H.lo ?? [], x0); side(x0, z1, x1, z1, H.hi ?? [], x0);
     // Base course, cornice and roof.
     const o = 0.14;
-    for (const [m, q, p, r] of [[x0, x1, z0, z0], [x0, x1, z1, z1], [bx, bx, z0, z1]] as const) D.box((m + q) / 2, G + h - 0.12, (p + r) / 2, q - m + T + o, 0.26, r - p + T + o, trim, H.look === 'glass' ? 0 : M.STONE);
-    D.box(fx, G + h - 0.12, zc, T + o, 0.26, W + T + o, trim, H.look === 'glass' ? 0 : M.STONE);
+    B.fine(() => { for (const [m, q, p, r] of [[x0, x1, z0, z0], [x0, x1, z1, z1], [bx, bx, z0, z1]] as const) D.box((m + q) / 2, G + h - 0.12, (p + r) / 2, q - m + T + o, 0.26, r - p + T + o, trim, H.look === 'glass' ? 0 : M.STONE);
+    D.box(fx, G + h - 0.12, zc, T + o, 0.26, W + T + o, trim, H.look === 'glass' ? 0 : M.STONE); });
     if (!H.hall) {
       D.box((x0 + x1) / 2 + f * 0.35, G + h + 0.09, zc, x1 - x0 + 1.1, 0.16, W + 0.5, 0x8d8a82, M.CONCRETE);
       const q = [[x0 - 0.2, z0 - 0.25], [x1 + 0.2, z0 - 0.25], [x1 + 0.2, z1 + 0.25], [x0 - 0.2, z1 + 0.25]].map(([a, b]) => B.world(a, G + h + 0.17, b));
@@ -308,8 +421,11 @@ export class Station {
       for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) D.box(x0 + ((x1 - x0) * (i + 0.5)) / nx, G + h - 0.03, z0 + (W * (j + 0.5)) / nz, 1.2, 0.05, 0.18, 0xfff4de, M.LIT, 't');
     }
     // Name over the doors, blade signs that can be read along the pavement, line maps inside.
-    const nw = Math.min(W - 0.5, 5.2);
-    S.hang(art.front, fx + f * (T / 2 + 0.05), G + h - 0.55, zc, f, 0, nw, nw * 0.147);
+    const nw = Math.min(W - 0.4, 6.1);
+    D.box(fx + f * (T / 2 + 0.07), G + h - 0.52, zc, 0.16, nw * 0.147 + 0.08, nw + 0.08, trim);
+    S.hang(art.front, fx + f * (T / 2 + 0.165), G + h - 0.52, zc, f, 0, nw, nw * 0.147);
+    this.stoop(B, fx, f, zc, dw + gap / 2 + 0.6, G);
+    if (H.hall) for (let x = x0 + 3.2; x < x1 - 1.5; x += 5.4) for (const z of [zc - 3.4, zc + 3.4]) if (!plan.stairs.some((s) => s.up.some((q) => x > Math.min(q[0], q[3]) - 1.2 && x < Math.max(q[0], q[3]) + 1.2 && Math.abs(z - q[1]) < 1.8))) { D.box(x, G + 3.32, z, 1.7, 0.07, 0.2, 0xfff4de, M.LIT); for (const e of [-0.6, 0.6]) D.beam([x + e, G + 3.35, z], [x + e, G + 5.6, z], 0.025, IRON); }
     for (const e of [1, -1]) { const z = zc + e * (W / 2 - 0.1), x = fx + f * 0.85; D.beam([fx, G + 3.1, z], [x + f * 0.5, G + 3.1, z], 0.06, BEAM); S.hang(art.blade, x, G + 2.64, z, 0, 1, 0.86, 0.86, true); }
     S.hang(art.map, bx + f * (T / 2 + 0.04), G + 1.55, zc + (H.back?.length ? (H.back.length > 1 ? 0 : W / 2 - 0.9) : W / 4), f, 0, 1.15, 1.3);
     // A board over the foot of every stair.
@@ -321,7 +437,6 @@ export class Station {
       if (a[2] === 0) for (const e of [1, -1]) { const p = [x + dz * w * e, z + dx * w * e]; D.beam([p[0], G, p[1]], [p[0], y + 0.3, p[1]], 0.08, BEAM); D.beam([x, y + 0.3, z], [p[0], y + 0.3, p[1]], 0.08, BEAM); B.post(p[0], p[1], 0.06, G, y); }
       if (st.moving && art.escalator) { S.hang(art.escalator, a[0] - dx * 0.5, G + 1.05, a[1] + 0.62, -dx, 0, 0.62, 0.13, true); D.beam([a[0] - dx * 0.5, G, a[1] + 0.62], [a[0] - dx * 0.5, G + 0.98, a[1] + 0.62], 0.05, IRON); }
     }
-    void mod;
   }
 }
 
@@ -340,4 +455,3 @@ export function clearStation(g: Game, st: Station) {
   for (const b of boxes) W.clearing(ground(st, [b[0] - 0.6, b[1] + 0.6, b[2] - 0.6, b[3] + 0.6]), { trees: true, furniture: plan.house.hall ? false : true, cars: true });
 }
 
-export type { THREE };

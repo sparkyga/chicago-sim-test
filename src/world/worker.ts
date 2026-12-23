@@ -3,13 +3,13 @@ import { loadPack } from './format';
 import { HeightGrid, buildGround } from './build/ground';
 import { buildFar } from './build/buildings';
 import { buildFacades } from './build/facades';
-import { buildProps } from './build/props';
+import { buildProps, P } from './build/props';
 import { buildCars, buildTrees } from './build/plants';
 import { buildDecks } from './decks';
 
 /** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors. */
 export interface Clearing { ring: Float32Array; what: number }
-export interface NearJob { id: number; type: 'near'; url: string; size: number; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][] }
+export interface NearJob { id: number; type: 'near'; url: string; size: number; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[] }
 export interface FarJob { id: number; type: 'far'; url: string }
 export type Job = NearJob | FarJob;
 
@@ -69,6 +69,21 @@ function cutDown(a: Record<string, any>, cuts: number[][], size: number) {
   }
 }
 
+/** Give rails that run along a path its heights, or move them sideways, and clear the ground beside rails that lie on it. */
+function regrade(a: Record<string, any>, grades: NonNullable<NearJob['grade']>, size: number) {
+  const near = (path: number[][], x: number, z: number, r: number) => { let b: number[] | null = null, d = r; for (const q of path) { const e = Math.hypot(q[0] - x, q[1] - z); if (e < d) { d = e; b = q; } } return { q: b, d }; };
+  const was = new HeightGrid(a.hgt.slice()), now = new HeightGrid(a.hgt), k0 = size / 65535;
+  for (const { path, under } of grades) {
+    for (let i = 0; i < (a.tz?.length ?? 0); i++) {
+      const { q } = a.tz[i] > under * 100 ? { q: null } : near(path, size / 2 + a.txy[i * 2] * 0.01, size / 2 + a.txy[i * 2 + 1] * 0.01, 1.6);
+      if (q && q[2] === q[2]) { a.tz[i] = Math.round(q[2] * 100); a.tf[i] = (a.tf[i] & ~1) | q[3]; }
+      if (q?.[4] !== undefined) { a.txy[i * 2] += Math.round(q[4] * 100); a.txy[i * 2 + 1] += Math.round(q[5] * 100); }
+    }
+    if (path[0][2] === path[0][2]) for (let k = 0; k < a.hgt.length; k++) { const { q, d } = near(path, (k % 129) * 2, Math.floor(k / 129) * 2, 3.1); if (q && !q[3]) { const y = Math.round((q[2] - 0.3) * 100); a.hgt[k] = d < 1.7 ? y : Math.min(a.hgt[k], y); } }
+  }
+  for (let i = 0; i < (a.pt?.length ?? 0); i++) if (a.pt[i] === P.COLUMN) { const x = a.px[i] * k0, z = a.py[i] * k0; a.pv[i] = Math.min(255, a.pv[i] + Math.round((was.at(x, z) - now.at(x, z)) * 10)); } // legs still reach the girders
+}
+
 self.onmessage = async (e: MessageEvent<Job>) => {
   const j = e.data;
   try {
@@ -77,6 +92,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
     if (j.type === 'near') {
       if (j.clear?.length) { clear(a, j.clear, j.size); clearDecks(a, j.clear, j.size); }
       if (j.cut?.length) cutDown(a, j.cut, j.size);
+      if (j.grade?.length) regrade(a, j.grade, j.size);
       const t0 = performance.now(), H = new HeightGrid(a.hgt as Int16Array), posts: number[] = [];
       const ground = buildGround(p, j.size), facades = a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts);
       const trees = buildTrees(p, j.size, H, posts), cars = buildCars(p, j.size, H), decks = buildDecks(p, j.size);
