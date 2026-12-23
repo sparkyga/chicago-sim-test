@@ -13,7 +13,7 @@ export const QUESTS: Quest[] = [
   { id: 'lride', name: 'Catch the L', what: 'Ride a train from one station to another.', xp: 200, x: -307, z: -3057 },
   { id: 'zoo', name: 'Roll call', what: 'Say hello to ten kinds of animals at Lincoln Park Zoo.', xp: 300, x: 1347, z: -200 },
   { id: 'hotdog', name: 'Order like a local', what: 'Get a hot dog at The Wieners Circle. Mind the toppings.', xp: 150, x: 509, z: -1128 },
-  { id: 'trail606', name: 'End to end', what: 'Walk or ride The 606 from Western Avenue to Walsh Park.', xp: 300, x: -3060, z: 470 },
+  { id: 'trail606', name: 'End to end', what: 'Walk or ride The 606 from Western Avenue to Walsh Park.', xp: 300, x: -3096, z: 674 },
   { id: 'movie', name: 'Night at the movies', what: 'Take a seat at the Music Box Theatre and wait for the organ.', xp: 150, x: -1135, z: -3309 },
   { id: 'dibs', name: 'Dibs', what: 'A lawn chair blew away from a parking spot in Lakeview. Put it back.', xp: 150, x: -1010, z: -2690 },
   { id: 'buoys', name: 'Harbor slalom', what: 'Take a boat through the buoys off Belmont Harbor.', xp: 250, x: 1330, z: -2440 },

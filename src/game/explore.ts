@@ -45,7 +45,7 @@ export class Explore {
     // Neighborhood. A border has to stay crossed for a second.
     const a = this.areaAt(x, z);
     if (a !== this.maybe) { this.maybe = a; this.since = this.area ? 0 : 9; }
-    if (a !== this.area && this.since > 1.1) {
+    if ((a !== this.area || (high < 150 && !d.hoods.includes(a))) && this.since > 1.1) { // seen from high up it does not count yet
       this.area = a;
       const hood = this.atlas.hoods.some((h) => h.name === a), fresh = !d.hoods.includes(a);
       if (fresh && high < 150) {

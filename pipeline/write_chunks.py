@@ -17,7 +17,7 @@ import numpy as np
 import shapely
 from binfmt import pack
 from scipy import ndimage as ndi
-from common import CHUNK, CX0, CY1, LAT0, LON0, NCX, NCY, OUT, OUTER_HALF, OUTER_RES, PLAY, WORK, Grid, chunk_box, log
+from common import CHUNK, CX0, CY1, LAT0, LON0, NCX, NCY, OUT, OUTER_HALF, OUTER_RES, PLAY, WORK, Grid, chunk_box, footprint, log
 
 STAGE = int(sys.argv[sys.argv.index("--stage") + 1]) if "--stage" in sys.argv else 4
 FLAT = STAGE == 1
@@ -25,8 +25,8 @@ FAR = 4  # far tiles are FAR x FAR chunks
 G = {}
 
 
-def init(flat):
-    G["flat"] = flat
+def init(flat, ponds=None):
+    G["flat"], G["ponds"] = flat, ponds
     x0, y1, res = np.load(WORK / "dem_meta.npy")
     G["dem"] = Grid(np.load(WORK / "dem.npy", mmap_mode="r"), x0, y1, res)
 
@@ -123,25 +123,46 @@ def u16(v, lo):
     return np.clip(np.round((np.asarray(v, float) - lo) * (65535 / CHUNK)), 0, 65535).astype(np.uint16)
 
 
+def pond_map(have, gdir, dem):
+    """Water level of every pond on a 2 m grid. The level comes from the ground around each spot, so a pond that lies
+    along a slope follows it a little and never stands above its bank. One grid for the whole map: no steps at chunk borders."""
+    n = CHUNK // 2
+    pond = np.zeros((NCY * n, NCX * n), bool)
+    for i, j in have:
+        pond[j * n: (j + 1) * n, i * n: (i + 1) * n] = np.load(gdir / f"{i}_{j}.npz")["ras"][1::4, 1::4] == K.POND
+    lab, count = ndi.label(pond, np.ones((3, 3)))
+    R, off = 10, np.stack(np.meshgrid(np.arange(-10, 11), np.arange(-10, 11)), -1).reshape(-1, 2)
+    off = off[np.hypot(*off.T) <= R]
+    level = np.zeros(pond.shape, np.float32)
+    for q, box in enumerate(ndi.find_objects(lab), 1):
+        m = np.pad(lab[box] == q, R)
+        r, c = np.nonzero(m)
+        y, x = CY1 - (r - R + box[0].start + 0.5) * 2, CX0 + (c - R + box[1].start + 0.5) * 2
+        h = np.full(m.shape, np.nan, np.float32)
+        h[r, c] = dem.bilinear(x, y)
+        v = np.concatenate([np.nanpercentile(h[r[k: k + 20000, None] + off[:, 1], c[k: k + 20000, None] + off[:, 0]], 20, axis=1) for k in range(0, len(r), 20000)])
+        a = np.zeros(m.shape, np.float32)
+        a[r, c] = v
+        a = ndi.gaussian_filter(a, 5) / np.maximum(ndi.gaussian_filter(m.astype(np.float32), 5), 1e-6)
+        level[r - R + box[0].start, c - R + box[1].start] = a[r, c]
+    if count:
+        idx = ndi.distance_transform_edt(~pond, return_distances=False, return_indices=True)
+        level = level[tuple(idx)]
+    log("ponds", count)
+    return level
+
+
 def pond_levels(d, x0, y1):
     """Water height per vertex. Lake and river are level 0; ponds keep their own."""
     wk, wxy = d["wk"], d["wxy"].astype(float) * (CHUNK / 65535)
     wy = np.zeros(len(wk), np.int16)
     out = {}
     if (wk == K.POND).any():
-        ras = d["ras"]
-        lab, n = ndi.label(ras == K.POND)
-        lev = np.zeros(n + 1)
-        for q in range(1, n + 1):
-            r, c = np.nonzero(lab == q)
-            lev[q] = np.percentile(G["dem"].bilinear(x0 + (c + 0.5) / 2, y1 - (r + 0.5) / 2), 20)
-        idx = ndi.distance_transform_edt(lab == 0, return_distances=False, return_indices=True)
-        near = lab[tuple(idx)]
+        P = Grid(G["ponds"], CX0, CY1, 2.0)
         m = wk == K.POND
-        c = np.clip((wxy[m, 0] * 2).astype(int), 0, 511)
-        r = np.clip((wxy[m, 1] * 2).astype(int), 0, 511)
-        wy[m] = cm(lev[near[r, c]])
-        out["pl"] = cm(lev[near[8::16, 8::16]]).ravel()
+        wy[m] = cm(P.bilinear(x0 + wxy[m, 0], y1 - wxy[m, 1]))
+        u, v = np.meshgrid(x0 + np.arange(32) * 8.0 + 4, y1 - np.arange(32) * 8.0 - 4)
+        out["pl"] = cm(P.bilinear(u, v)).ravel()
     out["wy"] = wy
     return out
 
@@ -289,7 +310,9 @@ def main():
         cell.setdefault((i, j), []).append(b)
         if not (b["style"] in (0, 15) and b["h"] < 6):
             far.setdefault((i // FAR, j // FAR), []).append(b)
-    with mp.get_context("spawn").Pool(4, initializer=init, initargs=(FLAT,)) as pool:
+    x0, y1, dres = np.load(WORK / "dem_meta.npy")
+    ponds = None if FLAT else pond_map(sorted(have), gdir, Grid(np.load(WORK / "dem.npy", mmap_mode="r"), x0, y1, dres))
+    with mp.get_context("spawn").Pool(4, initializer=init, initargs=(FLAT, ponds)) as pool:
         res = pool.map(near, [(i, j, cell.get((i, j), []), X.get((i, j), {})) for i, j in sorted(have)], chunksize=8)
     log("near chunks", len(res), "bytes", sum(r[2] for r in res), f"{time.time()-t0:.0f}s")
     if not FLAT:
@@ -316,8 +339,10 @@ def main():
     for i, j in have:
         full[j * 512: j * 512 + 512, i * 512: i * 512 + 512] = np.load(gdir / f"{i}_{j}.npz")["ras"]
     for b in B:
-        rings = [np.stack([(c[:, 0] - CX0) * 2, (CY1 - c[:, 1]) * 2], 1) for c in map(shapely.get_coordinates, (b["poly"].exterior, *b["poly"].interiors))]
-        cv2.fillPoly(full, [np.round(q * 16).astype(np.int32) for q in rings], K.BUILDING, shift=4)
+        foot = b["poly"] if FLAT or b["custom"] else footprint(b)
+        for p in getattr(foot, "geoms", [foot]):
+            rings = [np.stack([(c[:, 0] - CX0) * 2, (CY1 - c[:, 1]) * 2], 1) for c in map(shapely.get_coordinates, (p.exterior, *p.interiors))]
+            cv2.fillPoly(full, [np.round(q * 16).astype(np.int32) for q in rings], K.BUILDING, shift=4)
     for d in D["decks"] if D else []:
         for k in np.unique(d["k"]):
             q = np.stack([(d["tri"][d["k"] == k][..., 0] - CX0) * 2, (CY1 - d["tri"][d["k"] == k][..., 1]) * 2], -1)

@@ -1,6 +1,6 @@
 // The phone version, with real touch events on an emulated iPhone: upright, then on its side.
+const { open, suite } = require('./lib.cjs'); // before Playwright: it says where the browser is
 const { devices } = require('playwright');
-const { open, suite } = require('./lib.cjs');
 
 (async () => {
   const t = suite('phone'), all = [];

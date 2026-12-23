@@ -183,7 +183,7 @@ export function facadeMaterial() {
     color: `vec3 c = diffuseColor.rgb;
       facade(c, glow, n, V, vInf, vec4(vF, vLH), vWP, max(fwidth(vF.x), 1e-4), max(fwidth(vF.y), 1e-4));
       diffuseColor.rgb = weathered(c, n, w, 1.0);`,
-    glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w + n.xz * 1.5, n.y > 0.5 ? max(vWP.y - 5.0, 0.0) : max(vF.y, 0.0));',
+    glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w + n.xz * 1.5, abs(n.y) > 0.5 ? max(vWP.y - 5.0, 0.0) : max(vF.y, 0.0));',
   }, { vertexColors: true });
 }
 
@@ -344,10 +344,12 @@ export function farGroundMaterial(classes: THREE.DataTexture, res: number, outer
     fHead: `uniform sampler2D uCls;\nuniform sampler2D uOuter;\nuniform vec2 uRes;\nuniform vec3 uPal[48];\nuniform vec3 uGrassTint;\nuniform vec2 uWind;\nuniform float uWaves;\nuniform sampler2D uMask;\n${SPRAWL}\n${WATER}`,
     color: `
       vec2 g = (w - uGrid.xy) / uGrid.z;
-      if (g.x >= 0.0 && g.y >= 0.0 && g.x < uGrid.w && g.y < uGrid.w && texelFetch(uMask, ivec2(g), 0).r > 0.5) discard;
       ivec2 q = ivec2(floor((w - uGrid.xy) / uRes.x)), sz = textureSize(uCls, 0);
       int k = 0;
       if (q.x >= 0 && q.y >= 0 && q.x < sz.x && q.y < sz.y) k = int(texelFetch(uCls, q, 0).r * 255.0 + 0.5);
+      // Make way for the detailed ground, but only where there is some: chunks on the edge of the map are partly empty.
+      if (k > 0 && g.x >= 0.0 && g.y >= 0.0 && g.x < uGrid.w && g.y < uGrid.w && texelFetch(uMask, ivec2(g), 0).r > 0.5
+        && min(min(texelFetch(uCls, max(q - ivec2(1, 0), 0), 0).r, texelFetch(uCls, min(q + ivec2(1, 0), sz - 1), 0).r), min(texelFetch(uCls, max(q - ivec2(0, 1), 0), 0).r, texelFetch(uCls, min(q + ivec2(0, 1), sz - 1), 0).r)) > 0.0) discard;
       if (k == 0) k = int(texture(uOuter, w / (2.0 * uRes.y) + 0.5).r * 255.0 + 0.5);
       vec3 c = uPal[k];
       ${GRASSY}

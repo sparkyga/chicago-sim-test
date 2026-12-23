@@ -50,8 +50,9 @@ export class DeckGrid {
   /** Calls f(y, thickness, class) for every deck over the point. */
   each(x: number, z: number, f: (y: number, th: number, cls: number) => void) {
     const { tri: T, start, list } = this.d, u = x - this.x0, v = z - this.z0;
-    const i = Math.floor(u / CELL), j = Math.floor(v / CELL);
-    if (i < 0 || j < 0 || i >= N || j >= N) return;
+    if (u < -CELL || v < -CELL || u > (N + 1) * CELL || v > (N + 1) * CELL) return;
+    // Triangles that reach out of the chunk are filed in its outer cells.
+    const i = Math.min(N - 1, Math.max(0, Math.floor(u / CELL))), j = Math.min(N - 1, Math.max(0, Math.floor(v / CELL)));
     for (let k = start[j * N + i]; k < start[j * N + i + 1]; k++) {
       const o = list[k] * K, ax = T[o], az = T[o + 1], bx = T[o + 3], bz = T[o + 4], cx = T[o + 6], cz = T[o + 7];
       const d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);

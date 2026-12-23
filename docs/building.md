@@ -123,6 +123,16 @@ Every module has its own suite, `tests/browser/<name>.cjs`, using `tests/browser
 URL=http://localhost:5181/ node tests/browser/walk.cjs
 ```
 
+Rules, walls, floors, prompts and XP can be checked without a browser, about twenty times faster. `tests/sim/*.sim.mjs` run the whole game in Node without drawing it. `boot()` gives the game and a few helpers: `go(x, z)` teleports, `put(x, z, yaw, y)` stands at an exact spot, `hold`, `tap` and `run` play, `said` is everything the game has told the player. The suites `pins` and `people` cover new places, quests and locals by themselves.
+
+```bash
+npm run test:sim
+```
+
+```bash
+node tests/sim/run.mjs pins people
+```
+
 ```bash
 npm run typecheck
 ```

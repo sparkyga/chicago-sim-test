@@ -409,6 +409,17 @@ export class World {
   /** Depth to the bed. Beaches shelve; everything else drops off. */
   depth(x: number, z: number, cls: number) { return cls === C.LAKE ? Math.min(3.4, 0.12 + this.shore(x, z) * 0.085) : cls === C.POND ? 1.3 : 2.6; }
 
+  /** Every deck over a point. Tracks reach a little way into the next chunk, so near a border the neighbours are asked too. */
+  private decks(x: number, z: number, take: (y: number, th: number, cls: number) => void) {
+    const c = this.chunkAt(x, z), E = 4, S = this.man.chunk;
+    c?.decks?.each(x, z, take);
+    const u = (((x - this.man.x0) % S) + S) % S, v = (((z - this.man.z0) % S) + S) % S, a = u < E ? -E : u > S - E ? E : 0, b = v < E ? -E : v > S - E ? E : 0;
+    if (a) this.chunkAt(x + a, z)?.decks?.each(x, z, take);
+    if (b) this.chunkAt(x, z + b)?.decks?.each(x, z, take);
+    if (a && b) this.chunkAt(x + a, z + b)?.decks?.each(x, z, take);
+    this.walks.each(x, z, take);
+  }
+
   /** Highest surface to stand on that is not above maxY. Ground always counts. */
   floor(x: number, z: number, maxY: number): Floor {
     const s = this.surface(x, z);
@@ -416,8 +427,7 @@ export class World {
     const b = this.collision.floor(x, z, maxY);
     if (b.y > f.y) { f.y = b.y; f.kind = 'roof'; f.cls = C.BUILDING; f.prism = b.prism; }
     const take = (y: number, _t: number, cls: number) => { if (y <= maxY && y > f.y) { f.y = y; f.kind = 'deck'; f.cls = cls; f.prism = null; } };
-    this.chunkAt(x, z)?.decks?.each(x, z, take);
-    this.walks.each(x, z, take);
+    this.decks(x, z, take);
     return f;
   }
 
@@ -425,8 +435,7 @@ export class World {
   ceiling(x: number, z: number, minY: number) {
     let y = this.collision.ceiling(x, z, minY);
     const take = (t: number, th: number) => { if (t - th >= minY && t - th < y) y = t - th; };
-    this.chunkAt(x, z)?.decks?.each(x, z, take);
-    this.walks.each(x, z, take);
+    this.decks(x, z, take);
     return y;
   }
 
@@ -434,8 +443,7 @@ export class World {
   slab(x: number, z: number, y0: number, y1: number) {
     let hit = false;
     const take = (t: number, th: number) => { if (t > y0 && t - th < y1) hit = true; };
-    this.chunkAt(x, z)?.decks?.each(x, z, take);
-    this.walks.each(x, z, take);
+    this.decks(x, z, take);
     return hit;
   }
 
@@ -474,7 +482,7 @@ function carPrism(x: number, z: number, a: number, y: number, type: number): Pri
 function makePrisms(a: Record<string, Arr>, cx: number, cz: number): Prism[] {
   const out: Prism[] = [];
   if (!a.bstyle) return out;
-  const { bp0, pr0, rv0, vxy, pz0, pz1, bstyle, bflag } = a;
+  const { bp0, pr0, rv0, vxy, pz0, pz1, bstyle, bflag, bbase, bgmed } = a;
   for (let b = 0; b < bstyle.length; b++) {
     if (bflag[b] & 4) continue; // landmark modules bring their own walls
     for (let q = bp0[b]; q < bp0[b + 1]; q++) {
@@ -491,8 +499,9 @@ function makePrisms(a: Record<string, Arr>, cx: number, cz: number): Prism[] {
         }
         rings.push(f);
       }
-      const z1 = pz1[q] * 0.01, canopy = bstyle[b] === 15;
-      out.push({ minX, minZ, maxX, maxZ, z0: canopy ? z1 - 0.5 : pz0[q] * 0.01, z1, rings, roof: roofParams(a as never, q, cx, cz), style: bstyle[b] });
+      // On a slope the wall goes down to the lowest ground, as it is drawn.
+      const z1 = pz1[q] * 0.01, canopy = bstyle[b] === 15, foot = q === bp0[b] || pz0[q] <= bgmed[b] + 40 ? Math.min(bbase[b], bgmed[b]) * 0.01 - 0.5 : pz0[q] * 0.01;
+      out.push({ minX, minZ, maxX, maxZ, z0: canopy ? z1 - 0.5 : foot, z1, rings, roof: roofParams(a as never, q, cx, cz), style: bstyle[b] });
     }
   }
   return out;

@@ -19,6 +19,8 @@ export class Input {
   private dy = 0;
   private dragging = false;
   private pad = new Set<string>();
+  /** Controller keys that were down when everything was let go. They count again after they come up. */
+  private spent = new Set<string>();
   private padAxis: [number, number] = [0, 0];
   private buttons = new Set<number>();
   /** Controller buttons that went down in this frame, by their number in the standard layout. Also while a menu is open. */
@@ -103,7 +105,7 @@ export class Input {
   eat(code: string) { this.edge.delete(code); }
 
   /** Let go of everything, for menus and pauses. */
-  clear() { this.down.clear(); this.edge.clear(); this.stick = [0, 0]; this.dx = this.dy = 0; }
+  clear() { this.down.clear(); this.edge.clear(); this.stick = [0, 0]; this.dx = this.dy = 0; for (const c of this.pad) this.spent.add(c); this.pad.clear(); }
 
   look(): [number, number] {
     const r: [number, number] = [this.dx, this.dy];
@@ -131,6 +133,7 @@ export class Input {
     const now = new Set<string>();
     g.buttons.forEach((b, i) => { if (!b.pressed) this.buttons.delete(i); else if (!this.buttons.has(i)) { this.buttons.add(i); this.pressed.add(i); } });
     for (const [i, c] of PAD) if (g.buttons[i]?.pressed) now.add(c);
+    for (const c of this.spent) if (!now.delete(c)) this.spent.delete(c);
     for (const c of now) if (!this.pad.has(c)) this.edge.add(c);
     this.pad = now;
   }

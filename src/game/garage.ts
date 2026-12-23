@@ -69,9 +69,8 @@ export class Garage {
       if (!this.current!.grounded) this.current!.vy = 3;
       return true;
     }
-    const spot = d.kind === 'water' ? this.findWater(d, x, z) : this.findSpot(d, x, y, z, P.yaw);
+    const swap = this.flying && air, spot = swap ? this.midair(d, x, y, z, P.yaw) : d.kind === 'water' ? this.findWater(d, x, z) : this.findSpot(d, x, y, z, P.yaw);
     if (!spot) return no(d.kind === 'water' ? 'No open water close by. Try the lake, a harbor or a lagoon.' : this.world.surface(x, z).water ? 'Get to shore first' : `No room for the ${d.name.toLowerCase()} here`);
-    const swap = this.flying && air;
     this.retire();
     this.take(new Vehicle(d, this.world), spot[0], swap ? y : spot[1], spot[2], spot[3]);
     if (swap) this.current!.grounded = false;
@@ -89,6 +88,12 @@ export class Garage {
     v.live = true;
     audio.play('pop');
     this.fx.burst(x, y + 0.3, z, 10, 2.2, { color: 0xffffff, alpha: 0.5, life: 0.5, size: 0.3, grow: 0.8, fall: 0, up: 1.2 });
+  }
+
+  /** Change from one aircraft to another without landing, if there is room for the new one. */
+  private midair(d: Def, x: number, y: number, z: number, yaw: number): [number, number, number, number] | null {
+    const W = this.world, tight = d.off.some((o) => { const px = x - Math.sin(yaw) * o, pz = z - Math.cos(yaw) * o, p = W.collision.resolve(px, pz, y, y + d.h, d.r, 0); return p.hx || p.hz || W.slab(px, pz, y, y + d.h); });
+    return tight ? null : [x, y, z, yaw];
   }
 
   /** Nearest place the vehicle fits, at the player's level. */
@@ -214,7 +219,7 @@ export class Garage {
   update(dt: number, input: Input, prompts: Prompts, wind: number) {
     for (const g of this.ghosts) { g.age += dt; g.pose(0); if (g.age > 0.25) g.dispose(); }
     this.ghosts = this.ghosts.filter((g) => g.age <= 0.25);
-    if (input.active && input.hit('KeyF')) { this.lampAuto = false; this.lampOn = !this.lit; audio.play('click'); }
+    if (input.active && input.hit('KeyF')) { this.lampOn = !this.lit; this.lampAuto = false; audio.play('click'); }
     const v = this.current, P = this.player;
     this.edgeSaid = Math.max(0, this.edgeSaid - dt);
     if (v) {
@@ -222,7 +227,11 @@ export class Garage {
       if (!this.riding) {
         const far = Math.hypot(v.x - P.x, v.z - P.z);
         if (far > FORGET) { this.retire(true); this.hooks.say(`${v.def.name} left behind. Call it again any time.`); } else {
+          // Its own box must not push it away.
+          const box = !!this.solid;
+          this.unsolid();
           v.update(dt, IDLE);
+          if (box) this.makeSolid(v);
           if (far < v.def.r + Math.max(...v.def.off) + 1.7 && Math.abs(v.y - P.y) < 3) prompts.offer({ label: `Ride the ${v.def.name.toLowerCase()}`, dist: far, act: () => this.mount() });
         }
       } else this.drive(dt, input, v);

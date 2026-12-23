@@ -284,10 +284,11 @@ export class MapView {
 
   private events() {
     const cv = this.cv, down = new Map<number, [number, number]>();
-    let from = [0, 0], drag = false, gap = 0;
+    let from = [0, 0], drag = false, gap = 0, tapped = 0, last = [0, 0];
     noClick(cv); // or the card that opens under the finger would be pressed too
-    cv.addEventListener('pointerdown', (e) => { if (e.button) return; cv.setPointerCapture(e.pointerId); down.set(e.pointerId, [e.offsetX, e.offsetY]); if (down.size === 1) { from = [e.offsetX, e.offsetY]; drag = false; } else drag = true; gap = 0; this.hidehits(); });
+    cv.addEventListener('pointerdown', (e) => { if (e.button) return; cv.setPointerCapture(e.pointerId); down.set(e.pointerId, [e.offsetX, e.offsetY]); if (down.size === 1) { from = [e.offsetX, e.offsetY]; drag = false; } else drag = true; gap = 0; this.hidehits(); this.find.blur(); });
     cv.addEventListener('pointermove', (e) => {
+      if (!e.buttons) down.delete(e.pointerId); // let go outside, or behind the browser's own menu
       const d = down.get(e.pointerId);
       if (!d) { const h = this.pickAt(e.offsetX, e.offsetY); if (h !== this.hover) { this.hover = h; cv.style.cursor = h ? 'pointer' : ''; this.paint(); } return; }
       const o = [...down.entries()].find(([k]) => k !== e.pointerId);
@@ -296,7 +297,11 @@ export class MapView {
       if (o) { const g = Math.hypot(e.offsetX - o[1][0], e.offsetY - o[1][1]); if (gap) this.zoom(g / gap, (e.offsetX + o[1][0]) / 2, (e.offsetY + o[1][1]) / 2); gap = g; } else if (drag) { this.cx -= (e.offsetX - d[0]) / this.s; this.cz -= (e.offsetY - d[1]) / this.s; this.paint(); }
       down.set(e.pointerId, [e.offsetX, e.offsetY]);
     });
-    const up = (e: PointerEvent) => { const was = down.delete(e.pointerId); if (was && e.type === 'pointerup' && !drag && !down.size) this.drop(e.offsetX, e.offsetY); };
+    const up = (e: PointerEvent) => { const was = down.delete(e.pointerId); if (!was || e.type !== 'pointerup' || drag || down.size) return;
+      // On a touch screen a double tap zooms in, as in other maps.
+      const twice = e.pointerType === 'touch' && e.timeStamp - tapped < 300 && Math.hypot(e.offsetX - last[0], e.offsetY - last[1]) < 30;
+      tapped = twice ? 0 : e.timeStamp; last = [e.offsetX, e.offsetY];
+      if (twice) this.zoom(2, e.offsetX, e.offsetY); else this.drop(e.offsetX, e.offsetY); };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('dblclick', () => { if (this.sel && !this.m.stuck()) this.m.go(this.sel); });
     cv.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom(Math.exp(-Math.max(-60, Math.min(60, e.deltaY * (e.deltaMode ? 20 : 1))) * 0.006), e.offsetX, e.offsetY); }, { passive: false });

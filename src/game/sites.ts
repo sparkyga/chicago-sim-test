@@ -33,8 +33,8 @@ export class Sites {
 
   constructor(private world: World, private scene: THREE.Object3D, private rooms: Rooms) {}
 
-  /** Everything near the point has been built. */
-  ready(x: number, z: number) { return this.list.every((s) => this.live.has(s.id) || this.broken.has(s.id) || (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : Math.hypot(s.x - x, s.z - z) >= s.r)); }
+  /** Everything near the point has been built, or cannot be built yet because its ground is out of reach. */
+  ready(x: number, z: number) { return this.list.every((s) => this.live.has(s.id) || this.broken.has(s.id) || (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : Math.hypot(s.x - x, s.z - z) >= s.r || !this.world.isReady(s.x, s.z, 30))); }
 
   add(...s: Site[]) { this.list.push(...s); }
 

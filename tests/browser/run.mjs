@@ -4,16 +4,17 @@ import { spawn } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const dir = fileURLToPath(new URL('.', import.meta.url)), url = process.env.URL || 'http://localhost:5173/';
+const only = process.argv.slice(2).map((a) => a.replace(/^.*[\\/]/, '').replace(/\.cjs$/, '')), dir = fileURLToPath(new URL('.', import.meta.url));
+const all = readdirSync(dir).filter((f) => f.endsWith('.cjs') && f !== 'lib.cjs').map((f) => f.slice(0, -4)), wrong = only.filter((n) => !all.includes(n));
+if (wrong.length) { console.log(`No suite called ${wrong.join(', ')}. There are: ${all.join(', ')}`); process.exit(1); }
+const todo = all.filter((n) => !only.length || only.includes(n)).map((n) => `${n}.cjs`);
+const url = process.env.URL || 'http://localhost:5173/';
 const up = () => fetch(url).then((r) => r.ok, () => false);
 let server;
 if (!(await up())) {
   server = spawn(process.execPath, [fileURLToPath(new URL('../../node_modules/vite/bin/vite.js', import.meta.url)), '--port', '5173', '--strictPort'], { stdio: 'ignore', cwd: fileURLToPath(new URL('../..', import.meta.url)) });
   for (let i = 0; i < 60 && !(await up()); i++) await new Promise((r) => setTimeout(r, 250));
 }
-const only = process.argv.slice(2).map((a) => a.replace(/^.*[\\/]/, '').replace(/\.cjs$/, ''));
-const todo = readdirSync(dir).filter((f) => f.endsWith('.cjs') && f !== 'lib.cjs' && (!only.length || only.includes(f.slice(0, -4))));
-if (!todo.length) { console.log(`No suite called ${only.join(', ')}`); server?.kill(); process.exit(1); }
 let bad = 0;
 const one = async () => {
   for (let f = todo.shift(); f; f = todo.shift()) {

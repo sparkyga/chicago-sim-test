@@ -26,7 +26,6 @@ if [ "$step" = all ]; then
   wait $a; wait $b
 fi
 if [ "$step" = all ] || [ "$step" = process ]; then
-  rm -f data/work/skyline_osm.pkl # read again from the new extract
   run extract_osm & a=$!
   run extract_lake & b=$!
   run rasterize_lidar
@@ -41,7 +40,8 @@ if [ "$step" = all ] || [ "$step" = process ] || [ "$step" = geometry ]; then
   run build_ground
   run build_props
   run build_names
-  run build_streets
-  run build_skyline
+  run build_streets & a=$!
+  run build_skyline & b=$!
+  wait $a; wait $b
 fi
 run write_chunks

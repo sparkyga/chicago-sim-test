@@ -89,11 +89,11 @@ export class Hud {
   /** A line that stays while it is true. */
   message(t: string | null) { show(this.fixed, !!t); if (t) text(this.fixed, t); }
 
-  /** A line that goes away by itself. */
-  say(t: string, seconds = 3.6) {
+  /** A line that goes away by itself. With `always` it shows even while the interface is hidden. */
+  say(t: string, seconds = 3.6, always = false) {
     const last = this.notes.lastElementChild as HTMLElement | null;
     if (last?.textContent === t) last.remove();
-    const n = el('div', 'note', t);
+    const n = el('div', always ? 'note always' : 'note', t);
     this.notes.append(n);
     while (this.notes.children.length > 3) this.notes.firstElementChild!.remove();
     setTimeout(() => n.classList.add('out'), seconds * 1000);

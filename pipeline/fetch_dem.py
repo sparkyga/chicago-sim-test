@@ -10,6 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np
 
 os.environ.setdefault("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
+os.environ.setdefault("GDAL_HTTP_MAX_RETRY", "5")
+os.environ.setdefault("GDAL_HTTP_RETRY_DELAY", "2")
 if "SSL_CERT_FILE" in os.environ:
     os.environ.setdefault("CURL_CA_BUNDLE", os.environ["SSL_CERT_FILE"])
 import pyproj

@@ -201,7 +201,7 @@ export class Menu {
         el('h3', '', 'Progress'),
         el('div', 'row', button('Run the tutorial', () => { this.close(); g.tutorial.begin(); }, 'plain'), button('Move to another device', () => { this.moving = !this.moving; this.settings(); }, 'plain'), wipe),
         this.moving ? this.move() : null,
-        el('p', 'fine', `Saved in this browser only.${/iPhone|iPad/.test(navigator.userAgent) ? ' Safari forgets pages you have not opened for some weeks. An icon on the Home Screen keeps its progress.' : ''} Map data © OpenStreetMap contributors (ODbL). Buildings and neighborhoods from the City of Chicago data portal, heights from USGS LiDAR. Weather and waves by Open-Meteo.com (CC BY 4.0) or the National Weather Service.`))));
+        el('p', 'fine', `Saved in this browser only.${/iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? ' Safari can forget a page after a week without a visit. An icon on the Home Screen keeps its progress.' : ''} Map data © OpenStreetMap contributors (ODbL). Buildings and neighborhoods from the City of Chicago data portal, heights from USGS LiDAR. Weather and waves by Open-Meteo.com (CC BY 4.0) or the National Weather Service.`))));
   }
 
   private moving = false;

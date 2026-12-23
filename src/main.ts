@@ -1,3 +1,4 @@
+import { Vector3 } from 'three';
 import './ui/style.css';
 import { audio } from './core/audio';
 import { Input } from './core/input';
@@ -88,7 +89,7 @@ async function boot() {
       input.poll(dt);
       pad();
       game.frame(dt);
-      if (!game.settled && !started && world.isReady(player.x, player.z)) {
+      if (!game.settled && !started && world.isReady(player.x, player.z) && game.sites.ready(player.x, player.z)) {
         const spot = back ? game.openSpot(player.x, player.z) : null;
         game.settled = true;
         game.arrive(spot?.[0] ?? player.x, spot?.[1] ?? player.z, player.yaw, back ? 0 : -0.04);
@@ -154,11 +155,11 @@ async function boot() {
     input.onLockChange = (on) => { if (!on) setTimeout(() => { if (!input.locked && started && input.active && !menu.isOpen) menu.open('help'); }, 90); };
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.repeat && started && input.active && !menu.isOpen) { e.stopImmediatePropagation(); menu.open('help'); } }, true);
     // Turn the avatar in the Look tab.
-    let turning = false, turnX = 0;
-    menu.root.addEventListener('pointerdown', () => { turning = false; });
-    stage.renderer.domElement.addEventListener('pointerdown', (e) => { turning = game.studio !== null; turnX = e.clientX; });
-    addEventListener('pointerup', () => { turning = false; });
-    addEventListener('pointermove', (e) => { if (turning && game.studio !== null) { game.studio -= (e.clientX - turnX) * 0.011; turnX = e.clientX; } });
+    let turning = -1, turnX = 0;
+    menu.root.addEventListener('pointerdown', () => { turning = -1; });
+    stage.renderer.domElement.addEventListener('pointerdown', (e) => { if (turning < 0 && game.studio !== null) { turning = e.pointerId; turnX = e.clientX; } });
+    for (const t of ['pointerup', 'pointercancel'] as const) addEventListener(t, (e) => { if (e.pointerId === turning) turning = -1; });
+    addEventListener('pointermove', (e) => { if (e.pointerId === turning && game.studio !== null) { game.studio -= (e.clientX - turnX) * 0.011; turnX = e.clientX; } });
     document.addEventListener('visibilitychange', () => { audio.sleep(document.hidden); if (document.hidden) input.clear(); });
     // Android: a swipe from the edge means Back, which would leave the game. Open or close the menu instead.
     if (/Android/i.test(navigator.userAgent)) {
@@ -169,8 +170,8 @@ async function boot() {
     // Phones: no page zoom, no long-press menus over the picture.
     for (const t of ['gesturestart', 'gesturechange']) addEventListener(t, (e) => e.preventDefault(), { passive: false });
     stage.renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
-    const tab = menu.open.bind(menu);
-    menu.open = (t) => { tab(t); game.studio = t === 'look' ? game.studio ?? game.avatar.root.rotation.y + Math.PI / 2 - 0.35 : null; if (t !== 'look') stage.lens(); if (t === 'map') game.mapOpened = true; };
+    const facing = () => { const q = new Vector3(1, 0, 0).applyQuaternion(game.avatar.root.quaternion); return Math.atan2(-q.z, q.x); }, tab = menu.open.bind(menu);
+    menu.open = (t) => { tab(t); game.studio = t === 'look' ? game.studio ?? facing() + Math.PI / 2 - 0.35 : null; if (t !== 'look') stage.lens(); if (t === 'map') game.mapOpened = true; };
 
     /** Hooks for tests and the browser console. */
     const sim = {

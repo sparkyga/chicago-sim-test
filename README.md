@@ -34,8 +34,10 @@ phone's camera. It stops when you press Ctrl+C. Nothing is put on the internet.
 - If the computer asks whether Node may use the network, allow it for private networks.
 - iPhones need iOS 16.4 or newer.
 - "Add to Home Screen" in the phone's browser menu gives it an icon and more room. On an iPhone do
-  that first and play from the icon: Safari clears the progress of pages that were not opened for
-  some weeks, and the icon starts with its own.
+  that first and play from the icon: Safari can clear the progress of a page after a week without a
+  visit, and the icon starts with its own.
+- Progress belongs to the address in the browser. If the computer gets a new address in your network,
+  the phone starts from nothing. A code from "Move to another device" in Settings brings it back.
 - The phone keeps its own progress. Settings, "Move to another device" turns progress into a
   code you can send yourself.
 
@@ -74,8 +76,9 @@ buttons appear for whatever you can do at the moment.
 npm test
 ```
 
-This checks the map data. The browser tests need a test browser once, about 150 MB, which
-also stays inside this folder:
+This checks the map data, then plays the game without drawing it: every teleport, every vehicle,
+falls onto roofs, everyone you can talk to. It takes about a minute. The browser tests need a test
+browser once, about 150 MB, which also stays inside this folder:
 
 ```bash
 npm run test:browser:install
@@ -88,7 +91,8 @@ npm run test:browser
 ## Rebuild the map data
 
 You only need this to change the data. It needs Python 3.11 to 3.14, about 10 GB of
-free disk, and about 10 minutes. It downloads roughly 3 GB into `data/raw`. On Windows, run it inside WSL.
+free disk, and about 15 minutes. It downloads roughly 3 GB into `data/raw`. On Windows, run it inside WSL.
+Ubuntu may need `sudo apt install python3-venv` first.
 
 ```bash
 pipeline/build.sh

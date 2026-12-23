@@ -182,6 +182,8 @@ export class Game {
     const yaw = l.face && Math.hypot(l.face[0] - at[0], l.face[1] - at[1]) > 1.5 ? Math.atan2(at[0] - l.face[0], at[1] - l.face[1]) : l.yaw ?? this.player.yaw;
     this.arrive(at[0], at[1], yaw);
     this.settled = true;
+    this.store.data.at = { x: Math.round(at[0]), z: Math.round(at[1]), yaw: Math.round(yaw * 100) / 100 };
+    this.store.touch();
     audio.play('pop');
     if (wet && W.surface(l.x, l.z).water && W.depth(l.x, l.z, W.surface(l.x, l.z).cls) > 1) this.garage.summon('boat');
     this.onVeil(false);
@@ -246,7 +248,7 @@ export class Game {
     const W = this.world;
     for (let r = 0; r < 60; r += 1.5) for (let i = 0; i < (r ? 16 : 1); i++) {
       const a = i * 0.3927, x = X + Math.cos(a) * r, z = Z + Math.sin(a) * r, s = W.surface(x, z);
-      if (s.water || !W.inPlay(x, z) || W.collision.blocked(x, z, s.y + 0.1, s.y + HEIGHT) || W.ceiling(x, z, s.y + 0.5) < s.y + 40) continue;
+      if (s.water || !W.inPlay(x, z) || W.collision.blocked(x, z, s.y + 0.1, s.y + HEIGHT) || W.ceiling(x, z, s.y + 0.5) < s.y + 40 || W.slab(x, z, s.y + 0.55, s.y + HEIGHT)) continue;
       const p = W.collision.resolve(x, z, s.y, s.y + HEIGHT, RADIUS + 0.1, 0.4);
       if (!p.hx && !p.hz) return [x, z];
     }
@@ -256,9 +258,10 @@ export class Game {
   unstick() {
     const P = this.player;
     if (this.act) return;
-    if (this.garage.riding && !this.garage.leave(true)) return;
+    if (this.garage.flying) { this.hud.say('Land first'); audio.play('nope'); return; }
     const s = this.openSpot(P.x, P.z);
     if (!s) { this.hud.say('No open ground close by. Try the map.'); return; }
+    if (this.garage.riding) this.garage.retire();
     P.place(s[0], s[1]); this.rig.cut(); this.hud.say('Moved to open ground'); audio.play('pop');
   }
 
@@ -267,7 +270,7 @@ export class Game {
     U.uTime.value += dt;
     W.update(P.x, P.z);
     this.outside(dt);
-    if (!this.settled && this.landing && W.isReady(P.x, P.z)) this.land();
+    if (!this.settled && this.landing && W.isReady(P.x, P.z) && this.sites.ready(P.x, P.z)) this.land();
     const [mx0, my0] = input.look(), turn = this.wheel.on && !input.touch ? 0 : 1, mx = mx0 * turn, my = my0 * turn, zoom = input.held('KeyZ'), s = 0.0021 * settings.sensitivity * (zoom ? 0.35 : 1);
     P.yaw -= mx * s;
     P.pitch = Math.max(-1.5, Math.min(1.5, P.pitch + (settings.invertY ? my : -my) * s));
@@ -286,11 +289,11 @@ export class Game {
     for (const [k, t] of [['KeyM', 'map'], ['KeyG', 'garage'], ['KeyJ', 'journal'], ['KeyL', 'look'], ['KeyO', 'settings']] as const) if (input.hit(k)) { this.menu(t); return; }
     if (input.hit('KeyN')) this.daylight();
     if (input.hit('KeyK')) this.photo();
-    if (input.hit('KeyP')) { document.body.classList.toggle('bare'); if (document.body.classList.contains('bare')) setTimeout(() => hud.say('P shows it again', 2), 0); }
+    if (input.hit('KeyP')) { document.body.classList.toggle('bare'); if (document.body.classList.contains('bare')) setTimeout(() => hud.say('P shows it again', 2, true), 0); }
     if (input.hit('KeyV')) { const k = this.cam, c = this.store.data.camera; c[k] = c[k] === 'first' ? 'third' : 'first'; this.store.touch(); }
     if (input.hit('KeyR')) this.unstick();
     if (input.hit('KeyX')) { P.autoRun = !P.autoRun; hud.say(P.autoRun ? 'Auto-walk on. X or S to stop.' : 'Auto-walk off', 2); }
-    if (G.riding && input.hit('KeyE')) { input.eat('KeyE'); G.leave(); }
+    if (G.riding && input.hit('KeyE')) { if (!G.walking || !this.prompts.current) input.eat('KeyE'); G.leave(); } // with the jetpack on, the same press also does what the prompt says
 
     if (this.act) { this.act.update(dt); audio.loop('wind', 0, 1); } else {
       G.update(dt, input, this.prompts, Math.hypot(...this.stage.conditions.wind));
@@ -394,11 +397,13 @@ export class Game {
     if (v && !pack) {
       const seat = v.riderPose();
       A.root.visible = !!seat && v.age > 0.1;
-      if (!seat && this.studio !== null) { // nobody to see at the wheel of a bus: stand beside it to change clothes
-        const [x, z] = v.forward(v.def.eye[0], -v.def.r - 1.1);
-        R.position.set(x, this.world.floor(x, z, v.y + 1).y, z); R.rotation.set(0, v.yaw + Math.PI / 2, 0); A.root.visible = true;
-        A.update(dt, 'stand', 0); this.faceYaw = v.yaw;
-        return;
+      if (!seat) {
+        R.rotation.set(0, v.yaw + Math.PI / 2, 0);
+        if (this.studio !== null) { // nobody to see at the wheel of a bus: stand beside it to change clothes
+          const [x, z] = v.forward(v.def.eye[0], -v.def.r - 1.1);
+          R.position.set(x, this.world.floor(x, z, v.y + 1).y, z); A.root.visible = true;
+          A.update(dt, 'stand', 0);
+        }
       }
       if (seat) {
         R.position.copy(v.model.root.position); R.quaternion.copy(v.model.root.quaternion);

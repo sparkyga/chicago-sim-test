@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --open",
-    "test": "node --test tests/data.test.mjs",
+    "test": "node --test tests/data.test.mjs && node tests/sim/run.mjs",
+    "test:sim": "node tests/sim/run.mjs",
     "test:browser": "node tests/browser/run.mjs",
     "test:browser:install": "node tools/get-browser.mjs"
   },

@@ -77,7 +77,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       const ground = buildGround(p, j.size), facades = a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts);
       const trees = buildTrees(p, j.size, H, posts), cars = buildCars(p, j.size, H), decks = buildDecks(p, j.size);
       const keep: Record<string, unknown> = {};
-      for (const k of ['cls', 'hgt', 'pl', 'vxy', 'rv0', 'pr0', 'pz0', 'pz1', 'proof', 'roof', 'bp0', 'bstyle', 'bflag', 'px', 'py', 'pt', 'pa', 'pv', 't0', 'txy', 'tz', 'tf']) if (a[k]) keep[k] = a[k];
+      for (const k of ['cls', 'hgt', 'pl', 'vxy', 'rv0', 'pr0', 'pz0', 'pz1', 'proof', 'roof', 'bp0', 'bstyle', 'bflag', 'bbase', 'bgmed', 'px', 'py', 'pt', 'pa', 'pv', 't0', 'txy', 'tz', 'tf']) if (a[k]) keep[k] = a[k];
       res = { ground, facades, props, trees, cars, decks, keep, posts: new Float32Array(posts), ms: performance.now() - t0 };
     } else {
       const t: Record<string, unknown> = {};

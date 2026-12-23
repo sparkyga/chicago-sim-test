@@ -113,6 +113,13 @@ def chunk_box(i, j):
     return x, y - CHUNK, x + CHUNK, y
 
 
+def footprint(b):
+    """The part of a building that stands on the ground. LiDAR can show less than the city's outline."""
+    import shapely
+
+    return shapely.union_all([p for ps, lo, _ in b["parts"] if lo is None for p in ps])
+
+
 class Grid:
     """North-up raster in local metres with nearest / bilinear sampling."""
 

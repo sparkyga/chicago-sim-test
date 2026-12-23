@@ -73,12 +73,13 @@ export class Player {
       }
       [this.x, this.z] = W.clampToPlay(p.x, p.z);
     }
+    const from = this.y;
     this.y += this.vy * h;
     if (this.vy > 0) {
       const c = W.ceiling(this.x, this.z, this.y + 0.9);
       if (this.y + HEIGHT > c) { this.y = c - HEIGHT; this.vy = 0; }
     }
-    this.on = W.floor(this.x, this.z, this.y + step + 0.02);
+    this.on = W.floor(this.x, this.z, Math.max(from, this.y) + step + 0.02); // from where the fall began, or a fast one would pass through a roof
     const floor = this.on.y;
     if (this.y <= floor) {
       this.y = floor;

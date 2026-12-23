@@ -91,8 +91,8 @@ WIDTH = {"motorway": 13, "trunk": 13, "primary": 17, "secondary": 15, "tertiary"
 
 # ----------------------------------------------------------------- input ----
 def read_osm():
-    cache = WORK / "skyline_osm.pkl"
-    if cache.exists():
+    src, cache = RAW / "osm" / "Chicago.osm.pbf", WORK / "skyline_osm.pkl"
+    if cache.exists() and cache.stat().st_mtime > src.stat().st_mtime:
         return pickle.loads(cache.read_bytes())
     import osmium
 
@@ -119,7 +119,7 @@ def read_osm():
             if g.intersects(shapely.box(W, S, E, N)):
                 areas.append((("w" if a.from_way() else "r") + str(a.orig_id()), g, t))
 
-    H().apply_file(str(RAW / "osm" / "Chicago.osm.pbf"), locations=True, idx="flex_mem")
+    H().apply_file(str(src), locations=True, idx="flex_mem")
 
     def proj(c):
         x, y = ll_to_local(c[:, 0], c[:, 1])

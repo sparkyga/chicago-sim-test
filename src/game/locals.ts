@@ -79,8 +79,8 @@ export class Locals {
       for (const l of this.list) {
         const on = Math.hypot(l.x - P.x, l.z - P.z) < NEAR && W.isReady(l.x, l.z, 4) && this.around(l), q = this.shown.get(l);
         if (on && !q) {
-          const y = l.y ?? W.floor(l.x, l.z, 1e4).y;
-          this.shown.set(l, this.people.add({ x: l.x, y: W.floor(l.x, l.z, y + 0.6).y, z: l.z, yaw: l.yaw, mode: l.mode ?? 'stand', scale: l.scale ?? 1, folk: l.folk }));
+          const y = l.y === undefined ? W.surface(l.x, l.z).y : W.floor(l.x, l.z, l.y + 0.6).y; // not on top of the bench they sit on, or on the tracks overhead
+          this.shown.set(l, this.people.add({ x: l.x, y, z: l.z, yaw: l.yaw, mode: l.mode ?? 'stand', scale: l.scale ?? 1, folk: l.folk }));
         } else if (!on && q && busy?.l !== l) { this.people.remove(q); this.shown.delete(l); }
       }
     }

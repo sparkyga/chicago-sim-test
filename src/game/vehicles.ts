@@ -1,9 +1,9 @@
-import * as THREE from 'three';
 import { C } from '../world/classes';
 import type { World } from '../world/world';
 import { ANKLE, type Pose } from './avatar';
 import * as M from './models';
 import type { Model } from './models';
+import { free } from './sites';
 
 export type Kind = 'ground' | 'water' | 'hover' | 'air' | 'pack';
 
@@ -152,7 +152,8 @@ export class Vehicle {
     this.t += dt;
     this.age += dt;
     this.capped = false;
-    const n = Math.max(1, Math.ceil(dt / (1 / 60)), Math.ceil((Math.hypot(this.vx, this.vz) * dt) / 0.35));
+    // By its own speed: a push out of a wall also shows in vx and vz, and would multiply the steps without end.
+    const pace = this.def.kind === 'ground' ? Math.abs(this.speed) : Math.hypot(this.vx, this.vz), n = Math.min(24, Math.max(1, Math.ceil(dt / (1 / 60)), Math.ceil((pace * dt) / 0.35)));
     for (let i = 0; i < n; i++) this.step(dt / n, q);
     this.throttle += (Math.min(1, Math.abs(q.fwd) + Math.abs(q.up) + (this.def.kind === 'air' ? Math.abs(q.side) : 0)) * (q.boost ? 1 : 0.7) - this.throttle) * (1 - Math.exp(-6 * dt));
     this.pose(dt);
@@ -375,6 +376,6 @@ export class Vehicle {
 
   dispose() {
     this.model.root.removeFromParent();
-    this.model.root.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
+    free(this.model.root);
   }
 }

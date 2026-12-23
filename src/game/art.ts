@@ -49,6 +49,7 @@ export const DISPLAY = "'Big Shoulders Variable', Impact, sans-serif";
 /** Flat panel facing local +x, sized in metres. */
 export function panel(t: THREE.Texture, w: number, h: number, lit = 0, both = false) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h).rotateY(Math.PI / 2), decalMaterial(t, lit, both));
+  m.material.userData.own = true; // freed with the thing it hangs on
   m.receiveShadow = true;
   return m;
 }
