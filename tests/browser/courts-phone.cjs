@@ -39,6 +39,13 @@ const { open, suite } = require('./lib.cjs');
     await up(1); await adv(0.4);
     t.ok(far > 2.4 && (await run(() => H.state === 'hands' && Math.hypot(B.x - P.x, B.z - P.z) < 1)), `${side}: the left thumb walks ${far.toFixed(1)} m with it`);
     await run(() => { const h = Y.courts[0].hoops[1]; stand(h.x + h.dx * 3, h.z + h.dz * 3, Math.atan2(h.dx, h.dz)); sim.advance(0.2); });
+    r = await run(() => {
+      window.inPicture = () => { const C = sim.stage.camera; C.updateMatrixWorld(); const h = Y.courts[0].hoops[1], q = (x, y, z) => { const v = C.position.clone().set(x, y, z).project(C); return [v.x * C.aspect, v.y]; }, b = q(B.x, B.y, B.z), r = q(h.x, h.y, h.z), d = Math.hypot(B.x - C.position.x, B.y - C.position.y, B.z - C.position.z), size = 0.12 / d / Math.tan((C.fov * Math.PI) / 360); return { ball: b, on: Math.abs(b[0]) < C.aspect - size * 0.5 && Math.abs(b[1]) < 1 - size * 0.3, clear: Math.hypot(b[0] - r[0], b[1] - r[1]) - size }; };
+      P.pitch = 0.25; sim.advance(0.2); let seen = 0; for (let i = 0; i < 60; i++) { sim.advance(1 / 60); if (inPicture().on) seen++; }
+      sim.input.set('Space', true); sim.advance(0.68); const top = inPicture(), arms = H.arms.mesh.visible; sim.advance(0.8); sim.input.set('Space', false); sim.advance(0.2); P.pitch = 0; // held too long, it comes down again
+      return { seen, top: top.on, clear: +top.clear.toFixed(2), arms };
+    });
+    t.ok(r.seen >= 18 && r.top && r.clear > 0.05 && r.arms, `${side}: the ball and the hands show, and the ring stays clear of them ${JSON.stringify(r)}`);
     let made = 0;
     for (let i = 0; i < 2; i++) {
       const s = await at('.pads button', 'Shoot');

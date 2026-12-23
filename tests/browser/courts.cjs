@@ -34,11 +34,13 @@ const { open, suite } = require('./lib.cjs');
       }
       return made / n;
     };
-    return { line: rate(LINE, 0.03, 0.12, 0.05), good: rate(LINE, 0, 0.033, 0.018), three: rate(6.9, 0, 0.033, 0.018), half: rate(12.4, 0, 0.033, 0.018), close: rate(1.2, 0.03, 0.12, 0.05) };
+    return { line: rate(LINE, 0.03, 0.12, 0.05), good: rate(LINE, 0, 0.033, 0.018), three: rate(6.9, 0, 0.033, 0.018), half: rate(12.4, 0, 0.033, 0.018), close: rate(1.2, 0.03, 0.12, 0.05), held: rate(LINE, 0.16, 0.02, 0.018) };
   });
   const pc = (v) => `${Math.round(v * 100)}%`;
   t.ok(sims.line > 0.3 && sims.line < 0.55, `a newcomer makes ${pc(sims.line)} from the free throw line`);
   t.ok(sims.good > 0.78 && sims.three < sims.good && sims.half > 0.03 && sims.half < 0.4 && sims.close > 0.75, `with the timing ${pc(sims.good)} from the line, ${pc(sims.three)} of the long ones, ${pc(sims.half)} from half court; a newcomer close in ${pc(sims.close)}`);
+
+  t.ok(sims.held < 0.35, `a ball held much too long goes in off the glass only now and then (${pc(sims.held)})`);
 
   // Paving: over the ground everywhere, and walked on.
   let bad = [], seen = 0;
@@ -79,6 +81,20 @@ const { open, suite } = require('./lib.cjs');
   t.ok(r.label === 'Pick up the ball' && r.title === 'Shooting hoops' && /Shoot/.test(r.keys) && /Put down/.test(r.keys), `E picks up the ball (${r.keys})`);
   t.ok(r.low < 0.2 && r.high > 0.7 && r.far > 3.5 && r.ball < 1, `it dribbles between ${r.low.toFixed(2)} and ${r.high.toFixed(2)} m and comes along while walking ${r.far.toFixed(1)} m`);
 
+  // In first person the ball shows at every bounce and does not cover the ring at the top of a shot.
+  r = await run(() => {
+    window.inPicture = () => { const C = sim.stage.camera; C.updateMatrixWorld(); const h = Y.courts[0].hoops[1], q = (x, y, z) => { const v = C.position.clone().set(x, y, z).project(C); return [v.x * C.aspect, v.y]; }, b = q(B.x, B.y, B.z), r = q(h.x, h.y, h.z), d = Math.hypot(B.x - C.position.x, B.y - C.position.y, B.z - C.position.z), size = 0.12 / d / Math.tan((C.fov * Math.PI) / 360); return { ball: b, on: Math.abs(b[0]) < C.aspect - size * 0.5 && Math.abs(b[1]) < 1 - size * 0.3, clear: Math.hypot(b[0] - r[0], b[1] - r[1]) - size }; };
+    const h = Y.courts[0].hoops[1], out = [];
+    for (const [d, pitch] of [[4.2, 0], [4.2, 0.3], [7, 0.15], [2.4, 0.5]]) {
+      stand(h.x + h.dx * d, h.z + h.dz * d, Math.atan2(h.dx, h.dz)); P.pitch = pitch; sim.advance(0.3);
+      let seen = 0; for (let i = 0; i < 60; i++) { sim.advance(1 / 60); if (inPicture().on) seen++; }
+      sim.input.set('Space', true); sim.advance(0.68); const top = inPicture(); sim.advance(0.8); sim.input.set('Space', false); sim.advance(0.2); // held too long, it comes down again
+      out.push([d, seen, top.on, +top.clear.toFixed(2)]);
+    }
+    P.pitch = 0; return out;
+  });
+  t.ok(r.every((q) => q[1] >= 18 && q[2] && q[3] > 0.05), `first person: the ball is in the picture at every bounce, and the ring is clear of it at the top of a shot ${JSON.stringify(r)}`);
+
   // Shoot by the clock from the line at the north basket.
   r = await run(() => {
     const h = Y.courts[0].hoops[1], out = { made: 0, tries: 0, notes: [], back: [], up: 0 };
@@ -99,8 +115,11 @@ const { open, suite } = require('./lib.cjs');
   t.ok(r.up > 1.9 && r.back.length && Math.max(...r.back) < 5, `the ball goes up over the head (${r.up.toFixed(2)} m) and is back in the hands after ${r.back.join(', ')} s`);
   r = await run(() => { const n = H.run, xp = sim.store.data.xp; const q = shootFrom(4.19, 0, 0.42); return { n, q, best: sim.store.data.best.hoops, xp: sim.store.data.xp - xp, rounds: sim.store.data.counts['rounds:hoops'], run: H.run }; });
   t.ok(!r.q[0] && /early/i.test(r.q[2]) && r.best === r.n && r.rounds === 1 && r.xp === 20 && r.run === 0, `a hurried one misses ("${r.q[2]}"), the run of ${r.best} is the best so far and pays ${r.xp} XP once`);
-  r = await run(() => { const near = []; for (const [d, s] of [[0.4, 0], [1, 0.5], [1.6, -0.6]]) near.push(shootFrom(d, s, 0.7)[0]); const half = []; for (let i = 0; i < 3; i++) half.push(shootFrom(11.4, 0, 0.7)[2]); return { near, half }; });
-  t.ok(r.near.filter(Boolean).length === 3, `three from close in, one of them from right under the ring; from half court: ${r.half.join(' / ')}`);
+  r = await run(() => { const under = [[0.4, 0], [1, 0.5]].map(([d, s]) => shootFrom(d, s, 0.7)), n = H.run, near = [[2.2, 0], [2, 1], [2.4, -0.8]].map(([d, s]) => shootFrom(d, s, 0.7)[0]), half = []; for (let i = 0; i < 3; i++) half.push(shootFrom(11.4, 0, 0.7)[2]); return { under, n, near, half }; });
+  t.ok(r.under.every((q) => !q[0] && /too close/i.test(q[2])) && r.n === 0 && r.near.every(Boolean), `from right under the ring it does not count, three from a little farther out do; from half court: ${r.half.join(' / ')}`);
+  // The jump is not cut off by letting go, a rebound can be jumped for, and a menu takes the ball back down.
+  r = await run(() => { if (H.state !== 'hands') { stand(B.x, B.z + 0.3); sim.advance(0.8); } const h = Y.courts[0].hoops[1]; stand(h.x + h.dx * 5, h.z + h.dz * 5, Math.atan2(h.dx, h.dz)); sim.advance(0.4); const y0 = P.eyeY; sim.input.set('Space', true); sim.advance(0.68); const top = P.eyeY - y0; sim.input.set('Space', false); const down = []; for (let i = 0; i < 5; i++) { sim.advance(0.08); down.push(+(P.eyeY - y0).toFixed(2)); } sim.input.set('Space', true); sim.advance(0.25); sim.input.set('Space', false); const jump = P.y - sim.world.floor(P.x, P.z, P.y + 0.1).y; return { top, down, jump }; });
+  t.ok(r.top > 0.15 && r.down[0] > r.top * 0.5 && Math.abs(r.down[4]) < 0.03 && r.jump > 0.5, `the shooter comes down gently after letting go (${r.top.toFixed(2)}, ${r.down.join(', ')} m), and Space jumps ${r.jump.toFixed(2)} m for a rebound`);
 
   // Another basket of the court, a ball thrown out, and the ways to stop.
   r = await run(() => { const h = Y.courts[0].hoops[2], d = 3; stand(h.x + h.dx * d, h.z + h.dz * d, Math.atan2(h.dx, h.dz)); sim.advance(0.3); const n = H.run; sim.input.set('Space', true); sim.advance(0.7); sim.input.set('Space', false); sim.advance(2.2); return H.run > n; });
@@ -133,6 +152,12 @@ const { open, suite } = require('./lib.cjs');
   await p.waitForTimeout(150); // the mouse is let go a moment later
   r = await run(() => { sim.menu.close(); sim.advance(0.5); return { after: sim.game.act?.title, state: H.state }; });
   t.ok(ok && r.after === 'Shooting hoops' && r.state === 'hands', 'a look at the map does not lose the ball');
+  await run(() => { sim.input.set('Space', true); sim.advance(0.5); sim.menu.open('journal'); sim.advance(0.3); });
+  await p.waitForTimeout(150);
+  r = await run(() => { sim.menu.close(); sim.advance(0.3); return { state: H.state, arms: H.arms.mesh.visible, ghost: sim.game.avatar.hidden }; });
+  t.ok(r.state === 'hands' && r.arms && r.ghost === 'all', `a menu in the middle of a shot takes the ball back down ${JSON.stringify(r)}`);
+  r = await run(() => { sim.store.data.camera.foot = 'third'; sim.advance(0.3); const q = [H.arms.mesh.visible, sim.game.avatar.hidden]; sim.store.data.camera.foot = 'first'; tap('KeyE'); sim.advance(0.2); return { third: q, after: !!H.arms.mesh.parent }; });
+  t.ok(!r.third[0] && r.third[1] === 'none' && !r.after, `the arms are drawn only in first person and only with the ball ${JSON.stringify(r)}`);
 
   // Ten in a row unlock the headband.
   r = await run(() => { said(); H.run = 10; H.finish(); const m = said(); return { m, open: sim.store.data.known.includes('hat:sweatband') }; });
