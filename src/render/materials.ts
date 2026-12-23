@@ -33,6 +33,8 @@ export const U = {
   /** One texel per chunk: 1 where the full-detail chunk is on screen. */
   uMask: { value: null as THREE.DataTexture | null },
   uGrid: { value: new THREE.Vector4() }, // x0, z0, chunk size, columns
+  /** Width of far trees, wider when fewer are drawn. */
+  uThin: { value: 1 },
   /** Headlight or flashlight: position + brightness, direction + cosine of the edge. */
   uBeamP: { value: new THREE.Vector4(0, 0, 0, 0) },
   uBeamD: { value: new THREE.Vector4(1, 0, 0, 0.9) },
@@ -61,6 +63,7 @@ interface Patch {
 /** Lambert material with world position, weather, lamp light and sky fog. */
 export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = {}) {
   const m = new THREE.MeshLambertMaterial(params);
+  m.name = p.name;
   m.customProgramCacheKey = () => p.name;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, p.uniforms);
@@ -262,11 +265,12 @@ export function treeMaterial(far = false) {
   return lambert({
     name: far ? 'fartree' : 'tree',
     vHead: far
-      ? 'attribute vec4 tpos;\nattribute vec3 tdat;\nattribute float ch;\nvarying vec4 vT;'
+      ? 'attribute vec4 tpos;\nattribute vec3 tdat;\nattribute float ch;\nuniform float uThin;\nvarying vec4 vT;'
       : 'attribute float crown;\nattribute vec3 hub;\nuniform float uLeaf;\nvarying vec4 vT;',
     vBegin: far
       ? `float sd = fract(tpos.x * 0.37 + tpos.z * 0.71);
-         transformed = vec3(tpos.x + position.x * tdat.y, tpos.y + position.y * tdat.x, tpos.z + position.z * tdat.y);
+         float away = distance(cameraPosition.xz, tpos.xz + modelMatrix[3].xz), wide = tdat.y * uThin * (1.0 + 0.5 * smoothstep(900.0, 2300.0, away));
+         transformed = vec3(tpos.x + position.x * wide, tpos.y + position.y * tdat.x, tpos.z + position.z * wide);
          vT = vec4(1.0, sd, position.y, 0.0);
          { int c = int(tpos.w + 0.5), n = int(uGrid.w); if (texelFetch(uMask, ivec2(c % n, c / n), 0).r > 0.5) transformed = vec3(0.0, -99999.0, 0.0); }`
       : `float sd = fract(dot(instanceMatrix[3].xz, vec2(0.37, 0.71)));

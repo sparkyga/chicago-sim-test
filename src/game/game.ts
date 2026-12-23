@@ -143,6 +143,7 @@ export class Game {
   applySettings() {
     const s = this.settings;
     this.world.radius = s.viewRadius;
+    this.world.lite = s.viewRadius < 400;
     audio.volume = s.volume;
     this.hud.hints = s.hints;
     this.stage.apply();

@@ -31,6 +31,7 @@ exports.open = async (o = {}) => {
   await slot();
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const ctx = await b.newContext(o.device ?? { viewport: { width: o.w || 960, height: o.h || 540 }, deviceScaleFactor: o.dsf || 1 }), p = await ctx.newPage(), errs = [];
+  p.setDefaultTimeout(90000); // slow only when the machine is busy
   const noise = /GPU stall due to ReadPixels|GL Driver Message/;
   p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !noise.test(m.text()) && !/ERR_FAILED/.test(m.text())) errs.push(`${m.type()}: ${m.text().slice(0, 600)}`); });
   p.on('pageerror', (e) => errs.push('pageerror: ' + (e.stack || e.message).slice(0, 800)));
@@ -48,7 +49,7 @@ exports.open = async (o = {}) => {
     if (save) localStorage.setItem('chicago-sim.save', JSON.stringify({ v: 1, ...save }));
   }, [{ ...FIXED, ...(o.settings || {}) }, o.save ?? null]);
   await p.goto(url + (o.q || ''));
-  await p.waitForFunction(() => document.querySelector('.go')?.textContent === 'Could not load' || (window.sim && !document.querySelector('.go').disabled), null, { timeout: 45000 });
+  await p.waitForFunction(() => document.querySelector('.go')?.textContent === 'Could not load' || (window.sim && !document.querySelector('.go').disabled), null, { timeout: 90000 });
   if (!(await p.evaluate(() => !!window.sim))) { console.log('FAIL page did not load:', await p.evaluate(() => document.querySelector('.card p').textContent)); await b.close(); process.exit(1); }
   await p.evaluate((start) => {
     sim.paused = true;

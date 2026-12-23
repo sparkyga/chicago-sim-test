@@ -13,9 +13,8 @@ import type { Instances } from './build/plants';
 import type { ShapeGeo } from './build/shape';
 import { roofParams } from './build/roofs';
 import { bareTreeGeometry, carGeometry, farTreeGeometry, geometry, treeGeometry } from '../render/models';
+import { Spread } from '../render/spread';
 import { U, carMaterial, facadeMaterial, farDeckMaterial, farGroundMaterial, farMaterial, groundMaterial, propMaterial, treeMaterial, waterMaterial } from '../render/materials';
-
-type Role = '' | 'crown' | 'bare';
 
 export interface Chunk {
   i: number; j: number; x0: number; z0: number;
@@ -27,8 +26,8 @@ export interface Chunk {
   decks: DeckGrid | null;
   buildings: number;
   raw: Record<string, Arr>;
-  /** Meshes shown only within a distance band: [mesh, nearest, farthest, role]. */
-  lod: [THREE.Object3D, number, number, Role][];
+  /** Street furniture, rails and railings: hidden far away, and without shadows at a middle distance. */
+  props: THREE.Mesh | null;
 }
 
 export interface Surface { y: number; cls: number; water: boolean; loaded: boolean }
@@ -57,7 +56,16 @@ export class World {
   private ready: { k: number; r: NearResult }[] = [];
   readonly play: Float32Array;
   private mat = { ground: groundMaterial(), water: waterMaterial(), facade: facadeMaterial(), prop: propMaterial(), tree: treeMaterial(), trunk: treeMaterial(), car: carMaterial(), far: farMaterial(), farTree: treeMaterial(true), farDeck: farDeckMaterial() };
-  private geo = { tree: [treeGeometry(0), treeGeometry(1)], bare: [bareTreeGeometry(0), bareTreeGeometry(1)], car: [0, 1, 2].map((t) => [carGeometry(t, false), carGeometry(t, true)]), farTree: farTreeGeometry() };
+  private farTree = farTreeGeometry();
+  private trees = new Spread([
+    { near: treeGeometry(1), far: treeGeometry(0), mat: this.mat.tree, show: () => U.uLeaf.value > 0.03 },
+    { near: bareTreeGeometry(1), far: bareTreeGeometry(0), mat: this.mat.trunk, show: () => U.uLeaf.value < 0.95 },
+  ], false, 80, 1e6, true);
+  private cars = [0, 1, 2].map((t) => new Spread([{ near: carGeometry(t, true), far: carGeometry(t, false), mat: this.mat.car }], true, 70, 400, false));
+  /** Trees of the distant layer, thinned out with distance. */
+  private farTrees: { g: THREE.InstancedBufferGeometry; n: number; x: number; z: number }[] = [];
+  /** Fewer details for phones. */
+  lite = false;
   private fx = 0;
   private fz = 0;
   overview!: Uint8Array;
@@ -71,6 +79,7 @@ export class World {
   constructor(readonly man: Manifest, readonly base: string, public radius: number) {
     for (const [i, j] of man.chunks) this.known.add(this.key(i, j));
     this.play = new Float32Array(man.play.flat());
+    this.root.add(this.trees.root, ...this.cars.map((c) => c.root));
     U.uMask.value = byteTexture(new Uint8Array(man.nx * man.nz), man.nx, man.nz);
     U.uGrid.value.set(man.x0, man.z0, man.chunk, man.nx);
   }
@@ -152,14 +161,15 @@ export class World {
         this.root.add(mesh);
         if (r.trees.pos) {
           const t = new THREE.InstancedBufferGeometry();
-          for (const k of ['position', 'normal']) t.setAttribute(k, this.geo.farTree.getAttribute(k));
-          t.setIndex(this.geo.farTree.getIndex());
+          for (const k of ['position', 'normal']) t.setAttribute(k, this.farTree.getAttribute(k));
+          t.setIndex(this.farTree.getIndex());
           t.setAttribute('tpos', new THREE.InstancedBufferAttribute(r.trees.pos, 4));
           t.setAttribute('tdat', new THREE.InstancedBufferAttribute(r.trees.dat!, 3));
           t.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 15, 0), 780);
           const tm = new THREE.Mesh(t, this.mat.farTree);
           tm.position.copy(mesh.position);
           this.root.add(tm);
+          this.farTrees.push({ g: t, n: r.trees.pos.length / 4, x: r.m.cx, z: r.m.cz });
         }
       }
     };
@@ -175,12 +185,18 @@ export class World {
     // Attach at most one finished chunk per frame so uploads do not stack up.
     const done = this.ready.shift();
     if (done) this.attach(done.k, done.r);
-    const out = this.radius + KEEP, leaf = U.uLeaf.value, thin = leaf < 0.97;
+    const out = this.radius + KEEP, thin = U.uLeaf.value < 0.97;
     if (this.mat.farTree.alphaToCoverage !== thin) { this.mat.farTree.alphaToCoverage = thin; this.mat.farTree.needsUpdate = true; }
     for (const [k, c] of this.chunks) {
       const d = this.dist(c.i, c.j);
-      if (d > out) this.detach(k); else for (const [m, a, b, role] of c.lod) { m.visible = d >= a && d < b && (role !== 'bare' || leaf < 0.95) && (role !== 'crown' || leaf > 0.03); }
+      if (d > out) this.detach(k); else if (c.props) { c.props.visible = d < (this.lite ? 260 : 520); c.props.castShadow = d < (this.lite ? 30 : 90); }
     }
+    U.uThin.value = this.lite ? 1.25 : 1;
+    this.trees.split = this.lite ? 45 : 80;
+    this.trees.update(x, z);
+    for (const c of this.cars) { c.split = this.lite ? 40 : 70; c.reach = this.lite ? 260 : 400; c.update(x, z); }
+    // The shader widens far trees to make up for the missing ones.
+    for (const t of this.farTrees) { const d = Math.hypot(t.x - x, t.z - z); t.g.instanceCount = Math.ceil(t.n * (d < 1200 ? 1 : d < 2200 ? 0.6 : 0.36) * (this.lite ? 0.6 : 1)); }
     if (this.pool.free > 0 && this.ready.length < 3) {
       const want: [number, number, number][] = [];
       const n = Math.ceil(this.radius / this.man.chunk) + 1;
@@ -230,7 +246,7 @@ export class World {
     this.loading.delete(k);
     const i = k % this.man.nx, j = Math.floor(k / this.man.nx), s = this.man.chunk;
     if (this.dist(i, j) > this.radius + KEEP) return;
-    const x0 = this.man.x0 + i * s, z0 = this.man.z0 + j * s, group = new THREE.Group(), lod: Chunk['lod'] = [];
+    const x0 = this.man.x0 + i * s, z0 = this.man.z0 + j * s, group = new THREE.Group();
     group.position.set(x0, 0, z0);
     const own = (g: THREE.BufferGeometry, m: THREE.Material, cast: boolean) => {
       g.computeBoundingSphere();
@@ -266,24 +282,9 @@ export class World {
       g.setIndex(new THREE.BufferAttribute(F.idx, 1));
       own(g, this.mat.facade, true).position.set(s / 2, 0, s / 2);
     }
-    if (r.props.idx.length) lod.push([own(geometry(r.props), this.mat.prop, true), 0, 520, '']);
-    const inst = (t: Instances, geo: THREE.BufferGeometry[], mat: THREE.Material, split: number, far: number, role: Role = '') => {
-      if (!t.n) return;
-      const im = new THREE.InstancedBufferAttribute(t.m, 16), ic = t.c && new THREE.InstancedBufferAttribute(t.c, 3);
-      geo.forEach((g, hi) => {
-        const m = new THREE.InstancedMesh(g, mat, 0);
-        m.instanceMatrix = im;
-        if (ic) m.instanceColor = ic;
-        m.count = t.n;
-        m.boundingSphere = new THREE.Sphere(new THREE.Vector3(s / 2, 12, s / 2), 196);
-        m.castShadow = m.receiveShadow = true;
-        group.add(m);
-        lod.push(hi ? [m, 0, split, role] : [m, split, far, role]);
-      });
-    };
-    inst(r.trees, this.geo.tree, this.mat.tree, 60, 1e9, 'crown');
-    inst(r.trees, this.geo.bare, this.mat.trunk, 60, 1e9, 'bare');
-    r.cars.sets.forEach((t, k) => inst(t, this.geo.car[k], this.mat.car, 90, 430));
+    const props = r.props.idx.length ? own(geometry(r.props), this.mat.prop, true) : null;
+    this.trees.add(k, r.trees, x0, z0);
+    r.cars.sets.forEach((t, q) => this.cars[q].add(k, t, x0, z0));
     this.root.add(group);
 
     const solids: Solids = { prisms: makePrisms(r.keep, x0 + s / 2, z0 + s / 2), segs: [], posts: [] };
@@ -296,7 +297,7 @@ export class World {
     }
     this.collision.add(solids);
     const c: Chunk = {
-      i, j, x0, z0, group, solids, lod, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
+      i, j, x0, z0, group, solids, props, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
       cls: (r.keep.cls as Uint8Array) ?? null, pl: (r.keep.pl as Int16Array) ?? null,
       H: new HeightGrid(r.keep.hgt as Int16Array), decks: r.decks && new DeckGrid(r.decks, x0, z0),
     };
@@ -311,7 +312,9 @@ export class World {
     const c = this.chunks.get(k)!;
     for (const f of this.onChunk) f(c, false);
     this.root.remove(c.group);
-    c.group.traverse((o) => { if (o instanceof THREE.InstancedMesh) o.dispose(); else if (o instanceof THREE.Mesh) o.geometry.dispose(); });
+    c.group.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
+    this.trees.remove(k);
+    for (const s of this.cars) s.remove(k);
     this.collision.remove(c.solids);
     this.chunks.delete(k);
     this.setMask(k, 0);

@@ -48,7 +48,11 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       const t: Record<string, unknown> = {};
       if (a.tx) {
         const n = a.tx.length, pos = new Float32Array(n * 4), dat = new Float32Array(n * 3);
-        for (let i = 0; i < n; i++) { pos.set([a.tx[i] * 0.02, a.tg[i] * 0.01, a.ty[i] * 0.02, a.tc[i]], i * 4); dat.set([a.th[i] * 0.2, a.tr[i] * 0.05, 0], i * 3); }
+        // In mixed order, so that drawing only the first part of the list thins the trees evenly.
+        const mix = Uint32Array.from({ length: n }, (_, i) => i);
+        let q = 7;
+        for (let i = n - 1; i > 0; i--) { q = (q * 16807) % 2147483647; const j = q % (i + 1), v = mix[i]; mix[i] = mix[j]; mix[j] = v; }
+        for (let k = 0; k < n; k++) { const i = mix[k]; pos.set([a.tx[i] * 0.02, a.tg[i] * 0.01, a.ty[i] * 0.02, a.tc[i]], k * 4); dat.set([a.th[i] * 0.2, a.tr[i] * 0.05, 0], k * 3); }
         t.pos = pos; t.dat = dat;
       }
       res = { boxes: buildFar(p), trees: t, m: p.m };
