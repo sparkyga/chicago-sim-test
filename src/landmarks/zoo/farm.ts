@@ -145,12 +145,14 @@ class Milking {
   }
 
   private update(dt: number) {
-    const { g } = this, F = MILKING.floor, r = g.input.move(false)[1], side = r < -0.5 ? -1 : r > 0.5 ? 1 : 0;
+    const { g } = this, F = MILKING.floor, r = g.input.move(false)[1], sides = [g.input.hit('KeyA') || r < -0.5 ? -1 : 0, g.input.hit('KeyD') || r > 0.5 ? 1 : 0];
     this.pull = [this.pull[0] * Math.exp(-7 * dt), this.pull[1] * Math.exp(-7 * dt)];
     if ((this.jet -= dt) <= 0) this.spurt.visible = false;
     if (g.input.hit('KeyE')) { g.input.eat('KeyE'); this.stand(); return; }
     if (this.rest > 0) { if ((this.rest -= dt) <= 0) this.stand(); return; }
-    if (side && side !== this.last) {
+    // A press counts even when it was shorter than a frame, and both hands may come within one.
+    if (sides[0] === this.last) sides.reverse();
+    for (const side of sides) if (side && side !== this.last && this.full < 1) {
       this.last = side; this.pull[side > 0 ? 0 : 1] = 1; this.jet = 0.14; this.full = Math.min(1, this.full + 1 / 16);
       this.spurt.visible = true; this.spurt.position.set(side * 0.06, 0, 0);
       audio.hiss(1500 + this.full * 900, 2.4, 0.16, 0.13, 0, 0.01, 'bandpass', 700 + this.full * 500); if (this.full < 0.3) audio.tone(900 + Math.random() * 120, 0.03, 0.12, 'triangle');
