@@ -183,7 +183,8 @@ export class Hoops {
   private shown(o: V): V { const P = this.g.player, q = this.sight.level(o); return [q[0], q[1], q[2] + P.eyeY - P.y]; }
   /** The way of the ball in the hands: forward, right, up. `most` ends the way down early, for the hand that rides on it. */
   private dribble(speed: number, most = 1): V {
-    const s = this.beat < 0.5 ? this.beat * 2 : (1 - this.beat) * 2, drop = min(most, 0.55 * s + 0.45 * s * s), S = this.sight, o: V = this.seen ? this.shown(S.at(S.hold.low)) : [0.36 + min(9, speed) * 0.026, 0.3, 0.84 + min(0.1, speed * 0.014)];
+    // It rides in the hand for almost half of the time, slowly turning round at the top, and is quick below.
+    const s = max(0, (this.beat < 0.5 ? this.beat : 1 - this.beat) * 2.222 - 0.111), drop = min(most, s < 0.6 ? 1.19 * s * s : 1.4286 * (s - 0.3)), S = this.sight, o: V = this.seen ? this.shown(S.at(S.hold.low)) : [0.36 + min(9, speed) * 0.026, 0.3, 0.84 + min(0.1, speed * 0.014)];
     const [x, , z] = this.place([o[0], o[1], 0]), low = this.ball.ground.y(x, z) + R - this.g.player.y;
     o[2] += (low - o[2]) * drop;
     return o;
