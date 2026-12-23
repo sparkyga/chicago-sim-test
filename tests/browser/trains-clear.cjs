@@ -40,7 +40,7 @@ const { open, suite } = require('./lib.cjs');
         const E = o.matrixWorld.elements, I = o.geometry.index?.array, N = I ? I.length : at.count, crown = /crown/.test(name), what = /wuv/.test(name) ? 'a building' : /pcol/.test(name) ? 'something on the street' : 'the ground';
         if (o.isInstancedMesh || crown) return; // parked cars; trees come below
         const put = (M, i) => { const x = at.getX(i), y = at.getY(i), z = at.getZ(i); return [M[0] * x + M[4] * y + M[8] * z + M[12], M[1] * x + M[5] * y + M[9] * z + M[13], M[2] * x + M[6] * y + M[10] * z + M[14]]; };
-        for (let i = 0; i < N; i += 3) { const V = [0, 1, 2].map((k) => put(E, I ? I[i + k] : i + k)), sts = near.filter((s) => { const [u, v] = s.local(V[0][0], V[0][2]); return Math.abs(u) < 95 && Math.abs(v) < 26; }); look(V[0], V[1], V[2], what, sts); }
+        for (let i = 0; i < N; i += 3) { const V = [0, 1, 2].map((k) => put(E, I ? I[i + k] : i + k)), top = Math.max(V[0][1], V[1][1], V[2][1]), low = Math.min(V[0][1], V[1][1], V[2][1]), sts = near.filter((s) => { const h = s.height(s.plan.plats[0], 0, 0); if (top < h - 0.5 || low > h + 3) return false; const [u, v] = s.local(V[0][0], V[0][2]); return Math.abs(u) < 95 && Math.abs(v) < 26; }); look(V[0], V[1], V[2], what, sts); }
       });
       // Crowns, taken as wide as they get in any season.
       if (done.has(ch)) return;
