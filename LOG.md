@@ -193,4 +193,5 @@ not make the page use more memory.
 - Every shot was filmed picture by picture from the running game. The smoothness of the film says nothing about the
   frame rate on a real computer.
 - Moments were chosen and timed: the pitch and the hit at Wrigley Field, the fish, the basket. The game did the rest.
+- The shot of the green door was filmed at dusk and made lighter in the cut.
 - The music is made in code, like the sounds. It was measured, not heard.
