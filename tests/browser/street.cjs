@@ -16,10 +16,10 @@ const { open, suite } = require('./lib.cjs');
     window.touch = (a, b) => Math.abs(a.x - b.x) < 13 && Math.abs(a.z - b.z) < 13 && Math.abs(a.y - b.y) < 2.5 && cross(box(a), box(b), [...axes(a), ...axes(b)]);
     /** Let the world run and note everything that should not happen. */
     window.watch = (seconds, each) => {
-      const o = { steps: 0, cars: 0, in200: 0, max: 0, overlap: [], off: [], spin: [], jump: 0, frozen: [], red: T.faults.red, ms: 0, sunk: [] }, was = new Map(), pairs = new Set();
+      const o = { steps: 0, cars: 0, in200: 0, max: 0, overlap: [], off: [], spin: [], jump: 0, frozen: [], red: T.faults.red, ms: [], sunk: [] }, was = new Map(), pairs = new Set();
       for (let i = 0; i < seconds * 30; i++) {
         sim.advance(1 / 30, 1 / 30);
-        o.steps++; o.cars += T.cars.length; o.max = Math.max(o.max, T.cars.length); o.in200 += near(200).length; o.ms += L.ms;
+        o.steps++; o.cars += T.cars.length; o.max = Math.max(o.max, T.cars.length); o.in200 += near(200).length; o.ms.push(L.ms);
         for (const c of T.cars) {
           const q = was.get(c.id), at = `${Math.round(c.x)},${Math.round(c.z)}`;
           if (q) {
@@ -37,7 +37,8 @@ const { open, suite } = require('./lib.cjs');
         if (i % 3 === 0) for (let a = 0; a < T.cars.length; a++) for (let b = a + 1; b < T.cars.length; b++) if (touch(T.cars[a], T.cars[b])) { const k = `${T.cars[a].id}/${T.cars[b].id}`; if (!pairs.has(k)) { pairs.add(k); o.overlap.push(`${Math.round(T.cars[a].x)},${Math.round(T.cars[a].z)}`); } }
         each?.(i);
       }
-      for (const k of ['cars', 'in200', 'ms']) o[k] /= o.steps;
+      for (const k of ['cars', 'in200']) o[k] /= o.steps;
+      o.ms = o.ms.sort((a, b) => a - b)[o.ms.length >> 1]; // the middle one: other programs on the machine interrupt some of them
       o.red = T.faults.red - o.red;
       return o;
     };
@@ -105,9 +106,13 @@ const { open, suite } = require('./lib.cjs');
     const o = watch(30, () => { while (s < Q.len - 1 && Math.hypot(on(s)[0] - v.x, on(s)[1] - v.z) < 6) s += 0.5; const q = on(s); v.yaw = Math.atan2(v.x - q[0], v.z - q[1]); sim.input.set('KeyW', s < Q.len - 2); over(); d += Math.hypot(P.x - x, P.z - z); x = P.x; z = P.z; });
     sim.input.set('KeyW', false); hold(['KeyS'], 1);
     const e = watch(14, over), behind = near(14).length; tap('KeyE');
-    return { hits, d, overlap: o.overlap.length + e.overlap.length, behind, id: v.def.id, walk: !G.riding };
+    const walk = !G.riding, h = [-Math.sin(v.yaw), -Math.cos(v.yaw)], went = new Set(); let stuck = 0;
+    shift(v.x - h[1] * 8, v.z + h[0] * 8); // over to the sidewalk, and leave the bike where it is
+    const l = watch(40, () => { for (const c of T.cars) { if (c.aside) went.add(c.id); stuck = Math.max(stuck, c.stuck); } over(); });
+    return { hits, d, overlap: o.overlap.length + e.overlap.length + l.overlap.length, behind, id: v.def.id, walk, went: went.size, stuck };
   });
   t.ok(r.id === 'bike' && r.hits === 0 && !r.overlap && r.d > 60 && r.walk, `a bike rides ${r.d.toFixed(0)} m in a lane and stops there, and nobody drives over it (${r.hits}, ${r.overlap})`);
+  t.ok(r.stuck < 25, `left in the lane it does not hold anyone up for long: ${r.went} went around, the longest wait was ${r.stuck.toFixed(0)} s`);
 
   // Off, on, more.
   await go(-51.5, -2226.8, 0.9);

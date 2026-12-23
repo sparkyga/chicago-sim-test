@@ -152,7 +152,7 @@ def share():
                 if r[key] + theirs > D + 0.3:
                     new.append((r, key, max(1.6, D * r[key] / (r[key] + theirs))))
     for r, key, v in new:
-        r[key] = float(v)
+        r[key], r["shy_" + key] = float(v), True
     log("widths shared between carriageways", len(new), "km", round(sum(r["geom"].length for r, _k, _v in new) / 1000, 1))
 
 
@@ -223,7 +223,8 @@ for i, (a, b, _c, _r) in enumerate(pieces):  # join pieces where nothing else me
         name[r["name"]] += l
         # Each span keeps its own width and lanes. Offsets count to the left of a to b.
         wl, wr = (r["wl"], r["wr"]) if f else (r["wr"], r["wl"])
-        L["spans"].append(dict(s0=s, s1=s + l, wl=wl, wr=wr, r=r, f=f, mid=(wl - wr) / 2, half=(wl + wr) / 2, line=shapely.LineString(pc)))
+        shy = (r.get("shy_wl", False), r.get("shy_wr", False))
+        L["spans"].append(dict(s0=s, s1=s + l, wl=wl, wr=wr, alone=shy if f else shy[::-1], r=r, f=f, mid=(wl - wr) / 2, half=(wl + wr) / 2, line=shapely.LineString(pc)))
         s += l
     L["k"], L["name"] = kind.most_common(1)[0][0], name.most_common(1)[0][0]
     L["go"] = [all(f or not r["oneway"] for _p, r, f in parts), all(not f or not r["oneway"] for _p, r, f in parts)]  # may be driven a to b, b to a
@@ -391,14 +392,40 @@ log("controls", {k: sum(v == c for v in ctrl.values()) for c, k in enumerate(("f
 # Links with a bridge carry its height. The terrain has holes next to some
 # bridges and where a path dives under a road; the client covers those with a
 # plate of pavement. Streets that climb over a railway bank stay without cars.
-def profile_z(L):
-    t = np.linspace(0, L["len"], max(2, int(math.ceil(L["len"] / DSTEP)) + 1))
-    p = at(L["c"], L["s"], t)
-    z = np.array(dem.bilinear(p[:, 0], p[:, 1]), float)
-    span = np.zeros(len(t), bool)
+def deck_at(p):
+    """Height of a bridge at a point, or None."""
+    for j in deck_tree.query(shapely.Point(p), predicate="intersects"):
+        (ax, ay), (bx, by), (cx, cy) = deck_tri[j]
+        d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+        u, v = ((by - cy) * (p[0] - cx) + (cx - bx) * (p[1] - cy)) / d, ((cy - ay) * (p[0] - cx) + (ax - cx) * (p[1] - cy)) / d
+        return float(deck_z[j] @ (u, v, 1 - u - v))
+    return None
+
+
+def onto_bridge(L, e):
+    """Does a street that is not mapped as a bridge end on one, coming from about its height?"""
+    c, s = (L["c"], L["s"]) if e == 0 else (L["c"][::-1], L["len"] - L["s"][::-1])
+    h = deck_at(c[0])
+    if h is None or float(dem.bilinear(*c[0])) > h - 1.5:
+        return False
+    far = at(c, s, np.array([min(L["len"], 26)]))[0]
+    return abs(float(dem.bilinear(*far)) - h) < 1.6
+
+
+level = {}
+
+
+def surface(L, side):
+    """Heights every metre along a line beside the middle of a link: the bridge where there is one, else the ground."""
+    t = np.linspace(0, L["len"], max(2, int(math.ceil(L["len"])) + 1))
+    off, span = np.zeros(len(t)), np.zeros(len(t), bool)
     for q in L["spans"]:
+        off[(t >= q["s0"]) & (t <= q["s1"])] = side and q["mid"] + side * q["half"]
         if q["r"]["bridge"]:
-            span |= (t > q["s0"] - 9) & (t < q["s1"] + 9)
+            span |= (t > q["s0"] - 12) & (t < q["s1"] + 12)
+    span |= (t < 12) & onto_bridge(L, 0) | (t > L["len"] - 12) & onto_bridge(L, 1)
+    p = at(L["c"], L["s"], t) + at(L["n"], L["s"], t) * off[:, None]
+    z = np.array(dem.bilinear(p[:, 0], p[:, 1]), float)
     if span.any():
         cand = defaultdict(list)
         for k, j in zip(*deck_tree.query(shapely.points(p), predicate="within")):
@@ -411,42 +438,103 @@ def profile_z(L):
         for k in range(len(t)):
             if span[k] and cand[k]:
                 z[k] = min(cand[k], key=lambda h: abs(h - last))
+            elif span[k] and last - z[k] > 0.4:
+                continue  # beside the end of a bridge: the level to look for is still that of the road
             last = z[k]
+    for n, k in ((L["a"], 0), (L["b"], -1)):
+        z[k] = max(z[k], level.get(n, -9))
     return t, z, span
 
 
-plates, steep = [], []
+# Corners that lie at the bottom of such a hole: the level of the streets that meet there, some metres back on both sides.
+seen_from, found = defaultdict(list), {}
 for L in links:
-    t, z, span = profile_z(L)
-    slope = np.abs(np.diff(z)) / np.diff(t)
-    L["z"], L["steep"] = (z if span.any() else None), False
-    if len(z) > 3 and slope.max() > 0.3:
-        w = int((96 if L["k"] == FAST else 44) / DSTEP)
-        pad = np.pad(z, w, mode="edge")
-        up = np.array([pad[k: k + w + 1].max() for k in range(len(pad) - w)])
-        full = np.array([up[k: k + w + 1].min() for k in range(len(up) - w)])[: len(z)]  # holes narrower than w filled
-        hole = full - z > 0.25
-        k = 0
+    t, z, span = surface(L, 0)
+    for n, q in ((L["a"], z), (L["b"], z[::-1])):
+        q = q[:41]
+        k = int(np.argmax(q > q.max() - 0.1))
+        seen_from[n].append((float(q[k]), k, float(q[0]), float(np.abs(np.diff(q)).max(initial=0))))
+for n, arms_ in seen_from.items():
+    up = [q for q in arms_ if q[1] or q[3] < 0.2]  # one that only goes down from here lies in the hole, too
+    if len(up) > 1 and min(q[0] for q in up) - max(q[2] for q in arms_) > 0.3 and max(q[3] for q in up) > 0.35:
+        up = [q for q in up if q[0] > max(up)[0] - 1.2]
+        found[n] = sum(q[0] / max(1, q[1]) for q in up) / sum(1 / max(1, q[1]) for q in up)
+near_bridge = {n for L in links if any(q["r"]["bridge"] for q in L["spans"]) for n in (L["a"], L["b"])}
+for _turn in range(3):  # not between two railway banks, only by the water
+    near_bridge |= {n for L in links if L["len"] < 45 and L["a"] in found and L["b"] in found and {L["a"], L["b"]} & near_bridge for n in (L["a"], L["b"])}
+level.update({n: h for n, h in found.items() if n in near_bridge})
+log("corners in holes", {n: round(h, 1) for n, h in level.items()})
+
+
+def closed(z, w):
+    """The same heights with every dip narrower than w filled."""
+    pad = np.pad(z, w, mode="edge")
+    up = np.array([pad[k: k + w + 1].max() for k in range(len(pad) - w)])
+    return np.array([up[k: k + w + 1].min() for k in range(len(up) - w)])[: len(z)]
+
+
+plates, steep, left = [], [], []
+for L in links:
+    t, z, span = surface(L, 0)
+    L["z"], L["steep"], out = None, False, z
+    if len(z) > 8 and (span.any() or np.abs(np.diff(z)).max() > 0.3):
+        w = 96 if L["k"] == FAST else 44
+        rows = [z] + [surface(L, k)[1] for k in (-0.8, -0.4, 0.4, 0.8)]
+        full = [closed(q, w) for q in rows]
+        depth, rough = np.array([f - q for f, q in zip(full, rows)]), np.array([np.abs(np.gradient(q)) for q in rows])
+        deep = depth.max(0)
+        out, k = full[0].copy() if span.any() else z.copy(), 0
         while k < len(z):
-            if hole[k]:
+            if deep[k] > 0.25:
                 e = k
-                while e + 1 < len(z) and hole[e + 1]:
+                while e + 1 < len(z) and deep[e + 1: e + 6].max() > 0.25:  # one plate over neighbours
                     e += 1
-                if (full - z)[k: e + 1].max() > 0.8:
-                    a, b = max(0, k - 1), min(len(z) - 1, e + 1)
-                    z[a: b + 1] = np.interp(t[a: b + 1], [t[a], t[b]], [z[a], z[b]])
-                    plates.append((L, float(t[a]), float(t[b]), float(z[a]), float(z[b])))
+                if ((depth[:, k: e + 1].max(1) > 0.55) & (rough[:, max(0, k - 1): e + 2].max(1) > 0.35)).sum() > (0 if k < 3 and L["a"] in level or e > len(z) - 4 and L["b"] in level else 2):  # not just at one kerb
+                    a, b = max(0, k - 2), min(len(z) - 1, e + 2)
+                    wide = np.array([q[:len(z)] for q in rows])
+                    while a > 0 and k - a < 9 and np.abs(np.diff(z[max(0, a - 2): a + 1])).max() > 0.2:  # to where the road is even again
+                        a -= 1
+                    while b < len(z) - 1 and b - e < 9 and np.abs(np.diff(z[b: b + 3])).max() > 0.2:
+                        b += 1
+                    even = [L[n] in level or (np.maximum(np.abs(wide[:, q] - z[q]) - 0.2, np.abs(wide[:, q] - wide[:, r])) < 0.3).sum() > 2 for n, q, r in (("a", a, a + 1), ("b", b, b - 1))]
+                    line = np.interp(t[a: b + 1], [t[a], t[b]], [z[a], z[b]])
+                    where = (L["name"], [round(float(v)) for v in at(L["c"], L["s"], np.array([t[(a + b) // 2]]))[0]], b - a)
+                    if all(even) and (wide[:, a: b + 1] - line).max() < 0.6:  # nothing sticks out of it
+                        out[a: b + 1] = line
+                        plates.append((L, float(t[a]), float(t[b]), float(z[a]), float(z[b])))
+                    else:
+                        left.append((*where, even, round(float((wide[:, a: b + 1] - line).max()), 1)))
                 k = e
             k += 1
-        if (L["z"] is not None) or any(p[0] is L for p in plates):
-            L["z"] = z
-        slope = np.abs(np.diff(z)) / np.diff(t)
-        if slope.max() > 0.2:
+        u = np.linspace(0, L["len"], max(2, int(math.ceil(L["len"] / DSTEP)) + 1))
+        if span.any() or any(p[0] is L for p in plates):
+            L["z"] = np.interp(u, t, out)
+        before, slope = (np.abs(np.diff(np.interp(u, t, q))) / np.diff(u) for q in (z, out))
+        if before.max() > 0.3 and slope.max() > 0.2:
             L["steep"] = True
-            steep.append((L["name"], round(float(slope.max()), 2), [round(float(v)) for v in at(L["c"], L["s"], np.array([t[int(slope.argmax())]]))[0]]))
+            steep.append((L["name"], round(float(slope.max()), 2), [round(float(v)) for v in at(L["c"], L["s"], np.array([L["len"] * slope.argmax() / len(slope)]))[0]]))
 plates = [p for p in plates if not p[0]["steep"]]
 for x, y in ((637, 3075),):  # the exit to Irving Park Road runs within a car's width of the Drive
     links[int(link_tree.nearest(shapely.Point(x, y)))]["steep"] = True
+# Bridges have a railing or a parapet wherever the ground beside them is lower. Where a bridge ends at one of the holes, it
+# stands across the road: write_chunks.py leaves those edges open.
+across = defaultdict(list)
+for d in DECKS:
+    e = d["edge"]
+    for k in np.nonzero(d["drop"] > 0.45)[0]:
+        a, b, h = e[k, :2], e[k, 3:5], (e[k, 2] + e[k, 5]) / 2
+        g = shapely.LineString([a, b])
+        for w in link_tree.query(g, predicate="dwithin", distance=14):
+            L = links[w]
+            if L["z"] is None or L["steep"] or not L["body"].buffer(-0.4).intersects(g):
+                continue
+            u = L["line"].project(g.centroid)
+            if abs(float(np.interp(u, np.linspace(0, L["len"], len(L["z"])), L["z"])) - h) < 0.9 and abs(math.sin(math.atan2(*(b - a)[::-1]) - heading(L["c"], L["s"], u))) > 0.35:
+                across[d["id"], len(e)].append(int(k))
+                break
+(WORK / "streets_open.pkl").write_bytes(pickle.dumps(dict(across)))
+log("railings across a road", {i: len(k) for (i, _), k in across.items()})
+log("holes without an even end, left alone", left)
 log("plates over holes", [(p[0]["name"], [round(float(v)) for v in at(p[0]["c"], p[0]["s"], np.array([(p[1] + p[2]) / 2]))[0]], round(p[2] - p[1])) for p in plates])
 log("too steep to drive", steep)
 
@@ -1127,7 +1215,7 @@ for L, a, b, za, zb in plates:
     P["px"].append(cm(np.stack([l[:, 0], r[:, 0]], 1)).ravel())
     P["pz"].append(cm(np.stack([-l[:, 1], -r[:, 1]], 1)).ravel())
     P["py"].append(cm(np.interp(t, [a, b], [za, zb])))
-    P["pn"].append([len(t), L["k"]])
+    P["pn"].append([len(t), L["k"] | any(q["alone"][0] for q in w) << 3 | any(q["alone"][1] for q in w) << 4])  # no sidewalk towards the other carriageway
 for k, t in (("px", "i4"), ("pz", "i4"), ("py", "i2"), ("pn", "u1")):
     arrays[k] = (np.concatenate(P[k]) if P[k] else np.zeros(0)).astype(np.dtype(t))
 

@@ -250,6 +250,7 @@ def split_extras():
     THICK = dict(motorway=11, road=10, foot=4, steps=3, boardwalk=3, platform=4)  # decimetres
     RAIL = dict(motorway=2, road=1, foot=1, steps=1, boardwalk=3, platform=4)
     rt = shapely.STRtree([shapely.LineString(r["xy"]) for r in D["rails"] if r["el"].any()])
+    OPEN = pickle.loads((WORK / "streets_open.pkl").read_bytes()) if (WORK / "streets_open.pkl").exists() else {}  # from build_streets.py
     for d in D["decks"]:
         c = d["tri"].mean(1)
         ti, tj = by_chunk(c[:, 0], c[:, 1])
@@ -258,6 +259,7 @@ def split_extras():
             m = (e[:, :2] + e[:, 3:5]) / 2 if len(e) else np.zeros((0, 2))
             sets.append(by_chunk(m[:, 0], m[:, 1]))
         kind = np.where(d["drop"] > 0.45, RAIL[d["kind"]], 0)
+        kind[OPEN.get((d["id"], len(kind)), [])] = 0  # the road goes on there
         if d["kind"] == "platform":  # open towards the track, railed elsewhere
             m = (d["edge"][:, :2] + d["edge"][:, 3:5]) / 2
             by_track = np.zeros(len(m), bool)

@@ -313,7 +313,7 @@ export class Fleet {
       if (dx * fx + dy * fy + dz * fz < -16) continue; // behind the camera
       const size = fade(c);
       if (size < 0.02) continue;
-      const cornering = c.crossing ? N.turn[c.past] : 0, soon = c.crossing ? 99 : c.path.len - c.s, side = cornering ? (cornering === LEFT ? -1 : 1) : c.blink && soon < 38 ? Math.sign(c.blink) : 0;
+      const cornering = c.crossing ? N.turn[c.past] : 0, soon = c.crossing ? 99 : c.path.len - c.s, side = c.aside && c.s < c.swing[1] ? -1 : cornering ? (cornering === LEFT ? -1 : 1) : c.blink && soon < 38 ? Math.sign(c.blink) : 0;
       if (c.kind === BUS) { buses.put(c, size, 0, side, Math.max(0, ROUTES.findIndex((r) => r[0] === c.route))); bus = Math.min(bus, d2); }
       else if (c.kind === CYCLE) { bikes.put(c, size, c.bodyTint, 0, c.skin); bike = Math.min(bike, d2); }
       else if (d2 < 46 * 46 && near.n < near.max) { near.put(c, size, c.kind === TAXI ? 3 : c.kind, side, 0); this.close.push(c); } else far.put(c, size, c.kind === TAXI ? 3 : c.kind, side, 0);

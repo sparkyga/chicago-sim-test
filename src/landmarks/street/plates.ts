@@ -20,12 +20,15 @@ export function pave(g: Game, net: Net) {
       for (let i = 0; i + 1 < n; i++) {
         const row = (j: number) => { // from the outer left edge to the outer right one
           const lx = p.x[j * 2], lz = p.z[j * 2], rx = p.x[j * 2 + 1], rz = p.z[j * 2 + 1], w = Math.hypot(rx - lx, rz - lz), ux = (rx - lx) / w, uz = (rz - lz) / w, y = p.y[j] + 0.02;
-          return [[lx - ux * side, y + CURB_H, lz - uz * side], [lx, y + CURB_H, lz], [lx, y, lz], [rx, y, rz], [rx, y + CURB_H, rz], [rx + ux * side, y + CURB_H, rz + uz * side]];
+          const sl = p.left ? side : 0, sr = p.right ? side : 0, hl = p.left ? CURB_H : 0, hr = p.right ? CURB_H : 0;
+          return [[lx - ux * sl, y + hl, lz - uz * sl], [lx, y + hl, lz], [lx, y, lz], [rx, y, rz], [rx, y + hr, rz], [rx + ux * sr, y + hr, rz + uz * sr]];
         }, a = row(i), b = row(i + 1), walk = p.fast ? C.CURB : C.SIDEWALK;
-        quad(a[0], a[1], b[1], b[0], walk); quad(a[1], a[2], b[2], b[1], C.CURB); quad(a[2], a[3], b[3], b[2], road); quad(a[3], a[4], b[4], b[3], C.CURB); quad(a[4], a[5], b[5], b[4], walk);
+        if (p.left) { quad(a[0], a[1], b[1], b[0], walk); quad(a[1], a[2], b[2], b[1], C.CURB); F.quad(a[0], a[1], b[1], b[0], 0.4, C.SIDEWALK); }
+        quad(a[2], a[3], b[3], b[2], road);
+        if (p.right) { quad(a[3], a[4], b[4], b[3], C.CURB); quad(a[4], a[5], b[5], b[4], walk); F.quad(a[4], a[5], b[5], b[4], 0.4, C.SIDEWALK); }
         const down = (q: number[]) => [q[0], q[1] - low, q[2]];
         quad(down(a[0]), a[0], b[0], down(b[0]), C.WALL); quad(a[5], down(a[5]), down(b[5]), b[5], C.WALL);
-        F.quad(a[2], a[3], b[3], b[2], 0.4, road); F.quad(a[0], a[1], b[1], b[0], 0.4, C.SIDEWALK); F.quad(a[4], a[5], b[5], b[4], 0.4, C.SIDEWALK);
+        F.quad(a[2], a[3], b[3], b[2], 0.4, road);
       }
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); geo.setAttribute('cls', new THREE.Float32BufferAttribute(cls, 1));

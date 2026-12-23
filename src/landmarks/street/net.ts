@@ -160,7 +160,7 @@ export class Net {
   private pathOf: (Path | null)[]; private moveOf: (Path | null)[];
   private grid = new Map<number, number[]>();
   /** Holes in the ground to pave: rings of left and right kerbs. */
-  readonly plates: { x: Float32Array; z: Float32Array; y: Float32Array; fast: boolean }[] = [];
+  readonly plates: { x: Float32Array; z: Float32Array; y: Float32Array; fast: boolean; /** Is there a sidewalk to the left and to the right? */ left: boolean; right: boolean }[] = [];
 
   /** Corners of the walking network, and the walks between them. */
   readonly fx: Float32Array; readonly fz: Float32Array;
@@ -207,7 +207,8 @@ export class Net {
       const k = a.pn[p * 2], x = new Float32Array(k * 2), z = new Float32Array(k * 2), y = new Float32Array(k);
       for (let i = 0; i < k * 2; i++) { x[i] = a.px[o * 2 + i] * 0.01; z[i] = a.pz[o * 2 + i] * 0.01; }
       for (let i = 0; i < k; i++) y[i] = a.py[o + i] * 0.01;
-      this.plates.push({ x, z, y, fast: a.pn[p * 2 + 1] <= RAMP });
+      const kind = a.pn[p * 2 + 1];
+      this.plates.push({ x, z, y, fast: (kind & 7) <= RAMP, left: !(kind & 8), right: !(kind & 16) });
       o += k;
     }
 
