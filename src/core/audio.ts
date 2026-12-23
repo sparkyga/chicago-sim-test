@@ -32,6 +32,8 @@ class Audio {
   near(x: number, z: number, range: number) { const d = Math.hypot(x - this.ear[0], z - this.ear[1]); return d >= range ? 0 : (1 - d / range) ** 2; }
   /** Silence everything while paused. */
   hush(on: boolean) { if (this.ctx) this.out.gain.setTargetAtTime(on ? 0 : this.vol, this.ctx.currentTime, 0.08); }
+  /** Stop the sound engine while the page is out of sight, such as a locked phone. */
+  sleep(on: boolean) { if (this.ctx) void (on ? this.ctx.suspend() : this.ctx.resume()); }
 
   private env(level: number, attack: number, decay: number, at = 0) {
     const c = this.ctx!, g = c.createGain(), t = c.currentTime + at;

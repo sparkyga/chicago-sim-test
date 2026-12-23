@@ -145,6 +145,7 @@ async function boot() {
     stage.renderer.domElement.addEventListener('pointerdown', () => { turning = game.studio !== null; });
     addEventListener('pointerup', () => { turning = false; });
     addEventListener('pointermove', (e) => { if (turning && game.studio !== null) game.studio -= e.movementX * 0.011; });
+    document.addEventListener('visibilitychange', () => { audio.sleep(document.hidden); if (document.hidden) input.clear(); });
     // Phones: no page zoom, no long-press menus over the picture.
     for (const t of ['gesturestart', 'gesturechange']) addEventListener(t, (e) => e.preventDefault(), { passive: false });
     stage.renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
