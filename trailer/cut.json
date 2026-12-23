@@ -25,7 +25,7 @@
   { "shot": "hover", "start": 73, "seconds": 1 },
   { "shot": "heli", "start": 74, "seconds": 1 },
   { "shot": "lcar", "start": 75, "seconds": 1 },
-  { "shot": "door", "start": 76, "seconds": 4 },
+  { "shot": "door", "start": 76, "seconds": 4, "gamma": 1.35 },
   { "shot": "end", "start": 80, "seconds": 5 },
   { "shot": "goat", "start": 85, "seconds": 3 }
 ]
