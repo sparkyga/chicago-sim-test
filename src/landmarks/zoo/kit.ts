@@ -42,6 +42,9 @@ export class Kit {
   p(x: number, y: number, z: number): [number, number, number] { return [x - this.x0, y, z - this.z0]; }
   private solid(ax: number, az: number, bx: number, bz: number, y0: number, y1: number) { this.B.fence(ax - this.x0, az - this.z0, bx - this.x0, bz - this.z0, y0, y1); }
 
+  /** Unseen edge between two heights, where a roof or a bank people can reach borders an enclosure. */
+  hold(line: P2[], y0: number, y1: number) { for (let i = 1; i < line.length; i++) this.solid(...line[i - 1], ...line[i], y0, y1); return this; }
+
   /** Fence along a line of points, following the ground. */
   fence(line: P2[], o: FenceOpts) {
     const S = this.S, tall = o.h ?? { mesh: 2.4, wood: 1.35, glass: 2.1, rail: 1.07, low: 1.1 }[o.style], step = o.span ?? { mesh: 2.7, wood: 2.9, glass: 2.4, rail: 2.2, low: 2.9 }[o.style], c = o.color ?? { mesh: STEEL, wood: TIMBER, glass: STEEL, rail: STEEL, low: STEEL }[o.style];
@@ -74,8 +77,8 @@ export class Kit {
         case 'rail': for (const k of [0.5, 1]) S.beam(a(ta * k), b(tb * k), 0.045, c); break;
         case 'glass': this.kerb(ax, az, bx, bz, ya, yb, 0.42, 0.26); this.glass.quad(a(0.42), b(0.42), b(tb), a(ta), 0xffffff); S.beam(a(ta), b(tb), 0.055, c); break;
       }
-      // A running jump clears 1.35 m.
-      this.solid(ax, az, bx, bz, Math.min(ya, yb) - 0.6, Math.max(ya + ta, yb + tb, H[i - 1] + 1.75, H[i] + 1.75));
+      // A running jump clears 1.35 m, and it may start on a bank four metres away. The camera passes through.
+      this.solid(ax, az, bx, bz, Math.min(ya, yb) - 0.6, Math.max(ya + ta, yb + tb, H[i - 1] + 3.1, H[i] + 3.1));
     }
     return this;
   }
@@ -210,6 +213,9 @@ export class Kit {
       S.quad(at(j, 1, m), at(i, 1, m), at(i, -1, m), at(j, -1, m), c, M.ROCK);
       const f = (n: number, s: number): P2 => { const p = at(n, s, 1); return [p[0], p[2]]; };
       this.B.block([f(j, 1), f(i, 1), f(i, -1), f(j, -1)], Math.min(low(j), low(i)), Math.max(up(i), up(j)));
+      // Nobody gets over it, from its own top or from a bank beside it.
+      const [ax, az] = pts[j], [bx, bz] = pts[i], l = Math.hypot(bx - ax, bz - az) || 1, bank = Math.max(...[-2.4, -1.6, 1.6, 2.4].map((d) => this.y((ax + bx) / 2 - ((bz - az) / l) * d, (az + bz) / 2 + ((bx - ax) / l) * d)));
+      this.solid(ax, az, bx, bz, Math.min(low(j), low(i)), Math.max(up(i), up(j), bank) + 2.4);
     }
     for (const [i, s] of [[0, 1], [N - 1, -1]]) for (let r = 1; r < ROWS.length; r++) S.quad(at(i, -s, r - 1), at(i, s, r - 1), at(i, s, r), at(i, -s, r), shadeOf(c, 0.95), M.ROCK);
     return this;
@@ -304,7 +310,7 @@ export class Kit {
     if (o.level === undefined) this.drape(ring); else {
       this.flat(ring, o.level, WALK, M.CONCRETE);
       for (const t = earcut(ring.flat()), i = [0]; i[0] < t.length; i[0] += 3) { const v = [0, 1, 2].map((k) => ring[t[i[0] + k]]); this.B.floors.tri3([v[0][0], o.level, v[0][1]], [v[1][0], o.level, v[1][1]], [v[2][0], o.level, v[2][1]], 0.3); }
-      ring.forEach(([bx, bz], i) => { const [ax, az] = ring[(i + n - 1) % n]; S.quad(this.p(ax, this.y(ax, az) - 0.8, az), this.p(bx, this.y(bx, bz) - 0.8, bz), this.p(bx, o.level!, bz), this.p(ax, o.level!, az), 0x9d978b, M.CONCRETE, true); });
+      ring.forEach(([bx, bz], i) => { const [ax, az] = ring[(i + n - 1) % n]; S.quad(this.p(ax, this.y(ax, az) - 0.8, az), this.p(bx, this.y(bx, bz) - 0.8, bz), this.p(bx, o.level!, bz), this.p(ax, o.level!, az), 0x9d978b, M.CONCRETE, true); this.solid(ax, az, bx, bz, Math.min(this.y(ax, az), this.y(bx, bz)) - 1, o.level!); }); // solid, so that nobody slips under the floor
       // Paving from the open sides out to the path.
       const open = (i: number) => !o.glass?.includes(i) && !o.boards?.includes(i), nrm = (i: number): P2 => { const [ax, az] = ring[i], [bx, bz] = ring[(i + 1) % n], m = norm(bz - az, -(bx - ax)); return ccw ? m : [-m[0], -m[1]]; }, out = (v: number, i: number): [number, number, number] => {
         const j = v === i ? (i + n - 1) % n : (i + 1) % n, e = nrm(i), f = open(j) ? nrm(j) : e, m = norm(e[0] + f[0], e[1] + f[1]), k = 2.3 / Math.max(0.6, m[0] * e[0] + m[1] * e[1]), x = ring[v][0] + m[0] * k, z = ring[v][1] + m[1] * k;
@@ -331,7 +337,7 @@ export class Kit {
         if (j === 0 || shut) { S.box(px - this.x0, (y0 + top) / 2 - 0.1, pz - this.z0, 0.16, top - y0 + 0.2, 0.16, post, M.BOARDS, 'tb'); this.B.post(px - this.x0, pz - this.z0, 0.1, y0 - 0.2, top); }
         if (!shut) continue;
         if (o.glass?.includes(i)) { this.kerb(px, pz, qx, qz, y0, y1, 0.5, 0.2, 0x8c6f52, M.BOARDS); this.glass.quad(this.p(px, y0 + 0.5, pz), this.p(qx, y1 + 0.5, qz), this.p(qx, top, qz), this.p(px, top, pz), 0xffffff); } else this.kerb(px, pz, qx, qz, y0, y1, top - Math.max(y0, y1), 0.12, 0x8c6f52, M.BOARDS);
-        this.solid(px, pz, qx, qz, Math.min(y0, y1) - 0.5, top);
+        this.solid(px, pz, qx, qz, Math.min(y0, y1) - 0.5, top + 1.8); // nor over the roof
       }
     });
     return top;
