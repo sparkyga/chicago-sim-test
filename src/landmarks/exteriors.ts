@@ -60,7 +60,8 @@ export function exteriors(g: Game) {
   group(g, 'halsted4', 60, -2250, 220, O.pylons(-2450, -2050));
   group(g, 'nettelhorst', 440, -2362, 150, O.fabric);
   group(g, 'altavista', -540, -3540, 190, O.altaVista);
-  group(g, 'wunders', -690, -3700, 200, O.wunders);
+  group(g, 'wunders1', -716, -3700, 190, O.wunders(0, 10));
+  group(g, 'wunders2', -664, -3700, 190, O.wunders(10, 26));
   group(g, 'wundersgate', -966, -3757, 160, O.wundersGate);
   group(g, 'birds', 845, -3222, 160, O.birds);
   group(g, 'dogbeach', 793, -2805, 150, O.dogBeach);

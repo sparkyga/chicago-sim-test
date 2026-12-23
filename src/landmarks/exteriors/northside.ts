@@ -91,13 +91,13 @@ export function altaVista(k: Kit) {
   for (const [x, z, a] of [[-533.8, -3463.6, -Math.PI / 2], [-537.6, -3617.6, Math.PI / 2]]) { const p = k.at(x, z, a), D = p.draw; for (const s of [1, -1]) D.beam([0, 0, s * 0.75], [0, 1.9, s * 0.75], 0.09, 0x23302b); D.box(0, 1.5, 0, 0.08, 0.95, 1.9, 0x23302b); for (const f of [0, Math.PI]) p.board(1.75, 0.82, (c, W, H) => { box(c, 0, 0, W, H, '#5a4a2c'); write(c, 'ALTA VISTA TERRACE', W / 2, H * 0.36, W * 0.88, H * 0.3, '#e9d9a8', { font: SERIF, weight: 700 }); write(c, 'CHICAGO LANDMARK', W / 2, H * 0.7, W * 0.7, H * 0.17, '#e9d9a8', { weight: 600 }); }, f ? -0.05 : 0.05, 1.5, 0, { a: f, px: 150, key: 'alta' }); p.block([[-0.06, -0.95], [0.06, -0.95], [0.06, 0.95], [-0.06, 0.95]], 0, 2); }
 }
 
-/** Wunder's Cemetery: rows of old stones under the trees, and a gate on Clark Street. */
-export function wunders(k: Kit) {
+/** Wunder's Cemetery: rows of old stones under the trees, and a gate on Clark Street. In two halves, or building it would be felt. */
+export const wunders = (from: number, to: number) => (k: Kit) => {
   const W = k.g.world, st = [0xb9b4a8, 0xa39e93, 0xc9c4b6, 0x8f8a80, 0x9b8074];
   let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 26; i++) for (let j = 0; j < 40; j++) {
     const x = -742 + i * 5 + (rnd() - 0.5) * 0.8, z = -3778 + j * 3.4 + (rnd() - 0.5) * 0.7, r = rnd(), h = rnd(), kind = rnd();
-    if (r < 0.52 || Math.hypot(x + 690, z + 3700) > 82) continue;
+    if (r < 0.52 || i < from || i >= to || Math.hypot(x + 690, z + 3700) > 82) continue;
     k.look(x, z);
     const s = W.surface(x, z);
     if (s.cls < 11 || s.cls > 14) continue;
@@ -109,7 +109,7 @@ export function wunders(k: Kit) {
     else if (kind < 0.55) { const w = 0.6 + h * 0.3, t = 0.55 + h * 0.4; D.box(0, t / 2 - 0.1, 0, 0.18, t + 0.2, w, c, 0, 'tb'); for (let e = 0; e < 4; e++) { const a = (Math.PI * e) / 4, b = (Math.PI * (e + 1)) / 4, v = (g: number, u: number) => [u, t + Math.sin(g) * w * 0.4, -Math.cos(g) * w / 2]; D.quad([0.09, t, 0], [0.09, t, 0], v(a, 0.09), v(b, 0.09), c); D.quad([-0.09, t, 0], [-0.09, t, 0], v(b, -0.09), v(a, -0.09), c); D.quad(v(a, 0.09), v(a, -0.09), v(b, -0.09), v(b, 0.09), c, 0, true); } p.post(0, 0, 0.3, 0, 0.9); }
     else { const w = 0.7 + h * 0.6, t = 0.5 + h * 0.35; D.box(0, 0.08, 0, 0.5, 0.3, w + 0.25, c, 0, 'b'); D.box(0, 0.2 + t / 2, 0, 0.26, t, w, c, M.CONCRETE, 'b'); p.block([[-0.2, -w / 2], [0.2, -w / 2], [0.2, w / 2], [-0.2, w / 2]], 0, t + 0.2); }
   }
-}
+};
 export function wundersGate(k: Kit) {
   const p = k.at(-964.4, -3757.9, Math.PI + 0.53), D = p.draw;
   for (const s of [1, -1]) { plinth(p, 0, s * 3.4, 1.1, 1.1, 3.4, LIME); D.ball(0, 3.8, s * 3.4, 0.38, 0.38, 0.38, 12, LIME); }
