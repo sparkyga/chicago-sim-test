@@ -110,7 +110,8 @@ export class Station {
   /** Platforms, stairs, canopies and the station house: everything that is seen from a distance. What stops people and
    *  carries them is kept for `detail`. */
   shell(): Built {
-    const { plan } = this, B = (this.hard = new Kit(plan.x, plan.z, plan.a)), S = new Sheet(1024, 1024), G = plan.floor;
+    const { plan } = this, B = new Kit(plan.x, plan.z, plan.a), S = new Sheet(1024, 1024), G = plan.floor;
+    this.hard = { solids: B.solids, floors: B.floors };
     const pads: Room[] = [];
     this.house(B, S, G);
     plan.stairs.forEach((st) => {
@@ -136,7 +137,7 @@ export class Station {
     const extra = B.meshes(S), root = B.group(...extra);
     return { root, rooms: pads, update: (_, d) => { const n = U.uNight.value; pads[0].level = 0.62 * n; pads[1].level = 0.22 + 0.42 * n; for (const m of extra) m.visible = d < 260; } };
   }
-  private hard: Kit | null = null;
+  private hard: Pick<Kit, 'solids' | 'floors'> | null = null;
 
   /** Floors, walls and everything small, for when the player is close. */
   detail(g: Game, clock: () => number): Built {
