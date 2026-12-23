@@ -30,7 +30,7 @@ export function ballgame(g: Game) {
     if (near !== here) { here = near; people.root.visible = near; if (near) { team.reset(); counter.open(); crowd.arrive(); } else { crowd.leave(); counter.shut(); } }
     if (!near) return;
     batting.offer(); seats.update(dt); counter.update(dt); ladder(g);
-    team.update(dt, batting.live); crowd.update(dt, batting.on); scores.update(dt);
+    team.update(dt, batting.live); crowd.update(dt, batting.on, batting.busy); scores.update(dt);
     people.update(g.stage.camera.position);
   });
   g.onEmote.push((id) => { if (here) crowd.answer(id, g.player.x, g.player.z); });

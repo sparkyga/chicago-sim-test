@@ -26,7 +26,7 @@ const { open, suite } = require('./lib.cjs');
       return done('ok');
     };
   });
-  const go = async (x, z, yaw = 0) => { await run((a) => sim.teleport(...a), [x, z, yaw]); await run(() => { for (let i = 0; i < 60 && !sim.game.sites.ready(P.x, P.z); i++) sim.advance(1 / 30, 1 / 30); }); };
+  const go = async (x, z, yaw = 0) => { await run((a) => sim.teleport(...a), [x, z, yaw]); await run(() => { let i = 0; do sim.advance(1 / 30, 1 / 30); while (++i < 60 && !sim.game.sites.ready(P.x, P.z)); }); }; // at least one frame, or nothing has noticed the journey
 
   // Everything is there, and what it costs.
   await go(400, 600); await run(() => sim.advance(2, 1 / 30));

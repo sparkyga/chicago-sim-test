@@ -53,7 +53,7 @@ export class Batting {
   private slow = 0;
   private clock = 0; private since = 0; private from: Pose = stand();
   /** Swings since the last home run, and rounds in this visit. */
-  private waited = 0; private rounds = 0; private said = 0; private told = false; private sweet = false;
+  private waited = 0; private rounds = 0; private said = false; private told = false; private sweet = false;
   private first = false; private foot: 'first' | 'third' = 'first';
   private broken = false; private pressed = { t: -1e9 };
 
@@ -96,7 +96,7 @@ export class Batting {
     if (v && (g.garage.riding || hypot(v.x - mx, v.z - mz) < 17)) g.garage.forget();
     this.act.why = g.hud.how('Finish the round first, or leave it with E', 'Finish the round first, or tap Leave');
     this.on = true; this.broken = false; this.first = false; this.foot = g.store.data.camera.foot;
-    this.since = 0; this.said = 0; this.told = false; this.clock = 0;
+    this.since = 0; this.said = this.told = false; this.clock = 0;
     this.aim = { up: LOFT.start, side: 0 }; this.moved = 0;
     this.from = stand();
     this.eye.copy(C.position); this.at.set(0, 0, -20).applyQuaternion(C.quaternion).add(C.position); this.fov = C.fov; this.cut = false;
@@ -357,7 +357,14 @@ export class Batting {
     if (m === 'homer' || m === 'hit') s.hits++;
     if ((m === 'homer' || m === 'hit' || m === 'out') && this.feet > s.longest) s.longest = this.feet;
     this.boards.round(s, m);
-    if (s.marks.length < PITCHES) { this.next(); if (s.marks.length === 1) this.tell(); if (this.said < 2 && s.marks.length === 3 && s.hits === 0) { this.said = 2; g.hud.say('Go by the ring, not by the ball', 3.5); } return; }
+    if (s.marks.length < PITCHES) {
+      this.next();
+      if (s.marks.length === 1) this.tell();
+      // One more word for whoever has not found the button yet, or not the moment.
+      const idle = s.marks.every((q) => q === 'take');
+      if (!this.said && (idle ? s.marks.length === 2 : s.marks.length === 3 && !s.hits)) { this.said = true; g.hud.say(idle ? g.hud.how('Space swings the bat', 'Swing is the big button') : 'Go by the ring, not by the ball', 3.5); }
+      return;
+    }
     this.next(); this.phase = 'over'; this.t = 0; this.rounds++;
     this.book();
     const h = s.homers ? `${s.homers} home ${s.homers === 1 ? 'run' : 'runs'}` : `${s.hits} ${s.hits === 1 ? 'hit' : 'hits'}`;
@@ -374,6 +381,8 @@ export class Batting {
   }
 
   // ---------------------------------------------------------------- picture --
+  /** Is a pitch or a hit on its way? */
+  get busy() { return this.on && (this.phase === 'pitch' || this.phase === 'flight'); }
   /** The ball in play, for whoever watches it. */
   get live() { return this.on && this.phase === 'flight' && !this.held ? this.ball : null; }
   /** Ball, trail, ring and dots for this moment. */
