@@ -122,8 +122,10 @@ class Fishing {
     if ((this.still += dt) < 1) return;
     if ((this.look -= dt) <= 0) {
       this.look = 0.25; this.found = null;
-      // Straight ahead first, then past whatever is in the way: a moored boat, a post, the end of a dock.
-      for (this.lead of [0, 0.22, -0.22, 0.45, -0.45]) { const w = P.yaw + this.lead, s = this.stretch(w, 12); if (s && (this.found = waterAt(g.world, P.x - sin(w) * (s[0] + 1), P.z - cos(w) * (s[0] + 1)))) break; }
+      // Straight ahead first, then past whatever is in the way: a moored boat, a post, the end of a dock. In a swan boat
+      // it is the neck of the swan, which stands better on the right, where the angler is in the picture.
+      const off = v?.def.id === 'swan' ? turnTo(v.yaw, P.yaw) : 9, side = off < -0.3 ? -0.5 : 0.5;
+      for (this.lead of [...(abs(off) < 0.45 ? [side - off, -side - off] : []), 0, 0.22, -0.22, 0.45, -0.45]) { const w = P.yaw + this.lead, s = this.stretch(w, 12); if (s && (this.found = waterAt(g.world, P.x - sin(w) * (s[0] + 1), P.z - cos(w) * (s[0] + 1)))) break; }
     }
     // Far away on paper, so that anything else within reach wins.
     if (this.found) g.prompts.offer({ label: 'Fish here', dist: 99, act: () => this.begin(), ...(v ? { key: 'KeyC', keyName: 'C' } : {}) });
