@@ -259,12 +259,12 @@ export class Coyote extends Loner {
     this.shine(s); this.fade(dt);
     if (((this.leaving || (this.state === 'off' && d > 60) || this.age > 90) && !seen) || this.shown < 0.05) { this.gone = true; return; }
     c.mind = d < 70 && this.state !== 'off' ? heading(dx, dz) : null;
-    if (this.state === 'trot') { this.eyed = seen && Math.abs(turnBy(land.g.stage.camera.rotation.y, heading(-dx, -dz))) < 0.6 ? this.eyed + dt : 0; if (this.eyed > 1 || d < 18 || this.age > 45) { this.state = 'look'; this.left = 3 + Math.random() * 2; this.goal = null; } }
+    if (this.state === 'trot') { this.eyed = seen && Math.abs(turnBy(land.g.stage.camera.rotation.y, heading(-dx, -dz))) < 0.6 ? this.eyed + dt : 0; if ((this.eyed > 1 && d < 25) || d < 17 || this.age > 45) { this.state = 'look'; this.left = 3 + Math.random() * 2; this.goal = null; } }
     if (this.state !== 'off' && (d < nerve(s, 5) || run_over(s, c.x, c.y, c.z) || this.leaving)) { this.state = 'off'; this.goal = null; }
     if (this.state === 'look') { this.stop(s); c.mood = 'look'; c.turn(heading(dx, dz) + this.side * 0.9, 2, dt); if ((this.left -= dt) < 0) { this.state = 'off'; this.goal = null; } } else {
       if (!this.goal) {
         if (this.state === 'off') this.yaw = heading(-dx, -dz) + this.side * 0.4; else { // in a wide arc round whoever is out here, to where they are looking
-          const to = turnBy(heading(-dx, -dz), land.g.stage.camera.rotation.y + this.side * 0.3), away = clamp((25 - d) / 12, -1, 1);
+          const to = turnBy(heading(-dx, -dz), land.g.stage.camera.rotation.y + this.side * 0.3), away = clamp((20 - d) / 12, -1, 1);
           if (Math.abs(to) < 0.2) this.side = -this.side;
           this.yaw = heading(-dx, -dz) + Math.sign(to) * (Math.PI / 2 - away);
         }

@@ -27,7 +27,7 @@ const PLACES = [[-307, -2215], [-1430, 1816], [-2226, 1315], [360, -99], [1050, 
 // ------------------------------------------------------- where everybody is --
 const bad = {}, seen = {}, cost = { n: 0, cpu: 0 }, tris = { max: 0, where: '' }, note = (k, w) => { (bad[k] ??= []).push(w); };
 let looked = 0;
-const T = [F.fowl, F.beasts], full = () => T.reduce((n, q) => n + q.near.n * q.triangles[0] + q.far.n * q.triangles[1], F.shades.n * 2) + L.carts.n * 70;
+const T = [F.fowl, F.beasts], full = () => T.reduce((n, q) => n + q.near.n * q.triangles[0] + q.far.n * q.triangles[1], F.shades.n * 2) + (L.carts.n * L.carts.mesh.geometry.index.count) / 3;
 for (const [name, time, o] of [['noon', NOON], ['dusk', DUSK], ['night', NIGHT], ['january', JANUARY, COLD]]) for (const [x, z] of PLACES) {
   await go(x, z, time, o);
   const c = process.cpuUsage();

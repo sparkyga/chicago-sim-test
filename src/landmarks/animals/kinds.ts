@@ -23,7 +23,7 @@ export const WILDLIFE: Kind[] = [
   kind('cardinal', 'cardinal', 15, 14, 'Something red in the parks'),
   kind('monarch', 'monarch butterfly', 15, 8, 'In gardens, in summer'),
   kind('rat', 'rat', 15, 11, 'In alleys, at night'),
-  kind('coyote', 'coyote', 25, 42, 'In Lincoln Park or by the river, on some nights'),
+  kind('coyote', 'coyote', 25, 30, 'In Lincoln Park or by the river, on some nights'),
 ];
 export type KindId = keyof typeof FOWLS | keyof typeof BEASTS;
 /** How many kinds a save has seen. */
