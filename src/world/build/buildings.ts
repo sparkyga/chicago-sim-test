@@ -6,15 +6,21 @@ import { roofParams, roofPlanes, roofY, wallCuts } from './roofs';
 
 export interface BoxGeo {
   pos: Float32Array; nrm: Int8Array; col: Uint8Array; ch: Uint16Array; fst: Uint8Array; idx: Uint16Array | Uint32Array;
+  /** How much of the index covers the taller buildings. They come first, so the rest can be left out far away. */
+  tall: number;
 }
+/** Metres from which a building counts as tall in the distance: more than a house with an attic. */
+const TALL = 12.5;
 
 /** Distant buildings: extruded outlines with their roof shape, no wall detail. */
 export function buildFar(p: Pack): BoxGeo {
   const a = p.a, { bp0, pr0, rv0, vxy, pz0, pz1, bstyle, bseed, bch } = a, nb = bstyle.length, scale = 0.02;
   const pos = f32(nb * 200), nrm = i8(nb * 260), col = u8(nb * 260), idx = u32(nb * 120);
   const ch: number[] = [], fst: number[] = [];
-  let v = 0;
-  for (let b = 0; b < nb; b++) {
+  const high = Float32Array.from({ length: nb }, (_, b) => { let h = 0; for (let q = bp0[b]; q < bp0[b + 1]; q++) h = Math.max(h, pz1[q] - pz0[bp0[b]]); return h * 0.01; }), order = Uint32Array.from({ length: nb }, (_, b) => b).sort((p, q) => high[q] - high[p]);
+  let v = 0, tall = 0;
+  for (const b of order) {
+    if (high[b] >= TALL) tall = -1; else if (tall < 0) tall = idx.n;
     const st = bstyle[b], sd = bseed[b], f = buildingColor(st, sd), s = sideColor(st, sd, f), wall = f.map((q, i) => (q + s[i]) / 2);
     const vert = (x: number, y: number, z: number, nx: number, ny: number, nz: number, c: number[]) => {
       pos.push(x, y, z);
@@ -59,7 +65,7 @@ export function buildFar(p: Pack): BoxGeo {
       }
     }
   }
-  return { pos: pos.done() as Float32Array, nrm: nrm.done() as Int8Array, col: col.done() as Uint8Array, ch: new Uint16Array(ch), fst: new Uint8Array(fst), idx: packIndex(idx.done() as Uint32Array, v) };
+  return { pos: pos.done() as Float32Array, nrm: nrm.done() as Int8Array, col: col.done() as Uint8Array, ch: new Uint16Array(ch), fst: new Uint8Array(fst), idx: packIndex(idx.done() as Uint32Array, v), tall: tall < 0 ? idx.n : tall };
 }
 
 /** Append cap triangles so they face up (world x, z seen from above). */

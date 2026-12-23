@@ -95,7 +95,7 @@ export class Hud {
     if (last?.textContent === t) last.remove();
     const n = el('div', always ? 'note always' : 'note', t);
     this.notes.append(n);
-    while (this.notes.children.length > 3) this.notes.firstElementChild!.remove();
+    while (this.notes.children.length > (this.touch ? 2 : 3)) this.notes.firstElementChild!.remove();
     setTimeout(() => n.classList.add('out'), seconds * 1000);
     setTimeout(() => n.remove(), seconds * 1000 + 300);
   }
@@ -104,7 +104,7 @@ export class Hud {
   line(who: string, t: string, seconds = 4) {
     const n = el('div', 'note speech', el('b', '', who), t);
     this.notes.append(n);
-    while (this.notes.children.length > 3) this.notes.firstElementChild!.remove();
+    while (this.notes.children.length > (this.touch ? 2 : 3)) this.notes.firstElementChild!.remove();
     setTimeout(() => n.classList.add('out'), seconds * 1000);
     setTimeout(() => n.remove(), seconds * 1000 + 300);
   }

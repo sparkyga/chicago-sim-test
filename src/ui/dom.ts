@@ -34,11 +34,22 @@ export function press(b: HTMLElement, act: () => void) {
     if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) act();
   });
   b.addEventListener('pointercancel', () => { id = -1; });
-  b.addEventListener('click', (e) => { if (!e.detail) act(); }); // from a keyboard
+  b.addEventListener('click', (e) => { if (!e.detail && !(e as PointerEvent).pointerType) act(); }); // from a keyboard
   noClick(b);
 }
-/** No click after a touch: by then something else may lie under the finger. */
-export function noClick(e: HTMLElement) { e.addEventListener('touchend', (t) => { if (t.cancelable) t.preventDefault(); }, { passive: false }); }
+/** No click after a touch: by then something else may lie under the finger. A busy phone sends it all the same,
+ *  so a click right where the finger was a moment ago is stopped as well. */
+export function noClick(e: HTMLElement) {
+  e.addEventListener('touchend', (t) => { if (t.cancelable) t.preventDefault(); }, { passive: false });
+  e.addEventListener('pointerup', (p) => { if (p.pointerType === 'touch') lifted = { x: p.clientX, y: p.clientY, t: p.timeStamp }; });
+}
+let lifted = { x: 0, y: 0, t: -1e9 };
+addEventListener('click', (e) => {
+  if (e.timeStamp - lifted.t > 350 || Math.hypot(e.clientX - lifted.x, e.clientY - lifted.y) > 24 || (!e.detail && !(e as PointerEvent).pointerType)) return;
+  lifted.t = -1e9;
+  e.stopImmediatePropagation();
+  e.preventDefault();
+}, true);
 
 /** Set text only when it changed, so the browser does no layout work. */
 export function text(e: HTMLElement, t: string) { if (e.textContent !== t) e.textContent = t; }

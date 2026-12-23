@@ -115,7 +115,20 @@ const { devices } = require('playwright');
     await down(1, sx, sy); await move(1, sx, sy - 56); await adv(1.2); const again = await run(() => Math.hypot(sim.player.vx, sim.player.vz)); await up(1);
     t.ok(opened && again > 7, `${side}: a second finger opens the map while walking, and Run still runs afterwards (${again.toFixed(1)} m/s)`);
     await tap('.pads button', 'Run'); await adv(0.4);
-    await tap('.live'); await p.waitForTimeout(40); await look('clock card'); await tap('.live');
+    await tap('.corner .live'); await p.waitForTimeout(40); await look('clock card'); await tap('.corner .live');
+    t.ok(await run(() => !document.querySelector('.corner .live').classList.contains('open')), `${side}: the clock card opens and closes`);
+
+    // A long place name, a message and a task at the same time: they must not run into each other.
+    const clash = await run(() => {
+      for (let i = 0; i < 40; i++) sim.hud.tick(1);
+      sim.hud.announce('North Avenue Beach', 'The beach house is shaped like a lake steamer.', '+100 XP'); sim.hud.tick(0.1);
+      sim.hud.say('Unlocked: E-scooter. It is under Rides.'); sim.hud.setTask({ text: 'Tap Rides and pick the bike', keys: [], i: 1, n: 7, p: 0 });
+      const box = (e) => e.getBoundingClientRect(), lines = [...document.querySelector('.arrive').children].map(box), out = [];
+      for (const q of document.querySelectorAll('.note:not(.out), .task, .topkeys button, .corner > *, .pads button')) { const b = box(q); if (b.width && getComputedStyle(q).visibility !== 'hidden' && lines.some((a) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1)) out.push(q.className || q.textContent); }
+      sim.hud.setTask(null); document.querySelector('.notes').replaceChildren(); for (let i = 0; i < 8; i++) sim.hud.tick(1);
+      return { out, in: lines.every((a) => a.top >= 0 && a.left >= 0 && a.right <= innerWidth) };
+    });
+    t.ok(clash.in && !clash.out.length, `${side}: a place title keeps clear of messages and buttons${clash.out.length ? ` (hits ${clash.out.join(', ')})` : ''}`);
 
     await run(() => { sim.garage.forget(); sim.advance(0.2); });
     await tap('.topkeys button', 'Wave'); await adv(0.05); await p.waitForTimeout(200); await look('gestures'); await tap('.ring button'); await adv(0.3);

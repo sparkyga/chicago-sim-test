@@ -63,8 +63,9 @@ export class Stage {
 
   /** `height` is the eye's height above the ground: shadows reach further from up high. */
   render(dt = 0, height = 2) {
-    let r = 340;
-    while (r < 340 + height * 2.6 && r < 1700) r *= 1.35; // steps, so shadows do not crawl
+    const near = this.settings.viewRadius < 400 ? 230 : 340; // phones: sharper, and fewer things to draw twice
+    let r = near;
+    while (r < near + height * 2.6 && r < 1700) r *= 1.35; // steps, so shadows do not crawl
     if (r !== this.reach) { this.reach = r; this.sun.shadow.camera.far = r; this.sun.shadow.normalBias = 0.12 * Math.min(3, r / 340); }
     this.air.apply(this.conditions, this.camera.position, dt);
     this.sun.shadow.autoUpdate = this.sun.intensity > 0.03; // no light, no shadows to draw

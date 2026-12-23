@@ -68,6 +68,8 @@ export class World {
   private cars = [0, 1, 2].map((t) => new Spread([{ lod: [carGeometry(t, true), carGeometry(t, false)], mat: this.mat.car }], true, [70, 400], 1));
   /** Trees of the distant layer, thinned out with distance. */
   private farTrees: { g: THREE.InstancedBufferGeometry; n: number; x: number; z: number }[] = [];
+  /** Tiles of distant buildings. The tall ones come first in each. */
+  private fars: { g: THREE.BufferGeometry; tall: number; all: number; x: number; z: number }[] = [];
   /** Fewer details for phones. */
   lite = false;
   private fx = 0;
@@ -164,6 +166,7 @@ export class World {
         const mesh = new THREE.Mesh(g, this.mat.far);
         mesh.position.set(r.m.cx, 0, r.m.cz);
         this.root.add(mesh);
+        this.fars.push({ g, tall: b.tall, all: b.idx.length, x: r.m.cx, z: r.m.cz });
         if (r.trees.pos) {
           const t = new THREE.InstancedBufferGeometry();
           for (const k of ['position', 'normal']) t.setAttribute(k, this.farTree.getAttribute(k));
@@ -200,6 +203,8 @@ export class World {
     this.trees.set(this.lite ? LITE.trees : FULL.trees, this.lite ? 2 : 3);
     this.trees.update(x, z);
     for (const c of this.cars) { c.set(this.lite ? LITE.cars : FULL.cars, 1); c.update(x, z); }
+    // Houses far away are left out, sooner on phones: from the street other buildings hide them, from the air the painted ground stands in for them.
+    for (const t of this.fars) t.g.setDrawRange(0, Math.hypot(t.x - x, t.z - z) > (this.lite ? 1500 : 3400) ? t.tall : t.all);
     // The shader widens far trees to make up for the missing ones.
     for (const t of this.farTrees) { const d = Math.hypot(t.x - x, t.z - z); t.g.instanceCount = Math.ceil(t.n * (d < 1200 ? 1 : d < 2200 ? 0.6 : 0.36) * (this.lite ? 0.6 : 1)); }
     if (this.pool.free > 0 && this.ready.length < 3) {
