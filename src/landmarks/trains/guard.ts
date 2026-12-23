@@ -78,7 +78,7 @@ export class Guard {
   /** Move whatever the train has reached to a safe place next to it. */
   private aside(tr: Train, who: number) {
     const { g } = this, P = g.player, G = g.garage;
-    if (who === 2) { G.retire(); if (!this.quiet) { this.quiet = 5; g.hud.say('The train needed the track. Your ride is put away; its key brings it back.', 5); } return; }
+    if (who === 2) { G.retire(); if (!this.quiet) { this.quiet = 5; g.hud.say('The train needed the track. Your ride is put away; call it back any time.', 5); } return; }
     const id = G.riding ? G.current!.def.id : null, x = P.x, z = P.z;
     // The platform, if there is one here.
     let done = false;

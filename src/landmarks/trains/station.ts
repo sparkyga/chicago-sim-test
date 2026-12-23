@@ -11,13 +11,16 @@ import { BEAM, BLUE, CONCRETE, fit, IRON, Kit, PLANK, Sheet, type Box } from './
 import { EDGE, FLOOR, PITCH, type Line } from './line';
 import { LINES, TO, type Plan, type Plat } from './plans';
 
+/** Places along a car, in metres from its middle: those that swing out the most in curves, and the doorways. */
+const OUTLINE = [-7.3, -6.6, -2.4, -1.2, 0, 1.2, 2.4, 6.6, 7.3], DOORWAYS = [-4.3, -3.9, -3.55, -3.2, -2.8, 2.8, 3.2, 3.55, 3.9, 4.3];
+
 /** One track as seen from a station: its place, height and distance along the route for every metre of the station's length. */
 class Track {
   static readonly REACH = 125;
   private z = new Float32Array(Track.REACH * 2 + 1); private y = new Float32Array(Track.REACH * 2 + 1); private s = new Float32Array(Track.REACH * 2 + 1);
   /** 1 when trains run toward +x. */
   readonly dir: 1 | -1;
-  constructor(st: Station, readonly line: Line) {
+  constructor(private st: Station, readonly line: Line, private stop: number) {
     const n = line.nearest(st.plan.x, st.plan.z), p = { x: 0, y: 0, z: 0 }, at = (s: number) => { line.at(s, p); return [...st.local(p.x, p.z), p.y]; }, R = Track.REACH;
     this.dir = at(n.s + 5)[0] > at(n.s - 5)[0] ? 1 : -1;
     let [px, pz, py] = at(n.s - 140 * this.dir), ps = n.s - 140 * this.dir;
@@ -33,21 +36,24 @@ class Track {
   rail(x: number) { return this.get(this.y, x); }
   along(x: number) { return this.get(this.s, x); }
   /** Platform edge on the side `k` (1 at higher z). In curves it keeps clear of the car ends and middles that swing out. */
-  edge(x: number, k: number) { const t = this.mid(x + 0.5) - this.mid(x - 0.5); return this.mid(x) + k * Math.max(EDGE, this.get(k > 0 ? this.right : this.left, x)) * Math.hypot(1, t); }
+  edge(x: number, k: number) { this.ready(); const t = this.mid(x + 0.5) - this.mid(x - 0.5); return this.mid(x) + k * Math.max(EDGE, this.get(k > 0 ? this.right : this.left, x)) * Math.hypot(1, t); }
   /** Is the edge set back here? */
-  bent(x: number) { return Math.max(this.get(this.right, x), this.get(this.left, x)) > EDGE + 0.01; }
+  bent(x: number) { this.ready(); return Math.max(this.get(this.right, x), this.get(this.left, x)) > EDGE + 0.01; }
   private left = new Float32Array(Track.REACH * 2 + 1); private right = new Float32Array(Track.REACH * 2 + 1);
+  /** The sweep takes a few milliseconds, so it waits until somebody comes near. */
+  private ready() { if (this.swept) return; this.swept = true; this.sweep(this.st, this.stop); }
+  private swept = false;
   /** Work out how far cars reach to both sides when they roll through, and at the doors of a train standing at x = `stop`. */
-  sweep(st: Station, stop: number) {
+  private sweep(st: Station, stop: number) {
     const R = Track.REACH, q = { x: 0, y: 0, z: 0, a: 0, p: 0 }, cars = /Brown/.test(this.line.route.line) ? 6 : 8, s0 = this.along(stop), doors = [new Map<number, number>(), new Map<number, number>()];
     const run = (s: number, door: boolean) => {
       this.line.car(s, q);
       const c = Math.cos(q.a), n = Math.sin(q.a);
-      for (let u = -7.3; u <= 7.31; u += 0.365) for (const w of [1.4, -1.4]) {
+      for (const u of door ? DOORWAYS : OUTLINE) for (const w of [1.4, -1.4]) {
         const [x, z] = st.local(q.x + u * c + w * n, q.z - u * n + w * c), i = Math.round(x) + R, o = z - this.mid(x), k = o > 0 ? 1 : 0, a = k ? this.right : this.left;
         if (i < 0 || i > 2 * R) continue;
         const d = Math.abs(o) / Math.hypot(1, this.mid(x + 0.5) - this.mid(x - 0.5));
-        if (!door) a[i] = Math.max(a[i], d + 0.05); else if (Math.abs(Math.abs(u) - 3.55) < 0.8) doors[k].set(i, Math.min(doors[k].get(i) ?? 9, d + 0.17));
+        if (!door) a[i] = Math.max(a[i], d + 0.05); else doors[k].set(i, Math.min(doors[k].get(i) ?? 9, d + 0.17));
       }
     };
     for (let s = s0 - 84; s <= s0 + 84; s += 0.8) run(s, false);
@@ -62,7 +68,7 @@ export class Station {
   /** `level` gives the height of the ground in world metres. */
   constructor(readonly plan: Plan, readonly lines: Line[], private level: (x: number, z: number) => number) {
     this.c = Math.cos(plan.a); this.s = Math.sin(plan.a);
-    for (const p of plan.plats) for (const r of [p.lo, p.hi]) if (r !== undefined) { const t = new Track(this, lines[r]); t.sweep(this, p.stop ?? (p.from + p.to) / 2); this.tracks.set(r, t); }
+    for (const p of plan.plats) for (const r of [p.lo, p.hi]) if (r !== undefined) this.tracks.set(r, new Track(this, lines[r], p.stop ?? (p.from + p.to) / 2));
   }
 
   local(x: number, z: number): [number, number] { const dx = x - this.plan.x, dz = z - this.plan.z; return [dx * this.c - dz * this.s, dx * this.s + dz * this.c]; }
