@@ -135,8 +135,16 @@ export class Land {
   }
   /** No house within r metres? */
   open(x: number, z: number, r: number) { for (const p of this.g.world.collision.near(x, z, r, near)) if (p.style >= 0 && touches(p, x, z, r)) return false; return true; }
-  /** Can one walk straight from a to b? The steps are short enough not to miss a fence. */
-  clear(ax: number, az: number, bx: number, bz: number, r: number, on: Set<number> | null = null) { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / Math.min(0.25, r * 2)); for (let i = 1; i <= n; i++) if (!this.free(ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n, r, on)) return false; return true; }
+  /** Can one walk straight from a to b? Not up or down a ledge either. The steps are short enough not to miss a fence. */
+  clear(ax: number, az: number, bx: number, bz: number, r: number, on: Set<number> | null = null) {
+    const W = this.g.world, n = Math.ceil(Math.hypot(bx - ax, bz - az) / Math.min(0.25, r * 2));
+    for (let i = 1, y = W.surface(ax, az).y; i <= n; i++) {
+      const x = ax + ((bx - ax) * i) / n, z = az + ((bz - az) * i) / n, h = W.surface(x, z).y;
+      if (Math.abs(h - y) > 0.2 || !this.free(x, z, r, on)) return false;
+      y = h;
+    }
+    return true;
+  }
 
   /** Up to n places close together where small animals can stand, no two nearer than `gap`. */
   patch(x: number, z: number, reach: number, n: number, gap: number, on: Set<number>, rnd: () => number): Spot[] {
