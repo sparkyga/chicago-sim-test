@@ -175,7 +175,7 @@ export class Station {
     for (const [x, z, dx, dz] of m) fareMachine(B, x, z, dx, dz, G, new THREE.Color(color).getHex());
     if (plan.booth) booth(B, plan.booth, G, new THREE.Color(color).getHex());
     // Minutes to the next trains, hung by the stairs.
-    plan.plats.forEach((p, i) => this.gantry(B, p, i, 6.4, (x, y, z) => { boards.sheet.hang(boards.cells[i], x + 0.06, y, z, 1, 0, 2.3, 0.434); boards.sheet.hang(boards.cells[i], x - 0.06, y, z, -1, 0, 2.3, 0.434); B.draw.box(x, y, z, 0.1, 0.5, 2.4, 0x14181a); }));
+    plan.plats.forEach((p, i) => this.gantry(B, p, i, 6.4, (x, y, z, w) => { for (const e of [1, -1]) boards.sheet.hang(boards.cells[i], x + e * 0.06, y, z, e, 0, w, w * 0.189); B.draw.box(x, y, z, 0.1, w * 0.189 + 0.066, w + 0.1, 0x14181a); }));
     boards.mesh = boards.sheet.mesh(1);
     const heat = heatMesh(warm, 0, 0, 0), left = warm.map(() => 0), lamp: Room[] = warm.map((w) => { const [a, b, c, d] = w.box, [x, z] = this.world((a + b) / 2, (c + d) / 2); return { x, z, a: plan.a, hx: (b - a) / 2 + 0.1, hz: (d - c) / 2 + 0.25, y0: w.y - 0.1, y1: w.y + 2.4, color: 0xffa55c, level: 0.4, keep: 0.92 }; });
     const extra = [...B.meshes(), boards.mesh, ...heat], root = B.group(...extra);
@@ -297,11 +297,13 @@ export class Station {
   private names(B: Kit, S: Sheet, p: Plat, i: number) {
     const name = this.cells(S).name, D = B.draw, island = p.lo !== undefined && p.hi !== undefined;
     const under = (x: number) => p.roofs.some(([a, b]) => x > a + 1 && x < b - 1);
-    const box = shelterAt(p), names = () => { for (let k = 0, x = p.from + 9; x < p.to - 6; x += 15, k++) {
+    const box = shelterAt(p), names = () => { for (let at = p.from + 9; at < p.to - 6; at += 15) {
+      // Near the end of a canopy it hangs from that instead of standing beside the last column.
+      const end = p.roofs.flatMap(([a, b]) => [[a, 1.5], [b, -1.5]]).find(([e]) => Math.abs(at - e) < 1.5), x = end ? end[0] + end[1] : at;
       if (Math.abs(x - box) < 3.4) continue;
       const c = this.columns(p, x), y = this.height(p, x, c[0]), roof = under(x);
       if (B.mouths.some((m) => x > m[0] - 1.6 && x < m[1] + 1.6 && c.some((z) => z > m[2] - 0.4 && z < m[3] + 0.4))) continue;
-      const put = (z: number, dz: number) => { S.hang(name, x, y + 2.44, z, 0, dz, 2.1, 0.44, !island); if (!roof || island) for (const e of [-0.85, 0.85]) D.beam([x + e, y, z - dz * 0.03], [x + e, y + (roof ? 3.05 : 2.69), z - dz * 0.03], 0.06, BEAM); else D.beam([x, y + 2.64, z - dz * 0.03], [x, y + 3.0, z - dz * 0.03], 0.06, BEAM); };
+      const put = (z: number, dz: number) => { S.hang(name, x, y + 2.44, z, 0, dz, 2.1, 0.44, !island); if (!roof || island) for (const e of [-0.85, 0.85]) D.beam([x + e, y, z - dz * 0.036], [x + e, y + (roof ? 3.05 : 2.69), z - dz * 0.036], 0.06, BEAM); else D.beam([x, y + 2.64, z - dz * 0.036], [x, y + 3.0, z - dz * 0.036], 0.06, BEAM); };
       if (island) { put(c[0] - 0.12, -1); put(c[1] + 0.12, 1); } else put(c[0] + (p.lo !== undefined ? -0.14 : 0.14), p.lo !== undefined ? -1 : 1);
     } };
     B.fine(names);
@@ -310,7 +312,8 @@ export class Station {
     const [bx, by, bz] = new Warm(this, p).button;
     S.hang(this.cells(S).heat!, bx - 0.05, by + 0.28, bz, -1, 0, 0.42, 0.1);
     // Lamp posts where there is no canopy.
-    for (let x = p.from + 4; x < p.to - 2; x += 11) {
+    for (let at = p.from + 4; at < p.to - 2; at += 11) {
+      const off = ((at - p.from + 13.5) % 15) - 7.5, x = Math.abs(off) < 1.6 ? at - off + (off < 0 ? -1.6 : 1.6) : at; // not right behind a name board
       if (under(x) || p.roofs.some(([a, b]) => x > a - 2 && x < b + 2) || Math.abs(x - box) < 2.6) continue;
       const [a, b] = this.span(p, x), z = island ? (a + b) / 2 : p.lo !== undefined ? Math.min(b - 0.3, a + 4) : Math.max(a + 0.3, b - 4), y = this.height(p, x, z);
       if (p.holes?.some((h) => x > h[0] - 0.5 && x < h[1] + 0.5 && z > h[2] - 0.4 && z < h[3] + 0.4) || B.mouths.some((m) => x > m[0] - 0.4 && x < m[1] + 0.4 && z > m[2] - 0.4 && z < m[3] + 0.4)) continue;
@@ -321,18 +324,26 @@ export class Station {
   }
 
   /** Hanging direction boards by the stairs. */
-  private boards(B: Kit, S: Sheet, p: Plat, i: number) { const [plus, minus] = this.cells(S).way[i]; this.gantry(B, p, i, 2.6, (x, y, z) => { S.hang(minus, x + 0.04, y, z, 1, 0, 2.3, 0.42); S.hang(plus, x - 0.04, y, z, -1, 0, 2.3, 0.42); }); }
+  private boards(B: Kit, S: Sheet, p: Plat, i: number) { const [plus, minus] = this.cells(S).way[i]; this.gantry(B, p, i, 2.6, (x, y, z, w) => { S.hang(minus, x + 0.04, y, z, 1, 0, w, w * 0.183); S.hang(plus, x - 0.04, y, z, -1, 0, w, w * 0.183); }); }
 
-  /** Hang something over the walkway `off` metres past the top of each stair, from the canopy or from a frame of its own. */
-  private gantry(B: Kit, p: Plat, i: number, off: number, put: (x: number, y: number, z: number) => void) {
-    const seen: number[] = [];
+  /** Hang something `w` wide over the walkway `off` metres past the top of each stair, from the canopy or from a post of its own. */
+  private gantry(B: Kit, p: Plat, i: number, off: number, put: (x: number, y: number, z: number, w: number) => void) {
+    const seen: number[] = [], island = p.lo !== undefined && p.hi !== undefined, s = p.lo !== undefined ? 1 : -1, wide = (x: number) => { const [a, b] = this.span(p, x); return b - a; };
     for (const q of this.plan.stairs) if (q.to === i && q.up[q.up.length - 1][5] === 1) {
-      const t = q.up[q.up.length - 1], d = Math.abs(t[3] - t[0]) > 0.1 ? Math.sign(t[3] - t[0]) : 1, x = Math.max(p.from + 1, Math.min(p.to - 1, t[3] + d * off)), [a, b] = this.span(p, x), z = p.lo !== undefined && p.hi !== undefined ? (a + b) / 2 : p.lo !== undefined ? a + 1.75 : b - 1.75, y = this.height(p, x, z), roof = p.roofs.some(([m, n]) => x > m && x < n);
+      const t = q.up[q.up.length - 1], d = Math.abs(t[3] - t[0]) > 0.1 ? Math.sign(t[3] - t[0]) : 1;
+      let x = Math.max(p.from + 1, Math.min(p.to - 1, t[3] + d * off));
+      const roof = p.roofs.some(([m, n]) => x > m && x < n);
+      // Without a canopy it needs the railing behind it, past the landing of the stairs.
+      if (!roof && !island) x += d * ([0, 0.7, 1.4].find((e) => wide(x + d * e) < 3.2) ?? 0);
       if (seen.some((v) => Math.abs(v - x) < 9)) continue;
       seen.push(x);
-      put(x, y + 2.62, z);
-      for (const e of [-0.95, 0.95]) B.draw.beam([x, y + 2.8, z + e], [x, y + (roof ? 3.2 : 2.85), z + e], 0.05, BEAM);
-      if (!roof) { B.draw.beam([x, y + 2.88, z - 1.2], [x, y + 2.88, z + 1.2], 0.08, BEAM); for (const e of [-1.2, 1.2]) { B.draw.beam([x, y, z + e], [x, y + 2.88, z + e], 0.08, BEAM); B.post(x, z + e, 0.06, y, y + 2.8); } }
+      const [a, b] = this.span(p, x), room = b - a - 0.3, w = island ? 2.3 : Math.min(2.3, room - 0.4), inset = Math.min(1.75, room - w / 2), z = island ? (a + b) / 2 : s > 0 ? a + inset : b - inset, y = this.height(p, x, z), D = B.draw;
+      put(x, y + 2.62, z, w);
+      for (const e of [0.2 - w / 2, w / 2 - 0.2]) D.beam([x, y + 2.8, z + e], [x, y + (roof ? 3.2 : 2.85), z + e], 0.05, BEAM);
+      if (roof) continue;
+      const posts = island ? [z - w / 2 - 0.05, z + w / 2 + 0.05] : [s > 0 ? b - 0.18 : a + 0.18];
+      D.beam([x, y + 2.88, posts[0]], [x, y + 2.88, island ? posts[1] : z - (s * w) / 2], 0.08, BEAM);
+      for (const e of posts) { D.beam([x, y, e], [x, y + 2.92, e], 0.09, BEAM); B.post(x, e, 0.06, y, y + 2.8); }
     }
   }
 

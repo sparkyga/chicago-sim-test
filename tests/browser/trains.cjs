@@ -20,6 +20,12 @@ const { readFileSync } = require('fs');
         const way = T.crowd.wayUp(st, i), bad = bot(way.slice(1)), [x, z] = st.local(P.x, P.z), at = st.on(x, z);
         res.up.push({ bad: bad && st.local(bad[2], bad[4]).map((v) => +v.toFixed(1)), on: !!at && st.plan.plats.indexOf(at) === i, off: at ? Math.abs(P.y - st.height(at, x, z)) : 9 });
       }
+      // Past every bench, shelter and column there is a way along the edge, also while a train stands there.
+      res.tight = st.plan.plats.flatMap((pl, i) => [pl.lo, pl.hi].flatMap((r, e) => {
+        const bad = [], free = (x, z) => { const [X, Z] = st.world(x, z), h = st.height(pl, x, z), c = W.collision.resolve(X, Z, h, h + 1.8, 0.36, 0.5); return !c.hx && !c.hz; };
+        for (let x = pl.from + 1; r !== undefined && x < pl.to - 1; x += 0.2) { const s = st.span(pl, x), k = e ? -1 : 1; let ok = false; for (let d = 0.36; d < Math.min(2.4, s[1] - s[0] - 0.3) && !ok; d += 0.12) ok = free(x, s[e] + k * d); if (!ok) bad.push(+x.toFixed(1)); }
+        return bad.length ? [{ id: st.plan.id, i, e, bad }] : [];
+      }));
       out.push(res);
     }
     return out;
@@ -28,6 +34,9 @@ const { readFileSync } = require('fs');
   t.ok(walks.length === 14 && !lost.length, `the map puts visitors in front of all ${walks.length} stations, facing them ${JSON.stringify(lost)}`);
   const stuck = walks.flatMap((w) => w.up.map((u, i) => ({ id: w.id, i, ...u })).filter((u) => u.bad || !u.on || u.off > 0.12));
   t.ok(!stuck.length, `all ${walks.reduce((s, w) => s + w.up.length, 0)} platforms are reached on foot through doors, gates and stairs ${JSON.stringify(stuck)}`);
+
+  const tight = walks.flatMap((w) => w.tight);
+  t.ok(!tight.length, `every platform can be walked from end to end, past benches and shelters and a standing train ${JSON.stringify(tight).slice(0, 400)}`);
 
   // Trains against platforms, worked out from where the cars and the platform edges are.
   const fit = await p.evaluate(() => {

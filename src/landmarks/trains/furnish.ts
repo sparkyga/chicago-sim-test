@@ -12,11 +12,23 @@ const WOOD = 0x9a7c58, STEEL = 0xaab1b2, DARK = 0x2b3236;
 /** One stretch between two canopy columns and what stands in it. */
 export interface Bay { x: number; kind: 'bench' | 'screen' | 'map' }
 
-/** Middle line for things that stand on a platform: along the back of a side platform (`s` points to the back), or down the middle of an island (`s` is 0). */
-export function spine(st: Station, p: Plat, x: number) {
-  const c = st.columns(p, x);
-  return c.length > 1 ? { z: (c[0] + c[1]) / 2, s: 0 } : { z: c[0], s: p.lo !== undefined ? 1 : -1 };
+/** What has to stay free between a thing on a platform and the edge, so that people get past it while a train is in. */
+const LANE = 1.15;
+
+/** Where a thing `deep` metres deep that reaches `wide` to both sides stands. `z` is the line behind it. `s` points to the back of a
+ *  side platform and is 0 down the middle of an island. It keeps to the canopy columns, and moves towards the railing where it would be
+ *  in the way (`back` puts it there at once). `room` is the distance from the line to the edge. */
+function spot(st: Station, p: Plat, x: number, wide: number, deep: number, back = false) {
+  const c = st.columns(p, x), s = p.lo !== undefined ? 1 : -1;
+  if (c.length > 1) return { z: (c[0] + c[1]) / 2, s: 0, room: 9 };
+  let edge = -1e9, wall = 1e9;
+  for (let i = -6; i <= 6; i++) for (const k of [1, -1]) { const [m, n] = st.span(p, x + (i / 6) * wide, k); edge = Math.max(edge, s > 0 ? m : -n); wall = Math.min(wall, s > 0 ? n : -m); }
+  const most = wall - edge - (back ? 0.14 : 0.28), room = back ? most : Math.min(most, Math.max(c[0] * s - edge, deep + LANE));
+  return { z: s * (edge + room), s, room };
 }
+const SIZE = { bench: [1.6, 0.61], screen: [1.6, 0.74], map: [0.7, 0.2] } as const;
+/** The place of a bench, a windscreen or a map, or null if people could not get past it. */
+function place(st: Station, p: Plat, b: Bay) { const [wide, deep] = SIZE[b.kind], q = spot(st, p, b.x, wide, deep); return q.room - deep < 0.9 ? null : q; }
 
 /** Where the shelter with the heat lamps stands: moved to the middle between two columns if it is under a canopy. */
 export function shelterAt(p: Plat) {
@@ -55,15 +67,15 @@ function glazed(B: Kit, ax: number, az: number, bx: number, bz: number, y: numbe
 const pole = (B: Kit, x: number, z: number, y: number, h = 2.13) => B.draw.beam([x, y, z], [x, y + h, z], 0.07, BEAM);
 
 /** Benches between glass, against the back of a side platform or down the middle of an island. */
-function screen(B: Kit, st: Station, p: Plat, x: number) {
-  const { z, s } = spine(st, p, x), y = st.height(p, x, z), x0 = x - 1.55, x1 = x + 1.55;
+function screen(B: Kit, x: number, y: number, { z, s, room }: ReturnType<typeof spot>) {
+  const x0 = x - 1.55, x1 = x + 1.55;
   if (!s) {
     glazed(B, x0, z, x1, z, y);
     for (const e of [x0, x1]) { glazed(B, e, z - 0.95, e, z + 0.95, y); for (const d of [-0.95, 0, 0.95]) pole(B, e, z + d, y); }
     bench(B, x, y, z - 0.36, 1); bench(B, x, y, z + 0.36, -1);
     return;
   }
-  const [a, b] = st.span(p, x), room = Math.abs((s > 0 ? a : b) - z), back = z - s * 0.14, front = back - s * (room > 3 ? 1.05 : 0.6);
+  const back = z - s * 0.14, front = back - s * (room > 3 ? 1.05 : 0.6);
   glazed(B, x0, back, x1, back, y);
   for (const e of [x0, x1]) { glazed(B, e, Math.min(back, front), e, Math.max(back, front), y); pole(B, e, back, y); pole(B, e, front, y); }
   bench(B, x, y, back - s * 0.32, s);
@@ -72,16 +84,18 @@ function screen(B: Kit, st: Station, p: Plat, x: number) {
 /** Everything that stands on one platform. */
 export function furnish(B: Kit, st: Station, p: Plat) {
   let bins = 0;
-  for (const { x, kind } of bays(st.plan, p)) {
-    const { z, s } = spine(st, p, x), y = st.height(p, x, z);
-    if (kind === 'screen') screen(B, st, p, x);
+  for (const bay of bays(st.plan, p)) {
+    const q = place(st, p, bay);
+    if (!q) continue;
+    const { x, kind } = bay, { z, s } = q, y = st.height(p, x, z);
+    if (kind === 'screen') screen(B, x, y, q);
     else if (kind === 'bench') { if (s) bench(B, x, y, z - s * 0.36, s); else { bench(B, x, y, z - 0.3, 1); bench(B, x, y, z + 0.3, -1); } if (bins++ < 2) bin(B, x + 1.35, y, z - s * 0.32); }
     else for (const e of [-0.56, 0.56]) { B.draw.beam([x + e, y, z - s * 0.12], [x + e, y + 2.26, z - s * 0.12], 0.06, BEAM); B.post(x + e, z - s * 0.12, 0.06, y, y + 2.2); }
   }
 }
 
 /** Where a platform's map panel hangs, or null. */
-export function mapSpot(st: Station, p: Plat) { const b = bays(st.plan, p).find((q) => q.kind === 'map'); if (!b) return null; const { z, s } = spine(st, p, b.x); return { x: b.x, y: st.height(p, b.x, z) + 1.6, z: z - s * 0.12, s }; }
+export function mapSpot(st: Station, p: Plat) { const b = bays(st.plan, p).find((q) => q.kind === 'map'), at = b && place(st, p, b); if (!b || !at) return null; const { z, s } = at; return { x: b.x, y: st.height(p, b.x, z) + 1.6, z: z - s * 0.12, s }; }
 
 /** Glass shelter with radiant heaters under its roof. They come on for a while when somebody presses the button. */
 export class Warm {
@@ -90,20 +104,20 @@ export class Warm {
   /** The button, and the way people look at it. */
   readonly button: [number, number, number];
   constructor(st: Station, readonly p: Plat) {
-    const x = shelterAt(p), { z, s } = spine(st, p, x), k = s || 1, back = s ? z - s * 0.12 : z + 0.7;
+    const x = shelterAt(p), { z, s, room } = spot(st, p, x, 1.9, 1.45, true), k = s || 1, back = s ? z : z + 0.7, deep = Math.max(0.85, Math.min(1.45, room - LANE));
     this.y = st.height(p, x, z);
-    this.box = [x - 1.75, x + 1.75, Math.min(back, back - k * 1.45), Math.max(back, back - k * 1.45)];
-    this.k = k; this.back = back;
-    this.button = [x + 1.64, this.y + 1.2, back - k * 1.0];
+    this.box = [x - 1.75, x + 1.75, Math.min(back, back - k * deep), Math.max(back, back - k * deep)];
+    this.k = k; this.back = back; this.deep = deep;
+    this.button = [x + 1.64, this.y + 1.2, back - k * Math.min(1, deep - 0.25)];
   }
-  private k: number; private back: number;
+  private k: number; private back: number; private deep: number;
   /** Panels that glow, lit by `Heat`. */
   glow(S: Shape) { const [x0, x1, z0, z1] = this.box, z = (z0 + z1) / 2, y = this.y + 2.262; for (const e of [-0.85, 0.85]) S.box((x0 + x1) / 2 + e, y, z, 1.2, 0.05, 0.16, 0xffffff, 0, 't'); }
   build(B: Kit) {
-    const [x0, x1] = this.box, { y, k, back } = this, D = B.draw, front = back - k * 1.4, mid = back - k * 0.7;
+    const [x0, x1] = this.box, { y, k, back, deep } = this, D = B.draw, front = back - k * (deep - 0.05), mid = (back + front) / 2;
     glazed(B, x0, back, x1, back, y, 2.3);
     for (const x of [x0, x1]) { glazed(B, x, Math.min(back, front), x, Math.max(back, front), y, 2.3); for (const z of [back, front]) pole(B, x, z, y, 2.36); }
-    D.box((x0 + x1) / 2, y + 2.42, mid, x1 - x0 + 0.3, 0.12, 1.75, BEAM);
+    D.box((x0 + x1) / 2, y + 2.42, mid, x1 - x0 + 0.3, 0.12, deep + 0.3, BEAM);
     for (const e of [-0.85, 0.85]) D.box((x0 + x1) / 2 + e, y + 2.32, mid, 1.36, 0.09, 0.3, DARK, 0, 't');
     const q = [[x0 - 0.15, back + k * 0.17], [x1 + 0.15, back + k * 0.17], [x1 + 0.15, front - k * 0.17], [x0 - 0.15, front - k * 0.17]].map(([a, b]) => B.world(a, y + 2.48, b));
     B.floors.quad(q[0], q[1], q[2], q[3], 0.12);

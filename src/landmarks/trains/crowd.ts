@@ -110,12 +110,12 @@ export class Crowd {
     let spot = keep((top[0] + mid) / 2 + (r() - 0.5) * 56);
     for (let k = 0; k < 9 && this.walkers.some((w) => w.plat === i && w.state !== 'leave' && Math.abs(w.spot - spot) < 1.2); k++) spot = keep(spot + 3.1);
     const way = this.wayUp(st, i), [x, y, z] = way.shift()!;
-    const w: Walker = { ...BLANK, who, mode: 'walk', x, y, z, state: 'walk', path: [...way, this.place(st, i, route, top[0], 1.1), this.place(st, i, route, spot, 0.95 + r() * 0.25)], plat: i, route, spot };
+    const w: Walker = { ...BLANK, who, mode: 'walk', x, y, z, state: 'walk', path: [...way, this.place(st, i, route, top[0], LANE), this.place(st, i, route, spot, LANE), this.place(st, i, route, spot, 1 + r() * 0.7)], plat: i, route, spot };
     this.walkers.push(w);
     return w;
   }
 
-  private settle(st: Station, w: Walker) { const r = hash(w.who, 3, 9); w.state = 'wait'; w.yaw = this.face(st, w.route, w.plat) + (r - 0.5) * 0.9; w.mode = r < 0.35 ? 'phone' : r < 0.5 ? 'lean' : 'stand'; }
+  private settle(st: Station, w: Walker) { const r = hash(w.who, 3, 9); w.state = 'wait'; w.yaw = this.face(st, w.route, w.plat) + (r - 0.5) * 0.9; w.mode = r < 0.35 ? 'phone' : r < 0.5 ? 'lean' : 'stand'; this.dodge(w, 0.3); }
 
   /** Step out of posts, benches and walls. */
   private dodge(w: Walker, r: number) { const q = this.g.world.collision.resolve(w.x, w.z, w.y + 0.1, w.y + 1.7, r, 0.4); if (q.hx || q.hz) { w.x = q.x; w.z = q.z; } }
@@ -183,6 +183,13 @@ export class Crowd {
         w.mode = 'walk';
         if (d <= step) { [w.x, w.y, w.z] = t; w.path.shift(); w.best = 1e9; w.lost = 0; } else {
           w.x += (dx / d) * step; w.z += (dz / d) * step; w.y += ((t[1] - w.y) * step) / d; w.yaw = turn(w.yaw, Math.atan2(-dx, -dz), dt * 9);
+          // Aside for others on the way, but not off the platform.
+          if (d > 1 && w.squeeze <= 0) for (const o of W) {
+            const ox = o.x - w.x, oz = o.z - w.z, ahead = (ox * dx + oz * dz) / d, aside = (ox * dz - oz * dx) / d;
+            if (o === w || ahead < -0.1 || ahead > 0.9 || Math.abs(aside) > 0.5 || Math.abs(o.y - w.y) > 1 || o.state === 'ride') continue;
+            const k = (aside > 0 ? -0.8 : 0.8) * step, x = w.x + (dz / d) * k, z = w.z - (dx / d) * k, p = st.plan.plats[w.plat], [lx, lz] = st.local(x, z), [a, b] = st.span(p, lx);
+            if (w.y < st.plan.floor + 3 || (lz > a + 0.35 && lz < b - 0.35)) { w.x = x; w.z = z; }
+          }
           // Around whatever stands in the way; through it if there is no way around.
           if (d < w.best - 0.02) { w.best = d; w.lost = 0; } else if ((w.lost += dt) > 0.8) { w.squeeze = 2; w.lost = 0; }
           if ((w.squeeze -= dt) <= 0) this.dodge(w, 0.24);
@@ -214,7 +221,7 @@ export class Crowd {
       [w.x, w.z] = this.world(w.cx, w.cz); w.y = Q.y + FLOOR;
       const i = w.plat, x = st.local(...this.world(w.off, 0))[0], r = hash(w.who, 1, 1), [dx, dz] = st.plan.door, [ex, ez] = st.world(dx, dz + (Math.sign(dz) || 1) * (1 + r * 5));
       w.state = 'leave'; w.mode = 'walk'; w.tr = null;
-      w.path = [this.door(tr, w.car, w.off), this.place(st, i, w.route, x, 1.1), this.place(st, i, w.route, this.top(st, i)[0], 1.1), ...this.wayUp(st, i).reverse(), [ex, this.g.world.surface(ex, ez).y, ez]];
+      w.path = [this.door(tr, w.car, w.off), this.place(st, i, w.route, x, LANE), this.place(st, i, w.route, this.top(st, i)[0], LANE), ...this.wayUp(st, i).reverse(), [ex, this.g.world.surface(ex, ez).y, ez]];
       return true;
     }
     const dx = w.tx - w.cx, dz = w.tz - w.cz, d = Math.hypot(dx, dz), step = PACE * dt;
@@ -230,6 +237,8 @@ export class Crowd {
   private door(tr: Train, car: number, x: number): number[] { tr.line.car(Fleet.carAt(tr, car), Q); const [X, Z] = this.world(x, (EDGE + 0.7) * tr.side); return [X, Q.y + FLOOR, Z]; }
 }
 
+/** How far from the edge people walk along a platform. */
+const LANE = 0.85;
 const BLANK: Walker = { who: 0, mode: 'stand', x: 0, y: -99, z: 0, yaw: 0, state: 'wait', path: [], plat: 0, route: 0, spot: 0, tr: null, car: 0, cx: 0, cz: 0, tx: 0, tz: 0, off: 0, held: 0, best: 1e9, lost: 0, squeeze: 0 };
 const turn = (a: number, b: number, k: number) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2; return a + d * Math.min(1, k); };
 const Q: Pose = { x: 0, y: 0, z: 0, a: 0, p: 0 };
