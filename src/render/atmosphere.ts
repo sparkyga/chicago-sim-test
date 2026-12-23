@@ -164,8 +164,9 @@ export class Atmosphere {
     U.uSunDir.value.copy(this.sun.position);
     U.uSunCol.value.copy(this.sun.color).multiplyScalar(this.sun.intensity * 0.55);
     this.hemi.color.lerpColors(mid, top, 0.4).lerp(new THREE.Color(1, 1, 1).multiplyScalar(0.3 + 0.6 * day), 0.45 * day);
+    this.hemi.color.lerp(new THREE.Color(0.072, 0.086, 0.135), night * 0.8); // brighter than a real night, so parks can be walked in
     this.hemi.groundColor.setRGB(0.42, 0.37, 0.31).multiplyScalar(0.25 + 0.9 * day).lerp(new THREE.Color(0.09, 0.09, 0.13), night * 0.8);
-    this.hemi.intensity = (1.38 + 1.05 * cloud * day) * (0.35 + 0.65 * day) + night * 2.3 + this.flash * 4;
+    this.hemi.intensity = (1.38 + 1.05 * cloud * day) * (0.35 + 0.65 * day) + night * 3.1 + this.flash * 4;
 
     U.uNight.value = Math.max(night, smooth(0.6, 1, cloud) * smooth(16, 2, el) * 0.7);
     const hour = Number(HOUR.format(q.time));

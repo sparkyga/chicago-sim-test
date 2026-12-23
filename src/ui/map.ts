@@ -298,7 +298,7 @@ export class MapView {
     this.find.addEventListener('input', () => { this.hits = this.atlas.search(this.find.value, PLACES, (x, z) => this.base.world.inPlay(x, z)); this.hi = this.hits.length ? 0 : -1; this.showhits(); });
     this.find.addEventListener('focus', () => { if (this.find.value) this.showhits(); });
     this.find.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (this.hits.length) { this.hi = (this.hi + (e.key === 'ArrowDown' ? 1 : -1) + this.hits.length) % this.hits.length; this.showhits(); } } else if (e.key === 'Enter' && this.hits[this.hi]) this.take(this.hits[this.hi]);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (this.hits.length) { this.hi = (this.hi + (e.key === 'ArrowDown' ? 1 : -1) + this.hits.length) % this.hits.length; this.showhits(); } } else if (e.key === 'Enter' && this.hits[this.hi]) { e.preventDefault(); this.take(this.hits[this.hi]); } // or the same key press would also hit the teleport button
       else if (e.key === 'Escape' && !this.list.hidden) { e.stopPropagation(); this.hidehits(); }
     });
   }

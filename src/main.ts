@@ -132,7 +132,7 @@ async function boot() {
     };
     game.menu = (t) => { menu.open(t); };
     menu.onOpen = () => { input.active = false; input.clear(); input.unlock(); audio.hush(true); show(true); };
-    menu.onClose = () => { game.studio = null; stage.lens(); show(false); if (started) play(); };
+    menu.onClose = () => { game.studio = null; stage.lens(); show(false); input.clear(); if (started) play(); }; // the key that closed it must not open it again
     const show = (on: boolean) => { hud.root.classList.toggle('under', on); if (on && menu.tab === 'map') game.mapOpened = true; };
     input.onLockChange = (on) => { if (!on && started && input.active && !menu.isOpen) menu.open('help'); };
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && started && input.active && !menu.isOpen) { e.stopImmediatePropagation(); menu.open('help'); } }, true);

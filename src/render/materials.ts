@@ -198,8 +198,8 @@ export function farMaterial() {
         vec3 gl = mix(vec3(0.07, 0.085, 0.10), skyAt(reflect(-V, n)), st > 11.5 && st < 12.5 ? 0.55 : fr);
         c = mix(c, gl, mix(b, 0.29, k) * on * 0.9);
         float lit = step(1.0 - uLitP, h21(id + vSt.y));
-        float sc = exp2(ceil(log2(max(px, 0.02) * 2.2))), lit2 = step(1.0 - uLitP, h21(floor(vec2(u, v) / max(sc, 1.0)) + vSt.y * 1.7)); // coarser sparkle far away
-        glow = vec3(1.0, 0.74, 0.44) * uNight * on * mix(b * lit, 0.26 * lit2, k) * 0.8;
+        float sc = exp2(ceil(log2(max(px, 0.02) * 1.4))), lit2 = step(1.0 - uLitP, h21(floor(vec2(u, v) / max(sc, 1.0)) + vSt.y * 1.7)); // coarser sparkle far away
+        glow = vec3(1.0, 0.74, 0.44) * uNight * on * mix(b * lit, 0.26 * mix(uLitP, lit2, 0.4), k) * 0.8;
       }
       diffuseColor.rgb = weathered(c, n, w, 1.0);`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, max(vWP.y - 5.0, 0.0));',

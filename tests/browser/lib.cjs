@@ -24,7 +24,8 @@ async function slot() {
 }
 
 /** Open the page with fixed settings, no outside requests and the loop paused.
- *  o: w, h, dsf, settings, save (parts of the save file), device (Playwright context options), live (allow outside requests), start (press Start). */
+ *  o: w, h, dsf, settings, save (parts of the save file), device (Playwright context options), live (allow outside requests), start (press Start),
+ *  before (called with the context and page before the page loads). */
 exports.open = async (o = {}) => {
   const url = process.env.URL || 'http://localhost:5173/';
   await slot();
@@ -35,7 +36,12 @@ exports.open = async (o = {}) => {
   p.on('pageerror', (e) => errs.push('pageerror: ' + (e.stack || e.message).slice(0, 800)));
   p.on('requestfailed', (r) => { if (r.url().startsWith(url)) errs.push(`requestfailed: ${r.url()} ${(r.failure() || {}).errorText}`); });
   if (!o.live) await ctx.route((u) => !['localhost', '127.0.0.1'].includes(u.hostname) && u.protocol.startsWith('http'), (r) => r.abort());
+  if (o.before) await o.before(ctx, p);
   await p.addInitScript(([s, save]) => {
+    // Handy in tests: hold keys for some seconds, tap a key, read and clear the messages.
+    window.hold = (keys, s) => { for (const k of keys) sim.input.set(k, true); sim.advance(s); for (const k of keys) sim.input.set(k, false); };
+    window.tap = (k) => { sim.input.set(k, true); sim.advance(1 / 60); sim.input.set(k, false); sim.advance(1 / 60); };
+    window.said = () => { const n = [...document.querySelectorAll('.notes .note')].map((e) => e.textContent).join(' | '); document.querySelector('.notes').replaceChildren(); return n; };
     if (sessionStorage.getItem('seeded')) return; // reloads keep what the test did
     sessionStorage.setItem('seeded', '1');
     localStorage.setItem('chicago-sim.settings', JSON.stringify(s));
@@ -46,10 +52,6 @@ exports.open = async (o = {}) => {
   if (!(await p.evaluate(() => !!window.sim))) { console.log('FAIL page did not load:', await p.evaluate(() => document.querySelector('.card p').textContent)); await b.close(); process.exit(1); }
   await p.evaluate((start) => {
     sim.paused = true;
-    // Handy in tests: hold keys for some seconds, tap a key, read and clear the messages.
-    window.hold = (keys, s) => { for (const k of keys) sim.input.set(k, true); sim.advance(s); for (const k of keys) sim.input.set(k, false); };
-    window.tap = (k) => { sim.input.set(k, true); sim.advance(1 / 60); sim.input.set(k, false); sim.advance(1 / 60); };
-    window.said = () => { const n = [...document.querySelectorAll('.notes .note')].map((e) => e.textContent).join(' | '); document.querySelector('.notes').replaceChildren(); return n; };
     if (start) { sim.play(); sim.game.tutorial.stop(false); sim.store.data.tutorial = true; }
   }, o.start !== false);
   return { b, p, errs, ctx };

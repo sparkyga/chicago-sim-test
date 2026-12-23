@@ -125,12 +125,12 @@ export class Game {
     this.quests = new Quests(store, this.progress, hud, atlas);
     this.games = new Games(store, this.progress, hud);
     this.sites = new Sites(world, stage.scene, this.rooms);
-    this.tutorial = new Tutorial(this);
     this.garage = new Garage(world, stage.scene, this.player, this.avatar, this.fx, {
       say: (t) => hud.say(t),
       unlocked: (d) => this.unlocked(d),
       busy: () => (this.act ? this.act.why ?? 'Not right now' : null),
     });
+    this.tutorial = new Tutorial(this);
     this.locals = new Locals(this);
     this.wheel.onPick = (i) => { this.wheel.close(); this.gesture(i); };
     this.question.onPick = (i) => this.answer(i);

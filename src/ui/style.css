@@ -55,7 +55,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .num.hot { color: #ffb4bf; }
 .keysline { display: flex; gap: 12px; font-size: 13px; opacity: .92; }
 .keysline span { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
-.arrive { position: absolute; left: 50%; top: 13%; transform: translateX(-50%); display: grid; justify-items: center; gap: 2px; text-align: center; text-shadow: 0 1px 3px #17252fcc, 0 0 26px #17252f99; animation: arrive .5s cubic-bezier(.2,.8,.2,1); transition: opacity .35s; }
+.arrive { position: absolute; left: 50%; top: 13%; max-width: max(280px, calc(100vw - 530px)); transform: translateX(-50%); display: grid; justify-items: center; gap: 2px; text-align: center; text-shadow: 0 1px 3px #17252fcc, 0 0 26px #17252f99; animation: arrive .5s cubic-bezier(.2,.8,.2,1); transition: opacity .35s; }
 .arrive.out { opacity: 0; }
 .arrive strong { font: 800 clamp(40px, 6vw, 76px)/0.95 var(--display); }
 .arrive span { font-weight: 600; font-size: 17px; }
@@ -252,7 +252,8 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .veil { position: fixed; inset: 0; background: #cfe3ea; opacity: 0; pointer-events: none; transition: opacity .25s; }
 .veil.on { opacity: 1; transition-duration: .08s; }
 @media (max-width: 760px) { .tabs button:not(.back) { font-size: 19px; padding: 9px 9px; } .tabs kbd { display: none; } .hintline { display: none; } }
-@media (max-height: 560px) { .mini, .mini canvas { width: 132px; height: 132px; } .xp { width: 132px; } }
+@media (max-height: 560px) { .mini, .mini canvas { width: 132px; height: 132px; } .xp { width: 132px; } .xprow { flex-wrap: wrap; } .slots { gap: 3px; } .slot svg { width: 17px; } }
+@media (max-width: 1180px) { .mid { bottom: 74px; } }
 
 /* ---- while a menu is open ---- */
 .under .corner, .under .mid, .under .dot, .under .arrive, .under .touch, .under .wheel { visibility: hidden; }
@@ -336,7 +337,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .is-touch .ask { padding: 12px 13px 11px; gap: 6px; }
 .is-touch .answers button { min-height: 46px; align-items: center; }
 .is-touch .answers .leave { min-height: 40px; }
-.is-touch .arrive { top: 26%; width: 92vw; }
+.is-touch .arrive { top: 26%; width: 92vw; max-width: none; }
 .is-touch .arrive strong { font-size: clamp(32px, 9vmin, 60px); }
 .is-touch .tabs { padding: calc(6px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 0 calc(8px + env(safe-area-inset-left)); }
 .is-touch .tabs button:not(.back) { font-size: 20px; padding: 13px 11px 11px; }

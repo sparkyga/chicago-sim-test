@@ -1,0 +1,69 @@
+// Map, search, teleport, waypoint, discoveries, XP, journal, look, settings and saved progress.
+const { open, suite } = require('./lib.cjs');
+(async () => {
+  const t = suite('ui'), { b, p, errs } = await open({ w: 1280, h: 720 }), run = (f, a) => p.evaluate(f, a);
+  const land = () => run(async () => { const t0 = performance.now(); do { sim.advance(1 / 30); await new Promise((r) => setTimeout(r, 8)); } while (!sim.game.settled && performance.now() - t0 < 15000); sim.advance(0.3); return [sim.player.x, sim.player.z]; });
+  let r;
+
+  // Search.
+  await run(() => tap('KeyM'));
+  const find = async (q) => { await p.fill('.find input', q); return run(() => [...document.querySelectorAll('.hits li')].slice(0, 3).map((e) => e.textContent)); };
+  r = [await find('wrig'), await find('damen and north'), await find('1060 w addison'), await find('hot dog'), await find('zzzz')];
+  t.ok(/^Wrigley Field/.test(r[0][0]) && r[1].length > 0 && /1060/.test(r[2][0]) && /Wieners/.test(r[3][0]) && /Nothing/.test(r[4][0]), `search finds a place, a corner, an address and a nickname (${r.map((e) => e[0]).join(' | ')})`);
+  await p.fill('.find input', 'wrigley field'); await p.keyboard.press('Enter');
+  t.ok(await run(() => sim.menu.isOpen && !document.querySelector('.spot').hidden && document.querySelector('.spot h3').textContent === 'Wrigley Field'), 'Enter selects it');
+  const xp0 = await run(() => sim.store.data.xp);
+  await p.click('.spot .go'); r = await land();
+  t.ok(Math.hypot(r[0] + 462, r[1] + 3128) < 130, `teleport lands at the ballpark (${r.map((v) => v.toFixed(0))})`);
+  await run(() => sim.advance(3));
+  r = await run(() => ({ xp: sim.store.data.xp, places: sim.store.data.places, hoods: sim.store.data.hoods, street: document.querySelector('.sign b').textContent, area: document.querySelector('.area').textContent }));
+  t.ok(r.xp > xp0 && r.places.includes('wrigley') && r.hoods.length >= 1, `arriving counts as a visit: ${r.xp - xp0} XP, in ${r.hoods.join(', ')}`);
+  await run(async () => { await sim.teleport(-462, -3000, 0); sim.advance(2); });
+  t.ok((await run(() => sim.store.data.places.filter((e) => e === 'wrigley').length)) === 1, 'a second visit does not count again');
+
+  // Waypoint.
+  await run(async () => { await sim.teleport(-2275, 1200, Math.PI); tap('KeyM'); sim.menu.map.select({ x: -2275, z: 1290, label: 'Test corner' }, 1); });
+  await p.click('.spot .plain'); await p.keyboard.press('Escape'); await run(() => sim.advance(0.2));
+  const way = await run(() => document.querySelector('.way').hidden ? null : document.querySelector('.way').textContent);
+  r = await run(() => { hold(['KeyW'], 24); return { way: sim.game.waypoint, said: said() }; });
+  t.ok(/Test corner, \d+ ft/.test(way) && !r.way && /You are at Test corner/.test(r.said), `a waypoint shows "${way}" and clears on arrival`);
+
+  // XP unlocks.
+  r = await run(() => { said(); sim.game.progress.gain(1000, 'test'); return { said: said(), next: document.querySelector('.next').textContent }; });
+  t.ok(/Unlocked: E-scooter/.test(r.said) || /Unlocked: Checker cab/.test(r.said), `XP unlocks vehicles and says so (${r.said.slice(0, 90)})`);
+  r = await run(() => { tap('Digit7'); sim.advance(0.5); const id = sim.garage.def?.id; sim.garage.forget(); return id; });
+  t.ok(r === 'cab', 'an unlocked vehicle can be called');
+
+  // Journal.
+  await run(() => tap('KeyJ'));
+  r = await run(() => { const e = document.querySelector('.pane.journal'); return { t: e.textContent, on: e.querySelectorAll('.places .seen').length, q: e.querySelectorAll('.quests li').length }; });
+  t.ok(/Places, 1 of \d\d/.test(r.t) && r.on === 1 && r.q >= 12 && /Neighborhoods, \d+ of \d+/.test(r.t), `journal lists ${r.q} quests and games, one visited place`);
+  await run(() => tap('KeyJ')); await p.keyboard.press('Escape');
+
+  // Look, settings, saving.
+  await run(() => { if (sim.menu.isOpen) sim.menu.close(); sim.menu.open('look'); });
+  await run(() => { [...document.querySelectorAll('.opts button')].find((e) => /Navy tee/.test(e.textContent)).click(); [...document.querySelectorAll('.opts button')].find((e) => /Ball cap/.test(e.textContent)).click(); });
+  const locked = await run(() => [...document.querySelectorAll('.opts button:disabled')].map((e) => e.textContent));
+  t.ok(locked.length >= 4 && (await run(() => sim.store.data.look.top === 'navy' && sim.store.data.look.hat === 'cap')), `clothes change; ${locked.length} are locked with a hint`);
+  await run(() => { sim.menu.open('settings'); [...document.querySelectorAll('.seg button')].find((e) => e.textContent === 'Sunset').click(); });
+  t.ok(await run(() => sim.settings.time === 'sunset' && JSON.parse(localStorage.getItem('chicago-sim.settings')).time === 'sunset'), 'settings apply and are kept');
+  await run(() => { sim.menu.close(); sim.store.touch(); sim.store.flush(); });
+  const keep = await run(() => JSON.stringify([sim.store.data.xp, sim.store.data.look, sim.store.data.places]));
+  await p.reload(); await p.waitForFunction(() => window.sim && !document.querySelector('.go').disabled, null, { timeout: 45000 });
+  t.ok((await run(() => JSON.stringify([sim.store.data.xp, sim.store.data.look, sim.store.data.places]))) === keep, 'progress survives a reload');
+
+  // Keys: menus toggle, hide interface, daylight.
+  await run(() => { sim.paused = true; sim.play(); sim.advance(0.5); });
+  r = await run(() => { const o = []; for (const [k, tab] of [['KeyG', 'garage'], ['KeyL', 'look'], ['KeyO', 'settings']]) { tap(k); o.push(sim.menu.isOpen && sim.menu.tab === tab); dispatchEvent(new KeyboardEvent('keydown', { code: k, key: k })); o.push(!sim.menu.isOpen); } return o; });
+  t.ok(r.every(Boolean), `the same key opens and closes a menu page ${r}`);
+  r = await run(() => { const o = [sim.settings.time]; tap('KeyN'); o.push(sim.settings.time); tap('KeyN'); o.push(sim.settings.time); tap('KeyP'); o.push(document.body.classList.contains('bare')); tap('KeyP'); o.push(document.body.classList.contains('bare')); return o; });
+  t.ok(r[1] === 'live' && r[2] === 'noon' && r[3] && !r[4], `N switches daylight, P hides the interface and shows it again (${r})`);
+
+  // A damaged save does not break the start.
+  await run(() => { sim.store.tick = () => {}; sim.store.flush = () => {}; localStorage.setItem('chicago-sim.save', '{"v":1,"xp":"lots","places":7,"look":null,"at":{"x":"a"},"keys":{},"counts":[],"best":3}'); localStorage.setItem('chicago-sim.settings', '{"fov":"wide","viewRadius":320}'); });
+  await p.reload(); await p.waitForFunction(() => window.sim && !document.querySelector('.go').disabled, null, { timeout: 45000 });
+  r = await run(() => { sim.paused = true; sim.play(); sim.advance(1); const d = sim.store.data; return [d.xp, Array.isArray(d.places), d.look.top, sim.settings.fov, sim.settings.viewRadius]; });
+  t.ok(Number.isFinite(r[0]) && r[1] && typeof r[2] === 'string' && r[3] === 72 && r[4] === 320, 'a damaged save starts fresh where it has to');
+  t.end(errs);
+  await b.close();
+})();

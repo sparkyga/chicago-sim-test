@@ -53,7 +53,7 @@ export class Input {
     });
     addEventListener('mouseup', () => { this.dragging = false; });
     el.addEventListener('wheel', (e) => { if (this.active) this.wheel += e.deltaY; }, { passive: true });
-    document.addEventListener('pointerlockchange', () => this.onLockChange(this.locked));
+    document.addEventListener('pointerlockchange', () => { const own = this.freed && !this.locked; this.freed = false; if (!own) this.onLockChange(this.locked); });
   }
 
   private mode(touch: boolean) { if (touch !== this.touch) { this.touch = touch; if (!touch) this.stick = [0, 0]; this.onTouch(touch); } }
@@ -69,7 +69,9 @@ export class Input {
     } catch { /* drag to look still works */ }
   }
 
-  unlock() { if (this.locked) document.exitPointerLock(); }
+  unlock() { if (this.locked) { this.freed = true; document.exitPointerLock(); } }
+  /** The game itself let go of the mouse, so the coming notice is no surprise. */
+  private freed = false;
 
   held(...codes: string[]) { return this.active && codes.some((c) => this.down.has(c) || this.pad.has(c)); }
 
