@@ -25,7 +25,7 @@ export function suites(K: Kit, soffit: (k: number, s: number) => number) {
   for (const [k0, k1] of [[6, PRESS.k0], [PRESS.k1, 47]]) {
     const { s, y } = SUITES, sill = y + 0.95;
     shell(k0, k1, s, y);
-    K.face(k0, k1, s, y + 0.5, sill, green, M.BOARDS).face(k0, k1, s + 0.05, sill, HEAD, 0x263638, M.GLASS);
+    K.face(k0, k1, s, y + 0.5, sill, green, M.BOARDS).face(k0, k1, s + 0.05, sill, HEAD + 0.08, 0x263638, M.GLASS);
     for (let k = k0; k <= k1; k++) {
       K.bar(K.p(k, s - 0.02, y + 0.5), K.p(k, s - 0.02, HEAD), 0.2, green);
       if (k < k1) for (let i = 0; i < 4; i++) { const a = k + i / 4; if (i) upright(a, s + 0.02, sill, HEAD, 0.07, green); if ((k * 5 + i * 3) % 7 < 4) K.face(a + 0.025, a + 0.225, s - 0.01, sill + 0.08, HEAD - 0.08, 0x3f3423, M.TAIL); }
@@ -34,12 +34,13 @@ export function suites(K: Kit, soffit: (k: number, s: number) => number) {
   }
   // Closed ends, and the sides of the press box where it stands out from the suites.
   K.end(5.975, SUITES.s, B, SUITES.y, soffit, cream, M.CONCRETE).end(47.025, SUITES.s, B, SUITES.y, soffit, cream, M.CONCRETE, true);
+  for (const [a, b] of [[5.975, 6], [47, 47.025]]) K.face(a, b, SUITES.s, SUITES.y, (k) => soffit(k, SUITES.s) + 0.02, cream, M.CONCRETE).sheet(a, b, SUITES.s, B, SUITES.y, under, M.BOARDS, true).face(a, b, B, SUITES.y, (k) => soffit(k, B) + 0.02, cream, M.CONCRETE, true);
   const { k0, k1, s, y } = PRESS, desk = y + 1.2, room = 4.4, warm = 0x6a5a42;
   K.end(k0, s, SUITES.s + 0.1, y, soffit, cream, M.CONCRETE).end(k1, s, SUITES.s + 0.1, y, soffit, cream, M.CONCRETE, true);
   K.end(k0, SUITES.s, B, y, SUITES.y + 0.01, cream, M.CONCRETE).end(k1, SUITES.s, B, y, SUITES.y + 0.01, cream, M.CONCRETE, true);
   // Press box: open windows over a long desk with screens, a lit room behind.
   shell(k0, k1, s, y);
-  K.face(k0, k1, s, y + 0.5, desk, green, M.BOARDS).sheet(k0, k1, s, s + 0.85, desk, PAINT.wood, M.BOARDS).face(k0, k1, room, y + 0.3, HEAD, warm, M.TAIL).sheet(k0, k1, s, room, HEAD - 0.02, shade(warm, 1.2), M.TAIL, true).sheet(k0, k1, s + 0.85, room, y + 0.35, 0x4c463c).face(k0, k1, s + 0.85, y + 0.35, desk, shade(green, 0.7), 0, true);
+  K.face(k0, k1, s, y + 0.5, desk, green, M.BOARDS).sheet(k0, k1, s, s + 0.85, desk, PAINT.wood, M.BOARDS).face(k0, k1, room, y + 0.3, HEAD, warm, M.TAIL).sheet(k0, k1, s, room, HEAD, shade(warm, 1.2), M.TAIL, true).sheet(k0, k1, s + 0.85, room, y + 0.35, 0x4c463c).face(k0, k1, s + 0.85, y + 0.35, desk, shade(green, 0.7), 0, true);
   K.end(k0, s, room, y + 0.3, HEAD, warm, M.TAIL, true).end(k1, s, room, y + 0.3, HEAD, warm, M.TAIL);
   for (let k = k0; k <= k1; k++) {
     K.bar(K.p(k, s + 0.02, y + 0.5), K.p(k, s + 0.02, HEAD), 0.2, green);

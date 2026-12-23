@@ -50,13 +50,11 @@ export function outfieldWall(signs: Signs): Kit {
     const e = (total * i) / cols, f = j / rows, h = top(e), y0 = fieldY(...(() => { const q = along(FENCE, Math.min(total - 1e-3, e)); return [q.x, q.z] as P2; })()), H = h - y0 - 0.1 + (j === rows ? -0.32 + 0.42 * rnd(i * 3) : 0), y = j === 0 ? y0 - 0.05 : y0 + H * (f + (j === rows ? 0 : (rnd(i * 7 + j * 13) - 0.5) * 0.1)), o = j === rows ? 0.05 : j === 0 ? 0.16 + 0.1 * rnd(i) : 0.13 + 0.2 * rnd(i * 5 + j * 31);
     return P(e, -o, y);
   };
-  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+  // Three shades that run into each other, so that the leaves catch the light differently.
+  K.soft(Array.from({ length: cols + 1 }, (_, i) => Array.from({ length: rows + 1 }, (_, j) => at(i, j))), (i, j) => [0x4f8a3c, 0x5a9642, 0x467c37][Math.floor(rnd(i * 17 + j * 5) * 3)], M.IVY, (i, j) => {
     const e0 = (total * i) / cols, e1 = (total * (i + 1)) / cols, y0 = (3.5 * j) / rows, y1 = (3.5 * (j + 1)) / rows;
-    if (bare.some((b) => e1 > b[0] && e0 < b[1] && y1 > b[2] + 0.12 && y0 < b[3] - 0.12)) continue;
-    // Two shades, so that the leaves catch the light differently.
-    const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], c = [0x4f8a3c, 0x5a9642, 0x467c37][Math.floor(rnd(i * 17 + j * 5) * 3)];
-    if ((i + j) % 2) { D.quad(q[0], q[1], q[2], q[2], c, M.IVY); D.quad(q[0], q[2], q[3], q[3], c, M.IVY); } else { D.quad(q[0], q[1], q[3], q[3], c, M.IVY); D.quad(q[1], q[2], q[3], q[3], c, M.IVY); }
-  }
+    return !bare.some((b) => e1 > b[0] && e0 < b[1] && y1 > b[2] + 0.12 && y0 < b[3] - 0.12);
+  });
   for (const [e, t] of SIGNS) {
     const q = along(FENCE, e), r = signs.art(`ft${t}`, 200, 116, (c, w, h) => { c.fillStyle = '#8b5243'; c.fillRect(0, 0, w, h); for (let r = 0; r * 6.7 < h; r++) for (let i = -1; i * 19 < w; i++) { c.fillStyle = ['#8f4a3a', '#984f3d', '#864536'][(i * 5 + r * 3 + 30) % 3]; c.fillRect(i * 19 + (r % 2) * 9.5, r * 6.7, 17.6, 5.6); } c.fillStyle = '#f7cb2d'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = "800 128px 'Big Shoulders Variable', Impact, sans-serif"; c.fillText(t, w / 2, h * 0.56); });
     signs.put(r, P(e, -0.03, fieldY(q.x, q.z) + 1.72), [q.dx, 0, q.dz], UP, 2.25, 1.3);
@@ -125,7 +123,7 @@ function block(K: Kit, b: Block) {
     const f0 = s.row / N, yT = (f: number) => b.y0 + Math.min(N - 1, Math.floor(f * N + 1e-6)) * b.rise, w = shade(PAINT.cream, 0.95);
     { const y = DECK_Y - 0.008, f1 = 0.93; D.quad(P(s.e - slotH, f0, y), P(s.e + slotH, f0, y), P(s.e + slotH, f1, y), P(s.e - slotH, f1, y), stone, M.CONCRETE); } K.floors.quad(W(s.e - slotH, f0, DECK_Y), W(s.e + slotH, f0, DECK_Y), W(s.e + slotH, 1.12, DECK_Y), W(s.e - slotH, 1.12, DECK_Y), 0.25, C.PAVED);
     for (const o of [-1, 1]) for (let i = s.row; i < N; i++) {
-      const a0 = i / N, a = i === s.row ? a0 - 0.0012 : a0, c = (i + 1) / N, h = yT(a0) + 1.05, e = s.e + o * slotH, e2 = e + o * 0.14, q = [P(e, a, DECK_Y - 0.1), P(e, c, DECK_Y - 0.1), P(e, c, h), P(e, a, h)], r = [P(e2, a, DECK_Y - 0.1), P(e2, c, DECK_Y - 0.1), P(e2, c, h), P(e2, a, h)], t = [P(e, a, h), P(e, c, h), P(e2, c, h), P(e2, a, h)];
+      const a0 = i / N, a = a0 - (i === s.row ? 0.0012 : 0.0004), c = (i + 1) / N + 0.0004, h = yT(a0) + 1.05, e = s.e + o * slotH, e2 = e + o * 0.14, q = [P(e, a, DECK_Y - 0.1), P(e, c, DECK_Y - 0.1), P(e, c, h), P(e, a, h)], r = [P(e2, a, DECK_Y - 0.1), P(e2, c, DECK_Y - 0.1), P(e2, c, h), P(e2, a, h)], t = [P(e, a, h), P(e, c, h), P(e2, c, h), P(e2, a, h)];
       if (o > 0) { q.reverse(); t.reverse(); } else r.reverse();
       D.quad(q[0], q[1], q[2], q[3], w, M.CONCRETE); D.quad(r[0], r[1], r[2], r[3], w, M.CONCRETE); D.quad(t[0], t[1], t[2], t[3], w, M.CONCRETE);
       K.block([xz(P(e, a, 0)), xz(P(e, c, 0)), xz(P(e2, c, 0)), xz(P(e2, a, 0))], DECK_Y - 0.3, h);
@@ -135,13 +133,14 @@ function block(K: Kit, b: Block) {
   }
   // Closed sides.
   b.ends.forEach((on, side) => { if (on) for (let i = 0; i < N; i++) {
-    const e = side ? L : 0, o = side ? 0.16 : -0.16, a = i / N, c = (i + 1) / N, h = b.y0 + i * b.rise + 1.08, g = b.y0 + i * b.rise, Q = (x: number, f: number, y: number) => { const p = at(e, f), q = at(side ? L - 1 : 1, f), l = Math.hypot(p[0] - q[0], p[1] - q[1]); return K.w(p[0] + ((p[0] - q[0]) / l) * Math.abs(x), y, p[1] + ((p[1] - q[1]) / l) * Math.abs(x)); };
+    const e = side ? L : 0, o = side ? 0.16 : -0.16, a = i / N - 0.0004, c = (i + 1) / N + 0.0004, // strips overlap a little, so that no sky shows between them
+      h = b.y0 + i * b.rise + 1.08, g = b.y0 + i * b.rise, Q = (x: number, f: number, y: number) => { const p = at(e, f), q = at(side ? L - 1 : 1, f), l = Math.hypot(p[0] - q[0], p[1] - q[1]); return K.w(p[0] + ((p[0] - q[0]) / l) * Math.abs(x), y, p[1] + ((p[1] - q[1]) / l) * Math.abs(x)); };
     const gi = i > N - 4 ? Math.min(g, DECK_Y - 0.1) : g, q = [Q(0, a, gi), Q(0, c, gi), Q(0, c, h), Q(0, a, h)], F = b.foot ?? 7.5, r = [Q(o, a, F), Q(o, c, F), Q(o, c, h), Q(o, a, h)], t = [Q(0, a, h), Q(0, c, h), Q(o, c, h), Q(o, a, h)];
     if (side) { q.reverse(); t.reverse(); } else r.reverse();
     D.quad(q[0], q[1], q[2], q[3], GREEN, M.BOARDS); D.quad(r[0], r[1], r[2], r[3], GREEN, M.BOARDS); D.quad(t[0], t[1], t[2], t[3], GREEN); K.block([xz(Q(0, a, 0)), xz(Q(0, c, 0)), xz(Q(o, c, 0)), xz(Q(o, a, 0))], F - 1, h);
     if (i) { const f = [Q(0, a, h - b.rise), Q(o, a, h - b.rise), Q(o, a, h), Q(0, a, h)]; if (!side) f.reverse(); D.quad(f[0], f[1], f[2], f[3], GREEN); }
-    if (!i) { const f = [Q(0, 0, F), Q(o, 0, F), Q(o, 0, h), Q(0, 0, h)]; if (!side) f.reverse(); D.quad(f[0], f[1], f[2], f[3], GREEN, M.BOARDS); }
-    if (i === N - 1) { const f = [Q(0, 1, F), Q(o, 1, F), Q(o, 1, h), Q(0, 1, h)]; if (side) f.reverse(); D.quad(f[0], f[1], f[2], f[3], GREEN, M.BOARDS); }
+    if (!i) { const f = [Q(0, a, F), Q(o, a, F), Q(o, a, h), Q(0, a, h)]; if (!side) f.reverse(); D.quad(f[0], f[1], f[2], f[3], GREEN, M.BOARDS); }
+    if (i === N - 1) { const f = [Q(0, c, F), Q(o, c, F), Q(o, c, h), Q(0, c, h)]; if (side) f.reverse(); D.quad(f[0], f[1], f[2], f[3], GREEN, M.BOARDS); }
   } });
 }
 
@@ -252,7 +251,10 @@ export function bleachers(signs: Signs): Kit {
 function slotWall(b: Block, wall: (a: P2, c: P2, y0: number, y1: number) => void) {
   const L = lengthOf(b.inner), out = lengthOf(b.outer), stops = [0, ...(b.slots ?? []).flatMap((s) => [(s.e - 1.15) / L, (s.e + 1.15) / L]), 1], y1 = b.y0 + (b.rows - 1) * b.rise - 0.25;
   const P = (f: number): P2 => { const q = along(b.outer, Math.min(out - 1e-3, Math.max(1e-3, f * out))), n = 0.95; return [q.x - q.dz * n, q.z + q.dx * n]; }; // a little inside the outer line
-  for (let i = 0; i < stops.length; i += 2) wall(P(stops[i]), P(stops[i + 1]), DECK_Y - 0.1, y1 - 0.35);
+  for (let i = 0; i < stops.length; i += 2) {
+    const p = P(stops[i]), q = P(stops[i + 1]), l = Math.hypot(q[0] - p[0], q[1] - p[1]), g = (e: P2, on: boolean, o: number): P2 => (on ? [e[0] + ((q[0] - p[0]) / l) * o, e[1] + ((q[1] - p[1]) / l) * o] : e); // into the closed sides of the block
+    wall(g(p, !i, -0.08), g(q, i + 2 === stops.length, 0.08), DECK_Y - 0.1, y1 - 0.35);
+  }
 }
 
 /** Terrace level with the top row in right field, over the walkway. */
@@ -278,7 +280,7 @@ function batterEye(K: Kit, wall: (a: P2, b: P2, y0: number, y1: number, c?: numb
     K.floors.quad([a[0], 8.6, a[1]], [b[0], 8.6, b[1]], [c[0], 10.6, c[1]], [d[0], 10.6, d[1]], 0.4, C.WOODS);
     wall(c, d, 10.2, DECK_Y + 1.25, shade(GREEN, 0.75), M.BOARDS); for (const [at_, on] of [[c, i === inn.length - 2], [d, !i]] as [P2, boolean][]) if (on) { const l = Math.hypot(d[0] - c[0], d[1] - c[1]), e: P2 = [at_[0] - ((d[1] - c[1]) / l) * 0.12, at_[1] + ((d[0] - c[0]) / l) * 0.12]; D.quad(K.w(at_[0], 10.2, at_[1]), K.w(e[0], 10.2, e[1]), K.w(e[0], DECK_Y + 1.25, e[1]), K.w(at_[0], DECK_Y + 1.25, at_[1]), GREEN, 0, true); }
     if (i === inn.length - 2) wall([-392.35, -3197.45], c, 10.2, DECK_Y, shade(PAINT.concrete, 0.78));
-    const B = Bay.world(K, c, d); B.rect(0, B.w, DECK_Y - 0.4, DECK_Y + 1.25, 0.12, shade(GREEN, 0.75), M.BOARDS).level(0, B.w, 0, 0.12, DECK_Y + 1.25, GREEN);
+    const B = Bay.world(K, c, d); B.rect(-0.025, B.w + 0.025, DECK_Y - 0.4, DECK_Y + 1.25, 0.12, shade(GREEN, 0.75), M.BOARDS).level(0, B.w, 0, 0.12, DECK_Y + 1.25, GREEN);
   }
   for (let i = 0; i < 46; i++) { const f = (rnd(i) * 4.99), j = Math.floor(f), g = rnd(i * 3 + 1) * 0.86 + 0.07, p = lerp(lerp(inn[j], inn[j + 1], f - j), lerp(outr[j], outr[j + 1], f - j), g), r = 0.55 + 0.5 * rnd(i * 7); D.ball(p[0] - K.x, 8.6 + g * 2 + 0.12, p[1] - K.z, r, 0.42 + 0.3 * rnd(i * 5), r, 6, [0x35573a, 0x2f4f35, 0x3e6340][i % 3], M.FOLIAGE, -0.3, 1); }
 }

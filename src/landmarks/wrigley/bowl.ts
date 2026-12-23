@@ -105,7 +105,8 @@ export function lowerDeck(): Kit {
   // Ends of the deck: a solid parapet that follows the rows.
   const cap = (k: (s: number) => number, right: boolean) => {
     for (const t of [A, B, D]) for (let i = 0; i < t.rows; i++) {
-      const s0 = rowS(t, i), s1 = s0 + t.tread, a = k(s0), b = k(s1), y = rowY(t, i, a) + 1.15, way = right ? WAY_RIGHT : WAY_LEFT, lo = s0 >= way.s0 && s1 <= way.s1 ? way.head : CONCOURSE_Y - 0.4, p = (s: number, kk: number, yy: number, o: number) => { const q = K.p(kk, s, yy); return [q[0] + (right ? o : 0), q[1], q[2] - (right ? 0 : o)]; };
+      const s0 = rowS(t, i) - 0.004, s1 = s0 + t.tread + 0.008, a = k(s0), b = k(s1), y = rowY(t, i, a) + 1.15, // strips overlap a little, so that no sky shows between them
+        way = right ? WAY_RIGHT : WAY_LEFT, lo = s0 >= way.s0 && s1 <= way.s1 ? way.head : CONCOURSE_Y - 0.4, p = (s: number, kk: number, yy: number, o: number) => { const q = K.p(kk, s, yy); return [q[0] + (right ? o : 0), q[1], q[2] - (right ? 0 : o)]; };
       if (wallAt(a) > s1 - 0.1) continue;
       const q = (o: number) => [p(s0, a, lo, o), p(s1, b, lo, o), p(s1, b, y, o), p(s0, a, y, o)], [F, G] = [q(0), q(0.32)], col = PAINT.brick;
       const R = (c: number[][], flip: boolean) => { if (flip) c = [...c].reverse(); K.draw.quad(c[0], c[1], c[2], c[3], col, M.BRICK); };
@@ -176,11 +177,11 @@ export function upperDeck(): Kit {
   }
   // Underside, left open where the stairs come through.
   const open = UPSTAIRS.map((k): P2 => { const w = WELL_HALF_UP / bayWidth(k, 5); return [k - w, k + w]; }), cream = shade(PAINT.cream, 0.62);
-  K.sheet(0, FRAMES, -0.8, W.s1, soffit, cream, M.BOARDS, true);
+  K.sheet(0, FRAMES, -0.85, W.s1, soffit, cream, M.BOARDS, true);
   for (const [a, b] of spans(0, FRAMES, open)) K.sheet(a, b, W.s1, rowS(E, WELL_ROWS.E), soffit, cream, M.BOARDS, true);
   K.sheet(0, FRAMES, rowS(E, WELL_ROWS.E), 11, soffit, shade(PAINT.cream, 0.54), M.BOARDS, true).sheet(0, FRAMES, 11, S_BACK, soffit, shade(PAINT.cream, 0.46), M.BOARDS, true);
   // Front: green fascia with a white line, and the railing.
-  K.face(0, FRAMES, -0.85, 19.8, D.y0, PAINT.steel).face(0, FRAMES, -0.89, 20.2, 20.32, PAINT.white).sheet(0, FRAMES, -0.85, -0.8, D.y0, PAINT.steel);
+  K.face(0, FRAMES, -0.85, (k, s) => soffit(k, s) - 0.004, D.y0, PAINT.steel).face(0, FRAMES, -0.89, 20.2, 20.32, PAINT.white).sheet(0, FRAMES, -0.85, -0.8, D.y0, PAINT.steel);
   K.railK(0.02, FRAMES - 0.02, -0.77, D.y0);
   // Fence at the back, open to the wind.
   K.face(0, FRAMES, S_BACK, 24, yT, shade(PAINT.steel, 0.8), M.LOUVER, true).face(0, FRAMES, S_BACK - 0.02, 23.8, yT, shade(PAINT.steel, 0.7), M.LOUVER);
@@ -188,7 +189,7 @@ export function upperDeck(): Kit {
   K.mass(0, FRAMES, S_BACK, S_BACK + 0.12, 24, 31.2);
   // Ends.
   for (const [k, right] of [[0, false], [FRAMES, true]] as const) {
-    for (const t of [D, E]) for (let i = 0; i < t.rows; i++) { const s = rowS(t, i), y = rowY(t, i, k) + 1.1; for (const r of [right, !right]) K.end(k + (r === right ? 0 : right ? -0.02 : 0.02), s, s + t.tread, soffit, y, PAINT.steel, M.LOUVER, r); const a = right ? k - 0.02 : k; K.sheet(a, a + 0.02, s, s + t.tread, y, PAINT.steel).face(a, a + 0.02, s, y - t.rise, y, PAINT.steel); K.fence(...pair(K.p(k, s, 0)), ...pair(K.p(k, s + t.tread, 0)), y - 1.4, y); }
+    for (const t of [D, E]) for (let i = 0; i < t.rows; i++) { const s = rowS(t, i), y = rowY(t, i, k) + 1.1; for (const r of [right, !right]) K.end(k + (r === right ? 0 : right ? -0.02 : 0.02), s - (t === D && !i ? 0.05 : 0.004), s + t.tread + 0.004, soffit, y, PAINT.steel, M.LOUVER, r); const a = right ? k - 0.02 : k; K.sheet(a, a + 0.02, s, s + t.tread, y, PAINT.steel).face(a, a + 0.02, s, y - t.rise, y, PAINT.steel); K.fence(...pair(K.p(k, s, 0)), ...pair(K.p(k, s + t.tread, 0)), y - 1.4, y); }
     for (const r of [right, !right]) { K.end(k + (r === right ? 0 : right ? -0.02 : 0.02), W.s0, W.s1, soffit, W.y + 1.1, PAINT.steel, M.LOUVER, r).end(k + (r === right ? 0 : right ? -0.02 : 0.02), sT, S_BACK, soffit, yT + 1.1, PAINT.steel, M.LOUVER, r); }
     K.fence(...pair(K.p(k, W.s0, 0)), ...pair(K.p(k, W.s1, 0)), W.y - 0.5, W.y + 1.1).fence(...pair(K.p(k, sT, 0)), ...pair(K.p(k, S_BACK, 0)), yT - 0.5, yT + 1.1);
   }
@@ -196,7 +197,7 @@ export function upperDeck(): Kit {
   const g = shade(PAINT.steel, 0.92), ns = [1.6, 4.3, 7.3, S_COL, 13, 15.4, S_BACK - 0.1];
   for (let k = 0; k <= FRAMES; k++) {
     const lo = 20.35, hi = (s: number) => soffit(k, s) - 0.12;
-    K.bar(K.p(k, ns[1], lo), K.p(k, ns[6], lo), 0.16, g).bar(K.p(k, -0.7, hi(-0.7)), K.p(k, ns[6], hi(ns[6])), 0.18, g);
+    K.bar(K.p(k, ns[1], lo), K.p(k, ns[6], lo), 0.16, g).bar(K.p(k, -0.7, hi(-0.7)), K.p(k, ns[6], hi(ns[6])), 0.18, g).face(Math.max(0, k - 0.018), Math.min(FRAMES, k + 0.018), -0.702, hi(-0.7) - 0.1, hi(-0.7) + 0.1, g);
     for (let i = 1; i < ns.length; i++) { if (i !== 3) K.rod(K.p(k, ns[i], lo), K.p(k, ns[i], hi(ns[i])), 0.1, g); if (i > 1) K.rod(K.p(k, ns[i], lo), K.p(k, ns[i - 1], hi(ns[i - 1])), 0.09, g); }
   }
   for (const s of [ns[2], S_COL, ns[5]]) for (const [a, b] of spans(0, FRAMES, [])) K.bar(K.p(a, s, soffit(a, s) - 0.2), K.p(b, s, soffit(a, s) - 0.2), 0.16, g);

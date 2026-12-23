@@ -121,6 +121,17 @@ export class Kit extends Builder {
   }
   /** Railing along the stand at offset s. */
   railK(k0: number, k1: number, s: number, y: Y, h = 1.07, color = PAINT.steel) { return this.handrail(frames(k0, k1, this.fine).map((k) => this.p(k, s, yOf(y, k, s))), h, color); }
+  /** Sheet over a grid of local corners, `p[i][j]` with i to the reader's right and j up, shaded as one soft surface. */
+  soft(p: number[][][], color: (i: number, j: number) => number, code: number, keep: (i: number, j: number) => boolean) {
+    const D = this.draw, o = D.v, n = p[0].length, last = p.length - 1;
+    p.forEach((col, i) => col.forEach((v, j) => {
+      const a = p[Math.max(0, i - 1)][j], b = p[Math.min(last, i + 1)][j], c = col[Math.max(0, j - 1)], d = col[Math.min(n - 1, j + 1)], u = b.map((q, e) => q - a[e]), w = d.map((q, e) => q - c[e]);
+      const m = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = (Math.hypot(m[0], m[1], m[2]) || 1) / 127, h = color(i, j);
+      D.pos.push(v[0], v[1], v[2]); D.nrm.push(m[0] / l, m[1] / l, m[2] / l, 0); D.col.push((h >> 16) & 255, (h >> 8) & 255, h & 255, code); D.v++;
+    }));
+    for (let i = 0; i < last; i++) for (let j = 0; j + 1 < n; j++) if (keep(i, j)) { const q = o + i * n + j, r = q + n; if ((i + j) % 2) D.idx.push(q, r, r + 1, q, r + 1, q + 1); else D.idx.push(q, r, q + 1, r, r + 1, q + 1); }
+    return this;
+  }
   /** Stairs between two local corners of their middle line: drawn as steps with closed sides, walked as a slope. */
   flight(a: number[], b: number[], width: number, color: number, code = 0) { return this.stairs(a[0], a[1], a[2], b[0], b[1], b[2], width, color, code); }
   /** The same standing free, with a string on both sides and closed below. From the lower end to the upper one. */
