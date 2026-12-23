@@ -25,6 +25,12 @@ function stretch(K: Kit, signs: Signs, a: P2, b: P2, ground: number, top: number
   B.box(0, w, y1 + (hole.length ? 0 : 1), y1 + (hole.length ? 0.24 : 1.18), 0, 0.09, CREAM, M.CONCRETE);
   if (kind === 'door') { B.rect(m - half, m + half, lo, y1, -0.2, shade(GREEN, 1.05), M.BOARDS); B.strip(m, ground, m, y1, -0.18, 0.06, shade(GREEN, 0.6)); for (const o of [-0.16, 0.16]) B.rect(m + o - 0.03, m + o + 0.03, ground + 0.95, ground + 1.3, -0.17, PAINT.brass); }
   if (kind === 'window') { B.rect(m - half, m + half, y0, y1, -0.2, 0x2a3a3c, M.GLASS); for (let i = 0; i <= 4; i++) B.strip(m - half + (half * i) / 2, y0, m - half + (half * i) / 2, y1, -0.17, 0.07, GREEN); B.strip(m - half, y0 + 1.3, m + half, y0 + 1.3, -0.165, 0.07, GREEN); }
+  // Green awnings over windows and ticket counters.
+  if (kind === 'window' || kind === 'ticket') {
+    const e = kind === 'window' ? half + 0.25 : 2.7, y = kind === 'window' ? y1 + 0.24 : ground + 3.32, q = [B.p(m - e, y + 0.1, 0.95), B.p(m + e, y + 0.1, 0.95), B.p(m + e, y + 0.62, 0.05), B.p(m - e, y + 0.62, 0.05)], c = 0x2c6b4a;
+    K.thin.quad(q[0], q[1], q[2], q[3], c, M.FABRIC); K.thin.quad(B.p(m - e, y - 0.12, 0.95), B.p(m + e, y - 0.12, 0.95), q[1], q[0], PAINT.cream, M.FABRIC);
+    for (const u of [m - e, m + e]) K.thin.quad(B.p(u, y + 0.1, 0.05), B.p(u, y + 0.1, 0.95), B.p(u, y + 0.62, 0.05), B.p(u, y + 0.62, 0.05), shade(c, 0.85), M.FABRIC);
+  }
   if (kind === 'poster') { signs.put(signs.text(label.split(' '), 0.8, '#f0e9d6', '#234a39', 128, { edge: '#e8dfc7', size: 0.78 }), B.p(m, ground + 2, 0.12), B.right, UP, 1.6, 2); B.box(m - 0.88, m + 0.88, ground + 0.92, ground + 3.08, 0, 0.08, GREEN); }
   if (kind === 'ticket') { for (let i = 0; i < 3; i++) { const u = m + (i - 1) * 1.6; B.box(u - 0.55, u + 0.55, ground + 1, ground + 2.3, 0, 0.07, GREEN).rect(u - 0.45, u + 0.45, ground + 1.1, ground + 2.2, 0.08, 0x24302f, M.GLASS).box(u - 0.6, u + 0.6, ground + 0.93, ground + 1, 0, 0.3, CREAM, M.CONCRETE); } signs.put(signs.text('TICKETS', 6, '#f4efe0', '#234a39', 96), B.p(m, ground + 2.95, 0.06), B.right, UP, 3.6, 0.6, true); }
   if (kind === 'gate' && label) { const wide = Math.min(w - 1, 5.6); // On the bricks if they are high enough, else on top of the wall.
@@ -84,7 +90,7 @@ function leftYard(K: Kit, signs: Signs) {
   // North wall with the gate, west wall, and the gap to the caretaker's house.
   stretch(K, signs, [-526.2, -3217.7], [x0, -3217.35], 7.78, T, 'gate', 'LEFT FIELD GATE'); stretch(K, signs, [-516, -3217.95], [-526.2, -3217.7], 7.62, T, 'poster', 'ROOFTOPS ACROSS THE STREET'); stretch(K, signs, [xE, -3218.25], [-516, -3217.95], 7.5, T, 'door');
   { const B = Bay.world(K, [xE, -3218.25], [x0, zN]); B.back(0, B.w - 6.9 - 2.6 - 4.4, 6.8, T, -0.36, PAINT.brick, M.BRICK).box(-0.05, B.w + 0.05, T, T + 0.12, -0.42, 0.14, PAINT.stone, M.CONCRETE, '').level(0, B.w, -0.36, 0, T, PAINT.brick); }
-  free(K, [x0, zN], [x0, -3208.5], 6.9, T);
+  free(K, [x0, zN], [x0, -3207.85], 6.9, T);
   { const [ex, ez] = at(0, 29.6); free(K, [x0, -3208.55], [ex, ez], 6.9, T); }
   floor(K, [[x0, zN], [-495.7, -3218], [-495.7, -3209], [x0, -3209.6]], (x) => g(x)); floor(K, [[x0, -3209.6], [-495.7, -3209], [-495.7, -3207.9], [-543.9, -3208.4]], (x) => g(x));
   // Inside of the street wall behind the stair.
