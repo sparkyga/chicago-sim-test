@@ -56,6 +56,20 @@ vec3 fogged(vec3 c, vec3 wp) {
 }
 `;
 
+/** Needs the vWP varying, so only surface materials include it. */
+export const BEAM = /* glsl */ `
+uniform vec4 uBeamP, uBeamD;
+/** Headlights or flashlight: one soft cone. uBeamP.w is brightness, uBeamD.w the cosine of the edge. */
+vec3 beam(vec3 albedo, vec3 n) {
+  if (uBeamP.w <= 0.0) return vec3(0.0);
+  vec3 L = uBeamP.xyz - vWP;
+  float d = length(L);
+  L /= max(d, 0.01);
+  float c = dot(-L, uBeamD.xyz);
+  return albedo * vec3(1.0, 0.93, 0.80) * (uBeamP.w * smoothstep(uBeamD.w, mix(uBeamD.w, 1.0, 0.45), c) * (0.25 + 0.75 * max(dot(n, L), 0.0)) / (1.0 + d * d * 0.0045) * smoothstep(90.0, 50.0, d));
+}
+`;
+
 /** Procedural walls: windows, doors, shopfronts and trim drawn from the wall
  *  coordinates. Sets col, glow and shine. */
 export const FACADE = /* glsl */ `

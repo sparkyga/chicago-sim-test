@@ -20,7 +20,8 @@ export class Shape {
 
   /** Four corners, counter-clockwise from outside. */
   quad(a: number[], b: number[], c: number[], d: number[], h: number, m = 0, both = false) {
-    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = d[0] - a[0], wy = d[1] - a[1], wz = d[2] - a[2];
+    // Cross of the diagonals, which also works when two corners coincide.
+    const ux = c[0] - a[0], uy = c[1] - a[1], uz = c[2] - a[2], wx = d[0] - b[0], wy = d[1] - b[1], wz = d[2] - b[2];
     let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
     const l = Math.hypot(nx, ny, nz) || 1;
     nx /= l; ny /= l; nz /= l;
@@ -92,6 +93,69 @@ export class Shape {
     const K = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
     for (let i = 0; i < 4; i++) { const [p, q] = [K[i], K[(i + 1) % 4]]; this.quad(c(a, q[0], q[1]), c(a, p[0], p[1]), c(b, p[0], p[1]), c(b, q[0], q[1]), h, m); }
   }
+
+  /** Round tube through points, with a radius at each (a number, or [across, up]). */
+  tube(pts: number[][], radii: (number | [number, number])[], n: number, h: number, m = 0, caps = true) {
+    const k = this.v, N = pts.length, dirs: number[][] = [];
+    for (let i = 0; i < N; i++) {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(N - 1, i + 1)], d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(d[0], d[1], d[2]) || 1;
+      dirs.push(d.map((q) => q / l));
+    }
+    // Carry one side vector along the path, so the tube does not twist.
+    const cross = (a: number[], b: number[]) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const frames: number[][][] = [];
+    let side = Math.hypot(dirs[0][0], dirs[0][2]) < 0.05 ? [0, 0, 1] : [-dirs[0][2], 0, dirs[0][0]];
+    for (const u of dirs) {
+      const d = side[0] * u[0] + side[1] * u[1] + side[2] * u[2];
+      side = side.map((q, e) => q - d * u[e]);
+      const l = Math.hypot(side[0], side[1], side[2]) || 1;
+      side = side.map((q) => q / l);
+      frames.push([side, cross(side, u)]);
+    }
+    for (let i = 0; i < N; i++) {
+      const [s, t] = frames[i], r = radii[i], [ra, rb] = typeof r === 'number' ? [r, r] : r, j = Math.min(N - 1, i + 1), p = Math.max(0, i - 1), q = radii[j], w = radii[p];
+      const slope = -((typeof q === 'number' ? q : q[0]) - (typeof w === 'number' ? w : w[0])) / (Math.hypot(pts[j][0] - pts[p][0], pts[j][1] - pts[p][1], pts[j][2] - pts[p][2]) || 1);
+      for (let e = 0; e <= n; e++) {
+        const a = (e / n) * Math.PI * 2, c = Math.cos(a), z = Math.sin(a), P = [0, 1, 2].map((v) => pts[i][v] + s[v] * c * ra + t[v] * z * rb), M = [0, 1, 2].map((v) => s[v] * c * rb + t[v] * z * ra + dirs[i][v] * slope * Math.min(ra, rb)), l = Math.hypot(M[0], M[1], M[2]) || 1;
+        this.put(P[0], P[1], P[2], M[0] / l, M[1] / l, M[2] / l, h, m);
+        if (i && e) { const o = k + i * (n + 1) + e, b = o - n - 1; this.idx.push(b - 1, o - 1, o, b - 1, o, b); }
+      }
+    }
+    if (caps) for (const i of [0, N - 1]) {
+      const [s, t] = frames[i], r = radii[i], [ra, rb] = typeof r === 'number' ? [r, r] : r, g = i ? 1 : -1, o = this.v;
+      if (ra < 0.004) continue;
+      for (let e = 0; e < n; e++) { const a = (e / n) * Math.PI * 2, P = [0, 1, 2].map((v) => pts[i][v] + s[v] * Math.cos(a) * ra + t[v] * Math.sin(a) * rb); this.put(P[0], P[1], P[2], dirs[i][0] * g, dirs[i][1] * g, dirs[i][2] * g, h, m); }
+      for (let e = 1; e + 1 < n; e++) if (g > 0) this.idx.push(o, o + e + 1, o + e); else this.idx.push(o, o + e, o + e + 1);
+    }
+  }
+
+  /** Ellipsoid, or part of one between two heights (-1 bottom .. 1 top). */
+  ball(cx: number, cy: number, cz: number, rx: number, ry: number, rz: number, n: number, h: number, m = 0, lo = -1, hi = 1) {
+    const k = this.v, rows = Math.max(3, Math.round(n / 2)), a0 = Math.asin(lo), a1 = Math.asin(hi);
+    for (let i = 0; i <= rows; i++) {
+      const f = a0 + ((a1 - a0) * i) / rows, y = Math.sin(f), r = Math.cos(f);
+      for (let e = 0; e <= n; e++) {
+        const a = (e / n) * Math.PI * 2, x = Math.cos(a) * r, z = Math.sin(a) * r, l = Math.hypot(x / rx, y / ry, z / rz) || 1;
+        this.put(cx + x * rx, cy + y * ry, cz + z * rz, x / rx / l, y / ry / l, z / rz / l, h, m);
+        if (i && e) { const o = k + i * (n + 1) + e, b = o - n - 1; this.idx.push(b - 1, o - 1, o, b - 1, o, b); }
+      }
+    }
+  }
+
+  /** Thin bicycle wheel with its axle along local z: tyre ring and spokes. */
+  hoop(cx: number, cy: number, cz: number, r: number, w: number, n: number, tyre: number, rim: number) {
+    const q = r - 0.045;
+    for (let i = 0; i < n; i++) {
+      const p = (k: number, d: number, z: number) => [cx + Math.cos((k / n) * 6.28319) * d, cy + Math.sin((k / n) * 6.28319) * d, cz + z];
+      this.quad(p(i, r, w), p(i, r, -w), p(i + 1, r, -w), p(i + 1, r, w), tyre); this.quad(p(i, q, -w), p(i, q, w), p(i + 1, q, w), p(i + 1, q, -w), rim);
+      this.quad(p(i, r, w), p(i + 1, r, w), p(i + 1, q, w), p(i, q, w), tyre); this.quad(p(i + 1, r, -w), p(i, r, -w), p(i, q, -w), p(i + 1, q, -w), tyre);
+      if (i % 2 === 0) { const a = (i / n) * 6.28319, e = 0.012 / q; const c = [cx, cy, cz + (i % 4 ? 0.02 : -0.02)]; this.quad(c, [cx + Math.cos(a - e) * q, cy + Math.sin(a - e) * q, cz], [cx + Math.cos(a + e) * q, cy + Math.sin(a + e) * q, cz], c, rim, 0, true); }
+    }
+    this.cylZ(cx, cy, cz, 0.03, 0.12, 6, rim);
+  }
+
+  /** Short cylinder with its axis along local z. */
+  cylZ(cx: number, cy: number, cz: number, r: number, w: number, n: number, h: number, m = 0) { this.tube([[cx, cy, cz - w / 2], [cx, cy, cz + w / 2]], [r, r], n, h, m); }
 
   done(): ShapeGeo { return { pos: this.pos.done() as Float32Array, nrm: this.nrm.done() as Int8Array, col: this.col.done() as Uint8Array, idx: packIndex(this.idx.done() as Uint32Array, this.v) }; }
 }

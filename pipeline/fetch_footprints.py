@@ -44,3 +44,11 @@ dst = RAW / "footprints" / "chicago_footprints.geojson"
 dst.parent.mkdir(parents=True, exist_ok=True)
 dst.write_text(json.dumps({"type": "FeatureCollection", "features": out}))
 log("footprints total", len(out), dst.stat().st_size)
+
+# Neighborhood outlines for the map and the welcome banners.
+r = requests.get("https://data.cityofchicago.org/resource/y6yq-dbs2.geojson", params={"$limit": 500}, timeout=120, headers={"User-Agent": USER_AGENT})
+r.raise_for_status()
+dst = RAW / "neighborhoods" / "neighborhoods.geojson"
+dst.parent.mkdir(parents=True, exist_ok=True)
+dst.write_text(json.dumps(r.json()))
+log("neighborhoods", len(r.json()["features"]))

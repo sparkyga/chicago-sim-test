@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { PALETTE } from '../world/classes';
-import { FACADE, GROUND, LIB, SPRAWL } from './glsl';
+import { BEAM, FACADE, GROUND, LIB, SPRAWL } from './glsl';
 
 const color = (h: number) => new THREE.Color().setHex(h, THREE.SRGBColorSpace);
 const v3 = (c: THREE.Color) => new THREE.Vector3(c.r, c.g, c.b);
@@ -31,6 +31,9 @@ export const U = {
   /** One texel per chunk: 1 where the full-detail chunk is on screen. */
   uMask: { value: null as THREE.DataTexture | null },
   uGrid: { value: new THREE.Vector4() }, // x0, z0, chunk size, columns
+  /** Headlight or flashlight: position + brightness, direction + cosine of the edge. */
+  uBeamP: { value: new THREE.Vector4(0, 0, 0, 0) },
+  uBeamD: { value: new THREE.Vector4(1, 0, 0, 0.9) },
   uPal: { value: PALETTE.map((h) => v3(color(h))) },
 };
 
@@ -66,12 +69,12 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
     if (p.vNormal) v = v.replace('#include <beginnormal_vertex>', p.vNormal);
     s.vertexShader = v;
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vWP;\nvarying vec3 vWN;\n${LIB}\n${p.fHead ?? ''}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vWP;\nvarying vec3 vWN;\n${LIB}${BEAM}\n${p.fHead ?? ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 n = normalize(vWN), V = normalize(cameraPosition - vWP), glow = vec3(0.0);
         vec2 w = vWP.xz;
         ${p.color ?? ''}`)
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += glow;\n${p.glow ?? 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, 0.0);'}`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += glow + beam(diffuseColor.rgb, n);\n${p.glow ?? 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, 0.0);'}`)
       .replace('#include <fog_fragment>', 'gl_FragColor.rgb = fogged(gl_FragColor.rgb, vWP);');
   };
   return m;
@@ -208,9 +211,25 @@ export function propMaterial(double = false) {
         glow = c * o * 2.2;
         c *= 0.25 + 0.75 * o;
       } else if (k == 8) glow = c * (0.25 + 1.2 * uNight);
-      diffuseColor.rgb = weathered(c, n, w, 0.9);`,
+      else if (k == 9 || k == 10) { // glass, gloss paint
+        float f = pow(1.0 - abs(dot(n, V)), 4.0);
+        glow = skyAt(reflect(-V, n)) * (k == 9 ? 0.10 + 0.75 * f : 0.035 + 0.45 * f);
+      } else if (k == 11) glow = c * (0.06 + 1.3 * uNight); // tail light
+      else if (k == 12) glow = c * 1.5; // always lit
+      diffuseColor.rgb = weathered(c, n, w, k == 9 ? 0.3 : 0.9);`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, 0.0) * 0.8;',
   }, double ? { side: THREE.DoubleSide } : {});
+}
+
+/** Flat artwork: signs, flags, shirts. `lit` makes it glow at night. */
+export function decalMaterial(map: THREE.Texture, lit = 0, double = false) {
+  map.colorSpace = THREE.SRGBColorSpace;
+  return lambert({
+    name: `decal${lit > 0 ? 1 : 0}`,
+    uniforms: { uLit: { value: lit } },
+    fHead: 'uniform float uLit;',
+    color: 'if (diffuseColor.a < 0.5) discard;\nglow = diffuseColor.rgb * uLit * (0.25 + 1.1 * uNight);',
+  }, { map, side: double ? THREE.DoubleSide : THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 }
 
 /** Trees: leaf density and colour follow the season. */

@@ -1,9 +1,10 @@
 import './ui/style.css';
+import { audio } from './core/audio';
 import { Input } from './core/input';
+import { Store } from './core/save';
 import { loadSettings } from './core/settings';
-import { Player } from './player/player';
+import { Game } from './game/game';
 import { Stage } from './render/stage';
-import { U } from './render/materials';
 import { Hud } from './ui/hud';
 import { loadManifest } from './world/manifest';
 import { World } from './world/world';
@@ -14,7 +15,7 @@ const SPAWN = { x: -2262, z: 1062, yaw: 2.3 };
 
 async function boot() {
   const host = document.getElementById('app')!;
-  const settings = loadSettings();
+  const settings = loadSettings(), store = new Store();
   const stage = new Stage(host, settings);
   const input = new Input(stage.renderer.domElement);
   const hud = new Hud(document.body);
@@ -22,30 +23,23 @@ async function boot() {
     const man = await loadManifest(BASE);
     const world = new World(man, BASE, settings.viewRadius);
     stage.scene.add(world.root);
-    const player = new Player(world);
+    const game = new Game(world, stage, input, hud, settings, store), player = game.player;
     await world.init();
     [player.x, player.z] = [SPAWN.x, SPAWN.z];
     player.yaw = SPAWN.yaw;
 
-    let started = false, settled = false, last = performance.now(), fps = 0, frames = 0, fpsAt = last;
+    let started = false, last = performance.now(), fps = 0, frames = 0, fpsAt = last;
     const frame = (dt: number, render: boolean) => {
-      U.uTime.value += dt;
-      world.update(player.x, player.z);
-      if (!settled && world.isReady(player.x, player.z)) {
-        settled = true;
+      game.frame(dt);
+      if (!game.settled && world.isReady(player.x, player.z)) {
+        game.settled = true;
         player.place(player.x, player.z);
-        hud.ready();
+        hud.ready('Start');
       }
-      const [mx, my] = input.look();
-      const s = 0.0021 * settings.sensitivity;
-      player.yaw -= mx * s;
-      player.pitch = Math.max(-1.5, Math.min(1.5, player.pitch + (settings.invertY ? my : -my) * s));
-      if (input.hit('F3') || input.hit('Backquote')) hud.toggleDebug();
-      if (settled) player.update(dt, input);
-      hud.message(settled && started && !world.isReady(player.x, player.z, 20) ? 'Loading this block' : null);
-      stage.camera.position.set(player.x, player.eyeY, player.z);
-      stage.camera.rotation.set(player.pitch, player.yaw, 0);
-      if (render) stage.render(dt, player.eyeY - world.surface(player.x, player.z).y);
+      hud.message(game.settled && started && !world.isReady(player.x, player.z, 20) ? 'Loading this block' : null);
+      hud.tick(dt);
+      store.tick(dt);
+      if (render) stage.render(dt, stage.camera.position.y - world.surface(player.x, player.z).y);
       if (hud.debugOpen) {
         const r = stage.renderer.info.render;
         hud.setDebug([
@@ -65,12 +59,12 @@ async function boot() {
       requestAnimationFrame(loop);
     };
 
-    hud.onStart = () => { started = true; input.active = true; hud.showStart(false); input.lock(); };
-    input.onLockChange = (on) => { if (!on && started) { input.active = false; hud.showStart(true); } };
+    hud.onStart = () => { started = true; input.active = true; hud.showStart(false); input.lock(); audio.start(); audio.hush(false); };
+    input.onLockChange = (on) => { if (!on && started) { input.active = false; input.clear(); hud.showStart(true); audio.hush(true); } };
 
     /** Hooks for tests and the browser console. */
     const sim = {
-      paused: false, world, player, stage, input, settings, hud,
+      paused: false, world, game, player, stage, input, settings, store, hud, garage: game.garage,
       /** Advance the simulation without drawing. */
       advance(seconds: number, dt = 1 / 60) { for (let t = 0; t < seconds - 1e-9; t += dt) frame(dt, false); },
       draw() { frame(0, true); },
@@ -78,8 +72,7 @@ async function boot() {
         player.x = x; player.z = z;
         const t0 = performance.now();
         while (!world.isReady(x, z, world.radius) && performance.now() - t0 < 60000) { world.update(x, z); await new Promise((r) => setTimeout(r, 5)); }
-        player.place(x, z, yaw);
-        player.pitch = pitch;
+        game.arrive(x, z, yaw, pitch);
       },
     };
     (window as unknown as { sim: typeof sim }).sim = sim;

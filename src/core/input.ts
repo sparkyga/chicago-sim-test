@@ -55,6 +55,12 @@ export class Input {
   /** True once per key press, whether or not movement is active. */
   hit(code: string) { return this.edge.has(code); }
 
+  /** Use up a key press so nothing else reacts to it this frame. */
+  eat(code: string) { this.edge.delete(code); }
+
+  /** Let go of everything, for menus and pauses. */
+  clear() { this.down.clear(); this.edge.clear(); this.dx = this.dy = 0; }
+
   look(): [number, number] {
     const r: [number, number] = [this.dx, this.dy];
     this.dx = this.dy = 0;

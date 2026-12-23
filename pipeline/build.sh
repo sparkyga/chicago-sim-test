@@ -35,5 +35,6 @@ if [ "$step" = all ] || [ "$step" = process ] || [ "$step" = geometry ]; then
   wait $a; wait $b
   run build_ground
   run build_props
+  run build_names
 fi
 run write_chunks

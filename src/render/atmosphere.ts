@@ -164,7 +164,7 @@ export class Atmosphere {
     this.hemi.intensity = (1.38 + 1.05 * cloud * day) * (0.35 + 0.65 * day) + night * 2.3 + this.flash * 4;
 
     U.uNight.value = Math.max(night, smooth(0.6, 1, cloud) * smooth(16, 2, el) * 0.7);
-    const hour = Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: 'America/Chicago' }).format(q.time));
+    const hour = Number(HOUR.format(q.time));
     U.uLitP.value = hour >= 17 && hour < 22 ? 0.52 : hour === 22 ? 0.38 : hour === 23 ? 0.24 : hour < 5 ? 0.10 : hour < 8 ? 0.30 : 0.35;
     U.uWet.value += (q.wet - U.uWet.value) * Math.min(1, dt * 0.5 + (dt === 0 ? 1 : 0));
     U.uSnow.value = q.snowCover;
@@ -196,5 +196,7 @@ export class Atmosphere {
     if (q.thunder) { this.nextFlash -= dt; if (this.nextFlash < 0) { this.flash = 0.7 + Math.random() * 0.5; this.nextFlash = Math.random() < 0.3 ? 0.25 : 6 + Math.random() * 14; } }
   }
 }
+
+const HOUR = new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: 'America/Chicago' });
 
 export const CLEAR: Omit<Conditions, 'time'> = { cloud: 0.18, rain: 0, snow: 0, snowCover: 0, wet: 0, visibility: 16000, wind: [2.4, 0.8], thunder: false };
