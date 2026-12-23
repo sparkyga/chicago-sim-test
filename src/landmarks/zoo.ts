@@ -72,8 +72,11 @@ class Zoo {
     this.near = true;
     let arrived = false;
     if (g.settled) { arrived = !(Math.hypot(P.x - this.at[0], P.z - this.at[1]) < 20); if (arrived && g.garage.walking) for (const c of CLOSED) if (inRing(c.ring, P.x, P.z)) { g.arrive(...c.out); break; } this.at = [P.x, P.z]; }
-    // Make the bodies ahead of time, one per frame.
-    if (this.made < 1e9 && g.settled) { const n = LOOKS.length; if (this.made < n * 2) { const [id, i] = LOOKS[Math.floor(this.made / 2)]; if (this.made++ % 2) far(id, i); else body(id, i); } else if (!carveNext()) this.made = 1e9; }
+    // Make the bodies ahead of time: one per frame, or as many as fit while a teleport is loading.
+    for (const t0 = performance.now(), n = LOOKS.length; this.made < 1e9;) {
+      if (this.made < n * 2) { const [id, i] = LOOKS[Math.floor(this.made / 2)]; if (this.made++ % 2) far(id, i); else body(id, i); } else if (!carveNext()) this.made = 1e9;
+      if (g.settled || performance.now() - t0 > 9) break;
+    }
     if (dt <= 0) return;
     this.now += dt;
     const v = Math.hypot(P.vx, P.vz);

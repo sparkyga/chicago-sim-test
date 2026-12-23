@@ -95,7 +95,7 @@ function greet(h: Hello, k: number, t: number, q: Body): Partial<Pose> {
     case 'flap': return { wing: on * (0.7 + 0.6 * Math.sin(t * 16)), neck: 0.2 * on, head: 0.2 * on, pitch: 0.12 * on, jaw: 0.2 * on };
     case 'spread': return { wing: on * (0.75 + 0.12 * Math.sin(t * 5)), neck: 0.1 * on, head: -0.05 * on, jaw: 0.1 * on };
     case 'hop': return { neck: 0.1 * on, head: 0.1 * on, rise: 0.34 * Math.max(0, Math.sin(k * TAU * 2)) * on, arms: 0.3 * on };
-    case 'rear': return { pitch: 1.12 * on, drop: 0.1 * on, hx: 0.12 * on, neck: -0.55 * on, head: -0.35 * on, arms: on, ax: 0.3, ay: -0.55 + 0.06 * w, jaw: 0.2 * on * Math.max(0, w) };
+    case 'rear': return { pitch: 1.12 * on, rise: 0.56 * q.breed.frame.tall * on, hx: 0.16 * on, neck: -0.55 * on, head: -0.35 * on, arms: on, ax: 0.3, ay: -0.55 + 0.06 * w, jaw: 0.2 * on * Math.max(0, w) };
     case 'howl': return { neck: 0.55 * on, head: 0.45 * on, jaw: 0.24 * on };
     case 'call': return { neck: 0.18 * on, head: 0.16 * on, jaw: 0.34 * on };
     case 'slap': return { tail: (k < 0.22 ? 0.9 : -0.35) * on, neck: 0.1 * on, head: 0.1 * on };
