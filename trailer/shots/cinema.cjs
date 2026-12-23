@@ -214,7 +214,12 @@ module.exports = [
   },
   {
     id: 'day', seconds: 6, way, dice, alone: true, date: '2026-06-20T06:00:00-05:00', settings: { life: 2 }, caption: { text: 'Real Chicago time and weather', from: 0.3 },
-    async setup() { await R.go(12, -672); await this.dice(14); this.y0 = sim.world.surface(8.6, -685.2).y; sim.advance(8, 1 / 15); },
+    async setup() {
+      await R.go(12, -672); await this.dice(14); this.y0 = sim.world.surface(8.6, -685.2).y; sim.advance(8, 1 / 15);
+      // The game takes cars away and brings new ones where the player cannot see it. Here nobody may see it in this picture.
+      this.camera(0); const S = sim.game.street, hidden = S.hidden, camera = sim.stage.camera.clone(); camera.updateMatrixWorld();
+      S.hidden = (x, y, z) => hidden.call({ g: { stage: { camera }, world: sim.world }, reach: S.reach }, x, y, z);
+    },
     frame(t, dt) {
       if (!t) this.camera(0);
       const G = sim.game, W = sim.live.data.weather, clock = (d, h) => { V.base = new Date(`${d}T00:00:00-0${d > '2026-11' ? 6 : 5}:00`).getTime() + h * 3600000 - (V.t - V.t0); }, sky = sim.stage.air.skyU.uDrift.value;

@@ -119,7 +119,7 @@ module.exports = [
     async setup() { await R.go(1989.1, 551.5, -2.4); await this.luck(16); sim.player.pitch = -0.05; await this.run(1.2); await this.run(0.7, () => this.walk()); this.tidy(); },
     frame(t) {
       this.walk();
-      if (t > 1.48 && !this.said) { this.said = true; R.tap('KeyE'); }
+      if (t > 1.48 && !this.said) { this.said = true; R.tap('KeyE'); this.style('.prompt { display: none !important; }'); } // it would stand there for one more picture
       const [y, p] = R.at([[0, -2.4, -0.05], [4, -2.45, -0.07]], t); this.aim(y, p);
     } },
 
