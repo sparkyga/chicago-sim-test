@@ -57,7 +57,7 @@ export function facade(signs: Signs): { street: Kit; upper: Kit } {
     }
     // Level with the floors on both sides where a door leads onto the terrace.
     const sill: [number, number, number, number][] = TERRACE_BAYS.includes(b) ? [[m - 1.2, m + 1.2, GALLERY_Y - 0.02, Y_LEDGE]] : [], sides: P2[] = sill.length ? [[0, m - 1.2], [m + 1.2, w]] : [[0, w]];
-    if (ramp) for (const [u0, u1] of sides) B.back(u0, u1, Y_WINDOW, Y_LEDGE, -0.3, shade(pier, 0.75), M.CONCRETE);
+    if (ramp) for (const [u0, u1] of sides) B.back(u0, u1, Y_WINDOW, Y_LEDGE, -0.3, shade(pier, 0.75), M.CONCRETE).level(u0, u1, -0.3, -0.21, Y_LEDGE, shade(pier, 0.75), M.CONCRETE); // closed on top, up to the parapet
     if (covered) { B.skin(0, w, Y_BRICK, Y_LEDGE, 0, 0, pier, M.CONCRETE, sill); if (ramp) B.back(0, w, lo, Y_WINDOW, -0.3, shade(pier, 0.75), M.CONCRETE); } else {
       // Tiled canopy with lamps below it.
       if (b !== 25) {

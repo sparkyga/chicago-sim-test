@@ -45,7 +45,7 @@ export function concourse(signs: Signs): Kit {
     for (const [ds, dk] of [[0.34, 0.07], [0.07, 0.3]]) K.boxK(k, S_COL, Y(k, S_COL) - 0.1, soffit(k, S_COL), ds, dk, shade(PAINT.steel, 0.95), 0, false, 'tb');
   }
   for (const [s, d, w, c] of [[2.5, 0.42, 0.26, beam], [S_COL, 0.42, 0.26, beam], [-1.6, 0.5, 0.09, 0xa93a30], [4.6, 0.55, 0.16, cream], [5.1, 0.5, 0.09, 0x6c7a80]] as const) for (let k = 0; k < FRAMES; k++) K.bar(K.p(k, s, soffit(k, s) - d), K.p(k + 1, s, soffit(k + 1, s) - d), w, c, 0, (BREAKS.has(k) ? 1 : 0) + (BREAKS.has(k + 1) ? 2 : 0)); // closed where they bend
-  for (let b = 0; b < FRAMES; b++) for (const s of [-0.6, 6.8]) lamp(K, b + 0.5, s, soffit(b + 0.5, s) - 0.55);
+  for (let b = 0; b < FRAMES; b++) for (const s of [-0.6, 6.8]) lamp(K, b + 0.5, s, soffit(b + 0.5, s) - 0.55, 0.55);
   // Both ends: a frame round the way out into the corner yards.
   for (const [k, w] of [[K_LEFT + 0.01, WAY_LEFT], [0, WAY_RIGHT]] as const) { const at = (s: number) => (k ? k : kEnd(s)); for (const s of [w.s0, w.s1]) { const f = K.p(at(s), s, 0); K.bar(K.p(at(s), s, concourseY(at(s), s) - 0.1), K.p(at(s), s, w.head), 0.3, beam); K.post(f[0], f[2], 0.15, 4.5, w.head); } K.bar(K.p(at(w.s0), w.s0, w.head - 0.1), K.p(at(w.s1), w.s1, w.head - 0.1), 0.3, beam); }
   return K;
@@ -60,8 +60,10 @@ export function concessions(signs: Signs): Kit {
   return K;
 }
 
-function lamp(K: Kit, k: number, s: number, y: number) {
+/** `hang` is how far below the ceiling it hangs, on two thin rods. */
+function lamp(K: Kit, k: number, s: number, y: number, hang = 0) {
   const p = K.p(k, s, y), [nx, nz] = out(k), D = K.draw;
+  for (const o of hang ? [-0.6, 0.6] : []) { const q = (h: number) => [p[0] - nz * o, p[1] + h, p[2] + nx * o]; K.strip(q(0.08), q(hang + 0.03), 0.025, [nx - nz, 0, nz + nx], shade(PAINT.steel, 0.9)); }
   D.at(p[0], p[1], p[2], Math.atan2(-nz, nx)); D.box(0, 0.05, 0, 0.24, 0.08, 1.5, shade(PAINT.steel, 0.9), 0, 'b'); D.quad([-0.12, 0.01, -0.75], [0.12, 0.01, -0.75], [0.12, 0.01, 0.75], [-0.12, 0.01, 0.75], 0xfff0d2, M.LIT); D.at(0, 0, 0, 0);
 }
 
@@ -151,7 +153,7 @@ function hall(K: Kit, a: number, b: number, signs: Signs) {
   for (const [k, o] of [[a, -0.03], [b, 0.03]]) K.mass(Math.min(k, k + o), Math.max(k, k + o), s0, 29.31, 4.5, 12);
   for (let k = a; k <= b; k++) for (const s of k > a && k < b ? [s0 + 0.2, 20.5] : []) { K.boxK(k, s, Y(k, s) - 0.3, Y(k, s) + 1.5, 0.5, 0.5, green, 0, false, 'b').boxK(k, s, Y(k, s) + 1.5, HALL_Y, 0.44, 0.44, cream, 0, false, 'tb'); const q = K.p(k, s, 0); K.post(q[0], q[2], 0.32, 4.5, HALL_Y); }
   for (let k = a; k <= b; k++) K.bar(K.p(k, s0, HALL_Y - 0.15), K.p(k, 29.3, HALL_Y - 0.15), 0.3, green);
-  for (let k = a; k < b; k++) for (const s of [14.5, 18.5, 22.5, 26.5]) lamp(K, k + 0.5, s, HALL_Y - 0.35);
+  for (let k = a; k < b; k++) for (const s of [14.5, 18.5, 22.5, 26.5]) lamp(K, k + 0.5, s, HALL_Y - 0.35, 0.35);
   // Turnstiles with their arms down. One lane in each bay is wide enough for a wheelchair, or a bicycle.
   for (let k = a; k < b; k++) {
     const s = 27.1, w = bayWidth(k, s), y = Y(k, s), lanes = w > 7 ? [1.1, 2.15, 3.2, 5.6, 6.65] : [1.05, 2.1, 4.35];

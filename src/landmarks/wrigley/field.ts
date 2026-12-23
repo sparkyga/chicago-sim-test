@@ -151,7 +151,7 @@ function dugout(K: Kit, d: Dugout) {
   for (let u = s + 0.9; u < L - s; u += 4.2) { const p = W(u, 0.3, 0); D.cyl(p[0], p[2], F, soffit, 0.06, 0.06, 8, PAINT.steel, 0, false); K.post(p[0], p[2], 0.08, F, soffit); }
   const bench = (w: number, y: number, dw: number, h: number, u0 = s * 0.4, u1 = L - s * 0.4, col = PAINT.wood) => { flat(u0, u1, w, w + dw, y + h, col, M.BOARDS); upright(u0, w, u1, w, y, y + h, col, M.BOARDS); upright(u0, w + dw, u1, w + dw, y, y + h, col, M.BOARDS); for (const u of [u0, u1]) upright(u, w, u, w + dw, y, y + h, col, M.BOARDS); };
   bench(dep - 0.85, F + 0.36, 0.42, 0.08); bench(dep - 0.36, F + 0.62, 0.06, 0.4);
-  for (let i = 0; i <= 8; i++) { const u = s * 0.4 + 0.3 + ((L - s * 0.8 - 0.6) * i) / 8; upright(u, dep - 0.8, u, dep - 0.35, F, F + 0.38, PAINT.steel); }
+  for (let i = 0; i <= 8; i++) { const u = s * 0.4 + 0.3 + ((L - s * 0.8 - 0.6) * i) / 8; upright(u, dep - 0.8, u, dep - 0.35, F, F + 0.38, PAINT.steel); K.bar(W(u, dep - 0.33, F), W(u, dep - 0.33, F + 0.64), 0.05, PAINT.steel); } // the last one holds the back
   K.block([c(s * 0.4, dep - 0.85), c(L - s * 0.4, dep - 0.85), c(L - s * 0.4, dep - 0.28), c(s * 0.4, dep - 0.28)], F - 0.5, F + 0.44);
   for (const [a, b, e, g] of [[0, dep, L, dep], [-0.1, -STEP_OUT, -0.1, dep], [L + 0.1, -STEP_OUT, L + 0.1, dep]] as const) K.block([c(a, b), c(e, g), c(e + (a === e ? 0.12 : 0), g + (b === g ? 0.12 : 0)), c(a + (a === e ? 0.12 : 0), b + (b === g ? 0.12 : 0))], F - 0.5, a === e ? G(a, 0) + 0.02 : soffit);
   for (const u of [-0.1, L + 0.1]) K.block([c(u, 0.45), c(u, dep), c(u + 0.05, dep), c(u + 0.05, 0.45)], F - 0.5, soffit);
