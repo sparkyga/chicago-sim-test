@@ -9,8 +9,8 @@ import type { Post } from '../../world/collision';
 import { sweptMesh } from '../hunt/keys';
 import { runs, wrap, type Status } from './run';
 
-/** The space on Newport Avenue, 7 m between two parked cars, and where the wind left the chair. */
-export const SPOT = { x: -1037.9, z: -2708.55, a: 0.02 }, BLOWN = { x: -979.6, z: -2699.3 };
+/** The space on Newport Avenue, 8 m between two parked cars, and where the wind left the chair. */
+export const SPOT = { x: -1040.85, z: -2708.48, a: 0.02 }, BLOWN = { x: -979.6, z: -2699.3 };
 const ID = 'dibs', NAME = 'Dibs', FT = 3.28084;
 
 /** Folding lawn chair: aluminium tube and plastic webbing. Faces +x, feet at y = 0. */
@@ -37,7 +37,7 @@ function chair() {
 
 export function dibs(g: Game) {
   const W = g.world, R = runs(g);
-  // One car less, so the space is really there.
+  // No car in it, so the space is really there.
   W.clearing([[SPOT.x - 1.6, SPOT.z - 1.3], [SPOT.x + 1.6, SPOT.z - 1.3], [SPOT.x + 1.6, SPOT.z + 1.3], [SPOT.x - 1.6, SPOT.z + 1.3]], { trees: false, furniture: false });
 
   /** Where the chair is: blown away, in the player's hands, put down somewhere, or back where it belongs. */

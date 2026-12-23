@@ -161,7 +161,7 @@ module.exports = [
     },
     frame(t) { if (!t) { this.camera(0); sim.stage.render(0, 2); } this.play(); }, // once for the shadows, which follow the camera
     /** From beside the net, looking at the player. The game's own view of the court cuts off what is close. */
-    camera(t) { const f = this.T.frame, y = f.y(-6, 0), C = sim.stage.camera, p = f.world(-3.4 - 0.4 * t, this.z0), q = f.world(-12.3, this.pz * 0.92 + this.z0 * 0.08 - 0.95 * this.far); this.Y.cues.mesh.visible = false; C.near = 0.12; R.look([p[0], y + 1.12, p[1]], [q[0], y + 1.72, q[1]], 38); C.updateProjectionMatrix(); },
+    camera(t) { const f = this.T.frame, y = f.y(-6, 0), C = sim.stage.camera, p = f.world(-3.4 - 0.4 * t, this.z0), q = f.world(-12.3, this.pz * 0.92 + this.z0 * 0.08 - 0.95 * this.far); this.Y.cues.mesh.visible = false; C.near = 0.12; R.look([p[0], y + 1.12, p[1]], [q[0], y + 1.68, q[1]], 34); C.updateProjectionMatrix(); },
   },
   {
     id: 'golf', seconds: 2, way, dice, date: '2026-06-20T19:20:00-05:00', caption: { text: 'Mini golf', from: 0.15 },
@@ -239,7 +239,7 @@ module.exports = [
   },
   {
     id: 'end', seconds: 5, way, dice, frame: first, alone: true, date: '2026-06-20T21:14:00-05:00', caption: { text: 'Chicago walk sim', sub: 'Runs in your browser', at: 'mid', size: 118, from: 0.35, to: 5 },
-    async setup() { document.head.append(Object.assign(document.createElement('style'), { textContent: '.film .cap { width: max-content; }' })); await R.go(2330, 1500); await this.dice(4); }, // a title wider than half of the picture would not stand in the middle
+    async setup() { document.head.append(Object.assign(document.createElement('style'), { textContent: '.film .cap { width: max-content; } .film .cap.mid span { font-size: 31px; margin-top: 14px; }' })); await R.go(2330, 1500); await this.dice(4); }, // a title wider than half of the picture would not stand in the middle
     camera(t) { const [x, y, z] = this.way([[0, 3690, 28, 660], [5, 3625, 34, 765]], t); R.look([x, y, z], [x - 469.5, y + 256, z + 882.9], 40); },
   },
   {
