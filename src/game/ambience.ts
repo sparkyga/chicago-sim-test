@@ -94,7 +94,7 @@ export class Ambience {
   }
 
   private cry(L: number) {
-    const at = this.caller(), P = this.g.player, dx = at ? at.x - P.x : 0, dz = at ? at.z - P.z : 0, d = Math.hypot(dx, dz) || 1, f = rnd(980, 1180), v = 0.03 * (at ? Math.min(1, 0.35 + 14 / (d + 8)) : L);
+    const at = this.caller(), P = this.g.player, dx = at ? at.x - P.x : 0, dz = at ? at.z - P.z : 0, d = Math.hypot(dx, dz) || 1, f = rnd(980, 1180), v = 0.03 * L * (at ? 0.45 + 12 / (d + 12) : 1);
     audio.pan = at ? 0.8 * (dx * Math.cos(P.yaw) - dz * Math.sin(P.yaw)) / d : rnd(-0.8, 0.8);
     for (let i = 0, t = 0, n = 2 + Math.floor(rnd(0, 5)); i < n; i++) { const d = i ? 0.2 : 0.42; audio.tone(f * 1.04, v, d, 'triangle', t, 0.04, f * 0.7); audio.tone(f * 2.08, v * 0.35, d * 0.8, 'sine', t, 0.04, f * 1.42); t += d + 0.12; }
     audio.pan = 0;

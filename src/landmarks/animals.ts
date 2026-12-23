@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { chicagoHour } from '../core/clock';
 import { sunAt } from '../core/sun';
 import type { Game } from '../game/game';
 import { RADIUS } from '../player/player';
@@ -32,7 +31,7 @@ export class Fauna implements Draw {
   readonly voices: Voices;
   readonly fowl: Troupe; readonly beasts: Troupe; readonly shades = new Shades(170);
   readonly root = new THREE.Group();
-  weather: Weather = { sun: 45, hour: 12, month: 6, rain: 0, snow: 0, cover: 0, wind: 2, night: false, winter: false };
+  weather: Weather = { sun: 45, month: 6, rain: 0, snow: 0, wind: 2, night: false, winter: false };
   private plots = new Map<string, Plot>();
   private todo: [number, number, number][] = [];
   private scene: Scene;
@@ -122,8 +121,8 @@ export class Fauna implements Draw {
     // How busy the sidewalks are is known a little after the start. Until then the pigeons only guess.
     if (!this.walks && this.land.g.street?.net) { this.walks = true; for (const [k, p] of this.plots) if (RULES[p.rule].kind === 'pigeon' && !p.bands.length) this.plots.delete(k); }
     w.sun = (sunAt(c.time, LAT, LON).elevation * 180) / Math.PI;
-    w.hour = chicagoHour(c.time); w.month = c.time.getUTCMonth() + 1 + (c.time.getUTCDate() - 1) / 31;
-    w.rain = c.rain; w.snow = c.snow; w.cover = c.snowCover; w.wind = Math.hypot(...c.wind);
+    w.month = c.time.getUTCMonth() + 1 + (c.time.getUTCDate() - 1) / 31;
+    w.rain = c.rain; w.snow = c.snow; w.wind = Math.hypot(...c.wind);
     w.night = w.sun < -5; w.winter = c.snowCover > 0.25 || w.month >= 12 || w.month < 3 || (cold(g) && (w.month > 11 || w.month < 4));
   }
 

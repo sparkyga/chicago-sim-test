@@ -137,10 +137,12 @@ await go(-1430, 1816, NOON);
   for (let i = 0; i < 6 && !rats; i++) { fresh(); rats = of('rat').length; }
   for (const b of of('rat')) if (b.dens.some((d) => Math.hypot(d.x - b.c.x, d.z - b.c.z) < 5)) near++;
   t.ok(all.length > 5 && !alone && rats && near === rats, `${all.length} carts stand along the walls, ${rats} rats live there`);
-  const b = of('rat').find((q) => q.shown > 0.9) ?? of('rat')[0], c = all[0];
-  if (b.shown > 0.9 && beside(b.c, 9)) walkTo(b, 5, () => b.away > 0);
-  s.run(1);
-  t.ok(b.shown < 0.05, 'a rat is under a cart before anybody gets there');
+  // Wait for one to come out where one can walk up to it.
+  let b = null; const c = all[0];
+  s.run(90, () => { const q = of('rat').find((r) => r.shown > 0.9 && !r.fled && r.away <= 0); if (q && (beside(q.c, 9) || beside(q.c, 7.5))) b = q; return b; });
+  if (b) walkTo(b, 6, () => b.away > 0);
+  s.run(0.7);
+  t.ok(b && b.shown < 0.05, 'a rat is under a cart before anybody gets there');
   const f = [Math.cos(c.a), -Math.sin(c.a)]; step(c.x + f[0] * 2, c.z + f[1] * 2); s.face(c.x, c.z); s.hold('KeyW', 1.5);
   t.ok(Math.hypot(P.x - c.x, P.z - c.z) > 0.55, 'a cart is solid');
   await go(2098, 640, NOON); await go(-1716, -2394, NOON);
@@ -184,18 +186,17 @@ await go(-1430, 1816, NOON);
 // --------------------------------------------------------- coming and going --
 {
   await go(2098, 640, NOON);
-  const old = [...F.bands], carts = W.collision.count;
+  const old = [...F.bands];
   await go(-2226, 1315, NOON);
   t.ok(old.length > 2 && !F.bands.some((b) => old.includes(b)) && F.bands.every((b) => Math.hypot(b.x - P.x, b.z - P.z) < 320), 'after a teleport the old ones are gone and new ones are near');
   // An hour later everybody is a day animal or a night animal as fits.
   sky.time = new Date(NIGHT); s.run(3);
   t.ok(!of('squirrel').length && !of('sparrow').length, 'a jump of the clock brings the animals of that hour');
-  void carts;
   // Stand still for two minutes: whoever is new comes in unseen or from afar.
   sky.time = new Date(NOON); await go(-307, -2215, NOON);
-  const known = new Set(F.bands); let pop = 0, fresh2 = 0;
-  s.run(100, () => { for (const b of F.bands) if (!known.has(b)) { known.add(b); fresh2++; if (Math.hypot(b.x - P.x, b.z - P.z) < 40 && birds(b).some(({ q }) => !L.unseen(q.x, q.y, q.z, 0.3))) pop++; } });
-  t.ok(!pop, `nobody pops up in front of the player (${fresh2} newcomers)`);
+  const known = new Set(F.bands); let pop = 0, late = 0;
+  s.run(100, () => { for (const b of F.bands) if (!known.has(b)) { known.add(b); late++; if (Math.hypot(b.x - P.x, b.z - P.z) < 40 && birds(b).some(({ q }) => !L.unseen(q.x, q.y, q.z, 0.3))) pop++; } });
+  t.ok(!pop, `nobody pops up in front of the player (${late} newcomers)`);
 }
 
 // ----------------------------------------------------------------- spotted --
@@ -203,15 +204,15 @@ await go(-1430, 1816, NOON);
   const C = s.store.data.counts;
   for (const k of Object.keys(C)) if (k.startsWith('seen:')) delete C[k];
   await go(1575, 340, NOON);
-  const b = of('goose').find((q) => !q.wet), c = middle(b), lines = [], gain = game.hud.gain;
+  const b = of('goose').find((q) => !q.wet), c = middle(b);
+  for (const q of of('goose')) if (q !== b) F.bands.splice(F.bands.indexOf(q), 1); // only these
   beside(c, 12);
-  const back = P.yaw + Math.PI; for (const k of Object.keys(C)) if (k.startsWith('seen:')) delete C[k];
-  P.yaw = back; s.run(2); const behind = !!C['seen:goose'];
+  P.yaw += Math.PI; for (const k of Object.keys(C)) if (k.startsWith('seen:')) delete C[k];
+  s.run(2); const behind = !!C['seen:goose'];
   const xp = s.store.data.xp; s.face(c.x, c.z); s.run(2);
   const got = s.store.data.xp - xp, kinds = Object.keys(C).filter((k) => k.startsWith('seen:'));
   s.run(4); const again = s.store.data.xp - xp - got, more = Object.keys(C).filter((k) => k.startsWith('seen:')).length - kinds.length;
   t.ok(!behind && C['seen:goose'] === 1 && got >= 5 && (again === 0 || more > 0), `spotting a goose: only on screen, ${got} XP for ${kinds.length} kind(s), once`);
-  void lines; void gain;
 }
 console.log(`     ${(cost.cpu / 1000 / cost.n).toFixed(2)} ms of processor time for a whole frame of the game`);
 {

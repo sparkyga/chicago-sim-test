@@ -11,7 +11,7 @@ import { Ducks, Geese } from './pond';
 import { Coyote, Rabbit, Rat, Squirrel } from './wild';
 
 /** What decides who is about. */
-export interface Weather { /** Elevation of the sun in degrees. */ sun: number; /** Chicago hour and month, 1 to 12, with the day as a fraction. */ hour: number; month: number; rain: number; snow: number; cover: number; wind: number; night: boolean; /** Coats and no leaves. */ winter: boolean }
+export interface Weather { /** Elevation of the sun in degrees. */ sun: number; /** 1 to 12, with the day as a fraction. */ month: number; rain: number; snow: number; wind: number; night: boolean; /** Coats and no leaves. */ winter: boolean }
 type Dice = () => number;
 interface Rule {
   kind: KindId;
@@ -44,7 +44,7 @@ export const RULES: Rule[] = [
       return walks < 0.05 && !under ? 0 : Math.min(0.8, 0.07 + 0.3 * busy * busy + under + plaza);
     },
     home: (l, x, z, n, d, w, more) => {
-      const flock = Math.round((5 + 9 * d() * d()) * more), T = l.tracks(x, z, n);
+      const flock = Math.max(5, Math.min(14, Math.round((5 + 9 * d() * d()) * more))), T = l.tracks(x, z, n);
       for (let i = 0; i < 26; i++) {
         let [px, pz] = within(x, z, n, d);
         if (T.length && i < 14) { const t = T[Math.floor(d() * T.length)]; px = t.x + (d() - 0.5) * 5; pz = t.z + (d() - 0.5) * 5; }
@@ -146,10 +146,10 @@ function perches(l: Land, x: number, z: number, r: number, w: Weather, d: Dice):
 
 /** Places well known for something, where it can always be found when the moment is right. The first gulls are what a new player sees. */
 export const HAUNTS: [KindId, number, number][] = [
-  ['gull', 2112, 603], ['gull', 2053, 668], ['gull', 2210, 690], ['gull', 2290, 1850], ['gull', 1880, 260],
+  ['gull', 2112, 603], ['gull', 2061, 671], ['gull', 2210, 690], ['gull', 2290, 1850], ['gull', 1880, 260],
   ['pigeon', -1430, 1816], ['pigeon', -307, -2215], ['pigeon', -2217, 1350], ['pigeon', -573, -3134], ['pigeon', -480, -2958], ['pigeon', -236, -580], ['pigeon', 1355, 120],
-  ['goose', 1575, 340], ['goose', 975, -800], ['goose', 1560, -60], ['goose', 1690, -800], ['mallard', 1060, -930], ['mallard', 1470, 310], ['mallard', 1322, -555],
-  ['squirrel', 400, -150], ['squirrel', 959, -1268], ['squirrel', -2235, 1290], ['squirrel', 1265, 290], ['squirrel', 1650, 860], ['cardinal', 850, -3230], ['cardinal', 1290, -520], ['rabbit', 1700, 600], ['rabbit', 990, -1180],
+  ['goose', 1575, 340], ['goose', 975, -800], ['goose', 1560, -60], ['goose', 1690, -800], ['mallard', 1056, -851], ['mallard', 960, -910], ['mallard', 1502, 271], ['mallard', 1324, -587],
+  ['squirrel', 400, -150], ['squirrel', 959, -1268], ['squirrel', -2252, 1338], ['squirrel', 1265, 290], ['squirrel', 1650, 860], ['cardinal', 850, -3230], ['cardinal', 1290, -520], ['rabbit', 1700, 600], ['rabbit', 990, -1180], ['monarch', 1249, -289], ['monarch', 1205, -288],
 ];
 
 /** Where a coyote makes its rounds: Lincoln Park, the river, Wunder's Cemetery. */
