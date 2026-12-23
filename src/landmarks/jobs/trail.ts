@@ -7,7 +7,7 @@ import { best, clock, finish, Line, runs, wrap, type Status } from './run';
 export const TRAIL = new Line([[-3108, 675, 10.9], [-3049, 676, 10.1], [-3012, 674, 9.4], [-2863, 670, 10.7], [-2786, 668, 10], [-2774, 667, 11], [-2664, 657, 10.1], [-2603, 651, 9.5], [-2487, 638, 10.5], [-2412, 634, 8.9], [-2346, 636, 7.8], [-2322, 638, 8.7], [-2304, 641, 9.5], [-2276, 650, 9.8], [-2259, 654, 9.1], [-2243, 655, 8.5], [-2171, 653, 9.7], [-1992, 648, 10], [-1801, 644, 8.4], [-1765, 643, 8.8], [-1687, 641, 8.4], [-1586, 639, 8.5], [-1523, 633, 7.9], [-1511, 629, 7.5], [-1504, 620, 7], [-1505, 606, 6.3], [-1512, 598, 5.8], [-1531, 591, 4.9]]);
 const ID = 'trail606', NAME = 'End to end', MILE = 1609.34, L = TRAIL.length;
 /** What counts as being at either end: the top of the ramp from Western Avenue, and the loop in the park. */
-const WEST = 98, EAST = L - 32, LONG = EAST - WEST;
+const WEST = 95, EAST = L - 30, LONG = EAST - WEST;
 const HEADS = [
   { id: 'west', x: -3080.4, z: 673.5, a: 2.3, to: 'WALSH PARK', name: 'Walsh Park' },
   { id: 'east', x: -1534.4, z: 588.2, a: -1.2, to: 'WESTERN AVE', name: 'Western Avenue' },

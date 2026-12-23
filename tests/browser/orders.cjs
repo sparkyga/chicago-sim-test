@@ -18,8 +18,7 @@ const { bot, reload } = require('../tools/bot.cjs');
       const far = Math.hypot(P.x - s.x, P.z - s.z), before = on(), xp = D.xp;
       lookAt(...s.look); sim.advance(0.1); said();
       if (id === 'beach') hold(['KeyE'], 3.2); else if (id === 'hamlin') tap('KeyE'); else for (let i = 0; i < 3; i++) { tap('KeyE'); sim.advance(0.9); }
-      const gain = D.xp - xp; sim.advance(2.5); await new Promise((q) => setTimeout(q, 1000)); sim.advance(0.1);
-      const text = said(), again = prompt_();
+      const gain = D.xp - xp, text = await heard(/of 3/), again = (sim.advance(0.1), prompt_());
       sim.store.touch(); sim.store.flush();
       return { far, before, after: on(), gain, text, again, save: JSON.parse(localStorage.getItem('chicago-sim.save')) };
     }, [id, s]);

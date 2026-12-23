@@ -23,7 +23,7 @@ const { bot } = require('../tools/bot.cjs');
     return { ...res, f, done: quest('trail606'), best: sim.store.data.best.trail606, s: said(), job: job(), y: P.y };
   });
   t.ok(r.land[2] < 8 && r.up[0] && r.up[1] > 9 && r.quiet === null, `the marker leads to the foot of the ramp, and the ramp up to the trail (y ${r.up[1].toFixed(1)})`);
-  t.ok(r.done && r.best > 100 && r.best < 170 && r.job === null, `The 606 can be ridden from Western Avenue to Walsh Park: ${r.best} s, never more than ${r.f.worst.toFixed(1)} m off the line (${r.s.split(' | ').pop()})`);
+  t.ok(r.done && r.best > 100 && r.best < 170 && r.job === null && !r.f.bumps, `The 606 can be ridden from Western Avenue to Walsh Park: ${r.best} s, never more than ${r.f.worst.toFixed(1)} m off the line (${r.s.split(' | ').pop()})`);
 
   // Back again on request, with a stop in the street below, a skipped piece and a flight.
   r = await run(async () => {
@@ -41,9 +41,10 @@ const { bot } = require('../tools/bot.cjs');
     const P = sim.player, res = {}, W = sim.world;
     delete sim.store.data.quests.trail606; delete sim.store.data.best.trail606;
     await sim.teleport(-1531, 591, 0); sim.advance(0.3); sim.garage.summon('bike');
-    await journey([[P.x, P.z], ...WEST.slice(1, 9)], { fast: true }); const a = job(); sim.garage.leave(true); sim.advance(0.2);
-    // Step off the trail sideways on foot and stand there.
-    const away = [P.x, P.z + 9]; for (let i = 0; i < 40 && Math.abs(P.z - away[1]) > 1; i++) { P.z += 0.3; P.y = W.floor(P.x, P.z, P.y + 1).y; sim.advance(0.05); } sim.advance(6); res.off = job(); const c = job(); sim.advance(4); res.wait = [c, job()];
+    // Slowly round the corner of the loop, where the railing of the first bridge begins.
+    await journey([[P.x, P.z], ...WEST.slice(1, 9)], { top: 7, look: 4 }); const a = job(); sim.garage.leave(true); sim.advance(0.2);
+    // Down the embankment on foot, and stand there.
+    P.z += 9; P.y = W.surface(P.x, P.z).y; sim.advance(6); res.off = job(); const c = job(); sim.advance(4); res.wait = [c, job()];
     sim.advance(160); res.over = [job(), said()];
     return { a, ...res };
   });
