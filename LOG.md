@@ -58,6 +58,7 @@ Wrong or approximate:
   The laser sees the top of a crown, not the trunk. Trunks that would stand in a road, in a wall or against one
   were moved to the nearest lawn or curb. About 9,000 returns over roofs and expressways had no such spot and were left out.
 - 59 buildings stand on only part of the city's outline. The rest of the outline was open ground when the LiDAR was flown.
+- Here and there a curb has a hole the size of a hand, for example across the street from the Biograph Theater.
 - The surveyed ground has holes beside some bridge ends. 36 plates of pavement cover them. Their outer edges have no railing.
 - Traffic signals all share one 60-second cycle.
 - Depths of the lake, river and harbors are made up. Beaches shelve, everything else drops off.
@@ -194,6 +195,6 @@ not make the page use more memory.
   frame rate on a real computer.
 - Moments were chosen and timed: the pitch and the hit at Wrigley Field, the fish, the basket. The game did the rest.
 - The shot of the green door was filmed at dusk and made lighter in the cut.
-- Two shots run faster than the game: the traffic in the time lapse 3 times, the goat 2.3 times as fast.
+- Two shots run faster than the game: the traffic in the time lapse 3 times, the goat 1.55 times as fast.
 - A few sounds were moved by up to a quarter of a second or made louder, so that they fit the picture and can be heard over the music.
 - The music is made in code, like the sounds. It was measured, not heard.
