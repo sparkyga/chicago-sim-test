@@ -175,7 +175,7 @@ export class Ride {
     if (tr.halt >= 0) {
       const h = L2.halts[tr.halt], left = closing(h, tr.t);
       if (t.at !== tr.halt && tr.open > 0.3) { t.at = tr.halt; t.warned = false; g.hud.line('Train', this.station(h.id).plan.say, 4.5); }
-      if (tr.halt === this.last(tr) && left < 1.2) { const d = t.x > 0 ? DOOR : -DOOR; this.off(d, (EDGE + 0.75) * tr.side, true); g.hud.say('End of the ride. The next train back is along in a minute or two.'); return; }
+      if (tr.halt === this.last(tr) && left < 1.2) { const d = t.x > 0 ? DOOR : -DOOR; this.off(d, (EDGE + 0.75) * tr.side, true); this.told = 25; g.hud.say('End of the ride. The next train back is along in a minute or two.'); return; }
       if (!t.warned && left < 2.4) { t.warned = true; g.hud.line('Train', 'Stand clear. Doors closing.', 2.4); }
     } else if (n >= 0 && t.next !== n && tr.t > (n ? L2.halts[n - 1].to : 0) + 3.2) {
       t.next = n; t.at = -1;

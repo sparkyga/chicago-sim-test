@@ -23,7 +23,14 @@ const { open, suite } = require('./lib.cjs');
       return tr;
     };
     /** Ride on until `f` holds or the seconds are over. Gives everything that was said. */
-    window.until = (f, limit) => { const lines = []; let last = ''; for (let s = 0; s < limit && !f(); s += 0.5) { go(0.5); const w = said(); if (w && w !== last) lines.push(w); last = w; } return lines; };
+    window.until = async (f, limit) => {
+      const lines = []; let last = '';
+      for (let s = 0; s < limit && !f(); s += 0.5) {
+        go(0.5); const w = said(); if (w && w !== last) lines.push(w); last = w;
+        for (let i = 0; i < 2000 && !sim.world.isReady(P.x, P.z, 200); i++) { sim.world.update(P.x, P.z); await new Promise((r) => setTimeout(r, 2)); } // the city loads along the way
+      }
+      return lines;
+    };
     window.onPlat = (id) => { const st = at(id), [x, z] = st.local(P.x, P.z), q = st.on(x, z); return !!q && Math.abs(P.y - st.height(q, x, z)) < 0.06; };
   });
 
@@ -40,12 +47,12 @@ const { open, suite } = require('./lib.cjs');
     // Seat and views.
     tap('Space'); const eye0 = P.eyeY - P.y, seat = T.ride.trip.seat; hold(['KeyW'], 0.1); out.sat = seat >= 0 && eye0 < 1.3 && T.ride.trip.seat < 0;
     const cam = sim.store.data.camera.foot, c = sim.stage.camera.position; tap('KeyV'); go(1); out.outside = Math.hypot(c.x - P.x, c.z - P.z) > 3 && sim.game.avatar.root.visible; tap('KeyV'); go(0.3); out.inside = Math.hypot(c.x - P.x, c.z - P.z) < 0.3 && !sim.game.avatar.root.visible && sim.store.data.camera.foot === cam;
-    out.heard = until(() => tr.halt < 0 && tr.v > 9, 40);
+    out.heard = await until(() => tr.halt < 0 && tr.v > 9, 40);
     // Between stops E explains itself, and nobody walks out of the car.
     tap('KeyE'); out.not = said(); const Q = T.ride.trip;
     let far = 0; for (const [k, s] of [['KeyW', 4], ['KeyA', 3], ['KeyD', 5], ['KeyS', 4]]) { sim.input.set(k, true); for (let i = 0; i < s * 6; i++) { go(1 / 6); far = Math.max(far, Math.abs(Q.x) - 6.75, Math.abs(Q.z) - 1.05); } sim.input.set(k, false); }
     out.kept = far <= 0 && g.act?.why === 'You are on a train';
-    out.heard.push(...until(() => tr.halt >= 0 && tr.open > 0.95, 90)); out.note = g.act?.note;
+    out.heard.push(...await until(() => tr.halt >= 0 && tr.open > 0.95, 90)); out.note = g.act?.note;
     tap('KeyE'); out.off = !g.act && onPlat('addison-red'); out.quest = !!S.quests.lride; out.xp = S.xp - xp; out.rail = Math.round(S.far.rail ?? 0);
     return out;
   });
@@ -61,15 +68,15 @@ const { open, suite } = require('./lib.cjs');
     const g = sim.game, T = g.trains, P = sim.player, S = sim.store.data, out = {};
     const ride = async (from, r, to) => {
       const tr = await meet(from, r), xp = S.xp, stops = []; tap('KeyE'); const on = !!g.act;
-      const said2 = until(() => { if (tr.halt >= 0 && tr.open > 0.9) { const id = tr.line.halts[tr.halt].id; if (id !== from && !stops.includes(id)) stops.push(id); } return !g.act || stops.includes(to); }, 700);
+      const said2 = await until(() => { if (tr.halt >= 0 && tr.open > 0.9) { const id = tr.line.halts[tr.halt].id; if (id !== from && !stops.includes(id)) stops.push(id); } return !g.act || stops.includes(to); }, 700);
       const last = tr.halt === tr.line.halts.length - 1;
-      if (last) said2.push(...until(() => !g.act, 40)); else tap('KeyE');
+      if (last) said2.push(...await until(() => !g.act, 40)); else tap('KeyE');
       return { on, stops, off: !g.act && onPlat(to), xp: S.xp - xp, last, end: said2[said2.length - 1] };
     };
     out.back = await ride('addison-red', 3, 'belmont');
     out.brown = await ride('belmont', 1, 'sedgwick');
     // The train that ends here takes nobody.
-    const tr = await meet('sedgwick', 1); out.no = g.prompts.current?.label ?? null; hold(['KeyW'], 1); out.shut = !g.act; out.why = said();
+    go(26); const tr = await meet('sedgwick', 1); out.no = g.prompts.current?.label ?? null; hold(['KeyW'], 1); out.shut = !g.act; out.why = said();
     out.home = await ride('sedgwick', 0, 'belmont');
     return out;
   });

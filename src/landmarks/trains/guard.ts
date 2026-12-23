@@ -19,20 +19,21 @@ export class Guard {
 
   constructor(private g: Game, private fleet: Fleet, private stations: Station[]) {}
 
-  update(dt: number, riding: boolean) {
+  /** `mine` is the train the player rides, or null. */
+  update(dt: number, mine: Train | null) {
     if (!(dt > 0)) return;
     this.quiet = Math.max(0, this.quiet - dt);
-    const { g, fleet } = this, P = g.player, G = g.garage, v = G.current;
+    const { g, fleet } = this, P = g.player, G = g.garage, v = G.current, riding = !!mine;
     for (const tr of fleet.list) {
       if (tr.near > 170 && !tr.late) continue;
       let ahead = Infinity, who = 0;
       if (!riding && tr.near < 170) {
-        const mine = G.riding && v ? v : null;
-        const a = this.ahead(tr, P.x, P.z, mine ? mine.y : P.y, mine ? mine.def.r + Math.max(...mine.def.off) : RADIUS, mine ? mine.def.r : RADIUS);
+        const w = G.riding && v ? v : null;
+        const a = this.ahead(tr, P.x, P.z, w ? w.y : P.y, w ? w.def.r + Math.max(...w.def.off) : RADIUS, w ? w.def.r : RADIUS);
         if (a < ahead) { ahead = a; who = 1; }
       }
       if (v && !G.riding && tr.near < 170) { const a = this.ahead(tr, v.x, v.z, v.y, v.def.r + Math.max(...v.def.off), v.def.r); if (a < ahead) { ahead = a; who = 2; } }
-      this.brake(tr, ahead, dt);
+      this.brake(tr, ahead, dt, tr === mine && tr.halt >= 0 && !g.sites.live.has(`station:${tr.line.halts[tr.halt].id}:near`));
       if (ahead < 0.35 && ahead > -4) this.aside(tr, who);
       else if (!riding && tr.near < 30) this.apart(tr, dt);
     }
@@ -50,10 +51,10 @@ export class Guard {
     return n.s - along - front;
   }
 
-  /** Slow the train's own time so that it stops short, sound the horn, then creep on. */
-  private brake(tr: Train, ahead: number, dt: number) {
+  /** Slow the train's own time so that it stops short, sound the horn, then creep on. `stay` keeps it where it stands, until the platform has loaded. */
+  private brake(tr: Train, ahead: number, dt: number, stay: boolean) {
     // A train that has been held up may in turn hold up the one behind it.
-    let gap = Infinity;
+    let gap = stay ? 0 : Infinity;
     for (const o of this.fleet.list) if (o !== tr && o.line === tr.line && o.late > 0 && o.s > tr.s) gap = Math.min(gap, o.s - tr.s - ((o.cars + tr.cars) / 2) * PITCH - 12);
     // Held up, it no longer keeps to the timetable: it waits outside the level junction until that is free.
     const J = JUNCTION[tr.line.index], half = (tr.cars * PITCH) / 2, front = tr.s + half;

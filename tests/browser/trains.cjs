@@ -70,15 +70,6 @@ const { open, suite } = require('./lib.cjs');
   t.ok(Math.max(...fit.step.map(Math.abs)) < 0.05, `floors level with platforms: ${fit.step.map((v) => (v * 100).toFixed(1)).join(' to ')} cm`);
 
   // Step off the edge, then climb back.
-  const fall = await p.evaluate(() => {
-    const g = sim.game, T = g.trains, P = sim.player, out = [];
-    for (const id of ['western', 'damen']) {
-      const st = T.stations.find((s) => s.plan.id === id), i = 0, q = st.plan.plats[i], x = -8, z0 = st.span(q, x)[0], [X, Z] = st.world(x, z0 + 0.8);
-      if (Math.hypot(P.x - X, P.z - Z) > 700) continue;
-      out.push([st, X, Z, x, z0, q]);
-    }
-    return out.length;
-  });
   const tracks = await p.evaluate(async () => {
     const g = sim.game, T = g.trains, P = sim.player, st = T.stations.find((s) => s.plan.id === 'southport'), q = st.plan.plats[0], x = -8, z0 = st.span(q, x)[0], [X, Z] = st.world(x, z0 + 0.8);
     await sim.teleport(...st.world(...st.plan.door)); sim.advance(0.5, 1 / 30);
@@ -115,7 +106,7 @@ const { open, suite } = require('./lib.cjs');
       out.push({ id, calls, tris, near: T.fleet.near.n });
     }
     // Time spent on trains nobody can see.
-    await sim.teleport(1200, -1500); T.fleet.update(0);
+    await sim.teleport(1200, -1500); sim.advance(0.1, 1 / 30);
     const t0 = performance.now(); for (let i = 0; i < 300; i++) { T.fleet.clock += 1 / 60; T.crowd.begin(); T.fleet.update(1 / 60); T.crowd.end(1 / 60); T.ride.update(1 / 60); T.guard.update(1 / 60, false); T.presence.update(1 / 60, null); }
     return { out, idle: (performance.now() - t0) / 300, list: T.fleet.list.length };
   });

@@ -35,7 +35,8 @@ const { open, suite } = require('./lib.cjs');
         const X = q.x, Z = q.z;
         for (const i of pair) {
           const l = T.lines[i], m = l.nearest(X, Z).s;
-          for (let u = Math.max(l.from, m - 172); u <= Math.min(l.till, m + 172); u += 5) {
+          const a0 = l.from > 20 ? l.from + 17 : l.from, a1 = l.till < l.length - 20 ? l.till - 17 : l.till; // cars entering a tunnel mouth are meant to disappear in it
+          for (let u = Math.max(a0, m - 172); u <= Math.min(a1, m + 172); u += 5) {
             l.car(u, q); if (!W.chunkAt(q.x, q.z)) continue;
             n++;
             const cos = Math.cos(q.a), sin = Math.sin(q.a); let hit = '';
@@ -48,7 +49,7 @@ const { open, suite } = require('./lib.cjs');
           }
         }
         // Crowns of trees near the track.
-        for (const ch of W.chunks.values()) { const m = ch.lod.find((k) => k[3] === 'crown')?.[0]; if (!m || ch.checked) continue; ch.checked = 1; const M = m.instanceMatrix.array; for (let o = 0; o < M.length; o += 16) { const x = ch.x0 + M[o + 12], z = ch.z0 + M[o + 14], r = Math.hypot(M[o], M[o + 2]); if (!r) continue; for (const i of pair) { const l = T.lines[i], k = l.nearest(x, z); if (k.d > r + 1.35) continue; const y = l.at(k.s, {}).y; if (M[o + 13] + M[o + 5] * 0.97 > y + 0.6 && M[o + 13] + M[o + 5] * 0.3 < y + 3.6) { trees++; bad.push(`tree at (${x.toFixed(1)}, ${z.toFixed(1)})`); } } } }
+        for (const ch of W.chunks.values()) { const M = ch.trees ?? ch.lod.find((k) => k[3] === 'crown')?.[0].instanceMatrix.array; if (!M || ch.checked) continue; ch.checked = 1; for (let o = 0; o < M.length; o += 16) { const x = ch.x0 + M[o + 12], z = ch.z0 + M[o + 14], r = Math.hypot(M[o], M[o + 2]); if (!r) continue; for (const i of pair) { const l = T.lines[i], k = l.nearest(x, z); if (k.d > r + 1.35) continue; const y = l.at(k.s, {}).y; if (M[o + 13] + M[o + 5] * 0.97 > y + 0.6 && M[o + 13] + M[o + 5] * 0.3 < y + 3.6) { trees++; bad.push(`tree at (${x.toFixed(1)}, ${z.toFixed(1)})`); } } } }
       }
     }
     g.settled = true;
@@ -62,21 +63,21 @@ const { open, suite } = require('./lib.cjs');
     W.radius = 260;
     const go = (s) => sim.advance(s, 1 / 30), l = T.lines[2], st = T.stations.find((k) => k.plan.id === 'addison-red');
     /** Put the player on the track, `s` metres along line 2, with a train `back` metres before that spot. */
-    const stand = async (s, back) => { l.at(s, q); const x = q.x, y = q.y, z = q.z; if (Math.hypot(P.x - x, P.z - z) > 60) await sim.teleport(x, z); go(0.3); let a = 0, b = l.total; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (l.pos(m) + 59.8 < s - back) a = m; else b = m; } F.clock = l.phase + 4 * T.HEADWAY + a; P.x = x; P.z = z; P.y = y - 0.1; P.vx = P.vy = P.vz = 0; P.grounded = true; said(); return y; };
+    const stand = async (s, back) => { F.late.clear(); F.known.clear(); l.at(s, q); const x = q.x, y = q.y, z = q.z; if (Math.hypot(P.x - x, P.z - z) > 60) await sim.teleport(x, z); go(0.3); let a = 0, b = l.total; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (l.pos(m) + 59.8 < s - back) a = m; else b = m; } F.clock = l.phase + 4 * T.HEADWAY + a; P.x = x; P.z = z; P.y = y - 0.1; P.vx = P.vy = P.vz = 0; P.grounded = true; said(); return y; };
     const lead = (s) => { let d = 1e9, r = null; for (const tr of F.list) if (tr.line === l) { const e = s - F.constructor.carAt(tr, 0) - 7.3; if (e > -140 && e < d) { d = e; r = tr; } } return { d, tr: r }; };
     const s0 = l.nearest(st.plan.x, st.plan.z).s - 330;
     let y = await stand(s0, 150), min = 1e9, slow = 1, stopped = 0, t0 = 0;
     for (; t0 < 60; t0 += 0.25) { go(0.25); const k = lead(s0); if (!k.tr) break; slow = Math.min(slow, k.tr.rate); if (Math.hypot(P.x - q.x, P.z - q.z) > 3 || P.y < y - 2) break; min = Math.min(min, k.d); if (k.tr.v < 0.4) stopped += 0.25; }
     out.brakes = { min: +min.toFixed(1), slow: +slow.toFixed(2), stopped, seconds: t0 };
     const n = l.nearest(P.x, P.z, s0, 60); out.aside = { d: +n.d.toFixed(1), kind: P.on.kind, said: said(), free: !W.collision.blocked(P.x, P.z, P.y + 0.3, P.y + 1.6) };
-    go(6); out.runs = F.list.some((tr) => tr.line === l && tr.late > 0 && tr.rate > 0.9);
+    go(28); out.runs = F.list.some((tr) => tr.line === l && tr.late > 0 && tr.rate > 0.9);
     // By a platform: put up onto it.
     const sp = l.halts.find((h) => h.id === 'addison-red').s + 20; await stand(sp, 90); for (let i = 0; i < 160 && l.nearest(P.x, P.z, sp, 60).d < 1.3; i++) go(0.25);
     const at = st.on(...st.local(P.x, P.z)); out.plat = !!at && Math.abs(P.y - st.height(at, ...st.local(P.x, P.z))) < 0.1;
     // Riding a bicycle there, and one left on the track.
-    y = await stand(s0, 130); G.summon('bike'); go(0.2); out.bike0 = G.riding && Math.abs(P.y - y) < 1; const v = G.current; let hit = 1e9; for (let i = 0; i < 200 && G.current && l.nearest(v.x, v.z, s0, 60).d < 1.2; i++) { go(0.25); hit = Math.min(hit, lead(l.nearest(v.x, v.z, s0, 60).s).d); }
+    G.forget(); y = await stand(s0, 130); G.summon('bike'); go(0.2); out.bike0 = G.riding && Math.abs(P.y - y) < 1; const v = G.current; let hit = 1e9; for (let i = 0; i < 200 && G.current && l.nearest(v.x, v.z, s0, 60).d < 1.2; i++) { go(0.25); hit = Math.min(hit, lead(l.nearest(v.x, v.z, s0, 60).s).d); }
     out.bike = { hit: +hit.toFixed(1), off: +l.nearest(P.x, P.z, s0, 60).d.toFixed(1), said: said() };
-    y = await stand(s0, 130); G.summon('bike'); go(0.2); tap('KeyE'); go(0.3); const u = G.current; l.at(s0 - 40, q); if (u) { const w = l.nearest(u.x, u.z, s0, 60); out.left0 = +w.d.toFixed(1); } l.at(s0, q); const side = [q.x + 9, q.z]; P.place(...side); for (let i = 0; i < 200 && G.current; i++) go(0.25); out.left = { gone: !G.current, said: said() };
+    G.forget(); await stand(s0, 130); G.summon('bike'); go(0.2); tap('KeyE'); go(0.3); out.left0 = G.current ? +l.nearest(G.current.x, G.current.z, s0, 60).d.toFixed(1) : 99; l.at(s0, q); P.place(q.x + 9, q.z); for (let i = 0; i < 200 && G.current; i++) go(0.25); out.left = { gone: !G.current, said: said() };
     // Nobody walks through a closed train.
     const h = l.halts.findIndex((k) => k.id === 'addison-red'), pl = st.plan.plats[0]; await sim.teleport(...st.world(...st.plan.door)); F.clock = l.phase + 3 * T.HEADWAY + l.halts[h].from + 3; go(0.1); const tr = F.list.find((k) => k.line === l && k.halt === h); l.car(F.constructor.carAt(tr, 3), q); const c = Math.cos(q.a), s = Math.sin(q.a), zz = 2.4 * tr.side; P.x = q.x + zz * s; P.z = q.z + zz * c; P.y = q.y + 1.12; P.vy = 0; P.yaw = q.a - Math.PI / 2 + (Math.PI / 2) * tr.side; hold(['KeyW'], 1.5);
     const dx = P.x - q.x, dz = P.z - q.z; out.wall = +Math.abs(dx * s + dz * c).toFixed(2); void pl;
@@ -85,7 +86,7 @@ const { open, suite } = require('./lib.cjs');
   t.ok(safe.brakes.slow < 0.1 && safe.brakes.min > 0.2 && safe.brakes.stopped >= 4, `a train brakes for someone on the track and waits ${JSON.stringify(safe.brakes)}`);
   t.ok(safe.aside.d > 1.7 && safe.aside.free && /right of way/.test(safe.aside.said) && safe.runs, `then they stand aside, unharmed, and the train goes on ${JSON.stringify(safe.aside)}`);
   t.ok(safe.plat, 'beside a platform they end up on it');
-  t.ok(safe.bike0 && safe.bike.off > 1.7 && safe.left.gone, `the same goes for a bicycle, ridden or left there ${JSON.stringify([safe.bike, safe.left0, safe.left])}`);
+  t.ok(safe.bike0 && safe.bike.off > 1.7 && safe.left0 < 1.5 && safe.left.gone && /needed the track/.test(safe.left.said), `the same goes for a bicycle, ridden or left there ${JSON.stringify([safe.bike, safe.left0, safe.left])}`);
   t.ok(safe.wall > 1.7, `the side of a car is solid (${safe.wall} m from its middle)`);
   t.end(errs);
   await b.close();
