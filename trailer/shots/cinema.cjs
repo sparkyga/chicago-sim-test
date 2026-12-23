@@ -137,7 +137,7 @@ module.exports = [
     /** The game aims from the eye of the camera, so for that moment it goes behind the player, as it is when one plays. */
     aim() { const P = sim.player, h = this.h; sim.stage.camera.position.set(P.x + (P.x - h.x) * 0.6, P.y + 2, P.z + (P.z - h.z) * 0.6); },
     frame(t) { if (!t) this.camera(0); if (!this.shot) R.keys('Space'); if (this.H.state === 'load' && this.H.t >= 0.65) { this.shot = true; R.keys(); } this.aim(); }, // let go at the top of the jump
-    camera(t) { const h = this.h, f = h.y - 3.05, [a, b, y, c, d, e] = this.way([[0, 3.0, -6.8, 1.1, 2.55, 0, 2.16], [2, 2.75, -6.5, 1.1, 2.45, 0, 2.16]], t), at = (u, v) => [h.x + h.dx * u - h.dz * v, h.z + h.dz * u + h.dx * v], p = at(a, b), q = at(c, d); this.cues.visible = false; R.look([p[0], f + y, p[1]], [q[0], f + e, q[1]], 40); },
+    camera(t) { const h = this.h, f = h.y - 3.05, [a, b, y, c, d, e] = this.way([[0, 3.0, -6.8, 1.1, 2.4, 0, 2.16], [2, 2.75, -6.5, 1.1, 2.3, 0, 2.16]], t), at = (u, v) => [h.x + h.dx * u - h.dz * v, h.z + h.dz * u + h.dx * v], p = at(a, b), q = at(c, d); this.cues.visible = false; R.look([p[0], f + y, p[1]], [q[0], f + e, q[1]], 40); },
   },
   {
     id: 'tennis', seconds: 2, way, dice, date: '2026-06-20T17:50:00-05:00', caption: { text: 'Tennis', from: 0.15 },
