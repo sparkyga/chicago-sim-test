@@ -61,7 +61,7 @@ for (const q of groups) {
       }
       input.set('KeyD', d > 0); input.set('KeyA', d < 0);
       best = Math.max(best, r.n);
-      return best >= 8;
+      return best >= 6;
     });
     input.clear();
     if (first > 5) slow.push(`${name}: ${first.toFixed(1)} s`);

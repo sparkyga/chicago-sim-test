@@ -5,7 +5,7 @@ import type { Prompts } from '../../core/prompts';
 import type { Act, Game } from '../../game/game';
 import { EYE } from '../../player/player';
 import { U } from '../../render/materials';
-import { Ball, helped, kindly, R, release, shoot, TOP, window as timing, type Hoop } from './ball';
+import { Ball, helped, kindly, R, rebound, release, shoot, TOP, window as timing, type Hoop } from './ball';
 import { basketball, Cast } from './cast';
 import { Cues, PULL } from './cue';
 import { arcAt, CHAIN, HALF, type Court, type Group } from './data';
@@ -68,6 +68,8 @@ export class Hoops {
   private reach = 0;
   /** A menu is or was open. */
   private menu = false;
+  /** Metres since the last footprint, and which foot it was. */
+  private walked = 0; private shoe = 1;
   private act: Act;
   private legs: Input;
   private spin = new THREE.Vector3();
@@ -76,12 +78,16 @@ export class Hoops {
   constructor(private g: Game) {
     g.games.add({ id: 'hoops', name: 'Shooting hoops', say: (n) => (n === 1 ? '1 basket' : `${n} baskets in a row`), x: 225, z: -175 });
     const input = g.input, slow = () => (this.state === 'load' || this.air < TOP + RISE ? 0.3 : 1);
-    // The same controls as walking. The feet are slow while the ball goes up, and Space only jumps, for a rebound, when the ball is out of the hands.
+    // The same controls as walking. The feet are slow while the ball goes up, and Space only jumps, for a rebound, when the ball is out of the hands (and never starts the jetpack).
     this.legs = Object.create(input) as Input;
-    this.legs.held = (...c: string[]) => input.held(...c.filter((k) => (k !== 'Space' || ((this.state === 'loose' || this.state === 'back') && slow() === 1)) && (k !== 'ShiftLeft' && k !== 'ShiftRight' || slow() === 1)));
+    this.legs.held = (...c: string[]) => input.held(...c.filter((k) => (k !== 'Space' || ((this.state === 'loose' || this.state === 'back') && slow() === 1 && !g.garage.riding)) && (k !== 'ShiftLeft' && k !== 'ShiftRight' || slow() === 1)));
     this.legs.move = (a?: boolean) => { const m = input.move(a), k = slow(); return [m[0] * k, m[1] * k]; };
     this.act = { title: 'Shooting hoops', keys: KEYS, easy: true, update: (dt) => this.update(dt), pose: (dt) => this.pose(dt), cancel: () => this.end() };
     g.each.push((dt) => this.each(dt));
+    // A run that is still going when the page is closed must not be lost.
+    const keep = () => { const d = g.store.data; if (this.run <= (d.best.hoops ?? 0)) return; d.best.hoops = this.run; g.store.touch(); g.store.flush(); };
+    addEventListener('pagehide', keep);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) keep(); });
   }
 
   /** The courts of a group have appeared. Gives what to add to the scene. */
@@ -95,7 +101,7 @@ export class Hoops {
     const y: Yard = { group, courts, balls, home, turn: courts.map((_, i) => new THREE.Quaternion().setFromEuler(new THREE.Euler(i * 1.7 + 0.5, i * 2.3, 0.4))), cast: new Cast([basketball(28), ...courts.map(() => basketball(10))], group.x, group.z, [-1, ...courts.keys()].map((i) => [i + 1, basketball(6)])), cues: new Cues([0, 1, 4]) };
     balls.forEach((b, i) => { b.place(...home[i]); b.still = true; y.cast.put(i + 1, ...home[i], y.turn[i]); });
     y.cues.mesh.visible = false;
-    this.dress(group.x, group.z);
+    if (!this.arms) this.dress(group.x, group.z);
     y.cast.mesh.userData.yard = y; y.cast.mesh.userData.hoops = this; // for the tests
     this.yards.push(y);
     return { meshes: [y.cast.mesh, y.cues.mesh], close: () => { if (this.yard === y) { if (this.g.act === this.act) this.g.act = null; this.end(); this.yard = null; } this.yards.splice(this.yards.indexOf(y), 1); y.cast.dispose(); } };
@@ -208,6 +214,8 @@ export class Hoops {
     const speed = hypot(P.vx, P.vz), off = this.off(y, P.x, P.z), held = this.state === 'hands' || this.state === 'load';
     if (off > (held ? LEAVE : GONE) || P.swimming) { if (held) g.hud.say('The ball stays at the court', 2.4); this.leave(); return; }
 
+    // Shoes in the snow, left and right.
+    if (P.grounded && (this.walked += speed * dt) > 0.7) { this.walked = 0; this.shoe = -this.shoe; marks.add(P.x + cos(P.yaw) * 0.1 * this.shoe, P.z - sin(P.yaw) * 0.1 * this.shoe, 0.1, 0.75); }
     // Which way the body faces.
     this.look();
     const want = this.state === 'load' && this.aim ? atan2(P.x - this.aim.hoop.x, P.z - this.aim.hoop.z) : this.state === 'load' ? P.yaw : speed > 0.4 ? atan2(-P.vx, -P.vz) : this.face;
@@ -297,15 +305,17 @@ export class Hoops {
     const best = g.games.best('hoops') ?? 0, word = from ? `${how} ${from}` : how, row = this.run > 1 ? `, ${this.run} in a row` : '';
     this.note = word[0].toUpperCase() + word.slice(1) + row;
     this.tally = { t: this.run > 1 ? 0 : 9, x: h.x, y: h.y, z: h.z, n: this.run, best: best > 1 && this.run > best };
+    if (this.run === 10 && best < 10) g.games.result('hoops', 10); // the headband comes at once, not after the next miss
   }
-  /** The shot came to nothing. `caught` is a rebound out of the air. */
+  /** The shot came to nothing, if it had not come to something before. `caught` is a rebound out of the air. */
   private miss(caught: boolean) {
     const s = this.shot;
-    if (!s || s.done || (caught && s.t < 0.35)) return;
+    if (!s || s.done || (caught && s.t < 0.35)) return false;
     s.done = true;
     const w = timing(s.far), far = Math.abs(s.late) > max(0.13, w * 2) ? 'Much too' : 'A little';
     this.note = Math.abs(s.aside) > 0.05 && Math.abs(s.late) < w * 1.5 ? `Wide ${s.aside > 0 ? 'right' : 'left'}` : s.late < -w * 0.7 ? `${far} early` : s.late > w * 0.7 ? `${far} late` : s.iron ? 'Rimmed out' : 'Just missed';
     if (s.far >= CLOSE) this.finish();
+    return true;
   }
 
   // ------------------------------------------------------- always, for all balls --
@@ -353,7 +363,7 @@ export class Hoops {
   private hear(y: Yard, b: Ball, my: boolean) {
     for (const q of b.touches) {
       const n = audio.near(b.x, b.z, 45);
-      if (q.what === 'floor') { sound.bounce(q.speed, n); if (q.speed > 1.2) marks.add(b.x, b.z, 0.13); if (my) { this.miss(false); if (this.home > 0) kindly(b, this.g.player.x, this.g.player.z); } }
+      if (q.what === 'floor') { sound.bounce(q.speed, n); if (q.speed > 1.2) marks.add(b.x, b.z, 0.13); if (my) { const P = this.g.player; if (this.miss(false)) rebound(b, P.x, P.z); if (this.home > 0) kindly(b, P.x, P.z); } }
       if (q.what === 'rim') { sound.rim(q.speed, n); if (my && this.shot) this.shot.iron = true; NETS.uSwish.value.set(q.hoop!.x, q.hoop!.z, 0.1, 0.16); }
       if (q.what === 'board') { sound.board(q.speed, n); if (my && this.shot) this.shot.glass = true; }
       if (q.what === 'post') sound.post(q.speed, n);
