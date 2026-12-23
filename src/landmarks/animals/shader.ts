@@ -94,10 +94,11 @@ void coat(inout vec3 c, inout vec3 glow, int k, vec3 n, vec3 V) {
   vec3 q = vOP + vWho * vec3(3.1, 1.3, 2.2);
   vec2 m = vMk, w = max(fwidth(vMk), 0.004);
   float graze = 1.0 - abs(dot(n, V));
-  if (k == 2) { // an eye with a pupil and a spark
+  if (k == 2 || k == 16) { // an eye with a pupil and a spark
     float d = length(m - 0.5) * 2.0, e = max(w.x, w.y) * 2.0;
     c = mix(vec3(0.012), c, smoothstep(0.62 - e, 0.62 + e, d));
     glow += vec3(0.7) * smoothstep(0.95, 0.99, dot(reflect(-V, n), normalize(uSunDir + V * 0.7 + vec3(0.0, 0.5, 0.0))));
+    if (k == 16) glow += vec3(3.0, 2.3, 0.8) * uNight * smoothstep(0.05, 0.6, dot(n, V)); // four-legged ones: it throws the light back
   } else if (k == 1) c *= 0.93 + 0.09 * vnoise3(q * 60.0) + near * 0.10 * (vnoise3(q * vec3(90.0, 240.0, 240.0)) - 0.5);
   else if (k == 3) { // the neck of a pigeon: green from here, purple from there
     float s = dot(n, V) + 0.35 * (vnoise3(q * 70.0) - 0.5);
@@ -152,6 +153,7 @@ void coat(inout vec3 c, inout vec3 glow, int k, vec3 n, vec3 V) {
     if (k == 15) c = mix(c, vec3(0.62, 0.60, 0.56), smoothstep(0.42, 0.95, graze + 0.25 * (h - 0.5)) * 0.75);
   }
   if (k != 13) c *= 0.76 + 0.24 * smoothstep(-0.8, 0.3, n.y); // the belly sits in its own shade
+  glow += c * 0.045 * uNight; // so that they can be told from the lawn by night
 }
 `;
 

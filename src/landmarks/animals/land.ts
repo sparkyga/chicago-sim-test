@@ -94,7 +94,7 @@ export class Land {
     return ok;
   }
   /** Can one walk straight from a to b? */
-  clear(ax: number, az: number, bx: number, bz: number, r: number, on: Set<number> | null = null) { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.4); for (let i = 1; i <= n; i++) if (!this.free(ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n, r, on)) return false; return true; }
+  clear(ax: number, az: number, bx: number, bz: number, r: number, on: Set<number> | null = null) { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.25); for (let i = 1; i <= n; i++) if (!this.free(ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n, r, on)) return false; return true; }
 
   /** Up to n places close together where small animals can stand, no two nearer than `gap`. */
   patch(x: number, z: number, reach: number, n: number, gap: number, on: Set<number>, rnd: () => number): Spot[] {

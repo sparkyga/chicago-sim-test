@@ -28,7 +28,7 @@ const WALKS = new Set<number>([C.SIDEWALK, C.PLAZA, C.PATH, C.PAVED]), PLAZA = n
 
 /** Distance to water around a point in steps, and the way to it. */
 function water(l: Land, x: number, z: number, far: number, on: Set<number>): { d: number; a: number } | null {
-  for (let d = 4; d <= far; d += d < 20 ? 4 : 10) for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (on.has(l.cls(px, pz))) return { d, a }; }
+  for (let d = 4; d <= far; d += d < 20 ? 4 : d < 60 ? 10 : 20) for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (on.has(l.cls(px, pz))) return { d, a }; }
   return null;
 }
 const LAKE = new Set<number>([C.LAKE]);
@@ -63,16 +63,17 @@ export const RULES: Rule[] = [
     home: (l, x, z, n, d, _w, more) => { const k = Math.round((3 + 4 * d()) * more); for (let i = 0; i < 12; i++) { const [px, pz] = within(x, z, n, d); if (!l.free(px, pz, 0.25, WALKS)) continue; const s = l.patch(px, pz, 1.7, k + 5, 0.2, new Set([...HARD, ...SOFT]), d); if (s.length >= k) return [new Flock('sparrow', l, s, k, d)]; } return []; },
   }, {
     kind: 'gull', cell: 92, reach: 240, when: (w) => (w.night ? 0.5 : 1) * (1 - 0.45 * w.rain),
-    fit: (l, x, z, n, d) => { const W = l.g.world; let sand = 0, shore = 0; for (let i = 0; i < 16; i++) { const [px, pz] = within(x, z, n, d), k = l.cls(px, pz); if (!SHORE.has(k)) continue; const q = water(l, px, pz, k === C.SAND ? 80 : 24, LAKE); if (q && W.open(px + Math.cos(q.a) * (q.d + 14), pz + Math.sin(q.a) * (q.d + 14)) > 0.08) { shore++; if (k === C.SAND) sand++; } } return sand > 1 ? 0.55 : shore > 1 ? 0.25 : 0; },
+    fit: (l, x, z, n, d) => { const W = l.g.world; let sand = 0, shore = 0; for (let i = 0; i < 16; i++) { const [px, pz] = within(x, z, n, d), k = l.cls(px, pz); if (!SHORE.has(k)) continue; const q = water(l, px, pz, k === C.SAND ? 190 : 24, LAKE); if (q && W.open(px + Math.cos(q.a) * (q.d + 14), pz + Math.sin(q.a) * (q.d + 14)) > 0.08) { shore++; if (k === C.SAND) sand++; } } return sand > 1 ? 0.55 : shore > 1 ? 0.25 : 0; },
     home: (l, x, z, n, d, _w, more) => {
       const W = l.g.world;
       for (let i = 0; i < 40; i++) {
         const [px, pz] = within(x, z, n, d), k = l.cls(px, pz);
         if (!SHORE.has(k) || (k === C.GRASS && i < 30)) continue;
-        const q = water(l, px, pz, k === C.SAND ? 80 : 24, LAKE);
+        const q = water(l, px, pz, k === C.SAND ? 190 : 24, LAKE);
         if (!q || !l.free(px, pz, 0.3)) continue;
-        const sx = px + Math.cos(q.a) * (q.d + 46), sz = pz + Math.sin(q.a) * (q.d + 46), birds = Math.round((k === C.SAND ? 4 + 5 * d() : 2 + 3 * d()) * more);
-        if (!LAKE.has(l.cls(sx, sz)) || W.open(px + Math.cos(q.a) * (q.d + 14), pz + Math.sin(q.a) * (q.d + 14)) < 0.08) continue;
+        // They wheel over the water, or halfway there where the beach is wide.
+        const out = q.d > 45 ? q.d * 0.6 : q.d + 46, sx = px + Math.cos(q.a) * out, sz = pz + Math.sin(q.a) * out, birds = Math.round((k === C.SAND ? 4 + 5 * d() : 2 + 3 * d()) * more);
+        if (W.open(px + Math.cos(q.a) * (q.d + 14), pz + Math.sin(q.a) * (q.d + 14)) < 0.08 || (q.d <= 45 && !LAKE.has(l.cls(sx, sz)))) continue;
         const s = l.patch(px, pz, k === C.SAND ? 11 : 6, birds + 8, 0.9, new Set([k, C.SAND, C.PIER, C.ROCK, C.PLAZA]), d);
         if (s.length >= birds) return [new Gulls(l, s, l.lamps(px, pz, 75).sort(() => d() - 0.5).slice(0, 7), { x: sx, z: sz }, birds, d)];
       }
@@ -99,7 +100,7 @@ export const RULES: Rule[] = [
     kind: 'mallard', cell: 84, reach: 130, when: (w) => (w.winter ? 0 : 1) * (1 - 0.15 * w.rain),
     fit: (l, x, z, n, d) => { const p = share(l, x, z, n, d, new Set([C.POND]), 24); if (p > 0.05) return 0.9; const w = share(l, x, z, n, d, WATER, 24); return w > 0.08 && w < 0.97 && l.g.world.open(x + n / 2, z + n / 2) < 0.3 ? 0.4 : 0; },
     home: (l, x, z, n, d, w, more) => {
-      const young = w.month > 5.1 && w.month < 6.95 && d() < 0.6 ? 4 + Math.floor(d() * 5) : 0;
+      const young = w.month > 5 && w.month < 6.95 && d() < 0.6 ? 4 + Math.floor(d() * 5) : 0;
       for (let i = 0; i < 40; i++) { const [px, pz] = within(x, z, n, d); if (!WATER.has(l.cls(px, pz)) || !l.wet(px, pz, 1.4)) continue; const s = l.pool(px, pz, 5, 9, 0.9, d); if (s.length >= 5) return [new Ducks(l, s, Math.round((1 + d() * 1.6) * more), young, d)]; }
       return [];
     },
@@ -143,9 +144,9 @@ function perches(l: Land, x: number, z: number, r: number, w: Weather, d: Dice):
   return out;
 }
 
-/** Places well known for something, where it can always be found when the moment is right. */
+/** Places well known for something, where it can always be found when the moment is right. The first gulls are what a new player sees. */
 export const HAUNTS: [KindId, number, number][] = [
-  ['gull', 2112, 603], ['gull', 2045, 690], ['gull', 2210, 690], ['gull', 2290, 1850], ['gull', 1880, 260],
+  ['gull', 2112, 603], ['gull', 2053, 668], ['gull', 2210, 690], ['gull', 2290, 1850], ['gull', 1880, 260],
   ['pigeon', -1430, 1816], ['pigeon', -307, -2215], ['pigeon', -2217, 1350], ['pigeon', -573, -3134], ['pigeon', -480, -2958], ['pigeon', -236, -580], ['pigeon', 1355, 120],
   ['goose', 1575, 340], ['goose', 975, -800], ['goose', 1560, -60], ['goose', 1690, -800], ['mallard', 1060, -930], ['mallard', 1470, 310], ['mallard', 1322, -555],
   ['squirrel', 400, -150], ['squirrel', 959, -1268], ['squirrel', -2235, 1290], ['squirrel', 1265, 290], ['squirrel', 1650, 860], ['cardinal', 850, -3230], ['cardinal', 1290, -520], ['rabbit', 1700, 600], ['rabbit', 990, -1180],

@@ -23,11 +23,11 @@ const { open, suite } = require('./lib.cjs');
     const gull = cost(), near = F.fowl.near.n;
     // The city asks for a gull's call and gets the place of one.
     const c = G.ambience.caller();
-    let ms = 0; for (let i = 0; i < 60; i++) { sim.advance(1 / 60); ms += F.ms / 60; }
-    return { all, gull, near, kinds, call: c && Math.hypot(c.x - sim.player.x, c.z - sim.player.z), ms };
+    const ms = []; for (let i = 0; i < 61; i++) { sim.advance(1 / 60); ms.push(F.ms); }
+    return { all, gull, near, kinds, call: c && Math.hypot(c.x - sim.player.x, c.z - sim.player.z), ms: ms.sort((x, y) => x - y)[30] };
   });
-  console.log(`     beach: ${JSON.stringify(beach.kinds)}, ${beach.all.triangles} triangles in ${beach.all.calls} draw calls, ${beach.ms.toFixed(2)} ms a frame`);
-  t.ok(beach.kinds.gull > 5 && beach.all.triangles > 1000 && beach.all.triangles < 25000 && beach.all.calls <= 8, 'gulls on the beach, within the budget');
+  console.log(`     beach: ${JSON.stringify(beach.kinds)}, ${beach.all.triangles} triangles in ${beach.all.calls} draw calls, ${beach.ms.toFixed(2)} ms in half of all frames`);
+  t.ok(beach.kinds.gull > 5 && beach.all.triangles > 1000 && beach.all.triangles < 25000 && beach.all.calls <= 8 && beach.ms < 1, 'gulls on the beach, within the budget');
   t.ok(beach.near > 0 && beach.gull.pixels > 250, `a gull close up fills ${beach.gull.pixels} pixels`);
   t.ok(beach.call > 0 && beach.call < 200, `the call of a gull comes from one ${beach.call?.toFixed(0)} m away`);
 
@@ -66,11 +66,14 @@ const { open, suite } = require('./lib.cjs');
     S.life = 0; sim.game.applySettings(); sim.advance(0.2); const off = { n: F.count, seen: F.root.visible };
     S.life = 1; S.time = 'night'; sim.game.applySettings(); sim.game.clock = 0;
     await sim.teleport(-1716, -2390, 0.4, -0.12); sim.advance(1, 1 / 30); sim.draw();
+    // In front of the nearest row of carts.
+    const P = sim.player, near = [...F.land.carts.rows.values()].flatMap((r) => r.carts).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0], fx = Math.cos(near.a), fz = -Math.sin(near.a), cam = sim.stage.camera;
+    cam.position.set(near.x + fx * 3.4, near.y + 1.66, near.z + fz * 3.4); cam.rotation.set(-0.35, Math.atan2(fx, fz), 0); sim.game.avatar.root.visible = false; F.draw();
     const c = cost(), kinds = [...new Set(F.bands.map((b) => b.kind))], carts = F.land.carts.n;
     return { off, c, kinds, carts };
   });
   t.ok(night.off.n === 0 && !night.off.seen, 'none with the setting for life at 0');
-  t.ok(night.carts > 3 && night.c.pixels > 100 && night.c.calls <= 8 && !night.kinds.includes('squirrel'), `an alley by night: ${night.carts} carts, ${night.kinds.join(', ')}, ${night.c.calls} draw calls`);
+  t.ok(night.carts > 3 && night.c.pixels > 1500 && night.c.calls <= 8 && !night.kinds.includes('squirrel'), `an alley by night: ${night.carts} carts (${night.c.pixels} pixels), ${night.kinds.join(', ')}, ${night.c.calls} draw calls`);
 
   // ----------------------------------------------------------------- voices --
   const loud = await p.evaluate(async () => {

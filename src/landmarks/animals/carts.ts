@@ -16,11 +16,11 @@ const MAX = 90, GAP = 0.76;
 
 /** The 96 gallon cart of the city, 1.1 m high: a tapered box, a lid that hangs over, a bar and two wheels at the back. */
 function shape() {
-  const S = new Shape(), ink = 0xffffff, dark = 0x191b1d, x0 = -0.24, x1 = 0.23, X0 = -0.33, X1 = 0.33, y0 = 0.09, y1 = 0.98, w = 0.225, W = 0.295;
-  const side = (s: number) => { const a = [x1, y0, w * s], b = [x0, y0, w * s], c = [X0, y1, W * s], d = [X1, y1, W * s]; if (s > 0) S.quad(b, a, d, c, ink, 255); else S.quad(a, b, c, d, ink, 255); };
+  const S = new Shape(), ink = 0xffffff, dark = 0x191b1d, x0 = -0.24, x1 = 0.23, X0 = -0.33, X1 = 0.33, y0 = 0.09, w = 0.225, W = 0.295, back = 1.05, front = 0.975;
+  const side = (s: number) => { const a = [x1, y0, w * s], b = [x0, y0, w * s], c = [X0, back, W * s], d = [X1, front, W * s]; if (s > 0) S.quad(b, a, d, c, ink, 255); else S.quad(a, b, c, d, ink, 255); };
   side(1); side(-1);
-  S.quad([x1, y0, w], [x1, y0, -w], [X1, y1, -W], [X1, y1, W], ink, 255);
-  S.quad([x0, y0, -w], [x0, y0, w], [X0, y1, W], [X0, y1, -W], ink, 255);
+  S.quad([x1, y0, w], [x1, y0, -w], [X1, front, -W], [X1, front, W], ink, 255);
+  S.quad([x0, y0, -w], [x0, y0, w], [X0, back, W], [X0, back, -W], ink, 255);
   // The lid falls towards the front.
   const lid = (x: number, y: number, z: number) => [x, y, z], h = 0.055, L = W + 0.025;
   S.quad(lid(-0.36, 1.08, L), lid(0.375, 1.0, L), lid(0.375, 1.0, -L), lid(-0.36, 1.08, -L), ink, 255);

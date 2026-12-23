@@ -22,7 +22,7 @@ import { cold } from './street/cold';
 export function animals(g: Game) { new Fauna(g); }
 
 /** A square of the city that has been looked at: how lucky it was, how well it suits, and who lives there. */
-interface Plot { luck: number; fit: number; bands: Band[]; empty: boolean; x: number; z: number; rule: number }
+interface Plot { luck: number; fit: number; bands: Band[]; empty: boolean; x: number; z: number; rule: number; /** A well-known spot in it. */ at: [number, number] | null; /** When to try again after nobody could come in unseen. */ next: number }
 /** Half a wingspan, for shadows of birds in the air. */
 const SPAN: Partial<Record<KindId, number>> = { pigeon: 0.33, gull: 0.56, goose: 0.78, mallard: 0.46, sparrow: 0.11, cardinal: 0.15, monarch: 0.07 };
 
@@ -42,7 +42,7 @@ export class Fauna implements Draw {
   private last: [number, number] = [1e9, 1e9]; private stamp = 0;
   private clock = 0; private tick = 0; private gaze = 0; private eyed = new Map<string, number>();
   private night = 0; private prowl = 6;
-  private zoom = 1;
+  private zoom = 1; private walks = false;
   /** Milliseconds spent in the last update. */
   ms = 0;
 
@@ -105,7 +105,7 @@ export class Fauna implements Draw {
         if (b.gone) this.bands.splice(i, 1);
       }
       s.dt = dt;
-      this.crowd();
+      this.crowd(dt);
       if ((this.gaze -= dt) < 0) { this.gaze = 0.2; this.spot(0.2); }
     }
     this.draw();
@@ -119,6 +119,8 @@ export class Fauna implements Draw {
     const { g, weather: w } = this, c = g.stage.conditions, t = c.time.getTime();
     if (Math.abs(t - this.stamp) > 1200000) this.fresh = true;
     this.stamp = t;
+    // How busy the sidewalks are is known a little after the start. Until then the pigeons only guess.
+    if (!this.walks && this.land.g.street?.net) { this.walks = true; for (const [k, p] of this.plots) if (RULES[p.rule].kind === 'pigeon' && !p.bands.length) this.plots.delete(k); }
     w.sun = (sunAt(c.time, LAT, LON).elevation * 180) / Math.PI;
     w.hour = chicagoHour(c.time); w.month = c.time.getUTCMonth() + 1 + (c.time.getUTCDate() - 1) / 31;
     w.rain = c.rain; w.snow = c.snow; w.cover = c.snowCover; w.wind = Math.hypot(...c.wind);
@@ -129,7 +131,7 @@ export class Fauna implements Draw {
   private settle() {
     const { g, land, weather: w, plots, todo } = this, P = g.player, near = this.few ? 0.66 : 1, share = this.level === 2 ? 1.5 : 1, more = (this.level === 2 ? 1.2 : 1) * (this.few ? 0.75 : 1), epoch = Math.floor(this.stamp / 21600000);
     if (!todo.length) {
-      for (const [k, p] of plots) if (Math.hypot(p.x - P.x, p.z - P.z) > RULES[p.rule].reach * near + RULES[p.rule].cell * 1.3) { plots.delete(k); for (const b of p.bands) { const i = this.bands.indexOf(b); if (i >= 0) this.bands.splice(i, 1); } }
+      for (const [k, p] of plots) if (Math.hypot(p.x - P.x, p.z - P.z) > RULES[p.rule].reach * near + RULES[p.rule].cell * 1.3 && p.bands.every((b) => Math.hypot(b.x - P.x, b.z - P.z) > RULES[p.rule].reach * near)) { plots.delete(k); for (const b of p.bands) { const i = this.bands.indexOf(b); if (i >= 0) this.bands.splice(i, 1); } }
       RULES.forEach((r, n) => { const R = r.reach * near, c = r.cell; for (let i = Math.floor((P.x - R) / c); i <= Math.floor((P.x + R) / c); i++) for (let j = Math.floor((P.z - R) / c); j <= Math.floor((P.z + R) / c); j++) if (Math.hypot((i + 0.5) * c - P.x, (j + 0.5) * c - P.z) < R) todo.push([n, i, j]); });
       todo.sort((a, b) => far(a, P) - far(b, P));
     }
@@ -141,14 +143,14 @@ export class Fauna implements Draw {
       let p = plots.get(k);
       if (!p) {
         if (!g.world.isReady(x + c / 2, z + c / 2, c * 0.75) || !g.sites.ready(P.x, P.z)) continue;
-        const d = dice(Math.imul(i * 7919 + j, 2654435761) ^ Math.imul(n + 1, 40503) ^ Math.imul(epoch, 97)), luck = d(), home = HAUNTS.some(([q, a, b]) => q === r.kind && a >= x && a < x + c && b >= z && b < z + c);
-        plots.set(k, (p = { luck: home ? 0 : luck, fit: home ? 1 : r.fit(land, x, z, c, d), bands: [], empty: false, x: x + c / 2, z: z + c / 2, rule: n }));
+        const d = dice(Math.imul(i * 7919 + j, 2654435761) ^ Math.imul(n + 1, 40503) ^ Math.imul(epoch, 97)), luck = d(), at = HAUNTS.find(([q, a, b]) => q === r.kind && a >= x && a < x + c && b >= z && b < z + c);
+        plots.set(k, (p = { luck: at ? 0 : luck, fit: at ? 1 : r.fit(land, x, z, c, d), bands: [], empty: false, x: x + c / 2, z: z + c / 2, rule: n, at: at ? [at[1], at[2]] : null, next: 0 }));
       }
       const want = p.luck < Math.min(0.97, p.fit * share) * r.when(w);
-      if (p.bands.length) { p.bands = p.bands.filter((b) => !b.gone); if (!want) for (const b of p.bands) if (!b.leaving) b.leave(this.scene); } else if (want && !p.empty && this.count < (this.few ? 46 : this.level === 2 ? 105 : 80)) {
+      if (p.bands.length) { p.bands = p.bands.filter((b) => !b.gone); if (!want) for (const b of p.bands) if (!b.leaving) b.leave(this.scene); } else if (want && !p.empty && this.scene.now >= p.next && this.count < (this.few ? 46 : this.level === 2 ? 105 : 80)) {
         // Somebody new, but not out of thin air.
-        const d = dice(Math.floor(Math.random() * 1e9)), b = r.home(land, x, z, c, d, w, more);
-        if (!b.length) p.empty = true; else if (now || b.every((q) => Math.hypot(q.x - P.x, q.z - P.z) > r.reach * near * 0.72 || q.seen().every((o) => land.unseen(o.x, o.y, o.z, 0.3)))) { p.bands = b; this.bands.push(...b); }
+        const d = dice(Math.floor(Math.random() * 1e9)), there = p.at ? r.home(land, p.at[0] - 11, p.at[1] - 11, 22, d, w, more) : [], b = there.length ? there : r.home(land, x, z, c, d, w, more);
+        if (!b.length) p.empty = true; else if (now || b.every((q) => Math.hypot(q.x - P.x, q.z - P.z) > r.reach * near * 0.72 || q.seen().every((o) => land.unseen(o.x, o.y, o.z, 0.3)))) { p.bands = b; this.bands.push(...b); } else p.next = this.scene.now + 5 + Math.random() * 6;
       }
     }
     if (!todo.length) this.arriving = false;
@@ -164,12 +166,12 @@ export class Fauna implements Draw {
   private startle() { const P = this.g.player; this.scene.v = 0; for (const b of this.bands) b.startle(this.scene, P.x, P.z); }
 
   /** Geese do not step aside for anybody on foot. */
-  private crowd() {
+  private crowd(dt: number) {
     const { g } = this, P = g.player;
     if (g.act || !g.garage.walking) return;
     for (const b of this.bands) {
       if (!(b instanceof Geese) || Math.abs(b.x - P.x) > 14 || Math.abs(b.z - P.z) > 14) continue;
-      const s = b.push(P.x, P.y, P.z, RADIUS);
+      const s = b.push(P.x, P.y, P.z, RADIUS, dt);
       if (!s) continue;
       const l = Math.hypot(...s) || 1, nx = s[0] / l, nz = s[1] / l, v = P.vx * nx + P.vz * nz;
       P.x += s[0]; P.z += s[1];
@@ -214,7 +216,7 @@ export class Fauna implements Draw {
   }
   private size(kind: KindId, x: number, y: number, z: number, tall: number): [number, boolean, number] {
     const c = this.g.stage.camera.position, d = Math.hypot(x - c.x, y - c.y, z - c.z), P = this.g.player, r = REACH[kind]! * (this.few ? 0.66 : 1), k = clamp((r * 1.12 - Math.hypot(x - P.x, y - P.y, z - P.z)) / (r * 0.14), 0, 1);
-    return [k, d < clamp(tall * 52, 5.5, 30) * this.zoom, d];
+    return [k, d < (kind === 'coyote' ? 75 : clamp(tall * 52, 5.5, 30)) * this.zoom, d]; // its eyes are all one sees of a coyote
   }
   bird(b: Bird, kind: KindId, ground: number, sun: number) {
     const k = b.k, [grow, fine, d] = this.size(kind, b.x, b.y, b.z, k.tall * b.size);
