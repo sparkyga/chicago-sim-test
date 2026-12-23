@@ -73,6 +73,16 @@ export class Atlas {
     return null;
   }
 
+  /** The neighborhood whose border passes within r metres. The city's outlines leave slivers between them. */
+  hoodBy(x: number, z: number, r: number): Hood | null {
+    let best: Hood | null = null, bd = r * r;
+    for (const h of this.hoods) for (const g of h.rings) for (let i = 0, j = g.length - 2; i < g.length; j = i, i += 2) {
+      const ex = g[i] - g[j], ez = g[i + 1] - g[j + 1], t = Math.max(0, Math.min(1, ((x - g[j]) * ex + (z - g[j + 1]) * ez) / (ex * ex + ez * ez || 1))), d = (x - g[j] - ex * t) ** 2 + (z - g[j + 1] - ez * t) ** 2;
+      if (d < bd) { bd = d; best = h; }
+    }
+    return best;
+  }
+
   /** Streets within r metres, nearest first. */
   near(x: number, z: number, r: number): { s: number; d: number }[] {
     const best = new Map<number, number>();

@@ -26,7 +26,7 @@ export class Explore {
   constructor(private atlas: Atlas, private world: World, private store: Store, private progress: Progress, private hud: Hud) {}
 
   areaAt(x: number, z: number) {
-    return this.atlas.hoodAt(x, z)?.name ?? (this.world.classAt(x, z) === C.LAKE ? 'Lake Michigan' : 'The lakefront');
+    return this.atlas.hoodAt(x, z)?.name ?? (this.world.classAt(x, z) === C.LAKE ? 'Lake Michigan' : this.atlas.hoodBy(x, z, 170)?.name ?? 'The lakefront');
   }
 
   /** Forget the current area, so arriving somewhere by teleport announces it. */
