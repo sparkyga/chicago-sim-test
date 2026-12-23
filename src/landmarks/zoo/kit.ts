@@ -163,13 +163,14 @@ export class Kit {
     return this;
   }
 
-  /** Water with a rim of stones. Edges listed in `clear` are glass instead, to look into the water from the side. */
-  pool(ring: P2[], y: number, stones = 0, color = 0x4d9aa3, clear: number[] = []) {
+  /** Water with a rim of stones. Edges listed in `clear` are glass instead, to look into the water from the side; those in
+   *  `bare` have no stones, because a railing runs there. */
+  pool(ring: P2[], y: number, stones = 0, color = 0x4d9aa3, clear: number[] = [], bare: number[] = []) {
     this.flat(ring, y, color, M.POOL);
     const S = this.S;
     // Skirt, so the water never hangs over lower ground.
     ring.forEach(([bx, bz], i) => { const [ax, az] = ring[(i + ring.length - 1) % ring.length], q = [this.p(ax, y - 1.4, az), this.p(bx, y - 1.4, bz), this.p(bx, y, bz), this.p(ax, y, az)]; if (clear.includes(i)) { this.deep.quad(q[0], q[1], q[2], q[3], 0xffffff); S.beam(q[3], q[2], 0.09, 0x6f6a60, M.STONE); } else S.quad(q[0], q[1], q[2], q[3], 0x7d766b, M.ROCK, true); });
-    if (stones) ring.forEach(([bx, bz], i) => { if (clear.includes(i)) return; const [ax, az] = ring[(i + ring.length - 1) % ring.length], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / stones)); for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, s = hash(ax * 3 + k + bz); this.stone(ax + (bx - ax) * t, az + (bz - az) * t, stones * (0.42 + 0.26 * s), 0.2 + 0.18 * s, y); } });
+    if (stones) ring.forEach(([bx, bz], i) => { if (clear.includes(i) || bare.includes(i)) return; const [ax, az] = ring[(i + ring.length - 1) % ring.length], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / stones)); for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, s = hash(ax * 3 + k + bz); this.stone(ax + (bx - ax) * t, az + (bz - az) * t, stones * (0.42 + 0.26 * s), 0.2 + 0.18 * s, y); } });
     return this;
   }
 
@@ -178,20 +179,23 @@ export class Kit {
 
   /** Rock face along a line, `thick` metres through. The top is at `top` above the lake, give or take a little. */
   cliff(line: P2[], top: number, thick = 1.1, o: { foot?: number; color?: number } = {}) {
-    const S = this.S, c = o.color ?? ROCK, pts: P2[] = [line[0]];
-    for (let i = 1; i < line.length; i++) { const [ax, az] = line[i - 1], [bx, bz] = line[i], n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 1.7)); for (let k = 1; k <= n; k++) pts.push([ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n]); }
-    const N = pts.length, side = (i: number, s: number, k: number, y: number) => {
-      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(N - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, d = (thick / 2) * s * (k + 0.34 * (hash(i * 7.3 + k * 31 + s) - 0.5));
+    const S = this.S, c = o.color ?? ROCK, pts: P2[] = [line[0]], seed = line[0][0] * 1.3 + line[0][1];
+    for (let i = 1; i < line.length; i++) { const [ax, az] = line[i - 1], [bx, bz] = line[i], n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 1.35)); for (let k = 1; k <= n; k++) pts.push([ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n]); }
+    // Ledges from the foot to the crown: how wide, and how high up.
+    const N = pts.length, ROWS: P2[] = [[1.3, 0], [1.12, 0.34], [1.02, 0.42], [0.86, 0.74], [0.7, 0.82], [0.42, 1]], up = (i: number) => top + 0.8 * (hash(i * 3.7 + seed) - 0.35), low = (i: number) => (o.foot ?? this.y(...pts[i])) - 0.7;
+    const at = (i: number, s: number, r: number) => {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(N - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, [w, h] = ROWS[r], q = hash(i * 7.3 + r * 31 + s + seed), d = (thick / 2) * s * (w + 0.5 * (q - 0.5)), y = low(i) + (up(i) - low(i)) * Math.min(1, h + (r && r < 5 ? 0.12 * (hash(i * 5.1 + r * 13 + s * 3) - 0.5) : 0));
       return this.p(pts[i][0] - ((b[1] - a[1]) / l) * d, y, pts[i][1] + ((b[0] - a[0]) / l) * d);
-    }, up = (i: number) => top + 0.5 * (hash(i * 3.7 + pts[0][0]) - 0.45), low = (i: number) => (o.foot ?? this.y(...pts[i])) - 0.7;
+    };
     for (let i = 1; i < N; i++) {
-      const j = i - 1, ma = (low(j) + up(j)) / 2, mb = (low(i) + up(i)) / 2;
-      for (const s of [1, -1]) { const q = (k: number, y: (n: number) => number) => (s > 0 ? [side(j, s, k, y(j)), side(i, s, k, y(i))] : [side(i, s, k, y(i)), side(j, s, k, y(j))]), A = q(1.12, low), B = q(1, (n) => (n === j ? ma : mb)), C = q(0.66, up); S.quad(A[0], A[1], B[1], B[0], c, M.ROCK); S.quad(B[0], B[1], C[1], C[0], c, M.ROCK); }
-      S.quad(side(j, 1, 0.66, up(j)), side(i, 1, 0.66, up(i)), side(i, -1, 0.66, up(i)), side(j, -1, 0.66, up(j)), c, M.ROCK);
-      const f = (n: number, s: number): P2 => { const p = side(n, s, 1, 0); return [p[0], p[2]]; };
+      const j = i - 1;
+      for (const s of [1, -1]) for (let r = 1; r < ROWS.length; r++) { const [u, v] = s > 0 ? [j, i] : [i, j], k = 0.93 + 0.13 * hash(i * 11 + r * 5 + s); S.quad(at(u, s, r - 1), at(v, s, r - 1), at(v, s, r), at(u, s, r), shadeOf(c, k), M.ROCK); }
+      const m = ROWS.length - 1;
+      S.quad(at(j, 1, m), at(i, 1, m), at(i, -1, m), at(j, -1, m), c, M.ROCK);
+      const f = (n: number, s: number): P2 => { const p = at(n, s, 1); return [p[0], p[2]]; };
       this.B.block([f(j, 1), f(i, 1), f(i, -1), f(j, -1)], Math.min(low(j), low(i)), Math.max(up(i), up(j)));
     }
-    for (const [i, s] of [[0, 1], [N - 1, -1]]) S.quad(side(i, -s, 1.12, low(i)), side(i, s, 1.12, low(i)), side(i, s, 0.66, up(i)), side(i, -s, 0.66, up(i)), c, M.ROCK);
+    for (const [i, s] of [[0, 1], [N - 1, -1]]) for (let r = 1; r < ROWS.length; r++) S.quad(at(i, -s, r - 1), at(i, s, r - 1), at(i, s, r), at(i, -s, r), shadeOf(c, 0.95), M.ROCK);
     return this;
   }
 
@@ -357,7 +361,7 @@ function soil(c: { group: THREE.Object3D }): Soil | null {
   soils.set(c, s);
   return s;
 }
-const shadeOf = (c: number) => [16, 8, 0].reduce((o, s) => o | (Math.round(((c >> s) & 255) * 0.8) << s), 0);
+const shadeOf = (c: number, k = 0.8) => [16, 8, 0].reduce((o, s) => o | (Math.min(255, Math.round(((c >> s) & 255) * k)) << s), 0);
 /** The part of an outline where f is not negative. */
 function clip(P: P2[], f: (x: number, z: number) => number): P2[] {
   const Q: P2[] = [];

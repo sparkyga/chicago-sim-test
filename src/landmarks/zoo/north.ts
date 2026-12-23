@@ -26,11 +26,11 @@ export function africa(z: Zone) {
   // Giraffes and zebras share the savanna. Ponds keep them off the railings on two sides.
   const gf = PENS.giraffe.fence[0] as P2[], savanna = z.yard('giraffe');
   k.fence(part(gf, 0, 5), { style: 'rail' }); k.fence(part(gf, 5, 12), { style: 'mesh', h: 2.5 }); k.fence(part(gf, 12, 16), { style: 'rail' }); k.fence(part(gf, 16, gf.length - 1), { style: 'mesh', h: 2.5 });
-  for (const w of [WATER.giraffeS, WATER.giraffeN] as P2[][]) { k.pool(w, k.crest(w) + 0.03, 1.5); savanna.holes.push(F(w)); }
+  for (const [w, bare] of [[WATER.giraffeS, [1, 2, 3, 4, 5, 6]], [WATER.giraffeN, [0, 9]]] as [P2[], number[]][]) { k.pool(w, k.crest(w) + 0.03, 1.5, undefined, [], bare); savanna.holes.push(F(w)); }
   k.patch(1346, -386, 6, 4.5); k.patch(1352, -374, 7, 3.4, 0xa88a63, 0.5); k.patch(1333, -382, 4.5, 6);
   savanna.avoid.push(k.rack(1346, -386, 3.7), k.rack(1334, -380, 3.7), k.rock(1361.5, -379, 1.8, 1.4, 1.2), k.rock(1359.5, -376.5, 1.1, 0.9, 0.6), k.rock(1351, -398.5, 1.3, 1, 0.7), k.snag(1357.5, -390, 5.2), k.snag(1329, -386, 4.4));
   k.log(1341, -374.6, 1344.4, -372.4, 0.24); savanna.avoid.push({ x: 1342.7, z: -373.5, r: 1.9 });
-  k.board(1350.6, -408.8, 0, -1, 'giraffe').board(1348.6, -408.4, 0, -1, 'zebra').board(1354.9, -358.1, 0.1, 1, 'giraffe').board(1357, -358.5, 0.1, 1, 'zebra');
+  k.board(1350.4, -408.9, 0, -1, 'giraffe').board(1348.6, -408.4, 0, -1, 'zebra').board(1354.9, -358.1, 0.1, 1, 'giraffe').board(1357, -358.5, 0.1, 1, 'zebra');
   // Somewhere to sit down between the giraffes and the rhino.
   k.decal(WATER.brook as P2[], 0x4d9aa3, M.POOL, 0.035);
   k.shelter(HOUSES.shade as P2[], { h: 3.1 }); k.table(1388.4, -397.2, 0.7).table(1391.4, -394.4, -0.75);
