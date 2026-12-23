@@ -205,10 +205,11 @@ export class World {
 
   private clearings: { ring: [number, number][]; box: number[]; what: number }[] = [];
   /** Leave out mapped trees, street furniture or parked cars inside a ring of world [x, z] corners. Call it while
-   *  the module registers, before any chunk loads. */
-  clearing(ring: [number, number][], o: { trees?: boolean; furniture?: boolean; cars?: boolean } = {}) {
-    const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), { trees = true, furniture = true, cars = true } = o;
-    this.clearings.push({ ring, box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], what: (trees ? 1 : 0) | (furniture ? 2 : 0) | (cars ? 4 : 0) });
+   *  the module registers, before any chunk loads. `buildings` also leaves out buildings whose middle is inside: the
+   *  module then draws them itself, floor included, with `r: 'chunk'`. */
+  clearing(ring: [number, number][], o: { trees?: boolean; furniture?: boolean; cars?: boolean; buildings?: boolean } = {}) {
+    const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), { trees = true, furniture = true, cars = true, buildings = false } = o;
+    this.clearings.push({ ring, box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], what: (trees ? 1 : 0) | (furniture ? 2 : 0) | (cars ? 4 : 0) | (buildings ? 8 : 0) });
   }
 
   private request(i: number, j: number) {

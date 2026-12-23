@@ -1,0 +1,260 @@
+import * as THREE from 'three';
+import { DISPLAY, paint, solid } from '../../game/art';
+import { Builder } from '../../game/builder';
+import type { Game } from '../../game/game';
+import type { Built } from '../../game/sites';
+import { lambert } from '../../render/materials';
+import { Shape } from '../../world/build/shape';
+import type { Solids } from '../../world/collision';
+import { Floors } from '../../world/walk';
+
+export type Draw = (c: CanvasRenderingContext2D, w: number, h: number) => void;
+type V = [number, number, number];
+
+/** Flat artwork of one group of places, all on one canvas. Whatever is painted half see-through glows at night. */
+class Boards {
+  private list: { w: number; h: number; draw: Draw; x: number; y: number }[] = [];
+  private byKey = new Map<string, number>();
+  private faces: { i: number; c: V; r: V; u: V }[] = [];
+
+  /** `c` is the middle, `r` and `u` point to the right and top edge as the reader sees them. */
+  add(w: number, h: number, draw: Draw, c: V, r: V, u: V, key = '') {
+    let i = key ? this.byKey.get(key) : undefined;
+    if (i === undefined) { i = this.list.push({ w: Math.max(4, Math.round(w)), h: Math.max(4, Math.round(h)), draw, x: 0, y: 0 }) - 1; if (key) this.byKey.set(key, i); }
+    this.faces.push({ i, c, r, u });
+  }
+
+  mesh(): THREE.Mesh | null {
+    if (!this.faces.length) return null;
+    // Shelves, tallest first.
+    const P = 4, W = Math.max(1024, ...this.list.map((b) => b.w + P * 2)), order = [...this.list].sort((a, b) => b.h - a.h);
+    let x = 0, y = 0, row = 0;
+    for (const b of order) { if (x + b.w + P * 2 > W) { x = 0; y += row; row = 0; } b.x = x + P; b.y = y + P; x += b.w + P * 2; row = Math.max(row, b.h + P * 2); }
+    const H = y + row, map = paint(W, H, (c) => {
+      for (const b of this.list) {
+        c.save(); c.beginPath(); c.rect(b.x, b.y, b.w, b.h); c.clip(); c.translate(b.x, b.y);
+        b.draw(c, b.w, b.h);
+        c.restore();
+        // Repeat the border outside, so that small versions of the picture do not mix in the neighbour.
+        const e = c.canvas;
+        c.drawImage(e, b.x, b.y, b.w, 1, b.x, b.y - P, b.w, P); c.drawImage(e, b.x, b.y + b.h - 1, b.w, 1, b.x, b.y + b.h, b.w, P);
+        c.drawImage(e, b.x, b.y - P, 1, b.h + P * 2, b.x - P, b.y - P, P, b.h + P * 2); c.drawImage(e, b.x + b.w - 1, b.y - P, 1, b.h + P * 2, b.x + b.w, b.y - P, P, b.h + P * 2);
+      }
+    });
+    const n = this.faces.length, pos = new Float32Array(n * 12), nrm = new Float32Array(n * 12), uv = new Float32Array(n * 8), idx: number[] = [];
+    this.faces.forEach(({ i, c, r, u }, f) => {
+      const b = this.list[i], N = [r[1] * u[2] - r[2] * u[1], r[2] * u[0] - r[0] * u[2], r[0] * u[1] - r[1] * u[0]], l = Math.hypot(N[0], N[1], N[2]) || 1;
+      ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).forEach(([p, q], k) => {
+        for (let e = 0; e < 3; e++) { pos[f * 12 + k * 3 + e] = c[e] + r[e] * p + u[e] * q; nrm[f * 12 + k * 3 + e] = N[e] / l; }
+        uv[f * 8 + k * 2] = (b.x + ((p + 1) / 2) * b.w) / W; uv[f * 8 + k * 2 + 1] = 1 - (b.y + ((1 - q) / 2) * b.h) / H;
+      });
+      idx.push(f * 4, f * 4 + 1, f * 4 + 2, f * 4, f * 4 + 2, f * 4 + 3);
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx);
+    map.colorSpace = THREE.SRGBColorSpace;
+    const mat = lambert({
+      name: 'board',
+      color: 'if (diffuseColor.a < 0.3) discard;\nglow = diffuseColor.rgb * clamp((0.95 - diffuseColor.a) * 3.0, 0.0, 1.0) * (0.10 + 1.25 * uNight);',
+    }, { map, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    mat.userData.own = true;
+    const m = new THREE.Mesh(g, mat);
+    m.receiveShadow = true;
+    return m;
+  }
+}
+
+/** A builder that shares its buffers with the other places of the group. Finish one place before starting the next. */
+export class Place extends Builder {
+  readonly kit!: Kit;
+  private boards!: Boards;
+  private home!: V;
+  static in(kit: Kit, boards: Boards, x: number, y: number, z: number, a: number) {
+    const p = new Place(x, y, z, a);
+    Object.assign(p, { kit, draw: kit.S, thin: kit.T, solids: kit.solids, floors: kit.floors, boards, home: [kit.x, kit.y, kit.z] });
+    return p.frame();
+  }
+  /** Height of the ground at a point of this place, from its origin. */
+  under(x: number, z: number) { const [X, , Z] = this.world(x, 0, z); return this.kit.ground(X, Z) - this.y; }
+  /** Turn the drawing frame to a point of this place, for statues and other things with a front. No arguments: back to the origin. */
+  frame(x = 0, y = 0, z = 0, a = 0) {
+    const [X, Y, Z] = this.world(x, y, z);
+    this.draw.at(X - this.home[0], Y - this.home[1], Z - this.home[2], this.a + a); this.thin.at(X - this.home[0], Y - this.home[1], Z - this.home[2], this.a + a);
+    return this;
+  }
+  /** Artwork `w` by `h` metres with its middle at (x, y, z), facing local +x turned by `a`. `lean` tips it back. */
+  board(w: number, h: number, draw: Draw, x: number, y: number, z: number, o: { a?: number; lean?: number; px?: number; key?: string; both?: boolean } = {}) {
+    const { a = 0, lean = 0, px = 72, key } = o, one = (t: number) => {
+      const s = Math.sin(this.a + t), c = Math.cos(this.a + t), [X, Y, Z] = this.world(x, y, z), k = Math.cos(lean), e = Math.sin(lean);
+      this.boards.add(w * px, h * px, draw, [X - this.home[0], Y - this.home[1], Z - this.home[2]], [-s * w / 2, 0, -c * w / 2], [-c * e * h / 2, k * h / 2, s * e * h / 2], key);
+    };
+    one(a);
+    if (o.both) one(a + Math.PI);
+    return this;
+  }
+}
+
+/** A group of outdoor details, 150 to 250 m across: signs, statues, small structures. Three draw calls at most. */
+export class Kit {
+  readonly S = new Shape(); readonly T = new Shape();
+  readonly solids: Solids = { prisms: [], segs: [], posts: [] };
+  readonly floors = new Floors();
+  readonly y: number;
+  private boards = new Boards();
+  readonly each: ((dt: number, dist: number) => void)[] = [];
+  readonly extra: THREE.Object3D[] = [];
+
+  constructor(readonly g: Game, readonly x: number, readonly z: number) { this.y = g.world.surface(x, z).y; }
+
+  ground(x: number, z: number) { return this.g.world.surface(x, z).y; }
+  /** Something free-standing. */
+  at(x: number, z: number, a = 0, y = this.ground(x, z)) { return Place.in(this, this.boards, x, y, z, a); }
+  /** A mapped wall from corner to corner: +x points out of it, the origin is its middle at street level, and the reader's right is -z. */
+  wall(ax: number, az: number, bx: number, bz: number, y?: number) {
+    const l = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / l, nz = (bx - ax) / l, x = (ax + bx) / 2, z = (az + bz) / 2;
+    return this.at(x, z, Math.atan2(-nz, nx), y ?? this.ground(x + nx * 1.5, z + nz * 1.5));
+  }
+
+  built(): Built {
+    const root = new THREE.Group(), b = this.boards.mesh();
+    if (this.S.v) root.add(solid(this.S));
+    if (this.T.v) root.add(solid(this.T, true));
+    if (b) root.add(b);
+    if (this.extra.length) root.add(...this.extra);
+    root.position.set(this.x, this.y, this.z);
+    return { root, solids: this.solids, floors: this.floors, update: this.each.length ? (dt, d) => { for (const f of this.each) f(dt, d); } : undefined };
+  }
+}
+
+/** Register a group. `r` is how near the player has to be, 'chunk' for buildings drawn here instead of the mapped ones. */
+export function group(g: Game, id: string, x: number, z: number, r: number | 'chunk', ...parts: ((k: Kit) => void)[]) {
+  g.sites.add({ id: `ext:${id}`, x, z, r, build() { const k = new Kit(g, x, z); for (const f of parts) f(k); return k.built(); } });
+}
+
+/** Keep mapped trees, furniture or cars (or a whole building) away from a round spot. */
+export function clear(g: Game, x: number, z: number, r: number, o: Parameters<Game['world']['clearing']>[1] = {}) { g.world.clearing(Array.from({ length: 12 }, (_, i) => [x + Math.cos(i * 0.5236) * r, z + Math.sin(i * 0.5236) * r]), { cars: false, ...o }); }
+
+// ------------------------------------------------------------- painting ----
+export const SERIF = "Georgia, 'Times New Roman', serif", SANS = "Overpass, Arial, sans-serif", DISP = DISPLAY;
+export interface Type { font?: string; weight?: number; lit?: boolean; size?: number; stretch?: number; outline?: string; italic?: boolean }
+
+/** Text centred on (x, y), as large as fits into w by h. `lit` makes the letters glow at night. */
+export function write(c: CanvasRenderingContext2D, t: string, x: number, y: number, w: number, h: number, color: string, o: Type = {}) {
+  const { font = DISP, weight = 800, stretch = 1 } = o;
+  c.save();
+  c.translate(x, y); c.scale(stretch, 1);
+  c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  const set = (s: number) => { c.font = `${o.italic ? 'italic ' : ''}${weight} ${s}px ${font}`; };
+  let s = o.size ?? h * 1.25;
+  set(s);
+  const m = c.measureText(t), up = m.actualBoundingBoxAscent, dn = m.actualBoundingBoxDescent, k = Math.min(1, w / stretch / m.width, h / (up + dn));
+  s *= k; set(s);
+  const base = ((up - dn) * k) / 2, go = () => { c.fillText(t, 0, base); };
+  if (o.outline) { c.strokeStyle = o.outline; c.lineWidth = s * 0.14; c.lineJoin = 'round'; c.strokeText(t, 0, base); }
+  if (o.lit) { c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 0.4; go(); c.globalAlpha = 1; c.globalCompositeOperation = 'source-atop'; }
+  c.fillStyle = color; go();
+  c.restore();
+}
+/** Letters one under another. */
+export function column(c: CanvasRenderingContext2D, t: string, x: number, y0: number, w: number, h: number, color: string, o: Type = {}) { const n = t.length, s = h / n; for (let i = 0; i < n; i++) if (t[i] !== ' ') write(c, t[i], x, y0 + s * (i + 0.5), w, s * 0.8, color, o); }
+/** Panel lit from inside. */
+export function glow(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, color: string) { c.clearRect(x, y, w, h); c.globalAlpha = 0.62; c.fillStyle = color; c.fillRect(x, y, w, h); c.globalAlpha = 1; }
+export function box(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, color: string) { c.fillStyle = color; c.fillRect(x, y, w, h); }
+/** Plain name board: letters on a colour, with an optional border. */
+export const label = (t: string, fg: string, bg: string, o: Type & { border?: string; pad?: number } = {}): Draw => (c, w, h) => {
+  box(c, 0, 0, w, h, o.border ?? bg);
+  const b = o.border ? Math.max(2, h * 0.05) : 0, p = o.pad ?? 0.16;
+  box(c, b, b, w - b * 2, h - b * 2, bg);
+  write(c, t, w / 2, h / 2, w - b * 2 - h * p * 1.6, h * (1 - p * 2) - b * 2, fg, o);
+};
+
+/** Ground floor painted bay by bay: d doors, p poster case, w window, t ticket window, b plain wall, a arched doors. */
+export const front = (bays: string, o: { wall?: string; frame?: string; glass?: string; base?: string; band?: string; posters?: string[] } = {}): Draw => (c, W, H) => {
+  const { wall = '#cbbfa8', frame = '#2b2a28', glass = '#3a4146', base = '#8d8577', posters = ['#a63c2e', '#2d5b7a', '#c79a35', '#3f6b4f', '#6a3f63'] } = o, n = [...bays].reduce((s, b) => s + (b === 'd' || b === 'a' || b === 'w' ? 1.5 : 1), 0), u = W / n;
+  box(c, 0, 0, W, H, wall); box(c, 0, H * 0.93, W, H * 0.07, base);
+  if (o.band) box(c, 0, 0, W, H * 0.08, o.band);
+  let x = 0, k = 0;
+  const pane = (a: number, b: number, w: number, h: number) => { glow(c, a, b, w, h, glass); const g = c.createLinearGradient(a, b, a + w, b + h); g.addColorStop(0, 'rgba(255,226,170,.55)'); g.addColorStop(0.55, 'rgba(255,214,150,.18)'); g.addColorStop(1, 'rgba(255,224,170,.45)'); c.save(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = g; c.fillRect(a, b, w, h); c.restore(); };
+  for (const b of bays) {
+    const w = u * (b === 'd' || b === 'a' || b === 'w' ? 1.5 : 1), m = w * 0.09, top = H * 0.2, bot = H * 0.93;
+    if (b === 'd' || b === 'a') {
+      box(c, x + m, top, w - m * 2, H - top, frame);
+      if (b === 'a') { c.fillStyle = frame; c.beginPath(); c.arc(x + w / 2, top + 1, (w - m * 2) / 2, Math.PI, 0); c.fill(); }
+      const dw = (w - m * 2) / 2;
+      for (const i of [0, 1]) { pane(x + m + dw * i + dw * 0.1, top + H * 0.13, dw * 0.8, H * 0.55); box(c, x + m + dw * (i ? 1.06 : 0.86), H * 0.6, dw * 0.08, H * 0.14, '#c9b27a'); }
+      pane(x + m + dw * 0.1, top + H * 0.025, dw * 1.8, H * 0.08);
+    } else if (b === 'w') { box(c, x + m * 0.6, top, w - m * 1.2, bot - top - H * 0.1, frame); pane(x + m, top + H * 0.03, w - m * 2, bot - top - H * 0.16); box(c, x + w / 2 - 2, top, 4, bot - top - H * 0.1, frame); }
+    else if (b === 'p') { box(c, x + m, H * 0.26, w - m * 2, H * 0.52, frame); glow(c, x + m * 1.6, H * 0.285, w - m * 3.2, H * 0.47, '#efe8d8'); box(c, x + m * 2.2, H * 0.31, w - m * 4.4, H * 0.27, posters[k % posters.length]); for (let i = 0; i < 4; i++) box(c, x + m * 2.6, H * (0.62 + i * 0.03), (w - m * 5.2) * (i % 2 ? 0.7 : 1), H * 0.012, '#4a4640'); k++; }
+    else if (b === 't') { box(c, x + m, H * 0.3, w - m * 2, H * 0.4, frame); pane(x + m * 1.8, H * 0.33, w - m * 3.6, H * 0.3); box(c, x + m * 0.5, H * 0.68, w - m, H * 0.035, base); }
+    x += w;
+  }
+};
+
+// ------------------------------------------------------------ structures ----
+const LAMP = 1;
+/** Theatre canopy: letter boards on three sides, lamps underneath, two rods to the wall. */
+export function marquee(p: Place, o: { z?: number; w: number; d: number; y?: number; h: number; name: string; lines: string[]; body: number; css: string; ink?: string; paper?: string; gold?: number; face?: string }) {
+  const { z = 0, w, d, y = 3.5, h, body, gold = 0xc9a24a, paper = '#f6edd6', ink = '#1c1a18' } = o, D = p.draw;
+  p.box(d / 2, y + h / 2, z, d, h, w, body);
+  for (const e of [0, h]) { D.box(d + 0.05, y + e, z, 0.14, 0.14, w + 0.28, gold, 10); for (const s of [1, -1]) D.box(d / 2, y + e, z + s * (w / 2 + 0.05), d, 0.14, 0.14, gold, 10); }
+  // Lamps under it, a rod at each side.
+  D.quad([0.15, y - 0.02, z - w / 2 + 0.15], [d - 0.15, y - 0.02, z - w / 2 + 0.15], [d - 0.15, y - 0.02, z + w / 2 - 0.15], [0.15, y - 0.02, z + w / 2 - 0.15], 0xd9cba8);
+  const n = Math.max(2, Math.round(w / 1.2)), k = Math.max(1, Math.round(d / 1.2));
+  for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const a = z - w / 2 + (w * (i + 0.5)) / n, b = (d * (j + 0.5)) / k; D.quad([b - 0.14, y - 0.05, a - 0.14], [b + 0.14, y - 0.05, a - 0.14], [b + 0.14, y - 0.05, a + 0.14], [b - 0.14, y - 0.05, a + 0.14], 0xfff1cf, LAMP); }
+  for (const s of [1, -1]) D.beam([0.05, y + h + 1.7, z + s * w * 0.36], [d * 0.8, y + h, z + s * w * 0.36], 0.06, 0x3a3a3a);
+  const face = (m: string[]): Draw => (c, W, H) => {
+    box(c, 0, 0, W, H, o.css);
+    const top = o.name ? H * (m.length ? 0.42 : 0.94) : 0;
+    if (o.name) write(c, o.name, W / 2, top * 0.54, W * 0.9, top * 0.74, o.face ?? '#ffe7b0', { lit: true });
+    if (!m.length) return;
+    glow(c, W * 0.03, top + H * 0.02, W * 0.94, H - top - H * 0.06, paper);
+    m.forEach((t, i) => write(c, t, W / 2, top + H * 0.02 + ((H - top - H * 0.06) * (i + 0.5)) / m.length, W * 0.86, ((H - top) / m.length) * 0.58, ink, { weight: 700 }));
+  };
+  p.board(w, h, face(o.lines), d + 0.04, y + h / 2, z);
+  for (const s of [1, -1]) p.board(d, h, face(d > 2.2 ? o.lines.slice(0, 2) : []), d / 2, y + h / 2, z + s * (w / 2 + 0.04), { a: (-s * Math.PI) / 2, key: `mq:${o.name}:${d}` });
+}
+
+/** Upright sign standing out from the wall, read from both sides. */
+export function blade(p: Place, t: string, o: { z?: number; y: number; h: number; d?: number; body: number; css: string; color: string; gap?: number; wide?: number; edge?: number }) {
+  const { z = 0, y, h, d = 1.3, gap = 0.35, wide = 0.34, edge } = o, D = p.draw;
+  D.box(gap + d / 2, y + h / 2, z, d, h, wide, o.body);
+  if (edge) for (const e of [y, y + h]) D.box(gap + d / 2, e, z, d + 0.1, 0.1, wide + 0.1, edge, 10);
+  for (const e of [0.15, 0.85]) D.box(gap / 2, y + h * e, z, gap, 0.12, 0.12, 0x3a3a3a);
+  const draw: Draw = (c, W, H) => { box(c, 0, 0, W, H, o.css); column(c, t, W / 2, H * 0.03, W * 0.74, H * 0.94, o.color, { lit: true }); };
+  for (const s of [1, -1]) p.board(d, h, draw, gap + d / 2, y + h / 2, z + s * (wide / 2 + 0.03), { a: (-s * Math.PI) / 2, key: `bl:${t}` });
+  p.block([[gap, z - wide / 2], [gap + d, z - wide / 2], [gap + d, z + wide / 2], [gap, z + wide / 2]], y, y + h);
+}
+
+/** Cloth awning over a window or door, striped if two colours are given. */
+export function awning(p: Place, z: number, w: number, y: number, d: number, a: number, b = a) {
+  const n = a === b ? 1 : Math.max(3, Math.round(w / 0.45)), T = p.thin, s = w / n, h = d * 0.62;
+  for (let i = 0; i < n; i++) {
+    const u = z - w / 2 + s * i, v = u + s, c = i % 2 ? b : a;
+    T.quad([0.04, y + h, v], [d, y, v], [d, y, u], [0.04, y + h, u], c, 26); T.quad([d, y - 0.28, v], [d, y - 0.28, u], [d, y, u], [d, y, v], c, 26);
+  }
+  for (const e of [z - w / 2, z + w / 2]) T.quad([0.04, y + h, e], [0.04, y, e], [d, y, e], [d, y, e], a, 26);
+}
+
+/** Stone block to stand something on, with a foot and a cap. Solid. */
+export function plinth(p: Place, x: number, z: number, w: number, d: number, h: number, color: number, code = 21) {
+  const D = p.draw;
+  p.box(x, h / 2 - 0.15, z, w, h + 0.3, d, color, code, 'b');
+  D.box(x, 0.09, z, w + 0.36, 0.48, d + 0.36, color, code, 'b'); D.box(x, h - 0.09, z, w + 0.2, 0.18, d + 0.2, color, 23);
+}
+
+/** Iron fence: rails and posts are solid shapes, the bars are a picture. */
+export function railing(p: Place, pts: [number, number][], h = 1.2, color = 0x24282a, closed = false) {
+  const D = p.draw, css = `#${color.toString(16).padStart(6, '0')}`, n = pts.length;
+  for (let i = 0; i < (closed ? n : n - 1); i++) {
+    const [ax, az] = pts[i], [bx, bz] = pts[(i + 1) % n], l = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.round(l / 2.4)), t = Math.atan2(bx - ax, bz - az);
+    const g = (k: number): [number, number, number] => { const x = ax + ((bx - ax) * k) / m, z = az + ((bz - az) * k) / m; return [x, p.under(x, z), z]; };
+    for (let k = 0; k < m; k++) {
+      const a = g(k), b = g(k + 1);
+      D.beam([a[0], a[1] - 0.1, a[2]], [a[0], a[1] + h + 0.12, a[2]], 0.07, color);
+      if (k === m - 1 && !closed) D.beam([b[0], b[1] - 0.1, b[2]], [b[0], b[1] + h + 0.12, b[2]], 0.07, color);
+      for (const e of [0.12, h]) D.beam([a[0], a[1] + e, a[2]], [b[0], b[1] + e, b[2]], 0.045, color);
+      p.fence(a[0], a[2], b[0], b[2], Math.min(a[1], b[1]) - 0.3, Math.max(a[1], b[1]) + h);
+      p.board(l / m, h - 0.1, (c, W, H) => { c.clearRect(0, 0, W, H); c.fillStyle = css; const q = Math.round(l / m / 0.14); for (let j = 1; j < q; j++) c.fillRect((W * j) / q - 1.2, 0, 2.4, H); }, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + h / 2 + 0.05, (a[2] + b[2]) / 2, { a: t, both: true, key: `rail:${(l / m).toFixed(1)}:${h}:${css}` });
+    }
+  }
+}
