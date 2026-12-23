@@ -5,7 +5,7 @@ import type { Game } from '../../game/game';
 import type { Built } from '../../game/sites';
 import { geometry } from '../../render/models';
 import { Shape } from '../../world/build/shape';
-import { ART, ART_LIT, Prints, shapeOf, zooMesh } from './art';
+import { ART, ART_LIT, OPEN, Prints, shapeOf, zooMesh } from './art';
 import { NearShadow } from './cast';
 import type { P2 } from './life';
 import { alongX, alongZ, Masonry, type Hole } from './walls';
@@ -126,12 +126,12 @@ export function lionhouse(g: Game): Built {
   // Roof.
   for (const [z, s] of [[N - 0.45, -1], [S0 + 0.45, 1]] as const) {
     const y = roofY(z), a = X0 + 0.55, b = X1 - 0.55, q = [[a, y, z], [b, y, z], [b, RIDGE, RZ], [a, RIDGE, RZ]];
-    if (s > 0) S.quad(q[0], q[1], q[2], q[3], ROOF, M.SHINGLE); else S.quad(q[1], q[0], q[3], q[2], ROOF, M.SHINGLE);
-    if (s > 0) S.quad([b, y - 0.02, z], [a, y - 0.02, z], [a, y - 0.02, z - 0.6], [b, y - 0.02, z - 0.6], 0x5a4436); else S.quad([a, y - 0.02, z], [b, y - 0.02, z], [b, y - 0.02, z + 0.6], [a, y - 0.02, z + 0.6], 0x5a4436);
+    if (s > 0) S.quad(q[0], q[1], q[2], q[3], ROOF, M.SHINGLE + OPEN); else S.quad(q[1], q[0], q[3], q[2], ROOF, M.SHINGLE + OPEN);
+    if (s > 0) S.quad([b, y - 0.02, z], [a, y - 0.02, z], [a, y - 0.02, z - 0.6], [b, y - 0.02, z - 0.6], 0x5a4436, OPEN); else S.quad([a, y - 0.02, z], [b, y - 0.02, z], [b, y - 0.02, z + 0.6], [a, y - 0.02, z + 0.6], 0x5a4436, OPEN);
     const w = (p: number[]) => B.world(p[0], p[1], p[2]);
     B.floors.quad(w(q[0]), w(q[1]), w(q[2]), w(q[3]), 0.25);
   }
-  S.box(0, RIDGE + 0.05, RZ, X1 - X0 - 1.2, 0.16, 0.34, 0x6d4231, 0, 'b');
+  S.box(0, RIDGE + 0.05, RZ, X1 - X0 - 1.2, 0.16, 0.34, 0x6d4231, OPEN, 'b');
   for (const x of [-20, 0, 20]) { S.cyl(x, RZ, RIDGE - 0.4, RIDGE + 0.9, 0.55, 0.5, 10, 0x6f7a72); S.cyl(x, RZ, RIDGE + 0.9, RIDGE + 1.5, 0.78, 0.05, 10, 0x6f7a72); }
 
   // Solid parts of the long walls; the three middle arches are open.
@@ -233,7 +233,7 @@ export function greathall(g: Game): Built {
 
   const at = (x: number, z: number) => hall(x, z), c = at(0, -0.1), l = at(-0.7, -17);
   return { root: H.root(g.input.touch, false), solids: B.solids, floors: B.floors, rooms: [
-    { x: c[0], z: c[1], a: AT.a, hx: 32.9, hz: 7.6, y0: F - 0.4, y1: 18.2, color: 0xffdfb4, level: 0.52, keep: 0.24 },
+    { x: c[0], z: c[1], a: AT.a, hx: 32.4, hz: 7.6, y0: F - 0.4, y1: 17.6, color: 0xffdfb4, level: 0.52, keep: 0.24 },
     { x: l[0], z: l[1], a: AT.a, hx: 8.2, hz: 9.2, y0: 5, y1: 10.8, color: 0xffe6c4, level: 0.2, keep: 0.8 },
   ] };
 }

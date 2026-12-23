@@ -10,6 +10,9 @@ export const ART = 90;
 /** Same, but it glows at night. */
 export const ART_LIT = 91;
 
+/** Add this to a code for the outside of a building: the lamps inside do not reach it, even though their box does. */
+export const OPEN = 128;
+
 const W = 2048, H = 1300, TEXT = "'Overpass', 'Helvetica Neue', Arial, sans-serif";
 /** Pieces of the sheet by name: x, y, width, height in pixels. */
 const SLOTS: Record<string, [number, number, number, number]> = {};
@@ -148,6 +151,7 @@ export function zooMaterial(small = false) {
     vBegin: 'vCol = pcol; vOP = position; vON = normal; vArt = art;',
     fHead: `varying vec4 vCol; varying vec3 vOP; varying vec3 vON; varying vec2 vArt;\nuniform sampler2D uArt; uniform float uLeaf; uniform vec3 uLeafTint;\n${SURFACE}`,
     color: `int k = int(vCol.a * 255.0 + 0.5);
+      if (k >= ${OPEN}) { k -= ${OPEN}; rm = vec4(0.0, 0.0, 0.0, 1.0); gDry = 0.0; }
       float hold = 0.9;
       vec3 c = pow(vCol.rgb, vec3(2.2));
       ${LAMP_LINES}
