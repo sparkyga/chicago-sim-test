@@ -97,6 +97,10 @@ class Fishing {
     g.each.push((dt) => this.each(dt));
     addEventListener('mousedown', (e) => { if (this.angler && e.button === 0 && g.input.locked && !g.wheel.on) this.mouse = true; });
     addEventListener('mouseup', () => { this.mouse = false; });
+    // Closing the page with a fish in the hands does not cost its reward.
+    const keep = () => { if (this.owed) { this.pay(); g.store.flush(); } };
+    addEventListener('pagehide', keep);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) keep(); });
   }
 
   private get log() { return this.g.store.data.fish; }
@@ -412,7 +416,7 @@ class Fishing {
   private show(dt: number, a: Angler) {
     const { gauge } = this, L = this.log, green = L.landed < 4, btn = this.g.hud.touch ? 'Cast' : 'Space';
     switch (a.phase) {
-      case 'ready': gauge.idle(); gauge.help(L.casts < 4 ? (this.span ? `Hold ${btn}, then let go` : 'Face the water') : ''); break;
+      case 'ready': gauge.idle(); gauge.help(L.casts < 4 ? (this.span ? `Hold ${btn}, then let go` : 'Face the water') : L.landed < 10 && this.shoal.spots.some((s) => s.who && !s.gone && !s.off && s.t > 1) ? 'Cast beside the shadow' : ''); break;
       case 'load': gauge.cast(a.power); gauge.help(a.aim ? `${Math.round((a.aim * 3.28084) / 5) * 5} ft` : ''); break;
       case 'wait': gauge.idle(); gauge.help(green && !a.biting ? 'Wait until it goes under' : ''); break;
       case 'fight': {
@@ -594,7 +598,7 @@ class Fishing {
       case 'fly': { const s = clamp(a.t / a.flight, 0, 1), [tx, tz] = this.place(a.dist, 0); end.lerpVectors(this.from, this.a.set(tx, sea, tz), s); end.y += (1.1 + 0.1 * a.dist) * 4 * s * (1 - s); bobbing = true; sag = 0.25; pull = a.t < 0.2 ? 0.5 : 0.05; break; }
       case 'wait': { const u = this.bounce.k * sin(PI * (this.bounce.t = max(0, this.bounce.t - dt / 0.36))), w = (0.012 + (this.water === 'lake' ? 0.035 * wind : 0)), h = w * (sin(this.bob * 1.9 + x) + 0.5 * sin(this.bob * 3.1 + z)); end.set(x, sea + h - 0.07 * a.dip * (a.biting ? 5 : 1.2), z); if (a.biting) { end.x += 0.12 * sin(this.bob * 9); end.z += 0.12 * cos(this.bob * 7); } else if (u > 0) { end.x += sin(this.aim - a.side) * 0.35 * u; end.z += cos(this.aim - a.side) * 0.35 * u; end.y += 0.17 * u; } bobbing = true; pull = a.reeling ? 0.22 : 0.05 + 0.5 * a.dip + 0.3 * max(0, u); sag = a.biting ? 0.03 : a.reeling ? 0.08 : 0.28 + 0.016 * a.dist; break; }
       case 'fight': { const o = this.fish; pull = 0.12 + a.tension; sag = max(0.01, 0.7 - a.tension * 1.8); if (o?.visible && this.what?.kind) end.set(0.48, 0, 0).applyQuaternion(o.quaternion).multiplyScalar(this.long).add(o.position); else end.set(x, sea - 0.05, z); break; }
-      case 'land': { const o = this.fish; if (met || !o?.visible || (!this.lone && a.t > 0.7) || a.remains < TOSS) { end.set(old.x, old.y - 0.5, old.z); sag = 0; bobbing = met || a.remains < TOSS; shown = bobbing || !!this.what?.junk; } else { if (this.what!.kind) end.set(0.48, 0, 0).applyQuaternion(o.quaternion).multiplyScalar(this.long).add(o.position); else end.copy(o.position); pull = 0.3; sag = 0.05; } break; }
+      case 'land': { const o = this.fish; if (met || !o?.visible || (!this.lone && a.t > 0.7) || a.remains < TOSS) { end.set(old.x, old.y - 0.5, old.z); sag = 0; bobbing = met || a.remains < TOSS; shown = bobbing || !!this.what?.junk; } else { if (this.what!.kind) end.set(0.48, 0, 0).applyQuaternion(o.quaternion).multiplyScalar(this.long).add(o.position); else end.copy(o.position); const slack = this.lone ? ease((a.t - 0.6) / 0.7) : 0; pull = 0.3 - 0.22 * slack; sag = 0.05 + 0.22 * slack * old.distanceTo(end); } break; } // slack once the hand has it, and clear of the face
       case 'back': end.set(x, max(sea, old.y - 0.6 - a.dist * 0.12), z); bobbing = true; sag = 0.1; pull = 0.15; break;
     }
     // Bend toward the pull, seen from the rod.
@@ -606,7 +610,7 @@ class Fishing {
     if (shown) line.set(tip, end, sag, sea, alarm, max(1.1, cv.height / 760), cv.width, cv.height);
     line.mesh.visible = shown;
     // The bobber rides at the end of the line, or a little way up it while there is a fish below.
-    if (bobbing) float.position.copy(end); else { const d = tip.distanceTo(end); float.position.lerpVectors(end, tip, a.phase === 'fight' ? min(0.45, 0.8 / max(0.4, d)) : 0.82); if (a.phase === 'fight') float.position.y = max(float.position.y, sea - 0.01); }
+    if (bobbing) float.position.copy(end); else { const u = a.phase === 'fight' ? min(0.45, 0.8 / max(0.4, tip.distanceTo(end))) : 0.82; float.position.lerpVectors(end, tip, u); float.position.y -= sag * 4 * u * (1 - u); if (a.phase === 'fight') float.position.y = max(float.position.y, sea - 0.01); }
     float.visible = shown && (!bobbing || a.phase !== 'land' || met || a.remains < TOSS);
     float.scale.setScalar(clamp(cam.distanceTo(float.position) * 0.17, 0.85, 4));
     const tilt = a.phase === 'wait' ? 0.1 + 0.1 * sin(this.bob * 2.3) + 0.5 * a.dip : 0;
