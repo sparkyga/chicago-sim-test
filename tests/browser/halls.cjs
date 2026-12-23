@@ -68,8 +68,13 @@ const { open, suite } = require('./lib.cjs');
     return bad;
   });
   t.ok(r.length === 0, `34 runs inside end at a wall or at the door ${JSON.stringify(r)}`);
-  r = await p.evaluate(() => { // run at the outside of the base, the wings and the arcades
-    const bad = []; for (let i = 0; i < 26; i++) { const a = (i / 26) * 6.283 + 0.14, x = Math.cos(a) * 60, z = Math.sin(a) * 60, [X, Z] = at(x, z); P.x = X; P.z = Z; P.y = sim.world.surface(X, Z).y; P.vx = P.vy = P.vz = 0; P.grounded = true; /* whoever starts in front of the open door runs at the wall beside it */ const [cx, cz] = x > 0 && Math.abs(z) < 26 ? at(0, z < 0 ? -9 : 9) : at(-3, 0); P.yaw = Math.atan2(X - cx, Z - cz); hold(['KeyW', 'ShiftLeft'], 9); const m = me(); if (Math.hypot(m.x, m.z) < 16.4 && !(m.x > 0 && Math.abs(m.z) < 1.6)) bad.push([m.x.toFixed(1), m.z.toFixed(1), m.y.toFixed(1)]); }
+  r = await p.evaluate(() => { // run at the outside of the base, the wings and the arcades; the open door is the only way in
+    const bad = [];
+    for (let i = 0; i < 26; i++) {
+      const a = (i / 26) * 6.283 + 0.14, x = Math.cos(a) * 60, z = Math.sin(a) * 60, [X, Z] = at(x, z); P.x = X; P.z = Z; P.y = sim.world.surface(X, Z).y; P.vx = P.vy = P.vz = 0; P.grounded = true;
+      const [cx, cz] = at(-3, 0); P.yaw = Math.atan2(X - cx, Z - cz);
+      let door = false; for (let k = 0; k < 90; k++) { hold(['KeyW', 'ShiftLeft'], 0.1); const m = me(); if (m.x > 12 && m.x < 19 && Math.abs(m.z) < 1.8) door = true; if (Math.hypot(m.x, m.z) < 16 && !door) { bad.push([i, m.x.toFixed(1), m.z.toFixed(1), m.y.toFixed(1)]); break; } }
+    }
     return bad;
   });
   t.ok(r.length === 0, `nobody gets through the outside walls ${JSON.stringify(r)}`);
