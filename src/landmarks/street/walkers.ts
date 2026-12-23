@@ -157,6 +157,9 @@ export class Walkers {
       const off = w.keep + w.dodge, tx = q[0] - hz * off - P.x, tz = q[1] + hx * off - P.z, tl = Math.hypot(tx, tz) || 1;
       let nx = P.x, nz = P.z;
       if (go) { nx += (tx / tl) * go * dt; nz += (tz / tl) * go * dt; } else if (Math.abs(w.dodge) > 0.08 && side) { nx += -hz * Math.sign(w.dodge) * 0.9 * dt; nz += hx * Math.sign(w.dodge) * 0.9 * dt; }
+      // Never shove the player aside: along him, not into him.
+      const ax = P.x - you.x, az = P.z - you.z, away = Math.hypot(ax, az) || 1, room = you.r + BODY + 0.14, inward = -((nx - P.x) * ax + (nz - P.z) * az) / away;
+      if (inward > 0 && away - inward < room && Math.abs(you.y - P.y) < 2) { const back = Math.min(inward, room - (away - inward)); nx += (ax / away) * back; nz += (az / away) * back; }
       const s = W.floor(nx, nz, P.y + 0.55), r = W.collision.resolve(nx, nz, s.y, s.y + 1.7, BODY, 0.35);
       const mx = r.x - P.x, mz = r.z - P.z, real = Math.hypot(mx, mz);
       P.x = r.x; P.z = r.z;

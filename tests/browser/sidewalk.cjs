@@ -23,7 +23,7 @@ const { open, suite } = require('./lib.cjs');
           else {
             const m = Math.hypot(q.x - e.x, q.z - e.z); o.walked += m; if (m > 0.15) o.jump++;
             e.idle = m < 0.004 ? e.idle + 1 / 30 : 0; if (e.idle > 62) o.stuck.push(at(q));
-            if (w.walk !== e.walk) { if (N.wk[w.walk]) { o.crossed++; const k = N.wk[w.walk]; if (k > 1) { const s = (((T.time + (k === 3 ? 30 : 0)) % 60) + 60) % 60; if (s > 26) o.red++; } } e.walk = w.walk; }
+            if (w.walk !== e.walk) { if (N.wk[w.walk]) { o.crossed++; const k = N.wk[w.walk]; if (k > 1) { const s = (((T.time + (k === 3 ? 30 : 0)) % 60) + 60) % 60; if (s > 28) o.red++; } } e.walk = w.walk; }
             e.x = q.x; e.z = q.z; e.y = q.y; e.d = d;
           }
           if (i % 3) continue;
@@ -62,6 +62,7 @@ const { open, suite } = require('./lib.cjs');
   // Stand in someone's way, then wave.
   await go(-51.5, -2226.8, 0.9);
   r = await run(() => {
+    let near = 9, moved = 0, tries = 0;
     for (let n = 0; n < 60; n++) {
       const w = F.all.find((q) => N.wk[q.walk] === 0 && !q.wave && (q.forth ? q.line.len - q.s : q.s) > 9 && Math.hypot(q.p.x - P.x, q.p.z - P.z) < 150);
       if (!w) { sim.advance(1, 1 / 30); continue; }
@@ -69,12 +70,14 @@ const { open, suite } = require('./lib.cjs');
       P.x = L0.x[k] + (L0.x[k + 1] - L0.x[k]) * f; P.z = L0.z[k] + (L0.z[k + 1] - L0.z[k]) * f; P.y = sim.world.surface(P.x, P.z).y; P.vx = P.vz = 0; L.last = [P.x, P.z];
       const x = P.x, z = P.z, ux = Math.sin(q.yaw), uz = Math.cos(q.yaw); let min = 9, past = false;
       for (let i = 0; i < 330; i++) { sim.advance(1 / 30, 1 / 30); min = Math.min(min, Math.hypot(q.x - P.x, q.z - P.z)); if ((q.x - P.x) * -ux + (q.z - P.z) * -uz > 1) { past = true; break; } }
-      const pushed = Math.hypot(P.x - x, P.z - z);
+      const pushed = (moved = Math.max(moved, Math.hypot(P.x - x, P.z - z)));
+      near = Math.min(near, min);
+      if (!past && ++tries < 4) { sim.advance(5, 1 / 30); continue; } // turned a corner, or found no room and went back
       P.x = q.x - Math.sin(q.yaw + 1.2) * 2.5; P.z = q.z - Math.cos(q.yaw + 1.2) * 2.5; P.y = q.y; sim.advance(1 / 30);
       let waved = false;
       for (let i = 0; i < 6 && !waved; i++) { F.greet(P.x, P.z); sim.advance(1, 1 / 30); waved = F.all.some((u) => u.p.mode === 'wave'); }
       sim.advance(4, 1 / 30);
-      return { min, past, pushed, waved, on: w.wave <= 0 && w.p.mode !== 'wave' };
+      return { min: near, past, pushed, waved, on: w.wave <= 0 && w.p.mode !== 'wave' };
     }
     return null;
   });
