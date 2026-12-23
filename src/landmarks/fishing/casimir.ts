@@ -1,0 +1,51 @@
+import * as THREE from 'three';
+import { Builder } from '../../game/builder';
+import { M } from '../../game/art';
+import type { Game } from '../../game/game';
+import { WEAR } from '../../render/people';
+import { table } from './odds';
+import { waterAt } from './water';
+import { outside } from '../fishing';
+
+/** The old angler by Diversey Harbor, on an upturned bucket, with a rod that has seen better days. */
+const AT = { x: 1262, z: -1035, yaw: -1.2 };
+
+/** What bites now, in his words. */
+function lately(g: Game) {
+  const w = waterAt(g.world, AT.x - Math.sin(AT.yaw) * 9, AT.z - Math.cos(AT.yaw) * 9) ?? 'harbor', l = table(outside(g, w)).slice(0, 2).map(([q]) => q.name.toLowerCase());
+  return `This time of year it is mostly ${l[0]} here${l[1] ? `, and some ${l[1]}` : ''}. The lake side is different fish altogether.`;
+}
+
+export function oldAngler(g: Game) {
+  g.locals.add({
+    id: 'casimir', name: 'Casimir', job: 'angler', x: AT.x, z: AT.z, yaw: AT.yaw, mode: 'sit',
+    folk: { skin: 0xd9a984, hair: 0xb9b6b0, top: 0x6b6f5e, low: 0x4d4a42, accent: 0x5a5444, wear: WEAR.cap | WEAR.vest },
+    lines: [
+      'Wait until the bobber goes all the way under. Before that it is only a goby reading the menu.',
+      lately,
+      'Rings on the water, a shadow, an old post: cast right beside it. Fish are not evenly spread. Neither is anything else.',
+      'When a big one runs, let it. When it stops, reel. That is all there is to it, and it took me forty years.',
+      'Lean the rod the other way from where the fish goes. It tires the fish. Yours truly as well.',
+      'Salmon jump. Give line when they do. Most people hold on, and then they have a story and no salmon.',
+      'There is a golden one out there. I saw it twice, both times just after sunrise, with the water flat as a plate.',
+      'The golden one comes to people who keep casting and know their fish. Nobody has ever caught it. Officially.',
+    ],
+  });
+  g.sites.add({ id: 'casimir', x: AT.x, z: AT.z, r: 130, build: () => {
+    const y = g.world.surface(AT.x, AT.z).y, B = new Builder(AT.x, y, AT.z, AT.yaw + Math.PI / 2), D = B.draw;
+    // Bucket he sits on, tackle box, thermos.
+    D.cyl(-0.02, 0, 0, 0.4, 0.15, 0.135, 14, 0xf1efe8); D.cyl(-0.02, 0, 0.02, 0.05, 0.158, 0.157, 14, 0xe2dfd6, 0, false);
+    D.box(0.12, 0.09, 0.62, 0.24, 0.18, 0.42, 0x3f6b52); D.box(0.12, 0.19, 0.62, 0.25, 0.03, 0.43, 0x2f5140); D.box(0.12, 0.225, 0.62, 0.03, 0.02, 0.16, 0x9aa0a4);
+    D.cyl(-0.12, -0.42, 0, 0.24, 0.045, 0.045, 10, 0xc0392f, M.GLOSS); D.cyl(-0.12, -0.42, 0.24, 0.3, 0.035, 0.032, 10, 0xd9dcde, M.GLOSS);
+    B.post(0, 0, 0.3, 0, 1.3); B.post(0.12, 0.62, 0.22, 0, 0.3);
+    // The rod lies in his right hand and bends a little toward the water.
+    const n = 14, pts = Array.from({ length: n }, (_, i) => { const u = i / (n - 1), l = -0.35 + 3 * u; return [0.4 + l * 0.93, 0.655 + l * 0.36 - 0.24 * u * u * u, 0.215]; });
+    D.tube(pts, pts.map((_, i) => 0.0135 - 0.0095 * (i / (n - 1))), 6, 0xb98f4c); D.tube([pts[0], pts[2]], [0.017, 0.017], 7, 0x2a2c2e); D.cylZ(0.47, 0.61, 0.215, 0.035, 0.03, 12, 0x8a8f93, M.GLOSS);
+    const tip = pts[n - 1], sea = 0 - y, far = 9.5; // line and bobber
+    for (let i = 0; i < 8; i++) { const at = (u: number) => [tip[0] + (far - tip[0]) * u, tip[1] + (sea + 0.05 - tip[1]) * u - 1.1 * u * (1 - u), tip[2]]; D.beam(at(i / 8), at((i + 1) / 8), 0.004, 0xeef2f3); }
+    const F = new THREE.Group(), f = new Builder(0, 0, 0); f.draw.ball(0, 0, 0, 0.05, 0.05, 0.05, 10, 0xf7f5ee, M.GLOSS, -1, 0.05); f.draw.ball(0, 0, 0, 0.0505, 0.0505, 0.0505, 10, 0xe4002b, M.GLOSS, 0.05, 1); f.draw.cyl(0, 0, 0.045, 0.13, 0.008, 0.007, 6, 0xf26b21); f.draw.ball(0, 0.135, 0, 0.011, 0.013, 0.011, 6, 0xffd9a0, M.LAMP);
+    F.add(f.group()); F.position.set(far, sea + 0.01, tip[2]);
+    let t = 0;
+    return B.built({ extra: [F], update: (dt) => { t += dt; F.position.y = sea + 0.012 * Math.sin(t * 1.9) + (Math.sin(t * 0.37) > 0.93 ? -0.035 * Math.abs(Math.sin(t * 7)) : 0); F.rotation.z = 0.08 * Math.sin(t * 1.3); } });
+  } });
+}

@@ -1,6 +1,21 @@
 /** Progress, kept in localStorage on this machine only. */
 export interface Look { skin: string; hair: string; hairColor: string; top: string; bottom: string; hat: string; glasses: string }
 
+/** Fishing: lifetime numbers, the best of each kind, and what it has unlocked. */
+export interface FishLog {
+  casts: number; landed: number; lost: number;
+  /** Days with at least one cast, and the last of them. */
+  days: number; day: string;
+  /** How many, longest in inches, heaviest in pounds, and when the first was landed. */
+  kinds: Record<string, { n: number; len: number; lb: number; at: number }>;
+  /** Boots and the like. */
+  junk: Record<string, number>;
+  /** Milestones, with the time they were reached. */
+  got: Record<string, number>;
+  rod: string;
+  view: 'first' | 'third';
+}
+
 export interface Save {
   v: 1;
   xp: number;
@@ -22,12 +37,14 @@ export interface Save {
   /** Metres covered, by way of travel. */
   far: Record<string, number>;
   counts: Record<string, number>;
+  fish: FishLog;
 }
 
 export const FRESH: Save = {
   v: 1, xp: 0, hoods: [], places: [], quests: {}, best: {},
   look: { skin: 'tan', hair: 'short', hairColor: 'brown', top: 'red', bottom: 'jeans', hat: 'none', glasses: 'none' },
   known: [], keys: [], door: false, tutorial: false, at: null, camera: { foot: 'first', ride: 'third' }, far: {}, counts: {},
+  fish: { casts: 0, landed: 0, lost: 0, days: 0, day: '', kinds: {}, junk: {}, got: {}, rod: 'cane', view: 'third' },
 };
 
 const KEY = 'chicago-sim.save';
