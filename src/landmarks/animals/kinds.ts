@@ -13,17 +13,17 @@ export interface Kind {
 const kind = (id: string, name: string, xp: number, sight: number, hint: string): Kind => ({ id, name, xp, sight, hint });
 
 export const WILDLIFE: Kind[] = [
-  kind('pigeon', 'pigeon', 5, 12, 'Any sidewalk'),
-  kind('sparrow', 'house sparrow', 5, 7, 'Street corners, by day'),
-  kind('gull', 'ring-billed gull', 5, 22, 'The beaches'),
+  kind('pigeon', 'pigeon', 5, 12, 'On any sidewalk'),
+  kind('sparrow', 'house sparrow', 5, 7, 'At street corners, by day'),
+  kind('gull', 'ring-billed gull', 5, 22, 'On the beaches'),
   kind('squirrel', 'squirrel', 5, 12, 'Under big trees'),
-  kind('goose', 'Canada goose', 5, 18, 'Park lawns'),
-  kind('mallard', 'mallard', 10, 18, 'Ponds, spring to fall'),
-  kind('rabbit', 'cottontail', 15, 16, 'Lawns, at dusk and dawn'),
-  kind('cardinal', 'cardinal', 15, 14, 'Something red, in the parks'),
-  kind('monarch', 'monarch butterfly', 15, 8, 'Gardens, in summer'),
-  kind('rat', 'rat', 15, 11, 'Alleys, at night'),
-  kind('coyote', 'coyote', 25, 60, 'Rare. Lincoln Park or the river, at night'),
+  kind('goose', 'Canada goose', 5, 18, 'On park lawns'),
+  kind('mallard', 'mallard', 10, 18, 'On ponds, spring to fall'),
+  kind('rabbit', 'cottontail', 15, 16, 'On lawns, at dusk and dawn'),
+  kind('cardinal', 'cardinal', 15, 14, 'Something red in the parks'),
+  kind('monarch', 'monarch butterfly', 15, 8, 'In gardens, in summer'),
+  kind('rat', 'rat', 15, 11, 'In alleys, at night'),
+  kind('coyote', 'coyote', 25, 60, 'In Lincoln Park or by the river, on some nights'),
 ];
 export type KindId = keyof typeof FOWLS | keyof typeof BEASTS;
 /** How many kinds a save has seen. */

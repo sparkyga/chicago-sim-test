@@ -23,7 +23,7 @@ export interface Build {
   /** Lean, two bends of the neck and the head that bring the bill to the ground. */ peck: [number, number, number, number];
   /** Goes on both feet at once. */ hops?: boolean;
 }
-export type Act = 'stand' | 'alert' | 'peck' | 'preen' | 'sleep' | 'hiss' | 'dabble' | 'float';
+export type Act = 'stand' | 'sit' | 'alert' | 'peck' | 'preen' | 'sleep' | 'hiss' | 'dabble';
 
 /** One bird: its place, and the motion of its body. What it does and why is up to the flock. */
 export class Bird {
@@ -69,7 +69,7 @@ export class Bird {
       case 'hiss': A[B.LEAN] = -0.16; A[B.N1] = -1.12; A[B.N2] = -0.28; A[B.HEAD] = 1.18 + 0.05 * Math.sin(this.t * 13); A[B.JAW] = 0.34; A[B.TURN] = at * 0.6; A[B.OPEN] = 0; rate = 5; break;
       case 'dabble': A[B.N1] = -0.5; A[B.HEAD] = 0.15 * Math.sin(this.t * 6); rate = 4; break;
       case 'alert': A[B.N1] = 0.10; A[B.N2] = 0.06; A[B.HEAD] = -0.10; A[B.LEAN] = 0.07; A[B.TURN] = at; rate = 9; break;
-      default: A[B.TURN] = at; A[B.HEAD] = 0.05 * Math.sin(this.t * 0.7); rate = 11;
+      default: A[B.TURN] = at; A[B.HEAD] = 0.05 * Math.sin(this.t * 0.7); if (act === 'sit') A[B.SIT] = 0.8; rate = 11;
     }
     // Legs, and the head that stays where it is while the body walks on.
     const long = 4 * k.hip * 0.48 * s, moving = this.pace > 0.02;
