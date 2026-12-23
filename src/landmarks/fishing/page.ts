@@ -3,6 +3,7 @@ import { button, el } from '../../ui/dom';
 import { draw, drawTurtle } from './forms';
 import { ALL, GOLDEN, JUNK, RODS, type Kind } from './kinds';
 import { best, known, progress } from './log';
+import { drawRod } from './tackle';
 
 /** The fishing section of the journal: lifetime numbers, every kind with its record, and the rods. */
 
@@ -24,6 +25,13 @@ function picture(q: Kind, met: boolean) {
   return c;
 }
 
+function rodPicture(id: string, own: boolean) {
+  const k = `rod ${id}${own ? '' : '?'}`;
+  let c = PICTURES.get(k);
+  if (!c) { c = el('canvas'); c.width = 660; c.height = 106; c.setAttribute('aria-hidden', 'true'); drawRod(c.getContext('2d')!, id, 660, 106, own ? undefined : '#9aa4a8'); PICTURES.set(k, c); }
+  return c;
+}
+
 export function fishingPage(g: Game, again: () => void) {
   const L = g.store.data.fish, k = known(L), top = best(L), tile = (q: Kind) => {
     const r = L.kinds[q.id], secret = q === GOLDEN && !r;
@@ -32,7 +40,7 @@ export function fishingPage(g: Game, again: () => void) {
   };
   const rods = RODS.map((r) => {
     const own = !r.need || !!L.got[r.need], now = L.rod === r.id, p = r.need && !own ? progress(L, r.need) : '';
-    const e = el('li', now ? 'now' : own ? '' : 'shut', el('div', '', el('b', '', own || r.id !== 'gold' ? r.name : 'One more rod'), el('span', '', own ? r.line : `${r.how}${p ? `, ${p} so far` : ''}`)));
+    const e = el('li', now ? 'now' : own ? '' : 'shut', rodPicture(r.id, own), el('div', '', el('b', '', own || r.id !== 'gold' ? r.name : 'One more rod'), el('span', '', own ? r.line : `${r.how}${p ? `, ${p} so far` : ''}`), own ? el('small', '', `Casts ${Math.round(r.cast * 3.28084)} ft, line holds ${Math.round(r.hold)} lb`) : null));
     if (now) e.append(el('em', '', 'In hand')); else if (own) e.append(button('Use it', () => { L.rod = r.id; g.store.touch(); again(); }, 'plain'));
     return e;
   });

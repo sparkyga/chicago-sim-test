@@ -1,5 +1,5 @@
 import { GOLDEN, type Fight, type Rod } from './kinds';
-import { draw, patience, type Catch, type Env, type Past } from './odds';
+import { deep, draw, patience, type Catch, type Env, type Past } from './odds';
 
 /** One person with a rod: cast, wait, strike, fight, land. Knows nothing about graphics, keys or the map, so a bot
  *  can play it as well as a person. Distances are metres from the player's feet, angles are measured from the
@@ -20,6 +20,8 @@ export interface Setup {
   reach: () => [number, number] | null;
   /** 0..1: how close a sign of fish is to the bobber. */
   sign: (dist: number, side: number) => number;
+  /** The fish that can be seen beside the bobber, if there is one. */
+  seen?: (dist: number, side: number) => Catch | null;
   /** Is there open water here? */
   free: (dist: number, side: number) => boolean;
 }
@@ -135,6 +137,8 @@ export class Angler {
   private sign = 0;
   private show = SHOW;
   private nib = 0;
+  /** The last visible fish that looked at the bait, and seconds until somebody looks again. */
+  private asked: Catch | null = null; private ask = 0;
 
   constructor(private o: Setup) {}
 
@@ -201,12 +205,20 @@ export class Angler {
   private landing([a, b]: [number, number]) { return clamp(NEAREST + (this.o.rod().cast - NEAREST) * this.power, Math.min(a + 0.8, (a + b) / 2), Math.max(b - 0.8, (a + b) / 2)); }
 
   /** The bobber lies on the water: decide who comes. */
-  private settle(after = 0) {
+  private settle() {
     const e = this.o.env(), r = this.o.rod();
     this.sign = this.o.sign(this.dist, this.side);
-    this.dip = 0; this.fuss = 0; this.wary = 0; this.coming = 0; this.held = 0; this.nib = 0; this.twitched = -9;
+    this.dip = 0; this.fuss = 0; this.wary = 0; this.coming = 0; this.held = 0; this.nib = 0; this.twitched = -9; this.asked = null; this.ask = 0;
     this.go('wait');
-    this.invite(draw(e, r, this.o.past, this.o.rnd, this.sign), after + patience(e, r, this.o.rnd, this.sign));
+    this.invite(draw(e, r, this.o.past, this.o.rnd, this.sign, deep(this.dist)), patience(e, r, this.o.rnd, this.sign));
+  }
+
+  /** What one sees is what bites: a shadow right beside the bobber usually takes the bait, whoever else was on the way. */
+  private meet() {
+    const { rnd } = this.o, p = this.plan!, c = this.o.seen?.(this.dist, this.side);
+    if (!c || c === this.asked || c === p.what || p.what.kind === GOLDEN || this.wary || p.at - this.t < 1.2) return;
+    this.asked = c;
+    if (rnd() < 0.85) this.invite(c, 1.6 + 2.2 * rnd());
   }
 
   private invite(what: Catch, wait: number, again = false) {
@@ -244,6 +256,8 @@ export class Angler {
     }
     if (reeled) { const s = this.o.sign(this.dist, this.side); if (s > this.sign + 0.25) this.shift(-0.36 * (s - this.sign) * (p.at - this.t)); this.sign = s; }
 
+    if ((this.ask -= dt) <= 0 && !this.nib) { this.ask = 0.25; this.meet(); if (this.plan !== p) return; }
+
     const n = p.nibbles[0];
     if (n !== undefined && this.t >= n) { p.nibbles.shift(); this.nib = 0.55; this.cues.push('nibble'); }
     this.dip = this.nib > 0.15 ? 0.34 * Math.sin(((0.55 - this.nib) / 0.4) * Math.PI) : 0;
@@ -251,19 +265,19 @@ export class Angler {
 
     const lean = Math.abs(h.lean) > 0.5, move = press || (lean && !this.leaned);
     this.leaned = lean;
-    this.side = clamp(this.side + h.lean * 0.035 * dt, -0.12, 0.12);
+    if (h.lean) { const s = clamp(this.side + h.lean * 0.05 * dt, -0.3, 0.3); if (this.o.free(this.dist, s)) this.side = s; } // drags the bobber along, toward a fish perhaps
     if (!move) return;
     if (press && this.nib > 0) {
       // Pulled the bait away from a fish that was only tasting. It may come back, once.
       this.cues.push('early');
       this.nib = 0;
       const back = !p.again && (p.what.kind === GOLDEN || rnd() < 0.6);
-      this.invite(back ? p.what : draw(this.o.env(), this.o.rod(), this.o.past, rnd, this.sign), back ? 2.4 + 2.6 * rnd() : 5 + 5 * rnd(), back);
+      this.invite(back ? p.what : draw(this.o.env(), this.o.rod(), this.o.past, rnd, this.sign, deep(this.dist)), back ? 2.4 + 2.6 * rnd() : 5 + 5 * rnd(), back);
       return;
     }
     // A twitch now and then helps a little. Too many scare everybody off for a while.
     this.fuss += 1;
-    if (this.fuss > 2.4) { if (!this.wary) this.cues.push('wary'); this.wary = 3; this.shift(Math.min(2.5, Math.max(0, 25 - p.at))); } else { if (this.t - this.twitched > 1.3) this.shift(-0.14 * (p.at - this.t)); this.cues.push('twitch'); }
+    if (this.fuss > 2.4) { if (!this.wary) this.cues.push('wary'); this.wary = 3; this.shift(Math.min(2.5, Math.max(0, 25 - p.at))); } else { if (this.t - this.twitched > 1.3) this.shift(-0.14 * (p.at - this.t)); this.asked = null; this.cues.push('twitch'); } // and whoever was not convinced has another look
     this.twitched = this.t;
   }
 

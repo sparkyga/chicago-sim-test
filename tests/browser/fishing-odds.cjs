@@ -11,23 +11,25 @@ const pct = (v) => `${(100 * v).toFixed(0)}%`, sum = (l) => l.reduce((a, b) => a
 /** How three people play. Seconds to strike (middle, spread), share of bites they miss by looking elsewhere, how often
  *  they jump at a nibble, when they let go and pull again (share of what the line stands), how late they see it, how
  *  often per second and how long their attention wanders, how often they lean the right way and give line to a jump,
- *  how often they cast beside a sign, and how long they take between casts. */
+ *  how often they cast beside a sign, how often beside the shadow of a fish (measured with aiming players on the open
+ *  water of the test further down), and how long they take between casts. */
 const BOTS = {
-  careless: { react: [0.8, 0.38], away: 0.1, early: 0.3, hi: 99, lo: 99, lag: 0.6, lapse: 0, nap: 0, lean: 0, leanLag: 9, jump: 0, sign: 0.12, idle: 3 },
-  average: { react: [0.62, 0.23], away: 0.13, early: 0.12, hi: 0.95, lo: 0.42, lag: 0.38, lapse: 0.17, nap: 0.9, lean: 0.55, leanLag: 0.8, jump: 0.6, sign: 0.45, idle: 3 },
-  good: { react: [0.42, 0.1], away: 0.05, early: 0.02, hi: 0.87, lo: 0.5, lag: 0.26, lapse: 0.05, nap: 0.7, lean: 0.9, leanLag: 0.45, jump: 0.94, sign: 0.75, idle: 3.2 },
+  careless: { react: [0.8, 0.38], away: 0.1, early: 0.3, hi: 99, lo: 99, lag: 0.6, lapse: 0, nap: 0, lean: 0, leanLag: 9, jump: 0, sign: 0.12, seen: 0.03, idle: 3 },
+  average: { react: [0.62, 0.23], away: 0.13, early: 0.12, hi: 0.95, lo: 0.42, lag: 0.38, lapse: 0.17, nap: 0.9, lean: 0.55, leanLag: 0.8, jump: 0.6, sign: 0.45, seen: 0.1, idle: 3 },
+  good: { react: [0.42, 0.1], away: 0.05, early: 0.02, hi: 0.87, lo: 0.5, lag: 0.26, lapse: 0.05, nap: 0.7, lean: 0.9, leanLag: 0.45, jump: 0.94, sign: 0.75, seen: 0.16, idle: 3.2 },
 };
 
 (async () => {
   const t = suite('fishing-odds'), t0 = Date.now(), { createServer } = await import('vite');
   const s = await createServer({ root: ROOT, configFile: false, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] }, cacheDir: path.join(ROOT, 'node_modules/.vite-odds') });
-  const load = (f) => s.ssrLoadModule(`/src/landmarks/fishing/${f}.ts`), [K, O, A, L, F] = [await load('kinds'), await load('odds'), await load('angler'), await load('log'), await load('forms')];
+  const load = (f) => s.ssrLoadModule(`/src/landmarks/fishing/${f}.ts`), [K, O, A, L, F, W] = [await load('kinds'), await load('odds'), await load('angler'), await load('log'), await load('forms'), await load('water')];
   const DAY = { water: 'lake', month: 6.5, hour: 'day', gilded: false, rain: 0, snow: 0, cloud: 0.2, wind: 3, white: false };
 
   /** One bot at one place. `on` puts a certain fish on every hook. */
   function play(who, { env = DAY, rod = 'spin', casts = 1, rnd, on = null, past = { casts: 0, kinds: {} } }) {
-    const B = BOTS[who], r = K.rod(rod), a = new A.Angler({ env: () => env, rod: () => r, past, rnd, reach: () => [2, 60], sign: () => (rnd() < B.sign ? 1 : 0), free: () => true });
+    const B = BOTS[who], r = K.rod(rod), a = new A.Angler({ env: () => env, rod: () => r, past, rnd, reach: () => [2, 60], sign: () => (rnd() < B.sign ? 1 : 0), seen: () => shown, free: () => true });
     const out = { casts: 0, bites: 0, landed: [], fights: [], time: 0, lost: {} };
+    let shown = null;
     let hold = false, lean = 0, idle = 0, want = 0, react = 0, jab = 0, nap = 0, leap = 0, side = 0, seen = [];
     while (out.casts < casts || a.phase !== 'ready') {
       out.time += DT;
@@ -47,7 +49,7 @@ const BOTS = {
       const age = a.fish?.age ?? 0;
       a.step(DT, { hold, lean });
       for (const c of a.cues) {
-        if (c === 'cast') { out.casts++; past.casts++; } else if (c === 'bite') out.bites++; else if (c === 'nibble' && rnd() < B.early) jab = 0.1; else if (c === 'land') { out.landed.push(a.got); out.fights.push(age); if (a.got.kind) past.kinds[a.got.kind.id] = 1; } else if (['late', 'early', 'snap', 'free'].includes(c)) out.lost[c] = (out.lost[c] ?? 0) + 1;
+        if (c === 'cast') { out.casts++; past.casts++; } else if (c === 'plop') shown = !on && rnd() < B.seen ? O.passer(env, r, rnd) : null; else if (c === 'bite') out.bites++; else if (c === 'nibble' && rnd() < B.early) jab = 0.1; else if (c === 'land') { out.landed.push(a.got); out.fights.push(age); if (a.got.kind) past.kinds[a.got.kind.id] = 1; } else if (['late', 'early', 'snap', 'free'].includes(c)) out.lost[c] = (out.lost[c] ?? 0) + 1;
       }
       a.cues.length = 0;
       if (out.time > casts * 220) break;
@@ -72,7 +74,8 @@ const BOTS = {
   for (const water of K.WATERS) for (const [season, month] of SEASONS) {
     const haul = {};
     for (let i = 0; i < N; i++) {
-      const e = { ...DAY, water, month: month + (rnd() - 0.5) * 2, hour: hourOf(), wind: 1 + 7 * rnd(), rain: rnd() < 0.12 ? 0.5 : 0, cloud: rnd() }, c = O.draw(e, K.RODS[1], { casts: 0, kinds: {} }, rnd, rnd() < 0.45 ? 1 : 0), id = c.kind?.id ?? 'junk';
+      // One cast in ten lands beside a fish that shows, the others anywhere the spinning rod reaches.
+      const e = { ...DAY, water, month: month + (rnd() - 0.5) * 2, hour: hourOf(), wind: 1 + 7 * rnd(), rain: rnd() < 0.12 ? 0.5 : 0, cloud: rnd() }, r = K.RODS[1], c = (rnd() < 0.085 && O.passer(e, r, rnd)) || O.draw(e, r, { casts: 0, kinds: {} }, rnd, rnd() < 0.45 ? 1 : 0, O.deep(3.5 + (r.cast - 3.5) * (0.35 + 0.6 * rnd()))), id = c.kind?.id ?? 'junk';
       haul[id] = (haul[id] ?? 0) + 1;
       if (c.kind === K.GOLDEN) gold++; else if (!c.kind) junk++; else if (c.len < c.kind.len[0] - 0.01 || c.len > c.kind.len[2] + 0.01) worst++;
       if (i % 10 === 0) waits.push(O.patience(e, K.RODS[1], rnd, i % 20 ? 0 : 1));
@@ -87,6 +90,20 @@ const BOTS = {
   waits.sort((a, b) => a - b);
   const usual = waits.filter((w) => w >= 4 && w <= 15).length / waits.length;
   t.ok(usual > 0.72 && waits.at(-1) <= 25, `a bite takes 4 to 15 s in ${pct(usual)} of casts, ${waits[waits.length >> 1].toFixed(1)} s in the middle, never more than ${waits.at(-1).toFixed(0)} s`);
+
+  // ------------------------------------------------ farther out, and fish that show --
+  { const big = (dist) => mean(K.WATERS.flatMap((water) => [0.6, 3.9, 6.7, 9.6].map((month) => sum(O.table({ ...DAY, water, month }, K.RODS[1], 0, O.deep(dist)).filter(([q]) => q.lb >= 2).map((p) => p[1]))))), [a, b, c] = [5, 15, 25].map(big);
+    t.ok(b > 2 * a && c > 1.4 * b && c < 0.25, `bigger fish keep farther out: over 2 pounds are ${(100 * a).toFixed(1)}% of bites 5 m out, ${(100 * b).toFixed(1)}% at 15 m, ${(100 * c).toFixed(1)}% at 25 m`); }
+  { const rows = K.WATERS.map((water) => { let big = 0, short = 0, n = 0; for (let i = 0; i < 1500; i++) { const c = O.passer({ ...DAY, water, month: rnd() * 12, hour: hourOf() }, K.RODS[1], rnd); if (!c) continue; n++; if (c.kind.xp >= 15) big++; if (c.len < 8 || c.kind.turtle || c.kind === K.GOLDEN) short++; } return [water, big / n, n / 1500, short]; });
+    t.ok(rows.every((r) => r[1] > 0.2 && r[1] < 0.7 && r[2] > 0.75 && !r[3]), `a shadow is a fish worth the cast in ${rows.map(([w, v]) => `${pct(v)} (${w})`).join(', ')}`); }
+  { // the signs on open water, for three hours: how many shadows, whether they stay within reach, and how they answer
+    const open = { surface: () => ({ water: true, y: 0 }), floor: () => ({ kind: 'water', y: 0 }) }, S = new W.Shoal(open, dice(21)), seen = new Set(), leaps = []; S.who = () => O.passer(DAY, K.RODS[1], rnd); S.onLeap = (x, z, s) => { if (s) leaps.push(s); }; S.clear();
+    let two = 0, off = 0, n = 0, first = 0;
+    for (let i = 0; i < 3 * 3600 * 30; i++) { S.update(1 / 30, 0, 0, 0, 2, 20, 0); const l = S.spots.filter((q) => q.who); if (l.length > 1) two++; for (const q of l) { seen.add(q.who); first ||= i / 30; n++; const d = Math.hypot(q.x, q.z); if (d < 2.5 || d > 20.5) off++; } }
+    const per = seen.size / 3; t.ok(per > 20 && per < 36 && !two && off / n < 0.03 && first < 20 && leaps.length > per * 0.6, `a shadow comes ${per.toFixed(0)} times an hour, one at a time, the first after ${first.toFixed(0)} s, and ${pct(leaps.length / seen.size)} of them jump`);
+    const one = () => { S.clear(); let q; for (let i = 0; i < 9000 && !(q = S.spots.find((e) => e.who)); i++) S.update(1 / 30, 0, 0, 0, 2, 20, 0); for (let i = 0; i < 45; i++) S.update(1 / 30, 0, 0, 0, 2, 20, 0); return q; }; let near = 0, gone = 0, taken = 0;
+    for (let i = 0; i < 40; i++) { let q = one(); const x = q.x + 4, z = q.z; for (let j = 0; j < 3; j++) { S.lure(x, z); for (let k = 0; k < 60; k++) S.update(1 / 30, 0, 0, 0, 2, 20, 0); } if (S.at(x, z) === q.who || Math.hypot(q.x - x, q.z - z) < 2) near++; S.scare(q.x + 1, q.z); for (let k = 0; k < 60; k++) S.update(1 / 30, 0, 0, 0, 2, 20, 0); if (!S.spots.includes(q)) gone++; q = one(); if (S.take(q.who) === q && !S.spots.includes(q)) taken++; }
+    t.ok(near > 34 && gone === 40 && taken === 40, `a twitch brings ${near} of 40 over from 4 m away, too many scare them off`); }
 
   // -------------------------------------------------------------- the golden fish --
   const life = (casts, rod, light) => { let p = 0, top = 0; for (let i = 0; i < casts; i++) { const hour = light ? 'dawn' : hourOf(), kinds = {}, n = Math.min(26, Math.round(3 + 15 * (1 - Math.exp(-i / 260)))); for (let j = 0; j < n; j++) kinds[K.KINDS[j].id] = 1; const c = O.goldenChance({ ...DAY, hour, gilded: light || ((hour === 'dawn' || hour === 'dusk') && rnd() < 0.55), wind: light ? 1 : 1 + rnd() * 7 }, K.rod(rod), { casts: i, kinds }); p += c; top = Math.max(top, c); } return [casts / p, 1 / top]; };
@@ -129,14 +146,23 @@ const BOTS = {
     t.ok(first.every((f) => f[2] >= 5), `first hour in late December with the cane pole: ${first.map(([w, v, n]) => `${w} ${v.toFixed(0)} XP, ${n} kinds`).join('; ')}`);
   }
 
+  { // every new rod is worth having
+    const all = Object.fromEntries(K.KINDS.map((q) => [q.id, 1])), get = Object.fromEntries(['cane', 'spin', 'surf', 'gold'].map((rod) => { let v = 0, big = 0, time = 0; for (const [i, [water, month, hour]] of [['lake', 11.7, 'day'], ['harbor', 9.6, 'dusk'], ['river', 6.6, 'day'], ['lake', 3.6, 'dawn'], ['lagoon', 6.6, 'day']].entries()) { const r = play('average', { rnd: dice(31 + i), rod, casts: 260, env: { ...DAY, water, month, hour }, past: { casts: 300, kinds: { ...all } } }); time += r.time; for (const c of r.landed) if (c.kind !== K.GOLDEN) { v += O.worth(c, false); if (c.kind && c.lb >= 2) big++; } } return [rod, [(v / time) * 3600, (big / time) * 3600]]; })), tell = (id) => `${K.rod(id).name.toLowerCase()} ${get[id][0].toFixed(0)} XP and ${get[id][1].toFixed(1)} big fish an hour`;
+    t.ok(get.spin[0] > get.cane[0] && get.gold[0] > get.spin[0] && get.spin[1] > get.cane[1] * 1.15 && get.surf[1] > get.spin[1] * 1.3, `every rod is a step up: ${['cane', 'spin', 'surf', 'gold'].map(tell).join('; ')}`); }
+
   // --------------------------------------------------------------------- the rules --
-  const still = (o = {}) => { const past = { casts: 0, kinds: {} }, r = dice(o.seed ?? 3), a = new A.Angler({ env: () => DAY, rod: () => K.rod(o.rod ?? 'spin'), past, rnd: r, reach: () => (o.dry ? null : [2, 60]), sign: () => 0, free: () => true }), cues = []; const go = (sec, hold = false, lean = 0, until = null) => { for (let i = 0; i < sec / DT; i++) { a.step(DT, { hold, lean }); cues.push(...a.cues.splice(0)); if (until?.()) return true; } return false; }; const out = () => { go(1, true); go(3, false, 0, () => a.phase === 'wait'); }; const with_ = (id, at = 3, nib = []) => { const q = K.kind(id); a.plan = { what: { kind: q, junk: null, len: q.len[1], lb: q.lb }, at: a.t + at, nibbles: nib.map((n) => a.t + n), window: q.window, again: false }; }; return { a, cues, go, out, with_ }; };
+  const still = (o = {}) => { const past = { casts: 0, kinds: {} }, r = dice(o.seed ?? 3), a = new A.Angler({ env: () => DAY, rod: () => K.rod(o.rod ?? 'spin'), past, rnd: r, reach: () => (o.dry ? null : [2, 60]), sign: () => 0, seen: o.seen, free: () => true }), cues = []; const go = (sec, hold = false, lean = 0, until = null) => { for (let i = 0; i < sec / DT; i++) { a.step(DT, { hold, lean }); cues.push(...a.cues.splice(0)); if (until?.()) return true; } return false; }; const out = () => { go(1, true); go(3, false, 0, () => a.phase === 'wait'); }; const with_ = (id, at = 3, nib = []) => { const q = K.kind(id); a.plan = { what: { kind: q, junk: null, len: q.len[1], lb: q.lb }, at: a.t + at, nibbles: nib.map((n) => a.t + n), window: q.window, again: false }; }; return { a, cues, go, out, with_ }; };
   let x = still(); x.go(0.5, true); const far = x.a.aim; x.go(0.9, true); t.ok(x.a.aim > far && x.a.aim <= 21, `holding longer casts farther (${far.toFixed(0)} m, then ${x.a.aim.toFixed(0)} m)`);
   x = still({ dry: true }); x.go(0.5, true); x.go(1); t.ok(x.a.phase === 'ready' && x.cues.includes('dry') && !x.cues.includes('cast'), 'no cast without water ahead');
   x = still(); x.out(); x.with_('perch'); x.go(6); t.ok(x.cues.includes('late') && x.a.phase !== 'fight', 'a bite nobody answers is over after a moment');
   x = still(); x.out(); x.with_('perch', 5, [2]); x.go(2.15); x.go(0.1, true); t.ok(x.cues.includes('early') && x.a.phase === 'wait' && !!x.a.plan, 'striking at a nibble scares it, and somebody comes later');
   let back = 0; for (let i = 0; i < 200; i++) { const y = still({ seed: i * 7 + 1 }); y.out(); y.with_('perch', 5, [2]); const w = y.a.plan.what; y.go(2.15); y.go(0.1, true); if (y.a.plan.what === w) back++; } t.ok(back > 90 && back < 150, `the same fish comes back in ${pct(back / 200)} of cases`);
   x = still(); x.out(); x.with_('golden', 5, [2]); x.go(2.15); x.go(0.1, true); t.ok(x.a.plan.what.kind === K.GOLDEN, 'the golden fish always gives a second chance');
+  { // a fish one can see beside the bobber takes the bait before anybody else, but never the place of the golden one
+    let took = 0, soon = 0, gold = 0; const n = 200;
+    for (let i = 0; i < n; i++) { const k = K.kind('coho'), fish = { kind: k, junk: null, len: 22, lb: 3.6 }; let show = null; const y = still({ seed: i * 5 + 2, seen: () => show }); y.out(); y.with_('goby', 14); show = fish; y.go(5.2, false, 0, () => y.a.biting); if (y.a.plan?.what === fish) { took++; if (y.a.biting) soon++; } const w = still({ seed: i + 1, seen: () => show }); show = null; w.out(); w.with_('golden', 14); show = fish; w.go(3); if (w.a.plan?.what.kind === K.GOLDEN) gold++; }
+    let more = 0, shy = 0; for (let i = 0; i < n; i++) { const fish = { kind: K.kind('carp'), junk: null, len: 22, lb: 5 }; let show = null; const y = still({ seed: i * 3 + 7, seen: () => show }); y.out(); y.with_('goby', 20); show = fish; y.go(1); if (y.a.plan.what === fish) continue; shy++; y.go(3); y.go(0.1, true); y.go(1); if (y.a.plan.what === fish) more++; }
+    t.ok(took / n > 0.75 && took / n < 0.95 && soon === took && gold === n && shy > 10 && more / shy > 0.6, `a fish that shows beside the bobber bites within seconds in ${pct(took / n)} of cases, and ${more} of ${shy} that did not want to do after a tug`); }
   x = still(); x.out(); x.with_('goby', 12); const at = x.a.plan.at; x.go(0.1, true); x.go(3); const helped = x.a.plan.at; for (let i = 0; i < 6; i++) { x.go(0.1, true); x.go(0.2); } t.ok(helped < at && x.a.plan.at > helped && x.cues.includes('wary'), `one twitch brings the bite ${(at - helped).toFixed(1)} s closer, six in a row scare the fish`);
   x = still(); x.out(); x.with_('goby', 20); const d0 = x.a.dist; x.go(1.2, true); const d1 = x.a.dist; x.go(9, true, 0, () => x.a.phase === 'ready'); t.ok(d1 < d0 - 1 && x.a.phase === 'ready' && x.cues.includes('home'), 'holding the button reels in for another cast');
   x = still(); x.out(); x.with_('chinook', 1); x.go(1.3); x.go(30, true, 0, () => x.a.phase !== 'fight'); t.ok(x.cues.includes('snap') || x.cues.includes('free'), 'a salmon breaks away from someone who only pulls');
