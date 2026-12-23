@@ -235,7 +235,8 @@ export class Batting {
     audio.hiss(260, 0.8, 0.10, 0.09); // the pad behind the plate
     this.count(swung ? 'miss' : 'take');
   }
-  private plate(up: number): [number, number, number] { const [x, z] = fromHome(MEET, 0.35); return [x, fieldY(x, z) + up, z]; }
+  /** Where a word about a swing stands: over the plate, or in the middle of the screen for whoever looks through the eyes of the batter. */
+  private plate(up: number): [number, number, number] { if (this.first) return [NaN, 0.42, 0]; const [x, z] = fromHome(MEET, 0.35); return [x, fieldY(x, z) + up, z]; }
 
   /** Bat on ball. */
   private meet(p: Pitch) {
