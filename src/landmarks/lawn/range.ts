@@ -282,7 +282,8 @@ export function range(g: Game, kit: Kit) {
     nets.renderOrder = 3; deck.material = SWEPT;
     const picker = solid(tractor());
     picker.rotation.order = 'YXZ';
-    const flood: Room = { x: 1240, z: -1679, a: 0, hx: 68, hz: 118.5, y0: 0, y1: 30, level: 0, keep: 1, color: 0xeef3ff };
+    // Over the field, the deck and the forecourt, as far as the light of the course.
+    const flood: Room = { x: 1240, z: -1671.75, a: 0, hx: 68, hz: 125.75, y0: 0, y1: 30, level: 0, keep: 1, color: 0xeef3ff };
     const built = BB.built({
       extra: [art, deck, balls.mesh, picker, nets], rooms: [flood],
       update: (dt, dist) => {
