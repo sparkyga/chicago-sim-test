@@ -51,7 +51,10 @@ export class Kit {
     const Y = pts.map(([x, z]) => this.y(x, z));
     // Where the ground beside the fence is higher than the ground under it, the fence is measured from there.
     const H = pts.map(([x, z], i) => { const [px, pz] = pts[Math.max(0, i - 1)], [qx, qz] = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(qx - px, qz - pz) || 1; let h = Y[i]; for (const d of [-1.6, -0.8, 0.8, 1.6]) for (const u of [-1, 0, 1]) h = Math.max(h, this.y(x - ((qz - pz) / l) * d + ((qx - px) / l) * u, z + ((qx - px) / l) * d + ((qz - pz) / l) * u)); return h; });
-    const T = pts.map((_, i) => Math.max(tall, H[i] + Math.min(tall, 1.07) - Y[i])), post = (i: number, h: number, w: number, code = 0) => { const [x, z] = pts[i]; S.box(x - this.x0, Y[i] + h / 2 - 0.15, z - this.z0, w, h + 0.3, w, c, code, 'b'); };
+    const T = pts.map((_, i) => Math.max(tall, H[i] + Math.min(tall, 1.07) - Y[i]));
+    // Down a bank the top comes down more gently than the ground.
+    if (o.style !== 'wood') for (const w of [1, -1]) for (let i = w > 0 ? 1 : pts.length - 2; i >= 0 && i < pts.length; i += w) { const j = i - w, l = Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]); T[i] = Math.max(T[i], Y[j] + T[j] - 0.4 * l - Y[i]); }
+    const post = (i: number, h: number, w: number, code = 0) => { const [x, z] = pts[i]; S.box(x - this.x0, Y[i] + h / 2 - 0.15, z - this.z0, w, h + 0.3, w, c, code, 'b'); };
     const closed = Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 0.1;
     for (let i = 0; i < pts.length; i++) {
       const lone = (i === 0 ? pts[1]?.[2] : i === pts.length - 1 ? pts[i][2] : pts[i][2] && pts[i + 1][2]);
@@ -287,7 +290,7 @@ export class Kit {
       // Paving from the open sides out to the path.
       const open = (i: number) => !o.glass?.includes(i) && !o.boards?.includes(i), nrm = (i: number): P2 => { const [ax, az] = ring[i], [bx, bz] = ring[(i + 1) % n], m = norm(bz - az, -(bx - ax)); return ccw ? m : [-m[0], -m[1]]; }, out = (v: number, i: number): [number, number, number] => {
         const j = v === i ? (i + n - 1) % n : (i + 1) % n, e = nrm(i), f = open(j) ? nrm(j) : e, m = norm(e[0] + f[0], e[1] + f[1]), k = 2.3 / Math.max(0.6, m[0] * e[0] + m[1] * e[1]), x = ring[v][0] + m[0] * k, z = ring[v][1] + m[1] * k;
-        return [x, this.y(x, z) - 0.01, z];
+        return [x, Math.min(this.y(x, z), this.y(x + 0.8, z), this.y(x - 0.8, z), this.y(x, z + 0.8), this.y(x, z - 0.8)) - 0.07, z];
       };
       for (let i = 0; i < n; i++) if (open(i)) {
         const j = (i + 1) % n, a = [ring[i][0], o.level, ring[i][1]], b = [ring[j][0], o.level, ring[j][1]], c = out(j, i), d = out(i, i), q = [a, b, c, d].map((v) => this.p(v[0], v[1], v[2]));

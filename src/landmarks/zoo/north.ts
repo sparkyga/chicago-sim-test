@@ -37,12 +37,15 @@ export function africa(z: Zone) {
   z.meet(savanna, { giraffe: 2, zebra: 2 }, [gf], LET_OUT.giraffe);
 
   // Polar bear: a deep pool against a window, rocks above it.
-  const L = 6.92, shore: P2[] = [[1345.15, -443], [1348.3, -443.1], [1351.2, -443.9], [1353.4, -445.8], [1354.1, -447.4], [1354, -449.7], [1360.3, -453.4], [1361.9, -451.4], [1364.6, -450.6], [1364.6, -437], [1361.5, -433.6], [1357.5, -433], [1357, -431.7], [1352.6, -434.8], [1349.6, -435.6], [1345.15, -435.3]], ice = z.yard('polar');
+  const L = 6.92, shore: P2[] = [[1345.15, -443], [1348.3, -443.1], [1351.2, -443.9], [1353.4, -445.8], [1354.1, -447.4], [1354, -449.7], [1360.3, -453.4], [1361.9, -451.4], [1365.8, -450.95], [1365.8, -447], [1364.6, -445], [1364.6, -437], [1361.5, -433.6], [1357.5, -433], [1357, -431.7], [1352.6, -434.8], [1349.6, -435.6], [1345.15, -435.3]], ice = z.yard('polar');
   k.flat(shore, L, 0x3f93a5, M.POOL).flat(shore, L - 0.04, 0xa6dbe0, M.POOL, false);
   for (const [x, w] of [[1345.5, 0], [1347.6, 0], [1350.2, 0]]) k.deep.quad(k.p(x, 4.2, -435 + w), k.p(x, 4.2, -443.8 - w), k.p(x, L - 0.05, -443.8 - w), k.p(x, L - 0.05, -435 + w), 0xffffff);
   k.cliff([[1345.3, -434.9], [1349.6, -435.1], [1352.6, -434.2], [1356.6, -431.5], [1359.4, -432.9], [1362, -432.3]], 8.4, 1.2);
   k.cliff([[1345.4, -443.6], [1348.2, -443.9], [1351, -444.6], [1353, -446.6], [1353.4, -450.1]], 9.7, 1.2, { foot: 6.6 });
-  k.decal(WATER.iceC as P2[], 0x3f93a5, M.POOL, 0.035);
+  for (const w of [WATER.iceC, WATER.iceD, WATER.iceE] as P2[][]) k.decal(w, 0x3f93a5, M.POOL, 0.035);
+  // Through the glass one looks into the water from the side.
+  const side: P2[] = [[1353.6, -449.9], [1360.3, -453.35], [1361.9, -451.35], [1365, -450.95]];
+  for (const o of [0, 1.1, 2.4]) side.forEach(([x, w], i) => { if (!i) return; const [a, b] = side[i - 1]; k.deep.quad(k.p(a, 4, b + o), k.p(x, 4, w + o), k.p(x, L - 0.03, w + o), k.p(a, L - 0.03, b + o), 0xffffff); });
   for (const w of [WATER.iceA, WATER.iceB] as P2[][]) { k.decal(w, 0x3f93a5, M.POOL, 0.035); w.forEach(([x, y], i) => { if (i % 3 === 0) k.stone(x, y, 0.42, 0.16, undefined, 0xbdb8ad); }); }
   k.shelter(HOUSES.polar as P2[], { top: 7.95, glass: [2], boards: [3] });
   ice.pools.push({ ring: F(shore), y: L });
