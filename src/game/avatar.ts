@@ -27,7 +27,7 @@ export class Avatar {
   private phase = 0;
   private clock = 0;
   private now: Pose = stand();
-  private hidden: 'none' | 'limbs' | 'all' | 'arms' = 'none';
+  private hidden: 'none' | 'limbs' | 'all' = 'none';
 
   constructor(look: Look) { this.dress(look); }
 
@@ -113,12 +113,12 @@ export class Avatar {
   }
 
   /** Hide the figure from the camera while it still casts a shadow. `limbs` keeps
-   *  arms and legs, for first person on a vehicle, `arms` only the arms up to the shoulder. */
-  ghost(mode: 'none' | 'limbs' | 'all' | 'arms') {
+   *  arms and legs, for first person on a vehicle. */
+  ghost(mode: 'none' | 'limbs' | 'all') {
     if (mode === this.hidden) return;
     this.hidden = mode;
     for (const [n, g] of Object.entries(this.parts)) {
-      const off = mode === 'all' || (mode === 'limbs' && (n === 'head' || n === 'torso' || n.startsWith('upper'))) || (mode === 'arms' && !/^(upper|fore|hand)/.test(n));
+      const off = mode === 'all' || (mode === 'limbs' && (n === 'head' || n === 'torso' || n.startsWith('upper')));
       g.traverse((o) => { if (o instanceof THREE.Mesh) { o.userData.mat ??= o.material; o.material = off ? GHOST : o.userData.mat; } });
     }
   }

@@ -52,8 +52,10 @@ exports.open = async (o = {}) => {
     localStorage.setItem('chicago-sim.settings', JSON.stringify(s));
     if (save) localStorage.setItem('chicago-sim.save', JSON.stringify({ v: 1, ...save }));
   }, [{ ...FIXED, ...(o.settings || {}) }, o.save ?? null]);
-  await p.goto(url + (o.q || ''));
-  await p.waitForFunction(() => document.querySelector('.go')?.textContent === 'Could not load' || (window.sim && !document.querySelector('.go').disabled), null, { timeout: 90000 });
+  try {
+    await p.goto(url + (o.q || ''));
+    await p.waitForFunction(() => document.querySelector('.go')?.textContent === 'Could not load' || (window.sim && !document.querySelector('.go').disabled), null, { timeout: 90000 });
+  } catch (e) { await b.close(); throw e; } // or the browser would go on at full speed
   if (!(await p.evaluate(() => !!window.sim))) { console.log('FAIL page did not load:', await p.evaluate(() => document.querySelector('.card p').textContent)); await b.close(); process.exit(1); }
   await p.evaluate((start) => {
     sim.paused = true;

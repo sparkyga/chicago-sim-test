@@ -14,7 +14,7 @@ const { open, suite } = require('./lib.cjs');
   t.ok(await run(() => sim.menu.isOpen && !document.querySelector('.spot').hidden && document.querySelector('.spot h3').textContent === 'Wrigley Field'), 'Enter selects it');
   const xp0 = await run(() => sim.store.data.xp);
   await p.click('.spot .go'); r = await land();
-  t.ok(Math.hypot(r[0] + 462, r[1] + 3128) < 130, `teleport lands at the ballpark (${r.map((v) => v.toFixed(0))})`);
+  t.ok(Math.hypot(r[0] + 553, r[1] + 3012) < 3, `teleport lands in front of the marquee (${r.map((v) => v.toFixed(0))})`);
   await run(() => sim.advance(3));
   r = await run(() => ({ xp: sim.store.data.xp, places: sim.store.data.places, hoods: sim.store.data.hoods, street: document.querySelector('.sign b').textContent, area: document.querySelector('.area').textContent }));
   t.ok(r.xp > xp0 && r.places.includes('wrigley') && r.hoods.length >= 1, `arriving counts as a visit: ${r.xp - xp0} XP, in ${r.hoods.join(', ')}`);
