@@ -353,7 +353,14 @@ def main():
     ov = {"cls": small.ravel()}
     if not FLAT:
         ov["hgt"] = overview_heights().ravel()
-        ov["aux"] = aux_raster(small, P["props"]).ravel()
+        # Past the mapped area the lake goes on. Without it the water there would count as shallow.
+        outer = np.load(WORK / "outer.npy")
+        r, c = np.nonzero(small == 0)
+        u = ((CX0 + (c + 0.5) * 2 + OUTER_HALF) / OUTER_RES).astype(int)
+        v = ((OUTER_HALF - CY1 + (r + 0.5) * 2) / OUTER_RES).astype(int)
+        whole = small.copy()
+        whole[r, c] = np.where(outer[np.clip(v, 0, len(outer) - 1), np.clip(u, 0, len(outer) - 1)] == 1, K.LAKE, 0)
+        ov["aux"] = aux_raster(whole, P["props"]).ravel()
     outer = np.load(WORK / "outer.npy")
     ov["outer"] = np.where(outer == 1, K.LAKE, K.CITY).astype(np.uint8).ravel()
     (OUT / "overview.bin").write_bytes(pack(ov, {"on": outer.shape[0], "ohalf": OUTER_HALF, "ores": OUTER_RES, "w": small.shape[1], "h": small.shape[0], "res": 2, "hw": NCX * 32 + 1, "hh": NCY * 32 + 1, "hres": 8}))

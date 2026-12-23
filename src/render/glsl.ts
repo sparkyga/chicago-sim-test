@@ -188,7 +188,9 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 F, v
   float cov = blank ? 0.0 : (1.0 - skip) * ww * (hi - lo) / (cw * fh) * step(b0, v) * step(v, b0 + lv * fh);
   float far = smoothstep(0.35, 1.1, px);
   c = mix(c, mix(wall, mix(dark * 2.0, refl, fres * 0.8), cov), far);
-  glow = mix(glow, vec3(1.0, 0.76, 0.46) * cov * uLitP * uNight * 0.75, far);
+  // At night some windows stay lit: single ones first, small groups far away. Fewer and brighter than close up, as city lights look.
+  vec2 many = floor(vec2(iu, iv) / exp2(ceil(log2(max(px * 0.42, 1.0))))) + vec2(sd * 1.7, floor(L * 3.0));
+  glow = mix(glow, pick(h21(many + 5.1), vec3(1.0, 0.70, 0.36), vec3(1.0, 0.80, 0.52), vec3(0.95, 0.86, 0.72), vec3(0.62, 0.74, 1.0) * 0.8) * cov * uNight * mix(uLitP * 0.5, 2.0 * step(1.0 - uLitP * 0.42, h21(many + 3.3)), 0.8), far);
   // Styles with their own patterns.
   if (st > 11.5 && st < 12.5) c = mix(c, vec3(0.30, 0.37, 0.42), (1.0 - far) * 0.5 * band(fv, hi, fh + 0.1, g));
   if (st > 10.5 && st < 11.5 && kind != 0) c = mix(c, col * 1.08, (1.0 - far) * band(fv, fh - 0.28, fh + 1.0, g));

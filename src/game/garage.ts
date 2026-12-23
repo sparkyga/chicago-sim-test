@@ -25,6 +25,8 @@ interface Hooks {
   unlocked: (d: Def) => boolean;
   /** A reason the player cannot use a vehicle now, or null. */
   busy: () => string | null;
+  /** Under a roof, inside a building. */
+  indoors: () => boolean;
 }
 
 /** The player's one personal vehicle: spawning, riding, parking, removing. */
@@ -69,6 +71,7 @@ export class Garage {
       if (!this.current!.grounded) this.current!.vy = 3;
       return true;
     }
+    if (!this.riding && !d.hunt && this.hooks.indoors()) return no(`Not in here. Step outside for the ${d.name.toLowerCase()}.`);
     const swap = this.flying && air, spot = swap ? this.midair(d, x, y, z, P.yaw) : d.kind === 'water' ? this.findWater(d, x, z) : this.findSpot(d, x, y, z, P.yaw);
     if (!spot) return no(d.kind === 'water' ? 'No open water close by. Try the lake, a harbor or a lagoon.' : this.world.surface(x, z).water ? 'Get to shore first' : `No room for the ${d.name.toLowerCase()} here`);
     this.retire();

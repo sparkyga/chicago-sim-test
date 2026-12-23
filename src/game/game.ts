@@ -141,6 +141,7 @@ export class Game {
       say: (t) => hud.say(t),
       unlocked: (d) => this.unlocked(d),
       busy: () => { if (this.act?.easy) this.leaveAct(); return this.act ? this.act.why ?? 'Not right now' : null; },
+      indoors: () => !!this.inside && this.inside.keep < 0.5,
     });
     this.tutorial = new Tutorial(this);
     this.ambience = new Ambience(this);
