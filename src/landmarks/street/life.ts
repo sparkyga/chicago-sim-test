@@ -253,7 +253,7 @@ export class StreetLife {
     const put = (x: number, y: number, z: number, r: number, vx: number, vz: number, you: boolean, left = false, gap = 0) => { const o = (this.pool[n] ??= { x: 0, y: 0, z: 0, r: 0, vx: 0, vz: 0, you: false, left: false, gap: 0 }); n++; o.x = x; o.y = y; o.z = z; o.r = r; o.vx = vx; o.vz = vz; o.you = you; o.left = left; o.gap = gap; O.push(o); };
     if (v && v.def.kind !== 'pack' && v.def.kind !== 'water') {
       const left = !G.riding && Math.abs(v.vx) + Math.abs(v.vz) < 0.3;
-      for (const f of v.def.off) { const [x, z] = v.forward(f); put(x, v.y, z, v.def.r, v.vx, v.vz, true, left, left ? 0 : 2.8); } // room to swing out, should the player get off here
+      for (const f of v.def.off) { const [x, z] = v.forward(f); put(x, v.y, z, v.def.r, v.vx, v.vz, true, left, left ? 0 : 3.4); } // room to swing out, should the player get off here
     }
     if (G.walking || v?.def.kind === 'pack') put(P.x, P.y, P.z, 0.36, P.vx, P.vz, true);
     for (const w of this.walkers!.all) if (this.walkers!.crossing(w)) put(w.p.x, w.p.y, w.p.z, 0.3, w.vx, w.vz, false);
