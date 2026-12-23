@@ -183,6 +183,7 @@ async function boot() {
         player.x = x; player.z = z;
         const t0 = performance.now();
         while (!world.isReady(x, z, world.radius) && performance.now() - t0 < 60000) { world.update(x, z); await new Promise((r) => setTimeout(r, 5)); }
+        for (let i = 0; i < 400 && !game.sites.ready(x, z); i++) { game.sites.update(0, x, z); if (i % 8 === 7) await new Promise((r) => setTimeout(r, 0)); }
         game.settled = true;
         game.arrive(x, z, yaw, pitch);
       },

@@ -74,13 +74,14 @@ export class Sites {
 
 const full = (s: Partial<Solids>): Solids => ({ prisms: s.prisms ?? [], segs: s.segs ?? [], posts: s.posts ?? [] });
 
-/** Release geometry and textures made for one object. Shared materials stay. */
+/** Release geometry and textures made for one object. Materials are left alone: with the last one of its kind the
+ *  compiled shader would go too, and the next sign or cab would have to wait for it. */
 export function free(o: THREE.Object3D) {
   o.traverse((c) => {
     if (!(c instanceof THREE.Mesh)) return;
     if (c instanceof THREE.InstancedMesh) c.dispose();
     if (!c.geometry.userData.shared) c.geometry.dispose();
     const m = c.material as THREE.Material & { map?: THREE.Texture | null };
-    if (m.userData.own) { if (m.map && !m.map.userData.shared) m.map.dispose(); m.dispose(); }
+    if (m.userData.own && m.map && !m.map.userData.shared) m.map.dispose();
   });
 }
