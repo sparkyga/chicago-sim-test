@@ -112,7 +112,9 @@ export function dibs(g: Game) {
       const P = g.player, held = state === 'held', X = held ? SPOT.x : at.x, Z = held ? SPOT.z : at.z, d = Math.hypot(P.x - X, P.z - Z);
       t += dt;
       if (state === 'home' || Math.hypot(P.x - SPOT.x, P.z - SPOT.z) > 260) return null;
-      return held ? { left: `${Math.round((d * FT) / 10) * 10} ft to the empty space`, turn: wrap(P.yaw - Math.atan2(P.x - X, P.z - Z)), p: 1 - Math.min(1, d / 62) } : { left: state === 'left' ? 'Pick the chair up again' : 'Find the lawn chair', hint: t < 9 && state === 'blown' ? 'It blew down the street, to the east.' : undefined, p: 0 };
+      return held ? { left: `${Math.round((d * FT) / 10) * 10} ft to the empty space`, turn: wrap(P.yaw - Math.atan2(P.x - X, P.z - Z)), p: 1 - Math.min(1, d / 62) } : { left: state === 'left' ? 'Pick the chair up again' : 'Find the lawn chair', p: 0,
+        // Whoever does not find it in half a minute gets an arrow.
+        hint: state !== 'blown' ? undefined : t < 9 ? 'It blew down the street, to the east.' : t > 30 ? 'Something rattles over there' : undefined, turn: state === 'left' || t > 30 ? wrap(P.yaw - Math.atan2(P.x - X, P.z - Z)) : undefined };
     } }, true);
   }
 
