@@ -180,7 +180,7 @@ const SEATS: Seat[] = [...Array.from({ length: 12 }, (_, i): Seat => ({ ride: [0
 
 /** A plain waltz in G: for every beat the tune, or 0 to hold, as steps above G4. */
 const TUNE = [7, 0, 4, 7, 9, 7, 9, 0, 5, 9, 0, 0, 11, 0, 7, 5, 7, 2, 4, 0, 7, 12, 0, 0, 12, 0, 9, 4, 9, 12, 14, 0, 9, 5, 9, 14, 11, 0, 9, 7, 5, 2, 0, 0, 4, 0, 0, 0];
-const HOLD = TUNE.map((n, i) => { let k = 1; while (n && i + k < TUNE.length && !TUNE[i + k] && (i + k) % 3) k++; return k; });
+const HOLD = TUNE.map((n, i) => { let k = 1; while ((n || i === 42) && i + k < TUNE.length && !TUNE[i + k] && (i + k) % 3) k++; return k; });
 /** Bass and two notes above it for every bar, as steps above G4. */
 const CHORDS = [[-24, -8, -5], [-24, -8, -5], [-19, -7, -3], [-19, -7, -3], [-17, -7, -1], [-17, -7, -1], [-24, -8, -5], [-24, -8, -5], [-27, -8, -3], [-27, -8, -3], [-22, -7, -3], [-22, -7, -3], [-17, -7, -1], [-17, -7, -1], [-24, -8, -5], [-24, -8, -5]];
 const hz = (n: number) => 392 * 2 ** (n / 12);
@@ -196,7 +196,7 @@ export class Ride {
   /** Angle still to go, or 0 at rest. */
   private left = 0;
   private on = -1;
-  private beat = 0;
+  private beat = 0; private next = 0;
   private sway = 0;
   private S = SEATS;
 
@@ -298,7 +298,7 @@ export class Ride {
 
   private mount(i: number) {
     const { g } = this, s = this.S[i], m = mounts[s.ride], P = g.player;
-    this.on = i; this.left = TAU; this.beat = 0;
+    this.on = i; this.left = TAU; this.beat = this.next = 0;
     audio.play('mount');
     const y = m.seat, x = m.pole - 0.24;
     this.pose = { hip: [x, y + 0.09, 0], lean: 0.05, hands: [[m.pole - 0.02, y + 0.5, 0.05], [m.pole - 0.02, y + 0.66, -0.05]], feet: [[x + 0.16, y - 0.56 + ANKLE, 0.29], [x + 0.16, y - 0.56 + ANKLE, -0.29]], toe: [0.05, 0.05] };
@@ -334,15 +334,15 @@ export class Ride {
     if (!c['zoo:carousel']) { c['zoo:carousel'] = 1; g.store.touch(); g.progress.gain(15, 'Rode the carousel'); }
   }
 
-  /** The band organ slows down with the turntable. */
+  /** The band organ slows down with the turntable. Each beat is handed over a little early with its exact time, so that the frame rate cannot shake the rhythm. */
   private play(dt: number, pace: number) {
-    const was = Math.floor(this.beat);
-    this.beat += (dt / 0.37) * Math.min(1, 0.45 + pace * 0.6);
-    const n = Math.floor(this.beat);
-    if (n === was && this.beat - dt > 0.05) return;
-    const L = audio.near(CX, CZ, 120) * Math.min(1, pace * 2.2) * 0.9, i = n % TUNE.length, bar = CHORDS[Math.floor(i / 3)], t = TUNE[i];
-    if (L < 0.01) return;
-    if (t || i === 42) { const f = hz(t), d = 0.3 * HOLD[i] + 0.12; audio.tone(f, 0.05 * L, d, 'square', 0, 0.012); audio.tone(f * 2, 0.045 * L, d * 0.9, 'sine', 0, 0.012); audio.tone(f * 1.004, 0.04 * L, d, 'triangle', 0, 0.02); }
-    if (i % 3 === 0) { audio.tone(hz(bar[0]), 0.11 * L, 0.42, 'triangle', 0, 0.01); audio.hiss(90, 0.8, 0.05 * L, 0.1); } else for (const q of [bar[1], bar[2]]) audio.tone(hz(q), 0.035 * L, 0.17, 'square', 0, 0.01);
+    const rate = Math.min(1, 0.45 + pace * 0.6) / 0.37, L = audio.near(CX, CZ, 120) * Math.min(1, pace * 2.2) * 0.9;
+    this.beat += dt * rate;
+    for (; this.next < this.beat + 0.12 * rate; this.next++) {
+      if (L < 0.01) continue;
+      const at = Math.max(0, (this.next - this.beat) / rate), i = this.next % TUNE.length, bar = CHORDS[Math.floor(i / 3)], t = TUNE[i];
+      if (t || i === 42) { const f = hz(t), d = 0.3 * HOLD[i] + 0.12; audio.tone(f, 0.05 * L, d, 'square', at, 0.012); audio.tone(f * 2, 0.045 * L, d * 0.9, 'sine', at, 0.012); audio.tone(f * 1.004, 0.04 * L, d, 'triangle', at, 0.02); }
+      if (i % 3 === 0) { audio.tone(hz(bar[0]), 0.11 * L, 0.42, 'triangle', at, 0.01); audio.hiss(90, 0.8, 0.05 * L, 0.1, at); } else for (const q of [bar[1], bar[2]]) audio.tone(hz(q), 0.035 * L, 0.17, 'square', at, 0.01);
+    }
   }
 }
