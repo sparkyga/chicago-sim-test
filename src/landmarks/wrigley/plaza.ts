@@ -152,6 +152,7 @@ function rooftop(K: Kit, w: World, i: number) {
     const g0 = r / rows, g1 = (r + 1) / rows, h = 0.3 + r * rise, m = g0 + 0.52 / rows;
     D.quad(P(0, g0, h), P(1, g0, h), P(1, g1, h), P(0, g1, h), 0xa7aaa6, M.CORRUGATED, true); D.quad(P(0, g0, h - rise), P(1, g0, h - rise), P(1, g0, h), P(0, g0, h), shade(steel, 0.8), 0, true);
     D.quad(P(0.02, m, h + 0.42), P(0.98, m, h + 0.42), P(0.98, g1 - 0.05 / rows, h + 0.42), P(0.02, g1 - 0.05 / rows, h + 0.42), seat, M.BOARDS, true); D.quad(P(0.02, m, h + 0.24), P(0.98, m, h + 0.24), P(0.98, m, h + 0.42), P(0.02, m, h + 0.42), shade(seat, 0.85), 0, true);
+    for (const f of [0.03, 0.35, 0.65, 0.97]) K.thin.quad(P(f, m, h), P(f, g1 - 0.05 / rows, h), P(f, g1 - 0.05 / rows, h + 0.42), P(f, m, h + 0.42), shade(steel, 0.8)); // feet of the bench
     K.floors.quad(W(0, g0, h), W(1, g0, h), W(1, g1, h), W(0, g1, h), 0.15, C.DECK).quad(W(0.02, m, h + 0.42), W(0.98, m, h + 0.42), W(0.98, g1, h + 0.42), W(0.02, g1, h + 0.42), 0.06, C.DECK);
   }
   const top = 0.3 + (rows - 1) * rise;
