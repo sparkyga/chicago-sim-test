@@ -22,6 +22,10 @@ vec3 flood(vec3 p, vec3 n) {
 }
 /** Is there a roof over it? Then rain and snow stay away. The dugouts lie below the field. */
 float roofed(vec3 p, vec3 n) {
+  // Under the walkway: the hall of the bleacher gate, apart from the opening over its stair, and the drive with the passage beside it.
+  vec2 g = p.xz - vec2(-377.2, -3215.9), h = vec2(dot(g, vec2(-0.659, 0.752)), dot(g, vec2(-0.752, -0.659)));
+  if (h.x > 0.25 && h.x < 13.7 && abs(h.y) < 3.15 && p.y < 12.6 && !(h.x > 3.4 && h.x < 8.7 && h.y < -0.2 && p.y > 9.0)) return 1.0;
+  if (p.x > -376.4 && p.x < -367.0 && p.z > -3122.4 && p.z < -3113.4 && p.y < 9.36) return 1.0;
   if (p.x > -376.2 || p.z < -3209.0) return 0.0;
   if (p.y < 5.6) return 1.0;
   float s = p.x < -490.34 && p.z > -3091.73 ? length(p.xz - vec2(-490.34, -3091.73)) - 28.8 : max(-519.4 - p.x, p.x < -457.7 ? p.z + 3063.3 : dot(p.xz - vec2(-457.7, -3063.7), vec2(0.351, 0.9365)));

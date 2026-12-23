@@ -35,7 +35,7 @@ export function facade(signs: Signs): { street: Kit; upper: Kit } {
       B.rect(p, w - p, GATE_TOP, Y_BRICK, 0, PAINT.brick, M.BRICK).back(p, w - p, GATE_TOP, Y_BRICK, -0.3, PAINT.brick, M.BRICK).level(p, w - p, -0.3, 0, GATE_TOP, PAINT.brick, M.BRICK, true);
       B.solid(0, p, g - 1, 21, -0.3, 0.22).solid(w - p, w, g - 1, 21, -0.3, 0.22).solid(p, w - p, GATE_TOP, 21, -0.3, 0);
       // Iron gates, folded back against the piers.
-      for (const [u, e] of [[p + 0.06, 1], [w - p - 0.06, -1]]) for (let i = 0; i < 7; i++) { const d = -0.35 - i * 0.24; K.bar(B.p(u, g + 0.08, d), B.p(u, g + 2.6, d), 0.04, PAINT.steel); if (!i || i === 6) K.bar(B.p(u + e * 0.001, g + (i ? 1.2 : 0.1), -0.35), B.p(u, g + (i ? 1.2 : 0.1), -1.8), 0.05, PAINT.steel); }
+      for (const [u, e] of [[p + 0.06, 1], [w - p - 0.06, -1]]) for (let i = 0; i < 7; i++) { if (!i) { const a = B.p(u, 0, -0.35), b = B.p(u, 0, -1.82); K.fence(a[0], a[2], b[0], b[2], g - 0.5, g + 2.6); } const d = -0.35 - i * 0.24; K.bar(B.p(u, g + 0.08, d), B.p(u, g + 2.6, d), 0.04, PAINT.steel); if (!i || i === 6) K.bar(B.p(u + e * 0.001, g + (i ? 1.2 : 0.1), -0.35), B.p(u, g + (i ? 1.2 : 0.1), -1.8), 0.05, PAINT.steel); }
     } else {
       const kind = b === TICKET_BAY ? 'ticket' : covered ? 'plain' : ramp ? 'grille' : (['door', 'window', 'poster', 'window'] as const)[b % 4];
       const f = (hw: number, y0: number, y1: number): [number, number, number, number] => [m - hw, m + hw, y0, y1];
@@ -100,6 +100,7 @@ function ends(K: Kit) {
     const g = right ? 5.2 : 6.9, e = k + (right ? 0.005 : -0.005), top = (_: number, s: number) => lowRoofY(k, s) - 0.25;
     for (const [y0, y1, c, m] of [[g, Y_BRICK, PAINT.brick, M.BRICK], [Y_BRICK, Y_LEDGE, PAINT.cream, M.CONCRETE]] as const) K.end(e, 18, S_WALL, y0, y1, c, m, right);
     K.end(e, 18, S_WALL, Y_LEDGE, top, shade(PAINT.steel, 1.1), M.LOUVER, right).end(k + (right ? -0.025 : 0.025), 18, S_WALL, GALLERY_Y, top, shade(PAINT.cream, 0.6), M.CONCRETE, !right);
+    { const [a, b] = right ? [k - 0.025, e] : [e, k + 0.025]; K.face(a, b, 18, GALLERY_Y - 0.2, top, shade(PAINT.steel, 1.1)).face(a, b, S_WALL + 0.005, Y_PARAPET - 0.05, top, shade(PAINT.steel, 1.1), 0, true); }
     K.mass(right ? k - 0.05 : k, right ? k : k + 0.05, 18, S_WALL, g - 1, 23);
   }
 }
@@ -110,7 +111,7 @@ export function gallery(signs: Signs): Kit {
   const voids = RAMPS.map((r): P2 => (r.a > r.b ? [r.b, r.a - 1] : [r.a + 1, r.b]));
   for (const [s0, s1, holes] of [[G0, BACK_END, holesAt(BACKSTAIRS, 0.76, 20)], [BACK_END, LANE, []], [LANE, 29.4, voids]] as [number, number, P2[]][]) for (const [a, b] of minus(0, FRAMES, holes)) { K.sheet(a, b, s0, s1, y, c, M.CONCRETE).walk(a, b, s0, s1, y, 0.3); K.sheet(a, b, s0, s1, y - 0.3, shade(PAINT.cream, 0.5), M.CONCRETE, true); }
   // Lamps under the roof of the gallery.
-  for (let k = 0; k < FRAMES; k += 1) { const p = K.p(k + 0.5, 24, lowRoofY(k, 24) - 0.62); K.draw.box(p[0], p[1], p[2], 0.7, 0.1, 0.34, shade(PAINT.steel, 0.8), 0, 'b'); K.draw.quad([p[0] - 0.3, p[1] - 0.04, p[2] - 0.13], [p[0] + 0.3, p[1] - 0.04, p[2] - 0.13], [p[0] + 0.3, p[1] - 0.04, p[2] + 0.13], [p[0] - 0.3, p[1] - 0.04, p[2] + 0.13], 0xfff2d8, M.LAMP); K.bar([p[0], p[1], p[2]], [p[0], p[1] + 0.35, p[2]], 0.04, PAINT.steel); }
+  for (let k = 0; k < FRAMES; k += 1) { const p = K.p(k + 0.5, 24, lowRoofY(k, 24) - 0.62); K.draw.box(p[0], p[1], p[2], 0.7, 0.1, 0.34, shade(PAINT.steel, 0.8)); K.draw.quad([p[0] - 0.3, p[1] - 0.07, p[2] - 0.13], [p[0] + 0.3, p[1] - 0.07, p[2] - 0.13], [p[0] + 0.3, p[1] - 0.07, p[2] + 0.13], [p[0] - 0.3, p[1] - 0.07, p[2] + 0.13], 0xfff2d8, M.LAMP); K.bar([p[0], p[1], p[2]], [p[0], p[1] + 0.35, p[2]], 0.04, PAINT.steel); }
   // Railing on the side of the seats, with gaps for the stairs. At both ends the deck rises above it.
   const rails = minus(2.9, 49.6, [...holesAt(UPSTAIRS, 1.32, G0), ...holesAt(BACKSTAIRS, 0.8, G0)]);
   for (const [a, b] of rails) K.railK(a, b, G0 + 0.14, y);
@@ -118,16 +119,16 @@ export function gallery(signs: Signs): Kit {
     const s0 = 19.4, s1 = up.s1, h = (s: number) => up.y + ((s - s1) / (s0 - s1)) * (y - up.y), w = 1.25;
     K.freeFlight(K.p(k, s0, y), K.p(k, s1, up.y), w * 2 - 0.05, shade(PAINT.concrete, 0.72), M.CONCRETE, PAINT.steel, shade(PAINT.cream, 0.45));
     for (const o of [-1, 1]) K.handrail(Array.from({ length: 8 }, (_, i) => { const s = s0 - ((s0 - 6.4) * i) / 7; return K.p(k + (o * (w - 0.05)) / bayWidth(k, s), s, h(s)); }));
-    for (const [r, d] of [[signs.text('UPPER DECK', 5, '#f4efe0', '#234a39', 64), 1]] as const) { const q = K.p(k, s0 + 0.3, y + 2.95), n = dir(K, k); signs.put(r, [q[0] + n[0] * 0.05 * d, q[1], q[2] + n[1] * 0.05 * d], [n[1], 0, -n[0]], UP, 2.4, 0.48); for (const o of [-1, 1]) K.bar(K.p(k + (o * 1.28) / bayWidth(k, s0), s0 + 0.3, y), K.p(k + (o * 1.28) / bayWidth(k, s0), s0 + 0.3, y + 3.25), 0.09, PAINT.steel); K.bar(K.p(k - 1.28 / bayWidth(k, s0), s0 + 0.3, y + 3.25), K.p(k + 1.28 / bayWidth(k, s0), s0 + 0.3, y + 3.25), 0.09, PAINT.steel); }
+    for (const [r, d] of [[signs.text('UPPER DECK', 5, '#f4efe0', '#234a39', 64), 1]] as const) { const q = K.p(k, s0 + 0.3, y + 2.95), n = dir(K, k); signs.put(r, [q[0] + n[0] * 0.05 * d, q[1], q[2] + n[1] * 0.05 * d], [n[1], 0, -n[0]], UP, 2.4, 0.48); for (const o of [-1, 1]) K.bar(K.p(k + (o * 1.28) / bayWidth(k, s0), s0 + 0.3, y), K.p(k + (o * 1.28) / bayWidth(k, s0), s0 + 0.3, y + 3.25), 0.09, PAINT.steel); K.bar(K.p(k - 1.28 / bayWidth(k, s0), s0 + 0.3, y + 3.25), K.p(k + 1.28 / bayWidth(k, s0), s0 + 0.3, y + 3.25), 0.09, PAINT.steel); for (const o of [-1, 1]) { const p = K.p(k + (o * 1.28) / bayWidth(k, s0), s0 + 0.3, y); K.post(p[0], p[2], 0.06, y - 0.3, y + 3.25); } }
   }
   for (const k of BACKSTAIRS) {
     const s0 = 17.97, s1 = BACK_END, y0 = rowY(C, C.rows - 1, k), e = 0.75;
     K.flight(K.p(k, s0, y0), K.p(k, s1, y), e * 2, shade(PAINT.concrete, 0.7), M.CONCRETE);
-    for (const o of [-1, 1]) { K.handrail([K.p(k + (o * 0.82) / bayWidth(k, G0), G0 + 0.14, y), K.p(k + (o * 0.82) / bayWidth(k, s1), s1, y)]); const a = k + (o * 0.76) / bayWidth(k, 20); K.end(a, 18, s1, y0 - 0.2, y, shade(PAINT.cream, 0.5), M.CONCRETE, o < 0); }
+    for (const o of [-1, 1]) { K.handrail([K.p(k + (o * 0.82) / bayWidth(k, G0), G0 + 0.14, y), K.p(k + (o * 0.82) / bayWidth(k, s1), s1, y)]); const a = k + (o * 0.752) / bayWidth(k, 20); K.end(a, 18.264, s1, y0 - 0.2, y, shade(PAINT.cream, 0.5), M.CONCRETE, o < 0); } // from the back of the wall behind the last row
   }
   for (const r of RAMPS) ramp(K, r.a, r.b);
   // Where the deck rises above the gallery, a wall closes the gap.
-  for (const [a, b] of [[0, 2.9], [49.6, FRAMES]]) for (const f of frames(a, b).slice(1).map((v, i): P2 => [frames(a, b)[i], v])) if (rowY(C, C.rows - 1, f[0]) + 1 > y) K.face(f[0], f[1], G0 + 0.03, y, (k) => Math.max(y + 1.05, rowY(C, C.rows - 1, k) + 1.05), shade(PAINT.cream, 0.6), M.CONCRETE, true).face(f[0], f[1], G0 - 0.24, y - 0.4, (k) => Math.max(y + 1.05, rowY(C, C.rows - 1, k) + 1.05), shade(PAINT.cream, 0.55), M.CONCRETE).sheet(f[0], f[1], G0 - 0.24, G0 + 0.01, (k) => Math.max(y + 1.05, rowY(C, C.rows - 1, k) + 1.05), shade(PAINT.cream, 0.7), M.CONCRETE);
+  for (const [a, b] of [[0, 2.9], [49.6, FRAMES]]) for (const f of frames(a, b).slice(1).map((v, i): P2 => [frames(a, b)[i], v])) if (rowY(C, C.rows - 1, f[0]) + 1 > y) K.face(f[0], f[1], G0 + 0.03, y, (k) => Math.max(y + 1.05, rowY(C, C.rows - 1, k) + 1.05), shade(PAINT.cream, 0.6), M.CONCRETE, true).face(f[0], f[1], G0 - 0.24, y - 0.4, (k) => Math.max(y + 1.05, rowY(C, C.rows - 1, k) + 1.05), shade(PAINT.cream, 0.55), M.CONCRETE).sheet(f[0], f[1], G0 - 0.24, G0 + 0.03, (k) => Math.max(y + 1.05, rowY(C, C.rows - 1, k) + 1.05), shade(PAINT.cream, 0.7), M.CONCRETE);
   for (const [a, b] of [[0, 2.9], [49.6, FRAMES]]) K.mass(a, b, G0 - 0.24, G0, y - 1, y + 1.05);
   return K;
 }
@@ -141,11 +142,13 @@ function ramp(K: Kit, a: number, b: number) {
   const slab = (f0: number, f1: number, [s0, s1]: P2, y0: number, y1: number, top = true) => { const [k0, k1] = lo(f0, f1), y = (k: number) => y0 + ((y1 - y0) * (Math.abs(k - a) - f0)) / (f1 - f0); if (top) K.sheet(k0, k1, s0, s1, (k) => y(k) + 0.006, c, M.CONCRETE); K.walk(k0, k1, s0, s1, y, th).sheet(k0, k1, s0, s1, (k) => y(k) - th, under, M.CONCRETE, true).face(k0, k1, s1, (k) => y(k) - th, y, wall, M.CONCRETE, true).face(k0, k1, s0, (k) => y(k) - th, y, wall, M.CONCRETE); return y; };
   const Y = [0, 1, 2, 3, 4].map((i) => CONCOURSE_Y + rise * i), last = n - 1;
   { const [p, q] = lo(0, n); K.sheet(p, q, 18.6, G1, CONCOURSE_Y + 0.004, c, M.CONCRETE); }
+  // At the foot the floor lies deeper than the street outside, so the street wall goes on down behind the near landing.
+  { const [p, q] = lo(0, 1), y1 = Math.min(street(p), street(q)) - 0.58; K.face(p, q, G1 + 0.012, CONCOURSE_Y - 0.1, y1, wall, M.CONCRETE).mass(p, q, G1 + 0.02, S_WALL, CONCOURSE_Y - 1, y1 + 0.4); }
   // Landings: far, near, far again. The near one at the bottom is the concourse floor, at the top the gallery.
   slab(last, n, [IN[0], OUT[1]], Y[1], Y[1]); slab(0, 1, [IN[0], OUT[1]], Y[2], Y[2]); slab(last, n, [IN[0], OUT[1]], Y[3], Y[3]);
   const legs = [slab(1, last, IN, Y[0], Y[1]), slab(1, last, OUT, Y[2], Y[1]), slab(1, last, IN, Y[2], Y[3]), slab(1, last, OUT, Y[4], Y[3])], [k0, k1] = lo(1, last);
   // One wall between the lanes, with a handrail on both sides, and a wall that closes the dead corner under the outer lane.
-  { const y1 = GALLERY_Y - 0.3; K.face(k0, k1, IN[1], CONCOURSE_Y - 0.1, y1, wall, M.CONCRETE).face(k0, k1, OUT[0], CONCOURSE_Y - 0.1, y1, wall, M.CONCRETE, true).mass(k0, k1, IN[1], OUT[0], CONCOURSE_Y - 1, y1); for (const k of [k0, k1]) K.end(k, IN[1], OUT[0], CONCOURSE_Y - 0.1, y1, wall, M.CONCRETE, k === k1); }
+  { const y1 = GALLERY_Y - 0.3; K.face(k0, k1, IN[1], CONCOURSE_Y - 0.1, y1, wall, M.CONCRETE).face(k0, k1, OUT[0], CONCOURSE_Y - 0.1, y1, wall, M.CONCRETE, true).mass(k0, k1, IN[1], OUT[0], CONCOURSE_Y - 1, y1).sheet(k0, k1, IN[1], OUT[0], y1 - 0.004, wall, M.CONCRETE); for (const k of [k0, k1]) K.end(k, IN[1], OUT[0], CONCOURSE_Y - 0.1, y1, wall, M.CONCRETE, k === k1); }
   legs.forEach((y, i) => { const s = i % 2 ? OUT[0] + 0.08 : IN[1] - 0.08, f = frames(k0, k1); for (let j = 0; j + 1 < f.length; j++) K.bar(K.p(f[j], s, y(f[j]) + 0.95), K.p(f[j + 1], s, y(f[j + 1]) + 0.95), 0.06, PAINT.steel); });
   { const k = at(1), y1 = Y[2] - th; K.end(k, OUT[0], G1 + 0.02, CONCOURSE_Y - 0.1, y1, wall, M.CONCRETE, D < 0).end(k + D * 0.03, OUT[0], G1 + 0.02, CONCOURSE_Y - 0.1, y1, wall, M.CONCRETE, D > 0); K.mass(Math.min(k, k + D * 0.04), Math.max(k, k + D * 0.04), OUT[0], G1 + 0.02, CONCOURSE_Y - 1, y1 - 0.1); }
   // The gallery has a rail along the open well.

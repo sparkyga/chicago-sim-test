@@ -93,8 +93,17 @@ export class Kit extends Builder {
     if (solid) this.block([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]): [number, number] => [x - OX + (nx * ds * a - nz * dk * b) / 2, z - OZ + (nz * ds * a + nx * dk * b) / 2]), y0, y1);
     return this;
   }
-  /** Square bar between two local corners. */
-  bar(a: number[], b: number[], w: number, color: number, code = 0) { this.draw.beam(a, b, w, color, code); return this; }
+  /** Square bar between two local corners, a hollow tube unless `ends` closes it: 1 the first end, 2 the last one, 3 both. */
+  bar(a: number[], b: number[], w: number, color: number, code = 0, ends = 0) {
+    this.draw.beam(a, b, w, color, code);
+    if (!ends) return this;
+    // The same corners as in Shape.beam.
+    const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(d[0], d[1], d[2]) || 1, u = d.map((q) => q / l), h = Math.hypot(u[2], u[0]), s = h < 0.05 ? [1, 0, 0] : [-u[2] / h, 0, u[0] / h], t = [s[1] * u[2] - s[2] * u[1], s[2] * u[0] - s[0] * u[2], s[0] * u[1] - s[1] * u[0]];
+    const c = (p: number[], i: number, j: number) => p.map((q, e) => q + ((s[e] * i + t[e] * j) * w) / 2);
+    if (ends & 1) this.draw.quad(c(a, -1, -1), c(a, 1, -1), c(a, 1, 1), c(a, -1, 1), color, code);
+    if (ends & 2) this.draw.quad(c(b, -1, 1), c(b, 1, 1), c(b, 1, -1), c(b, -1, -1), color, code);
+    return this;
+  }
   /** Thin member of a truss: two crossed strips, half the cost of a bar and the same from a few metres away. */
   rod(a: number[], b: number[], w: number, color: number) {
     const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(d[0], d[1], d[2]) || 1, u = d.map((q) => q / l), n = Math.abs(u[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], s = [u[1] * n[2] - u[2] * n[1], u[2] * n[0] - u[0] * n[2], u[0] * n[1] - u[1] * n[0]], m = Math.hypot(s[0], s[1], s[2]), t = s.map((q) => q / m), r = [u[1] * t[2] - u[2] * t[1], u[2] * t[0] - u[0] * t[2], u[0] * t[1] - u[1] * t[0]];
@@ -108,11 +117,12 @@ export class Kit extends Builder {
   }
   /** Railing through local corners at floor height: posts, a top rail and two thinner ones. Stops people. */
   handrail(pts: number[][], h = 1.07, color = PAINT.steel, gap = 1.9) {
+    const long = pts.slice(1).map((b, i) => Math.hypot(b[0] - pts[i][0], b[2] - pts[i][2]) >= 0.05), first = long.indexOf(true), last = long.lastIndexOf(true);
     for (let i = 0; i + 1 < pts.length; i++) {
       const a = pts[i], b = pts[i + 1], l = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.max(1, Math.round(l / gap)), up = (p: number[], y: number) => [p[0], p[1] + y, p[2]];
-      if (l < 0.05) continue;
+      if (!long[i]) continue;
       for (let j = i ? 1 : 0; j <= n; j++) { const f = j / n, q = a.map((v, e) => v + (b[e] - v) * f); this.draw.beam(q, up(q, h), 0.05, color); }
-      this.draw.beam(up(a, h), up(b, h), 0.06, color);
+      { const past = (p: number[], q: number[], on: boolean) => up(on ? p.map((v, e) => v + ((v - q[e]) / l) * 0.026) : p, h); this.bar(past(a, b, i === first), past(b, a, i === last), 0.06, color, 0, (i === first ? 1 : 0) + (i === last ? 2 : 0)); } // over the tops of the end posts
       const m = [b[2] - a[2], 0, a[0] - b[0]];
       for (const y of [h * 0.36, h * 0.68]) this.strip(up(a, y), up(b, y), 0.035, m, color);
       this.fence(a[0], a[2], b[0], b[2], Math.min(a[1], b[1]) - 0.3, Math.max(a[1], b[1]) + h);

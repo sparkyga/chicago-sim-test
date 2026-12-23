@@ -65,13 +65,13 @@ function rows(K: Kit, t: Tier, dim: (s: number) => number, below: number) {
 function well(K: Kit, k: number, s0: number, s1: number, floor: (s: number) => number, down: (s: number) => number, color: number, up = 1) {
   const w = (s: number) => wellHalf(k) / bayWidth(k, s), th = 0.16, n = 4;
   for (const e of [-1, 1]) for (let i = 0; i < n; i++) {
-    const a = s0 + ((s1 - s0) * i) / n, b = s0 + ((s1 - s0) * (i + 1)) / n, o = (s: number) => k + e * w(s), q = (s: number) => k + e * (w(s) + th / bayWidth(k, s)), hi = (s: number) => floor(s) + up, lo = (s: number) => down(s) - 0.05;
+    const a = s0 + ((s1 - s0) * i) / n - (i ? 0 : 0.012), b = s0 + ((s1 - s0) * (i + 1)) / n, o = (s: number) => k + e * w(s), q = (s: number) => k + e * (w(s) + th / bayWidth(k, s)), hi = (s: number) => floor(s) + up, lo = (s: number) => down(s) - 0.05;
     const P = (kk: number, s: number, y: number) => K.p(kk, s, y), side = (kf: (s: number) => number, dir: number, low: (s: number) => number) => { const A = [P(kf(a), a, low(a)), P(kf(b), b, low(b)), P(kf(b), b, hi(b)), P(kf(a), a, hi(a))]; if (dir > 0) A.reverse(); K.draw.quad(A[0], A[1], A[2], A[3], color, M.CONCRETE); };
     side(o, e < 0 ? 1 : -1, lo); side(q, e, (s) => floor(s) - 0.5);
     const T = [P(o(a), a, hi(a)), P(o(b), b, hi(b)), P(q(b), b, hi(b)), P(q(a), a, hi(a))]; if (e < 0) T.reverse(); K.draw.quad(T[0], T[1], T[2], T[3], shade(color, 1.1), M.CONCRETE);
     const c = [[o(a), a], [o(b), b], [q(b), b], [q(a), a]].map(([kk, s]): [number, number] => { const r = P(kk, s, 0); return [r[0], r[2]]; });
     K.block(c, lo(b), Math.max(hi(a), hi(b)));
-    if (!i) { const f = a - 0.012, A = [P(o(a), f, lo(a)), P(q(a), f, lo(a)), P(q(a), f, hi(a)), P(o(a), f, hi(a))]; if (e > 0) A.reverse(); K.draw.quad(A[0], A[1], A[2], A[3], color, M.CONCRETE); }
+    if (!i) { const A = [P(o(a), a, lo(a)), P(q(a), a, lo(a)), P(q(a), a, hi(a)), P(o(a), a, hi(a))]; if (e > 0) A.reverse(); K.draw.quad(A[0], A[1], A[2], A[3], color, M.CONCRETE); } // a little in front of the first riser
   }
   const W = w(s1) + th / bayWidth(k, s1);
   K.wallK(k - W, k + W, s1 - 0.02, s1 + th, down(s1) + 2.05, floor(s1) + up, color, M.CONCRETE).sheet(k - W, k + W, s1 - 0.02, s1 + th, down(s1) + 2.05, color, M.CONCRETE, true);
@@ -191,6 +191,7 @@ export function upperDeck(): Kit {
   // Ends.
   for (const [k, right] of [[0, false], [FRAMES, true]] as const) {
     for (const t of [D, E]) for (let i = 0; i < t.rows; i++) { const s = rowS(t, i), y = rowY(t, i, k) + 1.1; for (const r of [right, !right]) K.end(k + (r === right ? 0 : right ? -0.02 : 0.02), s - (t === D && !i ? 0.05 : 0.004), s + t.tread + 0.004, soffit, y, PAINT.steel, M.LOUVER, r); const a = right ? k - 0.02 : k; K.sheet(a, a + 0.02, s, s + t.tread, y, PAINT.steel).face(a, a + 0.02, s, y - t.rise, y, PAINT.steel); K.fence(...pair(K.p(k, s, 0)), ...pair(K.p(k, s + t.tread, 0)), y - 1.4, y); }
+    { const a = right ? k - 0.02 : k, b = a + 0.02; K.sheet(a, b, W.s0, W.s1, W.y + 1.1, PAINT.steel).sheet(a, b, sT, S_BACK, yT + 1.1, PAINT.steel).sheet(a, b, -0.85, -0.8, D.y0 + 1.1, PAINT.steel).face(a, b, -0.85, D.y0 - 0.1, D.y0 + 1.1, PAINT.steel).face(a, b, W.s0, rowY(D, D.rows - 1, k) + 1.1, W.y + 1.1, PAINT.steel); }
     for (const r of [right, !right]) { K.end(k + (r === right ? 0 : right ? -0.02 : 0.02), W.s0, W.s1, soffit, W.y + 1.1, PAINT.steel, M.LOUVER, r).end(k + (r === right ? 0 : right ? -0.02 : 0.02), sT, S_BACK, soffit, yT + 1.1, PAINT.steel, M.LOUVER, r); }
     K.fence(...pair(K.p(k, W.s0, 0)), ...pair(K.p(k, W.s1, 0)), W.y - 0.5, W.y + 1.1).fence(...pair(K.p(k, sT, 0)), ...pair(K.p(k, S_BACK, 0)), yT - 0.5, yT + 1.1);
   }
@@ -198,7 +199,7 @@ export function upperDeck(): Kit {
   const g = shade(PAINT.steel, 0.92), ns = [1.6, 4.3, 7.3, S_COL, 13, 15.4, S_BACK - 0.1];
   for (let k = 0; k <= FRAMES; k++) {
     const lo = 20.35, hi = (s: number) => soffit(k, s) - 0.12;
-    K.bar(K.p(k, ns[1], lo), K.p(k, ns[6], lo), 0.16, g).bar(K.p(k, -0.7, hi(-0.7)), K.p(k, ns[6], hi(ns[6])), 0.18, g).face(Math.max(0, k - 0.018), Math.min(FRAMES, k + 0.018), -0.702, hi(-0.7) - 0.1, hi(-0.7) + 0.1, g);
+    K.bar(K.p(k, ns[1], lo), K.p(k, ns[6], lo), 0.16, g, 0, 3).bar(K.p(k, -0.7, hi(-0.7)), K.p(k, ns[6], hi(ns[6])), 0.18, g, 0, 1);
     for (let i = 1; i < ns.length; i++) { if (i !== 3) K.rod(K.p(k, ns[i], lo), K.p(k, ns[i], hi(ns[i])), 0.1, g); if (i > 1) K.rod(K.p(k, ns[i], lo), K.p(k, ns[i - 1], hi(ns[i - 1])), 0.09, g); }
   }
   for (const s of [ns[2], S_COL, ns[5]]) for (const [a, b] of spans(0, FRAMES, [])) K.bar(K.p(a, s, soffit(a, s) - 0.2), K.p(b, s, soffit(a, s) - 0.2), 0.16, g);

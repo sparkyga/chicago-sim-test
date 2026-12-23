@@ -56,6 +56,7 @@ function bench(K: Kit, x: number, y: number, z: number, yaw: number) {
   const D = K.draw, a = yaw + Math.PI / 2, c = Math.cos(a), s = Math.sin(a), wood = 0x7a5a3c, iron = 0x2e3a35;
   D.at(x - K.x, y, z - K.z, a); for (const o of [-0.14, 0, 0.14]) D.box(0.04 + o, 0.44, 0, 0.12, 0.05, 1.8, wood, M.BOARDS); for (const h of [0.62, 0.78]) D.box(-0.2 - (h - 0.6) * 0.25, h, 0, 0.045, 0.12, 1.8, wood, M.BOARDS); for (const o of [-0.78, 0.78]) { D.box(0.02, 0.21, o, 0.42, 0.42, 0.06, iron, 0, 'b'); D.beam([-0.18, 0.4, o], [-0.27, 0.86, o], 0.05, iron); } D.at(0, 0, 0, 0);
   K.block(([[0.26, -0.9], [0.26, 0.9], [-0.28, 0.9], [-0.28, -0.9]] as P2[]).map(([p, q]): [number, number] => [x - K.x + p * c + q * s, z - K.z - p * s + q * c]), y - 0.5, y + 0.46);
+  { const q = (o: number): [number, number] => [x - K.x - 0.24 * c + o * s, z - K.z + 0.24 * s + o * c]; K.fence(...q(-0.9), ...q(0.9), y + 0.3, y + 0.85); } // the back
 }
 
 /** A sagging line with bulbs that glow after dark. */
@@ -76,7 +77,7 @@ export function plaza(w: World, signs: Signs): Kit {
     D.box(0, T + 1.2, d1 - 0.1, 2 * W - 0.6, 2.2, 0.08, shade(cream, 0.94), M.BOARDS); D.box(0, T + 3.12, 0, 2 * W + 0.3, 0.28, d1 - d0 + 0.3, cream, 0, 't');
     for (const u of [-2, 0, 2]) D.quad([u - 0.2, T + 2.97, 0.2], [u - 0.2, T + 2.97, -0.2], [u + 0.2, T + 2.97, -0.2], [u + 0.2, T + 2.97, 0.2], 0xfff2d8, M.LAMP, true);
     D.at(0, 0, 0, 0);
-    { const h = T + 3.26, r = T + 4.35, o = 0.5, q = [L(-W - o, d0 - o, h), L(W + o, d0 - o, h), L(W + o, d1 + o, h), L(-W - o, d1 + o, h)], t0 = L(-W + 1.5, 0, r), t1 = L(W - 1.5, 0, r); D.quad(q[1], q[0], t0, t1, PAINT.tile, M.SHINGLE, true); D.quad(q[3], q[2], t1, t0, PAINT.tile, M.SHINGLE, true); D.quad(q[0], q[3], t0, t0, PAINT.tile, M.SHINGLE, true); D.quad(q[2], q[1], t1, t1, PAINT.tile, M.SHINGLE, true); for (let i = 0; i < 4; i++) K.bar(q[i], q[(i + 1) % 4], 0.14, PAINT.steel); }
+    { const h = T + 3.26, r = T + 4.35, o = 0.5, q = [L(-W - o, d0 - o, h), L(W + o, d0 - o, h), L(W + o, d1 + o, h), L(-W - o, d1 + o, h)], t0 = L(-W + 1.5, 0, r), t1 = L(W - 1.5, 0, r); D.quad(q[1], q[0], t0, t1, PAINT.tile, M.SHINGLE, true); D.quad(q[3], q[2], t1, t0, PAINT.tile, M.SHINGLE, true); D.quad(q[0], q[3], t0, t0, PAINT.tile, M.SHINGLE, true); D.quad(q[2], q[1], t1, t1, PAINT.tile, M.SHINGLE, true); for (let i = 0; i < 4; i++) K.bar(q[i], q[(i + 1) % 4], 0.14, PAINT.steel, 0, 3); }
     K.floors.quad([...at3(P(-W, d0), T)], [...at3(P(-W, d1), T)], [...at3(P(W, d1), T)], [...at3(P(W, d0), T)], 0.3, C.BOARDWALK);
     K.block([P(-W + 0.3, d1 - 0.15), P(W - 0.3, d1 - 0.15), P(W - 0.3, d1 - 0.05), P(-W + 0.3, d1 - 0.05)].map((p): [number, number] => [p[0] - K.x, p[1] - K.z]), T - 0.2, T + 2.3);
     for (const u of [-W + 0.25, W - 0.25]) for (const d of [d0 + 0.25, d1 - 0.25]) { const p = P(u, d); K.post(p[0] - K.x, p[1] - K.z, 0.16, y - 1, T + 3.2); }
