@@ -47,20 +47,24 @@ export class Kit {
       marks.sort((a, b) => a - b);
       for (let k = 1; k < marks.length; k++) { const a = marks[k - 1], b = marks[k], n = Math.max(1, Math.round((b - a) / step)); for (let j = 1; j <= n; j++) { const d = a + ((b - a) * j) / n, m = (a + ((b - a) * (j - 0.5)) / n) / l; pts.push([ax + ((x - ax) * d) / l, az + ((z - az) * d) / l, cut(ax + (x - ax) * m, az + (z - az) * m)]); } }
     });
-    const Y = pts.map(([x, z]) => this.y(x, z)), post = (i: number, h: number, w: number, code = 0) => { const [x, z] = pts[i]; S.box(x - this.x0, Y[i] + h / 2 - 0.15, z - this.z0, w, h + 0.3, w, c, code, 'b'); };
+    const Y = pts.map(([x, z]) => this.y(x, z));
+    // Where the ground beside the fence is higher than the ground under it, the fence is measured from there.
+    const H = pts.map(([x, z], i) => { const [px, pz] = pts[Math.max(0, i - 1)], [qx, qz] = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(qx - px, qz - pz) || 1; let h = Y[i]; for (const d of [-1.6, -0.8, 0.8, 1.6]) for (const u of [-1, 0, 1]) h = Math.max(h, this.y(x - ((qz - pz) / l) * d + ((qx - px) / l) * u, z + ((qx - px) / l) * d + ((qz - pz) / l) * u)); return h; });
+    const T = pts.map((_, i) => Math.max(tall, H[i] + Math.min(tall, 1.07) - Y[i])), post = (i: number, h: number, w: number, code = 0) => { const [x, z] = pts[i]; S.box(x - this.x0, Y[i] + h / 2 - 0.15, z - this.z0, w, h + 0.3, w, c, code, 'b'); };
     const closed = Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 0.1;
     for (let i = 0; i < pts.length; i++) {
       const lone = (i === 0 ? pts[1]?.[2] : i === pts.length - 1 ? pts[i][2] : pts[i][2] && pts[i + 1][2]);
-      if (!(closed && i === pts.length - 1) && !lone) post(i, o.style === 'wood' ? tall + 0.08 : tall + 0.03, o.style === 'wood' ? 0.13 : 0.07, o.style === 'wood' ? M.BOARDS : 0);
+      if (!(closed && i === pts.length - 1) && !lone) post(i, o.style === 'wood' ? T[i] + 0.08 : T[i] + 0.03, o.style === 'wood' ? 0.13 : 0.07, o.style === 'wood' ? M.BOARDS : 0);
       if (!i || pts[i][2]) continue;
-      const [ax, az] = pts[i - 1], [bx, bz] = pts[i], ya = Y[i - 1], yb = Y[i], a = (h: number) => this.p(ax, ya + h, az), b = (h: number) => this.p(bx, yb + h, bz);
+      const [ax, az] = pts[i - 1], [bx, bz] = pts[i], ya = Y[i - 1], yb = Y[i], ta = T[i - 1], tb = T[i], a = (h: number) => this.p(ax, ya + h, az), b = (h: number) => this.p(bx, yb + h, bz);
       switch (o.style) {
-        case 'mesh': case 'low': S.quad(a(-0.12), b(-0.12), b(tall), a(tall), c, M.CHAINLINK, true); S.beam(a(tall), b(tall), 0.045, c); break;
-        case 'wood': for (const k of [0.36, 0.7, 1]) S.beam(a(tall * k - 0.07), b(tall * k - 0.07), 0.095, c); break;
-        case 'rail': for (const k of [0.5, 1]) S.beam(a(tall * k), b(tall * k), 0.045, c); break;
-        case 'glass': this.kerb(ax, az, bx, bz, ya, yb, 0.42, 0.26); this.glass.quad(a(0.42), b(0.42), b(tall), a(tall), 0xffffff); S.beam(a(tall), b(tall), 0.055, c); break;
+        case 'mesh': case 'low': S.quad(a(-0.12), b(-0.12), b(tb), a(ta), c, M.CHAINLINK, true); S.beam(a(ta), b(tb), 0.045, c); break;
+        case 'wood': for (const k of [0.36, 0.7, 1]) S.beam(a(ta * k - 0.07), b(tb * k - 0.07), 0.095, c); break;
+        case 'rail': for (const k of [0.5, 1]) S.beam(a(ta * k), b(tb * k), 0.045, c); break;
+        case 'glass': this.kerb(ax, az, bx, bz, ya, yb, 0.42, 0.26); this.glass.quad(a(0.42), b(0.42), b(tb), a(ta), 0xffffff); S.beam(a(ta), b(tb), 0.055, c); break;
       }
-      this.solid(ax, az, bx, bz, Math.min(ya, yb) - 0.6, Math.max(ya, yb) + Math.max(tall, 1.5));
+      // A running jump clears 1.35 m.
+      this.solid(ax, az, bx, bz, Math.min(ya, yb) - 0.6, Math.max(ya + ta, yb + tb, H[i - 1] + 1.75, H[i] + 1.75));
     }
     return this;
   }

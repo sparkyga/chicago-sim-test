@@ -80,7 +80,7 @@ export function apes(z: Zone) {
   hill.avoid.push(k.rock(1449.6, -36, 2.2, 1.7, 1.3), k.rock(1447, -34.6, 1.2, 1, 0.7), k.rock(1462, -30, 1.7, 1.4, 1.1), k.rock(1444, -20, 1.4, 1.1, 0.8), k.snag(1454.6, -27, 4.8), k.snag(1463.6, -39.4, 4));
   k.log(1442, -30, 1446.6, -28.4, 0.32); hill.avoid.push({ x: 1444.3, z: -29.2, r: 2.4 });
   for (const [x, w, r] of [[1440, -38, 0.9], [1458, -41.6, 1], [1451, -14, 0.8], [1439, -18.4, 0.8], [1466, -27, 0.8]]) { k.bush(x, w, r, 1.1); hill.avoid.push({ x, z: w, r }); }
-  k.board(1429, -37.4, -1, 0, 'gorilla').board(1441, -13.4, -0.3, 0.95, 'gorilla');
+  k.board(1431.4, -37.4, -1, 0, 'gorilla').board(1441.2, -14.1, -0.3, 0.95, 'gorilla');
   z.meet(hill, { gorilla: 3 }, [gf, [[1435.6, -23], [1435.1, -32.4]]], LET_OUT.gorilla, { spots: [[1441.4, -26.4]] });
 
   const cf = PENS.chimp.fence[0] as P2[], frame = z.yard('chimp');
@@ -95,7 +95,7 @@ export function apes(z: Zone) {
   S.beam(k.p(1484.4, k.y(1484.4, 15.4) - 0.1, 15.4), k.p(1480.6, d0, 8.4), 0.2, 0x8b6f50, M.BOARDS);
   k.patch(1479, 8, 5, 4, 0x9a8160);
   frame.avoid.push(k.rock(1469, 1.4, 1.2, 1, 0.8), k.rock(1488.6, 14.8, 1, 0.8, 0.6));
-  k.board(1461, 4.2, -1, 0.3, 'chimp').board(1476, 17.6, -0.4, 0.9, 'chimp');
+  k.board(1462.6, 4.8, -1, 0.5, 'chimp').board(1476.4, 16.7, -0.4, 0.9, 'chimp');
   const m = z.meet(frame, { chimp: 3 }, [cf, [[1496.2, 12.3], [1492.9, 19.1]]], LET_OUT.chimp), high = z.yard('chimp', { ground: () => d0 + 0.06 });
   z.extra(m, 'chimp', 3, [1478.8, 7.1], 2.6, { roam: 0, acts: [['sit', 4, 8, 20], ['chew', 4, 8, 20]] }, 1.02, high);
 }
@@ -130,7 +130,7 @@ export function hoofed(z: Zone) {
   const c = z.yard('camel'), cl = all('camel');
   k.patch(1453, 150, 6, 5, 0xc2a676); k.patch(1486, 131, 7, 5, 0xc2a676); c.avoid.push(k.rack(1453, 149, 1.7), k.rack(1488, 128, 1.7), k.rock(1494, 121, 1.4, 1.1, 0.9));
   c.avoid.push(k.hut(1455.6, 139.4, Math.PI, 5, 3.6, 3.2));
-  k.board(1434.2, 160, -1, 0.1, 'camel').board(1504.7, 117, 1, 0.1, 'camel').board(1466.2, 148.4, 0.9, 0.3, 'camel');
+  k.board(1434.2, 160, -1, 0.1, 'camel').board(1504.7, 117, 1, 0.1, 'camel').board(1465.3, 148.1, 0.9, 0.3, 'camel');
   gate(k, 1364.4, 51.4, 0.12, 0.99, 2.6, 'zoo', [0.27, 0.73], 2);
   z.meet(c, { camel: 2 }, cl, LET_OUT.camel, { spots: [[1449, 156], [1486, 126]] });
 }

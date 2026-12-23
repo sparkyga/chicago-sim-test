@@ -20,6 +20,8 @@ import { Zone, ZONES, type Meeting } from './zoo/zones';
 /** Middle of the zoo, and how far out anything of it matters. */
 const MID = { x: 1365, z: -60 }, FAR = 720;
 const HELLO_XP = 10, NEED = 10;
+/** How far from a fence people can still say hello: enough to do it while reading the sign. */
+const REACH = 3;
 /** Enclosures people do not belong in. */
 const CLOSED = Object.entries(LET_OUT).map(([id, out]) => ({ ring: new Float32Array(PENS[id as keyof typeof LET_OUT].ring.flat()), out }));
 
@@ -148,7 +150,7 @@ class Zoo {
     if (g.act || !g.garage.walking) return;
     for (const z of this.zones.values()) for (const m of z.meetings) {
       const inside = inRing(m.grounds ?? m.yard.ring, e.x, e.z), d = inside ? 0 : away(m.lines, e.x, e.z);
-      if (d > 2.6) continue;
+      if (d > REACH) continue;
       for (const kind of m.kinds) {
         const near = this.nearest(m, kind);
         if (!near) continue;

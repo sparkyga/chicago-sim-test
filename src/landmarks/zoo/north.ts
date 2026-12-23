@@ -30,7 +30,7 @@ export function africa(z: Zone) {
   k.patch(1346, -386, 6, 4.5); k.patch(1352, -374, 7, 3.4, 0xa88a63, 0.5); k.patch(1333, -382, 4.5, 6);
   savanna.avoid.push(k.rack(1346, -386, 3.7), k.rack(1334, -380, 3.7), k.rock(1361.5, -379, 1.8, 1.4, 1.2), k.rock(1359.5, -376.5, 1.1, 0.9, 0.6), k.rock(1351, -398.5, 1.3, 1, 0.7), k.snag(1357.5, -390, 5.2), k.snag(1329, -386, 4.4));
   k.log(1341, -374.6, 1344.4, -372.4, 0.24); savanna.avoid.push({ x: 1342.7, z: -373.5, r: 1.9 });
-  k.board(1350.6, -410.3, 0, -1, 'giraffe').board(1348.6, -410.3, 0, -1, 'zebra').board(1354.9, -358.1, 0.1, 1, 'giraffe').board(1357, -358.5, 0.1, 1, 'zebra');
+  k.board(1350.6, -408.8, 0, -1, 'giraffe').board(1348.6, -408.4, 0, -1, 'zebra').board(1354.9, -358.1, 0.1, 1, 'giraffe').board(1357, -358.5, 0.1, 1, 'zebra');
   // Somewhere to sit down between the giraffes and the rhino.
   k.shelter(HOUSES.shade as P2[], { h: 3.1 }); k.table(1388.4, -397.2, 0.7).table(1391.4, -394.4, -0.75);
   z.meet(savanna, { giraffe: 2, zebra: 2 }, [gf], LET_OUT.giraffe);
@@ -39,14 +39,14 @@ export function africa(z: Zone) {
   const L = 6.92, shore: P2[] = [[1345.15, -443], [1348.3, -443.1], [1351.2, -443.9], [1353.4, -445.8], [1354.1, -447.4], [1354, -449.7], [1360.3, -453.4], [1361.9, -451.4], [1364.6, -450.6], [1364.6, -437], [1361.5, -433.6], [1357.5, -433], [1357, -431.7], [1352.6, -434.8], [1349.6, -435.6], [1345.15, -435.3]], ice = z.yard('polar');
   k.flat(shore, L, 0x3f93a5, M.POOL).flat(shore, L - 0.04, 0xa6dbe0, M.POOL, false);
   for (const [x, w] of [[1345.5, 0], [1347.6, 0], [1350.2, 0]]) k.deep.quad(k.p(x, 4.2, -435 + w), k.p(x, 4.2, -443.8 - w), k.p(x, L - 0.05, -443.8 - w), k.p(x, L - 0.05, -435 + w), 0xffffff);
-  k.cliff([[1345.3, -434.9], [1349.6, -435.1], [1352.6, -434.2], [1356.6, -431.5], [1359.4, -432.9], [1362, -432.3]], 7.5, 1.2);
-  k.cliff([[1345.4, -443.6], [1348.2, -443.9], [1351, -444.6], [1353, -446.6], [1353.2, -449.8]], 8.5, 1.1, { foot: 6.6 });
+  k.cliff([[1345.3, -434.9], [1349.6, -435.1], [1352.6, -434.2], [1356.6, -431.5], [1359.4, -432.9], [1362, -432.3]], 8.4, 1.2);
+  k.cliff([[1345.4, -443.6], [1348.2, -443.9], [1351, -444.6], [1353, -446.6], [1353.4, -450.1]], 9.7, 1.2, { foot: 6.6 });
   k.shelter(HOUSES.polar as P2[], { top: 7.95, glass: [2], boards: [3] });
   ice.pools.push({ ring: F(shore), y: L });
   ice.avoid.push(k.rock(1367.5, -437, 2, 1.6, 0.9, { color: 0xbdb8ad }), k.rock(1370.5, -441, 1.5, 1.2, 1.1, { color: 0xb1aca1 }), k.rock(1366, -447.5, 1.4, 1.1, 0.8, { color: 0xbdb8ad }), k.rock(1356.5, -439, 1.5, 1.2, 0.7, { color: 0xaaa599 }), { x: 1352, z: -434.4, r: 1.2 }, { x: 1348, z: -435, r: 1.1 }, { x: 1348.2, z: -443.8, r: 1.1 }, { x: 1352.6, z: -446, r: 1.1 });
   const pf: P2[] = [[1374.2, -429.7], [1373.3, -433.9], [1374, -437], [1374.8, -437.6], [1375.8, -439.7], [1366.1, -450.9], [1361.9, -451.4], [1360.3, -453.4], [1354, -449.7]];
   k.fence(pf, { style: 'glass', h: 2.2 });
-  k.board(1356.3, -453.2, -0.5, -0.86, 'polar').board(1343.7, -433.7, 0, 1, 'polar').board(1373.6, -445, 0.76, -0.65, 'polar');
+  k.board(1356.8, -452.4, -0.5, -0.86, 'polar').board(1343.7, -433.7, 0, 1, 'polar').board(1373, -444.5, 0.76, -0.65, 'polar');
   z.meet(ice, { polar: 1 }, [pf, [[1345, -434.7], [1345, -443]]], LET_OUT.polar, { spots: [[1364, -441.5]] });
 
   // Penguins: rocks around a pool, seen from the cove.
@@ -55,7 +55,7 @@ export function africa(z: Zone) {
   k.shelter(HOUSES.penguin as P2[], { h: 2.7, glass: [4], boards: [5, 6, 7] });
   k.fence(part(pl, 0, 7), { style: 'glass', h: 1.5 }); k.fence([[1380.1, -350], ...part(pl, 9, pl.length - 1)], { style: 'glass', h: 1.5 });
   cove.avoid.push(k.rock(1378.2, -359.6, 1.2, 0.9, 0.9), k.rock(1380.6, -353.4, 0.9, 0.7, 0.6), k.rock(1373.6, -365, 0.8, 0.6, 0.6));
-  k.board(1384.6, -354.4, 1, -0.2, 'penguin').board(1372.4, -344.2, -0.6, 0.5, 'penguin');
+  k.board(1384.6, -354.4, 1, -0.2, 'penguin').board(1376.8, -352.1, -0.7, 0.7, 'penguin');
   z.meet(cove, { penguin: 6 }, [pl], LET_OUT.penguin);
 }
 
