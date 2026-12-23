@@ -34,7 +34,7 @@ function beside(line: Line, other: Line, s0: number, dir: number, n: number) {
 function retain(B: Kit, line: Line, other: Line, s0: number, dir: number, street: number[]) {
   const D = B.draw, side = beside(line, other, s0, dir, (street.length - 1) * 4 + 1), rows = side.map((o, k) => {
     const i = Math.min(street.length - 2, k >> 2), top = street[i] + (street[i + 1] - street[i]) * (k / 4 - i) + 0.12, P = (d: number, y: number) => { const [x, z] = o.at(d); return [x, y, z] as [number, number, number]; };
-    return [P(WALLS, o.y - 0.9), P(WALLS, top + 0.45), P(WALLS + 0.3, top + 0.45), P(WALLS + 0.3, top + 0.2), P(EDGE, top), P(EDGE, top - 0.9)];
+    return [P(WALLS, o.y - 0.9), P(WALLS, top + 0.45), P(WALLS + 0.3, top + 0.45), P(WALLS + 0.3, top + 0.2), P(EDGE, top), P(EDGE, top - 2.4)];
   }), L = rows.map((r) => r.map((v) => B.local(...v)));
   const [a, b] = L, up = (b[1][2] - a[1][2]) * (a[2][0] - a[1][0]) - (b[1][0] - a[1][0]) * (a[2][2] - a[1][2]) > 0;
   for (let k = 0; k + 1 < rows.length; k++) {
