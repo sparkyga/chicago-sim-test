@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { DISPLAY, M, paint, panel, solid } from '../../game/art';
 import type { Builder } from '../../game/builder';
 import { Shape } from '../../world/build/shape';
+import { sweptMesh } from '../hunt/keys';
 
 type Ctx = CanvasRenderingContext2D;
 export interface Slate { title: string[]; lines: string[]; icon: (c: Ctx, x: number, y: number, s: number) => void }
@@ -53,15 +54,17 @@ export const ICONS = {
   rings(c: Ctx, x: number, y: number) { [[-78, 18, 15], [-30, -4, 21], [34, -18, 28]].forEach(([dx, dy, r], i) => { chalk(c, i === 2 ? '#ffd98a' : '#f6f3e6', 6); c.beginPath(); c.ellipse(x + dx, y + dy, r * 0.62, r, 0.15, 0, 7); c.stroke(); }); chalk(c, '#8fcbe8', 4); c.setLineDash([9, 12]); c.beginPath(); c.moveTo(x - 118, y + 38); c.quadraticCurveTo(x - 20, y + 6, x + 92, y - 40); c.stroke(); c.setLineDash([]); },
 };
 
-/** Two flagged poles beside a path, and a chequered line across it that follows the ground. `n` is the way to go. */
+/** Two flagged poles beside a path, and a chequered line across it that follows the ground and is kept free of snow.
+ *  `n` is the way to go. */
 export function gate(B: Builder, h: (u: number, v: number) => number, u: number, v: number, n: [number, number], half: number, flag: number) {
   const D = B.draw, side = [-n[1], n[0]], at = (k: number, f: number): [number, number] => [u + side[0] * k + n[0] * f, v + side[1] * k + n[1] * f], poles: THREE.Object3D[] = [];
-  const cell = 0.26, m = Math.round((2 * half) / cell / 2) * 2, w = (2 * half) / m;
+  const line = new Shape(), cell = 0.26, m = Math.round((2 * half) / cell / 2) * 2, w = (2 * half) / m;
   for (let i = 0; i < m; i++) for (let j = 0; j < 2; j++) {
     const c = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b]) => { const [x, z] = at(-half + a * w, (b - 1) * cell); return [x, h(x, z) + 0.022, z]; });
     if ((c[1][0] - c[0][0]) * (c[3][2] - c[0][2]) - (c[1][2] - c[0][2]) * (c[3][0] - c[0][0]) > 0) c.reverse();
-    D.quad(c[0], c[1], c[2], c[3], (i + j) % 2 ? 0xf2efe6 : 0x26292c);
+    line.quad(c[0], c[1], c[2], c[3], (i + j) % 2 ? 0xf2efe6 : 0x26292c);
   }
+  poles.push(sweptMesh(line));
   for (const s of [1, -1]) {
     const [x, z] = at(s * (half + 0.35), 0), y = h(x, z);
     D.cyl(x, z, y - 0.1, y + 0.06, 0.17, 0.15, 12, 0x3a4045); D.tube([[x, y, z], [x, y + 2.15, z]], [0.018, 0.014], 7, 0xd9dcdc, M.GLOSS); D.ball(x, y + 2.16, z, 0.026, 0.026, 0.026, 6, 0xffd166);

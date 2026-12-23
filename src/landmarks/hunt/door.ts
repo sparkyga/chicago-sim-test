@@ -188,7 +188,8 @@ export function door(g: Game) {
     function settle() { setDoor(1, stall.uGlow.value); inLocks(); if (!here || goat.x < 0.6) place(true); else home = false; goat.duck = 0; hold = 60; scene = null; }
 
     function begin() {
-      const P = g.player, stand: [number, number] = [1.3, -1.75], [px, , pz] = B.world(stand[0], 0, stand[1]), cam0 = g.stage.camera.position.clone(), q0 = g.stage.camera.quaternion.clone(), side = new THREE.Vector3(...B.world(3.35, 1.4, -1.75)), aim = new THREE.Vector3(...B.world(0.35, 0.7, 0.12)), look = new THREE.Matrix4().lookAt(side, aim, new THREE.Vector3(0, 1, 0)), q1 = new THREE.Quaternion().setFromRotationMatrix(look);
+      // On a phone held upright the camera stands further back, or the player would be outside the picture.
+      const P = g.player, stand: [number, number] = [1.3, -1.75], [px, , pz] = B.world(stand[0], 0, stand[1]), cam0 = g.stage.camera.position.clone(), q0 = g.stage.camera.quaternion.clone(), tall = g.stage.camera.aspect < 0.9, side = new THREE.Vector3(...(tall ? B.world(5.2, 1.6, -3) : B.world(3.35, 1.4, -1.75))), aim = new THREE.Vector3(...(tall ? B.world(0.7, 0.85, -0.7) : B.world(0.35, 0.7, 0.12))), look = new THREE.Matrix4().lookAt(side, aim, new THREE.Vector3(0, 1, 0)), q1 = new THREE.Quaternion().setFromRotationMatrix(look);
       let t = 0, done = false, told = false, party = 0;
       scene = {};
       const from = B.local(P.x, P.y + 1.0, P.z), past = (k: number, dt: number) => t - dt < k && t >= k, turn = B.yaw(-stand[0] + 0.4, -stand[1] + 0.3);
