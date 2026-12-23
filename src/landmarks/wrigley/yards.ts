@@ -21,7 +21,7 @@ function stretch(K: Kit, signs: Signs, a: P2, b: P2, ground: number, top: number
   if (kind === 'gate') B.wall(0, w, lo, top, -0.35, 0, PAINT.brick, M.BRICK, hole); else B.skin(0, w, lo, top, 0, 0.22, PAINT.brick, M.BRICK, hole);
   for (const [u0, u1] of [[0, 0.42], [w - 0.42, w]]) B.box(u0, u1, lo, top, 0, 0.12, CREAM, M.CONCRETE, 'kb');
   for (const [u0, u1] of kind === 'gate' || kind === 'door' ? [[-0.008, m - half], [m + half, w + 0.008]] : [[-0.008, w + 0.008]]) B.box(u0, u1, lo, ground + 0.42, 0, 0.16, PAINT.stone, M.STONE, 'kb');
-  B.box(0, w, y1 + (hole.length ? 0 : 1), y1 + (hole.length ? 0.24 : 1.18), 0, 0.09, CREAM, M.CONCRETE);
+  if (hole.length || y1 + 1.18 < top) B.box(0, w, y1 + (hole.length ? 0 : 1), y1 + (hole.length ? 0.24 : 1.18), 0, 0.09, CREAM, M.CONCRETE); // a low wall ends below that band
   if (kind === 'door') { B.rect(m - half, m + half, lo, y1, -0.2, shade(GREEN, 1.05), M.BOARDS); B.strip(m, ground, m, y1, -0.18, 0.06, shade(GREEN, 0.6)); for (const o of [-0.16, 0.16]) B.rect(m + o - 0.03, m + o + 0.03, ground + 0.95, ground + 1.3, -0.17, PAINT.brass); }
   if (kind === 'window') { B.rect(m - half, m + half, y0, y1, -0.2, 0x2a3a3c, M.GLASS); for (let i = 0; i <= 4; i++) B.strip(m - half + (half * i) / 2, y0, m - half + (half * i) / 2, y1, -0.17, 0.07, GREEN); B.strip(m - half, y0 + 1.3, m + half, y0 + 1.3, -0.165, 0.07, GREEN); }
   // Green awnings over windows and ticket counters.
