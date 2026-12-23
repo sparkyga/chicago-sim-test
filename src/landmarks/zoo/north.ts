@@ -32,6 +32,7 @@ export function africa(z: Zone) {
   k.log(1341, -374.6, 1344.4, -372.4, 0.24); savanna.avoid.push({ x: 1342.7, z: -373.5, r: 1.9 });
   k.board(1350.6, -408.8, 0, -1, 'giraffe').board(1348.6, -408.4, 0, -1, 'zebra').board(1354.9, -358.1, 0.1, 1, 'giraffe').board(1357, -358.5, 0.1, 1, 'zebra');
   // Somewhere to sit down between the giraffes and the rhino.
+  k.decal(WATER.brook as P2[], 0x4d9aa3, M.POOL, 0.035);
   k.shelter(HOUSES.shade as P2[], { h: 3.1 }); k.table(1388.4, -397.2, 0.7).table(1391.4, -394.4, -0.75);
   z.meet(savanna, { giraffe: 2, zebra: 2 }, [gf], LET_OUT.giraffe);
 
@@ -41,6 +42,7 @@ export function africa(z: Zone) {
   for (const [x, w] of [[1345.5, 0], [1347.6, 0], [1350.2, 0]]) k.deep.quad(k.p(x, 4.2, -435 + w), k.p(x, 4.2, -443.8 - w), k.p(x, L - 0.05, -443.8 - w), k.p(x, L - 0.05, -435 + w), 0xffffff);
   k.cliff([[1345.3, -434.9], [1349.6, -435.1], [1352.6, -434.2], [1356.6, -431.5], [1359.4, -432.9], [1362, -432.3]], 8.4, 1.2);
   k.cliff([[1345.4, -443.6], [1348.2, -443.9], [1351, -444.6], [1353, -446.6], [1353.4, -450.1]], 9.7, 1.2, { foot: 6.6 });
+  for (const w of [WATER.iceA, WATER.iceB] as P2[][]) { k.decal(w, 0x3f93a5, M.POOL, 0.035); w.forEach(([x, y], i) => { if (i % 3 === 0) k.stone(x, y, 0.42, 0.16, undefined, 0xbdb8ad); }); }
   k.shelter(HOUSES.polar as P2[], { top: 7.95, glass: [2], boards: [3] });
   ice.pools.push({ ring: F(shore), y: L });
   ice.avoid.push(k.rock(1367.5, -437, 2, 1.6, 0.9, { color: 0xbdb8ad }), k.rock(1370.5, -441, 1.5, 1.2, 1.1, { color: 0xb1aca1 }), k.rock(1366, -447.5, 1.4, 1.1, 0.8, { color: 0xbdb8ad }), k.rock(1356.5, -439, 1.5, 1.2, 0.7, { color: 0xaaa599 }), { x: 1352, z: -434.4, r: 1.2 }, { x: 1348, z: -435, r: 1.1 }, { x: 1348.2, z: -443.8, r: 1.1 }, { x: 1352.6, z: -446, r: 1.1 });
