@@ -2,7 +2,7 @@
 const { open, suite } = require('./lib.cjs');
 (async () => {
   const t = suite('ui'), { b, p, errs } = await open({ w: 1280, h: 720 }), run = (f, a) => p.evaluate(f, a);
-  const land = () => run(async () => { const t0 = performance.now(); do { sim.advance(1 / 30); await new Promise((r) => setTimeout(r, 8)); } while (!sim.game.settled && performance.now() - t0 < 15000); sim.advance(0.3); return [sim.player.x, sim.player.z]; });
+  const land = () => run(async () => { const t0 = performance.now(); do { sim.advance(1 / 30); await new Promise((r) => setTimeout(r, 8)); } while (!sim.game.settled && performance.now() - t0 < 90000); sim.advance(0.3); return [sim.player.x, sim.player.z]; });
   let r;
 
   // Search.

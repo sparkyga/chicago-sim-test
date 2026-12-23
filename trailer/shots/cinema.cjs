@@ -103,7 +103,7 @@ module.exports = [
     camera(t) { const h = this.h, f = h.y - 3.05, [a, b, y, c, d, e] = this.way([[0, 3.0, -6.8, 1.1, 2.55, 0, 2.16], [2, 2.75, -6.5, 1.1, 2.45, 0, 2.16]], t), at = (u, v) => [h.x + h.dx * u - h.dz * v, h.z + h.dz * u + h.dx * v], p = at(a, b), q = at(c, d); this.cues.visible = false; R.look([p[0], f + y, p[1]], [q[0], f + e, q[1]], 40); },
   },
   {
-    id: 'tennis', seconds: 2, way, dice, date: '2026-06-20T19:10:00-05:00', caption: { text: 'Tennis', from: 0.15 },
+    id: 'tennis', seconds: 2, way, dice, date: '2026-06-20T17:50:00-05:00', caption: { text: 'Tennis', from: 0.15 },
     /** Runs to the ball and swings in time, through the keys. */
     play() {
       const r = this.T.rally, m = r.near, I = sim.input, K = (this.k ??= {}), set = (k, on) => { if (!!K[k] !== on) { K[k] = on; I.set(k, on); } };
@@ -119,11 +119,12 @@ module.exports = [
       await R.go(467, -30); await this.dice(7);
       const M = sim.game.sites.live.get('courts:27').root.children.find((m) => m.userData.tennis).userData, T = (this.T = M.tennis), Y = (this.Y = M.court), c = Y.courts[1], [x, z] = c.world(-1.2, 5);
       P.x = x; P.z = z; sim.advance(0.2, 1 / 30); T.start(Y, c); sim.advance(3.5, 1 / 30);
-      for (let i = 0; i < 1200; i++) { this.play(); sim.advance(1 / 30, 1 / 30); const r = T.rally; if (r.n >= 5 && r.phase === 'live' && r.turn === 1 && this.due && this.due + 0.15 - r.t < 0.3) break; }
-      [this.x0, this.z0] = [T.rally.near.x, T.rally.near.z];
+      for (let i = 0; i < 1200; i++) { this.play(); sim.advance(1 / 30, 1 / 30); const r = T.rally; if (r.n >= 5 && r.phase === 'live' && r.turn === 1 && this.due && this.due + 0.15 - r.t < 1 + 2 / 30) break; } // the ball comes over the net now and is hit after one second
+      const q = T.rally.path.at(T.rally.path.when(-1.4)); this.z0 = q.z + (q.z > this.pz ? 2.1 : -2.1);
     },
-    frame() { this.play(); },
-    camera(t) { const f = this.T.frame, y = f.y(0, 0), C = sim.stage.camera, p = f.world(this.x0 - 3.5 + 0.12 * t, this.z0 * 0.8 - 1.25), q = f.world(7, this.z0 * 0.3 - 0.1); this.Y.cues.mesh.visible = false; C.near = 0.12; R.look([p[0], y + 1.42, p[1]], [q[0], y + 1.05, q[1]], 41); C.updateProjectionMatrix(); }, // the game's own view of the court cuts off what is close
+    frame(t) { if (!t) { this.camera(0); sim.stage.render(0, 2); } this.play(); }, // once for the shadows, which follow the camera
+    /** From beside the net, looking at the player. The game's own view of the court cuts off what is close. */
+    camera(t) { const f = this.T.frame, y = f.y(-6, 0), C = sim.stage.camera, p = f.world(-1.5 - 0.35 * t, this.z0), q = f.world(-12.3, this.pz * 0.9 + this.z0 * 0.1); this.Y.cues.mesh.visible = false; C.near = 0.12; R.look([p[0], y + 1.2, p[1]], [q[0], y + 1.3, q[1]], 31); C.updateProjectionMatrix(); },
   },
   {
     id: 'golf', seconds: 2, way, dice, date: '2026-06-20T19:20:00-05:00', caption: { text: 'Mini golf', from: 0.15 },
@@ -169,9 +170,9 @@ module.exports = [
       // Thrown so that it lands after one second. Nothing shakes the hand.
       const roll = Math.random; sim.input.set('Space', true); for (let i = 0; i < best.m; i++) sim.advance(1 / 60, 1 / 60); sim.input.set('Space', false);
       Math.random = () => 0.25; for (let i = 0; i < 30 && G.act.peek().phase !== 'fly'; i++) sim.advance(1 / 30, 1 / 30); Math.random = roll;
-      sim.advance(Math.round((best.t - 1) * 30 - 1) / 30, 1 / 30);
+      sim.advance(Math.round((best.t - 1) * 30 - 3) / 30, 1 / 30);
     },
-    camera(t) { const [a, b, h, c, d, e] = this.way([[0, 7.35, 1.02, 0.98, 1.4, -0.05, 0.62], [2, 7.05, 0.86, 0.9, 1.4, 0, 0.5]], t), p = this.at2(a, b), q = this.at2(c, d), o = sim.stage.scene.getObjectByName('lawn-dots'); if (o) o.visible = false; R.look([p[0], this.foot + h, p[1]], [q[0], this.foot + e, q[1]], 36); },
+    camera(t) { const [a, b, h, c, d, e] = this.way([[0, 7.15, 1.02, 0.9, 1.4, 0.42, 0.6], [2, 6.85, 0.9, 0.82, 1.4, 0.44, 0.5]], t), p = this.at2(a, b), q = this.at2(c, d), o = sim.stage.scene.getObjectByName('lawn-dots'); if (o) o.visible = false; R.look([p[0], this.foot + h, p[1]], [q[0], this.foot + e, q[1]], 36); },
   },
   {
     id: 'roofs', seconds: 3, way, dice, fly: true, date: '2026-06-20T06:08:00-05:00', caption: { text: '52,000 real buildings', sub: 'Heights measured by laser', from: 0.25 },

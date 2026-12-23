@@ -106,7 +106,7 @@ module.exports = [
       const tr = T.fleet.list.find((k) => k.line === l && k.halt === h); T.ride.board(tr, 3, -3.55, 0);
       T.fleet.clock += l.halts[h].to - tr.t + 27.5; T.ride.trip.next = h + 1; T.ride.trip.at = -1; await this.run(1.2); this.a0 = T.ride.trip.a; this.tidy();
     },
-    frame(t) { const a = sim.game.trains.ride.trip.a - Math.PI / 2, [y, p] = R.at([[0, 1, -0.03], [3, 1.16, -0.03]], t); this.aim(a + y, p); } },
+    frame(t) { const a = sim.game.trains.ride.trip.a - Math.PI / 2, [y, p] = R.at([[0, 1.1, -0.03], [3, 0.92, -0.03]], t); this.aim(a + y, p); } },
 
   // Gene, on the sand at North Avenue Beach.
   { ...hands, id: 'talk', seconds: 4, hud: true, date: '2026-06-20T18:55:00-05:00', save: { xp: 1345, camera: third, counts: { 'met:gene': 4 } }, settings: { fov: 56 }, weather: { temp: 77, feels: 77, wind: 8 },
@@ -157,7 +157,7 @@ module.exports = [
       if (t >= 1.5 && this.st === 1) { this.st = 2; M.goBtn.click(); }
       const [x, y] = t < 0.55 ? R.at([[0, px + 210, py + 130], [0.42, px, py]], t) : R.at([[0.7, px, py], [1.35, bx, by]], t);
       this.mouse(x, y, Math.abs(t - 0.53) < 0.08 || Math.abs(t - 1.5) < 0.08); document.querySelector('.film-mouse').hidden = !sim.menu.isOpen;
-      if (!sim.menu.isOpen) { sim.input.stick = [0, 0.55 * R.ease((t - 1.7) / 0.5)]; this.y0 ??= sim.player.yaw; this.aim(this.y0 - 0.06 * R.ease((t - 1.6) / 1.6), -0.03); }
+      if (t > 1.51) { sim.input.stick = [0, 0.55 * R.ease((t - 1.7) / 0.5)]; this.y0 ??= sim.player.yaw; this.aim(this.y0 - 0.06 * R.ease((t - 1.6) / 1.6), -0.03); }
     } },
 
   // What XP unlocks, one second each.

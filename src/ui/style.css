@@ -442,6 +442,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
   .is-touch .arrive { top: max(22%, 88px); width: auto; max-width: calc(100vw - 236px - 2 * env(safe-area-inset-left)); }
   .is-touch .hud:has(.pads > :nth-child(5)) .arrive { left: calc(50vw - 77px); max-width: calc(100vw - 378px - 2 * env(safe-area-inset-left)); }
   .is-touch .hud:has(.arrive:not([hidden])) .way { visibility: hidden; }
+  .is-touch .hud:has(.arrive:not([hidden])) .note:not(:last-child) { display: none; } /* there is room for one below a title */
   .is-touch .card h1 { font-size: 38px; }
   .is-touch .ask { max-height: calc(100vh - 90px); overflow: auto; }
   .is-touch .answers { grid-template-columns: 1fr 1fr; }
