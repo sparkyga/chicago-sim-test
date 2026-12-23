@@ -15,7 +15,7 @@ export const PILES: Pile[] = [
   { id: 'beach', x: 1855.4, z: 158.7, a: 38 * D, side: 1, cairn: [0.1, 1.1, 1], log: true },
   { id: 'rocks', x: 1363.2, z: -2150.9, a: 16 * D, side: -1, cairn: [-1.2, -0.3, 1] },
   { id: 'lagoon', x: 1588.7, z: -100.1, a: 8 * D, side: 1, cairn: [-1.2, 0.3, 1] },
-  { id: 'river', x: -2788.9, z: -1532.6, a: 238 * D, side: -1, back: 2.2, cairn: [-0.9, 0.2, 1.4] },
+  { id: 'river', x: -2788.5, z: -1533.3, a: 238 * D, side: -1, back: 1.4, cairn: [-0.9, 0.2, 1.4] },
 ];
 const PERIOD = 1.1, COLORS = [0x8f9498, 0x7b7f84, 0xa39a8c, 0x6c7278, 0x9a8f83];
 const strength = (t: number) => 0.5 - 0.5 * cos((PI * t) / PERIOD);
