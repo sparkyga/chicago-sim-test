@@ -60,7 +60,7 @@ const NETTING = lambert({
 }, { color: 0x1d2a25, transparent: true, depthWrite: false, side: THREE.DoubleSide });
 
 /** The ball picker. `hold` keeps it where it is, for tests. */
-export const cart = { x: ROUND[0][0], z: ROUND[0][1], yaw: 0, i: 0, f: 0, hit: 0, hold: false };
+const cart = { x: ROUND[0][0], z: ROUND[0][1], yaw: 0, i: 0, f: 0, hit: 0, hold: false };
 
 export function range(g: Game, kit: Kit) {
   const W = g.world, P = g.player, S = g.store.data;
@@ -221,16 +221,16 @@ export function range(g: Game, kit: Kit) {
         S = up ? S0 : dry;
         at(b, y);
         S.box(TEE - 0.15, 0.02, -0.25, 1.5, 0.04, 2.3, 0x2f7a50, M.FABRIC, 'b'); S.box(TEE, 0.042, 0.02, 0.06, 0.02, 0.5, 0x1f2724, 0, 'b'); S.cyl(TEE, 0, 0.04, 0.072, 0.008, 0.012, 5, 0xe88a3a);
-        if (up ? i % 2 === 0 : true) { const x = TEE - 0.55, z = 1.12; S.cyl(x, z, 0, 0.24, 0.13, 0.16, 9, 0xd8a92c); for (let k = 0; k < 6; k++) S.ball(x + cos(k * 1.05) * 0.08, 0.25 + (k % 2) * 0.02, z + sin(k * 1.05) * 0.08, 0.04, 0.04, 0.04, 5, 0xf7f7f2); }
+        if (up ? i % 2 === 0 : true) { const x = TEE - 0.55, z = 1.12; S.cyl(x, z, 0, 0.24, 0.13, 0.16, 8, 0xd8a92c); S.ball(x, 0.235, z, 0.145, 0.045, 0.145, 6, 0xe9e9e2, 0, 0, 1); for (const k of [0.6, 3.4]) S.ball(x + cos(k) * 0.065, 0.268, z + sin(k) * 0.065, 0.04, 0.04, 0.04, 4, 0xfbfbf6); }
         // Panel on the right of each bay, and one more on the far left.
         for (const z of i ? [WIDE / 2] : [WIDE / 2, -WIDE / 2]) {
-          S.box(-1.45, 0.62, z, 1.7, 0.95, 0.05, GREEN); S.box(-1.45, 1.12, z, 1.76, 0.05, 0.08, WHITE); for (const x of [-0.64, -2.26]) S.box(x, 0.55, z, 0.06, 1.1, 0.06, STEEL, 0, 'b');
+          S.box(-1.45, 0.62, z, 1.7, 0.95, 0.05, GREEN, 0, 't'); S.box(-1.45, 1.12, z, 1.76, 0.05, 0.08, WHITE); for (const x of [-0.64, -2.26]) S.box(x, 0.55, z, 0.06, 1.1, 0.06, STEEL, 0, 'tb');
           const p = L(...out(b, -0.6, z)), q = L(...out(b, -2.3, z)); BB.fence(p[0], p[1], q[0], q[1], y - 0.1, y + 1.1);
           if (!up && (i % 2 || !i)) { S.cyl(-0.22, z, -0.4, UNDER - y, 0.075, 0.075, 8, STEEL, 0, false); S.cyl(-4.9, z, -0.4, UNDER - y, 0.075, 0.075, 8, STEEL, 0, false); for (const x of [-0.22, -4.9]) { const r = L(...out(b, x, z)); BB.post(r[0], r[1], 0.08, y, UNDER); } }
           if (up) { S.box(-0.12, 0.53, z, 0.05, 1.06, 0.05, STEEL, 0, 'b'); }
         }
         if (up) { for (const h of [0.5, 1.04]) S.beam([-0.12, h, -WIDE / 2], [-0.12, h, WIDE / 2], 0.018, STEEL); const p = L(...out(b, -0.12, -WIDE / 2 - 0.05)), q = L(...out(b, -0.12, WIDE / 2 + 0.05)); BB.fence(p[0], p[1], q[0], q[1], y - 0.2, y + 1.05); } else {
-          S.box(-2.6, UNDER - y - 0.05, 0, 0.14, 0.07, 1.5, 0xfff0cf, M.LAMP);
+          S.box(-2.6, UNDER - y - 0.05, 0, 0.14, 0.07, 1.5, 0xfff0cf, M.LAMP, 't');
           if (i % 3 === 1) { S.box(-4.45, 0.43, 0, 0.42, 0.05, 1.9, 0x9a7347, M.BOARDS); for (const z of [-0.75, 0.75]) S.box(-4.45, 0.2, z, 0.36, 0.42, 0.06, STEEL); const r = [[-4.66, -0.95], [-4.24, -0.95], [-4.24, 0.95], [-4.66, 0.95]].map(([x, z]) => L(...out(b, x, z))); BB.block(r, y, y + 0.45); }
         }
       }
@@ -271,8 +271,8 @@ export function range(g: Game, kit: Kit) {
     const art = signs.mesh(0.25);
 
     // Balls on the grass.
-    const B = new Shape(); B.ball(0, 0, 0, 1, 1, 1, 5, 0xffffff, 255);
-    const balls = new Many(B, 170, false), spots: { x: number; y: number; z: number; gone: number }[] = [], ringF = new Float32Array(NET.flat());
+    const B = new Shape(); B.ball(0, 0, 0, 1, 1, 1, 4, 0xffffff, 255);
+    const balls = new Many(B, 130, false), spots: { x: number; y: number; z: number; gone: number }[] = [], ringF = new Float32Array(NET.flat());
     const lay = (i: number, x: number, z: number) => { const y = ground(x, z) + 0.03; spots[i] = { x, y, z, gone: 0 }; balls.put(i, x - MID.x, y, z - MID.z, { s: 0.045 }); };
     const anywhere = (): P2 => { for (;;) { const v = GREENS[Math.floor(rnd() * 5)], near = rnd() < 0.55, a = rnd() * PI * 2, r = 4 + rnd() * 20, x = near ? v.x + cos(a) * r : 1168 + rnd() * 145, z = near ? v.z + sin(a) * r : -1790 + rnd() * 212; if (inRing(ringF, x, z) && z < -1579 - max(0, x - 1250) * 0.4) return [x, z]; } };
     for (let i = 0; i < balls.n; i++) lay(i, ...anywhere());
@@ -283,8 +283,8 @@ export function range(g: Game, kit: Kit) {
     nets.renderOrder = 3; deck.material = SWEPT;
     const picker = solid(tractor());
     picker.rotation.order = 'YXZ';
-    const flood: Room = { x: 1240, z: -1683, a: 0, hx: 68, hz: 114, y0: 0, y1: 30, level: 0, keep: 1, color: 0xeef3ff };
-    return BB.built({
+    const flood: Room = { x: 1240, z: -1679, a: 0, hx: 68, hz: 118.5, y0: 0, y1: 30, level: 0, keep: 1, color: 0xeef3ff };
+    const built = BB.built({
       extra: [art, deck, balls.mesh, picker, nets], rooms: [flood],
       update: (dt, dist) => {
         flood.level = 0.34 * U.uNight.value;
@@ -297,12 +297,14 @@ export function range(g: Game, kit: Kit) {
         cart.yaw += turnTo(cart.yaw, yawTo(a[0], a[1], b[0], b[1])) * lag(3, dt);
         const y = ground(cart.x, cart.z), fx = -sin(cart.yaw), fz = -cos(cart.yaw), y1 = ground(cart.x + fx, cart.z + fz), shake = sin(U.uTime.value * 31) * 0.006;
         picker.position.set(cart.x - MID.x, y + shake, cart.z - MID.z); picker.rotation.set(0, cart.yaw + PI / 2, Math.atan2(y1 - y, 1));
-        if (dist < 200) audio.loop('motor', 0.05 * audio.near(cart.x, cart.z, 60), 0.55);
+        if (dist < 200 && g.garage.walking) audio.loop('motor', 0.05 * audio.near(cart.x, cart.z, 60), 0.55); // the scooter uses the same sound
         // What it drives over is gone for a while, then somebody has hit it back.
         for (let k = 0; k < 6; k++) { turn = (turn + 1) % balls.n; const s = spots[turn]; if (s.gone > 0) { s.gone -= dt * (balls.n / 6); if (s.gone <= 0) lay(turn, ...anywhere()); } else if (hypot(s.x - cart.x, s.z - cart.z) < 1.5) { s.gone = 70; balls.hide(turn); } }
       },
       dispose: () => { balls.dispose(); picker.geometry.dispose(); scatter = null; audio.loop('motor', 0, 1); },
     });
+    built.root!.userData.cart = cart; // for tests
+    return built;
   }
 }
 

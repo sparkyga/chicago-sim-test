@@ -121,7 +121,7 @@ export function stones(g: Game, kit: Kit) {
         a.note = phase === 'end' && stone ? `${stone.hops} ${stone.hops === 1 ? 'skip' : 'skips'}${best > stone.hops ? `, best ${best}` : ''}` : best ? `Best ${best}` : 'Flat and fast';
         a.keys = [key('Space', 'Space', 'Throw'), key('KeyE', 'E', 'Leave'), key('KeyV', 'V', 'View'), ...(g.hud.touch ? [] : [key('KeyA', 'A D', 'Aim'), key('KeyW', 'W S', 'Angle')])];
         if (kit.viewKey()) eyes = !eyes;
-        if (I.hit('KeyE')) { I.eat('KeyE'); if (thrown) record(); kit.stop(); return; }
+        if (I.hit('KeyE')) { I.eat('KeyE'); if (best) record(); kit.stop(); return; }
         kit.aim(dt, mid, 38 * D, 0.7); P.pitch = clamp(P.pitch, -0.45, 0.4);
         if (phase === 'aim' && !hold.on) lean = clamp(lean + kit.lean() * 0.55 * dt);
         if (phase === 'aim') {

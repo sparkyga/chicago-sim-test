@@ -105,9 +105,9 @@ export function bags(g: Game, kit: Kit) {
   }
 
   function play(l: Lane, versus: boolean) {
-    const { many, mate } = live.get(l.id)!, hold = new Hold(kit), set: Bag[] = Array.from({ length: 8 }, (_, i) => bag(i < 4)), side0 = mate.yaw, games = S.counts['rounds:bags'] ?? 0;
+    const { many, mate } = live.get(l.id)!, hold = new Hold(kit), set: Bag[] = Array.from({ length: 8 }, (_, i) => bag(i < 4)), side0 = mate.yaw, games = S.counts['how:bags'] ?? 0; // how often it was played before, up to three
     /** s: +1 throws from the first board to the second. */
-    let s = 1, phase: 'walk' | 'aim' | 'swing' | 'fly' | 'them' | 'count' | 'over' = 'walk', turn = 1, you = 0, them = 0, thrown: Bag[] = [], first = true, lead = true, loft = 36 * D, power = 0, mark = -1, swing = 0, wait = 0, acc = 0, best = 0, called = false, last = -1, watch = 0, note = '', eyes = true, cur: Bag | null = null;
+    let s = 1, phase: 'walk' | 'aim' | 'swing' | 'fly' | 'them' | 'count' | 'over' = 'walk', turn = 1, you = 0, them = 0, thrown: Bag[] = [], first = true, lead = true, loft = 36 * D, power = 0, mark = -1, swing = 0, wait = 0, acc = 0, rest0 = 0, best = 0, called = false, last = -1, watch = 0, note = '', eyes = true, cur: Bag | null = null;
     const me = { x: P.x, z: P.z, yaw: P.yaw, v: 0 }, he = { x: mate.x, z: mate.z, v: 0 };
     const lane = () => (s > 0 ? l.a : l.a + PI) - PI / 2, target = () => { const [x, z] = at(l, s * (HALF + 0.6), 0); return W.surface(x, z).y + 0.005; };
     const spot = (mine: boolean): [number, number] => at(l, -s * (HALF + BACK), (mine ? 1 : -1) * SIDE);
@@ -166,7 +166,7 @@ export function bags(g: Game, kit: Kit) {
           if (e === 'up') { power = strength(hold.take()); last = mark = power; phase = 'swing'; swing = 0; }
         } else if (phase === 'swing') {
           swing += dt;
-          if (swing > 0.15) { throwIt(true, power + gauss() * 0.006, -turnTo(lane(), P.yaw) + gauss() * 0.12 * D, loft + gauss() * 0.6 * D); phase = 'fly'; wait = 0; }
+          if (swing > 0.15) { throwIt(true, power + gauss() * 0.006, -turnTo(lane(), P.yaw) + gauss() * 0.12 * D, loft + gauss() * 0.6 * D); phase = 'fly'; wait = rest0 = 0; }
         } else if (phase === 'them') {
           const was = wait; wait += dt; swing = clamp(wait / 1.15);
           if (was < 0.68 && wait >= 0.68) {
@@ -174,12 +174,13 @@ export function bags(g: Game, kit: Kit) {
             throwIt(false, strength(clamp(t, 0, 2 * PERIOD)), straight(false) + gauss() * off.d, lo + gauss() * D);
           }
           if (wait > 1.15 && !thrown.some(moving)) next();
-        } else if (phase === 'fly') { swing += dt; if (!thrown.some(moving) && (wait += dt) > 0.35) next(); } else if (phase === 'count') {
+        } else if (phase === 'fly') { swing += dt; wait += dt; if (!thrown.some(moving) && (rest0 += dt) > 0.35) next(); } else if (phase === 'count') {
           if ((wait += dt) > (versus ? 1.7 : 1.3)) {
             if (ended()) { phase = 'over'; wait = 0; record(); note = you > them ? `You win, ${you} to ${them}` : `They win, ${them} to ${you}`; g.hud.say(`${note}. ${best ? `Best turn ${best}.` : ''}`, 6); audio.play(you > them ? 'cheer' : 'clap', 0.5); mate.mode = you > them ? 'clap' : 'cheer'; } else { turn++; s = -s; phase = 'walk'; cur = null; }
           }
         } else if ((wait += dt) > 2.6) { kit.stop(true); return; }
 
+        if (thrown.some(moving) && wait > 8) for (const q of thrown) if (moving(q)) q.at = 'still'; // never wait for a bag that does not settle
         if (thrown.some(moving)) { acc += dt; const w = wind(); while (acc >= STEP) { acc -= STEP; step(thrown, w, heard); } }
         // Show every bag where it is: in the pile, in a hand, or where it was thrown.
         const pile = [0, 0];

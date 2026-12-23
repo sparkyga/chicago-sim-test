@@ -98,7 +98,7 @@ export class Kit {
 
   constructor(readonly g: Game) {
     const S = new Shape();
-    S.ball(0, 0, 0, 1, 1, 1, 10, 0xffffff, 128);
+    S.ball(0, 0, 0, 1, 1, 1, 8, 0xffffff, 128);
     this.dots = new Many(S, DOTS + 1);
     this.dots.mesh.visible = false; this.dots.mesh.name = 'lawn-dots';
     for (let i = 0; i < 4; i++) { const e = el('div'); e.style.cssText = MARK; e.hidden = true; g.hud.root.append(e); this.words.push({ e, tag: '', x: 0, y: 0, z: 0, t: 0, px: 0, pz: 0 }); }
@@ -309,6 +309,4 @@ export function letters(c: CanvasRenderingContext2D, t: string, x: number, y: nu
   c.fillText(t, x, y + h * 0.04);
 }
 
-/** Free what a game made for itself. */
-export function drop(o: THREE.Object3D | null) { if (!o) return; o.removeFromParent(); o.traverse((m) => { if (m instanceof THREE.Mesh) m.geometry.dispose(); }); }
 export { audio, panel };

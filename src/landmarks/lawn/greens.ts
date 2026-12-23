@@ -4,12 +4,13 @@ import { Builder } from '../../game/builder';
 import type { Game } from '../../game/game';
 import type { Built } from '../../game/sites';
 import { U } from '../../render/materials';
+import { geometry } from '../../render/models';
 import { folk, WEAR, type Person } from '../../render/people';
 import type { Room } from '../../render/rooms';
 import { C } from '../../world/classes';
 import { Shape } from '../../world/build/shape';
 import { BRIDGE, CITY, DRAW, HOLES, leaf, MILL, PAN, PARK, ROCK, toWorld, type Hole, type Kerb } from './course';
-import { audio, Boards, cos, drop, hypot, type Kit, letters, max, min, PI, seeded, sin, SWEPT, type V3 } from './kit';
+import { audio, Boards, cos, hypot, type Kit, letters, max, min, PI, seeded, sin, SWEPT, type V3 } from './kit';
 import type { P2 } from './putt';
 
 /** Middle of the course: the drawing is kept around it. */
@@ -154,7 +155,7 @@ function skyline(S: Shape, x0: number, x1: number, top: number, rnd: () => numbe
 /** Everything of the course that stands still, plus what moves, and the people in the hut. */
 export function buildCourse(g: Game, kit: Kit): Built {
   const W = g.world, BB = new Builder(MID.x, 0, MID.z, 0), S = BB.draw, F = new Shape(), rnd = seeded(41), ground = (x: number, z: number) => W.surface(x, z).y, signs = new Boards(1024, 230);
-  const moving: THREE.Object3D[] = [];
+  let mill: THREE.Mesh, leaves: THREE.InstancedMesh;
   const at = (h: Hole, x = 0, z = 0): [number, number] => { const [X, Z] = toWorld(h, x, z); return [X - MID.x, Z - MID.z]; };
   const blockIn = (h: Hole, x0: number, x1: number, z0: number, z1: number, y0: number, y1: number) => BB.block([[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, z]) => at(h, x, z)), y0, y1);
 
@@ -193,7 +194,7 @@ export function buildCourse(g: Game, kit: Kit): Built {
   blockIn(H3, MILL.x0, MILL.x1, -1, 1, course.base[3], course.base[3] + 2.3);
   { const R = new Shape(); for (let i = 0; i < 4; i++) { const a = (i * PI) / 2, c = cos(a), s = sin(a), p = (r: number, w: number, x: number): V3 => [x, -r * c + w * s, r * s + w * c], L = MILL.blade, w = MILL.wide; R.quad(p(0.22, -0.02, -0.012), p(0.22, w * 1.9, -0.012), p(L, w * 1.9, -0.012), p(L, -0.02, -0.012), WHITE, 0, true); for (const [r0, r1, col] of [[0.42, 0.56, 0x8fcbe8], [0.84, 0.98, 0x8fcbe8]]) R.quad(p(r0, -0.018, -0.018), p(r0, w * 1.88, -0.018), p(r1, w * 1.88, -0.018), p(r1, -0.018, -0.018), col, 0, true); R.beam(p(0, 0, 0), p(L, 0, 0), 0.028, 0x5b3f2c); }
     R.ball(-0.03, 0, 0, 0.06, 0.07, 0.07, 8, 0xe4002b);
-    const m = solid(R), [X, Z] = at(H3, MILL.face, 0); m.position.set(X, course.base[3] + MILL.hub, Z); m.rotation.order = 'YXZ'; m.rotation.y = H3.a; moving.push(m); }
+    const m = solid(R), [X, Z] = at(H3, MILL.face, 0); m.position.set(X, course.base[3] + MILL.hub, Z); m.rotation.order = 'YXZ'; m.rotation.y = H3.a; mill = m; }
 
   // 5: the marquee and the ballpark behind it.
   on(H5);
@@ -216,7 +217,11 @@ export function buildCourse(g: Game, kit: Kit): Built {
   { const R = new Shape(), L = (DRAW.x1 - DRAW.x0) / 2, w = DRAW.hw; // a leaf from its hinge at the origin toward +x
     R.box(L / 2, -0.012, 0, L, 0.02, w * 2, FELT, M.FABRIC); R.box(L / 2, -0.07, 0, L, 0.08, w * 2 - 0.06, 0x4d2320);
     for (const s of [-1, 1]) { const z = s * (w + 0.035), q = (x: number): V3 => [x, 0.05 + 0.25 * (1 - (x / L) ** 2 * 0.55), z]; for (let i = 0; i < 4; i++) { const a = (i / 4) * L, b = ((i + 1) / 4) * L; R.beam(q(a), q(b), 0.035, MAROON); R.beam([a, 0.0, z], [b, 0.0, z], 0.045, MAROON); R.beam([b, 0.0, z], q(b), 0.024, MAROON); R.beam(i % 2 ? [b, 0, z] : [a, 0, z], i % 2 ? q(a) : q(b), 0.02, MAROON); } R.beam([0, 0, z], q(0), 0.045, MAROON); }
-    for (const [x, turn] of [[DRAW.x0, 0], [DRAW.x1, PI]]) { const m = solid(R), [X, Z] = at(H6, x, 0); m.material = SWEPT; m.position.set(X, course.base[6], Z); m.rotation.order = 'YXZ'; m.rotation.y = H6.a + turn; moving.push(m); } }
+    leaves = new THREE.InstancedMesh(geometry(R.done()), SWEPT, 2);
+    leaves.castShadow = leaves.receiveShadow = true; leaves.frustumCulled = false; }
+  const M4 = new THREE.Matrix4(), QT = new THREE.Quaternion(), EU = new THREE.Euler(), V1 = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
+  const raise = (a: number) => { [[DRAW.x0, 0], [DRAW.x1, PI]].forEach(([x, turn], i) => { const [X, Z] = at(H6, x, 0); leaves.setMatrixAt(i, M4.compose(V1.set(X, course.base[6], Z), QT.setFromEuler(EU.set(0, H6.a + turn, a, 'YXZ')), ONE)); }); leaves.instanceMatrix.needsUpdate = true; };
+  let raised = -1;
 
   // 7: the rock, and stones on the strip between the two lanes.
   on(H7);
@@ -242,7 +247,7 @@ export function buildCourse(g: Game, kit: Kit): Built {
   water(S, ground, rnd);
   S.at(0, 0, 0);
   fence(BB, ground);
-  for (const [x, z] of LAMPS) { const y = ground(x, z), X = x - MID.x, Z = z - MID.z; S.at(X, y, Z, Math.atan2(-(MID.z - z), MID.x - x)); S.cyl(0, 0, -0.3, 0.35, 0.11, 0.09, 8, 0x2f4a3d); S.cyl(0, 0, 0.35, 4.1, 0.05, 0.038, 7, 0x2f4a3d); S.beam([0, 4.05, 0], [0.5, 4.2, 0], 0.045, 0x2f4a3d); S.cyl(0.5, 0, 3.98, 4.2, 0.2, 0.05, 10, 0x2f4a3d); S.ball(0.5, 3.96, 0, 0.13, 0.1, 0.13, 8, 0xfff1d2, M.LAMP); BB.post(X, Z, 0.09, y - 0.5, y + 4); }
+  for (const [x, z] of LAMPS) { const y = ground(x, z), X = x - MID.x, Z = z - MID.z; S.at(X, y, Z, Math.atan2(-(MID.z - z), MID.x - x)); S.cyl(0, 0, -0.3, 0.35, 0.11, 0.09, 8, 0x2f4a3d); S.cyl(0, 0, 0.35, 4.1, 0.05, 0.038, 7, 0x2f4a3d); S.beam([0, 4.05, 0], [0.5, 4.2, 0], 0.045, 0x2f4a3d); S.cyl(0.5, 0, 3.98, 4.2, 0.2, 0.05, 10, 0x2f4a3d); S.ball(0.5, 3.96, 0, 0.13, 0.1, 0.13, 6, 0xfff1d2, M.LAMP); BB.post(X, Z, 0.09, y - 0.5, y + 4); }
   S.at(0, 0, 0);
   hut(BB, g, signs, rnd);
   boards(signs, HOLES, S, ground);
@@ -256,17 +261,17 @@ export function buildCourse(g: Game, kit: Kit): Built {
   const art = signs.mesh(0.3), green = solid(F);
   green.material = SWEPT;
   let bell = false, creak = 0;
-  return BB.built({
-    extra: [art, green, ...moving],
+  const built = BB.built({
+    extra: [art, green, mill, leaves],
     rooms: [{ x: HUT.x, z: HUT.z, a: PI, hx: 1.05, hz: 1.45, y0: ky - 0.1, y1: ky + 2.6, level: 0.55, keep: 0.55, color: 0xffe2b0 }, evening],
     update: (dt, dist) => {
       const wind = hypot(...g.stage.conditions.wind), rate = 0.72 + min(1, wind / 14) * 0.65;
       for (const h of HOLES) course.clock[h.id] += dt * (h.id === 3 ? rate : 1);
       evening.level = 0.3 * U.uNight.value;
       if (dist > 150) return;
-      moving[0].rotation.x = -course.clock[3] * MILL.turn.v;
+      mill.rotation.x = -course.clock[3] * MILL.turn.v;
       const a = leaf(course.clock[6]);
-      for (const i of [1, 2]) moving[i].rotation.z = a;
+      if (a !== raised) raise(raised = a);
       const near = audio.near(H6.x, H6.z, 45);
       if (a > 0 && !bell) { bell = true; for (let i = 0; i < 5; i++) { audio.tone(1480, 0.05 * near, 0.22, 'triangle', i * 0.34); audio.tone(2220, 0.02 * near, 0.18, 'sine', i * 0.34); } } else if (a === 0 && bell) { bell = false; audio.play('bump', 0.25 * near); }
       if (a > 0 && a < DRAW.max && (creak -= dt) < 0) { creak = 0.5; audio.tone(120, 0.03 * near, 0.4, 'sawtooth', 0, 0.05, 150); }
@@ -274,14 +279,16 @@ export function buildCourse(g: Game, kit: Kit): Built {
       keeper.mode = d < 5 && !g.act ? 'stand' : 'lean';
       keeper.yaw += (((d < 5 ? Math.atan2(kx - P.x, kz - P.z) : PI / 2) - keeper.yaw + PI * 3) % (PI * 2) - PI) * (1 - Math.exp(-5 * dt));
     },
-    dispose: () => { kit.people.remove(keeper); for (const m of moving) drop(m); },
+    dispose: () => { kit.people.remove(keeper); },
   });
+  built.root!.userData.course = course; // for tests
+  return built;
 }
 
 /** Sheets of water over the mapped ponds and streams, with stones along the edge. */
 function water(S: Shape, ground: (x: number, z: number) => number, rnd: () => number) {
   S.at(-MID.x, 0, -MID.z);
-  const C1 = 0x4f9fae, stone = (x: number, z: number, r: number, y = ground(x, z)) => boulder(S, x, y + r * 0.12, z, r, r * 0.62, shade(0xa7a294, 0.85 + rnd() * 0.3), 6, rnd);
+  const C1 = 0x4f9fae, stone = (x: number, z: number, r: number, y = ground(x, z)) => { S.at(x - MID.x, y + r * 0.12, z - MID.z, rnd() * 6); S.ball(0, 0, 0, r, r * 0.62, r * (0.8 + rnd() * 0.25), r < 0.21 ? 4 : 5, shade(0xa7a294, 0.85 + rnd() * 0.3), M.ROCK); S.at(-MID.x, 0, -MID.z); };
   PONDS.forEach((p) => {
     const cx = p.reduce((s, q) => s + q[0], 0) / p.length, cz = p.reduce((s, q) => s + q[1], 0) / p.length, inside = [[cx, cz], ...p.map(([x, z]) => [cx + (x - cx) * 0.7, cz + (z - cz) * 0.7])].map(([x, z]) => ground(x, z)), rim = p.map(([x, z]) => ground(x, z)), y = max(max(...inside) + 0.03, min(...rim) - 0.05), out = p.map(([x, z]) => [cx + (x - cx) * 1.06, cz + (z - cz) * 1.06]);
     const turn = p.reduce((s, q, i) => { const r = p[(i + 1) % p.length]; return s + q[0] * r[1] - r[0] * q[1]; }, 0) > 0; // seen from above, x right and z down
@@ -289,7 +296,7 @@ function water(S: Shape, ground: (x: number, z: number) => number, rnd: () => nu
     // A shore of pebbles between the water and the grass.
     const ring = (k: number) => p.map(([x, z]): V3 => { const X = cx + (x - cx) * k, Z = cz + (z - cz) * k; return [X, ground(X, Z) + 0.03, Z]; }), rings = [ring(0.55), ring(0.82), ring(1.12)];
     for (let j = 0; j < 2; j++) p.forEach((_, i) => { const m = (i + 1) % p.length, a = rings[j][i], b = rings[j][m], c = rings[j + 1][m], d = rings[j + 1][i]; if (turn) S.quad(a, b, c, d, 0xa39c8a, M.ROCK); else S.quad(b, a, d, c, 0xa39c8a, M.ROCK); });
-    p.forEach((q, i) => { const r = p[(i + 1) % p.length], l = hypot(r[0] - q[0], r[1] - q[1]), n = max(1, Math.round(l / 0.62)); for (let k = 0; k < n; k++) { const f = (k + rnd() * 0.5) / n; stone(cx + (q[0] + (r[0] - q[0]) * f - cx) * 1.1, cz + (q[1] + (r[1] - q[1]) * f - cz) * 1.1, 0.17 + rnd() * 0.17); } });
+    p.forEach((q, i) => { const r = p[(i + 1) % p.length], l = hypot(r[0] - q[0], r[1] - q[1]), n = max(1, Math.round(l / 0.85)); for (let k = 0; k < n; k++) { const f = (k + rnd() * 0.5) / n; stone(cx + (q[0] + (r[0] - q[0]) * f - cx) * 1.1, cz + (q[1] + (r[1] - q[1]) * f - cz) * 1.1, 0.19 + rnd() * 0.2); } });
   });
   for (const s of STREAMS) {
     const P: P2[] = [];
@@ -299,7 +306,7 @@ function water(S: Shape, ground: (x: number, z: number) => number, rnd: () => nu
     for (let i = 0; i + 1 < P.length; i++) {
       const p = (j: number, k: number): V3 => { const w = hw(j) * k, x = P[j][0] + side[j][0] * w, z = P[j][1] + side[j][1] * w; return [x, max(ground(P[j][0], P[j][1]), ground(x, z)) + 0.035, z]; };
       S.quad(p(i, 1), p(i + 1, 1), p(i + 1, -1), p(i, -1), C1, M.POOL, false);
-      for (const k of [-1, 1]) if (rnd() < 0.62) stone(P[i][0] + side[i][0] * (hw(i) + 0.08) * k, P[i][1] + side[i][1] * (hw(i) + 0.08) * k, 0.1 + rnd() * 0.12);
+      for (const k of [-1, 1]) if (rnd() < 0.42) stone(P[i][0] + side[i][0] * (hw(i) + 0.08) * k, P[i][1] + side[i][1] * (hw(i) + 0.08) * k, 0.12 + rnd() * 0.14);
     }
   }
 }
@@ -310,9 +317,9 @@ function fence(BB: Builder, ground: (x: number, z: number) => number) {
     const [ax, az] = line[i], [bx, bz] = line[i + 1], l = hypot(bx - ax, bz - az), n = max(1, Math.round(l / 2.3));
     for (let k = 0; k < n; k++) {
       const p = (f: number): V3 => { const x = ax + (bx - ax) * f, z = az + (bz - az) * f; return [x - MID.x, ground(x, z), z - MID.z]; }, a = p(k / n), b = p((k + 1) / n), up = (v: V3, y: number): V3 => [v[0], v[1] + y, v[2]];
-      S.beam(up(a, -0.2), up(a, 0.86), 0.085, W); S.box(a[0], a[1] + 0.875, a[2], 0.11, 0.03, 0.11, WHITE);
+      S.beam(up(a, -0.2), up(a, 0.86), 0.085, W); S.box(a[0], a[1] + 0.875, a[2], 0.11, 0.03, 0.11, WHITE, 0, 'b');
       for (const y of [0.36, 0.7]) S.beam(up(a, y), up(b, y), 0.055, W);
-      if (k === n - 1 && i === line.length - 2) { S.beam(up(b, -0.2), up(b, 0.86), 0.085, W); S.box(b[0], b[1] + 0.875, b[2], 0.11, 0.03, 0.11, WHITE); }
+      if (k === n - 1 && i === line.length - 2) { S.beam(up(b, -0.2), up(b, 0.86), 0.085, W); S.box(b[0], b[1] + 0.875, b[2], 0.11, 0.03, 0.11, WHITE, 0, 'b'); }
       BB.fence(a[0], a[2], b[0], b[2], min(a[1], b[1]) - 0.3, max(a[1], b[1]) + 0.86);
     }
   }
@@ -342,10 +349,10 @@ function hut(BB: Builder, g: Game, signs: Boards, rnd: () => number) {
   // Shelves, balls, putters in a rack on the front corner, a small bucket.
   for (const h of [1.15, 1.6, 2.05]) S.box(-0.9, h, 0, 0.26, 0.03, 2.7, 0xb98a55);
   const cols = [0xe4002b, 0xf0c33c, 0x3a8fd0, 0xf3efe4, 0x3f8f5b, 0xe88a3a, 0x8f5bb0];
-  for (let i = 0; i < 26; i++) S.ball(-0.9 + (rnd() - 0.5) * 0.12, [1.2, 1.65][i % 2], -1.25 + i * 0.1, 0.034, 0.034, 0.034, 6, cols[i % 7]);
+  for (let i = 0; i < 26; i++) S.ball(-0.9 + (rnd() - 0.5) * 0.12, [1.2, 1.65][i % 2], -1.25 + i * 0.1, 0.034, 0.034, 0.034, 4, cols[i % 7]);
   for (let i = 0; i < 7; i++) { const z = 1.15 - i * 0.075; S.tube([[1.16, 0.18, z], [1.13, 0.98, z]], [0.007, 0.008], 5, 0xb9bec2); S.tube([[1.133, 0.86, z], [1.128, 1.03, z]], [0.014, 0.014], 6, cols[i % 7]); S.box(1.19, 0.17, z + 0.01, 0.11, 0.03, 0.03, 0x8a9094); }
   S.box(1.15, 0.9, 0.92, 0.05, 0.03, 0.6, 0x6b4d30);
-  S.cyl(1.2, -0.9, 1.095, 1.28, 0.09, 0.11, 10, 0x3a8fd0); for (let i = 0; i < 6; i++) S.ball(1.2 + cos(i) * 0.05, 1.29, -0.9 + sin(i) * 0.05, 0.034, 0.034, 0.034, 6, cols[(i + 2) % 7]);
+  S.cyl(1.2, -0.9, 1.095, 1.28, 0.09, 0.11, 10, 0x3a8fd0); for (let i = 0; i < 6; i++) S.ball(1.2 + cos(i) * 0.05, 1.29, -0.9 + sin(i) * 0.05, 0.034, 0.034, 0.034, 4, cols[(i + 2) % 7]);
   S.cyl(0.1, 0, 2.28, 2.36, 0.1, 0.02, 8, 0xffe6b0, M.LAMP);
   BB.solids.prisms.push(...H.solids.prisms);
   const X = (lx: number, lz: number): P2 => [HUT.x - lx - MID.x, HUT.z - lz - MID.z];

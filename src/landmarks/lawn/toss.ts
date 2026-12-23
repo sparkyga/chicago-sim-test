@@ -8,6 +8,8 @@ export const BAG = 0.074, STEP = 1 / 240;
 const G = 9.81, TILT = Math.atan((BOARD.high - BOARD.low) / BOARD.len), CT = Math.cos(TILT), ST = Math.sin(TILT);
 /** How much of the landing goes into friction, and the friction of cloth on painted wood and on grass. */
 const LAND = 0.55, SLIDE = 0.33, TURF = 0.85;
+/** Sunk this deep, a bag no longer slides out over the rim. Before that it does if it is quick. */
+const CAUGHT = 0.045, SINK = 1.0;
 
 export type Where = 'hand' | 'air' | 'board' | 'grass' | 'in' | 'still';
 export interface Bag { u: number; w: number; y: number; vu: number; vw: number; vy: number; /** Turn about the upright axis. */ a: number; va: number; at: Where; mine: boolean; /** Sunk into the hole so far, metres. */ drop: number; /** Counts: lies on the board. */ on: boolean; dirty: boolean }
@@ -41,7 +43,7 @@ export function step(bags: Bag[], wind: [number, number], heard?: Heard) {
       b.u += b.vu * dt; b.w += b.vw * dt; b.y += b.vy * dt; b.a += b.va * dt;
       if (over(b) && b.y <= deck(b.u) + b.drop) {
         if (u0 < 0 && b.y < deck(0) - 0.03) { b.u = -BAG; b.vu = b.vw = 0; b.at = 'grass'; heard?.('wood', 2, b); continue; } // into the front edge
-        if (Math.hypot(b.u - BOARD.hole, b.w) < BOARD.hr * 0.9) { b.at = 'board'; b.drop = 0.04; b.vu *= 0.2; b.vw *= 0.2; heard?.('wood', -b.vy, b); continue; }
+        if (Math.hypot(b.u - BOARD.hole, b.w) < BOARD.hr * 0.9) { b.at = 'board'; b.drop = CAUGHT + 0.005; b.vu *= 0.2; b.vw *= 0.2; heard?.('wood', -b.vy, b); continue; }
         // The board leans back: the blow into it takes a share of the speed along it.
         const into = -(b.vy * CT - b.vu * ST), along = b.vu * CT + b.vy * ST, v = Math.hypot(along, b.vw), keep = v > 0.01 ? Math.max(0, v - LAND * into) / v : 0;
         b.vu = along * keep; b.vw *= keep; b.vy = 0; b.va *= 0.25; b.y = deck(b.u); b.at = 'board'; b.on = true;
@@ -61,12 +63,17 @@ export function step(bags: Bag[], wind: [number, number], heard?: Heard) {
       const v = Math.hypot(b.vu, b.vw), cut = SLIDE * G * CT * dt, up = G * ST * dt;
       if (v <= cut + 0.004) { b.vu = b.vw = 0; } else { b.vu -= (b.vu / v) * cut; b.vw -= (b.vw / v) * cut; if (b.vu > 0) b.vu = Math.max(-0.02, b.vu - up); }
       b.u += b.vu * CT * dt; b.w += b.vw * dt; b.a += b.va * dt; b.va *= 1 - 5 * dt;
-      const d = Math.hypot(b.u - BOARD.hole, b.w);
+      let d = Math.hypot(b.u - BOARD.hole, b.w);
+      if (b.drop > CAUGHT && d >= BOARD.hr * 0.95) { // hanging in the hole, the rim holds it
+        const eu = (b.u - BOARD.hole) / d, ew = b.w / d, out = b.vu * eu + b.vw * ew;
+        d = BOARD.hr * 0.95; b.u = BOARD.hole + eu * d; b.w = ew * d;
+        if (out > 0) { b.vu -= eu * out; b.vw -= ew * out; }
+      }
       if (d < BOARD.hr * 0.97) {
-        // Over the hole it sinks, and once it hangs in there it does not come out.
-        b.drop += Math.max(0.3, 1.15 - v * 0.34) * dt * (1 - 0.3 * (d / BOARD.hr));
-        if (b.drop > 0.028) { b.vu += (BOARD.hole - b.u) * 14 * dt - b.vu * 9 * dt; b.vw += -b.w * 14 * dt - b.vw * 9 * dt; }
-      } else if (b.drop > 0 && b.drop < 0.028) b.drop = Math.max(0, b.drop - dt * 0.5);
+        // Over the hole it sinks.
+        b.drop += Math.max(0.3, SINK - v * 0.34) * dt * (1 - 0.3 * (d / BOARD.hr));
+        if (b.drop > CAUGHT) { b.vu += (BOARD.hole - b.u) * 14 * dt - b.vu * 9 * dt; b.vw += -b.w * 14 * dt - b.vw * 9 * dt; }
+      } else if (b.drop > 0) b.drop = Math.max(0, b.drop - dt * 0.5);
       if (b.drop > 0.2) { b.at = 'in'; b.on = false; b.vu = b.vw = 0; heard?.('hole', v, b); continue; }
       if (!over(b)) { b.at = 'air'; b.on = false; b.vy = 0; b.y = deck(Math.max(0, Math.min(BOARD.len, b.u))); continue; }
       b.y = deck(b.u);
