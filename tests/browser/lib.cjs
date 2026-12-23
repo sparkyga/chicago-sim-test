@@ -1,38 +1,17 @@
 // Shared helpers for the browser tests. Needs a dev server (URL, default :5173) and Playwright.
 process.env.PLAYWRIGHT_BROWSERS_PATH ??= '0'; // the test browser lives inside node_modules, not in the user's cache folder
 const { chromium } = require('playwright');
-const fs = require('fs');
-const { execFileSync } = require('child_process');
 
 /** Same light, weather and season in every run, whatever it is like in Chicago right now. */
 const FIXED = { time: 'noon', weather: 'clear', season: 'summer', auto: false };
 /** People, cars and animals turn up by chance, and the first look at an animal gives XP. Only the suites about them have them. */
 FIXED.life = /^(animals|batting|courts|tennis|trains|wrigley)/.test(require('path').basename(process.argv[1] ?? '')) ? 1 : 0;
 
-/** Several worktrees tested at once would fight over the processor. If .git/sim-slots exists,
- *  only as many browsers run at a time as the file `max` in it says. SIM_NOWAIT=1 skips the queue. */
-async function slot() {
-  if (process.env.SIM_NOWAIT) return;
-  let dir;
-  try { dir = require('path').resolve(__dirname, execFileSync('git', ['rev-parse', '--git-common-dir'], { cwd: __dirname, encoding: 'utf8' }).trim(), 'sim-slots'); } catch { return; }
-  if (!fs.existsSync(dir)) return;
-  const max = Number(fs.readFileSync(`${dir}/max`, 'utf8')) || 3;
-  for (;;) {
-    for (let i = 0; i < max; i++) {
-      const f = `${dir}/${i}`;
-      try { fs.writeFileSync(f, String(process.pid), { flag: 'wx' }); process.on('exit', () => { try { fs.unlinkSync(f); } catch { /* gone already */ } }); return; } catch { /* taken */ }
-      try { process.kill(Number(fs.readFileSync(f, 'utf8')), 0); } catch (e) { if (e.code === 'ESRCH') try { fs.unlinkSync(f); } catch { /* someone else was faster */ } }
-    }
-    await new Promise((r) => setTimeout(r, 300));
-  }
-}
-
 /** Open the page with fixed settings, no outside requests and the loop paused.
  *  o: w, h, dsf, settings, save (parts of the save file), device (Playwright context options), live (allow outside requests), start (press Start),
  *  before (called with the context and page before the page loads). */
 exports.open = async (o = {}) => {
   const url = process.env.URL || 'http://localhost:5173/';
-  await (slot.mine ??= slot()); // one per process, however many browsers it opens in turn
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const ctx = await b.newContext(o.device ?? { viewport: { width: o.w || 960, height: o.h || 540 }, deviceScaleFactor: o.dsf || 1 }), p = await ctx.newPage(), errs = [];
   p.setDefaultTimeout(90000); // slow only when the machine is busy
