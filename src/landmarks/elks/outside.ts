@@ -325,6 +325,10 @@ function walls(B: Builder) {
   apron(B, 0, Y.floor, R.hall + 0.35, Y.floor);
   for (let i = 0; i < 12; i++) { const t = ((i + 0.5) * TAU) / 12; B.post(cos(t) * 10.45, sin(t) * 10.45, 0.5, Y.floor - 0.2, 15.9); }
   for (const [x, z] of LAMPS) B.post(x, z, 0.2, Y.floor - 0.2, 10.9);
+  // Behind the columns, and between them and the lamps, there is no room for anybody.
+  const pocket = (a: number, b: number, y: number) => B.block([[10.35, a], [10.35, b], [11.6, b], [11.6, a]].map(([r, t]): [number, number] => [cos(t) * r, sin(t) * r]), Y.floor - 0.2, y);
+  for (let i = 0; i < 12; i++) { const t = ((i + 0.5) * TAU) / 12; pocket(t - 0.045, t + 0.045, 15.9); }
+  for (const [x, z] of LAMPS) { const t = Math.atan2(z, x), c = (Math.floor(t / (TAU / 12)) + 0.5) * (TAU / 12); pocket(min(t, c), max(t, c), 10.9); }
   for (const t of BENCHES) { const f = innerFace(BENCH_R + 0.24, t), c = (s: number, o: number): [number, number] => { const p = f(s, 0, o); return [p[0], p[2]]; }; B.block([c(-1.1, -0.1), c(1.1, -0.1), c(1.1, 0.46), c(-1.1, 0.46)], Y.floor - 0.2, Y.floor + 0.45); }
   // Dome: rings that step inwards under the round of it, then a lid. The outside is walked on its true slope.
   const inn = (y: number) => sqrt(max(0, 10.9 ** 2 - (y - 28.2) ** 2));
