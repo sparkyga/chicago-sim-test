@@ -72,7 +72,7 @@ const { open, suite } = require('./lib.cjs');
   await go(-2222.5 + 1.1, 1128.45 - 1.3);
   let r = await run(async () => {
     delete C()['favor:nadia']; C()['met:nadia'] = 1; const l = who('nadia'); P.yaw = Math.atan2(-(l.x - P.x), -(l.z - P.z)); sim.advance(2, 1 / 30); talk();
-    const open = !!g.asking; P.yaw = g.outlook(P.x, P.z, P.yaw + Math.PI) /* not into her bookcart */; hold(['KeyW'], 4); const closed = !g.asking;
+    const open = !!g.asking, away = P.yaw + Math.PI; for (let k = 0; k < 6 && g.asking; k++) { P.yaw = away + (k * Math.PI) / 3; hold(['KeyW'], 4); } /* past her bookcart and the parked cars */ const closed = !g.asking;
     return { open, closed, state: C()['favor:nadia'] ?? 0 };
   });
   t.ok(r.open && r.closed && r.state === 0, 'walking off closes the question and takes nothing on');
