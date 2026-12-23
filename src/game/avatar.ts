@@ -51,7 +51,7 @@ export class Avatar {
     const body = add('torso', (S) => {
       const c = top.color, puff = top.id === 'parka' ? 1.16 : top.id === 'hoodie' || top.id === 'sweater' ? 1.07 : 1;
       S.tube([[0, -0.085, 0], [0, -0.05, 0], [0, 0.03, 0]], [[0.09, 0.07], [0.142, 0.1], [0.146, 0.106]], 14, low.color);
-      S.tube([[0, -0.055, 0], [0, 0.03, 0], [0, 0.13, 0], [0, 0.32, 0], [0, 0.42, 0], [0, 0.485, 0], [0, 0.51, 0]], ([[0.172, 0.128], [0.162, 0.12], [0.146, 0.108], [0.178, 0.12], [0.172, 0.105], [0.11, 0.075], [0.066, 0.058]] as [number, number][]).map(([a, b]) => [a * puff, b * puff]), 16, c);
+      S.tube([[0, -0.055, 0], [0, 0.03, 0], [0, 0.13, 0], [0, 0.32, 0], [0, 0.42, 0], [0, 0.485, 0], [0, 0.51, 0]], ([[0.176, 0.136], [0.162, 0.121], [0.146, 0.108], [0.178, 0.12], [0.172, 0.105], [0.11, 0.075], [0.066, 0.058]] as [number, number][]).map(([a, b]) => [a * puff, b * puff]), 16, c);
       S.tube([[0, 0.424, -0.185], [0, 0.436, -0.09], [0, 0.44, 0], [0, 0.436, 0.09], [0, 0.424, 0.185]], [0.06, 0.068, 0.07, 0.068, 0.06].map((r) => r * puff), 12, c); // shoulders
       S.tube([[0, 0.47, 0], [0.008, 0.58, 0]], [0.05, 0.046], 9, skin);
       if (look.bottom === 'skirt') S.tube([[0, 0.02, 0], [0, -0.16, 0], [0, -0.34, 0]], [[0.142, 0.106], [0.19, 0.16], [0.235, 0.2]], 16, low.color, 0, false);
@@ -185,7 +185,7 @@ export class Avatar {
   /** One part of the figure by its name, such as 'head', for whoever wants to hide it for a while. */
   part(name: string): THREE.Object3D { return this.parts[name]; }
   /** Nothing hidden. */
-  whole() { for (const p of Object.values(this.parts)) p.visible = true; }
+  whole() { for (const p of Object.values(this.parts)) p.visible = true; this.hidden = 'all'; this.ghost('none'); }
 
   private set(p: Pose) {
     const P = this.parts, hip = new THREE.Vector3(...p.hip), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, p.twist ?? 0, -p.lean, 'ZYX'));
@@ -207,7 +207,7 @@ export class Avatar {
       end.position.copy(T);
     };
     ['R', 'L'].forEach((k, i) => {
-      const s = i ? -1 : 1, twist = new THREE.Vector3(0, -0.01, s * 0.074).applyAxisAngle(new THREE.Vector3(0, 1, 0), -(p.twist ?? 0) * 0.6).add(hip);
+      const s = i ? -1 : 1, twist = new THREE.Vector3(0, -0.01, s * 0.074).applyAxisAngle(new THREE.Vector3(0, 1, 0), (p.twist ?? 0) * 0.5).add(hip); // the hips follow a little, so the legs stay under the shirt
       limb(twist, p.feet[i], THIGH, SHIN, new THREE.Vector3(1, 0.15, s * 0.12), P['thigh' + k], P['shin' + k], P['foot' + k]);
       P['foot' + k].rotation.set(0, s * -0.09, p.toe?.[i] ?? 0);
       limb(at(0, TORSO - 0.075, s * SHOULDER), p.hands[i], UPPER, FORE, new THREE.Vector3(...(p.bend?.[i] ?? (i ? ELBOW_L : ELBOW))), P['upper' + k], P['fore' + k], P['hand' + k]);
@@ -229,21 +229,21 @@ function band(S: Shape, hair: string, c: number) {
 const KNIT: [number, number][] = [[0, 0x24406e], [-0.022, 0xa5303a]];
 /** Tennis sweater: cables down the front, a deep neck with two stripes, and the same stripes around the hem. */
 function knit(S: Shape) {
-  const R: [number, number, number][] = [[-0.06, 0.172, 0.128], [0.03, 0.162, 0.12], [0.13, 0.146, 0.108], [0.32, 0.178, 0.12], [0.42, 0.172, 0.105], [0.485, 0.11, 0.075], [0.51, 0.066, 0.058]];
+  const R: [number, number, number][] = [[-0.055, 0.176, 0.136], [0.03, 0.162, 0.121], [0.13, 0.146, 0.108], [0.32, 0.178, 0.12], [0.42, 0.172, 0.105], [0.485, 0.11, 0.075], [0.51, 0.066, 0.058]];
   /** A point on the front of the chest, `off` out from it. */
   const on = (y: number, z: number, off = 0.004) => { let i = 0; while (i < R.length - 2 && y > R[i + 1][0]) i++; const k = (y - R[i][0]) / (R[i + 1][0] - R[i][0]), a = (R[i][1] + (R[i + 1][1] - R[i][1]) * k) * 1.07, b = (R[i][2] + (R[i + 1][2] - R[i][2]) * k) * 1.07; return [b * Math.sqrt(Math.max(0.02, 1 - (z / a) ** 2)) + off, y, z]; };
   for (const z of [-0.105, -0.052, 0.052, 0.105]) S.tube(Array.from({ length: 13 }, (_, i) => on(-0.01 + i * 0.026, z + 0.006 * Math.sin(i * 2.1), 0.001)), Array(13).fill(0.0085), 5, 0xe3dabf, 0, false);
   const N = 6, side = (i: number, s: number, low: number, off: number) => on(0.325 + low + (0.165 * i) / N, s * (0.078 * i) / N, off);
   for (let i = 0; i < N; i++) S.quad(side(i, 1, 0, 0.006), side(i, -1, 0, 0.006), side(i + 1, -1, 0, 0.006), side(i + 1, 1, 0, 0.006), 0xcfdfe8);
   for (const [y, c] of KNIT) for (const s of [1, -1]) S.tube(Array.from({ length: N + 1 }, (_, i) => side(i, s, y - 0.006, 0.006)), Array(N + 1).fill(0.0095), 5, c, 0, false);
-  for (const [y, c] of KNIT) S.tube([[0, y - 0.012, 0], [0, y - 0.027, 0]], [[0.186, 0.139], [0.187, 0.14]], 18, c, 0, false);
+  for (const [y, c] of KNIT) S.tube([[0, y - 0.012, 0], [0, y - 0.027, 0]], [[0.19, 0.147], [0.1925, 0.15]], 18, c, 0, false);
 }
 
 /** Curved patch that sits on the front of the shirt. */
 function chest() {
-  const pos: number[] = [], uv: number[] = [], nrm: number[] = [], idx: number[] = [], N = 10, rows: [number, number, number][] = [[0.1, 0.143, 0.109], [0.21, 0.162, 0.117], [0.32, 0.183, 0.125], [0.4, 0.18, 0.113]];
+  const pos: number[] = [], uv: number[] = [], nrm: number[] = [], idx: number[] = [], N = 10, rows: [number, number, number][] = [[0.1, 0.156, 0.1165], [0.13, 0.151, 0.1125], [0.21, 0.165, 0.1175], [0.32, 0.183, 0.1245], [0.4, 0.1785, 0.1125]];
   rows.forEach(([y, a, b], j) => {
-    for (let i = 0; i <= N; i++) { const t = ((i / N) * 2 - 1) * 0.86, z = -Math.sin(t) * a, x = Math.cos(t) * b; pos.push(x, y, z); nrm.push(Math.cos(t), 0, -Math.sin(t)); uv.push(i / N, j / (rows.length - 1)); if (i && j) { const o = j * (N + 1) + i, c = o - N - 1; idx.push(c - 1, c, o, c - 1, o, o - 1); } }
+    for (let i = 0; i <= N; i++) { const t = ((i / N) * 2 - 1) * 0.86, z = -Math.sin(t) * a, x = Math.cos(t) * b; pos.push(x, y, z); nrm.push(Math.cos(t), 0, -Math.sin(t)); uv.push(i / N, (y - rows[0][0]) / 0.3); if (i && j) { const o = j * (N + 1) + i, c = o - N - 1; idx.push(c - 1, c, o, c - 1, o, o - 1); } }
   });
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
@@ -254,7 +254,11 @@ function chest() {
 const ART = new Map<string, THREE.Texture>();
 export function shirtArt(t: Item) {
   let a = ART.get(t.id);
-  if (!a) ART.set(t.id, (a = paint(256, 256, (c, w, h) => { c.fillStyle = `#${t.color.toString(16).padStart(6, '0')}`; c.fillRect(0, 0, w, h); drawArt(c, t.art!, w, h); })));
+  if (!a) ART.set(t.id, (a = paint(256, 256, (c, w, h) => {
+    // Only the print is drawn, on the cloth of the shirt itself. What is less than half there is left out, but gives the edges their colour.
+    c.globalAlpha = 0.3; c.fillStyle = `#${t.color.toString(16).padStart(6, '0')}`; c.fillRect(0, 0, w, h); c.globalAlpha = 1;
+    drawArt(c, t.art!, w, h);
+  })));
   return a;
 }
 
@@ -268,7 +272,7 @@ export function drawArt(c: CanvasRenderingContext2D, art: NonNullable<Item['art'
     case 'dibs': c.strokeStyle = '#f7f5ee'; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath(); for (const [a, b, d, e] of [[0.3, 0.62, 0.68, 0.62], [0.68, 0.62, 0.8, 0.22], [0.34, 0.62, 0.7, 0.86], [0.64, 0.62, 0.3, 0.86], [0.3, 0.46, 0.7, 0.46]]) { c.moveTo(w * a, h * b); c.lineTo(w * d, h * e); } c.stroke(); c.strokeStyle = '#3f9b5c'; c.lineWidth = 7; c.beginPath(); for (let i = 0; i < 4; i++) { c.moveTo(w * (0.7 + 0.025 * i), h * (0.54 - 0.085 * i)); c.lineTo(w * (0.52 + 0.025 * i), h * (0.54 - 0.085 * i)); } c.stroke(); text('DIBS', h * 0.16, 62, '#17252f', 900); break;
     case 'goby': case 'golden': fishArt(c, art, w, h, text); break;
     case 'bags': { // a board seen by whoever throws, and four bags that knew where to go
-      text("IT'S CALLED", h * 0.1, 36, '#17252f'); text('BAGS', h * 0.31, 104, '#c4202c', 900);
+      text("IT'S CALLED", h * 0.075, 34, '#17252f'); text('BAGS', h * 0.295, 92, '#c4202c', 900);
       const q = (x: number, y: number): [number, number] => [w * (0.5 + (x - 0.5) * (0.62 - 0.2 * y)), h * (0.97 - 0.5 * y)];
       c.fillStyle = '#b98d58'; c.beginPath(); for (const [x, y] of [[0, 0], [1, 0], [1, 1], [0, 1]]) c.lineTo(...q(x, y)); c.fill(); c.fillStyle = '#24406e'; c.beginPath(); for (const [x, y] of [[0.06, 0.02], [0.94, 0.02], [0.94, 0.97], [0.06, 0.97]]) c.lineTo(...q(x, y)); c.fill();
       const [hx, hy] = q(0.5, 0.76); c.fillStyle = '#0f1418'; c.beginPath(); c.ellipse(hx, hy, w * 0.065, h * 0.036, 0, 0, 7); c.fill();

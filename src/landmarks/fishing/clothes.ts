@@ -6,7 +6,7 @@ import { draw } from './forms';
 
 const FABRIC = 26, GLOSS = 10;
 /** The torso of game/avatar.ts: height above the hip, half width, half depth. */
-const TORSO: [number, number, number][] = [[-0.055, 0.172, 0.128], [0.03, 0.162, 0.12], [0.13, 0.146, 0.108], [0.32, 0.178, 0.12], [0.42, 0.172, 0.105], [0.485, 0.11, 0.075]];
+const TORSO: [number, number, number][] = [[-0.055, 0.176, 0.136], [0.03, 0.162, 0.121], [0.13, 0.146, 0.108], [0.32, 0.178, 0.12], [0.42, 0.172, 0.105], [0.485, 0.11, 0.075]];
 const ORANGE = 0xe57a25, BIB = 0x3f4831, RUBBER = 0x2f3329;
 const { sin, cos, PI } = Math;
 

@@ -198,12 +198,19 @@ export class Game {
     const l = this.landing!, W = this.world, dry = this.openSpot(l.x, l.z), wet = W.floor(l.x, l.z, 1e4).kind === 'water' && !(l.face && dry), at = wet ? [l.x, l.z] : dry ?? [l.x, l.z];
     this.landing = null;
     if (l.along) {
-      const [dx, dz] = l.along;
-      find: for (let r = 5; r < 17; r++) for (const s of [1, -1]) {
-        const u = l.x - dz * r * s, v = l.z + dx * r * s, o = W.surface(u, v).cls === C.SIDEWALK && this.openSpot(u, v);
-        if (o && Math.hypot(o[0] - u, o[1] - v) < 2) { at[0] = o[0]; at[1] = o[1]; break find; }
+      // Somewhere on the sidewalk close by from which one looks well down the street.
+      const [dx, dz] = l.along, to = [Math.atan2(-dx, -dz), Math.atan2(dx, dz)];
+      let far = 0;
+      find: for (const k of [0, 8, -8, 17, -17, 28, -28]) for (const s of [1, -1]) for (let r = 5; r < 17; r++) {
+        const u = l.x + dx * k - dz * r * s, v = l.z + dz * k + dx * r * s;
+        if (W.surface(u, v).cls !== C.SIDEWALK) continue;
+        const o = this.openSpot(u, v);
+        if (!o || Math.hypot(o[0] - u, o[1] - v) > 2) continue;
+        for (const a of to) { const d = this.open(o[0], o[1], a); if (d > far + 2) { far = d; at[0] = o[0]; at[1] = o[1]; l.yaw = a; } }
+        if (far > 34) break find;
+        break;
       }
-      l.yaw = [Math.atan2(-dx, -dz), Math.atan2(dx, dz)].sort((a, b) => this.open(at[0], at[1], b) - this.open(at[0], at[1], a))[0];
+      l.yaw ??= to.sort((a, b) => this.open(at[0], at[1], b) - this.open(at[0], at[1], a))[0];
     }
     const yaw = l.face && Math.hypot(l.face[0] - at[0], l.face[1] - at[1]) > 1.5 ? Math.atan2(at[0] - l.face[0], at[1] - l.face[1]) : l.yaw ?? this.outlook(at[0], at[1], this.player.yaw);
     this.arrive(at[0], at[1], yaw);
