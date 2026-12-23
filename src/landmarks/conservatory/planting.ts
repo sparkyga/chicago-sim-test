@@ -130,7 +130,7 @@ const FLOWERS: Record<Season, { kind: keyof typeof KINDS; step: number; size: nu
 /** Behind the flowers, where the beds are deep: red-leaved canes and broad leaves, all year. */
 export function backdrop(): THREE.Object3D[] {
   const r = dice(29), tall: Spot[] = [], low: Spot[] = [];
-  for (const b of BEDS.show) for (const [x, z, d, p] of grid(b, 0.95, 0.45, r)) if (p > 2.55 && d > 0.3) (r() < 0.3 ? tall : low).push([x, F + 0.1, z, r() * 6.283, 0.95 + r() * 0.5]);
+  for (const b of BEDS.show) for (const [x, z, d, p] of grid(b, 1.2, 0.55, r)) if (p > 2.55 && d > 0.3) (r() < 0.3 ? tall : low).push([x, F + 0.1, z, r() * 6.283, 0.95 + r() * 0.5]);
   return [plant('cane', fitted('cane', tall), LEAF), plant('aroid', fitted('aroid', low), LEAF)];
 }
 export function display(season: Season): { kind: keyof typeof KINDS; spots: Spot[] } {
@@ -146,10 +146,11 @@ export function plant(kind: keyof typeof KINDS, spots: Spot[], mat: THREE.Materi
   m.castShadow = cast; m.receiveShadow = true;
   return m;
 }
-/** The three rooms that stay the same. Palms and ferns come in a north and a south half, so that a look into the next house does not cost all of it. */
-export function greenery(): Record<'palmN' | 'palmS' | 'fernN' | 'fernS' | 'orchid', THREE.Object3D[]> {
+/** The three rooms that stay the same. Each comes in a north and a south half, so that a look into the next house does not cost all of it. */
+export function greenery(): Record<'palmN' | 'palmS' | 'fernN' | 'fernS' | 'orchidN' | 'orchidS', THREE.Object3D[]> {
   const S = UNDERGROWTH.get(), half = (kind: keyof typeof KINDS, l: Spot[], mat: THREE.Material, z: number, north: boolean) => plant(kind, l.filter((q) => q[2] < z === north), mat);
   const palm = (n: boolean) => [half('fern', S.fern, LEAF, 0.6, n), half('aroid', S.aroid, LEAF, 0.6, n), half('cane', S.cane, LEAF, 0.6, n), half('bromeliad', S.bromeliad, LEAF, 0.6, n)];
   const fern = (n: boolean) => [half('boulder', S.boulder, GROTTO, -24, n), half('fern', S.fern2, LEAF_SHADE, -24, n), half('aroid', S.aroid2, LEAF_SHADE, -24, n), half('cycad', S.cycad, LEAF_SHADE, -24, n)];
-  return { palmN: palm(true), palmS: palm(false), fernN: fern(true), fernS: fern(false), orchid: [plant('orchid', S.orchid, LEAF), plant('basket', S.basket, LEAF), plant('fern', S.fern3, LEAF), plant('aroid', S.aroid3, LEAF)] };
+  const orchid = (n: boolean) => [half('orchid', S.orchid, LEAF, -24, n), half('basket', S.basket, LEAF, -24, n), half('fern', S.fern3, LEAF, -24, n), half('aroid', S.aroid3, LEAF, -24, n)];
+  return { palmN: palm(true), palmS: palm(false), fernN: fern(true), fernS: fern(false), orchidN: orchid(true), orchidS: orchid(false) };
 }

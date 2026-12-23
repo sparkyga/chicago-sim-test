@@ -213,7 +213,8 @@ export function masonry(D: Shape, S: Shape) {
   // The gardeners' strip between the houses, open to the sky: a step up to it, pipes, a potting bench, soil and spare pots.
   D.box(-4.5, F + 0.098, X.back + 0.16, 1.6, 0.196, 0.32, 0xa79d8a);
   for (const x of [-5.15, -4.95]) D.beam([x, MID + 0.14, X.back - 1.2], [x, MID + 0.14, X.north], 0.1, 0x9aa19c);
-  D.box(-5.05, MID + 0.2, X.back - 1.1, 0.5, 0.4, 0.34, 0x7d858a, 0, 'b');
+  // They come up from a cast iron valve with a red wheel.
+  D.box(-5.05, MID + 0.15, X.back - 1.14, 0.36, 0.3, 0.24, 0x5d6468, 0, 'b'); D.cyl(-5.05, X.back - 1.14, MID + 0.3, MID + 0.4, 0.03, 0.03, 6, 0x5d6468); D.cyl(-5.05, X.back - 1.14, MID + 0.4, MID + 0.43, 0.13, 0.13, 10, 0xb23a2e);
   const W = 0x9a7048, y = MID, z = YARD.z;
   D.box(YARD.x, y + 0.87, z, 0.7, 0.05, 2.2, W, M.BOARDS); D.box(YARD.x, y + 0.3, z, 0.6, 0.04, 2.0, W, M.BOARDS); for (const a of [-1, 1]) for (const b of [-0.29, 0.29]) D.box(YARD.x + b, y + 0.43, z + a * 1.02, 0.06, 0.86, 0.06, W, 0, 'tb');
   const pot = (x: number, h: number, q: number, r: number, stack = 1) => { for (let i = 0; i < stack; i++) { const b = h + i * r * 0.55; lathe(D, [[r * 0.68, b], [r * 0.94, b + r * 1.5], [r * 1.06, b + r * 1.5], [r * 1.06, b + r * 1.85], [r * 0.9, b + r * 1.85], [r * 0.84, b + r * 1.6], [0.004, b + r * 1.6]], 0xb5633f, 0, { n: 9, cx: x, cz: q }); } };

@@ -86,20 +86,35 @@ export function roomAt(x: number, z: number): string | null {
 
 /** Small plants, set out only while someone is near, and drawn room by room. */
 export function planting(g: Game, now: () => Season): Built {
-  const root = framed(new THREE.Group()), G = greenery(), R: Record<string, THREE.Object3D[]> = { ...G, show: [], showBack: backdrop() }, C = Math.cos(SITE.a), S = Math.sin(SITE.a), cam = g.stage.camera.position;
+  const root = framed(new THREE.Group()), G = greenery(), R: Record<string, THREE.Object3D[]> = { ...G, showE: [], showW: [], showBack: backdrop() }, C = Math.cos(SITE.a), S = Math.sin(SITE.a), cam = g.stage.camera.position;
   for (const l of Object.values(R)) if (l.length) root.add(...l);
   root.add(labels(['fig', 'coconut', 'cycad', 'vanilla'], 'winter'));
-  const BOX: [string, number, number, number, number][] = [['palmN', -25, 25, -10, 1], ['palmS', -25, 25, 1, 24], ['fernN', -2, 15.4, -38.4, -24], ['fernS', -2, 15.4, -24, -10], ['orchid', -15.9, -5.4, -38.4, -10], ['show', -23, 15.6, -49, -38.4], ['showBack', -23, 15.6, -49, -38.4]];
-  /** Whose small plants an eye in a room can see: its own, and those of the house it can look into from there. */
-  const seen = (at: string, x: number, z: number, k: string) => k.startsWith(at) || (at === 'lobby' ? k.startsWith('palm') : at === 'palm' ? z < 1 && k === (x > -5 ? 'fernS' : 'orchid') : at === 'show' ? k === (x > -2 ? 'fernN' : 'orchid') : k === (z > -17 ? 'palmN' : z < -30 ? 'show' : ''));
+  const BOX: [string, number, number, number, number][] = [['palmN', -25, 25, -10, 1], ['palmS', -25, 25, 1, 24], ['fernN', -2, 15.4, -38.4, -24], ['fernS', -2, 15.4, -24, -10], ['orchidN', -15.9, -5.4, -38.4, -24], ['orchidS', -15.9, -5.4, -24, -10], ['showE', -5, 15.6, -49, -38.4], ['showW', -23, -5, -49, -38.4], ['showBack', -23, 15.6, -49, -38.4]];
+  /** Whose small plants an eye in a room can see: its own, and those of the houses it can look into from there. */
+  const seen = (at: string, x: number, z: number, k: string) => {
+    if (k.startsWith(at)) return true;
+    if (at === 'lobby') return k.startsWith('palm');
+    if (at === 'palm') return z < 1 && (k === 'fernS' ? x > -9 : k === 'orchidS' && x < -1);
+    if (at === 'show') return k === (x > -2 ? 'fernN' : 'orchidN');
+    if (at === 'yard' && (z > -24 ? k === 'fernS' || k === 'orchidS' : k === 'fernN' || k === 'orchidN')) return true;
+    return z > -17 ? k === 'palmN' : z < -30 && k === (at === 'orchid' ? 'showW' : 'showE');
+  };
   let shown: Season | null = null;
-  const flowers = () => { const s = now(); if (s === shown) return; shown = s; for (const o of R.show) { root.remove(o); if (o instanceof THREE.InstancedMesh) o.dispose(); else (o as THREE.Mesh).geometry.dispose(); } const d = display(s); R.show = [plant(d.kind, d.spots, LEAF), labels(['show'], s)]; root.add(...R.show); };
+  const flowers = () => {
+    const s = now();
+    if (s === shown) return;
+    shown = s;
+    for (const o of [...R.showE, ...R.showW]) { root.remove(o); if (o instanceof THREE.InstancedMesh) o.dispose(); else (o as THREE.Mesh).geometry.dispose(); }
+    const d = display(s);
+    R.showE = [plant(d.kind, d.spots.filter((q) => q[0] >= -5), LEAF)]; R.showW = [labels(['show'], s), plant(d.kind, d.spots.filter((q) => q[0] < -5), LEAF)];
+    root.add(...R.showE, ...R.showW);
+  };
   flowers();
   return {
     root, rooms: ROOMS,
     update: () => {
       flowers();
-      const dx = cam.x - SITE.x, dz = cam.z - SITE.z, x = dx * C - dz * S, z = dx * S + dz * C, high = Math.max(0, cam.y - 22), at = high ? null : roomAt(x, z);
+      const dx = cam.x - SITE.x, dz = cam.z - SITE.z, x = dx * C - dz * S, z = dx * S + dz * C, high = Math.max(0, cam.y - 22), at = high ? null : roomAt(x, z) ?? (x > -5.6 && x < -1.8 && z < X.back && z > X.north ? 'yard' : null);
       for (const [k, x0, x1, z0, z1] of BOX) { const on = at ? seen(at, x, z, k) : Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1), high) < (k[0] === 'p' ? 60 : 16); for (const o of R[k]) o.visible = on; }
       const n = U.uNight.value;
       for (const r of ROOMS) { r.level = r.id === 'fern' ? 0.10 + 0.34 * n : 0.18 + 0.50 * n; r.color = r.id === 'fern' ? 0xcfe6b8 : 0xffdcb0; }

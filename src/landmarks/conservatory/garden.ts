@@ -22,7 +22,8 @@ const HUES: Record<Bloom, number[]> = { tulips: [0xd63a3a, 0xf3c43c, 0xf1eee6, 0
 /** Outline with extra corners, so that long sides follow the ground. */
 const fine = (R: [number, number][], step = 3.5) => R.flatMap((a, i) => { const b = R[(i + 1) % R.length], n = max(1, round(hypot(b[0] - a[0], b[1] - a[1]) / step)); return Array.from({ length: n }, (_, k): [number, number] => [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]); });
 
-export function garden(g: Game, now: () => Date): Built {
+/** `within` says whether a point lies in the part of the conservatory that has no view of the garden. */
+export function garden(g: Game, now: () => Date, within: (x: number, z: number) => boolean): Built {
   const root = new THREE.Group(), y = (x: number, z: number) => g.world.surface(x, z).y, D = new Shape(), B = new Builder(0, 0, 0), beds: { x: number; z: number; o: THREE.InstancedMesh }[] = [];
   let sheet: THREE.Mesh | null = null;
   root.position.set(O.x, 0, O.z);
@@ -76,7 +77,10 @@ export function garden(g: Game, now: () => Date): Built {
     root, solids: B.solids,
     update: (dt, dist) => {
       change();
-      for (const b of beds) b.o.visible = hypot(b.x - g.stage.camera.position.x, b.z - g.stage.camera.position.z) < 48;
+      // Deep inside the conservatory nobody sees the park to the south of it.
+      const eye = g.stage.camera.position;
+      root.visible = !within(eye.x, eye.z) || eye.y > 20;
+      for (const b of beds) b.o.visible = hypot(b.x - eye.x, b.z - eye.z) < 48;
       // The fountain in the middle belongs to the statues of the park (exteriors); its water is heard from here.
       if (dist > 40 || !(dt > 0) || !g.input.active || U.uLeaf.value < 0.35 || (t -= dt) > 0) return;
       t = 0.09;

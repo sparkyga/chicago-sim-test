@@ -18,8 +18,13 @@ function strip(t: THREE.Texture, r: number, s0: number, s1: number, y0: number, 
 
 /** Name over the door. */
 export function title() {
-  const t = paint(1024, 88, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#5b5140'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `600 74px ${DISPLAY}`; c.letterSpacing = '9px'; c.fillText('ELKS NATIONAL MEMORIAL', w / 2, h * 0.54, w * 0.98); });
-  return strip(t, R.base + 0.02, -4.7, 4.7, 15.2, 16.0, 0, 1, 8);
+  const text = 'ELKS NATIONAL MEMORIAL', t = paint(2048, 156, (c, w, h) => {
+    c.fillStyle = '#cfc6b1'; c.fillRect(0, 0, w, h); c.fillStyle = '#b4aa94'; c.fillRect(0, 0, w, 4); c.fillRect(0, h - 4, w, 4); c.fillRect(0, 0, 4, h); c.fillRect(w - 4, 0, 4, h);
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `600 124px ${DISPLAY}`; c.letterSpacing = '19px';
+    // Cut into the stone: light on the lower edge, shade in the groove.
+    c.fillStyle = '#eee7d6'; c.fillText(text, w / 2 + 13, h * 0.545 + 4, w * 0.94); c.fillStyle = '#5f5544'; c.fillText(text, w / 2 + 10, h * 0.545, w * 0.94);
+  });
+  return strip(t, R.base + 0.03, -4.7, 4.7, 15.36, 16.08, 0, 1, 12);
 }
 
 /** The carved band: people on their way from war to peace, in low relief. Drawn once and run round both sides. */

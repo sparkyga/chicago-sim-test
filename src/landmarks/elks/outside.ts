@@ -125,7 +125,7 @@ function doorway(B: Builder) {
   const D = B.draw;
   const f = outerFace(R.base, 0), h = WAY.half, w = 0.5;
   bar(D, f, -h - w, -h, Y.terrace, WAY.top, 0, 0.2, PALE); bar(D, f, h, h + w, Y.terrace, WAY.top, 0, 0.2, PALE); bar(D, f, -h - w, h + w, WAY.top, WAY.top + w, 0, 0.2, PALE, 0, 3);
-  bar(D, f, -h - w - 0.25, h + w + 0.25, WAY.top + w, WAY.top + w + 0.22, 0, 0.46, TRIM, 0, 3);
+  bar(D, f, -h - w - 0.25, h + w + 0.25, WAY.top + w, WAY.top + w + 0.2, 0, 0.3, TRIM, 0, 3);
   const x0 = WAY.door, x1 = sqrt(R.base ** 2 - h * h), y0 = Y.terrace, y1 = WAY.top;
   D.quad([x0, y0, -h], [x1, y0, -h], [x1, y1, -h], [x0, y1, -h], LIME, M.STONE); D.quad([x1, y0, h], [x0, y0, h], [x0, y1, h], [x1, y1, h], LIME, M.STONE); D.quad([x1, y1, -h], [x1, y1, h], [x0, y1, h], [x0, y1, -h], TRIM);
   D.quad([x0 - 3.4, y0 + 0.05, h], [x1 + 0.2, y0 + 0.05, h], [x1 + 0.2, y0 + 0.05, -h], [x0 - 3.4, y0 + 0.05, -h], STEP);

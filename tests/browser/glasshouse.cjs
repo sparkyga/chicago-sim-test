@@ -5,6 +5,7 @@ const { open, suite } = require('./lib.cjs');
   const t = suite('glasshouse');
   await p.evaluate(() => {
     window.G = sim.game; window.P = sim.player;
+    sim.input.lock = () => {}; // a refused pointer lock would open the menu
     const c = Math.cos(0.07156), s = Math.sin(0.07156);
     window.at = (x, z) => [1222 + x * c + z * s, -449.5 - x * s + z * c];
     window.me = () => { const X = P.x - 1222, Z = P.z + 449.5; return { x: X * c - Z * s, z: X * s + Z * c, y: P.y }; };
@@ -62,7 +63,7 @@ const { open, suite } = require('./lib.cjs');
     const [x, z] = at(0, 12); await sim.teleport(x, z, 0); let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, bad = [], SPOTS = [[0, 20], [-8, 5], [15, -6], [6.3, -21.5], [3.6, -27], [-11.5, -25], [-11, -40.2], [2, -43.8], [5.6, -37]];
     for (let i = 0; i < 45; i++) { const [a, c] = SPOTS[i % 9]; stand(a, c, i % 9 === 3 || i % 9 === 4 ? 5.45 : 6.9, rnd() * 6.283); hold(['KeyW', 'ShiftLeft', ...(i % 4 ? [] : ['Space'])], 2.4); const m = me(), out = m.z > 25 ? false : m.z > 11.9 && Math.abs(m.x) > 10.3 || Math.abs(m.x) > 25.9 || m.z < -49.4 || (m.x > 15.7 && m.z < -11.5); if (out || m.y < 5.3 || !Number.isFinite(m.y)) bad.push([a, c, m.x.toFixed(1), m.z.toFixed(1), m.y.toFixed(2)]); }
     // From outside, against the glass.
-    for (let i = 0; i < 24; i++) { const a = (i / 24) * 6.283, X0 = Math.cos(a) * 45, Z0 = Math.sin(a) * 45 - 8, [X, Z] = at(X0, Z0); if (sim.world.collision.blocked(X, Z, 5, 9)) continue; P.x = X; P.z = Z; P.y = sim.world.surface(X, Z).y; P.vx = P.vy = P.vz = 0; P.grounded = true; const [cx, cz] = at(0, -8); P.yaw = Math.atan2(X - cx, Z - cz); hold(['KeyW', 'ShiftLeft'], 6); const m = me(); if (Math.abs(m.x) < 25 && m.z > -9 && m.z < 11 && Math.abs(m.x) + Math.abs(m.z) < 28 || (m.x > -15 && m.x < 15 && m.z < -10 && m.z > -47)) bad.push(['in', i, m.x.toFixed(1), m.z.toFixed(1), m.y.toFixed(1)]); }
+    for (let i = 0; i < 24; i++) { const a = (i / 24) * 6.283, X0 = Math.cos(a) * 45, Z0 = Math.sin(a) * 45 - 8, [X, Z] = at(X0, Z0); if (Math.abs(X0) < 6 && Z0 > 0) continue; /* the front door stands open */ if (sim.world.collision.blocked(X, Z, 5, 9)) continue; P.x = X; P.z = Z; P.y = sim.world.surface(X, Z).y; P.vx = P.vy = P.vz = 0; P.grounded = true; const [cx, cz] = at(0, -8); P.yaw = Math.atan2(X - cx, Z - cz); hold(['KeyW', 'ShiftLeft'], 6); const m = me(); if (Math.abs(m.x) < 25 && m.z > -9 && m.z < 11 && Math.abs(m.x) + Math.abs(m.z) < 28 || (m.x > -15 && m.x < 15 && m.z < -10 && m.z > -47)) bad.push(['in', i, m.x.toFixed(1), m.z.toFixed(1), m.y.toFixed(1)]); }
     return bad;
   });
   t.ok(r.length === 0, `runs inside and at the glass from outside: ${r.length} got through ${JSON.stringify(r)}`);
@@ -82,7 +83,7 @@ const { open, suite } = require('./lib.cjs');
     const ids = ['conservatory', 'conservatory-plants', 'conservatory-garden'], o = ids.map((k) => G.sites.live.get(k)?.root).filter(Boolean), I = sim.stage.renderer.info.render, see = (v) => { for (const q of o) q.visible = v; sim.draw(); return [I.triangles, I.calls]; }, out = {};
     // Tulips are the dearest of the four shows.
     Object.assign(sim.settings, { season: 'spring' }); G.applySettings(); sim.advance(1.3);
-    for (const [n, x, z, y] of [['palm', -8.6, 5, 6.86], ['palm north', 0, -7.8, 6.86], ['fern', 6.6, -21, 5.42], ['fern north', 5.6, -31.6, 5.72], ['orchid', -10.6, -27, 6.86], ['show', -4.5, -43.8, 6.86]]) { let w = [0, 0]; for (let i = 0; i < 4; i++) { stand(x, z, y + 0.02, i * 1.571); sim.advance(0.3); const a = see(true), c = see(false); see(true); w = [Math.max(w[0], a[0] - c[0]), Math.max(w[1], a[1] - c[1])]; } out[n] = w; }
+    for (const [n, x, z, y] of [['palm', -8.6, 5, 6.86], ['palm north', -4.5, -7.8, 6.86], ['fern', 6.6, -21, 5.42], ['fern north', 5.6, -31.6, 5.72], ['staff strip', -4.2, -14, 7.25], ['orchid', -10.6, -27, 6.86], ['show', -4.5, -43.8, 6.86]]) { let w = [0, 0]; for (let i = 0; i < 4; i++) { stand(x, z, y + 0.02, i * 1.571); sim.advance(0.3); const a = see(true), c = see(false); see(true); w = [Math.max(w[0], a[0] - c[0]), Math.max(w[1], a[1] - c[1])]; } out[n] = w; }
     let ms = 0; for (let i = 0; i < 60; i++) { const q = performance.now(); for (const k of ids) G.sites.live.get(k)?.update?.(1 / 60, 5); ms += performance.now() - q; }
     return { out, ms: ms / 60 };
   });

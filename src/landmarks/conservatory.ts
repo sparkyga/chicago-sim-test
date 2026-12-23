@@ -13,6 +13,7 @@ const C = Math.cos(SITE.a), S = Math.sin(SITE.a);
 /** From the building's frame to the world and back: x east, z south. */
 const at = (x: number, z: number): [number, number] => [SITE.x + x * C + z * S, SITE.z - x * S + z * C];
 const local = (X: number, Z: number): [number, number] => { const dx = X - SITE.x, dz = Z - SITE.z; return [dx * C - dz * S, dx * S + dz * C]; };
+const PLANTS = Object.keys(LABELS) as PlantId[];
 /** World yaw of a direction given as an angle from the building's +x towards its +z. */
 const yaw = (t: number) => { const x = Math.cos(t), z = Math.sin(t); return Math.atan2(-(x * C + z * S), -(-x * S + z * C)); };
 
@@ -23,7 +24,7 @@ export function conservatory(g: Game) {
   const [px, pz] = at(-2, -14);
   g.sites.add(
     { id: 'conservatory', x: SITE.x, z: SITE.z, r: 'chunk', build: house }, { id: 'conservatory-plants', x: px, z: pz, r: 105, build: () => planting(g, season) },
-    { id: 'conservatory-garden', x: FOUNTAIN.x, z: FOUNTAIN.z, r: 170, build: () => garden(g, () => g.stage.conditions.time) },
+    { id: 'conservatory-garden', x: FOUNTAIN.x, z: FOUNTAIN.z, r: 170, build: () => garden(g, () => g.stage.conditions.time, (X, Z) => { const [x, z] = local(X, Z); return z < -2 && !!roomAt(x, z); }) },
   );
 
   const [gx, gz] = at(-2.9, 15.4);
@@ -50,7 +51,7 @@ export function conservatory(g: Game) {
     here = P.y > 4.8 && P.y < 22 ? roomAt(x, z) : null;
     sounds(dt, x, z);
     if (!here || g.act || !g.garage.walking) return;
-    for (const id of Object.keys(LABELS) as PlantId[]) { const l = LABELS[id], fx = Math.cos(l.t), fz = Math.sin(l.t), d = Math.hypot(x - l.x - fx * 0.5, z - l.z - fz * 0.5); if (d < 1.7 && Math.abs(P.y - l.y) < 0.9) g.prompts.offer({ label: 'Read the label', dist: d, act: () => read(g, id) }); }
+    for (const id of PLANTS) { const l = LABELS[id], fx = Math.cos(l.t), fz = Math.sin(l.t), d = Math.hypot(x - l.x - fx * 0.5, z - l.z - fz * 0.5); if (d < 1.7 && Math.abs(P.y - l.y) < 0.9) g.prompts.offer({ label: 'Read the label', dist: d, act: () => read(g, id) }); }
     for (const b of [BENCH, BENCH2]) { const d = Math.hypot(x - b.x, z - b.z); if (d < 1.5) { const [bx, bz] = at(b.x, b.z); g.prompts.offer({ label: 'Sit down', dist: d + 0.2, act: () => sit(g, { x: bx, y: F, z: bz, yaw: yaw(b.t) }) }); } }
   });
 
@@ -81,7 +82,7 @@ function read(g: Game, id: PlantId) {
   if (!first) return;
   n[k] = 1;
   g.store.touch();
-  const left = (Object.keys(LABELS) as PlantId[]).filter((q) => !n[`plant:${q}`]).length;
+  const left = PLANTS.filter((q) => !n[`plant:${q}`]).length;
   g.progress.gain(10, name);
   g.hud.say(left ? `${5 - left} of 5 labelled plants` : 'All five labels read. The plants knew all along.', left ? 3 : 6);
   if (!left) audio.play('found', 0.8);
