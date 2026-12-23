@@ -69,6 +69,8 @@ const { open, suite } = require('./lib.cjs');
 
   r = await run(() => { let best = 0, tries = 0, notes = []; for (; tries < 6 && best < 12; tries++) { bot(70, true); best = Math.max(best, T.rally.n || (sim.store.data.best.tennis ?? 0)); notes.push(sim.game.act.note); sim.advance(1.1); } return { best, tries, notes, saved: sim.store.data.best.tennis, rounds: sim.store.data.counts['rounds:tennis'], label: sim.game.act.keys[0].label }; });
   t.ok(r.best >= 12 && r.saved === r.best && r.rounds === r.tries && r.label === 'Serve', `played through the keys: ${r.notes.join(' / ')}; best ${r.saved}`);
+  r = await run(() => { for (let k = 0; k < 900 && T.rally.phase === 'live'; k++) sim.advance(1 / 60); sim.advance(1); tap('Space'); sim.advance(7); const note = sim.game.act.note, phase = T.rally.phase; tap('Space'); sim.advance(0.3); return { note, phase, again: T.rally.phase }; });
+  t.ok(/^Missed it, 2 strokes/.test(r.note) && r.phase === 'over' && r.again === 'toss', `a ball let go by: "${r.note}", and one tap serves again`);
   await run(() => { bot(3.2, false, 0.02); });
   const play = await run(() => cost());
   t.ok(play[0] < 25000 && play[1] <= 8, `playing costs ${play[0]} triangles in ${play[1]} draw calls`);
