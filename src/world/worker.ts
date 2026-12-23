@@ -7,7 +7,7 @@ import { buildProps } from './build/props';
 import { buildCars, buildTrees } from './build/plants';
 import { buildDecks } from './decks';
 
-/** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars. */
+/** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings. */
 export interface Clearing { ring: Float32Array; what: number }
 export interface NearJob { id: number; type: 'near'; url: string; size: number; clear?: Clearing[] }
 export interface FarJob { id: number; type: 'far'; url: string }
@@ -21,7 +21,14 @@ const buffers = (o: unknown, out: Set<ArrayBuffer>) => {
 
 /** Drop trees, furniture and cars where a hand-built place stands. */
 function clear(a: Record<string, any>, rings: Clearing[], size: number) {
-  const q = size / 65535;
+  const q = size / 65535, B = rings.filter((c) => c.what & 8);
+  // A building whose middle is in the ring is marked as hand-built: not drawn, not solid.
+  if (B.length && a.bflag) for (let b = 0; b < a.bflag.length; b++) {
+    const s = a.rv0[a.pr0[a.bp0[b]]], e = a.rv0[a.pr0[a.bp0[b]] + 1];
+    let x = 0, z = 0;
+    for (let i = s; i < e; i++) { x += a.vxy[i * 2] * 0.01 / (e - s); z += a.vxy[i * 2 + 1] * 0.01 / (e - s); }
+    if (B.some((c) => inRing(c.ring, x + size / 2, z + size / 2))) a.bflag[b] |= 4;
+  }
   for (const [bit, X, Z, names] of [[1, 'tx', 'ty', ['tx', 'ty', 'th', 'tr']], [2, 'px', 'py', ['px', 'py', 'pt', 'pa', 'pv']], [4, 'cx', 'cy', ['cx', 'cy', 'ca', 'cv']]] as const) {
     const R = rings.filter((c) => c.what & bit), x = a[X], z = a[Z];
     if (!R.length || !x) continue;
