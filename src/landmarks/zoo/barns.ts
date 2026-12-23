@@ -4,7 +4,7 @@ import type { Game } from '../../game/game';
 import type { Built } from '../../game/sites';
 import type { Room } from '../../render/rooms';
 import type { Shape } from '../../world/build/shape';
-import { ART, ART_LIT, shapeOf } from './art';
+import { ART_LIT, shapeOf } from './art';
 import { Kit } from './kit';
 import type { P2 } from './life';
 import { alongX, alongZ, Masonry, outward, type Hole, type Plane } from './walls';
@@ -106,7 +106,7 @@ export const MILKING = { floor: 5.8, turn: 0.02, cow: at(1.75, -4.35), stall: [a
 export function barns(g: Game): Built {
   const k = new Kit(g, 1364, 312), rooms: Room[] = [];
   dairy(k, rooms); main(k, rooms); plain(k);
-  return { root: k.group(), solids: k.B.solids, floors: k.B.floors, rooms };
+  return { root: k.group(), solids: k.B.solids, floors: k.B.floors, rooms, update: () => k.thin(g.player.x, g.player.z, 45) };
 }
 
 /** Tall nave with a passage from the west, and low wings around it. */
@@ -240,5 +240,4 @@ function plain(k: Kit) {
   one(1388.6, 336.2, 0.025, 7.4, 10.4, 8.55, 10.45, 5.5, [3, 2.4], 5);
   one(1378.2, 302.3, -0.03, 4.75, 7.75, 8.4, 9.95, 5.35, [2.4, 2.3], 3);
   one(1368.65, 375, -0.679, 4.4, 7.4, 9.3, 11.05, 6.55, [2.4, 2.2], 3);
-  void ART;
 }

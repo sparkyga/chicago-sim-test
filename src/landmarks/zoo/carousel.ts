@@ -16,7 +16,7 @@ import type { P2 } from './life';
 import { apply, Body, rest } from './motion';
 import type { Breed } from './parts';
 import { HOUSES } from './pens';
-import { Beast, CARVED, COAT, freeze, Herd, type Model, type Ring } from './rig';
+import { Beast, CARVED, COAT, coarse, freeze, Herd, type Model, type Ring } from './rig';
 
 /** Middle of the turntable, the terrace it stands on, and the height of the turntable itself. */
 export const CAROUSEL = { x: 1459, z: -166, y: 7.3 };
@@ -72,7 +72,7 @@ export function terrace(g: Game): Built {
   ramp(k, rail);
   canopy(k);
   eastGate(k);
-  return { root: k.group(), solids: B.solids, floors: B.floors };
+  return { root: k.group(), solids: B.solids, floors: B.floors, update: () => k.thin(g.player.x, g.player.z, 40) };
 }
 
 /** Gentle way up for wheels, along the mapped path. */
@@ -167,9 +167,13 @@ function carve({ make, cloth, trim, two, humps }: (typeof RIDES)[number]): Mount
   const lowest = o.pos.reduce((s, v, i) => (i % 3 === 1 && Math.abs(o.pos[i - 1] - pole) > 0.05 ? Math.min(s, v) : s), 1e9);
   return { model: o, seat: y0 + 0.08, pole, lift: 0.36 - lowest, half: q.half * size };
 }
-let mounts: Mount[] | null = null;
+/** The set as seen from the saddle, and with fewer sides as seen from the lawn. */
+const mounts: Mount[] = [], plain: Model[] = [];
 /** Carve one animal of the set. False when all are done. */
-export function carveNext() { mounts ??= []; if (mounts.length >= RIDES.length) return false; mounts.push(carve(RIDES[mounts.length])); return true; }
+export function carveNext() {
+  if (mounts.length < RIDES.length) mounts.push(coarse(0.8, () => carve(RIDES[mounts.length]))); else if (plain.length < RIDES.length) plain.push(coarse(0.45, () => carve(RIDES[plain.length])).model); else return false;
+  return true;
+}
 
 interface Seat { ride: number; r: number; /** Angle on the turntable. */ a: number; phase: number }
 const SEATS: Seat[] = [...Array.from({ length: 12 }, (_, i): Seat => ({ ride: [0, 6, 2, 4, 1, 7, 8, 3, 6, 0, 5, 2][i], r: 5.55, a: (i / 12) * TAU, phase: (i % 3) / 3 })), ...Array.from({ length: 7 }, (_, i): Seat => ({ ride: [7, 1, 6, 8, 5, 4, 3][i], r: 3.45, a: ((i + 0.5) / 7) * TAU, phase: ((i + 1) % 2) / 2 }))];
@@ -198,7 +202,7 @@ export class Ride {
 
   constructor(private g: Game) {
     while (carveNext());
-    this.herd = new Herd(this.S.map((s) => mounts![s.ride].model), [CX, 9.4, CZ], 8.5);
+    this.herd = new Herd(this.S.map((s) => mounts[s.ride].model), [CX, 9.4, CZ], 8.5, this.S.map((s) => plain[s.ride]));
     this.herd.mesh.castShadow = false;
     this.rotor = this.table();
     const B = new Builder(CX, 0, CZ), root = new THREE.Group();
@@ -242,12 +246,13 @@ export class Ride {
   /** Put every animal where the turntable has carried it. */
   private place() {
     this.rotor.rotation.y = this.angle;
-    this.S.forEach((s, i) => { const b = this.herd.beasts[i], m = mounts![s.ride], a = s.a + this.angle, [x, z] = at(a, s.r), h = a + Math.PI / 2; b.x = x - Math.cos(h) * m.pole; b.z = z + Math.sin(h) * m.pole; b.a = h; b.y = FLOOR + m.lift + this.bob(s); });
+    this.S.forEach((s, i) => { const b = this.herd.beasts[i], m = mounts[s.ride], a = s.a + this.angle, [x, z] = at(a, s.r), h = a + Math.PI / 2; b.x = x - Math.cos(h) * m.pole; b.z = z + Math.sin(h) * m.pole; b.a = h; b.y = FLOOR + m.lift + this.bob(s); });
     this.herd.sync();
   }
 
   private update(dt: number) {
-    const { g } = this, P = g.player;
+    const { g } = this, P = g.player, far = Math.hypot(P.x - CX, P.z - CZ);
+    this.herd.plain = far > 30; this.herd.mesh.visible = far < 130;
     if (dt > 0 && (this.left > 0 || this.speed > 0)) {
       const top = TAU / (TURN - (UP + DOWN) / 2), stop = (top * DOWN) / 2, want = this.left > 0 ? (this.left < stop ? top * Math.sqrt(this.left / stop) : top) : 0;
       this.speed += Math.max(-(top / DOWN) * 1.6 * dt, Math.min((top / UP) * dt, want - this.speed));
@@ -281,7 +286,7 @@ export class Ride {
     const P = this.g.player;
     if (P.y < FLOOR - 0.4 || P.y > FLOOR + 1.3 || Math.hypot(P.x - CX, P.z - CZ) > R + 0.8) return;
     this.S.forEach((s, i) => {
-      const b = this.herd.beasts[i], m = mounts![s.ride], [x, z] = at(s.a + this.angle, s.r), ux = Math.cos(b.a), uz = -Math.sin(b.a), l = m.half * 0.72, dx = P.x - x, dz = P.z - z, t = Math.min(l, Math.max(-l, dx * ux + dz * uz)), ex = dx - ux * t, ez = dz - uz * t, d = Math.hypot(ex, ez), w = 0.24 + RADIUS;
+      const b = this.herd.beasts[i], m = mounts[s.ride], [x, z] = at(s.a + this.angle, s.r), ux = Math.cos(b.a), uz = -Math.sin(b.a), l = m.half * 0.72, dx = P.x - x, dz = P.z - z, t = Math.min(l, Math.max(-l, dx * ux + dz * uz)), ex = dx - ux * t, ez = dz - uz * t, d = Math.hypot(ex, ez), w = 0.24 + RADIUS;
       if (d >= w) return;
       const nx = d > 1e-3 ? ex / d : -uz, nz = d > 1e-3 ? ez / d : ux;
       P.x += nx * (w - d); P.z += nz * (w - d);
@@ -293,7 +298,7 @@ export class Ride {
   private pose: Pose = { hip: [0, HIP, 0], lean: 0.06, hands: [[0.3, 1, 0.06], [0.3, 1, -0.06]], feet: [[0.12, 0.3, 0.26], [0.12, 0.3, -0.26]], toe: [0.1, 0.1] };
 
   private mount(i: number) {
-    const { g } = this, s = this.S[i], m = mounts![s.ride], P = g.player;
+    const { g } = this, s = this.S[i], m = mounts[s.ride], P = g.player;
     this.on = i; this.left = TAU; this.beat = 0;
     audio.play('mount');
     const y = m.seat, x = m.pole - 0.24;
@@ -306,7 +311,7 @@ export class Ride {
 
   /** Keep the player in the saddle. Their eyes are beside the pole. */
   private sit() {
-    const b = this.herd.beasts[this.on], m = mounts![this.S[this.on].ride], P = this.g.player, x = m.pole - 0.24, z = 0.1, c = Math.cos(b.a), s = Math.sin(b.a);
+    const b = this.herd.beasts[this.on], m = mounts[this.S[this.on].ride], P = this.g.player, x = m.pole - 0.24, z = 0.1, c = Math.cos(b.a), s = Math.sin(b.a);
     P.x = b.x + x * c + z * s; P.z = b.z - x * s + z * c; P.y = b.y + m.seat + 0.09 - HIP; P.eyeY = P.y + EYE; P.vx = P.vy = P.vz = 0; P.grounded = true;
   }
 

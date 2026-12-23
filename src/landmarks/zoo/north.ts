@@ -25,7 +25,7 @@ export function africa(z: Zone) {
 
   // Giraffes and zebras share the savanna. Ponds keep them off the railings on two sides.
   const gf = PENS.giraffe.fence[0] as P2[], savanna = z.yard('giraffe');
-  k.fence(part(gf, 0, 4), { style: 'rail' }); k.fence(part(gf, 4, 11), { style: 'mesh', h: 2.5 }); k.fence(part(gf, 11, 15), { style: 'rail' }); k.fence(part(gf, 15, gf.length - 1), { style: 'mesh', h: 2.5 });
+  k.fence(part(gf, 0, 5), { style: 'rail' }); k.fence(part(gf, 5, 12), { style: 'mesh', h: 2.5 }); k.fence(part(gf, 12, 16), { style: 'rail' }); k.fence(part(gf, 16, gf.length - 1), { style: 'mesh', h: 2.5 });
   for (const w of [WATER.giraffeS, WATER.giraffeN] as P2[][]) { k.pool(w, k.crest(w) + 0.03, 1.5); savanna.holes.push(F(w)); }
   k.patch(1346, -386, 6, 4.5); k.patch(1352, -374, 7, 3.4, 0xa88a63, 0.5); k.patch(1333, -382, 4.5, 6);
   savanna.avoid.push(k.rack(1346, -386, 3.7), k.rack(1334, -380, 3.7), k.rock(1361.5, -379, 1.8, 1.4, 1.2), k.rock(1359.5, -376.5, 1.1, 0.9, 0.6), k.rock(1351, -398.5, 1.3, 1, 0.7), k.snag(1357.5, -390, 5.2), k.snag(1329, -386, 4.4));
@@ -39,7 +39,7 @@ export function africa(z: Zone) {
   const L = 6.92, shore: P2[] = [[1345.15, -443], [1348.3, -443.1], [1351.2, -443.9], [1353.4, -445.8], [1354.1, -447.4], [1354, -449.7], [1360.3, -453.4], [1361.9, -451.4], [1364.6, -450.6], [1364.6, -437], [1361.5, -433.6], [1357.5, -433], [1357, -431.7], [1352.6, -434.8], [1349.6, -435.6], [1345.15, -435.3]], ice = z.yard('polar');
   k.flat(shore, L, 0x3f93a5, M.POOL).flat(shore, L - 0.04, 0xa6dbe0, M.POOL, false);
   for (const [x, w] of [[1345.5, 0], [1347.6, 0], [1350.2, 0]]) k.deep.quad(k.p(x, 4.2, -435 + w), k.p(x, 4.2, -443.8 - w), k.p(x, L - 0.05, -443.8 - w), k.p(x, L - 0.05, -435 + w), 0xffffff);
-  k.cliff([[1345.3, -434.9], [1349.6, -435.1], [1352.6, -434.2], [1356.8, -431]], 7.5, 1.2);
+  k.cliff([[1345.3, -434.9], [1349.6, -435.1], [1352.6, -434.2], [1356.6, -431.5], [1359.4, -432.9], [1362, -432.3]], 7.5, 1.2);
   k.cliff([[1345.4, -443.6], [1348.2, -443.9], [1351, -444.6], [1353, -446.6], [1353.2, -449.8]], 8.5, 1.1, { foot: 6.6 });
   k.shelter(HOUSES.polar as P2[], { top: 7.95, glass: [2], boards: [3] });
   ice.pools.push({ ring: F(shore), y: L });
@@ -53,7 +53,7 @@ export function africa(z: Zone) {
   const cove = z.yard('penguin'), basin = WATER.penguin as P2[], pl = PENS.penguin.fence[0] as P2[];
   k.pool(basin, k.crest(basin) + 0.05, 0.9, 0x4aa3b5, [1]); cove.holes.push(F(basin));
   k.shelter(HOUSES.penguin as P2[], { h: 2.7, glass: [4], boards: [5, 6, 7] });
-  k.fence(part(pl, 0, 6), { style: 'glass', h: 1.5 }); k.fence([[1380.1, -350], ...part(pl, 8, pl.length - 1)], { style: 'glass', h: 1.5 });
+  k.fence(part(pl, 0, 7), { style: 'glass', h: 1.5 }); k.fence([[1380.1, -350], ...part(pl, 9, pl.length - 1)], { style: 'glass', h: 1.5 });
   cove.avoid.push(k.rock(1378.2, -359.6, 1.2, 0.9, 0.9), k.rock(1380.6, -353.4, 0.9, 0.7, 0.6), k.rock(1373.6, -365, 0.8, 0.6, 0.6));
   k.board(1384.6, -354.4, 1, -0.2, 'penguin').board(1372.4, -344.2, -0.6, 0.5, 'penguin');
   z.meet(cove, { penguin: 6 }, [pl], LET_OUT.penguin);
@@ -63,7 +63,7 @@ export function africa(z: Zone) {
 export function forest(z: Zone) {
   const k = z.kit, y = z.yard('macaque');
   k.fence(PENS.macaque.fence[0] as P2[], { style: 'mesh', h: 3.2 }); k.fence(PENS.macaque.fence[2] as P2[], { style: 'mesh', h: 3.2 });
-  k.fence([[1294.4, -227.9], [1296.7, -230.6], [1300.7, -227.5]], { style: 'mesh', h: 3.2 }); k.fence([[1311.9, -239.6], [1305.8, -246.2]], { style: 'glass', h: 2.6 }); k.fence([[1305.4, -263.3], [1303.4, -264.4]], { style: 'mesh', h: 3.2 });
+  k.fence([[1293.7, -227], [1296.7, -230.6], [1300.7, -227.5]], { style: 'mesh', h: 3.2 }); k.fence([[1311.9, -239.6], [1305.8, -246.2]], { style: 'glass', h: 2.6 }); k.fence([[1305.4, -263.3], [1303.4, -264.4]], { style: 'mesh', h: 3.2 });
   k.shelter(HOUSES.macaqueE as P2[], { h: 3, glass: [0] }); k.shelter(HOUSES.macaqueS as P2[], { h: 3, glass: [3] });
   const spring: P2[] = [[1297.6, -255.8], [1299.8, -256.6], [1302, -255.4], [1302.4, -253.2], [1301, -251.4], [1298.6, -251.2], [1297, -253]], at = k.crest(spring) + 0.06;
   k.pool(spring, at, 0.95, 0x5fa3a0); y.holes.push(F(spring));
@@ -78,7 +78,7 @@ export function forest(z: Zone) {
   z.each.push((dt, d) => { if (d > 45 || (puff -= dt) > 0) return; puff = z.cold ? 0.35 : 1.6; z.g.fx.add(1299.8 + (Math.random() - 0.5) * 3, at + 0.1, -253.8 + (Math.random() - 0.5) * 3, 0.1, 0.35, 0.05, 3.2, 0.5, 0xf4f6f6, z.cold ? 0.2 : 0.08, 0.35, -0.04); });
 
   const df = PENS.dog.fence[0] as P2[], dogs = z.yard('dog');
-  k.fence(part(df, 0, 3), { style: 'mesh', h: 2.6 }); k.fence(part(df, 4, 12), { style: 'glass', h: 2 }); k.fence(part(df, 12, df.length - 1), { style: 'mesh', h: 2.6 });
+  k.fence(part(df, 0, 4), { style: 'mesh', h: 2.6 }); k.fence(part(df, 5, 13), { style: 'glass', h: 2 }); k.fence(part(df, 13, df.length - 1), { style: 'mesh', h: 2.6 });
   k.shelter(HOUSES.dog as P2[], { h: 2.9, glass: [2] });
   k.patch(1333, -272, 6, 4, 0xb08f62); k.patch(1336, -281, 4.4, 3.2, 0xb08f62);
   for (const [x, w, h] of [[1339, -274.6, 1.5], [1328.4, -283.6, 1.2]]) { const g = k.y(x, w); k.S.tube([k.p(x, g - 0.2, w), k.p(x + 0.1, g + h * 0.5, w), k.p(x + 0.06, g + h, w)], [0.55, 0.38, 0.06], 7, 0x9c6b42, M.ROCK); k.B.post(x - k.x0, w - k.z0, 0.5, g - 0.3, g + h); dogs.avoid.push({ x, z: w, r: 0.6 }); }

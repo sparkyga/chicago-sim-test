@@ -1,13 +1,14 @@
 import { audio } from '../core/audio';
 import { chicagoHour } from '../core/clock';
 import type { Game } from '../game/game';
+import type { Built } from '../game/sites';
 import { RADIUS } from '../player/player';
 import { U } from '../render/materials';
 import { WEAR } from '../render/people';
 import { inRing } from '../world/collision';
 import { barns } from './zoo/barns';
 import { CAROUSEL, carveNext, Ride, terrace } from './zoo/carousel';
-import { body, kindOf, LOOKS, out, type KindId } from './zoo/kinds';
+import { body, far, kindOf, LOOKS, out, type KindId } from './zoo/kinds';
 import { Guests } from './zoo/guests';
 import type { Env, P2 } from './zoo/life';
 import { Lights } from './zoo/lights';
@@ -43,7 +44,9 @@ class Zoo {
     const spot = ([x, z]: P2, r: number): P2[] => [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]];
     for (const p of FELLED) g.world.clearing(spot(p, 0.4), { furniture: false, cars: false });
     for (const p of HIDDEN) g.world.clearing(spot(p, 2.5), { trees: false, furniture: false, cars: false, buildings: true });
-    for (const p of ZONES) g.sites.add({ id: `zoo-${p.id}`, x: p.x, z: p.z, r: p.r, build: () => {
+    // A place waits until all the ground it stands on has loaded, or its fences would be at the wrong height.
+    const once = (id: string, x: number, z: number, r: number, make: () => Built) => (): Built => (g.world.isReady(x, z, r) ? make() : { update: () => { if (g.world.isReady(x, z, r)) g.sites.drop(id); } });
+    for (const p of ZONES) g.sites.add({ id: `zoo-${p.id}`, x: p.x, z: p.z, r: p.r, build: once(`zoo-${p.id}`, p.x, p.z, p.r * 0.85, () => {
       const z = new Zone(g, p.x, p.z);
       p.make(z);
       const b = z.done(p.reach, this.env), drop = b.dispose;
@@ -51,9 +54,9 @@ class Zoo {
       z.greet = (m, kind) => { const n = this.nearest(m, kind); if (n) { n[0].greet(this.env); this.met(kind); } };
       this.roster(true);
       return { ...b, dispose: () => { this.zones.delete(p.id); drop?.(); } };
-    } });
+    }) });
     g.sites.add({ id: 'zoo-lionhouse', x: 1382.4, z: -150.6, r: 'chunk', build: () => lionhouse(g) }, { id: 'zoo-hall', x: 1382, z: -158, r: 78, build: () => greathall(g) });
-    g.sites.add({ id: 'zoo-terrace', x: CAROUSEL.x, z: CAROUSEL.z, r: 'chunk', build: () => terrace(g) }, { id: 'zoo-barns', x: 1364, z: 312, r: 'chunk', build: () => barns(g) }, { id: 'zoo-ride', x: CAROUSEL.x, z: CAROUSEL.z, r: 95, build: () => new Ride(g).built });
+    g.sites.add({ id: 'zoo-terrace', x: CAROUSEL.x, z: CAROUSEL.z, r: 'chunk', build: once('zoo-terrace', CAROUSEL.x, CAROUSEL.z, 40, () => terrace(g)) }, { id: 'zoo-barns', x: 1364, z: 312, r: 'chunk', build: once('zoo-barns', 1364, 312, 85, () => barns(g)) }, { id: 'zoo-ride', x: CAROUSEL.x, z: CAROUSEL.z, r: 95, build: () => new Ride(g).built });
     this.lights = new Lights(g);
     this.guests = new Guests(g, (x, z) => this.sight(x, z));
     staff(g);
@@ -68,7 +71,7 @@ class Zoo {
     let arrived = false;
     if (g.settled) { arrived = !(Math.hypot(P.x - this.at[0], P.z - this.at[1]) < 20); if (arrived && g.garage.walking) for (const c of CLOSED) if (inRing(c.ring, P.x, P.z)) { g.arrive(...c.out); break; } this.at = [P.x, P.z]; }
     // Make the bodies ahead of time, one per frame.
-    if (this.made <= LOOKS.length && g.settled) { if (this.made < LOOKS.length) { const [id, i] = LOOKS[this.made++]; body(id, i); } else if (!carveNext()) this.made++; }
+    if (this.made < 1e9 && g.settled) { const n = LOOKS.length; if (this.made < n * 2) { const [id, i] = LOOKS[Math.floor(this.made / 2)]; if (this.made++ % 2) far(id, i); else body(id, i); } else if (!carveNext()) this.made = 1e9; }
     if (dt <= 0) return;
     this.now += dt;
     const v = Math.hypot(P.vx, P.vz);

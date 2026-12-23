@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { lambert, U } from '../../render/materials';
+import { lambert } from '../../render/materials';
 
 export type V3 = [number, number, number];
 
@@ -38,14 +38,20 @@ const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 /** Blend two hex colours. */
 export const shade = (a: number, b: number, k: number) => { const t = Math.min(1, Math.max(0, k)); return [16, 8, 0].reduce((o, s) => o | (Math.round(mix((a >> s) & 255, (b >> s) & 255, t)) << s), 0); };
 
+/** Share of the full number of sides that new models get. */
+let detail = 1;
+/** Build something with fewer sides, for looking at from afar. Its joints stay the same. */
+export function coarse<T>(k: number, make: () => T): T { const was = detail; detail = k; try { return make(); } finally { detail = was; } }
+
 /** One kind of animal: its skin in the resting pose and the joints that move it. +x forward, +y up, +z right, in metres. */
 export class Model {
   readonly pos: number[] = []; readonly nrm: number[] = []; readonly col: number[] = []; readonly rig: number[] = []; readonly mark: number[] = []; readonly idx: number[] = [];
   readonly joints: Joint[] = [];
   readonly id: Record<string, number> = {};
 
-  /** `fine` scales the number of sides: 1 is close-up quality. */
-  constructor(readonly fine = 1) { this.joint('root', '', 0, 0, 0); }
+  /** Scales the number of sides: 1 is close-up quality. */
+  readonly fine: number;
+  constructor(fine = 1) { this.fine = fine * detail; this.joint('root', '', 0, 0, 0); }
 
   get v() { return this.pos.length / 3; }
   get triangles() { return this.idx.length / 3; }
@@ -322,6 +328,33 @@ function material(joints: THREE.DataTexture) {
   return { mat, depth };
 }
 
+/** All skins in one geometry. `first` is the place of each animal's joints in the texture. */
+function skins(models: Model[], first: number[], centre: V3, reach: number) {
+  let v = 0, i = 0;
+  for (const m of models) { v += m.v; i += m.idx.length; }
+  const pos = new Float32Array(v * 3), nrm = new Int8Array(v * 4), col = new Uint8Array(v * 4), rig = new Uint16Array(v * 4), mark = new Float32Array(v * 2), idx = v > 65535 ? new Uint32Array(i) : new Uint16Array(i);
+  let ov = 0, oi = 0;
+  models.forEach((m, who) => {
+    const f = first[who];
+    pos.set(m.pos, ov * 3); col.set(m.col, ov * 4); mark.set(m.mark, ov * 2);
+    for (let k = 0; k < m.v; k++) {
+      for (let e = 0; e < 3; e++) nrm[(ov + k) * 4 + e] = m.nrm[k * 3 + e] * 127;
+      rig[(ov + k) * 4] = f + m.rig[k * 3]; rig[(ov + k) * 4 + 1] = f + m.rig[k * 3 + 1]; rig[(ov + k) * 4 + 2] = Math.round(m.rig[k * 3 + 2] * 1000); rig[(ov + k) * 4 + 3] = who;
+    }
+    for (let k = 0; k < m.idx.length; k++) idx[oi + k] = ov + m.idx[k];
+    ov += m.v; oi += m.idx.length;
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(nrm, 4, true));
+  g.setAttribute('pcol', new THREE.BufferAttribute(col, 4, true));
+  g.setAttribute('rig', new THREE.BufferAttribute(rig, 4));
+  g.setAttribute('mark', new THREE.BufferAttribute(mark, 2));
+  g.setIndex(new THREE.BufferAttribute(idx, 1));
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(...centre), reach);
+  return g;
+}
+
 /** Animals drawn together in one call. Their joints live in a small texture. */
 export class Herd {
   readonly beasts: Beast[] = [];
@@ -330,31 +363,15 @@ export class Herd {
   private data: Float32Array;
   private tex: THREE.DataTexture;
   private depth: THREE.Material;
+  private skin: [THREE.BufferGeometry, THREE.BufferGeometry | null];
 
-  constructor(models: Model[], centre: V3, reach: number) {
-    let v = 0, i = 0, j = 0;
-    for (const m of models) { v += m.v; i += m.idx.length; this.beasts.push(new Beast(m, j)); j += m.joints.length; }
-    const pos = new Float32Array(v * 3), nrm = new Int8Array(v * 4), col = new Uint8Array(v * 4), rig = new Uint16Array(v * 4), mark = new Float32Array(v * 2), idx = v > 65535 ? new Uint32Array(i) : new Uint16Array(i);
-    let ov = 0, oi = 0;
-    models.forEach((m, who) => {
-      const f = this.beasts[who].first;
-      pos.set(m.pos, ov * 3); col.set(m.col, ov * 4); mark.set(m.mark, ov * 2);
-      for (let k = 0; k < m.v; k++) {
-        for (let e = 0; e < 3; e++) nrm[(ov + k) * 4 + e] = m.nrm[k * 3 + e] * 127;
-        rig[(ov + k) * 4] = f + m.rig[k * 3]; rig[(ov + k) * 4 + 1] = f + m.rig[k * 3 + 1]; rig[(ov + k) * 4 + 2] = Math.round(m.rig[k * 3 + 2] * 1000); rig[(ov + k) * 4 + 3] = who;
-      }
-      for (let k = 0; k < m.idx.length; k++) idx[oi + k] = ov + m.idx[k];
-      ov += m.v; oi += m.idx.length;
-    });
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(nrm, 4, true));
-    g.setAttribute('pcol', new THREE.BufferAttribute(col, 4, true));
-    g.setAttribute('rig', new THREE.BufferAttribute(rig, 4));
-    g.setAttribute('mark', new THREE.BufferAttribute(mark, 2));
-    g.setIndex(new THREE.BufferAttribute(idx, 1));
-    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(...centre), reach);
-    this.triangles = i / 3;
+  /** `far` are the same models with fewer sides. */
+  constructor(models: Model[], centre: V3, reach: number, far?: Model[]) {
+    const first: number[] = [];
+    let j = 0;
+    for (const m of models) { this.beasts.push(new Beast(m, j)); first.push(j); j += m.joints.length; }
+    this.skin = [skins(models, first, centre, reach), far ? skins(far, first, centre, reach) : null];
+    this.triangles = this.skin[0].index!.count / 3;
     const rows = Math.max(1, Math.ceil(j / PER));
     this.data = new Float32Array(PER * 3 * rows * 4);
     this.tex = new THREE.DataTexture(this.data, PER * 3, rows, THREE.RGBAFormat, THREE.FloatType);
@@ -362,14 +379,16 @@ export class Herd {
     this.tex.generateMipmaps = false;
     const { mat, depth } = material(this.tex);
     this.depth = depth;
-    this.mesh = new THREE.Mesh(g, mat);
+    this.mesh = new THREE.Mesh(this.skin[0], mat);
     this.mesh.customDepthMaterial = depth;
     this.mesh.castShadow = this.mesh.receiveShadow = true;
-    void U;
   }
+
+  /** Fewer sides while everyone is far away. */
+  set plain(on: boolean) { const g = this.skin[on && this.skin[1] ? 1 : 0]!; if (this.mesh.geometry !== g) this.mesh.geometry = g; }
 
   /** Send every joint to the graphics card. Once per frame, after the animals have moved. */
   sync() { for (const b of this.beasts) b.write(this.data); this.tex.needsUpdate = true; }
 
-  dispose() { this.tex.dispose(); this.depth.dispose(); }
+  dispose() { this.tex.dispose(); this.depth.dispose(); for (const g of this.skin) g?.dispose(); }
 }
