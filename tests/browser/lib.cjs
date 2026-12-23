@@ -6,6 +6,8 @@ const { execFileSync } = require('child_process');
 
 /** Same light, weather and season in every run, whatever it is like in Chicago right now. */
 const FIXED = { time: 'noon', weather: 'clear', season: 'summer', auto: false };
+/** People, cars and animals turn up by chance, and the first look at an animal gives XP. Only the suites about them have them. */
+FIXED.life = /^(animals|batting|courts|tennis|trains|wrigley)/.test(require('path').basename(process.argv[1] ?? '')) ? 1 : 0;
 
 /** Several worktrees tested at once would fight over the processor. If .git/sim-slots exists,
  *  only as many browsers run at a time as the file `max` in it says. SIM_NOWAIT=1 skips the queue. */
