@@ -338,9 +338,10 @@ export class Kit {
   group(dark = 26, ...extra: THREE.Object3D[]) {
     const G = new THREE.Group();
     if (this.S.v) {
-      const m = zooMesh(this.S, this.prints, this.g.input.touch), p = m.geometry.getAttribute('position').array, b = this.box;
-      b[0] = b[2] = 1e9; b[1] = b[3] = -1e9;
-      for (let i = 0; i < p.length; i += 3) { b[0] = Math.min(b[0], p[i] + this.x0); b[1] = Math.max(b[1], p[i] + this.x0); b[2] = Math.min(b[2], p[i + 2] + this.z0); b[3] = Math.max(b[3], p[i + 2] + this.z0); }
+      const m = zooMesh(this.S, this.prints, this.g.input.touch);
+      m.geometry.computeBoundingBox();
+      const { min, max } = m.geometry.boundingBox!;
+      this.box.splice(0, 4, min.x + this.x0, max.x + this.x0, min.z + this.z0, max.z + this.z0);
       m.customDepthMaterial = shade(); G.add(m);
       this.shadow = new NearShadow(m, dark);
     }

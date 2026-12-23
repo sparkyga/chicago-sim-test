@@ -32,7 +32,7 @@ class Zoo {
   readonly zones = new Map<string, Zone>();
   readonly env: Env = { x: 0, y: 0, z: 0, still: 0, night: false, near: (x, z, r) => audio.near(x, z, r) };
   private cold = false;
-  private made = 0;
+  private made = 0; private frames = 0;
   private clock = 0;
   private told = new Map<Meeting, number>();
   private now = 0;
@@ -72,8 +72,8 @@ class Zoo {
     this.near = true;
     let arrived = false;
     if (g.settled) { arrived = !(Math.hypot(P.x - this.at[0], P.z - this.at[1]) < 20); if (arrived && g.garage.walking) for (const c of CLOSED) if (inRing(c.ring, P.x, P.z)) { g.arrive(...c.out); break; } this.at = [P.x, P.z]; }
-    // Make the bodies ahead of time: one per frame, or as many as fit while a teleport is loading.
-    for (const t0 = performance.now(), n = LOOKS.length; this.made < 1e9;) {
+    // Make the bodies ahead of time: one every third frame, or as many as fit while a teleport is loading.
+    if (this.made < 1e9 && !(g.settled && ++this.frames % 3)) for (const t0 = performance.now(), n = LOOKS.length; this.made < 1e9;) {
       if (this.made < n * 2) { const [id, i] = LOOKS[Math.floor(this.made / 2)]; if (this.made++ % 2) far(id, i); else body(id, i); } else if (!carveNext()) this.made = 1e9;
       if (g.settled || performance.now() - t0 > 9) break;
     }
