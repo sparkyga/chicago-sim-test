@@ -31,7 +31,8 @@ export class Hud {
   private ride = el('div', 'ride');
   private rideName = el('b'); private rideSpeed = el('span', 'num'); private rideAlt = el('span', 'num alt'); private rideKeys = el('div', 'keysline'); private rideNote = el('div', 'ridenote');
   private arrive = el('div', 'arrive');
-  private arriveQ: { big: string; small: string; xp: string; soft: boolean }[] = [];
+  private arriveQ: { big: string; small: string; xp: string; soft: boolean; here: boolean }[] = [];
+  private arriveHere = false;
   private arriveT = 0;
   private fixed = el('div', 'note');
   private aim = el('div', 'dot');
@@ -193,8 +194,12 @@ export class Hud {
     [...this.taskPips.querySelectorAll('i')].forEach((e, i) => { e.style.setProperty('--p', String(i < t.i ? 1 : i === t.i ? t.p : 0)); });
   }
 
-  /** Title card for a place. Several in a row wait their turn. A soft card is shorter and is dropped when others wait. */
-  announce(big: string, small: string, xp = '', soft = false) { if (this.arriveQ.length < 4 && !(soft && (this.arriveQ.length || this.arriveT > 0))) this.arriveQ.push({ big, small, xp, soft }); }
+  /** Title card for a place. Several in a row wait their turn. A soft card is shorter and is dropped when others wait.
+   *  `here` marks a card about where the player is right now. */
+  announce(big: string, small: string, xp = '', soft = false, here = false) { if (this.arriveQ.length < 4 && !(soft && (this.arriveQ.length || this.arriveT > 0))) this.arriveQ.push({ big, small, xp, soft, here }); }
+
+  /** The player is suddenly elsewhere: cards about the last place are out of date. */
+  moved() { this.arriveQ = this.arriveQ.filter((q) => !q.here); if (this.arriveHere) this.arriveT = Math.min(this.arriveT, 0.35); }
 
   tick(dt: number) {
     if (this.arriveT > 0) { this.arriveT -= dt; if (this.arriveT < 0.35) this.arrive.classList.add('out'); if (this.arriveT <= 0) show(this.arrive, false); return; }
@@ -203,6 +208,7 @@ export class Hud {
     this.arrive.replaceChildren(el('strong', '', q.big), el('span', '', q.small), q.xp ? el('em', '', q.xp) : '');
     this.arrive.classList.remove('out');
     this.arrive.classList.toggle('soft', q.soft);
+    this.arriveHere = q.here;
     show(this.arrive, true);
     this.arriveT = this.arriveQ.length ? 2.6 : q.soft ? 2.4 : 4;
   }

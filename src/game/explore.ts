@@ -30,7 +30,7 @@ export class Explore {
   }
 
   /** Forget the current area, so arriving somewhere by teleport announces it. */
-  reset() { this.area = this.maybe = ''; this.place = null; this.street = -1; this.wait = 0; this.since = 9; }
+  reset() { this.hud.moved(); this.area = this.maybe = ''; this.place = null; this.street = -1; this.wait = 0; this.since = 9; }
 
   /** With `hold` the signs follow along, but nothing counts as visited yet. */
   update(dt: number, x: number, y: number, z: number, speed: number, hold = false) {
@@ -54,12 +54,12 @@ export class Explore {
         d.hoods.push(a);
         this.store.touch();
         const n = this.atlas.hoods.filter((h) => d.hoods.includes(h.name)).length;
-        this.hud.announce(a, hood ? `New neighborhood, ${n} of ${this.atlas.hoods.length}` : 'New area', `+${HOOD_XP} XP`);
+        this.hud.announce(a, hood ? `New neighborhood, ${n} of ${this.atlas.hoods.length}` : 'New area', `+${HOOD_XP} XP`, false, true);
         audio.play('chime');
         this.progress.gain(HOOD_XP);
         this.said.set(a, this.now);
       } else if (!fresh && speed < 30 && this.now - (this.said.get(a) ?? -1e9) > 150) {
-        this.hud.announce(a, hood ? 'Neighborhood' : '', '', true);
+        this.hud.announce(a, hood ? 'Neighborhood' : '', '', true, true);
         this.said.set(a, this.now);
       }
     }
@@ -74,12 +74,12 @@ export class Explore {
         d.places.push(best.id);
         this.store.touch();
         const xp = best.big ? BIG_XP : PLACE_XP;
-        this.hud.announce(best.n, best.b, `+${xp} XP`);
+        this.hud.announce(best.n, best.b, `+${xp} XP`, false, true);
         audio.play('found');
         this.progress.gain(xp);
         this.said.set(best.id, this.now);
       } else if (best.big && speed < 30 && this.now - (this.said.get(best.id) ?? -1e9) > 300) {
-        this.hud.announce(best.n, best.b, '', true);
+        this.hud.announce(best.n, best.b, '', true, true);
         this.said.set(best.id, this.now);
       }
       for (const f of this.onPlace) f(best, first);
