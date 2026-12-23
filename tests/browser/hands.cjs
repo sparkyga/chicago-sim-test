@@ -18,7 +18,8 @@ const { bot } = require('../tools/bot.cjs');
     // Ring run: the box in the middle puts the jetpack on, Stop ends the run.
     await run(async () => { await sim.teleport(1475.5, 270.6, 0); sim.advance(0.4); });
     let ok = await tap('.prompt'), r = await run(() => { const id = sim.garage.def?.id; fly([[1484, 9, 300]], { max: 8 }); return import('/src/landmarks/jobs/rings.ts').then((m) => { fly(m.RINGS.slice(0, 2), { max: 30 }); return { id, job: job(), keys: document.querySelector('.job small').hidden, box: document.querySelector('.job').getBoundingClientRect().toJSON(), w: innerWidth }; }); });
-    const stop = await at('.job button'), did = await tap('.job button');
+    // With the other thumb resting on the screen, as it does while steering.
+    await down(1, [60, r.w > 500 ? 300 : 560]); const stop = await at('.job button'), did = await tap('.job button'); await up(1);
     const end = await run(() => ({ job: job(), s: said(), fly: sim.garage.riding }));
     t.ok(ok && r.id === 'jetpack' && /of 11/.test(r.job ?? '') && r.keys && r.box.left >= 0 && r.box.right <= r.w + 0.5, `a tap on the box starts the ring run, and its line fits the screen (${r.job})`);
     t.ok(did && stop[3] >= 40 && end.job === null && /stopped/.test(end.s) && end.fly, `Stop is a button here, ${stop?.slice(2).map(Math.round).join('x')}, and only ends the run`);
