@@ -83,6 +83,8 @@ async function boot() {
       if (!down.size) return;
       if (menu.isOpen) { if (any(1, 8, 9, 12, 13, 14)) { menu.close(); input.clear(); } return; }
       if (any(9)) { if (started) menu.open('help'); return; }
+      // B stops a timed run or turns a question down. In the air it comes down, and in the tutorial it would skip too easily.
+      if (any(1) && (!Q.root.hidden || !(game.tutorial.running || ['pack', 'air'].includes(game.garage.def?.kind ?? '')))) hud.skip();
       if (Q.root.hidden) return;
       if (any(12, 14)) Q.step(-1); else if (any(13, 15)) Q.step(1); else if (any(0)) Q.take(); else return;
       input.clear(); // not the garage, the journal or a jump

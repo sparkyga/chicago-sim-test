@@ -110,7 +110,8 @@ export class Hud {
     setTimeout(() => n.remove(), seconds * 1000 + 300);
   }
 
-  private skip = () => {};
+  /** What Backspace does: skip, stop, never mind. */
+  skip = () => {};
   /** On phones the prompt itself is the button. */
   tappable(input: Input) {
     let code = '';
@@ -119,7 +120,7 @@ export class Hud {
     this.prompt.addEventListener('pointerup', off); this.prompt.addEventListener('pointercancel', off);
     this.prompt.addEventListener('contextmenu', (e) => e.preventDefault());
     noClick(this.prompt);
-    this.skip = () => { input.set('Backspace', true); setTimeout(() => input.set('Backspace', false), 60); };
+    this.skip = () => { input.set('Backspace', false); input.set('Backspace', true); setTimeout(() => input.set('Backspace', false), 60); };
   }
 
   setPrompt(o: Offer | null, progress: number) {

@@ -58,10 +58,17 @@ const { bot } = require('../tools/bot.cjs');
       sim.garage.forget(); await sim.teleport(1294, -2402.5, 0); sim.advance(0.3); press(2); sim.advance(0.2); res.boat = sim.garage.def?.id;
       pad.axes[1] = -1; for (let i = 0; i < 240 && !/of 10/.test(job() ?? ''); i++) { const B = sim.garage.current, a = Math.atan2(P.x - 1388, P.z + 2437); let e = (a - B.yaw) % 6.2832; if (e > Math.PI) e -= 6.2832; if (e < -Math.PI) e += 6.2832; pad.axes[0] = P.x < 1384 ? Math.max(-1, Math.min(1, -e * 3)) : 0; sim.advance(0.05); }
       res.slalom = job(); pad.axes[0] = pad.axes[1] = 0; press(2); sim.advance(8); res.off = job();
+      // B stops a run on foot, and turns a question down.
+      sim.garage.forget(); const { TRAIL } = await import('/src/landmarks/jobs/trail.ts'), way = (s) => { const [x, y, z] = [TRAIL.at(s)[0], TRAIL.at(s)[2], TRAIL.at(s)[1]]; return { x, y, z }; }, from = way(84);
+      await sim.teleport(from.x, from.z, 0); P.y = from.y; pad.axes[1] = -1;
+      for (let i = 0; i < 400 && !job(); i++) { const q = way(TRAIL.near(P.x, P.z).s + 5); P.yaw = Math.atan2(P.x - q.x, P.z - q.z); sim.advance(0.1); }
+      pad.axes[1] = 0; res.trail = job(); press(1); res.stopped = job();
+      sim.game.ask('Cook', 'What do you want?', ['A hot dog', 'Fries']).then((i) => { res.no = i; }); sim.advance(0.1); press(1); await new Promise((q) => setTimeout(q, 0));
       return res;
     });
     t.ok(r.id === 'jetpack' && /2 of 11/.test(r.job ?? '') && r.end[0] === null && /stopped/.test(r.end[1]), `gamepad: X puts the jetpack on, A and the sticks fly it through the first ring, X stops (${r.job})`);
     t.ok(r.boat === 'boat' && /1 of 10/.test(r.slalom ?? '') && r.off === null, `gamepad: the boat goes out through the gate, and getting off ends it (${r.slalom})`);
+    t.ok(r.trail && r.stopped === null && r.no === null, `gamepad: B stops a run on foot and turns a question down (${r.trail})`);
     all.push(...errs);
     await b.close();
   }
