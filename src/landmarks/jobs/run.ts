@@ -47,6 +47,10 @@ export class Runner {
   constructor(private g: Game) {
     this.root.append(this.name, this.time, this.left, this.turn, this.hint, this.keys, this.stopBtn, el('span', 'bar2', this.bar));
     this.root.hidden = true;
+    // While a thumb steers, a second finger gets no click on some phones. So the button listens for the finger itself.
+    const b = this.stopBtn;
+    b.addEventListener('pointerup', (e) => { const r = b.getBoundingClientRect(); if (e.pointerType === 'touch' && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) this.stop(true); });
+    b.addEventListener('touchend', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
     g.hud.mid.insertBefore(this.root, g.hud.mid.lastElementChild);
     g.each.push((dt) => this.update(dt));
   }

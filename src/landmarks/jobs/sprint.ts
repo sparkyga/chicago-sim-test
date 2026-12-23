@@ -16,6 +16,8 @@ const START = ROUTE.at(0), END = ROUTE.at(ROUTE.length), GO = ROUTE.dir(0.5), IN
 export function sprint(g: Game) {
   const W = g.world, R = runs(g);
   let board: ReturnType<typeof chalkboard> | null = null;
+  // Two mapped trees that stand on the edge of the pavement.
+  for (const [x, z] of [[2047.5, 1275.5], [2077.5, 990.5]]) W.clearing([[x - 0.7, z - 0.7], [x + 0.7, z - 0.7], [x + 0.7, z + 0.7], [x - 0.7, z + 0.7]], { furniture: false, cars: false });
 
   g.sites.add({ id: 'job-sprint-start', x: START[0], z: START[1], r: 160, build() {
     const y = W.surface(START[0], START[1]).y, B = new Builder(START[0], y, START[1]), h = (u: number, v: number) => W.surface(START[0] + u, START[1] + v).y - y;

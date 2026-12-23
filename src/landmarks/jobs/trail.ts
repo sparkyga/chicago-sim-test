@@ -13,8 +13,20 @@ const HEADS = [
   { id: 'east', x: -1534.4, z: 588.2, a: -1.2, to: 'WESTERN AVE', name: 'Western Avenue' },
 ];
 
+/** Where the trail runs over a street, in metres from the west. */
+const BRIDGES = [[0, 72], [220, 258], [264, 384], [404, 432], [610, 636], [814, 846], [916, 942], [1018, 1042], [1118, 1146], [1218, 1246], [1320, 1348], [1378, 1392], [1422, 1448], [1524, 1592]];
+/** Trees a little further off whose crowns still reach past the middle of the path. */
+const WIDE = [[-3077.5, 672.5], [-2783.5, 671.5], [-2772.5, 663.5], [-2730.5, 659.5], [-2473.5, 641.5], [-2463.5, 640.5], [-2294.5, 640.5], [-2160.5, 649.5], [-1925.5, 643.5], [-1750.5, 639.5]];
+
 export function trail(g: Game) {
   const W = g.world, R = runs(g);
+  // Some mapped trees stand on the pavement, some below a bridge with the trunk coming up through it, and some hang so far
+  // over that a rider would go through leaves for half the way.
+  for (let s = 0; s < L; s += 12) {
+    const [x, z] = TRAIL.at(s), [X, Z] = TRAIL.at(Math.min(L, s + 12.5)), l = Math.hypot(X - x, Z - z) || 1, w = BRIDGES.some(([a, b]) => s + 12 > a && s < b) ? 3.6 : 3, u = (-(Z - z) / l) * w, v = ((X - x) / l) * w;
+    W.clearing([[x + u, z + v], [X + u, Z + v], [X - u, Z - v], [x - u, z - v]], { furniture: false, cars: false });
+  }
+  for (const [x, z] of WIDE) W.clearing([[x - 0.7, z - 0.7], [x + 0.7, z - 0.7], [x + 0.7, z + 0.7], [x - 0.7, z + 0.7]], { furniture: false, cars: false });
   /** Asked for at the sign. Before the quest is done it starts by itself; after that only on request. */
   let wanted = false;
 

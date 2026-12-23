@@ -19,11 +19,14 @@ const { bot } = require('../tools/bot.cjs');
     res.land = [P.x, P.z, Math.hypot(P.x + 3081, P.z - 669.5)]; sim.advance(0.2);
     sim.garage.summon('bike');
     const up = await journey([[P.x, P.z], [-3070, 670.4], [-3024, 669.4], [-3018, 672]], { top: 9 }); res.up = [up.done, P.y]; res.quiet = job();
-    const f = await journey([[-3018, 672], ...EAST], { fast: true, until: () => quest('trail606') }); sim.advance(0.1);
-    return { ...res, f, done: quest('trail606'), best: sim.store.data.best.trail606, s: said(), job: job(), y: P.y };
+    // On the way, look for anything standing on the pavement.
+    const W = sim.world, posts = new Set(), look = () => { const v = Math.hypot(P.vx, P.vz) || 1, ux = P.vx / v, uz = P.vz / v; for (const k of [-0.8, 0, 0.8]) { const x = P.x + ux * 3 - uz * k, z = P.z + uz * 3 + ux * k; if (W.collision.resolve(x, z, P.y + 0.5, P.y + 1.6, 0.05, 0).hx) posts.add(`${x.toFixed(0)},${z.toFixed(0)}`); } return quest('trail606'); };
+    const f = await journey([[-3018, 672], ...EAST], { fast: true, until: look }); sim.advance(0.1);
+    return { ...res, posts: [...posts], f, done: quest('trail606'), best: sim.store.data.best.trail606, s: said(), job: job(), y: P.y };
   });
   t.ok(r.land[2] < 8 && r.up[0] && r.up[1] > 9 && r.quiet === null, `the marker leads to the foot of the ramp, and the ramp up to the trail (y ${r.up[1].toFixed(1)})`);
-  t.ok(r.done && r.best > 100 && r.best < 170 && r.job === null && !r.f.bumps, `The 606 can be ridden from Western Avenue to Walsh Park: ${r.best} s, never more than ${r.f.worst.toFixed(1)} m off the line (${r.s.split(' | ').pop()})`);
+  t.ok(r.done && r.best > 100 && r.best < 170 && r.job === null && !r.f.bumps, `The 606 can be ridden from Western Avenue to Walsh Park: ${r.best} s, never more than ${r.f.worst.toFixed(1)} m off the line${r.done ? '' : `, stopped at ${r.f.at}`} (${r.s.split(' | ').pop()})`);
+  t.ok(!r.posts.length, `nothing stands on its pavement${r.posts.length ? `: ${r.posts.slice(0, 8).join('; ')}` : ''}`);
 
   // Back again on request, with a stop in the street below, a skipped piece and a flight.
   r = await run(async () => {
