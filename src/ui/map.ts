@@ -218,7 +218,9 @@ export class MapView {
     const box = el('div', 'find', this.find, this.list), zoom = el('div', 'zoom', button('+', () => this.zoom(1.6), 'plain'), button('−', () => this.zoom(1 / 1.6), 'plain'), button('Me', () => this.center(), 'plain'));
     zoom.children[0].setAttribute('aria-label', 'Zoom in'); zoom.children[1].setAttribute('aria-label', 'Zoom out'); zoom.children[2].setAttribute('aria-label', 'Center on me');
     const key = el('div', 'legend', swatch('star on'), 'Visited', swatch('star'), 'Not yet', swatch('q'), 'Quest', swatch('l'), 'L station');
-    this.el.append(this.cv, box, zoom, this.card, key);
+    const osm = el('a', 'osm', '© OpenStreetMap contributors');
+    osm.href = 'https://www.openstreetmap.org/copyright'; osm.target = '_blank'; osm.rel = 'noopener noreferrer';
+    this.el.append(this.cv, box, zoom, this.card, key, osm);
     this.card.hidden = true;
     this.order = atlas.lines.map((_, i) => i).sort((a, b) => atlas.length[atlas.lines[b][0]] - atlas.length[atlas.lines[a][0]]);
     this.events();

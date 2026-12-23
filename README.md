@@ -41,6 +41,20 @@ phone's camera. It stops when you press Ctrl+C. Nothing is put on the internet.
 - The phone keeps its own progress. Settings, "Move to another device" turns progress into a
   code you can send yourself.
 
+## Put it on a website
+
+```bash
+npm run build
+```
+
+This makes the folder `dist`, about 55 MB of plain files. Any web host can serve it. There is no server part.
+On Cloudflare Pages, connect the repository and set the build command to `npm run build` and the output
+directory to `dist`.
+
+- Everyone who has the address can play. Each browser keeps its own progress.
+- The weather service is free for non-commercial use only. See [open-meteo.com/en/terms](https://open-meteo.com/en/terms).
+- Keep the credit to OpenStreetMap on the map page. Its license asks for it.
+
 ## Controls
 
 | Key | Action |
