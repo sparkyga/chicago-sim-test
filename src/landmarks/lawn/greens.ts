@@ -36,7 +36,7 @@ const FENCE: P2[][] = [
 
 /** Lamps just inside the fence, and the box of evening light around it. */
 const LAMPS: P2[] = [[1250.1, -1526], [1267.1, -1520.6], [1284.2, -1531], [1301.2, -1541.4], [1311.8, -1561], [1294, -1570.5], [1278.7, -1561.5], [1261.4, -1554.4]];
-const EVENING = { x: 1277.6, z: -1548.4, a: 31 * (PI / 180), hx: 36.4, hz: 19 };
+const EVENING = { x: 1277.6, z: -1548.4, a: 31 * (PI / 180), hx: 43, hz: 25.5 };
 
 /** What the game needs to know about the built course. */
 export interface Course {
@@ -168,7 +168,9 @@ export function buildCourse(g: Game, kit: Kit): Built {
     // Mat to tee off from, the cup and its pin.
     F.box(-0.02, h.h(0, 0, 0)! + 0.004, 0, 0.42, 0.012, 0.5, 0x24462f, M.FABRIC, 'b');
     { const [cx, cz] = h.cup, y = (h.h(cx, cz, 0) ?? 0) + 0.006, n = 18; for (let i = 0; i < n; i++) { const a = (i / n) * PI * 2, b = ((i + 1) / n) * PI * 2, p = (q: number, r: number): V3 => [cx + cos(q) * r, y, cz + sin(q) * r]; F.quad(p(a, 0.064), p(b, 0.064), p(b, 0.08), p(a, 0.08), 0xf4f1e6); F.quad(p(a, 0), p(a, 0), p(b, 0.064), p(a, 0.064), 0x0d1210); }
-      S.cyl(cx, cz, y, y + 0.72, 0.007, 0.006, 5, 0xf7f3e6); S.quad([cx + 0.006, y + 0.52, cz], [cx + 0.006, y + 0.62, cz + 0.25], [cx + 0.006, y + 0.62, cz + 0.25], [cx + 0.006, y + 0.72, cz], 0xe4002b, 0, true); }
+      // The flag hangs square to the last stretch, or one would only see its edge.
+      const [u, w] = [h.path[h.path.length - 2], h.path[h.path.length - 1]], l = hypot(w[0] - u[0], w[1] - u[1]), fx = -(w[1] - u[1]) / l, fz = (w[0] - u[0]) / l, tip: V3 = [cx + fx * 0.25, y + 0.62, cz + fz * 0.25];
+      S.cyl(cx, cz, y, y + 0.72, 0.007, 0.006, 5, 0xf7f3e6); S.quad([cx, y + 0.52, cz], tip, tip, [cx, y + 0.72, cz], 0xe4002b, 0, true); }
   }
 
   const [H1, H2, H3, , H5, H6, H7, H8, H9] = HOLES, on = (h: Hole) => { for (const q of [S, F]) q.at(h.x - MID.x, course.base[h.id], h.z - MID.z, h.a); }, lowAt = (h: Hole, x: number, z: number) => { const [X, Z] = toWorld(h, x, z); return ground(X, Z) - course.base[h.id] - 0.15; };
@@ -188,8 +190,11 @@ export function buildCourse(g: Game, kit: Kit): Built {
   const T = (MILL.x0 + MILL.x1) / 2;
   for (const s of [-1, 1]) { S.box(T, 0.17, s * (MILL.gap + 1) / 2, 1, 0.4, 1 - MILL.gap, STONE, M.STONE, 'b'); }
   S.box(T, 0.33, 0, 1, 0.1, MILL.gap * 2, STONE, M.STONE);
-  S.cyl(T, 0, 0.37, 1.78, 0.64, 0.42, 8, WHITE, M.BOARDS, false); S.cyl(T, 0, 0.36, 0.42, 0.68, 0.68, 8, 0x3f7f9c); S.cyl(T, 0, 1.74, 1.84, 0.5, 0.5, 8, 0x3f7f9c); S.cyl(T, 0, 1.84, 2.36, 0.5, 0.03, 8, 0xc9382f, M.SHINGLE, false); S.ball(T, 2.38, 0, 0.045, 0.045, 0.045, 6, 0xf0c33c);
-  for (const [a, y] of [[PI, 1.42], [0, 0.95], [0, 1.4], [PI / 2, 0.8], [-PI / 2, 1.2]]) { const r = 0.605 - ((y - 0.37) / 1.41) * 0.2, x = T + cos(a) * r, z = sin(a) * r, u = -sin(a) * 0.075, v = cos(a) * 0.075, nx = cos(a) * 0.012, nz = sin(a) * 0.012; S.quad([x + nx + u, y - 0.1, z + nz + v], [x + nx - u, y - 0.1, z + nz - v], [x + nx * 0.2 - u, y + 0.1, z + nz * 0.2 - v], [x + nx * 0.2 + u, y + 0.1, z + nz * 0.2 + v], 0xf2cf83, M.LAMP); }
+  // Turned by half a side, so that a flat side with a window looks at the tee.
+  { const [X, Z] = at(H3, T, 0); S.at(X, course.base[3], Z, H3.a + PI / 8); }
+  S.cyl(0, 0, 0.37, 1.78, 0.64, 0.42, 8, WHITE, M.BOARDS, false); S.cyl(0, 0, 0.36, 0.42, 0.68, 0.68, 8, 0x3f7f9c); S.cyl(0, 0, 1.74, 1.84, 0.5, 0.5, 8, 0x3f7f9c); S.cyl(0, 0, 1.84, 2.36, 0.5, 0.03, 8, 0xc9382f, M.SHINGLE, false); S.ball(0, 2.38, 0, 0.045, 0.045, 0.045, 6, 0xf0c33c);
+  on(H3);
+  for (const [a, y] of [[PI, 1.42], [0, 0.95], [0, 1.4], [PI / 2, 0.8], [-PI / 2, 1.2]]) { const p = (k: number, v: number, o: number): V3 => { const r = (0.64 - ((v - 0.37) / 1.41) * 0.22) * cos(PI / 8) + o; return [T + cos(a) * r - sin(a) * k, v, sin(a) * r + cos(a) * k]; }, pane = (w: number, h: number, o: number, c: number, code = 0) => S.quad(p(w, y - h, o), p(-w, y - h, o), p(-w, y + h, o), p(w, y + h, o), c, code); pane(0.095, 0.12, 0.004, 0x3f7f9c); pane(0.072, 0.097, 0.009, 0xf2cf83, M.LAMP); }
   S.tube([[MILL.x0 + 0.12, MILL.hub, 0], [MILL.face - 0.03, MILL.hub, 0]], [0.05, 0.05], 8, IRON);
   blockIn(H3, MILL.x0, MILL.x1, -1, 1, course.base[3], course.base[3] + 2.3);
   { const R = new Shape(); for (let i = 0; i < 4; i++) { const a = (i * PI) / 2, c = cos(a), s = sin(a), p = (r: number, w: number, x: number): V3 => [x, -r * c + w * s, r * s + w * c], L = MILL.blade, w = MILL.wide; R.quad(p(0.22, -0.02, -0.012), p(0.22, w * 1.9, -0.012), p(L, w * 1.9, -0.012), p(L, -0.02, -0.012), WHITE, 0, true); for (const [r0, r1, col] of [[0.42, 0.56, 0x8fcbe8], [0.84, 0.98, 0x8fcbe8]]) R.quad(p(r0, -0.018, -0.018), p(r0, w * 1.88, -0.018), p(r1, w * 1.88, -0.018), p(r1, -0.018, -0.018), col, 0, true); R.beam(p(0, 0, 0), p(L, 0, 0), 0.028, 0x5b3f2c); }
@@ -259,7 +264,8 @@ export function buildCourse(g: Game, kit: Kit): Built {
   const [kx, ky, kz] = [HUT.x + 0.85, ground(HUT.x - 1.6, HUT.z) + 0.16, HUT.z + 0.35];
   const keeper: Person = kit.people.add({ x: kx, y: ky, z: kz, yaw: PI / 2, mode: 'lean', folk: f });
 
-  const evening: Room = { ...EVENING, y0: -5, y1: 32, level: 0, keep: 1, color: 0xffedcf };
+  // Fades out toward its sides where the shader knows how to (`soft`).
+  const evening = { ...EVENING, y0: -5, y1: 32, level: 0, keep: 1, soft: 13, color: 0xffedcf } as Room;
   const art = signs.mesh(0.3), green = solid(F);
   green.material = SWEPT;
   let bell = false, creak = 0;
@@ -370,7 +376,8 @@ function boards(signs: Boards, holes: Hole[], S: Shape, ground: (x: number, z: n
   const local = (h: Hole, x: number, z: number): P2 => { const [X, Z] = toWorld(h, x, z); return [X - MID.x, Z - MID.z]; };
   for (const h of holes) {
     const s = signs.draw(0.62, 0.46, (c, w, hh) => { c.fillStyle = '#f7f0dc'; c.fillRect(0, 0, w, hh); c.fillStyle = '#c4202c'; c.fillRect(0, 0, w * 0.33, hh); letters(c, String(h.id), w * 0.165, hh * 0.5, w * 0.3, hh * 0.78, '#fff', 850); letters(c, h.name, w * 0.665, hh * 0.33, w * 0.6, hh * 0.27, '#17252f', 800); letters(c, `PAR ${h.par}`, w * 0.665, hh * 0.7, w * 0.6, hh * 0.3, '#2f6b4d', 800); });
-    const px = -0.95, pz = -(h.hw + 0.42), [X, Z] = local(h, px, pz), y0 = ground(X + MID.x, Z + MID.z), y = course.base[h.id] + h.h(0, 0, 0)!;
+    // On the right and a little ahead, where the golfer does not stand in front of it.
+    const px = 1.5, pz = h.hw + 0.46, [X, Z] = local(h, px, pz), y0 = ground(X + MID.x, Z + MID.z), y = course.base[h.id] + h.h(0, 0, 0)!;
     S.at(0, 0, 0); S.beam([X, y0 - 0.2, Z], [X, y + 1.02, Z], 0.06, 0x8a6a48);
     // Faces whoever walks up to the tee from behind.
     const a = h.a + PI, c = cos(a), n = sin(a);
@@ -384,7 +391,9 @@ function boards(signs: Boards, holes: Hole[], S: Shape, ground: (x: number, z: n
   { const [X, Z] = local(p, PARK.hx + PARK.r + 0.34 - 0.088, 0); signs.put(b, X, base + 0.62, Z, p.a + PI); }
   // Infield of felt in another colour, laid over the mound.
   const f = signs.draw(3, 3, (c, w) => { c.translate(w / 2, w * 0.985); const q = w * 0.66; c.rotate(-PI / 4); c.fillStyle = '#b07a4a'; c.beginPath(); c.moveTo(-q * 0.02, q * 0.02); c.arc(0, 0, q * 1.02, 0, -PI / 2, true); c.fill(); c.fillStyle = '#35985d'; c.fillRect(q * 0.1, -q * 0.62, q * 0.52, q * 0.52); c.fillStyle = '#b07a4a'; c.beginPath(); c.arc(q * 0.34, -q * 0.34, q * 0.105, 0, 7); c.fill(); c.beginPath(); c.arc(0, 0, q * 0.14, 0, -PI / 2, true); c.lineTo(0, 0); c.fill(); c.fillStyle = '#fbf8ee'; for (const [x, y] of [[0.66, -0.03], [0.65, -0.65], [0.03, -0.66]]) c.fillRect(q * x - 6, q * y - 6, 12, 12); }, 110);
-  signs.drape(f, 10, 10, (u, v) => { const x = PARK.hx + 0.03 + v * 3, z = (u - 0.5) * 3, [X, Z] = local(p, x, z), y = p.h(x, z, 0); return y === null ? null : [X, base + y + 0.007, Z]; });
+  // On the grid of the felt itself, so that the two never cut through each other.
+  { const q = p.patches[2], at = (i: number, j: number): [V3, number[]] => { const [x, z] = q.at(i / q.nu, j / q.nv), [X, Z] = local(p, x, z); return [[X, base + p.h(x, z, 0)! + 0.007, Z], [min(1, max(0, z / 3 + 0.5)), min(1, max(0, (x - PARK.hx - 0.03) / 3))]]; };
+    for (let i = 0; i < q.nu; i++) for (let j = 0; j * (PARK.r - 0.32) < 1.75 * q.nv; j++) { const c = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]; signs.skew(f, c.map((k) => k[0]), c.map((k) => k[1])); } }
   const t = holes[7], g8 = signs.draw(0.9, 0.17, (c, w, h) => { c.fillStyle = '#00693e'; c.fillRect(0, 0, w, h); c.strokeStyle = '#fff'; c.lineWidth = 3; c.strokeRect(4, 4, w - 8, h - 8); letters(c, 'LOWER WACKER DR', w / 2, h / 2, w * 0.88, h * 0.64, '#fff', 700); });
   { const [X, Z] = local(t, CITY.x0 - 0.052, 0); signs.put(g8, X, course.base[8] + 0.385, Z, t.a + PI); }
   const last = holes[8], v = signs.draw(0.7, 0.3, (c, w, h) => { c.fillStyle = '#f7f0dc'; c.fillRect(0, 0, w, h); letters(c, 'NO VOLCANO', w / 2, h * 0.34, w * 0.9, h * 0.42, '#c4202c', 850); letters(c, 'Budget', w / 2, h * 0.74, w * 0.6, h * 0.3, '#17252f', 600); });

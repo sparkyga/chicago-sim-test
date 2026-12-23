@@ -8,7 +8,7 @@ import type { Built } from '../../game/sites';
 import { U } from '../../render/materials';
 import { C } from '../../world/classes';
 import { audio, clamp, cos, D, Hold, hypot, type Kit, type Play, lag, max, min, mix, PI, seeded, sin, turnTo, type V3, yawTo } from './kit';
-import { fling, riseOf, STEP, step, type Shore, type Stone } from './skip';
+import { fling, pick, riseOf, STEP, step, type Shore, type Stone } from './skip';
 
 /** A pile of flat stones. The player stands at x, z and throws toward `a` (0 east, a quarter turn north). */
 interface Pile { id: string; x: number; z: number; a: number; /** Which side the pile lies on. */ side: 1 | -1; log?: boolean }
@@ -78,8 +78,11 @@ export function stones(g: Game, kit: Kit) {
   }
 
   function play(p: Pile) {
-    const hold = new Hold(kit), mid = p.a - PI / 2;
-    let phase: 'aim' | 'swing' | 'fly' | 'end' = 'aim', lean = 0.62, power = 0, mark = -1, swing = 0, wait = 0, acc = 0, best = 0, thrown = 0, called = false, stone: Stone | null = null, shore: Shore = { hand: 1, rough: 0, reach: 0 }, dir = mid, eyes = true, watch = 0, look = COLORS[0], from: V3 = [0, 0, 0], sank: V3 | null = null, tip = kit.how('skips', 'Hold Space to draw back, let go to throw', 'Hold Throw to draw back, let go');
+    const hold = new Hold(kit), mid = p.a - PI / 2, HOW = ['Hold Space to draw back, let go to throw', 'Hold Throw, let go. The stick sets the angle'] as const;
+    let phase: 'aim' | 'swing' | 'fly' | 'end' = 'aim', lean = 0.52, power = 0, mark = -1, swing = 0, wait = 0, acc = 0, best = 0, thrown = 0, called = false, stone: Stone | null = null, shore: Shore = { hand: 1, rough: 0, reach: 0 }, dir = mid, eyes = true, watch = 0, look = COLORS[0], from: V3 = [0, 0, 0], sank: V3 | null = null, last = '', tip = kit.how('skips', ...HOW);
+    let thrownAt = 0, flat = 1;
+    /** The stone in the hand and in the air: a flat one is wider and thinner. */
+    const show = (x: number, y: number, z: number, r = 0.042) => kit.dots.put(14, x, y, z, { s: r * Math.sqrt(flat), sy: 0.42 / flat, color: look });
     P.yaw = mid; P.pitch = -0.06;
     const y = () => W.surface(p.x, p.z).y, wet = (x: number, z: number) => { const s = W.surface(x, z); return s.water && W.floor(x, z, s.y + 1.6).kind === 'water'; };
     /** The hand wavers while the arm is back, so the moment decides the angle as well. */
@@ -98,6 +101,8 @@ export function stones(g: Game, kit: Kit) {
     };
     const where = (s: Stone): V3 => [from[0] - sin(dir) * s.x, from[1] - shore.hand + s.y, from[2] - cos(dir) * s.x];
     const hand = (k: number, go: number): V3 => kit.near(p.x, y(), p.z, P.yaw, throwPose(k, go).hand);
+    /** What to change next time, if anything. */
+    const advice = (n: number, l: number, v: number) => (n > 5 ? '' : v < 0.45 ? 'More speed' : l > 0.47 ? 'Flatter goes farther' : l < 0.26 ? 'Too flat, the edge dug in' : v < 0.62 ? 'More speed' : v > 0.95 ? 'All out, it wobbles' : shore.rough > 0.25 ? 'The waves took it' : '');
     const record = () => { if (best > (g.games.best('skips') ?? 0) || !called) { called = true; g.games.result('skips', best); } };
     const drop = (what: 'hop' | 'plop') => {
       const s = stone!, [x, h, z] = where(s), L = 0.25 + 0.75 * audio.near(x, z, 90), k = 1.075 ** min(s.hops, 16);
@@ -118,7 +123,7 @@ export function stones(g: Game, kit: Kit) {
       peek: () => ({ phase, best, thrown, hops: stone?.hops ?? 0, x: stone?.x ?? 0, lean, shore }),
       update: (dt) => {
         const I = g.input;
-        a.note = tip ? tip : phase === 'end' && stone ? `${stone.hops} ${stone.hops === 1 ? 'skip' : 'skips'}${best > stone.hops ? `, best ${best}` : ''}` : best ? `Best ${best}` : 'Flat and fast';
+        a.note = tip || (phase === 'aim' && (flat > 1.3 ? 'A really flat one' : flat < 0.72 ? 'A lumpy one' : '')) || last || 'Flat and fast';
         a.keys = [key('Space', 'Space', 'Throw'), key('KeyE', 'E', 'Leave'), key('KeyV', 'V', 'View'), ...(g.hud.touch ? [] : [key('KeyA', 'A D', 'Aim'), key('KeyW', 'W S', 'Angle')])];
         if (kit.viewKey()) eyes = !eyes;
         if (I.hit('KeyE')) { I.eat('KeyE'); if (best) record(); kit.stop(); return; }
@@ -127,7 +132,8 @@ export function stones(g: Game, kit: Kit) {
         if (phase === 'aim') {
           const e = hold.step(dt);
           power = hold.on ? strength(hold.t) : 0;
-          if (e === 'up') { const l = tilt(); power = strength(hold.take()); mark = power; phase = 'swing'; swing = 0; tip = ''; dir = P.yaw; shore = survey(dir); stone = fling(power, l, shore); }
+          if (e === 'tap') tip = g.hud.how(...HOW);
+          if (e === 'up') { const l = tilt(); thrownAt = l; power = strength(hold.take()); mark = power; phase = 'swing'; swing = 0; tip = ''; dir = P.yaw; shore = survey(dir); stone = fling(power, l, shore, Math.random, flat); }
         } else if (phase === 'swing') {
           swing += dt;
           if (swing > 0.12) { phase = 'fly'; from = hand(power, 0.8); shore.hand = max(0.5, from[1] - (y() + 0.92 - shore.hand)); stone!.y = shore.hand; acc = 0; thrown++; audio.hiss(1500, 0.7, 0.08 + 0.12 * power, 0.13, 0, 0.02, 'bandpass', 600); }
@@ -138,20 +144,22 @@ export function stones(g: Game, kit: Kit) {
             phase = 'end'; wait = 0;
             const n = stone!.hops, was = g.games.best('skips') ?? 0;
             best = max(best, n);
+            const tell = advice(n, thrownAt, power);
+            last = `${n} ${n === 1 ? 'skip' : 'skips'}${best > n ? `, best ${best}` : ''}${tell ? `. ${tell}` : ''}`;
             if (n) kit.word(`${n} ${n === 1 ? 'skip' : 'skips'}`, sank![0], sank![1] + 0.5 + stone!.x * 0.03, sank![2], 1.8, 'skips');
             if (n > was) { record(); if (was) audio.play('ching', 0.6); }
           }
-        } else if ((wait += dt) > 1.25 || (wait > 0.5 && I.hit('Space'))) { phase = 'aim'; look = COLORS[Math.floor(Math.random() * 5)]; audio.play('click', 0.7); hold.take(); hold.step(dt); }
+        } else if ((wait += dt) > 1.25 || (wait > 0.5 && I.hit('Space'))) { phase = 'aim'; flat = pick(); look = COLORS[Math.floor(Math.random() * 5)]; audio.play('click', 0.7); hold.take(); hold.step(dt); }
 
         kit.feet(p.x, p.z);
         const cam = g.stage.camera;
         if (phase === 'aim') {
           const [x, h, z] = hand(power, 0), v = 11, up = riseOf(tilt());
           kit.line((k) => { const t = k * 0.24, l = v * cos(up) * t; return [x - sin(P.yaw) * l, h + v * sin(up) * t - 4.9 * t * t, z - cos(P.yaw) * l]; }, 11, power, mark, 0.022);
-          kit.ball(x, h, z, 0.042, look);
+          show(x, h, z);
         } else kit.noLine();
-        if (phase === 'swing') kit.ball(...hand(power, clamp(swing / 0.12) * 0.8), 0.042, look);
-        if (phase === 'fly' && stone) { const [x, h, z] = where(stone), r = max(0.042, (hypot(x - cam.position.x, h - cam.position.y, z - cam.position.z) * 1.9 * Math.tan((cam.fov * D) / 2) * 2) / innerHeight); kit.dots.put(14, x, h + 0.012, z, { s: r, sy: 0.42, color: look }); }
+        if (phase === 'swing') show(...hand(power, clamp(swing / 0.12) * 0.8));
+        if (phase === 'fly' && stone) { const [x, h, z] = where(stone), r = max(0.042, (hypot(x - cam.position.x, h - cam.position.y, z - cam.position.z) * 1.9 * Math.tan((cam.fov * D) / 2) * 2) / innerHeight); show(x, h + 0.012, z, r); }
         if (phase === 'end') kit.noBall();
       },
       view: (dt, cam) => {
@@ -159,12 +167,13 @@ export function stones(g: Game, kit: Kit) {
         watch += (on - watch) * lag(on ? 3.4 : 5, dt);
         const s = stone ? where(stone) : [p.x, y(), p.z];
         g.stage.zoom = -g.settings.fov * watch * min(0.5, (stone?.x ?? 0) / 70); g.stage.lens();
-        kit.behind(dt, cam, [p.x, y(), p.z], P.yaw, P.pitch, eyes ? 2.9 : 0.02, eyes ? 0.62 : 0, eyes ? 1.5 : 1.62, 9);
+        kit.behind(dt, cam, [p.x, y(), p.z], P.yaw, P.pitch, eyes ? mix(2.9, 0.55, watch) : 0.02, eyes ? mix(0.62, 0.4, watch) : 0, eyes ? mix(1.5, 1.62, watch) : 1.62, 9);
         if (stone && watch > 0.01) { const c = cam.position; cam.rotation.set(mix(P.pitch, Math.atan2(s[1] - c.y, hypot(s[0] - c.x, s[2] - c.z)) + 0.03, watch * 0.9), P.yaw + turnTo(P.yaw, yawTo(c.x, c.z, s[0], s[2])) * watch * 0.9, 0); }
         return true;
       },
       pose: (dt) => {
-        g.avatar.root.visible = eyes;
+        // Out of the picture while the view moves past.
+        g.avatar.root.visible = eyes && hypot(g.stage.camera.position.x - p.x, g.stage.camera.position.z - p.z) > 1.1;
         const go = phase === 'swing' ? clamp(swing / 0.12) : phase === 'fly' ? 1 - clamp((swing - 0.8) / 0.7) : 0;
         kit.figure(dt, p.x, y(), p.z, P.yaw, throwPose(phase === 'fly' ? 0 : power, go).pose);
       },

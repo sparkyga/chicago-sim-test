@@ -68,14 +68,15 @@ export class Hold {
   t = -1;
   constructor(private kit: Kit, private code = 'Space') {}
   get on() { return this.t >= 0; }
-  /** 'down' when it starts, 'up' when it is let go, 'off' when something got in the way or it was only touched. */
-  step(dt: number): '' | 'down' | 'up' | 'off' {
+  /** 'down' when it starts, 'up' when it is let go, 'tap' when it was only touched, 'off' when something got in the way.
+   *  `least` is how long it has to be held to count. */
+  step(dt: number, least = 0.1): '' | 'down' | 'up' | 'tap' | 'off' {
     const I = this.kit.g.input;
     if (this.on && this.kit.broken) { this.t = -1; return 'off'; }
-    if (!this.on) { if (!I.hit(this.code)) return ''; I.eat(this.code); this.t = 0; this.kit.broken = false; return 'down'; }
+    if (!this.on) { if (!I.hit(this.code)) return ''; I.eat(this.code); this.t = 0; this.kit.broken = false; audio.hiss(760, 0.6, 0.05, 0.16, 0, 0.05, 'bandpass', 420); return 'down'; }
     this.t += dt;
     if (I.held(this.code)) return '';
-    if (this.t < 0.1) { this.t = -1; return 'off'; }
+    if (this.t < least) { this.t = -1; return 'tap'; }
     return 'up';
   }
   /** Seconds it was held; ready for the next press. */
@@ -139,13 +140,13 @@ export class Kit {
     const clean = () => {
       if (!this.keep) for (const w of this.words) { w.t = 0; w.e.hidden = true; }
       this.keep = false;
-      this.clear(); this.dots.mesh.visible = false; g.stage.zoom = 0; g.stage.lens(); g.rig.cut(); end();
+      this.clear(); this.dots.mesh.visible = false; g.stage.zoom = 0; g.stage.lens(); g.rig.cut(); g.player.autoRun = false; g.input.set('Space', false); end(); // or the last press would be a jump
     };
     a.cancel = clean;
     g.act = a;
   }
   /** Leave by E or at the end, when the last word may stay for its moment. The player stands where the game put them. */
-  stop(end = false) { const a = this.g.act; this.keep = end; this.g.act = null; a?.cancel?.(); }
+  stop(end = false) { const a = this.g.act; if (!end) audio.play('click', 0.7); this.keep = end; this.g.act = null; a?.cancel?.(); }
 
   /** How to play, for the line in the panel: the first three times, until the first try. */
   how(id: string, keys: string, fingers: string) {
@@ -169,11 +170,11 @@ export class Kit {
 
   /** Dots along a line: `full` of them lit up to the strength, one marked where the last release was. */
   line(at: (k: number) => V3, n: number, lit: number, mark = -1, size = 0.03, white = !snowy()) {
-    const m = mark < 0 ? -1 : Math.round(clamp(mark) * (n - 1)), plain = white ? 0xffffff : 0x2f4a63;
+    const m = mark < 0 ? -1 : Math.round(clamp(mark) * (n - 1)), plain = white ? 0xffffff : 0x2f4a63, c = this.g.stage.camera.position;
     for (let i = 0; i < DOTS; i++) {
       if (i >= n) { this.dots.hide(i); continue; }
-      const [x, y, z] = at((i + 1) / n), on = lit > 0 && i / (n - 1) <= lit + 1e-6;
-      this.dots.put(i, x, y, z, { s: size * (i === m ? 1.55 : on ? 1.2 : 1), color: on ? 0xf01a3c : i === m ? 0x4ab4ea : plain });
+      const [x, y, z] = at((i + 1) / n), on = lit > 0 && i / (n - 1) <= lit + 1e-6, close = clamp(hypot(x - c.x, y - c.y, z - c.z) / 2.4, 0.22, 1); // not in one's face
+      this.dots.put(i, x, y, z, { s: close * size * (i === m ? 1.55 : on ? 1.2 : 1), color: on ? 0xf01a3c : i === m ? 0x4ab4ea : plain });
     }
   }
   noLine() { for (let i = 0; i < DOTS; i++) this.dots.hide(i); }
@@ -219,13 +220,14 @@ export class Kit {
   }
 }
 
-/** Hold something in front with both hands and swing it. `f` is the angle of the swing: 0 at the ball, positive back. */
-export function swingPose(f: number, o: { tall?: number; reach?: number; full?: boolean } = {}): { pose: Pose; hands: V3; shaft: V3 } {
+/** Hold something in front with both hands and swing it. `f` is the angle of the swing: 0 at the ball, positive back.
+ *  `rise` is how much higher the ball lies than the feet stand. */
+export function swingPose(f: number, o: { rise?: number; full?: boolean } = {}): { pose: Pose; hands: V3; shaft: V3 } {
   const r = o.full ? 0.60 : 0.50, dx = o.full ? 0.50 : 0.42, dy = -Math.sqrt(1 - dx * dx), c = cos(f), s = sin(f), lean = o.full ? 0.30 : 0.42, k = clamp(abs(f) / 2.4);
-  const hands: V3 = [0.10 + r * dx * c * (o.reach ?? 1), 1.30 + r * dy * c, r * s], w = o.full ? f * 1.72 : f * 1.06, sx = o.full ? 0.62 : 0.40, sy = -Math.sqrt(1 - sx * sx), shaft: V3 = [sx * cos(w), sy * cos(w), sin(w)];
+  const rise = o.rise ?? 0, hands: V3 = [0.10 + r * dx * c, 1.30 + rise + r * dy * c, r * s], w = o.full ? f * 1.72 : f * 1.06, sx = o.full ? 0.62 : 0.40, sy = -Math.sqrt(1 - sx * sx), shaft: V3 = [sx * cos(w), sy * cos(w), sin(w)];
   const twist = clamp(-f * (o.full ? 0.42 : 0.16), -1.05, 1.15), shift = o.full ? -s * 0.06 : 0, up = o.full ? k * 0.05 : 0;
   return { hands, shaft, pose: {
-    hip: [-0.06, HIP - 0.05 + up, shift], lean: lean * (1 - 0.45 * k), twist, look: 0.5 * (1 - k * (f < 0 ? 1 : 0.4)),
+    hip: [-0.06, HIP - 0.05 + up, shift], lean: lean * (1 - 0.45 * k) - rise * 0.7, twist, look: 0.5 * (1 - k * (f < 0 ? 1 : 0.4)),
     hands: [[hands[0] + shaft[0] * 0.05, hands[1] + shaft[1] * 0.05, hands[2] + shaft[2] * 0.05 + 0.02], [hands[0] - shaft[0] * 0.05, hands[1] - shaft[1] * 0.05, hands[2] - shaft[2] * 0.05 - 0.02]],
     feet: [[0.02, ANKLE + (f < -1.2 ? 0.05 : 0), o.full ? 0.21 : 0.15], [0.02, ANKLE, o.full ? -0.21 : -0.15]], toe: [f < -1.2 && o.full ? -0.7 : 0, 0],
     bend: [[-0.5, -0.6, 0.55], [-0.5, -0.6, -0.55]],
@@ -290,14 +292,6 @@ export class Boards {
     const [u0, v0, u1, v1] = s.u, k = this.uv.length;
     this.quad(s, p[0], p[1], p[2], p[3]);
     at.forEach(([a, b], i) => { this.uv[k + i * 2] = mix(u0, u1, a); this.uv[k + i * 2 + 1] = mix(v0, v1, b); });
-  }
-  /** Lay it over something uneven: `at` gives the spot for u (left to right) and v (bottom to top). Cells without a spot stay open. */
-  drape(s: { u: [number, number, number, number] }, nu: number, nv: number, at: (u: number, v: number) => V3 | null) {
-    const [u0, v0, u1, v1] = s.u;
-    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
-      const p = at(i / nu, j / nv), q = at((i + 1) / nu, j / nv), r = at((i + 1) / nu, (j + 1) / nv), t = at(i / nu, (j + 1) / nv);
-      if (p && q && r && t) this.quad({ u: [mix(u0, u1, i / nu), mix(v0, v1, j / nv), mix(u0, u1, (i + 1) / nu), mix(v0, v1, (j + 1) / nv)] }, p, q, r, t);
-    }
   }
   mesh(lit = 0) {
     const t = paint(this.size, this.size, (c) => { for (const f of this.jobs) f(c); }), g = new THREE.BufferGeometry();

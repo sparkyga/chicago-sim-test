@@ -77,14 +77,14 @@ const { open, suite } = require('./lib.cjs');
   r = await run(async () => {
     const pad = { mapping: 'standard', connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 16 }, () => ({ pressed: false })) }, set = (i, v) => { pad.buttons[i].pressed = v; }, out = {};
     navigator.getGamepads = () => [pad];
-    await sim.teleport(1246.4, -1533.7, -1); sim.advance(0.5); out.label = sim.game.prompts.current?.label;
+    await sim.teleport(1257.7, -1527.7, -1.9); sim.advance(0.5); out.label = sim.game.prompts.current?.label;
     set(2, true); sim.advance(0.1); set(2, false); sim.advance(0.6); out.act = sim.game.act?.title;
     const y = P.yaw; pad.axes[0] = 0.8; sim.advance(0.6); pad.axes[0] = 0; out.turn = P.yaw - y; P.yaw = y;
     set(0, true); sim.advance(0.5); set(0, false); out.n = settle()?.strokes;
     set(2, true); sim.advance(0.1); set(2, false); sim.advance(0.1); out.left = !sim.game.act; navigator.getGamepads = () => []; sim.advance(0.1);
     return out;
   });
-  t.ok(r.label === 'Play hole 1' && /Hole 1/.test(r.act) && r.turn < -0.05 && r.n === 1 && r.left, `gamepad: starts a hole, aims with the stick, putts and leaves (${r.act})`);
+  t.ok(r.label === 'Play hole 2' && /Hole 2/.test(r.act) && r.turn < -0.05 && r.n === 1 && r.left, `gamepad: starts a hole, aims with the stick, putts and leaves (${r.act})`);
 
   t.end(errs);
   await b.close();

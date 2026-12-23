@@ -21,6 +21,9 @@ const sector = (cx: number, cz: number, r0: number, r1: number, a0: number, a1: 
 const box = (x0: number, x1: number, hw: number): P2[] => [[x0, -hw], [x1, -hw], [x1, hw], [x0, hw]];
 const line = (ax: number, az: number, bx: number, bz: number, e = 0.55, y?: number): Seg => ({ ax, az, bx, bz, e, y });
 
+/** A ridge across a passage, just steep enough that no ball stays lying in there, where nobody could see or hit it. */
+const STEEP = 0.095, ridge = (x: number, at: number, half: number) => STEEP * Math.max(0, half - Math.abs(x - at));
+
 type Draft = Omit<Hole, 'walls'> & { more?: Seg[] };
 const make = ({ more = [], ...h }: Draft): Hole => ({ ...h, walls: [...h.kerbs.flatMap((k) => kerb(k.p, k.e ?? (k.kind === 'ivy' ? 0.34 : 0.62), k.loop).map((s) => (k.top ? { ...s, y: 9 } : s))), ...more] });
 
@@ -50,8 +53,8 @@ const bridge = make({
 export const MILL = { x0: 5, x1: 6, gap: 0.17, face: 4.86, hub: 1.12, blade: 1.1, wide: 0.085, turn: { v: 0.75 } };
 const windmill = make({
   id: 3, name: 'Windy City', par: 3, x: 1272.5, z: -1526.8, a: 31.3 * D, hw: 1, tee: [0, 0], cup: [8.7, 0.4],
-  h: (x, z) => (Math.abs(z) > 1.001 || x < -0.601 || x > 10.001 ? null : 0),
-  patches: [rect(-0.6, 10, -1, 1, 12, 3)], kerbs: [{ p: box(-0.6, 10, 1), loop: true }], path: [[0, 0], [MILL.x0 - 0.2, 0], [MILL.x1 + 0.3, 0], [8.7, 0.4]],
+  h: (x, z) => (Math.abs(z) > 1.001 || x < -0.601 || x > 10.001 ? null : Math.abs(z) < 0.191 ? ridge(x, 5.5, 0.55) : 0),
+  patches: [rect(-0.6, 4.95, -1, 1, 6, 3), rect(4.95, 6.05, -0.19, 0.19, 2, 1), rect(4.95, 6.05, 0.19, 1, 1, 1), rect(4.95, 6.05, -1, -0.19, 1, 1), rect(6.05, 10, -1, 1, 5, 3)], kerbs: [{ p: box(-0.6, 10, 1), loop: true }], path: [[0, 0], [MILL.x0 - 0.2, 0], [MILL.x1 + 0.3, 0], [8.7, 0.4]],
   more: [1, -1].flatMap((s) => [line(MILL.x0, s, MILL.x0, s * MILL.gap, 0.5, 9), line(MILL.x0, s * MILL.gap, MILL.x1, s * MILL.gap, 0.5, 9), line(MILL.x1, s * MILL.gap, MILL.x1, s, 0.5, 9)]),
   moving: (t) => {
     const o: Seg[] = [], w = MILL.turn.v;
@@ -85,11 +88,11 @@ const foul = (s: number): P2 => [PARK.hx + PARK.r * Math.cos(PARK.half), s * PAR
 const park = make({
   id: 5, name: 'Clark and Addison', par: 3, x: 1297.2, z: -1545.4, a: 32.6 * D, hw: 0.8, tee: [0, 0], cup: [7.5, -1.25],
   h: (x, z) => {
-    if (x < PARK.gate + PARK.deep) return x < -0.601 || Math.abs(z) > (x < PARK.gate ? 0.801 : PARK.gap + 0.001) ? null : 0;
+    if (x < PARK.gate + PARK.deep) return x < -0.601 || Math.abs(z) > (x < PARK.gate ? 0.801 : PARK.gap + 0.001) ? null : Math.abs(z) < PARK.gap + 0.001 ? ridge(x, 4.16, 0.2) : 0;
     const dx = x - PARK.hx, r = Math.hypot(dx, z), m = Math.hypot(x - PARK.hx - PARK.mound, z);
     return r > PARK.r + 0.002 || Math.abs(Math.atan2(z, dx)) > PARK.half + 0.35 / Math.max(0.35, r) ? null : m < 0.5 ? 0.06 * Math.cos((m / 0.5) * (Math.PI / 2)) ** 2 : 0;
   },
-  patches: [rect(-0.6, PARK.gate, -0.8, 0.8, 5, 2), rect(PARK.gate, PARK.gate + PARK.deep, -PARK.gap, PARK.gap, 1, 1), sector(PARK.hx, 0, 0.32, PARK.r, -PARK.half, PARK.half, 22, 14)],
+  patches: [rect(-0.6, 3.96, -0.8, 0.8, 5, 2), rect(3.96, 4.36, -PARK.gap, PARK.gap, 2, 1), sector(PARK.hx, 0, 0.32, PARK.r, -PARK.half, PARK.half, 22, 14), rect(3.96, PARK.gate, PARK.gap, 0.8, 1, 1), rect(3.96, PARK.gate, -0.8, -PARK.gap, 1, 1)],
   kerbs: [
     { p: [[PARK.gate, 0.8], [-0.6, 0.8], [-0.6, -0.8], [PARK.gate, -0.8]] },
     { p: [[PARK.gate + PARK.deep, -PARK.gap - 0.08], foul(-1)] }, { p: arc(PARK.hx, 0, PARK.r, -PARK.half, PARK.half, 18), kind: 'ivy', top: 0.34 }, { p: [foul(1), [PARK.gate + PARK.deep, PARK.gap + 0.08]] },
@@ -181,8 +184,8 @@ export const MOST = 7;
 export const toWorld = (h: { x: number; z: number; a: number }, x: number, z: number): P2 => { const c = Math.cos(h.a), s = Math.sin(h.a); return [h.x + x * c + z * s, h.z - x * s + z * c]; };
 export const toLocal = (h: { x: number; z: number; a: number }, X: number, Z: number): P2 => { const c = Math.cos(h.a), s = Math.sin(h.a), dx = X - h.x, dz = Z - h.z; return [dx * c - dz * s, dx * s + dz * c]; };
 
-/** How far along the path a spot is: what is left to the cup, and the next point to play toward. */
-export function ahead(h: Hole, x: number, z: number): { left: number; to: P2 } {
+/** How far along the path a spot is: what is left to the cup, the next point to play toward, and which way the lane goes there. */
+export function ahead(h: Hole, x: number, z: number): { left: number; to: P2; way: number } {
   const p = h.path;
   let best = 1e9, seg = 0, on = 0;
   for (let i = 0; i + 1 < p.length; i++) {
@@ -191,6 +194,7 @@ export function ahead(h: Hole, x: number, z: number): { left: number; to: P2 } {
   }
   let left = Math.hypot(p[seg + 1][0] - p[seg][0], p[seg + 1][1] - p[seg][1]) * (1 - on), i = seg + 1;
   for (let j = i; j + 1 < p.length; j++) left += Math.hypot(p[j + 1][0] - p[j][0], p[j + 1][1] - p[j][1]);
+  const way = Math.atan2(p[i][1] - p[seg][1], p[i][0] - p[seg][0]);
   while (i + 1 < p.length && Math.hypot(p[i][0] - x, p[i][1] - z) < 0.75) i++;
-  return { left: i === p.length - 1 ? Math.hypot(h.cup[0] - x, h.cup[1] - z) : left, to: p[i] };
+  return { left: i === p.length - 1 ? Math.hypot(h.cup[0] - x, h.cup[1] - z) : left, to: p[i], way };
 }

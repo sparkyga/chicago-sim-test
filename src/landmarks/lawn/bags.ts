@@ -46,9 +46,10 @@ function armPose(f: number, k: number): { pose: Pose; hand: V3 } {
 
 export function bags(g: Game, kit: Kit) {
   const W = g.world, P = g.player, S = g.store.data;
-  g.games.add({ id: 'bags', name: 'Bags', say: (n) => `a turn worth ${n}`, x: LANES[0].x, z: LANES[0].z });
-  /** What stands there now: the bags and the figure that plays along. */
-  const live = new Map<string, { many: Many; mate: Person }>();
+  const [px, pz] = at(LANES[0], -(HALF + 1.2), 1);
+  g.games.add({ id: 'bags', name: 'Bags', say: (n) => `a turn worth ${n}`, x: px, z: pz });
+  /** What stands there now: the bags, the figure that plays along, and the end where both wait. */
+  const live = new Map<string, { many: Many; mate: Person; he: Walker; end: number; busy: boolean }>();
   for (const l of LANES) {
     const p = (x: number, z: number) => at(l, x, z);
     W.clearing([p(-7.2, -1.9), p(7.2, -1.9), p(7.2, 1.9), p(-7.2, 1.9)], { cars: false });
@@ -64,20 +65,23 @@ export function bags(g: Game, kit: Kit) {
     }
   });
 
+  /** Height a board stands at: level, on the highest ground under it, give or take. */
+  const footing = (l: Lane, e: number) => { const y = (u: number, w: number) => W.surface(...at(l, e * (HALF + u), w)).y, H = BOARD.half; return max(y(0.6, 0) + 0.005, ...[0, 0.6, 1.2].flatMap((u) => [y(u, -H), y(u, H)]).map((v) => v - 0.02)); };
+
   function build(l: Lane): Built {
     const y0 = W.surface(l.x, l.z).y, B = new Builder(l.x, y0, l.z, l.a), G = B.draw, signs = new Boards(512, 400), rnd = seeded(Math.abs(Math.round(l.x)) + 7), ground = (x: number, z: number) => { const [X, Z] = at(l, x, z); return W.surface(X, Z).y - y0; };
     const art = signs.draw(0.61, 1.2, l.art), PLY = 0xcaa06a, EDGE = 0xb98d58;
     for (const e of [-1, 1]) {
-      const y = ground(e * (HALF + 0.6), 0) + 0.005, L = BOARD.len, H = BOARD.half, T = 0.085;
+      const y = footing(l, e) - y0, L = BOARD.len, H = BOARD.half, T = 0.085, dip = 0.14; // legs and front reach into uneven ground
       // Its own frame: +x from the front edge to the back.
       G.at(e * HALF, y, 0, e > 0 ? 0 : PI);
       const q = (u: number, w: number, d = 0): V3 => [u, deck(u) - d, w];
-      for (const s of [1, -1]) { const a = [q(0, s * H, T), q(L, s * H, T), q(L, s * H, 0), q(0, s * H, 0)]; if (s > 0) G.quad(a[0], a[1], a[2], a[3], PLY); else G.quad(a[1], a[0], a[3], a[2], PLY); G.beam([L - 0.12, 0, s * (H - 0.05)], [L - 0.12, deck(L - 0.12) - 0.02, s * (H - 0.05)], 0.05, EDGE); }
-      G.quad([0, 0, -H], [0, 0, H], [0, deck(0), H], [0, deck(0), -H], PLY); // front
+      for (const s of [1, -1]) { const a = [q(0, s * H, T), q(L, s * H, T), q(L, s * H, 0), q(0, s * H, 0)]; if (s > 0) G.quad(a[0], a[1], a[2], a[3], PLY); else G.quad(a[1], a[0], a[3], a[2], PLY); G.beam([L - 0.12, -dip, s * (H - 0.05)], [L - 0.12, deck(L - 0.12) - 0.02, s * (H - 0.05)], 0.05, EDGE); }
+      G.quad([0, -dip, -H], [0, -dip, H], [0, deck(0), H], [0, deck(0), -H], PLY); // front
       G.quad(q(L, H, T), q(L, -H, T), q(L, -H), q(L, H), PLY); // back
       G.quad(q(0, -H, T), q(L, -H, T), q(L, H, T), q(0, H, T), 0x7a5a36); // underside
       // Hole: a dark cup under the deck.
-      const n = 18, h = BOARD.hole, r = BOARD.hr, ring = (i: number, d: number): V3 => { const a = (i / n) * PI * 2, u = h + cos(a) * r; return [u, deck(u) - d, sin(a) * r]; };
+      const n = 24, h = BOARD.hole, r = BOARD.hr, ring = (i: number, d: number): V3 => { const a = (i / n) * PI * 2, u = h + cos(a) * r; return [u, deck(u) - d, sin(a) * r]; };
       for (let i = 0; i < n; i++) { G.quad(ring(i, 0.05), ring(i + 1, 0.05), ring(i + 1, 0), ring(i, 0), 0x8a6a42); const c: V3 = [h, deck(h) - 0.045, 0]; G.quad(c, c, ring(i, 0.045), ring(i + 1, 0.045), 0x14110e); G.quad(c, c, ring(i + 1, 0.045), ring(i, 0.045), 0x14110e); }
       // The deck in pieces around the hole, a hair above the plywood.
       const c0 = e > 0 ? 1 : -1, lift = 0.004, put = (pts: [number, number][]) => signs.skew(art, pts.map(([u, w]): V3 => [e * HALF + c0 * u, y + deck(u) + lift, c0 * w]), pts.map(([u, w]) => [(w + H) / (2 * H), u / L]));
@@ -92,11 +96,19 @@ export function bags(g: Game, kit: Kit) {
     { const x = 1.5, z = s * 2.7, y = ground(x, z); G.at(x, y, z, 0.3); G.box(0, 0.17, 0, 0.56, 0.32, 0.34, 0xc9382f); G.box(0, 0.36, 0, 0.58, 0.07, 0.36, 0xf3efe4); G.box(0, 0.40, 0, 0.3, 0.02, 0.05, 0xc9382f); B.block([[x - 0.3, z - 0.2], [x + 0.3, z - 0.2], [x + 0.3, z + 0.2], [x - 0.3, z + 0.2]], y - 0.1, y + 0.4); }
     const many = new Many(bagShape(), 8);
     many.mesh.position.set(0, 0, 0);
-    const [mx, mz] = at(l, -(HALF + BACK) - 0.2, -SIDE - 0.15), cold = g.stage.conditions.snow > 0 || g.settings.season === 'winter', mate = kit.people.add({ x: mx, y: W.surface(mx, mz).y, z: mz, yaw: l.a - PI / 2 - 0.4, mode: 'stand', folk: { ...folk(rnd, { cold }), top: SHIRTS[LANES.indexOf(l)] } });
-    live.set(l.id, { many, mate });
+    const [mx, mz] = home(l, 1), cold = g.stage.conditions.snow > 0 || g.settings.season === 'winter', mate = kit.people.add({ x: mx, y: W.surface(mx, mz).y, z: mz, yaw: idle(l, 1), mode: 'stand', folk: { ...folk(rnd, { cold }), top: SHIRTS[LANES.indexOf(l)] } });
+    const here = { many, mate, he: { x: mx, z: mz, yaw: mate.yaw, v: 0, way: [] as P2[] }, end: 1, busy: false };
+    live.set(l.id, here);
     for (let i = 0; i < 8; i++) { many.tint(i, i < 4 ? RED : BLUE); rest(l, many, i, 1, i % 4); }
     g.stage.scene.add(many.mesh);
-    return B.built({ extra: [signs.mesh(0.3)], update: (_, d) => { mate.hidden = d > 100; }, dispose: () => { live.delete(l.id); kit.people.remove(mate); many.dispose(); } });
+    return B.built({ extra: [signs.mesh(0.3)], update: (dt, d) => {
+      mate.hidden = d > 100;
+      if (here.busy || mate.mode === 'sit' || !dt) return;
+      // After a game they walk back to their bags and wait.
+      const there = go(here.he, 2.2, dt);
+      Object.assign(mate, { x: here.he.x, z: here.he.z, y: W.surface(here.he.x, here.he.z).y, mode: there ? 'stand' : 'walk', speed: here.he.v });
+      mate.yaw += turnTo(mate.yaw, there ? idle(l, here.end) : here.he.yaw) * lag(6, dt);
+    }, dispose: () => { live.delete(l.id); kit.people.remove(mate); many.dispose(); } });
   }
   /** A bag in the pile beside the throwing board. `s` is the direction of the throw, `k` its place in the pile. */
   function rest(l: Lane, many: Many, i: number, s: number, k: number) {
@@ -105,11 +117,12 @@ export function bags(g: Game, kit: Kit) {
   }
 
   function play(l: Lane, versus: boolean) {
-    const { many, mate } = live.get(l.id)!, hold = new Hold(kit), set: Bag[] = Array.from({ length: 8 }, (_, i) => bag(i < 4)), side0 = mate.yaw, games = S.counts['how:bags'] ?? 0; // how often it was played before, up to three
-    /** s: +1 throws from the first board to the second. */
-    let s = 1, phase: 'walk' | 'aim' | 'swing' | 'fly' | 'them' | 'count' | 'over' = 'walk', turn = 1, you = 0, them = 0, thrown: Bag[] = [], first = true, lead = true, loft = 36 * D, power = 0, mark = -1, swing = 0, wait = 0, acc = 0, rest0 = 0, best = 0, called = false, last = -1, watch = 0, note = '', eyes = true, cur: Bag | null = null, tip = kit.how('bags', 'Hold Space to swing back, let go to throw', 'Hold Throw to swing back, let go');
-    const me = { x: P.x, z: P.z, yaw: P.yaw, v: 0 }, he = { x: mate.x, z: mate.z, v: 0 };
-    const lane = () => (s > 0 ? l.a : l.a + PI) - PI / 2, target = () => { const [x, z] = at(l, s * (HALF + 0.6), 0); return W.surface(x, z).y + 0.005; };
+    const here = live.get(l.id)!, { many, mate } = here, hold = new Hold(kit), set: Bag[] = Array.from({ length: 8 }, (_, i) => bag(i < 4)), games = S.counts['how:bags'] ?? 0; // how often it was played before, up to three
+    const HOW = ['Hold Space to swing back, let go to throw', 'Drag to aim. Hold Throw to swing back, let go'] as const;
+    /** s: +1 throws from the first board to the second. It starts at the end where the player is. */
+    let s = into(l, P.x, P.z)[0] > 0 ? -1 : 1, phase: 'walk' | 'aim' | 'swing' | 'fly' | 'them' | 'count' | 'over' = 'walk', turn = 1, you = 0, them = 0, thrown: Bag[] = [], first = true, lead = true, loft = 36 * D, power = 0, mark = -1, swing = 0, wait = 0, acc = 0, rest0 = 0, best = 0, called = false, last = -1, watch = 0, note = '', eyes = true, cur: Bag | null = null, tip = kit.how('bags', ...HOW);
+    const me: Walker = { x: P.x, z: P.z, yaw: P.yaw, v: 0, way: [] }, he = here.he;
+    const lane = () => (s > 0 ? l.a : l.a + PI) - PI / 2, target = () => footing(l, s);
     const spot = (mine: boolean): [number, number] => at(l, -s * (HALF + BACK), (mine ? 1 : -1) * SIDE);
     /** Lane frame of the toss to the world. */
     const place = (b: Bag): V3 => { const [x, z] = at(l, s * (b.u + HALF), s * b.w); return [x, target() + b.y, z]; };
@@ -123,8 +136,9 @@ export function bags(g: Game, kit: Kit) {
       if (what === 'push') audio.hiss(800, 0.7, 0.08 * L, 0.12);
       if (what === 'hole') { audio.hiss(220, 0.9, 0.4 * L, 0.14); audio.tone(b.mine ? 587 : 392, 0.07 * L, 0.35, 'triangle', 0.05); if (b.mine) { const p = place(b); kit.word('In', p[0], p[1] + 0.45, p[2], 1.3); } }
     };
-    const near = (p: { x: number; z: number; v: number }, to: [number, number], v: number, dt: number) => { const dx = to[0] - p.x, dz = to[1] - p.z, d = hypot(dx, dz), m = min(d, v * dt); if (d > 1e-4) { p.x += (dx / d) * m; p.z += (dz / d) * m; } p.v = m / max(dt, 1e-3); return d < 0.05; };
-    const fresh = () => { thrown = []; set.forEach((b, i) => { b.at = 'hand'; b.on = false; b.drop = 0; rest(l, many, i, s, i % 4); }); first = lead; mark = last; audio.hiss(600, 0.7, 0.08, 0.12); };
+    /** Everybody to their places: the player to throw, the other one beside them or into a chair to watch. */
+    const places = () => { send(l, me, spot(true)); if (versus) send(l, he, spot(false)); };
+    const fresh = () => { thrown = []; here.end = s; set.forEach((b, i) => { b.at = 'hand'; b.on = false; b.drop = 0; rest(l, many, i, s, i % 4); }); first = lead; mark = last; audio.hiss(600, 0.7, 0.08, 0.12); };
     const next = () => { // whose bag it is
       if (left(true) + (versus ? left(false) : 0) === 0) { phase = 'count'; wait = 0; tally(); return; }
       const mine = !versus || (left(true) && left(false) ? (first ? left(true) >= left(false) : left(true) > left(false)) : left(true) > 0);
@@ -150,20 +164,22 @@ export function bags(g: Game, kit: Kit) {
         const I = g.input;
         const n = count(true), k = thrown.length;
         a.note = tip ? tip : phase === 'over' ? note : versus ? `You ${you}, them ${them}. ${turn > TURNS ? 'Tied, so one more' : `Turn ${turn} of ${TURNS}`}` : `${k ? `${n} ${n === 1 ? 'point' : 'points'} with ${k} ${k === 1 ? 'bag' : 'bags'}` : 'Four bags a turn'}${best ? `, best ${best}` : ''}`;
-        a.keys = [key('Space', 'Space', 'Throw'), key('KeyE', 'E', 'Leave'), key('KeyV', 'V', 'View'), ...(g.hud.touch ? [] : [key('KeyA', 'A D', 'Aim'), key('KeyW', 'W S', 'Arc')])];
+        a.keys = [key('Space', 'Space', phase === 'walk' || phase === 'count' || phase === 'over' ? 'Hurry' : 'Throw'), key('KeyE', 'E', 'Leave'), key('KeyV', 'V', 'View'), ...(g.hud.touch ? [] : [key('KeyA', 'A D', 'Aim'), key('KeyW', 'W S', 'Arc')])];
         if (kit.viewKey()) eyes = !eyes;
         if (I.hit('KeyE')) { I.eat('KeyE'); if (best) record(); kit.stop(); return; }
         const aiming = phase === 'aim' || phase === 'swing';
+        if (!aiming && I.held('Space')) dt *= 2.4; // nobody has to wait
         if (phase !== 'walk') { kit.aim(dt, lane(), 11 * D, 0.2); P.pitch = clamp(P.pitch, -0.4, 0.3); }
         if (phase === 'aim' && !hold.on) loft = clamp(loft + kit.lean() * 24 * D * dt, 27 * D, 54 * D);
 
         if (phase === 'walk') {
-          const p = near(me, spot(true), 3.3, dt), q = !versus || near(he, spot(false), 3.2, dt);
-          if (hypot(me.x - spot(true)[0], me.z - spot(true)[1]) < 2.5 || p) P.yaw += turnTo(P.yaw, lane()) * lag(5, dt); else P.yaw += turnTo(P.yaw, yawTo(me.x, me.z, ...spot(true))) * lag(4, dt);
+          const p = go(me, 3.5, dt), q = !versus || go(he, 3.4, dt);
+          if (hypot(me.x - spot(true)[0], me.z - spot(true)[1]) < 2.5 || p) P.yaw += turnTo(P.yaw, lane()) * lag(5, dt); else P.yaw += turnTo(P.yaw, me.yaw) * lag(4, dt);
           if (p && q && Math.abs(turnTo(P.yaw, lane())) < 0.12) { P.yaw = lane() - straight(true); P.pitch = -0.02; fresh(); next(); }
         } else if (phase === 'aim') {
           const e = hold.step(dt);
           power = hold.on ? strength(hold.t) : 0;
+          if (e === 'tap') tip = g.hud.how(...HOW);
           if (e === 'up') { power = strength(hold.take()); last = mark = power; phase = 'swing'; swing = 0; tip = ''; }
         } else if (phase === 'swing') {
           swing += dt;
@@ -177,7 +193,7 @@ export function bags(g: Game, kit: Kit) {
           if (wait > 1.15 && !thrown.some(moving)) next();
         } else if (phase === 'fly') { swing += dt; wait += dt; if (!thrown.some(moving) && (rest0 += dt) > 0.35) next(); } else if (phase === 'count') {
           if ((wait += dt) > (versus ? 1.7 : 1.3)) {
-            if (ended()) { phase = 'over'; wait = 0; record(); note = you > them ? `You win, ${you} to ${them}` : `They win, ${them} to ${you}`; g.hud.say(`${note}. ${best ? `Best turn ${best}.` : ''}`, 6); audio.play(you > them ? 'cheer' : 'clap', 0.5); mate.mode = you > them ? 'clap' : 'cheer'; } else { turn++; s = -s; phase = 'walk'; cur = null; }
+            if (ended()) { phase = 'over'; wait = 0; record(); note = you > them ? `You win, ${you} to ${them}` : `They win, ${them} to ${you}`; g.hud.say(`${note}. ${best ? `Best turn ${best}.` : ''}`, 6); audio.play(you > them ? 'cheer' : 'clap', 0.5); mate.mode = you > them ? 'clap' : 'cheer'; } else { turn++; s = -s; phase = 'walk'; cur = null; places(); }
           }
         } else if ((wait += dt) > 2.6) { kit.stop(true); return; }
 
@@ -187,15 +203,17 @@ export function bags(g: Game, kit: Kit) {
         const pile = [0, 0];
         set.forEach((b, i) => {
           const mine = i < 4;
-          if (thrown.includes(b)) { const p = place(b), t = b.at === 'board' || (b.at === 'still' && b.on), under = b.at === 'in', lift = t ? stack(b) : 0; many.put(i, p[0], (under ? target() + 0.03 : p[1] + 0.018 - b.drop) + lift, p[2], { ry: (s > 0 ? l.a : l.a + PI) - b.a, rz: 0, quat: t ? tilt(s > 0 ? l.a : l.a + PI, b.a) : undefined, sy: b.at === 'air' ? 1.25 : 1 }); return; }
+          if (thrown.includes(b)) { const p = place(b), t = b.at === 'board' || (b.at === 'still' && b.on), under = b.at === 'in', lift = t ? stack(b) : 0, lawn = b.at === 'grass' || (b.at === 'still' && !b.on); many.put(i, p[0], (under ? target() + 0.03 : lawn ? W.surface(p[0], p[2]).y + 0.02 : p[1] + 0.018 - b.drop) + lift, p[2], { ry: (s > 0 ? l.a : l.a + PI) - b.a, rz: 0, quat: t ? tilt(s > 0 ? l.a : l.a + PI, b.a) : undefined, sy: b.at === 'air' ? 1.25 : 1 }); return; }
           const k = pile[mine ? 0 : 1]++, inHand = k === 0 && phase !== 'walk' && phase !== 'count' && phase !== 'over' && (mine ? aiming : versus && phase === 'them' && wait < 0.68);
           if (inHand) { const h = mine ? hand() : their(); many.put(i, h[0], h[1] - 0.045, h[2], { ry: l.a, sy: 1.4 }); } else if (phase !== 'walk' && phase !== 'count') rest(l, many, i, s, k);
         });
         const [px, pz] = [me.x, me.z];
         kit.feet(px, pz);
-        mate.speed = phase === 'walk' && he.v > 0.5 ? he.v : phase === 'them' ? swing : 0;
-        mate.mode = phase === 'over' ? mate.mode : phase === 'walk' && he.v > 0.5 ? 'walk' : phase === 'them' && wait < 1.3 ? 'toss' : 'stand';
-        if (versus) { mate.x = he.x; mate.z = he.z; mate.y = W.surface(he.x, he.z).y; mate.yaw += turnTo(mate.yaw, phase === 'walk' && he.v > 0.5 ? yawTo(he.x, he.z, ...spot(false)) : lane() - straight(false)) * lag(8, dt); }
+        if (!versus && go(he, 2.6, dt) && mate.mode === 'walk') { mate.mode = 'sit'; mate.speed = 0; }
+        const walks = he.v > 0.5 && (!versus || phase === 'walk');
+        if (versus) { mate.speed = walks ? he.v : phase === 'them' ? swing : 0; mate.mode = phase === 'over' ? mate.mode : walks ? 'walk' : phase === 'them' && wait < 1.3 ? 'toss' : 'stand'; } else if (walks) { mate.mode = 'walk'; mate.speed = he.v; }
+        mate.x = he.x; mate.z = he.z; mate.y = W.surface(he.x, he.z).y;
+        mate.yaw += turnTo(mate.yaw, walks ? he.yaw : versus ? lane() - straight(false) : seat(l)[2]) * lag(8, dt);
         // A short piece of the arc shows direction and height, not how far it will go.
         if (phase === 'aim') { const [hx, hy, hz] = start(), v = 8.9; kit.line((k) => { const t = 0.02 + k * 0.27, h = v * cos(loft) * t; return [hx - sin(P.yaw) * h, hy + v * sin(loft) * t - 4.9 * t * t, hz - cos(P.yaw) * h]; }, 11, power, mark, 0.024); } else kit.noLine();
       },
@@ -205,19 +223,21 @@ export function bags(g: Game, kit: Kit) {
         const zoom = mix(phase === 'walk' ? 0 : -0.36, -0.66, watch);
         g.stage.zoom += (zoom * g.settings.fov - g.stage.zoom) * lag(7, dt); g.stage.lens();
         const y = W.surface(me.x, me.z).y, first = !eyes;
-        kit.behind(dt, cam, [me.x, y, me.z], P.yaw, P.pitch, first ? 0.02 : mix(3.3, 0.45, watch), first ? 0 : -mix(0.95, 0.5, watch) * s, first ? 1.62 : 1.72, first ? 30 : 9);
+        kit.behind(dt, cam, [me.x, y, me.z], P.yaw, P.pitch, first ? 0.02 : mix(3.3, 0.3, watch), first ? 0 : -0.95 * s, first ? 1.62 : 1.72, first ? 30 : 9);
         const b = cur && thrown.includes(cur) ? place(cur) : place({ u: 0.6, w: 0, y: 0.2 } as Bag), c = cam.position, q = place({ u: 0.55, w: 0, y: 0.25 } as Bag), f = 0.35, X = mix(q[0], b[0], f), Y = mix(q[1], b[1], f), Z = mix(q[2], b[2], f);
         cam.rotation.set(mix(P.pitch - 0.05, Math.atan2(Y - c.y, hypot(X - c.x, Z - c.z)), watch), P.yaw + turnTo(P.yaw, yawTo(c.x, c.z, X, Z)) * watch, 0);
         return true;
       },
       pose: (dt) => {
         const A = g.avatar, y = W.surface(me.x, me.z).y;
-        A.root.visible = eyes;
-        if (phase === 'walk' && me.v > 0.5) { me.yaw += turnTo(me.yaw, yawTo(me.x, me.z, ...spot(true))) * lag(10, dt); A.root.position.set(me.x, y, me.z); A.root.rotation.set(0, me.yaw + PI / 2, 0); A.update(dt, 'stand', me.v); return; }
-        me.yaw = P.yaw;
-        kit.figure(dt, me.x, y, me.z, me.yaw, armPose(angle(), hold.on ? power : 0).pose);
+        // Out of the picture while the view moves past.
+        A.root.visible = eyes && hypot(g.stage.camera.position.x - me.x, g.stage.camera.position.z - me.z) > 1;
+        if (phase === 'walk' && me.v > 0.5) { face += turnTo(face, me.yaw) * lag(10, dt); A.root.position.set(me.x, y, me.z); A.root.rotation.set(0, face + PI / 2, 0); A.update(dt, 'stand', me.v); return; }
+        face = P.yaw;
+        kit.figure(dt, me.x, y, me.z, face, armPose(angle(), hold.on ? power : 0).pose);
       },
     };
+    let face = P.yaw;
     const angle = () => (phase === 'aim' ? (hold.on ? 0.55 - 1.75 * power : 0.55) : phase === 'swing' ? mix(0.55 - 1.75 * power, 1.0, clamp(swing / 0.15)) : phase === 'fly' ? 1.0 + 0.65 * sin(clamp((swing - 0.15) / 0.25) * PI / 2) - 1.4 * clamp((swing - 0.7) / 0.5) : 0.15);
     const hand = (): V3 => kit.near(me.x, W.surface(me.x, me.z).y, me.z, P.yaw, armPose(angle(), power).hand);
     const start = (): V3 => { const f = from(true), [x, z] = at(l, s * (f[0] + HALF), s * f[1]); return [x, target() + f[2], z]; };
@@ -227,19 +247,51 @@ export function bags(g: Game, kit: Kit) {
     const Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), E = new THREE.Euler(), SLOPE = Math.atan((BOARD.high - BOARD.low) / BOARD.len);
     const tilt = (h: number, spin: number) => Q.setFromEuler(E.set(0, h, SLOPE, 'YXZ')).multiply(Q2.setFromEuler(E.set(0, -spin, 0, 'YXZ')));
 
-    if (!versus) { const [x, z] = at(l, 1.6 * (l.chairs > 0 ? -1 : 1), l.chairs * -2.6); mate.x = x; mate.z = z; mate.y = W.surface(x, z).y; mate.yaw = yawTo(x, z, l.x, l.z); }
+    here.busy = true;
+    if (!versus) send(l, he, mate.mode === 'sit' ? [he.x, he.z] : [seat(l)[0], seat(l)[1]]);
+    places();
     P.pitch = -0.05;
     kit.start(a, () => {
-      set.forEach((_, i) => { if (live.has(l.id)) rest(l, many, i, 1, i % 4); });
-      const [x, z] = at(l, -(HALF + BACK) - 0.2, -SIDE - 0.15);
-      Object.assign(mate, { x, z, y: W.surface(x, z).y, yaw: side0, mode: 'stand', speed: 0 });
+      // The bags go back in two piles. The other one stays wherever they are by now.
+      if (live.has(l.id)) set.forEach((_, i) => rest(l, many, i, here.end, i % 4));
+      here.busy = false;
+      if (mate.mode !== 'sit') send(l, he, home(l, here.end));
       P.pitch = 0;
     });
   }
 }
 
-/** Lane frame (x along it, z to the right) to the world. */
-const at = (l: { x: number; z: number; a: number }, x: number, z: number): [number, number] => { const c = cos(l.a), s = sin(l.a); return [l.x + x * c + z * s, l.z - x * s + z * c]; };
+type P2 = [number, number];
+/** Lane frame (x along it, z to the right) to the world and back. */
+const at = (l: { x: number; z: number; a: number }, x: number, z: number): P2 => { const c = cos(l.a), s = sin(l.a); return [l.x + x * c + z * s, l.z - x * s + z * c]; };
+const into = (l: { x: number; z: number; a: number }, X: number, Z: number): P2 => { const c = cos(l.a), s = sin(l.a), dx = X - l.x, dz = Z - l.z; return [dx * c - dz * s, dx * s + dz * c]; };
+/** Where the figure waits beside the bags at one end (1 or -1), and which way it looks. */
+const home = (l: Lane, end: number): P2 => at(l, -end * (HALF + BACK + 0.2), -SIDE - 0.15), idle = (l: Lane, end: number) => l.a - end * (PI / 2 + 0.4);
+/** Somebody on the way through some spots. */
+interface Walker { x: number; z: number; yaw: number; v: number; way: P2[] }
+/** Send somebody to a spot, on foot around the boards. */
+const send = (l: Lane, p: Walker, to: P2) => { p.way = around(into(l, p.x, p.z), into(l, ...to)).map(([u, w]) => at(l, u, w)); };
+function go(p: Walker, v: number, dt: number) {
+  const to = p.way[0];
+  if (!to) { p.v = 0; return true; }
+  const dx = to[0] - p.x, dz = to[1] - p.z, d = hypot(dx, dz), m = min(d, v * dt);
+  if (d > 1e-4) { p.x += (dx / d) * m; p.z += (dz / d) * m; if (d > 0.1) p.yaw = yawTo(0, 0, dx, dz); }
+  p.v = m / max(dt, 1e-3);
+  if (d < 0.05) p.way.shift();
+  return !p.way.length;
+}
+/** The nearer lawn chair: where to sit and which way to look. */
+const seat = (l: Lane): [number, number, number] => { const [x, z] = at(l, -0.9, l.chairs * 2.75); return [x, z, (l.chairs > 0 ? PI / 2 + 0.25 : -PI / 2 - 0.25) + l.a - PI / 2]; };
+
+/** Way on foot from one spot of the lane to another, around the boards. */
+function around(a: P2, b: P2): P2[] {
+  const over = (u: number, w: number) => Math.abs(w) < 0.5 && Math.abs(u) > HALF - 0.2 && Math.abs(u) < HALF + BOARD.len + 0.2, clear = (p: P2, q: P2) => { let out = !over(...p); for (let k = 0; k <= 1; k += 0.03) { const o = over(mix(p[0], q[0], k), mix(p[1], q[1], k)); if (o && out) return false; if (!o) out = true; } return true; };
+  if (clear(a, b)) return [b];
+  const C = [-1, 1].flatMap((e) => [HALF - 0.4, HALF + BOARD.len + 0.4].flatMap((u) => [-0.75, 0.75].map((w): P2 => [e * u, w]))), len = (p: P2[]) => p.reduce((n, q, i) => n + (i ? hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0), 0);
+  let best: P2[] = [a, b], least = Infinity;
+  for (const c of C) if (clear(a, c)) for (const d of C) if (clear(c, d) && clear(d, b)) { const p = [a, c, ...(c === d ? [] : [d]), b], n = len(p); if (n < least) { least = n; best = p; } }
+  return best.slice(1);
+}
 
 /** A square bag of corn, slightly puffed. Its colour shows a little at night, like the boards. */
 function bagShape() {

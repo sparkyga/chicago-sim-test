@@ -38,12 +38,13 @@ const { open, suite } = require('./lib.cjs');
           let dir, s;
           if (good) { const q = plan(h, b, tm); dir = q[1] + gauss() * 0.013; s = clamp(q[2] + gauss() * 0.04, 0.02, 1); } else { dir = Math.atan2(dz, dx) + gauss() * 0.034; s = clamp(quick(left > dist + 0.5 ? Math.min(left, dist + 2.5) : dist) * (1 + gauss() * 0.3) + gauss() * 0.02, 0.03, 1); }
           P.hit(b, dir, s); n++;
-          tm = Math.round(tm + P.play(h, b, tm) + 4);
+          const end = tm + P.play(h, b, tm);
+          tm = Math.round(end + 4);
           if (b.state === 'in') break;
           if (b.state === 'lost') b = P.ball(...from);
           if (!['rest', 'in', 'lost'].includes(b.state)) { st.stuck++; b.state = 'rest'; b.vx = b.vz = 0; }
           if (!Number.isFinite(b.x + b.z + b.y)) st.nan++;
-          if (h.h(b.x, b.z, tm) === null && b.state === 'rest') st.off++;
+          if (h.h(b.x, b.z, end) === null && b.state === 'rest') st.off++; // a drawbridge may take it away later
         }
         st.sum[h.id] = (st.sum[h.id] ?? 0) + n; total += n;
       }
@@ -88,7 +89,7 @@ const { open, suite } = require('./lib.cjs');
 
   // ----------------------------------------------------------------- stones --
   const st = await run(() => {
-    const K = skip, shores = { lagoon: { hand: 2.9, rough: 0.09, reach: 70 }, river: { hand: 1.3, rough: 0.1, reach: 48 }, beach: { hand: 1.05, rough: 0.22, reach: 400 }, rocks: { hand: 3, rough: 0.37, reach: 400 }, storm: { hand: 3, rough: 0.95, reach: 400 } }, kinds = { first: [0.55, 0.22, 0.6, 0.2], new: [0.72, 0.15, 0.48, 0.12], good: [0.9, 0.05, 0.36, 0.045] }, out = {};
+    const K = skip, shores = { lagoon: { hand: 2.9, rough: 0.09, reach: 70 }, river: { hand: 1.3, rough: 0.1, reach: 48 }, beach: { hand: 1.05, rough: 0.22, reach: 400 }, rocks: { hand: 3, rough: 0.37, reach: 400 }, storm: { hand: 3, rough: 0.95, reach: 400 } }, kinds = { first: [0.55, 0.22, 0.52, 0.16], new: [0.72, 0.15, 0.48, 0.12], good: [0.9, 0.05, 0.36, 0.045] }, out = {};
     for (const [n, sh] of Object.entries(shores)) { out[n] = {}; for (const [k, [s, e, l, f]] of Object.entries(kinds)) { let sum = 0, top = 0; for (let i = 0; i < 500; i++) { const q = K.throwIt(clamp(s + gauss() * e), clamp(l + gauss() * f), sh, rnd); sum += q.hops; top = Math.max(top, q.hops); if (!q.done) out.open = true; } out[n][k] = [+(sum / 500).toFixed(1), top]; } }
     return out;
   });

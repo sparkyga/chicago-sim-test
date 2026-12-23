@@ -163,6 +163,11 @@ export class Avatar {
     this.set(this.now);
   }
 
+  /** Change the pose for this frame, on top of whatever the body is doing: hands, elbows, twist. */
+  adjust(f: (p: Pose) => void) { f(this.now); this.set(this.now); }
+  /** The hand itself, for holding things. Its place is in the avatar's frame. */
+  hand(i: 0 | 1): THREE.Object3D { return this.parts[i ? 'handL' : 'handR']; }
+
   /** Jump straight to a pose, for portraits and vehicle changes. */
   snap(p: Pose) { this.now = structuredClone(p); this.set(this.now); }
 
