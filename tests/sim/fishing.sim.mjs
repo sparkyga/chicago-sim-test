@@ -1,6 +1,7 @@
 // Fishing: whoever walks up to the water gets the offer, nobody gets it where they should not, and no key at the
 // wrong moment breaks anything or leaves anything behind.
 import { boot, dice, pause, suite } from './boot.mjs';
+import * as K from '../../src/landmarks/fishing/kinds';
 
 const t = suite('fishing'), s = await boot({ radius: 260, save: { hoods: ['The lakefront', 'Lake Michigan'] } }), { game, player: P, world: W, input } = s;
 const F = game.fishing, A = () => F.angler, L = () => s.store.data.fish, rnd = dice(5), label = () => game.prompts.current?.label ?? '';
@@ -57,6 +58,27 @@ s.said.length = 0; for (const k of ['Digit1', 'KeyT', 'KeyT', 'KeyH', 'KeyF', 'K
 t.ok(game.act?.title === 'Fishing' && !s.garage.current && s.said.some((q) => /Pack up the rod/.test(q)), 'other keys do not take the rod away, and no bike lands on it');
 if (A().phase === 'wait') { input.set('KeyW', true); s.run(1.4); release(); } else s.tap('KeyE');
 t.ok(!A() && !game.act, 'walking on ends it');
+
+// ----------------------------------------------------------- leaving at every moment --
+{
+  await s.put(1893, 214, E); s.run(0.3);
+  const kids = () => [s.stage.scene.children.length, game.avatar.root.children.length].join(), was = kids(), bad = [], paid = [];
+  const plan = (id, at) => { const q = K.kind(id), a = A(); a.plan = { what: { kind: q, junk: null, len: q.len[1], lb: q.lb }, at: a.t + at, nibbles: [], window: 1.2, again: false }; };
+  const bring = { ready() {}, load() { input.set('Space', true); s.run(0.5); }, fly() { this.load(); input.set('Space', false); until(() => A().phase === 'fly', 2); }, wait() { this.fly(); until(() => A().phase === 'wait', 5); s.run(0.4); },
+    fight() { this.wait(); plan('perch', 0.4); until(() => A().biting, 3); s.run(0.2); input.set('Space', true); until(() => A().phase === 'fight', 1); }, land() { this.fight(); A().fish.energy = 0; A().fish.slips = 1e9; until(() => { input.set('Space', A().tension < A().limit * 0.6); return A().phase === 'land'; }, 60); s.run(0.4); }, back() { this.wait(); plan('perch', 0.2); until(() => A().phase === 'back', 6); } };
+  F.shoal.who = () => null;
+  for (const [phase, way] of Object.keys(bring).flatMap((q) => [[q, 'E'], [q, 'teleport']])) {
+    await s.put(1893, 214, E); s.run(2.7); s.tap('KeyE'); s.run(0.4);
+    if (!A()) { bad.push(`no rod before ${phase}`); continue; }
+    bring[phase](); if (A().phase !== phase) bad.push(`${A().phase} instead of ${phase}`);
+    release(); const xp = s.store.data.xp;
+    if (way === 'E') { s.tap('KeyE'); s.run(0.3); } else await s.go(1650, 100);
+    if (A() || game.act || !F.gauge.root.hidden || F.gear.parent) bad.push(`${phase}, ${way}: still fishing`);
+    if (phase === 'land') paid.push(s.store.data.xp - xp);
+    await s.put(1893, 214, E); s.run(0.3); if (kids() !== was) bad.push(`${phase}, ${way}: ${kids()} things for ${was}`);
+  }
+  t.ok(!bad.length && paid.length === 2 && paid.every((q) => q >= 5), `E and a teleport end it in all seven phases, and a fish in the hands is paid (${paid.join(', ')} XP)${bad.length ? `, but ${bad.join('; ')}` : ''}`);
+}
 
 // ------------------------------------------------------------- a cat on the keyboard --
 const keys = ['Space', 'Space', 'Space', 'KeyE', 'KeyV', 'KeyC', 'KeyA', 'KeyD', 'KeyA', 'KeyD', 'KeyW', 'KeyS', 'Digit1', 'Digit2', 'Digit3', 'KeyT', 'KeyX', 'KeyR', 'KeyN', 'KeyF', 'KeyH', 'KeyZ', 'ShiftLeft', 'Backspace'];
