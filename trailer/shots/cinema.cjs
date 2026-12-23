@@ -85,9 +85,9 @@ module.exports = [
       const F = sim.game.fishing, A = F.angler, set = (k, on) => sim.input.set(k, on);
       for (let i = 0; i < 200 && !A.biting; i++) sim.advance(1 / 60);
       sim.advance(0.2); set('Space', true); sim.advance(0.1); if (A.fish) A.fish.slips = 1e9;
-      for (let i = 0; i < 6000 && A.phase === 'fight' && !(A.dist < F.near + 0.64 && A.fish.energy < 0.4); i++) { const f = A.fish; set('Space', A.tension < A.limit * 0.84 && f.move.name !== 'jump'); set('KeyA', f.dir > 0); set('KeyD', f.dir < 0); sim.advance(1 / 60); }
+      for (let i = 0; i < 6000 && A.phase === 'fight' && !(A.dist < F.near + 0.64 && (A.fish.energy <= 0.42 || A.fish.scares > 3)); i++) { const f = A.fish; set('Space', A.tension < A.limit * 0.84 && f.move.name !== 'jump'); set('KeyA', f.dir > 0); set('KeyD', f.dir < 0); sim.advance(1 / 60); }
       for (const k of ['Space', 'KeyA', 'KeyD']) set(k, false);
-      if (A.phase !== 'fight') throw new Error('no fish');
+      if (A.phase !== 'fight' && A.phase !== 'land') throw new Error('no fish');
     },
     frame(t) { if (!t) this.camera(0); if (sim.game.fishing.angler.phase === 'fight') R.keys('Space'); else R.keys(); }, // the last pull
     camera(t) { const [x, y, z] = this.way([[0, 1245.45, 1.36, -2324.15], [3, 1245.1, 1.28, -2324.6]], t); R.look([x, y, z], [1242.95, 1.34, -2326.5], 35); },
@@ -115,7 +115,7 @@ module.exports = [
       for (let x = 1362; x <= 1373; x += 0.5) for (let z = -54; z <= -36; z += 0.5) {
         if (!all[0].yard.free(x, z, 0.7) || !all[0].yard.free(x + dx, z + dz, 0.5)) continue; // inside the fence, clear of the rocks
         let sum = 0, pink = null, near = 99;
-        for (const a of all) { const ex = a.x - x, ez = a.z - z, f = ex * dx + ez * dz, s = -ex * dz + ez * dx, d = Math.hypot(ex, ez); if (d < 2.4) { sum = -99; break; } if (f > 0 && f < 11 && Math.abs(s / f) < 0.56) { sum += 1 / (1 + 0.16 * f); if (f < near && Math.abs(s / f) < 0.45) { near = f; pink = a; } } }
+        for (const a of all) { const ex = a.x - x, ez = a.z - z, f = ex * dx + ez * dz, s = -ex * dz + ez * dx, d = Math.hypot(ex, ez); if (d < 2.6) { sum = -99; break; } if (f > 0 && f < 4.5 && Math.abs(s / f) > 0.4 && Math.abs(s / f) < 0.9) sum -= 0.7; else if (f > 0 && f < 11 && Math.abs(s / f) < 0.56) { sum += 1 / (1 + 0.16 * f); if (f < near && Math.abs(s / f) < 0.45) { near = f; pink = a; } } }
         if (sum > best) { best = sum; this.pink = pink; this.at = [x, sim.world.surface(x, z).y, z, dx, dz]; }
       }
     },
@@ -234,9 +234,9 @@ module.exports = [
     camera(t) { const [k] = this.way([[0, 0], [6, 1.2]], t); R.look([8.6 - 0.2 * k, this.y0 + 2.3, -685.2 - 0.98 * k], [1.3, this.y0 + 5.6, -721], 56); },
   },
   {
-    id: 'door', seconds: 4, way, dice, frame: first, alone: true, date: '2026-06-20T20:26:00-05:00', caption: { text: 'Three old keys. One small door.', from: 0.5 },
+    id: 'door', seconds: 4, way, dice, frame: first, alone: true, date: '2026-06-20T20:09:00-05:00', caption: { text: 'Three old keys. One small door.', from: 0.5 },
     async setup() { sim.store.data.door = false; sim.game.sites.drop('hunt-door'); await R.go(-352, -3098, 1.2); await this.dice(12); sim.advance(3, 1 / 15); },
-    camera(t) { const y = sim.world.surface(-366.1, -3110).y, [a, h, b, f] = this.way([[0, -357.4, 1.3, -3108.3, 38], [4, -363.35, 0.9, -3109.45, 36]], t); R.look([a, y + h, b], [-366.6, y + 0.56, -3110], f); },
+    camera(t) { const y = sim.world.surface(-366.1, -3110).y, [a, h, b, f, k] = this.way([[0, -357.4, 1.3, -3108.3, 38, 1.35], [4, -363.35, 0.9, -3109.45, 36, 0.6]], t); R.look([a, y + h, b], [-366.6, y + k, -3110], f); },
   },
   {
     id: 'end', seconds: 5, way, dice, frame: first, alone: true, date: '2026-06-20T21:14:00-05:00', caption: { text: 'Chicago walk sim', sub: 'Runs in your browser', at: 'mid', size: 118, from: 0.35, to: 5 },
@@ -253,6 +253,6 @@ module.exports = [
       if (G.act?.title !== 'Three locks') throw new Error('the door did not open');
       sim.advance(4.42, 1 / 30); G.fx.life.fill(1e-3); sim.advance(1 / 30, 1 / 30); // without the confetti
     },
-    camera(t) { const y = sim.world.surface(-366.1, -3110).y, [a, h, b, c, k, d] = this.way([[0, -363.5, 0.74, -3112.8, -366.25, 0.54, -3109.95], [3, -363.95, 0.76, -3112.1, -365.85, 0.7, -3110.0]], t); R.look([a, y + h, b], [c, y + k, d], 38); },
+    camera(t) { const y = sim.world.surface(-366.1, -3110).y, [a, h, b, c, k, d] = this.way([[0, -363.5, 0.74, -3112.8, -366.25, 0.54, -3109.95], [1.8, -363.8, 0.75, -3112.5, -366.0, 0.64, -3110.0], [3, -364.62, 0.77, -3112.35, -365.8, 0.72, -3110.0]], t); R.look([a, y + h, b], [c, y + k, d], 38); }, // round to where it looks
   },
 ];
