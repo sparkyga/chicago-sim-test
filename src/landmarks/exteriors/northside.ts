@@ -96,8 +96,11 @@ export function wunders(k: Kit) {
   const W = k.g.world, st = [0xb9b4a8, 0xa39e93, 0xc9c4b6, 0x8f8a80, 0x9b8074];
   let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 26; i++) for (let j = 0; j < 40; j++) {
-    const x = -742 + i * 5 + (rnd() - 0.5) * 0.8, z = -3778 + j * 3.4 + (rnd() - 0.5) * 0.7, r = rnd(), s = (k.look(x, z), W.surface(x, z)), h = rnd(), kind = rnd();
-    if (r < 0.52 || s.cls < 11 || s.cls > 14 || Math.hypot(x + 690, z + 3700) > 82) continue;
+    const x = -742 + i * 5 + (rnd() - 0.5) * 0.8, z = -3778 + j * 3.4 + (rnd() - 0.5) * 0.7, r = rnd(), h = rnd(), kind = rnd();
+    if (r < 0.52 || Math.hypot(x + 690, z + 3700) > 82) continue;
+    k.look(x, z);
+    const s = W.surface(x, z);
+    if (s.cls < 11 || s.cls > 14) continue;
     const q = W.collision.resolve(x, z, s.y, s.y + 1.2, 0.9, 0.2);
     if (q.hx || q.hz) continue;
     const p = k.at(x, z, (rnd() - 0.5) * 0.08, s.y), D = p.draw, c = st[Math.floor(rnd() * 5)];
