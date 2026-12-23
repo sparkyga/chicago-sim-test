@@ -86,7 +86,7 @@ export function stand(g: Game): Built {
   yard(B);
 
   // Signs on the outside.
-  lit.on(F, lit.paint(420, 70, T.plate('ORDER HERE', '#c4261a', '#fbf1d3')), 5.35, 2.13, 6.8, 2.33, 0.05);
+  lit.on(F, lit.paint(420, 70, T.plate('ORDER HERE', '#c4261a', '#fbf1d3')), 5.35, 1.93, 6.8, 2.13, 0.05); // low enough to be read under the awning
   lit.on(F, lit.paint(300, 110, T.neon), 2.35, 1.62, 3.7, 2.04, -0.075); F.back(2.35, 1.62, 3.7, 2.04, -0.08, 0x2b2f33);
   dull.on(F, nk, 4.17, 1.0, 4.63, 1.58, 0.012);
   dull.on(north, dull.paint(760, 120, T.back), 1.2, 1.15, 5.4, 1.75, 0.012);

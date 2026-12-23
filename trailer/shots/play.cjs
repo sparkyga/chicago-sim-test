@@ -148,16 +148,16 @@ module.exports = [
 
   // The map: a pin on the Honeycomb, and there one stands.
   { ...hands, id: 'map', seconds: 3, hud: true, date: '2026-06-20T19:20:00-05:00', save: { xp: 2655, camera: third, look: flag, quests: { homerun: 1, lride: 1, hotdog: 1 }, places: ['wrigley', 'northbeach', 'wieners', 'zoo', 'belmontharbor', 'oakbeach', 'gallagher', 'chess'], hoods: ['Lake View', 'Lincoln Park', 'Old Town', 'Wrigleyville'] }, weather: { temp: 77, feels: 77, wind: 7 },
-    caption: { text: 'Teleport anywhere on the map', at: 'high', from: 0.1, to: 1.6 },
-    async setup() { await R.go(2067, 655, 0.3); await this.luck(19); await this.run(1.6); this.tidy(); this.st = 0; R.tap('KeyM'); await this.run(0.1); const M = sim.menu.map; M.cx = 1640; M.cz = 330; M.s = 0.62; M.draw(); this.style('.film .cap.high { background: #17252fe8; border-radius: 8px; padding: 13px 24px 11px; text-shadow: none; }'); },
+    caption: { text: 'Teleport anywhere on the map', at: 'high', from: 0.1, to: 1.49 },
+    async setup() { await R.go(2067, 655, 0.3); await this.luck(19); await this.run(1.6); this.tidy(); this.st = 0; R.tap('KeyM'); await this.run(0.1); const M = sim.menu.map; M.cx = 1640; M.cz = 266; M.s = 0.62; M.draw(); this.style('.film .cap.high { background: #17252fe8; border-radius: 8px; padding: 13px 24px 11px; text-shadow: none; }'); },
     frame(t) {
-      const M = sim.menu.map, on = sim.menu.isOpen, box = M.el.getBoundingClientRect(), px = (1463 - M.cx) * M.s + M.W / 2 + box.left, py = (240 - M.cz) * M.s + M.H / 2 + box.top;
+      const M = sim.menu.map, box = M.el.getBoundingClientRect(), px = (1463 - M.cx) * M.s + M.W / 2 + box.left, py = (240 - M.cz) * M.s + M.H / 2 + box.top;
       const b = M.goBtn.getBoundingClientRect(), bx = b.width ? b.left + b.width * 0.55 : px, by = b.width ? b.top + b.height * 0.6 : py;
       if (t >= 0.5 && this.st === 0) { this.st = 1; M.drop(px - box.left, py - box.top); M.draw(); }
       if (t >= 1.5 && this.st === 1) { this.st = 2; M.goBtn.click(); }
       const [x, y] = t < 0.55 ? R.at([[0, px + 210, py + 130], [0.42, px, py]], t) : R.at([[0.7, px, py], [1.35, bx, by]], t);
-      this.mouse(x, y, Math.abs(t - 0.53) < 0.08 || Math.abs(t - 1.5) < 0.08); document.querySelector('.film-mouse').hidden = !on;
-      if (!on) { sim.input.stick = [0, 0.55 * R.ease((t - 1.7) / 0.5)]; this.y0 ??= sim.player.yaw; this.aim(this.y0 - 0.06 * R.ease((t - 1.6) / 1.6), -0.03); }
+      this.mouse(x, y, Math.abs(t - 0.53) < 0.08 || Math.abs(t - 1.5) < 0.08); document.querySelector('.film-mouse').hidden = !sim.menu.isOpen;
+      if (!sim.menu.isOpen) { sim.input.stick = [0, 0.55 * R.ease((t - 1.7) / 0.5)]; this.y0 ??= sim.player.yaw; this.aim(this.y0 - 0.06 * R.ease((t - 1.6) / 1.6), -0.03); }
     } },
 
   // What XP unlocks, one second each.

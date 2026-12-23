@@ -193,7 +193,7 @@ module.exports = [
       if (G.act?.title !== 'Three locks') throw new Error('the door did not open');
       sim.advance(4.42, 1 / 30); G.fx.life.fill(1e-3); sim.advance(1 / 30, 1 / 30); // without the confetti
     },
-    camera(t) { const y = sim.world.surface(-366.1, -3110).y, [a, h, b, c, k, d] = this.way([[0, -363.55, 0.74, -3112.75, -366.3, 0.52, -3109.95], [3, -363.75, 0.7, -3112.5, -366.05, 0.6, -3110.0]], t); R.look([a, y + h, b], [c, y + k, d], 38); },
+    camera(t) { const y = sim.world.surface(-366.1, -3110).y, [a, h, b, c, k, d] = this.way([[0, -363.5, 0.74, -3112.8, -366.25, 0.54, -3109.95], [3, -363.95, 0.76, -3112.1, -365.85, 0.7, -3110.0]], t); R.look([a, y + h, b], [c, y + k, d], 38); },
   },
   {
     id: 'day', seconds: 6, way, dice, alone: true, date: '2026-06-20T06:00:00-05:00', settings: { life: 2 }, caption: { text: 'Real Chicago time and weather', from: 0.3 },
