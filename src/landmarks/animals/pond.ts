@@ -85,7 +85,7 @@ export class Geese extends Band {
     for (const m of this.all) { const { bird: b } = m; if (m.trip) continue; const dx = x - b.x, dz = z - b.z, d = Math.hypot(dx, dz), w = r + 0.24 * b.size; if (d >= w || Math.abs(y - b.y) > 0.9) continue; if ((this.shove += dt * 1.5) > 2.4) { this.shove = 0; this.foe = null; this.bored = 5; dodge(m, x, z, this.habits); } return d > 1e-3 ? [(dx / d) * (w - d), (dz / d) * (w - d)] : [w, 0]; }
     return null;
   }
-  draw(d: Draw, land: Land) { for (const m of this.all) { const b = m.bird; d.bird(b, 'goose', b.afloat ? -99 : m.trip ? land.ground(b.x, b.z) : this.floor.get(m) ?? m.at.y, this.sun); } }
+  draw(d: Draw, land: Land) { for (const m of this.all) { const b = m.bird; d.bird(b, 'goose', m.trip ? land.ground(b.x, b.z) : this.floor.get(m) ?? m.at.y, b.afloat ? 0 : this.sun); } }
 }
 
 /** Mallards on a pond, a pair or two, in late spring with a line of ducklings behind the hen. */
@@ -169,5 +169,5 @@ export class Ducks extends Band {
     s.voices.wings(this.x, this.z, up); s.voices.quack(this.x, this.z, true);
     for (const m of gone) if (m.trip) { m.bird.afloat = false; s.splash(m.bird.x, s.land.ground(m.bird.x, m.bird.z), m.bird.z, 0.3); }
   }
-  draw(d: Draw, land: Land) { for (const m of this.all) d.bird(m.bird, 'mallard', m.trip ? land.ground(m.bird.x, m.bird.z) : -99, this.sun); for (const b of this.young) d.bird(b, 'mallard', -99, this.sun); }
+  draw(d: Draw, land: Land) { for (const m of this.all) d.bird(m.bird, 'mallard', m.trip ? land.ground(m.bird.x, m.bird.z) : m.at.y, m.trip ? this.sun : 0); for (const b of this.young) d.bird(b, 'mallard', this.y, 0); }
 }

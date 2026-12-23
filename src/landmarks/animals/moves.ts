@@ -95,7 +95,7 @@ export class Bird {
       if (act !== 'peck' && !this.afloat) A[B.BOB] = (f < 0.62 ? 1 - (2 * f) / 0.62 : -1 + 2 * smooth(0.62, 1, f)) * 0.155 * k.bob * long / s * a;
       this.hop = 0;
     }
-    if (this.afloat) { A[B.SIT] = 1; A[B.LEAN] += 0.02 * Math.sin(this.t * 1.3); A[B.TILT] = 0.025 * Math.sin(this.t * 1.05); }
+    if (this.afloat) { A[B.SIT] = 1.1; A[B.LEAN] += 0.02 * Math.sin(this.t * 1.3); A[B.TILT] = 0.025 * Math.sin(this.t * 1.05); }
     const e = gain(rate, dt), q = gain(70, dt);
     for (let i = 8; i < 27; i++) p[i] += (A[i] - p[i]) * (i >= B.HR && i <= B.KL || i === B.BOB || i === B.TILT ? q : e);
     const up = act === 'dabble' ? -1.25 + 0.06 * Math.sin(this.t * 5) : 0;

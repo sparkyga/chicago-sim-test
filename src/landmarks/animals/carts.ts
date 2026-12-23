@@ -14,7 +14,7 @@ interface Row { carts: Cart[]; solids: Solids | null }
 export const YARD = 46;
 const MAX = 90, GAP = 0.76;
 
-/** The 96 gallon cart of the city, 1.1 m high: a tapered box, a lid that hangs over, a bar and two wheels at the back. */
+/** The 96 gallon cart of the city, 1.1 m high: a tapered box, a lid that hangs over, a bar and two wheels at the back, two feet in front. */
 function shape() {
   const S = new Shape(), ink = 0xffffff, dark = 0x191b1d, x0 = -0.24, x1 = 0.23, X0 = -0.33, X1 = 0.33, y0 = 0.09, w = 0.225, W = 0.295, back = 1.05, front = 0.975;
   const side = (s: number) => { const a = [x1, y0, w * s], b = [x0, y0, w * s], c = [X0, back, W * s], d = [X1, front, W * s]; if (s > 0) S.quad(b, a, d, c, ink, 255); else S.quad(a, b, c, d, ink, 255); };
@@ -29,6 +29,7 @@ function shape() {
   S.quad(lid(0.375, 1.0 - h, -L), lid(-0.36, 1.08 - h, -L), lid(-0.36, 1.08, -L), lid(0.375, 1.0, -L), ink, 255);
   S.quad(lid(-0.36, 1.08 - h, -L), lid(-0.36, 1.08 - h, L), lid(-0.36, 1.08, L), lid(-0.36, 1.08, -L), ink, 255);
   S.box(-0.41, 0.985, 0, 0.035, 0.035, 0.5, dark, 0, 'lr');
+  for (const s of [1, -1]) S.box(0.185, 0.04, 0.165 * s, 0.07, 0.1, 0.09, dark, 0, 'tb'); // it stands on two feet in front, with room for a rat between them
   for (const s of [1, -1]) {
     const n = 8, r = 0.125, z = 0.235 * s, t = z + 0.055 * s, at = (i: number, q: number) => [-0.27 + Math.cos((i / n) * Math.PI * 2) * r, r + Math.sin((i / n) * Math.PI * 2) * r, q];
     for (let i = 0; i < n; i++) if (s > 0) S.quad(at(i, z), at(i, t), at(i + 1, t), at(i + 1, z), dark); else S.quad(at(i + 1, z), at(i + 1, t), at(i, t), at(i, z), dark);
