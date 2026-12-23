@@ -243,7 +243,7 @@ def by_chunk(x, y):
     return np.floor((np.asarray(x) - CX0) / CHUNK).astype(int), np.floor((CY1 - np.asarray(y)) / CHUNK).astype(int)
 
 
-def split_extras(ras):
+def split_extras():
     """Assign decks, rails, trees, cars and furniture to chunks."""
     X = {}
     D = pickle.loads((WORK / "decks.pkl").read_bytes())
@@ -280,9 +280,6 @@ def split_extras(ras):
                 X.setdefault((int(ti[s]), int(tj[s])), {}).setdefault("rails", []).append((xy[s: q + 1], z[s: q + 1], np.append(f[s:q], f[q - 1])))
                 s = q
     P = pickle.loads((WORK / "props.pkl").read_bytes())
-    roads = shapely.union_all([shapely.Polygon(t) for d in D["decks"] if d["kind"] in ("road", "motorway") for t in d["tri"]]).buffer(0.5)
-    P["trees"] = P["trees"][~shapely.contains_xy(roads, P["trees"][:, 0], P["trees"][:, 1])]  # none on a bridge or below it
-    P["trees"] = settle_trees(P["trees"], ras)
     for name in ("trees", "cars", "props"):
         a = P[name]
         ti, tj = by_chunk(a[:, 0], a[:, 1])
@@ -294,37 +291,6 @@ def split_extras(ras):
     return X, D, P
 
 
-def settle_trees(T, ras):
-    """The laser finds the top of a crown, which often hangs over the road. Move the trunk to the nearest lawn or curb,
-    and leave out trees with none close by, such as gantries over an expressway."""
-    road = np.isin(np.arange(48), (K.STREET, K.HIGHWAY, K.PAINT_WHITE, K.PAINT_YELLOW, K.PAINT_GREEN, K.TRAIL, K.RIVER, K.POND, K.LAKE))
-    soft = np.isin(np.arange(48), (K.LAWN, K.GRASS, K.MEADOW, K.WOODS, K.DIRT, K.FLOWERS))
-    firm = np.isin(np.arange(48), (K.SIDEWALK, K.PAVED, K.PLAZA))
-    c, r = ((T[:, 0] - CX0) * 2).astype(int), ((CY1 - T[:, 1]) * 2).astype(int)
-    h, w = ras.shape
-    ok = (c >= 12) & (r >= 12) & (c < w - 12) & (r < h - 12)
-    bad = np.nonzero(ok & road[ras[r.clip(0, h - 1), c.clip(0, w - 1)] % 48])[0]
-    o = np.arange(-11, 12)
-    dc, dr = np.meshgrid(o, o)
-    d = np.hypot(dc, dr) / 2
-    T, keep, moved = T.copy(), np.ones(len(T), bool), 0
-    for i in bad:
-        k = ras[r[i] - 11: r[i] + 12, c[i] - 11: c[i] + 12] % 48
-        for kinds, reach in ((soft, 5.4), (firm, 3.4)):
-            e = np.where(kinds[k], d, 99)
-            m = int(e.argmin())
-            if e.flat[m] <= reach:
-                # a step further in, so that the trunk does not stand on the edge
-                f = 1 + 0.6 / max(e.flat[m], 0.5)
-                T[i, 0], T[i, 1] = CX0 + (c[i] + dc.flat[m] * f + 0.5) / 2, CY1 - (r[i] + dr.flat[m] * f + 0.5) / 2
-                moved += 1
-                break
-        else:
-            keep[i] = False
-    log("trees moved off the road", moved, "left out", int((~keep).sum()))
-    return T[keep]
-
-
 def main():
     t0 = time.time()
     B = pickle.loads((WORK / "buildings2.pkl").read_bytes())
@@ -334,10 +300,7 @@ def main():
     (OUT / "far").mkdir(exist_ok=True)
     gdir = WORK / ("ground_flat" if FLAT else "ground")
     have = {tuple(map(int, p.stem.split("_"))) for p in gdir.glob("*.npz")}
-    full = np.zeros((NCY * 512, NCX * 512), np.uint8)
-    for i, j in have:
-        full[j * 512: j * 512 + 512, i * 512: i * 512 + 512] = np.load(gdir / f"{i}_{j}.npz")["ras"]
-    X, D, P = ({}, None, None) if FLAT else split_extras(full)
+    X, D, P = ({}, None, None) if FLAT else split_extras()
     cell, far = {}, {}
     for b in B:
         c = b["poly"].centroid
@@ -374,6 +337,9 @@ def main():
         fars.append([I, J, len(blob), len(bs)])
     log("far tiles", len(fars), "bytes", sum(f[2] for f in fars))
     # Overview: class ids at 2 m per pixel for the far ground and the maps.
+    full = np.zeros((NCY * 512, NCX * 512), np.uint8)
+    for i, j in have:
+        full[j * 512: j * 512 + 512, i * 512: i * 512 + 512] = np.load(gdir / f"{i}_{j}.npz")["ras"]
     for b in B:
         foot = b["poly"] if FLAT or b["custom"] else footprint(b)
         for p in getattr(foot, "geoms", [foot]):

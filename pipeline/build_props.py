@@ -385,4 +385,63 @@ colp = colp[keep]
 for q in colp:
     put(q[0], q[1], COLUMN, q[3], int(q[2] * 10))
 log("columns", len(colp), {("lamp signal stop bench bus hydrant divvy bikerack bin column shelter flag buoy pier".split()[k] if isinstance(k, int) else k): v for k, v in cnt.items()}, f"{time.time()-t0:.0f}s")
-(WORK / "props.pkl").write_bytes(pickle.dumps(dict(trees=T, props=np.array(props), cars=cars), protocol=5))
+
+ROADS = (K.STREET, K.HIGHWAY, K.PAINT_WHITE, K.PAINT_YELLOW, K.PAINT_GREEN)
+WET = (K.RIVER, K.POND, K.LAKE)
+
+
+def off_road(XY, ras, bad, wanted):
+    """Move the points that stand on ground classes `bad` to the nearest ground of one of the kinds in `wanted`, a list of
+    (classes, metres), and a step further in, so that nothing stands on the edge. Gives points, moved, and what stays."""
+    has = lambda ks: np.isin(np.arange(48), ks)
+    bad, wanted = has(bad), [(has(ks), m) for ks, m in wanted]
+    c, r = ((XY[:, 0] - CX0) * 2).astype(int), ((CY1 - XY[:, 1]) * 2).astype(int)
+    h, w = ras.shape
+    ok = (c >= 12) & (r >= 12) & (c < w - 12) & (r < h - 12)
+    o = np.arange(-11, 12)
+    dc, dr = np.meshgrid(o, o)
+    d = np.hypot(dc, dr) / 2
+    XY, keep, moved = XY.copy(), np.ones(len(XY), bool), np.zeros(len(XY), bool)
+    for i in np.nonzero(ok & bad[ras[r.clip(0, h - 1), c.clip(0, w - 1)] % 48])[0]:
+        k = ras[r[i] - 11: r[i] + 12, c[i] - 11: c[i] + 12] % 48
+        for kinds, reach in wanted:
+            e = np.where(kinds[k], d, 99)
+            m = int(e.argmin())
+            if e.flat[m] <= reach:
+                f = 1 + 0.6 / max(e.flat[m], 0.5)
+                XY[i] = CX0 + (c[i] + dc.flat[m] * f + 0.5) / 2, CY1 - (r[i] + dr.flat[m] * f + 0.5) / 2
+                moved[i] = True
+                break
+        else:
+            keep[i] = False
+    return XY, moved, keep
+
+
+def settle(P):
+    """The laser finds the top of a crown, which often hangs over the road: its trunk belongs on the nearest lawn or curb.
+    Trees with none close by are left out, such as gantries over an expressway. The same for lamps and signs that the map
+    puts into a lane. Bike docks, racks, columns and buoys may stand there."""
+    decks = shapely.union_all([shapely.Polygon(t) for d in D["decks"] if d["kind"] in ("road", "motorway") for t in d["tri"]]).buffer(0.5)
+    P["trees"] = P["trees"][~shapely.contains_xy(decks, P["trees"][:, 0], P["trees"][:, 1])]  # none on a bridge or below it
+    ras = np.zeros((NCY * 512, NCX * 512), np.uint8)
+    for p in (WORK / "ground").glob("*.npz"):
+        i, j = map(int, p.stem.split("_"))
+        ras[j * 512: j * 512 + 512, i * 512: i * 512 + 512] = np.load(p)["ras"]
+    soft, firm = (K.LAWN, K.GRASS, K.MEADOW, K.WOODS, K.DIRT, K.FLOWERS), (K.SIDEWALK, K.PAVED, K.PLAZA)
+    T = P["trees"].copy()
+    T[:, :2], moved, keep = off_road(T[:, :2], ras, (*ROADS, K.TRAIL, *WET), [(soft, 5.4), (firm, 3.4)])
+    log("trees moved off the road", int(moved.sum()), "left out", int((~keep).sum()))
+    P["trees"] = T[keep]
+    Q = P["props"].copy()
+    kind = Q[:, 2].astype(int)
+    fixed = np.isin(kind, (DIVVY, BIKERACK, COLUMN, BUOY, PIER))
+    Q[:, :2], moved, keep = off_road(Q[:, :2], ras, ROADS, [((*firm, *soft), 5.4)])
+    Q[fixed, :2] = P["props"][fixed, :2]
+    keep |= fixed
+    log("lamps and signs moved off the road", int((moved & ~fixed).sum()), "left out", int((~keep).sum()))
+    P["props"] = Q[keep]
+
+
+P = dict(trees=T, props=np.array(props), cars=cars)
+settle(P)
+(WORK / "props.pkl").write_bytes(pickle.dumps(P, protocol=5))
