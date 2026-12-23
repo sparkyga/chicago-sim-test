@@ -92,22 +92,22 @@ export class Guard {
       P.x = wx; P.z = wz; P.y = st.height(p, lx, zz);
       done = true;
     }
-    if (!done) {
-      const s = this.beside(x, z);
-      if (id) G.forget();
-      if (s) P.place(s[0], s[1]);
-    }
-    P.vx = P.vy = P.vz = 0; P.autoRun = false; P.eyeY = P.y + EYE;
-    g.rig.cut();
-    if (id && !done) G.summon(id);
+    const spot = done ? null : this.beside(x, z), stand = () => { if (spot) P.place(spot[0], spot[1]); P.vx = P.vy = P.vz = 0; P.autoRun = false; P.eyeY = P.y + EYE; g.rig.cut(); };
+    if (id) G.forget();
+    stand();
+    // The ride comes along, unless the only room for it is on a track again.
+    if (id && !done && G.summon(id) && G.current && !this.clear(G.current.x, G.current.z, 2.2)) { G.forget(); stand(); }
     audio.play('pop');
-    if (!this.quiet) { this.quiet = 5; g.hud.say('The train had the right of way. No harm done.', 4); }
+    if (!this.quiet) { this.quiet = 5; g.hud.say(id && !G.current ? 'The train had the right of way. No harm done; your ride is put away.' : 'The train had the right of way. No harm done.', 4); }
   }
+
+  /** Is this place on the ground more than `far` from every track? */
+  private clear(x: number, z: number, far: number) { const y = this.g.world.surface(x, z).y; return this.fleet.lines.every((l) => { const n = l.nearest(x, z); return n.d > far || Math.abs(l.at(n.s, A).y - y) > 4; }); }
 
   /** The closest open ground that is not on any track. */
   private beside(x: number, z: number): [number, number] | null {
-    const { g } = this, free = (X: number, Z: number) => { const y = g.world.surface(X, Z).y; return this.fleet.lines.every((l) => { const n = l.nearest(X, Z); return n.d > 2.5 || Math.abs(l.at(n.s, A).y - y) > 4; }); };
-    for (let r = 2.6; r < 45; r += 1.6) for (let i = 0; i < 16; i++) { const a = i * 0.3927, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r, s = g.openSpot(X, Z); if (s && Math.hypot(s[0] - X, s[1] - Z) < 0.1 && free(X, Z)) return s; }
+    const { g } = this;
+    for (let r = 2.6; r < 45; r += 1.6) for (let i = 0; i < 16; i++) { const a = i * 0.3927, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r, s = g.openSpot(X, Z); if (s && Math.hypot(s[0] - X, s[1] - Z) < 0.1 && this.clear(X, Z, 2.5)) return s; }
     return g.openSpot(x, z);
   }
 
