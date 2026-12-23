@@ -51,7 +51,7 @@ export class Hud {
     this.lead = el('p', '', 'Western Avenue to the lake, Irving Park Road to Oak Street. Built from OpenStreetMap, city footprints and LiDAR.');
     this.go = button('Loading map', () => this.onStart(false), 'go');
     this.go.disabled = true;
-    this.again = button('Start over at the beach', () => this.onStart(true), 'plain');
+    this.again = button('Go to the beach', () => this.onStart(true), 'plain');
     this.again.hidden = true;
     const full = handheld() && document.fullscreenEnabled ? button('Full screen', () => { void document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => { full!.hidden = true; }, () => {}); }, 'plain') : null;
     const card = el('div', 'card', el('h1', '', 'Chicago walk sim'), this.lead, el('div', 'row', this.go, this.again, full));
@@ -94,20 +94,28 @@ export class Hud {
   say(t: string, seconds = 3.6, always = false) {
     const last = this.notes.lastElementChild as HTMLElement | null;
     if (last?.textContent === t) last.remove();
-    const n = el('div', always ? 'note always' : 'note', t);
-    this.notes.append(n);
-    while (this.notes.children.length > (this.touch ? 2 : 3)) this.notes.firstElementChild!.remove();
-    setTimeout(() => n.classList.add('out'), seconds * 1000);
-    setTimeout(() => n.remove(), seconds * 1000 + 300);
+    this.waiting = this.waiting.filter((w) => w.n.textContent !== t);
+    this.put(el('div', always ? 'note always' : 'note', t), seconds);
+  }
+
+  /** Lines that came while there was no room. Whoever is on the screen has a moment to be read first. */
+  private waiting: { n: HTMLElement; s: number }[] = [];
+  private put(n: HTMLElement, s: number) { if (this.waiting.length < 9) this.waiting.push({ n, s }); this.next(); }
+  private next() {
+    for (let w = this.waiting[0]; w; w = this.waiting[0]) {
+      const first = this.notes.firstElementChild as HTMLElement | null, now = performance.now();
+      if (this.notes.children.length >= (this.touch ? 2 : 3)) { const left = 1700 - now + Number(first!.dataset.at); if (left > 0) { setTimeout(() => this.next(), left + 10); return; } first!.remove(); }
+      const { n, s } = this.waiting.shift()!;
+      n.dataset.at = String(now);
+      this.notes.append(n);
+      setTimeout(() => n.classList.add('out'), s * 1000);
+      setTimeout(() => { n.remove(); this.next(); }, s * 1000 + 300);
+    }
   }
 
   /** Someone speaking. */
   line(who: string, t: string, seconds = 4) {
-    const n = el('div', 'note speech', el('b', '', who), t);
-    this.notes.append(n);
-    while (this.notes.children.length > (this.touch ? 2 : 3)) this.notes.firstElementChild!.remove();
-    setTimeout(() => n.classList.add('out'), seconds * 1000);
-    setTimeout(() => n.remove(), seconds * 1000 + 300);
+    this.put(el('div', 'note speech', el('b', '', who), t), seconds);
   }
 
   /** What Backspace does: skip, stop, never mind. */

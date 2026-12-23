@@ -5,7 +5,9 @@ import { key } from '../../core/input';
 import { DISPLAY, M, paint, panel, solid } from '../../game/art';
 import { Builder } from '../../game/builder';
 import type { Game } from '../../game/game';
+import { EMOTES } from '../../game/emotes';
 import { SLOTS } from '../../game/looks';
+import { TOP_XP } from '../../game/progress';
 import { lambert, U } from '../../render/materials';
 import { Shape } from '../../world/build/shape';
 import { inPrism } from '../../world/collision';
@@ -177,6 +179,7 @@ export function door(g: Game) {
         if (idle && home && q < 1.7 && !patted) g.prompts.offer({ label: 'Pat the goat', dist: q, act: () => { patted = 1.6; chat = 9; goat.bleat(); audio.play('bleat', 0.8); } });
         goat.pose(dt);
       } else if (scene && here) goat.pose(dt);
+      if (here && !scene && open === 1 && g.garage.current?.def.id === 'goat') { place(false); hold = 3; } // it cannot be in two places
       if ((hold -= dt) < 0) { hold = 3; if (alone && !scene && wall()) { g.sites.drop('hunt-door'); return; } if (!scene && open === 1 && (d > 45 || g.garage.current?.def.id === 'goat')) { const w = wanted(); if (w !== here) place(w); } }
       if (open || scene || d > 1.9 || !idle) return;
       const n = keysHeld(g);
@@ -201,12 +204,13 @@ export function door(g: Game) {
         g.progress.max();
         // Whatever XP would have brought is known now too, so it is not announced piece by piece later.
         for (const [slot, , items] of SLOTS) for (const it of items) if (it.need?.xp && !d.known.includes(`${slot}:${it.id}`)) d.known.push(`${slot}:${it.id}`);
+        for (const e of EMOTES) if (e.need && !d.known.includes(`gesture:${e.id}`)) d.known.push(`gesture:${e.id}`);
         g.store.touch(); g.store.flush();
       }, tell = () => {
         if (told) return;
         told = true;
-        g.hud.announce('Let in at last', 'He had a ticket the whole time', 'Everything is unlocked');
-        g.hud.say('The goat is in the garage. The goat tee is in Look.', 9);
+        g.hud.announce('Let in at last', 'He had a ticket the whole time', `${TOP_XP.toLocaleString('en-US')} XP. Every ride is unlocked.`);
+        g.hud.say('The goat is in the garage, the goat tee in Look, and there are new gestures.', 9);
       };
       const end = () => { g.act = null; if (done) { settle(); tell(); } else { keys.forEach((k) => { k.visible = false; }); setDoor(0, 0); scene = null; } };
       g.act = {
@@ -214,7 +218,7 @@ export function door(g: Game) {
         update(dt) {
           t += dt;
           P.x = px; P.z = pz; P.y = W.floor(px, pz, y + 0.6).y; P.eyeY = P.y + 1.66; P.vx = P.vy = P.vz = 0; P.grounded = true; P.yaw = turn; P.pitch = -0.32;
-          if (g.input.hit('KeyE') && t > 0.3) { g.input.eat('KeyE'); if (t > 1.2) won(); end(); return; }
+          if (g.input.hit('KeyE') && t > 0.3) { g.input.eat('KeyE'); won(); end(); return; }
           keys.forEach((k, i) => {
             const s = t - 0.55 - i * 0.78, [ky, kz] = LOCKS[i];
             if (s < 0) return;

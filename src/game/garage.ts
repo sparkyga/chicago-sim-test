@@ -217,6 +217,8 @@ export class Garage {
 
   /** After a teleport: nothing follows. */
   forget() { this.retire(true); }
+  /** Is it parked close to here? Then a jump to this place leaves it alone. */
+  parkedBy(x: number, z: number) { const v = this.current; return !!v && !this.riding && Math.hypot(v.x - x, v.z - z) < 14; }
 
   /** One frame of driving, or of looking after the parked vehicle. */
   update(dt: number, input: Input, prompts: Prompts, wind: number) {

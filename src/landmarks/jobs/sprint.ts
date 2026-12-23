@@ -85,7 +85,7 @@ export function sprint(g: Game) {
         turn: wrap(P.yaw - Math.atan2(P.x - ax, P.z - az)),
         hint: !on ? 'Back on the bike' : lost > 1 ? 'Back to the trail' : first && t < 7 ? 'North along the lake to the beach house' : undefined, hot: !on || lost > 1,
       };
-    } })) return;
+    } }, true)) return;
     audio.play('beep');
   }
 }

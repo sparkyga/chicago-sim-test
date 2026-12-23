@@ -55,7 +55,7 @@ export class Runner {
     g.each.push((dt) => this.update(dt));
   }
 
-  /** Begin. Does nothing during the tutorial unless the player asked for it. */
+  /** Begin. During the tutorial only if the player asked for it, which ends the tutorial. */
   start(r: Run, asked = false): boolean {
     const { g } = this;
     if (g.tutorial.running) { if (!asked) return false; g.tutorial.stop(false); }
@@ -107,7 +107,7 @@ export const best = (g: Game, id: string): number | null => { const b = g.store.
  *  without that list simply go on. */
 export function shelve(g: Game, id: string) {
   const G = (g as unknown as { games?: { list: { id: string }[]; add(p: object): void } }).games, q = QUESTS.find((v) => v.id === id)!;
-  if (G && best(g, id) !== null && !G.list.some((v) => v.id === id)) G.add({ id, name: q.name, low: true, x: q.x, z: q.z, say: clock });
+  if (G && best(g, id) !== null && !G.list.some((v) => v.id === id)) G.add({ id, name: q.name, low: true, x: q.x, z: q.z, look: q.look, say: clock });
 }
 
 /** Write down a finished run and say how it went. */

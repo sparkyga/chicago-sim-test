@@ -102,14 +102,17 @@ export class Store {
 
   tick(dt: number) { this.timer += dt; if (this.dirty && this.timer > 1) this.flush(); }
 
+  /** Set once everything has been erased: whatever still wants to be written belongs to the old game. */
+  private over = false;
   flush() {
-    if (!this.dirty) return;
+    if (!this.dirty || this.over) return;
     this.dirty = false;
     this.timer = 0;
     try { localStorage.setItem(KEY, JSON.stringify(this.data)); } catch { /* private mode: progress lasts for this visit */ }
   }
 
-  reset() { this.data = structuredClone(FRESH); this.dirty = true; this.flush(); }
+  /** Erase everything. The page has to be loaded again after this. */
+  reset() { this.data = structuredClone(FRESH); this.dirty = true; this.flush(); this.over = true; }
   /** Take over a save from another device. */
   replace(s: Save) { this.data = s; this.dirty = true; this.flush(); }
 }

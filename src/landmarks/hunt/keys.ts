@@ -13,6 +13,9 @@ import './hunt.css';
 /** Where the three old keys lie. The order they are found in does not matter. */
 export const KEY_SPOTS = ['beach', 'hamlin', 'walsh'] as const;
 export type KeySpot = (typeof KEY_SPOTS)[number];
+const TAG: Record<KeySpot, string> = { beach: 'red X, North Avenue Beach', hamlin: 'tennis courts, Hamlin Park', walsh: 'playground, Walsh Park' };
+/** What the tag on the newest key says: where to go next. */
+export const clue = (keys: string[]) => { const k = KEY_SPOTS.find((q) => !keys.includes(q)); return `The tag says: ${k ? TAG[k] : 'ballpark, Sheffield side'}.`; };
 
 const GOLD = 0xe9b43c, XP = 50;
 
@@ -154,7 +157,7 @@ export function take(g: Game, id: KeySpot, x: number, y: number, z: number) {
   const n = d.keys.length;
   prizes.push(new Prize(g, new THREE.Vector3(x, y, z), n - 1, () => {
     audio.play('key');
-    g.hud.say(n === 1 ? 'An old key. 1 of 3.' : n === 2 ? 'Another old key. 2 of 3.' : 'The last old key. 3 of 3. The tag says: ballpark, Sheffield side.', n < 3 ? 5 : 9);
+    g.hud.say(`${n === 1 ? 'An old key' : n === 2 ? 'Another old key' : 'The last old key'}. ${n} of 3. ${clue(d.keys)}`, 9);
   }));
   g.progress.gain(XP, 'Old key');
 }

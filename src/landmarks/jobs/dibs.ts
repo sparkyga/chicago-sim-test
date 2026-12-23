@@ -120,7 +120,7 @@ export function dibs(g: Game) {
 
   g.each.push((dt) => {
     const P = g.player, near = Math.abs(P.x + 1008) < 260 && Math.abs(P.z + 2704) < 220;
-    if (!near) { if (o) { reset(); hide(); } return; }
+    if (!near) { if (o) { if (state === 'held') g.hud.say('The wind took the chair again. It is back on Newport Avenue.', 5); reset(); hide(); } return; }
     if (!g.settled) { reset(); return; }
     if (!W.isReady(BLOWN.x, BLOWN.z, 12)) return;
     show();

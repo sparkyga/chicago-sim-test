@@ -196,7 +196,6 @@ export class MapView {
   private sel: Pin | null = null;
   private hover: Spot | null = null;
   private spots: Spot[] = [];
-  private stations: { n: string; x: number; z: number; color: string }[] = [];
   private card = el('div', 'spot');
   private title = el('h3'); private sub = el('p', 'sub'); private blurb = el('p');
   private goBtn: HTMLButtonElement; private wayBtn: HTMLButtonElement;
@@ -221,9 +220,6 @@ export class MapView {
     const key = el('div', 'legend', swatch('star on'), 'Visited', swatch('star'), 'Not yet', swatch('q'), 'Quest', swatch('l'), 'L station');
     this.el.append(this.cv, box, zoom, this.card, key);
     this.card.hidden = true;
-    const seen = new Map<string, { n: string; x: number; z: number; color: string }>();
-    for (const r of atlas.trains) for (const [n, d] of r.stops) { const i = Math.round(d / r.step) * 3, k = `${n}|${Math.round(r.p[i] / 4000)}`; if (!seen.has(k)) seen.set(k, { n, x: r.p[i] / 20, z: r.p[i + 2] / 20, color: r.color }); }
-    this.stations = [...seen.values()];
     this.order = atlas.lines.map((_, i) => i).sort((a, b) => atlas.length[atlas.lines[b][0]] - atlas.length[atlas.lines[a][0]]);
     this.events();
     new ResizeObserver(() => this.paint()).observe(this.el);
@@ -310,12 +306,11 @@ export class MapView {
       down.set(e.pointerId, [e.offsetX, e.offsetY]);
     });
     const up = (e: PointerEvent) => { const was = down.delete(e.pointerId); if (!was || e.type !== 'pointerup' || drag || down.size) return;
-      // On a touch screen a double tap zooms in, as in other maps.
-      const twice = e.pointerType === 'touch' && e.timeStamp - tapped < 300 && Math.hypot(e.offsetX - last[0], e.offsetY - last[1]) < 30;
+      // A double tap or click zooms in, as in other maps.
+      const twice = e.timeStamp - tapped < 300 && Math.hypot(e.offsetX - last[0], e.offsetY - last[1]) < 30;
       tapped = twice ? 0 : e.timeStamp; last = [e.offsetX, e.offsetY];
       if (twice) this.zoom(2, e.offsetX, e.offsetY); else this.drop(e.offsetX, e.offsetY, e.pointerType === 'touch' ? 22 : 0); };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-    cv.addEventListener('dblclick', () => { if (this.sel && !this.m.stuck()) this.m.go(this.sel); });
     cv.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom(Math.exp(-Math.max(-60, Math.min(60, e.deltaY * (e.deltaMode ? 20 : 1))) * 0.006), e.offsetX, e.offsetY); }, { passive: false });
     cv.addEventListener('keydown', (e) => {
       const st = 70 / this.s, K: Record<string, () => void> = { ArrowLeft: () => { this.cx -= st; }, ArrowRight: () => { this.cx += st; }, ArrowUp: () => { this.cz -= st; }, ArrowDown: () => { this.cz += st; }, '+': () => this.zoom(1.4), '=': () => this.zoom(1.4), '-': () => this.zoom(1 / 1.4), Enter: () => this.drop(this.W / 2, this.H / 2) };
@@ -377,7 +372,7 @@ export class MapView {
     this.streets(c, X, Z, W, H, free);
     // Stations.
     c.font = `600 12px ${BODY}`;
-    for (const q of this.stations) {
+    for (const q of this.atlas.stations) {
       const x = X(q.x), y = Z(q.z);
       if (x < -40 || y < -20 || x > W + 40 || y > H + 20) continue;
       c.fillStyle = q.color; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.rect(x - 4.5, y - 4.5, 9, 9); c.stroke(); c.fill();

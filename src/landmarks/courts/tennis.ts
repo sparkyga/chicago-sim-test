@@ -107,7 +107,7 @@ export class Tennis {
   private fresh = 9; private record = false;
 
   constructor(private g: Game) {
-    g.games.add({ id: 'tennis', name: 'Tennis rally', say: (n) => `a rally of ${n}`, x: 600, z: -3362 });
+    g.games.add({ id: 'tennis', name: 'Tennis rally', say: (n) => `a rally of ${n}`, x: 600, z: -3362, look: [588.8, -3379] });
     this.act = { title: 'Tennis', keys: SERVE, easy: true, update: (dt) => this.update(dt), view: (dt, cam) => this.look(dt, cam), pose: (dt) => this.pose(dt), cancel: () => this.end() };
     g.each.push((dt) => this.each(dt));
   }

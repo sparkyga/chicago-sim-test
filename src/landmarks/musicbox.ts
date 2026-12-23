@@ -118,7 +118,7 @@ export function musicbox(g: Game) {
     if (far < 150) { if (!show.hands) plaster.step(3); } else if (far > 260) plaster.drop();
     if (far > 60 || g.act || !g.garage.walking) return;
     const [x, y, z] = B0.local(P.x, P.y, P.z);
-    if (!ticket && x > -2.6 && x < 1.9 && Math.abs(y) < 0.8) {
+    if (!ticket && x > -2.6 && x < 3.2 && Math.abs(y) < 0.8) {
       const d = Math.hypot(x - BOOTH.x, z - BOOTH.z);
       if (d < 2.4) g.prompts.offer({ label: 'Buy a ticket', dist: d * 0.5, act: () => { ticket = true; audio.play('ching', 0.7); g.hud.line('Dot', 'One for the goat. It is good all day. Sit anywhere, the show waits for you.', 5.5); } });
     }

@@ -38,7 +38,7 @@ export const PLACES: Place[] = [
   p('schubas', 'Schubas Tavern', -1114, 2181, 22, 'A Schlitz tavern from 1903. The brick globe is still on the wall.'),
   p('alphonsus', "St. Alphonsus Church", -1192, 1763, 34, 'Built by a German parish and dedicated in 1897.'),
   p('athenaeum', 'Athenaeum Center', -1161, 1717, 22, 'The theater St. Alphonsus parish built in 1911.'),
-  p('hamlin', 'Hamlin Park', -2446, 1856, 95, 'Ball fields, a pool and tennis courts in Roscoe Village.'),
+  p('hamlin', 'Hamlin Park', -2446, 1856, 95, 'Ball fields, a pool and tennis courts.'),
   p('rathole', 'The Rat Hole', -2229, 2591, 12, 'A rat-shaped print in the sidewalk. The city took the slab away in 2024.', { alt: 'Chicago Rat Hole Splatatouille' }),
   p('lathrop', 'Lathrop Homes', -2425, 1162, 70, 'Public housing from 1938, along the river.'),
   // Lincoln Park
@@ -70,7 +70,7 @@ export const PLACES: Place[] = [
   p('biograph', 'Biograph Theater', 19, 717, 20, 'Federal agents shot John Dillinger beside it in 1934.', { alt: 'Dillinger Victory Gardens' }),
   p('lincolnhall', 'Lincoln Hall', 16, 657, 18, 'Music venue across from the Biograph.'),
   p('kingston', 'Kingston Mines', 65, 967, 25, 'Blues on two stages, since 1968.', { alt: 'blues club' }),
-  p('wieners', 'The Wieners Circle', 509, 1128, 20, 'Char dogs, and a staff that shouts back.', { big: true, alt: 'hot dog stand weiners' }),
+  p('wieners', 'The Wieners Circle', 509, 1128, 20, 'Char dogs, and a staff that shouts back.', { big: true, alt: 'hotdog hot dog stand weiners' }),
   p('massacre', 'St. Valentine’s Day Massacre site', 1010, 96, 20, 'The garage came down in 1967. It is a lawn now.', { alt: 'Capone Moran 2122 Clark' }),
   p('terracotta', 'Terra Cotta Row', -495, 1732, 26, 'Houses that show off the terra cotta works next door.'),
   p('depaul', 'DePaul University', -60, 509, 70, 'The Lincoln Park campus.'),

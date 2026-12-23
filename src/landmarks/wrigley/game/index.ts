@@ -15,7 +15,7 @@ const NEAR = 235;
 
 /** What there is to do in the ballpark. The building itself is next door, in the files around this folder. */
 export function ballgame(g: Game) {
-  g.games.add({ id: 'homer', name: 'Batting practice', say: (n) => `${n} ft`, x: -478, z: -3104 });
+  g.games.add({ id: 'homer', name: 'Batting practice', say: (n) => `${n} ft`, x: -478, z: -3104, look: [-482.5, -3100.3] });
   // One group for everybody, which takes two draw calls: the pitcher, three outfielders, the seller, and the crowd.
   const people = new People(MOST + 8, 240, 24), team = new Team(people), crowd = new Crowd(g, people), scores = new Scores(g), batting = new Batting(g, team, crowd, scores);
   const lunch = new Carry(g, [OX, OZ], 190), counter = new Counter(g, people, (i) => { if (i === 0) lunch.give('mustard'); });

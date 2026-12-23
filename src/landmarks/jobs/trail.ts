@@ -87,6 +87,6 @@ export function trail(g: Game) {
         turn: lost ? wrap(P.yaw - Math.atan2(P.x - fx, P.z - fz)) : undefined,
         hint: g.garage.flying ? 'Flying does not count' : back ? 'You skipped a piece. Pick it up where you left off.' : off > 4 ? 'Paused until you are back on the trail' : first && t < 7 ? `${dir > 0 ? 'Walsh Park' : 'Western Avenue'} is at the other end. No hurry.` : undefined,
       };
-    } });
+    } }, true);
   }
 }

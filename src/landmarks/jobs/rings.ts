@@ -69,7 +69,7 @@ export function rings(g: Game) {
     let t = 0, missed = 0, e = true;
     const first = !g.quests.has(ID), n = V.length;
     if (!R.start({ id: ID, name: NAME, over: () => { next = -1; }, tick(dt): Status | null {
-      const P = g.player, held = g.input.held('KeyE');
+      const P = g.player, held = g.input.held('KeyE', 'Leave');
       t += dt; missed -= dt;
       // E is spent on "Land first" by the time this runs, so look at the key itself.
       if (!flying() || (held && !e)) { g.hud.say(`${NAME} stopped`, 2.4); return null; }
@@ -86,7 +86,7 @@ export function rings(g: Game) {
       if (Math.hypot(P.x - v.x, P.z - v.z) > 240) { g.hud.say(`${NAME} stopped`, 2.4); return null; }
       const dy = v.y - P.y - 1;
       return { time: t, limit: RING_LIMIT, left: `${next + 1} of ${n}`, p: next / n, turn: wrap(P.yaw - Math.atan2(P.x - v.x, P.z - v.z)), hint: missed > 0 ? 'Missed it. Come around again.' : first && t < 9 && Math.abs(dy) > 3 ? (dy > 0 ? 'The next one is higher' : 'The next one is lower') : undefined, hot: missed > 0 };
-    } })) return;
+    } }, true)) return;
     pop(0);
     next = 1;
   }

@@ -8,6 +8,7 @@ interface NamesFile {
   trains: Route[];
 }
 export interface Hood { name: string; x: number; z: number; rings: Float32Array[] }
+export interface Station { n: string; lines: string[]; color: string; x: number; z: number }
 export interface Hit { label: string; sub: string; x: number; z: number; id?: string }
 
 const CELL = 96, key = (i: number, j: number) => (i + 512) * 1024 + j + 512;
@@ -28,6 +29,8 @@ function core(t: string) {
 export class Atlas {
   readonly hoods: Hood[];
   readonly trains: Route[];
+  /** One entry for each station. */
+  readonly stations: Station[] = [];
   readonly names: string[];
   readonly lines: number[][];
   /** Street runs east and west. */
@@ -41,6 +44,12 @@ export class Atlas {
   constructor(d: NamesFile) {
     this.hoods = d.hoods.map((h) => ({ name: h.n, x: h.at[0], z: h.at[1], rings: h.r.map((r) => new Float32Array(r)) }));
     this.trains = d.trains;
+    // Every direction and every branch lists its stops again, a train length apart.
+    const count = new Map<Station, number>();
+    for (const r of d.trains) for (const [n, at] of r.stops) {
+      const i = Math.round(at / r.step) * 3, x = r.p[i] / 20, z = r.p[i + 2] / 20, was = this.stations.find((s) => s.n === n && Math.hypot(s.x - x, s.z - z) < 320);
+      if (!was) { const s = { n, lines: [r.line], color: r.color, x, z }; this.stations.push(s); count.set(s, 1); } else { if (!was.lines.includes(r.line)) was.lines.push(r.line); const k = count.get(was)! + 1; count.set(was, k); was.x += (x - was.x) / k; was.z += (z - was.z) / k; }
+    }
     this.names = d.streets.names;
     this.lines = d.streets.lines;
     this.W = d.addr.W;
@@ -96,6 +105,16 @@ export class Atlas {
         }
       }
     return [...best].map(([s, d]) => ({ s, d })).sort((a, b) => a.d - b.d);
+  }
+
+  /** The nearest point on any street and the direction the street runs there. */
+  closest(x: number, z: number): { x: number; z: number; dx: number; dz: number } | null {
+    let best: { x: number; z: number; dx: number; dz: number } | null = null, bd = Infinity;
+    for (const l of this.lines) for (let i = 1; i + 3 < l.length; i += 2) {
+      const ex = l[i + 2] - l[i], ez = l[i + 3] - l[i + 1], n = Math.hypot(ex, ez), t = Math.max(0, Math.min(1, ((x - l[i]) * ex + (z - l[i + 1]) * ez) / (n * n || 1))), u = l[i] + ex * t, v = l[i + 1] + ez * t, d = Math.hypot(x - u, z - v);
+      if (d < bd && n > 5 && !PLAIN.test(this.names[l[0]])) { bd = d; best = { x: u, z: v, dx: ex / n, dz: ez / n }; }
+    }
+    return best;
   }
 
   /** Address numbers at a point: west (negative means east) and north. */
@@ -169,15 +188,19 @@ export class Atlas {
     const q = clean(text), out: Hit[] = [];
     if (!q) return out;
     const add = (h: Hit) => { if (inPlay(h.x, h.z) && !out.some((o) => o.label === h.label && Math.hypot(o.x - h.x, o.z - h.z) < 80)) out.push(h); };
+    const rank: { v: number; h: Hit }[] = [];
     const hood = (x: number, z: number) => this.hoodAt(x, z)?.name ?? '';
     const pair = text.split(/\s+(?:and|at|&|\/|x)\s+|\s*[&/]\s*/i).filter(Boolean);
     if (pair.length === 2) for (const a of this.streets(pair[0]).slice(0, 3)) for (const b of this.streets(pair[1]).slice(0, 3)) if (a !== b) for (const [x, z] of this.corners(a, b)) add({ label: `${this.names[a]} and ${this.names[b]}`, sub: hood(x, z) || 'Corner', x, z });
     const num = /^(\d{1,4})\s+(?:([nsew])(?:orth|outh|ast|est)?\s+)?(.+)$/.exec(q);
     if (num) for (const s of this.streets(num[3]).slice(0, 2)) { const at = this.address(s, +num[1], num[2] ?? ''); if (at) add({ label: `${num[1]} ${this.label(s, at[0], at[1]).name}`, sub: hood(at[0], at[1]) || 'Address', x: at[0], z: at[1] }); }
-    const words = q.split(' '), fits = (n: string) => { const c = ` ${clean(n)}`; return c.startsWith(` ${q}`) ? 0 : words.every((w) => c.includes(` ${w}`)) ? 1 : words.every((w) => c.includes(w)) ? 2 : 9; };
-    places.map((p) => ({ p, v: Math.min(fits(p.n), p.alt ? fits(p.alt) : 9) })).filter((o) => o.v < 9).sort((a, b) => a.v - b.v).slice(0, 6).forEach(({ p }) => add({ label: p.n, sub: hood(p.x, p.z) || 'Place', x: p.x, z: p.z, id: p.id }));
-    for (const h of this.hoods) if (fits(h.name) < 9) add({ label: h.name, sub: 'Neighborhood', x: h.x, z: h.z });
-    if (pair.length < 2) for (const s of this.streets(q).slice(0, 4)) { const [x, z] = this.middle(s); add({ label: this.names[s], sub: 'Street', x, z }); }
+    // 0 the very name, 1 starts with it, 2 has a word that does, 3 has it somewhere. Of equals, places come before neighborhoods, stations and streets.
+    const words = q.split(' '), fits = (n: string) => { const c = ` ${clean(n)}`; return c === ` ${q}` ? 0 : c.startsWith(` ${q}`) ? 1 : words.every((w) => c.includes(` ${w}`)) ? 2 : words.every((w) => c.includes(w)) ? 3 : 9; };
+    places.map((p) => ({ p, v: Math.min(fits(p.n), p.alt ? Math.max(1, fits(p.alt)) : 9) })).filter((o) => o.v < 9).sort((a, b) => a.v - b.v).slice(0, 6).forEach(({ p, v }) => rank.push({ v, h: { label: p.n, sub: hood(p.x, p.z) || 'Place', x: p.x, z: p.z, id: p.id } }));
+    for (const h of this.hoods) { const v = fits(h.name); if (v < 9) rank.push({ v: v + 0.1, h: { label: h.name, sub: 'Neighborhood', x: h.x, z: h.z } }); }
+    for (const t of this.stations) { const v = Math.min(fits(t.n), fits(`${t.n} station`), fits(`${t.lines.join(' ')} l stations trains ${t.n}`)); if (v < 9) rank.push({ v: v + 0.2, h: { label: `${t.n} station`, sub: t.lines.join(', '), x: t.x, z: t.z } }); }
+    if (pair.length < 2) this.streets(q).slice(0, 4).forEach((s, k) => { const [x, z] = this.middle(s); rank.push({ v: Math.min(2.3, 1.3 + k * 0.5) - (core(this.names[s]) === core(q) ? 1 : 0), h: { label: this.names[s], sub: 'Street', x, z } }); });
+    rank.sort((a, b) => a.v - b.v).forEach((r) => add(r.h));
     return out.slice(0, 9);
   }
 }

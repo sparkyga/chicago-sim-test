@@ -20,7 +20,7 @@ const LEAVE = 78;
 /** Nine holes behind the driving range on Diversey. */
 export function minigolf(g: Game, kit: Kit) {
   clearCourse(g);
-  g.games.add({ id: 'minigolf', name: 'Mini golf', low: true, say: (n) => `nine holes in ${n}`, x: HUT.x - 2.2, z: HUT.z });
+  g.games.add({ id: 'minigolf', name: 'Mini golf', low: true, say: (n) => `nine holes in ${n}`, x: HUT.x - 2.2, z: HUT.z, look: [HUT.x, HUT.z] });
   g.sites.add({ id: 'minigolf', x: MID.x, z: MID.z, r: 210, build: () => buildCourse(g, kit) });
 
   /** Strokes by hole, 0 for not played yet. Null without a putter. */

@@ -179,7 +179,7 @@ export function hamlin(g: Game) {
       if (t >= 0 || found(g, 'hamlin')) return;
       const P = g.player, d = Math.hypot(P.x - wx, P.z - wz);
       lure.update(dt, d);
-      if (d < 2.1 && Math.abs(P.y - y) < 1.5 && g.garage.walking && !g.act) g.prompts.offer({ label: 'Look through the balls', dist: d, act: tip });
+      if (d < 2.1 && Math.abs(P.y - y) < 1.5 && g.garage.walking && !g.act) g.prompts.offer({ label: 'Look through the balls', dist: d - 1.5, act: tip }); // before the racket at the net beside it
     } });
   } });
 

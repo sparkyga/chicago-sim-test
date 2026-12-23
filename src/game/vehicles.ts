@@ -315,6 +315,8 @@ export class Vehicle {
     for (const o of d.off) {
       const [px, pz] = this.forward(o), p = W.collision.resolve(px, pz, y, y + d.h, d.r, step), dx = p.x - px, dz = p.z - pz;
       if (!p.hx && !p.hz) continue;
+      // Far inside something all at once: rising ground has lifted the roof of the bus into a low canopy. Back to where it last fitted.
+      if (Math.hypot(dx, dz) > d.r + 0.5 && Math.hypot(this.x - this.spot[0], this.z - this.spot[1]) < 3) { [this.x, this.z, this.yaw] = this.spot; this.hit(this.speed, 1); this.speed = this.vx = this.vz = 0; return; }
       this.x += dx; this.z += dz; sx += dx; sz += dz;
       if (o) tq += (-dx * Math.cos(this.yaw) + dz * Math.sin(this.yaw)) / o;
     }
@@ -325,7 +327,10 @@ export class Vehicle {
     }
     const [cx, cz] = W.clampToPlay(this.x, this.z);
     if (cx !== this.x || cz !== this.z) { this.x = cx; this.z = cz; this.speed *= 0.9; this.edge = 1; }
+    this.spot = [this.x, this.z, this.yaw];
   }
+  /** Where it stood when nothing was in the way: x, z and yaw. */
+  private spot: [number, number, number] = [NaN, NaN, 0];
   /** Counts down after touching the edge of the map. */
   edge = 0;
 

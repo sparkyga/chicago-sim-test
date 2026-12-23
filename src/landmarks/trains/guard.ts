@@ -29,10 +29,10 @@ export class Guard {
       let ahead = Infinity, who = 0;
       if (!riding && tr.near < 170) {
         const w = G.riding && v ? v : null;
-        const a = this.ahead(tr, P.x, P.z, w ? w.y : P.y, w ? w.def.r + Math.max(...w.def.off) : RADIUS, w ? w.def.r : RADIUS);
+        const a = this.ahead(tr, P.x, P.z, w ? w.y : P.y, w ? w.def.r + Math.max(...w.def.off.map(Math.abs)) : RADIUS, w ? w.def.r : RADIUS);
         if (a < ahead) { ahead = a; who = 1; }
       }
-      if (v && !G.riding && tr.near < 170) { const a = this.ahead(tr, v.x, v.z, v.y, v.def.r + Math.max(...v.def.off), v.def.r); if (a < ahead) { ahead = a; who = 2; } }
+      if (v && !G.riding && tr.near < 170) { const a = this.ahead(tr, v.x, v.z, v.y, v.def.r + Math.max(...v.def.off.map(Math.abs)), v.def.r); if (a < ahead) { ahead = a; who = 2; } }
       this.brake(tr, ahead, dt, tr === mine && tr.halt >= 0 && !g.sites.live.has(`station:${tr.line.halts[tr.halt].id}:near`));
       if (ahead < 0.35 && ahead > -4) this.aside(tr, who);
       else if (!riding && tr.near < 30) this.apart(tr, dt);

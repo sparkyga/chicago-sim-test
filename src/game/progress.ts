@@ -1,6 +1,7 @@
 import { audio } from '../core/audio';
 import type { Store } from '../core/save';
 import type { Hud } from '../ui/hud';
+import { EMOTES } from './emotes';
 import { earned, SLOTS } from './looks';
 import { VEHICLES } from './vehicles';
 
@@ -54,6 +55,12 @@ export class Progress {
       if (!(it.need?.xp || it.need?.best) || !earned(it.need, d) || d.known.includes(k)) continue; // quests and fish bring their own news
       d.known.push(k);
       this.hud.say(`New in Look: ${it.name}.${this.hud.how(' Press L.', '')}`, 6);
+    }
+    for (const e of EMOTES) {
+      const k = `gesture:${e.id}`;
+      if (!e.need?.xp || e.need.xp > d.xp || d.known.includes(k)) continue;
+      d.known.push(k);
+      this.hud.say(`New gesture: ${e.name}.${this.hud.how(' Hold T.', '')}`, 6);
     }
     if (d.known.length > before) { audio.play('level'); this.store.touch(); }
   }

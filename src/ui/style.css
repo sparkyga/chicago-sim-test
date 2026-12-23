@@ -103,7 +103,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .pips i { flex: 1; max-width: 46px; height: 5px; border-radius: 3px; background: linear-gradient(var(--flag-blue) 0 0) 0 0 / calc(var(--p, 0) * 100%) 100% no-repeat #f7f5ee33; }
 .pips small { margin-left: auto; padding-left: 14px; font-size: 12.5px; opacity: .85; }
 .arrive.soft strong { font-size: clamp(28px, 3.6vw, 46px); }
-.bare .corner, .bare .mid, .bare .dot, .bare .touch { visibility: hidden; }
+.bare .corner, .bare .mid, .bare .dot, .bare .touch, .bare .arrive { visibility: hidden; }
 .bare .always { visibility: visible; }
 
 /* ---- live corner ---- */
@@ -172,8 +172,8 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .legend .sw:not(:first-child) { margin-left: 10px; }
 .sw { display: inline-block; width: 14px; height: 14px; flex: none; }
 .sw.star { background: var(--ink); clip-path: polygon(50% 0, 63% 27%, 93% 25%, 76% 50%, 93% 75%, 63% 73%, 50% 100%, 37% 73%, 7% 75%, 24% 50%, 7% 25%, 37% 27%); position: relative; }
-.sw.star:not(.on) { opacity: .42; }
 .sw.star.on { background: var(--flag-red); }
+.sw.star:not(.on)::after { content: ''; position: absolute; inset: 3px; background: #fff; clip-path: inherit; }
 .sw.q { background: var(--sign); border-radius: 50%; }
 .sw.l { background: #c60c30; width: 11px; height: 11px; box-shadow: 0 0 0 2px #fff; }
 
@@ -257,7 +257,9 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .veil.on { opacity: 1; transition-duration: .08s; }
 @media (max-width: 760px) { .tabs button:not(.back) { font-size: 19px; padding: 9px 9px; } .tabs kbd { display: none; } .hintline { display: none; } }
 @media (max-height: 560px) { .mini, .mini canvas { width: 132px; height: 132px; } .xp { width: 132px; } .xprow { flex-wrap: wrap; } .slots { gap: 3px; } .slot svg { width: 17px; } }
-@media (max-width: 1180px) {
+@media (max-width: 760px) { body:not(.is-touch) .arrive { top: 176px; } }
+@media (max-height: 420px) { .ask { max-height: calc(100vh - 84px); overflow: auto; } }
+@media (max-width: 1360px) {
   .mid { bottom: 74px; }
   /* The panel of a vehicle or a game needs the corner, so messages move above it. */
   body:not(.is-touch) .hud:has(.ride:not([hidden])) .mid { bottom: 142px; }

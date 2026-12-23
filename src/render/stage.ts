@@ -43,7 +43,7 @@ export class Stage {
   }
 
   resize() {
-    const w = innerWidth, h = innerHeight;
+    const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight);
     this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * this.settings.renderScale);
     this.renderer.setSize(w, h);
     this.camera.aspect = w / h;

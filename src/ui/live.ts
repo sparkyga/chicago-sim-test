@@ -61,8 +61,8 @@ export class LiveWidget {
     const a = Math.PI * (1 - f), x = 46 + 38 * Math.cos(a), y = 33 - 30 * Math.sin(a);
     this.dot.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
     this.done.setAttribute('stroke-dasharray', `${(day ? f * 108 : 0).toFixed(1)} 200`);
-    this.ray.setAttribute('visibility', day ? 'visible' : 'hidden');
-    this.moon.setAttribute('visibility', day ? 'hidden' : 'visible');
+    this.ray.setAttribute('visibility', day ? 'inherit' : 'hidden'); // not 'visible', or it would stay when P hides the rest
+    this.moon.setAttribute('visibility', day ? 'hidden' : 'inherit');
     if (!day) { const { lit, waxing } = moonAt(now, LAT, LON), r = 5.2, k = (1 - 2 * lit) * r; this.moon.setAttribute('d', lit > 0.97 ? `M0 ${-r}A${r} ${r} 0 1 1 0 ${r}A${r} ${r} 0 1 1 0 ${-r}z` : `M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${Math.abs(k).toFixed(2)} ${r} 0 0 ${k > 0 ? 0 : 1} 0 ${-r}z`); this.moon.setAttribute('transform', waxing ? '' : 'scale(-1 1)'); }
     text(this.sunLine, day ? `Sets ${clockText(new Date(sun.set))}` : `Rises ${clockText(new Date(to))}`);
 

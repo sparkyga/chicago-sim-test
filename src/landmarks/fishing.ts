@@ -117,7 +117,7 @@ class Fishing {
   /** "Fish here", once the player has stood still for a second facing water, and only when nothing else is on offer. */
   private offer(dt: number) {
     const { g } = this, P = g.player, G = g.garage, v = this.boat;
-    const idle = !g.act && !g.tutorial.running && g.settled && g.input.active && !g.emote && !g.wheel.on && (v ? hypot(v.vx, v.vz) < 0.4 : G.walking && P.grounded && !P.swimming && hypot(P.vx, P.vz) < 0.15);
+    const idle = !g.act && !g.tutorial.early && g.settled && g.input.active && !g.emote && !g.wheel.on && (v ? hypot(v.vx, v.vz) < 0.4 : G.walking && P.grounded && !P.swimming && hypot(P.vx, P.vz) < 0.15);
     if (!idle) { this.still = 0; this.look = 0; this.found = null; return; }
     if ((this.still += dt) < 1) return;
     if ((this.look -= dt) <= 0) {

@@ -18,6 +18,7 @@ import type { Hud } from '../ui/hud';
 import type { Pin } from '../ui/map';
 import type { Tab } from '../ui/menu';
 import { Wheel } from '../ui/wheel';
+import { C } from '../world/classes';
 import type { World } from '../world/world';
 import { Ambience } from './ambience';
 import type { Atlas } from './atlas';
@@ -113,7 +114,7 @@ export class Game {
   menu: (t: Tab) => void = () => {};
   /** Turning the avatar in the Look tab: angle, or null when closed. */
   studio: number | null = null;
-  private landing: { x: number; z: number; yaw: number | null; face: [number, number] | null; boat: boolean } | null = null;
+  private landing: { x: number; z: number; yaw: number | null; face: [number, number] | null; along: [number, number] | null; boat: boolean } | null = null;
   private clock = 0;
   private trip = 0;
   private lastAt: [number, number] = [0, 0];
@@ -175,14 +176,14 @@ export class Game {
   get stuck(): string | null { return this.act?.why ?? null; }
 
   /** Teleport. The world freezes behind a veil until the ground there has loaded. */
-  goTo(x: number, z: number, o: { yaw?: number; face?: [number, number] } = {}) {
+  goTo(x: number, z: number, o: { yaw?: number; face?: [number, number]; /** Land on the sidewalk of a street that runs this way. */ along?: [number, number] } = {}) {
     this.leaveAct();
-    this.garage.forget();
+    if (!this.garage.parkedBy(x, z)) this.garage.forget();
     const P = this.player, W = this.world;
     [P.x, P.z] = W.clampToPlay(x, z);
     P.vx = P.vy = P.vz = 0;
     P.autoRun = false;
-    this.landing = { x: P.x, z: P.z, yaw: o.yaw ?? null, face: o.face ?? null, boat: false };
+    this.landing = { x: P.x, z: P.z, yaw: o.yaw ?? null, face: o.face ?? null, along: o.along ?? null, boat: false };
     this.settled = false;
     this.onVeil(true);
   }
@@ -192,7 +193,15 @@ export class Game {
     // A place beside the water is reached on its shore; a pin dropped in the water means the water.
     const l = this.landing!, W = this.world, dry = this.openSpot(l.x, l.z), wet = W.floor(l.x, l.z, 1e4).kind === 'water' && !(l.face && dry), at = wet ? [l.x, l.z] : dry ?? [l.x, l.z];
     this.landing = null;
-    const yaw = l.face && Math.hypot(l.face[0] - at[0], l.face[1] - at[1]) > 1.5 ? Math.atan2(at[0] - l.face[0], at[1] - l.face[1]) : l.yaw ?? this.player.yaw;
+    if (l.along) {
+      const [dx, dz] = l.along;
+      find: for (let r = 5; r < 17; r++) for (const s of [1, -1]) {
+        const u = l.x - dz * r * s, v = l.z + dx * r * s, o = W.surface(u, v).cls === C.SIDEWALK && this.openSpot(u, v);
+        if (o && Math.hypot(o[0] - u, o[1] - v) < 2) { at[0] = o[0]; at[1] = o[1]; break find; }
+      }
+      l.yaw = [Math.atan2(-dx, -dz), Math.atan2(dx, dz)].sort((a, b) => this.open(at[0], at[1], b) - this.open(at[0], at[1], a))[0];
+    }
+    const yaw = l.face && Math.hypot(l.face[0] - at[0], l.face[1] - at[1]) > 1.5 ? Math.atan2(at[0] - l.face[0], at[1] - l.face[1]) : l.yaw ?? this.outlook(at[0], at[1], this.player.yaw);
     this.arrive(at[0], at[1], yaw);
     this.settled = true;
     this.store.data.at = { x: Math.round(at[0]), z: Math.round(at[1]), yaw: Math.round(yaw * 100) / 100 };
@@ -200,6 +209,18 @@ export class Game {
     audio.play('pop');
     if (wet && W.surface(l.x, l.z).water && W.depth(l.x, l.z, W.surface(l.x, l.z).cls) > 1) this.garage.summon('boat');
     this.onVeil(false);
+  }
+
+  /** How far one sees over the ground in a direction, up to 60 m, before a building is in the way. */
+  private open(x: number, z: number, yaw: number) {
+    const W = this.world, y = W.surface(x, z).y + 1.6, see = (a: number) => { let r = 1; while (r < 60 && !W.collision.blocked(x - Math.sin(a) * r, z - Math.cos(a) * r, y - 0.3, y + 0.3)) r += r < 12 ? 0.8 : 2; return r; };
+    return Math.min(see(yaw - 0.22), see(yaw), see(yaw + 0.22));
+  }
+  /** Keep looking the way one did, unless that means looking at a wall. */
+  private outlook(x: number, z: number, yaw: number) {
+    let best = yaw, far = this.open(x, z, yaw);
+    for (let k = 1; far < 15 && k < 16; k++) { const a = yaw + Math.ceil(k / 2) * (k % 2 ? 0.4 : -0.4), d = this.open(x, z, a); if (d > far + 1) { far = d; best = a; } }
+    return best;
   }
 
   private leaveAct() { const a = this.act; this.act = null; a?.cancel?.(); this.answer(null); this.wheel.close(); this.emote = null; }
@@ -247,7 +268,7 @@ export class Game {
   /** Put the player down somewhere. Nothing follows. */
   arrive(x: number, z: number, yaw = this.player.yaw, pitch = 0) {
     this.leaveAct();
-    this.garage.forget();
+    if (!this.garage.parkedBy(x, z)) this.garage.forget();
     this.explore.reset();
     this.lastAt = [x, z];
     this.player.place(x, z, yaw);
@@ -307,6 +328,12 @@ export class Game {
     P.place(s[0], s[1]); this.rig.cut(); this.hud.say('Moved to open ground'); audio.play('pop');
   }
 
+  /** Open a page of the menu if its key was pressed. */
+  private pages(): boolean {
+    for (const [k, t] of [['KeyM', 'map'], ['KeyG', 'garage'], ['KeyJ', 'journal'], ['KeyL', 'look'], ['KeyO', 'settings']] as const) if (this.input.active && this.input.hit(k)) { this.menu(t); return true; }
+    return false;
+  }
+
   frame(dt: number) {
     const { player: P, world: W, input, garage: G, settings, hud } = this;
     U.uTime.value += dt;
@@ -317,8 +344,9 @@ export class Game {
     P.yaw -= mx * s;
     P.pitch = Math.max(-1.5, Math.min(1.5, P.pitch + (settings.invertY ? my : -my) * s));
     this.still = mx || my ? 0 : this.still + dt;
-    if (input.active) this.looked += (Math.abs(mx) + Math.abs(my)) * s;
+    if (input.active) this.looked += (Math.abs(mx) + Math.abs(my)) * s + (G.walking && input.held('ArrowLeft') !== input.held('ArrowRight') ? 1.9 * dt : 0);
     if (input.hit('F3') || input.hit('Backquote')) hud.toggleDebug();
+    if (!this.settled && this.pages()) return;
     if (!this.settled || !input.active) { this.wheel.close(); if (this.settled && this.studio !== null) this.pose(dt); this.view(dt, zoom); this.shelter(dt); this.sites.update(dt, P.x, P.z); this.others(dt); return; }
 
     if (this.asking) {
@@ -328,7 +356,7 @@ export class Game {
     }
     this.emoting(dt, mx0, my0);
     KEYS.forEach(([k], i) => { if (input.hit(k)) { G.summon(VEHICLES[i].id); this.rig.cut(); } });
-    for (const [k, t] of [['KeyM', 'map'], ['KeyG', 'garage'], ['KeyJ', 'journal'], ['KeyL', 'look'], ['KeyO', 'settings']] as const) if (input.hit(k)) { this.menu(t); return; }
+    if (this.pages()) return;
     if (input.hit('KeyN')) this.daylight();
     if (input.hit('KeyK')) this.photo();
     if (input.hit('KeyP')) { document.body.classList.toggle('bare'); if (document.body.classList.contains('bare')) setTimeout(() => hud.say('P shows it again', 2, true), 0); }
@@ -422,7 +450,6 @@ export class Game {
     if (this.trip >= 5) { const n = Math.floor(this.trip); this.trip -= n; this.progress.gain(n); }
     if (!this.act) S.at = { x: Math.round(P.x), z: Math.round(P.z), yaw: Math.round(P.yaw * 100) / 100 };
     this.store.touch();
-    this.quests.check();
   }
 
   /** Street sign, waypoint and XP bar. */
@@ -430,12 +457,12 @@ export class Game {
     const { player: P, hud, explore: E, store } = this, l = E.street >= 0 ? this.atlas.label(E.street, P.x, P.z) : null;
     hud.setWhere({ street: l?.name ?? '', block: l?.number ? `${Math.floor(l.number / 100) * 100} ${l.side}` : '', area: E.area, place: E.place?.n ?? '' });
     const n = this.progress.next;
-    hud.setXp(store.data.xp, n?.from ?? 0, n?.def.xp ?? null, n ? `${n.def.name} at ${n.def.xp.toLocaleString('en-US')}` : 'Everything unlocked', store.data.door ? 3 : store.data.keys.length);
+    hud.setXp(store.data.xp, n?.from ?? 0, n?.def.xp ?? null, n ? `${n.def.name} at ${n.def.xp.toLocaleString('en-US')}` : store.data.door ? 'Every ride unlocked' : 'One ride is left', store.data.door ? 3 : store.data.keys.length);
     const w = front(this.waypoint);
     this.beacon.show(w, w ? this.world.surface(w.x, w.z).y : 0, this.stage.camera.position);
     if (!w) { hud.setWay(null); return; }
     const d = Math.hypot(w.x - P.x, w.z - P.z);
-    if (d < 14) { this.waypoint = null; hud.say(`You are at ${w.label}`); audio.play('found', 0.6); return; }
+    if (d < 14) { this.waypoint = null; hud.say(`You are at ${w.label.replace(/^Your /, 'your ')}`); audio.play('found', 0.6); return; }
     hud.setWay(`${w.label}, ${d < 160 ? `${Math.round((d * FT) / 10) * 10} ft` : `${(d / MILE).toFixed(1)} mi`}`, P.yaw - Math.atan2(P.x - w.x, P.z - w.z));
   }
 
@@ -443,6 +470,8 @@ export class Game {
   private pose(dt: number) {
     const { player: P, garage: G, avatar: A } = this, v = G.riding ? G.current! : null, pack = v?.def.kind === 'pack', R = A.root;
     A.root.visible = true;
+    if (this.studio !== null) A.whole();
+    if (this.act && this.studio !== null) { R.position.set(P.x, P.y, P.z); R.rotation.set(0, P.yaw + Math.PI / 2, 0); A.update(dt, 'stand', 0); return; } // to change clothes one stands up
     if (this.act) { if (this.act.pose) this.act.pose(dt); else A.root.visible = false; return; }
     if (v && !pack) {
       const seat = v.riderPose();

@@ -97,7 +97,8 @@ export class Player {
     } else this.vy -= GRAVITY * h;
     if (this.grounded && input.held('Space') && !this.swimming) { this.vy = JUMP; this.grounded = false; }
 
-    const step = this.swimming ? CLIMB_OUT : this.grounded ? STEP : 0.25;
+    // Near its edge the water is shallow enough to stand in, also at the foot of a harbor wall: out over that as well.
+    const step = this.swimming || (s0.water && this.y < s0.y - 0.05) ? CLIMB_OUT : this.grounded ? STEP : 0.25;
     const move = Math.hypot(this.vx, this.vz) * h, parts = Math.max(1, Math.ceil(move / 0.16));
     for (let i = 0; i < parts; i++) {
       const { x, z } = this;

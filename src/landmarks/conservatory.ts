@@ -84,6 +84,6 @@ function read(g: Game, id: PlantId) {
   g.store.touch();
   const left = PLANTS.filter((q) => !n[`plant:${q}`]).length;
   g.progress.gain(10, name);
-  g.hud.say(left ? `${5 - left} of 5 labelled plants` : 'All five labels read. The plants knew all along.', left ? 3 : 6);
+  g.hud.say(left ? `${5 - left} of 5 labeled plants` : 'All five labels read. The plants knew all along.', left ? 3 : 6);
   if (!left) audio.play('found', 0.8);
 }

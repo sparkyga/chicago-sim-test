@@ -66,7 +66,7 @@ export function range(g: Game, kit: Kit) {
   const W = g.world, P = g.player, S = g.store.data;
   // Laser returns that are lamps and people on the deck, not trees.
   W.clearing([[1207, -1561], [1240, -1561], [1256, -1563.6], [1270, -1568], [1283, -1573.8], [1305, -1587.6], [1301, -1596.5], [1289, -1588], [1272, -1579.6], [1252, -1573.4], [1232, -1570.6], [1207, -1571.6]], { furniture: false, cars: false });
-  g.games.add({ id: 'drive', name: 'Driving range', say: (n) => `${n} yards`, x: 1239.4, z: -1553 });
+  g.games.add({ id: 'drive', name: 'Driving range', say: (n) => `${n} yards`, x: 1239.4, z: -1553, look: [1217, -1567.5] });
   g.sites.add({ id: 'range', x: 1262, z: -1598, r: 260, build });
   let club: THREE.Mesh | null = null, clubKind = '', chosen = 4;
 

@@ -53,7 +53,7 @@ function throwPose(back: number, go: number): { pose: Pose; hand: V3 } {
 export function stones(g: Game, kit: Kit) {
   const W = g.world, P = g.player, rings = new Rings();
   g.stage.scene.add(rings.mesh);
-  g.games.add({ id: 'skips', name: 'Skipping stones', say: (n) => `${n} ${n === 1 ? 'skip' : 'skips'}`, x: PILES[2].x, z: PILES[2].z });
+  g.games.add({ id: 'skips', name: 'Skipping stones', say: (n) => `${n} ${n === 1 ? 'skip' : 'skips'}`, x: PILES[2].x, z: PILES[2].z, look: [PILES[2].x + 9.9, PILES[2].z - 1.4] });
   for (const p of PILES) g.sites.add({ id: `stones:${p.id}`, x: p.x, z: p.z, r: 90, build: () => build(p) });
   /** Middle of the pile: beside the thrower and a step back from the water. */
   const heap = (p: Pile): [number, number] => { const c = cos(p.a), s = sin(p.a), f = -(p.back ?? 0.55), r = 0.95 * p.side; return [p.x + f * c + r * s, p.z - f * s + r * c]; };

@@ -7,6 +7,7 @@ import { KEYS } from '../game/progress';
 import { QUESTS } from '../game/quests';
 import { VEHICLES } from '../game/vehicles';
 import type { Game } from '../game/game';
+import { clue } from '../landmarks/hunt/keys';
 import { spotted, WILDLIFE } from '../landmarks/animals/kinds';
 import { fishingPage } from '../landmarks/fishing/page';
 import { button, el, show, text } from './dom';
@@ -107,7 +108,7 @@ export class Menu {
     const far = (m: number) => (m < 160 ? `${Math.round((m * FT) / 10) * 10} ft` : `${(m / MILES).toFixed(1)} mi`);
     const dist = d.far, total = (k: string) => far(dist[k] ?? 0);
     const quests = QUESTS.map((q) => {
-      const done = g.quests.has(q.id), c = g.quests.count(q.id), e = el('li', done ? 'done' : '', el('div', '', el('b', '', q.name), el('span', '', q.what), c && !done ? el('small', '', c) : null), el('em', '', done ? 'Done' : `${q.xp} XP`));
+      const done = g.quests.has(q.id), c = g.quests.count(q.id), e = el('li', done ? 'done' : '', el('div', '', el('b', '', q.name), el('span', '', q.what), c && !done ? el('small', '', c) : null), el('em', '', done ? 'Done' : `${q.xp.toLocaleString('en-US')} XP`));
       if (q.x !== undefined && !done) e.append(button('Show', () => jump(q.x!, q.z!, q.name), 'plain'));
       return e;
     });
@@ -118,9 +119,9 @@ export class Menu {
       by.set(h, [...(by.get(h) ?? []), b]);
     }
     const hoods = [...g.atlas.hoods].sort((a, b) => a.name.localeCompare(b.name)).map((h) => { const v = d.hoods.includes(h.name), b = button(h.name, () => jump(h.x, h.z, h.name), v ? 'chip on' : 'chip'); b.title = v ? 'Visited' : 'Not visited yet'; return b; });
-    const L = g.locals, folks = L.list.map((l) => { const met = !!L.heard(l), h = g.atlas.hoodAt(l.x, l.z)?.name ?? 'the park', b = button(met ? `${l.name}, ${l.job}` : `Someone in ${h}`, () => jump(l.x, l.z, l.name), met ? 'chip on' : 'chip'); b.disabled = !met; return b; });
+    const L = g.locals, folks = L.list.map((l) => { const met = !!L.heard(l), h = g.atlas.hoodAt(l.x, l.z)?.name, b = button(met ? `${l.name}, ${l.job}` : h ? `Someone in ${h}` : 'Someone on the lakefront', () => jump(l.x, l.z, l.name), met ? 'chip on' : 'chip'); b.disabled = !met; return b; });
     const wild = WILDLIFE.map((k) => { const v = !!d.counts[`seen:${k.id}`], b = button(v ? k.name[0].toUpperCase() + k.name.slice(1) : k.hint, () => {}, v ? 'chip on' : 'chip'); b.disabled = true; b.title = v ? 'Spotted' : 'Not spotted yet'; return b; });
-    const keys = d.door ? 'The small door at Wrigley Field is open.' : d.keys.length ? `${d.keys.length} of 3 old keys found. Something at the ballpark has three locks.` : '';
+    const keys = d.door ? 'The small door at Wrigley Field is open.' : d.keys.length ? `${d.keys.length} of 3 old keys found. ${clue(d.keys)}` : '';
     P.replaceChildren(
       el('div', 'cols',
         el('div', '',

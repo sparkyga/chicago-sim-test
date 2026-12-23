@@ -43,7 +43,7 @@ async function boot() {
 
     // Interface around the game.
     const veil = el('div', 'veil'), widget = new LiveWidget(), base = new MapBase(world);
-    document.body.append(veil);
+    hud.root.before(veil); // under the interface, or nobody could read that a block is still loading
     game.onVeil = (on) => veil.classList.toggle('on', on);
     const model: MapModel = {
       at: () => player,
@@ -54,7 +54,14 @@ async function boot() {
       hoodVisited: (n) => store.data.hoods.includes(n),
       quests: () => QUESTS.filter((q) => q.x !== undefined && !game.quests.has(q.id)),
       stuck: () => game.stuck,
-      go: (p) => { menu.close(); if (game.waypoint && Math.hypot(game.waypoint.x - p.x, game.waypoint.z - p.z) < 60) game.waypoint = null; const f = FRONTS[p.place ?? PLACES.find((q) => q.x === p.x && q.z === p.z)?.id ?? '']; if (f) game.goTo(f[0], f[1], { face: [f[2], f[3]] }); else game.goTo(p.x, p.z, p.place || QUESTS.some((q) => q.x === p.x && q.z === p.z) ? { face: [p.x, p.z] } : {}); },
+      go: (p) => {
+        menu.close();
+        const at = (q: { x?: number; z?: number }) => q.x === p.x && q.z === p.z, f = FRONTS[p.place ?? PLACES.find(at)?.id ?? ''], q = [...QUESTS, ...game.games.list].find(at);
+        if (game.waypoint && Math.hypot(game.waypoint.x - p.x, game.waypoint.z - p.z) < 60) game.waypoint = null;
+        if (f) { game.goTo(f[0], f[1], { face: [f[2], f[3]] }); return; }
+        const s = !p.place && !q && atlas.hoods.some(at) ? atlas.closest(p.x, p.z) : null; // a neighborhood is a name on the map: go to a street in it
+        if (s) game.goTo(s.x, s.z, { along: [s.dx, s.dz] }); else game.goTo(p.x, p.z, q?.look ? { face: q.look } : p.place || q ? { face: [p.x, p.z] } : {});
+      },
     };
     const mini = new MiniMap(base, atlas, model), menu = new Menu(document.body, game, base, model);
     game.studioBox = () => menu.free();
@@ -71,7 +78,9 @@ async function boot() {
     landmarks(game);
 
     // Where to begin: the beach the first time, the last position after that.
-    const at = store.data.at, back = !!at && store.data.tutorial && world.inPlay(at.x, at.z), first = back ? at! : SPAWN;
+    // Whoever left the tutorial open but has been around since does not have to start over.
+    const was = store.data.at, at = was && world.clampToPlay(was.x, was.z), known = store.data.tutorial || store.data.xp >= 100, back = !!at && known && Math.hypot(at[0] - was.x, at[1] - was.z) < 30, first = back ? { x: at[0], z: at[1], yaw: was.yaw } : SPAWN;
+    if (known) store.data.tutorial = true;
     [player.x, player.z] = [first.x, first.z];
     player.yaw = first.yaw;
 
@@ -155,6 +164,7 @@ async function boot() {
     menu.onOpen = () => { input.active = false; input.clear(); input.unlock(); audio.hush(true); show(true); };
     menu.onClose = () => { game.studio = null; stage.lens(); show(false); input.clear(); if (started) play(); }; // the key that closed it must not open it again
     const show = (on: boolean) => { hud.root.classList.toggle('under', on); if (on && menu.tab === 'map') game.mapOpened = true; };
+    input.onRefused = () => hud.say('Click to look around', 5);
     // Losing the mouse, as with Escape, opens the menu. Notices can come late, so look again a moment later.
     input.onLockChange = (on) => { if (!on) setTimeout(() => { if (!input.locked && started && input.active && !menu.isOpen) menu.open('help'); }, 90); };
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.repeat && started && input.active && !menu.isOpen) { e.stopImmediatePropagation(); menu.open('help'); } }, true);

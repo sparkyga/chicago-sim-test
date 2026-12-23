@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { chicagoHour } from '../core/clock';
+import type { Post } from '../world/collision';
 import { People, type Folk, type Mode, type Person } from '../render/people';
 import { paint } from './art';
 import type { Game } from './game';
@@ -71,6 +72,16 @@ export class Locals {
     return (!h || (h[0] < h[1] ? this.hour >= h[0] && this.hour < h[1] : this.hour >= h[0] || this.hour < h[1])) && (!l.when || l.when());
   }
 
+  /** Nobody walks or parks through them. */
+  private bodies = new Map<Local, Post>();
+  private body(l: Local, y: number | null) {
+    const W = this.g.world.collision, was = this.bodies.get(l), all = (p: Post) => ({ prisms: [], segs: [], posts: [p] });
+    if (y === null) { if (was) { W.remove(all(was)); this.bodies.delete(l); } return; }
+    if (was) { was.y0 = y - 0.1; was.y1 = y + 1.7; return; }
+    const p = { x: l.x, z: l.z, r: 0.24, y0: y - 0.1, y1: y + 1.7 };
+    this.bodies.set(l, p); W.add(all(p));
+  }
+
   private update(dt: number) {
     const { g, busy } = this, P = g.player, W = g.world;
     if ((this.clock -= dt) <= 0) {
@@ -82,7 +93,8 @@ export class Locals {
           const y = W.floor(l.x, l.z, l.y === undefined ? W.surface(l.x, l.z).y + 0.25 : l.y + 0.6).y; // on paving, but not on top of the bench they sit on
           if (q) q.y = y; // the floor of a hand-built place can come a moment after them
           else this.shown.set(l, this.people.add({ x: l.x, y, z: l.z, yaw: l.yaw, mode: l.mode ?? 'stand', scale: l.scale ?? 1, folk: l.folk }));
-        } else if (q && busy?.l !== l) { this.people.remove(q); this.shown.delete(l); }
+          this.body(l, y);
+        } else if (q && busy?.l !== l) { this.people.remove(q); this.shown.delete(l); this.body(l, null); }
       }
     }
     if (busy && (busy.t -= dt) <= 0) this.busy = null;

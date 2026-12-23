@@ -76,7 +76,7 @@ export class Hoops {
   private q = new THREE.Quaternion();
 
   constructor(private g: Game) {
-    g.games.add({ id: 'hoops', name: 'Shooting hoops', say: (n) => (n === 1 ? '1 basket' : `${n} baskets in a row`), x: 225, z: -175 });
+    g.games.add({ id: 'hoops', name: 'Shooting hoops', say: (n) => (n === 1 ? '1 basket' : `${n} baskets in a row`), x: 225, z: -175, look: [224.7, -167.2] });
     const input = g.input, slow = () => (this.state === 'load' || this.air < TOP + RISE ? 0.3 : 1);
     // The same controls as walking. The feet are slow while the ball goes up, and Space only jumps, for a rebound, when the ball is out of the hands (and never starts the jetpack).
     this.legs = Object.create(input) as Input;

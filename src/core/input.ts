@@ -7,6 +7,9 @@ export const key = (code: string, name: string, label: string): Key => ({ code, 
 
 const PAD: [number, string][] = [[0, 'Space'], [1, 'KeyC'], [2, 'KeyE'], [3, 'KeyV'], [4, 'KeyH'], [5, 'KeyF'], [6, 'KeyC'], [7, 'Space'], [8, 'KeyM'], [9, 'Escape'], [10, 'ShiftLeft'], [11, 'KeyR'], [12, 'KeyG'], [13, 'KeyJ'], [14, 'KeyL'], [15, 'KeyT']];
 
+/** The digits of the number block count as the ones in the top row. */
+const plain = (code: string) => code.replace(/^Numpad(\d)$/, 'Digit$1');
+
 /** Is somebody writing in a text field? A slider is an input too, but takes no letters. */
 export const typing = (t: EventTarget | null) => t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement || (t instanceof HTMLInputElement && t.type !== 'range');
 
@@ -37,19 +40,34 @@ export class Input {
   touch = handheld();
   onLockChange: (locked: boolean) => void = () => {};
   onTouch: (on: boolean) => void = () => {};
+  /** The browser would not hand over the mouse, twice. */
+  onRefused: () => void = () => {};
+  /** Escape is down: Chrome takes the mouse away with this very press, so asking for it has to wait until the key comes up. */
+  private escape = false;
+  private wanted = false;
+  private again = 0;
 
   constructor(private el: HTMLElement) {
+    addEventListener('keydown', (e) => { if (e.key === 'Escape') this.escape = true; }, true);
+    addEventListener('keyup', (e) => { if (e.key === 'Escape') { this.escape = false; if (this.wanted && this.active) this.lock(); } }, true);
+    // It is also refused for a second or so after the player let go of it.
+    document.addEventListener('pointerlockerror', () => {
+      if (!this.active || this.touch || this.locked) return;
+      if (this.again++) { this.onRefused(); return; }
+      setTimeout(() => { if (this.active && !this.locked && !this.touch) this.ask(); }, 1400);
+    });
     addEventListener('keydown', (e) => {
       if (typing(e.target)) return;
       if (e.metaKey || e.altKey || (e.ctrlKey && e.code !== 'ControlLeft')) return;
       if (this.active && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
-      if (!e.repeat) this.edge.add(e.code);
-      this.down.add(e.code);
-      this.lost.delete(e.code);
+      const code = plain(e.code);
+      if (!e.repeat) this.edge.add(code);
+      this.down.add(code);
+      this.lost.delete(code);
       this.mode(false);
     });
-    addEventListener('keyup', (e) => this.down.delete(e.code));
-    addEventListener('blur', () => { for (const c of this.down) this.cancel(c); this.stick = [0, 0]; });
+    addEventListener('keyup', (e) => this.down.delete(plain(e.code)));
+    addEventListener('blur', () => { for (const c of this.down) this.cancel(c); this.stick = [0, 0]; this.escape = false; });
     addEventListener('pointerdown', (e) => this.mode(e.pointerType === 'touch'), true);
     addEventListener('mousemove', (e) => {
       if (!this.locked && !this.dragging) return;
@@ -79,7 +97,12 @@ export class Input {
 
   /** Ask for the mouse. Falls back to drag-to-look when the browser refuses. */
   lock() {
-    if (this.touch) return;
+    this.wanted = this.escape;
+    if (this.touch || this.escape) return;
+    this.again = 0;
+    this.ask();
+  }
+  private ask() {
     try {
       const p = this.el.requestPointerLock() as unknown as Promise<void> | undefined;
       p?.catch?.(() => {});

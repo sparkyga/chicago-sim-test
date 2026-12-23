@@ -11,6 +11,8 @@ export interface Pastime {
   low?: boolean;
   /** Where to find one, for the map. */
   x?: number; z?: number;
+  /** What to look at on arrival. */
+  look?: [number, number];
 }
 
 const FIRST = 20, RECORD = 10, PER_DAY = 3;

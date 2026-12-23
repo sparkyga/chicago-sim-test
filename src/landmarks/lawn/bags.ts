@@ -47,7 +47,7 @@ function armPose(f: number, k: number): { pose: Pose; hand: V3 } {
 export function bags(g: Game, kit: Kit) {
   const W = g.world, P = g.player, S = g.store.data;
   const [px, pz] = at(LANES[0], -(HALF + 1.2), 1);
-  g.games.add({ id: 'bags', name: 'Bags', say: (n) => `a turn worth ${n}`, x: px, z: pz });
+  g.games.add({ id: 'bags', name: 'Bags', say: (n) => `a turn worth ${n}`, x: px, z: pz, look: [LANES[0].x, LANES[0].z] });
   /** What stands there now: the bags, the figure that plays along, and the end where both wait. */
   const live = new Map<string, { many: Many; mate: Person; he: Walker; end: number; busy: boolean }>();
   for (const l of LANES) {
