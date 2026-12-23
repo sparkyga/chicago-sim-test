@@ -2,9 +2,13 @@
 import { boot, suite } from './boot.mjs';
 
 const t = suite('people'), s = await boot(), { game, player: P, world: W } = s, all = [...game.locals.list], air = [], deaf = [], shut = [];
-for (const l of all) { l.hours = undefined; l.when = undefined; }
+// Hours and conditions do not count here. But whoever has a condition, such as the floor of a lobby being there, turns up at the end of the journey and not in the middle of it.
+let here = null;
+for (const l of all) { l.hours = undefined; if (l.when) l.when = () => here === l; }
 for (const l of all) {
+  here = null;
   await s.put(l.x, l.z, 0, l.y === undefined ? undefined : l.y + 0.6);
+  here = l;
   s.run(1.2);
   const q = game.locals.figure(l);
   if (!q) { deaf.push(`${l.name} does not turn up`); continue; }
@@ -28,7 +32,9 @@ t.ok(!shut.length, `everyone can be talked to${shut.length ? `: not ${shut.join(
 
 // Talking gives XP once, and a little for each new line.
 const l = all[0], before = s.store.data.xp;
+here = null;
 await s.put(l.x, l.z, 0, l.y === undefined ? undefined : l.y + 0.6);
+here = l;
 s.run(1.2);
 const q = game.locals.figure(l);
 for (let i = 0; i < 12; i++) { const x = q.x + Math.cos(i * 0.5236) * 1.4, z = q.z + Math.sin(i * 0.5236) * 1.4, g = W.floor(x, z, q.y + 0.7); if (W.collision.blocked(x, z, g.y + 0.3, g.y + 1.7)) continue; P.x = x; P.z = z; P.y = g.y; s.run(0.05); if (game.prompts.current?.label.startsWith('Talk')) break; }
