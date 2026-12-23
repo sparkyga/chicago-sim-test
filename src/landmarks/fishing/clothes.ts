@@ -14,7 +14,7 @@ const { sin, cos, PI } = Math;
 export function trim(part: string, S: Shape, look: Look) {
   if (part === 'torso') torso(S, look);
   else if (part === 'head') hat(S, look.hat);
-  else if (part.startsWith('foot') && look.bottom === 'waders') { S.ball(0.055, -0.003, 0, 0.153, 0.072, 0.064, 10, RUBBER, 0, -0.65, 1); S.box(0.055, -0.06, 0, 0.285, 0.034, 0.12, 0x1f221c); S.tube([[0, 0, 0], [0, 0.09, 0]], [0.062, 0.06], 9, RUBBER); }
+  else if (part.startsWith('foot') && look.bottom === 'waders') { S.ball(0.055, -0.003, 0, 0.153, 0.072, 0.064, 10, RUBBER, 0, -0.65, 1); S.box(0.055, -0.0585, 0, 0.285, 0.041, 0.12, 0x1f221c); S.tube([[0, 0, 0], [0, 0.09, 0]], [0.062, 0.06], 9, RUBBER); }
   else if (part.startsWith('upper') && look.top === 'perch') S.tube([[0, -0.125, 0], [0, -0.152, 0]], [0.0625, 0.0625], 9, ORANGE);
   // Cloth of gold: everything of the shirt's colour shines.
   if (look.top === 'gold') { const c = S.col.a; for (let i = 0; i < S.col.n; i += 4) if (c[i] === 0xe3 && c[i + 1] === 0xad && c[i + 2] === 0x24) c[i + 3] = GLOSS; }
