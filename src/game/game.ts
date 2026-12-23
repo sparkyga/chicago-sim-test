@@ -19,6 +19,7 @@ import type { Pin } from '../ui/map';
 import type { Tab } from '../ui/menu';
 import { Wheel } from '../ui/wheel';
 import type { World } from '../world/world';
+import { Ambience } from './ambience';
 import type { Atlas } from './atlas';
 import { Avatar } from './avatar';
 import { Beacon } from './beacon';
@@ -76,6 +77,7 @@ export class Game {
   readonly games: Games;
   readonly sites: Sites;
   readonly tutorial: Tutorial;
+  readonly ambience: Ambience;
   /** People who will talk. */
   readonly locals: Locals;
   readonly beacon = new Beacon();
@@ -137,6 +139,7 @@ export class Game {
       busy: () => (this.act ? this.act.why ?? 'Not right now' : null),
     });
     this.tutorial = new Tutorial(this);
+    this.ambience = new Ambience(this);
     this.progress.quiet = () => this.tutorial.running;
     this.locals = new Locals(this);
     this.wheel.onPick = (i) => { this.wheel.close(); this.gesture(i); };
@@ -336,6 +339,7 @@ export class Game {
       G.steps(dt);
     }
     audio.listen(P.x, P.z);
+    this.ambience.update(dt);
     this.sites.update(dt, P.x, P.z);
     this.others(dt);
     this.explore.update(dt, P.x, P.y, P.z, Math.hypot(P.vx, P.vz), this.tutorial.early);

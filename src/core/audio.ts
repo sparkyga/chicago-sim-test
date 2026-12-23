@@ -18,7 +18,7 @@ class Audio {
     this.out = c.createGain();
     this.out.gain.value = this.vol;
     this.out.connect(squash).connect(c.destination);
-    this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+    this.noise = c.createBuffer(1, c.sampleRate * 9, c.sampleRate); // long enough that nobody hears it repeat
     const d = this.noise.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
@@ -36,12 +36,17 @@ class Audio {
   /** Stop the sound engine while the page is out of sight, such as a locked phone. */
   sleep(on: boolean) { if (this.ctx) void (on ? this.ctx.suspend() : this.ctx.resume()); }
 
+  /** Is anybody listening? */
+  get on() { return !!this.ctx && !this.hushed && this.vol > 0; }
+  /** Side of the next notes, -1 left to 1 right. Set it back to 0 afterwards. */
+  pan = 0;
+
   private env(level: number, attack: number, decay: number, at = 0) {
     const c = this.ctx!, g = c.createGain(), t = c.currentTime + at;
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(level, t + attack);
     g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
-    g.connect(this.out);
+    if (this.pan) { const s = c.createStereoPanner(); s.pan.value = this.pan; g.connect(s).connect(this.out); } else g.connect(this.out);
     return g;
   }
 
@@ -75,8 +80,8 @@ class Audio {
     if (!this.ctx || level <= 0.003) return;
     const L = level;
     switch (name) {
-      case 'step': this.hiss(420 + Math.random() * 200, 0.8, 0.10 * L, 0.06); break;
-      case 'step-soft': this.hiss(900 + Math.random() * 300, 0.5, 0.06 * L, 0.10); break;
+      case 'step': this.hiss(200 + Math.random() * 60, 0.7, 1.0 * L, 0.07, 0, 0.003, 'lowpass'); this.hiss(1500 + Math.random() * 600, 0.8, 0.2 * L, 0.045, 0.012); break; // heel, then sole
+      case 'step-soft': this.hiss(650 + Math.random() * 350, 0.5, 0.22 * L, 0.11, 0, 0.02); break;
       case 'step-metal': this.tone(310 + Math.random() * 60, 0.05 * L, 0.12, 'triangle'); this.hiss(1800, 2, 0.05 * L, 0.05); break;
       case 'land': this.hiss(180, 0.8, 0.35 * L, 0.14); break;
       case 'bell': for (const at of [0, 0.16]) { this.tone(2350, 0.16 * L, 0.7, 'sine', at); this.tone(3710, 0.08 * L, 0.45, 'sine', at); } break;
@@ -115,7 +120,7 @@ class Audio {
   }
 
   /** Continuous sound, adjusted every frame. Level 0 fades it out. */
-  loop(name: 'engine' | 'motor' | 'jet' | 'rotor' | 'hover' | 'water' | 'wind' | 'rain' | 'train' | 'crowd' | 'surf' | 'hum', level: number, pitch = 1) {
+  loop(name: 'engine' | 'motor' | 'jet' | 'rotor' | 'hover' | 'water' | 'wind' | 'rain' | 'train' | 'crowd' | 'surf' | 'hum' | 'city' | 'breeze' | 'crickets' | 'cicadas', level: number, pitch = 1) {
     const l = this.loops.get(name);
     if (!this.ctx) return;
     if (l) l.set(level, pitch); else if (level > 0.001) { const n = this.make(name); this.loops.set(name, n); n.set(level, pitch); }
@@ -136,7 +141,14 @@ class Audio {
       const s = c.createBufferSource(), b = c.createBiquadFilter(), a = c.createGain();
       s.buffer = this.noise; s.loop = true; b.type = type; b.frequency.value = f; b.Q.value = q; a.gain.value = lv;
       if (chop) { const o = c.createOscillator(), d = c.createGain(); o.frequency.value = chop; d.gain.value = lv * 0.9; o.connect(d).connect(a.gain); o.start(); oscs.push([o, chop]); srcs.push(o); }
-      s.connect(b).connect(a).connect(g); s.start(0, Math.random()); filters.push([b, f]); srcs.push(s);
+      s.connect(b).connect(a).connect(g); s.start(0, Math.random() * 8); filters.push([b, f]); srcs.push(s);
+    };
+    /** A note that flutters: `fast` beats a second, in bursts that come `slow` times a second. */
+    const chirr = (f: number, lv: number, fast: number, slow: number) => {
+      const o = c.createOscillator(), a = c.createGain(), b = c.createGain();
+      o.frequency.value = f; a.gain.value = 0.5; b.gain.value = 0.5 * lv;
+      for (const [hz, to, d] of [[fast, a.gain, 0.5], [slow, b.gain, 0.5 * lv]] as const) { const l = c.createOscillator(), v = c.createGain(); l.frequency.value = hz; v.gain.value = d; l.connect(v).connect(to); l.start(); srcs.push(l); }
+      o.connect(a).connect(b).connect(g); o.start(); srcs.push(o);
     };
     switch (name) {
       case 'engine': osc(46, 'sawtooth', 0.32, 380); osc(69, 'square', 0.12, 300); break;
@@ -149,7 +161,11 @@ class Audio {
       case 'rain': air(2600, 0.4, 0.3, 'highpass'); air(800, 0.5, 0.16); break;
       case 'train': air(210, 0.6, 0.7, 'bandpass', 4.6); osc(58, 'sawtooth', 0.12, 200); break;
       case 'crowd': air(620, 0.5, 0.42); air(1200, 0.8, 0.16, 'bandpass', 0.5); break;
-      case 'surf': air(520, 0.4, 0.42, 'lowpass', 0.13); break;
+      case 'surf': air(520, 0.4, 0.42, 'lowpass', 0.13); air(900, 0.5, 0.12, 'bandpass', 0.09); break;
+      case 'city': air(150, 0.4, 0.8, 'lowpass'); air(330, 0.7, 0.16); air(620, 0.8, 0.05, 'bandpass', 0.06); break;
+      case 'breeze': air(430, 0.6, 0.4, 'bandpass', 0.11); air(2400, 0.5, 0.05, 'bandpass', 0.17); break;
+      case 'crickets': chirr(4350, 0.5, 19, 1.15); chirr(4620, 0.35, 17, 0.83); chirr(4120, 0.25, 21, 0.61); break;
+      case 'cicadas': air(5200, 5, 1.1, 'bandpass', 47); air(6300, 6, 0.6, 'bandpass', 0.08); break;
       default: osc(110, 'sine', 0.12); osc(165, 'sine', 0.06);
     }
     let quiet = 0;

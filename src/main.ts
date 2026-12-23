@@ -176,7 +176,7 @@ async function boot() {
 
     /** Hooks for tests and the browser console. */
     const sim = {
-      paused: false, play, world, game, player, stage, input, settings, store, hud, menu, live, atlas, garage: game.garage,
+      paused: false, play, world, game, player, stage, input, settings, store, hud, menu, live, atlas, audio, garage: game.garage,
       /** Advance the simulation without drawing. */
       advance(seconds: number, dt = 1 / 60) { for (let t = 0; t < seconds - 1e-9; t += dt) frame(dt, false); },
       draw() { frame(0, true); },
