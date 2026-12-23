@@ -116,7 +116,8 @@ export function exteriors(g: Game) {
   group(g, 'saltshed', -766, 1476, 'chunk', W.saltShed);
   group(g, 'hideout', -1046, 679, 'chunk', W.hideout);
   group(g, 'cortland', -1185, 337, 'chunk', W.cortland);
-  UNDER.forEach(([x, z], i) => { const h = i === 5 ? 14 : 5; for (const d of [1, -1]) g.world.clearing([[x + d * 6, z - h], [x + d * 6, z + h], [x + d * 15, z + h], [x + d * 15, z - h]]); });
+  // Nothing parks or grows in these, and the benches up on the trail do not belong on the road below.
+  UNDER.forEach(([x, z], i) => { const h = i === 5 ? 14 : 5; g.world.clearing([[x - 15, z - h], [x - 15, z + h], [x + 15, z + h], [x + 15, z - h]]); });
   group(g, 'trail606', -2235, 652, 220, W.trail606, endWalls(5), endWalls(6));
   group(g, 'trail1', -3096, 675, 160, endWalls(0));
   group(g, 'trail2', -2790, 665, 220, endWalls(1), endWalls(2), endWalls(3));
