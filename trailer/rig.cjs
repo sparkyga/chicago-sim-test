@@ -56,7 +56,7 @@ const KIT = () => {
   const film = document.createElement('div'); film.className = 'film'; document.body.append(film);
   const css = document.createElement('style'); css.textContent = `
     .film { position: fixed; inset: 0; pointer-events: none; z-index: 99; color: #fff; font-family: var(--display); }
-    .film .cap { position: absolute; left: 50%; display: grid; justify-items: center; text-align: center; white-space: nowrap; text-shadow: 0 2px 5px #0e1a20b0, 0 0 26px #0e1a2090; }
+    .film .cap { position: absolute; left: 50%; width: max-content; display: grid; justify-items: center; text-align: center; white-space: nowrap; text-shadow: 0 2px 5px #0e1a20b0, 0 0 26px #0e1a2090; }
     .film .cap.low { bottom: 62px; } .film .cap.high { top: 84px; } .film .cap.mid { top: 50%; }
     .film .cap b { font: 800 62px/1 var(--display); letter-spacing: .2px; }
     .film .cap span { font: 600 21px/1.35 var(--body); margin-top: 7px; }
