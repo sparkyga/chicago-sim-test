@@ -63,7 +63,7 @@ const { open, suite } = require('./lib.cjs');
     await sim.teleport(-1035, 1480, 0);
     const W = sim.world, P = sim.player, out = { n: 0, bad: 0, pitched: 0 };
     for (const c of W.chunks.values()) for (const q of c.solids.prisms) {
-      if (q.style < 0 || out.n > 250 || q.rings[0].length < 8) continue;
+      if (q.style < 0 || q.style === 16 || out.n > 250 || q.rings[0].length < 8) continue; // 16 are front steps, see tests/sim/city.sim.mjs
       const x = (q.minX + q.maxX) / 2, z = (q.minZ + q.maxZ) / 2, f = W.collision.floor(x, z, 1e4);
       if (f.prism !== q) continue;
       out.n++; if (q.roof) out.pitched++;
