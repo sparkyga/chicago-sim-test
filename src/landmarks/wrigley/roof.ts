@@ -29,7 +29,7 @@ export function roofs(): Kit {
   const lo = 32.02, ns = [0.7, 3.8, 6.9, ridge[0], 12.9, 15.6, 18];
   for (let k = 0; k <= FRAMES; k++) {
     const hi = (s: number) => roofY(k, s) - th - 0.1;
-    K.bar(K.p(k, ns[0], lo), K.p(k, ns[6], lo), 0.14, g).bar(K.p(k, ns[0], hi(ns[0])), K.p(k, ridge[0], hi(ridge[0])), 0.14, g).bar(K.p(k, ridge[0], hi(ridge[0])), K.p(k, ns[6], hi(ns[6])), 0.14, g);
+    K.bar(K.p(k, ns[0], lo), K.p(k, ns[6], lo), 0.14, g, 0, 1).bar(K.p(k, ns[0], hi(ns[0])), K.p(k, ridge[0], hi(ridge[0])), 0.14, g, 0, 1).bar(K.p(k, ridge[0], hi(ridge[0])), K.p(k, ns[6], hi(ns[6])), 0.14, g);
     for (let i = 1; i < 6; i++) { K.rod(K.p(k, ns[i], lo), K.p(k, ns[i], hi(ns[i])), 0.09, g); if (i < 3) K.rod(K.p(k, ns[i], lo), K.p(k, ns[i + 1], hi(ns[i + 1])), 0.08, g); else if (i > 3) K.rod(K.p(k, ns[i], lo), K.p(k, ns[i - 1], hi(ns[i - 1])), 0.08, g); }
   }
   for (const s of [ns[1], ns[2], ns[4], ns[5]]) for (const [a, b] of runs(0, FRAMES)) K.bar(K.p(a, s, roofY(a, s) - th - 0.08), K.p(b, s, roofY(a, s) - th - 0.08), 0.12, g);
@@ -47,7 +47,7 @@ export function roofs(): Kit {
   for (const [p, q] of [[0, 18], [34, FRAMES]]) for (const [a, b] of runs(p, q)) for (const y of [36.1, 36.7, 37.2]) K.rod(K.p(a, 10.4, y), K.p(b, 10.4, y), 0.08, g);
   for (const [a, b] of [[5, 7], [12, 15], [38, 40], [44, 47]]) for (let k = a + 1; k < b; k++) K.bar(K.p(k, 10.4, 34.7), K.p(k, 10.4, 37.2), 0.1, g);
   // Poles for the pennants along the front edge, on the wall by the gates and on the scoreboard.
-  FLAGPOLES.forEach(([x, z], i) => { const [y0, y1, r] = i === 4 ? [5, 27.8, 0.12] : [20.6, 30.8, 0.1]; K.draw.cyl(x - K.x, z - K.z, y0, y1, r, r / 2, 8, 0xe9e8e2); K.draw.ball(x - K.x, y1 + 0.1, z - K.z, r + 0.02, r + 0.02, r + 0.02, 8, PAINT.brass); });
+  FLAGPOLES.forEach(([x, z], i) => { const [y0, y1, r] = i === 4 ? [5, 27.8, 0.12] : [20.6, 30.8, 0.1]; K.draw.cyl(x - K.x, z - K.z, y0, y1, r, r / 2, 8, 0xe9e8e2); K.draw.ball(x - K.x, y1 + 0.1, z - K.z, r + 0.02, r + 0.02, r + 0.02, 8, PAINT.brass); if (i < 4) K.draw.ball(x - K.x, y0, z - K.z, r, 0.05, r, 8, 0xe9e8e2); }); // from the street one sees their feet
   for (const [x, y, z, h] of poles()) { K.draw.cyl(x - K.x, z - K.z, y, y + h, h > 8 ? 0.09 : 0.045, h > 8 ? 0.05 : 0.03, 6, 0xe9e8e2); K.draw.ball(x - K.x, y + h + 0.06, z - K.z, 0.08, 0.08, 0.08, 6, PAINT.brass); }
   return K;
 }
@@ -66,7 +66,7 @@ function tower(K: Kit, a: number, b: number) {
   const g = shade(PAINT.steel, 1.05), D = K.draw;
   for (let k = a; k <= b; k++) {
     const P = (s: number, y: number) => K.p(k, s, y), R = K.p(k, 10.1, 0);
-    K.bar(P(10.1, 34.6), P(10.1, 42.5), 0.3, g).bar(P(10.9, 42.4), P(17.6, 34.2), 0.2, g).bar(P(10.3, 39.8), P(14, 33.9), 0.13, g).bar(P(10, 39.45), P(13.1, 39.45), 0.12, g).bar(P(10, 36.9), P(15.1, 36.9), 0.12, g).bar(P(10.2, 35.6), P(17.6, 33.6), 0.13, g).bar(P(10.1, 42.4), P(10.1, 46.2), 0.14, g).bar(P(10.1, 42.4), P(8.7, 44), 0.1, g);
+    K.bar(P(10.1, 34.6), P(10.1, 42.5), 0.3, g).bar(P(10.9, 42.4), P(17.6, 34.2), 0.2, g).bar(P(10.3, 39.8), P(14.2, 33.58), 0.13, g).bar(P(10, 39.45), P(13.1, 39.45), 0.12, g).bar(P(10, 36.9), P(15.1, 36.9), 0.12, g).bar(P(10.2, 35.6), P(17.6, 33.6), 0.13, g).bar(P(10.1, 42.4), P(10.1, 46.2), 0.14, g).bar(P(10.1, 42.4), P(8.7, 44), 0.1, g, 0, 2).bar(P(10.1, 42.4), P(11, 42.4), 0.18, g, 0, 2).bar(P(17.6, 32.55), P(17.6, 34.32), 0.2, g, 0, 2); // the last two: from the head of the post to the long brace, and from the foot of that down to the roof
     K.post(R[0], R[2], 0.25, 34, 46);
   }
   for (let k = a; k < b; k++) {
@@ -78,7 +78,9 @@ function tower(K: Kit, a: number, b: number) {
   // Lamps: housings that lean toward the field.
   const e = 0.42, per = 4.2, n = Math.round((b - a + 2 * e) * per);
   for (const [s, y] of [[9.1, 46.05], [9.5, 45.05], [9.9, 44.05]]) {
-    for (let i = 0; i < Math.floor(b - a + 2 * e); i++) K.bar(K.p(a - e + i, s + 0.25, y - 0.42), K.p(Math.min(b + e, a - e + i + 1.001), s + 0.25, y - 0.42), 0.08, g);
+    // Each row stands on a rail, which the posts of the tower hold.
+    for (let i = 0; i < Math.ceil(b - a + 2 * e); i++) K.bar(K.p(a - e + i, s + 0.25, y - 0.27), K.p(Math.min(b + e, a - e + i + 1.001), s + 0.25, y - 0.27), 0.08, g, 0, 3);
+    if (s < 9.8) for (let k = a; k <= b; k++) K.rod(K.p(k, s + 0.25, y - 0.27), K.p(k, 10.1, y - 0.27), 0.08, g);
     for (let i = 0; i < n; i++) {
       const k = a - e + ((i + 0.5) * (b - a + 2 * e)) / n, w = 0.3 / 5.6, F = (dk: number, ds: number, dy: number) => K.p(k + dk * w, s + ds, y + dy);
       // Face, tilted down; a short dark box behind it.

@@ -92,6 +92,12 @@ const shut = (T, from, a, b, over = 1.1, n = 240) => { let gone = 0; for (let i 
   t.ok(!thin.length, `the floors of the halls overlap that of the concourse${thin.length ? `, but not at frames ${near(thin)}` : ''}`);
 }
 { const out = []; for (const b of BLOCKS) for (const [x, z] of b.inner) if (inside(FIELD, x, z)) out.push(`(${x}, ${z})`); t.ok(!out.length, `the bleachers stay behind the outfield wall${out.length ? `, but not at ${near(out)}` : ''}`); }
+{
+  // The walkway ends inside the wall behind the batter's eye. Where the wall bent and it did not, its slab stuck out of the front.
+  const B = [[-418.5, -3206.2], [-414.5, -3205.5], [-409.5, -3203.9], [-404.3, -3201.6], [-398.4, -3197.8], [-394.97, -3194.97]], out = [];
+  for (let i = 0; i + 1 < B.length; i++) for (let f = 0.1; f < 1; f += 0.2) { const [a, b] = [B[i], B[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), x = a[0] + (b[0] - a[0]) * f - ((b[1] - a[1]) / l) * 0.02, z = a[1] + (b[1] - a[1]) * f + ((b[0] - a[0]) / l) * 0.02; if (W.floor(x, z, 13.4).y > 12) out.push(`(${x.toFixed(1)}, ${z.toFixed(1)})`); }
+  t.ok(!out.length, `the walkway does not stick out of the batter's eye${out.length ? `, but at ${near(out)}` : ''}`);
+}
 
 // ------------------------------------------------------------------ what is solid
 // Gaps in the floors, wide enough for the middle of a player, that lead down into the hollow below. Every edge of every floor is followed.
@@ -123,7 +129,7 @@ const shut = (T, from, a, b, over = 1.1, n = 240) => { let gone = 0; for (let i 
 {
   // Under low ceilings a jump must not lift the eyes through what is drawn there.
   const high = [], T = drawn();
-  for (const [name, [x, y, z]] of [['west gate', ks(13.4, 28.4, 8.6)], ['on a turnstile', ks(13 + 1.1 / bayWidth(13, 27.1), 27.1, 9.6)], ['passage to Gallagher Way', [-552, 8.6, -3134]], ['main gate', ks(26.4, 28.4, 8.2)], ['under the bleachers', [-456, 12.95, -3216.9]], ['concourse', ks(21.6, -4.6, 5.6)], ['bleacher gate', [lobbyAt(2, 0)[0], 5.5, lobbyAt(2, 0)[1]]]]) {
+  for (const [name, [x, y, z]] of [['west gate', ks(13.4, 28.4, 8.6)], ['on a turnstile', ks(13 + 1.1 / bayWidth(13, 27.1), 27.1, 9.6)], ['passage to Gallagher Way', [-552, 8.6, -3134]], ['main gate', ks(26.4, 28.4, 8.2)], ['under the bleachers', [-456, 12.95, -3216.9]], ['under the video board', [-438.7, 15.55, -3215.8]], ['concourse', ks(21.6, -4.6, 5.6)], ['bleacher gate', [lobbyAt(2, 0)[0], 5.5, lobbyAt(2, 0)[1]]]]) {
     stand(x, z, y); s.input.set('Space', true); s.frame(); s.input.set('Space', false); let top = P.y; s.run(1.2, () => { top = Math.max(top, P.y); });
     const up = ray(T, [x, y + 1.2, z], [0.001, 8, 0.001]), gap = up ? y + 1.2 + 8 * up.f - top - 1.66 : 9; if (gap < 0.1) high.push(`${name} (${(gap * 100).toFixed(0)} cm)`);
   }
