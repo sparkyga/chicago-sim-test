@@ -6,7 +6,8 @@ including Oak Street Beach.
 
 ## Run it
 
-You need [Node.js](https://nodejs.org) 20.19 or newer. Nothing is installed outside this folder.
+You need [Node.js](https://nodejs.org) 22.12 or newer. (Version 20 works from 20.19 on, version 21 does not.)
+Nothing is installed outside this folder.
 
 ```bash
 npm install
@@ -71,7 +72,12 @@ buttons appear for whatever you can do at the moment.
 npm test
 ```
 
-This checks the map data. The browser tests need Playwright with Chromium:
+This checks the map data. The browser tests need a test browser once, about 150 MB, which
+also stays inside this folder:
+
+```bash
+npm run test:browser:install
+```
 
 ```bash
 npm run test:browser
@@ -79,8 +85,8 @@ npm run test:browser
 
 ## Rebuild the map data
 
-You only need this to change the data. It needs Python 3.11 or newer, about 10 GB of
-free disk, and about 10 minutes. It downloads roughly 3 GB into `data/raw`.
+You only need this to change the data. It needs Python 3.11 to 3.14, about 10 GB of
+free disk, and about 10 minutes. It downloads roughly 3 GB into `data/raw`. On Windows, run it inside WSL.
 
 ```bash
 pipeline/build.sh

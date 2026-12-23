@@ -1,5 +1,5 @@
 // Runs every browser suite, three at a time. Uses the dev server on :5173, or starts one.
-//   node tests/browser/run.mjs [suite ...]
+//   node tests/browser/run.mjs [suite ...]      such as: node tests/browser/run.mjs walk ride
 import { spawn } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -8,11 +8,12 @@ const dir = fileURLToPath(new URL('.', import.meta.url)), url = process.env.URL 
 const up = () => fetch(url).then((r) => r.ok, () => false);
 let server;
 if (!(await up())) {
-  server = spawn('npx', ['vite', '--port', '5173', '--strictPort'], { stdio: 'ignore', detached: true });
+  server = spawn(process.execPath, [fileURLToPath(new URL('../../node_modules/vite/bin/vite.js', import.meta.url)), '--port', '5173', '--strictPort'], { stdio: 'ignore', cwd: fileURLToPath(new URL('../..', import.meta.url)) });
   for (let i = 0; i < 60 && !(await up()); i++) await new Promise((r) => setTimeout(r, 250));
 }
-const only = process.argv.slice(2);
+const only = process.argv.slice(2).map((a) => a.replace(/^.*[\\/]/, '').replace(/\.cjs$/, ''));
 const todo = readdirSync(dir).filter((f) => f.endsWith('.cjs') && f !== 'lib.cjs' && (!only.length || only.includes(f.slice(0, -4))));
+if (!todo.length) { console.log(`No suite called ${only.join(', ')}`); server?.kill(); process.exit(1); }
 let bad = 0;
 const one = async () => {
   for (let f = todo.shift(); f; f = todo.shift()) {
@@ -26,5 +27,5 @@ const one = async () => {
   }
 };
 await Promise.all([one(), one(), one()]);
-if (server) process.kill(-server.pid);
+server?.kill();
 process.exit(bad ? 1 : 0);

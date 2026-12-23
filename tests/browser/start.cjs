@@ -36,10 +36,10 @@ const { open, suite } = require('./lib.cjs');
 
   // The second visit goes on where the first one stopped.
   await p.evaluate(async () => { sim.garage.forget(); await sim.teleport(-459, -3018, 0.3); hold(['KeyW'], 3.2); sim.store.flush(); });
-  const was = await p.evaluate(() => sim.store.data.at);
+  const was = await p.evaluate(() => ({ ...sim.store.data.at, xp: sim.store.data.xp }));
   await p.reload(); await p.waitForFunction(() => window.sim && !document.querySelector('.go').disabled, null, { timeout: 45000 });
   const q = await p.evaluate(() => ({ go: document.querySelector('.go').textContent, both: [...document.querySelectorAll('.card button')].filter((e) => !e.hidden).map((e) => e.textContent), x: sim.player.x, z: sim.player.z, xp: sim.store.data.xp }));
-  t.ok(/^Continue in Wrigleyville$|^Continue in Lake View$/.test(q.go) && q.both.includes('Start over at the beach') && Math.hypot(q.x - was.x, q.z - was.z) < 8 && q.xp === (await p.evaluate(() => sim.store.data.xp)), `a second visit offers "${q.go}" and "${q.both[1]}"`);
+  t.ok(/^Continue in Wrigleyville$|^Continue in Lake View$/.test(q.go) && q.both.includes('Start over at the beach') && Math.hypot(q.x - was.x, q.z - was.z) < 8 && q.xp === was.xp && was.xp > 100, `a second visit offers "${q.go}" and "${q.both[1]}"`);
   t.end(errs);
   await b.close();
 })();

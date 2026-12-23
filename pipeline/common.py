@@ -18,6 +18,7 @@ RAW = ROOT / "data" / "raw"
 WORK = ROOT / "data" / "work"
 OUT = ROOT / "public" / "data"
 WORK.mkdir(parents=True, exist_ok=True)
+OUT.mkdir(parents=True, exist_ok=True)
 
 USER_AGENT = "chicago-walk-sim/0.1 (local data build)"
 

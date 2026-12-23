@@ -1,4 +1,5 @@
 // Shared helpers for the browser tests. Needs a dev server (URL, default :5173) and Playwright.
+process.env.PLAYWRIGHT_BROWSERS_PATH ??= '0'; // the test browser lives inside node_modules, not in the user's cache folder
 const { chromium } = require('playwright');
 const fs = require('fs');
 const { execFileSync } = require('child_process');

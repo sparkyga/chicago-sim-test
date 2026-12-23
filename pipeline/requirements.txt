@@ -9,3 +9,4 @@ requests
 pillow
 opencv-python-headless
 scikit-image
+networkx

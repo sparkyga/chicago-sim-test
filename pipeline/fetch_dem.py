@@ -27,27 +27,24 @@ xs, ys = t.transform(
 )
 W, E, S, N = min(xs) // 1, max(xs) // 1 + 1, min(ys) // 1, max(ys) // 1 + 1
 log("utm window", W, E, S, N)
-for tile in ("x44y464", "x44y465", "x45y464", "x45y465"):
-    try:
-        with rasterio.open("/vsicurl/" + BASE.format(tile)) as ds:
-            b = ds.bounds
-            w, e, s, n = max(W, b.left), min(E, b.right), max(S, b.bottom), min(N, b.top)
-            if w >= e or s >= n:
-                log(tile, "outside window")
-                continue
-            win = from_bounds(w, s, e, n, ds.transform).round_offsets().round_lengths()
-            a = ds.read(1, window=win)
-            prof = ds.profile
-            prof.update(
-                driver="GTiff", height=a.shape[0], width=a.shape[1],
-                transform=ds.window_transform(win), compress="deflate", predictor=3,
-                tiled=True, blockxsize=256, blockysize=256, BIGTIFF="NO",
-            )
-            dst = RAW / "dem" / f"dem_{tile}.tif"
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            with rasterio.open(dst, "w", **prof) as o:
-                o.write(a, 1)
-            v = a[a != ds.nodata] if ds.nodata is not None else a.ravel()
-            log(tile, a.shape, "crs", ds.crs, "nodata", ds.nodata, "min/max", v.min(), v.max(), "valid", v.size / a.size)
-    except rasterio.errors.RasterioIOError as ex:
-        log(tile, "unavailable:", str(ex)[:120])
+for tile in ("x44y464", "x44y465", "x45y464"):  # there is no x45y465: it would be all lake
+    with rasterio.open("/vsicurl/" + BASE.format(tile)) as ds:
+        b = ds.bounds
+        w, e, s, n = max(W, b.left), min(E, b.right), max(S, b.bottom), min(N, b.top)
+        if w >= e or s >= n:
+            log(tile, "outside window")
+            continue
+        win = from_bounds(w, s, e, n, ds.transform).round_offsets().round_lengths()
+        a = ds.read(1, window=win)
+        prof = ds.profile
+        prof.update(
+            driver="GTiff", height=a.shape[0], width=a.shape[1],
+            transform=ds.window_transform(win), compress="deflate", predictor=3,
+            tiled=True, blockxsize=256, blockysize=256, BIGTIFF="NO",
+        )
+        dst = RAW / "dem" / f"dem_{tile}.tif"
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        with rasterio.open(dst, "w", **prof) as o:
+            o.write(a, 1)
+        v = a[a != ds.nodata] if ds.nodata is not None else a.ravel()
+        log(tile, a.shape, "crs", ds.crs, "nodata", ds.nodata, "min/max", v.min(), v.max(), "valid", v.size / a.size)

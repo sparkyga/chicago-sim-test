@@ -8,9 +8,12 @@ cd "$(dirname "$0")/.."
 PY=".venv/bin/python -I"
 run() { echo "== $1 ${*:2}"; $PY "pipeline/$1.py" "${@:2}"; }
 
-if [ ! -x .venv/bin/python ]; then
+# The copy of the list is made last, so a broken install is done again.
+if ! cmp -s pipeline/requirements.txt .venv/requirements.txt; then
+  rm -rf .venv
   python3 -m venv .venv
   .venv/bin/pip install -q -r pipeline/requirements.txt
+  cp pipeline/requirements.txt .venv/
 fi
 
 step="${1:-all}"
@@ -23,6 +26,7 @@ if [ "$step" = all ]; then
   wait $a; wait $b
 fi
 if [ "$step" = all ] || [ "$step" = process ]; then
+  rm -f data/work/skyline_osm.pkl # read again from the new extract
   run extract_osm & a=$!
   run extract_lake & b=$!
   run rasterize_lidar
@@ -31,10 +35,13 @@ fi
 if [ "$step" = all ] || [ "$step" = process ] || [ "$step" = geometry ]; then
   run prepare_dem
   { run measure_roads; run build_layers; run build_decks; } & a=$!
-  { run build_buildings; run build_facades; } & b=$!
+  run build_buildings & b=$!
   wait $a; wait $b
+  run build_facades
   run build_ground
   run build_props
   run build_names
+  run build_streets
+  run build_skyline
 fi
 run write_chunks

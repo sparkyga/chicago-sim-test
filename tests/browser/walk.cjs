@@ -28,11 +28,12 @@ const { open, suite } = require('./lib.cjs');
   // Boundary.
   const edge = await p.evaluate(async () => {
     const r = {};
-    for (const [n, x, z, yaw] of [['west', -3080, 600, Math.PI / 2], ['east', 2600, 1200, -Math.PI / 2], ['south', 900, 2190, Math.PI], ['north', -1000, -3790, 0]]) {
+    for (const [n, x, z, yaw] of [['west', -3080, 600, Math.PI / 2], ['east', 2872, 1200, -Math.PI / 2], ['south', 900, 2190, Math.PI], ['north', -1000, -3790, 0]]) {
       await sim.teleport(x, z, yaw);
       sim.input.set('KeyW', true); sim.input.set('ShiftLeft', true); sim.advance(12); sim.input.set('KeyW', false); sim.input.set('ShiftLeft', false);
       const c = sim.world.clampToPlay(sim.player.x, sim.player.z);
-      r[n] = Math.hypot(c[0] - sim.player.x, c[1] - sim.player.z);
+      const q = sim.player.yaw, on = sim.world.inPlay(sim.player.x - Math.sin(q), sim.player.z - Math.cos(q)); // a step further has to be outside
+      r[n] = on ? 'not reached' : Math.hypot(c[0] - sim.player.x, c[1] - sim.player.z);
     }
     return r;
   });

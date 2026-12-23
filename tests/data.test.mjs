@@ -57,9 +57,9 @@ test('every chunk is well formed', () => {
   }
 });
 
-test('ground triangles cover each chunk without overlaps', () => {
-  // Triangle area plus water area plus dropped (under-building) area must not exceed the chunk.
-  let bad = 0;
+test('ground triangles cover each chunk without gaps or overlaps', () => {
+  // Ground and water together, against the mapped area of the class raster. Ground is left out under buildings.
+  const bad = [];
   for (const [i, j] of man.chunks) {
     const { a } = read(`c/${i}_${j}.bin`);
     const area = (xy, idx) => {
@@ -73,9 +73,12 @@ test('ground triangles cover each chunk without overlaps', () => {
       return s * (256 / 65535) ** 2;
     };
     const total = area(a.gxy, a.gi) + area(a.wxy, a.wi);
-    if (total > 256 * 256 * 1.0005) bad++;
+    let n = 0;
+    for (const c of a.cls) if (c) n++;
+    n /= 4;
+    if (total > 256 * 256 * 1.0005 || total > 1.01 * n + 30 || total < 0.5 * n) bad.push(`${i}_${j}: ${total.toFixed(0)} of ${n.toFixed(0)} m2`);
   }
-  assert.equal(bad, 0);
+  assert.deepEqual(bad, []);
 });
 
 test('far tiles cover the same buildings', () => {
@@ -100,4 +103,15 @@ test('neighbouring chunks agree on terrain along their shared edge', () => {
     }
   }
   assert.ok(worst <= 1, `${worst} cm`);
+});
+
+test('the files that belong to the whole map are there and make sense', () => {
+  const ov = read('overview.bin'), { w, h } = man.overview;
+  assert.equal(ov.a.cls?.length ?? Object.values(ov.a).find((v) => v.length === w * h)?.length, w * h, 'overview raster');
+  assert.ok(Object.keys(read('far/decks.bin').a).length > 2, 'far decks');
+  for (const f of ['skyline.bin', 'streets.bin']) assert.ok(Object.values(read(f).a).some((v) => v.length > 100), f);
+  const n = JSON.parse(readFileSync(new URL('names.json', D)));
+  assert.ok(n.hoods.length > 10 && n.streets.names.length > 200 && n.trains.length >= 4);
+  for (const l of n.streets.lines) assert.ok(l[0] < n.streets.names.length && l.length >= 5);
+  for (const t of n.trains) assert.ok(t.stops.length >= 2 && t.p.length % 3 === 0);
 });
