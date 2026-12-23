@@ -34,7 +34,15 @@ export const HATS: Item[] = [
 ];
 export const GLASSES: Item[] = [{ id: 'none', name: 'No glasses', color: 0 }, { id: 'round', name: 'Round glasses', color: 0x2c2c2e }, { id: 'shades', name: 'Sunglasses', color: 0x111214 }];
 
+/** Rewards for a best result in a small game: at least this good, or at most this many where fewer is better. */
+export interface Need { best?: string; at?: number; low?: boolean }
+export const earned = (n: Need, best: Record<string, number>) => n.best === undefined || (n.low ? (best[n.best] ?? 1e9) <= (n.at ?? 0) : (best[n.best] ?? 0) >= (n.at ?? 0));
+
 export const SLOTS: [keyof Look, string, Item[]][] = [
   ['skin', 'Skin', SKIN], ['hair', 'Hair', HAIR], ['hairColor', 'Hair color', HAIR_COLOR], ['top', 'Top', TOPS], ['bottom', 'Bottom', BOTTOMS], ['hat', 'Hat', HATS], ['glasses', 'Glasses', GLASSES],
 ];
 export const pick = (list: Item[], id: string) => list.find((i) => i.id === id) ?? list[0];
+
+// From the basketball and tennis courts.
+HATS.push({ id: 'sweatband', name: 'Headband', color: 0xf3f1ea, need: { best: 'hoops', at: 10, text: '10 baskets in a row' } });
+TOPS.push({ id: 'sweater', name: 'Tennis sweater', color: 0xf0ead8, sleeves: 'long', need: { best: 'tennis', at: 20, text: 'A tennis rally of 20' } });

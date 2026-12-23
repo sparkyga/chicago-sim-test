@@ -36,6 +36,7 @@ export class Games {
       const day = Math.floor(Date.now() / 86400000), k = `paid:${id}`, paid = Math.floor((d.counts[k] ?? 0) / 10) === day ? (d.counts[k] ?? 0) % 10 : 0;
       if (paid < PER_DAY) { d.counts[k] = day * 10 + paid + 1; this.progress.gain(RECORD, `New best: ${p.say(value)}`); } else this.hud.say(`New best: ${p.say(value)}`);
     }
+    if (record) this.progress.check(); // clothes that a best result unlocks
     return record;
   }
 }
