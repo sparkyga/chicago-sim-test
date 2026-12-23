@@ -18,6 +18,7 @@ export function roofs(): Kit {
   const K = new Kit(), [e0, ridge, e1] = ROOF, [l0, l1] = LOWROOF, th = 0.22, under = (f: typeof roofY) => (k: number, s: number) => f(k, s) - th, cream = shade(PAINT.cream, 0.68), g = shade(PAINT.steel, 0.95);
   for (const [a, b] of [[e0, ridge], [ridge, e1]]) K.sheet(0, FRAMES, a[0], b[0], roofY, PAINT.roof).walk(0, FRAMES, a[0], b[0], roofY, th, C.DECK).sheet(0, FRAMES, a[0], b[0], under(roofY), cream, M.BOARDS, true);
   K.face(0, FRAMES, e0[0], e0[1] - 0.4, e0[1] + 0.06, PAINT.steel).face(0, FRAMES, e1[0], e1[1] - 0.4, e1[1] + 0.06, PAINT.steel, 0, true);
+  K.sheet(0, FRAMES, e0[0], e0[0] + 0.06, e0[1] - 0.4, PAINT.steel, 0, true).sheet(0, FRAMES, e1[0] - 0.06, e1[0], e1[1] - 0.4, PAINT.steel, 0, true);
   K.face(0, FRAMES, e0[0] + 0.06, e0[1] - 0.4, e0[1] - 0.1, PAINT.steel, 0, true).face(0, FRAMES, e1[0] - 0.06, e1[1] - 0.4, e1[1] - 0.1, PAINT.steel);
   for (const k of [0, FRAMES]) for (const [a, b] of [[e0, ridge], [ridge, e1]]) for (const r of [false, true]) K.end(k + ((k ? 1 : -1) * (r === !!k ? 0.01 : -0.01)), a[0], b[0], (q, s) => roofY(q, s) - 0.42, (q, s) => roofY(q, s) + 0.05, PAINT.steel, 0, r);
   // Seams of the roofing down the slope, and the ridge cap.
@@ -33,9 +34,9 @@ export function roofs(): Kit {
   for (const s of [ns[1], ns[2], ns[4], ns[5]]) for (const [a, b] of runs(0, FRAMES)) K.bar(K.p(a, s, roofY(a, s) - th - 0.08), K.p(b, s, roofY(a, s) - th - 0.08), 0.12, g);
   // Lamps over the upper deck.
   for (const [a, b] of runs(0, FRAMES)) K.bar(K.p(a, 6.9, lo + 0.05), K.p(b, 6.9, lo + 0.05), 0.06, g);
-  for (let k = 0; k < FRAMES; k++) { const p = K.p(k + 0.5, 6.9, 31.95); K.draw.box(p[0], p[1], p[2], 0.5, 0.12, 0.5, shade(PAINT.steel, 0.7), 0, 'b'); K.draw.quad([p[0] - 0.22, p[1] - 0.05, p[2] - 0.22], [p[0] + 0.22, p[1] - 0.05, p[2] - 0.22], [p[0] + 0.22, p[1] - 0.05, p[2] + 0.22], [p[0] - 0.22, p[1] - 0.05, p[2] + 0.22], 0xfff2d8, M.LAMP); }
+  for (let k = 0; k < FRAMES; k++) { const p = K.p(k + 0.5, 6.9, 31.95); K.draw.box(p[0], p[1], p[2], 0.5, 0.12, 0.5, shade(PAINT.steel, 0.7), 0, 'b'); K.draw.quad([p[0] - 0.25, p[1] - 0.06, p[2] - 0.25], [p[0] + 0.25, p[1] - 0.06, p[2] - 0.25], [p[0] + 0.25, p[1] - 0.06, p[2] + 0.25], [p[0] - 0.25, p[1] - 0.06, p[2] + 0.25], 0xfff2d8, M.LAMP); }
   // Lower roof.
-  K.sheet(0, FRAMES, S_BACK + 0.12, l1[0], lowRoofY, shade(PAINT.roof, 0.96)).walk(0, FRAMES, S_BACK + 0.12, l1[0], lowRoofY, th, C.DECK).sheet(0, FRAMES, S_BACK - 0.1, l1[0], under(lowRoofY), shade(PAINT.cream, 0.7), M.BOARDS, true);
+  K.sheet(0, FRAMES, S_BACK, l1[0], lowRoofY, shade(PAINT.roof, 0.96)).walk(0, FRAMES, S_BACK, l1[0], lowRoofY, th, C.DECK).sheet(0, FRAMES, S_BACK - 0.1, l1[0], under(lowRoofY), shade(PAINT.cream, 0.7), M.BOARDS, true);
   K.face(0, FRAMES, l1[0], l1[1] - 0.45, l1[1] + 0.05, PAINT.steel, 0, true).face(0, FRAMES, l1[0] - 0.05, l1[1] - 0.45, l1[1] - 0.15, PAINT.steel).sheet(0, FRAMES, l1[0] - 0.05, l1[0], l1[1] - 0.45, PAINT.steel, 0, true);
   for (let k = 0; k <= FRAMES; k++) K.bar(K.p(k, S_BACK, lowRoofY(k, S_BACK) - th - 0.12), K.p(k, l1[0] - 0.1, l1[1] - th - 0.12), 0.22, g).bar(K.p(k, S_BACK + 0.2, lowRoofY(k, S_BACK) + 0.02), K.p(k, l1[0] - 0.05, l1[1] + 0.02), 0.06, shade(PAINT.roof, 0.84));
   for (const k of [0, FRAMES]) for (const r of [false, true]) K.end(k + ((k ? 1 : -1) * (r === !!k ? 0.01 : -0.01)), l0[0], l1[0], (q, s) => lowRoofY(q, s) - 0.45, (q, s) => lowRoofY(q, s) + 0.05, PAINT.steel, 0, r);
@@ -45,6 +46,7 @@ export function roofs(): Kit {
   for (const [p, q] of [[0, 18], [34, FRAMES]]) for (const [a, b] of runs(p, q)) for (const y of [36.1, 36.7, 37.2]) K.rod(K.p(a, 10.4, y), K.p(b, 10.4, y), 0.08, g);
   for (const [a, b] of [[5, 7], [12, 15], [38, 40], [44, 47]]) for (let k = a + 1; k < b; k++) K.bar(K.p(k, 10.4, 34.7), K.p(k, 10.4, 37.2), 0.1, g);
   // Poles for the pennants along the front edge, on the wall by the gates and on the scoreboard.
+  FLAGPOLES.forEach(([x, z], i) => { const [y0, y1, r] = i === 4 ? [5, 27.8, 0.12] : [20.6, 30.8, 0.1]; K.draw.cyl(x - K.x, z - K.z, y0, y1, r, r / 2, 8, 0xe9e8e2); K.draw.ball(x - K.x, y1 + 0.1, z - K.z, r + 0.02, r + 0.02, r + 0.02, 8, PAINT.brass); });
   for (const [x, y, z, h] of poles()) { K.draw.cyl(x - K.x, z - K.z, y, y + h, h > 8 ? 0.09 : 0.045, h > 8 ? 0.05 : 0.03, 6, 0xe9e8e2); K.draw.ball(x - K.x, y + h + 0.06, z - K.z, 0.08, 0.08, 0.08, 6, PAINT.brass); }
   return K;
 }
@@ -81,7 +83,7 @@ function tower(K: Kit, a: number, b: number) {
       // Face, tilted down; a short dark box behind it.
       const f = [F(1, 0.12, -0.3), F(-1, 0.12, -0.3), F(-1, -0.12, 0.24), F(1, -0.12, 0.24)], q = [F(1, 0.5, -0.12), F(-1, 0.5, -0.12), F(-1, 0.3, 0.3), F(1, 0.3, 0.3)];
       D.quad(f[0], f[1], f[2], f[3], 0xf6f7ee, M.SIGN); const h = shade(PAINT.steel, 0.8);
-      D.quad(f[3], f[2], q[2], q[3], h); D.quad(q[1], q[0], q[3], q[2], h); D.quad(f[1], q[1], q[2], f[2], h); D.quad(q[0], f[0], f[3], q[3], h);
+      D.quad(f[3], f[2], q[2], q[3], h); D.quad(q[1], q[0], q[3], q[2], h); D.quad(f[1], q[1], q[2], f[2], h); D.quad(q[0], f[0], f[3], q[3], h); D.quad(f[0], q[0], q[1], f[1], h);
     }
   }
   for (let k = a - 0.4; k < b + 0.4; k += 0.99) K.mass(k, Math.min(b + 0.4, k + 0.99), 8.9, 10.6, 43.6, 46.4);

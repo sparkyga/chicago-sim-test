@@ -60,18 +60,19 @@ export function concourseY(k: number, s: number) {
   if (s > HALL_S[0]) for (const [a, b] of HALLS) if (k >= a - 0.02 && k <= b + 0.02) y = mix(CONCOURSE_Y, street(k) + 0.02, (s - HALL_S[0]) / (HALL_S[1] - HALL_S[0]));
   return y;
 }
-export const yardY = { left: (x: number) => mix(7.76, 7.5, (x + 540) / 44), right: (z: number) => mix(6.12, 5.84, (-3073 - z) / 40), service: (x: number) => mix(fieldY(-376.4, -3120), 5.82, (x + 376.4) / 9.8), lobby: 5.42 };
+const serviceY = (x: number) => mix(fieldY(-376.4, -3120), 5.82, (x + 376.4) / 9.8), rightY = (z: number) => mix(6.12, 5.84, (-3073 - z) / 40);
+export const yardY = { left: (x: number) => mix(7.76, 7.5, (x + 540) / 44), right: rightY, service: serviceY, /** Passage from the right field yard to the drive. */ pass: (x: number, z: number) => mix(rightY(-3113.4), serviceY(x), (-3113.4 - z) / 4.3), lobby: 5.42 };
 
 /** Lowest floor one can stand on anywhere inside the outer walls. */
 export function groundAt(x: number, z: number): number {
   for (const d of DUGOUTS) { const y = dugoutY(d, x, z); if (y !== null) return y; }
   if (inField(x, z)) return diamondY(x, z);
   if (z < -3190 && x > -400) return yardY.lobby;
-  if (x > -377 && z < -3113.4) return z > -3123 ? yardY.service(x) : yardY.lobby;
+  if (x > -377 && z < -3113.4) return z > -3117.7 ? yardY.pass(x, z) : z > -3123 ? yardY.service(x) : yardY.lobby;
   if (x > -373 && z < -3064) return yardY.right(z);
-  if (z < -3208 && x > -496.3) return yardY.lobby;
+  if (z < -3208 && x > -495.85) return yardY.lobby;
   const { k, s } = locate(x, z);
-  if (k < -0.6 && s < 26) return yardY.left(x);
+  if (k < (s > 17.9 ? 0.01 : -0.6) && s < 31) return yardY.left(x);
   return concourseY(k, s);
 }
 const classOf = (x: number, z: number) => (inField(x, z) ? (isDirt(x, z) ? C.INFIELD : C.PITCH) : C.PAVED);
