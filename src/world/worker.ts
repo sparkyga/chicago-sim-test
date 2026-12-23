@@ -7,9 +7,9 @@ import { buildProps } from './build/props';
 import { buildCars, buildTrees } from './build/plants';
 import { buildDecks } from './decks';
 
-/** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars. */
+/** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks. */
 export interface Clearing { ring: Float32Array; what: number }
-export interface NearJob { id: number; type: 'near'; url: string; size: number; clear?: Clearing[] }
+export interface NearJob { id: number; type: 'near'; url: string; size: number; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][] }
 export interface FarJob { id: number; type: 'far'; url: string }
 export type Job = NearJob | FarJob;
 
@@ -29,6 +29,40 @@ function clear(a: Record<string, any>, rings: Clearing[], size: number) {
     for (let i = 0; i < x.length; i++) if (!R.some((c) => inRing(c.ring, x[i] * q, z[i] * q))) keep.push(i);
     if (keep.length < x.length) for (const n of names) if (a[n]) a[n] = a[n].constructor.from(keep, (i: number) => a[n][i]);
   }
+  // A building whose middle is in the ring gets the flag of the custom ones, which nothing here draws or makes solid.
+  // Corners are in centimetres from the middle of the chunk.
+  const B = rings.filter((c) => c.what & 8);
+  if (B.length && a.bstyle) for (let b = 0; b < a.bstyle.length; b++) {
+    const r = a.pr0[a.bp0[b]], s = a.rv0[r], n = a.rv0[r + 1] - s;
+    let x = 0, z = 0;
+    for (let i = s; i < s + n; i++) { x += a.vxy[i * 2]; z += a.vxy[i * 2 + 1]; }
+    if (B.some((c) => inRing(c.ring, x / n / 100 + size / 2, z / n / 100 + size / 2))) a.bflag[b] |= 4;
+  }
+}
+
+/** Drop platforms, footbridges and raised stairs, with their edges and railings. */
+function clearDecks(a: Record<string, any>, rings: Clearing[], size: number) {
+  const q = size / 65535, R = rings.filter((c) => c.what & 16), hit = (x: number, z: number) => R.some((c) => inRing(c.ring, x * q, z * q));
+  if (!R.length || !a.di) return;
+  const tri: number[] = [], xy = a.dxy;
+  for (let i = 0; i < a.di.length; i += 3) { const [m, n, o] = [a.di[i], a.di[i + 1], a.di[i + 2]]; if (!hit((xy[m * 2] + xy[n * 2] + xy[o * 2]) / 3, (xy[m * 2 + 1] + xy[n * 2 + 1] + xy[o * 2 + 1]) / 3)) tri.push(m, n, o); }
+  a.di = a.di.constructor.from(tri);
+  for (const [X, per] of [['dkbx', { dkbx: 4, dkbz: 2 }], ['dex', { dex: 4, dez: 2, dek: 1, det: 1 }]] as const) {
+    if (!a[X]) continue;
+    const keep: number[] = [];
+    for (let i = 0; i * 4 < a[X].length; i++) if (!hit((a[X][i * 4] + a[X][i * 4 + 2]) / 2, (a[X][i * 4 + 1] + a[X][i * 4 + 3]) / 2)) keep.push(i);
+    for (const [n, k] of Object.entries(per)) a[n] = a[n].constructor.from(keep.flatMap((i) => Array.from({ length: k }, (_, e) => a[n][i * k + e])));
+  }
+}
+
+/** Lower the buildings that stand on the given spots, or leave them out. */
+function cutDown(a: Record<string, any>, cuts: number[][], size: number) {
+  for (let b = 0; b < (a.bstyle?.length ?? 0); b++) {
+    const s = a.rv0[a.pr0[a.bp0[b]]], ring = Float32Array.from(a.vxy.subarray(s * 2, a.rv0[a.pr0[a.bp0[b]] + 1] * 2), (v: number) => size / 2 + v * 0.01), c = cuts.find((k) => inRing(ring, k[0], k[1]));
+    if (!c) continue;
+    if (!c[2]) { a.bflag[b] |= 4; continue; }
+    for (let p = a.bp0[b], top = Math.round(c[2] * 100); p < a.bp0[b + 1]; p++, top -= 5) if (a.pz1[p] > top) { a.pz1[p] = top; a.pz0[p] = Math.min(a.pz0[p], top); a.proof[p] = -1; }
+  }
 }
 
 self.onmessage = async (e: MessageEvent<Job>) => {
@@ -37,7 +71,8 @@ self.onmessage = async (e: MessageEvent<Job>) => {
     const p = await loadPack(j.url), a = p.a;
     let res: Record<string, unknown>;
     if (j.type === 'near') {
-      if (j.clear) clear(a, j.clear, j.size);
+      if (j.clear?.length) { clear(a, j.clear, j.size); clearDecks(a, j.clear, j.size); }
+      if (j.cut?.length) cutDown(a, j.cut, j.size);
       const t0 = performance.now(), H = new HeightGrid(a.hgt as Int16Array), posts: number[] = [];
       const ground = buildGround(p, j.size), facades = a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts);
       const trees = buildTrees(p, j.size, H, posts), cars = buildCars(p, j.size, H), decks = buildDecks(p, j.size);

@@ -222,19 +222,25 @@ export class World {
   }
 
   private clearings: { ring: [number, number][]; box: number[]; what: number }[] = [];
-  /** Leave out mapped trees, street furniture or parked cars inside a ring of world [x, z] corners. Call it while
-   *  the module registers, before any chunk loads. */
-  clearing(ring: [number, number][], o: { trees?: boolean; furniture?: boolean; cars?: boolean } = {}) {
-    const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), { trees = true, furniture = true, cars = true } = o;
-    this.clearings.push({ ring, box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], what: (trees ? 1 : 0) | (furniture ? 2 : 0) | (cars ? 4 : 0) });
+  /** Leave out mapped things inside a ring of world [x, z] corners. Call it while the module registers, before any chunk
+   *  loads. `buildings` leaves out those whose middle is inside: the module then draws them itself, floor included, from
+   *  a site with r: 'chunk'. `decks` leaves out platforms, footbridges and raised stairs. */
+  clearing(ring: [number, number][], o: { trees?: boolean; furniture?: boolean; cars?: boolean; buildings?: boolean; decks?: boolean } = {}) {
+    const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), { trees = true, furniture = true, cars = true, buildings = false, decks = false } = o;
+    this.clearings.push({ ring, box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], what: (trees ? 1 : 0) | (furniture ? 2 : 0) | (cars ? 4 : 0) | (buildings ? 8 : 0) | (decks ? 16 : 0) });
   }
+  private cuts: number[][] = [];
+  /** Lower the mapped building that stands on a spot to `top` metres above the lake, or leave it out when `top` is 0.
+   *  For wrong heights and for buildings that are gone. Call it while the module registers. */
+  cut(x: number, z: number, top = 0) { this.cuts.push([x, z, top]); }
 
   private request(i: number, j: number) {
     const k = this.key(i, j);
     this.loading.add(k);
     const s = this.man.chunk, x0 = this.man.x0 + i * s, z0 = this.man.z0 + j * s;
     const clear = this.clearings.filter((c) => c.box[0] < x0 + s && c.box[1] > x0 && c.box[2] < z0 + s && c.box[3] > z0).map((c) => ({ what: c.what, ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
-    this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), size: s, clear })
+    const cut = this.cuts.filter((c) => c[0] > x0 - 90 && c[0] < x0 + s + 90 && c[1] > z0 - 90 && c[1] < z0 + s + 90).map((c) => [c[0] - x0, c[1] - z0, c[2]]);
+    this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), size: s, clear, cut })
       .then((r) => this.ready.push({ k, r }))
       .catch((e) => {
         this.loading.delete(k);
