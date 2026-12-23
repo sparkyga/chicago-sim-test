@@ -4,10 +4,10 @@ import { geometry } from '../../render/models';
 import { Shape } from '../../world/build/shape';
 import { clocks, dial } from './clock';
 import { person } from './figures';
-import { awning, blade, box, front, label, lamplight, marquee, plinth, railing, SERIF, windows, write, type Draw, type Kit, type Place } from './kit';
+import { awning, blade, box, front, label, lamplight, marquee, plinth, railing, SERIF, warm, windows, write, type Draw, type Kit, type Place } from './kit';
 import { fascia, ground } from './lakeview';
 import { bar, flat, inset, pitched, roofed, skirt, square, walls, type XZ } from './roofs';
-import { cut, LIME, warm } from './statues';
+import { cut, LIME } from './statues';
 import { light, sash } from './windows';
 
 const G = M.GLOSS;
@@ -17,7 +17,7 @@ export function biograph(k: Kit) {
   // The theatre is one of several fronts in the block: red brick, cream trim, a gable over the middle.
   p.box(0.17, 6.3, 0, 0.36, 13, 16.4, brick, M.BRICK, 'bk');
   p.board(15.2, 4.6, windows(5, { wall: css, trim: white, arch: true, lit: 0.6, bars: 2, w: 0.6 }), 0.365, 8.9, 0, { px: 64 });
-  for (const s of [1, -1]) for (let i = 0; i < 16; i++) D.box(0.38, 0.6 + i * 0.8, s * (7.9 - (i % 2 ? 0.1 : 0)), 0.1, 0.52, i % 2 ? 0.8 : 0.56, cream, M.CONCRETE, 'k');
+  for (const s of [1, -1]) for (let i = 0; i < 16; i++) D.box(0.38, 0.6 + i * 0.8, s * (7.9 - (i % 2 ? 0.1 : 0)), 0.1, 0.52, i % 2 ? 0.84 : 0.64, cream, M.CONCRETE, 'k');
   D.box(0.3, 12.4, 0, 0.9, 0.42, 17, cream, M.CONCRETE); D.box(0.3, 12.75, 0, 1.15, 0.26, 17.3, 0xf0e8d6);
   D.box(0.2, 13.5, 0, 0.4, 1.3, 6.4, cream, M.CONCRETE, 'b'); D.box(0.2, 14.2, 0, 0.62, 0.16, 6.8, 0xf0e8d6);
   D.quad([0.42, 14.28, 3.3], [0.42, 14.28, -3.3], [0.42, 15.6, 0], [0.42, 15.6, 0], cream, M.CONCRETE); D.quad([-0.02, 14.28, -3.3], [-0.02, 14.28, 3.3], [-0.02, 15.6, 0], [-0.02, 15.6, 0], cream, M.CONCRETE);
@@ -63,7 +63,7 @@ export function steppenwolf(k: Kit) {
 function guitar(p: Place, x: number, y: number, z: number) {
   const D = p.draw, top = 0xd69a4e, side = 0x7a4a26, neck = 0x3b271a, oval = (cy: number, rx: number, ry: number, t: number, c: number) => D.tube([[x, y + cy, z - t], [x, y + cy, z + t]], [[rx, ry], [rx, ry]], 22, c, G);
   oval(0.62, 0.7, 0.6, 0.15, side); oval(1.5, 0.52, 0.46, 0.15, side); oval(1.06, 0.4, 0.5, 0.15, side);
-  oval(0.62, 0.64, 0.54, 0.17, top); oval(1.5, 0.46, 0.4, 0.17, top); oval(1.06, 0.34, 0.5, 0.172, top);
+  oval(0.62, 0.64, 0.54, 0.17, top); oval(1.5, 0.46, 0.4, 0.17, top); oval(1.06, 0.34, 0.46, 0.172, top);
   oval(1.22, 0.19, 0.19, 0.18, neck); D.box(x, y + 0.56, z, 0.44, 0.09, 0.4, neck);
   D.box(x, y + 2.35, z, 0.17, 1.55, 0.24, neck); D.box(x, y + 3.35, z, 0.28, 0.5, 0.16, top); for (let i = 0; i < 3; i++) D.box(x, y + 3.2 + i * 0.15, z, 0.42, 0.05, 0.06, 0xd8d2c2, G);
   for (let i = 0; i < 4; i++) for (const s of [1, -1]) D.box(x - 0.045 + i * 0.03, y + 1.9, z + s * 0.19, 0.008, 2.7, 0.008, 0xf4efe2, G);
@@ -93,7 +93,7 @@ export function pequods(k: Kit) {
 /** Dewes mansion: a stone man and woman carry the balcony over the door, under a steep slate roof. */
 export function dewes(k: Kit) {
   const p = k.wall(701, -1164.2, 691.2, -1160), D = p.draw, st = 0xddd3bd, css = '#ddd3bd', fig = 0xf1ebdc;
-  p.box(0.12, 2.3, 0, 0.24, 4.7, 5.4, 0xc3b79d, M.STONE, 'k');
+  p.box(0.12, 2.3, 0, 0.24, 4.7, 5.34, 0xc3b79d, M.STONE, 'k');
   p.board(2.3, 3.1, (c, W, H) => { box(c, 0, 0, W, H, css); c.fillStyle = '#3a2418'; c.beginPath(); c.moveTo(W * 0.06, H); c.lineTo(W * 0.06, H * 0.36); c.arc(W / 2, H * 0.36, W * 0.44, Math.PI, 0); c.lineTo(W * 0.94, H); c.fill(); for (const x of [0.13, 0.54]) { lamplight(c, W * x, H * 0.42, W * 0.33, H * 0.34); box(c, W * x, H * 0.8, W * 0.33, H * 0.13, '#5a3a26'); } c.save(); c.beginPath(); c.arc(W / 2, H * 0.34, W * 0.36, Math.PI, 0); c.clip(); lamplight(c, 0, 0, W, H * 0.4); c.restore(); }, 0.25, 1.95, 0, { px: 90 });
   for (const s of [1, -1]) {
     plinth(p, 0.95, s * 1.85, 0.8, 0.8, 1.35, st);
@@ -165,7 +165,7 @@ export function terracotta(k: Kit) {
       put(w - 0.2, 0.86, tiles(Math.round(w / 0.86), 1), 4.05, 0, `tc${w}`); put(w * 0.74, rise * 0.74, gable(6), 7.2 + rise * 0.4, 0, `tg${w}`, true);
       p.frame(fx, 0, fz, a);
       for (const v of door ? [-w * 0.27] : [-w * 0.24, w * 0.24]) window(D, 1, v, 1.5, 2); for (const v of w > 8 ? [-w * 0.3, 0, w * 0.3] : [-w * 0.24, w * 0.24]) window(D, 4.7, v, 1.1, 1.75);
-      if (door) { D.box(0.05, 1.7, w * 0.2, 0.12, 2.5, 1.5, clay, 0, 'k'); D.box(0.12, 1.55, w * 0.2, 0.08, 2.1, 1.05, 0x3b2418, M.BOARDS, 'k'); D.box(0.15, 2.1, w * 0.2, 0.06, 0.7, 0.6, 0x2b343b, M.GLASS, 'k'); pitched(D, [0.5, w * 0.2], [0, w * 0.2], 1, 2.95, 3.5, clay, 0, { over: 0.1 }); for (const [e, h] of [[0.45, 0.51], [0.8, 0.34], [1.15, 0.17]]) { D.box(e / 2, h / 2 - 0.2, w * 0.2, e, h + 0.4, 1.6, 0xb0a48e, M.CONCRETE, 'kb'); } }
+      if (door) { D.box(0.05, 1.7, w * 0.2, 0.12, 2.5, 1.5, clay, 0, 'k'); D.box(0.12, 1.55, w * 0.2, 0.08, 2.1, 1.05, 0x3b2418, M.BOARDS, 'k'); D.box(0.15, 2.1, w * 0.2, 0.06, 0.7, 0.6, 0x2b343b, M.GLASS, 'k'); pitched(D, [0.5, w * 0.2], [-0.05, w * 0.2], 1, 2.95, 3.5, clay, 0, { over: 0.1 }); for (const [e, h] of [[0.45, 0.51], [0.8, 0.34], [1.15, 0.17]]) { D.box(e / 2, h / 2 - 0.2, w * 0.2, e, h + 0.4, 1.6, 0xb0a48e, M.CONCRETE, 'kb'); } }
       p.frame();
       if (door) { const [ax, az] = q(1.15, w * 0.2), [bx, bz] = q(0.02, w * 0.2), A = p.world(ax, 0, az), C = p.world(bx, 0.52, bz); p.floors.ramp(A[0], A[1], A[2], C[0], C[1], C[2], 1.6, 0.4); }
     }
@@ -260,7 +260,7 @@ export function lilyGate(k: Kit) {
   for (const s of [1, -1]) {
     for (let i = 0; i < 9; i++) { const o = ((i * 5) % 4) * 0.05; D.box(0.02 * (i % 3) - 0.02, 0.12 + i * 0.27, s * (2.05 + o / 2), 1.5 - o, 0.25, 1.25 - o, i % 3 === 1 ? 0xa89b83 : i % 3 ? 0xc3b8a1 : st, M.ROCK, i === 8 ? '' : 'b'); }
     p.block([[-0.75, s * 2.05 - 0.62], [0.75, s * 2.05 - 0.62], [0.75, s * 2.05 + 0.62], [-0.75, s * 2.05 + 0.62]], -0.3, 2.5);
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) { const z = s * (2.95 + j * 1.35), h = p.under(0, z); D.box(((i + j) % 2) * 0.05, h + 0.05 + i * 0.27, z + s * (i % 2) * 0.2, 0.62, 0.26, 1.42, (i * 3 + j) % 3 ? st : 0xa89b83, M.ROCK, i === 3 ? '' : 'b'); }
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) { const z = s * (2.95 + j * 1.35), h = p.under(0, z); D.box((j % 2) * 0.05 + (i % 2) * 0.02, h + 0.05 + i * 0.27, z + s * (i % 2) * 0.2, 0.62, 0.26, 1.42, (i * 3 + j) % 3 ? st : 0xa89b83, M.ROCK, i === 3 ? '' : 'b'); }
     for (let j = 0; j < 5; j++) { const z = s * (2.95 + j * 1.35), h = p.under(0, z); p.block([[-0.32, z - s * 0.8], [0.36, z - s * 0.8], [0.36, z + s * 0.93], [-0.32, z + s * 0.93]], h - 0.5, h + 1.02); }
     for (const x of [-0.55, 0.55]) D.box(x, 2.62, s * 1.95, 0.16, 0.5, 0.16, wood, M.BOARDS);
     // One leaf of the gate, standing open.

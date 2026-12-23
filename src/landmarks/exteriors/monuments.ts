@@ -30,7 +30,7 @@ function arch(p: Place, x: number, z: number, y0: number, w: number, spring: num
     D.quad(q(a, r + 0.75, 0.14), q(a, r + 0.75, -0.05), q(b, r + 0.75, -0.05), q(b, r + 0.75, 0.14), c, 0, true);
     D.quad(q(a, 0, -deep), q(a, r, -deep), q(b, r, -deep), q(b, 0, -deep), 0x2a2622, 0, true);
   }
-  for (const s of [1, -1]) D.quad([x + 0.14, y0, z + s * r], [x - deep, y0, z + s * r], [x - deep, spring, z + s * r], [x + 0.14, spring, z + s * r], dark, M.STONE, true);
+  for (const s of [r - 0.015, 0.015 - r]) D.quad([x + 0.14, y0, z + s], [x - deep, y0, z + s], [x - deep, spring, z + s], [x + 0.14, spring, z + s], dark, M.STONE, true);
   D.quad([x - deep, y0, z + r], [x - deep, y0, z - r], [x - deep, spring, z - r], [x - deep, spring, z + r], 0x2a2622, 0, true);
   for (let i = 0; i <= 12; i++) { const u = -r + (w * i) / 12, h = spring + Math.sqrt(Math.max(0, r * r - u * u)); D.beam([g, y0, z + u], [g, h, z + u], 0.06, 0x1f2224); }
   for (const h of [y0 + 0.4, y0 + 1.6, spring]) D.beam([g, h, z - r], [g, h, z + r], 0.07, 0x1f2224);
@@ -39,8 +39,11 @@ function arch(p: Place, x: number, z: number, y0: number, w: number, spring: num
 /** The Grant Monument. The lawn behind it is one storey above the drive in front, so it is a terrace with a great arch. */
 export function grant(k: Kit) {
   const ring: [number, number][] = [[1571.9, 256.5], [1573.1, 261.6], [1573.1, 265.1], [1572.2, 267.8], [1574.6, 272.1], [1577.2, 281.5], [1577.8, 286.3], [1581.5, 290.1], [1582.9, 295.1], [1601.7, 290], [1602.1, 288.6], [1601.6, 287], [1600.4, 286.2], [1597.7, 287], [1594.7, 275.8], [1591.9, 267], [1588.1, 255.8], [1590.8, 255], [1591.7, 253.6], [1591.2, 251.7], [1589.6, 250.7]];
-  const y = 4, top = 8.86 - y, p = k.at(1593.3, 271.4, 0.308, y), D = p.draw, wall = 0xb6ad9f, n = ring.length;
-  slab(p, ring, top, 0xc2b9a8, M.CONCRETE);
+  const y = 4, top = 8.95 - y, p = k.at(1593.3, 271.4, 0.308, y), D = p.draw, wall = 0xb6ad9f, n = ring.length;
+  // The floor stops short behind the opening of the arch, which reaches up past it.
+  const back = (z: number): [number, number] => { const [X, , Z] = p.world(-1.2, 0, z); return [X, Z]; };
+  slab(p, [...ring.slice(0, 15), back(4.6), back(-4.6), ...ring.slice(15)], top, 0xc2b9a8, M.CONCRETE);
+  p.block(ring.map(([x, z]): [number, number] => { const [u, , v] = p.local(x, 0, z); return [u, v]; }), -2.5, top - 0.3); // nobody belongs under it
   ring.forEach((a, i) => {
     const b = ring[(i + 1) % n], [ax, , az] = p.local(a[0], 0, a[1]), [bx, , bz] = p.local(b[0], 0, b[1]), front = [4, 5, 9, 10, 11, 13, 14, 15, 17, 18, 19].includes(i), h = front ? top + 0.95 : top; // open where the lawns and the mapped stairs come up to it
     if (i === 14) return; // the great arch stands here
@@ -64,7 +67,7 @@ export function grant(k: Kit) {
   p.block([[-d + 0.5, -w / 2], [0.5, -w / 2], [0.5, w / 2], [-d + 0.5, w / 2]], -1.6, H);
   D.box(-d / 2 + 0.5, H + 0.22, 0, d + 0.7, 0.5, w + 0.7, 0xb8ae9c, M.CONCRETE); D.box(-d / 2 + 0.5, H + 0.75, 0, d - 1.6, 0.6, w - 1.4, 0xa89d8c, M.STONE, 'b');
   p.block([[-d + 1.3, -w / 2 + 0.7], [-0.3, -w / 2 + 0.7], [-0.3, w / 2 - 0.7], [-d + 1.3, w / 2 - 0.7]], H, H + 1.05);
-  for (const s of [1, -1]) { p.block([[0.3, s * (w / 2 - 0.55) - 0.55], [1.15, s * (w / 2 - 0.55) - 0.55], [1.15, s * (w / 2 - 0.55) + 0.55], [0.3, s * (w / 2 - 0.55) + 0.55]], -1.6, 9); D.box(0.75, 3.8, s * (w / 2 - 0.55), 0.8, 10.6, 1.1, 0xa59b8c, M.ROCK, 'b'); D.box(0.75, 9.25, s * (w / 2 - 0.55), 1, 0.35, 1.3, 0xb8ae9c, M.CONCRETE); }
+  for (const s of [1, -1]) { p.block([[0.3, s * (w / 2 - 0.55) - 0.55], [1.15, s * (w / 2 - 0.55) - 0.55], [1.15, s * (w / 2 - 0.55) + 0.55], [0.3, s * (w / 2 - 0.55) + 0.55]], -1.6, 9); D.box(0.75, 3.8, s * (w / 2 - 0.55), 0.8, 10.6, 1.14, 0xa59b8c, M.ROCK, 'b'); D.box(0.75, 9.25, s * (w / 2 - 0.55), 1, 0.35, 1.3, 0xb8ae9c, M.CONCRETE); }
   cut(p, 'GRANT', 3.4, 0.85, 0.54, 8.9, 0, '#aca294', '#3b342b');
   // Grant in the saddle, broadside to the drive.
   p.frame(-d / 2 + 0.5, H + 1.05, 0, -Math.PI / 2);

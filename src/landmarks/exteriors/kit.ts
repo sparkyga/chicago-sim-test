@@ -3,7 +3,7 @@ import { DISPLAY, paint } from '../../game/art';
 import { Builder } from '../../game/builder';
 import type { Game } from '../../game/game';
 import type { Built } from '../../game/sites';
-import { lambert, propMaterial } from '../../render/materials';
+import { lambert, propMaterial, U } from '../../render/materials';
 import { geometry } from '../../render/models';
 import { Shape } from '../../world/build/shape';
 import type { Solids } from '../../world/collision';
@@ -25,23 +25,25 @@ class Boards {
     this.faces.push({ i, c, r, u, cut });
   }
 
-  mesh(): THREE.Mesh | null {
+  /** The mesh stays hidden until `paint` has run through all pictures. It stops after `ms` milliseconds and says whether it is done. */
+  mesh(): { mesh: THREE.Mesh; paint: (ms: number) => boolean } | null {
     if (!this.faces.length) return null;
     // Shelves, tallest first.
     const P = 4, W = Math.max(1024, ...this.list.map((b) => b.w + P * 2)), order = [...this.list].sort((a, b) => b.h - a.h);
     let x = 0, y = 0, row = 0;
     for (const b of order) { if (x + b.w + P * 2 > W) { x = 0; y += row; row = 0; } b.x = x + P; b.y = y + P; x += b.w + P * 2; row = Math.max(row, b.h + P * 2); }
-    const H = y + row, map = paint(W, H, (c) => {
-      for (const b of this.list) {
-        c.save(); c.beginPath(); c.rect(b.x, b.y, b.w, b.h); c.clip(); c.translate(b.x, b.y);
-        b.draw(c, b.w, b.h);
-        c.restore();
-        // Repeat the border outside, so that small versions of the picture do not mix in the neighbour.
-        const e = c.canvas;
-        c.drawImage(e, b.x, b.y, b.w, 1, b.x, b.y - P, b.w, P); c.drawImage(e, b.x, b.y + b.h - 1, b.w, 1, b.x, b.y + b.h, b.w, P);
-        c.drawImage(e, b.x, b.y - P, 1, b.h + P * 2, b.x - P, b.y - P, P, b.h + P * 2); c.drawImage(e, b.x + b.w - 1, b.y - P, 1, b.h + P * 2, b.x + b.w, b.y - P, P, b.h + P * 2);
-      }
-    });
+    const H = y + row, todo = [...this.list];
+    let c!: CanvasRenderingContext2D;
+    const map = paint(W, H, (q) => { c = q; });
+    const one = (b: (typeof todo)[number]) => {
+      c.save(); c.beginPath(); c.rect(b.x, b.y, b.w, b.h); c.clip(); c.translate(b.x, b.y);
+      b.draw(c, b.w, b.h);
+      c.restore();
+      // Repeat the border outside, so that small versions of the picture do not mix in the neighbour.
+      const e = c.canvas;
+      c.drawImage(e, b.x, b.y, b.w, 1, b.x, b.y - P, b.w, P); c.drawImage(e, b.x, b.y + b.h - 1, b.w, 1, b.x, b.y + b.h, b.w, P);
+      c.drawImage(e, b.x, b.y - P, 1, b.h + P * 2, b.x - P, b.y - P, P, b.h + P * 2); c.drawImage(e, b.x + b.w - 1, b.y - P, 1, b.h + P * 2, b.x + b.w, b.y - P, P, b.h + P * 2);
+    };
     const n = this.faces.length, pos = new Float32Array(n * 12), nrm = new Float32Array(n * 12), uv = new Float32Array(n * 8), cuts = new Float32Array(n * 4), idx: number[] = [];
     this.faces.forEach(({ i, c, r, u, cut }, f) => {
       const b = this.list[i], N = [r[1] * u[2] - r[2] * u[1], r[2] * u[0] - r[0] * u[2], r[0] * u[1] - r[1] * u[0]], l = Math.hypot(N[0], N[1], N[2]) || 1;
@@ -63,7 +65,8 @@ class Boards {
     mat.userData.own = true;
     const m = new THREE.Mesh(g, mat);
     m.receiveShadow = true;
-    return m;
+    m.visible = false;
+    return { mesh: m, paint(ms) { const t0 = performance.now(); while (todo.length && performance.now() - t0 < ms) one(todo.pop()!); return (m.visible = !todo.length); } };
   }
 }
 
@@ -159,19 +162,26 @@ export class Kit {
     const root = new THREE.Group(), b = this.boards.mesh();
     if (this.T.v) fold(this.S, this.T);
     if (this.S.v) root.add(shell(this.S));
-    if (b) root.add(b);
+    // Signs are painted a little at a time while the player is still on the way, and at once when he is near or on a jump.
+    if (b) { root.add(b.mesh); this.each.unshift((dt, d) => { if (!b.mesh.visible) b.paint(d < 110 || !this.g.settled ? Infinity : Math.max(3, dt * 250)); }); }
     if (this.extra.length) root.add(...this.extra);
     root.position.set(this.x, this.y, this.z);
     return { root, solids: this.solids, floors: this.floors, update: this.each.length ? (dt, d) => { for (const f of this.each) f(dt, d); } : undefined };
   }
 }
 
+let asked = false;
+/** Fountains run and boats are out from spring to autumn. A group that has asked is built again when that changes. */
+export const warm = () => { asked = true; return U.uLeaf.value > 0.35; };
+
 /** Register a group. `r` is how near the player has to be, 'chunk' for buildings drawn here instead of the mapped ones. */
 export function group(g: Game, id: string, x: number, z: number, r: number | 'chunk', ...parts: ((k: Kit) => void)[]) {
   const name = `ext:${id}`;
   g.sites.add({ id: name, x, z, r, build() {
     const k = new Kit(g, x, z);
+    asked = false;
     for (const f of parts) f(k);
+    if (asked) { const w = warm(); k.each.push(() => { if (warm() !== w) g.sites.drop(name); }); }
     let t = 0;
     if (k.early.size) k.each.push((dt) => { if ((t += dt) < 0.5) return; t = 0; const here = [...k.early.values()].filter(([a, b]) => g.world.chunkAt(a, b)).length; if (here === k.early.size || (here && !g.world.pending)) g.sites.drop(name); });
     return k.built();
@@ -303,7 +313,7 @@ export function awning(p: Place, z: number, w: number, y: number, d: number, a: 
 /** Stone block to stand something on, with a foot and a cap. Solid. */
 export function plinth(p: Place, x: number, z: number, w: number, d: number, h: number, color: number, code = 21) {
   const D = p.draw;
-  p.box(x, h / 2 - 0.15, z, w, h + 0.3, d, color, code, 'b');
+  p.box(x, h / 2 - 0.15, z, w, h + 0.3, d, color, code, 'tb');
   D.box(x, 0.09, z, w + 0.36, 0.48, d + 0.36, color, code, 'b'); D.box(x, h - 0.09, z, w + 0.2, 0.18, d + 0.2, color, 23);
 }
 

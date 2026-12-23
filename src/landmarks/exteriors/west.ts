@@ -80,7 +80,7 @@ export function saltShed(k: Kit) {
   for (const [w, doors] of [[[-733.3, 1440.5, -800.3, 1442.1], [-26, -13, 0, 13, 26]], [[-800.3, 1442.1, -800.2, 1458.1], [0]]] as [number[], number[]][]) {
     const q = k.wall(w[0], w[1], w[2], w[3]), l = Math.hypot(w[2] - w[0], w[3] - w[1]), S = q.draw;
     q.block([[0, -l / 2], [0.2, -l / 2], [0.2, l / 2], [0, l / 2]], -0.4, 4);
-    S.box(0.06, 2.1, 0, 0.12, 5.1, l, 0x9b6f5c, B, 'kb'); S.box(0.09, 0.2, 0, 0.18, 1, l, 0xb0a48e, CUT, 'kb');
+    S.box(0.06, 2.1, 0, 0.12, 5.1, l, 0x9b6f5c, B, 'kb'); S.box(0.09, 0.2, 0, 0.18, 1, l + 0.04, 0xb0a48e, CUT, 'kb');
     for (const z of doors) { S.box(0.12, 1.9, z, 0.12, 4, 5, 0xb0a48e, CUT, 'kb'); S.box(0.2, 1.75, z, 0.06, 3.6, 4.4, 0x3f5a74, M.CORRUGATED, 'kb'); }
   }
   // Sign over the gate on Elston Avenue.
@@ -140,4 +140,4 @@ export function trail606(k: Kit) {
   for (const w of [[-2276.5, 642, -2296.7, 638.3], [-2295.8, 666.6, -2275.7, 659.2]]) { const p = k.wall(w[0], w[1], w[2], w[3], y); p.draw.box(0.16, -0.35, 0, 0.12, 1.5, 7.4, 0x24405a, 0, ''); p.board(7.2, 1.3, (c, W, H) => { box(c, 0, 0, W, H, '#24405a'); write(c, 'THE 606', W * 0.38, H * 0.52, W * 0.62, H * 0.8, '#ffffff', { lit: true, weight: 900 }); write(c, 'BLOOMINGDALE TRAIL', W * 0.84, H * 0.52, W * 0.28, H * 0.4, '#9fd0e6', { weight: 700 }); }, 0.235, -0.35, 0, { px: 96, key: 'six' }); }
 }
 export const walshSign = (k: Kit) => parkSign(k.at(-1564.5, 719, -Q - 0.5), 'WALSH PARK');
-export const holsteinSign = (k: Kit) => parkSign(k.at(-2938.5, -84, -Q - 0.6), 'HOLSTEIN PARK');
+export const holsteinSign = (k: Kit) => parkSign(k.at(-2937.2, -84.8, -Q - 0.6), 'HOLSTEIN PARK');

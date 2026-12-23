@@ -2,10 +2,10 @@ import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { portal } from './churches';
 import { person } from './figures';
-import { blade, box, front, label, lamplight, marquee, plinth, railing, SERIF, windows, write, type Draw, type Kit, type Place } from './kit';
+import { blade, box, front, label, lamplight, marquee, plinth, railing, SERIF, warm, windows, write, type Draw, type Kit, type Place } from './kit';
 import { fascia, ground } from './lakeview';
 import { bar, flat, inset, pitched, skirt, stage, walls, type XZ } from './roofs';
-import { cut, warm } from './statues';
+import { cut } from './statues';
 import { light, sash } from './windows';
 
 const G = M.GLOSS, B = M.BRICK, ST = M.STONE, CUT = M.CONCRETE, ROOF = M.SHINGLE, Q = Math.PI / 2;
@@ -52,10 +52,10 @@ export function history(k: Kit) {
   p.box(X / 2 + 0.2, 10.5, 0, X + 1.2, 1.4, 14.8, st, CUT); pitched(D, [X + 0.8, 0], [-0.4, 0], 7.6, 11.2, 14.2, 0x6c7468, ROOF, { wall: st, wallCode: CUT, over: 0.3 }); D.disc(X + 0.84, 12.3, 0, 0.7, 18, 0xcdbf9f);
   p.frame(0, 1.02, 0); portal(p, 0, 0, 2.4, 5.2, st, { d: 0.35 }); for (const z of [-4.6, 4.6]) light(D, 0, 1.6, z, 1.9, 4.6, { trim: st, plain: 0x2b343b }); p.frame();
   const c = k.wall(1487.7, 864.2, 1521.3, 936.9), E = c.draw; c.block([[0, -40], [0.2, -40], [0.2, 40], [0, 40]], -0.4, 3.6);
-  c.box(1.6, 5.2, -6, 3.2, 11, 17, 0xf0eee6, 0, 'kb'); c.board(16, 9.4, (q, W, H) => { box(q, 0, 0, W, H, '#f0eee6'); for (let i = 0; i < 8; i++) for (let j = 0; j < 5; j++) lamplight(q, (W * (i + 0.05)) / 8, (H * (j + 0.05)) / 5, (W * 0.9) / 8, (H * 0.9) / 5, '#4a606b'); box(q, W * 0.375, H * 0.72, W * 0.25, H * 0.28, '#2a2d2f'); for (const i of [0, 1]) lamplight(q, W * (0.385 + i * 0.122), H * 0.74, W * 0.108, H * 0.25, '#3a4146'); }, 3.215, 4.8, -6, { px: 44 });
-  fascia(c, 'CHICAGO HISTORY MUSEUM', 18, 10.4, 30, 2, '#ffffff', '#7a3a2c', { lit: true, out: 0.15 }); E.box(4.4, 3.4, -6, 2.6, 0.22, 9, 0xf0eee6);
+  c.box(0.35, 5.2, -6, 0.7, 11, 17, 0xf0eee6, 0, 'kb'); c.board(16, 9.4, (q, W, H) => { box(q, 0, 0, W, H, '#f0eee6'); for (let i = 0; i < 8; i++) for (let j = 0; j < 5; j++) lamplight(q, (W * (i + 0.05)) / 8, (H * (j + 0.05)) / 5, (W * 0.9) / 8, (H * 0.9) / 5, '#4a606b'); box(q, W * 0.375, H * 0.72, W * 0.25, H * 0.28, '#2a2d2f'); for (const i of [0, 1]) lamplight(q, W * (0.385 + i * 0.122), H * 0.74, W * 0.108, H * 0.25, '#3a4146'); }, 0.715, 4.8, -6, { px: 44 });
+  fascia(c, 'CHICAGO HISTORY MUSEUM', 18, 10.4, 30, 2, '#ffffff', '#7a3a2c', { lit: true, out: 0.15 }); E.box(1.7, 3.4, -6, 2.2, 0.22, 9, 0xf0eee6);
   // Plain brick with tall windows along the sidewalk, where the map has shops.
-  for (const [z, w] of [[21.4, 37], [-27.2, 25.4]]) { E.box(0.06, 2, z, 0.12, 4.9, w, 0x966a58, M.BRICK, 'kb'); E.box(0.1, 4.5, z, 0.24, 0.2, w, 0xe8dfca, CUT, 'k'); E.box(0.09, 0.2, z, 0.18, 1, w, 0xb9ae99, CUT, 'kb'); for (let i = 0, n = Math.round(w / 4.2); i < n; i++) { const u = z - w / 2 + (w * (i + 0.5)) / n; E.box(0.14, 2.5, u, 0.06, 2.9, 1.9, 0xe8dfca, 0, 'k'); E.box(0.18, 2.5, u, 0.05, 2.6, 1.6, i % 3 ? 0x2b343b : 0x8a7446, i % 3 ? M.GLASS : M.SIGN, 'k'); E.box(0.21, 2.5, u, 0.03, 2.6, 0.08, 0xe8dfca, 0, 'ktb'); } }
+  for (const [z, w] of [[21.4, 37], [-27.23, 25.3]]) { E.box(0.06, 2, z, 0.12, 4.9, w, 0x966a58, M.BRICK, 'kb'); E.box(0.1, 4.5, z, 0.24, 0.2, w + 0.04, 0xe8dfca, CUT, 'k'); E.box(0.09, 0.2, z, 0.18, 1, w + 0.04, 0xb9ae99, CUT, 'kb'); for (let i = 0, n = Math.round(w / 4.2); i < n; i++) { const u = z - w / 2 + (w * (i + 0.5)) / n; E.box(0.14, 2.5, u, 0.06, 2.9, 1.9, 0xe8dfca, 0, 'k'); E.box(0.18, 2.5, u, 0.05, 2.6, 1.6, i % 3 ? 0x2b343b : 0x8a7446, i % 3 ? M.GLASS : M.SIGN, 'k'); E.box(0.21, 2.5, u, 0.03, 2.6, 0.08, 0xe8dfca, 0, 'ktb'); } }
   // Glass in the rounded south corner.
   for (const [ax, az, bx, bz] of [[1521.3, 936.9, 1525.6, 940.7], [1525.6, 940.7, 1530.3, 941.2], [1530.3, 941.2, 1532.7, 940.1], [1532.7, 940.1, 1536.1, 935.9]]) { const g = k.wall(ax, az, bx, bz, c.y), l = Math.hypot(bx - ax, bz - az); g.draw.box(0.05, 6, 0, 0.1, 12.6, l, 0xf0eee6, 0, 'kb'); g.board(l, 12, (q, W, H) => { box(q, 0, 0, W, H, '#f0eee6'); const n = Math.max(2, Math.round(l / 1.6)); for (let i = 0; i < n; i++) for (let j = 0; j < 6; j++) lamplight(q, (W * (i + 0.05)) / n, (H * (j + 0.04)) / 6, (W * 0.9) / n, (H * 0.92) / 6, '#4a606b'); }, 0.115, 6, 0, { px: 30 }); }
 }
@@ -113,11 +113,11 @@ export function surgical(k: Kit) {
 export function charnley(k: Kit) {
   const p = k.at(1863.9, 1369.8, 0.19 - Math.PI, 5.25), D = p.draw, b = 0xb87b52, st = 0xd3c8b0, wood = 0x6a4a32, H = 11.2;
   const R = mine(p, [[1858.1, 1360.3], [1859.4, 1366.4], [1860.6, 1373.6], [1861.7, 1380], [1863.7, 1380.9], [1870, 1379.1], [1866, 1358.8]]);
-  walls(D, R, -0.6, H, b, B); flat(D, R, H + 0.23, 0x77766f); p.block(R, -0.6, H + 0.4); p.block(inset(R, -0.15), -0.6, 2.8);
+  walls(D, R, -0.6, H, b, B); flat(D, R, H + 0.14, 0x77766f); p.block(R, -0.6, H + 0.4); p.block(inset(R, -0.15), -0.6, 2.8);
   each(p, R, (S, l, i) => {
     S.box(0.07, 1.1, 0, 0.14, 3.4, l + 0.12, st, ST, 'kb'); S.box(0.3, H + 0.05, 0, 0.8, 0.34, l + 0.8, 0x5f7f6c, G); S.box(0.15, H - 0.35, 0, 0.4, 0.4, l + 0.4, st, CUT, 'k');
-    if (l < 3.5) return; const n = i < 3 ? 1 : Math.round(l / 3.6); if (i < 3) { if (i !== 1) for (const y of [4.1, 8]) sash(S, 0, y, 0, i ? 1.1 : 1.3, y > 5 ? 1.3 : 2, st); if (i !== 1) sash(S, 0.1, 0.9, 0, 1, 1.4, st); return; }
-    for (let j = 0; j < n; j++) for (const y of [0.9, 4.2, 8]) sash(S, y < 2 ? 0.1 : 0, y, -l / 2 + (l * (j + 0.5)) / n, 1, y > 5 ? 1.3 : 1.7, st, (i + j) % 3 === 0 && y > 3);
+    if (l < 3.5) return; const n = i < 3 ? 1 : Math.round(l / 3.6); if (i < 3) { if (i !== 1) for (const y of [4.1, 8]) sash(S, 0, y, 0, i ? 1.1 : 1.3, y > 5 ? 1.3 : 2, st); if (i !== 1) sash(S, 0.14, 0.9, 0, 1, 1.4, st); return; }
+    for (let j = 0; j < n; j++) for (const y of [0.9, 4.2, 8]) sash(S, y < 2 ? 0.14 : 0, y, -l / 2 + (l * (j + 0.5)) / n, 1, y > 5 ? 1.3 : 1.7, st, (i + j) % 3 === 0 && y > 3);
   });
   // The middle of the Astor Street side.
   const a = R[1], c = R[2], t = Math.atan2(-(c[0] - a[0]), -(c[1] - a[1])), mx = (a[0] + c[0]) / 2, mz = (a[1] + c[1]) / 2, q = (u: number, v: number): XZ => [mx + Math.cos(t) * u + Math.sin(t) * v, mz - Math.sin(t) * u + Math.cos(t) * v];

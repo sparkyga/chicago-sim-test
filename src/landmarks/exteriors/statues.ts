@@ -1,12 +1,9 @@
 import { M } from '../../game/art';
-import { U } from '../../render/materials';
 import { bird, cloak, dog, horse, person, type Dress, type Pose } from './figures';
-import { box, plinth, write, type Kit, type Place } from './kit';
+import { box, plinth, warm, write, type Kit, type Place } from './kit';
 
 export const BRONZE = 0x745a38, PATINA = 0x5c7a6a, GRANITE = 0xa19b92, ROSE = 0x9b7266, LIME = 0xd2c8b2;
 const G = M.GLOSS;
-/** Fountains run and boats are out while there are leaves on the trees. */
-export const warm = () => U.uLeaf.value > 0.35;
 const metal = (c: number): Dress => ({ skin: c, cloth: c, code: G });
 
 /** Name cut into stone, dark on the stone's own colour. */
@@ -44,7 +41,7 @@ export function fountainGirl(k: Kit) {
   D.cyl(0, 0, -0.2, 0.12, 1.5, 1.45, 20, 0xb7afa0, M.CONCRETE);
   plinth(p, 0, 0, 0.95, 0.95, 1.45, ROSE);
   // A bowl on the front, and a spout that runs in the warm months.
-  D.tube([[0.5, 0.78, 0], [0.78, 0.86, 0]], [0.12, 0.16], 10, ROSE); D.cyl(0.78, 0, 0.82, 0.96, 0.2, 0.3, 14, ROSE, 0, false); D.cyl(0.78, 0, 0.86, 0.91, 0.26, 0.26, 14, warm() ? 0x9cc7d2 : 0x8a8a86, warm() ? M.POOL : 0);
+  D.tube([[0.42, 0.6, 0], [0.76, 0.75, 0]], [0.14, 0.09], 10, ROSE); D.cyl(0.78, 0, 0.74, 0.82, 0.07, 0.2, 14, ROSE, 0, false); D.cyl(0.78, 0, 0.82, 0.96, 0.2, 0.3, 14, ROSE, 0, false); D.cyl(0.78, 0, 0.885, 0.91, 0.24, 0.258, 14, warm() ? 0x9cc7d2 : 0x8a8a86, warm() ? M.POOL : 0);
   p.post(0.78, 0, 0.28, 0, 1);
   p.frame(0, 1.45, 0);
   person(D, { k: 0.7, rh: [0.32, 1.12, 0.12], lh: [0.32, 1.12, -0.12], look: [0, 0.25], rf: [0.06, 0, 0.08], lf: [-0.04, 0, -0.08] }, { ...metal(BRONZE), hem: 0.42, flare: 1.25, long: true, bare: true, sleeve: 0 });

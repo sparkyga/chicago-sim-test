@@ -6,12 +6,12 @@ import { LIME } from './statues';
 
 const G = M.GLOSS, RAINBOW = [0xe23b3b, 0xf28a2e, 0xf4d13d, 0x3aa655, 0x3568c4, 0x7d3fa0];
 
-/** Rainbow pylons of the Legacy Walk, in pairs along Halsted, each with a bronze plaque. */
-export const PYLONS: [number, number][] = [[25.6, -3405.6], [28.4, -3271.4], [44.8, -3271.8], [30.7, -3182.2], [45.8, -3182.3], [49.6, -3100.4], [32.2, -3099.6], [37.3, -2964.2], [52.4, -2964.6], [54.6, -2874.3], [39, -2874], [41.2, -2771.6], [56.4, -2771.5], [43.1, -2688.4], [58.6, -2688.4], [45.9, -2563.1], [61.2, -2563.1], [63.1, -2481.9], [47.6, -2481.8], [50.1, -2365.1], [64.8, -2364.9], [72.4, -2107.3]];
+/** Rainbow pylons of the Legacy Walk, in pairs along Halsted, each with a bronze plaque towards the sidewalk. */
+export const PYLONS: [number, number][] = [[25.6, -3405.6], [28.4, -3271.4], [44.8, -3271.8], [30.7, -3182.2], [50.8, -3152], [49.6, -3100.4], [32.2, -3099.6], [37.3, -2964.2], [52.4, -2964.6], [53.6, -2874.3], [39, -2874], [41.2, -2771.6], [55.6, -2771.5], [43.1, -2688.4], [57.9, -2688.4], [45.9, -2563.1], [60.4, -2563.1], [63.1, -2481.9], [48.4, -2481.8], [50.5, -2365.1], [64.8, -2364.9], [71.1, -2107.3]];
 export const pylons = (from: number, to: number) => (k: Kit) => {
   for (const [x, z] of PYLONS) {
     if (z < from || z >= to) continue;
-    const p = k.at(x, z, x < 48.5 + (z + 2500) * -0.012 ? Math.PI : 0), D = p.draw, b = 0x8a6b3e;
+    const p = k.at(x, z, x < 57 + (z + 2365) * 0.0225 ? Math.PI : 0), D = p.draw, b = 0x8a6b3e;
     D.cyl(0, 0, -0.2, 0.55, 0.52, 0.46, 12, 0xb5aea1, M.CONCRETE); D.cyl(0, 0, 0.55, 6.9, 0.23, 0.15, 12, b, G); D.cyl(0, 0, 6.9, 7.7, 0.15, 0.02, 10, b, G);
     RAINBOW.forEach((c, i) => { const y = 5.9 - i * 0.42; D.cyl(0, 0, y, y + 0.26, 0.44, 0.44, 16, c, G); D.cyl(0, 0, y - 0.05, y, 0.2, 0.44, 16, c, G, false); });
     D.box(0.3, 1.5, 0, 0.1, 0.9, 0.62, 0x5b4527, G); D.box(0.36, 1.68, 0, 0.03, 0.36, 0.3, b, G); for (let i = 0; i < 4; i++) D.box(0.36, 1.42 - i * 0.08, 0, 0.02, 0.025, 0.42 - (i % 2) * 0.08, b, G);
@@ -91,13 +91,13 @@ export function altaVista(k: Kit) {
   for (const [x, z, a] of [[-533.8, -3463.6, -Math.PI / 2], [-537.6, -3617.6, Math.PI / 2]]) { const p = k.at(x, z, a), D = p.draw; for (const s of [1, -1]) D.beam([0, 0, s * 0.75], [0, 1.9, s * 0.75], 0.09, 0x23302b); D.box(0, 1.5, 0, 0.08, 0.95, 1.9, 0x23302b); for (const f of [0, Math.PI]) p.board(1.75, 0.82, (c, W, H) => { box(c, 0, 0, W, H, '#5a4a2c'); write(c, 'ALTA VISTA TERRACE', W / 2, H * 0.36, W * 0.88, H * 0.3, '#e9d9a8', { font: SERIF, weight: 700 }); write(c, 'CHICAGO LANDMARK', W / 2, H * 0.7, W * 0.7, H * 0.17, '#e9d9a8', { weight: 600 }); }, f ? -0.05 : 0.05, 1.5, 0, { a: f, px: 150, key: 'alta' }); p.block([[-0.06, -0.95], [0.06, -0.95], [0.06, 0.95], [-0.06, 0.95]], 0, 2); }
 }
 
-/** Wunder's Cemetery: rows of old stones under the trees, and a gate on Clark Street. */
-export function wunders(k: Kit) {
+/** Wunder's Cemetery: rows of old stones under the trees, and a gate on Clark Street. In two halves, or building it would be felt. */
+export const wunders = (from: number, to: number) => (k: Kit) => {
   const W = k.g.world, st = [0xb9b4a8, 0xa39e93, 0xc9c4b6, 0x8f8a80, 0x9b8074];
   let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 26; i++) for (let j = 0; j < 40; j++) {
     const x = -742 + i * 5 + (rnd() - 0.5) * 0.8, z = -3778 + j * 3.4 + (rnd() - 0.5) * 0.7, r = rnd(), h = rnd(), kind = rnd();
-    if (r < 0.52 || Math.hypot(x + 690, z + 3700) > 82) continue;
+    if (r < 0.52 || i < from || i >= to || Math.hypot(x + 690, z + 3700) > 82) continue;
     k.look(x, z);
     const s = W.surface(x, z);
     if (s.cls < 11 || s.cls > 14) continue;
@@ -109,9 +109,9 @@ export function wunders(k: Kit) {
     else if (kind < 0.55) { const w = 0.6 + h * 0.3, t = 0.55 + h * 0.4; D.box(0, t / 2 - 0.1, 0, 0.18, t + 0.2, w, c, 0, 'tb'); for (let e = 0; e < 4; e++) { const a = (Math.PI * e) / 4, b = (Math.PI * (e + 1)) / 4, v = (g: number, u: number) => [u, t + Math.sin(g) * w * 0.4, -Math.cos(g) * w / 2]; D.quad([0.09, t, 0], [0.09, t, 0], v(a, 0.09), v(b, 0.09), c); D.quad([-0.09, t, 0], [-0.09, t, 0], v(b, -0.09), v(a, -0.09), c); D.quad(v(a, 0.09), v(a, -0.09), v(b, -0.09), v(b, 0.09), c, 0, true); } p.post(0, 0, 0.3, 0, 0.9); }
     else { const w = 0.7 + h * 0.6, t = 0.5 + h * 0.35; D.box(0, 0.08, 0, 0.5, 0.3, w + 0.25, c, 0, 'b'); D.box(0, 0.2 + t / 2, 0, 0.26, t, w, c, M.CONCRETE, 'b'); p.block([[-0.2, -w / 2], [0.2, -w / 2], [0.2, w / 2], [-0.2, w / 2]], 0, t + 0.2); }
   }
-}
+};
 export function wundersGate(k: Kit) {
-  const p = k.at(-966, -3757, Math.PI + 0.53), D = p.draw;
+  const p = k.at(-964.4, -3757.9, Math.PI + 0.53), D = p.draw;
   for (const s of [1, -1]) { plinth(p, 0, s * 3.4, 1.1, 1.1, 3.4, LIME); D.ball(0, 3.8, s * 3.4, 0.38, 0.38, 0.38, 12, LIME); }
   for (let i = 0; i < 10; i++) { const a = (Math.PI * i) / 10, b = (Math.PI * (i + 1)) / 10; D.beam([0, 3.5 + Math.sin(a) * 1.5, -Math.cos(a) * 3.2], [0, 3.5 + Math.sin(b) * 1.5, -Math.cos(b) * 3.2], 0.09, 0x23282a); }
   p.board(5.2, 0.7, label('WUNDER’S CEMETERY', '#e9e2cc', '#23282a', { font: SERIF, weight: 700 }), 0.06, 3.75, 0, { px: 110 }); D.box(0, 3.75, 0, 0.1, 0.76, 5.3, 0x23282a); p.board(5.2, 0.7, label('WUNDER’S CEMETERY', '#e9e2cc', '#23282a', { font: SERIF, weight: 700 }), -0.06, 3.75, 0, { a: Math.PI, px: 110 });
@@ -151,7 +151,7 @@ export function lathrop(k: Kit) {
     const L = b - a, p = k.at(-2405.6, (a + b) / 2), D = p.draw, n = Math.round(L / 2.9);
     for (let i = 1; i < n; i++) { const z = -L / 2 + (L * i) / n, y = p.under(0, z); p.column(0, z, y - 0.1, 3.1, 0.2, 0xe2dccb, M.CONCRETE); D.box(0, y + 0.1, z, 0.56, 0.36, 0.56, 0xcfc8b4, 0, 'b'); D.box(0, 2.98, z, 0.52, 0.2, 0.52, 0xcfc8b4); }
     for (const s of [1, -1]) p.box(0, 1.6, s * (L / 2 - 0.4), 0.9, 4, 0.8, 0x9b5b48, M.BRICK, 'b');
-    p.box(0, 3.3, 0, 0.8, 0.44, L, 0xe2dccb, M.CONCRETE); D.box(0, 3.63, 0, 1.1, 0.2, L + 0.2, 0xcfc8b4);
+    p.box(0, 3.3, 0, 0.8, 0.44, L - 0.06, 0xe2dccb, M.CONCRETE); D.box(0, 3.63, 0, 1.1, 0.2, L + 0.2, 0xcfc8b4);
     for (const f of [0, Math.PI]) p.board(6, 0.34, (c, W, H) => { box(c, 0, 0, W, H, '#e2dccb'); write(c, 'LATHROP HOMES', W / 2, H / 2, W * 0.8, H * 0.8, '#5a5040', { font: SERIF, weight: 700 }); }, f ? -0.415 : 0.415, 3.3, 0, { a: f, px: 100, key: 'lathrop' });
   }
 }

@@ -11,6 +11,7 @@ import * as O from './exteriors/northside';
 import * as T from './exteriors/oldtown';
 import * as P from './exteriors/parks';
 import * as S from './exteriors/statues';
+import { endWalls, UNDER } from './exteriors/trail';
 import * as W from './exteriors/west';
 
 /** Signs, statues and small structures that make the places on the map recognisable from the street.
@@ -51,7 +52,7 @@ export function exteriors(g: Game) {
   group(g, 'briar', 74, -2099, 190, L.briar);
   group(g, 'schubas', -1120, -2184, 180, L.schubas);
   group(g, 'athenaeum', -1155, -1720, 200, L.athenaeum);
-  for (const [x, z] of O.PYLONS) clear(g, x, z, 2.2);
+  for (const [x, z] of O.PYLONS) clear(g, x, z, 2.2, { cars: true });
   clearWall(g, 25.8, -3212, 25.6, -3222.4); clearWall(g, 27, -3047.8, 26.8, -3063.4, 5); clear(g, 446.5, -2365, 3); clear(g, 845, -3221, 6); clear(g, 789.4, -2803.5, 4); clear(g, -966, -3757, 8);
   group(g, 'halsted1', 38, -3270, 210, O.pylons(-3420, -3150), O.centerOnHalsted);
   group(g, 'halsted2', 42, -3000, 210, O.pylons(-3150, -2850), O.townHall);
@@ -59,7 +60,8 @@ export function exteriors(g: Game) {
   group(g, 'halsted4', 60, -2250, 220, O.pylons(-2450, -2050));
   group(g, 'nettelhorst', 440, -2362, 150, O.fabric);
   group(g, 'altavista', -540, -3540, 190, O.altaVista);
-  group(g, 'wunders', -690, -3700, 200, O.wunders);
+  group(g, 'wunders1', -716, -3700, 190, O.wunders(0, 10));
+  group(g, 'wunders2', -664, -3700, 190, O.wunders(10, 26));
   group(g, 'wundersgate', -966, -3757, 160, O.wundersGate);
   group(g, 'birds', 845, -3222, 160, O.birds);
   group(g, 'dogbeach', 793, -2805, 150, O.dogBeach);
@@ -108,14 +110,25 @@ export function exteriors(g: Game) {
   // Wicker Park, Bucktown and the river.
   for (const w of [[-2220.6, 1131.2, -2232.4, 1121.5], [-2351.3, 1047.1, -2323, 1046.2], [-2270.7, 1912, -2270.9, 1903], [-1388.5, 1863.3, -1402.8, 1863.6], [-800.3, 1442.1, -800.2, 1458.1]]) clearWall(g, w[0], w[1], w[2], w[3], 6);
   clear(g, -1046, 679, 5, { trees: false, furniture: false, buildings: true });
-  for (const [x, z, r] of [[-1037, 695, 5], [-797.4, 1476.5, 3], [-2264.5, 1066.5, 4], [-1172.1, 320.2, 2], [-1564.5, 719, 3], [-2938.5, -84, 3]]) clear(g, x, z, r);
+  for (const [x, z, r] of [[-1037, 695, 5], [-797.4, 1476.5, 3], [-2264.5, 1066.5, 4], [-1172.1, 320.2, 2], [-1564.5, 719, 3], [-2937.2, -84.8, 3]]) clear(g, x, z, r);
   group(g, 'sixcorners', -2265, 1090, 220, W.flatIron, W.robey, W.myopic);
   group(g, 'rainbo', -2271, 1908, 170, W.rainbo);
   group(g, 'chopin', -1396, 1863, 180, W.chopin);
   group(g, 'saltshed', -766, 1476, 'chunk', W.saltShed);
   group(g, 'hideout', -1046, 679, 'chunk', W.hideout);
   group(g, 'cortland', -1185, 337, 'chunk', W.cortland);
-  group(g, 'trail606', -2286, 652, 180, W.trail606);
+  // Nothing parks or grows in these, and the benches up on the trail do not belong on the road below.
+  UNDER.forEach(([x, z, drive], i) => { const h = drive !== undefined ? 9 : i === 5 ? 14 : 5; g.world.clearing([[x - 15, z - h], [x - 15, z + h], [x + 15, z + h], [x + 15, z - h]]); });
+  group(g, 'trail606', -2235, 652, 220, W.trail606, endWalls(5), endWalls(6));
+  group(g, 'trail1', -3096, 675, 160, endWalls(0));
+  group(g, 'trail2', -2790, 665, 220, endWalls(1), endWalls(2), endWalls(3));
+  group(g, 'trail3', -2488, 637, 160, endWalls(4));
+  group(g, 'trail4', -2033, 649, 210, endWalls(7), endWalls(8));
+  group(g, 'trail5', -1830, 645, 210, endWalls(9), endWalls(10));
+  group(g, 'trail6', -1628, 639, 210, endWalls(11), endWalls(12));
+  group(g, 'drive1', 1554, -680, 220, endWalls(13));
+  group(g, 'drive2', 966, -2275, 220, endWalls(14));
+  group(g, 'drive3', 1962, 781, 220, endWalls(15));
   group(g, 'walsh', -1564, 719, 130, W.walshSign);
   group(g, 'holstein', -2938, -84, 130, W.holsteinSign);
 

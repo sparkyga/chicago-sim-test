@@ -92,8 +92,8 @@ export class Player {
   /** Move along one axis unless the ground ahead rises more than a step. */
   private slide(dx: number, dz: number, step: number) {
     const x = this.x + dx, z = this.z + dz;
-    const s = this.world.surface(x, z);
-    if ((!s.water && s.y > this.y + step) || this.world.slab(x, z, this.y + step, this.y + HEIGHT - 0.1)) { if (dx) this.vx = 0; else this.vz = 0; return; }
+    const s = this.world.surface(x, z), y = s.water ? this.y : Math.max(this.y, s.y); // the head goes up with the ground, or a slope under a bridge would wedge it in
+    if ((!s.water && s.y > this.y + step) || this.world.slab(x, z, y + step, y + HEIGHT - 0.1)) { if (dx) this.vx = 0; else this.vz = 0; return; }
     this.x = x;
     this.z = z;
   }

@@ -2,7 +2,7 @@ import { audio } from '../../core/audio';
 import type { Game } from '../../game/game';
 import { CHESS } from './monuments';
 import { RAT, TOTO } from './parks';
-import { warm } from './statues';
+import { warm } from './kit';
 import { BELL } from './west';
 
 /** A small thing to do beside something. It pays 5 XP the first time and nothing after that. */
