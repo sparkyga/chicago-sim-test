@@ -8,6 +8,7 @@ import { glassMaterial } from '../../render/materials';
 import type { Room } from '../../render/rooms';
 import { Shape } from '../../world/build/shape';
 import { zooMesh, Prints } from './art';
+import { gate } from './gates';
 import { KINDS } from './kinds';
 import type { P2 } from './life';
 import type { Zone } from './zones';
@@ -28,6 +29,7 @@ export function seapool(z: Zone) {
   k.fence(RAIL, { style: 'glass', h: 1.2 });
   k.fence([[1306.3, -160.2], ...[40, 48, 60, 75, 90, 105, 120, 135, 146].map((a) => on(a, 12.95))], { style: 'glass', h: 1.2 });
   k.fence([on(146, 12.95), [1281, -160.7], [1278.6, -161.3], [1277.8, -163.2], [1277.8, -171.5], [1281.6, -172.4]], { style: 'rail' });
+  gate(k, 1250.6, -189.7, -0.96, -0.279, 2.9, 'zoo', [0.27, 0.73]);
   k.plinth(1281.4, -178.6, -0.62, -0.78, 4.4, 'seapool');
   k.board(1294.5, -182.6, 0, -1, 'seal').board(1294.5, -152.6, 0, 1, 'seal');
   // Seats on the slope, with the mapped stairs left free.

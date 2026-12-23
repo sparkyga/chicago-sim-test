@@ -239,6 +239,17 @@ export class Kit {
     return { x, z, r: Math.hypot(hw, hd) + 0.1 };
   }
 
+  /** Picnic table with its two benches. */
+  table(x: number, z: number, a: number) {
+    const S = this.S, X = x - this.x0, Z = z - this.z0, y = Math.max(this.y(x, z), this.y(x + Math.cos(a) * 0.8, z - Math.sin(a) * 0.8), this.y(x - Math.cos(a) * 0.8, z + Math.sin(a) * 0.8)) + 0.17, c = Math.cos(a), s = Math.sin(a), W = 0xa07a50, q = (u: number, v: number): P2 => [X + u * c + v * s, Z - u * s + v * c];
+    S.at(X, y, Z, a);
+    S.box(0, 0.74, 0, 1.8, 0.06, 0.76, W, M.BOARDS); for (const v of [-0.66, 0.66]) S.box(0, 0.44, v, 1.8, 0.05, 0.28, W, M.BOARDS);
+    for (const u of [-0.62, 0.62]) { S.box(u, 0.42, 0, 0.07, 0.08, 1.5, TIMBER, M.BOARDS); for (const v of [-1, 1]) S.beam([u, 0.72, v * 0.26], [u, -0.3, v * 0.6], 0.08, TIMBER, M.BOARDS); }
+    S.at(0, 0, 0, 0);
+    this.B.block([q(-0.9, -0.38), q(0.9, -0.38), q(0.9, 0.38), q(-0.9, 0.38)], y - 0.3, y + 0.77); for (const v of [-0.66, 0.66]) this.B.block([q(-0.9, v - 0.14), q(0.9, v - 0.14), q(0.9, v + 0.14), q(-0.9, v + 0.14)], y - 0.3, y + 0.47);
+    return this;
+  }
+
   /** Small stone, only for looks. */
   stone(x: number, z: number, r: number, h: number, y = this.y(x, z), color = ROCK) {
     const S = this.S, n = 6, s = hash(x * 5 + z * 3), at = (i: number, k: number, u: number) => { const a = (i / n) * Math.PI * 2 + s * 6, q = r * k * (0.8 + 0.4 * hash(s * 91 + (i % n))); return this.p(x + Math.cos(a) * q, u, z + Math.sin(a) * q); }, top: P2[] = [];
@@ -261,9 +272,9 @@ export class Kit {
   }
 
   /** Upright lettering, `w` metres wide, seen from the direction (nx, nz). Corners at a height y above the lake. */
-  letters(x: number, y: number, z: number, nx: number, nz: number, w: number, name: string, lit = true, h = w / shapeOf(name)) {
+  letters(x: number, y: number, z: number, nx: number, nz: number, w: number, name: string, lit = true, h = w / shapeOf(name), crop: P2 = [0, 1]) {
     const l = Math.hypot(nx, nz) || 1, r = [nz / l, -nx / l], S = this.S, at = (u: number, v: number) => this.p(x + r[0] * u, y + v, z + r[1] * u);
-    this.prints.add(S.v, name);
+    this.prints.add(S.v, name, ...crop);
     S.quad(at(-w / 2, -h / 2), at(w / 2, -h / 2), at(w / 2, h / 2), at(-w / 2, h / 2), 0xffffff, lit ? ART_LIT : ART);
     return this;
   }

@@ -18,6 +18,9 @@ export const COAT = {
   /** White front with a black band, and the white arc on the head. */ PENGUIN: 14, PENGUIN_HEAD: 15,
 } as const;
 
+/** Added to a coat's code: carved and varnished. */
+export const CARVED = 64;
+
 interface Joint { up: number; x: number; y: number; z: number }
 /** Which joint a part hangs on. A list slides from one to the next: [joint, ring number]. */
 export type Skin = string | [string, number][];
@@ -45,6 +48,7 @@ export class Model {
   constructor(readonly fine = 1) { this.joint('root', '', 0, 0, 0); }
 
   get v() { return this.pos.length / 3; }
+  get triangles() { return this.idx.length / 3; }
   private n(k: number) { return Math.max(3, Math.round(k * this.fine)); }
 
   joint(name: string, up: string, x: number, y: number, z = 0) { this.id[name] = this.joints.length; this.joints.push({ up: up ? this.id[up] : -1, x, y, z }); return this; }
@@ -146,6 +150,21 @@ export class Model {
 }
 
 const PER = 64; // joints per row of the texture
+
+/** A stiff copy of an animal in the pose it has now, with a single joint. */
+export function freeze(b: Beast, size: number, code = CARVED) {
+  const m = b.model, T = new Float32Array(PER * 12 * Math.ceil((b.first + m.joints.length) / PER)), o = new Model(m.fine), I = m.idx;
+  b.write(T);
+  for (let i = 0; i < m.v; i++) {
+    const p = at(b.first + m.rig[i * 3]), q = at(b.first + m.rig[i * 3 + 1]), w = m.rig[i * 3 + 2], x = m.pos[i * 3], y = m.pos[i * 3 + 1], z = m.pos[i * 3 + 2], u = m.nrm[i * 3], v = m.nrm[i * 3 + 1], t = m.nrm[i * 3 + 2], P: number[] = [], N: number[] = [];
+    for (let r = 0; r < 3; r++) { const k = [0, 1, 2, 3].map((c) => mix(T[p + r * 4 + c], T[q + r * 4 + c], w)); P.push((k[0] * x + k[1] * y + k[2] * z + k[3]) * size); N.push(k[0] * u + k[1] * v + k[2] * t); }
+    const l = Math.hypot(...N) || 1;
+    o.pos.push(...P); o.nrm.push(...N.map((n) => n / l)); o.rig.push(0, 0, 0);
+    o.col.push(m.col[i * 4], m.col[i * 4 + 1], m.col[i * 4 + 2], m.col[i * 4 + 3] === COAT.EYE ? COAT.EYE : m.col[i * 4 + 3] + code); o.mark.push(m.mark[i * 2], m.mark[i * 2 + 1]);
+  }
+  for (const i of I) o.idx.push(i);
+  return o;
+}
 
 /** One animal in the world: a place, and the turn of every joint. */
 export class Beast {
@@ -257,8 +276,7 @@ void coat(inout vec3 c, inout vec3 glow, int k, vec3 n, vec3 V) {
     c *= 0.92 + 0.12 * vnoise3(q * 5.0);
     glow += skyAt(reflect(-V, n)) * (0.03 + 0.42 * f);
   } else if (k == 10) { vec3 r = reflect(-V, n); glow += vec3(0.85) * smoothstep(0.93, 0.98, dot(r, normalize(uSunDir + vec3(0.0, 0.5, 0.0) + V * 0.8))) + skyAt(r) * 0.06; }
-  else if (k == 12) { float f = pow(1.0 - abs(dot(n, V)), 3.0); glow += skyAt(reflect(-V, n)) * (0.04 + 0.30 * f); }
-  else if (k == 13) { vec3 r = reflect(-V, n); c *= 0.45 + 0.35 * step(0.5, fract(p.y * 5.0 + atan(p.z, p.x) * 0.3183)); glow += (skyAt(r) * vec3(1.0, 0.80, 0.42) + LAMP * uNight * 0.4) * 0.34; }
+    else if (k == 13) { vec3 r = reflect(-V, n); c *= 0.45 + 0.35 * step(0.5, fract(p.y * 5.0 + atan(p.z, p.x) * 0.3183)); glow += (dot(skyAt(r), vec3(0.333)) * vec3(1.0, 0.72, 0.30) + LAMP * uNight * 0.4) * 0.34; }
   else if (k == 14) { // measured around the upright body, in metres
     float a = abs(atan(p.z, p.x + 0.01)), y = p.y, e = 0.03 + px * 6.0, top = 0.415, band = smoothstep(0.355 - 0.006, 0.355 + 0.006, y + 0.05 * (1.0 - cos(a))) * (1.0 - smoothstep(0.388 - 0.006, 0.388 + 0.006, y + 0.05 * (1.0 - cos(a))));
     float side = smoothstep(0.98 - e, 0.98 + e, a) * (1.0 - smoothstep(1.16 - e, 1.16 + e, a)) * (1.0 - step(0.372, y));
@@ -287,8 +305,11 @@ function material(joints: THREE.DataTexture) {
     vBegin: 'transformed = pv; vCol = pcol; vOP = position; vMk = mark; vWho = rig.w;',
     fHead: COATS,
     color: `int k = int(vCol.a * 255.0 + 0.5);
+      bool wood = k >= ${CARVED};
+      if (wood) k -= ${CARVED};
       vec3 c = pow(vCol.rgb, vec3(2.2));
       coat(c, glow, k, n, V);
+      if (wood && k != 13) { float f = pow(1.0 - abs(dot(n, V)), 4.0); glow += dot(skyAt(reflect(-V, n)), vec3(0.333)) * vec3(1.0, 0.97, 0.92) * (0.015 + 0.16 * f); }
       diffuseColor.rgb = weathered(c, n, w, 0.12);`,
   });
   mat.userData.own = true;

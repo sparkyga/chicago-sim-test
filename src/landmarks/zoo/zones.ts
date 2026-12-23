@@ -2,6 +2,7 @@ import type { Built } from '../../game/sites';
 import type { Game } from '../../game/game';
 import { body, kindOf, type KindId } from './kinds';
 import { Kit, trunks } from './kit';
+import { farm } from './farm';
 import { lions } from './lions';
 import { africa, forest } from './north';
 import { seapool } from './seapool';
@@ -88,9 +89,6 @@ export class Zone {
   }
 }
 
-/** Fence around a mapped enclosure, and a board on the visitors' side. */
-function pen(z: Zone, id: PenId, style: Parameters<Kit['fence']>[1]) { for (const l of PENS[id].fence as P2[][]) z.kit.fence(l, style); return PENS[id].fence as P2[][]; }
-
 export interface Plan { id: string; x: number; z: number; r: number; reach: number; make: (z: Zone) => void }
 
 export const ZONES: Plan[] = [
@@ -102,12 +100,5 @@ export const ZONES: Plan[] = [
   { id: 'water', x: 1347, z: -42, r: 110, reach: 90, make: water },
   { id: 'apes', x: 1466, z: -12, r: 105, reach: 60, make: apes },
   { id: 'hoofed', x: 1448, z: 92, r: 125, reach: 95, make: hoofed },
-  { id: 'farm', x: 1362, z: 308, r: 120, reach: 80, make(z) {
-    const white = 0xe9e2d2, c = pen(z, 'cow', { style: 'wood', color: white }), g = pen(z, 'goat', { style: 'wood', color: white, h: 1.15 }), p = pen(z, 'pig', { style: 'wood', color: white, h: 1.15 }), y = pen(z, 'pony', { style: 'wood', color: white }), h = pen(z, 'chicken', { style: 'low', h: 1.1 });
-    z.meet(z.yard('cow'), { cow: 3 }, c, [1366, 280, -1.57], { open: true });
-    z.meet(z.yard('goat'), { goat: 4 }, g, [1337, 262, -1.57], { open: true });
-    z.meet(z.yard('pig'), { pig: 3 }, p, [1376, 316, -1.57], { open: true });
-    z.meet(z.yard('pony'), { pony: 2 }, y, [1374, 356, -1.57], { open: true });
-    z.meet(z.yard('chicken'), { chicken: 7 }, h, [1339, 306, 1.57], { open: true });
-  } },
+  { id: 'farm', x: 1362, z: 308, r: 120, reach: 80, make: farm },
 ];

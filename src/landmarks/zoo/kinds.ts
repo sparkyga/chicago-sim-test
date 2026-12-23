@@ -7,7 +7,6 @@ export interface Kind extends Habits {
   /** As in "Say hello to the ...". */ name: string;
   /** Full name on the sign, and one short true thing about it. */ sign: string; fact: string;
   /** Goes inside at night, in the cold, or only when it is both. */ in?: 'night' | 'cold' | 'both' | 'frost';
-  /** Busy at night. */ owl?: boolean;
   /** Looks by number: different sexes, colours and sizes. */ look: (() => B.Breed)[];
   size?: number[];
 }
@@ -41,7 +40,7 @@ export const KINDS = {
   goat: kind({ name: 'goat', sign: 'Goat', fact: 'Sees almost all the way around itself.', look: [() => B.goat(), () => B.goat(0x8a6a4a, 0x2f2620), () => B.goat(0xf1ede2, 0xe9e3d4)], size: [1, 0.9, 1.05], way: G, speed: 0.95, r: 0.46, roam: 0.55, acts: [['graze', 4, 3, 10], ['stand', 3, 2, 7], ['chew', 1, 8, 18]], voice: 'bleat', range: 50, hello: 'nod', bold: 0.8 }),
   pig: kind({ name: 'pig', sign: 'Pig', fact: 'Barely sweats. Hence the mud.', look: [() => B.pig(), () => B.pig(0xcf9484)], size: [1, 0.88], in: 'frost', way: G, speed: 0.65, r: 0.6, roam: 0.45, acts: [['graze', 5, 4, 12], ['stand', 2, 3, 7], ['lie', 3, 14, 30]], voice: 'oink', range: 40, hello: 'nod', bold: 0.6 }),
   pony: kind({ name: 'pony', sign: 'Pony', fact: 'A horse under 14.2 hands, about 4 ft 10.', look: [() => B.pony(), () => B.pony(0xd8c39a, 0xf2ead8, 0xf2ead8)], size: [1, 0.94], way: G, speed: 1, r: 0.9, roam: 0.4, acts: [['graze', 5, 6, 16], ['stand', 3, 3, 9]], voice: 'whinny', range: 60, hello: 'toss', bold: 0.6 }),
-  chicken: kind({ name: 'chicken', sign: 'Chicken', fact: 'Descends from a jungle bird of Southeast Asia.', look: [() => B.chicken(0xc77a33, true), () => B.chicken(), () => B.chicken(0x8a4a2a), () => B.chicken(0xcfc4ae)], in: 'night', way: 'strider', speed: 0.55, r: 0.2, roam: 0.6, acts: [['graze', 6, 2, 6], ['stand', 3, 1, 4], ['preen', 1, 2, 5]], voice: 'cluck', range: 30, hello: 'flap', bold: 0.4 }),
+  chicken: kind({ name: 'chicken', sign: 'Chicken', fact: 'Descends from a jungle bird of Southeast Asia.', look: [() => B.chicken(0xc77a33, true), () => B.chicken(), () => B.chicken(0x8a4a2a), () => B.chicken(0xcfc4ae)], in: 'night', way: 'strider', speed: 0.55, r: 0.2, roam: 0.6, acts: [['graze', 6, 2, 6], ['stand', 3, 1, 4], ['preen', 1, 2, 5]], voice: 'cluck', range: 30, hello: 'flap', bold: 0.4, shy: 1.15 }),
 } as const;
 export type KindId = keyof typeof KINDS;
 export const KIND_IDS = Object.keys(KINDS) as KindId[];

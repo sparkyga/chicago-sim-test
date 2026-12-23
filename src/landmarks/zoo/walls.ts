@@ -1,18 +1,22 @@
 import type { Shape } from '../../world/build/shape';
 
-/** Round-arched opening: its middle, half its width, and the heights of its foot and of the start of the arch. */
-export interface Hole { c: number; r: number; sill: number; spring: number }
+/** Round-arched opening: its middle, half its width, and the heights of its foot and of the start of the arch.
+ *  With `flat` it ends straight at that height. */
+export interface Hole { c: number; r: number; sill: number; spring: number; flat?: boolean }
 /** Places a point of a wall: along it, up, and through it. `flip` when the wall looks the other way. */
-export interface Plane { at: (u: number, y: number, d: number) => number[]; flip: boolean }
+export interface Plane { at: (u: number, y: number, d: number) => number[]; flip: boolean; /** Along x: 1. Along z: -1, because the two are mirror images. */ hand: 1 | -1 }
+
+/** Which way along `d` leads out of the wall. */
+export const outward = (P: Plane) => (P.flip ? -1 : 1) * P.hand;
 
 /** Wall running along x: looks to +z, or with flip to -z. */
-export const alongX = (flip = false): Plane => ({ at: (u, y, d) => [u, y, d], flip });
+export const alongX = (flip = false): Plane => ({ at: (u, y, d) => [u, y, d], flip, hand: 1 });
 /** Wall running along z: looks to -x, or with flip to +x. */
-export const alongZ = (flip = false): Plane => ({ at: (u, y, d) => [d, y, u], flip });
+export const alongZ = (flip = false): Plane => ({ at: (u, y, d) => [d, y, u], flip, hand: -1 });
 
 const STEPS = 10;
-export const crown = (h: Hole, u: number) => h.spring + Math.sqrt(Math.max(0, h.r * h.r - (u - h.c) ** 2));
-const arc = (h: Hole) => Array.from({ length: STEPS + 1 }, (_, i) => h.c - Math.cos((i / STEPS) * Math.PI) * h.r);
+export const crown = (h: Hole, u: number) => (h.flat ? h.spring : h.spring + Math.sqrt(Math.max(0, h.r * h.r - (u - h.c) ** 2)));
+const arc = (h: Hole) => (h.flat ? [h.c - h.r, h.c + h.r] : Array.from({ length: STEPS + 1 }, (_, i) => h.c - Math.cos((i / STEPS) * Math.PI) * h.r));
 
 export class Masonry {
   constructor(readonly S: Shape) {}
@@ -36,12 +40,13 @@ export class Masonry {
 
   /** The thickness of the wall inside a hole, seen from within it. */
   reveal(P: Plane, d0: number, d1: number, h: Hole, color: number, code: number, floor = true) {
-    const S = this.S, U = arc(h), q = (a: number[], b: number[], c: number[], e: number[]) => { if (P.flip !== d1 < d0) S.quad(b, a, e, c, color, code); else S.quad(a, b, c, e, color, code); };
+    const S = this.S, U = arc(h), q = (a: number[], b: number[], c: number[], e: number[]) => { if (d1 > d0 === (P.hand > 0)) S.quad(b, a, e, c, color, code); else S.quad(a, b, c, e, color, code); };
     const strip = (ua: number, ya: number, ub: number, yb: number) => q(P.at(ua, ya, d0), P.at(ua, ya, d1), P.at(ub, yb, d1), P.at(ub, yb, d0));
     strip(U[0], h.sill, U[0], h.spring);
     for (let i = 1; i < U.length; i++) strip(U[i - 1], crown(h, U[i - 1]), U[i], crown(h, U[i]));
-    strip(U[STEPS], h.spring, U[STEPS], h.sill);
-    if (floor) strip(U[STEPS], h.sill, U[0], h.sill);
+    const e = U[U.length - 1];
+    strip(e, h.spring, e, h.sill);
+    if (floor) strip(e, h.sill, U[0], h.sill);
   }
 
   /** Raised band around an arch. */

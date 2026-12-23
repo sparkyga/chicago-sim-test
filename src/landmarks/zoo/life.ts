@@ -72,6 +72,9 @@ export interface Habits {
   /** Comes up to the fence when someone stays. */ bold?: number;
   /** Height of the feet below the water line when it swims. */ float?: number;
   /** Metres its middle lies above the ground, for animals without legs to stand on. */ lift?: number;
+  /** Runs from anyone who comes closer than this. */ shy?: number;
+  /** Stands in a stall and does not turn round. */ tied?: boolean;
+  /** Busy at night, when the others sleep. */ owl?: boolean;
   /** Laps in the water: closed line of points, level of the surface. */ laps?: { line: P2[]; y: number; deep: number };
 }
 export type Hello = 'roar' | 'bow' | 'toss' | 'bark' | 'beat' | 'hoot' | 'flap' | 'hop' | 'rear' | 'howl' | 'call' | 'slap' | 'nod' | 'spread' | 'look';
@@ -121,6 +124,7 @@ export class Animal {
   private keen = Math.random() < 0.5;
   private slope = 0;
   private lap = Math.random();
+  private fright = 0;
   private down = 0;
   readonly size: number;
 
@@ -150,7 +154,7 @@ export class Animal {
   /** Decide what to do next. */
   private next(e: Env) {
     const { h, yard: Y } = this, d = Math.hypot(e.x - this.x, e.z - this.z);
-    if (e.night) { this.pick('sleep', 30 + Math.random() * 60); return; }
+    if (e.night && !h.owl) { this.pick('sleep', 30 + Math.random() * 60); return; }
     if (this.act === 'sleep' && !e.night && !h.acts.some(([a]) => a === 'sleep')) this.pick('stand', 1);
     if (Math.random() < h.roam) {
       const room = h.r * this.size, visit = h.bold && e.still > 2 && d < 45 && Math.random() < h.bold;
@@ -209,10 +213,19 @@ export class Animal {
       A.nyaw = side * 0.62; A.hyaw = side * 0.42;
       A.head += clamp(Math.atan2(e.y + 1.5 - this.y - this.body.breed.frame.tall * 1.4 * this.size, Math.max(1.5, d)), -0.55, 0.5) * 0.75;
       // Someone behind it: turn round, but only when up and idle.
-      if (Math.abs(rel) > 1.15 && !this.goal && A.drop < 0.05 && !h.laps && this.pose.drop < 0.06) { const s = Math.sign(rel) * Math.min(Math.abs(rel) - 1, 0.8) * dt; b.a += s; g.phase += Math.abs(s) * 0.6; g.amp += (0.5 - g.amp) * Math.min(1, dt * 5); }
+      if (Math.abs(rel) > 1.15 && !h.tied && !this.goal && A.drop < 0.05 && !h.laps && this.pose.drop < 0.06) { const s = Math.sign(rel) * Math.min(Math.abs(rel) - 1, 0.8) * dt; b.a += s; g.phase += Math.abs(s) * 0.6; g.amp += (0.5 - g.amp) * Math.min(1, dt * 5); }
     }
     ease(this.pose, A, dt, rate * (h.r < 0.4 ? 1.7 : 1));
     apply(b, this.body, this.pose, g);
+  }
+
+  /** Where someone of radius r has to go so as not to stand inside it: a shift in x and z, or null. */
+  shove(x: number, y: number, z: number, r: number): [number, number] | null {
+    const b = this.beast, dx = x - b.x, dz = z - b.z, l = this.body.half * this.size * 0.85, w = this.h.r * this.size * 0.42 + r;
+    if (this.away || this.h.laps || Math.abs(dx) > l + w || Math.abs(dz) > l + w || y > b.y + this.body.breed.frame.tall * this.size * 1.35 || y < b.y - 1.6) return null;
+    const c = Math.cos(b.a), s = -Math.sin(b.a), t = clamp(dx * c + dz * s, -l, l), ex = dx - c * t, ez = dz - s * t, d = Math.hypot(ex, ez);
+    if (d >= w) return null;
+    return d > 1e-3 ? [(ex / d) * (w - d), (ez / d) * (w - d)] : [-s * w, c * w];
   }
 
   /** Is something of radius r right ahead? */
@@ -221,14 +234,22 @@ export class Animal {
 
   private walk(dt: number, e: Env) {
     const { h, beast: b, gait: g, yard: Y } = this, room = h.r * this.size;
-    if (e.night && this.act !== 'sleep' && this.hello < 0 && !this.goal && this.left > 6) this.left = Math.random() * 6;
+    if (e.night && !h.owl && this.act !== 'sleep' && this.hello < 0 && !this.goal && this.left > 6) this.left = Math.random() * 6;
     if (!this.goal && (this.left -= dt) <= 0) { if (this.act === 'sleep' && !e.night) this.pick('stand', 1.5); else this.next(e); }
+    if (h.shy && (this.fright -= dt) < 0.2 && !e.night) {
+      const ex = b.x - e.x, ez = b.z - e.z, d = Math.hypot(ex, ez) || 1;
+      if (d < h.shy && Math.abs(e.y - b.y) < 1.5) for (let i = 0, a = Math.atan2(ez, ex); i < 7; i++) { // away from the feet, or as near to that as the fence allows
+        const t = a + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.5, s: P2 = [b.x + Math.cos(t) * 1.8, b.z + Math.sin(t) * 1.8];
+        if (Y.clear(b.x, b.z, s[0], s[1], room)) { this.goal = s; this.pick('stand', 40); this.fright = 0.8; break; }
+      }
+    }
+    const haste = this.fright > 0 ? 3 : 1;
     let push = 0;
     if (this.goal && this.pose.drop < 0.07 && Math.abs(this.pose.pitch) < 0.12) {
-      const [gx, gz] = this.goal, left = Math.hypot(gx - b.x, gz - b.z), turn = wrap(Math.atan2(-(gz - b.z), gx - b.x) - b.a), most = (h.r > 0.9 ? 0.9 : 1.7) * dt;
+      const [gx, gz] = this.goal, left = Math.hypot(gx - b.x, gz - b.z), turn = wrap(Math.atan2(-(gz - b.z), gx - b.x) - b.a), most = (h.r > 0.9 ? 0.9 : 1.7) * haste * 1.4 ** (haste - 1) * dt;
       b.a += clamp(turn, -most, most);
-      push = h.speed * this.size * (Math.abs(turn) > 1 ? 0.12 : Math.cos(turn)) * Math.min(1, 0.25 + left / (1 + room));
-      if (left < 0.25 + room * 0.2) this.stop(0.5); else if ((Math.abs(e.y - b.y) < 2 && this.ahead(e.x, e.z, room + 0.75)) || this.crowded(room)) { push = 0; this.stop(1 + Math.random() * 2.5); }
+      push = h.speed * haste * this.size * (Math.abs(turn) > 1 ? 0.12 : Math.cos(turn)) * Math.min(1, 0.25 + left / (1 + room));
+      if (left < 0.25 + room * 0.2) this.stop(0.5); else if (haste === 1 && ((Math.abs(e.y - b.y) < 2 && this.ahead(e.x, e.z, room + 0.75)) || this.crowded(room))) { push = 0; this.stop(1 + Math.random() * 2.5); }
       g.amp += (1 - g.amp) * Math.min(1, dt * 4);
     } else g.amp += (0 - g.amp) * Math.min(1, dt * 4);
     this.v += (push - this.v) * Math.min(1, dt * 2.6);

@@ -17,7 +17,9 @@ const arch = (c: number, open = false): Hole => ({ c, r: 2.2, sill: open ? F : F
 const gate: Hole = { c: RZ, r: 4.5, sill: F, spring: F + 4.3 };
 /** Slope of the roof at a distance across. */
 const roofY = (z: number) => RIDGE - ((RIDGE - EAVE) / 7.95) * Math.abs(z - RZ);
-const vaultY = (z: number) => SPRING + RISE * Math.sqrt(Math.max(0, 1 - ((z + 0.12) / 7.22) ** 2));
+/** Middle and half width of the vault, which rests just behind the faces of the walls. */
+const VZ = -0.1, VR = 7.28;
+const vaultY = (z: number) => SPRING + RISE * Math.sqrt(Math.max(0, 1 - ((z - VZ) / VR) ** 2));
 
 /** The glass pavilion on the mall side, in the same frame, from the map. */
 export const LOOP: P2[] = [[-19.42, -34.17], [-19.35, -26.91], [-7.79, -27.27], [-7.82, -18.79], [-9.91, -17.87], [-11.58, -16.43], [-12.52, -14.02], [-12.58, -11.6], [-11.5, -7.96], [9.96, -7.89], [11.17, -12.5], [11, -15.19], [9.26, -17.69], [7.02, -18.95], [7.08, -20.03], [8.54, -20.05], [8.55, -27.95], [12.12, -27.88], [11.93, -37.09], [-14, -36.91], [-14.06, -34.17]];
@@ -205,12 +207,12 @@ export function greathall(g: Game): Built {
   for (const i of [1, 3, 5, 7]) { const w = 3, h = w / shapeOf('mosaic'), c = BAYS[i], y = F + 1.9; H.prints.add(S.v, 'mosaic'); const q = (u: number, v: number) => [c - u, y + v, zs + 0.31]; S.quad(q(-w / 2, -h / 2), q(w / 2, -h / 2), q(w / 2, h / 2), q(-w / 2, h / 2), 0xffffff, ART); }
 
   // Vault on ribs.
-  const NV = 14, za = (i: number) => -0.12 - Math.cos((i / NV) * Math.PI) * 7.22, ya = (i: number) => SPRING + RISE * Math.sin((i / NV) * Math.PI);
+  const NV = 14, za = (i: number) => VZ - Math.cos((i / NV) * Math.PI) * VR, ya = (i: number) => SPRING + RISE * Math.sin((i / NV) * Math.PI);
   for (let i = 0; i < NV; i++) for (let b = 0; b < 9; b++) { const a = Math.max(x0, -32.4 + b * BAY), c = Math.min(x1, -32.4 + (b + 1) * BAY); S.quad([a, ya(i), za(i)], [c, ya(i), za(i)], [c, ya(i + 1), za(i + 1)], [a, ya(i + 1), za(i + 1)], TILE, M.TILE); }
   for (let b = 0; b <= 9; b++) {
     const x = Math.min(x1 - 0.28, Math.max(x0 + 0.28, -32.4 + b * BAY)), w = 0.28, k = 0.955;
     for (let i = 0; i < NV; i++) {
-      const p = (j: number, u: number, f: number) => [x + u, SPRING + (ya(j) - SPRING) * f, -0.12 + (za(j) + 0.12) * f];
+      const p = (j: number, u: number, f: number) => [x + u, SPRING + (ya(j) - SPRING) * f, VZ + (za(j) - VZ) * f];
       S.quad(p(i + 1, -w, k), p(i + 1, w, k), p(i, w, k), p(i, -w, k), TERRA, M.BRICK); S.quad(p(i, -w, 1), p(i + 1, -w, 1), p(i + 1, -w, k), p(i, -w, k), TERRA, M.BRICK); S.quad(p(i + 1, w, 1), p(i, w, 1), p(i, w, k), p(i + 1, w, k), TERRA, M.BRICK);
     }
     for (const [z, s] of [[zn, 1], [zs, -1]] as const) { S.box(x, (F + SPRING) / 2, z + s * 0.12, 0.62, SPRING - F, 0.26, TERRA, M.BRICK, 'tb'); S.box(x, SPRING - 0.1, z + s * 0.2, 0.8, 0.24, 0.42, TRIM, M.STONE); S.box(x, F + 0.3, z + s * 0.15, 0.74, 0.6, 0.34, BASE, M.STONE, 'b'); B.block([[x - 0.36, z], [x + 0.36, z], [x + 0.36, z + s * 0.3], [x - 0.36, z + s * 0.3]], F - 0.2, SPRING); }
