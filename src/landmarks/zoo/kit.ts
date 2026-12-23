@@ -173,6 +173,11 @@ export class Kit {
     const S = this.S;
     // Skirt, so the water never hangs over lower ground.
     ring.forEach(([bx, bz], i) => { const [ax, az] = ring[(i + ring.length - 1) % ring.length], q = [this.p(ax, y - 1.4, az), this.p(bx, y - 1.4, bz), this.p(bx, y, bz), this.p(ax, y, az)]; if (clear.includes(i)) { this.deep.quad(q[0], q[1], q[2], q[3], 0xffffff); S.beam(q[3], q[2], 0.09, 0x6f6a60, M.STONE); } else S.quad(q[0], q[1], q[2], q[3], 0x7d766b, M.ROCK, true); });
+    if (clear.length) { // seen from the side: a floor over the grass, and the inside of the far walls
+      const deep = shadeOf(color, 0.62), ccw = ring.reduce((s, [x, z], i) => { const [a, b] = ring[(i + ring.length - 1) % ring.length]; return s + (a * z - x * b); }, 0) > 0;
+      this.decal(ring, deep, M.ROCK, 0.05);
+      ring.forEach(([bx, bz], i) => { if (clear.includes(i)) return; const [ax, az] = ring[(i + ring.length - 1) % ring.length], cx = ring.reduce((s, p) => s + p[0], 0) / ring.length, cz = ring.reduce((s, p) => s + p[1], 0) / ring.length, t = (u: number, v: number): P2 => { const l = Math.hypot(cx - u, cz - v) || 1; return [u + ((cx - u) / l) * 0.06, v + ((cz - v) / l) * 0.06]; }, [a, b] = [t(ax, az), t(bx, bz)], q = [this.p(a[0], y - 1.4, a[1]), this.p(b[0], y - 1.4, b[1]), this.p(b[0], y - 0.02, b[1]), this.p(a[0], y - 0.02, a[1])]; if (ccw) S.quad(q[0], q[1], q[2], q[3], deep, M.ROCK); else S.quad(q[1], q[0], q[3], q[2], deep, M.ROCK); });
+    }
     if (stones) ring.forEach(([bx, bz], i) => { if (clear.includes(i) || bare.includes(i)) return; const [ax, az] = ring[(i + ring.length - 1) % ring.length], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / stones)); for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, s = hash(ax * 3 + k + bz); this.stone(ax + (bx - ax) * t, az + (bz - az) * t, stones * (0.42 + 0.26 * s), 0.2 + 0.18 * s, y); } });
     return this;
   }
