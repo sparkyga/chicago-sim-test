@@ -72,7 +72,7 @@ export function groundAt(x: number, z: number): number {
   if (x > -373 && z < -3064) return yardY.right(z);
   if (z < -3208 && x > -495.85) return yardY.lobby;
   const { k, s } = locate(x, z);
-  if (k < -0.6 && s < 26) return yardY.left(x);
+  if (k < (s > 17.9 ? 0.01 : -0.6) && s < 31) return yardY.left(x);
   return concourseY(k, s);
 }
 const classOf = (x: number, z: number) => (inField(x, z) ? (isDirt(x, z) ? C.INFIELD : C.PITCH) : C.PAVED);

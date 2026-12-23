@@ -88,19 +88,21 @@ function leftYard(K: Kit, signs: Signs) {
   { const [ex, ez] = at(0, 29.6); free(K, [x0, -3208.55], [ex, ez], 6.9, T); }
   floor(K, [[x0, zN], [-495.7, -3218], [-495.7, -3209], [x0, -3209.6]], (x) => g(x)); floor(K, [[x0, -3209.6], [-495.7, -3209], [-495.7, -3207.9], [-543.9, -3208.4]], (x) => g(x));
   // Inside of the street wall behind the stair.
-  { const B = Bay.world(K, [xE, -3217.9], [-496.2, -3218.1]); B.rect(0, B.w, 6.6, UNDER, 0, shade(PAINT.brick, 0.9), M.BRICK).level(0, B.w, -0.37, 0, UNDER, PAINT.stone, M.CONCRETE); }
+  { const B = Bay.world(K, [xE, -3217.9], [-496.2, -3218.1]); B.rect(0, B.w, 6.6, UNDER, 0, shade(PAINT.brick, 0.9), M.BRICK).side(0, 10, UNDER, -0.37, 0, PAINT.brick, M.BRICK).level(0, B.w, -0.37, 0, UNDER, PAINT.stone, M.CONCRETE); }
   // Stair up to the walkway behind the bleachers, closed below.
   const a: P2 = [-507.2, -3215.75], b: P2 = [-496.2, -3215.75], w = 2.9, y0 = g(a[0]);
   K.flight(K.w(a[0], y0, a[1]), K.w(b[0], DECK_Y, b[1]), w, shade(PAINT.concrete, 0.95), M.CONCRETE);
   for (const o of [-1, 1]) {
     const z = a[1] + (o * w) / 2, zz = z - o * 0.06; K.handrail(Array.from({ length: 5 }, (_, i) => K.w(a[0] + ((b[0] - a[0]) * i) / 4, y0 + ((DECK_Y - y0) * i) / 4, zz)), 1.02, GREEN);
-    const q = [K.w(a[0], y0 - 0.3, z), K.w(b[0], y0 - 0.3, z), K.w(b[0], DECK_Y - 0.1, z), K.w(a[0], y0 - 0.1, z)]; if (o < 0) q.reverse(); D.quad(q[0], q[1], q[2], q[3], shade(PAINT.brick, 0.95), M.BRICK);
+    const zo = z + o * 0.02, q = [K.w(a[0], y0 - 0.3, zo), K.w(b[0], y0 - 0.3, zo), K.w(b[0], DECK_Y - 0.1, zo), K.w(a[0], y0 - 0.1, zo)]; if (o < 0) q.reverse(); D.quad(q[0], q[1], q[2], q[3], shade(PAINT.brick, 0.95), M.BRICK);
     for (let i = 1; i < 5; i++) { const xa = a[0] + ((b[0] - a[0]) * i) / 5 + 0.4, xb = a[0] + ((b[0] - a[0]) * (i + 1)) / 5; K.block([[xa - K.x, z - K.z - 0.05], [xb - K.x, z - K.z - 0.05], [xb - K.x, z - K.z + 0.05], [xa - K.x, z - K.z + 0.05]], y0 - 1, y0 + ((DECK_Y - y0) * i) / 5 - 0.35); }
   }
   // End of the bleachers, from the yard up to the walkway.
   { const W = Bay.world(K, [-496.2, -3218.45], [-496.2, -3215.35]); W.rect(0, W.w, 6.6, DECK_Y - 0.3, 0, PAINT.brick, M.BRICK).side(W.w, 6.6, DECK_Y, -0.5, 0, PAINT.brick, M.BRICK, true); W.solid(0, W.w, 5.5, DECK_Y - 0.35, -0.5, 0); const F = Bay.world(K, [-496.2, -3221.4], [-496.2, -3215.35]); F.rect(0, F.w, DECK_Y - 0.95, DECK_Y + 0.12, 0.01, GREEN).back(0, 2.9, DECK_Y - 0.95, DECK_Y - 0.3, 0, shade(GREEN, 0.7)); }
   // The corner between the end of the seats and the end of the ring.
   { const B = Bay.world(K, at(K_LEFT - 0.06, 18.28), at(0, 18.28)); B.rect(0, B.w, 6.6, 19, 0, PAINT.brick, M.BRICK).side(0, 6.6, 19, -0.36, 0, PAINT.brick, M.BRICK).back(0, B.w, 12, 19, -0.05, shade(PAINT.brick, 0.6), M.BRICK).solid(0, B.w, 5, 19, -0.2, 0); }
+  // A pier fills the narrow corner between the stands, the bleachers and the pole.
+  { const B = Bay.world(K, [-496.35, -3209.55], [-496.35, -3208.02]); B.box(0, B.w, 6.6, 9.9, -1.3, 0, PAINT.brick, M.BRICK, 'b').solid(0, B.w, 4, 9.9, -1.3, 0); }
   // Way into the concourse, with its sign, and the way up.
   const [sx, sz] = at(K_LEFT, (WAY_LEFT.s0 + WAY_LEFT.s1) / 2), [px, pz] = at(K_LEFT, WAY_LEFT.s1), [qx, qz] = at(K_LEFT, WAY_LEFT.s0), l = Math.hypot(px - qx, pz - qz); // someone in the yard has the street wall on the right
   signs.put(signs.text(['CONCOURSE', 'ALL SECTIONS'], 4.4, '#f4efe0', '#234a39', 120, { edge: '#e8dfc7' }), K.w(sx, WAY_LEFT.head + 0.7, sz - 0.36), [(px - qx) / l, 0, (pz - qz) / l], UP, 4.2, 0.95, true);
@@ -120,7 +122,7 @@ function rightYard(K: Kit, signs: Signs) {
   K.flight(K.w(x, y0, z0), K.w(x, DECK_Y, z1), w, shade(PAINT.concrete, 0.95), M.CONCRETE);
   for (const o of [-1, 1]) {
     const X = x + (o * w) / 2; K.handrail(Array.from({ length: 6 }, (_, i) => K.w(X - o * 0.06, y0 + ((DECK_Y - y0) * i) / 5, z0 + ((z1 - z0) * i) / 5)), 1.02, GREEN);
-    { const q = [K.w(X, y0 - 0.3, z1), K.w(X, y0 - 0.3, z0), K.w(X, y0 - 0.1, z0), K.w(X, DECK_Y - 0.1, z1)]; if (o > 0) q.reverse(); D.quad(q[0], q[1], q[2], q[3], shade(PAINT.brick, 0.95), M.BRICK); }
+    { const Xo = X + o * 0.02, q = [K.w(Xo, y0 - 0.3, z1), K.w(Xo, y0 - 0.3, z0), K.w(Xo, y0 - 0.1, z0), K.w(Xo, DECK_Y - 0.1, z1)]; if (o > 0) q.reverse(); D.quad(q[0], q[1], q[2], q[3], shade(PAINT.brick, 0.95), M.BRICK); }
     if (o < 0) { for (let i = 1; i < 6; i++) { const a = z0 + ((z1 - z0) * i) / 6 - 0.5, b = z0 + ((z1 - z0) * (i + 1)) / 6; K.block([[X - K.x - 0.05, a - K.z], [X - K.x + 0.05, a - K.z], [X - K.x + 0.05, b - K.z], [X - K.x - 0.05, b - K.z]], y0 - 1, y0 + ((DECK_Y - y0) * i) / 6 - 0.35); } }
   }
   // North end, under the walkway: open toward the drive.
@@ -145,7 +147,7 @@ function lobby(K: Kit, signs: Signs) {
   D.quad(P(land, -R, yM), P(Q, -R, yM), P(Q, R, yM), P(land, R, yM), stone, M.CONCRETE, true); D.quad(P(land, -R, yM - 0.25), P(land, R, yM - 0.25), P(land, R, yM), P(land, -R, yM), shade(stone, 0.8), M.CONCRETE, true); K.floors.quad(W(land, -R, yM), W(Q, -R, yM), W(Q, R, yM), W(land, R, yM), 0.25, C.PAVED);
   D.quad(P(3.5, -2.95, DECK_Y - 0.4), P(land, -2.95, yM - 0.4), P(land, -0.25, yM - 0.4), P(3.5, -0.25, DECK_Y - 0.4), shade(PAINT.cream, 0.6), M.CONCRETE, true);
   // The first flight is closed below; rails follow both.
-  D.quad(P(3.5, 0.25, y0 - 0.1), P(land, 0.25, y0 - 0.1), P(land, 0.25, yM), P(3.5, 0.25, y0), wall, M.BRICK, true);
+  D.quad(P(3.5, 0.23, y0 - 0.1), P(land, 0.23, y0 - 0.1), P(land, 0.23, yM), P(3.5, 0.23, y0), wall, M.BRICK, true);
   for (let i = 1; i < 5; i++) { const a = 3.5 + ((land - 3.5) * i) / 5 + 0.3, b = 3.5 + ((land - 3.5) * (i + 1)) / 5; K.block([[a, 0.2], [b, 0.2], [b, 0.3], [a, 0.3]].map(([q, s]): [number, number] => { const p = P(q, s, 0); return [p[0], p[2]]; }), y0 - 1, y0 + ((yM - y0) * i) / 5 - 0.35); }
   K.handrail(Array.from({ length: 4 }, (_, i) => P(3.5 + ((land - 3.5) * i) / 3, 0.28, y0 + ((yM - y0) * i) / 3)), 1.02, GREEN); K.handrail(Array.from({ length: 4 }, (_, i) => P(land - ((land - 3.5) * i) / 3, -0.28, yM + ((DECK_Y - yM) * i) / 3)), 1.02, GREEN);
   // Round the opening in the walkway above.
