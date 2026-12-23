@@ -73,7 +73,7 @@ function well(K: Kit, k: number, s0: number, s1: number, floor: (s: number) => n
     if (!i) { const A = [P(o(a), a, lo(a)), P(q(a), a, lo(a)), P(q(a), a, hi(a)), P(o(a), a, hi(a))]; if (e > 0) A.reverse(); K.draw.quad(A[0], A[1], A[2], A[3], color, M.CONCRETE); }
   }
   const W = w(s1) + th / bayWidth(k, s1);
-  K.wallK(k - W, k + W, s1 - 0.02, s1 + th, down(s1) + 2.05, floor(s1) + up, color, M.CONCRETE).sheet(k - W, k + W, s1, s1 + th, down(s1) + 2.05, color, M.CONCRETE, true);
+  K.wallK(k - W, k + W, s1 - 0.02, s1 + th, down(s1) + 2.05, floor(s1) + up, color, M.CONCRETE).sheet(k - W, k + W, s1 - 0.02, s1 + th, down(s1) + 2.05, color, M.CONCRETE, true);
 }
 
 /** Tiers A to C with their walkways, stairwells, walls and columns. */

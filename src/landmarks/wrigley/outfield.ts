@@ -102,7 +102,7 @@ function block(K: Kit, b: Block) {
     const g0 = f0 + 0.42 / N, g1 = f1 - 0.06 / N, h = y + 0.43;
     for (const [e0, e1] of free) if (e1 - e0 > 0.8) { const c = cuts(e0 + 0.12, e1 - 0.12); for (let j = 0; j + 1 < c.length; j++) {
       const [p, q] = [c[j], c[j + 1]];
-      D.quad(P(p, g0, h), P(q, g0, h), P(q, g1, h), P(p, g1, h), BENCH, M.BOARDS); D.quad(P(p, g0, h - 0.26), P(q, g0, h - 0.26), P(q, g0, h), P(p, g0, h), shade(BENCH, 0.92), M.BOARDS); D.quad(P(q, g1, h - 0.07), P(p, g1, h - 0.07), P(p, g1, h), P(q, g1, h), shade(BENCH, 0.8)); D.quad(P(q, g0, h - 0.06), P(p, g0, h - 0.06), P(p, g1, h - 0.06), P(q, g1, h - 0.06), shade(BENCH, 0.6));
+      D.quad(P(p, g0, h), P(q, g0, h), P(q, g1, h), P(p, g1, h), BENCH, M.BOARDS); D.quad(P(p, g0, h - 0.26), P(q, g0, h - 0.26), P(q, g0, h), P(p, g0, h), shade(BENCH, 0.92), M.BOARDS, i === N - 1); D.quad(P(q, g1, h - 0.07), P(p, g1, h - 0.07), P(p, g1, h), P(q, g1, h), shade(BENCH, 0.8)); D.quad(P(q, g0, h - 0.06), P(p, g0, h - 0.06), P(p, g1, h - 0.06), P(q, g1, h - 0.06), shade(BENCH, 0.6));
       const n = Math.max(1, Math.round((q - p) / 1.7)); for (let k = 0; k <= n; k++) { const e = p + ((q - p) * k) / n, m = (g0 + g1) / 2; K.thin.quad(P(e, g0 + 0.04 / N, y), P(e, m, y), P(e, m, h - 0.05), P(e, g0 + 0.04 / N, h - 0.05), shade(GREEN, 0.7)); }
       K.floors.quad(W(p, g0, h), W(q, g0, h), W(q, g1, h), W(p, g1, h), 0.07, C.PAVED);
     } for (const [e, o] of [[c[0], 0], [c[c.length - 1], 1]]) { const v = [P(e, g1, y), P(e, g0, y), P(e, g0, h), P(e, g1, h)]; if (o) v.reverse(); K.thin.quad(v[0], v[1], v[2], v[3], shade(BENCH, 0.75), M.BOARDS); } }
@@ -167,6 +167,7 @@ function topBlock(K: Kit, signs: Signs) {
   }
   for (const s of [-1, 1]) { const c = [P(s * H, T.p0, T.y0 - 0.02), P(s * (H + 0.16), T.p0, T.y0 - 0.02), P(s * (H + 0.16), T.p0, T.y0 + 1.08), P(s * H, T.p0, T.y0 + 1.08)]; if (s < 0) c.reverse(); D.quad(c[0], c[1], c[2], c[3], GREEN); }
   const yB = T.y0 + (T.rows - 1) * T.rise;
+  for (const s of [-1, 1]) { const o = s * (H + 0.16), c = [P(o, T.p1, DECK_Y - 0.1), P(o, 0.2, DECK_Y - 0.1), P(o, 0.2, yB + 1.1), P(o, T.p1, yB + 1.1)]; if (s < 0) c.reverse(); D.quad(c[0], c[1], c[2], c[3], cream, M.CONCRETE); }
   // Front wall with a rail, open at the head of the stairs; shops face the walkway behind.
   D.quad(P(-H - 0.16, T.p0, DECK_Y - 0.1), P(H + 0.16, T.p0, DECK_Y - 0.1), P(H + 0.16, T.p0, T.y0), P(-H - 0.16, T.p0, T.y0), cream, M.CONCRETE);
   K.block([xz(P(-H, T.p0, 0)), xz(P(H, T.p0, 0)), xz(P(H, 0.2, 0)), xz(P(-H, 0.2, 0))], DECK_Y - 0.5, T.y0 - 0.3);
