@@ -112,36 +112,32 @@ export class Kit extends Builder {
   /** The same standing free, with a string on both sides and closed below. From the lower end to the upper one. */
   freeFlight(a: number[], b: number[], width: number, color: number, code: number, string: number, below: number) {
     const l = Math.hypot(b[0] - a[0], b[2] - a[2]), nx = -(b[2] - a[2]) / l, nz = (b[0] - a[0]) / l, p = (e: number[], o: number, y: number) => [e[0] + nx * o, e[1] + y, e[2] + nz * o], D = this.draw, w = width / 2, W = w + 0.05, lo = -0.32, hi = 0.2;
-    D.quad(p(b, -W, lo), p(b, W, lo), p(a, W, lo), p(a, -W, lo), below, code);
+    D.quad(p(b, -W, lo), p(b, W, lo), p(a, W, lo), p(a, -W, lo), below, code); D.quad(p(b, W, lo), p(b, -W, lo), p(b, -W, 0), p(b, W, 0), below, code);
     for (const s of [1, -1]) { const q = (o: number, y0: number, y1: number, flip: boolean) => { const c = [p(a, o, y0), p(b, o, y0), p(b, o, y1), p(a, o, y1)]; if (flip) c.reverse(); D.quad(c[0], c[1], c[2], c[3], string); }; q(s * W, lo, hi, s < 0); q(s * w, -0.1, hi, s > 0); const t = [p(a, s * w, hi), p(a, s * W, hi), p(b, s * W, hi), p(b, s * w, hi)]; if (s < 0) t.reverse(); D.quad(t[0], t[1], t[2], t[3], string); }
     return this.flight(a, b, width, color, code);
   }
 }
 
-/** A piece of the sheet of lettering: corners in texture space. */
-export interface Region { u0: number; v0: number; u1: number; v1: number; w: number; h: number }
-const SIZE = 2048;
+/** A piece of the sheet of lettering, in pixels from its top left corner. */
+export interface Region { x: number; y: number; w: number; h: number }
+type Draw = (c: CanvasRenderingContext2D, w: number, h: number) => void;
 
-/** All lettering and artwork of the park on one sheet, so that it takes two draw calls: one lit at night, one not. */
+/** All lettering and artwork of a part of the park on one sheet, so that it takes two draw calls: one lit at night, one not.
+ *  Pieces are drawn at the end, when it is known how large the sheet has to be. */
 export class Signs {
-  readonly canvas = document.createElement('canvas');
-  private c: CanvasRenderingContext2D;
   private x = 2; private y = 2; private row = 0;
-  private known = new Map<string, Region>();
+  private known = new Map<string, Region & { draw: Draw }>();
   private geo = [0, 1].map(() => ({ pos: [] as number[], nrm: [] as number[], uv: [] as number[], idx: [] as number[] }));
 
-  constructor() { this.canvas.width = this.canvas.height = SIZE; this.c = this.canvas.getContext('2d')!; }
+  constructor(private W = 1024) {}
 
   /** Reserve a piece `w` by `h` pixels and draw on it. The same key gives the same piece again. */
-  art(key: string, w: number, h: number, draw: (c: CanvasRenderingContext2D, w: number, h: number) => void): Region {
+  art(key: string, w: number, h: number, draw: Draw): Region {
     const old = this.known.get(key);
     if (old) return old;
-    if (this.x + w + 2 > SIZE) { this.x = 2; this.y += this.row + 3; this.row = 0; }
-    if (this.y + h > SIZE) { console.warn('wrigley: sign sheet is full', key); return { u0: 0, v0: 0, u1: 0, v1: 0, w, h }; }
-    const { c, x, y } = this;
-    c.save(); c.translate(x, y); c.beginPath(); c.rect(0, 0, w, h); c.clip(); draw(c, w, h); c.restore();
+    if (this.x + w + 2 > this.W) { this.x = 2; this.y += this.row + 3; this.row = 0; }
+    const r = { x: this.x, y: this.y, w, h, draw };
     this.x += w + 3; this.row = Math.max(this.row, h);
-    const r = { u0: (x + 0.5) / SIZE, u1: (x + w - 0.5) / SIZE, v0: 1 - (y + h - 0.5) / SIZE, v1: 1 - (y + 0.5) / SIZE, w, h };
     this.known.set(key, r);
     return r;
   }
@@ -164,18 +160,22 @@ export class Signs {
   /** Hang a piece up: middle of the board, the reader's right and up as unit directions, and its size in metres. */
   put(r: Region, mid: number[], right: number[], up: number[], w: number, h: number, lit = false) {
     const g = this.geo[lit ? 1 : 0], o = g.pos.length / 3, n = [right[1] * up[2] - right[2] * up[1], right[2] * up[0] - right[0] * up[2], right[0] * up[1] - right[1] * up[0]];
-    for (const [a, b, u, v] of [[-1, -1, r.u0, r.v0], [1, -1, r.u1, r.v0], [1, 1, r.u1, r.v1], [-1, 1, r.u0, r.v1]]) { g.pos.push(...[0, 1, 2].map((i) => mid[i] + (right[i] * a * w + up[i] * b * h) / 2)); g.nrm.push(...n); g.uv.push(u, v); }
+    for (const [a, b, u, v] of [[-1, -1, r.x + 0.5, r.y + r.h - 0.5], [1, -1, r.x + r.w - 0.5, r.y + r.h - 0.5], [1, 1, r.x + r.w - 0.5, r.y + 0.5], [-1, 1, r.x + 0.5, r.y + 0.5]]) { g.pos.push(...[0, 1, 2].map((i) => mid[i] + (right[i] * a * w + up[i] * b * h) / 2)); g.nrm.push(...n); g.uv.push(u, v); }
     g.idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
     return this;
   }
   /** Meshes for everything hung so far. */
   meshes(level = 1): THREE.Mesh[] {
-    const t = new THREE.CanvasTexture(this.canvas);
+    const e = document.createElement('canvas'), H = Math.ceil((this.y + this.row + 2) / 4) * 4;
+    e.width = this.W; e.height = H;
+    const c = e.getContext('2d')!;
+    for (const r of this.known.values()) { c.save(); c.translate(r.x, r.y); c.beginPath(); c.rect(0, 0, r.w, r.h); c.clip(); r.draw(c, r.w, r.h); c.restore(); }
+    const t = new THREE.CanvasTexture(e);
     t.anisotropy = 4;
     return this.geo.flatMap((g, i) => {
       if (!g.idx.length) return [];
       const b = new THREE.BufferGeometry();
-      b.setAttribute('position', new THREE.Float32BufferAttribute(g.pos, 3)); b.setAttribute('normal', new THREE.Float32BufferAttribute(g.nrm, 3)); b.setAttribute('uv', new THREE.Float32BufferAttribute(g.uv, 2)); b.setIndex(g.idx);
+      b.setAttribute('position', new THREE.Float32BufferAttribute(g.pos, 3)); b.setAttribute('normal', new THREE.Float32BufferAttribute(g.nrm, 3)); b.setAttribute('uv', new THREE.Float32BufferAttribute(g.uv.map((v, k) => (k % 2 ? 1 - v / H : v / this.W)), 2)); b.setIndex(g.idx);
       const mat = decalMaterial(t, i ? level : 0);
       mat.userData.own = true;
       const m = new THREE.Mesh(b, mat);

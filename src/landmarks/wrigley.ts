@@ -29,7 +29,7 @@ export function wrigley(g: Game) {
   site('upper', () => { const m = seatMesh(['D', 'E'], (_, s) => dimUp(s)); return lightByTowers(upperDeck().built({ extra: [m], update: (_, d) => seatDetail(m, d < NEAR) })); });
   site('ring', () => { const S = new Signs(), F = facade(S), G = gallery(S); return merge(F.built({ extra: S.meshes() }), G.built()); });
   site('front', () => { const S = new Signs(), A = annex(S), { K, extra } = marquee(); let t = 0; return { ...merge(A.built({ extra: S.meshes() }), K.built({ extra })), update: (dt) => { if ((t += dt) > 7) { t = 0; nextMessage(); } } }; });
-  site('concourse', () => { const S = new Signs(), b = lightInside(concourse(S).built({ extra: S.meshes(), rooms: concourseRooms(), update: (_, d) => { b.root!.visible = d < NEAR; } }), daylight); b.root!.traverse((o) => { o.castShadow = false; }); return b; });
+  site('concourse', () => { const S = new Signs(1536), b = lightInside(concourse(S).built({ extra: S.meshes(), rooms: concourseRooms(), update: (_, d) => { b.root!.visible = d < NEAR; } }), daylight); b.root!.traverse((o) => { o.castShadow = false; }); return b; });
   site('outfield', () => { const S = new Signs(), W = outfieldWall(S), B = bleachers(S); return lightByTowers(merge(W.built({ extra: S.meshes() }), B.built())); });
   site('yards', () => { const S = new Signs(), K = yards(S); return K.built({ extra: S.meshes() }); });
   site('boards', () => { const K = boards(), F = faceMeshes(K); let minute = -1; return lightByTowers(K.built({ extra: F.list, dispose: F.dispose, update: () => { const t = g.stage.conditions.time, m = Math.floor(t.getTime() / 60000); if (m !== minute) { minute = m; F.setClock(chicagoHour(t)); } } })); });

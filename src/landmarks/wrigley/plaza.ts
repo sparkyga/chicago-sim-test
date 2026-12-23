@@ -9,28 +9,38 @@ import type { P2 } from './plan';
  *  The lawn and the paving come from the map. Also the announcer by the bleacher gate and the seats on the roofs across the street. */
 
 type V = [number, number, number];
-interface Figure { hip: V; chest: V; head: V; hands: [V, V]; elbows: [V, V]; knees: [V, V]; feet: [V, V]; bat?: [V, V]; glove?: 0 | 1; cap?: boolean; mic?: V }
-/** Poses, +x to the front, +z to the figure's right, in metres for someone 1.8 m tall. Pairs are right, left. */
+/** A pose: joints in metres for someone 1.8 m tall, +x to the front, +z to the right. Pairs are right, left. `turn` twists the shoulders and `look` the head, both to the left, in radians. */
+interface Figure { hip: V; chest: V; turn: number; look: number; nod?: number; hands: [V, V]; elbows: [V, V]; knees: [V, V]; feet: [V, V]; toes?: [number, number]; bat?: [V, V]; glove?: boolean; mic?: boolean }
 const POSES: Record<'waiting' | 'swinging' | 'fielding' | 'calling', Figure> = {
-  waiting: { hip: [0, 0.92, 0], chest: [0.03, 1.36, -0.02], head: [0.06, 1.68, 0.06], hands: [[0.17, 1.42, -0.3], [0.19, 1.34, -0.28]], elbows: [[0.05, 1.2, -0.02], [0.3, 1.18, -0.06]], knees: [[0.1, 0.48, -0.3], [0.1, 0.48, 0.3]], feet: [[0, 0, -0.38], [0, 0, 0.36]], bat: [[0.17, 1.36, -0.29], [-0.06, 2.12, -0.52]], cap: true },
-  swinging: { hip: [0, 0.9, 0.02], chest: [0.06, 1.33, 0.05], head: [0.12, 1.64, 0.08], hands: [[0.5, 1.16, 0.3], [0.52, 1.1, 0.36]], elbows: [[0.28, 1.12, 0.1], [0.36, 1.2, 0.36]], knees: [[0.08, 0.46, -0.24], [0.14, 0.5, 0.34]], feet: [[-0.08, 0, -0.42], [0.06, 0, 0.42]], bat: [[0.52, 1.13, 0.33], [0.62, 1.3, 1.16]], cap: true },
-  fielding: { hip: [-0.18, 0.66, 0], chest: [0.12, 1, 0], head: [0.32, 1.25, 0], hands: [[0.52, 0.5, 0.16], [0.56, 0.42, -0.14]], elbows: [[0.26, 0.72, 0.32], [0.28, 0.7, -0.32]], knees: [[0.16, 0.42, 0.36], [0.16, 0.42, -0.36]], feet: [[-0.02, 0, 0.42], [-0.02, 0, -0.42]], glove: 1, cap: true },
-  calling: { hip: [0, 0.94, 0], chest: [0.02, 1.4, 0], head: [0.05, 1.72, 0], hands: [[0.27, 1.56, 0.12], [0.2, 1.62, -0.78]], elbows: [[0.22, 1.26, 0.3], [0.08, 1.42, -0.48]], knees: [[0.05, 0.48, 0.13], [0.03, 0.48, -0.15]], feet: [[0.02, 0, 0.14], [0, 0, -0.18]], mic: [0.25, 1.66, 0.1] },
+  // Right-handed, waiting for the pitch, which comes from his left.
+  waiting: { hip: [-0.05, 0.92, 0.04], chest: [0.03, 1.27, 0.06], turn: 0.25, look: 1.25, hands: [[0.17, 1.4, 0.26], [0.2, 1.33, 0.24]], elbows: [[-0.1, 1.27, 0.5], [0.3, 1.2, -0.02]], knees: [[0.09, 0.49, 0.3], [0.1, 0.49, -0.26]], feet: [[-0.03, 0, 0.36], [-0.02, 0, -0.34]], toes: [0, 0.3], bat: [[0.17, 1.33, 0.25], [-0.02, 2.08, 0.5]] },
+  // Left-handed, just after he has hit it.
+  swinging: { hip: [0, 0.9, 0.05], chest: [0.05, 1.25, 0], turn: -0.9, look: -0.95, nod: 0.25, hands: [[0.42, 1.12, 0.4], [0.47, 1.1, 0.34]], elbows: [[0.2, 1.16, 0.42], [0.36, 1.2, 0.1]], knees: [[0.09, 0.46, 0.34], [0.2, 0.5, -0.2]], feet: [[0, 0, 0.5], [0.04, 0.05, -0.4]], toes: [-0.5, -1], bat: [[0.42, 1.09, 0.35], [0.98, 1.32, 1.02]] },
+  // Down for a ground ball.
+  fielding: { hip: [-0.24, 0.62, 0], chest: [0.06, 0.88, 0], turn: 0, look: 0, nod: -0.35, hands: [[0.46, 0.5, 0.17], [0.52, 0.34, -0.12]], elbows: [[0.2, 0.62, 0.34], [0.24, 0.58, -0.32]], knees: [[0.13, 0.44, 0.34], [0.13, 0.44, -0.34]], feet: [[-0.04, 0, 0.42], [-0.04, 0, -0.42]], toes: [-0.35, 0.35], glove: true },
+  // Leaning out of the booth with the crowd on his arm.
+  calling: { hip: [-0.02, 0.94, 0], chest: [0.05, 1.3, 0], turn: 0.3, look: 0.35, nod: 0.12, hands: [[0.29, 1.5, 0.02], [0.32, 1.62, -0.78]], elbows: [[0.2, 1.17, 0.3], [0.16, 1.42, -0.46]], knees: [[0.05, 0.49, 0.12], [0.02, 0.49, -0.13]], feet: [[0.02, 0, 0.15], [-0.02, 0, -0.17]], toes: [-0.2, 0.3], mic: true },
 };
 function bronze(S: Shape, x: number, y: number, z: number, a: number, f: Figure, k = 1.22) {
-  const c = PAINT.bronze, g = M.GLOSS, n = 8, q = (p: V): V => [p[0] * k, p[1] * k, p[2] * k], mid = (p: V, r: V, t: number): V => [p[0] + (r[0] - p[0]) * t, p[1] + (r[1] - p[1]) * t, p[2] + (r[2] - p[2]) * t], tube = (pts: V[], r: (number | [number, number])[]) => S.tube(pts.map(q), r.map((v) => (typeof v === 'number' ? v * k : [v[0] * k, v[1] * k] as [number, number])), n, c, g), ball = (p: V, rx: number, ry: number, rz: number, m = 8) => { const v = q(p); S.ball(v[0], v[1], v[2], rx * k, ry * k, rz * k, m, c, g); };
+  const c = PAINT.bronze, g = M.GLOSS, add = (p: V, r: V, t = 1): V => [p[0] + r[0] * t, p[1] + r[1] * t, p[2] + r[2] * t], K = (p: V): V => [p[0] * k, p[1] * k, p[2] * k], flat = (t: number, d: number, s: number, h = 0): V => [Math.cos(t) * d + Math.sin(t) * s, h, -Math.sin(t) * d + Math.cos(t) * s]; // d forward and s to the right of someone turned by t
+  const tube = (pts: V[], r: (number | [number, number])[], n = 10) => S.tube(pts.map(K), r.map((v) => (typeof v === 'number' ? v * k : [v[0] * k, v[1] * k] as [number, number])), n, c, g), ball = (p: V, rx: number, ry: number, rz: number, n = 9, col = c) => { const v = K(p); S.ball(v[0], v[1], v[2], rx * k, ry * k, rz * k, n, col, g); };
   S.at(x, y, z, a);
-  const top: V = [f.chest[0], f.chest[1] + 0.1, f.chest[2]];
-  tube([[f.hip[0], f.hip[1] - 0.08, f.hip[2]], f.hip, mid(f.hip, f.chest, 0.5), f.chest, top], [[0.14, 0.11], [0.155, 0.12], [0.145, 0.11], [0.19, 0.125], [0.08, 0.07]]);
-  tube([top, f.head], [0.055, 0.05]); ball([f.head[0], f.head[1] + 0.06, f.head[2]], 0.1, 0.13, 0.09, 10); ball([f.head[0] + 0.1, f.head[1] + 0.04, f.head[2]], 0.02, 0.025, 0.016, 5);
-  if (f.cap) { ball([f.head[0] - 0.005, f.head[1] + 0.11, f.head[2]], 0.112, 0.1, 0.104, 10); const h = q([f.head[0] + 0.14, f.head[1] + 0.1, f.head[2]]); S.box(h[0], h[1], h[2], 0.13 * k, 0.016 * k, 0.16 * k, c, g); }
-  if (f.mic) { const m = q(f.mic); S.ball(m[0], m[1] + 0.03, m[2], 0.035 * k, 0.045 * k, 0.035 * k, 7, c, g); const h = q(f.hands[0]); S.beam([h[0], h[1] - 0.04, h[2]], [m[0], m[1], m[2]], 0.035 * k, c, g); for (const s of [1, -1]) { const e = q([f.head[0] + 0.1, f.head[1] + 0.09, f.head[2] + 0.042 * s]); S.disc(e[0], e[1], e[2], 0.036 * k, 10, 0x3a2f20, g); } }
+  // Trunk along the spine, shoulders across it.
+  const d: V = [f.chest[0] - f.hip[0], f.chest[1] - f.hip[1], f.chest[2] - f.hip[2]], l = Math.hypot(...d), up: V = [d[0] / l, d[1] / l, d[2] / l], neck = add(f.chest, up, 0.2), sh = (s: number) => add(add(f.chest, up, 0.115), flat(f.turn, 0, 0.185 * s)), nod = f.nod ?? 0, head = add(add(neck, up, 0.1), flat(f.look, 0.04, 0, 0.065));
+  tube([add(f.hip, up, -0.12), f.hip, add(f.hip, up, 0.12), f.chest, add(f.chest, up, 0.12), neck], [[0.13, 0.105], [0.165, 0.128], [0.148, 0.115], [0.172, 0.13], [0.15, 0.115], [0.062, 0.062]], 12);
+  tube([sh(1), add(f.chest, up, 0.12), sh(-1)], [0.074, 0.1, 0.074]); tube([neck, add(head, [0, -0.06, 0])], [0.06, 0.054], 8);
+  const face = (fw: number, s: number, h: number): V => add(head, flat(f.look, fw * Math.cos(nod) - h * Math.sin(nod), s, h * Math.cos(nod) + fw * Math.sin(nod)));
+  ball(head, 0.1, 0.125, 0.092, 12); ball(face(0.03, 0, -0.065), 0.07, 0.06, 0.066, 8); ball(face(0.102, 0, -0.02), 0.02, 0.024, 0.015, 5);
+  if (f.mic) { for (const s of [1, -1]) { const p = face(0.098, s * 0.043, 0.014); ball(p, 0.034, 0.034, 0.034, 7, 0x35291b); } ball(face(-0.02, 0, 0.045), 0.104, 0.1, 0.102, 9); } else { ball(face(-0.004, 0, 0.05), 0.112, 0.098, 0.106, 12); const v = [face(0.09, -0.075, 0.035), face(0.09, 0.075, 0.035), face(0.215, 0.05, 0.02), face(0.215, -0.05, 0.02)].map(K); S.quad(v[0], v[1], v[2], v[3], c, g, true); }
   for (const i of [0, 1] as const) {
-    const s = i ? -1 : 1, sh: V = [f.chest[0], f.chest[1] + 0.05, f.chest[2] + 0.19 * s], hp: V = [f.hip[0], f.hip[1] - 0.04, f.hip[2] + (f.feet[i][2] > f.hip[2] ? 1 : -1) * 0.085];
-    tube([sh, f.elbows[i], f.hands[i]], [0.062, 0.048, 0.036]); ball(sh, 0.07, 0.07, 0.07, 7); ball(f.elbows[i], 0.048, 0.048, 0.048, 6); if (f.glove === i) ball(f.hands[i], 0.12, 0.13, 0.08, 9); else ball(f.hands[i], 0.045, 0.055, 0.04, 6);
-    tube([hp, f.knees[i], [f.feet[i][0] - 0.03, f.feet[i][1] + 0.08, f.feet[i][2]]], [0.09, 0.064, 0.046]); ball(f.knees[i], 0.064, 0.064, 0.064, 7); const v = q([f.feet[i][0] + 0.05, 0.045, f.feet[i][2]]); S.box(v[0], v[1], v[2], 0.27 * k, 0.09 * k, 0.1 * k, c, g, 'b');
+    const s = i ? -1 : 1, hp = add(f.hip, [0, -0.05, 0.088 * s]), an = add(f.feet[i], [-0.02, 0.085, 0]), t = f.toes?.[i] ?? 0, mid = (p: V, q: V, e: number): V => add(p, [q[0] - p[0], q[1] - p[1], q[2] - p[2]], e);
+    tube([sh(s), mid(sh(s), f.elbows[i], 0.5), f.elbows[i], mid(f.elbows[i], f.hands[i], 0.45), f.hands[i]], [0.072, 0.064, 0.047, 0.046, 0.032], 9); ball(sh(s), 0.076, 0.076, 0.076); ball(f.elbows[i], 0.047, 0.047, 0.047, 7);
+    if (f.glove && i) ball(f.hands[i], 0.1, 0.14, 0.12, 9); else ball(f.hands[i], 0.046, 0.05, 0.042, 7);
+    tube([hp, mid(hp, f.knees[i], 0.45), f.knees[i], mid(f.knees[i], an, 0.4), an], [0.1, 0.096, 0.07, 0.073, 0.046]); ball(f.knees[i], 0.07, 0.07, 0.07, 8);
+    ball(add(add(f.feet[i], flat(t, 0.055, 0)), [0, 0.045, 0]), 0.075, 0.05, 0.06, 8); ball(add(add(f.feet[i], flat(t, 0.13, 0)), [0, 0.035, 0]), 0.07, 0.036, 0.05, 8);
   }
-  if (f.bat) { const [p, r] = f.bat.map(q); S.tube([p, [p[0] + (r[0] - p[0]) * 0.45, p[1] + (r[1] - p[1]) * 0.45, p[2] + (r[2] - p[2]) * 0.45], r], [0.017 * k, 0.022 * k, 0.036 * k], 7, c, g); }
+  if (f.bat) { const [p, r] = f.bat, e = (t: number): V => [p[0] + (r[0] - p[0]) * t, p[1] + (r[1] - p[1]) * t, p[2] + (r[2] - p[2]) * t]; tube([e(-0.06), e(0), e(0.4), e(0.75), e(1)], [0.024, 0.016, 0.02, 0.034, 0.034], 9); }
+  if (f.mic) { const h = f.hands[0]; tube([add(h, [0, -0.09, 0]), add(h, [0, 0.05, 0])], [0.016, 0.02], 7); ball(add(h, [0.005, 0.085, 0]), 0.034, 0.044, 0.034, 8); }
   S.at(0, 0, 0, 0);
 }
 /** Statue on a granite block. `yaw` is the way it looks, as for the player. */

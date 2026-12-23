@@ -66,11 +66,11 @@ function sheffield(K: Kit, signs: Signs) {
   floor(K, [[x0 + 0.01, S.z0], [x1, S.z0], [x1, S.z1], [x0 + 0.01, S.z1]], (x) => yardY.service(x));
   D.quad(K.w(x0 + 0.4, head, S.z0), K.w(x1 - 0.3, head, S.z0), K.w(x1 - 0.3, head, S.z1), K.w(x0 + 0.4, head, S.z1), shade(PAINT.cream, 0.62), M.CONCRETE);
   // Its two side walls; the one to the south has the way into the right field yard.
-  { const B = Bay.world(K, [x0, S.z0], [x1 - 0.3, S.z0]); B.rect(0, B.w, 5, head, 0, shade(PAINT.brick, 0.85), M.BRICK).solid(0, B.w, 4, head, -0.3, 0); }
-  { const B = Bay.world(K, [x1 - 0.3, S.z1], [x0, S.z1]), u0 = 2.75, u1 = 5.5, wall = shade(PAINT.brick, 0.85); B.wall(0, B.w, 5, head, -4.2, 0, wall, M.BRICK, [[u0, u1, 5, 8.35]]); B.solid(0, u0, 4, head, -4.2, 0).solid(u1, B.w, 4, head, -4.2, 0).solid(u0, u1, 8.35, head, -4.2, 0); const p = (u: number): P2 => { const q = B.p(u, 0, 0); return [q[0] + K.x, q[2] + K.z]; }; floor(K, [[p(u1)[0], S.z1], [p(u0)[0], S.z1], [p(u0)[0], -3113.4], [p(u1)[0], -3113.4]], yardY.pass); }
+  { const B = Bay.world(K, [x0, S.z0], [x1, S.z0]); B.rect(0, B.w, 5, head, 0, shade(PAINT.brick, 0.85), M.BRICK).solid(0, B.w, 4, head, -0.3, 0); }
+  { const B = Bay.world(K, [x1, S.z1], [x0, S.z1]), u0 = 3.05, u1 = 5.8, wall = shade(PAINT.brick, 0.85); B.wall(0, B.w, 5, head, -4.2, 0, wall, M.BRICK, [[u0, u1, 5, 8.35]]); B.solid(0, u0, 4, head, -4.2, 0).solid(u1, B.w, 4, head, -4.2, 0).solid(u0, u1, 8.35, head, -4.2, 0); const p = (u: number): P2 => { const q = B.p(u, 0, 0); return [q[0] + K.x, q[2] + K.z]; }; floor(K, [[p(u1)[0], S.z1], [p(u0)[0], S.z1], [p(u0)[0], -3113.4], [p(u1)[0], -3113.4]], yardY.pass); }
   for (const x of [-374, -369.5]) D.quad(K.w(x - 0.6, head - 0.03, -3120.15), K.w(x + 0.6, head - 0.03, -3120.15), K.w(x + 0.6, head - 0.03, -3119.85), K.w(x - 0.6, head - 0.03, -3119.85), 0xfff2d8, M.LIT);
   // Between the drive and the plain wall.
-  { const B = Bay.world(K, [x1, -3113.95], [x1, S.z1]); B.rect(0, B.w, 5.1, top, 0, PAINT.brick, M.BRICK).box(0, B.w, 5.1, 6.2, 0, 0.16, PAINT.stone, M.STONE, 'kb').solid(0, B.w, 4, top, -0.3, 0.1); }
+  { const B = Bay.world(K, [x1, -3113.48], [x1, S.z1]); B.rect(0, B.w, 5.1, top, 0, PAINT.brick, M.BRICK).box(0, B.w, 5.1, 6.2, 0, 0.16, PAINT.stone, M.STONE, 'kb').solid(0, B.w, 4, top, -0.3, 0.1); }
   // South part: a wall with nothing behind it but a yard. It stays plain for the small locked door at SPOTS.goatDoor.
   const X = SHEFFIELD_X, T = 10.6, zs = [-3073.2, -3079.8, -3086.4, -3093, -3099.6, -3106.4];
   free(K, [X, -3073.2], [X, -3114.3], 5.1, T);
@@ -124,7 +124,7 @@ function rightYard(K: Kit, signs: Signs) {
     if (o < 0) { for (let i = 1; i < 6; i++) { const a = z0 + ((z1 - z0) * i) / 6 - 0.5, b = z0 + ((z1 - z0) * (i + 1)) / 6; K.block([[X - K.x - 0.05, a - K.z], [X - K.x + 0.05, a - K.z], [X - K.x + 0.05, b - K.z], [X - K.x - 0.05, b - K.z]], y0 - 1, y0 + ((DECK_Y - y0) * i) / 6 - 0.35); } }
   }
   // North end, under the walkway: open toward the drive.
-  { const B = Bay.world(K, [X_RIGHT - 0.1, -3113.5], [SHEFFIELD_X, -3113.5]), a = -372.85 - (X_RIGHT - 0.1), b = -370.1 - (X_RIGHT - 0.1); B.rect(0, a, 5, DECK_Y - 0.3, 0, PAINT.brick, M.BRICK).rect(b, B.w, 5, DECK_Y - 0.3, 0, PAINT.brick, M.BRICK).rect(a, b, 8.35, DECK_Y - 0.3, 0, PAINT.brick, M.BRICK).rect(0, B.w, DECK_Y - 0.3, DECK_Y + 0.02, 0.01, GREEN); B.solid(0, a, 4, DECK_Y - 0.35, -0.2, 0).solid(b, B.w, 4, DECK_Y - 0.35, -0.2, 0).solid(a, b, 8.35, DECK_Y - 0.35, -0.2, 0); }
+  { const B = Bay.world(K, [X_RIGHT - 0.1, -3113.5], [SHEFFIELD_X, -3113.5]), a = -372.85 - (X_RIGHT - 0.1), b = -370.1 - (X_RIGHT - 0.1); B.back(B.w - 0.5, B.w, 10.5, DECK_Y - 0.3, -0.01, PAINT.brick, M.BRICK).rect(0, a, 5, DECK_Y - 0.3, 0, PAINT.brick, M.BRICK).rect(b, B.w, 5, DECK_Y - 0.3, 0, PAINT.brick, M.BRICK).rect(a, b, 8.35, DECK_Y - 0.3, 0, PAINT.brick, M.BRICK).rect(0, B.w, DECK_Y - 0.3, DECK_Y + 0.02, 0.01, GREEN); B.solid(0, a, 4, DECK_Y - 0.35, -0.2, 0).solid(b, B.w, 4, DECK_Y - 0.35, -0.2, 0).solid(a, b, 8.35, DECK_Y - 0.35, -0.2, 0); }
   // Edge of the walkway over the sidewalk.
   { const B = Bay.world(K, [SHEFFIELD_X, -3113.46], [-363.95, -3113.46]); B.rect(0, B.w, DECK_Y - 0.95, DECK_Y + 0.12, 0, GREEN).back(0, B.w, DECK_Y - 0.95, DECK_Y - 0.3, -0.05, shade(GREEN, 0.7)).level(0, B.w, -0.05, 0, DECK_Y - 0.95, GREEN, 0, true); }
   const m = (WAY_RIGHT.s0 + WAY_RIGHT.s1) / 2, [, sz] = at(kRight(m), m);
