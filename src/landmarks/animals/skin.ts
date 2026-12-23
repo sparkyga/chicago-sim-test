@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { lambert, U } from '../../render/materials';
 import type { Model } from '../zoo/rig';
+import type { Lie } from './moves';
 import { BEAST, COATS, FOWL, SHADE } from './shader';
 
 /** What one animal sends to the graphics card: place, posture, every joint. The names are places in the list. */
@@ -121,17 +122,17 @@ export class Troupe {
  *  twelve centimetres above the ground. */
 export class Shades {
   readonly mesh: THREE.Mesh;
-  private at: Float32Array; private size: Float32Array;
-  private a: THREE.InstancedBufferAttribute; private b: THREE.InstancedBufferAttribute;
+  private at: Float32Array; private size: Float32Array; private lie: Float32Array;
+  private a: THREE.InstancedBufferAttribute; private b: THREE.InstancedBufferAttribute; private c: THREE.InstancedBufferAttribute;
   n = 0;
 
   constructor(readonly max: number) {
     const g = new THREE.InstancedBufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, -1, -1, 0, 1, 1, 0, 1, 1, 0, -1]), 3));
     g.setIndex([0, 1, 2, 0, 2, 3]);
-    this.a = new THREE.InstancedBufferAttribute((this.at = new Float32Array(max * 4)), 4); this.b = new THREE.InstancedBufferAttribute((this.size = new Float32Array(max * 4)), 4);
-    for (const q of [this.a, this.b]) q.setUsage(THREE.DynamicDrawUsage);
-    g.setAttribute('at', this.a); g.setAttribute('size', this.b);
+    this.a = new THREE.InstancedBufferAttribute((this.at = new Float32Array(max * 4)), 4); this.b = new THREE.InstancedBufferAttribute((this.size = new Float32Array(max * 4)), 4); this.c = new THREE.InstancedBufferAttribute((this.lie = new Float32Array(max * 2)), 2);
+    for (const q of [this.a, this.b, this.c]) q.setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute('at', this.a); g.setAttribute('size', this.b); g.setAttribute('lie', this.c);
     g.instanceCount = 0;
     this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6,
@@ -143,9 +144,10 @@ export class Shades {
   }
 
   begin() { this.n = 0; }
-  /** A body `long` and `wide` from its middle, `tall` above the ground at x, y, z. `sun` is the share of sunlight there, `k` how dark it is in all. */
-  put(x: number, y: number, z: number, yaw: number, long: number, wide: number, tall: number, sun: number, k: number) {
+  /** A body `long` and `wide` from its middle, `tall` above the ground at x, y, z, which slopes like `lie`. `sun` is the share of sunlight there, `k` how dark it is in all. */
+  put(x: number, y: number, z: number, yaw: number, lie: Lie, long: number, wide: number, tall: number, sun: number, k: number) {
     if (this.n >= this.max || k < 0.02) return;
+    this.lie[this.n * 2] = lie.e; this.lie[this.n * 2 + 1] = lie.s;
     const o = this.n++ * 4, A = this.at, S = this.size;
     A[o] = x; A[o + 1] = y; A[o + 2] = z; A[o + 3] = yaw;
     S[o] = long; S[o + 1] = wide; S[o + 2] = sun > 0.5 ? tall : -tall; S[o + 3] = k;
@@ -153,6 +155,6 @@ export class Shades {
   end() {
     (this.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = this.n;
     this.mesh.visible = this.n > 0;
-    if (this.n) for (const q of [this.a, this.b]) { q.clearUpdateRanges(); q.addUpdateRange(0, this.n * 4); q.needsUpdate = true; }
+    if (this.n) for (const q of [this.a, this.b, this.c]) { q.clearUpdateRanges(); q.addUpdateRange(0, this.n * q.itemSize); q.needsUpdate = true; }
   }
 }

@@ -41,7 +41,7 @@ const { open, suite } = require('./lib.cjs');
     for (const k of Object.keys(C)) if (k.startsWith('seen:')) delete C[k];
     F.eyed.clear(); document.querySelector('.gains')?.replaceChildren();
     const look = () => { P.yaw = Math.atan2(P.x - f.x, P.z - f.z); P.pitch = -0.12; }, xp = sim.store.data.xp;
-    for (let i = 0; i < 30 && !C['seen:pigeon']; i++) { look(); sim.advance(0.1); }
+    for (let i = 0; i < 30 && !C['seen:pigeon']; i++) { F.hush = 0; look(); sim.advance(0.1); }
     const line = document.querySelector('.gains')?.textContent, got = sim.store.data.xp - xp, cost0 = (sim.draw(), cost());
     sim.input.set('KeyW', true); let up = false; for (let i = 0; i < 50 && !up; i++) { look(); sim.advance(0.1); up = f.flying; } sim.input.set('KeyW', false);
     sim.advance(1.2, 1 / 30); const high = Math.max(...f.all.map((m) => m.bird.y)) - P.y, cost1 = (sim.draw(), cost());

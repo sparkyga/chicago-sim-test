@@ -40,10 +40,10 @@ function model(f: Fowl, far: boolean, spread: boolean): Model {
   if (far) {
     const [x0, y0, w0, h0] = f.neck[0], top = (f.neck[2][1] + f.neck[4][1]) / 2;
     hose(m, [['root', 0], ['n1', 0.6], ['n2', 1.2], ['head', 2]], mid([[x0, y0, w0 * 0.9, h0 * 0.9], f.neck[2], f.skull[2], f.skull[4], f.bill[3]]), 5, sc, 1, {
-      paint: (x, y, z, a, b, c) => (x > f.bill[0][0] + 1e-4 ? bp?.(x, y, z, a, b, c) ?? bc : y < top ? f.plain ?? np?.(x, y, z, a, b, c) ?? nc : sp?.(x, y, z, a, b, c) ?? sc),
+      paint: (x, y, z, a, b, c) => (x > f.bill[1][0] ? bp?.(x, y, z, a, b, c) ?? bc : y < top ? f.plain ?? np?.(x, y, z, a, b, c) ?? nc : sp?.(x, y, z, a, b, c) ?? sc),
     });
   } else {
-    hose(m, [['root', 0], ['n1', 1], ['n2', 2], ['head', 4]], mid(f.neck), 8, nc, nk, { paint: np, mark: (_x, _y, _z, i) => [0, i / 4] });
+    hose(m, [['root', 0], ['n1', 1], ['n2', 2], ['head', 4]], mid(f.neck.map((q, i) => (i < 4 ? q : [q[0], q[1], q[2] * 0.8, q[3] * 0.85]) as R)), 8, nc, nk, { paint: np, mark: (_x, _y, _z, i) => [0, i / 4] });
     hose(m, 'head', mid(f.skull), 8, sc, sk, { paint: sp, mark: () => [0, 1] });
     const along: Mark = (x) => [0, sat((x - f.bill[0][0]) / (f.bill[3][0] - f.bill[0][0]))];
     hose(m, 'head', mid(f.bill), 6, bc, bk, { paint: bp, mark: along });
@@ -52,16 +52,19 @@ function model(f: Fowl, far: boolean, spread: boolean): Model {
   }
   // Wings. What lies against the body when the wing is folded is its lower side when it is spread.
   const pick = [0, 2, 4, 6], ws = some(wing, pick), out = some(f.open, pick), span = f.open[6][2] - f.open[0][2], long = f.fold[0][0] - f.fold[6][0];
-  /** From the leading edge, 0, to the trailing one, 1, and how far out along the wing. */
-  const flat: Mark = (x, _y, _z, i) => { const q = out[i]; return [q[3] ? sat((q[0] + q[3] - x) / (2 * q[3])) : 0.5, (q[2] - f.open[0][2]) / span]; };
+  /** From the leading edge, 0, to the trailing one, 1, and how far out along the wing. A chord stands square to the wing where it sweeps back. */
+  const flat: Mark = (x, y, z, i) => {
+    const up = spread ? 2 : 1, q = ws[i], a = ws[Math.max(0, i - 1)], b = ws[Math.min(ws.length - 1, i + 1)], dx = b[0] - a[0], dl = b[up] - a[up], l = Math.hypot(dx, dl) || 1;
+    return [q[3] ? sat(0.5 - ((x - q[0]) * dl - ((spread ? Math.abs(z) : y) - q[up]) * dx) / (2 * q[3] * l)) : 0.5, (out[i][2] - f.open[0][2]) / span];
+  };
   /** Folded, the feathers point back, so what runs along the spread wing runs across the closed one. */
   const shut: Mark = (_x, y, _z, i) => { const q = ws[i], t = (f.fold[0][0] - q[0]) / long, v = q[3] ? (y - q[1]) / q[3] : 0; return [sat(t / 0.6 + 0.16 * v), t < 0.6 ? (v < 0 ? 0.28 : 0.13) : 0.5 + (t - 0.6) * 1.25]; };
-  m.pair((s, n) => hose(m, [[`s${n}`, 0], [`w${n}`, far ? 1 : 2], [`t${n}`, far ? 2 : 4]], ws.map(([x, y, z, c, t]) => [x, y, z * s, c, t, t] as Ring), far ? 4 : 6, wc, wk, { side: spread ? [1, 0, 0] : f.edge ?? [-0.15, -1, 0], paint: wp, mark: spread || f.edge ? flat : shut }));
+  m.pair((s, n) => hose(m, [[`s${n}`, 0], [`w${n}`, far ? 1 : 2], [`t${n}`, far ? 2 : 4]], ws.map(([x, y, z, c, t]) => [x, y, (far && !spread ? z * 1.05 : z) * s, c, t, t] as Ring), far ? 4 : 6, wc, wk, { side: spread ? [1, 0, 0] : f.edge ?? [-0.15, -1, 0], paint: wp, mark: spread || f.edge ? flat : shut }));
   hose(m, 'tail', mid(some(spread ? f.fan : f.tail, [0, 2])), far ? 4 : 6, fc, fk, { paint: fp, lids: 'last', mark: (_x, _y, _z, i) => [0.5, i / (far ? 1 : 2)] });
   m.pair((s, n) => {
     const { hip: h, knee: k, foot: q, r } = leg, at = (p: V3, w: number): Ring => [p[0], p[1], p[2] * s, w, w];
     if (far) { hose(m, [[`h${n}`, 0], [`k${n}`, 1]], [at(h, r[1] * 1.3), at([q[0], 0.004, q[2]], r[2] * 1.5)], 3, leg.hex, 0, { side: [1, 0, 0] }); return; }
-    hose(m, `h${n}`, [at(h, r[0]), at(k, r[1])], 5, leg.thigh, 1, { side: [1, 0, 0] });
+    hose(m, `h${n}`, [at([h[0], h[1] + r[0] * 0.55, h[2] * 0.8], r[0]), at(k, r[1])], 5, leg.thigh, 1, { side: [1, 0, 0] }); // its open end is well inside the body
     hose(m, `k${n}`, [at(k, r[2] * 1.15), at(q, r[2])], 4, leg.hex, 0, { side: [1, 0, 0] });
     const [l, w] = leg.toe, y = 0.003, t = y + q[1] * 0.6, b = r[2] * 0.7;
     for (const a of [-0.55, 0, 0.55]) { const c = Math.cos(a), e = Math.sin(a), X = q[0] + c * l, Z = q[2] * s + e * l; flap(m, `f${n}`, [[q[0] - e * b, t, q[2] * s + c * b], [X - e * w, y, Z + c * w], [X + e * w, y, Z - c * w], [q[0] + e * b, t, q[2] * s - c * b]], leg.hex); }
@@ -83,7 +86,7 @@ const PLUMES: Plume[] = [
   { body: 0x848c96, rump: 0xcdd2d6, neck: 0x4b5160, head: 0x5c6472, wing: 0xacb3ba, bars: 4, tail: 0x7f8690, shine: true },
   { body: 0x6b727c, rump: 0xb4bac0, neck: 0x3f4452, head: 0x4b5261, wing: 0x949ba5, bars: 5, tail: 0x666c76, shine: true },
   { body: 0xf0eee8, rump: 0xf6f4ef, neck: 0xe7e4dd, head: 0xf3f1ec, wing: 0xf4f2ec, bars: 1, tail: 0xe9e6de },
-  { body: 0xa5765c, rump: 0xd8c0aa, neck: 0x7c4a3a, head: 0x8f5a46, wing: 0xb98d72, bars: 1, tail: 0x9a6e56, shine: true },
+  { body: 0x9c7a69, rump: 0xd8c4b2, neck: 0x7a5047, head: 0x8a6052, wing: 0xbd9c88, bars: 1, tail: 0x94705e, shine: true },
 ];
 const pigeon = (p: Plume): Fowl => ({
   torso: [[-0.118, 0.080, 0, 0], [-0.095, 0.082, 0.025, 0.018], [-0.055, 0.090, 0.048, 0.034, 0.036], [-0.008, 0.101, 0.061, 0.047, 0.050], [0.040, 0.115, 0.062, 0.050, 0.056], [0.079, 0.132, 0.047, 0.041, 0.047], [0.104, 0.148, 0, 0]],
@@ -218,7 +221,7 @@ const cardinal = (): Fowl => {
   const red = 0xc9262b, f = scaled(sparrow(), 1.34), k = 1.34;
   return {
     ...f,
-    skull: ([[0.003, 0.133, 0, 0], [0.011, 0.116, 0.0060, 0.0125, 0.0160], [0.026, 0.105, 0.0146, 0.0195, 0.0150], [0.040, 0.102, 0.0126, 0.0134, 0.0122], [0.048, 0.099, 0.0080, 0.0080], [0.0505, 0.098, 0.0062, 0.0066]] as R[]).map((r) => r.map((v) => v! * k) as R),
+    skull: ([[-0.007, 0.137, 0, 0], [0.010, 0.1165, 0.0052, 0.0105, 0.0090], [0.026, 0.105, 0.0146, 0.0188, 0.0150], [0.040, 0.102, 0.0126, 0.0134, 0.0122], [0.048, 0.099, 0.0080, 0.0080], [0.0505, 0.098, 0.0062, 0.0066]] as R[]).map((r) => r.map((v) => v! * k) as R),
     bill: ([[0.0475, 0.0988, 0.0064, 0.0064], [0.0535, 0.0976, 0.0050, 0.0050], [0.0595, 0.0958, 0.0026, 0.0026], [0.0635, 0.0940, 0, 0]] as R[]).map((r) => r.map((v) => v! * k) as R),
     tail: [[-0.050, 0.050, 0.012, 0.007], [-0.092, 0.032, 0.013, 0.004], [-0.148, 0.008, 0.016, 0.002]], fan: [[-0.050, 0.050, 0.013, 0.007], [-0.092, 0.040, 0.024, 0.004], [-0.146, 0.028, 0.036, 0.002]],
     leg: { ...f.leg, hex: 0x8a5a48, thigh: red },
@@ -229,8 +232,8 @@ const cardinal = (): Fowl => {
 // --------------------------------------------------------------- monarch --
 /** A butterfly is a bird with odd proportions: closed, its wings stand upright. Half again as large as in life, or nobody would see it. */
 const monarch = (): Fowl => {
-  /** How far out, where the middle of the chord lies, half the chord: front wing and hind wing in one piece, with the notch between them. */
-  const ink_ = 0x1a1614, S = [[0.003, 0.004, 0.012], [0.012, -0.006, 0.026], [0.024, -0.011, 0.035], [0.037, -0.006, 0.034], [0.048, 0.008, 0.022], [0.060, 0.018, 0.014], [0.072, 0.026, 0]];
+  /** How far out, and the back and the front edge there: front wing and hind wing in one piece, with the notch between them. Then the middle of the chord and half of it. */
+  const ink_ = 0x1a1614, S = [[0.002, -0.012, 0.012], [0.012, -0.031, 0.019], [0.024, -0.045, 0.025], [0.035, -0.038, 0.030], [0.041, -0.009, 0.032], [0.058, 0.004, 0.038], [0.075, 0.032, 0.032]].map(([r, a, b]) => [r, (a + b) / 2, (b - a) / 2]);
   return {
     torso: [[-0.026, 0.010, 0, 0], [-0.020, 0.010, 0.0024, 0.0024], [-0.010, 0.0105, 0.0032, 0.0032], [0.000, 0.012, 0.0036, 0.0036], [0.008, 0.013, 0.0042, 0.0042], [0.014, 0.013, 0.0030, 0.0030], [0.018, 0.013, 0, 0]],
     neck: [[0.012, 0.013, 0.002, 0.002], [0.014, 0.0132, 0.002, 0.002], [0.016, 0.0134, 0.002, 0.002], [0.018, 0.0136, 0.002, 0.002], [0.020, 0.0138, 0.002, 0.002]],

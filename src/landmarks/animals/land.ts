@@ -7,7 +7,8 @@ import { STYLE } from '../../world/palette';
 import type { Chunk } from '../../world/world';
 import type { StreetLife } from '../street/life';
 import { Carts } from './carts';
-import { dice } from './moves';
+import { dice, type Lie } from './moves';
+import { Turf } from './turf';
 import { at, FRAMES, S_WALL } from '../wrigley/plan';
 import { PENS } from '../zoo/pens';
 
@@ -77,8 +78,42 @@ export class Land {
   trees(x: number, z: number, r: number): Tree[] { const out: Tree[] = []; this.around('trees', x, z, r, (t) => { if ((t.x - x) ** 2 + (t.z - z) ** 2 < r * r) out.push(t as Tree); }); return out; }
 
   cls(x: number, z: number) { return this.g.world.classAt(x, z); }
+  private turf = new WeakMap<Chunk, Turf>();
+  /** Goes up whenever more of the ground is known the way it is drawn. */
+  age = 0;
+  /** Get to know the ground around a point the way it is drawn, some triangles at a time. */
+  survey(x: number, z: number, n: number) {
+    for (const [a, b] of [[0, 0], [45, 0], [-45, 0], [0, 45], [0, -45]]) {
+      const c = this.g.world.chunkAt(x + a, z + b);
+      if (!c) continue;
+      let t = this.turf.get(c);
+      if (!t) this.turf.set(c, (t = new Turf(c)));
+      if (t.done) continue;
+      if (t.read(n)) this.age++;
+      return;
+    }
+  }
+  /** Height of the bare ground, or of the water. */
+  private bare(x: number, z: number) { const W = this.g.world, s = W.surface(x, z), c = s.water ? undefined : W.chunkAt(x, z), t = c && this.turf.get(c); return t?.done ? t.y(x - c!.x0, z - c!.z0, s.y) : s.y; }
   /** Height to stand at near `y`: a deck or a floor counts if it is no more than a hop away. */
-  ground(x: number, z: number, y?: number) { const W = this.g.world, s = W.surface(x, z); return y === undefined ? s.y : Math.max(s.y, W.floor(x, z, y + 0.3).y); }
+  ground(x: number, z: number, y?: number) {
+    const h = this.bare(x, z), f = y === undefined ? null : this.g.world.floor(x, z, y + 0.3);
+    return f && f.kind !== 'ground' && f.kind !== 'water' ? Math.max(h, f.y) : h;
+  }
+  /** Height and slope of the ground under an animal that stands at about y. Looked up only when it has moved. Kerbs, steps and decks count as level. */
+  foot(q: { x: number; z: number; lie: Lie }, y: number) {
+    const o = q.lie, { x, z } = q, d = 0.3, news = o.age !== this.age;
+    if (!news && Math.abs(x - o.x) + Math.abs(z - o.z) < 0.02) return o.y;
+    o.x = x; o.z = z; o.age = this.age; o.y = this.ground(x, z, y);
+    if (!news && Math.abs(x - o.u) + Math.abs(z - o.v) < 0.15) return o.y;
+    o.u = x; o.v = z; o.e = o.s = 0;
+    const h = this.bare(x, z);
+    if (Math.abs(h - o.y) > 0.03) return o.y;
+    const a = this.bare(x + d, z) - h, b = h - this.bare(x - d, z), c = this.bare(x, z + d) - h, e = h - this.bare(x, z - d);
+    if (Math.abs(a - b) < 0.05) o.e = (a + b) / (2 * d);
+    if (Math.abs(c - e) < 0.05) o.s = (c + e) / (2 * d);
+    return o.y;
+  }
   /** Not inside an enclosure, the ballpark, or a building somebody made by hand. */
   wild(x: number, z: number) { for (const { ring, box: b } of SHUT) if (x > b[0] && x < b[1] && z > b[2] && z < b[3] && inRing(ring, x, z)) return false; return true; }
   /** Room for something of radius r on the ground, on one of the wanted surfaces. */
@@ -93,8 +128,8 @@ export class Land {
     if (ok) for (const l of g.locals.list) if (Math.abs(l.x - x) < 0.6 + r && Math.abs(l.z - z) < 0.6 + r) return false;
     return ok;
   }
-  /** Can one walk straight from a to b? */
-  clear(ax: number, az: number, bx: number, bz: number, r: number, on: Set<number> | null = null) { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.25); for (let i = 1; i <= n; i++) if (!this.free(ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n, r, on)) return false; return true; }
+  /** Can one walk straight from a to b? The steps are short enough not to miss a fence. */
+  clear(ax: number, az: number, bx: number, bz: number, r: number, on: Set<number> | null = null) { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / Math.min(0.25, r * 2)); for (let i = 1; i <= n; i++) if (!this.free(ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n, r, on)) return false; return true; }
 
   /** Up to n places close together where small animals can stand, no two nearer than `gap`. */
   patch(x: number, z: number, reach: number, n: number, gap: number, on: Set<number>, rnd: () => number): Spot[] {

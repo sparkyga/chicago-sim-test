@@ -109,7 +109,7 @@ void coat(inout vec3 c, inout vec3 glow, int k, vec3 n, vec3 V) {
     float e = w.x * 0.8;
     vec3 dark = vec3(0.035, 0.036, 0.045);
     if (k == 4) c = mix(c, dark, max(stripe(m.x, 0.50, 0.60, e), stripe(m.x, 0.78, 0.90, e)) * (1.0 - smoothstep(0.42, 0.56, m.y)) * smoothstep(0.02, 0.12, m.y));
-    else { vec2 g = vec2(m.x * 7.0, m.y * 15.0); g.x += 0.5 * step(1.0, mod(g.y, 2.0)); c = mix(c, dark, mid * step(0.42, h21(floor(g) + 3.0)) * step(0.25, fract(g.x)) * step(m.y, 0.55) + 0.55 * (1.0 - mid) * step(m.y, 0.55)); }
+    else { vec2 g = vec2(m.x * 10.0, m.y * 21.0); g.x += 0.5 * step(1.0, mod(g.y, 2.0)); c = mix(c, dark, mid * step(0.42, h21(floor(g) + 3.0)) * step(0.25, fract(g.x)) * step(m.y, 0.55) + 0.55 * (1.0 - mid) * step(m.y, 0.55)); }
     c = mix(c, dark * 1.6, smoothstep(0.50, 0.66, m.y) * (0.75 + 0.25 * smoothstep(0.2, 0.9, m.x)));
     c *= 1.0 - near * 0.16 * step(0.86, fract(m.y * 17.0)) * smoothstep(0.4, 0.6, m.x);
   } else if (k == 6) { // gull: black tips with two white spots
@@ -144,7 +144,7 @@ void coat(inout vec3 c, inout vec3 glow, int k, vec3 n, vec3 V) {
   else if (k == 13) { // monarch: black veins that spread from the body, white dots along the edge
     vec2 r = vOP.xy - vec2(0.006, 0.012); float a = atan(r.y, r.x) * 3.4, l = length(r);
     float rim = max(smoothstep(0.84, 0.88, m.x), max(smoothstep(0.86, 0.90, m.y), 1.0 - smoothstep(0.02, 0.05, m.x))), vein = 1.0 - smoothstep(0.07, 0.13, abs(fract(a) - 0.5) * min(1.0, l * 40.0));
-    c = mix(c, vec3(0.014), max(rim, max(vein, mid * stripe(l, 0.024, 0.027, 0.0008)) * 0.95 * mid));
+    c = mix(c, vec3(0.014), max(rim, vein * 0.95 * mid));
     c = mix(c, vec3(0.8), rim * mid * step(m.y, 0.88) * (1.0 - smoothstep(0.16, 0.26, length(vec2(fract(m.y * 17.0) - 0.5, (m.x - 0.935) * 7.0)))));
     glow += c * 0.12;
   } else if (k == 14 || k == 15) { // fur, and fur with frosted ends
@@ -160,6 +160,7 @@ void coat(inout vec3 c, inout vec3 glow, int k, vec3 n, vec3 V) {
 /** Shadow of a small body: darkest right under it, and stretched away from the sun. */
 export const SHADE = [/* glsl */ `
 attribute vec4 at, size; // place and yaw; half length, half width, height (negative in the shade), strength
+attribute vec2 lie; // rise of the ground to the east and to the south
 uniform vec3 uSunDir, uSunCol;
 varying vec2 vP; flat varying vec2 vS, vK; varying float vD;
 void main() {
@@ -168,7 +169,7 @@ void main() {
   vec2 p = d * (position.x > 0.0 ? length(s) + m : -m) + e * position.z * m;
   vP = vec2(p.x * cos(a) - p.y * sin(a), p.x * sin(a) + p.y * cos(a)) / size.xy; vS = vec2(s.x * cos(a) - s.y * sin(a), s.x * sin(a) + s.y * cos(a)) / size.xy;
   vK = vec2(size.w, sun);
-  vec4 q = viewMatrix * vec4(at.x + p.x, at.y + 0.007, at.z + p.y, 1.0);
+  vec4 q = viewMatrix * vec4(at.x + p.x, at.y + 0.007 + dot(p, lie), at.z + p.y, 1.0);
   vD = -q.z;
   gl_Position = projectionMatrix * q;
 }`, /* glsl */ `

@@ -129,6 +129,8 @@ export class Gulls extends Band {
   private habits: Habits;
   private posts: Spot[];
   private fly = new Map<Member, number>(); private cry = new Map<Member, number>(); private floor = new Map<Member, number>();
+  /** Those that are up already when the player gets here. One round is laid out per frame, because it takes a while. */
+  private aloft: Member[] = [];
 
   /** `sea` is the middle of the air they wheel in. */
   constructor(private land: Land, spots: Spot[], posts: Spot[], private sea: { x: number; z: number }, n: number, rnd: () => number) {
@@ -139,7 +141,7 @@ export class Gulls extends Band {
       const post = i < posts.length && rnd() < 0.5, at = post ? posts[i] : spots[i % spots.length], m = member(new Bird(BUILDS.gull, LOOKS.gull + (rnd() < 0.22 ? 1 : 0), 0.94 + 0.12 * rnd()), at);
       this.all.push(m);
       this.fly.set(m, 6 + rnd() * 50);
-      if (i % 5 < 2) { const R = this.wheel(at, this.where(m)); if (R) { m.trip = new Trip(R[0], 0, [0, 0, 0], at, R[1], m.bird).skip(R[0].time * (0.1 + 0.6 * rnd())); m.at = R[1]; m.bird.air = 1; } }
+      if (i % 5 < 2) this.aloft.push(m);
     }
     this.middle();
   }
@@ -183,6 +185,8 @@ export class Gulls extends Band {
     const { all, habits: h, land } = this, { dt } = s, wind = Math.hypot(...s.wind) > 0.8 ? heading(-s.wind[0], -s.wind[1]) : null;
     this.shine(s);
     if (this.leaving && all.every((m) => land.unseen(m.bird.x, m.bird.y, m.bird.z, 0.4))) { this.gone = true; return; }
+    const up = this.aloft.pop(), R = up && !up.trip && this.wheel(up.at, this.where(up));
+    if (up && R) { up.trip = new Trip(R[0], 0, [0, 0, 0], up.at, R[1], up.bird).skip(R[0].time * (0.1 + 0.6 * Math.random())); up.at = R[1]; up.goal = null; up.bird.pace = 0; up.bird.air = 1; }
     const lim = nerve(s, 1.45), close = Math.hypot(s.x - this.x, s.z - this.z) < 90;
     all.forEach((m, i) => {
       const b = m.bird, call = (this.cry.get(m) ?? 0) - dt;
@@ -227,7 +231,7 @@ export class Cardinal extends Band {
     if (m.trip) { m.trip.step(b, dt, 0.1); if (m.trip.done) { m.trip = null; m.left = 7 + Math.random() * 18; b.act = 'stand'; } return; }
     const d = Math.hypot(s.x - b.x, Math.max(0, Math.abs(s.y + 1 - b.y) - 1), s.z - b.z);
     if (this.leaving && s.land.unseen(b.x, b.y, b.z, 0.2)) { this.gone = true; return; }
-    if ((m.left -= dt) < 0 || d < nerve(s, 1.5)) this.go(s);
+    if ((m.left -= dt) < 0 || d < nerve(s, 1.5)) { this.go(s); if (m.trip) return; }
     if ((this.wait -= dt) < 0) { this.wait = 1.5 + Math.random() * 4; b.act = Math.random() < 0.16 ? 'preen' : Math.random() < 0.3 ? 'alert' : 'stand'; if (Math.random() < 0.4) m.at.yaw = (m.at.yaw ?? 0) + (Math.random() - 0.5) * 2; }
     b.turn(m.at.yaw ?? b.yaw, 5, dt);
     b.ground(dt, d < 12 ? heading(s.x - b.x, s.z - b.z) : null);
