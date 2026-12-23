@@ -44,7 +44,7 @@ export class Walkers {
   /** Does someone at the end of a walk have a crossing in front of them that they may not use yet? */
   private mayCross(w: Walker, T: Traffic) {
     const N = this.net, k = N.wk[w.next], L = N.line(w.next), time = T.time, need = L.len / w.pace;
-    if (k === CROSS_NS || k === CROSS_EW) { if (greenLeft(time, k === CROSS_NS ? NS : EW) + 2.5 < need) return false; } // yellow is still fine for the last steps
+    if (k === CROSS_NS || k === CROSS_EW) { const green = greenLeft(time, k === CROSS_NS ? NS : EW); if (green <= 0 || green + 2.5 < need) return false; } // yellow is still fine for the last steps
     const ax = L.x[0], az = L.z[0], bx = L.x[L.n - 1], bz = L.z[L.n - 1], ex = bx - ax, ez = bz - az, l2 = ex * ex + ez * ez || 1, patient = w.wait > 9;
     for (const c of T.cars) {
       const dx = (ax + bx) / 2 - c.x, dz = (az + bz) / 2 - c.z;
@@ -122,7 +122,7 @@ export class Walkers {
       const left = w.forth ? w.line.len - w.s : w.s;
       if (w.next < 0 && left < 3) this.choose(w);
       // At a kerb: wait for the light and for gaps.
-      if (w.next >= 0 && left < 0.7 && N.wk[w.next] !== WALK && (N.wk[w.walk] === WALK || (N.wk[w.walk] === CROSS && N.wk[w.next] !== CROSS))) {
+      if (w.next >= 0 && N.wk[w.next] !== WALK && N.wk[w.next] !== N.wk[w.walk] && left < (this.crossing(w) ? 0.12 : 0.7)) {
         if (!this.mayCross(w, T)) {
           go = 0;
           w.wait += dt;
