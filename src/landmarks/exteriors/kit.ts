@@ -163,7 +163,7 @@ export class Kit {
     if (this.T.v) fold(this.S, this.T);
     if (this.S.v) root.add(shell(this.S));
     // Signs are painted a little at a time while the player is still on the way, and at once when he is near or on a jump.
-    if (b) { root.add(b.mesh); this.each.unshift((_, d) => { if (!b.mesh.visible) b.paint(d < 110 || !this.g.settled ? Infinity : 3); }); }
+    if (b) { root.add(b.mesh); this.each.unshift((dt, d) => { if (!b.mesh.visible) b.paint(d < 110 || !this.g.settled ? Infinity : Math.max(3, dt * 250)); }); }
     if (this.extra.length) root.add(...this.extra);
     root.position.set(this.x, this.y, this.z);
     return { root, solids: this.solids, floors: this.floors, update: this.each.length ? (dt, d) => { for (const f of this.each) f(dt, d); } : undefined };
