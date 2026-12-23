@@ -70,7 +70,7 @@ function climber(h: number): Pose {
 
 /** The ladder and the room. */
 export function loft(): Built {
-  const B = builder(), D = B.draw, S = new Signs(512), wood = 0x8d6f4c, plank = 0x7a6045, green = 0x1f4d38, steel = shade(PAINT.steel, 1.1), up = [0, 1, 0];
+  const B = builder(), D = B.draw, S = new Signs(1024), wood = 0x8d6f4c, plank = 0x7a6045, green = 0x1f4d38, steel = shade(PAINT.steel, 1.1), up = [0, 1, 0];
   // Ladder with a cage, from the walkway up through the hatch.
   { const { e, p } = LADDER, w = 0.23, y0 = DECK_Y, y1 = FLOOR + 0.95;
     for (const s of [-w, w]) D.beam([e + s, y0, p], [e + s, y1, p], 0.05, steel);
@@ -98,7 +98,7 @@ export function loft(): Built {
   for (const [a, b, lo, hi] of WINDOWS) { D.box((a + b) / 2, lo - 0.02, P0 - 0.05, b - a + 0.12, 0.04, 0.22, wood, M.BOARDS); D.quad([a, hi, P0 - 0.01], [b, hi, P0 - 0.01], [b, hi + 0.34, P0 - 0.42], [a, hi + 0.34, P0 - 0.42], green, M.BOARDS, true); }
 
   // Number plates: on hooks beside the openings, and in racks along the back wall, sorted and not sorted.
-  const num = (n: string) => S.text(n, 0.72, '#e9eadb', '#19422f', 84, { weight: 800, size: 0.95 }), team = (t: string) => S.text(t, 4.4, '#e9eadb', '#19422f', 40, { weight: 700, size: 0.9 });
+  const num = (n: string) => S.text(n, 0.72, '#e9eadb', '#19422f', 140, { weight: 800, size: 0.95 }), team = (t: string) => S.text(t, 4.4, '#e9eadb', '#19422f', 76, { weight: 700, size: 0.9 });
   const inward = [-1, 0, 0], outward = [1, 0, 0]; // the reader's right on the front wall, and on the back wall
   let q = 3;
   for (let e = E0 + 0.34; e < E1 - 0.2; e += 0.42) for (const y of [0.62, 1.12, 1.62]) if (!WINDOWS.some(([a, b]) => e > a - 0.24 && e < b + 0.24 && y > 0.9) && Math.abs(e - LADDER.e) > 0.62) { D.box(e, FLOOR + y, P0 - 0.03, 0.31, 0.43, 0.02, 0x143526); S.put(num(String((q = (q * 7 + 3) % 10))), [e, FLOOR + y, P0 - 0.045], inward, up, 0.29, 0.4); }
@@ -108,7 +108,7 @@ export function loft(): Built {
   // Names of towns, over the racks and on the end wall.
   ['ST LOUIS', 'NEW YORK', 'CHICAGO', 'MILWAUKEE'].forEach((t, i) => { const e = 5.85 + i * 1.08; D.box(e, FLOOR + 2.12, P1 + 0.05, 1, 0.25, 0.02, 0x143526); S.put(team(t), [e, FLOOR + 2.12, P1 + 0.065], outward, up, 0.97, 0.22); });
   ['CINCINNATI', 'PITTSBURGH', 'LOS ANGELES'].forEach((t, i) => { D.box(E1 - 0.04, FLOOR + 1.5 + i * 0.3, -1.2, 0.02, 0.25, 1, 0x143526); S.put(team(t), [E1 - 0.055, FLOOR + 1.5 + i * 0.3, -1.2], [0, 0, 1], up, 0.97, 0.22); });
-  S.put(S.text(['MIND', 'YOUR HEAD'], 1.7, '#26302b', '#e8dfc7', 60), [E0 + 0.02, FLOOR + 1.55, -1.3], [0, 0, -1], up, 0.6, 0.35);
+  S.put(S.text(['MIND', 'YOUR HEAD'], 1.7, '#26302b', '#e8dfc7', 130), [E0 + 0.02, FLOOR + 1.55, -1.3], [0, 0, -1], up, 0.6, 0.35);
   // A table with a radio, a thermos and the score so far; a stool; a crate; a lamp.
   D.box(4.75, FLOOR + 0.72, P1 + 0.3, 0.75, 0.04, 0.5, wood, M.BOARDS); for (const [a, b] of [[4.42, P1 + 0.1], [5.08, P1 + 0.1], [4.42, P1 + 0.5], [5.08, P1 + 0.5]]) D.box(a, FLOOR + 0.35, b, 0.045, 0.7, 0.045, shade(wood, 0.8), 0, 'tb');
   D.box(4.6, FLOOR + 0.84, P1 + 0.2, 0.3, 0.2, 0.13, 0x9a4433, M.GLOSS); D.box(4.6, FLOOR + 0.85, P1 + 0.268, 0.16, 0.12, 0.005, 0xd9c9a0); D.beam([4.72, FLOOR + 0.94, P1 + 0.16], [4.84, FLOOR + 1.3, P1 + 0.12], 0.008, 0xb9bfbe); D.cyl(4.94, P1 + 0.2, FLOOR + 0.74, FLOOR + 1.02, 0.045, 0.045, 9, 0x39577a, M.GLOSS); D.cyl(4.94, P1 + 0.2, FLOOR + 1.02, FLOOR + 1.08, 0.04, 0.036, 9, 0xd8d4c8); D.box(4.78, FLOOR + 0.748, P1 + 0.42, 0.3, 0.015, 0.2, 0xf2efe4);

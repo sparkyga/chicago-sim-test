@@ -175,8 +175,11 @@ export class Batting {
     this.act.note = this.note();
   }
   private note() {
-    const s = this.score, n = s.marks.length, long = s.longest ? `, longest ${s.longest} ft` : '', hits = `${s.hits} ${s.hits === 1 ? 'hit' : 'hits'}`;
-    return this.phase === 'over' ? `${hits}, ${s.homers} out of the park${long}` : `Pitch ${min(PITCHES, n + 1)} of ${PITCHES}, ${hits}${long}`;
+    const s = this.score, n = s.marks.length, hits = `${s.hits} ${s.hits === 1 ? 'hit' : 'hits'}`, over = this.phase === 'over';
+    // Short on a phone, where a wide card would lie on the buttons.
+    if (this.g.hud.touch) return `${over ? hits : `${min(PITCHES, n + 1)} of ${PITCHES}, ${hits}`}${over && s.homers ? `, ${s.homers} HR` : ''}${s.longest ? `, ${s.longest} ft` : ''}`;
+    const long = s.longest ? `, longest ${s.longest} ft` : '';
+    return over ? `${hits}, ${s.homers} out of the park${long}` : `Pitch ${min(PITCHES, n + 1)} of ${PITCHES}, ${hits}${long}`;
   }
   /** The player stands in the box, whatever keys are held. */
   private stay() { const P = this.g.player, [x, z] = fromHome(BOX.f, BOX.r); P.x = x; P.z = z; P.y = fieldY(x, z); P.vx = P.vy = P.vz = 0; P.grounded = true; P.eyeY = P.y + EYE; P.yaw = YAW_OUT; P.pitch = 0; }
@@ -319,7 +322,7 @@ export class Batting {
     this.end = 1.35; this.waited = 0;
     this.crowd.react('cheer', 5); audio.play('cheer', 0.9 * this.loud);
     this.boards.homer(this.feet, k);
-    g.hud.announce('Home run', `${this.feet} ft, ${k}`, '', true);
+    g.hud.announce('Home run', k[0].toUpperCase() + k.slice(1), '', true); // how far is written where it came down
     if (P.street && !S.counts.waveland) { S.counts.waveland = 1; g.store.touch(); g.progress.gain(100, `Hit one ${k}`); }
     g.quests.complete('homerun');
   }
@@ -354,7 +357,7 @@ export class Batting {
     if (m === 'homer' || m === 'hit') s.hits++;
     if ((m === 'homer' || m === 'hit' || m === 'out') && this.feet > s.longest) s.longest = this.feet;
     this.boards.round(s, m);
-    if (s.marks.length < PITCHES) { this.next(); if (s.marks.length === 1) this.tell(); if (this.said < 2 && s.marks.length === 3 && s.hits === 0) { this.said = 2; g.hud.say('The ring closes a moment before the ball is there', 3.5); } return; }
+    if (s.marks.length < PITCHES) { this.next(); if (s.marks.length === 1) this.tell(); if (this.said < 2 && s.marks.length === 3 && s.hits === 0) { this.said = 2; g.hud.say('Go by the ring, not by the ball', 3.5); } return; }
     this.next(); this.phase = 'over'; this.t = 0; this.rounds++;
     this.book();
     const h = s.homers ? `${s.homers} home ${s.homers === 1 ? 'run' : 'runs'}` : `${s.hits} ${s.hits === 1 ? 'hit' : 'hits'}`;
@@ -366,7 +369,8 @@ export class Batting {
     if (this.told || !this.score.marks.length) return;
     this.told = true;
     const [x, z] = this.g.stage.conditions.wind, v = hypot(x, z) / MPH, out = (x * sin(AIM) - z * cos(AIM)) / MPH, across = (x * cos(AIM) + z * sin(AIM)) / MPH, n = Math.round(v);
-    this.g.hud.say(v < 3 ? 'No wind today. Nobody to blame.' : abs(out) > abs(across) * 0.7 ? (out > 0 ? `The wind blows out at ${n} mph. Get it up in the air.` : `The wind blows in at ${n} mph. Hit it hard, or low.`) : `The wind blows across to ${across > 0 ? 'right' : 'left'} field at ${n} mph`, 5);
+    // Short, so that it stays clear of the card on a small screen.
+    this.g.hud.say(v < 3 ? 'No wind today. Nobody to blame.' : abs(out) > abs(across) * 0.7 ? (out > 0 ? `Wind blows out at ${n} mph. Aim high.` : `Wind blows in at ${n} mph. Stay low.`) : `Wind blows to ${across > 0 ? 'right' : 'left'} field at ${n} mph`, 5);
   }
 
   // ---------------------------------------------------------------- picture --
