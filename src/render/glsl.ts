@@ -66,14 +66,21 @@ uniform vec4 uRoomP[3], uRoomS[3], uRoomL[3];
 uniform int uRooms;
 /** Lamp light inside a hand-built room, and in w the share of outdoor light that reaches it. */
 vec4 roomAt(vec3 p) {
+  vec3 open = vec3(0.0);
   for (int i = 0; i < 3; i++) {
     if (i >= uRooms) break;
     vec4 P = uRoomP[i], S = uRoomS[i];
     vec2 d = p.xz - P.xy;
     d = vec2(d.x * P.z - d.y * P.w, d.x * P.w + d.y * P.z);
-    if (abs(d.x) < S.x && abs(d.y) < S.y && p.y > S.z && p.y < S.w) return uRoomL[i];
+    if (abs(d.x) < S.x && abs(d.y) < S.y && p.y > S.z && p.y < S.w) {
+      vec4 L = uRoomL[i];
+      if (L.w <= 1.0) return L;
+      vec3 e = clamp(vec3(S.xy - abs(d), S.w - p.y) / (L.w - 1.0), 0.0, 1.0); // floodlights that fade out
+      e *= e * (3.0 - 2.0 * e);
+      open = max(open, L.rgb * (e.x * e.y * e.z));
+    }
   }
-  return vec4(0.0, 0.0, 0.0, 1.0);
+  return vec4(open, 1.0);
 }
 /** Headlights or flashlight: one soft cone. uBeamP.w is brightness, uBeamD.w the cosine of the edge. */
 vec3 beam(vec3 albedo, vec3 n) {

@@ -13,18 +13,20 @@ const FAR = 150;
 
 /** Corners of the paving in the world, `o` metres out. */
 const corners = (c: Court, o = 0) => { const [a, b, d, e] = c.ends; return [[a - o, d - o], [b + o, d - o], [b + o, e + o], [a - o, e + o]].map(([u, v]) => c.world(u, v)); };
-/** Floodlights: a turned box of light on every stretch of paving, up to a little over the baskets. */
+/** The floodlights reach this far past the paving, and fade out over a bit more. */
+const SPILL = 6;
+/** Floodlights: a turned box of light on every stretch of paving, softer toward the grass around it and the lamps above. */
 function lights(q: Group): Room[] {
   const left = q.courts.filter((c) => c.flags & LIT), out: Room[] = [];
   while (left.length) {
-    // Courts that lie side by side share a box.
+    // Courts that lie close to each other share a box.
     const own = [left.pop()!];
     for (let i = 0; i < own.length; i++) for (let k = left.length - 1; k >= 0; k--) {
-      const o = own[i], n = left[k], P = corners(o), touch = (p: Court, C: [number, number][]) => C.some(([x, z], e) => [0, 0.25, 0.5, 0.75].some((f) => p.off(x + (C[(e + 1) % 4][0] - x) * f, z + (C[(e + 1) % 4][1] - z) * f) < 2.6));
+      const o = own[i], n = left[k], P = corners(o), touch = (p: Court, C: [number, number][]) => C.some(([x, z], e) => [0, 0.25, 0.5, 0.75].some((f) => p.off(x + (C[(e + 1) % 4][0] - x) * f, z + (C[(e + 1) % 4][1] - z) * f) < 8));
       if (touch(n, P) || touch(o, corners(n))) own.push(...left.splice(k, 1));
     }
     const c = own[0], U = own.flatMap((o) => corners(o).map(([x, z]) => c.local(x, z))), lo = [0, 1].map((e) => Math.min(...U.map((p) => p[e]))), hi = [0, 1].map((e) => Math.max(...U.map((p) => p[e]))), [x, z] = c.world((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2), y = c.y(0, 0);
-    out.push({ x, z, a: c.a, hx: (hi[0] - lo[0]) / 2 + 0.05, hz: (hi[1] - lo[1]) / 2 + 0.05, y0: y - 1, y1: y + 4.6, color: 0xfff0d6, level: 0, keep: 1 });
+    out.push({ x, z, a: c.a, hx: (hi[0] - lo[0]) / 2 + SPILL, hz: (hi[1] - lo[1]) / 2 + SPILL, y0: y - 3, y1: y + 11, color: 0xfff0d6, level: 0, keep: 1, soft: SPILL + 2 });
   }
   return out;
 }
@@ -39,7 +41,7 @@ export function courts(g: Game) {
       // Some of the masts were taken for trees by the laser survey.
       for (const [x, z] of q.masts) g.world.clearing([0, 1, 2, 3, 4, 5].map((i) => [x + Math.cos(i * 1.047) * 2.2, z + Math.sin(i * 1.047) * 2.2]), { furniture: false, cars: false });
       g.sites.add({ id: `courts:${q.id}`, x: q.x, z: q.z, r: 'chunk', build() {
-        const l = furnish(q), root = new THREE.Group(), ball = hoops.open(q), rally = tennis.open(q), rooms = lights(q);
+        const l = furnish(q), root = new THREE.Group(), ball = hoops.open(q), rally = tennis.open(q), rooms = lights(q), cold = tennis.cold;
         let on = false; // only a few boxes of light fit into the picture, so these are there only in the dark
         const lamps = (dark: boolean) => { if (dark === on) return; on = dark; if (dark) g.rooms.add(...rooms); else g.rooms.remove(...rooms); };
         root.add(l.near, l.far);
@@ -48,7 +50,10 @@ export function courts(g: Game) {
         if (rally) root.add(...rally.meshes);
         return {
           root, solids: l.solids, floors: l.floors,
-          update: (_dt, dist) => { const near = dist < FAR + q.r; l.near.visible = near; l.far.visible = !near; if (l.nets) l.nets.visible = near; lamps(U.uNight.value > 0.02); for (const r of rooms) r.level = 0.62 * U.uNight.value; },
+          update: (_dt, dist) => {
+            if (rally && tennis.cold !== cold && !g.act) { g.sites.drop(`courts:${q.id}`); return; } // other clothes for the partner
+            const near = dist < FAR + q.r; l.near.visible = near; l.far.visible = !near; if (l.nets) l.nets.visible = near; lamps(U.uNight.value > 0.02); for (const r of rooms) r.level = 0.62 * U.uNight.value;
+          },
           dispose: () => { lamps(false); ball?.close(); rally?.close(); },
         };
       } });

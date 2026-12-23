@@ -10,6 +10,8 @@ export interface Room {
   y0: number; y1: number;
   /** Lamp colour and strength. 0.9 is a bright shop, 0.35 a dim theatre. */
   color?: number; level: number;
+  /** Floodlights in the open (keep 1): the light fades out over this many metres inside the sides and the top. */
+  soft?: number;
   /** Share of the light outside that still gets in: 0 for a closed room, 1 for floodlights in the open. */
   keep: number;
 }
@@ -42,7 +44,7 @@ export class Rooms {
       U.uRoomP.value[i].set(r.x, r.z, Math.cos(r.a ?? 0), Math.sin(r.a ?? 0));
       U.uRoomS.value[i].set(r.hx, r.hz, r.y0, r.y1);
       col.setHex(r.color ?? 0xfff1dc, THREE.SRGBColorSpace);
-      U.uRoomL.value[i].set(col.r * r.level, col.g * r.level, col.b * r.level, r.keep);
+      U.uRoomL.value[i].set(col.r * r.level, col.g * r.level, col.b * r.level, r.keep + (r.soft ?? 0));
     });
   }
 }

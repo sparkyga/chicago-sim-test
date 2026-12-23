@@ -71,7 +71,7 @@ export function kiosk(g: Game) {
 
 ### Light indoors
 
-A closed interior needs a `Room`: `{ x, z, a, hx, hz, y0, y1, color, level, keep }`, a turned box. `level` 0.9 is a bright shop, 0.35 a dim theatre. `keep` is the share of daylight that gets in: 0 for a closed room, 0.5 for a glasshouse, 1 for floodlights in the open. Without it the room takes the light of the street outside and rain falls in it. At most three rooms are lit at a time, the nearest ones.
+A closed interior needs a `Room`: `{ x, z, a, hx, hz, y0, y1, color, level, keep }`, a turned box. `level` 0.9 is a bright shop, 0.35 a dim theatre. `keep` is the share of daylight that gets in: 0 for a closed room, 0.5 for a glasshouse, 1 for floodlights in the open. Without it the room takes the light of the street outside and rain falls in it. At most three rooms are lit at a time, the nearest ones. Floodlights look better with `soft`: the light then fades out over that many metres inside the sides and the top of the box.
 
 ## Doing things
 
