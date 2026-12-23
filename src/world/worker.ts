@@ -49,7 +49,8 @@ function clearDecks(a: Record<string, any>, rings: Clearing[], size: number) {
 /** Lower the buildings that stand on the given spots, or leave them out. */
 function cutDown(a: Record<string, any>, cuts: number[][], size: number) {
   for (let b = 0; b < (a.bstyle?.length ?? 0); b++) {
-    const s = a.rv0[a.pr0[a.bp0[b]]], ring = Float32Array.from(a.vxy.subarray(s * 2, a.rv0[a.pr0[a.bp0[b]] + 1] * 2), (v: number) => size / 2 + v * 0.01), c = cuts.find((k) => inRing(ring, k[0], k[1]));
+    const s = a.rv0[a.pr0[a.bp0[b]]], ring = Float32Array.from(a.vxy.subarray(s * 2, a.rv0[a.pr0[a.bp0[b]] + 1] * 2), (v: number) => size / 2 + v * 0.01), on = cuts.filter((k) => inRing(ring, k[0], k[1])), c = on.find((k) => k[2] >= 0);
+    if (on.some((k) => k[2] < 0)) a.bflag[b] |= 8; // no back porch
     if (!c) continue;
     if (!c[2]) { a.bflag[b] |= 4; continue; }
     for (let p = a.bp0[b], top = Math.round(c[2] * 100); p < a.bp0[b + 1]; p++, top -= 5) if (a.pz1[p] > top) { a.pz1[p] = top; a.pz0[p] = Math.min(a.pz0[p], top); a.proof[p] = -1; }
