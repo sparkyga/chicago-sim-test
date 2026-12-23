@@ -82,7 +82,6 @@ class Zoo {
       if (this.made < n * 2) { const [id, i] = LOOKS[Math.floor(this.made / 2)]; if (this.made++ % 2) far(id, i); else body(id, i); } else if (!carveNext()) this.made = 1e9;
       if (g.settled || performance.now() - t0 > 9) break;
     }
-    if (dt <= 0) return;
     this.now += dt;
     if (arrived) this.fresh = 4;
     // A teleport ends on the ground, which here is underneath, or on the roof.
