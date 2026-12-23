@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Game } from '../game/game';
 import type { Built } from '../game/sites';
-import { lowerDeck, dimLow, dimUp, upperDeck } from './wrigley/bowl';
+import { dimLow, dimUp, foulGround, frontDeck, lowerDeck, upperDeck } from './wrigley/bowl';
 import { chicagoHour } from '../core/clock';
 import { clearings } from './wrigley/clear';
 import { concourse, plugs } from './wrigley/concourse';
@@ -9,7 +9,7 @@ import { faceMeshes, nextMessage } from './wrigley/faces';
 import { fieldFittings, turf } from './wrigley/field';
 import { annex, marquee } from './wrigley/front';
 import { prepareGround } from './wrigley/ground';
-import { Signs, type Kit } from './wrigley/kit';
+import { Kit, Signs } from './wrigley/kit';
 import { bleachers, boards, outfieldWall } from './wrigley/outfield';
 import { facade, gallery } from './wrigley/ring';
 import { FLOOD_ROOMS, concourseRooms, daylight, floodlights, lightByTowers, lightInside } from './wrigley/light';
@@ -30,12 +30,18 @@ export function wrigley(g: Game) {
   g.each.push(() => { const P = g.player; if (Math.hypot(P.x + 462, P.z + 3130) < 400) here = sight(P.x, P.y, P.z); });
   const outside = (b: Built): Built => { const was = b.update; return { ...b, update: (dt, d) => { b.root!.visible = !here.low; was?.(dt, d); } }; };
   const site = (id: string, build: () => Built) => g.sites.add({ id: `wrigley:${id}`, x: -462, z: -3130, r: 'chunk', build: () => { const t = performance.now(), b = build(); times[id] = performance.now() - t; return b; } });
-  site('field', () => { return lightByTowers(fieldFittings().built({ extra: [turf()], rooms: FLOOD_ROOMS, update: floodlights })); });
-  site('lower', () => { const m = seatMesh(['A', 'B', 'C'], (_, s) => dimLow(s)); return lightByTowers(lowerDeck().built({ extra: [m], update: (_, d) => seatDetail(m, d < NEAR) })); });
-  site('upper', () => { const m = seatMesh(['D', 'E'], (_, s) => dimUp(s)); return lightByTowers(upperDeck().built({ extra: [m], update: (_, d) => seatDetail(m, d < NEAR) })); });
+  // Many small sites, because one is built per frame and none should hold up the picture.
+  site('field', () => lightByTowers(fieldFittings().built({ rooms: FLOOD_ROOMS, update: floodlights })));
+  site('turf', () => new Kit().built({ extra: [turf()] }));
+  site('front', () => lightByTowers(frontDeck().built()));
+  site('foul', () => lightByTowers(foulGround().built()));
+  site('lower', () => lightByTowers(lowerDeck().built()));
+  site('upper', () => lightByTowers(upperDeck().built()));
+  for (const [id, tiers, dim] of [['seats', ['A', 'B', 'C'], dimLow], ['upper seats', ['D', 'E'], dimUp]] as const) site(id, () => { const m = seatMesh([...tiers], (_, s) => dim(s)); return new Kit().built({ extra: [m], update: (_, d) => seatDetail(m, d < NEAR) }); });
   // The street front and the open gallery over it are two sites, because the front is hidden from inside the park.
-  site('ring', () => { const S = new Signs(), F = facade(S); front = { S, K: F.street }; return merge(F.upper.built(), gallery(S).built()); });
+  site('ring', () => { const S = new Signs(), F = facade(S); front = { S, K: F.street }; return F.upper.built(); });
   site('street', () => { const { S, K } = front ?? (() => { const T = new Signs(), F = facade(T); return { S: T, K: F.street }; })(); front = null; return outside(K.built({ extra: S.meshes() })); });
+  site('gallery', () => { const S = new Signs(), K = gallery(S); return K.built({ extra: S.meshes() }); });
   site('annex', () => { const S = new Signs(); return annex(S).built({ extra: S.meshes() }); });
   site('marquee', () => { const { K, extra } = marquee(); let t = 0; return K.built({ extra, update: (dt) => { if ((t += dt) > 7) { t = 0; nextMessage(); } } }); });
   site('concourse', () => {
@@ -43,7 +49,8 @@ export function wrigley(g: Game) {
     root.add(a.root!, b.root!); root.traverse((o) => { o.castShadow = false; });
     return { ...a, root, update: (_, d) => { const on = d < NEAR && (!here.bowl || here.mouth); a.root!.visible = on; b.root!.visible = !on; } };
   });
-  site('outfield', () => { const S = new Signs(), W = outfieldWall(S), B = bleachers(S); return lightByTowers(merge(W.built({ extra: S.meshes() }), B.built())); });
+  site('wall', () => { const S = new Signs(), K = outfieldWall(S); return lightByTowers(K.built({ extra: S.meshes() })); });
+  site('bleachers', () => { const S = new Signs(), K = bleachers(S); return lightByTowers(K.built({ extra: S.meshes() })); });
   site('yards', () => { const S = new Signs(), K = yards(S); return K.built({ extra: S.meshes() }); });
   site('boards', () => { const K = boards(), F = faceMeshes(K); let minute = -1; return lightByTowers(K.built({ extra: F.list, dispose: F.dispose, update: () => { const t = g.stage.conditions.time, m = Math.floor(t.getTime() / 60000); if (m !== minute) { minute = m; F.setClock(chicagoHour(t)); } } })); });
   site('roof', () => { return lightByTowers(roofs().built({ extra: [flags()] })); });
@@ -57,12 +64,5 @@ export function wrigley(g: Game) {
   g.each.push((dt) => { if ((look -= dt) > 0) return; look = 2; const now = december(); if (now !== open) { open = now; g.sites.drop('wrigley:market'); } });
 }
 const MONTH = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'America/Chicago' });
-/** Two results as one site. */
-function merge(a: Built, b: Built): Built {
-  a.root!.add(...b.root!.children.map((c) => c));
-  for (const k of ['prisms', 'segs', 'posts'] as const) (a.solids![k] as unknown[]).push(...b.solids![k]!);
-  a.floors!.tri.push(...b.floors!.tri);
-  return a;
-}
 /** Milliseconds each part took to build, for tests. */
 export const times: Record<string, number> = {};

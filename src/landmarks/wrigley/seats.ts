@@ -25,8 +25,10 @@ export const rowY = (t: Tier, i: number, k: number) => t.y0 + i * t.rise + (t.no
 const DUG = DUGOUTS.map((d) => { const e = 0.35, l = Math.hypot(d.b[0] - d.a[0], d.b[1] - d.a[1]), u = [(d.b[0] - d.a[0]) / l, (d.b[1] - d.a[1]) / l], c = (f: number): P2 => [d.a[0] + u[0] * f + d.n[0] * (d.depth + e), d.a[1] + u[1] * f + d.n[1] * (d.depth + e)], p = locate(...c(-e)), q = locate(...c(l + e)); return { k0: Math.min(p.k, q.k), k1: Math.max(p.k, q.k), s: Math.max(p.s, q.s) }; });
 export const frontS = (k: number) => { let s = wallAt(k) + 0.44; for (const d of DUG) if (k > d.k0 && k < d.k1) s = Math.max(s, d.s); return s; };
 
+const cache = new Map<string, P2[]>();
 /** Frames between which row i of a tier has seats, one stretch between two aisles or bends after the other. */
-export function pieces(t: Tier, i: number): P2[] {
+export function pieces(t: Tier, i: number): P2[] { const key = t.id + i, old = cache.get(key); if (old) return old; const p = stretches(t, i); cache.set(key, p); return p; }
+function stretches(t: Tier, i: number): P2[] {
   const s = rowS(t, i), mid = s + t.tread / 2, low = t.no < 300, k0 = low ? K_LEFT + 0.12 : 0.06, k1 = low ? kRight(mid) - 0.08 : FRAMES - 0.06, out: P2[] = [], cut: P2[] = [];
   // From one bend of the stands to the next.
   const stops = [k0, ...[...BREAKS].filter((k) => k > k0 && k < k1), k1];

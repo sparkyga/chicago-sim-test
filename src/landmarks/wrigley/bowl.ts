@@ -76,15 +76,24 @@ function well(K: Kit, k: number, s0: number, s1: number, floor: (s: number) => n
   K.wallK(k - W, k + W, s1 - 0.02, s1 + th, down(s1) + 2.05, floor(s1) + up, color, M.CONCRETE).sheet(k - W, k + W, s1 - 0.02, s1 + th, down(s1) + 2.05, color, M.CONCRETE, true);
 }
 
-/** Tiers A to C with their walkways, stairwells, walls and columns. */
+/** Tiers A and B with the walkway between them. */
+export function frontDeck(): Kit {
+  const K = new Kit(), A = tier('A'), B = tier('B'), { lower } = WALKS;
+  rows(K, A, dimLow, A.y0 - 0.1); rows(K, B, dimLow, lower.y); walkway(K, lower, A);
+  return K;
+}
+/** Level walkway over the last row of the tier in front of it. */
+function walkway(K: Kit, w: { s0: number; s1: number; y: number }, front: Tier) {
+  const y = (k: number) => w.y + lift(k), k1 = kRight(w.s0), c = shade(PAINT.concrete, dimLow(w.s0) * 1.06);
+  K.sheet(K_LEFT, k1, w.s0, w.s1, y, c, M.CONCRETE).walk(K_LEFT, k1, w.s0, w.s1, y).face(K_LEFT, k1, w.s0, (k) => rowY(front, front.rows - 1, k), y, shade(c, 0.8), M.CONCRETE);
+}
+/** The low wall in foul ground, and the backs of the seats as obstacles. */
+export function foulGround(): Kit { const K = new Kit(); foulWall(K); seatBacks(K, ['A', 'B', 'C']); return K; }
+
+/** Tier C with its walkway, the stairwells, both ends of the deck and the columns. */
 export function lowerDeck(): Kit {
   const K = new Kit(), [A, B, D] = [tier('A'), tier('B'), tier('C')], { lower, middle } = WALKS;
-  rows(K, A, dimLow, A.y0 - 0.1); rows(K, B, dimLow, lower.y); rows(K, D, dimLow, middle.y);
-  for (const w of [lower, middle]) {
-    const y = (k: number) => w.y + lift(k), k1 = kRight(w.s0), c = shade(PAINT.concrete, dimLow(w.s0) * 1.06);
-    K.sheet(K_LEFT, k1, w.s0, w.s1, y, c, M.CONCRETE).walk(K_LEFT, k1, w.s0, w.s1, y);
-    K.face(K_LEFT, k1, w.s0, (k) => (w === lower ? rowY(A, A.rows - 1, k) : rowY(B, B.rows - 1, k)), y, shade(c, 0.8), M.CONCRETE);
-  }
+  rows(K, D, dimLow, middle.y); walkway(K, middle, B);
   // Stairwells: the stairs themselves belong to the concourse.
   for (const k of TUNNELS) {
     const n = wellRows(k), s1 = rowS(B, n), L = lift(k), sl = 0.47;
@@ -124,8 +133,6 @@ export function lowerDeck(): Kit {
     const [x, z] = at(k, S_COL), q = K.w(x, 0, z);
     K.post(q[0], q[2], 0.2, CONCOURSE_Y - 1, 34.4);
   }
-  foulWall(K);
-  seatBacks(K, ['A', 'B', 'C']);
   return K;
 }
 
@@ -134,7 +141,7 @@ function foulWall(K: Kit) {
   const total = lengthOf(FOUL_LONG), stops: number[] = [0, total], shut: P2[] = [];
   let d = 0;
   FOUL_LONG.forEach((p, i) => { if (i) d += Math.hypot(p[0] - FOUL_LONG[i - 1][0], p[1] - FOUL_LONG[i - 1][1]); stops.push(d); if (DUGOUTS.some((u) => u.a[0] === p[0] && u.a[1] === p[1])) shut.push([d, d + Math.hypot(FOUL_LONG[i + 1][0] - p[0], FOUL_LONG[i + 1][1] - p[1])]); });
-  for (const k of GAPS) { const [x, z] = at(k, wallAt(k)); let best = 1e9, at0 = 0; for (let e = 0; e < total; e += 0.1) { const q = along(FOUL_LONG, e), f = Math.hypot(q.x - x, q.z - z); if (f < best) { best = f; at0 = e; } } shut.push([at0 - 0.85, at0 + 0.85]); stops.push(at0 - 0.85, at0 + 0.85); }
+  for (const k of GAPS) { const [x, z] = at(k, wallAt(k)); let best = 1e9, at0 = 0; for (const [from, to, step] of [[0, total, 2], [-2, 2, 0.05]]) { const c = at0; for (let e = from; e <= to; e += step) { const v = Math.min(total, Math.max(0, c + e)), q = along(FOUL_LONG, v), f = Math.hypot(q.x - x, q.z - z); if (f < best) { best = f; at0 = v; } } } shut.push([at0 - 0.85, at0 + 0.85]); stops.push(at0 - 0.85, at0 + 0.85); }
   for (let e = 0; e < total; e += 6) stops.push(e);
   const S = [...new Set(stops.map((v) => Math.round(v * 1000) / 1000))].sort((a, b) => a - b);
   for (let i = 0; i + 1 < S.length; i++) {
