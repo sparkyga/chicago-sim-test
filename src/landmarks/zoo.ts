@@ -63,7 +63,7 @@ class Zoo {
       return { ...b, dispose: () => { this.zones.delete(p.id); drop?.(); } };
     }) });
     g.sites.add({ id: 'zoo-lionhouse', x: 1382.4, z: -150.6, r: 'chunk', build: () => lionhouse(g) }, { id: 'zoo-hall', x: 1382, z: -158, r: 78, build: () => greathall(g) });
-    g.sites.add({ id: 'zoo-terrace', x: CAROUSEL.x, z: CAROUSEL.z, r: 'chunk', build: once('zoo-terrace', CAROUSEL.x, CAROUSEL.z, 40, () => terrace(g)) }, { id: 'zoo-barns', x: 1364, z: 312, r: 'chunk', build: once('zoo-barns', 1364, 312, 85, () => barns(g)) }, { id: 'zoo-ride', x: CAROUSEL.x, z: CAROUSEL.z, r: 95, build: () => new Ride(g).built });
+    g.sites.add({ id: 'zoo-terrace', x: CAROUSEL.x, z: CAROUSEL.z, r: 'chunk', build: once('zoo-terrace', CAROUSEL.x, CAROUSEL.z, 40, () => terrace(g)) }, { id: 'zoo-barns', x: 1364, z: 312, r: 'chunk', build: once('zoo-barns', 1364, 312, 78, () => barns(g)) }, { id: 'zoo-ride', x: CAROUSEL.x, z: CAROUSEL.z, r: 95, build: () => new Ride(g).built });
     this.lights = new Lights(g);
     this.guests = new Guests(g, (x, z) => this.sight(x, z));
     staff(g);

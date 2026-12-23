@@ -49,15 +49,20 @@ export class Masonry {
     if (floor) strip(e, h.sill, U[0], h.sill);
   }
 
-  /** Raised band around an arch. */
+  /** Raised band around an arch, with the edges that join it to the wall. */
   band(P: Plane, d: number, out: number, h: Hole, w: number, color: number, code: number) {
-    const s = d + out, R = h.r + w, pt = (i: number, r: number): [number, number] => [h.c - Math.cos((i / STEPS) * Math.PI) * r, h.spring + Math.sin((i / STEPS) * Math.PI) * r], put = (A: [number, number], B: [number, number], C: [number, number], D: [number, number]) => { const q = [A, B, C, D].map(([u, y]) => P.at(u, y, s)); if (P.flip) this.S.quad(q[1], q[0], q[3], q[2], color, code); else this.S.quad(q[0], q[1], q[2], q[3], color, code); };
+    const s = d + out, R = h.r + w, pt = (i: number, r: number): [number, number] => [h.c - Math.cos((i / STEPS) * Math.PI) * r, h.spring + Math.sin((i / STEPS) * Math.PI) * r], put = (q: number[][]) => { if (P.flip) this.S.quad(q[1], q[0], q[3], q[2], color, code); else this.S.quad(q[0], q[1], q[2], q[3], color, code); };
+    /** Edge along two points of the band; it faces to the left of the way from a to b, as one looks at the wall. */
+    const edge = (a: [number, number], b: [number, number]) => put([P.at(a[0], a[1], s), P.at(b[0], b[1], s), P.at(b[0], b[1], d), P.at(a[0], a[1], d)]);
     for (let i = 0; i < STEPS; i++) {
-      put(pt(i + 1, R), pt(i, R), pt(i, h.r), pt(i + 1, h.r));
-      const [a, b] = [pt(i, R), pt(i + 1, R)], e = [P.at(a[0], a[1], s), P.at(b[0], b[1], s), P.at(b[0], b[1], d), P.at(a[0], a[1], d)]; // outer edge
-      if (P.flip) this.S.quad(e[1], e[0], e[3], e[2], color, code); else this.S.quad(e[0], e[1], e[2], e[3], color, code);
+      put([pt(i + 1, R), pt(i, R), pt(i, h.r), pt(i + 1, h.r)].map(([u, y]) => P.at(u, y, s)));
+      edge(pt(i, R), pt(i + 1, R)); edge(pt(i + 1, h.r), pt(i, h.r));
     }
-    for (const k of [-1, 1]) this.quad(P, s, h.c + (k < 0 ? -R : h.r), h.c + (k < 0 ? -h.r : R), h.sill, h.sill, h.spring, h.spring, color, code);
+    for (const k of [-1, 1]) {
+      const [a, b] = k < 0 ? [h.c - R, h.c - h.r] : [h.c + h.r, h.c + R];
+      this.quad(P, s, a, b, h.sill, h.sill, h.spring, h.spring, color, code);
+      edge([a, h.sill], [a, h.spring]); edge([b, h.spring], [b, h.sill]);
+    }
   }
 
   /** Fill a hole with a sheet, such as glass or tiles. */
