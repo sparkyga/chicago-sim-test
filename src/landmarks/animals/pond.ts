@@ -1,4 +1,4 @@
-import { Band, dodge, launch, member, nerve, potter, run_over, scatter, settle, trouble, type Draw, type Habits, type Member, type Scene } from './band';
+import { Band, dodge, launch, member, nerve, potter, run_over, scatter, settle, trouble, wave, type Draw, type Habits, type Member, type Scene } from './band';
 import { circuit, flutter, spread } from './flight';
 import { BUILDS, LOOKS } from './kinds';
 import { SOFT, type Land, type Spot } from './land';
@@ -64,6 +64,7 @@ export class Geese extends Band {
         if (s.night && !watch) { b.act = i === this.guard ? 'alert' : 'sleep'; b.pace = 0; m.goal = null; } else if (watch || (i === this.guard && !m.goal)) { if (b.act === 'sleep' || b.act === 'peck' || b.act === 'dabble' || i === this.guard) { b.act = 'alert'; m.left = Math.max(m.left, 1.5); } if (!m.goal || watch) { m.goal = m.haste ? m.goal : null; b.pace -= b.pace * gain(8, dt); } if (m.haste) potter(m, s, h); } else potter(m, s, h);
         b.ground(dt, watch ? heading(dx, dz) : null);
       }
+      if (this.wet) wave(b, s);
       this.floor.set(m, settle(b, land, this.floor.get(m) ?? m.at.y, dt));
     });
   }
@@ -125,6 +126,7 @@ export class Ducks extends Band {
       if (near) { scared = true; if (!m.haste) { dodge(m, ...trouble(s, b.x, b.z), h); s.voices.quack(b.x, b.z, true); } }
       if (s.night && !near && !m.goal) { b.act = 'sleep'; b.pace -= b.pace * gain(6, dt); } else { if (b.act === 'sleep') b.act = 'stand'; potter(m, s, h); }
       b.ground(dt, q < 9 ? heading(s.x - b.x, s.z - b.z) : null);
+      wave(b, s);
       const y = land.ground(b.x, b.z) - b.low + 0.012 * Math.sin(s.now * 1.6 + b.p[27] * 20);
       b.put(b.x, y, b.z);
     }
@@ -143,6 +145,7 @@ export class Ducks extends Band {
       b.put(b.x - Math.sin(b.yaw) * b.pace * dt, b.y, b.z - Math.cos(b.yaw) * b.pace * dt);
       b.act = s.night && b.pace < 0.05 ? 'sleep' : 'stand';
       b.ground(dt, null);
+      wave(b, s);
       b.put(b.x, land.ground(b.x, b.z) - b.low, b.z);
     });
   }
@@ -153,18 +156,19 @@ export class Ducks extends Band {
     if (l.length >= this.all.length) this.safe.push(l);
   }
   private burst(s: Scene) {
-    const l = this.safe.filter((q) => Math.hypot(q[0].x - s.x, q[0].z - s.z) > 15), a: Spot = { x: this.x, y: this.y, z: this.z }, n = this.all.length;
+    // The faster the boat, the less they wait for one another.
+    const l = this.safe.filter((q) => Math.hypot(q[0].x - s.x, q[0].z - s.z) > 15), a: Spot = { x: this.x, y: this.y, z: this.z }, n = this.all.length, quick = 0.05 / Math.max(1, s.v / 4);
     for (const q of l) {
       const R = circuit(s.land, a, q[0], { speed: BUILDS.mallard.fly, away: heading(this.x - s.x, this.z - s.z), loops: 0.6, round: 14, wide: 1, rnd: Math.random }) ?? flutter(s.land, a, q[0], 9, 0.8);
       if (!R) continue;
-      launch(s.land, this.all, R, this.all.map((m, i) => ({ ...q[i], y: q[i].y - m.bird.k.water * m.bird.size })), spread(n, 1, Math.random), s.x, s.z, 0.05);
+      launch(s.land, this.all, R, this.all.map((m, i) => ({ ...q[i], y: q[i].y - m.bird.k.water * m.bird.size })), spread(n, 1, Math.random), s.x, s.z, quick);
       for (const [i, m] of this.all.entries()) { m.at = q[i]; m.bird.afloat = false; s.splash(m.bird.x, s.land.ground(m.bird.x, m.bird.z), m.bird.z, 0.3); }
       s.voices.wings(this.x, this.z, n); s.voices.quack(this.x, this.z, true);
       this.habits.spots = q; this.safe = [];
       return;
     }
     // Nowhere to go together: a short hop, each for itself.
-    const gone = this.all.filter((m) => !m.trip), up = scatter(s.land, gone, s.x, s.z, 5, 10, 8, (x, z) => s.land.wet(x, z, 0.8));
+    const gone = this.all.filter((m) => !m.trip), up = scatter(s.land, gone, s.x, s.z, 5, 10, 8, (x, z) => s.land.wet(x, z, 0.8), quick);
     if (!up) return;
     s.voices.wings(this.x, this.z, up); s.voices.quack(this.x, this.z, true);
     for (const m of gone) if (m.trip) { m.bird.afloat = false; s.splash(m.bird.x, s.land.ground(m.bird.x, m.bird.z), m.bird.z, 0.3); }
