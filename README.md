@@ -77,7 +77,7 @@ games give XP. XP unlocks ten more vehicles and some clothes. The journal (J) ke
 
 - **Go inside:** Wrigley Field, the Music Box Theatre, Lincoln Park Zoo, the Conservatory, the Elks
   National Memorial, the North Avenue beach house and The Wieners Circle.
-- **Ride the L:** the Red, Brown and Purple lines and the Blue Line, with trains on a timetable.
+- **Ride the L:** the Red, Brown and Blue Lines, with trains on a timetable.
 - **Quests:** thirteen on the map and two about fish. One of them takes you along The 606.
 - **Small games:** batting practice, basketball, tennis, bags, mini golf, the driving range,
   skipping stones.

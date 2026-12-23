@@ -255,7 +255,11 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .veil.on { opacity: 1; transition-duration: .08s; }
 @media (max-width: 760px) { .tabs button:not(.back) { font-size: 19px; padding: 9px 9px; } .tabs kbd { display: none; } .hintline { display: none; } }
 @media (max-height: 560px) { .mini, .mini canvas { width: 132px; height: 132px; } .xp { width: 132px; } .xprow { flex-wrap: wrap; } .slots { gap: 3px; } .slot svg { width: 17px; } }
-@media (max-width: 1180px) { .mid { bottom: 74px; } }
+@media (max-width: 1180px) {
+  .mid { bottom: 74px; }
+  /* The panel of a vehicle or a game needs the corner, so messages move above it. */
+  body:not(.is-touch) .hud:has(.ride:not([hidden])) .mid { bottom: 142px; }
+}
 
 /* ---- while a menu is open ---- */
 .under .corner, .under .mid, .under .dot, .under .arrive, .under .touch, .under .wheel { visibility: hidden; }
