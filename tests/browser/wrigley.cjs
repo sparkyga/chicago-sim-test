@@ -98,7 +98,7 @@ const { open, suite } = require('./lib.cjs');
   // Under the seats, at the ramps and on the stairs nobody looks through a face from behind, or into nothing below the street.
   r = await run(() => {
     const E = (k, s, y) => { const [x, z] = plan.at(k, s); return [x, y, z]; }, open = [], meshes = [];
-    for (const [, s] of sites()) s.root?.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.geometry.index) { o.updateMatrixWorld(true); meshes.push(o); } });
+    for (const [, s] of sites()) { s.root?.updateWorldMatrix(true, true); s.root?.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.geometry.index) meshes.push(o); }); }
     const looks = { 'left ramp': [E(11.5, 17, 7.2), E(11.5, 29.4, 6.5)], 'right ramp': [E(39.5, 17, 7.2), E(39.5, 29.4, 6.2)], 'main stair': [[-504.76, 7.21, -3071.47], [-504.2, 7.35, -3072.26]], 'stair at the bleacher gate': [[-383.4, 8.5, -3213.1], [-381.57, 11.1, -3210.16]], 'below its landing': [[-386.27, 7.08, -3207.63], [-383.91, 8.59, -3209.08]], 'step into a passage': [[-433.8, 12.41, -3206.06], [-433.459, 12.926, -3210.68]], 'edge of the terrace': [[-379.47, 13.61, -3165.6], [-372.2, 16.25, -3165.6]], 'end of the walkway': [[-419.41, 13.61, -3207.34], [-418.38, 12.68, -3206.53]] };
     for (const [n, [e, to]] of Object.entries(looks)) {
       const d = to.map((v, i) => v - e[i]), far = Math.hypot(...d), u = d.map((v) => v / far); let best = 1e9;
