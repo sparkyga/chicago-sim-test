@@ -273,7 +273,7 @@ class Fishing {
     this.steer(dt, a);
     const phase = a.phase;
     if (!g.input.locked) this.mouse = false;
-    a.step(dt, { hold: I.held('Space') || this.mouse, lean: this.lean });
+    a.step(dt, { hold: I.held('Space') || this.mouse, lost: I.slipped('Space'), lean: this.lean });
     for (const c of a.cues) this.cue(c, a);
     a.cues.length = 0;
     if (!this.angler) return;

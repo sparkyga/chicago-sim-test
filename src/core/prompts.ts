@@ -8,6 +8,8 @@ export class Prompts {
   current: Offer | null = null;
   /** 0..1 while a hold action runs. */
   progress = 0;
+  /** For one frame: the only offer the key may take. */
+  only: string | null = null;
   private held = 0;
   private heldLabel = '';
 
@@ -15,12 +17,12 @@ export class Prompts {
 
   /** Pick the winner and run it when its key is pressed. Call after all offers. */
   update(dt: number, input: Input) {
-    const o = (this.current = this.best);
-    this.best = null;
+    const o = (this.current = this.best), only = this.only;
+    this.best = this.only = null;
     this.progress = 0;
     if (!o) { this.held = 0; return; }
     const key = o.key ?? 'KeyE';
-    if (!o.hold) { if (input.active && input.hit(key)) { input.eat(key); o.act(); } return; }
+    if (!o.hold) { if (input.active && input.hit(key)) { input.eat(key); if (only === null || only === o.label) o.act(); } return; }
     if (o.label !== this.heldLabel) { this.held = 0; this.heldLabel = o.label; }
     if (input.held(key)) { this.held += dt; this.progress = Math.min(1, this.held / o.hold); if (this.held >= o.hold) { this.held = 0; input.eat(key); input.set(key, false); o.act(); } } else this.held = 0;
   }

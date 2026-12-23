@@ -46,10 +46,8 @@
   .fishing svg { width: 168px; } .catch b { font-size: 26px; } .catch { padding: 9px 14px 7px; } }
 /* On an upright phone the middle of the screen is where the angler stands: lower, just above the round buttons. */
 @media (orientation: portrait) {
-  .is-touch .fishing { transform: translateY(46px); }
+  .is-touch .fishing { transform: translateY(8px); }
   /* A title card, or the angler's face behind a catch, needs the room of the panel for a moment. */
   .is-touch .hud:has(.fishing:not([hidden])):has(.arrive:not([hidden]), .catch:not([hidden])) .br { visibility: hidden; }
 }
-/* On its side the panel stands below the row of buttons, however long the name of the rod is. */
-@media (orientation: landscape) and (max-height: 480px) { .is-touch .hud:has(.fishing:not([hidden])) .br { top: calc(var(--edge) + 55px + env(safe-area-inset-top)); } }
 @media (prefers-reduced-motion: reduce) { .fishing .hot, .catch { animation: none; } }

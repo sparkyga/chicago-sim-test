@@ -68,7 +68,7 @@ export class Touch {
     this.line = id;
     const want: [string, string][] = list.map((k) => [k.code, k.label]);
     // Getting off is never the big button while something is moving.
-    if (run) want.splice(want[0]?.[0] === 'KeyE' ? 0 : 1, 0, ['run', run]);
+    if (run) want.splice(want[0]?.[0] === 'Leave' ? 0 : 1, 0, ['run', run]);
     // The rows fill from the right, so what is for the left hand comes after what is for the right one.
     const a = want.findIndex(([c]) => c === 'KeyA'), d = want.findIndex(([c]) => c === 'KeyD');
     if (a >= 0 && a < d) [want[a], want[d]] = [want[d], want[a]];
@@ -76,7 +76,7 @@ export class Touch {
     want.forEach(([code, label], i) => {
       let b = this.made.get(code);
       if (!b) { b = this.make(code); this.made.set(code, b); }
-      if (b.textContent !== label) b.textContent = label;
+      if (b.textContent !== label) { b.textContent = label; b.classList.toggle('long', /\S{9}/.test(label)); }
       b.classList.toggle('big', i === 0);
       if (this.pads.children[i] !== b) this.pads.insertBefore(b, this.pads.children[i] ?? null);
     });
@@ -90,7 +90,8 @@ export class Touch {
     noClick(b);
     if (code === 'run') { b.addEventListener('pointerdown', (e) => { e.preventDefault(); this.sprint(!this.run); }); b.setAttribute('aria-pressed', 'false'); this.runBtn = b; return b; }
     // Let go only of what this button pressed: the same key may be held on a keyboard.
-    const off = () => { if (b.classList.contains('down')) { b.classList.remove('down'); this.input.set(code, false); } };
+    // A cancelled touch, as when the phone rings, is not the same as letting go.
+    const off = (e: Event) => { if (b.classList.contains('down')) { b.classList.remove('down'); if (e.type === 'pointerup' || e.type === 'drop') this.input.set(code, false); else this.input.cancel(code); } };
     b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { /* a synthetic event */ } b.classList.add('down'); this.input.set(code, true); });
     for (const t of ['pointerup', 'pointercancel', 'lostpointercapture', 'drop']) b.addEventListener(t, off);
     return b;

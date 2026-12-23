@@ -9,7 +9,7 @@ export type Phase = 'ready' | 'load' | 'fly' | 'wait' | 'fight' | 'land' | 'back
 /** What just happened, for sounds, splashes and words. */
 export type Cue = 'load' | 'dry' | 'cast' | 'plop' | 'nibble' | 'bite' | 'hook' | 'early' | 'late' | 'twitch' | 'wary' | 'home' | 'run' | 'jump' | 'burst' | 'sulk' | 'turn' | 'snap' | 'free' | 'land' | 'toss';
 
-export interface Hands { /** The one button. */ hold: boolean; /** Rod leaned left (-1) or right (1). */ lean: number }
+export interface Hands { /** The one button. */ hold: boolean; /** It was taken away, by a locked phone or a call, not let go. */ lost?: boolean; /** Rod leaned left (-1) or right (1). */ lean: number }
 
 export interface Setup {
   env: () => Env;
@@ -175,6 +175,7 @@ export class Angler {
         this.power = 0.5 - 0.5 * Math.cos((this.t / SWING) * 2 * Math.PI);
         this.aim = w ? this.landing(w) : 0;
         if (h.hold) break;
+        if (h.lost) { this.go('ready'); break; }
         if (!w) { this.go('ready'); this.cues.push('dry'); break; }
         this.near = w[0];
         this.dist = this.aim; this.side = 0;

@@ -232,7 +232,7 @@ export class Hoops {
       if (input.hit('Space') || (this.t < 0.06 && this.run + this.tries > 0 && input.held('Space'))) { this.from = this.mine(b.x, b.y, b.z); this.go('load'); this.air = 0; sound.hands(0.8); }
     } else if (this.state === 'load') {
       this.carry(dt, this.raise(this.t), smooth(0, 0.2, this.t));
-      if (!input.held('Space')) { if (this.t < FEINT) { this.air = 9; this.grab(); if (!this.tries) this.note = g.hud.how('Hold Space longer', 'Hold Shoot longer'); } else this.let(); } else if (this.t > TOP + 0.62) this.grab();
+      if (!input.held('Space')) { if (input.slipped('Space')) { this.air = 9; this.grab(); } else if (this.t < FEINT) { this.air = 9; this.grab(); if (!this.tries) this.note = g.hud.how('Hold Space longer', 'Hold Shoot longer'); } else this.let(); } else if (this.t > TOP + 0.62) this.grab();
     } else {
       if (this.shot) this.shot.t += dt;
       this.home -= dt;

@@ -165,6 +165,8 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .spot p { margin: 4px 0 0; }
 .spot .sub { font-size: 14px; color: #4b5a64; }
 .spot .row { margin-top: 13px; }
+.spot h3 { padding-right: 26px; }
+.spot .x { appearance: none; position: absolute; right: 4px; top: 4px; width: 42px; height: 42px; border: 0; background: none; color: var(--ink); font-size: 25px; line-height: 1; cursor: pointer; }
 .go:disabled.small { cursor: default; }
 .legend { position: absolute; left: 18px; bottom: 16px; display: flex; align-items: center; gap: 6px; background: #f7f5eef0; border-radius: 4px; padding: 6px 12px 5px 9px; font-size: 13px; font-weight: 600; }
 .legend .sw:not(:first-child) { margin-left: 10px; }
@@ -292,6 +294,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .stick i { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px; border-radius: 50%; background: #f7f5eed9; box-shadow: 0 1px 5px #17252f66; }
 .pads { position: absolute; right: calc(16px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); width: 224px; display: flex; flex-flow: row-reverse wrap-reverse; gap: 10px; align-items: center; }
 .pads button { appearance: none; width: 66px; height: 66px; border-radius: 50%; border: 2px solid #f7f5ee8c; background: #17252f8c; color: var(--paper); font-weight: 700; font-size: 13.5px; line-height: 1.05; padding: 3px 2px 0; pointer-events: auto; touch-action: none; display: grid; place-items: center; text-align: center; }
+.pads .long { font-size: 11.5px; }
 .pads .big { width: 84px; height: 84px; font-size: 16px; }
 .pads .down { background: #f7f5eee6; color: var(--ink); }
 .pads .on { background: var(--flag-blue); border-color: var(--flag-blue); color: var(--ink); }
@@ -303,8 +306,8 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .is-touch { --edge: 10px; }
 .is-touch .hintline, .is-touch .keysline, .is-touch .prompt kbd, .is-touch .answers kbd, .is-touch .tabs kbd, .is-touch .veh kbd { display: none; }
 .is-touch .tl { left: calc(var(--edge) + 94px + env(safe-area-inset-left)); top: calc(var(--edge) + env(safe-area-inset-top)); gap: 4px; max-width: 190px; }
-.is-touch .sign { font-size: 15px; padding: 5px 9px 2px; gap: 7px; max-width: 100%; }
-.is-touch .sign b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.is-touch .sign { font-size: 15px; padding: 5px 9px 2px; gap: 7px; max-width: min(190px, 100%); }
+.is-touch .sign b { text-wrap: balance; }
 .is-touch .sign span { font-size: 11.5px; white-space: nowrap; }
 .is-touch .area { font-size: 20px; }
 .is-touch .placeline { font-size: 14px; line-height: 1.2; margin: 0; }
@@ -319,7 +322,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .is-touch .gains { order: 9; font-size: 13px; width: max-content; max-width: 60vw; }
 .is-touch .tr { right: calc(var(--edge) + env(safe-area-inset-right)); top: calc(var(--edge) + env(safe-area-inset-top)); }
 .is-touch .live { width: auto; padding: 6px 11px 4px; pointer-events: auto; }
-.is-touch .live:not(.open) { display: flex; align-items: center; gap: 9px; }
+.is-touch .live:not(.open) { display: flex; flex-direction: column; align-items: flex-end; } /* the temperature under the time leaves room for the sign and the keys */
 .is-touch .live:not(.open) :is(.sun, .day, .skytext, .more, .cubs, .tag) { display: none; }
 .is-touch .live:not(.open) .wx { margin: 0; gap: 4px; }
 .is-touch .live:not(.open) .clock { font-size: 22px; }
@@ -333,8 +336,9 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .is-touch .num { font-size: 16px; min-width: 3.6em; }
 .is-touch .num.alt { min-width: 4.2em; }
 .is-touch .ridenote { font-size: 13.5px; }
-.is-touch .topkeys { right: calc(var(--edge) + env(safe-area-inset-right)); top: calc(var(--edge) + 42px + env(safe-area-inset-top)); }
-.is-touch .mid { bottom: calc(14px + env(safe-area-inset-bottom)); width: min(400px, calc(100vw - 420px)); gap: 6px; }
+.is-touch .topkeys { right: calc(var(--edge) + env(safe-area-inset-right)); top: calc(var(--edge) + 66px + env(safe-area-inset-top)); }
+/* What is said and offered stands between the stick and the round buttons. */
+.is-touch .mid { left: calc(160px + env(safe-area-inset-left)); right: calc(190px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); width: auto; max-width: 440px; margin: 0 auto; transform: none; gap: 6px; }
 .is-touch .prompt { pointer-events: auto; touch-action: none; min-height: 54px; padding: 12px 22px 10px; font-size: 17px; border: 2px solid var(--flag-blue); border-radius: 8px; }
 .is-touch .prompt i { height: 6px; }
 .is-touch .note { font-size: 14.5px; padding: 7px 12px 5px; }
@@ -372,25 +376,21 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .is-touch .card h1 { font-size: 46px; }
 
 @media (orientation: portrait) {
-  /* What is said and offered stands above the round buttons, which take two rows, or three from the fifth button on. */
-  .is-touch .mid { bottom: calc(188px + env(safe-area-inset-bottom)); width: calc(100vw - 28px); }
+  /* Held upright it stands above the round buttons, which take two rows, or three from the fifth button on. */
+  .is-touch .mid { left: 14px; right: 14px; max-width: none; bottom: calc(188px + env(safe-area-inset-bottom)); }
   .is-touch .hud:has(.pads > :nth-child(5)) .mid { bottom: calc(266px + env(safe-area-inset-bottom)); }
   .is-touch .hud:has(.ask:not([hidden])) .mid { bottom: calc(160px + env(safe-area-inset-bottom)); }
   .is-touch .tl { max-width: calc(100vw - 214px); }
   .is-touch .sign { max-width: calc(100vw - 236px); font-size: 14.5px; }
-  .is-touch .sign b { white-space: normal; text-wrap: balance; }
   .is-touch .sign span { display: none; }
-  .is-touch .live:not(.open) { flex-direction: column; align-items: flex-end; gap: 0; } /* the temperature under the time leaves room for the sign */
   .is-touch .hud:has(.ride:not([hidden])) .gains { margin-top: 62px; } /* XP lines go below the panel of a game or a vehicle */
-  .is-touch .topkeys { flex-direction: column; top: calc(var(--edge) + 66px + env(safe-area-inset-top)); }
+  .is-touch .topkeys { flex-direction: column; }
   .is-touch .br { right: auto; left: calc(var(--edge) + env(safe-area-inset-left)); top: calc(var(--edge) + 150px + env(safe-area-inset-top)); justify-items: start; }
   /* Between the XP card and the buttons, and growing upward, away from the messages below it. */
   .is-touch .arrive { top: auto; bottom: calc(388px + env(safe-area-inset-bottom)); left: 54%; width: calc(100vw - 172px); }
   .is-touch .hud:has(.ride:not([hidden])) .arrive { bottom: calc(342px + env(safe-area-inset-bottom)); } /* below the panel of a game or a vehicle */
   .is-touch .arrive strong { font-size: clamp(28px, 7.8vw, 44px); }
-  /* With three rows of buttons there is no room for both, so the title takes the place of the panel for its few seconds. */
   .is-touch .hud:has(.pads > :nth-child(5)) .arrive { bottom: calc(388px + env(safe-area-inset-bottom)); }
-  .is-touch .hud:has(.pads > :nth-child(5)):has(.arrive:not([hidden])) .br { visibility: hidden; }
   .is-touch .tabs button:not(.back) { font-size: 18px; padding: 13px 8px 11px; }
   .is-touch .panel { top: auto; left: 0; width: 100%; height: 54%; border-top: 2px solid var(--ink); }
   .is-touch .drag { bottom: calc(54% + 10px); left: 16px; }
@@ -402,9 +402,10 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
   .is-touch .note { max-width: calc(100vw - 132px); }
   .is-touch .hud:has(.arrive:not([hidden])) .tl { visibility: hidden; }
   .is-touch .hud:has(.ask:not([hidden])) :is(.bl, .tl) { visibility: hidden; }
-  .is-touch .hud:not(:has(.ask:not([hidden]))) .mid { left: 14px; transform: none; width: calc(100vw - 88px); }
+  .is-touch .hud:not(:has(.ask:not([hidden]))) .mid { right: 74px; }
 }
-/* One thing at a time on a small screen. */
+/* One thing at a time on a small screen. With five buttons or more, a title takes the place of the panel for its few seconds. */
+.is-touch .hud:has(.pads > :nth-child(5)):has(.arrive:not([hidden])) .br { visibility: hidden; }
 .is-touch .hud:has(.live.open) :is(.topkeys, .br) { visibility: hidden; }
 @media (orientation: portrait) { .is-touch .hud:has(.live.open) .tl { visibility: hidden; } }
 .is-touch .hud:has(.wheel:not([hidden])) :is(.corner, .mid, .arrive, .stick, .pads, .topkeys, .dot) { visibility: hidden; }
@@ -415,16 +416,33 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .is-touch .short { display: inline; }
 .is-touch .long { display: none; }
 /* Very wide and very low: a phone on its side. */
+@media (orientation: landscape) {
+  .is-touch .hud:has(.pads > :nth-child(5)) .pads { width: 240px; } /* three in a row */
+  .is-touch .hud:has(.pads > :nth-child(5)) .mid { right: calc(266px + env(safe-area-inset-right)); }
+  .is-touch .hud:has(.ask:not([hidden])) .mid { right: calc(40px + env(safe-area-inset-right)); max-width: 540px; }
+  .is-touch .hud:has(.live.open) .pads { visibility: hidden; }
+}
 @media (orientation: landscape) and (max-height: 480px) {
-  .is-touch .topkeys { right: calc(var(--edge) + 150px + env(safe-area-inset-right)); top: calc(var(--edge) + env(safe-area-inset-top)); }
-  .is-touch .br { top: calc(var(--edge) + 56px + env(safe-area-inset-top)); }
+  .is-touch .topkeys { right: calc(var(--edge) + 108px + env(safe-area-inset-right)); top: calc(var(--edge) + env(safe-area-inset-top)); }
+  .is-touch .br { top: calc(var(--edge) + 67px + env(safe-area-inset-top)); }
   .is-touch .ring { --r: 112px; width: 316px; height: 316px; }
   .is-touch .hub { width: 130px; font-size: 21px; }
-  .is-touch .arrive { top: 20%; }
+  /* Below the sign and the keys, beside the XP card. */
+  .is-touch .arrive { top: max(22%, 88px); width: auto; max-width: calc(100vw - 236px - 2 * env(safe-area-inset-left)); }
+  .is-touch .hud:has(.pads > :nth-child(5)) .arrive { left: calc(50vw - 77px); max-width: calc(100vw - 378px - 2 * env(safe-area-inset-left)); }
+  .is-touch .hud:has(.arrive:not([hidden])) .way { visibility: hidden; }
   .is-touch .card h1 { font-size: 38px; }
   .is-touch .ask { max-height: calc(100vh - 90px); overflow: auto; }
   .is-touch .answers { grid-template-columns: 1fr 1fr; }
   .stick { top: calc(100% - 134px - env(safe-area-inset-bottom)); }
+}
+/* The same with the bars of a browser. */
+@media (orientation: landscape) and (max-height: 320px) {
+  .is-touch .ring { --r: 95px; width: 272px; height: 272px; }
+  .is-touch .ask { max-height: calc(100vh - 24px); padding: 8px 12px; gap: 4px; }
+  .is-touch .answers button { min-height: 38px; }
+  .is-touch .answers .leave { min-height: 32px; }
+  .is-touch .mapview:has(.spot:not([hidden])) .find { visibility: hidden; }
 }
 
 /* ---- pictures, moving progress ---- */

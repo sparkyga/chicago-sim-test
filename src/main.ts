@@ -175,7 +175,7 @@ async function boot() {
     for (const t of ['gesturestart', 'gesturechange']) addEventListener(t, (e) => e.preventDefault(), { passive: false });
     stage.renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
     const facing = () => { const q = new Vector3(1, 0, 0).applyQuaternion(game.avatar.root.quaternion); return Math.atan2(-q.z, q.x); }, tab = menu.open.bind(menu);
-    menu.open = (t) => { tab(t); game.studio = t === 'look' ? game.studio ?? facing() + Math.PI / 2 - 0.35 : null; if (t !== 'look') stage.lens(); if (t === 'map') game.mapOpened = true; };
+    menu.open = (t) => { tab(t); game.studio = t === 'look' ? game.studio ?? game.viewFrom(facing() + Math.PI / 2 - 0.35) : null; if (t !== 'look') stage.lens(); if (t === 'map') game.mapOpened = true; };
 
     /** Hooks for tests and the browser console. */
     const sim = {

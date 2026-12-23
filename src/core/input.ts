@@ -21,6 +21,8 @@ export class Input {
   private pad = new Set<string>();
   /** Controller keys that were down when everything was let go. They count again after they come up. */
   private spent = new Set<string>();
+  /** Keys that were taken away while held: a locked phone, a call, a window that lost the keyboard, a menu. */
+  private lost = new Set<string>();
   private padAxis: [number, number] = [0, 0];
   private buttons = new Set<number>();
   /** Controller buttons that went down in this frame, by their number in the standard layout. Also while a menu is open. */
@@ -43,10 +45,11 @@ export class Input {
       if (this.active && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
       if (!e.repeat) this.edge.add(e.code);
       this.down.add(e.code);
+      this.lost.delete(e.code);
       this.mode(false);
     });
     addEventListener('keyup', (e) => this.down.delete(e.code));
-    addEventListener('blur', () => { this.down.clear(); this.stick = [0, 0]; });
+    addEventListener('blur', () => { for (const c of this.down) this.cancel(c); this.stick = [0, 0]; });
     addEventListener('pointerdown', (e) => this.mode(e.pointerType === 'touch'), true);
     addEventListener('mousemove', (e) => {
       if (!this.locked && !this.dragging) return;
@@ -104,8 +107,13 @@ export class Input {
   /** Use up a key press so nothing else reacts to it this frame. */
   eat(code: string) { this.edge.delete(code); }
 
+  /** Take a key away. For whoever acts when a key is let go: ask `slipped` first, since this was not the player's wish. */
+  cancel(code: string) { if (this.down.delete(code)) this.lost.add(code); }
+  /** Did the last hold of this key end by being taken away? */
+  slipped(code: string) { return this.lost.has(code); }
+
   /** Let go of everything, for menus and pauses. */
-  clear() { this.down.clear(); this.edge.clear(); this.stick = [0, 0]; this.dx = this.dy = 0; for (const c of this.pad) this.spent.add(c); this.pad.clear(); }
+  clear() { for (const c of [...this.down, ...this.pad]) this.lost.add(c); this.down.clear(); this.edge.clear(); this.stick = [0, 0]; this.dx = this.dy = 0; for (const c of this.pad) this.spent.add(c); this.pad.clear(); }
 
   look(): [number, number] {
     const r: [number, number] = [this.dx, this.dy];
@@ -117,7 +125,7 @@ export class Input {
 
   /** For on-screen buttons and tests. */
   set(code: string, on: boolean) {
-    if (on) { if (!this.down.has(code)) this.edge.add(code); this.down.add(code); } else this.down.delete(code);
+    if (on) { if (!this.down.has(code)) this.edge.add(code); this.down.add(code); this.lost.delete(code); } else this.down.delete(code);
   }
 
   /** Read a controller, if one is connected. Standard layout: left stick moves, right stick looks. */
@@ -125,7 +133,7 @@ export class Input {
     let g: Gamepad | null | undefined;
     try { g = navigator.getGamepads?.().find((p) => p && p.mapping === 'standard' && p.connected); } catch { /* not allowed on this page */ }
     this.pressed.clear();
-    if (!g) { this.pad.clear(); this.padAxis = [0, 0]; this.buttons.clear(); return; }
+    if (!g) { for (const c of this.pad) this.lost.add(c); this.pad.clear(); this.padAxis = [0, 0]; this.buttons.clear(); return; }
     const dead = (v: number) => (Math.abs(v) < 0.16 ? 0 : (v - Math.sign(v) * 0.16) / 0.84);
     this.padAxis = [dead(g.axes[0]), -dead(g.axes[1])];
     const lx = dead(g.axes[2]), ly = dead(g.axes[3]);
@@ -134,7 +142,7 @@ export class Input {
     g.buttons.forEach((b, i) => { if (!b.pressed) this.buttons.delete(i); else if (!this.buttons.has(i)) { this.buttons.add(i); this.pressed.add(i); } });
     for (const [i, c] of PAD) if (g.buttons[i]?.pressed) now.add(c);
     for (const c of this.spent) if (!now.delete(c)) this.spent.delete(c);
-    for (const c of now) if (!this.pad.has(c)) this.edge.add(c);
+    for (const c of now) if (!this.pad.has(c)) { this.edge.add(c); this.lost.delete(c); }
     this.pad = now;
   }
 

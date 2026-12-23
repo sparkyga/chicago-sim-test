@@ -335,7 +335,13 @@ export class Game {
     if (input.hit('KeyV')) { const k = this.cam, c = this.store.data.camera; c[k] = c[k] === 'first' ? 'third' : 'first'; this.store.touch(); }
     if (input.hit('KeyR')) this.unstick();
     if (!this.act && input.hit('KeyX')) { P.autoRun = !P.autoRun; hud.say(P.autoRun ? 'Auto-walk on. X or S to stop.' : 'Auto-walk off', 2); }
-    if (G.riding && !this.act && input.hit('KeyE')) { if (!G.walking || !this.prompts.current) input.eat('KeyE'); G.leave(); } // with the jetpack on, the same press also does what the prompt says
+    // With the jetpack on, E also does what the prompt says, but nothing that is only on offer because the jetpack is off.
+    // Phones have a button of its own for getting off.
+    if (G.riding && !this.act && (input.hit('Leave') || input.hit('KeyE'))) {
+      const l = G.walking && !input.hit('Leave') ? this.prompts.current?.label : undefined;
+      if (l) this.prompts.only = l; else input.eat('KeyE');
+      G.leave();
+    }
 
     if (this.act) { this.act.update(dt); audio.loop('wind', 0, 1); } else {
       G.update(dt, input, this.prompts, Math.hypot(...this.stage.conditions.wind));
@@ -493,6 +499,16 @@ export class Game {
   /** Part of the screen the Look tab leaves free: x, y, width, height. */
   studioBox: () => [number, number, number, number] = () => [0, 0, innerWidth, innerHeight];
 
+  /** How far one can step back from the avatar in a direction before something is in between. */
+  private room(a: number, most: number) {
+    const R = this.avatar.root.position, y = R.y + 1;
+    let r = 0.6;
+    while (r < most && !this.world.collision.blocked(R.x + Math.sin(a) * (r + 0.3), R.z + Math.cos(a) * (r + 0.3), y - 0.2, y + 0.5)) r += 0.3;
+    return Math.min(r, most);
+  }
+  /** The direction nearest to `a` from which the whole avatar can be seen. */
+  viewFrom(a: number) { const t = Array.from({ length: 13 }, (_, i) => a + Math.ceil(i / 2) * (i % 2 ? 0.45 : -0.45)); return t.find((q) => this.room(q, 5) >= 5) ?? t.reduce((m, q) => (this.room(q, 5) > this.room(m, 5) ? q : m)); }
+
   /** Camera for the Look tab: in front of the avatar. */
   private portrait() {
     const cam = this.stage.camera, R = this.avatar.root, a = this.studio!, W = innerWidth, H = innerHeight, [bx, by, bw, bh] = this.studioBox();
@@ -501,8 +517,7 @@ export class Game {
     cam.setViewOffset(W, H, W / 2 - bx - bw / 2, H / 2 - by - bh / 2, W, H);
     this.avatar.ghost('none');
     const need = Math.max(2.15 * (H / Math.max(80, bh)), (1.5 * H) / Math.max(80, bw)), y = R.position.y + 1;
-    let r = Math.min(11, need / 2 / Math.tan((34 * Math.PI) / 360));
-    while (r > 1.6 && this.world.collision.blocked(R.position.x + Math.sin(a) * r, R.position.z + Math.cos(a) * r, y - 0.2, y + 0.5)) r -= 0.3;
+    const r = Math.max(1.6, this.room(a, Math.min(11, need / 2 / Math.tan((34 * Math.PI) / 360))));
     cam.position.set(R.position.x + Math.sin(a) * r, y + 0.06, R.position.z + Math.cos(a) * r);
     cam.rotation.set(-0.02, a, 0);
   }
@@ -513,7 +528,7 @@ export class Game {
     if (!v) { hud.setRide(null); this.onKeys(P.swimming ? [VIEW] : [key('Space', 'Space', 'Jump'), VIEW], P.swimming ? '' : 'Run'); return; }
     const d = v.def, air = d.kind === 'air' || d.kind === 'pack', keys: Key[] = [];
     if (air) keys.push(key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down')); else if (d.jump) keys.push(key('Space', 'Space', 'Hop')); else if (d.kind === 'ground') keys.push(key('Space', 'Space', 'Brake'));
-    keys.push(key('KeyE', 'E', d.kind === 'pack' ? 'Put away' : 'Get off'), VIEW, key('KeyH', 'H', d.horn === 'bell' ? 'Bell' : d.horn === 'bleat' ? 'Bleat' : 'Horn'));
+    keys.push(key(hud.touch ? 'Leave' : 'KeyE', 'E', d.kind === 'pack' ? 'Put away' : 'Get off'), VIEW, key('KeyH', 'H', d.horn === 'bell' ? 'Bell' : d.horn === 'bleat' ? 'Bleat' : 'Horn'));
     hud.setRide({ name: d.name, speed: Math.hypot(P.vx, P.vz) * MPH, altitude: air ? Math.max(0, v.y - this.world.surface(v.x, v.z).y) * FT : null, capped: v.capped, keys });
     this.onKeys(keys, 'Faster');
   }

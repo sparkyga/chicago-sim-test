@@ -76,6 +76,7 @@ export class Hold {
     if (!this.on) { if (!I.hit(this.code)) return ''; I.eat(this.code); this.t = 0; this.kit.broken = false; audio.hiss(760, 0.6, 0.05, 0.16, 0, 0.05, 'bandpass', 420); return 'down'; }
     this.t += dt;
     if (I.held(this.code)) return '';
+    if (I.slipped(this.code)) { this.t = -1; return 'off'; }
     if (this.t < least) { this.t = -1; return 'tap'; }
     return 'up';
   }
