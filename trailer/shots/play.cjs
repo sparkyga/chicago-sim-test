@@ -56,7 +56,7 @@ module.exports = [
   // Along the lake toward downtown, on the Lakefront Trail.
   { ...hands, id: 'bike', seconds: 4, hud: true, date: '2026-06-20T07:40:00-05:00', save: { xp: 1240 }, weather: { temp: 71, feels: 71, wind: 7 },
     caption: { text: 'Walk or ride anywhere', at: 'high', from: 0.2 },
-    points: [{ text: 'Chicago time and weather', box: [868, 188], to: [1146, 141], from: 1 }, { text: 'XP unlocks ten more vehicles', box: [246, 646], to: [203, 668], from: 2 }],
+    points: [{ text: 'Chicago time and weather', box: [868, 188], to: [1146, 141], from: 1 }, { text: 'XP for exploring, quests and games', box: [246, 646], to: [203, 668], from: 2 }],
     line: [[2041.44, 1190.54], [2047.67, 1260.45], [2052.76, 1299.91], [2069.44, 1392.22], [2100.81, 1541.99]],
     ride() { R.keys('ShiftLeft'); this.thumb(0.6, this.steer(this.line, 9)); this.aim(-2.83, -0.045); },
     async setup() { await R.go(2054, 1307, -2.96); await this.luck(11); sim.garage.summon('bike'); await this.run(2.6, () => this.ride()); this.tidy(); },
