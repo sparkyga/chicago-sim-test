@@ -17,6 +17,10 @@ abstract class Loner extends Band {
   protected floor: number;
   /** Shrinks into a hole, a hedge or the leaves, and comes out again. */
   protected shown = 1; protected hide = 0;
+  /** Gets under things that others have to go round. */
+  protected creeps = false;
+  /** Seconds without getting on. */
+  private jam = 0;
 
   constructor(kind: KindId & keyof typeof FRAMES, at: Spot, look: number, size: number) {
     super(kind);
@@ -38,11 +42,8 @@ abstract class Loner extends Band {
     if (this.creeps || s.land.free(x, z, 0.04) || !s.land.free(c.x, c.z, 0.04)) { c.put(x, c.y, z); this.jam = 0; } else { c.pace *= 0.4; if ((this.jam += dt) > 0.7) this.giveUp(); }
     return false;
   }
-  private jam = 0;
   /** No way through after all. */
   protected giveUp() { this.jam = 0; this.goal = null; }
-  /** Gets under things that others have to go round. */
-  protected creeps = false;
   /** Come to a halt within a step or two. */
   protected stop(s: Scene) {
     const { c } = this, { dt } = s;
