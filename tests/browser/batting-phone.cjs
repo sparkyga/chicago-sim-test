@@ -47,12 +47,13 @@ const { devices } = require('playwright');
       hits += await run(() => { let n = 0; const k = B.peek().n; while (B.peek().n === k && n++ < 1500) sim.advance(1 / 60); return B.peek().score.marks.at(-1) === 'miss' || B.peek().score.marks.at(-1) === 'take' ? 0 : 1; });
     }
     t.ok(hits === 3, `${side}: the big button meets the ball ${hits} times out of 3`);
-    // The rest of the round without swinging: the notes stay short enough to be clear of the buttons.
-    const wide = [await layout()];
+    // The rest of the round without swinging. The notes stay clear of the buttons, even the longest there can be.
+    const wide = [], widest = async (hits) => { await run((h) => { const s = B.peek().score, was = [s.hits, s.homers, s.longest]; s.hits = h; s.homers = h; s.longest = 488; sim.advance(1 / 60); sim.draw(); window.was = was; }, hits); wide.push(await layout()); const n = await run(() => { const s = B.peek().score, n = document.querySelector('.ridenote').textContent; [s.hits, s.homers, s.longest] = was; return n; }); return n; };
+    const during = await widest(10);
     await run(() => { let n = 0; while (B.peek().phase !== 'over' && n++ < 6000) sim.advance(1 / 30); sim.advance(1); });
-    wide.push(await layout());
-    r = await run(() => [document.querySelector('.ridenote').textContent, [...document.querySelectorAll('.pads button')].map((e) => e.textContent.trim()).join()]);
-    t.ok(!wide.join('') && /Another round/.test(r[1]), `${side}: ten pitches, "${r[0]}", then ${r[1]} ${wide.join('')}`);
+    const after = await widest(10);
+    r = await run(() => [...document.querySelectorAll('.pads button')].map((e) => e.textContent.trim()).join());
+    t.ok(!wide.join('') && /^\d+ of 10, 10 hits$/.test(during) && after === '10 hits, 10 HR, 488 ft' && /Another round/.test(r), `${side}: "${during}" and "${after}" are clear of the buttons, then ${r} ${wide.join(' ')}`);
     await tap('.pads button', 'Leave'); await adv(0.4);
     t.ok(await run(() => !sim.game.act && [...document.querySelectorAll('.pads button')].some((e) => e.textContent.trim() === 'Jump')), `${side}: Leave goes back to walking`);
     all.push(...errs);
