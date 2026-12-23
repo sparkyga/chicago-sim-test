@@ -225,8 +225,10 @@ export class Batting {
     const p = this.pitches[this.score.marks.length], at = t - ago;
     this.late = at - (this.g.hud.touch ? 0.045 : 0.02) + SWING - p.time;
     const c = this.g.stage.conditions.wind, w = tamed([c[0], c[1]]), into = max(0, -(w[0] * sin(AIM) - w[1] * cos(AIM)));
-    // Wind in the face is made good in part, so that a home run stays possible, and so is a long wait for one, most of all for the very first.
-    this.hit = contact(this.late, this.aim, p, 0.005 * into + (this.g.quests.has('homerun') ? min(0.05, 0.004 * this.waited) : min(0.12, 0.008 * this.waited)), this.rnd);
+    // Wind in the face is made good in part, so that a home run stays possible. So is a long wait for one, most of all for the very first, but only for
+    // a swing that is a little off: nobody's longest hit is a present.
+    const patience = (this.g.quests.has('homerun') ? min(0.05, 0.004 * this.waited) : min(0.12, 0.008 * this.waited)) * min(1, abs(this.late) / 0.012);
+    this.hit = contact(this.late, this.aim, p, 0.005 * into + patience, this.rnd);
     this.waited++;
     this.whoosh(1);
     this.swing = 0;

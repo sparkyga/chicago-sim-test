@@ -88,5 +88,6 @@ export function goods({ x, y, z, yaw }: Counter['at']): Built {
     D.box(u, top + h / 2, w, 0.075, h, 0.095, 0xf3ecdc, 0, 'b'); for (const o of [-0.026, 0.026]) D.box(u, top + h / 2, w + o, 0.077, h, 0.016, 0xb8332b, 0, 'tb');
     for (let q = 0; q < 4; q++) D.ball(u + ((q % 2) - 0.5) * 0.034, top + h + 0.004, w + (Math.floor(q / 2) - 0.5) * 0.042, 0.021, 0.013, 0.015, 6, 0xc79a5e);
   }
-  return B.built();
+  const b = B.built();
+  return { ...b, update: (_, d) => { b.root!.visible = d < 34; } }; // nobody sees it from the field
 }
