@@ -55,7 +55,7 @@ function rows(K: Kit, t: Tier, dim: (s: number) => number, below: number) {
       const w = (AISLE - 0.05) / bayWidth(a, s0), end = low ? kRight(s0) : FRAMES;
       if (a > end - w || holes.some((h) => a > h[0] && a < h[1]) || (t.id === 'A' && (wallAt(a) > s0 - 0.35 || DUGOUTS.some((d) => { const [x, z] = at(a, s0 + 0.2); return inside(ringOf(d), x, z); })))) continue;
       const m = (s0 + s1) / 2, h = t.rise / 2;
-      if (t.rise > 0.2 && (i < t.rows - 1 || t.id === 'D')) { K.sheet(a - w, a + w, m, s1, (k) => y(k) + h, top, M.CONCRETE); K.face(a - w, a + w, m, (k) => y(k), (k) => y(k) + h, front, M.CONCRETE); K.end(a - w, m, s1, (k) => y(k), (k) => y(k) + h, front, M.CONCRETE).end(a + w, m, s1, (k) => y(k), (k) => y(k) + h, front, M.CONCRETE, true); K.sheet(a - w, a + w, m + 0.004, m + 0.07, (k) => y(k) + h + 0.004, shade(PAINT.white, dim(s0))); }
+      if (t.rise > 0.2 && (i < t.rows - 1 || t.id === 'D')) { K.sheet(a - w, a + w, m, s1, (k) => y(k) + h, top, M.CONCRETE); K.face(a - w, a + w, m, (k) => y(k), (k) => y(k) + h, front, M.CONCRETE); K.end(a - w, m, s1, (k) => y(k), (k) => y(k) + h, front, M.CONCRETE).end(a + w, m, s1, (k) => y(k), (k) => y(k) + h, front, M.CONCRETE, true); K.sheet(a - w, a + w, m + 0.004, m + 0.07, (k) => y(k) + h + 0.004, shade(PAINT.white, dim(s0))).walk(a - w, a + w, m, s1 + 0.1, (k) => y(k) + h, 0.15); }
       K.sheet(a - w, a + w, s0 + 0.004, s0 + 0.07, (k) => y(k) + 0.004, shade(PAINT.white, dim(s0)));
     }
   }
@@ -105,6 +105,7 @@ export function lowerDeck(): Kit {
   for (const [a, b] of spans(K_LEFT, kRight(sB), open)) K.wallK(a, b, sB + 0.02, sB + 0.26, (k) => rowY(D, D.rows - 1, k) - 0.3, back, shade(PAINT.cream, 0.55), M.CONCRETE);
   // Ends of the deck: a solid parapet that follows the rows.
   const cap = (k: (s: number) => number, right: boolean) => {
+    let front = true; // the first piece shows its end to the field, the last one to the street
     for (const t of [A, B, D]) for (let i = 0; i < t.rows; i++) {
       const s0 = rowS(t, i) - 0.004, s1 = s0 + t.tread + 0.008, a = k(s0), b = k(s1), y = rowY(t, i, a) + 1.15, // strips overlap a little, so that no sky shows between them
         way = right ? WAY_RIGHT : WAY_LEFT, lo = s0 >= way.s0 && s1 <= way.s1 ? way.head : CONCOURSE_Y - 0.4, p = (s: number, kk: number, yy: number, o: number) => { const q = K.p(kk, s, yy); return [q[0] + (right ? o : 0), q[1], q[2] - (right ? 0 : o)]; };
@@ -112,13 +113,13 @@ export function lowerDeck(): Kit {
       const q = (o: number) => [p(s0, a, lo, o), p(s1, b, lo, o), p(s1, b, y, o), p(s0, a, y, o)], [F, G] = [q(0), q(0.32)], col = PAINT.brick;
       const R = (c: number[][], flip: boolean) => { if (flip) c = [...c].reverse(); K.draw.quad(c[0], c[1], c[2], c[3], col, M.BRICK); };
       R(F, !right); R(G, right);
-      const T = [F[3], F[2], G[2], G[3]]; R(T, !right); R([p(s0, a, y - 0.32, 0), p(s0, a, y - 0.32, 0.32), p(s0, a, y, 0.32), p(s0, a, y, 0)], right);
+      const T = [F[3], F[2], G[2], G[3]]; R(T, !right); const y1 = front ? lo : y - 0.32; front = false; if (t === D && i === t.rows - 1) R([p(s1, b, lo, 0), p(s1, b, lo, 0.32), p(s1, b, y, 0.32), p(s1, b, y, 0)], !right); R([p(s0, a, y1, 0), p(s0, a, y1, 0.32), p(s0, a, y, 0.32), p(s0, a, y, 0)], right);
       K.block([[F[0][0], F[0][2]], [F[1][0], F[1][2]], [G[1][0], G[1][2]], [G[0][0], G[0][2]]], lo, y);
     }
     for (const [s0, s1, h] of [[lower.s0, lower.s1, lower.y], [middle.s0, middle.s1, middle.y]]) {
       const a = k(s0), b = k(s1), y = h + lift(a) + 1.15, lo = CONCOURSE_Y - 0.4, p = (s: number, kk: number, yy: number, o: number) => { const q = K.p(kk, s, yy); return [q[0] + (right ? o : 0), q[1], q[2] - (right ? 0 : o)]; }, q = (o: number) => [p(s0, a, lo, o), p(s1, b, lo, o), p(s1, b, y, o), p(s0, a, y, o)], [F, G] = [q(0), q(0.32)];
       const R = (c: number[][], flip: boolean) => { if (flip) c = [...c].reverse(); K.draw.quad(c[0], c[1], c[2], c[3], PAINT.brick, M.BRICK); };
-      R(F, !right); R(G, right); const T = [F[3], F[2], G[2], G[3]]; R(T, !right);
+      R(F, !right); R(G, right); const T = [F[3], F[2], G[2], G[3]]; R(T, !right); R([p(s0, a, y - 0.32, 0), p(s0, a, y - 0.32, 0.32), p(s0, a, y, 0.32), p(s0, a, y, 0)], right);
       K.block([[F[0][0], F[0][2]], [F[1][0], F[1][2]], [G[1][0], G[1][2]], [G[0][0], G[0][2]]], lo, y);
     }
   };
@@ -158,8 +159,9 @@ function foulWall(K: Kit) {
     D.quad(c(o0, ha + t, A), c(o1, ha + t, A), c(o1, hb + t, B), c(o0, hb + t, B), PAINT.stone, M.CONCRETE); D.quad(c(o0, hb, B), c(o0, ha, A), c(o0, ha + t, A), c(o0, hb + t, B), PAINT.stone); D.quad(c(o1, ha, A), c(o1, hb, B), c(o1, hb + t, B), c(o1, ha + t, A), PAINT.stone);
     D.quad(c(o0, ha, A), c(o0, hb, B), c(o1, hb, B), c(o1, ha, A), PAINT.stone);
     for (const [q, h, e] of [[A, ha, 1], [B, hb, -1]] as const) { const r = [c(o0, h, q), c(o1, h, q), c(o1, h + t, q), c(o0, h + t, q)]; if (e < 0) r.reverse(); D.quad(r[0], r[1], r[2], r[3], PAINT.stone); }
-    const W = (q: typeof A, o: number): [number, number] => { const r = p(q, o, 0); return [r[0], r[2]]; };
-    K.block([W(A, 0), W(B, 0), W(B, th), W(A, th)], lo - 1, Math.max(ha, hb) + t);
+    // Solid in short pieces where it climbs, or one would stand in the air on it.
+    const W = (f: number, o: number): [number, number] => { const r = p(A, o, 0), q = p(B, o, 0); return [r[0] + (q[0] - r[0]) * f, r[2] + (q[2] - r[2]) * f]; }, cut = Math.max(1, Math.ceil(Math.abs(hb - ha) / 0.15));
+    for (let j = 0; j < cut; j++) K.block([W(j / cut, 0), W((j + 1) / cut, 0), W((j + 1) / cut, th), W(j / cut, th)], lo - 1, Math.max(ha + ((hb - ha) * j) / cut, ha + ((hb - ha) * (j + 1)) / cut) + t);
   }
 }
 
