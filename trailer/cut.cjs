@@ -16,7 +16,8 @@ for (const c of cut) {
 console.log(`${at} seconds, ${n} pictures${gone.length ? `\nmissing: ${gone.join(', ')}` : ''}`);
 if (gone.length && !draft) process.exit(1);
 // "gamma": 1.2 in the cut list makes a dark shot lighter. It comes after the conversion: before it, ffmpeg would squeeze the range of the whole film a second time.
-const lift = cut.filter((c) => c.gamma).map((c) => `lutyuv=y='16+219*pow(clip((val-16)/219\\,0\\,1)\\,${(1 / c.gamma).toFixed(4)})':u='128+(val-128)*1.2':v='128+(val-128)*1.2':enable='between(n\\,${Math.round(c.start * FPS)}\\,${Math.round((c.start + c.seconds) * FPS) - 1})'`);
+// By time, not by picture number: that one starts again when a picture has another JPEG format than the one before.
+const lift = cut.filter((c) => c.gamma).map((c) => `lutyuv=y='16+219*pow(clip((val-16)/219\\,0\\,1)\\,${(1 / c.gamma).toFixed(4)})':u='128+(val-128)*1.2':v='128+(val-128)*1.2':enable='between(t\\,${(c.start - 0.01).toFixed(2)}\\,${(c.start + c.seconds - 0.02).toFixed(2)})'`);
 const sound = fs.existsSync(track) ? ['-i', track, '-c:a', 'aac', '-b:a', '224k'] : [];
 const r = spawnSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'warning', '-framerate', String(FPS), '-i', path.join(seq, '%05d.jpg'), ...sound, '-vf', ['scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p', ...lift].join(','), '-c:v', 'libx264', '-preset', draft ? 'veryfast' : 'slow', '-crf', draft ? '26' : '20', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', ...(sound.length ? ['-shortest'] : []), film], { stdio: 'inherit' });
 fs.rmSync(seq, { recursive: true, force: true });
