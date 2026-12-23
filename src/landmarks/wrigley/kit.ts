@@ -125,7 +125,7 @@ export class Kit extends Builder {
       const a = pts[i], b = pts[i + 1], l = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.max(1, Math.round(l / gap)), up = (p: number[], y: number) => [p[0], p[1] + y, p[2]];
       if (!long[i]) continue;
       for (let j = i ? 1 : 0; j <= n; j++) { const f = j / n, q = a.map((v, e) => v + (b[e] - v) * f); this.draw.beam(q, up(q, h), 0.05, color); }
-      { const past = (p: number[], q: number[], on: boolean) => up(on ? p.map((v, e) => v + ((v - q[e]) / l) * 0.026) : p, h); this.bar(past(a, b, i === first), past(b, a, i === last), 0.06, color, 0, (i === first ? 1 : 0) + (i === last ? 2 : 0)); } // over the tops of the end posts
+      { const past = (p: number[], q: number[], on: boolean) => up(on ? p.map((v, e) => v + ((v - q[e]) / l) * 0.026) : p, h); this.bar(past(a, b, i === first), past(b, a, i === last), 0.06, color, 0, 3); } // over the tops of the end posts, and closed where the rail turns a corner
       const m = [b[2] - a[2], 0, a[0] - b[0]];
       for (const y of [h * 0.36, h * 0.68]) this.strip(up(a, y), up(b, y), 0.035, m, color);
       this.fence(a[0], a[2], b[0], b[2], Math.min(a[1], b[1]) - 0.3, Math.max(a[1], b[1]) + h);

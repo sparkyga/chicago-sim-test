@@ -135,7 +135,7 @@ function dugout(K: Kit, d: Dugout) {
   // Front below the grass between the steps, with a padded rail.
   upright(s, 0, L - s, 0, F, G(L / 2, 0) + 0.12, PAINT.creamDark, M.CONCRETE); upright(s, 0.18, L - s, 0.18, F, G(L / 2, 0) + 0.12, PAINT.creamDark, M.CONCRETE); flat(s, L - s, 0, 0.18, G(L / 2, 0) + 0.12, PAINT.creamDark, M.CONCRETE);
   for (const u of [s, L - s]) upright(u, -STEP_OUT, u, 0.18, F, G(u, -STEP_OUT) + 0.005, PAINT.creamDark, M.CONCRETE, F, G(u, 0) + 0.12);
-  { const n = 8, h = G(L / 2, 0) + 1.02; for (let i = 0; i <= n; i++) { const u = s + ((L - 2 * s) * i) / n; K.bar(W(u, 0.09, G(u, 0)), W(u, 0.09, h), 0.06, PAINT.steel); } K.bar(W(s, 0.09, h), W(L - s, 0.09, h), 0.16, shade(PAINT.steel, 0.8), M.FABRIC); K.bar(W(s, 0.09, h - 0.42), W(L - s, 0.09, h - 0.42), 0.05, PAINT.steel); }
+  { const n = 8, h = G(L / 2, 0) + 1.02; for (let i = 0; i <= n; i++) { const u = s + ((L - 2 * s) * i) / n; K.bar(W(u, 0.09, G(u, 0)), W(u, 0.09, h), 0.06, PAINT.steel); } K.bar(W(s, 0.09, h), W(L - s, 0.09, h), 0.16, shade(PAINT.steel, 0.8), M.FABRIC, 3); K.bar(W(s, 0.09, h - 0.42), W(L - s, 0.09, h - 0.42), 0.05, PAINT.steel, 0, 3); }
   const c = (u: number, w: number): [number, number] => { const p = W(u, w, 0); return [p[0], p[2]]; };
   K.block([c(s, 0), c(L - s, 0), c(L - s, 0.18), c(s, 0.18)], F - 0.5, G(L / 2, 0) + 1.1);
   // Steps at both ends.
@@ -146,7 +146,7 @@ function dugout(K: Kit, d: Dugout) {
   // Roof, with the bench, bat rack and a row of hooks below it.
   flat(-0.15, L + 0.15, 0.1, dep + 0.3, top, PAINT.steel); flat(-0.15, L + 0.15, 0.1, dep + 0.3, soffit, shade(PAINT.cream, 0.5), M.BOARDS, false);
   upright(-0.15, 0.1, L + 0.15, 0.1, soffit, top, PAINT.steel); upright(-0.15, dep + 0.3, L + 0.15, dep + 0.3, F, top, wall); for (const u of [-0.15, L + 0.15]) upright(u, 0.1, u, dep + 0.3, soffit, top, PAINT.steel);
-  for (const u of [-0.15, L + 0.15]) upright(u, 0.5, u, dep + 0.3, F, soffit, PAINT.brick, M.BRICK);
+  for (const u of [-0.15, L + 0.15]) upright(u, 0.1, u, dep + 0.3, F, soffit, PAINT.brick, M.BRICK); // from inside the low wall, which may meet it at an angle
   K.floors.quad(...([[-0.15, 0.1], [L + 0.15, 0.1], [L + 0.15, dep + 0.3], [-0.15, dep + 0.3]].map(([u, w]) => { const p = dugoutAt(d, u, w); return [p[0], top, p[1]]; }) as [number[], number[], number[], number[]]), th, C.BUILDING);
   for (let u = s + 0.9; u < L - s; u += 4.2) { const p = W(u, 0.3, 0); D.cyl(p[0], p[2], F, soffit, 0.06, 0.06, 8, PAINT.steel, 0, false); K.post(p[0], p[2], 0.08, F, soffit); }
   const bench = (w: number, y: number, dw: number, h: number, u0 = s * 0.4, u1 = L - s * 0.4, col = PAINT.wood) => { flat(u0, u1, w, w + dw, y + h, col, M.BOARDS); upright(u0, w, u1, w, y, y + h, col, M.BOARDS); upright(u0, w + dw, u1, w + dw, y, y + h, col, M.BOARDS); for (const u of [u0, u1]) upright(u, w, u, w + dw, y, y + h, col, M.BOARDS); };
