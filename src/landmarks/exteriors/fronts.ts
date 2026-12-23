@@ -23,13 +23,18 @@ export const FRONTS: Record<string, readonly [number, number, number, number]> =
   trinitypolish: [-1036, 1950, -1057, 1963], orthodox: [-2670.5, 1975.5, -2650, 1996], poop: [-2045, 2255, -2043.6, 2252.7],
 };
 
-/** Distance to a place, 1 at its edge. The way from where one arrives up to the front belongs to it as well: the pins of
- *  large buildings sit in the middle of the block, sometimes 40 m behind the door. */
-export function reach(p: { id: string; x: number; z: number; r: number }, x: number, z: number) {
-  const d = Math.hypot(p.x - x, p.z - z) / p.r, f = FRONTS[p.id];
-  if (!f || d < 1) return d;
-  const dx = f[2] - f[0], dz = f[3] - f[1], t = Math.max(0, Math.min(1, ((x - f[0]) * dx + (z - f[1]) * dz) / (dx * dx + dz * dz)));
-  return Math.min(d, Math.hypot(f[0] + dx * t - x, f[1] + dz * t - z) / 9);
+/** The place whose front someone is walking up to, and how far off that way they are, 1 at its edge. The way from where one
+ *  arrives up to the front belongs to a place just like the ground around its pin: the pins of large buildings sit in the
+ *  middle of the block, sometimes 40 m behind the door. */
+export function atFront<T extends { id: string; x: number; z: number }>(places: T[], x: number, z: number): [T | null, number] {
+  let best: T | null = null, bd = 1;
+  for (const p of places) {
+    const f = FRONTS[p.id];
+    if (!f || Math.abs(f[0] - x) + Math.abs(f[1] - z) > 120) continue;
+    const dx = f[2] - f[0], dz = f[3] - f[1], t = Math.max(0, Math.min(1, ((x - f[0]) * dx + (z - f[1]) * dz) / (dx * dx + dz * dz))), d = Math.hypot(f[0] + dx * t - x, f[1] + dz * t - z) / 9;
+    if (d < bd) { bd = d; best = p; }
+  }
+  return [best, best ? bd : Infinity];
 }
 
 /** A pin on the map, moved to the front of its place. */
