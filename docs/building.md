@@ -1,6 +1,6 @@
 # Building places
 
-How to add a hand-built place, a person, a quest or an animal. Read `src/landmarks/`, `src/game/game.ts`, `src/game/builder.ts` and `src/render/people.ts` alongside this.
+How to add a hand-built place, a person, a quest or a game. Read `src/landmarks/`, `src/game/game.ts`, `src/game/builder.ts` and `src/render/people.ts` alongside this.
 
 ## Ground rules
 
@@ -64,6 +64,7 @@ export function kiosk(g: Game) {
 
 - Trees, street furniture and parked cars come from the map data and may stand in the way. `g.world.clearing(ring, { trees, furniture, cars })` leaves them out inside a ring of `[x, z]` corners. With `buildings` or `decks` set it also drops mapped buildings (you draw them then) or platforms and footbridges. `g.world.cut(x, z, top)` lowers a building with a wrong height. Call these when the module registers, not in `build()`.
 - Positions that two modules share are in `src/landmarks/spots.ts`.
+- A place on the map goes into `src/game/places.ts`. Where a jump to it ends, and what the player looks at from there, goes into `FRONTS` in `src/landmarks/exteriors/fronts.ts`. The suite `fronts` checks that nothing stands in the way.
 
 ### Surfaces
 
@@ -95,6 +96,12 @@ There are two kinds, and neither may be mistaken for a player's avatar. The game
 - `Locals` (`src/game/locals.ts`) are people the player can talk to: `g.locals.add({ id, name, job, x, z, yaw, mode, folk, lines })`. They stand still, carry a small speech mark, say one line per visit and give 20 XP the first time, 5 for each new line and 5 for waving back. They never call out, follow or block the way.
 
 Keep both few. One or two locals per landmark, about fifteen in the whole city. Lines are one or two short sentences: something true about the place, a hint, a bit of dry humour. First names only, never a real person.
+
+## Animals and traffic
+
+- City animals place themselves by ground, hour, season and weather. An outline in `SHUT` (`src/landmarks/animals/land.ts`) keeps them out of a place. A spot in `HAUNTS` (`census.ts`) makes sure a kind is found there.
+- Cars and pedestrians follow `public/data/streets.bin`. After a change to ground, bridges or street furniture, run `pipeline/build_streets.py` again, then `pipeline/write_chunks.py`.
+- Things that move and are solid go into `g.world.collision.moving`. Add and remove only your own.
 
 ## Budgets
 
