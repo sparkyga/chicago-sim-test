@@ -218,11 +218,13 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .places small { font-size: 12.5px; color: #4b5a64; white-space: nowrap; }
 
 .menu.studio { background: none; pointer-events: none; }
-.menu.studio .tabs, .pad .menu :focus, .pad .start :focus { outline: 3px solid var(--flag-red); outline-offset: 2px; }
+.pad .menu :focus, .pad .start :focus { outline: 3px solid var(--flag-red); outline-offset: 2px; }
 .pad .menu canvas:focus { outline-offset: -3px; }
+/* Chromium can leave out the strip of the picture that lies as low as the tabs are high. Not when they are their own layer. */
+.menu.studio .tabs { opacity: .999; }
 /* Where A drops the pin. */
 .pad .mapview:has(canvas:focus)::after { content: ''; position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px; pointer-events: none; background: linear-gradient(var(--ink) 0 0) center / 2px 100% no-repeat, linear-gradient(var(--ink) 0 0) center / 100% 2px no-repeat; }
-.menu.studio .panel { pointer-events: auto; }
+.menu.studio .tabs, .menu.studio .panel { pointer-events: auto; }
 .pane.look { padding: 0; overflow: hidden; }
 .panel { position: absolute; right: 0; top: 0; bottom: 0; width: min(410px, 100%); background: var(--paper); }
 .scroll { height: 100%; overflow: auto; padding: 20px 24px 28px; }

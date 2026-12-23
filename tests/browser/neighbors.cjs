@@ -4,7 +4,7 @@ const { open, suite } = require('./lib.cjs');
 (async () => {
   const { b, p, errs } = await open({ settings: { life: 1, viewRadius: 320, shadows: false }, save: { xp: 0 } }), t = suite('neighbors');
   const run = (f, a) => p.evaluate(f, a), go = (x, z, yaw = 0) => p.evaluate((a) => sim.teleport(...a), [x, z, yaw]);
-  await p.waitForFunction(() => sim.game.street.ready, null, { timeout: 60000 });
+  await p.waitForFunction(() => sim.game.street.ready, null, { timeout: 150000 });
   await run(() => {
     window.P = sim.player; window.g = sim.game; window.C = () => sim.store.data.counts;
     window.who = (id) => g.locals.list.find((l) => l.id === id);

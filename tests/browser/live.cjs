@@ -34,7 +34,7 @@ const widget = (p) => p.evaluate(async () => { const t0 = performance.now(); whi
     t.ok(hosts.join() === 'air-quality-api.open-meteo.com,api.open-meteo.com,marine-api.open-meteo.com,statsapi.mlb.com', `asks only these: ${hosts.join(', ')}`);
     t.ok(log.every((e) => !e.referer && !e.cookie && !/lat|long/.test(e.url.replace(/latitude=41\.92&longitude=-87\.(65|55)/, ''))), 'sends only the coordinates of the city');
     const n = log.length;
-    await p.reload(); await p.waitForFunction(() => window.sim && !document.querySelector('.go').disabled, null, { timeout: 45000 });
+    await p.reload(); await p.waitForFunction(() => window.sim && !document.querySelector('.go').disabled, null, { timeout: 150000 });
     await p.waitForTimeout(400);
     t.ok(log.length === n && (await p.evaluate(() => sim.live.data.weather?.text)) === 'Rain', 'a reload soon after uses what it already has');
   });

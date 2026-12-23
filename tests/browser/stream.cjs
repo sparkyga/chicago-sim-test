@@ -17,7 +17,7 @@ const { open, suite } = require('./lib.cjs');
       maxC = Math.max(maxC, W.chunks.size);
     }
     await sim.teleport(-2275, -3700, 0); sim.draw();
-    return { maxC, waits, g0, g1, g2: sim.stage.renderer.info.memory.geometries, errors: W.stats.errors, solids: W.collision.count, sum: [...W.chunks.values()].reduce((s, c) => s + c.solids.prisms.length + c.solids.segs.length + c.solids.posts.length, 0) };
+    return { maxC, waits, g0, g1, g2: sim.stage.renderer.info.memory.geometries, errors: W.stats.errors, solids: W.collision.count - sim.game.locals.bodies.size /* people one can talk to */, sum: [...W.chunks.values()].reduce((s, c) => s + c.solids.prisms.length + c.solids.segs.length + c.solids.posts.length, 0) };
   });
   t.ok(st.maxC < 50 && st.errors === 0, `5.7 km crossing: at most ${st.maxC} chunks loaded, ${st.errors} errors, waited ${st.waits} times`);
   t.ok(st.g2 < 420, `geometries on the GPU stay bounded (${st.g1} then ${st.g2})`);

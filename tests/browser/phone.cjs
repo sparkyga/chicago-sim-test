@@ -6,7 +6,7 @@ const { devices } = require('playwright');
   const t = suite('phone'), all = [];
   for (const [side, name] of [['upright', 'iPhone 14 Pro'], ['sideways', 'iPhone 14 Pro landscape']]) {
     const { defaultBrowserType, ...device } = devices[name];
-    const { b, p, errs, ctx } = await open({ device: { ...device, deviceScaleFactor: 1 }, start: false, settings: { viewRadius: 320, renderScale: 0.6, shadows: false }, save: { xp: 400 } });
+    const { b, p, errs, ctx } = await open({ device: { ...device, deviceScaleFactor: 1 }, start: false, settings: { viewRadius: 320, renderScale: 0.6, shadows: false }, save: { xp: 90 } });
     const cdp = await ctx.newCDPSession(p), W = p.viewportSize().width, H = p.viewportSize().height, on = new Map();
     const send = (type) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [...on.entries()].map(([id, [x, y]]) => ({ id, x, y })) });
     const down = async (id, x, y) => { on.set(id, [x, y]); await send('touchStart'); }, move = async (id, x, y) => { on.set(id, [x, y]); await send('touchMove'); }, up = async (id) => { on.delete(id); await send('touchEnd'); };
@@ -30,7 +30,7 @@ const { devices } = require('playwright');
 
     await look('start');
     await tap('.go');
-    let r = await run(() => { sim.advance(0.4); return { active: sim.input.active, touch: document.body.classList.contains('is-touch'), task: document.querySelector('.ttext').textContent, kbd: [...document.querySelectorAll('.hud kbd')].some((e) => e.offsetParent) }; });
+    let r = await run(() => { sim.advance(0.4); sim.store.data.xp = 400; /* only now, or it would not be a first visit */ return { active: sim.input.active, touch: document.body.classList.contains('is-touch'), task: document.querySelector('.ttext').textContent, kbd: [...document.querySelectorAll('.hud kbd')].some((e) => e.offsetParent) }; });
     t.ok(r.active && r.touch && /Drag/.test(r.task) && !r.kbd, `${side}: a tap starts it, with touch wording and no key names ("${r.task}")`);
     await look('tutorial');
     await tap('.pips small'); await adv(0.2);

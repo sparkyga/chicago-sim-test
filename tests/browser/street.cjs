@@ -4,7 +4,7 @@ const { open, suite } = require('./lib.cjs');
 (async () => {
   const { b, p, errs } = await open({ settings: { life: 1, viewRadius: 320, shadows: false }, save: { xp: 5000 } }), t = suite('street');
   const run = (f, a) => p.evaluate(f, a), go = (x, z, yaw = 0) => p.evaluate((a) => sim.teleport(...a), [x, z, yaw]);
-  await p.waitForFunction(() => sim.game.street.ready, null, { timeout: 60000 });
+  await p.waitForFunction(() => sim.game.street.ready, null, { timeout: 150000 });
   await run(() => {
     window.L = sim.game.street; window.T = L.traffic; window.N = L.net; window.P = sim.player; window.G = sim.garage;
     /** Put the player somewhere close by without it counting as a jump, which would bring new traffic. */

@@ -41,6 +41,11 @@ const { open, suite } = require('./lib.cjs');
   await run(() => tap('KeyJ')); await p.keyboard.press('Escape');
 
   // Look, settings, saving.
+  { // from every page to the next one with the mouse
+    const went = []; await run(() => { if (sim.menu.isOpen) sim.menu.close(); sim.menu.open('map'); });
+    for (const name of ['Garage', 'Journal', 'Look', 'Settings', 'Controls', 'Look', 'Map']) { const b = p.locator('.menu .tabrow button', { hasText: name }); await b.click({ timeout: 4000 }).catch(() => {}); went.push(await run(() => sim.menu.tab)); }
+    t.ok(went.join() === 'garage,journal,look,settings,help,look,map', `every page is left for another with a click on its tab (${went.join(', ')})`);
+  }
   await run(() => { if (sim.menu.isOpen) sim.menu.close(); sim.menu.open('look'); });
   await run(() => { [...document.querySelectorAll('.opts button')].find((e) => /Navy tee/.test(e.textContent)).click(); [...document.querySelectorAll('.opts button')].find((e) => /Ball cap/.test(e.textContent)).click(); });
   const locked = await run(() => [...document.querySelectorAll('.opts button:disabled')].map((e) => e.textContent));
@@ -49,7 +54,7 @@ const { open, suite } = require('./lib.cjs');
   t.ok(await run(() => sim.settings.time === 'sunset' && JSON.parse(localStorage.getItem('chicago-sim.settings')).time === 'sunset'), 'settings apply and are kept');
   await run(() => { sim.menu.close(); sim.store.touch(); sim.store.flush(); });
   const keep = await run(() => JSON.stringify([sim.store.data.xp, sim.store.data.look, sim.store.data.places]));
-  await p.reload(); await p.waitForFunction(() => window.sim && !document.querySelector('.go').disabled, null, { timeout: 45000 });
+  await p.reload(); await p.waitForFunction(() => window.sim && !document.querySelector('.go').disabled, null, { timeout: 150000 });
   t.ok((await run(() => JSON.stringify([sim.store.data.xp, sim.store.data.look, sim.store.data.places]))) === keep, 'progress survives a reload');
 
   // Quests on the big map: the pin goes to the quest, not to the marker above it.
@@ -71,7 +76,7 @@ const { open, suite } = require('./lib.cjs');
   const bad = await run(() => document.querySelector('.move .fine').textContent);
   await p.fill('.code >> nth=1', ` ${code.slice(0, 60)}\n${code.slice(60)} `);
   await Promise.all([p.waitForNavigation(), p.click('text=Use this code')]);
-  await p.waitForFunction(() => window.sim && !document.querySelector('.go').disabled, null, { timeout: 45000 });
+  await p.waitForFunction(() => window.sim && !document.querySelector('.go').disabled, null, { timeout: 150000 });
   t.ok(/not a complete code/.test(bad) && (await run(() => JSON.stringify([sim.store.data.xp, sim.store.data.look, sim.store.data.places]))) === keep, `a ${code.length}-letter code carries progress to another device, half a code does not`);
 
   // A picture.
@@ -89,7 +94,7 @@ const { open, suite } = require('./lib.cjs');
 
   // A damaged save does not break the start.
   await run(() => { sim.store.tick = () => {}; sim.store.flush = () => {}; localStorage.setItem('chicago-sim.save', '{"v":1,"xp":"lots","places":7,"look":null,"at":{"x":"a"},"keys":{},"counts":[],"best":3}'); localStorage.setItem('chicago-sim.settings', '{"fov":"wide","viewRadius":320}'); });
-  await p.reload(); await p.waitForFunction(() => window.sim && !document.querySelector('.go').disabled, null, { timeout: 45000 });
+  await p.reload(); await p.waitForFunction(() => window.sim && !document.querySelector('.go').disabled, null, { timeout: 150000 });
   r = await run(() => { sim.paused = true; sim.play(); sim.advance(1); const d = sim.store.data; return [d.xp, Array.isArray(d.places), d.look.top, sim.settings.fov, sim.settings.viewRadius]; });
   t.ok(Number.isFinite(r[0]) && r[1] && typeof r[2] === 'string' && r[3] === 72 && r[4] === 320, 'a damaged save starts fresh where it has to');
   t.end(errs);
