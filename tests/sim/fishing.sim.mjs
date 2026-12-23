@@ -1,0 +1,83 @@
+// Fishing: whoever walks up to the water gets the offer, nobody gets it where they should not, and no key at the
+// wrong moment breaks anything or leaves anything behind.
+import { boot, dice, pause, suite } from './boot.mjs';
+
+const t = suite('fishing'), s = await boot({ radius: 260, save: { hoods: ['The lakefront', 'Lake Michigan'] } }), { game, player: P, world: W, input } = s;
+const F = game.fishing, A = () => F.angler, L = () => s.store.data.fish, rnd = dice(5), label = () => game.prompts.current?.label ?? '';
+const release = () => { for (const k of ['Space', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft']) input.set(k, false); };
+
+/** Walk straight on until water is two steps ahead, stop there and wait. */
+async function toWater(x, z, yaw, max = 60) {
+  await s.put(x, z, yaw);
+  if (W.surface(x, z).water || W.collision.blocked(x, z, P.y + 0.3, P.y + 1.7)) return false;
+  input.set('KeyW', true);
+  let near = false;
+  for (let i = 0; i < max * 10 && !near; i++) { s.run(0.1); if (i % 10 === 0) await pause(); near = P.swimming || W.surface(P.x - Math.sin(yaw) * 2, P.z - Math.cos(yaw) * 2).water; if (i > 20 && Math.hypot(P.vx, P.vz) < 0.1) break; }
+  release();
+  s.run(2.4);
+  return near && !P.swimming;
+}
+
+// --------------------------------------------------------------- where one can fish --
+const E = -Math.PI / 2;
+for (const [name, want, yaw, x0, z0, x1, z1] of [
+  ['North Avenue Beach', 'lake', E, 1800, 60, 1880, 620], ['the lakefront north of Fullerton', 'lake', E, 1560, -900, 1700, -640], ['Oak Street Beach', 'lake', E, 2100, 1500, 2160, 2000],
+  ['the South Lagoon', 'lagoon', E, 1600, -40, 1650, 260], ['Diversey Harbor', 'harbor', E, 1262, -1120, 1274, -930], ['South Pond', 'pond', E, 1385, 290, 1398, 350], ['North Pond', 'pond', -E, 1165, -860, 1235, -720],
+]) {
+  let walks = 0, offers = 0, right = 0;
+  const missed = [];
+  for (let i = 0; i < 40 && walks < 7; i++) {
+    const a = yaw + (rnd() - 0.5) * 0.9;
+    if (!(await toWater(x0 + (x1 - x0) * rnd(), z0 + (z1 - z0) * rnd(), a))) continue;
+    walks++;
+    if (label() !== 'Fish here') { missed.push(`${P.x.toFixed(0)}, ${P.z.toFixed(0)} facing ${a.toFixed(2)}: ${label() || 'nothing'}`); continue; }
+    offers++;
+    s.tap('KeyE'); s.run(0.3);
+    if (F.water === want && game.act.note.includes(want) && F.span) right++; else missed.push(`${P.x.toFixed(0)}, ${P.z.toFixed(0)} is ${F.water}, says ${game.act.note}`);
+    if (A()) s.tap('KeyE');
+  }
+  t.ok(walks > 5 && offers >= walks - 1 && right === offers, `${name}: ${offers} of ${walks} walks to the water end with an offer, all of them ${want}${missed.length ? ` (${missed.join('; ')})` : ''}`);
+}
+{
+  const wrong = [];
+  for (const [x, z] of [[1330, -62], [1294, -152], [1318, -492], [1226, -307], [-1700, 1047], [-462, -3128]]) { await s.put(x, z, 0); for (let i = 0; i < 8; i++) { P.yaw = i * 0.785; s.run(1.3); if (/Fish/.test(label())) { wrong.push(`${x}, ${z}`); break; } } }
+  t.ok(!wrong.length, `no fishing in the zoo, at the lily pool, at a fountain or in a street${wrong.length ? `: ${wrong.join('; ')}` : ''}`);
+}
+
+// ----------------------------------------------------------------- a clumsy newcomer --
+const until = (f, m = 30) => { for (let i = 0; i < m * 60 && !f(); i++) s.frame(); }, word = () => F.gauge.word.textContent;
+await s.put(1893, 214, E); L().got = {}; L().casts = L().landed = 0; game.tutorial.begin(); s.run(3);
+const lesson = label(); s.tap('Backspace'); s.run(2.6);
+t.ok(lesson === '' && label() === 'Fish here', 'no offer in the middle of the tutorial, but right after it');
+s.tap('KeyE'); s.run(0.5); P.yaw += Math.PI; s.run(0.4); s.tap('Space'); s.run(0.2);
+t.ok(A().phase === 'ready' && word() === 'Face the water', 'with the back to the water there is no cast, but a word');
+P.yaw -= Math.PI; s.run(0.4); s.tap('Space'); s.run(2); for (let i = 0; i < 9; i++) { s.tap('Space'); s.run(0.25); }
+t.ok(['wait', 'fight', 'back', 'ready'].includes(A().phase) && L().casts >= 1, `a tap casts ${A().dist.toFixed(0)} m, and hammering the key does no harm`);
+s.said.length = 0; for (const k of ['Digit1', 'KeyT', 'KeyT', 'KeyH', 'KeyF', 'KeyR', 'KeyN', 'KeyN', 'KeyP', 'KeyP']) { s.tap(k); s.run(0.3); }
+t.ok(game.act?.title === 'Fishing' && !s.garage.current && s.said.some((q) => /Pack up the rod/.test(q)), 'other keys do not take the rod away, and no bike lands on it');
+if (A().phase === 'wait') { input.set('KeyW', true); s.run(1.4); release(); } else s.tap('KeyE');
+t.ok(!A() && !game.act, 'walking on ends it');
+
+// ------------------------------------------------------------- a cat on the keyboard --
+const keys = ['Space', 'Space', 'Space', 'KeyE', 'KeyV', 'KeyC', 'KeyA', 'KeyD', 'KeyA', 'KeyD', 'KeyW', 'KeyS', 'Digit1', 'Digit2', 'Digit3', 'KeyT', 'KeyX', 'KeyR', 'KeyN', 'KeyF', 'KeyH', 'KeyZ', 'ShiftLeft', 'Backspace'];
+await s.put(1893, 214, E); s.run(1);
+const things = () => [s.stage.scene.children.length, game.avatar.root.children.length].join(), before = things(), casts = L().casts, odd = new Set();
+let times = 0;
+for (let i = 0; i < 24; i++) {
+  const [x, z, yaw] = [[1893, 214, E], [1279, -1061, -1.19], [1409.5, 330, E], [1652.8, 117.8, -1.4], [-560, 1012.5, 0], [1153.7, -775.6, 1.4]][i % 6], down = new Set();
+  P.autoRun = false; await s.put(x, z, yaw); s.run(2.7);
+  if (label() === 'Fish here') { s.tap('KeyE'); times++; } else odd.add(`${label() || 'nothing'} instead of fishing at ${x}, ${z}`);
+  for (let q = 0; q < 220; q++) {
+    const k = keys[Math.floor(rnd() * keys.length)];
+    if (down.delete(k)) input.set(k, false); else if (down.size < 3) { input.set(k, true); down.add(k); }
+    P.yaw += (rnd() - 0.5) * 0.25; s.run(0.12, null, rnd() < 0.1 ? 0.1 : 1 / 60); if (q % 9 === 0) await pause();
+    if (!!A() !== (game.act?.title === 'Fishing')) odd.add('rod and activity disagree');
+    if (![P.x, P.y, P.z, P.yaw, s.stage.camera.position.x, s.stage.camera.position.y].every(Number.isFinite)) odd.add('not a number');
+    if (A() && !(A().dist >= 0 && A().dist < 47)) odd.add(`a fish ${A().dist} m away`);
+  }
+  for (const k of down) input.set(k, false);
+  game.wheel.close();
+}
+await s.put(1893, 214, E); s.run(1);
+t.ok(times === 24 && L().casts > casts && !odd.size && things() === before && !A(), `ten minutes of random keys at six shores: ${times} times fishing, ${L().casts - casts} casts, nothing left lying about${odd.size ? `, but ${[...odd].join(', ')}` : ''}`);
+t.done();

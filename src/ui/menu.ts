@@ -7,6 +7,7 @@ import { KEYS } from '../game/progress';
 import { QUESTS } from '../game/quests';
 import { VEHICLES } from '../game/vehicles';
 import type { Game } from '../game/game';
+import { fishingPage } from '../landmarks/fishing/page';
 import { button, el, show, text } from './dom';
 import { MapView, type MapBase, type MapModel } from './map';
 
@@ -128,13 +129,14 @@ export class Menu {
         el('div', '',
           el('section', '', el('h3', '', `Neighborhoods, ${g.atlas.hoods.filter((h) => d.hoods.includes(h.name)).length} of ${g.atlas.hoods.length}`), el('div', 'chips', ...hoods)),
           folks.length ? el('section', '', el('h3', '', `Locals, ${L.met} of ${folks.length} met`), el('div', 'chips', ...folks)) : null,
-          el('section', '', el('h3', '', `Places, ${seen} of ${PLACES.length}`), el('div', 'places', ...[...by.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([h, l]) => el('div', '', el('h4', '', h), ...l)))))));
+          el('section', '', el('h3', '', `Places, ${seen} of ${PLACES.length}`), el('div', 'places', ...[...by.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([h, l]) => el('div', '', el('h4', '', h), ...l)))))), fishingPage(g, () => { const y = P.scrollTop; this.journal(); P.scrollTop = y; }));
+    if (g.act?.title === 'Fishing') setTimeout(() => P.querySelector('.fishlog')?.scrollIntoView());
   }
 
   // ------------------------------------------------------------------ look --
   private look() {
     const g = this.game, P = this.panes.get('look')!, L = g.store.data.look;
-    const open = (i: Item) => !i.need || (i.need.hunt ? g.store.data.door : i.need.quest ? g.quests.has(i.need.quest) : (i.need.xp ?? 0) <= g.store.data.xp);
+    const open = (i: Item) => !i.need || (i.need.hunt ? g.store.data.door : i.need.fish ? !!g.store.data.fish.got[i.need.fish] : i.need.quest ? g.quests.has(i.need.quest) : (i.need.xp ?? 0) <= g.store.data.xp);
     const set = (slot: keyof Look, id: string) => { L[slot] = id; g.store.touch(); g.avatar.dress(L); this.look(); };
     const top = P.querySelector('.scroll')?.scrollTop ?? 0;
     const row = ([slot, name, items]: (typeof SLOTS)[number]) => {

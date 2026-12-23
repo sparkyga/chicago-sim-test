@@ -331,7 +331,7 @@ export class Game {
     if (input.hit('KeyV')) { const k = this.cam, c = this.store.data.camera; c[k] = c[k] === 'first' ? 'third' : 'first'; this.store.touch(); }
     if (input.hit('KeyR')) this.unstick();
     if (input.hit('KeyX')) { P.autoRun = !P.autoRun; hud.say(P.autoRun ? 'Auto-walk on. X or S to stop.' : 'Auto-walk off', 2); }
-    if (G.riding && input.hit('KeyE')) { if (!G.walking || !this.prompts.current) input.eat('KeyE'); G.leave(); } // with the jetpack on, the same press also does what the prompt says
+    if (G.riding && !this.act && input.hit('KeyE')) { if (!G.walking || !this.prompts.current) input.eat('KeyE'); G.leave(); } // with the jetpack on, the same press also does what the prompt says
 
     if (this.act) { this.act.update(dt); audio.loop('wind', 0, 1); } else {
       G.update(dt, input, this.prompts, Math.hypot(...this.stage.conditions.wind));

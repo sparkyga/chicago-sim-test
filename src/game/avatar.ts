@@ -5,6 +5,7 @@ import { decalMaterial } from '../render/materials';
 import { Shape } from '../world/build/shape';
 import { DISPLAY, drawFlag, paint, PROP, star } from './art';
 import { BOTTOMS, GLASSES, HAIR_COLOR, HATS, pick, SKIN, TOPS, type Item } from './looks';
+import { fishArt, trim } from '../landmarks/fishing/clothes';
 
 type V = [number, number, number];
 /** Where the joints should be, in the avatar's frame: +x forward, +y up, +z right.
@@ -37,7 +38,7 @@ export class Avatar {
     for (const p of Object.values(this.parts)) { this.root.remove(p); p.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); }
     this.parts = {};
     const skin = pick(SKIN, look.skin).color, top = pick(TOPS, look.top), low = pick(BOTTOMS, look.bottom), hair = pick(HAIR_COLOR, look.hairColor).color, long = top.sleeves === 'long', bare = look.bottom === 'shorts' || look.bottom === 'skirt';
-    const add = (name: string, f: (S: Shape) => void) => { const S = new Shape(), g = new THREE.Group(); f(S); const m = new THREE.Mesh(geometry(S.done()), PROP); m.castShadow = m.receiveShadow = true; g.add(m); this.root.add(g); this.parts[name] = g; return g; };
+    const add = (name: string, f: (S: Shape) => void) => { const S = new Shape(), g = new THREE.Group(); f(S); trim(name, S, look); const m = new THREE.Mesh(geometry(S.done()), PROP); m.castShadow = m.receiveShadow = true; g.add(m); this.root.add(g); this.parts[name] = g; return g; };
     for (const k of ['R', 'L']) {
       const s = k === 'R' ? 1 : -1;
       add('thigh' + k, (S) => { if (bare) { S.tube([[0, 0.02, 0], [0, -THIGH, 0]], [0.075, 0.052], 9, skin); S.tube([[0, 0, 0], [0, -0.27, 0]], [0.082, 0.084], 10, low.color); } else S.tube([[0, 0, 0], [0, -0.2, 0], [0, -THIGH, 0]], [0.082, 0.077, 0.062], 10, low.color); S.ball(0, 0, 0, 0.079, 0.079, 0.079, 10, low.color); S.ball(0, -THIGH, 0, 0.056, 0.056, 0.056, 8, bare ? skin : low.color); });
@@ -57,7 +58,7 @@ export class Avatar {
       if (top.id === 'hoodie') { S.tube([[-0.06, 0.47, 0.09], [-0.1, 0.47, 0], [-0.06, 0.47, -0.09]], [0.05, 0.06, 0.05], 8, 0x8a9094); S.box(0.122, 0.08, 0, 0.02, 0.12, 0.2, 0x8d9397); }
       if (top.id === 'parka') { S.tube([[0.07, 0.49, 0.09], [-0.09, 0.51, 0.09], [-0.12, 0.51, 0], [-0.09, 0.51, -0.09], [0.07, 0.49, -0.09]], [0.035, 0.045, 0.05, 0.045, 0.035], 7, 0xe9dcc2); S.box(0.146, 0.2, 0, 0.01, 0.42, 0.025, 0x3a3f42); }
     });
-    if (top.art) {
+    if (top.art && look.bottom !== 'waders') { // the bib covers the picture
       const m = new THREE.Mesh(chest(), decalMaterial(shirtArt(top)));
       m.receiveShadow = true;
       body.add(m);
@@ -231,6 +232,7 @@ export function drawArt(c: CanvasRenderingContext2D, art: NonNullable<Item['art'
     case '606': text('THE', h * 0.2, 44, '#f4efdc'); text('606', h * 0.52, 132, '#f4efdc', 900); c.strokeStyle = '#e8b04a'; c.lineWidth = 9; c.beginPath(); c.moveTo(w * 0.1, h * 0.86); c.bezierCurveTo(w * 0.35, h * 0.72, w * 0.6, h * 0.98, w * 0.9, h * 0.82); c.stroke(); break;
     case 'ketchup': c.fillStyle = '#c22a1c'; c.beginPath(); c.moveTo(w * 0.42, h * 0.24); c.lineTo(w * 0.58, h * 0.24); c.lineTo(w * 0.65, h * 0.38); c.lineTo(w * 0.65, h * 0.84); c.lineTo(w * 0.35, h * 0.84); c.lineTo(w * 0.35, h * 0.38); c.fill(); c.fillRect(w * 0.465, h * 0.1, w * 0.07, h * 0.15); c.strokeStyle = '#17252f'; c.lineWidth = 18; c.beginPath(); c.arc(w / 2, h * 0.5, w * 0.36, 0, 7); c.moveTo(w * 0.25, h * 0.25); c.lineTo(w * 0.75, h * 0.75); c.stroke(); break;
     case 'dibs': c.strokeStyle = '#f7f5ee'; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath(); for (const [a, b, d, e] of [[0.3, 0.62, 0.68, 0.62], [0.68, 0.62, 0.8, 0.22], [0.34, 0.62, 0.7, 0.86], [0.64, 0.62, 0.3, 0.86], [0.3, 0.46, 0.7, 0.46]]) { c.moveTo(w * a, h * b); c.lineTo(w * d, h * e); } c.stroke(); c.strokeStyle = '#3f9b5c'; c.lineWidth = 7; c.beginPath(); for (let i = 0; i < 4; i++) { c.moveTo(w * (0.7 + 0.025 * i), h * (0.54 - 0.085 * i)); c.lineTo(w * (0.52 + 0.025 * i), h * (0.54 - 0.085 * i)); } c.stroke(); text('DIBS', h * 0.16, 62, '#17252f', 900); break;
+    case 'goby': case 'golden': fishArt(c, art, w, h, text); break;
     case 'goat': {
       c.fillStyle = '#f7f5ee'; c.beginPath(); c.ellipse(w / 2, h * 0.5, w * 0.15, h * 0.22, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(w * 0.44, h * 0.68); c.lineTo(w * 0.5, h * 0.9); c.lineTo(w * 0.56, h * 0.68); c.fill();
       for (const s of [-1, 1]) { c.beginPath(); c.ellipse(w / 2 + s * w * 0.2, h * 0.42, w * 0.09, h * 0.035, s * 0.35, 0, 7); c.fill(); c.lineWidth = 13; c.strokeStyle = '#d9b36a'; c.beginPath(); c.moveTo(w / 2 + s * w * 0.06, h * 0.32); c.quadraticCurveTo(w / 2 + s * w * 0.1, h * 0.1, w / 2 + s * w * 0.27, h * 0.14); c.stroke(); }

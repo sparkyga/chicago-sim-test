@@ -20,6 +20,8 @@ export const QUESTS: Quest[] = [
   { id: 'rings', name: 'Ring run', what: 'Fly the jetpack through eleven rings over South Pond in under 1:15.', xp: 250, x: 1475.5, z: 270.6 },
   { id: 'sprint', name: 'Lakefront sprint', what: 'Bike the lakefront from Oak Street Beach to the North Avenue beach house in under two minutes.', xp: 250, x: 2190, z: 1888 },
   { id: 'talk', name: 'Small talk', what: 'Talk to ten locals. They have a small speech mark over their heads.', xp: 200 },
+  { id: 'fish1', name: 'First catch', what: 'Stand still at the edge of the lake, a harbor, a pond or the river, and fish.', xp: 50, x: 1281, z: -1055 },
+  { id: 'fish5', name: 'Five of a different kind', what: 'Catch five different kinds of fish. They bite in different water, seasons and hours.', xp: 200 },
   { id: 'hoods', name: 'Every neighborhood', what: 'Set foot in all of them.', xp: 500 },
   { id: 'places', name: 'Seen it all', what: 'Visit every place on the map.', xp: 1000 },
 ];
@@ -37,6 +39,7 @@ export class Quests {
     if (id === 'places') return `${PLACES.filter((p) => d.places.includes(p.id)).length} of ${PLACES.length}`;
     if (id === 'talk') return `${Math.min(10, Object.keys(d.counts).filter((k) => k.startsWith('met:')).length)} of 10`;
     if (id === 'zoo') return `${Math.min(10, d.counts.animals ?? 0)} of 10`;
+    if (id === 'fish5') return `${Math.min(5, Object.keys(d.fish.kinds).length)} of 5`;
     return '';
   }
 

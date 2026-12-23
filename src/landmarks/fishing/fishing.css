@@ -1,0 +1,46 @@
+/* ---- fishing: arc, a few words, the catch ---- */
+.fishing { display: grid; justify-items: center; gap: 2px; text-align: center; }
+.fishing svg { display: none; width: 210px; height: auto; margin-bottom: -10px; }
+.fishing.arc svg { display: block; }
+.fishing:not(.arc) p:empty { display: none; }
+.fishing path { fill: none; stroke-width: 8; }
+.fishing .back { stroke: #17252fb8; stroke-width: 12; }
+.fishing .red { stroke: #ff3b52; opacity: .5; }
+.fishing .bar { stroke: color-mix(in srgb, #ff2f49 calc(var(--k, 0) * 100%), #d8f1ff); }
+.fishing .fish { fill: #f7f5ee; stroke: #17252f; stroke-width: 1.4; }
+.fishing .hot { animation: strain .12s linear infinite alternate; }
+@keyframes strain { from { transform: translateX(-1.5px); } to { transform: translateX(1.5px); } }
+.fishing p { margin: 0; min-height: 1.5em; font-weight: 600; font-size: 15px; text-shadow: 0 1px 3px #17252fee, 0 0 12px #17252fc0; }
+.fishing p.loud { font: 700 27px/1.05 var(--display); }
+.catch { display: grid; grid-template-columns: auto auto; align-items: baseline; justify-content: center; gap: 0 14px; background: #17252fe6; border-radius: 6px; padding: 11px 20px 9px; animation: rise .25s ease-out; }
+.catch b { grid-column: 1 / -1; font: 750 32px/1.05 var(--display); }
+.catch span { grid-column: 1 / -1; font-size: 15px; }
+.catch em { font: 700 15px/1.5 var(--body); color: #ffd98a; }
+.catch i { font: 700 15px/1.5 var(--body); color: var(--flag-blue); }
+.catch i:nth-child(3) { grid-column: 1 / -1; }
+.catch.gold { background: #6b4a05ee; box-shadow: 0 0 0 2px #ffd35a; }
+.fishlog { max-width: 1260px; margin-top: 34px; }
+.fishlog > p { margin: 0 0 12px; }
+.fishlog h4 { margin: 20px 0 8px; }
+.kinds, .rods { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.kinds { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
+.kinds li { display: grid; align-content: start; border: 1.5px solid #17252f26; border-radius: 6px; background: #efece2; padding: 8px 12px 9px; font-size: 14px; line-height: 1.35; color: #42515b; }
+.kinds canvas { display: block; width: 100%; height: auto; margin-bottom: 4px; }
+.kinds b { font: 700 19px/1.15 var(--display); color: var(--ink); }
+.kinds small { font-size: 13px; }
+.kinds .met { background: #fff; border-color: #17252f40; color: var(--ink); }
+.kinds .golden { background: #fff6d8; border-color: #e0a92f; }
+.rods { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+.rods li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 62px; border: 1.5px solid #17252f40; border-radius: 6px; background: #fff; padding: 8px 12px 7px; }
+.rods li > div { display: grid; }
+.rods b { font: 700 19px/1.15 var(--display); }
+.rods span { font-size: 14px; line-height: 1.35; color: #42515b; }
+.rods em { font: 700 14px/1 var(--body); color: var(--sign); white-space: nowrap; }
+.rods .now { border-color: var(--sign); box-shadow: 0 0 0 1px var(--sign); }
+.rods .shut { background: #efece2; border-color: #17252f26; }
+.rods .plain { white-space: nowrap; }
+@media (max-width: 620px) { .kinds { grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 8px; } .kinds li { padding: 6px 10px 8px; }
+  .fishing svg { width: 168px; } .catch b { font-size: 26px; } .catch { padding: 9px 14px 7px; } }
+/* On an upright phone the middle of the screen is where the angler stands: lower, just above the round buttons. */
+@media (orientation: portrait) { .is-touch .fishing { transform: translateY(72px); } }
+@media (prefers-reduced-motion: reduce) { .fishing .hot, .catch { animation: none; } }
