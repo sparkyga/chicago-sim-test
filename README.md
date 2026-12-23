@@ -17,17 +17,53 @@ npm start
 ```
 
 Your browser opens at http://localhost:5173. The map data is already in `public/data`.
+Use a current Chrome, Edge, Firefox or Safari.
+
+## Play it on a phone
+
+The phone has to be on the same Wi-Fi as the computer.
+
+```bash
+npm run phone
+```
+
+This builds the sim, serves it on your home network and prints a QR code. Scan it with the
+phone's camera. It stops when you press Ctrl+C. Nothing is put on the internet.
+
+- If the computer asks whether Node may use the network, allow it for private networks.
+- iPhones need iOS 16.4 or newer.
+- "Add to Home Screen" in the phone's browser menu gives it an icon and more room.
+- The phone keeps its own progress. Settings, "Move to another device" turns progress into a
+  code you can send yourself.
 
 ## Controls
 
 | Key | Action |
 | --- | --- |
-| W A S D | Walk |
-| Mouse | Look. Arrow left and right also turn |
-| Shift | Run |
-| Space | Jump |
-| F3 or ` | Position and chunk readout |
-| Esc | Release the mouse |
+| W A S D | Walk, ride, steer |
+| Mouse | Look |
+| Shift | Run, or go faster |
+| Space | Jump, brake, or climb |
+| E | Use what is in front of you, get on or off |
+| 1, 2, 3 | Bike, jetpack, boat |
+| G | All vehicles |
+| M | Map: search, teleport, set a waypoint |
+| J | Journal: quests, places, records |
+| L | Change your look |
+| T | Gestures: hold it and push the mouse, or tap it |
+| V | First or third person |
+| N | Daylight on or off |
+| O | Settings |
+| H, F | Horn, light |
+| X | Walk by itself |
+| Z | Zoom in |
+| R | Get unstuck |
+| K, P | Take a picture, hide the interface |
+| C | Come down when flying |
+| Esc | Menu with all controls |
+
+A gamepad works too. On a phone, the left thumb walks, the right side looks around, and
+buttons appear for whatever you can do at the moment.
 
 ## Tests
 
@@ -35,7 +71,7 @@ Your browser opens at http://localhost:5173. The map data is already in `public/
 npm test
 ```
 
-This checks the map data. The browser tests need Playwright:
+This checks the map data. The browser tests need Playwright with Chromium:
 
 ```bash
 npm run test:browser
@@ -50,12 +86,25 @@ free disk, and about 10 minutes. It downloads roughly 3 GB into `data/raw`.
 pipeline/build.sh
 ```
 
+## Add to it
+
+[docs/building.md](docs/building.md) explains how places, people, quests and games are made.
+
 ## What is wrong or approximate
 
 See [LOG.md](LOG.md).
 
+## Privacy
+
+Progress and settings stay in your browser. While it runs, the sim asks four public services
+for Chicago's weather, air quality, waves and Cubs scores. It sends them only the city's
+coordinates.
+
 ## Data sources
 
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, ODbL 1.0
-- Building footprints: City of Chicago Data Portal
+- Building footprints and neighborhoods: City of Chicago Data Portal
 - Elevation and LiDAR: U.S. Geological Survey 3D Elevation Program, Cook County 2017
+- Weather, air quality and waves: [Open-Meteo.com](https://open-meteo.com), CC BY 4.0, with the
+  National Weather Service as a fallback
+- Scores: MLB Stats API
