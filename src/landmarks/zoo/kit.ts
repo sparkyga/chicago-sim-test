@@ -89,36 +89,25 @@ export class Kit {
     return this;
   }
 
-  /** The drawn ground of the surroundings, triangle by triangle: nine world numbers each. */
-  private soil: number[] | null = null;
-  private ground() {
-    if (this.soil) return this.soil;
-    const out: number[] = (this.soil = []), R = 95;
-    for (const c of this.g.world.chunks.values()) {
-      if (c.x0 > this.x0 + R || c.x0 + 256 < this.x0 - R || c.z0 > this.z0 + R || c.z0 + 256 < this.z0 - R) continue;
-      const m = c.group.children.find((o) => o instanceof THREE.Mesh && o.geometry.getAttribute('cls') && o.geometry.getAttribute('normal')) as THREE.Mesh | undefined;
-      if (!m) continue;
-      const p = m.geometry.getAttribute('position').array, n = m.geometry.getAttribute('normal').array, I = m.geometry.index!.array, ox = c.x0, oz = c.z0;
-      for (let i = 0; i < I.length; i += 3) {
-        const a = I[i] * 3, b = I[i + 1] * 3, d = I[i + 2] * 3, x = p[a] + ox, z = p[a + 2] + oz;
-        if (Math.abs(x - this.x0) > R || Math.abs(z - this.z0) > R || n[I[i] * 4 + 1] < 60) continue;
-        out.push(x, p[a + 1], z, p[b] + ox, p[b + 1], p[b + 2] + oz, p[d] + ox, p[d + 1], p[d + 2] + oz);
-      }
-    }
-    return out;
-  }
-
   /** Something painted on the ground: the outline is cut along the drawn triangles, so it lies on them exactly. */
   decal(ring: P2[], color: number, code = 0, lift = 0.025) {
-    const G = this.ground(), X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), x0 = Math.min(...X), x1 = Math.max(...X), z0 = Math.min(...Z), z1 = Math.max(...Z);
-    for (let i = 0; i < G.length; i += 9) {
-      const ax = G[i], ay = G[i + 1], az = G[i + 2], bx = G[i + 3], by = G[i + 4], bz = G[i + 5], cx = G[i + 6], cy = G[i + 7], cz = G[i + 8];
-      if (Math.min(ax, bx, cx) > x1 || Math.max(ax, bx, cx) < x0 || Math.min(az, bz, cz) > z1 || Math.max(az, bz, cz) < z0) continue;
-      const D = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
-      if (Math.abs(D) < 1e-6) continue;
-      let P = ring;
-      for (const [px, pz, qx, qz] of [[ax, az, bx, bz], [bx, bz, cx, cz], [cx, cz, ax, az]]) { const s = Math.sign(D); P = clip(P, (x, z) => ((qx - px) * (z - pz) - (qz - pz) * (x - px)) * s); if (P.length < 3) break; }
-      if (P.length > 2) this.sheet(P, (x, z) => { const u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / D, v = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / D; return u * ay + v * by + (1 - u - v) * cy + lift; }, color, code);
+    const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), x0 = Math.min(...X), x1 = Math.max(...X), z0 = Math.min(...Z), z1 = Math.max(...Z);
+    for (const c of this.g.world.chunks.values()) {
+      if (c.x0 > x1 || c.x0 + 256 < x0 || c.z0 > z1 || c.z0 + 256 < z0) continue;
+      const s = soil(c);
+      if (!s) continue;
+      const { p, I, cells } = s, seen = new Set<number>(), at = (v: number) => Math.min(CELLS - 1, Math.max(0, Math.floor(v / CELL)));
+      for (let u = at(x0 - c.x0); u <= at(x1 - c.x0); u++) for (let v = at(z0 - c.z0); v <= at(z1 - c.z0); v++) for (const i of cells[v * CELLS + u] ?? []) {
+        if (seen.has(i)) continue;
+        seen.add(i);
+        const A = I[i] * 3, B = I[i + 1] * 3, E = I[i + 2] * 3, ax = p[A] + c.x0, ay = p[A + 1], az = p[A + 2] + c.z0, bx = p[B] + c.x0, by = p[B + 1], bz = p[B + 2] + c.z0, cx = p[E] + c.x0, cy = p[E + 1], cz = p[E + 2] + c.z0;
+        if (Math.min(ax, bx, cx) > x1 || Math.max(ax, bx, cx) < x0 || Math.min(az, bz, cz) > z1 || Math.max(az, bz, cz) < z0) continue;
+        const D = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
+        if (Math.abs(D) < 1e-6) continue;
+        let P = ring;
+        for (const [px, pz, qx, qz] of [[ax, az, bx, bz], [bx, bz, cx, cz], [cx, cz, ax, az]]) { const s = Math.sign(D); P = clip(P, (x, z) => ((qx - px) * (z - pz) - (qz - pz) * (x - px)) * s); if (P.length < 3) break; }
+        if (P.length > 2) this.sheet(P, (x, z) => { const f = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / D, h = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / D; return f * ay + h * by + (1 - f - h) * cy + lift; }, color, code);
+      }
     }
     return this;
   }
@@ -348,6 +337,25 @@ export class Kit {
     if (extra.length) { const W = new THREE.Group(); W.position.set(-this.x0, 0, -this.z0); W.add(...extra); G.add(W); }
     return G;
   }
+}
+/** Triangles of a map chunk's drawn ground by square, so that a patch need not look at all of them. Kept with the chunk. */
+const CELL = 8, CELLS = 32;
+interface Soil { p: ArrayLike<number>; I: ArrayLike<number>; cells: number[][] }
+const soils = new WeakMap<object, Soil | null>();
+function soil(c: { group: THREE.Object3D }): Soil | null {
+  const had = soils.get(c);
+  if (had !== undefined) return had;
+  const m = c.group.children.find((o) => o instanceof THREE.Mesh && o.geometry.getAttribute('cls') && o.geometry.getAttribute('normal')) as THREE.Mesh | undefined;
+  if (!m) { soils.set(c, null); return null; }
+  const p = m.geometry.getAttribute('position').array, n = m.geometry.getAttribute('normal').array, I = m.geometry.index!.array, cells: number[][] = [], at = (v: number) => Math.min(CELLS - 1, Math.max(0, Math.floor(v / CELL)));
+  for (let i = 0; i < I.length; i += 3) {
+    if (n[I[i] * 4 + 1] < 60) continue; // kerbs and banks
+    const a = I[i] * 3, b = I[i + 1] * 3, d = I[i + 2] * 3, u0 = at(Math.min(p[a], p[b], p[d])), u1 = at(Math.max(p[a], p[b], p[d])), v0 = at(Math.min(p[a + 2], p[b + 2], p[d + 2])), v1 = at(Math.max(p[a + 2], p[b + 2], p[d + 2]));
+    for (let u = u0; u <= u1; u++) for (let v = v0; v <= v1; v++) (cells[v * CELLS + u] ??= []).push(i);
+  }
+  const s = { p, I, cells };
+  soils.set(c, s);
+  return s;
 }
 const shadeOf = (c: number) => [16, 8, 0].reduce((o, s) => o | (Math.round(((c >> s) & 255) * 0.8) << s), 0);
 /** The part of an outline where f is not negative. */
