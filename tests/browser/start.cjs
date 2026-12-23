@@ -6,6 +6,7 @@ const { open, suite } = require('./lib.cjs');
   const press = async (k, s) => { await p.keyboard.down(k); await adv(s); await p.keyboard.up(k); await adv(0.05); };
   t.ok(await p.evaluate(() => document.querySelector('.go').textContent === 'Start' && !document.querySelector('.start').hidden && document.querySelector('.hud').hidden), 'the start card waits for a click');
   t.ok(await p.evaluate(() => document.querySelectorAll('.card button').length >= 1 && [...document.querySelectorAll('.card button')].filter((e) => !e.hidden).length === 1), 'one button on a first visit');
+  t.ok(await p.evaluate(() => sim.stage.air.flash === 0), 'no lightning while the page loads');
   await p.click('.go'); await adv(0.3);
   const at = async (re) => re.test((await task()) ?? '');
   /** Hold a key until the tutorial moves on. */

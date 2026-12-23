@@ -372,10 +372,14 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 
 @media (orientation: portrait) {
   .is-touch .mid { bottom: calc(226px + env(safe-area-inset-bottom)); width: calc(100vw - 28px); }
+  .is-touch .hud:has(.pads > :nth-child(5)) .mid { bottom: calc(266px + env(safe-area-inset-bottom)); } /* three rows of buttons */
   .is-touch .tl { max-width: calc(100vw - 180px); }
-  .is-touch .sign { max-width: calc(100vw - 236px); }
+  .is-touch .sign { max-width: calc(100vw - 236px); font-size: 14.5px; }
+  .is-touch .sign b { white-space: normal; text-wrap: balance; }
+  .is-touch .sign span { display: none; }
+  .is-touch .live:not(.open) { flex-direction: column; align-items: flex-end; gap: 0; } /* the temperature under the time leaves room for the sign */
   .is-touch .hud:has(.ride:not([hidden])) .gains { margin-top: 62px; } /* XP lines go below the panel of a game or a vehicle */
-  .is-touch .topkeys { flex-direction: column; }
+  .is-touch .topkeys { flex-direction: column; top: calc(var(--edge) + 66px + env(safe-area-inset-top)); }
   .is-touch .br { right: auto; left: calc(var(--edge) + env(safe-area-inset-left)); top: calc(var(--edge) + 150px + env(safe-area-inset-top)); justify-items: start; }
   /* Between the XP card and the buttons, and growing upward, away from the messages below it. */
   .is-touch .arrive { top: auto; bottom: calc(388px + env(safe-area-inset-bottom)); left: 54%; width: calc(100vw - 172px); }
@@ -387,6 +391,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 }
 /* One thing at a time on a small screen. */
 .is-touch .hud:has(.live.open) :is(.topkeys, .br) { visibility: hidden; }
+@media (orientation: portrait) { .is-touch .hud:has(.live.open) .tl { visibility: hidden; } }
 .is-touch .hud:has(.wheel:not([hidden])) :is(.corner, .mid, .arrive, .stick, .pads, .topkeys, .dot) { visibility: hidden; }
 .is-touch .hud:has(.ask:not([hidden])) :is(.pads, .topkeys) { visibility: hidden; }
 .hud:has(.ask:not([hidden])) .arrive { visibility: hidden; }

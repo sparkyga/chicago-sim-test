@@ -60,14 +60,15 @@ export class Touch {
 
   /** Round buttons for what can be done right now, the most used one nearest the thumb.
    *  A button that stays keeps its element, so a finger holding it does not lose it. */
-  keys(list: Key[], canRun: boolean) {
+  keys(list: Key[], run: string) {
     // A menu or a locked phone lets go of all keys. Run stays on until it is tapped again.
     if (this.run && !this.input.held('ShiftLeft')) this.input.set('ShiftLeft', true);
-    const id = list.map((k) => k.code + k.label).join() + canRun;
+    const id = list.map((k) => k.code + k.label).join() + run;
     if (id === this.line) return;
     this.line = id;
     const want: [string, string][] = list.map((k) => [k.code, k.label]);
-    if (canRun) want.splice(1, 0, ['run', 'Run']);
+    // Getting off is never the big button while something is moving.
+    if (run) want.splice(want[0]?.[0] === 'KeyE' ? 0 : 1, 0, ['run', run]);
     for (const [c, b] of this.made) if (!want.some(([w]) => w === c)) { b.dispatchEvent(new Event('drop')); b.remove(); this.made.delete(c); }
     want.forEach(([code, label], i) => {
       let b = this.made.get(code);
@@ -76,7 +77,7 @@ export class Touch {
       b.classList.toggle('big', i === 0);
       if (this.pads.children[i] !== b) this.pads.insertBefore(b, this.pads.children[i] ?? null);
     });
-    if (!canRun && this.run) this.sprint(false);
+    if (!run && this.run) this.sprint(false);
   }
 
   private make(code: string) {

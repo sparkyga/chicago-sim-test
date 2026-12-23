@@ -137,7 +137,7 @@ async function boot() {
     const loop = (t: number) => {
       requestAnimationFrame(loop);
       if (settings.calm && t - last < 31) return;
-      const dt = Math.min(0.1, (t - last) / 1000);
+      const dt = Math.max(0, Math.min(0.1, (t - last) / 1000)); // the first frame can carry a time from before the game was ready
       last = t;
       frames++;
       if (t - fpsAt > 500) { fps = (frames * 1000) / (t - fpsAt); frames = 0; fpsAt = t; if (started && !sim.paused) adapt(); }

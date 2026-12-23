@@ -20,7 +20,7 @@ const CONTROLS: [string, [string[], string][]][] = [
   ['Finding your way', [[['M'], 'Map, search and teleport'], [['J'], 'Journal and quests'], [['L'], 'Change your look'], [['V'], 'First or third person'], [['R'], 'Get unstuck'], [['N'], 'Daylight on or off'], [['K'], 'Take a picture'], [['P'], 'Hide the interface']]],
 ];
 const FINGERS: [string, string[]][] = [
-  ['Moving', ['Left thumb: walk, ride, steer. Put it down anywhere on the left.', 'Right side: drag to look around.', 'Run stays on until you tap it again.']],
+  ['Moving', ['Left thumb: walk, ride, steer. Put it down anywhere on the left.', 'Right side: drag to look around.', 'Run and Faster stay on until you tap them again.']],
   ['Buttons', ['The round buttons are what you can do right now.', 'Tap the box in the middle of the screen to use what is in front of you.', 'Rides has every vehicle. The boat needs water close by.', 'View switches between first and third person.']],
   ['Finding your way', ['Map: tap a spot, then teleport or set a waypoint. Two fingers zoom.', 'Journal: quests, places and neighborhoods.', 'Tap the clock for weather, air and lake.']],
 ];

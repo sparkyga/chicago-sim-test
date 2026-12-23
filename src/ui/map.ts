@@ -211,7 +211,7 @@ export class MapView {
     this.goBtn = button('Teleport here', () => this.sel && this.m.go(this.sel), 'go small');
     this.wayBtn = button('Set waypoint', () => this.way(), 'plain');
     this.card.append(this.title, this.sub, this.blurb, el('div', 'row', this.goBtn, this.wayBtn));
-    this.find.type = 'search'; this.find.placeholder = 'Search a place, a corner or an address'; this.find.spellcheck = false; this.find.autocomplete = 'off';
+    this.find.type = 'search'; this.find.placeholder = 'Search a place or an address'; this.find.spellcheck = false; this.find.autocomplete = 'off';
     this.find.setAttribute('aria-label', 'Search the map');
     this.list.hidden = true;
     const box = el('div', 'find', this.find, this.list), zoom = el('div', 'zoom', button('+', () => this.zoom(1.6), 'plain'), button('−', () => this.zoom(1 / 1.6), 'plain'), button('Me', () => this.center(), 'plain'));

@@ -121,7 +121,8 @@ export class Game {
   private lastAt: [number, number] = [0, 0];
   onVeil: (on: boolean) => void = () => {};
   /** Tells the touch layer which buttons to show. */
-  onKeys: (k: Key[], canRun: boolean) => void = () => {};
+  /** What can be done right now, and what going faster is called, if one can. */
+  onKeys: (k: Key[], run: string) => void = () => {};
   /** Seconds since the mouse last moved the view. */
   private still = 0;
   private faceYaw = 0;
@@ -510,12 +511,12 @@ export class Game {
 
   private status() {
     const { garage: G, player: P, hud, act } = this, v = G.riding && !act ? G.current! : null;
-    if (act) { hud.setRide(act.title || act.keys ? { name: act.title ?? '', note: act.note, keys: act.keys ?? [] } : null); this.onKeys(act.keys ?? [], false); return; }
-    if (!v) { hud.setRide(null); this.onKeys(P.swimming ? [VIEW] : [key('Space', 'Space', 'Jump'), VIEW], !P.swimming); return; }
+    if (act) { hud.setRide(act.title || act.keys ? { name: act.title ?? '', note: act.note, keys: act.keys ?? [] } : null); this.onKeys(act.keys ?? [], ''); return; }
+    if (!v) { hud.setRide(null); this.onKeys(P.swimming ? [VIEW] : [key('Space', 'Space', 'Jump'), VIEW], P.swimming ? '' : 'Run'); return; }
     const d = v.def, air = d.kind === 'air' || d.kind === 'pack', keys: Key[] = [];
     if (air) keys.push(key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down')); else if (d.jump) keys.push(key('Space', 'Space', 'Hop')); else if (d.kind === 'ground') keys.push(key('Space', 'Space', 'Brake'));
     keys.push(key('KeyE', 'E', d.kind === 'pack' ? 'Put away' : 'Get off'), VIEW, key('KeyH', 'H', d.horn === 'bell' ? 'Bell' : d.horn === 'bleat' ? 'Bleat' : 'Horn'));
     hud.setRide({ name: d.name, speed: Math.hypot(P.vx, P.vz) * MPH, altitude: air ? Math.max(0, v.y - this.world.surface(v.x, v.z).y) * FT : null, capped: v.capped, keys });
-    this.onKeys(keys, true);
+    this.onKeys(keys, 'Faster');
   }
 }
