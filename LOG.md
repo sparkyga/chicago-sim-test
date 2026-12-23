@@ -161,7 +161,8 @@ Fishing:
 - Which fish live where follows what is generally known about Illinois waters, partly checked. How common they are, how they
   fight and what they pay is invented.
 - Fishing is probably not allowed at North Pond and South Pond in reality. I did not verify it.
-- The water is opaque, so fish and shadows are flat shapes on its surface.
+- The water is opaque, so fish and shadows are flat shapes on its surface. Shadows are drawn about twice as long as the fish,
+  or nobody would see them.
 
 Small games:
 
