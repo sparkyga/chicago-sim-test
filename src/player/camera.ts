@@ -27,7 +27,7 @@ export class Rig {
     if (Math.abs(this.fy - y) > 1.2) this.fy = y + Math.sign(this.fy - y) * 1.2;
     const cp = Math.cos(pitch), bx = Math.sin(yaw) * cp, by = -Math.sin(pitch), bz = Math.cos(yaw) * cp, fx = x + Math.cos(yaw) * side, fz = z - Math.sin(yaw) * side;
     let far = dist;
-    for (let d = 0.5; d <= dist + 0.3; d += 0.35) if (!this.clear(fx + bx * d, this.fy + by * d, fz + bz * d)) { far = Math.max(0.35, d - 0.55); break; }
+    for (let d = 0.5; d <= dist + 0.3; d += 0.12) if (!this.clear(fx + bx * d, this.fy + by * d, fz + bz * d)) { far = Math.max(0.35, d - 0.55); break; }
     this.dist += (far - this.dist) * (1 - Math.exp(-(far < this.dist ? 40 : 3.5) * dt));
     if (this.dist > far + 0.2) this.dist = far + 0.2;
     this.cam.position.set(fx + bx * this.dist, this.fy + by * this.dist, fz + bz * this.dist);

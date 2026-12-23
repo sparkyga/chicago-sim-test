@@ -34,7 +34,7 @@ export function wrigley(g: Game) {
   const far = lightByTowers(distant().built()).root!, OUTSIDE = ['turf', 'front', 'foul', 'lower', 'upper', 'seats', 'upper seats', 'ring', 'street', 'annex', 'marquee', 'wall', 'bleachers', 'yards', 'boards', 'roof'].map((id) => `wrigley:${id}`);
   far.name = 'wrigley-far'; far.traverse((o) => { o.castShadow = o.receiveShadow = false; });
   unbox(g.world); g.world.root.add(far);
-  g.each.push(() => { far.visible = !OUTSIDE.every((id) => g.sites.live.has(id)); if (far.visible) floodlights(); });
+  g.each.push(() => { far.visible = Math.hypot(g.player.x + 462, g.player.z + 3130) > 260 && !OUTSIDE.every((id) => g.sites.live.has(id)); if (far.visible) floodlights(); });
   // Many small sites, because one is built per frame and none should hold up the picture.
   site('field', () => lightByTowers(fieldFittings().built({ rooms: FLOOD_ROOMS, update: floodlights })));
   site('turf', () => new Kit().built({ extra: [turf()] }));
