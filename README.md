@@ -120,7 +120,8 @@ pipeline/build.sh
 
 ## Add to it
 
-[docs/building.md](docs/building.md) explains how places, people, quests and games are made.
+[docs/building.md](docs/building.md) explains how places, people, quests and games are made, and how to
+film the trailer again.
 
 ## What is wrong or approximate
 
