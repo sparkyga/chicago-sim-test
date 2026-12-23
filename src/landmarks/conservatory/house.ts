@@ -97,9 +97,9 @@ export function planting(g: Game, now: () => Season): Built {
   const seen = (at: string, x: number, z: number, k: string) => {
     if (k.startsWith(at)) return true;
     if (at === 'lobby') return k.startsWith('palm');
-    if (at === 'palm') return z < 1 && (k === 'fernS' ? x > -9 : k === 'orchidS' && x < -1);
+    if (at === 'palm') return z < 1 && (k === 'fernS' ? x > -6.5 : k === 'orchidS' ? x < -1 : k === 'orchidN' && x < -6.5); // down the whole aisle from its door
     if (at === 'show') return k === (x > -2 ? 'fernN' : 'orchidN');
-    if (at === 'yard' && (z > -24 ? k === 'fernS' || k === 'orchidS' : k === 'fernN' || k === 'orchidN')) return true;
+    if (at === 'yard' && (k.startsWith('orchid') || k === (z > -24 ? 'fernS' : 'fernN'))) return true;
     return z > -17 ? k === 'palmN' : z < -30 && k === (at === 'orchid' ? 'showW' : 'showE');
   };
   let shown: Season | null = null;
