@@ -151,7 +151,7 @@ export function lathrop(k: Kit) {
     const L = b - a, p = k.at(-2405.6, (a + b) / 2), D = p.draw, n = Math.round(L / 2.9);
     for (let i = 1; i < n; i++) { const z = -L / 2 + (L * i) / n, y = p.under(0, z); p.column(0, z, y - 0.1, 3.1, 0.2, 0xe2dccb, M.CONCRETE); D.box(0, y + 0.1, z, 0.56, 0.36, 0.56, 0xcfc8b4, 0, 'b'); D.box(0, 2.98, z, 0.52, 0.2, 0.52, 0xcfc8b4); }
     for (const s of [1, -1]) p.box(0, 1.6, s * (L / 2 - 0.4), 0.9, 4, 0.8, 0x9b5b48, M.BRICK, 'b');
-    p.box(0, 3.3, 0, 0.8, 0.44, L, 0xe2dccb, M.CONCRETE); D.box(0, 3.63, 0, 1.1, 0.2, L + 0.2, 0xcfc8b4);
+    p.box(0, 3.3, 0, 0.8, 0.44, L - 0.06, 0xe2dccb, M.CONCRETE); D.box(0, 3.63, 0, 1.1, 0.2, L + 0.2, 0xcfc8b4);
     for (const f of [0, Math.PI]) p.board(6, 0.34, (c, W, H) => { box(c, 0, 0, W, H, '#e2dccb'); write(c, 'LATHROP HOMES', W / 2, H / 2, W * 0.8, H * 0.8, '#5a5040', { font: SERIF, weight: 700 }); }, f ? -0.415 : 0.415, 3.3, 0, { a: f, px: 100, key: 'lathrop' });
   }
 }

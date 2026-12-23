@@ -1,9 +1,9 @@
 import { M, solid } from '../../game/art';
 import { Shape } from '../../world/build/shape';
 import { dog, person } from './figures';
-import { box, write, type Kit, type Place } from './kit';
+import { box, warm, write, type Kit, type Place } from './kit';
 import { band } from './roofs';
-import { BRONZE, GRANITE, LIME, warm } from './statues';
+import { BRONZE, GRANITE, LIME } from './statues';
 
 const G = M.GLOSS;
 

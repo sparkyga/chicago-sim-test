@@ -82,10 +82,10 @@ const { open, suite } = require('./lib.cjs');
   // In winter the harbors are empty and the fountains are off.
   const winter = await p.evaluate(async () => {
     const n = async () => { await go(1000, -2560, 1000, -2700); sim.advance(2); const s = sim.game.sites.live.get('ext:belmontharbor'); let c = 0; s?.root.traverse((o) => { if (o.isInstancedMesh) c += o.count; }); return [!!s, c]; };
-    const summer = await n(); sim.game.settings.season = 'winter'; sim.game.applySettings(); sim.advance(0.5); await sim.teleport(1790, 214, 0); sim.advance(0.5);
-    const cold = await n(); await go(1708.6, 871.9, 1707.55, 870.94); return { summer, cold, prompt: label() };
+    const summer = await n(); const live = () => sim.game.sites.live.get('ext:belmontharbor'), was = live(); sim.game.settings.season = 'winter'; sim.game.applySettings(); sim.advance(0.5); sim.draw(); sim.advance(0.5); const swept = !!live() && live() !== was;
+    const cold = await n(); await go(1708.6, 871.9, 1707.55, 870.94); return { summer, cold, swept, prompt: label() };
   });
-  t.ok(winter.summer[1] > 40 && winter.cold[0] && winter.cold[1] === 0 && winter.prompt === '', `boats: ${winter.summer[1]} in summer, ${winter.cold[1]} in winter, and no drink from a dry fountain`);
+  t.ok(winter.summer[1] > 40 && winter.swept && winter.cold[0] && winter.cold[1] === 0 && winter.prompt === '', `boats: ${winter.summer[1]} in summer, ${winter.cold[1]} in winter, and no drink from a dry fountain`);
   t.end(errs);
   await b.close();
 })();

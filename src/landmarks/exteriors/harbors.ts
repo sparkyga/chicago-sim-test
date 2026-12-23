@@ -3,8 +3,8 @@ import { M, PROP } from '../../game/art';
 import { geometry } from '../../render/models';
 import { Shape } from '../../world/build/shape';
 import { isWater } from '../../world/classes';
-import type { Kit } from './kit';
-import { warm } from './statues';
+import { warm, type Kit } from './kit';
+
 
 const G = M.GLOSS;
 type Dock = [number, number, number, number];
