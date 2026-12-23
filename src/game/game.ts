@@ -38,6 +38,9 @@ const PER_KM = { foot: 25, wheels: 10, water: 10, air: 4, rail: 8 };
 
 const VIEW = key('KeyV', 'V', 'View');
 
+/** Squares for finding a way out on foot, in metres. */
+const GRID = 0.6, cell = (x: number, z: number) => (Math.round(x / GRID) + 8192) * 16384 + Math.round(z / GRID) + 8192;
+
 /** Lets a landmark take over the player: a train seat, a batter's box, a theatre seat. */
 export interface Act {
   /** Heading and controls for the panel at the bottom right. On phones the controls become buttons. */
@@ -244,16 +247,45 @@ export class Game {
     this.rig.cut();
   }
 
-  /** Nearest open spot at street level, or null. */
+  /** Nearest open spot at street level with a way out on foot, or null. */
   openSpot(X: number, Z: number): [number, number] | null {
-    const W = this.world;
+    const W = this.world, shut = new Set<number>();
+    let second: [number, number] | null = null;
     for (let r = 0; r < 60; r += 1.5) for (let i = 0; i < (r ? 16 : 1); i++) {
       const a = i * 0.3927, x = X + Math.cos(a) * r, z = Z + Math.sin(a) * r, s = W.surface(x, z);
       if (s.water || !W.inPlay(x, z) || W.collision.blocked(x, z, s.y + 0.1, s.y + HEIGHT) || W.ceiling(x, z, s.y + 0.5) < s.y + 40 || W.slab(x, z, s.y + 0.55, s.y + HEIGHT)) continue;
       const p = W.collision.resolve(x, z, s.y, s.y + HEIGHT, RADIUS + 0.1, 0.4);
-      if (!p.hx && !p.hz) return [x, z];
+      if (p.hx || p.hz || shut.has(cell(x, z))) continue;
+      if (this.wayOut(x, z, shut)) return [x, z];
+      second ??= [x, z];
     }
-    return null;
+    return second;
+  }
+
+  /** Follow open ground for 14 m, around whatever stands in the way. A yard without a gate has no way out:
+   *  its cells are added to `shut`. */
+  private wayOut(X: number, Z: number, shut: Set<number>) {
+    const W = this.world, i0 = Math.round(X / GRID), j0 = Math.round(Z / GRID), seen = new Set([cell(X, Z)]), edge: [number, number, number][] = [[i0, j0, W.surface(X, Z).y]];
+    while (edge.length) {
+      let b = 0, bd = -1;
+      edge.forEach(([i, j], k) => { const d = Math.hypot(i - i0, j - j0); if (d > bd) { bd = d; b = k; } });
+      if (bd * GRID > 14) return true;
+      const [i, j, y] = edge.splice(b, 1)[0];
+      for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const x = (i + a) * GRID, z = (j + c) * GRID, k = cell(x, z);
+        if (seen.has(k)) continue;
+        seen.add(k);
+        const s = W.surface(x, z);
+        if (!s.water) {
+          if (s.y > y + 0.5 || W.slab(x, z, s.y + 0.55, s.y + HEIGHT)) continue;
+          const p = W.collision.resolve(x, z, s.y, s.y + HEIGHT, RADIUS, 0.5);
+          if (p.hx || p.hz) continue;
+        }
+        edge.push([i + a, j + c, s.y]);
+      }
+    }
+    for (const k of seen) shut.add(k);
+    return false;
   }
 
   unstick() {

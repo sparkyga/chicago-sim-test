@@ -126,7 +126,7 @@ def u16(v, lo):
 def pond_map(have, gdir, dem):
     """Water level of every pond on a 2 m grid. The level comes from the ground around each spot, so a pond that lies
     along a slope follows it a little and never stands above its bank. One grid for the whole map: no steps at chunk borders."""
-    n = CHUNK // 2
+    n = int(CHUNK) // 2
     pond = np.zeros((NCY * n, NCX * n), bool)
     for i, j in have:
         pond[j * n: (j + 1) * n, i * n: (i + 1) * n] = np.load(gdir / f"{i}_{j}.npz")["ras"][1::4, 1::4] == K.POND

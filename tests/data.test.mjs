@@ -81,6 +81,34 @@ test('ground triangles cover each chunk without gaps or overlaps', () => {
   assert.deepEqual(bad, []);
 });
 
+test('there is ground wherever no building stands', () => {
+  // Every 2 m: a mapped spot needs ground, water or a building. Buildings may reach over from the next chunk.
+  const N = 128, C = man.chunk, nx = man.nx * N, seen = new Uint8Array(nx * man.nz * N), want = new Uint8Array(seen.length);
+  const paint = (x0, x1, z0, z1, inside) => { for (let r = Math.max(0, Math.ceil(z0 / 2 - 0.5)); r <= Math.min(man.nz * N - 1, z1 / 2 - 0.5); r++) for (let c = Math.max(0, Math.ceil(x0 / 2 - 0.5)); c <= Math.min(nx - 1, x1 / 2 - 0.5); c++) if (!seen[r * nx + c] && inside(c * 2 + 1, r * 2 + 1)) seen[r * nx + c] = 1; };
+  for (const [i, j] of man.chunks) {
+    const { a } = read(`c/${i}_${j}.bin`), X = i * C, Z = j * C, q = C / 65535;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) want[(j * N + r) * nx + i * N + c] = a.cls[(r * 4 + 2) * 512 + c * 4 + 2];
+    for (const [xy, idx] of [[a.gxy, a.gi], [a.wxy, a.wi]]) for (let t = 0; t < idx.length; t += 3) {
+      const [ax, az, bx, bz, cx, cz] = [idx[t], idx[t + 1], idx[t + 2]].flatMap((v) => [X + xy[v * 2] * q, Z + xy[v * 2 + 1] * q]);
+      paint(Math.min(ax, bx, cx), Math.max(ax, bx, cx), Math.min(az, bz, cz), Math.max(az, bz, cz), (x, z) => (bx - ax) * (z - az) - (bz - az) * (x - ax) <= 0.02 && (cx - bx) * (z - bz) - (cz - bz) * (x - bx) <= 0.02 && (ax - cx) * (z - cz) - (az - cz) * (x - cx) <= 0.02);
+    }
+    for (let b = 0; b < a.bstyle.length; b++) for (let p = a.bp0[b]; p < a.bp0[b + 1]; p++) {
+      const s = a.rv0[a.pr0[p]], n = a.rv0[a.pr0[p] + 1] - s, xs = [], zs = [];
+      for (let k = 0; k < n; k++) { xs.push(X + C / 2 + a.vxy[(s + k) * 2] / 100); zs.push(Z + C / 2 + a.vxy[(s + k) * 2 + 1] / 100); }
+      paint(Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs), (x, z) => { let on = false; for (let k = 0, l = n - 1; k < n; l = k++) if (zs[k] > z !== zs[l] > z && x < ((xs[l] - xs[k]) * (z - zs[k])) / (zs[l] - zs[k]) + xs[k]) on = !on; return on; });
+    }
+  }
+  const holes = {};
+  const inner = (k) => { // where people can go: inside the border
+    const x = man.x0 + (k % nx) * 2 + 1, z = man.z0 + Math.floor(k / nx) * 2 + 1, R = man.play;
+    let on = false;
+    for (let a = 0, b = R.length - 1; a < R.length; b = a++) if (R[a][1] > z !== R[b][1] > z && x < ((R[b][0] - R[a][0]) * (z - R[a][1])) / (R[b][1] - R[a][1]) + R[a][0]) on = !on;
+    return on;
+  };
+  for (let k = 0; k < seen.length; k++) if (want[k] && !seen[k] && inner(k)) { const id = `${Math.floor((k % nx) / N)}_${Math.floor(k / nx / N)}`; holes[id] = (holes[id] ?? 0) + 4; }
+  assert.deepEqual(Object.entries(holes).filter(([, m2]) => m2 > 60).map(([id, m2]) => `${id}: ${m2} m2`), []);
+});
+
 test('far tiles cover the same buildings', () => {
   let n = 0;
   for (const [I, J] of man.fars) {
