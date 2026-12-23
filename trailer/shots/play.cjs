@@ -75,15 +75,15 @@ module.exports = [
     frame(t) { this.ride(t); } },
 
   // Batting practice at Wrigley Field. The swing comes at the right moment, the rest is the game's own.
-  { ...hands, id: 'batting', seconds: 5, take: 1, up: 16, hud: true, date: '2026-06-20T17:50:00-05:00', save: { xp: 1310, camera: third, quests: { homerun: 1 }, counts: { 'how:bat': 9 }, places: ['wrigley'] }, weather: { temp: 78, feels: 78, wind: 8, from: 215 },
-    caption: { text: 'Step up to the plate', at: 'high', from: 0.2, to: 3.2 },
+  { ...hands, id: 'batting', seconds: 5, take: 369, up: 12, hud: true, date: '2026-06-20T17:50:00-05:00', save: { xp: 1310, camera: third, quests: { homerun: 1 }, counts: { 'how:bat': 9 }, places: ['wrigley'] }, weather: { temp: 78, feels: 78, wind: 8, from: 215 },
+    caption: { text: 'Step up to the plate', at: 'high', from: 0.95, to: 3.5 },
     async setup() {
       const { fromHome, YAW_OUT } = await import('/src/landmarks/wrigley/plan.ts'), { SWING } = await import('/src/landmarks/wrigley/game/stance.ts'); this.SWING = SWING;
       await R.go(...fromHome(-1.2, 1.5), YAW_OUT); await this.luck(14); await this.run(0.6);
       const B = (this.B = sim.stage.scene.children.find((c) => c.name === 'ballgame').userData.batting);
-      R.tap('KeyE'); await this.run(0.1);
+      B.rnd = this.dice(1); R.tap('KeyE'); await this.run(0.1);
       B.aim.up = this.up * Math.PI / 180; B.told = true; // as with W and S; and the word about the wind has been said
-      while (B.peek().phase !== 'windup' || B.peek().t < 0.3) await this.run(1 / 30);
+      while (B.peek().phase !== 'windup' || B.peek().t < 0.9) await this.run(1 / 30);
       this.tidy();
     },
     // A press may lie anywhere between two pictures. This one comes when the ring has just closed.

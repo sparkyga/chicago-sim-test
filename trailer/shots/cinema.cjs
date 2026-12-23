@@ -169,14 +169,14 @@ module.exports = [
     camera(t) { const [a, b, h, c, d, e] = this.way([[0, 6.35, 0.62, 0.72, 2.2, 0.12, 0.62], [2, 6.2, 0.5, 0.66, 2.2, 0.1, 0.5]], t), p = R.at2(a, b), q = R.at2(c, d), o = sim.stage.scene.getObjectByName('lawn-dots'); if (o) o.visible = false; R.look([p[0], R.foot + h, p[1]], [q[0], R.foot + e, q[1]], 48); },
   },
   {
-    id: 'roofs', seconds: 3, way, dice, fly: true, date: '2026-06-20T06:25:00-05:00', caption: { text: '52,000 real buildings', sub: 'Heights measured by laser', from: 0.25 },
+    id: 'roofs', seconds: 3, way, dice, fly: true, date: '2026-06-20T06:08:00-05:00', caption: { text: '52,000 real buildings', sub: 'Heights measured by laser', from: 0.25 },
     async setup() { await R.go(600, 900); await this.dice(10); },
-    camera(t) { const [x, y, z, a, b, c] = this.way([[0, 560, 33, 905, 1300, 12, 850], [3, 632, 30, 899, 1372, 12, 846]], t); R.look([x, y, z], [a, b, c], 52); },
+    camera(t) { const [x, y, z, a, b, c] = this.way([[0, 556, 31.5, 905, 1300, 13, 850], [3, 640, 28.5, 898, 1380, 13, 846]], t); R.look([x, y, z], [a, b, c], 52); },
   },
   {
-    id: 'door', seconds: 4, way, dice, alone: true, date: '2026-06-20T20:40:00-05:00', caption: { text: 'Three old keys. One small door.', from: 0.5 },
+    id: 'door', seconds: 4, way, dice, alone: true, date: '2026-06-20T20:26:00-05:00', caption: { text: 'Three old keys. One small door.', from: 0.5 },
     async setup() { await R.go(-352, -3098, 1.2); await this.dice(12); sim.advance(3, 1 / 15); },
-    camera(t) { const y = sim.world.surface(-366.1, -3110).y, [a, h, b, f] = this.way([[0, -359.2, 1.15, -3106.2, 40], [4, -363.7, 0.82, -3109.1, 36]], t); R.look([a, y + h, b], [-366.6, y + 0.72, -3110], f); },
+    camera(t) { const y = sim.world.surface(-366.1, -3110).y, [a, h, b, f] = this.way([[0, -357.4, 1.3, -3108.3, 38], [4, -363.35, 0.9, -3109.45, 36]], t); R.look([a, y + h, b], [-366.6, y + 0.56, -3110], f); },
   },
   {
     id: 'goat', seconds: 3, way, dice, alone: true, date: '2026-06-20T21:10:00-05:00', save: { keys: ['beach', 'hamlin', 'walsh'] },

@@ -116,7 +116,7 @@ export function buildFacades(p: Pack): FacadeGeo {
           const ts = [0, ...hid.filter((t) => t > 0.001 && t < 0.999), 1];
           for (let k = 0; k + 1 < ts.length; k++) wall(ax + dx * ts[k], az + dz * ts[k], ax + dx * ts[k + 1], az + dz * ts[k + 1], L * ts[k], L * ts[k + 1], L, foot((ts[k] + ts[k + 1]) / 2), hi + para, hi + para, hi - o + para, f, c);
           // The parapet as one sees it from the roof and from the air. It stands a hand inside the edge: a neighbor's wall may stand on the edge itself.
-          if (para && hi - lo > 0.3) { const t = hi + para + (kind === 2 && ground && L > 3 && CORNICE.has(st) ? 0.06 : 0), mx = (dz / L) * 0.135, mz = (-dx / L) * 0.135; wall(bx + mx, bz + mz, ax + mx, az + mz, 0, L, L, hi, t, t, 1, TRIM, back); }
+          if (para && hi - lo > 0.3) { const t = hi + para + (kind === 2 && ground && L > 3 && CORNICE.has(st) ? 0.06 : 0), mx = (dz / L) * 0.21, mz = (-dx / L) * 0.21; wall(bx + mx, bz + mz, ax + mx, az + mz, 0, L, L, hi, t, t, 1, TRIM, back); }
           if (kind !== 2 || !ground || canopy) continue;
           const ux = dx / L, uz = dz / L, nx = -uz, nz = ux;
           if (CORNICE.has(st) && L > 3) { // projecting cornice
@@ -124,7 +124,7 @@ export function buildFacades(p: Pack): FacadeGeo {
             const cx = ax + nx * d, cz = az + nz * d, ex = bx + nx * d, ez = bz + nz * d;
             wall(cx, cz, ex, ez, 0, L, L, m, t, t, 1, TRIM, trim);
             wall(ax, az, cx, cz, 0, d, d, m, t, t, 1, TRIM, trim); wall(ex, ez, bx, bz, 0, d, d, m, t, t, 1, TRIM, trim);
-            flatQuad([[cx, cz], [ex, ez], [bx - nx * 0.14, bz - nz * 0.14], [ax - nx * 0.14, az - nz * 0.14]], t, 1, trim, ROOF | TRIM);
+            flatQuad([[cx, cz], [ex, ez], [bx - nx * 0.22, bz - nz * 0.22], [ax - nx * 0.22, az - nz * 0.22]], t, 1, trim, ROOF | TRIM);
             flatQuad([[cx, cz], [ex, ez], [bx, bz], [ax, az]], m, -1, trim, TRIM);
           }
           // Projecting bay on the side away from the door.

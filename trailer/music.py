@@ -163,7 +163,7 @@ def tines(m, vel, length):
     f, t = hz(m), clock(length + 0.45)
     tau, w = 1.7 * 2 ** ((60 - m) / 26), 2 * np.pi * f * t
     ring = 0.34 * np.exp(-t / (0.16 * tau)) + 0.66 * np.exp(-t / tau)
-    bright = vel * (1.7 * np.exp(-t / 0.09) + 1.35 * np.exp(-t / (0.35 * tau))) + 0.3
+    bright = vel * (0.9 * np.exp(-t / 0.08) + 1.0 * np.exp(-t / (0.4 * tau))) + 0.3
 
     def bar(cents):
         p = w * 2 ** (cents / 1200)
@@ -387,6 +387,7 @@ def deep(m, t0, t1, vel):
 
 FEEL = {  # where the chords fall: step, length, how hard
     "a": ((0, 2.6, .62), (3, 1.4, .42), (6, 4.2, .74), (11, 1.5, .42), (14, 1.5, .55)),
+    "A": ((0, 2.6, .62), (3, 1.4, .42), (6, 2.2, .74), (9, 1.3, .4), (11, 1.5, .5), (14, 1.5, .55)),
     "b": ((3, 1.6, .52), (6, 4.4, .72), (11, 1.5, .42), (14, 1.4, .5)),
     "c": ((0, 2.6, .6), (3, 2.2, .5)),
     "d": ((8, 1.6, .5), (10, 3.2, .72), (14, 1.6, .55)),
@@ -443,7 +444,7 @@ def dawn():
     bed(0, 3, (41, 48, 57, 64, 67), 0.62, 900, 1.5, 0.9)
     bed(3, 5, (40, 48, 55, 59, 67), 0.70, 1000, 0.6, 0.8)
     bed(5, 6.5, (38, 50, 57, 60, 64), 0.78, 1200, 0.5, 0.6)
-    bed(6.5, 8, (43, 50, 53, 57, 60, 64), 0.90, 1800, 0.4, 0.25)
+    bed(6.5, 8, (43, 50, 57, 60, 64), 0.90, 1800, 0.4, 0.25)
     for m, a, b in ((41, 0.1, 3), (40, 3, 5), (38, 5, 6.5), (31, 6.5, 7.9)):
         deep(m, a, b, 0.42)
     chord("keys", DM9, 0.1, 2.7, 0.42, 0.05)
@@ -482,7 +483,7 @@ def groove_in_c():
         g, top = (0.62, 1300) if t < 24 else (0.78, 1900)
         if k < 3:
             line(bar, WALK_C[("C", "Am", "F")[k]])
-            comp("keys", bar, (CM9, AM9, FM9)[k], "aba"[k], easy)
+            comp("keys", bar, (CM9, AM9, FM9)[k], ("aba", "AbA")[bar // 4 % 2 == 0][k], easy)
             if t >= 16:
                 bed(t, t + 2, ((55, 59, 64, 71), (57, 64, 67, 71), (53, 57, 64, 72))[k], g, top, 0.25, 0.35)
         elif not last:
@@ -517,7 +518,8 @@ def groove_in_c():
         line(12, WALK_C["C"], k + 3 if k > 0 else 0)
         comp("keys", 12, CM9, "a", 1, k + 3 if k > 0 else 0)
         bed(max(24, BACK), 26, (55, 59, 64, 71), 0.78, 1900, 0.1, 0.35)
-    plucks([(max(HIT, BACK) + i / 8, m, 0.62 + 0.05 * i) for i, m in enumerate((67, 71, 74, 76, 79, 83))])
+    up = BACK if BACK > 23 else np.ceil(HIT * 8) / 8
+    plucks([(up + i / 8, m, 0.62 + 0.05 * i) for i, m in enumerate((67, 71, 74, 76, 79, 83))])
     crash(max(24, BACK), 0.9)
     # The last bar lets go.
     line(19, ((0, 38, 3.4, .9), (4, 33, 1.6, .7), (6, 38, 1.6, .7), (8, 31, 6.5, .8)))
@@ -571,7 +573,7 @@ def golden_hour():
 def groove_in_f():
     """52 to 76, with more in it. A chord for each game until 60, then the hours go by, clothes change at 66 and vehicles at 72."""
     top = {"F": (64, 67, 69, 72), "Dm": (60, 65, 69, 76), "Bb": (62, 65, 69, 74), "C": (58, 62, 65, 72), "Gm": (58, 62, 65, 69), "Am": (60, 64, 67, 72)}
-    low = {"F": (55, 57, 60, 64), "Dm": (53, 57, 60), "Bb": (53, 58, 62), "C": (53, 58, 62), "Gm": (53, 58, 62), "Am": (52, 55, 60)}
+    low = {"F": (57, 60, 64), "Dm": (53, 57, 60), "Bb": (53, 58, 62), "C": (53, 58, 62), "Gm": (53, 58, 62), "Am": (52, 55, 60)}
     wide = {"F": (53, 60, 64, 69, 79), "Dm": (50, 57, 65, 69, 76), "Bb": (53, 58, 62, 69, 74), "C": (55, 58, 65, 67, 74), "Gm": (55, 58, 65, 69, 74), "Am": (52, 60, 64, 67, 76)}
     for i, r in enumerate(("F", "Dm", "Bb", "C", "Gm", "Am", "Bb", "C", "F", "Dm")):
         bar, t = 26 + i, 52 + 2 * i
@@ -584,9 +586,9 @@ def groove_in_f():
     comp("piano", 34, top["F"], "d")
     rise = ((58, 62, 65, 70), (62, 65, 67, 74), (65, 67, 70, 77), (67, 70, 74, 79), (64, 69, 72, 76), (69, 72, 76, 79))
     for i, c in enumerate(rise):  # 66.0 to 68.5, a chord a beat, each a little higher
-        chord("piano", c, 66 + i / 2, 0.24, 0.74 + 0.03 * i, 0.002)
+        chord("piano", c, 66 + i / 2, 0.24, 0.66 + 0.03 * i, 0.002)
         if i % 2 == 0 and not READ:
-            add("clap", clap(1), 66 + i / 2, 0.55)
+            add("clap", clap(1), 66 + i / 2, 0.45)
     for bar, two in ((36, ("Bb", "Am")), (37, ("Gm", "C"))):  # four vehicles, a second each
         drums(bar, hats=1.05, shaker=0.95, congas=0.8, ride=0.7, steps=(0, 4, 8, 12) if bar == 36 else (0, 4, 8, 12, 14))
         line(bar, WALK_F["".join(two)])
@@ -650,7 +652,7 @@ def rubs():
 
 
 # -------------------------------------------------------------------- mix --
-LEVEL = {"kick": -11.5, "clap": -4.0, "hats": -13.0, "perc": -12.0, "bass": -11.5, "keys": -17.0, "piano": -17.5, "pad": -11.0, "pluck": -15.0, "fx": -11.0}
+LEVEL = {"kick": -11.5, "clap": -4.0, "hats": -11.5, "perc": -12.0, "bass": -11.5, "keys": -17.0, "piano": -17.5, "pad": -11.0, "pluck": -15.0, "fx": -9.5}
 CUT = {"clap": 420, "hats": 3500, "perc": 130, "keys": 150, "piano": 170, "pad": 130, "pluck": 240, "fx": 250}  # below this only kick and bass
 RIDE = {  # louder and softer over the film, in dB
     "keys": ((0, 3), (5, 1.5), (8, 0), (40, 0), (40.1, 1), (52, 1), (52.1, 0), (88, 0)),
