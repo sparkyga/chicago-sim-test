@@ -16,6 +16,13 @@ function lately(g: Game) {
   return `This time of year it is mostly ${l[0]} here${l[1] ? `, and some ${l[1]}` : ''}. The lake side is different fish altogether.`;
 }
 
+/** Whatever his next line is: to someone who has just caught the golden fish he says something else first. */
+const aware = (line: string | ((g: Game) => string)) => (g: Game) => {
+  const { fish, counts } = g.store.data;
+  if (fish.kinds.golden && !counts['casimir:golden']) { counts['casimir:golden'] = 1; return 'Somebody caught the golden one, I hear, and let it go again. You have glitter on your sleeve. I ask no questions.'; }
+  return typeof line === 'string' ? line : line(g);
+};
+
 export function oldAngler(g: Game) {
   g.locals.add({
     id: 'casimir', name: 'Casimir', job: 'angler', x: AT.x, z: AT.z, yaw: AT.yaw, mode: 'sit',
@@ -30,8 +37,8 @@ export function oldAngler(g: Game) {
       'Lean the rod the other way from where the fish goes. It tires the fish. Yours truly as well.',
       'Salmon jump. Give line when they do. Most people hold on, and then they have a story and no salmon.',
       'There is a golden one out there. I saw it twice, both times just after sunrise, with the water flat as a plate.',
-      'The golden one comes to people who keep casting and know their fish. Nobody has ever caught it. Officially.',
-    ],
+      () => (g.store.data.fish.kinds.golden ? 'Officially nobody has ever caught the golden one. I keep the books around here, and I say nothing.' : 'The golden one comes to people who keep casting and know their fish. Nobody has ever caught it. Officially.'),
+    ].map(aware),
   });
   g.sites.add({ id: 'casimir', x: AT.x, z: AT.z, r: 130, build: () => {
     const y = g.world.surface(AT.x, AT.z).y, B = new Builder(AT.x, y, AT.z, AT.yaw + Math.PI / 2), D = B.draw;
