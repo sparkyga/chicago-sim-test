@@ -27,6 +27,7 @@ export function concourse(signs: Signs): Kit {
   const toEnd = (k0: number, p: number, q: number, y: (k: number, s: number) => number, c: number, m: number, below = false) => { K.sheet(k0, kEnd(q), p, q, y, c, m, below); const t = [[kEnd(q), p], [kEnd(q), q], [kEnd(p), p]].map(([k, s]) => K.p(k, s, y(k, s))); if (below) t.reverse(); K.draw.quad(t[0], t[1], t[2], t[2], c, m); };
   // The floor is cut finely enough for the daylight to fade on it.
   for (const [p, q] of [[S_INNER, -2.6], [-2.6, 1.5], [1.5, 6.5], [6.5, S1]]) for (let k = 0; k <= FRAMES * 2; k++) if (k === FRAMES * 2) toEnd(FRAMES, p, q, Y, floor, M.CONCRETE); else K.sheet(k ? k / 2 : K_LEFT, (k + 1) / 2, p, q, Y, floor, M.CONCRETE);
+  toEnd(K_LEFT, S_INNER, S1, (k, s) => Y(k, s) - 0.04, floor, M.CONCRETE); // once more just below, or light from under the park shows as dots along the joints
   // Inner wall under the seats, with the stairs up to them.
   const gaps = TUNNELS.map((k): P2 => { const w = wellHalf(k) / bayWidth(k, S_INNER); return [k - w, k + w]; });
   for (const [a, b] of minus(K_LEFT, kEnd(S_INNER), gaps)) { K.face(a, b, S_INNER, (k, s) => Y(k, s) - 0.2, (k, s) => Y(k, s) + 1.25, green, M.TILE, true).face(a, b, S_INNER, (k, s) => Y(k, s) + 1.25, soffit, cream, M.BRICK, true); K.mass(a, b, S_INNER - 0.2, S_INNER, 4.5, (k) => soffit(k, S_INNER)); }

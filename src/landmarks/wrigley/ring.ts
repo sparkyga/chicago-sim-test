@@ -113,7 +113,7 @@ function ends(K: Kit) {
 export function gallery(signs: Signs): Kit {
   const K = new Kit(), c = shade(PAINT.floor, 0.86), y = GALLERY_Y, up = WALKS.upper, C = tier('C');
   const voids = RAMPS.map((r): P2 => (r.a > r.b ? [r.b, r.a - 1] : [r.a + 1, r.b]));
-  for (const [s0, s1, holes] of [[G0, BACK_END, holesAt(BACKSTAIRS, 0.76, 20)], [BACK_END, LANE, []], [LANE, 29.4, voids]] as [number, number, P2[]][]) for (const [a, b] of minus(0, FRAMES, holes)) { K.sheet(a, b, s0, s1, y, c, M.CONCRETE).walk(a, b, s0, s1, y, 0.3); K.sheet(a, b, s0, s1, y - 0.3, shade(PAINT.cream, 0.5), M.CONCRETE, true); }
+  for (const [s0, s1, holes] of [[G0, BACK_END, holesAt(BACKSTAIRS, 0.749, BACK_END)], [BACK_END, LANE, []], [LANE, 29.4, voids]] as [number, number, P2[]][]) for (const [a, b] of minus(0, FRAMES, holes)) { K.sheet(a, b, s0, s1, y, c, M.CONCRETE).walk(a, b, s0, s1, y, 0.3); K.sheet(a, b, s0, s1, y - 0.3, shade(PAINT.cream, 0.5), M.CONCRETE, true); }
   // Lamps under the roof of the gallery.
   for (let k = 0; k < FRAMES; k += 1) { const p = K.p(k + 0.5, 24, lowRoofY(k, 24) - 0.62); K.draw.box(p[0], p[1], p[2], 0.7, 0.1, 0.34, shade(PAINT.steel, 0.8)); K.draw.quad([p[0] - 0.3, p[1] - 0.07, p[2] - 0.13], [p[0] + 0.3, p[1] - 0.07, p[2] - 0.13], [p[0] + 0.3, p[1] - 0.07, p[2] + 0.13], [p[0] - 0.3, p[1] - 0.07, p[2] + 0.13], 0xfff2d8, M.LAMP); K.bar([p[0], p[1], p[2]], [p[0], p[1] + 0.35, p[2]], 0.04, PAINT.steel); }
   // Railing on the side of the seats, with gaps for the stairs. At both ends the deck rises above it.
@@ -128,7 +128,9 @@ export function gallery(signs: Signs): Kit {
   for (const k of BACKSTAIRS) {
     const s0 = 17.97, s1 = BACK_END, y0 = rowY(C, C.rows - 1, k), e = 0.75;
     K.flight(K.p(k, s0, y0), K.p(k, s1 + TUCK, y - 0.006), e * 2, shade(PAINT.concrete, 0.7), M.CONCRETE);
-    for (const o of [-1, 1]) { K.handrail([K.p(k + (o * 0.82) / bayWidth(k, G0), G0 + 0.14, y), K.p(k + (o * 0.82) / bayWidth(k, s1), s1, y)]); const a = k + (o * 0.752) / bayWidth(k, 20); K.end(a, 18.264, s1, y0 - 0.2, y, shade(PAINT.cream, 0.5), M.CONCRETE, o < 0); } // from the back of the wall behind the last row
+    for (const o of [-1, 1]) { K.handrail([K.p(k + (o * 0.82) / bayWidth(k, G0), G0 + 0.14, y), K.p(k + (o * 0.82) / bayWidth(k, s1), s1, y)]); // a cheek below the edge of the floor, which begins at the front corner of the wall behind the last row
+      const c = [[0.749 / bayWidth(k, 18.03), 18.03], [0.749 / bayWidth(k, s1), 18.4], [0.749 / bayWidth(k, s1), s1]].map(([dk, s]) => (h: number) => K.p(k + o * dk, s, h));
+      for (const [p, q] of [[c[0], c[1]], [c[1], c[2]]]) { const v = [p(y0 - 0.2), q(y0 - 0.2), q(y), p(y)]; if (o < 0) v.reverse(); K.draw.quad(v[0], v[1], v[2], v[3], shade(PAINT.cream, 0.5), M.CONCRETE); } }
   }
   for (const r of RAMPS) ramp(K, r.a, r.b);
   // Where the deck rises above the gallery, a wall closes the gap.
