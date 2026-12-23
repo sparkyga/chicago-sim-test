@@ -24,8 +24,13 @@ interface Sorted { trees: Tree[][]; things: Thing[][]; rail: Spot[]; over: Float
 
 interface Fence { ring: Float32Array; box: [number, number, number, number] }
 const fence = (r: readonly (readonly [number, number])[]): Fence => { const X = r.map((q) => q[0]), Z = r.map((q) => q[1]); return { ring: new Float32Array(r.flat()), box: [Math.min(...X) - 1, Math.max(...X) + 1, Math.min(...Z) - 1, Math.max(...Z) + 1] }; };
-/** Where no animal of the city goes: the enclosures of the zoo, which have their own, and the ballpark, which has a game on. */
-const SHUT: Fence[] = [...Object.values(PENS).map((p) => fence(p.ring)), fence([...Array.from({ length: FRAMES + 1 }, (_, k) => at(k, S_WALL + 1)), [-365, -3064], [-365, -3223], [-545.5, -3223]])];
+/** Where no animal of the city goes: the enclosures of the zoo, which have their own, the ballpark, which has a game on, and the driving
+ *  range and the mini golf course at Diversey, where a goose would stand in the way of the ball. */
+const SHUT: Fence[] = [
+  ...Object.values(PENS).map((p) => fence(p.ring)), fence([...Array.from({ length: FRAMES + 1 }, (_, k) => at(k, S_WALL + 1)), [-365, -3064], [-365, -3223], [-545.5, -3223]]),
+  fence([[1209, -1562], [1174, -1627], [1164, -1700], [1166, -1783], [1263, -1802], [1316, -1680], [1302, -1640], [1318, -1600], [1305, -1586], [1268, -1569]]),
+  fence([[1243, -1536], [1250, -1524], [1275, -1520], [1310, -1542], [1312, -1562], [1285, -1566], [1258, -1556], [1243, -1546]]),
+];
 
 /** How far the walls of flat roofs rise above the roof as they are drawn: the same numbers as in world/build/facades.ts. */
 const PARAPET: Record<number, number> = {

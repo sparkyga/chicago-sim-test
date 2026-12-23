@@ -256,21 +256,21 @@ export class Coyote extends Loner {
   constructor(at: Spot, to: { x: number; z: number }, rnd: () => number) { super('coyote', at, 0, 0.95 + 0.1 * rnd()); this.side = rnd() < 0.5 ? 1 : -1; this.yaw = heading(to.x - at.x, to.z - at.z); this.c.p[3] = this.yaw; }
   update(s: Scene) {
     const { c } = this, { dt, land } = s, dx = s.x - c.x, dz = s.z - c.z, d = Math.hypot(dx, dz), seen = d < 62 && !land.unseen(c.x, c.y + 0.4, c.z, 0.55);
-    this.shine(s);
-    if ((this.leaving || (this.state === 'off' && d > 60) || this.age > 90) && !seen) { this.gone = true; return; }
+    this.shine(s); this.fade(dt);
+    if (((this.leaving || (this.state === 'off' && d > 60) || this.age > 90) && !seen) || this.shown < 0.05) { this.gone = true; return; }
     c.mind = d < 70 && this.state !== 'off' ? heading(dx, dz) : null;
-    if (this.state === 'trot') { this.eyed = seen && Math.abs(turnBy(land.g.stage.camera.rotation.y, heading(-dx, -dz))) < 0.6 ? this.eyed + dt : 0; if (this.eyed > 1 || d < 20 || this.age > 45) { this.state = 'look'; this.left = 3 + Math.random() * 2; this.goal = null; } }
+    if (this.state === 'trot') { this.eyed = seen && Math.abs(turnBy(land.g.stage.camera.rotation.y, heading(-dx, -dz))) < 0.6 ? this.eyed + dt : 0; if (this.eyed > 1 || d < 18 || this.age > 45) { this.state = 'look'; this.left = 3 + Math.random() * 2; this.goal = null; } }
     if (this.state !== 'off' && (d < nerve(s, 5) || run_over(s, c.x, c.y, c.z) || this.leaving)) { this.state = 'off'; this.goal = null; }
     if (this.state === 'look') { this.stop(s); c.mood = 'look'; c.turn(heading(dx, dz) + this.side * 0.9, 2, dt); if ((this.left -= dt) < 0) { this.state = 'off'; this.goal = null; } } else {
       if (!this.goal) {
         if (this.state === 'off') this.yaw = heading(-dx, -dz) + this.side * 0.4; else { // in a wide arc round whoever is out here, to where they are looking
-          const to = turnBy(heading(-dx, -dz), land.g.stage.camera.rotation.y + this.side * 0.3), away = clamp((31 - d) / 14, -1, 1);
+          const to = turnBy(heading(-dx, -dz), land.g.stage.camera.rotation.y + this.side * 0.3), away = clamp((25 - d) / 12, -1, 1);
           if (Math.abs(to) < 0.2) this.side = -this.side;
           this.yaw = heading(-dx, -dz) + Math.sign(to) * (Math.PI / 2 - away);
         }
         this.goal = this.way(land);
       }
-      if (this.goal) { this.stuck = 0; this.run(s, this.state === 'off' ? (d < 18 ? 7.5 : 3.8) : 3.4, 3.4); } else { this.stop(s); this.stuck += dt; this.yaw += dt * 2; if (this.stuck > 5 && !seen) this.gone = true; }
+      if (this.goal) { this.stuck = 0; this.run(s, this.state === 'off' ? (d < 18 ? 7.5 : 3.8) : 3.4, 3.4); } else { this.stop(s); this.stuck += dt; if (this.stuck > 4) this.hide = 1; } // no way out from here: it is not there any more
     }
     c.pose(dt, 0);
     this.stand(land, dt);
