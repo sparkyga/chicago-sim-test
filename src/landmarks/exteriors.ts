@@ -143,6 +143,7 @@ export function exteriors(g: Game) {
     ring(1410.9, 843, 1424, 841.5, 1442, 833.5, 1466.5, 885, 1466.5, 897, 1479.5, 912, 1479.5, 925, 1462, 943.6, 1410.9, 943.6), ring(1312, 105, 1318, 80, 1340, 69, 1352, 63.5, 1360.5, 79, 1350.5, 93, 1346, 111, 1348.5, 128, 1334, 137), ring(1488.6, 873, 1492.4, 871, 1519.4, 929.4, 1515.6, 931.2),
   ]) g.world.clearing(r, { furniture: false, cars: false });
   for (const [x, z] of [[-781.5, 1441.5], [-800.5, 1458.5], [-1165.5, 336.5], [-1200.5, 346.5]]) clear(g, x, z, 1.5, { furniture: false }); // the last two grew through the bridge
+  for (const [x, z] of [[-1049.5, 1962.8], [-1789.5, 472.3]]) clear(g, x, z, 5, { furniture: false, cars: true }); // no trees or parked cars on the way to the church doors
   group(g, 'stmichael', 765, 842, 'chunk', H.stMichael);
   group(g, 'alphonsus', -1192, -1763, 'chunk', H.alphonsus);
   group(g, 'kostka', -1009, 1559, 'chunk', H.kostka);
