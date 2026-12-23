@@ -1,0 +1,11 @@
+numpy
+scipy
+shapely>=2.1
+pyproj
+laspy[lazrs]
+osmium
+rasterio
+requests
+pillow
+opencv-python-headless
+scikit-image

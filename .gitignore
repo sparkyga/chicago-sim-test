@@ -1,0 +1,13 @@
+# local installs
+node_modules/
+.venv/
+# raw downloads and intermediates (re-creatable with pipeline/)
+data/raw/
+data/work/
+# build output and test scratch
+dist/
+.vite/
+test-results/
+*.log
+.DS_Store
+__pycache__/
