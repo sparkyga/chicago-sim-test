@@ -4,7 +4,7 @@ import { geometry } from './models';
 import { lambert, U } from './materials';
 
 /** What a person is doing. The order matters: the shader uses the index. */
-export const MODES = ['stand', 'walk', 'sit', 'cheer', 'wave', 'clap', 'point', 'shout', 'work', 'carry', 'phone', 'pitch', 'bat', 'lean', 'dance', 'crouch'] as const;
+export const MODES = ['stand', 'walk', 'sit', 'cheer', 'wave', 'clap', 'point', 'shout', 'work', 'carry', 'phone', 'pitch', 'bat', 'lean', 'dance', 'crouch', 'toss'] as const;
 export type Mode = (typeof MODES)[number];
 /** Things a person may wear or carry. */
 export const WEAR = { cap: 1, longHair: 2, backpack: 4, coat: 8, beanie: 16, apron: 32, tray: 64, bag: 128, skirt: 256, vest: 512 } as const;
@@ -109,6 +109,11 @@ void person(float t) {
   } else if (m == 13) { lean = -0.10; sh = 0.7; up = -0.2; el = 1.5; hip = sd > 0.0 ? 0.2 : 0.0; } // arms crossed
   else if (m == 14) { float b = sin(w * 6.0); sh = 0.9 + 0.7 * sin(w * 6.0 + sd * 1.57); el = 1.2; up = 0.25; hip = 0.12 * b * sd; knee = -0.25 - 0.2 * b * sd; bob = -0.05 + 0.04 * abs(b); turn = 0.25 * sin(w * 3.0); }
   else if (m == 15) { hip = 1.75; knee = -2.2; bob = -0.38; lean = 0.35; sh = 0.95; el = 0.6; }
+  else if (m == ${MODES.indexOf('toss')}) { // underhand throw: draw back, swing through low, settle. Speed is the progress from 0 to 1.
+    float c = clamp(doing.z, 0.0, 1.0), k = smoothstep(0.0, 0.48, c), r = smoothstep(0.50, 0.70, c), e = smoothstep(0.82, 1.0, c);
+    if (sd > 0.0) { sh = mix(mix(mix(0.55, -0.95, k), 1.45, r), 0.15, e); el = mix(0.75, 0.05, k); hip = -0.22 * r * (1.0 - e); } else { sh = 0.12 - 0.3 * r * (1.0 - e); hip = 0.36 * r * (1.0 - e); knee = -0.22 * r * (1.0 - e); }
+    lean = 0.06 + 0.20 * r * (1.0 - e); nod = -0.08;
+  }
   else { sh += 0.03 * sin(w * 1.1); lean = 0.012 * sin(w * 0.7); nod = 0.06 * sin(w * 0.37 + 2.0); turn = 0.10 * sin(w * 0.23); }
   if (L == 8 || L == 9) rotF(vec3(0.0, 0.48, pv.z), knee);
   if (L >= 6) rotF(vec3(0.0, 0.88, 0.075 * sd), hip);
