@@ -79,6 +79,16 @@ const { open, suite } = require('./lib.cjs');
   });
   t.ok(roofs.stmichael[0] > 28 && roofs.stmichael[1] < roofs.stmichael[0] - 1 && roofs.alphonsus[0] > 26 && roofs.moody[0] > 24 && roofs.hideout[0] > 8, `roofs carry at their slope: ${JSON.stringify(roofs)}`);
 
+  // Signs that come into being far away are painted over the next frames, those near a landing at once.
+  const signs = await p.evaluate(async () => {
+    const hidden = () => { let n = 0; const s = sim.game.sites.live.get('ext:lincolnave'); s?.root.traverse((o) => { if (o.isMesh && !o.visible) n++; }); return s ? n : -1; };
+    await go(-150, -640, 0, -700); sim.advance(5, 1 / 30); const far = hidden();
+    await sim.teleport(1790, 214, 0); sim.advance(0.5); const G = sim.game, gone = hidden();
+    G.goTo(-7, -698, { face: [4, -713] }); for (let i = 0; i < 2000 && !G.settled; i++) { sim.advance(0.05); await new Promise((r) => setTimeout(r, 4)); }
+    return { far, gone, landed: G.settled, near: hidden() };
+  });
+  t.ok(signs.far === 0 && signs.gone === -1 && signs.landed && signs.near === 0, `signs are painted on the way (${signs.far} missing) and before a landing (${signs.near} missing)`);
+
   // In winter the harbors are empty and the fountains are off.
   const winter = await p.evaluate(async () => {
     const n = async () => { await go(1000, -2560, 1000, -2700); sim.advance(2); const s = sim.game.sites.live.get('ext:belmontharbor'); let c = 0; s?.root.traverse((o) => { if (o.isInstancedMesh) c += o.count; }); return [!!s, c]; };
