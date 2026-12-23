@@ -1,0 +1,20 @@
+import type { World } from '../../world/world';
+import { FRAMES, at, type P2 } from './plan';
+
+/** Mapped trees, street furniture and parked cars that would stand in the building, under its eaves or in front of a gate. */
+export function clearings(w: World) {
+  const eave = Array.from({ length: FRAMES + 1 }, (_, k) => at(k, 32.6));
+  // The building itself with the overhang of the bleachers. Lamps and signs on the sidewalk may stay outside the walls.
+  const north: P2[] = [[-368.8, -3066], [-365.4, -3073.5], [-366.4, -3114], [-368.1, -3204.8], [-379.4, -3218.6], [-385.2, -3221.7], [-505.4, -3218.9], [-540.6, -3218.1], [-541, -3209.6], [-546.6, -3209.2]];
+  w.clearing([...eave, ...north], { trees: true, furniture: true, cars: true });
+  w.clearing([[-548, -3150], [-559.6, -3154], [-560.4, -3127], [-559.4, -3113.6], [-548, -3114]], { trees: true, furniture: true, cars: true });
+  // Trees whose crowns would grow through the walkway, on both streets.
+  const trees = { furniture: false, cars: false };
+  w.clearing([[-546, -3209], [-541, -3224.6], [-505, -3226.8], [-392, -3228.4], [-380, -3225.5], [-368, -3217], [-360.6, -3203], [-359.8, -3110], [-359.8, -3062], [-376, -3064], [-376, -3200], [-500, -3214]], trees);
+  // The view of the marquee from the corner of Clark and Addison, and the other gates.
+  w.clearing([at(23.4, 30), at(23.2, 46), [-556, -3040], [-546, -3018], [-524, -3018], [-519, -3030], at(28.6, 30)], { trees: true, furniture: false, cars: false });
+  w.clearing([[-527, -3218], [-527, -3224.4], [-540, -3224.4], [-540, -3218]], { trees: true, furniture: true, cars: true });
+  w.clearing([[-364, -3114.5], [-359, -3114.5], [-359, -3126], [-364, -3126]], { trees: true, furniture: true, cars: true });
+  w.clearing([[-366, -3073], [-378, -3069], [-376, -3062], [-363, -3062]], { trees: true, furniture: true, cars: false });
+  w.clearing([[-368, -3204], [-381, -3218], [-378, -3225], [-364, -3224], [-362, -3208]], { trees: true, furniture: false, cars: false });
+}

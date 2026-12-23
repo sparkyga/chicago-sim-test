@@ -3,7 +3,7 @@ import { DISPLAY } from '../../game/art';
 import { Builder } from '../../game/builder';
 import { decalMaterial } from '../../render/materials';
 import { C } from '../../world/classes';
-import { OX, OZ, at, out } from './plan';
+import { BREAKS, OX, OZ, at, out } from './plan';
 
 /** Colours of the ballpark. */
 export const PAINT = {
@@ -16,12 +16,13 @@ export const shade = (h: number, f: number) => [16, 8, 0].reduce((o, s) => o | (
 /** A height at frame k and offset s, or one height for all. */
 export type Y = number | ((k: number, s: number) => number);
 const yOf = (y: Y, k: number, s: number) => (typeof y === 'number' ? y : y(k, s));
-/** Whole frames between two positions, both ends included. */
-export const frames = (a: number, b: number) => { const r = [a]; for (let k = Math.floor(a) + 1; k < b - 1e-6; k++) if (k > a + 1e-6) r.push(k); r.push(b); return r; };
+/** Frames between two positions at which something changes, or every frame with `all`; both ends included. */
+export const frames = (a: number, b: number, all = false) => { const r = [a]; for (let k = Math.floor(a) + 1; k < b - 1e-6; k++) if (k > a + 1e-6 && (all || BREAKS.has(k))) r.push(k); r.push(b); return r; };
 
 /** Builder that also thinks in frames (k) and metres outward (s) of the grandstand. Its own frame is the world's, moved to OX, OZ. */
 export class Kit extends Builder {
-  constructor() { super(OX, 0, OZ, 0); }
+  /** With `fine`, long pieces are cut at every frame, for light that changes along them. */
+  constructor(readonly fine = false) { super(OX, 0, OZ, 0); }
   /** Local corner from a world position. */
   w(x: number, y: number, z: number) { return [x - OX, y, z - OZ]; }
   /** Local corner from a stand position. */
@@ -29,7 +30,7 @@ export class Kit extends Builder {
 
   /** Level or sloping sheet between two offsets, seen from above, or from below. */
   sheet(k0: number, k1: number, s0: number, s1: number, y: Y, color: number, code = 0, below = false) {
-    const f = frames(k0, k1);
+    const f = frames(k0, k1, this.fine);
     for (let i = 0; i + 1 < f.length; i++) {
       const [a, b] = [f[i], f[i + 1]], q = [this.p(a, s0, yOf(y, a, s0)), this.p(a, s1, yOf(y, a, s1)), this.p(b, s1, yOf(y, b, s1)), this.p(b, s0, yOf(y, b, s0))];
       if (below) q.reverse();
@@ -39,7 +40,7 @@ export class Kit extends Builder {
   }
   /** Upright face at offset s, seen from the field side, or from the street side with `street`. */
   face(k0: number, k1: number, s: number, y0: Y, y1: Y, color: number, code = 0, street = false) {
-    const f = frames(k0, k1);
+    const f = frames(k0, k1, this.fine);
     for (let i = 0; i + 1 < f.length; i++) {
       const [a, b] = street ? [f[i], f[i + 1]] : [f[i + 1], f[i]];
       this.draw.quad(this.p(a, s, yOf(y0, a, s)), this.p(b, s, yOf(y0, b, s)), this.p(b, s, yOf(y1, b, s)), this.p(a, s, yOf(y1, a, s)), color, code);
@@ -54,13 +55,13 @@ export class Kit extends Builder {
   }
   /** Floor to walk on. */
   walk(k0: number, k1: number, s0: number, s1: number, y: Y, th = 0.25, cls: number = C.PAVED) {
-    const f = frames(k0, k1), g = (k: number, s: number): number[] => { const [x, z] = at(k, s); return [x, yOf(y, k, s), z]; };
+    const f = frames(k0, k1, this.fine), g = (k: number, s: number): number[] => { const [x, z] = at(k, s); return [x, yOf(y, k, s), z]; };
     for (let i = 0; i + 1 < f.length; i++) this.floors.quad(g(f[i], s0), g(f[i], s1), g(f[i + 1], s1), g(f[i + 1], s0), th, cls);
     return this;
   }
   /** Solid volume between two offsets, not drawn. */
   mass(k0: number, k1: number, s0: number, s1: number, y0: number, y1: Y) {
-    const f = frames(k0, k1);
+    const f = frames(k0, k1, this.fine);
     for (let i = 0; i + 1 < f.length; i++) { const c = [[f[i], s0], [f[i], s1], [f[i + 1], s1], [f[i + 1], s0]]; this.block(c.map(([k, s]): [number, number] => { const q = this.p(k, s, 0); return [q[0], q[2]]; }), y0, Math.max(...c.map(([k, s]) => yOf(y1, k, s)))); }
     return this;
   }
@@ -80,6 +81,11 @@ export class Kit extends Builder {
   }
   /** Square bar between two local corners. */
   bar(a: number[], b: number[], w: number, color: number, code = 0) { this.draw.beam(a, b, w, color, code); return this; }
+  /** Thin member of a truss: two crossed strips, half the cost of a bar and the same from a few metres away. */
+  rod(a: number[], b: number[], w: number, color: number) {
+    const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(d[0], d[1], d[2]) || 1, u = d.map((q) => q / l), n = Math.abs(u[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], s = [u[1] * n[2] - u[2] * n[1], u[2] * n[0] - u[0] * n[2], u[0] * n[1] - u[1] * n[0]], m = Math.hypot(s[0], s[1], s[2]), t = s.map((q) => q / m), r = [u[1] * t[2] - u[2] * t[1], u[2] * t[0] - u[0] * t[2], u[0] * t[1] - u[1] * t[0]];
+    this.strip(a, b, w, t, color); return this.strip(a, b, w, r, color);
+  }
   /** Flat strip between two corners, drawn from both sides: grilles and thin bars. `n` is the direction it faces. */
   strip(a: number[], b: number[], w: number, n: number[], color: number, code = 0) {
     const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], c = [d[1] * n[2] - d[2] * n[1], d[2] * n[0] - d[0] * n[2], d[0] * n[1] - d[1] * n[0]], l = (Math.hypot(c[0], c[1], c[2]) || 1) * 2 / w, u = c.map((q) => q / l);
@@ -100,7 +106,7 @@ export class Kit extends Builder {
     return this;
   }
   /** Railing along the stand at offset s. */
-  railK(k0: number, k1: number, s: number, y: Y, h = 1.07, color = PAINT.steel) { return this.handrail(frames(k0, k1).map((k) => this.p(k, s, yOf(y, k, s))), h, color); }
+  railK(k0: number, k1: number, s: number, y: Y, h = 1.07, color = PAINT.steel) { return this.handrail(frames(k0, k1, this.fine).map((k) => this.p(k, s, yOf(y, k, s))), h, color); }
   /** Stairs between two local corners of their middle line: drawn as steps with closed sides, walked as a slope. */
   flight(a: number[], b: number[], width: number, color: number, code = 0) { return this.stairs(a[0], a[1], a[2], b[0], b[1], b[2], width, color, code); }
 }

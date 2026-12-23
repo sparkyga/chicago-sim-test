@@ -2,12 +2,14 @@ import { M } from '../../game/art';
 import { C } from '../../world/classes';
 import { flagMesh, number, plain, stripes, type Flag } from './flags';
 import { drawFlag } from '../../game/art';
-import { Kit, PAINT, shade } from './kit';
+import { Kit, PAINT, frames, shade } from './kit';
 import { FLAGPOLES, FRAMES, LOWROOF, MAST, POLES, ROOF, S_BACK, TOWERS, at, fieldY, type P2 } from './plan';
 
 /** Height of a roof line of [s, y] corners at offset s. */
 const heightOf = (line: P2[]) => (_: number, s: number) => { for (let i = 0; i + 1 < line.length; i++) if (s <= line[i + 1][0] || i === line.length - 2) return line[i][1] + ((line[i + 1][1] - line[i][1]) * (s - line[i][0])) / (line[i + 1][0] - line[i][0]); return 0; };
 export const roofY = heightOf(ROOF), lowRoofY = heightOf(LOWROOF);
+/** Straight stretches between two frames. */
+const runs = (a: number, b: number): P2[] => { const f = frames(a, b); return f.slice(1).map((v, i): P2 => [f[i], v]); };
 /** Raised vents on the lower roof, one bay each. */
 const VENTS = [2, 8, 17, 22, 28, 33, 42, 48];
 
@@ -20,17 +22,18 @@ export function roofs(): Kit {
   for (const k of [0, FRAMES]) for (const [a, b] of [[e0, ridge], [ridge, e1]]) for (const r of [false, true]) K.end(k + ((k ? 1 : -1) * (r === !!k ? 0.01 : -0.01)), a[0], b[0], (q, s) => roofY(q, s) - 0.42, (q, s) => roofY(q, s) + 0.05, PAINT.steel, 0, r);
   // Seams of the roofing down the slope, and the ridge cap.
   for (let k = 0; k <= FRAMES; k++) for (const [a, b] of [[e0, ridge], [ridge, e1]]) K.bar(K.p(k, a[0] + 0.1, a[1] + 0.02), K.p(k, b[0], b[1] + 0.02), 0.06, shade(PAINT.roof, 0.88));
-  for (let k = 0; k < FRAMES; k++) K.bar(K.p(k, ridge[0], ridge[1] + 0.02), K.p(k + 1, ridge[0], ridge[1] + 0.02), 0.14, shade(PAINT.roof, 0.8));
+  for (const [a, b] of runs(0, FRAMES)) K.bar(K.p(a, ridge[0], ridge[1] + 0.02), K.p(b, ridge[0], ridge[1] + 0.02), 0.14, shade(PAINT.roof, 0.8));
   // Trusses.
   const lo = 32.02, ns = [0.7, 3.8, 6.9, ridge[0], 12.9, 15.6, 18];
   for (let k = 0; k <= FRAMES; k++) {
     const hi = (s: number) => roofY(k, s) - th - 0.1;
     K.bar(K.p(k, ns[0], lo), K.p(k, ns[6], lo), 0.14, g).bar(K.p(k, ns[0], hi(ns[0])), K.p(k, ridge[0], hi(ridge[0])), 0.14, g).bar(K.p(k, ridge[0], hi(ridge[0])), K.p(k, ns[6], hi(ns[6])), 0.14, g);
-    for (let i = 1; i < 6; i++) { K.bar(K.p(k, ns[i], lo), K.p(k, ns[i], hi(ns[i])), 0.09, g); if (i < 3) K.bar(K.p(k, ns[i], lo), K.p(k, ns[i + 1], hi(ns[i + 1])), 0.08, g); else if (i > 3) K.bar(K.p(k, ns[i], lo), K.p(k, ns[i - 1], hi(ns[i - 1])), 0.08, g); }
+    for (let i = 1; i < 6; i++) { K.rod(K.p(k, ns[i], lo), K.p(k, ns[i], hi(ns[i])), 0.09, g); if (i < 3) K.rod(K.p(k, ns[i], lo), K.p(k, ns[i + 1], hi(ns[i + 1])), 0.08, g); else if (i > 3) K.rod(K.p(k, ns[i], lo), K.p(k, ns[i - 1], hi(ns[i - 1])), 0.08, g); }
   }
-  for (const s of [ns[1], ns[2], ns[4], ns[5]]) for (let k = 0; k < FRAMES; k++) K.bar(K.p(k, s, roofY(k, s) - th - 0.08), K.p(k + 1, s, roofY(k, s) - th - 0.08), 0.12, g);
+  for (const s of [ns[1], ns[2], ns[4], ns[5]]) for (const [a, b] of runs(0, FRAMES)) K.bar(K.p(a, s, roofY(a, s) - th - 0.08), K.p(b, s, roofY(a, s) - th - 0.08), 0.12, g);
   // Lamps over the upper deck.
-  for (let k = 0; k < FRAMES; k++) { const p = K.p(k + 0.5, 6.9, 31.95); K.bar(K.p(k, 6.9, lo + 0.05), K.p(k + 1, 6.9, lo + 0.05), 0.06, g); K.draw.box(p[0], p[1], p[2], 0.5, 0.12, 0.5, shade(PAINT.steel, 0.7), 0, 'b'); K.draw.quad([p[0] - 0.22, p[1] - 0.05, p[2] - 0.22], [p[0] + 0.22, p[1] - 0.05, p[2] - 0.22], [p[0] + 0.22, p[1] - 0.05, p[2] + 0.22], [p[0] - 0.22, p[1] - 0.05, p[2] + 0.22], 0xfff2d8, M.LAMP); }
+  for (const [a, b] of runs(0, FRAMES)) K.bar(K.p(a, 6.9, lo + 0.05), K.p(b, 6.9, lo + 0.05), 0.06, g);
+  for (let k = 0; k < FRAMES; k++) { const p = K.p(k + 0.5, 6.9, 31.95); K.draw.box(p[0], p[1], p[2], 0.5, 0.12, 0.5, shade(PAINT.steel, 0.7), 0, 'b'); K.draw.quad([p[0] - 0.22, p[1] - 0.05, p[2] - 0.22], [p[0] + 0.22, p[1] - 0.05, p[2] - 0.22], [p[0] + 0.22, p[1] - 0.05, p[2] + 0.22], [p[0] - 0.22, p[1] - 0.05, p[2] + 0.22], 0xfff2d8, M.LAMP); }
   // Lower roof.
   K.sheet(0, FRAMES, S_BACK + 0.12, l1[0], lowRoofY, shade(PAINT.roof, 0.96)).walk(0, FRAMES, S_BACK + 0.12, l1[0], lowRoofY, th, C.DECK).sheet(0, FRAMES, S_BACK - 0.1, l1[0], under(lowRoofY), shade(PAINT.cream, 0.7), M.BOARDS, true);
   K.face(0, FRAMES, l1[0], l1[1] - 0.45, l1[1] + 0.05, PAINT.steel, 0, true).face(0, FRAMES, l1[0] - 0.05, l1[1] - 0.45, l1[1] - 0.15, PAINT.steel).sheet(0, FRAMES, l1[0] - 0.05, l1[0], l1[1] - 0.45, PAINT.steel, 0, true);
@@ -39,7 +42,7 @@ export function roofs(): Kit {
   for (const k of VENTS) vent(K, k);
   for (const [a, b] of TOWERS) tower(K, a, b);
   // Rails that run along the ridge from tower to tower.
-  for (const [a, b] of [[0, 18], [34, FRAMES]]) for (let k = a; k < b; k++) for (const y of [36.1, 36.7, 37.2]) K.bar(K.p(k, 10.4, y), K.p(k + 1, 10.4, y), 0.07, g);
+  for (const [p, q] of [[0, 18], [34, FRAMES]]) for (const [a, b] of runs(p, q)) for (const y of [36.1, 36.7, 37.2]) K.rod(K.p(a, 10.4, y), K.p(b, 10.4, y), 0.08, g);
   for (const [a, b] of [[5, 7], [12, 15], [38, 40], [44, 47]]) for (let k = a + 1; k < b; k++) K.bar(K.p(k, 10.4, 34.7), K.p(k, 10.4, 37.2), 0.1, g);
   // Poles for the pennants along the front edge, on the wall by the gates and on the scoreboard.
   for (const [x, y, z, h] of poles()) { K.draw.cyl(x - K.x, z - K.z, y, y + h, h > 8 ? 0.09 : 0.045, h > 8 ? 0.05 : 0.03, 6, 0xe9e8e2); K.draw.ball(x - K.x, y + h + 0.06, z - K.z, 0.08, 0.08, 0.08, 6, PAINT.brass); }
@@ -66,7 +69,7 @@ function tower(K: Kit, a: number, b: number) {
   for (let k = a; k < b; k++) {
     K.bar(K.p(k, 10.1, 42.4), K.p(k + 1, 10.1, 42.4), 0.16, g);
     // Arch.
-    const n = 6; for (let i = 0; i < n; i++) { const h = (f: number) => 39.75 + 1.6 * Math.sin(Math.PI * f) ** 0.8; K.bar(K.p(k + i / n, 10.1, h(i / n)), K.p(k + (i + 1) / n, 10.1, h((i + 1) / n)), 0.13, g); }
+    const n = 6; for (let i = 0; i < n; i++) { const h = (f: number) => 39.75 + 1.6 * Math.sin(Math.PI * f) ** 0.8; K.rod(K.p(k + i / n, 10.1, h(i / n)), K.p(k + (i + 1) / n, 10.1, h((i + 1) / n)), 0.15, g); }
     for (const [s0, s1, y] of [[11.9, 13.1, 39.5], [13.8, 15, 36.95]]) { K.sheet(k, k + 1, s0, s1, y, 0x8d918c, M.LOUVER).sheet(k, k + 1, s0, s1, y - 0.05, 0x6f736e, 0, true); K.bar(K.p(k, s1, y + 1), K.p(k + 1, s1, y + 1), 0.05, g); }
   }
   // Lamps: housings that lean toward the field.

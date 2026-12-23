@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { M } from '../../game/art';
 import { lambert } from '../../render/materials';
 import { C } from '../../world/classes';
+import { FLOOD, FLOOD_GLSL } from './flood';
 import { GRASS, STEP_OUT, split } from './ground';
 import { Kit, PAINT, shade } from './kit';
 import { AIM, DIAMOND, DUGOUTS, FENCE, FOUL, FT, HOME, OX, OZ, POLES, diamondY, fieldY, fromHome, type Dugout, type P2 } from './plan';
@@ -31,8 +32,10 @@ function turfMaterial() {
     name: 'wrigley-turf',
     vHead: 'attribute float zone;\nvarying float vZ;',
     vBegin: 'vZ = zone;',
-    fHead: 'varying float vZ;\nuniform vec3 uGrassTint;',
-    color: `vec2 q = w - vec2(${f(HOME.x)}, ${f(HOME.z)});
+    fHead: `varying float vZ;\nuniform vec3 uGrassTint;\n${FLOOD_GLSL}`,
+    uniforms: { uFlood: FLOOD },
+    color: `rm = vec4(flood(vWP, n), 1.0);
+      vec2 q = w - vec2(${f(HOME.x)}, ${f(HOME.z)});
       float S = ${f(Math.sin(AIM))}, K = ${f(Math.cos(AIM))}, fw = q.x * S - q.y * K, r = q.x * K + q.y * S, a = (fw + r) * 0.70710678, b = (fw - r) * 0.70710678, B = ${f(90 * FT)};
       float px = max(length(fwidth(w)) * 0.7, 0.002), nz = (vnoise(w * 2.7) - 0.5) * 0.10 + (vnoise(w * 11.0) - 0.5) * 0.03, near = 1.0 - smoothstep(0.02, 0.10, px), mid = 1.0 - smoothstep(0.1, 0.5, px);
       #define COVER(d) clamp(0.5 - (d) / px, 0.0, 1.0)

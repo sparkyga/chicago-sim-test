@@ -20,10 +20,12 @@ export const SHOPS: Shop[] = (() => { let f = 0, d = 0; return Array.from({ leng
 
 /** Everything under the lower deck: floors, walls, shops, stairs to the seats, gate halls. */
 export function concourse(signs: Signs): Kit {
-  const K = new Kit(), floor = shade(PAINT.floor, 0.86), cream = shade(PAINT.cream, 0.88), green = shade(PAINT.steel, 1.25), kEnd = (s: number) => kRight(s) - 0.02, S1 = S_SHOPS + 0.4;
+  const K = new Kit(true), floor = shade(PAINT.floor, 0.86), cream = shade(PAINT.cream, 0.88), green = shade(PAINT.steel, 1.25), kEnd = (s: number) => kRight(s) - 0.02, S1 = S_SHOPS + 0.4;
   const Y = (k: number, s: number) => concourseY(k, s) + 0.005;
+  // The right field end is cut off at a slant, so every sheet gets a corner added there.
+  const toEnd = (k0: number, p: number, q: number, y: (k: number, s: number) => number, c: number, m: number, below = false) => { K.sheet(k0, kEnd(q), p, q, y, c, m, below); const t = [[kEnd(q), p], [kEnd(q), q], [kEnd(p), p]].map(([k, s]) => K.p(k, s, y(k, s))); if (below) t.reverse(); K.draw.quad(t[0], t[1], t[2], t[2], c, m); };
   // The floor is cut finely enough for the daylight to fade on it.
-  for (const [p, q] of [[S_INNER, -2.6], [-2.6, 1.5], [1.5, 6.5], [6.5, S1]]) for (let k = 0; k <= FRAMES * 2; k++) K.sheet(k ? k / 2 : K_LEFT, k === FRAMES * 2 ? kEnd(q) : (k + 1) / 2, p, q, Y, floor, M.CONCRETE);
+  for (const [p, q] of [[S_INNER, -2.6], [-2.6, 1.5], [1.5, 6.5], [6.5, S1]]) for (let k = 0; k <= FRAMES * 2; k++) if (k === FRAMES * 2) toEnd(FRAMES, p, q, Y, floor, M.CONCRETE); else K.sheet(k ? k / 2 : K_LEFT, (k + 1) / 2, p, q, Y, floor, M.CONCRETE);
   // Inner wall under the seats, with the stairs up to them.
   const gaps = TUNNELS.map((k): P2 => { const w = wellHalf(k) / bayWidth(k, S_INNER); return [k - w, k + w]; });
   for (const [a, b] of minus(K_LEFT, kEnd(S_INNER), gaps)) { K.face(a, b, S_INNER, (k, s) => Y(k, s) - 0.2, (k, s) => Y(k, s) + 1.25, green, M.TILE, true).face(a, b, S_INNER, (k, s) => Y(k, s) + 1.25, soffit, cream, M.BRICK, true); K.mass(a, b, S_INNER - 0.2, S_INNER, 4.5, (k) => soffit(k, S_INNER)); }
@@ -31,7 +33,7 @@ export function concourse(signs: Signs): Kit {
   // Ceiling: the underside of the seats, beams at every frame, pipes and lamps.
   const dark = shade(PAINT.cream, 0.62), beam = shade(PAINT.steel, 1.1), s1 = rowS(tier('B'), wellRows(26.5)) + 0.02;
   for (const [a, b] of minus(K_LEFT, kEnd(S_INNER), gaps.filter((_, i) => TUNNELS[i] === 26.5))) K.sheet(a, b, S_INNER, s1, soffit, dark, M.CONCRETE, true);
-  K.sheet(K_LEFT, kEnd(s1), s1, 1.92, soffit, dark, M.CONCRETE, true).sheet(K_LEFT, kEnd(2), 1.92, 3.1, soffit, dark, M.CONCRETE, true).sheet(K_LEFT, kEnd(3), 3.1, S_COL, soffit, shade(dark, 0.95), M.CONCRETE, true).sheet(K_LEFT, kEnd(S_COL), S_COL, S1, soffit, shade(dark, 0.9), M.CONCRETE, true);
+  toEnd(K_LEFT, s1, 1.92, soffit, dark, M.CONCRETE, true); toEnd(K_LEFT, 1.92, 3.1, soffit, dark, M.CONCRETE, true); toEnd(K_LEFT, 3.1, S_COL, soffit, shade(dark, 0.95), M.CONCRETE, true); toEnd(K_LEFT, S_COL, S1, soffit, shade(dark, 0.9), M.CONCRETE, true);
   for (let k = 0; k <= FRAMES; k++) {
     const P = (s: number, d: number) => K.p(k, s, soffit(k, s) - d);
     K.bar(P(S_INNER, 0.2), P(1.92, 0.2), 0.34, beam).bar(P(1.92, 0.2), P(3.1, 0.2), 0.34, beam).bar(P(3.1, 0.2), P(S_SHOPS, 0.2), 0.34, beam);

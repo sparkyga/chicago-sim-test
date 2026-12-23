@@ -25,7 +25,7 @@ function trim(q: number[][]): number[][][] {
   return list;
 }
 
-/** Stretches of a row between holes, cut at every frame. */
+/** Stretches of a row between holes, cut where the stands bend. */
 function spans(k0: number, k1: number, holes: P2[]): P2[] {
   let free: P2[] = [[k0, k1]];
   for (const [a, b] of holes) free = free.flatMap(([p, q]): P2[] => (b <= p || a >= q ? [[p, q]] : ([[p, a], [b, q]] as P2[]).filter(([x, y]) => y - x > 1e-3)));
@@ -95,14 +95,14 @@ export function lowerDeck(): Kit {
     for (const t of [A, B, D]) for (let i = 0; i < t.rows; i++) {
       const s0 = rowS(t, i), s1 = s0 + t.tread, a = k(s0), b = k(s1), y = rowY(t, i, a) + 1.15, way = right ? WAY_RIGHT : WAY_LEFT, lo = s0 >= way.s0 && s1 <= way.s1 ? way.head : CONCOURSE_Y - 0.4, p = (s: number, kk: number, yy: number, o: number) => { const q = K.p(kk, s, yy); return [q[0] + (right ? o : 0), q[1], q[2] - (right ? 0 : o)]; };
       if (wallAt(a) > s1 - 0.1) continue;
-      const q = (o: number) => [p(s0, a, lo, o), p(s1, b, lo, o), p(s1, b, y, o), p(s0, a, y, o)], [F, G] = [q(0), q(0.28)], col = PAINT.brick;
+      const q = (o: number) => [p(s0, a, lo, o), p(s1, b, lo, o), p(s1, b, y, o), p(s0, a, y, o)], [F, G] = [q(0), q(0.32)], col = PAINT.brick;
       const R = (c: number[][], flip: boolean) => { if (flip) c = [...c].reverse(); K.draw.quad(c[0], c[1], c[2], c[3], col, M.BRICK); };
       R(F, !right); R(G, right);
       const T = [F[3], F[2], G[2], G[3]]; R(right ? T : [...T].reverse(), true);
       K.block([[F[0][0], F[0][2]], [F[1][0], F[1][2]], [G[1][0], G[1][2]], [G[0][0], G[0][2]]], lo, y);
     }
     for (const [s0, s1, h] of [[lower.s0, lower.s1, lower.y], [middle.s0, middle.s1, middle.y]]) {
-      const a = k(s0), b = k(s1), y = h + lift(a) + 1.15, lo = CONCOURSE_Y - 0.4, p = (s: number, kk: number, yy: number, o: number) => { const q = K.p(kk, s, yy); return [q[0] + (right ? o : 0), q[1], q[2] - (right ? 0 : o)]; }, q = (o: number) => [p(s0, a, lo, o), p(s1, b, lo, o), p(s1, b, y, o), p(s0, a, y, o)], [F, G] = [q(0), q(0.28)];
+      const a = k(s0), b = k(s1), y = h + lift(a) + 1.15, lo = CONCOURSE_Y - 0.4, p = (s: number, kk: number, yy: number, o: number) => { const q = K.p(kk, s, yy); return [q[0] + (right ? o : 0), q[1], q[2] - (right ? 0 : o)]; }, q = (o: number) => [p(s0, a, lo, o), p(s1, b, lo, o), p(s1, b, y, o), p(s0, a, y, o)], [F, G] = [q(0), q(0.32)];
       const R = (c: number[][], flip: boolean) => { if (flip) c = [...c].reverse(); K.draw.quad(c[0], c[1], c[2], c[3], PAINT.brick, M.BRICK); };
       R(F, !right); R(G, right); const T = [F[3], F[2], G[2], G[3]]; R(right ? T : [...T].reverse(), true);
       K.block([[F[0][0], F[0][2]], [F[1][0], F[1][2]], [G[1][0], G[1][2]], [G[0][0], G[0][2]]], lo, y);
@@ -167,8 +167,7 @@ export function upperDeck(): Kit {
   K.sheet(0, FRAMES, -0.83, -0.8, D.y0, PAINT.steel).railK(0.02, FRAMES - 0.02, -0.7, D.y0);
   // Fence at the back, open to the wind.
   K.face(0, FRAMES, S_BACK, 24, yT, shade(PAINT.steel, 0.8), M.LOUVER, true).face(0, FRAMES, S_BACK - 0.02, soffit, yT, shade(PAINT.steel, 0.7), M.LOUVER);
-  for (let k = 0; k < FRAMES; k++) K.thin.quad(K.p(k, S_BACK, yT), K.p(k + 1, S_BACK, yT), K.p(k + 1, S_BACK, 31.2), K.p(k, S_BACK, 31.2), PAINT.steel, M.CHAINLINK);
-  for (let k = 0; k < FRAMES; k++) for (const y of [yT + 1.05, 31.2]) K.bar(K.p(k, S_BACK, y), K.p(k + 1, S_BACK, y), 0.07, PAINT.steel);
+  for (const [a, b] of spans(0, FRAMES, [])) { K.thin.quad(K.p(a, S_BACK, yT), K.p(b, S_BACK, yT), K.p(b, S_BACK, 31.2), K.p(a, S_BACK, 31.2), PAINT.steel, M.CHAINLINK); for (const y of [yT + 1.05, 31.2]) K.bar(K.p(a, S_BACK, y), K.p(b, S_BACK, y), 0.07, PAINT.steel); }
   K.mass(0, FRAMES, S_BACK, S_BACK + 0.12, 24, 31.2);
   // Ends.
   for (const [k, right] of [[0, false], [FRAMES, true]] as const) {
@@ -181,9 +180,9 @@ export function upperDeck(): Kit {
   for (let k = 0; k <= FRAMES; k++) {
     const lo = 20.35, hi = (s: number) => soffit(k, s) - 0.12;
     K.bar(K.p(k, ns[1], lo), K.p(k, ns[6], lo), 0.16, g).bar(K.p(k, -0.7, hi(-0.7)), K.p(k, ns[6], hi(ns[6])), 0.18, g);
-    for (let i = 1; i < ns.length; i++) { if (i !== 3) K.bar(K.p(k, ns[i], lo), K.p(k, ns[i], hi(ns[i])), 0.1, g); if (i > 1) K.bar(K.p(k, ns[i], lo), K.p(k, ns[i - 1], hi(ns[i - 1])), 0.09, g); }
+    for (let i = 1; i < ns.length; i++) { if (i !== 3) K.rod(K.p(k, ns[i], lo), K.p(k, ns[i], hi(ns[i])), 0.1, g); if (i > 1) K.rod(K.p(k, ns[i], lo), K.p(k, ns[i - 1], hi(ns[i - 1])), 0.09, g); }
   }
-  for (const s of [ns[2], S_COL, ns[5]]) for (let k = 0; k < FRAMES; k++) K.bar(K.p(k, s, soffit(k, s) - 0.2), K.p(k + 1, s, soffit(k, s) - 0.2), 0.16, g);
+  for (const s of [ns[2], S_COL, ns[5]]) for (const [a, b] of spans(0, FRAMES, [])) K.bar(K.p(a, s, soffit(a, s) - 0.2), K.p(b, s, soffit(a, s) - 0.2), 0.16, g);
   return K;
 }
 const WELL_HALF_UP = 1.25;

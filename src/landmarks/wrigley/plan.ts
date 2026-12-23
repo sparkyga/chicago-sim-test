@@ -96,6 +96,13 @@ export function at(k: number, s: number): P2 {
   const i = Math.min(FRAMES - 1, Math.max(0, Math.floor(k))), f = k - i, a = ST[i], b = ST[i + 1];
   return [(a.x + a.nx * s) * (1 - f) + (b.x + b.nx * s) * f, (a.z + a.nz * s) * (1 - f) + (b.z + b.nz * s) * f];
 }
+/** Frames at which the stands bend, or at which the lower deck begins to rise. Between two of them everything runs straight and level,
+ *  so a row can be one long piece. */
+export const BREAKS: ReadonlySet<number> = new Set(Array.from({ length: FRAMES + 1 }, (_, i) => i).filter((i) => {
+  if (!i || i === FRAMES || (i > 3 && i < 7) || (i > 45 && i < 49)) return true;
+  const [a, b, c] = [ST[i - 1], ST[i], ST[i + 1]];
+  return Math.hypot(a.x + c.x - 2 * b.x, a.z + c.z - 2 * b.z) > 2e-3 || Math.hypot(a.nx - c.nx, a.nz - c.nz) > 1e-3;
+}));
 /** Outward direction at frame k. */
 export function out(k: number): P2 { const i = Math.min(FRAMES - 1, Math.max(0, Math.floor(k))), f = Math.min(1, Math.max(0, k - i)), a = ST[i], b = ST[i + 1]; return unit(a.nx * (1 - f) + b.nx * f, a.nz * (1 - f) + b.nz * f); }
 /** Player yaw of someone in the stands at frame k who faces the field squarely. */

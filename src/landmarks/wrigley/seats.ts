@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { lambert } from '../../render/materials';
-import { AISLES, DUGOUTS, FRAMES, OX, OZ, S_COL, TIERS, TUNNELS, UPSTAIRS, at, lift, locate, wallAt, yawIn, type P2, type Tier } from './plan';
+import { FLOOD, FLOOD_GLSL } from './flood';
+import { AISLES, BREAKS, DUGOUTS, FRAMES, OX, OZ, S_COL, TIERS, TUNNELS, UPSTAIRS, at, lift, locate, wallAt, yawIn, type P2, type Tier } from './plan';
 
 /** Lower deck beyond the last frames: a little past frame 0, and in right field up to the wall at this x. */
 export const K_LEFT = -0.6, X_RIGHT = -373.4;
@@ -24,23 +25,25 @@ const DUG = DUGOUTS.map((d) => { const e = 0.35, l = Math.hypot(d.b[0] - d.a[0],
 export const DUG_K = DUG;
 export const frontS = (k: number) => { let s = wallAt(k) + 0.3; for (const d of DUG) if (k > d.k0 && k < d.k1) s = Math.max(s, d.s); return s; };
 
-/** Frames between which row i of a tier has seats, bay by bay. */
+/** Frames between which row i of a tier has seats, one stretch between two aisles or bends after the other. */
 export function pieces(t: Tier, i: number): P2[] {
   const s = rowS(t, i), mid = s + t.tread / 2, low = t.no < 300, k0 = low ? K_LEFT + 0.12 : 0.06, k1 = low ? kRight(mid) - 0.08 : FRAMES - 0.06, out: P2[] = [], cut: P2[] = [];
-  for (let b = Math.floor(k0); b < k1; b++) {
-    const w = bayWidth(b, mid), hole = (k: number, half: number) => cut.push([k - half / w, k + half / w]);
+  // From one bend of the stands to the next.
+  const stops = [k0, ...[...BREAKS].filter((k) => k > k0 && k < k1), k1];
+  for (let e = 0; e + 1 < stops.length; e++) {
+    const b = stops[e], end = stops[e + 1], w = bayWidth(b, mid), hole = (k: number, half: number) => cut.push([k - half / w, k + half / w]);
     cut.length = 0;
     // Near the plate a stairwell is wider than its bay, so look at the neighbours as well.
-    for (const a of AISLES) if (a > b - 1 && a < b + 2) {
+    for (const a of AISLES) if (a > b - 1 && a < end + 1) {
       const well = (t.id === 'B' && TUNNELS.includes(a) && i <= wellRows(a)) || (t.id === 'E' && UPSTAIRS.includes(a) && i <= WELL_ROWS.E);
-      if (well) hole(a, wellHalf(a) + WELL_SIDE); else if (a > b && a < b + 1) hole(a, AISLE);
+      if (well) hole(a, wellHalf(a) + WELL_SIDE); else hole(a, AISLE);
     }
-    if (S_COL > s - 0.1 && S_COL < s + t.tread + 0.1) { hole(b, 0.34); hole(b + 1, 0.34); }
+    if (S_COL > s - 0.1 && S_COL < s + t.tread + 0.1) for (let k = Math.ceil(b); k <= end; k++) hole(k, 0.34);
     if (t.id === 'A') for (const d of DUG) if (s < d.s) cut.push([d.k0, d.k1]);
-    let free: P2[] = [[Math.max(k0, b), Math.min(k1, b + 1)]];
+    let free: P2[] = [[b, end]];
     for (const [a, c] of cut) free = free.flatMap(([p, q]): P2[] => (c <= p || a >= q ? [[p, q]] : ([[p, a], [c, q]] as P2[]).filter(([x, y]) => y - x > 1e-3)));
     // The foul wall cuts into the front rows.
-    if (t.id === 'A') free = free.flatMap(([p, q]): P2[] => { const n = 8, ok = Array.from({ length: n + 1 }, (_, j) => frontS(p + ((q - p) * j) / n) <= s), r: P2[] = []; let a = -1; ok.forEach((v, j) => { if (v && a < 0) a = j; if ((!v || j === n) && a >= 0) { const e = v ? j : j - 1; if (e > a) r.push([p + ((q - p) * a) / n, p + ((q - p) * e) / n]); a = -1; } }); return r; });
+    if (t.id === 'A') free = free.flatMap(([p, q]): P2[] => { const n = Math.max(2, Math.round((q - p) * 8)), ok = Array.from({ length: n + 1 }, (_, j) => frontS(p + ((q - p) * j) / n) <= s), r: P2[] = []; let a = -1; ok.forEach((v, j) => { if (v && a < 0) a = j; if ((!v || j === n) && a >= 0) { const e = v ? j : j - 1; if (e > a) r.push([p + ((q - p) * a) / n, p + ((q - p) * e) / n]); a = -1; } }); return r; });
     for (const [p, q] of free) if ((q - p) * w > 0.46) out.push([p, q]);
   }
   return out;
@@ -65,8 +68,10 @@ function seatMaterial() {
     name: 'wrigley-seats',
     vHead: 'attribute vec2 suv;\nattribute vec4 look;\nvarying vec2 vS;\nvarying vec4 vL;',
     vBegin: 'vS = suv;\nvL = look;',
-    fHead: 'varying vec2 vS;\nvarying vec4 vL;',
-    color: `float side = vL.r * 255.0, id = floor(vS.x), u = fract(vS.x) - 0.5, v = vS.y, px = max(fwidth(vS.x), 1e-4), r1 = h21(vec2(id, vL.b * 255.0));
+    fHead: `varying vec2 vS;\nvarying vec4 vL;\n${FLOOD_GLSL}`,
+    uniforms: { uFlood: FLOOD },
+    color: `rm = vec4(flood(vWP, n), 1.0);
+      float side = vL.r * 255.0, id = floor(vS.x), u = fract(vS.x) - 0.5, v = vS.y, px = max(fwidth(vS.x), 1e-4), r1 = h21(vec2(id, vL.b * 255.0));
       vec3 c = vec3(0.022, 0.108, 0.048) * (0.90 + 0.22 * r1);
       float fine = 1.0 - smoothstep(0.10, 0.42, px), edge = abs(abs(u) - 0.5);
       if (side < 1.5) { // front: folded pan above, back behind it, cast legs with arm rests between the seats. Rear: the back.

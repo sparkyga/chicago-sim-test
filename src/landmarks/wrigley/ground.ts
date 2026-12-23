@@ -146,5 +146,19 @@ function regrade(c: Chunk) {
   }
 }
 
+/** The mapped bandstand is a plain grey box. It goes, because the plaza has a proper one: x from, x to, z from, z to. */
+const BOX = [-573, -565.2, -3110.9, -3104.9];
+function strike(c: Chunk, w: World) {
+  if (c.x0 > BOX[1] || c.x0 + 256 < BOX[0] || c.z0 > BOX[3] || c.z0 + 256 < BOX[2]) return;
+  const within = (x: number, z: number) => x > BOX[0] && x < BOX[1] && z > BOX[2] && z < BOX[3];
+  for (const o of c.group.children) if (o instanceof THREE.Mesh && o.geometry.getAttribute('wuv')) {
+    const P = o.geometry.getAttribute('position'), I = o.geometry.index!, X = c.x0 + o.position.x, Z = c.z0 + o.position.z;
+    for (let t = 0; t < I.count; t += 3) if ([0, 1, 2].every((k) => { const v = I.getX(t + k); return within(P.getX(v) + X, P.getZ(v) + Z); })) { const v = I.getX(t); I.setX(t + 1, v); I.setX(t + 2, v); }
+  }
+  const dead = c.solids.prisms.filter((p) => p.minX > BOX[0] && p.maxX < BOX[1] && p.minZ > BOX[2] && p.maxZ < BOX[3]);
+  w.collision.remove({ prisms: dead, segs: [], posts: [] });
+  c.solids.prisms = c.solids.prisms.filter((p) => !dead.includes(p));
+}
+
 /** Call once, when the module registers. */
-export function prepareGround(w: World) { w.onChunk.push((c, on) => { if (on) regrade(c); }); }
+export function prepareGround(w: World) { w.onChunk.push((c, on) => { if (on) { regrade(c); strike(c, w); } }); }
