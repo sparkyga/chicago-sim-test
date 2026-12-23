@@ -4,7 +4,7 @@ import type { Game } from '../../game/game';
 import type { Built } from '../../game/sites';
 import type { Room } from '../../render/rooms';
 import type { Shape } from '../../world/build/shape';
-import { ART, ART_LIT, shapeOf } from './art';
+import { ART_LIT, OPEN, shapeOf } from './art';
 import { Kit } from './kit';
 import type { P2 } from './life';
 import { alongX, alongZ, Masonry, outward, type Hole, type Plane } from './walls';
@@ -32,19 +32,19 @@ class Barn {
     const a = z0 - e0, b = z1 + e1;
     for (let i = 1; i < n; i++) {
       const [u0, y0] = P[i - 1], [u1, y1] = P[i];
-      S.quad([u0, y0 + th, b], [u1, y1 + th, b], [u1, y1 + th, a], [u0, y0 + th, a], color, M.SHINGLE); S.quad([u0, y0, a], [u1, y1, a], [u1, y1, b], [u0, y0, b], WOODS, M.BOARDS);
-      S.quad([u0, y0 - 0.1, b], [u1, y1 - 0.1, b], [u1, y1 + th, b], [u0, y0 + th, b], WHITE); S.quad([u1, y1 - 0.1, a], [u0, y0 - 0.1, a], [u0, y0 + th, a], [u1, y1 + th, a], WHITE);
+      S.quad([u0, y0 + th, b], [u1, y1 + th, b], [u1, y1 + th, a], [u0, y0 + th, a], color, M.SHINGLE + OPEN); S.quad([u0, y0, a], [u1, y1, a], [u1, y1, b], [u0, y0, b], WOODS, M.BOARDS);
+      S.quad([u0, y0 - 0.1, b], [u1, y1 - 0.1, b], [u1, y1 + th, b], [u0, y0 + th, b], WHITE, OPEN); S.quad([u1, y1 - 0.1, a], [u0, y0 - 0.1, a], [u0, y0 + th, a], [u1, y1 + th, a], WHITE, OPEN);
       B.floors.quad(B.world(u0, y0 + th, b), B.world(u1, y1 + th, b), B.world(u1, y1 + th, a), B.world(u0, y0 + th, a), 0.3);
     }
-    if (prof[0][1] < prof[1][1]) S.quad([P[0][0], P[0][1], a], [P[0][0], P[0][1], b], [P[0][0], P[0][1] + th, b], [P[0][0], P[0][1] + th, a], WHITE);
-    if (prof[n - 1][1] < prof[n - 2][1]) S.quad([P[n - 1][0], P[n - 1][1], b], [P[n - 1][0], P[n - 1][1], a], [P[n - 1][0], P[n - 1][1] + th, a], [P[n - 1][0], P[n - 1][1] + th, b], WHITE);
+    if (prof[0][1] < prof[1][1]) S.quad([P[0][0], P[0][1], a], [P[0][0], P[0][1], b], [P[0][0], P[0][1] + th, b], [P[0][0], P[0][1] + th, a], WHITE, OPEN);
+    if (prof[n - 1][1] < prof[n - 2][1]) S.quad([P[n - 1][0], P[n - 1][1], b], [P[n - 1][0], P[n - 1][1], a], [P[n - 1][0], P[n - 1][1] + th, a], [P[n - 1][0], P[n - 1][1] + th, b], WHITE, OPEN);
   }
 
   /** Boarded wall with a stone foot. Solid between its openings, up to `hard`. */
   wall(P: Plane, d: number, u0: number, u1: number, y0: number, top: number | ((u: number) => number), holes: Hole[] = [], o: { cuts?: number[]; hard?: number; foot?: number; color?: number; free?: boolean } = {}) {
     const { m, B } = this, out = outward(P), c = o.color ?? RED;
-    m.face(P, d, u0, u1, y0, top, holes, c, M.BOARDS, o.cuts);
-    if (o.foot) m.face(P, d + out * 0.05, u0, u1, y0, o.foot, holes, FOOT, M.STONE);
+    m.face(P, d, u0, u1, y0, top, holes, c, M.BOARDS + (o.color === undefined ? OPEN : 0), o.cuts);
+    if (o.foot) m.face(P, d + out * 0.05, u0, u1, y0, o.foot, holes, FOOT, M.STONE + OPEN);
     if (o.free) return;
     const hard = o.hard ?? (typeof top === 'number' ? top : Math.max(top(u0), top(u1))), piece = (a: number, b: number, lo: number, hi: number) => { if (b - a < 0.02 || hi - lo < 0.02) return; const q = (u: number, v: number): P2 => { const p = P.at(u, 0, v); return [p[0], p[2]]; }; B.block([q(a, d), q(b, d), q(b, d - out * 0.16), q(a, d - out * 0.16)], lo, hi); };
     let at = u0;
@@ -53,16 +53,16 @@ class Barn {
   }
 
   /** White board along a wall, standing or lying. */
-  trim(P: Plane, d: number, u0: number, y0: number, u1: number, y1: number, w = 0.17, color = WHITE) { const o = outward(P) * 0.035; this.S.beam(P.at(u0, y0, d + o), P.at(u1, y1, d + o), w, color); }
+  trim(P: Plane, d: number, u0: number, y0: number, u1: number, y1: number, w = 0.17, color = WHITE) { const o = outward(P) * 0.035; this.S.beam(P.at(u0, y0, d + o), P.at(u1, y1, d + o), w, color, OPEN); }
 
   /** Frame around an opening. */
-  frame(P: Plane, d: number, h: Hole, w = 0.2) { this.trim(P, d, h.c - h.r - w / 2, h.sill, h.c - h.r - w / 2, h.spring + w, w); this.trim(P, d, h.c + h.r + w / 2, h.sill, h.c + h.r + w / 2, h.spring + w, w); this.trim(P, d, h.c - h.r - w, h.spring + w / 2, h.c + h.r + w, h.spring + w / 2, w); }
+  frame(P: Plane, d: number, h: Hole, w = 0.2) { const e = w / 2 + 0.012; this.trim(P, d, h.c - h.r - e, h.sill, h.c - h.r - e, h.spring + w, w); this.trim(P, d, h.c + h.r + e, h.sill, h.c + h.r + e, h.spring + w, w); this.trim(P, d, h.c - h.r - w, h.spring + e, h.c + h.r + w, h.spring + e, w + 0.006); }
 
   /** Boarded door with a white cross. */
   leaf(P: Plane, d: number, c: number, w: number, y: number, h: number, both = false) {
     const { m } = this, o = outward(P), a = c - w / 2, b = c + w / 2;
-    m.quad(P, d + o * 0.09, a, b, y, y, y + h, y + h, DARK, M.BOARDS);
-    if (both) m.quad({ ...P, flip: !P.flip }, d + o * 0.03, a, b, y, y, y + h, y + h, DARK, M.BOARDS);
+    m.quad(P, d + o * 0.09, a, b, y, y, y + h, y + h, DARK, M.BOARDS + OPEN);
+    if (both) m.quad({ ...P, flip: !P.flip }, d + o * 0.03, a, b, y, y, y + h, y + h, DARK, M.BOARDS + OPEN);
     const f = d + o * 0.075, t = 0.13, z = (u0: number, y0: number, u1: number, y1: number, k = t) => this.trim(P, f, u0, y0, u1, y1, k);
     z(a + t / 2, y, a + t / 2, y + h); z(b - t / 2, y, b - t / 2, y + h); z(a, y + t / 2, b, y + t / 2); z(a, y + h - t / 2, b, y + h - t / 2); z(a, y + h * 0.5, b, y + h * 0.5); z(a + t, y + t, b - t, y + h * 0.5, 0.1); z(a + t, y + h * 0.5, b - t, y + t, 0.1);
   }
@@ -70,13 +70,13 @@ class Barn {
   /** Window with a white frame and four panes. */
   pane(P: Plane, d: number, c: number, y: number, w: number, h: number) {
     const o = outward(P), a = c - w / 2, b = c + w / 2;
-    this.m.quad(P, d + o * 0.03, a, b, y, y, y + h, y + h, 0x2a343a, M.GLASS);
+    this.m.quad(P, d + o * 0.03, a, b, y, y, y + h, y + h, 0x2a343a, M.GLASS + OPEN);
     const z = (u0: number, y0: number, u1: number, y1: number, k = 0.11) => this.trim(P, d, u0, y0, u1, y1, k);
     z(a, y, a, y + h); z(b, y, b, y + h); z(a - 0.05, y, b + 0.05, y); z(a - 0.05, y + h, b + 0.05, y + h); z(c, y, c, y + h, 0.06); z(a, y + h / 2, b, y + h / 2, 0.06);
   }
 
   /** Lettering on a wall. */
-  sign(P: Plane, d: number, c: number, y: number, w: number, name: string) { const s = P.flip ? -1 : 1, h = w / shapeOf(name) / 0.34, f = d + outward(P) * 0.06, q = (u: number, v: number) => P.at(c + u * s, y + v, f); this.k.prints.add(this.S.v, name, 0.33, 0.67); for (const v of [-h / 2, h / 2]) this.trim(P, d, c - w / 2 - 0.05, y + v, c + w / 2 + 0.05, y + v, 0.1); for (const u of [-w / 2, w / 2]) this.trim(P, d, c + u, y - h / 2, c + u, y + h / 2, 0.1); this.S.quad(q(-w / 2, -h / 2), q(w / 2, -h / 2), q(w / 2, h / 2), q(-w / 2, h / 2), 0xffffff, ART_LIT); }
+  sign(P: Plane, d: number, c: number, y: number, w: number, name: string) { const s = P.flip ? -1 : 1, h = w / shapeOf(name) / 0.34, f = d + outward(P) * 0.06, q = (u: number, v: number) => P.at(c + u * s, y + v, f); this.k.prints.add(this.S.v, name, 0.33, 0.67); for (const v of [-h / 2, h / 2]) this.trim(P, d, c - w / 2 - 0.05, y + v, c + w / 2 + 0.05, y + v, 0.1); for (const u of [-w / 2, w / 2]) this.trim(P, d, c + u, y - h / 2, c + u, y + h / 2, 0.1); this.S.quad(q(-w / 2, -h / 2), q(w / 2, -h / 2), q(w / 2, h / 2), q(-w / 2, h / 2), 0xffffff, ART_LIT + OPEN); }
 
   /** Floor of the inside, a little over the ground. */
   floor(x0: number, z0: number, x1: number, z1: number, y: number, color = SLAB, code: number = M.CONCRETE) { this.S.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], color, code); const { B } = this; B.floors.quad(B.world(x0, y, z0), B.world(x1, y, z0), B.world(x1, y, z1), B.world(x0, y, z1), 0.3); }
@@ -106,7 +106,7 @@ export const MILKING = { floor: 5.8, turn: 0.02, cow: at(1.75, -4.35), stall: [a
 export function barns(g: Game): Built {
   const k = new Kit(g, 1364, 312), rooms: Room[] = [];
   dairy(k, rooms); main(k, rooms); plain(k);
-  return { root: k.group(), solids: k.B.solids, floors: k.B.floors, rooms };
+  return { root: k.group(52), solids: k.B.solids, floors: k.B.floors, rooms, update: () => k.thin(g.player.x, g.player.z) };
 }
 
 /** Tall nave with a passage from the west, and low wings around it. */
@@ -118,22 +118,22 @@ function dairy(k: Kit, rooms: Room[]) {
   for (const [p, d, a, e, y, n, sill, w, h] of wing) {
     const P = [N, S_, W, E][p], west = p === 2 && d === -10.87;
     b.wall(P, d, a, e, 4.2, y, west ? [pass] : [], { foot: 5.95 });
-    for (let i = 0; i < n; i++) { const c = a + ((e - a) * (i + 0.5)) / n + (west ? 1.6 : 0); if (!west || Math.abs(c - pass.c) > 2.2) b.pane(P, d, c, sill, w, h); }
+    for (let i = 0; i < n; i++) { const c = a + ((e - a) * (i + 0.5)) / n + (west ? 1.6 : 0); if (!west || Math.abs(c - pass.c) > 3.4) b.pane(P, d, c, sill, w, h); }
     b.trim(P, d, a - 0.05, y - 0.02, e + 0.05, y - 0.02, 0.3); for (const u of [a, e]) b.trim(P, d, u, 5.9, u, y - 0.1, 0.17);
   }
-  const lid = (x0: number, x1: number, a: number, e: number, y: number) => { S.quad([x0, y, e], [x1, y, e], [x1, y, a], [x0, y, a], 0x8d8880, M.CONCRETE); const B = b.B; B.floors.quad(B.world(x0, y, e), B.world(x1, y, e), B.world(x1, y, a), B.world(x0, y, a), 0.3); };
+  const lid = (x0: number, x1: number, a: number, e: number, y: number) => { S.quad([x0, y, e], [x1, y, e], [x1, y, a], [x0, y, a], 0x8d8880, M.CONCRETE + OPEN); const B = b.B; B.floors.quad(B.world(x0, y, e), B.world(x1, y, e), B.world(x1, y, a), B.world(x0, y, a), 0.3); };
   lid(-10.87, -H, -5.95, z1, LOW); lid(-15.87, -H, -12.3, -5.95, LOW); lid(-H, H, -12.3, z0, LOW); lid(H, 10.15, -12.3, z1, LOW); lid(10.15, 14.15, -2.5, z1, 8.4);
   S.quad([10.15, 8.4, z1], [10.15, 8.4, -2.5], [10.15, LOW, -2.5], [10.15, LOW, z1], RED, M.BOARDS);
   // Nave.
   b.wall(S_, z1 + 0.06, -H, H, 4.6, top, [front], { cuts, hard: 13.2, foot: 5.95 }); b.wall(N, z0, -H, H, LOW - 0.1, top, [], { cuts, hard: 13.2 });
   for (const [P, d] of [[W, -H], [E, H]] as const) { b.wall(P, d, z0, z1 + 0.06, LOW - 0.1, 12.1, [], { hard: 12.1 }); for (const c of [-4.4, 0, 4.4]) b.pane(P, d, c, 10.05, 1.5, 0.95); }
   b.roof(prof, z0, z1 + 0.06);
-  b.frame(S_, z1 + 0.06, front, 0.22); b.leaf(S_, z1 + 0.06, -2.62, 1.75, F, 3.1, true); b.leaf(S_, z1 + 0.06, 2.62, 1.75, F, 3.1, true); b.trim(S_, z1 + 0.12, -3.6, F + 3.26, 3.6, F + 3.26, 0.1, 0x3a3a3c);
+  b.frame(S_, z1 + 0.06, front, 0.22); b.leaf(S_, z1 + 0.06, -2.62, 1.75, F, 3.1, true); b.leaf(S_, z1 + 0.06, 2.62, 1.75, F, 3.1, true); b.trim(S_, z1 + 0.15, -3.6, F + 3.26, 3.6, F + 3.26, 0.1, 0x3a3a3c);
   b.sign(S_, z1 + 0.06, 0, F + 3.8, 3.2, 'dairy'); b.leaf(S_, z1 + 0.06, 0, 1.6, 10.5, 1.7); for (const u of [-H, H]) b.trim(S_, z1 + 0.06, u, 5.9, u, 12, 0.2);
   b.frame(W, -10.87, pass); b.leaf(W, -10.87, pass.c + 2.05, 1.36, F, 2.7, true); b.sign(W, -10.87, pass.c, F + 3.08, 1.7, 'dairy');
   b.sill(S_, z1 + 0.06, 0, 3.2, F); b.sill(W, -10.87, pass.c, 2.6, F);
   // Vents on the ridge.
-  for (const z of [-3.6, 3.6]) { S.box(0, 14.75, z, 0.9, 0.9, 0.9, WHITE, M.LOUVER, 'b'); S.quad([-0.6, 15.2, z + 0.6], [0.6, 15.2, z + 0.6], [0, 15.85, z], [0, 15.85, z], ROOF); S.quad([0.6, 15.2, z + 0.6], [0.6, 15.2, z - 0.6], [0, 15.85, z], [0, 15.85, z], ROOF); S.quad([0.6, 15.2, z - 0.6], [-0.6, 15.2, z - 0.6], [0, 15.85, z], [0, 15.85, z], ROOF); S.quad([-0.6, 15.2, z - 0.6], [-0.6, 15.2, z + 0.6], [0, 15.85, z], [0, 15.85, z], ROOF); }
+  for (const z of [-3.6, 3.6]) { S.box(0, 14.75, z, 0.9, 0.9, 0.9, WHITE, M.LOUVER + OPEN, 'b'); S.quad([-0.6, 15.2, z + 0.6], [0.6, 15.2, z + 0.6], [0, 15.85, z], [0, 15.85, z], ROOF, OPEN); S.quad([0.6, 15.2, z + 0.6], [0.6, 15.2, z - 0.6], [0, 15.85, z], [0, 15.85, z], ROOF, OPEN); S.quad([0.6, 15.2, z - 0.6], [-0.6, 15.2, z - 0.6], [0, 15.85, z], [0, 15.85, z], ROOF, OPEN); S.quad([-0.6, 15.2, z - 0.6], [-0.6, 15.2, z + 0.6], [0, 15.85, z], [0, 15.85, z], ROOF, OPEN); }
 
   // Inside: the nave up to the roof, the passage under a low ceiling.
   const h = H - 0.15, a = z0 + 0.15, e = z1 - 0.1, inner = Barn.at(prof.map(([u, y]) => [u, y - 0.02])), wood = { color: WOODS, free: true };
@@ -160,21 +160,22 @@ function dairy(k: Kit, rooms: Room[]) {
 function main(k: Kit, rooms: Room[]) {
   const b = new Barn(k, 1354.2, 335, 0.022), { S, m } = b, F = 6.38, H = 5, z0 = -13.15, z1 = 13, prof: P2[] = [[-H, 12.6], [-3.3, 14.7], [0, 16.65], [3.3, 14.7], [H, 12.6]], top = Barn.at(prof), cuts = prof.map((p) => p[0]), EA = (u: number) => 11.7 - (u - H) * 0.29, front = door(0, 3.6, F, 3.5), side = door(-3.8, 2.8, F, 2.5);
   b.wall(N, z0, -H, H, 5, top, [front], { cuts, hard: 14.5, foot: 6.55 }); b.wall(S_, z1, -H, H, 5, top, [], { cuts, hard: 14.5 });
-  b.wall(W, -H, z0, z1, 10.6, 12.6, [], {}); b.wall(E, H, z0, z1, 10.6, 12.6, [], {}); b.roof(prof, z0, z1, 0x66625f);
+  b.wall(W, -H, z0, z1, 11.55, 12.6, [], {}); b.wall(E, H, z0, z1, 11.55, 12.6, [], {}); b.roof(prof, z0, z1, 0x66625f);
   // Low sides. From, to across; from, to along; which ends show.
   const lean = (s: 1 | -1, far: number, a: number, e: number, ends: [boolean, boolean], windows: number, d?: Hole) => {
     const P = s > 0 ? E : W, y = EA(far), p: P2[] = s > 0 ? [[H, EA(H)], [far, y]] : [[-far, y], [-H, EA(H)]], u = (v: number): [number, number] => (s > 0 ? [H, v] : [-v, -H]), t = Barn.at(p);
     b.wall(P, far * s, a, e, 5, y, d ? [d] : [], { foot: 6.45 });
-    for (let i = 0; i < windows; i++) { const c = a + ((e - a) * (i + 0.5)) / windows; if (!d || Math.abs(c - d.c) > d.r + 0.9) b.pane(P, far * s, c, 7.05, 1.05, 1.15); }
+    // No window where the open door hangs.
+    for (let i = 0; i < windows; i++) { const c = a + ((e - a) * (i + 0.5)) / windows; if (!d || c < d.c - d.r - 0.9 || c > d.c + d.r + 3.6) b.pane(P, far * s, c, 7.05, 1.05, 1.15); }
     if (ends[0]) b.wall(N, a, ...u(far), 5, t, [], { foot: 6.45, hard: y }); if (ends[1]) b.wall(S_, e, ...u(far), 5, t, [], { foot: 6.45, hard: y });
     b.roof(p, a, e, 0x66625f, { ends: [ends[0] ? 0.3 : 0, ends[1] ? 0.3 : 0] });
     for (const v of [a, e]) b.trim(P, far * s, v, 6.4, v, y, 0.17);
   };
   lean(1, 14.7, -9.4, 6.63, [true, true], 5, side); lean(1, 7.4, z0, -9.4, [true, false], 0); lean(1, 7.4, 6.63, z1, [false, true], 1);
   lean(-1, 13.5, -10.4, 3.7, [true, true], 4); lean(-1, 7.3, z0, -10.4, [true, false], 0); lean(-1, 7.3, 3.7, 10.6, [false, false], 0);
-  b.pane(N, z0, -3.6, 7.3, 0.95, 1.2); b.pane(N, z0, 3.6, 7.3, 0.95, 1.2);
+  b.pane(N, z0, -4.3, 7.6, 0.8, 1.2); b.pane(N, z0, 4.3, 7.6, 0.8, 1.2);
   // Front: sliding doors, the name, a loft door with a hoist.
-  b.frame(N, z0, front, 0.24); b.leaf(N, z0, -2.86, 1.72, F, 3.5, true); b.leaf(N, z0, 2.86, 1.72, F, 3.5, true); b.trim(N, z0 - 0.06, -3.9, F + 3.68, 3.9, F + 3.68, 0.1, 0x3a3a3c);
+  b.frame(N, z0, front, 0.24); b.leaf(N, z0, -2.86, 1.72, F, 3.5, true); b.leaf(N, z0, 2.86, 1.72, F, 3.5, true); b.trim(N, z0 - 0.09, -3.9, F + 3.68, 3.9, F + 3.68, 0.1, 0x3a3a3c);
   b.sign(N, z0, 0, F + 4.35, 3.6, 'mainbarn'); b.leaf(N, z0, 0, 2, 11.7, 2.2); S.beam([0, 15.6, z0 + 0.2], [0, 15.6, z0 - 1.3], 0.18, POST, M.BOARDS); S.beam([0, 15.55, z0 - 1.15], [0, 14.9, z0 - 1.15], 0.03, 0x2c2c2c); for (const u of [-H, H]) b.trim(N, z0, u, 6.5, u, 12.5, 0.2);
   b.frame(E, 14.7, side); b.leaf(E, 14.7, side.c + 2.95, 2.8, F, 2.5, true); 
   b.sill(N, z0 - 0.06, 0, 3.6, F); b.sill(E, 14.76, side.c, 2.8, F);
@@ -187,7 +188,7 @@ function main(k: Kit, rooms: Room[]) {
   // Silo.
   const sx = -13, sz = 7.6, r = 2.45; S.cyl(sx, sz, 5.4, 18.2, r, r, 20, 0xc9c5ba, M.CONCRETE, false); for (let y = 6.6; y < 18; y += 1.25) S.cyl(sx, sz, y, y + 0.07, r + 0.035, r + 0.035, 20, 0x8d8a82, 0, false); S.ball(sx, 18.2, sz, r + 0.04, 2.1, r + 0.04, 18, 0xa8b0b2, M.GLOSS, 0, 1); S.box(sx - 1.2, 12, sz - r + 0.05, 0.8, 12.6, 0.5, 0x9b978c, M.CONCRETE, 'b'); b.B.post(sx, sz, r, 5, 20.2);
   // Vane on the ridge.
-  S.box(0, 17.05, 0, 1.3, 1.1, 1.3, WHITE, M.LOUVER, 'b'); for (const [p, q] of [[[-0.85, 0.85], [0.85, 0.85]], [[0.85, 0.85], [0.85, -0.85]], [[0.85, -0.85], [-0.85, -0.85]], [[-0.85, -0.85], [-0.85, 0.85]]]) S.quad([p[0], 17.6, p[1]], [q[0], 17.6, q[1]], [0, 18.5, 0], [0, 18.5, 0], 0x66625f);
+  S.box(0, 17.05, 0, 1.3, 1.1, 1.3, WHITE, M.LOUVER + OPEN, 'b'); for (const [p, q] of [[[-0.85, 0.85], [0.85, 0.85]], [[0.85, 0.85], [0.85, -0.85]], [[0.85, -0.85], [-0.85, -0.85]], [[-0.85, -0.85], [-0.85, 0.85]]]) S.quad([p[0], 17.6, p[1]], [q[0], 17.6, q[1]], [0, 18.5, 0], [0, 18.5, 0], 0x66625f);
   S.beam([0, 18.4, 0], [0, 19.5, 0], 0.05, 0x2c2c2c); S.beam([-0.5, 19.15, 0], [0.6, 19.15, 0], 0.05, 0x2c2c2c); S.quad([0.45, 18.98, 0], [0.85, 19.15, 0], [0.45, 19.32, 0], [0.45, 19.32, 0], 0x2c2c2c, 0, true); S.quad([-0.85, 18.95, 0], [-0.45, 19.05, 0], [-0.45, 19.25, 0], [-0.85, 19.35, 0], 0x2c2c2c, 0, true);
 
   // Inside: the nave and the low side to the east.
@@ -196,7 +197,7 @@ function main(k: Kit, rooms: Room[]) {
   b.wall(S_, a, -h, h, F, inner, [front], { ...wood, cuts }); b.wall(N, e, -h, h, F, inner, [], { ...wood, cuts }); b.B.block([[-H, e], [H, e], [H, e + 0.2], [-H, e + 0.2]], F - 0.5, 13);
   b.wall(E, -h, a, e, F, 12.65, [], { color: WOODS }); b.wall(W, h, a, e, F, 12.65, [gap], { color: WOODS }); m.reveal(W, h, H, gap, POST, M.BOARDS, false);
   m.reveal(N, z0, a, front, POST, M.BOARDS, false); m.reveal(E, 14.7, 14.54, side, POST, M.BOARDS, false);
-  const under = (u: number) => EA(u) + 0.04; m.face(W, 14.54, -9.24, 6.47, F, under(14.54), [side], WOODS, M.BOARDS); m.face(S_, -9.24, H, 14.54, F, under, [], WOODS, M.BOARDS); m.face(N, 6.47, H, 14.54, F, under, [], WOODS, M.BOARDS); m.face(E, H, -9.24, 6.47, 9.9, 11.72, [], WOODS, M.BOARDS);
+  const under = (u: number) => EA(u) + 0.04; m.face(W, 14.54, -9.24, 6.47, F, under(14.54), [side], WOODS, M.BOARDS); m.face(S_, -9.24, H, 14.54, F, under, [], WOODS, M.BOARDS); m.face(N, 6.47, H, 14.54, F, under, [], WOODS, M.BOARDS); m.face(E, H, -9.24, 6.47, 9.9, 11.55, [], WOODS, M.BOARDS);
   for (const z of [-9.2, -5.3, -1.4, 2.5, 6.4]) { b.timber(4.92, z, F, 9.95, 0.28); for (const s of [-1, 1]) S.beam([4.92, 9, z + s * 0.1], [4.92, 9.9, z + s * 1], 0.14, POST, M.BOARDS); }
   for (const z of [-11.5, -5.3, 0.9, 7.1, 11.6]) { S.box(0, 12.4, z, 2 * h, 0.26, 0.22, POST, M.BOARDS); for (const s of [-1, 1]) { S.beam([s * h, 12.45, z], [s * 3.25, 14.55, z], 0.2, POST, M.BOARDS); S.beam([s * 3.25, 14.55, z], [0, 16.45, z], 0.2, POST, M.BOARDS); S.box(s * (h - 0.1), (F + 12.4) / 2, z, 0.22, 12.4 - F, 0.24, POST, M.BOARDS, 'tb'); } }
   for (const z of [-8.4, -1.4, 5.4]) b.lamp(0, 10.2, z, 12.3); b.lamp(9.8, 8.7, -1.4, 10.3);
@@ -234,11 +235,10 @@ function plain(k: Kit) {
       if (H > 6) for (const u of [-H * 0.62, H * 0.62]) b.pane(P, d, u, y + 1.1, 1, 1);
     }
     for (const [P, d] of [[W, -H], [E, H]] as const) { b.wall(P, d, -L, L, y - 1.2, eave, [], { foot: y + 0.4 }); for (let i = 0; i < windows; i++) b.pane(P, d, -L + ((i + 0.5) * 2 * L) / windows, y + 1.15, 0.95, 0.95); }
-    b.roof(prof, -L, L); S.box(0, ridge + 0.55, 0, 0.8, 0.7, 0.8, WHITE, M.LOUVER, 'b'); S.box(0, ridge + 0.95, 0, 1.1, 0.12, 1.1, ROOF);
+    b.roof(prof, -L, L); S.box(0, ridge + 0.55, 0, 0.8, 0.7, 0.8, WHITE, M.LOUVER + OPEN, 'b'); S.box(0, ridge + 0.95, 0, 1.1, 0.12, 1.1, ROOF);
     b.done();
   };
   one(1388.6, 336.2, 0.025, 7.4, 10.4, 8.55, 10.45, 5.5, [3, 2.4], 5);
   one(1378.2, 302.3, -0.03, 4.75, 7.75, 8.4, 9.95, 5.35, [2.4, 2.3], 3);
   one(1368.65, 375, -0.679, 4.4, 7.4, 9.3, 11.05, 6.55, [2.4, 2.2], 3);
-  void ART;
 }

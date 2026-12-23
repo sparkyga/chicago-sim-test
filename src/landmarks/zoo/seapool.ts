@@ -8,7 +8,7 @@ import { glassMaterial } from '../../render/materials';
 import type { Room } from '../../render/rooms';
 import { Shape } from '../../world/build/shape';
 import { zooMesh, Prints } from './art';
-import { gate } from './gates';
+import { fingers, gate } from './gates';
 import { KINDS } from './kinds';
 import type { P2 } from './life';
 import type { Zone } from './zones';
@@ -27,11 +27,12 @@ const DOORS: { x: number; z: number; yaw: number }[] = [{ x: 1274.7, z: -165.1, 
 export function seapool(z: Zone) {
   const k = z.kit, g = z.g, level = g.world.surface(1294, -176.5).y, S = k.S;
   k.fence(RAIL, { style: 'glass', h: 1.2 });
-  k.fence([[1306.3, -160.2], ...[40, 48, 60, 75, 90, 105, 120, 135, 146].map((a) => on(a, 12.95))], { style: 'glass', h: 1.2 });
-  k.fence([on(146, 12.95), [1281, -160.7], [1278.6, -161.3], [1277.8, -163.2], [1277.8, -171.5], [1281.6, -172.4]], { style: 'rail' });
+  k.fence([[1306.3, -160.2], ...[40, 48, 56, 64, 72, 81, 90, 99, 108, 117, 126, 136, 146].map((a) => on(a, 13.35))], { style: 'glass', h: 1.2 });
+  k.fence([on(146, 13.35), [1281, -160.7], [1278.6, -161.3], [1277.8, -163.2], [1277.8, -171.5], [1281.6, -172.4]], { style: 'rail' });
   gate(k, 1250.6, -189.7, -0.96, -0.279, 2.9, 'zoo', [0.27, 0.73]);
+  fingers(k, 1257, -182.5, [['lions', 1296.3, -189.4], ['giraffes', 1296.3, -189.4], ['seals', 1281.4, -184.8], ['wolves', 1255.3, -168.4]]);
   k.plinth(1281.4, -178.6, -0.62, -0.78, 4.4, 'seapool');
-  k.board(1294.5, -182.6, 0, -1, 'seal').board(1294.5, -152.6, 0, 1, 'seal');
+  k.board(1294.5, -182.6, 0, -1, 'seal').board(1294.5, -153.3, 0, 1, 'seal');
   // Seats on the slope, with the mapped stairs left free.
   for (const r of [15.5, 17.1, 18.7]) for (const [a0, a1] of [[43, 58.5], [66.5, 116.5], [124, 139]]) {
     const n = Math.round((a1 - a0) / 6);

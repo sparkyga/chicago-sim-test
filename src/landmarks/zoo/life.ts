@@ -95,7 +95,7 @@ function greet(h: Hello, k: number, t: number, q: Body): Partial<Pose> {
     case 'flap': return { wing: on * (0.7 + 0.6 * Math.sin(t * 16)), neck: 0.2 * on, head: 0.2 * on, pitch: 0.12 * on, jaw: 0.2 * on };
     case 'spread': return { wing: on * (0.75 + 0.12 * Math.sin(t * 5)), neck: 0.1 * on, head: -0.05 * on, jaw: 0.1 * on };
     case 'hop': return { neck: 0.1 * on, head: 0.1 * on, rise: 0.34 * Math.max(0, Math.sin(k * TAU * 2)) * on, arms: 0.3 * on };
-    case 'rear': return { pitch: 1.12 * on, drop: 0.1 * on, hx: 0.12 * on, neck: -0.55 * on, head: -0.35 * on, arms: on, ax: 0.3, ay: -0.55 + 0.06 * w, jaw: 0.2 * on * Math.max(0, w) };
+    case 'rear': return { pitch: 1.12 * on, rise: 0.56 * q.breed.frame.tall * on, hx: 0.16 * on, neck: -0.55 * on, head: -0.35 * on, arms: on, ax: 0.3, ay: -0.55 + 0.06 * w, jaw: 0.2 * on * Math.max(0, w) };
     case 'howl': return { neck: 0.55 * on, head: 0.45 * on, jaw: 0.24 * on };
     case 'call': return { neck: 0.18 * on, head: 0.16 * on, jaw: 0.34 * on };
     case 'slap': return { tail: (k < 0.22 ? 0.9 : -0.35) * on, neck: 0.1 * on, head: 0.1 * on };
@@ -156,10 +156,11 @@ export class Animal {
     const { h, yard: Y } = this, d = Math.hypot(e.x - this.x, e.z - this.z);
     if (e.night && !h.owl) { this.pick('sleep', 30 + Math.random() * 60); return; }
     if (this.act === 'sleep' && !e.night && !h.acts.some(([a]) => a === 'sleep')) this.pick('stand', 1);
-    if (Math.random() < h.roam) {
-      const room = h.r * this.size, visit = h.bold && e.still > 2 && d < 45 && Math.random() < h.bold;
-      for (let i = 0; i < 6; i++) {
-        const s = visit && i < 3 ? this.toward(e) : Y.spot(room);
+    const room = h.r * this.size, tight = h.roam > 0 && Y.folk.some((o) => o !== this && !o.away && Math.hypot(o.x - this.x, o.z - this.z) < room + o.h.r * o.size + 0.1);
+    if (tight || Math.random() < h.roam) {
+      const visit = h.bold && e.still > 2 && d < 45 && Math.random() < h.bold;
+      for (let i = 0; i < 14; i++) {
+        const s = visit && i < 3 ? this.toward(e) : i % 2 ? Y.spot(room, [this.x, this.z], 3 + Math.random() * 7) : Y.spot(room);
         if (!s || Math.hypot(s[0] - this.x, s[1] - this.z) < 1.2 * room + 0.5) continue;
         if (Y.folk.some((o) => o !== this && !o.away && Math.min(Math.hypot(o.x - s[0], o.z - s[1]), o.goal ? Math.hypot(o.goal[0] - s[0], o.goal[1] - s[1]) : 1e9) < room + o.h.r * o.size + 0.35)) continue;
         if (!Y.clear(this.x, this.z, s[0], s[1], room * 0.8)) continue;
@@ -257,6 +258,14 @@ export class Animal {
       const x = b.x + Math.cos(b.a) * this.v * dt, z = b.z - Math.sin(b.a) * this.v * dt;
       if (Y.free(x, z, room * 0.55)) { b.x = x; b.z = z; } else { this.v = 0; this.stop(0.4); }
       g.phase = (g.phase + (this.v * dt) / (this.body.step * this.size)) % 1;
+    }
+    // Too close together: the ones who can give way do so.
+    if (h.roam > 0) for (const o of Y.folk) {
+      if (o === this || o.away) continue;
+      const ex = b.x - o.x, ez = b.z - o.z, q = Math.hypot(ex, ez) || 1e-3, w = (room + o.h.r * o.size) * 0.8;
+      if (q >= w) continue;
+      const m = Math.min(w - q, 0.45 * dt) / q, x = b.x + ex * m, z = b.z + ez * m;
+      if (Y.free(x, z, room * 0.55)) { b.x = x; b.z = z; }
     }
     // Feet on the ground, body along the slope.
     const wet = h.float !== undefined && Y.water(b.x, b.z) !== null, y = this.foot(b.x, b.z), k = 1 - Math.exp(-9 * dt);

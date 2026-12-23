@@ -18,6 +18,8 @@ export class Body {
   readonly step: number;
   /** Half the length of the body. */
   readonly half: number;
+  /** Tail: root, middle and tip in the resting pose, and how thick it is. */
+  readonly tail: { b: [number, number]; m: [number, number]; t: [number, number]; r: number } | null = null;
   private pts: number[] = [];
   private muzzle: [number, number] = [0, 0];
   private memo = new Map<number, number>();
@@ -34,6 +36,13 @@ export class Body {
       if (a === h && c === h && x > far) { far = x; this.muzzle = [x, y]; }
     }
     this.half = Math.max(0.15, (x1 - x0) / 2);
+    const t1 = m.id.tail1, t2 = m.id.tail2;
+    if (t1 !== undefined) {
+      const at = (i: number): [number, number] => [m.joints[i].x, m.joints[i].y], b = at(t1), e = t2 ?? t1, q = at(e);
+      let tip = q, d = 0;
+      for (let i = 0; i < m.v; i++) if (m.rig[i * 3] === e || m.rig[i * 3 + 1] === e) { const x = m.pos[i * 3], y = m.pos[i * 3 + 1], w = Math.hypot(x - q[0], y - q[1]); if (w > d && x < q[0] + 0.02) { d = w; tip = [x, y]; } }
+      this.tail = { b, m: t2 === undefined ? tip : q, t: tip, r: 0.03 + 0.02 * F.tall };
+    }
   }
 
   /** How far the body can sink at this pitch before it touches the ground, in hip heights. */
@@ -86,8 +95,15 @@ export function apply(b: Beast, q: Body, p: Pose, g: Gait) {
   b.set('head', p.head - nod * 0.8, p.hyaw, 0);
   b.set('jaw', -p.jaw);
   const swish = Math.sin(g.t * 1.9) * 0.16 + Math.sin(g.t * 0.83 + 1) * 0.14;
-  b.set('tail1', p.tail + (g.hop ? w * (0.32 - 0.3 * Math.sin(hopT * TAU)) : 0), p.tyaw + swish * (F.arms ? 0.15 : 1));
-  b.set('tail2', p.tail * 0.4 + (g.hop ? w * 0.2 : 0), p.tyaw * 0.8 + Math.sin(g.t * 1.9 - 0.9) * 0.2 * (F.arms ? 0.2 : 1));
+  let ta = p.tail + (g.hop ? w * (0.32 - 0.3 * Math.sin(hopT * TAU)) : 0), tb = p.tail * 0.4 + (g.hop ? w * 0.2 : 0);
+  if (q.tail) { // it lies on the ground rather than in it
+    const { b: B, m: E, t: Q, r } = q.tail, [mx, my] = F.mid, y0 = b.shift[1] + my + (B[0] - mx) * Math.sin(pitch) + (B[1] - my) * Math.cos(pitch), rest2 = (y: number, l: number, a: number) => Math.max(0, wrap(a + Math.PI) - Math.asin(clamp((y - r) / l, -1, 1)));
+    const l1 = Math.hypot(E[0] - B[0], E[1] - B[1]) || 1e-3, l2 = Math.hypot(Q[0] - E[0], Q[1] - E[1]);
+    ta -= rest2(y0, l1, Math.atan2(E[1] - B[1], E[0] - B[0]) + pitch + ta);
+    if (l2 > 0.02) { const a1 = Math.atan2(E[1] - B[1], E[0] - B[0]) + pitch + ta; tb -= rest2(y0 + Math.sin(a1) * l1, l2, Math.atan2(Q[1] - E[1], Q[0] - E[0]) + pitch + ta + tb); }
+  }
+  b.set('tail1', ta, p.tyaw + swish * (F.arms ? 0.15 : 1));
+  b.set('tail2', tb, p.tyaw * 0.8 + Math.sin(g.t * 1.9 - 0.9) * 0.2 * (F.arms ? 0.2 : 1));
   b.set('rear', p.tail, p.tyaw + Math.sin(g.t * 6.5) * 0.2 * w); b.set('flip', p.tail * 0.8, p.tyaw + Math.sin(g.t * 6.5 - 1.1) * 0.42 * w);
   // Positive opens the wings on both sides.
   b.set('wr', 0, 0, -p.wing); b.set('wl', 0, 0, p.wing);
@@ -120,7 +136,15 @@ export function apply(b: Beast, q: Body, p: Pose, g: Gait) {
         continue;
       }
     }
-    const ex = l.hip[0] + (hx / Math.hypot(hx, hy)) * d, ey = l.hip[1] + (hy / Math.hypot(hx, hy)) * d, lo = Math.atan2(ey - ky, ex - kx), r1 = wrap(up - l.u0), r2 = wrap(lo - l.l0 - r1);
+    const ex = l.hip[0] + (hx / Math.hypot(hx, hy)) * d, ey = l.hip[1] + (hy / Math.hypot(hx, hy)) * d, lo = Math.atan2(ey - ky, ex - kx);
+    let r1 = wrap(up - l.u0), r2 = wrap(lo - l.l0 - r1);
+    if ((!l.fore || l.bend > 0) && p.drop > 0.08 && p.arms < 0.05) { // knees rest on the ground and the shanks lie along it
+      const floor = 0.05 * T, wx = (px: number, py: number) => mx + (px - mx) * c - (py - my) * s, wy = (px: number, py: number) => b.shift[1] + my + (px - mx) * s + (py - my) * c, y1 = wy(kx, ky);
+      if (y1 < floor) {
+        const X0 = wx(l.hip[0], l.hip[1]), a = Math.asin(clamp((floor - wy(l.hip[0], l.hip[1])) / l.l1, -1, 1)), A = wx(kx, ky) >= X0 ? a : Math.PI - a, K = X0 + Math.cos(A) * l.l1, e = Math.asin(clamp((l.ankle[1] * 0.8 - floor) / l.l2, -1, 1)), E = X >= K ? e : Math.PI - e, k1 = clamp((floor - y1) / (0.08 * T), 0, 1), n1 = wrap(A - pitch - l.u0), n2 = wrap(E - pitch - l.l0 - n1);
+        r1 += wrap(n1 - r1) * k1; r2 += wrap(n2 - r2) * k1;
+      }
+    }
     b.set(l.j[0], r1); b.set(l.j[1], r2);
     b.set(l.j[2], wrap(-(pitch + r1 + r2)) * (l.fore ? 1 - p.arms : 1) * (l.right ? 1 - p.one : 1) - fy * 1.2 / T);
   }

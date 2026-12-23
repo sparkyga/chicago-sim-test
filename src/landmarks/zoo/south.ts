@@ -1,5 +1,5 @@
 import { M } from '../../game/art';
-import { gate } from './gates';
+import { fingers, gate } from './gates';
 import { HOUSES, LET_OUT, PENS, WATER } from './pens';
 import type { P2 } from './life';
 import { TIMBER } from './kit';
@@ -14,6 +14,7 @@ export function children(z: Zone) {
   k.fence(wf, { style: 'mesh', h: 2.8 });
   k.patch(1212, -156, 5, 3.4, 0x94805f); k.patch(1229, -176, 6, 3, 0x94805f);
   wolf.avoid.push(k.rock(1208.5, -158.6, 2.2, 1.7, 1.5), k.rock(1210.8, -160.6, 1.4, 1.2, 0.9), k.rock(1233, -177.4, 1.6, 1.3, 1), k.snag(1211, -135, 4.4));
+  wolf.avoid.push(k.hut(1206.6, -168.4, 0.35, 2.4, 2, 1.25, 0x6f6152, 0x5a5a4c));
   k.log(1213, -150.6, 1216.4, -149, 0.26); wolf.avoid.push({ x: 1214.7, z: -149.8, r: 1.9 });
   for (const [x, w] of [[1205, -160], [1206.4, -148], [1221, -177.6], [1238, -178.4], [1214, -169.6]]) { k.bush(x, w, 0.8, 1); wolf.avoid.push({ x, z: w, r: 0.8 }); }
   k.board(1225, -156.4, 1, 0.1, 'wolf').board(1243.6, -178.4, 0.85, -0.4, 'wolf');
@@ -25,8 +26,9 @@ export function children(z: Zone) {
   k.pool(tub, k.crest(tub) + 0.05, 1.2, 0x4f8f8c); bear.holes.push(new Float32Array(tub.flat()));
   k.patch(1232, -58, 6, 3.4, 0x8f7a5a); k.patch(1211, -83, 3, 5, 0x8f7a5a);
   bear.avoid.push(k.rock(1213.4, -64.6, 1.8, 1.6, 1.7), k.rock(1226.6, -58.4, 1.6, 1.3, 1), k.rock(1241.5, -55.4, 1.9, 1.5, 1.3), k.snag(1233.6, -54, 5), k.snag(1210.6, -76, 4.2));
+  bear.avoid.push(k.hut(1211.4, -89, 0.1, 3, 2.6, 1.7, 0x6f6152, 0x5a5a4c));
   k.log(1243, -58.6, 1247.4, -57.6, 0.3); bear.avoid.push({ x: 1245.2, z: -58.1, r: 2.3 });
-  k.board(1233.2, -68.6, 0.72, -0.7, 'bear').board(1244, -62.4, 0, -1, 'bear');
+  k.board(1233.2, -68.6, 0.72, -0.7, 'bear').board(1244, -61.2, 0, -1, 'bear');
   z.meet(bear, { bear: 2 }, [bf], LET_OUT.bear);
 
   // Otters: a raised pool behind glass.
@@ -34,7 +36,7 @@ export function children(z: Zone) {
   k.fence(of, { style: 'glass', h: 1.6 });
   k.pool(run, ol, 0.8, 0x4b93a0, [1, 2, 3]); otter.pools.push({ ring: new Float32Array(run.flat()), y: ol });
   k.log(1245.6, -144.2, 1248.6, -146.8, 0.16); otter.avoid.push(k.rock(1251.4, -144.4, 0.9, 0.8, 0.8));
-  k.board(1240.6, -151.4, -0.8, -0.5, 'otter');
+  k.board(1242.2, -151.7, -0.8, -0.5, 'otter');
   z.meet(otter, { otter: 2 }, [of], LET_OUT.otter);
 
   // Beavers: pond, dam and a lodge of sticks.
@@ -53,7 +55,8 @@ export function water(z: Zone) {
   const k = z.kit, W = z.g.world;
   const sf = PENS.swan.fence[0] as P2[], swan = z.yard('swan', { ring: WATER.swan as P2[] });
   k.fence(sf, { style: 'low' });
-  k.board(1363, -86.4, 1, 0, 'swan').board(1333, -119.6, 0, -1, 'swan').board(1319.6, -80.6, -1, 0, 'swan');
+  k.decal(WATER.swanlet as P2[], 0x4d9aa3, M.POOL, 0.035);
+  k.board(1363, -86.4, 1, 0, 'swan').board(1333, -119.6, 0, -1, 'swan').board(1320.8, -81.4, -1, 0, 'swan');
   const m = z.meet(swan, { swan: 3 }, [sf], [1364.8, -86.4, Math.PI / 2]);
   m.grounds = new Float32Array((PENS.swan.ring as P2[]).flat());
 
@@ -74,15 +77,16 @@ export function apes(z: Zone) {
   const gf = PENS.gorilla.fence[0] as P2[], hill = z.yard('gorilla'), at = gf.findIndex(([x, w]) => x === 1435.1 && w === -32.4);
   k.fence(part(gf, 0, at), { style: 'glass', h: 2.6 }); k.fence(part(gf, at + 1, gf.length - 1), { style: 'glass', h: 2.6 });
   k.shelter(HOUSES.gorilla as P2[], { h: 3.7, glass: [2] });
+  fingers(k, 1420.5, -45, [['apes', 1430.2, -39.4], ['carousel', 1426.4, -63.6], ['flamingos', 1395, -47.4], ['camels', 1413.8, -3.8], ['farm', 1413.8, -3.8]]);
   k.patch(1450, -31, 5, 4, 0x8f7a5a); k.patch(1457, -21, 4, 3, 0x8f7a5a);
   hill.avoid.push(k.rock(1449.6, -36, 2.2, 1.7, 1.3), k.rock(1447, -34.6, 1.2, 1, 0.7), k.rock(1462, -30, 1.7, 1.4, 1.1), k.rock(1444, -20, 1.4, 1.1, 0.8), k.snag(1454.6, -27, 4.8), k.snag(1463.6, -39.4, 4));
   k.log(1442, -30, 1446.6, -28.4, 0.32); hill.avoid.push({ x: 1444.3, z: -29.2, r: 2.4 });
   for (const [x, w, r] of [[1440, -38, 0.9], [1458, -41.6, 1], [1451, -14, 0.8], [1439, -18.4, 0.8], [1466, -27, 0.8]]) { k.bush(x, w, r, 1.1); hill.avoid.push({ x, z: w, r }); }
-  k.board(1429, -37.4, -1, 0, 'gorilla').board(1441, -13.4, -0.3, 0.95, 'gorilla');
+  k.board(1431.4, -37.4, -1, 0, 'gorilla').board(1441.2, -14.1, -0.3, 0.95, 'gorilla');
   z.meet(hill, { gorilla: 3 }, [gf, [[1435.6, -23], [1435.1, -32.4]]], LET_OUT.gorilla, { spots: [[1441.4, -26.4]] });
 
   const cf = PENS.chimp.fence[0] as P2[], frame = z.yard('chimp');
-  k.fence(part(cf, 0, 7), { style: 'mesh', h: 3.6 }); k.fence(part(cf, 8, 9), { style: 'mesh', h: 3.6 });
+  k.fence(part(cf, 0, 8), { style: 'mesh', h: 3.6 }); k.fence(part(cf, 9, cf.length - 1), { style: 'mesh', h: 3.6 });
   k.shelter(HOUSES.chimp as P2[], { h: 2.9, glass: [3] });
   // Poles, decks and ropes.
   const poles: [number, number, number][] = [[1477, 5, 5.2], [1481.4, 7.6, 4.6], [1479, 11.4, 5], [1474.6, 9, 4.2], [1486, 11.6, 4.4]], deck = (x: number, w: number, y: number, r: number) => { S.box(x - k.x0, y, w - k.z0, r * 2, 0.12, r * 1.7, 0xa3835a, M.BOARDS); };
@@ -93,7 +97,7 @@ export function apes(z: Zone) {
   S.beam(k.p(1484.4, k.y(1484.4, 15.4) - 0.1, 15.4), k.p(1480.6, d0, 8.4), 0.2, 0x8b6f50, M.BOARDS);
   k.patch(1479, 8, 5, 4, 0x9a8160);
   frame.avoid.push(k.rock(1469, 1.4, 1.2, 1, 0.8), k.rock(1488.6, 14.8, 1, 0.8, 0.6));
-  k.board(1461, 4.2, -1, 0.3, 'chimp').board(1476, 17.6, -0.4, 0.9, 'chimp');
+  k.board(1462.6, 4.8, -1, 0.5, 'chimp').board(1476.4, 16.7, -0.4, 0.9, 'chimp');
   const m = z.meet(frame, { chimp: 3 }, [cf, [[1496.2, 12.3], [1492.9, 19.1]]], LET_OUT.chimp), high = z.yard('chimp', { ground: () => d0 + 0.06 });
   z.extra(m, 'chimp', 3, [1478.8, 7.1], 2.6, { roam: 0, acts: [['sit', 4, 8, 20], ['chew', 4, 8, 20]] }, 1.02, high);
 }
@@ -110,6 +114,7 @@ export function hoofed(z: Zone) {
   k.patch(1408, 47, 6, 4.4, 0xa48a62); k.patch(1434, 72, 6, 4, 0xa48a62); d.avoid.push(k.rack(1408, 47, 1.3), k.rock(1420, 60, 1.6, 1.2, 0.9));
   const mire: P2[] = [[1412, 63], [1414.6, 61.6], [1417.4, 62.6], [1418, 65.4], [1415.4, 67.4], [1412.4, 66.4]];
   k.pool(mire, k.crest(mire) + 0.05, 1.3, 0x5a8478); d.holes.push(new Float32Array(mire.flat()));
+  d.avoid.push(k.hut(1414.6, 28.4, -1.5, 5, 3.2, 2.5));
   k.board(1396.6, 30.1, -0.58, -0.81, 'deer').board(1400.6, 65.6, -0.8, 0.6, 'deer');
   z.meet(d, { deer: 4 }, [...dl, [[1426, 30.8], [1428.1, 45.5]]], LET_OUT.deer);
 
@@ -126,7 +131,9 @@ export function hoofed(z: Zone) {
 
   const c = z.yard('camel'), cl = all('camel');
   k.patch(1453, 150, 6, 5, 0xc2a676); k.patch(1486, 131, 7, 5, 0xc2a676); c.avoid.push(k.rack(1453, 149, 1.7), k.rack(1488, 128, 1.7), k.rock(1494, 121, 1.4, 1.1, 0.9));
-  k.board(1434.2, 160, -1, 0.1, 'camel').board(1504.7, 117, 1, 0.1, 'camel').board(1466.2, 148.4, 0.9, 0.3, 'camel');
+  c.avoid.push(k.hut(1455.6, 139.4, Math.PI, 5, 3.6, 3.2));
+  k.board(1434.2, 160, -1, 0.1, 'camel').board(1504.7, 117, 1, 0.1, 'camel').board(1465.3, 148.1, 0.9, 0.3, 'camel');
   gate(k, 1364.4, 51.4, 0.12, 0.99, 2.6, 'zoo', [0.27, 0.73], 2);
+  fingers(k, 1357.5, 46.5, [['apes', 1379.5, 37.9], ['camels', 1383.6, 45], ['lions', 1331.8, 28.1], ['farm', 1365, 60]]);
   z.meet(c, { camel: 2 }, cl, LET_OUT.camel, { spots: [[1449, 156], [1486, 126]] });
 }

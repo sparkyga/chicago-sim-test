@@ -1,6 +1,7 @@
 import * as B from './beasts';
 import type { Habits } from './life';
 import { Body } from './motion';
+import { coarse, type Model } from './rig';
 
 /** A kind of animal: how it looks, lives and answers. */
 export interface Kind extends Habits {
@@ -53,6 +54,14 @@ export function body(id: KindId, look: number): Body {
   let b = made.get(key);
   if (!b) made.set(key, (b = new Body(L[k]())));
   return b;
+}
+const plain = new Map<string, Model>();
+/** The same animal with about a third of the sides, for looking at from afar. */
+export function far(id: KindId, look: number): Model {
+  const L = kindOf(id).look, k = look % L.length, key = `${id}${k}`;
+  let m = plain.get(key);
+  if (!m) plain.set(key, (m = coarse(0.5, () => L[k]().model)));
+  return m;
 }
 /** Everything that can be made ahead of time, a little per frame. */
 export const LOOKS = KIND_IDS.flatMap((id) => kindOf(id).look.map((_, i) => [id, i] as const));

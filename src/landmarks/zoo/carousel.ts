@@ -8,15 +8,15 @@ import type { Game } from '../../game/game';
 import type { Built } from '../../game/sites';
 import { EYE, RADIUS } from '../../player/player';
 import { Shape } from '../../world/build/shape';
-import { Prints, zooMesh } from './art';
+import { OPEN, Prints, zooMesh } from './art';
 import * as Z from './beasts';
-import { eastGate } from './gates';
+import { eastGate, fingers } from './gates';
 import { Kit } from './kit';
 import type { P2 } from './life';
 import { apply, Body, rest } from './motion';
 import type { Breed } from './parts';
 import { HOUSES } from './pens';
-import { Beast, CARVED, COAT, freeze, Herd, type Model, type Ring } from './rig';
+import { Beast, CARVED, COAT, coarse, FINE, freeze, GONE, Herd, PLAIN, type Model, type Ring } from './rig';
 
 /** Middle of the turntable, the terrace it stands on, and the height of the turntable itself. */
 export const CAROUSEL = { x: 1459, z: -166, y: 7.3 };
@@ -61,7 +61,7 @@ export function terrace(g: Game): Built {
   });
   // Steps up from the walk by the lions.
   const f = [STEP_AT[0] + OUT[0] * 4.3, STEP_AT[1] + OUT[1] * 4.3], y0 = Math.min(k.y(f[0], f[1] - 2.4), k.y(f[0], f[1] + 2.4)) - 0.04, side = [-OUT[1], OUT[0]];
-  B.stairs(lx(f[0]), y0, lz(f[1]), lx(STEP_AT[0]), DECK, lz(STEP_AT[1]), 5, 0xb9ad97, M.STONE);
+  B.stairs(lx(f[0]), y0, lz(f[1]), lx(STEP_AT[0] + OUT[0] * 0.07), DECK, lz(STEP_AT[1] + OUT[1] * 0.07), 5, 0xb9ad97, M.STONE);
   for (const s of [-1, 1]) rail([f[0] + side[0] * 2.44 * s, f[1] + side[1] * 2.44 * s], [STEP_AT[0] + side[0] * 2.44 * s, STEP_AT[1] + side[1] * 2.44 * s], y0, DECK);
   // Name over the steps.
   const post = (s: number): P2 => [STEP_AT[0] - OUT[0] * 0.5 + side[0] * 2.62 * s, STEP_AT[1] - OUT[1] * 0.5 + side[1] * 2.62 * s], mid = [(post(1)[0] + post(-1)[0]) / 2, (post(1)[1] + post(-1)[1]) / 2];
@@ -72,7 +72,8 @@ export function terrace(g: Game): Built {
   ramp(k, rail);
   canopy(k);
   eastGate(k);
-  return { root: k.group(), solids: B.solids, floors: B.floors };
+  fingers(k, 1427.5, -203.5, [['lions', 1400, -203.3], ['giraffes', 1380, -204.6], ['carousel', 1431, -177], ['apes', 1431, -177]]);
+  return { root: k.group(48), solids: B.solids, floors: B.floors, update: () => k.thin(g.player.x, g.player.z) };
 }
 
 /** Gentle way up for wheels, along the mapped path. */
@@ -95,13 +96,13 @@ function canopy(k: Kit) {
   for (let i = 0; i < 12; i++) {
     const a = tip(i), b = tip(i + 1), A = hub(i), D = hub(i + 1), dn = (p: number[], d = 0.2) => [p[0], p[1] - d, p[2]];
     // Both sides split along the same line, or they would cut through each other.
-    S.quad(a, b, D, D, ROOF, M.SHINGLE); S.quad(a, D, A, A, ROOF, M.SHINGLE); S.quad(dn(b), dn(a), dn(D), dn(D), 0xa88a62, M.BOARDS); S.quad(dn(D), dn(a), dn(A), dn(A), 0xa88a62, M.BOARDS);
+    S.quad(a, b, D, D, ROOF, M.SHINGLE); S.quad(a, D, A, A, ROOF, M.SHINGLE); S.quad(dn(b), dn(a), dn(D), dn(D), 0xa88a62, M.BOARDS + OPEN); S.quad(dn(D), dn(a), dn(A), dn(A), 0xa88a62, M.BOARDS + OPEN);
     S.quad(dn(a, 0.42), dn(b, 0.42), b, a, CREAM); S.quad(dn(b, 0.42), dn(a, 0.42), dn(a, 0.18), dn(b, 0.18), 0xd9ccab);
     S.quad([a[0] * 1.002, a[1] - 0.3, a[2] * 1.002], [b[0] * 1.002, b[1] - 0.3, b[2] * 1.002], [b[0] * 1.002, b[1] - 0.12, b[2] * 1.002], [a[0] * 1.002, a[1] - 0.12, a[2] * 1.002], RED);
     // Seams that run up the roof, a rafter below each, and a post.
     if (i % 2 === 0) S.beam([a[0], a[1] + 0.03, a[2]], [A[0], A[1] + 0.03, A[2]], 0.12, 0x456f67);
     const r = i % 2 ? 0.93 : 0.92, p = [a[0] * r, 0, a[2] * r], y = a[1] + (TOP - a[1]) * (1 - (r - r0 / (i % 2 ? 11.5 : 14.7)) / (1 - r0 / (i % 2 ? 11.5 : 14.7)));
-    S.beam([a[0] * 0.985, a[1] - 0.28, a[2] * 0.985], [A[0], A[1] - 0.28, A[2]], 0.17, WOOD, M.BOARDS);
+    S.beam([a[0] * 0.985, a[1] - 0.28, a[2] * 0.985], [A[0], A[1] - 0.28, A[2]], 0.17, WOOD, M.BOARDS + OPEN);
     S.cyl(p[0], p[2], DECK, y - 0.3, 0.13, 0.11, 10, RED); S.cyl(p[0], p[2], DECK, DECK + 0.34, 0.24, 0.2, 10, 0xc9bfa9, M.STONE); S.cyl(p[0], p[2], y - 0.72, y - 0.44, 0.13, 0.24, 10, GOLD, M.GLOSS, false);
     B.post(p[0], p[2], 0.17, DECK - 0.2, y - 0.2);
     // Lantern.
@@ -167,16 +168,20 @@ function carve({ make, cloth, trim, two, humps }: (typeof RIDES)[number]): Mount
   const lowest = o.pos.reduce((s, v, i) => (i % 3 === 1 && Math.abs(o.pos[i - 1] - pole) > 0.05 ? Math.min(s, v) : s), 1e9);
   return { model: o, seat: y0 + 0.08, pole, lift: 0.36 - lowest, half: q.half * size };
 }
-let mounts: Mount[] | null = null;
+/** The set as seen from the saddle, and with fewer sides as seen from the lawn. */
+const mounts: Mount[] = [], plain: Model[] = [];
 /** Carve one animal of the set. False when all are done. */
-export function carveNext() { mounts ??= []; if (mounts.length >= RIDES.length) return false; mounts.push(carve(RIDES[mounts.length])); return true; }
+export function carveNext() {
+  if (mounts.length < RIDES.length) mounts.push(coarse(0.8, () => carve(RIDES[mounts.length]))); else if (plain.length < RIDES.length) plain.push(coarse(0.45, () => carve(RIDES[plain.length])).model); else return false;
+  return true;
+}
 
 interface Seat { ride: number; r: number; /** Angle on the turntable. */ a: number; phase: number }
 const SEATS: Seat[] = [...Array.from({ length: 12 }, (_, i): Seat => ({ ride: [0, 6, 2, 4, 1, 7, 8, 3, 6, 0, 5, 2][i], r: 5.55, a: (i / 12) * TAU, phase: (i % 3) / 3 })), ...Array.from({ length: 7 }, (_, i): Seat => ({ ride: [7, 1, 6, 8, 5, 4, 3][i], r: 3.45, a: ((i + 0.5) / 7) * TAU, phase: ((i + 1) % 2) / 2 }))];
 
 /** A plain waltz in G: for every beat the tune, or 0 to hold, as steps above G4. */
 const TUNE = [7, 0, 4, 7, 9, 7, 9, 0, 5, 9, 0, 0, 11, 0, 7, 5, 7, 2, 4, 0, 7, 12, 0, 0, 12, 0, 9, 4, 9, 12, 14, 0, 9, 5, 9, 14, 11, 0, 9, 7, 5, 2, 0, 0, 4, 0, 0, 0];
-const HOLD = TUNE.map((n, i) => { let k = 1; while (n && i + k < TUNE.length && !TUNE[i + k] && (i + k) % 3) k++; return k; });
+const HOLD = TUNE.map((n, i) => { let k = 1; while ((n || i === 42) && i + k < TUNE.length && !TUNE[i + k] && (i + k) % 3) k++; return k; });
 /** Bass and two notes above it for every bar, as steps above G4. */
 const CHORDS = [[-24, -8, -5], [-24, -8, -5], [-19, -7, -3], [-19, -7, -3], [-17, -7, -1], [-17, -7, -1], [-24, -8, -5], [-24, -8, -5], [-27, -8, -3], [-27, -8, -3], [-22, -7, -3], [-22, -7, -3], [-17, -7, -1], [-17, -7, -1], [-24, -8, -5], [-24, -8, -5]];
 const hz = (n: number) => 392 * 2 ** (n / 12);
@@ -192,14 +197,13 @@ export class Ride {
   /** Angle still to go, or 0 at rest. */
   private left = 0;
   private on = -1;
-  private beat = 0;
+  private beat = 0; private next = 0;
   private sway = 0;
   private S = SEATS;
 
   constructor(private g: Game) {
     while (carveNext());
-    this.herd = new Herd(this.S.map((s) => mounts![s.ride].model), [CX, 9.4, CZ], 8.5);
-    this.herd.mesh.castShadow = false;
+    this.herd = new Herd(this.S.map((s) => mounts[s.ride].model), [CX, 9.4, CZ], 8.5, this.S.map((s) => plain[s.ride]));
     this.rotor = this.table();
     const B = new Builder(CX, 0, CZ), root = new THREE.Group();
     B.block(Array.from({ length: 12 }, (_, i): P2 => [Math.cos((i / 12) * TAU) * (HUB + 0.05), Math.sin((i / 12) * TAU) * (HUB + 0.05)]), DECK - 0.2, CEIL);
@@ -242,12 +246,13 @@ export class Ride {
   /** Put every animal where the turntable has carried it. */
   private place() {
     this.rotor.rotation.y = this.angle;
-    this.S.forEach((s, i) => { const b = this.herd.beasts[i], m = mounts![s.ride], a = s.a + this.angle, [x, z] = at(a, s.r), h = a + Math.PI / 2; b.x = x - Math.cos(h) * m.pole; b.z = z + Math.sin(h) * m.pole; b.a = h; b.y = FLOOR + m.lift + this.bob(s); });
+    this.S.forEach((s, i) => { const b = this.herd.beasts[i], m = mounts[s.ride], a = s.a + this.angle, [x, z] = at(a, s.r), h = a + Math.PI / 2; b.x = x - Math.cos(h) * m.pole; b.z = z + Math.sin(h) * m.pole; b.a = h; b.y = FLOOR + m.lift + this.bob(s); });
     this.herd.sync();
   }
 
   private update(dt: number) {
-    const { g } = this, P = g.player;
+    const { g } = this, P = g.player, far = Math.hypot(P.x - CX, P.z - CZ);
+    this.herd.detail(() => (far > 130 ? GONE : far > 28 ? PLAIN : FINE)); // they stand in the shade of the roof
     if (dt > 0 && (this.left > 0 || this.speed > 0)) {
       const top = TAU / (TURN - (UP + DOWN) / 2), stop = (top * DOWN) / 2, want = this.left > 0 ? (this.left < stop ? top * Math.sqrt(this.left / stop) : top) : 0;
       this.speed += Math.max(-(top / DOWN) * 1.6 * dt, Math.min((top / UP) * dt, want - this.speed));
@@ -281,7 +286,7 @@ export class Ride {
     const P = this.g.player;
     if (P.y < FLOOR - 0.4 || P.y > FLOOR + 1.3 || Math.hypot(P.x - CX, P.z - CZ) > R + 0.8) return;
     this.S.forEach((s, i) => {
-      const b = this.herd.beasts[i], m = mounts![s.ride], [x, z] = at(s.a + this.angle, s.r), ux = Math.cos(b.a), uz = -Math.sin(b.a), l = m.half * 0.72, dx = P.x - x, dz = P.z - z, t = Math.min(l, Math.max(-l, dx * ux + dz * uz)), ex = dx - ux * t, ez = dz - uz * t, d = Math.hypot(ex, ez), w = 0.24 + RADIUS;
+      const b = this.herd.beasts[i], m = mounts[s.ride], [x, z] = at(s.a + this.angle, s.r), ux = Math.cos(b.a), uz = -Math.sin(b.a), l = m.half * 0.72, dx = P.x - x, dz = P.z - z, t = Math.min(l, Math.max(-l, dx * ux + dz * uz)), ex = dx - ux * t, ez = dz - uz * t, d = Math.hypot(ex, ez), w = 0.24 + RADIUS;
       if (d >= w) return;
       const nx = d > 1e-3 ? ex / d : -uz, nz = d > 1e-3 ? ez / d : ux;
       P.x += nx * (w - d); P.z += nz * (w - d);
@@ -293,8 +298,8 @@ export class Ride {
   private pose: Pose = { hip: [0, HIP, 0], lean: 0.06, hands: [[0.3, 1, 0.06], [0.3, 1, -0.06]], feet: [[0.12, 0.3, 0.26], [0.12, 0.3, -0.26]], toe: [0.1, 0.1] };
 
   private mount(i: number) {
-    const { g } = this, s = this.S[i], m = mounts![s.ride], P = g.player;
-    this.on = i; this.left = TAU; this.beat = 0;
+    const { g } = this, s = this.S[i], m = mounts[s.ride], P = g.player;
+    this.on = i; this.left = TAU; this.beat = this.next = 0;
     audio.play('mount');
     const y = m.seat, x = m.pole - 0.24;
     this.pose = { hip: [x, y + 0.09, 0], lean: 0.05, hands: [[m.pole - 0.02, y + 0.5, 0.05], [m.pole - 0.02, y + 0.66, -0.05]], feet: [[x + 0.16, y - 0.56 + ANKLE, 0.29], [x + 0.16, y - 0.56 + ANKLE, -0.29]], toe: [0.05, 0.05] };
@@ -306,7 +311,7 @@ export class Ride {
 
   /** Keep the player in the saddle. Their eyes are beside the pole. */
   private sit() {
-    const b = this.herd.beasts[this.on], m = mounts![this.S[this.on].ride], P = this.g.player, x = m.pole - 0.24, z = 0.1, c = Math.cos(b.a), s = Math.sin(b.a);
+    const b = this.herd.beasts[this.on], m = mounts[this.S[this.on].ride], P = this.g.player, x = m.pole - 0.24, z = 0.1, c = Math.cos(b.a), s = Math.sin(b.a);
     P.x = b.x + x * c + z * s; P.z = b.z - x * s + z * c; P.y = b.y + m.seat + 0.09 - HIP; P.eyeY = P.y + EYE; P.vx = P.vy = P.vz = 0; P.grounded = true;
   }
 
@@ -330,15 +335,15 @@ export class Ride {
     if (!c['zoo:carousel']) { c['zoo:carousel'] = 1; g.store.touch(); g.progress.gain(15, 'Rode the carousel'); }
   }
 
-  /** The band organ slows down with the turntable. */
+  /** The band organ slows down with the turntable. Each beat is handed over a little early with its exact time, so that the frame rate cannot shake the rhythm. */
   private play(dt: number, pace: number) {
-    const was = Math.floor(this.beat);
-    this.beat += (dt / 0.37) * Math.min(1, 0.45 + pace * 0.6);
-    const n = Math.floor(this.beat);
-    if (n === was && this.beat - dt > 0.05) return;
-    const L = audio.near(CX, CZ, 120) * Math.min(1, pace * 2.2) * 0.9, i = n % TUNE.length, bar = CHORDS[Math.floor(i / 3)], t = TUNE[i];
-    if (L < 0.01) return;
-    if (t || i === 42) { const f = hz(t), d = 0.3 * HOLD[i] + 0.12; audio.tone(f, 0.05 * L, d, 'square', 0, 0.012); audio.tone(f * 2, 0.045 * L, d * 0.9, 'sine', 0, 0.012); audio.tone(f * 1.004, 0.04 * L, d, 'triangle', 0, 0.02); }
-    if (i % 3 === 0) { audio.tone(hz(bar[0]), 0.11 * L, 0.42, 'triangle', 0, 0.01); audio.hiss(90, 0.8, 0.05 * L, 0.1); } else for (const q of [bar[1], bar[2]]) audio.tone(hz(q), 0.035 * L, 0.17, 'square', 0, 0.01);
+    const rate = Math.min(1, 0.45 + pace * 0.6) / 0.37, L = audio.near(CX, CZ, 120) * Math.min(1, pace * 2.2) * 0.9;
+    this.beat += dt * rate;
+    for (; this.next < this.beat + 0.12 * rate; this.next++) {
+      if (L < 0.01) continue;
+      const at = Math.max(0, (this.next - this.beat) / rate), i = this.next % TUNE.length, bar = CHORDS[Math.floor(i / 3)], t = TUNE[i];
+      if (t || i === 42) { const f = hz(t), d = 0.3 * HOLD[i] + 0.12; audio.tone(f, 0.05 * L, d, 'square', at, 0.012); audio.tone(f * 2, 0.045 * L, d * 0.9, 'sine', at, 0.012); audio.tone(f * 1.004, 0.04 * L, d, 'triangle', at, 0.02); }
+      if (i % 3 === 0) { audio.tone(hz(bar[0]), 0.11 * L, 0.42, 'triangle', at, 0.01); audio.hiss(90, 0.8, 0.05 * L, 0.1, at); } else for (const q of [bar[1], bar[2]]) audio.tone(hz(q), 0.035 * L, 0.17, 'square', at, 0.01);
+    }
   }
 }

@@ -5,7 +5,8 @@ import type { Game } from '../../game/game';
 import type { Built } from '../../game/sites';
 import { geometry } from '../../render/models';
 import { Shape } from '../../world/build/shape';
-import { ART, ART_LIT, Prints, shapeOf, zooMesh } from './art';
+import { ART, ART_LIT, OPEN, Prints, shapeOf, zooMesh } from './art';
+import { NearShadow } from './cast';
 import type { P2 } from './life';
 import { alongX, alongZ, Masonry, type Hole } from './walls';
 
@@ -96,9 +97,10 @@ export function lionhouse(g: Game): Built {
     for (const z of [zs, ze]) { const Q = z === zs ? Xn : X; m.face(Q, z, Math.min(x, inn), Math.max(x, inn), 4.8, top(z), [], BRICK, M.BRICK); }
     // Coping along the slopes, and the back of the parapet.
     for (const [za, zb] of [[zs - 0.12, RZ], [RZ, ze + 0.12]]) { const ya = top(za), yb = top(zb), o = 0.12, xa = Math.min(x, inn) - o, xb = Math.max(x, inn) + o; S.quad([xa, ya + 0.16, za], [xa, yb + 0.16, zb], [xb, yb + 0.16, zb], [xb, ya + 0.16, za], TRIM, M.STONE); for (const [xe, f] of [[xa, 0], [xb, 1]] as const) { const q = [[xe, ya - 0.06, za], [xe, yb - 0.06, zb], [xe, yb + 0.16, zb], [xe, ya + 0.16, za]]; if (f) S.quad(q[1], q[0], q[3], q[2], TRIM, M.STONE); else S.quad(q[0], q[1], q[2], q[3], TRIM, M.STONE); } }
-    m.face(dir < 0 ? Ze : Zw, inn, zs, ze, EAVE - 1, top, [], BRICK, M.BRICK, [RZ]);
+    // The back of the gable, only where it stands above the roof: below that is the hall.
+    for (const [za, zb] of [[zs, RZ], [RZ, ze]]) m.quad(dir < 0 ? Ze : Zw, inn, za, zb, roofY(za) - 0.12, roofY(zb) - 0.12, top(za), top(zb), BRICK, M.BRICK);
     // Corner piers with stone caps.
-    for (const z of [zs + 0.5, ze - 0.5]) { S.box(x + dir * 0.14, 10.2, z, 0.3, 11, 1.15, BRICK, M.BRICK, 'b'); S.box(x + dir * 0.14, 15.82, z, 0.46, 0.26, 1.35, TRIM, M.STONE); S.box(x + dir * 0.17, 7, z, 0.36, 1.5, 1.25, BASE, M.STONE, 'b'); }
+    for (const z of [zs + 0.5, ze - 0.5]) { S.box(x + dir * 0.14, 10.2, z, 0.3, 11, 1.15, BRICK, M.BRICK, dir < 0 ? 'bf' : 'bk'); S.box(x + dir * 0.14, 15.82, z, 0.46, 0.26, 1.35, TRIM, M.STONE); S.box(x + dir * 0.17, 7, z, 0.36, 1.5, 1.25, BASE, M.STONE, dir < 0 ? 'bf' : 'bk'); }
     for (const [a, b] of [[zs + 1.1, gate.c - gate.r - 0.6], [gate.c + gate.r + 0.6, ze - 1.1]]) if (b - a > 0.3) S.box(x + dir * 0.06, 6.6, (a + b) / 2, 0.14, 2.3, b - a, BASE, M.STONE, 'b');
     // Doorway in the arch: stone beam with the name, glass above and beside the doors.
     const beam = F + 3.15, sz = 1.6, fan: Hole = { c: RZ, r: gate.r, sill: beam + 0.55, spring: gate.spring };
@@ -125,12 +127,12 @@ export function lionhouse(g: Game): Built {
   // Roof.
   for (const [z, s] of [[N - 0.45, -1], [S0 + 0.45, 1]] as const) {
     const y = roofY(z), a = X0 + 0.55, b = X1 - 0.55, q = [[a, y, z], [b, y, z], [b, RIDGE, RZ], [a, RIDGE, RZ]];
-    if (s > 0) S.quad(q[0], q[1], q[2], q[3], ROOF, M.SHINGLE); else S.quad(q[1], q[0], q[3], q[2], ROOF, M.SHINGLE);
-    if (s > 0) S.quad([b, y - 0.02, z], [a, y - 0.02, z], [a, y - 0.02, z - 0.6], [b, y - 0.02, z - 0.6], 0x5a4436); else S.quad([a, y - 0.02, z], [b, y - 0.02, z], [b, y - 0.02, z + 0.6], [a, y - 0.02, z + 0.6], 0x5a4436);
+    if (s > 0) S.quad(q[0], q[1], q[2], q[3], ROOF, M.SHINGLE + OPEN); else S.quad(q[1], q[0], q[3], q[2], ROOF, M.SHINGLE + OPEN);
+    if (s > 0) S.quad([b, y - 0.02, z], [a, y - 0.02, z], [a, y - 0.02, z - 0.6], [b, y - 0.02, z - 0.6], 0x5a4436, OPEN); else S.quad([a, y - 0.02, z], [b, y - 0.02, z], [b, y - 0.02, z + 0.6], [a, y - 0.02, z + 0.6], 0x5a4436, OPEN);
     const w = (p: number[]) => B.world(p[0], p[1], p[2]);
     B.floors.quad(w(q[0]), w(q[1]), w(q[2]), w(q[3]), 0.25);
   }
-  S.box(0, RIDGE + 0.05, RZ, X1 - X0 - 1.2, 0.16, 0.34, 0x6d4231, 0, 'b');
+  S.box(0, RIDGE + 0.05, RZ, X1 - X0 - 1.2, 0.16, 0.34, 0x6d4231, OPEN, 'b');
   for (const x of [-20, 0, 20]) { S.cyl(x, RZ, RIDGE - 0.4, RIDGE + 0.9, 0.55, 0.5, 10, 0x6f7a72); S.cyl(x, RZ, RIDGE + 0.9, RIDGE + 1.5, 0.78, 0.05, 10, 0x6f7a72); }
 
   // Solid parts of the long walls; the three middle arches are open.
@@ -138,7 +140,8 @@ export function lionhouse(g: Game): Built {
   wall(X0, -BAY - 2.2); wall(-BAY + 2.2, -2.2); wall(2.2, BAY - 2.2); wall(BAY + 2.2, X1); for (const c of [-BAY, 0, BAY]) wall(c - 2.2, c + 2.2, 11.3);
 
   pavilion(H);
-  return { root: H.root(g.input.touch), solids: B.solids, floors: B.floors };
+  const root = H.root(g.input.touch), dark = new NearShadow(root.children[0] as THREE.Mesh, 60);
+  return { root, solids: B.solids, floors: B.floors, update: (_dt, d) => { dark.update(g.player.x, g.player.z); if (root.children[1]) root.children[1].visible = d < 130; } };
 }
 
 /** Glass pavilion: a wide window on the mall, a passage, and a round room among the lions. */
@@ -213,9 +216,9 @@ export function greathall(g: Game): Built {
     const x = Math.min(x1 - 0.28, Math.max(x0 + 0.28, -32.4 + b * BAY)), w = 0.28, k = 0.955;
     for (let i = 0; i < NV; i++) {
       const p = (j: number, u: number, f: number) => [x + u, SPRING + (ya(j) - SPRING) * f, VZ + (za(j) - VZ) * f];
-      S.quad(p(i + 1, -w, k), p(i + 1, w, k), p(i, w, k), p(i, -w, k), TERRA, M.BRICK); S.quad(p(i, -w, 1), p(i + 1, -w, 1), p(i + 1, -w, k), p(i, -w, k), TERRA, M.BRICK); S.quad(p(i + 1, w, 1), p(i, w, 1), p(i, w, k), p(i + 1, w, k), TERRA, M.BRICK);
+      S.quad(p(i + 1, -w, k), p(i + 1, w, k), p(i, w, k), p(i, -w, k), TERRA, M.BRICK); if (b) S.quad(p(i + 1, -w, 1), p(i, -w, 1), p(i, -w, k), p(i + 1, -w, k), TERRA, M.BRICK); if (b < 9) S.quad(p(i, w, 1), p(i + 1, w, 1), p(i + 1, w, k), p(i, w, k), TERRA, M.BRICK);
     }
-    for (const [z, s] of [[zn, 1], [zs, -1]] as const) { S.box(x, (F + SPRING) / 2, z + s * 0.12, 0.62, SPRING - F, 0.26, TERRA, M.BRICK, 'tb'); S.box(x, SPRING - 0.1, z + s * 0.2, 0.8, 0.24, 0.42, TRIM, M.STONE); S.box(x, F + 0.3, z + s * 0.15, 0.74, 0.6, 0.34, BASE, M.STONE, 'b'); B.block([[x - 0.36, z], [x + 0.36, z], [x + 0.36, z + s * 0.3], [x - 0.36, z + s * 0.3]], F - 0.2, SPRING); }
+    for (const [z, s] of [[zn, 1], [zs, -1]] as const) { S.box(x, (F + SPRING) / 2, z + s * 0.12, 0.62, SPRING - F, 0.26, TERRA, M.BRICK, s > 0 ? 'tbl' : 'tbr'); S.box(x, SPRING - 0.1, z + s * 0.2, 0.8, 0.24, 0.42, TRIM, M.STONE, s > 0 ? 'l' : 'r'); S.box(x, F + 0.3, z + s * 0.15, 0.74, 0.6, 0.34, BASE, M.STONE, 'b'); B.block([[x - 0.36, z], [x + 0.36, z], [x + 0.36, z + s * 0.3], [x - 0.36, z + s * 0.3]], F - 0.2, SPRING); }
   }
   // Ends, up to the curve of the vault.
   const cuts = Array.from({ length: NV + 1 }, (_, i) => za(i));
@@ -231,7 +234,7 @@ export function greathall(g: Game): Built {
 
   const at = (x: number, z: number) => hall(x, z), c = at(0, -0.1), l = at(-0.7, -17);
   return { root: H.root(g.input.touch, false), solids: B.solids, floors: B.floors, rooms: [
-    { x: c[0], z: c[1], a: AT.a, hx: 32.9, hz: 7.6, y0: F - 0.4, y1: 18.2, color: 0xffdfb4, level: 0.52, keep: 0.24 },
+    { x: c[0], z: c[1], a: AT.a, hx: 32.4, hz: 7.6, y0: F - 0.4, y1: 17.6, color: 0xffdfb4, level: 0.52, keep: 0.24 },
     { x: l[0], z: l[1], a: AT.a, hx: 8.2, hz: 9.2, y0: 5, y1: 10.8, color: 0xffe6c4, level: 0.2, keep: 0.8 },
   ] };
 }

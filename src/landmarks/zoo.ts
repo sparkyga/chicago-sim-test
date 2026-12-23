@@ -1,13 +1,14 @@
 import { audio } from '../core/audio';
 import { chicagoHour } from '../core/clock';
 import type { Game } from '../game/game';
+import type { Built } from '../game/sites';
 import { RADIUS } from '../player/player';
 import { U } from '../render/materials';
 import { WEAR } from '../render/people';
 import { inRing } from '../world/collision';
 import { barns } from './zoo/barns';
 import { CAROUSEL, carveNext, Ride, terrace } from './zoo/carousel';
-import { body, kindOf, LOOKS, out, type KindId } from './zoo/kinds';
+import { body, far, kindOf, LOOKS, out, type KindId } from './zoo/kinds';
 import { Guests } from './zoo/guests';
 import type { Env, P2 } from './zoo/life';
 import { Lights } from './zoo/lights';
@@ -19,6 +20,8 @@ import { Zone, ZONES, type Meeting } from './zoo/zones';
 /** Middle of the zoo, and how far out anything of it matters. */
 const MID = { x: 1365, z: -60 }, FAR = 720;
 const HELLO_XP = 10, NEED = 10;
+/** How far from a fence people can still say hello: enough to do it while reading the sign. */
+const REACH = 3;
 /** Enclosures people do not belong in. */
 const CLOSED = Object.entries(LET_OUT).map(([id, out]) => ({ ring: new Float32Array(PENS[id as keyof typeof LET_OUT].ring.flat()), out }));
 
@@ -43,7 +46,9 @@ class Zoo {
     const spot = ([x, z]: P2, r: number): P2[] => [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]];
     for (const p of FELLED) g.world.clearing(spot(p, 0.4), { furniture: false, cars: false });
     for (const p of HIDDEN) g.world.clearing(spot(p, 2.5), { trees: false, furniture: false, cars: false, buildings: true });
-    for (const p of ZONES) g.sites.add({ id: `zoo-${p.id}`, x: p.x, z: p.z, r: p.r, build: () => {
+    // A place waits until all the ground it stands on has loaded, or its fences would be at the wrong height.
+    const once = (id: string, x: number, z: number, r: number, make: () => Built) => (): Built => (g.world.isReady(x, z, r) ? make() : { update: () => { if (g.world.isReady(x, z, r)) g.sites.drop(id); } });
+    for (const p of ZONES) g.sites.add({ id: `zoo-${p.id}`, x: p.x, z: p.z, r: p.r, build: once(`zoo-${p.id}`, p.x, p.z, p.r * 0.85, () => {
       const z = new Zone(g, p.x, p.z);
       p.make(z);
       const b = z.done(p.reach, this.env), drop = b.dispose;
@@ -51,9 +56,9 @@ class Zoo {
       z.greet = (m, kind) => { const n = this.nearest(m, kind); if (n) { n[0].greet(this.env); this.met(kind); } };
       this.roster(true);
       return { ...b, dispose: () => { this.zones.delete(p.id); drop?.(); } };
-    } });
+    }) });
     g.sites.add({ id: 'zoo-lionhouse', x: 1382.4, z: -150.6, r: 'chunk', build: () => lionhouse(g) }, { id: 'zoo-hall', x: 1382, z: -158, r: 78, build: () => greathall(g) });
-    g.sites.add({ id: 'zoo-terrace', x: CAROUSEL.x, z: CAROUSEL.z, r: 'chunk', build: () => terrace(g) }, { id: 'zoo-barns', x: 1364, z: 312, r: 'chunk', build: () => barns(g) }, { id: 'zoo-ride', x: CAROUSEL.x, z: CAROUSEL.z, r: 95, build: () => new Ride(g).built });
+    g.sites.add({ id: 'zoo-terrace', x: CAROUSEL.x, z: CAROUSEL.z, r: 'chunk', build: once('zoo-terrace', CAROUSEL.x, CAROUSEL.z, 40, () => terrace(g)) }, { id: 'zoo-barns', x: 1364, z: 312, r: 'chunk', build: once('zoo-barns', 1364, 312, 85, () => barns(g)) }, { id: 'zoo-ride', x: CAROUSEL.x, z: CAROUSEL.z, r: 95, build: () => new Ride(g).built });
     this.lights = new Lights(g);
     this.guests = new Guests(g, (x, z) => this.sight(x, z));
     staff(g);
@@ -67,8 +72,11 @@ class Zoo {
     this.near = true;
     let arrived = false;
     if (g.settled) { arrived = !(Math.hypot(P.x - this.at[0], P.z - this.at[1]) < 20); if (arrived && g.garage.walking) for (const c of CLOSED) if (inRing(c.ring, P.x, P.z)) { g.arrive(...c.out); break; } this.at = [P.x, P.z]; }
-    // Make the bodies ahead of time, one per frame.
-    if (this.made <= LOOKS.length && g.settled) { if (this.made < LOOKS.length) { const [id, i] = LOOKS[this.made++]; body(id, i); } else if (!carveNext()) this.made++; }
+    // Make the bodies ahead of time: one per frame, or as many as fit while a teleport is loading.
+    for (const t0 = performance.now(), n = LOOKS.length; this.made < 1e9;) {
+      if (this.made < n * 2) { const [id, i] = LOOKS[Math.floor(this.made / 2)]; if (this.made++ % 2) far(id, i); else body(id, i); } else if (!carveNext()) this.made = 1e9;
+      if (g.settled || performance.now() - t0 > 9) break;
+    }
     if (dt <= 0) return;
     this.now += dt;
     const v = Math.hypot(P.vx, P.vz);
@@ -145,7 +153,7 @@ class Zoo {
     if (g.act || !g.garage.walking) return;
     for (const z of this.zones.values()) for (const m of z.meetings) {
       const inside = inRing(m.grounds ?? m.yard.ring, e.x, e.z), d = inside ? 0 : away(m.lines, e.x, e.z);
-      if (d > 2.6) continue;
+      if (d > REACH) continue;
       for (const kind of m.kinds) {
         const near = this.nearest(m, kind);
         if (!near) continue;
@@ -198,7 +206,7 @@ function staff(g: Game) {
     folk: { skin: 0xc78a5f, hair: 0x2c1f18, top: 0x5f7350, low: 0x7d745f, accent: 0x5f7350, wear: WEAR.cap | WEAR.longHair },
     lines: [
       'The lions sleep twenty hours a day. Nobody calls them lazy to their face.',
-      'We opened in 1868 with two swans from New York. The swans still think they run the place.',
+      'It began in 1868 with a gift of swans from New York. The swans still think they run the place.',
       'There is a window under the seal pool. Doors on both sides, then follow the cold.',
       () => (cold() ? 'Some of them spend the winter inside. The polar bear thinks this is spring.' : 'The gorilla knows when you wave. He just has standards.'),
       'If one roars, that is the lion. If two roar, that is still mostly the lion.',

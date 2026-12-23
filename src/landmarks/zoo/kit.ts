@@ -8,6 +8,7 @@ import { geometry } from '../../render/models';
 import { Shape } from '../../world/build/shape';
 import { inRing } from '../../world/collision';
 import { ART, ART_LIT, Prints, shapeOf, zooMesh } from './art';
+import { NearShadow } from './cast';
 import type { P2 } from './life';
 
 /** Water seen from the side, through a window. */
@@ -47,20 +48,27 @@ export class Kit {
       marks.sort((a, b) => a - b);
       for (let k = 1; k < marks.length; k++) { const a = marks[k - 1], b = marks[k], n = Math.max(1, Math.round((b - a) / step)); for (let j = 1; j <= n; j++) { const d = a + ((b - a) * j) / n, m = (a + ((b - a) * (j - 0.5)) / n) / l; pts.push([ax + ((x - ax) * d) / l, az + ((z - az) * d) / l, cut(ax + (x - ax) * m, az + (z - az) * m)]); } }
     });
-    const Y = pts.map(([x, z]) => this.y(x, z)), post = (i: number, h: number, w: number, code = 0) => { const [x, z] = pts[i]; S.box(x - this.x0, Y[i] + h / 2 - 0.15, z - this.z0, w, h + 0.3, w, c, code, 'b'); };
+    const Y = pts.map(([x, z]) => this.y(x, z));
+    // Where the ground beside the fence is higher than the ground under it, the fence is measured from there.
+    const H = pts.map(([x, z], i) => { const [px, pz] = pts[Math.max(0, i - 1)], [qx, qz] = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(qx - px, qz - pz) || 1; let h = Y[i]; for (const d of [-1.6, -0.8, 0.8, 1.6]) for (const u of [-1, 0, 1]) h = Math.max(h, this.y(x - ((qz - pz) / l) * d + ((qx - px) / l) * u, z + ((qx - px) / l) * d + ((qz - pz) / l) * u)); return h; });
+    const T = pts.map((_, i) => Math.max(tall, H[i] + Math.min(tall, 1.07) - Y[i]));
+    // Down a bank the top comes down more gently than the ground.
+    if (o.style !== 'wood') for (const w of [1, -1]) for (let i = w > 0 ? 1 : pts.length - 2; i >= 0 && i < pts.length; i += w) { const j = i - w, l = Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]); T[i] = Math.max(T[i], Y[j] + T[j] - 0.4 * l - Y[i]); }
+    const post = (i: number, h: number, w: number, code = 0) => { const [x, z] = pts[i]; S.box(x - this.x0, Y[i] + h / 2 - 0.15, z - this.z0, w, h + 0.3, w, c, code, 'b'); };
     const closed = Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 0.1;
     for (let i = 0; i < pts.length; i++) {
       const lone = (i === 0 ? pts[1]?.[2] : i === pts.length - 1 ? pts[i][2] : pts[i][2] && pts[i + 1][2]);
-      if (!(closed && i === pts.length - 1) && !lone) post(i, o.style === 'wood' ? tall + 0.08 : tall + 0.03, o.style === 'wood' ? 0.13 : 0.07, o.style === 'wood' ? M.BOARDS : 0);
+      if (!(closed && i === pts.length - 1) && !lone) post(i, o.style === 'wood' ? T[i] + 0.08 : T[i] + 0.03, o.style === 'wood' ? 0.13 : 0.07, o.style === 'wood' ? M.BOARDS : 0);
       if (!i || pts[i][2]) continue;
-      const [ax, az] = pts[i - 1], [bx, bz] = pts[i], ya = Y[i - 1], yb = Y[i], a = (h: number) => this.p(ax, ya + h, az), b = (h: number) => this.p(bx, yb + h, bz);
+      const [ax, az] = pts[i - 1], [bx, bz] = pts[i], ya = Y[i - 1], yb = Y[i], ta = T[i - 1], tb = T[i], a = (h: number) => this.p(ax, ya + h, az), b = (h: number) => this.p(bx, yb + h, bz);
       switch (o.style) {
-        case 'mesh': case 'low': S.quad(a(-0.12), b(-0.12), b(tall), a(tall), c, M.CHAINLINK, true); S.beam(a(tall), b(tall), 0.045, c); break;
-        case 'wood': for (const k of [0.36, 0.7, 1]) S.beam(a(tall * k - 0.07), b(tall * k - 0.07), 0.095, c); break;
-        case 'rail': for (const k of [0.5, 1]) S.beam(a(tall * k), b(tall * k), 0.045, c); break;
-        case 'glass': this.kerb(ax, az, bx, bz, ya, yb, 0.42, 0.26); this.glass.quad(a(0.42), b(0.42), b(tall), a(tall), 0xffffff); S.beam(a(tall), b(tall), 0.055, c); break;
+        case 'mesh': case 'low': S.quad(a(-0.12), b(-0.12), b(tb), a(ta), c, M.CHAINLINK, true); S.beam(a(ta), b(tb), 0.045, c); break;
+        case 'wood': for (const k of [0.36, 0.7, 1]) S.beam(a(ta * k - 0.07), b(tb * k - 0.07), 0.095, c); break;
+        case 'rail': for (const k of [0.5, 1]) S.beam(a(ta * k), b(tb * k), 0.045, c); break;
+        case 'glass': this.kerb(ax, az, bx, bz, ya, yb, 0.42, 0.26); this.glass.quad(a(0.42), b(0.42), b(tb), a(ta), 0xffffff); S.beam(a(ta), b(tb), 0.055, c); break;
       }
-      this.solid(ax, az, bx, bz, Math.min(ya, yb) - 0.6, Math.max(ya, yb) + Math.max(tall, 1.5));
+      // A running jump clears 1.35 m.
+      this.solid(ax, az, bx, bz, Math.min(ya, yb) - 0.6, Math.max(ya + ta, yb + tb, H[i - 1] + 1.75, H[i] + 1.75));
     }
     return this;
   }
@@ -84,36 +92,25 @@ export class Kit {
     return this;
   }
 
-  /** The drawn ground of the surroundings, triangle by triangle: nine world numbers each. */
-  private soil: number[] | null = null;
-  private ground() {
-    if (this.soil) return this.soil;
-    const out: number[] = (this.soil = []), R = 95;
-    for (const c of this.g.world.chunks.values()) {
-      if (c.x0 > this.x0 + R || c.x0 + 256 < this.x0 - R || c.z0 > this.z0 + R || c.z0 + 256 < this.z0 - R) continue;
-      const m = c.group.children.find((o) => o instanceof THREE.Mesh && o.geometry.getAttribute('cls') && o.geometry.getAttribute('normal')) as THREE.Mesh | undefined;
-      if (!m) continue;
-      const p = m.geometry.getAttribute('position').array, n = m.geometry.getAttribute('normal').array, I = m.geometry.index!.array, ox = c.x0, oz = c.z0;
-      for (let i = 0; i < I.length; i += 3) {
-        const a = I[i] * 3, b = I[i + 1] * 3, d = I[i + 2] * 3, x = p[a] + ox, z = p[a + 2] + oz;
-        if (Math.abs(x - this.x0) > R || Math.abs(z - this.z0) > R || n[I[i] * 4 + 1] < 60) continue;
-        out.push(x, p[a + 1], z, p[b] + ox, p[b + 1], p[b + 2] + oz, p[d] + ox, p[d + 1], p[d + 2] + oz);
-      }
-    }
-    return out;
-  }
-
   /** Something painted on the ground: the outline is cut along the drawn triangles, so it lies on them exactly. */
   decal(ring: P2[], color: number, code = 0, lift = 0.025) {
-    const G = this.ground(), X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), x0 = Math.min(...X), x1 = Math.max(...X), z0 = Math.min(...Z), z1 = Math.max(...Z);
-    for (let i = 0; i < G.length; i += 9) {
-      const ax = G[i], ay = G[i + 1], az = G[i + 2], bx = G[i + 3], by = G[i + 4], bz = G[i + 5], cx = G[i + 6], cy = G[i + 7], cz = G[i + 8];
-      if (Math.min(ax, bx, cx) > x1 || Math.max(ax, bx, cx) < x0 || Math.min(az, bz, cz) > z1 || Math.max(az, bz, cz) < z0) continue;
-      const D = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
-      if (Math.abs(D) < 1e-6) continue;
-      let P = ring;
-      for (const [px, pz, qx, qz] of [[ax, az, bx, bz], [bx, bz, cx, cz], [cx, cz, ax, az]]) { const s = Math.sign(D); P = clip(P, (x, z) => ((qx - px) * (z - pz) - (qz - pz) * (x - px)) * s); if (P.length < 3) break; }
-      if (P.length > 2) this.sheet(P, (x, z) => { const u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / D, v = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / D; return u * ay + v * by + (1 - u - v) * cy + lift; }, color, code);
+    const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), x0 = Math.min(...X), x1 = Math.max(...X), z0 = Math.min(...Z), z1 = Math.max(...Z);
+    for (const c of this.g.world.chunks.values()) {
+      if (c.x0 > x1 || c.x0 + 256 < x0 || c.z0 > z1 || c.z0 + 256 < z0) continue;
+      const s = soil(c);
+      if (!s) continue;
+      const { p, I, cells } = s, seen = new Set<number>(), at = (v: number) => Math.min(CELLS - 1, Math.max(0, Math.floor(v / CELL)));
+      for (let u = at(x0 - c.x0); u <= at(x1 - c.x0); u++) for (let v = at(z0 - c.z0); v <= at(z1 - c.z0); v++) for (const i of cells[v * CELLS + u] ?? []) {
+        if (seen.has(i)) continue;
+        seen.add(i);
+        const A = I[i] * 3, B = I[i + 1] * 3, E = I[i + 2] * 3, ax = p[A] + c.x0, ay = p[A + 1], az = p[A + 2] + c.z0, bx = p[B] + c.x0, by = p[B + 1], bz = p[B + 2] + c.z0, cx = p[E] + c.x0, cy = p[E + 1], cz = p[E + 2] + c.z0;
+        if (Math.min(ax, bx, cx) > x1 || Math.max(ax, bx, cx) < x0 || Math.min(az, bz, cz) > z1 || Math.max(az, bz, cz) < z0) continue;
+        const D = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
+        if (Math.abs(D) < 1e-6) continue;
+        let P = ring;
+        for (const [px, pz, qx, qz] of [[ax, az, bx, bz], [bx, bz, cx, cz], [cx, cz, ax, az]]) { const s = Math.sign(D); P = clip(P, (x, z) => ((qx - px) * (z - pz) - (qz - pz) * (x - px)) * s); if (P.length < 3) break; }
+        if (P.length > 2) this.sheet(P, (x, z) => { const f = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / D, h = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / D; return f * ay + h * by + (1 - f - h) * cy + lift; }, color, code);
+      }
     }
     return this;
   }
@@ -129,10 +126,11 @@ export class Kit {
       this.sheet(P, y, color, code);
       for (let i = 1; i + 1 < P.length; i++) this.B.floors.tri3([P[0][0], y(...P[0]), P[0][1]], [P[i][0], y(...P[i]), P[i][1]], [P[i + 1][0], y(...P[i + 1]), P[i + 1][1]], 0.1);
     }
-    // Its edge.
+    // Its edge, a hair outside, clear of a fence on the same line.
+    const ccw = ring.reduce((s, [x, z], i) => { const [a, b] = ring[(i + ring.length - 1) % ring.length]; return s + (a * z - x * b); }, 0) > 0;
     ring.forEach(([bx, bz], i) => {
       const [ax, az] = ring[(i + ring.length - 1) % ring.length], l = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 2));
-      for (let k = 0; k < l; k++) { const px = ax + ((bx - ax) * k) / l, pz = az + ((bz - az) * k) / l, qx = ax + ((bx - ax) * (k + 1)) / l, qz = az + ((bz - az) * (k + 1)) / l, y0 = this.y(px, pz), y1 = this.y(qx, qz); this.S.quad(this.p(px, y0 - 0.25, pz), this.p(qx, y1 - 0.25, qz), this.p(qx, y1 + lift, qz), this.p(px, y0 + lift, pz), shadeOf(color), code, true); }
+      for (let k = 0; k < l; k++) { const px = ax + ((bx - ax) * k) / l, pz = az + ((bz - az) * k) / l, qx = ax + ((bx - ax) * (k + 1)) / l, qz = az + ((bz - az) * (k + 1)) / l, y0 = this.y(px, pz), y1 = this.y(qx, qz); const n = norm(qz - pz, -(qx - px)), e = (ccw ? 1 : -1) * 0.02, v = (x: number, y: number, z: number) => this.p(x + n[0] * e, y, z + n[1] * e); this.S.quad(v(px, y0 - 0.25, pz), v(qx, y1 - 0.25, qz), v(qx, y1 + lift, qz), v(px, y0 + lift, pz), shadeOf(color), code, true); }
     });
     return this;
   }
@@ -169,13 +167,19 @@ export class Kit {
     return this;
   }
 
-  /** Water with a rim of stones. Edges listed in `clear` are glass instead, to look into the water from the side. */
-  pool(ring: P2[], y: number, stones = 0, color = 0x4d9aa3, clear: number[] = []) {
+  /** Water with a rim of stones. Edges listed in `clear` are glass instead, to look into the water from the side; those in
+   *  `bare` have no stones, because a railing runs there. */
+  pool(ring: P2[], y: number, stones = 0, color = 0x4d9aa3, clear: number[] = [], bare: number[] = []) {
     this.flat(ring, y, color, M.POOL);
     const S = this.S;
     // Skirt, so the water never hangs over lower ground.
     ring.forEach(([bx, bz], i) => { const [ax, az] = ring[(i + ring.length - 1) % ring.length], q = [this.p(ax, y - 1.4, az), this.p(bx, y - 1.4, bz), this.p(bx, y, bz), this.p(ax, y, az)]; if (clear.includes(i)) { this.deep.quad(q[0], q[1], q[2], q[3], 0xffffff); S.beam(q[3], q[2], 0.09, 0x6f6a60, M.STONE); } else S.quad(q[0], q[1], q[2], q[3], 0x7d766b, M.ROCK, true); });
-    if (stones) ring.forEach(([bx, bz], i) => { if (clear.includes(i)) return; const [ax, az] = ring[(i + ring.length - 1) % ring.length], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / stones)); for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, s = hash(ax * 3 + k + bz); this.stone(ax + (bx - ax) * t, az + (bz - az) * t, stones * (0.42 + 0.26 * s), 0.2 + 0.18 * s, y); } });
+    if (clear.length) { // seen from the side: a floor over the grass, and the inside of the far walls
+      const deep = shadeOf(color, 0.62), ccw = ring.reduce((s, [x, z], i) => { const [a, b] = ring[(i + ring.length - 1) % ring.length]; return s + (a * z - x * b); }, 0) > 0;
+      this.decal(ring, deep, M.ROCK, 0.05);
+      ring.forEach(([bx, bz], i) => { if (clear.includes(i)) return; const [ax, az] = ring[(i + ring.length - 1) % ring.length], cx = ring.reduce((s, p) => s + p[0], 0) / ring.length, cz = ring.reduce((s, p) => s + p[1], 0) / ring.length, t = (u: number, v: number): P2 => { const l = Math.hypot(cx - u, cz - v) || 1; return [u + ((cx - u) / l) * 0.06, v + ((cz - v) / l) * 0.06]; }, [a, b] = [t(ax, az), t(bx, bz)], q = [this.p(a[0], y - 1.4, a[1]), this.p(b[0], y - 1.4, b[1]), this.p(b[0], y - 0.02, b[1]), this.p(a[0], y - 0.02, a[1])]; if (ccw) S.quad(q[0], q[1], q[2], q[3], deep, M.ROCK); else S.quad(q[1], q[0], q[3], q[2], deep, M.ROCK); });
+    }
+    if (stones) ring.forEach(([bx, bz], i) => { if (clear.includes(i) || bare.includes(i)) return; const [ax, az] = ring[(i + ring.length - 1) % ring.length], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / stones)); for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, s = hash(ax * 3 + k + bz); this.stone(ax + (bx - ax) * t, az + (bz - az) * t, stones * (0.42 + 0.26 * s), 0.2 + 0.18 * s, y); } });
     return this;
   }
 
@@ -184,20 +188,23 @@ export class Kit {
 
   /** Rock face along a line, `thick` metres through. The top is at `top` above the lake, give or take a little. */
   cliff(line: P2[], top: number, thick = 1.1, o: { foot?: number; color?: number } = {}) {
-    const S = this.S, c = o.color ?? ROCK, pts: P2[] = [line[0]];
-    for (let i = 1; i < line.length; i++) { const [ax, az] = line[i - 1], [bx, bz] = line[i], n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 1.7)); for (let k = 1; k <= n; k++) pts.push([ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n]); }
-    const N = pts.length, side = (i: number, s: number, k: number, y: number) => {
-      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(N - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, d = (thick / 2) * s * (k + 0.34 * (hash(i * 7.3 + k * 31 + s) - 0.5));
+    const S = this.S, c = o.color ?? ROCK, pts: P2[] = [line[0]], seed = line[0][0] * 1.3 + line[0][1];
+    for (let i = 1; i < line.length; i++) { const [ax, az] = line[i - 1], [bx, bz] = line[i], n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 1.35)); for (let k = 1; k <= n; k++) pts.push([ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n]); }
+    // Ledges from the foot to the crown: how wide, and how high up.
+    const N = pts.length, ROWS: P2[] = [[1.3, 0], [1.12, 0.34], [1.02, 0.42], [0.86, 0.74], [0.7, 0.82], [0.42, 1]], up = (i: number) => top + 0.8 * (hash(i * 3.7 + seed) - 0.35), low = (i: number) => (o.foot ?? this.y(...pts[i])) - 0.7;
+    const at = (i: number, s: number, r: number) => {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(N - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, [w, h] = ROWS[r], q = hash(i * 7.3 + r * 31 + s + seed), d = (thick / 2) * s * (w + 0.5 * (q - 0.5)), y = low(i) + (up(i) - low(i)) * Math.min(1, h + (r && r < 5 ? 0.12 * (hash(i * 5.1 + r * 13 + s * 3) - 0.5) : 0));
       return this.p(pts[i][0] - ((b[1] - a[1]) / l) * d, y, pts[i][1] + ((b[0] - a[0]) / l) * d);
-    }, up = (i: number) => top + 0.5 * (hash(i * 3.7 + pts[0][0]) - 0.45), low = (i: number) => (o.foot ?? this.y(...pts[i])) - 0.7;
+    };
     for (let i = 1; i < N; i++) {
-      const j = i - 1, ma = (low(j) + up(j)) / 2, mb = (low(i) + up(i)) / 2;
-      for (const s of [1, -1]) { const q = (k: number, y: (n: number) => number) => (s > 0 ? [side(j, s, k, y(j)), side(i, s, k, y(i))] : [side(i, s, k, y(i)), side(j, s, k, y(j))]), A = q(1.12, low), B = q(1, (n) => (n === j ? ma : mb)), C = q(0.66, up); S.quad(A[0], A[1], B[1], B[0], c, M.ROCK); S.quad(B[0], B[1], C[1], C[0], c, M.ROCK); }
-      S.quad(side(j, 1, 0.66, up(j)), side(i, 1, 0.66, up(i)), side(i, -1, 0.66, up(i)), side(j, -1, 0.66, up(j)), c, M.ROCK);
-      const f = (n: number, s: number): P2 => { const p = side(n, s, 1, 0); return [p[0], p[2]]; };
+      const j = i - 1;
+      for (const s of [1, -1]) for (let r = 1; r < ROWS.length; r++) { const [u, v] = s > 0 ? [j, i] : [i, j], k = 0.93 + 0.13 * hash(i * 11 + r * 5 + s); S.quad(at(u, s, r - 1), at(v, s, r - 1), at(v, s, r), at(u, s, r), shadeOf(c, k), M.ROCK); }
+      const m = ROWS.length - 1;
+      S.quad(at(j, 1, m), at(i, 1, m), at(i, -1, m), at(j, -1, m), c, M.ROCK);
+      const f = (n: number, s: number): P2 => { const p = at(n, s, 1); return [p[0], p[2]]; };
       this.B.block([f(j, 1), f(i, 1), f(i, -1), f(j, -1)], Math.min(low(j), low(i)), Math.max(up(i), up(j)));
     }
-    for (const [i, s] of [[0, 1], [N - 1, -1]]) S.quad(side(i, -s, 1.12, low(i)), side(i, s, 1.12, low(i)), side(i, s, 0.66, up(i)), side(i, -s, 0.66, up(i)), c, M.ROCK);
+    for (const [i, s] of [[0, 1], [N - 1, -1]]) for (let r = 1; r < ROWS.length; r++) S.quad(at(i, -s, r - 1), at(i, s, r - 1), at(i, s, r), at(i, -s, r), shadeOf(c, 0.95), M.ROCK);
     return this;
   }
 
@@ -286,6 +293,16 @@ export class Kit {
       this.flat(ring, o.level, WALK, M.CONCRETE);
       for (const t = earcut(ring.flat()), i = [0]; i[0] < t.length; i[0] += 3) { const v = [0, 1, 2].map((k) => ring[t[i[0] + k]]); this.B.floors.tri3([v[0][0], o.level, v[0][1]], [v[1][0], o.level, v[1][1]], [v[2][0], o.level, v[2][1]], 0.3); }
       ring.forEach(([bx, bz], i) => { const [ax, az] = ring[(i + n - 1) % n]; S.quad(this.p(ax, this.y(ax, az) - 0.8, az), this.p(bx, this.y(bx, bz) - 0.8, bz), this.p(bx, o.level!, bz), this.p(ax, o.level!, az), 0x9d978b, M.CONCRETE, true); });
+      // Paving from the open sides out to the path.
+      const open = (i: number) => !o.glass?.includes(i) && !o.boards?.includes(i), nrm = (i: number): P2 => { const [ax, az] = ring[i], [bx, bz] = ring[(i + 1) % n], m = norm(bz - az, -(bx - ax)); return ccw ? m : [-m[0], -m[1]]; }, out = (v: number, i: number): [number, number, number] => {
+        const j = v === i ? (i + n - 1) % n : (i + 1) % n, e = nrm(i), f = open(j) ? nrm(j) : e, m = norm(e[0] + f[0], e[1] + f[1]), k = 2.3 / Math.max(0.6, m[0] * e[0] + m[1] * e[1]), x = ring[v][0] + m[0] * k, z = ring[v][1] + m[1] * k;
+        return [x, Math.min(this.y(x, z), this.y(x + 0.8, z), this.y(x - 0.8, z), this.y(x, z + 0.8), this.y(x, z - 0.8)) - 0.07, z];
+      };
+      for (let i = 0; i < n; i++) if (open(i)) {
+        const j = (i + 1) % n, a = [ring[i][0], o.level, ring[i][1]], b = [ring[j][0], o.level, ring[j][1]], c = out(j, i), d = out(i, i), q = [a, b, c, d].map((v) => this.p(v[0], v[1], v[2]));
+        for (const t of [[0, 1, 2], [0, 2, 3]]) { const [u, v, w] = t.map((k) => q[k]), up = (v[2] - u[2]) * (w[0] - u[0]) - (v[0] - u[0]) * (w[2] - u[2]) > 0; S.quad(u, up ? v : w, up ? w : v, up ? w : v, WALK, M.CONCRETE); }
+        this.B.floors.tri3(a, b, c, 0.4).tri3(a, c, d, 0.4);
+      }
     }
     const wide: P2[] = ring.map(([x, z], i) => { // roof a little larger than the floor
       const [ax, az] = ring[(i + n - 1) % n], [bx, bz] = ring[(i + 1) % n], n1 = norm(z - az, -(x - ax)), n2 = norm(bz - z, -(bx - x)), m = norm(n1[0] + n2[0], n1[1] + n2[1]), k = 0.42 / Math.max(0.45, m[0] * n1[0] + m[1] * n1[1]) * (ccw ? 1 : -1);
@@ -308,18 +325,52 @@ export class Kit {
     return top;
   }
 
-  /** The finished mesh and glass, plus anything else that belongs to the place. */
-  group(...extra: THREE.Object3D[]) {
+  /** The ground covered by what was built: from x, to x, from z, to z. */
+  readonly panes: THREE.Mesh[] = [];
+  readonly box: [number, number, number, number] = [0, 0, 0, 0];
+  /** How far a place is from anything built here. */
+  away(x: number, z: number) { const [a, b, c, d] = this.box; return Math.hypot(Math.max(0, a - x, x - b), Math.max(0, c - z, z - d)); }
+  private shadow: NearShadow | null = null;
+  /** Only things close by throw shadows, and glass far off is not worth drawing. */
+  thin(x: number, z: number, glass = 70) { this.shadow?.update(x, z); const d = this.away(x, z); for (const p of this.panes) p.visible = d < glass; }
+
+  /** The finished mesh and glass, plus anything else that belongs to the place. `dark` is how far its shadows are drawn. */
+  group(dark = 26, ...extra: THREE.Object3D[]) {
     const G = new THREE.Group();
-    if (this.S.v) { const m = zooMesh(this.S, this.prints, this.g.input.touch); m.customDepthMaterial = shade(); G.add(m); }
-    if (this.glass.v) { const m = new THREE.Mesh(geometry(this.glass.done()), PANE); m.renderOrder = 4; G.add(m); }
-    if (this.deep.v) { const m = new THREE.Mesh(geometry(this.deep.done()), DEEP); m.renderOrder = 3; G.add(m); }
+    if (this.S.v) {
+      const m = zooMesh(this.S, this.prints, this.g.input.touch), p = m.geometry.getAttribute('position').array, b = this.box;
+      b[0] = b[2] = 1e9; b[1] = b[3] = -1e9;
+      for (let i = 0; i < p.length; i += 3) { b[0] = Math.min(b[0], p[i] + this.x0); b[1] = Math.max(b[1], p[i] + this.x0); b[2] = Math.min(b[2], p[i + 2] + this.z0); b[3] = Math.max(b[3], p[i + 2] + this.z0); }
+      m.customDepthMaterial = shade(); G.add(m);
+      this.shadow = new NearShadow(m, dark);
+    }
+    if (this.glass.v) { const m = new THREE.Mesh(geometry(this.glass.done()), PANE); m.renderOrder = 4; this.panes.push(m); G.add(m); }
+    if (this.deep.v) { const m = new THREE.Mesh(geometry(this.deep.done()), DEEP); m.renderOrder = 3; this.panes.push(m); G.add(m); }
     G.position.set(this.x0, 0, this.z0);
     if (extra.length) { const W = new THREE.Group(); W.position.set(-this.x0, 0, -this.z0); W.add(...extra); G.add(W); }
     return G;
   }
 }
-const shadeOf = (c: number) => [16, 8, 0].reduce((o, s) => o | (Math.round(((c >> s) & 255) * 0.8) << s), 0);
+/** Triangles of a map chunk's drawn ground by square, so that a patch need not look at all of them. Kept with the chunk. */
+const CELL = 8, CELLS = 32;
+interface Soil { p: ArrayLike<number>; I: ArrayLike<number>; cells: number[][] }
+const soils = new WeakMap<object, Soil | null>();
+function soil(c: { group: THREE.Object3D }): Soil | null {
+  const had = soils.get(c);
+  if (had !== undefined) return had;
+  const m = c.group.children.find((o) => o instanceof THREE.Mesh && o.geometry.getAttribute('cls') && o.geometry.getAttribute('normal')) as THREE.Mesh | undefined;
+  if (!m) { soils.set(c, null); return null; }
+  const p = m.geometry.getAttribute('position').array, n = m.geometry.getAttribute('normal').array, I = m.geometry.index!.array, cells: number[][] = [], at = (v: number) => Math.min(CELLS - 1, Math.max(0, Math.floor(v / CELL)));
+  for (let i = 0; i < I.length; i += 3) {
+    if (n[I[i] * 4 + 1] < 60) continue; // kerbs and banks
+    const a = I[i] * 3, b = I[i + 1] * 3, d = I[i + 2] * 3, u0 = at(Math.min(p[a], p[b], p[d])), u1 = at(Math.max(p[a], p[b], p[d])), v0 = at(Math.min(p[a + 2], p[b + 2], p[d + 2])), v1 = at(Math.max(p[a + 2], p[b + 2], p[d + 2]));
+    for (let u = u0; u <= u1; u++) for (let v = v0; v <= v1; v++) (cells[v * CELLS + u] ??= []).push(i);
+  }
+  const s = { p, I, cells };
+  soils.set(c, s);
+  return s;
+}
+const shadeOf = (c: number, k = 0.8) => [16, 8, 0].reduce((o, s) => o | (Math.min(255, Math.round(((c >> s) & 255) * k)) << s), 0);
 /** The part of an outline where f is not negative. */
 function clip(P: P2[], f: (x: number, z: number) => number): P2[] {
   const Q: P2[] = [];

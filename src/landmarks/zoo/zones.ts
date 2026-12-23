@@ -1,6 +1,6 @@
 import type { Built } from '../../game/sites';
 import type { Game } from '../../game/game';
-import { body, kindOf, type KindId } from './kinds';
+import { body, far, kindOf, type KindId } from './kinds';
 import { Kit, trunks } from './kit';
 import { farm } from './farm';
 import { lions } from './lions';
@@ -9,7 +9,7 @@ import { seapool } from './seapool';
 import { apes, children, hoofed, water } from './south';
 import { Animal, Yard, type Env, type Habits, type P2 } from './life';
 import { PENS, type PenId } from './pens';
-import { Herd } from './rig';
+import { DARK, FINE, GONE, Herd, PLAIN } from './rig';
 
 /** A place where visitors meet some kinds of animals. */
 export interface Meeting {
@@ -69,23 +69,32 @@ export class Zone {
   /** One more animal with habits of its own, such as one that never leaves its rock. */
   extra(m: Meeting, kind: KindId, look: number, at: P2, turn: number, habits: Partial<Habits>, size = 1, yard = m.yard) { this.plan.push({ kind, look, size, yard, at, turn, meet: m, habits: { ...kindOf(kind), ...habits } }); if (!m.kinds.includes(kind)) m.kinds.push(kind); }
 
+  private look = 0;
+  /** Spend triangles where they can be seen: all sides close by, shadows only there. */
+  private detail(e: Env) {
+    this.kit.thin(e.x, e.z);
+    this.herd?.detail((i, was) => { const { a } = this.animals[i]; if (a.away) return GONE; const d = Math.hypot(a.x - e.x, a.z - e.z) - a.body.half * a.size; return (d < (was & FINE ? 32 : 28) ? FINE : PLAIN) | (d < 36 ? DARK : 0); });
+  }
+
   /** Bring everything to life. */
   done(reach: number, env: Env): Built {
     const P = this.plan, y = this.kit.y(this.x, this.z);
     if (P.length) {
-      this.herd = new Herd(P.map((p) => body(p.kind, p.look).breed.model), [this.x, y, this.z], reach);
+      this.herd = new Herd(P.map((p) => body(p.kind, p.look).breed.model), [this.x, y, this.z], reach, P.map((p) => far(p.kind, p.look)));
       P.forEach((p, i) => { const a = new Animal(p.kind, p.habits ?? kindOf(p.kind), body(p.kind, p.look), this.herd!.beasts[i], p.yard, p.at, p.turn, p.size); this.animals.push({ kind: p.kind, a }); p.meet.animals.push(a); });
     }
     return {
-      root: this.kit.group(...(this.herd ? [this.herd.mesh] : [])), solids: this.kit.B.solids, floors: this.kit.B.floors,
+      root: this.kit.group(26, ...(this.herd ? [this.herd.mesh] : [])), solids: this.kit.B.solids, floors: this.kit.B.floors,
       update: (dt, dist) => {
         for (const f of this.each) f(dt, dist);
+        if ((this.look -= dt) <= 0) { this.look = 0.25; this.detail(env); }
         if (!this.herd) return;
         if (dt > 0) for (const { a } of this.animals) a.update(dt, env);
         this.herd.sync();
       },
       dispose: () => { for (const f of this.off) f(); this.herd?.dispose(); },
-    };
+      zone: this,
+    } as Built & { zone: Zone };
   }
 }
 
