@@ -128,7 +128,7 @@ export function rhino(fine = 1): Breed {
 /** Cow, with the black patches of a Holstein or in one colour. */
 export function cow(hex = 0xf4f0e8, spotted = true, fine = 1): Breed {
   const m = new Model(fine), F: Frame = { legs: [], tall: 0.98, mid: [-0.1, 1.03] }, coat = spotted ? COAT.COW : COAT.FUR, pink = 0xe0a596;
-  m.joint('body', 'root', -0.1, 1.03).joint('neck', 'body', 0.68, 1.16).joint('head', 'neck', 1.05, 1.34).joint('jaw', 'head', 1.14, 1.24).joint('tail1', 'body', -0.98, 1.3).joint('tail2', 'tail1', -1.04, 0.92);
+  m.joint('body', 'root', -0.1, 1.03).joint('neck', 'body', 0.68, 1.16).joint('head', 'neck', 1.05, 1.34).joint('jaw', 'head', 1.14, 1.24).joint('udder', 'body', -0.52, 0.7).joint('tail1', 'body', -0.98, 1.3).joint('tail2', 'tail1', -1.04, 0.92);
   m.loft('body', row([[-1.03, 1.12, 0, 0], [-1.0, 1.12, 0.16, 0.2], [-0.9, 1.1, 0.27, 0.29], [-0.6, 1.05, 0.33, 0.34, 0.36], [-0.2, 1.0, 0.36, 0.38, 0.42], [0.2, 1.0, 0.345, 0.38, 0.42], [0.52, 1.04, 0.28, 0.36, 0.4], [0.74, 1.1, 0.19, 0.27, 0.3], [0.86, 1.13, 0, 0]]), 14, hex, coat);
   m.loft([['body', 0], ['neck', 1], ['head', 3]], row([[0.5, 1.1, 0.18, 0.31], [0.72, 1.18, 0.14, 0.25], [0.92, 1.27, 0.115, 0.19], [1.06, 1.35, 0.1, 0.14]]), 9, hex, coat);
   const skull = row([[1.0, 1.4, 0, 0], [1.02, 1.41, 0.09, 0.08], [1.1, 1.41, 0.12, 0.11], [1.2, 1.35, 0.11, 0.105], [1.32, 1.24, 0.085, 0.09], [1.43, 1.14, 0.08, 0.08], [1.5, 1.08, 0.078, 0.066], [1.535, 1.05, 0.045, 0.045], [1.545, 1.04, 0, 0]]);
@@ -140,8 +140,8 @@ export function cow(hex = 0xf4f0e8, spotted = true, fine = 1): Breed {
   legs(m, F, [0.5, 0.92], [0.52, 0.48], [0.5, 0.1], 0.2, [[0.1, 0.18], [0.08, 0.105], [0.062, 0.068], [0.044, 0.048], [0.05, 0.056]], { fore: true, bend: 1, hex, coat: COAT.FUR, foot: 'hoof', footHex: 0x3c332d, footR: 0.07 });
   legs(m, F, [-0.7, 0.98], [-0.8, 0.52], [-0.71, 0.1], 0.19, [[0.1, 0.25], [0.095, 0.16], [0.056, 0.074], [0.044, 0.048], [0.05, 0.056]], { fore: false, bend: -1, hex, coat: spotted ? COAT.COW : COAT.FUR, foot: 'hoof', footHex: 0x3c332d, footR: 0.07 });
   // Udder.
-  m.ball('body', -0.52, 0.66, 0, 0.17, 0.13, 0.14, 8, pink);
-  for (const x of [-0.6, -0.46]) m.pair((s) => spike(m, 'body', [[x, 0.6, 0.06 * s, 0.022], [x, 0.51, 0.065 * s, 0.018]], 0xd48f80, 5));
+  m.ball('udder', -0.52, 0.66, 0, 0.17, 0.13, 0.14, 8, pink);
+  for (const x of [-0.6, -0.46]) m.pair((s) => spike(m, 'udder', [[x, 0.6, 0.06 * s, 0.022], [x, 0.51, 0.065 * s, 0.018]], 0xd48f80, 5));
   m.loft([['tail1', 0], ['tail1', 1], ['tail2', 2]], row([[-1.0, 1.33, 0.03, 0.03], [-1.06, 1.15, 0.022, 0.022], [-1.07, 0.85, 0.018, 0.018], [-1.07, 0.62, 0.018, 0.018]]), 5, hex);
   m.loft('tail2', row([[-1.07, 0.66, 0.02, 0.02], [-1.08, 0.5, 0.045, 0.045], [-1.08, 0.34, 0, 0]]), 6, spotted ? 0xe8e2d6 : 0x2a1f19, COAT.SHAG);
   return { model: m, frame: F };

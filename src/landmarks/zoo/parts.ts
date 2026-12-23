@@ -4,7 +4,7 @@ export type V2 = [number, number];
 /** One leg, for the walking code: joints and resting geometry. */
 export interface Leg { j: [string, string, string]; hip: V2; knee: V2; ankle: V2; /** 1 if the middle joint points forward. */ bend: 1 | -1; fore: boolean; right: boolean }
 /** What the motions need to know about a body. */
-export interface Frame { legs: Leg[]; /** Height of the hips. */ tall: number; /** The point about which the body tilts. */ mid: V2 }
+export interface Frame { legs: Leg[]; /** Height of the hips. */ tall: number; /** The point about which the body tilts. */ mid: V2; /** The front limbs are arms and never touch the ground. */ arms?: boolean }
 export interface Breed { model: Model; frame: Frame }
 
 export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
