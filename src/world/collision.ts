@@ -86,7 +86,13 @@ export class CollisionWorld {
   remove(s: Solids) { this.prisms.remove(s.prisms); this.segs.remove(s.segs); this.posts.remove(s.posts); this.count -= s.prisms.length + s.segs.length + s.posts.length; }
 
   private tmp: Prism[] = [];
-  near(x: number, z: number, r: number, out: Prism[] = []) { return this.prisms.near(x, z, r, out); }
+  /** Solid things that move, such as cars in traffic: a short list that every query looks through. */
+  readonly moving: Prism[] = [];
+  near(x: number, z: number, r: number, out: Prism[] = []) {
+    this.prisms.near(x, z, r, out);
+    for (const p of this.moving) if (x + r > p.minX && x - r < p.maxX && z + r > p.minZ && z - r < p.maxZ) out.push(p);
+    return out;
+  }
 
   /** Highest building surface at (x, z) that is not above `maxY`. */
   floor(x: number, z: number, maxY: number): { y: number; prism: Prism | null } {
@@ -123,7 +129,7 @@ export class CollisionWorld {
     for (let it = 0; it < 4; it++) {
       let bx = 0, bz = 0, depth = 0;
       const take = (nx: number, nz: number, pen: number) => { if (pen > depth + 1e-5) { depth = pen; bx = nx; bz = nz; } };
-      for (const p of this.prisms.near(x, z, r, this.hit)) {
+      for (const p of this.near(x, z, r, this.hit)) {
         if (p.z0 >= y1) continue;
         if (!p.roof && p.z1 <= y0 + step) continue;
         let bd = Infinity, px = 0, pz = 0;
