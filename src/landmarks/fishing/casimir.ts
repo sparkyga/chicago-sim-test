@@ -23,7 +23,9 @@ export function oldAngler(g: Game) {
     lines: [
       'Wait until the bobber goes all the way under. Before that it is only a goby reading the menu.',
       lately,
-      'Rings on the water, a shadow, an old post: cast right beside it. Fish are not evenly spread. Neither is anything else.',
+      'A shadow in the water is one certain fish. Big shadow, big fish. Cast right beside it. Nothing else around here is that honest.',
+      'Rings mean small ones at breakfast. The big ones stay farther out, so throw it far when you mean it.',
+      'When one swims by, give the line a small tug. It turns round to look. Do it five times and it leaves, like anybody would.',
       'When a big one runs, let it. When it stops, reel. That is all there is to it, and it took me forty years.',
       'Lean the rod the other way from where the fish goes. It tires the fish. Yours truly as well.',
       'Salmon jump. Give line when they do. Most people hold on, and then they have a story and no salmon.',

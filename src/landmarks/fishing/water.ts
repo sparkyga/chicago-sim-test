@@ -1,7 +1,8 @@
 import { C } from '../../world/classes';
 import { inRing } from '../../world/collision';
 import type { World } from '../../world/world';
-import type { Water } from './kinds';
+import { GOLDEN, type Water } from './kinds';
+import type { Catch } from './odds';
 import { SIGN, type Signs } from './tackle';
 
 const ring = (...p: number[]) => new Float32Array(p);
@@ -57,31 +58,70 @@ export function rough(W: World, x: number, z: number) {
   return 0;
 }
 
-interface Spot { kind: 'rings' | 'shadow' | 'weeds'; x: number; z: number; t: number; life: number; size: number; a: number; next: number; rings: { t: number; x: number; z: number; r: number }[] }
+/** A sign of fish. `who` is the fish whose shadow it is, `leaps` when it jumps, `to` where it is heading. */
+export interface Spot {
+  kind: 'rings' | 'shadow' | 'weeds'; x: number; z: number; t: number; life: number; size: number; a: number; next: number;
+  rings: { t: number; x: number; z: number; r: number }[];
+  who: Catch | null; leaps: number; to: { x: number; z: number; t: number } | null; gone: boolean; gold?: boolean; /** Out of reach for a cast. */ off?: boolean;
+}
 
-/** Signs of fish around the player: rings, a shadow, weeds, now and then a jump. */
+/** Half the length of the drawn shadow for a fish this many inches long: about twice the fish, or nobody would see it
+ *  from a low shore. */
+export const shade = (inches: number) => 0.13 + inches * 0.024;
+
+/** Signs of fish around the player: rings where small ones feed, weeds, and now and then the shadow of one certain fish. */
 export class Shoal {
   readonly spots: Spot[] = [];
   /** Loose rings on the water, such as those the bobber makes. */
   private loose: { t: number; x: number; z: number; r: number; s: number }[] = [];
-  private wait = 0; private leap = 9;
-  /** A fish jumps here. */
-  onLeap: (x: number, z: number) => void = () => {};
+  private wait = 0; private skip = 9; private visit = 9;
+  /** Picks the fish for the next shadow. */
+  who: () => Catch | null = () => null;
+  /** Can a cast get there, with no wall or jetty in between? */
+  can: (x: number, z: number) => boolean = () => true;
+  /** A shadow has appeared, before it jumps. */
+  onShow: (s: Spot) => void = () => {};
+  /** It jumps. Without a spot it is only somebody small breaking the surface. */
+  onLeap: (x: number, z: number, s: Spot | null) => void = () => {};
 
   constructor(private W: World, private rnd: () => number = Math.random) {}
 
-  clear() { this.spots.length = this.loose.length = 0; this.wait = 0; this.leap = 6 + 10 * this.rnd(); }
+  clear() { this.spots.length = this.loose.length = 0; this.wait = 0; this.skip = 5 + 10 * this.rnd(); this.visit = 7 + 9 * this.rnd(); }
 
   ring(x: number, z: number, r = 0.7, s = 1) { this.loose.push({ t: 0, x, z, r, s }); if (this.loose.length > 9) this.loose.shift(); }
 
   /** 1 right beside a sign, 0 beyond three metres. */
   near(x: number, z: number) {
     let k = 0;
-    for (const s of this.spots) if (s.life - s.t > 1) k = Math.max(k, Math.min(1, Math.max(0, 1.35 - Math.hypot(s.x - x, s.z - z) / (2.4 + (s.kind === 'weeds' ? 0.9 : 0)))));
+    for (const s of this.spots) if (!s.gone && s.life - s.t > 1) k = Math.max(k, Math.min(1, Math.max(0, 1.35 - Math.hypot(s.x - x, s.z - z) / (2.4 + (s.kind === 'weeds' ? 0.9 : 0)))));
     return k;
   }
+  /** The fish whose shadow is right here. */
+  at(x: number, z: number) { return this.spots.find((s) => s.who && !s.gone && s.life - s.t > 1.5 && Math.hypot(s.x - x, s.z - z) < 2.4)?.who ?? null; }
+  /** Take a fish out of the picture, because it is on its way to the bait. */
+  take(c: Catch) { const i = this.spots.findIndex((s) => s.who === c); return i < 0 ? null : this.spots.splice(i, 1)[0]; }
+  /** A bait that moves a little makes them curious. */
+  lure(x: number, z: number) { for (const s of this.spots) if (s.who && !s.gone && Math.hypot(s.x - x, s.z - z) < 6) s.to = { x, z, t: 5 }; }
+  /** Too much of it, and they are off. */
+  scare(x: number, z: number) { for (const s of this.spots) if (s.who && Math.hypot(s.x - x, s.z - z) < 7) this.bolt(s, x, z); }
+  /** Swim away from a point and fade. */
+  private bolt(s: Spot, x: number, z: number) { s.gone = true; s.life = s.t + 1.6; s.a = Math.atan2(z - s.z, s.x - x) + (this.rnd() - 0.5); }
+  /** A fish that got away, or thought better of it. */
+  flee(x: number, z: number, a: number, c: Catch) { const gold = c.kind === GOLDEN; this.spots.push({ kind: 'shadow', x, z, t: 1.5, life: 3, size: gold ? 1.3 : shade(c.len), a, next: 0, rings: [], who: null, leaps: 1e9, to: null, gone: true, gold }); }
   /** Whoever was here has been caught or scared: the sign fades. */
-  spend(x: number, z: number) { for (const s of this.spots) if (s.kind !== 'weeds' && Math.hypot(s.x - x, s.z - z) < 4) s.life = Math.min(s.life, s.t + 1.5); }
+  spend(x: number, z: number) { for (const s of this.spots) if (s.kind === 'rings' && Math.hypot(s.x - x, s.z - z) < 4) s.life = Math.min(s.life, s.t + 1.5); }
+
+  private free(x: number, z: number) { return [[0, 0], [1.4, 0], [-1.4, 0], [0, 1.4], [0, -1.4]].every(([u, v]) => wet(this.W, x + u, z + v)) && this.spots.every((s) => Math.hypot(s.x - x, s.z - z) > 3.2) && this.can(x, z); }
+
+  /** A shadow swims: idly about, toward a bait, or away. When it leaves the reach of the rod it turns back to the open water ahead. */
+  private swim(s: Spot, dt: number, x: number, z: number, yaw: number, near: number, max: number) {
+    if ((s.next -= dt) <= 0) { s.next = 1.2; const d = Math.hypot(s.x - x, s.z - z); s.off = d > max - 1 || d < near + 2 || !this.can(s.x, s.z); }
+    const mid = (near + max) / 2, goal = s.gone ? null : s.to ? [s.to.x, s.to.z] : s.off ? [x - Math.sin(yaw) * mid, z - Math.cos(yaw) * mid] : null, v = (s.gone ? 2.6 : s.to ? 0.9 : 0.36) * dt;
+    if (s.to && (s.to.t -= dt) <= 0) s.to = null;
+    if (goal) { let q = (Math.atan2(s.z - goal[1], goal[0] - s.x) - s.a) % (Math.PI * 2); if (q > Math.PI) q -= Math.PI * 2; else if (q < -Math.PI) q += Math.PI * 2; s.a += Math.max(-1, Math.min(1, q)) * (s.to ? 3.4 : 2.2) * dt; } else if (!s.gone) s.a += Math.sin(s.t * 0.7) * 0.7 * dt;
+    const nx = s.x + Math.cos(s.a) * v, nz = s.z - Math.sin(s.a) * v;
+    if (wet(this.W, nx + Math.cos(s.a) * 0.6, nz - Math.sin(s.a) * 0.6)) { s.x = nx; s.z = nz; } else if (s.gone) s.life = Math.min(s.life, s.t + 0.4); else s.a += 2.2 * dt;
+  }
 
   /** `max` is the longest cast, `weedy` 0..1 how much grows here now. */
   update(dt: number, x: number, z: number, yaw: number, near: number, max: number, weedy: number) {
@@ -89,33 +129,34 @@ export class Shoal {
     for (let i = spots.length - 1; i >= 0; i--) {
       const s = spots[i];
       s.t += dt;
-      if (s.kind === 'shadow') { s.a += Math.sin(s.t * 0.7) * 0.7 * dt; const v = 0.35 * dt, nx = s.x + Math.cos(s.a) * v, nz = s.z - Math.sin(s.a) * v; if (wet(this.W, nx + Math.cos(s.a) * 0.6, nz - Math.sin(s.a) * 0.6)) { s.x = nx; s.z = nz; } else s.a += 2.2 * dt; }
+      if (s.kind === 'shadow') { this.swim(s, dt, x, z, yaw, near, max); if (s.t > s.leaps && !s.gone) { s.leaps = 1e9; this.onLeap(s.x, s.z, s); s.life = Math.max(s.life, s.t + 14); } }
       if (s.kind === 'rings' && (s.next -= dt) <= 0 && s.life - s.t > 1) { s.next = 1.4 + 2.4 * rnd(); s.rings.push({ t: 0, x: s.x + (rnd() - 0.5) * 1.5, z: s.z + (rnd() - 0.5) * 1.5, r: 0.55 + 0.5 * rnd() }); if (s.rings.length > 3) s.rings.shift(); }
       for (const r of s.rings) r.t += dt / 1.9;
       if (s.t > s.life || Math.hypot(s.x - x, s.z - z) > max + 26) spots.splice(i, 1);
     }
     for (let i = this.loose.length - 1; i >= 0; i--) { this.loose[i].t += dt / 1.6; if (this.loose[i].t >= 1) this.loose.splice(i, 1); }
-    // Keep two or three signs within reach, each somewhere new.
+    const place = (wide: number, lo: number, hi: number): [number, number] => { const a = yaw + (rnd() - 0.5) * wide, d = lo + rnd() ** 0.8 * Math.max(1, hi - lo); return [x - Math.sin(a) * d, z - Math.cos(a) * d]; };
+    const add = (kind: Spot['kind'], [px, pz]: [number, number], life: number, size: number, who: Catch | null = null) => { const s: Spot = { kind, x: px, z: pz, t: 0, life, size, a: rnd() * 6.28, next: 0.3, rings: [], who, leaps: 1e9, to: null, gone: false }; spots.push(s); return s; };
+    // Two places where small ones feed, and what grows here, each somewhere new.
     if ((this.wait -= dt) <= 0) {
       this.wait = 0.8 + rnd();
-      const live = spots.filter((s) => s.kind !== 'weeds').length, weeds = spots.length - live;
-      if (live < 3 || (weeds < 2 && weedy > 0.2)) {
-        const kind: Spot['kind'] = weeds < 2 && rnd() < weedy * 0.7 ? 'weeds' : live < 3 ? (rnd() < 0.55 ? 'rings' : 'shadow') : 'weeds', a = yaw + (rnd() - 0.5) * 2.3, d = Math.max(near + 2.5, 4.5) + rnd() ** 0.8 * Math.max(1, max - near - 4), px = x - Math.sin(a) * d, pz = z - Math.cos(a) * d;
-        if ([[0, 0], [1.4, 0], [-1.4, 0], [0, 1.4], [0, -1.4]].every(([u, v]) => wet(this.W, px + u, pz + v)) && spots.every((s) => Math.hypot(s.x - px, s.z - pz) > 3.2)) spots.push({ kind, x: px, z: pz, t: 0, life: kind === 'weeds' ? 1e9 : 24 + 26 * rnd(), size: kind === 'weeds' ? 1.5 + 0.9 * rnd() : 0.34 + 0.4 * rnd() ** 2, a: rnd() * 6.28, next: 0.3, rings: [] });
-      }
+      const rings = spots.filter((s) => s.kind === 'rings').length, weeds = spots.filter((s) => s.kind === 'weeds').length, at = place(2.3, Math.max(near + 2.5, 4.5), max - 1.5);
+      if (weeds < 2 && rnd() < weedy * 0.7 && this.free(...at)) add('weeds', at, 1e9, 1.5 + 0.9 * rnd()); else if (rings < 2 && this.free(...at)) add('rings', at, 24 + 26 * rnd(), 1);
     }
-    if ((this.leap -= dt) <= 0) {
-      this.leap = 16 + 26 * rnd();
-      const s = spots.find((q) => q.kind !== 'weeds' && q.life - q.t > 8);
-      if (s) { this.onLeap(s.x, s.z); s.life = Math.max(s.life, s.t + 14); }
+    // Every two minutes or so somebody bigger passes, and stays for half a minute.
+    if (!spots.some((s) => s.who && !s.gone) && (this.visit -= dt) <= 0) {
+      const at = place(1.7, Math.max(near + 3, 6), max - 2), who = this.free(...at) ? this.who() : null;
+      this.visit = who ? 70 + 80 * rnd() : 2;
+      if (who) { const s = add('shadow', at, 28 + 16 * rnd(), shade(who.len), who); if (who.kind!.fight !== 'sulk' && rnd() < 0.55) s.leaps = 3 + 12 * rnd(); this.onShow(s); }
     }
+    if ((this.skip -= dt) <= 0) { this.skip = 9 + 16 * rnd(); const s = spots.find((q) => q.kind === 'rings' && q.life - q.t > 3); if (s) this.onLeap(s.x + rnd() - 0.5, s.z + rnd() - 0.5, null); }
   }
 
   /** Hand everything to the drawing, in the order it has to lie. `level(x, z)` is the height of the water. */
   paint(S: Signs, level: (x: number, z: number) => number, k = 1) {
     const fade = (s: Spot) => Math.min(1, s.t / 1.5, (s.life - s.t) / 1.5) * k;
     for (const s of this.spots) if (s.kind === 'weeds') S.add(SIGN.weeds, s.x, level(s.x, s.z), s.z, s.size, fade(s), s.a, s.a);
-    for (const s of this.spots) if (s.kind === 'shadow') S.add(SIGN.shadow, s.x, level(s.x, s.z), s.z, s.size, fade(s) * 0.9, s.t * 5, s.a);
+    for (const s of this.spots) if (s.kind === 'shadow') S.add(s.gold ? SIGN.glow : SIGN.shadow, s.x, level(s.x, s.z), s.z, s.size, fade(s) * 0.95, s.t * (s.gone ? 16 : s.to ? 8 : 5), s.a);
     for (const s of this.spots) for (const r of s.rings) if (r.t < 1) S.add(SIGN.ring, r.x, level(r.x, r.z), r.z, r.r, fade(s), r.t);
     for (const r of this.loose) S.add(SIGN.ring, r.x, level(r.x, r.z), r.z, r.r, r.s * k, r.t);
   }

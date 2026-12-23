@@ -49,8 +49,8 @@ export class Stance {
     for (const f of ['el', 'az', 'back', 'pull', 'lean', 'reel', 'one', 'two', 'give'] as const) n[f] += (w[f] - n[f]) * (f === 'one' || f === 'two' ? 1 - exp(-9 * dt) : k);
     const breath = sin(this.t * 1.6) * 0.005, put = max(n.one, n.two), free = 1 - put;
 
-    // Right hand: in front of the belt, at the shoulder for the cast, at the side while a catch is shown.
-    let grip = mix([0.25 - 0.03 * n.pull, 1.05 + 0.07 * n.pull + breath, 0.07 + 0.09 * n.lean], [0.03, 1.5, 0.27], n.back);
+    // Right hand: beside the belt, so that the butt passes the hip; at the shoulder for the cast, at the side while a catch is shown.
+    let grip = mix([0.22 - 0.03 * n.pull, 1.05 + 0.07 * n.pull + breath, 0.185 + 0.05 * n.lean], [0.03, 1.5, 0.27], n.back);
     grip = mix(grip, [0.1, 1.02 + breath, 0.35], n.one);
     // With both hands full the rod stands on its butt beside the right foot, or sticks under the arm if it is short.
     const short = rod.length < 1;
@@ -66,21 +66,24 @@ export class Stance {
     const at = (x: number, y: number, z: number): V => { this.v.set(x, y, z).applyQuaternion(this.q); return [grip[0] + this.v.x, grip[1] + this.v.y, grip[2] + this.v.z]; };
     const knob = at(rod.axle[0] + cos(this.crank) * rod.crank, rod.axle[1] + sin(this.crank) * rod.crank, -0.055), butt = at(-0.2, 0, 0);
     let lh = mix(butt, knob, n.reel * (1 - n.back)), rh: V = [grip[0], grip[1], grip[2]];
-    const up = this.high, one: V = [0.34 + 0.13 * up + 0.08 * n.give, 1.36 + 0.09 * up - 0.3 * n.give + breath, -0.2 + 0.16 * up], arms: V = [0.33 + 0.15 * up + 0.12 * n.give * (1 - up), 1.03 + 0.12 * up - 0.22 * n.give + breath, 0.17];
+    const up = this.high, one: V = [0.34 + 0.13 * up + 0.08 * n.give, 1.36 + 0.09 * up - 0.3 * n.give + breath, -0.2 + 0.16 * up], arms: V = [0.36 + 0.12 * up + 0.12 * n.give * (1 - up), 1.17 - 0.02 * up - 0.3 * n.give + breath, 0.17];
     lh = mix(lh, one, n.one); lh = mix(lh, [arms[0], arms[1], -arms[2]], n.two); rh = mix(rh, arms, n.two);
     this.left.set(...one); this.both.set(arms[0] + 0.015, arms[1], 0);
 
     const lean = 0.03 - 0.17 * n.pull - 0.06 * n.two + 0.12 * n.give - 0.1 * n.back * free, side = n.lean * free;
     const p: Pose = {
-      hip: [-0.04 * n.pull, HIP - 0.015 - 0.05 * n.pull + breath * 0.4, -0.05 * side], lean, twist: (-0.32 - 0.4 * n.back - 0.3 * side) * free, look: 0.28 * free - 0.1 * n.pull + 0.45 * n.two * (1 - n.give),
+      hip: [-0.04 * n.pull, HIP - 0.015 - 0.05 * n.pull + breath * 0.4, -0.05 * side], lean, twist: (-0.16 - 0.1 * n.back - 0.1 * side) * free, // little, or the hips come through the shirt
+      look: 0.28 * free - 0.1 * n.pull + 0.1 * n.two * (1 - n.give),
       hands: [rh, lh], bend: [[-1, -0.55, 0.5 + 0.8 * n.back], [-1 + up * n.one, -0.75 + 0.5 * up * n.one, -0.55 - 0.45 * up * n.one] /* in first person the elbow stays out of the picture */],
       feet: [[-0.13 - 0.1 * n.pull, ANKLE, 0.13 + 0.03 * n.pull], [0.13 + 0.1 * n.pull, ANKLE, -0.12]], toe: [0, 0],
     };
     A.snap(p);
   }
 
-  /** Swing the rod forward at once, for the strike. */
+  /** Swing the rod up at once, for the strike. */
   jerk() { this.now.el = min(1.35, this.now.el + 0.45); }
+  /** A small tug, to make the bait move. */
+  flick() { this.now.el = min(1.1, this.now.el + 0.32); }
 }
 
 /** Shortest way from one angle to another. */

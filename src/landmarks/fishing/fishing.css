@@ -32,8 +32,10 @@
 .kinds .met { background: #fff; border-color: #17252f40; color: var(--ink); }
 .kinds .golden { background: #fff6d8; border-color: #e0a92f; }
 .rods { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
-.rods li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 62px; border: 1.5px solid #17252f40; border-radius: 6px; background: #fff; padding: 8px 12px 7px; }
+.rods li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; border: 1.5px solid #17252f40; border-radius: 6px; background: #fff; padding: 6px 12px 8px; }
+.rods canvas { grid-column: 1 / -1; display: block; width: 100%; height: auto; }
 .rods li > div { display: grid; }
+.rods small { font-size: 13px; line-height: 1.4; font-variant-numeric: tabular-nums; }
 .rods b { font: 700 19px/1.15 var(--display); }
 .rods span { font-size: 14px; line-height: 1.35; color: #42515b; }
 .rods em { font: 700 14px/1 var(--body); color: var(--sign); white-space: nowrap; }
@@ -43,5 +45,11 @@
 @media (max-width: 620px) { .kinds { grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 8px; } .kinds li { padding: 6px 10px 8px; }
   .fishing svg { width: 168px; } .catch b { font-size: 26px; } .catch { padding: 9px 14px 7px; } }
 /* On an upright phone the middle of the screen is where the angler stands: lower, just above the round buttons. */
-@media (orientation: portrait) { .is-touch .fishing { transform: translateY(46px); } }
+@media (orientation: portrait) {
+  .is-touch .fishing { transform: translateY(46px); }
+  /* A title card, or the angler's face behind a catch, needs the room of the panel for a moment. */
+  .is-touch .hud:has(.fishing:not([hidden])):has(.arrive:not([hidden]), .catch:not([hidden])) .br { visibility: hidden; }
+}
+/* On its side the panel stands below the row of buttons, however long the name of the rod is. */
+@media (orientation: landscape) and (max-height: 480px) { .is-touch .hud:has(.fishing:not([hidden])) .br { top: calc(var(--edge) + 55px + env(safe-area-inset-top)); } }
 @media (prefers-reduced-motion: reduce) { .fishing .hot, .catch { animation: none; } }

@@ -57,9 +57,12 @@ export class Gauge {
   catch(name: string, size: string, tag: string, xp: string, gold = false) {
     this.card.replaceChildren(el('b', '', name), el('span', '', size), tag ? el('em', '', tag) : '', el('i', '', xp));
     this.card.classList.toggle('gold', gold);
-    this.cardT = 4.4;
+    this.cardT = 99;
     show(this.card, true);
   }
+
+  /** The catch is on its way back: the card follows in a moment. */
+  done() { this.cardT = Math.min(this.cardT, 0.7); }
 
   /** Where the card about the catch begins, in pixels from the top. */
   get cardTop() { return this.card.getBoundingClientRect().top; }

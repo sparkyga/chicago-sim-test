@@ -95,6 +95,29 @@ export function makeRod(id: string): RodModel {
   return { mesh, length: q.len, butt: q.butt, axle, crank, bend, turn };
 }
 
+/** A rod from the side, for the journal. All are drawn to the same scale, so one sees which is long; `dark` is an outline only. */
+export function drawRod(c: CanvasRenderingContext2D, id: string, w: number, h: number, dark?: string) {
+  const q = STYLES[id] ?? STYLES.cane, k = (w - 16) / 3.72, fat = k * 2.4, x0 = 8 + q.butt * k, rise = (h * 0.38) / 3.72, col = (n: number) => dark ?? `#${n.toString(16).padStart(6, '0')}`;
+  const at = (m: number, down = 0): [number, number] => [x0 + m * k, h * 0.52 - (m + q.butt) * rise + 0.09 * k * Math.max(0, m / q.len) ** 3 + down * fat];
+  const thick = (u: number) => q.r0 + (q.r1 - q.r0) * u ** 0.8, bar = (a: number, b: number, r: number, color: number) => { c.strokeStyle = col(color); c.lineWidth = Math.max(1.6, 2 * r * fat); c.beginPath(); c.moveTo(...at(a)); c.lineTo(...at(b)); c.stroke(); };
+  c.lineCap = 'round';
+  const guides = Math.round(3 + q.len * 1.3), n = 26;
+  // A thin dark edge, so that a white rod shows on white paper.
+  if (!dark) { c.strokeStyle = '#17252f'; for (let i = 0; i < n; i++) { c.lineWidth = Math.max(1.6, 2 * thick(i / n) * fat) + 2.4; c.beginPath(); c.moveTo(...at(q.len * (i / n))); c.lineTo(...at(q.len * ((i + 1) / n))); c.stroke(); } }
+  for (let i = 0; i < n; i++) bar(q.len * (i / n), q.len * ((i + 1) / n), thick(i / n), q.tip && i / n > 0.88 ? q.tip : q.blank);
+  for (let i = 1; i < (q.nodes ?? 0); i++) { const u = (i / q.nodes!) ** 1.1; bar(q.len * u - 0.004, q.len * u + 0.004, thick(u) * 1.35, 0x7d5f2c); }
+  for (let i = 0; i <= guides; i++) { const u = i === guides ? 0.99 : 0.16 + 0.84 * (i / guides) ** 0.85, r = 0.0125 - 0.008 * u; bar(q.len * u - 0.012, q.len * u + 0.012, thick(u) * 1.3, q.wrap); c.strokeStyle = col(0x7e888d); c.lineWidth = 1.4; c.beginPath(); c.ellipse(...at(q.len * u, thick(u) + r * 1.1), r * fat * 0.55, r * fat, 0, 0, 7); c.stroke(); }
+  const g = Math.max(0.0125, q.r0 * 1.35);
+  bar(-q.butt, STIFF + 0.04, g, q.grip); bar(STIFF + 0.05, STIFF + 0.08, g * 0.8, q.wrap);
+  // Reel under the grip.
+  const [rx, ry] = at(0.095, 0.05 * q.size), R = 0.03 * q.size * fat;
+  c.strokeStyle = col(0x59626a); c.lineWidth = 3; c.beginPath(); c.moveTo(...at(0.095)); c.lineTo(rx, ry); c.stroke();
+  const edge = () => { c.fill(); if (!dark) { c.strokeStyle = '#17252f'; c.lineWidth = 1.4; c.stroke(); } };
+  c.fillStyle = col(q.reel); c.beginPath(); if (q.kind === 'spin') c.ellipse(rx - R * 0.35, ry, R * 0.75, R * 0.9, 0, 0, 7); else c.arc(rx, ry, R * 1.15, 0, 7); edge();
+  if (q.kind === 'spin') { c.fillStyle = col(0xdfe6ea); c.beginPath(); c.roundRect(rx + R * 0.3, ry - R * 0.75, R * 1.15, R * 1.5, 2); edge(); } else { c.fillStyle = col(0xe6e2d4); c.beginPath(); c.arc(rx, ry, R * 0.62, 0, 7); c.fill(); }
+  c.strokeStyle = col(0x2b3136); c.lineWidth = 2.6; c.beginPath(); c.moveTo(rx, ry); c.lineTo(rx + R * 0.9, ry + R * 1.25); c.stroke(); c.lineWidth = 4.6; c.beginPath(); c.moveTo(rx + R * 0.9, ry + R * 1.25); c.lineTo(rx + R * 1.2, ry + R * 1.25); c.stroke();
+}
+
 /** Bend a rod toward a point, `pull` 0..1, and give the tip in the rod's own frame. `to` is a unit vector in that frame. */
 export function flex(r: RodModel, to: THREE.Vector3, pull: number, out: THREE.Vector3) {
   // The part of the pull that is across the rod bends it; the tip comes back a little so the rod keeps its length.
@@ -182,10 +205,10 @@ export class Signs {
         /** A fish from above, nose at +x. */
         float fish(vec2 p, float ph) {
           p.y += sin(ph + p.x * 2.6) * 0.10 * (1.0 - p.x) * 0.6;
-          float x = (p.x - 0.18) / 0.74, w = 0.19 * sqrt(max(0.0, 1.0 - x * x)) * (1.0 - 0.45 * smoothstep(0.2, -1.0, x));
-          float b = smoothstep(0.07, -0.05, abs(p.y) - w) * step(abs(x), 1.0);
-          float t = p.x < -0.5 ? smoothstep(0.06, -0.04, abs(p.y) - 0.04 - 0.42 * (-0.5 - p.x)) * smoothstep(-0.96, -0.86, p.x) : 0.0;
-          float fins = smoothstep(0.05, -0.03, abs(p.y) - 0.16 - 0.2 * smoothstep(0.32, 0.12, p.x)) * smoothstep(-0.02, 0.1, p.x) * smoothstep(0.36, 0.28, p.x);
+          float x = (p.x - 0.18) / 0.74, w = 0.27 * sqrt(max(0.0, 1.0 - x * x)) * (1.0 - 0.5 * smoothstep(0.2, -1.0, x)); // stout, because one sees it from a flat angle
+          float b = smoothstep(0.08, -0.05, abs(p.y) - w) * step(abs(x), 1.0);
+          float t = p.x < -0.45 ? smoothstep(0.07, -0.04, abs(p.y) - 0.05 - 0.6 * (-0.45 - p.x)) * smoothstep(-0.96, -0.86, p.x) : 0.0;
+          float fins = smoothstep(0.06, -0.03, abs(p.y) - 0.24 - 0.22 * smoothstep(0.32, 0.12, p.x)) * smoothstep(-0.02, 0.1, p.x) * smoothstep(0.36, 0.28, p.x);
           return max(max(b, t), fins * 0.8);
         }
         void main() {
@@ -193,7 +216,7 @@ export class Signs {
           float d = length(q), a = 0.0;
           vec3 c = vec3(1.0);
           if (k == 0) { float m = n2(q * 3.2 + h.w * 7.0) * 0.6 + n2(q * 8.5 + h.w * 3.0 + vec2(uTime * 0.12, 0.0)) * 0.4; a = smoothstep(0.42, 0.66, m) * smoothstep(1.0, 0.55, d) * 0.55; c = mix(vec3(0.03, 0.12, 0.06), vec3(0.08, 0.21, 0.07), n2(q * 14.0)); }
-          else if (k == 1) { a = fish(q, h.w) * 0.52; c = vec3(0.015, 0.06, 0.08); }
+          else if (k == 1) { a = fish(q, h.w) * 0.7; c = vec3(0.012, 0.05, 0.07); }
           else if (k == 2) { float f = fish(q * 1.7, h.w); a = (exp(-d * d * 4.5) * (0.42 + 0.08 * sin(uTime * 2.3)) + f * 0.5) * smoothstep(1.0, 0.8, d); c = mix(vec3(1.0, 0.62, 0.12), vec3(1.0, 0.88, 0.45), f); }
           else if (k == 3) {
             float r = h.w, w = 0.035 + 0.05 * r, o = abs(d - r * 0.93), i = abs(d - r * 0.58);
