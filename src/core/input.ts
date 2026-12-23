@@ -28,6 +28,15 @@ export class Input {
   private lost = new Set<string>();
   private padAxis: [number, number] = [0, 0];
   private buttons = new Set<number>();
+  /** The last input came from a controller. */
+  padded = false;
+  /** A controller is connected. */
+  sees = false;
+  private levels: number[] = [];
+  /** Left stick of the controller: right and up, each -1 to 1. Also while a menu is open. */
+  get sticks(): [number, number] { return this.padAxis; }
+  /** How far a button of the controller is pressed, 0 to 1. */
+  trigger(i: number) { return this.levels[i] ?? 0; }
   /** Controller buttons that went down in this frame, by their number in the standard layout. Also while a menu is open. */
   readonly pressed = new Set<number>();
   /** Thumb stick on phones: right and forward, each -1 to 1. */
@@ -61,6 +70,7 @@ export class Input {
       if (e.metaKey || e.altKey || (e.ctrlKey && e.code !== 'ControlLeft')) return;
       if (this.active && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
       const code = plain(e.code);
+      this.padded = false;
       if (!e.repeat) this.edge.add(code);
       this.down.add(code);
       this.lost.delete(code);
@@ -156,9 +166,12 @@ export class Input {
     let g: Gamepad | null | undefined;
     try { g = navigator.getGamepads?.().find((p) => p && p.mapping === 'standard' && p.connected); } catch { /* not allowed on this page */ }
     this.pressed.clear();
-    if (!g) { for (const c of this.pad) this.lost.add(c); this.pad.clear(); this.padAxis = [0, 0]; this.buttons.clear(); return; }
+    this.sees = !!g;
+    if (!g) { this.padded = false; for (const c of this.pad) this.lost.add(c); this.pad.clear(); this.padAxis = [0, 0]; this.buttons.clear(); return; }
     const dead = (v: number) => (Math.abs(v) < 0.16 ? 0 : (v - Math.sign(v) * 0.16) / 0.84);
     this.padAxis = [dead(g.axes[0]), -dead(g.axes[1])];
+    this.levels = g.buttons.map((b) => b.value || (b.pressed ? 1 : 0));
+    if (this.levels.some((v) => v > 0.4) || this.padAxis.some((v) => v) || dead(g.axes[2]) || dead(g.axes[3])) this.padded = true;
     const lx = dead(g.axes[2]), ly = dead(g.axes[3]);
     this.dx += lx * Math.abs(lx) * 1500 * dt; this.dy += ly * Math.abs(ly) * 1000 * dt;
     const now = new Set<string>();

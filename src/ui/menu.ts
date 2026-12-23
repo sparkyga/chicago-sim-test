@@ -25,6 +25,7 @@ const FINGERS: [string, string[]][] = [
   ['Buttons', ['The round buttons are what you can do right now.', 'Tap the box in the middle of the screen to use what is in front of you.', 'Rides has every vehicle. The boat needs water close by.', 'View switches between first and third person.']],
   ['Finding your way', ['Map: tap a spot, then teleport or set a waypoint. Two fingers zoom.', 'Journal: quests, places and neighborhoods.', 'Tap the clock for weather, air and lake.']],
 ];
+const STICKS: [string, [string[], string][]] = ['Controller', [[['Left stick'], 'Walk, ride. Press it to run'], [['Right stick'], 'Look around'], [['A'], 'Jump, hop or climb'], [['X'], 'Use what is in front of you'], [['Y'], 'First or third person'], [['B'], 'Descend, stop, close'], [['LB', 'RB'], 'Horn, light'], [['Up'], 'Garage'], [['Down'], 'Journal'], [['Left'], 'Look'], [['Right'], 'Gestures'], [['Back'], 'Map'], [['Start'], 'This page']]];
 /** Fill the screen, where the browser allows it. */
 export const fullscreen = (on: boolean) => (on ? document.documentElement.requestFullscreen({ navigationUI: 'hide' }) : document.exitFullscreen()).catch(() => {});
 const MILES = 1609.34, FT = 3.28084;
@@ -137,11 +138,18 @@ export class Menu {
     if (g.act?.title === 'Fishing') setTimeout(() => P.querySelector('.fishlog')?.scrollIntoView());
   }
 
+  /** Build a page again after a choice. The keyboard keeps its place in it. */
+  private again(tab: Tab, build: () => void) {
+    const P = this.panes.get(tab)!, all = () => [...P.querySelectorAll<HTMLElement>('button, input, textarea')], i = all().indexOf(document.activeElement as HTMLElement);
+    build();
+    if (i >= 0) all()[i]?.focus({ preventScroll: true });
+  }
+
   // ------------------------------------------------------------------ look --
   private look() {
     const g = this.game, P = this.panes.get('look')!, L = g.store.data.look;
     const open = (i: Item) => earned(i.need, g.store.data);
-    const set = (slot: keyof Look, id: string) => { L[slot] = id; g.store.touch(); g.avatar.dress(L); this.look(); };
+    const set = (slot: keyof Look, id: string) => { L[slot] = id; g.store.touch(); g.avatar.dress(L); this.again('look', () => this.look()); };
     const top = P.querySelector('.scroll')?.scrollTop ?? 0;
     const row = ([slot, name, items]: (typeof SLOTS)[number]) => {
       const cur = items.find((i) => i.id === L[slot]) ?? items[0], swatches = slot === 'skin' || slot === 'hairColor';
@@ -154,7 +162,7 @@ export class Menu {
         return b;
       })));
     };
-    const mix = button('Surprise me', () => { for (const [slot, , items] of SLOTS) { const l = items.filter(open); L[slot] = l[Math.floor(Math.random() * l.length)].id; } g.store.touch(); g.avatar.dress(L); this.look(); }, 'plain');
+    const mix = button('Surprise me', () => { for (const [slot, , items] of SLOTS) { const l = items.filter(open); L[slot] = l[Math.floor(Math.random() * l.length)].id; } g.store.touch(); g.avatar.dress(L); this.again('look', () => this.look()); }, 'plain');
     // The scroller sits inside the panel: a scroller with its own background makes Chromium skip the picture behind it.
     const box = el('div', 'scroll', ...SLOTS.map(row), mix);
     P.replaceChildren(el('div', 'panel', box), el('p', 'drag', 'Drag to turn'));
@@ -172,7 +180,7 @@ export class Menu {
   private settings() {
     const g = this.game, s = g.settings, P = this.panes.get('settings')!;
     const save = () => { saveSettings(s); g.applySettings(); };
-    const pick = <K extends keyof Settings>(k: K, name: string, opts: [Settings[K], string][], note = '') => el('div', 'set', el('div', '', el('b', '', name), note ? el('span', '', note) : null), el('div', 'seg', ...opts.map(([v, t]) => { const b = button(t, () => { s[k] = v; save(); this.settings(); }, s[k] === v ? 'on' : ''); b.setAttribute('aria-pressed', String(s[k] === v)); return b; })));
+    const pick = <K extends keyof Settings>(k: K, name: string, opts: [Settings[K], string][], note = '') => el('div', 'set', el('div', '', el('b', '', name), note ? el('span', '', note) : null), el('div', 'seg', ...opts.map(([v, t]) => { const b = button(t, () => { s[k] = v; save(); this.again('settings', () => this.settings()); }, s[k] === v ? 'on' : ''); b.setAttribute('aria-pressed', String(s[k] === v)); return b; })));
     const slide = (k: 'sensitivity' | 'fov' | 'volume', name: string, min: number, max: number, step: number, fmt: (v: number) => string) => {
       const i = el('input'), o = el('output', '', fmt(s[k]));
       i.type = 'range'; i.min = String(min); i.max = String(max); i.step = String(step); i.value = String(s[k]); i.setAttribute('aria-label', name);
@@ -180,7 +188,7 @@ export class Menu {
       return el('div', 'set', el('div', '', el('b', '', name)), el('div', 'slide', i, o));
     };
     const onoff: [boolean, string][] = [[true, 'On'], [false, 'Off']], w = g.live.data.weather;
-    const wipe = button(this.wipe ? 'Really erase everything' : 'Erase progress', () => { if (!this.wipe) { this.wipe = 1; this.wipeAt = performance.now(); this.settings(); setTimeout(() => { if (this.wipe) { this.wipe = 0; if (this.isOpen && this.tab === 'settings') this.settings(); } }, 5000); } else if (performance.now() - this.wipeAt > 700) { this.wipe = 0; g.restart(); } }, this.wipe ? 'go small' : 'plain');
+    const wipe = button(this.wipe ? 'Really erase everything' : 'Erase progress', () => { if (!this.wipe) { this.wipe = 1; this.wipeAt = performance.now(); this.settings(); setTimeout(() => { if (this.wipe) { this.wipe = 0; if (this.isOpen && this.tab === 'settings') this.again('settings', () => this.settings()); } }, 5000); } else if (performance.now() - this.wipeAt > 700) { this.wipe = 0; g.restart(); } }, this.wipe ? 'go small' : 'plain');
     P.replaceChildren(el('div', 'cols',
       el('div', '',
         el('h3', '', 'Outside'),
@@ -205,7 +213,7 @@ export class Menu {
         pick('minimap', 'Small map', onoff),
         g.hud.touch ? null : pick('hints', 'Key hints', onoff),
         el('h3', '', 'Progress'),
-        el('div', 'row', button('Run the tutorial', () => { this.close(); g.tutorial.begin(); }, 'plain'), button('Move to another device', () => { this.moving = !this.moving; this.settings(); }, 'plain'), wipe),
+        el('div', 'row', button('Run the tutorial', () => { this.close(); g.tutorial.begin(); }, 'plain'), button('Move to another device', () => { this.moving = !this.moving; this.again('settings', () => this.settings()); }, 'plain'), wipe),
         this.moving ? this.move() : null,
         el('p', 'fine', `Saved in this browser only.${/iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? ' Safari can forget a page after a week without a visit. An icon on the Home Screen keeps its progress.' : ''} Map data © OpenStreetMap contributors (ODbL). Buildings and neighborhoods from the City of Chicago data portal, heights from USGS LiDAR. Weather and waves by Open-Meteo.com (CC BY 4.0) or the National Weather Service.`))));
   }
@@ -224,6 +232,6 @@ export class Menu {
   }
 
   private help() {
-    this.panes.get('help')!.replaceChildren(el('div', 'cols three', ...(this.game.hud.touch ? FINGERS.map(([h, rows]) => el('section', '', el('h3', '', h), ...rows.map((t) => el('p', 'tip', t)))) : CONTROLS.map(([h, rows]) => el('section', '', el('h3', '', h), el('dl', 'keysdl', ...rows.flatMap(([k, t]) => [el('dt', '', ...k.map((q) => el('kbd', '', q))), el('dd', '', t)])))))), el('div', 'row', button('Back to the street', () => this.close(), 'go'), button('Run the tutorial', () => { this.close(); this.game.tutorial.begin(); }, 'plain'), button('Take a picture', () => { this.close(); setTimeout(() => this.game.photo(), 60); }, 'plain'), button('Get unstuck', () => { this.close(); this.game.unstick(); }, 'plain')));
+    this.panes.get('help')!.replaceChildren(el('div', 'cols three', ...(this.game.hud.touch ? FINGERS.map(([h, rows]) => el('section', '', el('h3', '', h), ...rows.map((t) => el('p', 'tip', t)))) : [...CONTROLS, ...(this.game.input.padded || this.game.input.sees ? [STICKS] : [])].map(([h, rows]) => el('section', '', el('h3', '', h), el('dl', 'keysdl', ...rows.flatMap(([k, t]) => [el('dt', '', ...k.map((q) => el('kbd', '', q))), el('dd', '', t)])))))), el('div', 'row', button('Back to the street', () => this.close(), 'go'), button('Run the tutorial', () => { this.close(); this.game.tutorial.begin(); }, 'plain'), button('Take a picture', () => { this.close(); setTimeout(() => this.game.photo(), 60); }, 'plain'), button('Get unstuck', () => { this.close(); this.game.unstick(); }, 'plain')));
   }
 }

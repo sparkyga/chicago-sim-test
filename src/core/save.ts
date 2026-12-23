@@ -33,6 +33,9 @@ export interface Save {
   door: boolean;
   tutorial: boolean;
   at: { x: number; z: number; yaw: number } | null;
+  /** The waypoint, and the id of the vehicle the player was on. */
+  pin: { x: number; z: number; label: string; place?: string } | null;
+  ride: string;
   camera: { foot: 'first' | 'third'; ride: 'first' | 'third' };
   /** Metres covered, by way of travel. */
   far: Record<string, number>;
@@ -43,7 +46,7 @@ export interface Save {
 export const FRESH: Save = {
   v: 1, xp: 0, hoods: [], places: [], quests: {}, best: {},
   look: { skin: 'tan', hair: 'short', hairColor: 'brown', top: 'red', bottom: 'jeans', hat: 'none', glasses: 'none' },
-  known: [], keys: [], door: false, tutorial: false, at: null, camera: { foot: 'first', ride: 'third' }, far: {}, counts: {},
+  known: [], keys: [], door: false, tutorial: false, at: null, pin: null, ride: '', camera: { foot: 'first', ride: 'third' }, far: {}, counts: {},
   fish: { casts: 0, landed: 0, lost: 0, days: 0, day: '', kinds: {}, junk: {}, got: {}, rod: 'cane', view: 'third' },
 };
 
@@ -82,6 +85,7 @@ function check(q: any): Save | null {
   const d = fresh as unknown as Save;
   if (!Number.isFinite(d.xp) || d.xp < 0) d.xp = 0;
   if (d.at && ![d.at.x, d.at.z, d.at.yaw].every(Number.isFinite)) d.at = null;
+  if (d.pin && !([d.pin.x, d.pin.z].every(Number.isFinite) && typeof d.pin.label === 'string')) d.pin = null;
   return d;
 }
 

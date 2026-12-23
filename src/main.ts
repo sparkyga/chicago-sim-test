@@ -18,6 +18,7 @@ import { Hud } from './ui/hud';
 import { LiveWidget } from './ui/live';
 import { MapBase, MiniMap, type MapModel } from './ui/map';
 import { Menu } from './ui/menu';
+import { PadMenu } from './ui/pad';
 import { photo } from './ui/photo';
 import { Touch } from './ui/touch';
 import { loadManifest } from './world/manifest';
@@ -87,11 +88,11 @@ async function boot() {
     let started = false, last = performance.now(), fps = 0, frames = 0, fpsAt = last, slow = 0;
     const play = () => { started = true; input.active = true; hud.showStart(false); input.lock(); audio.start(); audio.hush(false); };
     /** Controller buttons that belong to the interface: closing menus, answering questions. */
-    const pad = () => {
+    const pads = new PadMenu(menu, hud, input), pad = (dt: number) => {
       const down = input.pressed, Q = game.question, any = (...b: number[]) => b.some((i) => down.has(i));
+      if (pads.update(dt, started)) { input.clear(); return; }
       if (!down.size) return;
-      if (menu.isOpen) { if (any(1, 8, 9, 12, 13, 14)) { menu.close(); input.clear(); } return; }
-      if (any(9)) { if (started) menu.open('help'); return; }
+      if (any(9)) { menu.open('help'); return; }
       // B stops a timed run or turns a question down. In the air it comes down, and in the tutorial it would skip too easily.
       if (any(1) && (!Q.root.hidden || !(game.tutorial.running || ['pack', 'air'].includes(game.garage.def?.kind ?? '')))) hud.skip();
       if (Q.root.hidden) return;
@@ -100,14 +101,16 @@ async function boot() {
     };
     const frame = (dt: number, render: boolean) => {
       input.poll(dt);
-      pad();
+      pad(dt);
       game.frame(dt);
       if (!game.settled && !started && world.isReady(player.x, player.z) && game.sites.ready(player.x, player.z)) {
-        const spot = back ? game.openSpot(player.x, player.z) : null;
+        const wet = world.surface(player.x, player.z).water, ride = back ? store.data.ride : '', spot = back && !(ride && wet) ? game.openSpot(player.x, player.z) : null;
         game.settled = true;
         game.arrive(spot?.[0] ?? player.x, spot?.[1] ?? player.z, player.yaw, back ? 0 : -0.04);
+        if (ride || (back && !spot && wet)) game.garage.summon(ride || 'boat'); // on the lake nobody should come back swimming
         hud.ready(back ? `Continue in ${game.explore.areaAt(player.x, player.z).replace(/^The /, 'the ')}`.replace('in Lake Michigan', 'at Lake Michigan').replace('in the lakefront', 'at the lakefront') : 'Start', back);
       }
+      hud.setPad(input.padded && !input.touch);
       hud.message(started && (!game.settled || !world.isReady(player.x, player.z, 20)) ? 'Loading this block' : null);
       if (game.question.root.hidden) hud.tick(dt); // place names wait until a question is answered
       store.tick(dt);

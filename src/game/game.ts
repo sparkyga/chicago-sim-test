@@ -103,7 +103,9 @@ export class Game {
   /** Radians the view has turned, for the tutorial. */
   looked = 0;
   mapOpened = false;
-  waypoint: Pin | null = null;
+  /** Kept in the save, so that it is still there next time. */
+  get waypoint(): Pin | null { return this.store.data.pin; }
+  set waypoint(p: Pin | null) { this.store.data.pin = p && { x: p.x, z: p.z, label: p.label, ...(p.place ? { place: p.place } : {}) }; this.store.touch(); }
   /** What a landmark is doing with the player, if anything. */
   act: Act | null = null;
   /** Called every frame after the player has moved. Landmarks add themselves here. */
@@ -114,6 +116,8 @@ export class Game {
   menu: (t: Tab) => void = () => {};
   /** Turning the avatar in the Look tab: angle, or null when closed. */
   studio: number | null = null;
+  /** Neighborhoods and places visited when the quests about them were last looked at. */
+  private seen = -1;
   private landing: { x: number; z: number; yaw: number | null; face: [number, number] | null; along: [number, number] | null; boat: boolean } | null = null;
   private clock = 0;
   private trip = 0;
@@ -382,6 +386,7 @@ export class Game {
     this.sites.update(dt, P.x, P.z);
     this.others(dt);
     this.explore.update(dt, P.x, P.y, P.z, Math.hypot(P.vx, P.vz), this.tutorial.early);
+    { const d = this.store.data, n = d.hoods.length + d.places.length; if (n !== this.seen) { this.seen = n; this.quests.check(); } }
     this.travel();
     this.tutorial.update(dt);
     this.prompts.update(dt, input);
@@ -439,7 +444,8 @@ export class Game {
 
   /** Count distance by way of travel, with a little XP for it. */
   private travel() {
-    const P = this.player, d = Math.hypot(P.x - this.lastAt[0], P.z - this.lastAt[1]);
+    const P = this.player, d = Math.hypot(P.x - this.lastAt[0], P.z - this.lastAt[1]), on = this.garage.def?.id ?? '';
+    if (on !== this.store.data.ride) { this.store.data.ride = on; this.store.touch(); }
     if (d < 8) return;
     this.lastAt = [P.x, P.z];
     if (d > 60) return;

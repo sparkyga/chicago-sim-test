@@ -257,6 +257,13 @@ export class MapView {
 
   private world(px: number, py: number): [number, number] { return [(px - this.W / 2) / this.s + this.cx, (py - this.H / 2) / this.s + this.cz]; }
   private min() { return Math.min(this.W / 6400, this.H / 6400) * 0.92; }
+  /** Move and zoom with a controller: sticks from -1 to 1, `z` how much closer. */
+  steer(x: number, y: number, z: number, dt: number) {
+    if (!x && !y && !z) return;
+    this.cx += (x * 620 * dt) / this.s; this.cz += (y * 620 * dt) / this.s;
+    if (z) this.zoom(Math.exp(z * 1.7)); else this.paint();
+  }
+
   private zoom(f: number, px = this.W / 2, py = this.H / 2) {
     const [x, z] = this.world(px, py), s = Math.min(3, Math.max(this.min(), this.s * f));
     this.cx = x - (px - this.W / 2) / s; this.cz = z - (py - this.H / 2) / s; this.s = s;

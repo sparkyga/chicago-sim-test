@@ -5,10 +5,14 @@ import { button, el, noClick, press, show, text } from './dom';
 
 const KEY = '<svg viewBox="0 0 26 12" width="26" height="12" aria-hidden="true"><path d="M6 .9a5.1 5.1 0 1 0 4.7 7.1h4.1l1.3-1.4 1.4 1.4 1.4-1.4 1.4 1.4h2.2L25 5.6 22.9 4H10.7A5.1 5.1 0 0 0 6 .9zM5 4.3a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4z"/></svg>';
 
-export interface Task { text: string; keys: string[]; i: number; n: number; p: number }
+export interface Task { text: string; keys: string[]; /** Words and buttons for a controller. */ pad?: [string, string[]]; i: number; n: number; p: number }
 export interface Where { street: string; block: string; area: string; place: string }
 /** The panel at the bottom right: a vehicle, or whatever a landmark is doing with the player. */
 export interface RideInfo { name: string; speed?: number; altitude?: number | null; capped?: boolean; note?: string; keys: Key[] }
+
+/** What the keys are called on a controller. The mapping itself is in core/input.ts. */
+const PADS: Record<string, string> = { Space: 'A', KeyC: 'B', KeyE: 'X', KeyV: 'Y', KeyH: 'LB', KeyF: 'RB', KeyM: 'Back', KeyG: 'Up', KeyJ: 'Down', KeyL: 'Left', KeyT: 'Right', KeyR: 'R3', Backspace: 'B' };
+const hints = (pad: boolean) => [['KeyM', 'M', 'Map'], ['KeyG', 'G', 'Garage'], ['KeyJ', 'J', 'Journal'], ['KeyL', 'L', 'Look'], ['KeyN', 'N', 'Daylight']].filter(([c]) => !pad || PADS[c]).map(([c, k, t]) => el('span', '', el('kbd', '', pad ? PADS[c] : k), t));
 
 /** Everything drawn over the world while playing. */
 export class Hud {
@@ -18,7 +22,7 @@ export class Hud {
   readonly low = el('div', 'corner bl');
   /** Middle column at the bottom: messages, questions, the prompt. */
   mid!: HTMLElement;
-  private start = el('div', 'start');
+  readonly start = el('div', 'start');
   private go: HTMLButtonElement;
   private lead: HTMLParagraphElement;
   private debug = el('pre', 'debug');
@@ -43,7 +47,11 @@ export class Hud {
   private xp = el('div', 'xp'); private xpN = el('b'); private xpBar = el('i'); private xpNext = el('span', 'next'); private slots = el('span', 'slots'); private gains = el('div', 'gains');
   private task = el('div', 'task'); private taskKeys = el('span', 'tkeys'); private taskText = el('span', 'ttext'); private taskPips = el('span', 'pips'); private taskKey = '';
   private again: HTMLButtonElement;
-  readonly hint = el('div', 'hintline', ...[['M', 'Map'], ['G', 'Garage'], ['J', 'Journal'], ['L', 'Look'], ['N', 'Daylight']].map(([k, t]) => el('span', '', el('kbd', '', k), t)));
+  readonly hint = el('div', 'hintline', ...hints(false));
+  /** A controller is in use, so its buttons are named instead of keys. */
+  private pad = false;
+  setPad(on: boolean) { if (on === this.pad) return; this.pad = on; this.keyLine = this.taskKey = ''; this.hint.replaceChildren(...hints(on)); }
+  private name(code: string, name: string) { return this.pad ? PADS[code] ?? name : name; }
   /** Runs when a start button is pressed. True means begin at the beach. */
   onStart: (fresh: boolean) => void = () => {};
 
@@ -135,7 +143,7 @@ export class Hud {
     show(this.prompt, !!o);
     if (!o) return;
     this.promptCode = o.key ?? 'KeyE';
-    text(this.promptKey, o.keyName ?? 'E');
+    text(this.promptKey, this.name(this.promptCode, o.keyName ?? 'E'));
     text(this.promptText, o.hold ? `Hold to ${o.label[0].toLowerCase()}${o.label.slice(1)}` : o.label);
     this.promptBar.style.transform = `scaleX(${progress})`;
   }
@@ -151,7 +159,7 @@ export class Hud {
     if (r.altitude != null) { text(this.rideAlt, `${Math.round(r.altitude / 10) * 10} ft${r.capped ? ' max' : ''}`); this.rideAlt.classList.toggle('hot', !!r.capped); }
     show(this.rideNote, !!r.note); text(this.rideNote, r.note ?? '');
     const line = r.keys.map((k) => k.name + k.label).join();
-    if (line !== this.keyLine) { this.keyLine = line; this.rideKeys.replaceChildren(...r.keys.map((k) => el('span', '', el('kbd', '', k.name), k.label))); }
+    if (line !== this.keyLine) { this.keyLine = line; this.rideKeys.replaceChildren(...r.keys.map((k) => el('span', '', el('kbd', '', this.name(k.code, k.name)), k.label))); }
   }
 
   /** Street sign, neighborhood and place at the top left. */
@@ -193,9 +201,9 @@ export class Hud {
     if (!t) { this.taskKey = ''; return; }
     if (this.taskKey !== t.text + this.touch) {
       this.taskKey = t.text + this.touch;
-      this.taskKeys.replaceChildren(...(this.touch ? [] : t.keys.map((k) => el('kbd', '', k))));
-      text(this.taskText, t.text);
-      const skip = el('small', '', this.touch ? 'Skip' : 'Backspace skips');
+      this.taskKeys.replaceChildren(...(this.touch ? [] : (this.pad && t.pad ? t.pad[1] : t.keys).map((k) => el('kbd', '', k))));
+      text(this.taskText, this.pad && t.pad ? t.pad[0] : t.text);
+      const skip = el('small', '', this.touch ? 'Skip' : this.pad ? '' : 'Backspace skips');
       press(skip, () => this.skip());
       this.taskPips.replaceChildren(...Array.from({ length: t.n }, () => el('i')), skip);
       this.task.classList.remove('in'); void this.task.offsetWidth; this.task.classList.add('in');
