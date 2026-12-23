@@ -176,8 +176,8 @@ export class Batting {
   }
   private note() {
     const s = this.score, n = s.marks.length, hits = `${s.hits} ${s.hits === 1 ? 'hit' : 'hits'}`, over = this.phase === 'over';
-    // Short on a phone, where a wide card would lie on the buttons.
-    if (this.g.hud.touch) return `${over ? hits : `${min(PITCHES, n + 1)} of ${PITCHES}, ${hits}`}${over && s.homers ? `, ${s.homers} HR` : ''}${s.longest ? `, ${s.longest} ft` : ''}`;
+    // Short on a phone, where a wide card would lie on the buttons. How far a ball went is written where it comes down, and on the scoreboard.
+    if (this.g.hud.touch) return over ? `${hits}${s.homers ? `, ${s.homers} HR` : ''}${s.longest ? `, ${s.longest} ft` : ''}` : `${min(PITCHES, n + 1)} of ${PITCHES}, ${hits}`;
     const long = s.longest ? `, longest ${s.longest} ft` : '';
     return over ? `${hits}, ${s.homers} out of the park${long}` : `Pitch ${min(PITCHES, n + 1)} of ${PITCHES}, ${hits}${long}`;
   }
