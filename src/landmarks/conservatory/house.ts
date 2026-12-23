@@ -11,7 +11,7 @@ import { GLASS, GROTTO, HOUSE, lightGlass } from './glass';
 import { LEAF, LEAF_SHADE } from './leaf';
 import { F, SITE, X, Z0 } from './plan';
 import { labels } from './labels';
-import { display, greenery, KINDS, plant, TREES, UNDERGROWTH } from './planting';
+import { backdrop, display, greenery, KINDS, plant, TREES, UNDERGROWTH } from './planting';
 import type { Season } from './season';
 import { furnish, grotto, solids } from './rooms';
 import { backHouses, masonry, nursery, palmHouse } from './shell';
@@ -86,10 +86,10 @@ export function roomAt(x: number, z: number): string | null {
 
 /** Small plants, set out only while someone is near, and drawn room by room. */
 export function planting(g: Game, now: () => Season): Built {
-  const root = framed(new THREE.Group()), G = greenery(), R: Record<string, THREE.Object3D[]> = { ...G, show: [] }, C = Math.cos(SITE.a), S = Math.sin(SITE.a), cam = g.stage.camera.position;
-  for (const l of Object.values(G)) root.add(...l);
+  const root = framed(new THREE.Group()), G = greenery(), R: Record<string, THREE.Object3D[]> = { ...G, show: [], showBack: backdrop() }, C = Math.cos(SITE.a), S = Math.sin(SITE.a), cam = g.stage.camera.position;
+  for (const l of Object.values(R)) if (l.length) root.add(...l);
   root.add(labels(['fig', 'coconut', 'cycad', 'vanilla'], 'winter'));
-  const BOX: [string, number, number, number, number][] = [['palmN', -25, 25, -10, 1], ['palmS', -25, 25, 1, 24], ['fernN', -2, 15.4, -38.4, -24], ['fernS', -2, 15.4, -24, -10], ['orchid', -15.9, -5.4, -38.4, -10], ['show', -23, 15.6, -49, -38.4]];
+  const BOX: [string, number, number, number, number][] = [['palmN', -25, 25, -10, 1], ['palmS', -25, 25, 1, 24], ['fernN', -2, 15.4, -38.4, -24], ['fernS', -2, 15.4, -24, -10], ['orchid', -15.9, -5.4, -38.4, -10], ['show', -23, 15.6, -49, -38.4], ['showBack', -23, 15.6, -49, -38.4]];
   /** Whose small plants an eye in a room can see: its own, and those of the house it can look into from there. */
   const seen = (at: string, x: number, z: number, k: string) => k.startsWith(at) || (at === 'lobby' ? k.startsWith('palm') : at === 'palm' ? z < 1 && k === (x > -5 ? 'fernS' : 'orchid') : at === 'show' ? k === (x > -2 ? 'fernN' : 'orchid') : k === (z > -17 ? 'palmN' : z < -30 ? 'show' : ''));
   let shown: Season | null = null;

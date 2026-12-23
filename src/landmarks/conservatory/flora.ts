@@ -13,6 +13,8 @@ export class Plant {
   v(p: number[], n: number[], h: number, m: number, a = 0, b = 0) { const l = hypot(n[0], n[1], n[2]) || 1; this.pad(); this.uv.push(a, b); return vert(this.S, p, n[0] / l, n[1] / l, n[2] / l, h, m); }
   tri(a: number, b: number, c: number) { this.S.idx.push(a, b, c); }
   private pad() { while (this.uv.length < this.S.v * 2) this.uv.push(0, 0); }
+  /** Move every point made since `from`. */
+  bend(from: number, f: (p: [number, number, number]) => [number, number, number]) { const P = this.S.pos.a; for (let i = from * 3; i < this.S.v * 3; i += 3) { const q = f([P[i], P[i + 1], P[i + 2]]); P[i] = q[0]; P[i + 1] = q[1]; P[i + 2] = q[2]; } }
   /** Finished geometry, kept for the visit. */
   done() { this.pad(); const g = geometry(this.S.done()); g.setAttribute('leaf', new THREE.Float32BufferAttribute(this.uv, 2)); g.userData.shared = true; g.computeBoundingSphere(); return g; }
   /** Plain solid parts made with the Shape's own calls. */

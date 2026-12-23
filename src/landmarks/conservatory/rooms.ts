@@ -25,7 +25,7 @@ export function fernPath(x: number, z: number): [number, number] {
 const noise = (x: number, z: number) => sin(x * 1.7 + z * 0.6) * 0.5 + sin(z * 2.1 - x * 0.9 + 1.3) * 0.3 + sin((x + z) * 3.7) * 0.2;
 /** Height of the planted ground in the fern room: rock steps along the path, then banks that rise to the walls. */
 export function fernGround(x: number, z: number): number {
-  const [d, hp] = fernPath(x, z), wall = min(x + 2, X.fernE - x, X.back - z, z - X.north), bank = mix(7.55, 6.95, smooth(0.2, 3.2, wall)) + noise(x, z) * 0.14 + (hypot(x - 6.1, z + 16.5) < 3 || hypot(x - 5.9, z + 34.3) < 3 ? 0.35 : 0);
+  const [d, hp] = fernPath(x, z), wall = min(x + 2, X.fernE - x, X.back - z, z - X.north), bank = mix(7.02, 6.98, smooth(0, 0.8, wall)) + noise(x, z) * 0.16 * smooth(0, 1.2, wall) + (hypot(x - 6.1, z + 16.5) < 3 || hypot(x - 5.9, z + 34.3) < 3 ? 0.35 : 0);
   if (d < 0) return hp - 0.07;
   const top = max(bank, hp + 0.55), face = min(top - hp, 0.62 + noise(z, x) * 0.12);
   // Boulders stand along the path (see planting.ts); the bank starts behind them.
@@ -76,8 +76,8 @@ function bed(D: Shape, R: Ring, edge: string) {
     if (edge[i] !== '1') { since = 9; continue; }
     const a = R[i], b = R[(i + 1) % R.length], l = hypot(b[0] - a[0], b[1] - a[1]) || 1, ox = ((b[1] - a[1]) / l) * g, oz = (-(b[0] - a[0]) / l) * g, p = (q: [number, number], o: number, h: number) => [q[0] + ox * o, h, q[1] + oz * o], A = g > 0 ? b : a, B = g > 0 ? a : b;
     D.quad(p(A, 0.05, F - 0.02), p(B, 0.05, F - 0.02), p(B, 0.05, k), p(A, 0.05, k), KERB); D.quad(p(A, 0.05, k), p(B, 0.05, k), p(B, -0.12, k), p(A, -0.12, k), KERB);
-    const r = (h: number) => { D.quad(p(A, -0.03, h), p(B, -0.03, h), p(B, -0.03, h + 0.045), p(A, -0.03, h + 0.045), IRON); D.quad(p(B, -0.06, h), p(A, -0.06, h), p(A, -0.06, h + 0.045), p(B, -0.06, h + 0.045), IRON);  };
-    r(F + 0.66); r(F + 0.40);
+    const r = (h: number, w: number) => { D.quad(p(A, w - 0.045, h), p(B, w - 0.045, h), p(B, w - 0.045, h + 0.045), p(A, w - 0.045, h + 0.045), IRON); D.quad(p(B, -w - 0.045, h), p(A, -w - 0.045, h), p(A, -w - 0.045, h + 0.045), p(B, -w - 0.045, h + 0.045), IRON); if (w) D.quad(p(A, w - 0.045, h + 0.045), p(B, w - 0.045, h + 0.045), p(B, -w - 0.045, h + 0.045), p(A, -w - 0.045, h + 0.045), IRON); };
+    r(F + 0.66, 0.018); r(F + 0.40, 0);
     since += l;
     if (since > 1.3) { since = 0; D.box(a[0] - ox * 0.045, F + 0.42, a[1] - oz * 0.045, 0.04, 0.6, 0.04, IRON, 0, 'b'); }
   }
@@ -96,7 +96,7 @@ export function bench(D: Shape, x: number, z: number, t: number, y: number, L = 
   D.at(x, y, z, -t);
   for (let i = 0; i < 4; i++) D.box(-0.17 + i * 0.12, 0.435, 0, 0.1, 0.035, L, WOOD);
   for (let i = 0; i < 3; i++) D.box(-0.27 - i * 0.022, 0.58 + i * 0.13, 0, 0.03, 0.1, L, WOOD);
-  for (const s of [-1, 1]) { D.box(0, 0.21, s * (L / 2 - 0.18), 0.42, 0.42, 0.05, IRON, 0, 'b'); D.beam([-0.23, 0.42, s * (L / 2 - 0.18)], [-0.33, 0.93, s * (L / 2 - 0.18)], 0.05, IRON); D.box(0.02, 0.64, s * (L / 2 - 0.05), 0.42, 0.04, 0.06, IRON); }
+  for (const s of [-1, 1]) { D.box(0, 0.21, s * (L / 2 - 0.18), 0.42, 0.42, 0.05, IRON, 0, 'b'); D.beam([-0.23, 0.42, s * (L / 2 - 0.18)], [-0.33, 0.9, s * (L / 2 - 0.18)], 0.05, IRON); D.box(-0.33, 0.905, s * (L / 2 - 0.18), 0.07, 0.03, 0.07, IRON); D.box(0.02, 0.64, s * (L / 2 - 0.05), 0.42, 0.04, 0.06, IRON); }
   D.at(0, 0, 0);
 }
 
@@ -134,6 +134,20 @@ export function* grotto(D: Shape) {
     const k = D.v;
     for (const [i, j, q] of c) { const gx = (hh(i + 1, j) - hh(i - 1, j)) / (2 * sx), gz = (hh(i, j + 1) - hh(i, j - 1)) / (2 * sz), l = hypot(gx, 1, gz); vert(D, [q[0], q[2], q[1]], -gx / l, 1 / l, -gz / l, ROCK, G.BANK); }
     D.idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
+  }
+  // Down to the ground at the four walls, which are glass.
+  const at = (i: number, j: number, y?: number) => [mix(BANK.x0, BANK.x1, i / nx), y ?? hh(i, j), mix(BANK.z0, BANK.z1, j / nz)], cut = (i: number, j: number, u: number, v: number) => { if (max(G2.P[j * (nx + 1) + i], G2.P[v * (nx + 1) + u]) > -0.12) D.quad(at(i, j, 5), at(u, v, 5), at(u, v), at(i, j), ROCK, G.BANK); };
+  for (let i = 0; i < nx; i++) { cut(i, nz, i + 1, nz); cut(i + 1, 0, i, 0); }
+  for (let j = 0; j < nz; j++) { cut(nx, j + 1, nx, j); cut(0, j, 0, j + 1); }
+  yield;
+  // Three flights of stone steps, with blocks at their sides.
+  for (const [a, b] of FERN.stairs) {
+    const l = hypot(b[0] - a[0], b[1] - a[1]), n = Math.round((a[2] - b[2]) / 0.165), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, w = FERN.half + 0.12, h = (a[2] - b[2]) / n, p = (f: number, k: number, y: number) => [a[0] + ux * f - uz * w * k, y, a[1] + uz * f + ux * w * k];
+    for (let i = 0; i < n; i++) {
+      const y = a[2] - i * h, f0 = (l * i) / n, f1 = (l * (i + 1)) / n;
+      D.quad(p(f0, 1, y), p(f1, 1, y), p(f1, -1, y), p(f0, -1, y), SLATE, M.CONCRETE); D.quad(p(f1, 1, y - h - 0.02), p(f1, -1, y - h - 0.02), p(f1, -1, y), p(f1, 1, y), 0x74776b, M.CONCRETE);
+      D.quad(p(f0, 1, y - 0.6), p(f1, 1, y - 0.6), p(f1, 1, y), p(f0, 1, y), 0x74776b); D.quad(p(f1, -1, y - 0.6), p(f0, -1, y - 0.6), p(f0, -1, y), p(f1, -1, y), 0x74776b);
+    }
   }
   yield;
   // Path of flat stones, laid a little proud of the ground.
@@ -232,7 +246,7 @@ export function fernEdges() {
 function roofs(B: Builder, quad: (a: P3, b: P3, c: P3, d: P3, th?: number) => unknown) {
   const R = [[8.4, 25.9, 11.62, 19.4, 4.6], [9.75, 24.3, 10.25, 18.7, 4.0], [11.65, 24.2, 10.15, 18.7, 3.95], [14.35, 19.6, 6.9, 16.9, 2.3], [16.95, 15, 0.05, 15, 0.05]];
   const pt = (k: number): P3[] => { const [y, a, b, l, h] = R[k]; return [[a, Z0 - h, y], [a, Z0 + h, y], [l, Z0 + b, y], [-l, Z0 + b, y], [-a, Z0 + h, y], [-a, Z0 - h, y], [-l, Z0 - b, y], [l, Z0 - b, y]]; };
-  for (const [k0, k1] of [[0, 1], [2, 3], [3, 4]]) { const a = pt(k0), b = pt(k1); for (let i = 0; i < 8; i++) { const j = (i + 1) % 8; if (k0 === 0 && i === 6) continue;
+  for (const [k0, k1] of [[0, 1], [2, 3], [3, 4]]) { const a = pt(k0), b = pt(k1); for (let i = 0; i < 8; i++) { const j = (i + 1) % 8; if (k0 === 0 && i === 6) { for (const s of [1, -1]) quad([s * 19.4, a[i][1], 8.4], [s * 15.6, a[i][1], 8.4], [s * 15.6, b[i][1], 9.75], [s * 18.7, b[i][1], 9.75]); continue; }
     // To the front the house is open: the lobby joins it below, its vault above.
     if (k0 < 3 && i === 2) { const w = k0 ? 7.6 : 10.3; for (const s of [1, -1]) quad([s * R[k0][3], a[i][1], a[i][2]], [s * w, a[i][1], a[i][2]], [s * w, b[i][1], b[i][2]], [s * R[k1][3], b[i][1], b[i][2]]); continue; }
     if (k0 === 3 && (i === 2 || i === 6)) { for (const s of [1, -1]) quad([s * 16.9, a[i][1], 14.35], [s * 11.4, a[i][1], 14.35], [s * 11.4, Z0, 16.95], [s * 15, Z0, 16.95]); continue; } quad(a[i], a[j], b[j], b[i]); } }

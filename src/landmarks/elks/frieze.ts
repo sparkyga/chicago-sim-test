@@ -19,7 +19,7 @@ function strip(t: THREE.Texture, r: number, s0: number, s1: number, y0: number, 
 /** Name over the door. */
 export function title() {
   const t = paint(1024, 88, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#5b5140'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `600 74px ${DISPLAY}`; c.letterSpacing = '9px'; c.fillText('ELKS NATIONAL MEMORIAL', w / 2, h * 0.54, w * 0.98); });
-  return strip(t, R.base + 0.02, 4.7, -4.7, 15.2, 16.0, 1, 0, 8);
+  return strip(t, R.base + 0.02, -4.7, 4.7, 15.2, 16.0, 0, 1, 8);
 }
 
 /** The carved band: people on their way from war to peace, in low relief. Drawn once and run round both sides. */

@@ -53,9 +53,9 @@ export function palmHouse(S: Skin) {
   }
   // Vents along the ridges.
   const D = S.steel;
-  D.box(0, 22.16, Z0, 11.4, 0.4, 0.62, WHITE, G.PAINT, 'b'); D.box(0, 22.4, Z0, 11.6, 0.08, 0.86, WHITE, G.PAINT);
-  for (const s of [1, -1]) D.box(s * 13.3, 17.06, Z0, 3.4, 0.4, 0.55, WHITE, G.PAINT, 'b');
-  D.box(0, 17.16, 8.7, 0.55, 0.4, 3.8, WHITE, G.PAINT, 'b');
+  D.box(0, 22.16, Z0, 11.4, 0.4, 0.62, WHITE, G.PAINT); D.box(0, 22.4, Z0, 11.6, 0.08, 0.86, WHITE, G.PAINT);
+  for (const s of [1, -1]) D.box(s * 13.3, 17.06, Z0, 3.4, 0.4, 0.55, WHITE, G.PAINT);
+  D.box(0, 17.16, 8.7, 0.55, 0.4, 3.8, WHITE, G.PAINT);
   // Slim columns under the clerestory and under the corners of the lantern.
   const post = (x: number, z: number, y: number, r = 0.06) => { D.cyl(x, z, F, y, r, r, 6, WHITE, G.PAINT, false); D.cyl(x, z, F, F + 0.3, r * 1.9, r * 1.5, 6, WHITE, G.PAINT, false); D.cyl(x, z, y - 0.35, y, r, r * 2, 6, WHITE, G.PAINT, false); };
   for (const p of POSTS) post(p[0], p[1], p[2], p[3]);
@@ -104,7 +104,7 @@ export function backHouses(S: Skin) {
   S.field([BASE, 8.4].map((y) => zs.map((z): V3 => [15.4, y, z])), { dir: [0, 0, 1], rails: () => 0.13 }); S.field([MID, 8.4].map((y) => zs.map((z): V3 => [-2, y, z])), { dir: [0, 0, 1], rails: () => 0.1 });
   S.field(ys.map((y) => zs.map((z): V3 => [e(y), y, clamp(z, b(y), a(y))])), { dir: [0, 0, 1], rails: strong }); S.field(ys.map((y) => zs.map((z): V3 => [w(y), y, clamp(z, b(y), a(y))])), { dir: [0, 0, 1], rails: strong });
   for (const f of [a, b]) S.field([8.4, 9.7, 11.6, 13.5].map((y) => xs.map((x): V3 => [clamp(x, w(y), e(y)), y, f(y)])), { dir: [1, 0, 0], glass: (i) => i > 0, rails: (i) => (i === 1 ? 0.12 : 0.07) });
-  S.steel.box(6.8, 13.66, -23.9, 0.5, 0.36, 20.6, WHITE, G.PAINT, 'b');
+  S.steel.box(6.8, 13.66, -23.9, 0.5, 0.36, 20.6, WHITE, G.PAINT);
   // Orchid house: a low barrel.
   S.core = [-10.65, 8.5, -24];
   const arc: [number, number][] = [[10, 5.25], [10.65, 4.7], [11.6, 3.1], [12.35, 1.2], [12.6, 0]], end = table([[11.6, X.back], [12.6, -8.97]]);
@@ -114,7 +114,7 @@ export function backHouses(S: Skin) {
   }
   S.core = [-10.65, 9, -20];
   S.field([[...arc.map(([, h]) => -h), ...arc.map(([, h]) => h).reverse().slice(1)].map((x): V3 => [-10.65 + x, 10, X.north]), [...arc.map(([y, h]): V3 => [-10.65 - h, y, X.north]), ...arc.map(([y, h]): V3 => [-10.65 + h, y, X.north]).reverse().slice(1)]], { dir: [1, 0, 0], w: 0.07 });
-  S.steel.box(-10.65, 12.75, -24, 0.7, 0.3, 28, WHITE, G.PAINT, 'b');
+  S.steel.box(-10.65, 12.75, -24, 0.7, 0.3, 28, WHITE, G.PAINT);
   show(S);
 }
 
@@ -127,7 +127,7 @@ function show(S: Skin) {
   for (const s of [1, -1]) S.field(g.map(([y, h]) => xs.map((x): V3 => [x, y, mid + s * h])), { dir: [1, 0, 0], rails: (i) => [0.13, 0.06, 0.07, 0.15][i] });
   const prof = [...g.map(([y, h]) => [y, -h]), ...g.map(([y, h]) => [y, h]).reverse().slice(1)];
   S.field([prof.map(([, h]): V3 => [15.6, BASE, mid + h]), prof.map(([, h]): V3 => [15.6, 10, mid + h]), prof.map(([y, h]): V3 => [15.6, y, mid + h])], { dir: [0, 0, 1] });
-  S.steel.box(1.6, 13.16, mid, 27.6, 0.36, 0.55, WHITE, G.PAINT, 'b');
+  S.steel.box(1.6, 13.16, mid, 27.6, 0.36, 0.55, WHITE, G.PAINT);
   // Round end.
   const c = [-17.6, -43.9], P: [number, number][] = [[BASE, 5.45], [10, 5.45], [11, 4.7], [12.6, 3.2], [13.8, 1.5], [14.3, 0]];
   S.core = [c[0], 9, c[1]];
@@ -172,26 +172,34 @@ export function nursery(S: Skin, D: Shape) {
   const a = f(-18.6, 0, -11), b = f(13.4, 0, -11), c = f(13.4, 0, -22.2), d = f(-18.6, 0, -22.2), r0 = f(-18.9, 14.3, -16.5), r1 = f(13.7, 14.3, -16.5), up = (p: V3, y: number): V3 => [p[0], y, p[2]];
   wall(a, b, 10); wall(b, c, 10); wall(c, d, 10); wall(d, a, 10);
   D.quad(up(b, 10), up(c, 10), r1, r1, BRICK, M.BRICK); D.quad(up(d, 10), up(a, 10), r0, r0, BRICK, M.BRICK);
-  D.quad(f(-18.9, 9.85, -10.6), f(13.7, 9.85, -10.6), r1, r0, SLATE, M.SHINGLE); D.quad(f(13.7, 9.85, -22.6), f(-18.9, 9.85, -22.6), r0, r1, SLATE, M.SHINGLE);
+  D.quad(f(-18.9, 9.85, -10.6), f(13.7, 9.85, -10.6), r1, r0, SLATE, M.SHINGLE, true); D.quad(f(13.7, 9.85, -22.6), f(-18.9, 9.85, -22.6), r0, r1, SLATE, M.SHINGLE, true);
   D.box(14, 7, -53.2, 7.2, 5.2, 7.2, CREAM, M.CONCRETE, 'b'); D.box(14, 9.7, -53.2, 7.6, 0.3, 7.6, 0xb7b2a6);
 }
 
 /** Low wall under glass: outside, top and inside. */
 export function foundation(D: Shape, P: V3[], top: number, bottom = 4.3) {
-  for (let i = 0; i + 1 < P.length; i++) {
-    const a = P[i], b = P[i + 1], l = sqrt((b[0] - a[0]) ** 2 + (b[2] - a[2]) ** 2) || 1, nx = ((b[2] - a[2]) / l) * 0.17, nz = (-(b[0] - a[0]) / l) * 0.17;
-    const p = (q: V3, s: number, y: number) => [q[0] + nx * s, y, q[2] + nz * s];
-    D.quad(p(b, 1, bottom), p(a, 1, bottom), p(a, 1, top), p(b, 1, top), STONE, M.STONE); D.quad(p(a, -1, bottom), p(b, -1, bottom), p(b, -1, top), p(a, -1, top), STONE, M.STONE);
-    D.quad(p(a, -1, top), p(b, -1, top), p(b, 1, top), p(a, 1, top), 0xc9c1b0, 0);
+  const n = P.length, W = 0.17, ring = n > 2 && abs(P[0][0] - P[n - 1][0]) + abs(P[0][2] - P[n - 1][2]) < 1e-6;
+  /** Outwards from the run between two corners. */
+  const out = (i: number) => { const a = P[i], b = P[i + 1], l = sqrt((b[0] - a[0]) ** 2 + (b[2] - a[2]) ** 2) || 1; return [(b[2] - a[2]) / l, -(b[0] - a[0]) / l]; };
+  // At a corner both faces run on until they meet.
+  const J = P.map((_, i) => { const u = out(i ? i - 1 : ring ? n - 2 : 0), v = out(i < n - 1 ? i : ring ? 0 : n - 2), k = W / max(0.25, 1 + u[0] * v[0] + u[1] * v[1]); return [(u[0] + v[0]) * k, (u[1] + v[1]) * k]; });
+  const p = (i: number, s: number, y: number) => [P[i][0] + J[i][0] * s, y, P[i][2] + J[i][1] * s];
+  for (let i = 0; i + 1 < n; i++) {
+    const j = i + 1;
+    D.quad(p(j, 1, bottom), p(i, 1, bottom), p(i, 1, top), p(j, 1, top), STONE, M.STONE); D.quad(p(i, -1, bottom), p(j, -1, bottom), p(j, -1, top), p(i, -1, top), STONE, M.STONE);
+    D.quad(p(i, -1, top), p(j, -1, top), p(j, 1, top), p(i, 1, top), 0xc9c1b0, 0);
   }
+  if (!ring) { D.quad(p(0, 1, bottom), p(0, -1, bottom), p(0, -1, top), p(0, 1, top), STONE, M.STONE); D.quad(p(n - 1, -1, bottom), p(n - 1, 1, bottom), p(n - 1, 1, top), p(n - 1, -1, top), STONE, M.STONE); }
 }
 
 /** Masonry round the visitor houses: plinths, the two flat blocks beside the lobby, the canopy and the service strip. */
 export function masonry(D: Shape, S: Shape) {
   const o = RINGS[0], q = (x: number, z: number): V3 => [x, 0, z];
-  foundation(D, [q(X.orchidW, Z0 - o[2]), q(-o[3], Z0 - o[2]), q(-o[1], Z0 - o[4]), q(-o[1], Z0 + o[4]), q(-o[3], Z0 + o[2]), q(-10.3, Z0 + o[2]), q(-10.3, 17.4)], BASE);
-  foundation(D, [q(10.3, 17.4), q(10.3, Z0 + o[2]), q(o[3], Z0 + o[2]), q(o[1], Z0 + o[4]), q(o[1], Z0 - o[4]), q(o[3], Z0 - o[2]), q(X.fernE, Z0 - o[2])], BASE);
-  foundation(D, [q(X.fernE, Z0 - o[2]), q(X.fernE, X.north), q(15.6, X.north), q(15.6, X.showN), q(-12.5, X.showN), q(-12.5, -49.35), q(-17.6, -49.35), ...Array.from({ length: 10 }, (_, i): V3 => { const t = PI * 1.5 - (i / 9) * PI; return [-17.6 + cos(t) * 5.45, 0, -43.9 + sin(t) * 5.45]; }), q(-15.9, X.north), q(-15.9, Z0 - o[2])], BASE);
+  // One wall all the way round, from one side of the front to the other.
+  foundation(D, [
+    q(10.3, 17.4), q(10.3, Z0 + o[2]), q(o[3], Z0 + o[2]), q(o[1], Z0 + o[4]), q(o[1], Z0 - o[4]), q(o[3], Z0 - o[2]), q(X.fernE, Z0 - o[2]), q(X.fernE, X.north), q(15.6, X.north), q(15.6, X.showN), q(-12.5, X.showN), q(-12.5, -49.35), q(-17.6, -49.35),
+    ...Array.from({ length: 10 }, (_, i): V3 => { const t = PI * 1.5 - (i / 9) * PI; return [-17.6 + cos(t) * 5.45, 0, -43.9 + sin(t) * 5.45]; }), q(X.orchidW, X.north), q(X.orchidW, Z0 - o[2]), q(-o[3], Z0 - o[2]), q(-o[1], Z0 - o[4]), q(-o[1], Z0 + o[4]), q(-o[3], Z0 + o[2]), q(-10.3, Z0 + o[2]), q(-10.3, 17.4),
+  ], BASE);
   for (const s of [1, -1]) {
     // The side towards the lobby has the sun almost along it, under an overhang: it goes with the steel, which takes no shadows.
     D.box(s * 7.1, 7.1, 20.05, 6.4, 5.0, 5.3, CREAM, M.CONCRETE, s > 0 ? 'bk' : 'bf'); S.box(s * 3.95, 8.1, 20.05, 0.1, 2.6, 5.3, 0xd6cfbf, M.CONCRETE, s > 0 ? 'btflr' : 'btklr'); D.box(s * 7.1, 9.5, 20.05, 6.8, 0.26, 5.7, 0xe5e0d3); D.box(s * 7.1, 7.0, 22.74, 6.5, 0.5, 0.08, 0xb8b0a0, 0, 'b');
@@ -205,9 +213,10 @@ export function masonry(D: Shape, S: Shape) {
   // The gardeners' strip between the houses, open to the sky: a step up to it, pipes, a potting bench, soil and spare pots.
   D.box(-4.5, F + 0.098, X.back + 0.16, 1.6, 0.196, 0.32, 0xa79d8a);
   for (const x of [-5.15, -4.95]) D.beam([x, MID + 0.14, X.back - 1.2], [x, MID + 0.14, X.north], 0.1, 0x9aa19c);
+  D.box(-5.05, MID + 0.2, X.back - 1.1, 0.5, 0.4, 0.34, 0x7d858a, 0, 'b');
   const W = 0x9a7048, y = MID, z = YARD.z;
   D.box(YARD.x, y + 0.87, z, 0.7, 0.05, 2.2, W, M.BOARDS); D.box(YARD.x, y + 0.3, z, 0.6, 0.04, 2.0, W, M.BOARDS); for (const a of [-1, 1]) for (const b of [-0.29, 0.29]) D.box(YARD.x + b, y + 0.43, z + a * 1.02, 0.06, 0.86, 0.06, W, 0, 'tb');
-  const pot = (x: number, h: number, q: number, r: number, stack = 1) => { for (let i = 0; i < stack; i++) { const b = h + i * r * 0.55; lathe(D, [[r * 0.68, b], [r * 0.94, b + r * 1.5], [r * 1.06, b + r * 1.5], [r * 1.06, b + r * 1.85], [r * 0.9, b + r * 1.85]], 0xb5633f, 0, { n: 9, cx: x, cz: q }); } };
+  const pot = (x: number, h: number, q: number, r: number, stack = 1) => { for (let i = 0; i < stack; i++) { const b = h + i * r * 0.55; lathe(D, [[r * 0.68, b], [r * 0.94, b + r * 1.5], [r * 1.06, b + r * 1.5], [r * 1.06, b + r * 1.85], [r * 0.9, b + r * 1.85], [r * 0.84, b + r * 1.6], [0.004, b + r * 1.6]], 0xb5633f, 0, { n: 9, cx: x, cz: q }); } };
   pot(YARD.x, y + 0.895, z - 0.8, 0.13, 4); pot(YARD.x - 0.05, y + 0.895, z - 0.42, 0.1, 3); pot(YARD.x + 0.05, y + 0.895, z + 0.5, 0.16); pot(YARD.x, y + 0.32, z + 0.3, 0.15, 2); pot(YARD.x, y, z + 1.7, 0.24); pot(YARD.x + 0.05, y, z + 2.3, 0.2, 2);
   for (const [dz, h, t] of [[-2.0, 0.09, 0], [-2.05, 0.26, 0.12], [-1.95, 0.43, -0.1]]) { D.at(YARD.x - 0.05, y + h, z + dz, t); D.box(0, 0, 0, 0.5, 0.17, 0.8, [0x5f7a4a, 0x6b5a44, 0x5f7a4a][round(h * 6) % 3], M.FABRIC); D.at(0, 0, 0); }
 }

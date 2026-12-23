@@ -169,7 +169,7 @@ function crown(D: Shape, E: Shape) {
   for (let i = 0; i < 12; i++) { const t = (i * TAU) / 12; E.beam([cos(t) * 2.8, 40.06, sin(t) * 2.8], [0, 40.37, 0], 0.07, 0x7c8078); }
 }
 
-const ARCH = { x: 8.0, z: 31.0, half: 4.75, a: 1.5, foot: 8.62, spring: 13.9 };
+const ARCH = { x: 8.0, z: 30.85, half: 4.65, a: 1.5, foot: 8.62, spring: 13.9 };
 /** One wing: a long low block with a pavilion at its park end, and the bronze group in its niche. s is 1 to the south. */
 function wing(D: Shape, s: number) {
   const z0 = 26.2, z1 = 35.5, top = 17, x0 = -25.4, x1 = ARCH.x, zi = 23.9;
@@ -204,6 +204,8 @@ function wing(D: Shape, s: number) {
 /** Cornice and string course at the top of the low walls. */
 function band(D: Shape, f: Face, a: number, b: number) {
   bar(D, f, a, b, 13.55, 13.8, 0, 0.1, TRIM); bar(D, f, a, b, 16.25, 16.45, 0, 0.16, TRIM); bar(D, f, a - 0.12, b + 0.12, 16.45, 16.72, -0.2, 0.36, TRIM); bar(D, f, a, b, 16.72, 17.05, -0.45, 0.04, PALE);
+  // The back of the parapet, seen from the roof.
+  D.quad(f(b, 16.55, -0.45), f(a, 16.55, -0.45), f(a, 17.05, -0.45), f(b, 17.05, -0.45), PALE);
   bar(D, f, a, b, 8.35, 8.62, 0, 0.1, TRIM);
 }
 
@@ -253,7 +255,7 @@ function west(B: Builder, D: Shape) {
     const c = flatFace(-13.8, s > 0 ? 23.9 : -10.4, -PI / 2); plate(D, c, 0, 13.5, 5, top - 0.7, 0, LIME, M.STONE); band(D, c, 0, 13.5);
     B.block([[-13.8, s * 7.8], [-2.5, s * 12], [-2.5, s * 23.9], [-13.8, s * 23.9]], 5, 7.4);
     D.quad(...(s > 0 ? [[-13.8, 7.4, 23.9], [-2.4, 7.4, 23.9], [-2.4, 7.4, 9], [-13.8, 7.4, 9]] : [[-13.8, 7.4, -9], [-2.4, 7.4, -9], [-2.4, 7.4, -23.9], [-13.8, 7.4, -23.9]]) as [number[], number[], number[], number[]], 0x7f9f5a, M.MOWN);
-    D.quad([-2.5, 5, s > 0 ? 23.9 : -15.9], [-2.5, 5, s > 0 ? 15.9 : -23.9], [-2.5, 8.6, s > 0 ? 15.9 : -23.9], [-2.5, 8.6, s > 0 ? 23.9 : -15.9], LIME, M.STONE);
+    D.quad([-2.5, 5, s > 0 ? 15.9 : -23.9], [-2.5, 5, s > 0 ? 23.9 : -15.9], [-2.5, 8.6, s > 0 ? 23.9 : -15.9], [-2.5, 8.6, s > 0 ? 15.9 : -23.9], LIME, M.STONE);
   }
   const a = [-25.2, 17.05, -10], b = [-25.2, 17.05, 10], c = [-17, 17.05, 10], d = [-17, 17.05, -10], p = [-21.1, 18.6, -6.5], q = [-21.1, 18.6, 6.5];
   D.quad(a, b, q, p, DOME); D.quad(c, d, p, q, DOME); D.quad(b, c, q, q, DOME); D.quad(d, a, p, p, DOME);
