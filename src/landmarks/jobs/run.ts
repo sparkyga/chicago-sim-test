@@ -84,7 +84,7 @@ export class Runner {
     if (!s) { this.stop(); return; }
     show(this.root, true);
     text(this.name, r.name);
-    show(this.time, s.time !== undefined); if (s.time !== undefined) text(this.time, s.limit ? `${clock(s.time)} / ${round(s.limit)}` : clock(s.time));
+    show(this.time, s.time !== undefined); if (s.time !== undefined) { const c = g.hud.touch ? round(Math.floor(s.time)) : clock(s.time); text(this.time, s.limit ? `${c} / ${round(s.limit)}` : c); }
     text(this.left, s.left);
     show(this.turn, s.turn !== undefined); if (s.turn !== undefined) this.turn.style.transform = `rotate(${s.turn.toFixed(2)}rad)`;
     show(this.hint, !!s.hint); text(this.hint, s.hint ?? ''); this.hint.classList.toggle('hot', !!s.hot);

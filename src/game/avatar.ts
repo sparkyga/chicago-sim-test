@@ -27,8 +27,6 @@ export class Avatar {
   private clock = 0;
   private now: Pose = stand();
   private hidden: 'none' | 'limbs' | 'all' = 'none';
-  /** Where the hands stay while the player walks around carrying something, or null. */
-  carrying: Pose['hands'] | null = null;
 
   constructor(look: Look) { this.dress(look); }
 
@@ -116,6 +114,8 @@ export class Avatar {
   /** Apply the current mode again after parts were added. */
   private reghost() { const m = this.hidden; this.hidden = 'none'; this.ghost(m); }
 
+  /** Where the hands stay while the player walks around carrying something, or null. */
+  carrying: Pose['hands'] | null = null;
   /** Move toward the pose for what the player is doing. */
   update(dt: number, gait: Gait, speed: number, extra: { pose?: Pose; vy?: number; turn?: number; look?: number; slope?: number } = {}) {
     this.clock += dt;
