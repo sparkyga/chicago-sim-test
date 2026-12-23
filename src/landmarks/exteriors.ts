@@ -117,7 +117,7 @@ export function exteriors(g: Game) {
   group(g, 'hideout', -1046, 679, 'chunk', W.hideout);
   group(g, 'cortland', -1185, 337, 'chunk', W.cortland);
   // Nothing parks or grows in these, and the benches up on the trail do not belong on the road below.
-  UNDER.forEach(([x, z], i) => { const h = i === 5 ? 14 : 5; g.world.clearing([[x - 15, z - h], [x - 15, z + h], [x + 15, z + h], [x + 15, z - h]]); });
+  UNDER.forEach(([x, z, drive], i) => { const h = drive !== undefined ? 9 : i === 5 ? 14 : 5; g.world.clearing([[x - 15, z - h], [x - 15, z + h], [x + 15, z + h], [x + 15, z - h]]); });
   group(g, 'trail606', -2235, 652, 220, W.trail606, endWalls(5), endWalls(6));
   group(g, 'trail1', -3096, 675, 160, endWalls(0));
   group(g, 'trail2', -2790, 665, 220, endWalls(1), endWalls(2), endWalls(3));
@@ -125,6 +125,9 @@ export function exteriors(g: Game) {
   group(g, 'trail4', -2033, 649, 210, endWalls(7), endWalls(8));
   group(g, 'trail5', -1830, 645, 210, endWalls(9), endWalls(10));
   group(g, 'trail6', -1628, 639, 210, endWalls(11), endWalls(12));
+  group(g, 'drive1', 1554, -680, 220, endWalls(13));
+  group(g, 'drive2', 966, -2275, 220, endWalls(14));
+  group(g, 'drive3', 1962, 781, 220, endWalls(15));
   group(g, 'walsh', -1564, 719, 130, W.walshSign);
   group(g, 'holstein', -2938, -84, 130, W.holsteinSign);
 
