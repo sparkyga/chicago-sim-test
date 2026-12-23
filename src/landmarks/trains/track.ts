@@ -5,12 +5,13 @@ import { C } from '../../world/classes';
 import { inRing } from '../../world/collision';
 import type { Chunk } from '../../world/world';
 import type { Line } from './line';
+import type { Station } from './station';
 
 /** Street lamps and signals that would stick up through the track. */
-const LAMPS: [number, number][] = [[-2463.6, 978.9], [-2127.5, 1269.5], [-2065.2, -3603.4], [-2062.9, -3501.4], [-2057.5, -3400.6], [-2048.3, -2792], [-1995.8, 1380.6], [-759.9, -2657.1], [-368.1, -3763.1], [-357.1, -2630.7], [-304.4, -3725.4], [-286.9, -2622.1], [-284.9, -2099.9], [-274.1, -2015.5], [-265, -1712.7], [-260.7, -1499.9], [-259.7, -1208.8], [-235.4, -187.4], [-220.7, 0.7], [-209.2, 686.9], [34.2, 929.7], [941.7, 1067.5], [1023, 1083], [1062.6, 1369.6], [1067.2, 1476.7], [-2350.3, 1066.3], [-2048.3, -3125.5], [-1772.1, -2634.1], [-557.7, -3838.9], [-557.3, -3816.9], [-261.6, -1412], [-244.3, -927.1], [-240.7, -606.8], [-240.3, -589.3], [-227.7, 201.9], [134.4, 944.8], [149.7, 944.4], [211.4, 999], [211.7, 1016], [1069.4, 1789.3], [1070, 1807.3], [-293.1, -2625.8], [-280.5, -2608.5]];
+const LAMPS: [number, number][] = [[-1785.4, -2627.2], [-2463.6, 978.9], [-2127.5, 1269.5], [-2065.2, -3603.4], [-2062.9, -3501.4], [-2057.5, -3400.6], [-2048.3, -2792], [-1995.8, 1380.6], [-759.9, -2657.1], [-368.1, -3763.1], [-357.1, -2630.7], [-304.4, -3725.4], [-286.9, -2622.1], [-284.9, -2099.9], [-274.1, -2015.5], [-265, -1712.7], [-260.7, -1499.9], [-259.7, -1208.8], [-235.4, -187.4], [-220.7, 0.7], [-209.2, 686.9], [34.2, 929.7], [941.7, 1067.5], [1023, 1083], [1062.6, 1369.6], [1067.2, 1476.7], [-2350.3, 1066.3], [-2048.3, -3125.5], [-1772.1, -2634.1], [-557.7, -3838.9], [-557.3, -3816.9], [-261.6, -1412], [-244.3, -927.1], [-240.7, -606.8], [-240.3, -589.3], [-227.7, 201.9], [134.4, 944.8], [149.7, 944.4], [211.4, 999], [211.7, 1016], [1069.4, 1789.3], [1070, 1807.3], [-293.1, -2625.8], [-280.5, -2608.5]];
 
 /** Buildings under or beside the track whose measured height includes the track: a point inside, and the height they may have. */
-const LOWER: [number, number, number][] = [[-301.7, -2570.1, 12.7], [-262.3, -2462.6, 12.1], [881.2, 1069, 9.0], [-217.6, 261.6, 8.8], [-289.8, -2198.1, 10.7], [-243.7, -762.5, 9.7], [-245.3, -582.8, 9.0], [-290.1, -2547.4, 12.7], [-275, -2488.5, 12.5], [-353.7, -3764, 8.1], [-217.3, 273.7, 8.3], [-217, 285.8, 7.6], [-230.5, 164.6, 9.0], [-2322.6, 1106.5, 9.6]];
+const LOWER: [number, number, number][] = [[-301.7, -2570.1, 12.7], [-262.3, -2462.6, 12.1], [881.2, 1069, 9.0], [-217.6, 261.6, 8.8], [-289.8, -2198.1, 10.7], [-243.7, -762.5, 9.7], [-245.3, -582.8, 9.0], [-290.1, -2547.4, 12.7], [-275, -2488.5, 12.5], [-353.7, -3764, 8.1], [-217.3, 273.7, 8.3], [-217, 285.8, 7.6], [-230.5, 164.6, 9.0], [-2322.6, 1106.5, 9.6], [-1090.6, -2640.8, 11.6], [-2315.3, 1095.8, 12.2]];
 
 /** Left out: houses taken down for the bypass north of Belmont, and every mapped station roof and station house, which are drawn by hand. */
 const GONE: [number, number][] = [
@@ -33,7 +34,7 @@ const PORCHES: [number, number][] = [
 const STAIRS: [number, number, number, number][] = [[-511, -2667, -495.5, -2660.3]];
 
 /** Clear the way for trains: lamps, trees and buildings that the map puts inside the track. */
-export function makeWay(g: Game, lines: Line[]) {
+export function makeWay(g: Game, lines: Line[], stations: Station[]) {
   const W = g.world, mat = groundMaterial();
   for (const [x, z] of LAMPS) W.clearing([[x - 0.6, z - 0.6], [x + 0.6, z - 0.6], [x + 0.6, z + 0.6], [x - 0.6, z + 0.6]], { trees: false, cars: false });
   for (const [a, b, c, d] of STAIRS) W.clearing([[a, b], [c, b], [c, d], [a, d]], { trees: false, furniture: false, cars: false, decks: true });
@@ -41,13 +42,13 @@ export function makeWay(g: Game, lines: Line[]) {
   for (const [x, z] of GONE) W.cut(x, z);
   for (const [x, z] of PORCHES) W.noPorch(x, z);
   for (const l of lines) if (l.moved.length) W.regrade(l.moved, 99);
-  const track = tracks(lines);
-  W.onChunk.push((c, on) => { if (on) { prune(g, c, track); patch(g, c, mat); } });
+  const near = room(tracks(lines), stations);
+  W.onChunk.push((c, on) => { if (on) { prune(g, c, near); patch(g, c, mat); } });
 }
 
-type Near = (x: number, z: number) => { d: number; y: number };
+type Track = (x: number, z: number) => { d: number; y: number };
 /** Distance to the closest track and its height, quickly, within about 12 m. */
-function tracks(lines: Line[]): Near {
+function tracks(lines: Line[]): Track {
   const CELL = 16, cells = new Map<number, number[]>(), key = (i: number, j: number) => (i + 512) * 1024 + j + 512, pts: number[] = [], p = { x: 0, y: 0, z: 0 };
   for (const l of lines) for (let s = 0; s <= l.length; s += 3) {
     l.at(s, p);
@@ -63,14 +64,30 @@ function tracks(lines: Line[]): Near {
   };
 }
 
+/** How wide a crown between two heights may be at a place, so that it stays clear of trains and platforms. */
+type Near = (x: number, z: number, low: number, high: number) => number;
+/** Crowns get this much wider than their radius in places. */
+const WIDE = 1.28;
+function room(track: Track, stations: Station[]): Near {
+  return (x, z, low, high) => {
+    const { d, y } = track(x, z);
+    let free = high < y - 1.4 || low > y + 3.8 ? 1e9 : d - 1.55;
+    for (const st of stations) if (Math.abs(x - st.plan.x) < 110 && Math.abs(z - st.plan.z) < 110) for (const p of st.plan.plats) {
+      const [u, v] = st.local(x, z), h = st.height(p, 0, 0);
+      if (Math.abs(v) > 24 || high < h - 1 || low > h + 4) continue;
+      for (let k = -5; k <= 5; k++) { const X = Math.max(p.from, Math.min(p.to, u + k)), [a, b] = st.span(p, X); free = Math.min(free, Math.hypot(u - X, Math.max(0, a - v, v - b)) - 0.1); }
+    }
+    return free / WIDE;
+  };
+}
+
 /** Trees beside the L are cut back so that crowns stay clear of the trains. Those right under it go. */
 function prune(g: Game, c: Chunk, near: Near) {
   const M = c.trees, dead: [number, number][] = [];
   for (let o = 0; o < M.length; o += 16) {
-    const x = c.x0 + M[o + 12], z = c.z0 + M[o + 14], r = Math.hypot(M[o], M[o + 2]), { d, y } = near(x, z);
-    if (d > r + 1.9 || M[o + 13] + M[o + 5] < y - 1.4 || M[o + 13] + M[o + 5] * 0.24 > y + 3.8) continue;
-    const room = d - 1.9;
-    if (room < 1.2) { for (const k of [0, 2, 5, 8, 10]) M[o + k] = 0; dead.push([x, z]); } else for (const k of [0, 2, 8, 10]) M[o + k] *= room / r;
+    const x = c.x0 + M[o + 12], z = c.z0 + M[o + 14], r = Math.hypot(M[o], M[o + 2]), free = near(x, z, M[o + 13] + M[o + 5] * 0.24, M[o + 13] + M[o + 5] * 1.06);
+    if (free > r) continue;
+    if (free < 1.2) { for (const k of [0, 2, 5, 8, 10]) M[o + k] = 0; dead.push([x, z]); } else for (const k of [0, 2, 8, 10]) M[o + k] *= free / r;
   }
   if (!dead.length) return;
   const gone = c.solids.posts.filter((p) => dead.some(([x, z]) => Math.abs(p.x - x) < 0.02 && Math.abs(p.z - z) < 0.02));
