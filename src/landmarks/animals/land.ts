@@ -3,6 +3,7 @@ import { U } from '../../render/materials';
 import { P } from '../../world/build/props';
 import { C, isWater } from '../../world/classes';
 import { inRing, topAt, type Prism } from '../../world/collision';
+import { STYLE } from '../../world/palette';
 import type { Chunk } from '../../world/world';
 import type { StreetLife } from '../street/life';
 import { Carts } from './carts';
@@ -24,6 +25,12 @@ interface Fence { ring: Float32Array; box: [number, number, number, number] }
 const fence = (r: readonly (readonly [number, number])[]): Fence => { const X = r.map((q) => q[0]), Z = r.map((q) => q[1]); return { ring: new Float32Array(r.flat()), box: [Math.min(...X) - 1, Math.max(...X) + 1, Math.min(...Z) - 1, Math.max(...Z) + 1] }; };
 /** Where no animal of the city goes: the enclosures of the zoo, which have their own, and the ballpark, which has a game on. */
 const SHUT: Fence[] = [...Object.values(PENS).map((p) => fence(p.ring)), fence([...Array.from({ length: FRAMES + 1 }, (_, k) => at(k, S_WALL + 1)), [-365, -3064], [-365, -3223], [-545.5, -3223]])];
+
+/** How far the walls of flat roofs rise above the roof as they are drawn: the same numbers as in world/build/facades.ts. */
+const PARAPET: Record<number, number> = {
+  [STYLE.BRICK]: 0.5, [STYLE.GREYSTONE]: 0.55, [STYLE.COURTYARD]: 0.55, [STYLE.STORE]: 0.7, [STYLE.MODERN]: 0.45, [STYLE.INDUSTRIAL]: 0.5,
+  [STYLE.BIGBOX]: 0.6, [STYLE.CIVIC]: 0.6, [STYLE.TOWER_OLD]: 1, [STYLE.TOWER_CONCRETE]: 1, [STYLE.TOWER_GLASS]: 1, [STYLE.DECK]: 1, [STYLE.CHURCH]: 0.3,
+};
 
 export const SOFT = new Set<number>([C.LAWN, C.GRASS, C.MEADOW, C.PITCH, C.FLOWERS]), HARD = new Set<number>([C.SIDEWALK, C.PLAZA, C.PATH, C.PAVED, C.ALLEY]);
 
@@ -169,7 +176,7 @@ export class Land {
     return out;
   }
 
-  /** Edges of flat roofs that look down on a point: places in a row, `gap` apart, facing out. */
+  /** Tops of the walls of flat roofs that look down on a point: places in a row, `gap` apart, facing out. */
   ledge(x: number, z: number, r: number, n: number, gap: number, rnd: () => number): Spot[] {
     const W = this.g.world, y0 = W.surface(x, z).y, best: { d: number; s: Spot[] }[] = [];
     for (const p of W.collision.near(x, z, r, [])) {
@@ -188,8 +195,9 @@ export class Land {
         if (!topped(p, mx - nx * 0.3, mz - nz * 0.3) || W.collision.blocked(mx + nx * 0.6, mz + nz * 0.6, p.z1 - 0.5, p.z1 + 0.5) || (x - mx) * nx + (z - mz) * nz < 0) continue;
         const s: Spot[] = [], yaw = Math.atan2(-nx, -nz);
         for (let k = 0, t = Math.min(Math.max(0.4, t0 - (n * gap) / 2), Math.max(0.4, l - 0.4 - n * gap)); k < n && t < l - 0.3; k++, t += gap * (0.75 + 0.7 * rnd())) {
-          const px = ax + ux * t - nx * 0.14, pz = az + uz * t - nz * 0.14, f = W.floor(px, pz, p.z1 + 0.4);
-          if (Math.abs(f.y - p.z1) < 0.06 && !W.collision.blocked(px, pz, p.z1 + 0.05, p.z1 + 0.3) && this.wild(px, pz)) s.push({ x: px, y: p.z1, z: pz, yaw });
+          // On the top of the wall, not on the roof behind it.
+          const px = ax + ux * t + nx * 0.05, pz = az + uz * t + nz * 0.05, top = p.z1 + (PARAPET[p.style] ?? 0) + 0.03;
+          if (Math.abs(W.floor(px - nx * 0.3, pz - nz * 0.3, p.z1 + 0.4).y - p.z1) < 0.06 && !W.collision.blocked(px, pz, top + 0.02, top + 0.3) && !W.collision.blocked(px + nx * 0.6, pz + nz * 0.6, top - 1, top + 0.5) && this.wild(px, pz)) s.push({ x: px, y: top, z: pz, yaw });
         }
         if (s.length > 2) best.push({ d, s });
       }

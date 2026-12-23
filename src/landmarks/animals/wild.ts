@@ -1,4 +1,4 @@
-import { Band, nerve, run_over, type Draw, type Scene } from './band';
+import { Band, nerve, run_over, trouble, type Draw, type Scene } from './band';
 import type { Cart } from './carts';
 import { FRAMES, LOOKS, type KindId } from './kinds';
 import { HARD, SOFT, type Land, type Spot, type Tree } from './land';
@@ -87,15 +87,15 @@ export class Squirrel extends Loner {
   }
   private bolting = false;
 
+  /** The best tree to run to: big enough, not towards (x, z), and with room to go round the trunk. */
   private nearest(land: Land, r: number, x?: number, z?: number) {
-    const { c } = this;
-    let best: Tree | null = null, bs = 1e9;
+    const { c } = this, K = land.g.world.collision, l: [number, Tree][] = [];
     for (const t of land.trees(c.x, c.z, r)) {
       if (t.h < 6 || girth(t, t.y + 1) < 0.09) continue;
-      const d = Math.hypot(t.x - c.x, t.z - c.z), toward = x === undefined ? 0 : ((t.x - c.x) * (x - c.x) + (t.z - c.z) * (z! - c.z)) / (d * Math.hypot(x - c.x, z! - c.z) || 1), score = d * (1 + Math.max(0, toward) * 2.5);
-      if (score < bs) { bs = score; best = t; }
+      const d = Math.hypot(t.x - c.x, t.z - c.z), toward = x === undefined ? 0 : ((t.x - c.x) * (x - c.x) + (t.z - c.z) * (z! - c.z)) / (d * Math.hypot(x - c.x, z! - c.z) || 1);
+      l.push([d * (1 + Math.max(0, toward) * 2.5), t]);
     }
-    return best;
+    return l.sort((a, b) => a[0] - b[0]).find(([, t]) => { const e = girth(t, t.y) + 0.35; for (let i = 0; i < 6; i++) if (K.blocked(t.x + Math.cos(i * 1.047) * e, t.z + Math.sin(i * 1.047) * e, t.y + 0.3, t.y + 3)) return false; return true; })?.[1] ?? null;
   }
   /** Foot of the trunk, on the side it comes from, a little round the corner from the player. */
   private foot(s: Scene, t: Tree): Spot { const { c } = this, a0 = Math.atan2(c.z - t.z, c.x - t.x), a = a0 + clamp(turnBy(a0, Math.atan2(t.z - s.z, t.x - s.x)), -0.9, 0.9), r = girth(t, t.y) + 0.16; return { x: t.x + Math.cos(a) * r, y: t.y, z: t.z + Math.sin(a) * r }; }
@@ -104,7 +104,7 @@ export class Squirrel extends Loner {
     this.tree = this.nearest(s.land, 16, s.x, s.z);
     this.pause = 0;
     if (this.tree) { const f = this.foot(s, this.tree), d = Math.hypot(this.tree.x - c.x, this.tree.z - c.z); this.goal = d < 1 ? { x: c.x, y: c.y, z: c.z } : f; this.bolting = true; return; }
-    this.goal = this.spot(s.land, 6, 13, GROUND, 0.12, s.x, s.z); this.bolting = !!this.goal;
+    this.goal = this.spot(s.land, 6, 13, GROUND, 0.12, ...trouble(s, c.x, c.z)); this.bolting = !!this.goal;
   }
   private mount() {
     const { c } = this, t = this.tree!;
@@ -164,7 +164,7 @@ export class Rabbit extends Loner {
   }
   /** Zigzag, three times out of reach. */
   private off(s: Scene) {
-    const { c } = this, a = Math.atan2(c.z - s.z, c.x - s.x), P: Spot[] = [];
+    const { c } = this, [fx, fz] = trouble(s, c.x, c.z), a = Math.atan2(c.z - fz, c.x - fx), P: Spot[] = [];
     let x = c.x, z = c.z;
     for (let i = 0, side = Math.random() < 0.5 ? 1 : -1; i < 4; i++, side = -side) for (let k = 0; k < 8; k++) {
       const q = a + side * 0.55 + (Math.random() - 0.5) * (0.3 + k * 0.4), l = 4 + Math.random() * 3.5, px = x + Math.cos(q) * l, pz = z + Math.sin(q) * l;

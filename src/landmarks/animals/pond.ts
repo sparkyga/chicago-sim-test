@@ -1,4 +1,4 @@
-import { Band, dodge, launch, member, nerve, potter, run_over, scatter, settle, type Draw, type Habits, type Member, type Scene } from './band';
+import { Band, dodge, launch, member, nerve, potter, run_over, scatter, settle, trouble, type Draw, type Habits, type Member, type Scene } from './band';
 import { circuit, flutter, spread } from './flight';
 import { BUILDS, LOOKS } from './kinds';
 import { SOFT, type Land, type Spot } from './land';
@@ -29,7 +29,7 @@ export class Geese extends Band {
     const { all, habits: h } = this, { dt, land } = s;
     this.shine(s); this.middle();
     if (this.leaving && all.every((m) => land.unseen(m.bird.x, m.bird.y, m.bird.z, 0.8))) { this.gone = true; return; }
-    const close = Math.hypot(s.x - this.x, s.z - this.z) < 30 + s.v && Math.abs(s.y - this.y) < 4;
+    const close = Math.hypot(s.x - this.x, s.z - this.z) < 30 + s.v * 1.5 && Math.abs(s.y - this.y) < 4;
     if ((this.shift -= dt) < 0) { this.shift = 9 + Math.random() * 14; this.guard = Math.floor(Math.random() * all.length); }
     this.wander(s, close);
     // Whoever is nearest deals with the visitor.
@@ -38,11 +38,13 @@ export class Geese extends Band {
     this.bored = Math.max(0, this.bored - dt);
     if (this.foe && (nd > 5.2 || this.anger < 0 || s.rides)) { if (this.anger < 0) this.bored = 7; this.foe.bird.act = 'stand'; this.foe.left = 1; this.foe = null; }
     if (!this.foe && near && nd < 3.4 && !this.bored && !s.rides) { this.foe = near; this.anger = 7; this.stride = 0.9; near.goal = null; s.voices.hiss(near.bird.x, near.bird.z); if (all.length > 1) s.voices.honk(this.x, this.z); }
+    // People on the paths get out of nobody's way either, so somebody has to.
+    if (!this.wet) for (const f of s.folk) { const ex = f.p.x - this.x, ez = f.p.z - this.z; if (ex * ex + ez * ez < 120) for (const m of all) if (!m.trip && !m.haste && Math.hypot(f.p.x - m.bird.x, f.p.z - m.bird.z) < 1.3) dodge(m, f.p.x, f.p.z, h); }
     all.forEach((m, i) => {
       const b = m.bird, dx = s.x - b.x, dz = s.z - b.z, d = Math.hypot(dx, dz);
       if (m.trip) { m.trip.step(b, dt, 0); if (m.trip.done) { m.trip = null; b.afloat = this.wet; b.act = 'alert'; m.left = 2; this.floor.set(m, m.at.y); if (this.wet) { s.splash(b.x, m.at.y, b.z, 0.5); s.voices.splash(b.x, b.z); } } return; }
-      const car = s.rides && close && d < 2.6 + s.r + s.v * 0.75 && (s.v > 2 || d < 1.2 + s.r), hit = run_over(s, b.x, b.y, b.z);
-      if (car || hit) { this.aside(m, s, hit ? hit.x : s.x, hit ? hit.z : s.z); if (m.trip) return; }
+      const car = s.rides && close && d < 2.6 + s.r + s.v * 1.1 && (s.v > 2 || d < 1.2 + s.r) && dx * s.vx + dz * s.vz < 1, hit = run_over(s, b.x, b.y, b.z);
+      if (car || hit) { const [x, z] = hit ? [hit.x, hit.z] : trouble(s, b.x, b.z); this.aside(m, s, x, z); if (m.trip) return; }
       if (m === this.foe) {
         // Neck out, a hiss, one step at a time.
         this.anger -= d < 1.7 ? dt * 0.5 : dt;

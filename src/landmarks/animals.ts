@@ -213,7 +213,7 @@ export class Fauna implements Draw {
     fowl.end(); beasts.end(); shades.end();
   }
   private size(kind: KindId, x: number, y: number, z: number, tall: number): [number, boolean, number] {
-    const c = this.g.stage.camera.position, d = Math.hypot(x - c.x, y - c.y, z - c.z), P = this.g.player, r = REACH[kind]! * (this.few ? 0.66 : 1), k = clamp((r * 1.12 - Math.hypot(x - P.x, z - P.z)) / (r * 0.14), 0, 1);
+    const c = this.g.stage.camera.position, d = Math.hypot(x - c.x, y - c.y, z - c.z), P = this.g.player, r = REACH[kind]! * (this.few ? 0.66 : 1), k = clamp((r * 1.12 - Math.hypot(x - P.x, y - P.y, z - P.z)) / (r * 0.14), 0, 1);
     return [k, d < clamp(tall * 52, 5.5, 30) * this.zoom, d];
   }
   bird(b: Bird, kind: KindId, ground: number, sun: number) {

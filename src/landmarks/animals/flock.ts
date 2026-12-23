@@ -1,4 +1,4 @@
-import { Band, dodge, launch, member, nerve, potter, run_over, scatter, settle, type Draw, type Habits, type Member, type Scene } from './band';
+import { Band, dodge, launch, member, nerve, potter, run_over, scatter, settle, trouble, type Draw, type Habits, type Member, type Scene } from './band';
 import { circuit, depart, flutter, Route, spread, steps, Trip, type V3 } from './flight';
 import { BUILDS, LOOKS } from './kinds';
 import { HARD, SOFT, type Land, type Spot } from './land';
@@ -55,7 +55,7 @@ export class Flock extends Band {
     if (d < 70) this.scout(s);
     if (near) {
       const lim = nerve(s, w.brave);
-      for (const m of all) { const b = m.bird, q = Math.hypot(s.x - b.x, s.y - b.y > 2.5 ? s.y - b.y - 1 : 0, s.z - b.z); if (q < lim) { this.burst(s, s.x, s.z); return; } if (!this.perched && !m.haste && q < lim * 1.75 && s.v > 0.5) dodge(m, s.x, s.z, h); }
+      for (const m of all) { const b = m.bird, q = Math.hypot(s.x - b.x, s.y - b.y > 2.5 ? s.y - b.y - 1 : 0, s.z - b.z); if (q < lim) { this.burst(s, ...trouble(s, this.x, this.z)); return; } if (!this.perched && !m.haste && q < lim * 1.75 && s.v > 0.5) dodge(m, ...trouble(s, b.x, b.z), h); }
       // Somebody who stands still for a while might have a sandwich.
       if (!this.perched && !this.lured && s.still > 5 && d < 8) { this.lured = true; h.spots.push(...land.patch(s.x, s.z, 2.4, 7, 0.42, w.on, Math.random).filter((q) => Math.hypot(q.x - s.x, q.z - s.z) > 0.95)); }
     }
@@ -65,7 +65,7 @@ export class Flock extends Band {
     const mind = near && d < 9 ? heading(dx, dz) : null;
     for (const m of all) {
       const b = m.bird;
-      if (this.perched) { b.pace = 0; if ((m.left -= dt) < 0) { const r = Math.random(); b.act = s.night ? 'sleep' : r < 0.2 ? 'preen' : r < 0.3 ? 'alert' : 'stand'; m.left = 3 + Math.random() * 7; } b.turn(m.at.yaw!, 3, dt); b.ground(dt, mind); b.put(b.x, m.at.y - b.low, b.z); } else { potter(m, s, h); b.ground(dt, b.act === 'stand' && !b.pace ? mind : null); this.floor.set(m, settle(b, land, this.floor.get(m) ?? m.at.y, dt)); }
+      if (this.perched) { b.pace = 0; if ((m.left -= dt) < 0) { const r = Math.random(); b.act = s.night ? 'sleep' : r < 0.2 ? 'preen' : r < 0.35 ? 'alert' : r < 0.5 ? 'stand' : 'sit'; m.left = 3 + Math.random() * 7; } b.turn(m.at.yaw!, 3, dt); b.ground(dt, mind); b.put(b.x, m.at.y - b.low, b.z); } else { potter(m, s, h); b.ground(dt, b.act === 'stand' && !b.pace ? mind : null); this.floor.set(m, settle(b, land, this.floor.get(m) ?? m.at.y, dt)); }
     }
   }
 
@@ -99,7 +99,7 @@ export class Flock extends Band {
     for (const rounds of w.rounds ? [true, false] : [false]) for (const { q } of l) {
       const R = rounds ? circuit(s.land, a, q.to, { speed: k.fly, away: off, loops: 0.4 + Math.random() * 0.8, round: 13, wide: 1.7, rnd: Math.random, down: q.down }) : flutter(s.land, a, q.to, k.fly * 0.8, w.rounds ? 1.4 : 0.6);
       if (!R) continue;
-      launch(s.land, all, R, q.spots.slice(0, n), spread(n, w.rounds ? 1.7 : 0.6, Math.random), fx, fz, 0.05);
+      launch(s.land, all, R, q.spots.slice(0, n), spread(n, w.rounds ? 1.7 : 0.6, Math.random), fx, fz, s.v > 5 ? 0.01 : 0.05);
       this.habits.spots = q.spots; this.perched = q.ledge; this.safe = [];
       return;
     }

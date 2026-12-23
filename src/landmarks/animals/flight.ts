@@ -9,7 +9,7 @@ export class Route {
   readonly p: Float32Array; readonly t: Float32Array;
 
   /** A smooth curve through the points. Slow at both ends unless it leads out of sight. */
-  constructor(pts: V3[], speed: number, readonly lands: boolean, start = 0.35) {
+  constructor(pts: V3[], speed: number, readonly lands: boolean, start = 0.42) {
     const p: number[] = [], K = pts.length;
     for (let i = 0; i + 1 < K; i++) {
       const [a, b, c, d] = [pts[Math.max(0, i - 1)], pts[i], pts[i + 1], pts[Math.min(K - 1, i + 2)]], n = Math.max(2, Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1], c[2] - b[2]) / 1.1));
@@ -30,7 +30,7 @@ export class Route {
   open(land: Land, r: number, wide: number, leaf = 0.3) {
     const { p, n, t, time } = this;
     // Every eighth point first, then those between: whatever is in the way is found soon.
-    for (const k of [2, 6, 4, 8, 3, 7, 5, 9]) for (let i = k; i < n - 2; i += 8) if (!land.sky(p[i * 3], p[i * 3 + 1], p[i * 3 + 2], r + wide * (0.5 * smooth(0, 1.5, t[i]) + 0.5 * smooth(1.5, 3, t[i])) * (this.lands ? 0.5 * smooth(0, 1.7, time - t[i]) + 0.5 * smooth(1.7, 3.2, time - t[i]) : 1), leaf)) return false;
+    for (const k of wide || r < 0.7 ? [2, 6, 4, 8, 3, 7, 5, 9] : [2, 6, 4, 8]) for (let i = k; i < n - 2; i += 8) if (!land.sky(p[i * 3], p[i * 3 + 1], p[i * 3 + 2], r + wide * (0.5 * smooth(0, 1.5, t[i]) + 0.5 * smooth(1.5, 3, t[i])) * (this.lands ? 0.5 * smooth(0, 1.7, time - t[i]) + 0.5 * smooth(1.7, 3.2, time - t[i]) : 1), leaf)) return false;
     return true;
   }
 

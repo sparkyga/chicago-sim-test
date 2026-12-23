@@ -74,7 +74,7 @@ export const RULES: Rule[] = [
         const sx = px + Math.cos(q.a) * (q.d + 46), sz = pz + Math.sin(q.a) * (q.d + 46), birds = Math.round((k === C.SAND ? 4 + 5 * d() : 2 + 3 * d()) * more);
         if (!LAKE.has(l.cls(sx, sz)) || W.open(px + Math.cos(q.a) * (q.d + 14), pz + Math.sin(q.a) * (q.d + 14)) < 0.08) continue;
         const s = l.patch(px, pz, k === C.SAND ? 11 : 6, birds + 8, 0.9, new Set([k, C.SAND, C.PIER, C.ROCK, C.PLAZA]), d);
-        if (s.length >= birds) return [new Gulls(l, s, l.lamps(px, pz, 48), { x: sx, z: sz }, birds, d)];
+        if (s.length >= birds) return [new Gulls(l, s, l.lamps(px, pz, 75).sort(() => d() - 0.5).slice(0, 7), { x: sx, z: sz }, birds, d)];
       }
       return [];
     },

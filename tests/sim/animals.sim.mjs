@@ -107,7 +107,7 @@ await go(-1430, 1816, NOON);
       s.input.set('KeyW', true); s.run(1.5, () => { s.face(f.x, f.z); if (Math.hypot(P.x - f.x, P.z - f.z) < 0.35) through = true; }); s.input.set('KeyW', false);
     }
   }
-  t.ok(ok && close < start && close < 1.8 && !through, `a goose hisses, comes from ${start.toFixed(1)} to ${close.toFixed(1)} m, ignores a clap and stands its ground`);
+  t.ok(ok && start - close > 0.7 && !through, `a goose hisses, comes from ${start.toFixed(1)} to ${close.toFixed(1)} m, ignores a clap and stands its ground`);
 }
 
 // ------------------------------------------------------ squirrel and rabbit --

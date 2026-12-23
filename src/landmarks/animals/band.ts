@@ -60,7 +60,14 @@ export const member = (bird: Bird, at: Spot): Member => { bird.put(at.x, at.y, a
 
 /** How close somebody may come before birds of a certain nerve take off, in metres. */
 export function nerve(s: Scene, brave: number) {
-  return (s.rides ? 3.2 + s.r + s.v * 0.5 : s.v > 5.5 ? 5.4 : s.v > 1.2 ? 2.7 : s.still > 8 ? 0.6 : s.still > 3 ? 1.1 : 1.8) * brave;
+  return (s.rides ? 3.2 + s.r + s.v * 0.9 : s.v > 5.5 ? 5.4 : s.v > 1.2 ? 2.7 : s.still > 8 ? 0.6 : s.still > 3 ? 1.1 : 1.8) * brave;
+}
+/** Where the trouble comes from, as seen from (x, z). With somebody fast that is the line they are on, so that one leaves it sideways. */
+export function trouble(s: Scene, x: number, z: number): [number, number] {
+  const ux = s.vx / (s.v || 1), uz = s.vz / (s.v || 1), f = (x - s.x) * ux + (z - s.z) * uz;
+  if (s.v < 4 || f < 0) return [s.x, s.z];
+  const px = s.x + ux * f, pz = s.z + uz * f, k = Math.hypot(x - px, z - pz) < 0.3 ? 0.4 : 0;
+  return [px + uz * k, pz - ux * k];
 }
 /** Is a car about to be here? */
 export function run_over(s: Scene, x: number, y: number, z: number) {
@@ -125,7 +132,7 @@ export function settle(b: Bird, land: Land, y: number, dt: number) { const g = b
 
 /** Take off together. Those closest to the trouble go first. */
 export function launch(land: Land, list: Member[], route: Route, to: (Spot | null)[], offs: [number, number, number][], fromX: number, fromZ: number, quick: number) {
-  list.forEach((m, i) => { const b = m.bird, d = Math.hypot(b.x - fromX, b.z - fromZ), at = { x: b.x, y: b.y, z: b.z }; m.goal = null; b.pace = 0; m.trip = new Trip(route, Math.min(1.1, d * quick) + Math.random() * 0.16, offs[i], at, to[i], b).thread(land); if (to[i]) m.at = to[i]!; });
+  list.forEach((m, i) => { const b = m.bird, d = Math.hypot(b.x - fromX, b.z - fromZ), at = { x: b.x, y: b.y, z: b.z }; m.goal = null; b.pace = 0; m.trip = new Trip(route, Math.min(1.1, d * quick) + Math.random() * 0.12, offs[i], at, to[i], b).thread(land); if (to[i]) m.at = to[i]!; });
 }
 /** Each for itself: a short flight to somewhere else, for when there is no way out for all of them together. Gives how many got away. */
 export function scatter(land: Land, list: Member[], x: number, z: number, near: number, far: number, speed: number, ok: (x: number, z: number) => boolean) {
