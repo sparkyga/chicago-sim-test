@@ -67,7 +67,7 @@ export class Kit {
       const [px, pz] = pts[Math.max(0, i - 1)], [qx, qz] = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(qx - px, qz - pz) || 1, u = (qx - px) / l, v = (qz - pz) / l;
       let h = -Infinity;
       for (let d = 2; d <= 9; d += 1) { const t = d / 9, up = t < 0.33 ? 1.09 : 6.6 * t - 10 * t * t; for (const s of [-1, 1]) for (const k of [-0.6, 0, 0.6]) h = Math.max(h, this.y(x + (u * k - v * s * 0.8) * d, z + (v * k + u * s * 0.8) * d) + up); }
-      return h + 0.5; // feet pass over an edge a quarter of a metre higher while in the air
+      return h + 0.9; // feet pass over an edge a quarter of a metre higher while in the air, and the bank is only sampled here and there
     });
     // Down a bank the top comes down more gently than the ground.
     if (o.style !== 'wood') for (const w of [1, -1]) for (let i = w > 0 ? 1 : pts.length - 2; i >= 0 && i < pts.length; i += w) { const j = i - w, l = Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]); T[i] = Math.max(T[i], Y[j] + T[j] - 0.4 * l - Y[i]); }

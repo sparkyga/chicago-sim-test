@@ -75,6 +75,8 @@ export function forest(z: Zone) {
   k.hold([[1291.5, -223.5], [1294.2, -226.6], [1293.7, -227]], 7, 11.6); // over the low eaves between the two fences
   // Beside them the hill reaches up to the eaves. From there one could walk from roof to roof all around the yard and jump in.
   k.hold([[1297.6, -224.2], [1294.2, -227.4]], 7, 12).hold([[1296.7, -230.6], [1298.7, -229.1], [1300.7, -227.5]], 9, 12);
+  // In the west the yard ends at a building, and from the mound north of it one can leap onto its roof.
+  k.hold([[1285.5, -242.2], [1284.9, -262.9], [1288.5, -263], [1288.2, -272.5], [1288.2, -273.6]], 8, 11);
   k.fence([[1293.7, -227], [1296.7, -230.6], [1300.7, -227.5]], { style: 'mesh', h: 3.2 }); k.fence([[1311.9, -239.6], [1305.8, -246.2]], { style: 'glass', h: 2.6 }); k.fence([[1305.4, -263.3], [1303.4, -264.4]], { style: 'mesh', h: 3.2 });
   k.shelter(HOUSES.macaqueE as P2[], { h: 3, glass: [0] }); k.shelter(HOUSES.macaqueS as P2[], { h: 3, glass: [3] });
   const spring: P2[] = [[1297.6, -255.8], [1299.8, -256.6], [1302, -255.4], [1302.4, -253.2], [1301, -251.4], [1298.6, -251.2], [1297, -253]], at = k.crest(spring) + 0.06;

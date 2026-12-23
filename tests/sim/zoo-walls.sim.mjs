@@ -159,14 +159,15 @@ await visit(1294, -190);
 const SEALS = [[1282.8, -171.6], [1286, -170.2], [1283.7, -160.7], [1289.4, -155.6], [1296.8, -154.5], [1303.5, -158], [1304.6, -161.5], [1304.4, -166], [1304.4, -172], [1303.5, -176.5], [1300.7, -178.5], [1295.5, -180.1], [1288.6, -178.6], [1284.8, -175.2]];
 const rings = [...Object.keys(LET_OUT), 'swan', 'flamingo'].map((id) => [id, new Float32Array(PENS[id].ring.flat())]).concat([['seals', new Float32Array(SEALS.flat())]]), where = () => rings.find(([, r]) => inRing(r, P.x, P.z))?.[0];
 { // Leaps at full speed from roofs and banks, and a low roof that pushed people out through the wall: where one starts, and where to.
-  const got = [], tries = [['seals', 1306.9, -163, 9.6, 1300, -163.4], ['seals', 1309.1, -172, 10, 1300, -178], ['polar', 1340, -440.6, 5.4, 1339, -446], ['polar', 1344.2, -441, 5.4, 1345.6, -444], ['gorilla', 1447.4, -5.9, 6.9, 1453.3, -11.7], ['gorilla', 1444.9, -8.9, 6.4, 1450.2, -14.2], ['macaque', 1296, -226.2, 7.4, 1294.5, -224.6]];
+  const got = [], tries = [['seals', 1306.9, -163, 9.6, 1300, -163.4], ['seals', 1309.1, -172, 10, 1300, -178], ['polar', 1340, -440.6, 5.4, 1339, -446], ['polar', 1344.2, -441, 5.4, 1345.6, -444], ['gorilla', 1447.4, -5.9, 6.9, 1453.3, -11.7], ['gorilla', 1444.9, -8.9, 6.4, 1450.2, -14.2], ['macaque', 1296, -226.2, 7.4, 1294.5, -224.6], ['macaque', 1283.5, -243, 9, 1290.5, -243], ['wolf', 1212, -119, 8, 1212, -126], ['bear', 1212, -98, 8, 1212, -91]];
   for (const [id, x, z, y, tx, tz] of tries) for (const speed of [9, 5]) {
     await visit(x, z, 0, y);
+    const low = W.floor(P.x, P.z, P.y + 0.1).kind !== 'roof';
     s.face(tx, tz);
     P.vx = -Math.sin(P.yaw) * speed; P.vz = -Math.cos(P.yaw) * speed;
     s.hold(speed > 5 ? ['KeyW', 'ShiftLeft', 'Space'] : ['KeyW', 'Space'], 1.1);
     // From the eaves beside the macaques one could walk over all the roofs around them.
-    const out = where() ? `in with the ${where()}` : id === 'macaque' && W.floor(P.x, P.z, P.y + 0.1).kind === 'roof' ? 'onto the roofs around them' : id === 'polar' && P.z < -443.1 ? 'through the wall of the shelter' : null;
+    const out = where() ? `in with the ${where()}` : id === 'macaque' && low && W.floor(P.x, P.z, P.y + 0.1).kind === 'roof' ? 'onto the roofs around them' : id === 'polar' && P.z < -443.1 ? 'through the wall of the shelter' : null;
     if (out) { got.push(`${id} from ${x}, ${z} ${out} at ${at()}`); break; }
   }
   t.ok(!got.length, `none of ${tries.length} leaps from banks and roofs ends in an enclosure${list(got)}`);
