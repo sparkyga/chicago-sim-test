@@ -1,4 +1,5 @@
 import { M } from '../../game/art';
+import type { Way } from './art';
 import * as Z from './beasts';
 import type { Kit } from './kit';
 import type { P2 } from './life';
@@ -35,6 +36,21 @@ export function gate(k: Kit, x: number, z: number, nx: number, nz: number, half:
   for (const v of [-h / 2, h / 2]) S.beam(e(-w / 2 - 0.05, v), e(w / 2 + 0.05, v), 0.11, IRON); for (const u of [-w / 2, w / 2]) S.beam(e(u, -h / 2), e(u, h / 2), 0.11, IRON);
   for (const u of [-w * 0.3, w * 0.3]) { const t = (u / (half + 0.1) + 1) / 2, p = at(u); S.beam(e(u, h / 2), k.p(p[0], top - 0.55 + 4 * t * (1 - t), p[1]), 0.05, IRON); }
   return at;
+}
+
+/** Finger post: for every arm a place and a point on the path that leads there. The arms are above everyone's head. */
+export function fingers(k: Kit, x: number, z: number, arms: [Way, number, number][]) {
+  const S = k.S, y = k.y(x, z), H = 2.2 + arms.length * 0.27, X = x - k.x0, Z = z - k.z0, green = 0x1f3d33, w = 1.3, b = 0.105, t = 0.024, i0 = 0.05, e = i0 + w, tip = e + 0.14;
+  S.cyl(X, Z, y - 0.3, y + H, 0.055, 0.05, 8, IRON); S.cyl(X, Z, y - 0.3, y + 0.35, 0.1, 0.085, 8, IRON); S.ball(X, y + H + 0.06, Z, 0.085, 0.1, 0.085, 8, CAP, M.STONE);
+  arms.forEach(([name, tx, tz], i) => {
+    const l = Math.hypot(tx - x, tz - z), d: P2 = [(tx - x) / l, (tz - z) / l], n: P2 = [d[1], -d[0]], Y = y + H - 0.15 - i * 0.27, p = (u: number, v: number, s: number) => k.p(x + d[0] * u + n[0] * s * t, Y + v, z + d[1] * u + n[1] * s * t);
+    S.quad(p(e, -b, 1), p(i0, -b, 1), p(i0, 0, 1), p(tip, 0, 1), green); S.quad(p(tip, 0, 1), p(i0, 0, 1), p(i0, b, 1), p(e, b, 1), green);
+    S.quad(p(i0, -b, -1), p(e, -b, -1), p(tip, 0, -1), p(i0, 0, -1), green); S.quad(p(i0, 0, -1), p(tip, 0, -1), p(e, b, -1), p(i0, b, -1), green);
+    S.quad(p(i0, b, -1), p(e, b, -1), p(e, b, 1), p(i0, b, 1), green); S.quad(p(e, b, -1), p(tip, 0, -1), p(tip, 0, 1), p(e, b, 1), green);
+    S.quad(p(tip, 0, -1), p(e, -b, -1), p(e, -b, 1), p(tip, 0, 1), green); S.quad(p(e, -b, -1), p(i0, -b, -1), p(i0, -b, 1), p(e, -b, 1), green);
+    for (const s of [1, -1]) { const u = i0 + w / 2 + 0.02, o = (t + 0.004) * s; k.letters(x + d[0] * u + n[0] * o, Y, z + d[1] * u + n[1] * o, n[0] * s, n[1] * s, 1.26, `to-${name}`, false); }
+  });
+  k.B.post(X, Z, 0.09, y - 0.5, y + 2.2);
 }
 
 /** The way in from the east: the name on the edge of the canopy, and a lion in bronze in front of it. */

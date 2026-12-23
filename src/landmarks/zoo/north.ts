@@ -1,4 +1,5 @@
 import { M } from '../../game/art';
+import { fingers } from './gates';
 import type { P2 } from './life';
 import { HOUSES, LET_OUT, PENS, WATER } from './pens';
 import type { Zone } from './zones';
@@ -11,6 +12,7 @@ const part = (r: P2[], a: number, b: number) => r.slice(a, b + 1);
 export function africa(z: Zone) {
   const k = z.kit;
 
+  fingers(k, 1371.5, -322, [['giraffes', 1361.8, -333.8], ['penguins', 1383.3, -343.2], ['polar', 1383.3, -343.2], ['macaques', 1361.4, -290.9], ['lions', 1361.4, -290.9]]);
   // Rhino yard: open lawn with a mud wallow.
   const rl = PENS.rhino.fence as P2[][], rhino = z.yard('rhino');
   k.fence(rl[0], { style: 'wood', h: 1.5, color: 0x6b5a48 });

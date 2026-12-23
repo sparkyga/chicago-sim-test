@@ -19,6 +19,10 @@ const SLOTS: Record<string, [number, number, number, number]> = {};
 KIND_IDS.forEach((id, i) => { SLOTS[id] = [(i % 6) * 341 + 2, Math.floor(i / 6) * 170 + 2, 337, 166]; });
 const LONG: [string, string, string, string][] = [['zoo', 'LINCOLN PARK ZOO', '#f5efe0', '#1f3d33'], ['farm', 'FARM-IN-THE-ZOO', '#f7f1e2', '#8e2f26'], ['lionhouse', 'KOVLER LION HOUSE', '#efe3c6', '#4a2c22'], ['carousel', 'ENDANGERED SPECIES CAROUSEL', '#f8ecc8', '#7c2a33'], ['seapool', 'KOVLER SEA POOL', '#f1f4ef', '#24506a'], ['window', 'UNDERWATER WINDOW', '#f1f4ef', '#24506a'], ['dairy', 'DAIRY BARN', '#f7f1e2', '#8e2f26'], ['mainbarn', 'MAIN BARN', '#f7f1e2', '#8e2f26']];
 LONG.forEach(([n], i) => { SLOTS[n] = [(i % 2) * 1024 + 4, 856 + Math.floor(i / 2) * 60, 1016, 54]; });
+/** Arms of the finger posts, in two corners the rest leaves free. */
+const WAYS = { lions: 'LIONS', seals: 'SEALS', giraffes: 'GIRAFFES', polar: 'POLAR BEAR', penguins: 'PENGUINS', macaques: 'MACAQUES', wolves: 'WOLVES & BEARS', apes: 'APES', flamingos: 'FLAMINGOS', camels: 'CAMELS & KANGAROOS', carousel: 'CAROUSEL', farm: 'FARM' };
+export type Way = keyof typeof WAYS;
+Object.keys(WAYS).forEach((n, i) => { SLOTS[`to-${n}`] = i < 9 ? [1025 + (i % 3) * 341, 684 + Math.floor(i / 3) * 56, 337, 52] : [1428, 1104 + (i - 9) * 60, 337, 52]; });
 SLOTS.mosaic = [4, 1100, 384, 192];
 SLOTS.frieze = [396, 1100, 1024, 96];
 SLOTS.free = [396, 1204, 512, 88];
@@ -59,6 +63,12 @@ function paintAll(c: CanvasRenderingContext2D) {
     c.font = `700 ${s}px ${DISPLAY}`;
     c.fillText(text, x + w / 2 + gap / 2, y + h * 0.54);
     c.letterSpacing = '0px';
+  }
+  for (const [n, text] of Object.entries(WAYS)) {
+    const [x, y, w, h] = SLOTS[`to-${n}`];
+    c.fillStyle = '#1f3d33'; c.fillRect(x - 2, y - 2, w + 4, h + 4);
+    c.fillStyle = '#f5efe0'; c.textAlign = 'center'; c.font = `700 40px ${DISPLAY}`; c.letterSpacing = '2px';
+    c.font = `700 ${40 * Math.min(1, (w - 16) / c.measureText(text).width)}px ${DISPLAY}`; c.fillText(text, x + w / 2 + 1, y + h * 0.54); c.letterSpacing = '0px';
   }
   mosaic(c); frieze(c);
   const [x, y, w, h] = SLOTS.free;

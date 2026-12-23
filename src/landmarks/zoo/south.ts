@@ -1,5 +1,5 @@
 import { M } from '../../game/art';
-import { gate } from './gates';
+import { fingers, gate } from './gates';
 import { HOUSES, LET_OUT, PENS, WATER } from './pens';
 import type { P2 } from './life';
 import { TIMBER } from './kit';
@@ -77,6 +77,7 @@ export function apes(z: Zone) {
   const gf = PENS.gorilla.fence[0] as P2[], hill = z.yard('gorilla'), at = gf.findIndex(([x, w]) => x === 1435.1 && w === -32.4);
   k.fence(part(gf, 0, at), { style: 'glass', h: 2.6 }); k.fence(part(gf, at + 1, gf.length - 1), { style: 'glass', h: 2.6 });
   k.shelter(HOUSES.gorilla as P2[], { h: 3.7, glass: [2] });
+  fingers(k, 1420.5, -45, [['apes', 1430.2, -39.4], ['carousel', 1426.4, -63.6], ['flamingos', 1395, -47.4], ['camels', 1413.8, -3.8], ['farm', 1413.8, -3.8]]);
   k.patch(1450, -31, 5, 4, 0x8f7a5a); k.patch(1457, -21, 4, 3, 0x8f7a5a);
   hill.avoid.push(k.rock(1449.6, -36, 2.2, 1.7, 1.3), k.rock(1447, -34.6, 1.2, 1, 0.7), k.rock(1462, -30, 1.7, 1.4, 1.1), k.rock(1444, -20, 1.4, 1.1, 0.8), k.snag(1454.6, -27, 4.8), k.snag(1463.6, -39.4, 4));
   k.log(1442, -30, 1446.6, -28.4, 0.32); hill.avoid.push({ x: 1444.3, z: -29.2, r: 2.4 });
@@ -133,5 +134,6 @@ export function hoofed(z: Zone) {
   c.avoid.push(k.hut(1455.6, 139.4, Math.PI, 5, 3.6, 3.2));
   k.board(1434.2, 160, -1, 0.1, 'camel').board(1504.7, 117, 1, 0.1, 'camel').board(1465.3, 148.1, 0.9, 0.3, 'camel');
   gate(k, 1364.4, 51.4, 0.12, 0.99, 2.6, 'zoo', [0.27, 0.73], 2);
+  fingers(k, 1357.5, 46.5, [['apes', 1379.5, 37.9], ['camels', 1383.6, 45], ['lions', 1331.8, 28.1], ['farm', 1365, 60]]);
   z.meet(c, { camel: 2 }, cl, LET_OUT.camel, { spots: [[1449, 156], [1486, 126]] });
 }

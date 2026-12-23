@@ -1,3 +1,4 @@
+import { fingers } from './gates';
 import type { P2 } from './life';
 import { hall, LOOP } from './lionhouse';
 import { HOUSES } from './pens';
@@ -26,6 +27,7 @@ export function lions(z: Zone) {
   k.log(1404.6, -171.6, 1408, -171, 0.24); east.avoid.push({ x: 1406.3, z: -171.3, r: 1.8 });
 
   k.board(hall(-24, -38.2)[0], hall(-24, -38.2)[1], 0, -1, 'lion').board(hall(16, -38.2)[0], hall(16, -38.2)[1], 0, -1, 'lion').board(1337.2, -166.6, -1, -0.1, 'lion').board(1428.9, -169, 1, 0, 'lion');
+  fingers(k, 1345.5, -190.5, [['giraffes', 1342.6, -219.2], ['macaques', 1334.5, -229.8], ['carousel', 1419.9, -202], ['flamingos', 1330, -175], ['farm', 1330, -175], ['seals', 1325.5, -189.4]]);
   const see = (a: number, b: number, n = -7.3): P2[] => [hall(a, n), hall(b, n)], wl: P2[][] = [wn, ws, [[1342.6, -171.7], [1349.7, -180.2]], LOOP.slice(0, 9).map(([a, b]) => hall(a, b)), see(-31, -12.2)], el: P2[][] = [en, es, [[1409.5, -183.5], [1419.3, -179]], LOOP.slice(9, 18).map(([a, b]) => hall(a, b)), see(12.2, 31)];
   z.meet(west, {}, wl, [1336.6, -168, -Math.PI / 2]); z.meet(east, {}, el, [1429.6, -171, Math.PI / 2]);
   const [mw, me] = z.meetings;

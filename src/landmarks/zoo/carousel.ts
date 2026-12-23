@@ -10,7 +10,7 @@ import { EYE, RADIUS } from '../../player/player';
 import { Shape } from '../../world/build/shape';
 import { OPEN, Prints, zooMesh } from './art';
 import * as Z from './beasts';
-import { eastGate } from './gates';
+import { eastGate, fingers } from './gates';
 import { Kit } from './kit';
 import type { P2 } from './life';
 import { apply, Body, rest } from './motion';
@@ -72,6 +72,7 @@ export function terrace(g: Game): Built {
   ramp(k, rail);
   canopy(k);
   eastGate(k);
+  fingers(k, 1427.5, -203.5, [['lions', 1400, -203.3], ['giraffes', 1380, -204.6], ['carousel', 1431, -177], ['apes', 1431, -177]]);
   return { root: k.group(48), solids: B.solids, floors: B.floors, update: () => k.thin(g.player.x, g.player.z) };
 }
 
