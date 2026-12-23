@@ -260,7 +260,7 @@ export class Slow<T> {
  *  lamps on by its own dimmer: a GLSL expression of the local position `vOP`, 1 inside and 0 outside. */
 export function bakedMaterial(dim: { value: number }, both = false, zone?: { level: { value: number }; inside: string }) {
   const m = lambert({
-    name: both ? 'baked2' : 'baked',
+    name: `${both ? 'baked2' : 'baked'}${zone?.inside ?? ''}`, // the name keys the compiled shader
     uniforms: { uDim: dim, uZone: zone?.level ?? { value: 0 } },
     vHead: 'attribute vec4 pcol;\nattribute vec3 bake;\nvarying vec4 vCol;\nvarying vec3 vBake;\nvarying vec3 vOP;\nvarying vec3 vON;',
     vBegin: 'vCol = pcol;\nvBake = bake;\nvOP = position;\nvON = normal;',
