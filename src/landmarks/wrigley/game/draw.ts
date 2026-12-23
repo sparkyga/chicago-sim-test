@@ -122,14 +122,14 @@ export class Signs {
 const MARK = 'position:absolute;left:0;top:0;pointer-events:none;font:750 30px/1 var(--display);color:#fff;white-space:nowrap;text-shadow:0 1px 3px #17252fee,0 0 14px #17252f99;will-change:transform;transition:opacity .25s;';
 /** Words at a place in the world, for a moment. */
 export class Words {
-  private list: { e: HTMLElement; x: number; y: number; z: number; t: number }[] = [];
+  private list: { e: HTMLElement; x: number; y: number; z: number; t: number; big?: boolean }[] = [];
   private v = new THREE.Vector3();
   constructor(private g: Game, n = 3) { for (let i = 0; i < n; i++) { const e = el('div'); e.style.cssText = MARK; e.hidden = true; g.hud.root.append(e); this.list.push({ e, x: 0, y: 0, z: 0, t: 0 }); } }
-  /** `slot` 0 is the timing of a swing, 1 the length of a hit, 2 the aim. */
+  /** `slot` 0 is the timing of a swing, 1 the length of a hit, 2 the aim. Big ones stand below their place, clear of the announcement above. */
   say(slot: number, t: string, x: number, y: number, z: number, seconds: number, big = false) {
     const w = this.list[slot];
     text(w.e, t); w.e.style.fontSize = big ? '46px' : slot === 2 ? '21px' : '30px';
-    w.x = x; w.y = y; w.z = z; w.t = seconds;
+    w.x = x; w.y = y; w.z = z; w.t = seconds; w.big = big;
   }
   clear(slot = -1) { this.list.forEach((w, i) => { if (slot < 0 || i === slot) { w.t = 0; w.e.hidden = true; } }); }
   update(dt: number) {
@@ -142,7 +142,7 @@ export class Words {
       if (!show) continue;
       // Never over the edge of a small screen.
       const X = Math.min(innerWidth - 90, Math.max(90, ((v.x + 1) * innerWidth) / 2)), Y = Math.min(innerHeight - 120, Math.max(60, ((1 - v.y) * innerHeight) / 2));
-      w.e.style.transform = `translate(${X.toFixed(1)}px, ${Y.toFixed(1)}px) translate(-50%, -100%)`; w.e.style.opacity = w.t < 0.25 ? '0' : '1';
+      w.e.style.transform = `translate(${X.toFixed(1)}px, ${Y.toFixed(1)}px) translate(-50%, ${w.big ? 45 : -100}%)`; w.e.style.opacity = w.t < 0.25 ? '0' : '1';
     }
   }
 }

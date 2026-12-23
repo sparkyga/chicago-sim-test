@@ -7,7 +7,7 @@ const { open, suite } = require('./lib.cjs');
   await run(async () => {
     const at = '/src/landmarks/wrigley/', [plan, seats, ground, outfield, flood, reg] = await Promise.all([import(at + 'plan.ts'), import(at + 'seats.ts'), import(at + 'ground.ts'), import(at + 'outfield.ts'), import(at + 'flood.ts'), import('/src/landmarks/wrigley.ts')]);
     Object.assign(window, { plan, seats, ground, outfield, flood, reg, P: sim.player, G: sim.garage });
-    window.S = (k, s, y) => [...plan.at(k, s), y]; // place in the stands: frame, metres outward
+    window.S = (k, s, ...y) => [...plan.at(k, s), ...y]; // place in the stands: frame, metres outward
     window.sites = () => [...sim.game.sites.live].filter(([id]) => id.startsWith('wrigley'));
     /** Walk through points as a player would: look at the next one, hold W. Gives 'ok' or where it went wrong. */
     window.trip = (from, pts, fast) => {
@@ -68,7 +68,7 @@ const { open, suite } = require('./lib.cjs');
   // Floors carry, from above.
   r = await run(() => {
     const spots = [], low = [], { rowS, rowY } = seats, D = plan.DECK_Y;
-    for (const T of plan.TIERS) for (const k of [2.5, 9, 20.7, 27.4, 35, 46.5, 50.2]) for (const i of [2, T.rows - 1]) spots.push([...S(k, rowS(T, i) + 0.3), rowY(T, i, k)]);
+    for (const T of plan.TIERS) for (const k of [5.2, 9, 20.7, 27.4, 35, 45.3, 50.2]) for (const i of [2, T.rows - 1]) spots.push([...S(k, rowS(T, i) + 0.3), rowY(T, i, k)]);
     for (const [x, z] of [[-480, -3218.5], [-440, -3219], [-396, -3215], [-367, -3150], [-368, -3125]]) spots.push([x, z, D]);
     for (const k of [1, 10, 21, 33, 47]) spots.push([...S(k, 23), 16], [...S(k, 5), 34.8 - 2.3 * (5 / 10.1)]);
     for (const d of plan.DUGOUTS) spots.push([(d.a[0] + d.b[0]) / 2 + d.n[0] * 1.5, (d.a[1] + d.b[1]) / 2 + d.n[1] * 1.5, d.floor]);
