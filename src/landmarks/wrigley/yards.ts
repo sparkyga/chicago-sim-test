@@ -36,6 +36,7 @@ function stretch(K: Kit, signs: Signs, a: P2, b: P2, ground: number, top: number
 function free(K: Kit, a: P2, b: P2, lo: number, top: number, th = 0.35, hole: [number, number, number, number][] = []) {
   const B = Bay.world(K, a, b);
   B.wall(0, B.w, lo, top, -th, 0, PAINT.brick, M.BRICK, hole).box(-0.05, B.w + 0.05, top, top + 0.12, -th - 0.05, 0.05, PAINT.stone, M.CONCRETE, '');
+  B.side(0, lo, top, -th, 0, PAINT.brick, M.BRICK).side(B.w, lo, top, -th, 0, PAINT.brick, M.BRICK, true);
   let u = 0; for (const h of [...hole].sort((p, q) => p[0] - q[0])) { B.solid(u, h[0], lo - 1, top + 0.1, -th, 0).solid(h[0], h[1], h[3], top + 0.1, -th, 0); u = h[1]; } B.solid(u, B.w, lo - 1, top + 0.1, -th, 0);
   return B;
 }
@@ -50,29 +51,31 @@ export function yards(signs: Signs): Kit {
 function waveland(K: Kit, signs: Signs) {
   // From the corner of the bleachers back to the left field yard, so that the street is on the right.
   const a: P2 = [-385.3, -3221.05], b: P2 = [-505.4, -3218.25], n = 21, kinds: Kind[] = ['brick', 'ticket', 'poster', 'window', 'door', 'door', 'window', 'poster', 'window', 'brick', 'door', 'window', 'poster', 'window', 'brick', 'door', 'window', 'poster', 'window', 'door', 'brick'], posters = ['BLEACHERS UPSTAIRS', 'WRIGLEY FIELD', 'IVY SINCE 1937', 'HOME RUNS LAND HERE'];
-  for (let i = 0, p = 0; i < n; i++) { const q = (f: number): P2 => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], g = 5.46 + (7.34 - 5.46) * ((i + 0.5) / n); stretch(K, signs, q(i / n), q((i + 1) / n), g, UNDER - 0.63, kinds[i], kinds[i] === 'poster' ? posters[p++ % 4] : ''); }
+  for (let i = 0, p = 0; i < n; i++) { const q = (f: number): P2 => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], g = 5.46 + (7.34 - 5.46) * ((i + 0.5) / n); stretch(K, signs, q(i / n), q((i + 1) / n), g, UNDER, kinds[i], kinds[i] === 'poster' ? posters[p++ % 4] : ''); }
 }
 
 function sheffield(K: Kit, signs: Signs) {
   // North part, below the walkway.
   const a: P2 = [-367.05, SERVICE.z0], b: P2 = [-368.38, -3204.66], n = 14, kinds: Kind[] = ['poster', 'window', 'brick', 'window', 'poster', 'window', 'brick', 'door', 'door', 'window', 'poster', 'window', 'door', 'brick'], posters = ['BALL HAWKS WELCOME', 'DAY BASEBALL', 'RIGHT FIELD RULES'];
-  for (let i = 0, p = 0; i < n; i++) { const q = (f: number): P2 => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], g = 5.8 - 0.55 * ((i + 0.5) / n); stretch(K, signs, q(i / n), q((i + 1) / n), g, UNDER - 0.63, kinds[i], kinds[i] === 'poster' ? posters[p++ % 3] : ''); }
+  for (let i = 0, p = 0; i < n; i++) { const q = (f: number): P2 => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], g = 5.8 - 0.55 * ((i + 0.5) / n); stretch(K, signs, q(i / n), q((i + 1) / n), g, UNDER, kinds[i], kinds[i] === 'poster' ? posters[p++ % 3] : ''); }
   // Round the corner of Waveland, left and right of the bleacher gate.
-  for (const [p, q, kind] of [[[-368.38, -3204.66], [-372.2, -3210.65], 'window'], [[-372.2, -3210.65], [-374.78, -3213.8], 'brick'], [[-374.78, -3213.8], [-379.64, -3218.06], 'gate'], [[-379.64, -3218.06], [-385.3, -3221.05], 'poster']] as [P2, P2, Kind][]) stretch(K, signs, p, q, 5.38, UNDER - 0.63, kind, kind === 'gate' ? 'BLEACHERS' : 'BLEACHERS UPSTAIRS');
+  for (const [p, q, kind] of [[[-368.38, -3204.66], [-372.2, -3210.65], 'window'], [[-372.2, -3210.65], [-374.78, -3213.8], 'brick'], [[-374.78, -3213.8], [-379.64, -3218.06], 'gate'], [[-379.64, -3218.06], [-385.3, -3221.05], 'poster']] as [P2, P2, Kind][]) stretch(K, signs, p, q, 5.38, UNDER, kind, kind === 'gate' ? 'BLEACHERS' : 'BLEACHERS UPSTAIRS');
   // The drive onto the field.
-  const S = SERVICE, x0 = -376.3, x1 = -367.05, top = UNDER - 0.63, D = K.draw, head = S.head;
+  const S = SERVICE, x0 = -376.3, x1 = -367.05, top = UNDER, D = K.draw, head = S.head;
   { const B = Bay.world(K, [x1, S.z1], [x1, S.z0]); B.rect(0, B.w, head, top, 0, PAINT.brick, M.BRICK).back(0, B.w, head, top, -0.35, PAINT.brick, M.BRICK).level(0, B.w, -0.35, 0, head, CREAM, M.CONCRETE, true).box(-0.3, B.w + 0.3, head, head + 0.3, 0, 0.12, CREAM, M.CONCRETE).solid(0, B.w, head, top, -0.35, 0); signs.put(signs.text('SERVICE GATE', 8, '#f4efe0', '#234a39', 64), B.p(B.w / 2, head + 0.85, 0.05), B.right, UP, 3.6, 0.45, true); }
   floor(K, [[x0 + 0.01, S.z0], [x1, S.z0], [x1, S.z1], [x0 + 0.01, S.z1]], (x) => yardY.service(x));
   D.quad(K.w(x0 + 0.4, head, S.z0), K.w(x1 - 0.3, head, S.z0), K.w(x1 - 0.3, head, S.z1), K.w(x0 + 0.4, head, S.z1), shade(PAINT.cream, 0.62), M.CONCRETE);
   // Its two side walls; the one to the south has the way into the right field yard.
-  { const B = Bay.world(K, [x0 + 0.4, S.z0], [x1 - 0.3, S.z0]); B.rect(0, B.w, 5, head, 0, shade(PAINT.brick, 0.85), M.BRICK).solid(0, B.w, 4, head, -0.3, 0); }
-  { const B = Bay.world(K, [x1 - 0.3, S.z1], [x0 + 0.4, S.z1]), u0 = 2.75, u1 = 5.5, wall = shade(PAINT.brick, 0.85); B.wall(0, B.w, 5, head, -4.05, 0, wall, M.BRICK, [[u0, u1, 5, 8.35]]); B.solid(0, u0, 4, head, -4.05, 0).solid(u1, B.w, 4, head, -4.05, 0).solid(u0, u1, 8.35, head, -4.05, 0); const p = (u: number): P2 => { const q = B.p(u, 0, 0); return [q[0] + K.x, q[2] + K.z]; }; floor(K, [[p(u1)[0], S.z1], [p(u0)[0], S.z1], [p(u0)[0], -3113.4], [p(u1)[0], -3113.4]], (x) => yardY.service(x)); }
+  { const B = Bay.world(K, [x0, S.z0], [x1 - 0.3, S.z0]); B.rect(0, B.w, 5, head, 0, shade(PAINT.brick, 0.85), M.BRICK).solid(0, B.w, 4, head, -0.3, 0); }
+  { const B = Bay.world(K, [x1 - 0.3, S.z1], [x0, S.z1]), u0 = 2.75, u1 = 5.5, wall = shade(PAINT.brick, 0.85); B.wall(0, B.w, 5, head, -4.2, 0, wall, M.BRICK, [[u0, u1, 5, 8.35]]); B.solid(0, u0, 4, head, -4.2, 0).solid(u1, B.w, 4, head, -4.2, 0).solid(u0, u1, 8.35, head, -4.2, 0); const p = (u: number): P2 => { const q = B.p(u, 0, 0); return [q[0] + K.x, q[2] + K.z]; }; floor(K, [[p(u1)[0], S.z1], [p(u0)[0], S.z1], [p(u0)[0], -3113.4], [p(u1)[0], -3113.4]], yardY.pass); }
   for (const x of [-374, -369.5]) D.quad(K.w(x - 0.6, head - 0.03, -3120.15), K.w(x + 0.6, head - 0.03, -3120.15), K.w(x + 0.6, head - 0.03, -3119.85), K.w(x - 0.6, head - 0.03, -3119.85), 0xfff2d8, M.LIT);
+  // Between the drive and the plain wall.
+  { const B = Bay.world(K, [x1, -3113.95], [x1, S.z1]); B.rect(0, B.w, 5.1, top, 0, PAINT.brick, M.BRICK).box(0, B.w, 5.1, 6.2, 0, 0.16, PAINT.stone, M.STONE, 'kb').solid(0, B.w, 4, top, -0.3, 0.1); }
   // South part: a wall with nothing behind it but a yard. It stays plain for the small locked door at SPOTS.goatDoor.
   const X = SHEFFIELD_X, T = 10.6, zs = [-3073.2, -3079.8, -3086.4, -3093, -3099.6, -3106.4];
   free(K, [X, -3073.2], [X, -3114.3], 5.1, T);
   for (let i = 0; i < zs.length; i++) { const B = Bay.world(K, [X, -3073.2], [X, -3114.3]), u = -3073.2 - zs[i]; B.box(u, u + 0.6, 5.1, T, 0, 0.14, CREAM, M.CONCRETE, 'kb'); if (i < 5) { const m = u + 3.6, g = 6.05 - i * 0.04; if (i % 2) { signs.put(signs.text((i === 1 ? 'WRIGLEY FIELD' : 'HOME OF THE IVY').split(' '), 0.8, '#f0e9d6', '#234a39', 128, { edge: '#e8dfc7', size: 0.78 }), B.p(m, g + 2, 0.12), B.right, UP, 1.6, 2); B.box(m - 0.88, m + 0.88, g + 0.92, g + 3.08, 0, 0.08, GREEN); } else { B.box(m - 1.9, m + 1.9, g + 1.2, g + 3.3, 0, 0.08, CREAM, M.CONCRETE).rect(m - 1.75, m + 1.75, g + 1.35, g + 3.15, 0.09, 0x33463f, M.LOUVER); } } }
-  { const B = Bay.world(K, [X, -3073.2], [X, -3114.3]); B.box(0, B.w, 5.1, 6.35, 0, 0.08, PAINT.stone, M.STONE, 'kb'); }
+  { const B = Bay.world(K, [X, -3073.2], [X, -3114.3]); B.box(0, 33.3, 5.1, 6.35, 0, 0.08, PAINT.stone, M.STONE, 'kb'); }
 }
 
 /** Left field: a yard between the stands and Waveland Avenue, with a stair to the bleachers. */
@@ -83,7 +86,9 @@ function leftYard(K: Kit, signs: Signs) {
   { const B = Bay.world(K, [xE, -3218.25], [x0, zN]); B.back(0, B.w - 6.9 - 2.6 - 4.4, 6.8, T, -0.36, PAINT.brick, M.BRICK).box(-0.05, B.w + 0.05, T, T + 0.12, -0.42, 0.14, PAINT.stone, M.CONCRETE, '').level(0, B.w, -0.36, 0, T, PAINT.brick); }
   free(K, [x0, zN], [x0, -3208.5], 6.9, T);
   { const [ex, ez] = at(0, 29.6); free(K, [x0, -3208.55], [ex, ez], 6.9, T); }
-  floor(K, [[x0, zN], [-496, -3218], [-496, -3209], [x0, -3209.6]], (x) => g(x)); floor(K, [[x0, -3209.6], [-496, -3209], [-496, -3207.9], [-543.9, -3208.4]], (x) => g(x));
+  floor(K, [[x0, zN], [-495.7, -3218], [-495.7, -3209], [x0, -3209.6]], (x) => g(x)); floor(K, [[x0, -3209.6], [-495.7, -3209], [-495.7, -3207.9], [-543.9, -3208.4]], (x) => g(x));
+  // Inside of the street wall behind the stair.
+  { const B = Bay.world(K, [xE, -3217.9], [-496.2, -3218.1]); B.rect(0, B.w, 6.6, UNDER, 0, shade(PAINT.brick, 0.9), M.BRICK).level(0, B.w, -0.37, 0, UNDER, PAINT.stone, M.CONCRETE); }
   // Stair up to the walkway behind the bleachers, closed below.
   const a: P2 = [-507.2, -3215.75], b: P2 = [-496.2, -3215.75], w = 2.9, y0 = g(a[0]);
   K.flight(K.w(a[0], y0, a[1]), K.w(b[0], DECK_Y, b[1]), w, shade(PAINT.concrete, 0.95), M.CONCRETE);
@@ -93,9 +98,9 @@ function leftYard(K: Kit, signs: Signs) {
     for (let i = 1; i < 5; i++) { const xa = a[0] + ((b[0] - a[0]) * i) / 5 + 0.4, xb = a[0] + ((b[0] - a[0]) * (i + 1)) / 5; K.block([[xa - K.x, z - K.z - 0.05], [xb - K.x, z - K.z - 0.05], [xb - K.x, z - K.z + 0.05], [xa - K.x, z - K.z + 0.05]], y0 - 1, y0 + ((DECK_Y - y0) * i) / 5 - 0.35); }
   }
   // End of the bleachers, from the yard up to the walkway.
-  { const W = Bay.world(K, [-496.2, -3221.4], [-496.2, -3208.6]); W.rect(0, W.w, 6.6, DECK_Y - 0.3, 0, PAINT.brick, M.BRICK); W.solid(0, W.w, 5.5, DECK_Y - 0.35, -0.2, 0); W.rect(0, W.w, DECK_Y - 0.3, DECK_Y + 0.02, 0.01, GREEN); }
+  { const W = Bay.world(K, [-496.2, -3218.45], [-496.2, -3215.35]); W.rect(0, W.w, 6.6, DECK_Y - 0.3, 0, PAINT.brick, M.BRICK).side(W.w, 6.6, DECK_Y, -0.5, 0, PAINT.brick, M.BRICK, true); W.solid(0, W.w, 5.5, DECK_Y - 0.35, -0.5, 0); const F = Bay.world(K, [-496.2, -3221.4], [-496.2, -3215.35]); F.rect(0, F.w, DECK_Y - 0.95, DECK_Y + 0.12, 0.01, GREEN).back(0, 2.9, DECK_Y - 0.95, DECK_Y - 0.3, 0, shade(GREEN, 0.7)); }
   // The corner between the end of the seats and the end of the ring.
-  { const B = Bay.world(K, at(K_LEFT - 0.06, 18.28), at(0, 18.28)); B.rect(0, B.w, 6.6, 19, 0, PAINT.brick, M.BRICK).back(0, B.w, 12, 19, -0.05, shade(PAINT.brick, 0.6), M.BRICK).solid(0, B.w, 5, 19, -0.2, 0); }
+  { const B = Bay.world(K, at(K_LEFT - 0.06, 18.28), at(0, 18.28)); B.rect(0, B.w, 6.6, 19, 0, PAINT.brick, M.BRICK).side(0, 6.6, 19, -0.36, 0, PAINT.brick, M.BRICK).back(0, B.w, 12, 19, -0.05, shade(PAINT.brick, 0.6), M.BRICK).solid(0, B.w, 5, 19, -0.2, 0); }
   // Way into the concourse, with its sign, and the way up.
   const [sx, sz] = at(K_LEFT, (WAY_LEFT.s0 + WAY_LEFT.s1) / 2), [px, pz] = at(K_LEFT, WAY_LEFT.s1), [qx, qz] = at(K_LEFT, WAY_LEFT.s0), l = Math.hypot(px - qx, pz - qz); // someone in the yard has the street wall on the right
   signs.put(signs.text(['CONCOURSE', 'ALL SECTIONS'], 4.4, '#f4efe0', '#234a39', 120, { edge: '#e8dfc7' }), K.w(sx, WAY_LEFT.head + 0.7, sz - 0.36), [(px - qx) / l, 0, (pz - qz) / l], UP, 4.2, 0.95, true);
@@ -115,10 +120,13 @@ function rightYard(K: Kit, signs: Signs) {
   K.flight(K.w(x, y0, z0), K.w(x, DECK_Y, z1), w, shade(PAINT.concrete, 0.95), M.CONCRETE);
   for (const o of [-1, 1]) {
     const X = x + (o * w) / 2; K.handrail(Array.from({ length: 6 }, (_, i) => K.w(X - o * 0.06, y0 + ((DECK_Y - y0) * i) / 5, z0 + ((z1 - z0) * i) / 5)), 1.02, GREEN);
-    if (o < 0) { D.quad(K.w(X, y0 - 0.3, z1), K.w(X, y0 - 0.3, z0), K.w(X, y0 - 0.1, z0), K.w(X, DECK_Y - 0.1, z1), shade(PAINT.brick, 0.95), M.BRICK); for (let i = 1; i < 6; i++) { const a = z0 + ((z1 - z0) * i) / 6 - 0.5, b = z0 + ((z1 - z0) * (i + 1)) / 6; K.block([[X - K.x - 0.05, a - K.z], [X - K.x + 0.05, a - K.z], [X - K.x + 0.05, b - K.z], [X - K.x - 0.05, b - K.z]], y0 - 1, y0 + ((DECK_Y - y0) * i) / 6 - 0.35); } }
+    { const q = [K.w(X, y0 - 0.3, z1), K.w(X, y0 - 0.3, z0), K.w(X, y0 - 0.1, z0), K.w(X, DECK_Y - 0.1, z1)]; if (o > 0) q.reverse(); D.quad(q[0], q[1], q[2], q[3], shade(PAINT.brick, 0.95), M.BRICK); }
+    if (o < 0) { for (let i = 1; i < 6; i++) { const a = z0 + ((z1 - z0) * i) / 6 - 0.5, b = z0 + ((z1 - z0) * (i + 1)) / 6; K.block([[X - K.x - 0.05, a - K.z], [X - K.x + 0.05, a - K.z], [X - K.x + 0.05, b - K.z], [X - K.x - 0.05, b - K.z]], y0 - 1, y0 + ((DECK_Y - y0) * i) / 6 - 0.35); } }
   }
   // North end, under the walkway: open toward the drive.
-  { const B = Bay.world(K, [X_RIGHT - 0.1, -3113.5], [SHEFFIELD_X, -3113.5]), a = -372.55 - (X_RIGHT - 0.1), b = -369.8 - (X_RIGHT - 0.1); B.rect(0, a, 5, DECK_Y - 0.3, 0, PAINT.brick, M.BRICK).rect(b, B.w, 5, DECK_Y - 0.3, 0, PAINT.brick, M.BRICK).rect(a, b, 8.35, DECK_Y - 0.3, 0, PAINT.brick, M.BRICK).rect(0, B.w, DECK_Y - 0.3, DECK_Y + 0.02, 0.01, GREEN); B.solid(0, a, 4, DECK_Y - 0.35, -0.2, 0).solid(b, B.w, 4, DECK_Y - 0.35, -0.2, 0).solid(a, b, 8.35, DECK_Y - 0.35, -0.2, 0); }
+  { const B = Bay.world(K, [X_RIGHT - 0.1, -3113.5], [SHEFFIELD_X, -3113.5]), a = -372.85 - (X_RIGHT - 0.1), b = -370.1 - (X_RIGHT - 0.1); B.rect(0, a, 5, DECK_Y - 0.3, 0, PAINT.brick, M.BRICK).rect(b, B.w, 5, DECK_Y - 0.3, 0, PAINT.brick, M.BRICK).rect(a, b, 8.35, DECK_Y - 0.3, 0, PAINT.brick, M.BRICK).rect(0, B.w, DECK_Y - 0.3, DECK_Y + 0.02, 0.01, GREEN); B.solid(0, a, 4, DECK_Y - 0.35, -0.2, 0).solid(b, B.w, 4, DECK_Y - 0.35, -0.2, 0).solid(a, b, 8.35, DECK_Y - 0.35, -0.2, 0); }
+  // Edge of the walkway over the sidewalk.
+  { const B = Bay.world(K, [SHEFFIELD_X, -3113.46], [-363.95, -3113.46]); B.rect(0, B.w, DECK_Y - 0.95, DECK_Y + 0.12, 0, GREEN).back(0, B.w, DECK_Y - 0.95, DECK_Y - 0.3, -0.05, shade(GREEN, 0.7)).level(0, B.w, -0.05, 0, DECK_Y - 0.95, GREEN, 0, true); }
   const m = (WAY_RIGHT.s0 + WAY_RIGHT.s1) / 2, [, sz] = at(kRight(m), m);
   signs.put(signs.text(['CONCOURSE', 'ALL SECTIONS'], 4.4, '#f4efe0', '#234a39', 120, { edge: '#e8dfc7' }), K.w(X_RIGHT + 0.34, WAY_RIGHT.head + 0.7, sz), [0, 0, -1], UP, 4.2, 0.95, true);
   signs.put(signs.text('BLEACHERS', 6, '#f4efe0', '#234a39', 72, { edge: '#e8dfc7' }), K.w(x, y0 + 2.9, z0 + 0.35), [1, 0, 0], UP, 2.5, 0.42, true); for (const o of [-1.36, 1.36]) K.bar(K.w(x + o, y0, z0 + 0.3), K.w(x + o, y0 + 3.15, z0 + 0.3), 0.09, GREEN); K.bar(K.w(x - 1.36, y0 + 3.15, z0 + 0.3), K.w(x + 1.36, y0 + 3.15, z0 + 0.3), 0.09, GREEN);

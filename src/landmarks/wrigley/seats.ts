@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { lambert } from '../../render/materials';
 import { FLOOD, FLOOD_GLSL } from './flood';
+import type { Kit } from './kit';
 import { AISLES, BREAKS, DUGOUTS, FRAMES, OX, OZ, S_COL, TIERS, TUNNELS, UPSTAIRS, at, lift, locate, wallAt, yawIn, type P2, type Tier } from './plan';
 
 /** Lower deck beyond the last frames: a little past frame 0, and in right field up to the wall at this x. */
@@ -23,7 +24,7 @@ export const rowY = (t: Tier, i: number, k: number) => t.y0 + i * t.rise + (t.no
 /** Where the seats behind the wall may begin: clear of the walkway along the wall and of the dugouts. */
 const DUG = DUGOUTS.map((d) => { const e = 0.35, l = Math.hypot(d.b[0] - d.a[0], d.b[1] - d.a[1]), u = [(d.b[0] - d.a[0]) / l, (d.b[1] - d.a[1]) / l], c = (f: number): P2 => [d.a[0] + u[0] * f + d.n[0] * (d.depth + e), d.a[1] + u[1] * f + d.n[1] * (d.depth + e)], p = locate(...c(-e)), q = locate(...c(l + e)); return { k0: Math.min(p.k, q.k), k1: Math.max(p.k, q.k), s: Math.max(p.s, q.s) }; });
 export const DUG_K = DUG;
-export const frontS = (k: number) => { let s = wallAt(k) + 0.3; for (const d of DUG) if (k > d.k0 && k < d.k1) s = Math.max(s, d.s); return s; };
+export const frontS = (k: number) => { let s = wallAt(k) + 0.44; for (const d of DUG) if (k > d.k0 && k < d.k1) s = Math.max(s, d.s); return s; };
 
 /** Frames between which row i of a tier has seats, one stretch between two aisles or bends after the other. */
 export function pieces(t: Tier, i: number): P2[] {
@@ -62,6 +63,22 @@ export function anySeat(rnd: () => number, ids: Tier['id'][] = ['A', 'B', 'C', '
   for (;;) { const t = TIERS.find((q) => q.id === ids[Math.floor(rnd() * ids.length)])!, i = Math.floor(rnd() * t.rows), p = pieces(t, i); if (p.length) { const q = p[Math.floor(rnd() * p.length)]; return seat(t, i, q, Math.floor(rnd() * seatsIn(t, i, q))); } }
 }
 
+/** Backs of the seats stop people, so that they walk in the rows and in the aisles. Next to a column there is room to squeeze past. */
+export function seatBacks(K: Kit, ids: Tier['id'][]) {
+  for (const t of TIERS) if (ids.includes(t.id)) for (let i = 0; i < t.rows; i++) {
+    const s = rowS(t, i) + t.tread - 0.1, pass = S_COL - s > -0.4 && S_COL - s < 1.1;
+    for (const [p, q] of pieces(t, i)) {
+      let run: P2[] = [[p, q]];
+      if (pass) for (let k = Math.ceil(p - 0.2); k <= q + 0.2; k++) { const w = 0.95 / bayWidth(Math.min(FRAMES - 1, k), s); run = run.flatMap(([a, b]): P2[] => (k + w <= a || k - w >= b ? [[a, b]] : ([[a, k - w], [k + w, b]] as P2[]).filter(([x, y]) => y - x > 0.02))); }
+      for (const [a, b] of run) {
+        // Where the rows climb along their length, short pieces follow them.
+        const n = lift(a) || lift(b) ? Math.ceil((b - a) * 4) : 1;
+        for (let j = 0; j < n; j++) { const k0 = a + ((b - a) * j) / n, k1 = a + ((b - a) * (j + 1)) / n, [ax, az] = at(k0, s), [bx, bz] = at(k1, s), y0 = rowY(t, i, k0), y1 = rowY(t, i, k1); K.fence(ax - OX, az - OZ, bx - OX, bz - OZ, Math.min(y0, y1) - 0.1, (y0 + y1) / 2 + 0.84); }
+      }
+    }
+  }
+}
+
 /** Folding seats. Only a few flat strips per row; the gaps, legs and rounded backs are cut out in the shader. */
 function seatMaterial() {
   const m = lambert({
@@ -83,7 +100,7 @@ function seatMaterial() {
         if (leg && !panel) c *= 0.55;
         else c *= mix(1.0, (1.0 - 0.30 * smoothstep(0.05, 0.0, abs(v - (foot + top) * 0.5) - 0.012)) * (0.86 + 0.24 * smoothstep(foot, top, v)), fine * step(side, 0.5));
         c *= 1.0 - (1.0 - fine) * 0.12;
-      } else { if (abs(u) > 0.44 && fine > 0.35) discard; c *= 1.25; }
+      } else if (side < 2.5) { if (abs(u) > 0.44 && fine > 0.35) discard; c *= 1.25; } else c *= 0.62 + 0.3 * step(0.7, v);
       c *= vL.g;
       diffuseColor.rgb = weathered(c, n, w, side > 1.5 ? 0.85 : 0.0);`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, 0.0) * 0.5;',
@@ -100,11 +117,14 @@ export function seatMesh(ids: Tier['id'][], dim: (t: Tier, s: number) => number)
     if (!ids.includes(t.id)) continue;
     for (let i = 0; i < t.rows; i++) {
       const s = rowS(t, i), f = s + t.tread - 0.27, b = s + t.tread - 0.07, g = Math.round(255 * dim(t, s));
-      for (const q of pieces(t, i)) {
+      const all = pieces(t, i);
+      for (const q of all) {
         const n = seatsIn(t, i, q), [k0, k1] = q, y0 = rowY(t, i, k0), y1 = rowY(t, i, k1), [ax, az] = at(k0, f), [bx, bz] = at(k1, f), [cx, cz] = at(k0, b), [dx, dz] = at(k1, b), l = Math.hypot(bx - ax, bz - az) || 1, nx = (bz - az) / l, nz = -(bx - ax) / l; // toward the field
         const quad = (side: number, c: number[][], N: number[], uv: number[][]) => { for (let e = 0; e < 4; e++) { pos.push(c[e][0] - OX, c[e][1], c[e][2] - OZ); nrm.push(N[0], N[1], N[2]); suv.push(uv[e][0], uv[e][1]); look.push(side, g, (i * 37 + t.no / 4 + Math.floor(k0) * 11) & 255, 255); } idx.push(v, v + 1, v + 2, v, v + 2, v + 3); v += 4; };
         quad(0, [[bx, y1, bz], [ax, y0, az], [ax, y0 + 0.8, az], [bx, y1 + 0.8, bz]], [nx, 0, nz], [[n, 0], [0, 0], [0, 0.8], [n, 0.8]]);
         quad(1, [[cx, y0, cz], [dx, y1, dz], [dx, y1 + 0.86, dz], [cx, y0 + 0.86, cz]], [-nx, 0, -nz], [[0, 0], [n, 0], [n, 0.86], [0, 0.86]]);
+        // End standards beside aisles and gaps, but not where a row just bends.
+        for (const [e, x, z, X, Z, y] of [[0, ax, az, cx, cz, y0], [1, bx, bz, dx, dz, y1]] as const) { const k = q[e]; if (all.some((o) => Math.abs(o[1 - e] - k) < 1e-6)) continue; const g = [[x, y, z], [X, y, Z], [X, y + 0.86, Z], [x, y + 0.8, z]], uv = [[0, 0], [1, 0], [1, 0.86], [0, 0.8]], s = e ? 1 : -1; if (e) { g.reverse(); uv.reverse(); } quad(3, g, [-nz * s, 0, nx * s], uv); }
         quad(2, [[ax, y0 + 0.8, az], [cx, y0 + 0.86, cz], [dx, y1 + 0.86, dz], [bx, y1 + 0.8, bz]], [nx * 0.25, 0.97, nz * 0.25], [[0, 0], [0, 1], [n, 1], [n, 0]]);
       }
     }

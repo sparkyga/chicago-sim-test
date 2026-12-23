@@ -41,11 +41,13 @@ export const FENCE: P3[] = [
 /** Low brick wall in foul ground, from the left field pole round behind the plate to the right field pole: x, z, height.
  *  It rises toward both poles. `gap` pieces are open: the way from the seats to the field beside each dugout. */
 export const FOUL: P3[] = [
-  [-494.95, -3208.05, 4], [-494.2, -3195, 2.7], [-493.4, -3180, 1.4], [-493.1, -3170, 1.05], [-493.6, -3161, 1.05], [-495.4, -3146.4, 1.05],
+  [-494.95, -3208.05, 4.9], [-494.2, -3195, 3.3], [-493.4, -3180, 1.5], [-493.1, -3170, 1.05], [-493.6, -3161, 1.05], [-495.4, -3146.4, 1.05],
   [-496, -3141, 1.05], [-496, -3121, 1.05], [-495.6, -3117.6, 1.05], [-494.9, -3091.2, 1.05], [-492.2, -3088.1, 1.05],
-  [-466.4, -3088.55, 1.05], [-462.8, -3088.75, 1.05], [-448.2, -3094.3, 1.05], [-443.7, -3096.06, 1.05], [-420, -3105.2, 1.05], [-407.3, -3110.1, 1.6],
-  [-392, -3111.5, 3], [-376.3, -3112.9, 4.5],
+  [-466.4, -3088.55, 1.05], [-462.8, -3088.75, 1.05], [-448.2, -3094.3, 1.05], [-443.7, -3096.06, 1.05], [-420, -3105.2, 1.05], [-407.3, -3110.1, 2],
+  [-392, -3111.5, 4.1], [-376.3, -3112.9, 6.1],
 ];
+/** The same wall with a short piece past each pole, where the seats go on for a few metres behind the outfield wall. */
+export const FOUL_LONG: P3[] = [[-495.05, -3209.75, 4.9], ...FOUL, [-373.1, -3113.19, 6.4]];
 /** Foul poles, 1937 style: tall and yellow, with a pennant line. */
 export const POLES: { x: number; z: number; h: number }[] = [{ x: -494.95, z: -3207.9, h: 19 }, { x: -376.45, z: -3112.95, h: 19 }];
 
@@ -228,7 +230,7 @@ export function along(line: readonly (P2 | P3)[], d: number): { x: number; z: nu
   throw new Error('empty line');
 }
 export const lengthOf = (line: readonly (P2 | P3)[]) => line.reduce((n, p, i) => (i ? n + Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) : 0), 0);
-/** Offset, measured outward along frame k, at which the foul wall stands. */
+/** Offset, measured outward along frame k, at which the foul wall stands. Past both poles its line is drawn out straight. */
 export const wallAt = (k: number) => {
   const [ax, az] = at(k, -32), [bx, bz] = at(k, -10);
   let s = -23.9;
@@ -236,7 +238,7 @@ export const wallAt = (k: number) => {
     const [cx, cz] = FOUL[i], ex = FOUL[i + 1][0] - cx, ez = FOUL[i + 1][1] - cz, dx = bx - ax, dz = bz - az, q = dx * ez - dz * ex;
     if (Math.abs(q) < 1e-9) continue;
     const t = ((cx - ax) * ez - (cz - az) * ex) / q, u = ((cx - ax) * dz - (cz - az) * dx) / q;
-    if (u >= -1e-6 && u <= 1 + 1e-6 && t > -0.2 && t < 1.4) s = -32 + t * 22;
+    if (u >= (i ? -1e-6 : -9) && u <= (i < FOUL.length - 2 ? 1 + 1e-6 : 9) && t > -0.2 && t < 1.4) s = -32 + t * 22;
   }
   return s;
 };

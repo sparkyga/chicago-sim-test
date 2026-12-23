@@ -109,6 +109,13 @@ export class Kit extends Builder {
   railK(k0: number, k1: number, s: number, y: Y, h = 1.07, color = PAINT.steel) { return this.handrail(frames(k0, k1, this.fine).map((k) => this.p(k, s, yOf(y, k, s))), h, color); }
   /** Stairs between two local corners of their middle line: drawn as steps with closed sides, walked as a slope. */
   flight(a: number[], b: number[], width: number, color: number, code = 0) { return this.stairs(a[0], a[1], a[2], b[0], b[1], b[2], width, color, code); }
+  /** The same standing free, with a string on both sides and closed below. From the lower end to the upper one. */
+  freeFlight(a: number[], b: number[], width: number, color: number, code: number, string: number, below: number) {
+    const l = Math.hypot(b[0] - a[0], b[2] - a[2]), nx = -(b[2] - a[2]) / l, nz = (b[0] - a[0]) / l, p = (e: number[], o: number, y: number) => [e[0] + nx * o, e[1] + y, e[2] + nz * o], D = this.draw, w = width / 2, W = w + 0.05, lo = -0.32, hi = 0.2;
+    D.quad(p(b, -W, lo), p(b, W, lo), p(a, W, lo), p(a, -W, lo), below, code);
+    for (const s of [1, -1]) { const q = (o: number, y0: number, y1: number, flip: boolean) => { const c = [p(a, o, y0), p(b, o, y0), p(b, o, y1), p(a, o, y1)]; if (flip) c.reverse(); D.quad(c[0], c[1], c[2], c[3], string); }; q(s * W, lo, hi, s < 0); q(s * w, -0.1, hi, s > 0); const t = [p(a, s * w, hi), p(a, s * W, hi), p(b, s * W, hi), p(b, s * w, hi)]; if (s < 0) t.reverse(); D.quad(t[0], t[1], t[2], t[3], string); }
+    return this.flight(a, b, width, color, code);
+  }
 }
 
 /** A piece of the sheet of lettering: corners in texture space. */
