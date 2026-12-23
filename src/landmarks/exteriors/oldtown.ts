@@ -4,7 +4,7 @@ import { portal } from './churches';
 import { person } from './figures';
 import { blade, box, front, label, lamplight, marquee, plinth, railing, SERIF, windows, write, type Draw, type Kit, type Place } from './kit';
 import { fascia, ground } from './lakeview';
-import { flat, inset, pitched, skirt, stage, walls, type XZ } from './roofs';
+import { bar, flat, inset, pitched, skirt, stage, walls, type XZ } from './roofs';
 import { cut, warm } from './statues';
 import { light, sash } from './windows';
 
@@ -88,7 +88,7 @@ export function archbishop(k: Kit) {
   });
   // Roofs: a slope all round, gables over the bays.
   skirt(D, mine(p, [[1777.9, 1003.6], [1778.1, 1023.1], [1807.9, 1022.7], [1811.6, 1013.4], [1811.5, 1006.6], [1807.4, 1003.1]]), E, E + 4.4, 3.1, slate, ROOF, 0x565d60);
-  const gab = (x: number, z: number, a: number, w: number, h: number, back: number) => { const c = Math.cos(a), s = Math.sin(a); pitched(D, [x, z], [x - c * back, z + s * back], w / 2, E, E + h, slate, ROOF, { wall: b, wallCode: B, over: 0.2 }); p.frame(x, 0, z, a); sash(D, 0.02, E + h * 0.2, 0, w * 0.24, h * 0.36, st, true); for (const e of [1, -1]) D.beam([0.06, E, e * (w / 2 + 0.2)], [0.06, E + h + 0.16, 0], 0.28, st, CUT); p.frame(); };
+  const gab = (x: number, z: number, a: number, w: number, h: number, back: number) => { const c = Math.cos(a), s = Math.sin(a); pitched(D, [x, z], [x - c * back, z + s * back], w / 2, E, E + h, slate, ROOF, { wall: b, wallCode: B, over: 0.2 }); p.frame(x, 0, z, a); sash(D, 0.02, E + h * 0.2, 0, w * 0.24, h * 0.36, st, true); for (const e of [1, -1]) bar(D, [0.06, E, e * (w / 2 + 0.2)], [0.06, E + h + 0.16, 0], 0.28, st, CUT); p.frame(); };
   for (const [x, z, a, w, h, d] of [[1778, 1007.4, Math.PI, 6.6, 5.6, 9], [1778.15, 1018.4, Math.PI, 7, 6, 9], [1801, 1003, Q, 7, 5.6, 8], [1784, 1023.2, -Q, 6.4, 5.4, 8], [1801.4, 1022.8, -Q, 7, 5.6, 8], [1811.6, 1009.6, 0, 5.6, 4.8, 7]]) gab(x - 795 - 1000, z - 1012, a, w, h, d);
   // The entrance hall on North Avenue, and the round bay to the south.
   const [px, , pz] = p.local(1791.65, 0, 995.8); pitched(D, [px, pz], [px, pz + 7], 3, E, E + 3.8, slate, ROOF, { wall: b, wallCode: B, over: 0.2 }); p.frame(px, 0, pz, Q); portal(p, 0, 0, 2.1, 4.2, st, { d: 0.5, gable: 1.6 }); light(D, 0, 5.8, 0, 1.7, 2.8, { trim: st }); p.frame();

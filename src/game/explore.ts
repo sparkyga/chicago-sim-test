@@ -4,6 +4,7 @@ import type { Hud } from '../ui/hud';
 import { C } from '../world/classes';
 import type { World } from '../world/world';
 import type { Atlas } from './atlas';
+import { reach } from '../landmarks/exteriors/fronts';
 import { PLACES, type Place } from './places';
 import type { Progress } from './progress';
 
@@ -64,7 +65,7 @@ export class Explore {
 
     // Places.
     let best: Place | null = null, bd = Infinity;
-    for (const p of PLACES) { const q = Math.hypot(p.x - x, p.z - z) / p.r; if (q < 1 && q < bd && high < 60) { bd = q; best = p; } }
+    for (const p of PLACES) { const q = reach(p, x, z); if (q < 1 && q < bd && high < 60) { bd = q; best = p; } }
     if (best && best !== this.place) {
       const first = !d.places.includes(best.id);
       if (first) {

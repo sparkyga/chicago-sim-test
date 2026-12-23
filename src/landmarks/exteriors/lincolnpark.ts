@@ -6,7 +6,7 @@ import { clocks, dial } from './clock';
 import { person } from './figures';
 import { awning, blade, box, front, label, lamplight, marquee, plinth, railing, SERIF, windows, write, type Draw, type Kit, type Place } from './kit';
 import { fascia, ground } from './lakeview';
-import { flat, inset, pitched, roofed, skirt, square, walls, type XZ } from './roofs';
+import { bar, flat, inset, pitched, roofed, skirt, square, walls, type XZ } from './roofs';
 import { cut, LIME, warm } from './statues';
 import { light, sash } from './windows';
 
@@ -21,7 +21,7 @@ export function biograph(k: Kit) {
   D.box(0.3, 12.4, 0, 0.9, 0.42, 17, cream, M.CONCRETE); D.box(0.3, 12.75, 0, 1.15, 0.26, 17.3, 0xf0e8d6);
   D.box(0.2, 13.5, 0, 0.4, 1.3, 6.4, cream, M.CONCRETE, 'b'); D.box(0.2, 14.2, 0, 0.62, 0.16, 6.8, 0xf0e8d6);
   D.quad([0.42, 14.28, 3.3], [0.42, 14.28, -3.3], [0.42, 15.6, 0], [0.42, 15.6, 0], cream, M.CONCRETE); D.quad([-0.02, 14.28, -3.3], [-0.02, 14.28, 3.3], [-0.02, 15.6, 0], [-0.02, 15.6, 0], cream, M.CONCRETE);
-  for (const s of [1, -1]) D.beam([0.2, 14.3, s * 3.45], [0.2, 15.72, 0], 0.3, 0xf0e8d6);
+  for (const s of [1, -1]) bar(D, [0.2, 14.3, s * 3.45], [0.2, 15.72, 0], 0.3, 0xf0e8d6);
   p.board(5.2, 0.8, (c, W, H) => { box(c, 0, 0, W, H, white); write(c, 'BIOGRAPH', W / 2, H / 2, W * 0.9, H * 0.84, '#7c2f25', { font: SERIF, weight: 700 }); }, 0.415, 13.5, 0, { px: 100 });
   p.board(15.4, 3.6, front('pbddtddbp', { wall: white, frame: '#6b1f1c', base: '#7d7364', posters: ['#1f4f78', '#a63c2e', '#c79a35'] }), 0.365, 1.8, 0, { px: 64 });
   marquee(p, { w: 11.4, d: 3.5, y: 3.7, h: 2.5, name: 'BIOGRAPH', lines: ['NOW SHOWING', 'MANHATTAN MELODRAMA'], body: 0xa8231d, css: '#a8231d', face: '#ffd977' });
@@ -236,6 +236,9 @@ export function brauer(k: Kit) {
     if (l > 3.4) for (let i = 0, n = Math.round(l / 3.3); i < n; i++) light(D, 0, 1.3, -l / 2 + (l * (i + 0.5)) / n, Math.min(2.2, l / n - 0.8), 4, { trim: st, plain: 0x2b343b });
   });
   along(hall, (l) => { D.box(0.1, high - 0.2, 0, 0.3, 0.4, l + 0.2, st, M.CONCRETE); if (l > 3.4) for (let i = 0, n = Math.round(l / 2.2); i < n; i++) sash(D, 0, 8.4, -l / 2 + (l * (i + 0.5)) / n, 1.2, 1.5, st, i % 3 === 0); });
+  // Where the walls step back under the eaves they go on up to the roof.
+  const roof = ([x, z]: XZ) => Math.max(high, e - 0.04 + 5 * Math.min(1, 1 - Math.abs(x) / 14.9, (15.1 - Math.abs(z)) / 10.5));
+  hall.forEach((a, i) => { const b = hall[(i + 1) % hall.length], at = (t: number): XZ => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; for (let j = 0; j < 6; j++) { const q = at(j / 6), r = at((j + 1) / 6), h = roof(q), g = roof(r); if (h + g > high * 2) D.quad([q[0], high, q[1]], [r[0], high, r[1]], [r[0], g, r[1]], [q[0], h, q[1]], brick, B); } });
   // Hipped roofs, a lantern along the ridge of the hall, and two chimneys.
   roofed(p, [0, -15.1], [0, 15.1], 14.9, e, e + 5, tile, M.TILE, { hipA: 10.5, hipB: 10.5, over: 1 });
   D.box(0, e + 5, 0, 3, 0.9, 7.6, 0x98654c, B, 'b'); pitched(D, [0, -4], [0, 4], 1.7, e + 5.45, e + 6.4, tile, M.TILE, { hipA: 1.3, hipB: 1.3, over: 0.35 });

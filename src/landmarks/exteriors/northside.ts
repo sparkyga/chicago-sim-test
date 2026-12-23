@@ -1,13 +1,13 @@
 import { M } from '../../game/art';
 import { box, label, plinth, railing, SERIF, write, type Kit, type Place } from './kit';
 import { fascia } from './lakeview';
-import { band } from './roofs';
+import { band, bar } from './roofs';
 import { LIME } from './statues';
 
 const G = M.GLOSS, RAINBOW = [0xe23b3b, 0xf28a2e, 0xf4d13d, 0x3aa655, 0x3568c4, 0x7d3fa0];
 
 /** Rainbow pylons of the Legacy Walk, in pairs along Halsted, each with a bronze plaque. */
-export const PYLONS: [number, number][] = [[26.3, -3405.6], [28.4, -3271.4], [43.5, -3271.8], [30.7, -3182.2], [45.8, -3182.3], [47.4, -3100.4], [32.2, -3099.6], [37.3, -2964.2], [51.1, -2964.6], [52.3, -2874.3], [39.7, -2874], [41.2, -2771.6], [54.6, -2771.5], [43.8, -2688.4], [56.4, -2688.4], [45.9, -2563.1], [58.9, -2563.1], [60.8, -2481.9], [47.6, -2481.8], [50.1, -2365.1], [63.5, -2364.9], [69.3, -2107.3]];
+export const PYLONS: [number, number][] = [[25.6, -3405.6], [28.4, -3271.4], [44.8, -3271.8], [30.7, -3182.2], [45.8, -3182.3], [49.6, -3100.4], [32.2, -3099.6], [37.3, -2964.2], [52.4, -2964.6], [54.6, -2874.3], [39, -2874], [41.2, -2771.6], [56.4, -2771.5], [43.1, -2688.4], [58.6, -2688.4], [45.9, -2563.1], [61.2, -2563.1], [63.1, -2481.9], [47.6, -2481.8], [50.1, -2365.1], [64.8, -2364.9], [72.4, -2107.3]];
 export const pylons = (from: number, to: number) => (k: Kit) => {
   for (const [x, z] of PYLONS) {
     if (z < from || z >= to) continue;
@@ -74,7 +74,7 @@ export function altaVista(k: Kit) {
     const t = west ? i : 19 - i, z = Z[i] + (west ? 0 : 0.2), mid = -539 - i * 0.32, gy = k.ground(mid, z), wall = front(mid, z, west ? -1 : 1, gy) ?? (west ? -545.75 - i * 0.186 : -531.65 - i * 0.147), p = k.at(wall, z, west ? 0 : Math.PI), D = p.draw, y = (west ? TOP_W : TOP_E)[i] + 0.5, c = stone[t % 5], u = t % 2 ? 1.4 : -1.4;
     // Something over the cornice: gable, round pediment, balustrade, stepped wall or little towers.
     const kind = t % 5;
-    if (kind === 0) { D.quad([0.5, y, 1.9], [0.5, y, -1.9], [0.5, y + 1.25, 0], [0.5, y + 1.25, 0], c, M.STONE); D.quad([0.05, y, -1.9], [0.05, y, 1.9], [0.05, y + 1.25, 0], [0.05, y + 1.25, 0], c); for (const s of [1, -1]) D.beam([0.28, y + 0.03, s * 2.05], [0.28, y + 1.36, 0], 0.2, 0xe5dfd0); }
+    if (kind === 0) { D.quad([0.5, y, 1.9], [0.5, y, -1.9], [0.5, y + 1.25, 0], [0.5, y + 1.25, 0], c, M.STONE); D.quad([0.05, y, -1.9], [0.05, y, 1.9], [0.05, y + 1.25, 0], [0.05, y + 1.25, 0], c); for (const s of [1, -1]) bar(D, [0.28, y + 0.03, s * 2.05], [0.28, y + 1.36, 0], 0.2, 0xe5dfd0); }
     else if (kind === 1) for (let j = 0; j < 8; j++) { const a = (Math.PI * j) / 8, b = (Math.PI * (j + 1)) / 8, q = (e: number, x: number) => [x, y + Math.sin(e) * 1.1, -Math.cos(e) * 1.6]; D.quad([0.5, y, 0], [0.5, y, 0], q(a, 0.5), q(b, 0.5), c); D.quad([0.05, y, 0], [0.05, y, 0], q(b, 0.05), q(a, 0.05), c); D.quad(q(a, 0.56), q(a, 0), q(b, 0), q(b, 0.56), 0xe5dfd0, 0, true); }
     else if (kind === 2) { D.box(0.3, y + 0.66, 0, 0.26, 0.1, 6.4, c); D.box(0.3, y - 0.02, 0, 0.3, 0.1, 6.4, c); for (let j = 0; j < 13; j++) D.cyl(0.3, -3 + j * 0.5, y, y + 0.62, 0.075, 0.055, 6, c); }
     else if (kind === 3) { D.box(0.3, y + 0.25, 0, 0.36, 0.5, 5, c, M.STONE); D.box(0.3, y + 0.7, 0, 0.36, 0.4, 3, c, M.STONE); D.box(0.3, y + 1.08, 0, 0.36, 0.36, 1.2, c, M.STONE); }
@@ -139,7 +139,7 @@ export function birds(k: Kit) {
   p.block([[2.05, -0.85], [2.6, -0.85], [2.6, 0.85], [2.05, 0.85]], 0.5, 1.7);
   const s = k.at(847.4, -3216.5, -0.3); parkSign(s, 'BIRD SANCTUARY', 'BILL JARVIS');
 }
-export const hamlinSign = (k: Kit) => parkSign(k.at(-2356.5, -1772.5, -0.8), 'HAMLIN PARK');
+export const hamlinSign = (k: Kit) => parkSign(k.at(-2358.5, -1783, -0.8), 'HAMLIN PARK');
 export const northPond = (k: Kit) => parkSign(k.at(949.5, -963.5, Math.PI), 'NORTH POND', 'NATURE SANCTUARY');
 
 /** Lathrop Homes: a colonnade across the mouth of each courtyard on Hoyne Avenue, with the name over it. */

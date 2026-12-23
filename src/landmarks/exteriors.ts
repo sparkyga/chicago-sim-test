@@ -1,10 +1,9 @@
 import type { Game } from '../game/game';
-import { solid } from '../game/art';
 import { acts } from './exteriors/acts';
 import * as H from './exteriors/churches';
 import { BELMONT, boats, DIVERSEY } from './exteriors/harbors';
 import { honeycomb } from './exteriors/honeycomb';
-import { clear, clearWall, group } from './exteriors/kit';
+import { clear, clearWall, group, shell } from './exteriors/kit';
 import * as L from './exteriors/lakeview';
 import * as A from './exteriors/lincolnpark';
 import * as N from './exteriors/monuments';
@@ -64,7 +63,7 @@ export function exteriors(g: Game) {
   group(g, 'wundersgate', -966, -3757, 160, O.wundersGate);
   group(g, 'birds', 845, -3222, 160, O.birds);
   group(g, 'dogbeach', 793, -2805, 150, O.dogBeach);
-  group(g, 'hamlin', -2356, -1772, 130, O.hamlinSign);
+  group(g, 'hamlin', -2358, -1783, 130, O.hamlinSign);
   clear(g, 949.5, -963.5, 3);
   group(g, 'northpond', 949, -963, 130, O.northPond);
   group(g, 'lathrop', -2405, -1164, 170, O.lathrop);
@@ -124,6 +123,13 @@ export function exteriors(g: Game) {
   clear(g, 770, 846.7, 13, { trees: false, furniture: false, buildings: true }); // its corners average in the next chunk
   for (const [x, z] of [[-1176.1, -1762.9], [-991.2, 1559.6], [-1080.7, 1962.6], [-2637.7, 1996.4], [-1839.2, 469.5], [-485, -1726.1], [-506.2, -1726.1]]) clear(g, x, z, 7, { trees: false, furniture: false, buildings: true });
   for (const [x, z, r] of [[781, 812, 9], [765, 800, 8], [-1152, -1763, 12], [-1042, 1560, 12], [-1050, 1963, 14], [-2658, 1997, 9], [-1792, 472, 14], [730, -3547, 7]]) clear(g, x, z, r, { doors: true });
+  // The laser survey took the edges and pinnacles of these buildings for tall trees. Nothing grows this close to their walls.
+  const box = (x0: number, x1: number, z0: number, z1: number): [number, number][] => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], ring = (...v: number[]) => Array.from({ length: v.length / 2 }, (_, i): [number, number] => [v[i * 2], v[i * 2 + 1]]);
+  for (const r of [
+    box(747.9, 789, 801, 890), box(-1229, -1153.5, -1778.5, -1745.8), box(-1040, -981, 1544.9, 1575.2), box(-1114.6, -1054, 1944, 1984), box(-2655, -2622, 1988, 2004), box(-1869, -1796.5, 452, 497), box(1856.6, 1871, 1357.5, 1379), box(1776, 1811, 994.5, 1024),
+    ring(1410.9, 843, 1424, 841.5, 1442, 833.5, 1466.5, 885, 1466.5, 897, 1479.5, 912, 1479.5, 925, 1462, 943.6, 1410.9, 943.6), ring(1312, 105, 1318, 80, 1340, 69, 1352, 63.5, 1360.5, 79, 1350.5, 93, 1346, 111, 1348.5, 128, 1334, 137), ring(1488.6, 873, 1492.4, 871, 1519.4, 929.4, 1515.6, 931.2),
+  ]) g.world.clearing(r, { furniture: false, cars: false });
+  for (const [x, z] of [[-781.5, 1441.5], [-800.5, 1458.5], [-1165.5, 336.5], [-1200.5, 346.5]]) clear(g, x, z, 1.5, { furniture: false }); // the last two grew through the bridge
   group(g, 'stmichael', 765, 842, 'chunk', H.stMichael);
   group(g, 'alphonsus', -1192, -1763, 'chunk', H.alphonsus);
   group(g, 'kostka', -1009, 1559, 'chunk', H.kostka);
@@ -131,7 +137,7 @@ export function exteriors(g: Game) {
   group(g, 'orthodox', -2638, 1996, 'chunk', H.orthodox);
   group(g, 'angels', -1832, 472, 'chunk', H.angels);
   // Spires and domes show from much further away than that.
-  const s = solid(H.steeples());
+  const s = shell(H.steeples());
   s.castShadow = false; s.name = 'steeples';
   g.stage.scene.add(s);
   acts(g);

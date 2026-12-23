@@ -1,9 +1,10 @@
 import * as THREE from 'three';
-import { DISPLAY, paint, solid } from '../../game/art';
+import { DISPLAY, paint } from '../../game/art';
 import { Builder } from '../../game/builder';
 import type { Game } from '../../game/game';
 import type { Built } from '../../game/sites';
-import { lambert } from '../../render/materials';
+import { lambert, propMaterial } from '../../render/materials';
+import { geometry } from '../../render/models';
 import { Shape } from '../../world/build/shape';
 import type { Solids } from '../../world/collision';
 import { Floors } from '../../world/walk';
@@ -65,6 +66,14 @@ class Boards {
     return m;
   }
 }
+
+/** The shared material for solid things, but seen from both sides, and shaded the same from both: a jetpack gets behind every
+ *  sign and under every eave, and not every shape is closed there. */
+const BOTH = propMaterial(true), patch = BOTH.onBeforeCompile;
+BOTH.shadowSide = THREE.BackSide;
+BOTH.customProgramCacheKey = () => 'prop2x';
+BOTH.onBeforeCompile = (s, r) => { patch.call(BOTH, s, r); s.fragmentShader = s.fragmentShader.replace('vec3 n = normalize(vWN)', 'float facing = gl_FrontFacing ? 1.0 : -1.0; vec3 n = facing * normalize(vWN)').replaceAll('normalize(vON)', 'facing * normalize(vON)'); };
+export function shell(S: Shape) { const m = new THREE.Mesh(geometry(S.done()), BOTH); m.castShadow = m.receiveShadow = true; return m; }
 
 /** A builder that shares its buffers with the other places of the group. Finish one place before starting the next. */
 export class Place extends Builder {
@@ -149,7 +158,7 @@ export class Kit {
   built(): Built {
     const root = new THREE.Group(), b = this.boards.mesh();
     if (this.T.v) fold(this.S, this.T);
-    if (this.S.v) root.add(solid(this.S));
+    if (this.S.v) root.add(shell(this.S));
     if (b) root.add(b);
     if (this.extra.length) root.add(...this.extra);
     root.position.set(this.x, this.y, this.z);

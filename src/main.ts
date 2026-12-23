@@ -8,6 +8,7 @@ import { Atlas } from './game/atlas';
 import { Game } from './game/game';
 import { QUESTS } from './game/quests';
 import { landmarks } from './landmarks';
+import { FRONTS } from './landmarks/exteriors/fronts';
 import { Stage } from './render/stage';
 import { el } from './ui/dom';
 import { Hud } from './ui/hud';
@@ -48,7 +49,7 @@ async function boot() {
       hoodVisited: (n) => store.data.hoods.includes(n),
       quests: () => QUESTS.filter((q) => q.x !== undefined && !game.quests.has(q.id)),
       stuck: () => game.stuck,
-      go: (p) => { menu.close(); if (game.waypoint && Math.hypot(game.waypoint.x - p.x, game.waypoint.z - p.z) < 60) game.waypoint = null; game.goTo(p.x, p.z, p.place ? { face: [p.x, p.z] } : {}); },
+      go: (p) => { menu.close(); if (game.waypoint && Math.hypot(game.waypoint.x - p.x, game.waypoint.z - p.z) < 60) game.waypoint = null; const f = FRONTS[p.place ?? '']; if (f) game.goTo(f[0], f[1], { face: [f[2], f[3]] }); else game.goTo(p.x, p.z, p.place ? { face: [p.x, p.z] } : {}); },
     };
     const mini = new MiniMap(base, atlas, model), menu = new Menu(document.body, game, base, model);
     hud.right.append(widget.el);

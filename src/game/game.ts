@@ -6,6 +6,7 @@ import { conditions, type Live } from '../core/live';
 import { Prompts } from '../core/prompts';
 import type { Store } from '../core/save';
 import { saveSettings, type Settings } from '../core/settings';
+import { front } from '../landmarks/exteriors/fronts';
 import { Rig } from '../player/camera';
 import { EYE, HEIGHT, Player, RADIUS } from '../player/player';
 import { Fx } from '../render/fx';
@@ -356,7 +357,7 @@ export class Game {
     hud.setWhere({ street: l?.name ?? '', block: l?.number ? `${Math.floor(l.number / 100) * 100} ${l.side}` : '', area: E.area, place: E.place?.n ?? '' });
     const n = this.progress.next;
     hud.setXp(store.data.xp, n?.from ?? 0, n?.def.xp ?? null, n ? `${n.def.name} at ${n.def.xp.toLocaleString('en-US')}` : 'Everything unlocked', store.data.door ? 3 : store.data.keys.length);
-    const w = this.waypoint;
+    const w = front(this.waypoint);
     this.beacon.show(w, w ? this.world.surface(w.x, w.z).y : 0, this.stage.camera.position);
     if (!w) { hud.setWay(null); return; }
     const d = Math.hypot(w.x - P.x, w.z - P.z);

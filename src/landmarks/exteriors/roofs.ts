@@ -37,10 +37,18 @@ export function band(S: Shape, x: number, z: number, y0: number, y1: number, r0:
 /** The same on a square, sized by half its side and turned by `turn`. */
 export const square = (S: Shape, x: number, z: number, y0: number, y1: number, h0: number, h1: number, color: number, code = 0, turn = 0, cap = false) => stage(S, x, z, y0, y1, h0 * Math.SQRT2, h1 * Math.SQRT2, 4, color, code, { turn: turn + Math.PI / 4, cap });
 
+/** A square bar from a to b with closed ends. */
+export function bar(S: Shape, a: number[], b: number[], w: number, color: number, code = 0) {
+  S.beam(a, b, w, color, code);
+  const d = b.map((q, i) => q - a[i]), l = Math.hypot(d[0], d[1], d[2]), u = d.map((q) => q / l), f = Math.hypot(u[0], u[2]), s = f < 0.05 ? [1, 0, 0] : [-u[2] / f, 0, u[0] / f], t = [s[1] * u[2] - s[2] * u[1], s[2] * u[0] - s[0] * u[2], s[0] * u[1] - s[1] * u[0]];
+  const c = (p: number[], i: number, j: number) => p.map((q, k) => q + ((s[k] * i + t[k] * j) * w) / 2);
+  S.quad(c(a, 1, -1), c(a, 1, 1), c(a, -1, 1), c(a, -1, -1), color, code); S.quad(c(b, -1, -1), c(b, -1, 1), c(b, 1, 1), c(b, 1, -1), color, code);
+}
+
 /** Latin cross, its arms along x turned by `turn`. */
 export function cross(S: Shape, x: number, z: number, y: number, h: number, color: number, code = 0, turn = 0) {
   const c = Math.cos(turn) * h * 0.3, s = Math.sin(turn) * h * 0.3, t = h * 0.085;
-  S.beam([x, y - 0.2, z], [x, y + h, z], t, color, code); S.beam([x - c, y + h * 0.68, z - s], [x + c, y + h * 0.68, z + s], t, color, code);
+  bar(S, [x, y - 0.2, z], [x, y + h, z], t, color, code); bar(S, [x - c, y + h * 0.68, z - s], [x + c, y + h * 0.68, z + s], t, color, code);
 }
 
 /** Move every edge of a mapped outline inwards by `d`. Mapped outlines have their inside on the left when read as x east, z south. */
