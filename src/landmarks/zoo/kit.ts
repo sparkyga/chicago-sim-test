@@ -1,7 +1,7 @@
 import earcut from 'earcut';
 import * as THREE from 'three';
 import { M, PANE } from '../../game/art';
-import { glassMaterial } from '../../render/materials';
+import { lambert } from '../../render/materials';
 import { Builder } from '../../game/builder';
 import type { Game } from '../../game/game';
 import { geometry } from '../../render/models';
@@ -11,8 +11,15 @@ import { ART, ART_LIT, Prints, shapeOf, zooMesh } from './art';
 import { NearShadow } from './cast';
 import type { P2 } from './life';
 
-/** Water seen from the side, through a window. */
-const DEEP = glassMaterial(0x1d7f96, 0.4);
+/** Water seen from the side: a plain veil, evenly lit, without the reflections of glass. */
+export const veil = (tint: number, opacity: number) => lambert({ name: 'zoo-veil', color: '', glow: '' }, { color: tint, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
+export function veils(s: Shape, m: THREE.Material) {
+  const g = geometry(s.done()), n = g.getAttribute('normal'), o = new THREE.Mesh(g, m);
+  for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0);
+  o.renderOrder = 3;
+  return o;
+}
+const DEEP = veil(0x1d7f96, 0.4);
 export const STEEL = 0x39423f, TIMBER = 0x7d5c3f, STONE = 0xa9a294, ROCK = 0x968c7e, WALK = 0xd2c6ae;
 const hash = (n: number) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
@@ -351,7 +358,7 @@ export class Kit {
       this.shadow = new NearShadow(m, dark);
     }
     if (this.glass.v) { const m = new THREE.Mesh(geometry(this.glass.done()), PANE); m.renderOrder = 4; this.panes.push(m); G.add(m); }
-    if (this.deep.v) { const m = new THREE.Mesh(geometry(this.deep.done()), DEEP); m.renderOrder = 3; this.panes.push(m); G.add(m); }
+    if (this.deep.v) { const m = veils(this.deep, DEEP); this.panes.push(m); G.add(m); }
     G.position.set(this.x0, 0, this.z0);
     if (extra.length) { const W = new THREE.Group(); W.position.set(-this.x0, 0, -this.z0); W.add(...extra); G.add(W); }
     return G;

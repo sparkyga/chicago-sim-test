@@ -4,13 +4,13 @@ import { key } from '../../core/input';
 import { M, PANE } from '../../game/art';
 import type { Game } from '../../game/game';
 import { geometry } from '../../render/models';
-import { glassMaterial } from '../../render/materials';
 import type { Room } from '../../render/rooms';
 import { Shape } from '../../world/build/shape';
 import { zooMesh, Prints } from './art';
 import { fingers, gate } from './gates';
 import { KINDS } from './kinds';
 import type { P2 } from './life';
+import { veil, veils } from './kit';
 import type { Zone } from './zones';
 
 /** Middle of the round pool, which is about 12.4 m in radius. */
@@ -144,12 +144,12 @@ class Den {
     ring.forEach((a, i) => { const b = ring[(i + 1) % 36]; S.quad(p(b[0], bed, b[1]), p(a[0], bed, a[1]), p(X, bed + 0.25, Z), p(X, bed + 0.25, Z), 0x4c8d92, M.ROCK); });
     ring.forEach((a, i) => { const b = ring[(i + 1) % 36]; S.quad(p(a[0], L - 0.035, a[1]), p(b[0], L - 0.035, b[1]), p(X, L - 0.035, Z), p(X, L - 0.035, Z), 0xbdeaf0, M.POOL); });
     for (const [x, z, r] of [[1289, -165, 0.7], [1292.6, -159.4, 0.9], [1299, -158, 0.8], [1286.6, -160.6, 0.6], [1296, -176.4, 1], [1301, -156.9, 0.5]]) S.ball(x - X, bed + 0.1, z - Z, r, r * 0.6, r * 0.85, 7, 0x5b8286, M.ROCK);
-    for (const r of [12.75, 9.6, 6.2]) for (let a = 20; a < 160; a += 10) { const [ax, az] = on(a, r), [bx, bz] = on(a + 10, r); D.quad(p(ax, bed, az), p(bx, bed, bz), p(bx, L - 0.05, bz), p(ax, L - 0.05, az), 0xffffff); }
-    const solid = zooMesh(S, prints, this.g.input.touch), pane = new THREE.Mesh(geometry(T.done()), PANE), murk = new THREE.Mesh(geometry(D.done()), MURK);
+    for (const r of [12.75, 11.2, 9.6, 8, 6.4, 4.8]) for (let a = 20; a < 160; a += 10) { const [ax, az] = on(a, r), [bx, bz] = on(a + 10, r); D.quad(p(ax, bed, az), p(bx, bed, bz), p(bx, L - 0.05, bz), p(ax, L - 0.05, az), 0xffffff); }
+    const solid = zooMesh(S, prints, this.g.input.touch), pane = new THREE.Mesh(geometry(T.done()), PANE), murk = veils(D, MURK);
     solid.castShadow = false; pane.renderOrder = 6; murk.renderOrder = 5;
     G.add(solid, murk, pane); G.position.set(X, 0, Z);
     return G;
   }
 }
 /** Dark, so that a seal close to the glass stands out against the far side. */
-const MURK = glassMaterial(0x0c4a60, 0.3);
+const MURK = veil(0x0c4a60, 0.16);
