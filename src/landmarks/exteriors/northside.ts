@@ -1,6 +1,7 @@
 import { M } from '../../game/art';
 import { box, label, plinth, railing, SERIF, write, type Kit, type Place } from './kit';
 import { fascia } from './lakeview';
+import { band } from './roofs';
 import { LIME } from './statues';
 
 const G = M.GLOSS, RAINBOW = [0xe23b3b, 0xf28a2e, 0xf4d13d, 0x3aa655, 0x3568c4, 0x7d3fa0];
@@ -76,12 +77,13 @@ export function altaVista(k: Kit) {
     else if (kind === 2) { D.box(0.3, y + 0.66, 0, 0.26, 0.1, 6.4, c); for (let j = 0; j < 13; j++) D.cyl(0.3, -3 + j * 0.5, y, y + 0.62, 0.075, 0.055, 6, c); }
     else if (kind === 3) { D.box(0.3, y + 0.25, 0, 0.36, 0.5, 5, c, M.STONE); D.box(0.3, y + 0.7, 0, 0.36, 0.4, 3, c, M.STONE); D.box(0.3, y + 1.08, 0, 0.36, 0.36, 1.2, c, M.STONE); }
     else for (const s of [1, -1]) { D.box(0.3, y + 0.35, s * 2.6, 0.7, 0.7, 0.8, c, M.STONE); for (let j = 0; j < 4; j++) { const a = [[0.36, 0.42], [-0.36, 0.42], [-0.36, -0.42], [0.36, -0.42]], [m, n] = [a[j], a[(j + 1) % 4]]; D.quad([0.3 + m[0], y + 0.7, s * 2.6 + m[1]], [0.3 + n[0], y + 0.7, s * 2.6 + n[1]], [0.3, y + 1.5, s * 2.6], [0.3, y + 1.5, s * 2.6], green, M.SHINGLE, true); } }
+    if (kind < 2) { const w = kind ? 1.6 : 2.05; D.quad([0.05, y, -w], [0.55, y, -w], [0.55, y, w], [0.05, y, w], c); } // seen from the street
     // A porch of two columns over the door on some, a stained glass light on others.
     if (t % 3 !== 1) { for (const s of [1, -1]) D.cyl(0.95, u + s * 0.95, 0.5, 3.1, 0.13, 0.11, 10, 0xe9e4d8, M.CONCRETE); D.box(0.55, 3.25, u, 1.1, 0.34, 2.4, 0xe9e4d8, M.CONCRETE); D.box(0.55, 3.46, u, 1.2, 0.1, 2.6, c); }
     else D.box(0.08, 3.1, u, 0.1, 0.5, 1.3, [0x3f6fa0, 0xb84a3a, 0xd9a93a][t % 9 / 3 | 0], M.SIGN);
   }
   // Gas lamps down both sides, and a plate at each end.
-  for (let i = 0; i < 9; i++) for (const s of [1, -1]) { const p = k.at(-539.9 - i * 0.44 + s * 4.75, -3474 - i * 16.4 - (s > 0 ? 0 : 8)), D = p.draw; D.cyl(0, 0, -0.1, 0.5, 0.13, 0.09, 8, 0x23302b); D.cyl(0, 0, 0.5, 2.9, 0.055, 0.045, 8, 0x23302b); D.box(0, 2.9, 0, 0.5, 0.05, 0.05, 0x23302b); D.cyl(0, 0, 2.98, 3.4, 0.11, 0.18, 6, 0xffe2a6, M.LAMP); D.cyl(0, 0, 3.4, 3.62, 0.23, 0.04, 6, 0x23302b); p.post(0, 0, 0.12, 0, 3.4); }
+  for (let i = 0; i < 9; i++) for (const s of [1, -1]) { const p = k.at(-539.9 - i * 0.44 + s * 4.75, -3474 - i * 16.4 - (s > 0 ? 0 : 8)), D = p.draw; D.cyl(0, 0, -0.1, 0.5, 0.13, 0.09, 8, 0x23302b); D.cyl(0, 0, 0.5, 2.9, 0.055, 0.045, 8, 0x23302b); D.box(0, 2.9, 0, 0.5, 0.05, 0.05, 0x23302b); D.cyl(0, 0, 2.98, 3.4, 0.11, 0.18, 6, 0xffe2a6, M.LAMP); band(D, 0, 0, 3.4, 3.62, 0.23, 0.04, 6, 0x23302b); p.post(0, 0, 0.12, 0, 3.4); }
   for (const [x, z, a] of [[-533.8, -3463.6, -Math.PI / 2], [-537.6, -3617.6, Math.PI / 2]]) { const p = k.at(x, z, a), D = p.draw; for (const s of [1, -1]) D.beam([0, 0, s * 0.75], [0, 1.9, s * 0.75], 0.09, 0x23302b); D.box(0, 1.5, 0, 0.08, 0.95, 1.9, 0x23302b); for (const f of [0, Math.PI]) p.board(1.75, 0.82, (c, W, H) => { box(c, 0, 0, W, H, '#5a4a2c'); write(c, 'ALTA VISTA TERRACE', W / 2, H * 0.36, W * 0.88, H * 0.3, '#e9d9a8', { font: SERIF, weight: 700 }); write(c, 'CHICAGO LANDMARK', W / 2, H * 0.7, W * 0.7, H * 0.17, '#e9d9a8', { weight: 600 }); }, f ? -0.05 : 0.05, 1.5, 0, { a: f, px: 150, key: 'alta' }); p.post(0, 0.75, 0.1, 0, 1.9); p.post(0, -0.75, 0.1, 0, 1.9); }
 }
 
@@ -90,7 +92,7 @@ export function wunders(k: Kit) {
   const W = k.g.world, st = [0xb9b4a8, 0xa39e93, 0xc9c4b6, 0x8f8a80, 0x9b8074];
   let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 26; i++) for (let j = 0; j < 40; j++) {
-    const x = -742 + i * 5 + (rnd() - 0.5) * 0.8, z = -3778 + j * 3.4 + (rnd() - 0.5) * 0.7, r = rnd(), s = W.surface(x, z), h = rnd(), kind = rnd();
+    const x = -742 + i * 5 + (rnd() - 0.5) * 0.8, z = -3778 + j * 3.4 + (rnd() - 0.5) * 0.7, r = rnd(), s = (k.look(x, z), W.surface(x, z)), h = rnd(), kind = rnd();
     if (r < 0.52 || s.cls < 11 || s.cls > 14 || Math.hypot(x + 690, z + 3700) > 82) continue;
     const q = W.collision.resolve(x, z, s.y, s.y + 1.2, 0.9, 0.2);
     if (q.hx || q.hz) continue;
@@ -133,6 +135,7 @@ export function birds(k: Kit) {
   const s = k.at(847.4, -3216.5, -0.3); parkSign(s, 'BIRD SANCTUARY', 'BILL JARVIS');
 }
 export const hamlinSign = (k: Kit) => parkSign(k.at(-2356.5, -1772.5, -0.8), 'HAMLIN PARK');
+export const northPond = (k: Kit) => parkSign(k.at(949.5, -963.5, Math.PI), 'NORTH POND', 'NATURE SANCTUARY');
 
 /** Lathrop Homes: a brick colonnade between the blocks on Hoyne Avenue, and the name. */
 export function lathrop(k: Kit) {

@@ -1,6 +1,8 @@
-import { M } from '../../game/art';
+import { M, solid } from '../../game/art';
+import { Shape } from '../../world/build/shape';
 import { dog, person } from './figures';
 import { box, write, type Kit, type Place } from './kit';
+import { band } from './roofs';
 import { BRONZE, GRANITE, LIME, warm } from './statues';
 
 const G = M.GLOSS;
@@ -28,7 +30,7 @@ export function scarecrow(k: Kit) {
   const p = k.at(466.4, -160.3, -0.8), D = p.draw, straw = 0xc9a24f;
   bricks(p, 1.6); p.post(0, 0, 0.45, 0, 2.4); D.cyl(0, 0, 0, 0.25, 0.75, 0.7, 16, GRANITE, M.STONE);
   p.frame(0, 0.25, 0);
-  person(D, { k: 1.12, look: [0.2, -0.05], rh: [0.32, 1.42, 0.3], re: [-0.3, -1, 0.6], lh: [0.05, 0.98, -0.42], le: [-1, 0, -0.4], rf: [0.1, 0, 0.16], lf: [0, 0, -0.12] }, { skin: BRONZE, cloth: BRONZE, code: G, hem: 0.78, flare: 1.18, bulk: 1.08, hat: (S, a) => { S.cyl(a[0], a[2], a[1] + 0.0, a[1] + 0.05, 0.27, 0.24, 14, BRONZE, G); S.tube([[a[0], a[1] + 0.03, a[2]], [a[0] - 0.02, a[1] + 0.24, a[2]], [a[0] - 0.1, a[1] + 0.42, a[2] + 0.03]], [0.15, 0.09, 0.02], 9, BRONZE, G); } });
+  person(D, { k: 1.12, look: [0.2, -0.05], rh: [0.32, 1.42, 0.3], re: [-0.3, -1, 0.6], lh: [0.05, 0.98, -0.42], le: [-1, 0, -0.4], rf: [0.1, 0, 0.16], lf: [0, 0, -0.12] }, { skin: BRONZE, cloth: BRONZE, code: G, hem: 0.78, flare: 1.18, bulk: 1.08, hat: (S, a) => { band(S, a[0], a[2], a[1], a[1] + 0.05, 0.27, 0.24, 14, BRONZE, G); S.tube([[a[0], a[1] + 0.03, a[2]], [a[0] - 0.02, a[1] + 0.24, a[2]], [a[0] - 0.1, a[1] + 0.42, a[2] + 0.03]], [0.15, 0.09, 0.02], 9, BRONZE, G); } });
   // Straw at the cuffs, the neck and the boots.
   const tuft = (x: number, y: number, z: number, u: number) => { for (let i = 0; i < 7; i++) { const a = i * 0.9; D.beam([x, y, z], [x + Math.cos(a) * 0.1, y + u * 0.12, z + Math.sin(a) * 0.1], 0.022, straw); } };
   tuft(0.34, 1.57, 0.33, 1); tuft(0.05, 1.08, -0.46, -1); tuft(0.03, 1.72, 0, 0.4); tuft(0.1, 0.2, 0.18, 1); tuft(0, 0.2, -0.14, 1);
@@ -59,7 +61,7 @@ export function dorothy(k: Kit) {
   // The basket, and Toto at her feet.
   D.cyl(0.14, 0.32, 0.6, 0.78, 0.1, 0.16, 12, 0x9a6f3c, M.BOARDS); D.tube([[0.14, 0.76, 0.18], [0.14, 0.96, 0.3], [0.14, 0.76, 0.46]], [0.014, 0.014, 0.014], 5, 0x9a6f3c);
   const [x, , z] = p.local(TOTO[0], 0, TOTO[1]);
-  p.frame(x, 0.16, z, -0.5); dog(D, 0.62, 0x2e2a27, G, { shaggy: true, sit: true }); p.frame();
+  p.frame(x, 0.16, z, -0.5); dog(D, 0.62, 0x2e2a27, G, { shaggy: true, sit: true }); D.ball(0.318, 0.418, 0, 0.022, 0.02, 0.022, 8, 0xe2b84f, G); p.frame(); // the nose is worn bright
 }
 
 /** Charles Wicker, sweeping the walk, as his granddaughter remembered him. */
@@ -67,7 +69,7 @@ export function wicker(k: Kit) {
   const p = k.at(-2251.4, 1330.8, 0.45), D = p.draw;
   D.cyl(0, 0, -0.2, 0.14, 1.25, 1.2, 18, GRANITE, M.STONE); p.post(0, 0, 0.45, 0, 2);
   p.frame(0, 0.14, 0);
-  person(D, { k: 1.08, chest: [0.09, 1.44, 0], look: [0, 0.22], rh: [0.36, 1.12, 0.2], lh: [0.46, 0.84, 0.02], rf: [-0.12, 0, 0.12], lf: [0.26, 0, -0.1] }, { skin: BRONZE, cloth: BRONZE, code: G, hem: 0.5, flare: 1.12, beard: true, hat: (S, a) => { S.cyl(a[0], a[2], a[1], a[1] + 0.03, 0.18, 0.17, 14, BRONZE, G); S.cyl(a[0], a[2], a[1] + 0.02, a[1] + 0.24, 0.125, 0.13, 12, BRONZE, G); } });
+  person(D, { k: 1.08, chest: [0.09, 1.44, 0], look: [0, 0.22], rh: [0.36, 1.12, 0.2], lh: [0.46, 0.84, 0.02], rf: [-0.12, 0, 0.12], lf: [0.26, 0, -0.1] }, { skin: BRONZE, cloth: BRONZE, code: G, hem: 0.5, flare: 1.12, beard: true, hat: (S, a) => { band(S, a[0], a[2], a[1], a[1] + 0.03, 0.18, 0.17, 14, BRONZE, G); S.cyl(a[0], a[2], a[1] + 0.02, a[1] + 0.24, 0.125, 0.13, 12, BRONZE, G); } });
   D.beam([0.32, 1.45, 0.27], [0.72, 0.18, -0.22], 0.04, BRONZE, G); D.tube([[0.7, 0.24, -0.2], [0.82, 0.02, -0.34]], [0.05, [0.17, 0.06]], 9, 0x8a6a3a, M.BOARDS);
   p.frame();
 }
@@ -130,8 +132,9 @@ export function rat(k: Kit) {
     };
     draw('#efe8db', 1.05); draw('#8d857a', 1);
   }, 0, y + 0.025, 0, { lean: Math.PI / 2, px: 260, cut: true });
-  // Coins, two candles, a plastic flower.
-  for (let i = 0; i < 11; i++) { const a = i * 2.1, r = 0.36 + 0.1 * ((i * 3) % 4) / 4; D.cyl(Math.cos(a) * r * 1.25, Math.sin(a) * r, y + 0.005, y + 0.012, 0.012, 0.012, 7, i % 3 ? 0xb9bcbd : 0xb87333, G); }
+  // The coin the player leaves, and what others left: more coins, two candles, a plastic flower.
+  const own = new Shape(); own.cyl(0, 0, 0, 0.009, 0.024, 0.024, 12, 0xe2b84f, G); const coin = solid(own), [cx, cy, cz] = p.world(-0.05, y + 0.03, 0.02); coin.position.set(cx - k.x, cy - k.y, cz - k.z); k.extra.push(coin); k.each.push(() => { coin.visible = !!k.g.store.data.counts['ext:coin']; });
+  for (let i = 0; i < 11; i++) { const a = i * 2.1, r = 0.36 + 0.1 * ((i * 3) % 4) / 4; D.cyl(Math.cos(a) * r * 1.25, Math.sin(a) * r, y + 0.005, y + 0.014, 0.021, 0.021, 9, i % 3 ? 0xb9bcbd : 0xb87333, G); }
   for (const [x, z, h] of [[-0.62, -0.36, 0.16], [-0.72, -0.2, 0.11]]) { D.cyl(x, z, y, y + h, 0.035, 0.035, 9, 0xb53a3a, G); D.ball(x, y + h + 0.03, z, 0.012, 0.024, 0.012, 6, 0xffc45a, M.LAMP); }
   D.tube([[-0.6, y, 0.34], [-0.58, y + 0.16, 0.36]], [0.006, 0.005], 4, 0x3f7a44); D.ball(-0.58, y + 0.18, 0.36, 0.03, 0.02, 0.03, 7, 0xe2607f);
 }

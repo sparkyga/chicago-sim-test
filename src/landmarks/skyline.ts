@@ -38,6 +38,7 @@ async function build(g: Game) {
   root.add(w.still, w.turning, beacons(lamps));
   // Shadows do not reach this far.
   root.traverse((o) => { o.castShadow = o.receiveShadow = false; o.matrixAutoUpdate = o === w.turning; o.updateMatrix(); });
+  root.name = 'skyline';
   g.stage.scene.add(root);
   g.each.push((dt) => { w.turning.rotation.x += dt * 0.035; });
 }

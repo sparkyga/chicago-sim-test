@@ -44,7 +44,7 @@ function motor() {
 /** Boats in the slips of a harbor from May to October. Which ones are out changes from slip to slip, not from day to day. */
 export const boats = (docks: Dock[], share: number) => (k: Kit) => {
   if (!warm()) return;
-  const W = k.g.world, wet = (x: number, z: number) => isWater(W.classAt(x, z)), put: THREE.Matrix4[][] = [[], [], []], m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
+  const W = k.g.world, wet = (x: number, z: number) => { k.look(x, z); return !!W.chunkAt(x, z) && isWater(W.classAt(x, z)); }, put: THREE.Matrix4[][] = [[], [], []], m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (const [ax, az, bx, bz] of docks) {
     const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;

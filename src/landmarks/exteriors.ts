@@ -1,15 +1,21 @@
 import type { Game } from '../game/game';
+import { solid } from '../game/art';
+import { acts } from './exteriors/acts';
+import * as H from './exteriors/churches';
 import { BELMONT, boats, DIVERSEY } from './exteriors/harbors';
 import { honeycomb } from './exteriors/honeycomb';
 import { clear, clearWall, group } from './exteriors/kit';
 import * as L from './exteriors/lakeview';
+import * as A from './exteriors/lincolnpark';
 import * as N from './exteriors/monuments';
 import * as O from './exteriors/northside';
+import * as T from './exteriors/oldtown';
 import * as P from './exteriors/parks';
 import * as S from './exteriors/statues';
+import * as W from './exteriors/west';
 
 /** Signs, statues and small structures that make the places on the map recognisable from the street.
- *  Each group is one site of 150 to 250 m with at most three draw calls. */
+ *  Each group is one site of 150 to 250 m with two draw calls, plus one or two where something moves. */
 export function exteriors(g: Game) {
   clear(g, 1463, 240, 13);
   group(g, 'honeycomb', 1463, 240, 'chunk', honeycomb);
@@ -59,7 +65,73 @@ export function exteriors(g: Game) {
   group(g, 'birds', 845, -3222, 160, O.birds);
   group(g, 'dogbeach', 793, -2805, 150, O.dogBeach);
   group(g, 'hamlin', -2356, -1772, 130, O.hamlinSign);
+  clear(g, 949.5, -963.5, 3);
+  group(g, 'northpond', 949, -963, 130, O.northPond);
   group(g, 'lathrop', -2404, -1162, 170, O.lathrop);
   group(g, 'belmontharbor', 1005, -2715, 330, boats(BELMONT, 0.5));
   group(g, 'diverseyharbor', 1340, -1120, 340, boats(DIVERSEY, 0.5));
+
+  // Lincoln Park: theatres, taverns, mansions and the buildings in the park.
+  for (const w of [[-2, -719, 10, -707.5], [29.3, -661.1, 18.9, -671.1], [83.1, -956.7, 82.8, -971.2], [128.1, 834, 127.4, 806], [-111.1, 216.7, -126, 217.1], [-1206.2, -204.9, -1200.9, -200], [-1175.7, -226.5, -1180.7, -231.4], [701, -1164.2, 691.2, -1160], [689.9, -1438.5, 704.4, -1439], [1639.6, -766.6, 1595.1, -827.9], [1319.9, 83.5, 1314.7, 104.2], [1211.3, -694.2, 1258.8, -700.6]]) clearWall(g, w[0], w[1], w[2], w[3], 6);
+  clear(g, -83.5, -500, 4); clear(g, 1385.7, -471.5, 7); clear(g, 1009.6, -107, 4);
+  group(g, 'lincolnave', 12, -690, 190, A.biograph, A.lincolnHall);
+  group(g, 'kingston', 83, -964, 170, A.kingston);
+  group(g, 'steppenwolf', 128, 820, 200, A.steppenwolf);
+  group(g, 'armitage', -118, 217, 170, A.oldTownSchool);
+  group(g, 'pequods', -1200, -205, 170, A.pequods);
+  group(g, 'dewes', 698, -1160, 200, A.dewes);
+  group(g, 'brewster', 700, -1445, 190, A.brewster);
+  group(g, 'depaul', -83, -500, 150, A.depaul);
+  group(g, 'massacre', 1010, -107, 150, A.massacre);
+  group(g, 'terracotta', -500, -1726, 'chunk', A.terracotta);
+  group(g, 'notebaert', 1235, -697, 200, A.notebaert);
+  group(g, 'theateronthelake', 1605, -788, 'chunk', A.onTheLake);
+  group(g, 'brauer', 1332, 97, 'chunk', A.brauer);
+  group(g, 'lilygate', 1386, -471, 150, A.lilyGate);
+  group(g, 'clocktower', 730, -3547, 'chunk', A.clockTower);
+
+  // Old Town and the Gold Coast.
+  for (const w of [[1253.4, 936, 1253.2, 915], [1257.6, 1054.7, 1257.5, 1047.7], [1573.9, 902.1, 1563.4, 879.5], [1744.8, 1443.4, 1744.4, 1418.9], [1948.4, 1085.5, 1948.6, 1067.4], [1779.5, 1541, 1779.7, 1557], [1974.7, 2121.5, 2011.2, 2121.1]]) clearWall(g, w[0], w[1], w[2], w[3], 6);
+  clear(g, 1957.5, 1076.4, 4);
+  for (const [x, z, r] of [[1795.1, 1012.1, 7], [1863.5, 1370, 5], [1438, 893, 14]]) clear(g, x, z, r, { trees: false, furniture: false, buildings: true });
+  group(g, 'wells', 1255, 990, 210, T.secondCity, T.zanies);
+  group(g, 'history', 1534, 890, 220, T.history);
+  group(g, 'playboy', 1744, 1431, 170, T.playboy);
+  group(g, 'archbishop', 1794, 1012, 'chunk', T.archbishop);
+  group(g, 'surgical', 1949, 1076, 190, T.surgical);
+  group(g, 'charnley', 1864, 1370, 'chunk', T.charnley);
+  group(g, 'ambassador', 1780, 1549, 180, T.ambassador);
+  group(g, 'esquire', 1993, 2121, 210, T.esquire);
+  group(g, 'oakbeach', 2250, 1885, 220, T.oakBeach);
+  group(g, 'moody', 1440, 896, 'chunk', H.moody);
+
+  // Wicker Park, Bucktown and the river.
+  for (const w of [[-2220.6, 1131.2, -2232.4, 1121.5], [-2351.3, 1047.1, -2323, 1046.2], [-2270.7, 1912, -2270.9, 1903], [-1388.5, 1863.3, -1402.8, 1863.6], [-800.3, 1442.1, -800.2, 1458.1]]) clearWall(g, w[0], w[1], w[2], w[3], 6);
+  clear(g, -1046, 679, 5, { trees: false, furniture: false, buildings: true });
+  for (const [x, z, r] of [[-1037, 695, 5], [-797.4, 1476.5, 3], [-2264.5, 1066.5, 4], [-1167.6, 324.6, 2], [-1564.5, 719, 3], [-2938.5, -84, 3]]) clear(g, x, z, r);
+  group(g, 'sixcorners', -2265, 1090, 220, W.flatIron, W.robey, W.myopic);
+  group(g, 'rainbo', -2271, 1908, 170, W.rainbo);
+  group(g, 'chopin', -1396, 1863, 180, W.chopin);
+  group(g, 'saltshed', -766, 1476, 'chunk', W.saltShed);
+  group(g, 'hideout', -1046, 679, 'chunk', W.hideout);
+  group(g, 'cortland', -1185, 337, 'chunk', W.cortland);
+  group(g, 'trail606', -2286, 652, 180, W.trail606);
+  group(g, 'walsh', -1564, 719, 130, W.walshSign);
+  group(g, 'holstein', -2938, -84, 130, W.holsteinSign);
+
+  // Churches: the map has them as stepped blocks, so near the player they are built from scratch.
+  clear(g, 770, 846.7, 13, { trees: false, furniture: false, buildings: true }); // its corners average in the next chunk
+  for (const [x, z] of [[-1176.1, -1762.9], [-991.2, 1559.6], [-1080.7, 1962.6], [-2637.7, 1996.4], [-1839.2, 469.5], [-485, -1726.1], [-506.2, -1726.1]]) clear(g, x, z, 7, { trees: false, furniture: false, buildings: true });
+  for (const [x, z, r] of [[781, 812, 9], [765, 800, 8], [-1152, -1763, 12], [-1042, 1560, 12], [-1050, 1963, 14], [-2658, 1997, 9], [-1792, 472, 14], [730, -3547, 7]]) clear(g, x, z, r, { doors: true });
+  group(g, 'stmichael', 765, 842, 'chunk', H.stMichael);
+  group(g, 'alphonsus', -1192, -1763, 'chunk', H.alphonsus);
+  group(g, 'kostka', -1009, 1559, 'chunk', H.kostka);
+  group(g, 'trinity', -1084, 1964, 'chunk', H.trinity);
+  group(g, 'orthodox', -2638, 1996, 'chunk', H.orthodox);
+  group(g, 'angels', -1832, 472, 'chunk', H.angels);
+  // Spires and domes show from much further away than that.
+  const s = solid(H.steeples());
+  s.castShadow = false; s.name = 'steeples';
+  g.stage.scene.add(s);
+  acts(g);
 }
