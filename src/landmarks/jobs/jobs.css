@@ -11,7 +11,7 @@
 .job small { grid-column: 1 / -1; font-size: 12.5px; opacity: .85; }
 .job button { appearance: none; grid-column: 1 / -1; justify-self: start; border: 0; border-radius: 4px; background: #f7f5ee26; color: inherit; font-weight: 600; font-size: 14px; padding: 7px 13px 5px; margin-top: 3px; pointer-events: auto; }
 /* With fingers: one compact row without the name, and a button big enough for a thumb. */
-.is-touch .job { grid-template-columns: auto 1fr auto auto; gap: 1px 12px; min-width: 0; max-width: 100%; padding: 7px 7px 10px 12px; }
+.is-touch .job { grid-template-columns: auto 1fr auto auto; gap: 1px 9px; min-width: 0; max-width: 100%; padding: 7px 7px 10px 12px; }
 .is-touch .job b { display: none; }
 .is-touch .job .clock2 { font-size: 16px; min-width: 0; white-space: nowrap; }
 .is-touch .job .left { font-size: 14px; }

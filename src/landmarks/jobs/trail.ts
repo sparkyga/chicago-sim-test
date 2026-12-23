@@ -38,7 +38,7 @@ export function trail(g: Game) {
     const art = paint(512, 396, (c, w, h) => {
       c.fillStyle = '#2f5547'; c.fillRect(0, 0, w, h); c.fillStyle = '#f4efdc'; c.textAlign = 'left'; c.textBaseline = 'middle';
       c.font = `800 60px ${DISPLAY}`; c.fillText('THE', 34, 62); c.font = `900 150px ${DISPLAY}`; c.fillText('606', 30, 152); const x0 = 30 + c.measureText('606').width + 26;
-      c.font = `700 34px ${DISPLAY}`; ['A freight line', 'until 2001,', 'a park since 2015.'].forEach((t, i) => c.fillText(t, x0, 92 + i * 42, w - 24 - x0));
+      c.font = `700 32px ${DISPLAY}`; ['Freight line', 'until 2001.', 'Park since 2015.'].forEach((t, i) => c.fillText(t, x0, 96 + i * 42, w - 24 - x0));
       c.strokeStyle = '#e8b04a'; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath();
       const X = (x: number) => 40 + ((x + 3108) / 1604) * 432, Z = (z: number) => 262 + (z - 640) * 0.42;
       TRAIL.p.forEach(([x, z], i) => { if (i) c.lineTo(X(x), Z(z)); else c.moveTo(X(x), Z(z)); }); c.stroke();
