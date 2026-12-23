@@ -22,6 +22,8 @@ export class Car {
   /** May pass the junction ahead; order in which cars got leave; seconds waited at a stop line, and since when. */
   leave = false; rank = 0; waited = 0; since = 0;
   v = 0; a = 0;
+  /** Height above the profile of a bridge, or null on the ground. */
+  lift: number | null = null;
   x = 0; y = 0; z = 0; yaw = 0; pitch = 0; roll = 0; hx = 1; hz = 0; spin = 0;
   /** Distance along its way and to the right of the middle. */
   r = 0; d = 0;
@@ -414,7 +416,7 @@ export class Traffic {
 
   /** Put the body on the road: both axles on the line, wheels on the ground. */
   pose(c: Car, dt: number) {
-    const N = this.net, P = c.crossing ? c.curve! : c.path, e = c.len * (c.kind === BUS ? 0.27 : 0.3);
+    const P = c.crossing ? c.curve! : c.path, e = c.len * (c.kind === BUS ? 0.27 : 0.3);
     c.i = piece(P, c.s, c.i);
     const f = Math.max(0, Math.min(1, (c.s - P.s[c.i]) / (P.s[c.i + 1] - P.s[c.i] || 1)));
     c.r = P.r[c.i] + (P.r[c.i + 1] - P.r[c.i]) * f; c.d = P.d[c.i] + (P.d[c.i + 1] - P.d[c.i]) * f;
@@ -425,25 +427,45 @@ export class Traffic {
     c.hx = (fx - bx) / l; c.hz = (fz - bz) / l;
     c.x = (fx + bx) / 2; c.z = (fz + bz) / 2;
     c.yaw = Math.atan2(-c.hx, -c.hz);
-    const way = N.way[c.track], up = c.crossing ? N.deck(N.way[N.start[c.past]], P === c.curve ? 1e9 : 0) ?? N.deck(way, 0) : N.deck(way, c.r), a = this.height(fx, fz, up), b = this.height(bx, bz, up);
-    c.y = (a + b) / 2;
+    // Along bridges the height comes from the profile of the road: the ground next to their ends is rough.
+    const up = this.deck(c, 0), near = up ?? this.edge, a = this.height(fx, fz, near, up === null), b = this.height(bx, bz, near, up === null), y = (a + b) / 2;
+    let rise = a - b;
+    if (up === null) { c.y = y; c.lift = null; } else {
+      c.lift = c.lift === null ? (dt > 0 ? c.y - up : y - up) : c.lift + (y - up - c.lift) * (1 - Math.exp(-2.6 * dt));
+      c.y = up + c.lift;
+      const u = this.deck(c, e), w = this.deck(c, -e);
+      if (u !== null && w !== null) rise = u - w;
+    }
     const lean = c.kind === CYCLE ? 0 : Math.max(-0.018, Math.min(0.03, -c.a * 0.006)), k = dt > 0 ? 1 - Math.exp(-7 * dt) : 1, turn = dt > 0 ? (ox * c.hz - oz * c.hx) / dt : 0;
-    c.pitch += (Math.atan2(a - b, l) - lean - c.pitch) * k;
+    c.pitch += (Math.atan2(rise, l) - lean - c.pitch) * k;
     c.roll += ((c.kind === CYCLE ? 1 : -0.16) * Math.max(-0.35, Math.min(0.35, (turn * c.v) / 9.8)) - c.roll) * k;
   }
 
-  /** Ground, bridge or plate under a wheel. */
-  private height(x: number, z: number, up: number | null) {
+  /** Height of the bridge under a car, o metres ahead of its middle, or null on the ground. */
+  private deck(c: Car, o: number): number | null {
+    const N = this.net, way = N.way[c.track];
+    this.edge = null;
+    if (!c.crossing) return N.deck(way, c.r + o);
+    const start = N.start[c.past], last = N.path(start), from = N.deck(N.way[start], last.r[last.n - 1]), to = N.deck(way, c.path.r[0]), f = Math.max(0, Math.min(1, (c.s + o) / c.curve!.len));
+    if (from !== null && to !== null) return from + (to - from) * f;
+    this.edge = from ?? to;
+    return null;
+  }
+
+  /** Where a bridge ends in a junction: its height there, as a hint. */
+  private edge: number | null = null;
+  /** Ground, bridge or plate under a wheel: the highest near `up`. */
+  private height(x: number, z: number, up: number | null, rough = false) {
     const W = this.world, s = W.surface(x, z);
     if (up === null) return s.water ? 0 : s.y;
-    this.up = up;
-    this.top = !s.water && Math.abs(s.y - up) < 1.1 ? s.y : -1e9;
+    this.up = up; this.tol = rough ? 2.2 : 1.1;
+    this.top = !s.water && Math.abs(s.y - up) < this.tol ? s.y : -1e9;
     W.chunkAt(x, z)?.decks?.each(x, z, this.take);
     W.walks.each(x, z, this.take);
-    return this.top > -1e8 ? this.top : up;
+    return this.top > -1e8 ? this.top : rough && !s.water ? s.y : up;
   }
-  private up = 0; private top = 0;
-  private take = (h: number) => { if (Math.abs(h - this.up) < 1.1 && h > this.top) this.top = h; };
+  private up = 0; private top = 0; private tol = 1.1;
+  private take = (h: number) => { if (Math.abs(h - this.up) < this.tol && h > this.top) this.top = h; };
 
   // ------------------------------------------------------------- population --
   /** Make room for a new car on a track at distance s. Null if something is in the way. */
@@ -474,7 +496,7 @@ export class Traffic {
     c.id = this.ids++; c.live = true;
     c.crossing = false; c.past = -1; c.pastS = 0; c.pastLine = c.curve = null; c.held = 0; c.honked = false; c.still = 0; c.age = 0; c.spin = this.rnd() * 6; c.a = 0; c.pitch = 0; c.roll = 0; c.route = 0; c.brake = 0;
     c.zeal = 0.9 + 0.17 * this.rnd();
-    c.v = v;
+    c.v = v; c.lift = null;
     this.pose(c, 0);
     this.cars.push(c);
     return c;
