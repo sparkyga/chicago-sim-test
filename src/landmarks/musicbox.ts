@@ -85,6 +85,7 @@ export function musicbox(g: Game) {
       update: (dt) => {
         show.update(dt);
         if (!(crowd.root.visible = out.root!.visible = seen())) return;
+        seats.visible = open.visible = both((x) => x > 16.4).some((v) => v); // the low wall hides them from the lobby
         sway += dt;
         const k = show.organ ? 1 : 0, s = Math.sin(sway * 6.9) * 0.035 * k; // rocks along the bench in time
         player.x = home.x + s * Math.cos(yaw); player.z = home.z - s * Math.sin(yaw); player.yaw = yaw + s * 1.6;

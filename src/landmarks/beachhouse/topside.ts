@@ -39,6 +39,7 @@ export function topside(B: Builder, glass: Shape, art: Prints) {
     // Seen from outside the walls run the other way round on the port side; the outline goes from starboard over the bow to port, which is left to right.
     house(a, b, side ? (i === 0 ? [{ u0: 0.5, u1: 1.9, v0: Y + 0.95, v1: Y + 2.15 }, { u0: 2.6, u1: 4.0, v0: Y + 0.95, v1: Y + 2.15 }, { u0: 6.05, u1: 7.3, v0: Y, v1: Y + 2.2, door: true }] : [{ u0: 0.25, u1: 1.5, v0: Y, v1: Y + 2.2, door: true }, { u0: 3.55, u1: 4.95, v0: Y + 0.95, v1: Y + 2.15 }, { u0: 5.65, u1: 7.05, v0: Y + 0.95, v1: Y + 2.15 }]) : [{ u0: 0.22, u1: l - 0.22, v0: Y + 0.95, v1: Y + 2.15 }]);
   }
+  for (const s of [1, -1]) facing(D, [-5.2, Y, s * 4.7], [-5.2, Y, s * 4.54], [-5.2, ROOF, s * 4.54], [-5.2, ROOF, s * 4.7], [-1, 0, 0], BLUE);
   const grow = (o: [number, number][], k: number): [number, number][] => { const cx = -0.4; return o.map(([x, z]) => [x + (x > 2 ? k : 0) * Math.min(1, (x - cx) / 3), z + Math.sign(z) * k * (Math.abs(z) > 1.4 ? 1 : 0.4)]); };
   // The roof leaves room for the funnel.
   const roof = (x0: number, x1: number, cx: number, front: [number, number][] | null, W: number) => {
@@ -67,6 +68,7 @@ export function topside(B: Builder, glass: Shape, art: Prints) {
     B.floors.quad(B.world(x0, ya + 0.12, za), B.world(x1, ya + 0.12, za), B.world(x1, yb + 0.12, zb), B.world(x0, yb + 0.12, zb), 0.12, C.DECK);
   }
   for (const s of [1, -1]) {
+    { const z = s * 4.95, y = ROOF - 0.1; facing(D, [x0, y, z], [x1, y, z], [x1, y + 0.12, z], [x0, y + 0.12, z], [0, 0, s], BLUE); }
     D.box((x0 + x1) / 2, ROOF - 0.02, s * 4.8, x1 - x0, 0.26, 0.22, WHITE); D.box((x0 + x1) / 2, ROOF - 0.02, s * 4.92, x1 - x0, 0.08, 0.02, BLUE);
     for (let i = 0; i < 6; i++) { const x = x0 + 0.5 + ((x1 - x0 - 1) * i) / 5; if (s < 0 && x > BAR[0] - 0.2 && x < BAR[1] + 0.2) continue; B.column(x, s * 4.8, Y, ROOF - 0.12, 0.07, WHITE, 0, 10); D.cyl(x, s * 4.8, Y, Y + 0.08, 0.13, 0.13, 10, BLUE); }
     for (let i = 0; i < 9; i++) D.ball(x0 + 0.9 + ((x1 - x0 - 1.8) * i) / 8, ROOF - 0.22, s * 4.72, 0.05, 0.06, 0.05, 7, 0xffe6b0, M.LAMP);
@@ -112,7 +114,7 @@ export function topside(B: Builder, glass: Shape, art: Prints) {
   D.cyl(44.4, 0, MAIN, MAIN + 0.12, 0.48, 0.48, 14, DEEP); D.tube([[44.4, MAIN + 0.1, 0], [44.4, MAIN + 0.35, 0], [44.4, MAIN + 0.62, 0], [44.4, MAIN + 0.72, 0]], [0.36, 0.2, 0.3, 0.3], 14, 0x2b3338); B.post(44.4, 0, 0.42, MAIN - 0.2, MAIN + 0.75);
   for (const s of [1, -1]) for (const x of [39.0, -44.5]) { const zz = s * (x > 0 ? 6.2 : 8.6); for (const k of [0, 0.42]) { D.cyl(x + k, zz, low(x), low(x) + 0.5, 0.11, 0.11, 9, 0x2b3338); D.cyl(x + k, zz, low(x) + 0.5, low(x) + 0.56, 0.15, 0.15, 9, 0x2b3338); } B.block([[x - 0.12, zz - 0.13], [x + 0.55, zz - 0.13], [x + 0.55, zz + 0.13], [x - 0.12, zz + 0.13]], low(x) - 0.2, low(x) + 0.6); }
   // Life rings on the railings.
-  for (const s of [1, -1]) for (const x of [-38, -22, 2, 24]) { const zz = s * (halfAt(x) - 0.05), f = new Face(D, x, 0, zz, s, 0); for (let k = 0; k < 8; k++) f.ring(0, low(x) + 0.55, 0.2, 0.34, 0.03, 0.12, k % 2 ? RED : 0xf7f5ee, 0, k / 8, (k + 1) / 8, 2); }
+  for (const s of [1, -1]) for (const x of [-38, -22, 2, 24]) { const zz = s * (halfAt(x) - 0.05), f = new Face(D, x, 0, zz, s, 0), g = new Face(D, x, 0, zz, -s, 0); for (let k = 0; k < 8; k++) { f.ring(0, low(x) + 0.55, 0.2, 0.34, 0.03, 0.12, k % 2 ? RED : 0xf7f5ee, 0, k / 8, (k + 1) / 8, 2); g.ring(0, low(x) + 0.55, 0.2, 0.34, -0.04, -0.03, k % 2 ? 0xf7f5ee : RED, 0, k / 8, (k + 1) / 8, 2); } }
 }
 
 /** Wheelhouse without walls: a camber roof across the ship, a raised floor, instruments. The wheel itself moves, see helm.ts. */

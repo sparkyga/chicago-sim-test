@@ -16,14 +16,13 @@ export function seatShape(open: boolean) {
   for (let i = 0; i < n; i++) {
     const a = y[i], b = y[i + 1], ta = lean(a), tb = lean(b);
     S.quad([-x[i], a, z1 + ta], [x[i], a, z1 + ta], [x[i + 1], b, z1 + tb], [-x[i + 1], b, z1 + tb], red, M.FABRIC); S.quad([x[i], a, z0 + ta], [-x[i], a, z0 + ta], [-x[i + 1], b, z0 + tb], [x[i + 1], b, z0 + tb], iron);
-    if (!open && !i) continue; // hidden between neighbours
     S.quad([x[i], a, z1 + ta], [x[i], a, z0 + ta], [x[i + 1], b, z0 + tb], [x[i + 1], b, z1 + tb], dark); S.quad([-x[i], a, z0 + ta], [-x[i], a, z1 + ta], [-x[i + 1], b, z1 + tb], [-x[i + 1], b, z0 + tb], dark);
   }
   S.quad([-x[n], y[n], z1 + lean(y[n])], [x[n], y[n], z1 + lean(y[n])], [x[n], y[n], z0 + lean(y[n])], [-x[n], y[n], z0 + lean(y[n])], dark);
   // The pan: down, or folded up against the back. Hidden sides are left out; there are hundreds of these.
-  if (open) { S.box(0, 0.43, 0.03, 0.45, 0.08, 0.46, red, M.FABRIC, 'b'); S.box(0, 0.385, 0.03, 0.44, 0.02, 0.44, iron, 0, 't'); } else S.box(0, 0.58, -0.125, 0.44, 0.42, 0.11, dark, M.FABRIC, 'blfk');
+  if (open) { S.box(0, 0.43, 0.03, 0.45, 0.08, 0.46, red, M.FABRIC, 'b'); S.box(0, 0.385, 0.03, 0.44, 0.02, 0.44, iron, 0, 't'); } else S.box(0, 0.58, -0.16, 0.44, 0.42, 0.18, dark, M.FABRIC, 'bl');
   // One arm and standard; the neighbour brings the other.
-  S.box(-0.255, 0.64, -0.03, 0.045, 0.035, 0.36, 0x6b4326, 0, 'bl'); S.box(-0.255, 0.32, -0.12, 0.03, 0.62, 0.11, iron, 0, 'tblr');
+  S.box(-0.255, 0.64, -0.03, 0.045, 0.035, 0.36, 0x6b4326, 0, 'bl'); S.box(-0.255, 0.32, -0.12, 0.03, 0.62, 0.11, iron, 0, 'tb');
   return S;
 }
 
@@ -69,7 +68,7 @@ export function* auditorium(B: Builder, dim: { value: number }) {
 
     // Back corner: on the lobby side the way in, on the other side a door that is not one.
     const [p0, p1] = PASS, rise = 1.75, top = 5.4;
-    { const [a, b] = span(IN.z0, 4.25), [h0, h1] = span(p0, p1); F.wall(a, 0, b, top, 0, [{ u0: h0, u1: h1, v0: 0, v1: rise + 0.1, arch: true }], PLASTER, 0, west ? 0.95 : 0.16, ROSE, 0, 0.8); if (!west) { const [q0, q1] = span(p0, p1); F.rect(q0, 0, q1, 3.1, -0.16, 0x5a3a24, M.BOARDS); F.bar((q0 + q1) / 2 - 0.04, 0.6, (q0 + q1) / 2 + 0.04, 2.9, -0.16, -0.12, tone(0x5a3a24, 0.6)); } F.ring((h0 + h1) / 2, rise + 0.1, 1.1, 1.3, 0, 0.09, LIGHT, 0, 0, 0.5, 14); F.bar(h0 - 0.2, BACK - 0.05, h0, rise + 0.1, 0, 0.09, LIGHT); F.bar(h1, BACK - 0.05, h1 + 0.2, rise + 0.1, 0, 0.09, LIGHT); F.bar(h0 - 0.16, 3.22, h1 + 0.16, 3.46, 0, 0.12, 0x2a0d0f); F.bar((h0 + h1) / 2 - 0.34, 3.25, (h0 + h1) / 2 + 0.34, 3.43, 0.12, 0.13, west ? 0xff5a3c : 0x5a2a22, M.SIGN); }
+    { const [a, b] = span(IN.z0, 4.4), [h0, h1] = span(p0, p1); F.wall(a, 0, b, top, 0, [{ u0: h0, u1: h1, v0: 0, v1: rise + 0.1, arch: true }], PLASTER, 0, west ? 0.95 : 0.16, ROSE, 0, 0.8); if (!west) { const [q0, q1] = span(p0, p1); F.rect(q0, 0, q1, 3.1, -0.16, 0x5a3a24, M.BOARDS); F.bar((q0 + q1) / 2 - 0.04, 0.6, (q0 + q1) / 2 + 0.04, 2.9, -0.16, -0.12, tone(0x5a3a24, 0.6)); } F.ring((h0 + h1) / 2, rise + 0.1, 1.1, 1.3, 0, 0.09, LIGHT, 0, 0, 0.5, 14); F.bar(h0 - 0.2, BACK - 0.05, h0, rise + 0.1, 0, 0.09, LIGHT); F.bar(h1, BACK - 0.05, h1 + 0.2, rise + 0.1, 0, 0.09, LIGHT); F.bar(h0 - 0.16, 3.22, h1 + 0.16, 3.46, 0, 0.12, 0x2a0d0f); F.bar((h0 + h1) / 2 - 0.34, 3.25, (h0 + h1) / 2 + 0.34, 3.43, 0.12, 0.13, west ? 0xff5a3c : 0x5a2a22, M.SIGN); }
     coping(IN.z0, 4.3, top);
     yield;
 
@@ -108,7 +107,7 @@ export function* auditorium(B: Builder, dim: { value: number }) {
         for (let i = 0; i < n; i++) { const q = F.p(a + ((b - a) * (i + 0.5)) / n, 0, -0.42); S.cyl(q[0], q[2], 5.12, 5.34, 0.05, 0.085, 6, AMBER, M.LIT); S.cyl(q[0], q[2], 5.34, 5.42, 0.11, 0.02, 6, 0x3a2418); rod(S, [[q[0], 5.4, q[2]], [q[0], 6.2, q[2]]], 0.008, 0x3a2418, 0, 4); lamp(q[0], 5.0, q[2], 2.4, 0.62, 0xffa24a); lamp(q[0] + sx * 1.1, 4.6, q[2], 3.4, 0.34); }
         // Tiled roof that leans toward the house.
         const m = 6; for (let i = 0; i < m; i++) { const p = a + ((b - a) * i) / m, q = a + ((b - a) * (i + 1)) / m; facing(S, F.p(p, 6.22, 0.6), F.p(q, 6.22, 0.6), F.p(q, 6.95, -0.62), F.p(p, 6.95, -0.62), [sx * 0.6, 1, 0], TILE, M.SHINGLE); facing(S, F.p(p, 6.14, 0.6), F.p(q, 6.14, 0.6), F.p(q, 6.22, 0.6), F.p(p, 6.22, 0.6), [sx, 0, 0], tone(TILE, 0.75)); facing(S, F.p(p, 6.14, 0.6), F.p(q, 6.14, 0.6), F.p(q, 6.14, 0), F.p(p, 6.14, 0), [0, -1, 0], tone(PLASTER, 0.7)); }
-        for (let i = 0; i < 26; i++) { const u = a + ((b - a) * (i + 0.5)) / 26; const e = F.p(u, 6.25, 0.6), g = F.p(u, 6.96, -0.6); S.beam(e, g, 0.07, i % 2 ? TILE : tone(TILE, 1.12)); }
+        for (let i = 0; i < 26; i++) { const u = a + ((b - a) * (i + 0.5)) / 26; const e = F.p(u, 6.25, 0.6), g = F.p(u, 6.96, -0.6); S.beam(e, g, 0.07, i % 2 ? TILE : tone(TILE, 1.12)); facing(S, F.p(u - 0.035, 6.2, 0.605), F.p(u + 0.035, 6.2, 0.605), F.p(u + 0.035, 6.29, 0.605), F.p(u - 0.035, 6.29, 0.605), [sx, 0, 0], tone(TILE, 0.55)); }
         vine(T, [F.p(a + 0.3, 4.06, 0.12), F.p(a + 2.2, 4.06, 0.12)], 0.3, 130, r); vine(T, [F.p(b - 0.12, 6.2, 0.2), F.p(b - 0.14, 5.0, 0.16), F.p(b - 0.1, 3.4, 0.18), F.p(b - 0.2, 2.4, 0.1)], 0.3, 190, r);
       }
       // Torches on the piers below.
@@ -169,7 +168,7 @@ export function* auditorium(B: Builder, dim: { value: number }) {
     const P = new Face(S, IN.x1, 0, STAGE.z, -1, 0); P.grid(0, FRONT_Y - 0.1, L, STAGE.y, 0, 1.03, 0x4c2c1a, M.BOARDS); for (let i = 0; i < 16; i++) P.bar((L * i) / 16 + 0.1, 0.2, (L * (i + 1)) / 16 - 0.1, 0.9, 0, 0.025, 0x613a22); P.bar(0, STAGE.y - 0.06, L, STAGE.y + 0.02, -0.02, 0.08, GOLD);
     for (let i = 0; i < 12; i++) facing(S, [IN.x0 + (L * i) / 12, STAGE.y, STAGE.z], [IN.x0 + (L * (i + 1)) / 12, STAGE.y, STAGE.z], [IN.x0 + (L * (i + 1)) / 12, STAGE.y, STAGE.screen + 0.2], [IN.x0 + (L * i) / 12, STAGE.y, STAGE.screen + 0.2], [0, 1, 0], 0x7d5232, M.BOARDS);
     for (const s of [1, -1]) facing(S, [MID + s * 5.6, STAGE.y, STAGE.wall], [MID + s * 5.6, STAGE.y, STAGE.screen + 0.2], [MID + s * 5.6, 9, STAGE.screen + 0.2], [MID + s * 5.6, 9, STAGE.wall], [-s, 0, 0], 0x140c0e); facing(S, [MID - 5.6, STAGE.y, STAGE.screen + 0.15], [MID + 5.6, STAGE.y, STAGE.screen + 0.15], [MID + 5.6, 9, STAGE.screen + 0.15], [MID - 5.6, 9, STAGE.screen + 0.15], [0, 0, -1], 0x0c0809); facing(S, [MID - 5.6, 8.9, STAGE.wall], [MID + 5.6, 8.9, STAGE.wall], [MID + 5.6, 8.9, STAGE.screen + 0.2], [MID - 5.6, 8.9, STAGE.screen + 0.2], [0, -1, 0], 0x0c0809);
-    B.block([[IN.x0, STAGE.z], [IN.x1, STAGE.z], [IN.x1, 36.6], [IN.x0, 36.6]], -0.2, STAGE.y); B.fence(MID - 5.7, STAGE.screen - 0.2, MID + 5.7, STAGE.screen - 0.2, 0, 9); for (const s of [1, -1]) B.fence(MID + s * 5.5, STAGE.wall, MID + s * 5.5, STAGE.screen, 0, 9);
+    B.block([[IN.x0, STAGE.z], [IN.x1, STAGE.z], [IN.x1, 36.6], [IN.x0, 36.6]], -0.2, STAGE.y); B.fence(MID - 5.7, STAGE.wall + 0.12, MID + 5.7, STAGE.wall + 0.12, 0, 9); // nobody goes behind the curtain
     // Steps at one side of the stage, footlights along its edge.
     for (let i = 0; i < 6; i++) { const y = STAGE.y - i * 0.17; S.box(19.4, y / 2, STAGE.z - 0.14 - i * 0.28, 1.2, y, 0.28, i % 2 ? WINE : tone(WINE, 0.85), M.FABRIC, 'b'); } { const a = B.world(19.4, STAGE.y, STAGE.z), b = B.world(19.4, FRONT_Y, STAGE.z - 1.68); B.floors.ramp(b[0], b[1], b[2], a[0], a[1], a[2], 1.2, 0.3); }
     for (let i = 0; i < 15; i++) { const x = MID - 4.9 + i * 0.7; S.box(x, STAGE.y + 0.06, STAGE.z + 0.22, 0.3, 0.12, 0.12, 0x2a1810); S.box(x, STAGE.y + 0.075, STAGE.z + 0.285, 0.24, 0.08, 0.012, 0xffd694, M.LIT); if (i % 2 === 0) lamp(x, STAGE.y + 0.25, STAGE.z + 0.6, 4.4, 0.42, 0xffc078); }
@@ -191,7 +190,7 @@ export function* auditorium(B: Builder, dim: { value: number }) {
   }
 
   // Rows: a fence along every seat back, so one can walk in from the aisle and sit down anywhere.
-  for (let i = 0; i < ROWS; i++) { const z = ROW0 + i * PITCH, y = floorAt(z); let k = 0; for (const n of [6, 12, 6]) { const a = seatAt(i, k).x - 0.27, b = seatAt(i, k + n - 1).x + 0.27; B.fence(a, z - 0.25, b, z - 0.25, y - 0.1, y + 0.92); if (i % 3 === 0) for (const [x, s] of [[a, -1], [b, 1]] as const) S.box(x + s * 0.035, y + 0.2, z - 0.1, 0.02, 0.05, 0.09, 0xffc878, M.SIGN); k += n; } }
+  for (let i = 0; i < ROWS; i++) { const z = ROW0 + i * PITCH, y = floorAt(z); let k = 0; for (const n of [6, 12, 6]) { const a = seatAt(i, k).x - 0.27, b = seatAt(i, k + n - 1).x + 0.27; B.fence(a, z - 0.25, b, z - 0.25, y - 0.1, y + 0.92); for (const [x, e] of [[a - 0.01, -1], [b + 0.01, 1]] as const) { S.box(x, y + 0.42, z - 0.1, 0.05, 0.84, 0.36, 0x5a3a28, 0, 'b'); S.box(x + e * 0.03, y + 0.44, z - 0.1, 0.012, 0.5, 0.2, GOLD, M.GLOSS, e > 0 ? 'k' : 'f'); if (i % 3 === 0) S.box(x + e * 0.03, y + 0.1, z - 0.1, 0.02, 0.05, 0.09, 0xffc878, M.SIGN); } k += n; } } // end panels with a small light for the aisle
   // The vault is solid for whoever comes with a jetpack.
   for (let i = 0; i < 10; i++) { const xa = IN.x0 + ((IN.x1 - IN.x0) * i) / 10, xb = IN.x0 + ((IN.x1 - IN.x0) * (i + 1)) / 10; B.floors.quad(w(xa, vault(xa) + 0.25, 0.1), w(xb, vault(xb) + 0.25, 0.1), w(xb, vault(xb) + 0.25, 36.6), w(xa, vault(xa) + 0.25, 36.6), 0.25); }
 

@@ -36,17 +36,18 @@ export function stand(g: Game): Built {
   // Red tiled foot, a little proud of the wall.
   F.bar(0, -0.45, door.u0, 0.8, 0, 0.03, base.h, base.m); F.bar(door.u1, -0.45, 7.9, 0.8, 0, 0.03, base.h, base.m); F.bar(door.u1, 0.8, 7.9, 0.86, 0, 0.05, 0xe9dcc0);
   north.bar(0, -0.45, 8.4, 0.8, 0, 0.03, base.h, base.m); south.bar(0, -0.45, 8.4, 0.8, 0, 0.03, base.h, base.m);
-  // Frames and glass.
+  // Frames and glass. `bar` has no back, and these are seen from inside as well.
+  const both = (f: Face, u0: number, v0: number, u1: number, v1: number, d0: number, d1: number) => { f.bar(u0, v0, u1, v1, d0, d1, RED); f.back(u0, v0, u1, v1, d0, RED); };
   for (const [f, o, mull] of [[F, view, 2], [F, order, 0], [south, side, 2]] as const) {
     const w = 0.07;
-    f.bar(o.u0 - w, o.v0 - w, o.u1 + w, o.v0, -0.1, 0.045, RED); f.bar(o.u0 - w, o.v1, o.u1 + w, o.v1 + w, -0.1, 0.045, RED); f.bar(o.u0 - w, o.v0, o.u0, o.v1, -0.1, 0.045, RED); f.bar(o.u1, o.v0, o.u1 + w, o.v1, -0.1, 0.045, RED);
-    for (let i = 1; i < mull; i++) { const u = o.u0 + ((o.u1 - o.u0) * i) / mull; f.bar(u - 0.025, o.v0, u + 0.025, o.v1, -0.12, -0.05, RED); }
+    both(f, o.u0 - w, o.v0 - w, o.u1 + w, o.v0 + 0.02, -0.1, 0.045); both(f, o.u0 - w, o.v1 - 0.02, o.u1 + w, o.v1 + w, -0.1, 0.045); both(f, o.u0 - w, o.v0, o.u0 + 0.02, o.v1, -0.1, 0.045); both(f, o.u1 - 0.02, o.v0, o.u1 + w, o.v1, -0.1, 0.045);
+    for (let i = 1; i < mull; i++) { const u = o.u0 + ((o.u1 - o.u0) * i) / mull; both(f, u - 0.025, o.v0, u + 0.025, o.v1, -0.12, -0.05); }
     if (mull) { const G = new Face(pane, f.x, f.y, f.z, f.rx, f.rz); G.rect(o.u0, o.v0, o.u1, o.v1, -0.09, 0xffffff); }
   }
   // One sliding pane stands half open in the order window.
-  new Face(pane, F.x, F.y, F.z, F.rx, F.rz).rect(6.35, order.v0, order.u1, order.v1, -0.12, 0xffffff); F.bar(6.31, order.v0, 6.36, order.v1, -0.15, -0.09, RED);
+  new Face(pane, F.x, F.y, F.z, F.rx, F.rz).rect(6.35, order.v0, order.u1, order.v1, -0.12, 0xffffff); both(F, 6.31, order.v0, 6.36, order.v1, -0.15, -0.09);
   // Door frame, and the leaf folded back against the inside of the south wall.
-  F.bar(door.u0 - 0.07, 0, door.u0, 2.19, -0.12, 0.045, RED); F.bar(door.u1, 0, door.u1 + 0.07, 2.19, -0.12, 0.045, RED); F.bar(door.u0, 2.12, door.u1, 2.19, -0.12, 0.045, RED);
+  both(F, door.u0 - 0.07, 0, door.u0 + 0.02, 2.19, -0.12, 0.045); both(F, door.u1 - 0.02, 0, door.u1 + 0.07, 2.19, -0.12, 0.045); both(F, door.u0, 2.1, door.u1, 2.19, -0.12, 0.045);
   D.box(-0.8, 1.05, S0 - 0.33, 1.02, 2.06, 0.045, RED); D.box(-0.8, 1.45, S0 - 0.357, 0.66, 0.85, 0.012, 0x32414a, M.GLASS); D.box(-1.2, 1.02, S0 - 0.39, 0.03, 0.26, 0.05, STEEL);
   // Shelf under the order window and a step at the door.
   D.box(0.2, 1.0, -7.98, 0.42, 0.05, 2.75, STEEL); B.block([[0, -9.35], [0.4, -9.35], [0.4, -6.6], [0, -6.6]], 0.85, 1.05);
@@ -54,7 +55,8 @@ export function stand(g: Game): Built {
   B.floor(-0.02, -3.6, 0.7, -2.25, -0.09, 0xb5ada0, M.CONCRETE, 0.3);
 
   // Yellow band with the name, red coping.
-  F.bar(-0.06, 2.34, 7.96, 3.32, 0, 0.14, YEL); F.bar(-0.1, 3.32, 8.0, 3.4, -0.3, 0.18, RED); F.bar(-0.06, 2.92, 7.96, 3.32, -0.26, 0, YEL, 0, 'fb');
+  F.bar(-0.06, 2.34, 7.96, 3.32, 0, 0.14, YEL); F.bar(-0.1, 3.32, 8.0, 3.4, -0.3, 0.18, RED); F.bar(-0.06, 2.92, 7.96, 3.32, -0.26, 0, YEL, 0, 'fb'); F.back(-0.06, 2.92, 7.96, 3.32, -0.26, YEL); F.back(-0.1, 3.32, 8.0, 3.4, -0.3, RED);
+  F.back(-0.06, 2.34, 7.96, 2.92, 0, YEL);
   B.block([[-0.26, N - 0.06], [0.14, N - 0.06], [0.14, S0 + 0.06], [-0.26, S0 + 0.06]], 2.4, 3.4);
   lit.on(F, lit.paint(1500, 180, T.band), 0, 2.38, 7.9, 3.3, 0.165);
   // Striped awning over the windows.
@@ -64,13 +66,13 @@ export function stand(g: Game): Built {
   // Roof: a flat slab to stand on, with the hood stack, a cooler and ducts on it.
   const roof = (x0: number, x1: number, z0: number, z1: number, lo: number, hi: number, under = false) => { D.quad([x0, hi, z1], [x1, hi, z1], [x1, hi, z0], [x0, hi, z0], 0xc9c3b6, M.CONCRETE); if (under) D.quad([x0, lo, z0], [x1, lo, z0], [x1, lo, z1], [x0, lo, z1], 0xffffff); B.block([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], lo, hi); };
   roof(BACK, 0, N, S0, CEIL, ROOF, true);
-  D.quad([BACK, 2.2, S0], [BACK, 2.2, N], [BACK, ROOF, N], [BACK, ROOF, S0], YEL, M.BRICK);
+  D.quad([BACK, 2.2, N], [BACK, 2.2, S0], [BACK, ROOF, S0], [BACK, ROOF, N], YEL, M.BRICK);
   for (const [a, b, c, d] of [[BACK, N, 0, N + 0.16], [BACK, S0 - 0.16, 0, S0], [BACK, N, BACK + 0.16, S0]]) D.box((a + c) / 2, ROOF + 0.09, (b + d) / 2, Math.abs(c - a), 0.18, Math.abs(d - b), RED);
   // Store room behind, lower than the rest.
   D.box((-11.5 + BACK) / 2, 0.9, (N + S0) / 2, 11.5 + BACK, 2.7, S0 - N, 0xd9b64a, M.BRICK, 'fbt'); roof(-11.5, BACK, N, S0, -0.45, 2.25);
   const rear = new Face(D, -11.5, 0, N, 0, 1);
   rear.bar(1.2, -0.15, 2.2, 1.95, 0, 0.03, 0x7a2a22); rear.bar(1.12, 1.95, 2.28, 2.03, 0, 0.06, 0xe9dcc0); D.box(-11.62, 1.75, N + 4.6, 0.24, 0.4, 0.9, 0x9ba2a5, M.LOUVER);
-  D.cyl(-7.9, -6.0, ROOF, ROOF + 0.35, 0.5, 0.42, 10, 0x9ba2a5); B.column(-7.9, -6.0, ROOF + 0.3, ROOF + 2.0, 0.24, 0xa9b0b3, 0, 10); D.cyl(-7.9, -6.0, ROOF + 2.0, ROOF + 2.12, 0.38, 0.38, 10, 0x8d9497); D.cyl(-7.9, -6.0, ROOF + 2.12, ROOF + 2.34, 0.38, 0.05, 10, 0x8d9497);
+  D.cyl(-7.9, -6.0, ROOF, ROOF + 0.35, 0.5, 0.42, 10, 0x9ba2a5); B.column(-7.9, -6.0, ROOF + 0.3, ROOF + 2.0, 0.24, 0xa9b0b3, 0, 10); D.tube([[-7.9, ROOF + 2.0, -6.0], [-7.9, ROOF + 2.12, -6.0]], [0.38, 0.38], 10, 0x8d9497); D.cyl(-7.9, -6.0, ROOF + 2.12, ROOF + 2.34, 0.38, 0.05, 10, 0x8d9497);
   B.box(-4.4, ROOF + 0.5, -4.0, 1.9, 0.95, 1.3, 0xa7adaf, M.LOUVER); D.cyl(-4.4, -4.0, ROOF + 0.975, ROOF + 1.02, 0.5, 0.5, 14, 0x4a5053);
   D.box(-3.2, ROOF + 0.3, -7.4, 5.6, 0.42, 0.5, 0xb3b9bb); D.box(-6.0, ROOF + 0.3, -6.4, 0.5, 0.42, 2.4, 0xb3b9bb);
 
@@ -85,7 +87,7 @@ export function stand(g: Game): Built {
 
   // Signs on the outside.
   lit.on(F, lit.paint(420, 70, T.plate('ORDER HERE', '#c4261a', '#fbf1d3')), 5.35, 2.13, 6.8, 2.33, 0.05);
-  lit.on(F, lit.paint(300, 110, T.neon), 2.35, 1.62, 3.7, 2.04, -0.075);
+  lit.on(F, lit.paint(300, 110, T.neon), 2.35, 1.62, 3.7, 2.04, -0.075); F.back(2.35, 1.62, 3.7, 2.04, -0.08, 0x2b2f33);
   dull.on(F, nk, 4.17, 1.0, 4.63, 1.58, 0.012);
   dull.on(north, dull.paint(760, 120, T.back), 1.2, 1.15, 5.4, 1.75, 0.012);
 

@@ -44,6 +44,9 @@ export class Face {
 
   rect(u0: number, v0: number, u1: number, v1: number, d: number, h: number, m = 0) { this.S.quad(this.p(u0, v0, d), this.p(u1, v0, d), this.p(u1, v1, d), this.p(u0, v1, d), h, m); return this; }
 
+  /** The same seen from the other side. */
+  back(u0: number, v0: number, u1: number, v1: number, d: number, h: number, m = 0) { this.S.quad(this.p(u1, v0, d), this.p(u0, v0, d), this.p(u0, v1, d), this.p(u1, v1, d), h, m); return this; }
+
   /** The same cut into cells, for painted light. */
   grid(u0: number, v0: number, u1: number, v1: number, d: number, cell: number, h: number, m = 0) {
     const n = Math.max(1, Math.round((u1 - u0) / cell)), k = Math.max(1, Math.round((v1 - v0) / cell));
@@ -51,7 +54,7 @@ export class Face {
     return this;
   }
 
-  /** Block standing out from d0 to d1. `skip` leaves faces out: f front, l r t b. */
+  /** Block standing out from d0 to d1, open at the back. `skip` leaves faces out: f front, l r t b. */
   bar(u0: number, v0: number, u1: number, v1: number, d0: number, d1: number, h: number, m = 0, skip = '') {
     const q = (a: P3, b: P3, c: P3, d: P3) => this.S.quad(a, b, c, d, h, m), p = (u: number, v: number, d: number) => this.p(u, v, d);
     if (!skip.includes('f')) q(p(u0, v0, d1), p(u1, v0, d1), p(u1, v1, d1), p(u0, v1, d1));
@@ -110,8 +113,13 @@ export class Face {
   /** Filled round plate. */
   disc(cu: number, cv: number, r: number, d: number, n: number, h: number, m = 0, squash = 1) { return this.poly(Array.from({ length: n }, (_, i) => [cu + Math.cos((i / n) * 6.283185) * r, cv + Math.sin((i / n) * 6.283185) * r * squash]), d, h, m); }
 
-  /** Filled flat outline, given counter-clockwise. It must be star-shaped around its first corner's fan. */
-  poly(o: number[][], d: number, h: number, m = 0) { for (let i = 1; i + 1 < o.length; i += 2) { const e = o[Math.min(i + 2, o.length - 1)]; this.S.quad(this.p(o[0][0], o[0][1], d), this.p(o[i][0], o[i][1], d), this.p(o[i + 1][0], o[i + 1][1], d), this.p(e[0], e[1], d), h, m); } return this; }
+  /** Filled flat outline, given counter-clockwise. It may have dents. */
+  poly(o: number[][], d: number, h: number, m = 0) {
+    const n = o.length, turn = (a: number[], b: number[], c: number[]) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), p = (q: number[]) => this.p(q[0], q[1], d);
+    if (o.every((q, i) => turn(q, o[(i + 1) % n], o[(i + 2) % n]) > -1e-9)) for (let i = 1; i + 1 < n; i += 2) this.S.quad(p(o[0]), p(o[i]), p(o[i + 1]), p(o[Math.min(i + 2, n - 1)]), h, m);
+    else for (const t of THREE.ShapeUtils.triangulateShape(o.map((q) => new THREE.Vector2(q[0], q[1])), [])) { const [a, b, c] = t.map((i) => o[i]); if (turn(a, b, c) > 0) this.S.quad(p(a), p(b), p(c), p(c), h, m); else this.S.quad(p(a), p(c), p(b), p(b), h, m); }
+    return this;
+  }
 
   /** An outline pushed out from d0 to d1: front and edge. */
   slab(o: number[][], d0: number, d1: number, h: number, m = 0) {
