@@ -297,11 +297,13 @@ export class Station {
   private names(B: Kit, S: Sheet, p: Plat, i: number) {
     const name = this.cells(S).name, D = B.draw, island = p.lo !== undefined && p.hi !== undefined;
     const under = (x: number) => p.roofs.some(([a, b]) => x > a + 1 && x < b - 1);
-    const box = shelterAt(p), names = () => { for (let k = 0, x = p.from + 9; x < p.to - 6; x += 15, k++) {
+    const box = shelterAt(p), names = () => { for (let at = p.from + 9; at < p.to - 6; at += 15) {
+      // Near the end of a canopy it hangs from that instead of standing beside the last column.
+      const end = p.roofs.flatMap(([a, b]) => [[a, 1.5], [b, -1.5]]).find(([e]) => Math.abs(at - e) < 1.5), x = end ? end[0] + end[1] : at;
       if (Math.abs(x - box) < 3.4) continue;
       const c = this.columns(p, x), y = this.height(p, x, c[0]), roof = under(x);
       if (B.mouths.some((m) => x > m[0] - 1.6 && x < m[1] + 1.6 && c.some((z) => z > m[2] - 0.4 && z < m[3] + 0.4))) continue;
-      const put = (z: number, dz: number) => { S.hang(name, x, y + 2.44, z, 0, dz, 2.1, 0.44, !island); if (!roof || island) for (const e of [-0.85, 0.85]) D.beam([x + e, y, z - dz * 0.03], [x + e, y + (roof ? 3.05 : 2.69), z - dz * 0.03], 0.06, BEAM); else D.beam([x, y + 2.64, z - dz * 0.03], [x, y + 3.0, z - dz * 0.03], 0.06, BEAM); };
+      const put = (z: number, dz: number) => { S.hang(name, x, y + 2.44, z, 0, dz, 2.1, 0.44, !island); if (!roof || island) for (const e of [-0.85, 0.85]) D.beam([x + e, y, z - dz * 0.036], [x + e, y + (roof ? 3.05 : 2.69), z - dz * 0.036], 0.06, BEAM); else D.beam([x, y + 2.64, z - dz * 0.036], [x, y + 3.0, z - dz * 0.036], 0.06, BEAM); };
       if (island) { put(c[0] - 0.12, -1); put(c[1] + 0.12, 1); } else put(c[0] + (p.lo !== undefined ? -0.14 : 0.14), p.lo !== undefined ? -1 : 1);
     } };
     B.fine(names);
@@ -310,7 +312,8 @@ export class Station {
     const [bx, by, bz] = new Warm(this, p).button;
     S.hang(this.cells(S).heat!, bx - 0.05, by + 0.28, bz, -1, 0, 0.42, 0.1);
     // Lamp posts where there is no canopy.
-    for (let x = p.from + 4; x < p.to - 2; x += 11) {
+    for (let at = p.from + 4; at < p.to - 2; at += 11) {
+      const off = ((at - p.from + 13.5) % 15) - 7.5, x = Math.abs(off) < 1.6 ? at - off + (off < 0 ? -1.6 : 1.6) : at; // not right behind a name board
       if (under(x) || p.roofs.some(([a, b]) => x > a - 2 && x < b + 2) || Math.abs(x - box) < 2.6) continue;
       const [a, b] = this.span(p, x), z = island ? (a + b) / 2 : p.lo !== undefined ? Math.min(b - 0.3, a + 4) : Math.max(a + 0.3, b - 4), y = this.height(p, x, z);
       if (p.holes?.some((h) => x > h[0] - 0.5 && x < h[1] + 0.5 && z > h[2] - 0.4 && z < h[3] + 0.4) || B.mouths.some((m) => x > m[0] - 0.4 && x < m[1] + 0.4 && z > m[2] - 0.4 && z < m[3] + 0.4)) continue;
