@@ -61,7 +61,7 @@ export function seat(t: Tier, i: number, piece: P2, j: number): Seat {
 }
 /** Pick a seat. `rnd` gives 0..1. Leave `ids` out for any part of the stands. */
 export function anySeat(rnd: () => number, ids: Tier['id'][] = ['A', 'B', 'C', 'D', 'E']): Seat {
-  for (;;) { const t = TIERS.find((q) => q.id === ids[Math.floor(rnd() * ids.length)])!, i = Math.floor(rnd() * t.rows), p = pieces(t, i); if (p.length) { const q = p[Math.floor(rnd() * p.length)]; return seat(t, i, q, Math.floor(rnd() * seatsIn(t, i, q))); } }
+  for (;;) { const id = ids[Math.floor(rnd() * ids.length)], t = TIERS.find((q) => q.id === id)!, i = Math.floor(rnd() * t.rows), p = pieces(t, i); if (p.length) { const q = p[Math.floor(rnd() * p.length)]; return seat(t, i, q, Math.floor(rnd() * seatsIn(t, i, q))); } }
 }
 
 /** Backs of the seats stop people, so that they walk in the rows and in the aisles. Next to a column there is room to squeeze past. */
