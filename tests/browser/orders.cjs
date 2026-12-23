@@ -16,6 +16,7 @@ const { bot, reload } = require('../tools/bot.cjs');
       for (let i = 0; i < 400 && !sim.game.settled; i++) { sim.advance(0.05); await new Promise((q) => setTimeout(q, 5)); }
       sim.advance(0.3);
       const far = Math.hypot(P.x - s.x, P.z - s.z), before = on(), xp = D.xp;
+      document.body.classList.add('bare'); // with the interface hidden the key does not fly to its slot, which saves time
       lookAt(...s.look); sim.advance(0.1); said();
       if (id === 'beach') hold(['KeyE'], 3.2); else if (id === 'hamlin') tap('KeyE'); else for (let i = 0; i < 3; i++) { tap('KeyE'); sim.advance(0.9); }
       const gain = D.xp - xp, text = await heard(/of 3/), again = (sim.advance(0.1), prompt_());

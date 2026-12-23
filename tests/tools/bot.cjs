@@ -59,8 +59,8 @@ exports.bot = (p) => p.evaluate(() => {
   };
   /** Everything said until a message matches, in game time and real time, since some things run on the page's own clock. */
   window.heard = async (re, max = 9000) => {
-    let all = '';
-    for (const t0 = performance.now(); performance.now() - t0 < max; ) { sim.advance(0.1); const s = said(); if (s) all += (all && ' | ') + s; if (re.test(all)) break; await new Promise((r) => setTimeout(r, 60)); }
+    let all = '', k = 0;
+    for (const t0 = performance.now(); performance.now() - t0 < max; ) { sim.advance(0.1); const s = said(); if (s) all += (all && ' | ') + s; if (re.test(all)) break; if (++k > 30) await new Promise((r) => setTimeout(r, 60)); }
     return all;
   };
   /** What the line for timed runs says, or null. */
