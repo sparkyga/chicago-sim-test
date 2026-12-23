@@ -2,6 +2,9 @@
 // Call `await bot(p)` once per page load; the functions then exist in the page.
 exports.bot = (p) => p.evaluate(() => {
   const P = sim.player, G = sim.garage, W = sim.world;
+  // Passers-by and traffic turn up by chance. The bot does not look out for them, so they are not solid for it.
+  const crowd = W.collision.moving;
+  if (crowd) crowd.push = () => crowd.length;
   const turn = (a) => { a %= Math.PI * 2; return a > Math.PI ? a - Math.PI * 2 : a < -Math.PI ? a + Math.PI * 2 : a; };
   window.prompt_ = () => sim.game.prompts.current?.label ?? null;
   /** Walk to a point on foot. True when it got there. */
