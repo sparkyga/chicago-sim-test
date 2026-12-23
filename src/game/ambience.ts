@@ -20,6 +20,8 @@ export class Ambience {
   private hour = 12; private month = 6; private struck = -1; private at = 0;
   private bird = 4; private gull = 8; private horn = 200;
   private flash = 0;
+  /** Where the next gull calls from, if one is about. Set by the animals. */
+  caller: () => { x: number; z: number } | null = () => null;
   /** Levels of the running loops, for tests. */
   readonly level: Record<string, number> = {};
 
@@ -92,8 +94,8 @@ export class Ambience {
   }
 
   private cry(L: number) {
-    const f = rnd(980, 1180), v = 0.03 * L;
-    audio.pan = rnd(-0.8, 0.8);
+    const at = this.caller(), P = this.g.player, dx = at ? at.x - P.x : 0, dz = at ? at.z - P.z : 0, d = Math.hypot(dx, dz) || 1, f = rnd(980, 1180), v = 0.03 * (at ? Math.min(1, 0.35 + 14 / (d + 8)) : L);
+    audio.pan = at ? 0.8 * (dx * Math.cos(P.yaw) - dz * Math.sin(P.yaw)) / d : rnd(-0.8, 0.8);
     for (let i = 0, t = 0, n = 2 + Math.floor(rnd(0, 5)); i < n; i++) { const d = i ? 0.2 : 0.42; audio.tone(f * 1.04, v, d, 'triangle', t, 0.04, f * 0.7); audio.tone(f * 2.08, v * 0.35, d * 0.8, 'sine', t, 0.04, f * 1.42); t += d + 0.12; }
     audio.pan = 0;
   }

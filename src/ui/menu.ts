@@ -7,6 +7,7 @@ import { KEYS } from '../game/progress';
 import { QUESTS } from '../game/quests';
 import { VEHICLES } from '../game/vehicles';
 import type { Game } from '../game/game';
+import { spotted, WILDLIFE } from '../landmarks/animals/kinds';
 import { fishingPage } from '../landmarks/fishing/page';
 import { button, el, show, text } from './dom';
 import { MapView, type MapBase, type MapModel } from './map';
@@ -118,6 +119,7 @@ export class Menu {
     }
     const hoods = [...g.atlas.hoods].sort((a, b) => a.name.localeCompare(b.name)).map((h) => { const v = d.hoods.includes(h.name), b = button(h.name, () => jump(h.x, h.z, h.name), v ? 'chip on' : 'chip'); b.title = v ? 'Visited' : 'Not visited yet'; return b; });
     const L = g.locals, folks = L.list.map((l) => { const met = !!L.heard(l), h = g.atlas.hoodAt(l.x, l.z)?.name ?? 'the park', b = button(met ? `${l.name}, ${l.job}` : `Someone in ${h}`, () => jump(l.x, l.z, l.name), met ? 'chip on' : 'chip'); b.disabled = !met; return b; });
+    const wild = WILDLIFE.map((k) => { const v = !!d.counts[`seen:${k.id}`], b = button(v ? k.name[0].toUpperCase() + k.name.slice(1) : k.hint, () => {}, v ? 'chip on' : 'chip'); b.disabled = true; b.title = v ? 'Spotted' : 'Not spotted yet'; return b; });
     const keys = d.door ? 'The small door at Wrigley Field is open.' : d.keys.length ? `${d.keys.length} of 3 old keys found. Something at the ballpark has three locks.` : '';
     P.replaceChildren(
       el('div', 'cols',
@@ -128,6 +130,7 @@ export class Menu {
           el('section', '', el('h3', '', 'Distance'), el('dl', 'stats', ...[['On foot', 'foot'], ['On wheels', 'wheels'], ['On water', 'water'], ['In the air', 'air'], ['On the L', 'rail']].flatMap(([n, k]) => [el('dt', '', n), el('dd', '', total(k))])))),
         el('div', '',
           el('section', '', el('h3', '', `Neighborhoods, ${g.atlas.hoods.filter((h) => d.hoods.includes(h.name)).length} of ${g.atlas.hoods.length}`), el('div', 'chips', ...hoods)),
+          el('section', '', el('h3', '', `Wildlife, ${spotted(d.counts)} of ${WILDLIFE.length}`), el('div', 'chips', ...wild)),
           folks.length ? el('section', '', el('h3', '', `Locals, ${L.met} of ${folks.length} met`), el('div', 'chips', ...folks)) : null,
           el('section', '', el('h3', '', `Places, ${seen} of ${PLACES.length}`), el('div', 'places', ...[...by.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([h, l]) => el('div', '', el('h4', '', h), ...l)))))), fishingPage(g, () => { const y = P.scrollTop; this.journal(); P.scrollTop = y; }));
     if (g.act?.title === 'Fishing') setTimeout(() => P.querySelector('.fishlog')?.scrollIntoView());
