@@ -38,21 +38,21 @@ function torso(S: Shape, look: Look) {
   const band = (y0: number, y1: number, k: number, h: number) => { const p = at(y0, 0, k), q = at(y1, 0, k), r = at(y0, PI / 2, k), s = at(y1, PI / 2, k); S.tube([[0, y0, 0], [0, y1, 0]], [[r[2], p[0]], [s[2], q[0]]], 16, h, 0, false); };
   if (look.top === 'perch') { for (let i = 0; i < 10; i++) strip((i + 0.5) * 0.6283, 0.035 + (i % 2) * 0.05, 0.47, 0.03, 0.15, 1.02, 0x3a4a22); band(-0.05, -0.02, 1.02, ORANGE); }
   if (look.top === 'vest') {
-    const V = 0xa99a68, F = 0x8d7f52;
-    for (let i = 0; i < 15; i++) strip(0.42 + ((i + 0.5) * (2 * PI - 0.84)) / 15, -0.02, 0.47, 0.187, 0.187, 1.07, V, FABRIC);
+    const V = 0xa99a68, F = 0x8d7f52, tucked = look.bottom === 'waders', from = tucked ? 0.27 : -0.02;
+    for (let i = 0; i < 15; i++) strip(0.42 + ((i + 0.5) * (2 * PI - 0.84)) / 15, from, 0.47, 0.187, 0.187, 1.07, V, FABRIC);
     for (const s of [1, -1]) {
-      strip(s * 0.44, -0.02, 0.47, 0.03, 0.03, 1.08, F);
-      for (const [y, h] of [[0.045, 0.1], [0.22, 0.085]]) { strip(s * 0.86, y, y + h, 0.27, 0.27, 1.14, V, FABRIC); strip(s * 0.86, y + h - 0.03, y + h + 0.012, 0.29, 0.29, 1.165, F); for (const e of [-0.27, 0.27]) S.quad(at(y, s * 0.86 + e, 1.06), at(y, s * 0.86 + e, 1.14), at(y + h, s * 0.86 + e, 1.14), at(y + h, s * 0.86 + e, 1.06), F, 0, true); }
+      strip(s * 0.44, from, 0.47, 0.03, 0.03, 1.08, F);
+      if (!tucked) for (const [y, h] of [[0.045, 0.1], [0.22, 0.085]]) { strip(s * 0.86, y, y + h, 0.27, 0.27, 1.14, V, FABRIC); strip(s * 0.86, y + h - 0.03, y + h + 0.012, 0.29, 0.29, 1.165, F); for (const e of [-0.27, 0.27]) S.quad(at(y, s * 0.86 + e, 1.06), at(y, s * 0.86 + e, 1.14), at(y + h, s * 0.86 + e, 1.14), at(y + h, s * 0.86 + e, 1.06), F, 0, true); }
     }
     // A patch of fleece with three flies.
     strip(-0.86, 0.35, 0.405, 0.2, 0.2, 1.1, 0xf1ead2);
     for (const [a, y, h] of [[-0.78, 0.365, 0xe4002b], [-0.9, 0.39, 0x2f6fb0], [-0.99, 0.367, 0xf2c84b]] as const) { const [x, , z] = at(y, a, 1.12); S.ball(x, y, z, 0.007, 0.009, 0.007, 5, h); }
   }
   if (look.bottom === 'waders') {
-    const low = 0x5f6b48, k = look.top === 'vest' ? 1.15 : 1.08;
+    const low = 0x5f6b48, k = 1.09;
     for (let i = 1; i < 5; i++) band(TORSO[i - 1][0] - (i === 1 ? 0.01 : 0), Math.min(0.29, TORSO[i][0]), k, low);
     band(0.276, 0.297, k + 0.012, BIB); band(0.08, 0.105, k + 0.012, RUBBER);
-    for (const s of [1, -1]) { strip(s * 0.72, 0.28, 0.47, 0.13, 0.12, k + 0.01, BIB); strip(PI - s * 0.55, 0.28, 0.47, 0.12, 0.14, k + 0.01, BIB); S.box(0.045, 0.492, s * 0.098, 0.13, 0.014, 0.034, BIB); S.box(-0.045, 0.492, s * 0.098, 0.12, 0.014, 0.034, BIB); }
+    for (const s of [1, -1]) { strip(s * 0.72, 0.28, 0.47, 0.13, 0.12, k + 0.01, BIB); strip(PI - s * 0.72, 0.28, 0.47, 0.13, 0.12, k + 0.01, BIB); for (let i = 0; i < 6; i++) { const p = (j: number, w: number) => [0.079 * cos(0.3 + j * 0.42), 0.437 + 0.079 * sin(0.3 + j * 0.42), s * 0.093 + w]; S.quad(p(i, 0.018), p(i, -0.018), p(i + 1, -0.018), p(i + 1, 0.018), BIB, 0, true); } } // over the shoulder
     strip(0, 0.15, 0.25, 0.42, 0.42, k + 0.06, 0x55613f); strip(0, 0.236, 0.252, 0.43, 0.43, k + 0.075, BIB);
   }
 }
