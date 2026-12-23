@@ -20,7 +20,8 @@ export function roofs(): Kit {
   K.face(0, FRAMES, e0[0], e0[1] - 0.4, e0[1] + 0.06, PAINT.steel).face(0, FRAMES, e1[0], e1[1] - 0.4, e1[1] + 0.06, PAINT.steel, 0, true);
   K.sheet(0, FRAMES, e0[0], e0[0] + 0.06, e0[1] - 0.4, PAINT.steel, 0, true).sheet(0, FRAMES, e1[0] - 0.06, e1[0], e1[1] - 0.4, PAINT.steel, 0, true);
   K.face(0, FRAMES, e0[0] + 0.06, e0[1] - 0.4, e0[1] - 0.1, PAINT.steel, 0, true).face(0, FRAMES, e1[0] - 0.06, e1[1] - 0.4, e1[1] - 0.1, PAINT.steel);
-  for (const k of [0, FRAMES]) for (const [a, b] of [[e0, ridge], [ridge, e1]]) for (const r of [false, true]) K.end(k + ((k ? 1 : -1) * (r === !!k ? 0.01 : -0.01)), a[0], b[0], (q, s) => roofY(q, s) - 0.42, (q, s) => roofY(q, s) + 0.05, PAINT.steel, 0, r);
+  // Plates at both ends, back to back in one plane.
+  for (const k of [0, FRAMES]) for (const [a, b] of [[e0, ridge], [ridge, e1]]) for (const r of [false, true]) K.end(k + (k ? 0.01 : -0.01), a[0], b[0], (q, s) => roofY(q, s) - 0.42, (q, s) => roofY(q, s) + 0.05, PAINT.steel, 0, r);
   // Seams of the roofing down the slope, and the ridge cap.
   for (let k = 0; k <= FRAMES; k++) for (const [a, b] of [[e0, ridge], [ridge, e1]]) K.bar(K.p(k, a[0] + 0.1, a[1] + 0.02), K.p(k, b[0], b[1] + 0.02), 0.06, shade(PAINT.roof, 0.88));
   for (const [a, b] of runs(0, FRAMES)) K.bar(K.p(a, ridge[0], ridge[1] + 0.02), K.p(b, ridge[0], ridge[1] + 0.02), 0.14, shade(PAINT.roof, 0.8));
@@ -39,7 +40,7 @@ export function roofs(): Kit {
   K.sheet(0, FRAMES, S_BACK, l1[0], lowRoofY, shade(PAINT.roof, 0.96)).walk(0, FRAMES, S_BACK, l1[0], lowRoofY, th, C.DECK).sheet(0, FRAMES, S_BACK - 0.1, l1[0], under(lowRoofY), shade(PAINT.cream, 0.7), M.BOARDS, true);
   K.face(0, FRAMES, l1[0], l1[1] - 0.45, l1[1] + 0.05, PAINT.steel, 0, true).face(0, FRAMES, l1[0] - 0.05, l1[1] - 0.45, l1[1] - 0.15, PAINT.steel).sheet(0, FRAMES, l1[0] - 0.05, l1[0], l1[1] - 0.45, PAINT.steel, 0, true);
   for (let k = 0; k <= FRAMES; k++) K.bar(K.p(k, S_BACK, lowRoofY(k, S_BACK) - th - 0.12), K.p(k, l1[0] - 0.1, l1[1] - th - 0.12), 0.22, g).bar(K.p(k, S_BACK + 0.2, lowRoofY(k, S_BACK) + 0.02), K.p(k, l1[0] - 0.05, l1[1] + 0.02), 0.06, shade(PAINT.roof, 0.84));
-  for (const k of [0, FRAMES]) for (const r of [false, true]) K.end(k + ((k ? 1 : -1) * (r === !!k ? 0.01 : -0.01)), l0[0], l1[0], (q, s) => lowRoofY(q, s) - 0.45, (q, s) => lowRoofY(q, s) + 0.05, PAINT.steel, 0, r);
+  for (const k of [0, FRAMES]) for (const r of [false, true]) K.end(k + (k ? 0.01 : -0.01), l0[0], l1[0], (q, s) => lowRoofY(q, s) - 0.45, (q, s) => lowRoofY(q, s) + 0.05, PAINT.steel, 0, r);
   for (const k of VENTS) vent(K, k);
   for (const [a, b] of TOWERS) tower(K, a, b);
   // Rails that run along the ridge from tower to tower.

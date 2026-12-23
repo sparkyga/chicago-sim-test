@@ -72,7 +72,7 @@ function sheffield(K: Kit, signs: Signs) {
   for (const [p, q, kind] of [[[-368.38, -3204.66], [-372.2, -3210.65], 'window'], [[-372.2, -3210.65], [-374.78, -3213.8], 'brick'], [[-374.78, -3213.8], [-379.64, -3218.06], 'gate'], [[-379.64, -3218.06], [-385.3, -3221.05], 'poster']] as [P2, P2, Kind][]) {
     stretch(K, signs, p, q, 5.38, UNDER, kind, kind === 'gate' ? 'BLEACHERS' : 'BLEACHERS UPSTAIRS');
     // The walkway ends a hand's breadth inside the wall here; the top of the wall reaches under it.
-    const B = Bay.world(K, p, q); if (kind !== 'gate') B.level(0, B.w, -0.32, 0.12, UNDER, PAINT.brick, M.BRICK); B.level(-0.1, B.w + 0.1, -0.8, -0.3, UNDER - 0.01, PAINT.stone, M.CONCRETE).level(-0.1, B.w + 0.1, -0.8, -0.3, UNDER - 0.3, shade(PAINT.cream, 0.7), M.CONCRETE, true).back(-0.1, B.w + 0.1, UNDER - 0.3, UNDER - 0.01, -0.8, shade(PAINT.cream, 0.7), M.CONCRETE).solid(-0.1, B.w + 0.1, UNDER - 0.3, UNDER - 0.01, -0.8, -0.3);
+    const B = Bay.world(K, p, q); if (kind !== 'gate') B.level(0, B.w, -0.32, 0, UNDER, PAINT.brick, M.BRICK); B.level(-0.1, B.w + 0.1, -0.8, -0.3, UNDER - 0.01, PAINT.stone, M.CONCRETE).level(-0.1, B.w + 0.1, -0.8, -0.3, UNDER - 0.3, shade(PAINT.cream, 0.7), M.CONCRETE, true).back(-0.1, B.w + 0.1, UNDER - 0.3, UNDER - 0.01, -0.8, shade(PAINT.cream, 0.7), M.CONCRETE).solid(-0.1, B.w + 0.1, UNDER - 0.3, UNDER - 0.01, -0.8, -0.3);
   }
   // The drive onto the field.
   const S = SERVICE, x0 = -376.3, x1 = -367.05, top = UNDER, D = K.draw, head = S.head;
@@ -100,7 +100,7 @@ function leftYard(K: Kit, signs: Signs) {
   { const B = Bay.world(K, [xE, -3218.25], [x0, zN]); B.back(0, B.w - 6.9 - 2.6 - 4.28, 6.8, T, -0.36, PAINT.brick, M.BRICK).box(-0.05, B.w + 0.05, T, T + 0.12, -0.42, 0.14, PAINT.stone, M.CONCRETE, ''); }
   free(K, [x0, zN], [x0, -3207.85], 6.9, T);
   { const [ex, ez] = at(0, 29.6); free(K, [x0, -3208.55], [ex, ez], 6.9, T); }
-  floor(K, [[x0, zN], [-495.7, -3218], [-495.7, -3209], [x0, -3209.6]], g, creases(SILLS.left)); floor(K, [[x0, -3209.65], [-495.7, -3209.05], [-495.7, -3207.9], [-543.9, -3208.4]], g); // pieces that meet overlap by a few centimetres, or the light shows between them
+  floor(K, [[x0, zN], [-495.7, -3218], [-495.7, -3209], [x0, -3209.6]], g, creases(SILLS.left)); floor(K, [[x0, -3209.65], [-495.7, -3209.05], [-495.7, -3207.9], [-543.9, -3208.4]], g); floor(K, [at(0.01, 29.5), [-543.9, -3208.5], [-532.2, -3208.5], at(0.01, 18.1)], g); // pieces that meet overlap by a few centimetres, or the light shows between them
   // Inside of the street wall behind the stair.
   { const B = Bay.world(K, [xE, -3217.9], [-496.2, -3218.1]); B.rect(0, B.w, 6.6, UNDER, 0, shade(PAINT.brick, 0.9), M.BRICK).side(0, 10, UNDER, -0.37, 0, PAINT.brick, M.BRICK).level(0, B.w, -0.37, 0, UNDER, PAINT.stone, M.CONCRETE); }
   // Stair up to the walkway behind the bleachers, closed below.
@@ -113,7 +113,7 @@ function leftYard(K: Kit, signs: Signs) {
   }
   // The gap between the stair and the street wall is narrower than a person, and nobody who falls in could get out. So the wall is thick there, as high as the rail, and one can walk down on it and off its end.
   {
-    const zs = a[1] - w / 2, zn = -3218.1, x0 = a[0] - 0.2, slope = (DECK_Y - y0) / (b[0] - a[0]), top = (x: number) => Math.min(UNDER, y0 + (x - a[0]) * slope + 1.02), bend = a[0] + (UNDER - 1.02 - y0) / slope, col = shade(PAINT.brick, 0.95);
+    const zs = a[1] - w / 2, zn = -3218.2, x0 = a[0] - 0.2, slope = (DECK_Y - y0) / (b[0] - a[0]), top = (x: number) => Math.min(UNDER, y0 + (x - a[0]) * slope + 1.02), bend = a[0] + (UNDER - 1.02 - y0) / slope, col = shade(PAINT.brick, 0.95);
     for (const [p, q] of [[x0, bend], [bend, b[0]]]) {
       D.quad(K.w(p, y0 - 0.3, zs), K.w(q, y0 - 0.3, zs), K.w(q, top(q), zs), K.w(p, top(p), zs), col, M.BRICK); D.quad(K.w(p, top(p), zs), K.w(q, top(q), zs), K.w(q, top(q), zn), K.w(p, top(p), zn), PAINT.stone, M.CONCRETE);
       K.floors.quad([p, top(p), zs], [q, top(q), zs], [q, top(q), zn], [p, top(p), zn], 0.4, C.PAVED);
@@ -132,7 +132,7 @@ function leftYard(K: Kit, signs: Signs) {
   // Way into the concourse, with its sign, and the way up.
   const [sx, sz] = at(K_LEFT, (WAY_LEFT.s0 + WAY_LEFT.s1) / 2), [px, pz] = at(K_LEFT, WAY_LEFT.s1), [qx, qz] = at(K_LEFT, WAY_LEFT.s0), l = Math.hypot(px - qx, pz - qz); // someone in the yard has the street wall on the right
   signs.put(signs.text(['CONCOURSE', 'ALL SECTIONS'], 4.4, '#f4efe0', '#234a39', 120, { edge: '#e8dfc7' }), K.w(sx, WAY_LEFT.head + 0.7, sz - 0.36), [(px - qx) / l, 0, (pz - qz) / l], UP, 4.2, 0.95, true);
-  signs.put(signs.text('BLEACHERS', 6, '#f4efe0', '#234a39', 72, { edge: '#e8dfc7' }), K.w(-507.35, y0 + 2.9, -3215.75), [0, 0, 1], UP, 2.6, 0.43, true); D.quad(K.w(-507.34, y0 + 2.685, -3214.45), K.w(-507.34, y0 + 2.685, -3217.05), K.w(-507.34, y0 + 3.115, -3217.05), K.w(-507.34, y0 + 3.115, -3214.45), GREEN); for (const o of [-1.42, 1.42]) { K.bar(K.w(-507.3, y0, -3215.75 + o), K.w(-507.3, y0 + 3.15, -3215.75 + o), 0.09, GREEN); K.post(-507.3 - K.x, -3215.75 + o - K.z, 0.06, y0 - 0.3, y0 + (o < 0 ? 0.9 : 3.15)); } K.bar(K.w(-507.3, y0 + 3.15, -3217.2), K.w(-507.3, y0 + 3.15, -3214.3), 0.09, GREEN);
+  signs.put(signs.text('BLEACHERS', 6, '#f4efe0', '#234a39', 72, { edge: '#e8dfc7' }), K.w(-507.35, y0 + 2.9, -3215.75), [0, 0, 1], UP, 2.6, 0.43, true); D.quad(K.w(-507.35, y0 + 2.685, -3214.45), K.w(-507.35, y0 + 2.685, -3217.05), K.w(-507.35, y0 + 3.115, -3217.05), K.w(-507.35, y0 + 3.115, -3214.45), GREEN); for (const o of [-1.42, 1.42]) { K.bar(K.w(-507.3, y0, -3215.75 + o), K.w(-507.3, y0 + 3.15, -3215.75 + o), 0.09, GREEN); K.post(-507.3 - K.x, -3215.75 + o - K.z, 0.06, y0 - 0.3, y0 + (o < 0 ? 0.9 : 3.15)); } K.bar(K.w(-507.3, y0 + 3.15, -3217.2), K.w(-507.3, y0 + 3.15, -3214.3), 0.09, GREEN);
 }
 
 /** Right field: a yard between the stands and Sheffield Avenue. */
@@ -142,6 +142,7 @@ function rightYard(K: Kit, signs: Signs) {
   { const B = Bay.world(K, [ex, ez], [SHEFFIELD_X, -3073.2]); B.box(-0.05, B.w + 0.05, 9.95, 10.07, -0.42, 0.14, PAINT.stone, M.CONCRETE, ''); }
   const xi = X_RIGHT + 0.3, sill: P2 = [xi, -3073 + ((SHEFFIELD_X - xi) / (SHEFFIELD_X - ex)) * (ez + 3073)], cuts = creases(SILLS.right); // up to the sidewalk, and into the corner beside it
   floor(K, [[xi, -3113.4], [SHEFFIELD_X, -3113.4], [SHEFFIELD_X, -3073], sill], g, cuts);
+  { const z = (q: number) => at(kRight(q), q)[1]; floor(K, [[X_RIGHT - 0.2, z(WAY_RIGHT.s0) - 0.3], [xi + 0.05, z(WAY_RIGHT.s0) - 0.3], [xi + 0.05, z(WAY_RIGHT.s1) + 0.3], [X_RIGHT - 0.2, z(WAY_RIGHT.s1) + 0.3]], g); } // through the wall into the concourse
   // The corner between the end of the seats and the end of the ring.
   { const [ax, az] = at(FRAMES, 18.32); floor(K, [[ex, ez], sill, [xi + 0.05, sill[1]], [xi + 0.05, -3077], [ax, az]], g, cuts); const B = Bay.world(K, [ax, az], at(kRight(18.32) + 0.061, 18.32)), T = 18.62; B.rect(0, B.w, 5.2, T, 0, PAINT.brick, M.BRICK).side(B.w, 5.2, T, -0.37, 0, PAINT.brick, M.BRICK, true).back(0, B.w, 11, T, -0.05, shade(PAINT.brick, 0.6), M.BRICK).level(0, B.w, -0.05, 0, T, PAINT.brick, M.BRICK).level(B.w - 0.4, B.w, -0.37, -0.05, T, PAINT.brick, M.BRICK).solid(0, B.w, 4, T, -0.34, 0); }
   // Stair up to the walkway behind the bleachers.
@@ -153,12 +154,12 @@ function rightYard(K: Kit, signs: Signs) {
     if (o < 0) { for (let i = 1; i < 6; i++) { const a = z0 + ((z1 - z0) * i) / 6 - 0.5, b = z0 + ((z1 - z0) * (i + 1)) / 6; K.block([[X - K.x - 0.05, a - K.z], [X - K.x + 0.05, a - K.z], [X - K.x + 0.05, b - K.z], [X - K.x - 0.05, b - K.z]], y0 - 1, y0 + ((DECK_Y - y0) * i) / 6 - 0.35); } }
   }
   // North end, under the walkway: open toward the drive.
-  { const B = Bay.world(K, [X_RIGHT - 0.1, -3113.5], [SHEFFIELD_X, -3113.5]), a = -372.85 - (X_RIGHT - 0.1), b = -370.1 - (X_RIGHT - 0.1); B.back(B.w - 0.5, B.w, 10.5, DECK_Y - 0.3, -0.01, PAINT.brick, M.BRICK).rect(0, 0.5, 5, 12.44, 0, PAINT.brick, M.BRICK).rect(0.5, a, 5, DECK_Y - 0.3, 0, PAINT.brick, M.BRICK).rect(b, B.w, 5, DECK_Y - 0.3, 0, PAINT.brick, M.BRICK).rect(a, b, 8.35, DECK_Y - 0.3, 0, PAINT.brick, M.BRICK).rect(0.5, B.w, DECK_Y - 0.3, DECK_Y + 0.02, 0.01, GREEN); B.solid(0, a, 4, DECK_Y - 0.35, -0.2, 0).solid(b, B.w, 4, DECK_Y - 0.35, -0.2, 0).solid(a, b, 8.35, DECK_Y - 0.35, -0.2, 0); }
+  { const B = Bay.world(K, [X_RIGHT - 0.1, -3113.5], [SHEFFIELD_X, -3113.5]), a = -372.85 - (X_RIGHT - 0.1), b = -370.1 - (X_RIGHT - 0.1); B.back(B.w - 0.5, B.w, 10.5, DECK_Y - 0.3, 0, PAINT.brick, M.BRICK).rect(0, 0.5, 5, 12.44, 0, PAINT.brick, M.BRICK).rect(0.5, a, 5, DECK_Y - 0.3, 0, PAINT.brick, M.BRICK).rect(b, B.w, 5, DECK_Y - 0.3, 0, PAINT.brick, M.BRICK).rect(a, b, 8.35, DECK_Y - 0.3, 0, PAINT.brick, M.BRICK).rect(0.5, B.w, DECK_Y - 0.3, DECK_Y + 0.02, 0.01, GREEN); B.solid(0, a, 4, DECK_Y - 0.35, -0.2, 0).solid(b, B.w, 4, DECK_Y - 0.35, -0.2, 0).solid(a, b, 8.35, DECK_Y - 0.35, -0.2, 0); }
   // Edge of the walkway over the sidewalk.
   { const B = Bay.world(K, [SHEFFIELD_X, -3113.46], [-363.95, -3113.46]); B.rect(0, B.w, DECK_Y - 0.95, DECK_Y + 0.12, 0, GREEN).back(0, B.w, DECK_Y - 0.95, DECK_Y - 0.3, -0.05, shade(GREEN, 0.7)).level(0, B.w, -0.05, 0, DECK_Y - 0.95, GREEN, 0, true).back(0, B.w, DECK_Y - 0.01, DECK_Y + 0.12, -0.04, GREEN).level(0, B.w, -0.04, 0, DECK_Y + 0.12, GREEN); }
   const m = (WAY_RIGHT.s0 + WAY_RIGHT.s1) / 2, [, sz] = at(kRight(m), m);
   signs.put(signs.text(['CONCOURSE', 'ALL SECTIONS'], 4.4, '#f4efe0', '#234a39', 120, { edge: '#e8dfc7' }), K.w(X_RIGHT + 0.34, WAY_RIGHT.head + 0.7, sz), [0, 0, -1], UP, 4.2, 0.95, true);
-  signs.put(signs.text('BLEACHERS', 6, '#f4efe0', '#234a39', 72, { edge: '#e8dfc7' }), K.w(x, y0 + 2.9, z0 + 0.35), [1, 0, 0], UP, 2.5, 0.42, true); D.quad(K.w(x + 1.25, y0 + 2.69, z0 + 0.34), K.w(x - 1.25, y0 + 2.69, z0 + 0.34), K.w(x - 1.25, y0 + 3.11, z0 + 0.34), K.w(x + 1.25, y0 + 3.11, z0 + 0.34), GREEN); for (const o of [-1.36, 1.36]) { K.bar(K.w(x + o, y0, z0 + 0.3), K.w(x + o, y0 + 3.15, z0 + 0.3), 0.09, GREEN); K.post(x + o - K.x, z0 + 0.3 - K.z, 0.06, y0 - 0.3, y0 + 3.15); } K.bar(K.w(x - 1.36, y0 + 3.15, z0 + 0.3), K.w(x + 1.36, y0 + 3.15, z0 + 0.3), 0.09, GREEN);
+  signs.put(signs.text('BLEACHERS', 6, '#f4efe0', '#234a39', 72, { edge: '#e8dfc7' }), K.w(x, y0 + 2.9, z0 + 0.35), [1, 0, 0], UP, 2.5, 0.42, true); D.quad(K.w(x + 1.25, y0 + 2.69, z0 + 0.35), K.w(x - 1.25, y0 + 2.69, z0 + 0.35), K.w(x - 1.25, y0 + 3.11, z0 + 0.35), K.w(x + 1.25, y0 + 3.11, z0 + 0.35), GREEN); for (const o of [-1.36, 1.36]) { K.bar(K.w(x + o, y0, z0 + 0.3), K.w(x + o, y0 + 3.15, z0 + 0.3), 0.09, GREEN); K.post(x + o - K.x, z0 + 0.3 - K.z, 0.06, y0 - 0.3, y0 + 3.15); } K.bar(K.w(x - 1.36, y0 + 3.15, z0 + 0.3), K.w(x + 1.36, y0 + 3.15, z0 + 0.3), 0.09, GREEN);
 }
 
 /** Behind the bleacher gate: a hall under the walkway with a stair in two flights. */
@@ -183,6 +184,6 @@ function lobby(K: Kit, signs: Signs) {
   // Round the opening in the walkway above.
   K.handrail([P(3.6, -0.2, DECK_Y), P(8.65, -0.2, DECK_Y), P(8.65, -3, DECK_Y), P(3.6, -3, DECK_Y)], 1.07, GREEN);
   for (const [q0, r0, q1, r1] of [[3.5, -0.25, 8.6, -0.25], [8.6, -0.25, 8.6, -2.95], [8.6, -2.95, 3.5, -2.95]]) upright(q0, r0, q1, r1, UNDER, DECK_Y, shade(PAINT.cream, 0.7), M.CONCRETE);
-  for (const q of [1.8, 7]) { const p = P(q, 0, UNDER - 0.03); D.quad([p[0] - 0.6, p[1], p[2] - 0.15], [p[0] + 0.6, p[1], p[2] - 0.15], [p[0] + 0.6, p[1], p[2] + 0.15], [p[0] - 0.6, p[1], p[2] + 0.15], 0xfff2d8, M.LIT); }
+  for (const [q, r] of [[1.8, 0], [7, 1.5]]) { const p = P(q, r, UNDER - 0.03); D.quad([p[0] - 0.6, p[1], p[2] - 0.15], [p[0] + 0.6, p[1], p[2] - 0.15], [p[0] + 0.6, p[1], p[2] + 0.15], [p[0] - 0.6, p[1], p[2] + 0.15], 0xfff2d8, M.LIT); }
   const p = P(Q - 0.08, 0, 0); signs.put(signs.text(['BLEACHERS', 'ANY SEAT YOU LIKE'], 4, '#f4efe0', '#234a39', 120, { edge: '#e8dfc7' }), [p[0], 7.7, p[2]], [LOBBY.rx, 0, LOBBY.rz], UP, 3.6, 0.9, true);
 }

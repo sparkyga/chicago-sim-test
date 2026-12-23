@@ -135,7 +135,7 @@ function block(K: Kit, b: Block) {
   else {
     let back: P2[] = [[0, L]]; for (const s of b.slots ?? []) back = minus(back, s.e - slotH - 0.14, s.e + slotH + 0.14);
     const in_ = 1 - 0.96 / Math.hypot(at(1, 1)[0] - at(1, 0)[0], at(1, 1)[1] - at(1, 0)[1]), lo = yN - 0.62;
-    for (const [e0, e1] of back) for (const d = cuts(e0, e1), J = { j: 0 }; J.j + 1 < d.length; J.j++) { const [p, q] = [d[J.j], d[J.j + 1]]; D.quad(P(q, in_, lo), P(p, in_, lo), P(p, 1, lo), P(q, 1, lo), shade(PAINT.cream, 0.55), M.CONCRETE); const yR = b.terrace ? TERRACE_Y : yN; D.quad(P(q, 1, lo), P(p, 1, lo), P(p, 1, yR), P(q, 1, yR), GREEN); if (b.terrace) D.quad(P(p, 1, yN), P(q, 1, yN), P(q, 1, yR), P(p, 1, yR), front, M.CONCRETE); if (!b.terrace) K.handrail([P(p, 0.995, yN), P(q, 0.995, yN)], 1.07, GREEN, 2.4); }
+    for (const [e0, e1] of back) for (const d = cuts(e0, e1), J = { j: 0 }; J.j + 1 < d.length; J.j++) { const [p, q] = [d[J.j], d[J.j + 1]]; D.quad(P(q, in_, lo), P(p, in_, lo), P(p, 1, lo), P(q, 1, lo), shade(PAINT.cream, 0.55), M.CONCRETE); K.floors.quad(W(p, in_, lo + 0.1), W(q, in_, lo + 0.1), W(q, 1, lo + 0.1), W(p, 1, lo + 0.1), 0.1, C.BUILDING); const yR = b.terrace ? TERRACE_Y : yN; D.quad(P(q, 1, lo), P(p, 1, lo), P(p, 1, yR), P(q, 1, yR), GREEN); if (b.terrace) D.quad(P(p, 1, yN), P(q, 1, yN), P(q, 1, yR), P(p, 1, yR), front, M.CONCRETE); if (!b.terrace) K.handrail([P(p, 0.995, yN), P(q, 0.995, yN)], 1.07, GREEN, 2.4); }
   }
   // Passages: level with the walkway behind, walls on both sides and rails on top of them.
   for (const s of b.slots ?? []) {
@@ -241,6 +241,8 @@ function deckPieces(): P2[][] {
 export function bleachers(signs: Signs): Kit {
   const K = new Kit(), D = K.draw, stone = shade(PAINT.floor, 1.02), Y = DECK_Y, th = 0.32;
   for (const b of BLOCKS) block(K, b);
+  // The corner where the wall jogs, between the first two of them and the end wall that parts them.
+  { const y = 9.298, c: P2[] = [[-467.45, -3208.2], [-467.05, -3207.95], [-466.88, -3208.3], [-466.96, -3208.95]], q = c.map((p) => K.w(p[0], y, p[1])); D.quad(q[0], q[1], q[2], q[3], shade(PAINT.concrete, 0.98), M.CONCRETE); K.floors.poly(c, y, 0.25, C.PAVED); K.block(c.map((p): [number, number] => [p[0] - K.x, p[1] - K.z]), 4.2, y - 0.3); }
   topBlock(K, signs);
   // The walkway.
   for (const p of deckPieces()) for (let i = 1; i + 1 < p.length; i++) { const [a, b, c] = [p[0], p[i], p[i + 1]], up = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]) < 0 ? [a, b, c] : [a, c, b], L = (q: P2, y: number) => K.w(q[0], y, q[1]); D.quad(L(up[0], Y), L(up[1], Y), L(up[2], Y), L(up[2], Y), stone, M.CONCRETE); D.quad(L(up[2], Y - th), L(up[1], Y - th), L(up[0], Y - th), L(up[0], Y - th), shade(PAINT.cream, 0.6), M.CONCRETE); K.floors.tri3([up[0][0], Y, up[0][1]], [up[1][0], Y, up[1][1]], [up[2][0], Y, up[2][1]], th, C.PAVED); }
@@ -249,7 +251,7 @@ export function bleachers(signs: Signs): Kit {
   for (let i = 0; i + 1 < edge.length; i++) {
     const B = Bay.world(K, edge[i + 1], edge[i]), w = B.w, n = Math.max(1, Math.round(w / 3));
     B.rect(0, w, Y - 0.95, Y + 0.12, 0, GREEN).back(0, w, Y - 0.01, Y + 0.12, -0.07, GREEN).level(0, w, -0.07, 0, Y + 0.12, GREEN).back(0, w, Y - 0.95, Y - th, -0.15, shade(GREEN, 0.7)).level(0, w, -0.15, 0, Y - 0.95, shade(GREEN, 0.8), 0, true).rect(0, w, Y - 0.3, Y - 0.2, 0.02, PAINT.cream);
-    for (let j = 0; j < n; j++) { const a = (w * j) / n, b = (w * (j + 1)) / n; B.rect(a + 0.06, b - 0.06, Y + 0.12, Y + 1.2, -0.065, GREEN, M.BOARDS).back(a + 0.06, b - 0.06, Y + 0.12, Y + 1.2, -0.065, shade(GREEN, 0.85), M.BOARDS); K.bar(B.p(a, Y, -0.065), B.p(a, Y + 1.3, -0.065), 0.07, GREEN); K.bar(B.p(a, Y - 0.5, -0.1), B.p(a, Y - 0.5, -2.2), 0.2, GREEN); }
+    for (let j = 0; j < n; j++) { const a = (w * j) / n, b = (w * (j + 1)) / n; B.rect(a + 0.06, b - 0.06, Y + 0.12, Y + 1.2, -0.065, GREEN, M.BOARDS).back(a + 0.06, b - 0.06, Y + 0.12, Y + 1.2, -0.065, shade(GREEN, 0.85), M.BOARDS); K.bar(B.p(a, Y, -0.065), B.p(a, Y + 1.3, -0.065), 0.07, GREEN); K.bar(B.p(a, Y - 0.5, -0.1), B.p(a, Y - 0.5, -2.2), 0.2, GREEN, 0, 2); }
     K.bar(B.p(0, Y + 1.27, -0.065), B.p(w, Y + 1.27, -0.065), 0.08, GREEN); K.bar(B.p(w, Y, -0.065), B.p(w, Y + 1.3, -0.065), 0.07, GREEN);
     B.solid(0, w, Y - 0.95, Y + 1.3, -0.15, 0);
     for (let j = 0; j < n; j++) { const u = (w * (j + 0.5)) / n; if (j % 2 === 0) { K.bar(B.p(u, Y, -0.1), B.p(u, Y + 3.1, -0.1), 0.07, GREEN); B.level(u - 0.2, u + 0.2, -0.62, -0.06, Y + 3.05, 0xfff2d8, M.LAMP, true).box(u - 0.2, u + 0.2, Y + 3.05, Y + 3.13, -0.62, -0.06, GREEN, 0, 'b'); } }
@@ -291,7 +293,9 @@ function terrace(K: Kit) {
   D.quad(L(q[0], Y), L(q[1], Y), L(q[2], Y), L(q[3], Y), stone, M.CONCRETE); D.quad(L(q[3], Y - 0.3), L(q[2], Y - 0.3), L(q[1], Y - 0.3), L(q[0], Y - 0.3), shade(PAINT.cream, 0.6), M.CONCRETE); K.floors.quad(...(q.map((p) => [p[0], Y, p[1]]) as [number[], number[], number[], number[]]), 0.3, C.PAVED);
   D.quad(L(q[0], Y - 0.3), L(q[1], Y - 0.3), L(q[1], Y), L(q[0], Y), shade(PAINT.concrete, 0.86), M.CONCRETE);
   for (const [a, b] of [[q[2], q[3]], [q[3], [xa(z0), z0]], [[xa(z1), z1], [-367.4, z1]]] as [P2, P2][]) { const B = Bay.world(K, a, b); B.rect(0, B.w, Y - 0.5, Y + 0.12, 0, GREEN).back(0, B.w, Y - 0.5, Y - 0.29, -0.06, GREEN).level(0, B.w, -0.06, 0, Y - 0.5, GREEN, 0, true).rect(0, B.w, Y + 0.12, Y + 1.15, -0.05, GREEN, M.BOARDS).back(0, B.w, Y - 0.01, Y + 1.15, -0.06, shade(GREEN, 0.85), M.BOARDS).side(0, Y - 0.5, Y + 1.15, -0.06, 0, GREEN).side(B.w, Y - 0.5, Y + 1.15, -0.06, 0, GREEN, 0, true); K.bar(B.p(0, Y + 1.2, -0.05), B.p(B.w, Y + 1.2, -0.05), 0.08, GREEN, 0, 3); B.solid(0, B.w, Y - 0.5, Y + 1.24, -0.12, 0); }
-  for (let z = z0 + 0.4; z < z1; z += 5.9) for (const x of [x0 - 0.6, x1 - 0.2]) { D.box(x - K.x, (DECK_Y + Y) / 2, z - K.z, 0.24, Y - DECK_Y, 0.24, GREEN, 0, 'tb'); K.post(x - K.x, z - K.z, 0.17, DECK_Y - 0.3, Y); }
+  // Posts, the outer ones just inside the edge of the walkway, which is not quite parallel to that of the terrace.
+  const edge = (z: number) => { let i = 0; const E = DECK.map((s) => s[1]).filter(([x, w]) => x > -366 && w < -3130); while (i < E.length - 2 && z > E[i + 1][1]) i++; return E[i][0] + ((E[i + 1][0] - E[i][0]) * (z - E[i][1])) / (E[i + 1][1] - E[i][1] || 1); };
+  for (let z = z0 + 0.4; z < z1; z += 5.9) for (const x of [x0 - 0.6, Math.min(x1 - 0.2, edge(z) - 0.3)]) { D.box(x - K.x, (DECK_Y + Y) / 2, z - K.z, 0.24, Y - DECK_Y, 0.24, GREEN, 0, 'tb'); K.post(x - K.x, z - K.z, 0.17, DECK_Y - 0.3, Y); }
   // Stair up from the walkway.
   K.freeFlight(K.w(-366, DECK_Y, -3136.7), K.w(-366, Y, z1), 2.7, shade(PAINT.concrete, 0.95), M.CONCRETE, GREEN, shade(PAINT.cream, 0.6)); for (const x of [-367.4, -364.6]) K.handrail([K.w(x, DECK_Y, -3136.7), K.w(x, Y, z1)], 1.02, GREEN); // on the side of the street too, or one slips behind the windscreen
   // Rail where a passage cuts the top rows.
@@ -357,7 +361,7 @@ export function boards(): Kit {
     box(-w, w, -dp, 0, a, b, green, 0); box(-w - 0.12, w + 0.12, -dp - 0.05, 0.14, b, b + 0.3, shade(green, 1.25)); box(-w - 0.12, w + 0.12, -0.3, 0.14, a - 0.25, a, shade(green, 1.25));
     K.block([xz(Q(-w, 0.1, 0)), xz(Q(w, 0.1, 0)), xz(Q(w, -dp, 0)), xz(Q(-w, -dp, 0))], a - 0.25, b + 0.3);
     K.floors.quad(...([[-w, 0.1], [w, 0.1], [w, -dp], [-w, -dp]].map(([e, p]) => { const q = Q(e, p, b + 0.3); return [q[0] + K.x, q[1], q[2] + K.z]; }) as [number[], number[], number[], number[]]), 0.3, C.DECK);
-    for (let e = -w + 0.6; e < w; e += (2 * w - 1.2) / 4) for (const p of [-0.5, -dp + 0.4]) { const q = Q(e, p, 0), foot = i ? DECK_Y : p > -1 ? 15.2 : DECK_Y; D.box(q[0], (foot - 0.4 + a) / 2, q[2], 0.32, a - foot + 0.4, 0.32, GREEN, 0, 'tb'); K.post(q[0], q[2], 0.22, foot - 0.4, a); }
+    for (let e = -w + 0.6; e < w; e += (2 * w - 1.2) / 4) for (const p of [-0.5, -dp + 0.4]) { const q = Q(e, p, 0), foot = !i && p > -1 && e < -5 ? 15.45 : DECK_Y; /* two of them stand in the last row of the bleachers, the others on the walkway */ D.box(q[0], (foot - 0.2 + a) / 2, q[2], 0.32, a - foot + 0.2, 0.32, GREEN, 0, 'tb'); K.post(q[0], q[2], 0.22, foot - 0.4, a); }
     // Floodlights on top, aimed at the field.
     for (let e = -w + 1.2; e < w; e += i ? 1.9 : 2.3) { const v = (de: number, p: number, y: number) => Q(e + de, p, b + 0.3 + y); K.bar(v(0, -0.8, 0), v(0, -0.8, 1.5), 0.08, GREEN); for (const y of [0.9, 1.9]) { D.quad(v(-0.34, -0.42, y - 0.3), v(0.34, -0.42, y - 0.3), v(0.34, -0.62, y + 0.3), v(-0.34, -0.62, y + 0.3), 0xf6f7ee, M.SIGN); D.quad(v(0.34, -0.95, y - 0.2), v(-0.34, -0.95, y - 0.2), v(-0.34, -0.9, y + 0.3), v(0.34, -0.9, y + 0.3), shade(GREEN, 0.8)); D.quad(v(-0.34, -0.62, y + 0.3), v(0.34, -0.62, y + 0.3), v(0.34, -0.9, y + 0.3), v(-0.34, -0.9, y + 0.3), shade(GREEN, 0.8)); D.quad(v(-0.34, -0.95, y - 0.2), v(0.34, -0.95, y - 0.2), v(0.34, -0.42, y - 0.3), v(-0.34, -0.42, y - 0.3), shade(GREEN, 0.7)); for (const e of [-0.34, 0.34]) { const c = [v(e, -0.95, y - 0.2), v(e, -0.42, y - 0.3), v(e, -0.62, y + 0.3), v(e, -0.9, y + 0.3)]; if (e > 0) c.reverse(); D.quad(c[0], c[1], c[2], c[3], shade(GREEN, 0.75)); } } }
   });

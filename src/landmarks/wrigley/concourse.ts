@@ -1,16 +1,17 @@
 import { M } from '../../game/art';
+import { C } from '../../world/classes';
 import { WAY_LEFT, WAY_RIGHT } from './bowl';
 import { HALLS, HALL_S, concourseY } from './ground';
 import { Kit, PAINT, Signs, TUCK, UP, readK, shade } from './kit';
-import { AISLES, FRAMES, RAMPS, S_COL, S_INNER, S_SHOPS, TUNNELS, WALKS, at, lift, out, tier, type P2 } from './plan';
+import { AISLES, BREAKS, FRAMES, RAMPS, S_COL, S_INNER, S_SHOPS, TUNNELS, WALKS, at, lift, out, tier, type P2 } from './plan';
 import { K_LEFT, bayWidth, kRight, rowS, wellHalf, wellRows } from './seats';
-import { GATE_TOP, minus } from './ring';
+import { Y_BRICK, minus } from './ring';
 
 /** Underside of the seats, seen from the concourse. */
 const LINE: P2[] = [[-9, 7.2], [1.92, 9.36], [3.1, 9.55], [18, 13.85]];
 export const soffit = (k: number, s: number) => { let i = 0; while (i < LINE.length - 2 && s > LINE[i + 1][0]) i++; const [a, b] = [LINE[i], LINE[i + 1]]; return a[1] + ((b[1] - a[1]) * (s - a[0])) / (b[0] - a[0]) + lift(k); };
-/** Ceiling of the gate halls. */
-const HALL_Y = 11.25;
+/** Ceiling of the gate halls, high enough for somebody who jumps on a turnstile. */
+const HALL_Y = 11.9;
 export const STAIR = 0.47;
 const inHall = (k: number) => HALLS.some(([a, b]) => k > a && k < b), rampDoor = (b: number) => RAMPS.some((r) => b === (r.a > r.b ? r.a - 1 : r.a));
 /** What the outer wall of the concourse holds in each bay. */
@@ -32,17 +33,17 @@ export function concourse(signs: Signs): Kit {
   for (const k of TUNNELS) tunnel(K, k, signs);
   // Ceiling: the underside of the seats, beams at every frame, pipes and lamps.
   const dark = shade(PAINT.cream, 0.62), beam = shade(PAINT.steel, 1.1), s1 = rowS(tier('B'), wellRows(26.5)) + 0.02;
-  for (const [a, b] of minus(K_LEFT, kEnd(S_INNER), gaps.filter((_, i) => TUNNELS[i] === 26.5))) K.sheet(a, b, S_INNER, s1, soffit, dark, M.CONCRETE, true);
+  for (const [a, b] of minus(K_LEFT, kEnd(S_INNER), gaps.filter((_, i) => TUNNELS[i] === 26.5))) { K.sheet(a, b, S_INNER, s1, soffit, dark, M.CONCRETE, true).walk(a, b, S_INNER, 1.9, (k, s) => soffit(k, s) + 0.08, 0.1, C.BUILDING); } // solid where a jump reaches it
   toEnd(K_LEFT, s1, 1.92, soffit, dark, M.CONCRETE, true); toEnd(K_LEFT, 1.92, 3.1, soffit, dark, M.CONCRETE, true); toEnd(K_LEFT, 3.1, S_COL, soffit, shade(dark, 0.95), M.CONCRETE, true); toEnd(K_LEFT, S_COL, S1, soffit, shade(dark, 0.9), M.CONCRETE, true);
   for (let k = 0; k <= FRAMES; k++) {
     const P = (s: number, d: number) => K.p(k, s, soffit(k, s) - d);
-    K.bar(P(S_INNER, 0.2), P(1.92, 0.2), 0.34, beam).bar(P(1.92, 0.2), P(3.1, 0.2), 0.34, beam).bar(P(3.02, 0.2), P(S_SHOPS, 0.2), 0.34, beam);
+    K.bar(P(Math.abs(k - 26.5) < 0.6 ? s1 + 0.08 : S_INNER, 0.2), P(1.92, 0.2), 0.34, beam).bar(P(1.92, 0.2), P(3.1, 0.2), 0.34, beam).bar(P(3.02, 0.2), P(S_SHOPS, 0.2), 0.34, beam);
     const y = Y(k, 2.5), top = soffit(k, 2.5) - 0.3;
     K.boxK(k, 2.5, y - 0.1, y + 1.5, 0.34, 0.34, beam, 0, false, 'b').boxK(k, 2.5, y + 1.5, top, 0.3, 0.3, cream, 0, false, 'tb');
     const q = K.p(k, 2.5, 0); K.post(q[0], q[2], 0.22, y - 1, top);
     for (const [ds, dk] of [[0.34, 0.07], [0.07, 0.3]]) K.boxK(k, S_COL, Y(k, S_COL) - 0.1, soffit(k, S_COL), ds, dk, shade(PAINT.steel, 0.95), 0, false, 'tb');
   }
-  for (const [s, d, w, c] of [[2.5, 0.42, 0.26, beam], [S_COL, 0.42, 0.26, beam], [-1.6, 0.5, 0.09, 0xa93a30], [4.6, 0.55, 0.16, cream], [5.1, 0.5, 0.09, 0x6c7a80]] as const) for (let k = 0; k < FRAMES; k++) K.bar(K.p(k, s, soffit(k, s) - d), K.p(k + 1, s, soffit(k + 1, s) - d), w, c);
+  for (const [s, d, w, c] of [[2.5, 0.42, 0.26, beam], [S_COL, 0.42, 0.26, beam], [-1.6, 0.5, 0.09, 0xa93a30], [4.6, 0.55, 0.16, cream], [5.1, 0.5, 0.09, 0x6c7a80]] as const) for (let k = 0; k < FRAMES; k++) K.bar(K.p(k, s, soffit(k, s) - d), K.p(k + 1, s, soffit(k + 1, s) - d), w, c, 0, (BREAKS.has(k) ? 1 : 0) + (BREAKS.has(k + 1) ? 2 : 0)); // closed where they bend
   for (let b = 0; b < FRAMES; b++) for (const s of [-0.6, 6.8]) lamp(K, b + 0.5, s, soffit(b + 0.5, s) - 0.55);
   // Both ends: a frame round the way out into the corner yards.
   for (const [k, w] of [[K_LEFT + 0.01, WAY_LEFT], [0, WAY_RIGHT]] as const) { const at = (s: number) => (k ? k : kEnd(s)); for (const s of [w.s0, w.s1]) { const f = K.p(at(s), s, 0); K.bar(K.p(at(s), s, concourseY(at(s), s) - 0.1), K.p(at(s), s, w.head), 0.3, beam); K.post(f[0], f[2], 0.15, 4.5, w.head); } K.bar(K.p(at(w.s0), w.s0, w.head - 0.1), K.p(at(w.s1), w.s1, w.head - 0.1), 0.3, beam); }
@@ -70,8 +71,13 @@ function tunnel(K: Kit, k: number, signs: Signs) {
   // Where the seats sweep up, the stair starts far out in the hall and passes the wall well above the floor: its sides are closed down to the floor.
   if (W.s1 + run > S_INNER + 0.5) for (const o of [-1, 1]) { const f = W.s1 + run, i = S_INNER - 0.2, q = (s: number) => k + (o * (w - 0.01)) / bayWidth(k, s), c = [K.p(q(f), f, low - 0.1), K.p(q(i), i, low - 0.1), K.p(q(i), i, top - (i - W.s1) * STAIR - 0.06), K.p(q(f), f, low - 0.06)]; if (o < 0) c.reverse(); K.draw.quad(c[0], c[1], c[2], c[3], shade(PAINT.concrete, 0.82), M.CONCRETE); }
   // Cheeks between the wall and the opening, and rails on both sides.
-  for (const o of [-1, 1]) { const q = k + o * e(-5.5); if (s1 < S_INNER) K.end(q, s1, S_INNER, low - 0.1, soffit, wall, M.CONCRETE, o < 0); else { const t = 0.16 / bayWidth(k, s1), i = k + o * e(s1), a = Math.min(i, q + o * t), b = Math.max(i, q + o * t); // the end closes the gap to the side of the stair, which bends away here
+  for (const o of [-1, 1]) { const q = k + o * e(-5.5); if (s1 < S_INNER) { // along the side of the well, up to the ceiling or to the lintel, whichever is higher
+      const c = (s: number, y: number) => K.p(k + o * e(s), s, y), y1 = Math.max(soffit(k + o * e(s1), S_INNER), top - (s1 - W.s1) * STAIR + 2.05) + 0.04, f = [c(s1, low - 0.1), c(S_INNER, low - 0.1), c(S_INNER, y1), c(s1, y1)]; if (o < 0) f.reverse(); K.draw.quad(f[0], f[1], f[2], f[3], wall, M.CONCRETE);
+    } else { const t = 0.16 / bayWidth(k, s1), i = k + o * e(s1), a = Math.min(i, q + o * t), b = Math.max(i, q + o * t); // the end closes the gap to the side of the stair, which bends away here
       K.end(q + o * t, S_INNER, s1, low - 0.1, soffit, wall, M.CONCRETE, o > 0).face(a, b, s1, low - 0.1, soffit, wall, M.CONCRETE, true); } K.handrail(Array.from({ length: 3 }, (_, i) => { const s = W.s1 + 0.2 + ((run - 0.4) * i) / 2; return K.p(k + (o * (w - 0.08)) / bayWidth(k, s), s, top - (s - W.s1) * STAIR); }), 0.95); }
+  if (s1 < S_INNER) K.sheet(k - e(s1) - 0.02, k + e(s1) + 0.02, s1 + 0.08, S_INNER + 0.03, soffit, shade(PAINT.cream, 0.62), M.CONCRETE, true); // ceiling between the lintel and the hall
+  // In the corner the walkway climbs along the stands and the stair ends level: faces close the wedge between them, below on one side and above on the other.
+  if (lift(k) > 0) { const c = shade(PAINT.concrete, 0.8), y = (q: number) => W.y + lift(q); K.face(k, k + e(W.s1), W.s1, top - 0.1, y, c, M.CONCRETE, true).face(k - e(W.s1), k, W.s1 - TUCK, (q) => y(q) - 0.02, top - 0.006, c, M.CONCRETE); }
   // Section numbers on the wall, on the side on which each section lies. The ceiling is too low to hang anything in the way.
   const j = AISLES.indexOf(k), y = low + 1.62;
   for (const o of [-1, 1]) {
@@ -97,7 +103,7 @@ function shops(K: Kit, signs: Signs, cream: number, green: number) {
       wall(b, k(m - h), null, null); wall(k(m + h), b + 1, null, null); wall(k(m - h), k(m + h), 3, null);
       solid(0, m - h); solid(m + h, w); K.mass(k(m - h), k(m + h), S, S + 0.3, y + 3, top);
       // Short passage to the foot of the ramp.
-      K.sheet(k(m - h), k(m + h), S + 0.37, 18.6, y, shade(PAINT.floor, 0.86), M.CONCRETE).sheet(k(m - h), k(m + h), S, 18.6, y + 3, shade(PAINT.cream, 0.6), M.CONCRETE, true);
+      K.sheet(k(m - h), k(m + h), S + 0.37, 18.6, y, shade(PAINT.floor, 0.86), M.CONCRETE).sheet(k(m - h), k(m + h), S, 18.62, y + 2.985, shade(PAINT.cream, 0.6), M.CONCRETE, true); // a little below the wall it ends at
       for (const [u, r] of [[m - h, true], [m + h, false]] as const) { K.end(k(u), S, 18.6, y - 0.1, y + 3, cream, M.BRICK, r); K.mass(k(u) - (r ? 0.03 : 0), k(u) + (r ? 0 : 0.03), S, 18.6, 4.5, y + 3); }
       const r = signs.text(['UPPER DECK', 'SECTIONS 301 TO 426'], 4.6, '#f4efe0', '#234a39', 120, { edge: '#e8dfc7' }), q = K.p(b + 0.5, S - 0.06, y + 3.62);
       signs.put(r, q, readK(b + 0.5), UP, 3.9, 0.85, true);
@@ -138,7 +144,8 @@ function shops(K: Kit, signs: Signs, cream: number, green: number) {
 function hall(K: Kit, a: number, b: number, signs: Signs) {
   const s0 = S_SHOPS, s1 = 29.42, floor = shade(PAINT.floor, 0.95), cream = shade(PAINT.cream, 0.92), green = shade(PAINT.steel, 1.25), Y = (k: number, s: number) => concourseY(k, s) + 0.006;
   for (const [p, q] of [[S_SHOPS + 0.37, HALL_S[0]], [HALL_S[0], 19], [19, HALL_S[1]], [HALL_S[1], s1]]) K.sheet(a, b, p, q, Y, floor, M.CONCRETE); // over the edge of the floor in the concourse, which is cut at other places, and under that of the sidewalk
-  K.sheet(a, b, s0, 29.31, HALL_Y, shade(PAINT.cream, 0.7), M.BOARDS, true).face(a, b, 29.3, GATE_TOP, HALL_Y, cream, M.CONCRETE, true).face(a, b, s0, HALL_Y, (k) => soffit(k, s0), cream, M.BRICK);
+  K.sheet(a, b, s0, 29.31, HALL_Y, shade(PAINT.cream, 0.7), M.BOARDS, true).walk(a, b, s0, 29.31, HALL_Y + 0.25, 0.25, C.BUILDING).face(a, b, s0, HALL_Y, (k) => soffit(k, s0), cream, M.BRICK);
+  for (let k = a; k < b; k++) { const e = 0.45 / bayWidth(k, 29.3); K.face(k + e, k + 1 - e, 29.3, Y_BRICK, HALL_Y, cream, M.CONCRETE); } // over the gates, between the piers
   for (const [k, right] of [[a, true], [b, false]] as const) for (const [p, q] of [[s0, HALL_S[0]], [HALL_S[0], HALL_S[1]], [HALL_S[1], 29.31]]) { K.end(k, p, q, (kk, s) => Y(kk, s) - 0.1, (kk, s) => Y(kk, s) + 1.25, green, M.TILE, right).end(k, p, q, (kk, s) => Y(kk, s) + 1.25, HALL_Y, cream, M.BRICK, right); }
   for (const [k, o] of [[a, -0.03], [b, 0.03]]) K.mass(Math.min(k, k + o), Math.max(k, k + o), s0, 29.31, 4.5, 12);
   for (let k = a; k <= b; k++) for (const s of k > a && k < b ? [s0 + 0.2, 20.5] : []) { K.boxK(k, s, Y(k, s) - 0.3, Y(k, s) + 1.5, 0.5, 0.5, green, 0, false, 'b').boxK(k, s, Y(k, s) + 1.5, HALL_Y, 0.44, 0.44, cream, 0, false, 'tb'); const q = K.p(k, s, 0); K.post(q[0], q[2], 0.32, 4.5, HALL_Y); }

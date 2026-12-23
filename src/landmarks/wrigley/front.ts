@@ -36,7 +36,7 @@ export function marquee(): { K: Kit; extra: THREE.Object3D[] } {
   const shape = new THREE.Shape(OUTLINE.map(([x, y]) => new THREE.Vector2(x, y))), g = new THREE.ShapeGeometry(shape), uv = g.getAttribute('uv') as THREE.BufferAttribute, p = g.getAttribute('position');
   for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + (p.getX(i) * 100) / w, (p.getY(i) * 100) / h);
   const mat = decalMaterial(map, 0.95); mat.userData.own = true;
-  const front = new THREE.Mesh(g, mat), strip = face('strip', 8.8, 0.88, 1.6), box = new THREE.Group(), o = P(0, 0, OUT1 + 0.01);
+  const front = new THREE.Mesh(g, mat), strip = face('strip', 8.8, 0.88, 1.6), box = new THREE.Group(), o = P(0, 0, OUT1);
   strip.position.set(0, 0.9, 0.04); box.add(front, strip); box.position.set(o[0], o[1], o[2]); box.rotation.y = Math.atan2(nx, nz);
   return { K, extra: [box] };
 }
@@ -63,7 +63,7 @@ export function annex(signs: Signs): Kit {
   const wall = shade(PAINT.cream, 0.85);
   for (const [z, s] of [[-3140.7, 1], [-3127.8, -1]] as const) { const a: P2 = [-556.9, z], b: P2 = [-548.9, z], B = s > 0 ? Bay.world(K, a, b) : Bay.world(K, b, a); B.rect(0, B.w, lo, 11.3, 0, wall, M.BRICK).solid(0, B.w, 7, 11.4, -0.3, 0); }
   for (const [z0, z1] of [[-3140.7, -3138.1], [-3129.4, -3127.8]]) D.quad(K.w(-556.8, lo, z0), K.w(-556.8, lo, z1), K.w(-556.8, 11.3, z1), K.w(-556.8, 11.3, z0), wall, M.BRICK, true);
-  { const q = [K.w(-557.1, 11.28, -3140.7), K.w(-548.85, 11.28, -3140.7), K.w(-548.85, 11.28, -3127.8), K.w(-557.1, 11.28, -3127.8)]; D.quad(q[0], q[1], q[2], q[3], shade(PAINT.cream, 0.66), M.BOARDS); }
+  { const q = [K.w(-557.1, 11.28, -3140.7), K.w(-548.85, 11.28, -3140.7), K.w(-548.85, 11.28, -3127.8), K.w(-557.1, 11.28, -3127.8)]; D.quad(q[0], q[1], q[2], q[3], shade(PAINT.cream, 0.66), M.BOARDS); K.floors.flat(-557.1, -3140.7, -548.85, -3127.8, 11.5, 0.22, C.BUILDING); }
   for (const z of [-3136.6, -3131]) { const p = K.w(-553.4, 11.24, z); D.quad([p[0] - 0.16, p[1], p[2] - 0.7], [p[0] + 0.16, p[1], p[2] - 0.7], [p[0] + 0.16, p[1], p[2] + 0.7], [p[0] - 0.16, p[1], p[2] + 0.7], 0xfff2d8, M.LIT); }
   // Terrace.
   { const r = [W[0], W[1], W[2], W[3], W[4], W[5]], t = (p: P2) => K.w(p[0], T - 0.008, p[1]); for (let i = 1; i + 1 < r.length; i++) { D.quad(t(r[0]), t(r[i]), t(r[i + 1]), t(r[i + 1]), shade(PAINT.floor, 1.1), M.CONCRETE); K.floors.tri3([r[0][0], T, r[0][1]], [r[i][0], T, r[i][1]], [r[i + 1][0], T, r[i + 1][1]], 0.3, C.PAVED); } }
