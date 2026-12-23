@@ -121,7 +121,7 @@ export function gallery(signs: Signs): Kit {
     for (const [r, d] of [[signs.text('UPPER DECK', 5, '#f4efe0', '#234a39', 64), 1]] as const) { const q = K.p(k, s0 + 0.3, y + 2.95), n = dir(K, k); signs.put(r, [q[0] + n[0] * 0.05 * d, q[1], q[2] + n[1] * 0.05 * d], [n[1], 0, -n[0]], UP, 2.4, 0.48); for (const o of [-1, 1]) K.bar(K.p(k + (o * 1.28) / bayWidth(k, s0), s0 + 0.3, y), K.p(k + (o * 1.28) / bayWidth(k, s0), s0 + 0.3, y + 3.25), 0.09, PAINT.steel); K.bar(K.p(k - 1.28 / bayWidth(k, s0), s0 + 0.3, y + 3.25), K.p(k + 1.28 / bayWidth(k, s0), s0 + 0.3, y + 3.25), 0.09, PAINT.steel); }
   }
   for (const k of BACKSTAIRS) {
-    const s0 = 18.05, s1 = BACK_END, y0 = rowY(C, C.rows - 1, k), e = 0.75;
+    const s0 = 17.97, s1 = BACK_END, y0 = rowY(C, C.rows - 1, k), e = 0.75;
     K.flight(K.p(k, s0, y0), K.p(k, s1, y), e * 2, shade(PAINT.concrete, 0.7), M.CONCRETE);
     for (const o of [-1, 1]) { K.handrail([K.p(k + (o * 0.82) / bayWidth(k, G0), G0 + 0.14, y), K.p(k + (o * 0.82) / bayWidth(k, s1), s1, y)]); const a = k + (o * 0.76) / bayWidth(k, 20); K.end(a, 18, s1, y0 - 0.2, y, shade(PAINT.cream, 0.5), M.CONCRETE, o < 0); }
   }

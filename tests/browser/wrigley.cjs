@@ -77,6 +77,10 @@ const { open, suite } = require('./lib.cjs');
   });
   t.ok(!r.low.length, `floors carry at ${r.n} places${r.low.length ? ': ' + r.low.slice(0, 5).join('; ') : ''}`);
 
+  // No gap between the outfield wall and the first rows, into which somebody could drop.
+  r = await run(() => { const F = plan.FENCE, all = plan.lengthOf(F), gaps = []; let n = 0; for (let e = 0.5; e < all - 0.5; e += 0.7) for (const o of [0.45, 0.6, 0.7, 0.8, 0.9, 1]) { const q = plan.along(F, e), x = q.x + q.dz * o, z = q.z - q.dx * o; n++; if (sim.world.floor(x, z, 20).y < 8.4) gaps.push(`${x.toFixed(1)} ${z.toFixed(1)}`); } return { n, gaps }; });
+  t.ok(!r.gaps.length, `the bleachers reach the outfield wall without a gap (${r.n} places${r.gaps.length ? ', open at ' + r.gaps.slice(0, 5).join('; ') : ''})`);
+
   // Walls hold, all the way round.
   r = await run(() => {
     const inn = [], c = ground.CUT, n = 46; let l = 0; const len = c.map((q, i) => { const e = c[(i + 1) % c.length]; return Math.hypot(e[0] - q[0], e[1] - q[1]); }), all = len.reduce((a, b) => a + b, 0);
