@@ -274,7 +274,7 @@ export function glassMaterial(tint = 0xbfd8d8, opacity = 0.16) {
   }, { color: tint, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
 }
 
-/** Trees: leaf density and colour follow the season. */
+/** Trees: leaf density and colour follow the season. With THIN defined, crowns have holes for the weeks in between. */
 export function treeMaterial(far = false) {
   return lambert({
     name: far ? 'fartree' : 'tree',
@@ -288,12 +288,16 @@ export function treeMaterial(far = false) {
          vT = vec4(1.0, sd, position.y, 0.0);
          { int c = int(tpos.w + 0.5), n = int(uGrid.w); if (texelFetch(uMask, ivec2(c % n, c / n), 0).r > 0.5) transformed = vec3(0.0, -99999.0, 0.0); }`
       : `float sd = fract(dot(instanceMatrix[3].xz, vec2(0.37, 0.71)));
-         if (crown > 0.5) transformed = mix(hub, transformed, 0.25 + 0.75 * smoothstep(0.0, 0.85, uLeaf + 0.3 * (sd - 0.5) * (1.0 - uLeaf)));
+         if (crown > 0.5) transformed = mix(hub, transformed, 0.84 + 0.16 * uLeaf);
          { float s = crown * position.y * position.y, a = uTime * (1.1 + sd) + instanceMatrix[3].x * 0.2; transformed.xz += (uWind * 0.006 + vec2(sin(a), cos(a * 0.8)) * 0.012 * (0.4 + length(uWind) * 0.12)) * s; }
          vT = vec4(crown, sd, position.y, 0.0);`,
     fHead: 'varying vec4 vT;\nuniform float uLeaf;\nuniform vec3 uLeafTint;',
     color: `vec3 c = vec3(0.17, 0.125, 0.09);
       if (vT.x > 0.5) {
+        #ifdef THIN
+        // Half in leaf: what is there of the crown, in clumps, and some trees later than others.
+        { float k = clamp(uLeaf + 1.1 * (vT.y - 0.5) * uLeaf * (1.0 - uLeaf), 0.0, 1.0); if (0.62 * vnoise3(vWP * 2.3) + 0.38 * vnoise3(vWP * 6.1) > mix(0.24, 0.82, k)) discard; }
+        #endif
         ${far ? 'float g = vnoise(vWP.xz * 0.6);' : 'float g = vnoise3(vWP * vec3(1.1, 1.5, 1.1)) * 0.65 + 0.35 * vnoise3(vWP * 3.4);'}
         vec3 leaf = mix(vec3(0.115, 0.255, 0.07), vec3(0.29, 0.40, 0.10), vT.y * 0.55 + 0.35 * g) * uLeafTint;
         c = leaf * (0.50 + 0.85 * g);

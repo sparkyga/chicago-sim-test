@@ -72,7 +72,7 @@ export function plating(B: Builder, glass: Shape, art: Prints) {
     for (let k = 0; k < 6; k++) { const a = (k / 6) * TAU; F.bar(Math.cos(a) * 0.32 - 0.013, 1.32 + Math.sin(a) * 0.32 - 0.013, Math.cos(a) * 0.32 + 0.013, 1.32 + Math.sin(a) * 0.32 + 0.013, 0.05, 0.062, 0xb9bdb8); }
   };
   let k = 0;
-  for (const s of [1, -1]) for (let x = -46.5; x <= 45; x += 2.45) if (!GATES.some(([a, b, g]) => g === s && x > a - 0.8 && x < b + 0.8) && !(x > 24.6 && x < 44) && !(s < 0 && x > 21.9 && x < 24.6)) hole(x, s, k++ % 3 ? 0xf0b968 : 0x2a2118);
+  for (const s of [1, -1]) for (let x = -46.5; x <= 45; x += 2.45) if (!GATES.some(([a, b, g]) => g === s && x > a - 0.8 && x < b + 0.8) && !(x > 24.6 && x < 44.6) && !(s < 0 && x > 21.9 && x < 24.6)) hole(x, s, k++ % 3 ? 0xf0b968 : 0x2a2118);
   // Door of the lifeguard base on the port bow.
   { const e = edgeAt(L, 23.2, -1), p = skin(e, 1), F = new Face(D, p[0], 0, p[2], -1, 0); F.bar(-0.62, -0.42, 0.62, 2.0, -0.25, 0.05, WHITE); F.bar(-0.48, -0.36, 0.48, 1.88, -0.2, 0.075, RED); F.ring(0, 1.3, 0.14, 0.19, 0.05, 0.1, WHITE, 0, 0, 1, 12); new Face(glass, p[0], 0, p[2], -1, 0).disc(0, 1.3, 0.15, 0.085, 12, 0xf0b968); D.box(p[0], -0.44, p[2] - 0.55, 1.5, 0.12, 1.1, 0xb7b2a8, M.CONCRETE); art.on(F, art.paint(300, 62, (c, w, h) => { c.fillStyle = '#c02c22'; c.fillRect(-4, -4, w + 8, h + 8); words(c, 'LIFEGUARD BASE', w / 2, h / 2, w * 0.92, h * 0.74, '#fff'); }), -0.75, 2.02, 0.75, 2.33, 0.085); }
 

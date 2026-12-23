@@ -346,6 +346,7 @@ export class Game {
     if (this.act) { this.act.update(dt); audio.loop('wind', 0, 1); } else {
       G.update(dt, input, this.prompts, Math.hypot(...this.stage.conditions.wind));
       if (G.walking) P.update(dt, input);
+      if (P.stuck) { P.stuck = false; hud.say(hud.how('Stuck? R takes you to open ground.', 'Stuck? Menu, then Get unstuck.'), 5); }
       G.steps(dt);
     }
     audio.listen(P.x, P.z);
