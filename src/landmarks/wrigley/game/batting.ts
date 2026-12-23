@@ -374,6 +374,8 @@ export class Batting {
   }
 
   // ---------------------------------------------------------------- picture --
+  /** Is a pitch or a hit on its way? */
+  get busy() { return this.on && (this.phase === 'pitch' || this.phase === 'flight'); }
   /** The ball in play, for whoever watches it. */
   get live() { return this.on && this.phase === 'flight' && !this.held ? this.ball : null; }
   /** Ball, trail, ring and dots for this moment. */

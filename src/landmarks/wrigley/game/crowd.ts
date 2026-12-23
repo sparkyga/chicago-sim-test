@@ -84,8 +84,8 @@ export class Crowd {
     if (near.length && as === 'cheer') audio.play('cheer', 0.25 * Math.min(1, near.length / 5));
   }
 
-  /** `playing` while there is a round: then the organ has more to do. */
-  update(dt: number, playing: boolean) {
+  /** `playing` while there is a round: then the organ has more to do, but only while no ball is on its way. */
+  update(dt: number, playing: boolean, ball: boolean) {
     if (dt <= 0) return;
     for (const f of this.fans) {
       if (f.wait > 0) { f.wait -= dt; continue; }
@@ -101,7 +101,7 @@ export class Crowd {
     let d = 1e9;
     for (const f of this.fans) d = Math.min(d, Math.hypot(f.p.x - P.x, f.p.z - P.z));
     audio.loop('crowd', n ? 0.035 * Math.min(1, n / 24) * Math.max(0.35, 1 - d / 90) : 0, 0.9);
-    if ((this.organ -= dt) <= 0) { this.organ = (playing ? 26 : 70) + Math.random() * 40; if (n > 5) this.play(playing ? 0.5 : 0.3); }
+    if ((this.organ -= dt) <= 0 && !ball) { this.organ = (playing ? 26 : 70) + Math.random() * 40; if (n > 5) this.play(playing ? 0.5 : 0.3); }
   }
 
   /** Short phrases of our own on a ballpark organ. */
