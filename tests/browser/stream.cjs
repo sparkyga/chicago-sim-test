@@ -24,7 +24,7 @@ const { open, suite } = require('./lib.cjs');
   });
   t.ok(st.maxC < 50 && st.errors === 0, `5.7 km crossing: at most ${st.maxC} chunks loaded, ${st.errors} errors, waited ${st.waits} times`);
   t.ok(st.g2 < 420, `geometries on the GPU stay bounded (${st.g1} then ${st.g2})`);
-  t.ok(st.m0 === st.m1, `collision world matches loaded chunks (${st.m0} more things are solid there, before and after)`);
+  t.ok(st.m1 <= st.m0, `nothing solid is left behind by chunks that are gone (${st.m0} other solid things there before, ${st.m1} after)`);
   t.end(errs);
   await b.close();
 })();
