@@ -87,13 +87,13 @@ const { open, suite } = require('./lib.cjs');
     const h = Y.courts[0].hoops[1], out = [];
     for (const [d, pitch] of [[4.2, 0], [4.2, 0.3], [7, 0.15], [2.4, 0.5]]) {
       stand(h.x + h.dx * d, h.z + h.dz * d, Math.atan2(h.dx, h.dz)); P.pitch = pitch; sim.advance(0.3);
-      let seen = 0; for (let i = 0; i < 60; i++) { sim.advance(1 / 60); if (inPicture().on) seen++; }
+      let seen = 0; for (let i = 0; i < 240; i++) { sim.advance(1 / 60); if (inPicture().on) seen++; } // seven bounces
       sim.input.set('Space', true); sim.advance(0.68); const top = inPicture(); sim.advance(0.8); sim.input.set('Space', false); sim.advance(0.2); // held too long, it comes down again
-      out.push([d, seen, top.on, +top.clear.toFixed(2)]);
+      out.push([d, +(seen / 240).toFixed(2), top.on, +top.clear.toFixed(2)]);
     }
     P.pitch = 0; return out;
   });
-  t.ok(r.every((q) => q[1] >= 18 && q[2] && q[3] > 0.05), `first person: the ball is in the picture at every bounce, and the ring is clear of it at the top of a shot ${JSON.stringify(r)}`);
+  t.ok(r.every((q) => q[1] >= 0.3 && q[2] && q[3] > 0.05), `first person: the ball is in the picture for a third of every bounce, and the ring is clear of it at the top of a shot ${JSON.stringify(r)}`);
 
   // Shoot by the clock from the line at the north basket.
   r = await run(() => {
@@ -118,7 +118,7 @@ const { open, suite } = require('./lib.cjs');
   r = await run(() => { const under = [[0.4, 0], [1, 0.5]].map(([d, s]) => shootFrom(d, s, 0.7)), n = H.run, near = [[2.2, 0], [2, 1], [2.4, -0.8]].map(([d, s]) => shootFrom(d, s, 0.7)[0]), half = []; for (let i = 0; i < 3; i++) half.push(shootFrom(11.4, 0, 0.7)[2]); return { under, n, near, half }; });
   t.ok(r.under.every((q) => !q[0] && /too close/i.test(q[2])) && r.n === 0 && r.near.every(Boolean), `from right under the ring it does not count, three from a little farther out do; from half court: ${r.half.join(' / ')}`);
   // The jump is not cut off by letting go, a rebound can be jumped for, and a menu takes the ball back down.
-  r = await run(() => { if (H.state !== 'hands') { stand(B.x, B.z + 0.3); sim.advance(0.8); } const h = Y.courts[0].hoops[1]; stand(h.x + h.dx * 5, h.z + h.dz * 5, Math.atan2(h.dx, h.dz)); sim.advance(0.4); const y0 = P.eyeY; sim.input.set('Space', true); sim.advance(0.68); const top = P.eyeY - y0; sim.input.set('Space', false); const down = []; for (let i = 0; i < 5; i++) { sim.advance(0.08); down.push(+(P.eyeY - y0).toFixed(2)); } sim.input.set('Space', true); sim.advance(0.25); sim.input.set('Space', false); const jump = P.y - sim.world.floor(P.x, P.z, P.y + 0.1).y; return { top, down, jump }; });
+  r = await run(() => { if (H.state !== 'hands') { stand(B.x, B.z + 0.3); sim.advance(0.8); } const h = Y.courts[0].hoops[1]; stand(h.x + h.dx * 5, h.z + h.dz * 5, Math.atan2(h.dx, h.dz)); sim.advance(0.4); const y0 = P.eyeY; sim.input.set('Space', true); sim.advance(0.68); const top = P.eyeY - y0; sim.input.set('Space', false); const down = []; for (let i = 0; i < 5; i++) { sim.advance(0.08); down.push(+(P.eyeY - y0).toFixed(2)); } sim.input.set('Space', true); sim.advance(0.25); sim.input.set('Space', false); const jump = P.y - sim.world.floor(P.x, P.z, P.y + 0.1).y; let s = 0; do { sim.advance(1 / 30); s += 1 / 30; } while (H.state !== 'hands' && s < 5); if (H.state !== 'hands') { stand(B.x, B.z + 0.3); sim.advance(0.8); } return { top, down, jump }; });
   t.ok(r.top > 0.15 && r.down[0] > r.top * 0.5 && Math.abs(r.down[4]) < 0.03 && r.jump > 0.5, `the shooter comes down gently after letting go (${r.top.toFixed(2)}, ${r.down.join(', ')} m), and Space jumps ${r.jump.toFixed(2)} m for a rebound`);
 
   // Another basket of the court, a ball thrown out, and the ways to stop.
@@ -165,6 +165,8 @@ const { open, suite } = require('./lib.cjs');
   t.ok(ok && r.open && /Headband/.test(r.m) && r.run === 10 && r.best === 10, `ten in a row: "${r.m}"`);
   r = await run(() => { H.run = 12; dispatchEvent(new Event('pagehide')); return JSON.parse(localStorage.getItem('chicago-sim.save')).best.hoops; });
   t.ok(r === 12, 'a run that is still going when the page is closed is kept');
+  r = await run(() => { const at = () => sim.store.data.best.hoops, hide = (v) => { Object.defineProperty(document, 'hidden', { configurable: true, value: v }); document.dispatchEvent(new Event('visibilitychange')); }; hide(false); const a = at(); hide(true); const b = at(); hide(false); const c = at(); delete document.hidden; const G = sim.game.games, f = G.result; let record; G.result = (...q) => (record = f.apply(G, q)); H.finish(); G.result = f; return { a, b, c, d: at(), record }; });
+  t.ok(r.a === 10 && r.b === 12 && r.c === 10 && r.d === 12 && r.record, `coming back to the page in the middle of a run changes nothing, and it is a new best at its end ${JSON.stringify(r)}`);
   t.end(errs);
   await b.close();
 })();
