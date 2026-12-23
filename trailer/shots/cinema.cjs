@@ -79,16 +79,17 @@ module.exports = [
     camera(t) { const f = sim.game.fishing, [bx, bz] = this.spot ??= f.place(f.angler.dist, f.angler.side), k = 1.62 - 0.14 * t; R.look([bx + 0.82 * k, 0.36 - 0.02 * t, bz + 0.57 * k], [bx - 0.6, 0.075, bz - 0.24], 28); },
   },
   {
-    id: 'catch', seconds: 3, way, dice, frame: first, fishing, date: HARBOR,
+    id: 'catch', seconds: 3, way, dice, fishing, date: HARBOR,
     async setup() {
       await this.fishing(); R.cast(0.5, 0.5); R.bite('largemouth', 21, 0.5);
-      const A = sim.game.fishing.angler, set = (k, on) => sim.input.set(k, on);
+      const F = sim.game.fishing, A = F.angler, set = (k, on) => sim.input.set(k, on);
       for (let i = 0; i < 200 && !A.biting; i++) sim.advance(1 / 60);
       sim.advance(0.2); set('Space', true); sim.advance(0.1); if (A.fish) A.fish.slips = 1e9;
-      for (let i = 0; i < 6000 && A.phase === 'fight'; i++) { const f = A.fish; set('Space', A.tension < A.limit * 0.84 && f.move.name !== 'jump'); set('KeyA', f.dir > 0); set('KeyD', f.dir < 0); sim.advance(1 / 60); }
+      for (let i = 0; i < 6000 && A.phase === 'fight' && !(A.dist < F.near + 0.64 && A.fish.energy < 0.4); i++) { const f = A.fish; set('Space', A.tension < A.limit * 0.84 && f.move.name !== 'jump'); set('KeyA', f.dir > 0); set('KeyD', f.dir < 0); sim.advance(1 / 60); }
       for (const k of ['Space', 'KeyA', 'KeyD']) set(k, false);
-      if (A.phase !== 'land') throw new Error('no fish');
+      if (A.phase !== 'fight') throw new Error('no fish');
     },
+    frame(t) { if (!t) this.camera(0); if (sim.game.fishing.angler.phase === 'fight') R.keys('Space'); else R.keys(); }, // the last pull
     camera(t) { const [x, y, z] = this.way([[0, 1245.45, 1.36, -2324.15], [3, 1245.1, 1.28, -2324.6]], t); R.look([x, y, z], [1242.95, 1.34, -2326.5], 35); },
   },
   {
