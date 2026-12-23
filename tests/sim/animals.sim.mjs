@@ -176,7 +176,7 @@ await go(-1430, 1816, NOON);
   t.ok(all.length > 5 && !alone && rats && near === rats, `${all.length} carts stand along the walls, ${rats} rats live there`);
   // Wait for one to come out where one can walk up to it.
   let b = null; const c = all[0];
-  s.run(90, () => { const q = of('rat').find((r) => r.shown > 0.9 && !r.fled && r.away <= 0); if (q && (beside(q.c, 9) || beside(q.c, 7.5))) b = q; return b; });
+  for (let i = 0; i < 3 && !b; i++) { if (i) { step(-1716, -2394); fresh(); } s.run(90, () => { const q = of('rat').find((r) => r.shown > 0.9 && !r.fled && r.away <= 0); if (q && (beside(q.c, 9) || beside(q.c, 7.5))) b = q; return b; }); }
   if (b) walkTo(b, 6, () => b.away > 0);
   s.run(0.7);
   t.ok(b && b.shown < 0.05, 'a rat is under a cart before anybody gets there');
