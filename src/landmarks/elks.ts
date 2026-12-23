@@ -1,3 +1,131 @@
+import * as THREE from 'three';
+import { audio } from '../core/audio';
+import { key } from '../core/input';
 import type { Game } from '../game/game';
+import { U } from '../render/materials';
+import { WEAR } from '../render/people';
+import { put } from './halls/ahead';
+import { ring } from './halls/post';
+import { hallRooms, ROTUNDA, shaft, shaftLength } from './elks/inside';
+import { gallery } from './elks/paint';
+import { BRONZES, details, outside, SHELL } from './elks/outside';
+import { ELK, HALL, R, Y } from './elks/plan';
+import { HALL_LIGHT, INSIDE } from './elks/stone';
 
-export function elks(_g: Game) {}
+const C = Math.cos(HALL.a), S = Math.sin(HALL.a);
+/** From the building's frame to the world: x towards the park, z to the south. */
+const at = (x: number, z: number): [number, number] => [HALL.x + x * C + z * S, HALL.z - x * S + z * C];
+
+export function elks(g: Game) {
+  const P = g.player;
+  // Trees that the laser saw in the courts, in the doorway and on the two flagpoles.
+  g.world.clearing([at(-27.5, -37), at(14, -37), at(14, -26), at(24, -21), at(33, -14), at(33, 14), at(24, 21), at(14, 26), at(14, 37), at(-27.5, 37)]);
+  for (const z of [30.54, -31.48]) g.world.clearing(ring(...at(21.75, z), 2.2));
+  /** The eye is in the round hall, which has no windows. */
+  const hidden = () => { const c = g.stage.camera.position; return c.y > Y.floor && c.y < 39 && Math.hypot(c.x - HALL.x, c.z - HALL.z) < R.hall && HALL_LIGHT.built; };
+  g.sites.add({ id: 'elks', x: HALL.x, z: HALL.z, r: 'chunk', build: () => outside(g, hidden) }, { id: 'elks-details', x: HALL.x, z: HALL.z, r: 170, build: () => details(g, hidden) }, { id: 'elks-hall', x: HALL.x, z: HALL.z, r: 78, build: hall });
+
+  const [nx, nz] = at(ELK.x + 1.5, 2.05), [sx, sz] = at(0, 0);
+  /** Standing on the floor of the hall. */
+  const within = () => Math.hypot(P.x - HALL.x, P.z - HALL.z) < R.hall && P.y > Y.floor - 0.4 && P.y < 16;
+  g.each.push((dt) => {
+    if (!(dt > 0) || Math.abs(P.x - HALL.x) > 60 || Math.abs(P.z - HALL.z) > 60 || !g.input.active) return;
+    if (g.act || !g.garage.walking) return;
+    // The nose of the elk south of the door hangs over the edge of its plinth.
+    const d = Math.hypot(P.x - nx, P.z - nz);
+    if (d < 1.9 && Math.abs(P.y - Y.terrace) < 0.8) g.prompts.offer({ label: 'Pat the elk', dist: d, act: () => pat(g) });
+    const c = Math.hypot(P.x - sx, P.z - sz);
+    if (c < 1.9 && within()) g.prompts.offer({ label: 'Look up', dist: c, act: () => lookUp(g) });
+  });
+  steps(g, within);
+  // Shape the stone on the way there, a few milliseconds per frame.
+  g.each.push(() => { if (Math.hypot(P.x - HALL.x, P.z - HALL.z) < 1100 && SHELL.work(3) && BRONZES.work(3)) ROTUNDA.work(3); });
+
+  const [gx, gz] = at(7.1, 5.0);
+  g.locals.add({
+    id: 'elks-guide', name: 'Merle', job: 'guide', x: gx, y: Y.floor, z: gz, yaw: -Math.PI / 2 - 0.35, mode: 'stand', scale: 1.02,
+    folk: { skin: 0xc78a5f, hair: 0xa9a7a3, top: 0x4a5160, low: 0x3a3d42, accent: 0x6d4a50, wear: WEAR.vest },
+    lines: [
+      'Good to see you. Keep your voice down and the dome will not repeat it.',
+      'The Elks built this from 1924 to 1926, for their members who died in the First World War. Later wars were added.',
+      'The gold figures are charity, justice, brotherly love and fidelity. The dog is fidelity too.',
+      'Stand on the star and look up. It is about a hundred feet to the glass.',
+      (q) => (U.uNight.value > 0.5 ? 'Quiet tonight. It is quiet every night.' : q.store.data.counts['elks:pat'] ? 'I saw you with the elk outside. Everybody does it. Look at his nose.' : 'The two outside are bronze. One of them has a very shiny nose.'),
+      'No two columns come out the same green. Marble does what it wants.',
+    ],
+  });
+}
+
+const DRY = ['Cold, still, and not impressed.', 'He has been lying there since 1926. He is not getting up now.', 'The nose is shiny for a reason. You are the reason.'];
+function pat(g: Game) {
+  const n = g.store.data.counts, k = n['elks:pat'] ?? 0;
+  audio.tone(196, 0.10, 0.9); audio.tone(523, 0.03, 0.5); audio.hiss(900, 0.8, 0.05, 0.06);
+  n['elks:pat'] = k + 1;
+  g.store.touch();
+  g.hud.say(DRY[k % DRY.length], 4.5);
+  if (!k) g.progress.gain(5, 'Patted the elk');
+}
+
+/** The camera tips back to the dome, turns there slowly, and comes down again. */
+function lookUp(g: Game) {
+  const P = g.player, cam = g.stage.camera, p0 = cam.position.clone(), y0 = P.yaw, x0 = cam.rotation.x, v0 = cam.fov, eye = Y.floor + 1.66, [cx, cz] = at(0, 0), END = 11;
+  let t = 0;
+  const ease = (k: number) => { const q = Math.min(1, Math.max(0, k)); return q * q * (3 - 2 * q); };
+  const stop = () => { g.stage.lens(); if (g.act === act) g.act = null; g.rig.cut(); };
+  const act = {
+    title: 'Rotunda', keys: [key('KeyE', 'E', 'Look down')], note: 'About 100 ft up to the glass',
+    update: (dt: number) => {
+      t += dt;
+      P.vx = P.vz = 0;
+      if (g.input.hit('KeyE') || Math.hypot(...g.input.move()) > 0.3) { g.input.eat('KeyE'); if (t < END - 1.3) t = END - 1.3; }
+      if (t >= END) stop();
+    },
+    view: (_dt: number, c: THREE.PerspectiveCamera) => {
+      if (t >= END) return false;
+      const k = ease(t / 2.2) * (1 - ease((t - END + 1.3) / 1.3));
+      c.position.set(p0.x + (cx - p0.x) * k, p0.y + (eye - p0.y) * k, p0.z + (cz - p0.z) * k);
+      c.rotation.set(x0 + (1.5 - x0) * k, y0 + k * 0.045 * t, 0);
+      const f = v0 + (Math.max(84, v0) - v0) * k;
+      if (Math.abs(c.fov - f) > 0.01) { c.fov = f; c.updateProjectionMatrix(); }
+      return true;
+    },
+    cancel: () => { g.stage.lens(); g.rig.cut(); },
+  };
+  g.act = act;
+}
+
+/** Footsteps come back from the dome: the same clock as the steps themselves, answered twice and fading. */
+function steps(g: Game, within: () => boolean) {
+  const P = g.player;
+  let t = 0.2;
+  g.each.push((dt) => {
+    if (!(dt > 0) || !g.input.active || g.act || !within()) return;
+    const v = Math.hypot(P.vx, P.vz);
+    if (!P.grounded || v < 1 || !g.garage.walking) { t = 0.2; return; }
+    t -= dt * (1.05 + v * 0.22);
+    if (t > 0) return;
+    t += 0.5;
+    const l = v > 5 ? 1 : 0.55, f = 380 + Math.random() * 160;
+    for (const [at, k] of [[0.13, 0.05], [0.27, 0.028], [0.46, 0.014]]) audio.hiss(f, 0.9, k * l, 0.16 + at * 0.7, at, 0.012);
+  });
+}
+
+function hall() {
+  const G = new THREE.Group(), beam = shaft(), sun = new THREE.Vector3(), pictures = gallery(), rooms = hallRooms();
+  G.add(beam);
+  G.position.set(HALL.x, 0, HALL.z); G.rotation.y = HALL.a;
+  HALL_LIGHT.art.value = pictures.texture;
+  let done = false;
+  const update = () => {
+    // The room appears once its stone is ready; the paintings follow one by one.
+    if (!HALL_LIGHT.built) { if (!ROTUNDA.work(8)) return; G.add(put(ROTUNDA.get(), INSIDE)); HALL_LIGHT.built = true; } else if (!done) { done = pictures.step(); if (done) HALL_LIGHT.lamp.value.w = 1; }
+    // Lamps come up as the daylight goes.
+    const n = U.uNight.value, l = 0.86 + 0.24 * n, d = U.uSunDir.value;
+    HALL_LIGHT.lamp.value.set(l, l * 0.79, l * 0.55, HALL_LIGHT.lamp.value.w);
+    for (const r of rooms) r.level = 0.60 + 0.05 * (1 - n);
+    sun.set(d.x * C - d.z * S, d.y, d.x * S + d.z * C);
+    const u = (beam.material as THREE.ShaderMaterial).uniforms;
+    u.uSun.value.copy(sun); u.uLen.value = shaftLength(sun);
+  };
+  return { root: G, rooms, update, dispose: () => { HALL_LIGHT.built = false; } };
+}
