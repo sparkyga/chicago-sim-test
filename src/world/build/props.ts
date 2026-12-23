@@ -220,7 +220,7 @@ function houseTrim(a: Pack['a'], size: number, S: Shape) {
         S.box(0.5, b0 / 2 - 0.2, 0, 1, b0 + 0.36, 1.9, col, 0, 'bk');
         for (let k = 1; k < n; k++) { const h = b0 * (1 - k / n); S.box(1 + (k - 0.5) * 0.28, h / 2 - 0.2, 0, 0.28, h + 0.4, 1.7, col, 0, 'bk'); }
       }
-      if (kind === 3 && !porch && lv >= 2 && L > 4.4 && proof[q] < 0 && (st === STYLE.BRICK || st === STYLE.GREYSTONE || st === STYLE.COURTYARD) && (sd * 37) % 10 < 7) {
+      if (kind === 3 && !porch && !(bflag[b] & 8) && lv >= 2 && L > 4.4 && proof[q] < 0 && (st === STYLE.BRICK || st === STYLE.GREYSTONE || st === STYLE.COURTYARD) && (sd * 37) % 10 < 7) {
         const w = Math.min(L - 0.8, 4.6), D = 1.9, mx = ax + dx / 2, mz = az + dz / 2;
         if (taken(mx + nx * 2.3 + ux * w / 2, mz + nz * 2.3 + uz * w / 2) || taken(mx + nx * 2.3 - ux * w / 2, mz + nz * 2.3 - uz * w / 2)) continue;
         porch = 1;

@@ -152,7 +152,7 @@ export function fareMachine(B: Kit, x: number, z: number, dx: number, dz: number
 /** Booth of the station attendant: panels below, glass above. */
 export function booth(B: Kit, [x0, x1, z0, z1]: Box, G: number, color: number) {
   const D = B.draw, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = x1 - x0, d = z1 - z0, h = 2.45;
-  D.box(cx, G + 0.5, cz, w, 1.0, d, 0x6f7f7d, 0, 'b'); D.box(cx, G + 1.02, cz, w + 0.08, 0.05, d + 0.08, STEEL); D.box(cx, G + 0.72, cz, w + 0.02, 0.12, d + 0.02, color, 0, 'tb');
+  D.box(cx, G + 0.5, cz, w, 1.0, d, 0x6f7f7d, 0, 'b'); D.box(cx, G + 1.02, cz, w + 0.1, 0.05, d + 0.1, STEEL); D.box(cx, G + 0.72, cz, w + 0.02, 0.12, d + 0.02, color, 0, 'tb');
   D.box(cx, G + h + 0.07, cz, w + 0.3, 0.16, d + 0.3, 0x55625f); D.box(cx, G + h - 0.03, cz, w * 0.5, 0.05, 0.2, 0xfff4de, M.LIT, 't');
   for (const [x, z] of [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]) D.beam([x, G, z], [x, G + h, z], 0.08, 0x55625f);
   for (const [a, b, c, e] of [[x0, z0, x1, z0], [x1, z0, x1, z1], [x1, z1, x0, z1], [x0, z1, x0, z0]]) B.pane(a, b, c, e, G + 1.04, G + h, false);

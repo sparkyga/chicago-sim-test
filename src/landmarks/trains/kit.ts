@@ -150,7 +150,7 @@ export class Kit extends Builder {
     const run = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round((by - ay) / 0.175)), ux = (bx - ax) / run, uz = (bz - az) / run, d = run / n, r = (by - ay) / n, hw = w / 2, D = this.draw;
     const p = (f: number, k: number, y: number) => [ax + ux * f - uz * hw * k, y, az + uz * f + ux * hw * k];
     this.fine(() => { for (let i = 0; i < n; i++) {
-      const y = ay + r * (i + 1), f0 = d * i, f1 = f0 + d;
+      const y = ay + r * (i + 1) - (i === n - 1 ? 0.004 : 0), f0 = d * i, f1 = f0 + d; // the last one just under the floor it meets
       const g = f0 + 0.05; // nosing
       D.quad(p(f0, 1, y), p(g, 1, y), p(g, -1, y), p(f0, -1, y), moving ? 0xe0b52e : 0x6b6963);
       D.quad(p(g, 1, y), p(f1, 1, y), p(f1, -1, y), p(g, -1, y), moving ? 0x84898b : color, moving ? M.LOUVER : M.CONCRETE);
@@ -194,12 +194,13 @@ export class Kit extends Builder {
     this.floors.quad(q[0], q[1], q[2], q[3], 0.12);
   }
 
-  /** Thin roof panel between four corners in order around it (seen from above, clockwise or not). */
-  sheet(a: number[], b: number[], c: number[], d: number[], top = 0xc9cec9, under = 0xdfe1da) {
-    const up = (v: number[]) => [v[0], v[1] + 0.06, v[2]], dn = (v: number[]) => [v[0], v[1] - 0.05, v[2]], D = this.draw;
-    const [A, B, E, F] = (c[2] - a[2]) * (d[0] - b[0]) - (c[0] - a[0]) * (d[2] - b[2]) > 0 ? [a, b, c, d] : [d, c, b, a];
+  /** Thin roof panel between four corners in order around it (seen from above, clockwise or not). `rim` says which of its sides,
+   *  counted from a to b, are open; the others meet another panel. */
+  sheet(a: number[], b: number[], c: number[], d: number[], rim = [true, true, true, true], top = 0xc9cec9, under = 0xdfe1da) {
+    const up = (v: number[]) => [v[0], v[1] + 0.06, v[2]], dn = (v: number[]) => [v[0], v[1] - 0.05, v[2]], D = this.draw, same = (c[2] - a[2]) * (d[0] - b[0]) - (c[0] - a[0]) * (d[2] - b[2]) > 0;
+    const [A, B, E, F] = same ? [a, b, c, d] : [d, c, b, a], open = same ? rim : [rim[2], rim[1], rim[0], rim[3]];
     D.quad(dn(F), dn(E), dn(B), dn(A), under);
-    this.fine(() => { D.quad(up(A), up(B), up(E), up(F), top, M.CORRUGATED); for (const [m, n] of [[A, B], [B, E], [E, F], [F, A]]) D.quad(dn(m), dn(n), up(n), up(m), BEAM); });
+    this.fine(() => { D.quad(up(A), up(B), up(E), up(F), top, M.CORRUGATED); [[A, B], [B, E], [E, F], [F, A]].forEach(([m, n], i) => { if (open[i]) D.quad(dn(m), dn(n), up(n), up(m), BEAM); }); });
   }
 
   /** Level or gently sloped floor between two sections. `h` gives the height at a point. */

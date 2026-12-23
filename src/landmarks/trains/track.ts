@@ -22,6 +22,13 @@ const GONE: [number, number][] = [
   [-226.8, -575.2], [-239.7, -575], [-207.9, 232.4], [-229.3, 235.2], [-208.6, 190.8], [-227.8, 192.6], [-218.8, 178.5], [933.2, 1074.6], [933, 1055.4], [919.7, 1065.4], [926.6, 1060], [926.7, 1070.4], [969.4, 1073], [-300.6, -3048.3], [-493.1, -3759],
 ];
 
+/** Houses whose wooden back porch, which the map builder adds by rule, would stand in the way of trains or on a platform. */
+const PORCHES: [number, number][] = [
+  [-318, -3065], [-206.6, 248.4], [-206.4, 258], [-2059.9, -3755.6], [-450, -2671], [-719.1, -2661.4], [-258.8, -1694.2], [-247.2, -1217.7], [-244.5, -1173.4], [-244.3, -1151], [-244, -1143.3], [-233.4, -730.3],
+  [-222.8, -329.1], [-215.2, -6.1], [-214.7, 52.5], [-214.2, 74.9], [-213.9, 83.9], [-213, 92.3], [-212, 98.9], [-213.1, 107.7], [-212.7, 118.8], [-212.5, 126.4], [-212, 134.5], [-211.8, 143.2],
+  [-2053.3, -2865], [-769.9, -2648.2], [-848.4, -2646.5], [-857.8, -2646.4], [-321.1, -2569.6], [-292.4, -2168.6], [-291.8, -2133.6], [-227, 164.3], [-2093.2, 1289.4], [-2949.6, 558], [-269.8, -1784.1],
+];
+
 /** Mapped stairs that climb into the middle of the track: x and z from, x and z to. */
 const STAIRS: [number, number, number, number][] = [[-511, -2667, -495.5, -2660.3]];
 
@@ -32,6 +39,7 @@ export function makeWay(g: Game, lines: Line[]) {
   for (const [a, b, c, d] of STAIRS) W.clearing([[a, b], [c, b], [c, d], [a, d]], { trees: false, furniture: false, cars: false, decks: true });
   for (const [x, z, top] of LOWER) W.cut(x, z, top);
   for (const [x, z] of GONE) W.cut(x, z);
+  for (const [x, z] of PORCHES) W.noPorch(x, z);
   for (const l of lines) if (l.moved.length) W.regrade(l.moved, 99);
   const track = tracks(lines);
   W.onChunk.push((c, on) => { if (on) { prune(g, c, track); patch(g, c, mat); } });

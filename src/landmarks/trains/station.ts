@@ -271,7 +271,7 @@ export class Station {
       for (let i = 0; i < n; i++) {
         const A = line(x0 + step * i), E = line(x0 + step * (i + 1));
         for (let j = 0; j + 1 < A.length; j++) {
-          B.sheet(A[j], E[j], E[j + 1], A[j + 1]);
+          B.sheet(A[j], E[j], E[j + 1], A[j + 1], [j === 0, i === n - 1, j + 2 === A.length, i === 0]);
           const q = [A[j], E[j], E[j + 1], A[j + 1]].map((v) => B.world(v[0], v[1] + 0.06, v[2]));
           B.floors.quad(q[0], q[1], q[2], q[3], 0.12);
         }
@@ -281,7 +281,7 @@ export class Station {
       for (let i = 0; i <= n; i++) {
         let x = Math.min(x1 - 0.3, Math.max(x0 + 0.3, x0 + step * i));
         const L = line(x), c = this.columns(p, x);
-        B.fine(() => { for (let j = 0; j + 1 < L.length; j++) D.beam([x, L[j][1] - 0.13, L[j][2]], [x, L[j + 1][1] - 0.13, L[j + 1][2]], 0.16, BEAM); });
+        B.fine(() => { for (let j = 0; j + 1 < L.length; j++) { const [m, q] = j ? [L[j + 1], L[j]] : [L[j], L[j + 1]], k = 1 + 0.015 / Math.abs(q[2] - m[2]); D.beam([x, m[1] - 0.13, m[2]], [x, m[1] - 0.13 + (q[1] - m[1]) * k, m[2] + (q[2] - m[2]) * k], 0.16, BEAM); } });
         for (const z of c) {
           if (!free(x, z)) { const alt = [1.2, -1.2, 2, -2].find((d) => free(x + d, z)); if (alt === undefined) continue; D.beam([x, this.height(p, x, z) + 2.98, z], [x + alt, this.height(p, x, z) + 2.98, z], 0.14, BEAM); x += alt; }
           const y = this.height(p, x, z);

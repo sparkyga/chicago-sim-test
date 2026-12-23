@@ -241,6 +241,8 @@ export class World {
   /** Lower the mapped building that stands on a spot to `top` metres above the lake, or leave it out when `top` is 0.
    *  For wrong heights and for buildings that are gone. Call it while the module registers. */
   cut(x: number, z: number, top = 0) { this.cuts.push([x, z, top]); }
+  /** No wooden back porch on the mapped house that stands on a spot. */
+  noPorch(x: number, z: number) { this.cuts.push([x, z, -1]); }
 
   private grades: { path: number[][]; under: number }[] = [];
   /** Correct mapped rails that run along a path of points: x, z, height of the rail (NaN keeps it) and 1 where it is raised on

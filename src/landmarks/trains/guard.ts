@@ -122,15 +122,17 @@ export class Guard {
       for (const o of parts) {
         const [bx, bz] = v && !walking ? v.forward(o) : [P.x, P.z], by = v && !walking ? v.y : P.y, dx = bx - Q.x, dz = bz - Q.z, x = dx * c - dz * s, z = dx * s + dz * c, y = by - Q.y - Math.sin(Q.p) * x;
         const ax = Math.abs(x), az = Math.abs(z), hx = 7.3 + r, hz = SIDE + 0.02 + r;
-        if (ax >= hx || az >= hz || y > ROOF + 0.02 || y + h < 0.45) continue;
+        // Somebody next to the car's width, at the edge of a platform, is only ever moved sideways, and gently just before the front passes.
+        const beside = az > SIDE - 0.05, early = beside && i === 0 && x > 0 && ax >= hx;
+        if (ax >= hx + (early ? tr.v * 0.3 : 0) || az >= hz || y > ROOF + 0.02 || y + h < 0.45) continue;
         if (walking && tr.open > 0.5 && z * tr.side > 0 && Math.abs(ax - DOOR) < GAPE - 0.17 && tr.halt !== tr.line.halts.length - 1 && Math.abs(y - FLOOR) < 0.8) continue;
         if (y > ROOF - 0.7) { // on the roof: fine while it stands, but nobody rides up there
           const slide = tr.v > 0.8 ? (z < 0 ? -1 : 1) * 3 * dt : 0;
           this.shift(v && !walking ? v : null, s * slide, Q.y + ROOF + Math.sin(Q.p) * x, c * slide);
           continue;
         }
-        const alongX = hx - ax < hz - az && (i === 0 || i === tr.cars - 1);
-        const px = alongX ? Math.sign(x) * (hx - ax) : 0, pz = alongX ? 0 : (z < 0 ? -1 : 1) * (hz - az);
+        const alongX = !beside && hx - ax < hz - az && (i === 0 || i === tr.cars - 1);
+        const px = alongX ? Math.sign(x) * (hx - ax) : 0, pz = alongX ? 0 : (z < 0 ? -1 : 1) * (early ? Math.min(hz - az, 1.4 * dt) : hz - az);
         this.shift(v && !walking ? v : null, px * c + pz * s, null, -px * s + pz * c);
       }
     }

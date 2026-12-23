@@ -97,7 +97,7 @@ export const PLANS: Plan[] = [
       { up: [[-3.3, 0, 0, -6.5, 0, 0.25, 3]], rest: [[-8.6, -6.5, -3.3, 3.3, 0.25]], to: 0 },
       { up: [[16.7, 6.45, 0, 27.2, 6.45, 1, 1.5]], to: 0, moving: true }, { up: [[16.7, -6.45, 0, 27.1, -6.45, 1, 1.5]], to: 1, moving: true },
     ],
-    house: { box: [-18, 20.2, -9.2, 9.2], face: 1, look: 'glass', hall: true },
+    house: { box: [-18, 20.2, -9.17, 9.17], face: 1, look: 'glass', hall: true }, // walls a little beside the faces of the mapped columns
     gates: [{ a: [18, -5.5], b: [18, 5.5], mid: 0, n: 5 }],
     machines: [[19.75, 3.6, -1, 0], [19.75, -3.6, -1, 0]],
     yard: [],
@@ -145,7 +145,7 @@ export const PLANS: Plan[] = [
       { up: [[-10.9, 0, 0, -14.1, 0, 0.25, 3]], rest: [[-16.2, -14.1, -3.3, 3.3, 0.25]], to: 0 },
       { up: [[0.4, 7.1, 0, 11.3, 7.1, 1, 1.5]], to: 0, moving: true }, { up: [[0.4, -6.7, 0, 11.5, -6.7, 1, 1.5]], to: 1, moving: true },
     ],
-    house: { box: [-25.6, 12.6, -9.4, 9.6], face: 1, look: 'glass', hall: true },
+    house: { box: [-25.6, 12.6, -9.4, 9.55], face: 1, look: 'glass', hall: true },
     gates: [{ a: [3.6, -5.8], b: [3.6, 6.2], mid: 0.2, n: 5 }],
     machines: [[7.5, -4.1, 1, 0], [7.5, -5, 1, 0]], booth: [6.2, 8.6, -3.2, -0.9],
     yard: [],
