@@ -57,6 +57,8 @@ class Fishing {
   private fish: THREE.Mesh | null = null; private what: Catch | null = null; private long = 0.3;
   private jumper: THREE.Mesh | null = null; private leap: { t: number; x: number; z: number; a: number; h: number } | null = null;
   private hop: { t: number; h: number } | null = null;
+  /** Top edge of the card, measured when it appears. */
+  private cardTop = 1e4;
   // Waiting for the player to stand still.
   private still = 0; private look = 0; private found: Water | null = null;
   /** How far to turn, when the open water is a little to one side. */
@@ -324,6 +326,7 @@ class Fishing {
     if (q === GOLDEN) { a.linger(2.5); g.fx.burst(x, this.sea + 0.5, z, 40, 2.4, { color: [0xffd35a, 0xfff2c0, 0xffb52e], life: 1.5, size: 0.07, up: 3.4, fall: 3, alpha: 1 }); audio.play('fanfare', 0.8); } else if (e.first && q) { a.linger(0.8); audio.play('found', 0.7); } else if (q) audio.play('ching', 0.35);
     const size = q ? `${c.len.toFixed(1)} in${q.turtle ? ' of shell' : ''}, ${c.lb < 0.095 ? `${max(1, Math.round(c.lb * 16))} oz` : `${c.lb.toFixed(c.lb < 1 ? 2 : 1)} lb`}` : c.junk!.line;
     this.gauge.catch(q?.name ?? c.junk!.name, size, q?.id === 'snapper' ? 'Met, not caught' : e.first ? (q === GOLDEN ? 'One of a kind' : 'First one') : e.record ? 'Your longest' : '', `+${e.xp.toLocaleString('en-US')} XP`, q === GOLDEN);
+    this.cardTop = this.gauge.cardTop;
     g.store.touch();
     this.owed = { xp: e.xp, marks: e.marks, fish: !!q };
   }
@@ -418,9 +421,14 @@ class Fishing {
     }
     if (this.first) { const c = cos(P.pitch) * (0.17 - 0.13 * this.stance.now.one); g.rig.first(x - sin(P.yaw) * c, y + 1.6 + sin(P.pitch) * 0.1, z - cos(P.yaw) * c, P.yaw, P.pitch); return true; }
     const tall = innerHeight > innerWidth, close = a.phase === 'land' && this.what?.kind?.id !== 'snapper' ? (this.stance.now.two > 0.5 ? 2.6 : 2.05) : tall ? 3.5 : 3, side = this.boat ? -0.95 : tall ? 0.42 : 0.72; // the flag of the motorboat stands on the right
-    // On a phone the figure moves up while it holds something, or the card would cover the catch.
-    const { one, two } = this.stance.now;
-    g.rig.third(dt, x, y + 1.52 - (tall || innerHeight < 520 ? 0.3 * max(one, two) : 0), z, P.yaw, P.pitch, close, a.phase === 'land' ? side * 0.45 : side);
+    // Aim lower, just as far as it takes to keep what is held up above the card, whatever the screen.
+    const held = max(this.stance.now.one, this.stance.now.two), L = this.long;
+    let low = 0;
+    if (a.phase === 'land' && held > 0.01) {
+      const under = this.lone ? 0.16 + 0.97 * L : this.what?.junk ? 0.95 : 0.51 + 0.17 * L, half = innerHeight / 2, q = ((this.cardTop - 12 - half) / half) * Math.tan((S.camera.fov * PI) / 360), s = sin(-P.pitch), c = cos(P.pitch), arm = 0.38;
+      low = clamp(under - (q * (close - arm * c) - arm * s) / (c - q * s), 0, 0.62) * held; // how far below the middle of the picture the card begins, at the distance of the hands
+    }
+    g.rig.third(dt, x, y + 1.52 - low, z, P.yaw, P.pitch, close, a.phase === 'land' ? side * 0.45 : side);
     return true;
   }
 

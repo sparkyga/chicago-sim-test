@@ -61,6 +61,9 @@ export class Gauge {
     show(this.card, true);
   }
 
+  /** Where the card about the catch begins, in pixels from the top. */
+  get cardTop() { return this.card.getBoundingClientRect().top; }
+
   tick(dt: number) {
     if (this.wordT > 0 && (this.wordT -= dt) <= 0) { text(this.word, this.hint); this.word.classList.remove('loud'); }
     if (this.cardT > 0 && (this.cardT -= dt) <= 0) show(this.card, false);

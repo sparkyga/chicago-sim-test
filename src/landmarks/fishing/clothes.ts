@@ -49,7 +49,7 @@ function torso(S: Shape, look: Look) {
     for (const [a, y, h] of [[-0.78, 0.365, 0xe4002b], [-0.9, 0.39, 0x2f6fb0], [-0.99, 0.367, 0xf2c84b]] as const) { const [x, , z] = at(y, a, 1.12); S.ball(x, y, z, 0.007, 0.009, 0.007, 5, h); }
   }
   if (look.bottom === 'waders') {
-    const low = 0x5f6b48, k = 1.15; // loose, and well clear of a vest or a picture on the chest
+    const low = 0x5f6b48, k = look.top === 'vest' ? 1.15 : 1.08;
     for (let i = 1; i < 5; i++) band(TORSO[i - 1][0] - (i === 1 ? 0.01 : 0), Math.min(0.29, TORSO[i][0]), k, low);
     band(0.276, 0.297, k + 0.012, BIB); band(0.08, 0.105, k + 0.012, RUBBER);
     for (const s of [1, -1]) { strip(s * 0.72, 0.28, 0.47, 0.13, 0.12, k + 0.01, BIB); strip(PI - s * 0.55, 0.28, 0.47, 0.12, 0.14, k + 0.01, BIB); S.box(0.045, 0.492, s * 0.098, 0.13, 0.014, 0.034, BIB); S.box(-0.045, 0.492, s * 0.098, 0.12, 0.014, 0.034, BIB); }

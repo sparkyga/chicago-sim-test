@@ -56,7 +56,7 @@ export class Avatar {
       if (top.id === 'hoodie') { S.tube([[-0.06, 0.47, 0.09], [-0.1, 0.47, 0], [-0.06, 0.47, -0.09]], [0.05, 0.06, 0.05], 8, 0x8a9094); S.box(0.122, 0.08, 0, 0.02, 0.12, 0.2, 0x8d9397); }
       if (top.id === 'parka') { S.tube([[0.07, 0.49, 0.09], [-0.09, 0.51, 0.09], [-0.12, 0.51, 0], [-0.09, 0.51, -0.09], [0.07, 0.49, -0.09]], [0.035, 0.045, 0.05, 0.045, 0.035], 7, 0xe9dcc2); S.box(0.146, 0.2, 0, 0.01, 0.42, 0.025, 0x3a3f42); }
     });
-    if (top.art) {
+    if (top.art && look.bottom !== 'waders') { // the bib covers the picture
       const m = new THREE.Mesh(chest(), decalMaterial(shirtArt(top)));
       m.receiveShadow = true;
       body.add(m);
