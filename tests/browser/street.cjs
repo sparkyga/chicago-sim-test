@@ -16,10 +16,10 @@ const { open, suite } = require('./lib.cjs');
     window.touch = (a, b) => Math.abs(a.x - b.x) < 13 && Math.abs(a.z - b.z) < 13 && Math.abs(a.y - b.y) < 2.5 && cross(box(a), box(b), [...axes(a), ...axes(b)]);
     /** Let the world run and note everything that should not happen. */
     window.watch = (seconds, each) => {
-      const o = { steps: 0, cars: 0, in200: 0, max: 0, overlap: [], off: [], spin: [], jump: 0, frozen: [], red: T.faults.red, ms: 0, sunk: [] }, was = new Map(), pairs = new Set();
+      const o = { steps: 0, cars: 0, in200: 0, max: 0, overlap: [], off: [], spin: [], jump: 0, frozen: [], red: T.faults.red, ms: [], sunk: [] }, was = new Map(), pairs = new Set();
       for (let i = 0; i < seconds * 30; i++) {
         sim.advance(1 / 30, 1 / 30);
-        o.steps++; o.cars += T.cars.length; o.max = Math.max(o.max, T.cars.length); o.in200 += near(200).length; o.ms += L.ms;
+        o.steps++; o.cars += T.cars.length; o.max = Math.max(o.max, T.cars.length); o.in200 += near(200).length; o.ms.push(L.ms);
         for (const c of T.cars) {
           const q = was.get(c.id), at = `${Math.round(c.x)},${Math.round(c.z)}`;
           if (q) {
@@ -37,7 +37,8 @@ const { open, suite } = require('./lib.cjs');
         if (i % 3 === 0) for (let a = 0; a < T.cars.length; a++) for (let b = a + 1; b < T.cars.length; b++) if (touch(T.cars[a], T.cars[b])) { const k = `${T.cars[a].id}/${T.cars[b].id}`; if (!pairs.has(k)) { pairs.add(k); o.overlap.push(`${Math.round(T.cars[a].x)},${Math.round(T.cars[a].z)}`); } }
         each?.(i);
       }
-      for (const k of ['cars', 'in200', 'ms']) o[k] /= o.steps;
+      for (const k of ['cars', 'in200']) o[k] /= o.steps;
+      o.ms = o.ms.sort((a, b) => a - b)[o.ms.length >> 1]; // the middle one: other programs on the machine interrupt some of them
       o.red = T.faults.red - o.red;
       return o;
     };

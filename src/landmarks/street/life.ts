@@ -76,7 +76,7 @@ export class StreetLife {
     T.time = U.uTime.value;
     g.stage.camera.updateMatrixWorld();
     if ((this.sinceLook += dt) > 1 || changed || Math.hypot(P.x - this.at[0], P.z - this.at[1]) > 30) this.look();
-    if (changed) { if (jump) { T.clear(); F.clear(); this.boxes.clear(); } this.trim(true); this.fill(); }
+    if (changed) { if (jump) { T.clear(); F.clear(); this.boxes.clear(); } this.trim(true); while (F.all.length > this.few) F.remove(F.all[F.all.length - 1]); this.fill(); }
     const v = g.garage.riding ? g.garage.def! : null, you = this.you;
     you.x = P.x; you.y = P.y; you.z = P.z; you.r = v && v.kind !== 'pack' ? v.r + 0.3 : 0.34;
     if (dt > 0) {
@@ -127,7 +127,7 @@ export class StreetLife {
     // Rush hours, quiet nights, and fewer bicycles in bad weather.
     const h = this.hour, day = h < 5 ? 0.3 : h < 6.5 ? 0.55 : h < 9.5 ? 1.12 : h < 15.5 ? 1 : h < 18.5 ? 1.15 : h < 21 ? 0.85 : h < 23 ? 0.65 : 0.45, k = this.share, foul = Math.max(C.rain, C.snow);
     const wide = R / REACH;
-    this.want[0] = Math.round(31 * wide * (1 - Math.exp(-this.size[0] / 1500)) * day * k * (1 - 0.3 * C.snow));
+    this.want[0] = Math.round(27 * wide * (1 - Math.exp(-this.size[0] / 1500)) * day * k * (1 - 0.3 * C.snow));
     this.want[1] = Math.round(Math.min(62 * wide, this.size[1] * 0.029) * day * k);
     this.want[2] = Math.round(Math.min(5, this.size[2] / 330) * k * (h < 6 || h > 21 ? 0.35 : 1) * (this.cold ? 0.4 : 1) * (1 - 0.8 * foul));
 
