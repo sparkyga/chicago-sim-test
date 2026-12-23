@@ -22,7 +22,9 @@ export const frontOf = (b: (typeof BLOCKS)[number]) => b.inner.reduce((n, p, i) 
 /** Is there a bench at this place along the front, clear of the aisles and passages? */
 export const free = (b: (typeof BLOCKS)[number], e: number, row: number) => e > 0.4 && e < frontOf(b) - 0.4 && b.aisles.every((a) => Math.abs(a - e) > 0.95) && (b.slots ?? []).every((s) => row < s.row || Math.abs(s.e - e) > 1.9);
 
-interface Fan { p: Person; /** Seconds until this one reacts, and until it sits down again. */ wait: number; up: number; as: Mode }
+interface Fan { p: Person; /** Seconds until this one reacts, and until it sits down again. */ wait: number; up: number; as: Mode; /** Where it sits, and how far in front of that it stands. */ x: number; y: number; z: number; step: number }
+/** Sitting on a seat, not in it. */
+const SEAT = 0.055;
 const dice = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
 /** Quiet people in the seats, fewer in bad weather and late at night. They get up for a home run. */
@@ -40,27 +42,33 @@ export class Crowd {
     return Math.round((this.g.settings.life === 0 ? 0 : this.g.settings.life === 2 ? MOST : 30) * late * (c.rain > 0.05 ? 0.3 : 1) * (c.snow > 0.05 ? 0.25 : 1) * (U.uSnow.value > 0.4 ? 0.7 : 1));
   }
 
+  private seat(s: { x: number; y: number; z: number; yaw: number }, step: number, rnd: () => number, cold: boolean) {
+    this.fans.push({ p: this.people.add({ x: s.x, y: s.y + SEAT, z: s.z, yaw: s.yaw, mode: 'sit', scale: 0.94 + rnd() * 0.1, phase: rnd(), folk: visitor(rnd, cold) }), wait: 0, up: 0, as: 'cheer', x: s.x, y: s.y, z: s.z, step });
+  }
+  /** Up on their feet, or down again. */
+  private stand(f: Fan, up: boolean) { const p = f.p, k = up ? f.step : 0; p.mode = up ? f.as : 'sit'; p.x = f.x - Math.sin(p.yaw) * k; p.z = f.z - Math.cos(p.yaw) * k; p.y = f.y + (up ? 0 : SEAT); }
+
   /** Fill the seats while nobody is looking. The same people sit there all day. */
   arrive() {
     this.leave();
     const rnd = dice(Math.floor(this.g.stage.conditions.time.getTime() / 864e5) * 97 + 13), cold = U.uSnow.value > 0.05 || U.uLeaf.value < 0.25, taken: P2[] = [];
     for (let i = 0, n = this.size; i < n; i++) {
-      let s = { x: 0, y: 0, z: 0, yaw: 0 };
+      let s = { x: 0, y: 0, z: 0, yaw: 0 }, step = 0.2;
       for (let k = 0; k < 40; k++) {
         const w = rnd();
-        if (w < 0.36) { const b = BLOCKS[Math.floor(rnd() * BLOCKS.length)], row = Math.floor(rnd() * b.rows * 0.8), e = rnd() * frontOf(b); if (!free(b, e, row)) continue; s = bench(b, e, row); } else {
+        if (w < 0.36) { const b = BLOCKS[Math.floor(rnd() * BLOCKS.length)], row = Math.floor(rnd() * b.rows * 0.8), e = rnd() * frontOf(b); if (!free(b, e, row)) continue; s = bench(b, e, row); step = 0.33; } else {
           const id: Tier['id'] = w < 0.54 ? 'A' : w < 0.72 ? 'B' : w < 0.88 ? 'C' : 'D', q = anySeat(rnd, [id]);
           if ((q.k < 5 || q.k > 47) && rnd() < 0.7) continue;
-          s = q;
+          s = q; step = 0.2;
         }
         // Some come in twos, nobody sits on somebody else.
         if (taken.every(([x, z]) => Math.hypot(x - s.x, z - s.z) > 0.46)) break;
       }
       taken.push([s.x, s.z]);
-      this.fans.push({ p: this.people.add({ x: s.x, y: s.y, z: s.z, yaw: s.yaw, mode: 'sit', scale: 0.94 + rnd() * 0.1, phase: rnd(), folk: visitor(rnd, cold) }), wait: 0, up: 0, as: 'cheer' });
+      this.seat(s, step, rnd, cold);
       if (rnd() < 0.45 && this.fans.length < n) { // someone next to them, along the row
         const c = Math.cos(s.yaw), d = Math.sin(s.yaw), o = rnd() < 0.5 ? 0.5 : -0.5, x = s.x + c * o, z = s.z - d * o;
-        if (taken.every(([a, b]) => Math.hypot(a - x, b - z) > 0.46) && this.g.world.floor(x, z, s.y + 0.6).y < s.y + 0.55 && Math.abs(this.g.world.floor(x, z, s.y + 0.1).y - s.y) < 0.12) { taken.push([x, z]); i++; this.fans.push({ p: this.people.add({ x, y: s.y, z, yaw: s.yaw, mode: 'sit', scale: 0.94 + rnd() * 0.1, phase: rnd(), folk: visitor(rnd, cold) }), wait: 0, up: 0, as: 'cheer' }); }
+        if (taken.every(([a, b]) => Math.hypot(a - x, b - z) > 0.46) && this.g.world.floor(x, z, s.y + 0.6).y < s.y + 0.55 && Math.abs(this.g.world.floor(x, z, s.y + 0.1).y - s.y) < 0.12) { taken.push([x, z]); i++; this.seat({ x, y: s.y, z, yaw: s.yaw }, step, rnd, cold); }
       }
     }
   }
@@ -81,7 +89,7 @@ export class Crowd {
     if (dt <= 0) return;
     for (const f of this.fans) {
       if (f.wait > 0) { f.wait -= dt; continue; }
-      if (f.up > 0) { f.up -= dt; f.p.mode = f.as; if (f.up <= 0) f.p.mode = 'sit'; }
+      if (f.up > 0) this.stand(f, (f.up -= dt) > 0);
     }
     // They leave at closing time, and in the rain, but only those far from the player.
     if ((this.clock -= dt) <= 0) {

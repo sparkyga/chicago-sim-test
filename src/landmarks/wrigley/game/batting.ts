@@ -4,6 +4,7 @@ import { key, type Key } from '../../../core/input';
 import { stand, type Pose } from '../../../game/avatar';
 import type { Act, Game } from '../../../game/game';
 import { EYE } from '../../../player/player';
+import { inCut } from '../ground';
 import { AIM, HOME, YAW_OUT, diamondY, fence, fieldY, fromHome, toHome } from '../plan';
 import type { Crowd } from './crowd';
 import { DOTS, RING, SHADE, Signs, SPOT, Trail, Words, ball as ballShape, bat as batShape, snowy } from './draw';
@@ -33,7 +34,7 @@ const SWINGS: Key = key('Space', 'Space', 'Swing'), AGAIN: Key = key('Space', 'S
 const thousand = (n: number) => Math.round(n).toLocaleString('en-US');
 
 /** What will come of a hit, worked out the moment it leaves the bat. */
-interface Forecast extends Track { homer: boolean; foul: boolean; /** Metres it would carry, and where and when it first touches something. */ far: number; x: number; z: number; t: number; /** Worth flying after. */ long: boolean }
+interface Forecast extends Track { homer: boolean; foul: boolean; /** Metres it would carry, and where and when it first touches something. */ far: number; x: number; z: number; t: number; /** Worth flying after. */ long: boolean; /** Likely to come down outside. */ street: boolean; /** Feet from the plate where a ball on the ground would stop. */ stop: number }
 
 export class Batting {
   private act: Play;
@@ -106,7 +107,7 @@ export class Batting {
     this.wait = 1.5;
     // Once through the numbers now, so that the first hit does not have to wait for them.
     const p = this.pitches[0], h = contact(0.03, this.aim, p, 0, () => 0.5)!; for (let i = 0; i < 3; i++) this.forecast(off({ ...h, up: (8 + i * 14) * D }, p));
-    if (how < 3) { g.store.data.counts['how:bat'] = how + 1; g.store.touch(); g.hud.say(g.hud.how('Swing when the ring closes. W and S aim higher or lower.', 'Tap Swing when the ring closes. The stick aims higher or lower.'), 6); }
+    if (how < 3) { g.store.data.counts['how:bat'] = how + 1; g.store.touch(); g.hud.say(g.hud.how('Swing when the ring closes', 'Tap Swing when the ring closes. The stick aims.'), 6); }
     g.act = this.act;
     this.tell();
   }
@@ -131,7 +132,7 @@ export class Batting {
     const { g } = this, P = g.player;
     if (this.phase !== 'over' && this.score.longest > (g.games.best('homer') ?? 0)) this.book();
     this.on = false;
-    this.bat.removeFromParent(); this.group.visible = false;
+    this.bat.removeFromParent(); this.group.visible = false; g.avatar.part('head').visible = true;
     this.trail.clear(); this.signs.clear(); this.words.clear();
     this.ball = null; this.fore = null; this.swing = -1; this.phase = 'ready';
     this.team.rest(); this.team.home(); this.boards.idle();
@@ -259,7 +260,7 @@ export class Batting {
     const q = { ...b }, p = new Park(null), pts: number[] = [];
     let down = -1, t = 0;
     p.wind = this.park.wind;
-    const c = carry(b, fieldY(HOME.x, HOME.z), p.wind), f: Forecast = { pts, down, over: false, homer: false, foul: false, far: hypot(c.x - HOME.x, c.z - HOME.z), x: c.x, z: c.z, t: c.t, long: false };
+    const c = carry(b, fieldY(HOME.x, HOME.z), p.wind), f: Forecast = { pts, down, over: false, homer: false, foul: false, far: hypot(c.x - HOME.x, c.z - HOME.z), x: c.x, z: c.z, t: c.t, long: false, street: !inCut(c.x, c.z), stop: 0 };
     for (let i = 0; i < 9 / STEP && q.state !== 'rest' && !p.gone; i++) {
       if (t <= 0) { pts.push(q.x, q.y, q.z); t = EVERY; }
       step(q, p); t -= STEP;
@@ -267,7 +268,7 @@ export class Batting {
     }
     pts.push(q.x, q.y, q.z);
     f.down = down; f.over = p.gone; f.homer = p.homer; f.foul = p.ruling === 'foul';
-    f.long = !f.foul && (f.homer || (f.t > 2 && f.far > 62));
+    f.long = !f.foul && (f.homer || (f.t > 2 && f.far > 62)); f.stop = hypot(q.x - HOME.x, q.z - HOME.z) * FEET;
     return f;
   }
 
@@ -305,7 +306,7 @@ export class Batting {
     if (P.ruling === 'foul') { this.words.say(1, 'Foul', b.x, b.y + 1.2, b.z, 1); this.end = this.t < 1 ? 0.95 : 0.6; return; }
     const caught = this.held && !this.touched;
     // A ball on the ground is worth watching until it is through the infield, or not.
-    if (!this.held && !rest && !(this.touched && since > 0.35 && (this.feet > 0 || (this.now > 165 && this.t > 1.3))) && this.t < 8) return;
+    if (!this.held && !rest && !(this.touched && since > 0.35 && (this.feet > 0 || (this.now > 165 && this.t > 1.3) || (f.stop < 165 && this.t > 1.7))) && this.t < 8) return;
     this.end = caught ? 1 : 0.95;
     const ft = this.feet || this.now;
     this.words.say(1, caught ? `Caught, ${ft} ft` : this.where === 'ivy' ? `Off the ivy, ${ft} ft` : `${ft} ft`, b.x, max(b.y, fieldY(b.x, b.z)) + 1.6, b.z, this.end + 0.2);
@@ -337,6 +338,7 @@ export class Batting {
     if ((e === 'fair' || e === 'foul') && !this.touched) { this.touched = true; this.landed = this.t; }
     if (e === 'fair') { if (b.state !== 'roll') audio.hiss(230, 0.8, 0.5 * near, 0.07); if (!this.feet && this.hit && this.hit.up > 5 * D && !this.where) this.feet = d; }
     if (e === 'ivy') { this.touched = true; this.landed = this.t; this.where ||= 'ivy'; if (!this.feet) this.feet = d; audio.hiss(1900, 0.6, 0.45 * near, 0.2, 0, 0.01); }
+    if (e === 'basket' || e === 'pole') this.feet = 0; // it may have brushed something on the way: the length is that of a home run
     if (e === 'basket') { this.where = 'into the basket. That counts here'; audio.tone(620, 0.12 * near, 0.5, 'triangle', 0, 0.002); audio.hiss(3000, 0.8, 0.3 * near, 0.18); this.touched = true; this.landed = this.t; }
     if (e === 'pole') { this.where = 'off the foul pole'; for (const f of [517, 1240, 1930]) audio.tone(f, 0.22 * near + 0.03, 1.4, 'triangle', 0, 0.001); this.touched = true; this.landed = this.t; }
     if (e === 'thud' && !this.park.homer) audio.hiss(180, 0.8, 0.4 * near, 0.09);
@@ -415,8 +417,10 @@ export class Batting {
     const watch = this.phase === 'flight' && this.fore!.long, turn = this.due > 0 || this.phase === 'flight' ? clamp(-this.late * 5, -0.5, 0.5) : 0;
     const q = batter(this.swing, this.meets, turn, this.clock, watch), k = soft(0, 0.5, this.since);
     A.root.visible = true;
-    A.root.position.set(P.x, P.y, P.z); A.root.rotation.set(0, YAW_OUT, 0); // facing the plate, the left shoulder to the pitcher
+    // Seen through his own eyes the arms sink out of the picture once the ball is on its way.
+    A.root.position.set(P.x, P.y - (this.first && this.phase === 'flight' ? 0.95 * soft(0.16, 0.5, this.t) : 0), P.z); A.root.rotation.set(0, YAW_OUT, 0); // facing the plate, the left shoulder to the pitcher
     A.snap(between(this.from, q.pose, k));
+    A.part('head').visible = !this.first; // or one would look at the inside of one's own face
     const w = q.way, B = this.bat;
     B.position.set(q.knob[0], q.knob[1], q.knob[2]); B.quaternion.setFromUnitVectors(UP, aimed.set(w[0], w[1], w[2]).normalize());
     B.visible = k > 0.3;
@@ -428,20 +432,20 @@ export class Batting {
     const spot = (q: THREE.Vector3, F: number, r: number, up: number) => { const [x, z] = fromHome(F, r); q.set(x, y0 + up, z); };
     let rate = 7, look = 11, fov = tall ? (2 * atan2(0.27, cam.aspect)) / D : 41 * min(1.2, max(1, 1.6 / cam.aspect));
     if (this.first) {
-      spot(to, BOX.f + 0.12, BOX.r + 0.1, 1.53); fov = tall ? 62 : 48; rate = 16;
-      if (this.phase === 'flight' && b) { target.set(b.x, b.y, b.z); const d = target.distanceTo(to); fov = max(tall ? 26 : 17, fov * min(1, 34 / max(1, d))); look = 14; } else spot(target, 18, 0.1, 1.35);
+      spot(to, BOX.f + 0.12, BOX.r + 0.1, 1.53); fov = tall ? 64 : 54; rate = 16;
+      if (this.phase === 'flight' && b) { target.set(b.x, b.y, b.z); const d = target.distanceTo(to); fov = max(tall ? 26 : 17, fov * min(1, 34 / max(1, d))); look = 14; } else spot(target, 18, 0.6, 0.1);
     } else {
       if (tall) spot(to, -6.3, 0.42, 2.3); else spot(to, -4.6, 0.72, 1.98);
-      if (tall) spot(target, 13, -0.2, 1.35); else spot(target, 14, -0.45, 1.25);
-      if (this.phase === 'flight' && b && f && this.t > 0.22) {
+      if (tall) spot(target, 13, -0.85, 1.35); else spot(target, 14, -0.45, 0.72);
+      if (this.phase === 'flight' && b && f && this.t > 0.09) {
         const d = hypot(b.x - HOME.x, b.z - HOME.z), up = b.y - y0;
         if (f.long) {
           // Up and after it, some way behind and above, never into the bleachers.
-          const [F, r] = toHome(b.x, b.z), a = atan2(r, max(1, F)), most = fence(clamp(a, -44 * D, 44 * D)).d - (f.homer ? 13 : 9), go = min(most, max(0, d - (f.homer ? 25 : 21))), k = soft(0.22, 1.35, this.t), over = f.homer ? soft(0.55, 1, d / (most + 13)) : 0;
-          spot(chase, go * cos(a) - 4.6 * (1 - k), go * sin(a), 3.2 + 0.36 * up * (1 - over * 0.4) + over * (this.park.street || f.far > 122 ? 21 : 15.5));
+          const [F, r] = toHome(b.x, b.z), a = atan2(r, max(1, F)), most = fence(clamp(a, -44 * D, 44 * D)).d - (f.street ? 5 : f.homer ? 13 : 9), go = min(most, max(0, d - (f.homer ? 25 : 21))), k = soft(0.2, 1.35, this.t), over = f.homer ? soft(0.55, 1, d / (most + 13)) : 0;
+          spot(chase, go * cos(a) - 4.6 * (1 - k), go * sin(a), 3.2 + 0.7 * up * (1 - over * 0.6) + over * (f.street || this.park.street ? 25 : 12.5));
           to.lerp(chase, k);
-          rate = 2.6 + 2.5 * k; look = 9; fov = (tall ? 74 : 54) - (tall ? 10 : 8) * over;
-          target.set(b.x, b.y - 0.8, b.z);
+          rate = 2.6 + 2.5 * k; look = 13 - 4 * k; fov = (tall ? 74 : 54) - (tall ? 10 : 8) * over;
+          target.set(b.x, b.y - 2.2 * k * (1 - over), b.z); // some of the ground stays in the picture
         } else {
           to.y += 1.1 * soft(0.2, 1, this.t); rate = 4;
           target.set(b.x, max(y0 + 0.4, b.y), b.z); look = 10;
