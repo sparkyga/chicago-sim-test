@@ -87,7 +87,7 @@ void rotS(vec3 o, float a) { float c = cos(a), s = sin(a); vec3 d = pv - o; pv =
 void person(float t) {
   int m = int(doing.x + 0.5), L = int(limb + 0.5);
   float ph = doing.y * 6.2832, w = t + doing.y * 9.0, sd = (L & 1) == 0 ? 1.0 : -1.0; // right, left
-  float hip = 0.0, knee = 0.0, sh = 0.05, up = 0.06, el = 0.12, lean = 0.0, bob = 0.0, nod = 0.0, turn = 0.0;
+  float hip = 0.0, knee = 0.0, sh = 0.05, up = 0.06, el = 0.12, over = 0.0, lean = 0.0, bob = 0.0, nod = 0.0, turn = 0.0;
   if (m == 1) { // walk, run
     float run = smoothstep(2.2, 3.4, doing.z), a = ph, s = sin(a) * sd; // the steps are counted outside, so a change of pace does not make the legs spin
     hip = s * mix(0.52, 0.85, run); knee = -max(0.0, -cos(a) * sd) * mix(0.75, 1.5, run) - 0.05; sh = -s * mix(0.5, 0.9, run); el = mix(0.22, 1.35, run); lean = mix(0.03, 0.16, run); bob = -0.02 + 0.035 * abs(cos(a));
@@ -106,7 +106,7 @@ void person(float t) {
     lean = -0.16 * k + 0.6 * r; bob = -0.10 * r; turn = -0.7 * k + 0.9 * r;
   } else if (m == 12) { // bat: load, swing
     float c = clamp(doing.z, 0.0, 1.0); turn = 1.35 - 2.5 * smoothstep(0.0, 1.0, c); sh = 1.15; up = sd > 0.0 ? 0.1 : -0.25; el = sd > 0.0 ? 1.1 - c * 0.8 : 0.55; hip = 0.22 * sd; knee = -0.35; bob = -0.05;
-  } else if (m == 13) { lean = -0.10; sh = 0.7; up = -0.2; el = 1.5; hip = sd > 0.0 ? 0.2 : 0.0; } // arms crossed
+  } else if (m == 13) { lean = -0.05; sh = 0.30 + 0.02 * sin(w * 1.1); up = 0.02; el = 1.32 + 0.14 * sd; over = 1.2; hip = sd > 0.0 ? 0.2 : 0.0; nod = 0.05 * sin(w * 0.37); } // arms crossed
   else if (m == 14) { float b = sin(w * 6.0); sh = 0.9 + 0.7 * sin(w * 6.0 + sd * 1.57); el = 1.2; up = 0.25; hip = 0.12 * b * sd; knee = -0.25 - 0.2 * b * sd; bob = -0.05 + 0.04 * abs(b); turn = 0.25 * sin(w * 3.0); }
   else if (m == 15) { hip = 1.75; knee = -2.2; bob = -0.38; lean = 0.35; sh = 0.95; el = 0.6; }
   else if (m == ${MODES.indexOf('toss')}) { // underhand throw: draw back, swing through low, settle. Speed is the progress from 0 to 1.
@@ -117,7 +117,11 @@ void person(float t) {
   else { sh += 0.03 * sin(w * 1.1); lean = 0.012 * sin(w * 0.7); nod = 0.06 * sin(w * 0.37 + 2.0); turn = 0.10 * sin(w * 0.23); }
   if (L == 8 || L == 9) rotF(vec3(0.0, 0.48, pv.z), knee);
   if (L >= 6) rotF(vec3(0.0, 0.88, 0.075 * sd), hip);
-  if (L == 4 || L == 5) rotF(vec3(0.0, 1.12, 0.22 * sd), el);
+  if (L == 4 || L == 5) {
+    vec3 e = vec3(0.0, 1.12, 0.22 * sd);
+    rotF(e, el);
+    if (over > 0.0) { float c = cos(over), s = sin(over) * sd; vec3 d = pv - e; pv = e + vec3(d.x * c + d.z * s, d.y, d.z * c - d.x * s); nv = vec3(nv.x * c + nv.z * s, nv.y, nv.z * c - nv.x * s); } // the forearm across the chest
+  }
   if (L >= 2 && L <= 5) { rotF(vec3(0.0, 1.385, 0.2 * sd), sh); rotS(vec3(0.0, 1.385, 0.2 * sd), -up * sd); }
   if (L == 1) rotF(vec3(0.0, 1.5, 0.0), nod);
   if (L < 6) { rotF(vec3(0.0, 0.88, 0.0), -lean); float c = cos(turn), s = sin(turn); pv = vec3(pv.x * c + pv.z * s, pv.y, -pv.x * s + pv.z * c); nv = vec3(nv.x * c + nv.z * s, nv.y, -nv.x * s + nv.z * c); }
