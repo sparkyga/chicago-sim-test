@@ -40,6 +40,7 @@ export function concourse(signs: Signs): Kit {
     const y = Y(k, 2.5), top = soffit(k, 2.5) - 0.3;
     K.boxK(k, 2.5, y - 0.1, y + 1.5, 0.34, 0.34, beam, 0, false, 'b').boxK(k, 2.5, y + 1.5, top, 0.3, 0.3, cream, 0, false, 'tb');
     const q = K.p(k, 2.5, 0); K.post(q[0], q[2], 0.22, y - 1, top);
+    for (const [ds, dk] of [[0.34, 0.07], [0.07, 0.3]]) K.boxK(k, S_COL, Y(k, S_COL) - 0.1, soffit(k, S_COL), ds, dk, shade(PAINT.steel, 0.95), 0, false, 'tb');
   }
   for (const [s, d, w, c] of [[2.5, 0.42, 0.26, beam], [S_COL, 0.42, 0.26, beam], [-1.6, 0.5, 0.09, 0xa93a30], [4.6, 0.55, 0.16, cream], [5.1, 0.5, 0.09, 0x6c7a80]] as const) for (let k = 0; k < FRAMES; k++) K.bar(K.p(k, s, soffit(k, s) - d), K.p(k + 1, s, soffit(k + 1, s) - d), w, c);
   for (let b = 0; b < FRAMES; b++) for (const s of [-0.6, 6.8]) lamp(K, b + 0.5, s, soffit(b + 0.5, s) - 0.55);
