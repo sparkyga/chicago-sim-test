@@ -73,8 +73,9 @@ function room(track: Track, stations: Station[]): Near {
     const { d, y } = track(x, z);
     let free = high < y - 1.4 || low > y + 3.8 ? 1e9 : d - 1.55;
     for (const st of stations) if (Math.abs(x - st.plan.x) < 110 && Math.abs(z - st.plan.z) < 110) for (const p of st.plan.plats) {
-      const [u, v] = st.local(x, z), X = Math.max(p.from, Math.min(p.to, u)), [a, b] = st.span(p, X), h = st.height(p, X, (a + b) / 2);
-      if (high > h - 0.5 && low < h + 3.6) free = Math.min(free, Math.hypot(u - X, Math.max(0, a - v, v - b)) - 0.1);
+      const [u, v] = st.local(x, z), h = st.height(p, 0, 0);
+      if (Math.abs(v) > 24 || high < h - 1 || low > h + 4) continue;
+      for (let k = -5; k <= 5; k++) { const X = Math.max(p.from, Math.min(p.to, u + k)), [a, b] = st.span(p, X); free = Math.min(free, Math.hypot(u - X, Math.max(0, a - v, v - b)) - 0.1); }
     }
     return free / WIDE;
   };
