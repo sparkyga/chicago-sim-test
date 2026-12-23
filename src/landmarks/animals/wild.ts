@@ -103,7 +103,7 @@ export class Squirrel extends Loner {
   private bolting = false;
   protected override giveUp() { super.giveUp(); this.bolting = false; }
 
-  /** The best tree to run to: big enough, not towards (x, z), nothing in the way, and with room to go round the trunk. */
+  /** The best tree to run to: big enough, not towards (x, z), nothing in the way, and with room and level ground all round the trunk. */
   private nearest(land: Land, r: number, x?: number, z?: number) {
     const { c } = this, K = land.g.world.collision, l: [number, Tree][] = [];
     for (const t of land.trees(c.x, c.z, r)) {
@@ -111,7 +111,7 @@ export class Squirrel extends Loner {
       const d = Math.hypot(t.x - c.x, t.z - c.z), toward = x === undefined ? 0 : ((t.x - c.x) * (x - c.x) + (t.z - c.z) * (z! - c.z)) / (d * Math.hypot(x - c.x, z! - c.z) || 1);
       l.push([d * (1 + Math.max(0, toward) * 2.5), t]);
     }
-    return l.sort((a, b) => a[0] - b[0]).find(([, t]) => { const e = girth(t, t.y) + 0.35; for (let i = 0; i < 6; i++) if (K.blocked(t.x + Math.cos(i * 1.047) * e, t.z + Math.sin(i * 1.047) * e, t.y + 0.3, t.y + 3)) return false; const l = Math.hypot(c.x - t.x, c.z - t.z), k = (e - 0.1) / l; return l < 1 || land.clear(c.x, c.z, t.x + (c.x - t.x) * k, t.z + (c.z - t.z) * k, 0.06); })?.[1] ?? null;
+    return l.sort((a, b) => a[0] - b[0]).find(([, t]) => { const e = girth(t, t.y) + 0.35; for (let i = 0; i < 6; i++) { const px = t.x + Math.cos(i * 1.047) * e, pz = t.z + Math.sin(i * 1.047) * e; if (K.blocked(px, pz, t.y + 0.3, t.y + 3) || Math.abs(land.ground(px, pz) - t.y) > 0.25) return false; } const l = Math.hypot(c.x - t.x, c.z - t.z), k = (e - 0.1) / l; return l < 1 || land.clear(c.x, c.z, t.x + (c.x - t.x) * k, t.z + (c.z - t.z) * k, 0.06); })?.[1] ?? null;
   }
   /** Foot of the trunk, on the side it comes from, and a little round the corner from the player if there is a way. */
   private foot(s: Scene, t: Tree): Spot {
