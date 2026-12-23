@@ -13,6 +13,7 @@ import { Kit, Signs } from './wrigley/kit';
 import { bleachers, boards, outfieldWall } from './wrigley/outfield';
 import { facade, gallery } from './wrigley/ring';
 import { FLOOD_ROOMS, concourseRooms, daylight, floodlights, lampsBehind, lightByTowers, lightInside } from './wrigley/light';
+import { ballgame } from './wrigley/game';
 import { flags, roofs } from './wrigley/roof';
 import { ROOF_GROUPS, announcer, market, plaza, rooftops } from './wrigley/plaza';
 import { seatDetail, seatMesh } from './wrigley/seats';
@@ -70,6 +71,7 @@ export function wrigley(g: Game) {
   let open = december(), look = 0;
   g.sites.add({ id: 'wrigley:market', x: -575, z: -3123, r: 210, build() { if (!open) return {}; const S = new Signs(), K = market(g.world, S); return outside(K.built({ extra: S.meshes() })); } });
   g.each.push((dt) => { if ((look -= dt) > 0) return; look = 2; const now = december(); if (now !== open) { open = now; g.sites.drop('wrigley:market'); } });
+  ballgame(g);
 }
 const MONTH = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'America/Chicago' });
 /** Milliseconds each part took to build, for tests. */

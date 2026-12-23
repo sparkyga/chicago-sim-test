@@ -4,6 +4,7 @@ import { Bay } from './bay';
 import { Kit, PAINT, Signs, UP, shade } from './kit';
 import { BOARD, DECK_Y, FENCE, MAST, SCREENS, SHEFFIELD_X, TERRACE_Y, along, fieldY, lengthOf, type P2 } from './plan';
 import { yardY } from './ground';
+import { PANES } from './game/openings';
 
 /** Everything beyond the outfield: the ivy wall, the bleachers, the walkway behind them, the frames of the boards, and the walls on Waveland and Sheffield. */
 const GREEN = shade(PAINT.steel, 1.05), BENCH = 0x2f6a4a;
@@ -170,7 +171,7 @@ function block(K: Kit, b: Block) {
 /** Coordinates at the scoreboard: e to the right along its face as seen from the plate, p metres in front of it. */
 export const boardAt = (e: number, p: number): P2 => [BOARD.x + BOARD.nz * e + BOARD.nx * p, BOARD.z - BOARD.nx * e + BOARD.nz * p];
 /** Rows below the scoreboard, reached by a double stair from the walkway. */
-const TOP = { half: 11.6, p0: 8.8, p1: 0.45, rows: 11, y0: 15.1, rise: 0.47 };
+export const TOP = { half: 11.6, p0: 8.8, p1: 0.45, rows: 11, y0: 15.1, rise: 0.47 };
 
 function topBlock(K: Kit, signs: Signs) {
   const T = TOP, D = K.draw, P = (e: number, p: number, y: number) => { const q = boardAt(e, p); return K.w(q[0], y, q[1]); }, W = (e: number, p: number, y: number) => { const q = boardAt(e, p); return [q[0], y, q[1]]; }, H = T.half, dp = (T.p0 - T.p1) / T.rows, stone = shade(PAINT.concrete, 0.98), front = shade(PAINT.concrete, 0.78), cream = shade(PAINT.cream, 0.96);
@@ -333,7 +334,7 @@ const SHELL: P2[] = [[-392.55, -3212.1], [-391.4, -3213.26], [-387.07, -3212.3],
 export function boards(): Kit {
   const K = new Kit(), D = K.draw, { y0, y1, half } = BOARD, green = 0x1f4d38, back = shade(green, 1.1), P = (e: number, p: number, y: number) => { const q = boardAt(e, p); return K.w(q[0], y, q[1]); };
   // Face: a thin wall. The painted sheet hangs 5 cm in front of it.
-  D.quad(P(-half, 0, y0), P(half, 0, y0), P(half, 0, y1), P(-half, 0, y1), green, M.BOARDS); D.quad(P(half, -0.12, y0), P(-half, -0.12, y0), P(-half, -0.12, y1), P(half, -0.12, y1), shade(green, 0.7), M.BOARDS);
+  for (const [a, b, lo, hi] of PANES) { D.quad(P(a, 0, lo), P(b, 0, lo), P(b, 0, hi), P(a, 0, hi), green, M.BOARDS); D.quad(P(b, -0.12, lo), P(a, -0.12, lo), P(a, -0.12, hi), P(b, -0.12, hi), shade(green, 0.7), M.BOARDS); } // around two small openings to look out of
   K.block([xz(P(-half, 0, 0)), xz(P(half, 0, 0)), xz(P(half, -0.12, 0)), xz(P(-half, -0.12, 0))], y0, y1);
   for (let i = 0; i + 1 < SHELL.length; i++) { const B = Bay.world(K, SHELL[i + 1], SHELL[i]); B.rect(0, B.w, y0, y1, 0, back, M.CORRUGATED).back(0, B.w, y0, y1, -0.1, shade(green, 0.6), M.BOARDS); B.solid(0, B.w, y0, y1, -0.1, 0); }
   const top = SHELL.map((p) => K.w(p[0], y1 + 0.12, p[1])), low = SHELL.map((p) => K.w(p[0], y0, p[1]));
