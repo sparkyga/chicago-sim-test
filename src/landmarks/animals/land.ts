@@ -245,9 +245,9 @@ export class Land {
         if (!topped(p, mx - nx * 0.3, mz - nz * 0.3) || W.collision.blocked(mx + nx * 0.6, mz + nz * 0.6, p.z1 - 0.5, p.z1 + 0.5) || (x - mx) * nx + (z - mz) * nz < 0) continue;
         const s: Spot[] = [], yaw = Math.atan2(-nx, -nz);
         for (let k = 0, t = Math.min(Math.max(0.4, t0 - (n * gap) / 2), Math.max(0.4, l - 0.4 - n * gap)); k < n && t < l - 0.3; k++, t += gap * (0.75 + 0.7 * rnd())) {
-          // On the top of the wall, not on the roof behind it.
+          // On the top of the wall, not on the roof behind it, with room for a tail, and not in the leaves of a street tree.
           const px = ax + ux * t + nx * 0.05, pz = az + uz * t + nz * 0.05, top = p.z1 + (PARAPET[p.style] ?? 0) + 0.03;
-          if (Math.abs(W.floor(px - nx * 0.3, pz - nz * 0.3, p.z1 + 0.4).y - p.z1) < 0.06 && !W.collision.blocked(px, pz, top + 0.02, top + 0.3) && !W.collision.blocked(px + nx * 0.6, pz + nz * 0.6, top - 1, top + 0.5) && this.wild(px, pz)) s.push({ x: px, y: top, z: pz, yaw });
+          if (Math.abs(W.floor(px - nx * 0.3, pz - nz * 0.3, p.z1 + 0.4).y - p.z1) < 0.06 && !W.collision.blocked(px, pz, top + 0.02, top + 0.3) && !W.collision.blocked(px - nx * 0.25, pz - nz * 0.25, top + 0.02, top + 0.3) && !W.collision.blocked(px + nx * 0.6, pz + nz * 0.6, top - 1, top + 0.5) && this.wild(px, pz) && this.sky(px + nx * 0.6, top + 0.3, pz + nz * 0.6, 0.2, 0.4)) s.push({ x: px, y: top, z: pz, yaw });
         }
         if (s.length > 2) best.push({ d, s });
       }

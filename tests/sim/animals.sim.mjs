@@ -27,6 +27,8 @@ const PLACES = [[-307, -2215], [-1430, 1816], [-2226, 1315], [360, -99], [1050, 
 // ------------------------------------------------------- where everybody is --
 const bad = {}, seen = {}, cost = { n: 0, cpu: 0 }, tris = { max: 0, where: '' }, note = (k, w) => { (bad[k] ??= []).push(w); };
 let looked = 0;
+/** On a trunk, or still nose down at the foot of it. */
+const climbs = (b, q) => b.state !== 'ground' || q.p[4] < -0.8;
 const T = [F.fowl, F.beasts], full = () => T.reduce((n, q) => n + q.near.n * q.triangles[0] + q.far.n * q.triangles[1], F.shades.n * 2) + (L.carts.n * L.carts.mesh.geometry.index.count) / 3;
 for (const [name, time, o] of [['noon', NOON], ['dusk', DUSK], ['night', NIGHT], ['january', JANUARY, COLD]]) for (const [x, z] of PLACES) {
   await go(x, z, time, o);
@@ -42,7 +44,7 @@ for (const [name, time, o] of [['noon', NOON], ['dusk', DUSK], ['night', NIGHT],
         const at = `(${q.x.toFixed(1)}, ${q.z.toFixed(1)}) ${name}`;
         if ([...q.p].some((v) => !Number.isFinite(v))) { note(`${b.kind} is nowhere`, at); continue; }
         if (!L.wild(q.x, q.z) && !m.trip) note(`${b.kind} in the zoo or the ballpark`, at);
-        if (b.kind === 'monarch' || m.trip || (b.kind === 'rat' && b.shown < 0.99) || (b.kind === 'squirrel' && b.state !== 'ground')) continue;
+        if (b.kind === 'monarch' || m.trip || (b.kind === 'rat' && b.shown < 0.99) || (b.kind === 'squirrel' && climbs(b, q))) continue;
         if (W.collision.blocked(q.x, q.z, q.y + 0.08, q.y + 0.12)) note(`${b.kind} in a wall`, at);
         if (b.kind === 'cardinal' || m.at?.yaw !== undefined) continue; // on a perch
         const g = W.surface(q.x, q.z), floor = g.water ? g.y : L.ground(q.x, q.z, q.y + 0.1), y = q.y + (q.low ?? 0) - (q.hop ?? 0);
@@ -71,7 +73,7 @@ t.ok(tris.max < 25000, `at most ${tris.max} triangles (${tris.where})`);
     await go(x, z, NOON); s.run(1);
     const lawn = []; W.root.updateMatrixWorld(true); W.root.traverse((o) => { if (o.isMesh && o.material.name === 'ground') lawn.push(o); });
     for (const b of F.bands) if (Math.hypot(b.x - P.x, b.z - P.z) < 40) for (const { q, m } of birds(b)) {
-      if (m.trip || q.afloat || m.at?.yaw !== undefined || b.kind === 'monarch' || b.kind === 'cardinal' || (b.kind === 'squirrel' && b.state !== 'ground')) continue;
+      if (m.trip || q.afloat || m.at?.yaw !== undefined || b.kind === 'monarch' || b.kind === 'cardinal' || (b.kind === 'squirrel' && climbs(b, q))) continue;
       const y = q.lie.y; ray.set(new THREE.Vector3(q.x, y + 0.5, q.z), down); ray.far = 1;
       const hit = ray.intersectObjects(lawn, false)[0]; if (!hit) continue;
       n++; const e = Math.abs(hit.point.y - y); if (e > off) { off = e; worst = b.kind; }

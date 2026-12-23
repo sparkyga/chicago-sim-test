@@ -70,9 +70,9 @@ export class Bird {
     switch (act) {
       case 'peck': { // pick, pick, look up; a goose only tugs at the grass
         const c = (this.t * 1.55) % 1, d = k.hip > 0.2 ? 1.03 + 0.05 * Math.sin(this.t * 7) : c < 0.55 ? 0.98 + 0.22 * Math.sin((c / 0.55) * Math.PI * 4) : 0.5 + 0.4 * Math.abs(Math.cos((c - 0.55) * 7)); [A[B.LEAN], A[B.N1], A[B.N2], A[B.HEAD]] = [k.peck[0] * d, k.peck[1] * d, k.peck[2] * d, k.peck[3] * d]; A[B.TURN] = 0.35 * Math.sin(this.t * 0.9); rate = 15; break; }
-      // A long neck is laid back over the shoulder first.
-      case 'preen': { const w = Math.sin(this.t * 11) * 0.07, long = k.hip > 0.2; A[B.N1] = (long ? 0.75 : 0.28) + w; A[B.N2] = long ? 0.75 : 0; A[B.HEAD] = (long ? -1.75 : -0.75) - w; A[B.TURN] = 2.35 * this.side; A[B.LEAN] = 0.08; rate = 4; break; }
-      case 'sleep': [A[B.N1], A[B.N2], A[B.HEAD]] = k.hip > 0.2 ? [1.0, 1.05, -2.0] : [0.5, 0.2, -0.42]; A[B.TURN] = 2.6 * this.side; A[B.SIT] = 0.75; A[B.LEAN] = 0.012 * Math.sin(this.t * 1.7); rate = 2.5; break;
+      // Laid back over the shoulder, the bill in the feathers of the back.
+      case 'preen': { const w = Math.sin(this.t * 11) * 0.07; [A[B.N1], A[B.N2], A[B.HEAD], A[B.TURN]] = k.hip > 0.2 ? [0.95 + w, 1.0, -1.75 - w, 2.35 * this.side] : [0.95 + w, 0.3, -0.9 - w, 2.1 * this.side]; A[B.LEAN] = 0.08; rate = 4; break; }
+      case 'sleep': [A[B.N1], A[B.N2], A[B.HEAD], A[B.TURN]] = k.hip > 0.2 ? [1.0, 1.05, -2.0, 2.6 * this.side] : [1.1, 0.5, -1.3, 2.9 * this.side]; A[B.SIT] = 0.75; A[B.LEAN] = 0.012 * Math.sin(this.t * 1.7); rate = 2.5; break;
       case 'hiss': A[B.LEAN] = -0.16; A[B.N1] = -1.12; A[B.N2] = -0.28; A[B.HEAD] = 1.18 + 0.05 * Math.sin(this.t * 13); A[B.JAW] = 0.34; A[B.TURN] = at * 0.6; A[B.OPEN] = 0; rate = 5; break;
       case 'dabble': A[B.N1] = -0.5; A[B.HEAD] = 0.15 * Math.sin(this.t * 6); rate = 4; break;
       case 'alert': A[B.N1] = 0.10; A[B.N2] = 0.06; A[B.HEAD] = -0.10; A[B.LEAN] = 0.07; A[B.TURN] = at; rate = 9; break;

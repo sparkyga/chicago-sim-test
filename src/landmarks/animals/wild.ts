@@ -39,9 +39,11 @@ abstract class Loner extends Band {
     c.pace += (v - c.pace) * gain(10, dt);
     // The way was clear, but whoever starts in the wrong direction swings wide. Rather turn on the spot than go through a fence.
     const x = c.x - Math.sin(c.yaw) * c.pace * dt, z = c.z - Math.cos(c.yaw) * c.pace * dt;
-    if (this.creeps || s.land.free(x, z, 0.04) || !s.land.free(c.x, c.z, 0.04)) { c.put(x, c.y, z); this.jam = 0; } else { c.pace *= 0.4; if ((this.jam += dt) > 0.7) this.giveUp(); }
+    if (this.creeps || this.step(s.land, x, z) || !s.land.free(c.x, c.z, 0.04)) { c.put(x, c.y, z); this.jam = 0; } else { c.pace *= 0.4; if ((this.jam += dt) > 0.7) this.giveUp(); }
     return false;
   }
+  /** Can it set its feet there? Not into a wall and not over a ledge. */
+  private step(land: Land, x: number, z: number) { return land.free(x, z, 0.04) && Math.abs(land.ground(x, z, this.floor) - this.c.lie.y) < 0.25; }
   /** No way through after all. */
   protected giveUp() { this.jam = 0; this.goal = null; }
   /** Come to a halt within a step or two. */
@@ -50,9 +52,9 @@ abstract class Loner extends Band {
     if (!c.pace) return;
     c.pace -= c.pace * gain(18, dt);
     const x = c.x - Math.sin(c.yaw) * c.pace * dt, z = c.z - Math.cos(c.yaw) * c.pace * dt;
-    if (c.pace < 0.08 || !s.land.free(x, z, 0.05)) c.pace = 0; else c.put(x, c.y, z);
+    if (c.pace < 0.08 || !this.step(s.land, x, z)) c.pace = 0; else c.put(x, c.y, z);
   }
-  protected stand(land: Land, dt: number) { const { c } = this, y = land.foot(c, this.floor); this.floor += clamp(y - this.floor, -1.8 * dt, 5 * dt); c.stand(this.floor); this.x = c.x; this.y = this.floor; this.z = c.z; }
+  protected stand(land: Land, dt: number) { const { c } = this, y = land.foot(c, this.floor); this.floor += clamp(y - this.floor, -(1.8 + c.pace) * dt, 5 * dt); c.stand(this.floor); this.x = c.x; this.y = this.floor; this.z = c.z; }
   /** Somewhere to run to, out of (x, z)'s way if given. */
   protected spot(land: Land, near: number, far: number, on: Set<number>, r: number, x?: number, z?: number): Spot | null {
     const { c } = this;
