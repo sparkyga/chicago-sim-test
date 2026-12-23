@@ -60,14 +60,16 @@ const { open, suite } = require('./lib.cjs');
   t.ok(floors.up[1] > 8.5 && floors.grant[1] > 8.5 && floors.grant[0] < 1597.5, `up from the lawn to Grant's terrace, and its parapet holds (y ${floors.up[1].toFixed(1)}, then ${floors.grant[1].toFixed(1)} at x ${floors.grant[0].toFixed(1)})`);
   t.ok(floors.pavilion > 0.05 && floors.pavilion < 1.2, `the Chess Pavilion has a floor (${floors.pavilion.toFixed(2)} m up)`);
 
-  // Bridges of The 606: the end wall at Damen holds, and a slope that runs up under a low deck lets the player go again.
-  const low = await p.evaluate(async () => {
-    await go(-2286, 650, -2296, 650); hold(['KeyW', 'ShiftLeft'], 3); const wall = at()[0];
-    await go(-1580, 637, -1590, 637); const x0 = at()[0]; hold(['KeyW', 'ShiftLeft'], 3.5); const x1 = at()[0]; face(-1560, 637); hold(['KeyW'], 2.5);
-    return { wall, up: x0 - x1, back: at()[0] - x1 };
+  // The bridges of The 606 rest on walls, and the road between them stays open. First where the road is, then where the walls have to be.
+  const trail = await p.evaluate(async () => {
+    const bad = [];
+    for (const [x, z, l, r] of [[-3096, 675, 9, 15], [-2488, 637.5, 5.5, 7], [-2285, 652, 4.5, 0], [-2184.5, 652, 4.5, 6], [-1881, 646, 4.5, 6], [-1577, 637.5, 4, 5]]) {
+      for (const [d, reach] of [[-1, l], [1, r]]) if (reach) { await go(x, z, x + d * 9, z); hold(['KeyW', 'ShiftLeft'], 4); const u = d * (at()[0] - x); if (u < reach - 0.6 || u > reach + 5) bad.push(`${x} ${d < 0 ? 'west' : 'east'}: ${u.toFixed(1)} m`); if (sim.world.ceiling(at()[0], at()[2], at()[1] + 0.5) - at()[1] < 2.5) bad.push(`${x}: low`); }
+      await go(x, z + 24, x, z); hold(['KeyW', 'ShiftLeft'], 5.5); if (at()[2] > z - 12) bad.push(`${x}: no way through (z ${at()[2].toFixed(0)})`);
+    }
+    return bad;
   });
-  t.ok(low.wall < -2289 && low.wall > -2291.2, `the end of the trail bridge at Damen is a wall (x ${low.wall.toFixed(1)})`);
-  t.ok(low.up > 3 && low.back > 5, `up a slope under a low bridge and out again (${low.up.toFixed(1)} m, ${low.back.toFixed(1)} m)`);
+  t.ok(!trail.length, `six bridges of The 606 have an end on both sides and a way through ${trail.join(', ')}`);
 
   // Run at the front of each replaced building for a few seconds. `dot` is how far it got towards the wall.
   const FRONTS = [['St. Michael', 762.5, 796, 762.5, 802.3], ['Moody Church', 1404, 911, 1412.4, 911], ['St. Alphonsus', -1146, -1763, -1155, -1763], ['St. Stanislaus', -1046, 1560, -1038, 1560], ['Holy Trinity', -1045, 1962.8, -1057.4, 1962.8], ['Orthodox cathedral', -2664, 1996.6, -2654, 1996.6], ['St. Mary', -1785, 472.3, -1801.6, 472.3], ['Archbishop', 1769, 1011, 1777.9, 1011], ['Charnley', 1848, 1371, 1860.2, 1371], ['Salt Shed stack', -806, 1476.5, -799.2, 1476.5], ['Hideout', -1034.4, 700.2, -1038.7, 692.3], ['Terra Cotta Row', -509.6, -1710, -509.6, -1718.4]];

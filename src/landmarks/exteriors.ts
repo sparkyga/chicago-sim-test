@@ -11,6 +11,7 @@ import * as O from './exteriors/northside';
 import * as T from './exteriors/oldtown';
 import * as P from './exteriors/parks';
 import * as S from './exteriors/statues';
+import { endWalls, UNDER } from './exteriors/trail';
 import * as W from './exteriors/west';
 
 /** Signs, statues and small structures that make the places on the map recognisable from the street.
@@ -115,8 +116,14 @@ export function exteriors(g: Game) {
   group(g, 'saltshed', -766, 1476, 'chunk', W.saltShed);
   group(g, 'hideout', -1046, 679, 'chunk', W.hideout);
   group(g, 'cortland', -1185, 337, 'chunk', W.cortland);
-  g.world.clearing([[-2290, 638.5], [-2290, 665.5], [-2298, 668], [-2298, 637.5]]);
-  group(g, 'trail606', -2286, 652, 180, W.trail606);
+  UNDER.forEach(([x, z], i) => { const h = i === 5 ? 14 : 5; for (const d of [1, -1]) g.world.clearing([[x + d * 6, z - h], [x + d * 6, z + h], [x + d * 15, z + h], [x + d * 15, z - h]]); });
+  group(g, 'trail606', -2235, 652, 220, W.trail606, endWalls(5), endWalls(6));
+  group(g, 'trail1', -3096, 675, 160, endWalls(0));
+  group(g, 'trail2', -2790, 665, 220, endWalls(1), endWalls(2), endWalls(3));
+  group(g, 'trail3', -2488, 637, 160, endWalls(4));
+  group(g, 'trail4', -2033, 649, 210, endWalls(7), endWalls(8));
+  group(g, 'trail5', -1830, 645, 210, endWalls(9), endWalls(10));
+  group(g, 'trail6', -1628, 639, 210, endWalls(11), endWalls(12));
   group(g, 'walsh', -1564, 719, 130, W.walshSign);
   group(g, 'holstein', -2938, -84, 130, W.holsteinSign);
 

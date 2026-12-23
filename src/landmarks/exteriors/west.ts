@@ -2,7 +2,7 @@ import { M } from '../../game/art';
 import { awning, box, front, lamplight, marquee, SERIF, windows, write, type Draw, type Kit } from './kit';
 import { fascia, ground } from './lakeview';
 import { parkSign } from './northside';
-import { band, roofed, walls, type XZ } from './roofs';
+import { band, roofed, type XZ } from './roofs';
 
 const G = M.GLOSS, B = M.BRICK, CUT = M.CONCRETE, Q = Math.PI / 2;
 
@@ -138,9 +138,6 @@ export function cortland(k: Kit) {
 export function trail606(k: Kit) {
   const y = k.g.world.floor(-2286.5, 646, 1e4).y;
   for (const w of [[-2276.5, 642, -2296.7, 638.3], [-2295.8, 666.6, -2275.7, 659.2]]) { const p = k.wall(w[0], w[1], w[2], w[3], y); p.draw.box(0.16, -0.35, 0, 0.12, 1.5, 7.4, 0x24405a, 0, ''); p.board(7.2, 1.3, (c, W, H) => { box(c, 0, 0, W, H, '#24405a'); write(c, 'THE 606', W * 0.38, H * 0.52, W * 0.62, H * 0.8, '#ffffff', { lit: true, weight: 900 }); write(c, 'BLOOMINGDALE TRAIL', W * 0.84, H * 0.52, W * 0.28, H * 0.4, '#9fd0e6', { weight: 700 }); }, 0.235, -0.35, 0, { px: 96, key: 'six' }); }
-  // The bridge rests on a wall at its west end. The survey has a ramp there instead, up to the underside of the deck.
-  const q = k.at(-2294, 652, 0, 0), R = ([[-2291.2, 664.8], [-2291.2, 639.4], [-2297, 638.2], [-2297, 667]] as XZ[]).map(([x, z]): XZ => [x + 2294, z - 652]);
-  walls(q.draw, R, 3.6, y - 0.5, 0xb3ada0, CUT); q.draw.box(2.86, y - 0.75, 0.1, 0.16, 0.5, 25.2, 0xc2bcae, CUT, 'kb'); q.block(R, 3.6, y - 0.5);
 }
 export const walshSign = (k: Kit) => parkSign(k.at(-1564.5, 719, -Q - 0.5), 'WALSH PARK');
 export const holsteinSign = (k: Kit) => parkSign(k.at(-2938.5, -84, -Q - 0.6), 'HOLSTEIN PARK');
