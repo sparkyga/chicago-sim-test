@@ -12,6 +12,42 @@ const MOUTHS = [
   { id: 'red', x: -206, z: 681.2, into: 3, out: 2, half: 7.6, deep: 7 },
   { id: 'blue', x: -1657.6, z: 1669.7, into: 5, out: 4, half: 7.4, deep: 8 },
 ];
+/** Height of the street beside each cutting, every 8 m from the mouth: next to the track that goes in, and next to the one that comes out. */
+const STREET: Record<string, [number[], number[]]> = {
+  red: [[4.71, 4.6, 4.5, 4.5, 4.65, 4.77, 4.94, 5.17, 5.22, 5.27, 5.28, 5.3, 5.32, 5.37, 5.41, 5.44, 5.49, 5.45, 5.4, 5.38, 5.34, 5.28, 5.22, 5.18, 5.14], [4.71, 4.52, 4.4, 4.62, 4.8, 4.73, 4.68, 4.43, 2.94, 2.6, 3.17, 3.08, 3.14, 3.44, 3.48, 3.66, 5.12, 5.4, 5.4, 5.37, 5.31, 5.27, 5.19, 5.12, 5.07]],
+  blue: [[4.72, 4.8, 5, 5.3, 5.56, 5.57, 5.57, 5.6, 5.57, 5.57, 5.55, 5.54, 5.47, 5.2, 5.12, 5.12, 5.1, 5.28, 5.32, 5.27, 5.27], [5.21, 5.28, 5.37, 5.45, 5.47, 5.43, 5.41, 5.37, 5.4, 5.37, 5.31, 5.26, 5.22, 5.11, 5.08, 5.14, 5.22, 5.24, 5.26, 5.33, 5.38]],
+};
+/** From the middle of the track to the retaining wall, and to where the street begins. The ground of the map is too coarse for a clean edge in between. */
+const WALLS = 2.4, EDGE = 6.4;
+
+/** Points beside a track, on the side away from the other one, every 2 m from the mouth. */
+function beside(line: Line, other: Line, s0: number, dir: number, n: number) {
+  const p: Vec = { x: 0, y: 0, z: 0 }, q: Vec = { x: 0, y: 0, z: 0 };
+  return Array.from({ length: n }, (_, k) => {
+    line.at(s0 + dir * k * 2, p); other.at(other.nearest(p.x, p.z).s, q);
+    const l = Math.hypot(p.x - q.x, p.z - q.z), nx = (p.x - q.x) / l, nz = (p.z - q.z) / l, { x, y, z } = p;
+    return { y, at: (d: number): [number, number] => [x + nx * d, z + nz * d] };
+  });
+}
+
+/** Concrete wall that holds the street back, a railing on top and the pavement behind it. */
+function retain(B: Kit, line: Line, other: Line, s0: number, dir: number, street: number[]) {
+  const D = B.draw, side = beside(line, other, s0, dir, (street.length - 1) * 4 + 1), rows = side.map((o, k) => {
+    const i = Math.min(street.length - 2, k >> 2), top = street[i] + (street[i + 1] - street[i]) * (k / 4 - i) + 0.04, P = (d: number, y: number) => { const [x, z] = o.at(d); return [x, y, z] as [number, number, number]; };
+    return [P(WALLS, o.y - 0.9), P(WALLS, top + 0.25), P(WALLS + 0.3, top + 0.25), P(WALLS + 0.3, top), P(EDGE, top), P(EDGE, top - 0.9)];
+  }), L = rows.map((r) => r.map((v) => B.local(...v)));
+  const [a, b] = L, up = (b[1][2] - a[1][2]) * (a[2][0] - a[1][0]) - (b[1][0] - a[1][0]) * (a[2][2] - a[1][2]) > 0;
+  for (let k = 0; k + 1 < rows.length; k++) {
+    const m = L[k], n = L[k + 1];
+    for (let j = 0; j < 5; j++) { const q = up ? [m[j], n[j], n[j + 1], m[j + 1]] : [m[j + 1], n[j + 1], n[j], m[j]]; D.quad(q[0], q[1], q[2], q[3], j === 3 ? 0xb4aea1 : WALL, M.CONCRETE); }
+    B.fence(m[0][0], m[0][2], n[0][0], n[0][2], Math.min(m[0][1], n[0][1]), Math.max(m[1][1], n[1][1]));
+    B.floors.quad(rows[k][3], rows[k + 1][3], rows[k + 1][4], rows[k][4], 0.3, C.PAVED);
+  }
+  const end = L[L.length - 1];
+  D.quad(end[0], end[1], end[2], [end[2][0], end[0][1], end[2][2]], WALL, M.CONCRETE, true);
+  for (let k = 0; k + 4 < L.length; k += 4) { const m = (i: number) => [(L[i][1][0] + L[i][2][0]) / 2, L[i][1][1], (L[i][1][2] + L[i][2][2]) / 2], u = m(k), v = m(k + 4); B.railing(u[0], u[1], u[2], v[0], v[1], v[2], 0.85, 2, k + 8 >= L.length); }
+}
+
 /** Rails and ties where the map stops drawing them, a little before the mouth. */
 function lay(B: Kit, line: Line, from: number, to: number) {
   const D = B.draw, a: Vec = { x: 0, y: 0, z: 0 }, b: Vec = { x: 0, y: 0, z: 0 };
@@ -47,6 +83,7 @@ function mouth(g: Game, lines: Line[], m: (typeof MOUTHS)[number]): Built {
   // Deck over the first metres of the tunnel, down to the ground at its sides.
   D.box((T + m.deep) / 2, top - 0.3, 0, m.deep - T, 0.6, H * 2, 0xa9a59a, M.CONCRETE);
   for (const s of [1, -1]) { D.box((T + m.deep) / 2, (top + foot) / 2, s * (H - 0.15), m.deep - T, top - foot, 0.3, WALL, M.CONCRETE, 't'); B.railing(T, top, s * (H - 0.2), 3.2, top, s * (H - 0.2)); }
+  retain(B, lines[m.into], lines[m.out], f.into, -1, STREET[m.id][0]); retain(B, lines[m.out], lines[m.into], f.out, 1, STREET[m.id][1]);
   if (m.id === 'red') { lay(B, lines[m.into], f.into - 21.5, f.into + 0.6); lay(B, lines[m.out], f.out - 0.6, f.out + 21.5); }
   const q = [[0, -H], [m.deep, -H], [m.deep, H], [0, H]].map(([x, z]) => B.world(x, top, z));
   B.floors.quad(q[0], q[1], q[2], q[3], 0.6, C.PAVED);
@@ -88,12 +125,17 @@ function frames(g: Game, lines: Line[]): Built {
 /** Correct the grade of the Red Line, lay tracks clear of the ground, add the tunnel mouths, and stop drawing cars once they are inside. */
 export function mouths(g: Game, lines: Line[]) {
   const p: Vec = { x: 0, y: 0, z: 0 }, path = (l: Line, a: number, b: number, up: (p: Vec) => boolean) => { const out: number[][] = []; for (let s = Math.min(a, b); s <= Math.max(a, b); s++) { l.at(s, p); out.push([p.x, p.z, p.y, up(p) ? 1 : 0]); } return out; }, red = (l: Line, z: number) => l.nearest(-213, z).s;
-  /** The same to both sides of the track, where the car bodies hang over: the banks stay clear of them. */
-  const banks = (l: Line, a: number, b: number) => { for (const o of [-1.6, 1.6]) { const out: number[][] = []; for (let s = a; s <= b; s += 2) { l.at(s + 0.5, p); const x = p.x, z = p.z; l.at(s, p); const k = o / (Math.hypot(x - p.x, z - p.z) || 1); out.push([p.x - (z - p.z) * k, p.z + (x - p.x) * k, p.y, 0]); } g.world.regrade(out, 30); } };
+  /** Room for a retaining wall: the ground goes down to the rails behind it, and nothing stands on the strip that covers that. */
+  const room = (line: Line, other: Line, s0: number, dir: number, n: number, posts: boolean) => {
+    const side = beside(line, other, s0, dir, n);
+    g.world.regrade(side.map((o) => [...o.at(2.1), o.y, 0]), 30);
+    g.world.clearing([...side.map((o) => o.at(1.6)), ...side.map((o) => o.at(EDGE - 0.4)).reverse()], { furniture: posts });
+  };
   for (const m of MOUTHS) {
     const f = frame(lines, m), A = lines[m.into], Z = lines[m.out];
     A.till = f.into + 9; Z.from = f.out - 9;
-    if (m.id === 'red') { g.world.regrade(path(A, red(A, 272), f.into, (q) => q.z < BANK), 10.4); g.world.regrade(path(Z, red(Z, 272), f.out, (q) => q.z < BANK), 10.4); } else { g.world.regrade(path(A, f.into - 322, f.into, () => false), 30); g.world.regrade(path(Z, f.out, f.out + 322, () => false), 30); banks(A, f.into - 322, f.into); banks(Z, f.out, f.out + 322); }
+    if (m.id === 'red') { g.world.regrade(path(A, red(A, 272), f.into, (q) => q.z < BANK), 10.4); g.world.regrade(path(Z, red(Z, 272), f.out, (q) => q.z < BANK), 10.4); } else { g.world.regrade(path(A, f.into - 322, f.into, () => false), 30); g.world.regrade(path(Z, f.out, f.out + 322, () => false), 30); }
+    room(A, Z, f.into, -1, STREET[m.id][0].length * 4, m.id === 'blue'); room(Z, A, f.out, 1, STREET[m.id][1].length * 4, m.id === 'blue');
     g.sites.add({ id: `mouth:${m.id}`, x: f.x, z: f.z, r: 330, build: () => mouth(g, lines, m) });
   }
   g.sites.add({ id: 'ramp', x: -207, z: 340, r: 330, build: () => ramp(g, lines) });
