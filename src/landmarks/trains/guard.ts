@@ -93,7 +93,7 @@ export class Guard {
       done = true;
     }
     if (!done) {
-      const s = g.openSpot(x, z);
+      const s = this.beside(x, z);
       if (id) G.forget();
       if (s) P.place(s[0], s[1]);
     }
@@ -102,6 +102,13 @@ export class Guard {
     if (id && !done) G.summon(id);
     audio.play('pop');
     if (!this.quiet) { this.quiet = 5; g.hud.say('The train had the right of way. No harm done.', 4); }
+  }
+
+  /** The closest open ground that is not on any track. */
+  private beside(x: number, z: number): [number, number] | null {
+    const { g } = this, free = (X: number, Z: number) => { const y = g.world.surface(X, Z).y; return this.fleet.lines.every((l) => { const n = l.nearest(X, Z); return n.d > 2.5 || Math.abs(l.at(n.s, A).y - y) > 4; }); };
+    for (let r = 2.6; r < 45; r += 1.6) for (let i = 0; i < 16; i++) { const a = i * 0.3927, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r, s = g.openSpot(X, Z); if (s && Math.hypot(s[0] - X, s[1] - Z) < 0.1 && free(X, Z)) return s; }
+    return g.openSpot(x, z);
   }
 
   /** Push the player, or what they ride, out of the sides of the cars. */
