@@ -180,3 +180,17 @@ Quests:
 
 - The keys, the chest, the slalom, the rings and the playground equipment at Walsh Park are invented.
 - The 606 is only the mile east of Western Avenue. The real trail is 2.7 miles long.
+
+Tested: 7 data checks, 21 suites in which a simulated player walks, rides, jumps, talks and plays without a picture
+(265 checks), and 59 suites in a real browser, as a desktop and as an emulated phone (about 670 checks). AI agents played
+it as users would and wrote down more than 120 faults. Those are repaired or listed above. An hour of simulated travel did
+not make the page use more memory.
+
+## The trailer
+
+88 seconds, 29 shots, made by the scripts in `trailer/`.
+
+- Every shot was filmed picture by picture from the running game. The smoothness of the film says nothing about the
+  frame rate on a real computer.
+- Moments were chosen and timed: the pitch and the hit at Wrigley Field, the fish, the basket. The game did the rest.
+- The music is made in code, like the sounds. It was measured, not heard.
