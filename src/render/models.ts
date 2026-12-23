@@ -84,12 +84,16 @@ export function bareTreeGeometry(detail: 0 | 1) {
   return g;
 }
 
-/** Eight triangles, for trees beyond the detailed chunks. */
+/** Ten triangles, for trees beyond the detailed chunks: two offset squares and a cap. */
 export function farTreeGeometry() {
-  const g = new THREE.BufferGeometry(), y = 0.55;
-  g.setAttribute('position', new THREE.Float32BufferAttribute([0, 1, 0, 0.9, y, 0, 0, y, -0.9, -0.9, y, 0, 0, y, 0.9, 0, 0.28, 0], 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0.9, 0.45, 0, 0, 0.45, -0.9, -0.9, 0.45, 0, 0, 0.45, 0.9, 0, 0.6, 0], 3));
-  g.setIndex([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 1, 5, 2, 1, 5, 3, 2, 5, 4, 3, 5, 1, 4]);
+  const g = new THREE.BufferGeometry(), pos: number[] = [], nrm: number[] = [], h = Math.SQRT1_2;
+  for (const [x, z] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { pos.push(x * 1.02, 0.36, z * 1.02); nrm.push(x * 0.95, 0.1, z * 0.95); }
+  for (const [x, z] of [[h, h], [-h, h], [-h, -h], [h, -h]]) { pos.push(x * 0.78, 0.92, z * 0.78); nrm.push(x * 0.55, 0.83, z * 0.55); }
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+  const idx: number[] = [4, 6, 5, 4, 7, 6];
+  for (let i = 0; i < 4; i++) { const n = (i + 1) % 4; idx.push(i, 4 + i, n, 4 + i, 4 + n, n); }
+  g.setIndex(idx);
   return g;
 }
 

@@ -111,7 +111,10 @@ export function waterMaterial() {
 
 const WATER = /* glsl */ `
 void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
-  float sp = length(uWind), amp = k == 27 ? clamp(0.25 + sp * 0.09, 0.25, 1.1) : 0.16 + sp * 0.02, t = uTime;
+  vec3 ax = k == 27 ? auxAt(w) : vec3(0.0);
+  vec2 gu = (w - uGrid.xy) / (uGrid.z * uGrid.w);
+  if (gu.x > 0.995 || gu.x < 0.005 || gu.y < 0.005 || gu.y > 0.995) ax.yz = vec2(60.0, 1.0); // past the map edge it is all open lake
+  float sp = length(uWind), open = ax.z, amp = k == 27 ? clamp(0.25 + sp * 0.09, 0.25, 1.1) * mix(0.42, 1.0, open) : 0.16 + sp * 0.02, t = uTime;
   vec2 wd = uWind / max(sp, 0.01), sd = vec2(-wd.y, wd.x);
   vec2 q = vec2(dot(w, wd), dot(w, sd));
   // Three wave trains; each fades out once it is finer than the pixels.
@@ -129,14 +132,14 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
   R = normalize(R);
   vec3 deep = c;
   if (k == 27) {
-    float sh = auxAt(w).y;
+    float sh = ax.y;
     deep = mix(c, vec3(0.23, 0.50, 0.50), 1.0 - smoothstep(2.0, 45.0, sh));
     c = deep * (0.92 + 0.14 * vnoise(w * 0.011 + 3.0));
     float lace = vnoise(w * 1.4 + t * 0.2), edge = sh + 2.5 * vnoise(w * 0.12);
     float run = fract(edge / 11.0 + t * 0.075);
-    float foam = (1.0 - smoothstep(0.5, 1.8, sh)) * 0.7 + smoothstep(0.90, 1.0, run) * (1.0 - smoothstep(8.0, 30.0, sh)) * amp;
+    float foam = ((1.0 - smoothstep(0.5, 1.8, sh)) * 0.7 + smoothstep(0.90, 1.0, run) * (1.0 - smoothstep(8.0, 30.0, sh)) * amp) * smoothstep(0.2, 0.8, open);
     foam = clamp(foam * smoothstep(0.25, 0.7, lace + 0.15), 0.0, 1.0);
-    foam += smoothstep(6.5, 13.0, sp) * smoothstep(0.80, 0.93, vnoise(q * vec2(0.35, 0.1) - vec2(t * 0.5, 0.0))) * smoothstep(0.45, 0.8, lace) * 0.8 / (1.0 + dist * 0.002);
+    foam += open * smoothstep(6.5, 13.0, sp) * smoothstep(0.80, 0.93, vnoise(q * vec2(0.35, 0.1) - vec2(t * 0.5, 0.0))) * smoothstep(0.45, 0.8, lace) * 0.8 / (1.0 + dist * 0.002);
     c = mix(c, vec3(0.86, 0.90, 0.90), foam);
     fr *= 1.0 - foam;
   } else c *= 0.9 + 0.2 * vnoise(w * 0.05);

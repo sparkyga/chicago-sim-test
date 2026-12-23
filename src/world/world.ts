@@ -58,7 +58,7 @@ export class World {
   private fx = 0;
   private fz = 0;
   overview!: Uint8Array;
-  /** Two bytes per 4 m cell: street-lamp light and distance from shore (quarter metres). */
+  /** Four bytes per 4 m cell: street-lamp light, distance from shore (quarter metres), openness of the water, unused. */
   private aux!: Uint8Array;
   private rough!: Int16Array;
   stats = { buildMs: 0, built: 0, errors: 0 };
@@ -81,9 +81,8 @@ export class World {
     this.overview = ov.a.cls as Uint8Array;
     this.aux = ov.a.aux as Uint8Array;
     this.rough = ov.a.hgt as Int16Array;
-    const n = this.man.nx * 64, t = new THREE.DataTexture(this.aux, n, n, THREE.RGFormat);
+    const n = this.man.nx * 64, t = new THREE.DataTexture(this.aux, n, n, THREE.RGBAFormat);
     t.minFilter = t.magFilter = THREE.LinearFilter;
-    t.unpackAlignment = 1;
     t.needsUpdate = true;
     U.uAux.value = t;
     this.farGround(ov.a.outer as Uint8Array, ov.m);
@@ -350,9 +349,14 @@ export class World {
   }
 
   /** Metres from the shoreline for points in the lake (0 on land, 60 at most). */
-  shore(x: number, z: number) {
+  shore(x: number, z: number) { return this.auxAt(x, z, 1) / 4; }
+
+  /** 0 in harbors, lagoons and on land, 1 on the open lake. */
+  open(x: number, z: number) { return this.auxAt(x, z, 2) / 255; }
+
+  private auxAt(x: number, z: number, c: number) {
     const n = this.man.nx * 64, u = Math.min(n - 1.001, Math.max(0, (x - this.man.x0) / 4 - 0.5)), v = Math.min(n - 1.001, Math.max(0, (z - this.man.z0) / 4 - 0.5));
-    const i = u | 0, j = v | 0, a = u - i, b = v - j, g = (p: number, q: number) => this.aux[(q * n + p) * 2 + 1] / 4;
+    const i = u | 0, j = v | 0, a = u - i, b = v - j, g = (p: number, q: number) => this.aux[(q * n + p) * 4 + c];
     return (g(i, j) * (1 - a) + g(i + 1, j) * a) * (1 - b) + (g(i, j + 1) * (1 - a) + g(i + 1, j + 1) * a) * b;
   }
 

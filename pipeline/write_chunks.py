@@ -366,7 +366,8 @@ def far_decks(D):
         d = np.gradient(xy, axis=0)
         d /= np.maximum(np.hypot(d[:, 0], d[:, 1]), 1e-6)[:, None]
         w = np.stack([-d[:, 1], d[:, 0]], 1) * 1.5
-        for k in np.nonzero(el[1:] & el[:-1])[0]:
+        inside = np.abs(xy).max(1) < 4080  # 16-bit coordinates stop at 4,096 m
+        for k in np.nonzero(el[1:] & el[:-1] & inside[1:] & inside[:-1])[0]:
             a, b, c, e = xy[k] + w[k], xy[k] - w[k], xy[k + 1] - w[k + 1], xy[k + 1] + w[k + 1]
             q = np.array([[a[0], z[k], -a[1]], [b[0], z[k], -b[1]], [c[0], z[k + 1], -c[1]], [e[0], z[k + 1], -e[1]]])
             P.append(q)
@@ -385,7 +386,8 @@ def far_decks(D):
 
 
 def aux_raster(cls2, props):
-    """4 m raster: street-lamp light, and distance from shore for lake cells."""
+    """4 m raster: street-lamp light, distance from shore, and how open the water is
+    (0 in harbors and lagoons, 255 on the open lake)."""
     n = NCX * 64
     lamp = props[props[:, 2] == 0]
     A = np.zeros((n, n), np.float32)
@@ -400,7 +402,15 @@ def aux_raster(cls2, props):
     lake = (cls2 == K.LAKE).astype(np.uint8)
     d = cv2.distanceTransform(lake, cv2.DIST_L2, 5) * 2
     d = d.reshape(n, 2, n, 2).mean((1, 3))
-    return np.stack([np.clip(A * 200, 0, 255), np.clip(d * 4, 0, 255)], -1).astype(np.uint8)
+    # Open water: what survives an opening wider than any harbor or lagoon, joined to the lake.
+    k = lambda m: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(m / 4) | 1, int(m / 4) | 1))
+    w4 = cv2.copyMakeBorder((d > 1).astype(np.uint8), 80, 80, 80, 80, cv2.BORDER_REPLICATE)
+    op = cv2.morphologyEx(w4, cv2.MORPH_OPEN, k(300))
+    _, lab = cv2.connectedComponents(op)
+    op = (lab == np.bincount(lab[op > 0]).argmax()).astype(np.uint8)
+    op = cv2.dilate(op, k(90))[80:-80, 80:-80] * (d > 0)
+    op = cv2.GaussianBlur(op.astype(np.float32) * 255, (0, 0), 5)
+    return np.stack([np.clip(A * 200, 0, 255), np.clip(d * 4, 0, 255), op, np.full_like(op, 255)], -1).astype(np.uint8)
 
 
 def overview_heights():
