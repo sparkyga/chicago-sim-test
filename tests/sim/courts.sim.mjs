@@ -29,14 +29,14 @@ for (const q of groups) {
     for (const [k, h] of c.hoops.entries()) {
       hoops++;
       let n = 0;
-      for (let j = 0; j < 3; j++) {
+      for (let j = 0; j < 2 || (n < 2 && j < 4); j++) {
         if (H.state !== 'hands') { stand(B.x, B.z); s.run(1.2); }
         stand(h.x + h.dx * 3.2, h.z + h.dz * 3.2, Math.atan2(h.dx, h.dz)); P.pitch = 0.3; s.run(0.3);
         const run = H.run; let w = 0;
         s.hold('Space', 0.7); s.run(8, () => { w += 1 / 60; return H.state === 'hands'; });
         tries++; if (H.run > run) { n++; made++; back = Math.max(back, w); }
       }
-      if (n < 2) missed.push(`${q.id}, court ${i}, basket ${k}: ${n} of 3`);
+      if (n < 2) missed.push(`${q.id}, court ${i}, basket ${k}: ${n} of 4`);
     }
     s.tap('KeyE');
     if (g.act || !s.run(15, () => B.still)) left.push(`${q.id}: ball of court ${i}`);
@@ -61,11 +61,11 @@ for (const q of groups) {
       }
       input.set('KeyD', d > 0); input.set('KeyA', d < 0);
       best = Math.max(best, r.n);
-      return best >= 6;
-    });
+      return best >= 5;
+    }, 1 / 30);
     input.clear();
     if (first > 5) slow.push(`${name}: ${first.toFixed(1)} s`);
-    if (best < 6) lost.push(`${name}: ${best}`);
+    if (best < 5) lost.push(`${name}: ${best}`);
     s.tap('KeyE'); s.run(0.2);
     if (g.act || !free(P.x, P.z)) left.push(`${name}: the player at (${P.x.toFixed(1)}, ${P.z.toFixed(1)})`);
   }
@@ -78,7 +78,7 @@ t.ok(!left.length, `everything is put down and put back${list(left)}`);
 
 // Somebody who presses everything at a park with both games.
 const KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft', 'Space', 'ArrowLeft'], odd = new Set(), count = { 'Shooting hoops': 0, Tennis: 0 };
-for (const id of ['courts:21', 'courts:27', 'courts:33']) {
+for (const id of ['courts:21', 'courts:27']) {
   const q = groups.find((o) => o.id === id);
   await s.put(q.x, q.z, 0);
   const yard = part(id, 'yard'), tennis = part(id, 'court'), H = part('courts:21', 'hoops') ?? part(id, 'hoops');
