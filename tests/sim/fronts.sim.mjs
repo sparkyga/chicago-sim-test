@@ -3,7 +3,7 @@ import { boot, suite } from './boot.mjs';
 import { PLACES } from '../../src/game/places';
 import { front, FRONTS } from '../../src/landmarks/exteriors/fronts';
 
-const t = suite('fronts'), s = await boot(), { game, player: P, world: W } = s;
+const t = suite('fronts'), s = await boot({ settings: { life: 0 } }), { game, player: P, world: W } = s;
 const ids = Object.keys(FRONTS), by = new Map(PLACES.map((p) => [p.id, p])), H = { gone: [], off: [], blind: [], unseen: [], shut: [], way: [] };
 for (const id of ids.filter((i) => by.has(i)).sort((a, b) => Math.floor(FRONTS[a][0] / 700) - Math.floor(FRONTS[b][0] / 700) || FRONTS[a][1] - FRONTS[b][1])) {
   const f = FRONTS[id], p = by.get(id);
@@ -13,9 +13,9 @@ for (const id of ids.filter((i) => by.has(i)).sort((a, b) => Math.floor(FRONTS[a
   const d = Math.hypot(P.x - f[0], P.z - f[1]);
   if (d > 1.6 || s.garage.riding) H.off.push(`${id} by ${d.toFixed(1)} m`);
   if (!s.store.data.places.includes(id)) H.unseen.push(id);
-  // The first five metres towards the front have to be clear at eye height.
-  const l = Math.hypot(f[2] - P.x, f[3] - P.z), y = P.y + 1.6;
-  for (let q = 0.6; q < Math.min(5, l - 1.5); q += 0.2) if (W.collision.blocked(P.x + ((f[2] - P.x) * q) / l, P.z + ((f[3] - P.z) * q) / l, y - 0.15, y + 0.15)) { H.blind.push(`${id} after ${q.toFixed(1)} m`); break; }
+  // The first five metres towards the front have to be clear at eye height, of walls, cars, poles and trunks.
+  const l = Math.hypot(f[2] - P.x, f[3] - P.z), y = P.y + 1.6, shut = (x, z) => { const q = W.collision.resolve(x, z, y - 0.15, y + 0.15, 0.1, 0); return Math.hypot(q.x - x, q.z - z) > 0.001; };
+  for (let q = 0.6; q < Math.min(5, l - 1.5); q += 0.2) if (shut(P.x + ((f[2] - P.x) * q) / l, P.z + ((f[3] - P.z) * q) / l)) { H.blind.push(`${id} after ${q.toFixed(1)} m`); break; }
   // Some way leads on.
   const home = [P.x, P.z, P.y];
   let best = 0;
