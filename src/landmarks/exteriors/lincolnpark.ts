@@ -207,10 +207,10 @@ export function onTheLake(k: Kit) {
   const s = k.wall(1639.6, -766.6, 1595.1, -827.9);
   // Tall glass doors all along the terrace, under a long sign.
   s.draw.box(0.05, 1.8, 0, 0.1, 4.2, 56, 0x7d4c3b, M.BRICK, 'kb'); for (const z of [-21, -7, 7, 21]) s.board(13, 3.3, windows(7, { wall: '#7d4c3b', trim: '#e9e1cd', lit: 0.8, bars: 2, w: 0.72, top: 0.06, foot: 0.97 }), 0.115, 1.75, z, { key: 'terrace', px: 44 });
-  fascia(s, 'THEATER ON THE LAKE', 0, 4.35, 24, 1.1, '#f6f0dc', '#3a5a6a', { lit: true, out: 0.3 });
+  fascia(s, 'THEATER ON THE LAKE', 0, 4.15, 24, 1.1, '#f6f0dc', '#3a5a6a', { lit: true, out: 1.42, back: 1.32 }); // in front of the eave, which would hide it
   const v = k.wall(1576.9, -778.9, 1587.8, -763.8);
   v.draw.box(0.05, 1.8, 0, 0.1, 4.2, 18.4, 0x7d4c3b, M.BRICK, 'kb'); v.board(13, 3.3, windows(7, { wall: '#7d4c3b', trim: '#e9e1cd', lit: 0.8, bars: 2, w: 0.72, top: 0.06, foot: 0.97 }), 0.115, 1.75, 0, { key: 'terrace', px: 44 });
-  fascia(v, 'THEATER ON THE LAKE', 0, 4.25, 14, 0.9, '#f6f0dc', '#3a5a6a', { lit: true, out: 0.15 });
+  fascia(v, 'THEATER ON THE LAKE', 0, 4.1, 14, 0.9, '#f6f0dc', '#3a5a6a', { lit: true, out: 1.32, back: 1.22 });
 }
 
 /** White pedal boat in the shape of a swan. Bow towards +x. */

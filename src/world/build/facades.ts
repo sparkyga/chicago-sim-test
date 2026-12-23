@@ -4,7 +4,7 @@ import { STYLE, buildingColor, roofColor, sideColor } from '../palette';
 import { capIndices } from './buildings';
 import { f32, i8, packIndex, u32, u8 } from './mesh';
 import { BASE, doorU, storeys } from './props';
-import { roofParams, roofPlanes, roofY, wallCuts } from './roofs';
+import { eaveOf, roofParams, roofPlanes, roofY, wallCuts } from './roofs';
 
 export interface FacadeGeo {
   pos: Float32Array; nrm: Int8Array; col: Uint8Array;
@@ -59,12 +59,14 @@ export function buildFacades(p: Pack): FacadeGeo {
   for (let b = 0; b < nb; b++) {
     if (bflag[b] & 4) continue; // drawn by a landmark module
     const st = bstyle[b], sd = bseed[b], s8 = sd & 255, shop = bflag[b] & 1, g = bgmed[b] * 0.01, base = Math.min(bbase[b] * 0.01, g) - 0.5;
-    const front = buildingColor(st, sd), side = sideColor(st, sd, front);
+    const front = buildingColor(st, sd), side = sideColor(st, sd, front), back = side.map((v) => v * 0.88);
     const trim = st === STYLE.GREYSTONE ? [186, 181, 169] : [204, 194, 172];
     for (let q = bp0[b]; q < bp0[b + 1]; q++) {
       const ground = q === bp0[b] || pz0[q] <= bgmed[b] + 40, roof = roofParams(a, q), top = roofColor(st, sd, !!roof);
       const lo = ground ? base : pz0[q] * 0.01, hi = pz1[q] * 0.01, canopy = st === STYLE.CANOPY, y0 = canopy ? hi - 0.5 : lo, o = ground ? g : lo;
-      const para = roof ? 0 : PARAPET[st] ?? 0, levels = Math.min(255, storeys(st, bfl[b], hi - o + para));
+      // Under a pitched roof the windows end at the lowest eave, or the roof would cut through them.
+      const eave = roof ? eaveOf(a, q, roof) : hi;
+      const para = roof ? 0 : PARAPET[st] ?? 0, levels = Math.min(255, storeys(st, bfl[b], eave - o + para));
       const flat: number[] = [], holes: number[] = [];
       /** One wall quad with its own coordinates. */
       const wall = (ax: number, az: number, bx: number, bz: number, u0: number, u1: number, L: number, yb: number, ha: number, hb: number, H: number, f: number, c: number[]) => {
@@ -93,17 +95,28 @@ export function buildFacades(p: Pack): FacadeGeo {
           const hid = ground || canopy ? [] : covered(b, q, ax, az, bx, bz), up = PARAPET[st] ?? 0;
           const foot = (t: number) => { for (let k = 0; k < hid.length; k += 2) if (t > hid[k] && t < hid[k + 1]) return y0 + up; return y0; };
           if (roof) {
-            const ts = [...wallCuts(roof, ax, az, bx, bz), ...hid].sort((m, n) => m - n), H = roofY(roof, (ax + bx) / 2, (az + bz) / 2) - o;
+            const ts = [...wallCuts(roof, ax, az, bx, bz), ...hid].sort((m, n) => m - n), H = eave - o;
             for (let k = 0; k + 1 < ts.length; k++) {
               if (ts[k + 1] - ts[k] < 1e-4) continue;
               const x0 = ax + dx * ts[k], z0 = az + dz * ts[k], x1 = ax + dx * ts[k + 1], z1 = az + dz * ts[k + 1];
               const yb = foot((ts[k] + ts[k + 1]) / 2);
               wall(x0, z0, x1, z1, L * ts[k], L * ts[k + 1], L, yb, Math.max(yb, roofY(roof, x0, z0)), Math.max(yb, roofY(roof, x1, z1)), H, f, c);
             }
+            // A window or two of its own in the gable, where there is room for it.
+            const peak = ts.reduce((m, t) => (roofY(roof, ax + dx * t, az + dz * t) > roofY(roof, ax + dx * m, az + dz * m) ? t : m), 0), y1 = roofY(roof, ax + dx * peak, az + dz * peak);
+            if (kind >= 2 && st !== STYLE.GARAGE && st !== STYLE.CHURCH && peak * L > 1.6 && (1 - peak) * L > 1.6) {
+              const w = 0.46, h = 1.35, under = (t: number) => roofY(roof, ax + dx * t, az + dz * t), low = Math.max(eave - 0.5, y1 - 3.4), two = under(peak - 1.35 / L) - 0.45 > low + h && under(peak + 1.35 / L) - 0.45 > low + h;
+              if (Math.min(under(peak - (w + 0.15) / L), under(peak + (w + 0.15) / L)) - 0.3 > low + h) for (const m of two ? [-0.68, 0.68] : [0]) {
+                const mid = peak * L + m, nx = -dz / L, nz = dx / L;
+                for (const [g, k, col] of [[0.09, 0.05, trim], [0, 0.08, [38, 48, 57]]] as [number, number, number[]][]) { const p = (mid - w - g) / L, r = (mid + w + g) / L; wall(ax + dx * p + nx * k, az + dz * p + nz * k, ax + dx * r + nx * k, az + dz * r + nz * k, 0, 1, 1, low - g, low + h + g, low + h + g, 1, TRIM, col); }
+              }
+            }
             continue;
           }
           const ts = [0, ...hid.filter((t) => t > 0.001 && t < 0.999), 1];
           for (let k = 0; k + 1 < ts.length; k++) wall(ax + dx * ts[k], az + dz * ts[k], ax + dx * ts[k + 1], az + dz * ts[k + 1], L * ts[k], L * ts[k + 1], L, foot((ts[k] + ts[k + 1]) / 2), hi + para, hi + para, hi - o + para, f, c);
+          // The parapet as one sees it from the roof and from the air. It stands a hand inside the edge: a neighbor's wall may stand on the edge itself.
+          if (para && hi - lo > 0.3) { const t = hi + para + (kind === 2 && ground && L > 3 && CORNICE.has(st) ? 0.06 : 0), mx = (dz / L) * 0.135, mz = (-dx / L) * 0.135; wall(bx + mx, bz + mz, ax + mx, az + mz, 0, L, L, hi, t, t, 1, TRIM, back); }
           if (kind !== 2 || !ground || canopy) continue;
           const ux = dx / L, uz = dz / L, nx = -uz, nz = ux;
           if (CORNICE.has(st) && L > 3) { // projecting cornice
@@ -111,7 +124,7 @@ export function buildFacades(p: Pack): FacadeGeo {
             const cx = ax + nx * d, cz = az + nz * d, ex = bx + nx * d, ez = bz + nz * d;
             wall(cx, cz, ex, ez, 0, L, L, m, t, t, 1, TRIM, trim);
             wall(ax, az, cx, cz, 0, d, d, m, t, t, 1, TRIM, trim); wall(ex, ez, bx, bz, 0, d, d, m, t, t, 1, TRIM, trim);
-            flatQuad([[cx, cz], [ex, ez], [bx, bz], [ax, az]], t, 1, trim, ROOF | TRIM);
+            flatQuad([[cx, cz], [ex, ez], [bx - nx * 0.14, bz - nz * 0.14], [ax - nx * 0.14, az - nz * 0.14]], t, 1, trim, ROOF | TRIM);
             flatQuad([[cx, cz], [ex, ez], [bx, bz], [ax, az]], m, -1, trim, TRIM);
           }
           // Projecting bay on the side away from the door.

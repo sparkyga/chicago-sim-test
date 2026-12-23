@@ -2,6 +2,7 @@ import type { Pack } from '../format';
 import { STYLE } from '../palette';
 import { STOOP, inRing } from '../collision';
 import type { HeightGrid } from './ground';
+import { roofParams, roofY } from './roofs';
 import { Shape, type ShapeGeo } from './shape';
 
 export const P = { LAMP: 0, SIGNAL: 1, STOP: 2, BENCH: 3, BUS: 4, HYDRANT: 5, DIVVY: 6, BIKERACK: 7, BIN: 8, COLUMN: 9, SHELTER: 10, FLAG: 11, BUOY: 12, PIER: 13 } as const;
@@ -247,6 +248,8 @@ function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, posts: P
         // Down to the ground where the steps end: on a slope that is not where the house stands.
         const u = doorU(sd, L), col = st === STYLE.FRAME ? 0x9a8468 : 0xb9b3a6, X = c + ax + ux * u, Z = c + az + uz * u, top = g + b0;
         let n = Math.max(3, Math.round(b0 / 0.19)), y = g;
+        const street = (d: number) => { const e = (a.cls as Uint8Array | undefined)?.[Math.min(511, Math.max(0, Math.floor((Z + nz * d) * 2))) * 512 + Math.min(511, Math.max(0, Math.floor((X + nx * d) * 2)))] ?? 0; return e >= 1 && e <= 4; };
+        if (street(0.8) || street(STOOP.landing + (n - 1) * STOOP.tread)) continue; // the house stands right at the roadway
         for (let k = 0; k < 2; k++) { const d = STOOP.landing + n * STOOP.tread, fx = X + nx * d, fz = Z + nz * d; if (fx < 0 || fz < 0 || fx > size || fz > size) break; y = Math.min(top - 0.3, H.at(fx, fz) + 0.12); n = Math.max(2, Math.round((top - y) / 0.19)); }
         const h0 = top - y;
         S.at(X, y, Z, ang);
@@ -278,15 +281,17 @@ function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, posts: P
     if (st === STYLE.GARAGE || st === STYLE.DECK) continue;
     if (proof[q] >= 0) {
       const k = proof[q] * 8, f = a.roof;
-      if (sd % 3) { const x = f[k] + Math.cos(f[k + 2]) * 1.8, z = -(f[k + 1] + Math.sin(f[k + 2]) * 1.8); if (inRing(R.r, x, z)) S.at(c + x, f[k + 5] - 0.9, c + z, f[k + 2]).box(0, 0.8, 0, 0.6, 1.7, 0.6, 0x9a5f4a, 0, 'b'); }
+      const roof = roofParams(a, q);
+      if (sd % 3 && roof) { const x = f[k] + Math.cos(f[k + 2]) * 1.8, z = -(f[k + 1] + Math.sin(f[k + 2]) * 1.8), y = roofY(roof, x, z) - 0.35, h = Math.max(1.5, f[k + 5] + 0.45 - y); if (inRing(R.r, x, z) && h < 3.2) S.at(c + x, y, c + z, f[k + 2]).box(0, h / 2, 0, 0.6, h, 0.6, 0x9a5f4a, 0, 'b'); }
       continue;
     }
     const want = area > 1500 ? 6 : area > 500 ? 3 : area > 90 ? 1 : 0;
-    for (let k = 0, t = 0; k < want && t < want * 3; t++) {
-      const f = (m: number) => ((sd * m + t * 97 + 13) % 101) / 101, x = R.x0 + (R.x1 - R.x0) * (0.15 + 0.7 * f(31)), z = R.z0 + (R.z1 - R.z0) * (0.15 + 0.7 * f(57));
+    const laid: number[] = [];
+    for (let k = 0, t = 0; k < want && t < want * 4; t++) {
+      const f = (m: number) => { let n = sd * 977 + t * 131 + m; n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d); n = Math.imul(n ^ (n >>> 12), 0x297a2d39); return ((n ^ (n >>> 15)) >>> 0) / 4294967296; }, x = R.x0 + (R.x1 - R.x0) * (0.15 + 0.7 * f(31)), z = R.z0 + (R.z1 - R.z0) * (0.15 + 0.7 * f(57));
       const bw = 1.3 + 2.4 * f(17), bd = 1.3 + 2 * f(71), h = 0.9 + 1.5 * f(41);
-      if (![[1, 1], [1, -1], [-1, 1], [-1, -1]].every(([m, o]) => inRing(R.r, x + (m * bw) / 1.6, z + (o * bd) / 1.6))) continue;
-      k++;
+      if (![[1, 1], [1, -1], [-1, 1], [-1, -1]].every(([m, o]) => inRing(R.r, x + (m * bw) / 1.6, z + (o * bd) / 1.6)) || laid.some((v, i) => i % 3 === 0 && Math.hypot(v - x, laid[i + 1] - z) < laid[i + 2] + (bw + bd) / 4 + 0.8)) continue;
+      k++; laid.push(x, z, (bw + bd) / 4);
       S.at(c + x, top, c + z, 0).box(0, h / 2, 0, bw, h, bd, [0xb7b6b1, 0x9c9a94, 0xc9c4b8, 0x8f7f72][(sd + t) % 4], 0, 'b');
     }
   }

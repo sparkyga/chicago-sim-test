@@ -47,7 +47,7 @@ const KIT = () => {
   };
   R.hud = (on) => { for (const e of document.querySelectorAll('body > *:not(#app):not(.film)')) e.style.visibility = on ? '' : 'hidden'; };
   // Everything that makes a sound, with its time.
-  let last = {};
+  const last = (R.loops = {}); // what the running sounds are set to, those from before the first picture too
   Object.defineProperty(audio, 'on', { get: () => true });
   for (const f of ['play', 'tone', 'hiss']) audio[f] = (...a) => { R.log.push([R.f, f, a, audio.pan || 0]); };
   audio.loop = (n, l, p = 1) => { const o = last[n]; if (!o || Math.abs(o[0] - l) > 0.004 || Math.abs(o[1] - p) > 0.01) { last[n] = [l, p]; R.log.push([R.f, 'loop', [n, +l.toFixed(3), +p.toFixed(3)], 0]); } };
@@ -115,7 +115,7 @@ async function film(S, o) {
     await p.evaluate((live) => { sim.paused = true; sim.live.data = { at: Date.now(), weather: { text: 'Mostly clear', kind: 'clear', temp: 76, feels: 77, cloud: 0.18, rain: 0, snow: 0, depth: 0, visibility: 16000, wind: 9, gust: 12, from: 140, source: 'x', ...live }, aqi: 41, waves: 0.6, cubs: null, seen: [Date.now(), Date.now(), Date.now()] }; sim.live.update = () => {}; sim.play(); sim.advance(0.1); }, S.weather ?? {});
     await p.evaluate(KIT);
     await p.evaluate(`window.SHOT = (${source(S)})`);
-    await p.evaluate(async () => { const S = window.SHOT; R.hud(!!S.hud); if (S.setup) await S.setup(); await R.ready(); R.log.length = 0; R.hud(!!S.hud); V.base += 1500; sim.advance(1 / 30, 1 / 30); R.log.length = R.f = 0; V.start(); });
+    await p.evaluate(async () => { const S = window.SHOT; R.hud(!!S.hud); if (S.setup) await S.setup(); await R.ready(); R.log.length = 0; R.hud(!!S.hud); V.base += 1500; sim.advance(1 / 30, 1 / 30); R.log.length = R.f = 0; for (const n in R.loops) if (R.loops[n][0] > 0.001) R.log.push([0, 'loop', [n, ...R.loops[n].map((v) => +v.toFixed(3))], 0]); V.start(); });
     const from = Math.round((o.from ?? 0) * FPS), to = Math.min(N, Math.round((o.to ?? S.seconds) * FPS)), t0 = Date.now(); let shots = 0;
     for (let f = 0; f < to; f++) {
       const show = f >= from && (f - from) % o.every === 0;

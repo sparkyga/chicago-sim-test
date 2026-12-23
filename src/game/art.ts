@@ -17,6 +17,7 @@ export const M = {
   /** Dark reflecting glass. */ GLASS: 9,
   GLOSS: 10,
   /** Red tail light. */ TAIL: 11,
+  /** A window with somebody home: glass by day, lit at night. */ WINDOW: 13,
   /** Bright at any hour. */ LIT: 12,
   BRICK: 20, STONE: 21, BOARDS: 22, CONCRETE: 23, TILE: 24,
   /** Follows the season. */ IVY: 25,

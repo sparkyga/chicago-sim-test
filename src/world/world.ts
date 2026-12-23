@@ -289,6 +289,8 @@ export class World {
       group.add(mesh);
       return mesh;
     };
+    // Ground and water reach two centimetres over the next block. Edge to edge the sky would shine through the seam.
+    const lap = (m: THREE.Mesh) => { m.scale.x = m.scale.z = 1 + 0.04 / s; m.position.x = m.position.z = -0.02; };
     const G = r.ground, F = r.facades;
     if (G.idx.length) {
       const g = new THREE.BufferGeometry();
@@ -296,14 +298,14 @@ export class World {
       g.setAttribute('normal', new THREE.BufferAttribute(G.nrm, 4, true));
       g.setAttribute('cls', new THREE.BufferAttribute(G.cls, 1));
       g.setIndex(new THREE.BufferAttribute(G.idx, 1));
-      own(g, this.mat.ground, !!r.decks);
+      lap(own(g, this.mat.ground, !!r.decks));
     }
     if (G.widx.length) {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(G.wpos, 3));
       g.setAttribute('cls', new THREE.BufferAttribute(G.wkind, 1));
       g.setIndex(new THREE.BufferAttribute(G.widx, 1));
-      own(g, this.mat.water, false);
+      lap(own(g, this.mat.water, false));
     }
     if (F && F.idx.length) {
       const g = new THREE.BufferGeometry();

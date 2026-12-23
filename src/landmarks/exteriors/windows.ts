@@ -35,7 +35,7 @@ export function light(D: Shape, x: number, y: number, z: number, w: number, h: n
 /** Plain sash window facing +x. */
 export function sash(D: Shape, x: number, y: number, z: number, w: number, h: number, trim = 0xdccfb4, on = false) {
   D.box(x + 0.05, y - 0.08, z, 0.14, 0.16, w + 0.36, trim, 0, 'k'); D.box(x + 0.05, y + h + 0.12, z, 0.14, 0.24, w + 0.36, trim, 0, 'k');
-  D.box(x + 0.02, y + h / 2, z, 0.05, h, w, on ? 0x8a7446 : 0x2b343b, on ? M.SIGN : M.GLASS, 'ktb'); D.box(x + 0.05, y + h * 0.5, z, 0.04, 0.09, w, trim, 0, 'k');
+  D.box(x + 0.02, y + h / 2, z, 0.05, h, w, 0x2b343b, on ? M.WINDOW : M.GLASS, 'ktb'); D.box(x + 0.05, y + h * 0.5, z, 0.04, 0.09, w, trim, 0, 'k');
 }
 export function rose(D: Shape, x: number, y: number, z: number, r: number, trim: number) {
   D.tube([[x - 0.1, y, z], [x + 0.14, y, z]], [r * 1.16, r * 1.16], 24, trim);

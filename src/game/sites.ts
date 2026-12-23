@@ -30,11 +30,16 @@ export class Sites {
   readonly live = new Map<string, Built>();
   /** Sites that broke. They stay away, and the rest of the city goes on. */
   private broken = new Set<string>();
+  /** Gets the graphics chip ready for a new thing in the background. Without that it would be shown at once, and the
+   *  picture would stand still until the chip has caught up. */
+  warm: ((o: THREE.Object3D) => Promise<unknown>) | null = null;
+  /** Built, but not in the picture yet. */
+  private warming = new Set<Built>();
 
   constructor(private world: World, private scene: THREE.Object3D, private rooms: Rooms) {}
 
   /** Everything near the point has been built, or cannot be built yet because its ground is out of reach. */
-  ready(x: number, z: number) { return this.list.every((s) => this.live.has(s.id) || this.broken.has(s.id) || (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : Math.hypot(s.x - x, s.z - z) >= s.r || !this.world.isReady(s.x, s.z, 30))); }
+  ready(x: number, z: number) { return !this.warming.size && this.list.every((s) => this.live.has(s.id) || this.broken.has(s.id) || (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : Math.hypot(s.x - x, s.z - z) >= s.r || !this.world.isReady(s.x, s.z, 30))); }
 
   add(...s: Site[]) { this.list.push(...s); }
 
@@ -47,14 +52,22 @@ export class Sites {
       } else if (this.broken.has(s.id) || performance.now() - t0 > 12) continue; else if (s.r === 'chunk' ? this.world.chunkAt(s.x, s.z) : d < s.r && this.world.isReady(s.x, s.z, 30)) {
         let n: Built;
         try { n = s.build(); } catch (e) { this.fail(s.id, e); continue; }
-        if (n.root) this.scene.add(n.root);
+        this.live.set(s.id, n);
+        if (n.root) this.show(s.id, n);
         if (n.solids) this.world.collision.add(full(n.solids));
         if (n.floors) this.world.walks.add(n.floors);
         if (n.rooms) this.rooms.add(...n.rooms);
-        this.live.set(s.id, n);
         try { n.update?.(0, d); } catch (e) { this.fail(s.id, e); }
       }
     }
+  }
+
+  private show(id: string, n: Built) {
+    if (!this.warm) { this.scene.add(n.root!); return; }
+    this.warming.add(n);
+    const go = () => { if (this.warming.delete(n) && this.live.get(id) === n) this.scene.add(n.root!); };
+    this.warm(n.root!).then(go, go);
+    setTimeout(go, 3000);
   }
 
   private fail(id: string, e: unknown) { console.error(`site ${id}`, e); this.broken.add(id); this.drop(id); }
@@ -64,6 +77,7 @@ export class Sites {
     const b = this.live.get(id);
     if (!b) return;
     this.live.delete(id);
+    this.warming.delete(b);
     b.dispose?.();
     if (b.solids) this.world.collision.remove(full(b.solids));
     if (b.floors) this.world.walks.remove(b.floors);

@@ -25,7 +25,10 @@ Wrong or approximate:
 - Building heights are guessed from the number of storeys (3.3 m each). Unknown ones are 9 m, or 3.5 m for garages.
 - Street widths come from LiDAR kerb steps where both kerbs were found (2,104 of 3,537 street pieces). The rest use the typical width for that kind of street.
 - Lawn and paved yards are told apart by land use, not by imagery.
-- Lane lines are drawn from lane counts. Turn arrows, stop lines and bus lanes are missing.
+- Lane lines are drawn from lane counts. Turn arrows, stop lines and bus lanes are missing. At six-way junctions the
+  stripes of the crosswalks overlap.
+- 414 houses stand right at the roadway on the map. A two-metre sidewalk was laid in front of them, so the street is
+  narrower there than mapped.
 - The map ends 125 m past the boundary streets. Beyond that there is only a flat shoreline shape.
 
 Tested: 4 data checks (every chunk file well formed, no overlapping or upside-down ground) and 11 browser
@@ -58,7 +61,8 @@ Wrong or approximate:
 - The surveyed ground has holes beside some bridge ends. 36 plates of pavement cover them. Their outer edges have no railing.
 - Traffic signals all share one 60-second cycle.
 - Depths of the lake, river and harbors are made up. Beaches shelve, everything else drops off.
-- The pedestrian tunnels under DuSable Lake Shore Drive are not modelled. Use a bridge or a crosswalk.
+- The pedestrian tunnels under DuSable Lake Shore Drive are not modelled. Use a bridge or a crosswalk. Where a path dips
+  toward one, such as at the Chess Pavilion, the edge of the pavement is ragged.
 - A railing can block the point where stairs meet a footbridge. You can jump it.
 - Land outside the map is a made-up street pattern with no buildings beyond about 125 m.
 - Frame rate was not measured on a real graphics card. The machine this was built on has none.

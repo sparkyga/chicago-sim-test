@@ -36,7 +36,7 @@ export function person(S: Shape, p: Pose, d: Dress) {
   tube([neck, mix(neck, head, 0.6)], [0.058, 0.052], skin, 7, false);
   ball(head, 0.098, 0.125, 0.088, skin);
   ball(face(0.092, -0.012, 0), 0.02, 0.026, 0.015, skin); ball(face(0.055, -0.075, 0), 0.05, 0.045, 0.05, skin); // nose, jaw
-  ball(face(-0.012, 0.012, 0), 0.105, 0.128, 0.097, hair, 0.15, 1); ball(face(-0.045, -0.015, 0), 0.075, 0.1, 0.088, hair, -0.8, 0.8);
+  ball(face(-0.024, 0.014, 0), 0.1, 0.127, 0.097, hair, 0.5, 1); ball(face(-0.036, 0.002, 0), 0.083, 0.115, 0.094, hair, -0.75, 0.9); // the forehead stays free
   if (d.beard) ball(face(0.045, -0.105, 0), 0.058, 0.075, 0.06, hair);
   if (d.long) tube([face(-0.05, 0.04, 0), face(-0.085, -0.14, 0), face(-0.1, -0.33, 0)], [[0.09, 0.07], [0.1, 0.05], [0.06, 0.03]], hair, 8);
   d.hat?.(S, face(0, 0.06, 0).map((e) => e * k) as V);

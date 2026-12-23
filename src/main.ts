@@ -40,6 +40,8 @@ async function boot() {
     const world = new World(man, BASE, settings.viewRadius), live = new Live();
     stage.scene.add(world.root);
     const game = new Game(world, atlas, live, stage, input, hud, settings, store), player = game.player;
+    // Only where the browser can say when it is done. Asking the others would mean waiting for them.
+    if (stage.renderer.getContext().getExtension('KHR_parallel_shader_compile')) game.sites.warm = (o) => stage.renderer.compileAsync(o, stage.camera, stage.scene);
     await world.init();
 
     // Interface around the game.

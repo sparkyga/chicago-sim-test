@@ -8,6 +8,13 @@ export function roofParams(a: Pack['a'], q: number, cx = 0, cz = 0): RoofParams 
   return { cx: cx + r[o], cz: cz - r[o + 1], ca: Math.cos(r[o + 2]), sa: Math.sin(r[o + 2]), off: r[o + 3], slope: r[o + 4], top: r[o + 5], t0: r[o + 6], hipk: r[o + 7], min: a.pz0[q] * 0.01 + 1.6 };
 }
 
+/** The lowest edge of a pitched roof. */
+export function eaveOf(a: Pack['a'], q: number, r: RoofParams): number {
+  let y = Infinity;
+  for (let i = a.rv0[a.pr0[q]]; i < a.rv0[a.pr0[q] + 1]; i++) y = Math.min(y, roofY(r, a.vxy[i * 2] * 0.01, a.vxy[i * 2 + 1] * 0.01));
+  return y;
+}
+
 /** Where along a wall (0..1) the roof edge bends: at the ridge and hip lines. */
 export function wallCuts(r: RoofParams, ax: number, az: number, bx: number, bz: number): number[] {
   const D = (x: number, z: number) => -(x - r.cx) * r.sa - (z - r.cz) * r.ca - r.off;

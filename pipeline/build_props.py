@@ -307,6 +307,7 @@ for r in main:
 hy = np.array([(p[0], p[1]) for p in props if p[2] in (HYDRANT, BUS, DIVVY, STOP)])
 hyt = shapely.STRtree(shapely.points(hy))
 cars = []
+strips = shapely.STRtree(pickle.loads((WORK / "strips.pkl").read_bytes()))  # sidewalk laid by build_ground.py: no parking
 for r in main:
     if r["hw"] not in ("residential", "tertiary", "secondary", "unclassified", "living_street") or r["geom"].length < 20:
         continue
@@ -326,9 +327,12 @@ for r in main:
                 p, dd, n = frame(r, s)
                 px, py = p + n * sg * (w - 1.12)
                 edge = p + n * sg * (w + 0.5)
-                if at(road, px, py) and at(walk, *edge) and not len(hyt.query(shapely.Point(px, py), predicate="dwithin", distance=5.2)):
-                    al = dd if (sg < 0 or r["oneway"]) else -dd
-                    cars.append((px, py, np.arctan2(al[1], al[0]) % (2 * np.pi), rng.integers(0, 256)))
+                spot = shapely.Point(px, py)
+                laid = len(strips.query(spot, predicate="dwithin", distance=1.0)) > 0
+                if (laid or at(road, px, py)) and at(walk, *edge) and not len(hyt.query(spot, predicate="dwithin", distance=5.2)):
+                    al, look = dd if (sg < 0 or r["oneway"]) else -dd, rng.integers(0, 256)
+                    if not laid:
+                        cars.append((px, py, np.arctan2(al[1], al[0]) % (2 * np.pi), look))
             s += rng.uniform(5.6, 7.4)
 cars = np.array(cars)
 log("parked cars", len(cars), f"{time.time()-t0:.0f}s")
@@ -447,7 +451,10 @@ def settle(P):
     a, b = shapely.STRtree(shapely.points(T[:, :2])).query(shapely.points(T[:, :2]), predicate="dwithin", distance=1.8)
     twin = np.unique(np.where(T[a, 2] < T[b, 2], a, np.where(T[a, 2] > T[b, 2], b, np.maximum(a, b)))[a != b])
     log("too close to a taller tree", len(twin))
-    P["trees"] = np.delete(T, twin, 0)
+    T = np.delete(T, twin, 0)
+    roofs = shapely.STRtree([b["poly"] for b in B if b["style"] == 15])  # canopies: nothing grows through them
+    below = lambda q, d: np.isin(np.arange(len(q)), roofs.query(shapely.points(q[:, :2]), predicate="dwithin", distance=d)[0])
+    P["trees"] = T[~below(T, 0.6)]
     Q = P["props"].copy()
     kind = Q[:, 2].astype(int)
     fixed = np.isin(kind, (DIVVY, COLUMN, BUOY, PIER))
@@ -455,6 +462,8 @@ def settle(P):
     Q[fixed, :2] = P["props"][fixed, :2]
     keep |= fixed
     log("lamps and signs moved", int((moved & ~fixed).sum()), "left out", int((~keep).sum()))
+    keep &= ~((kind == LAMP) & below(Q, 0.4))
+    log("under canopies: trees", len(T) - len(P["trees"]), "street lamps", int(((kind == LAMP) & below(Q, 0.4)).sum()))
     P["props"] = Q[keep]
 
 

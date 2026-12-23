@@ -25,6 +25,25 @@ CELL, MARGIN, GRIDS = 8.0, 24.0, 0.02
 G = {}
 
 
+def strips():
+    """A house right at the roadway still has a sidewalk: the two metres in front of it, where that leaves the street
+    wide enough. Not for what spans a street, such as a station on a viaduct."""
+    d = pickle.loads((WORK / "layers.pkl").read_bytes())
+    st = np.array([g for k, _, g in d["layers"] if k == K.STREET], object)
+    b = np.array(pickle.loads((WORK / "buildings_simple.pkl").read_bytes()), object)
+    i, j = shapely.STRtree(st).query(b, predicate="dwithin", distance=0.5)
+    over = np.bincount(i, shapely.area(shapely.intersection(b[i], st[j])), len(b)) / shapely.area(b)
+    near = b[np.setdiff1d(i, np.flatnonzero(over > 0.4))]
+    zone = shapely.union_all(near).buffer(30)
+    road = shapely.intersection(shapely.union_all(st[shapely.intersects(st, zone)]), zone)
+    out = shapely.intersection(shapely.buffer(near, 2.0, join_style="mitre", mitre_limit=2), road)
+    narrow = lambda g: shapely.difference(g, g.buffer(-2.4).buffer(2.5))
+    tight = shapely.difference(narrow(shapely.difference(road, shapely.union_all(out))), narrow(road).buffer(0.2)).buffer(0.3)
+    keep = (shapely.area(shapely.intersection(shapely.buffer(out, 5), tight)) < 12) & (shapely.area(out) > 3)
+    log("sidewalks laid in front of houses at the roadway", int(keep.sum()), "of", len(near), "area", round(float(shapely.area(out[keep]).sum())))
+    (WORK / "strips.pkl").write_bytes(pickle.dumps([p for g in out[keep] for p in polys(g) if p.area > 1.5]))
+
+
 def init(flat):
     G["flat"] = flat
     d = pickle.loads((WORK / ("layers_flat.pkl" if flat else "layers.pkl")).read_bytes())
@@ -35,6 +54,7 @@ def init(flat):
             prio[k] = min(p, prio.get(k, 99))
         d["layers"] = [*d["layers"], *((k, prio.get(k, 9), g) for k, g in ends["flat"])]
         d["paint"] = [*d["paint"], *ends["fpaint"]]
+        d["layers"] += [(K.SIDEWALK, 0, g) for g in pickle.loads((WORK / "strips.pkl").read_bytes())]
     d["layers"].sort(key=lambda t: t[1])
     G["lc"] = np.array([k for k, _, _ in d["layers"]])
     G["lp"] = np.array([p for _, p, _ in d["layers"]])
@@ -262,6 +282,8 @@ if __name__ == "__main__":
     if len(jobs) == NCX * NCY:  # full build: chunk indices may have changed meaning
         for old in OUT.glob("*.npz"):
             old.unlink()
+    if not FLAT:
+        strips()
     with mp.get_context("spawn").Pool(4, initializer=init, initargs=(FLAT,)) as p:
         n = v = tr = 0
         for i, j, r in p.imap_unordered(chunk, jobs, chunksize=1):

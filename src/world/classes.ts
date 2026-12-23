@@ -13,7 +13,7 @@ export const PALETTE: number[] = (() => {
   const set = (id: number, hex: number) => { p[id] = hex; };
   set(C.STREET, 0x62646d); set(C.HIGHWAY, 0x6c6d75); set(C.ALLEY, 0x918d87); set(C.SERVICE, 0x84827f);
   set(C.PARKING, 0x70717a); set(C.SIDEWALK, 0xd3ccbf); set(C.PLAZA, 0xd9ccb3); set(C.PATH, 0xe0cfa6);
-  set(C.TRAIL, 0x9a938c); set(C.STEPS, 0xc4bdb0); set(C.LAWN, 0x9dbb74); set(C.GRASS, 0x84b265);
+  set(C.TRAIL, 0x9a938c); set(C.STEPS, 0xc4bdb0); set(C.LAWN, 0x91b76c); set(C.GRASS, 0x84b265);
   set(C.MEADOW, 0xb5b866); set(C.WOODS, 0x5f8f53); set(C.FLOWERS, 0xd98bab); set(C.SAND, 0xf0ddab);
   set(C.ROCK, 0xb3aea4); set(C.PIER, 0xc3beb3); set(C.PITCH, 0x7fae63); set(C.COURT, 0x4d86a8);
   set(C.TRACK, 0xb9583f); set(C.PLAYGROUND, 0xd99a5b); set(C.BALLAST, 0x94877b); set(C.DIRT, 0xb99a77);

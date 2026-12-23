@@ -160,7 +160,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 F, v
   // The front door takes the place of one ground-floor window.
   float du = 0.0;
   bool door = ent && kind == 2 && !shop && ground && L > 2.6 && st > 0.5 && st < 13.5;
-  if (door) { du = u - clamp(L * (0.2 + 0.15 * mod(sd, 5.0)), 1.1, L - 1.1); if (abs(du) < 1.05 && v < b0 + 2.9) on = 0.0; }
+  if (door) { float at = clamp(L * (0.2 + 0.15 * mod(sd, 5.0)), 1.1, L - 1.1); du = u - at; if (iv < 0.5 && abs((iu + 0.5) * cw - at) < a + 0.95) on = 0.0; } // the whole window, not a slice of it
   if (shop && v < 4.1) on = 0.0;
   // Base and cornice.
   if (stone && b0 > 0.0 && ground) wall = mix(wall, trim * 0.92, band(v, -9.0, b0 * 0.75, pv));
@@ -297,7 +297,10 @@ void groundDetail(inout vec3 c, int k, vec2 w, float px, inout float hold) {
     c *= 1.0 - 0.28 * (1.0 - smoothstep(0.03, 0.12, px)) * band(fract(w.y / 0.24), 0.0, 0.1, px / 0.24);
   } else if (k == 23) { c *= 0.75 + 0.4 * mix(0.5, h21(floor(w * 9.0)), mid) + 0.1 * n2; }
   else if (k == 8 || k == 9 || k == 22) { c *= 0.92 + 0.10 * n2 + 0.10 * fine * (h21(floor(w * 20.0)) - 0.5); hold = 0.85; }
-  else if (k == 10) { c *= 1.0 - 0.2 * band(fract((w.x + w.y) / 0.42), 0.0, 0.2, px / 0.42); }
+  else if (k == 10) { // a tread every 16 cm of height, across the slope whichever way it runs
+    float e = fwidth(vWP.y) / 0.16;
+    c *= 1.0 - 0.24 * (1.0 - smoothstep(0.98, 0.995, vWN.y)) * (1.0 - smoothstep(0.3, 0.9, e)) * band(fract(vWP.y / 0.16), 0.0, 0.25, e);
+  }
   else if (k == 30 || k == 31 || k == 38) { c *= 0.92 + 0.10 * n2 - 0.12 * mid * step(0.8, vnoise(w * 5.0)); hold = 0.72; }
   else if (k == 21) { c *= 0.95 + 0.06 * n2; }
 }

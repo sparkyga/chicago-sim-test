@@ -47,6 +47,11 @@ exports.open = async (o = {}) => {
     window.hold = (keys, s) => { for (const k of keys) sim.input.set(k, true); sim.advance(s); for (const k of keys) sim.input.set(k, false); };
     window.tap = (k) => { sim.input.set(k, true); sim.advance(1 / 60); sim.input.set(k, false); sim.advance(1 / 60); };
     window.said = () => { const n = [...document.querySelectorAll('.notes .note'), ...sim.hud.waiting.splice(0).map((w) => w.n)].map((e) => e.textContent).join(' | '); document.querySelector('.notes').replaceChildren(); return n; };
+    // The browser here cannot compile shaders in the background. Real ones can, so this one pretends to, and takes a moment.
+    const G = WebGL2RenderingContext.prototype, { getExtension, getProgramParameter, linkProgram } = G, since = new WeakMap(), now = performance.now.bind(performance);
+    G.getExtension = function (n) { return n === 'KHR_parallel_shader_compile' ? { COMPLETION_STATUS_KHR: 0x91b1 } : getExtension.call(this, n); };
+    G.linkProgram = function (p) { since.set(p, now()); linkProgram.call(this, p); };
+    G.getProgramParameter = function (p, n) { return n === 0x91b1 ? now() - (since.get(p) ?? 0) > 120 : getProgramParameter.call(this, p, n); };
     if (sessionStorage.getItem('seeded')) return; // reloads keep what the test did
     sessionStorage.setItem('seeded', '1');
     localStorage.setItem('chicago-sim.settings', JSON.stringify(s));

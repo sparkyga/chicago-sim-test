@@ -141,9 +141,10 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
   // Three wave trains; each fades out once it is finer than the pixels.
   vec2 g = vec2(0.0);
   float a1 = q.x * 0.42 - t * 1.5 + 1.6 * vnoise(q * 0.09), a2 = q.x * 1.25 + q.y * 0.5 - t * 2.6 + 2.0 * vnoise(q * 0.33 + 9.0), a3 = q.x * 3.1 - q.y * 1.9 - t * 4.2 + 2.0 * vnoise(q * 0.9);
-  g += vec2(1.0, 0.18) * cos(a1) * 0.10 / (1.0 + dist * dist * 2e-6);
-  g += vec2(0.9, 0.4) * cos(a2) * 0.085 / (1.0 + dist * dist * 6e-5);
-  g += vec2(0.8, -0.6) * cos(a3) * 0.07 / (1.0 + dist * dist * 6e-4);
+  vec3 see = 1.0 - smoothstep(vec3(0.6), vec3(2.2), fwidth(vec3(a1, a2, a3))); // or they would draw rings on the lake
+  g += vec2(1.0, 0.18) * cos(a1) * 0.10 * see.x / (1.0 + dist * dist * 2e-6);
+  g += vec2(0.9, 0.4) * cos(a2) * 0.085 * see.y / (1.0 + dist * dist * 6e-5);
+  g += vec2(0.8, -0.6) * cos(a3) * 0.07 * see.z / (1.0 + dist * dist * 6e-4);
   g = (g.x * wd + g.y * sd) * amp;
   vec3 N = normalize(vec3(-g.x, 1.0, -g.y));
   float fr = 0.03 + 0.97 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
@@ -169,7 +170,7 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
   float s = max(dot(R, uSunDir), 0.0);
   glow += uSunCol * (pow(s, 220.0) * 1.6 + pow(s, 24.0) * 0.10);
   // Street lamps along the shore leave streaks in the water.
-  if (uNight > 0.0) glow += LAMP * uNight * fr * 1.6 * auxAt(w - V.xz * (5.0 + 14.0 * abs(sin(a2)))).x;
+  if (uNight > 0.0) glow += LAMP * uNight * fr * 1.6 * auxAt(w - V.xz * (5.0 + 14.0 * mix(0.6, abs(sin(a2)), see.y))).x;
 }
 `;
 
@@ -235,6 +236,7 @@ export function propMaterial(double = false) {
         glow = skyAt(reflect(-V, n)) * (k == 9 ? 0.10 + 0.75 * f : 0.035 + 0.45 * f);
       } else if (k == 11) glow = c * (0.06 + 1.3 * uNight); // tail light
       else if (k == 12) glow = c * 1.5; // always lit
+      else if (k == 13) glow = mix(skyAt(reflect(-V, n)) * (0.10 + 0.75 * pow(1.0 - abs(dot(n, V)), 4.0)), vec3(0.62, 0.44, 0.22), uNight); // a window, lit at night
       else if (k >= 20) surface(c, glow, k, vOP, normalize(vON), n, V, max(length(fwidth(vOP)) * 0.6, 1e-4), hold);
       diffuseColor.rgb = weathered(c, n, w, k == 9 ? 0.3 : hold);`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, max(vWP.y - 9.0, 0.0)) * 0.8;',
@@ -345,14 +347,15 @@ export function farGroundMaterial(classes: THREE.DataTexture, res: number, outer
   return lambert({
     name: 'farground',
     uniforms: { uCls: { value: classes }, uOuter: { value: outer }, uRes: { value: new THREE.Vector2(res, half) } },
-    fHead: `uniform sampler2D uCls;\nuniform sampler2D uOuter;\nuniform vec2 uRes;\nuniform vec3 uPal[48];\nuniform vec3 uGrassTint;\nuniform vec2 uWind;\nuniform float uWaves;\nuniform sampler2D uMask;\n${SPRAWL}\n${WATER}`,
+    fHead: `uniform sampler2D uCls;\nuniform sampler2D uOuter;\nuniform vec2 uRes;\nuniform vec3 uPal[48];\nuniform vec3 uGrassTint;\nuniform vec2 uWind;\nuniform float uWaves;\nuniform sampler2D uMask;\n${SPRAWL}\n${WATER}\nbool loaded(vec2 g) { return g.x >= 0.0 && g.y >= 0.0 && g.x < uGrid.w && g.y < uGrid.w && texelFetch(uMask, ivec2(g), 0).r > 0.5; }`,
     color: `
       vec2 g = (w - uGrid.xy) / uGrid.z;
       ivec2 q = ivec2(floor((w - uGrid.xy) / uRes.x)), sz = textureSize(uCls, 0);
       int k = 0;
       if (q.x >= 0 && q.y >= 0 && q.x < sz.x && q.y < sz.y) k = int(texelFetch(uCls, q, 0).r * 255.0 + 0.5);
       // Make way for the detailed ground, but only where there is some: chunks on the edge of the map are partly empty.
-      if (k > 0 && g.x >= 0.0 && g.y >= 0.0 && g.x < uGrid.w && g.y < uGrid.w && texelFetch(uMask, ivec2(g), 0).r > 0.5
+      // It goes on for a step and a half under the edge of what is loaded, or the sky would shine through between the two.
+      if (k > 0 && loaded(g + vec2(1.5, 1.5) / uGrid.z) && loaded(g + vec2(1.5, -1.5) / uGrid.z) && loaded(g + vec2(-1.5, 1.5) / uGrid.z) && loaded(g - vec2(1.5, 1.5) / uGrid.z)
         && min(min(texelFetch(uCls, max(q - ivec2(1, 0), 0), 0).r, texelFetch(uCls, min(q + ivec2(1, 0), sz - 1), 0).r), min(texelFetch(uCls, max(q - ivec2(0, 1), 0), 0).r, texelFetch(uCls, min(q + ivec2(0, 1), sz - 1), 0).r)) > 0.0) discard;
       if (k == 0) k = int(texture(uOuter, w / (2.0 * uRes.y) + 0.5).r * 255.0 + 0.5);
       vec3 c = uPal[k];
