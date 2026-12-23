@@ -17,7 +17,7 @@ const { open, suite } = require('./lib.cjs');
     const r = await run(async (q) => {
       sim.advance(0.6); const heap = G.sites.live.get(`stones:${q.id}`)?.root.position, out = { from: +Math.hypot(P.x - heap.x, P.z - heap.z).toFixed(1), far: label() };
       const d = walk(heap.x, heap.z, 0.6, /Skip a stone/); out.at = Math.hypot(P.x - heap.x, P.z - heap.z); out.label = label(); out.dry = !P.swimming;
-      tap('KeyE'); sim.advance(0.6); const s = peek(); if (!s) return out;
+      tap('KeyE'); sim.advance(0.6); if (!peek()) return out;
       out.hops = [];
       hold(['KeyS'], 0.27); // a little flatter than it starts
       for (let i = 0; i < 8; i++) { sim.input.set('Space', true); sim.advance(0.9 + (i % 4) * 0.05); sim.input.set('Space', false); let n = 0; for (let j = 0; j < 500; j++) { sim.advance(1 / 30, 1 / 30); const v = peek(); n = v.hops; if (v.phase === 'end') break; } out.hops.push(n); for (let j = 0; j < 90 && peek().phase !== 'aim'; j++) sim.advance(1 / 30, 1 / 30); }

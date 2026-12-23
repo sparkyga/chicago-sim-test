@@ -123,7 +123,7 @@ export function bags(g: Game, kit: Kit) {
     let s = into(l, P.x, P.z)[0] > 0 ? -1 : 1, phase: 'walk' | 'aim' | 'swing' | 'fly' | 'them' | 'count' | 'over' = 'walk', turn = 1, you = 0, them = 0, thrown: Bag[] = [], first = true, lead = true, loft = 36 * D, power = 0, mark = -1, swing = 0, wait = 0, acc = 0, rest0 = 0, best = 0, called = false, last = -1, watch = 0, note = '', eyes = true, cur: Bag | null = null, tip = kit.how('bags', ...HOW);
     const me: Walker = { x: P.x, z: P.z, yaw: P.yaw, v: 0, way: [] }, he = here.he;
     kit.room((x, z) => { const [u, w] = into(l, x, z); return max(Math.abs(u) - HALF - 2.4, Math.abs(w) - 1.8); });
-    const lane = () => (s > 0 ? l.a : l.a + PI) - PI / 2, target = () => footing(l, s);
+    const foot = [footing(l, -1), footing(l, 1)], lane = () => (s > 0 ? l.a : l.a + PI) - PI / 2, target = () => foot[s > 0 ? 1 : 0];
     const spot = (mine: boolean): [number, number] => at(l, -s * (HALF + BACK), (mine ? 1 : -1) * SIDE);
     /** Lane frame of the toss to the world. */
     const place = (b: Bag): V3 => { const [x, z] = at(l, s * (b.u + HALF), s * b.w); return [x, target() + b.y, z]; };

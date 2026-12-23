@@ -137,15 +137,21 @@ const toTee = (h) => { const near = new RegExp(`hole ${h.id}$`); walk(...toWorld
 
 // ---------------------------------------------------------------- stones --
 {
-  const mean = {}, odd = [];
+  const mean = {}, odd = [], wide = [];
   for (const p of PILES) {
     await s.put(p.x, p.z, p.a - Math.PI / 2); s.run(0.4);
+    // The offer belongs to the pile, not to the water's edge, where people fish. The cairn shows the way to it.
+    const q = g.sites.live.get(`stones:${p.id}`).root.position, [u, v] = p.cairn, c = Math.cos(p.a), e = Math.sin(p.a), offered = (x, z) => { P.place(x, z, 0); s.frame(); s.frame(); return label() === 'Skip a stone'; };
+    for (let k = 0; k < 16; k++) for (const r of [1.9, 2.6, 3.6]) { const x = q.x + Math.cos(k * 0.393) * r, z = q.z + Math.sin(k * 0.393) * r; if (!W.surface(x, z).water && offered(x, z)) wide.push(`${p.id} from ${r} m`); }
+    if (!offered(q.x + (u - 0.3) * c + v * e, q.z - (u - 0.3) * e + v * c)) wide.push(`${p.id}: not at its cairn`);
+    P.place(p.x, p.z, p.a - Math.PI / 2); s.run(0.4);
     if (label() !== 'Skip a stone') { odd.push(`${p.id}: "${label()}"`); continue; }
     s.tap('KeyE'); s.run(0.2); s.hold('KeyS', 0.27);
     let n = 0;
     for (let k = 0; k < 14; k++) { press(0.88 + (rnd() - 0.5) * 0.08); until(() => peek()?.phase === 'end', 15); n += peek().hops; s.frame(); if (!/skip/.test(g.act.note)) odd.push(`${p.id}: "${g.act.note}"`); until(() => peek()?.phase === 'aim', 5); }
     mean[p.id] = n / 14; s.tap('KeyE'); s.run(0.2); if (traces()) odd.push(`${p.id}: ${traces()}`);
   }
+  t.ok(!wide.length, `stones are offered beside the pile and its cairn and from nowhere else${wide.length ? `: ${wide.slice(0, 4).join('; ')}` : ''}`);
   t.ok(!odd.length && mean.lagoon > mean.rocks && mean.lagoon > 4 && mean.rocks > 1.5, `skips on average: ${Object.entries(mean).map(([k, v]) => `${v.toFixed(1)} at the ${k}`).join(', ')}${odd.slice(0, 3).join('; ')}`);
 }
 
