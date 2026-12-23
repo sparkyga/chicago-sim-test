@@ -128,16 +128,24 @@ const FLOWERS: Record<Season, { kind: keyof typeof KINDS; step: number; size: nu
 };
 /** The show house changes four times a year: bands of colour that follow the path. */
 /** Behind the flowers, where the beds are deep: red-leaved canes and broad leaves, all year. */
-export function backdrop(): THREE.Object3D[] {
+export const BACKDROP = new Ahead(function* () {
   const r = dice(29), tall: Spot[] = [], low: Spot[] = [];
-  for (const b of BEDS.show) for (const [x, z, d, p] of grid(b, 1.2, 0.55, r)) if (p > 2.55 && d > 0.3) (r() < 0.3 ? tall : low).push([x, F + 0.1, z, r() * 6.283, 0.95 + r() * 0.5]);
-  return [plant('cane', fitted('cane', tall), LEAF), plant('aroid', fitted('aroid', low), LEAF)];
-}
-export function display(season: Season): { kind: keyof typeof KINDS; spots: Spot[] } {
+  for (const b of BEDS.show) { for (const [x, z, d, p] of grid(b, 1.2, 0.55, r)) if (p > 2.55 && d > 0.3) (r() < 0.3 ? tall : low).push([x, F + 0.1, z, r() * 6.283, 0.95 + r() * 0.5]); yield; }
+  return { tall: fitted('cane', tall), low: fitted('aroid', low) };
+});
+const show = (season: Season) => new Ahead(function* () {
   const o = FLOWERS[season], r = dice(7), spots: Spot[] = [];
-  BEDS.show.forEach((b, i) => { for (const [x, z, d, p] of grid(b, o.step, o.step * 0.22, r)) { if (d < o.rim || p > 2.5 || hypot(x + 11.7, z + 41.35) < 0.42 || (p > 1.4 && r() < 0.28)) continue; spots.push([x, F + 0.11 + max(0, p - 0.9) * 0.10, z, r() * 6.283, o.size * (0.9 + 0.2 * r()), o.hues[(floor(p / 0.75) + i * 2) % o.hues.length]]); } });
-  return { kind: o.kind, spots: fitted(o.kind, spots) };
-}
+  for (let i = 0; i < BEDS.show.length; i++) {
+    const l: Spot[] = [];
+    for (const [x, z, d, p] of grid(BEDS.show[i], o.step, o.step * 0.22, r)) { if (d < o.rim || p > 2.5 || hypot(x + 11.7, z + 41.35) < 0.42 || (p > 1.4 && r() < 0.28)) continue; l.push([x, F + 0.11 + max(0, p - 0.9) * 0.10, z, r() * 6.283, o.size * (0.9 + 0.2 * r()), o.hues[(floor(p / 0.75) + i * 2) % o.hues.length]]); }
+    yield;
+    spots.push(...fitted(o.kind, l));
+    yield;
+  }
+  return { kind: o.kind, spots };
+});
+/** The show house changes four times a year: bands of colour that follow the path. */
+export const SHOWS: Record<Season, Ahead<{ kind: keyof typeof KINDS; spots: Spot[] }>> = { spring: show('spring'), summer: show('summer'), autumn: show('autumn'), winter: show('winter') };
 
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), Z = new THREE.Vector3(), K = new THREE.Color();
 export function plant(kind: keyof typeof KINDS, spots: Spot[], mat: THREE.Material, cast = false) {

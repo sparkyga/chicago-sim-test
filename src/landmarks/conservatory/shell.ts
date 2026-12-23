@@ -21,7 +21,7 @@ const roofAt = table([[0, 16.9], [4.3, 15.6], [6.9, 14.3], [8.9, 12.9], [10.15, 
 const VAULT: number[][] = [[12.4, 7.6, 9.6, 17.2], [12.9, 6.9, 9.12, 16.4], [14.3, 4.6, 7.12, 14.1], [14.57, 4.1, 6.57, 13.7], [15.8, 2.05, 6.57, 12.1], [17, 0, 6.57, 10.7]];
 const LOBBY: number[][] = [[10.5, 3.9, 17.2, 24.6], [11.05, 3.2, 17.2, 23.9], [12.25, 1.6, 16.6, 22.4], [13.3, 0, 15.75, 21.2]];
 
-export function palmHouse(S: Skin) {
+export function* palmHouse(S: Skin): Generator<void> {
   S.core = [0, 9, Z0];
   const rail = (k0: number) => (i: number) => [0.12, 0.13, 0.15, 0.13, 0.07, 0.07, 0.07, 0.16][i + k0] ?? 0.07, W = 0.11;
   for (const sx of [1, -1]) {
@@ -31,6 +31,7 @@ export function palmHouse(S: Skin) {
       // Beside the lantern the roof runs up to the ridge.
       S.field(RINGS.slice(2).map(([y, , b, l]) => [l, min(l, 16.26), 13.83, 11.4].map((x): V3 => [sx * x, y, Z0 + sz * b])), { dir: [1, 0, 0], w: W, rails: rail(2) });
     }
+    yield;
     // Low glass wall and skirt on the park side, up to the front wing.
     S.field(RINGS.slice(0, 3).map(([y, , b, l], k) => { const v = k < 2 ? 10.3 : 7.75; return [v, max(v, 10.3), 12.6, 14.9, 17.2, l].map((x): V3 => [sx * x, y, Z0 + b]); }), { dir: [1, 0, 0], w: W, rails: rail(0) });
     // The same at the back, outside the houses that lean against it.
@@ -38,11 +39,12 @@ export function palmHouse(S: Skin) {
     S.field(RINGS.slice(0, 3).map(([y, , b, l]) => [e, (e + 19.4) / 2, l].map((x): V3 => [sx * x, y, Z0 - b])), { dir: [1, 0, 0], w: W, rails: rail(0) });
     // Roof between the lantern and the front vault.
     S.field([[9.75, 10.3, 7.6], [11.6, 10.15, 7.6], [12.4, 9.38, 7.6], [12.9, 8.9, 6.9], [14.3, 6.9, 4.6], [14.57, 6.35, 4.1]].map(([y, b, v]) => [11.4, 8.87, max(v, 6.33), v].map((x): V3 => [sx * x, y, Z0 + b])), { dir: [1, 0, 0], w: W, rails: (i) => [0.15, 0.13, 0, 0.07, 0.07, 0.14][i] });
-    frontWing(S, sx);
+    yield;
+    frontWing(S, sx); yield;
   }
   const L = LANTERN, nine = steps(-L.x, L.x, 9), five = steps(-L.z, L.z, 5);
   S.field([[9.75, 10.3], [11.6, 10.15], [12.9, 8.9], [14.3, 6.9], [L.y, L.z]].map(([y, b]) => nine.map((x): V3 => [x, y, Z0 - b])), { dir: [1, 0, 0], w: W, rails: (i) => [0.15, 0.13, 0.07, 0.07, 0.14][i] });
-  frontEnd(S);
+  frontEnd(S); yield;
   // Lantern: walls that stand on the roofs, then a hipped roof of its own.
   const up: [number, number, number][] = [[L.top, L.tx, L.tz], [20.15, 8.15, 2.85], [22, 5.5, 0]];
   for (const s of [1, -1]) {
@@ -51,6 +53,7 @@ export function palmHouse(S: Skin) {
     S.field([five.map((z): V3 => [s * L.x, roofAt(abs(z)), Z0 + z]), five.map((z): V3 => [s * L.tx, L.top, Z0 + (z * L.tz) / L.z])], { dir: [0, 0, 1], w: W, rails: () => 0.14 });
     S.field(up.map(([y, a, b]) => five.map((z): V3 => [s * a, y, Z0 + clamp((z * L.tz) / L.z, -b, b)])), { dir: [0, 0, 1], w: W });
   }
+  yield;
   // Vents along the ridges.
   const D = S.steel;
   D.box(0, 22.16, Z0, 11.4, 0.4, 0.62, WHITE, G.PAINT); D.box(0, 22.4, Z0, 11.6, 0.08, 0.86, WHITE, G.PAINT);
@@ -94,7 +97,7 @@ function divide(S: Skin, z: number, xs: number[], doors: number[], top: number) 
 }
 
 /** The three houses behind: ferns, orchids and the show house. */
-export function backHouses(S: Skin) {
+export function* backHouses(S: Skin): Generator<void> {
   S.core = [0, 9, Z0];
   divide(S, X.back, [-15.9, -14.2, -12.25, -10.15, -8.2, -5.3, -3.7, -1.2, 1.9, 4.95, 7.05, 9.9, 12.6, 15.4], [2, 5, 9], 9.75);
   // Fern house: a plain gable from north to south, hipped at both ends.
@@ -105,6 +108,7 @@ export function backHouses(S: Skin) {
   S.field(ys.map((y) => zs.map((z): V3 => [e(y), y, clamp(z, b(y), a(y))])), { dir: [0, 0, 1], rails: strong }); S.field(ys.map((y) => zs.map((z): V3 => [w(y), y, clamp(z, b(y), a(y))])), { dir: [0, 0, 1], rails: strong });
   for (const f of [a, b]) S.field([8.4, 9.7, 11.6, 13.5].map((y) => xs.map((x): V3 => [clamp(x, w(y), e(y)), y, f(y)])), { dir: [1, 0, 0], glass: (i) => i > 0, rails: (i) => (i === 1 ? 0.12 : 0.07) });
   S.steel.box(6.8, 13.66, -23.9, 0.5, 0.36, 20.6, WHITE, G.PAINT);
+  yield;
   // Orchid house: a low barrel.
   S.core = [-10.65, 8.5, -24];
   const arc: [number, number][] = [[10, 5.25], [10.65, 4.7], [11.6, 3.1], [12.35, 1.2], [12.6, 0]], end = table([[11.6, X.back], [12.6, -8.97]]);
@@ -115,6 +119,7 @@ export function backHouses(S: Skin) {
   S.core = [-10.65, 9, -20];
   S.field([[...arc.map(([, h]) => -h), ...arc.map(([, h]) => h).reverse().slice(1)].map((x): V3 => [-10.65 + x, 10, X.north]), [...arc.map(([y, h]): V3 => [-10.65 - h, y, X.north]), ...arc.map(([y, h]): V3 => [-10.65 + h, y, X.north]).reverse().slice(1)]], { dir: [1, 0, 0], w: 0.07 });
   S.steel.box(-10.65, 12.75, -24, 0.7, 0.3, 28, WHITE, G.PAINT);
+  yield;
   show(S);
 }
 
@@ -142,7 +147,7 @@ function show(S: Skin) {
 const TURN = (10 * PI) / 180, NE = { x: 42.79, z: -37.55 };
 const ne = (x: number, y: number, z: number): V3 => [NE.x + x * cos(TURN) + z * sin(TURN), y, NE.z - x * sin(TURN) + z * cos(TURN)];
 /** Working greenhouses: gutter-connected gables behind whitewashed glass. Closed to visitors. */
-export function nursery(S: Skin, D: Shape) {
+export function* nursery(S: Skin, D: Shape): Generator<void> {
   const house = (at: (x: number, y: number, z: number) => V3, xs: number[], z0: number, z1: number, eave: number, ridge: number, foot: number) => {
     const n = Math.max(2, Math.round(abs(z1 - z0) / 4)), zs = steps(z0, z1, n), xm = (xs[0] + xs[xs.length - 1]) / 2;
     S.core = at(xm, eave - 0.6, (z0 + z1) / 2);
@@ -161,9 +166,11 @@ export function nursery(S: Skin, D: Shape) {
   };
   const id = (x: number, y: number, z: number): V3 => [x, y, z];
   house(id, [-16.4, -6, 2, 9.6], -49.7, -78.3, 7.9, 10.6, 5.6);
+  yield;
   const five = [-18, -11.8, -5.7, 0.6, 6.8, 13];
   house(ne, five, 26, -11.2, 8.85, 10.95, 6.3);
   house(ne, five, -22, -61.4, 10, 11.5, 6.4);
+  yield;
   // At the south end the ridges run the other way.
   house((x, y, z) => ne(z, y, x), [27, 34.8, 42, 50.2], -13, 10.6, 8.1, 10.4, 6);
   // Potting shed between the two big blocks, and the link to the show house.

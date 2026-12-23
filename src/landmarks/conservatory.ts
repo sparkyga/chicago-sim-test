@@ -1,7 +1,7 @@
 import { audio } from '../core/audio';
 import type { Game } from '../game/game';
 import { WEAR } from '../render/people';
-import { AHEAD, house, planting, roomAt } from './conservatory/house';
+import { house, planting, prepare, roomAt } from './conservatory/house';
 import { garden } from './conservatory/garden';
 import { about, type PlantId } from './conservatory/labels';
 import { BENCH, BENCH2, F, FERN, LABELS, POOL, SITE } from './conservatory/plan';
@@ -45,7 +45,7 @@ export function conservatory(g: Game) {
   let here: string | null = null, wet = 0, drip = 0;
   g.each.push((dt) => {
     const X = P.x - SITE.x, Z = P.z - SITE.z;
-    if (Math.hypot(X, Z) < 1100) for (const a of AHEAD) if (!a.work(3)) break;
+    if (Math.hypot(X, Z) < 1100) prepare(season());
     if (!(dt > 0) || Math.abs(X) > 80 || Math.abs(Z) > 80 || !g.input.active) { here = null; return; }
     const [x, z] = local(P.x, P.z);
     here = P.y > 4.8 && P.y < 22 ? roomAt(x, z) : null;

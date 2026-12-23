@@ -47,31 +47,37 @@ export function garden(g: Game, now: () => Date, within: (x: number, z: number) 
   const still = new THREE.Mesh(geometry(D.done()), PROP);
   still.castShadow = still.receiveShadow = true;
   root.add(still);
-  let shown: Bloom | null | undefined;
-  /** Flowers of the season: a sheet of colour over the bed, and real plants along its edge for whoever stands close. */
-  const change = () => {
-    const b = bloomOf(now());
-    if (b === shown) return;
-    shown = b;
-    for (const q of beds) { root.remove(q.o); q.o.dispose(); }
-    if (sheet) { root.remove(sheet); sheet.geometry.dispose(); sheet = null; }
-    beds.length = 0;
-    if (!b) return;
+  let shown: Bloom | null | undefined, work: Generator<void> | null = null;
+  /** Flowers of the season: a sheet of colour over each bed, and plants along its edge for whoever stands close. */
+  function* set(b: Bloom): Generator<void> {
     const H = HUES[b], r = dice(17), tulip = b === 'tulips', top = tulip ? 0.30 : 0.22, p = new Plant();
-    PARTERRE.forEach(([, a, c], i) => {
-      const hue = [H[i % 2 ? 0 : 1], H[2 + (i % 3)]], mx = a.reduce((t, q) => t + q[0], 0) / a.length, mz = a.reduce((t, q) => t + q[1], 0) / a.length;
+    for (let i = 0; i < PARTERRE.length; i++) {
+      const [, a, c] = PARTERRE[i], hue = [H[i % 2 ? 0 : 1], H[2 + (i % 3)]], mx = a.reduce((t, q) => t + q[0], 0) / a.length, mz = a.reduce((t, q) => t + q[1], 0) / a.length;
       const lay = (rings: [number, number][][], h: number, col: number) => { const R = rings.flat(), ix = earcut(R.flat(), rings.length > 1 ? [rings[0].length] : []), id = R.map(([x, z]) => p.v([x - O.x, y(x, z) + h, z - O.z], [0, 1, 0], col, L.CARPET, x, z)); for (let k = 0; k < ix.length; k += 3) { const [i0, i1, i2] = [ix[k], ix[k + 1], ix[k + 2]], [e, f, g] = [R[i0], R[i1], R[i2]], up = (f[1] - e[1]) * (g[0] - e[0]) - (f[0] - e[0]) * (g[1] - e[1]) > 0; p.tri(id[i0], id[up ? i1 : i2], id[up ? i2 : i1]); } };
       const A = fine(a), I = fine(c);
       lay([A, I], top - 0.06, hue[0]); lay([I], top, hue[1]);
       const spots = [A, I].flatMap((R, k) => R.flatMap((q, j) => { const e = R[(j + 1) % R.length], l = hypot(e[0] - q[0], e[1] - q[1]), m = max(1, round(l / (k ? 0.95 : 0.66))); return Array.from({ length: m }, (_, u): [number, number, number, number, number, number] => { const x = q[0] + ((e[0] - q[0]) * u) / m + (r() - 0.5) * 0.12, z = q[1] + ((e[1] - q[1]) * u) / m + (r() - 0.5) * 0.12; return [x - O.x, y(x, z) + 0.06 + k * 0.05, z - O.z, r() * TAU, (tulip ? 1.1 : 0.9) * (0.9 + r() * 0.25), hue[k]]; }); }));
       const edge = plant(tulip ? 'row' : 'mound', spots, LEAF_OUT);
+      edge.visible = false;
       beds.push({ x: mx, z: mz, o: edge });
       root.add(edge);
-    });
+      yield;
+    }
     sheet = new THREE.Mesh(p.done(), LEAF_OUT); sheet.geometry.userData.shared = false; sheet.receiveShadow = true;
     root.add(sheet);
+  }
+  /** A new season starts with bare beds; they fill within a few frames. */
+  const change = () => {
+    const b = bloomOf(now());
+    if (b !== shown) {
+      shown = b;
+      for (const q of beds) { root.remove(q.o); q.o.dispose(); }
+      if (sheet) { root.remove(sheet); sheet.geometry.dispose(); sheet = null; }
+      beds.length = 0;
+      work = b && set(b);
+    }
+    for (const t0 = performance.now(); work && performance.now() - t0 < 3;) if (work.next().done) work = null;
   };
-  change();
   let t = 0;
   return {
     root, solids: B.solids,

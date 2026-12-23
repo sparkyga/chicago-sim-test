@@ -11,7 +11,7 @@ import { GLASS, GROTTO, HOUSE, lightGlass } from './glass';
 import { LEAF, LEAF_SHADE } from './leaf';
 import { F, SITE, X, Z0 } from './plan';
 import { labels } from './labels';
-import { backdrop, display, greenery, KINDS, plant, TREES, UNDERGROWTH } from './planting';
+import { BACKDROP, greenery, KINDS, plant, SHOWS, TREES, UNDERGROWTH } from './planting';
 import type { Season } from './season';
 import { furnish, grotto, solids } from './rooms';
 import { backHouses, masonry, nursery, palmHouse } from './shell';
@@ -24,9 +24,9 @@ const SHADOW = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: fals
 export const SHELL = new Ahead(function* () {
   const N = new Skin([0, 9, 0]), S = new Skin([0, 9, Z0], N), D = new Shape(), I = new Shape(), W = new Shape(), B = new Builder(SITE.x, 0, SITE.z, SITE.a);
   // The milky panes of the working houses come first: they lie behind.
-  nursery(N, D); yield;
-  palmHouse(S); yield;
-  backHouses(S); yield;
+  yield* nursery(N, D); yield;
+  yield* palmHouse(S); yield;
+  yield* backHouses(S); yield;
   masonry(D, S.steel); yield;
   yield* furnish(I);
   yield* grotto(W);
@@ -89,7 +89,7 @@ export function roomAt(x: number, z: number): string | null {
 
 /** Small plants, set out only while someone is near, and drawn room by room. */
 export function planting(g: Game, now: () => Season): Built {
-  const root = framed(new THREE.Group()), G = greenery(), R: Record<string, THREE.Object3D[]> = { ...G, showE: [], showW: [], showBack: backdrop() }, C = Math.cos(SITE.a), S = Math.sin(SITE.a), cam = g.stage.camera.position;
+  const root = framed(new THREE.Group()), G = greenery(), R: Record<string, THREE.Object3D[]> = { ...G, showE: [], showW: [], showBack: [plant('cane', BACKDROP.get().tall, LEAF), plant('aroid', BACKDROP.get().low, LEAF)] }, C = Math.cos(SITE.a), S = Math.sin(SITE.a), cam = g.stage.camera.position;
   for (const l of Object.values(R)) if (l.length) root.add(...l);
   root.add(labels(['fig', 'coconut', 'cycad', 'vanilla'], 'winter'));
   const BOX: [string, number, number, number, number][] = [['palmN', -25, 25, -10, 1], ['palmS', -25, 25, 1, 24], ['fernN', -2, 15.4, -38.4, -24], ['fernS', -2, 15.4, -24, -10], ['orchidN', -15.9, -5.4, -38.4, -24], ['orchidS', -15.9, -5.4, -24, -10], ['showE', -5, 15.6, -49, -38.4], ['showW', -23, -5, -49, -38.4], ['showBack', -23, 15.6, -49, -38.4]];
@@ -108,7 +108,7 @@ export function planting(g: Game, now: () => Season): Built {
     if (s === shown) return;
     shown = s;
     for (const o of [...R.showE, ...R.showW]) { root.remove(o); if (o instanceof THREE.InstancedMesh) o.dispose(); else (o as THREE.Mesh).geometry.dispose(); }
-    const d = display(s);
+    const d = SHOWS[s].get();
     R.showE = [plant(d.kind, d.spots.filter((q) => q[0] >= -5), LEAF)]; R.showW = [labels(['show'], s), plant(d.kind, d.spots.filter((q) => q[0] < -5), LEAF)];
     root.add(...R.showE, ...R.showW);
   };
@@ -125,5 +125,6 @@ export function planting(g: Game, now: () => Season): Built {
     },
   };
 }
-/** Everything that can be made ready on the way. */
-export const AHEAD = [SHELL, TREES, UNDERGROWTH, ...Object.values(KINDS)];
+const AHEAD = [SHELL, TREES, UNDERGROWTH, BACKDROP, ...Object.values(KINDS)];
+/** Make things ready on the way there, a few milliseconds per frame. */
+export function prepare(season: Season) { for (const a of AHEAD) if (!a.work(3)) return; SHOWS[season].work(3); }
