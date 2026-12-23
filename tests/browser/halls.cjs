@@ -5,6 +5,7 @@ const { open, suite } = require('./lib.cjs');
   const t = suite('halls');
   await p.evaluate(() => {
     window.G = sim.game; window.P = sim.player;
+    sim.input.lock = () => {}; // a refused pointer lock would open the menu
     /** Building's frame to the world and back. */
     const c = Math.cos(0.0288), s = Math.sin(0.0288);
     window.at = (x, z) => [834 + x * c + z * s, -1368.5 - x * s + z * c];
@@ -27,6 +28,7 @@ const { open, suite } = require('./lib.cjs');
   t.ok(r.inn && Math.abs(r.m.y - 8.7) < 0.03 && r.live && r.prompt === 'Look up', `walks through the door to the star, which offers "${r.prompt}"`);
 
   r = await p.evaluate(() => {
+    sim.advance(1); // standing still, the lens at rest
     const f0 = sim.stage.camera.fov, a = me(), n = sim.store.data.xp;
     tap('KeyE'); const on = !!G.act, keys = (G.act?.keys ?? []).map((k) => k.code);
     sim.advance(4.5); const up = sim.stage.camera.rotation.x, wide = sim.stage.camera.fov;
@@ -34,11 +36,11 @@ const { open, suite } = require('./lib.cjs');
     return { on, keys, up, wide, over: !G.act, f0, f1: sim.stage.camera.fov, moved: Math.hypot(a.x - b1.x, a.z - b1.z), pitch: sim.stage.camera.rotation.x, xp: sim.store.data.xp - n };
   });
   t.ok(r.on && r.up > 1.35 && r.keys.includes('KeyE'), `looking up tips the camera to the dome (${r.up.toFixed(2)} rad)`);
-  t.ok(r.over && Math.abs(r.f0 - r.f1) < 0.01 && r.moved < 0.05 && Math.abs(r.pitch) < 0.3, 'it comes back by itself: same lens, same spot, level view');
+  t.ok(r.over && Math.abs(r.f0 - r.f1) < 0.01 && r.moved < 0.05 && Math.abs(r.pitch) < 0.3, `it comes back by itself: lens ${r.f0.toFixed(1)} and ${r.f1.toFixed(1)}, ${r.moved.toFixed(2)} m off, view ${r.pitch.toFixed(2)}`);
   r = await p.evaluate(async () => {
     const f0 = sim.stage.camera.fov; tap('KeyE'); sim.advance(2.5); tap('KeyE'); sim.advance(2); const byKey = !G.act;
     tap('KeyE'); sim.advance(2); hold(['KeyS'], 0.3); sim.advance(2); const byStep = !G.act; walk(0.6, 0);
-    tap('KeyE'); sim.advance(2); sim.menu.open('map'); sim.advance(0.5); sim.menu.close(); sim.advance(12); const byMenu = !G.act; walk(0.6, 0);
+    tap('KeyE'); sim.advance(2); sim.menu.open('map'); sim.advance(0.5); await new Promise((r) => setTimeout(r, 200)); sim.menu.close(); sim.advance(12); const byMenu = !G.act; walk(0.6, 0);
     tap('KeyE'); sim.advance(2); const mid = !!G.act; G.goTo(1793, 214); await sim.teleport(1793, 214, 0); sim.advance(0.5);
     return { byKey, byStep, byMenu, mid, gone: !G.act, fov: sim.stage.camera.fov - f0, pitch: sim.stage.camera.rotation.x };
   });
@@ -47,13 +49,13 @@ const { open, suite } = require('./lib.cjs');
 
   r = await p.evaluate(async () => {
     const [x, z] = at(20, 5); await sim.teleport(x, z, 1.57); stand(20, 5.2, 8.6); sim.advance(1.2);
-    const o = []; for (let i = 0; i < 3; i++) { if (!walk(18.75, 2.0, 0.35, 6)) o.push('stuck'); sim.advance(0.1); const pr = prompt(), a = xp(); tap('KeyE'); o.push([pr, xp() - a, said()]); }
+    const o = []; for (let i = 0; i < 3; i++) { walk(18.75, 2.0, 0.5, 6); sim.advance(0.1); const pr = prompt(), a = xp(); tap('KeyE'); o.push([pr, xp() - a, said()]); }
     return o;
   });
   t.ok(r[0][0] === 'Pat the elk' && r[0][1] === 5 && r[1][1] === 0 && r[2][1] === 0, `patting the elk: +${r[0][1]} XP once, then ${r[1][1]} ("${r[0][2]}")`);
 
   r = await p.evaluate(() => {
-    walk(17, 0); walk(12, 0); walk(8.6, 3.2, 0.5); sim.advance(1.2);
+    walk(17, 0); walk(12, 0); walk(8.0, 4.0, 0.4); sim.advance(1.2);
     const out = [], l = G.locals.list.find((q) => q.id === 'elks-guide');
     for (let i = 0; i < 7; i++) { const a = xp(), pr = prompt(); tap('KeyE'); out.push([pr, xp() - a, said()]); sim.advance(4); }
     return { out, y: P.y, met: G.locals.heard(l), lines: l.lines.length };

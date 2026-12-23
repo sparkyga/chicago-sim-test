@@ -27,7 +27,7 @@ const house = (name: string, light: { value: THREE.Vector4 }) => lambert({
     vec3 c = pow(vCol.rgb, vec3(2.2));
     rm = uUnder; gDry = 1.0;
     if (k == 12) glow = c * 1.5;
-    else if (k == 9 || k == 10) { float f = pow(1.0 - abs(dot(n, V)), 4.0); glow = skyAt(reflect(-V, n)) * (0.03 + 0.4 * f); }
+    else if (k == 9 || k == 10) { float f = pow(max(0.0, 1.0 - abs(dot(n, V))), 4.0); glow = skyAt(reflect(-V, n)) * (0.03 + 0.4 * f); }
     else if (k == ${G.PAINT}) { rm = vec4(uUnder.rgb * 0.85, 0.94); c *= 0.96 + 0.05 * vnoise(vOP.xz * 2.0 + vOP.y); }
     else if (k == ${G.SOIL}) { float b = vnoise(vOP.xz * vec2(23.0, 31.0)) * 0.6 + vnoise(vOP.zx * 47.0) * 0.4, a = vnoise(vOP.xz * 1.7); c *= 0.62 + 0.5 * a + near * 0.75 * (b - 0.45); c = mix(c, vec3(0.045, 0.10, 0.025) * (0.7 + 0.8 * vnoise(vOP.xz * 5.0)), smoothstep(0.52, 0.72, vnoise(vOP.xz * 0.9 + 3.0)) * 0.8); }
     else if (k == ${G.FLAGS}) { vec2 q = vOP.xz * 1.15 + 0.35 * vec2(vnoise(vOP.xz * 0.9), vnoise(vOP.xz * 0.9 + 7.0)), i = floor(q), f = fract(q); float d1 = 9.0, d2 = 9.0; vec2 id = i; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(x, y), o = 0.2 + 0.6 * vec2(h21(i + g), h21(i + g + 31.0)); float d = length(g + o - f); if (d < d1) { d2 = d1; d1 = d; id = i + g; } else d2 = min(d2, d); } c *= 0.78 + 0.34 * h21(id) + near * 0.1 * vnoise(vOP.xz * 23.0); c = mix(vec3(0.05, 0.085, 0.03), c, smoothstep(0.03, 0.07 + px * 1.5, d2 - d1)); }
@@ -48,9 +48,11 @@ export const GROTTO = house('glasshouse', SHADE);
 /** Panes. The thin glazing bars, and the frames where cells meet, are drawn here. `pane` holds metres along and up and how
  *  milky it is, `edge` the distances to the four sides of the cell. */
 export const GLASS = lambert({
-  name: 'glasshouse-pane', vHead: 'attribute vec3 pane;\nattribute vec4 edge;\nvarying vec3 vG;\nvarying vec4 vE;', vBegin: 'vG = pane;\nvE = edge;', fHead: 'varying vec3 vG;\nvarying vec4 vE;',
+  name: 'glasshouse-pane', uniforms: { uUnder: UNDER }, vHead: 'attribute vec3 pane;\nattribute vec4 edge;\nvarying vec3 vG;\nvarying vec4 vE;', vBegin: 'vG = pane;\nvE = edge;', fHead: 'varying vec3 vG;\nvarying vec4 vE;\nuniform vec4 uUnder;',
   color: `vec2 g = vG.xy;
-    float px = max(max(fwidth(g.x), fwidth(g.y)), 1e-4), far = smoothstep(0.12, 0.5, px), f = pow(1.0 - abs(dot(n, V)), 3.0);
+    // Not the light of the room boxes: the panes lie in their very sides.
+    rm = vec4(uUnder.rgb * 0.85, 0.94);
+    float px = max(max(fwidth(g.x), fwidth(g.y)), 1e-4), far = smoothstep(0.12, 0.5, px), f = pow(max(0.0, 1.0 - abs(dot(n, V))), 3.0);
     float bar = max(1.0 - smoothstep(0.017, 0.017 + px, abs(fract(g.x / 0.61 + 0.5) - 0.5) * 0.61), (1.0 - smoothstep(0.008, 0.008 + px, abs(fract(g.y / 1.4 + 0.5) - 0.5) * 1.4)) * 0.6);
     vec2 e = min(vE.xz, vE.yw);
     float frame = 1.0 - smoothstep(0.038, 0.038 + px, min(e.x, e.y));

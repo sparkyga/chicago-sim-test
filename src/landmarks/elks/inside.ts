@@ -3,7 +3,7 @@ import type { Room } from '../../render/rooms';
 import { U } from '../../render/materials';
 import { Shape } from '../../world/build/shape';
 import { Ahead, kept } from '../halls/ahead';
-import { archWall, bar, column, innerFace, lathe, niche, plate, TAU, type Order } from '../halls/form';
+import { archWall, bar, column, face3, innerFace, lathe, niche, plate, TAU, type Order } from '../halls/form';
 import { HALL, R, WAY, Y } from './plan';
 import { H } from './stone';
 import { virtue, type Virtue } from './statues';
@@ -22,7 +22,7 @@ export const BENCH_R = 10.92;
 export const ROTUNDA = new Ahead(function* () {
   const S = new Shape();
   // Floor: one disc, inlaid by the material, and the way in.
-  lathe(S, [[11.6, Y.floor], [4, Y.floor], [0.01, Y.floor]], CREAM, H.FLOOR, { n: 72 });
+  lathe(S, [[11.95, Y.floor], [4, Y.floor], [0.01, Y.floor]], CREAM, H.FLOOR, { n: 72 });
   passage(S); yield;
   for (let i = 0; i < 12; i++) { bay(S, BAYS[i], i * BAY); yield; }
   for (let i = 0; i < 12; i++) { const t = (i + 0.5) * BAY, x = cos(t), z = sin(t); column(S, x * 10.45, z * 10.45, Y.floor, 15.9, 0.42, LOW, t); S.at(x * 10.6, 0, z * 10.6, -t); S.box(0, 18.2, 0, 1.0, 0.8, 1.0, PALE, H.POLISH, 'b'); S.at(0, 0, 0); column(S, x * 10.6, z * 10.6, 18.6, 26.2, 0.36, HIGH, t); if (i % 3 === 2) yield; }
@@ -75,6 +75,8 @@ function bay(S: Shape, kind: (typeof BAYS)[number], t: number) {
     const a = 1.32, foot = 10.05, sp = 13.15;
     archWall(S, f, -HALF, HALF, y0, y1, { a, y0: foot, spring: sp, deep: 0.12, trim, side: GOLD, sideCode: H.GOLD }, CREAM, H.MARBLE);
     niche(S, f, a, foot, sp, 0.12, NICHE, H.MATTE, NICHE, H.MATTE);
+    const rim = [f(-a, foot, 0.02), ...Array.from({ length: 13 }, (_, k) => f(-cos((k / 12) * PI) * a, foot, -0.1 - sin((k / 12) * PI) * a * 0.86)), f(a, foot, 0.02)];
+    for (let i = 1; i < rim.length; i++) face3(S, f(0, foot, 0.02), rim[i], rim[i - 1], PALE, H.POLISH);
     // Gilded ribs in the half dome, a sill, and a tablet under it.
     for (let i = 1; i < 6; i++) { const e = (i / 6) * PI; let p = f(-cos(e) * a * 0.985, sp, -0.12 - sin(e) * a * 0.86 * 0.985); for (let k = 1; k <= 5; k++) { const v = (k / 5) * (PI / 2) * 0.97, q = f(-cos(e) * a * cos(v) * 0.985, sp + sin(v) * a * 0.985, -0.12 - sin(e) * a * 0.86 * cos(v) * 0.985); S.beam(p, q, 0.045, GOLD, H.GOLD); p = q; } }
     bar(S, f, -a - 0.36, a + 0.36, foot - 0.2, foot, 0, 0.2, PALE, H.POLISH, 3);

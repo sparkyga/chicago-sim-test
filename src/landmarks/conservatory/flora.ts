@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { geometry } from '../../render/models';
 import { Shape } from '../../world/build/shape';
-import { blend, dice, lathe, mix, TAU, vert, type V3 } from '../halls/form';
+import { blend, dice, face3, lathe, mix, TAU, vert, type V3 } from '../halls/form';
 import { L } from './leaf';
 
 const { sin, cos, PI, max, min, pow, hypot } = Math;
@@ -13,6 +13,8 @@ export class Plant {
   v(p: number[], n: number[], h: number, m: number, a = 0, b = 0) { const l = hypot(n[0], n[1], n[2]) || 1; this.pad(); this.uv.push(a, b); return vert(this.S, p, n[0] / l, n[1] / l, n[2] / l, h, m); }
   tri(a: number, b: number, c: number) { this.S.idx.push(a, b, c); }
   private pad() { while (this.uv.length < this.S.v * 2) this.uv.push(0, 0); }
+  /** Move every point made since `from`. */
+  bend(from: number, f: (p: [number, number, number]) => [number, number, number]) { const P = this.S.pos.a; for (let i = from * 3; i < this.S.v * 3; i += 3) { const q = f([P[i], P[i + 1], P[i + 2]]); P[i] = q[0]; P[i + 1] = q[1]; P[i + 2] = q[2]; } }
   /** Finished geometry, kept for the visit. */
   done() { this.pad(); const g = geometry(this.S.done()); g.setAttribute('leaf', new THREE.Float32BufferAttribute(this.uv, 2)); g.userData.shared = true; g.computeBoundingSphere(); return g; }
   /** Plain solid parts made with the Shape's own calls. */
@@ -113,7 +115,7 @@ export function cycad(p: Plant, seed = 5, n = 17) {
 }
 
 // ---- small plants, one mesh each, set many times ----
-export const fernClump = (p: Plant, n = 8) => { const r = dice(3); for (let i = 0; i < n; i++) p.frond([0, 0.03, 0], i * 2.4 + r() * 0.3, mix(1.25, 0.45, i / n), 0.78 + r() * 0.3, 0.85, 0.135, 2, [0x5f9c46, 0x4b8a3e, 0x79ae55][i % 3], L.FEATHER, { cuts: 15, fold: 0.15, base: 0.35, round: 0.6 }); };
+export const fernClump = (p: Plant, n = 7) => { const r = dice(3); for (let i = 0; i < n; i++) p.frond([0, 0.03, 0], i * 2.4 + r() * 0.3, mix(1.25, 0.45, i / n), 0.78 + r() * 0.3, 0.85, 0.135, 2, [0x5f9c46, 0x4b8a3e, 0x79ae55][i % 3], L.FEATHER, { cuts: 15, fold: 0.15, base: 0.35, round: 0.6 }); };
 /** Big heart-shaped leaves on stalks. */
 export const aroid = (p: Plant) => { const r = dice(17); for (let i = 0; i < 8; i++) { const a = i * 2.4 + r() * 0.4, h = 0.40 + r() * 0.65, d = 0.22 + (i / 8) * 0.5, e: V3 = [cos(a) * d, h, sin(a) * d]; p.strip([cos(a) * 0.04, 0, sin(a) * 0.04], e, 0.012, 0x6b9048, 0.12); p.card([e[0] + cos(a) * 0.17, e[1] - 0.07, e[2] + sin(a) * 0.17], [cos(a) * 0.55, 0.8, sin(a) * 0.55], [cos(a), -0.55, sin(a)], 0.19 + r() * 0.07, [0x3f7f42, 0x4f9048, 0x34703c][i % 3], L.HEART, 1.15); } };
 /** Cane with a tuft of strap leaves; the leaf colour is the plant's own. */
@@ -144,14 +146,18 @@ export const basket = (p: Plant) => {
 /** Rough boulder with flat faces, about 1 m across at scale 1. */
 export const boulder = (S: Shape, seed = 4, code = 0) => {
   const r = dice(seed), t = (1 + Math.sqrt(5)) / 2, V: V3[] = ([[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]] as V3[]).map(([x, y, z]) => { const k = (0.36 + r() * 0.2) / 1.9; return [x * k * 1.15, y * k * 0.9, z * k]; });
-  for (const [a, b, c] of [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]]) S.quad(V[a], V[b], V[c], V[c], [0x8d887c, 0x9b9587, 0x7e796e][(a + b + c) % 3], code);
+  for (const [a, b, c] of [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]]) face3(S, V[a], V[b], V[c], [0x8d887c, 0x9b9587, 0x7e796e][(a + b + c) % 3], code);
 };
 
 /** Flowers for the show house and the garden. Every one takes its colour from where it is set. */
-export const tulips = (p: Plant) => { const r = dice(61); for (let i = 0; i < 5; i++) { const a = i * 2.4, d = i ? 0.11 + 0.07 * r() : 0, x = cos(a) * d, z = sin(a) * d, h = 0.32 + r() * 0.1; p.blade([x, 0, z], [x, h, z], 0.007, 0x6f9a4e); for (let k = 0; k < 1; k++) p.frond([x, 0, z], a + 0.8, 1.1, 0.3, 0.3, 0.034, 1, 0x5d8f5a, L.BLADE, { cuts: 0, fold: -0.5, base: 0.7 }); cup(p, x, h, z, 0.042, 0.088, a); } };
-function cup(p: Plant, x: number, y: number, z: number, R: number, H: number, t: number) { for (let j = 0; j < 4; j++) { const a = t + (j / 4) * TAU, b = a + TAU / 4, m = (a + b) / 2, A = p.v([x, y, z], [cos(m), -0.4, sin(m)], 0xffffff, L.PETAL, 0, 0), B = p.v([x + cos(a) * R, y + H * 0.4, z + sin(a) * R], [cos(a), 0.1, sin(a)], 0xffffff, L.PETAL, 0.3, 0.4), C = p.v([x + cos(b) * R, y + H * 0.4, z + sin(b) * R], [cos(b), 0.1, sin(b)], 0xffffff, L.PETAL, 0.7, 0.4), D = p.v([x + cos(m) * R * 0.75, y + H, z + sin(m) * R * 0.75], [cos(m), 0.4, sin(m)], 0xffffff, L.PETAL, 0.5, 1); p.tri(A, B, C); p.tri(B, D, C); } }
+export const tulips = (p: Plant) => { const r = dice(61); for (let i = 0; i < 4; i++) { const a = i * 2.4, d = i ? 0.11 + 0.07 * r() : 0, x = cos(a) * d, z = sin(a) * d, h = 0.32 + r() * 0.1; p.blade([x, 0, z], [x, h, z], 0.007, 0x6f9a4e); if (i < 3) p.frond([x, 0, z], a + 0.8, 1.1, 0.3, 0.3, 0.036, 1, 0x5d8f5a, L.BLADE, { cuts: 0, fold: -0.5, base: 0.7 }); cup(p, x, h, z, 0.044, 0.088, a); } };
+function cup(p: Plant, x: number, y: number, z: number, R: number, H: number, t: number) { for (let j = 0; j < 3; j++) { const a = t + (j / 3) * TAU, b = a + TAU / 3, m = (a + b) / 2, A = p.v([x, y, z], [cos(m), -0.4, sin(m)], 0xffffff, L.PETAL, 0, 0), B = p.v([x + cos(a) * R, y + H * 0.4, z + sin(a) * R], [cos(a), 0.1, sin(a)], 0xffffff, L.PETAL, 0.3, 0.4), C = p.v([x + cos(b) * R, y + H * 0.4, z + sin(b) * R], [cos(b), 0.1, sin(b)], 0xffffff, L.PETAL, 0.7, 0.4), D = p.v([x + cos(m) * R * 0.75, y + H, z + sin(m) * R * 0.75], [cos(m), 0.4, sin(m)], 0xffffff, L.PETAL, 0.5, 1); p.tri(A, B, C); p.tri(B, D, C); } }
 /** Rounded cushion of leaves and flowers, 1 m across at scale 1. */
-export const cushion = (p: Plant, h = 0.30, leaf = 0x3f7038) => { const N = 8, R = 2, ring: number[][] = []; for (let i = 0; i <= R; i++) { const f = (i / R) * (PI / 2) * 0.96, r = cos(f) * 0.5, y = sin(f) * h; ring.push(Array.from({ length: N }, (_, j) => { const a = (j / N) * TAU + i * 0.3, k = 1 + 0.07 * sin(j * 2.1 + i); return p.v([cos(a) * r * k, y - 0.03, sin(a) * r * k], [cos(a) * r * 2, y * 1.6 + 0.15, sin(a) * r * 2], leaf, L.CUSHION, cos(a) * (0.62 - y * 0.3 - i * 0.18), sin(a) * (0.62 - y * 0.3 - i * 0.18)); })); } for (let i = 1; i <= R; i++) for (let j = 0; j < N; j++) { const k = (j + 1) % N; p.tri(ring[i - 1][j], ring[i][j], ring[i][k]); p.tri(ring[i - 1][j], ring[i][k], ring[i - 1][k]); } };
+export const cushion = (p: Plant, h = 0.30, leaf = 0x3f7038, N = 8) => { const R = 2, ring: number[][] = []; for (let i = 0; i <= R; i++) { const f = (i / R) * (PI / 2) * 0.96, r = cos(f) * 0.5, y = sin(f) * h; ring.push(Array.from({ length: N }, (_, j) => { const a = (j / N) * TAU + i * 0.3, k = 1 + 0.07 * sin(j * 2.1 + i); return p.v([cos(a) * r * k, y - 0.03, sin(a) * r * k], [cos(a) * r * 2, y * 1.6 + 0.15, sin(a) * r * 2], leaf, L.CUSHION, cos(a) * (0.62 - y * 0.3 - i * 0.18), sin(a) * (0.62 - y * 0.3 - i * 0.18)); })); } for (let i = 1; i <= R; i++) for (let j = 0; j < N; j++) { const k = (j + 1) % N; p.tri(ring[i - 1][j], ring[i][j], ring[i][k]); p.tri(ring[i - 1][j], ring[i][k], ring[i - 1][k]); } };
+/** The same with fewer sides, for the beds in the park. */
+export const mound = (p: Plant) => cushion(p, 0.30, 0x3f7038, 6);
+/** A clump of tulips in the park: three upright cards, the flowers cut out by the shader. */
+export const row = (p: Plant) => { for (let k = 0; k < 3; k++) { const a = k * 1.047 + 0.3, c = cos(a), s = sin(a), o = [-0.03, 0.04, 0.0][k], n = [-s * 0.5, 0.8, c * 0.5], q = [[-0.33, 0, 0, 0], [0.33, 0, 3, 0], [0.33, 0.44, 3, 1], [-0.33, 0.44, 0, 1]].map(([e, y, u, w]) => p.v([c * e - s * o, y - 0.02, s * e + c * o], n, 0x5d8f5a, L.ROW, u + k * 3, w)); p.tri(q[0], q[1], q[2]); p.tri(q[0], q[2], q[3]); } };
 /** Chrysanthemum: a dome of full round heads. */
 export const mum = (p: Plant) => { cushion(p, 0.36, 0x4a7040); const n = 14; for (let i = 0; i < n; i++) { const k = (i + 0.5) / n, f = Math.acos(1 - k * 0.92), a = i * 2.4, d: V3 = [sin(f) * cos(a), cos(f), sin(f) * sin(a)]; p.card([d[0] * 0.49, d[1] * 0.385 + 0.015, d[2] * 0.49], d, [cos(a), 0.2, sin(a)], 0.11, 0xffffff, L.HEAD); } };
 /** Poinsettia in a foil pot. */

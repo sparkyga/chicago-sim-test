@@ -17,6 +17,7 @@ export const L = {
   /** Plain green or brown part. */ PLAIN: 10,
   /** Round flower head seen from above, many petals. */ HEAD: 11,
   /** Sheet of small flowers in the colour of its corners; coordinates in metres. */ CARPET: 12,
+  /** Upright card with a tulip per unit along, 0 to 1 up. */ ROW: 13,
 } as const;
 
 const leaf = (light: { value: THREE.Vector4 } | null) => lambert({
@@ -46,7 +47,7 @@ const leaf = (light: { value: THREE.Vector4 } | null) => lambert({
       if (q.y > 0.45 && abs(f - 0.5) * 2.0 > e && thin > 0.4) discard;
       c *= 0.72 + 0.32 * abs(f - 0.5) * 2.0 + 0.12 * q.y;
     } else if (k == 3) { c *= 0.80 + 0.22 * y - 0.12 * thin * step(0.86, fract(q.x + y * 0.8)); c = mix(c, c * 1.45 + 0.02, 1.0 - smoothstep(0.04, 0.08 + W.y, y)); }
-    else if (k == 4) { float w = (0.36 + 0.60 * smoothstep(-0.9, 0.75, q.x)) * sqrt(max(0.0, 1.0 - q.x * q.x * q.x * q.x)) * (1.0 - 0.18 * exp(-pow((q.x + 0.25) * 3.5, 2.0))); if (y > w) discard; c *= 0.82 + 0.2 * vnoise(q * 3.0 + vL.z * 30.0); c = mix(c, c * 1.5 + 0.03, 1.0 - smoothstep(0.03, 0.07 + W.y, min(y, abs(fract((q.x - y * 0.6) * 2.6) - 0.5) * 0.34 + 0.02))); }
+    else if (k == 4) { float w = (0.36 + 0.60 * smoothstep(-0.9, 0.75, q.x)) * sqrt(max(0.0, 1.0 - q.x * q.x * q.x * q.x)) * (1.0 - 0.18 * exp(-12.25 * (q.x + 0.25) * (q.x + 0.25))); if (y > w) discard; c *= 0.82 + 0.2 * vnoise(q * 3.0 + vL.z * 30.0); c = mix(c, c * 1.5 + 0.03, 1.0 - smoothstep(0.03, 0.07 + W.y, min(y, abs(fract((q.x - y * 0.6) * 2.6) - 0.5) * 0.34 + 0.02))); }
     else if (k == 5) { // three narrow sepals behind two broad petals and a small dark lip
       float r = length(q), a = atan(q.x, q.y), s = 0.92 * pow(max(0.0, cos(1.5 * a) * cos(1.5 * a)), 0.55), p = 0.96 * pow(max(0.0, abs(sin(a))), 0.8) * step(-0.35, q.y + 0.25);
       if (r > max(s, p)) discard;
@@ -60,6 +61,11 @@ const leaf = (light: { value: THREE.Vector4 } | null) => lambert({
       for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = mi + vec2(x, y); float d = length(g + 0.22 + 0.56 * vec2(h21(g), h21(g + 17.0)) - m); if (d < d1) { d1 = d; id = h21(g + 5.0); } }
       for (int l = 0; l < 2; l++) { vec2 g = (l == 0 ? q : mat2(0.80, 0.60, -0.60, 0.80) * q + 3.7) / 0.10, i = floor(g); float r = length(g - i - 0.28 - 0.44 * vec2(h21(i + float(l) * 7.0), h21(i + 9.0))), p = 0.31 + 0.13 * h21(i + 3.0), e = 1.0 - smoothstep(p, p + px * 9.0, r); if (e > on) { on = e; sh = 0.66 + 0.40 * h21(i + 5.0) + 0.45 * min(r * 1.6, 0.6); } }
       c = mix(vec3(0.055, 0.140, 0.038) * (0.7 + 0.5 * vnoise(q * 30.0)), c * 1.25 * mix(1.0, sh, fine), mix(0.80, on, fine)) * mix(1.12, 0.58, smoothstep(0.12, 0.74, d1)) * (0.88 + 0.24 * id);
+    } else if (k == 13) { // tulips: a cup on a stem over two long leaves
+      float i = floor(q.x), h = h21(vec2(i, vL.z * 57.0)), u = fract(q.x) - 0.5 + 0.12 * (h - 0.5), t = q.y / (0.82 + 0.18 * h), e = (t - 0.80) / 0.205, cw = 0.34 * sqrt(max(0.0, 1.0 - e * e)) * step(t, 0.96 + 0.04 * cos(u * 30.0));
+      bool cup = abs(u) < cw, green = t < 0.7 && (abs(u) < 0.035 + 0.5 * px || abs(abs(u) - 0.30 * t) < 0.11 * (1.0 - smoothstep(0.1, 0.68, t)));
+      if (!cup && !green) discard;
+      c = cup ? tint * (0.62 + 0.55 * (t - 0.6) * 2.4) * (0.88 + 0.12 * step(0.0, sin(u * 42.0))) : c * (0.5 + 0.7 * t);
     } else if (k == 6) { // many flower heads over green
       float full = 0.80;
       vec2 g = q / 0.085, i = floor(g), f = fract(g) - 0.5, o = (vec2(h21(i), h21(i + 9.0)) - 0.5) * 0.35;
