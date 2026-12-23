@@ -80,7 +80,7 @@ const { open, suite } = require('./lib.cjs');
   t.ok(Math.abs(r.top - 40.1) < 0.15 && r.side.y > 36.5 && Math.abs(r.ledge - 16.9) < 0.05 && Math.abs(r.roof - 17) < 0.05, `stands on the skylight ring (${r.top.toFixed(1)}), the dome (${r.side.y.toFixed(1)}), the colonnade (${r.ledge.toFixed(1)}) and the wing (${r.roof.toFixed(1)})`);
   r = await p.evaluate(() => { // a jetpack in the round room
     const was = xp(); sim.store.data.xp = 1e6; stand(0, 0, 8.7); tap('Digit2'); sim.advance(0.2); const on = sim.garage.riding, no = said();
-    hold(['Space', 'ShiftLeft'], 9); const y = me().y; hold(['KeyW', 'Space'], 4); const m = me(); hold(['ControlLeft'], 9); const d = me().y; tap('KeyE'); sim.advance(0.5); const off = !sim.garage.riding; sim.store.data.xp = was;
+    hold(['Space', 'ShiftLeft'], 9); const y = me().y; hold(['KeyW', 'Space'], 4); const m = me(); hold(['KeyC'], 9); const d = me().y; tap('KeyE'); sim.advance(0.5); const off = !sim.garage.riding; sim.store.data.xp = was;
     return { on, no, y, r: Math.hypot(m.x, m.z), up: m.y, d, off };
   });
   t.ok(r.on && r.y > 20 && r.y < 38.6 && r.r < 11.4 && r.up < 38.6 && r.d < 9.5 && r.off, `the dome holds from below: up to ${r.y.toFixed(1)} m, down to ${r.d.toFixed(1)} m ${r.no}`);
