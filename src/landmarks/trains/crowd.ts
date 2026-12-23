@@ -99,10 +99,10 @@ export class Crowd {
   }
 
   // ------------------------------------------------------- at the station --
-  /** How many wait on one platform. */
-  private get crowd() { const l = this.g.settings.life; return l === 0 ? 0 : (this.share < 0.5 ? 1 : this.share > 1 ? 4 : 3) + (l > 1 ? 1 : 0); }
+  /** How many wait on one platform: some for every line that stops at it. */
+  private crowd(st: Station, i: number) { const l = this.g.settings.life, p = st.plan.plats[i], lines = (p.lo !== undefined ? 1 : 0) + (p.hi !== undefined ? 1 : 0); return l === 0 ? 0 : this.share < 0.5 ? lines : lines * (this.share > 1 ? 3 : 2) + (l > 1 ? 2 : 1); }
 
-  private fill(st: Station) { st.plan.plats.forEach((_, i) => { for (let k = 0; k < this.crowd; k++) { const w = this.waiter(st, i), p = w.path.pop()!; w.path = []; [w.x, w.y, w.z] = p; this.settle(st, w); } }); }
+  private fill(st: Station) { st.plan.plats.forEach((_, i) => { for (let k = 0; k < this.crowd(st, i); k++) { const w = this.waiter(st, i), p = w.path.pop()!; w.path = []; [w.x, w.y, w.z] = p; this.settle(st, w); } }); }
 
   /** Somebody new outside the station, on the way to a place on platform `i`. */
   private waiter(st: Station, i: number): Walker {
@@ -198,9 +198,9 @@ export class Crowd {
     }
     // New people come up the stairs now and then, unless the player would see them appear.
     if ((this.more -= dt) <= 0) {
-      this.more = 9 / this.share;
+      this.more = 6 / this.share;
       const i = Math.floor(Math.random() * st.plan.plats.length), [x, z] = st.world(...st.plan.door);
-      if (Math.hypot(x - cam.x, z - cam.z) > 16 && W.length < 24 && W.filter((w) => w.plat === i && (w.state === 'wait' || w.state === 'walk')).length < this.crowd) this.waiter(st, i);
+      if (Math.hypot(x - cam.x, z - cam.z) > 16 && W.length < 24 && W.filter((w) => w.plat === i && (w.state === 'wait' || w.state === 'walk')).length < this.crowd(st, i)) this.waiter(st, i);
     }
   }
 

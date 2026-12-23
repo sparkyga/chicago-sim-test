@@ -203,7 +203,7 @@ export class Ride {
   /** Runs every frame after the trains have moved: carry the player along, or look for a door. */
   update(dt: number) {
     const t = this.trip, { g } = this, P = g.player;
-    if (!t) { if (dt > 0) this.look(dt); return; }
+    if (!t) { this.look(dt); return; }
     const s = Fleet.carAt(t.tr, t.car);
     t.tr.line.car(s, Q);
     let d = (Q.a - t.a) % (Math.PI * 2);

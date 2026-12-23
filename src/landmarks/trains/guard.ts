@@ -21,7 +21,7 @@ export class Guard {
 
   /** `mine` is the train the player rides, or null. */
   update(dt: number, mine: Train | null) {
-    if (!(dt > 0)) return;
+    if (!(dt > 0)) { if (!mine) this.climb(); return; }
     this.quiet = Math.max(0, this.quiet - dt);
     const { g, fleet } = this, P = g.player, G = g.garage, v = G.current, riding = !!mine;
     for (const tr of fleet.list) {
