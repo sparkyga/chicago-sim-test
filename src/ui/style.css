@@ -397,7 +397,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 /* Very wide and very low: a phone on its side. */
 @media (orientation: landscape) and (max-height: 480px) {
   .is-touch .topkeys { right: calc(var(--edge) + 150px + env(safe-area-inset-right)); top: calc(var(--edge) + env(safe-area-inset-top)); }
-  .is-touch .br { top: calc(var(--edge) + 44px + env(safe-area-inset-top)); }
+  .is-touch .br { top: calc(var(--edge) + 56px + env(safe-area-inset-top)); }
   .is-touch .ring { --r: 112px; width: 316px; height: 316px; }
   .is-touch .hub { width: 130px; font-size: 21px; }
   .is-touch .arrive { top: 20%; }
