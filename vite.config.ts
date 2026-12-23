@@ -8,5 +8,5 @@ export default defineConfig({
   preview: { port, host: 'localhost' },
   cacheDir: process.env.VITE_CACHE || 'node_modules/.vite',
   worker: { format: 'es' },
-  build: { target: 'es2022', chunkSizeWarningLimit: 1200 },
+  build: { target: 'es2022', chunkSizeWarningLimit: 3000 },
 });

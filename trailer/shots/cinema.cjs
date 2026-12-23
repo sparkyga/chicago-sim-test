@@ -239,7 +239,7 @@ module.exports = [
     camera(t) { const [k] = this.way([[0, 0], [6, 1.2]], t); R.look([8.6 - 0.2 * k, this.y0 + 2.3, -685.2 - 0.98 * k], [1.3, this.y0 + 5.6, -721], 56); },
   },
   {
-    id: 'door', seconds: 4, way, dice, frame: first, alone: true, date: '2026-06-20T20:09:00-05:00', caption: { text: 'Three old keys. One small door.', from: 0.5 },
+    id: 'door', seconds: 4, way, dice, frame: first, alone: true, date: '2026-06-20T20:09:00-05:00', settings: { life: 0 }, /* the camera stands in the road, and cars would drive through it */ caption: { text: 'Three old keys. One small door.', from: 0.5 },
     async setup() { sim.store.data.door = false; sim.game.sites.drop('hunt-door'); await R.go(-352, -3098, 1.2); await this.dice(12); sim.advance(3, 1 / 15); },
     camera(t) { const y = sim.world.surface(-366.1, -3110).y, [a, h, b, f, k] = this.way([[0, -357.4, 1.3, -3108.3, 38, 1.35], [4, -363.35, 0.9, -3109.45, 36, 0.6]], t); R.look([a, y + h, b], [-366.6, y + k, -3110], f); },
   },
@@ -249,7 +249,7 @@ module.exports = [
     camera(t) { const [x, y, z] = this.way([[0, 3690, 28, 660], [5, 3625, 34, 765]], t); R.look([x, y, z], [x - 469.5, y + 256, z + 882.9], 40); },
   },
   {
-    id: 'goat', seconds: 3, way, dice, frame: first, alone: true, date: '2026-06-20T20:42:00-05:00', save: { keys: ['beach', 'hamlin', 'walsh'] },
+    id: 'goat', seconds: 3, way, dice, pace: 1.3, alone: true, date: '2026-06-20T20:42:00-05:00', save: { keys: ['beach', 'hamlin', 'walsh'] },
     async setup() {
       const P = sim.player, G = sim.game; sim.store.data.door = false; G.sites.drop('hunt-door');
       await R.go(-365.2, -3108.6, 0.8); await this.dice(13);
@@ -258,6 +258,7 @@ module.exports = [
       if (G.act?.title !== 'Three locks') throw new Error('the door did not open');
       sim.advance(4.42, 1 / 30); G.fx.life.fill(1e-3); sim.advance(1 / 30, 1 / 30); // without the confetti
     },
-    camera(t) { const y = sim.world.surface(-366.1, -3110).y, [a, h, b, c, k, d] = this.way([[0, -363.5, 0.74, -3112.8, -366.25, 0.54, -3109.95], [1.8, -363.8, 0.75, -3112.5, -366.0, 0.64, -3110.0], [3, -364.62, 0.77, -3112.35, -365.8, 0.72, -3110.0]], t); R.look([a, y + h, b], [c, y + k, d], 38); }, // round to where it looks
+    frame(t, dt) { if (!t) this.camera(0); sim.advance(dt * this.pace, dt * this.pace); }, // faster than life, so that the bleat is over before the last note of the music
+    camera(t) { const y = sim.world.surface(-366.1, -3110).y, [a, h, b, c, k, d] = this.way([[0, -363.5, 0.74, -3112.8, -366.25, 0.54, -3109.95], [1.8, -363.8, 0.75, -3112.5, -366.0, 0.64, -3110.0], [3, -364.62, 0.77, -3112.35, -365.8, 0.72, -3110.0]], t * this.pace); R.look([a, y + h, b], [c, y + k, d], 38); }, // round to where it looks
   },
 ];
