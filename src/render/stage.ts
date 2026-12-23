@@ -54,7 +54,7 @@ export class Stage {
   lens() {
     const c = this.camera, R = Math.PI / 180, across = (v: number) => (2 * Math.atan(Math.tan((v * R) / 2) * c.aspect)) / R, up = (h: number) => (2 * Math.atan(Math.tan((h * R) / 2) / c.aspect)) / R;
     let f = this.settings.fov;
-    const hi = f + 32;
+    const hi = f + 34; // 16:9 stays as it is
     if (across(f) < 52) f = Math.min(94, up(52)); else if (across(f) > hi) f = up(hi);
     c.fov = (f * (this.settings.fov + this.zoom)) / this.settings.fov;
     c.clearViewOffset();

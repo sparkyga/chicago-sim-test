@@ -18,7 +18,7 @@ const { open, suite } = require('./lib.cjs');
     window.state = () => { const o = hall().root.children, drapes = o.filter((c) => c.position.x && Math.abs(c.scale.y - 1) < 1e-9 && c.geometry.getAttribute('bake')); return { curtain: Math.max(...drapes.map((c) => c.scale.x)), level: hall().rooms[0].level, fov: sim.stage.camera.fov }; };
     window.xp = () => S.xp;
     // Notes are counted, not played: a whole show in a few seconds is more than a sound card can take.
-    const { audio } = await import('/src/core/audio.ts'); window.notes = 0; audio.tone = () => { notes++; };
+    const { audio } = sim; window.notes = 0; audio.tone = () => { notes++; };
   });
 
   // In without a ticket.
