@@ -4,7 +4,7 @@ import { WAY_LEFT, WAY_RIGHT } from './bowl';
 import { HALLS, HALL_S, concourseY } from './ground';
 import { Kit, PAINT, Signs, TUCK, UP, readK, shade } from './kit';
 import { AISLES, BREAKS, FRAMES, RAMPS, S_COL, S_INNER, S_SHOPS, TUNNELS, WALKS, at, lift, out, tier, type P2 } from './plan';
-import { K_LEFT, bayWidth, kRight, rowS, wellHalf, wellRows } from './seats';
+import { K_LEFT, X_RIGHT, bayWidth, kRight, rowS, wellHalf, wellRows } from './seats';
 import { Y_BRICK, minus } from './ring';
 
 /** Underside of the seats, seen from the concourse. */
@@ -34,7 +34,8 @@ export function concourse(signs: Signs): Kit {
   for (const k of TUNNELS) tunnel(K, k, signs);
   // Ceiling: the underside of the seats, beams at every frame, pipes and lamps.
   const dark = shade(PAINT.cream, 0.62), beam = shade(PAINT.steel, 1.1), s1 = rowS(tier('B'), wellRows(26.5)) + 0.02;
-  for (const [a, b] of minus(K_LEFT, kEnd(S_INNER), gaps.filter((_, i) => TUNNELS[i] === 26.5))) { K.sheet(a, b, S_INNER, s1, soffit, dark, M.CONCRETE, true).walk(a, b, S_INNER, 1.9, (k, s) => soffit(k, s) + 0.08, 0.1, C.BUILDING); } // solid where a jump reaches it
+  for (const [a, b] of minus(K_LEFT, kEnd(S_INNER), gaps.filter((_, i) => TUNNELS[i] === 26.5))) { K.sheet(a, b, S_INNER, s1, soffit, dark, M.CONCRETE, true).walk(a, Math.min(b, kEnd(1.9)), S_INNER, 1.9, (k, s) => soffit(k, s) + 0.08, 0.1, C.BUILDING); } // solid where a jump reaches it
+  { const [p, q, r] = [[kEnd(1.9), S_INNER], [kEnd(1.9), 1.9], [kEnd(S_INNER), S_INNER]].map(([k, s]) => { const [x, z] = at(k, s); return [x, soffit(k, s) + 0.08, z]; }); K.floors.tri3(p, q, r, 0.1, C.BUILDING); }
   toEnd(K_LEFT, s1, 1.92, soffit, dark, M.CONCRETE, true); toEnd(K_LEFT, 1.92, 3.1, soffit, dark, M.CONCRETE, true); toEnd(K_LEFT, 3.1, S_COL, soffit, shade(dark, 0.95), M.CONCRETE, true); toEnd(K_LEFT, S_COL, S1, soffit, shade(dark, 0.9), M.CONCRETE, true);
   for (let k = 0; k <= FRAMES; k++) {
     const P = (s: number, d: number) => K.p(k, s, soffit(k, s) - d);
@@ -67,10 +68,16 @@ function lamp(K: Kit, k: number, s: number, y: number, hang = 0) {
   D.at(p[0], p[1], p[2], Math.atan2(-nz, nx)); D.box(0, 0.05, 0, 0.24, 0.08, 1.5, shade(PAINT.steel, 0.9), 0, 'b'); D.quad([-0.12, 0.01, -0.75], [0.12, 0.01, -0.75], [0.12, 0.01, 0.75], [-0.12, 0.01, 0.75], 0xfff0d2, M.LIT); D.at(0, 0, 0, 0);
 }
 
-/** Stair from the concourse up to the walkway in the seats. */
+/** The steps of a stair from the concourse up to the walkway in the seats. Returns the offset at which they begin. */
+function steps(K: Kit, k: number) {
+  const W = WALKS.lower, top = W.y + lift(k), low = concourseY(k, 0), foot = W.s1 + (top - low) / STAIR;
+  K.flight(K.p(k, foot, low), K.p(k, W.s1 - TUCK, top - 0.006), wellHalf(k) * 2, shade(PAINT.concrete, 0.9), M.CONCRETE);
+  return foot;
+}
+/** Such a stair with its sides, its rails and the numbers of the sections. */
 function tunnel(K: Kit, k: number, signs: Signs) {
   const w = wellHalf(k), W = WALKS.lower, top = W.y + lift(k), low = concourseY(k, 0), run = (top - low) / STAIR, s1 = rowS(tier('B'), wellRows(k)), e = (s: number) => w / bayWidth(k, s), wall = shade(PAINT.cream, 0.86);
-  K.flight(K.p(k, W.s1 + run, low), K.p(k, W.s1 - TUCK, top - 0.006), w * 2, shade(PAINT.concrete, 0.9), M.CONCRETE);
+  steps(K, k);
   // Where the seats sweep up, the stair starts far out in the hall and passes the wall well above the floor: its sides are closed down to the floor.
   if (W.s1 + run > S_INNER + 0.5) for (const o of [-1, 1]) { const f = W.s1 + run, i = S_INNER - 0.2, q = (s: number) => k + (o * (w - 0.01)) / bayWidth(k, s), c = [K.p(q(f), f, low - 0.1), K.p(q(i), i, low - 0.1), K.p(q(i), i, top - (i - W.s1) * STAIR - 0.06), K.p(q(f), f, low - 0.06)]; if (o < 0) c.reverse(); K.draw.quad(c[0], c[1], c[2], c[3], shade(PAINT.concrete, 0.82), M.CONCRETE); }
   // Cheeks between the wall and the opening, and rails on both sides.
@@ -195,10 +202,13 @@ function furniture(K: Kit) {
   });
 }
 
-/** Dark panels at the foot of every stair and in both ends, for when the concourse itself is not drawn. */
+/** For when the concourse itself is not drawn: the stairs, which one sees from all seats above them, dark panels at their feet and in both ends. */
 export function plugs(): Kit {
   const K = new Kit(true), c = shade(PAINT.cream, 0.42);
-  for (const k of TUNNELS) { const s = S_INNER + (k === 26.5 ? 0.7 : 0.1), w = (wellHalf(k) + 0.1) / bayWidth(k, s); K.face(k - w, k + w, s, (q, e) => concourseY(q, e) - 0.1, soffit, c); }
-  K.end(K_LEFT + 0.02, WAY_LEFT.s0 - 0.3, WAY_LEFT.s1 + 0.3, (k, s) => concourseY(k, s) - 0.1, WAY_LEFT.head + 0.2, c); K.end(kRight(WAY_RIGHT.s0) - 0.05, WAY_RIGHT.s0 - 0.3, WAY_RIGHT.s1 + 0.3, 5.5, WAY_RIGHT.head + 0.2, c, 0, true);
+  for (const k of TUNNELS) { const s = k === 26.5 ? S_INNER + 0.7 : Math.min(S_INNER + 0.1, rowS(tier('B'), wellRows(k)) + 0.08), w = (wellHalf(k) + 0.1) / bayWidth(k, s); // right behind the opening, so that one cannot look past it
+    K.face(k - w, k + w, s, (q, e) => concourseY(q, e) - 0.1, soffit, c); const foot = steps(K, k); if (foot < s) K.sheet(k - w, k + w, foot - 0.05, s, (q, e) => concourseY(q, e) + 0.005, shade(PAINT.floor, 0.86), M.CONCRETE); }
+  K.end(K_LEFT + 0.02, WAY_LEFT.s0 - 0.3, WAY_LEFT.s1 + 0.3, (k, s) => concourseY(k, s) - 0.1, WAY_LEFT.head + 0.2, c);
+  // The right field end runs at a slant to the frames, so this one lies in the plane of the wall, just behind it.
+  { const [z0, z1] = [WAY_RIGHT.s0 - 0.3, WAY_RIGHT.s1 + 0.3].map((s) => at(kRight(s), s)[1]), p = (z: number, y: number) => K.w(X_RIGHT - 0.03, y, z); K.draw.quad(p(z1, 5.5), p(z0, 5.5), p(z0, WAY_RIGHT.head + 0.2), p(z1, WAY_RIGHT.head + 0.2), c); }
   return K;
 }
