@@ -221,6 +221,11 @@ def chunk(job):
     q = np.stack([(c[..., 0] - x0), (y1 - c[..., 1])], -1) * (65535 / CHUNK)
     q = np.clip(np.round(q), 0, 65535).astype(np.uint32)
     tk = kind[own]
+    if not G["flat"]:  # no road is this steep: what looks like one is the bank beside it, so make that concrete
+        h = G["dem"].bilinear(c[..., 0], c[..., 1])
+        u, v = np.concatenate([c[:, 1] - c[:, 0], (h[:, 1] - h[:, 0])[:, None]], 1), np.concatenate([c[:, 2] - c[:, 0], (h[:, 2] - h[:, 0])[:, None]], 1)
+        n = np.cross(u, v)
+        tk = np.where((np.hypot(n[:, 0], n[:, 1]) > 0.42 * np.abs(n[:, 2])) & np.isin(tk, (K.STREET, K.HIGHWAY, K.PAINT_WHITE, K.PAINT_YELLOW, K.PAINT_GREEN)), K.PAVED, tk).astype(np.uint8)
     # Edges where the surface height jumps: kerbs and water banks.
     code = (q[..., 0].astype(np.uint64) << np.uint64(16)) | q[..., 1].astype(np.uint64)
     e0 = code[:, [0, 1, 2]].ravel()

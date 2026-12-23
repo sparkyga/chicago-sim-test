@@ -97,7 +97,7 @@ async function boot() {
         hud.ready(back ? `Continue in ${game.explore.areaAt(player.x, player.z).replace(/^The /, 'the ')}`.replace('in Lake Michigan', 'at Lake Michigan').replace('in the lakefront', 'at the lakefront') : 'Start', back);
       }
       hud.message(started && (!game.settled || !world.isReady(player.x, player.z, 20)) ? 'Loading this block' : null);
-      hud.tick(dt);
+      if (game.question.root.hidden) hud.tick(dt); // place names wait until a question is answered
       store.tick(dt);
       if (started && settings.minimap) mini.update(dt, Math.hypot(player.vx, player.vz));
       mini.el.hidden = !settings.minimap;

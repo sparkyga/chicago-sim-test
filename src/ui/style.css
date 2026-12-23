@@ -387,7 +387,8 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 /* One thing at a time on a small screen. */
 .is-touch .hud:has(.live.open) :is(.topkeys, .br) { visibility: hidden; }
 .is-touch .hud:has(.wheel:not([hidden])) :is(.corner, .mid, .arrive, .stick, .pads, .topkeys, .dot) { visibility: hidden; }
-.is-touch .hud:has(.ask:not([hidden])) :is(.pads, .topkeys, .arrive) { visibility: hidden; }
+.is-touch .hud:has(.ask:not([hidden])) :is(.pads, .topkeys) { visibility: hidden; }
+.hud:has(.ask:not([hidden])) .arrive { visibility: hidden; }
 .is-touch .wheel { pointer-events: auto; }
 .short { display: none; }
 .is-touch .short { display: inline; }
