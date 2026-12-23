@@ -1,0 +1,38 @@
+@import '@fontsource-variable/big-shoulders/wght.css';
+@import '@fontsource/overpass/latin-400.css';
+@import '@fontsource/overpass/latin-600.css';
+@import '@fontsource/overpass/latin-700.css';
+
+:root {
+  --ink: #17252f;
+  --paper: #f7f5ee;
+  --line: #17252f26;
+  --flag-blue: #b3ddf2;
+  --flag-red: #e4002b;
+  --sign: #00693e;
+  --display: 'Big Shoulders Variable', 'Big Shoulders', Impact, sans-serif;
+  --body: 'Overpass', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe3ea; color: var(--ink); font: 400 16px/1.45 var(--body); }
+#app, #app > canvas { position: fixed; inset: 0; display: block; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--flag-red); outline-offset: 2px; }
+
+.start { position: fixed; inset: 0; display: grid; align-items: center; padding: clamp(16px, 4vw, 56px); }
+.start[hidden] { display: none; }
+.card { width: min(440px, 100%); max-height: 100%; overflow: auto; background: var(--paper); border-radius: 6px; padding: 28px 28px 24px; box-shadow: 0 18px 50px #17252f40; }
+.card h1 { font: 800 56px/0.92 var(--display); margin: 0 0 10px; letter-spacing: -0.01em; }
+.card p { margin: 0 0 18px; max-width: 42ch; }
+.go { appearance: none; border: 0; border-radius: 4px; background: var(--flag-red); color: #fff; font-weight: 700; font-size: 18px; padding: 13px 22px 11px; cursor: pointer; }
+.go:disabled { background: #7e8a90; cursor: progress; }
+.go:not(:disabled):hover { background: #c30025; }
+.keys { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--line); font-size: 15px; }
+.keys dt { font-weight: 700; }
+.keys dd { margin: 0; }
+
+.debug { position: fixed; left: 12px; top: 12px; margin: 0; padding: 8px 10px 6px; font: 400 13px/1.5 ui-monospace, Menlo, Consolas, monospace; background: #f7f5eee6; border-radius: 4px; pointer-events: none; white-space: pre; }
+.debug[hidden] { display: none; }
+.dot { position: fixed; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #17252f80; pointer-events: none; }
+.note { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--ink); color: var(--paper); border-radius: 4px; padding: 9px 14px 7px; font-weight: 600; pointer-events: none; }
+.note[hidden] { display: none; }

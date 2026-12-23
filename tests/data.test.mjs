@@ -1,0 +1,81 @@
+// Checks every generated file in public/data. Run: npm test
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+
+const D = new URL('../public/data/', import.meta.url);
+const T = { u1: Uint8Array, i1: Int8Array, u2: Uint16Array, i2: Int16Array, u4: Uint32Array, i4: Int32Array, f4: Float32Array };
+export function read(name) {
+  const b = gunzipSync(readFileSync(new URL(name, D)));
+  const buf = b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
+  assert.equal(b.subarray(0, 4).toString(), 'CHI1', name);
+  const n = new DataView(buf).getUint32(4, true);
+  const head = JSON.parse(b.subarray(8, 8 + n).toString());
+  const a = {};
+  for (const [k, [t, off, len]] of Object.entries(head.a)) a[k] = new T[t](buf, 8 + n + off, len);
+  return { a, m: head.m };
+}
+const man = JSON.parse(readFileSync(new URL('manifest.json', D)));
+const max = (a) => { let m = -Infinity; for (const v of a) if (v > m) m = v; return m; };
+
+test('manifest lists exactly the chunk files on disk', () => {
+  const files = readdirSync(new URL('c/', D)).sort();
+  assert.deepEqual(files, man.chunks.map(([i, j]) => `${i}_${j}.bin`).sort());
+  assert.ok(man.chunks.length > 400);
+  assert.equal(man.chunks.reduce((s, c) => s + c[3], 0), man.counts.buildings);
+});
+
+test('every chunk is well formed', () => {
+  for (const [i, j, , nb] of man.chunks) {
+    const id = `${i}_${j}`;
+    const { a } = read(`c/${id}.bin`);
+    const nv = a.gk.length;
+    assert.equal(a.gxy.length, nv * 2, id);
+    assert.equal(a.gi.length % 3, 0, id);
+    if (a.gi.length) assert.ok(max(a.gi) < nv, `${id} ground index`);
+    if (a.wi.length) assert.ok(max(a.wi) < a.wk.length, `${id} water index`);
+    assert.equal(a.sk.length % 6, 0, id);
+    assert.ok(max(a.gk) < 48, `${id} class`);
+    assert.equal(a.cls.length, 512 * 512, id);
+    assert.equal(a.bstyle.length, nb, `${id} buildings`);
+    assert.equal(a.bp0.length, nb + 1, id);
+    assert.equal(a.bp0[nb], a.pz0.length, id);
+    assert.equal(a.pr0[a.pr0.length - 1], a.rv0.length - 1, id);
+    assert.equal(a.rv0[a.rv0.length - 1] * 2, a.vxy.length, id);
+    for (let r = 0; r + 1 < a.rv0.length; r++) assert.ok(a.rv0[r + 1] - a.rv0[r] >= 3, `${id} ring ${r}`);
+    for (let q = 0; q < a.pz0.length; q++) assert.ok(a.pz1[q] > a.pz0[q], `${id} part ${q} height ${a.pz0[q]} ${a.pz1[q]}`);
+  }
+});
+
+test('ground triangles cover each chunk without overlaps', () => {
+  // Triangle area plus water area plus dropped (under-building) area must not exceed the chunk.
+  let bad = 0;
+  for (const [i, j] of man.chunks) {
+    const { a } = read(`c/${i}_${j}.bin`);
+    const area = (xy, idx) => {
+      let s = 0;
+      for (let t = 0; t < idx.length; t += 3) {
+        const [p, q, r] = [idx[t] * 2, idx[t + 1] * 2, idx[t + 2] * 2];
+        const d = (xy[q] - xy[p]) * (xy[r + 1] - xy[p + 1]) - (xy[r] - xy[p]) * (xy[q + 1] - xy[p + 1]);
+        assert.ok(d <= 0, `${i}_${j} triangle ${t / 3} faces down`);
+        s -= d / 2;
+      }
+      return s * (256 / 65535) ** 2;
+    };
+    const total = area(a.gxy, a.gi) + area(a.wxy, a.wi);
+    if (total > 256 * 256 * 1.0005) bad++;
+  }
+  assert.equal(bad, 0);
+});
+
+test('far tiles cover the same buildings', () => {
+  let n = 0;
+  for (const [I, J] of man.fars) {
+    const { a } = read(`far/${I}_${J}.bin`);
+    n += a.bstyle.length;
+    assert.equal(a.bch.length, a.bstyle.length);
+    assert.ok(max(a.bch) < man.nx * man.nz);
+  }
+  assert.ok(n > man.counts.buildings * 0.6);
+});

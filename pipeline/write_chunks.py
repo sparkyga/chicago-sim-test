@@ -6,7 +6,6 @@ usage: write_chunks.py --stage 1   flat ground, box buildings from storey counts
 import json
 import multiprocessing as mp
 import pickle
-import shutil
 import sys
 import time
 from pathlib import Path
@@ -17,7 +16,7 @@ import cv2
 import numpy as np
 import shapely
 from binfmt import pack
-from common import CHUNK, CX0, CY1, LAT0, LON0, NCX, NCY, OUT, PLAY, WORK, Grid, chunk_box, log
+from common import CHUNK, CX0, CY1, LAT0, LON0, NCX, NCY, OUT, OUTER_HALF, OUTER_RES, PLAY, WORK, Grid, chunk_box, log
 
 STAGE = int(sys.argv[sys.argv.index("--stage") + 1]) if "--stage" in sys.argv else 4
 FLAT = STAGE == 1
@@ -118,6 +117,15 @@ def pack_buildings(bs, cx, cy, flat, far=False):
     return out
 
 
+def upright(xy, tri):
+    """Drop slivers that the 4 mm coordinate grid folded over."""
+    if not len(tri):
+        return tri
+    p = xy.astype(np.int64)
+    a, b, c = p[tri[:, 0]], p[tri[:, 1]], p[tri[:, 2]]
+    return tri[(b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (c[:, 0] - a[:, 0]) * (b[:, 1] - a[:, 1]) < 0]
+
+
 def near(job):
     i, j, bs = job
     flat = G["flat"]
@@ -128,8 +136,8 @@ def near(job):
         d = np.load(p)
         nv = len(d["gxy"])
         it = np.uint16 if nv < 65536 else np.uint32
-        A.update(gxy=d["gxy"].ravel(), gk=d["gk"], gi=d["gi"].astype(it).ravel(), wxy=d["wxy"].ravel(), wk=d["wk"],
-                 wi=d["wi"].astype(np.uint16 if len(d["wxy"]) < 65536 else np.uint32).ravel(), sk=d["skirts"].ravel(), cls=d["ras"].ravel())
+        A.update(gxy=d["gxy"].ravel(), gk=d["gk"], gi=upright(d["gxy"], d["gi"]).astype(it).ravel(), wxy=d["wxy"].ravel(), wk=d["wk"],
+                 wi=upright(d["wxy"], d["wi"]).astype(np.uint16 if len(d["wxy"]) < 65536 else np.uint32).ravel(), sk=d["skirts"].ravel(), cls=d["ras"].ravel())
     if not flat:
         gx, gy = np.meshgrid(x0 + np.arange(129) * 2.0, y1 - np.arange(129) * 2.0)
         A["hgt"] = cm(G["dem"].bilinear(gx, gy)).ravel()
@@ -142,10 +150,10 @@ def near(job):
 def main():
     t0 = time.time()
     B = pickle.loads((WORK / "buildings2.pkl").read_bytes())
-    if OUT.exists():
-        shutil.rmtree(OUT)
-    (OUT / "c").mkdir(parents=True)
-    (OUT / "far").mkdir()
+    # Overwrite in place: a running dev server loses track of files that are
+    # deleted and recreated. Stale files are removed at the end.
+    (OUT / "c").mkdir(parents=True, exist_ok=True)
+    (OUT / "far").mkdir(exist_ok=True)
     gdir = WORK / ("ground_flat" if FLAT else "ground")
     have = {tuple(map(int, p.stem.split("_"))) for p in gdir.glob("*.npz")}
     cell, far = {}, {}
@@ -182,7 +190,9 @@ def main():
     ov = {"cls": small.ravel()}
     if not FLAT:
         ov["hgt"] = overview_heights().ravel()
-    (OUT / "overview.bin").write_bytes(pack(ov, {"w": small.shape[1], "h": small.shape[0], "res": 2, "hw": NCX * 32 + 1, "hh": NCY * 32 + 1, "hres": 8}))
+    outer = np.load(WORK / "outer.npy")
+    ov["outer"] = np.where(outer == 1, K.LAKE, K.CITY).astype(np.uint8).ravel()
+    (OUT / "overview.bin").write_bytes(pack(ov, {"on": outer.shape[0], "ohalf": OUTER_HALF, "ores": OUTER_RES, "w": small.shape[1], "h": small.shape[0], "res": 2, "hw": NCX * 32 + 1, "hh": NCY * 32 + 1, "hres": 8}))
     man = dict(
         stage=STAGE, flat=FLAT, origin=dict(lat=LAT0, lon=LON0), chunk=CHUNK, x0=CX0, z0=-CY1, nx=NCX, nz=NCY, far=FAR,
         play=[[x, -y] for x, y in PLAY], chunks=[list(r) for r in res], fars=fars, overview=dict(w=small.shape[1], h=small.shape[0], res=2.0),
@@ -190,6 +200,10 @@ def main():
         maxTop=round(max(b["gmed"] + b["h"] for b in B if "ch" in b), 1),
     )
     (OUT / "manifest.json").write_text(json.dumps(man, separators=(",", ":")))
+    keep = {OUT / "c" / f"{r[0]}_{r[1]}.bin" for r in res} | {OUT / "far" / f"{f[0]}_{f[1]}.bin" for f in fars}
+    for p in [*(OUT / "c").iterdir(), *(OUT / "far").iterdir()]:
+        if p not in keep:
+            p.unlink()
     tot = sum(p.stat().st_size for p in OUT.rglob("*") if p.is_file())
     log(f"public/data {tot/1e6:.1f} MB, buildings {man['counts']}, {time.time()-t0:.0f}s")
 

@@ -75,6 +75,8 @@ CHUNK = 256.0
 CX0, CY1 = -3328.0, 2560.0  # west edge, north edge of chunk (0, 0)
 NCX, NCY = 26, 20           # columns (east), rows (south)
 
+OUTER_HALF, OUTER_RES = 14000.0, 40.0  # coarse lake / land map around the city
+
 
 def play_polygon():
     import shapely

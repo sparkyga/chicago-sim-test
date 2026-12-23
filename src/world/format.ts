@@ -20,7 +20,7 @@ export async function loadPack(url: string): Promise<Pack> {
 
 export function parsePack(buf: ArrayBuffer, label = 'pack'): Pack {
   const u8 = new Uint8Array(buf);
-  if (String.fromCharCode(u8[0], u8[1], u8[2], u8[3]) !== 'CHI1') throw new Error(`${label}: not a chunk file`);
+  if (String.fromCharCode(u8[0], u8[1], u8[2], u8[3]) !== 'CHI1') throw new Error(`${label}: not a map file (is it missing?)`);
   const n = new DataView(buf).getUint32(4, true);
   const head = JSON.parse(new TextDecoder().decode(u8.subarray(8, 8 + n))) as { a: Record<string, [string, number, number]>; m: Record<string, number> };
   const base = 8 + n;

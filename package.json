@@ -12,7 +12,9 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --open"
+    "preview": "vite preview --open",
+    "test": "node --test tests/data.test.mjs",
+    "test:browser": "node tests/browser/walk.cjs"
   },
   "dependencies": {
     "@fontsource-variable/big-shoulders": "^5.3.1",

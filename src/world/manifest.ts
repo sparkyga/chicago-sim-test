@@ -20,6 +20,8 @@ export interface Manifest {
 
 export async function loadManifest(base: string): Promise<Manifest> {
   const r = await fetch(`${base}/manifest.json`);
-  if (!r.ok) throw new Error(`manifest: HTTP ${r.status}. Is public/data present?`);
+  // A dev server answers unknown paths with index.html, so check the type as well.
+  if (!r.ok || !(r.headers.get('content-type') ?? '').includes('json'))
+    throw new Error('The map data in public/data was not found. If it was just rebuilt, restart npm start.');
   return r.json();
 }
