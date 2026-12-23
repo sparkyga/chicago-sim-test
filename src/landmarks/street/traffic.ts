@@ -277,7 +277,7 @@ export class Traffic {
   /** Two streams into one lane, or into two that start close together: whoever is nearer goes first, the other falls in behind. */
   private zip(c: Car, m: number, at: number, o: Car, k: number, there: number, len: number) {
     const N = this.net, z = this.clash(m, k);
-    if (!z || (z.a0 < 1.5 && z.b0 < 1.5) || there - o.len / 2 > z.b1) return;
+    if (!z || (z.a0 < 1.5 && z.b0 < 1.5 && N.start[k] === N.start[m]) || there - o.len / 2 > z.b1) return;
     const one = N.out[k] === N.out[m], d = one ? len - at - (N.curve(k).len - there) : z.a0 - at - (z.b0 - there);
     if (d < 0 || (d === 0 && o.id > c.id)) return;
     this.least = Math.min(this.least, Math.max(z.a0 - at < 30 ? -6 : -3, follow(this.v, this.v0, Math.max(1.2, d - (c.len + o.len) / 2), o.v)));
@@ -452,7 +452,7 @@ export class Traffic {
     const f = Math.max(0, Math.min(1, (r - P.r[i]) / (P.r[i + 1] - P.r[i] || 1))), d = P.d[i] + (P.d[i + 1] - P.d[i]) * f;
     c.s = P.s[i] + (P.s[i + 1] - P.s[i]) * f; c.i = i;
     if (c.s < len * 0.6 || c.s > P.len - len * 0.5 - 0.4) return no();
-    if (N.kind[w >> 1] <= RAMP && (c.s < 45 || (c.move >= 0 && P.len - c.s < 95))) return no(); // not where streams merge
+    if (N.kind[w >> 1] <= RAMP && ((c.s < 45 && !this.gate(w)) || (c.move >= 0 && P.len - c.s < 95))) return no(); // not where streams merge
     let v = Math.min(N.limit[w >> 1], P.cap[i]) * (kind === CYCLE ? 0.45 : kind === BUS ? 0.8 : 0.92);
     const x = P.x[i] + (P.x[i + 1] - P.x[i]) * f, z = P.z[i] + (P.z[i + 1] - P.z[i]) * f;
     for (const o of this.cars) {
@@ -473,6 +473,10 @@ export class Traffic {
     this.cars.push(c);
     return c;
   }
+  /** Does a way come in from beyond the edge of the map? */
+  gate(way: number) { return this.net.joint(way ^ 1) === 65535; }
+  /** How much of a car there is to see near the edge of the map, where it comes from nowhere or goes there. */
+  whole(c: Car) { return c.crossing ? 1 : Math.min(1, c.move < 0 ? (c.path.len - c.s) / 30 : 1, this.gate(this.net.way[c.track]) ? c.s / 30 : 1); }
   /** A car on another street that merely runs next to this point. */
   private beside(o: Car, x: number, z: number) { return Math.abs((x - o.x) * -o.hz + (z - o.z) * o.hx) > o.hw + 1.2; }
 

@@ -1,4 +1,5 @@
 import { folk, People, type Person } from '../../render/people';
+import type { Prism } from '../../world/collision';
 import type { World } from '../../world/world';
 import { at, CROSS, CROSS_EW, CROSS_NS, EW, greenLeft, NS, WALK, type Net, type Path } from './net';
 import type { Traffic } from './traffic';
@@ -19,6 +20,8 @@ export interface Walker {
   /** Seconds spent waiting at a kerb, seconds left of a wave, and seconds without getting anywhere. */
   wait: number; wave: number; stuck: number;
   vx: number; vz: number;
+  /** What the player bumps into. */
+  box?: Prism;
 }
 
 /** Someone in the way: the player. */
@@ -29,7 +32,7 @@ const turnBy = (from: number, to: number) => { let d = (to - from) % (Math.PI * 
 
 /** A few people who walk the sidewalks, wait for the light, cross at corners and step around whoever is in the way. */
 export class Walkers {
-  readonly people = new People(28, FAR + 6, 24);
+  readonly people = new People(28, FAR + 6, FAR + 6); // so few that all of them can have hands and faces: one mesh
   readonly all: Walker[] = [];
   /** They wear coats. */
   cold = false;

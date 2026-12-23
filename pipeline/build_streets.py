@@ -116,6 +116,48 @@ def heading(c, s, t, back=False):
     return h + math.pi if back else h
 
 
+# ------------------------------------------------- one-way streets side by side --
+def share():
+    """Two carriageways without a median between them were each measured to the far kerb: divide what lies between."""
+    big = [r for r in all_roads if r["hw"] in CLASS and r["geom"].intersects(content)]
+    tree, new = shapely.STRtree([r["geom"] for r in big]), []
+    for r in big:
+        g = r["geom"]
+        if not r["oneway"] or g.length < 4:
+            continue
+        n = max(3, int(g.length / 10))
+        u = (np.arange(n) + 0.5) / n * g.length
+        p = shapely.get_coordinates(shapely.line_interpolate_point(g, u))
+        d = shapely.get_coordinates(shapely.line_interpolate_point(g, np.minimum(u + 1, g.length))) - shapely.get_coordinates(shapely.line_interpolate_point(g, np.maximum(u - 1, 0)))
+        d /= np.hypot(*d.T)[:, None]
+        for side, key in ((1, "wl"), (-1, "wr")):
+            found = []
+            for q, v in zip(p, d):
+                m = np.array([-v[1], v[0]]) * side
+                ray, near = shapely.LineString([q + m * 0.5, q + m * (r[key] + 10)]), []
+                for k in tree.query(ray, predicate="intersects"):
+                    o = big[k]
+                    x = ray.intersection(o["geom"])
+                    if o is r or x.geom_type != "Point" or bool(o["bridge"]) != bool(r["bridge"]):
+                        continue
+                    a = o["geom"].project(x)
+                    w = np.subtract(*(shapely.get_coordinates(o["geom"].interpolate(a + e))[0] for e in (1, -1))) if 1 < a < o["geom"].length - 1 else np.array([1e-9, 0])
+                    w = w / max(np.hypot(*w), 1e-6)
+                    if abs(w @ v) > 0.94:
+                        near.append((math.hypot(x.x - q[0], x.y - q[1]), o["wl" if (q[0] - x.x) * -w[1] + (q[1] - x.y) * w[0] > 0 else "wr"]))
+                if near:
+                    found.append(min(near))
+            if len(found) >= n / 2:
+                D, theirs = np.median([f[0] for f in found]), np.median([f[1] for f in found])
+                if r[key] + theirs > D + 0.3:
+                    new.append((r, key, max(1.6, D * r[key] / (r[key] + theirs))))
+    for r, key, v in new:
+        r[key] = float(v)
+    log("widths shared between carriageways", len(new), "km", round(sum(r["geom"].length for r, _k, _v in new) / 1000, 1))
+
+
+share()
+
 # -------------------------------------------------------------------- links --
 raw = []  # road, node ids, coordinates; cut where the mapped ground ends
 for r in all_roads:
@@ -189,6 +231,11 @@ for i, (a, b, _c, _r) in enumerate(pieces):  # join pieces where nothing else me
     L["body"] = shapely.union_all([q["line"].buffer(max(q["wl"], q["wr"]), cap_style="flat") for q in L["spans"]])
     links.append(L)
 link_tree = shapely.STRtree([L["line"] for L in links])
+
+
+def kind_at(L, e):
+    """Class of a link at one end: what starts as a ramp may go on as a street."""
+    return RAMP if L["k"] != FAST and L["spans"][-1 if e else 0]["r"]["hw"] == "motorway_link" else L["k"]
 
 
 def arriving(L, e):
@@ -308,7 +355,7 @@ ctrl = {}  # (link, end) -> what cars arriving there have to do
 for f, arms in G.items():
     H = [h for n in {tip_node(L, e) for L, e in arms} for h in heads.get(n, [])]
     come = [(L, e) for L, e in arms if not inner(L) and L["go"][0 if e else 1]]
-    if any(L["k"] == FAST for L, _e in arms) or all(L["k"] == RAMP for L, _e in arms):
+    if any(L["k"] == FAST for L, _e in arms) or all(kind_at(L, e) == RAMP for L, e in arms):
         ctrl.update({(L["i"], e): MERGE for L, e in come})
         continue
     hs = [arriving(L, e) for L, e in come]
@@ -398,6 +445,8 @@ for L in links:
             L["steep"] = True
             steep.append((L["name"], round(float(slope.max()), 2), [round(float(v)) for v in at(L["c"], L["s"], np.array([t[int(slope.argmax())]]))[0]]))
 plates = [p for p in plates if not p[0]["steep"]]
+for x, y in ((637, 3075),):  # the exit to Irving Park Road runs within a car's width of the Drive
+    links[int(link_tree.nearest(shapely.Point(x, y)))]["steep"] = True
 log("plates over holes", [(p[0]["name"], [round(float(v)) for v in at(p[0]["c"], p[0]["s"], np.array([(p[1] + p[2]) / 2]))[0]], round(p[2] - p[1])) for p in plates])
 log("too steep to drive", steep)
 
@@ -411,13 +460,13 @@ for f, arms in G.items():
             continue
         q = (L["i"], e)
         others = [(O, x) for O, x in arms if O is not L and not inner(O)]
-        kinds = {O["k"] for O, _x in others} | {L["k"]}
+        kinds = {kind_at(O, x) for O, x in others} | {kind_at(L, e)}
         if not others:
             begin[q] = (1.0, 1.0)
         elif FAST in kinds or kinds == {RAMP}:
             t = 26.0 if L["k"] == FAST else 18.0
             big = [O for O, _x in others if O["k"] == FAST]
-            if L["k"] == RAMP and big:  # a ramp is a road of its own once it has left the outer lane
+            if kind_at(L, e) == RAMP and big:  # a ramp is a road of its own once it has left the outer lane
                 g = shapely.LineString(L["c"] if e == 0 else L["c"][::-1])
                 u = np.arange(min(15, g.length * 0.3), min(110, g.length * 0.6) + 1, 2.0)
                 far = shapely.distance(shapely.line_interpolate_point(g, u), shapely.union_all([O["line"] for O in big])) > max(s["half"] for O in big for s in O["spans"]) - 2
@@ -647,6 +696,25 @@ for tr in tracks:  # stop before the crosswalk as this lane meets it
                 far = max(far, float(u[m][-1]))
     stop, go = min(far + 0.9 if far else stop, L["len"] * 0.45), min(begin[L["i"], d][1], L["len"] * 0.45)
     tr["s"] = (go, L["len"] - stop) if d == 0 else (stop, L["len"] - go)  # its part of the link, from the a end
+short = 0
+for tr in tracks:  # cars come in on the through lane, so a turn lane that is there from the start of the link branches off it
+    if tr["kind"] not in "LR":
+        continue
+    L, (lo, hi), up = tr["L"], tr["s"], tr["d"] == 0
+    base, e = next(q for q in of[L["i"], tr["d"]] if q["kind"] == "T" and q["base"] == tr["base"]), lo if up else hi
+    t0 = float(offset(base["line"], e))
+    gap, w = abs(float(offset(tr["line"], e)) - t0), min(16.0, 0.55 * (hi - lo))
+    if gap < 0.3:
+        continue
+    if w < 3 * gap:
+        of[L["i"], tr["d"]].remove(tr)
+        short += 1
+        continue
+    end = e + w if up else e - w
+    own = float(offset(tr["line"], end))
+    pts = [(e + (end - e) * f, t0 + (own - t0) * (3 * f * f - 2 * f ** 3)) for f in (0, 0.2, 0.4, 0.6, 0.8, 1)]
+    tr["line"] = [(0.0, t0)] * int(e > 0.05) + pts + [q for q in tr["line"] if q[0] > end + 0.05] if up else [q for q in tr["line"] if q[0] < end - 0.05] + pts[::-1] + [(L["len"], t0)] * int(L["len"] - e > 0.05)
+log("turn lanes too short to use", short)
 log("tracks", len(tracks), dict(Counter(q["kind"] for q in tracks)), "bus", sum(q["bus"] for q in tracks), "bike lanes", sum(q["lane"] for q in tracks), "no room for, by class and lane", {k: round(v) for k, v in sorted(lost.items())}, f"{time.time()-T0:.0f}s")
 
 
@@ -707,19 +775,20 @@ def connect(f, arms, drop):
                 drop["not permitted"] += 1
                 continue
             u, v = T[0]["u1"], go["T"][0]["u0"]
-            turns.append((math.atan2(u[0] * v[1] - u[1] * v[0], float(u @ v)), O, go))
+            turns.append((math.atan2(u[0] * v[1] - u[1] * v[0], float(u @ v)), O, go, kind_at(O, x)))
         inputs = sum(1 for O, x in arms if not inner(O) and of.get((O["i"], 1 - x)))
         same = [q for q in turns if L["name"] and q[1]["name"] == L["name"] and abs(q[0]) < math.radians(62)]
         ahead = min(same or [q for q in turns if abs(q[0]) < math.radians(38)], key=lambda q: abs(q[0]), default=None)
-        for th, O, go in turns:
-            quick = L["k"] in (FAST, RAMP) and O["k"] in (FAST, RAMP)
+        lk = kind_at(L, e)
+        for th, O, go, mk in turns:
+            quick = lk in (FAST, RAMP) and mk in (FAST, RAMP)
             out, pairs = go["T"], []
             k = STRAIGHT if ahead and (O is ahead[1] or abs(th) < 0.31 and abs(th - ahead[0]) < 0.3) else LEFT if th > (ahead[0] if ahead else 0) else RIGHT
             if quick:
-                k = STRAIGHT if L["k"] == O["k"] == FAST else RIGHT
-                if L["k"] == O["k"] == FAST:  # lanes go on; where their number changes, the odd one is on the side of the ramp
+                k = STRAIGHT if lk == mk == FAST else RIGHT
+                if lk == mk == FAST:  # lanes go on; where their number changes, the odd one is on the side of the ramp
                     v, mid = out[0]["u0"], (out[0]["p0"] + out[-1]["p0"]) / 2
-                    sides = [(shapely.get_coordinates(R["line"].interpolate(min(40, R["len"]) if x == 0 else max(0, R["len"] - 40)))[0] - mid) @ (-v[1], v[0]) for R, x in arms if R["k"] == RAMP]
+                    sides = [(shapely.get_coordinates(R["line"].interpolate(min(40, R["len"]) if x == 0 else max(0, R["len"] - 40)))[0] - mid) @ (-v[1], v[0]) for R, x in arms if kind_at(R, x) == RAMP]
                     k0 = len(out) - len(T) if sides and np.mean(sides) > 0 else 0
                     pairs = [(q, out[a + k0]) for a, q in enumerate(T) if 0 <= a + k0 < len(out)]
                 elif len(turns) == 1 and inputs == 1:
@@ -727,7 +796,7 @@ def connect(f, arms, drop):
                         w = min(out, key=lambda w: abs(across(q, w)))
                         if abs(across(q, w)) < 3.3 + 0.03 * np.hypot(*(w["p0"] - q["p1"])):
                             pairs.append((q, w))
-                elif L["k"] == FAST:  # leave from the lane on the side where the ramp is
+                elif lk == FAST:  # leave from the lane on the side where the ramp is
                     left = np.mean([across(q, w) for q in T for w in out]) > 0
                     pairs.append((T[0], out[0]) if left else (T[-1], out[-1]))
                 else:  # join the lane on the side the ramp comes from
