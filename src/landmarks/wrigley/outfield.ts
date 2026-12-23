@@ -119,7 +119,7 @@ function block(K: Kit, b: Block) {
     // Benches, left out along the aisles and beside the passages.
     let free = floor;
     for (const a of b.aisles) free = minus(free, a - HALF, a + HALF);
-    for (const s of b.slots ?? []) if (i >= s.row) free = minus(free, s.e - slotH - 0.3, s.e + slotH + 0.3);
+    for (const s of b.slots ?? []) if (i >= s.row - 1) free = minus(free, s.e - slotH - 0.3, s.e + slotH + 0.3);
     const g0 = f0 + 0.42 / N, g1 = f1 - 0.06 / N, h = y + 0.43;
     for (const [e0, e1] of free) if (e1 - e0 > 0.8) { const c = cuts(e0 + 0.12, e1 - 0.12); for (let j = 0; j + 1 < c.length; j++) {
       const [p, q] = [c[j], c[j + 1]];

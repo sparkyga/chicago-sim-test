@@ -20,7 +20,7 @@ export function bench(b: (typeof BLOCKS)[number], e: number, row: number): { x: 
 }
 export const frontOf = (b: (typeof BLOCKS)[number]) => b.inner.reduce((n, p, i) => (i ? n + Math.hypot(p[0] - b.inner[i - 1][0], p[1] - b.inner[i - 1][1]) : 0), 0);
 /** Is there a bench at this place along the front, clear of the aisles and passages? */
-export const free = (b: (typeof BLOCKS)[number], e: number, row: number) => e > 0.4 && e < frontOf(b) - 0.4 && b.aisles.every((a) => Math.abs(a - e) > 0.95) && (b.slots ?? []).every((s) => row < s.row || Math.abs(s.e - e) > 1.9);
+export const free = (b: (typeof BLOCKS)[number], e: number, row: number) => e > 0.4 && e < frontOf(b) - 0.4 && b.aisles.every((a) => Math.abs(a - e) > 0.95) && (b.slots ?? []).every((s) => row < s.row - 1 || Math.abs(s.e - e) > 1.9);
 
 interface Fan { p: Person; /** Seconds until this one reacts, and until it sits down again. */ wait: number; up: number; as: Mode; /** Where it sits, and how far in front of that it stands. */ x: number; y: number; z: number; step: number }
 /** Sitting on a seat, not in it. */

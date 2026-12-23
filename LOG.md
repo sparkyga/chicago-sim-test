@@ -93,7 +93,7 @@ Built:
   Lincoln Park Zoo with 27 kinds of animals, the Lion House, a farm and a carousel, the Lincoln Park Conservatory, the
   Elks National Memorial, the Music Box Theatre, the North Avenue beach house and The Wieners Circle.
 - The outside of 78 more landmarks, the downtown skyline, and Lake Shore Drive's and The 606's underpasses.
-- Fourteen L stations and trains to ride.
+- Fourteen L stations and the trains of the Red, Brown and Blue Lines, all of them to ride.
 - Traffic, pedestrians, buses, eleven kinds of city animals, and people to talk to.
 - XP, fifteen quests, a hunt for three keys, clothes, gestures, a journal, a map with search and teleport.
 - Batting practice, basketball, tennis, bags, mini golf, a driving range, skipping stones and fishing.
@@ -116,6 +116,16 @@ Wrigley Field:
 - Batting practice has a pitcher and three outfielders, no infield and no base running. Drag and lift are round figures.
   A long run without a home run gives a little hidden help.
 - The small green door is made up.
+
+The L:
+
+- A train comes every 150 seconds in each direction, day and night. The Purple Line is missing.
+- North of Belmont the Brown Line crosses the Red Line's tracks on the level. The map is older than the new bridge there.
+- The slope of the Red Line into its tunnel is set by hand, because the map had it wrong.
+- To keep trains and platforms clear, 9 demolished houses, 35 back porches and 45 lamps and signals were left out, and
+  16 buildings beside the tracks were lowered.
+- Station houses are simplified. Escalators stand still. Elevators and second exits are missing. Irving Park's entrance
+  is on the south side, because the map ends north of it.
 
 Zoo and Conservatory:
 

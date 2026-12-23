@@ -422,7 +422,7 @@ def off_road(XY, ras, bad, wanted):
 def settle(P):
     """The laser finds the top of a crown, which often hangs over the road or stops at a roof: its trunk belongs on the
     nearest lawn or curb, clear of the walls. Trees with none close by are left out, such as gantries over an expressway.
-    The same for lamps and signs that the map puts into a lane or a wall. Bike docks, racks, columns and buoys may stand there."""
+    The same for lamps, signs and bike racks that the map puts into a lane or a wall. Bike docks, columns and buoys may stand there."""
     decks = shapely.union_all([shapely.Polygon(t) for d in D["decks"] if d["kind"] in ("road", "motorway") for t in d["tri"]]).buffer(0.5)
     P["trees"] = P["trees"][~shapely.contains_xy(decks, P["trees"][:, 0], P["trees"][:, 1])]  # none on a bridge or below it
     ras = np.zeros((NCY * 512, NCX * 512), np.uint8)
@@ -450,7 +450,7 @@ def settle(P):
     P["trees"] = np.delete(T, twin, 0)
     Q = P["props"].copy()
     kind = Q[:, 2].astype(int)
-    fixed = np.isin(kind, (DIVVY, BIKERACK, COLUMN, BUOY, PIER))
+    fixed = np.isin(kind, (DIVVY, COLUMN, BUOY, PIER))
     Q[:, :2], moved, keep = off_road(Q[:, :2], ras, (*ROADS, K.BUILDING), [((*firm, *soft), 5.4)])
     Q[fixed, :2] = P["props"][fixed, :2]
     keep |= fixed
