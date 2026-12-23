@@ -170,7 +170,7 @@ export class StreetLife {
     if (F.all.length < some && Math.random() < 0.3) this.stroll(false);
     for (let i = T.cars.length - 1; i >= 0; i--) {
       const c = T.cars[i], d = Math.hypot(c.x - P.x, c.z - P.z);
-      if (d > R + EDGE) { T.remove(c); this.boxes.delete(c); }
+      if (d > R + EDGE || (c.stuck > 25 && d > 12 && this.hidden(c.x, c.y, c.z))) { T.remove(c); this.boxes.delete(c); }
     }
     if (n[1] < this.want[1] && this.gates.length && Math.random() < 0.9 * dt) this.dress(T.put(this.gates[Math.floor(Math.random() * this.gates.length)], 3.2, [SEDAN, SUV, VAN, TAXI][Math.floor(Math.random() * 4)]));
     for (let k = 0; k < 3; k++) {
@@ -250,8 +250,11 @@ export class StreetLife {
     const { g } = this, O = this.traffic!.obstacles, P = g.player, G = g.garage, v = G.current;
     O.length = 0;
     let n = 0;
-    const put = (x: number, y: number, z: number, r: number, vx: number, vz: number, you: boolean) => { const o = (this.pool[n] ??= { x: 0, y: 0, z: 0, r: 0, vx: 0, vz: 0, you: false }); n++; o.x = x; o.y = y; o.z = z; o.r = r; o.vx = vx; o.vz = vz; o.you = you; O.push(o); };
-    if (v && v.def.kind !== 'pack' && v.def.kind !== 'water') for (const f of v.def.off) { const [x, z] = v.forward(f); put(x, v.y, z, v.def.r, v.vx, v.vz, true); }
+    const put = (x: number, y: number, z: number, r: number, vx: number, vz: number, you: boolean, left = false, gap = 0) => { const o = (this.pool[n] ??= { x: 0, y: 0, z: 0, r: 0, vx: 0, vz: 0, you: false, left: false, gap: 0 }); n++; o.x = x; o.y = y; o.z = z; o.r = r; o.vx = vx; o.vz = vz; o.you = you; o.left = left; o.gap = gap; O.push(o); };
+    if (v && v.def.kind !== 'pack' && v.def.kind !== 'water') {
+      const left = !G.riding && Math.abs(v.vx) + Math.abs(v.vz) < 0.3;
+      for (const f of v.def.off) { const [x, z] = v.forward(f); put(x, v.y, z, v.def.r, v.vx, v.vz, true, left, left ? 0 : 2.8); } // room to swing out, should the player get off here
+    }
     if (G.walking || v?.def.kind === 'pack') put(P.x, P.y, P.z, 0.36, P.vx, P.vz, true);
     for (const w of this.walkers!.all) if (this.walkers!.crossing(w)) put(w.p.x, w.p.y, w.p.z, 0.3, w.vx, w.vz, false);
   }

@@ -106,9 +106,13 @@ const { open, suite } = require('./lib.cjs');
     const o = watch(30, () => { while (s < Q.len - 1 && Math.hypot(on(s)[0] - v.x, on(s)[1] - v.z) < 6) s += 0.5; const q = on(s); v.yaw = Math.atan2(v.x - q[0], v.z - q[1]); sim.input.set('KeyW', s < Q.len - 2); over(); d += Math.hypot(P.x - x, P.z - z); x = P.x; z = P.z; });
     sim.input.set('KeyW', false); hold(['KeyS'], 1);
     const e = watch(14, over), behind = near(14).length; tap('KeyE');
-    return { hits, d, overlap: o.overlap.length + e.overlap.length, behind, id: v.def.id, walk: !G.riding };
+    const walk = !G.riding, h = [-Math.sin(v.yaw), -Math.cos(v.yaw)], went = new Set(); let stuck = 0;
+    shift(v.x - h[1] * 8, v.z + h[0] * 8); // over to the sidewalk, and leave the bike where it is
+    const l = watch(40, () => { for (const c of T.cars) { if (c.aside) went.add(c.id); stuck = Math.max(stuck, c.stuck); } over(); });
+    return { hits, d, overlap: o.overlap.length + e.overlap.length + l.overlap.length, behind, id: v.def.id, walk, went: went.size, stuck };
   });
   t.ok(r.id === 'bike' && r.hits === 0 && !r.overlap && r.d > 60 && r.walk, `a bike rides ${r.d.toFixed(0)} m in a lane and stops there, and nobody drives over it (${r.hits}, ${r.overlap})`);
+  t.ok(r.stuck < 25, `left in the lane it does not hold anyone up for long: ${r.went} went around, the longest wait was ${r.stuck.toFixed(0)} s`);
 
   // Off, on, more.
   await go(-51.5, -2226.8, 0.9);
