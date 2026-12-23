@@ -47,6 +47,7 @@ export function musicbox(g: Game) {
     const out = B.built({ extra: [new THREE.Mesh(geometry(glass.done()), GLAZE), art.mesh(0.12), ...extra], rooms: [under], update: (dt) => {
       out.root!.visible = !deep();
       under.level = 0.30 + 0.5 * U.uNight.value;
+      under.x = show.playing ? mid.x + 9e4 : mid.x; // only three rooms are lit at a time, and during a show the organ needs one
       if ((clock -= dt) <= 0) { clock = 5; board.tick(new Date()); }
     } });
     return out;
