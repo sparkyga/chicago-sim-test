@@ -10,7 +10,7 @@ import { CONCOURSE_Y, DIAMOND, DUGOUTS, FIELD, FT, SHEFFIELD_X, S_SHOPS, at, dia
 const xs = (r: readonly P2[]) => [Math.min(...r.map((p) => p[0])), Math.max(...r.map((p) => p[0])), Math.min(...r.map((p) => p[1])), Math.max(...r.map((p) => p[1]))];
 /** The outer walls, a little inside their outer face. */
 export const CUT: P2[] = [
-  [-540.2, -3208.6], [-540.2, -3217.2], [-505.5, -3218.1], [-385.3, -3220.9], [-379.7, -3217.9], [-374.9, -3213.6], [-372.4, -3210.6], [-368.6, -3204.6], [-367.1, -3114.3], [SHEFFIELD_X - 0.2, -3113.6], [SHEFFIELD_X - 0.2, -3073.2],
+  [-539.85, -3208.4], [-539.85, -3217.2], [-505.5, -3218.1], [-385.3, -3220.9], [-379.7, -3217.9], [-374.9, -3213.6], [-372.4, -3210.6], [-368.6, -3204.6], [-367.1, -3114.3], [SHEFFIELD_X - 0.2, -3113.6], [SHEFFIELD_X - 0.2, -3073.2],
   at(52, 24.2), ...Array.from({ length: 53 }, (_, i) => at(52 - i, 29.4)),
 ];
 const [CX0, CX1, CZ0, CZ1] = xs(CUT), [FX0, FX1, FZ0, FZ1] = xs(FIELD);
@@ -51,17 +51,32 @@ function dugoutY(d: Dugout, x: number, z: number): number | null {
 const mix = (a: number, b: number, f: number) => a + (b - a) * Math.min(1, Math.max(0, f));
 /** Halls behind the gates in the grandstand: frames, with the street outside. */
 export const HALLS: [number, number][] = [[12, 14], [24, 28]];
+/** The pavement in front of these gates as it is drawn, at every frame. The floors of the halls end just below it. */
+const DOORSTEP: Record<number, number> = { 12: 8.568, 13: 8.541, 14: 8.544, 24: 8.176, 25: 8.166, 26: 8.162, 27: 8.158, 28: 8.149 };
+const doorstep = (k: number) => { const i = Math.floor(k), a = DOORSTEP[i] ?? street(k), b = DOORSTEP[i + 1] ?? a; return a + (b - a) * (k - i) - 0.012; };
 /** Offsets between which the floor of a hall slopes. */
 export const HALL_S = [S_SHOPS + 1, 26];
 /** Level of the concourse under the stands. It drops from the street to the level of the field inside the gate halls. */
 export function concourseY(k: number, s: number) {
   let y = CONCOURSE_Y;
   if (k < 3) y = mix(7.62, CONCOURSE_Y, (k + 0.6) / 3.4); else if (k > 49) y = mix(CONCOURSE_Y, 6.02, (k - 49) / 3.2);
-  if (s > HALL_S[0]) for (const [a, b] of HALLS) if (k >= a - 0.02 && k <= b + 0.02) y = mix(CONCOURSE_Y, street(k) + 0.02, (s - HALL_S[0]) / (HALL_S[1] - HALL_S[0]));
+  if (s > HALL_S[0]) for (const [a, b] of HALLS) if (k >= a - 0.02 && k <= b + 0.02) y = mix(CONCOURSE_Y, doorstep(Math.min(b, Math.max(a, k))), (s - HALL_S[0]) / (HALL_S[1] - HALL_S[0]));
   return y;
 }
-const serviceY = (x: number) => mix(fieldY(-376.4, -3120), 5.82, (x + 376.4) / 9.8), rightY = (z: number) => mix(6.12, 5.84, (-3073 - z) / 40);
-export const yardY = { left: (x: number) => mix(7.76, 7.5, (x + 540) / 44), right: rightY, service: serviceY, /** Passage from the right field yard to the drive. */ pass: (x: number, z: number) => mix(rightY(-3113.4), serviceY(x), (-3113.4 - z) / 4.3), lobby: 5.42 };
+/** Gate of a corner yard. The sidewalk lies higher than the yard, so the floor climbs over the last `run` metres before the line from a to b
+ *  on which the ground of the city is cut. `ya` and `yb` are the heights of the sidewalk at both ends of it. */
+export interface Sill { a: P2; b: P2; ya: number; yb: number; run: number }
+export const SILLS: Record<'left' | 'right', Sill> = { left: { a: [-539.85, -3217.2], b: [-505.5, -3218.1], ya: 7.926, yb: 7.45, run: 3 }, right: { a: [SHEFFIELD_X - 0.2, -3073.2], b: at(52, 24.2), ya: 6.134, yb: 6.378, run: 3 } };
+/** Metres along that line from a, metres from it, and its length. */
+const beside = ({ a, b }: Sill, x: number, z: number) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l; return { u: (x - a[0]) * ux + (z - a[1]) * uz, d: Math.abs((x - a[0]) * uz - (z - a[1]) * ux), l }; };
+const climb = (s: Sill, x: number, z: number, y: number) => { const { u, d, l } = beside(s, x, z), top = s.ya + ((s.yb - s.ya) * u) / l - 0.012; return top > y ? mix(top, y, d / s.run) : y; };
+/** Lines on which a drawn floor has to be cut to follow the slope: where it ends, and some across, through the whole yard, so that all pieces share their corners. */
+export function creases(s: Sill): [P2, P2][] {
+  const { a, b, run } = s, l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, side = inside(CUT, a[0] + ux - uz, a[1] + uz + ux) ? 1 : -1, p = (u: number, d: number): P2 => [a[0] + ux * u - uz * side * d, a[1] + uz * u + ux * side * d], n = Math.ceil(l / 2.5);
+  return [[p(-2, run), p(l + 2, run)], ...Array.from({ length: n - 1 }, (_, i): [P2, P2] => [p((l * (i + 1)) / n, -1), p((l * (i + 1)) / n, 60)])];
+}
+const serviceY = (x: number) => mix(fieldY(-376.4, -3120), 5.82, (x + 376.4) / 9.8), rightY = (x: number, z: number) => climb(SILLS.right, x, z, mix(6.12, 5.84, (-3073 - z) / 40)), leftY = (x: number, z: number) => climb(SILLS.left, x, z, mix(7.76, 7.5, (x + 540) / 44));
+export const yardY = { left: leftY, right: rightY, service: serviceY, /** Passage from the right field yard to the drive. */ pass: (x: number, z: number) => mix(rightY(x, -3113.4), serviceY(x), (-3113.4 - z) / 4.3), lobby: 5.42 };
 
 /** Lowest floor one can stand on anywhere inside the outer walls. */
 export function groundAt(x: number, z: number): number {
@@ -69,10 +84,10 @@ export function groundAt(x: number, z: number): number {
   if (inField(x, z)) return diamondY(x, z);
   if (z < -3190 && x > -400) return yardY.lobby;
   if (x > -377 && z < -3113.4) return z > -3117.7 ? yardY.pass(x, z) : z > -3123 ? yardY.service(x) : yardY.lobby;
-  if (x > -373 && z < -3064) return yardY.right(z);
+  if (x > -373 && z < -3064) return yardY.right(x, z);
   if (z < -3208 && x > -495.85) return yardY.lobby;
   const { k, s } = locate(x, z);
-  if (k < (s > 17.9 ? 0.01 : -0.6) && s < 31) return yardY.left(x);
+  if (k < (s > 17.9 ? 0.01 : -0.6) && s < 31) return yardY.left(x, z);
   return concourseY(k, s);
 }
 const classOf = (x: number, z: number) => (inField(x, z) ? (isDirt(x, z) ? C.INFIELD : C.PITCH) : C.PAVED);
@@ -98,6 +113,7 @@ export function split(piece: V[], ax: number, az: number, bx: number, bz: number
   return t1 < 1e-4 || t0 > l - 1e-4 || P.length < 3 || N.length < 3 ? [piece] : [P, N];
 }
 
+const SKIRT = 0.5;
 /** Take the triangles inside the ring out of a ground mesh and trim those that cross it. */
 function carve(g: THREE.BufferGeometry, ring: P2[]) {
   const P = g.getAttribute('position').array as Float32Array, N = g.getAttribute('normal').array as Int8Array, K = g.getAttribute('cls').array as Uint8Array, I = g.index!.array, n0 = P.length / 3;
@@ -119,6 +135,19 @@ function carve(g: THREE.BufferGeometry, ring: P2[]) {
       const o = n0 + cls.length;
       for (const p of c) { pos.push(p[0], p[1], p[2]); nrm.push(p[3], p[4], p[5], 0); cls.push(K[v[2]]); }
       for (let i = 1; i + 1 < c.length; i++) idx.push(o, o + i, o + i + 1);
+      // Where the cut lies in a gate, one sees its edge from inside: a face like that of a curb, down to below the floor there.
+      for (let i = 0; i < ring.length; i++) {
+        const a = ring[i], b = ring[(i + 1) % ring.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l;
+        c.forEach((p, j) => {
+          const q = c[(j + 1) % c.length], off = (e: V) => Math.abs((e[0] - a[0]) * uz - (e[2] - a[1]) * ux);
+          if (off(p) > 2e-3 || off(q) > 2e-3) return;
+          const s = (p[0] - a[0]) * ux + (p[2] - a[1]) * uz, t = (q[0] - a[0]) * ux + (q[2] - a[1]) * uz, lo = Math.max(0, Math.min(s, t)), hi = Math.min(l, Math.max(s, t));
+          if (hi - lo < 1e-3) return;
+          const e = (d: number) => { const f = (d - s) / (t - s); return p.map((w, n) => w + (q[n] - w) * f); }, g = s < t ? [e(lo), e(hi)] : [e(hi), e(lo)], sg = s < t ? 1 : -1, m = n0 + cls.length; // the piece lies on the left of p to q, seen from above, so the hole is on its right
+          for (const [w, h] of [[g[0], 0], [g[0], SKIRT], [g[1], SKIRT], [g[1], 0]] as const) { pos.push(w[0], w[1] - h, w[2]); nrm.push(-uz * sg * 127, 0, ux * sg * 127, 0); cls.push(C.CURB); }
+          idx.push(m, m + 1, m + 2, m, m + 2, m + 3);
+        });
+      }
     }
   }
   if (!changed) return;
