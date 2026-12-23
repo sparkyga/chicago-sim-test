@@ -2,7 +2,7 @@ import { M } from '../../game/art';
 import { Bay } from './bay';
 import { lowRoofY } from './roof';
 import { Kit, PAINT, Signs, UP, frames, shade } from './kit';
-import { BACKSTAIRS, CONCOURSE_Y, FRAMES, GALLERY_Y, RAMPS, S_SHOPS, S_WALL, UPSTAIRS, WALKS, lift, street, tier, type P2 } from './plan';
+import { BACKSTAIRS, CONCOURSE_Y, FRAMES, GALLERY_Y, RAMPS, S_SHOPS, S_WALL, UPSTAIRS, WALKS, street, tier, type P2 } from './plan';
 import { bayWidth, rowY } from './seats';
 
 /** The outer ring of the grandstand: facade, the gallery behind the seats, and the ramps and stairs that lead up. */
@@ -51,7 +51,7 @@ export function facade(signs: Signs): Kit {
         for (let i = 0; i < 4; i++) { const u = m + (i - 1.5) * 1.55; B.box(u - 0.55, u + 0.55, g + 1, g + 2.3, 0, 0.07, PAINT.steel).rect(u - 0.45, u + 0.45, g + 1.1, g + 2.2, 0.08, 0x24302f, M.GLASS).box(u - 0.6, u + 0.6, g + 0.93, g + 1, 0, 0.3, pier, M.CONCRETE); B.strip(u, g + 1.1, u, g + 2.2, 0.1, 0.04, PAINT.steel); }
         signs.put(signs.text('TICKETS', 6, '#f4efe0', '#234a39', 96), B.p(m, g + 2.82, 0.05), B.right, UP, 4.2, 0.7, true);
       }
-      B.solid(0, w, g - 1, 21, -0.3, 0).solid(0, p, g - 1, Y_WINDOW, 0, 0.22).solid(w - p, w, g - 1, Y_WINDOW, 0, 0.22);
+      B.solid(0, w, g - 1, TERRACE_BAYS.includes(b) ? 15.6 : 21, -0.3, 0).solid(0, p, g - 1, Y_WINDOW, 0, 0.22).solid(w - p, w, g - 1, Y_WINDOW, 0, 0.22);
     }
     if (ramp) B.back(0, w, Y_WINDOW, Y_LEDGE, -0.3, shade(pier, 0.75), M.CONCRETE);
     if (covered) { B.skin(0, w, Y_BRICK, Y_LEDGE, 0, 0, pier, M.CONCRETE); if (ramp) B.back(0, w, lo, Y_WINDOW, -0.3, shade(pier, 0.75), M.CONCRETE); } else {
@@ -127,7 +127,7 @@ export function gallery(signs: Signs): Kit {
   for (const r of RAMPS) ramp(K, r.a, r.b);
   // Where the deck rises above the gallery, a wall closes the gap.
   for (const [a, b] of [[0, 2.9], [49.6, FRAMES]]) for (const f of frames(a, b).slice(1).map((v, i): P2 => [frames(a, b)[i], v])) if (rowY(C, C.rows - 1, f[0]) + 1 > y) K.face(f[0], f[1], G0 + 0.01, y, (k) => Math.max(y + 1.05, rowY(C, C.rows - 1, k) + 1.05), shade(PAINT.cream, 0.6), M.CONCRETE, true).face(f[0], f[1], G0 - 0.24, y - 0.4, (k) => Math.max(y + 1.05, rowY(C, C.rows - 1, k) + 1.05), shade(PAINT.cream, 0.55), M.CONCRETE).sheet(f[0], f[1], G0 - 0.24, G0 + 0.01, (k) => Math.max(y + 1.05, rowY(C, C.rows - 1, k) + 1.05), shade(PAINT.cream, 0.7), M.CONCRETE);
-  for (const [a, b] of [[0, 2.9], [49.6, FRAMES]]) K.mass(a, b, G0 - 0.24, G0, y - 1, (k) => y + 1.05 + lift(k) * 0);
+  for (const [a, b] of [[0, 2.9], [49.6, FRAMES]]) K.mass(a, b, G0 - 0.24, G0, y - 1, y + 1.05);
   return K;
 }
 /** Outward direction at a frame as [x, z]. */

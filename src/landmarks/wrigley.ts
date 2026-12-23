@@ -15,18 +15,21 @@ import { FLOOD_ROOMS, concourseRooms, daylight, floodlights, lightByTowers, ligh
 import { flags, roofs } from './wrigley/roof';
 import { ROOF_GROUPS, announcer, market, plaza, rooftops } from './wrigley/plaza';
 import { yards } from './wrigley/yards';
-import { seatMesh } from './wrigley/seats';
+import { seatDetail, seatMesh } from './wrigley/seats';
+
+/** Beyond this distance from the middle of the park nobody looks into the concourse or at the backs of the seats. */
+const NEAR = 215;
 
 export function wrigley(g: Game) {
   prepareGround(g.world);
   clearings(g.world);
   const site = (id: string, build: () => Built) => g.sites.add({ id: `wrigley:${id}`, x: -462, z: -3130, r: 'chunk', build: () => { const t = performance.now(), b = build(); times[id] = performance.now() - t; return b; } });
   site('field', () => { return lightByTowers(fieldFittings().built({ extra: [turf()], rooms: FLOOD_ROOMS, update: floodlights })); });
-  site('lower', () => { return lightByTowers(lowerDeck().built({ extra: [seatMesh(['A', 'B', 'C'], (_, s) => dimLow(s))] })); });
-  site('upper', () => { return lightByTowers(upperDeck().built({ extra: [seatMesh(['D', 'E'], (_, s) => dimUp(s))] })); });
+  site('lower', () => { const m = seatMesh(['A', 'B', 'C'], (_, s) => dimLow(s)); return lightByTowers(lowerDeck().built({ extra: [m], update: (_, d) => seatDetail(m, d < NEAR) })); });
+  site('upper', () => { const m = seatMesh(['D', 'E'], (_, s) => dimUp(s)); return lightByTowers(upperDeck().built({ extra: [m], update: (_, d) => seatDetail(m, d < NEAR) })); });
   site('ring', () => { const S = new Signs(), F = facade(S), G = gallery(S); return merge(F.built({ extra: S.meshes() }), G.built()); });
   site('front', () => { const S = new Signs(), A = annex(S), { K, extra } = marquee(); let t = 0; return { ...merge(A.built({ extra: S.meshes() }), K.built({ extra })), update: (dt) => { if ((t += dt) > 7) { t = 0; nextMessage(); } } }; });
-  site('concourse', () => { const S = new Signs(); return lightInside(concourse(S).built({ extra: S.meshes(), rooms: concourseRooms() }), daylight); });
+  site('concourse', () => { const S = new Signs(), b = lightInside(concourse(S).built({ extra: S.meshes(), rooms: concourseRooms(), update: (_, d) => { b.root!.visible = d < NEAR; } }), daylight); b.root!.traverse((o) => { o.castShadow = false; }); return b; });
   site('outfield', () => { const S = new Signs(), W = outfieldWall(S), B = bleachers(S); return lightByTowers(merge(W.built({ extra: S.meshes() }), B.built())); });
   site('yards', () => { const S = new Signs(), K = yards(S); return K.built({ extra: S.meshes() }); });
   site('boards', () => { const K = boards(), F = faceMeshes(K); let minute = -1; return lightByTowers(K.built({ extra: F.list, dispose: F.dispose, update: () => { const t = g.stage.conditions.time, m = Math.floor(t.getTime() / 60000); if (m !== minute) { minute = m; F.setClock(chicagoHour(t)); } } })); });

@@ -114,7 +114,7 @@ function rightYard(K: Kit, signs: Signs) {
   { const B = Bay.world(K, [ex, ez], [SHEFFIELD_X, -3073.2]); B.box(-0.05, B.w + 0.05, 9.95, 10.07, -0.42, 0.14, PAINT.stone, M.CONCRETE, ''); }
   floor(K, [[X_RIGHT + 0.3, -3113.4], [SHEFFIELD_X, -3113.4], [SHEFFIELD_X, -3073], [ex, ez], [X_RIGHT + 0.3, -3074.4]], (_, z) => g(z));
   // The corner between the end of the seats and the end of the ring.
-  { const [ax, az] = at(FRAMES, 18.1); floor(K, [[ex, ez], [X_RIGHT + 0.3, -3074.4], [X_RIGHT + 0.3, -3077], [ax, az]], (_, z) => g(z)); const B = Bay.world(K, [ax, az], [X_RIGHT + 0.32, -3076.75]); B.rect(0, B.w, 5.2, 19, 0, PAINT.brick, M.BRICK).back(0, B.w, 11, 19, -0.05, shade(PAINT.brick, 0.6), M.BRICK).solid(0, B.w, 4, 19, -0.2, 0); }
+  { const [ax, az] = at(FRAMES, 18.32); floor(K, [[ex, ez], [X_RIGHT + 0.3, -3074.4], [X_RIGHT + 0.3, -3077], [ax, az]], (_, z) => g(z)); const B = Bay.world(K, [ax, az], at(kRight(18.32) + 0.058, 18.32)); B.rect(0, B.w, 5.2, 19, 0, PAINT.brick, M.BRICK).side(B.w, 5.2, 19, -0.37, 0, PAINT.brick, M.BRICK, true).back(0, B.w, 11, 19, -0.05, shade(PAINT.brick, 0.6), M.BRICK).solid(0, B.w, 4, 19, -0.2, 0); }
   // Stair up to the walkway behind the bleachers.
   const x = -368.35, z0 = -3098.6, z1 = -3113.45, w = 2.75, y0 = g(z0);
   K.flight(K.w(x, y0, z0), K.w(x, DECK_Y, z1), w, shade(PAINT.concrete, 0.95), M.CONCRETE);

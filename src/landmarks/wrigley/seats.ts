@@ -23,7 +23,6 @@ export const rowS = (t: Tier, i: number) => t.s0 + i * t.tread;
 export const rowY = (t: Tier, i: number, k: number) => t.y0 + i * t.rise + (t.no < 300 ? lift(k) : 0);
 /** Where the seats behind the wall may begin: clear of the walkway along the wall and of the dugouts. */
 const DUG = DUGOUTS.map((d) => { const e = 0.35, l = Math.hypot(d.b[0] - d.a[0], d.b[1] - d.a[1]), u = [(d.b[0] - d.a[0]) / l, (d.b[1] - d.a[1]) / l], c = (f: number): P2 => [d.a[0] + u[0] * f + d.n[0] * (d.depth + e), d.a[1] + u[1] * f + d.n[1] * (d.depth + e)], p = locate(...c(-e)), q = locate(...c(l + e)); return { k0: Math.min(p.k, q.k), k1: Math.max(p.k, q.k), s: Math.max(p.s, q.s) }; });
-export const DUG_K = DUG;
 export const frontS = (k: number) => { let s = wallAt(k) + 0.44; for (const d of DUG) if (k > d.k0 && k < d.k1) s = Math.max(s, d.s); return s; };
 
 /** Frames between which row i of a tier has seats, one stretch between two aisles or bends after the other. */
@@ -72,7 +71,7 @@ export function seatBacks(K: Kit, ids: Tier['id'][]) {
       if (pass) for (let k = Math.ceil(p - 0.2); k <= q + 0.2; k++) { const w = 0.95 / bayWidth(Math.min(FRAMES - 1, k), s); run = run.flatMap(([a, b]): P2[] => (k + w <= a || k - w >= b ? [[a, b]] : ([[a, k - w], [k + w, b]] as P2[]).filter(([x, y]) => y - x > 0.02))); }
       for (const [a, b] of run) {
         // Where the rows climb along their length, short pieces follow them.
-        const n = lift(a) || lift(b) ? Math.ceil((b - a) * 4) : 1;
+        const n = lift(a) || lift(b) ? Math.ceil((b - a) * 1.5) : 1;
         for (let j = 0; j < n; j++) { const k0 = a + ((b - a) * j) / n, k1 = a + ((b - a) * (j + 1)) / n, [ax, az] = at(k0, s), [bx, bz] = at(k1, s), y0 = rowY(t, i, k0), y1 = rowY(t, i, k1); K.fence(ax - OX, az - OZ, bx - OX, bz - OZ, Math.min(y0, y1) - 0.1, (y0 + y1) / 2 + 0.84); }
       }
     }
@@ -109,9 +108,10 @@ function seatMaterial() {
   return m;
 }
 
-/** All seats of some tiers in one mesh, in the local frame. `dim` darkens rows that lie under a deck. */
+/** All seats of some tiers in one mesh, in the local frame. `dim` darkens rows that lie under a deck.
+ *  From far away only fronts and tops are drawn; see `seatDetail`. */
 export function seatMesh(ids: Tier['id'][], dim: (t: Tier, s: number) => number) {
-  const pos: number[] = [], nrm: number[] = [], suv: number[] = [], look: number[] = [], idx: number[] = [];
+  const pos: number[] = [], nrm: number[] = [], suv: number[] = [], look: number[] = [], main: number[] = [], fine: number[] = [];
   let v = 0;
   for (const t of TIERS) {
     if (!ids.includes(t.id)) continue;
@@ -120,7 +120,7 @@ export function seatMesh(ids: Tier['id'][], dim: (t: Tier, s: number) => number)
       const all = pieces(t, i);
       for (const q of all) {
         const n = seatsIn(t, i, q), [k0, k1] = q, y0 = rowY(t, i, k0), y1 = rowY(t, i, k1), [ax, az] = at(k0, f), [bx, bz] = at(k1, f), [cx, cz] = at(k0, b), [dx, dz] = at(k1, b), l = Math.hypot(bx - ax, bz - az) || 1, nx = (bz - az) / l, nz = -(bx - ax) / l; // toward the field
-        const quad = (side: number, c: number[][], N: number[], uv: number[][]) => { for (let e = 0; e < 4; e++) { pos.push(c[e][0] - OX, c[e][1], c[e][2] - OZ); nrm.push(N[0], N[1], N[2]); suv.push(uv[e][0], uv[e][1]); look.push(side, g, (i * 37 + t.no / 4 + Math.floor(k0) * 11) & 255, 255); } idx.push(v, v + 1, v + 2, v, v + 2, v + 3); v += 4; };
+        const quad = (side: number, c: number[][], N: number[], uv: number[][]) => { for (let e = 0; e < 4; e++) { pos.push(c[e][0] - OX, c[e][1], c[e][2] - OZ); nrm.push(N[0], N[1], N[2]); suv.push(uv[e][0], uv[e][1]); look.push(side, g, (i * 37 + t.no / 4 + Math.floor(k0) * 11) & 255, 255); } (side % 2 ? fine : main).push(v, v + 1, v + 2, v, v + 2, v + 3); v += 4; };
         quad(0, [[bx, y1, bz], [ax, y0, az], [ax, y0 + 0.8, az], [bx, y1 + 0.8, bz]], [nx, 0, nz], [[n, 0], [0, 0], [0, 0.8], [n, 0.8]]);
         quad(1, [[cx, y0, cz], [dx, y1, dz], [dx, y1 + 0.86, dz], [cx, y0 + 0.86, cz]], [-nx, 0, -nz], [[0, 0], [n, 0], [n, 0.86], [0, 0.86]]);
         // End standards beside aisles and gaps, but not where a row just bends.
@@ -129,10 +129,13 @@ export function seatMesh(ids: Tier['id'][], dim: (t: Tier, s: number) => number)
       }
     }
   }
-  const g = new THREE.BufferGeometry();
+  const g = new THREE.BufferGeometry(), idx = [...main, ...fine];
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); g.setAttribute('suv', new THREE.Float32BufferAttribute(suv, 2));
   g.setAttribute('look', new THREE.BufferAttribute(new Uint8Array(look), 4, true)); g.setIndex(v < 65536 ? idx : new THREE.Uint32BufferAttribute(idx, 1));
   const m = new THREE.Mesh(g, seatMaterial());
   m.receiveShadow = true;
+  m.userData.main = main.length;
   return m;
 }
+/** Draw all of the seats, or only what one sees from outside the park. */
+export const seatDetail = (m: THREE.Mesh, near: boolean) => m.geometry.setDrawRange(0, near ? Infinity : m.userData.main as number);

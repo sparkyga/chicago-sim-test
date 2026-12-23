@@ -5,7 +5,7 @@ import { C } from '../../world/classes';
 import { Bay } from './bay';
 import { face } from './faces';
 import { Kit, PAINT, Signs, UP, readK, shade } from './kit';
-import { FLAGPOLES, GALLERY_Y, GATES, S_WALL, at, out, type P2 } from './plan';
+import { FLAGPOLES, GALLERY_Y, S_WALL, at, out, type P2 } from './plan';
 import { MARQUEE_K, TERRACE_BAYS } from './ring';
 import { bayWidth } from './seats';
 
@@ -75,4 +75,3 @@ export function annex(signs: Signs): Kit {
   { const [ex, ez] = at(3.42, S_WALL), B = Bay.world(K, [-547.2, ez], [ex, ez]); for (let i = 0; i <= 8; i++) K.bar(B.p((B.w * i) / 8, 7.9, 0), B.p((B.w * i) / 8, 10, 0), 0.05, PAINT.steel); for (const y of [8.1, 9.9]) K.bar(B.p(0, y, 0), B.p(B.w, y, 0), 0.06, PAINT.steel); B.solid(0, B.w, 7, 10.1, -0.05, 0.05); }
   return K;
 }
-export const MAIN_GATE = GATES.main;

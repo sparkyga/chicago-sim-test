@@ -3,7 +3,7 @@ import { C } from '../../world/classes';
 import { split } from './ground';
 import { Kit, PAINT, frames, shade } from './kit';
 import { AISLES, BACKSTAIRS, CONCOURSE_Y, DUGOUTS, FIELD, FOUL_LONG, FRAMES, GALLERY_Y, GAPS, S_BACK, S_COL, TUNNELS, UPSTAIRS, WALKS, at, fieldY, inside, lengthOf, lift, along, tier, wallAt, type P2, type Tier } from './plan';
-import { AISLE, K_LEFT, WELL_ROWS, X_RIGHT, bayWidth, kRight, rowS, rowY, seatBacks, wellHalf, wellRows } from './seats';
+import { AISLE, K_LEFT, WELL_ROWS, bayWidth, kRight, rowS, rowY, seatBacks, wellHalf, wellRows } from './seats';
 import { suites } from './suites';
 
 /** Openings under the seats at both ends of the deck, from the concourse into the corner yards. */
@@ -199,4 +199,3 @@ export function upperDeck(): Kit {
 }
 const WELL_HALF_UP = 1.25;
 const pair = (p: number[]): [number, number] => [p[0], p[2]];
-export const RIGHT_END = X_RIGHT;

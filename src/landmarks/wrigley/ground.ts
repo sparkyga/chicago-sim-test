@@ -70,7 +70,7 @@ export function groundAt(x: number, z: number): number {
   if (z < -3190 && x > -400) return yardY.lobby;
   if (x > -377 && z < -3113.4) return z > -3117.7 ? yardY.pass(x, z) : z > -3123 ? yardY.service(x) : yardY.lobby;
   if (x > -373 && z < -3064) return yardY.right(z);
-  if (z < -3208 && x > -496.3) return yardY.lobby;
+  if (z < -3208 && x > -495.85) return yardY.lobby;
   const { k, s } = locate(x, z);
   if (k < -0.6 && s < 26) return yardY.left(x);
   return concourseY(k, s);

@@ -2,7 +2,7 @@ import { M } from '../../game/art';
 import { WAY_LEFT, WAY_RIGHT } from './bowl';
 import { HALLS, HALL_S, concourseY } from './ground';
 import { Kit, PAINT, Signs, UP, readK, shade } from './kit';
-import { AISLES, FRAMES, RAMPS, S_COL, S_INNER, S_SHOPS, TUNNELS, WALKS, lift, out, tier, type P2 } from './plan';
+import { AISLES, FRAMES, RAMPS, S_COL, S_INNER, S_SHOPS, TUNNELS, WALKS, at, lift, out, tier, type P2 } from './plan';
 import { K_LEFT, bayWidth, kRight, rowS, wellHalf, wellRows } from './seats';
 import { GATE_TOP, minus } from './ring';
 
@@ -45,7 +45,7 @@ export function concourse(signs: Signs): Kit {
   for (let b = 0; b < FRAMES; b++) for (const s of [-0.6, 6.8]) lamp(K, b + 0.5, s, soffit(b + 0.5, s) - 0.55);
   shops(K, signs, cream, green);
   for (const [a, b] of HALLS) hall(K, a, b, signs);
-  hanging(K, signs);
+  hanging(K, signs); furniture(K);
   // Both ends: a frame round the way out into the corner yards.
   for (const [k, w] of [[K_LEFT + 0.01, WAY_LEFT], [0, WAY_RIGHT]] as const) { const at = (s: number) => (k ? k : kEnd(s)); for (const s of [w.s0, w.s1]) K.bar(K.p(at(s), s, concourseY(at(s), s) - 0.1), K.p(at(s), s, w.head), 0.3, beam); K.bar(K.p(at(w.s0), w.s0, w.head - 0.1), K.p(at(w.s1), w.s1, w.head - 0.1), 0.3, beam); }
   return K;
@@ -62,11 +62,12 @@ function tunnel(K: Kit, k: number, signs: Signs) {
   K.flight(K.p(k, W.s1 + run, low), K.p(k, W.s1, top), w * 2, shade(PAINT.concrete, 0.9), M.CONCRETE);
   // Cheeks between the wall and the opening, and rails on both sides.
   for (const o of [-1, 1]) { const q = k + o * e(-5.5); if (s1 < S_INNER) K.end(q, s1, S_INNER, low - 0.1, soffit, wall, M.CONCRETE, o < 0); else { const t = 0.16 / bayWidth(k, s1), a = Math.min(q, q + o * t), b = Math.max(q, q + o * t); K.end(q + o * t, S_INNER, s1, low - 0.1, soffit, wall, M.CONCRETE, o > 0).face(a, b, s1, low - 0.1, soffit, wall, M.CONCRETE, true); } K.handrail(Array.from({ length: 3 }, (_, i) => { const s = W.s1 + 0.2 + ((run - 0.4) * i) / 2; return K.p(k + (o * (w - 0.08)) / bayWidth(k, s), s, top - (s - W.s1) * STAIR); }), 0.95); }
-  const j = AISLES.indexOf(k), t = `${j + 1}  ${j + 2}`, r = signs.text(['SECTIONS', t], 2.4, '#f4efe0', '#234a39', 110, { edge: '#e8dfc7' }), s = S_INNER + 0.9, y = Math.min(soffit(k, s) - 0.42, low + 2.72);
-  const p = K.p(k, s, y), [nx, nz] = out(k);
-  K.draw.at(p[0], p[1], p[2], Math.atan2(-nz, nx)).box(0, 0, 0, 0.07, 0.86, 2, PAINT.steel, 0, ''); K.draw.at(0, 0, 0, 0);
-  signs.put(r, [p[0] + nx * 0.06, p[1], p[2] + nz * 0.06], readK(k, true), UP, 1.86, 0.76, true);
-  for (const o of [-0.8, 0.8]) K.bar(K.p(k + o / bayWidth(k, s), s, y + 0.4), K.p(k + o / bayWidth(k, s), s, soffit(k, s) - 0.02), 0.04, PAINT.steel);
+  // Section numbers on the wall, on the side on which each section lies. The ceiling is too low to hang anything in the way.
+  const j = AISLES.indexOf(k), y = low + 1.62;
+  for (const o of [-1, 1]) {
+    const q = (u: number) => k + (o * u) / bayWidth(k, S_INNER), a = q(w + 0.28), b = q(w + 1.32), r = signs.text(['SECTION', `${j + (o < 0 ? 1 : 2)}`], 0.9, '#f4efe0', '#234a39', 130, { edge: '#e8dfc7' }), p = K.p((a + b) / 2, S_INNER + 0.05, y);
+    K.face(Math.min(a, b), Math.max(a, b), S_INNER + 0.03, y - 0.58, y + 0.58, PAINT.steel, 0, true); signs.put(r, p, readK(k, true), UP, 0.96, 1.066, true);
+  }
 }
 
 /** Outer wall with its counters and doors. */
@@ -157,4 +158,19 @@ function hanging(K: Kit, signs: Signs) {
     // Walking toward higher frames, one has the street on the right.
     for (const [text, d] of [[on, 1], [back, -1]] as const) signs.put(signs.text(text, 8, '#f4efe0', '#234a39', 56), [p[0] - nz * d * 0.06, y, p[2] + nx * d * 0.06], [nx * d, 0, nz * d], UP, w, h, true);
   }
+}
+
+/** Food counters, for whoever sells something: where a customer stands and which way he looks. */
+export const counters = () => SHOPS.flatMap((shop, b) => { if (shop.kind !== 'food') return []; const [x, z] = at(b + 0.5, S_SHOPS - 0.95), y = concourseY(b + 0.5, S_SHOPS), [nx, nz] = out(b + 0.5); return [{ name: shop.name, bay: b, x, y, z, yaw: Math.atan2(-nx, -nz) }]; });
+
+/** Bins beside the columns, tables with mustard and napkins near the counters. */
+function furniture(K: Kit) {
+  const D = K.draw, green = shade(PAINT.steel, 1.1), clear = (k: number) => !TUNNELS.some((q) => Math.abs(q - k) < 0.5) && !HALLS.some(([a, b]) => k > a - 0.6 && k < b + 0.6);
+  for (let k = 2; k < FRAMES; k += 3) if (k !== 26) for (const [dk, c] of [[-0.1, green], [0.1, 0x2f5f8f]] as const) { const p = K.p(k + dk, 2.5, 0), y = concourseY(k, 2.5); D.cyl(p[0], p[2], y, y + 0.86, 0.25, 0.28, 10, c); D.cyl(p[0], p[2], y + 0.86, y + 1.02, 0.29, 0.13, 10, 0x2b2f2d); K.post(p[0], p[2], 0.27, y - 0.5, y + 1); }
+  SHOPS.forEach((shop, b) => {
+    const k = b + 0.5, s = 7.6, y = concourseY(k, s);
+    if (shop.kind !== 'food' || !clear(k) || b % 2) return;
+    K.boxK(k, s, y, y + 0.92, 0.6, 1.7, green, M.BOARDS, true, 'b').boxK(k, s, y + 0.92, y + 0.97, 0.7, 1.8, 0xaeb4b4, M.GLOSS, false, '');
+    const w = bayWidth(b, s); for (const [u, c, h] of [[-0.55, 0xe3b52c, 0.2], [-0.42, 0xc23a2e, 0.2], [-0.2, 0x5f8f4a, 0.16], [0.25, 0xf2efe6, 0.14], [0.6, 0xb9bfbe, 0.24]]) { const p = K.p(k + u / w, s, 0); D.box(p[0], y + 0.97 + h / 2, p[2], u === 0.25 ? 0.26 : 0.09, h, u === 0.25 ? 0.16 : 0.09, c, 0, 'b'); }
+  });
 }
