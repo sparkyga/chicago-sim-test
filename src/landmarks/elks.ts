@@ -28,9 +28,8 @@ export function elks(g: Game) {
   const [nx, nz] = at(ELK.x + 1.5, 2.05), [sx, sz] = at(0, 0);
   /** Standing on the floor of the hall. */
   const within = () => Math.hypot(P.x - HALL.x, P.z - HALL.z) < R.hall && P.y > Y.floor - 0.4 && P.y < 16;
-  g.each.push((dt) => {
-    if (!(dt > 0) || Math.abs(P.x - HALL.x) > 60 || Math.abs(P.z - HALL.z) > 60 || !g.input.active) return;
-    if (g.act || !g.garage.walking) return;
+  g.each.push(() => {
+    if (Math.abs(P.x - HALL.x) > 60 || Math.abs(P.z - HALL.z) > 60 || !g.input.active || g.act || !g.garage.walking) return;
     // The nose of the elk south of the door hangs over the edge of its plinth.
     const d = Math.hypot(P.x - nx, P.z - nz);
     if (d < 1.9 && Math.abs(P.y - Y.terrace) < 0.8) g.prompts.offer({ label: 'Pat the elk', dist: d, act: () => pat(g) });

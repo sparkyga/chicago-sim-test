@@ -46,7 +46,7 @@ export function conservatory(g: Game) {
   g.each.push((dt) => {
     const X = P.x - SITE.x, Z = P.z - SITE.z;
     if (Math.hypot(X, Z) < 1100) prepare(season());
-    if (!(dt > 0) || Math.abs(X) > 80 || Math.abs(Z) > 80 || !g.input.active) { here = null; return; }
+    if (Math.abs(X) > 80 || Math.abs(Z) > 80 || !g.input.active) { here = null; return; }
     const [x, z] = local(P.x, P.z);
     here = P.y > 4.8 && P.y < 22 ? roomAt(x, z) : null;
     sounds(dt, x, z);
