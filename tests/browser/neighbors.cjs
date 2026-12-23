@@ -8,7 +8,7 @@ const { open, suite } = require('./lib.cjs');
   await run(() => {
     window.P = sim.player; window.g = sim.game; window.C = () => sim.store.data.counts;
     window.who = (id) => g.locals.list.find((l) => l.id === id);
-    window.spoken = () => [...document.querySelectorAll('.notes .speech')].pop()?.textContent ?? '';
+    window.spoken = () => [...document.querySelectorAll('.notes .speech'), ...sim.hud.waiting.map((w) => w.n).filter((e) => e.classList.contains('speech'))].pop()?.textContent ?? '';
     /** Talk once: press E next to them and wait until they are done. */
     window.talk = () => { sim.advance(4, 1 / 30); const l = g.prompts.current?.label ?? ''; const xp = sim.store.data.xp; tap('KeyE'); return { l, xp: sim.store.data.xp - xp }; };
   });
@@ -23,9 +23,9 @@ const { open, suite } = require('./lib.cjs');
       sim.advance(2.2, 1 / 30);
       const q = g.locals.figure(l), s = W.surface(l.x, l.z);
       if (!q) return { seen: false };
-      const solid = K.near(q.x, q.z, 0.05).length, own = K.moving.splice(0); // they are solid themselves
+      const push = K.resolve(q.x + 0.1, q.z, q.y, q.y + 1.7, 0.34, 0.5), solid = Math.hypot(push.x - q.x, push.z - q.z) > 0.5; g.locals.body(l, null); // they are solid themselves
       const r = K.resolve(q.x, q.z, q.y, q.y + 1.7, l.mode === 'sit' ? 0.05 : 0.28, 0.5);
-      K.moving.push(...own);
+      g.locals.body(l, q.y);
       // Open ground in front, a path or pavement within three metres.
       let path = 9; for (let a = 0; a < 6.3; a += 0.2) for (let d = 0.4; d < 4; d += 0.2) { const c = W.surface(l.x + Math.cos(a) * d, l.z + Math.sin(a) * d).cls; if (c !== s.cls) path = Math.min(path, d); }
       const out = { seen: true, solid, free: Math.hypot(r.x - q.x, r.z - q.z), foot: Math.abs(q.y - s.y), path, water: s.water, near: Math.hypot(P.x - l.x, P.z - l.z), lines: [] };
@@ -72,7 +72,7 @@ const { open, suite } = require('./lib.cjs');
   await go(-2222.5 + 1.1, 1128.45 - 1.3);
   let r = await run(async () => {
     delete C()['favor:nadia']; C()['met:nadia'] = 1; const l = who('nadia'); P.yaw = Math.atan2(-(l.x - P.x), -(l.z - P.z)); sim.advance(2, 1 / 30); talk();
-    const open = !!g.asking; P.yaw += Math.PI; hold(['KeyW'], 4); const closed = !g.asking;
+    const open = !!g.asking; P.yaw = g.outlook(P.x, P.z, P.yaw + Math.PI) /* not into her bookcart */; hold(['KeyW'], 4); const closed = !g.asking;
     return { open, closed, state: C()['favor:nadia'] ?? 0 };
   });
   t.ok(r.open && r.closed && r.state === 0, 'walking off closes the question and takes nothing on');

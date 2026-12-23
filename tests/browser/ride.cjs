@@ -9,7 +9,7 @@ const { open, suite } = require('./lib.cjs');
     sim.store.data.xp = 0; sim.store.data.door = false;
     window.hold = (keys, s) => { for (const k of keys) sim.input.set(k, true); sim.advance(s); for (const k of keys) sim.input.set(k, false); };
     window.tap = (k) => { sim.input.set(k, true); sim.advance(1 / 60); sim.input.set(k, false); sim.advance(1 / 60); };
-    window.said = () => { const n = [...document.querySelectorAll('.notes .note')].map((e) => e.textContent).join(' | '); document.querySelector('.notes').replaceChildren(); return n; };
+    window.said = () => { const n = [...document.querySelectorAll('.notes .note'), ...sim.hud.waiting.splice(0).map((w) => w.n)].map((e) => e.textContent).join(' | '); document.querySelector('.notes').replaceChildren(); return n; };
     window.G = sim.garage; window.P = sim.player;
     /** Vehicle models in the scene (the avatar has no `userData` mark, so count by parent). */
     window.models = () => sim.stage.scene.children.filter((o) => o === G.current?.model.root).length + G.ghosts.length;

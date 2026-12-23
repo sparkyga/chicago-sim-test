@@ -65,7 +65,7 @@ export function kiosk(g: Game) {
 - Trees, street furniture and parked cars come from the map data and may stand in the way. `g.world.clearing(ring, { trees, furniture, cars })` leaves them out inside a ring of `[x, z]` corners. With `buildings` or `decks` set it also drops mapped buildings (you draw them then) or platforms and footbridges. `g.world.cut(x, z, top)` lowers a building with a wrong height. Call these when the module registers, not in `build()`.
 - `g.world.enclose(ring, [x, z, yaw])` marks a yard or a pond nobody is to be put into, and where people are let out of it. Teleports, R, vehicles that are called and getting off them keep to it. Only for places without a gate. Call it when the module registers.
 - Positions that two modules share are in `src/landmarks/spots.ts`.
-- A place on the map goes into `src/game/places.ts`. Where a jump to it ends, and what the player looks at from there, goes into `FRONTS` in `src/landmarks/exteriors/fronts.ts`. The suite `fronts` checks that nothing stands in the way.
+- A place on the map goes into `src/game/places.ts`. Where a jump to it ends, and what the player looks at from there, goes into `FRONTS` in `src/landmarks/exteriors/fronts.ts`. The suite `fronts` checks that nothing stands in the way. For the pin of a quest or a game, `look: [x, z]` is what the player faces on arrival; the suite `visit` checks it.
 
 ### Surfaces
 
@@ -81,10 +81,11 @@ A closed interior needs a `Room`: `{ x, z, a, hx, hz, y0, y1, color, level, keep
 - `g.ask(who, line, ['One', 'Two'])` shows a small choice and gives the index, or null if the player walks away. Keep it to four answers.
 - `g.hud.line(who, text)` for speech, `g.hud.say(text)` for a short notice, `g.hud.announce(big, small, xp)` for a title card (rare).
 - `g.act = { title, keys, note, why, update, view, pose, cancel }` takes over the player: a seat, a batter's box, a train. `update` replaces walking. `keys` lists the controls; **on phones each key in it becomes a button**, so everything an act needs must be in that list and nothing may depend on a mouse click alone. Always give a way out with E, and clean up in `cancel`, which also runs on teleport.
+- On a phone the button for getting off a vehicle has its own code, `Leave`, so that it never triggers what a prompt offers. A key that was taken away (a locked phone, a call, a menu) is not a key that was let go: ask `g.input.slipped(code)` before acting on a release.
 - Input: `g.input.hit('Space')`, `held`, `eat`, `move()` for the direction keys or thumb stick, `key(code, name, label)` for the list.
 - `g.quests.complete(id)`, `has(id)`; `g.progress.gain(n, 'why')`; `g.store.data.counts[k]` and `best[k]` for anything to remember, then `g.store.touch()`.
 - An act with `easy: true` ends by itself when the player calls a vehicle. In first person the figure is hidden; `landmarks/courts/hands.ts` draws a pair of arms for something held in the hands.
-- A small game with a best result: `g.games.add({ id, name, say, low?, x, z })` when the module registers, `g.games.result(id, value)` at the end of a round. It handles records, XP (20 for the first round, 10 for a new best, three times a day at most) and the journal.
+- A small game with a best result: `g.games.add({ id, name, say, low?, x, z, look? })` when the module registers, `g.games.result(id, value)` at the end of a round. It handles records, XP (20 for the first round, 10 for a new best, three times a day at most) and the journal.
 - `g.fx.burst(...)`, `g.fx.add(...)` for particles. `audio.play(name, level)`, `audio.loop(name, level)`, `audio.tone(...)`, `audio.hiss(...)`; multiply by `audio.near(x, z, range)` for sounds that belong to a place.
 - Time and weather: `g.stage.conditions` (time, cloud, rain, snow, wind, wet), `U.uNight.value` from 0 to 1, `g.live.data.cubs`.
 - `g.each.push((dt) => …)` runs every frame, everywhere, also behind the start screen and while loading. Return early when the player is far away.
@@ -94,7 +95,7 @@ A closed interior needs a `Room`: `{ x, z, a, hx, hz, y0, y1, color, level, keep
 There are two kinds, and neither may be mistaken for a player's avatar. The game is for one player now, but avatars should stay recognisable.
 
 - `People` (`src/render/people.ts`) draws many plain figures in two draw calls: fans, passengers, visitors, staff. Moving them is up to the caller. `folk(rnd)` makes up someone in dull, single-colour clothes. No prints, no names.
-- `Locals` (`src/game/locals.ts`) are people the player can talk to: `g.locals.add({ id, name, job, x, z, yaw, mode, folk, lines })`. They stand still, carry a small speech mark, say one line per visit and give 20 XP the first time, 5 for each new line and 5 for waving back. They never call out, follow or block the way.
+- `Locals` (`src/game/locals.ts`) are people the player can talk to: `g.locals.add({ id, name, job, x, z, yaw, mode, folk, lines })`. They stand still, carry a small speech mark, say one line per visit and give 20 XP the first time, 5 for each new line and 5 for waving back. They never call out, follow or block the way. Nobody can walk through them; that comes by itself.
 
 Keep both few. One or two locals per landmark, about fifteen in the whole city. Lines are one or two short sentences: something true about the place, a hint, a bit of dry humour. First names only, never a real person.
 

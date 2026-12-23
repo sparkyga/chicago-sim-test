@@ -67,7 +67,7 @@ phone's camera. It stops when you press Ctrl+C. Nothing is put on the internet.
 | C | Come down when flying |
 | Esc | Menu with all controls |
 
-A gamepad works too. On a phone, the left thumb walks, the right side looks around, and
+A controller works too, also in the menus; the Controls page lists its buttons. On a phone, the left thumb walks, the right side looks around, and
 buttons appear for whatever you can do at the moment.
 
 ## What there is to do

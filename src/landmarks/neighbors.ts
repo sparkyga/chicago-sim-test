@@ -3,7 +3,6 @@ import type { Local } from '../game/locals';
 import { WEAR, type Folk } from '../render/people';
 import { favors, type Favor } from './neighbors/favors';
 import { accordion, biscuit, bookcart, chesstable, glasses } from './neighbors/things';
-import type { Prism } from '../world/collision';
 import { cold, month } from './street/cold';
 
 const WEST = Math.PI / 2;
@@ -90,15 +89,6 @@ export function neighbors(g: Game) {
   accordion(g, bruno);
   biscuit(g, paula);
   bookcart(g, nadia);
-
-  // Nobody walks through them.
-  const M = g.world.collision.moving, body = [lorna, walt, bruno, paula, nadia].map((l): [Local, Prism] => [l, { minX: l.x - 0.15, maxX: l.x + 0.15, minZ: l.z - 0.15, maxZ: l.z + 0.15, z0: 0, z1: 0, rings: [new Float32Array([l.x - 0.15, l.z - 0.15, l.x - 0.15, l.z + 0.15, l.x + 0.15, l.z + 0.15, l.x + 0.15, l.z - 0.15])], style: -1 }]);
-  g.each.push(() => {
-    for (const [l, b] of body) {
-      const q = g.locals.figure(l), i = M.indexOf(b);
-      if (q && i < 0) { b.z0 = q.y - 0.1; b.z1 = q.y + 1.7; M.push(b); } else if (!q && i >= 0) M.splice(i, 1);
-    }
-  });
 
   // Coats and hats while it is cold.
   const winter: [Local, Winter][] = [

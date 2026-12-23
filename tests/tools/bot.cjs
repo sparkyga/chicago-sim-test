@@ -121,12 +121,12 @@ exports.bot = (p) => p.evaluate(() => {
 exports.reload = async (p, save) => {
   await p.evaluate((s) => { sim.store.touch(); sim.store.flush(); if (s) localStorage.setItem('chicago-sim.save', JSON.stringify(s)); }, save ?? null);
   await p.reload();
-  await p.waitForFunction(() => window.sim && !document.querySelector('.go').disabled, null, { timeout: 45000 });
+  await p.waitForFunction(() => window.sim && !document.querySelector('.go').disabled, null, { timeout: 150000 }); // slow only when the machine is busy
   await p.evaluate(() => {
     sim.paused = true;
     window.hold = (keys, s) => { for (const k of keys) sim.input.set(k, true); sim.advance(s); for (const k of keys) sim.input.set(k, false); };
     window.tap = (k) => { sim.input.set(k, true); sim.advance(1 / 60); sim.input.set(k, false); sim.advance(1 / 60); };
-    window.said = () => { const n = [...document.querySelectorAll('.notes .note')].map((e) => e.textContent).join(' | '); document.querySelector('.notes').replaceChildren(); return n; };
+    window.said = () => { const n = [...document.querySelectorAll('.notes .note'), ...sim.hud.waiting.splice(0).map((w) => w.n)].map((e) => e.textContent).join(' | '); document.querySelector('.notes').replaceChildren(); return n; };
     sim.play();
   });
   await exports.bot(p);

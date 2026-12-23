@@ -46,7 +46,7 @@ exports.open = async (o = {}) => {
     // Handy in tests: hold keys for some seconds, tap a key, read and clear the messages.
     window.hold = (keys, s) => { for (const k of keys) sim.input.set(k, true); sim.advance(s); for (const k of keys) sim.input.set(k, false); };
     window.tap = (k) => { sim.input.set(k, true); sim.advance(1 / 60); sim.input.set(k, false); sim.advance(1 / 60); };
-    window.said = () => { const n = [...document.querySelectorAll('.notes .note')].map((e) => e.textContent).join(' | '); document.querySelector('.notes').replaceChildren(); return n; };
+    window.said = () => { const n = [...document.querySelectorAll('.notes .note'), ...sim.hud.waiting.splice(0).map((w) => w.n)].map((e) => e.textContent).join(' | '); document.querySelector('.notes').replaceChildren(); return n; };
     if (sessionStorage.getItem('seeded')) return; // reloads keep what the test did
     sessionStorage.setItem('seeded', '1');
     localStorage.setItem('chicago-sim.settings', JSON.stringify(s));

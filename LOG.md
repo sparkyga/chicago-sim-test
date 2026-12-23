@@ -48,6 +48,8 @@ Wrong or approximate:
 - Wall materials, colours, windows, doors, bay windows, stoops, back porches, chimneys and rooftop boxes are
   drawn by rule from building age, use, size and height. They are not copies of the real facades.
 - Shop signs are abstract. Real business names are not shown.
+- Posts under canopies and gas station roofs are placed by rule. The pumps are missing.
+- A tree and the house behind it can lie in two pieces of the map that do not know each other. In a few places such a tree stands in the front steps.
 - Parked cars are placed by rule along streets that allow parking. Lamps are placed by rule except 292 that are mapped.
 - Trees come from laser returns. A few are still something else, such as a tall sign. Species are not known.
   The laser sees the top of a crown, not the trunk. Trunks that would stand in a road, in a wall or against one

@@ -15,7 +15,7 @@ const { bot } = require('../tools/bot.cjs');
   // ---- The 606. From the marker up the ramp and all the way east.
   let r = await run(async () => {
     const P = sim.player, res = {};
-    sim.game.goTo(-3081, 669.5); while (!sim.game.settled) { sim.advance(0.05); await new Promise((q) => setTimeout(q, 5)); }
+    sim.game.goTo(-3081, 669.5, { yaw: -Math.PI / 2 }); while (!sim.game.settled) { sim.advance(0.05); await new Promise((q) => setTimeout(q, 5)); }
     res.land = [P.x, P.z, Math.hypot(P.x + 3081, P.z - 669.5)]; sim.advance(0.2);
     sim.garage.summon('bike');
     const up = await journey([[P.x, P.z], [-3070, 669.5], [-3048, 669.4], [-3024, 669.4], [-3018, 672]], { top: 9 }); res.up = [up.done, P.y]; res.quiet = job();

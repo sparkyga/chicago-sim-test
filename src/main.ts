@@ -85,7 +85,7 @@ async function boot() {
     [player.x, player.z] = [first.x, first.z];
     player.yaw = first.yaw;
 
-    let started = false, last = performance.now(), fps = 0, frames = 0, fpsAt = last, slow = 0;
+    let unseen = 0, started = false, last = performance.now(), fps = 0, frames = 0, fpsAt = last, slow = 0;
     const play = () => { started = true; input.active = true; hud.showStart(false); input.lock(); audio.start(); audio.hush(false); };
     /** Controller buttons that belong to the interface: closing menus, answering questions. */
     const pads = new PadMenu(menu, hud, input), pad = (dt: number) => {
@@ -118,7 +118,8 @@ async function boot() {
       mini.el.hidden = !settings.minimap;
       mini.dim(U.uNight.value > 0.55);
       widget.update(new Date(), stage.conditions.time, live, settings);
-      if (render) stage.render(dt, stage.camera.position.y - world.surface(player.x, player.z).y);
+      // Behind the veil, or before the start, a picture now and then is enough. The time goes into loading.
+      if (render && (game.settled || ++unseen % 4 === 0)) stage.render(dt, stage.camera.position.y - world.surface(player.x, player.z).y);
       if (hud.debugOpen) {
         const r = stage.renderer.info.render;
         hud.setDebug([
