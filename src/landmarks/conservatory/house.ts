@@ -62,17 +62,26 @@ export function house(): Built {
   return { root, solids: K.solids, floors: K.floors, update: lightGlass };
 }
 
-/** Boxes for the light on people and to keep the rain out. Everything of the house itself has the light of glass.ts. */
+/** Boxes for the light on people. Everything of the house itself has the light of glass.ts. They stop short of the outer walls,
+ *  whose surfaces would flicker between in and out, and overlap where one room opens into the next. */
 export const ROOMS = ((): (Room & { id: string })[] => {
-  const c = Math.cos(SITE.a), s = Math.sin(SITE.a), box = (id: string, x0: number, x1: number, z0: number, z1: number, y1: number, y0 = F - 0.6): Room & { id: string } => { const x = (x0 + x1) / 2, z = (z0 + z1) / 2; return { id, x: SITE.x + x * c + z * s, z: SITE.z - x * s + z * c, a: SITE.a, hx: (x1 - x0) / 2 - 0.12, hz: (z1 - z0) / 2 - 0.12, y0, y1, color: 0xffdcb0, level: 0.2, keep: 0.48, dry: true }; };
-  return [box('palm', -21.4, 21.4, -9.9, 8.6, 21), box('lobby', -3.9, 3.9, 8.6, 24.5, 13), box('fern', -2, X.fernE, X.north, X.back, 11, 4.8), box('orchid', X.orchidW, -5.4, X.north, X.back, 11.5), box('show', -21.5, 15.6, X.showN, X.north, 11.6)];
+  const c = Math.cos(SITE.a), s = Math.sin(SITE.a), box = (id: string, x0: number, x1: number, z0: number, z1: number, y1: number, y0 = F - 0.6): Room & { id: string } => { const x = (x0 + x1) / 2, z = (z0 + z1) / 2; return { id, x: SITE.x + x * c + z * s, z: SITE.z - x * s + z * c, a: SITE.a, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, y0, y1, color: 0xffdcb0, level: 0.2, keep: 0.48, dry: true }; };
+  const out = [
+    box('palm', -21.1, 21.1, -10.0, 9.9, 21), box('palm', -10.15, 10.15, 9.7, 17.25, 15), box('palm', -3.78, 3.78, 17.1, 24.45, 13),
+    box('fern', -1.88, X.fernE - 0.12, X.north - 0.05, X.back + 0.15, 11, 4.8), box('orchid', X.orchidW + 0.12, -5.5, X.north - 0.05, X.back + 0.15, 11.5),
+    box('show', -17.6, 15.48, X.showN + 0.12, X.north + 0.05, 11.6), box('show', -21.4, -17.4, -47.7, -40.0, 11.6), box('show', -22.7, -21.2, -46.4, -41.4, 10), box('show', -18.4, -12.6, -49.1, -47.6, 10),
+  ];
+  // The palm house is an octagon: smaller boxes follow its slanting corners.
+  for (const s of [1, -1]) for (const [a, b, h0, h1] of [[20.9, 23.6, -7.0, 7.0], [23.4, 25.7, -4.7, 4.7], [9.9, 19.1, 9.5, 11.5], [15.7, 19.1, -11.5, -9.9]]) out.push(box('palm', s > 0 ? a : -b, s > 0 ? b : -a, Z0 + h0, Z0 + h1, 9.9));
+  return out;
 })();
 /** The room a point of the house's frame is in, or null. */
 export function roomAt(x: number, z: number): string | null {
-  if (z > 8.6 && z < 24.6 && Math.abs(x) < (z > 17.4 ? 3.9 : 10.3)) return 'lobby';
-  if (z >= X.back) return z < Z0 + 11.6 && Math.abs(x) < 25.9 && Math.abs(x) * 1.08 + Math.abs(z - Z0) < 32.3 ? 'palm' : null;
+  const a = Math.abs(x), h = Math.abs(z - Z0);
+  if (h < 11.6 && a < 25.9 && a * 1.08 + h < 32.3 && (z >= X.back || a > 15.9)) return z > 8.6 && a < 10.3 ? 'lobby' : 'palm';
+  if (z >= X.back) return z < 24.6 && a < (z > 17.4 ? 3.9 : 10.3) ? 'lobby' : null;
   if (z >= X.north) return x > X.orchidW && x < -5.4 ? 'orchid' : x > -2 && x < X.fernE ? 'fern' : null;
-  return z > -49.4 && x > -23.1 && x < 15.6 ? 'show' : null;
+  return x < 15.6 && (z > X.showN ? x > -23.1 : z > -49.3 && x < -12.5 && Math.hypot(x + 17.6, z + 43.9) < (x < -17.6 ? 5.4 : 99)) && !(x < -17.6 && Math.hypot(x + 17.6, z + 43.9) > 5.4) ? 'show' : null;
 }
 
 /** Small plants, set out only while someone is near, and drawn room by room. */
