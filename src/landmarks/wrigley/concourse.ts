@@ -159,9 +159,9 @@ function hall(K: Kit, a: number, b: number, signs: Signs) {
     const s = 27.1, w = bayWidth(k, s), y = Y(k, s), lanes = w > 7 ? [1.1, 2.15, 3.2, 5.6, 6.65] : [1.05, 2.1, 4.35];
     for (const u of lanes) { K.boxK(k + u / w, s, y, y + 1.02, 1.1, 0.26, PAINT.steel, 0, true); const q = (ds: number, du: number, yy: number) => K.p(k + (u + du) / w, s + ds, yy); K.bar(q(0, 0.13, y + 0.92), q(0, 0.5, y + 0.34), 0.05, 0xb9bfbe).bar(q(0, 0.13, y + 0.92), q(0.16, 0.32, y + 0.4), 0.05, 0xb9bfbe); K.sheet(k + (u - 0.12) / w, k + (u + 0.12) / w, s - 0.5, s + 0.5, y + 1.03, 0xb9bfbe, M.GLOSS); }
   }
-  const mid = (a + b) / 2, wide = b - a > 2, r = signs.text(wide ? ['WELCOME TO', 'WRIGLEY FIELD'] : ['WELCOME TO', 'THE BALLPARK'], 4.4, '#f4efe0', '#8f2620', 170, { edge: '#f4efe0' }), A = wide ? 26.5 : mid, q = K.p(A, s0 + 0.12, HALL_Y - 0.95);
-  for (const [s, st] of [[s0 + 0.1, true], [s0 + 0.02, false]] as const) K.face(A - 3.7 / bayWidth(A, s0) / 1.6, A + 3.7 / bayWidth(A, s0) / 1.6, s, HALL_Y - 1.5, HALL_Y - 0.4, 0x8f2620, 0, st);
-  { const h = 3.7 / bayWidth(A, s0) / 1.6; K.sheet(A - h, A + h, s0 + 0.02, s0 + 0.1, HALL_Y - 1.5, 0x8f2620, 0, true).end(A - h, s0 + 0.02, s0 + 0.1, HALL_Y - 1.5, HALL_Y - 0.4, 0x8f2620).end(A + h, s0 + 0.02, s0 + 0.1, HALL_Y - 1.5, HALL_Y - 0.4, 0x8f2620, 0, true); }
+  const mid = (a + b) / 2, wide = b - a > 2, r = signs.text(wide ? ['WELCOME TO', 'WRIGLEY FIELD'] : ['WELCOME TO', 'THE BALLPARK'], 4.4, '#f4efe0', '#8f2620', 170, { edge: '#f4efe0' }), A = wide ? 26.5 : mid, f = wide ? s0 : s0 + 0.41, q = K.p(A, f + 0.12, HALL_Y - 0.95); // in the small hall on the front of the middle pillar
+  for (const [s, st] of [[f + 0.1, true], [f + 0.02, false]] as const) K.face(A - 3.7 / bayWidth(A, s0) / 1.6, A + 3.7 / bayWidth(A, s0) / 1.6, s, HALL_Y - 1.5, HALL_Y - 0.4, 0x8f2620, 0, st);
+  { const h = 3.7 / bayWidth(A, s0) / 1.6; K.sheet(A - h, A + h, f + 0.02, f + 0.1, HALL_Y - 1.5, 0x8f2620, 0, true).end(A - h, f + 0.02, f + 0.1, HALL_Y - 1.5, HALL_Y - 0.4, 0x8f2620).end(A + h, f + 0.02, f + 0.1, HALL_Y - 1.5, HALL_Y - 0.4, 0x8f2620, 0, true); }
   signs.put(r, q, readK(A, true), UP, 4.6, 1.045, true);
 }
 
