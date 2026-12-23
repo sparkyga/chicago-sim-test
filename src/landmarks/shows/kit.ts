@@ -1,0 +1,324 @@
+import * as THREE from 'three';
+import { audio } from '../../core/audio';
+import { key, type Key } from '../../core/input';
+import { DISPLAY, PROP } from '../../game/art';
+import { ANKLE, type Pose } from '../../game/avatar';
+import type { Game } from '../../game/game';
+import { SURFACE } from '../../render/glsl';
+import { decalMaterial, lambert } from '../../render/materials';
+import { geometry } from '../../render/models';
+import { Shape } from '../../world/build/shape';
+
+export type P3 = number[];
+export const ease = (t: number, a: number, b: number) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
+/** Repeatable random numbers, so a place looks the same on every visit. */
+export const dice = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+export const hex = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
+/** One colour a bit lighter or darker than another. */
+export const tone = (c: number, k: number) => [16, 8, 0].reduce((o, s) => o | (Math.min(255, Math.round(((c >> s) & 255) * k)) << s), 0);
+
+const MONTH = new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: 'America/Chicago' });
+/** Beach season: June to September. */
+export const warm = (g: Game) => { const m = Number(MONTH.format(g.stage.conditions.time)); return m >= 6 && m <= 9; };
+
+/** An opening in a wall. With `arch` its top is round and v1 is where the curve starts. */
+export interface Hole { u0: number; u1: number; v0: number; v1: number; arch?: boolean }
+
+/** A wall seen from the front: u to the right, v up, d out of the wall toward the viewer. */
+export class Face {
+  readonly nx: number; readonly nz: number;
+  /** Lower left corner of the wall, and the direction of its u axis in (x, z). */
+  constructor(readonly S: Shape, readonly x: number, readonly y: number, readonly z: number, readonly rx: number, readonly rz: number) { this.nx = -rz; this.nz = rx; }
+
+  p(u: number, v: number, d = 0): P3 { return [this.x + this.rx * u + this.nx * d, this.y + v, this.z + this.rz * u + this.nz * d]; }
+
+  rect(u0: number, v0: number, u1: number, v1: number, d: number, h: number, m = 0) { this.S.quad(this.p(u0, v0, d), this.p(u1, v0, d), this.p(u1, v1, d), this.p(u0, v1, d), h, m); return this; }
+
+  /** The same cut into cells, for painted light. */
+  grid(u0: number, v0: number, u1: number, v1: number, d: number, cell: number, h: number, m = 0) {
+    const n = Math.max(1, Math.round((u1 - u0) / cell)), k = Math.max(1, Math.round((v1 - v0) / cell));
+    for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) this.rect(u0 + ((u1 - u0) * i) / n, v0 + ((v1 - v0) * j) / k, u0 + ((u1 - u0) * (i + 1)) / n, v0 + ((v1 - v0) * (j + 1)) / k, d, h, m);
+    return this;
+  }
+
+  /** Block standing out from d0 to d1. `skip` leaves faces out: f front, l r t b. */
+  bar(u0: number, v0: number, u1: number, v1: number, d0: number, d1: number, h: number, m = 0, skip = '') {
+    const q = (a: P3, b: P3, c: P3, d: P3) => this.S.quad(a, b, c, d, h, m), p = (u: number, v: number, d: number) => this.p(u, v, d);
+    if (!skip.includes('f')) q(p(u0, v0, d1), p(u1, v0, d1), p(u1, v1, d1), p(u0, v1, d1));
+    if (!skip.includes('l')) q(p(u0, v0, d0), p(u0, v0, d1), p(u0, v1, d1), p(u0, v1, d0));
+    if (!skip.includes('r')) q(p(u1, v0, d1), p(u1, v0, d0), p(u1, v1, d0), p(u1, v1, d1));
+    if (!skip.includes('t')) q(p(u0, v1, d1), p(u1, v1, d1), p(u1, v1, d0), p(u0, v1, d0));
+    if (!skip.includes('b')) q(p(u0, v0, d0), p(u1, v0, d0), p(u1, v0, d1), p(u0, v0, d1));
+    return this;
+  }
+
+  /** Wall with openings, and the inner sides of the openings going back `deep`. */
+  wall(u0: number, v0: number, u1: number, v1: number, d: number, holes: Hole[], h: number, m = 0, deep = 0, hr = h, mr = m, cell = 1e9) {
+    const N = 7, top = (o: Hole, u: number) => { if (!o.arch) return o.v1; const r = (o.u1 - o.u0) / 2, c = (o.u0 + o.u1) / 2; return o.v1 + Math.sqrt(Math.max(0, r * r - (u - c) ** 2)); };
+    const cuts = new Set<number>([u0, u1]);
+    for (const o of holes) {
+      cuts.add(o.u0); cuts.add(o.u1);
+      if (o.arch) for (let i = 1; i < N * 2; i++) cuts.add((o.u0 + o.u1) / 2 - Math.cos((i / (N * 2)) * Math.PI) * ((o.u1 - o.u0) / 2));
+    }
+    for (let u = u0 + cell; u < u1 - 0.01; u += cell) if (!holes.some((o) => u > o.u0 - 0.02 && u < o.u1 + 0.02)) cuts.add(u);
+    const U = [...cuts].filter((u) => u >= u0 - 1e-6 && u <= u1 + 1e-6).sort((a, b) => a - b), q = (a: P3, b: P3, c: P3, e: P3, k = h, l = m) => this.S.quad(a, b, c, e, k, l);
+    for (let i = 0; i + 1 < U.length; i++) {
+      const a = U[i], b = U[i + 1], mid = (a + b) / 2;
+      if (b - a < 1e-5) continue;
+      let la = v0, lb = v0;
+      const fill = (ta: number, tb: number) => {
+        const n = Math.max(1, Math.round((Math.max(ta - la, tb - lb)) / cell));
+        for (let j = 0; j < n; j++) { const f = j / n, g = (j + 1) / n; q(this.p(a, la + (ta - la) * f, d), this.p(b, lb + (tb - lb) * f, d), this.p(b, lb + (tb - lb) * g, d), this.p(a, la + (ta - la) * g, d)); }
+      };
+      for (const o of holes.filter((e) => e.u0 < mid && e.u1 > mid).sort((e, f) => e.v0 - f.v0)) {
+        if (o.v0 - la > 1e-4) fill(o.v0, o.v0);
+        la = top(o, a); lb = top(o, b);
+        if (deep) q(this.p(a, la, d - deep), this.p(b, lb, d - deep), this.p(b, lb, d), this.p(a, la, d), hr, mr);
+      }
+      if (v1 - Math.max(la, lb) > -1e-6 && (v1 - la > 1e-4 || v1 - lb > 1e-4)) fill(v1, v1);
+    }
+    if (deep) for (const o of holes) {
+      q(this.p(o.u0, o.v0, d), this.p(o.u0, o.v0, d - deep), this.p(o.u0, o.v1, d - deep), this.p(o.u0, o.v1, d), hr, mr);
+      q(this.p(o.u1, o.v0, d - deep), this.p(o.u1, o.v0, d), this.p(o.u1, o.v1, d), this.p(o.u1, o.v1, d - deep), hr, mr);
+      if (o.v0 > v0 + 1e-3) q(this.p(o.u0, o.v0, d), this.p(o.u1, o.v0, d), this.p(o.u1, o.v0, d - deep), this.p(o.u0, o.v0, d - deep), hr, mr);
+    }
+    return this;
+  }
+
+  /** Part of a flat ring, standing out from d0 to d1. Angles in turns: 0 is right, a quarter is up. */
+  ring(cu: number, cv: number, r0: number, r1: number, d0: number, d1: number, h: number, m = 0, from = 0, to = 1, n = 20, squash = 1) {
+    const at = (r: number, a: number, d: number) => this.p(cu + Math.cos(a * 6.283185) * r, cv + Math.sin(a * 6.283185) * r * squash, d);
+    for (let i = 0; i < n; i++) {
+      const a = from + ((to - from) * i) / n, b = from + ((to - from) * (i + 1)) / n;
+      this.S.quad(at(r0, a, d1), at(r1, a, d1), at(r1, b, d1), at(r0, b, d1), h, m);
+      this.S.quad(at(r1, a, d1), at(r1, a, d0), at(r1, b, d0), at(r1, b, d1), h, m);
+      if (r0 > 0.01) this.S.quad(at(r0, a, d0), at(r0, a, d1), at(r0, b, d1), at(r0, b, d0), h, m);
+    }
+    return this;
+  }
+
+  /** Filled round plate. */
+  disc(cu: number, cv: number, r: number, d: number, n: number, h: number, m = 0, squash = 1) { return this.poly(Array.from({ length: n }, (_, i) => [cu + Math.cos((i / n) * 6.283185) * r, cv + Math.sin((i / n) * 6.283185) * r * squash]), d, h, m); }
+
+  /** Filled flat outline, given counter-clockwise. It must be star-shaped around its first corner's fan. */
+  poly(o: number[][], d: number, h: number, m = 0) { for (let i = 1; i + 1 < o.length; i += 2) { const e = o[Math.min(i + 2, o.length - 1)]; this.S.quad(this.p(o[0][0], o[0][1], d), this.p(o[i][0], o[i][1], d), this.p(o[i + 1][0], o[i + 1][1], d), this.p(e[0], e[1], d), h, m); } return this; }
+
+  /** An outline pushed out from d0 to d1: front and edge. */
+  slab(o: number[][], d0: number, d1: number, h: number, m = 0) {
+    this.poly(o, d1, h, m);
+    o.forEach((a, i) => { const b = o[(i + 1) % o.length]; this.S.quad(this.p(a[0], a[1], d1), this.p(a[0], a[1], d0), this.p(b[0], b[1], d0), this.p(b[0], b[1], d1), h, m); });
+    return this;
+  }
+}
+
+/** Round rod along a list of points. */
+export const rod = (S: Shape, pts: P3[], r: number, h: number, m = 0, n = 6) => S.tube(pts, pts.map(() => r), n, h, m);
+
+export interface Print { l: number; b: number; r: number; t: number }
+/** Signs and pictures painted on one sheet and shown as one mesh. */
+export class Prints {
+  readonly map: THREE.CanvasTexture;
+  private c: CanvasRenderingContext2D;
+  private x = 4; private y = 4; private row = 0;
+  private pos: number[] = []; private uv: number[] = []; private nrm: number[] = []; private idx: number[] = [];
+
+  constructor(readonly w = 1024, readonly h = 1024) {
+    const e = document.createElement('canvas');
+    e.width = w; e.height = h;
+    this.c = e.getContext('2d')!;
+    this.map = new THREE.CanvasTexture(e);
+    this.map.anisotropy = 4;
+  }
+
+  /** Paint a picture and get its place on the sheet. */
+  paint(w: number, h: number, draw: (c: CanvasRenderingContext2D, w: number, h: number) => void): Print {
+    if (this.x + w + 4 > this.w) { this.x = 4; this.y += this.row + 8; this.row = 0; }
+    if (this.y + h + 4 > this.h) console.error('sheet of prints is full', this.w, this.h);
+    const c = this.c, { x, y } = this;
+    c.save(); c.translate(x, y); c.beginPath(); c.rect(-3, -3, w + 6, h + 6); c.clip();
+    draw(c, w, h);
+    c.restore();
+    this.x += w + 8; this.row = Math.max(this.row, h);
+    return { l: x / this.w, r: (x + w) / this.w, t: 1 - y / this.h, b: 1 - (y + h) / this.h };
+  }
+
+  /** Put it on four corners, as the viewer sees them: lower left, lower right, upper right, upper left. */
+  quad(p: Print, a: P3, b: P3, c: P3, d: P3) { return this.strip(p, [a, b], [d, c]); }
+
+  on(F: Face, p: Print, u0: number, v0: number, u1: number, v1: number, d: number) { return this.quad(p, F.p(u0, v0, d), F.p(u1, v0, d), F.p(u1, v1, d), F.p(u0, v1, d)); }
+
+  /** Along a curved wall: matching points at the bottom and the top, from left to right. */
+  strip(p: Print, low: P3[], high: P3[]) {
+    const n = low.length;
+    for (let i = 0; i + 1 < n; i++) {
+      const q = [low[i], low[i + 1], high[i + 1], high[i]], k = this.pos.length / 3, e = (a: P3, b: P3) => [b[0] - a[0], b[1] - a[1], b[2] - a[2]], u = e(q[0], q[2]), w = e(q[1], q[3]), m = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(m[0], m[1], m[2]) || 1, s = (f: number) => p.l + (p.r - p.l) * f;
+      q.forEach((v, j) => { this.pos.push(v[0], v[1], v[2]); this.nrm.push(m[0] / l, m[1] / l, m[2] / l); this.uv.push(s((i + (j === 1 || j === 2 ? 1 : 0)) / (n - 1)), j < 2 ? p.b : p.t); });
+      this.idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
+    }
+    return this;
+  }
+
+  mesh(lit = 0, both = false) {
+    const g = new THREE.BufferGeometry(), mat = decalMaterial(this.map, lit, both);
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nrm, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
+    g.setIndex(this.idx);
+    mat.userData.own = true;
+    this.map.needsUpdate = true;
+    const m = new THREE.Mesh(g, mat);
+    m.receiveShadow = true;
+    return m;
+  }
+}
+
+/** Lettering that fills a box: shrinks until it fits. `x`, `y` is the middle. */
+export function words(c: CanvasRenderingContext2D, s: string, x: number, y: number, w: number, h: number, fill: string, weight = 800, font = DISPLAY, edge = '', line = 0) {
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = `${weight} ${h}px ${font}`;
+  const k = Math.min(1, w / (c.measureText(s).width || 1));
+  c.font = `${weight} ${h * k}px ${font}`;
+  if (edge) { c.lineJoin = 'round'; c.strokeStyle = edge; c.lineWidth = line; c.strokeText(s, x, y + h * k * 0.045); }
+  c.fillStyle = fill;
+  c.fillText(s, x, y + h * k * 0.045);
+}
+
+/** A fixed lamp whose light is worked out once and stored in the corners of the walls. */
+export interface Lamp { at: P3; /** Reach in metres. */ r: number; color: number; /** Strength. */ k?: number }
+
+/** Geometry for `bakedMaterial`: the shape plus the light that the lamps throw on it. */
+export function bake(S: Shape, lamps: Lamp[]) {
+  const g = geometry(S.done()), P = g.getAttribute('position').array, N = g.getAttribute('normal').array, n = P.length / 3, out = new Float32Array(n * 3), col = new THREE.Color();
+  for (const l of lamps) {
+    col.setHex(l.color, THREE.SRGBColorSpace);
+    const [lx, ly, lz] = l.at, R2 = l.r * l.r, k = l.k ?? 1, r = col.r * k, q = col.g * k, b = col.b * k;
+    for (let i = 0, p = 0, m = 0; i < n; i++, p += 3, m += 4) {
+      const dx = lx - P[p], dy = ly - P[p + 1], dz = lz - P[p + 2], d2 = dx * dx + dy * dy + dz * dz;
+      if (d2 > R2) continue;
+      const d = Math.sqrt(d2) + 1e-4, f = 1 - d2 / R2, face = (N[m] * dx + N[m + 1] * dy + N[m + 2] * dz) / (127 * d), e = (f * f * Math.max(0, face * 0.8 + 0.2)) / (0.35 + d2 * 0.5);
+      out[p] += r * e; out[p + 1] += q * e; out[p + 2] += b * e;
+    }
+  }
+  g.setAttribute('bake', new THREE.BufferAttribute(out, 3));
+  return g;
+}
+
+/** Inside of a room with stored lamp light. `dim` is 1 with the house lights up and 0 in the dark. */
+export function bakedMaterial(dim: { value: number }, both = false) {
+  const m = lambert({
+    name: both ? 'baked2' : 'baked',
+    uniforms: { uDim: dim },
+    vHead: 'attribute vec4 pcol;\nattribute vec3 bake;\nvarying vec4 vCol;\nvarying vec3 vBake;\nvarying vec3 vOP;\nvarying vec3 vON;',
+    vBegin: 'vCol = pcol;\nvBake = bake;\nvOP = position;\nvON = normal;',
+    fHead: `varying vec4 vCol;\nvarying vec3 vBake;\nvarying vec3 vOP;\nvarying vec3 vON;\nuniform float uDim;\nuniform float uLeaf;\nuniform vec3 uLeafTint;\n${SURFACE}`,
+    color: `int k = int(vCol.a * 255.0 + 0.5);
+      float hold = 0.9;
+      vec3 c = pow(vCol.rgb, vec3(2.2));
+      if (k == 12) glow = c * 1.5 * mix(0.10, 1.0, uDim); // lamps go down with the house lights
+      else if (k == 8) glow = c;
+      else if (k == 9 || k == 10) { float f = pow(1.0 - abs(dot(n, V)), 3.0); glow = vec3(0.34, 0.27, 0.20) * f * (0.15 + 0.85 * uDim) * (k == 9 ? 1.0 : 0.6); }
+      else if (k >= 20) surface(c, glow, k, vOP, normalize(vON), n, V, max(length(fwidth(vOP)) * 0.6, 1e-4), hold);
+      diffuseColor.rgb = weathered(c, n, w, hold);
+      glow += c * vBake * uDim;`,
+    glow: '',
+  }, both ? { side: THREE.DoubleSide } : {});
+  m.userData.own = true;
+  return m;
+}
+
+/** The same thing many times: one shape and where each copy stands. */
+export function many(S: Shape, at: { x: number; y: number; z: number; a?: number; s?: number }[], mat: THREE.Material = PROP) {
+  const m = new THREE.InstancedMesh(geometry(S.done()), mat, at.length), o = new THREE.Object3D();
+  at.forEach((p, i) => { o.position.set(p.x, p.y, p.z); o.rotation.y = p.a ?? 0; o.scale.setScalar(p.s ?? 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
+  m.castShadow = m.receiveShadow = true;
+  m.computeBoundingSphere();
+  return m;
+}
+
+export const E = (label: string) => key('KeyE', 'E', label);
+export const VIEW = key('KeyV', 'V', 'View');
+
+/** Sitting with the seat `h` above the feet. `slouch` leans back. */
+export const seated = (h = 0.45, slouch = 0, reach = 0.4): Pose => ({ hip: [0, h + 0.1, 0], lean: -slouch, look: slouch * 0.6, twist: 0, hands: [[0.27, h + 0.2, 0.13], [0.27, h + 0.2, -0.13]], feet: [[reach, ANKLE, 0.11], [reach, ANKLE, -0.11]], toe: [0, 0] });
+
+export interface Seat {
+  /** Where the feet are, in the world, and which way the sitter looks (0 is north). */
+  x: number; y: number; z: number; yaw: number;
+  /** Seat height above the feet. */
+  h?: number;
+  title: string; keys?: Key[]; why?: string; leave?: string;
+  pose?: (t: number) => Pose;
+  /** Runs every frame. Return true to stand up. */
+  update?: (dt: number, t: number) => boolean | void;
+  view?: (dt: number, cam: THREE.PerspectiveCamera) => boolean;
+  /** Always runs once, however it ends. */
+  done?: () => void;
+}
+
+/** Sit the player down until E is pressed or something else ends it. */
+export function sit(g: Game, s: Seat) {
+  const P = g.player, from = [P.x, P.y, P.z], h = s.h ?? 0.45, rest = seated(h);
+  let t = 0, over = false;
+  const done = () => { if (!over) { over = true; s.done?.(); } };
+  const stand = () => { g.act = null; [P.x, P.y, P.z] = from; P.eyeY = P.y + 1.66; P.vx = P.vy = P.vz = 0; g.rig.cut(); audio.play('mount', 0.5); done(); };
+  P.yaw = s.yaw; P.pitch = 0; P.autoRun = false;
+  g.rig.cut();
+  audio.play('mount', 0.5);
+  g.act = {
+    title: s.title, why: s.why ?? 'Stand up first', keys: [...(s.keys ?? []), E(s.leave ?? 'Stand up'), VIEW],
+    update: (dt) => {
+      t += dt;
+      P.x = s.x; P.y = s.y; P.z = s.z; P.vx = P.vy = P.vz = 0; P.grounded = true; P.eyeY = s.y + h + 0.74;
+      P.yaw += ((g.input.held('ArrowLeft') ? 1 : 0) - (g.input.held('ArrowRight') ? 1 : 0)) * 1.9 * dt;
+      if (g.input.hit('KeyE')) { g.input.eat('KeyE'); stand(); return; }
+      if (s.update?.(dt, t)) stand();
+    },
+    view: s.view,
+    pose: (dt) => {
+      const R = g.avatar.root;
+      R.visible = true;
+      R.position.set(s.x, s.y, s.z); R.rotation.set(0, s.yaw + Math.PI / 2, 0);
+      g.avatar.update(dt, 'ride', 0, { pose: s.pose?.(t) ?? rest });
+    },
+    cancel: done,
+  };
+  return g.act;
+}
+
+/** Notes as [start beat, MIDI pitch, beats long, loudness 0..1], sorted by start. */
+export type Notes = [number, number, number, number][];
+export const pitch = (n: number) => 440 * 2 ** ((n - 69) / 12);
+/** Reads a line of music: `C4:1 .:0.5 E4+G4:2`. A dot is a rest, + stacks notes. Returns notes starting at `beat`. */
+export function line(s: string, beat = 0, loud = 1): Notes {
+  const N: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, out: Notes = [];
+  for (const w of s.trim().split(/\s+/)) {
+    if (w === '|') continue;
+    const [names, len = '1'] = w.split(':'), l = Number(len);
+    if (names !== '.') for (const n of names.split('+')) { const m = /^([A-G])([#b]?)(\d)$/.exec(n); if (!m) throw new Error(`note ${n}`); out.push([beat, 12 * (Number(m[3]) + 1) + N[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0), l, loud]); }
+    beat += l;
+  }
+  return out;
+}
+
+/** Plays notes a moment ahead of time, so it stops at once when nobody calls it any more. */
+export class Tune {
+  private i = 0;
+  readonly length: number;
+  private notes: Notes;
+  constructor(parts: Notes[], readonly bpm: number, private voice: (f: number, seconds: number, level: number, at: number) => void) { this.notes = parts.flat().sort((a, b) => a[0] - b[0]); this.length = (Math.max(...this.notes.map((n) => n[0] + n[2])) * 60) / bpm; }
+  /** Call every frame with the seconds since the start. */
+  play(t: number, level = 1) {
+    const k = 60 / this.bpm;
+    for (; this.i < this.notes.length && this.notes[this.i][0] * k < t + 0.12; this.i++) { const [b, n, l, v] = this.notes[this.i], late = t - b * k; if (late < 0.3 && level > 0.01) this.voice(pitch(n), l * k, v * level, Math.max(0, -late)); }
+  }
+  rewind() { this.i = 0; }
+}
+
+/** Theatre organ: a held note with a slow shake, built from a falling and a rising copy so it does not fade. */
+export function organ(f: number, s: number, v: number, at: number) {
+  const L = v * 0.05;
+  for (const [k, q] of [[1, 1], [2, 0.42], [3, 0.16], [4, 0.1]] as const) {
+    if (f * k > 5200) break;
+    audio.tone(f * k, L * q, s * 1.7, 'sine', at, 0.018);
+    audio.tone(f * k + 5.6, L * q * 0.85, 0.12, 'sine', at, Math.max(0.03, s * 0.86));
+  }
+  if (f < 130) audio.tone(f, L * 0.5, s * 1.2, 'triangle', at, 0.02);
+}

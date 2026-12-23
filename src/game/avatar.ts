@@ -33,6 +33,7 @@ export class Avatar {
   /** Rebuild the figure for a new look. */
   dress(look: Look) {
     this.back?.removeFromParent();
+    this.held?.removeFromParent();
     for (const p of Object.values(this.parts)) { this.root.remove(p); p.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); }
     this.parts = {};
     const skin = pick(SKIN, look.skin).color, top = pick(TOPS, look.top), low = pick(BOTTOMS, look.bottom), hair = pick(HAIR_COLOR, look.hairColor).color, long = top.sleeves === 'long', bare = look.bottom === 'shorts' || look.bottom === 'skirt';
@@ -89,9 +90,14 @@ export class Avatar {
       }
       if (G.id !== 'none') S.box(0.122, 0.118, 0, 0.008, 0.007, 0.03, G.color);
     });
+    if (this.held) this.parts.handR.add(this.held);
     if (this.back) this.wear(this.back); else this.reghost();
     this.set(this.now);
   }
+
+  private held: THREE.Object3D | null = null;
+  /** Put something in the right hand, or take it away. The hand hangs along -y, +x is forward. */
+  hold(o: THREE.Object3D | null) { this.held?.removeFromParent(); this.held = o; if (o) this.parts.handR.add(o); this.reghost(); }
 
   private back: THREE.Object3D | null = null;
   /** Hang something on the back, such as the jetpack. */
