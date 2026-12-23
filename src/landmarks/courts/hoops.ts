@@ -163,7 +163,7 @@ export class Hoops {
   private raise(t: number): V {
     const first = this.seen, P = this.g.player, up = t < TOP ? sin((max(0, t - 0.1) / (TOP - 0.1)) * PI / 2) : 1 - 4.7 * max(0, t - TOP - 0.1) ** 2;
     let low: V, top: V;
-    if (first) [low, top] = this.low ? [this.inView(-0.36, 0.34, 0.62), this.inView(-0.03, 0.36, 0.62)] : [this.inView(-0.46, this.tall ? 0.15 : 0.24, 0.62), this.inView(0.27, 0.15, 0.62)]; else { low = [0.36, 0.1, 1.0]; top = [0.3, 0.05, 2.03 + this.hop(t)]; }
+    if (first) [low, top] = this.low ? [this.inView(-0.36, 0.34, 0.62), this.inView(-0.1, 0.36, 0.62)] : [this.inView(-0.46, this.tall ? 0.15 : 0.24, 0.62), this.inView(0.27, 0.15, 0.62)]; else { low = [0.36, 0.1, 1.0]; top = [0.3, 0.05, 2.03 + this.hop(t)]; }
     // Close to the ring the ball has to start beside it.
     if (this.aim) { const h = this.aim.hoop, [x, , z] = this.place(top); if (!first || hypot(x - h.x, z - h.z) < 0.68) [top[0], top[1]] = this.mine(...((q) => [q[0], 0, q[1]] as V)(release(h, P.x, P.z))); }
     const o = mix(low, top, max(0, up));

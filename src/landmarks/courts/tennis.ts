@@ -236,7 +236,7 @@ export class Tennis {
     c.z = this.t < 0.1 ? r.near.z * 0.4 : c.z + (r.near.z - c.z) * (1 - Math.exp(-4 * dt));
     c.k = min(1, c.k + dt / 0.9);
     const out = r.near.x + L + 0.6; // in front of his usual place, or behind it: then the picture backs off with him
-    const [x, z] = f.world(-L - back + out * (out > 0 ? 0.25 : 0.95), c.z * (tall ? 0.85 : 0.62)), [tx, tz] = f.world(1, c.z * (tall ? 0.35 : 0.22)), k = smooth(0, 1, c.k);
+    const [x, z] = f.world(-L - back + out * (out > 0 ? 0.25 : 0.95), c.z * (tall ? 0.85 : 0.62)), [tx, tz] = f.world(1 + min(0, out) * 0.8, c.z * (tall ? 0.35 : 0.22)), k = smooth(0, 1, c.k);
     to.set(x, ground + up, z);
     aim.lookAt(to, target.set(tx, ground + (tall ? 0 : -1.5), tz), UP);
     turn.setFromRotationMatrix(aim);
