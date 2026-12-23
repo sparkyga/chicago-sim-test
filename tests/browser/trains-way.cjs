@@ -88,6 +88,23 @@ const { open, suite } = require('./lib.cjs');
   t.ok(safe.plat, 'beside a platform they end up on it');
   t.ok(safe.bike0 && safe.bike.off > 1.7 && safe.left0 < 1.5 && safe.left.gone && /needed the track/.test(safe.left.said), `the same goes for a bicycle, ridden or left there ${JSON.stringify([safe.bike, safe.left0, safe.left])}`);
   t.ok(safe.wall > 1.7, `the side of a car is solid (${safe.wall} m from its middle)`);
+
+  // Toes over the edge while a train comes in: a nudge back, nothing more, and the train takes no notice.
+  const edge = await p.evaluate(async () => {
+    const g = sim.game, T = g.trains, P = sim.player, F = T.fleet, out = { shift: 0, step: 0, rate: 1, low: 0, n: 0 };
+    for (const [id, r] of [['belmont', 0], ['addison-red', 3], ['southport', 0]]) {
+      const st = T.stations.find((s) => s.plan.id === id), l = T.lines[r], H = l.halts.find((h) => h.id === id), pl = st.plan.plats[st.platOf(r)], c0 = l.phase + 3 * T.HEADWAY;
+      await sim.teleport(...st.world(...st.plan.door)); for (let i = 0; i < 300 && !g.sites.live.has(`station:${id}:near`); i++) sim.advance(1 / 30, 1 / 30);
+      for (const x of [-40, 3, 22, 40]) {
+        const lo = pl.lo === r, z = lo ? st.span(pl, x)[0] + 0.02 : st.span(pl, x)[1] - 0.02, [X, Z] = st.world(x, z), y = st.height(pl, x, z);
+        F.clock = c0 + H.from - 16; P.x = X; P.z = Z; P.y = y + 0.01; P.vx = P.vy = P.vz = 0; let px = X, pz = Z; out.n++;
+        for (let t = 0; t < 17; t += 1 / 30) { sim.advance(1 / 30, 1 / 30); const tr = F.list.find((q) => q.line === l && Math.abs(q.s - H.s) < 200); if (tr) out.rate = Math.min(out.rate, tr.rate); out.step = Math.max(out.step, Math.hypot(P.x - px, P.z - pz)); out.low = Math.min(out.low, P.y - y); px = P.x; pz = P.z; }
+        out.shift = Math.max(out.shift, Math.hypot(P.x - X, P.z - Z));
+      }
+    }
+    return out;
+  });
+  t.ok(edge.shift < 0.45 && edge.step < 0.2 && edge.rate > 0.99 && edge.low > -0.1, `at the very edge an arriving train only nudges people back: ${edge.shift.toFixed(2)} m, never more than ${edge.step.toFixed(2)} m at once (${edge.n} places)`);
   t.end(errs);
   await b.close();
 })();
