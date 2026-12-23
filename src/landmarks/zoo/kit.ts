@@ -62,6 +62,13 @@ export class Kit {
     // Where the ground beside the fence is higher than the ground under it, the fence is measured from there.
     const H = pts.map(([x, z], i) => { const [px, pz] = pts[Math.max(0, i - 1)], [qx, qz] = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(qx - px, qz - pz) || 1; let h = Y[i]; for (const d of [-1.6, -0.8, 0.8, 1.6]) for (const u of [-1, 0, 1]) h = Math.max(h, this.y(x - ((qz - pz) / l) * d + ((qx - px) / l) * u, z + ((qx - px) / l) * d + ((qz - pz) / l) * u)); return h; });
     const T = pts.map((_, i) => Math.max(tall, H[i] + Math.min(tall, 1.07) - Y[i]));
+    // How high a running leap can be when it crosses here, from a bank up to nine metres away on either side: 9 m/s forward, 1.09 m up after a third of a second.
+    const leap = pts.map(([x, z], i) => {
+      const [px, pz] = pts[Math.max(0, i - 1)], [qx, qz] = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(qx - px, qz - pz) || 1, u = (qx - px) / l, v = (qz - pz) / l;
+      let h = -Infinity;
+      for (let d = 2; d <= 9; d += 1) { const t = d / 9, up = t < 0.33 ? 1.09 : 6.6 * t - 10 * t * t; for (const s of [-1, 1]) for (const k of [-0.6, 0, 0.6]) h = Math.max(h, this.y(x + (u * k - v * s * 0.8) * d, z + (v * k + u * s * 0.8) * d) + up); }
+      return h + 0.5; // feet pass over an edge a quarter of a metre higher while in the air
+    });
     // Down a bank the top comes down more gently than the ground.
     if (o.style !== 'wood') for (const w of [1, -1]) for (let i = w > 0 ? 1 : pts.length - 2; i >= 0 && i < pts.length; i += w) { const j = i - w, l = Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]); T[i] = Math.max(T[i], Y[j] + T[j] - 0.4 * l - Y[i]); }
     const post = (i: number, h: number, w: number, code = 0) => { const [x, z] = pts[i]; S.box(x - this.x0, Y[i] + h / 2 - 0.15, z - this.z0, w, h + 0.3, w, c, code, 'b'); };
@@ -77,8 +84,8 @@ export class Kit {
         case 'rail': for (const k of [0.5, 1]) S.beam(a(ta * k), b(tb * k), 0.045, c); break;
         case 'glass': this.kerb(ax, az, bx, bz, ya, yb, 0.42, 0.26); this.glass.quad(a(0.42), b(0.42), b(tb), a(ta), 0xffffff); S.beam(a(ta), b(tb), 0.055, c); break;
       }
-      // A running jump clears 1.35 m, and it may start on a bank four metres away. The camera passes through.
-      this.solid(ax, az, bx, bz, Math.min(ya, yb) - 0.6, Math.max(ya + ta, yb + tb, H[i - 1] + 3.1, H[i] + 3.1));
+      // Nobody gets over it with a jump. The camera passes through.
+      this.solid(ax, az, bx, bz, Math.min(ya, yb) - 0.6, Math.max(ya + ta, yb + tb, H[i - 1] + 3.1, H[i] + 3.1, leap[i - 1], leap[i]));
     }
     return this;
   }

@@ -269,7 +269,7 @@ export function greathall(g: Game): Built {
   // Its share of daylight stays under 0.8, because from there on the shader lets rain and snow in.
   const box = (x0: number, z0: number, x1: number, z1: number) => { const [x, z] = hall((x0 + x1) / 2, (z0 + z1) / 2); return { x, z, a: AT.a, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2 }; }, day = { color: 0xffe6c4, level: 0.2, keep: 0.78 };
   return { root: H.root(g.input.touch, false), solids: B.solids, floors: B.floors, rooms: [
-    { ...box(X0 + 0.4, -7.7, X1 - 0.4, 7.5), y0: F - 0.4, y1: 17.6, color: 0xffdfb4, level: 0.52, keep: 0.24 },
+    { ...box(X0 + 0.4, -7.7, X1 - 0.4, 7.53), y0: F - 0.4, y1: 17.6, color: 0xffdfb4, level: 0.52, keep: 0.24 },
     { ...box(-12.7, -27.1, 11.3, -7.65), y0: 5.85, y1: 10.8, ...day }, { ...box(-19.5, -37.2, 12.2, -27.1), y0: 5.21, y1: 9.5, ...day },
   ] };
 }

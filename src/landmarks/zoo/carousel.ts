@@ -219,7 +219,7 @@ export class Ride {
     B.block(Array.from({ length: 12 }, (_, i): P2 => [Math.cos((i / 12) * TAU) * (HUB + 0.05), Math.sin((i / 12) * TAU) * (HUB + 0.05)]), DECK - 0.2, CEIL);
     B.floors.poly(Array.from({ length: 24 }, (_, i): P2 => at((i / 24) * TAU, R)), FLOOR, 0.2);
     root.add(this.rotor, this.herd.mesh);
-    this.built = { root, solids: B.solids, floors: B.floors, rooms: [{ x: CX, z: CZ, hx: 7.05, hz: 7.05, y0: FLOOR - 0.03, y1: CEIL + 0.95, color: 0xffe6bd, level: 0.36, keep: 0.8 }], update: (dt) => this.update(dt), dispose: () => { if (this.on >= 0) { g.act = null; this.on = -1; } this.herd.dispose(); } };
+    this.built = { root, solids: B.solids, floors: B.floors, rooms: [{ x: CX, z: CZ, hx: 7.05, hz: 7.05, y0: FLOOR - 0.03, y1: CEIL + 0.95, color: 0xffe6bd, level: 0.36, keep: 0.78 /* from 0.8 on it would snow in */ }], update: (dt) => this.update(dt), dispose: () => { if (this.on >= 0) { g.act = null; this.on = -1; } this.herd.dispose(); } };
     this.place();
   }
 
