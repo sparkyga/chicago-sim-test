@@ -209,6 +209,12 @@ export function shoot(b: Ball, h: Hoop, s: Shot, rnd: () => number = Math.random
   b.still = false; b.made = null;
 }
 
+/** A missed ball takes its first bounce a little toward the player, so that nobody has to run after it all the time. */
+export function rebound(b: Ball, x: number, z: number) {
+  const d = Math.hypot(x - b.x, z - b.z) || 1, v = Math.max(1.6, Math.min(3, Math.hypot(b.vx, b.vz)));
+  b.vx += (((x - b.x) / d) * v - b.vx) * 0.4; b.vz += (((z - b.z) / d) * v - b.vz) * 0.4;
+}
+
 /** After a basket the ball bounces back toward whoever made it, gently enough to walk into. */
 export function kindly(b: Ball, x: number, z: number) {
   const d = Math.hypot(x - b.x, z - b.z);

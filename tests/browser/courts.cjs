@@ -159,9 +159,12 @@ const { open, suite } = require('./lib.cjs');
   r = await run(() => { sim.store.data.camera.foot = 'third'; sim.advance(0.3); const q = [H.arms.mesh.visible, sim.game.avatar.hidden]; sim.store.data.camera.foot = 'first'; tap('KeyE'); sim.advance(0.2); return { third: q, after: !!H.arms.mesh.parent }; });
   t.ok(!r.third[0] && r.third[1] === 'none' && !r.after, `the arms are drawn only in first person and only with the ball ${JSON.stringify(r)}`);
 
-  // Ten in a row unlock the headband.
-  r = await run(() => { said(); H.run = 10; H.finish(); const m = said(); return { m, open: sim.store.data.known.includes('hat:sweatband') }; });
-  t.ok(r.open && /Headband/.test(r.m), `ten in a row: "${r.m}"`);
+  // Ten in a row unlock the headband, with the tenth basket and not only after the next miss.
+  ok = await grab();
+  r = await run(() => { said(); for (let i = 0; i < 4 && H.run !== 10; i++) { H.run = 9; shootFrom(4.19, 0, 0.7); } return { m: said(), run: H.run, best: sim.store.data.best.hoops, open: sim.store.data.known.includes('hat:sweatband') }; });
+  t.ok(ok && r.open && /Headband/.test(r.m) && r.run === 10 && r.best === 10, `ten in a row: "${r.m}"`);
+  r = await run(() => { H.run = 12; dispatchEvent(new Event('pagehide')); return JSON.parse(localStorage.getItem('chicago-sim.save')).best.hoops; });
+  t.ok(r === 12, 'a run that is still going when the page is closed is kept');
   t.end(errs);
   await b.close();
 })();
