@@ -13,6 +13,7 @@ const { open, suite } = require('./lib.cjs');
     window.meet = async (id, r, after = 3) => {
       const st = at(id), l = T.lines[r], h = l.halts.findIndex((k) => k.id === id), q = {};
       if (Math.hypot(P.x - st.plan.x, P.z - st.plan.z) > 200) await sim.teleport(...st.world(...st.plan.door));
+      for (let i = 0; i < 300 && !g.sites.live.has(`station:${id}:near`); i++) go(1 / 30); // the platform is there
       go(0.2); T.fleet.clock = l.phase + 3 * T.HEADWAY + l.halts[h].from + after;
       const [sx, sz] = st.world(0, 0); P.x = sx; P.z = sz; T.fleet.update(0);
       const tr = T.fleet.list.find((k) => k.line === l && k.halt === h);

@@ -7,7 +7,7 @@ const { open, suite } = require('./lib.cjs');
   await p.evaluate(() => {
     const g = sim.game, T = g.trains, P = sim.player, W = sim.world;
     W.radius = 230;
-    window.settle = async () => { for (let i = 0; i < 4000 && !g.settled; i++) { sim.advance(1 / 60); await new Promise((r) => setTimeout(r, 4)); } sim.advance(0.3, 1 / 30); };
+    window.settle = async () => { for (let i = 0; i < 4000 && !(g.settled && g.sites.ready(P.x, P.z)); i++) { sim.advance(1 / 60); await new Promise((r) => setTimeout(r, 4)); } sim.advance(0.3, 1 / 30); };
     /** Walk through points like someone holding W and steering. Gives the place where it got stuck, or null. */
     window.bot = (pts, near = 0.45) => {
       sim.input.set('KeyW', true);
@@ -72,7 +72,7 @@ const { open, suite } = require('./lib.cjs');
   // Step off the edge, then climb back.
   const tracks = await p.evaluate(async () => {
     const g = sim.game, T = g.trains, P = sim.player, st = T.stations.find((s) => s.plan.id === 'southport'), q = st.plan.plats[0], x = -8, z0 = st.span(q, x)[0], [X, Z] = st.world(x, z0 + 0.8);
-    await sim.teleport(...st.world(...st.plan.door)); sim.advance(0.5, 1 / 30);
+    await sim.teleport(...st.world(...st.plan.door)); for (let i = 0; i < 300 && !g.sites.live.has('station:southport:near'); i++) sim.advance(1 / 30, 1 / 30);
     const l = T.lines[q.lo], h = l.halts.findIndex((k) => k.id === 'southport');
     T.fleet.clock = l.phase + 3 * T.HEADWAY + l.halts[h].to + 25; // the train has just gone
     P.x = X; P.z = Z; P.y = st.height(q, x, z0 + 0.8) + 0.05; P.vy = 0; P.yaw = st.yaw(0, -1);
@@ -91,7 +91,7 @@ const { open, suite } = require('./lib.cjs');
     sim.world.radius = 500;
     for (const id of ['belmont', 'addison-red', 'southport']) {
       const st = T.stations.find((s) => s.plan.id === id), q = st.plan.plats[0], r = q.lo ?? q.hi, l = T.lines[r], h = l.halts.findIndex((k) => k.id === id);
-      await sim.teleport(...st.world(...st.plan.door));
+      await sim.teleport(...st.world(...st.plan.door)); for (let i = 0; i < 300 && !g.sites.live.has(`station:${id}:near`); i++) sim.advance(1 / 30, 1 / 30);
       T.fleet.clock = l.phase + 3 * T.HEADWAY + l.halts[h].from + 6;
       const x = (q.from + q.to) / 2 + 18, e = st.span(q, x), z = q.lo !== undefined ? e[0] + 1.3 : e[1] - 1.3;
       [P.x, P.z] = st.world(x, z); P.y = st.height(q, x, z) + 0.02; P.vy = 0; P.pitch = 0; sim.advance(0.4, 1 / 30);
