@@ -147,7 +147,7 @@ export function minigolf(g: Game, kit: Kit) {
         g.hud.say(`Nine holes in ${total}. ${total < PAR ? `${PAR - total} under par.` : total === PAR ? 'Exactly par.' : `Par is ${PAR}.`}`, 7);
         audio.play(total <= PAR ? 'fanfare' : 'ching', 0.6);
         g.games.result('minigolf', total);
-      } else if (nx) { face(nx); g.hud.say(`Hole ${nx.id} is next. ${total} after ${done()}.`); }
+      } else if (nx) { face(nx); const n = done(); g.hud.say(`Hole ${nx.id} is next. ${total} ${total === 1 ? 'stroke' : 'strokes'} after ${n} ${n === 1 ? 'hole' : 'holes'}.`); }
     };
     kit.start(a, () => { putter?.removeFromParent(); });
   }
