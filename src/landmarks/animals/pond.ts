@@ -11,6 +11,8 @@ export class Geese extends Band {
   private floor = new Map<Member, number>();
   private guard = 0; private shift = 9;
   private foe: Member | null = null; private anger = 0; private bored = 0;
+  /** How often the visitor has been told off without going away. Every time it takes longer until the next. */
+  private rounds = 0;
   private stride = 0; private move = 40 + Math.random() * 60; private shove = 0;
 
   constructor(land: Land, spots: Spot[], n: number, rnd: () => number, readonly wet: boolean) {
@@ -36,7 +38,8 @@ export class Geese extends Band {
     let near: Member | null = null, nd = 1e9;
     if (close) for (const m of all) if (!m.trip) { const d = Math.hypot(s.x - m.bird.x, s.z - m.bird.z); if (d < nd) { nd = d; near = m; } }
     this.bored = Math.max(0, this.bored - dt); this.shove = Math.max(0, this.shove - dt * 0.5);
-    if (this.foe && (nd > 5.2 || this.anger < 0 || s.rides)) { if (this.anger < 0) this.bored = 7; this.foe.bird.act = 'stand'; this.foe.left = 1; this.foe = null; }
+    if (nd > 12) this.rounds = 0;
+    if (this.foe && (nd > 5.2 || this.anger < 0 || s.rides)) { if (this.anger < 0) this.bored = Math.min(90, 7 * 2.6 ** this.rounds++); this.foe.bird.act = 'stand'; this.foe.left = 1; this.foe = null; }
     if (!this.foe && near && nd < 3.4 && !this.bored && !s.rides) { this.foe = near; this.anger = 7; this.stride = 0.9; near.goal = null; s.voices.hiss(near.bird.x, near.bird.z); if (all.length > 1) s.voices.honk(this.x, this.z); }
     // People on the paths get out of nobody's way either, so somebody has to.
     if (!this.wet) for (const f of s.folk) { const ex = f.p.x - this.x, ez = f.p.z - this.z; if (ex * ex + ez * ez < 120) for (const m of all) if (!m.trip && !m.haste && Math.hypot(f.p.x - m.bird.x, f.p.z - m.bird.z) < 1.3) dodge(m, f.p.x, f.p.z, h); }
