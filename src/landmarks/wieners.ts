@@ -21,7 +21,7 @@ export function wieners(g: Game) {
   g.stage.scene.add(staff.root);
   const [cx, , cz] = at(-6.45, 0, -4.9);
   g.locals.add({
-    id: 'vern', name: 'Vern', job: 'grill cook', x: cx, z: cz, y: AT.y, yaw: B.yaw(-1, 0), mode: 'work', scale: 1.02,
+    id: 'vern', name: 'Vern', job: 'grill cook', x: cx, z: cz, y: AT.y, yaw: B.yaw(-1, 0), mode: 'work', scale: 1.02, when: () => g.sites.live.has('wieners'),
     folk: { skin: 0x9a6038, hair: 0xa9a7a3, top: 0xb9b2a3, low: 0x3b4450, accent: 0xd9d2c2, wear: WEAR.apron | WEAR.cap },
     lines: [
       'You order from Ro. I just make things hot.',

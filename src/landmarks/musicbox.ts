@@ -100,7 +100,7 @@ export function musicbox(g: Game) {
   const clerk = at(1.05, 0.02, BOOTH.z);
   let ticket = false;
   g.locals.add({
-    id: 'dot', name: 'Dot', job: 'ticket clerk', x: clerk.x, y: clerk.y, z: clerk.z, yaw: B0.yaw(-1, 0),
+    id: 'dot', name: 'Dot', job: 'ticket clerk', x: clerk.x, y: clerk.y, z: clerk.z, yaw: B0.yaw(-1, 0), when: () => g.sites.live.has('musicbox-lobby'), // not before there is a floor
     folk: { skin: 0xd9a27c, hair: 0x6b6a72, top: 0x7a2a34, low: 0x2c2c34, accent: 0xd6a441, wear: WEAR.vest | WEAR.longHair },
     lines: [
       'The clouds on the ceiling move. Nobody has ever been rained on.',
