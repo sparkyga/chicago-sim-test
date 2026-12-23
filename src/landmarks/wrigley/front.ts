@@ -51,9 +51,10 @@ export function annex(signs: Signs): Kit {
       B.skin(0, w, lo, Y0, 0, 0.2, PAINT.brick, M.BRICK, cells); for (const [a, b, y0, y1] of cells) { B.rect(a, b, y0, y1, -0.18, 0x2a3a3c, M.GLASS); for (let j = 0; j <= 4; j++) B.strip(a + ((b - a) * j) / 4, y0, a + ((b - a) * j) / 4, y1, -0.15, 0.07, PAINT.steel); B.strip(a, y0 + 1.2, b, y0 + 1.2, -0.145, 0.07, PAINT.steel); B.box(a - 0.1, b + 0.1, y0 - 0.15, y0, 0, 0.12, cream, M.CONCRETE); }
       B.solid(0, w, 7, P1, -0.35, 0.1);
     }
-    for (const [u0, u1] of gate ? [[0, 0.5], [w - 0.5, w]] : [[0, 0.5], [w - 0.5, w]]) B.box(u0, u1, lo, T, 0, 0.18, cream, M.CONCRETE, 'kbt');
+    for (const [u0, u1] of [[i ? -0.012 : 0, 0.5], [w - 0.5, i < 4 ? w + 0.012 : w]]) B.box(u0, u1, lo, T, 0, 0.18, cream, M.CONCRETE, 'kbt'); // the two halves overlap at the corners
     // Canopy, windows with grilles, parapet.
-    { const d = 1.2, a = i === 1 || i === 4 ? -d : 0, b = i === 0 || i === 3 ? w + d : w; D.quad(B.p(a, Y0 + 0.12, d), B.p(b, Y0 + 0.12, d), B.p(w, 12.2, 0), B.p(0, 12.2, 0), PAINT.tile, M.SHINGLE); B.rect(a, b, Y0 - 0.03, Y0 + 0.12, d, PAINT.steel); D.quad(B.p(0, Y0 - 0.03, 0), B.p(w, Y0 - 0.03, 0), B.p(b, Y0 - 0.03, d), B.p(a, Y0 - 0.03, d), cream, M.BOARDS); }
+    { const d = 1.2, bend = 0.045, a = i === 1 || i === 4 ? -d : i === 3 ? -bend : 0, b = i === 0 || i === 3 ? w + d : i === 2 ? w + bend : w; // round the corners, and across the slight bend beside the gate
+       D.quad(B.p(a, Y0 + 0.12, d), B.p(b, Y0 + 0.12, d), B.p(w, 12.2, 0), B.p(0, 12.2, 0), PAINT.tile, M.SHINGLE); B.rect(a, b, Y0 - 0.03, Y0 + 0.12, d, PAINT.steel); D.quad(B.p(0, Y0 - 0.03, 0), B.p(w, Y0 - 0.03, 0), B.p(b, Y0 - 0.03, d), B.p(a, Y0 - 0.03, d), cream, M.BOARDS); }
     const nn = Math.max(1, Math.round(w / 4.6)), holes: [number, number, number, number][] = Array.from({ length: nn }, (_, j) => { const c = (w * (j + 0.5)) / nn, h = w / nn / 2 - 0.65; return [c - h, c + h, 12.7, 15.3]; });
     B.rect(0, w, Y0, 12.2, 0, cream, M.CONCRETE).skin(0, w, 12.2, T - 0.3, 0, 0.3, cream, M.CONCRETE, holes); for (const [a, b, y0, y1] of holes) { B.rect(a, b, y0, y1, -0.28, 0x273636, M.GLASS).sunburst(a, b, y0, y1, 0.03, PAINT.grille); }
     B.box(-0.02, w + 0.02, T - 0.3, T + 0.05, 0, 0.26, cream, M.CONCRETE).wall(0, w, T + 0.05, P1, -0.24, 0, cream, M.CONCRETE).box(-0.05, w + 0.05, P1, P1 + 0.1, -0.3, 0.06, PAINT.steel, 0, '').back(0, w, T, T + 0.05, -0.24, cream);
@@ -63,6 +64,7 @@ export function annex(signs: Signs): Kit {
   const wall = shade(PAINT.cream, 0.85);
   for (const [z, s] of [[-3140.7, 1], [-3127.8, -1]] as const) { const a: P2 = [-556.9, z], b: P2 = [-548.9, z], B = s > 0 ? Bay.world(K, a, b) : Bay.world(K, b, a); B.rect(0, B.w, lo, 11.3, 0, wall, M.BRICK).solid(0, B.w, 7, 11.4, -0.3, 0); }
   for (const [z0, z1] of [[-3140.7, -3138.1], [-3129.4, -3127.8]]) D.quad(K.w(-556.8, lo, z0), K.w(-556.8, lo, z1), K.w(-556.8, 11.3, z1), K.w(-556.8, 11.3, z0), wall, M.BRICK, true);
+  for (const [z, x] of [[-3138.1, -556.86], [-3129.4, -557]]) D.quad(K.w(-556.8, lo, z), K.w(x, lo, z), K.w(x, 11.3, z), K.w(-556.8, 11.3, z), wall, M.BRICK, true); // up to the back of the front wall, which runs at a slight angle to them
   { const q = [K.w(-557.1, 11.28, -3140.7), K.w(-548.85, 11.28, -3140.7), K.w(-548.85, 11.28, -3127.8), K.w(-557.1, 11.28, -3127.8)]; D.quad(q[0], q[1], q[2], q[3], shade(PAINT.cream, 0.66), M.BOARDS); K.floors.flat(-557.1, -3140.7, -548.85, -3127.8, 11.5, 0.22, C.BUILDING); }
   for (const z of [-3136.6, -3131]) { const p = K.w(-553.4, 11.24, z); D.quad([p[0] - 0.16, p[1], p[2] - 0.7], [p[0] + 0.16, p[1], p[2] - 0.7], [p[0] + 0.16, p[1], p[2] + 0.7], [p[0] - 0.16, p[1], p[2] + 0.7], 0xfff2d8, M.LIT); }
   // Terrace.

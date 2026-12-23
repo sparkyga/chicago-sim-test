@@ -73,7 +73,7 @@ const EYES = [
   // the same kind, found afterwards
   ['the left field gate', [-533.2, 9.4, -3213], [-533.2, 7.8, -3217.4]], ['the doorway to the right field yard', [-376, 7.7, -3088.6], [-373.2, 6, -3088.2]], ['that doorway from outside', [-370.4, 7.7, -3087.6], [-373.3, 6, -3088]], ['the foot of the wall in the left field yard', [-534.4, 9.38, -3209.4], [-533.4, 7.4, -3207.8]],
   ...GAPS.map((k) => [`the step to the field at frame ${k}`, ks(k, wallAt(k) + 2.2, 7.32), ks(k, wallAt(k), 5.8)]),
-  ...TUNNELS.map((k) => [`the stairwell at frame ${k}`, ks(k + 0.05, -8.4, 7.1 + lift(k) + 1.66), ks(k + 0.32, -5.3, 7.2 + lift(k))]), ['the head of the stair at section 26', ks(48.75, -9.9, 9.74), ks(48.62, -8.9, 8.1)],
+  ...TUNNELS.map((k) => [`the stairwell at frame ${k}`, ks(k + 0.05, -8.4, 7.1 + lift(k) + 1.66), ks(k + 0.32, -5.3, 7.2 + lift(k))]), ['the arch on Gallagher Way', [-556.4, 9.87, -3131.5], [-556.9, 9.2, -3129.2]], ['the head of the stair at section 26', ks(48.75, -9.9, 9.74), ks(48.62, -8.9, 8.1)],
 ];
 { const open = []; for (const [name, eye, to] of EYES) { const q = look(eye, to); if (process.env.SEE) console.log(name, (q * 100).toFixed(3)); if (q > 0.0002) open.push(`${name} (${(q * 100).toFixed(2)} %)`); } t.ok(!open.length, `nothing shines through where parts meet, from ${EYES.length} places${open.length ? `; but at ${near(open)}` : ''}`); }
 
