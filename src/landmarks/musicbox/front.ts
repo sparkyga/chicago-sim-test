@@ -127,7 +127,7 @@ export function block(B: Builder, glass: Shape, art: Prints) {
       // Front set back a little: panel below, glass, transom, door.
       const g0 = i % 2 ? a : door + 1.17, g1 = i % 2 ? door - 0.12 : b; F.bar(g0, -0.45, g1, 0.42, -0.4, -0.22, tone(c[3], 0.8)); F.bar(g0, 0.42, g1, 0.5, -0.4, -0.16, 0xe9e0cc); G.rect(g0, 0.5, g1, 2.55, -0.32, 0xc89a58); G.rect(a, 2.68, b, 3.3, -0.32, 0x9a7440); F.bar(a, 2.55, b, 2.68, -0.62, -0.24, 0x2f2a26); for (const [p, q] of i % 2 ? [[door + 1.17, b]] : [[a, door - 0.12]]) F.rect(p, -0.45, q, 2.55, -0.3, 0xe9e0cc);
       const m = Math.max(2, Math.round((g1 - g0) / 1.7)); for (let k = 0; k <= m; k++) F.bar(g0 + ((g1 - g0) * k) / m - 0.03, 0.5, g0 + ((g1 - g0) * k) / m + 0.03, 3.3, -0.36, -0.25, 0x2f2a26);
-      F.bar(door, -0.45, door + 1.05, 2.55, -0.62, -0.5, 0x2f2a26); F.bar(door + 0.08, -0.12, door + 0.97, 2.4, -0.5, -0.46, c[3]); G.rect(door + 0.2, 0.75, door + 0.85, 2.2, -0.445, 0xc89a58); F.bar(door + 0.86, 0.85, door + 0.9, 1.15, -0.46, -0.4, 0xd8b24a); for (const e of [door - 0.12, door + 1.05]) F.bar(e, -0.45, e + 0.12, 2.55, -0.5, -0.22, 0xe9e0cc); F.bar(door, -0.45, door + 1.05, -0.1, -0.62, -0.02, 0xb7b0a2, M.CONCRETE);
+      F.bar(door, -0.45, door + 1.05, 2.55, -0.62, -0.5, 0x2f2a26); F.bar(door + 0.08, -0.12, door + 0.97, 2.4, -0.5, -0.46, c[3]); G.rect(door + 0.2, 0.75, door + 0.85, 2.2, -0.445, 0xc89a58); F.bar(door + 0.86, 0.85, door + 0.9, 1.15, -0.46, -0.4, 0xd8b24a); for (const e of [door - 0.12, door + 1.05]) F.bar(e, -0.45, e + 0.12, 2.55, -0.5, -0.22, 0xe9e0cc); F.bar(a, -0.45, b, -0.1, -0.66, -0.01, 0xb7b0a2, M.CONCRETE);
       // Goods in the window.
       for (let k = 0; k < 11; k++) { const u = g0 + 0.3 + r() * (g1 - g0 - 0.6), h = 0.12 + r() * 0.3; F.bar(u, 0.52, u + 0.16 + r() * 0.2, 0.52 + h, -0.319, -0.3175 + k * 0.0018, [0xd8b36a, 0xa5483a, 0x5a7d8a, 0xe6dcc6, c[3]][Math.floor(r() * 5)]); }
       F.bar(a, 3.42, b, 4.12, 0, 0.12, tone(c[3], 0.75)); art.on(F, art.paint(330, 46, (q, w, h) => { q.fillStyle = c[1]; q.fillRect(-4, -4, w + 8, h + 8); words(q, c[0], w / 2, h / 2, w * 0.8, h * 0.86, c[2], 800); }), a + 0.06, 3.48, b - 0.06, 4.06, 0.13);
@@ -140,8 +140,10 @@ export function block(B: Builder, glass: Shape, art: Prints) {
     for (const i of [1, 4]) { const c = z0 + L * (i + 0.5); gable(F, c, [[2.2, 12.25], [1.6, 12.27], [1.3, 12.8], [0.6, 12.95], [0, 13.15]], 0.02, -0.3, BRICK, 0.07); F.ring(c, 12.6, 0.18, 0.28, 0.02, 0.1, STONE, 0, 0, 1, 14); F.disc(c, 12.6, 0.18, 0.03, 14, 0x6b3a2a); }
     B.block([[0, z0], [0.3, z0], [0.3, z1], [0, z1]], FRONT.roof, 12.25);
     for (let i = 1; i < n; i++) { const u = z0 + L * i; F.bar(u - 0.3, 4.45, u + 0.3, 11.0, 0, 0.07, tone(BRICK, 0.94), M.BRICK); }
-    // Paving up to the shops, where the map has a strip of grass.
-    B.floor(-1.45, -0.6, 0.62, z1 - 0.05, -0.15, 0xd3ccbf, M.CONCRETE, 0.4);
+    // Paving up to the shops, where the map has a strip of grass. The ground rises 7 cm toward the wall, and so does this.
+    { const y = (x: number) => -0.165 + (x + 1.45) * 0.034, q = (x: number, z: number): [number, number, number] => [x, y(x), z], x0 = -1.45, x1 = 0.3, za = -0.6, zb = z1 - 0.05, H = 0xd3ccbf, K = M.CONCRETE;
+      facing(S, q(x0, za), q(x1, za), q(x1, zb), q(x0, zb), up, H, K); facing(S, [x0, -0.55, za], [x0, -0.55, zb], q(x0, zb), q(x0, za), [-1, 0, 0], H, K); for (const [z, d] of [[za, -1], [zb, 1]]) facing(S, [x0, -0.55, z], [x1, -0.55, z], q(x1, z), q(x0, z), [0, 0, d], H, K);
+      B.floors.quad(B.world(...q(x0, za)), B.world(...q(0.62, za)), B.world(...q(0.62, zb)), B.world(...q(x0, zb)), 0.3); }
     flat(0.3, z0, FRONT.x1, z1, FRONT.roof, ROOFING);
     // South end wall and the back toward the light well.
     shell(B, [0, z1], [FRONT.x1, z1], GROUND, FRONT.roof + 0.5, 0.3, { h: BRICK, m: M.BRICK }, null, [], { solid: false }); cap(0.2, z1 - 0.3, FRONT.x1, z1, FRONT.roof + 0.5);
