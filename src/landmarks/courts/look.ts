@@ -1,0 +1,378 @@
+import * as THREE from 'three';
+import { lambert, U } from '../../render/materials';
+import type { Solids } from '../../world/collision';
+import { C } from '../../world/classes';
+import { Shape } from '../../world/build/shape';
+import { Floors } from '../../world/walk';
+import { BOARD, RIM, RING, type Hoop } from './ball';
+import { ASPHALT, CHAIN, HALF, LIT, TENNIS, type Court, type Group } from './data';
+import { NET, POST } from './rally';
+
+const lin = (h: number) => { const c = new THREE.Color().setHex(h, THREE.SRGBColorSpace); return `vec3(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)})`; };
+/** Alpha codes of this material, on top of 0 plain, 1 lamp and 10 gloss. */
+const EDGE = 199, PAVE = 200, RACKET = 60;
+
+/** Marks that a ball and shoes leave in the snow: a small picture laid over one court. */
+export class Marks {
+  static readonly N = 256;
+  private data = new Uint8Array(Marks.N * Marks.N);
+  readonly map = new THREE.DataTexture(this.data, Marks.N, Marks.N, THREE.RedFormat);
+  private court: Court | null = null;
+  private half: [number, number] = [1, 1]; private mid: [number, number] = [0, 0];
+  constructor() { this.map.minFilter = this.map.magFilter = THREE.LinearFilter; this.map.unpackAlignment = 1; this.map.needsUpdate = true; }
+
+  /** Lay a clean picture over a court. */
+  over(c: Court | null) {
+    if (c === this.court) return;
+    this.court = c;
+    PAINT.uMarkOn.value.z = c ? 1 : 0;
+    if (!c) return;
+    this.data.fill(0); this.map.needsUpdate = true;
+    const [a, b, d, e] = c.ends;
+    this.half = [(b - a) / 2, (e - d) / 2]; this.mid = [(a + b) / 2, (d + e) / 2];
+    const [x, z] = c.world(...this.mid);
+    PAINT.uMarkAt.value.set(x, z, Math.cos(c.a), Math.sin(c.a)); PAINT.uMarkOn.value.set(...this.half, 1, 0);
+  }
+  /** Press a round mark into the snow at a world position. */
+  add(x: number, z: number, r: number, deep = 1) {
+    const c = this.court, N = Marks.N;
+    if (!c || U.uSnow.value < 0.15) return;
+    const [u, v] = c.local(x, z), i0 = ((u - this.mid[0]) / this.half[0] * 0.5 + 0.5) * N, j0 = ((v - this.mid[1]) / this.half[1] * 0.5 + 0.5) * N, ri = (r / this.half[0]) * N * 0.5, rj = (r / this.half[1]) * N * 0.5;
+    for (let j = Math.floor(j0 - rj * 1.6); j <= j0 + rj * 1.6 + 1; j++) for (let i = Math.floor(i0 - ri * 1.6); i <= i0 + ri * 1.6 + 1; i++) {
+      if (i < 0 || j < 0 || i >= N || j >= N) continue;
+      const d = Math.hypot((i + 0.5 - i0) / Math.max(0.7, ri), (j + 0.5 - j0) / Math.max(0.7, rj)), k = Math.max(0, Math.min(1, (1.5 - d) * 1.6)) * deep * 255, o = j * N + i;
+      if (k > this.data[o]) this.data[o] = k;
+    }
+    this.map.needsUpdate = true;
+  }
+}
+
+/** Uniforms of the court material. */
+const PAINT = {
+  uMarks: { value: null as THREE.DataTexture | null }, uMarkAt: { value: new THREE.Vector4() }, uMarkOn: { value: new THREE.Vector4() },
+  /** Where the racket that leans on a net post has been taken: x, z. */
+  uTaken: { value: new THREE.Vector2(1e6, 0) },
+};
+export const marks = new Marks();
+PAINT.uMarks.value = marks.map;
+/** Somebody plays with the racket from this post, or nobody. */
+export const take = (at: [number, number] | null) => PAINT.uTaken.value.set(at?.[0] ?? 1e6, at?.[1] ?? 0);
+
+const LINES = /* glsl */ `
+float cover(float x, float a, float b, float p) { return clamp((min(x + p * 0.5, b) - max(x - p * 0.5, a)) / p, 0.0, 1.0); }
+float under(float x, float b, float p) { return clamp((b - x) / p + 0.5, 0.0, 1.0); }
+/** Lines and fields of a court. q along and across it from the middle, d half length and width, p size of a pixel. Gives paint and which field. */
+vec2 court(int k, bool cross, vec2 q, vec2 d, vec2 p) {
+  vec2 a = abs(q);
+  float t = 0.0, f = under(a.x, d.x, p.x) * under(a.y, d.y, p.y), L = d.x, W = d.y, pm = max(p.x, p.y);
+  if (k == 2) { // tennis
+    float s = L / 11.885, S = 4.115 * s, V = 6.4 * s;
+    t = max(cover(a.x, L - 0.09, L, p.x) * under(a.y, W, p.y), max(cover(a.y, W - 0.05, W, p.y), cover(a.y, S - 0.05, S, p.y)) * under(a.x, L, p.x));
+    t = max(t, max(cover(a.x, V - 0.05, V, p.x) * under(a.y, S, p.y), cover(q.y, -0.025, 0.025, p.y) * under(a.x, V, p.x)));
+    t = max(t, cover(q.y, -0.05, 0.05, p.y) * cover(a.x, L - 0.2, L, p.x));
+  } else if (k == 3) { // pickleball
+    t = max(cover(a.x, L - 0.05, L, p.x) * under(a.y, W, p.y), cover(a.y, W - 0.05, W, p.y) * under(a.x, L, p.x));
+    t = max(t, max(cover(a.x, 2.08, 2.13, p.x) * under(a.y, W, p.y), cover(q.y, -0.025, 0.025, p.y) * cover(a.x, 2.1, L, p.x)));
+    f += under(a.x, 2.1, p.x) * under(a.y, W, p.y);
+  } else { // basketball; e runs toward the basket
+    float e = k == 1 ? q.x : a.x, rim = L - 1.6, foul = L - 5.79, key = W > 7.0 ? 2.44 : 1.83, far = min(L > 13.0 ? 6.75 : 6.02, W - 0.5);
+    t = max(cover(k == 1 ? a.x : e, L - 0.05, L, p.x) * under(a.y, W, p.y), cover(a.y, W - 0.05, W, p.y) * under(a.x, L, p.x));
+    if (k == 0) t = max(t, cover(q.x, -0.025, 0.025, p.x) * under(a.y, W, p.y));
+    float ring = length(k == 1 ? vec2(q.x + L, q.y) : q);
+    if (L > 9.4 || k == 1) t = max(t, cover(ring, 1.75, 1.8, pm) * under(a.x, L, p.x));
+    float in_ = cover(e, foul, L, p.x) * under(a.y, key, p.y);
+    f += in_;
+    t = max(t, max(cover(a.y, key - 0.05, key, p.y) * cover(e, foul, L, p.x), cover(e, foul, foul + 0.05, p.x) * under(a.y, key, p.y)));
+    t = max(t, cover(length(vec2(e - foul, q.y)), 1.75, 1.8, pm) * (e > foul ? 0.0 : 1.0));
+    if (far > key + 0.4) t = max(t, e < rim ? cover(length(vec2(e - rim, q.y)), far - 0.05, far, pm) * step(k == 1 ? -L : 0.0, e) : cover(a.y, far - 0.05, far, p.y) * under(e, L, p.x));
+  }
+  return vec2(t, f);
+}
+vec3 paving(int k, int look, vec4 c, vec2 w, inout float hold) {
+  vec2 q = c.xy, p = max(fwidth(q), vec2(1e-4));
+  bool rough = look >= 8;
+  vec2 g = court(k, false, q, c.zw, p);
+  int s = look & 3;
+  vec3 out_, in_, key, line = ${lin(0xf4f1ea)};
+  if (k == 2) {
+    out_ = s == 1 ? ${lin(0x7d5a4a)} : s == 2 ? ${lin(0x6a93ab)} : ${lin(0x567f63)}; in_ = s == 1 ? ${lin(0x4f8468)} : ${lin(0x4d86a8)}; key = in_;
+  } else if (k == 3) { out_ = s == 1 ? ${lin(0x6a93ab)} : ${lin(0x567f63)}; in_ = ${lin(0x4a88a6)}; key = ${lin(0x3a6f8f)}; }
+  else if (rough) { out_ = in_ = ${lin(0x74757a)}; key = ${lin(0x6b6c72)}; line = ${lin(0xe6e2d6)}; }
+  else { out_ = s == 1 ? ${lin(0x6d7f86)} : ${lin(0x3f6f8f)}; in_ = ${lin(0x4d86a8)}; key = s == 1 ? ${lin(0xb4503f)} : s == 2 ? ${lin(0x35607f)} : ${lin(0x3f6f8f)}; }
+  vec3 b = mix(mix(out_, in_, min(g.y, 1.0)), key, clamp(g.y - 1.0, 0.0, 1.0));
+  float px = max(p.x, p.y), fine = 1.0 - smoothstep(0.015, 0.08, px), mid = 1.0 - smoothstep(0.08, 0.4, px), n = vnoise(w * 0.35), m = vnoise(w * 1.7);
+  // Worn lines, grain, and on old asphalt the cracks.
+  b = mix(b, line, g.x * (rough ? 0.62 + 0.30 * m : 0.94));
+  b *= 0.93 + 0.08 * n + 0.04 * m + fine * (rough ? 0.14 : 0.06) * (h21(floor(w * 34.0)) - 0.5);
+  if (rough) b *= 1.0 - 0.30 * mid * (1.0 - smoothstep(0.0, 0.010 + px * 0.2, abs(vnoise(w * 0.33 + 40.0) - 0.5)));
+  hold = 0.66;
+  if (uMarkOn.z > 0.5 && uSnow > 0.1) {
+    vec2 e = w - uMarkAt.xy; e = vec2(e.x * uMarkAt.z - e.y * uMarkAt.w, e.x * uMarkAt.w + e.y * uMarkAt.z) / uMarkOn.xy;
+    if (max(abs(e.x), abs(e.y)) < 1.0) hold *= 1.0 - 0.8 * texture(uMarks, e * 0.5 + 0.5).r;
+  }
+  return b;
+}
+`;
+
+/** Paving with its lines worked out per pixel, and everything solid that stands on it. */
+const ground = lambert({
+  name: 'court',
+  vHead: 'attribute vec4 pcol, cuv;\nvarying vec4 vCol, vC;\nuniform vec2 uTaken;',
+  vBegin: `vCol = pcol; vC = cuv;\nif (int(pcol.a * 255.0 + 0.5) == ${RACKET} && distance(cuv.xy, uTaken) < 1.0) transformed.y -= 9e4;`,
+  fHead: `varying vec4 vCol, vC;\nuniform sampler2D uMarks;\nuniform vec4 uMarkAt, uMarkOn;\n${LINES}`,
+  color: `int k = int(vCol.a * 255.0 + 0.5);
+    float hold = 0.9;
+    vec3 c = pow(vCol.rgb, vec3(2.2));
+    if (k >= ${PAVE}) c = paving(k - ${PAVE}, int(vCol.r * 255.0 + 0.5), vC, w, hold);
+    else if (k == ${EDGE}) { c *= 0.9 + 0.16 * vnoise(w * 3.0); hold = 0.8; }
+    else if (k == 1) glow = LAMP * 3.0 * uNight;
+    else if (k == 10) glow = skyAt(reflect(-V, n)) * (0.03 + 0.4 * pow(1.0 - abs(dot(n, V)), 4.0));
+    diffuseColor.rgb = weathered(c, n, w, hold);`,
+  glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, 0.0) * 0.9;',
+  uniforms: PAINT,
+});
+// Win against the ground underneath even from high up.
+ground.polygonOffset = true; ground.polygonOffsetFactor = -1; ground.polygonOffsetUnits = -6;
+
+/** Nets. x, z of the basket the ball went through, seconds since, how hard; the same for a ball in a tennis net. */
+export const NETS = { uSwish: { value: new THREE.Vector4(1e6, 0, 9, 0) }, uCaught: { value: new THREE.Vector4(1e6, 0, 9, 0) } };
+const netting = lambert({
+  name: 'courtnet',
+  vHead: 'attribute vec4 nuv, hub;\nvarying vec4 vN;\nuniform vec4 uSwish, uCaught;',
+  vBegin: `vN = nuv;
+    if (nuv.z < 0.5 || nuv.z > 2.5) {
+      vec2 d = hub.xy - uSwish.xy;
+      float t = uSwish.z, s = nuv.w;
+      if (dot(d, d) < 0.05 && t < 2.0) {
+        // The ball drags the net down and open, then the hem whips up and settles.
+        float e = max(t - 0.13, 0.0), whip = sin(e * 14.0) * exp(-4.2 * e), drag = smoothstep(0.0, 0.06, t) * (1.0 - smoothstep(0.1, 0.24, t));
+        transformed.y += uSwish.w * s * s * (0.27 * whip - 0.05 * drag);
+        vec2 o = transformed.xz + modelMatrix[3].xz - hub.xy;
+        transformed.xz += o * uSwish.w * (0.45 * drag * s - 0.55 * whip * s * (1.2 - s));
+      }
+    } else {
+      vec2 d = transformed.xz + modelMatrix[3].xz - uCaught.xy;
+      float t = uCaught.z;
+      if (t < 2.0) transformed.xz += hub.zw * uCaught.w * 0.22 * sin(t * 13.0) * exp(-3.4 * t - dot(d, d) * 0.7) * (0.4 + 0.6 * nuv.w);
+    }`,
+  fHead: 'varying vec4 vN;\nfloat cord(float x, float th, float px) { float f = abs(fract(x + 0.5) - 0.5); return clamp((0.5 * th - f) / px + 0.5, 0.0, 1.0) * min(1.0, th * 1.4 / px); }',
+  color: `int k = int(vN.z + 0.5);
+    vec3 c = ${lin(0xf1eee4)};
+    float a = 1.0;
+    if (k == 0 || k == 3) { // cotton or chain, knotted into diamonds
+      vec2 q = vec2(vN.x + vN.y, vN.x - vN.y);
+      float th = k == 3 ? 0.10 : 0.085;
+      float px = max(max(fwidth(q.x), fwidth(q.y)), 1e-4);
+      a = max(max(cord(q.x, th, px), cord(q.y, th, px)), 0.42 * smoothstep(0.12, 0.6, px));
+      if (k == 3) { c = ${lin(0xb4b8ba)} * (0.55 + 0.6 * step(0.5, fract(q.x * 2.5 + q.y * 1.5))); glow = skyAt(reflect(-V, n)) * 0.16; }
+    } else if (k == 1) {
+      c = ${lin(0x1a1f20)};
+      a = max(cord(vN.x, 0.13, max(fwidth(vN.x), 1e-4)), cord(vN.y, 0.13, max(fwidth(vN.y), 1e-4)));
+      a = max(a, 0.24 * smoothstep(0.25, 0.8, max(fwidth(vN.x), fwidth(vN.y))));
+    }
+    if (a < 0.02) discard;
+    diffuseColor = vec4(weathered(c, n, w, 0.25), a);`,
+  uniforms: NETS,
+}, { transparent: true, depthWrite: false, side: THREE.DoubleSide });
+
+const WHITE = 0xf3f1ea, STEEL = 0x9ba0a2, ORANGE = 0xe0572a, BLACK = 0x2b2f32;
+
+/** One basket, built where the middle of its ring is over the origin. +x points out into the court.
+ *  S gets what throws a shadow, D the rest. */
+function basket(S: Shape, D: Shape, h: Hoop, ox: number, y0: number, oz: number, look: { post: number; trim: number; pad: number }) {
+  for (const q of [S, D]) q.at(h.x - ox, y0, h.z - oz, Math.atan2(-h.dz, h.dx));
+  const f = -BOARD.at, n = 16, ring: number[][] = [];
+  for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2; ring.push([Math.cos(a) * RING, RIM, Math.sin(a) * RING]); }
+  D.tube(ring, Array(n + 1).fill(0.011), 3, ORANGE, 10, false);
+  D.box((f - RING) / 2, RIM - 0.035, 0, Math.abs(f) - RING + 0.02, 0.05, 0.11, ORANGE, 0, 'k'); D.box(f + 0.008, RIM - 0.05, 0, 0.016, 0.13, 0.17, ORANGE, 0, 'k');
+  // Board, its edge and the square over the ring.
+  const mid = (BOARD.y0 + BOARD.y1) / 2, tall = BOARD.y1 - BOARD.y0, x = f - BOARD.thick / 2;
+  S.box(x, mid, 0, BOARD.thick, tall, BOARD.half * 2, WHITE, 10);
+  const strip = (y: number, z: number, sy: number, sz: number) => D.quad([f + 0.007, y - sy / 2, z + sz / 2], [f + 0.007, y - sy / 2, z - sz / 2], [f + 0.007, y + sy / 2, z - sz / 2], [f + 0.007, y + sy / 2, z + sz / 2], look.trim);
+  strip(BOARD.y0 + 0.025, 0, 0.05, 1.8); strip(BOARD.y1 - 0.025, 0, 0.05, 1.8);
+  for (const s of [-1, 1]) { strip(mid, s * 0.875, tall, 0.05); strip(RIM + 0.21, s * 0.28, 0.46, 0.05); }
+  strip(RIM + 0.415, 0, 0.05, 0.61); strip(RIM + 0.005, 0, 0.05, 0.61);
+  // Post with a bent neck.
+  const b = -h.back, r = 0.062, e = f - BOARD.thick;
+  S.tube([[b, -0.2, 0], [b, 2.75, 0], [b + 0.07, 3.08, 0], [b + 0.32, 3.32, 0], [e, 3.4, 0]], [r, r, r, r, 0.05], 6, look.post, 0, false);
+  D.beam([b + 0.03, 2.7, 0], [e, 3.02, 0], 0.045, look.post);
+  D.box(e - 0.02, 3.37, 0, 0.04, 0.34, 0.5, look.post, 0, 'f');
+  D.cyl(b, 0, -0.1, 0.05, 0.17, 0.15, 6, STEEL);
+  if (look.pad) D.cyl(b, 0, 0.12, 1.85, 0.125, 0.125, 7, look.pad);
+}
+
+/** Growing buffers for the nets: position, normal, pattern, hub. */
+class Webs {
+  pos: number[] = []; nrm: number[] = []; nuv: number[] = []; hub: number[] = []; idx: number[] = [];
+  private v = 0;
+  vert(p: number[], n: number[], q: number[], h: number[]) { this.pos.push(...p); this.nrm.push(...n); this.nuv.push(...q); this.hub.push(...h); return this.v++; }
+  quad(a: number, b: number, c: number, d: number) { this.idx.push(a, b, c, a, c, d); }
+  mesh() {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nrm, 3));
+    g.setAttribute('nuv', new THREE.Float32BufferAttribute(this.nuv, 4)); g.setAttribute('hub', new THREE.Float32BufferAttribute(this.hub, 4));
+    g.setIndex(this.idx);
+    const m = new THREE.Mesh(g, netting);
+    m.renderOrder = 6;
+    return m;
+  }
+}
+
+/** The bag under a ring. */
+function bag(B: Webs, h: Hoop, ox: number, oz: number, chain: boolean) {
+  const N = 10, rows: [number, number][] = [[0, 0.232], [0.13, 0.196], [0.28, 0.16], [0.45, 0.16]], ids: number[][] = [];
+  rows.forEach(([y, r], j) => {
+    ids.push([]);
+    for (let i = 0; i <= N; i++) { const a = (i / N) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); ids[j].push(B.vert([h.x - ox + c * r, h.y - 0.012 - y, h.z - oz + s * r], [c, 0.1, s], [(i / N) * 12, y / 0.105, chain ? 3 : 0, y / 0.45], [h.x, h.z, 0, 0])); }
+    if (j) for (let i = 0; i < N; i++) B.quad(ids[j - 1][i], ids[j - 1][i + 1], ids[j][i + 1], ids[j][i]);
+  });
+}
+
+/** Net across a court, with the band along its top and the strap in the middle. */
+function across(B: Webs, c: Court, ox: number, oz: number, end: number, mid: number, post: number) {
+  const n = 6, [dx, dz] = c.dir(1, 0), top = (v: number) => mid + (post - mid) * Math.abs(v / end) ** 1.4;
+  let was: number[] | null = null;
+  for (let i = 0; i <= n; i++) {
+    const v = -end + (2 * end * i) / n, [x, z] = c.world(0, v), y = c.y(0, v), t = top(v), q = v / 0.045, at = (h: number, kind: number, f: number, off = 0) => B.vert([x - ox + dx * off, y + h, z - oz + dz * off], [dx, 0, dz], [q, h / 0.045, kind, f], [0, 0, dx, dz]);
+    const row = [at(0.03, 1, 0.1), at(t - 0.05, 1, 1), at(t - 0.055, 2, 1, 0.006), at(t + 0.004, 2, 1, 0.006), at(t + 0.004, 2, 1, -0.006), at(t - 0.055, 2, 1, -0.006)];
+    if (was) for (const [a, b] of [[0, 1], [2, 3], [3, 4], [4, 5]]) B.quad(was[a], row[a], row[b], was[b]);
+    was = row;
+  }
+  // Strap.
+  const y = c.y(0, 0), s = [-0.025, 0.025].map((v) => { const [x, z] = c.world(0, v); return [B.vert([x - ox + dx * 0.009, y, z - oz + dz * 0.009], [dx, 0, dz], [0, 0, 2, 0.1], [0, 0, dx, dz]), B.vert([x - ox + dx * 0.009, y + mid, z - oz + dz * 0.009], [dx, 0, dz], [0, 0, 2, 1], [0, 0, dx, dz])]; });
+  B.quad(s[0][0], s[1][0], s[1][1], s[0][1]);
+}
+
+/** A racket standing at the origin, handle down, 0.69 m long. The strings face local x. */
+export function racket(S: Shape, frame: number, code = 0) {
+  const n = 14, ring: number[][] = [], hx = 0.52, rx = 0.165, rz = 0.125;
+  for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2; ring.push([0, hx - Math.cos(a) * rx, Math.sin(a) * rz]); }
+  S.tube(ring, Array(n + 1).fill(0.0115), 4, frame, code, false);
+  for (const s of [-1, 1]) S.beam([0, 0.23, 0], [0, 0.385, s * 0.062], 0.017, frame, code);
+  S.tube([[0, 0, 0], [0, 0.2, 0], [0, 0.24, 0]], [0.018, 0.0165, 0.013], 6, 0x27292b, code);
+  const line = (y0: number, z0: number, y1: number, z1: number) => { const d = z0 === z1 ? [0, 0, 0.0028] : [0, 0.0028, 0], p = (y: number, z: number, k: number) => [0, y + d[1] * k, z + d[2] * k]; S.quad(p(y0, z0, -1), p(y1, z1, -1), p(y1, z1, 1), p(y0, z0, 1), 0xefece0, code, true); };
+  for (let i = -2; i <= 2; i++) { const z = i * 0.041, q = rx * Math.sqrt(1 - (z / rz) ** 2) - 0.008; line(hx - q, z, hx + q, z); }
+  for (let i = -3; i <= 3; i++) { const y = i * 0.042, q = rz * Math.sqrt(1 - (y / rx) ** 2) - 0.008; line(hx + y, -q, hx + y, q); }
+}
+
+/** The same for the posts of courts, where it is small in the picture. */
+function plain(S: Shape, frame: number, code: number) {
+  const n = 10, ring: number[][] = [];
+  for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2; ring.push([0, 0.52 - Math.cos(a) * 0.165, Math.sin(a) * 0.125]); }
+  S.tube(ring, Array(n + 1).fill(0.013), 3, frame, code, false);
+  S.beam([0, 0, 0], [0, 0.23, 0], 0.032, 0x27292b, code); S.beam([0, 0.2, 0], [0, 0.37, 0], 0.024, frame, code);
+  for (const z of [-0.06, 0, 0.06]) { const q = 0.15 * Math.sqrt(1 - (z / 0.125) ** 2); S.quad([0, 0.52 - q, z - 0.004], [0, 0.52 + q, z - 0.004], [0, 0.52 + q, z + 0.004], [0, 0.52 - q, z + 0.004], 0xefece0, code, true); }
+  for (const y of [-0.08, 0, 0.08]) { const q = 0.115 * Math.sqrt(1 - (y / 0.165) ** 2); S.quad([0, 0.516 + y, q], [0, 0.516 + y, -q], [0, 0.524 + y, -q], [0, 0.524 + y, q], 0xefece0, code, true); }
+}
+
+/** Where the racket leans, in the court's frame: just outside the net post. */
+export const postAt = (c: Court) => c.w + Math.min(0.914, Math.max(0.12, Math.min(c.m[2], c.m[3]) - 0.15));
+
+export interface Look { near: THREE.Mesh; far: THREE.Mesh; nets: THREE.Mesh | null; solids: Solids; floors: Floors }
+
+/** Everything of a group of courts that stands still. */
+export function furnish(g: Group): Look {
+  const ox = g.x, oz = g.z, pos: number[] = [], nrm: number[] = [], col: number[] = [], cuv: number[] = [], idx: number[] = [], floors = new Floors(), solids: Solids = { prisms: [], segs: [], posts: [] }, webs = new Webs();
+  const scheme = (g.id * 7 + 3) % 5; // blue on green most often
+  let v = 0;
+  const vert = (x: number, y: number, z: number, nx: number, ny: number, nz: number, code: number, c: number[], q: number[]) => { pos.push(x - ox, y, z - oz); nrm.push(nx * 127, ny * 127, nz * 127, 0); col.push(c[0], c[1], c[2], code); cuv.push(...q); return v++; };
+  for (const c of g.courts) {
+    const [a, b, d, e] = c.ends, look = (c.flags & ASPHALT && c.kind <= HALF ? 8 : 0) + (scheme === 1 ? 1 : scheme === 4 ? 2 : 0), grid: number[][] = [], P: [number, number, number][][] = [];
+    for (let i = 0; i <= c.nu; i++) {
+      grid.push([]); P.push([]);
+      for (let j = 0; j <= c.nv; j++) {
+        const u = a + ((b - a) * i) / c.nu, w = d + ((e - d) * j) / c.nv, [x, z] = c.world(u, w), y = c.node(i, j);
+        P[i].push([x, y, z]);
+        grid[i].push(vert(x, y, z, 0, 1, 0, PAVE + c.kind, [look, 0, 0], [u, w, c.l, c.w]));
+      }
+    }
+    for (let i = 0; i < c.nu; i++) for (let j = 0; j < c.nv; j++) {
+      idx.push(grid[i][j], grid[i + 1][j + 1], grid[i + 1][j], grid[i][j], grid[i][j + 1], grid[i + 1][j + 1]);
+      floors.tri3(P[i][j], P[i + 1][j], P[i + 1][j + 1], 0.2, C.PAVED).tri3(P[i][j], P[i + 1][j + 1], P[i][j + 1], 0.2, C.PAVED);
+    }
+    // The edge of the slab, down into the ground.
+    const rim = [...P.map((r) => r[0]), ...P[c.nu].slice(1), ...P.map((r) => r[c.nv]).reverse().slice(1), ...P[0].slice(1, -1).reverse()], conc = [0xb4, 0xb0, 0xa6];
+    rim.forEach((p, i) => {
+      const q = rim[(i + 1) % rim.length], l = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1, mx = (p[0] + q[0]) / 2 + (q[2] - p[2]) / l * 0.2, mz = (p[2] + q[2]) / 2 - (q[0] - p[0]) / l * 0.2;
+      if (g.courts.some((o) => o !== c && !o.off(mx, mz))) return; // runs on into the next court
+      const nx = (q[2] - p[2]) / l, nz = -(q[0] - p[0]) / l, k = [vert(p[0], p[1] - 0.45, p[2], nx, 0, nz, EDGE, conc, [0, 0, 0, 0]), vert(q[0], q[1] - 0.45, q[2], nx, 0, nz, EDGE, conc, [0, 0, 0, 0]), vert(q[0], q[1], q[2], nx, 0, nz, EDGE, conc, [0, 0, 0, 0]), vert(p[0], p[1], p[2], nx, 0, nz, EDGE, conc, [0, 0, 0, 0])];
+      idx.push(k[0], k[2], k[1], k[0], k[3], k[2]);
+    });
+  }
+
+  const S = new Shape(), D = new Shape(), posts = (x: number, z: number, y: number, r: number, h: number) => solids.posts.push({ x, z, r, y0: y - 0.2, y1: y + h }), hubs: [number, number, number, number][] = []; // racket vertices: from, to, x, z
+  const wall = (ax: number, az: number, bx: number, bz: number, y0: number, y1: number) => solids.segs.push({ ax, az, bx, bz, y0, y1, minX: Math.min(ax, bx), maxX: Math.max(ax, bx), minZ: Math.min(az, bz), maxZ: Math.max(az, bz) });
+  for (const c of g.courts) {
+    if (c.kind <= HALF) {
+      const rough = !!(c.flags & ASPHALT), look = { post: rough ? 0x3d4346 : scheme % 2 ? 0x2f5945 : BLACK, trim: rough ? 0x2c3033 : 0xc23a2c, pad: c.flags & LIT && !rough ? (scheme % 2 ? 0x2f5945 : 0x24406e) : 0 };
+      for (const h of c.hoops) {
+        basket(S, D, h, ox, h.y - RIM, oz, look);
+        bag(webs, h, ox, oz, !!(c.flags & CHAIN));
+        posts(h.x - h.dx * h.back, h.z - h.dz * h.back, h.y - RIM, look.pad ? 0.13 : 0.08, 3.4);
+        // The board, for whoever flies into it.
+        const s0 = -BOARD.at, s1 = s0 - BOARD.thick - 0.05, ring = new Float32Array([[s0, 0.9], [s0, -0.9], [s1, -0.9], [s1, 0.9]].flatMap(([s, l]) => [h.x + h.dx * s - h.dz * l, h.z + h.dz * s + h.dx * l]));
+        solids.prisms.push({ minX: Math.min(ring[0], ring[2], ring[4], ring[6]), maxX: Math.max(ring[0], ring[2], ring[4], ring[6]), minZ: Math.min(ring[1], ring[3], ring[5], ring[7]), maxZ: Math.max(ring[1], ring[3], ring[5], ring[7]), z0: h.y - 0.15, z1: h.y + 0.9, rings: [ring], style: -1 });
+      }
+      continue;
+    }
+    const tennis = c.kind === TENNIS, end = tennis ? postAt(c) : c.w + Math.min(0.31, Math.max(0.05, Math.min(c.m[2], c.m[3]) - 0.1)), k = tennis ? c.l / 11.885 : 1, hi = tennis ? POST * (0.6 + 0.4 * k) : 0.914, lo = tennis ? NET * (0.6 + 0.4 * k) : 0.864;
+    across(webs, c, ox, oz, end - 0.03, lo, hi);
+    for (const s of [-1, 1]) {
+      const [x, z] = c.world(0, s * end), y = c.y(0, s * end);
+      S.at(x - ox, y, z - oz, c.a);
+      S.cyl(0, 0, -0.1, hi + 0.02, 0.042, 0.042, 6, tennis ? 0x2f4a3c : 0x33383b);
+      posts(x, z, y, 0.05, hi);
+    }
+    const [ax, az] = c.world(0, -end), [bx, bz] = c.world(0, end), y = c.y(0, 0);
+    wall(ax, az, bx, bz, y - 0.3, y + lo);
+    if (!tennis || c.l < 11) continue;
+    // A racket leaning on the post and a few balls at its foot.
+    const p = c.side * (end + 0.05), [x, z] = c.world(0.1, p), from = D.v, T = new Shape();
+    plain(T, [0xc8432f, 0x2f6fae, 0xd9a92f][c.id % 3], RACKET);
+    lean(D, T, x - ox, c.y(0.1, p) + 0.005, z - oz, c.a, c.side);
+    hubs.push([from, D.v, x, z]);
+    [[0.42, 0.18], [0.5, 0.3]].forEach(([u, w]) => { const [bx2, bz2] = c.world(u, c.side * (end + w)); D.at(bx2 - ox, c.y(u, c.side * (end + w)) + 0.033, bz2 - oz, 0); D.ball(0, 0, 0, 0.034, 0.034, 0.034, 5, 0xd4e157); });
+  }
+  for (const [x, z] of g.masts) {
+    const c = g.courts.reduce((p, q) => (p.off(x, z) < q.off(x, z) ? p : q)), y = c.at(x, z) - 0.1, a = Math.atan2(-(g.z - z), g.x - x);
+    S.at(x - ox, y, z - oz, a); D.at(x - ox, y, z - oz, a);
+    S.cyl(0, 0, -0.3, 9.4, 0.12, 0.07, 6, 0x4a5254, 0, false);
+    S.box(0.12, 9.42, 0, 0.12, 0.1, 1.5, 0x4a5254);
+    for (const s of [-0.48, 0.48]) { S.box(0.34, 9.36, s, 0.42, 0.13, 0.5, 0x3a4042); D.quad([0.15, 9.285, s - 0.2], [0.54, 9.285, s - 0.2], [0.54, 9.285, s + 0.2], [0.15, 9.285, s + 0.2], 0xfff2d8, 1); }
+    posts(x, z, y, 0.13, 9.4);
+  }
+
+  // Put it together: paving first, so that it alone can be shown from far away, and what throws a shadow last.
+  const parts = [D.done(), S.done()], n = v + D.v + S.v, m = idx.length + parts[0].idx.length, P = new Float32Array(n * 3), N = new Int8Array(n * 4), K = new Uint8Array(n * 4), Q = new Float32Array(n * 4), I = new Uint32Array(m + parts[1].idx.length);
+  P.set(pos); N.set(nrm); K.set(col); Q.set(cuv); I.set(idx);
+  for (const [from, to, x, z] of hubs) for (let i = from; i < to; i++) { Q[(v + i) * 4] = x; Q[(v + i) * 4 + 1] = z; }
+  let at = v, k = idx.length;
+  for (const G of parts) { P.set(G.pos, at * 3); N.set(G.nrm, at * 4); K.set(G.col, at * 4); for (let i = 0; i < G.idx.length; i++) I[k++] = G.idx[i] + at; at += G.pos.length / 3; }
+  const shared = { p: new THREE.BufferAttribute(P, 3), n: new THREE.BufferAttribute(N, 4, true), k: new THREE.BufferAttribute(K, 4, true), q: new THREE.BufferAttribute(Q, 4), i: new THREE.BufferAttribute(I, 1) };
+  const geo = (count: number) => {
+    const b = new THREE.BufferGeometry();
+    b.setAttribute('position', shared.p); b.setAttribute('normal', shared.n); b.setAttribute('pcol', shared.k); b.setAttribute('cuv', shared.q);
+    b.setIndex(shared.i); b.setDrawRange(0, count);
+    b.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, g.courts[0].y(0, 0) + 3, 0), g.r + 12);
+    return b;
+  };
+  const near = new THREE.Mesh(geo(I.length), ground), far = new THREE.Mesh(geo(idx.length), ground);
+  near.castShadow = near.receiveShadow = far.receiveShadow = true;
+  for (const q of [near, far]) q.position.set(ox, 0, oz);
+  near.onBeforeShadow = () => { near.geometry.setDrawRange(m, I.length - m); }; near.onAfterShadow = () => { near.geometry.setDrawRange(0, I.length); };
+  let nets: THREE.Mesh | null = null;
+  if (webs.idx.length) { nets = webs.mesh(); nets.position.set(ox, 0, oz); }
+  return { near, far, nets, solids, floors };
+}
+
+/** Copy a standing model into the big one, tilted against a post beside it. */
+function lean(S: Shape, T: Shape, x: number, y: number, z: number, a: number, side: number) {
+  const m = new THREE.Matrix4().makeRotationY(a).multiply(new THREE.Matrix4().makeRotationX(side * -0.2)).multiply(new THREE.Matrix4().makeRotationY(0.5)), p = new THREE.Vector3(), q = new THREE.Vector3(), g = T.done(), k = S.v;
+  // Racket head up, handle on the ground.
+  for (let i = 0; i < T.v; i++) {
+    p.set(g.pos[i * 3], g.pos[i * 3 + 1], g.pos[i * 3 + 2]).applyMatrix4(m); q.set(g.nrm[i * 4], g.nrm[i * 4 + 1], g.nrm[i * 4 + 2]).applyMatrix4(m);
+    S.pos.push(x + p.x, y + p.y, z + p.z); S.nrm.push(q.x, q.y, q.z, 0); S.col.push(g.col[i * 4], g.col[i * 4 + 1], g.col[i * 4 + 2], g.col[i * 4 + 3]);
+    S.v++;
+  }
+  for (const i of g.idx) S.idx.push(k + i);
+}

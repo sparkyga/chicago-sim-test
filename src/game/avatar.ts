@@ -26,7 +26,7 @@ export class Avatar {
   private phase = 0;
   private clock = 0;
   private now: Pose = stand();
-  private hidden: 'none' | 'limbs' | 'all' = 'none';
+  private hidden: 'none' | 'limbs' | 'all' | 'arms' = 'none';
 
   constructor(look: Look) { this.dress(look); }
 
@@ -43,16 +43,17 @@ export class Avatar {
       add('shin' + k, (S) => S.tube([[0, 0, 0], [0, -0.14, 0], [0, -SHIN, 0]], bare ? [0.052, 0.056, 0.036] : [0.062, 0.06, 0.05], 9, bare ? skin : low.color));
       add('foot' + k, (S) => { S.ball(0.055, -0.005, 0, 0.145, 0.062, 0.056, 10, 0xf1efe9, 0, -0.6, 1); S.box(0.055, -0.058, 0, 0.27, 0.034, 0.105, 0xd8d4ca); S.tube([[0, 0.0, 0], [0, 0.055, 0]], [0.05, 0.047], 8, 0xe4e1da); S.box(0.075, 0.045, 0, 0.09, 0.012, 0.05, 0xc4c0b6); });
       add('upper' + k, (S) => { S.tube([[0, 0, 0], [0, -UPPER, 0]], [0.044, 0.037], 8, long ? top.color : skin); S.tube([[0, 0, 0], [0, -0.05, 0], [0, long ? -UPPER : -0.15, 0]], [0.06, 0.061, long ? 0.05 : 0.06], 9, top.color); S.ball(0, 0, 0, 0.06, 0.06, 0.06, 10, top.color); S.ball(0, -UPPER, 0, long ? 0.05 : 0.038, 0.04, 0.045, 7, long ? top.color : skin); });
-      add('fore' + k, (S) => { S.tube([[0, 0, 0], [0, -FORE, 0]], long ? [0.05, 0.043] : [0.038, 0.029], 8, long ? top.color : skin); });
+      add('fore' + k, (S) => { S.tube([[0, 0, 0], [0, -FORE, 0]], long ? [0.05, 0.043] : [0.038, 0.029], 8, long ? top.color : skin); if (top.id === 'sweater') for (const [y, c] of KNIT) S.tube([[0, y - 0.205, 0], [0, y - 0.218, 0]], [0.0465, 0.046], 8, c, 0, false); });
       add('hand' + k, (S) => { S.ball(0, -0.035, 0, 0.034, 0.055, 0.026, 8, skin); S.ball(0.03, -0.02, -0.012 * s, 0.014, 0.03, 0.014, 6, skin); });
     }
     const body = add('torso', (S) => {
-      const c = top.color, puff = top.id === 'parka' ? 1.16 : top.id === 'hoodie' ? 1.07 : 1;
+      const c = top.color, puff = top.id === 'parka' ? 1.16 : top.id === 'hoodie' || top.id === 'sweater' ? 1.07 : 1;
       S.tube([[0, -0.085, 0], [0, -0.05, 0], [0, 0.03, 0]], [[0.09, 0.07], [0.142, 0.1], [0.146, 0.106]], 14, low.color);
       S.tube([[0, -0.055, 0], [0, 0.03, 0], [0, 0.13, 0], [0, 0.32, 0], [0, 0.42, 0], [0, 0.485, 0], [0, 0.51, 0]], ([[0.172, 0.128], [0.162, 0.12], [0.146, 0.108], [0.178, 0.12], [0.172, 0.105], [0.11, 0.075], [0.066, 0.058]] as [number, number][]).map(([a, b]) => [a * puff, b * puff]), 16, c);
       S.tube([[0, 0.424, -0.185], [0, 0.436, -0.09], [0, 0.44, 0], [0, 0.436, 0.09], [0, 0.424, 0.185]], [0.06, 0.068, 0.07, 0.068, 0.06].map((r) => r * puff), 12, c); // shoulders
       S.tube([[0, 0.47, 0], [0.008, 0.58, 0]], [0.05, 0.046], 9, skin);
       if (look.bottom === 'skirt') S.tube([[0, 0.02, 0], [0, -0.16, 0], [0, -0.34, 0]], [[0.142, 0.106], [0.19, 0.16], [0.235, 0.2]], 16, low.color, 0, false);
+      if (top.id === 'sweater') knit(S);
       if (top.id === 'hoodie') { S.tube([[-0.06, 0.47, 0.09], [-0.1, 0.47, 0], [-0.06, 0.47, -0.09]], [0.05, 0.06, 0.05], 8, 0x8a9094); S.box(0.122, 0.08, 0, 0.02, 0.12, 0.2, 0x8d9397); }
       if (top.id === 'parka') { S.tube([[0.07, 0.49, 0.09], [-0.09, 0.51, 0.09], [-0.12, 0.51, 0], [-0.09, 0.51, -0.09], [0.07, 0.49, -0.09]], [0.035, 0.045, 0.05, 0.045, 0.035], 7, 0xe9dcc2); S.box(0.146, 0.2, 0, 0.01, 0.42, 0.025, 0x3a3f42); }
     });
@@ -70,7 +71,7 @@ export class Avatar {
         if (look.hair !== 'bald' || look.hat === 'none') S.box(0.106, 0.146, s * 0.043, 0.012, 0.009, 0.042, hair);
       }
       S.tube([[0.107, 0.041, -0.03], [0.1145, 0.033, -0.014], [0.1145, 0.033, 0.014], [0.107, 0.041, 0.03]], [0.0035, 0.005, 0.005, 0.0035], 5, 0x7d3f36); // a small smile
-      const hat = look.hat !== 'none' && look.hat !== 'hotdog';
+      const hat = look.hat !== 'none' && look.hat !== 'hotdog' && look.hat !== 'sweatband';
       if (look.hair === 'buzz') S.ball(-0.008, 0.106, 0, 0.12, 0.146, 0.113, 14, hair, 0, 0.18, 1);
       if (look.hair === 'short') { if (!hat) { S.ball(-0.014, 0.112, 0, 0.128, 0.156, 0.12, 14, hair, 0, 0.22, 1); S.ball(0.05, 0.215, 0.02, 0.075, 0.04, 0.085, 10, hair); } S.ball(-0.045, 0.085, 0, 0.09, 0.1, 0.113, 12, hair, 0, -0.75, 0.6); }
       if (look.hair === 'long') { if (!hat) S.ball(-0.012, 0.112, 0, 0.13, 0.158, 0.123, 14, hair, 0, 0.15, 1); S.tube([[-0.045, 0.13, 0], [-0.075, 0.0, 0], [-0.085, -0.13, 0]], [[0.12, 0.085], [0.125, 0.06], [0.1, 0.03]], 12, hair); }
@@ -80,6 +81,7 @@ export class Avatar {
       if (H.id === 'cap') { S.ball(-0.005, 0.135, 0, 0.135, 0.14, 0.125, 16, H.color, 0, 0.08, 1); S.box(0.165, 0.15, 0, 0.13, 0.012, 0.17, 0xd3243b); S.ball(-0.005, 0.275, 0, 0.014, 0.008, 0.014, 6, 0xd3243b); }
       if (H.id === 'beanie') { S.ball(-0.008, 0.135, 0, 0.134, 0.165, 0.126, 16, H.color, 0, 0.1, 1); S.tube([[-0.008, 0.13, 0], [-0.008, 0.175, 0]], [[0.133, 0.142], [0.13, 0.139]], 16, 0xf3f1ea); S.ball(-0.008, 0.315, 0, 0.04, 0.04, 0.04, 8, 0xf3f1ea); }
       if (H.id === 'fedora') { S.tube([[-0.005, 0.158, 0], [-0.005, 0.17, 0]], [[0.185, 0.215], [0.19, 0.22]], 18, H.color); S.tube([[-0.005, 0.165, 0], [-0.005, 0.2, 0]], [[0.127, 0.138], [0.126, 0.137]], 16, 0x1d1b1a); S.tube([[-0.005, 0.2, 0], [-0.01, 0.285, 0], [-0.015, 0.3, 0]], [[0.125, 0.136], [0.1, 0.12], [0.06, 0.08]], 16, H.color); }
+      if (H.id === 'sweatband') for (const [y0, y1, k, c] of [[0.152, 0.192, 1, H.color], [0.163, 0.169, 1.012, 0x24406e], [0.175, 0.181, 1.012, 0xc9382f]]) S.tube([[-0.008, y0, 0], [-0.008, y1, 0]], [[0.124 * k, 0.133 * k], [0.122 * k, 0.131 * k]], 20, c, 26, false);
       if (H.id === 'hotdog') { for (const s of [0.048, -0.048]) S.tube([[s, 0.29, -0.19], [s, 0.278, -0.15], [s, 0.27, 0], [s, 0.278, 0.15], [s, 0.29, 0.19]], [0.012, 0.047, 0.054, 0.047, 0.012], 12, 0xdba45f); S.tube([[0, 0.345, -0.235], [0, 0.322, -0.18], [0, 0.312, 0], [0, 0.322, 0.18], [0, 0.345, 0.235]], [0.01, 0.036, 0.039, 0.036, 0.01], 12, 0xb1432a, GLOSS); S.tube(Array.from({ length: 21 }, (_, i) => [Math.sin(i * 1.25) * 0.017, 0.353 + Math.abs(i - 10) ** 2 * 0.0001, -0.16 + i * 0.016]), Array(21).fill(0.0075), 6, 0xf6c711); }
       const G = pick(GLASSES, look.glasses);
       if (G.id !== 'none') for (const s of [1, -1]) {
@@ -103,12 +105,12 @@ export class Avatar {
   }
 
   /** Hide the figure from the camera while it still casts a shadow. `limbs` keeps
-   *  arms and legs, for first person on a vehicle. */
-  ghost(mode: 'none' | 'limbs' | 'all') {
+   *  arms and legs, for first person on a vehicle, `arms` only the arms up to the shoulder. */
+  ghost(mode: 'none' | 'limbs' | 'all' | 'arms') {
     if (mode === this.hidden) return;
     this.hidden = mode;
     for (const [n, g] of Object.entries(this.parts)) {
-      const off = mode === 'all' || (mode === 'limbs' && (n === 'head' || n === 'torso' || n.startsWith('upper')));
+      const off = mode === 'all' || (mode === 'limbs' && (n === 'head' || n === 'torso' || n.startsWith('upper'))) || (mode === 'arms' && !/^(upper|fore|hand)/.test(n));
       g.traverse((o) => { if (o instanceof THREE.Mesh) { o.userData.mat ??= o.material; o.material = off ? GHOST : o.userData.mat; } });
     }
   }
@@ -162,6 +164,11 @@ export class Avatar {
     this.set(this.now);
   }
 
+  /** Change the pose for this frame, on top of whatever the body is doing: hands, elbows, twist. */
+  adjust(f: (p: Pose) => void) { f(this.now); this.set(this.now); }
+  /** The hand itself, for holding things. Its place is in the avatar's frame. */
+  hand(i: 0 | 1): THREE.Object3D { return this.parts[i ? 'handL' : 'handR']; }
+
   /** Jump straight to a pose, for portraits and vehicle changes. */
   snap(p: Pose) { this.now = structuredClone(p); this.set(this.now); }
 
@@ -194,6 +201,19 @@ export class Avatar {
 }
 
 export function stand(): Pose { return { hip: [0, HIP, 0], lean: 0, hands: [[0.05, 0.86, 0.26], [0.05, 0.86, -0.26]], feet: [[0.02, ANKLE, 0.1], [-0.02, ANKLE, -0.1]], toe: [0, 0], twist: 0, look: 0 }; }
+
+const KNIT: [number, number][] = [[0, 0x24406e], [-0.022, 0xa5303a]];
+/** Tennis sweater: cables down the front, a deep neck with two stripes, and the same stripes around the hem. */
+function knit(S: Shape) {
+  const R: [number, number, number][] = [[-0.06, 0.172, 0.128], [0.03, 0.162, 0.12], [0.13, 0.146, 0.108], [0.32, 0.178, 0.12], [0.42, 0.172, 0.105], [0.485, 0.11, 0.075], [0.51, 0.066, 0.058]];
+  /** A point on the front of the chest, `off` out from it. */
+  const on = (y: number, z: number, off = 0.004) => { let i = 0; while (i < R.length - 2 && y > R[i + 1][0]) i++; const k = (y - R[i][0]) / (R[i + 1][0] - R[i][0]), a = (R[i][1] + (R[i + 1][1] - R[i][1]) * k) * 1.07, b = (R[i][2] + (R[i + 1][2] - R[i][2]) * k) * 1.07; return [b * Math.sqrt(Math.max(0.02, 1 - (z / a) ** 2)) + off, y, z]; };
+  for (const z of [-0.105, -0.052, 0.052, 0.105]) S.tube(Array.from({ length: 13 }, (_, i) => on(-0.01 + i * 0.026, z + 0.006 * Math.sin(i * 2.1), 0.001)), Array(13).fill(0.0085), 5, 0xe3dabf, 0, false);
+  const N = 6, side = (i: number, s: number, low: number, off: number) => on(0.325 + low + (0.165 * i) / N, s * (0.078 * i) / N, off);
+  for (let i = 0; i < N; i++) S.quad(side(i, 1, 0, 0.006), side(i, -1, 0, 0.006), side(i + 1, -1, 0, 0.006), side(i + 1, 1, 0, 0.006), 0xcfdfe8);
+  for (const [y, c] of KNIT) for (const s of [1, -1]) S.tube(Array.from({ length: N + 1 }, (_, i) => side(i, s, y - 0.006, 0.006)), Array(N + 1).fill(0.0095), 5, c, 0, false);
+  for (const [y, c] of KNIT) S.tube([[0, y - 0.012, 0], [0, y - 0.027, 0]], [[0.186, 0.139], [0.187, 0.14]], 18, c, 0, false);
+}
 
 /** Curved patch that sits on the front of the shirt. */
 function chest() {
