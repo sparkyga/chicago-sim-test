@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import { audio } from '../../core/audio';
 import { key, type Key } from '../../core/input';
-import { DISPLAY, PROP } from '../../game/art';
+import { DISPLAY } from '../../game/art';
 import { ANKLE, type Pose } from '../../game/avatar';
 import type { Game } from '../../game/game';
+import { PLACES } from '../../game/places';
+import { QUESTS } from '../../game/quests';
 import { SURFACE } from '../../render/glsl';
 import { decalMaterial, lambert } from '../../render/materials';
 import { geometry } from '../../render/models';
@@ -14,13 +16,19 @@ export type P3 = number[];
 export const ease = (t: number, a: number, b: number) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
 /** Repeatable random numbers, so a place looks the same on every visit. */
 export const dice = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-export const hex = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
 /** One colour a bit lighter or darker than another. */
 export const tone = (c: number, k: number) => [16, 8, 0].reduce((o, s) => o | (Math.min(255, Math.round(((c >> s) & 255) * k)) << s), 0);
 
 const MONTH = new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: 'America/Chicago' });
 /** Beach season: June to September. */
 export const warm = (g: Game) => { const m = Number(MONTH.format(g.stage.conditions.time)); return m >= 6 && m <= 9; };
+
+/** Moves the pins of a place and its quest from the middle of the building to the street door: a teleport ends at the
+ *  nearest open ground, and that should be in front of the place, not in the alley behind it. */
+export function door(place: string, quest: string, x: number, z: number, r: number) {
+  Object.assign(PLACES.find((p) => p.id === place) ?? {}, { x, z, r });
+  Object.assign(QUESTS.find((q) => q.id === quest) ?? {}, { x, z });
+}
 
 /** An opening in a wall. With `arch` its top is round and v1 is where the curve starts. */
 export interface Hole { u0: number; u1: number; v0: number; v1: number; arch?: boolean }
@@ -35,6 +43,9 @@ export class Face {
 
   rect(u0: number, v0: number, u1: number, v1: number, d: number, h: number, m = 0) { this.S.quad(this.p(u0, v0, d), this.p(u1, v0, d), this.p(u1, v1, d), this.p(u0, v1, d), h, m); return this; }
 
+  /** The same seen from the other side. */
+  back(u0: number, v0: number, u1: number, v1: number, d: number, h: number, m = 0) { this.S.quad(this.p(u1, v0, d), this.p(u0, v0, d), this.p(u0, v1, d), this.p(u1, v1, d), h, m); return this; }
+
   /** The same cut into cells, for painted light. */
   grid(u0: number, v0: number, u1: number, v1: number, d: number, cell: number, h: number, m = 0) {
     const n = Math.max(1, Math.round((u1 - u0) / cell)), k = Math.max(1, Math.round((v1 - v0) / cell));
@@ -42,7 +53,7 @@ export class Face {
     return this;
   }
 
-  /** Block standing out from d0 to d1. `skip` leaves faces out: f front, l r t b. */
+  /** Block standing out from d0 to d1, open at the back. `skip` leaves faces out: f front, l r t b. */
   bar(u0: number, v0: number, u1: number, v1: number, d0: number, d1: number, h: number, m = 0, skip = '') {
     const q = (a: P3, b: P3, c: P3, d: P3) => this.S.quad(a, b, c, d, h, m), p = (u: number, v: number, d: number) => this.p(u, v, d);
     if (!skip.includes('f')) q(p(u0, v0, d1), p(u1, v0, d1), p(u1, v1, d1), p(u0, v1, d1));
@@ -101,8 +112,13 @@ export class Face {
   /** Filled round plate. */
   disc(cu: number, cv: number, r: number, d: number, n: number, h: number, m = 0, squash = 1) { return this.poly(Array.from({ length: n }, (_, i) => [cu + Math.cos((i / n) * 6.283185) * r, cv + Math.sin((i / n) * 6.283185) * r * squash]), d, h, m); }
 
-  /** Filled flat outline, given counter-clockwise. It must be star-shaped around its first corner's fan. */
-  poly(o: number[][], d: number, h: number, m = 0) { for (let i = 1; i + 1 < o.length; i += 2) { const e = o[Math.min(i + 2, o.length - 1)]; this.S.quad(this.p(o[0][0], o[0][1], d), this.p(o[i][0], o[i][1], d), this.p(o[i + 1][0], o[i + 1][1], d), this.p(e[0], e[1], d), h, m); } return this; }
+  /** Filled flat outline, given counter-clockwise. It may have dents. */
+  poly(o: number[][], d: number, h: number, m = 0) {
+    const n = o.length, turn = (a: number[], b: number[], c: number[]) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), p = (q: number[]) => this.p(q[0], q[1], d);
+    if (o.every((q, i) => turn(q, o[(i + 1) % n], o[(i + 2) % n]) > -1e-9)) for (let i = 1; i + 1 < n; i += 2) this.S.quad(p(o[0]), p(o[i]), p(o[i + 1]), p(o[Math.min(i + 2, n - 1)]), h, m);
+    else for (const t of THREE.ShapeUtils.triangulateShape(o.map((q) => new THREE.Vector2(q[0], q[1])), [])) { const [a, b, c] = t.map((i) => o[i]); if (turn(a, b, c) > 0) this.S.quad(p(a), p(b), p(c), p(c), h, m); else this.S.quad(p(a), p(c), p(b), p(b), h, m); }
+    return this;
+  }
 
   /** An outline pushed out from d0 to d1: front and edge. */
   slab(o: number[][], d0: number, d1: number, h: number, m = 0) {
@@ -194,40 +210,70 @@ export function words(c: CanvasRenderingContext2D, s: string, x: number, y: numb
 /** A fixed lamp whose light is worked out once and stored in the corners of the walls. */
 export interface Lamp { at: P3; /** Reach in metres. */ r: number; color: number; /** Strength. */ k?: number }
 
-/** Geometry for `bakedMaterial`: the shape plus the light that the lamps throw on it. */
-export function bake(S: Shape, lamps: Lamp[]) {
+/** Geometry for `bakedMaterial`: the shape plus the light that the lamps throw on it. Stops now and then. */
+export function* baking(S: Shape, lamps: Lamp[]) {
   const g = geometry(S.done()), P = g.getAttribute('position').array, N = g.getAttribute('normal').array, n = P.length / 3, out = new Float32Array(n * 3), col = new THREE.Color();
+  // Corners come in the order they were drawn, so a run of them lies close together. A lamp skips the runs out of its reach.
+  const RUN = 192, m = Math.ceil(n / RUN), box = new Float32Array(m * 6);
+  yield;
+  for (let b = 0; b < m; b++) for (let k = 0; k < 3; k++) { let lo = 1e9, hi = -1e9; for (let i = b * RUN * 3 + k, e = Math.min(n, (b + 1) * RUN) * 3; i < e; i += 3) { if (P[i] < lo) lo = P[i]; if (P[i] > hi) hi = P[i]; } box[b * 6 + k] = lo; box[b * 6 + 3 + k] = hi; }
+  let work = 0;
   for (const l of lamps) {
     col.setHex(l.color, THREE.SRGBColorSpace);
     const [lx, ly, lz] = l.at, R2 = l.r * l.r, k = l.k ?? 1, r = col.r * k, q = col.g * k, b = col.b * k;
-    for (let i = 0, p = 0, m = 0; i < n; i++, p += 3, m += 4) {
-      const dx = lx - P[p], dy = ly - P[p + 1], dz = lz - P[p + 2], d2 = dx * dx + dy * dy + dz * dz;
-      if (d2 > R2) continue;
-      const d = Math.sqrt(d2) + 1e-4, f = 1 - d2 / R2, face = (N[m] * dx + N[m + 1] * dy + N[m + 2] * dz) / (127 * d), e = (f * f * Math.max(0, face * 0.8 + 0.2)) / (0.35 + d2 * 0.5);
-      out[p] += r * e; out[p + 1] += q * e; out[p + 2] += b * e;
+    for (let c = 0; c < m; c++) {
+      const o = c * 6, ex = Math.max(box[o] - lx, 0, lx - box[o + 3]), ey = Math.max(box[o + 1] - ly, 0, ly - box[o + 4]), ez = Math.max(box[o + 2] - lz, 0, lz - box[o + 5]);
+      if (ex * ex + ey * ey + ez * ez > R2) continue;
+      const i0 = c * RUN, i1 = Math.min(n, i0 + RUN);
+      work += i1 - i0;
+      for (let i = i0, p = i0 * 3, t = i0 * 4; i < i1; i++, p += 3, t += 4) {
+        const dx = lx - P[p], dy = ly - P[p + 1], dz = lz - P[p + 2], d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 > R2) continue;
+        const d = Math.sqrt(d2) + 1e-4, f = 1 - d2 / R2, face = (N[t] * dx + N[t + 1] * dy + N[t + 2] * dz) / (127 * d), e = (f * f * Math.max(0, face * 0.8 + 0.2)) / (0.35 + d2 * 0.5);
+        out[p] += r * e; out[p + 1] += q * e; out[p + 2] += b * e;
+      }
     }
+    if (work > 60000) { work = 0; yield; }
   }
   g.setAttribute('bake', new THREE.BufferAttribute(out, 3));
   return g;
 }
+/** The same in one go. */
+export function bake(S: Shape, lamps: Lamp[]) { const it = baking(S, lamps); for (;;) { const r = it.next(); if (r.done) return r.value; } }
 
-/** Inside of a room with stored lamp light. `dim` is 1 with the house lights up and 0 in the dark. */
-export function bakedMaterial(dim: { value: number }, both = false) {
+/** Something big that is made a little per frame while the player walks up to it. Whoever takes it early waits for the rest. */
+export class Slow<T> {
+  private it: Generator<void, T> | null = null;
+  private made: { v: T } | null = null;
+  constructor(private make: () => Generator<void, T>) {}
+  /** Work on it for about this many milliseconds. */
+  step(ms: number) {
+    const t0 = performance.now();
+    while (!this.made) { this.it ??= this.make(); const r = this.it.next(); if (r.done) { this.made = { v: r.value }; this.it = null; } if (performance.now() - t0 > ms) break; }
+  }
+  /** Hand it over. The next one starts from nothing. */
+  take(): T { while (!this.made) this.step(1e9); const { v } = this.made; this.made = null; return v; }
+  drop() { this.it = null; this.made = null; }
+}
+
+/** Inside of a room with stored lamp light. `dim` is 1 with the house lights up and 0 in the dark. A `zone` keeps its
+ *  lamps on by its own dimmer: a GLSL expression of the local position `vOP`, 1 inside and 0 outside. */
+export function bakedMaterial(dim: { value: number }, both = false, zone?: { level: { value: number }; inside: string }) {
   const m = lambert({
     name: both ? 'baked2' : 'baked',
-    uniforms: { uDim: dim },
+    uniforms: { uDim: dim, uZone: zone?.level ?? { value: 0 } },
     vHead: 'attribute vec4 pcol;\nattribute vec3 bake;\nvarying vec4 vCol;\nvarying vec3 vBake;\nvarying vec3 vOP;\nvarying vec3 vON;',
     vBegin: 'vCol = pcol;\nvBake = bake;\nvOP = position;\nvON = normal;',
-    fHead: `varying vec4 vCol;\nvarying vec3 vBake;\nvarying vec3 vOP;\nvarying vec3 vON;\nuniform float uDim;\nuniform float uLeaf;\nuniform vec3 uLeafTint;\n${SURFACE}`,
+    fHead: `varying vec4 vCol;\nvarying vec3 vBake;\nvarying vec3 vOP;\nvarying vec3 vON;\nuniform float uDim;\nuniform float uZone;\nuniform float uLeaf;\nuniform vec3 uLeafTint;\n${SURFACE}`,
     color: `int k = int(vCol.a * 255.0 + 0.5);
-      float hold = 0.9;
+      float hold = 0.9, on = max(uDim, uZone * (${zone?.inside ?? '0.0'}));
       vec3 c = pow(vCol.rgb, vec3(2.2));
-      if (k == 12) glow = c * 1.5 * mix(0.10, 1.0, uDim); // lamps go down with the house lights
+      if (k == 12) glow = c * 1.5 * mix(0.10, 1.0, on); // lamps go down with the house lights
       else if (k == 8) glow = c;
-      else if (k == 9 || k == 10) { float f = pow(1.0 - abs(dot(n, V)), 3.0); glow = vec3(0.34, 0.27, 0.20) * f * (0.15 + 0.85 * uDim) * (k == 9 ? 1.0 : 0.6); }
+      else if (k == 9 || k == 10) { float f = pow(1.0 - abs(dot(n, V)), 3.0); glow = vec3(0.34, 0.27, 0.20) * f * (0.15 + 0.85 * on) * (k == 9 ? 1.0 : 0.6); }
       else if (k >= 20) surface(c, glow, k, vOP, normalize(vON), n, V, max(length(fwidth(vOP)) * 0.6, 1e-4), hold);
       diffuseColor.rgb = weathered(c, n, w, hold);
-      glow += c * vBake * uDim;`,
+      glow += c * vBake * on;`,
     glow: '',
   }, both ? { side: THREE.DoubleSide } : {});
   m.userData.own = true;
@@ -299,15 +345,6 @@ export class Bunting {
     q.frustumCulled = false;
     return q;
   }
-}
-
-/** The same thing many times: one shape and where each copy stands. */
-export function many(S: Shape, at: { x: number; y: number; z: number; a?: number; s?: number }[], mat: THREE.Material = PROP) {
-  const m = new THREE.InstancedMesh(geometry(S.done()), mat, at.length), o = new THREE.Object3D();
-  at.forEach((p, i) => { o.position.set(p.x, p.y, p.z); o.rotation.y = p.a ?? 0; o.scale.setScalar(p.s ?? 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
-  m.castShadow = m.receiveShadow = true;
-  m.computeBoundingSphere();
-  return m;
 }
 
 export const E = (label: string) => key('KeyE', 'E', label);

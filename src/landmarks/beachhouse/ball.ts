@@ -26,7 +26,7 @@ export class Ball {
   private cool = 0;
   private spin = new THREE.Quaternion(); private axis = new THREE.Vector3();
 
-  constructor(private g: Game, private home: [number, number]) { this.mesh.castShadow = true; this.rest(); }
+  constructor(private g: Game, private home: [number, number]) { this.mesh.name = 'volleyball'; this.mesh.castShadow = true; this.rest(); }
 
   private rest() { const [x, z] = this.home; this.mesh.position.set(x, this.g.world.surface(x, z).y + R, z); this.v.set(0, 0, 0); this.asleep = true; this.lost = 0; }
 

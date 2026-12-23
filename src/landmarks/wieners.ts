@@ -1,7 +1,7 @@
 import { audio } from '../core/audio';
 import type { Game } from '../game/game';
 import { People, WEAR } from '../render/people';
-import { sit } from './shows/kit';
+import { door, sit } from './shows/kit';
 import { Counter } from './wieners/counter';
 import { Carry, NAMES } from './wieners/food';
 import { AT, builder, seats, stand } from './wieners/stand';
@@ -9,6 +9,7 @@ import { AT, builder, seats, stand } from './wieners/stand';
 /** The Wieners Circle, 2622 North Clark Street. */
 export function wieners(g: Game) {
   const B = builder(), at = (x: number, y: number, z: number) => B.world(x, y, z), ring = (o: [number, number][]) => o.map(([x, z]) => { const [a, , b] = at(x, 0, z); return [a, b] as [number, number]; });
+  { const [x, , z] = at(-1.1, 0, -8.0); door('wieners', 'hotdog', x, z, 20); } // behind the order window
   // Mapped trees would grow through the roof and the tables.
   g.world.clearing(ring([[-20.4, -13.4], [5.2, -13.4], [5.2, 0.6], [-20.4, 0.6]]), { trees: true, furniture: true, cars: false });
   g.sites.add({ id: 'wieners', x: AT.x - 6, z: AT.z - 4, r: 'chunk', build: () => stand(g) });
@@ -20,7 +21,7 @@ export function wieners(g: Game) {
   g.stage.scene.add(staff.root);
   const [cx, , cz] = at(-6.45, 0, -4.9);
   g.locals.add({
-    id: 'vern', name: 'Vern', job: 'grill cook', x: cx, z: cz, y: AT.y, yaw: B.yaw(-1, 0), mode: 'work', scale: 1.02,
+    id: 'vern', name: 'Vern', job: 'grill cook', x: cx, z: cz, y: AT.y, yaw: B.yaw(-1, 0), mode: 'work', scale: 1.02, when: () => g.sites.live.has('wieners'),
     folk: { skin: 0x9a6038, hair: 0xa9a7a3, top: 0xb9b2a3, low: 0x3b4450, accent: 0xd9d2c2, wear: WEAR.apron | WEAR.cap },
     lines: [
       'You order from Ro. I just make things hot.',
@@ -76,7 +77,8 @@ export function wieners(g: Game) {
     }
     if (g.act || !g.garage.walking || counter.busy || Math.abs(ly) > 1.6) return;
     const window = Math.hypot(lx - 0.45, lz + 7.95), inside = lx < -0.2 && lx > -4.9 && lz > -6.2 && lz < -2.1 ? Math.hypot(lx + 1.7, lz + 6.0) : 99, q = lx > 0 ? window : inside;
-    if (q < 2.3) g.prompts.offer({ label: carry.dish ? 'Say something' : 'Order', dist: Math.max(0.2, q * 0.6), act: () => void counter.order() });
+    // With food in hand a table comes first.
+    if (q < (carry.dish ? 1.5 : 2.3)) g.prompts.offer({ label: carry.dish ? 'Say something' : 'Order', dist: carry.dish ? q + 0.6 : Math.max(0.2, q * 0.6), act: () => void counter.order() });
     let best: (typeof spots)[number] | null = null, bd = 1.7;
     for (const s of spots) { const k = Math.hypot(s.x - P.x, s.z - P.z); if (k < bd) { bd = k; best = s; } }
     if (best) { const s = best, f = carry.dish; g.prompts.offer({ label: f ? `Sit down with your ${NAMES[f]}` : 'Sit down', dist: bd + 0.3, act: () => eat(s) }); }
