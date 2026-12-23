@@ -1,0 +1,12 @@
+/* One line above the prompt while something is being timed or counted. */
+.job { position: relative; overflow: hidden; display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 3px 16px; min-width: min(330px, 100%); background: #17252fe6; border-radius: 6px; padding: 10px 14px 12px; }
+.job b { font: 700 20px/1.1 var(--display); letter-spacing: .01em; }
+.job .clock2 { font-weight: 700; font-size: 19px; line-height: 1.1; font-variant-numeric: tabular-nums; min-width: 3.4em; }
+.job .left { font-weight: 600; font-size: 15px; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.job .turn { width: 0; height: 0; border: 7px solid transparent; border-top: 0; border-bottom: 15px solid #ffd166; justify-self: end; }
+.job p { grid-column: 1 / -1; margin: 1px 0 0; font-size: 14.5px; line-height: 1.3; }
+.job p.hot { color: #ffb4bf; }
+.job .bar2 { position: absolute; left: 0; bottom: 0; width: 100%; height: 4px; background: #f7f5ee26; }
+.job .bar2 i { display: block; height: 100%; background: var(--flag-blue); transform-origin: left; }
+.job small { grid-column: 1 / -1; font-size: 12.5px; opacity: .85; }
+.job button { appearance: none; grid-column: 1 / -1; justify-self: start; border: 0; border-radius: 4px; background: #f7f5ee26; color: inherit; font-weight: 600; font-size: 14px; padding: 7px 13px 5px; margin-top: 3px; pointer-events: auto; }

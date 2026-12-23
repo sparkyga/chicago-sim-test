@@ -27,6 +27,8 @@ export class Avatar {
   private clock = 0;
   private now: Pose = stand();
   private hidden: 'none' | 'limbs' | 'all' = 'none';
+  /** Where the hands stay while the player walks around carrying something, or null. */
+  carrying: Pose['hands'] | null = null;
 
   constructor(look: Look) { this.dress(look); }
 
@@ -152,6 +154,7 @@ export class Avatar {
       p = { hip: [0, HIP - 0.02 - 0.05 * run + bob, 0], lean: 0.04 + 0.2 * run, twist: sw * (0.09 + 0.09 * run), hands: [r, [l[0], l[1], -l[2]]], feet: [[a[0], a[1], 0.085], [b[0], b[1], -0.085]], toe: [a[2], b[2]] };
       rate = 26;
     }
+    if (this.carrying && gait !== 'ride') p = { ...p, hands: this.carrying };
     const k = 1 - Math.exp(-rate * dt), n = this.now, mix = (a: V, b: V): V => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k], one = (a = 0, b = 0) => a + (b - a) * k;
     this.now = {
       hip: mix(n.hip, p.hip), lean: one(n.lean, p.lean), twist: one(n.twist, p.twist), look: one(n.look, p.look ?? extra.look ?? 0),

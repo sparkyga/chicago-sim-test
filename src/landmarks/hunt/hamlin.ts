@@ -10,7 +10,7 @@ import { C } from '../../world/classes';
 import { found, keyShape, Lure, SWEPT, take } from './keys';
 
 /** The two mapped courts side by side: middle, and the slight turn of the street grid. Local x runs across the nets' posts, z along play. */
-const AT = { x: -2514.07, z: -1807.77, a: 0.0153 }, APART = 7.32, HX = 17.4, HZ = 17;
+const AT = { x: -2514.07, z: -1807.77, a: 0.0153 }, APART = 7.32, HX = 17.4;
 const LANE = 5.485, SINGLE = 4.115, BASE = 11.885, SERVE = 6.4, POST = LANE + 0.915;
 const BLUE = 0x3f79ad, GREEN = 0x5c9272, LINE = 0xf6f4ec, POLE = 0x2d4a3e, YELLOW = 0xd9f03c;
 const BASKET = { x: 0.2, z: -1.05 }, BALLS = 30, R = 0.036;
@@ -45,10 +45,14 @@ function racket(S: Shape, x: number, y: number, z: number, a: number) {
 
 export function hamlin(g: Game) {
   const W = g.world;
+  /** The courts module lays its own paving and nets on every court of the city. Where it does, mine stay away. */
+  const laid = () => [...g.sites.live].some(([id, b]) => id.startsWith('courts:') && !!b.root?.children.some((o) => Math.hypot(o.position.x - AT.x, o.position.z - AT.z) < 12));
   g.sites.add({ id: 'hunt-hamlin', x: AT.x, z: AT.z, r: 170, build() {
+    const theirs = laid(), HZ = theirs ? 18.5 : 17;
     const y = W.surface(AT.x, AT.z).y, B = new Builder(AT.x, y, AT.z, AT.a), T = B.thin, D = B.draw;
-    const h = (u: number, v: number) => { const [X, , Z] = B.world(u, 0, v); return W.surface(X, Z).y - y + 0.04; };
+    const h = (u: number, v: number) => { const [X, , Z] = B.world(u, 0, v); return (theirs ? W.floor(X, Z, y + 2).y : W.surface(X, Z).y + 0.04) - y; };
 
+    if (!theirs) {
     // The surface, cut along every line so nothing lies on top of anything else.
     const xs = [-HX, -HX + 3, 0, HX - 3, HX], zs = [-HZ, -14.4, -9, -3.2, 0, 3.2, 9, 14.4, HZ];
     for (const c of [-APART, APART]) for (const s of [1, -1]) xs.push(c + s * LANE, c + s * (LANE - 0.07), c + s * (SINGLE + 0.035), c + s * (SINGLE - 0.035), c + s * 0.035);
@@ -77,6 +81,7 @@ export function hamlin(g: Game) {
       D.box(c, h(c, 0) + 0.45, 0, 0.05, 0.9, 0.016, LINE);
       for (const s of [1, -1]) { const x = c + s * (POST + 0.04); D.cyl(x, 0, h(x, 0) - 0.05, h(x, 0) + 1.09, 0.042, 0.042, 10, POLE, M.GLOSS); D.ball(x, h(x, 0) + 1.09, 0, 0.042, 0.03, 0.042, 8, POLE, M.GLOSS, 0, 1); B.post(x, 0, 0.05, -0.3, 1.1); }
       B.fence(c - POST, 0, c + POST, 0, -0.3, 1.0);
+    }
     }
 
     // Chain-link all round, with a way in from the sidewalk and one from the park path.
@@ -121,7 +126,7 @@ export function hamlin(g: Game) {
     for (let i = 0; i < BALLS; i++) put(i);
 
     const lure = new Lure(g, ...B.world(BASKET.x, gy + 0.7, BASKET.z), 0.28), [wx, , wz] = B.world(BASKET.x, 0, BASKET.z), mid = B.world(BASKET.x + 0.35, gy + 0.3, BASKET.z);
-    let t = -1, out = false, pock = 0;
+    let t = -1, out = false, pock = 0, ask = 0;
     const roll = (dt: number) => {
       const [px, py, pz] = B.local(g.player.x, g.player.y, g.player.z), pv = Math.hypot(g.player.vx, g.player.vz);
       let moved = false;
@@ -158,6 +163,7 @@ export function hamlin(g: Game) {
       take(g, 'hamlin', ...mid);
     };
     return B.built({ extra: [hop, bm], update(dt, dist) {
+      if (!theirs && (ask -= dt) < 0) { ask = 1; if (laid()) { g.sites.drop('hunt-hamlin'); return; } }
       if (dist > 70 || !dt) return;
       if (t >= 0 && t < 1.2) {
         t += dt;
@@ -183,7 +189,7 @@ export function hamlin(g: Game) {
     lines: [
       (q) => (found(q, 'hamlin') ? 'You are going to pick those up, right?' : 'That basket has been here all week. It goes clink when I move it. Tennis balls do not clink.'),
       'There is a boxing gym in the field house. My students go there when I bring up their backhand.',
-      (q) => (q.stage.conditions.snowCover > 0.25 ? 'Nobody has booked the court today. I have a theory about why.' : q.stage.conditions.rain > 0.1 ? 'Court is wet. So we work on complaining.' : 'Two courts and no lights. After sunset it is a hearing test.'),
+      (q) => (q.stage.conditions.snowCover > 0.25 ? 'Nobody has booked the court today. I have a theory about why.' : q.stage.conditions.rain > 0.1 ? 'Court is wet. So we work on complaining.' : 'Two courts, four students, one backhand between them.'),
       (q) => (found(q, 'hamlin') ? 'It was a key? I would have thrown it out with the flat ones.' : 'Go ahead, look through it. I counted thirty balls and one thing that is not a ball.'),
       'The river is three blocks west. That is where the good serves go.',
     ],

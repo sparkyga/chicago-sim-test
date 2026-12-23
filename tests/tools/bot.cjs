@@ -38,6 +38,59 @@ exports.bot = (p) => p.evaluate(() => {
     for (const k of keys) sim.input.set(k, false);
     return { t, s, length: S[S.length - 1], done: S[S.length - 1] - s < 2.6, worst, stuck: stuck > 2.5, slow, low, at: [P.x, P.z].map((q) => +q.toFixed(1)) };
   };
+  /** Like follow, for long lines: stops the clock every 160 m until the ground ahead has loaded. */
+  window.journey = async (line, o = {}) => {
+    const total = { t: 0, s: 0, done: true, worst: 0, at: null, legs: [] };
+    for (let i = 0; i < line.length - 1; ) {
+      while (!W.isReady(P.x, P.z, 230)) { W.update(P.x, P.z); await new Promise((r) => setTimeout(r, 3)); }
+      let j = i + 1, l = Math.hypot(line[j][0] - P.x, line[j][1] - P.z);
+      // A long straight is cut up as well.
+      if (l > 170) { const k = 150 / l, mid = [P.x + (line[j][0] - P.x) * k, P.z + (line[j][1] - P.z) * k]; line = [...line.slice(0, j), mid, ...line.slice(j)]; l = 150; }
+      while (j < line.length - 1 && l < 130) { const d = Math.hypot(line[j + 1][0] - line[j][0], line[j + 1][1] - line[j][1]); if (l + d > 170) break; l += d; j++; }
+      const r = follow([[P.x, P.z], ...line.slice(i + 1, j + 1)], o);
+      total.t += r.t; total.s += r.s; total.worst = Math.max(total.worst, r.worst); total.at = r.at; total.legs.push(+r.t.toFixed(1));
+      if (o.until?.()) return total;
+      if (!r.done) { total.done = false; return total; }
+      i = j;
+    }
+    return total;
+  };
+  /** What the line for timed runs says, or null. */
+  window.job = () => { const e = document.querySelector('.job'); return !e || e.hidden ? null : [...e.children].filter((c) => !c.hidden && c.tagName !== 'BUTTON').map((c) => c.textContent).filter(Boolean).join(' | '); };
+  /** Take a boat past points [x, z] in turn, steering the way people do: by where it is really going, not by the bow.
+   *  o: max (seconds), ease (let go of the throttle when this far off), fast, until. */
+  window.pilot = (pts, o = {}) => {
+    const { max = 160, ease = 0.45, fast = false, until = () => false } = o, step = 1 / 30, keys = ['KeyW', 'KeyA', 'KeyD', 'ShiftLeft'];
+    let i = 0, t = 0;
+    for (; i < pts.length && t < max && !until(); t += step) {
+      const p = pts[i], a = i ? pts[i - 1] : [P.x - (p[0] - P.x), P.z - (p[1] - P.z)], n = pts[i + 1] ?? p, l = Math.hypot(n[0] - a[0], n[1] - a[1]) || 1;
+      if ((P.x - p[0]) * (n[0] - a[0]) / l + (P.z - p[1]) * (n[1] - a[1]) / l > 0 && Math.hypot(P.x - p[0], P.z - p[1]) < 30) { i++; continue; }
+      const B = G.current, v = Math.hypot(P.vx, P.vz), d = Math.hypot(P.x - p[0], P.z - p[1]), k = Math.max(0, 1 - (d - 4) / (0.8 * Math.max(6, v))) * 0.5, tx = p[0] + (n[0] - p[0]) * k, tz = p[1] + (n[1] - p[1]) * k;
+      const rate = (Math.max(4, v) / B.def.base) * Math.tan(B.steer) * 0.42, going = v > 2 ? Math.atan2(-P.vx, -P.vz) : B.yaw, e = turn(Math.atan2(P.x - tx, P.z - tz) - going - turn(B.yaw - going) / 2 - rate * 0.5), down = { KeyW: Math.abs(e) < ease || v < 7, KeyA: e > 0.05, KeyD: e < -0.05, ShiftLeft: fast && Math.abs(e) < 0.12 && d > 30 };
+      for (const q of keys) sim.input.set(q, !!down[q]);
+      sim.advance(step, step);
+    }
+    for (const q of keys) sim.input.set(q, false);
+    return { t, done: i >= pts.length, i };
+  };
+  /** Fly the jetpack to points [x, y, z] in turn, passing within `near` metres. Steers like a player: looks where it goes, holds W, Space and C. */
+  window.fly = (pts, o = {}) => {
+    const { near = 1.6, max = 120, fast = false, until = () => false, beyond = 4 } = o, step = 1 / 30, keys = ['KeyW', 'KeyS', 'Space', 'KeyC', 'ShiftLeft'];
+    let t = 0, i = 0;
+    const legs = pts.map((p, k) => { const a = k ? pts[k - 1] : [P.x, P.y, P.z], b = pts[k + 1] ?? p, d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) || 1; return { p, d: d.map((q) => q / l) }; });
+    for (; i < legs.length && t < max && !until(); t += step) {
+      const { p, d } = legs[i], y = P.y + 1, along = (P.x - p[0]) * d[0] + (y - p[1]) * d[1] + (P.z - p[2]) * d[2];
+      if (along > 0 && Math.hypot(P.x - p[0], y - p[1], P.z - p[2]) < near + 8) { i++; continue; }
+      // Line up a little in front of the ring first, then go through it.
+      const k = Math.max(-9, Math.min(beyond, along + 7)), tx = p[0] + d[0] * k - P.vx * 0.45, ty = p[1] + d[1] * k - P.vy * 0.35, tz = p[2] + d[2] * k - P.vz * 0.45, h = Math.hypot(tx - P.x, tz - P.z);
+      P.yaw = Math.atan2(P.x - tx, P.z - tz);
+      const down = { KeyW: h > 0.6, KeyS: false, Space: ty - y > 0.5, KeyC: ty - y < -0.5, ShiftLeft: fast && h > 14 };
+      for (const q of keys) sim.input.set(q, !!down[q]);
+      sim.advance(step, step);
+    }
+    for (const q of keys) sim.input.set(q, false);
+    return { t, done: i >= legs.length, i };
+  };
   /** Draw calls and triangles that sites add to the picture (shadow passes included), and what they take to build. */
   window.cost = (...ids) => {
     const S = sim.game.sites, R = sim.stage.renderer.info.render, count = () => { sim.draw(); return [R.calls, R.triangles]; }, roots = ids.map((i) => S.live.get(i)?.root).filter(Boolean);
