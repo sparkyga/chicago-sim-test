@@ -381,7 +381,7 @@ const soils = new WeakMap<object, Soil | null>();
 function soil(c: { group: THREE.Object3D }): Soil | null {
   const had = soils.get(c);
   if (had !== undefined) return had;
-  const m = c.group.children.find((o) => o instanceof THREE.Mesh && o.geometry.getAttribute('cls') && o.geometry.getAttribute('normal')) as THREE.Mesh | undefined;
+  const m = groundOf(c);
   if (!m) { soils.set(c, null); return null; }
   const p = m.geometry.getAttribute('position').array, n = m.geometry.getAttribute('normal').array, I = m.geometry.index!.array, cells: number[][] = [], at = (v: number) => Math.min(CELLS - 1, Math.max(0, Math.floor(v / CELL)));
   for (let i = 0; i < I.length; i += 3) {
@@ -392,6 +392,24 @@ function soil(c: { group: THREE.Object3D }): Soil | null {
   const s = { p, I, cells };
   soils.set(c, s);
   return s;
+}
+/** The drawn ground of a map chunk. */
+const groundOf = (c: { group: THREE.Object3D }) => c.group.children.find((o) => o instanceof THREE.Mesh && o.geometry.getAttribute('cls') && o.geometry.getAttribute('normal')) as THREE.Mesh | undefined;
+
+/** The map has no ground under its buildings. Where one of them is left out and nothing else is built, this puts the ground back,
+ *  from corner to corner in world metres. It looks like the rest and lies 3 cm lower, so it stays hidden wherever there is ground. */
+export function mend(g: Game, x0: number, z0: number, x1: number, z1: number) {
+  const W = g.world, own = W.chunkAt(x0, z0), had = own && groundOf(own), nx = Math.ceil(x1 - x0), nz = Math.ceil(z1 - z0), n = (nx + 1) * (nz + 1), pos = new Float32Array(n * 3), nrm = new Int8Array(n * 4), cls = new Uint8Array(n), idx: number[] = [], y = (x: number, z: number) => W.surface(x, z).y;
+  for (let j = 0, i = 0; j <= nz; j++) for (let k = 0; k <= nx; k++, i++) {
+    const x = x0 + ((x1 - x0) * k) / nx, z = z0 + ((z1 - z0) * j) / nz, dx = (y(x + 1.5, z) - y(x - 1.5, z)) / 3, dz = (y(x, z + 1.5) - y(x, z - 1.5)) / 3, l = 127 / Math.hypot(dx, 1, dz);
+    pos.set([x, y(x, z) - 0.03, z], i * 3); nrm.set([-dx * l, l, -dz * l, 0], i * 4); cls[i] = W.surface(x, z).cls;
+    if (j && k) idx.push(i - nx - 2, i - 1, i, i - nx - 2, i, i - nx - 1);
+  }
+  const G = new THREE.BufferGeometry();
+  G.setAttribute('position', new THREE.BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.BufferAttribute(nrm, 4, true)); G.setAttribute('cls', new THREE.BufferAttribute(cls, 1)); G.setIndex(idx);
+  const m = new THREE.Mesh(G, had?.material);
+  m.receiveShadow = true;
+  return m;
 }
 const shadeOf = (c: number, k = 0.8) => [16, 8, 0].reduce((o, s) => o | (Math.min(255, Math.round(((c >> s) & 255) * k)) << s), 0);
 /** The part of an outline where f is not negative. */
