@@ -47,7 +47,7 @@ const MENU: { name: string; first: string; again: string[] }[] = [
 export class Counter {
   private seller: Person | null = null;
   private busy = 0; private n = 0;
-  private place = (() => { const c = counters().filter((q) => q.name === 'HOT DOGS').sort((a, b) => Math.abs(a.bay - 28) - Math.abs(b.bay - 28))[0], k = c.bay + 0.5, [x, z] = at(k, S_SHOPS + 0.72); return { x: c.x, y: c.y, z: c.z, bx: x, bz: z, yaw: yawIn(k) }; })();
+  private place = (() => { const c = counters().filter((q) => q.name === 'HOT DOGS').sort((a, b) => Math.abs(a.bay - 28) - Math.abs(b.bay - 28))[0], k = c.bay + 0.5, [x, z] = at(k, S_SHOPS + 0.72), [nx, nz] = out(k); return { x: c.x, y: c.y, z: c.z, bx: x - nz * 0.62, bz: z + nx * 0.62, yaw: yawIn(k) }; })(); // beside the till, not behind it
   constructor(private g: Game, private people: People, private give: (what: number) => void) {}
   get at() { return this.place; }
   open() { const p = this.place; this.seller ??= this.people.add({ x: p.bx, y: p.y, z: p.bz, yaw: p.yaw, mode: 'work', scale: 1, phase: 0.7, folk: { skin: 0x9a6038, hair: 0x2c1f18, top: 0xb9b2a3, low: 0x3b4450, accent: 0x8f3a30, wear: WEAR.apron | WEAR.cap } }); }

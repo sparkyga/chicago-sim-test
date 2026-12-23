@@ -11,14 +11,14 @@ import { pieces, rowY, seat, seatsIn } from '../seats';
 import { bench, free, frontOf } from './crowd';
 
 /** Any seat in the park: in the stands, on the bleachers, on the bench of a dugout. Sit, look around, get up again. */
-interface Spot { x: number; /** Floor in front of it. */ y: number; z: number; yaw: number; /** Metres from the middle of the seat to where one stands in front of it. */ step?: number }
+interface Spot { x: number; /** Floor in front of it. */ y: number; z: number; yaw: number; /** Metres from the middle of the seat to where one stands in front of it. */ step?: number; /** Metres higher than on an ordinary seat. */ up?: number }
 const { hypot, abs, floor, round, min, max, atan2 } = Math;
 const POSE: Pose = { hip: [-0.02, 0.52, 0], lean: -0.06, twist: 0, look: 0.03, hands: [[0.3, 0.62, 0.14], [0.3, 0.62, -0.14]], feet: [[0.36, ANKLE, 0.12], [0.36, ANKLE, -0.12]], toe: [0, 0], bend: [[-1, -0.3, 0.6], [-1, -0.3, -0.6]] };
 
 /** The seat closest to somebody who stands at x, y, z, within reach. */
 export function seatNear(x: number, y: number, z: number): Spot | null {
   let best: Spot | null = null, d = 0.95;
-  const take = (s: Spot) => { const e = hypot(s.x - x, s.z - z); if (e < d && abs(s.y - y) < 0.4) { d = e; best = s; } };
+  const take = (s: Spot, [a, b]: P2 = [s.x, s.z]) => { const e = hypot(a - x, b - z); if (e < d && abs(s.y - y) < 0.4) { d = e; best = s; } };
   const { k, s } = locate(x, z);
   if (s > -25 && s < 18 && k > -1 && k < 53) for (const t of TIERS) {
     const i = floor((s - t.s0) / t.tread);
@@ -31,7 +31,8 @@ export function seatNear(x: number, y: number, z: number): Spot | null {
     const dx = x - BOARD.x, dz = z - BOARD.z, e = dx * BOARD.nz - dz * BOARD.nx, deep = (TOP.p0 - TOP.p1) / TOP.rows, row = round((y - TOP.y0) / TOP.rise);
     if (row >= 0 && row < TOP.rows && [[-TOP.half + 0.5, -5], [-3.2, 3.2], [5, TOP.half - 0.5]].some(([a, b]) => e > a - 0.3 && e < b + 0.3)) { const q = boardAt(e, TOP.p0 - (row + 1) * deep + 0.24); take({ x: q[0], y: TOP.y0 + row * TOP.rise, z: q[1], yaw: atan2(-BOARD.nx, -BOARD.nz), step: 0.33 }); }
   }
-  for (const u of DUGOUTS) if (abs(y - u.floor) < 0.3) for (let a = 1.2, L = dugoutLength(u); a < L - 1; a += 0.55) { const p: P2 = dugoutAt(u, a, u.depth - 0.62); take({ x: p[0], y: u.floor, z: p[1], yaw: atan2(u.n[0], u.n[1]), step: 0.6 }); }
+  // In a dugout one sits on the back of the bench with the feet on it, or there would be nothing to see but the wall.
+  for (const u of DUGOUTS) if (abs(y - u.floor) < 0.3) for (let a = 1.2, L = dugoutLength(u); a < L - 1; a += 0.55) { const p = dugoutAt(u, a, u.depth - 0.33); take({ x: p[0], y: u.floor, z: p[1], yaw: atan2(u.n[0], u.n[1]), step: 0.88, up: 0.5 }, dugoutAt(u, a, u.depth - 0.64)); }
   return best;
 }
 
@@ -49,7 +50,7 @@ export class Seats {
   }
 
   private sit(s: Spot) {
-    const { g } = this, P = g.player, fx = -Math.sin(s.yaw), fz = -Math.cos(s.yaw), x0 = P.x, z0 = P.z, yaw0 = P.yaw;
+    const { g } = this, P = g.player, fx = -Math.sin(s.yaw), fz = -Math.cos(s.yaw), high = s.up ?? 0, x0 = P.x, z0 = P.z, yaw0 = P.yaw;
     const { lunch } = this, food = lunch.dish;
     let t = 0, fed = !food, sat = 0;
     this.near = null;
@@ -66,7 +67,7 @@ export class Seats {
         const k = t * t * (3 - 2 * t), a = was * was * (3 - 2 * was);
         P.yaw += turn * (k - a); P.pitch += (-0.04 - P.pitch) * (t < 1 ? 1 - Math.exp(-6 * dt) : 0);
         P.x = x0 + (s.x - x0) * k; P.z = z0 + (s.z - z0) * k; P.y = s.y; P.vx = P.vy = P.vz = 0; P.grounded = true;
-        P.eyeY = s.y + EYE + (1.18 - EYE) * k;
+        P.eyeY = s.y + EYE + (1.18 + high - EYE) * k;
         // Whoever has brought something eats it here.
         if (t >= 1) sat += dt;
         if (!fed && sat > 0.4 && lunch.eat(dt)) { fed = true; lunch.clear(); g.hud.say('Gone in three bites'); }
@@ -74,10 +75,10 @@ export class Seats {
         g.input.eat('KeyE'); g.input.eat('Space');
         lunch.eating = null;
         // Back on both feet between the rows.
-        const f = s.step ?? 0.18; P.x = s.x + fx * f; P.z = s.z + fz * f; P.eyeY = s.y + 1.3;
+        const f = s.step ?? 0.18; P.x = s.x + fx * f; P.z = s.z + fz * f; P.eyeY = s.y + 1.3 + high * 0.5;
         g.act = null;
       },
-      pose: (dt) => { const R = g.avatar.root; R.visible = true; R.position.set(P.x, s.y, P.z); R.rotation.set(0, s.yaw + Math.PI / 2, 0); g.avatar.update(dt, 'ride', 0, { pose: fed || sat < 0.4 ? POSE : lunch.pose(sat - 0.4, 0.44) }); },
+      pose: (dt) => { const R = g.avatar.root; R.visible = true; R.position.set(P.x, s.y + high * t * t * (3 - 2 * t), P.z); R.rotation.set(0, s.yaw + Math.PI / 2, 0); g.avatar.update(dt, 'ride', 0, { pose: fed || sat < 0.4 ? POSE : lunch.pose(sat - 0.4, 0.44) }); },
       cancel: () => { lunch.eating = null; },
     };
   }

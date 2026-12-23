@@ -19,7 +19,7 @@ export function ballgame(g: Game) {
   // One group for everybody, which takes two draw calls: the pitcher, three outfielders, the seller, and the crowd.
   const people = new People(MOST + 8, 240, 24), team = new Team(people), crowd = new Crowd(g, people), scores = new Scores(g), batting = new Batting(g, team, crowd, scores);
   const lunch = new Carry(g, [OX, OZ], 190), counter = new Counter(g, people, (i) => { if (i === 0) lunch.give('mustard'); });
-  const seats = new Seats(g, (x, z) => crowd.fans.some((f) => Math.hypot(f.p.x - x, f.p.z - z) < 0.42), lunch);
+  const seats = new Seats(g, (x, z) => crowd.fans.some((f) => Math.hypot(f.x - x, f.z - z) < 0.42), lunch);
   people.root.visible = false; people.root.name = 'ballgame'; people.root.userData = { batting, team, crowd, scores, counter, seats, lunch }; // for the tests
   g.stage.scene.add(people.root);
   g.sites.add({ id: 'wrigley:loft', x: BOARD.x, z: BOARD.z, r: 75, build: loft });

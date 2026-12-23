@@ -7,6 +7,7 @@ import type { Game } from '../../../game/game';
 import type { Built } from '../../../game/sites';
 import { EYE } from '../../../player/player';
 import type { Room } from '../../../render/rooms';
+import { C } from '../../../world/classes';
 import { PAINT, Signs, shade } from '../kit';
 import { BOARD, DECK_Y } from '../plan';
 import { WINDOWS } from './openings';
@@ -88,6 +89,7 @@ export function loft(): Built {
   // The room: a floor, a low ceiling, boards all round.
   B.floor(E0, P1, E1, P0, FLOOR, 0x8a7355, M.BOARDS, 0.04);
   D.quad([E0, TOP, P1], [E1, TOP, P1], [E1, TOP, P0], [E0, TOP, P0], shade(plank, 0.8), M.BOARDS);
+  B.floors.quad(B.world(E0, TOP + 0.15, P1), B.world(E1, TOP + 0.15, P1), B.world(E1, TOP + 0.15, P0), B.world(E0, TOP + 0.15, P0), 0.15, C.BUILDING); // something to bump one's head on
   B.wall(E1, P0 + 0.03, E0, P0 + 0.03, FLOOR, TOP, 0.06, shade(green, 0.95), M.BOARDS, WINDOWS.map(([a, b, lo, hi]): [number, number, number, number] => [E1 - b, E1 - a, lo - FLOOR, hi - FLOOR]));
   B.wall(E0, P1 - 0.03, E1, P1 - 0.03, FLOOR, TOP, 0.06, plank, M.BOARDS);
   for (const e of [E0 - 0.03, E1 + 0.03]) B.wall(e, P0, e, P1, FLOOR, TOP, 0.06, shade(plank, 0.9), M.BOARDS);
