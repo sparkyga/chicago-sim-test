@@ -125,8 +125,8 @@ export class Words {
   private list: { e: HTMLElement; x: number; y: number; z: number; t: number; big?: boolean }[] = [];
   private v = new THREE.Vector3();
   constructor(private g: Game, n = 3) { for (let i = 0; i < n; i++) { const e = el('div'); e.style.cssText = MARK; e.hidden = true; g.hud.root.append(e); this.list.push({ e, x: 0, y: 0, z: 0, t: 0 }); } }
-  /** `slot` 0 is the timing of a swing, 1 the length of a hit, 2 the aim. A big one goes with a card: it stands below its place in the world and never as high as the card.
-   *  A phone has no room for that, there it stands between the card and the messages. Without an x they stand in the middle of the screen, `y` of the way down. */
+  /** `slot` 0 is the timing of a swing, 1 the length of a hit, 2 the aim. A big one goes with a card: it stands below its place in the world, but always between the card and the messages.
+   *  A phone has no room for more than one place between them. Without an x they stand in the middle of the screen, `y` of the way down. */
   say(slot: number, t: string, x: number, y: number, z: number, seconds: number, big = false) {
     const w = this.list[slot];
     text(w.e, t); w.e.style.fontSize = big ? '46px' : slot === 2 ? '21px' : '30px';
@@ -144,7 +144,7 @@ export class Words {
       w.e.hidden = !show;
       if (!show) continue;
       // Never over the edge of a small screen.
-      const X = Math.min(innerWidth - 90, Math.max(90, ((v.x + 1) * innerWidth) / 2)), Y = Math.min(innerHeight - 120, Math.max(w.big ? 0.29 * innerHeight : 60, ((1 - v.y) * innerHeight) / 2));
+      const X = Math.min(innerWidth - 90, Math.max(90, ((v.x + 1) * innerWidth) / 2)), Y = Math.min(w.big ? 0.6 * innerHeight : innerHeight - 120, Math.max(w.big ? 0.29 * innerHeight : 60, ((1 - v.y) * innerHeight) / 2));
       w.e.style.top = fixed ? 'auto' : '0'; w.e.style.bottom = fixed ? `calc(${tall ? 296 : 112}px + env(safe-area-inset-bottom))` : 'auto';
       w.e.style.transform = fixed ? `translate(${(tall ? 0.54 : 0.5) * innerWidth}px) translate(-50%)` : `translate(${X.toFixed(1)}px, ${Y.toFixed(1)}px) translate(-50%, ${w.big ? 45 : -100}%)`; w.e.style.opacity = w.t < 0.25 ? '0' : '1';
     }
