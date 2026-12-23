@@ -42,6 +42,7 @@ export function africa(z: Zone) {
   for (const [x, w] of [[1345.5, 0], [1347.6, 0], [1350.2, 0]]) k.deep.quad(k.p(x, 4.2, -435 + w), k.p(x, 4.2, -443.8 - w), k.p(x, L - 0.05, -443.8 - w), k.p(x, L - 0.05, -435 + w), 0xffffff);
   k.cliff([[1345.3, -434.9], [1349.6, -435.1], [1352.6, -434.2], [1356.6, -431.5], [1359.4, -432.9], [1362, -432.3]], 8.4, 1.2);
   k.cliff([[1345.4, -443.6], [1348.2, -443.9], [1351, -444.6], [1353, -446.6], [1353.4, -450.1]], 9.7, 1.2, { foot: 6.6 });
+  k.decal(WATER.iceC as P2[], 0x3f93a5, M.POOL, 0.035);
   for (const w of [WATER.iceA, WATER.iceB] as P2[][]) { k.decal(w, 0x3f93a5, M.POOL, 0.035); w.forEach(([x, y], i) => { if (i % 3 === 0) k.stone(x, y, 0.42, 0.16, undefined, 0xbdb8ad); }); }
   k.shelter(HOUSES.polar as P2[], { top: 7.95, glass: [2], boards: [3] });
   ice.pools.push({ ring: F(shore), y: L });

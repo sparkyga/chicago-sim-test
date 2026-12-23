@@ -55,6 +55,7 @@ export function water(z: Zone) {
   const k = z.kit, W = z.g.world;
   const sf = PENS.swan.fence[0] as P2[], swan = z.yard('swan', { ring: WATER.swan as P2[] });
   k.fence(sf, { style: 'low' });
+  k.decal(WATER.swanlet as P2[], 0x4d9aa3, M.POOL, 0.035);
   k.board(1363, -86.4, 1, 0, 'swan').board(1333, -119.6, 0, -1, 'swan').board(1320.8, -81.4, -1, 0, 'swan');
   const m = z.meet(swan, { swan: 3 }, [sf], [1364.8, -86.4, Math.PI / 2]);
   m.grounds = new Float32Array((PENS.swan.ring as P2[]).flat());
