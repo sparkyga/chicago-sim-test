@@ -1,22 +1,21 @@
 import * as THREE from 'three';
 import { key } from '../../core/input';
-import { M } from '../../game/art';
 import { ANKLE, HIP, type Pose } from '../../game/avatar';
 import { Builder } from '../../game/builder';
 import type { Game } from '../../game/game';
 import type { Built } from '../../game/sites';
 import { U } from '../../render/materials';
 import { C } from '../../world/classes';
-import { audio, clamp, cos, D, Hold, hypot, type Kit, type Play, lag, max, min, mix, PI, seeded, sin, turnTo, type V3, yawTo } from './kit';
+import { audio, clamp, cos, D, Hold, hypot, type Kit, type Play, lag, max, min, mix, PI, seeded, sin, SWEPT, turnTo, type V3, yawTo } from './kit';
 import { fling, pick, riseOf, STEP, step, type Shore, type Stone } from './skip';
 
 /** A pile of flat stones. The player stands at x, z and throws toward `a` (0 east, a quarter turn north). */
-interface Pile { id: string; x: number; z: number; a: number; /** Which side the pile lies on. */ side: 1 | -1; log?: boolean }
+interface Pile { id: string; x: number; z: number; a: number; /** Which side the pile lies on. */ side: 1 | -1; /** A little cairn beside the pile that can be seen from the path: toward the water, to the right, size. */ cairn: [number, number, number]; log?: boolean }
 export const PILES: Pile[] = [
-  { id: 'beach', x: 1855.4, z: 158.7, a: 38 * D, side: 1, log: true },
-  { id: 'rocks', x: 1363.2, z: -2150.9, a: 16 * D, side: -1 },
-  { id: 'lagoon', x: 1588.7, z: -100.1, a: 8 * D, side: 1 },
-  { id: 'river', x: -2788.9, z: -1532.6, a: 238 * D, side: -1 },
+  { id: 'beach', x: 1855.4, z: 158.7, a: 38 * D, side: 1, cairn: [0.1, 1.1, 1], log: true },
+  { id: 'rocks', x: 1363.2, z: -2150.9, a: 16 * D, side: -1, cairn: [-1.2, -0.3, 1] },
+  { id: 'lagoon', x: 1588.7, z: -100.1, a: 8 * D, side: 1, cairn: [-1.2, 0.3, 1] },
+  { id: 'river', x: -2788.9, z: -1532.6, a: 238 * D, side: -1, cairn: [-1.3, 0, 1.4] },
 ];
 const PERIOD = 1.1, COLORS = [0x8f9498, 0x7b7f84, 0xa39a8c, 0x6c7278, 0x9a8f83];
 const strength = (t: number) => 0.5 - 0.5 * cos((PI * t) / PERIOD);
@@ -73,8 +72,11 @@ export function stones(g: Game, kit: Kit) {
     const ground = (u: number, v: number) => { const [X, , Z] = B.world(u, 0, v); return W.surface(X, Z).y - y; };
     for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.34 * Math.sqrt(i / 26), u = cos(a) * r, v = sin(a) * r, s = 0.05 + rnd() * 0.045, h = max(0, 0.13 - r * 0.42) * (0.6 + rnd() * 0.5); G.at(u, ground(u, v) + h, v, rnd() * 6); G.ball(0, 0.014, 0, s, 0.017 + rnd() * 0.01, s * (0.75 + rnd() * 0.2), 7, COLORS[i % 5]); }
     for (let i = 0; i < 9; i++) { const a = rnd() * 6.28, r = 0.45 + rnd() * 0.5, u = cos(a) * r, v = sin(a) * r, s = 0.035 + rnd() * 0.04; G.at(u, ground(u, v), v, rnd() * 6); G.ball(0, 0.01, 0, s, 0.015, s * 0.8, 6, COLORS[(i * 2) % 5]); }
-    if (p.log) { G.at(0, 0, 0, 0); const q = (u: number, v: number, r: number): V3 => [u, ground(u, v) + r * 0.7, v]; G.tube([q(-1.1, -0.9, 0.16), q(-1.05, 0, 0.18), q(-1.2, 0.95, 0.13)], [0.15, 0.17, 0.11], 8, 0xb7aa94, M.BOARDS); G.tube([q(-1.05, 0.2, 0.2), [-0.8, ground(-0.8, 0.3) + 0.42, 0.42]], [0.05, 0.02], 6, 0xa89b85); B.block([[-1.28, -0.95], [-0.92, -0.95], [-0.98, 1], [-1.34, 1]], -0.2, 0.28); }
-    return B.built();
+    { const [u, v, k] = p.cairn, w = 0.15 * k; let h = -0.01; G.at(u, min(...[[w, 0], [-w, 0], [0, w], [0, -w]].map(([a, b]) => ground(u + a, v + b))), v, 0.7); for (const [r, t] of [[0.17, 0.05], [0.145, 0.045], [0.125, 0.05], [0.095, 0.035], [0.08, 0.04], [0.045, 0.035]]) { G.ball((rnd() - 0.5) * 0.035, h + t * k, (rnd() - 0.5) * 0.035, r * k, t * k, r * k * (0.78 + rnd() * 0.2), 8, COLORS[Math.floor(rnd() * 5)]); h += t * k * 1.8; } }
+    if (p.log) { G.at(0, 0, 0, 0); const q = (u: number, v: number, r: number): V3 => [u, ground(u, v) + r * 0.7, v]; G.tube([q(-1.1, -0.9, 0.16), q(-1.05, 0, 0.18), q(-1.2, 0.95, 0.13)], [0.15, 0.17, 0.11], 9, 0xb7aa94); G.tube([q(-1.05, 0.2, 0.2), [-0.8, ground(-0.8, 0.3) + 0.42, 0.42]], [0.05, 0.02], 6, 0xa89b85); B.block([[-1.28, -0.95], [-0.92, -0.95], [-0.98, 1], [-1.34, 1]], -0.2, 0.28); }
+    const q = B.built();
+    q.root!.traverse((o) => { if (o instanceof THREE.Mesh) o.material = SWEPT; }); // with snow on them only their rims would show
+    return q;
   }
 
   function play(p: Pile) {
@@ -84,6 +86,7 @@ export function stones(g: Game, kit: Kit) {
     /** The stone in the hand and in the air: a flat one is wider and thinner. */
     const show = (x: number, y: number, z: number, r = 0.042) => kit.dots.put(14, x, y, z, { s: r * Math.sqrt(flat), sy: 0.42 / flat, color: look });
     P.yaw = mid; P.pitch = -0.06;
+    kit.room((x, z) => hypot(x - p.x, z - p.z) - 1.2);
     const y = () => W.surface(p.x, p.z).y, wet = (x: number, z: number) => { const s = W.surface(x, z); return s.water && W.floor(x, z, s.y + 1.6).kind === 'water'; };
     /** The hand wavers while the arm is back, so the moment decides the angle as well. */
     const tilt = () => clamp(lean + (hold.on ? 0.11 * sin((hold.t * 2 * PI) / 1.7) * min(1, hold.t * 1.6) : 0));

@@ -90,6 +90,7 @@ export function range(g: Game, kit: Kit) {
     const HOW = ['Hold Space to swing back, let go at the blue dot', 'Drag to aim. Hold Swing, let go at the blue dot'] as const;
     let left = 10, points = 0, longest = 0, phase: 'aim' | 'through' | 'fly' | 'end' = 'aim', swing = 0, early = 0, wait = 0, shot: Shot | null = null, first = false, note = '', acc = 0, blip = false, look = 0, trail: V3[] = [], step0 = 0, tip = kit.how('drive', ...HOW);
     P.yaw = mid; P.pitch = -0.04;
+    kit.room((x, z, y) => (Math.abs(y - floor) > 2 ? 9 : hypot(x - bx, z - bz) - 1.3));
     /** How the swing was, for whoever wants to do better. */
     const feel = () => { const e = Math.abs(early); return e < 0.06 ? 'Clean' : `${e > 0.2 ? 'Much too' : 'A little'} ${early < 0 ? 'early' : 'late'}`; };
     const take = () => { const k = chosen === 0 || chosen === 1 ? 'iron' : 'wood'; if (k !== clubKind) { club?.removeFromParent(); club?.geometry.dispose(); club = solid(clubShape(k, k === 'iron' ? 0.95 : 0.985)); clubKind = k; club.name = 'lawn-club'; } g.stage.scene.add(club!); };
@@ -126,7 +127,7 @@ export function range(g: Game, kit: Kit) {
           const e = hold.step(dt);
           if (e === 'down') blip = false;
           if (e === 'tap') tip = g.hud.how(...HOW);
-          if (hold.on && !blip && hold.t > TOP - 0.05) { blip = true; audio.hiss(700, 0.8, 0.05, 0.12, 0, 0.03, 'bandpass', 1400); }
+          if (hold.on && !blip && hold.t > TOP - 0.05) { blip = true; audio.hiss(700, 0.8, 0.13, 0.12, 0, 0.03, 'bandpass', 1400); }
           if (hold.on && hold.t > TOP + 0.75) { hold.take(); g.hud.say('Let go near the blue dot', 2.4); }
           if (e === 'up') { early = hold.take() - TOP; if (early > -0.72) { phase = 'through'; swing = 0; tip = ''; } else tip = g.hud.how(...HOW); }
         } else if (phase === 'through') {

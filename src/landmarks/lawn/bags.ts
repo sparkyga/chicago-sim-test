@@ -122,7 +122,8 @@ export function bags(g: Game, kit: Kit) {
     /** s: +1 throws from the first board to the second. It starts at the end where the player is. */
     let s = into(l, P.x, P.z)[0] > 0 ? -1 : 1, phase: 'walk' | 'aim' | 'swing' | 'fly' | 'them' | 'count' | 'over' = 'walk', turn = 1, you = 0, them = 0, thrown: Bag[] = [], first = true, lead = true, loft = 36 * D, power = 0, mark = -1, swing = 0, wait = 0, acc = 0, rest0 = 0, best = 0, called = false, last = -1, watch = 0, note = '', eyes = true, cur: Bag | null = null, tip = kit.how('bags', ...HOW);
     const me: Walker = { x: P.x, z: P.z, yaw: P.yaw, v: 0, way: [] }, he = here.he;
-    const lane = () => (s > 0 ? l.a : l.a + PI) - PI / 2, target = () => footing(l, s);
+    kit.room((x, z) => { const [u, w] = into(l, x, z); return max(Math.abs(u) - HALF - 2.4, Math.abs(w) - 1.8); });
+    const foot = [footing(l, -1), footing(l, 1)], lane = () => (s > 0 ? l.a : l.a + PI) - PI / 2, target = () => foot[s > 0 ? 1 : 0];
     const spot = (mine: boolean): [number, number] => at(l, -s * (HALF + BACK), (mine ? 1 : -1) * SIDE);
     /** Lane frame of the toss to the world. */
     const place = (b: Bag): V3 => { const [x, z] = at(l, s * (b.u + HALF), s * b.w); return [x, target() + b.y, z]; };
@@ -133,7 +134,7 @@ export function bags(g: Game, kit: Kit) {
       const [x, , z] = place(b), L = audio.near(x, z, 60);
       if (what === 'wood') { audio.hiss(330, 0.9, 0.5 * min(1, f / 7) * L, 0.09, 0, 0.001); audio.tone(168, 0.28 * min(1, f / 7) * L, 0.11, 'sine', 0, 0.001, 96); audio.hiss(1300, 0.7, 0.05 * L, 0.28, 0.03, 0.02); }
       if (what === 'grass') audio.hiss(620, 0.6, 0.22 * min(1, f / 6) * L, 0.1);
-      if (what === 'push') audio.hiss(800, 0.7, 0.08 * L, 0.12);
+      if (what === 'push') audio.hiss(800, 0.7, 0.15 * L, 0.12);
       if (what === 'hole') { audio.hiss(220, 0.9, 0.4 * L, 0.14); audio.tone(b.mine ? 587 : 392, 0.07 * L, 0.35, 'triangle', 0.05); if (b.mine) { const p = place(b); kit.word('In', p[0], p[1] + 0.45, p[2], 1.3); } }
     };
     /** Everybody to their places: the player to throw, the other one beside them or into a chair to watch. */

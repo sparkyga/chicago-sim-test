@@ -145,6 +145,8 @@ export class Kit {
     a.cancel = clean;
     g.act = a;
   }
+  /** Before a game: a vehicle parked where people will stand or throw is put away, and so is a jetpack on the back. `gap` is how far a place is from there. */
+  room(gap: (x: number, z: number, y: number) => number) { const G = this.g.garage, v = G.current; if (v && (G.riding || gap(v.x, v.z, v.y) < max(...v.def.off) + v.def.r + 0.3)) G.retire(); }
   /** Leave by E or at the end, when the last word may stay for its moment. The player stands where the game put them. */
   stop(end = false) { const a = this.g.act; if (!end) audio.play('click', 0.7); this.keep = end; this.g.act = null; a?.cancel?.(); }
 
@@ -221,13 +223,14 @@ export class Kit {
 }
 
 /** Hold something in front with both hands and swing it. `f` is the angle of the swing: 0 at the ball, positive back.
- *  `rise` is how much higher the ball lies than the feet stand. */
-export function swingPose(f: number, o: { rise?: number; full?: boolean } = {}): { pose: Pose; hands: V3; shaft: V3 } {
+ *  `rise` is how much higher the ball lies than the feet stand, `reach` how far the arms go out forward and to the right
+ *  because something tall keeps the feet from their place. */
+export function swingPose(f: number, o: { rise?: number; reach?: readonly [number, number]; full?: boolean } = {}): { pose: Pose; hands: V3; shaft: V3 } {
   const r = o.full ? 0.60 : 0.50, dx = o.full ? 0.50 : 0.42, dy = -Math.sqrt(1 - dx * dx), c = cos(f), s = sin(f), lean = o.full ? 0.30 : 0.42, k = clamp(abs(f) / 2.4);
-  const rise = o.rise ?? 0, hands: V3 = [0.10 + r * dx * c, 1.30 + rise + r * dy * c, r * s], w = o.full ? f * 1.72 : f * 1.06, sx = o.full ? 0.62 : 0.40, sy = -Math.sqrt(1 - sx * sx), shaft: V3 = [sx * cos(w), sy * cos(w), sin(w)];
+  const rise = o.rise ?? 0, [rx, rz] = o.reach ?? [0, 0], hands: V3 = [0.10 + r * dx * c + rx, 1.30 + rise + r * dy * c, r * s + rz], w = o.full ? f * 1.72 : f * 1.06, sx = o.full ? 0.62 : 0.40, sy = -Math.sqrt(1 - sx * sx), shaft: V3 = [sx * cos(w), sy * cos(w), sin(w)];
   const twist = clamp(-f * (o.full ? 0.42 : 0.16), -1.05, 1.15), shift = o.full ? -s * 0.06 : 0, up = o.full ? k * 0.05 : 0;
   return { hands, shaft, pose: {
-    hip: [-0.06, HIP - 0.05 + up, shift], lean: lean * (1 - 0.45 * k) - rise * 0.7, twist, look: 0.5 * (1 - k * (f < 0 ? 1 : 0.4)),
+    hip: [-0.06 + rx * 0.4, HIP - 0.05 + up, shift + rz * 0.4], lean: lean * (1 - 0.45 * k) - rise * 0.7 + rx * 0.3, twist, look: 0.5 * (1 - k * (f < 0 ? 1 : 0.4)),
     hands: [[hands[0] + shaft[0] * 0.05, hands[1] + shaft[1] * 0.05, hands[2] + shaft[2] * 0.05 + 0.02], [hands[0] - shaft[0] * 0.05, hands[1] - shaft[1] * 0.05, hands[2] - shaft[2] * 0.05 - 0.02]],
     feet: [[0.02, ANKLE + (f < -1.2 ? 0.05 : 0), o.full ? 0.21 : 0.15], [0.02, ANKLE, o.full ? -0.21 : -0.15]], toe: [f < -1.2 && o.full ? -0.7 : 0, 0],
     bend: [[-0.5, -0.6, 0.55], [-0.5, -0.6, -0.55]],
