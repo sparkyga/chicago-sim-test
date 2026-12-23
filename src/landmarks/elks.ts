@@ -125,7 +125,10 @@ function hall() {
     for (const r of rooms) r.level = 0.60 + 0.05 * (1 - n);
     sun.set(d.x * C - d.z * S, d.y, d.x * S + d.z * C);
     const u = (beam.material as THREE.ShaderMaterial).uniforms;
-    u.uSun.value.copy(sun); u.uLen.value = shaftLength(sun);
+    u.uSun.value.copy(sun);
+    // Below 30 degrees or so the beam would graze the dome and come out on top of it.
+    const high = Math.min(1, Math.max(0, (sun.y - 0.48) / 0.14));
+    u.uFade.value = high; u.uLen.value = high ? shaftLength(sun) : 0;
   };
   return { root: G, rooms, update, dispose: () => { HALL_LIGHT.built = false; } };
 }
