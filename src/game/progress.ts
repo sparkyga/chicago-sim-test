@@ -1,7 +1,7 @@
 import { audio } from '../core/audio';
 import type { Store } from '../core/save';
 import type { Hud } from '../ui/hud';
-import { SLOTS } from './looks';
+import { earned, SLOTS } from './looks';
 import { VEHICLES } from './vehicles';
 
 /** What the door at the ballpark gives. */
@@ -47,7 +47,7 @@ export class Progress {
     });
     for (const [slot, , items] of SLOTS) for (const it of items) {
       const k = `${slot}:${it.id}`;
-      if (!it.need?.xp || it.need.xp > d.xp || d.known.includes(k)) continue;
+      if (!(it.need?.xp || it.need?.best) || (it.need.xp ?? 0) > d.xp || !earned(it.need, d.best) || d.known.includes(k)) continue;
       d.known.push(k);
       this.hud.say(`New in Look: ${it.name}.${this.hud.how(' Press L.', '')}`, 6);
     }
