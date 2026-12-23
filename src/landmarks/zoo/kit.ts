@@ -290,6 +290,16 @@ export class Kit {
       this.flat(ring, o.level, WALK, M.CONCRETE);
       for (const t = earcut(ring.flat()), i = [0]; i[0] < t.length; i[0] += 3) { const v = [0, 1, 2].map((k) => ring[t[i[0] + k]]); this.B.floors.tri3([v[0][0], o.level, v[0][1]], [v[1][0], o.level, v[1][1]], [v[2][0], o.level, v[2][1]], 0.3); }
       ring.forEach(([bx, bz], i) => { const [ax, az] = ring[(i + n - 1) % n]; S.quad(this.p(ax, this.y(ax, az) - 0.8, az), this.p(bx, this.y(bx, bz) - 0.8, bz), this.p(bx, o.level!, bz), this.p(ax, o.level!, az), 0x9d978b, M.CONCRETE, true); });
+      // Paving from the open sides out to the path.
+      const open = (i: number) => !o.glass?.includes(i) && !o.boards?.includes(i), nrm = (i: number): P2 => { const [ax, az] = ring[i], [bx, bz] = ring[(i + 1) % n], m = norm(bz - az, -(bx - ax)); return ccw ? m : [-m[0], -m[1]]; }, out = (v: number, i: number): [number, number, number] => {
+        const j = v === i ? (i + n - 1) % n : (i + 1) % n, e = nrm(i), f = open(j) ? nrm(j) : e, m = norm(e[0] + f[0], e[1] + f[1]), k = 2.3 / Math.max(0.6, m[0] * e[0] + m[1] * e[1]), x = ring[v][0] + m[0] * k, z = ring[v][1] + m[1] * k;
+        return [x, this.y(x, z) - 0.01, z];
+      };
+      for (let i = 0; i < n; i++) if (open(i)) {
+        const j = (i + 1) % n, a = [ring[i][0], o.level, ring[i][1]], b = [ring[j][0], o.level, ring[j][1]], c = out(j, i), d = out(i, i), q = [a, b, c, d].map((v) => this.p(v[0], v[1], v[2]));
+        for (const t of [[0, 1, 2], [0, 2, 3]]) { const [u, v, w] = t.map((k) => q[k]), up = (v[2] - u[2]) * (w[0] - u[0]) - (v[0] - u[0]) * (w[2] - u[2]) > 0; S.quad(u, up ? v : w, up ? w : v, up ? w : v, WALK, M.CONCRETE); }
+        this.B.floors.tri3(a, b, c, 0.4).tri3(a, c, d, 0.4);
+      }
     }
     const wide: P2[] = ring.map(([x, z], i) => { // roof a little larger than the floor
       const [ax, az] = ring[(i + n - 1) % n], [bx, bz] = ring[(i + 1) % n], n1 = norm(z - az, -(x - ax)), n2 = norm(bz - z, -(bx - x)), m = norm(n1[0] + n2[0], n1[1] + n2[1]), k = 0.42 / Math.max(0.45, m[0] * n1[0] + m[1] * n1[1]) * (ccw ? 1 : -1);
