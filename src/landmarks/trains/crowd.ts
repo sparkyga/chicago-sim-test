@@ -106,7 +106,7 @@ export class Crowd {
 
   /** Somebody new outside the station, on the way to a place on platform `i`. */
   private waiter(st: Station, i: number): Walker {
-    const p = st.plan.plats[i], who = this.serial++, r = rnd(who * 7919 + 13), top = this.top(st, i), side = (r() < 0.5 && p.hi !== undefined) || p.lo === undefined ? 1 : 0, mid = p.stop ?? (p.from + p.to) / 2, keep = (x: number) => Math.max(p.from + 6, Math.min(p.to - 6, x)), route = (side ? p.hi : p.lo)!;
+    const p = st.plan.plats[i], who = this.serial++, r = rnd(who * 7919 + 13), top = this.top(st, i), side = p.lo === undefined || (who % 2 === 1 && p.hi !== undefined) ? 1 : 0, mid = p.stop ?? (p.from + p.to) / 2, keep = (x: number) => Math.max(p.from + 6, Math.min(p.to - 6, x)), route = (side ? p.hi : p.lo)!;
     let spot = keep((top[0] + mid) / 2 + (r() - 0.5) * 56);
     for (let k = 0; k < 9 && this.walkers.some((w) => w.plat === i && w.state !== 'leave' && Math.abs(w.spot - spot) < 1.2); k++) spot = keep(spot + 3.1);
     const way = this.wayUp(st, i), [x, y, z] = way.shift()!;
