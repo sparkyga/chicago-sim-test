@@ -146,7 +146,7 @@ export class Fauna implements Draw {
         plots.set(k, (p = { luck: at ? 0 : luck, fit: at ? 1 : r.fit(land, x, z, c, d), bands: [], empty: false, x: x + c / 2, z: z + c / 2, rule: n, at: at ? [at[1], at[2]] : null, next: 0 }));
       }
       const want = p.luck < Math.min(0.97, p.fit * share) * r.when(w);
-      if (p.bands.length) { p.bands = p.bands.filter((b) => !b.gone); if (!want) for (const b of p.bands) if (!b.leaving) b.leave(this.scene); } else if (want && !p.empty && this.scene.now >= p.next && this.count < (this.few ? 46 : this.level === 2 ? 105 : 80)) {
+      if (p.bands.length) { p.bands = p.bands.filter((b) => !b.gone); if (!want) for (const b of p.bands) if (!b.leaving) b.leave(this.scene); } else if (want && !p.empty && this.scene.now >= p.next && this.count < (this.few ? 46 : this.level === 2 ? 90 : 75)) {
         // Somebody new, but not out of thin air.
         const d = dice(Math.floor(Math.random() * 1e9)), there = p.at ? r.home(land, p.at[0] - 11, p.at[1] - 11, 22, d, w, more) : [], b = there.length ? there : r.home(land, x, z, c, d, w, more);
         if (!b.length) p.empty = true; else if (now || b.every((q) => Math.hypot(q.x - P.x, q.z - P.z) > r.reach * near * 0.72 || q.seen().every((o) => land.unseen(o.x, o.y, o.z, 0.3)))) { p.bands = b; this.bands.push(...b); } else p.next = this.scene.now + 5 + Math.random() * 6;

@@ -37,9 +37,10 @@ const { open, suite } = require('./lib.cjs');
     await sim.teleport(-1430, 1816, 0, 0); sim.advance(1, 1 / 30);
     const f = F.bands.filter((b) => b.kind === 'pigeon' && !b.perched && !b.flying)[0], n = f.all.length;
     for (let i = 0; i < 24; i++) { const a = i * 0.26, x = f.x + Math.cos(a) * 10, z = f.z + Math.sin(a) * 10; if (F.land.free(x, z, 0.35) && F.land.clear(x, z, f.x, f.z, 0.2)) { P.x = x; P.z = z; F.last = [x, z]; break; } }
+    // As if none had been seen yet.
     for (const k of Object.keys(C)) if (k.startsWith('seen:')) delete C[k];
-    const look = () => { P.yaw = Math.atan2(P.x - f.x, P.z - f.z); P.pitch = -0.12; };
-    look(); sim.advance(0.1); const xp = sim.store.data.xp; said();
+    F.eyed.clear(); document.querySelector('.gains')?.replaceChildren();
+    const look = () => { P.yaw = Math.atan2(P.x - f.x, P.z - f.z); P.pitch = -0.12; }, xp = sim.store.data.xp;
     for (let i = 0; i < 30 && !C['seen:pigeon']; i++) { look(); sim.advance(0.1); }
     const line = document.querySelector('.gains')?.textContent, got = sim.store.data.xp - xp, cost0 = (sim.draw(), cost());
     sim.input.set('KeyW', true); let up = false; for (let i = 0; i < 50 && !up; i++) { look(); sim.advance(0.1); up = f.flying; } sim.input.set('KeyW', false);
