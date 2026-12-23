@@ -121,7 +121,7 @@ export function cortland(k: Kit) {
     }
     for (let i = 0; i <= n; i++) D.beam(v(i, dn(X(i))), v(i, up(X(i))), 0.28, c, G);
     D.beam(v(0, 0.12), v(n, 0.12), 0.34, c, G);
-    p.fence(X(0), z, X(n), z, -1, 3); p.post(X(n), z, 0.35, -5, 5); p.post(X(n - 1), z, 0.3, -5, 0);
+    p.fence(X(0), z, X(n), z, -1, 3); p.post(X(n), z, 0.35, -5, 5); p.fence(X(n - 2), z, X(n), z, -5, -1); // over the bank, where the chord comes down to head height
     for (const y of [up(X(0)), dn(X(0)), up(X(n)), dn(X(n))]) D.box(y === up(X(0)) || y === dn(X(0)) ? X(0) : X(n), y, z, 0.5, 0.5, 0.5, c, G); // plates over the open ends
     D.box(X(n), up(X(n)) + 0.3, z, 0.6, 0.5, 0.6, 0xffe2a6, M.LAMP); D.box(X(n), up(X(n)) + 0.62, z, 0.8, 0.14, 0.8, c);
   }
