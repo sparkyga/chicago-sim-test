@@ -9,7 +9,7 @@ import type { Progress } from './progress';
 export interface Quest { id: string; name: string; what: string; xp: number; x?: number; z?: number }
 
 export const QUESTS: Quest[] = [
-  { id: 'homerun', name: 'Onto Waveland', what: 'Step up to the plate at Wrigley Field and hit one out of the park.', xp: 400, x: -459, z: -3116 },
+  { id: 'homerun', name: 'Out of the park', what: 'Step up to the plate at Wrigley Field and hit a home run. Into the bleachers will do.', xp: 400, x: -477, z: -3104 },
   { id: 'lride', name: 'Catch the L', what: 'Ride a train from one station to another.', xp: 200, x: -307, z: -3057 },
   { id: 'zoo', name: 'Roll call', what: 'Say hello to ten kinds of animals at Lincoln Park Zoo.', xp: 300, x: 1347, z: -200 },
   { id: 'hotdog', name: 'Order like a local', what: 'Get a hot dog at The Wieners Circle. Mind the toppings.', xp: 150, x: 509, z: -1128 },

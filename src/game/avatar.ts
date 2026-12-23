@@ -9,10 +9,10 @@ import { BOTTOMS, GLASSES, HAIR_COLOR, HATS, pick, SKIN, TOPS, type Item } from 
 type V = [number, number, number];
 /** Where the joints should be, in the avatar's frame: +x forward, +y up, +z right.
  *  Pairs are [right, left]. */
-export interface Pose { hip: V; lean: number; twist?: number; hands: [V, V]; feet: [V, V]; toe?: [number, number]; look?: number; /** Which way the elbows point. */ bend?: [V, V] }
+export interface Pose { hip: V; lean: number; twist?: number; hands: [V, V]; feet: [V, V]; toe?: [number, number]; look?: number; /** The head turned to the left, in radians. Only `snap` keeps it. */ face?: number; /** Which way the elbows point. */ bend?: [V, V] }
 
 export const HIP = 0.9, THIGH = 0.43, SHIN = 0.42, ANKLE = 0.075, TORSO = 0.5, UPPER = 0.27, FORE = 0.25, SHOULDER = 0.19;
-const DOWN = new THREE.Vector3(0, -1, 0), GLOSS = 10, LIT = 12;
+const DOWN = new THREE.Vector3(0, -1, 0), UP = new THREE.Vector3(0, 1, 0), GLOSS = 10, LIT = 12;
 /** Drawn into the shadow map but not on screen, for first person. */
 const GHOST = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
 
@@ -180,6 +180,7 @@ export class Avatar {
     const at = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).applyQuaternion(q).add(hip);
     P.head.position.copy(at(0.008, TORSO + 0.05, 0));
     P.head.quaternion.setFromEuler(new THREE.Euler(0, 0, -p.lean * 0.35 - (p.look ?? 0) * 0.6));
+    if (p.face) P.head.rotateOnWorldAxis(UP, p.face);
     const limb = (root: THREE.Vector3, target: V, a: number, b: number, bend: THREE.Vector3, u: THREE.Object3D, l: THREE.Object3D, end: THREE.Object3D) => {
       const T = new THREE.Vector3(...target), d = T.clone().sub(root);
       let L = d.length();

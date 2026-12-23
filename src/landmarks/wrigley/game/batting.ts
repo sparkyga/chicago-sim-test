@@ -1,0 +1,465 @@
+import * as THREE from 'three';
+import { audio } from '../../../core/audio';
+import { key, type Key } from '../../../core/input';
+import { stand, type Pose } from '../../../game/avatar';
+import type { Act, Game } from '../../../game/game';
+import { EYE } from '../../../player/player';
+import { AIM, HOME, YAW_OUT, diamondY, fence, fieldY, fromHome, toHome } from '../plan';
+import type { Crowd } from './crowd';
+import { DOTS, RING, SHADE, Signs, SPOT, Trail, Words, ball as ballShape, bat as batShape, snowy } from './draw';
+import { FEET, MPH, STEP, carry, step, tamed, type Ball } from './flight';
+import { Park, type Event } from './park';
+import { batter, between, SWING, WHOLE } from './stance';
+import { along, contact, LOFT, MEET, nameOf, off, round, type Aim, type Hit, type Kind, type Pitch } from './swing';
+import { EVERY, WINDUP, type Team, type Track } from './team';
+
+/** Batting practice: ten pitches, one button, real air. */
+export type Mark = 'homer' | 'hit' | 'out' | 'foul' | 'miss' | 'take';
+export interface Score { marks: Mark[]; hits: number; homers: number; /** Feet. */ longest: number }
+/** Whoever shows the round: the scoreboard. */
+export interface Boards { round(s: Score, last: string): void; homer(feet: number, where: string): void; idle(): void }
+
+/** An act that tells a test how things stand. */
+export interface Play extends Act { peek: () => ReturnType<Batting['peek']> }
+type Phase = 'ready' | 'windup' | 'pitch' | 'flight' | 'over';
+const PITCHES = 10, D = Math.PI / 180;
+const { min, max, abs, hypot, exp, sin, cos, atan2 } = Math;
+const clamp = (v: number, a = 0, b = 1) => min(b, max(a, v)), soft = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, lag = (rate: number, dt: number) => 1 - exp(-rate * dt);
+/** Where the batter stands: metres toward the pitcher and to the left of the plate. */
+const BOX = { f: 0.42, r: -0.97 };
+/** Colours of the three pitches, for the trail and the ring. */
+const TINT: Record<Kind, [number, number, number]> = { fastball: [0.97, 0.96, 0.92], changeup: [0.55, 0.83, 1], curveball: [1, 0.76, 0.3] };
+const SWINGS: Key = key('Space', 'Space', 'Swing'), AGAIN: Key = key('Space', 'Space', 'Another round'), LEAVE: Key = key('KeyE', 'E', 'Leave'), VIEW: Key = key('KeyV', 'V', 'View'), AIMS: Key = key('KeyW', 'W S', 'Aim');
+const thousand = (n: number) => Math.round(n).toLocaleString('en-US');
+
+/** What will come of a hit, worked out the moment it leaves the bat. */
+interface Forecast extends Track { homer: boolean; foul: boolean; /** Metres it would carry, and where and when it first touches something. */ far: number; x: number; z: number; t: number; /** Worth flying after. */ long: boolean }
+
+export class Batting {
+  private act: Play;
+  on = false;
+  private phase: Phase = 'ready';
+  private t = 0; private wait = 0;
+  private pitches: Pitch[] = [];
+  private score: Score = { marks: [], hits: 0, homers: 0, longest: 0 };
+  private aim: Aim = { up: LOFT.start, side: 0 }; private moved = 9; private push = 0;
+  /** Seconds since the swing began (or -1), when it meets the ball, how late it was, and what it makes of it. */
+  private swing = -1; private due = -1; private late = 0; private hit: Hit | null = null; private meets = 0.85;
+  private ball: Ball | null = null; private park: Park; private fore: Forecast | null = null; private acc = 0; private end = 0; private touched = false; private held = false; private where = '';
+  /** Length of the hit in feet: to the first touch of the ground, or as far as it would have carried. 0 on the ground. */
+  private feet = 0;
+  /** The world slows down for a moment when everything went into the ball. */
+  private slow = 0;
+  private clock = 0; private since = 0; private from: Pose = stand();
+  /** Swings since the last home run, and rounds in this visit. */
+  private waited = 0; private rounds = 0; private said = 0; private told = false; private sweet = false;
+  private first = false; private foot: 'first' | 'third' = 'first';
+  private broken = false; private pressed = { t: -1e9 };
+
+  private bat = batShape(); private white = ballShape(); private trail = new Trail(); private signs = new Signs(); private words: Words;
+  private group = new THREE.Group();
+  private eye = new THREE.Vector3(); private at = new THREE.Vector3(); private fov = 60; private cut = true;
+
+  constructor(private g: Game, private team: Team, private crowd: Crowd, private boards: Boards, private rnd: () => number = Math.random) {
+    this.park = new Park(g.world);
+    this.park.say = (e, b) => this.heard(e, b);
+    this.words = new Words(g);
+    this.group.add(this.white, this.trail.mesh, this.signs.mesh);
+    this.group.name = 'batting'; this.group.visible = false;
+    this.white.frustumCulled = false; this.white.receiveShadow = false;
+    g.stage.scene.add(this.group);
+    this.act = { title: 'Batting practice', keys: [], why: 'Finish the round first, or leave it with E', update: (dt) => this.update(dt), view: (dt, cam) => this.view(dt, cam), pose: (dt) => this.pose(dt), cancel: () => this.clean(), peek: () => this.peek() };
+    // The moment of a press, which may lie anywhere between two pictures.
+    const note = () => { this.pressed.t = performance.now(); };
+    addEventListener('keydown', (e) => { if (!e.repeat && (e.code === 'Space' || e.code === 'Enter')) note(); }, true);
+    addEventListener('pointerdown', note, true);
+    g.each.push((dt) => {
+      if (this.on && !g.input.active) this.broken = true; // a menu is open
+      if (this.on) this.words.update(dt);
+    });
+  }
+
+  peek() { const b = this.ball; return { phase: this.phase, t: this.t, n: this.score.marks.length, score: this.score, pitch: this.pitches[this.score.marks.length] as Pitch | undefined, swing: this.swing, late: this.late, aim: { ...this.aim }, ball: b && { x: b.x, y: b.y, z: b.z, state: b.state, t: b.t }, fore: this.fore, first: this.first, feet: this.feet, where: this.where, team: this.team, waited: this.waited }; }
+
+  /** Is the player close enough to the plate, and free? */
+  offer() {
+    const { g } = this, P = g.player, d = hypot(P.x - HOME.x, P.z - HOME.z);
+    if (this.on || g.act || !g.garage.walking || d > 2.6 || abs(P.y - fieldY(P.x, P.z)) > 0.6) return;
+    g.prompts.offer({ label: 'Step up to the plate', dist: d * 0.6, act: () => this.start() });
+  }
+
+  // ------------------------------------------------------------------ round --
+  start() {
+    const { g } = this, C = g.stage.camera, P = g.player, how = g.store.data.counts['how:bat'] ?? 0, v = g.garage.current, [mx, mz] = fromHome(9, 0);
+    // No jetpack on the back, and no bicycle between the pitcher and the plate.
+    if (v && (g.garage.riding || hypot(v.x - mx, v.z - mz) < 17)) g.garage.forget();
+    this.act.why = g.hud.how('Finish the round first, or leave it with E', 'Finish the round first, or tap Leave');
+    this.on = true; this.broken = false; this.first = false; this.foot = g.store.data.camera.foot;
+    this.since = 0; this.said = 0; this.told = false; this.clock = 0;
+    this.aim = { up: LOFT.start, side: 0 }; this.moved = 0;
+    this.from = stand();
+    this.eye.copy(C.position); this.at.set(0, 0, -20).applyQuaternion(C.quaternion).add(C.position); this.fov = C.fov; this.cut = false;
+    g.avatar.root.add(this.bat);
+    this.group.visible = true;
+    P.autoRun = false; P.vx = P.vy = P.vz = 0;
+    this.deal(!g.games.rounds('homer') && !this.rounds);
+    this.wait = 1.5;
+    // Once through the numbers now, so that the first hit does not have to wait for them.
+    const p = this.pitches[0], h = contact(0.03, this.aim, p, 0, () => 0.5)!; for (let i = 0; i < 3; i++) this.forecast(off({ ...h, up: (8 + i * 14) * D }, p));
+    if (how < 3) { g.store.data.counts['how:bat'] = how + 1; g.store.touch(); g.hud.say(g.hud.how('Swing when the ring closes. W and S aim higher or lower.', 'Tap Swing when the ring closes. The stick aims higher or lower.'), 6); }
+    g.act = this.act;
+    this.tell();
+  }
+  private deal(first: boolean) {
+    this.pitches = round(this.rnd, first);
+    this.score = { marks: [], hits: 0, homers: 0, longest: 0 };
+    this.next(true);
+    this.boards.round(this.score, '');
+  }
+  /** Ready for the next pitch. */
+  private next(fresh = false) {
+    this.phase = 'ready'; this.t = 0; this.wait = fresh ? 0.9 : 0.55;
+    this.due = -1; this.hit = null; this.held = false;
+    if (this.fore && !fresh) this.cut = hypot(this.eye.x - HOME.x, this.eye.z - HOME.z) > 16;
+    this.ball = null; this.fore = null; this.trail.clear();
+    this.team.home();
+  }
+
+  /** Everything back as it was. */
+  private clean() {
+    if (!this.on) return;
+    const { g } = this, P = g.player;
+    if (this.phase !== 'over' && this.score.longest > (g.games.best('homer') ?? 0)) this.book();
+    this.on = false;
+    this.bat.removeFromParent(); this.group.visible = false;
+    this.trail.clear(); this.signs.clear(); this.words.clear();
+    this.ball = null; this.fore = null; this.swing = -1; this.phase = 'ready';
+    this.team.rest(); this.team.home(); this.boards.idle();
+    g.stage.zoom = 0; g.stage.lens(); g.rig.cut();
+    g.store.data.camera.foot = this.foot;
+    P.vx = P.vy = P.vz = 0; P.yaw = YAW_OUT; P.pitch = 0; P.eyeY = P.y + EYE; P.autoRun = false;
+  }
+  private leave() { this.g.act = null; this.clean(); }
+
+  /** Put a round into the books: the longest hit, and a little XP, both looked after by the list of games. */
+  private book() { if (this.score.longest > 0) this.g.games.result('homer', this.score.longest); }
+
+  // ------------------------------------------------------------------- step --
+  private update(raw: number) {
+    const { g } = this, I = g.input;
+    if (I.hit('KeyE')) { I.eat('KeyE'); this.leave(); return; }
+    if (I.hit('KeyV')) { this.first = !this.first; g.store.data.camera.foot = this.foot; this.cut = this.phase !== 'flight'; }
+    if (raw <= 0) return;
+    this.clock += raw; this.since += raw;
+    // A menu in the middle of a pitch: he throws that one again.
+    if (this.broken) { this.broken = false; if (this.phase === 'windup' || this.phase === 'pitch') { this.team.rest(); this.next(true); this.swing = -1; } }
+    let dt = raw;
+    if (this.slow > 0) { this.slow -= raw; dt = raw * 0.12; }
+    this.t += dt;
+    this.aiming(raw);
+    const go = I.hit('Space') || I.hit('Mouse0') || I.hit('Enter');
+    if (go) { I.eat('Space'); I.eat('Mouse0'); I.eat('Enter'); }
+    if (this.swing >= 0 && !(this.due > 0 && this.phase === 'pitch') && (this.swing += dt) > WHOLE && this.phase !== 'flight') this.swing = -1;
+    if (this.phase === 'ready') {
+      if (go) this.press(0, raw);
+      if (this.t > this.wait) { this.phase = 'windup'; this.t = 0; this.team.wind(); }
+    } else if (this.phase === 'windup') {
+      if (go) this.press(0, raw);
+      if (this.t >= WINDUP) { this.phase = 'pitch'; this.t -= WINDUP; this.trail.clear(); audio.hiss(900, 0.8, 0.05, 0.16, 0, 0.03, 'bandpass', 1700); }
+    }
+    if (this.phase === 'pitch') this.pitching(go, raw); else if (this.phase === 'flight') this.flying(go, dt); else if (this.phase === 'over') { if (go && this.t > 0.8) { this.deal(false); } }
+    this.stay();
+    this.draw();
+    this.act.keys = this.phase === 'over' ? [AGAIN, LEAVE, VIEW] : g.hud.touch ? [SWINGS, LEAVE, VIEW] : [SWINGS, AIMS, LEAVE, VIEW];
+    this.act.note = this.note();
+  }
+  private note() {
+    const s = this.score, n = s.marks.length, long = s.longest ? `, longest ${s.longest} ft` : '', hits = `${s.hits} ${s.hits === 1 ? 'hit' : 'hits'}`;
+    return this.phase === 'over' ? `${hits}, ${s.homers} out of the park${long}` : `Pitch ${min(PITCHES, n + 1)} of ${PITCHES}, ${hits}${long}`;
+  }
+  /** The player stands in the box, whatever keys are held. */
+  private stay() { const P = this.g.player, [x, z] = fromHome(BOX.f, BOX.r); P.x = x; P.z = z; P.y = fieldY(x, z); P.vx = P.vy = P.vz = 0; P.grounded = true; P.eyeY = P.y + EYE; P.yaw = YAW_OUT; P.pitch = 0; }
+
+  /** Direction keys, stick or mouse move the aim a little. */
+  private aiming(dt: number) {
+    const { input: I, player: P, hud } = this.g, [f, r] = I.move(), side = clamp(r + (I.held('ArrowRight') ? 1 : 0) - (I.held('ArrowLeft') ? 1 : 0), -1, 1), want = hypot(f, side) > 0.12;
+    this.push = want ? min(1, this.push + dt * 2.2) : 0;
+    const k = (0.35 + 0.65 * this.push) * dt, up0 = this.aim.up, side0 = this.aim.side, mx = this.since < 0.4 || hud.touch ? 0 : -(P.yaw - YAW_OUT), my = this.since < 0.4 || hud.touch ? 0 : P.pitch;
+    this.aim.up = clamp(this.aim.up + f * 34 * D * k + my * 0.5, LOFT.low, LOFT.high);
+    this.aim.side = clamp(this.aim.side + side * 20 * D * k + mx * 0.3, -LOFT.side, LOFT.side);
+    this.moved += dt;
+    if (this.phase === 'flight' || this.phase === 'over') return;
+    if (abs(this.aim.up - up0) + abs(this.aim.side - side0) > 0.02 * D) { this.moved = 0; const [x, y, z] = this.reach(1); this.words.say(2, nameOf(this.aim.up), x, y + 0.25, z, 0.9); }
+  }
+  /** A point on the line of the aim, `k` from 0 at the plate to 1 at its end. */
+  private reach(k: number): [number, number, number] {
+    const l = 1.1 + k * 7.6, a = this.aim, side = -25 * D * 0.5 + a.side, h = l * cos(a.up), [x, z] = fromHome(MEET + h * cos(side), h * sin(side));
+    return [x, fieldY(x, z) + 0.95 + l * sin(a.up) - 0.012 * l * l * cos(a.up), z];
+  }
+
+  /** The button. `t` is the time in the pitch, `dt` the length of this picture. */
+  private press(t: number, dt: number) {
+    const ago = clamp((performance.now() - this.pressed.t) / 1000, 0, dt);
+    if (this.phase !== 'pitch') { if (this.swing < 0 || this.swing > 0.36) { this.swing = 0; this.due = -1; this.whoosh(0.7); } return; }
+    if (this.due !== -1 || (this.swing >= 0 && this.swing < 0.3)) return; // one swing for each
+    const p = this.pitches[this.score.marks.length], at = t - ago;
+    this.late = at - (this.g.hud.touch ? 0.045 : 0.02) + SWING - p.time;
+    const c = this.g.stage.conditions.wind, w = tamed([c[0], c[1]]), into = max(0, -(w[0] * sin(AIM) - w[1] * cos(AIM)));
+    // Wind in the face is made good in part, so that a home run stays possible, and so is a long wait for one.
+    this.hit = contact(this.late, this.aim, p, 0.005 * into + min(0.05, 0.004 * this.waited), this.rnd);
+    this.waited++;
+    this.whoosh(1);
+    this.swing = 0;
+    // The bat meets the ball at the plate: it waits for an early one, and hurries for a late one.
+    this.due = this.hit ? max(p.time, at + 0.05) : -2;
+    this.start_ = at;
+  }
+  private start_ = 0;
+  private whoosh(n: number) { audio.hiss(500, 0.7, 0.10 * n, 0.15, 0.03, 0.05, 'bandpass', 1500); }
+
+  private pitching(go: boolean, raw: number) {
+    const p = this.pitches[this.score.marks.length];
+    if (go) this.press(this.t, raw);
+    if (this.due > 0) {
+      this.swing = SWING * clamp((this.t - this.start_) / max(0.02, this.due - this.start_));
+      if (this.t >= this.due) { this.meet(p); return; }
+    }
+    if (this.t < p.time + 0.55) return;
+    // It has gone by.
+    const swung = this.due === -2;
+    if (swung) this.words.say(0, this.late < 0 ? 'Too early' : 'Too late', ...this.plate(1.5), 1.1);
+    audio.hiss(260, 0.8, 0.10, 0.09); // the pad behind the plate
+    this.count(swung ? 'miss' : 'take');
+  }
+  private plate(up: number): [number, number, number] { const [x, z] = fromHome(MEET, 0.35); return [x, fieldY(x, z) + up, z]; }
+
+  /** Bat on ball. */
+  private meet(p: Pitch) {
+    const { g } = this, h = this.hit!, e = abs(this.late), way: [number, number, number] = [0, 0, 0];
+    along(p, this.t, way);
+    const b = (this.ball = off(h, p)), [x, z] = fromHome(max(-0.6, way[0]), way[2]);
+    b.x = x; b.z = z; b.y = fieldY(x, z) + max(0.3, way[1]);
+    this.swing = SWING; this.phase = 'flight'; this.t = 0; this.acc = 0; this.end = 0; this.touched = false; this.where = ''; this.feet = 0;
+    this.park.reset(); this.park.wind = tamed(g.stage.conditions.wind);
+    this.fore = this.forecast(b);
+    this.sweet = e < 0.017 && h.up > -5 * D && h.up < 45 * D;
+    if (this.sweet) this.slow = 0.10;
+    this.trail.clear(); this.trail.color.setRGB(1, 1, 1);
+    // A clean hit cracks, a bad one only clacks.
+    const solid = clamp((h.v / MPH - 50) / 45);
+    audio.play('crack', 0.45 + 0.55 * solid); if (this.sweet) { audio.tone(150, 0.30, 0.16, 'sine', 0, 0.001, 70); audio.hiss(3200, 0.9, 0.25, 0.05, 0, 0.001); }
+    g.fx.burst(b.x, b.y, b.z, this.sweet ? 9 : 4, 2.2, { size: 0.05, life: 0.35, color: 0xf3ead6, alpha: 0.8, fall: 5 });
+    this.words.say(0, e < 0.017 ? 'Right on it' : `${e > 0.075 ? 'Way too' : e > 0.045 ? 'Too' : 'A little'} ${this.late < 0 ? 'early' : 'late'}`, ...this.plate(1.7), 0.95);
+    this.team.chase(this.fore);
+    if (this.fore.homer || (this.fore.long && this.fore.far > 100)) audio.play('cheer', 0.12 * min(1, this.crowd.fans.length / 15)); // they see it coming
+  }
+
+  /** Follow a copy of the ball over the field at once, for the camera and the fielders. */
+  private forecast(b: Ball): Forecast {
+    const q = { ...b }, p = new Park(null), pts: number[] = [];
+    let down = -1, t = 0;
+    p.wind = this.park.wind;
+    const c = carry(b, fieldY(HOME.x, HOME.z), p.wind), f: Forecast = { pts, down, over: false, homer: false, foul: false, far: hypot(c.x - HOME.x, c.z - HOME.z), x: c.x, z: c.z, t: c.t, long: false };
+    for (let i = 0; i < 9 / STEP && q.state !== 'rest' && !p.gone; i++) {
+      if (t <= 0) { pts.push(q.x, q.y, q.z); t = EVERY; }
+      step(q, p); t -= STEP;
+      if (down < 0 && q.hits > 0) { down = pts.length / 3; f.x = q.x; f.z = q.z; f.t = q.t - b.t; }
+    }
+    pts.push(q.x, q.y, q.z);
+    f.down = down; f.over = p.gone; f.homer = p.homer; f.foul = p.ruling === 'foul';
+    f.long = !f.foul && (f.homer || (f.t > 2 && f.far > 62));
+    return f;
+  }
+
+  private flying(go: boolean, dt: number) {
+    if (this.end) { this.move(dt); if ((this.end -= dt) <= 0) this.count(this.result()); return; }
+    // A second press skips the rest.
+    if (go && this.t > 0.7) { for (let i = 0; i < 110 && !this.end; i++) { this.t += 0.1; this.team.update(0.1, this.ball); this.move(0.1); this.judge(); } this.end = 0.35; return; }
+    this.move(dt); this.judge();
+  }
+  /** Let the ball go on for a while, until somebody has it. */
+  private move(dt: number) {
+    const b = this.ball!, P = this.park, gap = this.fore!.long ? 1.1 : 0.45;
+    if (this.held) return;
+    this.acc += dt;
+    while (this.acc >= STEP && b.state !== 'rest') { this.acc -= STEP; step(b, P); if (b.state === 'fly') this.trail.add(b.x, b.y, b.z, gap); }
+    if (P.homer && b.hits && !this.touched) { this.touched = true; this.landed = this.t; }
+    if (P.gone || P.homer || this.t < 0.4) return;
+    const q = this.team.reach(b.x, b.y, b.z);
+    if (!q) return;
+    this.held = true; P.ruling = 'fair';
+    if (!this.touched) { this.feet = this.now; audio.hiss(520, 0.9, 0.5 * audio.near(b.x, b.z, 260), 0.05, 0, 0.001); }
+    b.x = q.x; b.z = q.z; b.y = q.y + 1.35; b.vx = b.vy = b.vz = 0;
+  }
+  private landed = 0;
+  /** Feet from the plate to the ball. */
+  private get now() { const b = this.ball!; return Math.round(hypot(b.x - HOME.x, b.z - HOME.z) * FEET); }
+  /** Is it clear what has come of it? Then give it a moment on the screen. */
+  private judge() {
+    const P = this.park, b = this.ball!, f = this.fore!, rest = b.state === 'rest', since = this.t - this.landed;
+    if (P.homer) {
+      if (!this.feet && (this.touched || rest)) { this.feet = max(Math.round(f.far * FEET), this.where ? 0 : Math.round(fence(0).d)); this.words.say(1, `${this.feet} ft`, b.x, b.y + 1.5, b.z, 2.6, true); }
+      if (rest || (this.touched && (since > 0.6 || P.street)) || this.t > 8) this.homer();
+      return;
+    }
+    if (P.ruling === 'foul') { this.words.say(1, 'Foul', b.x, b.y + 1.2, b.z, 1); this.end = this.t < 1 ? 0.95 : 0.6; return; }
+    const caught = this.held && !this.touched;
+    // A ball on the ground is worth watching until it is through the infield, or not.
+    if (!this.held && !rest && !(this.touched && since > 0.35 && (this.feet > 0 || (this.now > 165 && this.t > 1.3))) && this.t < 8) return;
+    this.end = caught ? 1 : 0.95;
+    const ft = this.feet || this.now;
+    this.words.say(1, caught ? `Caught, ${ft} ft` : this.where === 'ivy' ? `Off the ivy, ${ft} ft` : `${ft} ft`, b.x, max(b.y, fieldY(b.x, b.z)) + 1.6, b.z, this.end + 0.2);
+    if (caught) { if (ft > 330) audio.play('aww', 0.5 * this.loud); } else if (this.result() === 'hit') this.crowd.react('clap', 1.8, ft > 300 ? 0.8 : 0.35);
+  }
+  /** How loud the people in the seats are together. */
+  private get loud() { return min(1, this.crowd.fans.length / 14); }
+  private homer() {
+    const { g } = this, b = this.ball!, P = this.park, S = g.store.data, k = P.street ? (b.x > -372 ? 'onto Sheffield Avenue' : 'onto Waveland Avenue') : this.where || 'into the bleachers';
+    this.end = 1.35; this.waited = 0;
+    this.crowd.react('cheer', 5); audio.play('cheer', 0.9 * this.loud);
+    this.boards.homer(this.feet, k);
+    g.hud.announce('Home run', `${this.feet} ft, ${k}`, '', true);
+    if (P.street && !S.counts.waveland) { S.counts.waveland = 1; g.store.touch(); g.progress.gain(100, `Hit one ${k}`); }
+    g.quests.complete('homerun');
+  }
+  private result(): Mark {
+    const P = this.park;
+    if (P.homer) return 'homer';
+    if (P.ruling === 'foul') return 'foul';
+    if (this.held && !this.touched) return 'out';
+    // Whatever gets out of the infield counts.
+    return max(this.feet, this.now) > 150 ? 'hit' : 'out';
+  }
+
+  /** What the park has to say about the ball. */
+  private heard(e: Event, b: Ball) {
+    const near = audio.near(b.x, b.z, 330), d = Math.round(hypot(b.x - HOME.x, b.z - HOME.z) * FEET);
+    if ((e === 'fair' || e === 'foul') && !this.touched) { this.touched = true; this.landed = this.t; }
+    if (e === 'fair') { if (b.state !== 'roll') audio.hiss(230, 0.8, 0.5 * near, 0.07); if (!this.feet && this.hit && this.hit.up > 5 * D && !this.where) this.feet = d; }
+    if (e === 'ivy') { this.touched = true; this.landed = this.t; this.where ||= 'ivy'; if (!this.feet) this.feet = d; audio.hiss(1900, 0.6, 0.45 * near, 0.2, 0, 0.01); }
+    if (e === 'basket') { this.where = 'into the basket. That counts here'; audio.tone(620, 0.12 * near, 0.5, 'triangle', 0, 0.002); audio.hiss(3000, 0.8, 0.3 * near, 0.18); this.touched = true; this.landed = this.t; }
+    if (e === 'pole') { this.where = 'off the foul pole'; for (const f of [517, 1240, 1930]) audio.tone(f, 0.22 * near + 0.03, 1.4, 'triangle', 0, 0.001); this.touched = true; this.landed = this.t; }
+    if (e === 'thud' && !this.park.homer) audio.hiss(180, 0.8, 0.4 * near, 0.09);
+    if (e === 'thud' && this.park.homer) audio.hiss(300, 0.8, 0.5 * near, 0.12);
+    if (e === 'street' && this.park.homer && this.rnd() < 0.3) for (let i = 0; i < 3; i++) audio.tone(440, 0.018, 0.22, 'square', 1.6 + i * 0.5, 0.01, 520); // somebody's car alarm
+  }
+
+  /** Write a pitch into the score and go on. */
+  private count(m: Mark) {
+    const s = this.score, { g } = this;
+    s.marks.push(m);
+    if (m === 'homer') s.homers++;
+    if (m === 'homer' || m === 'hit') s.hits++;
+    if ((m === 'homer' || m === 'hit' || m === 'out') && this.feet > s.longest) s.longest = this.feet;
+    this.boards.round(s, m);
+    if (s.marks.length < PITCHES) { this.next(); if (s.marks.length === 1) this.tell(); if (this.said < 2 && s.marks.length === 3 && s.hits === 0) { this.said = 2; g.hud.say('The ring closes a moment before the ball is there', 3.5); } return; }
+    this.next(); this.phase = 'over'; this.t = 0; this.rounds++;
+    this.book();
+    const h = s.homers ? `${s.homers} home ${s.homers === 1 ? 'run' : 'runs'}` : `${s.hits} ${s.hits === 1 ? 'hit' : 'hits'}`;
+    g.hud.say(s.longest ? `${h}, longest ${thousand(s.longest)} ft` : 'Ten pitches, no damage done', 4.5);
+  }
+
+  /** One line about the wind, once in a visit. */
+  private tell() {
+    if (this.told || !this.score.marks.length) return;
+    this.told = true;
+    const [x, z] = this.g.stage.conditions.wind, v = hypot(x, z) / MPH, out = (x * sin(AIM) - z * cos(AIM)) / MPH, across = (x * cos(AIM) + z * sin(AIM)) / MPH, n = Math.round(v);
+    this.g.hud.say(v < 3 ? 'No wind today. Nobody to blame.' : abs(out) > abs(across) * 0.7 ? (out > 0 ? `The wind blows out at ${n} mph. Get it up in the air.` : `The wind blows in at ${n} mph. Hit it hard, or low.`) : `The wind blows across to ${across > 0 ? 'right' : 'left'} field at ${n} mph`, 5);
+  }
+
+  // ---------------------------------------------------------------- picture --
+  /** The ball in play, for whoever watches it. */
+  get live() { return this.on && this.phase === 'flight' && !this.held ? this.ball : null; }
+  /** Ball, trail, ring and dots for this moment. */
+  private draw() {
+    const { g, signs: S, trail, white } = this, cam = g.stage.camera, C = cam.position, n = this.score.marks.length, p = this.pitches[min(n, this.pitches.length - 1)], px = (2 * Math.tan((cam.fov * D) / 2)) / innerHeight;
+    S.clear();
+    let shown = false;
+    if (this.phase === 'pitch') {
+      const w = this.way; along(p, this.t, w);
+      const [x, z] = fromHome(w[0], w[2]), g0 = fieldY(x, z), y = g0 + max(0.05, w[1]), [r, q, b] = TINT[p.kind], left = p.time - SWING - this.t;
+      if (w[0] > -11) {
+        shown = true; this.place(x, y, z, 4.4 * px, C);
+        trail.color.setRGB(r, q, b); trail.add(x, y, z, 0.25);
+        S.put(SHADE, x, g0 + 0.03, z, 0.16, 0.5);
+      }
+      // The ring closes on the place where bat and ball meet, just when it is time to swing.
+      if (this.due < 0 && this.due !== -2 && left > -0.07) {
+        const k = max(0, left) / (p.time - SWING), a = soft(0, 0.16, this.t) * (left < 0 ? 1 + left / 0.07 : 1);
+        if (this.first) S.put(RING, x, y, z, 0.07 + 0.9 * k, a, r, q, b); else { const [X, Z] = fromHome(MEET, p.r); S.put(RING, X, fieldY(X, Z) + p.y, Z, 0.105 + 0.62 * k, a, r, q, b); }
+      }
+    } else if (this.phase === 'flight' && this.ball) {
+      const b = this.ball, f = this.fore!;
+      shown = !this.held || this.t < 0.2;
+      if (shown) this.place(b.x, b.y, b.z, 3.3 * px, C);
+      const up = this.park.gone ? 99 : b.y - diamondY(b.x, b.z);
+      if (up < 40) S.put(SHADE, b.x, diamondY(b.x, b.z) + 0.05, b.z, 0.2 + up * 0.03, 0.5 / (1 + up * 0.05));
+      if (f.long && !f.over && !this.touched && !this.held && this.t > 0.6) S.put(SPOT, f.x, fieldY(f.x, f.z) + 0.05, f.z, 1.3, 0.55 * soft(0.6, 1.1, this.t));
+    }
+    white.visible = shown;
+    trail.draw(C, 5 * px, this.phase === 'pitch' ? 0.03 : 0.05, this.phase === 'pitch' ? 0.55 : this.phase === 'flight' ? 0.75 * (this.end ? clamp(this.end * 2) : 1) : 0);
+    // The aim: clear while it moves, faint while he waits, all but gone when the ball is on its way.
+    if (this.phase === 'ready' || this.phase === 'windup' || this.phase === 'pitch') {
+      const a = max(this.phase === 'pitch' ? 0 : n < 2 && !this.rounds ? 0.7 : 0.3, 0.85 * (1 - soft(0.7, 1.4, this.moved))) * soft(0.5, 1, this.since);
+      for (let i = 0; i < DOTS; i++) { const [x, y, z] = this.reach(i / (DOTS - 1)); S.put(i, x, y, z, 0.034 * (1 + 0.5 * (i / DOTS)), a * (1 - 0.45 * (i / DOTS))); }
+    }
+  }
+  private way: [number, number, number] = [0, 0, 0];
+  /** Far away it is drawn larger than it is, or nobody would see it. */
+  private place(x: number, y: number, z: number, px: number, C: THREE.Vector3) { const w = this.white; w.position.set(x, y, z); w.scale.setScalar(max(0.04, hypot(x - C.x, y - C.y, z - C.z) * px)); w.rotation.set(this.clock * 21, 0, this.clock * 9); (w.userData.snow !== snowy()) && this.tint(); }
+  private tint() { const s = snowy(); this.white.userData.snow = s; const c = this.white.geometry.getAttribute('pcol') as THREE.BufferAttribute; for (let i = 0; i < c.count; i++) if (c.getW(i) > 0.02) c.setXYZ(i, 1, s ? 0.42 : 1, s ? 0.1 : 1); c.needsUpdate = true; }
+
+  private pose(_dt: number) {
+    const { g } = this, P = g.player, A = g.avatar, p = this.pitches[min(this.score.marks.length, this.pitches.length - 1)];
+    if (this.phase === 'pitch' || this.phase === 'flight') this.meets = p?.y ?? 0.85;
+    const watch = this.phase === 'flight' && this.fore!.long, turn = this.due > 0 || this.phase === 'flight' ? clamp(-this.late * 5, -0.5, 0.5) : 0;
+    const q = batter(this.swing, this.meets, turn, this.clock, watch), k = soft(0, 0.5, this.since);
+    A.root.visible = true;
+    A.root.position.set(P.x, P.y, P.z); A.root.rotation.set(0, YAW_OUT, 0); // facing the plate, the left shoulder to the pitcher
+    A.snap(between(this.from, q.pose, k));
+    const w = q.way, B = this.bat;
+    B.position.set(q.knob[0], q.knob[1], q.knob[2]); B.quaternion.setFromUnitVectors(UP, aimed.set(w[0], w[1], w[2]).normalize());
+    B.visible = k > 0.3;
+  }
+
+  // ----------------------------------------------------------------- camera --
+  private view(dt: number, cam: THREE.PerspectiveCamera) {
+    const { g } = this, st = g.stage, tall = cam.aspect < 0.9, b = this.ball, f = this.fore, base = (cam.fov * g.settings.fov) / (g.settings.fov + st.zoom), y0 = fieldY(HOME.x, HOME.z);
+    const spot = (q: THREE.Vector3, F: number, r: number, up: number) => { const [x, z] = fromHome(F, r); q.set(x, y0 + up, z); };
+    let rate = 7, look = 11, fov = tall ? (2 * atan2(0.27, cam.aspect)) / D : 41 * min(1.2, max(1, 1.6 / cam.aspect));
+    if (this.first) {
+      spot(to, BOX.f + 0.12, BOX.r + 0.1, 1.53); fov = tall ? 62 : 48; rate = 16;
+      if (this.phase === 'flight' && b) { target.set(b.x, b.y, b.z); const d = target.distanceTo(to); fov = max(tall ? 26 : 17, fov * min(1, 34 / max(1, d))); look = 14; } else spot(target, 18, 0.1, 1.35);
+    } else {
+      if (tall) spot(to, -6.3, 0.42, 2.3); else spot(to, -4.6, 0.72, 1.98);
+      if (tall) spot(target, 13, -0.2, 1.35); else spot(target, 14, -0.45, 1.25);
+      if (this.phase === 'flight' && b && f && this.t > 0.22) {
+        const d = hypot(b.x - HOME.x, b.z - HOME.z), up = b.y - y0;
+        if (f.long) {
+          // Up and after it, some way behind and above, never into the bleachers.
+          const [F, r] = toHome(b.x, b.z), a = atan2(r, max(1, F)), most = fence(clamp(a, -44 * D, 44 * D)).d - (f.homer ? 13 : 9), go = min(most, max(0, d - (f.homer ? 25 : 21))), k = soft(0.22, 1.35, this.t), over = f.homer ? soft(0.55, 1, d / (most + 13)) : 0;
+          spot(chase, go * cos(a) - 4.6 * (1 - k), go * sin(a), 3.2 + 0.36 * up * (1 - over * 0.4) + over * (this.park.street || f.far > 122 ? 21 : 15.5));
+          to.lerp(chase, k);
+          rate = 2.6 + 2.5 * k; look = 9; fov = (tall ? 74 : 54) - (tall ? 10 : 8) * over;
+          target.set(b.x, b.y - 0.8, b.z);
+        } else {
+          to.y += 1.1 * soft(0.2, 1, this.t); rate = 4;
+          target.set(b.x, max(y0 + 0.4, b.y), b.z); look = 10;
+          fov = max(tall ? 24 : 15, fov * min(1, 26 / max(1, d * 0.8)));
+        }
+      }
+    }
+    if (this.cut) { this.eye.copy(to); this.at.copy(target); this.fov = fov; this.cut = false; } else {
+      this.eye.lerp(to, lag(rate, dt)); this.at.lerp(target, lag(look, dt)); this.fov += (fov - this.fov) * lag(5, dt);
+    }
+    cam.position.copy(this.eye);
+    // The ground may rise under a camera that swings low.
+    cam.position.y = max(cam.position.y, fieldY(cam.position.x, cam.position.z) + 0.4);
+    if (this.slow > 0) { const q = this.slow * 0.16; cam.position.x += (this.rnd() - 0.5) * q; cam.position.y += (this.rnd() - 0.5) * q; }
+    cam.lookAt(this.at);
+    st.zoom = (g.settings.fov * this.fov) / base - g.settings.fov;
+    st.lens();
+    return true;
+  }
+}
+const to = new THREE.Vector3(), target = new THREE.Vector3(), chase = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), aimed = new THREE.Vector3();
