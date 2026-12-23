@@ -1,0 +1,220 @@
+import type { Game } from '../../game/game';
+import { U } from '../../render/materials';
+import { P } from '../../world/build/props';
+import { C, isWater } from '../../world/classes';
+import { inRing, topAt, type Prism } from '../../world/collision';
+import type { Chunk } from '../../world/world';
+import type { StreetLife } from '../street/life';
+import { PENS } from '../zoo/pens';
+
+export interface Spot { x: number; y: number; z: number; /** Way to face, where it matters. */ yaw?: number }
+export interface Tree extends Spot { /** Radius of the crown and height. */ r: number; h: number }
+/** Something small that stands on the ground and that the player walks through, but no bird should. */
+interface Thing { x: number; z: number; r: number }
+
+const CELL = 16, N = 16;
+/** Everything in a chunk that has to be found by place: trees and street furniture, by squares of 16 m. */
+interface Sorted { trees: Tree[][]; things: Thing[][] }
+
+/** Enclosures of the zoo: they have animals of their own. */
+const ZOO = Object.values(PENS).map((p) => { const ring = new Float32Array(p.ring.flat()), X = p.ring.map((q) => q[0]), Z = p.ring.map((q) => q[1]); return { ring, box: [Math.min(...X) - 1, Math.max(...X) + 1, Math.min(...Z) - 1, Math.max(...Z) + 1] }; });
+/** The ballpark has a game on, and no gate a goose could use. */
+const PARK = { x: -462, z: -3128, r: 125 };
+
+export const SOFT = new Set<number>([C.LAWN, C.GRASS, C.MEADOW, C.PITCH, C.FLOWERS]), HARD = new Set<number>([C.SIDEWALK, C.PLAZA, C.PATH, C.PAVED, C.ALLEY]);
+
+/** What animals want to know about the city: where there is room, water, a tree to climb, open sky. */
+export class Land {
+  private sorted = new WeakMap<Chunk, Sorted>();
+  /** The street module hangs itself on the game. Without it there is no traffic and nobody on the sidewalks. */
+  constructor(readonly g: Game & { street?: StreetLife }) {}
+
+  private sort(c: Chunk): Sorted {
+    let s = this.sorted.get(c);
+    if (s) return s;
+    this.sorted.set(c, (s = { trees: Array.from({ length: N * N }, () => []), things: Array.from({ length: N * N }, () => []) }));
+    const T = c.trees, size = N * CELL, q = size / 65535, at = (x: number, z: number) => Math.min(N - 1, Math.max(0, Math.floor((z - c.z0) / CELL))) * N + Math.min(N - 1, Math.max(0, Math.floor((x - c.x0) / CELL)));
+    for (let o = 0; o < T.length; o += 16) { const x = T[o + 12] + c.x0, z = T[o + 14] + c.z0; s.trees[at(x, z)].push({ x, y: T[o + 13], z, r: Math.hypot(T[o], T[o + 2]), h: T[o + 5] }); }
+    const { px, py, pt, pv } = c.raw;
+    if (px) for (let i = 0; i < px.length; i++) {
+      const r = pt[i] === P.BENCH ? 0.95 : pt[i] === P.DIVVY ? 0.45 * Math.max(6, Math.min(16, pv[i])) + 0.6 : pt[i] === P.BUS ? (pv[i] ? 4.2 : 0.15) : pt[i] === P.BIKERACK ? 0.5 : pt[i] === P.COLUMN || pt[i] === P.PIER ? 0.6 : 0.4, x = c.x0 + px[i] * q, z = c.z0 + py[i] * q;
+      s.things[at(x, z)].push({ x, z, r });
+    }
+    return s;
+  }
+  private around<K extends keyof Sorted>(what: K, x: number, z: number, r: number, f: (t: Sorted[K][number][number]) => void) {
+    for (let i = Math.floor((x - r) / CELL); i <= Math.floor((x + r) / CELL); i++) for (let j = Math.floor((z - r) / CELL); j <= Math.floor((z + r) / CELL); j++) {
+      const cx = (i + 0.5) * CELL, cz = (j + 0.5) * CELL, c = this.g.world.chunkAt(cx, cz);
+      if (!c) continue;
+      for (const t of this.sort(c)[what][Math.floor((cz - c.z0) / CELL) * N + Math.floor((cx - c.x0) / CELL)]) f(t as Sorted[K][number][number]);
+    }
+  }
+  /** Trees within r metres. */
+  trees(x: number, z: number, r: number): Tree[] { const out: Tree[] = []; this.around('trees', x, z, r, (t) => { if ((t.x - x) ** 2 + (t.z - z) ** 2 < r * r) out.push(t as Tree); }); return out; }
+
+  cls(x: number, z: number) { return this.g.world.classAt(x, z); }
+  /** Height to stand at near `y`: a deck or a floor counts if it is no more than a hop away. */
+  ground(x: number, z: number, y?: number) { const W = this.g.world, s = W.surface(x, z); return y === undefined ? s.y : Math.max(s.y, W.floor(x, z, y + 0.3).y); }
+  /** Not inside an enclosure, the ballpark, or a building somebody made by hand. */
+  wild(x: number, z: number) {
+    if (Math.hypot(x - PARK.x, z - PARK.z) < PARK.r) return false;
+    if (x > 1190 && x < 1520 && z > -470 && z < 385) for (const p of ZOO) if (x > p.box[0] && x < p.box[1] && z > p.box[2] && z < p.box[3] && inRing(p.ring, x, z)) return false;
+    return true;
+  }
+  /** Room for something of radius r on the ground, on one of the wanted surfaces. */
+  free(x: number, z: number, r: number, on: Set<number> | null = null): boolean {
+    const { g } = this, W = g.world, k = W.classAt(x, z);
+    if (on ? !on.has(k) : k === C.BUILDING || k === C.NONE || isWater(k)) return false;
+    if (!W.inPlay(x, z) || !this.wild(x, z)) return false;
+    const y = W.surface(x, z).y, p = W.collision.resolve(x, z, y, y + 0.7, r, 0.05);
+    if (p.hx || p.hz || W.slab(x, z, y + 0.05, y + 0.9) || g.rooms.at(x, y + 0.5, z)) return false;
+    let ok = true;
+    this.around('things', x, z, 7 + r, (t) => { if ((t.x - x) ** 2 + (t.z - z) ** 2 < (t.r + r) ** 2) ok = false; });
+    if (ok) for (const l of g.locals.list) if (Math.abs(l.x - x) < 0.6 + r && Math.abs(l.z - z) < 0.6 + r) return false;
+    return ok;
+  }
+  /** Can one walk straight from a to b? */
+  clear(ax: number, az: number, bx: number, bz: number, r: number, on: Set<number> | null = null) { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.4); for (let i = 1; i <= n; i++) if (!this.free(ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n, r, on)) return false; return true; }
+
+  /** Up to n places close together where small animals can stand, no two nearer than `gap`. */
+  patch(x: number, z: number, reach: number, n: number, gap: number, on: Set<number>, rnd: () => number): Spot[] {
+    const out: Spot[] = [], y0 = this.ground(x, z);
+    for (let i = 0; i < n * 5 && out.length < n; i++) {
+      const a = rnd() * Math.PI * 2, d = reach * Math.sqrt(rnd()), px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d;
+      if (out.some((s) => (s.x - px) ** 2 + (s.z - pz) ** 2 < gap * gap) || !this.free(px, pz, 0.16, on)) continue;
+      const y = this.ground(px, pz);
+      if (Math.abs(y - y0) < 0.12 * reach + 0.25) out.push({ x: px, y, z: pz });
+    }
+    return out;
+  }
+
+  /** The same on the water. */
+  pool(x: number, z: number, reach: number, n: number, gap: number, rnd: () => number): Spot[] {
+    const out: Spot[] = [];
+    for (let i = 0; i < n * 5 && out.length < n; i++) { const a = rnd() * Math.PI * 2, d = reach * Math.sqrt(rnd()), px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (!out.some((s) => (s.x - px) ** 2 + (s.z - pz) ** 2 < gap * gap) && this.wet(px, pz, 0.9)) out.push({ x: px, y: this.g.world.surface(px, pz).y, z: pz }); }
+    return out;
+  }
+
+  /** Open water of some depth all around? */
+  wet(x: number, z: number, r: number) {
+    const W = this.g.world;
+    for (let i = 0; i < 7; i++) { const a = i * 1.0472, d = i < 6 ? r : 0, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (!isWater(W.classAt(px, pz)) || W.slab(px, pz, W.surface(px, pz).y - 0.3, W.surface(px, pz).y + 1)) return false; }
+    if (!W.inPlay(x, z) || !this.wild(x, z)) return false;
+    const y = W.surface(x, z).y, p = W.collision.resolve(x, z, y - 0.2, y + 0.5, Math.min(r, 0.5), 0);
+    return !p.hx && !p.hz;
+  }
+  swim(ax: number, az: number, bx: number, bz: number, r: number) { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.9); for (let i = 1; i <= n; i++) if (!this.wet(ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n, r)) return false; return true; }
+
+  /** Is there air to fly through, clear of walls, decks and treetops? */
+  sky(x: number, y: number, z: number, r = 0.7) {
+    const W = this.g.world, s = W.surface(x, z);
+    if (y < s.y + 0.25) return false;
+    for (const p of W.collision.near(x, z, r, near)) if (p.z0 < y + r && p.minX - r < x && p.maxX + r > x && p.minZ - r < z && p.maxZ + r > z && topAt(p, x, z) > y - r && touches(p, x, z, r)) return false;
+    if (W.slab(x, z, y - r, y + r)) return false;
+    let ok = true;
+    if (y < s.y + 32) this.around('trees', x, z, 8, (t) => { const q = t as Tree, d = (y - q.y) / q.h; if (d > 0.27 && d < 1.03 && (q.x - x) ** 2 + (q.z - z) ** 2 < (q.r * 0.86 + r * 0.5) ** 2) ok = false; });
+    return ok;
+  }
+
+  /** Does the sun get here, past buildings and tracks? */
+  sunny(x: number, y: number, z: number) {
+    const L = U.uSunDir.value, W = this.g.world;
+    if (L.y < 0.08) return false;
+    for (let d = 1.5; d < 70; d += d < 12 ? 2 : 5) { const px = x + L.x * d, py = y + 0.3 + L.y * d, pz = z + L.z * d; if (W.collision.blocked(px, pz, py, py + 0.2) || W.slab(px, pz, py - 0.2, py + 0.2)) return false; }
+    return true;
+  }
+
+  /** Nobody would see something appear or vanish here: behind the player's back, behind a wall, or too far off for its size. */
+  unseen(x: number, y: number, z: number, size: number) {
+    const cam = this.g.stage.camera, p = cam.position, dx = x - p.x, dy = y - p.y, dz = z - p.z, d = Math.hypot(dx, dy, dz);
+    if (d > size * 260) return true;
+    const fx = -Math.sin(cam.rotation.y), fz = -Math.cos(cam.rotation.y), flat = Math.hypot(dx, dz) || 1, wide = Math.atan(Math.tan((cam.fov * Math.PI) / 360) * cam.aspect) + 0.25;
+    if (flat > 4 && Math.abs(cam.rotation.x) < 0.9 && (dx * fx + dz * fz) / flat < Math.cos(Math.min(2.4, wide))) return true;
+    return !this.sees(p.x, p.y, p.z, x, y, z);
+  }
+  /** Is there a line of sight between two points, past buildings? */
+  sees(ax: number, ay: number, az: number, bx: number, by: number, bz: number) { const K = this.g.world.collision, d = Math.hypot(bx - ax, bz - az), n = Math.ceil(d / 1.6); for (let i = 1; i < n; i++) { const f = i / n, y = ay + (by - ay) * f; if (K.blocked(ax + (bx - ax) * f, az + (bz - az) * f, y - 0.05, y + 0.05)) return false; } return true; }
+
+  /** Heads of street lamps within r metres, where a bird can sit. */
+  lamps(x: number, z: number, r: number): Spot[] {
+    const out: Spot[] = [], W = this.g.world, S = W.man.chunk;
+    for (let i = Math.floor((x - r - W.man.x0) / S); i <= Math.floor((x + r - W.man.x0) / S); i++) for (let j = Math.floor((z - r - W.man.z0) / S); j <= Math.floor((z + r - W.man.z0) / S); j++) {
+      const c = W.chunkAt(W.man.x0 + (i + 0.5) * S, W.man.z0 + (j + 0.5) * S), R = c?.raw;
+      if (!c || !R!.px) continue;
+      for (let k = 0; k < R!.px.length; k++) {
+        if (R!.pt[k] !== P.LAMP) continue;
+        const u = (R!.px[k] * S) / 65535, v = (R!.py[k] * S) / 65535, a = (R!.pa[k] / 256) * Math.PI * 2, tall = R!.pv[k], arm = (tall ? 2.4 : 1.6) + 0.12, px = c.x0 + u + Math.cos(a) * arm, pz = c.z0 + v - Math.sin(a) * arm;
+        if ((px - x) ** 2 + (pz - z) ** 2 < r * r) out.push({ x: px, y: c.H.at(u, v) + 0.12 + (tall ? 9.2 : 7.4) + 0.065, z: pz, yaw: a - Math.PI / 2 });
+      }
+    }
+    return out;
+  }
+
+  /** Edges of flat roofs that look down on a point: places in a row, `gap` apart, facing out. */
+  ledge(x: number, z: number, r: number, n: number, gap: number, rnd: () => number): Spot[] {
+    const W = this.g.world, y0 = W.surface(x, z).y, best: { d: number; s: Spot[] }[] = [];
+    for (const p of W.collision.near(x, z, r, [])) {
+      const h = p.z1 - y0;
+      if (p.style < 0 || p.roof || h < 4.5 || h > 19) continue;
+      const R = p.rings[0];
+      for (let i = 0, j = R.length - 2; i < R.length; j = i, i += 2) {
+        const ax = R[j], az = R[j + 1], ex = R[i] - ax, ez = R[i + 1] - az, l = Math.hypot(ex, ez);
+        if (l < 3.2) continue;
+        const ux = ex / l, uz = ez / l, t0 = Math.min(l - 0.4, Math.max(0.4, (x - ax) * ux + (z - az) * uz)), qx = ax + ux * t0, qz = az + uz * t0, d = Math.hypot(qx - x, qz - z);
+        if (d > r) continue;
+        // Outward is the side with no roof on it.
+        let nx = -uz, nz = ux;
+        const mx = ax + ex / 2, mz = az + ez / 2;
+        if (topped(p, mx + nx * 0.3, mz + nz * 0.3)) { nx = -nx; nz = -nz; }
+        if (!topped(p, mx - nx * 0.3, mz - nz * 0.3) || W.collision.blocked(mx + nx * 0.6, mz + nz * 0.6, p.z1 - 0.5, p.z1 + 0.5) || (x - mx) * nx + (z - mz) * nz < 0) continue;
+        const s: Spot[] = [], yaw = Math.atan2(-nx, -nz);
+        for (let k = 0, t = Math.min(Math.max(0.4, t0 - (n * gap) / 2), Math.max(0.4, l - 0.4 - n * gap)); k < n && t < l - 0.3; k++, t += gap * (0.75 + 0.7 * rnd())) {
+          const px = ax + ux * t - nx * 0.14, pz = az + uz * t - nz * 0.14, f = W.floor(px, pz, p.z1 + 0.4);
+          if (Math.abs(f.y - p.z1) < 0.06) s.push({ x: px, y: p.z1, z: pz, yaw });
+        }
+        if (s.length > 2) best.push({ d, s });
+      }
+    }
+    return best.length ? best.sort((a, b) => a.d - b.d)[Math.floor(rnd() * Math.min(3, best.length))].s : [];
+  }
+
+  /** Places at the foot of walls and bins, for someone who does not want to be seen. */
+  nooks(x: number, z: number, reach: number, rnd: () => number): Spot[] {
+    const out: Spot[] = [], K = this.g.world.collision;
+    for (let i = 0; i < 60 && out.length < 8; i++) {
+      const a = rnd() * Math.PI * 2, d = reach * Math.sqrt(rnd());
+      let px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d;
+      if (!this.free(px, pz, 0.12)) continue;
+      // Slide towards the nearest wall.
+      const y = this.ground(px, pz), p = K.resolve(px, pz, y, y + 0.7, 1.6, 0.05), l = Math.hypot(p.hx, p.hz);
+      if (l < 0.01) continue;
+      for (let k = 0; k < 24 && this.free(px - (p.hx / l) * 0.08, pz - (p.hz / l) * 0.08, 0.1); k++) { px -= (p.hx / l) * 0.08; pz -= (p.hz / l) * 0.08; }
+      if (!out.some((s) => (s.x - px) ** 2 + (s.z - pz) ** 2 < 0.8)) out.push({ x: px, y: this.ground(px, pz), z: pz });
+    }
+    return out;
+  }
+
+  /** Points under the raised tracks of the L within a square. */
+  tracks(x0: number, z0: number, size: number): Spot[] {
+    const W = this.g.world, c = W.chunkAt(x0 + size / 2, z0 + size / 2), out: Spot[] = [], R = c?.raw, S = W.man.chunk;
+    if (!c || !R!.t0) return out;
+    const { t0, txy, tz, tf } = R!;
+    for (let l = 0; l + 1 < t0.length; l++) for (let i = t0[l]; i < t0[l + 1]; i++) {
+      if (!(tf[i] & 1)) continue;
+      const x = c.x0 + S / 2 + txy[i * 2] * 0.01, z = c.z0 + S / 2 + txy[i * 2 + 1] * 0.01;
+      if (x >= x0 && z >= z0 && x < x0 + size && z < z0 + size) out.push({ x, y: tz[i] * 0.01, z });
+    }
+    return out;
+  }
+}
+const near: Prism[] = [];
+const topped = (p: Prism, x: number, z: number) => inRing(p.rings[0], x, z);
+/** Is a point inside a prism's outline, or closer to it than r? */
+function touches(p: Prism, x: number, z: number, r: number) {
+  if (inRing(p.rings[0], x, z)) return !p.rings.slice(1).some((h) => inRing(h, x, z));
+  for (const R of p.rings) for (let i = 0, j = R.length - 2; i < R.length; j = i, i += 2) {
+    const ex = R[i] - R[j], ez = R[i + 1] - R[j + 1], t = Math.max(0, Math.min(1, ((x - R[j]) * ex + (z - R[j + 1]) * ez) / (ex * ex + ez * ez || 1)));
+    if ((x - R[j] - ex * t) ** 2 + (z - R[j + 1] - ez * t) ** 2 < r * r) return true;
+  }
+  return false;
+}

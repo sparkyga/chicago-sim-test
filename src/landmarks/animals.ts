@@ -1,3 +1,236 @@
+import * as THREE from 'three';
+import { audio } from '../core/audio';
+import { chicagoHour } from '../core/clock';
+import { sunAt } from '../core/sun';
 import type { Game } from '../game/game';
+import { RADIUS } from '../player/player';
+import { LAT, LON } from '../render/atmosphere';
+import { U } from '../render/materials';
+import { BEASTS } from './animals/beasts';
+import { FOWLS } from './animals/birds';
+import type { Band, Draw, Scene } from './animals/band';
+import { coyote, dice, HAUNTS, roams, RULES, type Weather } from './animals/census';
+import { Gulls } from './animals/flock';
+import { BUILDS, FRAMES, WILDLIFE, type KindId } from './animals/kinds';
+import { Land } from './animals/land';
+import { clamp, type Bird, type Critter } from './animals/moves';
+import { Geese } from './animals/pond';
+import { B, SIZE, Shades, Troupe } from './animals/skin';
+import { Voices } from './animals/voices';
+import { cold } from './street/cold';
 
-export function animals(_g: Game) {}
+/** Pigeons, gulls, geese, ducks, squirrels, rabbits, rats, a coyote: the animals that live in the city by themselves. */
+export function animals(g: Game) { new Fauna(g); }
+
+/** A square of the city that has been looked at: how lucky it was, how well it suits, and who lives there. */
+interface Plot { luck: number; fit: number; bands: Band[]; empty: boolean; x: number; z: number; rule: number }
+/** Half a wingspan, for shadows of birds in the air. */
+const SPAN: Partial<Record<KindId, number>> = { pigeon: 0.33, gull: 0.56, goose: 0.78, mallard: 0.46, sparrow: 0.11, cardinal: 0.15, monarch: 0.07 };
+
+export class Fauna implements Draw {
+  readonly bands: Band[] = [];
+  readonly land: Land;
+  readonly voices: Voices;
+  readonly fowl: Troupe; readonly beasts: Troupe; readonly shades = new Shades(170);
+  readonly root = new THREE.Group();
+  weather: Weather = { sun: 45, hour: 12, month: 6, rain: 0, snow: 0, cover: 0, wind: 2, night: false, winter: false };
+  private plots = new Map<string, Plot>();
+  private todo: [number, number, number][] = [];
+  private scene: Scene;
+  private fresh = true;
+  private level = -1;
+  private last: [number, number] = [1e9, 1e9]; private stamp = 0;
+  private clock = 0; private tick = 0; private gaze = 0; private eyed = new Map<string, number>();
+  private night = 0; private prowl = 6;
+  private zoom = 1;
+  /** Milliseconds spent in the last update. */
+  ms = 0;
+
+  constructor(readonly g: Game) {
+    this.land = new Land(g);
+    this.voices = new Voices(g);
+    const looks = (set: Record<string, (() => ReturnType<(typeof FOWLS)['pigeon'][number]>)[]>) => Object.values(set).flat().map((f) => f());
+    this.fowl = new Troupe('fowl', looks(FOWLS), 17, 150);
+    this.beasts = new Troupe('beast', looks(BEASTS), 5, 40);
+    this.root.name = 'animals';
+    this.root.add(this.fowl.root, this.beasts.root, this.shades.mesh);
+    g.stage.scene.add(this.root);
+    this.scene = { land: this.land, voices: this.voices, dt: 0, now: 0, x: 0, y: 0, z: 0, vx: 0, vz: 0, v: 0, still: 0, rides: false, r: 0, cars: [], folk: [], sun: 45, rain: 0, snow: 0, wind: [0, 0], night: false, splash: (x, y, z, k) => { g.fx.foam.add(x, y + 0.03, z, k * 0.6, 1.6, k * 0.9, 0.5); g.fx.burst(x, y + 0.05, z, Math.round(5 + k * 8), 1.2, { life: 0.5, size: 0.07, color: 0xe8f4f6, up: 1.8, alpha: 0.7 }); } };
+    g.each.push((dt) => this.update(dt));
+    g.onEmote.push((id) => { if (id === 'clap') this.startle(); });
+    // When the city wants a gull to call, one that can be seen does it.
+    g.ambience.caller = () => { let at: { x: number; z: number } | null = null; for (const b of this.bands) if (b instanceof Gulls) at ??= b.call(g.player.x, g.player.z); return at; };
+    Object.assign(g, { animals: this }); // for tests and the console
+  }
+
+  /** Phones keep fewer of them, and closer. */
+  private get few() { return this.g.input.touch || this.g.world.lite; }
+  get count() { let n = 0; for (const b of this.bands) n += b.seen().length; return n; }
+
+  /** The nearest member of a kind, wherever it is. */
+  find(kind: string, x = this.g.player.x, z = this.g.player.z) { let best: { x: number; y: number; z: number } | null = null, bd = 1e9; for (const b of this.bands) if (b.kind === kind) for (const q of b.seen()) { const d = Math.hypot(q.x - x, q.z - z); if (d < bd) { bd = d; best = q; } } return best; }
+
+  clear() { this.bands.length = 0; this.plots.clear(); this.todo.length = 0; }
+
+  update(dt: number) {
+    const { g, scene: s } = this, P = g.player, t0 = performance.now(), life = g.settings.life;
+    this.root.visible = life > 0;
+    if (!life) { if (this.level) this.clear(); this.level = 0; return; }
+    if (!g.settled) { this.fresh = true; return; }
+    if (life !== this.level || Math.hypot(P.x - this.last[0], P.z - this.last[1]) > 70) { if (life !== this.level || this.last[0] < 1e8) this.fresh = true; this.level = life; }
+    this.last = [P.x, P.z];
+    this.look(dt);
+    if (this.fresh) { this.clear(); this.prowl = 3 + Math.random() * 8; }
+    this.settle();
+    this.fresh = false;
+
+    // What everybody can see.
+    const v = g.garage.riding ? g.garage.def! : null, w = this.weather, S = this.land.g.street, car = g.garage.current;
+    s.dt = dt; s.now += dt;
+    s.x = P.x; s.y = P.y; s.z = P.z; s.vx = P.vx; s.vz = P.vz; s.v = Math.hypot(P.vx, P.vz);
+    s.still = s.v < 0.5 ? s.still + dt : Math.max(0, s.still - dt * 4);
+    s.rides = !!v && (v.kind !== 'pack' || s.v > 6); s.r = v && v.kind !== 'pack' ? v.r : 0; if (v && car && v.kind !== 'pack') s.y = car.y;
+    s.cars = S?.traffic?.cars ?? none; s.folk = S?.walkers?.all ?? none;
+    s.sun = w.sun; s.rain = w.rain; s.snow = w.snow; s.wind = g.stage.conditions.wind; s.night = w.night;
+    this.voices.tick(dt);
+    if (dt > 0) {
+      this.tick++;
+      for (let i = this.bands.length - 1; i >= 0; i--) {
+        const b = this.bands[i], d = Math.hypot(b.x - P.x, b.z - P.z);
+        // From far away nobody notices that they move in steps.
+        const lag = d > 95 ? 3 : 1;
+        if ((this.tick + i) % lag === 0) { s.dt = Math.min(0.1, dt * lag); b.update(s); }
+        if (b.gone) this.bands.splice(i, 1);
+      }
+      s.dt = dt;
+      this.crowd();
+      if ((this.gaze -= dt) < 0) { this.gaze = 0.2; this.spot(0.2); }
+    }
+    this.draw();
+    this.ms = performance.now() - t0;
+  }
+
+  /** The hour and the weather, once a second. A jump of the clock means a new cast. */
+  private look(dt: number) {
+    if ((this.clock -= dt) > 0 && !this.fresh) return;
+    this.clock = 1;
+    const { g, weather: w } = this, c = g.stage.conditions, t = c.time.getTime();
+    if (Math.abs(t - this.stamp) > 1200000) this.fresh = true;
+    this.stamp = t;
+    w.sun = (sunAt(c.time, LAT, LON).elevation * 180) / Math.PI;
+    w.hour = chicagoHour(c.time); w.month = c.time.getUTCMonth() + 1 + (c.time.getUTCDate() - 1) / 31;
+    w.rain = c.rain; w.snow = c.snow; w.cover = c.snowCover; w.wind = Math.hypot(...c.wind);
+    w.night = w.sun < -5; w.winter = c.snowCover > 0.25 || w.month >= 12 || w.month < 3 || (cold(g) && (w.month > 11 || w.month < 4));
+  }
+
+  /** Go through the squares around the player: look at new ones, forget those left behind, and see who comes and goes with the hour. */
+  private settle() {
+    const { g, land, weather: w, plots, todo } = this, P = g.player, near = this.few ? 0.66 : 1, share = this.level === 2 ? 1.5 : 1, more = (this.level === 2 ? 1.2 : 1) * (this.few ? 0.75 : 1), epoch = Math.floor(this.stamp / 21600000);
+    if (!todo.length) {
+      for (const [k, p] of plots) if (Math.hypot(p.x - P.x, p.z - P.z) > RULES[p.rule].reach * near + RULES[p.rule].cell * 1.3) { plots.delete(k); for (const b of p.bands) { const i = this.bands.indexOf(b); if (i >= 0) this.bands.splice(i, 1); } }
+      RULES.forEach((r, n) => { const R = r.reach * near, c = r.cell; for (let i = Math.floor((P.x - R) / c); i <= Math.floor((P.x + R) / c); i++) for (let j = Math.floor((P.z - R) / c); j <= Math.floor((P.z + R) / c); j++) if (Math.hypot((i + 0.5) * c - P.x, (j + 0.5) * c - P.z) < R) todo.push([n, i, j]); });
+      todo.sort((a, b) => far(a, P) - far(b, P));
+    }
+    const t0 = performance.now();
+    for (let turn = this.fresh ? 1e9 : 3; turn > 0 && todo.length; turn--) {
+      if (!this.fresh && performance.now() - t0 > 0.6) break;
+      const [n, i, j] = todo.shift()!, r = RULES[n], c = r.cell, k = `${n}:${i}:${j}`, x = i * c, z = j * c;
+      let p = plots.get(k);
+      if (!p) {
+        if (!g.world.isReady(x + c / 2, z + c / 2, c * 0.75) || !g.sites.ready(P.x, P.z)) continue;
+        const d = dice(Math.imul(i * 7919 + j, 2654435761) ^ Math.imul(n + 1, 40503) ^ Math.imul(epoch, 97)), luck = d(), home = HAUNTS.some(([q, a, b]) => q === r.kind && a >= x && a < x + c && b >= z && b < z + c);
+        plots.set(k, (p = { luck: home ? 0 : luck, fit: home ? 1 : r.fit(land, x, z, c, d), bands: [], empty: false, x: x + c / 2, z: z + c / 2, rule: n }));
+      }
+      const want = p.luck < Math.min(0.97, p.fit * share) * r.when(w);
+      if (p.bands.length) { p.bands = p.bands.filter((b) => !b.gone); if (!want) for (const b of p.bands) if (!b.leaving) b.leave(this.scene); } else if (want && !p.empty && this.count < (this.few ? 46 : this.level === 2 ? 125 : 90)) {
+        // Somebody new, but not out of thin air.
+        const d = dice(Math.floor(Math.random() * 1e9)), b = r.home(land, x, z, c, d, w, more);
+        if (!b.length) p.empty = true; else if (this.fresh || b.every((q) => Math.hypot(q.x - P.x, q.z - P.z) > r.reach * near * 0.72 || q.seen().every((o) => land.unseen(o.x, o.y, o.z, 0.3)))) { p.bands = b; this.bands.push(...b); }
+      }
+    }
+    // Rarely, at night or in the first light: a coyote.
+    if (w.sun < -3 && (this.prowl -= this.scene.dt) < 0) {
+      this.prowl = 25;
+      const day = Math.floor(this.stamp / 86400000);
+      if (!roams(P.x, P.z) || this.bands.some((b) => b.kind === 'coyote') || this.night === day) return;
+      if (Math.random() < 0.3 * share) { const b = coyote(land, P.x, P.z, Math.random); if (b) { this.bands.push(b); this.night = day; } }
+    }
+  }
+
+  private startle() { const P = this.g.player; this.scene.v = 0; for (const b of this.bands) b.startle(this.scene, P.x, P.z); }
+
+  /** Geese do not step aside for anybody on foot. */
+  private crowd() {
+    const { g } = this, P = g.player;
+    if (g.act || !g.garage.walking) return;
+    for (const b of this.bands) {
+      if (!(b instanceof Geese) || Math.abs(b.x - P.x) > 14 || Math.abs(b.z - P.z) > 14) continue;
+      const s = b.push(P.x, P.y, P.z, RADIUS);
+      if (!s) continue;
+      const l = Math.hypot(...s) || 1, nx = s[0] / l, nz = s[1] / l, v = P.vx * nx + P.vz * nz;
+      P.x += s[0]; P.z += s[1];
+      if (v < 0) { P.vx -= v * nx; P.vz -= v * nz; }
+    }
+  }
+
+  /** The first good look at each kind counts: close enough, in the picture, and nothing in between. */
+  private spot(dt: number) {
+    const { g } = this, S = g.store.data.counts, cam = g.stage.camera, p = cam.position;
+    if (g.tutorial.running || !g.input.active) return;
+    const cy = Math.cos(cam.rotation.y), sy = Math.sin(cam.rotation.y), cp = Math.cos(cam.rotation.x), sp = Math.sin(cam.rotation.x), ty = Math.tan((cam.fov * Math.PI) / 360), tx = ty * cam.aspect, zoom = Math.min(3, 0.727 / ty);
+    for (const k of WILDLIFE) {
+      if (S[`seen:${k.id}`]) continue;
+      let ok = false;
+      for (const b of this.bands) {
+        if (ok || b.kind !== k.id || Math.hypot(b.x - p.x, b.z - p.z) > k.sight * zoom + 45) continue;
+        for (const q of b.seen()) {
+          const dx = q.x - p.x, dy = q.y + 0.1 - p.y, dz = q.z - p.z, d = Math.hypot(dx, dy, dz);
+          if (d > k.sight * zoom) continue;
+          const right = dx * cy - dz * sy, f = -dx * sy - dz * cy, ahead = f * cp + dy * sp, up = dy * cp - f * sp;
+          if (ahead < 0.2 || Math.abs(right / ahead) > tx * 0.88 || Math.abs(up / ahead) > ty * 0.88 || !this.land.sees(p.x, p.y, p.z, q.x, q.y + 0.1, q.z)) continue;
+          ok = true; break;
+        }
+      }
+      const t = ok ? (this.eyed.get(k.id) ?? 0) + dt : 0;
+      this.eyed.set(k.id, t);
+      if (t < 0.7) continue;
+      S[`seen:${k.id}`] = 1;
+      g.store.touch();
+      g.progress.gain(k.xp, `Spotted: ${k.name}`);
+    }
+  }
+
+  // ----------------------------------------------------------------- drawing --
+  private draw() {
+    const { fowl, beasts, shades } = this;
+    this.zoom = 0.727 / Math.tan((this.g.stage.camera.fov * Math.PI) / 360);
+    fowl.begin(); beasts.begin(); shades.begin();
+    for (const b of this.bands) b.draw(this, this.land);
+    fowl.end(); beasts.end(); shades.end();
+  }
+  private size(kind: KindId, x: number, y: number, z: number, tall: number): [number, boolean, number] {
+    const c = this.g.stage.camera.position, d = Math.hypot(x - c.x, y - c.y, z - c.z), P = this.g.player, r = REACH[kind]! * (this.few ? 0.66 : 1), k = clamp((r * 1.12 - Math.hypot(x - P.x, z - P.z)) / (r * 0.14), 0, 1);
+    return [k, d < clamp(tall * 52, 5.5, 30) * this.zoom, d];
+  }
+  bird(b: Bird, kind: KindId, ground: number, sun: number) {
+    const k = b.k, [grow, fine, d] = this.size(kind, b.x, b.y, b.z, k.tall * b.size);
+    if (grow < 0.03) return;
+    const p = b.p, was = p[SIZE];
+    p[SIZE] = b.size * grow; this.fowl.put(p, fine); p[SIZE] = was;
+    if (ground < -90 || d > 70) return;
+    const high = b.y + b.low - ground, open = p[B.OPEN], L = U.uSunDir.value, l = Math.max(L.y, 0.32);
+    if (high < 0.4) this.shades.put(b.x, ground, b.z, b.yaw, k.long * b.size, (k.wide + (SPAN[kind]! * 0.7 - k.wide) * open) * b.size, k.tall * b.size + high, sun, grow);
+    else if (sun && high < 16) { const x = b.x - (L.x / l) * high, z = b.z - (L.z / l) * high, s = this.g.world.surface(x, z); if (!s.water && s.cls !== 35 && Math.abs(s.y - ground) < 0.6) this.shades.put(x, s.y, z, b.yaw, k.long * b.size * 0.8, SPAN[kind]! * b.size * 0.8, 0.02, 0, grow * (1 - high / 16) * 1.2); }
+  }
+  beast(c: Critter, kind: KindId, ground: number, sun: number) {
+    const k = c.k, [grow, fine, d] = this.size(kind, c.x, c.y, c.z, Math.max(0.16, k.tall) * c.size);
+    if (grow < 0.03) return;
+    const p = c.p, was = p[SIZE];
+    p[SIZE] = was * grow; this.beasts.put(p, fine); p[SIZE] = was;
+    if (ground > -90 && d < 70) this.shades.put(c.x, ground, c.z, c.yaw, k.long * was, k.wide * was, k.tall * was, sun, grow);
+  }
+}
+const REACH = Object.fromEntries([...RULES.map((r) => [r.kind, r.reach]), ['coyote', 150]]) as Partial<Record<KindId, number>>;
+const none: never[] = [];
+const far = ([n, i, j]: [number, number, number], P: { x: number; z: number }) => { const c = RULES[n].cell; return Math.hypot((i + 0.5) * c - P.x, (j + 0.5) * c - P.z); };
+void audio; void FRAMES; void BUILDS;
