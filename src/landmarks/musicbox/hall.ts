@@ -45,8 +45,8 @@ function vine(T: Shape, pts: P3[], width: number, n: number, r: () => number) {
 }
 
 /** The auditorium: a courtyard at night with rows of seats in it. Gives its meshes at the end; `dim` is the house
- *  light. It is a lot of plaster, so it stops for breath between the parts: see `Slow` in the kit. */
-export function* auditorium(B: Builder, dim: { value: number }) {
+ *  light, `organ` the lamps among the pipes. It is a lot of plaster, so it stops for breath between the parts: see `Slow` in the kit. */
+export function* auditorium(B: Builder, dim: { value: number }, organ: { value: number }) {
   const S = B.draw, T = B.thin, lamps: Lamp[] = [], r = dice(41);
   const lamp = (x: number, y: number, z: number, reach: number, k: number, color = AMBER) => lamps.push({ at: [x, y, z], r: reach, k, color });
 
@@ -195,7 +195,7 @@ export function* auditorium(B: Builder, dim: { value: number }) {
   for (let i = 0; i < 10; i++) { const xa = IN.x0 + ((IN.x1 - IN.x0) * i) / 10, xb = IN.x0 + ((IN.x1 - IN.x0) * (i + 1)) / 10; B.floors.quad(w(xa, vault(xa) + 0.25, 0.1), w(xb, vault(xb) + 0.25, 0.1), w(xb, vault(xb) + 0.25, 36.6), w(xa, vault(xa) + 0.25, 36.6), 0.25); }
 
   yield;
-  const mat = bakedMaterial(dim), leaves = bakedMaterial(dim, true), walls = new THREE.Mesh(yield* baking(S, lamps), mat), green = new THREE.Mesh(yield* baking(T, lamps), leaves);
+  const pipes = { level: organ, inside: 'step(25.2, vOP.z) * step(vOP.z, 31.65) * step(0.5, vOP.y)' }, mat = bakedMaterial(dim, false, pipes), leaves = bakedMaterial(dim, true, pipes), walls = new THREE.Mesh(yield* baking(S, lamps), mat), green = new THREE.Mesh(yield* baking(T, lamps), leaves);
   walls.receiveShadow = green.receiveShadow = false;
   S.v = T.v = 0; // already drawn, so the builder must not add them again
   return { walls, green, mat, lamps };

@@ -59,7 +59,7 @@ export function musicbox(g: Game) {
     return B.built({ extra: [...extra, art.mesh(), lit.mesh(0.55)], rooms: [{ x: mid.x, z: mid.z, a: HOUSE.a, hx: 7.36, hz: 3.85, y0: HOUSE.y - 0.3, y1: HOUSE.y + 4.0, color: 0xffdfae, level: 0.62, keep: 0.1 }] });
   } });
 
-  const plaster = new Slow(function* () { const B = builder(); roomy(B.draw, 74000); roomy(B.thin, 15000); return { B, ...(yield* auditorium(B, show.house)) }; });
+  const plaster = new Slow(function* () { const B = builder(); roomy(B.draw, 74000); roomy(B.thin, 15000); return { B, ...(yield* auditorium(B, show.house, show.pipes)) }; });
   g.sites.add({ id: 'musicbox-hall', x: middle.x, z: middle.z, r: 62, build() {
     const { B, walls, green, mat, lamps } = plaster.take(), film = new Film();
     const seats = new THREE.InstancedMesh(geometry(seatShape(false).done()), PROP, ROWS * PER_ROW), open = new THREE.InstancedMesh(geometry(seatShape(true).done()), PROP, TAKEN.length + 1);

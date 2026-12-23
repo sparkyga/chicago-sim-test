@@ -257,23 +257,24 @@ export class Slow<T> {
   drop() { this.it = null; this.made = null; }
 }
 
-/** Inside of a room with stored lamp light. `dim` is 1 with the house lights up and 0 in the dark. */
-export function bakedMaterial(dim: { value: number }, both = false) {
+/** Inside of a room with stored lamp light. `dim` is 1 with the house lights up and 0 in the dark. A `zone` keeps its
+ *  lamps on by its own dimmer: a GLSL expression of the local position `vOP`, 1 inside and 0 outside. */
+export function bakedMaterial(dim: { value: number }, both = false, zone?: { level: { value: number }; inside: string }) {
   const m = lambert({
     name: both ? 'baked2' : 'baked',
-    uniforms: { uDim: dim },
+    uniforms: { uDim: dim, uZone: zone?.level ?? { value: 0 } },
     vHead: 'attribute vec4 pcol;\nattribute vec3 bake;\nvarying vec4 vCol;\nvarying vec3 vBake;\nvarying vec3 vOP;\nvarying vec3 vON;',
     vBegin: 'vCol = pcol;\nvBake = bake;\nvOP = position;\nvON = normal;',
-    fHead: `varying vec4 vCol;\nvarying vec3 vBake;\nvarying vec3 vOP;\nvarying vec3 vON;\nuniform float uDim;\nuniform float uLeaf;\nuniform vec3 uLeafTint;\n${SURFACE}`,
+    fHead: `varying vec4 vCol;\nvarying vec3 vBake;\nvarying vec3 vOP;\nvarying vec3 vON;\nuniform float uDim;\nuniform float uZone;\nuniform float uLeaf;\nuniform vec3 uLeafTint;\n${SURFACE}`,
     color: `int k = int(vCol.a * 255.0 + 0.5);
-      float hold = 0.9;
+      float hold = 0.9, on = max(uDim, uZone * (${zone?.inside ?? '0.0'}));
       vec3 c = pow(vCol.rgb, vec3(2.2));
-      if (k == 12) glow = c * 1.5 * mix(0.10, 1.0, uDim); // lamps go down with the house lights
+      if (k == 12) glow = c * 1.5 * mix(0.10, 1.0, on); // lamps go down with the house lights
       else if (k == 8) glow = c;
-      else if (k == 9 || k == 10) { float f = pow(1.0 - abs(dot(n, V)), 3.0); glow = vec3(0.34, 0.27, 0.20) * f * (0.15 + 0.85 * uDim) * (k == 9 ? 1.0 : 0.6); }
+      else if (k == 9 || k == 10) { float f = pow(1.0 - abs(dot(n, V)), 3.0); glow = vec3(0.34, 0.27, 0.20) * f * (0.15 + 0.85 * on) * (k == 9 ? 1.0 : 0.6); }
       else if (k >= 20) surface(c, glow, k, vOP, normalize(vON), n, V, max(length(fwidth(vOP)) * 0.6, 1e-4), hold);
       diffuseColor.rgb = weathered(c, n, w, hold);
-      glow += c * vBake * uDim;`,
+      glow += c * vBake * on;`,
     glow: '',
   }, both ? { side: THREE.DoubleSide } : {});
   m.userData.own = true;

@@ -29,6 +29,8 @@ const mix = (a: number, b: number, k: number) => [16, 8, 0].reduce((o, s) => o |
 export class Show {
   /** House lights, the painted sky's idea of darkness, and the projector lamp. */
   readonly house = { value: 1 }; readonly dark = { value: 0 }; readonly lamp = { value: 0 };
+  /** Lamps in the organ chambers while it plays. */
+  readonly pipes = { value: 0 };
   /** Seconds since the lights went down, or null. */
   t: number | null = null;
   hands: Stagehands | null = null;
@@ -135,6 +137,7 @@ export class Show {
     H.room.level = 0.05 + 0.27 * h + 0.10 * c;
     H.room.color = mix(c > 0.02 ? mix(0xc9b8c8, 0xcfdcff, Math.min(1, c * 2)) : 0xc9b8c8, 0xffdcae, h);
     this.spotlight += (spot - this.spotlight) * k(3);
+    this.pipes.value = 0.8 * this.spotlight;
     H.organ.level = H.room.level + 0.75 * this.spotlight;
     H.organ.color = mix(H.room.color, 0xffe6c4, this.spotlight);
   }

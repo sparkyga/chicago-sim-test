@@ -33,7 +33,7 @@ const { open, suite } = require('./lib.cjs');
   r = await run(() => {
     const bad = walk([[-0.6, 2.0], [4, 2.0], [12.4, 2.1], [18.4, 2.1], [22.36, 3.0], [22.36, 14.9], [24.4, 14.9]]), l = prompt(), before = state(), x = xp(); tap('KeyE');
     const out = { bad, l, before, title: G.act?.title, able: G.stuck === null, keys: G.act?.keys.map((k) => k.label), notes: [] }, note = () => { const n = G.act?.note; if (n && out.notes.at(-1) !== n) out.notes.push(n); };
-    const until = (s) => { for (; window.T < s; window.T += 1 / 30) { sim.advance(1 / 30, 1 / 30); note(); } }; window.T = 0; window.until = until;
+    const until = (s, dt = 1 / 30) => { for (; window.T < s; window.T += dt) { sim.advance(dt, dt); note(); } }; window.T = 0; window.until = until;
     notes = 0; until(8); out.organ = { quest: G.quests.has('movie'), notes, ...state() }; until(26); out.film = { quest: G.quests.has('movie'), xp: xp() - x, ...state() };
     const film = hall().root.children.find((o) => o.material?.map && o.material.type === 'MeshBasicMaterial'), px = () => { const c = document.createElement('canvas'); c.width = 64; c.height = 48; const k = c.getContext('2d'); k.drawImage(film.material.map.image, 0, 0, 64, 48); return k.getImageData(0, 0, 64, 48).data.reduce((s, v, i) => (i % 4 ? s : (s * 31 + v) % 1e9), 7); };
     out.shown = film.visible; const a = px(); until(30); const e = px(); until(34); out.moves = a !== e && e !== px(); return out;
@@ -41,7 +41,7 @@ const { open, suite } = require('./lib.cjs');
   t.ok(!r.bad && r.l === 'Take a seat' && r.title === 'Music Box Theatre' && r.keys.includes('Leave'), `a seat in the middle block (${r.keys}) ${r.bad}`);
   t.ok(!r.organ.quest && r.organ.level < r.before.level * 0.5 && r.organ.curtain > 0.99 && r.organ.notes > 100, `lights go down for the organ, curtain still closed (${r.before.level.toFixed(2)} to ${r.organ.level.toFixed(2)}, ${r.organ.notes} notes)`);
   t.ok(r.film.quest && r.film.xp >= 150 && r.film.curtain < 0.2 && r.shown && r.moves, `the curtain opens, the film moves, the quest is done (${r.film.xp} XP)`);
-  r = await run(() => { const x = xp(); until(101); const mid = xp() - x; until(107); return { mid, end: xp() - x, note: G.act?.note, ...state() }; });
+  r = await run(() => { const x = xp(); until(101, 1 / 12); const mid = xp() - x; until(107); return { mid, end: xp() - x, note: G.act?.note, ...state() }; });
   t.ok(r.mid === 0 && r.end === 25 && r.note === 'The end' && r.level > 0.25 && r.curtain > 0.99, `staying to the end gives ${r.end} XP, then the lights come up`);
   r = await run(() => { tap('KeyE'); sim.advance(0.5); return { act: G.act, at: loc(), eye: P.eyeY - P.y, ...state(), want: G.settings.fov }; });
   t.ok(!r.act && Math.abs(r.eye - 1.66) < 0.05 && Math.abs(r.fov - r.want) < 0.1, 'E stands up in the row');
