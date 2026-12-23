@@ -201,7 +201,7 @@ function staff(g: Game) {
     folk: { skin: 0xc78a5f, hair: 0x2c1f18, top: 0x5f7350, low: 0x7d745f, accent: 0x5f7350, wear: WEAR.cap | WEAR.longHair },
     lines: [
       'The lions sleep twenty hours a day. Nobody calls them lazy to their face.',
-      'We opened in 1868 with two swans from New York. The swans still think they run the place.',
+      'It began in 1868 with a gift of swans from New York. The swans still think they run the place.',
       'There is a window under the seal pool. Doors on both sides, then follow the cold.',
       () => (cold() ? 'Some of them spend the winter inside. The polar bear thinks this is spring.' : 'The gorilla knows when you wave. He just has standards.'),
       'If one roars, that is the lion. If two roar, that is still mostly the lion.',

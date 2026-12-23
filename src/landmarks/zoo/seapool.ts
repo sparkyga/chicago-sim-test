@@ -31,7 +31,7 @@ export function seapool(z: Zone) {
   k.fence([on(146, 12.95), [1281, -160.7], [1278.6, -161.3], [1277.8, -163.2], [1277.8, -171.5], [1281.6, -172.4]], { style: 'rail' });
   gate(k, 1250.6, -189.7, -0.96, -0.279, 2.9, 'zoo', [0.27, 0.73]);
   k.plinth(1281.4, -178.6, -0.62, -0.78, 4.4, 'seapool');
-  k.board(1294.5, -182.6, 0, -1, 'seal').board(1294.5, -152.6, 0, 1, 'seal');
+  k.board(1294.5, -182.6, 0, -1, 'seal').board(1294.5, -153.3, 0, 1, 'seal');
   // Seats on the slope, with the mapped stairs left free.
   for (const r of [15.5, 17.1, 18.7]) for (const [a0, a1] of [[43, 58.5], [66.5, 116.5], [124, 139]]) {
     const n = Math.round((a1 - a0) / 6);

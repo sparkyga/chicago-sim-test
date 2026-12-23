@@ -20,7 +20,7 @@ export function africa(z: Zone) {
   k.pool(wallow, k.crest(wallow) + 0.05, 1.1, 0x7a5f45);
   rhino.avoid.push(k.rock(1287.5, -404.5, 2.1, 1.6, 1.3), k.rock(1285, -402, 1.2, 1.1, 0.7), k.rock(1311, -437, 1.7, 1.3, 0.9), k.snag(1312.5, -421, 4.6));
   k.log(1292, -415, 1296, -412.6, 0.3); rhino.avoid.push({ x: 1294, z: -413.8, r: 2.2 });
-  k.board(1322.4, -425, 1, 0.1, 'rhino').board(1271.9, -416.6, -1, 0, 'rhino');
+  k.board(1322.4, -425, 1, 0.1, 'rhino').board(1273.2, -416.6, -1, 0, 'rhino');
   z.meet(rhino, { rhino: 1 }, rl, LET_OUT.rhino);
 
   // Giraffes and zebras share the savanna. Ponds keep them off the railings on two sides.
@@ -30,7 +30,7 @@ export function africa(z: Zone) {
   k.patch(1346, -386, 6, 4.5); k.patch(1352, -374, 7, 3.4, 0xa88a63, 0.5); k.patch(1333, -382, 4.5, 6);
   savanna.avoid.push(k.rack(1346, -386, 3.7), k.rack(1334, -380, 3.7), k.rock(1361.5, -379, 1.8, 1.4, 1.2), k.rock(1359.5, -376.5, 1.1, 0.9, 0.6), k.rock(1351, -398.5, 1.3, 1, 0.7), k.snag(1357.5, -390, 5.2), k.snag(1329, -386, 4.4));
   k.log(1341, -374.6, 1344.4, -372.4, 0.24); savanna.avoid.push({ x: 1342.7, z: -373.5, r: 1.9 });
-  k.board(1350.6, -410.3, 0, -1, 'giraffe').board(1348.6, -410.3, 0, -1, 'zebra').board(1355.8, -356.4, 0.1, 1, 'giraffe').board(1357.8, -356.2, 0.1, 1, 'zebra');
+  k.board(1350.6, -410.3, 0, -1, 'giraffe').board(1348.6, -410.3, 0, -1, 'zebra').board(1354.9, -358.1, 0.1, 1, 'giraffe').board(1357, -358.5, 0.1, 1, 'zebra');
   // Somewhere to sit down between the giraffes and the rhino.
   k.shelter(HOUSES.shade as P2[], { h: 3.1 }); k.table(1388.4, -397.2, 0.7).table(1391.4, -394.4, -0.75);
   z.meet(savanna, { giraffe: 2, zebra: 2 }, [gf], LET_OUT.giraffe);
@@ -46,7 +46,7 @@ export function africa(z: Zone) {
   ice.avoid.push(k.rock(1367.5, -437, 2, 1.6, 0.9, { color: 0xbdb8ad }), k.rock(1370.5, -441, 1.5, 1.2, 1.1, { color: 0xb1aca1 }), k.rock(1366, -447.5, 1.4, 1.1, 0.8, { color: 0xbdb8ad }), k.rock(1356.5, -439, 1.5, 1.2, 0.7, { color: 0xaaa599 }), { x: 1352, z: -434.4, r: 1.2 }, { x: 1348, z: -435, r: 1.1 }, { x: 1348.2, z: -443.8, r: 1.1 }, { x: 1352.6, z: -446, r: 1.1 });
   const pf: P2[] = [[1374.2, -429.7], [1373.3, -433.9], [1374, -437], [1374.8, -437.6], [1375.8, -439.7], [1366.1, -450.9], [1361.9, -451.4], [1360.3, -453.4], [1354, -449.7]];
   k.fence(pf, { style: 'glass', h: 2.2 });
-  k.board(1356.3, -453.2, -0.5, -0.86, 'polar').board(1340.8, -432.9, 0, 1, 'polar').board(1373.6, -445, 0.76, -0.65, 'polar');
+  k.board(1356.3, -453.2, -0.5, -0.86, 'polar').board(1343.7, -433.7, 0, 1, 'polar').board(1373.6, -445, 0.76, -0.65, 'polar');
   z.meet(ice, { polar: 1 }, [pf, [[1345, -434.7], [1345, -443]]], LET_OUT.polar, { spots: [[1364, -441.5]] });
 
   // Penguins: rocks around a pool, seen from the cove.
@@ -84,6 +84,6 @@ export function forest(z: Zone) {
   for (const [x, w, h] of [[1339, -274.6, 1.5], [1328.4, -283.6, 1.2]]) { const g = k.y(x, w); k.S.tube([k.p(x, g - 0.2, w), k.p(x + 0.1, g + h * 0.5, w), k.p(x + 0.06, g + h, w)], [0.55, 0.38, 0.06], 7, 0x9c6b42, M.ROCK); k.B.post(x - k.x0, w - k.z0, 0.5, g - 0.3, g + h); dogs.avoid.push({ x, z: w, r: 0.6 }); }
   dogs.avoid.push(k.rock(1330, -270, 1.3, 1, 0.8), k.snag(1337.4, -267, 3.6));
   k.log(1331, -278.4, 1334.2, -277, 0.22); dogs.avoid.push({ x: 1332.6, z: -277.7, r: 1.7 });
-  k.board(1333.4, -260.3, 0, 1, 'dog').board(1319.9, -277.6, -0.9, -0.4, 'dog');
+  k.board(1333.4, -260.3, 0, 1, 'dog').board(1320.7, -277.7, -0.9, -0.4, 'dog');
   z.meet(dogs, { dog: 3 }, [df], LET_OUT.dog);
 }

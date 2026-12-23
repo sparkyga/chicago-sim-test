@@ -13,7 +13,7 @@ export function stance(way: Way, act: Act, q: Body): Partial<Pose> {
       if (act === 'graze') { const long = q.breed.model.id.neck2 !== undefined, k = long ? 1.12 : 0.62, r = q.reach(0.03 * T, k); return { neck: -r, head: r * k, jaw: 0.04 }; }
       if (act === 'browse') return { neck: 0.05, head: 0.22, jaw: 0.05 };
       if (act === 'lie' || act === 'chew') return { drop: low, fx: -0.12, hx: 0.24, neck: 0.06, head: -0.05, jaw: act === 'chew' ? 0.05 : 0 };
-      if (act === 'sleep') { const r = Math.min(1.2, q.reach(0.12 * T, 0.7, low)); return { drop: low, fx: -0.12, hx: 0.24, neck: -r * 0.85, head: r * 0.6, nyaw: 0.9, hyaw: 0.35 }; }
+      if (act === 'sleep') { const r = Math.min(1.2, q.reach((q.breed.model.id.neck2 === undefined ? 0.3 : 0.14) * T, 0.7, low)); return { drop: low, fx: -0.12, hx: 0.24, neck: -r * 0.85, head: r * 0.6, nyaw: 0.9, hyaw: 0.35 }; }
       return {};
     }
     case 'prowler': {

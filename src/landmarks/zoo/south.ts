@@ -28,7 +28,7 @@ export function children(z: Zone) {
   bear.avoid.push(k.rock(1213.4, -64.6, 1.8, 1.6, 1.7), k.rock(1226.6, -58.4, 1.6, 1.3, 1), k.rock(1241.5, -55.4, 1.9, 1.5, 1.3), k.snag(1233.6, -54, 5), k.snag(1210.6, -76, 4.2));
   bear.avoid.push(k.hut(1211.4, -89, 0.1, 3, 2.6, 1.7, 0x6f6152, 0x5a5a4c));
   k.log(1243, -58.6, 1247.4, -57.6, 0.3); bear.avoid.push({ x: 1245.2, z: -58.1, r: 2.3 });
-  k.board(1233.2, -68.6, 0.72, -0.7, 'bear').board(1244, -62.4, 0, -1, 'bear');
+  k.board(1233.2, -68.6, 0.72, -0.7, 'bear').board(1244, -61.2, 0, -1, 'bear');
   z.meet(bear, { bear: 2 }, [bf], LET_OUT.bear);
 
   // Otters: a raised pool behind glass.
@@ -36,7 +36,7 @@ export function children(z: Zone) {
   k.fence(of, { style: 'glass', h: 1.6 });
   k.pool(run, ol, 0.8, 0x4b93a0, [1, 2, 3]); otter.pools.push({ ring: new Float32Array(run.flat()), y: ol });
   k.log(1245.6, -144.2, 1248.6, -146.8, 0.16); otter.avoid.push(k.rock(1251.4, -144.4, 0.9, 0.8, 0.8));
-  k.board(1240.6, -151.4, -0.8, -0.5, 'otter');
+  k.board(1242.2, -151.7, -0.8, -0.5, 'otter');
   z.meet(otter, { otter: 2 }, [of], LET_OUT.otter);
 
   // Beavers: pond, dam and a lodge of sticks.
@@ -55,7 +55,7 @@ export function water(z: Zone) {
   const k = z.kit, W = z.g.world;
   const sf = PENS.swan.fence[0] as P2[], swan = z.yard('swan', { ring: WATER.swan as P2[] });
   k.fence(sf, { style: 'low' });
-  k.board(1363, -86.4, 1, 0, 'swan').board(1333, -119.6, 0, -1, 'swan').board(1319.6, -80.6, -1, 0, 'swan');
+  k.board(1363, -86.4, 1, 0, 'swan').board(1333, -119.6, 0, -1, 'swan').board(1320.8, -81.4, -1, 0, 'swan');
   const m = z.meet(swan, { swan: 3 }, [sf], [1364.8, -86.4, Math.PI / 2]);
   m.grounds = new Float32Array((PENS.swan.ring as P2[]).flat());
 
