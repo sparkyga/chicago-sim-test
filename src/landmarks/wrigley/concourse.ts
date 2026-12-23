@@ -72,7 +72,7 @@ function tunnel(K: Kit, k: number, signs: Signs) {
   const j = AISLES.indexOf(k), y = low + 1.62;
   for (const o of [-1, 1]) {
     const q = (u: number) => k + (o * u) / bayWidth(k, S_INNER), gap = k === 26.5 ? 1 : 0.28, a = q(w + gap), b = q(w + gap + 1.04), r = signs.text(['SECTION', `${j + (o < 0 ? 1 : 2)}`], 0.9, '#f4efe0', '#234a39', 130, { edge: '#e8dfc7' }), p = K.p((a + b) / 2, S_INNER + 0.05, y);
-    K.face(Math.min(a, b), Math.max(a, b), S_INNER + 0.03, y - 0.58, y + 0.58, PAINT.steel, 0, true); signs.put(r, p, readK(k, true), UP, 0.96, 1.066, true);
+    K.face(Math.min(a, b), Math.max(a, b), S_INNER + 0.03, y - 0.58, y + 0.58, PAINT.steel, 0, true); signs.put(r, p, readK((a + b) / 2, true), UP, 0.96, 1.066, true);
   }
 }
 

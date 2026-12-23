@@ -2,7 +2,7 @@
 const { open, suite } = require('./lib.cjs');
 
 (async () => {
-  const { b, p, errs } = await open(), t = suite('wrigley');
+  const { b, p, errs } = await open({ w: 480, h: 270 }), t = suite('wrigley'); // a small window, because nothing here looks at pictures
   const run = (f, a) => p.evaluate(f, a);
   await run(async () => {
     const at = '/src/landmarks/wrigley/', [plan, seats, ground, outfield, flood, reg] = await Promise.all([import(at + 'plan.ts'), import(at + 'seats.ts'), import(at + 'ground.ts'), import(at + 'outfield.ts'), import(at + 'flood.ts'), import('/src/landmarks/wrigley.ts')]);
@@ -31,9 +31,13 @@ const { open, suite } = require('./lib.cjs');
   // Everything is there, and what it costs.
   await go(400, 600); await run(() => sim.advance(2, 1 / 30));
   const before = await run(() => sim.world.collision.count);
+  const far = () => run(() => { const o = sim.world.root.children.find((c) => c.name === 'wrigley-far'); let n = 0, m = 0; o.traverse((c) => { if (c.isMesh) { m++; n += c.geometry.index.count / 3; } }); return { on: o.visible, n, m }; });
+  let r = await far();
+  t.ok(r.on && r.n < 2500 && r.m <= 2, `from far away a plain model stands in (${r.n} triangles in ${r.m} draw calls)`);
   await go(-470, -3110);
+  t.ok(!(await far()).on, 'it goes when the real park is there');
   // `all` is what the parts hold, `seen` what is drawn from here: the street front, the plaza and the concourse are hidden.
-  let r = await run(() => {
+  r = await run(() => {
     const n = { all: 0, seen: 0, calls: 0 }, slow = [];
     sim.advance(0.1);
     for (const [, s] of sites()) s.root?.traverse((o) => { if (!o.isMesh) return; const g = o.geometry, k = g.index ? g.index.count : g.getAttribute('position').count, on = (() => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; })(), t = (k / 3) * (o.isInstancedMesh ? o.count : 1); n.all += t; if (on) { n.seen += Math.min(t, g.drawRange.count / 3); n.calls++; } });

@@ -23,6 +23,20 @@ export const frames = (a: number, b: number, all = false) => { const r = [a]; fo
 export class Kit extends Builder {
   /** With `fine`, long pieces are cut at every frame, for light that changes along them. */
   constructor(readonly fine = false) { super(OX, 0, OZ, 0); }
+  /** A few sheets that are seen from both sides go into the first mesh, once for each side. That saves a draw call. */
+  group(...extra: THREE.Object3D[]) {
+    const T = this.thin, D = this.draw;
+    if (T.v && T.idx.n < 2700) {
+      for (const side of [1, -1]) {
+        const o = D.v, p = T.pos.a, n = T.nrm.a, c = T.col.a, t = T.idx.a;
+        for (let i = 0; i < T.v; i++) { D.pos.push(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]); D.nrm.push(n[i * 4] * side, n[i * 4 + 1] * side, n[i * 4 + 2] * side, 0); D.col.push(c[i * 4], c[i * 4 + 1], c[i * 4 + 2], c[i * 4 + 3]); }
+        for (let i = 0; i < T.idx.n; i += 3) D.idx.push(o + t[i], o + t[i + (side > 0 ? 1 : 2)], o + t[i + (side > 0 ? 2 : 1)]);
+        D.v += T.v;
+      }
+      T.v = 0;
+    }
+    return super.group(...extra);
+  }
   /** Local corner from a world position. */
   w(x: number, y: number, z: number) { return [x - OX, y, z - OZ]; }
   /** Local corner from a stand position. */

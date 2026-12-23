@@ -4,6 +4,7 @@ import { dimLow, dimUp, foulGround, frontDeck, lowerDeck, upperDeck } from './wr
 import { chicagoHour } from '../core/clock';
 import { clearings } from './wrigley/clear';
 import { concessions, concourse, plugs } from './wrigley/concourse';
+import { distant, unbox } from './wrigley/far';
 import { faceMeshes, nextMessage } from './wrigley/faces';
 import { fieldFittings, turf } from './wrigley/field';
 import { annex, marquee } from './wrigley/front';
@@ -11,7 +12,7 @@ import { prepareGround } from './wrigley/ground';
 import { Kit, Signs } from './wrigley/kit';
 import { bleachers, boards, outfieldWall } from './wrigley/outfield';
 import { facade, gallery } from './wrigley/ring';
-import { FLOOD_ROOMS, concourseRooms, daylight, floodlights, lightByTowers, lightInside } from './wrigley/light';
+import { FLOOD_ROOMS, concourseRooms, daylight, floodlights, lampsBehind, lightByTowers, lightInside } from './wrigley/light';
 import { flags, roofs } from './wrigley/roof';
 import { ROOF_GROUPS, announcer, market, plaza, rooftops } from './wrigley/plaza';
 import { seatDetail, seatMesh } from './wrigley/seats';
@@ -26,11 +27,16 @@ export function wrigley(g: Game) {
   clearings(g.world);
   // Where the player is decides what is drawn; see sight.ts.
   let here = sight(0, 0, 0), front: { S: Signs; K: Kit } | null = null;
-  g.each.push(() => { const P = g.player; if (Math.hypot(P.x + 462, P.z + 3130) < 400) here = sight(P.x, P.y, P.z); });
+  g.each.push(() => { const P = g.player, near = Math.hypot(P.x + 462, P.z + 3130) < 400; if (near) here = sight(P.x, P.y, P.z); lampsBehind(g.rooms, near && here.gallery, P.x, P.y, P.z); });
   const outside = (b: Built): Built => { const was = b.update; return { ...b, update: (dt, d) => { b.root!.visible = !here.low; was?.(dt, d); } }; };
   const site = (id: string, build: () => Built) => g.sites.add({ id: `wrigley:${id}`, x: -462, z: -3130, r: 'chunk', build: () => { const t = performance.now(), b = build(); times[id] = performance.now() - t; return b; } });
+  // From far away a plain model takes the place of the grey box in the distant layer. It stays until the whole outside stands.
+  const far = lightByTowers(distant().built()).root!, OUTSIDE = ['turf', 'front', 'foul', 'lower', 'upper', 'seats', 'upper seats', 'ring', 'street', 'annex', 'marquee', 'wall', 'bleachers', 'yards', 'boards', 'roof'].map((id) => `wrigley:${id}`);
+  far.name = 'wrigley-far'; far.traverse((o) => { o.castShadow = o.receiveShadow = false; });
+  unbox(g.world); g.world.root.add(far);
+  g.each.push(() => { far.visible = !OUTSIDE.every((id) => g.sites.live.has(id)); if (far.visible) floodlights(); });
   // Many small sites, because one is built per frame and none should hold up the picture.
-  site('field', () => lightByTowers(fieldFittings().built({ rooms: FLOOD_ROOMS, update: () => floodlights(here.gallery ? 0.4 : 1) })));
+  site('field', () => lightByTowers(fieldFittings().built({ rooms: FLOOD_ROOMS, update: floodlights })));
   site('turf', () => new Kit().built({ extra: [turf()] }));
   site('front', () => lightByTowers(frontDeck().built()));
   site('foul', () => lightByTowers(foulGround().built()));
@@ -40,7 +46,7 @@ export function wrigley(g: Game) {
   // The street front and the open gallery over it are two sites, because the front is hidden from inside the park.
   site('ring', () => { const S = new Signs(), F = facade(S); front = { S, K: F.street }; return lightByTowers(F.upper.built()); });
   site('street', () => { const { S, K } = front ?? (() => { const T = new Signs(), F = facade(T); return { S: T, K: F.street }; })(); front = null; return outside(K.built({ extra: S.meshes() })); });
-  site('gallery', () => { const S = new Signs(), K = gallery(S); return lightByTowers(K.built({ extra: S.meshes() })); });
+  site('gallery', () => { const S = new Signs(), K = gallery(S); return lightByTowers(K.built({ extra: S.meshes() }), 'gallery'); });
   site('annex', () => { const S = new Signs(); return annex(S).built({ extra: S.meshes() }); });
   site('marquee', () => { const { K, extra } = marquee(); let t = 0; return K.built({ extra, update: (dt) => { if ((t += dt) > 7) { t = 0; nextMessage(); } } }); });
   // The concourse is drawn only where one can look into it; elsewhere dark panels close its openings. Its lamps light people only

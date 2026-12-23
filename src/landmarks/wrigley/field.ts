@@ -38,7 +38,8 @@ function turfMaterial() {
       vec2 q = w - vec2(${f(HOME.x)}, ${f(HOME.z)});
       float S = ${f(Math.sin(AIM))}, K = ${f(Math.cos(AIM))}, fw = q.x * S - q.y * K, r = q.x * K + q.y * S, a = (fw + r) * 0.70710678, b = (fw - r) * 0.70710678, B = ${f(90 * FT)};
       float px = max(length(fwidth(w)) * 0.7, 0.002), nz = (vnoise(w * 2.7) - 0.5) * 0.10 + (vnoise(w * 11.0) - 0.5) * 0.03, near = 1.0 - smoothstep(0.02, 0.10, px), mid = 1.0 - smoothstep(0.1, 0.5, px);
-      #define COVER(d) clamp(0.5 - (d) / px, 0.0, 1.0)
+      // Edges are softened by how fast the distance itself changes, so a line stays sharp when one looks along it.
+      #define COVER(d) clamp(0.5 - (d) / max(fwidth(d), 0.004), 0.0, 1.0)
       // Dirt: circle at the plate, mound, skin of the infield, paths to first and third.
       float lo = min(a, b), hi = max(a, b), d = length(vec2(fw - 0.3, r)) - ${f(DIAMOND.plateR)};
       d = min(d, length(vec2(fw - ${f(18.44 - 0.457)}, r)) - ${f(DIAMOND.moundR)});
@@ -46,15 +47,16 @@ function turfMaterial() {
       d = min(d, max(max(abs(lo) - 0.9, hi - B), -hi));
       float base = min(length(vec2(a - B, b - B)), length(vec2(hi - B, lo)));
       d = min(d, max(base - ${f(DIAMOND.plateR)}, -1.6 - lo));
-      float dirt = max(vZ, COVER(d + nz));
+      d += nz;
+      float dirt = max(vZ, COVER(d));
       vec3 grass = vec3(0.150, 0.352, 0.078) * uGrassTint;
       float cut = 0.5 * (smoothstep(0.46, 0.54, abs(fract(r / 9.4) * 2.0 - 1.0)) + smoothstep(0.46, 0.54, abs(fract((a + 2.0) / 11.0) * 2.0 - 1.0)));
       grass *= 0.86 + 0.24 * cut + 0.06 * vnoise(w * 0.5) + 0.10 * mid * (vnoise(w * 2.3) - 0.5) + 0.22 * near * (vnoise(w * vec2(13.0, 11.0)) - 0.5);
-      vec3 soil = mix(vec3(0.420, 0.205, 0.092), vec3(0.385, 0.180, 0.092), vZ) * (0.92 + 0.10 * vnoise(w * 0.45) + 0.06 * vnoise(w * 1.9) + 0.14 * near * (h21(floor(w * 28.0)) - 0.5));
+      vec3 soil = mix(vec3(0.420, 0.205, 0.092), vec3(0.385, 0.180, 0.092), vZ) * (0.92 + 0.10 * vnoise(w * 0.45) + 0.06 * vnoise(w * 1.9) + near * (0.10 * (vnoise(w * 31.0) - 0.5) + 0.07 * (vnoise(w * 9.0 + 7.0) - 0.5)));
       vec3 c = mix(grass, soil, dirt);
       // Chalk: foul lines, runner's lane, batter's boxes, catcher's box, coaches' boxes.
-      float far = max(px, 0.05), chalk = 0.0;
-      #define LINE(d, on) chalk = max(chalk, clamp(0.5 - (abs(d) - 0.05) / far, 0.0, 1.0) * (on))
+      float chalk = 0.0;
+      #define LINE(d, on) chalk = max(chalk, clamp(0.5 - (abs(d) - 0.05) / max(fwidth(d), 0.03), 0.0, 1.0) * (on))
       LINE(b + 0.05, step(1.75, a)); LINE(a + 0.05, step(1.75, b));
       LINE(b + 0.96, step(B * 0.5, a) * step(a, B)); LINE(a - B * 0.5, step(-0.96, b) * step(b, -0.05));
       vec2 bx = vec2(fw - 0.216, abs(r) - 0.978), bd = abs(bx) - vec2(0.914, 0.610);

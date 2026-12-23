@@ -1,35 +1,43 @@
 import * as THREE from 'three';
 import { PROP, PROP2 } from '../../game/art';
 import { propMaterial, U } from '../../render/materials';
-import type { Room } from '../../render/rooms';
+import type { Room, Rooms } from '../../render/rooms';
 import { FLOOD, FLOOD_GLSL } from './flood';
 import { HALLS } from './ground';
-import { FRAMES, S_INNER, S_SHOPS, TUNNELS, WALKS, at, lift, type P2 } from './plan';
+import { FRAMES, RAMPS, S_INNER, S_SHOPS, TUNNELS, WALKS, at, lift, locate, type P2 } from './plan';
 import { K_LEFT, X_RIGHT } from './seats';
 
 /** Light of the ballpark. Two things do not fit the boxes of light in rooms.ts: the concourse, which is long and bent, and the
  *  floodlights, which fill the bowl but not the streets around it. The park's own surfaces work both out for themselves;
  *  the boxes still light the people and vehicles in them. */
 
-type Mode = 'flood' | 'indoor';
+type Mode = 'flood' | 'gallery' | 'indoor';
 const LAMP = '0.52, 0.455, 0.36';
+/** The two closed blocks with the ramps: middle, direction along the stands, half length. They reach from 18.5 to 31 m behind the edge of the roof. */
+const HOUSES = RAMPS.map((r) => { const p = at(Math.min(r.a, r.b), 24.75), q = at(Math.max(r.a, r.b), 24.75), l = Math.hypot(q[0] - p[0], q[1] - p[1]); return { x: (p[0] + q[0]) / 2, z: (p[1] + q[1]) / 2, ex: (q[0] - p[0]) / l, ez: (q[1] - p[1]) / l, h: l / 2 + 0.1 }; });
+const f = (v: number) => v.toFixed(3);
+const HOUSE_GLSL = HOUSES.map((h) => `{ vec2 d = vWP.xz - vec2(${f(h.x)}, ${f(h.z)}), e = vec2(${f(h.ex)}, ${f(h.ez)}); if (abs(dot(d, e)) < ${f(h.h)} && abs(d.x * e.y - d.y * e.x) < 6.35) rm = mix(vec4(${LAMP}, 0.14), rm, smoothstep(13.4, 15.9, vWP.y)); }`).join('\n');
 /** The shared material with one of the two lights built in. `indoor` takes a share of daylight per vertex, the attribute `sky`. */
 function variant(double: boolean, mode: Mode) {
   const m = propMaterial(double), was = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => {
     was.call(m, s, r);
-    if (mode === 'flood') { s.uniforms.uFlood = FLOOD; s.fragmentShader = s.fragmentShader.replace('varying vec4 vCol;', `varying vec4 vCol;\n${FLOOD_GLSL}`).replace('vec4 rm = roomAt(vWP);', 'vec4 rm = vec4(flood(vWP, n), 1.0);'); return; }
+    if (mode !== 'indoor') {
+      s.uniforms.uFlood = FLOOD;
+      s.fragmentShader = s.fragmentShader.replace('varying vec4 vCol;', `varying vec4 vCol;\n${FLOOD_GLSL}`).replace('vec4 rm = roomAt(vWP);', `vec4 rm = vec4(flood(vWP, n), 1.0);\n${mode === 'gallery' ? HOUSE_GLSL : ''}`).replace('gDry = 1.0 - rm.a;', 'gDry = roofed(vWP, n);');
+      return;
+    }
     s.vertexShader = s.vertexShader.replace('attribute vec4 pcol;', 'attribute vec4 pcol;\nattribute float sky;\nvarying float vSky;').replace('vCol = pcol;', 'vCol = pcol;\nvSky = sky;');
     s.fragmentShader = s.fragmentShader.replace('varying vec4 vCol;', 'varying vec4 vCol;\nvarying float vSky;').replace('vec4 rm = roomAt(vWP);', `vec4 rm = vec4(vec3(${LAMP}) * (1.0 - 0.35 * vSky), vSky);`).replace('gDry = 1.0 - rm.a;', 'gDry = 1.0;'); // no snow and no puddles in there
   };
   m.customProgramCacheKey = () => `wrigley-${mode}${double ? 2 : ''}`;
   return m;
 }
-const SET = { flood: [variant(false, 'flood'), variant(true, 'flood')], indoor: [variant(false, 'indoor'), variant(true, 'indoor')] };
+const pair = (m: Mode) => [variant(false, m), variant(true, m)], SET = { flood: pair('flood'), gallery: pair('gallery'), indoor: pair('indoor') };
 
-/** Light everything solid in a group by the towers. */
-export function lightByTowers<T extends { root?: THREE.Object3D }>(b: T): T {
-  b.root!.traverse((o) => { if (o instanceof THREE.Mesh && (o.material === PROP || o.material === PROP2)) o.material = SET.flood[o.material === PROP ? 0 : 1]; });
+/** Light everything solid in a group by the towers. `gallery` is for the ramps too, which are closed in and always lit by lamps. */
+export function lightByTowers<T extends { root?: THREE.Object3D }>(b: T, mode: 'flood' | 'gallery' = 'flood'): T {
+  b.root!.traverse((o) => { if (o instanceof THREE.Mesh && (o.material === PROP || o.material === PROP2)) o.material = SET[mode][o.material === PROP ? 0 : 1]; });
   return b;
 }
 /** Light the solid parts of a group from inside. `sky` gives the share of daylight at a world position. */
@@ -71,5 +79,17 @@ export function concourseRooms(): Room[] {
  *  walkways of the bleachers. The shader takes three boxes at a time, and these three stay within the walls. */
 const box = (x0: number, x1: number, z0: number, z1: number, y0: number): Room => ({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, y0, y1: 46, color: 0xfffbee, level: 0, keep: 1 });
 export const FLOOD_ROOMS: Room[] = [box(-537, -376.5, -3209, -3072, 3.5), box(-516, -424, -3072, -3046, 3.5), box(-500, -364.5, -3222.5, -3113.5, 12.6)];
-/** Bring the floodlights in line with the time of day. Call every frame. `share` is what reaches the player's surroundings, less in the gallery. */
-export function floodlights(share = 1) { const n = Math.min(1, Math.max(0, (U.uNight.value - 0.12) / 0.4)); FLOOD.value = n; for (const r of FLOOD_ROOMS) r.level = 0.86 * n * share; }
+/** Bring the floodlights in line with the time of day. Call every frame. */
+export function floodlights() { const n = Math.min(1, Math.max(0, (U.uNight.value - 0.12) / 0.4)); FLOOD.value = n; for (const r of FLOOD_ROOMS) r.level = 0.86 * n; }
+
+/** Behind the stands, in the gallery and on its ramps, a box of lamp light goes along with the player. It is one box that moves,
+ *  so that the floodlights keep their places in the shader. */
+const BEHIND: Room = { x: 0, z: 0, a: 0, hx: 14, hz: 6.4, y0: 0, y1: 0, color: 0xffdfae, level: 0, keep: 1 };
+let behind = false;
+export function lampsBehind(rooms: Rooms, on: boolean, x: number, y: number, z: number) {
+  const h = on && y < 15.6 ? HOUSES.find((q) => { const dx = x - q.x, dz = z - q.z; return Math.abs(dx * q.ex + dz * q.ez) < q.h && Math.abs(dx * q.ez - dz * q.ex) < 6.35; }) : undefined;
+  if (h) Object.assign(BEHIND, { x: h.x, z: h.z, a: Math.atan2(-h.ez, h.ex), hx: h.h, y0: 4.6, y1: 15.7, level: 0.5, keep: 0.14 });
+  else if (on && y > 14) { const { k } = locate(x, z), p = at(k, 24.4), a = at(k - 0.2, 24.4), b = at(k + 0.2, 24.4); Object.assign(BEHIND, { x: p[0], z: p[1], a: Math.atan2(-(b[1] - a[1]), b[0] - a[0]), hx: 14, y0: 14, y1: 24, level: 0.4 * FLOOD.value, keep: 1 }); }
+  else on = false;
+  if (on !== behind) { behind = on; if (on) rooms.add(BEHIND); else rooms.remove(BEHIND); }
+}
