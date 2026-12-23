@@ -7,6 +7,7 @@ import { Store } from './core/save';
 import { loadSettings, saveSettings, type Settings } from './core/settings';
 import { Atlas } from './game/atlas';
 import { Game } from './game/game';
+import { PLACES } from './game/places';
 import { QUESTS } from './game/quests';
 import { FRONTS } from './landmarks/exteriors/fronts';
 import { landmarks } from './landmarks';
@@ -53,7 +54,7 @@ async function boot() {
       hoodVisited: (n) => store.data.hoods.includes(n),
       quests: () => QUESTS.filter((q) => q.x !== undefined && !game.quests.has(q.id)),
       stuck: () => game.stuck,
-      go: (p) => { menu.close(); if (game.waypoint && Math.hypot(game.waypoint.x - p.x, game.waypoint.z - p.z) < 60) game.waypoint = null; const f = FRONTS[p.place ?? '']; if (f) game.goTo(f[0], f[1], { face: [f[2], f[3]] }); else game.goTo(p.x, p.z, p.place || QUESTS.some((q) => q.x === p.x && q.z === p.z) ? { face: [p.x, p.z] } : {}); },
+      go: (p) => { menu.close(); if (game.waypoint && Math.hypot(game.waypoint.x - p.x, game.waypoint.z - p.z) < 60) game.waypoint = null; const f = FRONTS[p.place ?? PLACES.find((q) => q.x === p.x && q.z === p.z)?.id ?? '']; if (f) game.goTo(f[0], f[1], { face: [f[2], f[3]] }); else game.goTo(p.x, p.z, p.place || QUESTS.some((q) => q.x === p.x && q.z === p.z) ? { face: [p.x, p.z] } : {}); },
     };
     const mini = new MiniMap(base, atlas, model), menu = new Menu(document.body, game, base, model);
     game.studioBox = () => menu.free();
