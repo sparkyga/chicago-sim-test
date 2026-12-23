@@ -115,10 +115,12 @@ function bike(S: Shape, x: number, z: number) {
 
 /** Rail lines: rails and ties, plus girders where the line is raised. */
 function tracks(a: Pack['a'], size: number, S: Shape) {
-  const { t0, txy, tz, tf } = a;
+  const { t0, txy, tz, tf } = a, legs: number[] = [];
   S.at(size / 2, 0, size / 2);
+  for (let i = 0; i < (a.pt?.length ?? 0); i++) if (a.pt[i] === P.COLUMN) legs.push((a.px[i] / 65535 - 0.5) * size, (a.py[i] / 65535 - 0.5) * size);
   for (let l = 0; l + 1 < t0.length; l++) {
     let run = 0.4, beam = 3;
+    const laid: number[] = []; // middles of the cross-beams
     for (let i = t0[l]; i + 1 < t0[l + 1]; i++) {
       const ax = txy[i * 2] * 0.01, az = txy[i * 2 + 1] * 0.01, ay = tz[i] * 0.01, bx = txy[i * 2 + 2] * 0.01, bz = txy[i * 2 + 3] * 0.01, by = tz[i + 1] * 0.01;
       const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz);
@@ -147,10 +149,15 @@ function tracks(a: Pack['a'], size: number, S: Shape) {
           S.quad(at(0, o, y0), at(L, o, y0), at(L, o, y1), at(0, o, y1), GIRDER, 0, true);
           S.quad(at(0, o - 0.17, y0), at(L, o - 0.17, y0), at(L, o + 0.17, y0), at(0, o + 0.17, y0), GIRDER);
         }
-        for (; beam < L; beam += 12) {
-          const p = at(beam, -2.15, -1.35), q = at(beam, 2.15, -1.35);
-          S.beam(p, q, 0.5, GIRDER);
-        }
+        // Cross-beams lie on the columns. Where there are none, over streets, one every 12 m.
+        const cross = (t: number) => {
+          const x = ax + ux * t, z = az + uz * t;
+          if (laid.some((q, k) => k % 2 === 0 && Math.hypot(q - x, laid[k + 1] - z) < 1.5)) return;
+          laid.push(x, z);
+          S.beam(at(t, -2.15, -1.35), at(t, 2.15, -1.35), 0.5, GIRDER);
+        };
+        for (let k = 0; k < legs.length; k += 2) { const u = legs[k] - ax, v = legs[k + 1] - az, t = u * ux + v * uz; if (t > -0.3 && t < L + 0.3 && Math.abs(u * nx + v * nz) < 2.6) cross(t); }
+        for (; beam < L; beam += 12) { const x = ax + ux * beam, z = az + uz * beam; if (!legs.some((q, k) => k % 2 === 0 && Math.hypot(q - x, legs[k + 1] - z) < 7)) cross(beam); }
         beam -= L;
       }
     }
