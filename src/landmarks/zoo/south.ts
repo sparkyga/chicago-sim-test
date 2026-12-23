@@ -22,6 +22,8 @@ export function children(z: Zone) {
 
   const bf = PENS.bear.fence[0] as P2[], bear = z.yard('bear');
   k.fence(bf, { style: 'mesh', h: 2.8 });
+  // Between the wolves and the bears stands a building, and one jump takes people from the lawn beside it onto its roof.
+  k.hold([[1217.6, -122.4], [1216.9, -122.4], [1209.2, -122.8], [1208.5, -122.8]], 6, 9.6).hold([[1216.2, -94.7], [1215.5, -94.7], [1207.8, -95], [1207.1, -95]], 6, 9.6);
   const tub: P2[] = [[1217.6, -67.4], [1220, -68.4], [1222.4, -66.8], [1222.6, -64], [1220.4, -62.4], [1217.8, -63.4]];
   k.pool(tub, k.crest(tub) + 0.05, 1.2, 0x4f8f8c); bear.holes.push(new Float32Array(tub.flat()));
   k.patch(1232, -58, 6, 3.4, 0x8f7a5a); k.patch(1211, -83, 3, 5, 0x8f7a5a);

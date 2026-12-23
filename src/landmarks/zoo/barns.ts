@@ -83,9 +83,9 @@ class Barn {
 
   /** Lettering on a wall, in a white frame. */
   sign(P: Plane, d: number, c: number, y: number, w: number, name: string) {
-    const s = P.flip ? -1 : 1, h = w / shapeOf(name) / 0.34, f = d + outward(P) * 0.06, q = (u: number, v: number) => P.at(c + u * s, y + v, f);
-    for (const v of [-h / 2, h / 2]) this.trim(P, d, c - w / 2 - 0.05, y + v, c + w / 2 + 0.05, y + v, 0.1);
-    for (const u of [-w / 2, w / 2]) this.trim(P, d, c + u, y - h / 2, c + u, y + h / 2, 0.1);
+    const s = P.flip ? -1 : 1, h = w / shapeOf(name) / 0.34, e = Math.min(0.1, h * 0.2), f = d + outward(P) * 0.06, q = (u: number, v: number) => P.at(c + u * s, y + v, f);
+    for (const v of [-h / 2, h / 2]) this.trim(P, d, c - (w + e) / 2, y + v, c + (w + e) / 2, y + v, e);
+    for (const u of [-w / 2, w / 2]) this.trim(P, d, c + u, y - h / 2, c + u, y + h / 2, e);
     this.k.prints.add(this.S.v, name, 0.33, 0.67); // the lettering goes to the very next face
     this.S.quad(q(-w / 2, -h / 2), q(w / 2, -h / 2), q(w / 2, h / 2), q(-w / 2, h / 2), 0xffffff, ART_LIT + OPEN);
   }
@@ -152,7 +152,7 @@ function dairy(k: Kit, rooms: Room[]) {
   b.roof(prof, z0, z1 + 0.06);
   b.frame(S_, z1 + 0.06, front, 0.22); b.leaf(S_, z1 + 0.06, -2.62, 1.75, F, 3.1, true); b.leaf(S_, z1 + 0.06, 2.62, 1.75, F, 3.1, true); b.trim(S_, z1 + 0.15, -3.6, F + 3.26, 3.6, F + 3.26, 0.1, 0x3a3a3c);
   b.sign(S_, z1 + 0.06, 0, F + 3.8, 3.2, 'dairy'); b.leaf(S_, z1 + 0.06, 0, 1.6, 10.5, 1.7); for (const u of [-H, H]) b.trim(S_, z1 + 0.06, u, 5.9, u, 12, 0.2);
-  b.frame(W, -10.87, pass); b.leaf(W, -10.87, pass.c + 2.05, 1.36, F, 2.7, true); b.sign(W, -10.87, pass.c, F + 3.08, 1.7, 'dairy');
+  b.frame(W, -10.87, pass); b.leaf(W, -10.87, pass.c + 2.05, 1.36, F, 2.7, true); b.sign(W, -10.87, -4.87, F + 3.05, 1.15, 'dairy');
   b.sill(S_, z1 + 0.06, 0, 3.2, F); b.sill(W, -10.87, pass.c, 2.6, F);
   // Vents on the ridge.
   for (const z of [-3.6, 3.6]) { b.cupola(z, 0.45, 15.2, top); S.quad([-0.6, 15.2, z - 0.6], [0.6, 15.2, z - 0.6], [0.6, 15.2, z + 0.6], [-0.6, 15.2, z + 0.6], ROOF, OPEN); S.quad([-0.6, 15.2, z + 0.6], [0.6, 15.2, z + 0.6], [0, 15.85, z], [0, 15.85, z], ROOF, OPEN); S.quad([0.6, 15.2, z + 0.6], [0.6, 15.2, z - 0.6], [0, 15.85, z], [0, 15.85, z], ROOF, OPEN); S.quad([0.6, 15.2, z - 0.6], [-0.6, 15.2, z - 0.6], [0, 15.85, z], [0, 15.85, z], ROOF, OPEN); S.quad([-0.6, 15.2, z - 0.6], [-0.6, 15.2, z + 0.6], [0, 15.85, z], [0, 15.85, z], ROOF, OPEN); }
