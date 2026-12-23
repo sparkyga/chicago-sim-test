@@ -129,7 +129,7 @@ const shut = (T, from, a, b, over = 1.1, n = 240) => { let gone = 0; for (let i 
 {
   // Under low ceilings a jump must not lift the eyes through what is drawn there.
   const high = [], T = drawn();
-  for (const [name, [x, y, z]] of [['west gate', ks(13.4, 28.4, 8.6)], ['on a turnstile', ks(13 + 1.1 / bayWidth(13, 27.1), 27.1, 9.6)], ['passage to Gallagher Way', [-552, 8.6, -3134]], ['main gate', ks(26.4, 28.4, 8.2)], ['under the bleachers', [-456, 12.95, -3216.9]], ['concourse', ks(21.6, -4.6, 5.6)], ['bleacher gate', [lobbyAt(2, 0)[0], 5.5, lobbyAt(2, 0)[1]]]]) {
+  for (const [name, [x, y, z]] of [['west gate', ks(13.4, 28.4, 8.6)], ['on a turnstile', ks(13 + 1.1 / bayWidth(13, 27.1), 27.1, 9.6)], ['passage to Gallagher Way', [-552, 8.6, -3134]], ['main gate', ks(26.4, 28.4, 8.2)], ['under the bleachers', [-456, 12.95, -3216.9]], ['under the video board', [-438.7, 15.55, -3215.8]], ['concourse', ks(21.6, -4.6, 5.6)], ['bleacher gate', [lobbyAt(2, 0)[0], 5.5, lobbyAt(2, 0)[1]]]]) {
     stand(x, z, y); s.input.set('Space', true); s.frame(); s.input.set('Space', false); let top = P.y; s.run(1.2, () => { top = Math.max(top, P.y); });
     const up = ray(T, [x, y + 1.2, z], [0.001, 8, 0.001]), gap = up ? y + 1.2 + 8 * up.f - top - 1.66 : 9; if (gap < 0.1) high.push(`${name} (${(gap * 100).toFixed(0)} cm)`);
   }
