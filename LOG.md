@@ -194,4 +194,5 @@ not make the page use more memory.
   frame rate on a real computer.
 - Moments were chosen and timed: the pitch and the hit at Wrigley Field, the fish, the basket. The game did the rest.
 - The shot of the green door was filmed at dusk and made lighter in the cut.
+- Two shots run faster than the game: the traffic in the time lapse twice as fast, the goat 1.3 times as fast.
 - The music is made in code, like the sounds. It was measured, not heard.
