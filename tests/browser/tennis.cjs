@@ -67,8 +67,8 @@ const { open, suite } = require('./lib.cjs');
   r = await run(() => { const x0 = P.x, z0 = P.z; hold(['KeyD'], 0.7); const d = [P.x - x0, P.z - z0], c = T.frame.court.dir(0, T.frame.end); hold(['ArrowLeft'], 0.7); return { side: d[0] * c[0] + d[1] * c[1], again: Math.hypot(P.x - x0, P.z - z0) }; });
   t.ok(r.side > 2 && r.again < 1.2, `D runs right ${r.side.toFixed(1)} m, the left arrow back`);
 
-  r = await run(() => { let best = 0, tries = 0, notes = []; for (; tries < 6 && best < 12; tries++) { bot(70, true); best = Math.max(best, T.rally.n || (sim.store.data.best.tennis ?? 0)); notes.push(sim.game.act.note); sim.advance(1.1); } return { best, tries, notes, saved: sim.store.data.best.tennis, rounds: sim.store.data.counts['rounds:tennis'], label: sim.game.act.keys[0].label }; });
-  t.ok(r.best >= 12 && r.saved === r.best && r.rounds === r.tries && r.label === 'Serve', `played through the keys: ${r.notes.join(' / ')}; best ${r.saved}`);
+  r = await run(() => { let best = 0, tries = 0; const notes = []; for (; tries < 6 && best < 12; tries++) { bot(35, true); for (let k = 0; k < 900 && T.rally.phase === 'live'; k++) sim.advance(1 / 60); sim.advance(0.6); best = sim.store.data.best.tennis ?? 0; notes.push(sim.game.act.note); } return { best, tries, notes, rounds: sim.store.data.counts['rounds:tennis'], label: sim.game.act.keys[0].label }; });
+  t.ok(r.best >= 12 && r.rounds === r.tries && r.label === 'Serve' && r.notes.some((q) => q.includes(`${r.best} strokes`)), `played through the keys until the ball is let go by: ${r.notes.join(' / ')}; best ${r.best}`);
   r = await run(() => { for (let k = 0; k < 900 && T.rally.phase === 'live'; k++) sim.advance(1 / 60); sim.advance(1); tap('Space'); sim.advance(7); const note = sim.game.act.note, phase = T.rally.phase; tap('Space'); sim.advance(0.3); return { note, phase, again: T.rally.phase }; });
   t.ok(/^Missed it, 2 strokes/.test(r.note) && r.phase === 'over' && r.again === 'toss', `a ball let go by: "${r.note}", and one tap serves again`);
   await run(() => { bot(3.2, false, 0.02); });
