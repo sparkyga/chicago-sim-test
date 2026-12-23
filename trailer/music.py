@@ -518,7 +518,7 @@ def limit(x, ceiling=0.708, step=48, look=5, back=0.16):
     up = np.abs(np.array([resample_poly(c, 4, 1) for c in x])).max(0)
     p = up[:x.shape[1] * 4].reshape(-1, step * 4).max(1)
     g = np.minimum(1, ceiling / np.maximum(p, 1e-9))
-    g = minimum_filter1d(g, 2 * look + 1)
+    g = minimum_filter1d(g, 2 * look + 3)
     k, v = 1 - np.exp(-step / SR / back), 1.0
     for i, want in enumerate(g):
         v = want if want < v else v + (want - v) * k
@@ -567,7 +567,7 @@ def main():
     for k in stems:
         stems[k] = stems[k] * shut
     end = np.zeros((2, N), np.float32)  # the dry note
-    y = pluck(53, 0.8, 0.45) + 0.5 * pluck(65, 0.6, 0.3)[:0].sum()
+    y = pluck(53, 0.8, 0.45)
     i = int(87.5 * SR)
     y = y[:N - i] * soft(min(len(y), N - i), 0.001, 0.12)
     end[:, i:i + len(y)] = 0.30 * y

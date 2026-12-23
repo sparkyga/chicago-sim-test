@@ -90,7 +90,7 @@ async function boot() {
     /** Controller buttons that belong to the interface: closing menus, answering questions. */
     const pads = new PadMenu(menu, hud, input), pad = (dt: number) => {
       const down = input.pressed, Q = game.question, any = (...b: number[]) => b.some((i) => down.has(i));
-      if (pads.update(dt, started)) { input.clear(); return; }
+      if (pads.update(dt, started)) { if (down.size) input.clear(); return; }
       if (!down.size) return;
       if (any(9)) { menu.open('help'); return; }
       // B stops a timed run or turns a question down. In the air it comes down, and in the tutorial it would skip too easily.
