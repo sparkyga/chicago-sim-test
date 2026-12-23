@@ -104,7 +104,7 @@ export function unbox(w: World): number {
     const P = o.geometry.getAttribute('position'), I = o.geometry.index as THREE.BufferAttribute, X = o.position.x, Z = o.position.z, was = n;
     for (let t = 0; t < I.count; t += 3) {
       const v = [I.getX(t), I.getX(t + 1), I.getX(t + 2)];
-      if (Math.abs(P.getX(v[0]) + X - OX) > 110 || Math.abs(P.getZ(v[0]) + Z - OZ) > 110 || !v.every((i) => inside(PLAN, P.getX(i) + X, P.getZ(i) + Z))) continue;
+      if (v[0] === v[1] || Math.abs(P.getX(v[0]) + X - OX) > 110 || Math.abs(P.getZ(v[0]) + Z - OZ) > 110 || !v.every((i) => inside(PLAN, P.getX(i) + X, P.getZ(i) + Z))) continue;
       I.setX(t + 1, v[0]); I.setX(t + 2, v[0]); n++;
     }
     if (n > was) I.needsUpdate = true;

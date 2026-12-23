@@ -17,6 +17,8 @@ const LAMP = '0.52, 0.455, 0.36';
 const HOUSES = RAMPS.map((r) => { const p = at(Math.min(r.a, r.b), 24.75), q = at(Math.max(r.a, r.b), 24.75), l = Math.hypot(q[0] - p[0], q[1] - p[1]); return { x: (p[0] + q[0]) / 2, z: (p[1] + q[1]) / 2, ex: (q[0] - p[0]) / l, ez: (q[1] - p[1]) / l, h: l / 2 + 0.1 }; });
 const f = (v: number) => v.toFixed(3);
 const HOUSE_GLSL = HOUSES.map((h) => `{ vec2 d = vWP.xz - vec2(${f(h.x)}, ${f(h.z)}), e = vec2(${f(h.ex)}, ${f(h.ez)}); if (abs(dot(d, e)) < ${f(h.h)} && abs(d.x * e.y - d.y * e.x) < 6.35) rm = mix(vec4(${LAMP}, 0.14), rm, smoothstep(13.4, 15.9, vWP.y)); }`).join('\n');
+/** Replace a line of the shared shader, and say so if it is no longer there. */
+const swap = (code: string, was: string, now: string) => { if (!code.includes(was)) console.error(`Wrigley Field: the shared shader has no "${was}" any more, so its light is wrong`); return code.replace(was, now); };
 /** The shared material with one of the two lights built in. `indoor` takes a share of daylight per vertex, the attribute `sky`. */
 function variant(double: boolean, mode: Mode) {
   const m = propMaterial(double), was = m.onBeforeCompile;
@@ -24,11 +26,11 @@ function variant(double: boolean, mode: Mode) {
     was.call(m, s, r);
     if (mode !== 'indoor') {
       s.uniforms.uFlood = FLOOD;
-      s.fragmentShader = s.fragmentShader.replace('varying vec4 vCol;', `varying vec4 vCol;\n${FLOOD_GLSL}`).replace('vec4 rm = roomAt(vWP);', `vec4 rm = vec4(flood(vWP, n), 1.0);\n${mode === 'gallery' ? HOUSE_GLSL : ''}`).replace('gDry = 1.0 - rm.a;', 'gDry = roofed(vWP, n);');
+      s.fragmentShader = swap(swap(swap(s.fragmentShader, 'varying vec4 vCol;', `varying vec4 vCol;\n${FLOOD_GLSL}`), 'vec4 rm = roomAt(vWP);', `vec4 rm = vec4(flood(vWP, n), 1.0);\n${mode === 'gallery' ? HOUSE_GLSL : ''}`), 'gDry = 1.0 - rm.a;', 'gDry = roofed(vWP, n);');
       return;
     }
-    s.vertexShader = s.vertexShader.replace('attribute vec4 pcol;', 'attribute vec4 pcol;\nattribute float sky;\nvarying float vSky;').replace('vCol = pcol;', 'vCol = pcol;\nvSky = sky;');
-    s.fragmentShader = s.fragmentShader.replace('varying vec4 vCol;', 'varying vec4 vCol;\nvarying float vSky;').replace('vec4 rm = roomAt(vWP);', `vec4 rm = vec4(vec3(${LAMP}) * (1.0 - 0.35 * vSky), vSky);`).replace('gDry = 1.0 - rm.a;', 'gDry = 1.0;'); // no snow and no puddles in there
+    s.vertexShader = swap(swap(s.vertexShader, 'attribute vec4 pcol;', 'attribute vec4 pcol;\nattribute float sky;\nvarying float vSky;'), 'vCol = pcol;', 'vCol = pcol;\nvSky = sky;');
+    s.fragmentShader = swap(swap(swap(s.fragmentShader, 'varying vec4 vCol;', 'varying vec4 vCol;\nvarying float vSky;'), 'vec4 rm = roomAt(vWP);', `vec4 rm = vec4(vec3(${LAMP}) * (1.0 - 0.35 * vSky), vSky);`), 'gDry = 1.0 - rm.a;', 'gDry = 1.0;'); // no snow and no puddles in there
   };
   m.customProgramCacheKey = () => `wrigley-${mode}${double ? 2 : ''}`;
   return m;
