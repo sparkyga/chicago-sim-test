@@ -84,10 +84,11 @@ export class Hoops {
     this.legs.move = (a?: boolean) => { const m = input.move(a), k = slow(); return [m[0] * k, m[1] * k]; };
     this.act = { title: 'Shooting hoops', keys: KEYS, easy: true, update: (dt) => this.update(dt), pose: (dt) => this.pose(dt), cancel: () => this.end() };
     g.each.push((dt) => this.each(dt));
-    // A run that is still going when the page is closed must not be lost.
-    const keep = () => { const d = g.store.data; if (this.run <= (d.best.hoops ?? 0)) return; d.best.hoops = this.run; g.store.touch(); g.store.flush(); };
+    // A run that is still going when the page is closed must not be lost. If the player comes back, it goes on as if nothing had been.
+    let was: number | null = null;
+    const keep = () => { const { best } = g.store.data, b = best.hoops ?? 0; if (this.run <= b) return; was = b; best.hoops = this.run; g.store.touch(); g.store.flush(); };
     addEventListener('pagehide', keep);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) keep(); });
+    document.addEventListener('visibilitychange', () => { const { best } = g.store.data; if (document.hidden) keep(); else if (was !== null) { if (was) best.hoops = was; else delete best.hoops; was = null; g.store.touch(); } });
   }
 
   /** The courts of a group have appeared. Gives what to add to the scene. */

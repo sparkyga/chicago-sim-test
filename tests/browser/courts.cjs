@@ -165,6 +165,8 @@ const { open, suite } = require('./lib.cjs');
   t.ok(ok && r.open && /Headband/.test(r.m) && r.run === 10 && r.best === 10, `ten in a row: "${r.m}"`);
   r = await run(() => { H.run = 12; dispatchEvent(new Event('pagehide')); return JSON.parse(localStorage.getItem('chicago-sim.save')).best.hoops; });
   t.ok(r === 12, 'a run that is still going when the page is closed is kept');
+  r = await run(() => { const at = () => sim.store.data.best.hoops, hide = (v) => { Object.defineProperty(document, 'hidden', { configurable: true, value: v }); document.dispatchEvent(new Event('visibilitychange')); }; hide(false); const a = at(); hide(true); const b = at(); hide(false); const c = at(); delete document.hidden; const G = sim.game.games, f = G.result; let record; G.result = (...q) => (record = f.apply(G, q)); H.finish(); G.result = f; return { a, b, c, d: at(), record }; });
+  t.ok(r.a === 10 && r.b === 12 && r.c === 10 && r.d === 12 && r.record, `coming back to the page in the middle of a run changes nothing, and it is a new best at its end ${JSON.stringify(r)}`);
   t.end(errs);
   await b.close();
 })();
