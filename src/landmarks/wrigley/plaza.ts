@@ -119,7 +119,7 @@ export function market(w: World, signs: Signs): Kit {
     const e = 0.4, r = H + 1.05; for (const o of [-1, 1]) { const a = [q(-W - e, H - 0.12, o * (dep + e)), q(W + e, H - 0.12, o * (dep + e)), q(W + e, r, 0), q(-W - e, r, 0)]; D.quad(a[0], a[1], a[2], a[3], 0x6a3b2c, M.SHINGLE, true); const b = [q(-W - e, H - 0.08, o * (dep + e)), q(W + e, H - 0.08, o * (dep + e)), q(W + e, H + 0.24, o * (dep + e) * 0.72), q(-W - e, H + 0.24, o * (dep + e) * 0.72)]; D.quad(b[0], b[1], b[2], b[3], 0xf2f5f8, 0, true); }
     for (const u of [-W, W]) both(q(u, H, -dep), q(u, H, dep), q(u, r - 0.06, 0), q(u, r - 0.06, 0), wood, M.BOARDS);
     // Goods, a warm lamp, a sign, bulbs along the gutter and a wreath.
-    for (let i = 0; i < 8; i++) { const p = q(-W + 0.3 + i * 0.45, 1, dep - 0.02), h = 0.14 + ((i * 5 + n * 3) % 4) * 0.05; D.box(p[0], p[1] + h / 2, p[2], 0.24, h, 0.2, [0xb23a32, 0x3d7a52, 0xd9b14a, 0xe9dfc8, 0x6d4a8a][(i + n) % 5], 0, 'b'); } for (const h of [1.35, 1.75]) { D.quad(q(-W + 0.1, h, -dep + 0.3), q(W - 0.1, h, -dep + 0.3), q(W - 0.1, h, -dep + 0.02), q(-W + 0.1, h, -dep + 0.02), shade(wood, 1.2)); for (let i = 0; i < 7; i++) { const p = q(-W + 0.35 + i * 0.5, h, -dep + 0.16); D.box(p[0], p[1] + 0.1, p[2], 0.2, 0.2, 0.18, [0xd9b14a, 0xb23a32, 0xe9dfc8, 0x3d7a52][(i * 3 + n) % 4], 0, 'b'); } }
+    for (let i = 0; i < 8; i++) { const p = q(-1.435 + i * 0.41, 1, dep - 0.02), h = 0.14 + ((i * 5 + n * 3) % 4) * 0.05; D.box(p[0], p[1] + h / 2, p[2], 0.24, h, 0.2, [0xb23a32, 0x3d7a52, 0xd9b14a, 0xe9dfc8, 0x6d4a8a][(i + n) % 5], 0, 'b'); } for (const h of [1.35, 1.75]) { D.quad(q(-W + 0.1, h, -dep + 0.3), q(W - 0.1, h, -dep + 0.3), q(W - 0.1, h, -dep + 0.02), q(-W + 0.1, h, -dep + 0.02), shade(wood, 1.2)); for (let i = 0; i < 7; i++) { const p = q(-W + 0.35 + i * 0.5, h, -dep + 0.16); D.box(p[0], p[1] + 0.1, p[2], 0.2, 0.2, 0.18, [0xd9b14a, 0xb23a32, 0xe9dfc8, 0x3d7a52][(i * 3 + n) % 4], 0, 'b'); } }
     { const p = q(0, 1.98, 0.2); D.box(p[0], p[1], p[2], 1.6, 0.06, 0.3, 0xffe2ae, M.LIT); }
     R(-1.3, 1.3, H + 0.02, H + 0.5, dep + e + 0.03, 0x5a2f22, M.BOARDS); const c = q(0, H + 0.26, dep + e + 0.05); signs.put(signs.text(name, 6.2, '#fbeecb', '#6b2f22', 64), c, [s, 0, 0], UP, 2.5, 0.4, true);
     for (let i = 0; i <= 12; i++) { const p = q(-W - e + (i * (2 * (W + e))) / 12, H - 0.2 - 0.05 * Math.abs(Math.sin(i * 1.57)), dep + e + 0.02); D.ball(p[0], p[1], p[2], 0.05, 0.06, 0.05, 4, [0xffd98a, 0xff8a6a, 0x9fe0a0, 0x9ac8ff][i % 4], M.LIT); }
@@ -133,9 +133,9 @@ export function market(w: World, signs: Signs): Kit {
 /** The announcer by the bleacher gate, microphone in hand. */
 export function announcer(w: World): Kit { const K = new Kit(); statue(K, -371.8, -3217.8, w.surface(-371.8, -3217.8).y, -Math.PI / 4, POSES.calling, 0.9); return K; }
 
-/** Rows of seats on the roofs across Waveland and Sheffield: corners of each stand, the front edge first, and how many rows. */
-const ROOFS: { ring: [P2, P2, P2, P2]; rows: number }[] = [
-  { ring: [[-486.7, -3239], [-478, -3239.3], [-478.2, -3247.1], [-486.9, -3246.9]], rows: 7 }, { ring: [[-519.2, -3242.6], [-513.2, -3242.7], [-513.3, -3248.9], [-519.2, -3248.7]], rows: 6 }, { ring: [[-526.1, -3246.7], [-521.3, -3246.8], [-521.6, -3256.4], [-526.4, -3256.2]], rows: 9 },
+/** Rows of seats on the roofs across Waveland and Sheffield: corners of each stand, the front edge first, and how many rows. `lift` puts one on a frame above the machinery of the roof. */
+const ROOFS: { ring: [P2, P2, P2, P2]; rows: number; lift?: number }[] = [
+  { ring: [[-486.7, -3239], [-478, -3239.3], [-478.2, -3247.1], [-486.9, -3246.9]], rows: 7 }, { ring: [[-519.2, -3242.6], [-513.2, -3242.7], [-513.3, -3248.9], [-519.2, -3248.7]], rows: 6, lift: 1.95 }, { ring: [[-526.1, -3246.7], [-521.3, -3246.8], [-521.6, -3256.4], [-526.4, -3256.2]], rows: 9 },
   { ring: [[-533.1, -3241.8], [-528.3, -3241.9], [-528.5, -3250.4], [-533.4, -3250.2]], rows: 8 }, { ring: [[-495.3, -3240.2], [-490.9, -3240.2], [-491, -3250], [-495.4, -3250]], rows: 9 }, { ring: [[-412, -3239], [-397.5, -3239.4], [-397.8, -3250.6], [-412.3, -3250.2]], rows: 11 },
   { ring: [[-345.6, -3070.6], [-341.8, -3064.1], [-335.4, -3067.8], [-339.2, -3074.3]], rows: 7 }, { ring: [[-345.6, -3099.1], [-345.3, -3081], [-336.6, -3081.2], [-336.9, -3099.3]], rows: 8 }, { ring: [[-339.6, -3113.5], [-339.3, -3105.1], [-334.2, -3105.3], [-334.5, -3113.6]], rows: 5 },
 ];
@@ -143,9 +143,10 @@ const ROOFS: { ring: [P2, P2, P2, P2]; rows: number }[] = [
 export const ROOF_GROUPS: { x: number; z: number; list: number[] }[] = [{ x: -522, z: -3246, list: [1, 2, 3] }, { x: -450, z: -3245, list: [0, 4, 5, 7, 8] }, { x: -340.5, z: -3068, list: [6] }];
 export function rooftops(w: World, list: number[]): Kit { const K = new Kit(); for (const i of list) rooftop(K, w, i); return K; }
 function rooftop(K: Kit, w: World, i: number) {
-  const D = K.draw, { ring: [a, b, c, d], rows } = ROOFS[i], mix = (p: P2, q: P2, f: number): P2 => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f];
+  const D = K.draw, { ring: [a, b, c, d], rows, lift = 0 } = ROOFS[i], mix = (p: P2, q: P2, f: number): P2 => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f];
   let y = -1e9; for (const f of [0.05, 0.5, 0.95]) for (const g of [0.05, 0.5, 0.95]) { const p = mix(mix(a, b, f), mix(d, c, f), g); y = Math.max(y, w.collision.floor(p[0], p[1], 1e4).y); }
   if (y < 8) return; // no roof there
+  y += lift;
   const P = (f: number, g: number, h: number) => { const p = mix(mix(a, b, f), mix(d, c, f), g); return K.w(p[0], y + h, p[1]); }, W = (f: number, g: number, h: number) => { const p = mix(mix(a, b, f), mix(d, c, f), g); return [p[0], y + h, p[1]]; }, rise = 0.36, steel = 0x7d8588, seat = [0x2b4f86, 0x2f6a4a, 0x9aa1a3][i % 3];
   for (let r = 0; r < rows; r++) {
     const g0 = r / rows, g1 = (r + 1) / rows, h = 0.3 + r * rise, m = g0 + 0.52 / rows;
@@ -154,7 +155,10 @@ function rooftop(K: Kit, w: World, i: number) {
     K.floors.quad(W(0, g0, h), W(1, g0, h), W(1, g1, h), W(0, g1, h), 0.15, C.DECK).quad(W(0.02, m, h + 0.42), W(0.98, m, h + 0.42), W(0.98, g1, h + 0.42), W(0.02, g1, h + 0.42), 0.06, C.DECK);
   }
   const top = 0.3 + (rows - 1) * rise;
-  // Legs and braces below, railings on the open sides.
-  for (const f of [0, 0.5, 1]) for (const g of [0.5, 1]) K.bar(P(f, g, 0), P(f, g, 0.3 + (g * rows - 1) * rise), 0.1, steel); for (const f of [0, 1]) K.bar(P(f, 0.5, 0), P(f, 1, top), 0.08, steel); K.bar(P(0, 1, 0), P(1, 1, top), 0.08, steel);
+  // Legs down to the roof, which may be pitched or lie lower on one side, with a frame where they are long. Braces, and railings on the open sides.
+  const inner = (e: number) => Math.min(0.95, Math.max(0.05, e)), roof = (f: number, g: number) => { const p = mix(mix(a, b, f), mix(d, c, f), g); return w.collision.floor(p[0], p[1], 1e4).y - y; }, foot = (f: number, g: number) => { const h = roof(f, g); return h > -8 ? h : roof(inner(f), inner(g)); }; // a corner may hang over the edge of the house
+  for (const f of [0, 0.5, 1]) for (const g of [0, 0.5, 1]) { const h = foot(f, g), t = g ? 0.3 + (g * rows - 1) * rise : 0.06; if (g || h < -0.15) K.bar(P(f, g, h - 0.03), P(f, g, t), 0.1, steel); }
+  for (const f of [0, 1]) { K.bar(P(f, 0.5, 0), P(f, 1, top), 0.08, steel); if (foot(f, 0) < -1) { K.bar(P(f, 0, -0.06), P(f, 1, -0.06), 0.08, steel); K.bar(P(f, 0, foot(f, 0)), P(f, 0.5, -0.06), 0.06, steel); } }
+  K.bar(P(0, 1, 0), P(1, 1, top), 0.08, steel); if (Math.min(foot(0, 0), foot(1, 0)) < -1) K.bar(P(0, 0, foot(0, 0)), P(1, 0, -0.06), 0.06, steel);
   const side = (f: number) => Array.from({ length: 4 }, (_, j) => P(f, j / 3, 0.3 + Math.max(0, (j / 3) * rows - 1) * rise)); K.handrail(side(0), 1.05, steel); K.handrail(side(1), 1.05, steel); K.handrail([P(0, 1, top), P(1, 1, top)], 1.05, steel);
 }
