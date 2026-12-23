@@ -94,7 +94,8 @@ export function stand(g: Game): Built {
   const glass = new THREE.Mesh(geometry(pane.done()), PANE);
   glass.renderOrder = 3;
   const [rx, , rz] = B.world(-4.25, 0, (N + S0) / 2), [px, , pz] = B.world(2.54, 0, -6.2), [yx, , yz] = B.world(-15.8, 0, -6.6);
-  const patio = { x: px, z: pz, a: AT.a, hx: 2.66, hz: 6.4, y0: AT.y - 0.6, y1: AT.y + 2.3, color: 0xffdf9e, level: 0, keep: 1 }, garden = { x: yx, z: yz, a: AT.a, hx: 4.0, hz: 6.8, y0: AT.y - 0.6, y1: AT.y + 3.2, color: 0xffcf8a, level: 0, keep: 1 };
+  // The light outside fades out over the last steps instead of ending in a line on the pavement.
+  const patio = { x: px, z: pz, a: AT.a, hx: 4.4, hz: 8.2, y0: AT.y - 0.6, y1: AT.y + 4.8, color: 0xffdf9e, level: 0, keep: 1, soft: 2.6 }, garden = { x: yx, z: yz, a: AT.a, hx: 5.6, hz: 8.6, y0: AT.y - 0.6, y1: AT.y + 5.8, color: 0xffcf8a, level: 0, keep: 1, soft: 2.8 };
   return B.built({
     extra: [lit.mesh(1), dull.mesh(), glass],
     rooms: [{ x: rx, z: rz, a: AT.a, hx: 4.17, hz: 3.92, y0: AT.y - 0.05, y1: AT.y + CEIL + 0.02, color: 0xfff1d6, level: 0.92, keep: 0.2 }, patio, garden],

@@ -18,9 +18,9 @@ const PLAY = async ({ log, seconds, rate, fps, volume, seed }) => {
     window.AudioContext = function () { return off; };
     a.volume = volume; a.start(); a.out.gain.value = volume;
     const unknown = new Set(), run = ([, f, args, pan]) => { if (typeof a[f] !== 'function') { unknown.add(f); return; } a.pan = pan; try { a[f](...args.map((v) => v ?? undefined)); } catch (e) { unknown.add(`${f}(${args}): ${e.message}`); } a.pan = 0; };
-    // What runs when the shot begins has been running before. Its first level counts from the start.
+    // What runs when the shot begins has been running before: the rig puts that at the front, with picture 0.
     const first = new Map();
-    for (const e of log) if (e[1] === 'loop' && e[0] <= fps && !first.has(e[2][0])) first.set(e[2][0], e);
+    for (const e of log) if (e[1] === 'loop' && e[0] === 0 && !first.has(e[2][0])) first.set(e[2][0], e);
     for (const e of first.values()) run(e);
     const at = new Map();
     for (const e of log) if (e[0] / fps < seconds) at.set(e[0], [...(at.get(e[0]) ?? []), e]);

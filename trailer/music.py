@@ -92,7 +92,7 @@ def kick(dull=False):
 
 @kept
 def clap(i=0):
-    """Three hands almost together, then what the room gives back."""
+    """Three hands almost together, then what the room gives back. The second one is the beat, so it is played 10.5 ms early."""
     t = clock(0.5)
     e = sum(g * np.where(t >= s, np.exp(-(t - s) / d), 0) for s, d, g in ((0, 0.0035, 0.8), (0.0105, 0.0035, 0.7), (0.0215, 0.06, 1.0)))
     mid, x = rng.standard_normal(len(t)), []
@@ -346,7 +346,7 @@ def drums(bar, claps=1.0, hats=1.0, shaker=0.0, congas=0.0, ride=0.0, rims=0.0, 
             hit(at(bar, s))
     for s in (4, 12):
         if claps and not inside(s, thin):
-            play("clap", s, clap(bar % 3), claps)
+            play("clap", s, clap(bar % 3), claps, 0, 0.0105)
     for s in (2, 6, 10, 14):
         play("hats", s, hat((bar * 4 + s) % 5, 0.055, 0.045), hats * (1 if s % 8 == 6 else 0.88) * (0.45 if inside(s, thin) else 1), 0.12)
     for s in range(16):
@@ -462,7 +462,7 @@ def dawn():
 def bat(shots):
     """When the bat meets the ball in the film, from what the rig wrote down, and the beat on which the drums come back:
     the same one if the ball is hit on a beat, else the next."""
-    f, hit = Path(shots) / "batting" / "sound.json", 24.5
+    f, hit = Path(shots) / "batting" / "sound.json", 23.6
     if f.exists():
         cracks = [e[0] for e in json.loads(f.read_text()) if e[1] == "play" and e[2][0] == "crack"]
         hit = 23 + cracks[0] / 30 if cracks else hit
@@ -504,7 +504,7 @@ def groove_in_c():
         bed(23, hush, (53, 60, 62, 69, 72), 0.62, 2600, 0.3, 0.1)
         air(23.0, hush, 350, 5000, 0.5)
         for i in range(int(np.ceil((hush - 23) * 8))):
-            if i % 4 == 0:
+            if i % 4 == 0 and 23 + i / 8 < HIT - 0.2:
                 hit(23 + i / 8, 0.5 + 0.015 * i, True)
             if not READ:
                 add("hats", shake(i % 6), 23 + i / 8 + (SWING if i % 2 else 0) - 0.014, (0.3 + 0.025 * i) * BEADS[i % 4], -0.22)
@@ -565,16 +565,16 @@ def golden_hour():
         for i in range(32):
             add("hats", shake(i % 6), at(24, i) - 0.014, (0.15 + 0.6 * i / 32) * BEADS[i % 4], -0.2)
         for s, v in ((8, 0.3), (12, 0.45), (14, 0.5), (15, 0.65)):
-            add("clap", clap(1), at(25, s), v)
+            add("clap", clap(1), at(25, s) - 0.0105, v)
     air(50, 52, 350, 8000, 0.6)
     backwards("piano", (64, 67, 69, 72), 52.0, 1.0, 0.5)
 
 
 def groove_in_f():
     """52 to 76, with more in it. A chord for each game until 60, then the hours go by, clothes change at 66 and vehicles at 72."""
-    top = {"F": (64, 67, 69, 72), "Dm": (60, 65, 69, 76), "Bb": (62, 65, 69, 74), "C": (58, 62, 65, 72), "Gm": (58, 62, 65, 69), "Am": (60, 64, 67, 72)}
-    low = {"F": (57, 60, 64), "Dm": (53, 57, 60), "Bb": (53, 58, 62), "C": (53, 58, 62), "Gm": (53, 58, 62), "Am": (52, 55, 60)}
-    wide = {"F": (53, 60, 64, 69, 79), "Dm": (50, 57, 65, 69, 76), "Bb": (53, 58, 62, 69, 74), "C": (55, 58, 65, 67, 74), "Gm": (55, 58, 65, 69, 74), "Am": (52, 60, 64, 67, 76)}
+    top = {"F": (64, 67, 69, 72), "Dm": (60, 65, 69, 76), "Bb": (62, 65, 69, 74), "C": (58, 62, 65, 72), "Gm": (58, 62, 65, 69), "Am": (60, 64, 67, 72), "C6": (60, 64, 67, 74)}
+    low = {"F": (57, 60, 64), "Dm": (53, 57, 60), "Bb": (53, 58, 62), "C": (53, 58, 62), "Gm": (53, 58, 62), "Am": (52, 55, 60), "C6": (55, 60, 64)}
+    wide = {"F": (53, 60, 64, 69, 79), "Dm": (50, 57, 65, 69, 76), "Bb": (53, 58, 62, 69, 74), "C": (55, 58, 65, 67, 74), "Gm": (55, 58, 65, 69, 74), "Am": (52, 60, 64, 67, 76), "C6": (55, 60, 64, 69, 74)}
     for i, r in enumerate(("F", "Dm", "Bb", "C", "Gm", "Am", "Bb", "C", "F", "Dm")):
         bar, t = 26 + i, 52 + 2 * i
         drums(bar, hats=1.05, shaker=0.95, congas=0.8, ride=0.45 if t < 60 else 0.7, rims=0.5)
@@ -588,10 +588,10 @@ def groove_in_f():
     for i, c in enumerate(rise):  # 66.0 to 68.5, a chord a beat, each a little higher
         chord("piano", c, 66 + i / 2, 0.24, 0.66 + 0.03 * i, 0.002)
         if i % 2 == 0 and not READ:
-            add("clap", clap(1), 66 + i / 2, 0.45)
-    for bar, two in ((36, ("Bb", "Am")), (37, ("Gm", "C"))):  # four vehicles, a second each
+            add("clap", clap(1), 66 + i / 2 - 0.0105, 0.45)
+    for bar, two in ((36, ("Bb", "Am")), (37, ("Gm", "C6"))):  # four vehicles, a second each. The flying L car hums an E and a B
         drums(bar, hats=1.05, shaker=0.95, congas=0.8, ride=0.7, steps=(0, 4, 8, 12) if bar == 36 else (0, 4, 8, 12, 14))
-        line(bar, WALK_F["".join(two)])
+        line(bar, WALK_F["BbAm" if bar == 36 else "GmC"])
         for h, r in enumerate(two):
             bed(bar * 2 + h, bar * 2 + h + 1, wide[r], 0.95, 3000, 0.12, 0.2)
             chord("keys", low[r], at(bar, 8 * h), 0.7, 0.7)
@@ -601,7 +601,7 @@ def groove_in_f():
     run = ((67, 69, 74, 77), (69, 72, 76, 79), (69, 74, 77, 81))
     plucks([(at(30, i), run[i // 16][(0, 1, 2, 3, 2, 1, 2, 1)[i % 8]], 0.6 if i % 4 == 0 else 0.46, 0.4) for i in range(48)])  # the clock runs from 60 to 66
     plucks([(69.0, 76, .6), (69.25, 79, .55), (69.5, 81, .9), (70.25, 79, .55), (70.5, 84, .95), (71.0, 81, .65), (71.25, 79, .55), (71.5, 76, .6)])  # the pin drops at 69.5, one stands there at 70.5
-    plucks([(72.0, 81, .85), (72.75, 74, .55), (73.0, 79, .85), (73.75, 72, .55), (74.0, 77, .85), (74.75, 74, .55), (75.0, 74, .75), (75.25, 77, .7), (75.5, 79, .8), (75.75, 81, .9)])
+    plucks([(72.0, 81, .85), (72.75, 74, .55), (73.0, 79, .85), (73.75, 72, .55), (74.0, 77, .85), (74.75, 74, .55), (75.0, 74, .75), (75.25, 76, .7), (75.5, 79, .8), (75.75, 81, .9)])
     for t, g in ((52, 0.9), (54, 0.35), (56, 0.35), (58, 0.35), (60, 0.8), (66, 0.5), (69, 0.5), (70.5, 0.5), (72, 0.8), (73, 0.4), (74, 0.4), (75, 0.4), (76, 0.7)):
         crash(t, g)
     for t in (58.75, 67.75, 74.6):

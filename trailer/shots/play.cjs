@@ -23,6 +23,7 @@ const hands = {
     for (const a of ['Lake Michigan', 'The lakefront']) if (!D.hoods.includes(a)) D.hoods.push(a);
     G.seen = -1; sim.input.lock = () => {};
     q('.notes').replaceChildren(); q('.gains').replaceChildren(); H.waiting.length = H.arriveQ.length = 0; H.arriveT = 0; q('.arrive').hidden = true;
+    for (const a of document.getAnimations()) try { a.finish(); } catch { /* one without an end */ }
   },
   /** How far to turn, -1 to 1, to follow a line of points: look `far` metres ahead and go there. `bend` is what the steering angle does. */
   steer(line, far, bend = 1, hold = 1) {
@@ -38,6 +39,8 @@ const hands = {
   thumb(gas, left) { const k = Math.abs(left) < 0.015 ? 0 : Math.sign(left) * (0.12 + 0.88 * Math.min(1, Math.abs(left) / 1.35)); sim.input.stick = [-Math.max(-0.78, Math.min(0.78, k)), gas]; },
   /** Turn the view with the mouse until it looks this way. */
   aim(yaw, pitch) { const P = sim.player, s = 0.0021 * sim.settings.sensitivity, d = Math.atan2(Math.sin(yaw - P.yaw), Math.cos(yaw - P.yaw)); sim.input.turn(-d / s, -(pitch - P.pitch) / s); },
+  /** One more line for the style sheet, for this shot only. */
+  style(t) { const e = document.createElement('style'); e.className = 'lab'; e.textContent = t; document.head.append(e); },
   /** The picture of a mouse pointer, which a filmed page does not have. */
   mouse(x, y, down) {
     let e = document.querySelector('.film-mouse');
@@ -46,6 +49,8 @@ const hands = {
   },
 };
 const third = { foot: 'third', ride: 'third' };
+/** What the Look page ends with. */
+const flag = { skin: 'tan', hair: 'short', hairColor: 'brown', top: 'flag', bottom: 'jeans', hat: 'cap', glasses: 'none' };
 
 module.exports = [
   // Along the lake toward downtown, on the Lakefront Trail.
@@ -60,9 +65,9 @@ module.exports = [
   // Up from the corner of Wells Street and North Avenue.
   { ...hands, id: 'jetpack', seconds: 3, hud: true, date: '2026-06-20T08:20:00-05:00', save: { xp: 1262, camera: third }, weather: { temp: 73, feels: 73, wind: 8 },
     caption: { text: 'Fly over it', at: 'high', from: 0.2 },
-    async setup() { await R.go(1281, 971, -2.9); await this.luck(12); sim.garage.summon('jetpack'); sim.player.pitch = 0.05; await this.run(1.2); this.tidy(); },
+    async setup() { await R.go(1270.5, 977, -2.9); await this.luck(12); sim.garage.summon('jetpack'); sim.player.pitch = 0.05; await this.run(1.2); this.tidy(); },
     frame(t) {
-      if (t > 0.18) R.keys('Space', 'ShiftLeft');
+      if (t > 0.1) R.keys('Space', 'ShiftLeft');
       this.thumb(0.5 * R.ease((t - 0.9) / 1.6), 0);
       const [y, p] = R.at([[0, -2.92, 0.05], [0.5, -2.92, 0.04], [3, -2.86, -0.3]], t); this.aim(y, p);
     } },
@@ -76,14 +81,14 @@ module.exports = [
 
   // Batting practice at Wrigley Field. The swing comes at the right moment, the rest is the game's own.
   { ...hands, id: 'batting', seconds: 5, take: 369, up: 12, hud: true, date: '2026-06-20T17:50:00-05:00', save: { xp: 1310, camera: third, quests: { homerun: 1 }, counts: { 'how:bat': 9 }, places: ['wrigley'] }, weather: { temp: 78, feels: 78, wind: 8, from: 215 },
-    caption: { text: 'Step up to the plate', at: 'high', from: 0.95, to: 3.5 },
+    caption: { text: 'Step up to the plate', at: 'high', from: 0.8, to: 2.8 },
     async setup() {
       const { fromHome, YAW_OUT } = await import('/src/landmarks/wrigley/plan.ts'), { SWING } = await import('/src/landmarks/wrigley/game/stance.ts'); this.SWING = SWING;
       await R.go(...fromHome(-1.2, 1.5), YAW_OUT); await this.luck(14); await this.run(0.6);
       const B = (this.B = sim.stage.scene.children.find((c) => c.name === 'ballgame').userData.batting);
       B.rnd = this.dice(1); R.tap('KeyE'); await this.run(0.1);
       B.aim.up = this.up * Math.PI / 180; B.told = true; // as with W and S; and the word about the wind has been said
-      while (B.peek().phase !== 'windup' || B.peek().t < 0.9) await this.run(1 / 30);
+      while (B.peek().phase !== 'pitch' || B.peek().t < 0.185) await this.run(1 / 30);
       this.tidy();
     },
     // A press may lie anywhere between two pictures. This one comes when the ring has just closed.
@@ -99,9 +104,9 @@ module.exports = [
       await R.go(...st.world(...st.plan.door), 0); await this.luck(15); await this.run(0.4);
       T.fleet.clock = l.phase + 200 * T.HEADWAY + l.halts[h].from + 3; const [sx, sz] = st.world(0, 0); P.x = sx; P.z = sz; T.fleet.update(0);
       const tr = T.fleet.list.find((k) => k.line === l && k.halt === h); T.ride.board(tr, 3, -3.55, 0);
-      T.fleet.clock += l.halts[h].to - tr.t + 26; T.ride.trip.next = h + 1; T.ride.trip.at = -1; await this.run(1.2); this.a0 = T.ride.trip.a; this.tidy();
+      T.fleet.clock += l.halts[h].to - tr.t + 27.5; T.ride.trip.next = h + 1; T.ride.trip.at = -1; await this.run(1.2); this.a0 = T.ride.trip.a; this.tidy();
     },
-    frame(t) { const a = sim.game.trains.ride.trip.a - Math.PI / 2, [y, p] = R.at([[0, 0.75, -0.02], [3, 0.95, -0.02]], t); this.aim(a + y, p); } },
+    frame(t) { const a = sim.game.trains.ride.trip.a - Math.PI / 2, [y, p] = R.at([[0, 1, -0.03], [3, 1.16, -0.03]], t); this.aim(a + y, p); } },
 
   // Gene, on the sand at North Avenue Beach.
   { ...hands, id: 'talk', seconds: 4, hud: true, date: '2026-06-20T18:55:00-05:00', save: { xp: 1345, camera: third, counts: { 'met:gene': 4 } }, settings: { fov: 56 }, weather: { temp: 77, feels: 77, wind: 8 },
@@ -133,8 +138,8 @@ module.exports = [
   // The Look page.
   { ...hands, id: 'look', seconds: 3, hud: true, date: '2026-06-20T19:00:00-05:00', save: { xp: 2640, quests: { homerun: 1, lride: 1, hotdog: 1, dibs: 1, fish1: 1 }, camera: third }, weather: { temp: 77, feels: 77, wind: 7 },
     caption: { text: 'Make it yours', at: 'high', from: 0.2 },
-    async setup() { await R.go(2110, 640, -0.4); await this.luck(18); await this.run(0.6); R.tap('KeyL'); await this.run(0.2); sim.game.studio = 3.0; await this.run(0.2); this.tidy(); this.n = 0; },
-    put: [['City flag tee', 'Ball cap'], ['Striped tee', 'Shorts', 'Sunglasses'], ['No ketchup tee', 'Hot dog hat'], ['January parka', 'Beanie', 'Black pants'], ['Dibs tee', 'Fedora', 'Khakis']],
+    async setup() { await R.go(2110, 640, -0.4); await this.luck(18); await this.run(0.6); R.tap('KeyL'); await this.run(0.2); sim.game.studio = 3.0; await this.run(0.2); this.tidy(); this.n = 0; this.style('.film .cap.high { left: 52.8%; }'); },
+    put: [['Striped tee', 'Shorts', 'Sunglasses'], ['No ketchup tee', 'Hot dog hat'], ['January parka', 'Beanie', 'Black pants', 'No glasses'], ['Dibs tee', 'Fedora', 'Khakis'], ['City flag tee', 'Ball cap', 'Jeans']],
     frame(t) {
       const n = Math.floor(t / 0.5 + 0.02);
       if (n > this.n) { this.n = n; for (const w of this.put[n - 1] ?? []) [...document.querySelectorAll('.pane.look button')].find((b) => b.textContent.trim() === w && !b.disabled)?.click(); }
@@ -142,9 +147,9 @@ module.exports = [
     } },
 
   // The map: a pin on the Honeycomb, and there one stands.
-  { ...hands, id: 'map', seconds: 3, hud: true, date: '2026-06-20T19:20:00-05:00', save: { xp: 2655, quests: { homerun: 1, lride: 1, hotdog: 1 }, places: ['wrigley', 'northbeach', 'wieners', 'zoo', 'belmontharbor', 'oakbeach', 'gallagher', 'chess'], hoods: ['Lake View', 'Lincoln Park', 'Old Town', 'Wrigleyville'] }, weather: { temp: 77, feels: 77, wind: 7 },
-    caption: { text: 'Teleport anywhere on the map', at: 'high', from: 0.2 },
-    async setup() { await R.go(2067, 655, 0.3); await this.luck(19); await this.run(1.6); this.tidy(); this.st = 0; R.tap('KeyM'); await this.run(0.1); const M = sim.menu.map; M.cx = 1640; M.cz = 330; M.s = 0.62; M.draw(); },
+  { ...hands, id: 'map', seconds: 3, hud: true, date: '2026-06-20T19:20:00-05:00', save: { xp: 2655, camera: third, look: flag, quests: { homerun: 1, lride: 1, hotdog: 1 }, places: ['wrigley', 'northbeach', 'wieners', 'zoo', 'belmontharbor', 'oakbeach', 'gallagher', 'chess'], hoods: ['Lake View', 'Lincoln Park', 'Old Town', 'Wrigleyville'] }, weather: { temp: 77, feels: 77, wind: 7 },
+    caption: { text: 'Teleport anywhere on the map', at: 'high', from: 0.1, to: 1.6 },
+    async setup() { await R.go(2067, 655, 0.3); await this.luck(19); await this.run(1.6); this.tidy(); this.st = 0; R.tap('KeyM'); await this.run(0.1); const M = sim.menu.map; M.cx = 1640; M.cz = 330; M.s = 0.62; M.draw(); this.style('.film .cap.high { background: #17252fe8; border-radius: 8px; padding: 13px 24px 11px; text-shadow: none; }'); },
     frame(t) {
       const M = sim.menu.map, on = sim.menu.isOpen, box = M.el.getBoundingClientRect(), px = (1463 - M.cx) * M.s + M.W / 2 + box.left, py = (240 - M.cz) * M.s + M.H / 2 + box.top;
       const b = M.goBtn.getBoundingClientRect(), bx = b.width ? b.left + b.width * 0.55 : px, by = b.width ? b.top + b.height * 0.6 : py;
@@ -152,23 +157,27 @@ module.exports = [
       if (t >= 1.5 && this.st === 1) { this.st = 2; M.goBtn.click(); }
       const [x, y] = t < 0.55 ? R.at([[0, px + 210, py + 130], [0.42, px, py]], t) : R.at([[0.7, px, py], [1.35, bx, by]], t);
       this.mouse(x, y, Math.abs(t - 0.53) < 0.08 || Math.abs(t - 1.5) < 0.08); document.querySelector('.film-mouse').hidden = !on;
+      if (!on) { sim.input.stick = [0, 0.55 * R.ease((t - 1.7) / 0.5)]; this.y0 ??= sim.player.yaw; this.aim(this.y0 - 0.06 * R.ease((t - 1.6) / 1.6), -0.03); }
     } },
 
   // What XP unlocks, one second each.
   { ...hands, id: 'cab', seconds: 1, hud: true, date: '2026-06-20T19:40:00-05:00', save: { xp: 2690 }, weather: { temp: 76, feels: 76, wind: 7 },
     line: [[1000, 988], [1500, 996]],
-    ride() { R.keys('ShiftLeft'); this.thumb(0.6, this.steer(this.line, 14)); },
-    async setup() { await R.go(1095, 990, -Math.PI / 2); await this.luck(20); sim.garage.summon('cab'); await this.run(3, () => this.ride()); this.tidy(); },
-    frame() { this.ride(); } },
-  { ...hands, id: 'hover', seconds: 1, hud: true, date: '2026-06-20T19:55:00-05:00', save: { xp: 4120 }, weather: { temp: 76, feels: 76, wind: 7 },
-    line: [[2140, 775], [2198, 858], [2240, 960]],
+    ride(t) { R.keys('ShiftLeft'); this.thumb(0.6, this.steer(this.line, 14)); this.aim(-Math.PI / 2 - 0.5 + 0.12 * t, -0.13); },
+    async setup() { await R.go(1095, 990, -Math.PI / 2); await this.luck(20); sim.garage.summon('cab'); await this.run(3, () => this.ride(0)); this.tidy(); },
+    frame(t) { this.ride(t); } },
+  { ...hands, id: 'hover', seconds: 1, hud: true, date: '2026-06-20T19:55:00-05:00', save: { xp: 4120, look: flag }, weather: { temp: 76, feels: 76, wind: 7 },
+    line: [[2302, 690], [2313, 770], [2322, 840], [2330, 920]],
     ride() { R.keys('ShiftLeft'); this.thumb(0.6, this.steer(this.line, 14, 0.42, 4.5)); },
-    async setup() { await R.go(2160, 802, -2.5); await this.luck(21); sim.garage.summon('hover'); await this.run(2, () => this.ride()); this.tidy(); },
+    async setup() { await R.go(2304, 706, -2.98); await this.luck(21); sim.garage.summon('hover'); const v = sim.garage.current, wet = (d) => sim.world.surface(...v.forward(d)).water; await this.run(1.5, () => this.ride()); for (let i = 0; i < 120 && !wet(10.5); i++) await this.run(1 / 30, () => this.ride()); this.tidy(); },
     frame() { this.ride(); } },
   { ...hands, id: 'heli', seconds: 1, hud: true, date: '2026-06-20T20:05:00-05:00', save: { xp: 5640 }, weather: { temp: 75, feels: 75, wind: 7 },
-    async setup() { await R.go(1900, 1180, -2.95); await this.luck(22); const P = sim.player; P.y = 130; sim.garage.summon('jetpack'); sim.garage.current.y = 130; sim.garage.current.grounded = false; sim.garage.summon('heli'); const v = sim.garage.current; v.y = 130; v.grounded = false; await this.run(2.4, () => { R.keys('KeyW', 'ShiftLeft'); this.aim(-2.95, -0.12); }); this.tidy(); },
-    frame() { R.keys('KeyW', 'ShiftLeft'); this.aim(-2.95, -0.12); } },
+    // In a gentle turn: the machine follows the view a little late and leans into it.
+    turn(t) { R.keys('KeyW', 'ShiftLeft'); this.aim(-2.55 - 0.5 * t, -0.1); },
+    async setup() { await R.go(1860, 1330, -1.4); await this.luck(22); const P = sim.player; P.y = 118; sim.garage.summon('jetpack'); sim.garage.summon('heli'); await this.run(2.4, (t) => this.turn(t - 2.4)); this.tidy(); },
+    frame(t) { this.turn(t); } },
   { ...hands, id: 'lcar', seconds: 1, hud: true, date: '2026-06-20T20:20:00-05:00', save: { xp: 8110, keys: ['beach', 'hamlin', 'walsh'] }, weather: { temp: 74, feels: 74, wind: 6 },
-    async setup() { await R.go(2330, 1300, -3.0); await this.luck(23); const P = sim.player; P.y = 150; sim.garage.summon('jetpack'); sim.garage.current.y = 150; sim.garage.current.grounded = false; sim.garage.summon('lcar'); const v = sim.garage.current; v.y = 150; v.grounded = false; await this.run(2.4, () => { R.keys('KeyW', 'ShiftLeft'); this.aim(2.95, -0.16); }); this.tidy(); },
-    frame() { R.keys('KeyW', 'ShiftLeft'); this.aim(2.95, -0.16); } },
+    turn(t) { R.keys('KeyW', 'ShiftLeft'); this.aim(2.62 + 0.45 * t, -0.1); },
+    async setup() { await R.go(2330, 1500, 1.5); await this.luck(23); const P = sim.player; P.y = 105; sim.garage.summon('jetpack'); sim.garage.summon('lcar'); await this.run(2.4, (t) => this.turn(t - 2.4)); this.tidy(); },
+    frame(t) { this.turn(t); } },
 ];

@@ -55,7 +55,7 @@ module.exports = [
     id: 'bite', seconds: 2, way, dice, fishing, date: HARBOR,
     async setup() { await this.fishing(); R.cast(0.6, 1.5); R.bite('largemouth', 21, 1 + 1 / 30, [0.47]); },
     frame(t) { if (!t) this.camera(0); }, // the size of the bobber follows the camera
-    camera(t) { const f = sim.game.fishing, [bx, bz] = R.spot ??= f.place(f.angler.dist, f.angler.side), k = 1.62 - 0.14 * t; R.look([bx + 0.82 * k, 0.36 - 0.02 * t, bz + 0.57 * k], [bx - 0.6, 0.075, bz - 0.24], 28); },
+    camera(t) { const f = sim.game.fishing, [bx, bz] = this.spot ??= f.place(f.angler.dist, f.angler.side), k = 1.62 - 0.14 * t; R.look([bx + 0.82 * k, 0.36 - 0.02 * t, bz + 0.57 * k], [bx - 0.6, 0.075, bz - 0.24], 28); },
   },
   {
     id: 'catch', seconds: 3, way, dice, fishing, date: HARBOR,
@@ -78,78 +78,78 @@ module.exports = [
   {
     id: 'platform', seconds: 2, way, dice, alone: true, date: '2026-06-20T18:40:00-05:00', caption: { text: 'Ride the L', from: 0.2 },
     async setup() {
-      const T = sim.game.trains, st = (R.st = T.stations.find((s) => s.plan.id === 'armitage')), l = T.lines[0], h = l.halts.find((k) => k.id === 'armitage');
+      const T = sim.game.trains, st = (this.st = T.stations.find((s) => s.plan.id === 'armitage')), l = T.lines[0], h = l.halts.find((k) => k.id === 'armitage');
       await R.go(...st.world(-9, 8), 0); await this.dice(5);
-      const P = sim.player; P.y = st.height(st.plan.plats[0], -9, 8); P.vy = 0; P.grounded = true; R.y = P.y;
+      const P = sim.player; P.y = st.height(st.plan.plats[0], -9, 8); P.vy = 0; P.grounded = true; this.y = P.y;
       T.fleet.clock = l.phase + 200 * T.HEADWAY + h.from - 10.6; sim.advance(2, 1 / 30);
     },
-    camera(t) { const [u, v, h, a, b, c] = this.way([[0, -16.6, 6.95, 1.5, -60, 5.2, 1.35], [2, -15, 7.05, 1.55, -60, 4.4, 1.45]], t), p = R.st.world(u, v), q = R.st.world(a, b); R.look([p[0], R.y + h, p[1]], [q[0], R.y + c, q[1]], 50); },
+    camera(t) { const [u, v, h, a, b, c] = this.way([[0, -16.6, 6.95, 1.5, -60, 5.2, 1.35], [2, -15, 7.05, 1.55, -60, 4.4, 1.45]], t), p = this.st.world(u, v), q = this.st.world(a, b); R.look([p[0], this.y + h, p[1]], [q[0], this.y + c, q[1]], 50); },
   },
   {
     id: 'hoops', seconds: 2, way, dice, date: '2026-06-20T19:12:00-05:00', caption: { text: 'Basketball', from: 0.15 },
     async setup() {
       const P = sim.player; sim.store.data.camera.foot = 'third';
       await R.go(1651.7, 447.9); await this.dice(6);
-      const M = sim.game.sites.live.get('courts:35').root.children, H = (R.H = M.find((m) => m.userData.hoops).userData.hoops), Y = M.find((m) => m.userData.yard).userData.yard, h = (R.h = Y.courts[0].hoops[1]), d = 5, s = 0.9;
+      const M = sim.game.sites.live.get('courts:35').root.children, H = (this.H = M.find((m) => m.userData.hoops).userData.hoops), Y = M.find((m) => m.userData.yard).userData.yard, h = (this.h = Y.courts[0].hoops[1]), d = 5, s = 0.9;
       H.pick(Y, 0); sim.advance(0.5, 1 / 30);
       const x = h.x + h.dx * d - h.dz * s, z = h.z + h.dz * d + h.dx * s;
-      R.cues = Y.cues.mesh; P.x = x; P.z = z; P.yaw = H.face = Math.atan2(x - h.x, z - h.z); P.pitch = 0; P.vx = P.vz = 0; this.aim(); sim.advance(1.2, 1 / 30); P.yaw = Math.atan2(P.x - h.x, P.z - h.z); this.aim();
+      this.cues = Y.cues.mesh; P.x = x; P.z = z; P.yaw = H.face = Math.atan2(x - h.x, z - h.z); P.pitch = 0; P.vx = P.vz = 0; this.aim(); sim.advance(1.2, 1 / 30); P.yaw = Math.atan2(P.x - h.x, P.z - h.z); this.aim();
     },
     /** The game aims from the eye of the camera, so for that moment it goes behind the player, as it is when one plays. */
-    aim() { const P = sim.player, h = R.h; sim.stage.camera.position.set(P.x + (P.x - h.x) * 0.6, P.y + 2, P.z + (P.z - h.z) * 0.6); },
-    frame() { if (!R.shot) R.keys('Space'); if (R.H.state === 'load' && R.H.t >= 0.65) { R.shot = true; R.keys(); } this.aim(); }, // let go at the top of the jump
-    camera(t) { const h = R.h, f = h.y - 3.05, [a, b, y, c, d, e] = this.way([[0, 3.0, -6.7, 1.1, 2.5, 0, 2.02], [2, 2.75, -6.45, 1.1, 2.4, 0, 2.02]], t), at = (u, v) => [h.x + h.dx * u - h.dz * v, h.z + h.dz * u + h.dx * v], p = at(a, b), q = at(c, d); R.cues.visible = false; R.look([p[0], f + y, p[1]], [q[0], f + e, q[1]], 44); },
+    aim() { const P = sim.player, h = this.h; sim.stage.camera.position.set(P.x + (P.x - h.x) * 0.6, P.y + 2, P.z + (P.z - h.z) * 0.6); },
+    frame() { if (!this.shot) R.keys('Space'); if (this.H.state === 'load' && this.H.t >= 0.65) { this.shot = true; R.keys(); } this.aim(); }, // let go at the top of the jump
+    camera(t) { const h = this.h, f = h.y - 3.05, [a, b, y, c, d, e] = this.way([[0, 3.0, -6.7, 1.1, 2.5, 0, 2.02], [2, 2.75, -6.45, 1.1, 2.4, 0, 2.02]], t), at = (u, v) => [h.x + h.dx * u - h.dz * v, h.z + h.dz * u + h.dx * v], p = at(a, b), q = at(c, d); this.cues.visible = false; R.look([p[0], f + y, p[1]], [q[0], f + e, q[1]], 44); },
   },
   {
     id: 'tennis', seconds: 2, way, dice, date: '2026-06-20T19:10:00-05:00', caption: { text: 'Tennis', from: 0.15 },
     /** Runs to the ball and swings in time, through the keys. */
     play() {
-      const r = R.T.rally, m = r.near, I = sim.input, K = (R.k ??= {}), set = (k, on) => { if (!!K[k] !== on) { K[k] = on; I.set(k, on); } };
+      const r = this.T.rally, m = r.near, I = sim.input, K = (this.k ??= {}), set = (k, on) => { if (!!K[k] !== on) { K[k] = on; I.set(k, on); } };
       for (const k of ['KeyA', 'KeyD', 'Space']) set(k, false);
       if (r.phase === 'ready' || (r.phase === 'over' && r.t - r.since > 1)) set('Space', true); else if (r.phase === 'live' && r.turn === 1) {
-        if (r.path !== R.seen) { R.seen = r.path; const due = r.path.when(m.x + 0.35) ?? r.t + 1.5, q = r.path.at(due); R.pz = q.z - (q.z > m.z ? 1 : -1) * 0.75; R.due = due - 0.15; }
-        if (r.t > r.path.legs[0].t + 0.3) { if (R.pz - m.z > 0.12) set('KeyD', true); else if (R.pz - m.z < -0.12) set('KeyA', true); }
-        if (R.due && r.t >= R.due - 1 / 60) { set('Space', true); R.due = 0; }
+        if (r.path !== this.seen) { this.seen = r.path; const due = r.path.when(m.x + 0.35) ?? r.t + 1.5, q = r.path.at(due); this.pz = q.z - (q.z > m.z ? 1 : -1) * 0.75; this.due = due - 0.15; }
+        if (r.t > r.path.legs[0].t + 0.3) { if (this.pz - m.z > 0.12) set('KeyD', true); else if (this.pz - m.z < -0.12) set('KeyA', true); }
+        if (this.due && r.t >= this.due - 1 / 60) { set('Space', true); this.due = 0; }
       }
     },
     async setup() {
       const P = sim.player; sim.store.data.camera.foot = 'third';
       await R.go(467, -30); await this.dice(7);
-      const M = sim.game.sites.live.get('courts:27').root.children.find((m) => m.userData.tennis).userData, T = (R.T = M.tennis), Y = (R.Y = M.court), c = Y.courts[1], [x, z] = c.world(-1.2, 5);
+      const M = sim.game.sites.live.get('courts:27').root.children.find((m) => m.userData.tennis).userData, T = (this.T = M.tennis), Y = (this.Y = M.court), c = Y.courts[1], [x, z] = c.world(-1.2, 5);
       P.x = x; P.z = z; sim.advance(0.2, 1 / 30); T.start(Y, c); sim.advance(3.5, 1 / 30);
       for (let i = 0; i < 1200; i++) { this.play(); sim.advance(1 / 30, 1 / 30); const r = T.rally, s = r.far.stroke; if (r.n >= 4 && s?.hit && s.at - r.t < 0.24) break; }
     },
     frame() { this.play(); },
-    camera(t) { const f = R.T.frame, y = f.y(0, 0), p = f.world(-16.6, -1.3 + 0.12 * t), q = f.world(4, 0.35); R.Y.cues.mesh.visible = false; R.look([p[0], y + 1.25, p[1]], [q[0], y + 1.1, q[1]], 42); },
+    camera(t) { const f = this.T.frame, y = f.y(0, 0), p = f.world(-16.6, -1.3 + 0.12 * t), q = f.world(4, 0.35); this.Y.cues.mesh.visible = false; R.look([p[0], y + 1.25, p[1]], [q[0], y + 1.1, q[1]], 42); },
   },
   {
     id: 'golf', seconds: 2, way, dice, date: '2026-06-20T19:20:00-05:00', caption: { text: 'Mini golf', from: 0.15 },
     async setup() {
-      const P = sim.player, G = sim.game, [putt, C] = await Promise.all(['putt', 'course'].map((n) => import(`/src/landmarks/lawn/${n}.ts`))), h = (R.h = C.HOLES[2]);
+      const P = sim.player, G = sim.game, [putt, C] = await Promise.all(['putt', 'course'].map((n) => import(`/src/landmarks/lawn/${n}.ts`))), h = (this.h = C.HOLES[2]);
       sim.store.data.camera.foot = 'third'; sim.store.data.counts['how:golf'] = 9;
       await R.go(...C.toWorld(h, -2.2, 0.4)); await this.dice(8);
-      const [x, z] = C.toWorld(h, -0.75, 0), K = (R.K = G.sites.live.get('minigolf').root.userData.course), rate = 0.72 + Math.min(1, Math.hypot(...sim.stage.conditions.wind) / 14) * 0.65; R.C = C;
+      const [x, z] = C.toWorld(h, -0.75, 0), K = (this.K = G.sites.live.get('minigolf').root.userData.course), rate = 0.72 + Math.min(1, Math.hypot(...sim.stage.conditions.wind) / 14) * 0.65; this.C = C;
       P.place(x, z, 0); sim.advance(0.4, 1 / 30); sim.input.set('KeyE', true); sim.advance(1 / 30, 1 / 30); sim.input.set('KeyE', false); sim.advance(0.5, 1 / 30);
       if (!G.act?.peek) throw new Error('no hole to play');
       /** The best stroke from here: `want` says how good an end is, smaller is better. n thirtieths of a second on the button. */
       const think = (want, wait) => { const q = G.act.peek(), { to } = C.ahead(h, q.x, q.z), d0 = Math.atan2(to[1] - q.z, to[0] - q.x); let best = null; for (let n = 4; n < 38; n++) for (let i = -16; i <= 16; i++) { const dir = d0 + i * 0.008, b = { ...putt.ball(q.x, q.z), y: q.y }; putt.hit(b, dir, n / 30 / 1.35); let k = 0; const T0 = K.clock[3] + (wait + n / 30 + 0.133) * rate; for (; k < 3000 && (b.state === 'roll' || b.state === 'air'); k++) putt.step(h, b, T0 + (k / 300) * rate); const v = want(b, k / 300); if (!best || v < best[0]) best = [v, dir, n, k / 300]; } return best; };
       const press = (dir, n) => { P.yaw = h.a - dir - Math.PI / 2; sim.input.set('Space', true); sim.advance(n / 30, 1 / 30); sim.input.set('Space', false); };
       // The first stroke goes through the mill and stops behind it.
-      const a = think((b) => (b.state === 'rest' && b.x > 6.3 ? Math.abs(b.x - 6.75) + 0.6 * Math.abs(b.z) : 99), 0); R.first = a;
+      const a = think((b) => (b.state === 'rest' && b.x > 6.3 ? Math.abs(b.x - 6.75) + 0.6 * Math.abs(b.z) : 99), 0); this.first = a;
       press(a[1], a[2] + 1); for (let i = 0; i < 600; i++) { sim.advance(1 / 30, 1 / 30); const q = G.act?.peek(); if (!q || (q.phase === 'aim' && q.state === 'rest')) break; }
       sim.advance(1.2, 1 / 30);
-      const b = think((q, s) => (q.state === 'in' ? Math.abs(s - 1.15) : 99), 0); R.second = b; this.n = b[2];
+      const b = think((q, s) => (q.state === 'in' ? Math.abs(s - 1.15) : 99), 0); this.second = b; this.n = b[2];
       P.yaw = h.a - b[1] - Math.PI / 2; sim.advance(0.5, 1 / 30); P.yaw = h.a - b[1] - Math.PI / 2;
-      sim.input.set('Space', true); sim.advance(Math.max(1, this.n - 4) / 30, 1 / 30); R.held = ['Space']; R.left = Math.min(this.n, 4) + 1;
+      sim.input.set('Space', true); sim.advance(Math.max(1, this.n - 4) / 30, 1 / 30); R.held = ['Space']; this.left = Math.min(this.n, 4) + 1;
     },
-    frame() { if (--R.left <= 0) R.keys(); },
-    camera(t) { const y = R.K.base[3], [a, b, h, c, d, e] = this.way([[0, 9.75, -0.62, 0.34, 6.4, 0.12, 0.42], [2, 9.6, -0.5, 0.31, 6.4, 0.16, 0.36]], t), p = R.C.toWorld(R.h, a, b), q = R.C.toWorld(R.h, c, d); const o = sim.stage.scene.getObjectByName('lawn-dots'); if (o) o.visible = false; R.look([p[0], y + h, p[1]], [q[0], y + e, q[1]], 52); },
+    frame() { if (--this.left <= 0) R.keys(); },
+    camera(t) { const y = this.K.base[3], [a, b, h, c, d, e] = this.way([[0, 9.75, -0.62, 0.34, 6.4, 0.12, 0.42], [2, 9.6, -0.5, 0.31, 6.4, 0.16, 0.36]], t), p = this.C.toWorld(this.h, a, b), q = this.C.toWorld(this.h, c, d); const o = sim.stage.scene.getObjectByName('lawn-dots'); if (o) o.visible = false; R.look([p[0], y + h, p[1]], [q[0], y + e, q[1]], 52); },
   },
   {
     id: 'bags', seconds: 2, way, dice, date: '2026-06-20T19:25:00-05:00', caption: { text: 'Bags', from: 0.15 },
     async setup() {
       const P = sim.player, W = sim.world, G = sim.game, { LANES } = await import('/src/landmarks/lawn/bags.ts'), T = await import('/src/landmarks/lawn/toss.ts'), l = LANES[0], H = T.APART / 2, D = Math.PI / 180;
-      const at = (R.at2 = (x, z) => { const c = Math.cos(l.a), s = Math.sin(l.a); return [l.x + x * c + z * s, l.z - x * s + z * c]; }), y = (x, z) => W.surface(...at(x, z)).y;
+      const at = (this.at2 = (x, z) => { const c = Math.cos(l.a), s = Math.sin(l.a); return [l.x + x * c + z * s, l.z - x * s + z * c]; }), y = (x, z) => W.surface(...at(x, z)).y;
       sim.store.data.camera.foot = 'third'; sim.store.data.counts['how:bags'] = 9;
       await R.go(...at(-H - 2.4, 0.6), l.a - Math.PI / 2); await this.dice(9);
       P.place(...at(-H - 0.9, 0.3), l.a - Math.PI / 2); sim.advance(0.5, 1 / 30);
@@ -159,14 +159,14 @@ module.exports = [
       if (G.act?.peek?.().phase !== 'aim') throw new Error('nobody plays');
       sim.advance(0.6, 1 / 30);
       // Which throw lands on the board and slides into the hole?
-      const B = T.BOARD, foot = (R.foot = Math.max(y(H + 0.6, 0) + 0.005, ...[0, 0.6, 1.2].flatMap((u) => [y(H + u, -B.half), y(H + u, B.half)]).map((v) => v - 0.02))), from = [-(T.APART + 0.62) + 0.42, 0.82 + 0.235, 0.93 + y(-H - 0.62, 0.82) - foot], dir = Math.atan2(-from[1], B.hole - from[0]), [wx, wz] = sim.stage.conditions.wind, wind = [wx * Math.cos(l.a) - wz * Math.sin(l.a), wx * Math.sin(l.a) + wz * Math.cos(l.a)];
+      const B = T.BOARD, foot = (this.foot = Math.max(y(H + 0.6, 0) + 0.005, ...[0, 0.6, 1.2].flatMap((u) => [y(H + u, -B.half), y(H + u, B.half)]).map((v) => v - 0.02))), from = [-(T.APART + 0.62) + 0.42, 0.82 + 0.235, 0.93 + y(-H - 0.62, 0.82) - foot], dir = Math.atan2(-from[1], B.hole - from[0]), [wx, wz] = sim.stage.conditions.wind, wind = [wx * Math.cos(l.a) - wz * Math.sin(l.a), wx * Math.sin(l.a) + wz * Math.cos(l.a)];
       let best = null;
       for (let m = 16; m < 78; m++) { const b = T.bag(true); T.toss(b, from, 0.5 - 0.5 * Math.cos((Math.PI * m) / 60 / 1.3), dir, 36 * D); let land = null, k = 0; while (k < 2000 && T.moving(b)) { T.step([b], wind); k++; if (land === null && b.at === 'board') land = [b.u, k / 240]; } if (b.at === 'in' && land && (!best || Math.abs(land[0] - 0.5) < Math.abs(best.u - 0.5))) best = { m, u: land[0], t: land[1], end: k / 240 }; }
-      R.throw = best; if (!best) throw new Error('no such throw');
-      sim.input.set('Space', true); let m = best.m - 8; sim.advance(1 / 60, 1 / 60); if (m % 2) { sim.advance(1 / 60, 1 / 60); m--; } sim.advance((m - 2) / 60, 1 / 30); R.held = ['Space']; R.left = 5; R.roll = Math.random;
+      this.throw = best; if (!best) throw new Error('no such throw');
+      sim.input.set('Space', true); let m = best.m - 8; sim.advance(1 / 60, 1 / 60); if (m % 2) { sim.advance(1 / 60, 1 / 60); m--; } sim.advance((m - 2) / 60, 1 / 30); R.held = ['Space']; this.left = 5; this.roll = Math.random;
     },
-    frame() { if (--R.left <= 0) R.keys(); Math.random = sim.game.act?.peek?.().phase === 'swing' ? () => 0.25 : R.roll; }, // this throw comes out just as it was meant
-    camera(t) { const [a, b, h, c, d, e] = this.way([[0, 6.35, 0.62, 0.72, 2.2, 0.12, 0.62], [2, 6.2, 0.5, 0.66, 2.2, 0.1, 0.5]], t), p = R.at2(a, b), q = R.at2(c, d), o = sim.stage.scene.getObjectByName('lawn-dots'); if (o) o.visible = false; R.look([p[0], R.foot + h, p[1]], [q[0], R.foot + e, q[1]], 48); },
+    frame() { if (--this.left <= 0) R.keys(); Math.random = sim.game.act?.peek?.().phase === 'swing' ? () => 0.25 : this.roll; }, // this throw comes out just as it was meant
+    camera(t) { const [a, b, h, c, d, e] = this.way([[0, 6.35, 0.62, 0.72, 2.2, 0.12, 0.62], [2, 6.2, 0.5, 0.66, 2.2, 0.1, 0.5]], t), p = this.at2(a, b), q = this.at2(c, d), o = sim.stage.scene.getObjectByName('lawn-dots'); if (o) o.visible = false; R.look([p[0], this.foot + h, p[1]], [q[0], this.foot + e, q[1]], 48); },
   },
   {
     id: 'roofs', seconds: 3, way, dice, fly: true, date: '2026-06-20T06:08:00-05:00', caption: { text: '52,000 real buildings', sub: 'Heights measured by laser', from: 0.25 },
@@ -179,19 +179,19 @@ module.exports = [
     camera(t) { const y = sim.world.surface(-366.1, -3110).y, [a, h, b, f] = this.way([[0, -357.4, 1.3, -3108.3, 38], [4, -363.35, 0.9, -3109.45, 36]], t); R.look([a, y + h, b], [-366.6, y + 0.56, -3110], f); },
   },
   {
-    id: 'goat', seconds: 3, way, dice, alone: true, date: '2026-06-20T21:10:00-05:00', save: { keys: ['beach', 'hamlin', 'walsh'] },
+    id: 'goat', seconds: 3, way, dice, alone: true, date: '2026-06-20T20:42:00-05:00', save: { keys: ['beach', 'hamlin', 'walsh'] },
     async setup() {
       await R.go(-365.2, -3108.6, 0.8); await this.dice(13);
       const P = sim.player, G = sim.game; P.place(-365.35, -3109.2, 0.9); sim.advance(0.6, 1 / 30);
       sim.input.set('KeyE', true); sim.advance(1 / 30, 1 / 30); sim.input.set('KeyE', false);
       if (G.act?.title !== 'Three locks') throw new Error('the door did not open');
-      sim.advance(4.45, 1 / 30);
+      sim.advance(4.42, 1 / 30); G.fx.life.fill(1e-3); sim.advance(1 / 30, 1 / 30); // without the confetti
     },
-    camera(t) { const y = sim.world.surface(-366.1, -3110).y, [a, h, b, c, k, d] = this.way([[0, -363.1, 0.72, -3107.2, -366.3, 0.55, -3110.15], [3, -363.3, 0.68, -3107.5, -366.0, 0.6, -3109.95]], t); R.look([a, y + h, b], [c, y + k, d], 38); },
+    camera(t) { const y = sim.world.surface(-366.1, -3110).y, [a, h, b, c, k, d] = this.way([[0, -363.55, 0.74, -3112.75, -366.3, 0.52, -3109.95], [3, -363.75, 0.7, -3112.5, -366.05, 0.6, -3110.0]], t); R.look([a, y + h, b], [c, y + k, d], 38); },
   },
   {
     id: 'day', seconds: 6, way, dice, alone: true, date: '2026-06-20T06:00:00-05:00', settings: { life: 2 }, caption: { text: 'Real Chicago time and weather', from: 0.3 },
-    async setup() { await R.go(12, -672); await this.dice(14); R.y0 = sim.world.surface(8.6, -685.2).y; R.U = (await import('/src/render/materials.ts')).U; sim.advance(8, 1 / 15); },
+    async setup() { await R.go(12, -672); await this.dice(14); this.y0 = sim.world.surface(8.6, -685.2).y; sim.advance(8, 1 / 15); },
     frame(t, dt) {
       const G = sim.game, W = sim.live.data.weather, clock = (d, h) => { V.base = new Date(`${d}T00:00:00-0${d > '2026-11' ? 6 : 5}:00`).getTime() + h * 3600000 - (V.t - V.t0); }, sky = sim.stage.air.skyU.uDrift.value;
       if (t < 3.98) { // one day, with the traffic and the clouds of a film run fast
@@ -199,13 +199,33 @@ module.exports = [
         for (let i = 0; i < 2; i++) sim.advance(dt, dt);
         sky.x += 0.35 * dt; sky.y += 0.1 * dt;
       } else if (t < 4.98) {
-        clock('2026-06-20', 21.2); Object.assign(W, { kind: 'rain', text: 'Rain', cloud: 1, rain: 0.75, visibility: 7000, wind: 12 }); R.U.uWet.value = 1;
+        clock('2026-06-20', 19.75); Object.assign(W, { kind: 'rain', text: 'Rain', cloud: 1, rain: 0.9, visibility: 6000, wind: 12 }); this.cut(1);
       } else {
-        clock('2026-12-20', 16.95); Object.assign(W, { kind: 'snow', text: 'Snow', cloud: 1, rain: 0, snow: 0.75, depth: 4, visibility: 5000, wind: 7, temp: 27, feels: 19 }); R.U.uWet.value = 0;
-        if (!this.winter) { this.winter = true; G.street.last = [1e9, 1e9]; } // people in winter clothes
+        clock('2026-12-20', 16.62); Object.assign(W, { kind: 'snow', text: 'Snow', cloud: 1, rain: 0, snow: 0.85, depth: 4, visibility: 5000, wind: 7, temp: 27, feels: 19 }); this.cut(2);
       }
       sim.live.data.at = Date.now(); G.clock = 0;
     },
-    camera(t) { const [k] = this.way([[0, 0], [6, 1.2]], t); R.look([8.6 - 0.2 * k, R.y0 + 2.3, -685.2 - 0.98 * k], [1.3, R.y0 + 5.6, -721], 56); },
+    /** From one picture to the next: sky, wet ground, bare trees and other people. */
+    cut(n) { if (this.n === n) return; this.n = n; const G = sim.game; sim.live.data.at = Date.now(); G.clock = 0; sim.advance(1 / 30, 1 / 30); sim.stage.air.apply(sim.stage.conditions, sim.stage.camera.position, 0); G.street.last = [1e9, 1e9]; sim.advance(1, 1 / 15); },
+    camera(t) { const [k] = this.way([[0, 0], [6, 1.2]], t); R.look([8.6 - 0.2 * k, this.y0 + 2.3, -685.2 - 0.98 * k], [1.3, this.y0 + 5.6, -721], 56); },
+  },
+  {
+    id: 'zoo', seconds: 4, way, dice, alone: true, date: '2026-06-20T18:45:00-05:00', caption: { text: 'Lincoln Park Zoo', from: 0.3 },
+    async setup() {
+      const P = sim.player, G = sim.game, A = (id) => G.sites.live.get(`zoo-${id}`).zone, near = (z, x, w) => z.animals.map((q) => q.a).sort((a, b) => Math.hypot(a.x - x, a.z - w) - Math.hypot(b.x - x, b.z - w))[0];
+      await R.go(1379, -47.4); sim.advance(2, 1 / 15); await R.go(1351, -194); await this.dice(15);
+      for (const [x, z] of [[1352, -184], [1354, -174], [1356.2, -166.3]]) { Object.assign(P, { x, z, vx: 0, vz: 0 }); sim.advance(0.2, 1 / 30); }
+      this.zone = A; const L = (this.lion = near(A('lions'), 1359.6, -163.8)); L.pick('stand', 40); L.keen = true; L.mind = 40; sim.advance(4, 1 / 30); // up on its feet, and it has noticed somebody
+    },
+    frame(t) {
+      const P = sim.player, G = sim.game; P.vx = P.vz = 0;
+      if (t >= 0.15 && !this.roared) { this.roared = true; this.lion.greet({ x: P.x, y: P.y, z: P.z, near: () => 1 }); }
+      if (t >= 2 && !this.there) { this.there = true; Object.assign(P, { x: 1374, z: -47 }); for (let i = 0; i < 3; i++) { this.zone('water').look = 0; sim.advance(1 / 30, 1 / 30); } this.pink = this.zone('water').animals.filter((q) => q.kind === 'flamingo').map((q) => q.a).map((a) => [a, (1369.2 - a.x) * 0.986 + (a.z + 46.2) * 0.166, (1369.2 - a.x) * 0.166 - (a.z + 46.2) * 0.986]).filter(([, f, s]) => f > 2 && Math.abs(s / f) < 0.5).sort((a, b) => a[1] - b[1])[0]?.[0]; }
+      if (t >= 2.4 && !this.flapped) { this.flapped = true; this.pink?.greet({ x: P.x, y: P.y, z: P.z, near: () => 1 }); }
+    },
+    camera(t) {
+      const y = (x, z) => sim.world.surface(x, z).y;
+      if (t < 2) { const [a, h, b] = this.way([[0, 1356.0, 1.0, -166.0], [2, 1356.5, 0.95, -166.25]], t); R.look([a, y(1356.2, -166.2) + h, b], [1359.9, y(1360, -163.6) + 1.02, -163.8], 42); } else { const [a, h, b] = this.way([[2, 1369.2, 1.15, -46.2], [4, 1368.5, 1.1, -45.8]], t); R.look([a, y(1369, -46) + h, b], [1361.5, y(1369, -46) + 0.85, -44.9], 44); }
+    },
   },
 ];
