@@ -20,7 +20,7 @@ const { open, suite } = require('./lib.cjs');
 
   let r = await p.evaluate(async () => {
     const [x, z] = at(0.5, 31); await sim.teleport(x, z, 0); sim.advance(0.4);
-    const y0 = P.y, stuck = tour([[0.3, 25], [0, 22], [-0.5, 15.2]]);
+    const y0 = P.y, stuck = tour([[0.3, 25], [0, 22], [-1.4, 15.3]]);
     return { y0, stuck, y: P.y, live: [...G.sites.live.keys()].filter((k) => /^cons/.test(k)).join() };
   });
   t.ok(!r.stuck && Math.abs(r.y - 6.86) < 0.03, `walks from the park path through the front door (${r.y0.toFixed(2)} to ${r.y.toFixed(2)} m) ${r.stuck}`);

@@ -53,7 +53,7 @@ const { open, suite } = require('./lib.cjs');
   t.ok(r[0][0] === 'Pat the elk' && r[0][1] === 5 && r[1][1] === 0 && r[2][1] === 0, `patting the elk: +${r[0][1]} XP once, then ${r[1][1]} ("${r[0][2]}")`);
 
   r = await p.evaluate(() => {
-    walk(17, 0); walk(12, 0); walk(8.6, 3.2, 0.5); sim.advance(1.2);
+    walk(17, 0); walk(12, 0); walk(8.0, 4.0, 0.4); sim.advance(1.2);
     const out = [], l = G.locals.list.find((q) => q.id === 'elks-guide');
     for (let i = 0; i < 7; i++) { const a = xp(), pr = prompt(); tap('KeyE'); out.push([pr, xp() - a, said()]); sim.advance(4); }
     return { out, y: P.y, met: G.locals.heard(l), lines: l.lines.length };

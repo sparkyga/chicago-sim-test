@@ -48,8 +48,10 @@ export const GROTTO = house('glasshouse', SHADE);
 /** Panes. The thin glazing bars, and the frames where cells meet, are drawn here. `pane` holds metres along and up and how
  *  milky it is, `edge` the distances to the four sides of the cell. */
 export const GLASS = lambert({
-  name: 'glasshouse-pane', vHead: 'attribute vec3 pane;\nattribute vec4 edge;\nvarying vec3 vG;\nvarying vec4 vE;', vBegin: 'vG = pane;\nvE = edge;', fHead: 'varying vec3 vG;\nvarying vec4 vE;',
+  name: 'glasshouse-pane', uniforms: { uUnder: UNDER }, vHead: 'attribute vec3 pane;\nattribute vec4 edge;\nvarying vec3 vG;\nvarying vec4 vE;', vBegin: 'vG = pane;\nvE = edge;', fHead: 'varying vec3 vG;\nvarying vec4 vE;\nuniform vec4 uUnder;',
   color: `vec2 g = vG.xy;
+    // Not the light of the room boxes: the panes lie in their very sides.
+    rm = vec4(uUnder.rgb * 0.85, 0.94);
     float px = max(max(fwidth(g.x), fwidth(g.y)), 1e-4), far = smoothstep(0.12, 0.5, px), f = pow(1.0 - abs(dot(n, V)), 3.0);
     float bar = max(1.0 - smoothstep(0.017, 0.017 + px, abs(fract(g.x / 0.61 + 0.5) - 0.5) * 0.61), (1.0 - smoothstep(0.008, 0.008 + px, abs(fract(g.y / 1.4 + 0.5) - 0.5) * 1.4)) * 0.6);
     vec2 e = min(vE.xz, vE.yw);

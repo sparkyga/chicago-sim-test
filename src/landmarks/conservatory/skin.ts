@@ -9,10 +9,10 @@ export const WHITE = 0xe9ebe5;
 /** Glass walls and roofs, with the steel that carries them. */
 export class Skin {
   private pos: number[] = []; private nrm: number[] = []; private pane: number[] = []; private edge: number[] = []; private idx: number[] = [];
-  readonly steel = new Shape();
+  readonly steel: Shape;
   /** The same ribs, thinner in triangles, for the shadow map. */
   readonly cast = new Shape();
-  constructor(/** Any point inside, to tell out from in. */ public core: V3) {}
+  constructor(/** Any point inside, to tell out from in. */ public core: V3, /** Add to the steel and glass of another. */ to?: Skin) { this.steel = to?.steel ?? new Shape(); if (to) { this.pos = to.pos; this.nrm = to.nrm; this.pane = to.pane; this.edge = to.edge; this.idx = to.idx; } }
 
   rib(a: V3, b: V3, w = 0.1, shadow = true) {
     this.steel.beam(a, b, w, WHITE, G.PAINT);

@@ -3,9 +3,9 @@ import { inRing } from '../../world/collision';
 import { Ahead, kept } from '../halls/ahead';
 import { dice } from '../halls/form';
 import { BEDS } from './beds';
-import { aroid, banana, basket, boulder, bromeliad, cane, cushion, cycad, fanPalm, fernClump, fig, mum, orchid, palm, Plant, poinsettia, treeFern, tulips } from './flora';
+import { aroid, banana, basket, boulder, bromeliad, cane, cushion, cycad, fanPalm, fernClump, fig, mound, mum, orchid, palm, Plant, poinsettia, row, treeFern, tulips } from './flora';
 import { LEAF, LEAF_SHADE, L } from './leaf';
-import { F, FIG, POOL, TRUNKS, VINE, X } from './plan';
+import { F, FERN, FIG, POOL, TRUNKS, VINE, X } from './plan';
 import { fernEdges, fernGround, fernPath, orchidPath, TABLES } from './rooms';
 import { G, GROTTO } from './glass';
 import type { Season } from './season';
@@ -19,7 +19,7 @@ const one = (f: (p: Plant) => void) => new Ahead(function* () { const p = new Pl
 /** Plants that are set out many times. */
 export const KINDS = {
   fern: one((p) => fernClump(p)), aroid: one(aroid), cane: one(cane), bromeliad: one(bromeliad), cycad: one((p) => cycad(p)), orchid: one(orchid), basket: one(basket),
-  tulips: one(tulips), mum: one(mum), poinsettia: one(poinsettia), cushion: one((p) => cushion(p)),
+  tulips: one(tulips), mum: one(mum), poinsettia: one(poinsettia), cushion: one((p) => cushion(p)), row: one(row), mound: one(mound),
   boulder: new Ahead(function* () { const S = new Shape(); boulder(S, 4, G.BANK); yield; return kept(S); }),
 };
 /** Trees that stand only once: the palms and the old fig, and the tree ferns of the shaded room. */
@@ -76,7 +76,7 @@ export const UNDERGROWTH = new Ahead(function* () {
   // Then ferns, thick on the banks.
   for (let z = X.north + 0.7; z < X.back - 0.5; z += 0.80) { for (let x = -1.5; x < X.fernE - 0.4; x += 0.86) {
     const a = x + (r() - 0.5) * 0.6, c = z + (r() - 0.5) * 0.6, [d] = fernPath(a, c), y = fernGround(a, c), k = r();
-    if (d < 0.42 || y < 5.9 || hypot(a - 9, c + 23.2) < 1.9 || hypot(a - 5.95, c + 14.75) < 0.5) continue;
+    if (d < 0.42 || y < 5.9 || hypot(a - FERN.pool.x, c - FERN.pool.z) < FERN.pool.r + 0.5 || hypot(a - 5.95, c + 14.75) < 0.5) continue;
     if (k < 0.74) S.fern2.push([a, y - 0.04, c, turn(), (d < 1.2 ? 0.8 : 1.15) + r() * 0.55]); else if (k < 0.86 && d > 1.3) S.aroid2.push([a, y - 0.05, c, turn(), 0.9 + r() * 0.6]);
   } if (floor(z) % 4 === 0) yield; }
   for (const [x, z, s] of [[6.7, -15.9, 1.0], [4.2, -15.9, 0.85], [1.0, -22.6, 1.1], [0.6, -30.2, 1], [12.4, -17.2, 1.15], [8.0, -34.9, 0.8], [3.7, -34.9, 0.75], [10.9, -31.2, 0.9], [7.6, -26.0, 0.8]]) S.cycad.push([x, fernGround(x, z) - 0.05, z, turn(), s]);
@@ -90,7 +90,7 @@ export const UNDERGROWTH = new Ahead(function* () {
 });
 
 const FLOWERS: Record<Season, { kind: keyof typeof KINDS; step: number; size: number; /** Kept clear along the kerb. */ rim: number; hues: number[] }> = {
-  spring: { kind: 'tulips', step: 0.50, size: 1.2, rim: 0.2, hues: [0xd63a3a, 0xf3c43c, 0xf1eee6, 0xe07aa6, 0x7d4a9a, 0xf0853c] },
+  spring: { kind: 'tulips', step: 0.54, size: 1.2, rim: 0.2, hues: [0xd63a3a, 0xf3c43c, 0xf1eee6, 0xe07aa6, 0x7d4a9a, 0xf0853c] },
   summer: { kind: 'cushion', step: 0.60, size: 1.0, rim: 0.40, hues: [0xe0457a, 0xf2f0ea, 0x7a4fb8, 0xf0b63a, 0xe2553a, 0xf09ac0] },
   autumn: { kind: 'mum', step: 0.56, size: 0.72, rim: 0.36, hues: [0xd98a2e, 0xb8452f, 0xe9c24a, 0x8f2f45, 0xf1ead8, 0xc96a8f] },
   winter: { kind: 'poinsettia', step: 0.54, size: 1.32, rim: 0.30, hues: [0xc9202c, 0xc9202c, 0xf2e8d6, 0xd63a3a, 0xe88a94, 0xc9202c] },
@@ -109,12 +109,10 @@ export function plant(kind: keyof typeof KINDS, spots: Spot[], mat: THREE.Materi
   m.castShadow = cast; m.receiveShadow = true;
   return m;
 }
-/** The three rooms that stay the same, each in its own group so that far ones can be put away. */
-export function greenery(): Record<'palm' | 'fern' | 'orchid', THREE.Object3D[]> {
-  const S = UNDERGROWTH.get();
-  return {
-    palm: [plant('fern', S.fern, LEAF), plant('aroid', S.aroid, LEAF), plant('cane', S.cane, LEAF), plant('bromeliad', S.bromeliad, LEAF)],
-    fern: [plant('boulder', S.boulder, GROTTO), plant('fern', S.fern2, LEAF_SHADE), plant('aroid', S.aroid2, LEAF_SHADE), plant('cycad', S.cycad, LEAF_SHADE)],
-    orchid: [plant('orchid', S.orchid, LEAF), plant('basket', S.basket, LEAF), plant('fern', S.fern3, LEAF), plant('aroid', S.aroid3, LEAF)],
-  };
+/** The three rooms that stay the same. Palms and ferns come in a north and a south half, so that a look into the next house does not cost all of it. */
+export function greenery(): Record<'palmN' | 'palmS' | 'fernN' | 'fernS' | 'orchid', THREE.Object3D[]> {
+  const S = UNDERGROWTH.get(), half = (kind: keyof typeof KINDS, l: Spot[], mat: THREE.Material, z: number, north: boolean) => plant(kind, l.filter((q) => q[2] < z === north), mat);
+  const palm = (n: boolean) => [half('fern', S.fern, LEAF, 0.6, n), half('aroid', S.aroid, LEAF, 0.6, n), half('cane', S.cane, LEAF, 0.6, n), half('bromeliad', S.bromeliad, LEAF, 0.6, n)];
+  const fern = (n: boolean) => [half('boulder', S.boulder, GROTTO, -24, n), half('fern', S.fern2, LEAF_SHADE, -24, n), half('aroid', S.aroid2, LEAF_SHADE, -24, n), half('cycad', S.cycad, LEAF_SHADE, -24, n)];
+  return { palmN: palm(true), palmS: palm(false), fernN: fern(true), fernS: fern(false), orchid: [plant('orchid', S.orchid, LEAF), plant('basket', S.basket, LEAF), plant('fern', S.fern3, LEAF), plant('aroid', S.aroid3, LEAF)] };
 }

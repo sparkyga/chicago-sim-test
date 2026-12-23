@@ -1,11 +1,11 @@
 import { M } from '../../game/art';
 import { Shape } from '../../world/build/shape';
-import type { V3 } from '../halls/form';
-import { BASE, F, MID, X, Z0 } from './plan';
+import { lathe, type V3 } from '../halls/form';
+import { BASE, F, MID, X, YARD, Z0 } from './plan';
 import { run, Skin, WHITE } from './skin';
 import { G } from './glass';
 
-const { sin, cos, min, max, PI, abs, sqrt } = Math;
+const { sin, cos, min, max, PI, abs, sqrt, round } = Math;
 const clamp = (v: number, a: number, b: number) => min(b, max(a, v));
 /** Straight-line table: x to y. */
 const table = (T: [number, number][]) => (x: number) => { let i = 1; while (i < T.length - 1 && x > T[i][0]) i++; const [a, b] = [T[i - 1], T[i]]; return a[1] + ((b[1] - a[1]) * clamp((x - a[0]) / (b[0] - a[0]), 0, 1)); };
@@ -96,7 +96,7 @@ function divide(S: Skin, z: number, xs: number[], doors: number[], top: number) 
 /** The three houses behind: ferns, orchids and the show house. */
 export function backHouses(S: Skin) {
   S.core = [0, 9, Z0];
-  divide(S, X.back, [-15.9, -14.2, -12.25, -10.15, -8.2, -5.5, -3.7, -1.2, 1.9, 4.95, 7.05, 9.9, 12.6, 15.4], [2, 9], 9.75);
+  divide(S, X.back, [-15.9, -14.2, -12.25, -10.15, -8.2, -5.3, -3.7, -1.2, 1.9, 4.95, 7.05, 9.9, 12.6, 15.4], [2, 5, 9], 9.75);
   // Fern house: a plain gable from north to south, hipped at both ends.
   S.core = [6.8, 8, -24];
   const ys = [8.4, 9.7, 11.6, 13.5], e = (y: number) => 15.4 - 8.6 * ((y - 8.4) / 5.1), w = (y: number) => -2 + 8.8 * ((y - 8.4) / 5.1), a = table([[9.7, X.back], [13.5, -13.4]]), b = table([[9.7, X.north], [13.5, -34.4]]), zs = steps(X.back, X.north, 12), xs = steps(-2, 15.4, 7);
@@ -202,6 +202,12 @@ export function masonry(D: Shape, S: Shape) {
   }
   D.box(0, 9.6, 25.45, 7.2, 0.46, 1.8, WHITE); D.box(0, 9.34, 25.45, 7.0, 0.08, 1.6, 0xd9d9d2);
   D.box(-3.7, (MID + 4.6) / 2, (X.back + X.north) / 2, 3.4, MID - 4.6, abs(X.north - X.back), 0x8f8a80, M.CONCRETE, 'b');
-  // Pipes and a few pots on the service strip.
-  for (const x of [-4.6, -4.25]) D.beam([x, MID + 0.14, X.back], [x, MID + 0.14, X.north], 0.12, 0x9aa19c);
+  // The gardeners' strip between the houses, open to the sky: a step up to it, pipes, a potting bench, soil and spare pots.
+  D.box(-4.5, F + 0.098, X.back + 0.16, 1.6, 0.196, 0.32, 0xa79d8a);
+  for (const x of [-5.15, -4.95]) D.beam([x, MID + 0.14, X.back - 1.2], [x, MID + 0.14, X.north], 0.1, 0x9aa19c);
+  const W = 0x9a7048, y = MID, z = YARD.z;
+  D.box(YARD.x, y + 0.87, z, 0.7, 0.05, 2.2, W, M.BOARDS); D.box(YARD.x, y + 0.3, z, 0.6, 0.04, 2.0, W, M.BOARDS); for (const a of [-1, 1]) for (const b of [-0.29, 0.29]) D.box(YARD.x + b, y + 0.43, z + a * 1.02, 0.06, 0.86, 0.06, W, 0, 'tb');
+  const pot = (x: number, h: number, q: number, r: number, stack = 1) => { for (let i = 0; i < stack; i++) { const b = h + i * r * 0.55; lathe(D, [[r * 0.68, b], [r * 0.94, b + r * 1.5], [r * 1.06, b + r * 1.5], [r * 1.06, b + r * 1.85], [r * 0.9, b + r * 1.85]], 0xb5633f, 0, { n: 9, cx: x, cz: q }); } };
+  pot(YARD.x, y + 0.895, z - 0.8, 0.13, 4); pot(YARD.x - 0.05, y + 0.895, z - 0.42, 0.1, 3); pot(YARD.x + 0.05, y + 0.895, z + 0.5, 0.16); pot(YARD.x, y + 0.32, z + 0.3, 0.15, 2); pot(YARD.x, y, z + 1.7, 0.24); pot(YARD.x + 0.05, y, z + 2.3, 0.2, 2);
+  for (const [dz, h, t] of [[-2.0, 0.09, 0], [-2.05, 0.26, 0.12], [-1.95, 0.43, -0.1]]) { D.at(YARD.x - 0.05, y + h, z + dz, t); D.box(0, 0, 0, 0.5, 0.17, 0.8, [0x5f7a4a, 0x6b5a44, 0x5f7a4a][round(h * 6) % 3], M.FABRIC); D.at(0, 0, 0); }
 }

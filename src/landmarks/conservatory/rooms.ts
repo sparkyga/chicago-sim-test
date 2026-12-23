@@ -3,10 +3,10 @@ import { Builder } from '../../game/builder';
 import { M } from '../../game/art';
 import { C } from '../../world/classes';
 import { Shape } from '../../world/build/shape';
-import { dice, lathe, mix, smooth, TAU, vert } from '../halls/form';
+import { dice, face3, lathe, mix, smooth, TAU, vert } from '../halls/form';
 import { BEDS } from './beds';
 import { G } from './glass';
-import { BENCH, BENCH2, F, FERN, FIG, LABELS, MID, ORCHID, PATH, POOL, TRUNKS, VINE, X, Z0, type P3 } from './plan';
+import { BENCH, BENCH2, F, FERN, FIG, LABELS, LOW, MID, ORCHID, PATH, POOL, TRUNKS, VINE, X, YARD, Z0, type P3 } from './plan';
 import { POSTS } from './shell';
 import { WHITE } from './skin';
 
@@ -61,7 +61,7 @@ export function* furnish(D: Shape) {
 /** Level floor of any outline. */
 function slab(D: Shape, R: Ring, y: number, col: number, code: number) {
   const ix = earcut(R.flat());
-  for (let i = 0; i < ix.length; i += 3) { const [a, b, c] = [ix[i], ix[i + 1], ix[i + 2]].map((q) => [R[q][0], y, R[q][1]]); if ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 0) D.quad(a, b, c, c, col, code); else D.quad(a, c, b, b, col, code); }
+  for (let i = 0; i < ix.length; i += 3) { const [a, b, c] = [ix[i], ix[i + 1], ix[i + 2]].map((q) => [R[q][0], y, R[q][1]]); if ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 0) face3(D, a, b, c, col, code); else face3(D, a, c, b, col, code); }
 }
 
 /** Raised bed: soil, a stone kerb, and a low rail wherever a path runs past. */
@@ -112,17 +112,27 @@ function shelves(D: Shape) {
   for (const s of [-1, 1]) for (let i = 0; i < 10; i++) { const a = -11.2 - i * 2.7, b = a - 2.7; D.beam([orchidPath(a) + s * 1.35, 9.75, a], [orchidPath(b) + s * 1.35, 9.75, b], 0.035, WHITE, G.PAINT); }
 }
 
+/** The banks of the fern room as a grid of heights, the same for drawing and for walking. */
+const BANK = { x0: -2, x1: X.fernE, z0: X.north, z1: X.back, nx: 32, nz: 52 };
+let heights: { H: number[]; P: number[] } | null = null;
+function* bankHeights() {
+  const { x0, x1, z0, z1, nx, nz } = BANK, H: number[] = [], P: number[] = [];
+  if (heights) return heights;
+  for (let j = 0; j <= nz; j++) { for (let i = 0; i <= nx; i++) { const x = mix(x0, x1, i / nx), z = mix(z0, z1, j / nz); H.push(fernGround(x, z)); P.push(fernPath(x, z)[0]); } if (j % 16 === 15) yield; }
+  return (heights = { H, P });
+}
+/** Every cell that is not all path: its four corners, going round, as column, row and place. */
+function* banks({ H, P }: { H: number[]; P: number[] }): Generator<[number, number, P3][]> {
+  const { x0, x1, z0, z1, nx, nz } = BANK, at = (i: number, j: number): [number, number, P3] => [i, j, [mix(x0, x1, i / nx), mix(z0, z1, j / nz), H[j * (nx + 1) + i]]];
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const o = j * (nx + 1) + i; if (max(P[o], P[o + 1], P[o + nx + 1], P[o + nx + 2]) >= -0.12) yield [at(i, j + 1), at(i + 1, j + 1), at(i + 1, j), at(i, j)]; }
+}
+
 /** The fern room: banks, path, steps and running water. */
 export function* grotto(D: Shape) {
-  const st = 0.55, x0 = -2, x1 = X.fernE, z0 = X.north, z1 = X.back, nx = Math.ceil((x1 - x0) / st), nz = Math.ceil((z1 - z0) / st), H: number[] = [], P: number[] = [];
-  const px = (i: number) => mix(x0, x1, i / nx), pz = (j: number) => mix(z0, z1, j / nz);
-  for (let j = 0; j <= nz; j++) { for (let i = 0; i <= nx; i++) { H.push(fernGround(px(i), pz(j))); P.push(fernPath(px(i), pz(j))[0]); } if (j % 16 === 15) yield; }
-  const at = (i: number, j: number) => [px(i), H[j * (nx + 1) + i], pz(j)], hh = (i: number, j: number) => H[max(0, min(nz, j)) * (nx + 1) + max(0, min(nx, i))];
-  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-    const o = j * (nx + 1) + i;
-    if (max(P[o], P[o + 1], P[o + nx + 1], P[o + nx + 2]) < -0.12) continue;
-    const a = at(i, j + 1), b = at(i + 1, j + 1), c = at(i + 1, j), d = at(i, j), k = D.v;
-    for (const [q, u, v] of [[a, i, j + 1], [b, i + 1, j + 1], [c, i + 1, j], [d, i, j]] as const) { const gx = (hh(u + 1, v) - hh(u - 1, v)) / (2 * st), gz = (hh(u, v + 1) - hh(u, v - 1)) / (2 * st), l = hypot(gx, 1, gz); vert(D, q, -gx / l, 1 / l, -gz / l, ROCK, G.BANK); }
+  const G2 = yield* bankHeights(), { nx, nz } = BANK, sx = (BANK.x1 - BANK.x0) / nx, sz = (BANK.z1 - BANK.z0) / nz, hh = (i: number, j: number) => G2.H[max(0, min(nz, j)) * (nx + 1) + max(0, min(nx, i))];
+  for (const c of banks(G2)) {
+    const k = D.v;
+    for (const [i, j, q] of c) { const gx = (hh(i + 1, j) - hh(i - 1, j)) / (2 * sx), gz = (hh(i, j + 1) - hh(i, j - 1)) / (2 * sz), l = hypot(gx, 1, gz); vert(D, [q[0], q[2], q[1]], -gx / l, 1 / l, -gz / l, ROCK, G.BANK); }
     D.idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
   }
   yield;
@@ -133,7 +143,7 @@ export function* grotto(D: Shape) {
     if (i + 1 < w.length) lathe(D, [[FERN.half + 0.06, b[2] - 0.003], [0.01, b[2] - 0.003]], SLATE, G.FLAGS, { n: 14, cx: b[0], cz: b[1] });
   }
   for (const [x, z] of [[7.0, -19.5], [5.7, -31.6], [5.66, -37.0], [6, -13.3]]) { const y = fernPath(x, z)[1]; lathe(D, [[FERN.half + 0.06, y - 0.003], [0.01, y - 0.003]], SLATE, G.FLAGS, { n: 14, cx: x, cz: z }); }
-  for (const [x, z, y] of [[10.35, -15.35, PATH], [1.95, -33.6, 5.5], [9.95, -33.4, 5.5], [8.3, -13.8, F], [3.5, -36.5, F], [8.3, -36.5, F]]) lathe(D, [[FERN.half + 0.06, y - 0.004], [0.01, y - 0.004]], SLATE, G.FLAGS, { n: 14, cx: x, cz: z });
+  for (const [x, z, y] of [[10.35, -15.35, PATH], [1.95, -33.6, LOW], [9.95, -33.4, LOW], [8.3, -13.8, F], [3.5, -36.5, F], [8.3, -36.5, F]]) lathe(D, [[FERN.half + 0.06, y - 0.004], [0.01, y - 0.004]], SLATE, G.FLAGS, { n: 14, cx: x, cz: z });
   // Water.
   const S = FERN.stream, Q = FERN.pool;
   for (let i = 1; i < S.length; i++) {
@@ -169,16 +179,18 @@ export function solids(B: Builder) {
   for (const w of FERN.ways) for (let i = 1; i < w.length; i++) { const a = w[i - 1], b = w[i], p = up(a[0], a[2], a[1]), q = up(b[0], b[2], b[1]); W.ramp(p[0], p[1], p[2], q[0], q[1], q[2], FERN.half * 2 + 0.1, 0.25); }
   for (const w of [...FERN.ways, ...FERN.stairs]) for (const n of w) { const p = up(n[0], n[2], n[1]); W.poly(Array.from({ length: 8 }, (_, i): [number, number] => [p[0] + cos(i * PI / 4) * 0.98, p[2] + sin(i * PI / 4) * 0.98]), p[1] - 0.004, 0.25); }
   for (const [a, b] of FERN.stairs) { const p = up(a[0], a[2], a[1]), q = up(b[0], b[2], b[1]); W.ramp(p[0], p[1], p[2], q[0], q[1], q[2], FERN.half * 2, 0.25); }
-  for (let x = -2; x < X.fernE - 0.1; x += 1.45) for (let z = X.north; z < X.back - 0.1; z += 1.4167) { const c = [[x, z], [x + 1.45, z], [x + 1.45, z + 1.4167], [x, z + 1.4167]]; if (c.some(([a, b]) => fernPath(a, b)[0] < 0.25)) continue; const q = c.map(([a, b]) => up(a, fernGround(a, b), b)); W.quad(q[0], q[1], q[2], q[3], 0.3, C.DIRT); }
+  { const it = bankHeights(); let r = it.next(); while (!r.done) r = it.next(); for (const [a, b, c, d] of banks(r.value)) quad(a[2], b[2], c[2], d[2], 0.3); }
+  // Under the low edges of the roof there is no room to stand.
+  for (const x of [13.6, -0.2]) B.fence(x, X.back, x, X.north, 4.3, 9.2);
   for (const [a, b, y] of fernEdges()) B.fence(a[0], a[1], b[0], b[1], y - 0.4, y + 1.05);
   // ---- walls ----
   const O = oct(25.9, 11.62, 19.4, 4.6), I = oct(24.3, 10.25, 18.7, 4.0);
   wall([[X.fernE, Z0 - 11.62], O[7], O[0], O[1], O[2], [10.3, Z0 + 11.62], [10.3, 17.4]], 4.3, 8.4); wall([[X.orchidW, Z0 - 11.62], O[6], O[5], O[4], O[3], [-10.3, Z0 + 11.62], [-10.3, 17.4]], 4.3, 8.4);
   for (let i = 0; i < 8; i++) { const a = I[i], b = I[(i + 1) % 8]; if (i === 2) { B.fence(a[0], a[1], 7.6, a[1], 9.6, 11.7); B.fence(-7.6, a[1], b[0], b[1], 9.6, 11.7); } else B.fence(a[0], a[1], b[0], b[1], 9.6, 11.7); }
   const doors = (z: number, gaps: [number, number][], x0: number, x1: number, top: number) => { let a = x0; for (const [p, q] of gaps) { wall([[a, z], [p, z]], 4.6, top, 0.2); B.block([[p, z - 0.1], [q, z - 0.1], [q, z + 0.1], [p, z + 0.1]], F + 2.5, top); a = q; } wall([[a, z], [x1, z]], 4.6, top, 0.2); };
-  doors(X.back, [[-12.25, -10.15], [4.95, 7.05]], X.orchidW, X.fernE, 11.6); doors(X.north, [[-12.85, -10.7], [4.6, 6.7]], X.orchidW, 15.6, 10);
+  doors(X.back, [[-12.25, -10.15], [-5.3, -3.7], [4.95, 7.05]], X.orchidW, X.fernE, 11.6); quad([-5.3, X.back, F + 0.196], [-3.7, X.back, F + 0.196], [-3.7, X.back + 0.32, F + 0.196], [-5.3, X.back + 0.32, F + 0.196], 0.1); doors(X.north, [[-12.85, -10.7], [4.6, 6.7]], X.orchidW, 15.6, 10);
   wall([[X.orchidW, Z0 - 11.62], [X.orchidW, X.north]], 4.3, 10); wall([[-5.4, X.back], [-5.4, X.north]], 4.3, 10, 0.2); wall([[-2, X.back], [-2, X.north]], 4.3, 8.4, 0.2); wall([[X.fernE, Z0 - 11.62], [X.fernE, X.north]], 4.3, 8.4);
-  B.block([[-5.4, X.north], [-2, X.north], [-2, X.back], [-5.4, X.back]], 4.3, MID);
+  B.block([[-5.4, X.north], [-2, X.north], [-2, X.back], [-5.4, X.back]], 4.3, MID); B.block([[YARD.x - 0.35, YARD.z - 2.4], [YARD.x + 0.4, YARD.z - 2.4], [YARD.x + 0.4, YARD.z + 1.1], [YARD.x - 0.35, YARD.z + 1.1]], MID, MID + 0.9); B.block([[YARD.x - 0.25, YARD.z + 1.4], [YARD.x + 0.4, YARD.z + 1.4], [YARD.x + 0.4, YARD.z + 2.5], [YARD.x - 0.25, YARD.z + 2.5]], MID, MID + 0.45);
   const round = Array.from({ length: 10 }, (_, i): [number, number] => { const t = PI * 1.5 - (i / 9) * PI; return [-17.6 + cos(t) * 5.45, -43.9 + sin(t) * 5.45]; });
   wall([[15.6, X.north], [15.6, X.showN], [-12.5, X.showN], [-12.5, -49.35], ...round, [X.orchidW, X.north]], 4.3, 10);
   // Lobby: the two flat blocks, the glass front with its door, posts of the canopy.
@@ -220,7 +232,10 @@ export function fernEdges() {
 function roofs(B: Builder, quad: (a: P3, b: P3, c: P3, d: P3, th?: number) => unknown) {
   const R = [[8.4, 25.9, 11.62, 19.4, 4.6], [9.75, 24.3, 10.25, 18.7, 4.0], [11.65, 24.2, 10.15, 18.7, 3.95], [14.35, 19.6, 6.9, 16.9, 2.3], [16.95, 15, 0.05, 15, 0.05]];
   const pt = (k: number): P3[] => { const [y, a, b, l, h] = R[k]; return [[a, Z0 - h, y], [a, Z0 + h, y], [l, Z0 + b, y], [-l, Z0 + b, y], [-a, Z0 + h, y], [-a, Z0 - h, y], [-l, Z0 - b, y], [l, Z0 - b, y]]; };
-  for (const [k0, k1] of [[0, 1], [2, 3], [3, 4]]) { const a = pt(k0), b = pt(k1); for (let i = 0; i < 8; i++) { const j = (i + 1) % 8; if (k0 === 0 && i === 6) continue; if (k0 === 3 && (i === 2 || i === 6)) { for (const s of [1, -1]) quad([s * 16.9, a[i][1], 14.35], [s * 11.4, a[i][1], 14.35], [s * 11.4, Z0, 16.95], [s * 15, Z0, 16.95]); continue; } quad(a[i], a[j], b[j], b[i]); } }
+  for (const [k0, k1] of [[0, 1], [2, 3], [3, 4]]) { const a = pt(k0), b = pt(k1); for (let i = 0; i < 8; i++) { const j = (i + 1) % 8; if (k0 === 0 && i === 6) continue;
+    // To the front the house is open: the lobby joins it below, its vault above.
+    if (k0 < 3 && i === 2) { const w = k0 ? 7.6 : 10.3; for (const s of [1, -1]) quad([s * R[k0][3], a[i][1], a[i][2]], [s * w, a[i][1], a[i][2]], [s * w, b[i][1], b[i][2]], [s * R[k1][3], b[i][1], b[i][2]]); continue; }
+    if (k0 === 3 && (i === 2 || i === 6)) { for (const s of [1, -1]) quad([s * 16.9, a[i][1], 14.35], [s * 11.4, a[i][1], 14.35], [s * 11.4, Z0, 16.95], [s * 15, Z0, 16.95]); continue; } quad(a[i], a[j], b[j], b[i]); } }
   // Lantern.
   for (const s of [1, -1]) { B.fence(-11.4, Z0 + s * 6.35, 11.4, Z0 + s * 6.35, 14.3, 18.2); B.fence(s * 11.4, Z0 - 6.35, s * 11.4, Z0 + 6.35, 14.3, 18.2); quad([-10.75, Z0 + s * 5.5, 18.2], [10.75, Z0 + s * 5.5, 18.2], [5.5, Z0, 22.3], [-5.5, Z0, 22.3]); quad([s * 10.75, Z0 - 5.5, 18.2], [s * 10.75, Z0 + 5.5, 18.2], [s * 5.5, Z0 + 0.05, 22.3], [s * 5.5, Z0 - 0.05, 22.3]); }
   // Front vault, its skirts, and the lobby.
@@ -230,7 +245,9 @@ function roofs(B: Builder, quad: (a: P3, b: P3, c: P3, d: P3, th?: number) => un
   }
   quad([-7.6, 17.2, 12.45], [7.6, 17.2, 12.45], [0.05, 10.7, 17.05], [-0.05, 10.7, 17.05]); quad([-3.9, 24.6, 10.55], [3.9, 24.6, 10.55], [0.05, 21.2, 13.35], [-0.05, 21.2, 13.35]);
   // Ferns, orchids, show house.
-  quad([15.4, X.back, 8.45], [15.4, X.north, 8.45], [6.8, -34.4, 13.55], [6.8, -13.4, 13.55]); quad([-2, X.back, 8.45], [-2, X.north, 8.45], [6.8, -34.4, 13.55], [6.8, -13.4, 13.55]); quad([-2, X.back, 8.45], [15.4, X.back, 8.45], [6.85, -13.4, 13.55], [6.75, -13.4, 13.55]); quad([-2, X.north, 8.45], [15.4, X.north, 8.45], [6.85, -34.4, 13.55], [6.75, -34.4, 13.55]);
+  // The hips of the fern house start above its doors.
+  for (const [x0, x1] of [[15.4, 13.2], [-2, 0.24]]) { quad([x0, X.back, 8.45], [x0, X.north, 8.45], [x1, X.north, 9.72], [x1, X.back, 9.72]); quad([x1, X.back, 9.72], [x1, X.north, 9.72], [6.8, -34.4, 13.55], [6.8, -13.4, 13.55]); }
+  for (const [z0, z1] of [[X.back, -13.4], [X.north, -34.4]]) quad([0.24, z0, 9.72], [13.2, z0, 9.72], [6.85, z1, 13.55], [6.75, z1, 13.55]);
   for (const s of [1, -1]) { const c = -10.65; quad([c + s * 5.25, X.back, 10.05], [c + s * 5.25, X.north, 10.05], [c + s * 3.1, X.north, 11.65], [c + s * 3.1, X.back, 11.65]); quad([c + s * 3.1, X.back, 11.65], [c + s * 3.1, X.north, 11.65], [c, X.north, 12.65], [c, X.back, 12.65]); const m = (X.north + X.showN) / 2, h = (X.north - X.showN) / 2; quad([-12.5, m + s * h, 10.05], [15.6, m + s * h, 10.05], [15.6, m, 13.05], [-12.5, m, 13.05]); }
   B.fence(15.6, X.showN, 15.6, X.north, 9.9, 12);
   const c: P3 = [-17.6, -43.9, 14.35];

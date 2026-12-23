@@ -24,6 +24,13 @@ export function vert(S: Shape, p: number[], nx: number, ny: number, nz: number, 
   return S.v++;
 }
 
+/** One flat triangle, counter-clockwise from outside. */
+export function face3(S: Shape, a: number[], b: number[], c: number[], h: number, m = 0) {
+  const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = c[0] - a[0], wy = c[1] - a[1], wz = c[2] - a[2], nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx, l = Math.hypot(nx, ny, nz) || 1, k = S.v;
+  for (const p of [a, b, c]) vert(S, p, nx / l, ny / l, nz / l, h, m);
+  S.idx.push(k, k + 1, k + 2);
+}
+
 /** Smooth surface through rows of points. Rows go up, points in a row go round with growing t, and the surface is seen
  *  from outside; `flip` shows it from inside. `loop` closes each row. */
 export function sheet(S: Shape, rows: number[][][], h: number, m = 0, o: { flip?: boolean; loop?: boolean } = {}) {
