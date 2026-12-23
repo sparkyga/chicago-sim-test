@@ -240,6 +240,7 @@ def crossing_edge(L, e, others):
     return edge
 
 
+JOIN = [(74, 1995)]  # middles of short links that the traffic of another street runs over: the ends are one junction as well
 while True:  # a link too short to hold a car between two junctions makes them one junction
     G, joined = arms_of(), 0
     for L in links:
@@ -247,7 +248,8 @@ while True:  # a link too short to hold a car between two junctions makes them o
         if fa == fb or L["k"] == FAST or L["len"] >= 60 or len(G[fa]) < 3 or len(G[fb]) < 3:
             continue
         gap = L["len"] - sum(crossing_edge(L, e, [(O, x) for O, x in G[f] if O is not L and not inner(O)]) for e, f in ((0, fa), (1, fb)))
-        if gap < 13:
+        mid = at(L["c"], L["s"], np.array([L["len"] / 2]))[0]
+        if gap < 13 or any(np.hypot(*(mid - q)) < 15 for q in JOIN):
             parent[fa] = fb
             joined += 1
     if not joined:
@@ -422,7 +424,9 @@ for f, arms in G.items():
                 t = float(u[far.argmax()] if far.any() else u[-1])
             begin[q] = (min(t, L["len"] * 0.42),) * 2
         else:
-            edge, h = crossing_edge(L, e, others), arriving(L, e)
+            h = arriving(L, e)
+            cross = [(O, x) for O, x in arms if inner(O) and math.radians(28) < abs(wrap(arriving(O, x) - h)) < math.radians(152)]  # streets inside a wide junction
+            edge = crossing_edge(L, e, others + cross)
             if ctrl.get(q) == FREE and not any(math.radians(28) < abs(wrap(arriving(O, x) - h)) < math.radians(152) for O, x in others):
                 begin[q] = (min(4.0, L["len"] * 0.3),) * 2
                 continue
@@ -643,11 +647,6 @@ for tr in tracks:  # stop before the crosswalk as this lane meets it
                 far = max(far, float(u[m][-1]))
     stop, go = min(far + 0.9 if far else stop, L["len"] * 0.45), min(begin[L["i"], d][1], L["len"] * 0.45)
     tr["s"] = (go, L["len"] - stop) if d == 0 else (stop, L["len"] - go)  # its part of the link, from the a end
-    for name, arrive in (("p1", True), ("p0", False)):
-        x = tr["s"][1] if (d == 0) == arrive else tr["s"][0]
-        q = place(tr, np.array([x, min(L["len"], x + 1.5), max(0, x - 1.5)]))
-        v = q[1] - q[2] if d == 0 else q[2] - q[1]
-        tr[name], tr["u" + name[1]] = q[0], v / np.hypot(*v)
 log("tracks", len(tracks), dict(Counter(q["kind"] for q in tracks)), "bus", sum(q["bus"] for q in tracks), "bike lanes", sum(q["lane"] for q in tracks), "no room for, by class and lane", {k: round(v) for k, v in sorted(lost.items())}, f"{time.time()-T0:.0f}s")
 
 
@@ -683,10 +682,12 @@ def footprint(c, hl, hw):
     return np.stack([(a + b) / 2 + d * hl * i + n * hw * j for i in (1, -1) for j in (1, -1)], 1)
 
 
-moves, drop = [], Counter()
 across = lambda q, w: float((w["p0"] - q["p1"]) @ (-q["u1"][1], q["u1"][0]))  # noqa: E731  how far left of lane q lane w starts
-for f, arms in G.items():
-    ways = nx.DiGraph()  # inside a junction of several nodes only permitted directions count
+
+
+def connect(f, arms, drop):
+    """Every movement across one junction."""
+    moves, ways = [], nx.DiGraph()  # inside a junction of several nodes only permitted directions count
     for L, e in arms:
         ways.add_node(tip_node(L, e))
         if inner(L):
@@ -716,15 +717,23 @@ for f, arms in G.items():
             k = STRAIGHT if ahead and (O is ahead[1] or abs(th) < 0.31 and abs(th - ahead[0]) < 0.3) else LEFT if th > (ahead[0] if ahead else 0) else RIGHT
             if quick:
                 k = STRAIGHT if L["k"] == O["k"] == FAST else RIGHT
-                if L["k"] == O["k"] == FAST or len(turns) == 1 and inputs == 1:  # lanes go on
+                if L["k"] == O["k"] == FAST:  # lanes go on; where their number changes, the odd one is on the side of the ramp
+                    v, mid = out[0]["u0"], (out[0]["p0"] + out[-1]["p0"]) / 2
+                    sides = [(shapely.get_coordinates(R["line"].interpolate(min(40, R["len"]) if x == 0 else max(0, R["len"] - 40)))[0] - mid) @ (-v[1], v[0]) for R, x in arms if R["k"] == RAMP]
+                    k0 = len(out) - len(T) if sides and np.mean(sides) > 0 else 0
+                    pairs = [(q, out[a + k0]) for a, q in enumerate(T) if 0 <= a + k0 < len(out)]
+                elif len(turns) == 1 and inputs == 1:
                     for q in T:
                         w = min(out, key=lambda w: abs(across(q, w)))
                         if abs(across(q, w)) < 3.3 + 0.03 * np.hypot(*(w["p0"] - q["p1"])):
                             pairs.append((q, w))
-                else:  # leave or join on the side where the ramp is
+                elif L["k"] == FAST:  # leave from the lane on the side where the ramp is
                     left = np.mean([across(q, w) for q in T for w in out]) > 0
-                    here, there = (0, 0) if left else (-1, -1)
-                    pairs.append((T[here], out[there]) if L["k"] == FAST else (T[here], out[-1 if left else 0]))
+                    pairs.append((T[0], out[0]) if left else (T[-1], out[-1]))
+                else:  # join the lane on the side the ramp comes from
+                    v, mid = out[0]["u0"], (out[0]["p0"] + out[-1]["p0"]) / 2
+                    left = np.mean([(q["p1"] - mid) @ (-v[1], v[0]) for q in T]) > 0
+                    pairs.append((T[0], out[0]) if left else (T[-1], out[-1]))
             elif abs(th) > math.radians(128):
                 drop["too sharp"] += 1
                 continue
@@ -743,10 +752,76 @@ for f, arms in G.items():
                     if (turn / np.maximum(np.minimum(ls[1:], ls[:-1]), 0.4)).max(initial=0) > 1 / (2.2 if bike else 4.2):
                         drop["too tight"] += 1
                         continue
-                    if (~on_road(footprint(c, *((0.8, 0.3) if bike else (2.25, 0.9))))).mean() > 0.03:
+                    if (~on_road(footprint(c, *((0.8, 0.3) if bike else (2.25, 0.9))))).mean() > 0.015:
                         drop["leaves the road"] += 1
                         continue
                 moves.append(dict(i=q, o=w, k=k, c=c, same=bool(L["name"]) and L["name"] == O["name"]))
+    return moves
+
+
+def aim(q):
+    """Point and heading at both ends of a track, from its part of the link."""
+    L, d = q["L"], q["d"]
+    for name, arrive in (("p1", True), ("p0", False)):
+        x = q["s"][1] if (d == 0) == arrive else q["s"][0]
+        c = place(q, np.array([x, min(L["len"], x + 1.5), max(0, x - 1.5)]))
+        v = c[1] - c[2] if d == 0 else c[2] - c[1]
+        q[name], q["u" + name[1]] = c[0], v / np.hypot(*v)
+
+
+moves, drop, back = [], Counter(), 0
+for q in tracks:
+    aim(q)
+for f, arms in G.items():
+    for turn in range(4):
+        got, moved_back = connect(f, arms, drop if turn == 0 else Counter()), False
+        if turn == 3:
+            break
+        for L, e in arms:  # a car that waits must not stand in anyone's way
+            if inner(L) or ctrl.get((L["i"], e)) == MERGE:
+                continue
+            for q in of[L["i"], 1 - e]:
+                hw = 0.35 if q["kind"] == "B" else CAR_HW
+                lines = [(m["c"], hw + (0.35 if m["i"]["kind"] == "B" else CAR_HW) + 0.2) for m in got if m["i"]["L"] is not L]
+                if not lines:
+                    continue
+                lo, hi = q["s"]
+                far = min(16.0, (hi - lo) * 0.5)
+                for extra in np.arange(0, far, 1.0):
+                    t = np.linspace(hi - extra - 5, hi - extra, 4) if q["d"] == 0 else np.linspace(lo + extra, lo + extra + 5, 4)
+                    me = shapely.LineString(place(q, np.clip(t, 0, L["len"])))
+                    if all(me.distance(shapely.LineString(c)) > w for c, w in lines):
+                        break
+                else:
+                    extra = 0
+                if extra:
+                    q["s"] = (lo, hi - extra) if q["d"] == 0 else (lo + extra, hi)
+                    aim(q)
+                    moved_back = True
+                    back += 1
+        if not moved_back:
+            break
+    moves += got
+log("stop lines moved back", back)
+
+# A turn that runs over a lane of a third street would meet cars that do not expect it.
+body, over = {}, []
+for q in tracks:
+    if q["L"]["k"] not in (FAST, RAMP):
+        body[q["n"]] = shapely.LineString(place(q, np.linspace(*q["s"], max(3, int((q["s"][1] - q["s"][0]) / 2) + 1))))
+spot = {n: f for f in G for L, e in G[f] for n in [(L["i"], e)]}
+for m in moves:
+    L, O = m["i"]["L"], m["o"]["L"]
+    line = shapely.LineString(m["c"])
+    for R, _x in G[spot[L["i"], 1 - m["i"]["d"]]]:
+        if inner(R) or R is L or R is O:
+            continue
+        for q in of[R["i"], 0] + of[R["i"], 1]:
+            w = sum(0.35 if t["kind"] == "B" else 0.92 for t in (q, m["i"]))
+            if w > 1 and q["n"] in body and line.distance(body[q["n"]]) < w and body[q["n"]].intersection(line.buffer(w)).length > 1.5:
+                m["over"] = R
+log("turns over a third street", sum("over" in m for m in moves), "of them on the main line", [(m["i"]["L"]["name"], [round(v) for v in m["c"][len(m["c"]) // 2]]) for m in moves if "over" in m and m["k"] == STRAIGHT and m["same"]])
+moves = [m for m in moves if "over" not in m or m["k"] == STRAIGHT and m["same"]]
 log("movements", len(moves), "dropped", dict(drop), f"{time.time()-T0:.0f}s")
 
 # Keep what can be driven round for ever. The expressway and the Drive leave the map: their ends count as joined.
