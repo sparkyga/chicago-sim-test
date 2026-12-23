@@ -11,7 +11,7 @@ export class Geese extends Band {
   private floor = new Map<Member, number>();
   private guard = 0; private shift = 9;
   private foe: Member | null = null; private anger = 0; private bored = 0;
-  private stride = 0; private move = 40 + Math.random() * 60;
+  private stride = 0; private move = 40 + Math.random() * 60; private shove = 0;
 
   constructor(land: Land, spots: Spot[], n: number, rnd: () => number, readonly wet: boolean) {
     super('goose');
@@ -35,7 +35,7 @@ export class Geese extends Band {
     // Whoever is nearest deals with the visitor.
     let near: Member | null = null, nd = 1e9;
     if (close) for (const m of all) if (!m.trip) { const d = Math.hypot(s.x - m.bird.x, s.z - m.bird.z); if (d < nd) { nd = d; near = m; } }
-    this.bored = Math.max(0, this.bored - dt);
+    this.bored = Math.max(0, this.bored - dt); this.shove = Math.max(0, this.shove - dt * 0.5);
     if (this.foe && (nd > 5.2 || this.anger < 0 || s.rides)) { if (this.anger < 0) this.bored = 7; this.foe.bird.act = 'stand'; this.foe.left = 1; this.foe = null; }
     if (!this.foe && near && nd < 3.4 && !this.bored && !s.rides) { this.foe = near; this.anger = 7; this.stride = 0.9; near.goal = null; s.voices.hiss(near.bird.x, near.bird.z); if (all.length > 1) s.voices.honk(this.x, this.z); }
     // People on the paths get out of nobody's way either, so somebody has to.
@@ -77,9 +77,9 @@ export class Geese extends Band {
   private aside(m: Member, s: Scene, x: number, z: number) {
     if (scatter(s.land, [m], x, z, 5, 9, 7, (px, pz) => (this.wet ? s.land.wet(px, pz, 0.8) : s.land.free(px, pz, 0.35)))) { m.bird.afloat = false; s.voices.honk(m.bird.x, m.bird.z); } else if (!m.haste) dodge(m, x, z, this.habits);
   }
-  /** Where someone of radius r has to go so as not to walk through a goose. */
-  push(x: number, y: number, z: number, r: number): [number, number] | null {
-    for (const { bird: b, trip } of this.all) { if (trip) continue; const dx = x - b.x, dz = z - b.z, d = Math.hypot(dx, dz), w = r + 0.24 * b.size; if (d < w && Math.abs(y - b.y) < 0.9) return d > 1e-3 ? [(dx / d) * (w - d), (dz / d) * (w - d)] : [w, 0]; }
+  /** Where someone of radius r has to go so as not to walk through a goose. Whoever keeps pushing gets past in the end. */
+  push(x: number, y: number, z: number, r: number, dt: number): [number, number] | null {
+    for (const m of this.all) { const { bird: b } = m; if (m.trip) continue; const dx = x - b.x, dz = z - b.z, d = Math.hypot(dx, dz), w = r + 0.24 * b.size; if (d >= w || Math.abs(y - b.y) > 0.9) continue; if ((this.shove += dt * 1.5) > 2.4) { this.shove = 0; this.foe = null; this.bored = 5; dodge(m, x, z, this.habits); } return d > 1e-3 ? [(dx / d) * (w - d), (dz / d) * (w - d)] : [w, 0]; }
     return null;
   }
   draw(d: Draw, land: Land) { for (const m of this.all) { const b = m.bird; d.bird(b, 'goose', b.afloat ? -99 : m.trip ? land.ground(b.x, b.z) : this.floor.get(m) ?? m.at.y, this.sun); } }

@@ -81,7 +81,7 @@ export function run_over(s: Scene, x: number, y: number, z: number) {
 }
 
 /** On the ground: pick, wander, look about, preen. `spots` are the places of the patch. */
-export interface Habits { spots: Spot[]; all: Member[]; acts: [Act, number, number, number][]; /** Share of the time they walk instead. */ roam: number; gap: number; /** Can one go straight from here to there? */ path: (ax: number, az: number, bx: number, bz: number) => boolean; /** Heading they like when they stand. */ face?: number | null; /** Longest walk in metres. */ far?: number }
+export interface Habits { spots: Spot[]; all: Member[]; acts: [Act, number, number, number][]; /** Share of the time they walk instead. */ roam: number; gap: number; /** Can one go straight from here to there? */ path: (ax: number, az: number, bx: number, bz: number) => boolean; /** Heading they like when they stand. */ face?: number | null; /** Longest walk in metres. */ far?: number; /** Never a foot off this ground, whatever the turn. */ on?: Set<number> }
 export function potter(m: Member, s: Scene, o: Habits) {
   const { bird: b } = m, { dt } = s, k = b.k;
   m.haste = Math.max(0, m.haste - dt);
@@ -94,8 +94,8 @@ export function potter(m: Member, s: Scene, o: Habits) {
       if (!m.haste) for (const o2 of o.all) { if (o2 === m) continue; const ex = o2.bird.x - b.x, ez = o2.bird.z - b.z, q = Math.hypot(ex, ez); if (q < o.gap && ex * dx + ez * dz > 0.6 * q * d) { stop = true; break; } }
       if (stop && (m.left -= dt) < 0) { m.goal = null; m.left = 0.5 + Math.random(); }
       b.pace += ((stop ? 0 : v) - b.pace) * gain(8, dt);
-      const x = b.x - Math.sin(b.yaw) * b.pace * dt, z = b.z - Math.cos(b.yaw) * b.pace * dt;
-      b.put(x, b.y, z);
+      const ux = -Math.sin(b.yaw), uz = -Math.cos(b.yaw), ahead = b.pace * dt + 0.08;
+      if (o.on && !o.on.has(s.land.cls(b.x + ux * ahead, b.z + uz * ahead)) && o.on.has(s.land.cls(b.x, b.z))) b.pace = 0; else b.put(b.x + ux * b.pace * dt, b.y, b.z + uz * b.pace * dt);
       if (b.act !== 'alert') b.act = 'stand';
     }
   } else {

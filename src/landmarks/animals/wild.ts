@@ -236,7 +236,7 @@ export class Coyote extends Loner {
     if (this.state === 'look') { this.stop(dt); c.mood = 'look'; c.turn(heading(dx, dz) + this.side * 0.9, 2, dt); if ((this.left -= dt) < 0) { this.state = 'off'; this.goal = null; } } else {
       if (!this.goal) {
         if (this.state === 'off') this.yaw = heading(-dx, -dz) + this.side * 0.4; else { // in a wide arc round whoever is out here, to where they are looking
-          const to = turnBy(heading(-dx, -dz), land.g.stage.camera.rotation.y + this.side * 0.3), away = clamp((38 - d) / 16, -1, 1);
+          const to = turnBy(heading(-dx, -dz), land.g.stage.camera.rotation.y + this.side * 0.3), away = clamp((31 - d) / 14, -1, 1);
           if (Math.abs(to) < 0.2) this.side = -this.side;
           this.yaw = heading(-dx, -dz) + Math.sign(to) * (Math.PI / 2 - away);
         }

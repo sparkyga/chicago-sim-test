@@ -20,9 +20,9 @@ export function hose(m: Model, skin: Skin, rings: Ring[], sides: number, hex: nu
   if (a && keep !== 'first' && keep !== 'both') m.idx.splice(from + walls, a);
 }
 
-/** An eye: a low dome on both sides of the head. */
-export function eyes(m: Model, [x, y, z, r, hex]: number[], sides = 6) {
-  m.pair((s) => hose(m, 'head', [[x, y, (z - r * 0.5) * s, 0, 0], [x, y, z * s, r, r], [x, y, (z + r * 0.42) * s, 0, 0]], sides, hex, 2, { side: [1, 0, 0], mark: (px, py) => [0.5 + (px - x) / (2 * r), 0.5 + (py - y) / (2 * r)] }));
+/** An eye: a low dome on both sides of the head. Coat 16 shines in the dark. */
+export function eyes(m: Model, [x, y, z, r, hex]: number[], coat = 2, sides = 6) {
+  m.pair((s) => hose(m, 'head', [[x, y, (z - r * 0.5) * s, 0, 0], [x, y, z * s, r, r], [x, y, (z + r * 0.42) * s, 0, 0]], sides, hex, coat, { side: [1, 0, 0], mark: (px, py) => [0.5 + (px - x) / (2 * r), 0.5 + (py - y) / (2 * r)] }));
 }
 
 /** One flat piece seen from above only: toes and webs. */

@@ -34,7 +34,7 @@ export class Flock extends Band {
     super(kind);
     const w = (this.way = WAYS[kind]), k = BUILDS[kind];
     this.perched = ledge;
-    this.habits = { spots, all: this.all, acts: w.acts, roam: w.roam, gap: w.gap, path: (a, b, c, d) => land.clear(a, b, c, d, 0.1, w.on) };
+    this.habits = { spots, all: this.all, acts: w.acts, roam: w.roam, gap: w.gap, on: w.on, path: (a, b, c, d) => land.clear(a, b, c, d, 0.1, w.on) };
     for (let i = 0; i < Math.min(n, spots.length); i++) this.all.push(member(new Bird(k, LOOKS[kind] + pick(w.looks, rnd), 0.94 + 0.12 * rnd()), spots[i]));
     this.middle();
   }

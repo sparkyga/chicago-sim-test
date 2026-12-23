@@ -34,7 +34,7 @@ function model(f: Beast, far: boolean): Model {
     const { base: b, tip: t } = ear, at = (k: number, w: number): Ring => [b[0] + (t[0] - b[0]) * k, b[1] + (t[1] - b[1]) * k, (b[2] + (t[2] - b[2]) * k) * s, ear.half * w, w ? ear.half * 0.28 : 0];
     hose(m, `e${n}`, far ? [at(0, 0.9), at(1, 0)] : [at(-0.12, 0.7), at(0.4, 1), at(0.8, 0.45 + 0.4 * ear.round), at(1, 0)], far ? 3 : 5, f.coat.ear, 14, { side: [0.45, 0, s * 0.9], paint: far ? undefined : (_x, _y, _z, nx, _ny, nz) => (nx * 0.9 + nz * s * 0.45 > 0.35 ? ear.inner : f.coat.ear) });
   });
-  if (!far) eyes(m, f.eye);
+  if (!far) eyes(m, f.eye, 16);
   for (const [k, l] of [['f', f.fore], ['h', f.hind]] as const) m.pair((s, n) => {
     const at = (i: number): Ring => [l.p[i][0], l.p[i][1], l.p[i][2] * s, l.w[i][0], l.w[i][1]], a = l.p[4], [len, w, h] = l.foot;
     if (far) { hose(m, [[`${k}${n}0`, 0], [`${k}${n}1`, 1]], [[l.p[0][0], l.p[0][1], l.p[0][2] * s, l.w[1][0] * 0.8, l.w[1][1] * 0.8], [a[0], 0.004, a[2] * s, l.w[4][0] * 1.5, l.w[4][1] * 1.4]], 3, lc, lk, { side: [1, 0, 0], paint: lp }); return; }
