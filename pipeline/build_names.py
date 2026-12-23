@@ -29,7 +29,11 @@ REF = {"W": {"Western": 2400, "Damen": 2000, "Ashland": 1600, "Racine": 1200, "H
 SHORT = {"Avenue": "Ave", "Street": "St", "Boulevard": "Blvd", "Drive": "Dr", "Parkway": "Pkwy", "Court": "Ct", "Place": "Pl", "Road": "Rd", "Terrace": "Ter", "Lane": "Ln", "Square": "Sq"}
 
 
+FIX = {"Kennedy Express Reversable Lane": "Kennedy Expressway", "Kennedy Express Reversible Lane": "Kennedy Expressway", "Kennedy Express Reversable Ln": "Kennedy Expressway", "Kennedy Express Reversible Ln": "Kennedy Expressway", "Kennedy Fullerton Rd": "", "Western Kennedy Rd": "", "Kennedy Fullerton Road": "", "Western Kennedy Road": "", "North Broadway": "Broadway", "Saint Michaels Court": "St. Michael's Ct"}
+
+
 def short(n):
+    n = FIX.get(n, n)
     n = n.replace("North Jean Baptiste Point DuSable Lake Shore Drive", "DuSable Lake Shore Dr").replace("Jean Baptiste Point DuSable Lake Shore Drive", "DuSable Lake Shore Dr")
     w = n.split()
     if len(w) > 2 and w[0] in ("North", "South", "East", "West"):
@@ -47,7 +51,8 @@ for _i, g, _r, t, closed in osm["lines"]:
         continue
     if closed and t.get("area") == "yes" or not content.intersects(g):
         continue
-    raw[short(n)].append(g)
+    if short(n) and not short(n)[0].isdigit():
+        raw[short(n)].append(g)
 pts = {"W": [], "N": []}
 for n in sorted(raw):
     m = shapely.line_merge(shapely.union_all(raw[n])) if len(raw[n]) > 1 else raw[n][0]

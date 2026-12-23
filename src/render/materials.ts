@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { PALETTE } from '../world/classes';
-import { BEAM, FACADE, GROUND, LIB, SPRAWL } from './glsl';
+import { BEAM, FACADE, GROUND, LIB, SPRAWL, SURFACE } from './glsl';
 
 const color = (h: number) => new THREE.Color().setHex(h, THREE.SRGBColorSpace);
 const v3 = (c: THREE.Color) => new THREE.Vector3(c.r, c.g, c.b);
@@ -19,6 +19,8 @@ export const U = {
   uLeafTint: { value: new THREE.Color(1, 1, 1) },
   uGrassTint: { value: new THREE.Color(1, 1, 1) },
   uWind: { value: new THREE.Vector2(2, 0.6) },
+  /** Wave height on the lake in feet, or -1 to follow the wind. */
+  uWaves: { value: -1 },
   uSunDir: { value: new THREE.Vector3(-0.5, 0.7, 0.5).normalize() },
   uSunCol: { value: new THREE.Color(1, 0.95, 0.85) },
   uSkyTop: { value: color(0x5fa9dc) },
@@ -34,6 +36,11 @@ export const U = {
   /** Headlight or flashlight: position + brightness, direction + cosine of the edge. */
   uBeamP: { value: new THREE.Vector4(0, 0, 0, 0) },
   uBeamD: { value: new THREE.Vector4(1, 0, 0, 0.9) },
+  /** Lit boxes: hand-built interiors. See rooms.ts. */
+  uRooms: { value: 0 },
+  uRoomP: { value: [0, 1, 2].map(() => new THREE.Vector4()) },
+  uRoomS: { value: [0, 1, 2].map(() => new THREE.Vector4()) },
+  uRoomL: { value: [0, 1, 2].map(() => new THREE.Vector4()) },
   uPal: { value: PALETTE.map((h) => v3(color(h))) },
 };
 
@@ -73,7 +80,12 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 n = normalize(vWN), V = normalize(cameraPosition - vWP), glow = vec3(0.0);
         vec2 w = vWP.xz;
+        vec4 rm = roomAt(vWP);
+        gDry = 1.0 - rm.a;
         ${p.color ?? ''}`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        reflectedLight.directDiffuse *= rm.a;
+        reflectedLight.indirectDiffuse = reflectedLight.indirectDiffuse * rm.a + diffuseColor.rgb * rm.rgb * (0.76 + 0.20 * n.y + 0.07 * n.x);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += glow + beam(diffuseColor.rgb, n);\n${p.glow ?? 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, 0.0);'}`)
       .replace('#include <fog_fragment>', 'gl_FragColor.rgb = fogged(gl_FragColor.rgb, vWP);');
   };
@@ -106,7 +118,7 @@ export function waterMaterial() {
     vHead: 'attribute float cls;\nflat varying float vCls;',
     vNormal: 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);',
     vBegin: 'vCls = cls;',
-    fHead: `flat varying float vCls;\nuniform vec3 uPal[48];\nuniform vec2 uWind;\n${WATER}`,
+    fHead: `flat varying float vCls;\nuniform vec3 uPal[48];\nuniform vec2 uWind;\nuniform float uWaves;\n${WATER}`,
     color: 'int k = int(vCls + 0.5);\nvec3 c = uPal[k];\nwater(c, glow, k, w, V, length(cameraPosition - vWP));\ndiffuseColor.rgb = c;',
     glow: '',
   });
@@ -117,7 +129,7 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
   vec3 ax = k == 27 ? auxAt(w) : vec3(0.0);
   vec2 gu = (w - uGrid.xy) / (uGrid.z * uGrid.w);
   if (gu.x > 0.995 || gu.x < 0.005 || gu.y < 0.005 || gu.y > 0.995) ax.yz = vec2(60.0, 1.0); // past the map edge it is all open lake
-  float sp = length(uWind), open = ax.z, amp = k == 27 ? clamp(0.25 + sp * 0.09, 0.25, 1.1) * mix(0.42, 1.0, open) : 0.16 + sp * 0.02, t = uTime;
+  float sp = length(uWind), open = ax.z, amp = k == 27 ? (uWaves < 0.0 ? clamp(0.25 + sp * 0.09, 0.25, 1.1) : clamp(0.28 + uWaves * 0.16, 0.28, 1.15)) * mix(0.42, 1.0, open) : 0.16 + sp * 0.02, t = uTime;
   vec2 wd = uWind / max(sp, 0.01), sd = vec2(-wd.y, wd.x);
   vec2 q = vec2(dot(w, wd), dot(w, sd));
   // Three wave trains; each fades out once it is finer than the pixels.
@@ -198,10 +210,11 @@ export function farMaterial() {
 export function propMaterial(double = false) {
   return lambert({
     name: double ? 'prop2' : 'prop',
-    vHead: 'attribute vec4 pcol;\nvarying vec4 vCol;',
-    vBegin: 'vCol = pcol;',
-    fHead: 'varying vec4 vCol;',
+    vHead: 'attribute vec4 pcol;\nvarying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;',
+    vBegin: 'vCol = pcol;\nvOP = position;\nvON = normal;',
+    fHead: `varying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;\nuniform float uLeaf;\nuniform vec3 uLeafTint;\n${SURFACE}`,
     color: `int k = int(vCol.a * 255.0 + 0.5);
+      float hold = 0.9;
       vec3 c = pow(vCol.rgb, vec3(2.2));
       if (k == 1) glow = LAMP * 3.0 * uNight;
       else if (k >= 2 && k <= 7) { // signals: 2-4 north-south, 5-7 east-west (red, yellow, green)
@@ -216,7 +229,8 @@ export function propMaterial(double = false) {
         glow = skyAt(reflect(-V, n)) * (k == 9 ? 0.10 + 0.75 * f : 0.035 + 0.45 * f);
       } else if (k == 11) glow = c * (0.06 + 1.3 * uNight); // tail light
       else if (k == 12) glow = c * 1.5; // always lit
-      diffuseColor.rgb = weathered(c, n, w, k == 9 ? 0.3 : 0.9);`,
+      else if (k >= 20) surface(c, glow, k, vOP, normalize(vON), n, V, max(length(fwidth(vOP)) * 0.6, 1e-4), hold);
+      diffuseColor.rgb = weathered(c, n, w, k == 9 ? 0.3 : hold);`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, 0.0) * 0.8;',
   }, double ? { side: THREE.DoubleSide } : {});
 }
@@ -230,6 +244,17 @@ export function decalMaterial(map: THREE.Texture, lit = 0, double = false) {
     fHead: 'uniform float uLit;',
     color: 'if (diffuseColor.a < 0.5) discard;\nglow = diffuseColor.rgb * uLit * (0.25 + 1.1 * uNight);',
   }, { map, side: double ? THREE.DoubleSide : THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+}
+
+/** See-through glass: shopfronts, glasshouses, train windows. */
+export function glassMaterial(tint = 0xbfd8d8, opacity = 0.16) {
+  return lambert({
+    name: 'glass',
+    color: `float f = pow(1.0 - abs(dot(n, V)), 3.0);
+      glow = mix(skyAt(reflect(-V, n)), vec3(0.10, 0.09, 0.08), gDry * 0.85) * (0.12 + 0.75 * f);
+      diffuseColor.a = clamp(diffuseColor.a + 0.6 * f, 0.0, 1.0);`,
+    glow: '',
+  }, { color: tint, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
 }
 
 /** Trees: leaf density and colour follow the season. */
@@ -297,7 +322,7 @@ export function farGroundMaterial(classes: THREE.DataTexture, res: number, outer
   return lambert({
     name: 'farground',
     uniforms: { uCls: { value: classes }, uOuter: { value: outer }, uRes: { value: new THREE.Vector2(res, half) } },
-    fHead: `uniform sampler2D uCls;\nuniform sampler2D uOuter;\nuniform vec2 uRes;\nuniform vec3 uPal[48];\nuniform vec3 uGrassTint;\nuniform vec2 uWind;\nuniform sampler2D uMask;\n${SPRAWL}\n${WATER}`,
+    fHead: `uniform sampler2D uCls;\nuniform sampler2D uOuter;\nuniform vec2 uRes;\nuniform vec3 uPal[48];\nuniform vec3 uGrassTint;\nuniform vec2 uWind;\nuniform float uWaves;\nuniform sampler2D uMask;\n${SPRAWL}\n${WATER}`,
     color: `
       vec2 g = (w - uGrid.xy) / uGrid.z;
       if (g.x >= 0.0 && g.y >= 0.0 && g.x < uGrid.w && g.y < uGrid.w && texelFetch(uMask, ivec2(g), 0).r > 0.5) discard;

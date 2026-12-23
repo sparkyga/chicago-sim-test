@@ -32,14 +32,14 @@ export class Player {
   }
 
   update(dt: number, input: Input) {
-    const f = (input.held('KeyW', 'ArrowUp') || this.autoRun ? 1 : 0) - (input.held('KeyS', 'ArrowDown') ? 1 : 0);
-    const r = (input.held('KeyD') ? 1 : 0) - (input.held('KeyA') ? 1 : 0);
-    if (input.held('KeyS', 'ArrowDown')) this.autoRun = false;
+    let [f, r] = input.move();
+    if (f < -0.4) this.autoRun = false;
+    if (this.autoRun) f = 1;
     const turn = (input.held('ArrowLeft') ? 1 : 0) - (input.held('ArrowRight') ? 1 : 0);
     this.yaw += turn * 1.9 * dt;
     this.running = input.held('ShiftLeft', 'ShiftRight');
     const speed = this.swimming ? SWIM : this.running ? RUN : WALK;
-    const l = Math.hypot(f, r) || 1;
+    const l = Math.max(1, Math.hypot(f, r));
     const sin = Math.sin(this.yaw), cos = Math.cos(this.yaw);
     const wx = ((-sin * f + cos * r) / l) * speed, wz = ((-cos * f - sin * r) / l) * speed;
     const n = Math.max(1, Math.ceil(dt / (1 / 90)));

@@ -316,9 +316,8 @@ def main():
     for i, j in have:
         full[j * 512: j * 512 + 512, i * 512: i * 512 + 512] = np.load(gdir / f"{i}_{j}.npz")["ras"]
     for b in B:
-        c = shapely.get_coordinates(b["poly"].exterior)
-        q = np.stack([(c[:, 0] - CX0) * 2, (CY1 - c[:, 1]) * 2], 1)
-        cv2.fillPoly(full, [np.round(q * 16).astype(np.int32)], K.BUILDING, shift=4)
+        rings = [np.stack([(c[:, 0] - CX0) * 2, (CY1 - c[:, 1]) * 2], 1) for c in map(shapely.get_coordinates, (b["poly"].exterior, *b["poly"].interiors))]
+        cv2.fillPoly(full, [np.round(q * 16).astype(np.int32) for q in rings], K.BUILDING, shift=4)
     for d in D["decks"] if D else []:
         for k in np.unique(d["k"]):
             q = np.stack([(d["tri"][d["k"] == k][..., 0] - CX0) * 2, (CY1 - d["tri"][d["k"] == k][..., 1]) * 2], -1)

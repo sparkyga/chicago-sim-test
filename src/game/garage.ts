@@ -11,8 +11,13 @@ import type { World } from '../world/world';
 import type { Avatar } from './avatar';
 import { byId, IDLE, Vehicle, type Def, type Drive } from './vehicles';
 
+const SOFT = new Set<number>([C.LAWN, C.GRASS, C.SAND, C.MEADOW, C.WOODS, C.FLOWERS, C.PITCH, C.INFIELD, C.DIRT]);
+
 /** Parked vehicles farther away than this are removed. */
 export const FORGET = 180;
+
+/** Thumb-stick feel for driving: a dead zone, then a quick rise, so a tilted thumb does not cost speed. */
+const steer = (v: number, dead: number) => (Math.abs(v) < dead ? 0 : Math.sign(v) * Math.min(1, ((Math.abs(v) - dead) / (1 - dead)) * 1.35));
 
 interface Hooks {
   /** Short message at the bottom of the screen. */
@@ -45,7 +50,7 @@ export class Garage {
   /** Bring a vehicle to the player and get on. Pressing the same key again puts it away. */
   summon(id: string): boolean {
     const d = byId(id), P = this.player, v = this.current, no = (t: string) => { this.hooks.say(t); audio.play('nope'); return false; };
-    if (!this.hooks.unlocked(d)) return no(d.hunt ? 'Not yet. Somebody buried something on North Avenue Beach.' : `${d.name} unlocks at ${d.xp.toLocaleString('en-US')} XP`);
+    if (!this.hooks.unlocked(d)) return no(d.hunt ? 'Not yet. A small door at the ballpark has three locks.' : `${d.name} unlocks at ${d.xp.toLocaleString('en-US')} XP`);
     const busy = this.hooks.busy();
     if (busy) return no(busy);
     const air = d.kind === 'air' || d.kind === 'pack';
@@ -228,8 +233,11 @@ export class Garage {
 
   private drive(dt: number, input: Input, v: Vehicle) {
     const P = this.player, d = v.def, aim = d.kind === 'air' || d.kind === 'pack';
-    const fwd = (input.held('KeyW', 'ArrowUp') || P.autoRun ? 1 : 0) - (input.held('KeyS', 'ArrowDown') ? 1 : 0), side = (input.held('KeyA') ? 1 : 0) - (input.held('KeyD') ? 1 : 0) + (aim ? 0 : (input.held('ArrowLeft') ? 1 : 0) - (input.held('ArrowRight') ? 1 : 0));
-    if (input.held('KeyS', 'ArrowDown')) P.autoRun = false;
+    let [fwd, right] = input.move();
+    if (!aim && (input.stick[0] || input.stick[1])) { fwd = steer(fwd, 0.22); right = steer(right, 0.12); }
+    if (fwd < -0.4) P.autoRun = false;
+    if (P.autoRun) fwd = 1;
+    const side = -right + (aim ? 0 : (input.held('ArrowLeft') ? 1 : 0) - (input.held('ArrowRight') ? 1 : 0));
     if (aim) P.yaw += ((input.held('ArrowLeft') ? 1 : 0) - (input.held('ArrowRight') ? 1 : 0)) * 1.9 * dt;
     if (input.active && input.hit('KeyH')) audio.play(d.horn);
     if (d.kind === 'pack' && v.grounded) {
@@ -332,6 +340,6 @@ export class Garage {
     const P = this.player, v = Math.hypot(P.vx, P.vz);
     if (!P.grounded || v < 1 || !this.walking) { this.stepT = 0.2; return; }
     this.stepT -= dt * (1.05 + v * 0.22);
-    if (this.stepT <= 0) { this.stepT += 0.5; const c = P.on.cls; audio.play(P.on.kind === 'deck' || c === C.PLATFORM ? 'step-metal' : [C.LAWN, C.GRASS, C.SAND, C.MEADOW, C.WOODS, C.FLOWERS, C.PITCH].includes(c as never) || U.uSnow.value > 0.3 ? 'step-soft' : 'step', v > 5 ? 1 : 0.6); }
+    if (this.stepT <= 0) { this.stepT += 0.5; const c = P.on.cls; audio.play((P.on.kind === 'deck' && c !== C.PAVED && !SOFT.has(c)) || c === C.PLATFORM ? 'step-metal' : SOFT.has(c) || U.uSnow.value > 0.3 ? 'step-soft' : 'step', v > 5 ? 1 : 0.6); }
   }
 }

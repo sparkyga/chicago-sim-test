@@ -5,6 +5,7 @@ import { loadPack, type Arr } from './format';
 import type { Manifest } from './manifest';
 import { Pool } from './pool';
 import { DeckGrid, type DeckPack } from './decks';
+import { Walks } from './walk';
 import { HeightGrid, type GroundGeo } from './build/ground';
 import type { BoxGeo } from './build/buildings';
 import type { FacadeGeo } from './build/facades';
@@ -44,6 +45,8 @@ const KEEP = 110; // chunks linger this far past the load radius
 export class World {
   readonly root = new THREE.Group();
   readonly collision = new CollisionWorld();
+  /** Floors, stairs and seating of hand-built places. */
+  readonly walks = new Walks();
   readonly pool = new Pool();
   readonly chunks = new Map<number, Chunk>();
   /** Called when a chunk appears or goes, for landmark modules. */
@@ -58,6 +61,8 @@ export class World {
   private fx = 0;
   private fz = 0;
   overview!: Uint8Array;
+  /** Lake or land far beyond the map: a square raster `n` cells wide, `res` metres each, centred on the origin. */
+  outer!: { cls: Uint8Array; n: number; res: number; half: number };
   /** Four bytes per 4 m cell: street-lamp light, distance from shore (quarter metres), openness of the water, unused. */
   private aux!: Uint8Array;
   private rough!: Int16Array;
@@ -85,6 +90,7 @@ export class World {
     t.minFilter = t.magFilter = THREE.LinearFilter;
     t.needsUpdate = true;
     U.uAux.value = t;
+    this.outer = { cls: ov.a.outer as Uint8Array, n: ov.m.on, res: ov.m.ores, half: ov.m.ohalf };
     this.farGround(ov.a.outer as Uint8Array, ov.m);
     await Promise.all([this.loadFar(), this.loadFarDecks()]);
   }
@@ -384,21 +390,27 @@ export class World {
     const f: Floor = { y: s.water ? s.y - this.depth(x, z, s.cls) : s.y, cls: s.cls, kind: s.water ? 'water' : 'ground', prism: null };
     const b = this.collision.floor(x, z, maxY);
     if (b.y > f.y) { f.y = b.y; f.kind = 'roof'; f.cls = C.BUILDING; f.prism = b.prism; }
-    this.chunkAt(x, z)?.decks?.each(x, z, (y, _t, cls) => { if (y <= maxY && y > f.y) { f.y = y; f.kind = 'deck'; f.cls = cls; f.prism = null; } });
+    const take = (y: number, _t: number, cls: number) => { if (y <= maxY && y > f.y) { f.y = y; f.kind = 'deck'; f.cls = cls; f.prism = null; } };
+    this.chunkAt(x, z)?.decks?.each(x, z, take);
+    this.walks.each(x, z, take);
     return f;
   }
 
   /** Lowest underside at or above minY. */
   ceiling(x: number, z: number, minY: number) {
     let y = this.collision.ceiling(x, z, minY);
-    this.chunkAt(x, z)?.decks?.each(x, z, (t, th) => { if (t - th >= minY && t - th < y) y = t - th; });
+    const take = (t: number, th: number) => { if (t - th >= minY && t - th < y) y = t - th; };
+    this.chunkAt(x, z)?.decks?.each(x, z, take);
+    this.walks.each(x, z, take);
     return y;
   }
 
   /** Is a deck slab in the way between y0 and y1? */
   slab(x: number, z: number, y0: number, y1: number) {
     let hit = false;
-    this.chunkAt(x, z)?.decks?.each(x, z, (t, th) => { if (t > y0 && t - th < y1) hit = true; });
+    const take = (t: number, th: number) => { if (t > y0 && t - th < y1) hit = true; };
+    this.chunkAt(x, z)?.decks?.each(x, z, take);
+    this.walks.each(x, z, take);
     return hit;
   }
 

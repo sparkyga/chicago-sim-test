@@ -1,0 +1,61 @@
+import { audio } from '../core/audio';
+import type { Store } from '../core/save';
+import type { Hud } from '../ui/hud';
+import type { Atlas } from './atlas';
+import { TOPS } from './looks';
+import { PLACES } from './places';
+import type { Progress } from './progress';
+
+export interface Quest { id: string; name: string; what: string; xp: number; x?: number; z?: number }
+
+export const QUESTS: Quest[] = [
+  { id: 'homerun', name: 'Onto Waveland', what: 'Step up to the plate at Wrigley Field and hit one out of the park.', xp: 400, x: -459, z: -3116 },
+  { id: 'lride', name: 'Catch the L', what: 'Ride a train from one station to another.', xp: 200, x: -307, z: -3057 },
+  { id: 'zoo', name: 'Roll call', what: 'Say hello to ten kinds of animals at Lincoln Park Zoo.', xp: 300, x: 1347, z: -200 },
+  { id: 'hotdog', name: 'Order like a local', what: 'Get a hot dog at The Wieners Circle. Mind the toppings.', xp: 150, x: 509, z: -1128 },
+  { id: 'trail606', name: 'End to end', what: 'Walk or ride The 606 from Western Avenue to Walsh Park.', xp: 300, x: -3060, z: 470 },
+  { id: 'movie', name: 'Night at the movies', what: 'Take a seat at the Music Box Theatre and wait for the organ.', xp: 150, x: -1135, z: -3309 },
+  { id: 'dibs', name: 'Dibs', what: 'A lawn chair blew away from a parking spot in Lakeview. Put it back.', xp: 150, x: -1010, z: -2690 },
+  { id: 'buoys', name: 'Harbor slalom', what: 'Take a boat through the buoys off Belmont Harbor.', xp: 250, x: 1330, z: -2440 },
+  { id: 'rings', name: 'Ring run', what: 'Fly the jetpack through the rings over South Pond.', xp: 250, x: 1520, z: 130 },
+  { id: 'sprint', name: 'Lakefront sprint', what: 'Bike from Oak Street Beach to North Avenue Beach in under two minutes.', xp: 250, x: 2196, z: 1880 },
+  { id: 'talk', name: 'Small talk', what: 'Talk to ten locals. They have a small speech mark over their heads.', xp: 200 },
+  { id: 'hoods', name: 'Every neighborhood', what: 'Set foot in all of them.', xp: 500 },
+  { id: 'places', name: 'Seen it all', what: 'Visit every place on the map.', xp: 1000 },
+];
+
+/** Side jobs. Each can be done once for XP. */
+export class Quests {
+  constructor(private store: Store, private progress: Progress, private hud: Hud, private atlas: Atlas) {}
+
+  has(id: string) { return !!this.store.data.quests[id]; }
+
+  /** Progress text for the journal, if there is any. */
+  count(id: string): string {
+    const d = this.store.data;
+    if (id === 'hoods') return `${this.atlas.hoods.filter((h) => d.hoods.includes(h.name)).length} of ${this.atlas.hoods.length}`;
+    if (id === 'places') return `${PLACES.filter((p) => d.places.includes(p.id)).length} of ${PLACES.length}`;
+    if (id === 'talk') return `${Math.min(10, Object.keys(d.counts).filter((k) => k.startsWith('met:')).length)} of 10`;
+    if (id === 'zoo') return `${Math.min(10, d.counts.animals ?? 0)} of 10`;
+    return '';
+  }
+
+  complete(id: string) {
+    if (this.has(id)) return;
+    const q = QUESTS.find((e) => e.id === id)!;
+    this.store.data.quests[id] = Date.now();
+    this.store.touch();
+    this.hud.announce(q.name, 'Quest done', `+${q.xp} XP`);
+    audio.play('fanfare');
+    this.progress.gain(q.xp);
+    const tee = TOPS.find((t) => t.need?.quest === id);
+    if (tee) this.hud.say(`New in Look: ${tee.name}. Press L.`, 7);
+  }
+
+  /** Quests that follow from the visited lists. */
+  check() {
+    const d = this.store.data;
+    if (!this.has('hoods') && this.atlas.hoods.every((h) => d.hoods.includes(h.name))) this.complete('hoods');
+    if (!this.has('places') && PLACES.every((p) => d.places.includes(p.id))) this.complete('places');
+  }
+}

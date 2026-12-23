@@ -6,6 +6,8 @@ uniform vec3 uSunDir, uSunCol, uSkyTop, uSkyMid, uSkyLow;
 uniform vec2 uFog;
 uniform sampler2D uAux;
 uniform vec4 uGrid;
+/** 1 inside a hand-built room: no rain, snow or street lamps there. */
+float gDry = 0.0;
 float h11(float p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
 float h21(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float vnoise(vec2 p) {
@@ -34,11 +36,12 @@ vec3 auxAt(vec2 w) { return texture(uAux, (w - uGrid.xy) / (uGrid.z * uGrid.w)).
 float band(float x, float a, float b, float w) { return clamp((x - a) / w + 0.5, 0.0, 1.0) * clamp((b - x) / w + 0.5, 0.0, 1.0); }
 const vec3 LAMP = vec3(1.0, 0.72, 0.42);
 vec3 lampLight(vec3 albedo, vec2 w, float above) {
-  return uNight > 0.0 ? albedo * LAMP * (auxAt(w).x * uNight * 1.15 / (1.0 + above * above * 0.03)) : vec3(0.0);
+  return uNight > 0.0 ? albedo * LAMP * (auxAt(w).x * uNight * (1.0 - gDry) * 1.15 / (1.0 + above * above * 0.03)) : vec3(0.0);
 }
 /** Rain darkens, snow covers whatever faces up. */
 vec3 weathered(vec3 c, vec3 n, vec2 w, float hold) {
   float up = smoothstep(0.45, 0.85, n.y);
+  if (gDry > 0.5) return c;
   c *= 1.0 - uWet * (0.12 + 0.26 * up);
   if (uSnow > 0.0) {
     float k = vnoise(w * 0.22) * 0.55 + vnoise(w * 1.3) * 0.45;
@@ -59,6 +62,19 @@ vec3 fogged(vec3 c, vec3 wp) {
 /** Needs the vWP varying, so only surface materials include it. */
 export const BEAM = /* glsl */ `
 uniform vec4 uBeamP, uBeamD;
+uniform vec4 uRoomP[3], uRoomS[3], uRoomL[3];
+uniform int uRooms;
+/** Lamp light inside a hand-built room, and in w the share of outdoor light that reaches it. */
+vec4 roomAt(vec3 p) {
+  for (int i = 0; i < 3; i++) {
+    if (i >= uRooms) break;
+    vec4 P = uRoomP[i], S = uRoomS[i];
+    vec2 d = p.xz - P.xy;
+    d = vec2(d.x * P.z - d.y * P.w, d.x * P.w + d.y * P.z);
+    if (abs(d.x) < S.x && abs(d.y) < S.y && p.y > S.z && p.y < S.w) return uRoomL[i];
+  }
+  return vec4(0.0, 0.0, 0.0, 1.0);
+}
 /** Headlights or flashlight: one soft cone. uBeamP.w is brightness, uBeamD.w the cosine of the edge. */
 vec3 beam(vec3 albedo, vec3 n) {
   if (uBeamP.w <= 0.0) return vec3(0.0);
@@ -275,5 +291,67 @@ void groundDetail(inout vec3 c, int k, vec2 w, float px, inout float hold) {
   else if (k == 10) { c *= 1.0 - 0.2 * band(fract((w.x + w.y) / 0.42), 0.0, 0.2, px / 0.42); }
   else if (k == 30 || k == 31 || k == 38) { c *= 0.92 + 0.10 * n2 - 0.12 * mid * step(0.8, vnoise(w * 5.0)); hold = 0.72; }
   else if (k == 21) { c *= 0.95 + 0.06 * n2; }
+}
+`;
+
+/** Patterns for hand-built models, by the alpha code of the vertex colour. `p` and `m` are position and normal in the model's own frame. */
+export const SURFACE = /* glsl */ `
+void surface(inout vec3 c, inout vec3 glow, int k, vec3 p, vec3 m, vec3 n, vec3 V, float px, inout float hold) {
+  bool flat_ = abs(m.y) > 0.7;
+  vec2 t = normalize(vec2(-m.z, m.x) + vec2(1e-5, 0.0));
+  vec2 q = flat_ ? p.xz : vec2(dot(p.xz, t), p.y);
+  float near = 1.0 - smoothstep(0.02, 0.10, px), mid = 1.0 - smoothstep(0.08, 0.35, px), n1 = vnoise(q * 0.35 + 7.0), n2 = vnoise(q * 2.1);
+  if (k == 20) { // brick
+    float r = floor(q.y / 0.075), u = q.x / 0.215 + r * 0.5;
+    c *= 0.93 + 0.12 * n1 + near * 0.22 * (h21(vec2(floor(u), r)) - 0.5);
+    c = mix(c, vec3(0.42, 0.39, 0.35), near * 0.55 * max(1.0 - band(fract(q.y / 0.075), 0.13, 1.2, px / 0.075), 1.0 - band(fract(u), 0.05, 1.2, px / 0.215)));
+  } else if (k == 21) { // cut stone
+    float r = floor(q.y / 0.42), u = q.x / 0.9 + r * 0.5;
+    c *= 0.92 + 0.10 * n1 + mid * 0.12 * (h21(vec2(floor(u), r)) - 0.5) + near * 0.05 * vnoise(q * 14.0);
+    c *= 1.0 - 0.28 * mid * max(1.0 - band(fract(q.y / 0.42), 0.035, 1.2, px / 0.42), 1.0 - band(fract(u), 0.018, 1.2, px / 0.9));
+  } else if (k == 22) { // boards
+    float r = floor(q.y / 0.14), j = floor(q.x / 2.4 + r * 0.37);
+    c *= 0.90 + 0.10 * n1 + mid * 0.20 * (h21(vec2(r, j)) - 0.5) + near * 0.08 * vnoise(vec2(q.x * 1.6, q.y * 40.0));
+    c *= 1.0 - 0.4 * near * (1.0 - band(fract(q.y / 0.14), 0.05, 1.2, px / 0.14));
+  } else if (k == 23) { // concrete
+    c *= 0.90 + 0.10 * n1 + 0.06 * n2 + near * 0.06 * (h21(floor(q * 40.0)) - 0.5);
+    vec2 f = fract(q / 2.4);
+    c *= 1.0 - 0.16 * mid * max(1.0 - band(f.x, 0.008, 1.2, px / 2.4), 1.0 - band(f.y, 0.008, 1.2, px / 2.4));
+  } else if (k == 24 || k == 31) { // glazed tile, checkered tile
+    float s = k == 24 ? 0.15 : 0.3;
+    vec2 f = fract(q / s), g = floor(q / s);
+    if (k == 31) c = mix(c, vec3(0.045), step(0.5, fract((g.x + g.y) * 0.5)) * (1.0 - smoothstep(0.2, 0.7, px)));
+    c *= 1.0 + near * 0.06 * (h21(g) - 0.5);
+    c *= 1.0 - 0.22 * near * max(1.0 - band(f.x, 0.04, 1.2, px / s), 1.0 - band(f.y, 0.04, 1.2, px / s));
+    glow += skyAt(reflect(-V, n)) * 0.10 * pow(1.0 - abs(dot(n, V)), 3.0) * (1.0 - gDry * 0.6);
+  } else if (k == 25 || k == 34) { // ivy, foliage
+    float a = vnoise3(p * 3.2), b = vnoise3(p * 11.0), l = k == 25 ? uLeaf : 1.0;
+    vec3 g = c * mix(vec3(1.0), uLeafTint, k == 25 ? 1.0 : 0.0) * (0.42 + 0.75 * a + 0.45 * near * (b - 0.4));
+    vec3 bare = vec3(0.24, 0.13, 0.09) * (0.8 + 0.3 * n2) * (1.0 - 0.45 * step(0.62, vnoise(q * vec2(5.0, 2.0))));
+    c = mix(bare, g, smoothstep(0.25, 0.6, l + (a - 0.5) * 0.8));
+  } else if (k == 26) { c *= 0.92 + 0.08 * n2 + near * 0.16 * (h21(floor(q * 90.0)) - 0.5); } // fabric
+  else if (k == 27) { // chain link
+    vec2 f = abs(fract(vec2(q.x + q.y, q.x - q.y) / 0.075) - 0.5);
+    float wire = max(f.x, f.y), fine = 1.0 - smoothstep(0.012, 0.035, px);
+    if (fine > 0.02 ? wire < 0.5 - 0.035 - px * 5.0 : h21(gl_FragCoord.xy + 0.5) > 0.22) discard;
+  } else if (k == 29) { c *= 0.86 + 0.14 * n1 + 0.14 * mid * sin(q.x * 6.2832 / 0.16); } // corrugated sheet
+  else if (k == 30) { c *= 1.0 - 0.45 * mid * (1.0 - band(fract(q.y / 0.12), 0.28, 1.2, px / 0.12)); } // louvers
+  else if (k == 32) { // pool water
+    vec2 w = p.xz;
+    float a1 = sin(w.x * 2.1 + uTime * 1.3 + 2.0 * vnoise(w * 0.7)), a2 = sin(w.y * 2.9 - uTime * 1.7 + 2.0 * vnoise(w * 0.9 + 4.0));
+    vec3 N = normalize(vec3(a1 * 0.05, 1.0, a2 * 0.05)), R = reflect(-V, N);
+    float f = min(0.7, 0.04 + 0.96 * pow(1.0 - max(dot(N, V), 0.0), 5.0));
+    c *= (0.85 + 0.2 * vnoise(w * 1.3 + uTime * 0.2)) * (1.0 - f);
+    glow += mix(skyAt(vec3(R.x, abs(R.y), R.z)), vec3(0.25, 0.23, 0.2), gDry) * f;
+    hold = 0.0;
+  } else if (k == 35) { // shingles
+    float r = floor(p.y / 0.13);
+    c *= 0.92 + mid * 0.24 * (h21(vec2(r, floor(q.x / 0.3 + r * 0.5))) - 0.5) - mid * 0.16 * (1.0 - band(fract(p.y / 0.13), 0.12, 1.2, px / 0.13));
+  } else if (k == 36) { // rough rock
+    float a = vnoise3(p * 0.9), b = vnoise3(p * 3.7);
+    c *= 0.62 + 0.45 * a + 0.28 * b + near * 0.12 * (vnoise3(p * 17.0) - 0.5);
+  } else if (k == 37) { // mown stripes
+    c *= 0.93 + 0.13 * step(0.5, fract((p.x + p.z) / 11.0)) + 0.05 * n2 + 0.10 * near * vnoise(q * 12.0);
+  }
 }
 `;

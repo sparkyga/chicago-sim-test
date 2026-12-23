@@ -1,0 +1,418 @@
+import type { Atlas, Hit } from '../game/atlas';
+import { PLACES, type Place } from '../game/places';
+import type { Quest } from '../game/quests';
+import { C } from '../world/classes';
+import type { World } from '../world/world';
+import { button, el, show, text } from './dom';
+
+const INK = '#17252f', PAPER = '#f7f5ee', RED = '#e4002b', DISPLAY = "'Big Shoulders Variable', Impact, sans-serif", BODY = "Overpass, system-ui, sans-serif";
+
+/** Flat map colours by ground class. */
+const COLOR = (() => {
+  const c = new Array<number>(256).fill(0xeee8da), set = (h: number, ...k: number[]) => { for (const i of k) c[i] = h; };
+  set(0xffffff, C.STREET, C.PAINT_WHITE, C.PAINT_YELLOW, C.PAINT_GREEN);
+  set(0xf6dfa4, C.HIGHWAY);
+  set(0xf8f5ec, C.ALLEY, C.SERVICE, C.PARKING);
+  set(0xd2e2b8, C.LAWN, C.GRASS, C.MEADOW, C.FLOWERS, C.PITCH);
+  set(0xbdd6a4, C.WOODS);
+  set(0xf5e6b8, C.SAND);
+  set(0xe9d3a4, C.PATH, C.TRAIL, C.BOARDWALK);
+  set(0xc9d8c0, C.COURT, C.TRACK, C.PLAYGROUND, C.INFIELD);
+  set(0xa9d6ec, C.LAKE, C.RIVER, C.POND, C.POOL);
+  set(0xcfc6b6, C.BALLAST, C.TIES, C.PLATFORM);
+  set(0xdacfbd, C.BUILDING);
+  set(0xd5cec0, C.PIER, C.ROCK, C.DECK);
+  return c;
+})();
+/** Class 0, nothing mapped, stays see-through. */
+const RGBA = new Uint32Array(COLOR.map((h, i) => !i ? 0 : ((255 << 24) | ((h & 255) << 16) | (h & 0xff00) | (h >> 16)) >>> 0));
+const TILE = 256;
+
+/** The ground map as pictures: one coarse sheet and sharp tiles made when needed. */
+export class MapBase {
+  private mid: HTMLCanvasElement | null = null;
+  private far: HTMLCanvasElement | null = null;
+  private tiles = new Map<number, HTMLCanvasElement>();
+  constructor(readonly world: World) {}
+
+  private sheet() {
+    if (this.mid) return this.mid;
+    const { w, h } = this.world.man.overview, o = this.world.overview, W = w >> 1, H = h >> 1, e = document.createElement('canvas');
+    e.width = W; e.height = H;
+    const c = e.getContext('2d')!, im = c.createImageData(W, H), d = im.data, R = COLOR.map((v) => v >> 16), G = COLOR.map((v) => (v >> 8) & 255), B = COLOR.map((v) => v & 255);
+    for (let y = 0, q = 0; y < H; y++) for (let x = 0, p = y * 2 * w; x < W; x++, p += 2, q += 4) {
+      const a = o[p], b = o[p + 1], f = o[p + w], g = o[p + w + 1];
+      if (!a || !b || !f || !g) continue;
+      d[q] = (R[a] + R[b] + R[f] + R[g]) >> 2; d[q + 1] = (G[a] + G[b] + G[f] + G[g]) >> 2; d[q + 2] = (B[a] + B[b] + B[f] + B[g]) >> 2; d[q + 3] = 255;
+    }
+    c.putImageData(im, 0, 0);
+    return (this.mid = e);
+  }
+
+  /** Lake and land outside the mapped area. */
+  private beyond() {
+    if (this.far) return this.far;
+    const { cls, n } = this.world.outer, e = document.createElement('canvas');
+    e.width = e.height = n;
+    const c = e.getContext('2d')!, im = c.createImageData(n, n), d = new Uint32Array(im.data.buffer), land = 0xffcbdce4;
+    for (let i = 0; i < n * n; i++) d[i] = cls[i] === C.LAKE ? RGBA[C.LAKE] : land;
+    c.putImageData(im, 0, 0);
+    return (this.far = e);
+  }
+
+  private tile(i: number, j: number) {
+    const k = j * 64 + i, t = this.tiles.get(k);
+    if (t) return t;
+    const { w } = this.world.man.overview, o = this.world.overview, e = document.createElement('canvas');
+    e.width = e.height = TILE;
+    const c = e.getContext('2d')!, im = c.createImageData(TILE, TILE), d = new Uint32Array(im.data.buffer);
+    for (let y = 0; y < TILE; y++) for (let x = 0, p = (j * TILE + y) * w + i * TILE; x < TILE; x++) d[y * TILE + x] = RGBA[o[p + x]];
+    c.putImageData(im, 0, 0);
+    this.tiles.set(k, e);
+    return e;
+  }
+
+  /** Draw the map centred on (cx, cz) with s pixels per metre. */
+  draw(c: CanvasRenderingContext2D, W: number, H: number, cx: number, cz: number, s: number) {
+    const { x0, z0 } = this.world.man, { w, h, res } = this.world.man.overview, X = (x: number) => (x - cx) * s + W / 2, Z = (z: number) => (z - cz) * s + H / 2;
+    c.fillStyle = '#e4dccb';
+    c.fillRect(0, 0, W, H);
+    const O = this.world.outer;
+    c.imageSmoothingEnabled = true;
+    c.drawImage(this.beyond(), X(-O.half), Z(-O.half), O.n * O.res * s, O.n * O.res * s);
+    c.imageSmoothingEnabled = true;
+    c.imageSmoothingQuality = 'high';
+    if (s < 0.42) { c.drawImage(this.sheet(), X(x0), Z(z0), w * res * s, h * res * s); return; }
+    const m = TILE * res, i0 = Math.max(0, Math.floor((cx - W / 2 / s - x0) / m)), i1 = Math.min(w / TILE - 1, Math.floor((cx + W / 2 / s - x0) / m)), j0 = Math.max(0, Math.floor((cz - H / 2 / s - z0) / m)), j1 = Math.min(h / TILE - 1, Math.floor((cz + H / 2 / s - z0) / m));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const ax = Math.round(X(x0 + i * m)), az = Math.round(Z(z0 + j * m)), bx = Math.round(X(x0 + (i + 1) * m)), bz = Math.round(Z(z0 + (j + 1) * m));
+      c.drawImage(this.tile(i, j), ax, az, bx - ax, bz - az);
+    }
+  }
+}
+
+export interface Pin { x: number; z: number; label: string; place?: string }
+/** What the maps need to know about the game. */
+export interface MapModel {
+  at(): { x: number; z: number; yaw: number };
+  vehicle(): { x: number; z: number; name: string } | null;
+  waypoint(): Pin | null;
+  mark(p: Pin | null): void;
+  visited(id: string): boolean;
+  hoodVisited(name: string): boolean;
+  quests(): Quest[];
+  /** A reason teleporting is not possible, or null. */
+  stuck(): string | null;
+  go(p: Pin): void;
+}
+
+export function star(c: CanvasRenderingContext2D, x: number, y: number, r: number, fill: string, line: string, w: number) {
+  c.beginPath();
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 - Math.PI / 2, q = i % 2 ? r * 0.52 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
+  c.closePath();
+  c.fillStyle = fill; c.strokeStyle = line; c.lineWidth = w;
+  c.lineJoin = 'round';
+  c.stroke(); c.fill();
+}
+function arrow(c: CanvasRenderingContext2D, x: number, y: number, yaw: number, r: number) {
+  c.save();
+  c.translate(x, y); c.rotate(-yaw);
+  c.beginPath(); c.moveTo(0, -r); c.lineTo(r * 0.72, r * 0.8); c.lineTo(0, r * 0.4); c.lineTo(-r * 0.72, r * 0.8); c.closePath();
+  c.lineJoin = 'round'; c.lineWidth = r * 0.5; c.strokeStyle = '#fff'; c.stroke();
+  c.fillStyle = INK; c.fill();
+  c.restore();
+}
+function pin(c: CanvasRenderingContext2D, x: number, y: number, r: number) {
+  c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - r, y - r * 1.2, x - r, y - r * 1.9); c.arc(x, y - r * 1.9, r, Math.PI, 0); c.quadraticCurveTo(x + r, y - r * 1.2, x, y); c.closePath();
+  c.lineWidth = r * 0.35; c.strokeStyle = '#fff'; c.lineJoin = 'round'; c.stroke();
+  c.fillStyle = RED; c.fill();
+  c.beginPath(); c.arc(x, y - r * 1.9, r * 0.36, 0, 7); c.fillStyle = '#fff'; c.fill();
+}
+
+/** Small square map in the corner. North is up. */
+export class MiniMap {
+  readonly el = el('div', 'mini');
+  private cv = document.createElement('canvas');
+  private c = this.cv.getContext('2d')!;
+  private wait = 0;
+  constructor(private base: MapBase, private atlas: Atlas, private m: MapModel) { this.cv.setAttribute('aria-hidden', 'true'); this.el.append(this.cv); }
+
+  update(dt: number, speed: number) {
+    if ((this.wait -= dt) > 0) return;
+    this.wait = 0.05;
+    const c = this.c, k = Math.min(2, devicePixelRatio || 1), S = Math.round(172 * k), p = this.m.at(), s = (speed > 22 ? 0.2 : speed > 9 ? 0.3 : 0.42) * k;
+    if (this.cv.width !== S) this.cv.width = this.cv.height = S;
+    this.base.draw(c, S, S, p.x, p.z, s);
+    const X = (x: number) => (x - p.x) * s + S / 2, Z = (z: number) => (z - p.z) * s + S / 2, near = (x: number, z: number) => Math.abs(X(x) - S / 2) < S / 2 + 8 && Math.abs(Z(z) - S / 2) < S / 2 + 8;
+    this.lines(c, X, Z, k * 2.2);
+    for (const q of PLACES) if (near(q.x, q.z)) { const v = this.m.visited(q.id); star(c, X(q.x), Z(q.z), 5.5 * k, v ? RED : PAPER, v ? PAPER : INK, 1.8 * k); }
+    for (const q of this.m.quests()) if (q.x !== undefined && near(q.x, q.z!)) quest(c, X(q.x), Z(q.z!), 6 * k);
+    const v = this.m.vehicle();
+    if (v && near(v.x, v.z)) { c.fillStyle = INK; c.strokeStyle = PAPER; c.lineWidth = 1.6 * k; c.beginPath(); c.arc(X(v.x), Z(v.z), 4 * k, 0, 7); c.stroke(); c.fill(); }
+    const w = this.m.waypoint();
+    if (w) {
+      let x = X(w.x) - S / 2, y = Z(w.z) - S / 2;
+      const e = S / 2 - 10 * k, f = Math.max(Math.abs(x), Math.abs(y)) / e;
+      if (f > 1) { x /= f; y /= f; c.beginPath(); c.arc(x + S / 2, y + S / 2, 6 * k, 0, 7); c.fillStyle = RED; c.strokeStyle = '#fff'; c.lineWidth = 2 * k; c.stroke(); c.fill(); } else pin(c, x + S / 2, y + S / 2, 6 * k);
+    }
+    arrow(c, S / 2, S / 2, p.yaw, 8 * k);
+    c.font = `800 ${12 * k}px ${DISPLAY}`; c.textAlign = 'center'; c.textBaseline = 'top';
+    c.lineWidth = 3 * k; c.strokeStyle = PAPER; c.strokeText('N', S / 2, 4 * k); c.fillStyle = INK; c.fillText('N', S / 2, 4 * k);
+  }
+
+  private lines(c: CanvasRenderingContext2D, X: (x: number) => number, Z: (z: number) => number, w: number) { trains(c, this.atlas, X, Z, w); }
+}
+
+function trains(c: CanvasRenderingContext2D, atlas: Atlas, X: (x: number) => number, Z: (z: number) => number, w: number) {
+  c.lineJoin = 'round'; c.lineWidth = w; c.globalAlpha = 0.8;
+  for (const r of atlas.trains) {
+    if (!/Kimball|Howard|O'Hare/.test(r.to)) continue;
+    c.strokeStyle = r.color;
+    c.beginPath();
+    for (let i = 0; i < r.p.length; i += 15) c.lineTo(X(r.p[i] / 20), Z(r.p[i + 2] / 20));
+    c.stroke();
+  }
+  c.globalAlpha = 1;
+}
+function quest(c: CanvasRenderingContext2D, x: number, y: number, r: number) {
+  c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = '#00693e'; c.strokeStyle = '#fff'; c.lineWidth = r * 0.34; c.stroke(); c.fill();
+  c.fillStyle = '#fff'; c.font = `800 ${r * 1.65}px ${DISPLAY}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('!', x, y + r * 0.08);
+}
+
+interface Spot { x: number; z: number; r: number; name: string; place?: Place; quest?: Quest; station?: string }
+
+/** Full map: pan, zoom, search, drop a pin, teleport. */
+export class MapView {
+  readonly el = el('div', 'pane mapview');
+  private cv = document.createElement('canvas');
+  private c = this.cv.getContext('2d')!;
+  private cx = 0; private cz = 0; private s = 0.2;
+  private sel: Pin | null = null;
+  private hover: Spot | null = null;
+  private spots: Spot[] = [];
+  private stations: { n: string; x: number; z: number; color: string }[] = [];
+  private card = el('div', 'spot');
+  private title = el('h3'); private sub = el('p', 'sub'); private blurb = el('p');
+  private goBtn: HTMLButtonElement; private wayBtn: HTMLButtonElement;
+  private find = el('input'); private list = el('ul', 'hits'); private hits: Hit[] = []; private hi = -1;
+  private order: number[];
+  private dirty = false;
+  private fitted = false;
+
+  constructor(private base: MapBase, private atlas: Atlas, private m: MapModel) {
+    this.cv.tabIndex = 0;
+    this.cv.setAttribute('aria-label', 'Map. Arrow keys move it, plus and minus zoom, Enter drops a pin in the middle.');
+    this.goBtn = button('Teleport here', () => this.sel && this.m.go(this.sel), 'go small');
+    this.wayBtn = button('Set waypoint', () => this.way(), 'plain');
+    this.card.append(this.title, this.sub, this.blurb, el('div', 'row', this.goBtn, this.wayBtn));
+    this.find.type = 'search'; this.find.placeholder = 'Search a place, a corner or an address'; this.find.spellcheck = false; this.find.autocomplete = 'off';
+    this.find.setAttribute('aria-label', 'Search the map');
+    this.list.hidden = true;
+    const box = el('div', 'find', this.find, this.list), zoom = el('div', 'zoom', button('+', () => this.zoom(1.6), 'plain'), button('−', () => this.zoom(1 / 1.6), 'plain'), button('Me', () => this.center(), 'plain'));
+    zoom.children[0].setAttribute('aria-label', 'Zoom in'); zoom.children[1].setAttribute('aria-label', 'Zoom out'); zoom.children[2].setAttribute('aria-label', 'Center on me');
+    const key = el('div', 'legend', swatch('star on'), 'Visited', swatch('star'), 'Not yet', swatch('q'), 'Quest', swatch('l'), 'L station');
+    this.el.append(this.cv, box, zoom, this.card, key);
+    this.card.hidden = true;
+    const seen = new Map<string, { n: string; x: number; z: number; color: string }>();
+    for (const r of atlas.trains) for (const [n, d] of r.stops) { const i = Math.round(d / r.step) * 3, k = `${n}|${Math.round(r.p[i] / 4000)}`; if (!seen.has(k)) seen.set(k, { n, x: r.p[i] / 20, z: r.p[i + 2] / 20, color: r.color }); }
+    this.stations = [...seen.values()];
+    this.order = atlas.lines.map((_, i) => i).sort((a, b) => atlas.length[atlas.lines[b][0]] - atlas.length[atlas.lines[a][0]]);
+    this.events();
+    new ResizeObserver(() => this.paint()).observe(this.el);
+  }
+
+  private get k() { return Math.min(2, devicePixelRatio || 1); }
+  private W = 0; private H = 0;
+
+  opened() {
+    const p = this.m.at();
+    if (!this.fitted) { this.fitted = true; this.s = 0.3; }
+    if (!this.sel) { this.cx = p.x; this.cz = p.z; }
+    this.refresh();
+    this.paint();
+  }
+
+  /** Look at a point and select it. */
+  select(p: Pin, scale = 0.7) { this.sel = p; this.cx = p.x; this.cz = p.z; this.s = Math.max(this.s, scale); this.fitted = true; this.refresh(); this.paint(); }
+  center() { const p = this.m.at(); this.cx = p.x; this.cz = p.z; this.s = Math.max(this.s, 0.5); this.paint(); }
+  private way() { if (!this.sel) return; const w = this.m.waypoint(), same = w && Math.hypot(w.x - this.sel.x, w.z - this.sel.z) < 2; this.m.mark(same ? null : this.sel); this.refresh(); this.paint(); }
+
+  private refresh() {
+    const s = this.sel, p = s?.place ? PLACES.find((q) => q.id === s.place) : undefined, w = this.m.waypoint(), no = this.m.stuck();
+    show(this.card, !!s);
+    if (!s) return;
+    const at = this.atlas.describe(s.x, s.z);
+    text(this.title, s.label);
+    text(this.sub, p ? `${this.m.visited(p.id) ? 'Visited' : 'Not visited yet'}${this.atlas.hoodAt(s.x, s.z) ? `, ${this.atlas.hoodAt(s.x, s.z)!.name}` : ''}` : at === s.label ? '' : at);
+    text(this.blurb, p?.b ?? '');
+    show(this.blurb, !!p);
+    this.goBtn.disabled = !!no;
+    text(this.goBtn, no ?? 'Teleport here');
+    text(this.wayBtn, w && Math.hypot(w.x - s.x, w.z - s.z) < 2 ? 'Clear waypoint' : 'Set waypoint');
+  }
+
+  private world(px: number, py: number): [number, number] { return [(px - this.W / 2) / this.s + this.cx, (py - this.H / 2) / this.s + this.cz]; }
+  private min() { return Math.min(this.W / 6400, this.H / 6400) * 0.92; }
+  private zoom(f: number, px = this.W / 2, py = this.H / 2) {
+    const [x, z] = this.world(px, py), s = Math.min(3, Math.max(this.min(), this.s * f));
+    this.cx = x - (px - this.W / 2) / s; this.cz = z - (py - this.H / 2) / s; this.s = s;
+    this.paint();
+  }
+
+  private pickAt(px: number, py: number): Spot | null {
+    let best: Spot | null = null, bd = Infinity;
+    for (const q of this.spots) { const d = Math.hypot((q.x - this.cx) * this.s + this.W / 2 - px, (q.z - this.cz) * this.s + this.H / 2 - py); if (d < q.r && d < bd) { bd = d; best = q; } }
+    return best;
+  }
+
+  private drop(px: number, py: number) {
+    const q = this.pickAt(px, py);
+    if (q) { this.sel = { x: q.x, z: q.z, label: q.quest ? q.quest.name : q.name, place: q.place?.id }; if (q.quest) { this.refresh(); text(this.sub, 'Quest'); text(this.blurb, q.quest.what); show(this.blurb, true); this.paint(); return; } } else {
+      const [x, z] = this.base.world.clampToPlay(...this.world(px, py));
+      this.sel = { x, z, label: this.atlas.describe(x, z).split(',')[0] || (this.base.world.classAt(x, z) === C.LAKE ? 'Lake Michigan' : 'Dropped pin') };
+    }
+    this.refresh();
+    this.paint();
+  }
+
+  private events() {
+    const cv = this.cv, down = new Map<number, [number, number]>();
+    let moved = 0, gap = 0;
+    cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); down.set(e.pointerId, [e.offsetX, e.offsetY]); if (down.size === 1) moved = 0; gap = 0; this.hidehits(); });
+    cv.addEventListener('pointermove', (e) => {
+      const d = down.get(e.pointerId);
+      if (!d) { const h = this.pickAt(e.offsetX, e.offsetY); if (h !== this.hover) { this.hover = h; cv.style.cursor = h ? 'pointer' : ''; this.paint(); } return; }
+      const o = [...down.entries()].find(([k]) => k !== e.pointerId);
+      moved += Math.hypot(e.offsetX - d[0], e.offsetY - d[1]);
+      if (o) { const g = Math.hypot(e.offsetX - o[1][0], e.offsetY - o[1][1]); if (gap) this.zoom(g / gap, (e.offsetX + o[1][0]) / 2, (e.offsetY + o[1][1]) / 2); gap = g; } else if (moved > 5) { this.cx -= (e.offsetX - d[0]) / this.s; this.cz -= (e.offsetY - d[1]) / this.s; this.paint(); }
+      down.set(e.pointerId, [e.offsetX, e.offsetY]);
+    });
+    const up = (e: PointerEvent) => { const was = down.delete(e.pointerId); if (was && e.type === 'pointerup' && moved <= 5 && !down.size) this.drop(e.offsetX, e.offsetY); };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    cv.addEventListener('dblclick', () => { if (this.sel && !this.m.stuck()) this.m.go(this.sel); });
+    cv.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom(Math.exp(-Math.max(-60, Math.min(60, e.deltaY * (e.deltaMode ? 20 : 1))) * 0.006), e.offsetX, e.offsetY); }, { passive: false });
+    cv.addEventListener('keydown', (e) => {
+      const st = 70 / this.s, K: Record<string, () => void> = { ArrowLeft: () => { this.cx -= st; }, ArrowRight: () => { this.cx += st; }, ArrowUp: () => { this.cz -= st; }, ArrowDown: () => { this.cz += st; }, '+': () => this.zoom(1.4), '=': () => this.zoom(1.4), '-': () => this.zoom(1 / 1.4), Enter: () => this.drop(this.W / 2, this.H / 2) };
+      if (K[e.key]) { K[e.key](); e.preventDefault(); this.paint(); }
+    });
+    this.find.addEventListener('input', () => { this.hits = this.atlas.search(this.find.value, PLACES, (x, z) => this.base.world.inPlay(x, z)); this.hi = this.hits.length ? 0 : -1; this.showhits(); });
+    this.find.addEventListener('focus', () => { if (this.find.value) this.showhits(); });
+    this.find.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (this.hits.length) { this.hi = (this.hi + (e.key === 'ArrowDown' ? 1 : -1) + this.hits.length) % this.hits.length; this.showhits(); } } else if (e.key === 'Enter' && this.hits[this.hi]) this.take(this.hits[this.hi]);
+      else if (e.key === 'Escape' && !this.list.hidden) { e.stopPropagation(); this.hidehits(); }
+    });
+  }
+
+  private hidehits() { this.list.hidden = true; }
+  private showhits() {
+    this.list.hidden = !this.find.value.trim();
+    this.list.replaceChildren(...(this.hits.length ? this.hits.map((h, i) => { const b = button('', () => this.take(h), i === this.hi ? 'on' : ''); b.append(el('b', '', h.label), el('span', '', h.sub)); return el('li', '', b); }) : [el('li', 'none', 'Nothing by that name inside the map')]));
+  }
+  private take(h: Hit) { this.hidehits(); this.find.value = h.label; this.select({ x: h.x, z: h.z, label: h.label, place: h.id }, 0.9); this.goBtn.focus(); }
+
+  /** Redraw at the next frame. */
+  paint() { if (this.dirty) return; this.dirty = true; requestAnimationFrame(() => { this.dirty = false; this.draw(); }); }
+
+  private draw() {
+    const k = this.k, W = (this.W = this.el.clientWidth), H = (this.H = this.el.clientHeight);
+    if (!W || !H) return;
+    if (this.cv.width !== Math.round(W * k) || this.cv.height !== Math.round(H * k)) { this.cv.width = Math.round(W * k); this.cv.height = Math.round(H * k); this.s = Math.max(this.s, this.min()); }
+    const c = this.c, s = this.s, X = (x: number) => (x - this.cx) * s + W / 2, Z = (z: number) => (z - this.cz) * s + H / 2;
+    this.cx = Math.max(-3500, Math.min(3300, this.cx)); this.cz = Math.max(-4100, Math.min(2600, this.cz));
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    this.base.draw(c, W * k, H * k, this.cx, this.cz, s * k);
+    c.setTransform(k, 0, 0, k, 0, 0);
+    const ring = (r: ArrayLike<number>) => { for (let i = 0; i < r.length; i += 2) if (i) c.lineTo(X(r[i]), Z(r[i + 1])); else c.moveTo(X(r[0]), Z(r[1])); c.closePath(); };
+
+    // Neighborhoods: unvisited ones are washed out.
+    for (const h of this.atlas.hoods) { if (this.m.hoodVisited(h.name)) continue; c.beginPath(); h.rings.forEach(ring); c.fillStyle = '#f7f5eea6'; c.fill(); }
+    c.setLineDash([6, 5]); c.lineWidth = 1.2; c.strokeStyle = '#17252f55';
+    for (const h of this.atlas.hoods) { c.beginPath(); h.rings.forEach(ring); c.stroke(); }
+    c.setLineDash([]);
+    // Outside the playable area.
+    c.beginPath(); c.rect(-5, -5, W + 10, H + 10); ring(this.base.world.play); c.fillStyle = '#eef0eb80'; c.fill('evenodd');
+    c.beginPath(); ring(this.base.world.play); c.strokeStyle = RED; c.lineWidth = 2; c.stroke();
+    trains(c, this.atlas, X, Z, Math.max(1.6, Math.min(4, s * 5)));
+
+    const taken: [number, number, number, number][] = [], free = (x: number, y: number, w: number, h: number) => { if (taken.some((t) => x < t[2] && x + w > t[0] && y < t[3] && y + h > t[1])) return false; taken.push([x, y, x + w, y + h]); return true; };
+    this.spots = [];
+    const small = s < 0.24, R = small ? 6 : 8.5;
+    for (const p of PLACES) { const x = X(p.x), y = Z(p.z); if (x > -20 && y > -20 && x < W + 20 && y < H + 20) { this.spots.push({ x: p.x, z: p.z, r: 13, name: p.n, place: p }); taken.push([x - R, y - R, x + R, y + R]); } }
+    // Neighborhood names.
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    if (s < 1.1) for (const h of this.atlas.hoods) {
+      const f = Math.round(Math.max(14, Math.min(30, 10 + s * 45))), x = X(h.x), y = Z(h.z);
+      c.font = `750 ${f}px ${DISPLAY}`;
+      const w = c.measureText(h.name).width;
+      if (!free(x - w / 2, y - f / 2, w, f) && s < 0.18) continue;
+      c.lineWidth = 4; c.strokeStyle = '#f7f5eee0'; c.lineJoin = 'round'; c.strokeText(h.name, x, y);
+      c.fillStyle = this.m.hoodVisited(h.name) ? INK : '#17252f99'; c.fillText(h.name, x, y);
+    }
+    this.streets(c, X, Z, W, H, free);
+    // Stations.
+    c.font = `600 12px ${BODY}`;
+    for (const q of this.stations) {
+      const x = X(q.x), y = Z(q.z);
+      if (x < -40 || y < -20 || x > W + 40 || y > H + 20) continue;
+      c.fillStyle = q.color; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.rect(x - 4.5, y - 4.5, 9, 9); c.stroke(); c.fill();
+      this.spots.push({ x: q.x, z: q.z, r: 11, name: `${q.n} L station` });
+      if (s > 0.42) { const w = c.measureText(q.n).width; if (free(x + 8, y - 8, w, 16)) halo(c, q.n, x + 8, y + 1, 'left'); }
+    }
+    // Places.
+    for (const p of PLACES) {
+      const x = X(p.x), y = Z(p.z), v = this.m.visited(p.id);
+      if (x < -120 || y < -20 || x > W + 20 || y > H + 20) continue;
+      star(c, x, y, R, v ? RED : PAPER, v ? PAPER : INK, small ? 2 : 2.6);
+      if (s > 0.55 || (p.big && s > 0.25)) { c.font = `${p.big ? 700 : 600} 13px ${BODY}`; const w = c.measureText(p.n).width; if (free(x + R + 3, y - 8, w, 16)) halo(c, p.n, x + R + 4, y + 1, 'left'); }
+    }
+    for (const q of this.m.quests()) if (q.x !== undefined) { const x = X(q.x), y = Z(q.z!); quest(c, x, y - 13, 9); this.spots.push({ x: q.x, z: q.z! - 13 / s, r: 12, name: `Quest: ${q.name}`, quest: q }); }
+    const v = this.m.vehicle(), at = this.m.at(), w = this.m.waypoint();
+    if (v) { c.beginPath(); c.arc(X(v.x), Z(v.z), 6, 0, 7); c.lineWidth = 2.4; c.strokeStyle = '#fff'; c.stroke(); c.fillStyle = INK; c.fill(); this.spots.push({ x: v.x, z: v.z, r: 11, name: `Your ${v.name.toLowerCase()}` }); }
+    if (w) { c.setLineDash([3, 6]); c.lineCap = 'round'; c.beginPath(); c.moveTo(X(at.x), Z(at.z)); c.lineTo(X(w.x), Z(w.z)); c.strokeStyle = RED; c.lineWidth = 2.5; c.stroke(); c.setLineDash([]); c.lineCap = 'butt'; }
+    arrow(c, X(at.x), Z(at.z), at.yaw, 11);
+    if (w && !(this.sel && Math.hypot(w.x - this.sel.x, w.z - this.sel.z) < 2)) pin(c, X(w.x), Z(w.z), 7);
+    if (this.sel) pin(c, X(this.sel.x), Z(this.sel.z), 10);
+    const h = this.hover;
+    if (h && this.spots.some((q) => q.name === h.name)) {
+      c.font = `700 14px ${BODY}`;
+      const tw = c.measureText(h.name).width + 18, x = Math.max(6, Math.min(W - tw - 6, X(h.x) - tw / 2)), y = Z(h.z) < 60 ? Z(h.z) + 18 : Z(h.z) - 44;
+      c.fillStyle = INK; c.beginPath(); c.roundRect(x, y, tw, 26, 4); c.fill();
+      c.fillStyle = PAPER; c.textAlign = 'left'; c.fillText(h.name, x + 9, y + 14.5);
+    }
+  }
+
+  private streets(c: CanvasRenderingContext2D, X: (x: number) => number, Z: (z: number) => number, W: number, H: number, free: (x: number, y: number, w: number, h: number) => boolean) {
+    const s = this.s, need = s < 0.2 ? 5200 : s < 0.32 ? 2600 : s < 0.6 ? 1100 : s < 1 ? 450 : 0, big = s > 1.1 ? 14 : 12;
+    if (s < 0.14) return;
+    c.font = `600 ${big}px ${BODY}`;
+    const last = new Map<number, number>();
+    for (const i of this.order) {
+      const l = this.atlas.lines[i];
+      if (this.atlas.length[l[0]] < need || (last.get(l[0]) ?? 0) > 5) continue;
+      const n = this.atlas.names[l[0]], w = c.measureText(n).width + 8;
+      let run = 340;
+      for (let j = 1; j + 3 < l.length; j += 2) {
+        let ax = X(l[j]), ay = Z(l[j + 1]), bx = X(l[j + 2]), by = Z(l[j + 3]);
+        const L = Math.hypot(bx - ax, by - ay);
+        if (L < w) { run += L; continue; }
+        if (Math.max(ax, bx) < 0 || Math.max(ay, by) < 0 || Math.min(ax, bx) > W || Math.min(ay, by) > H) { run = 340; continue; }
+        const ux = (bx - ax) / L, uy = (by - ay) / L;
+        for (let d = Math.max(w / 2, 340 - run + w / 2); d + w / 2 <= L; d += 60) {
+          const x = ax + ux * d, y = ay + uy * d, ew = Math.abs(ux) * w + 12, eh = Math.abs(uy) * w + 12;
+          if (x < 20 || y < 20 || x > W - 20 || y > H - 20 || !free(x - ew / 2, y - eh / 2, ew, eh)) continue;
+          let a = Math.atan2(uy, ux);
+          if (a > Math.PI / 2 + 0.01) a -= Math.PI; else if (a < -Math.PI / 2 + 0.01) a += Math.PI;
+          c.save(); c.translate(x, y); c.rotate(a); halo(c, n, 0, 1, 'center', '#3c4a53', 3); c.restore();
+          last.set(l[0], (last.get(l[0]) ?? 0) + 1);
+          d += 420;
+        }
+        run = 0;
+      }
+    }
+  }
+}
+
+function halo(c: CanvasRenderingContext2D, t: string, x: number, y: number, align: CanvasTextAlign, color = INK, w = 3.5) {
+  c.textAlign = align; c.lineJoin = 'round'; c.lineWidth = w; c.strokeStyle = '#ffffffd9'; c.strokeText(t, x, y); c.fillStyle = color; c.fillText(t, x, y);
+}
+function swatch(cls: string) { return el('i', `sw ${cls}`); }

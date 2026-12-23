@@ -1,7 +1,13 @@
+import type { Input, Key } from '../core/input';
 import type { Offer } from '../core/prompts';
 import { button, el, show, text } from './dom';
 
-export interface RideInfo { name: string; speed: number; altitude: number | null; capped: boolean; keys: [string, string][] }
+const KEY = '<svg viewBox="0 0 26 12" width="26" height="12" aria-hidden="true"><path d="M6 .9a5.1 5.1 0 1 0 4.7 7.1h4.1l1.3-1.4 1.4 1.4 1.4-1.4 1.4 1.4h2.2L25 5.6 22.9 4H10.7A5.1 5.1 0 0 0 6 .9zM5 4.3a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4z"/></svg>';
+
+export interface Task { text: string; keys: string[]; i: number; n: number; p: number }
+export interface Where { street: string; block: string; area: string; place: string }
+/** The panel at the bottom right: a vehicle, or whatever a landmark is doing with the player. */
+export interface RideInfo { name: string; speed?: number; altitude?: number | null; capped?: boolean; note?: string; keys: Key[] }
 
 /** Everything drawn over the world while playing. */
 export class Hud {
@@ -9,6 +15,8 @@ export class Hud {
   readonly left = el('div', 'corner tl');
   readonly right = el('div', 'corner tr');
   readonly low = el('div', 'corner bl');
+  /** Middle column at the bottom: messages, questions, the prompt. */
+  mid!: HTMLElement;
   private start = el('div', 'start');
   private go: HTMLButtonElement;
   private lead: HTMLParagraphElement;
@@ -18,34 +26,56 @@ export class Hud {
   private promptKey = el('kbd');
   private promptText = el('span');
   private promptBar = el('i');
+  private promptCode = 'KeyE';
   private ride = el('div', 'ride');
-  private rideName = el('b'); private rideSpeed = el('span', 'num'); private rideAlt = el('span', 'num alt'); private rideKeys = el('div', 'keysline');
+  private rideName = el('b'); private rideSpeed = el('span', 'num'); private rideAlt = el('span', 'num alt'); private rideKeys = el('div', 'keysline'); private rideNote = el('div', 'ridenote');
   private arrive = el('div', 'arrive');
-  private arriveQ: { big: string; small: string; xp: string }[] = [];
+  private arriveQ: { big: string; small: string; xp: string; soft: boolean }[] = [];
   private arriveT = 0;
   private fixed = el('div', 'note');
   private aim = el('div', 'dot');
   private keyLine = '';
-  onStart: () => void = () => {};
+  private sign = el('div', 'sign'); private street = el('b'); private block = el('span');
+  private area = el('div', 'area'); private place = el('div', 'placeline');
+  private way = el('div', 'way'); private wayI = el('i', 'dir'); private wayT = el('span');
+  private xp = el('div', 'xp'); private xpN = el('b'); private xpBar = el('i'); private xpNext = el('span', 'next'); private slots = el('span', 'slots'); private gains = el('div', 'gains');
+  private task = el('div', 'task'); private taskKeys = el('span', 'tkeys'); private taskText = el('span', 'ttext'); private taskPips = el('span', 'pips'); private taskKey = '';
+  private again: HTMLButtonElement;
+  readonly hint = el('div', 'hintline', ...[['M', 'Map'], ['G', 'Garage'], ['J', 'Journal'], ['L', 'Look'], ['N', 'Daylight']].map(([k, t]) => el('span', '', el('kbd', '', k), t)));
+  /** Runs when a start button is pressed. True means begin at the beach. */
+  onStart: (fresh: boolean) => void = () => {};
 
   constructor(host: HTMLElement) {
     this.lead = el('p', '', 'Western Avenue to the lake, Irving Park Road to Oak Street. Built from OpenStreetMap, city footprints and LiDAR.');
-    this.go = button('Loading map', () => this.onStart(), 'go');
+    this.go = button('Loading map', () => this.onStart(false), 'go');
     this.go.disabled = true;
-    const card = el('div', 'card', el('h1', '', 'Chicago walk sim'), this.lead, this.go);
+    this.again = button('Start over at the beach', () => this.onStart(true), 'plain');
+    this.again.hidden = true;
+    const card = el('div', 'card', el('h1', '', 'Chicago walk sim'), this.lead, el('div', 'row', this.go, this.again));
     this.start.append(card);
     this.prompt.append(this.promptKey, this.promptText, this.promptBar);
-    this.ride.append(el('div', 'row', this.rideName, this.rideSpeed, this.rideAlt), this.rideKeys);
+    this.ride.append(el('div', 'row', this.rideName, this.rideSpeed, this.rideAlt), this.rideNote, this.rideKeys);
+    this.sign.append(this.street, this.block);
+    this.way.append(this.wayI, this.wayT);
+    this.left.append(this.sign, this.area, this.place, this.way);
+    for (let i = 0; i < 3; i++) { const k = el('i', 'slot'); k.innerHTML = KEY; this.slots.append(k); }
+    this.xp.append(el('div', 'xprow', this.xpN, this.slots), el('div', 'bar', this.xpBar), this.xpNext);
+    this.gains.setAttribute('role', 'status');
+    this.low.append(this.gains, this.xp);
+    this.task.append(this.taskKeys, this.taskText, this.taskPips);
     this.notes.setAttribute('role', 'status');
     this.arrive.setAttribute('role', 'status');
-    this.root.append(this.aim, this.left, this.right, this.low, el('div', 'mid', this.fixed, this.notes, this.prompt), this.ride, this.arrive);
-    for (const e of [this.debug, this.prompt, this.ride, this.arrive, this.fixed, this.root]) e.hidden = true;
+    this.root.append(this.aim, this.left, this.right, this.low, (this.mid = el('div', 'mid', this.fixed, this.notes, this.task, this.prompt)), el('div', 'corner br', this.hint, this.ride), this.arrive);
+    for (const e of [this.debug, this.prompt, this.ride, this.arrive, this.fixed, this.root, this.task, this.way]) e.hidden = true;
     host.append(this.root, this.debug, this.start);
   }
 
+  hints = true;
+  /** Fingers instead of keys: no key names. */
+  touch = false;
   /** The aiming dot only helps in first person. */
   dot(on: boolean) { show(this.aim, on); }
-  ready(label = 'Start') { this.go.disabled = false; text(this.go, label); this.go.focus(); }
+  ready(label = 'Start', again = false) { this.go.disabled = false; text(this.go, label); show(this.again, again); this.go.focus(); }
   fail(t: string) { this.go.disabled = true; text(this.go, 'Could not load'); text(this.lead, t); }
   showStart(on: boolean) { show(this.start, on); show(this.root, !on); }
   toggleDebug() { this.debug.hidden = !this.debug.hidden; }
@@ -66,9 +96,29 @@ export class Hud {
     setTimeout(() => n.remove(), seconds * 1000 + 300);
   }
 
+  /** Someone speaking. */
+  line(who: string, t: string, seconds = 4) {
+    const n = el('div', 'note speech', el('b', '', who), t);
+    this.notes.append(n);
+    while (this.notes.children.length > 3) this.notes.firstElementChild!.remove();
+    setTimeout(() => n.classList.add('out'), seconds * 1000);
+    setTimeout(() => n.remove(), seconds * 1000 + 300);
+  }
+
+  /** On phones the prompt itself is the button. */
+  tappable(input: Input) {
+    let code = '';
+    this.prompt.addEventListener('pointerdown', (e) => { e.preventDefault(); this.prompt.setPointerCapture(e.pointerId); code = this.promptCode; input.set(code, true); });
+    const off = () => { if (code) input.set(code, false); code = ''; };
+    this.prompt.addEventListener('pointerup', off); this.prompt.addEventListener('pointercancel', off);
+    this.prompt.addEventListener('contextmenu', (e) => e.preventDefault());
+    this.taskPips.addEventListener('click', (e) => { if ((e.target as HTMLElement).tagName === 'SMALL') input.set('Backspace', true), setTimeout(() => input.set('Backspace', false), 60); });
+  }
+
   setPrompt(o: Offer | null, progress: number) {
     show(this.prompt, !!o);
     if (!o) return;
+    this.promptCode = o.key ?? 'KeyE';
     text(this.promptKey, o.keyName ?? 'E');
     text(this.promptText, o.hold ? `Hold to ${o.label[0].toLowerCase()}${o.label.slice(1)}` : o.label);
     this.promptBar.style.transform = `scaleX(${progress})`;
@@ -76,17 +126,67 @@ export class Hud {
 
   setRide(r: RideInfo | null) {
     show(this.ride, !!r);
+    show(this.hint, !r && this.hints);
     if (!r) return;
     text(this.rideName, r.name);
-    text(this.rideSpeed, `${Math.round(r.speed)} mph`);
-    show(this.rideAlt, r.altitude !== null);
-    if (r.altitude !== null) { text(this.rideAlt, `${Math.round(r.altitude / 10) * 10} ft${r.capped ? ' max' : ''}`); this.rideAlt.classList.toggle('hot', r.capped); }
-    const line = r.keys.map((k) => k.join(' ')).join();
-    if (line !== this.keyLine) { this.keyLine = line; this.rideKeys.replaceChildren(...r.keys.map(([k, t]) => el('span', '', el('kbd', '', k), t))); }
+    show(this.rideSpeed, r.speed !== undefined);
+    if (r.speed !== undefined) text(this.rideSpeed, `${Math.round(r.speed)} mph`);
+    show(this.rideAlt, r.altitude != null);
+    if (r.altitude != null) { text(this.rideAlt, `${Math.round(r.altitude / 10) * 10} ft${r.capped ? ' max' : ''}`); this.rideAlt.classList.toggle('hot', !!r.capped); }
+    show(this.rideNote, !!r.note); text(this.rideNote, r.note ?? '');
+    const line = r.keys.map((k) => k.name + k.label).join();
+    if (line !== this.keyLine) { this.keyLine = line; this.rideKeys.replaceChildren(...r.keys.map((k) => el('span', '', el('kbd', '', k.name), k.label))); }
   }
 
-  /** Title card for a place. Several in a row wait their turn. */
-  announce(big: string, small: string, xp = '') { if (this.arriveQ.length < 4) this.arriveQ.push({ big, small, xp }); }
+  /** Street sign, neighborhood and place at the top left. */
+  setWhere(w: Where) {
+    show(this.sign, !!w.street);
+    text(this.street, w.street); text(this.block, w.block);
+    text(this.area, w.area);
+    show(this.place, !!w.place); text(this.place, w.place);
+  }
+
+  /** Distance and direction to the waypoint; angle 0 is straight ahead, positive to the right. */
+  setWay(label: string | null, angle = 0) {
+    show(this.way, label !== null);
+    if (label === null) return;
+    text(this.wayT, label);
+    this.wayI.style.transform = `rotate(${angle.toFixed(2)}rad)`;
+  }
+
+  setXp(xp: number, from: number, to: number | null, next: string, keys: number) {
+    text(this.xpN, `${xp.toLocaleString('en-US')} XP`);
+    this.xpBar.style.transform = `scaleX(${to === null ? 1 : Math.min(1, Math.max(0, (xp - from) / (to - from))).toFixed(3)})`;
+    text(this.xpNext, next);
+    [...this.slots.children].forEach((e, i) => e.classList.toggle('on', i < keys));
+    this.slots.title = `${keys} of 3 keys found`;
+  }
+
+  /** "+50 XP" above the bar. */
+  gain(n: number, why: string) {
+    const e = el('div', '', el('b', '', `+${n} XP`), why);
+    this.gains.append(e);
+    while (this.gains.children.length > 4) this.gains.firstElementChild!.remove();
+    setTimeout(() => e.classList.add('out'), 3200);
+    setTimeout(() => e.remove(), 3600);
+  }
+
+  /** One step of the tutorial, or null. */
+  setTask(t: Task | null) {
+    show(this.task, !!t);
+    if (!t) { this.taskKey = ''; return; }
+    if (this.taskKey !== t.text + this.touch) {
+      this.taskKey = t.text + this.touch;
+      this.taskKeys.replaceChildren(...(this.touch ? [] : t.keys.map((k) => el('kbd', '', k))));
+      text(this.taskText, t.text);
+      this.taskPips.replaceChildren(...Array.from({ length: t.n }, () => el('i')), el('small', '', this.touch ? 'Skip' : 'Backspace skips'));
+      this.task.classList.remove('in'); void this.task.offsetWidth; this.task.classList.add('in');
+    }
+    [...this.taskPips.querySelectorAll('i')].forEach((e, i) => { e.style.setProperty('--p', String(i < t.i ? 1 : i === t.i ? t.p : 0)); });
+  }
+
+  /** Title card for a place. Several in a row wait their turn. A soft card is shorter and is dropped when others wait. */
+  announce(big: string, small: string, xp = '', soft = false) { if (this.arriveQ.length < 4 && !(soft && (this.arriveQ.length || this.arriveT > 0))) this.arriveQ.push({ big, small, xp, soft }); }
 
   tick(dt: number) {
     if (this.arriveT > 0) { this.arriveT -= dt; if (this.arriveT < 0.35) this.arrive.classList.add('out'); if (this.arriveT <= 0) show(this.arrive, false); return; }
@@ -94,7 +194,8 @@ export class Hud {
     if (!q) return;
     this.arrive.replaceChildren(el('strong', '', q.big), el('span', '', q.small), q.xp ? el('em', '', q.xp) : '');
     this.arrive.classList.remove('out');
+    this.arrive.classList.toggle('soft', q.soft);
     show(this.arrive, true);
-    this.arriveT = this.arriveQ.length ? 2.6 : 4;
+    this.arriveT = this.arriveQ.length ? 2.6 : q.soft ? 2.4 : 4;
   }
 }

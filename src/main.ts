@@ -1,17 +1,26 @@
 import './ui/style.css';
 import { audio } from './core/audio';
 import { Input } from './core/input';
+import { Live } from './core/live';
 import { Store } from './core/save';
-import { loadSettings } from './core/settings';
+import { loadSettings, saveSettings } from './core/settings';
+import { Atlas } from './game/atlas';
 import { Game } from './game/game';
+import { QUESTS } from './game/quests';
+import { landmarks } from './landmarks';
 import { Stage } from './render/stage';
+import { el } from './ui/dom';
 import { Hud } from './ui/hud';
+import { LiveWidget } from './ui/live';
+import { MapBase, MiniMap, type MapModel } from './ui/map';
+import { Menu } from './ui/menu';
+import { Touch } from './ui/touch';
 import { loadManifest } from './world/manifest';
 import { World } from './world/world';
 
 const BASE = `${import.meta.env.BASE_URL}data`;
-/** Damen, North and Milwaukee. */
-const SPAWN = { x: -2262, z: 1062, yaw: 2.3 };
+/** On the beach path near North Avenue, looking down the shore. */
+const SPAWN = { x: 1793.4, z: 214, yaw: -2.52 };
 
 async function boot() {
   const host = document.getElementById('app')!;
@@ -20,25 +29,62 @@ async function boot() {
   const input = new Input(stage.renderer.domElement);
   const hud = new Hud(document.body);
   try {
-    const man = await loadManifest(BASE);
-    const world = new World(man, BASE, settings.viewRadius);
+    const [man, atlas] = await Promise.all([loadManifest(BASE), Atlas.load(BASE)]);
+    const world = new World(man, BASE, settings.viewRadius), live = new Live();
     stage.scene.add(world.root);
-    const game = new Game(world, stage, input, hud, settings, store), player = game.player;
+    const game = new Game(world, atlas, live, stage, input, hud, settings, store), player = game.player;
     await world.init();
-    [player.x, player.z] = [SPAWN.x, SPAWN.z];
-    player.yaw = SPAWN.yaw;
 
-    let started = false, last = performance.now(), fps = 0, frames = 0, fpsAt = last;
+    // Interface around the game.
+    const veil = el('div', 'veil'), widget = new LiveWidget(), base = new MapBase(world);
+    document.body.append(veil);
+    game.onVeil = (on) => veil.classList.toggle('on', on);
+    const model: MapModel = {
+      at: () => player,
+      vehicle: () => { const v = game.garage.current; return v && !game.garage.riding ? { x: v.x, z: v.z, name: v.def.name } : null; },
+      waypoint: () => game.waypoint,
+      mark: (p) => { game.waypoint = p; },
+      visited: (id) => store.data.places.includes(id),
+      hoodVisited: (n) => store.data.hoods.includes(n),
+      quests: () => QUESTS.filter((q) => q.x !== undefined && !game.quests.has(q.id)),
+      stuck: () => game.stuck,
+      go: (p) => { menu.close(); if (game.waypoint && Math.hypot(game.waypoint.x - p.x, game.waypoint.z - p.z) < 60) game.waypoint = null; game.goTo(p.x, p.z, p.place ? { face: [p.x, p.z] } : {}); },
+    };
+    const mini = new MiniMap(base, atlas, model), menu = new Menu(document.body, game, base, model);
+    hud.right.append(widget.el);
+    hud.low.insertBefore(mini.el, hud.low.lastElementChild);
+    hud.mid.insertBefore(game.question.root, hud.mid.lastElementChild);
+    hud.root.append(game.wheel.root);
+    const touch = new Touch(input, stage.renderer.domElement, (t) => { if (t === 'gestures') game.gestures(); else menu.open(t); });
+    hud.root.append(touch.root);
+    hud.tappable(input);
+    hud.touch = input.touch;
+    game.onKeys = (k, run) => touch.keys(k, run);
+    input.onTouch = (on) => { hud.touch = on; touch.mode(on); };
+    landmarks(game);
+
+    // Where to begin: the beach the first time, the last position after that.
+    const at = store.data.at, back = !!at && store.data.tutorial && world.inPlay(at.x, at.z), first = back ? at! : SPAWN;
+    [player.x, player.z] = [first.x, first.z];
+    player.yaw = first.yaw;
+
+    let started = false, last = performance.now(), fps = 0, frames = 0, fpsAt = last, slow = 0;
+    const play = () => { started = true; input.active = true; hud.showStart(false); input.lock(); audio.start(); audio.hush(false); };
     const frame = (dt: number, render: boolean) => {
+      input.poll(dt);
       game.frame(dt);
-      if (!game.settled && world.isReady(player.x, player.z)) {
+      if (!game.settled && !started && world.isReady(player.x, player.z)) {
+        const spot = back ? game.openSpot(player.x, player.z) : null;
         game.settled = true;
-        player.place(player.x, player.z);
-        hud.ready('Start');
+        game.arrive(spot?.[0] ?? player.x, spot?.[1] ?? player.z, player.yaw, back ? 0 : -0.04);
+        hud.ready(back ? `Continue in ${game.explore.areaAt(player.x, player.z).replace(/^The /, 'the ')}`.replace('in Lake', 'at Lake').replace('in the lakefront', 'at the lakefront') : 'Start', back);
       }
-      hud.message(game.settled && started && !world.isReady(player.x, player.z, 20) ? 'Loading this block' : null);
+      hud.message(started && (!game.settled || !world.isReady(player.x, player.z, 20)) ? 'Loading this block' : null);
       hud.tick(dt);
       store.tick(dt);
+      if (started && settings.minimap) mini.update(dt, Math.hypot(player.vx, player.vz));
+      mini.el.hidden = !settings.minimap;
+      widget.update(new Date(), stage.conditions.time, live, settings);
       if (render) stage.render(dt, stage.camera.position.y - world.surface(player.x, player.z).y);
       if (hud.debugOpen) {
         const r = stage.renderer.info.render;
@@ -50,21 +96,51 @@ async function boot() {
       }
       input.endFrame();
     };
+
+    /** Step the picture quality down when frames stay slow. */
+    const adapt = () => {
+      if (!settings.auto || !input.active || document.hidden || world.pending > 2) { slow = 0; return; }
+      slow = fps < 33 ? slow + 1 : 0;
+      if (slow < 8) return;
+      slow = 0;
+      if (settings.renderScale > 0.8) settings.renderScale = 0.8; else if (settings.viewRadius > 440) settings.viewRadius = 440; else if (settings.shadows) settings.shadows = false; else if (settings.renderScale > 0.6) settings.renderScale = 0.6; else return;
+      saveSettings(settings);
+      game.applySettings();
+      hud.say('Running slowly, so I lowered the picture quality. Settings has the switches.', 5);
+    };
     const loop = (t: number) => {
       const dt = Math.min(0.1, (t - last) / 1000);
       last = t;
       frames++;
-      if (t - fpsAt > 500) { fps = (frames * 1000) / (t - fpsAt); frames = 0; fpsAt = t; }
+      if (t - fpsAt > 500) { fps = (frames * 1000) / (t - fpsAt); frames = 0; fpsAt = t; if (started && !sim.paused) adapt(); }
       if (!sim.paused) frame(dt, true);
       requestAnimationFrame(loop);
     };
 
-    hud.onStart = () => { started = true; input.active = true; hud.showStart(false); input.lock(); audio.start(); audio.hush(false); };
-    input.onLockChange = (on) => { if (!on && started) { input.active = false; input.clear(); hud.showStart(true); audio.hush(true); } };
+    hud.onStart = (fresh) => {
+      started = true;
+      if (fresh) { game.goTo(SPAWN.x, SPAWN.z, { yaw: SPAWN.yaw }); }
+      play();
+      if (!store.data.tutorial) game.tutorial.begin();
+    };
+    game.menu = (t) => { menu.open(t); };
+    menu.onOpen = () => { input.active = false; input.clear(); input.unlock(); audio.hush(true); show(true); };
+    menu.onClose = () => { game.studio = null; stage.lens(); show(false); if (started) play(); };
+    const show = (on: boolean) => { hud.root.classList.toggle('under', on); if (on && menu.tab === 'map') game.mapOpened = true; };
+    input.onLockChange = (on) => { if (!on && started && input.active && !menu.isOpen) menu.open('help'); };
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && started && input.active && !menu.isOpen) { e.stopImmediatePropagation(); menu.open('help'); } }, true);
+    // Turn the avatar in the Look tab.
+    let turning = false;
+    menu.root.addEventListener('pointerdown', () => { turning = false; });
+    stage.renderer.domElement.addEventListener('pointerdown', () => { turning = game.studio !== null; });
+    addEventListener('pointerup', () => { turning = false; });
+    addEventListener('pointermove', (e) => { if (turning && game.studio !== null) game.studio -= e.movementX * 0.011; });
+    const tab = menu.open.bind(menu);
+    menu.open = (t) => { tab(t); game.studio = t === 'look' ? game.studio ?? game.avatar.root.rotation.y + Math.PI / 2 - 0.35 : null; if (t !== 'look') stage.lens(); if (t === 'map') game.mapOpened = true; };
 
     /** Hooks for tests and the browser console. */
     const sim = {
-      paused: false, world, game, player, stage, input, settings, store, hud, garage: game.garage,
+      paused: false, play, world, game, player, stage, input, settings, store, hud, menu, live, atlas, garage: game.garage,
       /** Advance the simulation without drawing. */
       advance(seconds: number, dt = 1 / 60) { for (let t = 0; t < seconds - 1e-9; t += dt) frame(dt, false); },
       draw() { frame(0, true); },
@@ -72,6 +148,7 @@ async function boot() {
         player.x = x; player.z = z;
         const t0 = performance.now();
         while (!world.isReady(x, z, world.radius) && performance.now() - t0 < 60000) { world.update(x, z); await new Promise((r) => setTimeout(r, 5)); }
+        game.settled = true;
         game.arrive(x, z, yaw, pitch);
       },
     };

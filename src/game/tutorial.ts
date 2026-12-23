@@ -1,0 +1,52 @@
+import type { Game } from './game';
+
+interface Step { text: string; keys: string[]; /** 0..1 */ done: (dt: number) => number }
+
+/** Six short things to try. Each one ends when it has been done. */
+export class Tutorial {
+  running = false;
+  private i = 0;
+  private p = 0;
+  private hold = 0;
+  private a = 0;
+  private steps: Step[];
+
+  constructor(private g: Game) {
+    const P = g.player, G = g.garage, go = (need: number, ok: () => boolean) => (dt: number) => { if (ok()) this.a += Math.hypot(P.vx, P.vz) * dt; return this.a / need; };
+    this.steps = [
+      { text: 'Look around', keys: ['Mouse'], done: () => Math.min(1, g.looked / 2.2) },
+      { text: 'Walk toward the water. Shift runs, Space jumps.', keys: ['W', 'A', 'S', 'D'], done: go(14, () => G.walking) },
+      { text: 'Get your bike', keys: ['1'], done: () => (G.def?.id === 'bike' ? 1 : 0) },
+      { text: 'Ride it. E gets you off, H rings the bell.', keys: ['W'], done: go(45, () => G.def?.id === 'bike') },
+      { text: 'Put on the jetpack', keys: ['2'], done: () => (G.def?.id === 'jetpack' ? 1 : 0) },
+      { text: 'Hold Space to rise and C to come down', keys: ['Space', 'C'], done: () => (G.def?.kind === 'pack' && !G.current!.grounded ? Math.min(1, (P.y - g.world.surface(P.x, P.z).y) / 25) : 0) },
+      { text: 'Open the map. Click any spot to drop a pin, then teleport to it.', keys: ['M'], done: () => (g.mapOpened ? 1 : 0) },
+    ];
+  }
+
+  begin() { this.running = true; this.i = 0; this.reset(); }
+  private reset() { this.a = 0; this.p = 0; this.hold = 0; this.g.looked = 0; this.g.mapOpened = false; }
+
+  /** End it, with the small reward only if it was finished. */
+  stop(finished: boolean) {
+    if (!this.running) return;
+    this.running = false;
+    this.g.hud.setTask(null);
+    const d = this.g.store.data, first = !d.tutorial;
+    d.tutorial = true;
+    this.g.store.touch();
+    if (finished && first) this.g.progress.gain(50, 'Basics done');
+    this.g.hud.say(finished ? 'That is all of it. New places give XP, and XP unlocks vehicles. J opens your journal.' : 'Skipped. All keys are listed under Esc.', 6);
+  }
+
+  update(dt: number) {
+    if (!this.running) return;
+    if (this.g.input.hit('Backspace')) { this.stop(false); return; }
+    const s = this.steps[this.i];
+    this.p = Math.max(this.p, Math.min(1, s.done(dt)));
+    this.g.hud.setTask({ text: s.text, keys: s.keys, i: this.i, n: this.steps.length, p: this.p });
+    if (this.p >= 1 && (this.hold += dt) > 0.45) {
+      if (++this.i >= this.steps.length) this.stop(true); else this.reset();
+    }
+  }
+}

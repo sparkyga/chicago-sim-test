@@ -9,12 +9,14 @@ import { BOTTOMS, GLASSES, HAIR_COLOR, HATS, pick, SKIN, TOPS, type Item } from 
 type V = [number, number, number];
 /** Where the joints should be, in the avatar's frame: +x forward, +y up, +z right.
  *  Pairs are [right, left]. */
-export interface Pose { hip: V; lean: number; twist?: number; hands: [V, V]; feet: [V, V]; toe?: [number, number]; look?: number }
+export interface Pose { hip: V; lean: number; twist?: number; hands: [V, V]; feet: [V, V]; toe?: [number, number]; look?: number; /** Which way the elbows point. */ bend?: [V, V] }
 
 export const HIP = 0.9, THIGH = 0.43, SHIN = 0.42, ANKLE = 0.075, TORSO = 0.5, UPPER = 0.27, FORE = 0.25, SHOULDER = 0.19;
 const DOWN = new THREE.Vector3(0, -1, 0), GLOSS = 10, LIT = 12;
 /** Drawn into the shadow map but not on screen, for first person. */
 const GHOST = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+
+const ELBOW: V = [-1, -0.55, 0.4], ELBOW_L: V = [-1, -0.55, -0.4];
 
 export type Gait = 'stand' | 'air' | 'swim' | 'fly' | 'ride';
 
@@ -154,6 +156,7 @@ export class Avatar {
     this.now = {
       hip: mix(n.hip, p.hip), lean: one(n.lean, p.lean), twist: one(n.twist, p.twist), look: one(n.look, p.look ?? extra.look ?? 0),
       hands: [mix(n.hands[0], p.hands[0]), mix(n.hands[1], p.hands[1])], feet: [mix(n.feet[0], p.feet[0]), mix(n.feet[1], p.feet[1])], toe: [one(n.toe?.[0], p.toe?.[0]), one(n.toe?.[1], p.toe?.[1])],
+      bend: [mix(n.bend?.[0] ?? ELBOW, p.bend?.[0] ?? ELBOW), mix(n.bend?.[1] ?? ELBOW_L, p.bend?.[1] ?? ELBOW_L)],
     };
     this.set(this.now);
   }
@@ -183,7 +186,7 @@ export class Avatar {
       const s = i ? -1 : 1, twist = new THREE.Vector3(0, -0.01, s * 0.074).applyAxisAngle(new THREE.Vector3(0, 1, 0), -(p.twist ?? 0) * 0.6).add(hip);
       limb(twist, p.feet[i], THIGH, SHIN, new THREE.Vector3(1, 0.15, s * 0.12), P['thigh' + k], P['shin' + k], P['foot' + k]);
       P['foot' + k].rotation.set(0, s * -0.09, p.toe?.[i] ?? 0);
-      limb(at(0, TORSO - 0.075, s * SHOULDER), p.hands[i], UPPER, FORE, new THREE.Vector3(-1, -0.55, s * 0.4), P['upper' + k], P['fore' + k], P['hand' + k]);
+      limb(at(0, TORSO - 0.075, s * SHOULDER), p.hands[i], UPPER, FORE, new THREE.Vector3(...(p.bend?.[i] ?? (i ? ELBOW_L : ELBOW))), P['upper' + k], P['fore' + k], P['hand' + k]);
       P['hand' + k].quaternion.copy(P['fore' + k].quaternion);
     });
   }

@@ -1,0 +1,88 @@
+import type { Input, Key } from '../core/input';
+import { button, el, show } from './dom';
+
+/** Thumb stick, drag-to-look and round buttons for phones and tablets.
+ *  Left half of the screen moves, right half looks. */
+export class Touch {
+  readonly root = el('div', 'touch');
+  private ring = el('div', 'stick'); private knob = el('i');
+  private pads = el('div', 'pads');
+  private bar = el('div', 'topkeys');
+  private line = '';
+  private run = false;
+  private runBtn: HTMLButtonElement | null = null;
+  private home: [number, number] = [0, 0];
+
+  constructor(private input: Input, surface: HTMLElement, open: (t: 'map' | 'garage' | 'help' | 'gestures') => void) {
+    this.ring.append(this.knob);
+    this.bar.append(button('Map', () => open('map')), button('Rides', () => open('garage')), button('Gestures', () => open('gestures')), button('Menu', () => open('help')));
+    this.root.append(this.ring, this.pads, this.bar);
+    this.root.hidden = !input.touch;
+    document.body.classList.toggle('is-touch', input.touch);
+    this.gestures(surface);
+  }
+
+  /** Follow the last used input: finger or mouse. */
+  mode(on: boolean) { show(this.root, on); document.body.classList.toggle('is-touch', on); if (!on) this.sprint(false); }
+
+  private sprint(on: boolean) { if (on === this.run) return; this.run = on; this.input.set('ShiftLeft', on); this.runBtn?.classList.toggle('on', on); this.runBtn?.setAttribute('aria-pressed', String(on)); }
+
+  private gestures(s: HTMLElement) {
+    let move = -1, look = -1, lx = 0, ly = 0;
+    const R = 56, put = (x: number, y: number) => { this.ring.style.left = `${x}px`; this.ring.style.top = `${y}px`; this.ring.classList.add('live'); }, reset = () => { this.ring.style.left = this.ring.style.top = ''; this.ring.classList.remove('live'); this.knob.style.transform = ''; this.input.stick = [0, 0]; };
+    const tilt = (x: number, y: number) => {
+      let dx = x - this.home[0], dy = y - this.home[1];
+      const d = Math.hypot(dx, dy);
+      // The ring follows a thumb that wanders off, so the stick never runs out of room.
+      if (d > R * 1.5) { this.home[0] += dx * (1 - (R * 1.5) / d); this.home[1] += dy * (1 - (R * 1.5) / d); put(...this.home); dx = x - this.home[0]; dy = y - this.home[1]; }
+      const l = Math.hypot(dx, dy) || 1, m = Math.min(1, l / R), q = m < 0.12 ? 0 : (m - 0.12) / 0.88;
+      this.knob.style.transform = `translate(${(dx / l) * m * R}px, ${(dy / l) * m * R}px)`;
+      this.input.stick = [(dx / l) * q, (-dy / l) * q];
+    };
+    s.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'touch' || !this.input.active) return;
+      e.preventDefault();
+      if (e.clientX < innerWidth * 0.46 && e.clientY > innerHeight * 0.3 && move < 0) { move = e.pointerId; this.home = [e.clientX, e.clientY]; put(...this.home); tilt(e.clientX, e.clientY); } else if (look < 0) { look = e.pointerId; lx = e.clientX; ly = e.clientY; }
+    });
+    addEventListener('pointermove', (e) => {
+      if (e.pointerId === move) tilt(e.clientX, e.clientY);
+      else if (e.pointerId === look) { const k = 2.5; this.input.turn((e.clientX - lx) * k, (e.clientY - ly) * k); lx = e.clientX; ly = e.clientY; }
+    });
+    const up = (e: PointerEvent) => { if (e.pointerId === move) { move = -1; reset(); } else if (e.pointerId === look) look = -1; };
+    addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    addEventListener('blur', () => { move = look = -1; reset(); });
+  }
+
+  private made = new Map<string, HTMLButtonElement>();
+
+  /** Round buttons for what can be done right now, the most used one nearest the thumb.
+   *  A button that stays keeps its element, so a finger holding it does not lose it. */
+  keys(list: Key[], canRun: boolean) {
+    const id = list.map((k) => k.code + k.label).join() + canRun;
+    if (id === this.line) return;
+    this.line = id;
+    const want: [string, string][] = list.map((k) => [k.code, k.label]);
+    if (canRun) want.splice(1, 0, ['run', 'Run']);
+    for (const [c, b] of this.made) if (!want.some(([w]) => w === c)) { b.dispatchEvent(new Event('drop')); b.remove(); this.made.delete(c); }
+    want.forEach(([code, label], i) => {
+      let b = this.made.get(code);
+      if (!b) { b = this.make(code); this.made.set(code, b); }
+      if (b.textContent !== label) b.textContent = label;
+      b.classList.toggle('big', i === 0);
+      if (this.pads.children[i] !== b) this.pads.insertBefore(b, this.pads.children[i] ?? null);
+    });
+    if (!canRun && this.run) this.sprint(false);
+  }
+
+  private make(code: string) {
+    const b = el('button');
+    b.type = 'button';
+    b.addEventListener('contextmenu', (e) => e.preventDefault());
+    if (code === 'run') { b.addEventListener('click', () => this.sprint(!this.run)); b.setAttribute('aria-pressed', 'false'); this.runBtn = b; return b; }
+    // Let go only of what this button pressed: the same key may be held on a keyboard.
+    const off = () => { if (b.classList.contains('down')) { b.classList.remove('down'); this.input.set(code, false); } };
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { /* a synthetic event */ } b.classList.add('down'); this.input.set(code, true); });
+    for (const t of ['pointerup', 'pointercancel', 'lostpointercapture', 'drop']) b.addEventListener(t, off);
+    return b;
+  }
+}

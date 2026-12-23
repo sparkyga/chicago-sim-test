@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import classes as K
 import numpy as np
 import shapely
-from common import WORK, content_polygon, log
+from common import CUSTOM, WORK, content_polygon, log
 from shapely.ops import linemerge, substring
 
 t0 = time.time()
@@ -68,6 +68,15 @@ for r in main:
     street_polys.append(p)
     add(K.HIGHWAY if r["hw"].startswith(("motorway", "trunk")) else K.STREET, 1, p)
 street_tree = shapely.STRtree(street_polys)
+
+# Trees mapped inside the Drive's pavement stand in planted medians.
+drive = shapely.union_all([p for r, p in zip([r for r in main if not (r["bridge"] and not FLAT)], street_polys) if r["hw"].startswith(("motorway", "trunk"))])
+shapely.prepare(drive)
+inside = [q for q in (shapely.Point(x, y) for _i, x, y, t in osm["nodes"] if t.get("natural") == "tree") if drive.contains(q)]
+if inside:
+    beds = shapely.union_all([q.buffer(1.5, quad_segs=4) for q in inside]).buffer(6, quad_segs=4).buffer(-6, quad_segs=4).intersection(drive)
+    add(K.GRASS, 0, beds)
+    log("planted medians: trees", len(inside), "area", round(beds.area), "beds", len(getattr(beds, "geoms", [beds])))
 
 # --------------------------------------------------------------- sidewalks --
 walk, cross = [], []
@@ -181,6 +190,8 @@ for wid, g, t in osm["areas"]:
     if t.get("indoor") == "yes" or t.get("location") == "underground":
         continue
     lay = str(t.get("layer", "0"))
+    if wid in CUSTOM:
+        add(K.PLAZA, 16, g)
     if nat == "water":
         kind, nm = t.get("water"), t.get("name", "")
         if kind in ("harbour", "lagoon") or "Harbor" in nm:
@@ -196,7 +207,7 @@ for wid, g, t in osm["areas"]:
     elif man in ("pier", "breakwater", "groyne", "quay"):
         add(K.ROCK if man in ("breakwater", "groyne") and t.get("surface") != "concrete" else K.PIER, 9 if man != "quay" else 12, g)
     elif nat in ("beach", "sand", "shingle"):
-        add(K.SAND, 13, g)
+        add(*((K.INFIELD, 12) if t.get("sport") == "baseball" else (K.SAND, 13)), g)
     elif nat in ("bare_rock", "rock"):
         add(K.ROCK, 12, g)
     elif lei == "pitch":

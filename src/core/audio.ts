@@ -25,6 +25,11 @@ class Audio {
 
   set volume(v: number) { this.vol = v; if (this.ctx) this.out.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05); }
   get volume() { return this.vol; }
+  private ear: [number, number] = [0, 0];
+  /** Where the player stands. Set once per frame. */
+  listen(x: number, z: number) { this.ear = [x, z]; }
+  /** Loudness 0..1 of something at a place that can be heard `range` metres away. */
+  near(x: number, z: number, range: number) { const d = Math.hypot(x - this.ear[0], z - this.ear[1]); return d >= range ? 0 : (1 - d / range) ** 2; }
   /** Silence everything while paused. */
   hush(on: boolean) { if (this.ctx) this.out.gain.setTargetAtTime(on ? 0 : this.vol, this.ctx.currentTime, 0.08); }
 
@@ -37,7 +42,8 @@ class Audio {
     return g;
   }
 
-  private tone(f: number, level: number, decay: number, type: OscillatorType = 'sine', at = 0, attack = 0.005, to = f) {
+  /** One note, for places that bring their own sounds: frequency, loudness, length in seconds, wave shape, start, attack, end frequency. */
+  tone(f: number, level: number, decay: number, type: OscillatorType = 'sine', at = 0, attack = 0.005, to = f) {
     if (!this.ctx) return;
     const o = this.ctx.createOscillator(), t = this.ctx.currentTime + at;
     o.type = type;
@@ -48,7 +54,8 @@ class Audio {
     o.stop(t + attack + decay + 0.05);
   }
 
-  private hiss(f: number, q: number, level: number, decay: number, at = 0, attack = 0.005, type: BiquadFilterType = 'bandpass', to = f) {
+  /** Filtered noise: centre frequency, sharpness, loudness, length, start, attack, filter, end frequency. */
+  hiss(f: number, q: number, level: number, decay: number, at = 0, attack = 0.005, type: BiquadFilterType = 'bandpass', to = f) {
     if (!this.ctx) return;
     const c = this.ctx, s = c.createBufferSource(), b = c.createBiquadFilter(), t = c.currentTime + at;
     s.buffer = this.noise;
@@ -62,7 +69,7 @@ class Audio {
 
   /** One-shot sounds by name. */
   play(name: string, level = 1) {
-    if (!this.ctx) return;
+    if (!this.ctx || level <= 0.003) return;
     const L = level;
     switch (name) {
       case 'step': this.hiss(420 + Math.random() * 200, 0.8, 0.10 * L, 0.06); break;
@@ -95,6 +102,7 @@ class Audio {
       case 'crack': this.hiss(1900, 1.2, 0.7 * L, 0.07, 0, 0.001); this.tone(720, 0.3 * L, 0.06, 'triangle', 0, 0.001, 420); break; // bat on ball
       case 'cheer': this.hiss(1000, 0.5, 0.4 * L, 2.6, 0, 0.35); this.hiss(1700, 0.8, 0.2 * L, 2.0, 0.1, 0.4); break;
       case 'aww': this.hiss(500, 0.7, 0.25 * L, 1.2, 0, 0.25, 'bandpass', 300); break;
+      case 'clap': this.hiss(1500 + Math.random() * 500, 1.1, 0.34 * L, 0.05, 0, 0.001); break;
       case 'thunder': this.hiss(120, 0.5, 0.8 * L, 3.2, 0, 0.08, 'lowpass', 45); break;
       case 'ching': this.tone(1568, 0.10 * L, 0.5); this.tone(2093, 0.10 * L, 0.8, 'sine', 0.08); break;
       case 'roar': this.tone(95, 0.35 * L, 1.1, 'sawtooth', 0, 0.12, 62); this.hiss(240, 0.6, 0.35 * L, 1.1, 0, 0.12); break;

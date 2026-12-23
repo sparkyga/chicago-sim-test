@@ -72,6 +72,19 @@ PLAY = [
 ]
 CONTENT_MARGIN = 125.0  # scenery kept beyond the playable edge
 
+# Buildings drawn by hand in the app, by OSM id. The ground under them is kept
+# and paved, and the client leaves out its own walls for them.
+CUSTOM = {
+    "r17238872": "Wrigley Field",
+    "w209908896": "Music Box Theatre",
+    "r2826708": "Elks National Memorial",
+    "w23986733": "Lincoln Park Conservatory",
+    "w210686223": "Kovler Lion House",
+    "w417380833": "North Avenue Beach House",
+    "w210321765": "The Wieners Circle",
+    "w186667195": "South Pond pavilion",
+}
+
 CHUNK = 256.0
 CX0, CY1 = -3328.0, 4096.0  # west edge, north edge of chunk (0, 0)
 NCX, NCY = 26, 26           # columns (east), rows (south)

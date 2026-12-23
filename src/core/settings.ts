@@ -8,6 +8,16 @@ export interface Settings {
   shadows: boolean;
   /** Multiplier on the device pixel ratio. */
   renderScale: number;
+  volume: number;
+  time: 'live' | 'morning' | 'noon' | 'sunset' | 'night';
+  weather: 'live' | 'clear' | 'cloudy' | 'rain' | 'storm' | 'snow' | 'fog';
+  season: 'live' | 'spring' | 'summer' | 'autumn' | 'winter';
+  /** People, cars and animals: 0 none, 1 some, 2 more. */
+  life: 0 | 1 | 2;
+  minimap: boolean;
+  hints: boolean;
+  /** Lower the picture quality by itself when frames get slow. */
+  auto: boolean;
 }
 
 export const DEFAULTS: Settings = {
@@ -17,6 +27,14 @@ export const DEFAULTS: Settings = {
   viewRadius: 560,
   shadows: true,
   renderScale: 1,
+  volume: 0.7,
+  time: 'live',
+  weather: 'live',
+  season: 'live',
+  life: 1,
+  minimap: true,
+  hints: true,
+  auto: true,
 };
 
 const KEY = 'chicago-sim.settings';

@@ -1,8 +1,12 @@
 import { defineConfig } from 'vite';
 
+const port = Number(process.env.PORT) || 5173;
+
 export default defineConfig({
-  server: { port: 5173, host: 'localhost' },
-  preview: { port: 5173, host: 'localhost' },
+  // Reachable from this computer only. `npm run phone` opens it to your own Wi-Fi.
+  server: { port, strictPort: true, host: 'localhost' },
+  preview: { port, host: 'localhost' },
+  cacheDir: process.env.VITE_CACHE || 'node_modules/.vite',
   worker: { format: 'es' },
   build: { target: 'es2022', chunkSizeWarningLimit: 1200 },
 });

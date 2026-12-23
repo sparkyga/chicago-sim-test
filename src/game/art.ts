@@ -1,11 +1,30 @@
 import * as THREE from 'three';
-import { decalMaterial, propMaterial } from '../render/materials';
+import { decalMaterial, glassMaterial, propMaterial } from '../render/materials';
 import { geometry } from '../render/models';
 import type { Shape } from '../world/build/shape';
 
 /** One material for every hand-built model. */
 export const PROP = propMaterial();
 export const PROP2 = propMaterial(true);
+/** Shared see-through glass. */
+export const PANE = glassMaterial();
+
+/** What a vertex colour's alpha code means. Pass one as the last argument of the Shape calls. */
+export const M = {
+  /** Street-lamp glow at night. */ LAMP: 1,
+  /** Lit sign. */ SIGN: 8,
+  /** Dark reflecting glass. */ GLASS: 9,
+  GLOSS: 10,
+  /** Red tail light. */ TAIL: 11,
+  /** Bright at any hour. */ LIT: 12,
+  BRICK: 20, STONE: 21, BOARDS: 22, CONCRETE: 23, TILE: 24,
+  /** Follows the season. */ IVY: 25,
+  FABRIC: 26,
+  /** Fence you can see through. Use solid(S, true). */ CHAINLINK: 27,
+  CORRUGATED: 29, LOUVER: 30, CHECKER: 31,
+  /** Small pools and fountains. */ POOL: 32,
+  FOLIAGE: 34, SHINGLE: 35, ROCK: 36, MOWN: 37,
+} as const;
 
 export function solid(S: Shape, both = false) {
   const m = new THREE.Mesh(geometry(S.done()), both ? PROP2 : PROP);

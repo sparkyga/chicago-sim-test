@@ -1,27 +1,43 @@
-/** Keyboard and mouse state. Keys are physical codes, so WASD sits in the same
- *  place on every layout. */
+/** A control worth showing: physical key code, the name printed on the key, and what it does.
+ *  On phones each one becomes a round button. */
+export interface Key { code: string; name: string; label: string }
+export const key = (code: string, name: string, label: string): Key => ({ code, name, label });
+
+const PAD: [number, string][] = [[0, 'Space'], [1, 'KeyC'], [2, 'KeyE'], [3, 'KeyV'], [4, 'KeyH'], [5, 'KeyF'], [6, 'KeyC'], [7, 'Space'], [8, 'KeyM'], [9, 'Escape'], [10, 'ShiftLeft'], [11, 'KeyR'], [12, 'KeyG'], [13, 'KeyJ'], [14, 'KeyL'], [15, 'KeyT']];
+
+/** Keyboard, mouse, touch and gamepad state. Keys are physical codes, so WASD
+ *  sits in the same place on every layout. */
 export class Input {
   private down = new Set<string>();
   private edge = new Set<string>();
   private dx = 0;
   private dy = 0;
   private dragging = false;
+  private pad = new Set<string>();
+  private padAxis: [number, number] = [0, 0];
+  /** Thumb stick on phones: right and forward, each -1 to 1. */
+  stick: [number, number] = [0, 0];
   /** Pixels scrolled since the last frame. */
   wheel = 0;
   /** When false (menus open) movement keys are ignored. */
   active = false;
+  /** The last input was a finger rather than a mouse or a keyboard. */
+  touch = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
   onLockChange: (locked: boolean) => void = () => {};
+  onTouch: (on: boolean) => void = () => {};
 
   constructor(private el: HTMLElement) {
     addEventListener('keydown', (e) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement) return;
       if (e.metaKey || e.altKey || (e.ctrlKey && e.code !== 'ControlLeft')) return;
       if (this.active && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
       if (!e.repeat) this.edge.add(e.code);
       this.down.add(e.code);
+      this.mode(false);
     });
     addEventListener('keyup', (e) => this.down.delete(e.code));
-    addEventListener('blur', () => this.down.clear());
+    addEventListener('blur', () => { this.down.clear(); this.stick = [0, 0]; });
+    addEventListener('pointerdown', (e) => this.mode(e.pointerType === 'touch'), true);
     addEventListener('mousemove', (e) => {
       if (!this.locked && !this.dragging) return;
       // Some browsers report one huge delta right after pointer lock starts.
@@ -30,7 +46,7 @@ export class Input {
       this.dy += e.movementY;
     });
     el.addEventListener('mousedown', (e) => {
-      if (!this.active) return;
+      if (!this.active || this.touch) return;
       if (!this.locked) { this.dragging = true; this.lock(); } else if (e.button === 0) this.edge.add('Mouse0');
     });
     addEventListener('mouseup', () => { this.dragging = false; });
@@ -38,10 +54,13 @@ export class Input {
     document.addEventListener('pointerlockchange', () => this.onLockChange(this.locked));
   }
 
+  private mode(touch: boolean) { if (touch !== this.touch) { this.touch = touch; if (!touch) this.stick = [0, 0]; this.onTouch(touch); } }
+
   get locked() { return document.pointerLockElement === this.el; }
 
   /** Ask for the mouse. Falls back to drag-to-look when the browser refuses. */
   lock() {
+    if (this.touch) return;
     try {
       const p = this.el.requestPointerLock() as unknown as Promise<void> | undefined;
       p?.catch?.(() => {});
@@ -50,7 +69,16 @@ export class Input {
 
   unlock() { if (this.locked) document.exitPointerLock(); }
 
-  held(...codes: string[]) { return this.active && codes.some((c) => this.down.has(c)); }
+  held(...codes: string[]) { return this.active && codes.some((c) => this.down.has(c) || this.pad.has(c)); }
+
+  /** Movement wish from keys, thumb stick or gamepad: forward and right, at most 1 long. */
+  move(arrows = true): [number, number] {
+    if (!this.active) return [0, 0];
+    let f = (this.held('KeyW') || (arrows && this.held('ArrowUp')) ? 1 : 0) - (this.held('KeyS') || (arrows && this.held('ArrowDown')) ? 1 : 0), r = (this.held('KeyD') ? 1 : 0) - (this.held('KeyA') ? 1 : 0);
+    f += this.stick[1] + this.padAxis[1]; r += this.stick[0] + this.padAxis[0];
+    const l = Math.hypot(f, r);
+    return l > 1 ? [f / l, r / l] : [f, r];
+  }
 
   /** True once per key press, whether or not movement is active. */
   hit(code: string) { return this.edge.has(code); }
@@ -59,17 +87,33 @@ export class Input {
   eat(code: string) { this.edge.delete(code); }
 
   /** Let go of everything, for menus and pauses. */
-  clear() { this.down.clear(); this.edge.clear(); this.dx = this.dy = 0; }
+  clear() { this.down.clear(); this.edge.clear(); this.stick = [0, 0]; this.dx = this.dy = 0; }
 
   look(): [number, number] {
     const r: [number, number] = [this.dx, this.dy];
     this.dx = this.dy = 0;
     return r;
   }
+  /** Turn the view by this many mouse counts. */
+  turn(dx: number, dy: number) { this.dx += dx; this.dy += dy; }
 
-  /** For tests and on-screen buttons. */
+  /** For on-screen buttons and tests. */
   set(code: string, on: boolean) {
     if (on) { if (!this.down.has(code)) this.edge.add(code); this.down.add(code); } else this.down.delete(code);
+  }
+
+  /** Read a controller, if one is connected. Standard layout: left stick moves, right stick looks. */
+  poll(dt: number) {
+    const g = navigator.getGamepads?.().find((p) => p && p.mapping === 'standard' && p.connected);
+    if (!g) { if (this.pad.size) { this.pad.clear(); this.padAxis = [0, 0]; } return; }
+    const dead = (v: number) => (Math.abs(v) < 0.16 ? 0 : (v - Math.sign(v) * 0.16) / 0.84);
+    this.padAxis = [dead(g.axes[0]), -dead(g.axes[1])];
+    const lx = dead(g.axes[2]), ly = dead(g.axes[3]);
+    this.dx += lx * Math.abs(lx) * 1500 * dt; this.dy += ly * Math.abs(ly) * 1000 * dt;
+    const now = new Set<string>();
+    for (const [i, c] of PAD) if (g.buttons[i]?.pressed) now.add(c);
+    for (const c of now) if (!this.pad.has(c)) this.edge.add(c);
+    this.pad = now;
   }
 
   endFrame() { this.edge.clear(); this.wheel = 0; }

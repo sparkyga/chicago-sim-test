@@ -1,0 +1,81 @@
+import * as THREE from 'three';
+import type { Room, Rooms } from '../render/rooms';
+import type { Solids } from '../world/collision';
+import type { Floors } from '../world/walk';
+import type { World } from '../world/world';
+
+/** Something hand-built that exists only while the player is near. */
+export interface Built {
+  root?: THREE.Object3D;
+  /** Walls, posts and solid volumes. */
+  solids?: Partial<Solids>;
+  /** Floors, ramps, stairs and seating to walk on. */
+  floors?: Floors;
+  /** Lit interiors. */
+  rooms?: Room[];
+  /** Runs every frame while it exists. `dist` is the player's distance from the centre. */
+  update?: (dt: number, dist: number) => void;
+  dispose?: () => void;
+}
+export interface Site {
+  id: string; x: number; z: number;
+  /** Built within this many metres. 'chunk' means as long as the detailed map chunk under it is loaded,
+   *  which is what the outside of a building needs: the far view shows a plain box until then. */
+  r: number | 'chunk';
+  build: () => Built;
+}
+
+export class Sites {
+  private list: Site[] = [];
+  readonly live = new Map<string, Built>();
+
+  constructor(private world: World, private scene: THREE.Object3D, private rooms: Rooms) {}
+
+  /** Everything near the point has been built. */
+  ready(x: number, z: number) { return this.list.every((s) => this.live.has(s.id) || (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : Math.hypot(s.x - x, s.z - z) >= s.r)); }
+
+  add(...s: Site[]) { this.list.push(...s); }
+
+  update(dt: number, x: number, z: number) {
+    const t0 = performance.now();
+    for (const s of this.list) {
+      const d = Math.hypot(s.x - x, s.z - z), b = this.live.get(s.id);
+      if (b) {
+        if (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : d > s.r + 90) this.drop(s.id); else b.update?.(dt, d);
+      } else if (performance.now() - t0 > 12) continue; else if (s.r === 'chunk' ? this.world.chunkAt(s.x, s.z) : d < s.r && this.world.isReady(s.x, s.z, 30)) {
+        const n = s.build();
+        if (n.root) this.scene.add(n.root);
+        if (n.solids) this.world.collision.add(full(n.solids));
+        if (n.floors) this.world.walks.add(n.floors);
+        if (n.rooms) this.rooms.add(...n.rooms);
+        this.live.set(s.id, n);
+        n.update?.(0, d);
+      }
+    }
+  }
+
+  /** Take a site away; it comes back by itself if the player is near. */
+  drop(id: string) {
+    const b = this.live.get(id);
+    if (!b) return;
+    this.live.delete(id);
+    b.dispose?.();
+    if (b.solids) this.world.collision.remove(full(b.solids));
+    if (b.floors) this.world.walks.remove(b.floors);
+    if (b.rooms) this.rooms.remove(...b.rooms);
+    if (b.root) { this.scene.remove(b.root); free(b.root); }
+  }
+}
+
+const full = (s: Partial<Solids>): Solids => ({ prisms: s.prisms ?? [], segs: s.segs ?? [], posts: s.posts ?? [] });
+
+/** Release geometry and textures made for one object. Shared materials stay. */
+export function free(o: THREE.Object3D) {
+  o.traverse((c) => {
+    if (!(c instanceof THREE.Mesh)) return;
+    if (c instanceof THREE.InstancedMesh) c.dispose();
+    if (!c.geometry.userData.shared) c.geometry.dispose();
+    const m = c.material as THREE.Material & { map?: THREE.Texture | null };
+    if (m.userData.own) { if (m.map && !m.map.userData.shared) m.map.dispose(); m.dispose(); }
+  });
+}

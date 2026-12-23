@@ -19,6 +19,8 @@ export interface Conditions {
   /** Where the wind blows to, metres per second, world x and z. */
   wind: [number, number];
   thunder: boolean;
+  /** Wave height on the open lake in feet. Follows the wind when missing. */
+  waves?: number;
 }
 
 export const LAT = 41.93, LON = -87.65;
@@ -48,11 +50,13 @@ export class Atmosphere {
   readonly hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 1);
   /** Hide rain and snow when under a roof. */
   sheltered = false;
+  /** Keep drops this many metres from the eye, for bridges and canopies. */
+  cover = 0;
   flash = 0;
   /** Fixed day of the year for plants, or null to follow the date. */
   day: number | null = null;
   private skyU = { uCloudAmt: { value: 0 }, uCloudCol: { value: new THREE.Color() }, uCloudDark: { value: new THREE.Color() }, uMoonDir: { value: new THREE.Vector3() }, uMoonLit: { value: 1 }, uStars: { value: 0 }, uDrift: { value: new THREE.Vector2() }, uDisc: { value: new THREE.Color() } };
-  private dropU = { uKind: { value: 0 }, uAmt: { value: 0 }, uCam: { value: new THREE.Vector3() }, uTint: { value: new THREE.Color() } };
+  private dropU = { uKind: { value: 0 }, uAmt: { value: 0 }, uCam: { value: new THREE.Vector3() }, uCover: { value: 0 }, uTint: { value: new THREE.Color() } };
   private col = [new THREE.Color(), new THREE.Color(), new THREE.Color(), new THREE.Color()];
   sunElevation = 45;
   private nextFlash = 8;
@@ -108,7 +112,7 @@ export class Atmosphere {
     this.drops = new THREE.Mesh(g, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, side: THREE.DoubleSide,
       uniforms: { uTime: U.uTime, uWind: U.uWind, ...this.dropU },
-      vertexShader: `attribute vec3 seed; uniform float uTime, uKind, uAmt; uniform vec2 uWind; uniform vec3 uCam; varying vec2 q; varying float fade;
+      vertexShader: `attribute vec3 seed; uniform float uTime, uKind, uAmt, uCover; uniform vec2 uWind; uniform vec3 uCam; varying vec2 q; varying float fade;
         void main() {
           float snow = uKind, sp = mix(15.0, 1.5, snow) * (0.8 + 0.4 * seed.x), size = mix(26.0, 18.0, snow);
           vec3 vel = vec3(uWind.x * 0.8, -sp, uWind.y * 0.8);
@@ -120,7 +124,7 @@ export class Atmosphere {
           if (snow > 0.5) dir = cross(view, side);
           p += side * position.x * w * (1.0 + dist * 0.05) + dir * position.y * len * (1.0 + snow * dist * 0.05);
           if (seed.y > uAmt) p = vec3(0.0, -1e5, 0.0);
-          q = position.xy; fade = smoothstep(size * 0.5, size * 0.3, dist) * smoothstep(0.4, 1.4, dist);
+          q = position.xy; fade = smoothstep(size * 0.5, size * 0.3, dist) * smoothstep(uCover + 0.4, uCover + 1.4, dist);
           gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
         }`,
       fragmentShader: `uniform vec3 uTint; uniform float uKind; varying vec2 q; varying float fade;
@@ -169,6 +173,7 @@ export class Atmosphere {
     U.uWet.value += (q.wet - U.uWet.value) * Math.min(1, dt * 0.5 + (dt === 0 ? 1 : 0));
     U.uSnow.value = q.snowCover;
     U.uWind.value.set(...q.wind);
+    U.uWaves.value = q.waves === undefined ? -1 : q.waves;
     U.uFog.value.set(Math.min(250, q.visibility * 0.05), 1.15 / Math.min(9500, Math.max(180, q.visibility * 0.62)));
 
     const S = this.skyU;
@@ -190,6 +195,7 @@ export class Atmosphere {
     D.uKind.value = q.snow > q.rain ? 1 : 0;
     D.uAmt.value = 0.12 + 0.88 * amt;
     D.uCam.value.copy(cam);
+    D.uCover.value = this.cover;
     D.uTint.value.copy(low).multiplyScalar(q.snow > q.rain ? 1.1 : 0.9).addScalar(q.snow > q.rain ? 0.22 * day + 0.12 : 0.10);
 
     this.flash = Math.max(0, this.flash - dt * 5);

@@ -1,22 +1,60 @@
 import * as THREE from 'three';
 import { audio } from '../core/audio';
-import type { Input } from '../core/input';
+import { key, type Input, type Key } from '../core/input';
+import { worldTime } from '../core/clock';
+import { conditions, type Live } from '../core/live';
 import { Prompts } from '../core/prompts';
 import type { Store } from '../core/save';
-import type { Settings } from '../core/settings';
+import { saveSettings, type Settings } from '../core/settings';
 import { Rig } from '../player/camera';
 import { EYE, HEIGHT, Player, RADIUS } from '../player/player';
 import { Fx } from '../render/fx';
 import { U } from '../render/materials';
+import { Rooms, type Room } from '../render/rooms';
 import type { Stage } from '../render/stage';
+import { Ask } from '../ui/ask';
 import type { Hud } from '../ui/hud';
+import type { Pin } from '../ui/map';
+import type { Tab } from '../ui/menu';
+import { Wheel } from '../ui/wheel';
 import type { World } from '../world/world';
+import type { Atlas } from './atlas';
 import { Avatar } from './avatar';
+import { Beacon } from './beacon';
+import { EMOTES, type Emote } from './emotes';
+import { Explore } from './explore';
 import { Garage } from './garage';
-import { VEHICLES } from './vehicles';
+import { Locals } from './locals';
+import { KEYS, Progress } from './progress';
+import { Quests } from './quests';
+import { Sites } from './sites';
+import { Tutorial } from './tutorial';
+import { VEHICLES, type Def } from './vehicles';
 
-const DIGITS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0'];
-const MPH = 2.23694, FT = 3.28084;
+const MPH = 2.23694, FT = 3.28084, MILE = 1609.34;
+/** XP for every kilometre covered. */
+const PER_KM = { foot: 25, wheels: 10, water: 10, air: 4, rail: 8 };
+
+const VIEW = key('KeyV', 'V', 'View');
+
+/** Lets a landmark take over the player: a train seat, a batter's box, a theatre seat. */
+export interface Act {
+  /** Heading and controls for the panel at the bottom right. On phones the controls become buttons. */
+  title?: string;
+  keys?: Key[];
+  /** One line under the title, such as a score. */
+  note?: string;
+  /** Shown when the player tries something that is not possible now. */
+  why?: string;
+  /** Runs instead of walking. */
+  update: (dt: number) => void;
+  /** Place the camera. Return false to use the normal walking camera. */
+  view?: (dt: number, cam: THREE.PerspectiveCamera) => boolean;
+  /** Avatar pose while it runs. Null hides the avatar. */
+  pose?: (dt: number) => void;
+  /** Called when a teleport or a restart ends it. */
+  cancel?: () => void;
+}
 
 /** Everything that happens in the world each frame. */
 export class Game {
@@ -26,84 +64,311 @@ export class Game {
   readonly rig: Rig;
   readonly prompts = new Prompts();
   readonly fx = new Fx();
+  readonly explore: Explore;
+  readonly progress: Progress;
+  readonly quests: Quests;
+  readonly sites: Sites;
+  readonly tutorial: Tutorial;
+  /** People who will talk. */
+  readonly locals: Locals;
+  readonly beacon = new Beacon();
+  /** Lit interiors of hand-built places. */
+  readonly rooms = new Rooms();
+  /** The closed room the camera is in, or null outdoors. */
+  inside: Room | null = null;
+  readonly wheel = new Wheel(EMOTES);
+  readonly question = new Ask();
+  /** The gesture being made. */
+  emote: { e: Emote; t: number } | null = null;
+  /** Called when the player makes a gesture, so people and animals nearby can react. */
+  readonly onEmote: ((id: string) => void)[] = [];
+  private wheelT = 0;
+  private wheelStays = false;
+  private asking: { done: (i: number | null) => void; n: number; x: number; z: number } | null = null;
+  private coverT = 0;
+  /** False while the ground around the player is still loading. */
   settled = false;
+  /** Radians the view has turned, for the tutorial. */
+  looked = 0;
+  mapOpened = false;
+  waypoint: Pin | null = null;
+  /** What a landmark is doing with the player, if anything. */
+  act: Act | null = null;
+  /** Called every frame after the player has moved. Landmarks add themselves here. */
+  readonly each: ((dt: number) => void)[] = [];
+  /** Opens a menu tab. Set by main. */
+  menu: (t: Tab) => void = () => {};
+  /** Turning the avatar in the Look tab: angle, or null when closed. */
+  studio: number | null = null;
+  private landing: { x: number; z: number; yaw: number | null; face: [number, number] | null; boat: boolean } | null = null;
+  private clock = 0;
+  private trip = 0;
+  private lastAt: [number, number] = [0, 0];
+  onVeil: (on: boolean) => void = () => {};
+  /** Tells the touch layer which buttons to show. */
+  onKeys: (k: Key[], canRun: boolean) => void = () => {};
   /** Seconds since the mouse last moved the view. */
   private still = 0;
   private faceYaw = 0;
   private eye = new THREE.Vector3();
 
-  constructor(readonly world: World, readonly stage: Stage, readonly input: Input, readonly hud: Hud, readonly settings: Settings, readonly store: Store) {
+  constructor(readonly world: World, readonly atlas: Atlas, readonly live: Live, readonly stage: Stage, readonly input: Input, readonly hud: Hud, readonly settings: Settings, readonly store: Store) {
     this.player = new Player(world);
     this.avatar = new Avatar(store.data.look);
     this.rig = new Rig(stage.camera, world);
-    stage.scene.add(this.avatar.root, this.fx.points, this.fx.foam.mesh);
+    stage.scene.add(this.avatar.root, this.fx.points, this.fx.foam.mesh, this.beacon.mesh);
+    this.progress = new Progress(store, hud);
+    this.explore = new Explore(atlas, world, store, this.progress, hud);
+    this.quests = new Quests(store, this.progress, hud, atlas);
+    this.sites = new Sites(world, stage.scene, this.rooms);
+    this.tutorial = new Tutorial(this);
     this.garage = new Garage(world, stage.scene, this.player, this.avatar, this.fx, {
       say: (t) => hud.say(t),
-      unlocked: (d) => (d.hunt ? store.data.door : store.data.xp >= d.xp),
-      busy: () => null,
+      unlocked: (d) => this.unlocked(d),
+      busy: () => (this.act ? this.act.why ?? 'Not right now' : null),
     });
+    this.locals = new Locals(this);
+    this.wheel.onPick = (i) => { this.wheel.close(); this.gesture(i); };
+    this.question.onPick = (i) => this.answer(i);
+    this.applySettings();
   }
+
+  unlocked(d: Def) { return d.hunt ? this.store.data.door : this.store.data.xp >= d.xp; }
+
+  /** Take over the settings, after a change or at the start. */
+  applySettings() {
+    const s = this.settings;
+    this.world.radius = s.viewRadius;
+    audio.volume = s.volume;
+    this.hud.hints = s.hints;
+    this.stage.apply();
+    this.clock = 0;
+  }
+
+  /** Begin again from nothing. */
+  restart() { this.store.reset(); location.reload(); }
 
   /** Walking and riding remember their own view. */
   private get cam(): 'foot' | 'ride' { return this.garage.walking ? 'foot' : 'ride'; }
-  get first() { return this.store.data.camera[this.cam] === 'first'; }
+  get first() { return !this.emote && this.store.data.camera[this.cam] === 'first'; }
+
+  /** A reason the player cannot teleport now, or null. */
+  get stuck(): string | null { return this.act?.why ?? null; }
+
+  /** Teleport. The world freezes behind a veil until the ground there has loaded. */
+  goTo(x: number, z: number, o: { yaw?: number; face?: [number, number] } = {}) {
+    this.leaveAct();
+    this.garage.forget();
+    const P = this.player, W = this.world;
+    [P.x, P.z] = W.clampToPlay(x, z);
+    P.vx = P.vy = P.vz = 0;
+    P.autoRun = false;
+    this.landing = { x: P.x, z: P.z, yaw: o.yaw ?? null, face: o.face ?? null, boat: false };
+    this.settled = false;
+    this.onVeil(true);
+  }
+
+  /** Finish a teleport once the chunk is there. */
+  private land() {
+    const l = this.landing!, W = this.world, wet = W.floor(l.x, l.z, 1e4).kind === 'water', at = wet ? [l.x, l.z] : this.openSpot(l.x, l.z) ?? [l.x, l.z];
+    this.landing = null;
+    const yaw = l.face && Math.hypot(l.face[0] - at[0], l.face[1] - at[1]) > 1.5 ? Math.atan2(at[0] - l.face[0], at[1] - l.face[1]) : l.yaw ?? this.player.yaw;
+    this.arrive(at[0], at[1], yaw);
+    this.settled = true;
+    audio.play('pop');
+    if (wet && W.surface(l.x, l.z).water && W.depth(l.x, l.z, W.surface(l.x, l.z).cls) > 1) this.garage.summon('boat');
+    this.onVeil(false);
+  }
+
+  private leaveAct() { const a = this.act; this.act = null; a?.cancel?.(); this.answer(null); this.wheel.close(); this.emote = null; }
+
+  /** Ask the player to pick an answer. Gives its index, or null when they walk away. */
+  ask(who: string, line: string, options: string[], leave = 'Never mind'): Promise<number | null> {
+    this.answer(null);
+    this.question.open(who, line, options, leave);
+    return new Promise((done) => { this.asking = { done, n: options.length, x: this.player.x, z: this.player.z }; });
+  }
+  private answer(i: number | null) { const a = this.asking; this.asking = null; this.question.close(); if (a) { if (i !== null) audio.play('click'); a.done(i); } }
+
+  /** What keeps a gesture from being used, or null. */
+  private locked = (i: number) => { const n = EMOTES[i].need, S = this.store.data; return !n || (n.hunt ? S.door : S.xp >= (n.xp ?? 0)) ? null : n.text; };
+
+  /** Make a gesture by its place in the list. */
+  gesture(i: number) {
+    const e = EMOTES[i], no = this.locked(i) ? `${e.name}: ${this.locked(i)}` : this.garage.riding && !this.garage.walking ? 'Get off first' : this.player.swimming ? 'Not while swimming' : this.act ? this.act.why ?? 'Not right now' : null;
+    if (no) { this.hud.say(no, 2.4); audio.play('nope'); return; }
+    this.emote = { e, t: 0 };
+    this.player.autoRun = false;
+    for (const f of this.onEmote) f(e.id);
+  }
+  /** Open the wheel until something is picked, for phones. */
+  gestures() { if (this.wheel.on) this.wheel.close(); else { this.wheel.open(this.locked); this.wheelStays = true; } }
+
+  private emoting(dt: number, mx: number, my: number) {
+    const { input, wheel: W, player: P } = this;
+    if (input.hit('KeyT')) { if (W.on) W.close(); else { W.open(this.locked); this.wheelT = 0; this.wheelStays = false; } }
+    if (W.on) {
+      this.wheelT += dt;
+      W.steer(mx, my);
+      const take = () => { const i = W.picked; W.close(); if (i >= 0) this.gesture(i); };
+      EMOTES.forEach((_, i) => { const k = `Digit${(i + 1) % 10}`; if (W.on && input.hit(k)) { input.eat(k); W.close(); this.gesture(i); } });
+      if (input.hit('Mouse0') || input.hit('Enter')) { input.eat('Mouse0'); take(); } else if (input.hit('Backspace')) { input.eat('Backspace'); W.close(); } else if (!input.held('KeyT') && !this.wheelStays) { if (W.picked >= 0) take(); else if (this.wheelT < 0.3) this.wheelStays = true; else W.close(); }
+    }
+    const m = this.emote;
+    if (!m) return;
+    const t0 = m.t;
+    m.t += dt;
+    for (const [n, at] of m.e.sound ?? []) if (t0 <= at && m.t > at) audio.play(n);
+    if (Math.hypot(...input.move()) > 0.15 || input.hit('Space') || P.autoRun || !this.garage.walking || this.act || P.swimming || (m.e.length && m.t > m.e.length)) this.emote = null;
+  }
 
   /** Put the player down somewhere. Nothing follows. */
   arrive(x: number, z: number, yaw = this.player.yaw, pitch = 0) {
+    this.leaveAct();
     this.garage.forget();
+    this.explore.reset();
+    this.lastAt = [x, z];
     this.player.place(x, z, yaw);
     this.player.pitch = pitch;
     this.faceYaw = yaw;
     this.rig.cut();
   }
 
-  /** Nearest open spot at street level. */
-  unstick() {
-    const P = this.player, W = this.world;
-    if (this.garage.riding && !this.garage.leave(true)) return;
+  /** Nearest open spot at street level, or null. */
+  openSpot(X: number, Z: number): [number, number] | null {
+    const W = this.world;
     for (let r = 0; r < 60; r += 1.5) for (let i = 0; i < (r ? 16 : 1); i++) {
-      const a = i * 0.3927, x = P.x + Math.cos(a) * r, z = P.z + Math.sin(a) * r, s = W.surface(x, z);
+      const a = i * 0.3927, x = X + Math.cos(a) * r, z = Z + Math.sin(a) * r, s = W.surface(x, z);
       if (s.water || !W.inPlay(x, z) || W.collision.blocked(x, z, s.y + 0.1, s.y + HEIGHT) || W.ceiling(x, z, s.y + 0.5) < s.y + 40) continue;
       const p = W.collision.resolve(x, z, s.y, s.y + HEIGHT, RADIUS + 0.1, 0.4);
-      if (p.hx || p.hz) continue;
-      P.place(x, z); this.rig.cut(); this.hud.say('Moved to open ground'); audio.play('pop');
-      return;
+      if (!p.hx && !p.hz) return [x, z];
     }
-    this.hud.say('No open ground close by. Try the map.');
+    return null;
+  }
+
+  unstick() {
+    const P = this.player;
+    if (this.act) return;
+    if (this.garage.riding && !this.garage.leave(true)) return;
+    const s = this.openSpot(P.x, P.z);
+    if (!s) { this.hud.say('No open ground close by. Try the map.'); return; }
+    P.place(s[0], s[1]); this.rig.cut(); this.hud.say('Moved to open ground'); audio.play('pop');
   }
 
   frame(dt: number) {
     const { player: P, world: W, input, garage: G, settings, hud } = this;
     U.uTime.value += dt;
     W.update(P.x, P.z);
-    const [mx, my] = input.look(), zoom = input.held('KeyZ'), s = 0.0021 * settings.sensitivity * (zoom ? 0.35 : 1);
+    this.outside(dt);
+    if (!this.settled && this.landing && W.isReady(P.x, P.z)) this.land();
+    const [mx0, my0] = input.look(), turn = this.wheel.on && !input.touch ? 0 : 1, mx = mx0 * turn, my = my0 * turn, zoom = input.held('KeyZ'), s = 0.0021 * settings.sensitivity * (zoom ? 0.35 : 1);
     P.yaw -= mx * s;
     P.pitch = Math.max(-1.5, Math.min(1.5, P.pitch + (settings.invertY ? my : -my) * s));
     this.still = mx || my ? 0 : this.still + dt;
+    if (input.active) this.looked += (Math.abs(mx) + Math.abs(my)) * s;
     if (input.hit('F3') || input.hit('Backquote')) hud.toggleDebug();
-    if (!this.settled || !input.active) { this.view(dt, zoom); return; }
+    if (!this.settled || !input.active) { this.wheel.close(); if (this.settled && this.studio !== null) this.pose(dt); this.view(dt, zoom); this.shelter(dt); this.sites.update(dt, P.x, P.z); for (const f of this.each) f(dt); return; }
 
-    DIGITS.forEach((k, i) => { if (input.hit(k)) { G.summon(VEHICLES[i].id); this.rig.cut(); } });
+    if (this.asking) {
+      const a = this.asking;
+      for (let i = 0; i < a.n; i++) if (input.hit(`Digit${i + 1}`)) { input.eat(`Digit${i + 1}`); this.answer(i); break; }
+      if (this.asking === a && (input.hit('Backspace') || Math.hypot(P.x - a.x, P.z - a.z) > 3)) { input.eat('Backspace'); this.answer(null); }
+    }
+    this.emoting(dt, mx0, my0);
+    KEYS.forEach(([k], i) => { if (input.hit(k)) { G.summon(VEHICLES[i].id); this.rig.cut(); } });
+    for (const [k, t] of [['KeyM', 'map'], ['KeyG', 'garage'], ['KeyJ', 'journal'], ['KeyL', 'look'], ['KeyO', 'settings']] as const) if (input.hit(k)) { this.menu(t); return; }
+    if (input.hit('KeyN')) this.daylight();
+    if (input.hit('KeyP')) { document.body.classList.toggle('bare'); if (document.body.classList.contains('bare')) setTimeout(() => hud.say('P shows it again', 2), 0); }
     if (input.hit('KeyV')) { const k = this.cam, c = this.store.data.camera; c[k] = c[k] === 'first' ? 'third' : 'first'; this.store.touch(); }
     if (input.hit('KeyR')) this.unstick();
     if (input.hit('KeyX')) { P.autoRun = !P.autoRun; hud.say(P.autoRun ? 'Auto-walk on. X or S to stop.' : 'Auto-walk off', 2); }
     if (G.riding && input.hit('KeyE')) { input.eat('KeyE'); G.leave(); }
 
-    G.update(dt, input, this.prompts, Math.hypot(...this.stage.conditions.wind));
-    if (G.walking) P.update(dt, input);
-    G.steps(dt);
+    if (this.act) { this.act.update(dt); audio.loop('wind', 0, 1); } else {
+      G.update(dt, input, this.prompts, Math.hypot(...this.stage.conditions.wind));
+      if (G.walking) P.update(dt, input);
+      G.steps(dt);
+    }
+    audio.listen(P.x, P.z);
+    this.sites.update(dt, P.x, P.z);
+    for (const f of this.each) f(dt);
+    this.explore.update(dt, P.x, P.y, P.z, Math.hypot(P.vx, P.vz));
+    this.travel();
+    this.tutorial.update(dt);
     this.prompts.update(dt, input);
     hud.setPrompt(this.prompts.current, this.prompts.progress);
     this.pose(dt);
     this.view(dt, zoom);
+    this.shelter(dt);
     this.fx.update(dt, this.stage.renderer.domElement.height);
     this.status();
+    this.guide();
+  }
+
+  /** Is there a roof over the camera? */
+  private shelter(dt: number) {
+    const c = this.stage.camera.position;
+    this.rooms.update(c);
+    if ((this.coverT -= dt) > 0) return;
+    this.coverT = 0.12;
+    this.inside = this.rooms.at(c.x, c.y, c.z);
+    this.stage.air.sheltered = !!this.inside && this.inside.keep < 0.25;
+    this.stage.air.cover = this.inside || this.world.ceiling(c.x, c.z, c.y) < Infinity ? 5 : 0;
+  }
+
+  /** Time, weather and season. */
+  private outside(dt: number) {
+    this.live.tick();
+    if ((this.clock -= dt) > 0) return;
+    this.clock = 1;
+    const d = this.live.data;
+    this.stage.conditions = conditions(worldTime(new Date(), this.settings), this.live.age < 180 ? d.weather : null, d.waves, this.settings);
+  }
+
+  /** Quick switch between the real time and midday. */
+  daylight() {
+    const s = this.settings;
+    s.time = s.time === 'live' ? 'noon' : 'live';
+    saveSettings(s);
+    this.clock = 0;
+    this.hud.say(s.time === 'live' ? 'Back to Chicago time' : 'Daylight on. N goes back to Chicago time.');
+  }
+
+  /** Count distance by way of travel, with a little XP for it. */
+  private travel() {
+    const P = this.player, d = Math.hypot(P.x - this.lastAt[0], P.z - this.lastAt[1]);
+    if (d < 8) return;
+    this.lastAt = [P.x, P.z];
+    if (d > 60) return;
+    const k = this.act ? 'rail' : this.garage.walking ? 'foot' : this.garage.flying ? 'air' : this.garage.def!.kind === 'water' ? 'water' : 'wheels', S = this.store.data;
+    if (this.act && this.act.why !== 'You are on a train') return;
+    S.far[k] = (S.far[k] ?? 0) + d;
+    this.trip += (d / 1000) * PER_KM[k];
+    if (this.trip >= 5) { const n = Math.floor(this.trip); this.trip -= n; this.progress.gain(n); }
+    if (!this.act) S.at = { x: Math.round(P.x), z: Math.round(P.z), yaw: Math.round(P.yaw * 100) / 100 };
+    this.store.touch();
+    this.quests.check();
+  }
+
+  /** Street sign, waypoint and XP bar. */
+  private guide() {
+    const { player: P, hud, explore: E, store } = this, l = E.street >= 0 ? this.atlas.label(E.street, P.x, P.z) : null;
+    hud.setWhere({ street: l?.name ?? '', block: l?.number ? `${Math.floor(l.number / 100) * 100} ${l.side}` : '', area: E.area, place: E.place?.n ?? '' });
+    const n = this.progress.next;
+    hud.setXp(store.data.xp, n?.from ?? 0, n?.def.xp ?? null, n ? `${n.def.name} at ${n.def.xp.toLocaleString('en-US')}` : 'Everything unlocked', store.data.door ? 3 : store.data.keys.length);
+    const w = this.waypoint;
+    this.beacon.show(w, w ? this.world.surface(w.x, w.z).y : 0, this.stage.camera.position);
+    if (!w) { hud.setWay(null); return; }
+    const d = Math.hypot(w.x - P.x, w.z - P.z);
+    if (d < 14) { this.waypoint = null; hud.say(`You are at ${w.label}`); audio.play('found', 0.6); return; }
+    hud.setWay(`${w.label}, ${d < 160 ? `${Math.round((d * FT) / 10) * 10} ft` : `${(d / MILE).toFixed(1)} mi`}`, P.yaw - Math.atan2(P.x - w.x, P.z - w.z));
   }
 
   /** Place and animate the avatar. */
   private pose(dt: number) {
     const { player: P, garage: G, avatar: A } = this, v = G.riding ? G.current! : null, pack = v?.def.kind === 'pack', R = A.root;
     A.root.visible = true;
+    if (this.act) { if (this.act.pose) this.act.pose(dt); else A.root.visible = false; return; }
     if (v && !pack) {
       const seat = v.riderPose();
       A.root.visible = !!seat && v.age > 0.1;
@@ -121,10 +386,13 @@ export class Game {
     R.position.set(P.x, P.y + (this.first ? 0 : P.eyeY - P.y - EYE), P.z);
     R.rotation.set(0, this.faceYaw + Math.PI / 2, 0);
     const gait = pack && !v!.grounded ? 'fly' : P.swimming ? 'swim' : P.grounded || P.vy > -2 && P.vy <= 0 ? 'stand' : 'air';
+    if (this.emote) { A.update(dt, 'ride', 0, { pose: this.emote.e.pose(this.emote.t) }); return; }
     A.update(dt, gait, sp, { vy: P.vy, look: this.first ? 0 : Math.max(-0.5, Math.min(0.5, P.pitch * 0.5)) });
   }
 
   private view(dt: number, zoom: boolean) {
+    if (this.studio !== null) { this.portrait(); return; }
+    if (this.act?.view?.(dt, this.stage.camera)) { this.hud.dot(false); this.avatar.ghost('none'); return; }
     const { player: P, garage: G, rig, stage } = this, v = G.riding ? G.current! : null, pack = v?.def.kind === 'pack', first = this.first;
     if (v && !pack && v.def.kind !== 'air' && this.still > 1.3 && Math.abs(v.speed) > 2) {
       // Ease the view back behind the vehicle once the mouse has rested.
@@ -146,12 +414,27 @@ export class Game {
     else rig.third(dt, P.x, P.eyeY - EYE + 1.55, P.z, P.yaw, P.pitch, pack ? 4.8 : 3.4, 0.32);
   }
 
+  /** Camera for the Look tab: in front of the avatar, which stands left of the panel. */
+  private portrait() {
+    const cam = this.stage.camera, R = this.avatar.root, a = this.studio!, fov = 34, d = 4.1;
+    if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); }
+    this.avatar.ghost('none');
+    const w = Math.min(0.5, 205 / innerWidth) * 2 * Math.tan((fov * Math.PI) / 360) * d * cam.aspect;
+    let r = d;
+    const y = R.position.y + 1.05;
+    while (r > 1.6 && this.world.collision.blocked(R.position.x + Math.sin(a) * r, R.position.z + Math.cos(a) * r, y - 0.2, y + 0.5)) r -= 0.3;
+    cam.position.set(R.position.x + Math.sin(a) * r + Math.cos(a) * w, y + 0.12, R.position.z + Math.cos(a) * r - Math.sin(a) * w);
+    cam.rotation.set(-0.03, a, 0);
+  }
+
   private status() {
-    const { garage: G, player: P, hud } = this, v = G.riding ? G.current! : null;
-    if (!v) { hud.setRide(null); return; }
-    const d = v.def, air = d.kind === 'air' || d.kind === 'pack', keys: [string, string][] = [['E', d.kind === 'pack' ? 'Put away' : 'Get off']];
-    if (air) keys.push(['Space', 'Up'], ['C', 'Down']); else if (d.jump) keys.push(['Space', 'Hop']); else if (d.kind === 'ground') keys.push(['Space', 'Brake']);
-    keys.push(['V', 'View'], ['H', d.horn === 'bell' ? 'Bell' : 'Horn']);
+    const { garage: G, player: P, hud, act } = this, v = G.riding && !act ? G.current! : null;
+    if (act) { hud.setRide(act.title || act.keys ? { name: act.title ?? '', note: act.note, keys: act.keys ?? [] } : null); this.onKeys(act.keys ?? [], false); return; }
+    if (!v) { hud.setRide(null); this.onKeys(P.swimming ? [VIEW] : [key('Space', 'Space', 'Jump'), VIEW], !P.swimming); return; }
+    const d = v.def, air = d.kind === 'air' || d.kind === 'pack', keys: Key[] = [];
+    if (air) keys.push(key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down')); else if (d.jump) keys.push(key('Space', 'Space', 'Hop')); else if (d.kind === 'ground') keys.push(key('Space', 'Space', 'Brake'));
+    keys.push(key('KeyE', 'E', d.kind === 'pack' ? 'Put away' : 'Get off'), VIEW, key('KeyH', 'H', d.horn === 'bell' ? 'Bell' : d.horn === 'bleat' ? 'Bleat' : 'Horn'));
     hud.setRide({ name: d.name, speed: Math.hypot(P.vx, P.vz) * MPH, altitude: air ? Math.max(0, v.y - this.world.surface(v.x, v.z).y) * FT : null, capped: v.capped, keys });
+    this.onKeys(keys, true);
   }
 }

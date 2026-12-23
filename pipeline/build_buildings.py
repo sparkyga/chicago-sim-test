@@ -17,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np
 import shapely
-from common import LAKE_Z, RAW, WORK, Grid, content_polygon, ll_to_local, log
+from common import CUSTOM, LAKE_Z, RAW, WORK, Grid, content_polygon, ll_to_local, log
 from scipy import ndimage as ndi
 
 G = {}
@@ -422,8 +422,10 @@ def main():
     for b in sorted(B, key=lambda b: -b["h"])[:16]:
         c = b["poly"].centroid
         log(f"  {b['h']:6.1f} m {b['hsrc']:10s} lv {b['levels']} parts {len(b['parts'])} yr {b['year']} ({c.x:.0f},{c.y:.0f}) {b['tags'].get('name') or (b['city'] or {}).get('bldg_name1')} {b['tags'].get('addr:housenumber','')} {b['tags'].get('addr:street','')}")
+    for b in B:
+        b["custom"] = b["id"] in CUSTOM
     (WORK / "buildings.pkl").write_bytes(pickle.dumps(B, protocol=5))
-    (WORK / "buildings_simple.pkl").write_bytes(pickle.dumps([b["poly"] for b in B], protocol=5))
+    (WORK / "buildings_simple.pkl").write_bytes(pickle.dumps([b["poly"] for b in B if not b["custom"]], protocol=5))
     log("buildings", len(B), f"{time.time()-t0:.0f}s")
 
 

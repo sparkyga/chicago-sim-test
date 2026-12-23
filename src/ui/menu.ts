@@ -1,0 +1,187 @@
+import type { Look } from '../core/save';
+import { saveSettings, type Settings } from '../core/settings';
+import { SLOTS, type Item } from '../game/looks';
+import { PLACES } from '../game/places';
+import { KEYS } from '../game/progress';
+import { QUESTS } from '../game/quests';
+import { VEHICLES } from '../game/vehicles';
+import type { Game } from '../game/game';
+import { button, el, show, text } from './dom';
+import { MapView, type MapBase, type MapModel } from './map';
+
+export type Tab = 'map' | 'garage' | 'journal' | 'look' | 'settings' | 'help';
+const TABS: [Tab, string, string][] = [['map', 'Map', 'M'], ['garage', 'Garage', 'G'], ['journal', 'Journal', 'J'], ['look', 'Look', 'L'], ['settings', 'Settings', 'O'], ['help', 'Controls', 'Esc']];
+const CONTROLS: [string, [string[], string][]][] = [
+  ['On foot', [[['W', 'A', 'S', 'D'], 'Walk'], [['Mouse'], 'Look around'], [['Shift'], 'Run'], [['Space'], 'Jump'], [['E'], 'Use what is in front of you'], [['X'], 'Walk by itself'], [['Z'], 'Zoom in']]],
+  ['Riding', [[['1'], 'Bike'], [['2'], 'Jetpack'], [['3'], 'Boat, near water'], [['G'], 'All vehicles'], [['E'], 'Get on or off'], [['Space'], 'Hop, brake or climb'], [['C'], 'Descend'], [['H'], 'Horn or bell'], [['F'], 'Light']]],
+  ['Finding your way', [[['M'], 'Map, search and teleport'], [['J'], 'Journal and quests'], [['L'], 'Change your look'], [['V'], 'First or third person'], [['R'], 'Get unstuck'], [['N'], 'Daylight on or off'], [['P'], 'Hide the interface']]],
+];
+const MILES = 1609.34, FT = 3.28084;
+
+/** Full-screen menu with one tab per hotkey. */
+export class Menu {
+  readonly root = el('div', 'menu');
+  readonly map: MapView;
+  isOpen = false;
+  tab: Tab = 'help';
+  /** Runs after the menu has closed, to hand the controls back. */
+  onClose: () => void = () => {};
+  onOpen: () => void = () => {};
+  private panes = new Map<Tab, HTMLElement>();
+  private tabs = new Map<Tab, HTMLButtonElement>();
+  private wipe = 0;
+
+  constructor(host: HTMLElement, private game: Game, base: MapBase, model: MapModel) {
+    this.map = new MapView(base, game.atlas, model);
+    const bar = el('nav', 'tabs');
+    for (const [id, name, k] of TABS) { const b = button('', () => this.open(id)); b.append(name, el('kbd', '', k)); this.tabs.set(id, b); bar.append(b); }
+    bar.append(button('Back to the street', () => this.close(), 'go small back'));
+    this.root.append(bar);
+    this.panes.set('map', this.map.el);
+    for (const id of ['garage', 'journal', 'look', 'settings', 'help'] as Tab[]) this.panes.set(id, el('div', `pane ${id}`));
+    this.root.append(...this.panes.values());
+    this.root.hidden = true;
+    this.root.setAttribute('role', 'dialog');
+    this.root.setAttribute('aria-label', 'Menu');
+    host.append(this.root);
+    addEventListener('keydown', (e) => {
+      if (!this.isOpen) return;
+      if (e.key === 'Escape') { this.close(); e.preventDefault(); return; }
+      if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = TABS.find(([, , k]) => `Key${k}` === e.code);
+      if (t) { e.preventDefault(); if (t[0] === this.tab) this.close(); else this.open(t[0]); }
+    });
+  }
+
+  open(tab: Tab) {
+    const was = this.isOpen;
+    this.isOpen = true;
+    this.tab = tab;
+    show(this.root, true);
+    this.root.classList.toggle('studio', tab === 'look');
+    for (const [id, p] of this.panes) show(p, id === tab);
+    for (const [id, b] of this.tabs) { b.classList.toggle('on', id === tab); if (id === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+    if (!was) this.onOpen();
+    if (tab === 'map') this.map.opened();
+    if (tab === 'garage') this.garage();
+    if (tab === 'journal') this.journal();
+    if (tab === 'look') this.look();
+    if (tab === 'settings') this.settings();
+    if (tab === 'help') this.help();
+    if (tab !== 'map') this.panes.get(tab)!.scrollTop = 0;
+  }
+
+  close() { if (!this.isOpen) return; this.isOpen = false; show(this.root, false); this.onClose(); }
+
+  // ---------------------------------------------------------------- garage --
+  private garage() {
+    const g = this.game, xp = g.store.data.xp, now = g.garage.current?.def.id;
+    this.panes.get('garage')!.replaceChildren(el('div', 'grid', ...VEHICLES.map((v, i) => {
+      const open = g.unlocked(v), hide = !!v.hunt && !open, b = button('', () => { this.close(); g.garage.summon(v.id); }, 'veh');
+      const im = el('img'); im.src = `${import.meta.env.BASE_URL}thumbs/${v.id}.png`; im.alt = ''; im.width = 320; im.height = 190; im.decoding = 'async';
+      b.disabled = !open;
+      if (hide) b.classList.add('secret');
+      b.append(im, el('div', 'vrow', el('b', '', hide ? 'Something with horns' : v.name), el('kbd', '', KEYS[i][1])), el('span', 'vsub', open ? (now === v.id ? 'Out now. Press to put it away.' : `${Math.round(v.fast * 2.237)} mph${v.kind === 'water' ? ', water only' : v.kind === 'air' || v.kind === 'pack' ? ', flies' : v.kind === 'hover' ? ', land and water' : ''}`) : hide ? 'Behind a small locked door' : `Unlocks at ${v.xp.toLocaleString('en-US')} XP`));
+      if (!open && !hide) { const f = el('i', 'meter'); f.style.setProperty('--p', String(Math.min(1, xp / v.xp))); b.append(f); }
+      return b;
+    })));
+  }
+
+  // --------------------------------------------------------------- journal --
+  private journal() {
+    const g = this.game, d = g.store.data, P = this.panes.get('journal')!, next = g.progress.next, at = g.player;
+    const seen = PLACES.filter((p) => d.places.includes(p.id)).length, jump = (x: number, z: number, label: string, place?: string) => { this.open('map'); this.map.select({ x, z, label, place }, 0.8); };
+    const far = (m: number) => (m < 160 ? `${Math.round((m * FT) / 10) * 10} ft` : `${(m / MILES).toFixed(1)} mi`);
+    const dist = d.far, total = (k: string) => far(dist[k] ?? 0);
+    const quests = QUESTS.map((q) => {
+      const done = g.quests.has(q.id), c = g.quests.count(q.id), e = el('li', done ? 'done' : '', el('div', '', el('b', '', q.name), el('span', '', q.what), c && !done ? el('small', '', c) : null), el('em', '', done ? 'Done' : `${q.xp} XP`));
+      if (q.x !== undefined && !done) e.append(button('Show', () => jump(q.x!, q.z!, q.name), 'plain'));
+      return e;
+    });
+    const by = new Map<string, HTMLElement[]>();
+    for (const p of PLACES) {
+      const h = g.atlas.hoodAt(p.x, p.z)?.name ?? 'The lakefront', v = d.places.includes(p.id), b = button('', () => jump(p.x, p.z, p.n, p.id), v ? 'seen' : '');
+      b.append(el('i', 'sw star' + (v ? ' on' : '')), el('span', '', p.n), el('small', '', far(Math.hypot(p.x - at.x, p.z - at.z))));
+      by.set(h, [...(by.get(h) ?? []), b]);
+    }
+    const hoods = [...g.atlas.hoods].sort((a, b) => a.name.localeCompare(b.name)).map((h) => { const v = d.hoods.includes(h.name), b = button(h.name, () => jump(h.x, h.z, h.name), v ? 'chip on' : 'chip'); b.title = v ? 'Visited' : 'Not visited yet'; return b; });
+    const L = g.locals, folks = L.list.map((l) => { const met = !!L.heard(l), h = g.atlas.hoodAt(l.x, l.z)?.name ?? 'the park', b = button(met ? `${l.name}, ${l.job}` : `Someone in ${h}`, () => jump(l.x, l.z, l.name), met ? 'chip on' : 'chip'); b.disabled = !met; return b; });
+    const keys = d.door ? 'The small door at Wrigley Field is open.' : d.keys.length ? `${d.keys.length} of 3 old keys found. Something at the ballpark has three locks.` : '';
+    P.replaceChildren(
+      el('div', 'cols',
+        el('div', '',
+          el('section', 'score', el('h2', '', `${d.xp.toLocaleString('en-US')} XP`), el('p', '', next ? `${next.def.name} unlocks at ${next.def.xp.toLocaleString('en-US')}.` : 'Every vehicle that takes XP is unlocked.'), keys ? el('p', 'hunt', keys) : null),
+          el('section', '', el('h3', '', `Quests, ${QUESTS.filter((q) => g.quests.has(q.id)).length} of ${QUESTS.length}`), el('ul', 'quests', ...quests)),
+          el('section', '', el('h3', '', 'Distance'), el('dl', 'stats', ...[['On foot', 'foot'], ['On wheels', 'wheels'], ['On water', 'water'], ['In the air', 'air'], ['On the L', 'rail']].flatMap(([n, k]) => [el('dt', '', n), el('dd', '', total(k))])))),
+        el('div', '',
+          el('section', '', el('h3', '', `Neighborhoods, ${g.atlas.hoods.filter((h) => d.hoods.includes(h.name)).length} of ${g.atlas.hoods.length}`), el('div', 'chips', ...hoods)),
+          folks.length ? el('section', '', el('h3', '', `Locals, ${L.met} of ${folks.length} met`), el('div', 'chips', ...folks)) : null,
+          el('section', '', el('h3', '', `Places, ${seen} of ${PLACES.length}`), el('div', 'places', ...[...by.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([h, l]) => el('div', '', el('h4', '', h), ...l)))))));
+  }
+
+  // ------------------------------------------------------------------ look --
+  private look() {
+    const g = this.game, P = this.panes.get('look')!, L = g.store.data.look;
+    const open = (i: Item) => !i.need || (i.need.hunt ? g.store.data.door : i.need.quest ? g.quests.has(i.need.quest) : (i.need.xp ?? 0) <= g.store.data.xp);
+    const set = (slot: keyof Look, id: string) => { L[slot] = id; g.store.touch(); g.avatar.dress(L); this.look(); };
+    const top = P.firstElementChild?.scrollTop ?? 0;
+    const row = ([slot, name, items]: (typeof SLOTS)[number]) => {
+      const cur = items.find((i) => i.id === L[slot]) ?? items[0], swatches = slot === 'skin' || slot === 'hairColor';
+      return el('section', '', el('h3', '', name, el('small', '', cur.name)), el('div', swatches ? 'swatches' : 'opts', ...items.map((i) => {
+        const ok = open(i), b = button(swatches ? '' : i.name, () => set(slot, i.id), i.id === cur.id ? 'on' : '');
+        if (i.color && slot !== 'hair') { const c = el('i', 'dye'); c.style.background = `#${i.color.toString(16).padStart(6, '0')}`; b.prepend(c); }
+        b.setAttribute('aria-pressed', String(i.id === cur.id));
+        if (swatches) b.setAttribute('aria-label', i.name);
+        if (!ok) { b.disabled = true; b.append(el('small', '', i.need!.text)); }
+        return b;
+      })));
+    };
+    const mix = button('Surprise me', () => { for (const [slot, , items] of SLOTS) { const l = items.filter(open); L[slot] = l[Math.floor(Math.random() * l.length)].id; } g.store.touch(); g.avatar.dress(L); this.look(); }, 'plain');
+    const box = el('div', 'panel', ...SLOTS.map(row), mix);
+    P.replaceChildren(box, el('p', 'drag', 'Drag to turn'));
+    box.scrollTop = top;
+  }
+
+  // -------------------------------------------------------------- settings --
+  private settings() {
+    const g = this.game, s = g.settings, P = this.panes.get('settings')!;
+    const save = () => { saveSettings(s); g.applySettings(); };
+    const pick = <K extends keyof Settings>(k: K, name: string, opts: [Settings[K], string][], note = '') => el('div', 'set', el('div', '', el('b', '', name), note ? el('span', '', note) : null), el('div', 'seg', ...opts.map(([v, t]) => { const b = button(t, () => { s[k] = v; save(); this.settings(); }, s[k] === v ? 'on' : ''); b.setAttribute('aria-pressed', String(s[k] === v)); return b; })));
+    const slide = (k: 'sensitivity' | 'fov' | 'volume', name: string, min: number, max: number, step: number, fmt: (v: number) => string) => {
+      const i = el('input'), o = el('output', '', fmt(s[k]));
+      i.type = 'range'; i.min = String(min); i.max = String(max); i.step = String(step); i.value = String(s[k]); i.setAttribute('aria-label', name);
+      i.oninput = () => { s[k] = Number(i.value); text(o, fmt(s[k])); save(); };
+      return el('div', 'set', el('div', '', el('b', '', name)), el('div', 'slide', i, o));
+    };
+    const onoff: [boolean, string][] = [[true, 'On'], [false, 'Off']], w = g.live.data.weather;
+    const wipe = button(this.wipe ? 'Really erase everything' : 'Erase progress', () => { if (!this.wipe) { this.wipe = 1; this.settings(); setTimeout(() => { if (this.wipe) { this.wipe = 0; if (this.isOpen && this.tab === 'settings') this.settings(); } }, 5000); } else { this.wipe = 0; g.restart(); } }, this.wipe ? 'go small' : 'plain');
+    P.replaceChildren(el('div', 'cols',
+      el('div', '',
+        el('h3', '', 'Outside'),
+        pick('time', 'Time', [['live', 'Live'], ['morning', 'Morning'], ['noon', 'Midday'], ['sunset', 'Sunset'], ['night', 'Night']], 'Live follows the clock in Chicago'),
+        pick('weather', 'Weather', [['live', 'Live'], ['clear', 'Clear'], ['cloudy', 'Cloudy'], ['rain', 'Rain'], ['storm', 'Storm'], ['snow', 'Snow'], ['fog', 'Fog']], w ? `From ${w.source}` : 'No live weather yet'),
+        pick('season', 'Season', [['live', 'Live'], ['spring', 'Spring'], ['summer', 'Summer'], ['autumn', 'Fall'], ['winter', 'Winter']], 'Leaves and grass'),
+        pick('life', 'Street life', [[0, 'Off'], [1, 'Some'], [2, 'More']], 'People, cars and animals'),
+        el('h3', '', 'Sound and controls'),
+        slide('volume', 'Volume', 0, 1, 0.05, (v) => `${Math.round(v * 100)}%`),
+        slide('sensitivity', 'Mouse speed', 0.2, 3, 0.05, (v) => `${v.toFixed(2)}×`),
+        pick('invertY', 'Flip up and down', onoff)),
+      el('div', '',
+        el('h3', '', 'Picture'),
+        slide('fov', 'Field of view', 55, 100, 1, (v) => `${v}°`),
+        pick('viewRadius', 'Detail distance', [[320, 'Near'], [440, 'Medium'], [560, 'Far'], [760, 'Very far']]),
+        pick('renderScale', 'Sharpness', [[0.6, 'Low'], [0.8, 'Medium'], [1, 'Full']]),
+        pick('shadows', 'Shadows', onoff),
+        pick('auto', 'Adjust by itself', onoff, 'Lowers the picture settings when it runs slowly'),
+        el('h3', '', 'On screen'),
+        pick('minimap', 'Small map', onoff),
+        pick('hints', 'Key hints', onoff),
+        el('h3', '', 'Progress'),
+        el('div', 'row', button('Run the tutorial', () => { this.close(); g.tutorial.begin(); }, 'plain'), wipe),
+        el('p', 'fine', 'Saved in this browser only. Map data © OpenStreetMap contributors (ODbL). Buildings and neighborhoods from the City of Chicago data portal, heights from USGS LiDAR. Weather and waves by Open-Meteo.com (CC BY 4.0) or the National Weather Service.'))));
+  }
+
+  private help() {
+    this.panes.get('help')!.replaceChildren(el('div', 'cols three', ...CONTROLS.map(([h, rows]) => el('section', '', el('h3', '', h), el('dl', 'keysdl', ...rows.flatMap(([k, t]) => [el('dt', '', ...k.map((q) => el('kbd', '', q))), el('dd', '', t)]))))), el('div', 'row', button('Back to the street', () => this.close(), 'go'), button('Run the tutorial', () => { this.close(); this.game.tutorial.begin(); }, 'plain')));
+  }
+}

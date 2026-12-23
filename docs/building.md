@@ -1,0 +1,133 @@
+# Building places
+
+How to add a hand-built place, a person, a quest or an animal. Read `src/landmarks/`, `src/game/game.ts`, `src/game/builder.ts` and `src/render/people.ts` alongside this.
+
+## Ground rules
+
+- Everything runs in the browser on the player's own computer or phone. No deployment, no online features, no accounts. Nothing is fetched except live weather and scores, which `src/core/live.ts` handles.
+- No downloaded models, textures, sounds or fonts. Geometry and sound are made in code. Artwork is drawn on a canvas.
+- No logos. A name in plain lettering is fine. Do not copy lyrics, scripts or long quotes.
+- Real positions, sizes and heights wherever the map data has them. Write down whatever is guessed, for `LOG.md`.
+- Interface text is short and plain. Sentence case. No exclamation marks in a row, no sales talk.
+- A module may add to a shared file, but only small additions that leave existing behaviour alone.
+
+## Coordinates
+
+x is metres east, z metres south, y metres up. y = 0 is the surface of Lake Michigan; streets are at about 4 to 7. North is -z. The centre is 41.92 N, 87.65 W.
+
+- Player and people: yaw 0 looks north, positive turns left. Forward is `(-sin yaw, -cos yaw)` in (x, z).
+- Models (`Shape`, `Builder`): +x forward, +y up, +z right. Turn `a`: 0 points east, a quarter turn (`Math.PI / 2`) points north. So `a = yaw + Math.PI / 2`.
+- OpenStreetMap ids carry their kind: `w209908896`, `r17238872`, `n123`.
+
+Look up real shapes with the map tool (Python in `.venv`, data in `data/work`, which is not in git):
+
+```bash
+.venv/bin/python pipeline/look.py near -1135 -3309 40
+```
+
+```bash
+.venv/bin/python pipeline/look.py ring w209908896 0.4
+```
+
+`name REGEX` finds by name, `ground X Z` gives the bare ground height.
+
+## Custom buildings
+
+These eight have no drawn walls near the player, so a module has to draw them completely, roof included: `r17238872` Wrigley Field, `w209908896` Music Box, `r2826708` Elks Memorial, `w23986733` Conservatory, `w210686223` Kovler Lion House, `w417380833` North Avenue Beach House, `w210321765` The Wieners Circle, `w186667195` the Honeycomb. The list is `CUSTOM` in `pipeline/common.py`. All other buildings are drawn from data; give them signs and details on top, and keep additions at least 3 cm off the wall.
+
+Far away the same eight are shown as plain boxes. Those go when the detailed chunk loads, so the outside of a custom building needs `r: 'chunk'` to appear at the same moment.
+
+## A module
+
+```ts
+import { Builder } from '../game/builder';
+import { M, PANE, sign } from '../game/art';
+import type { Game } from '../game/game';
+
+export function kiosk(g: Game) {
+  g.sites.add({ id: 'kiosk', x: 1500, z: -200, r: 260, build() {
+    const y = g.world.surface(1500, -200).y, B = new Builder(1500, y, -200, 0);
+    B.floor(-2, -1.5, 2, 1.5, 0.15, 0xb9b3a4, M.TILE);
+    B.wall(-2, 1.5, 2, 1.5, 0.15, 2.8, 0.2, 0xa4533c, M.BRICK, [[1.4, 2.6, 0, 2.1]]); // a door from 1.4 to 2.6 m along it
+    return B.built({ extra: [], rooms: [], update: (dt, dist) => {} });
+  } });
+}
+```
+
+- `Sites` builds a site when the player comes within `r` metres and removes it 90 m beyond. `build()` runs in one frame: keep it under 25 ms on a desktop, and split big places into several sites (outside, inside, seats).
+- `r: 'chunk'` keeps the site for as long as the detailed ground under it is loaded.
+- `Builder` works in its own turned frame and keeps drawing, collision and walkable floors together: `box`, `wall` (with gaps for doors and windows), `floor`, `stairs`, `rail`, `column`, `block` (solid, not drawn), `fence` and `post` (invisible barriers), `draw` and `thin` for things nobody bumps into (`thin` is drawn from both sides). `world()` and `local()` convert, `yaw()` turns a local direction into a yaw. Pass extra meshes, such as signs and glass, through `extra`; they are in the local frame.
+- `Floors` (`src/world/walk.ts`) has `flat`, `quad`, `poly` and `ramp` in world coordinates for free shapes such as a seating bowl. Stairs are walked as a slope: steps up to 0.55 m are climbed, so a seating bowl can be one sloped floor per section.
+- `Shape` (`src/world/build/shape.ts`): `box`, `quad`, `cyl`, `tube`, `ball`, `beam`, `disc`, `wheel`, and so on. Quad corners run counter-clockwise seen from outside. The last two arguments are colour and surface code.
+- Draw everything still in as few meshes as possible. For repeated objects (seats, trees, lamps) use one merged `Shape` or an `InstancedMesh`.
+- Free what you make: meshes under `root` are disposed by `Sites`. Give materials of your own `userData.own = true`; never dispose a shared one. Remove anything added to the scene directly in `dispose`.
+
+### Surfaces
+
+`M` in `src/game/art.ts` is the last argument of drawing calls: BRICK, STONE, BOARDS, CONCRETE, TILE, IVY (follows the season), FABRIC, CHAINLINK (use `solid(S, true)`), CORRUGATED, LOUVER, CHECKER, POOL, FOLIAGE, SHINGLE, ROCK, MOWN; LAMP and SIGN glow at night, LIT is bright at any hour, GLASS is dark reflecting glass, GLOSS is shiny. `PANE` is the shared see-through glass material. `sign()`, `paint()` and `panel()` make lettering and artwork.
+
+### Light indoors
+
+A closed interior needs a `Room`: `{ x, z, a, hx, hz, y0, y1, color, level, keep }`, a turned box. `level` 0.9 is a bright shop, 0.35 a dim theatre. `keep` is the share of daylight that gets in: 0 for a closed room, 0.5 for a glasshouse, 1 for floodlights in the open. Without it the room takes the light of the street outside and rain falls in it. At most three rooms are lit at a time, the nearest ones.
+
+## Doing things
+
+- `g.prompts.offer({ label, dist, act, hold? })` every frame while something can be used. The nearest offer wins and shows as "E  Label". `hold` is seconds. Offer only within about 2.5 m, and only when `!g.act`.
+- `g.ask(who, line, ['One', 'Two'])` shows a small choice and gives the index, or null if the player walks away. Keep it to four answers.
+- `g.hud.line(who, text)` for speech, `g.hud.say(text)` for a short notice, `g.hud.announce(big, small, xp)` for a title card (rare).
+- `g.act = { title, keys, note, why, update, view, pose, cancel }` takes over the player: a seat, a batter's box, a train. `update` replaces walking. `keys` lists the controls; **on phones each key in it becomes a button**, so everything an act needs must be in that list and nothing may depend on a mouse click alone. Always give a way out with E, and clean up in `cancel`, which also runs on teleport.
+- Input: `g.input.hit('Space')`, `held`, `eat`, `move()` for the direction keys or thumb stick, `key(code, name, label)` for the list.
+- `g.quests.complete(id)`, `has(id)`; `g.progress.gain(n, 'why')`; `g.store.data.counts[k]` and `best[k]` for anything to remember, then `g.store.touch()`.
+- `g.fx.burst(...)`, `g.fx.add(...)` for particles. `audio.play(name, level)`, `audio.loop(name, level)`, `audio.tone(...)`, `audio.hiss(...)`; multiply by `audio.near(x, z, range)` for sounds that belong to a place.
+- Time and weather: `g.stage.conditions` (time, cloud, rain, snow, wind, wet), `U.uNight.value` from 0 to 1, `g.live.data.cubs`.
+- `g.each.push((dt) => …)` runs every frame, everywhere, also behind the start screen and while loading. Return early when the player is far away.
+
+## People
+
+There are two kinds, and neither may be mistaken for a player's avatar. The game is for one player now, but avatars should stay recognisable.
+
+- `People` (`src/render/people.ts`) draws many plain figures in two draw calls: fans, passengers, visitors, staff. Moving them is up to the caller. `folk(rnd)` makes up someone in dull, single-colour clothes. No prints, no names.
+- `Locals` (`src/game/locals.ts`) are people the player can talk to: `g.locals.add({ id, name, job, x, z, yaw, mode, folk, lines })`. They stand still, carry a small speech mark, say one line per visit and give 20 XP the first time, 5 for each new line and 5 for waving back. They never call out, follow or block the way.
+
+Keep both few. One or two locals per landmark, about fifteen in the whole city. Lines are one or two short sentences: something true about the place, a hint, a bit of dry humour. First names only, never a real person.
+
+## Budgets
+
+It has to run on a phone. For one landmark, with the player inside:
+
+- at most 150,000 triangles and 40 draw calls, less if it can look the same
+- no per-frame allocation in loops over many objects, no per-frame geometry rebuilds
+- update work under 1 ms
+
+## Testing
+
+Start a dev server on your own port, then take pictures and run the suites against it.
+
+```bash
+PORT=5181 npx vite
+```
+
+```bash
+PORT=5181 node tests/tools/shot.cjs /tmp/out.png --cols 2 free:-462,-3128,40,0,-0.4 me:-520,-3040,0.4,0
+```
+
+The top of `tests/tools/shot.cjs` lists the kinds of view and the options for time, weather and season. Look at the pictures at full size: from the street, from inside, at night, in winter, from the air.
+
+Every module has its own suite, `tests/browser/<name>.cjs`, using `tests/browser/lib.cjs`. Drive it the way a player would: hold keys with `hold(['KeyW'], 2)`, press with `tap('KeyE')`, read messages with `said()`. The loop is paused in tests; `sim.advance(seconds)` steps it and `sim.teleport(x, z, yaw)` waits for the ground to load. A suite should finish within a minute.
+
+```bash
+URL=http://localhost:5181/ node tests/browser/walk.cjs
+```
+
+```bash
+npm run typecheck
+```
+
+## Traps
+
+- A frame may have dt = 0. Return early.
+- The ground class under a custom building is PLAZA, and its height follows the ground outside. Read `g.world.surface(x, z).y`.
+- `quad` with a wrong winding is invisible from outside. Check both sides.
+- Two surfaces in the same plane flicker. Keep 2 to 3 cm between them, more when seen from far away.
+- In shader strings `#include` must stand on its own line. Materials that differ need different cache keys (`name`).
+- Never delete or rebuild `public/data` while a dev server is running.

@@ -1,0 +1,136 @@
+import * as THREE from 'three';
+import { chicagoHour } from '../core/clock';
+import { People, type Folk, type Mode, type Person } from '../render/people';
+import { paint } from './art';
+import type { Game } from './game';
+
+/** Someone who lives or works here and will talk. Locals wear plain one-colour clothes and carry a small
+ *  speech mark, so nobody mistakes one for a player's avatar. There are few of them, and they wait to be asked. */
+export interface Local {
+  id: string;
+  /** First name, and what they do in a word or two: 'Rosa', 'usher'. */
+  name: string; job: string;
+  x: number; z: number;
+  /** Height of the floor they stand on. Left out, they stand on the ground. */
+  y?: number;
+  /** Direction they face when nobody is talking to them. 0 is north, positive turns left. */
+  yaw: number;
+  mode?: Mode;
+  folk: Folk;
+  scale?: number;
+  /** What they say, one line per visit, then again from the second. A function can react to the moment. */
+  lines: (string | ((g: Game) => string))[];
+  /** Chicago hours they are around, such as [7, 21]. Left out, always. */
+  hours?: [number, number];
+  /** Another condition for being around. */
+  when?: () => boolean;
+  /** Runs after they have spoken: a menu, a favour, a waypoint. */
+  then?: (g: Game) => void;
+}
+
+/** XP for the first talk, for each new line after that, and for the first wave. */
+const MEET = 20, MORE = 5, WAVE = 5;
+const NEAR = 80, TALK = 2.4, MARK = 15;
+
+export class Locals {
+  readonly list: Local[] = [];
+  private people = new People(24, 90, 30);
+  private shown = new Map<Local, Person>();
+  private marks: THREE.Sprite[] = [];
+  private busy: { l: Local; t: number } | null = null;
+  private hour = 12;
+  private clock = 0;
+
+  constructor(private g: Game) {
+    const map = paint(96, 72, (c, w, h) => {
+      c.fillStyle = '#f7f5ee'; c.beginPath(); c.roundRect(4, 4, w - 8, h - 24, 14); c.fill();
+      c.beginPath(); c.moveTo(w / 2 - 9, h - 21); c.lineTo(w / 2 + 9, h - 21); c.lineTo(w / 2, h - 7); c.fill();
+      c.fillStyle = '#17252f'; for (const i of [-1, 0, 1]) { c.beginPath(); c.arc(w / 2 + i * 19, h / 2 - 8, 6, 0, 7); c.fill(); }
+    });
+    map.colorSpace = THREE.SRGBColorSpace;
+    for (let i = 0; i < 4; i++) {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, fog: false, toneMapped: false }));
+      s.scale.set(0.25, 0.1875, 1); s.visible = false;
+      this.marks.push(s);
+    }
+    g.stage.scene.add(this.people.root, ...this.marks);
+    g.each.push((dt) => this.update(dt));
+    g.onEmote.push((id) => { if (id === 'wave') this.waved(); });
+  }
+
+  add(...l: Local[]) { this.list.push(...l); }
+
+  /** Lines heard from someone. 0 means not met yet. */
+  heard(l: Local) { return this.g.store.data.counts[`met:${l.id}`] ?? 0; }
+  get met() { return this.list.filter((l) => this.heard(l)).length; }
+
+  private around(l: Local) {
+    const h = l.hours;
+    return (!h || (h[0] < h[1] ? this.hour >= h[0] && this.hour < h[1] : this.hour >= h[0] || this.hour < h[1])) && (!l.when || l.when());
+  }
+
+  private update(dt: number) {
+    const { g, busy } = this, P = g.player, W = g.world;
+    if ((this.clock -= dt) <= 0) {
+      this.clock = 1;
+      this.hour = chicagoHour(g.stage.conditions.time);
+      for (const l of this.list) {
+        const on = Math.hypot(l.x - P.x, l.z - P.z) < NEAR && W.isReady(l.x, l.z, 4) && this.around(l), q = this.shown.get(l);
+        if (on && !q) {
+          const y = l.y ?? W.floor(l.x, l.z, 1e4).y;
+          this.shown.set(l, this.people.add({ x: l.x, y: W.floor(l.x, l.z, y + 0.6).y, z: l.z, yaw: l.yaw, mode: l.mode ?? 'stand', scale: l.scale ?? 1, folk: l.folk }));
+        } else if (!on && q && busy?.l !== l) { this.people.remove(q); this.shown.delete(l); }
+      }
+    }
+    if (busy && (busy.t -= dt) <= 0) this.busy = null;
+    const near: [number, Local, Person][] = [];
+    for (const [l, q] of this.shown) {
+      const d = Math.hypot(l.x - P.x, l.z - P.z), close = d < 4.5 && Math.abs(P.y - q.y) < 2.5, talking = this.busy?.l === l;
+      if (d < MARK && Math.abs(P.y - q.y) < 6) near.push([d, l, q]);
+      // Look at whoever comes close, then go back to what they were doing.
+      const to = close || talking ? Math.atan2(l.x - P.x, l.z - P.z) : l.yaw;
+      let t = (to - q.yaw) % (Math.PI * 2);
+      if (t > Math.PI) t -= Math.PI * 2; else if (t < -Math.PI) t += Math.PI * 2;
+      if (l.mode !== 'sit') q.yaw += t * (1 - Math.exp(-6 * dt));
+      if (!talking) q.mode = l.mode ?? 'stand';
+      if (close && d < TALK && g.garage.walking && !g.act && !talking) g.prompts.offer({ label: `Talk to ${l.name}, ${l.job}`, dist: d + 0.4, act: () => this.talk(l, q) });
+    }
+    near.sort((a, b) => a[0] - b[0]);
+    this.marks.forEach((s, i) => {
+      const n = near[i];
+      s.visible = !!n && !document.body.classList.contains('bare');
+      if (!n) return;
+      const [d, l, q] = n;
+      s.position.set(q.x, q.y + (l.mode === 'sit' ? 1.4 : 1.94) * q.scale, q.z);
+      (s.material as THREE.SpriteMaterial).opacity = Math.min(1, (MARK - d) / 4, 0.25 + d / 4) * (this.heard(l) ? 0.4 : 0.92);
+    });
+    this.people.update(g.stage.camera.position);
+  }
+
+  private talk(l: Local, q: Person) {
+    const { g } = this, n = this.heard(l), k = l.lines.length, i = n < k ? n : k > 1 ? 1 + ((n - 1) % (k - 1)) : 0, s = l.lines[i];
+    this.busy = { l, t: 3.5 };
+    q.mode = l.mode === 'sit' ? 'sit' : n ? 'stand' : 'wave';
+    g.hud.line(l.name, typeof s === 'function' ? s(g) : s, 5.5);
+    g.store.data.counts[`met:${l.id}`] = n + 1;
+    g.store.touch();
+    if (!n) g.progress.gain(MEET, `Met ${l.name}, ${l.job}`); else if (n < k) g.progress.gain(MORE, `Talked to ${l.name}`);
+    if (!n && this.met >= 10) g.quests.complete('talk');
+    l.then?.(g);
+  }
+
+  /** Someone near waves back. */
+  private waved() {
+    const { g } = this, P = g.player;
+    let best: [number, Local, Person] | null = null;
+    for (const [l, q] of this.shown) { const d = Math.hypot(l.x - P.x, l.z - P.z); if (d < 10 && (!best || d < best[0])) best = [d, l, q]; }
+    if (!best) return;
+    const [, l, q] = best, k = `hi:${l.id}`;
+    this.busy = { l, t: 2.4 };
+    q.mode = l.mode === 'sit' ? 'sit' : 'wave';
+    if (g.store.data.counts[k]) return;
+    g.store.data.counts[k] = 1;
+    g.store.touch();
+    g.progress.gain(WAVE, `${l.name} waved back`);
+  }
+}

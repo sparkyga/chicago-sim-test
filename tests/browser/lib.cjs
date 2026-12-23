@@ -1,19 +1,58 @@
-// Shared helpers for the browser tests. Needs a dev server on :5173 and Playwright.
+// Shared helpers for the browser tests. Needs a dev server (URL, default :5173) and Playwright.
 const { chromium } = require('playwright');
+const fs = require('fs');
+const { execFileSync } = require('child_process');
 
+/** Same light, weather and season in every run, whatever it is like in Chicago right now. */
+const FIXED = { time: 'noon', weather: 'clear', season: 'summer', auto: false };
+
+/** Several worktrees tested at once would fight over the processor. If .git/sim-slots exists,
+ *  only as many browsers run at a time as the file `max` in it says. */
+async function slot() {
+  let dir;
+  try { dir = require('path').resolve(__dirname, execFileSync('git', ['rev-parse', '--git-common-dir'], { cwd: __dirname, encoding: 'utf8' }).trim(), 'sim-slots'); } catch { return; }
+  if (!fs.existsSync(dir)) return;
+  const max = Number(fs.readFileSync(`${dir}/max`, 'utf8')) || 3;
+  for (;;) {
+    for (let i = 0; i < max; i++) {
+      const f = `${dir}/${i}`;
+      try { fs.writeFileSync(f, String(process.pid), { flag: 'wx' }); process.on('exit', () => { try { fs.unlinkSync(f); } catch { /* gone already */ } }); return; } catch { /* taken */ }
+      try { process.kill(Number(fs.readFileSync(f, 'utf8')), 0); } catch (e) { if (e.code === 'ESRCH') try { fs.unlinkSync(f); } catch { /* someone else was faster */ } }
+    }
+    await new Promise((r) => setTimeout(r, 300));
+  }
+}
+
+/** Open the page with fixed settings, no outside requests and the loop paused.
+ *  o: w, h, dsf, settings, save (parts of the save file), device (Playwright context options), live (allow outside requests), start (press Start). */
 exports.open = async (o = {}) => {
+  const url = process.env.URL || 'http://localhost:5173/';
+  await slot();
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const p = await b.newPage({ viewport: { width: o.w || 960, height: o.h || 540 }, deviceScaleFactor: o.dsf || 1 });
-  const errs = [];
+  const ctx = await b.newContext(o.device ?? { viewport: { width: o.w || 960, height: o.h || 540 }, deviceScaleFactor: o.dsf || 1 }), p = await ctx.newPage(), errs = [];
   const noise = /GPU stall due to ReadPixels|GL Driver Message/;
-  p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !noise.test(m.text())) errs.push(`${m.type()}: ${m.text().slice(0, 600)}`); });
+  p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !noise.test(m.text()) && !/ERR_FAILED/.test(m.text())) errs.push(`${m.type()}: ${m.text().slice(0, 600)}`); });
   p.on('pageerror', (e) => errs.push('pageerror: ' + (e.stack || e.message).slice(0, 800)));
-  p.on('requestfailed', (r) => errs.push(`requestfailed: ${r.url()} ${(r.failure() || {}).errorText}`));
-  await p.goto((process.env.URL || 'http://localhost:5173/') + (o.q || ''));
-  await p.waitForFunction(() => document.querySelector('.go')?.textContent === 'Could not load' || (window.sim && !document.querySelector('.go').disabled), null, { timeout: 30000 });
+  p.on('requestfailed', (r) => { if (r.url().startsWith(url)) errs.push(`requestfailed: ${r.url()} ${(r.failure() || {}).errorText}`); });
+  if (!o.live) await ctx.route((u) => !['localhost', '127.0.0.1'].includes(u.hostname) && u.protocol.startsWith('http'), (r) => r.abort());
+  await p.addInitScript(([s, save]) => {
+    if (sessionStorage.getItem('seeded')) return; // reloads keep what the test did
+    sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('chicago-sim.settings', JSON.stringify(s));
+    if (save) localStorage.setItem('chicago-sim.save', JSON.stringify({ v: 1, ...save }));
+  }, [{ ...FIXED, ...(o.settings || {}) }, o.save ?? null]);
+  await p.goto(url + (o.q || ''));
+  await p.waitForFunction(() => document.querySelector('.go')?.textContent === 'Could not load' || (window.sim && !document.querySelector('.go').disabled), null, { timeout: 45000 });
   if (!(await p.evaluate(() => !!window.sim))) { console.log('FAIL page did not load:', await p.evaluate(() => document.querySelector('.card p').textContent)); await b.close(); process.exit(1); }
-  await p.evaluate(() => { sim.paused = true; });
-  return { b, p, errs };
+  await p.evaluate((start) => {
+    sim.paused = true;
+    // Handy in tests: hold keys for some seconds, tap a key, read and clear the messages.
+    window.hold = (keys, s) => { for (const k of keys) sim.input.set(k, true); sim.advance(s); for (const k of keys) sim.input.set(k, false); };
+    window.tap = (k) => { sim.input.set(k, true); sim.advance(1 / 60); sim.input.set(k, false); sim.advance(1 / 60); };
+    window.said = () => { const n = [...document.querySelectorAll('.notes .note')].map((e) => e.textContent).join(' | '); document.querySelector('.notes').replaceChildren(); return n; };
+    if (start) { sim.play(); sim.game.tutorial.stop(false); sim.store.data.tutorial = true; }
+  }, o.start !== false);
+  return { b, p, errs, ctx };
 };
 
 exports.suite = (name) => {
