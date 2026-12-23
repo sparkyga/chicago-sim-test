@@ -5,7 +5,7 @@ import { BOARD, OX, OZ } from '../plan';
 import { Batting } from './batting';
 import { Scores } from './board';
 import { Crowd, MOST } from './crowd';
-import { Counter, locals } from './folks';
+import { Counter, goods, locals } from './folks';
 import { ladder, loft } from './loft';
 import { Seats } from './seat';
 import { Team } from './team';
@@ -23,6 +23,7 @@ export function ballgame(g: Game) {
   people.root.visible = false; people.root.name = 'ballgame'; people.root.userData = { batting, team, crowd, scores, counter, seats, lunch }; // for the tests
   g.stage.scene.add(people.root);
   g.sites.add({ id: 'wrigley:loft', x: BOARD.x, z: BOARD.z, r: 75, build: loft });
+  g.sites.add({ id: 'wrigley:goods', x: counter.at.x, z: counter.at.z, r: 32, build: () => goods(counter.at) });
   locals(g);
   let here = false;
   g.each.push((dt) => {

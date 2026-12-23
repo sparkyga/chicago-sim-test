@@ -1,5 +1,8 @@
 import { audio } from '../../../core/audio';
+import { M } from '../../../game/art';
+import { Builder } from '../../../game/builder';
 import type { Game } from '../../../game/game';
+import type { Built } from '../../../game/sites';
 import { WEAR, type People, type Person } from '../../../render/people';
 import { counters } from '../concourse';
 import { concourseY } from '../ground';
@@ -70,4 +73,20 @@ export class Counter {
     if (!S.counts['ballpark:fed']) { S.counts['ballpark:fed'] = 1; g.progress.gain(10, 'Ballpark lunch'); }
     this.give(i);
   }
+}
+
+/** What lies on that counter: sausages on a roller in front of the seller, and paper bags of peanuts. */
+export function goods({ x, y, z, yaw }: Counter['at']): Built {
+  const B = new Builder(x, y, z, yaw - Math.PI / 2), D = B.draw, top = 1.105, steel = 0xb4babb; // +x is over the counter, +z to the right of whoever orders
+  // The red box in the middle is the till: it gets a display.
+  D.box(0.73, top + 0.39, 0, 0.03, 0.07, 0.03, 0x2b2f2d); D.box(0.73, top + 0.47, 0, 0.05, 0.11, 0.24, 0x2b2f2d); D.box(0.703, top + 0.47, 0, 0.006, 0.055, 0.17, 0xa9d8a0, M.LIT);
+  D.box(0.95, top + 0.03, 0.72, 0.36, 0.06, 0.56, steel, M.GLOSS, 'b');
+  for (let i = 0; i < 7; i++) D.cylZ(0.82 + i * 0.043, top + 0.068, 0.72, 0.012, 0.5, 8, 0x8b9293, M.GLOSS);
+  for (let i = 0; i < 6; i++) for (const o of [-0.12, 0.12]) if (i !== 1 || o > 0) D.tube([[0.8415 + i * 0.043, top + 0.09, 0.72 + o - 0.085], [0.8415 + i * 0.043, top + 0.092, 0.72 + o - 0.07], [0.8415 + i * 0.043, top + 0.092, 0.72 + o + 0.07], [0.8415 + i * 0.043, top + 0.09, 0.72 + o + 0.085]], [0.006, 0.0155, 0.0155, 0.006], 8, i % 2 ? 0xa23c1f : 0xb0492a, M.GLOSS);
+  for (let i = 0; i < 7; i++) {
+    const u = 0.86 + (i % 2) * 0.13, w = -0.42 - Math.floor(i / 2) * 0.125 - (i % 2) * 0.03, h = 0.15 + 0.012 * ((i * 5) % 3);
+    D.box(u, top + h / 2, w, 0.075, h, 0.095, 0xf3ecdc, 0, 'b'); for (const o of [-0.026, 0.026]) D.box(u, top + h / 2, w + o, 0.077, h, 0.016, 0xb8332b, 0, 'tb');
+    for (let q = 0; q < 4; q++) D.ball(u + ((q % 2) - 0.5) * 0.034, top + h + 0.004, w + (Math.floor(q / 2) - 0.5) * 0.042, 0.021, 0.013, 0.015, 6, 0xc79a5e);
+  }
+  return B.built();
 }

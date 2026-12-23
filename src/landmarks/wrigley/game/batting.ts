@@ -29,7 +29,7 @@ const clamp = (v: number, a = 0, b = 1) => min(b, max(a, v)), soft = (a: number,
 /** Where the batter stands: metres toward the pitcher and to the left of the plate. */
 const BOX = { f: 0.42, r: -0.97 };
 /** Colours of the three pitches, for the trail and the ring. The ring turns gold when it is time to swing, as it does on the tennis courts. */
-const TINT: Record<Kind, [number, number, number]> = { fastball: [0.97, 0.96, 0.92], changeup: [0.55, 0.83, 1], curveball: [1, 0.62, 0.74] }, GOLD = [1, 0.7, 0.16];
+const TINT: Record<Kind, [number, number, number]> = { fastball: [0.97, 0.96, 0.92], changeup: [0.55, 0.83, 1], curveball: [1, 0.62, 0.74] }, GOLD = [1, 0.58, 0.07];
 const SWINGS: Key = key('Space', 'Space', 'Swing'), AGAIN: Key = key('Space', 'Space', 'Another round'), LEAVE: Key = key('KeyE', 'E', 'Leave'), VIEW: Key = key('KeyV', 'V', 'View'), AIMS: Key = key('KeyW', 'W S', 'Aim');
 const thousand = (n: number) => Math.round(n).toLocaleString('en-US');
 
@@ -57,7 +57,7 @@ export class Batting {
   /** Kinds of pitches that have been named in this visit. */
   private named = new Set<Kind>(['fastball']);
   private first = false; private foot: 'first' | 'third' = 'first';
-  private broken = false; private pressed = { t: -1e9 };
+  private broken = false; private pressed = { t: -1e9 }; private tapped = false;
 
   private bat = batShape(); private white = ballShape(); private trail = new Trail(); private signs = new Signs(); private words: Words;
   private group = new THREE.Group();
@@ -77,6 +77,8 @@ export class Batting {
     const note = () => { this.pressed.t = performance.now(); };
     addEventListener('keydown', (e) => { if (!e.repeat && (e.code === 'Space' || e.code === 'Enter')) note(); }, true);
     addEventListener('pointerdown', note, true);
+    // On a phone a tap on the picture swings as well as the button does: the ring is what one looks at. The left side belongs to the stick.
+    g.stage.renderer.domElement.addEventListener('pointerdown', (e) => { if (this.on && e.pointerType === 'touch' && e.clientX > innerWidth * 0.46) this.tapped = true; });
     // A long one in a round that is still going must not be lost with the page.
     addEventListener('pagehide', () => { const { best } = g.store.data; if (this.on && this.score.longest > (best.homer ?? 0)) { best.homer = this.score.longest; g.store.touch(); g.store.flush(); } });
     g.each.push((dt) => {
@@ -100,7 +102,7 @@ export class Batting {
     // No jetpack on the back, and no bicycle between the pitcher and the plate.
     if (v && (g.garage.riding || hypot(v.x - mx, v.z - mz) < 17)) g.garage.forget();
     this.act.why = g.hud.how('Finish the round first, or leave it with E', 'Finish the round first, or tap Leave');
-    this.on = true; this.broken = false; this.first = false; this.foot = g.store.data.camera.foot;
+    this.on = true; this.broken = this.tapped = false; this.first = false; this.foot = g.store.data.camera.foot;
     this.since = 0; this.said = this.told = false; this.clock = 0;
     this.aim = { up: LOFT.start, side: 0 }; this.moved = 0;
     this.from = stand();
@@ -127,7 +129,7 @@ export class Batting {
   private next(fresh = false) {
     this.phase = 'ready'; this.t = 0; this.wait = fresh ? 0.9 : 0.55 + this.pause; this.pause = 0;
     this.due = -1; this.hit = null; this.held = false;
-    if (this.fore && !fresh) this.cut = hypot(this.eye.x - HOME.x, this.eye.z - HOME.z) > 16;
+    if (this.fore && !fresh && hypot(this.eye.x - HOME.x, this.eye.z - HOME.z) > 16) { this.cut = true; this.words.clear(1); }
     this.ball = null; this.fore = null; this.trail.clear();
     this.team.home();
   }
@@ -164,7 +166,8 @@ export class Batting {
     if (this.slow > 0) { this.slow -= raw; dt = raw * 0.12; }
     this.t += dt;
     this.aiming(raw);
-    const go = I.hit('Space') || I.hit('Mouse0') || I.hit('Enter');
+    const go = I.hit('Space') || I.hit('Mouse0') || I.hit('Enter') || (this.tapped && this.phase !== 'flight' && this.phase !== 'over');
+    this.tapped = false;
     if (go) { I.eat('Space'); I.eat('Mouse0'); I.eat('Enter'); }
     if (this.swing >= 0 && !(this.due > 0 && this.phase === 'pitch') && (this.swing += dt) > WHOLE && this.phase !== 'flight') this.swing = -1;
     if (this.phase === 'ready') {
@@ -182,10 +185,10 @@ export class Batting {
   }
   /** The ball has left the hand. A kind that is new gets its name, once. */
   private thrown() {
-    const p = this.pitches[this.score.marks.length], [x, z] = fromHome(18.3, 0);
+    const p = this.pitches[this.score.marks.length], [x, z] = fromHome(18.3, 1.9); // beside the pitcher, clear of the ball
     this.meets = p.y;
     if (this.named.has(p.kind)) return;
-    this.named.add(p.kind); this.words.say(2, NAMES[p.kind], x, fieldY(x, z) + 2.6, z, 1.4);
+    this.named.add(p.kind); this.words.say(2, NAMES[p.kind], x, fieldY(x, z) + 1.35, z, 1.4);
   }
   private note() {
     const s = this.score, n = s.marks.length, hits = `${s.hits} ${s.hits === 1 ? 'hit' : 'hits'}`, over = this.phase === 'over';
@@ -247,14 +250,14 @@ export class Batting {
       this.swing = SWING * clamp((this.t - this.began) / max(0.02, this.due - this.began));
       if (this.t >= this.due) { this.meet(p); return; }
     }
-    if (this.due === -2 && this.t > p.time) { this.due = -3; this.words.say(0, verdict(this.late), ...this.plate(1.5), 1.2); }
+    if (this.due === -2 && this.t > p.time) { this.due = -3; this.tellSwing(1.2); }
     if (this.t < p.time + 0.55) return;
     // It has gone by.
     audio.hiss(260, 0.8, 0.10, 0.09); // the pad behind the plate
     this.count(this.due === -3 ? 'miss' : 'take');
   }
-  /** Where a word about a swing stands: over the plate, or in the middle of the screen for whoever looks through the eyes of the batter. */
-  private plate(up: number): [number, number, number] { if (this.first) return [NaN, 0.42, 0]; const [x, z] = fromHome(MEET, 0.35); return [x, fieldY(x, z) + up, z]; }
+  /** A word about a swing stands in the middle of the screen, over the plate, and stays there while the camera goes after the ball. */
+  private tellSwing(seconds: number) { this.words.say(0, verdict(this.late), NaN, this.first ? 0.42 : !this.g.hud.touch ? 0.45 : innerWidth < innerHeight ? 0.38 : 0.43, 0, seconds); }
 
   /** Bat on ball. */
   private meet(p: Pitch) {
@@ -270,8 +273,9 @@ export class Batting {
     // A clean hit cracks, a bad one only clacks.
     const solid = clamp((h.v / MPH - 50) / 45);
     audio.play('crack', 0.45 + 0.55 * solid); if (sweet) { audio.tone(150, 0.30, 0.16, 'sine', 0, 0.001, 70); audio.hiss(3200, 0.9, 0.25, 0.05, 0, 0.001); }
+    if (g.hud.touch) navigator.vibrate?.(sweet ? 35 : 12);
     g.fx.burst(b.x, b.y, b.z, sweet ? 9 : 4, 2.2, { size: 0.03, life: 0.35, color: 0xf3ead6, alpha: 0.8, fall: 5 });
-    this.words.say(0, verdict(this.late), ...this.plate(1.7), 0.95);
+    this.tellSwing(0.95);
     this.team.chase(this.fore);
     if (this.fore.homer || (this.fore.long && this.fore.far > 100)) audio.play('cheer', 0.12 * min(1, this.crowd.fans.length / 15)); // they see it coming
   }
@@ -416,10 +420,11 @@ export class Batting {
         trail.color.setRGB(r, q, b); trail.add(x, y, z, 0.25);
         S.put(SHADE, x, g0 + 0.03, z, 0.16, 0.5);
       }
-      // The ring closes on a small one, where bat and ball meet, just when it is time to swing. Through the eyes of the batter it closes on the ball.
+      // The ring closes on a small one, where bat and ball meet, just when it is time to swing, and springs back a little when the moment has gone.
+      // Through the eyes of the batter it closes on the ball.
       if (this.due === -1 && left > -0.08) {
         const k = max(0, left) / (p.time - SWING), a = soft(0, 0.16, this.t) * (left < 0 ? 1 + left / 0.08 : 1), now = soft(0.05, 0.01, left), R = r + (GOLD[0] - r) * now, Q = q + (GOLD[1] - q) * now, B = b + (GOLD[2] - b) * now;
-        if (this.first) S.put(RING, x, y, z, 0.07 + 0.9 * k, a, R, Q, B); else { const [X, Z] = fromHome(MEET, p.r), Y = fieldY(X, Z) + p.y; S.put(MEETS, X, Y, Z, 0.1, 0.5 * a); S.put(RING, X, Y, Z, 0.1 + 0.62 * k, a, R, Q, B); }
+        if (this.first) S.put(RING, x, y, z, 0.07 + 0.9 * k, a, R, Q, B); else { const [X, Z] = fromHome(MEET, p.r), Y = fieldY(X, Z) + p.y; S.put(MEETS, X, Y, Z, 0.1, 0.5 * a); S.put(RING, X, Y, Z, 0.1 + 0.62 * k + 0.6 * max(0, -left), a, R, Q, B); }
       }
     } else if (this.phase === 'flight' && this.ball) {
       const b = this.ball, f = this.fore!;

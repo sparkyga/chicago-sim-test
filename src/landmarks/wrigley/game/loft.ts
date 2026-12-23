@@ -20,7 +20,7 @@ const LADDER = { e: 3.7, p: -0.8, stand: -1.16 };
 const builder = () => new Builder(BOARD.x, 0, BOARD.z, Math.atan2(BOARD.nx, BOARD.nz));
 const spot = (e: number, p: number) => { const [x, , z] = builder().world(e, 0, p); return { x, z }; };
 /** Where the scorekeeper sits, and which way he looks. */
-export const KEEPER = { ...spot(5.95, -0.78), y: FLOOR, yaw: Math.atan2(-BOARD.nx, -BOARD.nz) };
+export const KEEPER = { ...spot(6.25, -0.78), y: FLOOR, yaw: Math.atan2(-BOARD.nx, -BOARD.nz) };
 const FOOT = spot(LADDER.e, LADDER.stand), HEAD = spot(LADDER.e + 1.05, -1.25), DOWN = spot(LADDER.e, -2.15);
 /** Yaw of someone on the ladder. */
 const YAW = Math.atan2(-BOARD.nx, -BOARD.nz);
