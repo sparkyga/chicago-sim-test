@@ -1,7 +1,7 @@
 import { M } from '../../game/art';
 import { Bay } from './bay';
 import { lowRoofY } from './roof';
-import { Kit, PAINT, Signs, UP, frames, shade } from './kit';
+import { Kit, PAINT, Signs, TUCK, UP, frames, shade } from './kit';
 import { BACKSTAIRS, CONCOURSE_Y, FRAMES, GALLERY_Y, RAMPS, S_SHOPS, S_WALL, UPSTAIRS, WALKS, street, tier, type P2 } from './plan';
 import { bayWidth, rowY } from './seats';
 
@@ -117,13 +117,13 @@ export function gallery(signs: Signs): Kit {
   for (const [a, b] of rails) K.railK(a, b, G0 + 0.14, y);
   for (const k of UPSTAIRS) {
     const s0 = 19.4, s1 = up.s1, h = (s: number) => up.y + ((s - s1) / (s0 - s1)) * (y - up.y), w = 1.25;
-    K.freeFlight(K.p(k, s0, y), K.p(k, s1, up.y), w * 2 - 0.05, shade(PAINT.concrete, 0.72), M.CONCRETE, PAINT.steel, shade(PAINT.cream, 0.45));
+    K.freeFlight(K.p(k, s0, y), K.p(k, s1 - TUCK, up.y - 0.006), w * 2 - 0.05, shade(PAINT.concrete, 0.72), M.CONCRETE, PAINT.steel, shade(PAINT.cream, 0.45));
     for (const o of [-1, 1]) K.handrail(Array.from({ length: 8 }, (_, i) => { const s = s0 - ((s0 - 6.4) * i) / 7; return K.p(k + (o * (w - 0.05)) / bayWidth(k, s), s, h(s)); }));
     for (const [r, d] of [[signs.text('UPPER DECK', 5, '#f4efe0', '#234a39', 64), 1]] as const) { const q = K.p(k, s0 + 0.3, y + 2.95), n = dir(K, k); signs.put(r, [q[0] + n[0] * 0.05 * d, q[1], q[2] + n[1] * 0.05 * d], [n[1], 0, -n[0]], UP, 2.4, 0.48); for (const o of [-1, 1]) K.bar(K.p(k + (o * 1.28) / bayWidth(k, s0), s0 + 0.3, y), K.p(k + (o * 1.28) / bayWidth(k, s0), s0 + 0.3, y + 3.25), 0.09, PAINT.steel); K.bar(K.p(k - 1.28 / bayWidth(k, s0), s0 + 0.3, y + 3.25), K.p(k + 1.28 / bayWidth(k, s0), s0 + 0.3, y + 3.25), 0.09, PAINT.steel); for (const o of [-1, 1]) { const p = K.p(k + (o * 1.28) / bayWidth(k, s0), s0 + 0.3, y); K.post(p[0], p[2], 0.06, y - 0.3, y + 3.25); } }
   }
   for (const k of BACKSTAIRS) {
     const s0 = 17.97, s1 = BACK_END, y0 = rowY(C, C.rows - 1, k), e = 0.75;
-    K.flight(K.p(k, s0, y0), K.p(k, s1, y), e * 2, shade(PAINT.concrete, 0.7), M.CONCRETE);
+    K.flight(K.p(k, s0, y0), K.p(k, s1 + TUCK, y - 0.006), e * 2, shade(PAINT.concrete, 0.7), M.CONCRETE);
     for (const o of [-1, 1]) { K.handrail([K.p(k + (o * 0.82) / bayWidth(k, G0), G0 + 0.14, y), K.p(k + (o * 0.82) / bayWidth(k, s1), s1, y)]); const a = k + (o * 0.752) / bayWidth(k, 20); K.end(a, 18.264, s1, y0 - 0.2, y, shade(PAINT.cream, 0.5), M.CONCRETE, o < 0); } // from the back of the wall behind the last row
   }
   for (const r of RAMPS) ramp(K, r.a, r.b);
@@ -141,7 +141,7 @@ function ramp(K: Kit, a: number, b: number) {
   const at = (f: number) => a + D * f, lo = (p: number, q: number): P2 => (at(p) < at(q) ? [at(p), at(q)] : [at(q), at(p)]), th = 0.28;
   const slab = (f0: number, f1: number, [s0, s1]: P2, y0: number, y1: number, top = true) => { const [k0, k1] = lo(f0, f1), y = (k: number) => y0 + ((y1 - y0) * (Math.abs(k - a) - f0)) / (f1 - f0); if (top) K.sheet(k0, k1, s0, s1, (k) => y(k) + 0.006, c, M.CONCRETE); K.walk(k0, k1, s0, s1, y, th).sheet(k0, k1, s0, s1, (k) => y(k) - th, under, M.CONCRETE, true).face(k0, k1, s1, (k) => y(k) - th, y, wall, M.CONCRETE, true).face(k0, k1, s0, (k) => y(k) - th, y, wall, M.CONCRETE); return y; };
   const Y = [0, 1, 2, 3, 4].map((i) => CONCOURSE_Y + rise * i), last = n - 1;
-  { const [p, q] = lo(0, n); K.sheet(p, q, 18.6, G1, CONCOURSE_Y + 0.004, c, M.CONCRETE); }
+  { const [p, q] = lo(0, n); K.sheet(p, q, 18.55, G1, CONCOURSE_Y + 0.002, c, M.CONCRETE); }
   // At the foot the floor lies deeper than the street outside, so the street wall goes on down behind the near landing.
   { const [p, q] = lo(0, 1), y1 = Math.min(street(p), street(q)) - 0.58, annex = p >= 10 && q <= 16; K.face(p, q, G1 + 0.012, CONCOURSE_Y - 0.1, annex ? Y[2] - th + 0.01 : y1, wall, M.CONCRETE).mass(p, q, G1 + 0.02, S_WALL, CONCOURSE_Y - 1, y1 + 0.4); } // no window behind the Gallagher Way annex
   // Landings: far, near, far again. The near one at the bottom is the concourse floor, at the top the gallery.
