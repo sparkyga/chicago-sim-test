@@ -10,7 +10,7 @@ export const THROUGH = 0, TURN_L = 1, TURN_R = 2, BIKE = 3;
 export const WALK = 0, CROSS = 1, CROSS_NS = 2, CROSS_EW = 3;
 
 /** A line to drive along. For tracks `r` is the distance along the middle of the street and `d` how far right of it. */
-export interface Path { n: number; x: Float32Array; z: Float32Array; s: Float32Array; r: Float32Array; d: Float32Array; /** Fastest speed that is comfortable at each point. */ cap: Float32Array; len: number }
+export interface Path { n: number; x: Float32Array; z: Float32Array; s: Float32Array; r: Float32Array; d: Float32Array; /** Fastest speed that is comfortable at each point, and anywhere. */ cap: Float32Array; top: number; len: number }
 
 const enum Lat { Accel = 2.3 }
 
@@ -40,24 +40,33 @@ class Pen {
       i = f;
     }
   }
-  /** The few kinks that are left: points every metre, evened out around each kink until a car can follow. */
+  /** The few kinks that are left: a wide curve from some metres before each of them to some metres after it. */
   private ease(q: number[]) {
-    const sharp = (p: number[], i: number) => { const ax = p[i] - p[i - 4], az = p[i + 1] - p[i - 3], bx = p[i + 4] - p[i], bz = p[i + 5] - p[i + 1], l = (Math.hypot(ax, az) + Math.hypot(bx, bz)) / 2; return Math.abs(Math.atan2(ax * bz - az * bx, ax * bx + az * bz)) / Math.max(0.5, l); };
-    let kink = false;
-    for (let i = 4; i < q.length - 4 && !kink; i += 4) kink = sharp(q, i) > 0.3;
-    if (!kink) return q;
-    const p: number[] = q.slice(0, 4);
-    for (let i = 4; i < q.length; i += 4) {
-      const n = Math.max(1, Math.round(Math.hypot(q[i] - q[i - 4], q[i + 1] - q[i - 3])));
-      for (let k = 1; k <= n; k++) for (let c = 0; c < 4; c++) p.push(q[i - 4 + c] + ((q[i + c] - q[i - 4 + c]) * k) / n);
-    }
-    const n = p.length / 4, soft = new Uint8Array(n);
-    for (let pass = 0; pass < 80; pass++) {
-      let left = false;
-      for (let i = 1; i < n - 1; i++) if (sharp(p, i * 4) > 0.22) { left = true; for (let k = Math.max(1, i - 5); k <= Math.min(n - 2, i + 5); k++) soft[k] = 1; }
-      if (!left) break;
-      const o = p.slice();
-      for (let i = 1; i < n - 1; i++) if (soft[i]) for (let c = 0; c < 4; c++) p[i * 4 + c] = (o[i * 4 - 4 + c] + 2 * o[i * 4 + c] + o[i * 4 + 4 + c]) / 4;
+    const bent = (p: number[], i: number) => { const ax = p[i] - p[i - 4], az = p[i + 1] - p[i - 3], bx = p[i + 4] - p[i], bz = p[i + 5] - p[i + 1], l = (Math.hypot(ax, az) + Math.hypot(bx, bz)) / 2; return Math.abs(Math.atan2(ax * bz - az * bx, ax * bx + az * bz)) / Math.max(0.5, l) > 0.3; };
+    let p = q;
+    for (let turn = 0, from = 4; turn < 12; turn++) {
+      let i = from;
+      while (i < p.length - 4 && !bent(p, i)) i += 4;
+      if (i >= p.length - 4) return p;
+      if (p === q) { // points every metre
+        p = q.slice(0, 4);
+        for (let k = 4; k < q.length; k += 4) {
+          const n = Math.max(1, Math.round(Math.hypot(q[k] - q[k - 4], q[k + 1] - q[k - 3])));
+          for (let e = 1; e <= n; e++) for (let c = 0; c < 4; c++) p.push(q[k - 4 + c] + ((q[k + c] - q[k - 4 + c]) * e) / n);
+        }
+        continue;
+      }
+      let j = i;
+      for (let k = i; k < Math.min(p.length - 4, i + 32); k += 4) if (bent(p, k)) j = k;
+      const a = Math.max(4, i - 32), b = Math.min(p.length - 8, j + 32), ux = p[a] - p[a - 4], uz = p[a + 1] - p[a - 3], vx = p[b + 4] - p[b], vz = p[b + 5] - p[b + 1], wx = p[b] - p[a], wz = p[b + 1] - p[a + 1], den = ux * vz - uz * vx, t = (wx * vz - wz * vx) / (den || 1e-9), r = (wx * uz - wz * ux) / (den || 1e-9), n = (b - a) / 4;
+      from = b;
+      if (t < 1 || r > -1 || n < 2) continue; // the two ends do not meet in a corner
+      const mx = p[a] + ux * t, mz = p[a + 1] + uz * t, curve: number[] = [];
+      for (let k = 0; k <= n; k++) {
+        const e = k / n, f = (1 - e) * (1 - e), g = 2 * e * (1 - e), h = e * e;
+        curve.push(f * p[a] + g * mx + h * p[b], f * p[a + 1] + g * mz + h * p[b + 1], p[a + 2] + (p[b + 2] - p[a + 2]) * e, p[a + 3] + (p[b + 3] - p[a + 3]) * e);
+      }
+      p.splice(a, b - a + 4, ...curve);
     }
     return p;
   }
@@ -81,20 +90,21 @@ class Pen {
       q.push(p[a], p[a + 1], p[a + 2], p[a + 3]);
     }
     if (round) q = this.ease(q);
-    const n = q.length / 4, P: Path = { n, x: new Float32Array(n), z: new Float32Array(n), s: new Float32Array(n), r: new Float32Array(n), d: new Float32Array(n), cap: new Float32Array(n), len: 0 };
+    const n = q.length / 4, P: Path = { n, x: new Float32Array(n), z: new Float32Array(n), s: new Float32Array(n), r: new Float32Array(n), d: new Float32Array(n), cap: new Float32Array(n), top: limit, len: 0 };
     for (let i = 0; i < n; i++) {
       P.x[i] = q[i * 4]; P.z[i] = q[i * 4 + 1]; P.r[i] = q[i * 4 + 2]; P.d[i] = q[i * 4 + 3];
       if (i) P.s[i] = P.s[i - 1] + Math.hypot(P.x[i] - P.x[i - 1], P.z[i] - P.z[i - 1]);
     }
     P.len = P.s[n - 1] ?? 0;
-    // Comfortable speed in bends, then slow down in time for each of them.
+    // Comfortable speed in bends, judged over some metres so that a crooked vertex is no bend, then slow down in time for each of them.
+    const A: [number, number] = [0, 0], B: [number, number] = [0, 0];
     for (let i = 0; i < n; i++) {
-      let v = limit;
-      if (i && i < n - 1) {
-        const ax = P.x[i] - P.x[i - 1], az = P.z[i] - P.z[i - 1], bx = P.x[i + 1] - P.x[i], bz = P.z[i + 1] - P.z[i], turn = Math.abs(Math.atan2(ax * bz - az * bx, ax * bx + az * bz));
-        if (turn > 0.004) v = Math.min(v, Math.max(2.4, Math.sqrt((Lat.Accel * (Math.hypot(ax, az) + Math.hypot(bx, bz))) / 2 / turn)));
-      }
-      P.cap[i] = v;
+      const w = Math.min(limit > 16 ? 9 : 4, P.s[i], P.len - P.s[i]);
+      P.cap[i] = limit;
+      if (w < 1.2) continue;
+      at(P, P.s[i] - w, A); at(P, P.s[i] + w, B);
+      const ax = P.x[i] - A[0], az = P.z[i] - A[1], bx = B[0] - P.x[i], bz = B[1] - P.z[i], turn = Math.abs(Math.atan2(ax * bz - az * bx, ax * bx + az * bz));
+      if (turn > 0.01) P.cap[i] = Math.min(limit, Math.max(2.4, Math.sqrt((Lat.Accel * (limit > 16 ? 1.4 : 1) * w) / turn)));
     }
     for (let i = n - 2; i >= 0; i--) P.cap[i] = Math.min(P.cap[i], Math.sqrt(P.cap[i + 1] ** 2 + 2 * 1.7 * (P.s[i + 1] - P.s[i])));
     return P;
@@ -165,7 +175,7 @@ export class Net {
   constructor(a: Record<string, Arr>, m: Record<string, number>) {
     const L = (this.links = m.links), T = (this.tracks = m.tracks);
     this.kind = a.lk as Uint8Array;
-    this.limit = Float32Array.from(a.lm, (v) => v * 0.44704);
+    this.limit = Float32Array.from(a.lm, (v, i) => v * 0.44704 * (a.lk[i] === FAST ? 1.08 : 1));
     this.from = a.la as Uint16Array; this.to = a.lb as Uint16Array;
     this.lv = offsets(a.lv);
     const n = this.lv[L];
@@ -280,7 +290,14 @@ export class Net {
     at.sort((p, q) => p - q);
     const pen = new Pen(), put = (s: number) => { this.spot(t, s, tmpA); const o = this.offset(t, back ? len - s : s); pen.add(tmpA[0], tmpA[1], back ? len - s : s, o); };
     if (back) for (let i = at.length - 1; i >= 0; i--) put(at[i]); else for (const s of at) put(s);
-    return (this.pathOf[t] = pen.done(this.limit[l] * 1.12));
+    return (this.pathOf[t] = pen.done(Math.max(this.limit[l], this.joins(t)) * 1.12));
+  }
+
+  /** Speed limit of the fast road that a ramp leads to, or 0. */
+  joins(t: number) {
+    if (this.kind[this.way[t] >> 1] !== RAMP) return 0;
+    for (let m = this.m0[t]; m < this.m0[t + 1]; m++) { const o = this.way[this.out[m]] >> 1; if (this.kind[o] === FAST) return this.limit[o]; }
+    return 0;
   }
 
   /** Point of a track at distance s from the first end of its link, before corners are rounded. */
@@ -356,6 +373,8 @@ export function piece(P: Path, s: number, i = 0) {
   while (i > 0 && S[i] > s) i--;
   return i;
 }
+/** Fastest speed at distance s that still lets a car slow down for what comes; i is the piece of the path there. */
+export const pace = (P: Path, s: number, i: number) => Math.min(P.top, Math.sqrt(P.cap[i + 1] ** 2 + 3.4 * Math.max(0, P.s[i + 1] - s)));
 /** Point at a distance along a path. */
 export function at(P: Path, s: number, out: [number, number]): [number, number] {
   const i = piece(P, s), f = Math.max(0, Math.min(1, (s - P.s[i]) / (P.s[i + 1] - P.s[i] || 1)));

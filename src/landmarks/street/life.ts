@@ -24,20 +24,24 @@ export class StreetLife {
   /** Lanes near the player with their share of the traffic, as running totals. Bicycles and fast roads are counted apart. */
   private lanes: { track: Int32Array; sum: Float64Array; n: number }[] = [0, 1, 2].map(() => ({ track: new Int32Array(0), sum: new Float64Array(0), n: 0 }));
   private size = [0, 0, 0];
+  /** Lanes of fast roads that come in at the edge of the map. */
+  private gates: number[] = [];
   private want = [0, 0, 0];
   private at: [number, number] = [1e9, 1e9];
   private last: [number, number] = [1e9, 1e9];
   private sinceLook = 0;
   private level = -1;
   private hour = 12; private cold = false;
-  private boxes = new Map<Car, Prism>(); private solid = new Set<Prism>();
+  private boxes = new Map<Car, Prism>(); private solid = new Set<Prism>(); private bodies = new Set<Prism>();
   private quiet = 0;
   private rumble = 0;
   private passed = new WeakMap<Car, number>();
   private pool: Obstacle[] = [];
   /** Sidewalks near the player with running totals of how busy they are, and how many people should be about. */
   private paths = { walk: [] as number[], sum: [] as number[], total: 0 };
-  private crowd = 0; private mood = 1; private moodT = 0;
+  private crowd = 0; private mood = 1; private luck = 0.5; private moodT = 0;
+  /** People there should be on foot right now. */
+  private get few() { return Math.floor(this.crowd * this.mood + this.luck); }
   private you: You = { x: 0, y: 0, z: 0, r: 0.34 };
   /** Milliseconds spent in the last update. */
   ms = 0;
@@ -70,11 +74,13 @@ export class StreetLife {
     this.last = [P.x, P.z];
     this.level = life;
     T.time = U.uTime.value;
+    g.stage.camera.updateMatrixWorld();
     if ((this.sinceLook += dt) > 1 || changed || Math.hypot(P.x - this.at[0], P.z - this.at[1]) > 30) this.look();
     if (changed) { if (jump) { T.clear(); F.clear(); this.boxes.clear(); } this.trim(true); this.fill(); }
     const v = g.garage.riding ? g.garage.def! : null, you = this.you;
     you.x = P.x; you.y = P.y; you.z = P.z; you.r = v && v.kind !== 'pack' ? v.r + 0.3 : 0.34;
     if (dt > 0) {
+      this.soften(this.bodies); // nobody bumps into himself
       this.gather();
       const n = Math.max(1, Math.ceil(dt / 0.05));
       for (let i = 0; i < n; i++) { T.step(dt / n); F.update(dt / n, you, T); }
@@ -84,7 +90,7 @@ export class StreetLife {
     this.solids();
     F.draw(g.stage.camera.position, you);
     const R = this.reach + EDGE, x = P.x, z = P.z;
-    fleet.draw(T.cars, g.stage.camera, (c) => Math.min(1, (R - Math.hypot(c.x - x, c.z - z)) / 34));
+    fleet.draw(T.cars, g.stage.camera, (c) => Math.max(0.01, Math.min(T.whole(c), (R - Math.hypot(c.x - x, c.z - z)) / 34)));
     this.ms = performance.now() - t0;
   }
 
@@ -101,6 +107,7 @@ export class StreetLife {
     const L = this.lanes, big = this.near.length * 8 + 8;
     for (const l of L) { if (l.track.length < big) { l.track = new Int32Array(big * 2); l.sum = new Float64Array(big * 2); } l.n = 0; }
     this.size = [0, 0, 0];
+    this.gates.length = 0;
     for (const l of this.near) for (const w of [l * 2, l * 2 + 1]) {
       const a = N.first(w);
       if (a < 0) continue;
@@ -113,6 +120,7 @@ export class StreetLife {
         if (!bike && N.sort[t] !== THROUGH) continue;
         const k = bike ? 2 : kind <= RAMP ? 1 : 0, q = bike ? (N.painted[t] ? inside : inside * 0.02) : inside * Traffic.load(kind) * (k === 0 && N.base[t] ? 0.6 : 1), o = L[k];
         this.size[k] += q;
+        if (k === 1 && this.traffic!.gate(w)) { at(Q, 0, spot); if (Math.hypot(spot[0] - P.x, spot[1] - P.z) < R) this.gates.push(t); }
         o.track[o.n] = t; o.sum[o.n++] = this.size[k];
       }
     }
@@ -120,7 +128,7 @@ export class StreetLife {
     const h = this.hour, day = h < 5 ? 0.3 : h < 6.5 ? 0.55 : h < 9.5 ? 1.12 : h < 15.5 ? 1 : h < 18.5 ? 1.15 : h < 21 ? 0.85 : h < 23 ? 0.65 : 0.45, k = this.share, foul = Math.max(C.rain, C.snow);
     const wide = R / REACH;
     this.want[0] = Math.round(31 * wide * (1 - Math.exp(-this.size[0] / 1500)) * day * k * (1 - 0.3 * C.snow));
-    this.want[1] = Math.round(Math.min(46 * wide, this.size[1] * 0.0215) * day * k);
+    this.want[1] = Math.round(Math.min(62 * wide, this.size[1] * 0.029) * day * k);
     this.want[2] = Math.round(Math.min(5, this.size[2] / 330) * k * (h < 6 || h > 21 ? 0.35 : 1) * (this.cold ? 0.4 : 1) * (1 - 0.8 * foul));
 
     // People: shops bring them, night and bad weather keep them at home.
@@ -138,7 +146,7 @@ export class StreetLife {
     }
     W.walk.length = W.sum.length = n;
     const awake = h < 5 ? 0.12 : h < 7 ? 0.5 : h < 21 ? 1 : h < 23 ? 0.6 : 0.35, frost = w && w.temp < 25 ? 0.6 : 1;
-    this.crowd = Math.min(g.settings.life > 1 ? 10 : 7, 6.6 * (1 - Math.exp(-Math.max(0, local - 40) / 330))) * (1 + (FAR - near) / near * 0.8) * awake * frost * (1 - 0.55 * C.rain) * (1 - 0.5 * C.snow) * this.share;
+    this.crowd = 7 * (1 - Math.exp(-Math.max(0, local - 55) / 640)) * (1 + (FAR - near) / near * 0.8) * awake * frost * (1 - 0.55 * C.rain) * (1 - 0.5 * C.snow) * this.share;
     this.walkers!.cold = this.cold;
     this.walkers!.posts = g.locals.list.filter((l) => Math.abs(l.x - P.x) < FAR && Math.abs(l.z - P.z) < FAR && g.locals.figure(l));
   }
@@ -150,20 +158,21 @@ export class StreetLife {
   private fill() {
     const n = this.have();
     for (let k = 0; k < 3; k++) for (let tries = this.want[k] * 14; tries > 0 && n[k] < this.want[k]; tries--) if (this.spawn(k, true)) n[k]++;
-    for (let tries = 60; tries > 0 && this.walkers!.all.length < Math.round(this.crowd * this.mood); tries--) this.stroll(true);
+    for (let tries = 60; tries > 0 && this.walkers!.all.length < this.few; tries--) this.stroll(true);
   }
 
   /** Keep the numbers up, out of sight. Remove whoever is too far away. */
   private renew(dt: number) {
     const T = this.traffic!, F = this.walkers!, P = this.g.player, R = this.reach, n = this.have();
-    if ((this.moodT -= dt) < 0) { this.moodT = 25 + 30 * Math.random(); this.mood = 0.65 + 0.7 * Math.random(); } // never quite the same number
-    const some = Math.round(this.crowd * this.mood);
+    if ((this.moodT -= dt) < 0) { this.moodT = 25 + 30 * Math.random(); this.mood = 0.65 + 0.7 * Math.random(); this.luck = Math.random(); } // never quite the same number
+    const some = this.few;
     for (let i = F.all.length - 1; i >= 0; i--) { const w = F.all[i], d = Math.hypot(w.p.x - P.x, w.p.z - P.z); if (d > FAR || (F.all.length > some + 1 && Math.random() < 0.02 && d > 30 && !F.crossing(w) && this.hidden(w.p.x, w.p.y, w.p.z))) F.remove(w); }
     if (F.all.length < some && Math.random() < 0.3) this.stroll(false);
     for (let i = T.cars.length - 1; i >= 0; i--) {
       const c = T.cars[i], d = Math.hypot(c.x - P.x, c.z - P.z);
       if (d > R + EDGE) { T.remove(c); this.boxes.delete(c); }
     }
+    if (n[1] < this.want[1] && this.gates.length && Math.random() < 0.9 * dt) this.dress(T.put(this.gates[Math.floor(Math.random() * this.gates.length)], 3.2, [SEDAN, SUV, VAN, TAXI][Math.floor(Math.random() * 4)]));
     for (let k = 0; k < 3; k++) {
       if (n[k] < this.want[k]) { for (let t = Math.min(4, this.want[k] - n[k]); t > 0; t--) this.spawn(k, false); } else if (n[k] > this.want[k] + 3) this.trim(false);
     }
@@ -194,9 +203,14 @@ export class StreetLife {
     const r = Math.random();
     let body = r < 0.44 ? SEDAN : r < 0.8 ? SUV : r < 0.93 ? VAN : TAXI;
     if (k === 2) body = CYCLE; else if (N.route[t] && Math.random() < 0.055 && T!.cars.filter((c) => c.kind === BUS).length < 3 && !T!.cars.some((c) => c.kind === BUS && Math.hypot(c.x - x, c.z - z) < 160)) body = BUS;
-    const c = T!.put(t, s, body);
+    return this.dress(T!.put(t, s, body), N.route[t]);
+  }
+
+  /** Paint, and a rider or a route number. */
+  private dress(c: Car | null, route = 0) {
     if (!c) return false;
-    if (body === BUS) { c.tint = 0xffffff; c.route = N.route[t]; } else if (body === TAXI) c.tint = 0xf0b21a; else c.tint = PAINTS[Math.floor(Math.random() * PAINTS.length)];
+    const body = c.kind;
+    if (body === BUS) { c.tint = 0xffffff; c.route = route; } else if (body === TAXI) c.tint = 0xf0b21a; else c.tint = PAINTS[Math.floor(Math.random() * PAINTS.length)];
     if (body === CYCLE) { c.tint = [0x2f5f86, 0x7d1f22, 0x23262b, 0xe9e8e4, 0x3a7a55][Math.floor(Math.random() * 5)]; c.bodyTint = Math.floor(Math.random() * RIDER.shirts); c.skin = RIDER.shirts + Math.floor(Math.random() * RIDER.skins); }
     return true;
   }
@@ -242,23 +256,33 @@ export class StreetLife {
     for (const w of this.walkers!.all) if (this.walkers!.crossing(w)) put(w.p.x, w.p.y, w.p.z, 0.3, w.vx, w.vz, false);
   }
 
-  /** Cars near the player are solid. */
-  private solids() {
-    const M = this.g.world.collision.moving, P = this.g.player, T = this.traffic!;
+  /** Take my own solid boxes out of the shared list; others may keep moving things there too. */
+  private soften(mine: Set<Prism>) {
+    const M = this.g.world.collision.moving;
     let n = 0;
-    for (const q of M) if (!this.solid.has(q)) M[n++] = q; // others may keep moving things there too
+    for (const q of M) if (!mine.has(q)) M[n++] = q;
     M.length = n;
-    this.solid.clear();
-    for (const c of T.cars) {
+    mine.clear();
+  }
+
+  /** Cars and people near the player are solid. */
+  private solids() {
+    const M = this.g.world.collision.moving, P = this.g.player;
+    this.soften(this.solid);
+    for (const c of this.traffic!.cars) {
       if (Math.abs(c.x - P.x) > 26 || Math.abs(c.z - P.z) > 26) continue;
       let b = this.boxes.get(c);
-      if (!b) { if (this.boxes.size > 80) this.boxes.clear(); this.boxes.set(c, (b = { minX: 0, minZ: 0, maxX: 0, maxZ: 0, z0: 0, z1: 0, rings: [new Float32Array(8)], style: -1 })); }
-      const l = c.len / 2, w = c.hw, r = b.rings[0], ex = Math.abs(l * c.hx) + Math.abs(w * c.hz), ez = Math.abs(l * c.hz) + Math.abs(w * c.hx);
-      r[0] = c.x + l * c.hx - w * c.hz; r[1] = c.z + l * c.hz + w * c.hx; r[2] = c.x + l * c.hx + w * c.hz; r[3] = c.z + l * c.hz - w * c.hx;
-      r[4] = c.x - l * c.hx + w * c.hz; r[5] = c.z - l * c.hz - w * c.hx; r[6] = c.x - l * c.hx - w * c.hz; r[7] = c.z - l * c.hz + w * c.hx;
-      b.minX = c.x - ex; b.maxX = c.x + ex; b.minZ = c.z - ez; b.maxZ = c.z + ez; b.z0 = c.y - 0.3; b.z1 = c.y + HEIGHT[c.kind];
-      M.push(b);
-      this.solid.add(b);
+      if (!b) { if (this.boxes.size > 80) this.boxes.clear(); this.boxes.set(c, (b = box())); }
+      place(b, c.x, c.z, c.hx, c.hz, c.len / 2, c.hw, c.y - 0.3, c.y + HEIGHT[c.kind]);
+      M.push(b); this.solid.add(b);
+    }
+    this.soften(this.bodies);
+    for (const w of this.walkers!.all) {
+      const q = w.p;
+      if (Math.abs(q.x - P.x) > 12 || Math.abs(q.z - P.z) > 12) continue;
+      const b = (w.box ??= box());
+      place(b, q.x, q.z, 1, 0, 0.15, 0.15, q.y - 0.1, q.y + 1.75);
+      M.push(b); this.bodies.add(b);
     }
   }
 
@@ -291,3 +315,11 @@ export class StreetLife {
 }
 
 const spot: [number, number] = [0, 0];
+const box = (): Prism => ({ minX: 0, minZ: 0, maxX: 0, maxZ: 0, z0: 0, z1: 0, rings: [new Float32Array(8)], style: -1 });
+/** Put a box somewhere: middle, heading, half length and half width, bottom and top. */
+function place(b: Prism, x: number, z: number, hx: number, hz: number, l: number, w: number, y0: number, y1: number) {
+  const r = b.rings[0], ex = Math.abs(l * hx) + Math.abs(w * hz), ez = Math.abs(l * hz) + Math.abs(w * hx);
+  r[0] = x + l * hx - w * hz; r[1] = z + l * hz + w * hx; r[2] = x + l * hx + w * hz; r[3] = z + l * hz - w * hx;
+  r[4] = x - l * hx + w * hz; r[5] = z - l * hz - w * hx; r[6] = x - l * hx - w * hz; r[7] = z - l * hz + w * hx;
+  b.minX = x - ex; b.maxX = x + ex; b.minZ = z - ez; b.maxZ = z + ez; b.z0 = y0; b.z1 = y1;
+}

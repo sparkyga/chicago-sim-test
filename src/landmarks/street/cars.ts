@@ -218,6 +218,7 @@ const FIELDS: [string, number][] = [['at', 4], ['mo', 4], ['kd', 4], ['tint', 3]
 class Batch {
   readonly mesh: THREE.Mesh;
   private a: Record<string, THREE.InstancedBufferAttribute> = {};
+  private box = new THREE.Box3(); private at = new THREE.Vector3();
   n = 0;
   constructor(readonly max: number, g: THREE.InstancedBufferGeometry, mat: THREE.Material, depth: THREE.Material) {
     for (const [k, s] of FIELDS) { const b = (this.a[k] = new THREE.InstancedBufferAttribute(new Float32Array(max * s), s)); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, b); }
@@ -225,18 +226,24 @@ class Batch {
     this.mesh = new THREE.Mesh(g, mat);
     this.mesh.customDepthMaterial = depth;
     this.mesh.castShadow = this.mesh.receiveShadow = true;
-    this.mesh.frustumCulled = false;
     this.mesh.visible = false;
+    g.boundingSphere = new THREE.Sphere();
   }
+  start() { this.n = 0; this.box.makeEmpty(); }
   put(c: Car, size: number, body: number, blink: number, row: number) {
     if (this.n >= this.max) return;
     const i = this.n++, A = this.a;
     A.at.setXYZW(i, c.x, c.y, c.z, c.yaw); A.mo.setXYZW(i, c.pitch, c.roll, c.spin, size); A.kd.setXYZW(i, body, c.brake, blink, row);
     tint.setHex(c.tint, THREE.SRGBColorSpace); A.tint.setXYZ(i, tint.r, tint.g, tint.b);
+    this.box.expandByPoint(this.at.set(c.x, c.y, c.z));
   }
-  end() {
-    (this.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = this.n;
+  /** Of those put in, all throw a shadow and the first `seen` are drawn. */
+  end(seen = this.n) {
+    const g = this.mesh.geometry as THREE.InstancedBufferGeometry;
+    g.instanceCount = seen;
     this.mesh.visible = this.n > 0;
+    if (seen < this.n) { const all = this.n; this.mesh.onBeforeShadow = () => { g.instanceCount = all; }; this.mesh.onAfterShadow = () => { g.instanceCount = seen; }; } else this.mesh.onBeforeShadow = this.mesh.onAfterShadow = () => {};
+    if (this.n) { this.box.getBoundingSphere(g.boundingSphere!); g.boundingSphere!.radius += 7; } // so that nobody draws what is out of sight
     if (this.n) for (const [k, s] of FIELDS) { const b = this.a[k]; b.clearUpdateRanges(); b.addUpdateRange(0, this.n * s); b.needsUpdate = true; }
   }
 }
@@ -269,6 +276,7 @@ export class Fleet {
   readonly root = new THREE.Group();
   private near: Batch; private far: Batch; private buses: Batch; private bikes: Batch;
   private glow: Glow;
+  private close: Car[] = [];
   /** Drawn in the last frame, for tests. */
   drawn = { near: 0, far: 0, bus: 0, bike: 0 };
 
@@ -284,6 +292,7 @@ export class Fleet {
     rider.onBeforeCompile = (s, r) => { base.call(rider, s, r); s.fragmentShader = s.fragmentShader.replace('uniform float uNone;', `const vec3 PAL[${pals.length}] = vec3[](${pals.join(', ')});\nvec3 tintOf(float i) { return PAL[int(i + 0.5)]; }`); };
     const paintJob = material('car'), dark = shade('car');
     this.near = new Batch(48, cars(true), paintJob, dark);
+    this.near.mesh.castShadow = false; // the simple cars do that for them
     this.far = new Batch(220, cars(false), paintJob, dark);
     const b = bus(), y = cycle();
     this.buses = new Batch(8, geometry(b, { suv: [b.uv, 2] }), material('bus', map), shade('bus'));
@@ -295,20 +304,28 @@ export class Fleet {
   /** Send everyone to the graphics card. `fade` gives the size of a car from its distance to the middle of the scene. */
   draw(list: Car[], cam: THREE.PerspectiveCamera, fade: (c: Car) => number) {
     const { near, far, buses, bikes, glow, net: N } = this, night = U.uNight.value > 0.12, p = cam.position, e = cam.matrixWorld.elements, fx = -e[8], fy = -e[9], fz = -e[10];
-    near.n = far.n = buses.n = bikes.n = glow.n = 0;
+    for (const b of [near, far, buses, bikes]) b.start();
+    glow.n = 0;
+    this.close.length = 0;
+    let bus = 1e9, bike = 1e9;
     for (const c of list) {
       const dx = c.x - p.x, dy = c.y - p.y, dz = c.z - p.z, d2 = dx * dx + dy * dy + dz * dz;
       if (dx * fx + dy * fy + dz * fz < -16) continue; // behind the camera
       const size = fade(c);
       if (size < 0.02) continue;
       const cornering = c.crossing ? N.turn[c.past] : 0, soon = c.crossing ? 99 : c.path.len - c.s, side = cornering ? (cornering === LEFT ? -1 : 1) : c.blink && soon < 38 ? Math.sign(c.blink) : 0;
-      if (c.kind === BUS) buses.put(c, size, 0, side, Math.max(0, ROUTES.findIndex((r) => r[0] === c.route)));
-      else if (c.kind === CYCLE) bikes.put(c, size, c.bodyTint, 0, c.skin);
-      else if (d2 < 46 * 46 && near.n < near.max) near.put(c, size, c.kind === TAXI ? 3 : c.kind, side, 0); else far.put(c, size, c.kind === TAXI ? 3 : c.kind, side, 0);
+      if (c.kind === BUS) { buses.put(c, size, 0, side, Math.max(0, ROUTES.findIndex((r) => r[0] === c.route))); bus = Math.min(bus, d2); }
+      else if (c.kind === CYCLE) { bikes.put(c, size, c.bodyTint, 0, c.skin); bike = Math.min(bike, d2); }
+      else if (d2 < 46 * 46 && near.n < near.max) { near.put(c, size, c.kind === TAXI ? 3 : c.kind, side, 0); this.close.push(c); } else far.put(c, size, c.kind === TAXI ? 3 : c.kind, side, 0);
       if (night && d2 < 260 * 260) glow.put(c, size);
     }
-    near.end(); far.end(); buses.end(); bikes.end(); glow.end();
-    this.drawn = { near: near.n, far: far.n, bus: buses.n, bike: bikes.n };
+    const seen = far.n;
+    for (const c of this.close) far.put(c, fade(c), c.kind === TAXI ? 3 : c.kind, 0, 0);
+    near.end(); far.end(seen); buses.end(); bikes.end(); glow.end();
+    // Shadows cost as much as the things themselves: only for what is close, and not for everything at once.
+    buses.mesh.castShadow = bus < 150 * 150;
+    bikes.mesh.castShadow = bike < 60 * 60 && !(buses.mesh.castShadow && buses.n);
+    this.drawn = { near: near.n, far: seen, bus: buses.n, bike: bikes.n };
   }
 
   dispose() { for (const m of this.root.children as THREE.Mesh[]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } }
