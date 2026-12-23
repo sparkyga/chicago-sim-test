@@ -171,11 +171,10 @@ export class Avatar {
     this.set(this.now);
   }
 
-  /** One part of the figure by its name, such as 'head', for whoever wants to hide it for a while. */
-  part(name: string): THREE.Object3D { return this.parts[name]; }
-
   /** Jump straight to a pose, for portraits and vehicle changes. */
   snap(p: Pose) { this.now = structuredClone(p); this.set(this.now); }
+  /** One part of the figure by its name, such as 'head', for whoever wants to hide it for a while. */
+  part(name: string): THREE.Object3D { return this.parts[name]; }
 
   private set(p: Pose) {
     const P = this.parts, hip = new THREE.Vector3(...p.hip), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, p.twist ?? 0, -p.lean, 'ZYX'));
