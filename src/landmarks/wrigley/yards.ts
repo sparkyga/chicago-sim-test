@@ -68,7 +68,7 @@ function sheffield(K: Kit, signs: Signs) {
   for (const [p, q, kind] of [[[-368.38, -3204.66], [-372.2, -3210.65], 'window'], [[-372.2, -3210.65], [-374.78, -3213.8], 'brick'], [[-374.78, -3213.8], [-379.64, -3218.06], 'gate'], [[-379.64, -3218.06], [-385.3, -3221.05], 'poster']] as [P2, P2, Kind][]) {
     stretch(K, signs, p, q, 5.38, UNDER, kind, kind === 'gate' ? 'BLEACHERS' : 'BLEACHERS UPSTAIRS');
     // The walkway ends a hand's breadth inside the wall here; the top of the wall reaches under it.
-    const B = Bay.world(K, p, q); B.level(-0.1, B.w + 0.1, -0.8, -0.3, UNDER - 0.01, PAINT.stone, M.CONCRETE).level(-0.1, B.w + 0.1, -0.8, -0.3, UNDER - 0.3, shade(PAINT.cream, 0.7), M.CONCRETE, true).back(-0.1, B.w + 0.1, UNDER - 0.3, UNDER - 0.01, -0.8, shade(PAINT.cream, 0.7), M.CONCRETE).solid(-0.1, B.w + 0.1, UNDER - 0.3, UNDER - 0.01, -0.8, -0.3);
+    const B = Bay.world(K, p, q); if (kind !== 'gate') B.level(0, B.w, -0.32, 0.12, UNDER, PAINT.brick, M.BRICK); B.level(-0.1, B.w + 0.1, -0.8, -0.3, UNDER - 0.01, PAINT.stone, M.CONCRETE).level(-0.1, B.w + 0.1, -0.8, -0.3, UNDER - 0.3, shade(PAINT.cream, 0.7), M.CONCRETE, true).back(-0.1, B.w + 0.1, UNDER - 0.3, UNDER - 0.01, -0.8, shade(PAINT.cream, 0.7), M.CONCRETE).solid(-0.1, B.w + 0.1, UNDER - 0.3, UNDER - 0.01, -0.8, -0.3);
   }
   // The drive onto the field.
   const S = SERVICE, x0 = -376.3, x1 = -367.05, top = UNDER, D = K.draw, head = S.head;
