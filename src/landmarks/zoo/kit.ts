@@ -282,8 +282,12 @@ export class Kit {
     this.flat(top, y + h, color, M.ROCK);
   }
 
+  /** Where the information boards stand, and what they are about. */
+  readonly boards: [number, number, string][] = [];
+
   /** Information board with a name and a fact, facing the direction (nx, nz). */
   board(x: number, z: number, nx: number, nz: number, name: string) {
+    this.boards.push([x, z, name]);
     const l = Math.hypot(nx, nz) || 1, n = [nx / l, nz / l], r = [n[1], -n[0]], y = this.y(x, z), w = 0.98, h = w / shapeOf(name), t = 0.62, ct = Math.cos(t), st = Math.sin(t), S = this.S, cy = y + 1.02;
     const at = (u: number, v: number, d: number) => this.p(x + r[0] * u - n[0] * st * v + n[0] * ct * d, cy + ct * v + st * d, z + r[1] * u - n[1] * st * v + n[1] * ct * d), a = w / 2 + 0.03, b = h / 2 + 0.03, D = 0x24332d;
     S.quad(at(-a, -b, -0.04), at(-a, b, -0.04), at(a, b, -0.04), at(a, -b, -0.04), D); S.quad(at(-a, -b, 0), at(a, -b, 0), at(a, b, 0), at(-a, b, 0), D);

@@ -172,8 +172,9 @@ class Zoo {
         if (!near) continue;
         const [a, dist] = near;
         if (inside && dist > 3) continue;
-        const met = !!g.store.data.counts[`zoo:${kind}`];
-        g.prompts.offer({ label: `Say hello to the ${kindOf(kind).name}`, dist: (inside ? dist * 0.5 : d) + (met ? 0.5 : 0) + Math.min(0.3, dist * 0.004), act: () => { a.greet(e); this.met(kind); } });
+        // Two kinds in one yard: the board one is reading comes first, then whoever has not been greeted.
+        const met = !!g.store.data.counts[`zoo:${kind}`], reading = m.kinds.length > 1 && z.kit.boards.some(([x, w, n]) => n === kind && Math.hypot(x - e.x, w - e.z) < 2);
+        g.prompts.offer({ label: `Say hello to the ${kindOf(kind).name}`, dist: (inside ? dist * 0.5 : d) + (met ? 0.5 : 0) - (reading ? 0.9 : 0) + Math.min(0.3, dist * 0.004), act: () => { a.greet(e); this.met(kind); } });
       }
       if (inside && !m.open) g.prompts.offer({ label: 'Ask the keeper to let you out', dist: 2.2, act: () => this.letOut(m) });
       if (!m.animals.some((a) => !a.away) && this.now - (this.told.get(m) ?? -99) > 90 && e.still > 0.8) {
