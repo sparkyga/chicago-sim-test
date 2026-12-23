@@ -39,6 +39,20 @@ const { devices } = require('playwright');
     // Everybody is in the picture, and clear of the thumbs.
     r = await run(() => { sim.draw(); const q = (...a) => { const [x, y] = spot(...a); return [(100 * x) / innerWidth, (100 * y) / innerHeight]; }; return { batter: q(0.42, -0.97, 1.6), plate: q(0.75, 0, 0.85), pitcher: q(18, 0, 1.6) }; });
     t.ok(Object.values(r).every(([x, y]) => x > 8 && x < 92 && y > 12 && y < 78), `${side}: batter, ball and pitcher are in the picture (${Object.entries(r).map(([k, v]) => `${k} ${v.map((n) => n.toFixed(0)).join('/')}%`).join(', ')})`);
+    // The first home run there ever was: its card, its length, the panel and the messages keep out of each other's way.
+    // Messages go by the clock on the wall, which hardly moves here: by the time that ball is down the first hint is gone.
+    await run(() => { let n = 0; for (let i = 0; i < 5; i++) sim.hud.tick(20); for (const e of document.querySelectorAll('.notes .note')) e.remove(); while (B.peek().phase !== 'pitch' && n++ < 900) sim.advance(1 / 60); B.rnd = () => 0.5; const due = B.peek().pitch.time - stance.SWING + 0.045; n = 0; while (B.peek().t < due - 1 / 120 && n++ < 200) sim.advance(1 / 120, 1 / 120); const left = due - B.peek().t; sim.advance(left, left); }); // no luck in it, and right on time
+    await down(3, ...await at('.pads button', 'Swing')); await run(() => sim.advance(0.001, 0.001)); await up(3);
+    await run(() => { let n = 0; while (!/Quest done/.test(document.querySelector('.arrive:not([hidden])')?.textContent) && n++ < 900) sim.advance(1 / 60); sim.advance(0.3); sim.draw(); B.rnd = Math.random; });
+    r = await run(() => {
+      for (const a of document.getAnimations()) a.finish(); // the card and the messages slide in
+      // The letters fill about two thirds of the height of a line.
+      const ink = (e) => { const q = document.createRange(); q.selectNodeContents(e); const { left, right, top, bottom, height: h } = q.getBoundingClientRect(); return { left, right, top: top + 0.15 * h, bottom: bottom - 0.15 * h }; }, far = [...document.querySelectorAll('.hud div')].find((e) => /^\d+ ft$/.test(e.textContent) && !e.children.length && e.offsetParent !== null);
+      const L = [['length', far], ...[...document.querySelectorAll('.arrive > *')].map((e) => ['card', e]), ['panel', document.querySelector('.ride')], ...[...document.querySelectorAll('.notes .note')].map((e) => ['message', e])].filter(([, e]) => e && e.offsetParent !== null).map(([n, e]) => [n, n === 'card' || n === 'length' ? ink(e) : e.getBoundingClientRect(), e.textContent]), bad = [];
+      for (const [i, [n, a, x]] of L.entries()) for (const [m, b, y] of L.slice(i + 1)) if (n !== m && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) bad.push(`"${x}" lies on "${y}"`);
+      return { bad: bad.join(', '), text: L.filter(([n]) => n === 'length' || n === 'card').map(([, , x]) => x).join(', '), mark: B.park.homer };
+    });
+    t.ok(r.mark && / ft/.test(r.text) && /Quest done/.test(r.text) && !r.bad, `${side}: at the first home run nothing lies on anything (${r.text}) ${r.bad}`);
     // The left thumb aims, the right one swings.
     const up0 = await run(() => B.peek().aim.up);
     await down(1, 86, H - 92); await move(1, 86, H - 92 + 56); await adv(0.5); await up(1);
