@@ -68,13 +68,15 @@ export class Hold {
   t = -1;
   constructor(private kit: Kit, private code = 'Space') {}
   get on() { return this.t >= 0; }
-  /** 'down' when it starts, 'up' when it is let go, 'off' when something got in the way. */
+  /** 'down' when it starts, 'up' when it is let go, 'off' when something got in the way or it was only touched. */
   step(dt: number): '' | 'down' | 'up' | 'off' {
     const I = this.kit.g.input;
     if (this.on && this.kit.broken) { this.t = -1; return 'off'; }
     if (!this.on) { if (!I.hit(this.code)) return ''; I.eat(this.code); this.t = 0; this.kit.broken = false; return 'down'; }
     this.t += dt;
-    return I.held(this.code) ? '' : 'up';
+    if (I.held(this.code)) return '';
+    if (this.t < 0.1) { this.t = -1; return 'off'; }
+    return 'up';
   }
   /** Seconds it was held; ready for the next press. */
   take() { const t = this.t; this.t = -1; return t; }
