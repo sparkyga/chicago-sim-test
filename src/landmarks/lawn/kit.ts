@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { audio } from '../../core/audio';
 import { ANKLE, HIP, type Pose } from '../../game/avatar';
-import { DISPLAY, paint, panel } from '../../game/art';
+import { DISPLAY, paint } from '../../game/art';
 import type { Act, Game } from '../../game/game';
 import { decalMaterial, lambert, propMaterial, U } from '../../render/materials';
 import { geometry } from '../../render/models';
@@ -28,7 +28,7 @@ export const seeded = (seed: number) => () => (seed = (seed * 16807) % 214748364
 
 /** Small things that come in several colours. Vertices with full alpha take the colour of the instance;
  *  half alpha also glows a little at night, for the aiming dots. */
-export const TINT = lambert({
+const TINT = lambert({
   name: 'lawn-tint',
   vHead: 'attribute vec4 pcol;\nvarying vec4 vCol;', vBegin: 'vCol = pcol;', fHead: 'varying vec4 vCol;',
   color: `vec3 c = pow(vCol.rgb, vec3(2.2)) * mix(vec3(1.0), diffuseColor.rgb, step(0.25, vCol.a));
@@ -145,6 +145,14 @@ export class Kit {
   /** Leave by E or at the end, when the last word may stay for its moment. The player stands where the game put them. */
   stop(end = false) { const a = this.g.act; this.keep = end; this.g.act = null; a?.cancel?.(); }
 
+  /** How to play, for the line in the panel: the first three times, until the first try. */
+  how(id: string, keys: string, fingers: string) {
+    const { store, hud } = this.g, c = store.data.counts, k = `how:${id}`, n = c[k] ?? 0;
+    if (n >= 3) return '';
+    c[k] = n + 1; store.touch();
+    return hud.how(keys, fingers);
+  }
+
   /** Aim: heading from the mouse, the direction keys or the thumb stick, kept near `mid`. */
   aim(dt: number, mid: number, room: number, rate: number, o: { arrows?: boolean } = {}) {
     const { g } = this, P = g.player, r = g.input.move(false)[1], arrow = o.arrows === false ? 0 : (g.input.held('ArrowRight') ? 1 : 0) - (g.input.held('ArrowLeft') ? 1 : 0), want = clamp(r + arrow, -1, 1);
@@ -158,8 +166,8 @@ export class Kit {
   lean() { const { input } = this.g; return clamp(input.move(false)[0] + (input.held('ArrowUp') ? 1 : 0) - (input.held('ArrowDown') ? 1 : 0), -1, 1); }
 
   /** Dots along a line: `full` of them lit up to the strength, one marked where the last release was. */
-  line(at: (k: number) => V3, n: number, lit: number, mark = -1, size = 0.03) {
-    const m = mark < 0 ? -1 : Math.round(clamp(mark) * (n - 1)), plain = snowy() ? 0x2f4a63 : 0xffffff;
+  line(at: (k: number) => V3, n: number, lit: number, mark = -1, size = 0.03, white = !snowy()) {
+    const m = mark < 0 ? -1 : Math.round(clamp(mark) * (n - 1)), plain = white ? 0xffffff : 0x2f4a63;
     for (let i = 0; i < DOTS; i++) {
       if (i >= n) { this.dots.hide(i); continue; }
       const [x, y, z] = at((i + 1) / n), on = lit > 0 && i / (n - 1) <= lit + 1e-6;
@@ -173,6 +181,7 @@ export class Kit {
 
   /** Camera behind a point. The point is followed softly, the view follows the player's hand at once. */
   behind(dt: number, cam: THREE.PerspectiveCamera, at: V3, yaw: number, pitch: number, dist: number, side = 0, up = 0, rate = 7) {
+    if (cam.aspect < 1) { dist *= 1.3; side *= 0.6; } // a phone held upright sees less to the sides
     const f = this.focus, W = this.g.world, cp = cos(pitch), bx = sin(yaw), bz = cos(yaw), sx = cos(yaw) * side, sz = -sin(yaw) * side;
     if (this.fresh) { f.set(...at); this.back = dist; } else f.lerp(this.v.set(...at), lag(rate, dt));
     // Something solid in between pulls the camera in at once; it moves out again slowly.
@@ -309,4 +318,4 @@ export function letters(c: CanvasRenderingContext2D, t: string, x: number, y: nu
   c.fillText(t, x, y + h * 0.04);
 }
 
-export { audio, panel };
+export { audio };

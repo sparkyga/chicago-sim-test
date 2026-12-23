@@ -8,7 +8,7 @@ export const STEP = 1 / 240;
 /** Speed for a strength from 0 to 1. */
 export const speed = (s: number) => 6 + 13.5 * s;
 /** Lean of the throw from 0 (flat) to 1 (steep): tilt of the stone and direction it leaves in. */
-export const tiltOf = (lean: number) => 0.06 + 0.62 * lean;
+const tiltOf = (lean: number) => 0.06 + 0.62 * lean;
 export const riseOf = (lean: number) => -0.10 + 0.34 * lean;
 
 export function fling(strength: number, lean: number, shore: Shore, rnd: () => number = Math.random): Stone {
@@ -26,11 +26,11 @@ export function step(s: Stone, shore: Shore, rnd: () => number = Math.random): '
   if (s.y > 0 || s.vy > 0) return '';
   s.y = 0;
   if (s.x > shore.reach) { s.done = true; return 'plop'; }
-  const g = Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(6.2832 * rnd()), wave = g * shore.rough * 0.13;
+  const g = Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(6.2832 * rnd()), wave = g * shore.rough * 0.22;
   // Coming in steeply, or with the face too flat or too upright, costs speed. A face below the wave digs in.
   const dive = Math.atan2(-s.vy, s.vx), off = s.tilt - wave * 0.8 - BEST, q = Math.exp(-((off / 0.15) ** 2)), need = 3.6 / Math.max(0.1, q) + 17 * dive * dive;
   if (s.tilt - wave < 0.03 || dive > 0.95 || s.vx < need) { s.done = true; return 'plop'; }
-  const loss = 21 + 52 * (1 - q) + 62 * dive + 30 * shore.rough * rnd(), v2 = s.vx * s.vx - loss;
+  const loss = 18 + 52 * (1 - q) + 62 * dive + 85 * shore.rough * rnd(), v2 = s.vx * s.vx - loss;
   if (v2 < 9) { s.done = true; return 'plop'; }
   s.vx = Math.sqrt(v2);
   s.vy = Math.max(0.55, Math.min(2.6, -s.vy * (0.42 + 0.25 * q))) * (0.9 + 0.2 * rnd()) * (0.55 + 0.45 * Math.min(1, s.vx / 12));

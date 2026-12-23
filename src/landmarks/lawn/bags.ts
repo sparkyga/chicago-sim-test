@@ -96,7 +96,7 @@ export function bags(g: Game, kit: Kit) {
     live.set(l.id, { many, mate });
     for (let i = 0; i < 8; i++) { many.tint(i, i < 4 ? RED : BLUE); rest(l, many, i, 1, i % 4); }
     g.stage.scene.add(many.mesh);
-    return B.built({ extra: [signs.mesh(0)], update: (_, d) => { mate.hidden = d > 100; }, dispose: () => { live.delete(l.id); kit.people.remove(mate); many.dispose(); } });
+    return B.built({ extra: [signs.mesh(0.3)], update: (_, d) => { mate.hidden = d > 100; }, dispose: () => { live.delete(l.id); kit.people.remove(mate); many.dispose(); } });
   }
   /** A bag in the pile beside the throwing board. `s` is the direction of the throw, `k` its place in the pile. */
   function rest(l: Lane, many: Many, i: number, s: number, k: number) {
@@ -107,7 +107,7 @@ export function bags(g: Game, kit: Kit) {
   function play(l: Lane, versus: boolean) {
     const { many, mate } = live.get(l.id)!, hold = new Hold(kit), set: Bag[] = Array.from({ length: 8 }, (_, i) => bag(i < 4)), side0 = mate.yaw, games = S.counts['how:bags'] ?? 0; // how often it was played before, up to three
     /** s: +1 throws from the first board to the second. */
-    let s = 1, phase: 'walk' | 'aim' | 'swing' | 'fly' | 'them' | 'count' | 'over' = 'walk', turn = 1, you = 0, them = 0, thrown: Bag[] = [], first = true, lead = true, loft = 36 * D, power = 0, mark = -1, swing = 0, wait = 0, acc = 0, rest0 = 0, best = 0, called = false, last = -1, watch = 0, note = '', eyes = true, cur: Bag | null = null;
+    let s = 1, phase: 'walk' | 'aim' | 'swing' | 'fly' | 'them' | 'count' | 'over' = 'walk', turn = 1, you = 0, them = 0, thrown: Bag[] = [], first = true, lead = true, loft = 36 * D, power = 0, mark = -1, swing = 0, wait = 0, acc = 0, rest0 = 0, best = 0, called = false, last = -1, watch = 0, note = '', eyes = true, cur: Bag | null = null, tip = kit.how('bags', 'Hold Space to swing back, let go to throw', 'Hold Throw to swing back, let go');
     const me = { x: P.x, z: P.z, yaw: P.yaw, v: 0 }, he = { x: mate.x, z: mate.z, v: 0 };
     const lane = () => (s > 0 ? l.a : l.a + PI) - PI / 2, target = () => { const [x, z] = at(l, s * (HALF + 0.6), 0); return W.surface(x, z).y + 0.005; };
     const spot = (mine: boolean): [number, number] => at(l, -s * (HALF + BACK), (mine ? 1 : -1) * SIDE);
@@ -144,11 +144,12 @@ export function bags(g: Game, kit: Kit) {
     const wind = (): [number, number] => { const [wx, wz] = g.stage.conditions.wind, a = s > 0 ? l.a : l.a + PI; return [wx * cos(a) - wz * sin(a), wx * sin(a) + wz * cos(a)]; };
 
     const a: Play = {
-      title: 'Bags', keys: [], why: 'Finish the game first, or leave it with E',
+      title: 'Bags', keys: [], why: g.hud.how('Finish the game first, or leave it with E', 'Finish the game first, or tap Leave'),
       peek: () => ({ phase, turn, you, them, best, loft, thrown: thrown.map((b) => ({ mine: b.mine, at: b.at, u: b.u, w: b.w, on: b.on })) }),
       update: (dt) => {
         const I = g.input;
-        a.note = phase === 'over' ? note : versus ? `You ${you}, them ${them}. Turn ${min(turn, TURNS)} of ${TURNS}` : thrown.length || phase !== 'count' ? `${count(true)} on ${thrown.length} ${thrown.length === 1 ? 'bag' : 'bags'}${best ? `, best turn ${best}` : ''}` : note;
+        const n = count(true), k = thrown.length;
+        a.note = tip ? tip : phase === 'over' ? note : versus ? `You ${you}, them ${them}. ${turn > TURNS ? 'Tied, so one more' : `Turn ${turn} of ${TURNS}`}` : `${k ? `${n} ${n === 1 ? 'point' : 'points'} with ${k} ${k === 1 ? 'bag' : 'bags'}` : 'Four bags a turn'}${best ? `, best ${best}` : ''}`;
         a.keys = [key('Space', 'Space', 'Throw'), key('KeyE', 'E', 'Leave'), key('KeyV', 'V', 'View'), ...(g.hud.touch ? [] : [key('KeyA', 'A D', 'Aim'), key('KeyW', 'W S', 'Arc')])];
         if (kit.viewKey()) eyes = !eyes;
         if (I.hit('KeyE')) { I.eat('KeyE'); if (best) record(); kit.stop(); return; }
@@ -163,7 +164,7 @@ export function bags(g: Game, kit: Kit) {
         } else if (phase === 'aim') {
           const e = hold.step(dt);
           power = hold.on ? strength(hold.t) : 0;
-          if (e === 'up') { power = strength(hold.take()); last = mark = power; phase = 'swing'; swing = 0; }
+          if (e === 'up') { power = strength(hold.take()); last = mark = power; phase = 'swing'; swing = 0; tip = ''; }
         } else if (phase === 'swing') {
           swing += dt;
           if (swing > 0.15) { throwIt(true, power + gauss() * 0.006, -turnTo(lane(), P.yaw) + gauss() * 0.12 * D, loft + gauss() * 0.6 * D); phase = 'fly'; wait = rest0 = 0; }
@@ -234,19 +235,18 @@ export function bags(g: Game, kit: Kit) {
       Object.assign(mate, { x, z, y: W.surface(x, z).y, yaw: side0, mode: 'stand', speed: 0 });
       P.pitch = 0;
     });
-    if ((S.counts['how:bags'] ?? 0) < 3) { S.counts['how:bags'] = (S.counts['how:bags'] ?? 0) + 1; g.store.touch(); g.hud.say(g.hud.how('Hold Space to swing back, let go to throw.', 'Hold Throw to swing back, let go.'), 6); }
   }
 }
 
 /** Lane frame (x along it, z to the right) to the world. */
 const at = (l: { x: number; z: number; a: number }, x: number, z: number): [number, number] => { const c = cos(l.a), s = sin(l.a); return [l.x + x * c + z * s, l.z - x * s + z * c]; };
 
-/** A square bag of corn, slightly puffed. */
+/** A square bag of corn, slightly puffed. Its colour shows a little at night, like the boards. */
 function bagShape() {
   const S = new Shape(), n = 4, r = 0.077, y = (x: number, z: number) => 0.0165 * (1 - (x / r) ** 4) ** 0.5 * (1 - (z / r) ** 4) ** 0.5 + 0.002;
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (const s of [1, -1]) {
     const f = (k: number) => clamp(-1 + (2 * k) / n, -0.999, 0.999) * r, a = f(i), b = f(i + 1), c = f(j), d = f(j + 1), p = (x: number, z: number): V3 => [x, s * y(x, z), z];
-    if (s > 0) S.quad(p(a, d), p(b, d), p(b, c), p(a, c), 0xffffff, 255); else S.quad(p(a, c), p(b, c), p(b, d), p(a, d), 0xffffff, 255);
+    if (s > 0) S.quad(p(a, d), p(b, d), p(b, c), p(a, c), 0xffffff, 128); else S.quad(p(a, c), p(b, c), p(b, d), p(a, d), 0xffffff, 128);
   }
   return S;
 }

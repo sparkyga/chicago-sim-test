@@ -47,7 +47,7 @@ const TEE = -0.95, REACH = 1.0;
 /** From the frame of a bay (+x out over the field, +z right) to the world. */
 const out = (b: Bay, x: number, z: number): P2 => { const c = cos(b.a), s = sin(b.a); return [b.x + x * c + z * s, b.z - x * s + z * c]; };
 const REF = BAYS[Math.floor(COUNT / 3)];
-export const RANGE = { bays: BAYS, tee: TEE, greens: GREENS, floor: FLOOR, deck: DECK, out };
+export const RANGE = { bays: BAYS, tee: TEE, greens: GREENS, floor: FLOOR, deck: DECK, net: NET, out };
 
 /** Golf netting: a mesh of threads close up, a thin haze with seams from farther away. */
 const NETTING = lambert({
@@ -87,7 +87,7 @@ export function range(g: Game, kit: Kit) {
 
   function basket(bay: Bay, floor: number) {
     const [bx, bz] = out(bay, TEE, 0), tee: V3 = [bx, floor + 0.075, bz], mid = bay.a - PI / 2, hold = new Hold(kit), F = field();
-    let left = 10, points = 0, longest = 0, phase: 'aim' | 'through' | 'fly' | 'end' = 'aim', swing = 0, early = 0, wait = 0, shot: Shot | null = null, first = false, note = '', acc = 0, blip = false, look = 0, trail: V3[] = [], step0 = 0;
+    let left = 10, points = 0, longest = 0, phase: 'aim' | 'through' | 'fly' | 'end' = 'aim', swing = 0, early = 0, wait = 0, shot: Shot | null = null, first = false, note = '', acc = 0, blip = false, look = 0, trail: V3[] = [], step0 = 0, tip = kit.how('drive', 'Hold Space to swing back, let go at the blue dot', 'Hold Swing, let go at the blue dot');
     P.yaw = mid; P.pitch = -0.04;
     const take = () => { const k = chosen === 0 || chosen === 1 ? 'iron' : 'wood'; if (k !== clubKind) { club?.removeFromParent(); club?.geometry.dispose(); club = solid(clubShape(k, k === 'iron' ? 0.95 : 0.985)); clubKind = k; club.name = 'lawn-club'; } g.stage.scene.add(club!); };
     take();
@@ -102,12 +102,12 @@ export function range(g: Game, kit: Kit) {
     };
     const record = () => { if (longest > (g.games.best('drive') ?? 0) || (left <= 0 && longest > 0)) g.games.result('drive', longest); };
     const a: Play = {
-      keys: [], why: 'Finish the basket first, or leave it with E',
+      keys: [], why: g.hud.how('Finish the basket first, or leave it with E', 'Finish the basket first, or tap Leave'),
       peek: () => ({ phase, left, points, longest, club: CLUBS[chosen].id, x: shot?.x, y: shot?.y, z: shot?.z, state: shot?.state, landed: !!shot?.land, net: !!shot?.net }),
       update: (dt) => {
         const I = g.input;
         a.title = CLUBS[chosen].name + (CLUBS[chosen].id === 'driver' ? '' : `, about ${CLUBS[chosen].yards} yards`);
-        a.note = phase === 'end' ? note : `${note ? `${note}. ` : ''}${left} ${left === 1 ? 'ball' : 'balls'} left${points ? `, ${points} ${points === 1 ? 'point' : 'points'}` : ''}`;
+        a.note = tip || phase === 'end' ? tip || note : `${note ? `${note}. ` : ''}${left} ${left === 1 ? 'ball' : 'balls'} left${points ? `, ${points} ${points === 1 ? 'point' : 'points'}` : ''}`;
         a.keys = [key('Space', 'Space', 'Swing'), key('KeyE', 'E', 'Leave'), ...(g.hud.touch ? [key('KeyC', 'C', 'Club')] : [key('KeyA', 'A D', 'Aim'), key('KeyW', 'W S', 'Club')])];
         if (I.hit('KeyE')) { I.eat('KeyE'); record(); kit.stop(); return; }
         // W and S, the stick, or one button on a phone choose the club.
@@ -123,7 +123,7 @@ export function range(g: Game, kit: Kit) {
           if (e === 'down') blip = false;
           if (hold.on && !blip && hold.t > TOP - 0.05) { blip = true; audio.hiss(700, 0.8, 0.05, 0.12, 0, 0.03, 'bandpass', 1400); }
           if (hold.on && hold.t > TOP + 0.75) { hold.take(); g.hud.say('Let go near the blue dot', 2.4); }
-          if (e === 'up') { early = hold.take() - TOP; if (early > -0.72) { phase = 'through'; swing = 0; } }
+          if (e === 'up') { early = hold.take() - TOP; if (early > -0.72) { phase = 'through'; swing = 0; tip = ''; } }
         } else if (phase === 'through') {
           swing += dt;
           if (swing > 0.13) {
@@ -192,7 +192,6 @@ export function range(g: Game, kit: Kit) {
       if (!S.counts.clank) { S.counts.clank = 1; g.store.touch(); g.progress.gain(15, 'Hit the ball picker'); }
     };
     kit.start(a, () => { club?.removeFromParent(); P.pitch = 0; });
-    if ((S.counts['how:drive'] ?? 0) < 3) { S.counts['how:drive'] = (S.counts['how:drive'] ?? 0) + 1; g.store.touch(); g.hud.say(g.hud.how('Hold Space to swing back, let go at the blue dot.', 'Hold Swing, let go at the blue dot.'), 6); }
   }
 
   /** Leave a ball where one came to rest. Set while the field exists. */

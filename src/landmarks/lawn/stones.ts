@@ -52,7 +52,7 @@ function throwPose(back: number, go: number): { pose: Pose; hand: V3 } {
 
 /** Flat stones at the water, to throw one after the other. */
 export function stones(g: Game, kit: Kit) {
-  const W = g.world, P = g.player, S = g.store.data, rings = new Rings();
+  const W = g.world, P = g.player, rings = new Rings();
   g.stage.scene.add(rings.mesh);
   g.games.add({ id: 'skips', name: 'Skipping stones', say: (n) => `${n} ${n === 1 ? 'skip' : 'skips'}`, x: PILES[2].x, z: PILES[2].z });
   for (const p of PILES) g.sites.add({ id: `stones:${p.id}`, x: p.x, z: p.z, r: 90, build: () => build(p) });
@@ -79,7 +79,7 @@ export function stones(g: Game, kit: Kit) {
 
   function play(p: Pile) {
     const hold = new Hold(kit), mid = p.a - PI / 2;
-    let phase: 'aim' | 'swing' | 'fly' | 'end' = 'aim', lean = 0.62, power = 0, mark = -1, swing = 0, wait = 0, acc = 0, best = 0, thrown = 0, called = false, stone: Stone | null = null, shore: Shore = { hand: 1, rough: 0, reach: 0 }, dir = mid, eyes = true, watch = 0, look = COLORS[0], from: V3 = [0, 0, 0], sank: V3 | null = null;
+    let phase: 'aim' | 'swing' | 'fly' | 'end' = 'aim', lean = 0.62, power = 0, mark = -1, swing = 0, wait = 0, acc = 0, best = 0, thrown = 0, called = false, stone: Stone | null = null, shore: Shore = { hand: 1, rough: 0, reach: 0 }, dir = mid, eyes = true, watch = 0, look = COLORS[0], from: V3 = [0, 0, 0], sank: V3 | null = null, tip = kit.how('skips', 'Hold Space to draw back, let go to throw', 'Hold Throw to draw back, let go');
     P.yaw = mid; P.pitch = -0.06;
     const y = () => W.surface(p.x, p.z).y, wet = (x: number, z: number) => { const s = W.surface(x, z); return s.water && W.floor(x, z, s.y + 1.6).kind === 'water'; };
     /** The hand wavers while the arm is back, so the moment decides the angle as well. */
@@ -114,11 +114,11 @@ export function stones(g: Game, kit: Kit) {
       }
     };
     const a: Play = {
-      title: 'Skipping stones', keys: [], why: 'Leave the stones first with E',
+      title: 'Skipping stones', keys: [], why: g.hud.how('Leave the stones first with E', 'Leave the stones first'),
       peek: () => ({ phase, best, thrown, hops: stone?.hops ?? 0, x: stone?.x ?? 0, lean, shore }),
       update: (dt) => {
         const I = g.input;
-        a.note = phase === 'end' && stone ? `${stone.hops} ${stone.hops === 1 ? 'skip' : 'skips'}${best > stone.hops ? `, best ${best}` : ''}` : best ? `Best ${best}` : 'Flat and fast';
+        a.note = tip ? tip : phase === 'end' && stone ? `${stone.hops} ${stone.hops === 1 ? 'skip' : 'skips'}${best > stone.hops ? `, best ${best}` : ''}` : best ? `Best ${best}` : 'Flat and fast';
         a.keys = [key('Space', 'Space', 'Throw'), key('KeyE', 'E', 'Leave'), key('KeyV', 'V', 'View'), ...(g.hud.touch ? [] : [key('KeyA', 'A D', 'Aim'), key('KeyW', 'W S', 'Angle')])];
         if (kit.viewKey()) eyes = !eyes;
         if (I.hit('KeyE')) { I.eat('KeyE'); if (best) record(); kit.stop(); return; }
@@ -127,7 +127,7 @@ export function stones(g: Game, kit: Kit) {
         if (phase === 'aim') {
           const e = hold.step(dt);
           power = hold.on ? strength(hold.t) : 0;
-          if (e === 'up') { const l = tilt(); power = strength(hold.take()); mark = power; phase = 'swing'; swing = 0; dir = P.yaw; shore = survey(dir); stone = fling(power, l, shore); }
+          if (e === 'up') { const l = tilt(); power = strength(hold.take()); mark = power; phase = 'swing'; swing = 0; tip = ''; dir = P.yaw; shore = survey(dir); stone = fling(power, l, shore); }
         } else if (phase === 'swing') {
           swing += dt;
           if (swing > 0.12) { phase = 'fly'; from = hand(power, 0.8); shore.hand = max(0.5, from[1] - (y() + 0.92 - shore.hand)); stone!.y = shore.hand; acc = 0; thrown++; audio.hiss(1500, 0.7, 0.08 + 0.12 * power, 0.13, 0, 0.02, 'bandpass', 600); }
@@ -170,6 +170,5 @@ export function stones(g: Game, kit: Kit) {
       },
     };
     kit.start(a, () => { P.pitch = 0; });
-    if ((S.counts['how:skips'] ?? 0) < 3) { S.counts['how:skips'] = (S.counts['how:skips'] ?? 0) + 1; g.store.touch(); g.hud.say(g.hud.how('Hold Space to draw back, let go to throw.', 'Hold Throw to draw back, let go.'), 6); }
   }
 }

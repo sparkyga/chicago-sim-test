@@ -4,7 +4,8 @@
 export const BOARD = { len: 1.2, half: 0.305, low: 0.09, high: 0.3, hole: 0.975, hr: 0.076 };
 /** Front edge to front edge, 27 feet. */
 export const APART = 8.23;
-export const BAG = 0.074, STEP = 1 / 240;
+export const STEP = 1 / 240;
+const BAG = 0.074;
 const G = 9.81, TILT = Math.atan((BOARD.high - BOARD.low) / BOARD.len), CT = Math.cos(TILT), ST = Math.sin(TILT);
 /** How much of the landing goes into friction, and the friction of cloth on painted wood and on grass. */
 const LAND = 0.55, SLIDE = 0.33, TURF = 0.85;

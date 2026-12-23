@@ -22,7 +22,7 @@ export function minigolf(g: Game, kit: Kit) {
 
   /** Strokes by hole, 0 for not played yet. Null without a putter. */
   let card: number[] | null = null, putter: THREE.Mesh | null = null, drops = 0;
-  const S = g.store.data, P = g.player, sum = () => card!.reduce((a, b) => a + b, 0), done = () => card!.filter(Boolean).length;
+  const P = g.player, sum = () => card!.reduce((a, b) => a + b, 0), done = () => card!.filter(Boolean).length;
   const nextHole = (from: number) => { for (let i = 1; i <= 9; i++) { const h = HOLES[(from - 1 + i) % 9]; if (!card![h.id]) return h; } return null; };
   const face = (h: Hole) => { const [x, z] = toWorld(h, h.tee[0], h.tee[1]); P.yaw = yawTo(P.x, P.z, x, z); P.pitch = -0.08; };
 
@@ -31,7 +31,7 @@ export function minigolf(g: Game, kit: Kit) {
     if (card && d > LEAVE) { card = null; if (g.settled) g.hud.say('You left the putter at the hut.'); }
     if (d > 60 || g.act || !g.input.active || !g.garage.walking || !course.base[1] || !g.sites.live.has('minigolf')) return;
     const hd = hypot(P.x - (HUT.x - 1.7), P.z - HUT.z);
-    if (hd < 1.9) g.prompts.offer(card ? { label: 'Give back the putter', dist: hd, act: () => { card = null; audio.play('click'); g.hud.say('Come back any time.'); } } : { label: 'Take a putter', dist: hd, act: () => { card = Array(10).fill(0); audio.play('mount'); face(HOLES[0]); g.hud.say(`Nine holes, par ${PAR}. Play them in any order.`, 5); } });
+    if (hd < 1.9) g.prompts.offer(card ? { label: 'Give back the putter', dist: hd, act: () => { card = null; audio.play('click'); g.hud.say('Come back any time.'); } } : { label: 'Take a putter', dist: hd, act: () => { card = Array(10).fill(0); audio.play('mount'); face(HOLES[0]); g.hud.say(`Nine holes, par ${PAR}. Play them in any order.`, 4); } });
     for (const h of HOLES) {
       if (card?.[h.id]) continue;
       const [x, z] = toLocal(h, P.x, P.z), q = hypot(x + 0.35, z);
@@ -41,7 +41,7 @@ export function minigolf(g: Game, kit: Kit) {
 
   function tee(h: Hole) {
     const base = course.base[h.id], b = ball(...h.tee), hold = new Hold(kit), at = (x: number, z: number, y = 0): V3 => { const [X, Z] = toWorld(h, x, z); return [X, base + y, Z]; }, H = (x: number, z: number) => h.h(x, z, course.clock[h.id]);
-    let phase: 'aim' | 'swing' | 'roll' | 'end' = 'aim', n = 0, s = 0, mark = -1, wait = 0, acc = 0, swing = 0, from: P2 = [...h.tee], high = false, dist = 2.2, sunk = 0;
+    let phase: 'aim' | 'swing' | 'roll' | 'end' = 'aim', n = 0, s = 0, mark = -1, wait = 0, acc = 0, swing = 0, from: P2 = [...h.tee], high = false, dist = 2.2, sunk = 0, tip = kit.how('golf', 'Hold Space for strength, let go to putt', 'Drag to aim. Hold Putt, let go to hit');
     // The golfer, who walks after the ball.
     const you = { x: P.x, z: P.z, yaw: P.yaw, v: 0 };
     const lineUp = () => { const to = ahead(h, b.x, b.z).to, [X, , Z] = at(b.x, b.z), [tx, , tz] = at(to[0], to[1]); return yawTo(X, Z, tx, tz); };
@@ -71,12 +71,12 @@ export function minigolf(g: Game, kit: Kit) {
     };
 
     const a: Play = {
-      title: '', keys: [], why: 'Finish the hole first, or leave it with E',
+      title: '', keys: [], why: g.hud.how('Finish the hole first, or leave it with E', 'Finish the hole first, or tap Leave'),
       peek: () => ({ hole: h.id, phase, strokes: n, x: b.x, y: b.y, z: b.z, state: b.state, card }),
       update: (dt) => {
         const I = g.input, T = course.clock[h.id], rate = h.id === 3 ? 0.72 + min(1, hypot(...g.stage.conditions.wind) / 14) * 0.65 : 1;
         a.title = `Hole ${h.id}, par ${h.par}`;
-        a.note = `${n ? (n === 1 ? '1 stroke' : `${n} strokes`) : h.name}${done() && phase !== 'end' ? `, ${sum()} so far` : ''}`;
+        a.note = tip || `${n ? (n === 1 ? '1 stroke' : `${n} strokes`) : h.name}${done() && phase !== 'end' ? `, ${sum()} so far` : ''}`;
         a.keys = [key('Space', 'Space', 'Putt'), key('KeyE', 'E', 'Leave'), key('KeyV', 'V', 'View'), ...(g.hud.touch ? [] : [key('KeyA', 'A D', 'Aim')])];
         if (kit.viewKey()) { high = !high; P.pitch = high ? -0.95 : -0.27; }
         if (I.hit('KeyE')) { I.eat('KeyE'); leave(); return; }
@@ -91,7 +91,7 @@ export function minigolf(g: Game, kit: Kit) {
           if (b.state !== 'rest') { phase = 'roll'; hold.take(); return; }
           const e = hold.step(dt);
           s = hold.on ? strength(hold.t) : 0;
-          if (e === 'up') { s = strength(hold.take()); mark = s; phase = 'swing'; swing = 0; from = [b.x, b.z]; }
+          if (e === 'up') { s = strength(hold.take()); mark = s; phase = 'swing'; swing = 0; tip = ''; from = [b.x, b.z]; }
         } else if (phase === 'swing') {
           swing += dt;
           if (swing > 0.1) {
@@ -121,7 +121,7 @@ export function minigolf(g: Game, kit: Kit) {
         you.x = q.x; you.z = q.z;
         kit.feet(you.x, you.z, g.world.floor(you.x, you.z, base + 1).y);
         // Dots along the green, lit by strength.
-        if (phase === 'aim' && b.state === 'rest') { const th = h.a - P.yaw - PI / 2; let y = b.y; kit.line((k) => { const l = 0.1 + k * 1.25, x = b.x + cos(th) * l, z = b.z + sin(th) * l, q = H(x, z); if (q !== null) y = q; return at(x, z, y + 0.03); }, 9, s, mark, 0.02); } else kit.noLine();
+        if (phase === 'aim' && b.state === 'rest') { const th = h.a - P.yaw - PI / 2; let y = b.y; kit.line((k) => { const l = 0.1 + k * 1.25, x = b.x + cos(th) * l, z = b.z + sin(th) * l, q = H(x, z); if (q !== null) y = q; return at(x, z, y + 0.03); }, 9, s, mark, 0.02, true); } else kit.noLine();
         const [bx, by, bz] = at(b.x, b.z, b.y + R - (phase === 'end' && b.state === 'in' ? sunk * 0.09 : 0));
         if (b.state === 'pipe' || (b.state === 'lost' && wait > 0.1) || (phase === 'end' && sunk >= 1)) kit.noBall(); else kit.ball(bx, by, bz, R);
       },
@@ -150,6 +150,5 @@ export function minigolf(g: Game, kit: Kit) {
       } else if (nx) { face(nx); g.hud.say(`Hole ${nx.id} is next. ${total} after ${done()}.`); }
     };
     kit.start(a, () => { putter?.removeFromParent(); });
-    if ((S.counts['how:golf'] ?? 0) < 3) { S.counts['how:golf'] = (S.counts['how:golf'] ?? 0) + 1; g.store.touch(); g.hud.say(g.hud.how('Hold Space for strength, let go to putt.', 'Drag to aim. Hold Putt, let go to hit.'), 6); }
   }
 }

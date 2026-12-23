@@ -221,7 +221,8 @@ export function buildCourse(g: Game, kit: Kit): Built {
     leaves.castShadow = leaves.receiveShadow = true; leaves.frustumCulled = false; }
   const M4 = new THREE.Matrix4(), QT = new THREE.Quaternion(), EU = new THREE.Euler(), V1 = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
   const raise = (a: number) => { [[DRAW.x0, 0], [DRAW.x1, PI]].forEach(([x, turn], i) => { const [X, Z] = at(H6, x, 0); leaves.setMatrixAt(i, M4.compose(V1.set(X, course.base[6], Z), QT.setFromEuler(EU.set(0, H6.a + turn, a, 'YXZ')), ONE)); }); leaves.instanceMatrix.needsUpdate = true; };
-  let raised = -1;
+  let raised = 0;
+  raise(raised);
 
   // 7: the rock, and stones on the strip between the two lanes.
   on(H7);
@@ -242,6 +243,7 @@ export function buildCourse(g: Game, kit: Kit): Built {
 
   // 9: sauce and cheese are painted on; the crust is the border.
   on(H9);
+  { const [X, Z] = toWorld(H9, PAN.x, 0); BB.floors.flat(X - 0.06, Z - 0.06, X + 0.06, Z + 0.06, course.base[9] + H9.h(PAN.x, 0, 0)!, 0.25, C.LAWN); } // the very middle
   for (let i = 0; i < 44; i++) { const a = i * 2.4 + rnd() * 0.7, r = 0.28 + Math.sqrt((i + rnd()) / 44) * 1.32, x = PAN.x + cos(a) * r, z = sin(a) * r, q = 0.09 + rnd() * 0.12, n = 9, basil = i % 6 === 0, y = (u: number, v: number) => H9.h(u, v, 0)! + 0.007, c = basil ? 0x2f7a3a : i % 4 ? 0xefcf7c : 0xd85a35; if (r + q > PAN.r - 0.02) continue; for (let k = 0; k < n; k++) { const b = (k / n) * PI * 2, d = ((k + 1) / n) * PI * 2, p = (e: number): V3 => { const w = q * (0.75 + 0.3 * sin(e * 2 + i)) * (basil ? 0.6 : 1), u = x + cos(e) * w, v = z + sin(e) * w * (basil ? 1.7 : 1); return [u, y(u, v), v]; }; F.quad([x, y(x, z), z], [x, y(x, z), z], p(b), p(d), c, M.FABRIC); F.quad([x, y(x, z), z], [x, y(x, z), z], p(d), p(b), c, M.FABRIC); } }
 
   water(S, ground, rnd);
@@ -267,7 +269,7 @@ export function buildCourse(g: Game, kit: Kit): Built {
     update: (dt, dist) => {
       const wind = hypot(...g.stage.conditions.wind), rate = 0.72 + min(1, wind / 14) * 0.65;
       for (const h of HOLES) course.clock[h.id] += dt * (h.id === 3 ? rate : 1);
-      evening.level = 0.3 * U.uNight.value;
+      evening.level = 0.24 * U.uNight.value;
       if (dist > 150) return;
       mill.rotation.x = -course.clock[3] * MILL.turn.v;
       const a = leaf(course.clock[6]);

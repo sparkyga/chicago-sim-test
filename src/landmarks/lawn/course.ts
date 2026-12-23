@@ -101,7 +101,7 @@ const park = make({
 // --------------------------------------------------------- 6 drawbridge --
 /** Two leaves that meet in the middle of the channel, like the bridges downtown. Seconds: down, rising, up, falling. */
 export const DRAW = { x0: 4.2, x1: 6.2, hw: 0.62, max: 58 * D, down: 5.6, rise: 1.5, up: 1.6, fall: 1.5 };
-export const DRAW_CYCLE = DRAW.down + DRAW.rise + DRAW.up + DRAW.fall;
+const DRAW_CYCLE = DRAW.down + DRAW.rise + DRAW.up + DRAW.fall;
 /** Angle of the leaves at the time t. */
 export function leaf(t: number) {
   const k = ((t % DRAW_CYCLE) + DRAW_CYCLE) % DRAW_CYCLE - DRAW.down;
