@@ -88,6 +88,13 @@ export function group(S: Shape, x: number, y: number, z: number, s: number, h: n
   }
 }
 
+/** Child with a fish held up in both arms, for the park fountain. */
+export function boy(S: Shape, x: number, y: number, z: number, t: number, h: number, m: number) {
+  const b = new Block(S, x, y, z, t, 0.66, h, m, 0.7);
+  figure(b, { legs: true, right: [[0.16, 1.5, 0.24], [0.3, 1.72, 0.12]], left: [[0.16, 1.5, -0.24], [0.3, 1.72, -0.12]], bow: -0.1, nod: -1.5 });
+  b.tube([{ p: [0.08, 1.8, 0], a: 0.02 }, { p: [0.24, 1.84, 0], a: 0.09, b: 0.13 }, { p: [0.5, 1.86, 0], a: 0.1, b: 0.15 }, { p: [0.74, 1.93, 0], a: 0.05, b: 0.07 }, { p: [0.92, 2.04, 0], a: 0.02, b: 0.14 }], 9);
+}
+
 /** Bull elk lying on its plinth beside the way in. Head end towards the door, face turned to whoever comes up the steps. s is 1 south of the door. */
 export function elk(S: Shape, x: number, top: number, z: number, s: number, h: number, m: number) {
   const STONE = 0xd9d1be, y0 = 8.3;

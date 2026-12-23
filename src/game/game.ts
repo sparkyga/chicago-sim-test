@@ -312,7 +312,7 @@ export class Game {
     if ((this.coverT -= dt) > 0) return;
     this.coverT = 0.12;
     this.inside = this.rooms.at(c.x, c.y, c.z);
-    this.stage.air.sheltered = !!this.inside && this.inside.keep < 0.25;
+    this.stage.air.sheltered = !!this.inside && (this.inside.keep < 0.25 || !!this.inside.dry);
     this.stage.air.cover = this.inside || this.world.ceiling(c.x, c.z, c.y) < Infinity ? 5 : 0;
   }
 
