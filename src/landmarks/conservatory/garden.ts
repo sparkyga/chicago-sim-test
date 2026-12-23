@@ -41,7 +41,7 @@ export function garden(g: Game, now: () => Date): Built {
       const [e, f] = [inn(i, 0.36), inn(j, 0.36)] as [number, number][], h = (y(...R[i]) + y(...R[j])) / 2;
       B.block([R[i], R[j], f, e], h - 0.6, h + 0.34);
     }
-    tiles(D, [fine(PARTERRE.find((b) => b[0] === out)![1])], (x, z) => y(x, z) + 0.07, 0x5d4634, 0);
+    tiles(D, [R], (x, z) => y(x, z) + 0.07, 0x5d4634, 0);
   }
   const still = new THREE.Mesh(geometry(D.done()), PROP);
   still.castShadow = still.receiveShadow = true;

@@ -80,7 +80,9 @@ const { open, suite } = require('./lib.cjs');
 
   r = await p.evaluate(async () => {
     const ids = ['conservatory', 'conservatory-plants', 'conservatory-garden'], o = ids.map((k) => G.sites.live.get(k)?.root).filter(Boolean), I = sim.stage.renderer.info.render, see = (v) => { for (const q of o) q.visible = v; sim.draw(); return [I.triangles, I.calls]; }, out = {};
-    for (const [n, x, z, y] of [['palm', -8.6, 5, 6.86], ['palm north', 0, -7.8, 6.86], ['fern', 6.6, -21, 5.42], ['orchid', -10.6, -27, 6.86], ['show', -4.5, -43.8, 6.86]]) { let w = [0, 0]; for (let i = 0; i < 4; i++) { stand(x, z, y + 0.02, i * 1.571); sim.advance(0.3); const a = see(true), c = see(false); see(true); w = [Math.max(w[0], a[0] - c[0]), Math.max(w[1], a[1] - c[1])]; } out[n] = w; }
+    // Tulips are the dearest of the four shows.
+    Object.assign(sim.settings, { season: 'spring' }); G.applySettings(); sim.advance(1.3);
+    for (const [n, x, z, y] of [['palm', -8.6, 5, 6.86], ['palm north', 0, -7.8, 6.86], ['fern', 6.6, -21, 5.42], ['fern north', 5.6, -31.6, 5.72], ['orchid', -10.6, -27, 6.86], ['show', -4.5, -43.8, 6.86]]) { let w = [0, 0]; for (let i = 0; i < 4; i++) { stand(x, z, y + 0.02, i * 1.571); sim.advance(0.3); const a = see(true), c = see(false); see(true); w = [Math.max(w[0], a[0] - c[0]), Math.max(w[1], a[1] - c[1])]; } out[n] = w; }
     let ms = 0; for (let i = 0; i < 60; i++) { const q = performance.now(); for (const k of ids) G.sites.live.get(k)?.update?.(1 / 60, 5); ms += performance.now() - q; }
     return { out, ms: ms / 60 };
   });
