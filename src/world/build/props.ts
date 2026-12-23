@@ -1,0 +1,259 @@
+import type { Pack } from '../format';
+import { STYLE } from '../palette';
+import { inRing } from '../collision';
+import type { HeightGrid } from './ground';
+import { Shape, type ShapeGeo } from './shape';
+
+export const P = { LAMP: 0, SIGNAL: 1, STOP: 2, BENCH: 3, BUS: 4, HYDRANT: 5, DIVVY: 6, BIKERACK: 7, BIN: 8, COLUMN: 9, SHELTER: 10, FLAG: 11, BUOY: 12, PIER: 13 } as const;
+const STEEL = 0x77716a, DARK = 0x3f4645, WOOD = 0x9a7754, TIE = 0x6a5a4c, RAIL = 0x9c9791, GIRDER = 0x857a69;
+
+/** Things near the ground that stop a walker: x, z, radius, bottom, top. */
+export type Posts = number[];
+
+export function buildProps(p: Pack, size: number, H: HeightGrid, posts: Posts): ShapeGeo {
+  const a = p.a, S = new Shape();
+  if (a.px) furniture(a, size, H, S, posts);
+  if (a.txy) tracks(a, size, S);
+  if (a.dek) railings(a, size, S);
+  if (a.bstyle) houseTrim(a, size, S);
+  return S.done();
+}
+
+function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: Posts) {
+  const q = size / 65535;
+  for (let i = 0; i < a.px.length; i++) {
+    const x = a.px[i] * q, z = a.py[i] * q, ang = (a.pa[i] / 256) * Math.PI * 2, v = a.pv[i], t = a.pt[i], y = H.at(x, z) + 0.12;
+    S.at(x, y, z, ang);
+    switch (t) {
+      case P.LAMP: {
+        const h = v ? 9.2 : 7.4, r = v ? 2.4 : 1.6;
+        S.cyl(0, 0, 0, h, 0.11, 0.06, 6, DARK, 0, false);
+        S.cyl(0, 0, 0, 0.5, 0.19, 0.15, 6, DARK, 0, false);
+        S.beam([0, h - 0.5, 0], [r, h, 0], 0.07, DARK);
+        S.box(r + 0.25, h, 0, 0.75, 0.13, 0.28, 0x8b8f8d, 0, 'b');
+        S.quad([r - 0.1, h - 0.07, -0.13], [r + 0.6, h - 0.07, -0.13], [r + 0.6, h - 0.07, 0.13], [r - 0.1, h - 0.07, 0.13], 0xfff2d8, 1);
+        posts.push(x, z, 0.14, y, y + h);
+        break;
+      }
+      case P.SIGNAL: {
+        S.cyl(0, 0, 0, 6.3, 0.12, 0.09, 6, DARK, 0, false);
+        S.beam([0, 5.9, 0], [3.7, 6.2, 3.7], 0.09, DARK);
+        const f = ang + Math.PI / 4, ns = Math.abs(Math.sin(f)) > 0.707 ? 2 : 5, c = Math.cos(ang), s = Math.sin(ang);
+        for (const [lx, ly] of [[3.6, 5.75], [0.12, 3.1]] as const) {
+          S.at(x + lx * c + lx * s, y + ly, z - lx * s + lx * c, f);
+          S.box(0, 0, 0, 0.24, 1.02, 0.34, 0x20211f);
+          for (let k = 0; k < 3; k++) S.disc(0.13, 0.32 - k * 0.32, 0, 0.12, 8, [0xff3b2f, 0xffc531, 0x37e07a][k], ns + k);
+        }
+        posts.push(x, z, 0.15, y, y + 6);
+        break;
+      }
+      case P.STOP:
+        S.cyl(0, 0, 0, 2.5, 0.035, 0.035, 4, 0x9aa09f, 0, false);
+        S.disc(0.05, 2.25, 0, 0.42, 8, 0xf3f1ea, 0, 1, Math.PI / 8);
+        S.disc(0.06, 2.25, 0, 0.385, 8, 0xc01722, 0, 1, Math.PI / 8);
+        S.box(0.065, 2.25, 0, 0.004, 0.11, 0.5, 0xf6f4ee, 0, 'tbklr');
+        S.disc(0.03, 2.25, 0, 0.42, 8, 0x9ba09f, 0, -1, Math.PI / 8);
+        break;
+      case P.BENCH:
+        S.box(0.05, 0.45, 0, 0.45, 0.06, 1.7, WOOD);
+        S.box(-0.2, 0.72, 0, 0.06, 0.36, 1.7, WOOD);
+        for (const k of [-0.7, 0.7]) S.box(0, 0.22, k, 0.42, 0.44, 0.06, DARK, 0, 'b');
+        break;
+      case P.BUS:
+        S.cyl(0, 0, 0, 2.9, 0.035, 0.035, 4, 0x9aa09f, 0, false);
+        S.box(0, 2.5, 0, 0.04, 0.7, 0.42, 0x1f5fa8);
+        S.box(0, 2.22, 0, 0.05, 0.1, 0.42, 0xf4f1ea);
+        if (v) {
+          S.at(x + Math.sin(ang) * 2.6, y, z + Math.cos(ang) * 2.6, ang);
+          S.box(0, 2.45, 0, 1.6, 0.12, 4, 0x2e3436);
+          for (const k of [-1.9, 1.9]) S.box(-0.65, 1.2, k, 0.1, 2.4, 0.1, 0x2e3436, 0, 'tb');
+          for (const k of [-1.9, 1.9]) S.box(0.65, 1.2, k, 0.1, 2.4, 0.1, 0x2e3436, 0, 'tb');
+          S.quad([-0.7, 0.3, 1.85], [-0.7, 0.3, -1.85], [-0.7, 2.2, -1.85], [-0.7, 2.2, 1.85], 0x9fb9c0, 0, true);
+          S.box(-0.35, 0.5, 0, 0.4, 0.06, 2.4, 0x5b5f5f);
+          S.box(0.0, 1.3, 1.95, 1.2, 1.7, 0.08, 0xd8e2e0, 8);
+        }
+        break;
+      case P.HYDRANT:
+        S.cyl(0, 0, 0, 0.55, 0.13, 0.12, 7, 0xb3372b);
+        S.cyl(0, 0, 0.55, 0.72, 0.13, 0.03, 7, 0xb3372b);
+        S.box(0, 0.42, 0, 0.16, 0.14, 0.42, 0xd9d4c8);
+        break;
+      case P.DIVVY: {
+        const n = Math.max(6, Math.min(16, v));
+        S.box(0, 0.04, 0, 0.9, 0.08, n * 0.9, 0x5d6264, 0, 'b');
+        for (let k = 0; k < n; k++) {
+          const w = (k - (n - 1) / 2) * 0.9;
+          S.box(-0.3, 0.45, w, 0.16, 0.8, 0.14, 0x4b5154, 0, 'b');
+          if ((k * 7 + i) % 4) bike(S, 0.55, w);
+        }
+        S.box(-0.2, 1.2, (n / 2) * 0.9 + 0.5, 0.4, 2.4, 0.6, 0x41b6e6, 0, 'b');
+        break;
+      }
+      case P.BIKERACK:
+        S.beam([0, 0, -0.35], [0, 0.85, -0.3], 0.05, 0x55595a); S.beam([0, 0.85, -0.3], [0, 0.85, 0.3], 0.05, 0x55595a); S.beam([0, 0.85, 0.3], [0, 0, 0.35], 0.05, 0x55595a);
+        break;
+      case P.BIN: S.cyl(0, 0, 0, 0.95, 0.28, 0.32, 8, 0x37423d); break;
+      case P.COLUMN:
+        S.box(0, v / 20, 0, 0.42, v / 10, 0.14, STEEL, 0, 'tb'); S.box(0, v / 20, 0, 0.14, v / 10, 0.36, STEEL, 0, 'tb');
+        S.box(0, 0.15, 0, 0.7, 0.3, 0.7, 0xb0aaa0, 0, 'b');
+        posts.push(x, z, 0.3, y, y + v / 10);
+        break;
+      case P.PIER:
+        S.cyl(0, 0, -0.3, v / 10 + 0.4, 0.5, 0.5, 9, 0xb9b4a9, 0, false);
+        posts.push(x, z, 0.52, y, y + v / 10);
+        break;
+    }
+  }
+}
+
+function bike(S: Shape, x: number, z: number) {
+  const f = 0x5fc3ea;
+  for (const k of [-0.5, 0.5]) S.quad([x + k - 0.3, 0.05, z], [x + k + 0.3, 0.05, z], [x + k + 0.3, 0.65, z], [x + k - 0.3, 0.65, z], 0x2b2e30, 0, true);
+  S.beam([x - 0.5, 0.4, z], [x + 0.05, 0.42, z], 0.06, f); S.beam([x + 0.05, 0.42, z], [x + 0.42, 0.85, z], 0.08, f); S.beam([x - 0.12, 0.4, z], [x - 0.18, 0.95, z], 0.05, f);
+  S.box(x - 0.2, 0.97, z, 0.24, 0.07, 0.14, 0x26282a); S.box(x + 0.4, 1.02, z, 0.06, 0.05, 0.5, 0x26282a);
+}
+
+/** Rail lines: rails and ties, plus girders where the line is raised. */
+function tracks(a: Pack['a'], size: number, S: Shape) {
+  const { t0, txy, tz, tf } = a;
+  S.at(size / 2, 0, size / 2);
+  for (let l = 0; l + 1 < t0.length; l++) {
+    let run = 0.4, beam = 3;
+    for (let i = t0[l]; i + 1 < t0[l + 1]; i++) {
+      const ax = txy[i * 2] * 0.01, az = txy[i * 2 + 1] * 0.01, ay = tz[i] * 0.01, bx = txy[i * 2 + 2] * 0.01, bz = txy[i * 2 + 3] * 0.01, by = tz[i + 1] * 0.01;
+      const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz);
+      if (L < 0.05) continue;
+      const ux = dx / L, uz = dz / L, nx = -uz, nz = ux, up = tf[i] & 1, metra = tf[i] & 2;
+      const at = (t: number, o: number, y: number) => [ax + ux * t + nx * o, ay + ((by - ay) * t) / L + y, az + uz * t + nz * o];
+      for (const o of metra ? [-0.72, 0.72] : [-0.72, 0.72, 1.35]) {
+        const w = 0.045, y = o > 1 ? 0.12 : 0;
+        S.quad(at(0, o + w, y), at(L, o + w, y), at(L, o - w, y), at(0, o - w, y), RAIL);
+        S.quad(at(0, o + w, y - 0.16), at(L, o + w, y - 0.16), at(L, o + w, y), at(0, o + w, y), 0x7a5d49);
+        S.quad(at(L, o - w, y - 0.16), at(0, o - w, y - 0.16), at(0, o - w, y), at(L, o - w, y), 0x7a5d49);
+      }
+      const gap = up ? 0.86 : 0.8, hw = 0.2, hl = 1.32;
+      for (; run < L; run += gap) {
+        const y = -0.15;
+        S.quad(at(run - hw, hl, y), at(run + hw, hl, y), at(run + hw, -hl, y), at(run - hw, -hl, y), TIE);
+        if (!up) continue;
+        S.quad(at(run + hw, hl, y - 0.2), at(run + hw, -hl, y - 0.2), at(run + hw, -hl, y), at(run + hw, hl, y), TIE);
+        S.quad(at(run - hw, -hl, y - 0.2), at(run - hw, hl, y - 0.2), at(run - hw, hl, y), at(run - hw, -hl, y), TIE);
+        S.quad(at(run - hw, -hl, y - 0.2), at(run + hw, -hl, y - 0.2), at(run + hw, hl, y - 0.2), at(run - hw, hl, y - 0.2), 0x55483d);
+      }
+      run -= L;
+      if (up) {
+        for (const o of [-0.95, 0.95]) {
+          const y0 = -1.5, y1 = -0.35;
+          S.quad(at(0, o, y0), at(L, o, y0), at(L, o, y1), at(0, o, y1), GIRDER, 0, true);
+          S.quad(at(0, o - 0.17, y0), at(L, o - 0.17, y0), at(L, o + 0.17, y0), at(0, o + 0.17, y0), GIRDER);
+        }
+        for (; beam < L; beam += 12) {
+          const p = at(beam, -2.15, -1.35), q = at(beam, 2.15, -1.35);
+          S.beam(p, q, 0.5, GIRDER);
+        }
+        beam -= L;
+      }
+    }
+  }
+}
+
+export const RAIL_H = 1.07;
+function railings(a: Pack['a'], size: number, S: Shape) {
+  const q = size / 65535;
+  S.at(0, 0, 0);
+  for (let i = 0; i < a.dek.length; i++) {
+    if (a.dek[i] !== 1) continue;
+    const ax = a.dex[i * 4] * q, az = a.dex[i * 4 + 1] * q, bx = a.dex[i * 4 + 2] * q, bz = a.dex[i * 4 + 3] * q, ay = a.dez[i * 2] * 0.01, by = a.dez[i * 2 + 1] * 0.01;
+    const L = Math.hypot(bx - ax, bz - az);
+    if (L < 0.05) continue;
+    const c = 0x5d6b66;
+    for (const [y0, y1] of [[1.0, RAIL_H], [0.55, 0.6], [0.12, 0.17]] as const)
+      S.quad([ax, ay + y0, az], [bx, by + y0, bz], [bx, by + y1, bz], [ax, ay + y1, az], c, 0, true);
+    const n = Math.max(1, Math.round(L / 1.6)), w = 0.03 / L;
+    for (let k = 0; k < n; k++) {
+      const t = (k + 0.5) / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t, y = ay + (by - ay) * t, ex = (bx - ax) * w, ez = (bz - az) * w;
+      S.quad([x - ex, y, z - ez], [x + ex, y, z + ez], [x + ex, y + 1.03, z + ez], [x - ex, y + 1.03, z - ez], c, 0, true);
+    }
+  }
+}
+
+/** Raised ground floor by style; must match b0 in the facade shader. */
+export const BASE: Record<number, number> = { [STYLE.FRAME]: 0.8, [STYLE.BRICK]: 1.1, [STYLE.GREYSTONE]: 1.3, [STYLE.COURTYARD]: 1.1, [STYLE.MODERN]: 0.2, [STYLE.CIVIC]: 1, [STYLE.CHURCH]: 1.6 };
+/** Storeys to draw: the recorded count unless it makes floors implausibly tall or low. */
+export function storeys(st: number, rec: number, H: number): number {
+  const top = st === STYLE.FRAME ? 0.4 : 0.8, h = Math.max(2, H - (BASE[st] ?? 0) - top), tall = st === STYLE.INDUSTRIAL || st === STYLE.CIVIC || st === STYLE.BIGBOX ? 5.4 : 4.3;
+  if (st === STYLE.CHURCH) return 1;
+  const n = Math.max(1, rec);
+  return h / n > tall ? Math.max(1, Math.round(h / (tall - 0.9))) : h / n < 2.45 ? Math.max(1, Math.floor(h / 2.7)) : n;
+}
+export const doorU = (seed: number, L: number) => Math.min(Math.max(L * (0.2 + 0.15 * ((seed & 255) % 5)), 1.1), L - 1.1);
+
+/** Stoops, wooden back porches and rooftop boxes. All placed by rule. */
+function houseTrim(a: Pack['a'], size: number, S: Shape) {
+  const { bp0, pr0, rv0, vxy, vf, pz1, bstyle, bseed, bflag, bfl, bgmed, proof } = a;
+  const c = size / 2;
+  const rings: { r: Float32Array; x0: number; x1: number; z0: number; z1: number }[] = [];
+  for (let b = 0; b < bstyle.length; b++) {
+    const s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], r = new Float32Array((e - s) * 2);
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (let i = 0; i < r.length; i += 2) {
+      const x = (r[i] = vxy[s * 2 + i] * 0.01), z = (r[i + 1] = vxy[s * 2 + i + 1] * 0.01);
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z);
+    }
+    rings.push({ r, x0, x1, z0, z1 });
+  }
+  const taken = (x: number, z: number) => rings.some((q) => x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1 && inRing(q.r, x, z));
+  for (let b = 0; b < bstyle.length; b++) {
+    if (bflag[b] & 4) continue;
+    const st = bstyle[b], sd = bseed[b], g = bgmed[b] * 0.01, q = bp0[b], b0 = BASE[st] ?? 0, top = pz1[q] * 0.01, lv = storeys(st, bfl[b], top - g + 0.5), r = pr0[q], s = rv0[r], e = rv0[r + 1];
+    const fh = Math.max(2.2, (top - g + (proof[q] < 0 ? 0.5 : 0) - b0 - (st === STYLE.FRAME ? 0.4 : 0.8)) / lv);
+    let porch = 0;
+    for (let i = s; i < e; i++) {
+      const j = i + 1 < e ? i + 1 : s, ax = vxy[i * 2] * 0.01, az = vxy[i * 2 + 1] * 0.01, dx = vxy[j * 2] * 0.01 - ax, dz = vxy[j * 2 + 1] * 0.01 - az, L = Math.hypot(dx, dz);
+      const kind = vf[i] & 3;
+      if (L < 2.6 || kind < 2) continue;
+      const ux = dx / L, uz = dz / L, nx = -uz, nz = ux; // outward
+      const ang = Math.atan2(-nz, nx);
+      if (kind === 2 && vf[i] & 4 && !(bflag[b] & 1) && b0 > 0.4) {
+        const u = doorU(sd, L), n = Math.max(3, Math.round(b0 / 0.19)), col = st === STYLE.FRAME ? 0x9a8468 : 0xb9b3a6;
+        S.at(c + ax + ux * u, g, c + az + uz * u, ang);
+        S.box(0.5, b0 / 2 - 0.2, 0, 1, b0 + 0.36, 1.9, col, 0, 'bk');
+        for (let k = 1; k < n; k++) { const h = b0 * (1 - k / n); S.box(1 + (k - 0.5) * 0.28, h / 2 - 0.2, 0, 0.28, h + 0.4, 1.7, col, 0, 'bk'); }
+      }
+      if (kind === 3 && !porch && lv >= 2 && L > 4.4 && proof[q] < 0 && (st === STYLE.BRICK || st === STYLE.GREYSTONE || st === STYLE.COURTYARD) && (sd * 37) % 10 < 7) {
+        const w = Math.min(L - 0.8, 4.6), D = 1.9, mx = ax + dx / 2, mz = az + dz / 2;
+        if (taken(mx + nx * 2.3 + ux * w / 2, mz + nz * 2.3 + uz * w / 2) || taken(mx + nx * 2.3 - ux * w / 2, mz + nz * 2.3 - uz * w / 2)) continue;
+        porch = 1;
+        const col = [0x8f8a80, 0x7d6a56, 0xa39a8c, 0x6f6f6b][sd % 4], n = Math.min(lv, 5);
+        S.at(c + mx, g, c + mz, ang);
+        for (let k = 0; k < n; k++) {
+          const y = b0 + k * fh;
+          S.box(D / 2, y, 0, D, 0.16, w, col, 0, 'k');
+          S.box(D, y + 0.95, 0, 0.07, 0.09, w, col, 0, 'k'); S.box(D, y + 0.5, 0, 0.05, 0.07, w, col, 0, 'tbk');
+          for (const o of [-1, 1]) S.box(D / 2, y + 0.95, (o * w) / 2, D, 0.09, 0.07, col, 0, 'k');
+          if (k) S.beam([D - 0.45, y - fh, -w / 2 + 0.4], [D - 0.45, y, w / 2 - 0.9], 0.34, col);
+          else S.beam([D + 0.1, -0.1, -w / 2 - 1.1], [D - 0.4, y, -w / 2 + 0.4], 0.34, col);
+        }
+        const h = b0 + (n - 1) * fh + 2.5;
+        for (const o of [-1, 1]) S.box(D - 0.07, h / 2 - 0.2, o * (w / 2 - 0.07), 0.14, h + 0.4, 0.14, col, 0, 'b');
+        S.box(D / 2, h + 0.05, 0, D + 0.3, 0.12, w + 0.3, 0x86827b, 0, 'k');
+      }
+    }
+    // Rooftop boxes and chimneys.
+    const R = rings[b], area = (R.x1 - R.x0) * (R.z1 - R.z0);
+    if (st === STYLE.GARAGE || st === STYLE.CANOPY || st === STYLE.DECK) continue;
+    if (proof[q] >= 0) {
+      const k = proof[q] * 8, f = a.roof;
+      if (sd % 3) { const x = f[k] + Math.cos(f[k + 2]) * 1.8, z = -(f[k + 1] + Math.sin(f[k + 2]) * 1.8); if (inRing(R.r, x, z)) S.at(c + x, f[k + 5] - 0.9, c + z, f[k + 2]).box(0, 0.8, 0, 0.6, 1.7, 0.6, 0x9a5f4a, 0, 'b'); }
+      continue;
+    }
+    const want = area > 1500 ? 6 : area > 500 ? 3 : area > 90 ? 1 : 0;
+    for (let k = 0, t = 0; k < want && t < want * 3; t++) {
+      const f = (m: number) => ((sd * m + t * 97 + 13) % 101) / 101, x = R.x0 + (R.x1 - R.x0) * (0.15 + 0.7 * f(31)), z = R.z0 + (R.z1 - R.z0) * (0.15 + 0.7 * f(57));
+      const bw = 1.3 + 2.4 * f(17), bd = 1.3 + 2 * f(71), h = 0.9 + 1.5 * f(41);
+      if (![[1, 1], [1, -1], [-1, 1], [-1, -1]].every(([m, o]) => inRing(R.r, x + (m * bw) / 1.6, z + (o * bd) / 1.6))) continue;
+      k++;
+      S.at(c + x, top, c + z, 0).box(0, h / 2, 0, bw, h, bd, [0xb7b6b1, 0x9c9a94, 0xc9c4b8, 0x8f7f72][(sd + t) % 4], 0, 'b');
+    }
+  }
+}

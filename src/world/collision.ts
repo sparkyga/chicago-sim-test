@@ -36,42 +36,57 @@ export function inPrism(p: Prism, x: number, z: number): boolean {
 
 export const topAt = (p: Prism, x: number, z: number) => (p.roof ? roofY(p.roof, x, z) : p.z1);
 
+/** Thin wall such as a railing. */
+export interface Seg { ax: number; az: number; bx: number; bz: number; y0: number; y1: number; minX: number; maxX: number; minZ: number; maxZ: number }
+/** Pole, trunk or column. */
+export interface Post { x: number; z: number; r: number; y0: number; y1: number }
+
 const CELL = 16;
 const key = (i: number, j: number) => (i + 4096) * 8192 + (j + 4096);
 
-export class CollisionWorld {
-  private grid = new Map<number, Prism[]>();
-  count = 0;
-
-  add(list: Prism[]) { for (const p of list) this.each(p, (k) => { const c = this.grid.get(k); if (c) c.push(p); else this.grid.set(k, [p]); }); this.count += list.length; }
-
-  remove(list: Prism[]) {
-    const dead = new Set(list);
-    for (const p of list) this.each(p, (k) => {
-      const c = this.grid.get(k);
-      if (!c) return;
-      const r = c.filter((q) => !dead.has(q));
+class Cells<T> {
+  private grid = new Map<number, T[]>();
+  constructor(private box: (t: T) => [number, number, number, number]) {}
+  private each(t: T, f: (k: number) => void) {
+    const [x0, z0, x1, z1] = this.box(t);
+    for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) for (let j = Math.floor(z0 / CELL); j <= Math.floor(z1 / CELL); j++) f(key(i, j));
+  }
+  add(list: T[]) { for (const t of list) this.each(t, (k) => { const c = this.grid.get(k); if (c) c.push(t); else this.grid.set(k, [t]); }); }
+  remove(list: T[]) {
+    const dead = new Set(list), keys = new Set<number>();
+    for (const t of list) this.each(t, (k) => keys.add(k));
+    for (const k of keys) {
+      const r = (this.grid.get(k) ?? []).filter((q) => !dead.has(q));
       if (r.length) this.grid.set(k, r); else this.grid.delete(k);
-    });
-    this.count -= list.length;
+    }
   }
-
-  private each(p: Prism, f: (k: number) => void) {
-    for (let i = Math.floor(p.minX / CELL); i <= Math.floor(p.maxX / CELL); i++)
-      for (let j = Math.floor(p.minZ / CELL); j <= Math.floor(p.maxZ / CELL); j++) f(key(i, j));
-  }
-
-  near(x: number, z: number, r: number, out: Prism[] = []): Prism[] {
+  near(x: number, z: number, r: number, out: T[]): T[] {
     out.length = 0;
-    for (let i = Math.floor((x - r) / CELL); i <= Math.floor((x + r) / CELL); i++)
-      for (let j = Math.floor((z - r) / CELL); j <= Math.floor((z + r) / CELL); j++) {
-        const c = this.grid.get(key(i, j));
-        if (c) for (const p of c) if (x + r > p.minX && x - r < p.maxX && z + r > p.minZ && z - r < p.maxZ && !out.includes(p)) out.push(p);
+    const i0 = Math.floor((x - r) / CELL), i1 = Math.floor((x + r) / CELL), j0 = Math.floor((z - r) / CELL), j1 = Math.floor((z + r) / CELL), one = i0 === i1 && j0 === j1;
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+      const c = this.grid.get(key(i, j));
+      if (c) for (const t of c) {
+        const [a, b, d, e] = this.box(t);
+        if (x + r > a && x - r < d && z + r > b && z - r < e && (one || !out.includes(t))) out.push(t);
       }
+    }
     return out;
   }
+}
+
+export interface Solids { prisms: Prism[]; segs: Seg[]; posts: Post[] }
+
+export class CollisionWorld {
+  private prisms = new Cells<Prism>((p) => [p.minX, p.minZ, p.maxX, p.maxZ]);
+  private segs = new Cells<Seg>((p) => [p.minX, p.minZ, p.maxX, p.maxZ]);
+  private posts = new Cells<Post>((p) => [p.x - p.r, p.z - p.r, p.x + p.r, p.z + p.r]);
+  count = 0;
+
+  add(s: Solids) { this.prisms.add(s.prisms); this.segs.add(s.segs); this.posts.add(s.posts); this.count += s.prisms.length + s.segs.length + s.posts.length; }
+  remove(s: Solids) { this.prisms.remove(s.prisms); this.segs.remove(s.segs); this.posts.remove(s.posts); this.count -= s.prisms.length + s.segs.length + s.posts.length; }
 
   private tmp: Prism[] = [];
+  near(x: number, z: number, r: number, out: Prism[] = []) { return this.prisms.near(x, z, r, out); }
 
   /** Highest building surface at (x, z) that is not above `maxY`. */
   floor(x: number, z: number, maxY: number): { y: number; prism: Prism | null } {
@@ -84,13 +99,22 @@ export class CollisionWorld {
     return { y, prism: best };
   }
 
-  /** Is the point inside any solid between y0 and y1? */
+  /** Lowest building underside at or above `minY`, for things that hang over the street. */
+  ceiling(x: number, z: number, minY: number): number {
+    let y = Infinity;
+    for (const p of this.near(x, z, 0.01, this.tmp)) if (p.z0 >= minY && p.z0 < y && inPrism(p, x, z)) y = p.z0;
+    return y;
+  }
+
+  /** Is the point inside any building between y0 and y1? */
   blocked(x: number, z: number, y0: number, y1: number): boolean {
     for (const p of this.near(x, z, 0.01, this.tmp)) if (p.z0 < y1 && topAt(p, x, z) > y0 && inPrism(p, x, z)) return true;
     return false;
   }
 
   private hit: Prism[] = [];
+  private hitS: Seg[] = [];
+  private hitP: Post[] = [];
 
   /** Push a vertical cylinder out of walls. Returns the new position and the
    *  sum of the contact normals (zero length when nothing was touched). */
@@ -98,7 +122,8 @@ export class CollisionWorld {
     let hx = 0, hz = 0;
     for (let it = 0; it < 4; it++) {
       let bx = 0, bz = 0, depth = 0;
-      for (const p of this.near(x, z, r, this.hit)) {
+      const take = (nx: number, nz: number, pen: number) => { if (pen > depth + 1e-5) { depth = pen; bx = nx; bz = nz; } };
+      for (const p of this.prisms.near(x, z, r, this.hit)) {
         if (p.z0 >= y1) continue;
         if (!p.roof && p.z1 <= y0 + step) continue;
         let bd = Infinity, px = 0, pz = 0;
@@ -112,15 +137,21 @@ export class CollisionWorld {
         if (p.roof && roofY(p.roof, px, pz) <= y0 + step) continue;
         const inside = inPrism(p, x, z);
         if (inside && topAt(p, x, z) <= y0 + step) continue;
-        const d = Math.sqrt(bd);
-        const pen = inside ? d + r : r - d;
-        if (pen > depth + 1e-5) {
-          depth = pen;
-          let nx = x - px, nz = z - pz;
-          if (d < 1e-6) { nx = 1; nz = 0; } else { nx /= d; nz /= d; }
-          if (inside) { nx = -nx; nz = -nz; }
-          bx = nx; bz = nz;
-        }
+        const d = Math.sqrt(bd), pen = inside ? d + r : r - d;
+        let nx = x - px, nz = z - pz;
+        if (d < 1e-6) { nx = 1; nz = 0; } else { nx /= d; nz /= d; }
+        take(inside ? -nx : nx, inside ? -nz : nz, pen);
+      }
+      for (const s of this.segs.near(x, z, r, this.hitS)) {
+        if (s.y0 >= y1 || s.y1 <= y0 + step) continue;
+        const ex = s.bx - s.ax, ez = s.bz - s.az, t = Math.max(0, Math.min(1, ((x - s.ax) * ex + (z - s.az) * ez) / (ex * ex + ez * ez || 1)));
+        const dx = x - s.ax - ex * t, dz = z - s.az - ez * t, d = Math.hypot(dx, dz);
+        if (d < r) take(d < 1e-6 ? 1 : dx / d, d < 1e-6 ? 0 : dz / d, r - d);
+      }
+      for (const p of this.posts.near(x, z, r, this.hitP)) {
+        if (p.y0 >= y1 || p.y1 <= y0 + step) continue;
+        const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz);
+        if (d < r + p.r) take(d < 1e-6 ? 1 : dx / d, d < 1e-6 ? 0 : dz / d, r + p.r - d);
       }
       if (depth <= 1e-5) break;
       x += bx * (depth + 1e-4);

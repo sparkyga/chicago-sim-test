@@ -125,11 +125,11 @@ def main():
         am = t.get("amenity") or amen.get(i)
         fl = b["flags"][(0, 0, 0)] & 3
         fronted = (fl == FRONT).any()
-        if bt == "roof" or bt == "carport":
+        if (bt == "roof" or bt == "carport") and h < 14:
             s = CANOPY
         elif am == "place_of_worship" and h > 7 or bt in ("church", "cathedral", "chapel", "synagogue", "temple"):
             s = CHURCH if h > 6 else CIVIC
-        elif t.get("amenity") == "parking" or bt == "parking" or "PARKING" in ((b["city"] or {}).get("bldg_name1") or "").upper():
+        elif h < 40 and (t.get("amenity") == "parking" or bt == "parking" or "PARKING" in ((b["city"] or {}).get("bldg_name1") or "").upper()):
             s = DECK
         elif (bt in ("garage", "garages", "shed") or area < 80) and h < 6.0 and not (fronted and area > 60 and shop):
             s = GARAGE

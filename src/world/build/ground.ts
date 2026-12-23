@@ -22,31 +22,31 @@ export interface GroundGeo {
   wpos: Float32Array; wkind: Uint8Array; widx: Uint16Array | Uint32Array;
 }
 
-/** Level of still water by class; ponds carry their own level. */
-export const FLAT_WATER = -0.6;
-
-export function buildGround(p: Pack, size: number, flat: boolean): GroundGeo {
+export function buildGround(p: Pack, size: number): GroundGeo {
   const a = p.a;
   const gxy = a.gxy as Uint16Array, gk = a.gk as Uint8Array, gi = a.gi, sk = a.sk as Uint16Array;
   const wxy = a.wxy as Uint16Array, wk = a.wk as Uint8Array, wi = a.wi;
   const wy = a.wy as Int16Array | undefined;
-  const H = new HeightGrid(flat ? null : (a.hgt as Int16Array));
+  const H = new HeightGrid(a.hgt as Int16Array);
   const q = size / 65535;
   const nv = gk.length, ns = sk.length / 6;
   // Each height step adds a vertical face, kerbs also a light top strip.
   let kerbs = 0;
   for (let s = 0; s < ns; s++) if (!isWater(sk[s * 6 + 5])) kerbs++;
-  const V = nv + ns * 4 + kerbs * 4;
+  // Decks: top, underside, kerbs and edges.
+  const dk = a.dk as Uint8Array | undefined, nd = dk ? dk.length : 0, di = a.di, dkb = a.dkbx ? a.dkbx.length / 4 : 0, de = a.dek ? a.dek.length : 0;
+  let par = 0;
+  for (let i = 0; i < de; i++) if (a.dek[i] === 2) par++;
+  const V = nv + ns * 4 + kerbs * 4 + nd * 2 + (dkb + de + par * 2) * 4;
   const pos = new Float32Array(V * 3), nrm = new Int8Array(V * 4), cls = new Uint8Array(V);
-  const idx = new Uint32Array(gi.length + (ns + kerbs) * 6);
+  const idx = new Uint32Array(gi.length + (ns + kerbs) * 6 + (nd ? di.length * 2 : 0) + (dkb + de + par * 2) * 6);
   for (let i = 0; i < nv; i++) {
     const x = gxy[i * 2] * q, z = gxy[i * 2 + 1] * q;
     pos[i * 3] = x;
     pos[i * 3 + 1] = H.at(x, z) + RAISE[gk[i]];
     pos[i * 3 + 2] = z;
     cls[i] = gk[i];
-    if (flat) nrm[i * 4 + 1] = 127;
-    else {
+    {
       const dx = (H.at(x + 1.5, z) - H.at(x - 1.5, z)) / 3, dz = (H.at(x, z + 1.5) - H.at(x, z - 1.5)) / 3;
       const l = 127 / Math.hypot(dx, 1, dz);
       nrm[i * 4] = -dx * l; nrm[i * 4 + 1] = l; nrm[i * 4 + 2] = -dz * l;
@@ -73,7 +73,7 @@ export function buildGround(p: Pack, size: number, flat: boolean): GroundGeo {
     const nx = -dz / l, nz = dx / l; // towards the lower side
     if (isWater(lo)) {
       const c = hi === C.SAND ? C.SAND : hi === C.GRASS || hi === C.WOODS || hi === C.LAWN || hi === C.MEADOW ? C.DIRT : C.WALL;
-      const y = Math.min(ya, yb, flat ? FLAT_WATER : 0) - 1.2;
+      const y = Math.min(ya, yb, 0) - 1.2;
       put(0, ax, y, az, nx, 0, nz, c); put(1, bx, y, bz, nx, 0, nz, c);
       put(2, bx, yb, bz, nx, 0, nz, c); put(3, ax, ya, az, nx, 0, nz, c);
       quad();
@@ -88,11 +88,48 @@ export function buildGround(p: Pack, size: number, flat: boolean): GroundGeo {
       quad();
     }
   }
+  if (dk) {
+    const { dxy, dz, dt, dkbx, dkbz, dex, dez, dek, det } = a, o = v;
+    for (let i = 0; i < nd; i++) {
+      const x = dxy[i * 2] * q, z = dxy[i * 2 + 1] * q, y = dz[i] * 0.01;
+      for (const s of [0, 1]) {
+        const j = o + i + s * nd;
+        pos[j * 3] = x; pos[j * 3 + 1] = s ? y - dt[i] * 0.1 : y + RAISE[dk[i]]; pos[j * 3 + 2] = z;
+        nrm[j * 4 + 1] = s ? -127 : 127;
+        cls[j] = s ? C.WALL : dk[i];
+      }
+    }
+    for (let i = 0; i < di.length; i += 3) {
+      idx[k++] = o + di[i]; idx[k++] = o + di[i + 1]; idx[k++] = o + di[i + 2];
+      idx[k++] = o + nd + di[i]; idx[k++] = o + nd + di[i + 2]; idx[k++] = o + nd + di[i + 1];
+    }
+    v += nd * 2;
+    const face = (ax: number, az: number, bx: number, bz: number, a0: number, b0: number, a1: number, b1: number, sign: number, c: number) => {
+      const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1, nx = (-dz / l) * sign, nz = (dx / l) * sign;
+      if (sign > 0) { put(0, ax, a0, az, nx, 0, nz, c); put(1, bx, b0, bz, nx, 0, nz, c); put(2, bx, b1, bz, nx, 0, nz, c); put(3, ax, a1, az, nx, 0, nz, c); }
+      else { put(0, bx, b0, bz, nx, 0, nz, c); put(1, ax, a0, az, nx, 0, nz, c); put(2, ax, a1, az, nx, 0, nz, c); put(3, bx, b1, bz, nx, 0, nz, c); }
+      quad();
+    };
+    for (let i = 0; i < dkb; i++) {
+      const [ax, az, bx, bz] = [dkbx[i * 4] * q, dkbx[i * 4 + 1] * q, dkbx[i * 4 + 2] * q, dkbx[i * 4 + 3] * q], ya = dkbz[i * 2] * 0.01, yb = dkbz[i * 2 + 1] * 0.01;
+      face(ax, az, bx, bz, ya - 0.04, yb - 0.04, ya + CURB_H, yb + CURB_H, 1, C.CURB);
+    }
+    for (let i = 0; i < de; i++) {
+      const [ax, az, bx, bz] = [dex[i * 4] * q, dex[i * 4 + 1] * q, dex[i * 4 + 2] * q, dex[i * 4 + 3] * q], ya = dez[i * 2] * 0.01, yb = dez[i * 2 + 1] * 0.01;
+      const th = dek[i] ? det[i] * 0.1 : 0.35, up = dek[i] === 2 ? 0.86 : CURB_H;
+      face(ax, az, bx, bz, ya - th, yb - th, ya + up, yb + up, 1, dek[i] === 4 ? C.DECK : C.WALL);
+      if (dek[i] !== 2) continue;
+      const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1, w = 0.24, ix = (dz / l) * w, iz = (-dx / l) * w;
+      face(ax + ix, az + iz, bx + ix, bz + iz, ya, yb, ya + up, yb + up, -1, C.WALL);
+      put(0, ax, ya + up, az, 0, 1, 0, C.DECK); put(1, bx, yb + up, bz, 0, 1, 0, C.DECK); put(2, bx + ix, yb + up, bz + iz, 0, 1, 0, C.DECK); put(3, ax + ix, ya + up, az + iz, 0, 1, 0, C.DECK);
+      quad();
+    }
+  }
   const wn = wk.length;
   const wpos = new Float32Array(wn * 3);
   for (let i = 0; i < wn; i++) {
     wpos[i * 3] = wxy[i * 2] * q;
-    wpos[i * 3 + 1] = flat ? FLAT_WATER : wy ? wy[i] * 0.01 : 0;
+    wpos[i * 3 + 1] = wy ? wy[i] * 0.01 : 0;
     wpos[i * 3 + 2] = wxy[i * 2 + 1] * q;
   }
   return { pos, nrm, cls, idx: packIndex(idx, V), wpos, wkind: wk.slice(), widx: wi.slice() as Uint16Array };

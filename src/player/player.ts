@@ -1,5 +1,5 @@
 import type { Input } from '../core/input';
-import type { World } from '../world/world';
+import type { Floor, World } from '../world/world';
 
 export const RADIUS = 0.34, HEIGHT = 1.8, EYE = 1.66;
 const WALK = 3.6, RUN = 9, SWIM = 2.4, GRAVITY = 20, JUMP = 6.6, STEP = 0.55, CLIMB_OUT = 2.6;
@@ -13,24 +13,22 @@ export class Player {
   swimming = false;
   autoRun = false;
   running = false;
+  /** What is underfoot. */
+  on: Floor = { y: 0, cls: 0, kind: 'ground', prism: null };
   /** Smoothed eye height, so kerbs do not jolt the view. */
   eyeY = EYE;
 
   constructor(private world: World) {}
 
+  /** Put the player on the street, on a bridge over water, or on a roof if a building is there. */
   place(x: number, z: number, yaw = this.yaw) {
     [this.x, this.z] = this.world.clampToPlay(x, z);
     this.yaw = yaw;
     this.vx = this.vy = this.vz = 0;
-    this.y = this.floor(this.x, this.z, 1e4);
+    const s = this.world.surface(this.x, this.z), up = this.world.floor(this.x, this.z, 1e4);
+    this.y = up.kind === 'roof' || s.water ? up.y : this.world.floor(this.x, this.z, s.y + 0.6).y;
+    if (s.water && up.kind === 'water') this.y = Math.max(this.y, s.y - 1.3);
     this.eyeY = this.y + EYE;
-  }
-
-  /** Highest surface not above maxY: roofs, else ground or lake bed. */
-  floor(x: number, z: number, maxY: number) {
-    const s = this.world.surface(x, z);
-    const g = s.water ? s.y - 1.35 : s.y;
-    return Math.max(g, this.world.collision.floor(x, z, maxY).y);
   }
 
   update(dt: number, input: Input) {
@@ -59,7 +57,7 @@ export class Player {
     this.swimming = s0.water && this.y < s0.y - 0.9;
     if (this.swimming) {
       const target = s0.y - 1.3;
-      this.vy += ((target - this.y) * 6 - this.vy) * (1 - Math.exp(-6 * h));
+      this.vy += ((Math.max(target, s0.y - W.depth(this.x, this.z, s0.cls)) - this.y) * 6 - this.vy) * (1 - Math.exp(-6 * h));
     } else this.vy -= GRAVITY * h;
     if (this.grounded && input.held('Space') && !this.swimming) { this.vy = JUMP; this.grounded = false; }
 
@@ -76,7 +74,12 @@ export class Player {
       [this.x, this.z] = W.clampToPlay(p.x, p.z);
     }
     this.y += this.vy * h;
-    const floor = this.floor(this.x, this.z, this.y + step + 0.02);
+    if (this.vy > 0) {
+      const c = W.ceiling(this.x, this.z, this.y + 0.9);
+      if (this.y + HEIGHT > c) { this.y = c - HEIGHT; this.vy = 0; }
+    }
+    this.on = W.floor(this.x, this.z, this.y + step + 0.02);
+    const floor = this.on.y;
     if (this.y <= floor) {
       this.y = floor;
       this.vy = Math.max(0, this.vy);
@@ -89,7 +92,7 @@ export class Player {
   private slide(dx: number, dz: number, step: number) {
     const x = this.x + dx, z = this.z + dz;
     const s = this.world.surface(x, z);
-    if (!s.water && s.y > this.y + step) { if (dx) this.vx = 0; else this.vz = 0; return; }
+    if ((!s.water && s.y > this.y + step) || this.world.slab(x, z, this.y + step, this.y + HEIGHT - 0.1)) { if (dx) this.vx = 0; else this.vz = 0; return; }
     this.x = x;
     this.z = z;
   }

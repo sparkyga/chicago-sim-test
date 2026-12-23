@@ -31,3 +31,23 @@ export function buildingColor(style: number, seed: number): number[] {
   const j = 0.94 + (((seed * 31) & 127) / 127) * 0.12;
   return [Math.min(255, c[0] * j), Math.min(255, c[1] * j), Math.min(255, c[2] * j)];
 }
+
+const S = [0xb08c72, 0xa88a74, 0xbb9a7c, 0x9c7f6d, 0xc0a184].map(hex);
+/** Side and rear walls of masonry buildings are common brick, not face brick. */
+export function sideColor(style: number, seed: number, front: number[]): number[] {
+  if (style === STYLE.BRICK || style === STYLE.GREYSTONE || style === STYLE.STORE || style === STYLE.COURTYARD) {
+    const c = S[(seed * 131) % S.length], k = style === STYLE.GREYSTONE ? 0.1 : 0.35;
+    return c.map((v, i) => v * (1 - k) + front[i] * k);
+  }
+  return front;
+}
+
+const FLAT = [0xb9b5ad, 0xa29e97, 0x86837f, 0xc6c3bb, 0x958d83].map(hex);
+const PITCH = [0x6d625b, 0x7a6a5e, 0x5b5a5e, 0x82756a, 0x6a5048, 0x55605e].map(hex);
+export function roofColor(style: number, seed: number, pitched = false): number[] {
+  const p = pitched ? PITCH : FLAT;
+  void style;
+  return p[(seed * 53) % p.length];
+}
+
+export const PAINT = [0xe9e8e4, 0x23262b, 0x8d9297, 0xc4c8cb, 0x5a6068, 0x7d1f22, 0x23436b, 0x3a4d42, 0xb9ad96, 0xa33d2a, 0x2f5f86, 0xd2b43f];

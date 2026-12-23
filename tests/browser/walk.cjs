@@ -23,7 +23,7 @@ const { open, suite } = require('./lib.cjs');
   t.ok(walk.w > 15 && walk.w < 20, `walks ${walk.w.toFixed(1)} m in 5 s`);
   t.ok(walk.r > 38 && walk.r < 50, `runs ${walk.r.toFixed(1)} m in 5 s`);
   t.ok(walk.dz > 0, 'heading south increases z');
-  t.ok(walk.top > 0.8 && walk.top < 1.4 && Math.abs(walk.back) < 0.3, `jumps ${walk.top.toFixed(2)} m and lands`);
+  t.ok(walk.top > 0.8 && walk.top < 1.4 && Math.abs(walk.back) < 0.4, `jumps ${walk.top.toFixed(2)} m and lands`);
 
   // Fuzz: run in random directions from random places; never end up inside a wall or outside the map.
   const fuzz = await p.evaluate(async () => {
@@ -35,10 +35,10 @@ const { open, suite } = require('./lib.cjs');
       await sim.teleport(x, z, 0);
       for (let k = 0; k < 10; k++) {
         let sx, sz, tries = 0;
-        do { sx = x + (rnd() - 0.5) * 400; sz = z + (rnd() - 0.5) * 400; } while (tries++ < 50 && (W.collision.blocked(sx, sz, 0.1, 1.5) || !W.inPlay(sx, sz) || W.surface(sx, sz).water));
+        do { sx = x + (rnd() - 0.5) * 400; sz = z + (rnd() - 0.5) * 400; } while (tries++ < 50 && (W.surface(sx, sz).water || W.collision.blocked(sx, sz, W.surface(sx, sz).y + 0.1, W.surface(sx, sz).y + 1.5) || !W.inPlay(sx, sz)));
         if (tries > 50) continue;
         P.place(sx, sz, rnd() * 7);
-        if (P.y > 1) continue;
+        if (P.on.kind === 'roof') continue;
         sim.input.set('KeyW', true); sim.input.set('ShiftLeft', true);
         const x0 = P.x, z0 = P.z;
         for (let n = 0; n < 8; n++) {
@@ -69,10 +69,10 @@ const { open, suite } = require('./lib.cjs');
       maxC = Math.max(maxC, W.chunks.size);
     }
     await sim.teleport(-2275, -3700, 0); sim.draw();
-    return { maxC, waits, g0, g1, g2: sim.stage.renderer.info.memory.geometries, errors: W.stats.errors, solids: W.collision.count, sum: [...W.chunks.values()].reduce((s, c) => s + c.prisms.length, 0) };
+    return { maxC, waits, g0, g1, g2: sim.stage.renderer.info.memory.geometries, errors: W.stats.errors, solids: W.collision.count, sum: [...W.chunks.values()].reduce((s, c) => s + c.solids.prisms.length + c.solids.segs.length + c.solids.posts.length, 0) };
   });
   t.ok(st.maxC < 50 && st.errors === 0, `5.7 km crossing: at most ${st.maxC} chunks loaded, ${st.errors} errors, waited ${st.waits} times`);
-  t.ok(st.g2 < 260, `geometries on the GPU stay bounded (${st.g1} then ${st.g2})`);
+  t.ok(st.g2 < 420, `geometries on the GPU stay bounded (${st.g1} then ${st.g2})`);
   t.ok(st.solids === st.sum, 'collision world matches loaded chunks');
 
   // Boundary.

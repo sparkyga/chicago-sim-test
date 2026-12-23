@@ -1,57 +1,65 @@
 import earcut from 'earcut';
 import type { Pack } from '../format';
-import { buildingColor } from '../palette';
+import { STYLE, buildingColor, roofColor, sideColor } from '../palette';
 import { f32, i8, packIndex, u32, u8 } from './mesh';
+import { roofParams, roofPlanes, roofY, wallCuts } from './roofs';
 
 export interface BoxGeo {
-  pos: Float32Array; nrm: Int8Array; col: Uint8Array; ch?: Uint16Array; idx: Uint16Array | Uint32Array;
+  pos: Float32Array; nrm: Int8Array; col: Uint8Array; ch: Uint16Array; fst: Uint8Array; idx: Uint16Array | Uint32Array;
 }
 
-/** Stage 1 buildings: footprints extruded to a flat top. */
-export function buildBoxes(p: Pack, scale: number, far: boolean): BoxGeo {
-  const a = p.a;
-  const bp0 = a.bp0, pr0 = a.pr0, rv0 = a.rv0, vxy = a.vxy, pz0 = a.pz0, pz1 = a.pz1;
-  const nb = a.bstyle.length;
+/** Distant buildings: extruded outlines with their roof shape, no wall detail. */
+export function buildFar(p: Pack): BoxGeo {
+  const a = p.a, { bp0, pr0, rv0, vxy, pz0, pz1, bstyle, bseed, bch } = a, nb = bstyle.length, scale = 0.02;
   const pos = f32(nb * 200), nrm = i8(nb * 260), col = u8(nb * 260), idx = u32(nb * 120);
-  const ch: number[] = [];
+  const ch: number[] = [], fst: number[] = [];
   let v = 0;
-  const vert = (x: number, y: number, z: number, nx: number, ny: number, nz: number, c: number[], shade: number, b: number) => {
-    pos.push(x, y, z);
-    nrm.push(nx * 127, ny * 127, nz * 127, 0);
-    col.push(c[0] * shade, c[1] * shade, c[2] * shade, 255);
-    if (far) ch.push(a.bch[b]);
-    return v++;
-  };
   for (let b = 0; b < nb; b++) {
-    const wall = buildingColor(a.bstyle[b], a.bseed[b]);
-    const roof = [188, 180, 170];
+    const st = bstyle[b], sd = bseed[b], f = buildingColor(st, sd), s = sideColor(st, sd, f), wall = f.map((q, i) => (q + s[i]) / 2);
+    const vert = (x: number, y: number, z: number, nx: number, ny: number, nz: number, c: number[]) => {
+      pos.push(x, y, z);
+      nrm.push(nx * 127, ny * 127, nz * 127, 0);
+      col.push(c[0], c[1], c[2], 255);
+      ch.push(bch[b]);
+      fst.push(st, sd & 255);
+      return v++;
+    };
     for (let q = bp0[b]; q < bp0[b + 1]; q++) {
-      const y0 = pz0[q] * 0.01 - 0.4, y1 = pz1[q] * 0.01;
+      const roof = roofParams(a, q), top = roofColor(st, sd, !!roof), hi = pz1[q] * 0.01, y0 = st === STYLE.CANOPY ? hi - 0.5 : pz0[q] * 0.01 - 1.2;
       const flat: number[] = [], holes: number[] = [];
       for (let r = pr0[q]; r < pr0[q + 1]; r++) {
         if (r > pr0[q]) holes.push(flat.length / 2);
-        const s = rv0[r], e = rv0[r + 1];
-        for (let i = s; i < e; i++) {
-          const j = i + 1 < e ? i + 1 : s;
+        const s0 = rv0[r], e = rv0[r + 1];
+        for (let i = s0; i < e; i++) {
+          const j = i + 1 < e ? i + 1 : s0;
           const ax = vxy[i * 2] * scale, az = vxy[i * 2 + 1] * scale, bx = vxy[j * 2] * scale, bz = vxy[j * 2 + 1] * scale;
           flat.push(ax, az);
           const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz);
           if (l < 0.02) continue;
-          const nx = -dz / l, nz = dx / l;
-          const k = vert(ax, y0, az, nx, 0, nz, wall, 0.72, b);
-          vert(bx, y0, bz, nx, 0, nz, wall, 0.72, b);
-          vert(bx, y1, bz, nx, 0, nz, wall, 1, b);
-          vert(ax, y1, az, nx, 0, nz, wall, 1, b);
-          idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
+          const nx = -dz / l, nz = dx / l, ts = roof ? wallCuts(roof, ax, az, bx, bz) : [0, 1];
+          for (let k = 0; k + 1 < ts.length; k++) {
+            const x0 = ax + dx * ts[k], z0 = az + dz * ts[k], x1 = ax + dx * ts[k + 1], z1 = az + dz * ts[k + 1];
+            const h0 = roof ? roofY(roof, x0, z0) : hi, h1 = roof ? roofY(roof, x1, z1) : hi;
+            const w = vert(x0, y0, z0, nx, 0, nz, wall);
+            vert(x1, y0, z1, nx, 0, nz, wall);
+            vert(x1, h1, z1, nx, 0, nz, wall);
+            vert(x0, h0, z0, nx, 0, nz, wall);
+            idx.push(w, w + 1, w + 2, w, w + 2, w + 3);
+          }
         }
       }
-      const t = earcut(flat, holes);
-      const k = v;
-      for (let i = 0; i < flat.length; i += 2) vert(flat[i], y1, flat[i + 1], 0, 1, 0, roof, 1, b);
-      capIndices(flat, t, k, idx);
+      if (roof) for (const { ring, n } of roofPlanes(holes.length ? flat.slice(0, holes[0] * 2) : flat, roof)) {
+        const k = v;
+        for (let i = 0; i < ring.length; i += 2) vert(ring[i], roofY(roof, ring[i], ring[i + 1]), ring[i + 1], n[0], n[1], n[2], top);
+        capIndices(ring, earcut(ring), k, idx);
+      } else {
+        const k = v;
+        for (let i = 0; i < flat.length; i += 2) vert(flat[i], hi, flat[i + 1], 0, 1, 0, top);
+        capIndices(flat, earcut(flat, holes), k, idx);
+      }
     }
   }
-  return { pos: pos.done(), nrm: nrm.done(), col: col.done(), ch: far ? new Uint16Array(ch) : undefined, idx: packIndex(idx.done(), v) };
+  return { pos: pos.done() as Float32Array, nrm: nrm.done() as Int8Array, col: col.done() as Uint8Array, ch: new Uint16Array(ch), fst: new Uint8Array(fst), idx: packIndex(idx.done() as Uint32Array, v) };
 }
 
 /** Append cap triangles so they face up (world x, z seen from above). */

@@ -43,6 +43,15 @@ test('every chunk is well formed', () => {
     assert.equal(a.bp0[nb], a.pz0.length, id);
     assert.equal(a.pr0[a.pr0.length - 1], a.rv0.length - 1, id);
     assert.equal(a.rv0[a.rv0.length - 1] * 2, a.vxy.length, id);
+    assert.equal(a.hgt.length, 129 * 129, `${id} terrain`);
+    if (a.di) {
+      assert.ok(max(a.di) < a.dk.length, `${id} deck index`);
+      assert.equal(a.dxy.length, a.dk.length * 2, id);
+      assert.equal(a.dt.length, a.dk.length, id);
+      assert.equal(a.dex.length, a.dek.length * 4, id);
+    }
+    if (a.t0) assert.equal(a.t0[a.t0.length - 1], a.tz.length, `${id} rails`);
+    for (const [x, ...rest] of [['tx', 'ty', 'th', 'tr'], ['cx', 'cy', 'ca', 'cv'], ['px', 'py', 'pt', 'pa', 'pv']]) if (a[x]) for (const k of rest) assert.equal(a[k].length, a[x].length, `${id} ${k}`);
     for (let r = 0; r + 1 < a.rv0.length; r++) assert.ok(a.rv0[r + 1] - a.rv0[r] >= 3, `${id} ring ${r}`);
     for (let q = 0; q < a.pz0.length; q++) assert.ok(a.pz1[q] > a.pz0[q], `${id} part ${q} height ${a.pz0[q]} ${a.pz1[q]}`);
   }
@@ -78,4 +87,17 @@ test('far tiles cover the same buildings', () => {
     assert.ok(max(a.bch) < man.nx * man.nz);
   }
   assert.ok(n > man.counts.buildings * 0.6);
+});
+
+test('neighbouring chunks agree on terrain along their shared edge', () => {
+  const H = new Map(man.chunks.map(([i, j]) => [`${i}_${j}`, read(`c/${i}_${j}.bin`).a.hgt]));
+  let worst = 0;
+  for (const [i, j] of man.chunks) {
+    const a = H.get(`${i}_${j}`), r = H.get(`${i + 1}_${j}`), d = H.get(`${i}_${j + 1}`);
+    for (let k = 0; k < 129; k++) {
+      if (r) worst = Math.max(worst, Math.abs(a[k * 129 + 128] - r[k * 129]));
+      if (d) worst = Math.max(worst, Math.abs(a[128 * 129 + k] - d[k]));
+    }
+  }
+  assert.ok(worst <= 1, `${worst} cm`);
 });

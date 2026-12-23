@@ -16,6 +16,7 @@ import cv2
 import numpy as np
 import shapely
 from binfmt import pack
+from scipy import ndimage as ndi
 from common import CHUNK, CX0, CY1, LAT0, LON0, NCX, NCY, OUT, OUTER_HALF, OUTER_RES, PLAY, WORK, Grid, chunk_box, log
 
 STAGE = int(sys.argv[sys.argv.index("--stage") + 1]) if "--stage" in sys.argv else 4
@@ -117,6 +118,56 @@ def pack_buildings(bs, cx, cy, flat, far=False):
     return out
 
 
+def u16(v, lo):
+    """Metres from a chunk edge as 16 bit fractions of the chunk."""
+    return np.clip(np.round((np.asarray(v, float) - lo) * (65535 / CHUNK)), 0, 65535).astype(np.uint16)
+
+
+def pond_levels(d, x0, y1):
+    """Water height per vertex. Lake and river are level 0; ponds keep their own."""
+    wk, wxy = d["wk"], d["wxy"].astype(float) * (CHUNK / 65535)
+    wy = np.zeros(len(wk), np.int16)
+    out = {}
+    if (wk == K.POND).any():
+        ras = d["ras"]
+        lab, n = ndi.label(ras == K.POND)
+        lev = np.zeros(n + 1)
+        for q in range(1, n + 1):
+            r, c = np.nonzero(lab == q)
+            lev[q] = np.percentile(G["dem"].bilinear(x0 + (c + 0.5) / 2, y1 - (r + 0.5) / 2), 20)
+        idx = ndi.distance_transform_edt(lab == 0, return_distances=False, return_indices=True)
+        near = lab[tuple(idx)]
+        m = wk == K.POND
+        c = np.clip((wxy[m, 0] * 2).astype(int), 0, 511)
+        r = np.clip((wxy[m, 1] * 2).astype(int), 0, 511)
+        wy[m] = cm(lev[near[r, c]])
+        out["pl"] = cm(lev[near[8::16, 8::16]]).ravel()
+    out["wy"] = wy
+    return out
+
+
+def decks(ds, x0, y1):
+    """Deck triangles, kerbs and outer edges that fall in one chunk."""
+    if not ds:
+        return {}
+    xy = np.concatenate([q[0] for q in ds]).reshape(-1, 2)
+    z = np.concatenate([q[1] for q in ds]).ravel()
+    k = np.repeat(np.concatenate([q[2] for q in ds]), 3)
+    th = np.concatenate([np.full(len(q[2]) * 3, q[6]) for q in ds])
+    X, Y, Z = u16(xy[:, 0], x0), u16(y1 - xy[:, 1], 0), cm(z)
+    key = (X.astype(np.uint64) << np.uint64(48)) | (Y.astype(np.uint64) << np.uint64(32)) | ((Z.astype(np.int64) + 32768).astype(np.uint64) << np.uint64(8)) | k.astype(np.uint64)
+    _u, first, inv = np.unique(key, return_index=True, return_inverse=True)
+    A = dict(dxy=np.stack([X, Y], 1)[first].ravel(), dz=Z[first], dk=k[first].astype(np.uint8), dt=th[first].astype(np.uint8),
+             di=inv.astype(np.uint16 if len(first) < 65536 else np.uint32).ravel())
+    for name, col in (("dkb", 3), ("de", 4)):
+        E = np.concatenate([q[col] for q in ds])
+        A[name + "x"] = np.stack([u16(E[:, 0], x0), u16(y1 - E[:, 1], 0), u16(E[:, 3], x0), u16(y1 - E[:, 4], 0)], 1).ravel()
+        A[name + "z"] = np.stack([cm(E[:, 2]), cm(E[:, 5])], 1).ravel()
+    A["dek"] = np.concatenate([q[5] for q in ds]).astype(np.uint8)
+    A["det"] = np.concatenate([np.full(len(q[5]), q[6]) for q in ds]).astype(np.uint8)
+    return A
+
+
 def upright(xy, tri):
     """Drop slivers that the 4 mm coordinate grid folded over."""
     if not len(tri):
@@ -127,7 +178,7 @@ def upright(xy, tri):
 
 
 def near(job):
-    i, j, bs = job
+    i, j, bs, X = job
     flat = G["flat"]
     p = WORK / ("ground_flat" if flat else "ground") / f"{i}_{j}.npz"
     x0, y0, x1, y1 = chunk_box(i, j)
@@ -141,10 +192,80 @@ def near(job):
     if not flat:
         gx, gy = np.meshgrid(x0 + np.arange(129) * 2.0, y1 - np.arange(129) * 2.0)
         A["hgt"] = cm(G["dem"].bilinear(gx, gy)).ravel()
+        if p.exists() and len(d["wk"]):
+            A.update(pond_levels(d, x0, y1))
+        A.update(decks(X.get("decks"), x0, y1))
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        if X.get("rails"):
+            R = X["rails"]
+            A["t0"] = np.concatenate([[0], np.cumsum([len(r[0]) for r in R])]).astype(np.uint32)
+            q = np.concatenate([r[0] for r in R])
+            A["txy"] = np.stack([cm(q[:, 0] - cx), cm(-(q[:, 1] - cy))], 1).ravel()
+            A["tz"] = cm(np.concatenate([r[1] for r in R]))
+            A["tf"] = np.concatenate([r[2] for r in R]).astype(np.uint8)
+        T = X.get("trees")
+        if T is not None and len(T):
+            A.update(tx=u16(T[:, 0], x0), ty=u16(y1 - T[:, 1], 0), th=np.clip(np.round(T[:, 2] * 5), 1, 255).astype(np.uint8), tr=np.clip(np.round(T[:, 3] * 20), 1, 255).astype(np.uint8))
+        C = X.get("cars")
+        if C is not None and len(C):
+            A.update(cx=u16(C[:, 0], x0), cy=u16(y1 - C[:, 1], 0), ca=np.round(C[:, 2] / (2 * np.pi) * 256).astype(int).astype(np.uint8), cv=C[:, 3].astype(np.uint8))
+        Q = X.get("props")
+        if Q is not None and len(Q):
+            A.update(px=u16(Q[:, 0], x0), py=u16(y1 - Q[:, 1], 0), pt=Q[:, 2].astype(np.uint8), pa=np.round(Q[:, 3] / (2 * np.pi) * 256).astype(int).astype(np.uint8), pv=np.clip(Q[:, 4], 0, 255).astype(np.uint8))
     A.update(pack_buildings(bs, (x0 + x1) / 2, (y0 + y1) / 2, flat))
     blob = pack(A, {"i": i, "j": j})
     (OUT / "c" / f"{i}_{j}.bin").write_bytes(blob)
     return i, j, len(blob), len(bs)
+
+
+def by_chunk(x, y):
+    return np.floor((np.asarray(x) - CX0) / CHUNK).astype(int), np.floor((CY1 - np.asarray(y)) / CHUNK).astype(int)
+
+
+def split_extras():
+    """Assign decks, rails, trees, cars and furniture to chunks."""
+    X = {}
+    D = pickle.loads((WORK / "decks.pkl").read_bytes())
+    THICK = dict(motorway=11, road=10, foot=4, steps=3, boardwalk=3, platform=4)  # decimetres
+    RAIL = dict(motorway=2, road=1, foot=1, steps=1, boardwalk=3, platform=4)
+    rt = shapely.STRtree([shapely.LineString(r["xy"]) for r in D["rails"] if r["el"].any()])
+    for d in D["decks"]:
+        c = d["tri"].mean(1)
+        ti, tj = by_chunk(c[:, 0], c[:, 1])
+        sets = []
+        for e in (d["kerb"], d["edge"]):
+            m = (e[:, :2] + e[:, 3:5]) / 2 if len(e) else np.zeros((0, 2))
+            sets.append(by_chunk(m[:, 0], m[:, 1]))
+        kind = np.where(d["drop"] > 0.45, RAIL[d["kind"]], 0)
+        if d["kind"] == "platform":  # open towards the track, railed elsewhere
+            m = (d["edge"][:, :2] + d["edge"][:, 3:5]) / 2
+            by_track = np.zeros(len(m), bool)
+            by_track[np.unique(rt.query(shapely.points(m), predicate="dwithin", distance=2.7)[0])] = True
+            kind = np.where(by_track, 4, 1)
+        for i, j in {(int(a), int(b)) for a, b in zip(ti, tj)}:
+            m = (ti == i) & (tj == j)
+            k, e = [(q[0] == i) & (q[1] == j) for q in sets]
+            X.setdefault((i, j), {}).setdefault("decks", []).append((d["tri"][m], d["z"][m], d["k"][m], d["kerb"][k], d["edge"][e], kind[e], THICK[d["kind"]]))
+    for r in D["rails"]:
+        xy, z = r["xy"], r["z"]
+        m = (xy[1:] + xy[:-1]) / 2
+        ti, tj = by_chunk(m[:, 0], m[:, 1])
+        f = (r["el"][1:] & r["el"][:-1]).astype(np.uint8) | (2 if r["net"] == "metra" else 0)
+        s = 0
+        for q in range(1, len(m) + 1):
+            if q == len(m) or ti[q] != ti[s] or tj[q] != tj[s]:
+                X.setdefault((int(ti[s]), int(tj[s])), {}).setdefault("rails", []).append((xy[s: q + 1], z[s: q + 1], np.append(f[s:q], f[q - 1])))
+                s = q
+    P = pickle.loads((WORK / "props.pkl").read_bytes())
+    for name in ("trees", "cars", "props"):
+        a = P[name]
+        ti, tj = by_chunk(a[:, 0], a[:, 1])
+        o = np.lexsort((tj, ti))
+        cuts = np.nonzero(np.diff(ti[o]) | np.diff(tj[o]))[0] + 1
+        for g in np.split(o, cuts):
+            if len(g):
+                X.setdefault((int(ti[g[0]]), int(tj[g[0]])), {})[name] = a[g]
+    return X, D, P
 
 
 def main():
@@ -156,6 +277,7 @@ def main():
     (OUT / "far").mkdir(exist_ok=True)
     gdir = WORK / ("ground_flat" if FLAT else "ground")
     have = {tuple(map(int, p.stem.split("_"))) for p in gdir.glob("*.npz")}
+    X, D, P = ({}, None, None) if FLAT else split_extras()
     cell, far = {}, {}
     for b in B:
         c = b["poly"].centroid
@@ -168,12 +290,23 @@ def main():
         if not (b["style"] in (0, 15) and b["h"] < 6):
             far.setdefault((i // FAR, j // FAR), []).append(b)
     with mp.get_context("spawn").Pool(4, initializer=init, initargs=(FLAT,)) as pool:
-        res = pool.map(near, [(i, j, cell.get((i, j), [])) for i, j in sorted(have)], chunksize=8)
+        res = pool.map(near, [(i, j, cell.get((i, j), []), X.get((i, j), {})) for i, j in sorted(have)], chunksize=8)
     log("near chunks", len(res), "bytes", sum(r[2] for r in res), f"{time.time()-t0:.0f}s")
+    if not FLAT:
+        x0, y1, dres = np.load(WORK / "dem_meta.npy")
+        gdem = Grid(np.load(WORK / "dem.npy", mmap_mode="r"), x0, y1, dres)
+        (OUT / "far" / "decks.bin").write_bytes(far_decks(D))
     fars = []
     for (I, J), bs in sorted(far.items()):
         cx, cy = CX0 + (I + 0.5) * FAR * CHUNK, CY1 - (J + 0.5) * FAR * CHUNK
         A = pack_buildings(bs, cx, cy, FLAT, far=True)
+        if P is not None:
+            T = P["trees"]
+            m = (np.abs(T[:, 0] - cx) < FAR * CHUNK / 2) & (np.abs(T[:, 1] - cy) < FAR * CHUNK / 2) & (T[:, 2] > 5)
+            T = T[m]
+            ti, tj = by_chunk(T[:, 0], T[:, 1])
+            A.update(tx=np.round((T[:, 0] - cx) * 50).astype(np.int16), ty=np.round(-(T[:, 1] - cy) * 50).astype(np.int16), tg=cm(gdem.bilinear(T[:, 0], T[:, 1])),
+                     th=np.clip(np.round(T[:, 2] * 5), 1, 255).astype(np.uint8), tr=np.clip(np.round(T[:, 3] * 20), 1, 255).astype(np.uint8), tc=(tj * NCX + ti).astype(np.uint16))
         blob = pack(A, {"I": I, "J": J, "cx": cx, "cz": -cy})
         (OUT / "far" / f"{I}_{J}.bin").write_bytes(blob)
         fars.append([I, J, len(blob), len(bs)])
@@ -186,10 +319,15 @@ def main():
         c = shapely.get_coordinates(b["poly"].exterior)
         q = np.stack([(c[:, 0] - CX0) * 2, (CY1 - c[:, 1]) * 2], 1)
         cv2.fillPoly(full, [np.round(q * 16).astype(np.int32)], K.BUILDING, shift=4)
+    for d in D["decks"] if D else []:
+        for k in np.unique(d["k"]):
+            q = np.stack([(d["tri"][d["k"] == k][..., 0] - CX0) * 2, (CY1 - d["tri"][d["k"] == k][..., 1]) * 2], -1)
+            cv2.fillPoly(full, list(np.round(q * 16).astype(np.int32)), int({K.PAINT_WHITE: K.STREET, K.PAINT_YELLOW: K.STREET}.get(int(k), k)), shift=4)
     small = full[2::4, 2::4]
     ov = {"cls": small.ravel()}
     if not FLAT:
         ov["hgt"] = overview_heights().ravel()
+        ov["aux"] = aux_raster(small, P["props"]).ravel()
     outer = np.load(WORK / "outer.npy")
     ov["outer"] = np.where(outer == 1, K.LAKE, K.CITY).astype(np.uint8).ravel()
     (OUT / "overview.bin").write_bytes(pack(ov, {"on": outer.shape[0], "ohalf": OUTER_HALF, "ores": OUTER_RES, "w": small.shape[1], "h": small.shape[0], "res": 2, "hw": NCX * 32 + 1, "hh": NCY * 32 + 1, "hres": 8}))
@@ -200,12 +338,69 @@ def main():
         maxTop=round(max(b["gmed"] + b["h"] for b in B if "ch" in b), 1),
     )
     (OUT / "manifest.json").write_text(json.dumps(man, separators=(",", ":")))
-    keep = {OUT / "c" / f"{r[0]}_{r[1]}.bin" for r in res} | {OUT / "far" / f"{f[0]}_{f[1]}.bin" for f in fars}
+    keep = {OUT / "c" / f"{r[0]}_{r[1]}.bin" for r in res} | {OUT / "far" / f"{f[0]}_{f[1]}.bin" for f in fars} | {OUT / "far" / "decks.bin"}
     for p in [*(OUT / "c").iterdir(), *(OUT / "far").iterdir()]:
         if p not in keep:
             p.unlink()
     tot = sum(p.stat().st_size for p in OUT.rglob("*") if p.is_file())
     log(f"public/data {tot/1e6:.1f} MB, buildings {man['counts']}, {time.time()-t0:.0f}s")
+
+
+def far_decks(D):
+    """All decks and elevated track beds as one light mesh for the distance."""
+    P, C, I, N, n = [], [], [], [], 0
+    for d in D["decks"]:
+        t = d["tri"].reshape(-1, 2)
+        q = np.column_stack([t[:, 0], d["z"].ravel(), -t[:, 1]])
+        P.append(q)
+        C.append(np.repeat(np.where(np.isin(d["k"], (K.PAINT_WHITE, K.PAINT_YELLOW)), K.STREET, d["k"]), 3))
+        i, j = by_chunk(*d["tri"].mean(1).T)
+        N.append(np.repeat(j * NCX + i, 3))
+        I.append(np.arange(n, n + len(q)))
+        n += len(q)
+    for r in D["rails"]:
+        xy, z = r["xy"][::3], r["z"][::3]
+        el = r["el"][::3]
+        if len(xy) < 2:
+            continue
+        d = np.gradient(xy, axis=0)
+        d /= np.maximum(np.hypot(d[:, 0], d[:, 1]), 1e-6)[:, None]
+        w = np.stack([-d[:, 1], d[:, 0]], 1) * 1.5
+        for k in np.nonzero(el[1:] & el[:-1])[0]:
+            a, b, c, e = xy[k] + w[k], xy[k] - w[k], xy[k + 1] - w[k + 1], xy[k + 1] + w[k + 1]
+            q = np.array([[a[0], z[k], -a[1]], [b[0], z[k], -b[1]], [c[0], z[k + 1], -c[1]], [e[0], z[k + 1], -e[1]]])
+            P.append(q)
+            C.append(np.full(4, K.TIES))
+            i, j = by_chunk((xy[k, 0] + xy[k + 1, 0]) / 2, (xy[k, 1] + xy[k + 1, 1]) / 2)
+            N.append(np.full(4, j * NCX + i))
+            I.append(np.array([0, 1, 2, 0, 2, 3]) + n)
+            n += 4
+    P, C, N, I = np.vstack(P), np.concatenate(C), np.concatenate(N), np.concatenate(I)
+    q = np.round(P * [8, 32, 8]).astype(np.int32)
+    ok = (N >= 0) & (N < NCX * NCY)
+    N = np.where(ok, N, 0)
+    key, first, inv = np.unique(np.column_stack([q, C, N]), axis=0, return_index=True, return_inverse=True)
+    inv = inv.ravel()
+    return pack({"pos": key[:, :3].astype(np.int16).ravel(), "k": key[:, 3].astype(np.uint8), "ch": key[:, 4].astype(np.uint16), "i": inv[I].astype(np.uint32)})
+
+
+def aux_raster(cls2, props):
+    """4 m raster: street-lamp light, and distance from shore for lake cells."""
+    n = NCX * 64
+    lamp = props[props[:, 2] == 0]
+    A = np.zeros((n, n), np.float32)
+    x, y = (lamp[:, 0] - CX0) / 4 - 0.5, (CY1 - lamp[:, 1]) / 4 - 0.5
+    ix, iy = np.round(x).astype(int), np.round(y).astype(int)
+    for a in range(-6, 7):
+        for b in range(-6, 7):
+            u, v = ix + a, iy + b
+            ok = (u >= 0) & (v >= 0) & (u < n) & (v < n)
+            d2 = ((u - x) ** 2 + (v - y) ** 2) * 16
+            np.add.at(A, (v[ok], u[ok]), (np.exp(-d2 / 78) * np.where(lamp[:, 4] > 0, 1.0, 0.75))[ok])
+    lake = (cls2 == K.LAKE).astype(np.uint8)
+    d = cv2.distanceTransform(lake, cv2.DIST_L2, 5) * 2
+    d = d.reshape(n, 2, n, 2).mean((1, 3))
+    return np.stack([np.clip(A * 200, 0, 255), np.clip(d * 4, 0, 255)], -1).astype(np.uint8)
 
 
 def overview_heights():

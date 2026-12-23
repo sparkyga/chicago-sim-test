@@ -29,7 +29,7 @@ async function boot() {
 
     let started = false, settled = false, last = performance.now(), fps = 0, frames = 0, fpsAt = last;
     const frame = (dt: number, render: boolean) => {
-      U.time.value += dt;
+      U.uTime.value += dt;
       world.update(player.x, player.z);
       if (!settled && world.isReady(player.x, player.z)) {
         settled = true;
@@ -45,7 +45,7 @@ async function boot() {
       hud.message(settled && started && !world.isReady(player.x, player.z, 20) ? 'Loading this block' : null);
       stage.camera.position.set(player.x, player.eyeY, player.z);
       stage.camera.rotation.set(player.pitch, player.yaw, 0);
-      if (render) stage.render();
+      if (render) stage.render(dt, player.eyeY - world.surface(player.x, player.z).y);
       if (hud.debugOpen) {
         const r = stage.renderer.info.render;
         hud.setDebug([
