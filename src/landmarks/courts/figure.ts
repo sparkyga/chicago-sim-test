@@ -3,7 +3,7 @@ import { FRESH } from '../../core/save';
 import { Avatar, FORE, HIP, SHIN, THIGH, UPPER, type Pose } from '../../game/avatar';
 import type { Shape } from '../../world/build/shape';
 import type { Cast } from './cast';
-import { racket } from './look';
+import { plain } from './look';
 
 type V = [number, number, number];
 const { sin, cos, PI, min, max, hypot } = Math;
@@ -15,29 +15,54 @@ export const PARTS = JOINTS.length + 1;
 /** Plain clothes in one dull colour each, like everyone else who lives here. */
 export interface Wear { skin: number; hair: number; top: number; low: number; cap: number | null; cold: boolean; frame: number }
 
-/** What to draw for each part, every one around its own joint. `n` sides: 7 near, 5 far. */
-export function body(w: Wear, n: number, simple = false): ((S: Shape) => void)[] {
-  const arm = w.cold ? w.top : w.skin, leg = w.cold ? w.low : w.skin, side = (name: string) => (name.endsWith('R') ? 1 : -1);
+/** What to draw for each part, every one around its own joint. `far` has about half the corners. */
+export function body(w: Wear, far = false): ((S: Shape) => void)[] {
+  const n = far ? 4 : 7, arm = w.cold ? w.top : w.skin, leg = w.cold ? w.low : w.skin, side = (name: string) => (name.endsWith('R') ? 1 : -1);
   const parts = JOINTS.map((name) => (S: Shape) => {
     const s = side(name);
-    if (name.startsWith('thigh')) { S.tube([[0, 0.03, 0], [0, -0.18, 0], [0, -THIGH, 0]], [0.083, 0.074, 0.056], n, leg, 0, false); if (!w.cold) S.tube([[0, 0.05, 0], [0, -0.27, 0]], [0.092, 0.095], n, w.low, 0, false); } else if (name.startsWith('shin')) { S.tube([[0, 0.02, 0], [0, -0.13, 0], [0, -SHIN, 0]], [0.055, 0.056, 0.037], n, leg, 0, false); if (!w.cold) S.tube([[0, -0.3, 0], [0, -SHIN, 0]], [0.048, 0.044], n, 0xd9d6cc, 0, false); } else if (name.startsWith('foot')) { S.box(0.055, -0.028, 0, 0.27, 0.085, 0.1, 0xc9c6bd); } else if (name.startsWith('upper')) { S.tube([[0, 0.02, 0], [0, -UPPER, 0]], [0.05, 0.04], n, arm, 0, false); if (!w.cold) S.tube([[0, 0.03, 0], [0, -0.16, 0]], [0.06, 0.063], n, w.top, 0, false); } else if (name.startsWith('fore')) S.tube([[0, 0.01, 0], [0, -FORE, 0]], [0.04, 0.029], n, arm, 0, false);
-    else if (name.startsWith('hand')) S.ball(0, -0.035, 0.002 * s, 0.034, 0.05, 0.028, simple ? 4 : 6, w.skin);
-    else if (name === 'torso') {
-      S.tube([[0, -0.09, 0], [0, 0.0, 0], [0, 0.14, 0], [0, 0.34, 0], [0, 0.44, 0], [0, 0.5, 0]], [[0.155, 0.115], [0.158, 0.112], [0.15, 0.105], [0.187, 0.12], [0.145, 0.09], [0.066, 0.058]], n + 2, w.top);
+    if (name.startsWith('thigh')) {
+      if (far && !w.cold) S.tube([[0, -0.2, 0], [0, -THIGH - 0.035, 0]], [0.074, 0.052], n, leg, 0, false); else S.tube([[0, 0.03, 0], [0, -0.18, 0], [0, -THIGH - 0.035, 0]], [0.083, 0.074, 0.052], n, leg, 0, false);
+      if (!w.cold) S.tube([[0, 0.05, 0], [0, -0.27, 0]], [0.092, 0.095], n, w.low, 0, false);
+    } else if (name.startsWith('shin')) {
+      S.tube([[0, 0.045, 0], [0, -0.13, 0], [0, -SHIN, 0]], [0.053, 0.057, 0.037], n, leg, 0, false);
+      if (!w.cold && !far) S.tube([[0, -0.3, 0], [0, -SHIN, 0]], [0.048, 0.044], n, 0xd9d6cc, 0, false);
+    } else if (name.startsWith('foot')) S.box(0.055, -0.028, 0, 0.27, 0.085, 0.1, 0xc9c6bd, 0, 'b');
+    else if (name.startsWith('upper')) {
+      S.tube([[0, 0.02, 0], [0, -UPPER, 0]], [0.05, 0.04], n, arm, 0, false);
+      if (!w.cold) S.tube([[0, 0.03, 0], [0, -0.16, 0]], [0.06, 0.063], n, w.top, 0, false);
+    } else if (name.startsWith('fore')) S.tube([[0, 0.01, 0], [0, -FORE, 0]], [0.04, 0.029], n, arm, 0, false);
+    else if (name.startsWith('hand')) { if (far) S.box(0, -0.035, 0, 0.06, 0.09, 0.05, w.skin); else S.ball(0, -0.035, 0.002 * s, 0.034, 0.05, 0.028, 5, w.skin); } else if (name === 'torso') {
+      S.tube([[0, -0.1, 0], [0, 0.02, 0]], [[0.12, 0.09], [0.15, 0.108]], n + 2, w.low); // hips, shirt, and what joins the sleeves to it
+      S.tube([[0, -0.03, 0], [0, 0.14, 0], [0, 0.34, 0], [0, 0.44, 0], [0, 0.5, 0]], [[0.17, 0.122], [0.152, 0.107], [0.187, 0.12], [0.145, 0.09], [0.066, 0.058]], n + 2, w.top);
+      S.tube([[0, 0.425, -0.2], [0, 0.44, 0], [0, 0.425, 0.2]], [0.054, 0.07, 0.054], far ? 4 : 6, w.top);
       S.tube([[0, 0.46, 0], [0.008, 0.58, 0]], [0.05, 0.046], 5, w.skin, 0, false);
     } else {
-      S.ball(0, 0.095, 0, 0.1, 0.128, 0.09, simple ? 6 : 9, w.skin);
-      if (!simple) { S.ball(0.1, 0.08, 0, 0.018, 0.022, 0.014, 4, w.skin); for (const e of [1, -1]) S.box(0.091, 0.108, e * 0.036, 0.012, 0.018, 0.014, 0x1f1a19); }
-      S.ball(-0.012, 0.11, 0, 0.108, 0.13, 0.098, simple ? 6 : 9, w.hair, 0, 0.2, 1);
-      S.ball(-0.045, 0.085, 0, 0.075, 0.085, 0.092, simple ? 5 : 7, w.hair, 0, -0.7, 0.7);
-      if (w.cap !== null && w.cold) { S.ball(-0.006, 0.118, 0, 0.118, 0.145, 0.108, simple ? 6 : 9, w.cap, 0, 0.05, 1); } else if (w.cap !== null) { S.ball(-0.006, 0.12, 0, 0.116, 0.12, 0.106, simple ? 6 : 9, w.cap, 0, 0.1, 1); S.box(0.14, 0.137, 0, 0.12, 0.014, 0.15, w.cap); }
+      const k = far ? 6 : 8;
+      S.ball(0, 0.095, 0, 0.1, 0.128, 0.09, k, w.skin);
+      if (!far) { S.ball(0.1, 0.08, 0, 0.018, 0.022, 0.014, 4, w.skin); for (const e of [1, -1]) S.box(0.091, 0.108, e * 0.036, 0.012, 0.018, 0.014, 0x1f1a19, 0, 'k'); }
+      S.ball(-0.045, 0.085, 0, 0.075, 0.085, 0.092, k - 1, w.hair, 0, -0.7, 0.7);
+      if (w.cap === null) S.ball(-0.012, 0.11, 0, 0.108, 0.13, 0.098, k, w.hair, 0, 0.2, 1); else if (w.cold) S.ball(-0.006, 0.118, 0, 0.118, 0.145, 0.108, k, w.cap, 0, 0.05, 1); else { S.ball(-0.006, 0.12, 0, 0.116, 0.12, 0.106, k, w.cap, 0, 0.1, 1); S.box(0.14, 0.137, 0, 0.12, 0.014, 0.15, w.cap, 0, 'k'); }
     }
   });
-  parts.push((S) => (simple ? paddle(S, w.frame) : racket(S, w.frame)));
+  parts.push((S) => plain(S, w.frame, far ? 7 : 10));
   return parts;
 }
-/** A racket for far away. */
-function paddle(S: Shape, c: number) { S.tube([[0, 0, 0], [0, 0.36, 0]], [0.016, 0.014], 4, c, 0, false); for (const d of [1, -1]) S.disc(d * 0.006, 0.52, 0, 0.14, 8, 0xe4e2d8, 0, d); S.tube(Array.from({ length: 9 }, (_, i) => [0, 0.52 - cos(i * PI / 4) * 0.165, sin(i * PI / 4) * 0.128]), Array(9).fill(0.013), 3, c, 0, false); }
+
+/** Plain shapes for the shadow of a figure whose joints start at this part of a cast. */
+export function shadow(first: number): [number, (S: Shape) => void][] {
+  const limb = (l: number, r: number) => (S: Shape) => S.tube([[0, 0.02, 0], [0, -l, 0]], [r, r * 0.8], 3, 0, 0, false);
+  const all = JOINTS.map((name, i): [number, (S: Shape) => void] | null => {
+    if (name.startsWith('thigh')) return [i, limb(THIGH, 0.1)];
+    if (name.startsWith('shin')) return [i, limb(SHIN + 0.06, 0.065)];
+    if (name.startsWith('upper')) return [i, limb(UPPER, 0.062)];
+    if (name.startsWith('fore')) return [i, limb(FORE + 0.08, 0.048)];
+    if (name === 'torso') return [i, (S) => S.tube([[0, -0.09, 0], [0, 0.34, 0], [0, 0.52, 0]], [[0.155, 0.115], [0.187, 0.12], [0.07, 0.06]], 5, 0)];
+    return name === 'head' ? [i, (S) => S.ball(0, 0.09, 0, 0.112, 0.155, 0.105, 5, 0)] : null;
+  });
+  return [...all.filter((q) => q !== null), [JOINTS.length, blade]].map(([i, f]) => [first + (i as number), f as (S: Shape) => void]);
+}
+/** The shadow of a racket. */
+export function blade(S: Shape) { S.tube([[0, 0, 0], [0, 0.38, 0]], [0.018, 0.016], 3, 0, 0, false); for (const d of [1, -1]) S.disc(d * 0.008, 0.52, 0, 0.145, 6, 0, 0, d); }
 
 /** Runs the player's own pose system without its body, and moves the parts of a cast instead. */
 export class Puppet extends Avatar {

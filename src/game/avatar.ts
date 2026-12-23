@@ -81,7 +81,7 @@ export class Avatar {
       if (H.id === 'cap') { S.ball(-0.005, 0.135, 0, 0.135, 0.14, 0.125, 16, H.color, 0, 0.08, 1); S.box(0.165, 0.15, 0, 0.13, 0.012, 0.17, 0xd3243b); S.ball(-0.005, 0.275, 0, 0.014, 0.008, 0.014, 6, 0xd3243b); }
       if (H.id === 'beanie') { S.ball(-0.008, 0.135, 0, 0.134, 0.165, 0.126, 16, H.color, 0, 0.1, 1); S.tube([[-0.008, 0.13, 0], [-0.008, 0.175, 0]], [[0.133, 0.142], [0.13, 0.139]], 16, 0xf3f1ea); S.ball(-0.008, 0.315, 0, 0.04, 0.04, 0.04, 8, 0xf3f1ea); }
       if (H.id === 'fedora') { S.tube([[-0.005, 0.158, 0], [-0.005, 0.17, 0]], [[0.185, 0.215], [0.19, 0.22]], 18, H.color); S.tube([[-0.005, 0.165, 0], [-0.005, 0.2, 0]], [[0.127, 0.138], [0.126, 0.137]], 16, 0x1d1b1a); S.tube([[-0.005, 0.2, 0], [-0.01, 0.285, 0], [-0.015, 0.3, 0]], [[0.125, 0.136], [0.1, 0.12], [0.06, 0.08]], 16, H.color); }
-      if (H.id === 'sweatband') for (const [y0, y1, k, c] of [[0.152, 0.192, 1, H.color], [0.163, 0.169, 1.012, 0x24406e], [0.175, 0.181, 1.012, 0xc9382f]]) S.tube([[-0.008, y0, 0], [-0.008, y1, 0]], [[0.124 * k, 0.133 * k], [0.122 * k, 0.131 * k]], 20, c, 26, false);
+      if (H.id === 'sweatband') band(S, look.hair, H.color);
       if (H.id === 'hotdog') { for (const s of [0.048, -0.048]) S.tube([[s, 0.29, -0.19], [s, 0.278, -0.15], [s, 0.27, 0], [s, 0.278, 0.15], [s, 0.29, 0.19]], [0.012, 0.047, 0.054, 0.047, 0.012], 12, 0xdba45f); S.tube([[0, 0.345, -0.235], [0, 0.322, -0.18], [0, 0.312, 0], [0, 0.322, 0.18], [0, 0.345, 0.235]], [0.01, 0.036, 0.039, 0.036, 0.01], 12, 0xb1432a, GLOSS); S.tube(Array.from({ length: 21 }, (_, i) => [Math.sin(i * 1.25) * 0.017, 0.353 + Math.abs(i - 10) ** 2 * 0.0001, -0.16 + i * 0.016]), Array(21).fill(0.0075), 6, 0xf6c711); }
       const G = pick(GLASSES, look.glasses);
       if (G.id !== 'none') for (const s of [1, -1]) {
@@ -201,6 +201,14 @@ export class Avatar {
 }
 
 export function stand(): Pose { return { hip: [0, HIP, 0], lean: 0, hands: [[0.05, 0.86, 0.26], [0.05, 0.86, -0.26]], feet: [[0.02, ANKLE, 0.1], [-0.02, ANKLE, -0.1]], toe: [0, 0], twist: 0, look: 0 }; }
+
+/** A terry band around the forehead, snug on whatever hair there is. */
+function band(S: Shape, hair: string, c: number) {
+  const [x, y, a, b, d] = ({ bald: [0, 0.1, 0.118, 0.142, 0.108], buzz: [-0.008, 0.106, 0.12, 0.146, 0.113], curly: [-0.012, 0.112, 0.161, 0.185, 0.156] } as Record<string, number[]>)[hair] ?? [-0.013, 0.112, 0.13, 0.158, 0.123];
+  const ring = (rows: [number, number][], h: number) => S.tube(rows.map(([q]) => [x, q, 0]), rows.map(([q, o]): [number, number] => { const f = Math.sqrt(1 - ((q - y) / b) ** 2); return [d * f + o, a * f + o]; }), 20, h, 26, false);
+  ring([[0.15, 0.001], [0.157, 0.006], [0.183, 0.007], [0.19, 0.002]], c);
+  ring([[0.163, 0.0075], [0.168, 0.0077]], 0x24406e); ring([[0.173, 0.0078], [0.178, 0.008]], 0xc9382f);
+}
 
 const KNIT: [number, number][] = [[0, 0x24406e], [-0.022, 0xa5303a]];
 /** Tennis sweater: cables down the front, a deep neck with two stripes, and the same stripes around the hem. */

@@ -121,6 +121,10 @@ export class Rally {
   back = 4; inside = 5.5; wide = 6.3;
   /** Two computer players do not serve while this is set. */
   wait = false;
+  /** Hurry on the way to the baselines, and how far out one has to go around a net post. */
+  rush = 1; round = 7;
+  /** Asked to serve before both are in place. */
+  private eager = false;
 
   /** `both` lets the computer play both ends, for people seen from afar. */
   constructor(private rnd: () => number = Math.random, readonly both = false) {}
@@ -129,13 +133,15 @@ export class Rally {
   private go(p: Phase) { this.phase = p; this.since = this.t; }
 
   /** Start over, ready to serve. */
-  reset() { this.n = 0; this.lost = ''; this.path = null; this.plan = this.own = null; this.near.stroke = this.far.stroke = null; this.turn = -1; this.go('ready'); }
+  reset() { this.n = 0; this.eager = false; this.lost = ''; this.path = null; this.plan = this.own = null; this.near.stroke = this.far.stroke = null; this.turn = -1; this.go('ready'); }
 
   /** One tap of the button. `lag` is how long it took from the finger to here. */
   press(lag = 0) {
-    if (this.phase === 'ready' || (this.phase === 'over' && this.t - this.since > 0.45)) { this.reset(); this.serve(); } else if (this.phase === 'live') this.swing(lag);
+    if (this.phase === 'ready' || (this.phase === 'over' && this.t - this.since > 0.45)) { this.reset(); if (this.set) this.serve(); else this.eager = true; } else if (this.phase === 'live') this.swing(lag);
   }
 
+  /** Both are somewhere near their baselines. */
+  private get set() { return this.near.x < -L + (this.rush > 1 ? 1.8 : 5.6) && this.far.x > L - 5.6; }
   private serve() {
     const p = this.near;
     this.go('toss');
@@ -223,8 +229,13 @@ export class Rally {
     const mine = this.phase === 'live' && this.turn === (p === this.near ? 1 : -1) && plan;
     let tx = -p.face * (L + 0.5), tz = 0, v = 2.6;
     if (mine) { [tx, tz] = [plan.x, plan.z]; v = MATE * (plan.can ? Math.min(1, 0.45 + plan.strain * 0.75) : 1); } else if (this.phase === 'over' || this.phase === 'ready') v = 0;
+    if (p.face * p.x > -0.4) { // on the wrong side of the net: around the post
+      tz = Math.sign(p.z || 1) * this.round;
+      tx = Math.abs(p.z) < this.round - 0.3 ? p.x : -p.face * 1.3;
+      v = 0;
+    }
     const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz);
-    if (!v) v = d > 3.5 ? 4.4 : 1.8; // back to the middle, at a jog when it is far
+    if (!v) v = d > 3.5 || Math.abs(tx) < L ? 4.8 * this.rush : 1.8; // back to the middle, at a jog when it is far
     const hold = p.stroke && this.t < p.stroke.at + 0.22 && this.t > p.stroke.at - 0.05 ? 0.25 : 1, w = Math.min(v, d * 5) * hold, k = 1 - Math.exp(-11 * dt);
     p.vx += ((d ? (dx / d) * w : 0) - p.vx) * k; p.vz += ((d ? (dz / d) * w : 0) - p.vz) * k;
     p.x += p.vx * dt; p.z += p.vz * dt;
@@ -248,7 +259,8 @@ export class Rally {
     for (const q of [p, this.far]) if (q.stroke && this.t > q.stroke.at + 0.75) q.stroke = null;
     if (this.both) this.play(p, this.own, dt); else {
       const s = p.stroke, busy = s && this.t < s.at + 0.16 ? (s.kind === 'serve' ? 0 : 0.3) : 1, k = 1 - Math.exp(-13 * dt), l = Math.max(1, Math.hypot(mx, mz));
-      p.vx += ((mx / l) * RUN * busy - p.vx) * k; p.vz += ((mz / l) * RUN * busy - p.vz) * k;
+      const run = RUN * busy * (this.phase === 'ready' ? this.rush : 1);
+      p.vx += ((mx / l) * run - p.vx) * k; p.vz += ((mz / l) * run - p.vz) * k;
       p.x += p.vx * dt; p.z += p.vz * dt;
       if (s?.step && s.at > s.from) { // the last step to the ball
         const want = s.step * Math.min(1, (this.t - s.from) / (s.at - s.from));
@@ -257,6 +269,7 @@ export class Rally {
       p.x = Math.max(-L - this.back, Math.min(-L + this.inside, p.x)); p.z = Math.max(-this.wide, Math.min(this.wide, p.z));
     }
     this.play(this.far, this.plan, dt);
+    if (this.eager && this.set) { this.eager = false; this.serve(); }
     const s = p.stroke;
     if (s?.hit && !(this.both && s.kind !== 'serve') && this.t >= s.at) { s.hit = false; if (this.phase === 'toss') this.go('live'); this.reply(s); }
     if (this.phase === 'live') this.judge(); else if (this.both && !this.wait && this.t - this.since > (this.phase === 'over' ? 2.6 : 1.4) && this.phase !== 'toss') { this.reset(); this.serve(); }

@@ -7,10 +7,11 @@ import { Floors } from '../../world/walk';
 import { BOARD, RIM, RING, type Hoop } from './ball';
 import { ASPHALT, CHAIN, HALF, LIT, TENNIS, type Court, type Group } from './data';
 import { NET, POST } from './rally';
+import { needed, type Block } from './shade';
 
 const lin = (h: number) => { const c = new THREE.Color().setHex(h, THREE.SRGBColorSpace); return `vec3(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)})`; };
 /** Alpha codes of this material, on top of 0 plain, 1 lamp and 10 gloss. */
-const EDGE = 199, PAVE = 200, RACKET = 60;
+const EDGE = 199, PAVE = 200;
 
 /** Marks that a ball and shoes leave in the snow: a small picture laid over one court. */
 export class Marks {
@@ -50,13 +51,9 @@ export class Marks {
 /** Uniforms of the court material. */
 const PAINT = {
   uMarks: { value: null as THREE.DataTexture | null }, uMarkAt: { value: new THREE.Vector4() }, uMarkOn: { value: new THREE.Vector4() },
-  /** Where the racket that leans on a net post has been taken: x, z. */
-  uTaken: { value: new THREE.Vector2(1e6, 0) },
 };
 export const marks = new Marks();
 PAINT.uMarks.value = marks.map;
-/** Somebody plays with the racket from this post, or nobody. */
-export const take = (at: [number, number] | null) => PAINT.uTaken.value.set(at?.[0] ?? 1e6, at?.[1] ?? 0);
 
 const LINES = /* glsl */ `
 float cover(float x, float a, float b, float p) { return clamp((min(x + p * 0.5, b) - max(x - p * 0.5, a)) / p, 0.0, 1.0); }
@@ -90,7 +87,7 @@ vec2 court(int k, bool cross, vec2 q, vec2 d, vec2 p) {
 }
 vec3 paving(int k, int look, vec4 c, vec2 w, inout float hold) {
   vec2 q = c.xy, p = max(fwidth(q), vec2(1e-4));
-  bool rough = look >= 8;
+  bool rough = (look & 8) != 0;
   vec2 g = court(k, false, q, c.zw, p);
   int s = look & 3;
   vec3 out_, in_, key, line = ${lin(0xf4f1ea)};
@@ -105,6 +102,8 @@ vec3 paving(int k, int look, vec4 c, vec2 w, inout float hold) {
   b = mix(b, line, g.x * (rough ? 0.62 + 0.30 * m : 0.94));
   b *= 0.93 + 0.08 * n + 0.04 * m + fine * (rough ? 0.14 : 0.06) * (h21(floor(w * 34.0)) - 0.5);
   if (rough) b *= 1.0 - 0.30 * mid * (1.0 - smoothstep(0.0, 0.010 + px * 0.2, abs(vnoise(w * 0.33 + 40.0) - 0.5)));
+  // At night the lamps reach the lines better than the rim.
+  if (look >= 16) b *= 1.0 - 0.42 * uNight * smoothstep(0.0, 5.5, max(abs(q.x) - c.z, abs(q.y) - c.w));
   hold = 0.66;
   if (uMarkOn.z > 0.5 && uSnow > 0.1) {
     vec2 e = w - uMarkAt.xy; e = vec2(e.x * uMarkAt.z - e.y * uMarkAt.w, e.x * uMarkAt.w + e.y * uMarkAt.z) / uMarkOn.xy;
@@ -117,8 +116,8 @@ vec3 paving(int k, int look, vec4 c, vec2 w, inout float hold) {
 /** Paving with its lines worked out per pixel, and everything solid that stands on it. */
 const ground = lambert({
   name: 'court',
-  vHead: 'attribute vec4 pcol, cuv;\nvarying vec4 vCol, vC;\nuniform vec2 uTaken;',
-  vBegin: `vCol = pcol; vC = cuv;\nif (int(pcol.a * 255.0 + 0.5) == ${RACKET} && distance(cuv.xy, uTaken) < 1.0) transformed.y -= 9e4;`,
+  vHead: 'attribute vec4 pcol, cuv;\nvarying vec4 vCol, vC;',
+  vBegin: 'vCol = pcol; vC = cuv;',
   fHead: `varying vec4 vCol, vC;\nuniform sampler2D uMarks;\nuniform vec4 uMarkAt, uMarkOn;\n${LINES}`,
   color: `int k = int(vCol.a * 255.0 + 0.5);
     float hold = 0.9;
@@ -230,7 +229,7 @@ function bag(B: Webs, h: Hoop, ox: number, oz: number, chain: boolean) {
 
 /** Net across a court, with the band along its top and the strap in the middle. */
 function across(B: Webs, c: Court, ox: number, oz: number, end: number, mid: number, post: number) {
-  const n = 6, [dx, dz] = c.dir(1, 0), top = (v: number) => mid + (post - mid) * Math.abs(v / end) ** 1.4;
+  const n = 4, [dx, dz] = c.dir(1, 0), top = (v: number) => mid + (post - mid) * Math.abs(v / end) ** 1.4;
   let was: number[] | null = null;
   for (let i = 0; i <= n; i++) {
     const v = -end + (2 * end * i) / n, [x, z] = c.world(0, v), y = c.y(0, v), t = top(v), q = v / 0.045, at = (h: number, kind: number, f: number, off = 0) => B.vert([x - ox + dx * off, y + h, z - oz + dz * off], [dx, 0, dz], [q, h / 0.045, kind, f], [0, 0, dx, dz]);
@@ -244,25 +243,25 @@ function across(B: Webs, c: Court, ox: number, oz: number, end: number, mid: num
 }
 
 /** A racket standing at the origin, handle down, 0.69 m long. The strings face local x. */
-export function racket(S: Shape, frame: number, code = 0) {
+export function racket(S: Shape, frame: number) {
   const n = 14, ring: number[][] = [], hx = 0.52, rx = 0.165, rz = 0.125;
   for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2; ring.push([0, hx - Math.cos(a) * rx, Math.sin(a) * rz]); }
-  S.tube(ring, Array(n + 1).fill(0.0115), 4, frame, code, false);
-  for (const s of [-1, 1]) S.beam([0, 0.23, 0], [0, 0.385, s * 0.062], 0.017, frame, code);
-  S.tube([[0, 0, 0], [0, 0.2, 0], [0, 0.24, 0]], [0.018, 0.0165, 0.013], 6, 0x27292b, code);
-  const line = (y0: number, z0: number, y1: number, z1: number) => { const d = z0 === z1 ? [0, 0, 0.0028] : [0, 0.0028, 0], p = (y: number, z: number, k: number) => [0, y + d[1] * k, z + d[2] * k]; S.quad(p(y0, z0, -1), p(y1, z1, -1), p(y1, z1, 1), p(y0, z0, 1), 0xefece0, code, true); };
+  S.tube(ring, Array(n + 1).fill(0.0115), 4, frame, 0, false);
+  for (const s of [-1, 1]) S.beam([0, 0.23, 0], [0, 0.385, s * 0.062], 0.017, frame);
+  S.tube([[0, 0, 0], [0, 0.2, 0], [0, 0.24, 0]], [0.018, 0.0165, 0.013], 6, 0x27292b);
+  const line = (y0: number, z0: number, y1: number, z1: number) => { const d = z0 === z1 ? [0, 0, 0.0028] : [0, 0.0028, 0], p = (y: number, z: number, k: number) => [0, y + d[1] * k, z + d[2] * k]; S.quad(p(y0, z0, -1), p(y1, z1, -1), p(y1, z1, 1), p(y0, z0, 1), 0xefece0, 0, true); };
   for (let i = -2; i <= 2; i++) { const z = i * 0.041, q = rx * Math.sqrt(1 - (z / rz) ** 2) - 0.008; line(hx - q, z, hx + q, z); }
   for (let i = -3; i <= 3; i++) { const y = i * 0.042, q = rz * Math.sqrt(1 - (y / rx) ** 2) - 0.008; line(hx + y, -q, hx + y, q); }
 }
 
-/** The same for the posts of courts, where it is small in the picture. */
-function plain(S: Shape, frame: number, code: number) {
-  const n = 10, ring: number[][] = [];
+/** The same with half the corners, for one that is not in the player's hand. */
+export function plain(S: Shape, frame: number, n = 10) {
+  const ring: number[][] = [];
   for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2; ring.push([0, 0.52 - Math.cos(a) * 0.165, Math.sin(a) * 0.125]); }
-  S.tube(ring, Array(n + 1).fill(0.013), 3, frame, code, false);
-  S.beam([0, 0, 0], [0, 0.23, 0], 0.032, 0x27292b, code); S.beam([0, 0.2, 0], [0, 0.37, 0], 0.024, frame, code);
-  for (const z of [-0.06, 0, 0.06]) { const q = 0.15 * Math.sqrt(1 - (z / 0.125) ** 2); S.quad([0, 0.52 - q, z - 0.004], [0, 0.52 + q, z - 0.004], [0, 0.52 + q, z + 0.004], [0, 0.52 - q, z + 0.004], 0xefece0, code, true); }
-  for (const y of [-0.08, 0, 0.08]) { const q = 0.115 * Math.sqrt(1 - (y / 0.165) ** 2); S.quad([0, 0.516 + y, q], [0, 0.516 + y, -q], [0, 0.524 + y, -q], [0, 0.524 + y, q], 0xefece0, code, true); }
+  S.tube(ring, Array(n + 1).fill(0.013), 3, frame, 0, false);
+  S.tube([[0, 0, 0], [0, 0.23, 0]], [0.018, 0.016], 4, 0x27292b); S.tube([[0, 0.22, 0], [0, 0.37, 0]], [0.013, 0.016], 4, frame, 0, false);
+  for (const z of [-0.045, 0.045]) { const q = 0.15 * Math.sqrt(1 - (z / 0.125) ** 2); S.quad([0, 0.52 - q, z - 0.004], [0, 0.52 + q, z - 0.004], [0, 0.52 + q, z + 0.004], [0, 0.52 - q, z + 0.004], 0xefece0, 0, true); }
+  for (const y of [-0.07, 0, 0.07]) { const q = 0.115 * Math.sqrt(1 - (y / 0.165) ** 2); S.quad([0, 0.516 + y, q], [0, 0.516 + y, -q], [0, 0.524 + y, -q], [0, 0.524 + y, q], 0xefece0, 0, true); }
 }
 
 /** Where the racket leans, in the court's frame: just outside the net post. */
@@ -277,7 +276,7 @@ export function furnish(g: Group): Look {
   let v = 0;
   const vert = (x: number, y: number, z: number, nx: number, ny: number, nz: number, code: number, c: number[], q: number[]) => { pos.push(x - ox, y, z - oz); nrm.push(nx * 127, ny * 127, nz * 127, 0); col.push(c[0], c[1], c[2], code); cuv.push(...q); return v++; };
   for (const c of g.courts) {
-    const [a, b, d, e] = c.ends, look = (c.flags & ASPHALT && c.kind <= HALF ? 8 : 0) + (scheme === 1 ? 1 : scheme === 4 ? 2 : 0), grid: number[][] = [], P: [number, number, number][][] = [];
+    const [a, b, d, e] = c.ends, look = (c.flags & ASPHALT && c.kind <= HALF ? 8 : 0) + (scheme === 1 ? 1 : scheme === 4 ? 2 : 0) + (c.flags & LIT ? 16 : 0), grid: number[][] = [], P: [number, number, number][][] = [];
     for (let i = 0; i <= c.nu; i++) {
       grid.push([]); P.push([]);
       for (let j = 0; j <= c.nv; j++) {
@@ -300,9 +299,11 @@ export function furnish(g: Group): Look {
     });
   }
 
-  const S = new Shape(), D = new Shape(), posts = (x: number, z: number, y: number, r: number, h: number) => solids.posts.push({ x, z, r, y0: y - 0.2, y1: y + h }), hubs: [number, number, number, number][] = []; // racket vertices: from, to, x, z
+  const S = new Shape(), D = new Shape(), posts = (x: number, z: number, y: number, r: number, h: number) => solids.posts.push({ x, z, r, y0: y - 0.2, y1: y + h }), dark: Block[] = []; // what throws a shadow, piece by piece
+  const cast = (x: number, z: number, y: number, r: number, h: number, from: number) => { dark.push({ from, to: S.idx.n, x, y, z, r, h }); };
   const wall = (ax: number, az: number, bx: number, bz: number, y0: number, y1: number) => solids.segs.push({ ax, az, bx, bz, y0, y1, minX: Math.min(ax, bx), maxX: Math.max(ax, bx), minZ: Math.min(az, bz), maxZ: Math.max(az, bz) });
   for (const c of g.courts) {
+    const from = S.idx.n;
     if (c.kind <= HALF) {
       const rough = !!(c.flags & ASPHALT), look = { post: rough ? 0x3d4346 : scheme % 2 ? 0x2f5945 : BLACK, trim: rough ? 0x2c3033 : 0xc23a2c, pad: c.flags & LIT && !rough ? (scheme % 2 ? 0x2f5945 : 0x24406e) : 0 };
       for (const h of c.hoops) {
@@ -313,6 +314,7 @@ export function furnish(g: Group): Look {
         const s0 = -BOARD.at, s1 = s0 - BOARD.thick - 0.05, ring = new Float32Array([[s0, 0.9], [s0, -0.9], [s1, -0.9], [s1, 0.9]].flatMap(([s, l]) => [h.x + h.dx * s - h.dz * l, h.z + h.dz * s + h.dx * l]));
         solids.prisms.push({ minX: Math.min(ring[0], ring[2], ring[4], ring[6]), maxX: Math.max(ring[0], ring[2], ring[4], ring[6]), minZ: Math.min(ring[1], ring[3], ring[5], ring[7]), maxZ: Math.max(ring[1], ring[3], ring[5], ring[7]), z0: h.y - 0.15, z1: h.y + 0.9, rings: [ring], style: -1 });
       }
+      cast(c.x, c.z, c.y(0, 0), Math.hypot(c.l, c.w), 4, from);
       continue;
     }
     const tennis = c.kind === TENNIS, end = tennis ? postAt(c) : c.w + Math.min(0.31, Math.max(0.05, Math.min(c.m[2], c.m[3]) - 0.1)), k = tennis ? c.l / 11.885 : 1, hi = tennis ? POST * (0.6 + 0.4 * k) : 0.914, lo = tennis ? NET * (0.6 + 0.4 * k) : 0.864;
@@ -320,32 +322,27 @@ export function furnish(g: Group): Look {
     for (const s of [-1, 1]) {
       const [x, z] = c.world(0, s * end), y = c.y(0, s * end);
       S.at(x - ox, y, z - oz, c.a);
-      S.cyl(0, 0, -0.1, hi + 0.02, 0.042, 0.042, 6, tennis ? 0x2f4a3c : 0x33383b);
+      S.cyl(0, 0, -0.1, hi + 0.02, 0.042, 0.042, 5, tennis ? 0x2f4a3c : 0x33383b);
       posts(x, z, y, 0.05, hi);
     }
     const [ax, az] = c.world(0, -end), [bx, bz] = c.world(0, end), y = c.y(0, 0);
     wall(ax, az, bx, bz, y - 0.3, y + lo);
-    if (!tennis || c.l < 11) continue;
-    // A racket leaning on the post and a few balls at its foot.
-    const p = c.side * (end + 0.05), [x, z] = c.world(0.1, p), from = D.v, T = new Shape();
-    plain(T, [0xc8432f, 0x2f6fae, 0xd9a92f][c.id % 3], RACKET);
-    lean(D, T, x - ox, c.y(0.1, p) + 0.005, z - oz, c.a, c.side);
-    hubs.push([from, D.v, x, z]);
-    [[0.42, 0.18], [0.5, 0.3]].forEach(([u, w]) => { const [bx2, bz2] = c.world(u, c.side * (end + w)); D.at(bx2 - ox, c.y(u, c.side * (end + w)) + 0.033, bz2 - oz, 0); D.ball(0, 0, 0, 0.034, 0.034, 0.034, 5, 0xd4e157); });
+    cast(c.x, c.z, y, end, 1.1, from);
   }
   for (const [x, z] of g.masts) {
     const c = g.courts.reduce((p, q) => (p.off(x, z) < q.off(x, z) ? p : q)), y = c.at(x, z) - 0.1, a = Math.atan2(-(g.z - z), g.x - x);
+    const from = S.idx.n;
     S.at(x - ox, y, z - oz, a); D.at(x - ox, y, z - oz, a);
-    S.cyl(0, 0, -0.3, 9.4, 0.12, 0.07, 6, 0x4a5254, 0, false);
+    S.cyl(0, 0, -0.3, 9.4, 0.12, 0.07, 5, 0x4a5254, 0, false);
     S.box(0.12, 9.42, 0, 0.12, 0.1, 1.5, 0x4a5254);
-    for (const s of [-0.48, 0.48]) { S.box(0.34, 9.36, s, 0.42, 0.13, 0.5, 0x3a4042); D.quad([0.15, 9.285, s - 0.2], [0.54, 9.285, s - 0.2], [0.54, 9.285, s + 0.2], [0.15, 9.285, s + 0.2], 0xfff2d8, 1); }
+    cast(x, z, y, 0.8, 9.5, from);
+    for (const s of [-0.48, 0.48]) { D.box(0.34, 9.36, s, 0.42, 0.13, 0.5, 0x3a4042, 0, 'b'); D.quad([0.15, 9.285, s - 0.2], [0.54, 9.285, s - 0.2], [0.54, 9.285, s + 0.2], [0.15, 9.285, s + 0.2], 0xfff2d8, 1); }
     posts(x, z, y, 0.13, 9.4);
   }
 
   // Put it together: paving first, so that it alone can be shown from far away, and what throws a shadow last.
   const parts = [D.done(), S.done()], n = v + D.v + S.v, m = idx.length + parts[0].idx.length, P = new Float32Array(n * 3), N = new Int8Array(n * 4), K = new Uint8Array(n * 4), Q = new Float32Array(n * 4), I = new Uint32Array(m + parts[1].idx.length);
   P.set(pos); N.set(nrm); K.set(col); Q.set(cuv); I.set(idx);
-  for (const [from, to, x, z] of hubs) for (let i = from; i < to; i++) { Q[(v + i) * 4] = x; Q[(v + i) * 4 + 1] = z; }
   let at = v, k = idx.length;
   for (const G of parts) { P.set(G.pos, at * 3); N.set(G.nrm, at * 4); K.set(G.col, at * 4); for (let i = 0; i < G.idx.length; i++) I[k++] = G.idx[i] + at; at += G.pos.length / 3; }
   const shared = { p: new THREE.BufferAttribute(P, 3), n: new THREE.BufferAttribute(N, 4, true), k: new THREE.BufferAttribute(K, 4, true), q: new THREE.BufferAttribute(Q, 4), i: new THREE.BufferAttribute(I, 1) };
@@ -359,20 +356,9 @@ export function furnish(g: Group): Look {
   const near = new THREE.Mesh(geo(I.length), ground), far = new THREE.Mesh(geo(idx.length), ground);
   near.castShadow = near.receiveShadow = far.receiveShadow = true;
   for (const q of [near, far]) q.position.set(ox, 0, oz);
-  near.onBeforeShadow = () => { near.geometry.setDrawRange(m, I.length - m); }; near.onAfterShadow = () => { near.geometry.setDrawRange(0, I.length); };
+  near.onBeforeShadow = (_r, _o, eye, map) => { const [a, b] = needed(dark, eye, map); near.geometry.setDrawRange(m + a, b - a); };
+  near.onAfterShadow = () => { near.geometry.setDrawRange(0, I.length); };
   let nets: THREE.Mesh | null = null;
   if (webs.idx.length) { nets = webs.mesh(); nets.position.set(ox, 0, oz); }
   return { near, far, nets, solids, floors };
-}
-
-/** Copy a standing model into the big one, tilted against a post beside it. */
-function lean(S: Shape, T: Shape, x: number, y: number, z: number, a: number, side: number) {
-  const m = new THREE.Matrix4().makeRotationY(a).multiply(new THREE.Matrix4().makeRotationX(side * -0.2)).multiply(new THREE.Matrix4().makeRotationY(0.5)), p = new THREE.Vector3(), q = new THREE.Vector3(), g = T.done(), k = S.v;
-  // Racket head up, handle on the ground.
-  for (let i = 0; i < T.v; i++) {
-    p.set(g.pos[i * 3], g.pos[i * 3 + 1], g.pos[i * 3 + 2]).applyMatrix4(m); q.set(g.nrm[i * 4], g.nrm[i * 4 + 1], g.nrm[i * 4 + 2]).applyMatrix4(m);
-    S.pos.push(x + p.x, y + p.y, z + p.z); S.nrm.push(q.x, q.y, q.z, 0); S.col.push(g.col[i * 4], g.col[i * 4 + 1], g.col[i * 4 + 2], g.col[i * 4 + 3]);
-    S.v++;
-  }
-  for (const i of g.idx) S.idx.push(k + i);
 }

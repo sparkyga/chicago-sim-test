@@ -4,23 +4,24 @@ import { key } from '../../core/input';
 import type { Act, Game } from '../../game/game';
 import { EYE } from '../../player/player';
 import { U } from '../../render/materials';
+import type { Shape } from '../../world/build/shape';
 import { Cast } from './cast';
 import { Cues } from './cue';
 import { TENNIS, type Court, type Group } from './data';
-import { blend, body, PARTS, Puppet, ready, stroke, swing, type Hold, type Wear } from './figure';
-import { marks, NETS, postAt, racket, take } from './look';
+import { blade, blend, body, PARTS, Puppet, ready, shadow, stroke, swing, type Hold, type Wear } from './figure';
+import { marks, NETS, plain, postAt, racket } from './look';
 import { L, Rally, SWING, type Path, type Player } from './rally';
 import { sound } from './sounds';
 
-const { sin, PI, min, max, hypot, atan2, abs } = Math;
+const { sin, PI, min, max, hypot, atan, atan2, abs } = Math;
 const smooth = (a: number, b: number, x: number) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const turnTo = (from: number, to: number) => { const d = (to - from) % (PI * 2); return d > PI ? d - PI * 2 : d < -PI ? d + PI * 2 : d; };
 type V = [number, number, number];
 
 const SERVE = [key('Space', 'Space', 'Serve'), key('KeyE', 'E', 'Stop')], HIT = [key('Space', 'Space', 'Swing'), key('KeyE', 'E', 'Stop')];
 const WHY: Record<string, string> = { net: 'Into the net', missed: 'Missed it', early: 'Too early', late: 'Too late', reach: 'Out of reach', wide: 'Too wide' };
-/** Old balls that stay lying about. */
-const OLD = 3;
+/** Old balls that stay lying about, and rackets that lean on net posts around the player. */
+const OLD = 3, KITS = 3;
 
 /** One end of a court: who plays there, how the racket is held, where the feet point. */
 class End {
@@ -75,9 +76,11 @@ interface Yard {
   mate: { body: Puppet; end: End; x: number; z: number; yaw: number; home: V; spot: Court };
   pair: { court: Court; rally: Rally; frame: Frame; bodies: [Puppet, Puppet]; ends: [End, End]; on: boolean; fresh: boolean; heard: number } | null;
   count: { mine: number; mate: number; pair: number };
+  /** Where the player was when the rackets were last dealt out, and the court whose racket is in use. */
+  dealt: { x: number; z: number; taken: Court | null };
 }
-/** Order of the parts: the player's racket and the balls, the partner, the two far away. */
-const BALLS = 1, MATE = BALLS + OLD + 1, PAIR = MATE + PARTS;
+/** Order of the parts: the player's racket and the balls, what leans on the posts, the partner, the two far away. */
+const BALLS = 1, KIT = BALLS + OLD + 1, MATE = KIT + KITS * 2, PAIR = MATE + PARTS;
 
 /** Friendly rallies on the tennis courts. */
 export class Tennis {
@@ -112,13 +115,13 @@ export class Tennis {
     const wear = (i: number): Wear => { const n = (group.id * 5 + i * 7) % 12; return { skin: [0xc78a5f, 0xe3ad88, 0x704327, 0x9a6038][n % 4], hair: [0x2c1f18, 0x1f1a19, 0x7a5232, 0xa9a7a3][(n + i) % 4], top: [0xcfd2cb, 0xd3cbb8, 0xc3cbd2, 0xcdc6c0][(n + i * 3) % 4], low: [0x5b6168, 0x6d675c, 0x4f5a66][n % 3], cap: i % 2 || cold ? [0x7f8478, 0x6f7a86][n % 2] : null, cold, frame: [0x5a6470, 0x7a5a4a][i % 2] }; };
     // Two more people play farther along, where there is room for them.
     const rest = courts.filter((c) => c !== spot && hypot(c.x - spot.x, c.z - spot.z) > 20), far = courts.length > 3 && rest.length ? rest[(group.id * 3 + Math.floor(Date.now() / 86400000)) % rest.length] : null;
-    const parts = [(S: import('../../world/build/shape').Shape) => racket(S, 0xc8432f), ...Array.from({ length: OLD + 1 }, () => (S: import('../../world/build/shape').Shape) => S.ball(0, 0, 0, 0.034, 0.034, 0.034, 8, 0xd6e64a)), ...body(wear(0), 7)];
-    if (far) parts.push(...body(wear(1), 5, true), ...body(wear(2), 5, true), (S) => S.ball(0, 0, 0, 0.04, 0.04, 0.04, 6, 0xd6e64a));
-    const cast = new Cast(parts, group.x, group.z), cues = new Cues([1, 2, 3]), n = cast.ends;
+    const parts = [(S: Shape) => racket(S, RED), ...Array.from({ length: OLD + 1 }, () => (S: Shape) => S.ball(0, 0, 0, 0.034, 0.034, 0.034, 8, 0xd6e64a)), ...Array.from({ length: KITS * 2 }, (_, i) => (S: Shape) => { if (i % 2) for (const [u, v] of [[0.32, 0.13], [0.4, 0.25]]) S.ball(u, 0.034, v, 0.034, 0.034, 0.034, 5, 0xd4e157); else plain(S, RED); }), ...body(wear(0))];
+    if (far) parts.push(...body(wear(1), true), ...body(wear(2), true), (S) => S.ball(0, 0, 0, 0.04, 0.04, 0.04, 6, 0xd6e64a));
+    const cast = new Cast(parts, group.x, group.z, [[0, blade], ...shadow(MATE), ...(far ? [...shadow(PAIR), ...shadow(PAIR + PARTS)] : [])]), cues = new Cues([1, 2, 3]), n = cast.ends;
     const y: Yard = {
       group, courts, cast, cues, mate: { body: new Puppet(), end: new End(), x: hx, z: hz, yaw: spot.yaw(1), home, spot },
       pair: far ? { court: far, rally: new Rally(Math.random, true), frame: new Frame(far, 1, g), bodies: [new Puppet(), new Puppet()], ends: [new End(), new End()], on: false, fresh: true, heard: 0 } : null,
-      count: { mine: n[MATE - 1], mate: n[PAIR - 1], pair: n[n.length - 1] },
+      count: { mine: n[KIT - 1], mate: n[PAIR - 1], pair: n[n.length - 1] }, dealt: { x: 1e9, z: 0, taken: null },
     };
     cues.mesh.visible = false;
     cast.mesh.userData.court = y; cast.mesh.userData.tennis = this; // for the tests
@@ -134,9 +137,9 @@ export class Tennis {
     this.yard = y; this.frame = f;
     [r.near.x, r.near.z] = f.local(P.x, P.z);
     [r.far.x, r.far.z] = f.local(m.x, m.z);
-    // The partner jogs over from the side when he was farther off, or steps around the post when he is on this side of the net.
-    if (hypot(r.far.x - 6, r.far.z) > 16) { r.far.x = 5; r.far.z = Math.sign(r.far.z || 1) * 9.5; } else if (r.far.x < 0.6) { r.far.x = 0.9; r.far.z = Math.sign(r.far.z || 1) * (postAt(court) + 0.4); }
-    r.inside = L - 0.4;
+    // The partner jogs over from the side when he was farther off, and around the post when he is on this side of the net.
+    if (hypot(r.far.x - 6, r.far.z) > 16) { r.far.x = 5; r.far.z = Math.sign(r.far.z || 1) * 9.5; }
+    r.inside = L - 0.4; r.rush = 1.25; r.round = postAt(court) + 0.55;
     r.wide = court.w + min(2.2, max(0.4, min(court.m[2], court.m[3]) - 0.35)); r.back = min(4.2, max(1, court.m[end > 0 ? 1 : 0] - 0.5));
     this.me = new End(); this.old = [];
     this.coming = true; this.t = 0; this.heard = 0; this.said = false; this.wasN = 0;
@@ -145,7 +148,6 @@ export class Tennis {
     const best = g.games.best('tennis');
     this.note = best && best > 4 ? `Best rally ${best}` : g.hud.how('WASD runs, Space swings when the ring closes', 'The stick runs, tap Swing when the ring closes');
     P.autoRun = false;
-    take(court.world(0.1, court.side * (postAt(court) + 0.05)));
     marks.over(court);
     this.g.act = this.act;
   }
@@ -160,11 +162,10 @@ export class Tennis {
     m.spot = c; m.home = [hx, c.at(hx, hz), hz]; // by the net again, on his side
     this.yard = this.frame = null;
     this.old = [];
-    for (let i = 0; i < MATE; i++) y.cast.hide(i);
+    for (let i = 0; i < KIT; i++) y.cast.hide(i);
     for (let i = 0; i < 3; i++) y.cues.hide(i);
-    take(null); marks.over(null);
-    const C = g.stage.camera;
-    C.near = 0.12; C.updateProjectionMatrix();
+    marks.over(null);
+    g.stage.camera.near = 0.12; g.stage.zoom = 0; g.stage.lens();
     g.store.data.camera.foot = this.view;
     g.rig.cut();
     P.vx = P.vy = P.vz = 0; P.pitch = 0; P.autoRun = false;
@@ -181,19 +182,20 @@ export class Tennis {
     mz = max(-1, min(1, mz + (input.held('ArrowRight') ? 1 : 0) - (input.held('ArrowLeft') ? 1 : 0)));
     if (this.coming) {
       // Jog to the baseline, until a key says otherwise.
-      const dx = -L - 0.6 - r.near.x, dz = -r.near.z, d = hypot(dx, dz);
-      if (d < 0.35 || hypot(mx, mz) > 0.3 || this.t > 4) this.coming = false; else { mx = (dx / d) * 0.9; mz = (dz / d) * 0.9; }
+      const dx = -L - 0.6 - r.near.x, dz = -r.near.z, d = hypot(dx, dz), slow = min(1, d);
+      if (d < 0.35 || (hypot(mx, mz) > 0.3 && r.near.x < -L + 5) || this.t > 4) this.coming = false; else { mx = (dx / d) * slow; mz = (dz / d) * slow; }
     }
+    const was = r.phase;
     if (input.hit('Space') && this.t > 0.45) {
       if (r.phase === 'over' && r.t - r.since > 0.45 && r.path) { this.old.push({ path: r.path, frame: f }); if (this.old.length > OLD) this.old.shift(); }
-      if (r.phase !== 'live') this.coming = false;
-      const was = r.phase;
       r.press(input.touch ? 0.045 : 0.015);
-      if (r.phase === 'toss' && was !== 'toss') { this.heard = 0; this.said = false; this.wasN = 0; } else if (was === 'live') sound.whoosh();
+      if (was === 'live') sound.whoosh();
     }
+    if (!this.coming) r.rush = 1;
     // Once back from the net he stays in the back half of the court.
     r.inside = max(5.5, min(r.inside, r.near.x + L + 0.02));
     r.step(dt, mx, mz);
+    if (r.phase === 'toss' && was !== 'toss') { this.heard = 0; this.said = false; this.wasN = 0; }
     this.listen(r, f, 1);
     if (r.n !== this.wasN) { this.wasN = r.n; this.note = `Rally ${r.n}`; }
     if (r.phase === 'over' && !this.said) {
@@ -230,16 +232,18 @@ export class Tennis {
   private look(dt: number, cam: THREE.PerspectiveCamera) {
     const { g, cam: c } = this, f = this.frame;
     if (!f) return false;
-    const r = this.rally, st = g.stage, tall = cam.aspect < 0.9, base = f.y(0, 0), back = tall ? 10.5 : 8.8, up = tall ? 6.2 : 4.9;
+    const r = this.rally, st = g.stage, tall = cam.aspect < 0.9, ground = f.y(0, 0), back = tall ? 10.5 : 8.8, up = tall ? 6.2 : 4.9;
     c.z = this.t < 0.1 ? r.near.z * 0.4 : c.z + (r.near.z - c.z) * (1 - Math.exp(-4 * dt));
     c.k = min(1, c.k + dt / 0.9);
-    const [x, z] = f.world(-L - back + max(0, r.near.x + L) * 0.25, c.z * (tall ? 0.85 : 0.62)), [tx, tz] = f.world(1, c.z * (tall ? 0.35 : 0.22)), k = smooth(0, 1, c.k);
-    to.set(x, base + up, z);
-    aim.lookAt(to, target.set(tx, base + (tall ? 0 : -1.5), tz), UP);
+    const out = r.near.x + L + 0.6; // in front of his usual place, or behind it: then the picture backs off with him
+    const [x, z] = f.world(-L - back + out * (out > 0 ? 0.25 : 0.95), c.z * (tall ? 0.85 : 0.62)), [tx, tz] = f.world(1, c.z * (tall ? 0.35 : 0.22)), k = smooth(0, 1, c.k);
+    to.set(x, ground + up, z);
+    aim.lookAt(to, target.set(tx, ground + (tall ? 0 : -1.5), tz), UP);
     turn.setFromRotationMatrix(aim);
     cam.position.lerpVectors(c.p, to, k); cam.quaternion.slerpQuaternions(c.q, turn, k);
     // A longer lens. The near plane comes out so that trees and lamps behind the baseline do not stand in the picture.
-    const fov = g.settings.fov, want = tall ? -0.29 * fov : max(33, 33 * min(1.25, 1.6 / cam.aspect)) - fov;
+    // The stage widens or narrows the setting to the shape of the screen, so that is taken out again.
+    const fov = g.settings.fov, base = (cam.fov * fov) / (fov + st.zoom), high = tall ? (atan(0.325 / cam.aspect) * 360) / PI : 33 * min(1.25, max(1, 1.6 / cam.aspect)), want = (high * fov) / base - fov;
     st.zoom += (want - st.zoom) * (1 - Math.exp(-5 * dt));
     cam.near = c.k < 0.6 ? 0.12 : 4.4;
     st.lens();
@@ -295,6 +299,7 @@ export class Tennis {
       if (!y.cast.mesh.visible) continue;
       y.cast.range(playing ? 0 : y.count.mine, p?.on ? y.count.pair : y.count.mate);
       if (!playing) this.idle(y, dt);
+      this.deal(y, playing ? this.frame!.court : null);
       if (p?.on) {
         const r = p.rally, q = { x: 0, y: 0, z: 0 };
         r.wait = p.court.off(P.x, P.z) < 1; // not while somebody stands in the way
@@ -318,6 +323,22 @@ export class Tennis {
       }
     }
   }
+  /** A racket and two balls at the net posts of the nearest courts. */
+  private deal(y: Yard, taken: Court | null) {
+    const P = this.g.player, k = y.dealt, far = (c: Court) => hypot(c.x - P.x, c.z - P.z);
+    if (hypot(P.x - k.x, P.z - k.z) < 3 && k.taken === taken) return;
+    k.x = P.x; k.z = P.z; k.taken = taken;
+    const near = [...y.courts].sort((a, b) => far(a) - far(b));
+    for (let i = 0; i < KITS; i++) {
+      const c = near[i], r = KIT + i * 2;
+      if (!c) { y.cast.hide(r); y.cast.hide(r + 1); continue; }
+      const v = c.side * (postAt(c) + 0.05), [x, z] = c.world(0.1 * c.side, v), h = c.y(0, v);
+      spin.setFromAxisAngle(UP, c.a + (c.side < 0 ? PI : 0));
+      y.cast.put(r + 1, x, h, z, spin);
+      if (c === taken) y.cast.hide(r); else y.cast.put(r, x, h + 0.005, z, spin.multiply(LEAN));
+    }
+  }
+
   /** Weather and time for other people to play in. */
   private get fair() { const q = this.g.stage.conditions; return this.g.settings.life > 0 && !this.cold && U.uLeaf.value > 0.6 && U.uNight.value < 0.35 && q.rain < 0.05 && q.snow < 0.05; }
 
@@ -338,5 +359,8 @@ export class Tennis {
 }
 /** A real ball is a dot from across the court. It is drawn a bit larger the farther away it is. */
 const seen = (x: number, y: number, z: number, C: THREE.Vector3) => min(2.6, max(1.25, hypot(x - C.x, y - C.y, z - C.z) / 11.5));
+/** A racket against a post: tilted toward it, and turned a little. */
+const LEAN = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.2, 0, 0)).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.5, 0)));
+const RED = 0xc8432f;
 const IDLE = ready();
 const to = new THREE.Vector3(), target = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), aim = new THREE.Matrix4(), turn = new THREE.Quaternion(), spin = new THREE.Quaternion(), H = new THREE.Vector3();

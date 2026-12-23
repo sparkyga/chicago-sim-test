@@ -19,7 +19,7 @@ export class Cues {
           int i = int(id + 0.5); vec4 p = uPlace[i]; k = position.z; v = uLook[i]; q = position.xy;
           vec4 e;
           if (k > 0.5 && k < 2.5) e = viewMatrix * vec4(p.x + position.x * p.w, p.y, p.z - position.y * p.w, 1.0);
-          else { e = viewMatrix * vec4(p.xyz, 1.0); e.xy += position.xy * p.w; if (k > 2.5) e.xyz *= 0.75; else e.z += 0.14; } // the ring stays clear of the ground
+          else { e = viewMatrix * vec4(p.xyz, 1.0); e.xy += vec2(position.x * p.w, position.y * abs(p.w)); if (k > 2.5) e.xyz *= 0.75; else e.z += 0.14; } // the ring stays clear of the ground
           gl_Position = v.w > 0.0 ? projectionMatrix * e : vec4(2.0, 2.0, 2.0, 1.0);
         }`,
       // Arc: v.x how full, v.y from where it is right, v.z where it was let go (or -1), v.w strength.
@@ -49,7 +49,7 @@ export class Cues {
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 12;
   }
-  /** Place sign i. `size` is its half width in metres, `alpha` 0 hides it. */
+  /** Place sign i. `size` is its half width in metres, negative to mirror it, `alpha` 0 hides it. */
   show(i: number, x: number, y: number, z: number, size: number, alpha: number, a = 0, b = 0, c = -1) { this.place[i].set(x, y, z, size); this.look[i].set(a, b, c, alpha); this.mesh.visible = true; }
   hide(i: number) { this.look[i].w = 0; if (this.look.every((l) => l.w <= 0)) this.mesh.visible = false; }
 }

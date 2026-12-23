@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { geometry } from '../../render/models';
 import { lambert, U } from '../../render/materials';
 import { Shape } from '../../world/build/shape';
+import { needed, type Block } from './shade';
 
 /** Alpha code of a basketball: its seams are drawn per pixel. */
 export const SEAMS = 70;
@@ -19,11 +20,16 @@ export class Cast {
   /** Where each part ends in the list of corners, for showing only some of them. */
   readonly ends: number[] = [];
   private depth: THREE.MeshDepthMaterial;
+  /** What is drawn now, from corner to corner, and the simple shapes that throw the shadows. */
+  private drawn: [number, number];
+  private dark: (Block & { part: number })[] = [];
 
-  /** Each part draws itself around its own origin. `x`, `z` is a point nearby that the numbers are counted from. */
-  constructor(parts: ((S: Shape) => void)[], readonly x: number, readonly z: number) {
+  /** Each part draws itself around its own origin. `x`, `z` is a point nearby that the numbers are counted from.
+   *  `shades` are simpler shapes for the shadows of some parts; the others throw none. */
+  constructor(parts: ((S: Shape) => void)[], readonly x: number, readonly z: number, shades: [part: number, draw: (S: Shape) => void][] = []) {
     const S = new Shape(), bone: number[] = [], n = parts.length;
     parts.forEach((f, i) => { const a = S.v; S.at(0, 0, 0); f(S); for (let v = a; v < S.v; v++) bone.push(i); this.ends.push(S.idx.n); });
+    for (const [part, f] of shades) { const a = S.v, from = S.idx.n; S.at(0, 0, 0); f(S); for (let v = a; v < S.v; v++) bone.push(part); this.dark.push({ part, from, to: S.idx.n, x: 0, y: 0, z: 0, r: 0.7, h: 3 }); }
     const g = geometry(S.done());
     g.setAttribute('bone', new THREE.Float32BufferAttribute(bone, 1));
     this.at = Array.from({ length: n * 2 }, (_, i) => new THREE.Vector4(0, 0, 0, i % 2 ? 1 : 0));
@@ -55,6 +61,19 @@ export class Cast {
     this.mesh.castShadow = this.mesh.receiveShadow = true;
     this.mesh.frustumCulled = false;
     this.mesh.position.set(x, 0, z);
+    this.drawn = [0, this.ends[n - 1]];
+    this.range(...this.drawn);
+    this.mesh.onBeforeShadow = (_r, _o, eye, map) => { const [a, b] = needed(this.shown(), eye, map); g.setDrawRange(a, b - a); };
+    this.mesh.onAfterShadow = () => { this.range(...this.drawn); };
+  }
+  /** Shadow shapes of the parts that are on now. */
+  private *shown() {
+    for (const b of this.dark) {
+      const q = this.at[b.part * 2], e = this.ends[b.part];
+      if (q.w <= 0 || e <= this.drawn[0] || e > this.drawn[1]) continue;
+      b.x = this.x + q.x; b.y = q.y; b.z = this.z + q.z;
+      yield b;
+    }
   }
 
   /** Place a part in the world. Size 0 hides it. */
@@ -62,7 +81,7 @@ export class Cast {
   hide(i: number) { this.at[i * 2].w = 0; }
   height(i: number) { return this.at[i * 2].y; }
   /** Draw only the corners between two numbers from `ends`. */
-  range(from: number, to: number) { this.mesh.geometry.setDrawRange(from, to - from); }
+  range(from: number, to: number) { this.drawn = [from, to]; this.mesh.geometry.setDrawRange(from, to - from); }
   dispose() { this.depth.dispose(); }
 }
 
