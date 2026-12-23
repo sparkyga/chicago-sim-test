@@ -76,6 +76,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .way { display: flex; align-items: center; gap: 9px; background: #17252fd9; border-radius: 4px; padding: 6px 12px 5px 9px; font-weight: 600; font-size: 15px; }
 .way .dir { width: 0; height: 0; border: 6px solid transparent; border-top: 0; border-bottom: 13px solid #ff5a72; }
 .mini { width: 176px; height: 176px; border: 2px solid var(--paper); border-radius: 6px; overflow: hidden; box-shadow: 0 2px 12px #17252f55; background: #e4dccb; }
+.mini.dim { filter: brightness(.72) saturate(.85); }
 .mini canvas { display: block; width: 172px; height: 172px; }
 .xp { width: 176px; background: #17252fd9; border-radius: 6px; padding: 8px 10px 7px; display: grid; gap: 5px; }
 .xprow { display: flex; align-items: center; justify-content: space-between; }

@@ -134,13 +134,19 @@ export class MiniMap {
   readonly el = el('div', 'mini');
   private cv = document.createElement('canvas');
   private c = this.cv.getContext('2d')!;
-  private wait = 0;
+  private wait = 0; private last = ''; private age = 0;
   constructor(private base: MapBase, private atlas: Atlas, private m: MapModel) { this.cv.setAttribute('aria-hidden', 'true'); this.el.append(this.cv); }
+  /** Softer at night. */
+  dim(on: boolean) { this.el.classList.toggle('dim', on); }
 
   update(dt: number, speed: number) {
     if ((this.wait -= dt) > 0) return;
     this.wait = 0.05;
-    const c = this.c, k = Math.min(2, devicePixelRatio || 1), S = Math.round(172 * k), p = this.m.at(), s = (speed > 22 ? 0.2 : speed > 9 ? 0.3 : 0.42) * k;
+    // Redraw when something moved, and once a second for everything else.
+    const p = this.m.at(), at = this.m.waypoint(), key = `${p.x.toFixed(1)} ${p.z.toFixed(1)} ${p.yaw.toFixed(2)} ${speed > 22 ? 2 : speed > 9 ? 1 : 0} ${at?.x}`;
+    if (key === this.last && (this.age += 0.05) < 1) return;
+    this.last = key; this.age = 0;
+    const c = this.c, k = Math.min(2, devicePixelRatio || 1), S = Math.round(172 * k), s = (speed > 22 ? 0.2 : speed > 9 ? 0.3 : 0.42) * k;
     if (this.cv.width !== S) this.cv.width = this.cv.height = S;
     this.base.draw(c, S, S, p.x, p.z, s);
     const X = (x: number) => (x - p.x) * s + S / 2, Z = (z: number) => (z - p.z) * s + S / 2, near = (x: number, z: number) => Math.abs(X(x) - S / 2) < S / 2 + 8 && Math.abs(Z(z) - S / 2) < S / 2 + 8;

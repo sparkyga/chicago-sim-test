@@ -8,6 +8,7 @@ import { Atlas } from './game/atlas';
 import { Game } from './game/game';
 import { QUESTS } from './game/quests';
 import { landmarks } from './landmarks';
+import { U } from './render/materials';
 import { Stage } from './render/stage';
 import { el } from './ui/dom';
 import { Hud } from './ui/hud';
@@ -87,6 +88,7 @@ async function boot() {
       store.tick(dt);
       if (started && settings.minimap) mini.update(dt, Math.hypot(player.vx, player.vz));
       mini.el.hidden = !settings.minimap;
+      mini.dim(U.uNight.value > 0.55);
       widget.update(new Date(), stage.conditions.time, live, settings);
       if (render) stage.render(dt, stage.camera.position.y - world.surface(player.x, player.z).y);
       if (hud.debugOpen) {
