@@ -49,6 +49,9 @@ export class Court {
   at(x: number, z: number) { return this.y(...this.local(x, z)); }
 }
 
+/** How far from the ring the long arc is painted, as in the shader of the paving. Narrow courts have none. */
+export const arcAt = (c: Court) => { const r = Math.min(c.l > 13 ? 6.75 : 6.02, c.w - 0.5); return r > (c.w > 7 ? 2.84 : 2.23) ? r : Infinity; };
+
 export interface Group { id: number; x: number; z: number; r: number; masts: [number, number][]; courts: Court[] }
 
 let groups: Group[] | null = null;

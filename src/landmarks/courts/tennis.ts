@@ -13,13 +13,15 @@ import { marks, NETS, plain, postAt, racket } from './look';
 import { L, Rally, SWING, type Path, type Player } from './rally';
 import { sound } from './sounds';
 
-const { sin, PI, min, max, hypot, atan, atan2, abs } = Math;
+const { sin, tan, PI, min, max, hypot, atan, atan2, abs } = Math;
 const smooth = (a: number, b: number, x: number) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const turnTo = (from: number, to: number) => { const d = (to - from) % (PI * 2); return d > PI ? d - PI * 2 : d < -PI ? d + PI * 2 : d; };
 type V = [number, number, number];
 
 const SERVE = [key('Space', 'Space', 'Serve'), key('KeyE', 'E', 'Stop')], HIT = [key('Space', 'Space', 'Swing'), key('KeyE', 'E', 'Stop')];
 const WHY: Record<string, string> = { net: 'Into the net', missed: 'Missed it', early: 'Too early', late: 'Too late', reach: 'Out of reach', wide: 'Too wide' };
+/** The signs over the picture: the count chalked on the court, the ball's shadow, where it lands, and the ring that closes around it. */
+const CHALK = 0, SHADE = 1, LAND = 2, RING = 3;
 /** Old balls that stay lying about, and rackets that lean on net posts around the player. */
 const OLD = 3, KITS = 3;
 
@@ -77,7 +79,7 @@ interface Yard {
   pair: { court: Court; rally: Rally; frame: Frame; bodies: [Puppet, Puppet]; ends: [End, End]; on: boolean; fresh: boolean; heard: number } | null;
   count: { mine: number; mate: number; pair: number };
   /** Where the player was when the rackets were last dealt out, and the court whose racket is in use. */
-  dealt: { x: number; z: number; taken: Court | null };
+  dealt: { x: number; z: number; taken: Court | null; pair: boolean };
 }
 /** Order of the parts: the player's racket and the balls, what leans on the posts, the partner, the two far away. */
 const BALLS = 1, KIT = BALLS + OLD + 1, MATE = KIT + KITS * 2, PAIR = MATE + PARTS;
@@ -99,6 +101,10 @@ export class Tennis {
   private heard = 0; private said = false; private wasN = 0;
   /** Still running to the baseline from the net. */
   private coming = false;
+  /** Seconds the player has been pushing against the edge, to walk away. */
+  private away = 0;
+  /** Seconds since the count changed, and whether it is more than ever before. */
+  private fresh = 9; private record = false;
 
   constructor(private g: Game) {
     g.games.add({ id: 'tennis', name: 'Tennis rally', say: (n) => `a rally of ${n}`, x: 600, z: -3362 });
@@ -117,11 +123,11 @@ export class Tennis {
     const rest = courts.filter((c) => c !== spot && hypot(c.x - spot.x, c.z - spot.z) > 20), far = courts.length > 3 && rest.length ? rest[(group.id * 3 + Math.floor(Date.now() / 86400000)) % rest.length] : null;
     const parts = [(S: Shape) => racket(S, RED), ...Array.from({ length: OLD + 1 }, () => (S: Shape) => S.ball(0, 0, 0, 0.034, 0.034, 0.034, 8, 0xd6e64a)), ...Array.from({ length: KITS * 2 }, (_, i) => (S: Shape) => { if (i % 2) for (const [u, v] of [[0.32, 0.13], [0.4, 0.25]]) S.ball(u, 0.034, v, 0.034, 0.034, 0.034, 5, 0xd4e157); else plain(S, RED); }), ...body(wear(0))];
     if (far) parts.push(...body(wear(1), true), ...body(wear(2), true), (S) => S.ball(0, 0, 0, 0.04, 0.04, 0.04, 6, 0xd6e64a));
-    const cast = new Cast(parts, group.x, group.z, [[0, blade], ...shadow(MATE), ...(far ? [...shadow(PAIR), ...shadow(PAIR + PARTS)] : [])]), cues = new Cues([1, 2, 3]), n = cast.ends;
+    const cast = new Cast(parts, group.x, group.z, [[0, blade], ...shadow(MATE), ...(far ? [...shadow(PAIR), ...shadow(PAIR + PARTS)] : [])]), cues = new Cues([5, 1, 2, 3]), n = cast.ends;
     const y: Yard = {
       group, courts, cast, cues, mate: { body: new Puppet(), end: new End(), x: hx, z: hz, yaw: spot.yaw(1), home, spot },
       pair: far ? { court: far, rally: new Rally(Math.random, true), frame: new Frame(far, 1, g), bodies: [new Puppet(), new Puppet()], ends: [new End(), new End()], on: false, fresh: true, heard: 0 } : null,
-      count: { mine: n[KIT - 1], mate: n[PAIR - 1], pair: n[n.length - 1] }, dealt: { x: 1e9, z: 0, taken: null },
+      count: { mine: n[KIT - 1], mate: n[PAIR - 1], pair: n[n.length - 1] }, dealt: { x: 1e9, z: 0, taken: null, pair: false },
     };
     cues.mesh.visible = false;
     cast.mesh.userData.court = y; cast.mesh.userData.tennis = this; // for the tests
@@ -129,7 +135,8 @@ export class Tennis {
     return { meshes: [cast.mesh, cues.mesh], close: () => { if (this.yard === y) { if (g.act === this.act) g.act = null; this.end(); } this.yards.splice(this.yards.indexOf(y), 1); cast.dispose(); } };
   }
 
-  private get cold() { return U.uSnow.value > 0.05 || U.uLeaf.value < 0.25; }
+  /** Winter: everybody wears long sleeves. */
+  get cold() { return U.uSnow.value > 0.05 || U.uLeaf.value < 0.25; }
 
   // ----------------------------------------------------------------- playing --
   private start(y: Yard, court: Court) {
@@ -142,11 +149,11 @@ export class Tennis {
     r.inside = L - 0.4; r.rush = 1.25; r.round = postAt(court) + 0.55;
     r.wide = court.w + min(2.2, max(0.4, min(court.m[2], court.m[3]) - 0.35)); r.back = min(4.2, max(1, court.m[end > 0 ? 1 : 0] - 0.5));
     this.me = new End(); this.old = [];
-    this.coming = true; this.t = 0; this.heard = 0; this.said = false; this.wasN = 0;
+    this.coming = true; this.t = this.away = 0; this.heard = 0; this.said = false; this.wasN = 0;
     this.view = g.store.data.camera.foot;
     this.cam.k = 0; this.cam.p.copy(C.position); this.cam.q.copy(C.quaternion);
     const best = g.games.best('tennis');
-    this.note = best && best > 4 ? `Best rally ${best}` : g.hud.how('WASD runs, Space swings when the ring closes', 'The stick runs, tap Swing when the ring closes');
+    this.note = best && best > 4 ? `Best rally ${best}` : 'Swing when the ring turns gold';
     P.autoRun = false;
     marks.over(court);
     this.g.act = this.act;
@@ -163,7 +170,7 @@ export class Tennis {
     this.yard = this.frame = null;
     this.old = [];
     for (let i = 0; i < KIT; i++) y.cast.hide(i);
-    for (let i = 0; i < 3; i++) y.cues.hide(i);
+    for (let i = 0; i < 4; i++) y.cues.hide(i);
     marks.over(null);
     g.stage.camera.near = 0.12; g.stage.zoom = 0; g.stage.lens();
     g.store.data.camera.foot = this.view;
@@ -192,12 +199,17 @@ export class Tennis {
       if (was === 'live') sound.whoosh();
     }
     if (!this.coming) r.rush = 1;
+    // Whoever keeps walking out of the court while no ball is in play has had enough.
+    const out = !this.coming && r.phase !== 'live' && r.phase !== 'toss' && ((mx < -0.5 && r.near.x < 0.05 - L - r.back) || (abs(mz) > 0.5 && mz * r.near.z > 0 && abs(r.near.z) > r.wide - 0.05));
+    this.away = out ? this.away + dt : 0;
+    if (this.away > 1) { g.act = null; this.end(); return; }
     // Once back from the net he stays in the back half of the court.
     r.inside = max(5.5, min(r.inside, r.near.x + L + 0.02));
     r.step(dt, mx, mz);
     if (r.phase === 'toss' && was !== 'toss') { this.heard = 0; this.said = false; this.wasN = 0; }
     this.listen(r, f, 1);
-    if (r.n !== this.wasN) { this.wasN = r.n; if (r.n) this.note = `Rally ${r.n}`; }
+    this.fresh += dt;
+    if (r.n && r.n !== this.wasN) { this.wasN = r.n; this.fresh = 0; this.record = r.n > (g.games.best('tennis') ?? 1e9); this.note = `Rally ${r.n}`; }
     if (r.phase === 'over' && !this.said) {
       this.said = true;
       const n = r.n, best = g.games.best('tennis') ?? 0;
@@ -261,7 +273,7 @@ export class Tennis {
   }
 
   private balls(y: Yard, f: Frame, r: Rally) {
-    const q = { x: 0, y: 0, z: 0 }, c = y.cues, C = this.g.stage.camera.position, put = (i: number) => { const [x, z] = f.world(q.x, q.z), g = f.y(q.x, q.z); y.cast.put(BALLS + i, x, g + q.y, z, spin, seen(x, g + q.y, z, C)); return [x, g, z] as V; };
+    const q = { x: 0, y: 0, z: 0 }, c = y.cues, cam = this.g.stage.camera, put = (i: number) => { const [x, z] = f.world(q.x, q.z), g = f.y(q.x, q.z), k = seen(x, g + q.y, z, cam); y.cast.put(BALLS + i, x, g + q.y, z, spin, k); return [x, g, z, k] as const; };
     const s = r.near.stroke, A = this.g.avatar;
     if (r.path) r.path.at(r.t, q); else {
       // In the left hand until it is let go in front of the racket.
@@ -269,16 +281,20 @@ export class Tennis {
       q.x = lx + ((s?.x ?? lx) - lx) * k; q.z = lz + ((s?.z ?? lz) - lz) * k; q.y = ly + ((s?.y ?? ly) - ly) * k + 0.55 * k * (1 - k) * 2;
     }
     spin.setFromAxisAngle(UP, r.t * 9);
-    const [x, g, z] = put(0);
-    this.old.forEach((o, i) => { o.path.at(1e4, q); const [a, b] = o.frame.world(q.x, q.z); const h = o.frame.y(q.x, q.z) + q.y; y.cast.put(BALLS + 1 + i, a, h, b, spin, seen(a, h, b, C)); });
+    const [x, g, z, size] = put(0);
+    this.old.forEach((o, i) => { o.path.at(1e4, q); const [a, b] = o.frame.world(q.x, q.z); const h = o.frame.y(q.x, q.z) + q.y; y.cast.put(BALLS + 1 + i, a, h, b, spin, seen(a, h, b, cam)); });
     for (let i = this.old.length; i < OLD; i++) y.cast.hide(BALLS + 1 + i);
     // Its shadow, where it is going to land, and the moment to swing.
-    const P = r.path, up = P ? max(0, y.cast.height(BALLS) - g) : 0;
-    if (P && up > 0.05) c.show(0, x, g + 0.03, z, 0.13 + up * 0.05, 0.85 / (1 + up * 0.35)); else c.hide(0);
+    const P = r.path, h = y.cast.height(BALLS), up = P ? max(0, h - g) : 0, line = (px: number, half: number, x: number, y: number, z: number) => min(0.17, max(0.045, px / (pixels(x, y, z, cam) * half)));
+    if (P && up > 0.05) c.show(SHADE, x, g + 0.03, z, 0.1 + 0.03 * size + up * 0.05, 0.85 / (1 + up * 0.35)); else c.hide(SHADE);
     const mine = r.phase === 'live' && r.turn === 1 && P && P.net === null;
-    if (mine && r.t < P.bounce(1)) { P.at(P.bounce(1), q); const [a, b] = f.world(q.x, q.z), left = P.bounce(1) - r.t; c.show(1, a, f.y(q.x, q.z) + 0.03, b, 0.32 + left * 0.25, 0.5 * smooth(0, 0.35, r.t - P.legs[0].t)); } else c.hide(1);
+    if (mine && r.t < P.bounce(1)) { P.at(P.bounce(1), q); const [a, b] = f.world(q.x, q.z), y0 = f.y(q.x, q.z) + 0.03, w = 0.36 + (P.bounce(1) - r.t) * 0.28; c.show(LAND, a, y0, b, w, 0.5 * smooth(0, 0.35, r.t - P.legs[0].t), line(1.4, w, a, y0, b)); } else c.hide(LAND);
+    // The ring closes on the ball, turns gold when it is time, and is gone soon after.
     const due = mine ? P.when(r.near.x + 0.35) : null, left = due === null ? 9 : due - SWING - r.t;
-    if (left < 0.75 && left > -0.1 && !(r.near.stroke && r.t < r.near.stroke.at + 0.2)) c.show(2, x, y.cast.height(BALLS), z, 0.2 + max(0, left) * 1.15, smooth(0.75, 0.45, left) * (left < 0 ? 1 + left * 10 : 1) * 0.8, left < 0.07 ? 0.1 : 0.045); else c.hide(2);
+    if (left < 0.75 && left > -0.12 && !(r.near.stroke && r.t < r.near.stroke.at + 0.2)) { const w = 0.08 * size + max(0, left) * 1.25; c.show(RING, x, h, z, w, smooth(0.75, 0.45, left) * smooth(-0.12, -0.05, left), line(1.9, w, x, h, z), smooth(0.1, 0.06, left)); } else c.hide(RING);
+    // The count, chalked into the left service box, where no line runs through it, or trodden into the snow.
+    const n = this.wasN, u = -L * 0.27, v = -f.court.w * 0.375, [a, b] = f.world(u, v);
+    if (n > 1) c.show(CHALK, a, f.y(u, v) + 0.02, b, 0.62 + 0.06 * (1 - smooth(0, 0.25, this.fresh)), (this.record ? 0.42 : 0.28) + 0.3 * (1 - smooth(0, 0.5, this.fresh)), n, U.uSnow.value > 0.4 ? -1 : this.record ? 0.9 : 0, f.yaw(1)); else c.hide(CHALK);
   }
 
   // ------------------------------------------------------------------ always --
@@ -287,7 +303,7 @@ export class Tennis {
     if (!this.yards.length) return;
     const on = g.act === this.act;
     // A menu ends the rally, but not the game: afterwards the ball is in the hand again.
-    if (on && !g.input.active && this.rally.phase !== 'ready') { this.count(); this.rally.reset(); this.note = ''; this.act.keys = SERVE; this.act.note = ''; if (this.yard && this.frame) this.balls(this.yard, this.frame, this.rally); }
+    if (on && !g.input.active && this.rally.phase !== 'ready') { this.count(); this.rally.reset(); this.wasN = 0; this.note = ''; this.act.keys = SERVE; this.act.note = ''; if (this.yard && this.frame) this.balls(this.yard, this.frame, this.rally); }
     // The Look tab shows the player from close up.
     if (on && g.studio !== null && g.stage.camera.near > 1) { g.stage.camera.near = 0.12; g.stage.camera.updateProjectionMatrix(); }
     for (const y of this.yards) {
@@ -310,7 +326,7 @@ export class Tennis {
         if (r.path) r.path.at(r.t, q); else { q.x = s?.x ?? r.near.x + 0.4; q.y = 1; q.z = s?.z ?? r.near.z - 0.2; }
         const [x, z] = p.frame.world(q.x, q.z);
         const h = p.frame.y(q.x, q.z) + q.y;
-        y.cast.put(PAIR + PARTS * 2, x, h, z, spin, seen(x, h, z, g.stage.camera.position));
+        y.cast.put(PAIR + PARTS * 2, x, h, z, spin, seen(x, h, z, g.stage.camera));
         p.heard = this.listen(r, p.frame, 0.6, p.heard);
         if (p.heard > r.t) p.heard = r.t;
       }
@@ -325,10 +341,10 @@ export class Tennis {
   }
   /** A racket and two balls at the net posts of the nearest courts. */
   private deal(y: Yard, taken: Court | null) {
-    const P = this.g.player, k = y.dealt, far = (c: Court) => hypot(c.x - P.x, c.z - P.z);
-    if (hypot(P.x - k.x, P.z - k.z) < 3 && k.taken === taken) return;
-    k.x = P.x; k.z = P.z; k.taken = taken;
-    const near = [...y.courts].sort((a, b) => far(a) - far(b));
+    const P = this.g.player, k = y.dealt, far = (c: Court) => hypot(c.x - P.x, c.z - P.z), pair = !!y.pair?.on;
+    if (hypot(P.x - k.x, P.z - k.z) < 3 && k.taken === taken && k.pair === pair) return;
+    k.x = P.x; k.z = P.z; k.taken = taken; k.pair = pair;
+    const near = y.courts.filter((c) => !(y.pair?.on && y.pair.court === c)).sort((a, b) => far(a) - far(b)); // the two far away brought their own
     for (let i = 0; i < KITS; i++) {
       const c = near[i], r = KIT + i * 2;
       if (!c) { y.cast.hide(r); y.cast.hide(r + 1); continue; }
@@ -352,13 +368,18 @@ export class Tennis {
     const t = U.uTime.value, h = m.end.hold, w = IDLE;
     w.hand = [0.06 + 0.02 * sin(t * 0.7), 0.82, 0.27]; w.dir = [0.35, -0.93, 0.1]; w.left = [0.05, 0.85, -0.26]; w.twist = 0.06 * sin(t * 0.43); w.crouch = 0;
     blend(h, w, 1 - Math.exp(-7 * dt));
+    // He makes room for somebody who walks right through him.
+    const px = m.x - P.x, pz = m.z - P.z, pd = hypot(px, pz);
+    if (pd < 0.6 && pd > 0.01 && abs(P.y - m.home[1]) < 1.5) { m.x += (px / pd) * (0.6 - pd); m.z += (pz / pd) * (0.6 - pd); }
     const c = m.spot.off(m.x, m.z) === 0 ? m.spot : y.courts.find((q) => q.off(m.x, m.z) === 0), yy = c ? c.at(m.x, m.z) : m.home[1];
     swing(m.body, dt, m.x, yy, m.z, m.yaw, m.yaw, v < 0.2 ? 0 : v, h, y.cast, MATE + PARTS - 1);
     m.body.show(y.cast, MATE);
   }
 }
-/** A real ball is a dot from across the court. It is drawn a bit larger the farther away it is. */
-const seen = (x: number, y: number, z: number, C: THREE.Vector3) => min(2.6, max(1.25, hypot(x - C.x, y - C.y, z - C.z) / 11.5));
+/** How many pixels of the page a metre takes up over there. */
+const pixels = (x: number, y: number, z: number, cam: THREE.PerspectiveCamera) => innerHeight / (2 * tan((cam.fov * PI) / 360) * max(1, hypot(x - cam.position.x, y - cam.position.y, z - cam.position.z)));
+/** A real ball is a dot from across the court. It is drawn larger the farther away it is, and on small screens. */
+const seen = (x: number, y: number, z: number, cam: THREE.PerspectiveCamera) => min(3.4, max(1.25, 7 / (0.068 * pixels(x, y, z, cam))));
 /** A racket against a post: tilted toward it, and turned a little. */
 const LEAN = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.2, 0, 0)).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.5, 0)));
 const RED = 0xc8432f;

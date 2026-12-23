@@ -102,6 +102,13 @@ const { open, suite } = require('./lib.cjs');
   r = await clean();
   t.ok(good(r), `and E still puts everything back ${JSON.stringify(r)}`);
 
+  // Walking off: whoever keeps going at the edge while no ball is in play.
+  on = await start();
+  r = await run(() => { sim.input.set('KeyS', true); let live = 0, s = 0; for (; s < 14 && sim.game.act; s += 1 / 30) { if (T.rally.phase === 'live') live = s; sim.advance(1 / 30); } const x = P.x, z = P.z; sim.advance(1); sim.input.set('KeyS', false); return { act: !!sim.game.act, live, s, on: Math.hypot(P.x - x, P.z - z) }; });
+  t.ok(on.on && !r.act && r.s > r.live && r.on > 2, `walking away from the baseline ends it once the ball is lost, after ${r.s.toFixed(1)} s, and the feet go on ${JSON.stringify(r)}`);
+  r = await clean();
+  t.ok(good(r), `and that leaves nothing behind either ${JSON.stringify(r)}`);
+
   // Twenty strokes unlock the sweater.
   r = await run(() => { said(); delete sim.store.data.best.tennis; sim.store.data.known = sim.store.data.known.filter((k) => k !== 'top:sweater'); sim.game.games.result('tennis', 20); const m = said(); sim.menu.open('look'); const e = [...document.querySelectorAll('.opts button')].find((q) => /Tennis sweater/.test(q.textContent)), h = [...document.querySelectorAll('.opts button')].find((q) => /Headband/.test(q.textContent)); const o = { m, can: !e.disabled, locked: h.disabled && /10 baskets/.test(h.textContent) }; e.click(); o.on = sim.store.data.look.top; sim.menu.close(); return o; });
   t.ok(/Tennis sweater/.test(r.m) && r.can && r.locked && r.on === 'sweater', `a rally of 20: "${r.m}", and the headband stays locked with its hint`);

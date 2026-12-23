@@ -102,8 +102,6 @@ vec3 paving(int k, int look, vec4 c, vec2 w, inout float hold) {
   b = mix(b, line, g.x * (rough ? 0.62 + 0.30 * m : 0.94));
   b *= 0.93 + 0.08 * n + 0.04 * m + fine * (rough ? 0.14 : 0.06) * (h21(floor(w * 34.0)) - 0.5);
   if (rough) b *= 1.0 - 0.30 * mid * (1.0 - smoothstep(0.0, 0.010 + px * 0.2, abs(vnoise(w * 0.33 + 40.0) - 0.5)));
-  // At night the lamps reach the lines better than the rim.
-  if (look >= 16) b *= 1.0 - 0.42 * uNight * smoothstep(0.0, 5.5, max(abs(q.x) - c.z, abs(q.y) - c.w));
   hold = 0.66;
   if (uMarkOn.z > 0.5 && uSnow > 0.1) {
     vec2 e = w - uMarkAt.xy; e = vec2(e.x * uMarkAt.z - e.y * uMarkAt.w, e.x * uMarkAt.w + e.y * uMarkAt.z) / uMarkOn.xy;
@@ -166,8 +164,9 @@ const netting = lambert({
       if (k == 3) { c = ${lin(0xb4b8ba)} * (0.55 + 0.6 * step(0.5, fract(q.x * 2.5 + q.y * 1.5))); glow = skyAt(reflect(-V, n)) * 0.16; }
     } else if (k == 1) {
       c = ${lin(0x1a1f20)};
+      float px = max(fwidth(vN.x), max(fwidth(vN.y), 1e-4));
       a = max(cord(vN.x, 0.13, max(fwidth(vN.x), 1e-4)), cord(vN.y, 0.13, max(fwidth(vN.y), 1e-4)));
-      a = max(a, 0.24 * smoothstep(0.25, 0.8, max(fwidth(vN.x), fwidth(vN.y))));
+      a = mix(a, 0.27, smoothstep(0.24, 0.5, px)); // an even grey before the mesh gets too fine to draw
     }
     if (a < 0.02) discard;
     diffuseColor = vec4(weathered(c, n, w, 0.25), a);`,
@@ -183,7 +182,7 @@ function basket(S: Shape, D: Shape, h: Hoop, ox: number, y0: number, oz: number,
   const f = -BOARD.at, n = 16, ring: number[][] = [];
   for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2; ring.push([Math.cos(a) * RING, RIM, Math.sin(a) * RING]); }
   D.tube(ring, Array(n + 1).fill(0.011), 3, ORANGE, 10, false);
-  D.box((f - RING) / 2, RIM - 0.035, 0, Math.abs(f) - RING + 0.02, 0.05, 0.11, ORANGE, 0, 'k'); D.box(f + 0.008, RIM - 0.05, 0, 0.016, 0.13, 0.17, ORANGE, 0, 'k');
+  D.box((f - RING) / 2, RIM - 0.035, 0, Math.abs(f) - RING + 0.02, 0.05, 0.11, look.post, 0, 'k'); D.box(f + 0.008, RIM - 0.05, 0, 0.016, 0.13, 0.17, look.post, 0, 'k'); // the bracket is dark, or it looks like a ball stuck in the net
   // Board, its edge and the square over the ring.
   const mid = (BOARD.y0 + BOARD.y1) / 2, tall = BOARD.y1 - BOARD.y0, x = f - BOARD.thick / 2;
   S.box(x, mid, 0, BOARD.thick, tall, BOARD.half * 2, WHITE, 10);
@@ -276,7 +275,7 @@ export function furnish(g: Group): Look {
   let v = 0;
   const vert = (x: number, y: number, z: number, nx: number, ny: number, nz: number, code: number, c: number[], q: number[]) => { pos.push(x - ox, y, z - oz); nrm.push(nx * 127, ny * 127, nz * 127, 0); col.push(c[0], c[1], c[2], code); cuv.push(...q); return v++; };
   for (const c of g.courts) {
-    const [a, b, d, e] = c.ends, look = (c.flags & ASPHALT && c.kind <= HALF ? 8 : 0) + (scheme === 1 ? 1 : scheme === 4 ? 2 : 0) + (c.flags & LIT ? 16 : 0), grid: number[][] = [], P: [number, number, number][][] = [];
+    const [a, b, d, e] = c.ends, look = (c.flags & ASPHALT && c.kind <= HALF ? 8 : 0) + (scheme === 1 ? 1 : scheme === 4 ? 2 : 0), grid: number[][] = [], P: [number, number, number][][] = [];
     for (let i = 0; i <= c.nu; i++) {
       grid.push([]); P.push([]);
       for (let j = 0; j <= c.nv; j++) {

@@ -9,7 +9,7 @@ const UP = 0.69, ON = 0.74;
 export const SWING = 0.15;
 /** How far in front or behind the right spot the ball may be when the arm comes through: a slow ball leaves more time than a fast one.
  *  The share of it that is left after n strokes. */
-const FRONT = 2, BEHIND = 1.8, left = (n: number) => Math.max(0.5, 1 - 0.018 * n);
+const FRONT = 2, BEHIND = 2, left = (n: number) => Math.max(0.5, 1 - 0.018 * n);
 /** Metres to the side that the shot goes when the swing is as early or late as it can be. */
 const PULL = 5.5;
 /** Where the ball should be, from the middle of the body: in front and to the side. */
@@ -116,6 +116,8 @@ export class Rally {
   /** Plans for the near player too, when nobody is holding the keys. */
   private own: Plan | null = null;
   private free = 0;
+  /** How late the near player's last swing at this ball was, or null when there was none. */
+  private tried: number | null = null;
   private side = 1;
   /** Limits for the near player: behind the baseline, inside it, and to the sides. */
   back = 4; inside = 5.5; wide = 6.3;
@@ -156,9 +158,10 @@ export class Rally {
     p.stroke = s;
     this.free = this.t + 0.42;
     const due = this.turn === 1 && this.path ? this.path.when(p.x + AHEAD * f) : null;
+    if (this.turn === 1) this.tried = 2;
     if (due === null || !this.path) return;
     const v = Math.abs(this.path.legs[this.path.legs.length > 1 && due > this.path.bounce(1) ? 1 : 0].vx), dt = this.t - lag + SWING - due;
-    s.late = (dt * v) / ((dt < 0 ? FRONT : BEHIND) * left(this.n));
+    s.late = this.tried = (dt * v) / ((dt < 0 ? FRONT : BEHIND) * left(this.n));
     const there = this.path.at(due), aside = f * (there.z - p.z);
     s.kind = aside > -0.12 ? 'fore' : 'back';
     if (Math.abs(s.late) > 1 || due > this.path.bounce(2)) return;
@@ -184,7 +187,7 @@ export class Rally {
 
   /** The partner's ball: into reach of the near player, and as the rally grows a bit more to the sides, lower and faster. */
   private feed(a: Point, strain: number, to: Player) {
-    const n = this.n, f = to.face, g = to === this.near ? 1 : 0.4, spread = Math.min(4.1, 0.3 + 0.13 * n) * g, r = this.rnd() * 2 - 1;
+    const n = this.n, f = to.face, g = to === this.near ? 1 : 0.4, spread = Math.min(4.1, 0.6 + 0.22 * n) * g, r = this.rnd() * 2 - 1;
     // Later on he likes the other corner.
     this.side = this.rnd() < 0.62 ? -this.side : this.side;
     const lean = Math.min(0.75, n * 0.02), want = (r * (1 - lean) + this.side * lean * (0.5 + 0.5 * this.rnd())) * spread, near = to.z * (0.85 - 0.45 * Math.min(1, n / 30));
@@ -203,7 +206,7 @@ export class Rally {
 
   private fly(a: Point, v: { vx: number; vy: number; vz: number }, turn: 1 | -1) {
     this.path = new Path(this.t, a.x, a.y, a.z, v.vx, v.vy, v.vz);
-    this.turn = turn;
+    this.turn = turn; this.tried = null;
     this.n++;
     if (turn === -1) this.plan = this.meet(this.far); else if (this.both) this.own = this.meet(this.near);
   }
@@ -283,7 +286,7 @@ export class Rally {
     if (P.net !== null && this.t >= P.net) { over('net'); return; }
     if (this.t < P.bounce(2) || (mine && this.near.stroke?.hit)) return;
     if (!mine) { over('wide'); return; }
-    const s = this.near.stroke;
-    over(!s || this.t - s.at > 1.2 ? 'missed' : s.late < -1 ? 'early' : s.late > 1 ? 'late' : 'reach');
+    const q = this.tried;
+    over(q === null ? 'missed' : q < -1 ? 'early' : q > 1 ? 'late' : 'reach');
   }
 }
