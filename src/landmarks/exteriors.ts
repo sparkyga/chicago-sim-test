@@ -115,6 +115,7 @@ export function exteriors(g: Game) {
   group(g, 'saltshed', -766, 1476, 'chunk', W.saltShed);
   group(g, 'hideout', -1046, 679, 'chunk', W.hideout);
   group(g, 'cortland', -1185, 337, 'chunk', W.cortland);
+  g.world.clearing([[-2290, 638.5], [-2290, 665.5], [-2298, 668], [-2298, 637.5]]);
   group(g, 'trail606', -2286, 652, 180, W.trail606);
   group(g, 'walsh', -1564, 719, 130, W.walshSign);
   group(g, 'holstein', -2938, -84, 130, W.holsteinSign);

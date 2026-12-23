@@ -43,6 +43,7 @@ export function grant(k: Kit) {
   // The floor stops short behind the opening of the arch, which reaches up past it.
   const back = (z: number): [number, number] => { const [X, , Z] = p.world(-1.2, 0, z); return [X, Z]; };
   slab(p, [...ring.slice(0, 15), back(4.6), back(-4.6), ...ring.slice(15)], top, 0xc2b9a8, M.CONCRETE);
+  p.block(ring.map(([x, z]): [number, number] => { const [u, , v] = p.local(x, 0, z); return [u, v]; }), -2.5, top - 0.3); // nobody belongs under it
   ring.forEach((a, i) => {
     const b = ring[(i + 1) % n], [ax, , az] = p.local(a[0], 0, a[1]), [bx, , bz] = p.local(b[0], 0, b[1]), front = [4, 5, 9, 10, 11, 13, 14, 15, 17, 18, 19].includes(i), h = front ? top + 0.95 : top; // open where the lawns and the mapped stairs come up to it
     if (i === 14) return; // the great arch stands here
