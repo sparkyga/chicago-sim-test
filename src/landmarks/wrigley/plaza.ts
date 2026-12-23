@@ -74,15 +74,16 @@ export function plaza(w: World, signs: Signs): Kit {
     // d is positive to the back, which is the south.
     D.at(STAGE.x - K.x, 0, STAGE.z - K.z, a); D.box(0, (T + y - 0.5) / 2, 0, 2 * W, T - y + 0.5, d1 - d0, PAINT.stone, M.STONE, 'tb'); D.box(0, T - 0.03, 0, 2 * W + 0.1, 0.08, d1 - d0 + 0.1, PAINT.wood, M.BOARDS);
     for (const u of [-W + 0.25, W - 0.25]) for (const d of [d0 + 0.25, d1 - 0.25]) D.box(u, T + 1.55, d, 0.22, 3.1, 0.22, PAINT.steel, 0, 'tb');
-    D.box(0, T + 1.2, d1 - 0.1, 2 * W - 0.6, 2.2, 0.08, shade(cream, 0.94), M.BOARDS); D.box(0, T + 3.12, 0, 2 * W + 0.3, 0.28, d1 - d0 + 0.3, cream, 0, 't');
+    D.box(0, T + 1.15, d1 - 0.1, 2 * W - 0.6, 2.3, 0.08, shade(cream, 0.94), M.BOARDS); D.box(0, T + 3.12, 0, 2 * W + 0.3, 0.28, d1 - d0 + 0.3, cream, 0, 't');
     for (const u of [-2, 0, 2]) D.quad([u - 0.2, T + 2.97, 0.2], [u - 0.2, T + 2.97, -0.2], [u + 0.2, T + 2.97, -0.2], [u + 0.2, T + 2.97, 0.2], 0xfff2d8, M.LAMP, true);
     D.at(0, 0, 0, 0);
     { const h = T + 3.26, r = T + 4.35, o = 0.5, q = [L(-W - o, d0 - o, h), L(W + o, d0 - o, h), L(W + o, d1 + o, h), L(-W - o, d1 + o, h)], t0 = L(-W + 1.5, 0, r), t1 = L(W - 1.5, 0, r); D.quad(q[1], q[0], t0, t1, PAINT.tile, M.SHINGLE, true); D.quad(q[3], q[2], t1, t0, PAINT.tile, M.SHINGLE, true); D.quad(q[0], q[3], t0, t0, PAINT.tile, M.SHINGLE, true); D.quad(q[2], q[1], t1, t1, PAINT.tile, M.SHINGLE, true); for (let i = 0; i < 4; i++) K.bar(q[i], q[(i + 1) % 4], 0.14, PAINT.steel, 0, 3); }
     K.floors.quad([...at3(P(-W, d0), T)], [...at3(P(-W, d1), T)], [...at3(P(W, d1), T)], [...at3(P(W, d0), T)], 0.3, C.BOARDWALK);
+    K.block([P(-W, d0), P(W, d0), P(W, d1), P(-W, d1)].map((p): [number, number] => [p[0] - K.x, p[1] - K.z]), y - 1, T - 0.01); // the stage itself, or one stands with half the body in its sides
     K.block([P(-W + 0.3, d1 - 0.15), P(W - 0.3, d1 - 0.15), P(W - 0.3, d1 - 0.05), P(-W + 0.3, d1 - 0.05)].map((p): [number, number] => [p[0] - K.x, p[1] - K.z]), T - 0.2, T + 2.3);
     for (const u of [-W + 0.25, W - 0.25]) for (const d of [d0 + 0.25, d1 - 0.25]) { const p = P(u, d); K.post(p[0] - K.x, p[1] - K.z, 0.16, y - 1, T + 3.2); }
     // Steps along the whole front.
-    for (let i = 0; i < 3; i++) { const h = T - 0.2 * (i + 1), c = d0 - 0.15 - i * 0.3, q = [L(-W, c - 0.15, h), L(W, c - 0.15, h), L(W, c + 0.15, h), L(-W, c + 0.15, h)]; D.quad(q[0], q[1], q[2], q[3], PAINT.stone, M.STONE, true); D.quad(L(W, c - 0.15, h - 0.2), L(-W, c - 0.15, h - 0.2), q[0], q[1], shade(PAINT.stone, 0.85), M.STONE, true); }
+    for (let i = 0; i < 3; i++) { const h = T - 0.2 * (i + 1), c = d0 - 0.15 - i * 0.3, q = [L(-W, c - 0.15, h), L(W, c - 0.15, h), L(W, c + 0.15, h), L(-W, c + 0.15, h)]; D.quad(q[0], q[1], q[2], q[3], PAINT.stone, M.STONE, true); D.quad(L(W, c - 0.15, h - 0.2), L(-W, c - 0.15, h - 0.2), q[0], q[1], shade(PAINT.stone, 0.85), M.STONE, true); for (const u of [-W, W]) D.quad(L(u, c - 0.15, y - 0.5), L(u, c + 0.15, y - 0.5), L(u, c + 0.15, h), L(u, c - 0.15, h), shade(PAINT.stone, 0.92), M.STONE, true); }
     K.floors.quad(at3(P(-W, d0 - 0.95), y), at3(P(-W, d0), T), at3(P(W, d0), T), at3(P(W, d0 - 0.95), y), 0.3, C.PAVED); }
   // Statues along the north side, looking south over the lawn.
   statue(K, -580.7, -3162.9, G(-580.7, -3162.9), Math.PI, POSES.swinging); statue(K, -576, -3163.1, G(-576, -3163.1), Math.PI, POSES.fielding); statue(K, -571.5, -3163.1, G(-571.5, -3163.1), Math.PI, POSES.waiting);
