@@ -27,7 +27,8 @@ const { open, suite } = require('./lib.cjs');
             e.x = q.x; e.z = q.z; e.y = q.y; e.d = d;
           }
           if (i % 3) continue;
-          const r = C.resolve(q.x, q.z, q.y, q.y + 1.7, 0.12, 0.35);
+          const own = C.moving.splice(0), r = C.resolve(q.x, q.z, q.y, q.y + 1.7, 0.12, 0.35); // people are solid themselves
+          C.moving.push(...own);
           if (Math.hypot(r.x - q.x, r.z - q.z) > 0.03) o.wall.push(at(q));
           if (off(w.line, q.x, q.z) > 1.7) o.off.push(at(q));
           for (const u of F.all) if (u !== w && Math.hypot(u.p.x - q.x, u.p.z - q.z) < 0.4) o.touch++;

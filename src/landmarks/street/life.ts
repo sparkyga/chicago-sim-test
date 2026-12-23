@@ -39,7 +39,9 @@ export class StreetLife {
   private pool: Obstacle[] = [];
   /** Sidewalks near the player with running totals of how busy they are, and how many people should be about. */
   private paths = { walk: [] as number[], sum: [] as number[], total: 0 };
-  private crowd = 0; private mood = 1; private moodT = 0;
+  private crowd = 0; private mood = 1; private luck = 0.5; private moodT = 0;
+  /** People there should be on foot right now. */
+  private get few() { return Math.floor(this.crowd * this.mood + this.luck); }
   private you: You = { x: 0, y: 0, z: 0, r: 0.34 };
   /** Milliseconds spent in the last update. */
   ms = 0;
@@ -72,6 +74,7 @@ export class StreetLife {
     this.last = [P.x, P.z];
     this.level = life;
     T.time = U.uTime.value;
+    g.stage.camera.updateMatrixWorld();
     if ((this.sinceLook += dt) > 1 || changed || Math.hypot(P.x - this.at[0], P.z - this.at[1]) > 30) this.look();
     if (changed) { if (jump) { T.clear(); F.clear(); this.boxes.clear(); } this.trim(true); this.fill(); }
     const v = g.garage.riding ? g.garage.def! : null, you = this.you;
@@ -125,7 +128,7 @@ export class StreetLife {
     const h = this.hour, day = h < 5 ? 0.3 : h < 6.5 ? 0.55 : h < 9.5 ? 1.12 : h < 15.5 ? 1 : h < 18.5 ? 1.15 : h < 21 ? 0.85 : h < 23 ? 0.65 : 0.45, k = this.share, foul = Math.max(C.rain, C.snow);
     const wide = R / REACH;
     this.want[0] = Math.round(31 * wide * (1 - Math.exp(-this.size[0] / 1500)) * day * k * (1 - 0.3 * C.snow));
-    this.want[1] = Math.round(Math.min(46 * wide, this.size[1] * 0.0215) * day * k);
+    this.want[1] = Math.round(Math.min(62 * wide, this.size[1] * 0.029) * day * k);
     this.want[2] = Math.round(Math.min(5, this.size[2] / 330) * k * (h < 6 || h > 21 ? 0.35 : 1) * (this.cold ? 0.4 : 1) * (1 - 0.8 * foul));
 
     // People: shops bring them, night and bad weather keep them at home.
@@ -143,7 +146,7 @@ export class StreetLife {
     }
     W.walk.length = W.sum.length = n;
     const awake = h < 5 ? 0.12 : h < 7 ? 0.5 : h < 21 ? 1 : h < 23 ? 0.6 : 0.35, frost = w && w.temp < 25 ? 0.6 : 1;
-    this.crowd = 7 * (1 - Math.exp(-Math.max(0, local - 90) / 640)) * (1 + (FAR - near) / near * 0.8) * awake * frost * (1 - 0.55 * C.rain) * (1 - 0.5 * C.snow) * this.share;
+    this.crowd = 7 * (1 - Math.exp(-Math.max(0, local - 55) / 640)) * (1 + (FAR - near) / near * 0.8) * awake * frost * (1 - 0.55 * C.rain) * (1 - 0.5 * C.snow) * this.share;
     this.walkers!.cold = this.cold;
     this.walkers!.posts = g.locals.list.filter((l) => Math.abs(l.x - P.x) < FAR && Math.abs(l.z - P.z) < FAR && g.locals.figure(l));
   }
@@ -155,14 +158,14 @@ export class StreetLife {
   private fill() {
     const n = this.have();
     for (let k = 0; k < 3; k++) for (let tries = this.want[k] * 14; tries > 0 && n[k] < this.want[k]; tries--) if (this.spawn(k, true)) n[k]++;
-    for (let tries = 60; tries > 0 && this.walkers!.all.length < Math.round(this.crowd * this.mood); tries--) this.stroll(true);
+    for (let tries = 60; tries > 0 && this.walkers!.all.length < this.few; tries--) this.stroll(true);
   }
 
   /** Keep the numbers up, out of sight. Remove whoever is too far away. */
   private renew(dt: number) {
     const T = this.traffic!, F = this.walkers!, P = this.g.player, R = this.reach, n = this.have();
-    if ((this.moodT -= dt) < 0) { this.moodT = 25 + 30 * Math.random(); this.mood = 0.65 + 0.7 * Math.random(); } // never quite the same number
-    const some = Math.round(this.crowd * this.mood);
+    if ((this.moodT -= dt) < 0) { this.moodT = 25 + 30 * Math.random(); this.mood = 0.65 + 0.7 * Math.random(); this.luck = Math.random(); } // never quite the same number
+    const some = this.few;
     for (let i = F.all.length - 1; i >= 0; i--) { const w = F.all[i], d = Math.hypot(w.p.x - P.x, w.p.z - P.z); if (d > FAR || (F.all.length > some + 1 && Math.random() < 0.02 && d > 30 && !F.crossing(w) && this.hidden(w.p.x, w.p.y, w.p.z))) F.remove(w); }
     if (F.all.length < some && Math.random() < 0.3) this.stroll(false);
     for (let i = T.cars.length - 1; i >= 0; i--) {

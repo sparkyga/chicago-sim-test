@@ -10,7 +10,7 @@ export const THROUGH = 0, TURN_L = 1, TURN_R = 2, BIKE = 3;
 export const WALK = 0, CROSS = 1, CROSS_NS = 2, CROSS_EW = 3;
 
 /** A line to drive along. For tracks `r` is the distance along the middle of the street and `d` how far right of it. */
-export interface Path { n: number; x: Float32Array; z: Float32Array; s: Float32Array; r: Float32Array; d: Float32Array; /** Fastest speed that is comfortable at each point. */ cap: Float32Array; len: number }
+export interface Path { n: number; x: Float32Array; z: Float32Array; s: Float32Array; r: Float32Array; d: Float32Array; /** Fastest speed that is comfortable at each point, and anywhere. */ cap: Float32Array; top: number; len: number }
 
 const enum Lat { Accel = 2.3 }
 
@@ -90,20 +90,21 @@ class Pen {
       q.push(p[a], p[a + 1], p[a + 2], p[a + 3]);
     }
     if (round) q = this.ease(q);
-    const n = q.length / 4, P: Path = { n, x: new Float32Array(n), z: new Float32Array(n), s: new Float32Array(n), r: new Float32Array(n), d: new Float32Array(n), cap: new Float32Array(n), len: 0 };
+    const n = q.length / 4, P: Path = { n, x: new Float32Array(n), z: new Float32Array(n), s: new Float32Array(n), r: new Float32Array(n), d: new Float32Array(n), cap: new Float32Array(n), top: limit, len: 0 };
     for (let i = 0; i < n; i++) {
       P.x[i] = q[i * 4]; P.z[i] = q[i * 4 + 1]; P.r[i] = q[i * 4 + 2]; P.d[i] = q[i * 4 + 3];
       if (i) P.s[i] = P.s[i - 1] + Math.hypot(P.x[i] - P.x[i - 1], P.z[i] - P.z[i - 1]);
     }
     P.len = P.s[n - 1] ?? 0;
-    // Comfortable speed in bends, then slow down in time for each of them.
+    // Comfortable speed in bends, judged over some metres so that a crooked vertex is no bend, then slow down in time for each of them.
+    const A: [number, number] = [0, 0], B: [number, number] = [0, 0];
     for (let i = 0; i < n; i++) {
-      let v = limit;
-      if (i && i < n - 1) {
-        const ax = P.x[i] - P.x[i - 1], az = P.z[i] - P.z[i - 1], bx = P.x[i + 1] - P.x[i], bz = P.z[i + 1] - P.z[i], turn = Math.abs(Math.atan2(ax * bz - az * bx, ax * bx + az * bz));
-        if (turn > 0.004) v = Math.min(v, Math.max(2.4, Math.sqrt((Lat.Accel * (Math.hypot(ax, az) + Math.hypot(bx, bz))) / 2 / turn)));
-      }
-      P.cap[i] = v;
+      const w = Math.min(limit > 16 ? 9 : 4, P.s[i], P.len - P.s[i]);
+      P.cap[i] = limit;
+      if (w < 1.2) continue;
+      at(P, P.s[i] - w, A); at(P, P.s[i] + w, B);
+      const ax = P.x[i] - A[0], az = P.z[i] - A[1], bx = B[0] - P.x[i], bz = B[1] - P.z[i], turn = Math.abs(Math.atan2(ax * bz - az * bx, ax * bx + az * bz));
+      if (turn > 0.01) P.cap[i] = Math.min(limit, Math.max(2.4, Math.sqrt((Lat.Accel * (limit > 16 ? 1.4 : 1) * w) / turn)));
     }
     for (let i = n - 2; i >= 0; i--) P.cap[i] = Math.min(P.cap[i], Math.sqrt(P.cap[i + 1] ** 2 + 2 * 1.7 * (P.s[i + 1] - P.s[i])));
     return P;
@@ -289,7 +290,14 @@ export class Net {
     at.sort((p, q) => p - q);
     const pen = new Pen(), put = (s: number) => { this.spot(t, s, tmpA); const o = this.offset(t, back ? len - s : s); pen.add(tmpA[0], tmpA[1], back ? len - s : s, o); };
     if (back) for (let i = at.length - 1; i >= 0; i--) put(at[i]); else for (const s of at) put(s);
-    return (this.pathOf[t] = pen.done(this.limit[l] * 1.12));
+    return (this.pathOf[t] = pen.done(Math.max(this.limit[l], this.joins(t)) * 1.12));
+  }
+
+  /** Speed limit of the fast road that a ramp leads to, or 0. */
+  joins(t: number) {
+    if (this.kind[this.way[t] >> 1] !== RAMP) return 0;
+    for (let m = this.m0[t]; m < this.m0[t + 1]; m++) { const o = this.way[this.out[m]] >> 1; if (this.kind[o] === FAST) return this.limit[o]; }
+    return 0;
   }
 
   /** Point of a track at distance s from the first end of its link, before corners are rounded. */
@@ -365,6 +373,8 @@ export function piece(P: Path, s: number, i = 0) {
   while (i > 0 && S[i] > s) i--;
   return i;
 }
+/** Fastest speed at distance s that still lets a car slow down for what comes; i is the piece of the path there. */
+export const pace = (P: Path, s: number, i: number) => Math.min(P.top, Math.sqrt(P.cap[i + 1] ** 2 + 3.4 * Math.max(0, P.s[i + 1] - s)));
 /** Point at a distance along a path. */
 export function at(P: Path, s: number, out: [number, number]): [number, number] {
   const i = piece(P, s), f = Math.max(0, Math.min(1, (s - P.s[i]) / (P.s[i + 1] - P.s[i] || 1)));

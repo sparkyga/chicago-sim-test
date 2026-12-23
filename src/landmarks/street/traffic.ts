@@ -1,5 +1,5 @@
 import type { World } from '../../world/world';
-import { AHEAD, BIKE, DRIVE, EW, FAST, FREE, LEFT, MAIN, MERGE, MINOR, NS, RAMP, SIDE, STOP, light, piece, type Net, type Path } from './net';
+import { AHEAD, BIKE, DRIVE, EW, FAST, FREE, LEFT, MAIN, MERGE, MINOR, NS, RAMP, SIDE, STOP, light, pace, piece, type Net, type Path } from './net';
 
 export const SEDAN = 0, SUV = 1, VAN = 2, TAXI = 3, BUS = 4, CYCLE = 5;
 /** Length and half width by kind. */
@@ -100,7 +100,7 @@ export class Traffic {
     return c && m > k ? { a0: c.b0, a1: c.b1, b0: c.a0, b1: c.a1 } : c;
   }
 
-  /** How far two movements from the same way run together before they part. */
+  /** How far two movements from the same way run together before they part; far below 0 if they start in different lanes. */
   private together(m: number, k: number) {
     if (m === k) return 1e9;
     const id = Math.min(m, k) * this.net.moves + Math.max(m, k);
@@ -108,7 +108,7 @@ export class Traffic {
     if (l === undefined) {
       if (this.shared.size > 30000) this.shared.clear();
       const P = this.net.curve(m), Q = this.net.curve(k), w = this.width(m) + this.width(k);
-      l = 0;
+      l = -1e9;
       for (let s = 0; s <= Math.min(P.len, Q.len); s += 0.8) {
         const i = piece(P, s), j = piece(Q, s), f = (s - P.s[i]) / (P.s[i + 1] - P.s[i] || 1), g = (s - Q.s[j]) / (Q.s[j + 1] - Q.s[j] || 1);
         if (Math.hypot(P.x[i] + (P.x[i + 1] - P.x[i]) * f - Q.x[j] - (Q.x[j + 1] - Q.x[j]) * g, P.z[i] + (P.z[i + 1] - P.z[i]) * f - Q.z[j] - (Q.z[j + 1] - Q.z[j]) * g) > w) break;
@@ -205,8 +205,10 @@ export class Traffic {
   /** Acceleration a car wants. Also sets `free`. */
   private drive(c: Car, dt: number) {
     const N = this.net, P = c.crossing ? c.curve! : c.path, v = (this.v = c.v), way = N.way[c.track], quick = N.kind[way >> 1] <= RAMP;
-    const i = piece(P, c.s, c.i), f = (c.s - P.s[i]) / (P.s[i + 1] - P.s[i] || 1), rest = P.len - c.s, J = c.move < 0 ? 65535 : N.joint(way);
-    let v0 = Math.min(P.cap[i] + (P.cap[i + 1] - P.cap[i]) * f, N.limit[way >> 1] * 1.12);
+    const i = piece(P, c.s, c.i), rest = P.len - c.s, J = c.move < 0 ? 65535 : N.joint(way);
+    let limit = N.limit[way >> 1];
+    if (N.kind[way >> 1] === RAMP && !c.crossing) limit = Math.max(limit, N.joins(c.track) * Math.min(1, 1.15 - rest / 260)); // up to the speed of the fast road before joining it
+    let v0 = Math.min(pace(P, c.s, i), limit * 1.12);
     const Q = c.crossing ? c.path : c.move >= 0 ? N.curve(c.move) : null;
     if (Q) v0 = Math.min(v0, Math.sqrt(Q.cap[0] ** 2 + 3.4 * rest));
     v0 *= c.zeal;
@@ -233,7 +235,7 @@ export class Traffic {
         if (o === c || k < 0) continue;
         const same = N.way[N.start[k]] === from, there = inside ? o.pastS : -this.ahead(o);
         if (same && inside && near + there > 0 && (k === m || there - o.len / 2 < this.together(m, k))) this.behind(near + there - (c.len + o.len) / 2, o.v);
-        else if (k !== m && (merge || (same && (inside || o.leave))) && N.way[N.out[k]] === N.way[out]) this.zip(c, m, -near, o, k, there, line.len);
+        else if (k !== m && (merge || (same && (inside || o.leave) && N.way[N.out[k]] === N.way[out]))) this.zip(c, m, -near, o, k, !!inside, there, line.len);
       }
       if (near + line.len < look + 9) {
         const w = N.way[out], base = near + line.len - N.path(out).r[0];
@@ -252,7 +254,7 @@ export class Traffic {
         const col = light(this.time, ctl);
         if ((col === 1 && stop > (v * v) / 6.4 + 0.5 && !(N.turn[c.move] === LEFT && stop < 2.4)) || (col === 2 && stop > (v * v) / 16)) c.leave = false;
       }
-      if (!c.leave && first && stop < (v * v) / 3.6 + 9 && this.ask(c, J, stop)) { c.leave = true; c.rank = this.order++; }
+      if (!c.leave && first && stop < (ctl === MERGE ? 5 * Math.max(4, v) : (v * v) / 3.6 + 9) && this.ask(c, J, stop)) { c.leave = true; c.rank = this.order++; }
       if (!c.leave) this.behind(stop - 0.05, 0, 0.3); else if (stop < look && ctl !== MERGE) this.wait(c, c.move, -D, c.rank, J);
     }
     if (c.crossing && N.ctrl[N.start[c.past]] !== MERGE) this.wait(c, c.past, c.s, c.pastRank, N.joint(N.way[N.start[c.past]]));
@@ -274,13 +276,17 @@ export class Traffic {
     return Math.max(quick ? -6 : -8, this.least);
   }
 
-  /** Two streams into one lane, or into two that start close together: whoever is nearer goes first, the other falls in behind. */
-  private zip(c: Car, m: number, at: number, o: Car, k: number, there: number, len: number) {
-    const N = this.net, z = this.clash(m, k);
-    if (!z || (z.a0 < 1.5 && z.b0 < 1.5 && N.start[k] === N.start[m]) || there - o.len / 2 > z.b1) return;
-    const one = N.out[k] === N.out[m], d = one ? len - at - (N.curve(k).len - there) : z.a0 - at - (z.b0 - there);
-    if (d < 0 || (d === 0 && o.id > c.id)) return;
-    this.least = Math.min(this.least, Math.max(z.a0 - at < 30 ? -6 : -3, follow(this.v, this.v0, Math.max(1.2, d - (c.len + o.len) / 2), o.v)));
+  /** Two streams into one lane, or side by side where there is no room for both. Whoever is in it goes on; before that,
+   *  whoever got leave first. The other falls in behind. */
+  private zip(c: Car, m: number, at: number, o: Car, k: number, inside: boolean, there: number, len: number) {
+    const N = this.net, z = this.clash(m, k), v = this.v, l = (c.len + o.len) / 2;
+    if (!z || (z.a0 < 1.5 && z.b0 < 1.5 && N.start[k] === N.start[m]) || there - o.len / 2 > z.b1 || at - c.len / 2 > z.a1) return;
+    const mine = z.a0 - at, theirs = z.b0 - there, d = N.out[k] === N.out[m] ? len - at - (N.curve(k).len - there) : mine - theirs, me = mine < c.len / 2, they = theirs < o.len / 2;
+    if (me && (!they || d < 0 || (d === 0 && o.id > c.id))) return;
+    if (!they && (inside ? o.pastRank : o.leave ? o.rank : 1e12) >= (c.crossing ? c.pastRank : c.leave ? c.rank : 1e12)) return;
+    if (!they && theirs / Math.max(3, o.v) > mine / Math.max(3, v) + 2.2) return; // long gone by then
+    const gap = they || d > 0 ? Math.max(1.2, d - l + 0.65 * v) : Math.max(0.1, mine - c.len / 2 - 0.5); // closer than usual, for now
+    this.least = Math.min(this.least, Math.max(mine < 30 ? -6 : -3, follow(v, this.v0, gap, they || d > 0 ? o.v : 0)));
   }
 
   /** Stop short of the paths of everyone who got leave earlier and has not passed yet. */
@@ -453,7 +459,7 @@ export class Traffic {
     c.s = P.s[i] + (P.s[i + 1] - P.s[i]) * f; c.i = i;
     if (c.s < len * 0.6 || c.s > P.len - len * 0.5 - 0.4) return no();
     if (N.kind[w >> 1] <= RAMP && ((c.s < 45 && !this.gate(w)) || (c.move >= 0 && P.len - c.s < 95))) return no(); // not where streams merge
-    let v = Math.min(N.limit[w >> 1], P.cap[i]) * (kind === CYCLE ? 0.45 : kind === BUS ? 0.8 : 0.92);
+    let v = Math.min(N.limit[w >> 1], pace(P, c.s, i)) * (kind === CYCLE ? 0.45 : kind === BUS ? 0.8 : 0.92);
     const x = P.x[i] + (P.x[i + 1] - P.x[i]) * f, z = P.z[i] + (P.z[i + 1] - P.z[i]) * f;
     for (const o of this.cars) {
       if (!o.crossing && N.way[o.track] === w) {
