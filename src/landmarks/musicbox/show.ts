@@ -98,7 +98,7 @@ export class Show {
     });
     const pose = act.pose!;
     act.pose = (dt) => { pose(dt); g.avatar.root.visible = !g.first; };
-    P.pitch = Math.min(0.32, up);
+    P.pitch = g.first ? Math.min(0.32, up) : -0.28; // looking up would swing the camera behind a seat back
   }
 
   /** Next step of the performance. Only runs while the player sits there. */

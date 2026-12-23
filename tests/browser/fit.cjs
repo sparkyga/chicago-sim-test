@@ -1,0 +1,39 @@
+// Upright phones of four sizes, with everything on the screen that a player can get there: nothing one needs lies on anything else.
+const { devices } = require('playwright');
+const { open, suite } = require('./lib.cjs');
+const SIZES = [[393, 660], [360, 740], [360, 612], [375, 553]];
+(async () => {
+  const { defaultBrowserType, ...device } = devices['iPhone 14 Pro'], t = suite('fit');
+  const { b, p, errs } = await open({ device: { ...device, deviceScaleFactor: 1 }, settings: { viewRadius: 200, renderScale: 0.4, shadows: false }, save: { xp: 9200 } }), run = (f, a) => p.evaluate(f, a);
+  await run(() => {
+    Object.assign(sim.live.data, { at: Date.now(), weather: { text: 'Light freezing drizzle', kind: 'rain', temp: -12, feels: -25, cloud: 1, rain: 0.2, snow: 0, depth: 3, visibility: 9000, wind: 24, gust: 42, from: 300, source: 'Open-Meteo' }, aqi: 104, waves: 10.2, cubs: { text: 'Cubs lost to Cardinals 3–5, Sep 27', flag: 'L' }, seen: [Date.now(), Date.now(), Date.now()] });
+    window.calm = () => { for (let i = 0; i < 12; i++) sim.hud.tick(2); document.querySelector('.notes').replaceChildren(); };
+    /** Pairs that overlap, and what sticks out of the screen. */
+    window.clash = () => {
+      const seen = (e) => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return s.visibility !== 'hidden' && s.display !== 'none' && r.width > 2 && r.height > 2; };
+      const L = [...document.querySelectorAll('.sign, .area, .placeline, .live, .mini, .xp, .ride, .note, .prompt, .task, .job, .ask, .arrive strong, .arrive span, .pads button, .topkeys button')].filter(seen).map((e) => [e.className.split(' ')[0] || e.textContent.slice(0, 20), e.getBoundingClientRect()]), out = L.filter(([, r]) => r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1 || r.top < -1).map(([n]) => `${n} sticks out`);
+      for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const [a, A] = L[i], [c, C] = L[j]; if (Math.min(A.right, C.right) - Math.max(A.left, C.left) > 2 && Math.min(A.bottom, C.bottom) - Math.max(A.top, C.top) > 2) out.push(`${a} on ${c}`); }
+      return out;
+    };
+  });
+  const each = async (what, sizes = SIZES) => { const bad = []; for (const [w, h] of sizes) { await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(80); const r = await run(() => clash()); if (r.length) bad.push(`${w}x${h}: ${r.join(', ')}`); } t.ok(!bad.length, `${what}${bad.length ? `\n     ${bad.join('\n     ')}` : ''}`); };
+
+  await run(async () => { await sim.teleport(1223.7, -400, 0); sim.advance(1.5, 1 / 20); calm(); sim.hud.say('Unlocked: Checker cab. It is under Rides.', 99); sim.hud.say('Three locks. You have 2 keys.', 99); });
+  await each('on foot, with two messages');
+  await run(async () => { await sim.teleport(1493, -1330, 0); sim.advance(1, 1 / 20); calm(); });
+  await each(`a long street name (${await run(() => document.querySelector('.sign b').textContent)})`);
+  await run(async () => { await sim.teleport(1294, -2402, -2.99); sim.advance(0.5); tap('KeyE'); sim.advance(0.5); hold(['KeyW'], 4); calm(); });
+  await each('in the boat, with an errand and its Stop button');
+  t.ok(await run(() => document.querySelector('.pads .big').textContent !== 'Get off'), 'getting off the boat is not the big button');
+  await run(async () => { sim.garage.forget(); await sim.teleport(2067, 655, -2.95); sim.game.tutorial.begin(); sim.game.tutorial.i = 3; sim.garage.summon('bike'); sim.advance(0.5); calm(); sim.advance(0.1); });
+  await each('on the bike, in the tutorial');
+  await run(async () => { sim.game.tutorial.stop(false); sim.garage.summon('jetpack'); sim.advance(0.4); calm(); sim.hud.announce('Lincoln Park Conservatory', 'A glasshouse from the 1890s. Palms, ferns and orchids.', '+100 XP'); sim.hud.tick(0.1); sim.hud.say('Unlocked: Checker cab. It is under Rides.', 99); });
+  await each('with the jetpack, a new place and a message', SIZES.slice(0, 3));
+  await run(async () => { sim.garage.forget(); await sim.teleport(522.9, -1123.9, 0.44); sim.advance(0.5); calm(); sim.game.ask('Cook', 'What goes on it?', ['Everything', 'Just mustard', 'Ketchup', 'Nothing, thanks']); sim.advance(0.1); });
+  await each('a question with four answers', SIZES.slice(0, 3));
+  await run(() => { tap('Backspace'); calm(); document.querySelector('.live').click(); sim.advance(0.1); });
+  t.ok(await run(() => document.querySelector('.live').classList.contains('open')), 'a tap opens the clock');
+  await each('the open clock, on a cold and windy day');
+  t.end(errs);
+  await b.close();
+})();

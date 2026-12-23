@@ -223,6 +223,6 @@ export class Menu {
   }
 
   private help() {
-    this.panes.get('help')!.replaceChildren(el('div', 'cols three', ...(this.game.hud.touch ? FINGERS.map(([h, rows]) => el('section', '', el('h3', '', h), ...rows.map((t) => el('p', 'tip', t)))) : CONTROLS.map(([h, rows]) => el('section', '', el('h3', '', h), el('dl', 'keysdl', ...rows.flatMap(([k, t]) => [el('dt', '', ...k.map((q) => el('kbd', '', q))), el('dd', '', t)])))))), el('div', 'row', button('Back to the street', () => this.close(), 'go'), button('Run the tutorial', () => { this.close(); this.game.tutorial.begin(); }, 'plain'), button('Take a picture', () => { this.close(); setTimeout(() => this.game.photo(), 60); }, 'plain')));
+    this.panes.get('help')!.replaceChildren(el('div', 'cols three', ...(this.game.hud.touch ? FINGERS.map(([h, rows]) => el('section', '', el('h3', '', h), ...rows.map((t) => el('p', 'tip', t)))) : CONTROLS.map(([h, rows]) => el('section', '', el('h3', '', h), el('dl', 'keysdl', ...rows.flatMap(([k, t]) => [el('dt', '', ...k.map((q) => el('kbd', '', q))), el('dd', '', t)])))))), el('div', 'row', button('Back to the street', () => this.close(), 'go'), button('Run the tutorial', () => { this.close(); this.game.tutorial.begin(); }, 'plain'), button('Take a picture', () => { this.close(); setTimeout(() => this.game.photo(), 60); }, 'plain'), button('Get unstuck', () => { this.close(); this.game.unstick(); }, 'plain')));
   }
 }

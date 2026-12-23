@@ -233,7 +233,7 @@ export class MapView {
   opened() {
     const p = this.m.at();
     if (!this.fitted) { this.fitted = true; this.s = 0.3; }
-    if (!this.sel) { this.cx = p.x; this.cz = p.z; }
+    this.sel = null; this.cx = p.x; this.cz = p.z; // where am I?
     this.refresh();
     this.paint();
   }
@@ -265,20 +265,30 @@ export class MapView {
     this.paint();
   }
 
-  private pickAt(px: number, py: number): Spot | null {
+  /** The nearest thing at a point. `reach` is how far off a finger may be. */
+  private pickAt(px: number, py: number, reach = 0): Spot | null {
     let best: Spot | null = null, bd = Infinity;
-    for (const q of this.spots) { const d = Math.hypot((q.x - this.cx) * this.s + this.W / 2 - px, (q.z - this.cz) * this.s + this.H / 2 - py); if (d < q.r && d < bd) { bd = d; best = q; } }
+    for (const q of this.spots) { const d = Math.hypot((q.x - this.cx) * this.s + this.W / 2 - px, (q.z - this.cz) * this.s + this.H / 2 - py); if (d < Math.max(q.r, reach) && d < bd) { bd = d; best = q; } }
     return best;
   }
 
-  private drop(px: number, py: number) {
-    const q = this.pickAt(px, py);
+  /** Where the card covers the pin, as on a phone, the map moves up. */
+  private uncover() {
+    const s = this.sel;
+    if (!s || this.card.hidden) return;
+    const a = this.el.getBoundingClientRect(), b = this.card.getBoundingClientRect(), x = (s.x - this.cx) * this.s + this.W / 2 + a.left, y = (s.z - this.cz) * this.s + this.H / 2 + a.top;
+    if (x > b.left - 14 && x < b.right + 14 && y > b.top - 6 && y < b.bottom + 40) this.cz += (y - b.top + 34) / this.s;
+  }
+
+  private drop(px: number, py: number, reach = 0) {
+    const q = this.pickAt(px, py, reach);
     // A quest's marker is drawn above its spot.
     if (q) { this.sel = { x: q.x, z: q.quest ? q.quest.z! : q.z, label: q.quest ? q.quest.name : q.name, place: q.place?.id }; if (q.quest) { this.refresh(); text(this.sub, 'Quest'); text(this.blurb, q.quest.what); show(this.blurb, true); this.paint(); return; } } else {
       const [x, z] = this.base.world.clampToPlay(...this.world(px, py));
       this.sel = { x, z, label: this.atlas.describe(x, z).split(',')[0] || (this.base.world.classAt(x, z) === C.LAKE ? 'Lake Michigan' : 'Dropped pin') };
     }
     this.refresh();
+    this.uncover();
     this.paint();
   }
 
@@ -301,7 +311,7 @@ export class MapView {
       // On a touch screen a double tap zooms in, as in other maps.
       const twice = e.pointerType === 'touch' && e.timeStamp - tapped < 300 && Math.hypot(e.offsetX - last[0], e.offsetY - last[1]) < 30;
       tapped = twice ? 0 : e.timeStamp; last = [e.offsetX, e.offsetY];
-      if (twice) this.zoom(2, e.offsetX, e.offsetY); else this.drop(e.offsetX, e.offsetY); };
+      if (twice) this.zoom(2, e.offsetX, e.offsetY); else this.drop(e.offsetX, e.offsetY, e.pointerType === 'touch' ? 22 : 0); };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('dblclick', () => { if (this.sel && !this.m.stuck()) this.m.go(this.sel); });
     cv.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom(Math.exp(-Math.max(-60, Math.min(60, e.deltaY * (e.deltaMode ? 20 : 1))) * 0.006), e.offsetX, e.offsetY); }, { passive: false });
@@ -384,6 +394,7 @@ export class MapView {
     if (v) { c.beginPath(); c.arc(X(v.x), Z(v.z), 6, 0, 7); c.lineWidth = 2.4; c.strokeStyle = '#fff'; c.stroke(); c.fillStyle = INK; c.fill(); this.spots.push({ x: v.x, z: v.z, r: 11, name: `Your ${v.name.toLowerCase()}` }); }
     if (w) { c.setLineDash([3, 6]); c.lineCap = 'round'; c.beginPath(); c.moveTo(X(at.x), Z(at.z)); c.lineTo(X(w.x), Z(w.z)); c.strokeStyle = RED; c.lineWidth = 2.5; c.stroke(); c.setLineDash([]); c.lineCap = 'butt'; }
     arrow(c, X(at.x), Z(at.z), at.yaw, 11);
+    if (w) this.spots.push({ x: w.x, z: w.z, r: 13, name: w.label });
     if (w && !(this.sel && Math.hypot(w.x - this.sel.x, w.z - this.sel.z) < 2)) pin(c, X(w.x), Z(w.z), 7);
     if (this.sel) pin(c, X(this.sel.x), Z(this.sel.z), 10);
     const h = this.hover;

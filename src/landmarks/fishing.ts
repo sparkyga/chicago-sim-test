@@ -307,7 +307,7 @@ class Fishing {
   /** Controls for the panel and for the buttons on a phone. */
   private keys() {
     const p = this.angler!.phase, L = this.log, verb = { ready: 'Cast', load: 'Cast', fly: 'Cast', wait: 'Strike', fight: 'Reel', land: 'Let go', back: 'Cast' }[p], more = p === 'ready' && RODS.some((r) => r.need && L.got[r.need]);
-    this.act.keys = [key('Space', 'Space', verb), ...(more ? [ROD] : []), VIEW, WAY];
+    this.act.keys = [key('Space', 'Space', verb), VIEW, WAY, ...(more ? [ROD] : [])]; // the rod comes last, so that on a phone the others keep their places
     this.act.note = `${rod(this.holding).name}, ${NAMES[this.water]}`;
   }
 

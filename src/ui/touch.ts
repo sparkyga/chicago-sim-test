@@ -69,6 +69,9 @@ export class Touch {
     const want: [string, string][] = list.map((k) => [k.code, k.label]);
     // Getting off is never the big button while something is moving.
     if (run) want.splice(want[0]?.[0] === 'KeyE' ? 0 : 1, 0, ['run', run]);
+    // The rows fill from the right, so what is for the left hand comes after what is for the right one.
+    const a = want.findIndex(([c]) => c === 'KeyA'), d = want.findIndex(([c]) => c === 'KeyD');
+    if (a >= 0 && a < d) [want[a], want[d]] = [want[d], want[a]];
     for (const [c, b] of this.made) if (!want.some(([w]) => w === c)) { b.dispatchEvent(new Event('drop')); b.remove(); this.made.delete(c); }
     want.forEach(([code, label], i) => {
       let b = this.made.get(code);

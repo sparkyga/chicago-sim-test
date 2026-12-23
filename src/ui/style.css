@@ -325,6 +325,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .is-touch .live:not(.open) .clock { font-size: 22px; }
 .is-touch .live:not(.open) .temp { font-size: 21px; }
 .is-touch .live.open { width: 224px; }
+.is-touch .more { flex-wrap: wrap; gap: 3px 12px; }
 .is-touch .br { right: calc(var(--edge) + env(safe-area-inset-right)); top: calc(var(--edge) + 98px + env(safe-area-inset-top)); bottom: auto; }
 .is-touch .ride { padding: 6px 11px 4px; gap: 2px; }
 .is-touch .ride .row { gap: 10px; }
@@ -371,9 +372,11 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .is-touch .card h1 { font-size: 46px; }
 
 @media (orientation: portrait) {
-  .is-touch .mid { bottom: calc(226px + env(safe-area-inset-bottom)); width: calc(100vw - 28px); }
-  .is-touch .hud:has(.pads > :nth-child(5)) .mid { bottom: calc(266px + env(safe-area-inset-bottom)); } /* three rows of buttons */
-  .is-touch .tl { max-width: calc(100vw - 180px); }
+  /* What is said and offered stands above the round buttons, which take two rows, or three from the fifth button on. */
+  .is-touch .mid { bottom: calc(188px + env(safe-area-inset-bottom)); width: calc(100vw - 28px); }
+  .is-touch .hud:has(.pads > :nth-child(5)) .mid { bottom: calc(266px + env(safe-area-inset-bottom)); }
+  .is-touch .hud:has(.ask:not([hidden])) .mid { bottom: calc(160px + env(safe-area-inset-bottom)); }
+  .is-touch .tl { max-width: calc(100vw - 214px); }
   .is-touch .sign { max-width: calc(100vw - 236px); font-size: 14.5px; }
   .is-touch .sign b { white-space: normal; text-wrap: balance; }
   .is-touch .sign span { display: none; }
@@ -384,11 +387,22 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
   /* Between the XP card and the buttons, and growing upward, away from the messages below it. */
   .is-touch .arrive { top: auto; bottom: calc(388px + env(safe-area-inset-bottom)); left: 54%; width: calc(100vw - 172px); }
   .is-touch .hud:has(.ride:not([hidden])) .arrive { bottom: calc(342px + env(safe-area-inset-bottom)); } /* below the panel of a game or a vehicle */
+  .is-touch .arrive strong { font-size: clamp(28px, 7.8vw, 44px); }
+  /* With three rows of buttons there is no room for both, so the title takes the place of the panel for its few seconds. */
+  .is-touch .hud:has(.pads > :nth-child(5)) .arrive { bottom: calc(388px + env(safe-area-inset-bottom)); }
+  .is-touch .hud:has(.pads > :nth-child(5)):has(.arrive:not([hidden])) .br { visibility: hidden; }
   .is-touch .tabs button:not(.back) { font-size: 18px; padding: 13px 8px 11px; }
   .is-touch .panel { top: auto; left: 0; width: 100%; height: 54%; border-top: 2px solid var(--ink); }
   .is-touch .drag { bottom: calc(54% + 10px); left: 16px; }
   .is-touch .ring { --r: 118px; width: 330px; height: 330px; }
   .pads { width: 196px; }
+}
+/* A short phone, or one whose browser keeps its bars. */
+@media (orientation: portrait) and (max-height: 640px) {
+  .is-touch .note { max-width: calc(100vw - 132px); }
+  .is-touch .hud:has(.arrive:not([hidden])) .tl { visibility: hidden; }
+  .is-touch .hud:has(.ask:not([hidden])) :is(.bl, .tl) { visibility: hidden; }
+  .is-touch .hud:not(:has(.ask:not([hidden]))) .mid { left: 14px; transform: none; width: calc(100vw - 88px); }
 }
 /* One thing at a time on a small screen. */
 .is-touch .hud:has(.live.open) :is(.topkeys, .br) { visibility: hidden; }

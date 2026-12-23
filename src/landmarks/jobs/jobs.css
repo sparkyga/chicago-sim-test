@@ -17,6 +17,5 @@
 .is-touch .job .left { font-size: 14px; }
 .is-touch .job p { grid-column: 1 / 4; font-size: 13px; }
 .is-touch .job button { grid-column: 4; grid-row: 1 / span 2; justify-self: end; align-self: center; margin: 0; min-width: 58px; min-height: 42px; padding: 2px 12px 0; }
-/* Without a hint the row is centred on the button. Held upright, up to three rows of round buttons reach that high. */
+/* Without a hint the row is centred on the button. */
 .is-touch .job:has(p[hidden]) button { grid-row: 1; }
-@media (orientation: portrait) { .is-touch .job { margin-bottom: 34px; } }

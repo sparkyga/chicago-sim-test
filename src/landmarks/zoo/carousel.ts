@@ -160,7 +160,7 @@ function carve({ make, cloth, trim, two, humps }: (typeof RIDES)[number]): Mount
   // Seat, cloth and pole fit the barrel where the rider sits, measured on the skin itself.
   const mid = b.frame.mid[0], here = slice(m0, mid), size = Math.min(1.42 / (q.half * 2), 1.12 / here.top), pole = 0.02 + mid * size, o = freeze(beast, size), y0 = slice(m0, mid - 0.2 / size).top * size;
   if (!humps && !two) {
-    const rings: Ring[] = [[-0.44, 1.05], [-0.372, 1.08], [-0.368, 1.08], [-0.18, 1.08], [-0.012, 1.08], [-0.008, 1.08], [0.06, 1.05]].map(([d, g]) => { const e = slice(m0, mid + d / size), h = ((e.top - e.low) / 2) * size; return [pole + d, e.low * size + h, 0, e.wide * size * g + 0.008, h * g + 0.008]; });
+    const rings: Ring[] = [[-0.44, 1.05], [-0.372, 1.08], [-0.368, 1.08], [-0.18, 1.08], [-0.012, 1.08], [-0.008, 1.08], [0.06, 1.05]].map(([d, g]) => { const e = slice(m0, Math.max(mid + d / size, mid - 0.95 * q.half)), h = ((e.top - e.low) / 2) * size; return [pole + d, e.low * size + h, 0, e.wide * size * g + 0.008, h * g + 0.008]; });
     o.loft('root', rings, 14, cloth, COAT.PAINT + CARVED, { paint: (x) => (x < pole - 0.37 || x > pole - 0.01 ? trim : cloth) });
   }
   o.loft('root', [[pole - 0.46, y0 + 0.13, 0, 0, 0], [pole - 0.44, y0 + 0.13, 0, 0.13, 0.05], [pole - 0.38, y0 + 0.06, 0, 0.17, 0.045], [pole - 0.22, y0 + 0.035, 0, 0.17, 0.045], [pole - 0.07, y0 + 0.055, 0, 0.12, 0.045], [pole - 0.02, y0 + 0.1, 0, 0.07, 0.04], [pole, y0 + 0.12, 0, 0, 0]], 10, two || humps ? cloth : 0x5a3320, COAT.PAINT + CARVED);
