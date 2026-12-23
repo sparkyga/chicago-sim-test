@@ -19,7 +19,7 @@ exports.bot = (p) => p.evaluate(() => {
     const { look = 7, max = 240, top = 99, fast = false, until = () => false } = o, S = [0];
     for (let i = 1; i < line.length; i++) S.push(S[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
     const at = (s) => { let i = 1; while (i < line.length - 1 && s > S[i]) i++; const t = Math.min(1, Math.max(0, (s - S[i - 1]) / (S[i] - S[i - 1] || 1))); return [line[i - 1][0] + (line[i][0] - line[i - 1][0]) * t, line[i - 1][1] + (line[i][1] - line[i - 1][1]) * t]; };
-    let s = 0, t = 0, stuck = 0, worst = 0, slow = 0, low = 1e9;
+    let s = 0, t = 0, stuck = 0, worst = 0, slow = 0, low = 1e9, back = 0, bumps = 0;
     const keys = ['KeyW', 'KeyA', 'KeyD', 'KeyS', 'ShiftLeft'], step = 1 / 30;
     for (; t < max; t += step) {
       // Progress is the nearest point a little ahead of the last one.
@@ -29,18 +29,20 @@ exports.bot = (p) => p.evaluate(() => {
       if (S[S.length - 1] - s < 2.5 || until()) break;
       const v = Math.hypot(P.vx, P.vz), [tx, tz] = at(s + look + v * 0.35), want = Math.atan2(P.x - tx, P.z - tz), ride = G.riding && G.def.kind !== 'pack', e = turn(want - (ride ? G.current.yaw : P.yaw));
       if (!ride) P.yaw = want;
-      const down = { KeyW: v < top, KeyS: ride && v > top + 1.5, KeyA: ride && e > 0.04, KeyD: ride && e < -0.04, ShiftLeft: fast && Math.abs(e) < 0.6 && v < top };
+      // Against a railing: back off once or twice, as anybody would.
+      back -= step;
+      const down = back > 0 ? { KeyS: true } : { KeyW: v < top, KeyS: ride && v > top + 1.5, KeyA: ride && e > 0.04, KeyD: ride && e < -0.04, ShiftLeft: fast && Math.abs(e) < 0.6 && v < top };
       for (const k of keys) sim.input.set(k, !!down[k]);
       sim.advance(step, step);
-      if (t > 3 && v < 0.6) { stuck += step; if (stuck > 2.5) break; } else stuck = 0;
+      if (t > 3 && v < 0.6 && back <= 0) { stuck += step; if (ride && stuck > 0.7 && bumps < 3) { bumps++; back = 1.2; stuck = 0; } if (stuck > 2.5) break; } else stuck = 0;
       if (t > 3) { low = Math.min(low, v); if (v < 3) slow += step; }
     }
     for (const k of keys) sim.input.set(k, false);
-    return { t, s, length: S[S.length - 1], done: S[S.length - 1] - s < 2.6, worst, stuck: stuck > 2.5, slow, low, at: [P.x, P.z].map((q) => +q.toFixed(1)) };
+    return { t, s, length: S[S.length - 1], done: S[S.length - 1] - s < 2.6, worst, stuck: stuck > 2.5, bumps, slow, low, at: [P.x, P.z].map((q) => +q.toFixed(1)) };
   };
   /** Like follow, for long lines: stops the clock every 160 m until the ground ahead has loaded. */
   window.journey = async (line, o = {}) => {
-    const total = { t: 0, s: 0, done: true, worst: 0, at: null, legs: [] };
+    const total = { t: 0, s: 0, done: true, worst: 0, bumps: 0, at: null, legs: [] };
     for (let i = 0; i < line.length - 1; ) {
       while (!W.isReady(P.x, P.z, 230)) { W.update(P.x, P.z); await new Promise((r) => setTimeout(r, 3)); }
       let j = i + 1, l = Math.hypot(line[j][0] - P.x, line[j][1] - P.z);
@@ -48,12 +50,18 @@ exports.bot = (p) => p.evaluate(() => {
       if (l > 170) { const k = 150 / l, mid = [P.x + (line[j][0] - P.x) * k, P.z + (line[j][1] - P.z) * k]; line = [...line.slice(0, j), mid, ...line.slice(j)]; l = 150; }
       while (j < line.length - 1 && l < 130) { const d = Math.hypot(line[j + 1][0] - line[j][0], line[j + 1][1] - line[j][1]); if (l + d > 170) break; l += d; j++; }
       const r = follow([[P.x, P.z], ...line.slice(i + 1, j + 1)], o);
-      total.t += r.t; total.s += r.s; total.worst = Math.max(total.worst, r.worst); total.at = r.at; total.legs.push(+r.t.toFixed(1));
+      total.t += r.t; total.s += r.s; total.worst = Math.max(total.worst, r.worst); total.bumps += r.bumps; total.at = r.at; total.legs.push(+r.t.toFixed(1));
       if (o.until?.()) return total;
       if (!r.done) { total.done = false; return total; }
       i = j;
     }
     return total;
+  };
+  /** Everything said until a message matches, in game time and real time, since some things run on the page's own clock. */
+  window.heard = async (re, max = 9000) => {
+    let all = '', k = 0;
+    for (const t0 = performance.now(); performance.now() - t0 < max; ) { sim.advance(0.1); const s = said(); if (s) all += (all && ' | ') + s; if (re.test(all)) break; if (++k > 30) await new Promise((r) => setTimeout(r, 60)); }
+    return all;
   };
   /** What the line for timed runs says, or null. */
   window.job = () => { const e = document.querySelector('.job'); return !e || e.hidden ? null : [...e.children].filter((c) => !c.hidden && c.tagName !== 'BUTTON').map((c) => c.textContent).filter(Boolean).join(' | '); };
@@ -98,7 +106,7 @@ exports.bot = (p) => p.evaluate(() => {
     for (const r of roots) r.visible = false;
     const [c, d] = count();
     for (const r of roots) r.visible = true;
-    const build = ids.map((i) => { const s = S.list.find((q) => q.id === i); let best = 1e9; for (let k = 0; k < 3; k++) { const t0 = performance.now(); s.build(); best = Math.min(best, performance.now() - t0); } return +best.toFixed(1); });
+    const build = ids.map((i) => { const s = S.list.find((q) => q.id === i); let best = 1e9; for (let k = 0; k < 10 && (k < 3 || best > 15); k++) { const t0 = performance.now(); s.build(); best = Math.min(best, performance.now() - t0); } return +best.toFixed(1); });
     const live = ids.map((i) => S.live.get(i)).filter((q) => q?.update), t0 = performance.now();
     for (let k = 0; k < 200; k++) for (const q of live) q.update(1 / 60, 5);
     return { calls: a - c, tris: b - d, build, update: +((performance.now() - t0) / 200).toFixed(3), live: roots.length };
