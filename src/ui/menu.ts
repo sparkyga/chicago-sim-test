@@ -1,7 +1,7 @@
 import { packSave, unpackSave, type Look } from '../core/save';
 import { typing } from '../core/input';
 import { saveSettings, type Settings } from '../core/settings';
-import { SLOTS, type Item } from '../game/looks';
+import { earned, SLOTS, type Item } from '../game/looks';
 import { PLACES } from '../game/places';
 import { KEYS } from '../game/progress';
 import { QUESTS } from '../game/quests';
@@ -136,7 +136,7 @@ export class Menu {
   // ------------------------------------------------------------------ look --
   private look() {
     const g = this.game, P = this.panes.get('look')!, L = g.store.data.look;
-    const open = (i: Item) => !i.need || (i.need.hunt ? g.store.data.door : i.need.fish ? !!g.store.data.fish.got[i.need.fish] : i.need.quest ? g.quests.has(i.need.quest) : (i.need.xp ?? 0) <= g.store.data.xp);
+    const open = (i: Item) => earned(i.need, g.store.data);
     const set = (slot: keyof Look, id: string) => { L[slot] = id; g.store.touch(); g.avatar.dress(L); this.look(); };
     const top = P.querySelector('.scroll')?.scrollTop ?? 0;
     const row = ([slot, name, items]: (typeof SLOTS)[number]) => {

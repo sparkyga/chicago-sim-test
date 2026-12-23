@@ -1,8 +1,19 @@
-import type { Look } from '../core/save';
+import type { Look, Save } from '../core/save';
 
 /** What an item needs before it can be worn. */
-export interface Need { xp?: number; quest?: string; hunt?: boolean; /** A milestone in landmarks/fishing/log.ts. */ fish?: string; text: string }
-export interface Item { id: string; name: string; color: number; need?: Need; art?: 'flag' | 'ketchup' | 'dibs' | '606' | 'goat' | 'stripe' | 'goby' | 'golden'; sleeves?: 'long' }
+export interface Need {
+  xp?: number; quest?: string; hunt?: boolean;
+  /** A milestone in landmarks/fishing/log.ts. */
+  fish?: string;
+  /** A best result in a small game: at least `at`, or at most `at` where fewer is better. */
+  best?: string; at?: number; low?: boolean;
+  /** Shown while it is locked. */
+  text: string;
+}
+/** Has the player got there? */
+export const earned = (n: Need | undefined, d: Save) => !n || (n.hunt ? d.door : n.fish ? !!d.fish.got[n.fish] : n.quest ? !!d.quests[n.quest] : n.best ? (n.low ? (d.best[n.best] ?? 1e9) <= (n.at ?? 0) : (d.best[n.best] ?? 0) >= (n.at ?? 0)) : (n.xp ?? 0) <= d.xp);
+
+export interface Item { id: string; name: string; color: number; need?: Need; art?: 'flag' | 'ketchup' | 'dibs' | '606' | 'goat' | 'stripe' | 'goby' | 'golden' | 'bags'; sleeves?: 'long' }
 
 export const SKIN: Item[] = [
   { id: 'porcelain', name: 'Skin tone 1', color: 0xf3cfb3 }, { id: 'light', name: 'Skin tone 2', color: 0xe3ad88 }, { id: 'tan', name: 'Skin tone 3', color: 0xc78a5f },
@@ -26,6 +37,8 @@ export const TOPS: Item[] = [
   { id: 'perch', name: 'Perch shirt', color: 0xe0aa2e, need: { fish: 'perch5', text: 'Land 5 yellow perch' } },
   { id: 'goby', name: 'Goby tee', color: 0xe9e4d6, art: 'goby', need: { fish: 'goby10', text: 'Land 10 round gobies' } },
   { id: 'vest', name: 'Fishing vest', color: 0x7d3b34, sleeves: 'long', need: { fish: 'kinds10', text: 'Catch 10 different kinds' } },
+  { id: 'sweater', name: 'Tennis sweater', color: 0xf0ead8, sleeves: 'long', need: { best: 'tennis', at: 20, text: 'A tennis rally of 20' } },
+  { id: 'bags', name: 'Bags tee', color: 0xf0e4c8, art: 'bags', need: { best: 'bags', at: 12, text: 'Four bags in the hole in one turn' } },
   { id: 'gold', name: 'Golden shirt', color: 0xe3ad24, art: 'golden', sleeves: 'long', need: { fish: 'golden', text: 'Land one particular fish' } },
 ];
 export const BOTTOMS: Item[] = [
@@ -39,6 +52,8 @@ export const HATS: Item[] = [
   { id: 'bucket', name: 'Bucket hat', color: 0xb7aa80, need: { fish: 'three', text: 'Land 3 fish' } },
   { id: 'burbot', name: 'Burbot beanie', color: 0x274660, need: { fish: 'burbot', text: 'Land a burbot, on a winter night' } },
   { id: 'turtle', name: 'Turtle cap', color: 0x5b6a3a, need: { fish: 'turtle', text: 'Meet a turtle' } },
+  { id: 'sweatband', name: 'Headband', color: 0xf3f1ea, need: { best: 'hoops', at: 10, text: '10 baskets in a row' } },
+  { id: 'golfcap', name: 'Golf cap', color: 0x7d7457, need: { best: 'minigolf', at: 24, low: true, text: 'Nine holes of mini golf in 24' } },
 ];
 export const GLASSES: Item[] = [{ id: 'none', name: 'No glasses', color: 0 }, { id: 'round', name: 'Round glasses', color: 0x2c2c2e }, { id: 'shades', name: 'Sunglasses', color: 0x111214 }];
 

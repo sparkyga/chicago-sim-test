@@ -52,7 +52,7 @@ export class Quests {
     audio.play('fanfare');
     this.progress.gain(q.xp);
     const tee = TOPS.find((t) => t.need?.quest === id);
-    if (tee) this.hud.say(`New in Look: ${tee.name}. Press L.`, 7);
+    if (tee) this.hud.say(`New in Look: ${tee.name}.${this.hud.how(' Press L.', '')}`, 7);
   }
 
   /** Quests that follow from the visited lists. */

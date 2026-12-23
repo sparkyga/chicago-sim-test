@@ -1,0 +1,142 @@
+// Courts: paving over the drawn ground, posts and nets that hold, and shooting baskets from start to end.
+const { readFileSync } = require('fs');
+const { join } = require('path');
+const { open, suite } = require('./lib.cjs');
+
+(async () => {
+  const t = suite('courts'), D = JSON.parse(readFileSync(join(__dirname, '../../public/data/courts.json'), 'utf8')), kinds = [0, 1, 2, 3].map((k) => D.courts.filter((c) => c.k === k).length);
+  t.ok(kinds[0] + kinds[1] >= 26 && kinds[2] >= 45 && kinds[3] > 30 && D.courts.every((c) => c.h.length === (c.n[0] + 1) * (c.n[1] + 1) && Math.max(...c.h) - Math.min(...c.h) < 140), `data: ${kinds[0]} full and ${kinds[1]} half basketball courts, ${kinds[2]} tennis, ${kinds[3]} pickleball in ${D.groups.length} groups`);
+
+  const { b, p, errs } = await open();
+  const run = (f, a) => p.evaluate(f, a);
+  await run(() => {
+    window.site = (id) => sim.game.sites.live.get(`courts:${id}`);
+    window.part = (id, k) => site(id).root.children.find((m) => m.userData[k])?.userData[k];
+    window.P = sim.player;
+    /** Stand somewhere at once: the ground there is loaded already. */
+    window.stand = (x, z, yaw = 0) => { P.x = x; P.z = z; P.y = sim.world.floor(x, z, P.y + 2).y; P.vx = P.vy = P.vz = 0; P.yaw = yaw; };
+    window.cost = (id) => { const r = sim.stage.renderer, one = () => { sim.draw(); return [r.info.render.triangles, r.info.render.calls]; }, all = one(), o = site(id).root; o.visible = false; const none = one(); o.visible = true; return [all[0] - none[0], all[1] - none[1]]; };
+  });
+
+  // Simulated players, without the picture.
+  const sims = await run(async () => {
+    const { Ball, shoot, release, helped, LINE, RIM } = await import('/src/landmarks/courts/ball.ts');
+    let seed = 4711; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, gauss = () => Math.sqrt(-2 * Math.log(1 - rnd() * 0.999999)) * Math.cos(6.283185 * rnd());
+    const hoop = { x: 0, y: RIM, z: 0, dx: 1, dz: 0, back: 1.9 }, ball = new Ball([hoop], { y: () => 0, bounce: () => 1 });
+    const rate = (d, bias, sd, aim, n = 500) => {
+      let made = 0;
+      for (let i = 0; i < n; i++) {
+        const a = (rnd() - 0.5) * 2.2, x = Math.cos(a) * d, z = Math.sin(a) * d, [bx, bz] = release(hoop, x, z);
+        ball.place(bx, 2.15, bz); shoot(ball, hoop, { late: bias + sd * gauss(), aside: helped(aim * gauss()), feet: 0 }, rnd);
+        for (let s = 0; s < 240 && !ball.made; s++) { ball.step(1 / 60); if (ball.touches.some((q) => q.what === 'floor')) break; ball.touches.length = 0; }
+        ball.touches.length = 0;
+        if (ball.made) made++;
+      }
+      return made / n;
+    };
+    return { line: rate(LINE, 0.03, 0.12, 0.05), good: rate(LINE, 0, 0.033, 0.018), three: rate(6.9, 0, 0.033, 0.018), half: rate(12.4, 0, 0.033, 0.018), close: rate(1.2, 0.03, 0.12, 0.05) };
+  });
+  const pc = (v) => `${Math.round(v * 100)}%`;
+  t.ok(sims.line > 0.3 && sims.line < 0.55, `a newcomer makes ${pc(sims.line)} from the free throw line`);
+  t.ok(sims.good > 0.78 && sims.three < sims.good && sims.half > 0.03 && sims.half < 0.4 && sims.close > 0.75, `with the timing ${pc(sims.good)} from the line, ${pc(sims.three)} of the long ones, ${pc(sims.half)} from half court; a newcomer close in ${pc(sims.close)}`);
+
+  // Paving: over the ground everywhere, and walked on.
+  let bad = [], seen = 0;
+  for (const i of [35, 21, 25]) {
+    const g = D.groups[i];
+    await run((g) => sim.teleport(g.x, g.z, 0), g);
+    const r = await run((i) => {
+      sim.advance(0.3);
+      const Y = part(i, 'yard').courts, out = { low: 9, feet: 0, n: 0 };
+      // Drawn ground under a point, from the triangles themselves.
+      const under = (x, z) => { const c = sim.world.chunkAt(x, z), m = c.group.children.find((q) => q.geometry?.getAttribute('cls') && q.geometry.getAttribute('normal')), A = m.geometry.getAttribute('position').array, I = m.geometry.getIndex().array, lx = x - c.x0, lz = z - c.z0; let y = -1e9; for (let k = 0; k < I.length; k += 3) { const a = I[k] * 3, b = I[k + 1] * 3, d = I[k + 2] * 3; if (Math.min(A[a], A[b], A[d]) > lx || Math.max(A[a], A[b], A[d]) < lx || Math.min(A[a + 2], A[b + 2], A[d + 2]) > lz || Math.max(A[a + 2], A[b + 2], A[d + 2]) < lz) continue; const e = (A[b + 2] - A[d + 2]) * (A[a] - A[d]) + (A[d] - A[b]) * (A[a + 2] - A[d + 2]), u = ((A[b + 2] - A[d + 2]) * (lx - A[d]) + (A[d] - A[b]) * (lz - A[d + 2])) / e, v = ((A[d + 2] - A[a + 2]) * (lx - A[d]) + (A[a] - A[d]) * (lz - A[d + 2])) / e; if (u < -1e-6 || v < -1e-6 || u + v > 1.000001) continue; y = Math.max(y, u * A[a + 1] + v * A[b + 1] + (1 - u - v) * A[d + 1]); } return y; };
+      for (const c of Y) for (let k = 0; k < 40; k++) { const [a, b, d, e] = c.ends, u = a + (b - a) * ((k * 0.618) % 1), v = d + (e - d) * ((k * 0.381 + 0.13) % 1), [x, z] = c.world(u, v), y = c.y(u, v); out.low = Math.min(out.low, y - under(x, z)); out.feet = Math.max(out.feet, Math.abs(sim.world.floor(x, z, y + 0.4).y - y)); out.n++; }
+      return out;
+    }, i);
+    seen += r.n;
+    if (r.low < 0.005 || r.feet > 0.01) bad.push([i, r]);
+  }
+  t.ok(!bad.length, `paving lies above the drawn ground at ${seen} points and carries the feet ${bad.length ? JSON.stringify(bad) : ''}`);
+
+  // The court south of the zoo: posts, prompt, ball.
+  const C = D.groups[35];
+  await run((g) => sim.teleport(g.x + 26, g.z + 4, 1.4), C);
+  const past = await run(() => { sim.advance(0.5); return cost(35); });
+  t.ok(past[0] < 6000, `walking past costs ${past[0]} triangles in ${past[1]} draw calls`);
+  const post = await run(() => { const h = part(35, 'yard').courts[0].hoops[0], x = h.x - h.dx * h.back, z = h.z - h.dz * h.back; stand(x + h.dx * 2.2, z + h.dz * 2.2, Math.atan2(h.dx, h.dz)); let near = 9; sim.input.set('KeyW', true); for (let i = 0; i < 60; i++) { sim.advance(1 / 30); near = Math.min(near, Math.hypot(P.x - x, P.z - z)); } sim.input.set('KeyW', false); return near; });
+  t.ok(post > 0.38, `the post stops a walker ${post.toFixed(2)} m from its middle`);
+
+  let r = await run(() => {
+    window.H = part(35, 'hoops'); window.Y = part(35, 'yard'); window.B = Y.balls[0];
+    stand(B.x - 1.1, B.z + 0.3, 0); sim.advance(0.2);
+    const label = sim.game.prompts.current?.label; said();
+    tap('KeyE'); sim.advance(0.6);
+    const a = sim.game.act, x0 = P.x, z0 = P.z;
+    let low = 9, high = 0; for (let i = 0; i < 60; i++) { sim.advance(1 / 60); const h = B.y - P.y; low = Math.min(low, h); high = Math.max(high, h); }
+    hold(['KeyW'], 1.5);
+    return { label, title: a?.title, keys: a?.keys.map((k) => k.name + k.label).join(), low, high, far: Math.hypot(P.x - x0, P.z - z0), ball: Math.hypot(B.x - P.x, B.z - P.z), jump: P.y };
+  });
+  t.ok(r.label === 'Pick up the ball' && r.title === 'Shooting hoops' && /Shoot/.test(r.keys) && /Put down/.test(r.keys), `E picks up the ball (${r.keys})`);
+  t.ok(r.low < 0.2 && r.high > 0.7 && r.far > 3.5 && r.ball < 1, `it dribbles between ${r.low.toFixed(2)} and ${r.high.toFixed(2)} m and comes along while walking ${r.far.toFixed(1)} m`);
+
+  // Shoot by the clock from the line at the north basket.
+  r = await run(() => {
+    const h = Y.courts[0].hoops[1], out = { made: 0, tries: 0, notes: [], back: [], up: 0 };
+    window.shootFrom = (d, side, holdFor) => {
+      const x = h.x + h.dx * d - h.dz * side, z = h.z + h.dz * d + h.dx * side;
+      stand(x, z, Math.atan2(x - h.x, z - h.z)); sim.advance(0.25);
+      sim.input.set('Space', true); sim.advance(holdFor); out.up = Math.max(out.up, B.y - P.y); sim.input.set('Space', false);
+      const run0 = H.run; let s = 0; do { sim.advance(1 / 30); s += 1 / 30; } while (H.state !== 'hands' && s < 9);
+      if (H.state !== 'hands') { stand(B.x, B.z + 0.3); sim.advance(0.8); }
+      return [H.run > run0, +s.toFixed(1), sim.game.act?.note];
+    };
+    said();
+    for (let i = 0; i < 6; i++) { const q = shootFrom(4.19, 0, 0.70); out.tries++; if (q[0]) { out.made++; out.back.push(q[1]); } out.notes.push(q[2]); }
+    out.run = H.run;
+    return out;
+  });
+  t.ok(r.made >= 5, `${r.made} of ${r.tries} well timed free throws go in: ${r.notes.join(' / ')}`);
+  t.ok(r.up > 1.9 && r.back.length && Math.max(...r.back) < 5, `the ball goes up over the head (${r.up.toFixed(2)} m) and is back in the hands after ${r.back.join(', ')} s`);
+  r = await run(() => { const n = H.run, xp = sim.store.data.xp; const q = shootFrom(4.19, 0, 0.42); return { n, q, best: sim.store.data.best.hoops, xp: sim.store.data.xp - xp, rounds: sim.store.data.counts['rounds:hoops'], run: H.run }; });
+  t.ok(!r.q[0] && /early/i.test(r.q[2]) && r.best === r.n && r.rounds === 1 && r.xp === 20 && r.run === 0, `a hurried one misses ("${r.q[2]}"), the run of ${r.best} is the best so far and pays ${r.xp} XP once`);
+  r = await run(() => { const near = []; for (const [d, s] of [[0.4, 0], [1, 0.5], [1.6, -0.6]]) near.push(shootFrom(d, s, 0.7)[0]); const half = []; for (let i = 0; i < 3; i++) half.push(shootFrom(11.4, 0, 0.7)[2]); return { near, half }; });
+  t.ok(r.near.filter(Boolean).length === 3, `three from close in, one of them from right under the ring; from half court: ${r.half.join(' / ')}`);
+
+  // Another basket of the court, a ball thrown out, and the ways to stop.
+  r = await run(() => { const h = Y.courts[0].hoops[2], d = 3; stand(h.x + h.dx * d, h.z + h.dz * d, Math.atan2(h.dx, h.dz)); sim.advance(0.3); const n = H.run; sim.input.set('Space', true); sim.advance(0.7); sim.input.set('Space', false); sim.advance(2.2); return H.run > n; });
+  t.ok(r, 'the side baskets count too');
+  r = await run(() => { if (H.state !== 'hands') { stand(B.x, B.z + 0.3); sim.advance(0.8); } const c = Y.courts[0], u = c.l * 0.45, [x, z] = c.world(u, c.w - 1), [tx, tz] = c.world(u, c.w + 9); stand(x, z, Math.atan2(x - tx, z - tz)); // clear of the side baskets
+     P.pitch = 0.2; sim.advance(0.2); H.aim = null; const look = H.look; H.look = () => { H.aim = null; }; sim.input.set('Space', true); sim.advance(0.6); sim.input.set('Space', false); let out = 0, s = 0; do { sim.advance(1 / 30); s += 1 / 30; out = Math.max(out, H.off(Y, B.x, B.z)); } while (H.state !== 'hands' && s < 8); H.look = look; return { out, s, state: H.state }; });
+  t.ok(r.out > 0.5 && r.state === 'hands' && r.s < 6, `a ball that leaves the court (${r.out.toFixed(1)} m) is thrown back after ${r.s.toFixed(1)} s`);
+  const play = await run(() => { sim.advance(0.3); return cost(35); });
+  t.ok(play[0] < 25000 && play[1] <= 8, `playing costs ${play[0]} triangles in ${play[1]} draw calls`);
+  const gone = () => run(() => ({ act: !!sim.game.act, still: (sim.advance(12, 1 / 30), B.still), lift: +(B.y - sim.world.floor(B.x, B.z, B.y + 0.1).y).toFixed(2), cue: Y.cues.mesh.visible, arms: sim.game.avatar.hidden, off: H.off(Y, B.x, B.z) }));
+  await run(() => { sim.input.set('Space', true); sim.advance(0.4); sim.input.set('Space', false); sim.input.clear(); if (H.state === 'loose') { stand(B.x, B.z); sim.advance(1); } sim.advance(0.5); tap('KeyE'); });
+  r = await gone();
+  t.ok(!r.act && r.still && r.lift === 0.12 && !r.cue, `E puts it down: it comes to rest on the ground ${JSON.stringify(r)}`);
+  const grab = () => run(() => { stand(B.x - 0.6, B.z + 0.2); sim.advance(0.3); tap('KeyE'); sim.advance(0.4); return !!sim.game.act; });
+  let ok = await grab();
+  await run(() => { sim.input.set('Space', true); sim.advance(0.5); tap('Digit1'); sim.input.set('Space', false); sim.advance(0.3); });
+  r = { ...(await gone()), ride: await run(() => { const q = sim.garage.def?.id; sim.garage.forget(); return q; }) };
+  t.ok(ok && !r.act && r.ride === 'bike' && r.still && r.lift === 0.12 && !r.cue, `calling the bike in the middle of a shot drops the ball ${JSON.stringify(r)}`);
+  ok = await grab();
+  await run(() => { const c = Y.courts[0], [x, z] = c.world(0, c.w + c.m[2] + 6); P.yaw = Math.atan2(P.x - x, P.z - z); said(); hold(['KeyW', 'ShiftLeft'], 3); });
+  r = { said: await run(() => said()), ...(await gone()) };
+  t.ok(ok && !r.act && /stays/.test(r.said) && r.still, `walking off leaves it behind ("${r.said}")`);
+  ok = await grab();
+  await run(() => { sim.input.set('Space', true); sim.advance(0.72); sim.input.set('Space', false); sim.advance(0.5); sim.game.goTo(P.x + 150, P.z - 60); });
+  r = await gone();
+  t.ok(ok && !r.act && r.still && !r.cue && r.off < 8, `teleporting away with the ball in the air ends it cleanly ${JSON.stringify(r)}`);
+  await run(async (g) => { await sim.teleport(g.x, g.z, 0); }, C);
+  ok = await grab();
+  await run(() => { sim.menu.open('map'); sim.advance(0.5); });
+  await p.waitForTimeout(150); // the mouse is let go a moment later
+  r = await run(() => { sim.menu.close(); sim.advance(0.5); return { after: sim.game.act?.title, state: H.state }; });
+  t.ok(ok && r.after === 'Shooting hoops' && r.state === 'hands', 'a look at the map does not lose the ball');
+
+  // Ten in a row unlock the headband.
+  r = await run(() => { said(); H.run = 10; H.finish(); const m = said(); return { m, open: sim.store.data.known.includes('hat:sweatband') }; });
+  t.ok(r.open && /Headband/.test(r.m), `ten in a row: "${r.m}"`);
+  t.end(errs);
+  await b.close();
+})();
