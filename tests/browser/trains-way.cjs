@@ -38,7 +38,7 @@ const { open, suite } = require('./lib.cjs');
     const at = st.on(...st.local(P.x, P.z)); out.plat = !!at && Math.abs(P.y - st.height(at, ...st.local(P.x, P.z))) < 0.1;
     // Riding a bicycle there, and one left on the track.
     G.forget(); y = await stand(s0, 130); G.summon('bike'); go(0.2); out.bike0 = G.riding && Math.abs(P.y - y) < 1; const v = G.current; let hit = 1e9; for (let i = 0; i < 200 && G.current && l.nearest(v.x, v.z, s0, 60).d < 1.2; i++) { go(0.25); hit = Math.min(hit, lead(l.nearest(v.x, v.z, s0, 60).s).d); }
-    out.bike = { hit: +hit.toFixed(1), off: +l.nearest(P.x, P.z, s0, 60).d.toFixed(1), said: said() };
+    out.bike = { hit: +hit.toFixed(1), off: +((k) => (Math.abs(l.at(k.s, {}).y - P.y) > 3 ? 9 : k.d))(l.nearest(P.x, P.z, s0, 60)).toFixed(1), said: said() }; // down in the street is well off the track
     G.forget(); await stand(s0, 130); G.summon('bike'); go(0.2); tap('KeyE'); go(0.3); out.left0 = G.current ? +l.nearest(G.current.x, G.current.z, s0, 60).d.toFixed(1) : 99; l.at(s0, q); P.place(q.x + 9, q.z); for (let i = 0; i < 200 && G.current; i++) go(0.25); out.left = { gone: !G.current, said: said() };
     // Nobody walks through a closed train.
     const h = l.halts.findIndex((k) => k.id === 'addison-red'), pl = st.plan.plats[0]; await sim.teleport(...st.world(...st.plan.door)); F.clock = l.phase + 3 * T.HEADWAY + l.halts[h].from + 3; go(0.1); const tr = F.list.find((k) => k.line === l && k.halt === h); l.car(F.constructor.carAt(tr, 3), q); const c = Math.cos(q.a), s = Math.sin(q.a), zz = 2.4 * tr.side; P.x = q.x + zz * s; P.z = q.z + zz * c; P.y = q.y + 1.12; P.vy = 0; P.yaw = q.a - Math.PI / 2 + (Math.PI / 2) * tr.side; hold(['KeyW'], 1.5);
