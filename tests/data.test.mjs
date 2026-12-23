@@ -138,6 +138,9 @@ test('the files that belong to the whole map are there and make sense', () => {
   assert.equal(ov.a.cls?.length ?? Object.values(ov.a).find((v) => v.length === w * h)?.length, w * h, 'overview raster');
   assert.ok(Object.keys(read('far/decks.bin').a).length > 2, 'far decks');
   for (const f of ['skyline.bin', 'streets.bin']) assert.ok(Object.values(read(f).a).some((v) => v.length > 100), f);
+  const { courts, groups } = JSON.parse(readFileSync(new URL('courts.json', D)));
+  assert.ok(courts.length > 100 && groups.length > 30, `${courts.length} courts`);
+  for (const c of courts) assert.ok(c.g < groups.length && c.h.length === (c.n[0] + 1) * (c.n[1] + 1) && c.l > 2 && c.w > 2, `court at ${c.x}, ${c.z}`);
   const n = JSON.parse(readFileSync(new URL('names.json', D)));
   assert.ok(n.hoods.length > 10 && n.streets.names.length > 200 && n.trains.length >= 4);
   for (const l of n.streets.lines) assert.ok(l[0] < n.streets.names.length && l.length >= 5);

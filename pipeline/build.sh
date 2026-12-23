@@ -42,6 +42,7 @@ if [ "$step" = all ] || [ "$step" = process ] || [ "$step" = geometry ]; then
   run build_names
   run build_streets & a=$!
   run build_skyline & b=$!
-  wait $a; wait $b
+  run build_courts & c=$!
+  wait $a; wait $b; wait $c
 fi
 run write_chunks

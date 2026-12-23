@@ -70,6 +70,24 @@ phone's camera. It stops when you press Ctrl+C. Nothing is put on the internet.
 A gamepad works too. On a phone, the left thumb walks, the right side looks around, and
 buttons appear for whatever you can do at the moment.
 
+## What there is to do
+
+You start at North Avenue Beach with a bike, a jetpack and a motorboat. New places, quests and small
+games give XP. XP unlocks ten more vehicles and some clothes. The journal (J) keeps track of all of it.
+
+- **Go inside:** Wrigley Field, the Music Box Theatre, Lincoln Park Zoo, the Conservatory, the Elks
+  National Memorial, the North Avenue beach house and The Wieners Circle.
+- **Ride the L:** the Red, Brown and Purple lines and the Blue Line, with trains on a timetable.
+- **Quests:** thirteen on the map and two about fish. One of them takes you along The 606.
+- **Small games:** batting practice, basketball, tennis, bags, mini golf, the driving range,
+  skipping stones.
+- **Fishing:** stand at the edge of any water, or in a boat. What bites depends on the water, the hour,
+  the weather and the season.
+- **People:** the ones with a speech mark over their heads have something to say.
+- **Three empty slots** beside the XP bar want keys. That is all this file will tell you.
+
+The time and the weather are Chicago's own. N switches to daylight, Settings has the rest.
+
 ## Tests
 
 ```bash
