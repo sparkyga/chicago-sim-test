@@ -28,13 +28,13 @@ export function suites(K: Kit, soffit: (k: number, s: number) => number) {
     K.face(k0, k1, s, y + 0.5, sill, green, M.BOARDS).face(k0, k1, s + 0.05, sill, HEAD, 0x263638, M.GLASS);
     for (let k = k0; k <= k1; k++) {
       K.bar(K.p(k, s - 0.02, y + 0.5), K.p(k, s - 0.02, HEAD), 0.2, green);
-      if (k < k1) for (let i = 0; i < 4; i++) { const a = k + i / 4; if (i) upright(a, s + 0.02, sill, HEAD, 0.07, green); if ((k * 5 + i * 3) % 7 < 4) K.face(a + 0.025, a + 0.225, s + 0.035, sill + 0.08, HEAD - 0.08, 0x57431f, M.TAIL); }
+      if (k < k1) for (let i = 0; i < 4; i++) { const a = k + i / 4; if (i) upright(a, s + 0.02, sill, HEAD, 0.07, green); if ((k * 5 + i * 3) % 7 < 4) K.face(a + 0.025, a + 0.225, s + 0.035, sill + 0.08, HEAD - 0.08, 0x3f3423, M.TAIL); }
     }
     for (const e of frames(k0, k1).slice(1).map((v, i) => [frames(k0, k1)[i], v])) K.strip(K.p(e[0], s + 0.02, HEAD - 0.62), K.p(e[1], s + 0.02, HEAD - 0.62), 0.06, UP, green);
   }
   // Closed ends, and the sides of the press box where it stands out from the suites.
   K.end(6, SUITES.s, B, SUITES.y, soffit, cream, M.CONCRETE).end(47, SUITES.s, B, SUITES.y, soffit, cream, M.CONCRETE, true);
-  const { k0, k1, s, y } = PRESS, desk = y + 1.2, room = 4.4, warm = 0x7a6440;
+  const { k0, k1, s, y } = PRESS, desk = y + 1.2, room = 4.4, warm = 0x6a5a42;
   K.end(k0, s, SUITES.s + 0.1, y, soffit, cream, M.CONCRETE).end(k1, s, SUITES.s + 0.1, y, soffit, cream, M.CONCRETE, true);
   K.end(k0, SUITES.s, B, y, SUITES.y + 0.01, cream, M.CONCRETE).end(k1, SUITES.s, B, y, SUITES.y + 0.01, cream, M.CONCRETE, true);
   // Press box: open windows over a long desk with screens, a lit room behind.

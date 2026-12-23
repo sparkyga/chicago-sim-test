@@ -1,10 +1,9 @@
-import * as THREE from 'three';
 import type { Game } from '../game/game';
 import type { Built } from '../game/sites';
 import { dimLow, dimUp, foulGround, frontDeck, lowerDeck, upperDeck } from './wrigley/bowl';
 import { chicagoHour } from '../core/clock';
 import { clearings } from './wrigley/clear';
-import { concourse, plugs } from './wrigley/concourse';
+import { concessions, concourse, plugs } from './wrigley/concourse';
 import { faceMeshes, nextMessage } from './wrigley/faces';
 import { fieldFittings, turf } from './wrigley/field';
 import { annex, marquee } from './wrigley/front';
@@ -31,7 +30,7 @@ export function wrigley(g: Game) {
   const outside = (b: Built): Built => { const was = b.update; return { ...b, update: (dt, d) => { b.root!.visible = !here.low; was?.(dt, d); } }; };
   const site = (id: string, build: () => Built) => g.sites.add({ id: `wrigley:${id}`, x: -462, z: -3130, r: 'chunk', build: () => { const t = performance.now(), b = build(); times[id] = performance.now() - t; return b; } });
   // Many small sites, because one is built per frame and none should hold up the picture.
-  site('field', () => lightByTowers(fieldFittings().built({ rooms: FLOOD_ROOMS, update: floodlights })));
+  site('field', () => lightByTowers(fieldFittings().built({ rooms: FLOOD_ROOMS, update: () => floodlights(here.gallery ? 0.4 : 1) })));
   site('turf', () => new Kit().built({ extra: [turf()] }));
   site('front', () => lightByTowers(frontDeck().built()));
   site('foul', () => lightByTowers(foulGround().built()));
@@ -39,19 +38,22 @@ export function wrigley(g: Game) {
   site('upper', () => lightByTowers(upperDeck().built()));
   for (const [id, tiers, dim] of [['seats', ['A', 'B', 'C'], dimLow], ['upper seats', ['D', 'E'], dimUp]] as const) site(id, () => { const m = seatMesh([...tiers], (_, s) => dim(s)); return new Kit().built({ extra: [m], update: (_, d) => seatDetail(m, d < NEAR) }); });
   // The street front and the open gallery over it are two sites, because the front is hidden from inside the park.
-  site('ring', () => { const S = new Signs(), F = facade(S); front = { S, K: F.street }; return F.upper.built(); });
+  site('ring', () => { const S = new Signs(), F = facade(S); front = { S, K: F.street }; return lightByTowers(F.upper.built()); });
   site('street', () => { const { S, K } = front ?? (() => { const T = new Signs(), F = facade(T); return { S: T, K: F.street }; })(); front = null; return outside(K.built({ extra: S.meshes() })); });
-  site('gallery', () => { const S = new Signs(), K = gallery(S); return K.built({ extra: S.meshes() }); });
+  site('gallery', () => { const S = new Signs(), K = gallery(S); return lightByTowers(K.built({ extra: S.meshes() })); });
   site('annex', () => { const S = new Signs(); return annex(S).built({ extra: S.meshes() }); });
   site('marquee', () => { const { K, extra } = marquee(); let t = 0; return K.built({ extra, update: (dt) => { if ((t += dt) > 7) { t = 0; nextMessage(); } } }); });
-  site('concourse', () => {
-    const S = new Signs(1536), a = lightInside(concourse(S).built({ extra: S.meshes(), rooms: concourseRooms() }), daylight), b = lightInside(plugs().built(), daylight), root = new THREE.Group();
-    root.add(a.root!, b.root!); root.traverse((o) => { o.castShadow = false; });
-    return { ...a, root, update: (_, d) => { const on = d < NEAR && (!here.bowl || here.mouth); a.root!.visible = on; b.root!.visible = !on; } };
-  });
+  // The concourse is drawn only where one can look into it; elsewhere dark panels close its openings. Its lamps light people only
+  // while it is drawn, because the shader has room for three boxes and the floodlights need them.
+  const lamps = concourseRooms(), open_ = (d: number) => d < NEAR && (!here.bowl || here.mouth), noShadow = (b: Built) => { b.root!.traverse((o) => { o.castShadow = false; }); return b; };
+  let lit = false;
+  const light = (on: boolean) => { if (on !== lit) { lit = on; if (on) g.rooms.add(...lamps); else g.rooms.remove(...lamps); } };
+  site('concourse', () => { const S = new Signs(), b = noShadow(lightInside(concourse(S).built({ extra: S.meshes() }), daylight)); return { ...b, dispose: () => light(false), update: (_, d) => { b.root!.visible = open_(d); light(open_(d)); } }; });
+  site('concessions', () => { const S = new Signs(1536), b = noShadow(lightInside(concessions(S).built({ extra: S.meshes() }), daylight)); return { ...b, update: (_, d) => { b.root!.visible = open_(d); } }; });
+  site('plugs', () => { const b = noShadow(lightInside(plugs().built(), daylight)); return { ...b, update: (_, d) => { b.root!.visible = !open_(d); } }; });
   site('wall', () => { const S = new Signs(), K = outfieldWall(S); return lightByTowers(K.built({ extra: S.meshes() })); });
   site('bleachers', () => { const S = new Signs(), K = bleachers(S); return lightByTowers(K.built({ extra: S.meshes() })); });
-  site('yards', () => { const S = new Signs(), K = yards(S); return K.built({ extra: S.meshes() }); });
+  site('yards', () => { const S = new Signs(), K = yards(S); return lightByTowers(K.built({ extra: S.meshes() })); });
   site('boards', () => { const K = boards(), F = faceMeshes(K); let minute = -1; return lightByTowers(K.built({ extra: F.list, dispose: F.dispose, update: () => { const t = g.stage.conditions.time, m = Math.floor(t.getTime() / 60000); if (m !== minute) { minute = m; F.setClock(chicagoHour(t)); } } })); });
   site('roof', () => { return lightByTowers(roofs().built({ extra: [flags()] })); });
   ROOF_GROUPS.forEach((r, i) => g.sites.add({ id: `wrigley:roofs${i}`, x: r.x, z: r.z, r: 'chunk', build: () => rooftops(g.world, r.list).built() }));

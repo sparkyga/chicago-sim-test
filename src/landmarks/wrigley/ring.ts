@@ -66,7 +66,7 @@ export function facade(signs: Signs): { street: Kit; upper: Kit } {
       }
       // Windows of the floor above, behind the sunburst grilles.
       const hw = m - 0.95, two = w > 7, cells: P2[] = two ? [[0.95, m - 0.25], [m + 0.25, w - 0.95]] : [[m - hw, m + hw]], holes = cells.map(([u0, u1]): [number, number, number, number] => [u0, u1, Y_CANOPY + 0.35, Y_WINDOW - 0.35]);
-      if (ramp) B.wall(p, w - p, Y_CANOPY, Y_WINDOW, -0.3, 0, pier, M.CONCRETE, holes, shade(pier, 0.75)); else { B.skin(p, w - p, Y_CANOPY, Y_WINDOW, 0, 0.3, pier, M.CONCRETE, holes); for (const [u0, u1, y0, y1] of holes) { B.rect(u0, u1, y0, y1, -0.28, 0x273636, M.GLASS); if ((b * 7) % 5 < 3) B.rect(u0 + 0.12, u1 - 0.12, y0 + 0.1, y1 - 0.1, -0.265, 0x4d3b22, M.TAIL); } }
+      if (ramp) B.wall(p, w - p, Y_CANOPY, Y_WINDOW, -0.3, 0, pier, M.CONCRETE, holes, shade(pier, 0.75)); else { B.skin(p, w - p, Y_CANOPY, Y_WINDOW, 0, 0.3, pier, M.CONCRETE, holes); for (const [u0, u1, y0, y1] of holes) { B.rect(u0, u1, y0, y1, -0.28, 0x273636, M.GLASS); if ((b * 7) % 5 < 3) B.rect(u0 + 0.12, u1 - 0.12, y0 + 0.1, y1 - 0.1, -0.265, 0x3b3021, M.TAIL); } }
       B.rect(p, w - p, Y_BRICK, Y_CANOPY, 0, pier, M.CONCRETE);
       if (ramp) B.back(p, w - p, Y_BRICK, Y_CANOPY, -0.3, shade(pier, 0.75), M.CONCRETE);
       for (const [u0, u1, y0, y1] of holes) B.sunburst(u0, u1, y0, y1, 0.03, g2);

@@ -29,7 +29,7 @@ const { open, suite } = require('./lib.cjs');
   const go = async (x, z, yaw = 0) => { await run((a) => sim.teleport(...a), [x, z, yaw]); await run(() => { for (let i = 0; i < 60 && !sim.game.sites.ready(P.x, P.z); i++) sim.advance(1 / 30, 1 / 30); }); };
 
   // Everything is there, and what it costs.
-  await go(400, 600);
+  await go(400, 600); await run(() => sim.advance(2, 1 / 30));
   const before = await run(() => sim.world.collision.count);
   await go(-470, -3110);
   // `all` is what the parts hold, `seen` what is drawn from here: the street front, the plaza and the concourse are hidden.
@@ -47,11 +47,11 @@ const { open, suite } = require('./lib.cjs');
   const trips = await run(() => {
     const g = plan.GATES, { fromHome, wallAt, DECK_Y: D } = plan, L = (q, s, y) => [...outfield.lobbyAt(q, s), y], B = (e, q, y) => [...outfield.boardAt(e, q), y], gate = (n) => [g[n].x, g[n].z], out = {};
     const hall = [S(26.35, 31.5), S(26.35, 20), S(26.5, 5, 5.55), S(26.5, -9.6, 7.35)];
-    out['main gate, hall, tunnel, seats, gap by the dugout, plate, mound, and back out'] = trip(gate('main'), [...hall, S(34.5, -9.6), S(34.5, wallAt(34.5) + 1), S(34.5, wallAt(34.5) - 1.5), fromHome(0.5, 1), fromHome(18, 0), S(16.5, wallAt(16.5) - 2), S(16.5, wallAt(16.5) + 1), S(16.5, -9.6, 7.35), S(24.5, -9.6), ...hall.reverse().slice(1), gate('main')], true);
+    out['main gate, hall, tunnel, seats, gap by the dugout, plate, mound, and back out'] = trip(gate('main'), [...hall, S(34.5, -9.6), S(34.5, wallAt(34.5) + 1), S(34.5, wallAt(34.5) - 1.5), fromHome(0.5, 1), fromHome(18, 0), S(16.5, wallAt(16.5) - 2), S(16.5, wallAt(16.5) + 1), S(16.5, -9.6, 7.35), S(24.5, -9.6), ...[...hall].reverse(), gate('main')], true);
     out['Gallagher Way gate, ramp, gallery, upper deck, last row, and down the stairs behind the seats'] = trip(gate('gallagher'), [[-556, -3133.8], [-550, -3133.8], S(13, 27), S(13, 12), S(11.5, 9), S(11.5, 17.5), S(11.5, 21.4), S(10.6, 21.4), S(7.5, 21.4, 8.16), S(7.5, 26.7), S(11.5, 26.7, 10.78), S(11.5, 21.4), S(7.5, 21.4, 13.39), S(7.5, 26.7), S(11.6, 26.7, 16), S(12.5, 22), S(12.5, 19.6), S(12.5, 3.3, 22.25), S(14.5, 3.3), S(14.5, 17.2, 29.56), S(14.5, 3.3), S(12.5, 3.3), S(12.5, 19.6, 16), S(14.5, 22), S(14.5, 17.4), S(14.5, 2.6, 9.85), S(16.5, 2.5), S(16.5, -9.6, 7.35)], true);
     out['left field gate, up to the bleachers, round to right field, down and out'] = trip(gate('left'), [[-533.1, -3215], [-512, -3214.8], [-509, -3215.8], [-501, -3215.75], [-494, -3218, D], [-445, -3219.5], [-405, -3221], B(-3, -2.4), B(3, -2.4), [-370.5, -3195], [-367.5, -3180], [-367.6, -3140], [-368.4, -3134], [-368.35, -3113, D], [-368.35, -3097], [-370, -3080], [-369.5, -3072], gate('right')], true);
     out['bleacher gate, up the stair and down again'] = trip(gate('bleachers'), [L(1.5, 0.3), L(3.2, 1.6), L(12, 1.6, 9.2), L(12.2, -1.6), L(3, -1.6, D), L(12.2, -1.6), L(12, 1.6, 9.2), L(3.2, 1.6), gate('bleachers')]);
-    out['right field gate to the first row and the concourse to the left field gate'] = trip(gate('right'), [[-370, -3074], [-371, -3090], S(51.6, 7.6), S(50, 7), S(48.5, 4), S(48.5, -9.6), S(48.5, 4), S(46, 6), S(39, 6.5), S(30, 6.5), S(20, 6.5), S(9, 6.5), S(3, 8), S(-0.3, 8.4), [-528, -3211], [-533.1, -3215], gate('left')], true);
+    out['right field gate to the first row and the concourse to the left field gate'] = trip(gate('right'), [[-370, -3074], [-371, -3090], S(51.6, 7.6), S(50, 7), S(48.5, 4), S(48.5, -9.6), S(48.5, 4), S(46, 6), S(39, 6.5), S(30, 6.5), S(20, 6.5), S(9, 6.5), S(3, 8), S(-0.3, 8.4), S(-1, 8.4), [-528, -3212.5], [-533.1, -3215], gate('left')], true);
     out['service gate to the field'] = trip(gate('service'), [[-370, -3120], [-378, -3120], [-400, -3125]], true);
     return out;
   });
@@ -80,7 +80,7 @@ const { open, suite } = require('./lib.cjs');
     for (let i = 0, j = 0; j < n; j++) {
       const want = ((j + 0.5) / n) * all; while (l + len[i] < want) l += len[i++];
       const q = c[i], e = c[(i + 1) % c.length], f = (want - l) / len[i], x = q[0] + (e[0] - q[0]) * f, z = q[1] + (e[1] - q[1]) * f; let nx = (e[1] - q[1]) / len[i], nz = -(e[0] - q[0]) / len[i]; if (ground.inCut(x + nx, z + nz)) { nx = -nx; nz = -nz; }
-      const X = x + nx * 2.2, Z = z + nz * 2.2; if (gates.some((g) => Math.hypot(g.x - X, g.z - Z) < 11) || sim.world.collision.blocked(X, Z, sim.world.surface(X, Z).y + 0.5, sim.world.surface(X, Z).y + 1.5)) continue;
+      const X = x + nx * 2.2, Z = z + nz * 2.2; if (gates.some((g) => Math.hypot(g.x - X, g.z - Z) < 11) || [12.5, 13.5, 24.5, 25.5, 26.5, 27.5].some((k) => { const q = plan.at(k, 31); return Math.hypot(q[0] - X, q[1] - Z) < 5; }) || sim.world.collision.blocked(X, Z, sim.world.surface(X, Z).y + 0.5, sim.world.surface(X, Z).y + 1.5)) continue;
       P.place(X, Z, Math.atan2(nx, nz)); P.y = sim.world.surface(X, Z).y; hold(['KeyW', 'ShiftLeft'], 1.2); hold(['KeyW', 'KeyA', 'Space'], 0.8); if (ground.inCut(P.x, P.z)) inn.push(`${X.toFixed(1)} ${Z.toFixed(1)}`);
     }
     return inn;
@@ -99,22 +99,22 @@ const { open, suite } = require('./lib.cjs');
   await go(-364.4, -3120, Math.PI / 2);
   r = await run(() => { tap('Digit1'); const on = G.riding; hold(['KeyW'], 5); return { on, id: G.current?.def.id, x: P.x, y: P.y, field: ground.inField(P.x, P.z) }; });
   t.ok(r.on && r.id === 'bike' && r.field, `a bike rides in through the service gate onto the field (x ${r.x.toFixed(0)})`);
-  r = await run(() => { tap('KeyE'); tap('Digit2'); const out = {}; for (const [n, [x, z], y] of [['roof', S(20, 5), 33.6], ['upper deck', S(40.6, 0.6), 21.03], ['seats', S(9, -14), null], ['field', plan.fromHome(60, 0), null], ['bleachers', [-440, -3212], null], ['scoreboard', outfield.boardAt(0, -2), 31.72]]) { const v = G.current; v.place(x, 62, z, 0); P.x = x; P.y = 62; P.z = z; sim.advance(0.05); hold(['KeyC'], 7); sim.advance(0.3); const top = sim.world.floor(P.x, P.z, P.y + 0.5).y; out[n] = [P.y, Math.abs(P.y - top) < 0.3 && G.current.grounded && (y === null || Math.abs(P.y - y) < 0.5)]; } tap('KeyE'); return out; });
-  t.ok(Object.values(r).filter((v) => v[1]).length >= 5 && r.field[1] && r.seats[1] && r.bleachers[1], `the jetpack lands (${Object.entries(r).map(([k, v]) => `${k} ${v[0].toFixed(1)}${v[1] ? '' : ' ?'}`).join(', ')})`);
+  r = await run(() => { tap('KeyE'); tap('Digit2'); const out = {}; for (const [n, [x, z], y] of [['roof', S(20, 5), 33.6], ['seats', S(9, -14), null], ['field', plan.fromHome(60, 0), null], ['bleachers', [-440, -3212], null], ['scoreboard', outfield.boardAt(0, -2), 31.72]]) { const v = G.current; v.place(x, 62, z, 0); P.x = x; P.y = 62; P.z = z; sim.advance(0.05); hold(['KeyC'], 7); sim.advance(0.3); const top = sim.world.floor(P.x, P.z, P.y + 0.5).y; out[n] = [P.y, Math.abs(P.y - top) < 0.3 && G.current.grounded && (y === null || Math.abs(P.y - y) < 0.5)]; } tap('KeyE'); return out; });
+  t.ok(Object.values(r).every((v) => v[1]), `the jetpack lands (${Object.entries(r).map(([k, v]) => `${k} ${v[0].toFixed(1)}${v[1] ? '' : ' ?'}`).join(', ')})`);
 
   // From the map one arrives on the field, not inside a wall.
   r = await run(async () => { sim.game.goTo(-462, -3130, {}); for (let i = 0; i < 400 && !(sim.game.settled && Math.hypot(P.x + 462, P.z + 3130) < 70); i++) { sim.advance(1 / 30, 1 / 30); await new Promise((q) => setTimeout(q, 4)); } const s = [P.x, P.z]; hold(['KeyW'], 1); return { field: ground.inField(...s), moved: Math.hypot(P.x - s[0], P.z - s[1]) }; });
   t.ok(r.field && r.moved > 2, 'the map brings the player to the field, free to walk');
 
   // Floodlights by night only, the market in December only.
-  r = await run(() => { const S0 = sim.settings.time, C = sim.stage.conditions.time, day = flood.FLOOD.value; sim.settings.time = 'night'; sim.game.applySettings(); sim.advance(3, 1 / 20); const q = { day, night: flood.FLOOD.value }; sim.settings.time = S0; sim.game.applySettings(); sim.advance(3, 1 / 20); return q; });
+  r = await run(() => { const S0 = sim.settings.time, C = sim.stage.conditions.time, day = flood.FLOOD.value; sim.settings.time = 'night'; sim.game.applySettings(); sim.advance(1.5, 1 / 20); sim.draw(); sim.advance(0.5, 1 / 20); const q = { day, night: flood.FLOOD.value }; sim.settings.time = S0; sim.game.applySettings(); sim.advance(1.5, 1 / 20); sim.draw(); return q; });
   t.ok(r.day === 0 && r.night > 0.95, `floodlights: ${r.day} at noon, ${r.night.toFixed(2)} at night`);
   await go(-590, -3140);
   r = await run(() => { const has = () => !!sim.game.sites.live.get('wrigley:market')?.root, july = has(), was = Object.getOwnPropertyDescriptor(sim.stage, 'conditions'); let c = sim.stage.conditions; Object.defineProperty(sim.stage, 'conditions', { configurable: true, get: () => ({ ...c, time: new Date('2026-12-12T18:00:00Z') }), set: (v) => { c = v; } }); sim.advance(2.5, 1 / 30); const dec = has(); if (was) Object.defineProperty(sim.stage, 'conditions', { ...was, value: c }); sim.advance(2.5, 1 / 30); return { july, dec, after: has() }; });
   t.ok(!r.july && r.dec && !r.after, 'the market stands in December and goes again');
 
   // Leave: nothing stays behind.
-  await go(400, 600);
+  await go(400, 600); await run(() => sim.advance(2, 1 / 30));
   r = await run(() => ({ left: sites().map(([id]) => id), count: sim.world.collision.count }));
   t.ok(!r.left.length && Math.abs(r.count - before) < 1, `everything goes when the player leaves (${r.left.join(', ') || 'nothing left'}, ${r.count} of ${before} solids)`);
   t.end(errs);

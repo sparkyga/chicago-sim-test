@@ -20,7 +20,7 @@ function variant(double: boolean, mode: Mode) {
     was.call(m, s, r);
     if (mode === 'flood') { s.uniforms.uFlood = FLOOD; s.fragmentShader = s.fragmentShader.replace('varying vec4 vCol;', `varying vec4 vCol;\n${FLOOD_GLSL}`).replace('vec4 rm = roomAt(vWP);', 'vec4 rm = vec4(flood(vWP, n), 1.0);'); return; }
     s.vertexShader = s.vertexShader.replace('attribute vec4 pcol;', 'attribute vec4 pcol;\nattribute float sky;\nvarying float vSky;').replace('vCol = pcol;', 'vCol = pcol;\nvSky = sky;');
-    s.fragmentShader = s.fragmentShader.replace('varying vec4 vCol;', 'varying vec4 vCol;\nvarying float vSky;').replace('vec4 rm = roomAt(vWP);', `vec4 rm = vec4(vec3(${LAMP}) * (1.0 - 0.35 * vSky), vSky);`);
+    s.fragmentShader = s.fragmentShader.replace('varying vec4 vCol;', 'varying vec4 vCol;\nvarying float vSky;').replace('vec4 rm = roomAt(vWP);', `vec4 rm = vec4(vec3(${LAMP}) * (1.0 - 0.35 * vSky), vSky);`).replace('gDry = 1.0 - rm.a;', 'gDry = 1.0;'); // no snow and no puddles in there
   };
   m.customProgramCacheKey = () => `wrigley-${mode}${double ? 2 : ''}`;
   return m;
@@ -53,25 +53,23 @@ const HOLES: [number, number, number, number, number][] = [
 ];
 export function daylight(x: number, y: number, z: number) {
   let n = 0.05;
-  for (const [a, b, c, k, r] of HOLES) { const d = ((x - a) ** 2 + (y - b) ** 2 + (z - c) ** 2) / (r * r); if (d < 30) n += k / (1 + d) ** 1.6; }
+  for (const h of HOLES) { const dx = x - h[0], dz = z - h[2], far = h[4] * 5.4; if (dx > far || dx < -far || dz > far || dz < -far) continue; const dy = y - h[1], q = 1 + (dx * dx + dy * dy + dz * dz) / (h[4] * h[4]); n += h[3] / (q * Math.sqrt(q)); }
   return Math.min(1, n);
 }
 
 /** Boxes of lamp light for people and vehicles in the concourse, and shelter from the rain. They end below the seats. */
 export function concourseRooms(): Room[] {
-  const box = (k0: number, k1: number, s0: number, s1: number, y1: number): Room => {
+  const part = (k0: number, k1: number, s0: number, s1: number, y1: number): Room => {
     const c = [at(k0, s0), at(k0, s1), at(k1, s1), at(k1, s0)], ux = (c[3][0] + c[2][0] - c[0][0] - c[1][0]) / 2, uz = (c[3][1] + c[2][1] - c[0][1] - c[1][1]) / 2, l = Math.hypot(ux, uz), x = c.reduce((n, p) => n + p[0], 0) / 4, z = c.reduce((n, p) => n + p[1], 0) / 4, e: P2 = [ux / l, uz / l];
     return { x, z, a: Math.atan2(-e[1], e[0]), hx: Math.max(...c.map((p) => Math.abs((p[0] - x) * e[0] + (p[1] - z) * e[1]))), hz: Math.min(...c.map((p) => Math.abs((p[0] - x) * -e[1] + (p[1] - z) * e[0]))), y0: 4.6, y1, color: 0xffe0b8, level: 0.52, keep: 0.14 };
   };
-  const list = [[0, 6.5], [6.5, 13], [13, 20.5], [20.5, 24.1], [24.1, 27.8], [27.8, 31.4], [31.4, 37], [37, 44.5], [44.5, FRAMES]].map(([a, b]) => box(a, b, S_INNER, S_SHOPS, 7.95));
-  return [...list, ...HALLS.map(([a, b]) => ({ ...box(a, b, S_SHOPS, 25, 11), keep: 0.3 }))];
+  const list = [[0, 6.5], [6.5, 13], [13, 20.5], [20.5, 24.1], [24.1, 27.8], [27.8, 31.4], [31.4, 37], [37, 44.5], [44.5, FRAMES]].map(([a, b]) => part(a, b, S_INNER, S_SHOPS, 7.95));
+  return [...list, ...HALLS.map(([a, b]) => ({ ...part(a, b, S_SHOPS, 25, 11), keep: 0.3 }))];
 }
 
-/** Floodlight for people, vehicles and signs: one flat box for the field and the lowest rows, one for everything above them.
- *  The corners of the lower one reach under the sidewalk, which is why they are two. */
-export const FLOOD_ROOMS: Room[] = [
-  { x: -454, z: -3130, hx: 83, hz: 84, y0: 3.5, y1: 7.94, color: 0xfffbee, level: 0, keep: 1 },
-  { x: -445, z: -3136, hx: 75, hz: 74, y0: 7.94, y1: 46, color: 0xfffbee, level: 0, keep: 1 },
-];
-/** Bring the floodlights in line with the time of day. Call every frame. */
-export function floodlights() { const n = Math.min(1, Math.max(0, (U.uNight.value - 0.12) / 0.4)); if (n !== FLOOD.value) { FLOOD.value = n; for (const r of FLOOD_ROOMS) r.level = 0.86 * n; } }
+/** Floodlight for people, vehicles and signs: the field with the stands on both sides, the stands behind the plate, and the
+ *  walkways of the bleachers. The shader takes three boxes at a time, and these three stay within the walls. */
+const box = (x0: number, x1: number, z0: number, z1: number, y0: number): Room => ({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, y0, y1: 46, color: 0xfffbee, level: 0, keep: 1 });
+export const FLOOD_ROOMS: Room[] = [box(-537, -376.5, -3209, -3072, 3.5), box(-516, -424, -3072, -3046, 3.5), box(-500, -364.5, -3222.5, -3113.5, 12.6)];
+/** Bring the floodlights in line with the time of day. Call every frame. `share` is what reaches the player's surroundings, less in the gallery. */
+export function floodlights(share = 1) { const n = Math.min(1, Math.max(0, (U.uNight.value - 0.12) / 0.4)); FLOOD.value = n; for (const r of FLOOD_ROOMS) r.level = 0.86 * n * share; }
