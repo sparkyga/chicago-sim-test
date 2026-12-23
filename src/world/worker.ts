@@ -7,7 +7,7 @@ import { buildProps } from './build/props';
 import { buildCars, buildTrees } from './build/plants';
 import { buildDecks } from './decks';
 
-/** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings. */
+/** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 front doors. */
 export interface Clearing { ring: Float32Array; what: number }
 export interface NearJob { id: number; type: 'near'; url: string; size: number; clear?: Clearing[] }
 export interface FarJob { id: number; type: 'far'; url: string }
@@ -30,12 +30,16 @@ function clear(a: Record<string, any>, rings: Clearing[], size: number) {
     if (keep.length < x.length) for (const n of names) if (a[n]) a[n] = a[n].constructor.from(keep, (i: number) => a[n][i]);
   }
   // Buildings get the flag of the custom ones, which nothing here draws. Corners are in centimetres from the middle.
-  const B = rings.filter((c) => c.what & 8);
+  const B = rings.filter((c) => c.what & 24), at = (bit: number, x: number, z: number) => B.some((c) => c.what & bit && inRing(c.ring, x / 100 + size / 2, z / 100 + size / 2));
   if (B.length && a.bstyle) for (let b = 0; b < a.bstyle.length; b++) {
     const r = a.pr0[a.bp0[b]], s = a.rv0[r], n = a.rv0[r + 1] - s;
     let x = 0, z = 0;
-    for (let i = s; i < s + n; i++) { x += a.vxy[i * 2]; z += a.vxy[i * 2 + 1]; }
-    if (B.some((c) => inRing(c.ring, x / n / 100 + size / 2, z / n / 100 + size / 2))) a.bflag[b] |= 4;
+    for (let i = s; i < s + n; i++) {
+      x += a.vxy[i * 2]; z += a.vxy[i * 2 + 1];
+      const j = i + 1 < s + n ? i + 1 : s;
+      if (a.vf[i] & 4 && at(16, (a.vxy[i * 2] + a.vxy[j * 2]) / 2, (a.vxy[i * 2 + 1] + a.vxy[j * 2 + 1]) / 2)) a.vf[i] &= ~4;
+    }
+    if (at(8, x / n, z / n)) a.bflag[b] |= 4;
   }
 }
 

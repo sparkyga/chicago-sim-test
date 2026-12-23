@@ -129,7 +129,7 @@ export function rat(k: Kit) {
       c.lineWidth = W * 0.022; c.beginPath(); c.moveTo(-W * 0.18, 0); c.bezierCurveTo(-W * 0.3, -H * 0.12, -W * 0.34, H * 0.16, -W * 0.42, 0); c.stroke(); c.restore();
     };
     draw('#efe8db', 1.05); draw('#8d857a', 1);
-  }, 0, y + 0.025, 0, { lean: Math.PI / 2, px: 260 });
+  }, 0, y + 0.025, 0, { lean: Math.PI / 2, px: 260, cut: true });
   // Coins, two candles, a plastic flower.
   for (let i = 0; i < 11; i++) { const a = i * 2.1, r = 0.36 + 0.1 * ((i * 3) % 4) / 4; D.cyl(Math.cos(a) * r * 1.25, Math.sin(a) * r, y + 0.005, y + 0.012, 0.012, 0.012, 7, i % 3 ? 0xb9bcbd : 0xb87333, G); }
   for (const [x, z, h] of [[-0.62, -0.36, 0.16], [-0.72, -0.2, 0.11]]) { D.cyl(x, z, y, y + h, 0.035, 0.035, 9, 0xb53a3a, G); D.ball(x, y + h + 0.03, z, 0.012, 0.024, 0.012, 6, 0xffc45a, M.LAMP); }

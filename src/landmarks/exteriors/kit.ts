@@ -15,13 +15,13 @@ type V = [number, number, number];
 class Boards {
   private list: { w: number; h: number; draw: Draw; x: number; y: number }[] = [];
   private byKey = new Map<string, number>();
-  private faces: { i: number; c: V; r: V; u: V }[] = [];
+  private faces: { i: number; c: V; r: V; u: V; cut: boolean }[] = [];
 
   /** `c` is the middle, `r` and `u` point to the right and top edge as the reader sees them. */
-  add(w: number, h: number, draw: Draw, c: V, r: V, u: V, key = '') {
+  add(w: number, h: number, draw: Draw, c: V, r: V, u: V, key = '', cut = false) {
     let i = key ? this.byKey.get(key) : undefined;
     if (i === undefined) { i = this.list.push({ w: Math.max(4, Math.round(w)), h: Math.max(4, Math.round(h)), draw, x: 0, y: 0 }) - 1; if (key) this.byKey.set(key, i); }
-    this.faces.push({ i, c, r, u });
+    this.faces.push({ i, c, r, u, cut });
   }
 
   mesh(): THREE.Mesh | null {
@@ -41,21 +41,23 @@ class Boards {
         c.drawImage(e, b.x, b.y - P, 1, b.h + P * 2, b.x - P, b.y - P, P, b.h + P * 2); c.drawImage(e, b.x + b.w - 1, b.y - P, 1, b.h + P * 2, b.x + b.w, b.y - P, P, b.h + P * 2);
       }
     });
-    const n = this.faces.length, pos = new Float32Array(n * 12), nrm = new Float32Array(n * 12), uv = new Float32Array(n * 8), idx: number[] = [];
-    this.faces.forEach(({ i, c, r, u }, f) => {
+    const n = this.faces.length, pos = new Float32Array(n * 12), nrm = new Float32Array(n * 12), uv = new Float32Array(n * 8), cuts = new Float32Array(n * 4), idx: number[] = [];
+    this.faces.forEach(({ i, c, r, u, cut }, f) => {
       const b = this.list[i], N = [r[1] * u[2] - r[2] * u[1], r[2] * u[0] - r[0] * u[2], r[0] * u[1] - r[1] * u[0]], l = Math.hypot(N[0], N[1], N[2]) || 1;
       ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).forEach(([p, q], k) => {
         for (let e = 0; e < 3; e++) { pos[f * 12 + k * 3 + e] = c[e] + r[e] * p + u[e] * q; nrm[f * 12 + k * 3 + e] = N[e] / l; }
         uv[f * 8 + k * 2] = (b.x + ((p + 1) / 2) * b.w) / W; uv[f * 8 + k * 2 + 1] = 1 - (b.y + ((1 - q) / 2) * b.h) / H;
       });
+      if (cut) cuts.fill(1, f * 4, f * 4 + 4);
       idx.push(f * 4, f * 4 + 1, f * 4 + 2, f * 4, f * 4 + 2, f * 4 + 3);
     });
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx);
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('cut', new THREE.BufferAttribute(cuts, 1)); g.setIndex(idx);
     map.colorSpace = THREE.SRGBColorSpace;
     const mat = lambert({
       name: 'board',
-      color: 'if (diffuseColor.a < 0.3) discard;\nglow = diffuseColor.rgb * clamp((0.95 - diffuseColor.a) * 3.0, 0.0, 1.0) * (0.10 + 1.25 * uNight);',
+      vHead: 'attribute float cut;\nvarying float vCut;', vBegin: 'vCut = cut;', fHead: 'varying float vCut;',
+      color: 'if (diffuseColor.a < 0.3 + 0.15 * vCut) discard;\nglow = diffuseColor.rgb * clamp((0.95 - diffuseColor.a) * 3.0, 0.0, 1.0) * (0.10 + 1.25 * uNight) * (1.0 - vCut);',
     }, { map, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     mat.userData.own = true;
     const m = new THREE.Mesh(g, mat);
@@ -82,11 +84,12 @@ export class Place extends Builder {
     this.draw.at(X - this.home[0], Y - this.home[1], Z - this.home[2], this.a + a); this.thin.at(X - this.home[0], Y - this.home[1], Z - this.home[2], this.a + a);
     return this;
   }
-  /** Artwork `w` by `h` metres with its middle at (x, y, z), facing local +x turned by `a`. `lean` tips it back. */
-  board(w: number, h: number, draw: Draw, x: number, y: number, z: number, o: { a?: number; lean?: number; px?: number; key?: string; both?: boolean } = {}) {
-    const { a = 0, lean = 0, px = 72, key } = o, one = (t: number) => {
+  /** Artwork `w` by `h` metres with its middle at (x, y, z), facing local +x turned by `a`. `lean` tips it back, `cut` is
+   *  for shapes on an empty ground, which must not glow at their edges. */
+  board(w: number, h: number, draw: Draw, x: number, y: number, z: number, o: { a?: number; lean?: number; px?: number; key?: string; both?: boolean; cut?: boolean } = {}) {
+    const { a = 0, lean = 0, px = 72, key, cut } = o, one = (t: number) => {
       const s = Math.sin(this.a + t), c = Math.cos(this.a + t), [X, Y, Z] = this.world(x, y, z), k = Math.cos(lean), e = Math.sin(lean);
-      this.boards.add(w * px, h * px, draw, [X - this.home[0], Y - this.home[1], Z - this.home[2]], [-s * w / 2, 0, -c * w / 2], [-c * e * h / 2, k * h / 2, s * e * h / 2], key);
+      this.boards.add(w * px, h * px, draw, [X - this.home[0], Y - this.home[1], Z - this.home[2]], [-s * w / 2, 0, -c * w / 2], [-c * e * h / 2, k * h / 2, s * e * h / 2], key, cut);
     };
     one(a);
     if (o.both) one(a + Math.PI);
@@ -133,6 +136,9 @@ export function group(g: Game, id: string, x: number, z: number, r: number | 'ch
 
 /** Keep mapped trees, furniture or cars (or a whole building) away from a round spot. */
 export function clear(g: Game, x: number, z: number, r: number, o: Parameters<Game['world']['clearing']>[1] = {}) { g.world.clearing(Array.from({ length: 12 }, (_, i) => [x + Math.cos(i * 0.5236) * r, z + Math.sin(i * 0.5236) * r]), { cars: false, ...o }); }
+
+/** The same for the strip in front of a wall, `deep` metres out from it, mapped front doors included. */
+export function clearWall(g: Game, ax: number, az: number, bx: number, bz: number, deep = 7, o: Parameters<Game['world']['clearing']>[1] = {}) { const l = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / l, nz = (bx - ax) / l, q = (x: number, z: number, d: number): [number, number] => [x + nx * d, z + nz * d]; g.world.clearing([q(ax, az, -1), q(bx, bz, -1), q(bx, bz, deep), q(ax, az, deep)], { cars: false, doors: true, ...o }); }
 
 // ------------------------------------------------------------- painting ----
 export const SERIF = "Georgia, 'Times New Roman', serif", SANS = "Overpass, Arial, sans-serif", DISP = DISPLAY;
@@ -254,7 +260,7 @@ export function railing(p: Place, pts: [number, number][], h = 1.2, color = 0x24
       if (k === m - 1 && !closed) D.beam([b[0], b[1] - 0.1, b[2]], [b[0], b[1] + h + 0.12, b[2]], 0.07, color);
       for (const e of [0.12, h]) D.beam([a[0], a[1] + e, a[2]], [b[0], b[1] + e, b[2]], 0.045, color);
       p.fence(a[0], a[2], b[0], b[2], Math.min(a[1], b[1]) - 0.3, Math.max(a[1], b[1]) + h);
-      p.board(l / m, h - 0.1, (c, W, H) => { c.clearRect(0, 0, W, H); c.fillStyle = css; const q = Math.round(l / m / 0.14); for (let j = 1; j < q; j++) c.fillRect((W * j) / q - 1.2, 0, 2.4, H); }, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + h / 2 + 0.05, (a[2] + b[2]) / 2, { a: t, both: true, key: `rail:${(l / m).toFixed(1)}:${h}:${css}` });
+      p.board(l / m, h - 0.1, (c, W, H) => { c.clearRect(0, 0, W, H); c.fillStyle = css; const q = Math.round(l / m / 0.14); for (let j = 1; j < q; j++) c.fillRect((W * j) / q - 1.2, 0, 2.4, H); }, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + h / 2 + 0.05, (a[2] + b[2]) / 2, { a: t, both: true, cut: true, key: `rail:${(l / m).toFixed(1)}:${h}:${css}` });
     }
   }
 }

@@ -160,7 +160,7 @@ export function totem(k: Kit) {
       c.clearRect(0, 0, W, H); if (s < 0) { c.translate(W, 0); c.scale(-1, 1); }
       const f = ['#222426', '#f0eadc', '#b23a2b']; for (let i = 0; i < 9; i++) { c.fillStyle = f[i % 3]; c.beginPath(); const x = W * (0.12 + i * 0.1); c.moveTo(x, H * 0.12); c.lineTo(x + W * 0.09, H * 0.12); c.lineTo(x + W * 0.09, H * (0.98 - 0.055 * i)); c.lineTo(x + W * 0.045, H * (1 - 0.055 * i)); c.lineTo(x, H * (0.98 - 0.055 * i)); c.fill(); }
       box(c, 0, 0, W, H * 0.3, '#3b7d6c'); for (let i = 0; i < 4; i++) { c.fillStyle = i % 2 ? '#f0eadc' : '#222426'; c.beginPath(); c.ellipse(W * (0.16 + i * 0.22), H * 0.15, W * 0.075, H * 0.09, 0, 0, 7); c.fill(); }
-    }, 0.02, 8.55, s * 2.1, { key: `wing${s}` }).board(3.3, 1.9, (c, W, H) => { box(c, 0, 0, W, H * 0.3, '#3b7d6c'); for (let i = 0; i < 9; i++) box(c, W * (0.02 + i * 0.1), H * 0.3, W * 0.09, H * (0.3 + 0.045 * i), i % 2 ? '#222426' : '#a9643a'); }, -0.02, 8.55, s * 2.1, { a: Math.PI });
+    }, 0.02, 8.55, s * 2.1, { key: `wing${s}`, cut: true }).board(3.3, 1.9, (c, W, H) => { box(c, 0, 0, W, H * 0.3, '#3b7d6c'); for (let i = 0; i < 9; i++) box(c, W * (0.02 + i * 0.1), H * 0.3, W * 0.09, H * (0.3 + 0.045 * i), i % 2 ? '#222426' : '#a9643a'); }, -0.02, 8.55, s * 2.1, { a: Math.PI });
   }
 }
 
