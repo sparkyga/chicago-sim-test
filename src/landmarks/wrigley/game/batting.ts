@@ -259,7 +259,7 @@ export class Batting {
     this.count(this.due === -3 ? 'miss' : 'take');
   }
   /** A word about a swing stands in the middle of the screen, over the plate, and stays there while the camera goes after the ball. */
-  private tellSwing(seconds: number) { this.words.say(0, verdict(this.late), NaN, this.first ? 0.42 : !this.g.hud.touch ? 0.45 : innerWidth < innerHeight ? 0.38 : 0.43, 0, seconds); }
+  private tellSwing(seconds: number, more = '') { this.words.say(0, verdict(this.late) + more, NaN, this.first ? 0.42 : !this.g.hud.touch ? 0.45 : innerWidth < innerHeight ? 0.38 : 0.43, 0, seconds); }
 
   /** Bat on ball. */
   private meet(p: Pitch) {
@@ -330,7 +330,8 @@ export class Batting {
       if (rest || (this.touched && (since > 0.45 || P.street)) || this.t > 8) this.homer();
       return;
     }
-    if (P.ruling === 'foul') { this.words.say(1, 'Foul', b.x, b.y + 1.2, b.z, 1); this.end = this.t < 1 ? 0.95 : 0.6; return; }
+    // While the word about the swing is still there, a foul goes into the same line.
+    if (P.ruling === 'foul') { if (this.t < 0.7) this.tellSwing(0.95, ', foul'); else { this.words.clear(0); this.words.say(1, 'Foul', b.x, b.y + 1.2, b.z, 1); } this.end = this.t < 1 ? 0.95 : 0.6; return; }
     const caught = this.held && !this.touched;
     // A ball on the ground is worth watching until it is through the infield, or not.
     if (!this.held && !rest && !(this.touched && since > 0.35 && (this.feet > 0 || (this.now > 165 && this.t > 1.3) || (f.stop < 165 && this.t > 1.7))) && this.t < 8) return;
