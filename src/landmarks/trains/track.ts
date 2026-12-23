@@ -5,12 +5,13 @@ import { C } from '../../world/classes';
 import { inRing } from '../../world/collision';
 import type { Chunk } from '../../world/world';
 import type { Line } from './line';
+import type { Station } from './station';
 
 /** Street lamps and signals that would stick up through the track. */
-const LAMPS: [number, number][] = [[-2463.6, 978.9], [-2127.5, 1269.5], [-2065.2, -3603.4], [-2062.9, -3501.4], [-2057.5, -3400.6], [-2048.3, -2792], [-1995.8, 1380.6], [-759.9, -2657.1], [-368.1, -3763.1], [-357.1, -2630.7], [-304.4, -3725.4], [-286.9, -2622.1], [-284.9, -2099.9], [-274.1, -2015.5], [-265, -1712.7], [-260.7, -1499.9], [-259.7, -1208.8], [-235.4, -187.4], [-220.7, 0.7], [-209.2, 686.9], [34.2, 929.7], [941.7, 1067.5], [1023, 1083], [1062.6, 1369.6], [1067.2, 1476.7], [-2350.3, 1066.3], [-2048.3, -3125.5], [-1772.1, -2634.1], [-557.7, -3838.9], [-557.3, -3816.9], [-261.6, -1412], [-244.3, -927.1], [-240.7, -606.8], [-240.3, -589.3], [-227.7, 201.9], [134.4, 944.8], [149.7, 944.4], [211.4, 999], [211.7, 1016], [1069.4, 1789.3], [1070, 1807.3], [-293.1, -2625.8], [-280.5, -2608.5]];
+const LAMPS: [number, number][] = [[-1785.4, -2627.2], [-2463.6, 978.9], [-2127.5, 1269.5], [-2065.2, -3603.4], [-2062.9, -3501.4], [-2057.5, -3400.6], [-2048.3, -2792], [-1995.8, 1380.6], [-759.9, -2657.1], [-368.1, -3763.1], [-357.1, -2630.7], [-304.4, -3725.4], [-286.9, -2622.1], [-284.9, -2099.9], [-274.1, -2015.5], [-265, -1712.7], [-260.7, -1499.9], [-259.7, -1208.8], [-235.4, -187.4], [-220.7, 0.7], [-209.2, 686.9], [34.2, 929.7], [941.7, 1067.5], [1023, 1083], [1062.6, 1369.6], [1067.2, 1476.7], [-2350.3, 1066.3], [-2048.3, -3125.5], [-1772.1, -2634.1], [-557.7, -3838.9], [-557.3, -3816.9], [-261.6, -1412], [-244.3, -927.1], [-240.7, -606.8], [-240.3, -589.3], [-227.7, 201.9], [134.4, 944.8], [149.7, 944.4], [211.4, 999], [211.7, 1016], [1069.4, 1789.3], [1070, 1807.3], [-293.1, -2625.8], [-280.5, -2608.5]];
 
 /** Buildings under or beside the track whose measured height includes the track: a point inside, and the height they may have. */
-const LOWER: [number, number, number][] = [[-301.7, -2570.1, 12.7], [-262.3, -2462.6, 12.1], [881.2, 1069, 9.0], [-217.6, 261.6, 8.8], [-289.8, -2198.1, 10.7], [-243.7, -762.5, 9.7], [-245.3, -582.8, 9.0], [-290.1, -2547.4, 12.7], [-275, -2488.5, 12.5], [-353.7, -3764, 8.1], [-217.3, 273.7, 8.3], [-217, 285.8, 7.6], [-230.5, 164.6, 9.0], [-2322.6, 1106.5, 9.6]];
+const LOWER: [number, number, number][] = [[-301.7, -2570.1, 12.7], [-262.3, -2462.6, 12.1], [881.2, 1069, 9.0], [-217.6, 261.6, 8.8], [-289.8, -2198.1, 10.7], [-243.7, -762.5, 9.7], [-245.3, -582.8, 9.0], [-290.1, -2547.4, 12.7], [-275, -2488.5, 12.5], [-353.7, -3764, 8.1], [-217.3, 273.7, 8.3], [-217, 285.8, 7.6], [-230.5, 164.6, 9.0], [-2322.6, 1106.5, 9.6], [-1090.6, -2640.8, 11.6], [-2315.3, 1095.8, 12.2]];
 
 /** Left out: houses taken down for the bypass north of Belmont, and every mapped station roof and station house, which are drawn by hand. */
 const GONE: [number, number][] = [
@@ -33,7 +34,7 @@ const PORCHES: [number, number][] = [
 const STAIRS: [number, number, number, number][] = [[-511, -2667, -495.5, -2660.3]];
 
 /** Clear the way for trains: lamps, trees and buildings that the map puts inside the track. */
-export function makeWay(g: Game, lines: Line[]) {
+export function makeWay(g: Game, lines: Line[], stations: Station[]) {
   const W = g.world, mat = groundMaterial();
   for (const [x, z] of LAMPS) W.clearing([[x - 0.6, z - 0.6], [x + 0.6, z - 0.6], [x + 0.6, z + 0.6], [x - 0.6, z + 0.6]], { trees: false, cars: false });
   for (const [a, b, c, d] of STAIRS) W.clearing([[a, b], [c, b], [c, d], [a, d]], { trees: false, furniture: false, cars: false, decks: true });
@@ -42,7 +43,7 @@ export function makeWay(g: Game, lines: Line[]) {
   for (const [x, z] of PORCHES) W.noPorch(x, z);
   for (const l of lines) if (l.moved.length) W.regrade(l.moved, 99);
   const track = tracks(lines);
-  W.onChunk.push((c, on) => { if (on) { prune(g, c, track); patch(g, c, mat); } });
+  W.onChunk.push((c, on) => { if (on) { prune(g, c, track, stations); patch(g, c, mat); } });
 }
 
 type Near = (x: number, z: number) => { d: number; y: number };
@@ -63,15 +64,28 @@ function tracks(lines: Line[]): Near {
   };
 }
 
-/** Trees beside the L are cut back so that crowns stay clear of the trains. Those right under it go. */
-function prune(g: Game, c: Chunk, near: Near) {
+/** How much wider than its radius a crown gets at most. */
+const WIDE = 1.28;
+/** Metres from a tree to the closest platform its crown could hang over, or a lot. */
+function platform(stations: Station[], x: number, z: number, low: number, high: number) {
+  let d = 1e9;
+  for (const st of stations) if (Math.abs(x - st.plan.x) < 110 && Math.abs(z - st.plan.z) < 110) for (const p of st.plan.plats) {
+    const [u, v] = st.local(x, z), X = Math.max(p.from, Math.min(p.to, u)), [a, b] = st.span(p, X), y = st.height(p, X, (a + b) / 2);
+    if (high > y - 0.5 && low < y + 3.6) d = Math.min(d, Math.hypot(u - X, Math.max(0, a - v, v - b)));
+  }
+  return d;
+}
+
+/** Trees beside the L are cut back so that crowns stay clear of trains and platforms. Those right under it go. */
+function prune(g: Game, c: Chunk, near: Near, stations: Station[]) {
   const m = c.lod.find((l) => l[3] === 'crown')?.[0] as THREE.InstancedMesh | undefined;
   if (!m) return;
   const M = m.instanceMatrix.array, dead: [number, number][] = [];
   for (let o = 0; o < M.length; o += 16) {
     const x = c.x0 + M[o + 12], z = c.z0 + M[o + 14], r = Math.hypot(M[o], M[o + 2]), { d, y } = near(x, z);
-    if (d > r + 1.9 || M[o + 13] + M[o + 5] < y - 1.4 || M[o + 13] + M[o + 5] * 0.24 > y + 3.8) continue;
-    const room = d - 1.9;
+    const low = M[o + 13] + M[o + 5] * 0.24, high = M[o + 13] + M[o + 5] * 1.06;
+    const room = Math.min(high < y - 1.4 || low > y + 3.8 ? 1e9 : d - 1.55, platform(stations, x, z, low, high) - 0.1) / WIDE;
+    if (room > r) continue;
     if (room < 1.2) { for (const k of [0, 2, 5, 8, 10]) M[o + k] = 0; dead.push([x, z]); } else for (const k of [0, 2, 8, 10]) M[o + k] *= room / r;
   }
   if (!dead.length) return;

@@ -88,10 +88,12 @@ function frames(g: Game, lines: Line[]): Built {
 /** Correct the grade of the Red Line, lay tracks clear of the ground, add the tunnel mouths, and stop drawing cars once they are inside. */
 export function mouths(g: Game, lines: Line[]) {
   const p: Vec = { x: 0, y: 0, z: 0 }, path = (l: Line, a: number, b: number, up: (p: Vec) => boolean) => { const out: number[][] = []; for (let s = Math.min(a, b); s <= Math.max(a, b); s++) { l.at(s, p); out.push([p.x, p.z, p.y, up(p) ? 1 : 0]); } return out; }, red = (l: Line, z: number) => l.nearest(-213, z).s;
+  /** The same to both sides of the track, where the car bodies hang over: the banks stay clear of them. */
+  const banks = (l: Line, a: number, b: number) => { for (const o of [-1.6, 1.6]) { const out: number[][] = []; for (let s = a; s <= b; s += 2) { l.at(s + 0.5, p); const x = p.x, z = p.z; l.at(s, p); const k = o / (Math.hypot(x - p.x, z - p.z) || 1); out.push([p.x - (z - p.z) * k, p.z + (x - p.x) * k, p.y, 0]); } g.world.regrade(out, 30); } };
   for (const m of MOUTHS) {
     const f = frame(lines, m), A = lines[m.into], Z = lines[m.out];
     A.till = f.into + 9; Z.from = f.out - 9;
-    if (m.id === 'red') { g.world.regrade(path(A, red(A, 272), f.into, (q) => q.z < BANK), 10.4); g.world.regrade(path(Z, red(Z, 272), f.out, (q) => q.z < BANK), 10.4); } else { g.world.regrade(path(A, f.into - 322, f.into, () => false), 30); g.world.regrade(path(Z, f.out, f.out + 322, () => false), 30); }
+    if (m.id === 'red') { g.world.regrade(path(A, red(A, 272), f.into, (q) => q.z < BANK), 10.4); g.world.regrade(path(Z, red(Z, 272), f.out, (q) => q.z < BANK), 10.4); } else { g.world.regrade(path(A, f.into - 322, f.into, () => false), 30); g.world.regrade(path(Z, f.out, f.out + 322, () => false), 30); banks(A, f.into - 322, f.into); banks(Z, f.out, f.out + 322); }
     g.sites.add({ id: `mouth:${m.id}`, x: f.x, z: f.z, r: 330, build: () => mouth(g, lines, m) });
   }
   g.sites.add({ id: 'ramp', x: -207, z: 340, r: 330, build: () => ramp(g, lines) });

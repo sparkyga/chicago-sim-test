@@ -14,7 +14,7 @@ import { makeWay } from './trains/track';
 /** The L: trains, stations and riding. */
 export function trains(g: Game) {
   const lines = g.atlas.trains.map((r, i) => new Line(r, i)), stations = PLANS.map((p) => new Station(p, lines, (x, z) => g.world.surface(x, z).y)), byId = new Map(stations.map((s) => [s.plan.id, s]));
-  makeWay(g, lines);
+  makeWay(g, lines, stations);
   mouths(g, lines);
   for (const l of lines) l.schedule(stations.filter((s) => s.tracks.has(l.index)).map((s) => ({ id: s.plan.id, name: s.plan.name, s: s.stopOf(l.index) })).sort((a, b) => a.s - b.s), [21, 21, 24, 24, 22, 22][l.index]);
   // The Brown Line to Kimball crosses both Red tracks north of Belmont on the level. These offsets keep trains from meeting there and spread their arrivals.
