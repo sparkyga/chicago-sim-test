@@ -1,7 +1,7 @@
 import { M } from '../../game/art';
 import { WAY_LEFT, WAY_RIGHT } from './bowl';
 import { HALLS, HALL_S, concourseY } from './ground';
-import { Kit, PAINT, Signs, UP, readK, shade } from './kit';
+import { Kit, PAINT, Signs, TUCK, UP, readK, shade } from './kit';
 import { AISLES, FRAMES, RAMPS, S_COL, S_INNER, S_SHOPS, TUNNELS, WALKS, at, lift, out, tier, type P2 } from './plan';
 import { K_LEFT, bayWidth, kRight, rowS, wellHalf, wellRows } from './seats';
 import { GATE_TOP, minus } from './ring';
@@ -45,7 +45,7 @@ export function concourse(signs: Signs): Kit {
   for (const [s, d, w, c] of [[2.5, 0.42, 0.26, beam], [S_COL, 0.42, 0.26, beam], [-1.6, 0.5, 0.09, 0xa93a30], [4.6, 0.55, 0.16, cream], [5.1, 0.5, 0.09, 0x6c7a80]] as const) for (let k = 0; k < FRAMES; k++) K.bar(K.p(k, s, soffit(k, s) - d), K.p(k + 1, s, soffit(k + 1, s) - d), w, c);
   for (let b = 0; b < FRAMES; b++) for (const s of [-0.6, 6.8]) lamp(K, b + 0.5, s, soffit(b + 0.5, s) - 0.55);
   // Both ends: a frame round the way out into the corner yards.
-  for (const [k, w] of [[K_LEFT + 0.01, WAY_LEFT], [0, WAY_RIGHT]] as const) { const at = (s: number) => (k ? k : kEnd(s)); for (const s of [w.s0, w.s1]) K.bar(K.p(at(s), s, concourseY(at(s), s) - 0.1), K.p(at(s), s, w.head), 0.3, beam); K.bar(K.p(at(w.s0), w.s0, w.head - 0.1), K.p(at(w.s1), w.s1, w.head - 0.1), 0.3, beam); }
+  for (const [k, w] of [[K_LEFT + 0.01, WAY_LEFT], [0, WAY_RIGHT]] as const) { const at = (s: number) => (k ? k : kEnd(s)); for (const s of [w.s0, w.s1]) { const f = K.p(at(s), s, 0); K.bar(K.p(at(s), s, concourseY(at(s), s) - 0.1), K.p(at(s), s, w.head), 0.3, beam); K.post(f[0], f[2], 0.15, 4.5, w.head); } K.bar(K.p(at(w.s0), w.s0, w.head - 0.1), K.p(at(w.s1), w.s1, w.head - 0.1), 0.3, beam); }
   return K;
 }
 
@@ -66,7 +66,9 @@ function lamp(K: Kit, k: number, s: number, y: number) {
 /** Stair from the concourse up to the walkway in the seats. */
 function tunnel(K: Kit, k: number, signs: Signs) {
   const w = wellHalf(k), W = WALKS.lower, top = W.y + lift(k), low = concourseY(k, 0), run = (top - low) / STAIR, s1 = rowS(tier('B'), wellRows(k)), e = (s: number) => w / bayWidth(k, s), wall = shade(PAINT.cream, 0.86);
-  K.flight(K.p(k, W.s1 + run, low), K.p(k, W.s1, top), w * 2, shade(PAINT.concrete, 0.9), M.CONCRETE);
+  K.flight(K.p(k, W.s1 + run, low), K.p(k, W.s1 - TUCK, top - 0.006), w * 2, shade(PAINT.concrete, 0.9), M.CONCRETE);
+  // Where the seats sweep up, the stair starts far out in the hall and passes the wall well above the floor: its sides are closed down to the floor.
+  if (W.s1 + run > S_INNER + 0.5) for (const o of [-1, 1]) { const f = W.s1 + run, i = S_INNER - 0.2, q = (s: number) => k + (o * (w - 0.01)) / bayWidth(k, s), c = [K.p(q(f), f, low - 0.1), K.p(q(i), i, low - 0.1), K.p(q(i), i, top - (i - W.s1) * STAIR - 0.06), K.p(q(f), f, low - 0.06)]; if (o < 0) c.reverse(); K.draw.quad(c[0], c[1], c[2], c[3], shade(PAINT.concrete, 0.82), M.CONCRETE); }
   // Cheeks between the wall and the opening, and rails on both sides.
   for (const o of [-1, 1]) { const q = k + o * e(-5.5); if (s1 < S_INNER) K.end(q, s1, S_INNER, low - 0.1, soffit, wall, M.CONCRETE, o < 0); else { const t = 0.16 / bayWidth(k, s1), i = k + o * e(s1), a = Math.min(i, q + o * t), b = Math.max(i, q + o * t); // the end closes the gap to the side of the stair, which bends away here
       K.end(q + o * t, S_INNER, s1, low - 0.1, soffit, wall, M.CONCRETE, o > 0).face(a, b, s1, low - 0.1, soffit, wall, M.CONCRETE, true); } K.handrail(Array.from({ length: 3 }, (_, i) => { const s = W.s1 + 0.2 + ((run - 0.4) * i) / 2; return K.p(k + (o * (w - 0.08)) / bayWidth(k, s), s, top - (s - W.s1) * STAIR); }), 0.95); }
@@ -95,7 +97,7 @@ function shops(K: Kit, signs: Signs, cream: number, green: number) {
       wall(b, k(m - h), null, null); wall(k(m + h), b + 1, null, null); wall(k(m - h), k(m + h), 3, null);
       solid(0, m - h); solid(m + h, w); K.mass(k(m - h), k(m + h), S, S + 0.3, y + 3, top);
       // Short passage to the foot of the ramp.
-      K.sheet(k(m - h), k(m + h), S + 0.4, 18.6, y, shade(PAINT.floor, 0.86), M.CONCRETE).sheet(k(m - h), k(m + h), S, 18.6, y + 3, shade(PAINT.cream, 0.6), M.CONCRETE, true);
+      K.sheet(k(m - h), k(m + h), S + 0.37, 18.6, y, shade(PAINT.floor, 0.86), M.CONCRETE).sheet(k(m - h), k(m + h), S, 18.6, y + 3, shade(PAINT.cream, 0.6), M.CONCRETE, true);
       for (const [u, r] of [[m - h, true], [m + h, false]] as const) { K.end(k(u), S, 18.6, y - 0.1, y + 3, cream, M.BRICK, r); K.mass(k(u) - (r ? 0.03 : 0), k(u) + (r ? 0 : 0.03), S, 18.6, 4.5, y + 3); }
       const r = signs.text(['UPPER DECK', 'SECTIONS 301 TO 426'], 4.6, '#f4efe0', '#234a39', 120, { edge: '#e8dfc7' }), q = K.p(b + 0.5, S - 0.06, y + 3.62);
       signs.put(r, q, readK(b + 0.5), UP, 3.9, 0.85, true);
@@ -134,8 +136,8 @@ function shops(K: Kit, signs: Signs, cream: number, green: number) {
 
 /** Hall behind a gate: it drops from the sidewalk to the concourse. */
 function hall(K: Kit, a: number, b: number, signs: Signs) {
-  const s0 = S_SHOPS, s1 = 29.9, floor = shade(PAINT.floor, 0.95), cream = shade(PAINT.cream, 0.92), green = shade(PAINT.steel, 1.25), Y = (k: number, s: number) => concourseY(k, s) + 0.006;
-  for (const [p, q] of [[S_SHOPS + 0.4, HALL_S[0]], [HALL_S[0], 19], [19, HALL_S[1]], [HALL_S[1], s1]]) K.sheet(a, b, p, q, Y, floor, M.CONCRETE);
+  const s0 = S_SHOPS, s1 = 29.42, floor = shade(PAINT.floor, 0.95), cream = shade(PAINT.cream, 0.92), green = shade(PAINT.steel, 1.25), Y = (k: number, s: number) => concourseY(k, s) + 0.006;
+  for (const [p, q] of [[S_SHOPS + 0.37, HALL_S[0]], [HALL_S[0], 19], [19, HALL_S[1]], [HALL_S[1], s1]]) K.sheet(a, b, p, q, Y, floor, M.CONCRETE); // over the edge of the floor in the concourse, which is cut at other places, and under that of the sidewalk
   K.sheet(a, b, s0, 29.31, HALL_Y, shade(PAINT.cream, 0.7), M.BOARDS, true).face(a, b, 29.3, GATE_TOP, HALL_Y, cream, M.CONCRETE, true).face(a, b, s0, HALL_Y, (k) => soffit(k, s0), cream, M.BRICK);
   for (const [k, right] of [[a, true], [b, false]] as const) for (const [p, q] of [[s0, HALL_S[0]], [HALL_S[0], HALL_S[1]], [HALL_S[1], 29.31]]) { K.end(k, p, q, (kk, s) => Y(kk, s) - 0.1, (kk, s) => Y(kk, s) + 1.25, green, M.TILE, right).end(k, p, q, (kk, s) => Y(kk, s) + 1.25, HALL_Y, cream, M.BRICK, right); }
   for (const [k, o] of [[a, -0.03], [b, 0.03]]) K.mass(Math.min(k, k + o), Math.max(k, k + o), s0, 29.31, 4.5, 12);

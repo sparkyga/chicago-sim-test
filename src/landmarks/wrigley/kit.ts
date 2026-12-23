@@ -13,6 +13,9 @@ export const PAINT = {
 /** Darker (below 1) or lighter version of a colour, for shade that never moves, such as under a deck. */
 export const shade = (h: number, f: number) => [16, 8, 0].reduce((o, s) => o | (Math.min(255, Math.round(((h >> s) & 255) * f)) << s), 0);
 
+/** Metres by which the top of a stair runs on under the floor it leads to. Where the stands bend the two are not parallel, and one side would gape. */
+export const TUCK = 0.06;
+
 /** A height at frame k and offset s, or one height for all. */
 export type Y = number | ((k: number, s: number) => number);
 const yOf = (y: Y, k: number, s: number) => (typeof y === 'number' ? y : y(k, s));
@@ -148,7 +151,7 @@ export class Kit extends Builder {
   freeFlight(a: number[], b: number[], width: number, color: number, code: number, string: number, below: number) {
     const l = Math.hypot(b[0] - a[0], b[2] - a[2]), nx = -(b[2] - a[2]) / l, nz = (b[0] - a[0]) / l, p = (e: number[], o: number, y: number) => [e[0] + nx * o, e[1] + y, e[2] + nz * o], D = this.draw, w = width / 2, W = w + 0.05, lo = -0.32, hi = 0.2;
     D.quad(p(b, -W, lo), p(b, W, lo), p(a, W, lo), p(a, -W, lo), below, code); D.quad(p(b, W, lo), p(b, -W, lo), p(b, -W, 0), p(b, W, 0), below, code);
-    for (const s of [1, -1]) { const q = (o: number, y0: number, y1: number, flip: boolean) => { const c = [p(a, o, y0), p(b, o, y0), p(b, o, y1), p(a, o, y1)]; if (flip) c.reverse(); D.quad(c[0], c[1], c[2], c[3], string); }; q(s * W, lo, hi, s < 0); q(s * w, -0.1, hi, s > 0); const t = [p(a, s * w, hi), p(a, s * W, hi), p(b, s * W, hi), p(b, s * w, hi)]; if (s < 0) t.reverse(); D.quad(t[0], t[1], t[2], t[3], string); }
+    for (const s of [1, -1]) { const q = (o: number, y0: number, y1: number, flip: boolean) => { const c = [p(a, o, y0), p(b, o, y0), p(b, o, y1), p(a, o, y1)]; if (flip) c.reverse(); D.quad(c[0], c[1], c[2], c[3], string); }; q(s * W, lo, hi, s < 0); q(s * w, -0.1, hi, s > 0); const t = [p(a, s * w, hi), p(a, s * W, hi), p(b, s * W, hi), p(b, s * w, hi)]; if (s < 0) t.reverse(); D.quad(t[0], t[1], t[2], t[3], string); for (const [e, f] of [[a, 1], [b, -1]] as const) { const c = [p(e, s * w, lo), p(e, s * W, lo), p(e, s * W, hi), p(e, s * w, hi)]; if (s * f < 0) c.reverse(); D.quad(c[0], c[1], c[2], c[3], string); } }
     return this.flight(a, b, width, color, code);
   }
 }
