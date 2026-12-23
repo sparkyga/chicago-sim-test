@@ -258,7 +258,7 @@ export function lilyGate(k: Kit) {
     for (let i = 0; i < 9; i++) { const o = ((i * 5) % 4) * 0.05; D.box(0.02 * (i % 3) - 0.02, 0.12 + i * 0.27, s * (2.05 + o / 2), 1.5 - o, 0.25, 1.25 - o, i % 3 === 1 ? 0xa89b83 : i % 3 ? 0xc3b8a1 : st, M.ROCK, i === 8 ? '' : 'b'); }
     p.block([[-0.75, s * 2.05 - 0.62], [0.75, s * 2.05 - 0.62], [0.75, s * 2.05 + 0.62], [-0.75, s * 2.05 + 0.62]], -0.3, 2.5);
     for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) { const z = s * (2.95 + j * 1.35), h = p.under(0, z); D.box(((i + j) % 2) * 0.05, h + 0.05 + i * 0.27, z + s * (i % 2) * 0.2, 0.62, 0.26, 1.42, (i * 3 + j) % 3 ? st : 0xa89b83, M.ROCK, i === 3 ? '' : 'b'); }
-    p.block([[-0.32, s * 2.6], [0.36, s * 2.6], [0.36, s * 9.25], [-0.32, s * 9.25]], -0.5, 1);
+    for (let j = 0; j < 5; j++) { const z = s * (2.95 + j * 1.35), h = p.under(0, z); p.block([[-0.32, z - s * 0.8], [0.36, z - s * 0.8], [0.36, z + s * 0.93], [-0.32, z + s * 0.93]], h - 0.5, h + 1.02); }
     for (const x of [-0.55, 0.55]) D.box(x, 2.62, s * 1.95, 0.16, 0.5, 0.16, wood, M.BOARDS);
     // One leaf of the gate, standing open.
     p.frame(-0.1, 0, s * 1.38, s * 1.35); for (let i = 0; i < 7; i++) D.box(0, 0.25 + i * 0.27, s * -0.62, 0.05, 0.12, 1.2, wood, M.BOARDS); for (const z of [0.06, 1.18]) D.box(0, 1.05, s * -z, 0.08, 1.9, 0.09, dark, M.BOARDS); p.bump(-0.05, 0.05, s > 0 ? -1.22 : 0, s > 0 ? 0 : 1.22, 0, 2.1); p.frame();

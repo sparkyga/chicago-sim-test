@@ -49,6 +49,7 @@ export function grant(k: Kit) {
     const l = Math.hypot(bx - ax, bz - az), nx = (-(bz - az) / l) * 0.45, nz = ((bx - ax) / l) * 0.45;
     D.quad([bx - nx, top - 0.02, bz - nz], [ax - nx, top - 0.02, az - nz], [ax - nx, h, az - nz], [bx - nx, h, bz - nz], wall, M.ROCK);
     D.quad([ax, h, az], [ax - nx, h, az - nz], [bx - nx, h, bz - nz], [bx, h, bz], 0xc9c0ae, M.CONCRETE, true);
+    for (const [u, w] of [[ax, az], [bx, bz]]) D.quad([u, top - 0.02, w], [u - nx, top - 0.02, w - nz], [u - nx, h, w - nz], [u, h, w], wall, M.ROCK, true); // ends
     p.block([[ax, az], [bx, bz], [bx - nx, bz - nz], [ax - nx, az - nz]], -1.6, h);
   });
   // The arch block: 9.4 m wide, 6 m deep, with buttresses.
