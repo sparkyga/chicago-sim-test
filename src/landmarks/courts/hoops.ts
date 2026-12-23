@@ -380,15 +380,15 @@ export class Hoops {
   private signs(dt: number) {
     const y = this.yard!, b = this.ball, C = this.g.stage.camera.position, m = this.mark, n = this.tally, S = this.sight, first = this.seen, w = this.good(), T = (2 * TOP) / (1 + w), load = this.state === 'load';
     m.t += dt; n.t += dt;
-    // In first person it stays where the ball goes up to, a little nearer than the hands. From behind it goes along, on the side away from the hoop.
-    const [ha, hb, hc] = S.hold.top, near = S.at([ha, hb, hc * 0.66]), [x, yy, z] = first ? S.world([near[0] + PULL, near[1], near[2]]) : load ? [b.x, b.y, b.z] : [m.x, m.y, m.z], size = first ? 0.126 * S.hold.arc : -max(0.19, hypot(x - C.x, yy - C.y, z - C.z) * 0.072);
+    // In first person it stays where the ball goes up to, nearer than the arms that pass it. From behind it goes along, on the side away from the hoop.
+    const [ha, hb, hc] = S.hold.top, near = S.at([ha, hb, hc * 0.44]), [x, yy, z] = first ? S.world([near[0] + PULL, near[1], near[2]]) : load ? [b.x, b.y, b.z] : [m.x, m.y, m.z], size = first ? 0.084 * S.hold.arc : -max(0.19, hypot(x - C.x, yy - C.y, z - C.z) * 0.072);
     if (load) y.cues.show(0, x, yy, z, size, smooth(0, 0.12, this.t) * (1 - smooth(T + 0.02, T + 0.3, this.t)), this.t / T, w); else if (m.t < 0.75) y.cues.show(0, x, yy, z, size, 1 - smooth(0.4, 0.75, m.t), m.full, m.from, m.at); else y.cues.hide(0);
     const up = b.y - b.ground.y(b.x, b.z) - R;
     if (!this.g.settings.shadows && up > 0.1) y.cues.show(1, b.x, b.y - up - R + 0.02, b.z, 0.13 + up * 0.02, 0.8 / (1 + up * 0.35)); else y.cues.hide(1);
     if (n.t < 1.9 && n.hoop) {
-      // Over the board, or on phones, where the buttons are up there, in dark figures on the board itself.
-      const h = n.hoop, a = this.g.stage.camera.aspect, over = a > 0.9 && a < 1.95, k = max(0.17, hypot(h.x - C.x, h.y - C.y, h.z - C.z) * 0.042), back = over ? 0 : 0.34;
-      y.cues.show(2, h.x - h.dx * back, h.y + (over ? 0.98 + k + 0.12 * smooth(0, 0.3, n.t) : 0.66), h.z - h.dz * back, k * (0.8 + 0.2 * smooth(0, 0.15, n.t)), smooth(0, 0.1, n.t) * (1 - smooth(1.4, 1.9, n.t)), n.n, n.best ? 1 : over ? 0 : -1);
+      // Over the board, or on phones, where the buttons are up there, on the board to the left of the square.
+      const h = n.hoop, a = this.g.stage.camera.aspect, over = a > 0.9 && a < 1.95, d = hypot(h.x - C.x, h.y - C.y, h.z - C.z), k = over ? max(0.17, d * 0.042) : max(0.22, d * 0.05), back = over ? 0 : 0.34, left = over ? 0 : 0.6;
+      y.cues.show(2, h.x - h.dx * back - h.dz * left, h.y + (over ? 0.98 + k + 0.12 * smooth(0, 0.3, n.t) : 0.36), h.z - h.dz * back + h.dx * left, k * (0.8 + 0.2 * smooth(0, 0.15, n.t)), smooth(0, 0.1, n.t) * (1 - smooth(1.4, 1.9, n.t)), n.n, n.best ? 1 : 0);
     } else y.cues.hide(2);
     this.act.note = this.note;
   }

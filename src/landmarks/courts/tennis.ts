@@ -5,7 +5,7 @@ import type { Act, Game } from '../../game/game';
 import { EYE } from '../../player/player';
 import { U } from '../../render/materials';
 import type { Shape } from '../../world/build/shape';
-import { Cast } from './cast';
+import { Cast, FELT } from './cast';
 import { Cues } from './cue';
 import { TENNIS, type Court, type Group } from './data';
 import { blade, blend, body, PARTS, Puppet, ready, shadow, stroke, swing, type Hold, type Wear } from './figure';
@@ -121,8 +121,8 @@ export class Tennis {
     const wear = (i: number): Wear => { const n = (group.id * 5 + i * 7) % 12; return { skin: [0xc78a5f, 0xe3ad88, 0x704327, 0x9a6038][n % 4], hair: [0x2c1f18, 0x1f1a19, 0x7a5232, 0xa9a7a3][(n + i) % 4], top: [0xcfd2cb, 0xd3cbb8, 0xc3cbd2, 0xcdc6c0][(n + i * 3) % 4], low: [0x5b6168, 0x6d675c, 0x4f5a66][n % 3], cap: i % 2 || cold ? [0x7f8478, 0x6f7a86][n % 2] : null, cold, frame: [0x5a6470, 0x7a5a4a][i % 2] }; };
     // Two more people play farther along, where there is room for them.
     const rest = courts.filter((c) => c !== spot && hypot(c.x - spot.x, c.z - spot.z) > 20), far = courts.length > 3 && rest.length ? rest[(group.id * 3 + Math.floor(Date.now() / 86400000)) % rest.length] : null;
-    const parts = [(S: Shape) => racket(S, RED), ...Array.from({ length: OLD + 1 }, () => (S: Shape) => S.ball(0, 0, 0, 0.034, 0.034, 0.034, 8, 0xd6e64a)), ...Array.from({ length: KITS * 2 }, (_, i) => (S: Shape) => { if (i % 2) for (const [u, v] of [[0.32, 0.13], [0.4, 0.25]]) S.ball(u, 0.034, v, 0.034, 0.034, 0.034, 5, 0xd4e157); else plain(S, RED); }), ...body(wear(0))];
-    if (far) parts.push(...body(wear(1), true), ...body(wear(2), true), (S) => S.ball(0, 0, 0, 0.04, 0.04, 0.04, 6, 0xd6e64a));
+    const parts = [(S: Shape) => racket(S, RED), ...Array.from({ length: OLD + 1 }, () => (S: Shape) => S.ball(0, 0, 0, 0.034, 0.034, 0.034, 8, 0xd6e64a, FELT)), ...Array.from({ length: KITS * 2 }, (_, i) => (S: Shape) => { if (i % 2) for (const [u, v] of [[0.32, 0.13], [0.4, 0.25]]) S.ball(u, 0.034, v, 0.034, 0.034, 0.034, 5, 0xd4e157, FELT); else plain(S, RED); }), ...body(wear(0))];
+    if (far) parts.push(...body(wear(1), true), ...body(wear(2), true), (S) => S.ball(0, 0, 0, 0.04, 0.04, 0.04, 6, 0xd6e64a, FELT));
     const cast = new Cast(parts, group.x, group.z, [[0, blade], ...shadow(MATE), ...(far ? [...shadow(PAIR), ...shadow(PAIR + PARTS)] : [])]), cues = new Cues([5, 1, 2, 3]), n = cast.ends;
     const y: Yard = {
       group, courts, cast, cues, mate: { body: new Puppet(), end: new End(), x: hx, z: hz, yaw: spot.yaw(1), home, spot },

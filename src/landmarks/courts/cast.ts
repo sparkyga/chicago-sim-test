@@ -4,8 +4,8 @@ import { lambert, U } from '../../render/materials';
 import { Shape } from '../../world/build/shape';
 import { needed, type Block } from './shade';
 
-/** Alpha code of a basketball: its seams are drawn per pixel. */
-export const SEAMS = 70;
+/** Alpha codes: a basketball, its seams are drawn per pixel, and the yellow felt of a tennis ball, which still shows in the dark. */
+export const SEAMS = 70, FELT = 71;
 
 const TURN = /* glsl */ `
 attribute float bone;
@@ -48,8 +48,9 @@ export class Cast {
           c *= 0.90 + 0.20 * h31(floor(p * 60.0)) * (1.0 - smoothstep(0.02, 0.08, e));
           c = mix(c, vec3(0.018, 0.013, 0.011), clamp((0.034 - d) / e + 0.5, 0.0, 1.0) * min(1.0, 0.09 / e));
         }
-        diffuseColor.rgb = weathered(c, n, w, 0.12);`,
-      glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, 0.0) * 0.9;',
+        diffuseColor.rgb = gDry > 0.5 ? c : c * (1.0 - uWet * (0.12 + 0.26 * smoothstep(0.45, 0.85, n.y)));`, // it gets wet, but no snow lies on what is moving
+      glow: `totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, 0.0) * 0.9;
+        if (int(vCol.a * 255.0 + 0.5) == ${FELT}) totalEmissiveRadiance += diffuseColor.rgb * 0.34 * uNight;`,
       uniforms,
     });
     m.userData.own = true;
