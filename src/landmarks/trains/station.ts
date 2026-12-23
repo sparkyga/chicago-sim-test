@@ -41,7 +41,7 @@ class Track {
   bent(x: number) { this.ready(); return Math.max(this.get(this.right, x), this.get(this.left, x)) > EDGE + 0.01; }
   private left = new Float32Array(Track.REACH * 2 + 1); private right = new Float32Array(Track.REACH * 2 + 1);
   /** The sweep takes a few milliseconds, so it waits until somebody comes near. */
-  private ready() { if (this.swept) return; this.swept = true; this.sweep(this.st, this.stop); }
+  ready() { if (this.swept) return; this.swept = true; this.sweep(this.st, this.stop); }
   private swept = false;
   /** Work out how far cars reach to both sides when they roll through, and at the doors of a train standing at x = `stop`. */
   private sweep(st: Station, stop: number) {
@@ -109,11 +109,28 @@ export class Station {
   // --------------------------------------------------------------- shell --
   /** Platforms, stairs, canopies and the station house: everything that is seen from a distance. What stops people and
    *  carries them is kept for `detail`. */
-  shell(): Built {
+  shell(): Built { this.work(Infinity, true); const b = this.made!; this.made = this.job = null; return b; }
+
+  private job: Generator<boolean, Built> | null = null;
+  private made: Built | null = null;
+  /** Get on with the shell for about `ms`, so that it is ready before anybody sees it. The station house has to wait for the `ground` around it. */
+  work(ms: number, ground: boolean) {
+    const t0 = performance.now();
+    if (!this.job) { this.job = this.steps(); this.stuck = false; }
+    while (!this.made && (ground || !this.stuck)) {
+      const r = this.job.next();
+      if (r.done) this.made = r.value; else this.stuck = r.value;
+      if (performance.now() - t0 > ms) return;
+    }
+  }
+  private stuck = false;
+
+  /** The shell, piece by piece. Gives true when the next piece needs the ground. */
+  private *steps(): Generator<boolean, Built> {
     const { plan } = this, B = new Kit(plan.x, plan.z, plan.a), S = new Sheet(1024, 1024), G = plan.floor;
-    this.hard = { solids: B.solids, floors: B.floors };
-    const pads: Room[] = [];
-    this.house(B, S, G);
+    for (const t of this.tracks.values()) { t.ready(); yield false; }
+    this.cells(S);
+    yield false;
     plan.stairs.forEach((st) => {
       const p = plan.plats[st.to], P = (h: number, x: number, z: number) => G + (this.height(p, x, z) - G) * h, top = st.up[st.up.length - 1];
       for (const f of st.up) B.flight(f[0], P(f[2], top[3], top[4]), f[1], f[3], f[5] === 1 ? this.height(p, f[3], f[4]) : P(f[5], top[3], top[4]), f[4], f[6], { cover: st.cover, moving: st.moving });
@@ -126,14 +143,20 @@ export class Station {
         if (y - G > 1) for (const x of [x0 + 0.12, x1 - 0.12]) for (const z of [z0 + 0.12, z1 - 0.12]) { B.draw.box(x, (G + y) / 2 - 0.15, z, 0.14, y - G - 0.3, 0.14, BEAM, 0, 'tb'); B.post(x, z, 0.09, G, y - 0.3); }
       }
     });
-    plan.plats.forEach((p, i) => { this.platform(B, p); this.canopy(B, p); this.names(B, S, p, i); });
+    yield false;
+    for (const [i, p] of plan.plats.entries()) { this.platform(B, p); yield false; this.canopy(B, p); yield false; this.names(B, S, p, i); yield false; }
     B.guard();
+    yield true;
+    this.house(B, S, G);
+    yield false;
+    this.hard = { solids: B.solids, floors: B.floors };
     // Light on the platforms at night.
     const zs = plan.plats.flatMap((p) => [-40, 0, 40].flatMap((x) => this.span(p, Math.max(p.from, Math.min(p.to, x))))), z0 = Math.min(...zs), z1 = Math.max(...zs), from = Math.min(...plan.plats.map((p) => p.from)), to = Math.max(...plan.plats.map((p) => p.to)), y = this.height(plan.plats[0], 0, 0), [rx, rz] = this.world((from + to) / 2, (z0 + z1) / 2);
-    pads.push({ x: rx, z: rz, a: plan.a, hx: (to - from) / 2 + 1, hz: (z1 - z0) / 2 + 0.5, y0: y - 1.6, y1: y + 4.4, color: 0xffe6bd, level: 0, keep: 1 });
-    const h = plan.house.box, [hx, hz] = this.world((h[0] + h[1]) / 2, (h[2] + h[3]) / 2);
-    // Just inside the glass: panes on the very edge would flicker between lit and dark.
-    pads.push({ x: hx, z: hz, a: plan.a, hx: (h[1] - h[0]) / 2 - 0.06, hz: (h[3] - h[2]) / 2 - 0.06, y0: G - 0.3, y1: G + 3.7, color: 0xffeed2, level: 0.3, keep: plan.house.hall ? 0.9 : 0.55 });
+    const h = plan.house.box, [hx, hz] = this.world((h[0] + h[1]) / 2, (h[2] + h[3]) / 2), pads: Room[] = [
+      { x: rx, z: rz, a: plan.a, hx: (to - from) / 2 + 1, hz: (z1 - z0) / 2 + 0.5, y0: y - 1.6, y1: y + 4.4, color: 0xffe6bd, level: 0, keep: 1 },
+      // Just inside the glass: panes on the very edge would flicker between lit and dark.
+      { x: hx, z: hz, a: plan.a, hx: (h[1] - h[0]) / 2 - 0.06, hz: (h[3] - h[2]) / 2 - 0.06, y0: G - 0.3, y1: G + 3.7, color: 0xffeed2, level: 0.3, keep: plan.house.hall ? 0.9 : 0.55 },
+    ];
     const extra = B.meshes(S), root = B.group(...extra);
     return { root, rooms: pads, update: (_, d) => { const n = U.uNight.value; pads[0].level = 0.62 * n; pads[1].level = 0.22 + 0.42 * n; for (const m of extra) m.visible = d < 260; } };
   }
