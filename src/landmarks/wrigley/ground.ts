@@ -129,6 +129,19 @@ function carve(g: THREE.BufferGeometry, ring: P2[]) {
   g.setIndex(new THREE.BufferAttribute(n0 + cls.length < 65536 ? new Uint16Array(idx) : new Uint32Array(idx), 1));
 }
 
+/** Mapped footpaths are drawn as gravel, also where they cross the plaza or run along the sidewalks of the block. There they get the paving they lie on. */
+const PLAZA: P2[] = [[-609.5, -3152.4], [-571, -3087.5], [-547, -3087.5], [-547, -3168], [-584, -3168], [-603, -3161]], BLOCK = [-612, -358, -3233, -3018];
+function repave(c: Chunk) {
+  if (c.x0 > BLOCK[1] || c.x0 + 256 < BLOCK[0] || c.z0 > BLOCK[3] || c.z0 + 256 < BLOCK[2]) return;
+  const paving = (x: number, z: number) => (x < BLOCK[0] || x > BLOCK[1] || z < BLOCK[2] || z > BLOCK[3] ? C.PATH : inside(PLAZA, x, z) ? C.PLAZA : C.SIDEWALK);
+  for (const o of c.group.children) if (o instanceof THREE.Mesh && !(o instanceof THREE.InstancedMesh) && o.geometry.getAttribute('cls') && o.geometry.getAttribute('normal')) {
+    const P = o.geometry.getAttribute('position'), K = o.geometry.getAttribute('cls') as THREE.BufferAttribute;
+    for (let i = 0; i < K.count; i++) if (K.getX(i) === C.PATH) K.setX(i, paving(P.getX(i) + c.x0, P.getZ(i) + c.z0));
+    K.needsUpdate = true;
+  }
+  if (c.cls) for (let i = 0; i < c.cls.length; i++) if (c.cls[i] === C.PATH) c.cls[i] = paving(c.x0 + ((i % 512) + 0.5) / 2, c.z0 + (Math.floor(i / 512) + 0.5) / 2);
+}
+
 function regrade(c: Chunk) {
   if (c.x0 > CX1 || c.x0 + 256 < CX0 || c.z0 > CZ1 || c.z0 + 256 < CZ0) return;
   const ring = CUT.map(([x, z]): P2 => [x - c.x0, z - c.z0]);
@@ -162,4 +175,4 @@ function strike(c: Chunk, w: World) {
 }
 
 /** Call once, when the module registers. */
-export function prepareGround(w: World) { w.onChunk.push((c, on) => { if (on) { regrade(c); strike(c, w); } }); }
+export function prepareGround(w: World) { w.onChunk.push((c, on) => { if (on) { repave(c); regrade(c); strike(c, w); } }); }

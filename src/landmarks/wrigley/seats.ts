@@ -88,7 +88,7 @@ function seatMaterial() {
     vBegin: 'vS = suv;\nvL = look;',
     fHead: `varying vec2 vS;\nvarying vec4 vL;\n${FLOOD_GLSL}`,
     uniforms: { uFlood: FLOOD },
-    color: `rm = vec4(flood(vWP, n), 1.0);
+    color: `rm = vec4(flood(vWP, n), 1.0); gDry = roofed(vWP, n);
       float side = vL.r * 255.0, id = floor(vS.x), u = fract(vS.x) - 0.5, v = vS.y, px = max(fwidth(vS.x), 1e-4), r1 = h21(vec2(id, vL.b * 255.0));
       vec3 c = vec3(0.022, 0.108, 0.048) * (0.90 + 0.22 * r1);
       float fine = 1.0 - smoothstep(0.10, 0.42, px), edge = abs(abs(u) - 0.5);
