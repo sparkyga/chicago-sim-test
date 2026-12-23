@@ -44,7 +44,7 @@ function motor() {
 /** Boats in the slips of a harbor from May to October. Which ones are out changes from slip to slip, not from day to day. */
 export const boats = (docks: Dock[], share: number) => (k: Kit) => {
   if (!warm()) return;
-  const W = k.g.world, wet = (x: number, z: number) => isWater(W.classAt(x, z)), put: THREE.Matrix4[][] = [[], [], []], m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
+  const W = k.g.world, wet = (x: number, z: number) => { k.look(x, z); return !!W.chunkAt(x, z) && isWater(W.classAt(x, z)); }, put: THREE.Matrix4[][] = [[], [], []], m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (const [ax, az, bx, bz] of docks) {
     const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
@@ -58,8 +58,10 @@ export const boats = (docks: Dock[], share: number) => (k: Kit) => {
           if (rnd() > share) continue;
           const c = from + (w * (i + 0.5)) / n, d = 5.6 + rnd() * 0.5, [x, z] = P(c, d), a = Math.atan2(-nz, nx) + (rnd() < 0.7 ? Math.PI : 0), v = rnd(), kind = v < 0.42 ? 0 : v < 0.74 ? 1 : 2;
           put[kind].push(m.compose(at.set(x - k.x, -k.y - 0.02, z - k.z), q.setFromAxisAngle(up, a), one).clone());
-          const h = 1.35, e = 4, X = Math.cos(a), Z = -Math.sin(a), ring = new Float32Array([x + X * e + Z * h, z + Z * e - X * h, x + X * e - Z * h, z + Z * e + X * h, x - X * e - Z * h, z - Z * e + X * h, x - X * e + Z * h, z - Z * e - X * h]);
-          k.solids.prisms.push({ minX: x - 4.4, maxX: x + 4.4, minZ: z - 4.4, maxZ: z + 4.4, z0: -2, z1: 0.9, rings: [ring], style: -1 });
+          // Solid as it looks: a hull that comes to a point, and a cabin or a mast on it.
+          const X = Math.cos(a), Z = -Math.sin(a), body = (P: number[], z0: number, z1: number) => { const r = new Float32Array(P.length); for (let e = 0; e < P.length; e += 2) { r[e] = x + X * P[e] - Z * P[e + 1]; r[e + 1] = z + Z * P[e] + X * P[e + 1]; } k.solids.prisms.push({ minX: x - 4.4, maxX: x + 4.4, minZ: z - 4.4, maxZ: z + 4.4, z0, z1, rings: [r], style: -1 }); };
+          if (kind < 2) { body([-3.9, -0.95, -1.5, -1.36, 1, -1.32, 2.8, -0.8, 4.1, 0, 2.8, 0.8, 1, 1.32, -1.5, 1.36, -3.9, 0.95], -2, 0.78); body([-1.4, -0.75, 1.6, -0.75, 1.6, 0.75, -1.4, 0.75], 0, 1.2); k.solids.posts.push({ x: x + X * 0.9, z: z + Z * 0.9, r: 0.12, y0: 0, y1: 11 }); }
+          else { body([-3.6, -1.3, -1, -1.45, 1.5, -1.25, 3.2, -0.65, 4, 0, 3.2, 0.65, 1.5, 1.25, -1, 1.45, -3.6, 1.3], -2, 1); body([-1.5, -0.95, 1.6, -0.95, 1.6, 0.95, -1.5, 0.95], 0, 2.65); }
         }
         from = -1;
       }

@@ -84,7 +84,7 @@ export function briar(k: Kit) {
 }
 
 export function schubas(k: Kit) {
-  const p = k.wall(-1095.6, -2186.6, -1132.2, -2185.9), D = p.draw, brick = 0x8f4a37, z = -12.2, trim = 0xd9cdb0;
+  const p = k.wall(-1095.6, -2186.6, -1132.2, -2185.9), D = p.draw, brick = 0x9b5d4a, z = -12.2, trim = 0xd9cdb0;
   // Stepped gable with the globe the brewery left behind, here a plain one with a band.
   for (const [w, y0, y1] of [[7.6, 8.4, 9.4], [5.4, 9.4, 10.5], [3.2, 10.5, 11.5]]) { D.box(0.12, (y0 + y1) / 2, z, 0.5, y1 - y0, w, brick, M.BRICK, 'b'); D.box(0.12, y1 + 0.06, z, 0.62, 0.14, w + 0.16, trim); }
   D.tube([[0.3, 9.35, z], [0.46, 9.35, z]], [1.3, 1.3], 28, trim); D.ball(0.42, 9.35, z, 0.62, 1.08, 1.08, 20, 0x5f7f86);

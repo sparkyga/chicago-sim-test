@@ -30,7 +30,7 @@ export function lincoln(k: Kit) {
     const q = (u: number, v: number): [number, number] => [x + c * u - s * v, z + s * u + c * v];
     p.block([q(-0.3, -l / 2), q(-0.3, l / 2), q(0.45, l / 2), q(0.45, -l / 2)], 0, 0.8); p.block([q(0.22, -l / 2), q(0.22, l / 2), q(0.45, l / 2), q(0.45, -l / 2)], 0.8, 1.5);
   }
-  for (const s of [1, -1]) { const a = Math.PI * (1 + s * 0.38), x = 2.2 + Math.cos(a) * R, z = Math.sin(a) * R; D.ball(x, 1.62, z, 0.42, 0.42, 0.42, 12, BRONZE, G); p.column(x, z, 0.2, 1.3, 0.5, LIME, M.STONE); }
+  for (const s of [1, -1]) { const a = Math.PI * (1 + s * 0.38), x = 2.2 + Math.cos(a) * R, z = Math.sin(a) * R; D.ball(x, 1.62, z, 0.42, 0.42, 0.42, 12, BRONZE, G); p.column(x, z, 0.2, 1.3, 0.5, LIME, M.STONE); p.post(x, z, 0.42, 1, 2.1); }
   p.frame(0.35, 1.35, 0);
   person(D, { k: 2.05, chest: [0.03, 1.46, 0], look: [0.05, 0.42], rh: [-0.2, 0.98, 0.09], re: [-0.6, 0, 1], lh: [0.16, 1.32, -0.05], le: [0, -0.5, -1], lf: [0.2, 0, -0.1], rf: [-0.04, 0, 0.11] }, { ...metal(BRONZE), hem: 0.6, flare: 1.02, beard: true });
   // The chair he has just left.
@@ -73,6 +73,7 @@ export function storks(k: Kit) {
     bird(D, p.thin, 1.75, PATINA, G, { leg: 0.42, wing: i === 0 ? 0.9 : 0.45, neck: [[0.18, 0.2, 0], [0.24, 0.44, 0], [0.16, 0.68, 0], [0.2, 0.76, 0]], bill: 0.24 });
     if (on) p.thin.tube([0, 1, 2, 3, 4, 5, 6, 7].map((j) => { const t = j / 7; return [0.75 + 2.3 * t, 2.0 + 1.4 * t - 3.65 * t * t, 0]; }), [0.02, 0.024, 0.028, 0.032, 0.036, 0.04, 0.046, 0.055], 5, 0xe8f4f6, G, false);
     // Boy and fish.
+    p.post(Math.cos(b) * 1.85, Math.sin(b) * 1.85, 0.6, 0, 2); p.post(Math.cos(a) * 1.6, Math.sin(a) * 1.6, 0.6, 0, 3);
     p.frame(Math.cos(b) * 1.75, 0.55, Math.sin(b) * 1.75, -b);
     person(D, { k: 0.62, hips: [0, 0.62, 0], chest: [0.1, 1.08, 0], rh: [0.42, 1.0, 0.2], lh: [0.42, 0.85, -0.2], look: [0.3, -0.1], rf: [0.25, 0, 0.2], lf: [-0.2, 0, -0.18] }, metal(PATINA));
     D.tube([[0.3, 0.12, 0.05], [0.42, 0.45, 0.02], [0.36, 0.85, 0], [0.5, 1.08, 0]], [[0.05, 0.1], [0.13, 0.19], [0.12, 0.16], [0.05, 0.05]], 8, PATINA, G); p.thin.quad([0.2, -0.08, 0.2], [0.42, 0.02, 0.05], [0.32, 0.16, 0.05], [0.2, 0.05, -0.18], PATINA, G);
@@ -141,7 +142,7 @@ export function signal(k: Kit) {
 /** Kwanusila the thunderbird: twelve metres of red cedar, carved and painted. */
 export function totem(k: Kit) {
   const p = k.at(627.2, -3218.9, 0.55), D = p.draw, T = p.thin, wood = 0xa9643a, red = 0xb23a2b, black = 0x222426, white = 0xf0eadc, green = 0x3b7d6c;
-  D.cyl(0, 0, -0.2, 0.35, 1.7, 1.6, 18, 0xb0a99b, M.CONCRETE); p.post(0, 0, 0.75, -0.2, 12);
+  D.cyl(0, 0, -0.2, 0.35, 1.7, 1.6, 18, 0xb0a99b, M.CONCRETE); p.post(0, 0, 0.75, -0.2, 12); p.block([[0, -0.5], [1.05, -0.5], [1.05, 0.5], [0, 0.5]], 0, 2.4);
   D.cyl(0, 0, 0.3, 10.6, 0.68, 0.5, 14, wood, M.BOARDS);
   const eye = (y: number, r: number, z: number, x = 0.56) => { for (const s of [1, -1]) { D.ball(x, y, s * z, 0.09, r, r * 1.35, 10, white); D.ball(x + 0.06, y, s * z, 0.06, r * 0.55, r * 0.6, 8, black); D.box(x - 0.02, y + r * 1.35, s * z, 0.16, r * 0.4, r * 2.7, black); } };
   // Bottom: a sea monster with teeth.
@@ -179,5 +180,5 @@ export function haring(k: Kit) {
     for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; D.quad(at(m, w), at(m, w), at(a, w), at(b, w), col, G); D.quad(at(m, -w), at(m, -w), at(b, -w), at(a, -w), col, G); D.quad(at(a, -w), at(b, -w), at(b, w), at(a, w), 0x269641, G); }
   }
   D.cyl(0, 0, -0.2, 0.3, 4.2, 4.1, 28, 0xc9c2b4, M.CONCRETE);
-  p.block([[-0.3, -1.7], [0.3, -1.7], [0.3, 2.0], [-0.3, 2.0]], 0, 9);
+  p.block([[-0.3, -2.6], [0.3, -2.6], [0.3, 2.3], [-0.3, 2.3]], 0, 9);
 }

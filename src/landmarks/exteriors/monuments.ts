@@ -1,8 +1,10 @@
 import earcut from 'earcut';
-import { M } from '../../game/art';
+import { M, solid } from '../../game/art';
+import { Shape } from '../../world/build/shape';
 import { C } from '../../world/classes';
 import { horse, person } from './figures';
 import { box, railing, type Kit, type Place } from './kit';
+import { band } from './roofs';
 import { BRONZE, cut } from './statues';
 
 const G = M.GLOSS;
@@ -40,13 +42,14 @@ export function grant(k: Kit) {
   const y = 4, top = 8.86 - y, p = k.at(1593.3, 271.4, 0.308, y), D = p.draw, wall = 0xb6ad9f, n = ring.length;
   slab(p, ring, top, 0xc2b9a8, M.CONCRETE);
   ring.forEach((a, i) => {
-    const b = ring[(i + 1) % n], [ax, , az] = p.local(a[0], 0, a[1]), [bx, , bz] = p.local(b[0], 0, b[1]), front = i >= 8 || i === 5 || i === 4, h = front ? top + 0.95 : top;
+    const b = ring[(i + 1) % n], [ax, , az] = p.local(a[0], 0, a[1]), [bx, , bz] = p.local(b[0], 0, b[1]), front = [4, 5, 9, 10, 11, 13, 14, 15, 17, 18, 19].includes(i), h = front ? top + 0.95 : top; // open where the lawns and the mapped stairs come up to it
     if (i === 14) return; // the great arch stands here
     D.quad([ax, -1.6, az], [bx, -1.6, bz], [bx, h, bz], [ax, h, az], wall, M.ROCK);
     if (!front) { p.fence(ax, az, bx, bz, -1.6, top - 0.5); return; }
     const l = Math.hypot(bx - ax, bz - az), nx = (-(bz - az) / l) * 0.45, nz = ((bx - ax) / l) * 0.45;
     D.quad([bx - nx, top - 0.02, bz - nz], [ax - nx, top - 0.02, az - nz], [ax - nx, h, az - nz], [bx - nx, h, bz - nz], wall, M.ROCK);
     D.quad([ax, h, az], [ax - nx, h, az - nz], [bx - nx, h, bz - nz], [bx, h, bz], 0xc9c0ae, M.CONCRETE, true);
+    for (const [u, w] of [[ax, az], [bx, bz]]) D.quad([u, top - 0.02, w], [u - nx, top - 0.02, w - nz], [u - nx, h, w - nz], [u, h, w], wall, M.ROCK, true); // ends
     p.block([[ax, az], [bx, bz], [bx - nx, bz - nz], [ax - nx, az - nz]], -1.6, h);
   });
   // The arch block: 9.4 m wide, 6 m deep, with buttresses.
@@ -61,18 +64,37 @@ export function grant(k: Kit) {
   p.block([[-d + 0.5, -w / 2], [0.5, -w / 2], [0.5, w / 2], [-d + 0.5, w / 2]], -1.6, H);
   D.box(-d / 2 + 0.5, H + 0.22, 0, d + 0.7, 0.5, w + 0.7, 0xb8ae9c, M.CONCRETE); D.box(-d / 2 + 0.5, H + 0.75, 0, d - 1.6, 0.6, w - 1.4, 0xa89d8c, M.STONE, 'b');
   p.block([[-d + 1.3, -w / 2 + 0.7], [-0.3, -w / 2 + 0.7], [-0.3, w / 2 - 0.7], [-d + 1.3, w / 2 - 0.7]], H, H + 1.05);
-  for (const s of [1, -1]) { D.box(0.75, 3.8, s * (w / 2 - 0.55), 0.8, 10.6, 1.1, 0xa59b8c, M.ROCK, 'b'); D.box(0.75, 9.25, s * (w / 2 - 0.55), 1, 0.35, 1.3, 0xb8ae9c, M.CONCRETE); }
+  for (const s of [1, -1]) { p.block([[0.3, s * (w / 2 - 0.55) - 0.55], [1.15, s * (w / 2 - 0.55) - 0.55], [1.15, s * (w / 2 - 0.55) + 0.55], [0.3, s * (w / 2 - 0.55) + 0.55]], -1.6, 9); D.box(0.75, 3.8, s * (w / 2 - 0.55), 0.8, 10.6, 1.1, 0xa59b8c, M.ROCK, 'b'); D.box(0.75, 9.25, s * (w / 2 - 0.55), 1, 0.35, 1.3, 0xb8ae9c, M.CONCRETE); }
   cut(p, 'GRANT', 3.4, 0.85, 0.54, 8.9, 0, '#aca294', '#3b342b');
   // Grant in the saddle, broadside to the drive.
   p.frame(-d / 2 + 0.5, H + 1.05, 0, -Math.PI / 2);
   horse(D, 2.05, BRONZE, G, { head: 0.25 });
   const K = 2.05, h = 1.6;
-  person(D, { k: K, hips: [-0.02, h, 0], chest: [0.02, h + 0.49, 0], look: [0.25, 0.05], rf: [0.24, h - 0.8, 0.37], lf: [0.24, h - 0.8, -0.37], rk: [1, 0.2, 0.7], lk: [1, 0.2, -0.7], rh: [0.2, h + 0.12, 0.26], lh: [0.42, h + 0.2, -0.06] }, { skin: BRONZE, cloth: BRONZE, code: G, beard: true, hem: h - 0.36, flare: 1.35, hat: (S, a) => { S.cyl(a[0], a[2], a[1] + 0.02, a[1] + 0.08, 0.36, 0.34, 14, BRONZE, G); S.cyl(a[0], a[2], a[1] + 0.06, a[1] + 0.36, 0.2, 0.17, 12, BRONZE, G); } });
+  person(D, { k: K, hips: [-0.02, h, 0], chest: [0.02, h + 0.49, 0], look: [0.25, 0.05], rf: [0.24, h - 0.8, 0.37], lf: [0.24, h - 0.8, -0.37], rk: [1, 0.2, 0.7], lk: [1, 0.2, -0.7], rh: [0.2, h + 0.12, 0.26], lh: [0.42, h + 0.2, -0.06] }, { skin: BRONZE, cloth: BRONZE, code: G, beard: true, hem: h - 0.36, flare: 1.35, hat: (S, a) => { band(S, a[0], a[2], a[1] + 0.02, a[1] + 0.08, 0.36, 0.34, 14, BRONZE, G); S.cyl(a[0], a[2], a[1] + 0.06, a[1] + 0.36, 0.2, 0.17, 12, BRONZE, G); } });
   p.frame();
   // West end of the passage, seen from the hollow in the lawn.
   const q = k.at(1575.9, 276.8, 0.308 + Math.PI, y);
   arch(q, 0.62, 0, -0.2, 3, 2.1, 0.5, 0xb5a996);
   q.block([[-0.8, -1.6], [0.4, -1.6], [0.4, 1.6], [-0.8, 1.6]], -1.5, 4.2);
+}
+
+/** The table with a move left to play, and how far the white rook has got: 1 when it has been played. */
+export const CHESS = { x: 2073.68, z: 959.95, id: 'ext:chess' };
+/** White to move and mate: the rook goes from its own back row to the other one. White sits towards -z. */
+function endgame(k: Kit, p: Place, x: number, z: number) {
+  const D = p.draw, s = 0.084, y = 0.803, W = 0xf3eee0, K = 0x2b2622;
+  /** File 0..7 from the left of the board, row 1..8 from White's side. */
+  const at = (f: number, r: number): [number, number] => [x + (f - 3.5) * s, z + (r - 4.5) * s];
+  const pawn = (f: number, r: number, c: number) => { const [u, v] = at(f, r); D.cyl(u, v, y, y + 0.012, 0.026, 0.024, 9, c, G); D.cyl(u, v, y + 0.012, y + 0.045, 0.016, 0.01, 8, c, G); D.ball(u, y + 0.055, v, 0.016, 0.016, 0.016, 8, c, G); };
+  const rook = (S: Shape, u: number, v: number, c: number) => { S.cyl(u, v, y, y + 0.014, 0.03, 0.028, 10, c, G); S.cyl(u, v, y + 0.014, y + 0.06, 0.02, 0.017, 10, c, G); S.cyl(u, v, y + 0.06, y + 0.085, 0.026, 0.026, 10, c, G); };
+  const king = (f: number, r: number, c: number) => { const [u, v] = at(f, r); D.cyl(u, v, y, y + 0.014, 0.031, 0.029, 10, c, G); D.cyl(u, v, y + 0.014, y + 0.09, 0.022, 0.013, 10, c, G); D.cyl(u, v, y + 0.09, y + 0.11, 0.014, 0.024, 10, c, G); D.box(u, y + 0.128, v, 0.008, 0.036, 0.008, c, G); D.box(u, y + 0.13, v, 0.026, 0.008, 0.008, c, G); };
+  for (const f of [5, 6, 7]) { pawn(f, 2, W); pawn(f, 7, K); }
+  pawn(0, 3, W); pawn(1, 6, K); king(6, 1, W); king(6, 8, K); rook(D, ...at(0, 2), K);
+  // The white rook is a part of its own, because it moves.
+  const S = new Shape(), [u, v] = at(4, 1); rook(S, 0, 0, W); const m = solid(S), [X, Y, Z] = p.world(u, 0, v), [A, , B] = p.world(at(4, 8)[0], 0, at(4, 8)[1]);
+  m.position.set(X - k.x, Y - k.y, Z - k.z); k.extra.push(m);
+  let f = k.g.store.data.counts[CHESS.id] ? 1 : 0;
+  k.each.push((dt) => { const to = k.g.store.data.counts[CHESS.id] ? 1 : 0; f += Math.sign(to - f) * Math.min(Math.abs(to - f), dt * 1.4); const e = f * f * (3 - 2 * f); m.position.set(X + (A - X) * e - k.x, Y - k.y + Math.sin(e * Math.PI) * 0.05, Z + (B - Z) * e - k.z); });
 }
 
 /** Chess Pavilion: a thin concrete roof on a few columns, stone boards, and two chess pieces taller than a person. */
@@ -94,6 +116,7 @@ export function chess(k: Kit) {
     p.box(x, 0.36, z, 0.36, 0.72, 0.36, 0xb1a999, M.CONCRETE, 'b'); p.box(x, 0.75, z, 0.92, 0.1, 0.92, 0xcbc4b4, M.CONCRETE);
     p.board(0.84, 0.84, board, x, 0.803, z, { lean: Math.PI / 2, key: 'chessboard' });
     for (const s of [1, -1]) p.column(x, z + s * 0.92, 0, 0.45, 0.2, 0xb8b0a1, M.CONCRETE);
+    if (z === -4.6) { endgame(k, p, x, z); continue; }
     // A game that somebody left standing.
     for (let i = 0; i < 9; i++) { const u = ((i * 5) % 8) - 3.5, v = ((i * 3 + (x > 0 ? 1 : 0)) % 8) - 3.5, s = 0.084; D.cyl(x + u * s, z + v * s, 0.805, 0.86 + (i % 3) * 0.02, 0.022, 0.012, 7, i % 2 ? 0x2b2622 : 0xf3eee0); D.ball(x + u * s, 0.87 + (i % 3) * 0.02, z + v * s, 0.015, 0.018, 0.015, 6, i % 2 ? 0x2b2622 : 0xf3eee0); }
   }

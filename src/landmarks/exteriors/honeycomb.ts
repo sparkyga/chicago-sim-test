@@ -48,7 +48,7 @@ export function honeycomb(k: Kit) {
   for (const s of [1, -1]) {
     p.box(0, 0.24, s * (HALF - 0.12), LONG + 0.3, 0.42, 0.62, 0xbab3a5, M.CONCRETE, 'b');
     D.box(0, 0.475, s * (HALF - 0.16), LONG + 0.2, 0.05, 0.56, 0xa9804f, M.BOARDS);
-    p.block([[-LONG / 2, s * (HALF - 0.4)], [LONG / 2, s * (HALF - 0.4)], [LONG / 2, s * (HALF + 0.3)], [-LONG / 2, s * (HALF + 0.3)]], 0, 2.1);
+    const e = LONG / 2 + 0.6; p.block([[-e, s * (HALF - 0.4)], [e, s * (HALF - 0.4)], [e, s * (HALF + 0.3)], [-e, s * (HALF + 0.3)]], 0, 2.1);
   }
   for (let j = 0; j < 12; j++) { const [a, b] = [0.06 + (0.88 * j) / 12, 0.06 + (0.88 * (j + 1)) / 12], q = (s: number, e: number) => { const v = at(s, e, 0.3); return p.world(v[0], v[1], v[2]); }; p.floors.quad(q(-LONG / 2, a), q(LONG / 2, a), q(LONG / 2, b), q(-LONG / 2, b), 0.45, C.DECK); }
 }

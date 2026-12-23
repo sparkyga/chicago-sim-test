@@ -1,0 +1,91 @@
+// Signs, statues, churches and small structures: things to do beside them, walls that hold, floors that carry.
+const { open, suite } = require('./lib.cjs');
+(async () => {
+  const { b, p, errs } = await open();
+  const t = suite('exteriors');
+  await p.evaluate(() => {
+    window.go = async (x, z, tx, tz) => { await sim.teleport(x, z, Math.atan2(x - tx, z - tz)); sim.advance(0.6); said(); };
+    window.face = (tx, tz) => { sim.player.yaw = Math.atan2(sim.player.x - tx, sim.player.z - tz); };
+    window.label = () => sim.game.prompts.current?.label ?? '';
+    window.at = () => { const P = sim.player; return [P.x, P.y, P.z]; };
+  });
+
+  // Small things to do: the prompt shows up, the first time pays 5 XP, the second time nothing.
+  const small = await p.evaluate(async () => {
+    const r = {};
+    for (const [n, x, z, tx, tz] of [['toto', 308.2, -188.2, 306.95, -189.1], ['coin', -2229, -2591.6, -2229, -2590.4], ['drink', 1708.6, 871.9, 1707.55, 870.94], ['bell', -1172.6, 321.5, -1172.1, 320.2]]) {
+      await go(x, z, tx, tz);
+      const x0 = sim.store.data.xp, l = label(); tap('KeyE'); const m = said(), x1 = sim.store.data.xp; sim.advance(0.3); const again = label(); if (again === l) tap('KeyE');
+      r[n] = { l, m, first: x1 - x0, second: sim.store.data.xp - x1 };
+    }
+    return r;
+  });
+  const LABEL = { toto: 'Rub Toto’s nose', coin: 'Leave a coin', drink: 'Drink from the fountain', bell: 'Ring the bridge bell' };
+  for (const [k, v] of Object.entries(small)) t.ok(v.l === LABEL[k] && v.first === 5 && v.second === 0, `${k}: "${v.l}", ${v.first} XP, then ${v.second}`);
+
+  const chess = await p.evaluate(async () => {
+    const r = {}, box = () => !document.querySelector('.ask').hidden, xp = () => sim.store.data.xp, wait = () => new Promise((f) => setTimeout(f, 0));
+    await go(2073.7, 961.4, 2073.68, 959.95); const x0 = xp(); r.l = label();
+    tap('KeyE'); r.open = box(); tap('Digit2'); await wait(); r.wrong = [box(), xp() - x0, said()];
+    sim.advance(0.2); tap('KeyE'); r.again = box(); sim.player.yaw = Math.PI; hold(['KeyW'], 4); await wait(); r.left = [box(), xp() - x0];
+    await go(2073.7, 961.4, 2073.68, 959.95); tap('KeyE'); const o = box(); await sim.teleport(1790, 214, 0); await wait(); r.teleport = [o, box(), xp() - x0];
+    await go(2073.7, 961.4, 2073.68, 959.95); tap('KeyE'); tap('Digit1'); await wait(); r.right = [box(), xp() - x0, said()]; sim.advance(1); r.after = label();
+    return r;
+  });
+  t.ok(chess.l === 'Look at the chess board' && chess.open && chess.wrong[0] === false && chess.wrong[1] === 0 && chess.wrong[2].length > 5, `chess: a wrong move costs nothing (${chess.wrong[2]})`);
+  t.ok(chess.again && !chess.left[0] && chess.left[1] === 0, 'chess: walking away closes the question');
+  t.ok(chess.teleport[0] && !chess.teleport[1] && chess.teleport[2] === 0, 'chess: teleporting closes the question');
+  t.ok(!chess.right[0] && chess.right[1] === 5 && chess.after !== 'Look at the chess board', `chess: the right move pays once (${chess.right[1]} XP) and the board is left alone`);
+
+  // Through the Honeycomb along its axis, and not through its side.
+  const comb = await p.evaluate(async () => {
+    const A = [0.3275, 0.9449], c = [1462.85, 240.3], r = {};
+    await go(c[0] - A[0] * 9, c[1] - A[1] * 9, c[0], c[1]); face(c[0], c[1]); hold(['KeyW'], 5.4);
+    let [x, , z] = at(); r.through = (x - c[0]) * A[0] + (z - c[1]) * A[1];
+    await go(c[0], c[1], c[0] + A[1] * 9, c[1] - A[0] * 9); face(c[0] + A[1] * 9, c[1] - A[0] * 9); hold(['KeyW', 'ShiftLeft'], 3);
+    [x, , z] = at(); r.side = Math.abs((x - c[0]) * A[1] - (z - c[1]) * A[0]);
+    return r;
+  });
+  t.ok(comb.through > 7, `walks through the Honeycomb (${comb.through.toFixed(1)} m past its middle)`);
+  t.ok(comb.side > 1.5 && comb.side < 4.6, `its ribs hold (${comb.side.toFixed(1)} m from the middle)`);
+
+  // Floors.
+  const floors = await p.evaluate(async () => {
+    const r = {};
+    await go(1590, 300, 1588, 283); hold(['KeyW'], 4.6); r.up = at(); face(1610, 279); hold(['KeyW', 'ShiftLeft'], 3); r.grant = at();
+    await go(2074.6, 966, 2074.6, 960); r.pavilion = at()[1] - sim.world.surface(2074.6, 966).y;
+    await go(856.5, -3221.6, 845, -3222); hold(['KeyW'], 3.4); r.birds = [at()[1] - sim.world.surface(sim.player.x, sim.player.z).y, at()[0]];
+    return r;
+  });
+  t.ok(floors.up[1] > 8.5 && floors.grant[1] > 8.5 && floors.grant[0] < 1597.5, `up from the lawn to Grant's terrace, and its parapet holds (y ${floors.up[1].toFixed(1)}, then ${floors.grant[1].toFixed(1)} at x ${floors.grant[0].toFixed(1)})`);
+  t.ok(floors.pavilion > 0.05 && floors.pavilion < 1.2, `the Chess Pavilion has a floor (${floors.pavilion.toFixed(2)} m up)`);
+
+  // Run at the front of each replaced building for a few seconds. `dot` is how far it got towards the wall.
+  const FRONTS = [['St. Michael', 762.5, 796, 762.5, 802.3], ['Moody Church', 1404, 911, 1412.4, 911], ['St. Alphonsus', -1146, -1763, -1155, -1763], ['St. Stanislaus', -1046, 1560, -1038, 1560], ['Holy Trinity', -1045, 1962.8, -1057.4, 1962.8], ['Orthodox cathedral', -2664, 1996.6, -2654, 1996.6], ['St. Mary', -1785, 472.3, -1801.6, 472.3], ['Archbishop', 1769, 1011, 1777.9, 1011], ['Charnley', 1848, 1371, 1860.2, 1371], ['Salt Shed stack', -806, 1476.5, -799.2, 1476.5], ['Hideout', -1034.4, 700.2, -1038.7, 692.3], ['Terra Cotta Row', -509.6, -1710, -509.6, -1718.4]];
+  const held = await p.evaluate(async (F) => {
+    const r = [];
+    for (const [n, x, z, tx, tz] of F) {
+      await go(x, z, tx, tz); face(tx, tz); const s = at(); hold(['KeyW', 'ShiftLeft'], 3.2);
+      const [X, , Z] = at(), l = Math.hypot(tx - s[0], tz - s[2]), d = ((X - s[0]) * (tx - s[0]) + (Z - s[2]) * (tz - s[2])) / l;
+      r.push([n, +(d - l).toFixed(2), +l.toFixed(1), !!sim.game.sites.ready(X, Z)]);
+    }
+    return r;
+  }, FRONTS);
+  t.ok(held.every(([, d, l]) => d < 0.6 && d > -l * 0.85), `fronts hold: ${held.map(([n, d]) => `${n} ${d}`).join(', ')}`);
+
+  // Land on roofs.
+  const roofs = await p.evaluate(async () => {
+    const r = {}; for (const [n, x, z] of [['stmichael', 763.2, 850], ['alphonsus', -1185, -1763], ['moody', 1440, 919], ['hideout', -1046, 679]]) { await go(x, z + 40, x, z); const g = sim.world.surface(x, z).y; r[n] = [+(sim.world.floor(x, z, 1e4).y - g).toFixed(1), +(sim.world.floor(x + 4, z + 4, 1e4).y - g).toFixed(1)]; } return r;
+  });
+  t.ok(roofs.stmichael[0] > 28 && roofs.stmichael[1] < roofs.stmichael[0] - 1 && roofs.alphonsus[0] > 26 && roofs.moody[0] > 24 && roofs.hideout[0] > 8, `roofs carry at their slope: ${JSON.stringify(roofs)}`);
+
+  // In winter the harbors are empty and the fountains are off.
+  const winter = await p.evaluate(async () => {
+    const n = async () => { await go(1000, -2560, 1000, -2700); sim.advance(2); const s = sim.game.sites.live.get('ext:belmontharbor'); let c = 0; s?.root.traverse((o) => { if (o.isInstancedMesh) c += o.count; }); return [!!s, c]; };
+    const summer = await n(); sim.game.settings.season = 'winter'; sim.game.applySettings(); sim.advance(0.5); await sim.teleport(1790, 214, 0); sim.advance(0.5);
+    const cold = await n(); await go(1708.6, 871.9, 1707.55, 870.94); return { summer, cold, prompt: label() };
+  });
+  t.ok(winter.summer[1] > 40 && winter.cold[0] && winter.cold[1] === 0 && winter.prompt === '', `boats: ${winter.summer[1]} in summer, ${winter.cold[1]} in winter, and no drink from a dry fountain`);
+  t.end(errs);
+  await b.close();
+})();

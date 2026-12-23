@@ -1,9 +1,10 @@
 import * as THREE from 'three';
-import { DISPLAY, paint, solid } from '../../game/art';
+import { DISPLAY, paint } from '../../game/art';
 import { Builder } from '../../game/builder';
 import type { Game } from '../../game/game';
 import type { Built } from '../../game/sites';
-import { lambert } from '../../render/materials';
+import { lambert, propMaterial } from '../../render/materials';
+import { geometry } from '../../render/models';
 import { Shape } from '../../world/build/shape';
 import type { Solids } from '../../world/collision';
 import { Floors } from '../../world/walk';
@@ -66,11 +67,20 @@ class Boards {
   }
 }
 
+/** The shared material for solid things, but seen from both sides: a jetpack gets behind every sign and under every eave, and
+ *  not every shape is closed there. Some sheets are drawn twice, once for each side, so both have to come out the same. */
+const BOTH = propMaterial(true), patch = BOTH.onBeforeCompile;
+BOTH.shadowSide = THREE.BackSide;
+BOTH.customProgramCacheKey = () => 'prop2x';
+BOTH.onBeforeCompile = (s, r) => { patch.call(BOTH, s, r); s.fragmentShader = s.fragmentShader.replaceAll('normalize(vON)', '(gl_FrontFacing ? 1.0 : -1.0) * normalize(vON)'); };
+export function shell(S: Shape) { const m = new THREE.Mesh(geometry(S.done()), BOTH); m.castShadow = m.receiveShadow = true; return m; }
+
 /** A builder that shares its buffers with the other places of the group. Finish one place before starting the next. */
 export class Place extends Builder {
   readonly kit!: Kit;
   private boards!: Boards;
   private home!: V;
+  private turned = [0, 0, 0, 0];
   static in(kit: Kit, boards: Boards, x: number, y: number, z: number, a: number) {
     const p = new Place(x, y, z, a);
     Object.assign(p, { kit, draw: kit.S, thin: kit.T, solids: kit.solids, floors: kit.floors, boards, home: [kit.x, kit.y, kit.z] });
@@ -80,8 +90,23 @@ export class Place extends Builder {
   under(x: number, z: number) { const [X, , Z] = this.world(x, 0, z); return this.kit.ground(X, Z) - this.y; }
   /** Turn the drawing frame to a point of this place, for statues and other things with a front. No arguments: back to the origin. */
   frame(x = 0, y = 0, z = 0, a = 0) {
+    this.turned = [x, y, z, a];
     const [X, Y, Z] = this.world(x, y, z);
     this.draw.at(X - this.home[0], Y - this.home[1], Z - this.home[2], this.a + a); this.thin.at(X - this.home[0], Y - this.home[1], Z - this.home[2], this.a + a);
+    return this;
+  }
+  /** Solid box in the drawing frame, for things drawn with `frame`: from x0 to x1, z0 to z1 and y0 to y1. */
+  bump(x0: number, x1: number, z0: number, z1: number, y0: number, y1: number) {
+    const [x, y, z, a] = this.turned, c = Math.cos(a), s = Math.sin(a), q = (u: number, v: number): [number, number] => [x + c * u + s * v, z - s * u + c * v];
+    return this.block([q(x0, z0), q(x1, z0), q(x1, z1), q(x0, z1)], y + y0, y + y1);
+  }
+  /** Something to land on: the volume under a pitched roof with its ridge from a to b, `half` metres from ridge to eaves. `hip`
+   *  is the length of the slope at the ends, 0 for gables. */
+  slopes(a: [number, number], b: [number, number], half: number, y0: number, y1: number, hip = 0) {
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, q = (d: number, s: number): [number, number] => [a[0] + ux * d - uz * s, a[1] + uz * d + ux * s];
+    this.block([q(0, -half), q(l, -half), q(l, half), q(0, half)], y0 - 0.4, y1);
+    const [cx, , cz] = this.world((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2), [ex, , ez] = this.world(b[0], 0, b[1]);
+    this.solids.prisms[this.solids.prisms.length - 1].roof = { cx, cz, ca: (ex - cx) / (l / 2), sa: -(ez - cz) / (l / 2), off: 0, slope: (y1 - y0) / half, top: this.y + y1, t0: 0, hipk: hip ? l / 2 - hip : -1, min: this.y + y0 };
     return this;
   }
   /** Artwork `w` by `h` metres with its middle at (x, y, z), facing local +x turned by `a`. `lean` tips it back, `cut` is
@@ -97,7 +122,15 @@ export class Place extends Builder {
   }
 }
 
-/** A group of outdoor details, 150 to 250 m across: signs, statues, small structures. Three draw calls at most. */
+/** Add a shape of thin sheets to a solid one, each face twice, so that both sides show without a second material. */
+function fold(S: Shape, T: Shape) {
+  const g = T.done(), k = S.v, n = T.v;
+  for (const d of [1, -1]) for (let i = 0; i < n; i++) { S.pos.push(g.pos[i * 3], g.pos[i * 3 + 1], g.pos[i * 3 + 2]); S.nrm.push(g.nrm[i * 4] * d, g.nrm[i * 4 + 1] * d, g.nrm[i * 4 + 2] * d, 0); S.col.push(g.col[i * 4], g.col[i * 4 + 1], g.col[i * 4 + 2], g.col[i * 4 + 3]); }
+  for (let i = 0; i < g.idx.length; i += 3) S.idx.push(k + g.idx[i], k + g.idx[i + 1], k + g.idx[i + 2], k + n + g.idx[i], k + n + g.idx[i + 2], k + n + g.idx[i + 1]);
+  S.v += n * 2;
+}
+
+/** A group of outdoor details, 150 to 250 m across: signs, statues, small structures. Two draw calls, more only for what moves. */
 export class Kit {
   readonly S = new Shape(); readonly T = new Shape();
   readonly solids: Solids = { prisms: [], segs: [], posts: [] };
@@ -109,7 +142,11 @@ export class Kit {
 
   constructor(readonly g: Game, readonly x: number, readonly z: number) { this.y = g.world.surface(x, z).y; }
 
-  ground(x: number, z: number) { return this.g.world.surface(x, z).y; }
+  /** Places looked up before their map chunk had arrived. The group is built again when they have. */
+  readonly early = new Map<string, [number, number]>();
+  /** Note a place whose ground, class or trees matter for what is being built. */
+  look(x: number, z: number) { if (!this.g.world.chunkAt(x, z)) this.early.set(`${Math.floor(x / 64)},${Math.floor(z / 64)}`, [x, z]); }
+  ground(x: number, z: number) { this.look(x, z); return this.g.world.surface(x, z).y; }
   /** Something free-standing. */
   at(x: number, z: number, a = 0, y = this.ground(x, z)) { return Place.in(this, this.boards, x, y, z, a); }
   /** A mapped wall from corner to corner: +x points out of it, the origin is its middle at street level, and the reader's right is -z. */
@@ -120,8 +157,8 @@ export class Kit {
 
   built(): Built {
     const root = new THREE.Group(), b = this.boards.mesh();
-    if (this.S.v) root.add(solid(this.S));
-    if (this.T.v) root.add(solid(this.T, true));
+    if (this.T.v) fold(this.S, this.T);
+    if (this.S.v) root.add(shell(this.S));
     if (b) root.add(b);
     if (this.extra.length) root.add(...this.extra);
     root.position.set(this.x, this.y, this.z);
@@ -131,7 +168,14 @@ export class Kit {
 
 /** Register a group. `r` is how near the player has to be, 'chunk' for buildings drawn here instead of the mapped ones. */
 export function group(g: Game, id: string, x: number, z: number, r: number | 'chunk', ...parts: ((k: Kit) => void)[]) {
-  g.sites.add({ id: `ext:${id}`, x, z, r, build() { const k = new Kit(g, x, z); for (const f of parts) f(k); return k.built(); } });
+  const name = `ext:${id}`;
+  g.sites.add({ id: name, x, z, r, build() {
+    const k = new Kit(g, x, z);
+    for (const f of parts) f(k);
+    let t = 0;
+    if (k.early.size) k.each.push((dt) => { if ((t += dt) < 0.5) return; t = 0; const here = [...k.early.values()].filter(([a, b]) => g.world.chunkAt(a, b)).length; if (here === k.early.size || (here && !g.world.pending)) g.sites.drop(name); });
+    return k.built();
+  } });
 }
 
 /** Keep mapped trees, furniture or cars (or a whole building) away from a round spot. */
@@ -165,6 +209,8 @@ export function write(c: CanvasRenderingContext2D, t: string, x: number, y: numb
 export function column(c: CanvasRenderingContext2D, t: string, x: number, y0: number, w: number, h: number, color: string, o: Type = {}) { const n = t.length, s = h / n; for (let i = 0; i < n; i++) if (t[i] !== ' ') write(c, t[i], x, y0 + s * (i + 0.5), w, s * 0.8, color, o); }
 /** Panel lit from inside. */
 export function glow(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, color: string) { c.clearRect(x, y, w, h); c.globalAlpha = 0.62; c.fillStyle = color; c.fillRect(x, y, w, h); c.globalAlpha = 1; }
+/** Window glass: dark by day, warm at night. */
+export function lamplight(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, glass = '#3a4146') { glow(c, x, y, w, h, glass); const g = c.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, 'rgba(255,226,170,.55)'); g.addColorStop(0.55, 'rgba(255,214,150,.18)'); g.addColorStop(1, 'rgba(255,224,170,.45)'); c.save(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = g; c.fillRect(x, y, w, h); c.restore(); }
 export function box(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, color: string) { c.fillStyle = color; c.fillRect(x, y, w, h); }
 /** Plain name board: letters on a colour, with an optional border. */
 export const label = (t: string, fg: string, bg: string, o: Type & { border?: string; pad?: number } = {}): Draw => (c, w, h) => {
@@ -180,7 +226,7 @@ export const front = (bays: string, o: { wall?: string; frame?: string; glass?: 
   box(c, 0, 0, W, H, wall); box(c, 0, H * 0.93, W, H * 0.07, base);
   if (o.band) box(c, 0, 0, W, H * 0.08, o.band);
   let x = 0, k = 0;
-  const pane = (a: number, b: number, w: number, h: number) => { glow(c, a, b, w, h, glass); const g = c.createLinearGradient(a, b, a + w, b + h); g.addColorStop(0, 'rgba(255,226,170,.55)'); g.addColorStop(0.55, 'rgba(255,214,150,.18)'); g.addColorStop(1, 'rgba(255,224,170,.45)'); c.save(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = g; c.fillRect(a, b, w, h); c.restore(); };
+  const pane = (a: number, b: number, w: number, h: number) => lamplight(c, a, b, w, h, glass);
   for (const b of bays) {
     const w = u * (b === 'd' || b === 'a' || b === 'w' ? 1.5 : 1), m = w * 0.09, top = H * 0.2, bot = H * 0.93;
     if (b === 'd' || b === 'a') {
@@ -196,10 +242,23 @@ export const front = (bays: string, o: { wall?: string; frame?: string; glass?: 
   }
 };
 
+/** Row of tall windows on a wall, arched or square, with trim round them. `lit` is the share with a light on. */
+export const windows = (n: number, o: { wall: string; trim: string; arch?: boolean; lit?: number; mull?: number; bars?: number; w?: number; top?: number; foot?: number; glass?: string }): Draw => (c, W, H) => {
+  const { wall, trim, arch = false, lit = 0.5, mull = 1, bars = 3, w: f = 0.62, top = 0.1, foot = 0.92, glass = '#2f3940' } = o, u = W / n, w = u * f, t = Math.max(2, w * 0.09);
+  box(c, 0, 0, W, H, wall);
+  for (let i = 0; i < n; i++) {
+    const x = u * (i + 0.5) - w / 2, y0 = H * top, y1 = H * foot, r = w / 2, path = (m: number) => { c.beginPath(); c.moveTo(x + m, y1 - m); if (arch) { c.lineTo(x + m, y0 + r); c.arc(x + r, y0 + r, r - m, Math.PI, 0); } else { c.lineTo(x + m, y0 + m); c.lineTo(x + w - m, y0 + m); } c.lineTo(x + w - m, y1 - m); c.closePath(); };
+    c.fillStyle = trim; path(-t); c.fill(); box(c, x - t * 1.6, y1, w + t * 3.2, t * 0.9, trim);
+    c.save(); path(0); c.clip(); if (((i * 7 + n * 3) % 10) / 10 < lit) lamplight(c, x, y0, w, y1 - y0, glass); else box(c, x, y0, w, y1 - y0, glass);
+    c.fillStyle = trim; for (let m = 1; m <= mull; m++) c.fillRect(x + (w * m) / (mull + 1) - t * 0.2, y0, t * 0.4, y1 - y0); for (let b = 1; b <= bars; b++) c.fillRect(x, y0 + ((y1 - y0) * b) / (bars + 1) - t * 0.2, w, t * 0.4);
+    c.restore();
+  }
+};
+
 // ------------------------------------------------------------ structures ----
 const LAMP = 1;
 /** Theatre canopy: letter boards on three sides, lamps underneath, two rods to the wall. */
-export function marquee(p: Place, o: { z?: number; w: number; d: number; y?: number; h: number; name: string; lines: string[]; body: number; css: string; ink?: string; paper?: string; gold?: number; face?: string }) {
+export function marquee(p: Place, o: { z?: number; w: number; d: number; y?: number; h: number; name: string; lines: string[]; body: number; css: string; ink?: string; paper?: string; gold?: number; face?: string; rods?: boolean }) {
   const { z = 0, w, d, y = 3.5, h, body, gold = 0xc9a24a, paper = '#f6edd6', ink = '#1c1a18' } = o, D = p.draw;
   p.box(d / 2, y + h / 2, z, d, h, w, body);
   for (const e of [0, h]) { D.box(d + 0.05, y + e, z, 0.14, 0.14, w + 0.28, gold, 10); for (const s of [1, -1]) D.box(d / 2, y + e, z + s * (w / 2 + 0.05), d, 0.14, 0.14, gold, 10); }
@@ -207,7 +266,7 @@ export function marquee(p: Place, o: { z?: number; w: number; d: number; y?: num
   D.quad([0.15, y - 0.02, z - w / 2 + 0.15], [d - 0.15, y - 0.02, z - w / 2 + 0.15], [d - 0.15, y - 0.02, z + w / 2 - 0.15], [0.15, y - 0.02, z + w / 2 - 0.15], 0xd9cba8);
   const n = Math.max(2, Math.round(w / 1.2)), k = Math.max(1, Math.round(d / 1.2));
   for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const a = z - w / 2 + (w * (i + 0.5)) / n, b = (d * (j + 0.5)) / k; D.quad([b - 0.14, y - 0.05, a - 0.14], [b + 0.14, y - 0.05, a - 0.14], [b + 0.14, y - 0.05, a + 0.14], [b - 0.14, y - 0.05, a + 0.14], 0xfff1cf, LAMP); }
-  for (const s of [1, -1]) D.beam([0.05, y + h + 1.7, z + s * w * 0.36], [d * 0.8, y + h, z + s * w * 0.36], 0.06, 0x3a3a3a);
+  if (o.rods !== false) for (const s of [1, -1]) D.beam([0.05, y + h + 1.7, z + s * w * 0.36], [d * 0.8, y + h, z + s * w * 0.36], 0.06, 0x3a3a3a);
   const face = (m: string[]): Draw => (c, W, H) => {
     box(c, 0, 0, W, H, o.css);
     const top = o.name ? H * (m.length ? 0.42 : 0.94) : 0;
@@ -248,19 +307,19 @@ export function plinth(p: Place, x: number, z: number, w: number, d: number, h: 
   D.box(x, 0.09, z, w + 0.36, 0.48, d + 0.36, color, code, 'b'); D.box(x, h - 0.09, z, w + 0.2, 0.18, d + 0.2, color, 23);
 }
 
-/** Iron fence: rails and posts are solid shapes, the bars are a picture. */
+/** Iron fence: posts, two rails and upright bars. Solid. */
 export function railing(p: Place, pts: [number, number][], h = 1.2, color = 0x24282a, closed = false) {
-  const D = p.draw, css = `#${color.toString(16).padStart(6, '0')}`, n = pts.length;
+  const D = p.draw, n = pts.length;
   for (let i = 0; i < (closed ? n : n - 1); i++) {
-    const [ax, az] = pts[i], [bx, bz] = pts[(i + 1) % n], l = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.round(l / 2.4)), t = Math.atan2(bx - ax, bz - az);
+    const [ax, az] = pts[i], [bx, bz] = pts[(i + 1) % n], l = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.round(l / 2.4)), q = Math.max(1, Math.round(l / m / 0.2)), ux = ((bx - ax) / l) * 0.018, uz = ((bz - az) / l) * 0.018;
     const g = (k: number): [number, number, number] => { const x = ax + ((bx - ax) * k) / m, z = az + ((bz - az) * k) / m; return [x, p.under(x, z), z]; };
     for (let k = 0; k < m; k++) {
       const a = g(k), b = g(k + 1);
       D.beam([a[0], a[1] - 0.1, a[2]], [a[0], a[1] + h + 0.12, a[2]], 0.07, color);
       if (k === m - 1 && !closed) D.beam([b[0], b[1] - 0.1, b[2]], [b[0], b[1] + h + 0.12, b[2]], 0.07, color);
       for (const e of [0.12, h]) D.beam([a[0], a[1] + e, a[2]], [b[0], b[1] + e, b[2]], 0.045, color);
+      for (let j = 1; j < q; j++) { const f = j / q, x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f, z = a[2] + (b[2] - a[2]) * f; D.quad([x - ux, y + 0.1, z - uz], [x + ux, y + 0.1, z + uz], [x + ux, y + h + 0.07, z + uz], [x - ux, y + h + 0.07, z - uz], color, 0, true); }
       p.fence(a[0], a[2], b[0], b[2], Math.min(a[1], b[1]) - 0.3, Math.max(a[1], b[1]) + h);
-      p.board(l / m, h - 0.1, (c, W, H) => { c.clearRect(0, 0, W, H); c.fillStyle = css; const q = Math.round(l / m / 0.14); for (let j = 1; j < q; j++) c.fillRect((W * j) / q - 1.2, 0, 2.4, H); }, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + h / 2 + 0.05, (a[2] + b[2]) / 2, { a: t, both: true, cut: true, key: `rail:${(l / m).toFixed(1)}:${h}:${css}` });
     }
   }
 }
