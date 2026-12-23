@@ -10,12 +10,12 @@ import { audio, clamp, cos, D, Hold, hypot, type Kit, type Play, lag, max, min, 
 import { fling, pick, riseOf, STEP, step, type Shore, type Stone } from './skip';
 
 /** A pile of flat stones. The player stands at x, z and throws toward `a` (0 east, a quarter turn north). */
-interface Pile { id: string; x: number; z: number; a: number; /** Which side the pile lies on. */ side: 1 | -1; /** A little cairn beside the pile that can be seen from the path: toward the water, to the right, size. */ cairn: [number, number, number]; log?: boolean }
+interface Pile { id: string; x: number; z: number; a: number; /** Which side the pile lies on. */ side: 1 | -1; /** How far behind the thrower it lies, on a steep bank high enough to be seen. */ back?: number; /** A little cairn beside the pile that can be seen from the path: toward the water, to the right, size. */ cairn: [number, number, number]; log?: boolean }
 export const PILES: Pile[] = [
   { id: 'beach', x: 1855.4, z: 158.7, a: 38 * D, side: 1, cairn: [0.1, 1.1, 1], log: true },
   { id: 'rocks', x: 1363.2, z: -2150.9, a: 16 * D, side: -1, cairn: [-1.2, -0.3, 1] },
   { id: 'lagoon', x: 1588.7, z: -100.1, a: 8 * D, side: 1, cairn: [-1.2, 0.3, 1] },
-  { id: 'river', x: -2788.9, z: -1532.6, a: 238 * D, side: -1, cairn: [-1.3, 0, 1.4] },
+  { id: 'river', x: -2788.9, z: -1532.6, a: 238 * D, side: -1, back: 2.2, cairn: [-0.9, 0.2, 1.4] },
 ];
 const PERIOD = 1.1, COLORS = [0x8f9498, 0x7b7f84, 0xa39a8c, 0x6c7278, 0x9a8f83];
 const strength = (t: number) => 0.5 - 0.5 * cos((PI * t) / PERIOD);
@@ -56,7 +56,7 @@ export function stones(g: Game, kit: Kit) {
   g.games.add({ id: 'skips', name: 'Skipping stones', say: (n) => `${n} ${n === 1 ? 'skip' : 'skips'}`, x: PILES[2].x, z: PILES[2].z });
   for (const p of PILES) g.sites.add({ id: `stones:${p.id}`, x: p.x, z: p.z, r: 90, build: () => build(p) });
   /** Middle of the pile: beside the thrower and a step back from the water. */
-  const heap = (p: Pile): [number, number] => { const c = cos(p.a), s = sin(p.a), f = -0.55, r = 0.95 * p.side; return [p.x + f * c + r * s, p.z - f * s + r * c]; };
+  const heap = (p: Pile): [number, number] => { const c = cos(p.a), s = sin(p.a), f = -(p.back ?? 0.55), r = 0.95 * p.side; return [p.x + f * c + r * s, p.z - f * s + r * c]; };
 
   g.each.push((dt) => {
     rings.update(dt);
