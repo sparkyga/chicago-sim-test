@@ -34,6 +34,8 @@ export abstract class Band {
   gone = false;
   /** On its way out: the hour or the weather no longer suits it. */
   leaving = false;
+  /** Seconds since it came. Newcomers in the distance grow into view. */
+  age = 0;
   /** Share of sunlight where it is. */
   sun = 1;
   /** Somebody is in the air. */
@@ -88,7 +90,7 @@ export function potter(m: Member, s: Scene, o: Habits) {
   if (m.goal) {
     const dx = m.goal.x - b.x, dz = m.goal.z - b.z, d = Math.hypot(dx, dz);
     if (d < 0.05 * (1 + k.long * 3) + 0.02) { m.at = m.goal; m.goal = null; m.left = 0.4 + Math.random(); b.act = 'stand'; } else {
-      const left = b.turn(heading(dx, dz), b.afloat ? 1.8 + 2 * m.haste : m.haste ? 11 : 6, dt), v = Math.min(k.walk * (m.haste ? 2.6 : 1) * b.size, d * 4 + 0.05) * (left > 0.9 ? 0.15 : 1);
+      const left = b.turn(heading(dx, dz), b.afloat ? 1.8 + 2 * m.haste : (m.haste ? 11 : 6) * Math.min(1, Math.sqrt(0.08 / k.hip)), dt), v = Math.min(k.walk * (m.haste ? 2.6 : 1) * b.size, d * 4 + 0.05) * (left > 0.9 ? 0.15 : 1);
       // Wait for whoever is right in front.
       let stop = false;
       if (!m.haste) for (const o2 of o.all) { if (o2 === m) continue; const ex = o2.bird.x - b.x, ez = o2.bird.z - b.z, q = Math.hypot(ex, ez); if (q < o.gap && ex * dx + ez * dz > 0.6 * q * d) { stop = true; break; } }
@@ -99,7 +101,8 @@ export function potter(m: Member, s: Scene, o: Habits) {
       if (b.act !== 'alert') b.act = 'stand';
     }
   } else {
-    b.pace -= b.pace * gain(12, dt);
+    // The last step is taken to its end, and who swims glides on for a bit.
+    if (b.pace) { b.pace -= b.pace * gain(b.afloat ? 1.8 : 12, dt); if (b.pace < 0.03) b.pace = 0; else b.put(b.x - Math.sin(b.yaw) * b.pace * dt, b.y, b.z - Math.cos(b.yaw) * b.pace * dt); }
     if (o.face !== undefined && o.face !== null) b.turn(o.face, 1.6, dt);
     if ((m.left -= dt) <= 0) {
       if (Math.random() < o.roam && o.spots.length > 1) {
@@ -127,8 +130,8 @@ export function dodge(m: Member, x: number, z: number, { spots, all, gap, path }
   if (best && path(b.x, b.z, best.x, best.z)) { m.goal = best; m.left = 1; m.haste = 1.6; return true; }
   return false;
 }
-/** Keep feet on the ground while they walk. */
-export function settle(b: Bird, land: Land, y: number, dt: number) { const g = b.pace > 0.02 ? land.ground(b.x, b.z, y) : y, p = b.y + b.low - b.hop, n = p + clamp(g - p, -4 * dt, 4 * dt); b.put(b.x, n - b.low + b.hop, b.z); return g; }
+/** Keep feet on the ground. */
+export function settle(b: Bird, land: Land, y: number, dt: number) { const g = land.foot(b, y), p = b.y + b.low - b.hop, n = p + clamp(g - p, -4 * dt, 4 * dt); b.put(b.x, n - b.low + b.hop, b.z); return g; }
 
 /** Take off together. Those closest to the trouble go first. */
 export function launch(land: Land, list: Member[], route: Route, to: (Spot | null)[], offs: [number, number, number][], fromX: number, fromZ: number, quick: number) {

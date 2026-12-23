@@ -1,5 +1,5 @@
 // The animals of the city: in the right place at the right hour, out of walls and roads, shy or not as they should be.
-import { boot, pause, suite } from './boot.mjs';
+import { boot, pause, suite, THREE } from './boot.mjs';
 
 const t = suite('animals'), s = await boot({ radius: 420, save: { tutorial: true } }), { game, player: P, world: W, conditions: sky } = s, F = game.animals, L = F.land;
 await pause(300); // the net of streets and sidewalks
@@ -45,7 +45,7 @@ for (const [name, time, o] of [['noon', NOON], ['dusk', DUSK], ['night', NIGHT],
         if (b.kind === 'monarch' || m.trip || (b.kind === 'rat' && b.shown < 0.99) || (b.kind === 'squirrel' && b.state !== 'ground')) continue;
         if (W.collision.blocked(q.x, q.z, q.y + 0.08, q.y + 0.12)) note(`${b.kind} in a wall`, at);
         if (b.kind === 'cardinal' || m.at?.yaw !== undefined) continue; // on a perch
-        const g = W.surface(q.x, q.z), floor = g.water ? g.y : Math.max(g.y, W.floor(q.x, q.z, q.y + 0.4).y), y = q.y + (q.low ?? 0) - (q.hop ?? 0);
+        const g = W.surface(q.x, q.z), floor = g.water ? g.y : L.ground(q.x, q.z, q.y + 0.1), y = q.y + (q.low ?? 0) - (q.hop ?? 0);
         if (g.water !== !!q.afloat) note(`${b.kind} ${g.water ? 'walks on water' : 'swims on land'}`, at);
         if (Math.abs(y - floor) > 0.15) note(`${b.kind} ${y > floor ? 'floats' : 'sinks'} by ${Math.abs(y - floor).toFixed(2)}`, at);
         if ((g.cls === 1 || g.cls === 2) && b.kind !== 'coyote') note(`${b.kind} in the road`, at);
@@ -62,6 +62,41 @@ t.ok(['pigeon', 'sparrow', 'gull', 'goose', 'mallard', 'squirrel', 'monarch'].ev
 t.ok(seen.dusk.rabbit > 0 && seen.night.rat > 0 && !seen.night.squirrel && !seen.night.sparrow && !seen.night.monarch, 'rabbits at dusk, rats at night, squirrels and sparrows in bed');
 t.ok(['pigeon', 'gull', 'goose', 'squirrel'].every((k) => seen.january[k]) && !seen.january.mallard && !seen.january.monarch && !seen.january.rabbit, 'gulls, pigeons, geese and squirrels stay in winter, ducks and butterflies do not');
 t.ok(tris.max < 25000, `at most ${tris.max} triangles (${tris.where})`);
+
+// ------------------------------------------------- how they stand and move --
+{
+  // Lawns are drawn as large flat triangles. Feet belong on those, not on the finer heights of the map.
+  const ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0); let n = 0, off = 0, worst = '';
+  for (const [x, z] of [[1575, 335], [959, -1275], [-1430, 1816]]) {
+    await go(x, z, NOON); s.run(1);
+    const lawn = []; W.root.updateMatrixWorld(true); W.root.traverse((o) => { if (o.isMesh && o.material.name === 'ground') lawn.push(o); });
+    for (const b of F.bands) if (Math.hypot(b.x - P.x, b.z - P.z) < 40) for (const { q, m } of birds(b)) {
+      if (m.trip || q.afloat || m.at?.yaw !== undefined || b.kind === 'monarch' || b.kind === 'cardinal' || (b.kind === 'squirrel' && b.state !== 'ground')) continue;
+      const y = q.lie.y; ray.set(new THREE.Vector3(q.x, y + 0.5, q.z), down); ray.far = 1;
+      const hit = ray.intersectObjects(lawn, false)[0]; if (!hit) continue;
+      n++; const e = Math.abs(hit.point.y - y); if (e > off) { off = e; worst = b.kind; }
+    }
+  }
+  t.ok(n > 15 && off < 0.02, `${n} animals stand on the ground as it is drawn (at most ${(off * 100).toFixed(1)} cm off${worst ? `, a ${worst}` : ''})`);
+}
+{
+  // Nothing jumps, spins like a top, or slides about without moving its legs.
+  const last = new Map(), odd = {}, H = 1 / 60; let n = 0;
+  for (const [x, z, time] of [[959, -1275, NOON], [1290, -520, NOON], [-307, -2215, NOON], [1575, 340, NOON], [1700, 600, DUSK], [-1716, -2394, NIGHT]]) {
+    await go(x, z, time); last.clear();
+    for (const f of [() => {}, () => { for (const f of game.onEmote) f('clap'); }]) { f(); s.run(12, () => {
+      for (const b of F.bands) for (const { q, m } of birds(b)) {
+        const o = last.get(q), turn = o && Math.abs(Math.atan2(Math.sin(q.yaw - o[3]), Math.cos(q.yaw - o[3]))) / H, v = o && Math.hypot(q.x - o[0], q.z - o[2]) / H, up = o && Math.abs(q.y - o[1]) / H;
+        last.set(q, [q.x, q.y, q.z, q.yaw, b.state, !!m.trip]);
+        if (!o || Math.hypot(b.x - P.x, b.z - P.z) > 90 || (b.shown ?? 1) < 0.9 || o[4] !== b.state) continue; // far away they move in steps; a squirrel changes its hold when it leaves a tree
+        n++;
+        const w = v > 22 || up > 13 ? 'jumps' : turn > 21 ? 'spins' : !m.trip && !o[5] && !q.afloat && q.pace !== undefined && b.kind !== 'monarch' && (b.state ?? 'ground') === 'ground' && v > q.pace + 0.6 ? 'slides' : null;
+        if (w) odd[`${b.kind} ${w}`] ??= `(${q.x.toFixed(1)}, ${q.z.toFixed(1)}) ${v.toFixed(1)} m/s, up ${up.toFixed(1)}, turns ${turn.toFixed(0)}, legs ${q.pace.toFixed(2)}`;
+      }
+    }); }
+  }
+  t.ok(n > 10000 && !Object.keys(odd).length, `${n} steps, nobody jumps, spins or slides${Object.entries(odd).map(([k, w]) => `\n     ${k} ${w}`).join('')}`);
+}
 
 // ----------------------------------------------------------------- pigeons --
 await go(-1430, 1816, NOON);
@@ -132,7 +167,7 @@ await go(-1430, 1816, NOON);
 // -------------------------------------------------------- rat, carts, coyote --
 {
   await go(-1716, -2394, NIGHT);
-  const all = [...L.carts.rows.values()].flatMap((r) => r.carts), alone = all.filter((c) => !W.collision.blocked(c.x - Math.cos(c.a) * 0.75, c.z + Math.sin(c.a) * 0.75, c.y + 0.4, c.y + 0.6)).length, was = JSON.stringify(all.slice(0, 5));
+  const all = [...L.carts.rows.values()].flatMap((r) => r.carts), places = () => JSON.stringify([...L.carts.rows.values()].flatMap((r) => r.carts).slice(0, 5).map((c) => [c.x, c.z, c.a, c.blue])), alone = all.filter((c) => !W.collision.blocked(c.x - Math.cos(c.a) * 0.75, c.z + Math.sin(c.a) * 0.75, c.y + 0.4, c.y + 0.6)).length, was = places();
   let near = 0, rats = 0;
   for (let i = 0; i < 6 && !rats; i++) { fresh(); rats = of('rat').length; }
   for (const b of of('rat')) if (b.dens.some((d) => Math.hypot(d.x - b.c.x, d.z - b.c.z) < 5)) near++;
@@ -146,7 +181,7 @@ await go(-1430, 1816, NOON);
   const f = [Math.cos(c.a), -Math.sin(c.a)]; step(c.x + f[0] * 2, c.z + f[1] * 2); s.face(c.x, c.z); s.hold('KeyW', 1.5);
   t.ok(Math.hypot(P.x - c.x, P.z - c.z) > 0.55, 'a cart is solid');
   await go(2098, 640, NOON); await go(-1716, -2394, NOON);
-  t.ok(JSON.stringify([...L.carts.rows.values()].flatMap((r) => r.carts).slice(0, 5)) === was && !of('rat').length, 'the carts are in the same places by day, the rats are not to be seen');
+  t.ok(places() === was && !of('rat').length, 'the carts are in the same places by day, the rats are not to be seen');
 }
 {
   // It comes from the side into view, looks, and is gone for good a little later.
@@ -209,7 +244,7 @@ await go(-1430, 1816, NOON);
   beside(c, 12);
   P.yaw += Math.PI; for (const k of Object.keys(C)) if (k.startsWith('seen:')) delete C[k];
   s.run(2); const behind = !!C['seen:goose'];
-  const xp = s.store.data.xp; s.face(c.x, c.z); s.run(2);
+  F.hush = 0; const xp = s.store.data.xp; s.face(c.x, c.z); s.run(2);
   const got = s.store.data.xp - xp, kinds = Object.keys(C).filter((k) => k.startsWith('seen:'));
   s.run(4); const again = s.store.data.xp - xp - got, more = Object.keys(C).filter((k) => k.startsWith('seen:')).length - kinds.length;
   t.ok(!behind && C['seen:goose'] === 1 && got >= 5 && (again === 0 || more > 0), `spotting a goose: only on screen, ${got} XP for ${kinds.length} kind(s), once`);

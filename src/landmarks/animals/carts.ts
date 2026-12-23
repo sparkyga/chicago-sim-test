@@ -41,7 +41,7 @@ function shape() {
 export class Carts {
   readonly mesh: THREE.InstancedMesh;
   private rows = new Map<string, Row>();
-  private stale = false;
+  private stale = false; private age = 0;
   private made = 0;
   n = 0;
 
@@ -105,6 +105,7 @@ export class Carts {
       if (performance.now() - t0 > ms) break;
       this.at(i, j);
     }
+    if (this.age !== land.age) { this.age = land.age; this.stale = true; } // more is known about the ground they stand on
     if (this.stale) this.fill();
   }
   clear() { for (const r of this.rows.values()) if (r.solids) this.land.g.world.collision.remove(r.solids); this.rows.clear(); this.stale = true; }
@@ -112,7 +113,7 @@ export class Carts {
   private fill() {
     const m = new THREE.Matrix4(), black = new THREE.Color(0x2b2e31), blue = new THREE.Color(0x2a5c9e), { mesh } = this;
     this.stale = false; this.n = 0;
-    for (const r of this.rows.values()) for (const c of r.carts) if (this.n < MAX) { mesh.setMatrixAt(this.n, m.makeRotationY(c.a).setPosition(c.x, c.y, c.z)); mesh.setColorAt(this.n++, c.blue ? blue : black); }
+    for (const r of this.rows.values()) for (const c of r.carts) if (this.n < MAX) { c.y = this.land.ground(c.x, c.z); mesh.setMatrixAt(this.n, m.makeRotationY(c.a).setPosition(c.x, c.y, c.z)); mesh.setColorAt(this.n++, c.blue ? blue : black); }
     mesh.count = this.n; mesh.visible = this.n > 0;
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
