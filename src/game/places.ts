@@ -23,7 +23,7 @@ export const PLACES: Place[] = [
   p('mercury', 'Mercury Theater', -1139, 3358, 26, 'A small stage two doors up from the Music Box.'),
   p('alta', 'Alta Vista Terrace', -541, 3541, 45, 'Row houses from 1900 to 1904. Each has a near twin diagonally across the street.'),
   p('wunders', "Wunder's Cemetery", -680, 3677, 60, 'Founded in 1859 by a German Lutheran church.'),
-  p('clocktower', 'Waveland Clock Tower', 738, 3542, 40, 'The Wolford Memorial Tower, beside the Marovitz golf course.', { alt: 'Sydney Marovitz golf' }),
+  p('clocktower', 'Waveland Clock Tower', 738, 3542, 48, 'The Wolford Memorial Tower, beside the Marovitz golf course.', { alt: 'Sydney Marovitz golf' }),
   p('birds', 'Bill Jarvis Bird Sanctuary', 773, 3206, 70, 'Fenced woods where migrating birds rest.', { alt: 'migratory' }),
   p('totem', 'Kwanusila totem pole', 627, 3219, 28, 'The first pole here was a gift from James Kraft in 1929.', { alt: 'Kwa-Ma-Rolas' }),
   p('belmontharbor', 'Belmont Harbor', 990, 2600, 130, 'Boats from May to October.', { alt: 'yacht' }),

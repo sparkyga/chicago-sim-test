@@ -12,6 +12,7 @@ const way = function (K, t) {
 const dice = async function (n) {
   const G = sim.game, L = G.street, { U } = await import('/src/render/materials.ts');
   while (!L.ready) await new Promise((r) => setTimeout(r, 10));
+  sim.input.clear(); R.held = [];
   let s = n * 7919; const roll = () => (s = (s * 16807) % 2147483647) / 2147483647;
   Math.random = roll; L.traffic.rnd = L.walkers.rnd = roll; L.last = [1e9, 1e9];
   U.uTime.value = 1000 + n; G.trains.fleet.clock = 36000 + n * 10;
@@ -118,10 +119,11 @@ module.exports = [
       await R.go(467, -30); await this.dice(7);
       const M = sim.game.sites.live.get('courts:27').root.children.find((m) => m.userData.tennis).userData, T = (this.T = M.tennis), Y = (this.Y = M.court), c = Y.courts[1], [x, z] = c.world(-1.2, 5);
       P.x = x; P.z = z; sim.advance(0.2, 1 / 30); T.start(Y, c); sim.advance(3.5, 1 / 30);
-      for (let i = 0; i < 1200; i++) { this.play(); sim.advance(1 / 30, 1 / 30); const r = T.rally, s = r.far.stroke; if (r.n >= 4 && s?.hit && s.at - r.t < 0.24) break; }
+      for (let i = 0; i < 1200; i++) { this.play(); sim.advance(1 / 30, 1 / 30); const r = T.rally; if (r.n >= 5 && r.phase === 'live' && r.turn === 1 && this.due && this.due + 0.15 - r.t < 0.3) break; }
+      [this.x0, this.z0] = [T.rally.near.x, T.rally.near.z];
     },
     frame() { this.play(); },
-    camera(t) { const f = this.T.frame, y = f.y(0, 0), p = f.world(-16.6, -1.3 + 0.12 * t), q = f.world(4, 0.35); this.Y.cues.mesh.visible = false; R.look([p[0], y + 1.25, p[1]], [q[0], y + 1.1, q[1]], 42); },
+    camera(t) { const f = this.T.frame, y = f.y(0, 0), C = sim.stage.camera, p = f.world(this.x0 - 3.5 + 0.12 * t, this.z0 * 0.8 - 1.25), q = f.world(7, this.z0 * 0.3 - 0.1); this.Y.cues.mesh.visible = false; C.near = 0.12; R.look([p[0], y + 1.42, p[1]], [q[0], y + 1.05, q[1]], 41); C.updateProjectionMatrix(); }, // the game's own view of the court cuts off what is close
   },
   {
     id: 'golf', seconds: 2, way, dice, date: '2026-06-20T19:20:00-05:00', caption: { text: 'Mini golf', from: 0.15 },
@@ -158,16 +160,18 @@ module.exports = [
       await tap('KeyE'); await tap('Digit2');
       for (let i = 0; i < 400 && G.act?.peek?.().phase !== 'aim'; i++) sim.advance(1 / 30, 1 / 30);
       if (G.act?.peek?.().phase !== 'aim') throw new Error('nobody plays');
-      sim.advance(0.6, 1 / 30);
+      sim.advance(5, 1 / 30); // the other one sits down to watch
       // Which throw lands on the board and slides into the hole?
       const B = T.BOARD, foot = (this.foot = Math.max(y(H + 0.6, 0) + 0.005, ...[0, 0.6, 1.2].flatMap((u) => [y(H + u, -B.half), y(H + u, B.half)]).map((v) => v - 0.02))), from = [-(T.APART + 0.62) + 0.42, 0.82 + 0.235, 0.93 + y(-H - 0.62, 0.82) - foot], dir = Math.atan2(-from[1], B.hole - from[0]), [wx, wz] = sim.stage.conditions.wind, wind = [wx * Math.cos(l.a) - wz * Math.sin(l.a), wx * Math.sin(l.a) + wz * Math.cos(l.a)];
       let best = null;
       for (let m = 16; m < 78; m++) { const b = T.bag(true); T.toss(b, from, 0.5 - 0.5 * Math.cos((Math.PI * m) / 60 / 1.3), dir, 36 * D); let land = null, k = 0; while (k < 2000 && T.moving(b)) { T.step([b], wind); k++; if (land === null && b.at === 'board') land = [b.u, k / 240]; } if (b.at === 'in' && land && (!best || Math.abs(land[0] - 0.5) < Math.abs(best.u - 0.5))) best = { m, u: land[0], t: land[1], end: k / 240 }; }
       this.throw = best; if (!best) throw new Error('no such throw');
-      sim.input.set('Space', true); let m = best.m - 8; sim.advance(1 / 60, 1 / 60); if (m % 2) { sim.advance(1 / 60, 1 / 60); m--; } sim.advance((m - 2) / 60, 1 / 30); R.held = ['Space']; this.left = 5; this.roll = Math.random;
+      // Thrown so that it lands after one second. Nothing shakes the hand.
+      const roll = Math.random; sim.input.set('Space', true); for (let i = 0; i < best.m; i++) sim.advance(1 / 60, 1 / 60); sim.input.set('Space', false);
+      Math.random = () => 0.25; for (let i = 0; i < 30 && G.act.peek().phase !== 'fly'; i++) sim.advance(1 / 30, 1 / 30); Math.random = roll;
+      sim.advance(Math.round((best.t - 1) * 30 - 1) / 30, 1 / 30);
     },
-    frame() { if (--this.left <= 0) R.keys(); Math.random = sim.game.act?.peek?.().phase === 'swing' ? () => 0.25 : this.roll; }, // this throw comes out just as it was meant
-    camera(t) { const [a, b, h, c, d, e] = this.way([[0, 6.35, 0.62, 0.72, 2.2, 0.12, 0.62], [2, 6.2, 0.5, 0.66, 2.2, 0.1, 0.5]], t), p = this.at2(a, b), q = this.at2(c, d), o = sim.stage.scene.getObjectByName('lawn-dots'); if (o) o.visible = false; R.look([p[0], this.foot + h, p[1]], [q[0], this.foot + e, q[1]], 48); },
+    camera(t) { const [a, b, h, c, d, e] = this.way([[0, 7.35, 1.02, 0.98, 1.4, -0.05, 0.62], [2, 7.05, 0.86, 0.9, 1.4, 0, 0.5]], t), p = this.at2(a, b), q = this.at2(c, d), o = sim.stage.scene.getObjectByName('lawn-dots'); if (o) o.visible = false; R.look([p[0], this.foot + h, p[1]], [q[0], this.foot + e, q[1]], 36); },
   },
   {
     id: 'roofs', seconds: 3, way, dice, fly: true, date: '2026-06-20T06:08:00-05:00', caption: { text: '52,000 real buildings', sub: 'Heights measured by laser', from: 0.25 },
@@ -182,8 +186,9 @@ module.exports = [
   {
     id: 'goat', seconds: 3, way, dice, alone: true, date: '2026-06-20T20:42:00-05:00', save: { keys: ['beach', 'hamlin', 'walsh'] },
     async setup() {
+      const P = sim.player, G = sim.game; sim.store.data.door = false; G.sites.drop('hunt-door');
       await R.go(-365.2, -3108.6, 0.8); await this.dice(13);
-      const P = sim.player, G = sim.game; P.place(-365.35, -3109.2, 0.9); sim.advance(0.6, 1 / 30);
+      P.place(-365.35, -3109.2, 0.9); sim.advance(0.6, 1 / 30);
       sim.input.set('KeyE', true); sim.advance(1 / 30, 1 / 30); sim.input.set('KeyE', false);
       if (G.act?.title !== 'Three locks') throw new Error('the door did not open');
       sim.advance(4.42, 1 / 30); G.fx.life.fill(1e-3); sim.advance(1 / 30, 1 / 30); // without the confetti

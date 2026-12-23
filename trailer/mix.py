@@ -79,7 +79,7 @@ def place(cut, shots, music):
         old = f.stat().st_mtime < f.with_name("sound.json").stat().st_mtime if f.with_name("sound.json").exists() else False
         l = follow(x[:, :k], 0.1)
         top = l.max()
-        want = -19 + 0.45 * (top + 22)
+        want = min(-18, -19 + 0.45 * (top + 22))
         if loud[min(len(loud) - 1, i // STEP + int(l.argmax()))] < -45:
             want += 5  # nobody else is playing
         dips[i // STEP:(i + k) // STEP] = c.get("dip", DIP.get(c["shot"], 0))

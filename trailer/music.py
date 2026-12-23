@@ -334,8 +334,8 @@ def hit(t, v=1.0, dull=False):
 BEADS = (0.62, 0.34, 0.9, 0.42)  # how hard the shaker is on each sixteenth of a beat
 
 
-def drums(bar, claps=1.0, hats=1.0, shaker=0.0, congas=0.0, ride=0.0, rims=0.0, steps=(0, 4, 8, 12), thin=(0, 0), rest=(0, 0)):
-    """One bar. Between the two times in `thin` it holds back, between those in `rest` it is silent."""
+def drums(bar, claps=1.0, hats=1.0, shaker=0.0, congas=0.0, ride=0.0, rims=0.0, steps=(0, 4, 8, 12), thin=(0, 0), rest=(0, 0), bare=None):
+    """One bar. Between the two times in `thin` it holds back, between those in `rest` it is silent, and at `bare` nobody claps."""
     inside = lambda s, w: w[0] <= at(bar, s) < w[1]
 
     def play(k, s, y, gain, pan=0.0, early=0.0):
@@ -346,7 +346,7 @@ def drums(bar, claps=1.0, hats=1.0, shaker=0.0, congas=0.0, ride=0.0, rims=0.0, 
         if not inside(s, rest):
             hit(at(bar, s))
     for s in (4, 12):
-        if claps and not inside(s, thin):
+        if claps and not inside(s, thin) and at(bar, s) != bare:
             play("clap", s, clap(bar % 3), claps, 0, 0.0105)
     for s in (2, 6, 10, 14):
         play("hats", s, hat((bar * 4 + s) % 5, 0.055, 0.045), hats * (1 if s % 8 == 6 else 0.88) * (0.45 if inside(s, thin) else 1), 0.12)
@@ -479,11 +479,12 @@ def moments(shots):
 
 def groove_in_c():
     """8 to 40. Four bars go round four times."""
+    together = abs(HIT - BACK) < 0.06
     for bar in range(4, 20):
         k, t, last = bar % 4, bar * 2, bar == 19
         train = 28 <= t < 33
         drums(bar, claps=t >= 12, hats=0.8 if t < 12 else 1, shaker=0 if t < 12 else 1.05 if train else 0.75, congas=0.6 if train else 0, rims=0 if t < 12 else 0.6,
-              steps=(0, 4) if last else (0, 4, 8, 12), thin=(33, 37), rest=(23, BACK))
+              steps=(0, 4) if last else (0, 4, 8, 12), thin=(33, 37), rest=(23, BACK), bare=BACK if together else None)  # there the bat is the clap
         if bar in (11, 12):
             continue
         easy = 0.9 if bar in (17, 18) else 1
@@ -532,7 +533,7 @@ def groove_in_c():
         bed(max(24, BACK), 26, (55, 59, 64, 71), 0.78, 1900, 0.1, 0.35)
     up = BACK if BACK > 23 else np.ceil(HIT * 8) / 8
     plucks([(up + i / 8, m, 0.62 + 0.05 * i) for i, m in enumerate((67, 71, 74, 76, 79, 83))])
-    crash(BACK if BACK > 23 else 24, 0.9)
+    crash(24 if BACK == 23 else BACK + 0.5 * together, 0.9)
     # The last bar lets go.
     line(19, ((0, 38, 3.4, .9), (4, 33, 1.6, .7), (6, 38, 1.6, .7), (8, 31, 6.5, .8)))
     chord("keys", DM9, at(19), 0.42, 0.62)
