@@ -1,0 +1,7 @@
+/* A key on its way to the slots beside the XP bar, and the slot it lands in. */
+.keyfly { position: fixed; left: 0; top: 0; z-index: 5; pointer-events: none; line-height: 0; filter: drop-shadow(0 1px 3px #17252f99); }
+.keyfly svg { width: 22px; height: 11px; fill: #ffd166; stroke: #ffd166; stroke-width: 1.2; }
+.slot.late svg { fill: none !important; stroke: #f7f5ee8c !important; }
+.slot.new { animation: keyin .8s ease-out; }
+@keyframes keyin { 0% { transform: scale(1.9); } 60% { transform: scale(.92); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .slot.new { animation: none; } }

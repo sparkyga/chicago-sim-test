@@ -63,6 +63,8 @@ export class Locals {
   /** Lines heard from someone. 0 means not met yet. */
   heard(l: Local) { return this.g.store.data.counts[`met:${l.id}`] ?? 0; }
   get met() { return this.list.filter((l) => this.heard(l)).length; }
+  /** The figure of someone who is around right now, for things they hold. */
+  figure(l: Local): Person | undefined { return this.shown.get(l); }
 
   private around(l: Local) {
     const h = l.hours;
