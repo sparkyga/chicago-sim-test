@@ -14,11 +14,11 @@ const MOUTHS = [
 ];
 /** Height of the street beside each cutting, every 8 m from the mouth: next to the track that goes in, and next to the one that comes out. */
 const STREET: Record<string, [number[], number[]]> = {
-  red: [[4.71, 4.6, 4.5, 4.5, 4.65, 4.77, 4.94, 5.17, 5.22, 5.27, 5.28, 5.3, 5.32, 5.37, 5.41, 5.44, 5.49, 5.45, 5.4, 5.38, 5.34, 5.28, 5.22, 5.18, 5.14], [4.71, 4.52, 4.4, 4.62, 4.8, 4.73, 4.68, 4.43, 2.94, 2.6, 3.17, 3.08, 3.14, 3.44, 3.48, 3.66, 5.12, 5.4, 5.4, 5.37, 5.31, 5.27, 5.19, 5.12, 5.07]],
-  blue: [[4.72, 4.8, 5, 5.3, 5.56, 5.57, 5.57, 5.6, 5.57, 5.57, 5.55, 5.54, 5.47, 5.2, 5.12, 5.12, 5.1, 5.28, 5.32, 5.27, 5.27], [5.21, 5.28, 5.37, 5.45, 5.47, 5.43, 5.41, 5.37, 5.4, 5.37, 5.31, 5.26, 5.22, 5.11, 5.08, 5.14, 5.22, 5.24, 5.26, 5.33, 5.38]],
+  red: [[4.72, 4.7, 4.75, 4.85, 5.03, 5.07, 5.12, 5.19, 5.23, 5.28, 5.31, 5.33, 5.34, 5.38, 5.42, 5.46, 5.49, 5.45, 5.42, 5.4, 5.36, 5.32, 5.27, 5.23, 5.18], [4.93, 4.97, 4.98, 5.01, 5.04, 5.01, 5.06, 4.8, 3.7, 3.44, 3.69, 3.65, 3.67, 3.87, 3.94, 4.1, 5.02, 5.42, 5.4, 5.38, 5.34, 5.31, 5.21, 5.15, 5.11]],
+  blue: [[4.9, 5, 5.15, 5.35, 5.57, 5.58, 5.59, 5.61, 5.58, 5.57, 5.56, 5.55, 5.46, 5.21, 5.13, 5.13, 5.13, 5.29, 5.33, 5.28, 5.28], [5.22, 5.3, 5.38, 5.45, 5.48, 5.44, 5.42, 5.39, 5.41, 5.38, 5.32, 5.27, 5.24, 5.13, 5.09, 5.17, 5.26, 5.27, 5.29, 5.36, 5.4]],
 };
 /** From the middle of the track to the retaining wall, and to where the street begins. The ground of the map is too coarse for a clean edge in between. */
-const WALLS = 2.4, EDGE = 6.4;
+const WALLS = 2.4, EDGE = 8.2;
 
 /** Points beside a track, on the side away from the other one, every 2 m from the mouth. */
 function beside(line: Line, other: Line, s0: number, dir: number, n: number) {
@@ -33,7 +33,7 @@ function beside(line: Line, other: Line, s0: number, dir: number, n: number) {
 /** Concrete wall that holds the street back, a railing on top and the pavement behind it. */
 function retain(B: Kit, line: Line, other: Line, s0: number, dir: number, street: number[]) {
   const D = B.draw, side = beside(line, other, s0, dir, (street.length - 1) * 4 + 1), rows = side.map((o, k) => {
-    const i = Math.min(street.length - 2, k >> 2), top = street[i] + (street[i + 1] - street[i]) * (k / 4 - i) + 0.04, P = (d: number, y: number) => { const [x, z] = o.at(d); return [x, y, z] as [number, number, number]; };
+    const i = Math.min(street.length - 2, k >> 2), top = street[i] + (street[i + 1] - street[i]) * (k / 4 - i) + 0.1, P = (d: number, y: number) => { const [x, z] = o.at(d); return [x, y, z] as [number, number, number]; };
     return [P(WALLS, o.y - 0.9), P(WALLS, top + 0.25), P(WALLS + 0.3, top + 0.25), P(WALLS + 0.3, top), P(EDGE, top), P(EDGE, top - 0.9)];
   }), L = rows.map((r) => r.map((v) => B.local(...v)));
   const [a, b] = L, up = (b[1][2] - a[1][2]) * (a[2][0] - a[1][0]) - (b[1][0] - a[1][0]) * (a[2][2] - a[1][2]) > 0;
@@ -128,7 +128,7 @@ export function mouths(g: Game, lines: Line[]) {
   /** Room for a retaining wall: the ground goes down to the rails behind it, and nothing stands on the strip that covers that. */
   const room = (line: Line, other: Line, s0: number, dir: number, n: number, posts: boolean) => {
     const side = beside(line, other, s0, dir, n);
-    g.world.regrade(side.map((o) => [...o.at(2.1), o.y, 0]), 30);
+    g.world.regrade(side.map((o) => [...o.at(2.1), o.y, 0]), -99); // the ground only: the Brown Line's rails run above
     g.world.clearing([...side.map((o) => o.at(1.6)), ...side.map((o) => o.at(EDGE - 0.4)).reverse()], { furniture: posts });
   };
   for (const m of MOUTHS) {
