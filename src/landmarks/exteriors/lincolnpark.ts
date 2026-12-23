@@ -69,10 +69,12 @@ function guitar(p: Place, x: number, y: number, z: number) {
 }
 export function oldTownSchool(k: Kit) {
   const p = k.wall(-111.1, 216.7, -126, 217.1), D = p.draw;
-  // The doors are in the recess between the two halves of the front, so only the halves are painted.
-  ground(p, 4.9, 4.9, 4, 'www', { wall: '#7a3a2c', frame: '#2b1a14', base: '#4a2a20', solid: 0x7a3a2c }); ground(p, -4.5, 5.7, 4, 'wpw', { wall: '#7a3a2c', frame: '#2b1a14', base: '#4a2a20', solid: 0x7a3a2c });
-  D.box(0.14, 4.65, 0.1, 0.36, 1.2, 14.6, 0x1f4a3a); D.box(0.16, 5.3, 0.1, 0.5, 0.12, 14.9, 0xd8b65a);
-  p.board(14.2, 1.05, label('OLD TOWN SCHOOL OF FOLK MUSIC', '#fbf0cf', '#1f4a3a', { lit: true }), 0.33, 4.65, 0.1, { px: 72 });
+  // A round bay stands out from the middle of the front, so the name goes left of it, across it and right of it.
+  ground(p, 4.9, 4.9, 4, 'www', { wall: '#7a3a2c', frame: '#2b1a14', base: '#4a2a20', solid: 0x7a3a2c }); ground(p, -4.5, 5.7, 4, 'wdw', { wall: '#7a3a2c', frame: '#2b1a14', base: '#4a2a20', solid: 0x7a3a2c });
+  for (const [t, z, w, x] of [['OLD TOWN SCHOOL', 4.92, 5, 0], ['OF', 0.52, 2.5, 0.86], ['FOLK MUSIC', -4.52, 5.8, 0]] as [string, number, number, number][]) {
+    D.box(x + 0.14, 4.65, z, 0.3, 1.2, w, 0x1f4a3a); D.box(x + 0.16, 5.3, z, 0.44, 0.12, w + 0.1, 0xd8b65a);
+    p.board(w - 0.15, 1.05, label(t, '#fbf0cf', '#1f4a3a', { lit: true }), x + 0.305, 4.65, z, { px: 90 });
+  }
   guitar(p, 1.15, 5.9, -5.6); D.beam([0, 6.5, -5.6], [0.6, 6.5, -5.6], 0.08, 0x24282a); D.beam([0, 8.3, -5.6], [1.1, 8.3, -5.6], 0.08, 0x24282a);
 }
 
@@ -223,8 +225,8 @@ function swan() {
 export function brauer(k: Kit) {
   const y = k.ground(1318, 95), D0 = Math.atan2(-0.244, 0.97), p = k.at(1331.6, 97.4, D0, y), D = p.draw, tile = 0x55745f, e = 15.85 - y;
   // The green tile roof of the great hall: a hipped slope with a lantern along the ridge.
-  roofed(p, [0, -10.4], [0, 10.4], 13.6, e, e + 4.6, tile, M.TILE, { hipA: 7.6, hipB: 7.6, over: 0.9 });
-  D.box(0, e + 4.6, 0, 3, 0.9, 6.6, 0x8f5b41, M.BRICK, 'b'); pitched(D, [0, -3.5], [0, 3.5], 1.7, e + 5.05, e + 6, tile, M.TILE, { hipA: 1.3, hipB: 1.3, over: 0.35 });
+  roofed(p, [0, -15.1], [0, 15.1], 14.9, e, e + 5, tile, M.TILE, { hipA: 10.5, hipB: 10.5, over: 1 });
+  D.box(0, e + 5, 0, 3, 0.9, 7.6, 0x8f5b41, M.BRICK, 'b'); pitched(D, [0, -4], [0, 4], 1.7, e + 5.45, e + 6.4, tile, M.TILE, { hipA: 1.3, hipB: 1.3, over: 0.35 });
   for (const s of [1, -1]) { D.box(-6.8, e + 3.1, s * 8.4, 1.1, 5.6, 1.6, 0x8f5b41, M.BRICK, 'b'); D.box(-6.8, e + 5.95, s * 8.4, 1.4, 0.18, 1.9, 0xcfc4ab, M.CONCRETE); }
   fascia(k.wall(1319.9, 83.5, 1314.7, 104.2), 'CAFE BRAUER', 0, 5.2, 7.6, 0.72, '#f1e6c4', '#3d5a48', { font: SERIF, weight: 700, lit: true, out: 0.15 });
   if (!warm()) return;

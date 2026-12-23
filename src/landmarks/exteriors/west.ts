@@ -99,14 +99,15 @@ export function hideout(k: Kit) {
 // ------------------------------------------------------------ Cortland ----
 /** Middle of the deck: +x to the east bank, +z downstream. */
 export const BRIDGE = { x: -1184.85, z: 337.2, a: 0.2973 };
-/** Where the bell hangs. */
-export const BELL: XZ = [-1167.6, 324.6];
+/** Where the bell hangs: on the north sidewalk, beside the tender's house. */
+export const BELL: XZ = [-1172.1, 320.2];
 export function cortland(k: Kit) {
-  const c = 0x6b2f2a, top = k.g.world.floor(BRIDGE.x, BRIDGE.z, 1e4).y, p = k.at(BRIDGE.x, BRIDGE.z, BRIDGE.a, top), D = p.draw, HX = 24.5, Z = 12.75;
+  const c = 0x6b2f2a, top = k.g.world.floor(BRIDGE.x, BRIDGE.z, 1e4).y, p = k.at(BRIDGE.x, BRIDGE.z, BRIDGE.a, top), D = p.draw, HX = 24.5, Z = 13.15;
   // Two leaves meet in the middle. Their trusses stand above the deck, tallest at the banks, and curve down under it.
   const up = (x: number) => 1.5 + 3.6 * Math.pow(Math.abs(x) / HX, 1.5), dn = (x: number) => -1.7 - 2.6 * Math.pow(Math.abs(x) / HX, 1.8), n = 8;
   for (const s of [1, -1]) for (const h of [1, -1]) {
-    const z = s * Z, X = (i: number) => h * (0.25 + ((HX - 0.25) * i) / n), v = (i: number, y: number) => [X(i), y, z];
+    const z = s * Z, end = s < 0 && h > 0 ? 18.5 : HX, X = (i: number) => h * (0.25 + ((end - 0.25) * i) / n), // the tender's house stands at one corner
+      v = (i: number, y: number) => [X(i), y, z];
     for (let i = 0; i < n; i++) {
       D.beam(v(i, up(X(i))), v(i + 1, up(X(i + 1))), 0.42, c, G); D.beam(v(i, dn(X(i))), v(i + 1, dn(X(i + 1))), 0.42, c, G);
       D.beam(i % 2 ? v(i, up(X(i))) : v(i, 0.15), i % 2 ? v(i + 1, 0.15) : v(i + 1, up(X(i + 1))), 0.24, c, G); D.beam(i % 2 ? v(i, dn(X(i))) : v(i, -0.9), i % 2 ? v(i + 1, -0.9) : v(i + 1, dn(X(i + 1))), 0.24, c, G);
@@ -114,10 +115,11 @@ export function cortland(k: Kit) {
     for (let i = 0; i <= n; i++) D.beam(v(i, dn(X(i))), v(i, up(X(i))), 0.28, c, G);
     D.beam(v(0, 0.12), v(n, 0.12), 0.34, c, G);
     p.fence(X(0), z, X(n), z, -1, 3);
+    for (const y of [up(X(0)), dn(X(0)), up(X(n)), dn(X(n))]) D.box(y === up(X(0)) || y === dn(X(0)) ? X(0) : X(n), y, z, 0.5, 0.5, 0.5, c, G); // plates over the open ends
+    D.box(X(n), up(X(n)) + 0.3, z, 0.6, 0.5, 0.6, 0xffe2a6, M.LAMP); D.box(X(n), up(X(n)) + 0.62, z, 0.8, 0.14, 0.8, c);
   }
-  // Rivets of light at the joint, and the name of the thing on a plate at each end.
-  for (const s of [1, -1]) for (const h of [1, -1]) { D.box(h * HX, up(HX) + 0.3, s * Z, 0.6, 0.5, 0.6, 0xffe2a6, M.LAMP); D.box(h * HX, up(HX) + 0.62, s * Z, 0.8, 0.14, 0.8, c); }
-  for (const h of [1, -1]) { p.board(3.6, 0.7, (q, W, H) => { box(q, 0, 0, W, H, '#5a4a2c'); q.strokeStyle = '#e9d9a8'; q.lineWidth = H * 0.05; q.strokeRect(H * 0.08, H * 0.08, W - H * 0.16, H * 0.84); write(q, 'CORTLAND STREET BRIDGE  1902', W / 2, H / 2, W * 0.88, H * 0.42, '#e9d9a8', { font: SERIF, weight: 700 }); }, h * (HX - 5), 1.45, -Z + 0.3, { a: -Q, px: 110, key: 'plate' }); D.box(h * (HX - 5), 1.45, -Z + 0.25, 3.7, 0.78, 0.08, 0x5a4a2c); }
+  // The name of the thing on a plate at each end.
+  for (const h of [1, -1]) { p.board(3.6, 0.7, (q, W, H) => { box(q, 0, 0, W, H, '#5a4a2c'); q.strokeStyle = '#e9d9a8'; q.lineWidth = H * 0.05; q.strokeRect(H * 0.08, H * 0.08, W - H * 0.16, H * 0.84); write(q, 'CORTLAND STREET BRIDGE  1902', W / 2, H / 2, W * 0.88, H * 0.42, '#e9d9a8', { font: SERIF, weight: 700 }); }, h * 13, 1.45, -Z + 0.3, { a: -Q, px: 110, key: 'plate' }); D.box(h * 13, 1.45, -Z + 0.25, 3.7, 0.78, 0.08, 0x5a4a2c); }
   // The tender's bell, on the sidewalk by the bridge house.
   const b = k.at(BELL[0], BELL[1], BRIDGE.a, k.g.world.floor(BELL[0], BELL[1], 1e4).y), E = b.draw, brass = 0xc79a3c;
   E.cyl(0, 0, -0.1, 0.2, 0.26, 0.22, 12, 0x24282a, G); E.cyl(0, 0, 0.2, 2.15, 0.07, 0.06, 10, 0x24282a, G); E.beam([0, 2.1, -0.42], [0, 2.1, 0.42], 0.09, 0x24282a, G); for (const s of [1, -1]) E.beam([0, 1.45, s * 0.38], [0, 2.1, s * 0.38], 0.07, 0x24282a, G);

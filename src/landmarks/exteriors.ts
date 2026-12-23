@@ -67,7 +67,7 @@ export function exteriors(g: Game) {
   group(g, 'hamlin', -2356, -1772, 130, O.hamlinSign);
   clear(g, 949.5, -963.5, 3);
   group(g, 'northpond', 949, -963, 130, O.northPond);
-  group(g, 'lathrop', -2404, -1162, 170, O.lathrop);
+  group(g, 'lathrop', -2405, -1164, 170, O.lathrop);
   group(g, 'belmontharbor', 1005, -2715, 330, boats(BELMONT, 0.5));
   group(g, 'diverseyharbor', 1340, -1120, 340, boats(DIVERSEY, 0.5));
 
@@ -108,7 +108,7 @@ export function exteriors(g: Game) {
   // Wicker Park, Bucktown and the river.
   for (const w of [[-2220.6, 1131.2, -2232.4, 1121.5], [-2351.3, 1047.1, -2323, 1046.2], [-2270.7, 1912, -2270.9, 1903], [-1388.5, 1863.3, -1402.8, 1863.6], [-800.3, 1442.1, -800.2, 1458.1]]) clearWall(g, w[0], w[1], w[2], w[3], 6);
   clear(g, -1046, 679, 5, { trees: false, furniture: false, buildings: true });
-  for (const [x, z, r] of [[-1037, 695, 5], [-797.4, 1476.5, 3], [-2264.5, 1066.5, 4], [-1167.6, 324.6, 2], [-1564.5, 719, 3], [-2938.5, -84, 3]]) clear(g, x, z, r);
+  for (const [x, z, r] of [[-1037, 695, 5], [-797.4, 1476.5, 3], [-2264.5, 1066.5, 4], [-1172.1, 320.2, 2], [-1564.5, 719, 3], [-2938.5, -84, 3]]) clear(g, x, z, r);
   group(g, 'sixcorners', -2265, 1090, 220, W.flatIron, W.robey, W.myopic);
   group(g, 'rainbo', -2271, 1908, 170, W.rainbo);
   group(g, 'chopin', -1396, 1863, 180, W.chopin);

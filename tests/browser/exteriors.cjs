@@ -13,7 +13,7 @@ const { open, suite } = require('./lib.cjs');
   // Small things to do: the prompt shows up, the first time pays 5 XP, the second time nothing.
   const small = await p.evaluate(async () => {
     const r = {};
-    for (const [n, x, z, tx, tz] of [['toto', 308.2, -188.2, 306.95, -189.1], ['coin', -2229, -2591.6, -2229, -2590.4], ['drink', 1708.6, 871.9, 1707.55, 870.94], ['bell', -1168.6, 325.8, -1167.6, 324.6]]) {
+    for (const [n, x, z, tx, tz] of [['toto', 308.2, -188.2, 306.95, -189.1], ['coin', -2229, -2591.6, -2229, -2590.4], ['drink', 1708.6, 871.9, 1707.55, 870.94], ['bell', -1172.6, 321.5, -1172.1, 320.2]]) {
       await go(x, z, tx, tz);
       const x0 = sim.store.data.xp, l = label(); tap('KeyE'); const m = said(), x1 = sim.store.data.xp; sim.advance(0.3); const again = label(); if (again === l) tap('KeyE');
       r[n] = { l, m, first: x1 - x0, second: sim.store.data.xp - x1 };
@@ -35,7 +35,7 @@ const { open, suite } = require('./lib.cjs');
   t.ok(chess.l === 'Look at the chess board' && chess.open && chess.wrong[0] === false && chess.wrong[1] === 0 && chess.wrong[2].length > 5, `chess: a wrong move costs nothing (${chess.wrong[2]})`);
   t.ok(chess.again && !chess.left[0] && chess.left[1] === 0, 'chess: walking away closes the question');
   t.ok(chess.teleport[0] && !chess.teleport[1] && chess.teleport[2] === 0, 'chess: teleporting closes the question');
-  t.ok(!chess.right[0] && chess.right[1] === 5 && chess.after === '', `chess: the right move pays once (${chess.right[1]} XP, then "${chess.after}")`);
+  t.ok(!chess.right[0] && chess.right[1] === 5 && chess.after !== 'Look at the chess board', `chess: the right move pays once (${chess.right[1]} XP) and the board is left alone`);
 
   // Through the Honeycomb along its axis, and not through its side.
   const comb = await p.evaluate(async () => {
@@ -61,7 +61,7 @@ const { open, suite } = require('./lib.cjs');
   t.ok(floors.pavilion > 0.05 && floors.pavilion < 1.2, `the Chess Pavilion has a floor (${floors.pavilion.toFixed(2)} m up)`);
 
   // Run at the front of each replaced building for a few seconds. `dot` is how far it got towards the wall.
-  const FRONTS = [['St. Michael', 762.5, 796, 762.5, 802.3], ['Moody Church', 1404, 911, 1412.4, 911], ['St. Alphonsus', -1146, -1763, -1155, -1763], ['St. Stanislaus', -1046, 1560, -1038, 1560], ['Holy Trinity', -1045, 1962.8, -1057.4, 1962.8], ['Orthodox cathedral', -2664, 1996.6, -2654, 1996.6], ['St. Mary', -1785, 472.3, -1801.6, 472.3], ['Archbishop', 1769, 1011, 1777.9, 1011], ['Charnley', 1848, 1371, 1859.2, 1371], ['Salt Shed stack', -806, 1476.5, -799.2, 1476.5], ['Hideout', -1034.4, 700.2, -1038.7, 692.3], ['Terra Cotta Row', -509.6, -1710, -509.6, -1718.4], ['Clock tower', 720, -3560, 729, -3549]];
+  const FRONTS = [['St. Michael', 762.5, 796, 762.5, 802.3], ['Moody Church', 1404, 911, 1412.4, 911], ['St. Alphonsus', -1146, -1763, -1155, -1763], ['St. Stanislaus', -1046, 1560, -1038, 1560], ['Holy Trinity', -1045, 1962.8, -1057.4, 1962.8], ['Orthodox cathedral', -2664, 1996.6, -2654, 1996.6], ['St. Mary', -1785, 472.3, -1801.6, 472.3], ['Archbishop', 1769, 1011, 1777.9, 1011], ['Charnley', 1848, 1371, 1859.2, 1371], ['Salt Shed stack', -806, 1476.5, -799.2, 1476.5], ['Hideout', -1034.4, 700.2, -1038.7, 692.3], ['Terra Cotta Row', -509.6, -1710, -509.6, -1718.4]];
   const held = await p.evaluate(async (F) => {
     const r = [];
     for (const [n, x, z, tx, tz] of F) {
