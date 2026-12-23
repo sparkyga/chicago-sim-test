@@ -131,7 +131,7 @@ function bridge(B: Builder, art: Prints) {
   }
   for (const s of [1, -1]) { facing(D, [x0 - 0.2, h(W), s * W], [x1 + 0.35, h(W), s * W], [x1 + 0.35, h(W) + 0.14, s * W], [x0 - 0.2, h(W) + 0.14, s * W], [0, 0, s], BLUE); for (const z of [2.75, 5.75]) for (const x of [x0 + 0.1, x1 - 0.1]) B.column(x, s * z, Y, h(z), 0.055, WHITE, 0, 8); }
   // Front screen: a white dodger with a board on it, and a name plate behind.
-  D.box(x1 - 0.02, Y + 0.68, 0, 0.09, 1.36, 5.4, WHITE); D.box(x1 - 0.02, Y + 1.4, 0, 0.2, 0.07, 5.5, BLUE); B.block([[x1 - 0.1, -2.72], [x1 + 0.06, -2.72], [x1 + 0.06, 2.72], [x1 - 0.1, 2.72]], Y - 0.1, Y + 1.45);
+  D.box(x1 - 0.02, Y + 0.68, 0, 0.09, 1.36, 5.36, WHITE); D.box(x1 - 0.02, Y + 1.4, 0, 0.2, 0.07, 5.5, BLUE); B.block([[x1 - 0.1, -2.72], [x1 + 0.06, -2.72], [x1 + 0.06, 2.72], [x1 - 0.1, 2.72]], Y - 0.1, Y + 1.45);
   const F = new Face(D, x1 + 0.03, 0, 0, 0, -1); F.bar(-2.45, Y + 0.32, 2.45, Y + 1.12, 0, 0.02, DEEP);
   const plate = art.paint(560, 86, (c, w, k) => { c.fillStyle = '#16365f'; c.fillRect(-4, -4, w + 8, k + 8); words(c, 'BRIDGE. PLEASE SOUND THE HORN.', w / 2, k / 2, w * 0.95, k * 0.6, '#f7f5ee', 700); }); art.on(F, plate, -2.35, Y + 0.36, 2.35, Y + 1.08, 0.03);
   // Compass, engine telegraph, horn cord.

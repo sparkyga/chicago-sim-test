@@ -61,7 +61,7 @@ export function plating(B: Builder, glass: Shape, art: Prints) {
   }
   // Sills between the floor inside and the steps.
   for (const [x0, x1, s] of GATES) for (let k = 0; k < 4; k++) {
-    const a = x0 + ((x1 - x0) * k) / 4, b = x0 + ((x1 - x0) * (k + 1)) / 4, q = (x: number, i: number): [number, number, number] => [x, 0.002, s * (half(x) - i)];
+    const a = x0 + ((x1 - x0) * k) / 4, b = x0 + ((x1 - x0) * (k + 1)) / 4, q = (x: number, i: number): [number, number, number] => [x, 0.007, s * (half(x) - i)];
     facing(D, q(a, 0.5), q(b, 0.5), q(b, 0.08), q(a, 0.08), [0, 1, 0], 0xcfc9bc, M.CONCRETE); facing(D, [a, -0.4, s * (half(a) - 0.08)], [b, -0.4, s * (half(b) - 0.08)], q(b, 0.08), q(a, 0.08), [0, 0, s], 0xcfc9bc, M.CONCRETE);
     B.floors.quad(B.world(...q(a, 0.6)), B.world(...q(b, 0.6)), B.world(...q(b, 0.05)), B.world(...q(a, 0.05)), 0.3, C.PAVED);
   }
@@ -78,7 +78,7 @@ export function plating(B: Builder, glass: Shape, art: Prints) {
 
   // Name on both bows and on the stern, following the curve.
   const name = art.paint(1250, 84, (c, w, h) => { c.fillStyle = '#1e5a9b'; c.fillRect(-4, -4, w + 8, h + 8); words(c, 'NORTH AVENUE BEACH', w / 2, h / 2, w * 0.985, h * 0.98, '#f7f5ee', 800); });
-  for (const s of [1, -1]) { const X = Array.from({ length: 19 }, (_, i) => 26 + i).map((x) => (s > 0 ? x : 70 - x)), E = X.map((x) => edgeAt(L, x, s)); art.strip(name, E.map((e) => skin(e, 0.72, 0.02)), E.map((e) => skin(e, 1.93, 0.02))); }
+  for (const s of [1, -1]) { const X = Array.from({ length: 19 }, (_, i) => 26 + i).map((x) => (s > 0 ? x : 70 - x)), E = X.map((x) => edgeAt(L, x, s)); art.strip(name, E.map((e) => skin(e, 0.72, 0.04)), E.map((e) => skin(e, 1.93, 0.04))); }
   const port = art.paint(520, 150, (c, w, h) => { c.fillStyle = '#1e5a9b'; c.fillRect(-4, -4, w + 8, h + 8); words(c, 'NORTH AVENUE BEACH', w / 2, h * 0.27, w * 0.95, h * 0.44, '#f7f5ee', 800); words(c, 'CHICAGO', w / 2, h * 0.74, w * 0.6, h * 0.4, '#f7f5ee', 700); });
   art.quad(port, [-50.86, 0.35, -3.1], [-50.86, 0.35, 3.1], [-51.08, 1.92, 3.1], [-51.08, 1.92, -3.1]);
   // Anchors.
@@ -114,7 +114,7 @@ export function decks(B: Builder) {
 
   // Steps between the decks, two on each side.
   const STEPS = [13.8, -30.5], GAP = 1.55;
-  for (const x of STEPS) for (const s of [1, -1]) B.stairs(x, low(x), s * (inner(x) + 1.15), x, MAIN, s * inner(x), GAP * 2, 0xd8d6cc, 0, C.BOARDWALK);
+  for (const x of STEPS) for (const s of [1, -1]) B.stairs(x, low(x), s * (inner(x) + 1.15), x, MAIN - 0.006, s * inner(x), GAP * 2, 0xd8d6cc, 0, C.BOARDWALK);
   // Railings: white pipes, blue handrail.
   const rail = (a: P3, b: P3, h = 1.05, last = false) => {
     const l = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.max(1, Math.round(l / 1.9)), at = (k: number, y: number): P3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k + y, a[2] + (b[2] - a[2]) * k];
@@ -179,7 +179,7 @@ export function funnels(B: Builder, art: Prints) {
       f.quad(W(at(t0, 0, y0)), W(at(t0, R0 + 0.1, y0)), W(at(t1, R0 + 0.1, y)), W(at(t1, 0, y)), 0.2, C.STEPS);
     }
     // Landing at the top, newel post, handrails, and a guard over the stairwell.
-    for (let i = 0; i < 4; i++) { const t0 = a1 + ((1 + a0 - a1) * i) / 4, t1 = a1 + ((1 + a0 - a1) * (i + 1)) / 4; facing(D, at(t0, r0, MAIN), at(t0, R0 + 0.05, MAIN), at(t1, R0 + 0.05, MAIN), at(t1, r0, MAIN), [0, 1, 0], 0xc9c4b8, M.CONCRETE); facing(D, at(t0, r0, MAIN - 0.2), at(t0, R0 + 0.05, MAIN - 0.2), at(t1, R0 + 0.05, MAIN - 0.2), at(t1, r0, MAIN - 0.2), [0, -1, 0], 0xd8d4c9); f.quad(W(at(t0, 0, MAIN)), W(at(t0, R0 + 0.1, MAIN)), W(at(t1, R0 + 0.1, MAIN)), W(at(t1, 0, MAIN)), 0.2, C.STEPS); }
+    for (let i = 0; i < 4; i++) { const t0 = a1 + ((1 + a0 - a1) * i) / 4, t1 = a1 + ((1 + a0 - a1) * (i + 1)) / 4; facing(D, at(t0, r0, MAIN - 0.005), at(t0, R0 + 0.05, MAIN - 0.005), at(t1, R0 + 0.05, MAIN - 0.005), at(t1, r0, MAIN - 0.005), [0, 1, 0], 0xc9c4b8, M.CONCRETE); facing(D, at(t0, r0, MAIN - 0.2), at(t0, R0 + 0.05, MAIN - 0.2), at(t1, R0 + 0.05, MAIN - 0.2), at(t1, r0, MAIN - 0.2), [0, -1, 0], 0xd8d4c9); f.quad(W(at(t0, 0, MAIN)), W(at(t0, R0 + 0.1, MAIN)), W(at(t1, R0 + 0.1, MAIN)), W(at(t1, 0, MAIN)), 0.2, C.STEPS); }
     facing(D, at(a0, r0, MAIN - 0.2), at(a0, R0, MAIN - 0.2), at(a0, R0, MAIN), at(a0, r0, MAIN), [-Math.sin(a0 * TAU), 0, Math.cos(a0 * TAU)], 0xb4afa3);
     B.column(cx, 0, -0.05, MAIN + 1.12, r0, 0xf1f1ea, 0, 12); D.ball(cx, MAIN + 1.16, 0, 0.23, 0.12, 0.23, 12, BLUE);
     const g0 = at(a0, r0, MAIN), g1 = at(a0, R0, MAIN); B.rail(g0[0], g0[1], g0[2], g1[0], g1[1], g1[2], 1.05, WHITE);

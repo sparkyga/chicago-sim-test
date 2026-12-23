@@ -42,7 +42,7 @@ export function lobby(B: Builder, art: Prints, lit: Prints): THREE.Object3D[] {
   const gate = (z: number, d: number) => { const F = d > 0 ? new Face(S, -0.55, 0, z, 1, 0) : new Face(S, DOORS, 0, z, -1, 0), L = DOORS + 0.55; F.rect(0, -0.3, L, 3.2, 0, TERRA); F.bar(0, -0.3, L, 0.5, 0, 0.03, NAVY); const u = d > 0 ? 1.62 : L - 1.62; F.bar(u - 0.62, 0.75, u + 0.62, 2.55, 0, 0.05, GOLD, M.GLOSS); lit.on(F, d > 0 ? P[0] : P[1], u - 0.54, 0.83, u + 0.54, 2.47, 0.06); };
   const P = POSTERS.map((f) => lit.paint(240, 364, f));
   gate(0.75, 1); gate(7.45, -1); B.block([[0.3, 0.3], [DOORS, 0.3], [DOORS, 0.76], [0.3, 0.76]], -0.3, 3.4); B.block([[0.3, 7.44], [DOORS, 7.44], [DOORS, 7.9], [0.3, 7.9]], -0.3, 3.4);
-  facing(S, [-0.6, 3.16, 0.7], [DOORS, 3.16, 0.7], [DOORS, 3.16, 7.5], [-0.6, 3.16, 7.5], DOWN, 0xfff6e2);
+  facing(S, [-0.56, 3.16, 0.7], [DOORS, 3.16, 0.7], [DOORS, 3.16, 7.5], [-0.56, 3.16, 7.5], DOWN, 0xfff6e2);
 
   // Doors: brass frames, folded back, with glass above.
   const D = new Face(S, DOORS, 0, 0.72, 0, 1), wide: [number, number][] = [[0.95, 3.1], [5.1, 7.25]];
@@ -68,7 +68,7 @@ export function lobby(B: Builder, art: Prints, lit: Prints): THREE.Object3D[] {
   }
 
   // Lobby: tiled floor with a runner, panelled walls, coffered ceiling.
-  const x0 = DOORS + 0.14, xs = 13.1, xt = 14.35; facing(S, [x0 - 0.2, 0, Z0], [xs + 0.1, 0, Z0], [xs + 0.1, 0, Z1], [x0 - 0.2, 0, Z1], UP, 0xe6d6b2, M.CHECKER); B.floors.quad(W(x0 - 0.3, 0, Z0 - 0.1), W(xs + 0.2, 0, Z0 - 0.1), W(xs + 0.2, 0, Z1 + 0.1), W(x0 - 0.3, 0, Z1 + 0.1), 0.3, C.PAVED);
+  const x0 = DOORS + 0.14, xs = 13.1, xt = 14.35; facing(S, [DOORS, 0, Z0], [xs + 0.1, 0, Z0], [xs + 0.1, 0, Z1], [DOORS, 0, Z1], UP, 0xe6d6b2, M.CHECKER); B.floors.quad(W(x0 - 0.3, 0, Z0 - 0.1), W(xs + 0.2, 0, Z0 - 0.1), W(xs + 0.2, 0, Z1 + 0.1), W(x0 - 0.3, 0, Z1 + 0.1), 0.3, C.PAVED);
   facing(S, [x0 + 0.2, 0.012, 1.1], [xs, 0.012, 1.1], [xs, 0.012, 3.0], [x0 + 0.2, 0.012, 3.0], UP, RED, M.FABRIC); for (const z of [1.16, 2.9]) facing(S, [x0 + 0.2, 0.018, z], [xs, 0.018, z], [xs, 0.018, z + 0.05], [x0 + 0.2, 0.018, z + 0.05], UP, GOLD, M.FABRIC);
   B.stairs(xs, 0, (Z0 + Z1) / 2, xt, BACK, (Z0 + Z1) / 2, Z1 - Z0, 0xd8c8a4, M.STONE, C.PAVED); facing(S, [xt, BACK, Z0], [xe, BACK, Z0], [xe, BACK, Z1], [xt, BACK, Z1], UP, RED, M.FABRIC); B.floors.quad(W(xt - 0.05, BACK, Z0 - 0.1), W(xe + 0.3, BACK, Z0 - 0.1), W(xe + 0.3, BACK, Z1 + 0.1), W(xt - 0.05, BACK, Z1 + 0.1), 0.5, C.PAVED);
   for (const z of [3.95]) { const rail: P3[] = [[xs - 0.35, 0.0, z], [xs - 0.35, 0.95, z], [xs, 0.98, z], [xt, BACK + 0.98, z], [xt + 0.35, BACK + 0.98, z], [xt + 0.35, BACK, z]]; rod(S, rail, 0.025, GOLD, M.GLOSS, 7); B.fence(xs - 0.35, z, xt + 0.35, z, 0, BACK + 1); }
