@@ -5,6 +5,9 @@ import { C, isWater } from '../../world/classes';
 import { inRing, topAt, type Prism } from '../../world/collision';
 import type { Chunk } from '../../world/world';
 import type { StreetLife } from '../street/life';
+import { Carts } from './carts';
+import { dice } from './moves';
+import { at, FRAMES, S_WALL } from '../wrigley/plan';
 import { PENS } from '../zoo/pens';
 
 export interface Spot { x: number; y: number; z: number; /** Way to face, where it matters. */ yaw?: number }
@@ -13,13 +16,14 @@ export interface Tree extends Spot { /** Radius of the crown and height. */ r: n
 interface Thing { x: number; z: number; r: number }
 
 const CELL = 16, N = 16;
-/** Everything in a chunk that has to be found by place: trees and street furniture, by squares of 16 m. */
-interface Sorted { trees: Tree[][]; things: Thing[][] }
+/** Everything in a chunk that has to be found by place: trees and street furniture by squares of 16 m, points along the raised
+ *  tracks of the L, and the height of the rails by squares of 4 m. */
+interface Sorted { trees: Tree[][]; things: Thing[][]; rail: Spot[]; over: Float32Array | null }
 
-/** Enclosures of the zoo: they have animals of their own. */
-const ZOO = Object.values(PENS).map((p) => { const ring = new Float32Array(p.ring.flat()), X = p.ring.map((q) => q[0]), Z = p.ring.map((q) => q[1]); return { ring, box: [Math.min(...X) - 1, Math.max(...X) + 1, Math.min(...Z) - 1, Math.max(...Z) + 1] }; });
-/** The ballpark has a game on, and no gate a goose could use. */
-const PARK = { x: -462, z: -3128, r: 125 };
+interface Fence { ring: Float32Array; box: [number, number, number, number] }
+const fence = (r: readonly (readonly [number, number])[]): Fence => { const X = r.map((q) => q[0]), Z = r.map((q) => q[1]); return { ring: new Float32Array(r.flat()), box: [Math.min(...X) - 1, Math.max(...X) + 1, Math.min(...Z) - 1, Math.max(...Z) + 1] }; };
+/** Where no animal of the city goes: the enclosures of the zoo, which have their own, and the ballpark, which has a game on. */
+const SHUT: Fence[] = [...Object.values(PENS).map((p) => fence(p.ring)), fence([...Array.from({ length: FRAMES + 1 }, (_, k) => at(k, S_WALL + 1)), [-365, -3064], [-365, -3223], [-545.5, -3223]])];
 
 export const SOFT = new Set<number>([C.LAWN, C.GRASS, C.MEADOW, C.PITCH, C.FLOWERS]), HARD = new Set<number>([C.SIDEWALK, C.PLAZA, C.PATH, C.PAVED, C.ALLEY]);
 
@@ -28,11 +32,13 @@ export class Land {
   private sorted = new WeakMap<Chunk, Sorted>();
   /** The street module hangs itself on the game. Without it there is no traffic and nobody on the sidewalks. */
   constructor(readonly g: Game & { street?: StreetLife }) {}
+  /** Rows of wheeled carts in the alleys. */
+  readonly carts = new Carts(this, dice);
 
   private sort(c: Chunk): Sorted {
     let s = this.sorted.get(c);
     if (s) return s;
-    this.sorted.set(c, (s = { trees: Array.from({ length: N * N }, () => []), things: Array.from({ length: N * N }, () => []) }));
+    this.sorted.set(c, (s = { trees: Array.from({ length: N * N }, () => []), things: Array.from({ length: N * N }, () => []), rail: [], over: null }));
     const T = c.trees, size = N * CELL, q = size / 65535, at = (x: number, z: number) => Math.min(N - 1, Math.max(0, Math.floor((z - c.z0) / CELL))) * N + Math.min(N - 1, Math.max(0, Math.floor((x - c.x0) / CELL)));
     for (let o = 0; o < T.length; o += 16) { const x = T[o + 12] + c.x0, z = T[o + 14] + c.z0; s.trees[at(x, z)].push({ x, y: T[o + 13], z, r: Math.hypot(T[o], T[o + 2]), h: T[o + 5] }); }
     const { px, py, pt, pv } = c.raw;
@@ -40,9 +46,20 @@ export class Land {
       const r = pt[i] === P.BENCH ? 0.95 : pt[i] === P.DIVVY ? 0.45 * Math.max(6, Math.min(16, pv[i])) + 0.6 : pt[i] === P.BUS ? (pv[i] ? 4.2 : 0.15) : pt[i] === P.BIKERACK ? 0.5 : pt[i] === P.COLUMN || pt[i] === P.PIER ? 0.6 : 0.4, x = c.x0 + px[i] * q, z = c.z0 + py[i] * q;
       s.things[at(x, z)].push({ x, z, r });
     }
+    const { t0, txy, tz, tf } = c.raw;
+    if (t0) for (let l = 0; l + 1 < t0.length; l++) for (let i = t0[l]; i + 1 < t0[l + 1]; i++) {
+      if (!(tf[i] & 1)) continue;
+      const ax = size / 2 + txy[i * 2] * 0.01, az = size / 2 + txy[i * 2 + 1] * 0.01, bx = size / 2 + txy[i * 2 + 2] * 0.01, bz = size / 2 + txy[i * 2 + 3] * 0.01, n = Math.ceil(Math.hypot(bx - ax, bz - az) / 3);
+      for (let k = 0; k < n; k++) {
+        const u = ax + ((bx - ax) * k) / n, v = az + ((bz - az) * k) / n, y = (tz[i] + ((tz[i + 1] - tz[i]) * k) / n) * 0.01;
+        if (u >= 0 && v >= 0 && u < size && v < size) s.rail.push({ x: c.x0 + u, y, z: c.z0 + v });
+        s.over ??= new Float32Array(4096).fill(-1e9);
+        for (const du of [-2.4, 0, 2.4]) for (const dv of [-2.4, 0, 2.4]) { const a = Math.floor((u + du) / 4), b = Math.floor((v + dv) / 4); if (a >= 0 && b >= 0 && a < 64 && b < 64) s.over[b * 64 + a] = Math.max(s.over[b * 64 + a], y); }
+      }
+    }
     return s;
   }
-  private around<K extends keyof Sorted>(what: K, x: number, z: number, r: number, f: (t: Sorted[K][number][number]) => void) {
+  private around<K extends 'trees' | 'things'>(what: K, x: number, z: number, r: number, f: (t: Sorted[K][number][number]) => void) {
     for (let i = Math.floor((x - r) / CELL); i <= Math.floor((x + r) / CELL); i++) for (let j = Math.floor((z - r) / CELL); j <= Math.floor((z + r) / CELL); j++) {
       const cx = (i + 0.5) * CELL, cz = (j + 0.5) * CELL, c = this.g.world.chunkAt(cx, cz);
       if (!c) continue;
@@ -56,11 +73,7 @@ export class Land {
   /** Height to stand at near `y`: a deck or a floor counts if it is no more than a hop away. */
   ground(x: number, z: number, y?: number) { const W = this.g.world, s = W.surface(x, z); return y === undefined ? s.y : Math.max(s.y, W.floor(x, z, y + 0.3).y); }
   /** Not inside an enclosure, the ballpark, or a building somebody made by hand. */
-  wild(x: number, z: number) {
-    if (Math.hypot(x - PARK.x, z - PARK.z) < PARK.r) return false;
-    if (x > 1190 && x < 1520 && z > -470 && z < 385) for (const p of ZOO) if (x > p.box[0] && x < p.box[1] && z > p.box[2] && z < p.box[3] && inRing(p.ring, x, z)) return false;
-    return true;
-  }
+  wild(x: number, z: number) { for (const { ring, box: b } of SHUT) if (x > b[0] && x < b[1] && z > b[2] && z < b[3] && inRing(ring, x, z)) return false; return true; }
   /** Room for something of radius r on the ground, on one of the wanted surfaces. */
   free(x: number, z: number, r: number, on: Set<number> | null = null): boolean {
     const { g } = this, W = g.world, k = W.classAt(x, z);
@@ -105,16 +118,22 @@ export class Land {
   }
   swim(ax: number, az: number, bx: number, bz: number, r: number) { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.9); for (let i = 1; i <= n; i++) if (!this.wet(ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n, r)) return false; return true; }
 
-  /** Is there air to fly through, clear of walls, decks and treetops? */
-  sky(x: number, y: number, z: number, r = 0.7) {
+  /** Is there air to fly through, r metres clear of walls and decks, and `leaf` metres clear of treetops? Less than nothing lets a wing brush the leaves. */
+  sky(x: number, y: number, z: number, r = 0.7, leaf = 0.3) {
     const W = this.g.world, s = W.surface(x, z);
     if (y < s.y + 0.25) return false;
     for (const p of W.collision.near(x, z, r, near)) if (p.z0 < y + r && p.minX - r < x && p.maxX + r > x && p.minZ - r < z && p.maxZ + r > z && topAt(p, x, z) > y - r && touches(p, x, z, r)) return false;
     if (W.slab(x, z, y - r, y + r)) return false;
+    // Where the L runs there may be a train at any moment.
+    const c = W.chunkAt(x, z), over = c && this.sort(c).over;
+    if (over) { const h = over[Math.floor((z - c.z0) / 4) * 64 + Math.floor((x - c.x0) / 4)]; if (y > h - 1.4 - r && y < h + 4.4 + r) return false; }
     let ok = true;
-    if (y < s.y + 32) this.around('trees', x, z, 8, (t) => { const q = t as Tree, d = (y - q.y) / q.h; if (d > 0.27 && d < 1.03 && (q.x - x) ** 2 + (q.z - z) ** 2 < (q.r * 0.86 + r * 0.5) ** 2) ok = false; });
+    // A crown is an egg between a quarter of the height and the top.
+    if (y < s.y + 32) this.around('trees', x, z, 8, (t) => { const q = t as Tree, a = q.r * 0.95 + leaf, b = q.h * 0.38 + leaf; if (a > 0 && b > 0 && ((q.x - x) ** 2 + (q.z - z) ** 2) / (a * a) + ((y - q.y - q.h * 0.63) / b) ** 2 < 1) ok = false; });
     return ok;
   }
+  /** Is a small bird at this point in the middle of something solid? */
+  solid(x: number, y: number, z: number) { const W = this.g.world; return W.collision.blocked(x, z, y - 0.05, y + 0.3) || W.slab(x, z, y - 0.1, y + 0.3); }
 
   /** Does the sun get here, past buildings and tracks? */
   sunny(x: number, y: number, z: number) {
@@ -170,7 +189,7 @@ export class Land {
         const s: Spot[] = [], yaw = Math.atan2(-nx, -nz);
         for (let k = 0, t = Math.min(Math.max(0.4, t0 - (n * gap) / 2), Math.max(0.4, l - 0.4 - n * gap)); k < n && t < l - 0.3; k++, t += gap * (0.75 + 0.7 * rnd())) {
           const px = ax + ux * t - nx * 0.14, pz = az + uz * t - nz * 0.14, f = W.floor(px, pz, p.z1 + 0.4);
-          if (Math.abs(f.y - p.z1) < 0.06) s.push({ x: px, y: p.z1, z: pz, yaw });
+          if (Math.abs(f.y - p.z1) < 0.06 && !W.collision.blocked(px, pz, p.z1 + 0.05, p.z1 + 0.3) && this.wild(px, pz)) s.push({ x: px, y: p.z1, z: pz, yaw });
         }
         if (s.length > 2) best.push({ d, s });
       }
@@ -178,34 +197,10 @@ export class Land {
     return best.length ? best.sort((a, b) => a.d - b.d)[Math.floor(rnd() * Math.min(3, best.length))].s : [];
   }
 
-  /** Places at the foot of walls and bins, for someone who does not want to be seen. */
-  nooks(x: number, z: number, reach: number, rnd: () => number): Spot[] {
-    const out: Spot[] = [], K = this.g.world.collision;
-    for (let i = 0; i < 60 && out.length < 8; i++) {
-      const a = rnd() * Math.PI * 2, d = reach * Math.sqrt(rnd());
-      let px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d;
-      if (!this.free(px, pz, 0.12)) continue;
-      // Slide towards the nearest wall.
-      const y = this.ground(px, pz), p = K.resolve(px, pz, y, y + 0.7, 1.6, 0.05), l = Math.hypot(p.hx, p.hz);
-      if (l < 0.01) continue;
-      for (let k = 0; k < 24 && this.free(px - (p.hx / l) * 0.08, pz - (p.hz / l) * 0.08, 0.1); k++) { px -= (p.hx / l) * 0.08; pz -= (p.hz / l) * 0.08; }
-      if (!out.some((s) => (s.x - px) ** 2 + (s.z - pz) ** 2 < 0.8)) out.push({ x: px, y: this.ground(px, pz), z: pz });
-    }
-    return out;
-  }
-
-  /** Points under the raised tracks of the L within a square. */
-  tracks(x0: number, z0: number, size: number): Spot[] {
-    const W = this.g.world, c = W.chunkAt(x0 + size / 2, z0 + size / 2), out: Spot[] = [], R = c?.raw, S = W.man.chunk;
-    if (!c || !R!.t0) return out;
-    const { t0, txy, tz, tf } = R!;
-    for (let l = 0; l + 1 < t0.length; l++) for (let i = t0[l]; i < t0[l + 1]; i++) {
-      if (!(tf[i] & 1)) continue;
-      const x = c.x0 + S / 2 + txy[i * 2] * 0.01, z = c.z0 + S / 2 + txy[i * 2 + 1] * 0.01;
-      if (x >= x0 && z >= z0 && x < x0 + size && z < z0 + size) out.push({ x, y: tz[i] * 0.01, z });
-    }
-    return out;
-  }
+  /** Points along the raised tracks of the L within a square. */
+  tracks(x0: number, z0: number, size: number): Spot[] { const c = this.g.world.chunkAt(x0 + size / 2, z0 + size / 2); return c ? this.sort(c).rail.filter((p) => p.x >= x0 && p.z >= z0 && p.x < x0 + size && p.z < z0 + size) : []; }
+  /** Height of the roofs within r metres, not counting those above `max`. */
+  roofs(x: number, z: number, r: number, max: number) { let y = -1e9; for (const p of this.g.world.collision.near(x, z, r, near)) if (p.z1 < max && p.z1 > y) y = p.z1; return y; }
 }
 const near: Prism[] = [];
 const topped = (p: Prism, x: number, z: number) => inRing(p.rings[0], x, z);

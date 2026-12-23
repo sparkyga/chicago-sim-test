@@ -1,4 +1,4 @@
-import { Band, dodge, launch, member, nerve, potter, run_over, settle, type Draw, type Habits, type Member, type Scene } from './band';
+import { Band, dodge, launch, member, nerve, potter, run_over, scatter, settle, type Draw, type Habits, type Member, type Scene } from './band';
 import { circuit, flutter, spread } from './flight';
 import { BUILDS, LOOKS } from './kinds';
 import { SOFT, type Land, type Spot } from './land';
@@ -23,6 +23,7 @@ export class Geese extends Band {
   }
   private middle() { let x = 0, y = 0, z = 0; const n = this.all.length || 1; for (const m of this.all) { x += m.bird.x; y += m.bird.y; z += m.bird.z; } this.x = x / n; this.y = y / n; this.z = z / n; }
   seen() { return this.all.map((m) => m.bird); }
+  get flying() { return this.all.some((m) => m.trip); }
 
   update(s: Scene) {
     const { all, habits: h } = this, { dt, land } = s;
@@ -44,7 +45,7 @@ export class Geese extends Band {
       if (car || hit) { this.aside(m, s, hit ? hit.x : s.x, hit ? hit.z : s.z); if (m.trip) return; }
       if (m === this.foe) {
         // Neck out, a hiss, one step at a time.
-        this.anger -= d < 1.7 ? 0 : dt;
+        this.anger -= d < 1.7 ? dt * 0.5 : dt;
         b.act = 'hiss';
         b.turn(heading(dx, dz), 3.2, dt);
         this.stride -= dt;
@@ -72,18 +73,7 @@ export class Geese extends Band {
   }
   /** Out of the way of a car, with a lot of wing. */
   private aside(m: Member, s: Scene, x: number, z: number) {
-    const b = m.bird, from: Spot = { x: b.x, y: b.y + b.low, z: b.z }, a0 = Math.atan2(b.z - z, b.x - x);
-    for (let i = 0; i < 9; i++) {
-      const a = a0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.45, d = 5 + Math.random() * 4, px = b.x + Math.cos(a) * d, pz = b.z + Math.sin(a) * d;
-      if (this.wet ? !s.land.wet(px, pz, 0.8) : !s.land.free(px, pz, 0.35)) continue;
-      const to = { x: px, y: s.land.ground(px, pz, b.y), z: pz }, R = flutter(s.land, from, to, 7, 0);
-      if (!R) continue;
-      b.afloat = false;
-      launch([m], R, [to], [[0, 0, 0]], x, z, 0);
-      s.voices.honk(b.x, b.z);
-      return;
-    }
-    if (!m.haste) dodge(m, x, z, this.habits);
+    if (scatter(s.land, [m], x, z, 5, 9, 7, (px, pz) => (this.wet ? s.land.wet(px, pz, 0.8) : s.land.free(px, pz, 0.35)))) { m.bird.afloat = false; s.voices.honk(m.bird.x, m.bird.z); } else if (!m.haste) dodge(m, x, z, this.habits);
   }
   /** Where someone of radius r has to go so as not to walk through a goose. */
   push(x: number, y: number, z: number, r: number): [number, number] | null {
@@ -113,6 +103,7 @@ export class Ducks extends Band {
     this.x = a.x; this.y = spots[0].y; this.z = a.z;
   }
   seen() { return this.all.map((m) => m.bird); }
+  get flying() { return this.all.some((m) => m.trip); }
 
   update(s: Scene) {
     const { all, habits: h, young } = this, { dt, land } = s;
@@ -159,10 +150,10 @@ export class Ducks extends Band {
   private burst(s: Scene) {
     const l = this.safe.filter((q) => Math.hypot(q[0].x - s.x, q[0].z - s.z) > 15), a: Spot = { x: this.x, y: this.y, z: this.z }, n = this.all.length;
     for (const q of l) {
-      const R = circuit(s.land, a, q[0], { speed: BUILDS.mallard.fly, away: heading(this.x - s.x, this.z - s.z), loops: 0.5, high: 6, round: 14, wide: 0.6, rnd: Math.random }) ?? flutter(s.land, a, q[0], 9, 0.5);
+      const R = circuit(s.land, a, q[0], { speed: BUILDS.mallard.fly, away: heading(this.x - s.x, this.z - s.z), loops: 0.6, round: 14, wide: 1, rnd: Math.random }) ?? flutter(s.land, a, q[0], 9, 0.8);
       if (!R) continue;
-      launch(this.all, R, q.slice(0, n), spread(n, 1.4, Math.random), s.x, s.z, 0.05);
-      for (const m of this.all) { m.bird.afloat = false; s.splash(m.bird.x, this.y, m.bird.z, 0.3); }
+      launch(s.land, this.all, R, this.all.map((m, i) => ({ ...q[i], y: q[i].y - m.bird.k.water * m.bird.size })), spread(n, 1, Math.random), s.x, s.z, 0.05);
+      for (const [i, m] of this.all.entries()) { m.at = q[i]; m.bird.afloat = false; s.splash(m.bird.x, s.land.ground(m.bird.x, m.bird.z), m.bird.z, 0.3); }
       s.voices.wings(this.x, this.z, n); s.voices.quack(this.x, this.z, true);
       this.habits.spots = q; this.safe = [];
       return;

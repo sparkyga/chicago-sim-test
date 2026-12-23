@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { audio } from '../core/audio';
 import { chicagoHour } from '../core/clock';
 import { sunAt } from '../core/sun';
 import type { Game } from '../game/game';
@@ -9,11 +8,11 @@ import { U } from '../render/materials';
 import { BEASTS } from './animals/beasts';
 import { FOWLS } from './animals/birds';
 import type { Band, Draw, Scene } from './animals/band';
-import { coyote, dice, HAUNTS, roams, RULES, type Weather } from './animals/census';
+import { coyote, HAUNTS, roams, RULES, type Weather } from './animals/census';
 import { Gulls } from './animals/flock';
-import { BUILDS, FRAMES, WILDLIFE, type KindId } from './animals/kinds';
+import { WILDLIFE, type KindId } from './animals/kinds';
 import { Land } from './animals/land';
-import { clamp, type Bird, type Critter } from './animals/moves';
+import { clamp, dice, type Bird, type Critter } from './animals/moves';
 import { Geese } from './animals/pond';
 import { B, SIZE, Shades, Troupe } from './animals/skin';
 import { Voices } from './animals/voices';
@@ -37,7 +36,8 @@ export class Fauna implements Draw {
   private plots = new Map<string, Plot>();
   private todo: [number, number, number][] = [];
   private scene: Scene;
-  private fresh = true;
+  /** A new place or a new hour: everybody leaves, and others are there at once. */
+  private fresh = true; private arriving = false;
   private level = -1;
   private last: [number, number] = [1e9, 1e9]; private stamp = 0;
   private clock = 0; private tick = 0; private gaze = 0; private eyed = new Map<string, number>();
@@ -54,7 +54,7 @@ export class Fauna implements Draw {
     this.beasts = new Troupe('beast', looks(BEASTS), 5, 40);
     this.root.name = 'animals';
     this.root.add(this.fowl.root, this.beasts.root, this.shades.mesh);
-    g.stage.scene.add(this.root);
+    g.stage.scene.add(this.root, this.land.carts.mesh);
     this.scene = { land: this.land, voices: this.voices, dt: 0, now: 0, x: 0, y: 0, z: 0, vx: 0, vz: 0, v: 0, still: 0, rides: false, r: 0, cars: [], folk: [], sun: 45, rain: 0, snow: 0, wind: [0, 0], night: false, splash: (x, y, z, k) => { g.fx.foam.add(x, y + 0.03, z, k * 0.6, 1.6, k * 0.9, 0.5); g.fx.burst(x, y + 0.05, z, Math.round(5 + k * 8), 1.2, { life: 0.5, size: 0.07, color: 0xe8f4f6, up: 1.8, alpha: 0.7 }); } };
     g.each.push((dt) => this.update(dt));
     g.onEmote.push((id) => { if (id === 'clap') this.startle(); });
@@ -75,14 +75,16 @@ export class Fauna implements Draw {
   update(dt: number) {
     const { g, scene: s } = this, P = g.player, t0 = performance.now(), life = g.settings.life;
     this.root.visible = life > 0;
-    if (!life) { if (this.level) this.clear(); this.level = 0; return; }
+    // The carts in the alleys belong to the city, not to the animals.
+    if (g.settled && g.sites.ready(P.x, P.z)) this.land.carts.update(P.x, P.z, this.few ? 90 : 150, this.fresh || this.arriving ? 4 : 0.4);
+    if (!life) { if (this.level) this.clear(); this.level = 0; this.ms = performance.now() - t0; return; }
     if (!g.settled) { this.fresh = true; return; }
     if (life !== this.level || Math.hypot(P.x - this.last[0], P.z - this.last[1]) > 70) { if (life !== this.level || this.last[0] < 1e8) this.fresh = true; this.level = life; }
     this.last = [P.x, P.z];
     this.look(dt);
-    if (this.fresh) { this.clear(); this.prowl = 3 + Math.random() * 8; }
-    this.settle();
+    if (this.fresh) { this.clear(); this.prowl = 3 + Math.random() * 8; this.arriving = true; }
     this.fresh = false;
+    this.settle();
 
     // What everybody can see.
     const v = g.garage.riding ? g.garage.def! : null, w = this.weather, S = this.land.g.street, car = g.garage.current;
@@ -98,7 +100,7 @@ export class Fauna implements Draw {
       for (let i = this.bands.length - 1; i >= 0; i--) {
         const b = this.bands[i], d = Math.hypot(b.x - P.x, b.z - P.z);
         // From far away nobody notices that they move in steps.
-        const lag = d > 95 ? 3 : 1;
+        const lag = d > 95 && !b.flying ? 3 : 1;
         if ((this.tick + i) % lag === 0) { s.dt = Math.min(0.1, dt * lag); b.update(s); }
         if (b.gone) this.bands.splice(i, 1);
       }
@@ -131,9 +133,10 @@ export class Fauna implements Draw {
       RULES.forEach((r, n) => { const R = r.reach * near, c = r.cell; for (let i = Math.floor((P.x - R) / c); i <= Math.floor((P.x + R) / c); i++) for (let j = Math.floor((P.z - R) / c); j <= Math.floor((P.z + R) / c); j++) if (Math.hypot((i + 0.5) * c - P.x, (j + 0.5) * c - P.z) < R) todo.push([n, i, j]); });
       todo.sort((a, b) => far(a, P) - far(b, P));
     }
-    const t0 = performance.now();
-    for (let turn = this.fresh ? 1e9 : 3; turn > 0 && todo.length; turn--) {
-      if (!this.fresh && performance.now() - t0 > 0.6) break;
+    // Everybody at once after a jump, spread over a few frames; later one look at a time.
+    const t0 = performance.now(), now = this.arriving;
+    for (let turn = now ? 1e9 : 3; turn > 0 && todo.length; turn--) {
+      if (performance.now() - t0 > (now ? 6 : 0.6)) break;
       const [n, i, j] = todo.shift()!, r = RULES[n], c = r.cell, k = `${n}:${i}:${j}`, x = i * c, z = j * c;
       let p = plots.get(k);
       if (!p) {
@@ -142,18 +145,19 @@ export class Fauna implements Draw {
         plots.set(k, (p = { luck: home ? 0 : luck, fit: home ? 1 : r.fit(land, x, z, c, d), bands: [], empty: false, x: x + c / 2, z: z + c / 2, rule: n }));
       }
       const want = p.luck < Math.min(0.97, p.fit * share) * r.when(w);
-      if (p.bands.length) { p.bands = p.bands.filter((b) => !b.gone); if (!want) for (const b of p.bands) if (!b.leaving) b.leave(this.scene); } else if (want && !p.empty && this.count < (this.few ? 46 : this.level === 2 ? 125 : 90)) {
+      if (p.bands.length) { p.bands = p.bands.filter((b) => !b.gone); if (!want) for (const b of p.bands) if (!b.leaving) b.leave(this.scene); } else if (want && !p.empty && this.count < (this.few ? 46 : this.level === 2 ? 105 : 80)) {
         // Somebody new, but not out of thin air.
         const d = dice(Math.floor(Math.random() * 1e9)), b = r.home(land, x, z, c, d, w, more);
-        if (!b.length) p.empty = true; else if (this.fresh || b.every((q) => Math.hypot(q.x - P.x, q.z - P.z) > r.reach * near * 0.72 || q.seen().every((o) => land.unseen(o.x, o.y, o.z, 0.3)))) { p.bands = b; this.bands.push(...b); }
+        if (!b.length) p.empty = true; else if (now || b.every((q) => Math.hypot(q.x - P.x, q.z - P.z) > r.reach * near * 0.72 || q.seen().every((o) => land.unseen(o.x, o.y, o.z, 0.3)))) { p.bands = b; this.bands.push(...b); }
       }
     }
+    if (!todo.length) this.arriving = false;
     // Rarely, at night or in the first light: a coyote.
     if (w.sun < -3 && (this.prowl -= this.scene.dt) < 0) {
       this.prowl = 25;
       const day = Math.floor(this.stamp / 86400000);
       if (!roams(P.x, P.z) || this.bands.some((b) => b.kind === 'coyote') || this.night === day) return;
-      if (Math.random() < 0.3 * share) { const b = coyote(land, P.x, P.z, Math.random); if (b) { this.bands.push(b); this.night = day; } }
+      if (Math.random() < 0.13 * share) { const b = coyote(land, P.x, P.z, Math.random); if (b) { this.bands.push(b); this.night = day; } }
     }
   }
 
@@ -233,4 +237,3 @@ export class Fauna implements Draw {
 const REACH = Object.fromEntries([...RULES.map((r) => [r.kind, r.reach]), ['coyote', 150]]) as Partial<Record<KindId, number>>;
 const none: never[] = [];
 const far = ([n, i, j]: [number, number, number], P: { x: number; z: number }) => { const c = RULES[n].cell; return Math.hypot((i + 0.5) * c - P.x, (j + 0.5) * c - P.z); };
-void audio; void FRAMES; void BUILDS;

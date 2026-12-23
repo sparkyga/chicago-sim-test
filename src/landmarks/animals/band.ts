@@ -1,5 +1,5 @@
 import type { KindId } from './kinds';
-import { Trip, type Route } from './flight';
+import { flutter, Trip, type Route } from './flight';
 import type { Land, Spot } from './land';
 import { clamp, gain, heading, type Act, type Bird, type Critter } from './moves';
 import type { Voices } from './voices';
@@ -36,6 +36,8 @@ export abstract class Band {
   leaving = false;
   /** Share of sunlight where it is. */
   sun = 1;
+  /** Somebody is in the air. */
+  get flying() { return false; }
   private look = 0;
   constructor(readonly kind: KindId) {}
 
@@ -122,6 +124,25 @@ export function dodge(m: Member, x: number, z: number, { spots, all, gap, path }
 export function settle(b: Bird, land: Land, y: number, dt: number) { const g = b.pace > 0.02 ? land.ground(b.x, b.z, y) : y, p = b.y + b.low - b.hop, n = p + clamp(g - p, -4 * dt, 4 * dt); b.put(b.x, n - b.low + b.hop, b.z); return g; }
 
 /** Take off together. Those closest to the trouble go first. */
-export function launch(list: Member[], route: Route, to: (Spot | null)[], offs: [number, number, number][], fromX: number, fromZ: number, quick: number) {
-  list.forEach((m, i) => { const b = m.bird, d = Math.hypot(b.x - fromX, b.z - fromZ), at = { x: b.x, y: b.y + b.low, z: b.z }; m.goal = null; b.pace = 0; m.trip = new Trip(route, Math.min(1.1, d * quick) + Math.random() * 0.16, offs[i], at, to[i], b); if (to[i]) m.at = to[i]!; });
+export function launch(land: Land, list: Member[], route: Route, to: (Spot | null)[], offs: [number, number, number][], fromX: number, fromZ: number, quick: number) {
+  list.forEach((m, i) => { const b = m.bird, d = Math.hypot(b.x - fromX, b.z - fromZ), at = { x: b.x, y: b.y, z: b.z }; m.goal = null; b.pace = 0; m.trip = new Trip(route, Math.min(1.1, d * quick) + Math.random() * 0.16, offs[i], at, to[i], b).thread(land); if (to[i]) m.at = to[i]!; });
+}
+/** Each for itself: a short flight to somewhere else, for when there is no way out for all of them together. Gives how many got away. */
+export function scatter(land: Land, list: Member[], x: number, z: number, near: number, far: number, speed: number, ok: (x: number, z: number) => boolean) {
+  const taken: Spot[] = [];
+  let n = 0;
+  for (const m of list) {
+    const b = m.bird, from: Spot = { x: b.x, y: b.y + b.low, z: b.z }, a0 = Math.atan2(b.z - z, b.x - x);
+    for (let i = 0; i < 9; i++) {
+      const a = a0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.45 + (Math.random() - 0.5) * 0.3, d = near + Math.random() * (far - near), px = b.x + Math.cos(a) * d, pz = b.z + Math.sin(a) * d;
+      if (taken.some((t) => Math.hypot(t.x - px, t.z - pz) < 0.4) || !ok(px, pz)) continue;
+      const to = { x: px, y: land.ground(px, pz, b.y), z: pz }, R = flutter(land, from, to, speed, 0);
+      if (!R) continue;
+      launch(land, [m], R, [b.afloat ? { ...to, y: to.y - b.k.water * b.size } : to], [[0, 0, 0]], x, z, 0.04);
+      m.at = to;
+      taken.push(to); n++;
+      break;
+    }
+  }
+  return n;
 }

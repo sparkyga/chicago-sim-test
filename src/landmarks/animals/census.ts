@@ -1,11 +1,12 @@
 import { PARTERRE } from '../conservatory/parterre';
 import { C } from '../../world/classes';
 import type { Band } from './band';
+import { YARD } from './carts';
 import { Cardinal, Flock, Gulls } from './flock';
 import { Monarchs } from './garden';
 import type { KindId } from './kinds';
 import { HARD, SOFT, type Land, type Spot } from './land';
-import { heading, sat, smooth, TAU } from './moves';
+import { smooth, TAU } from './moves';
 import { Ducks, Geese } from './pond';
 import { Coyote, Rabbit, Rat, Squirrel } from './wild';
 
@@ -20,7 +21,6 @@ interface Rule {
   /** Settle down in the square. Nothing if there turns out to be no room. */ home: (l: Land, x: number, z: number, size: number, d: Dice, w: Weather, more: number) => Band[];
 }
 
-export const dice = (seed: number): Dice => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const within = (x: number, z: number, size: number, d: Dice): [number, number] => [x + d() * size, z + d() * size];
 /** Share of some random places in the square that lie on certain ground. */
 const share = (l: Land, x: number, z: number, size: number, d: Dice, on: Set<number>, n = 14) => { let k = 0; for (let i = 0; i < n; i++) if (on.has(l.cls(...within(x, z, size, d)))) k++; return k / n; };
@@ -40,8 +40,8 @@ export const RULES: Rule[] = [
       const net = l.g.street?.net, near: number[] = [];
       let busy = 0;
       if (net) { net.walksNear(x + n / 2, z + n / 2, n * 0.6, near); for (const w of near) busy = Math.max(busy, net.busy[w] / 255); }
-      const under = l.tracks(x, z, n).length ? 0.45 : 0, plaza = share(l, x, z, n, d, PLAZA) > 0.2 ? 0.55 : 0, walks = share(l, x, z, n, d, WALKS);
-      return walks < 0.05 && !under ? 0 : Math.min(0.95, 0.07 + 0.5 * busy * busy + under + plaza + (share(l, x, z, n, d, SOFT) > 0.6 ? 0.08 : 0));
+      const under = l.tracks(x, z, n).length ? 0.3 : 0, plaza = share(l, x, z, n, d, PLAZA) > 0.2 ? 0.45 : 0, walks = share(l, x, z, n, d, WALKS);
+      return walks < 0.05 && !under ? 0 : Math.min(0.8, 0.07 + 0.3 * busy * busy + under + plaza);
     },
     home: (l, x, z, n, d, w, more) => {
       const flock = Math.round((5 + 9 * d() * d()) * more), T = l.tracks(x, z, n);
@@ -50,7 +50,7 @@ export const RULES: Rule[] = [
         if (T.length && i < 14) { const t = T[Math.floor(d() * T.length)]; px = t.x + (d() - 0.5) * 5; pz = t.z + (d() - 0.5) * 5; }
         if (!WALKS.has(l.cls(px, pz)) && l.cls(px, pz) !== C.ALLEY) continue;
         // Up on a roof at night and in the rain, and once in a while for the view.
-        if (w.sun < -3 || d() < 0.10 + 0.3 * w.rain) { const e = l.ledge(px, pz, 26, flock, 0.28, d); if (e.length > 3) return [new Flock('pigeon', l, e, flock, d, true)]; continue; }
+        if (w.sun < -3 || d() < 0.10 + 0.3 * w.rain) { const e = l.ledge(px, pz, 26, flock, 0.28, d); if (e.length > 4) return [new Flock('pigeon', l, e, flock, d, true)]; continue; }
         if (!l.free(px, pz, 0.35)) continue;
         const s = l.patch(px, pz, 3.4, flock + 6, 0.34, new Set([...HARD, C.GRASS, C.LAWN]), d);
         if (s.length >= flock) return [new Flock('pigeon', l, s, flock, d)];
@@ -63,7 +63,7 @@ export const RULES: Rule[] = [
     home: (l, x, z, n, d, _w, more) => { const k = Math.round((3 + 4 * d()) * more); for (let i = 0; i < 12; i++) { const [px, pz] = within(x, z, n, d); if (!l.free(px, pz, 0.25, WALKS)) continue; const s = l.patch(px, pz, 1.7, k + 5, 0.2, new Set([...HARD, ...SOFT]), d); if (s.length >= k) return [new Flock('sparrow', l, s, k, d)]; } return []; },
   }, {
     kind: 'gull', cell: 92, reach: 240, when: (w) => (w.night ? 0.5 : 1) * (1 - 0.45 * w.rain),
-    fit: (l, x, z, n, d) => { const W = l.g.world; let sand = 0, shore = 0; for (let i = 0; i < 16; i++) { const [px, pz] = within(x, z, n, d), k = l.cls(px, pz); if (!SHORE.has(k)) continue; const q = water(l, px, pz, k === C.SAND ? 80 : 24, LAKE); if (q && W.open(px + Math.cos(q.a) * (q.d + 14), pz + Math.sin(q.a) * (q.d + 14)) > 0.08) { shore++; if (k === C.SAND) sand++; } } return sand > 1 ? 0.95 : shore > 1 ? 0.42 : 0; },
+    fit: (l, x, z, n, d) => { const W = l.g.world; let sand = 0, shore = 0; for (let i = 0; i < 16; i++) { const [px, pz] = within(x, z, n, d), k = l.cls(px, pz); if (!SHORE.has(k)) continue; const q = water(l, px, pz, k === C.SAND ? 80 : 24, LAKE); if (q && W.open(px + Math.cos(q.a) * (q.d + 14), pz + Math.sin(q.a) * (q.d + 14)) > 0.08) { shore++; if (k === C.SAND) sand++; } } return sand > 1 ? 0.55 : shore > 1 ? 0.25 : 0; },
     home: (l, x, z, n, d, _w, more) => {
       const W = l.g.world;
       for (let i = 0; i < 40; i++) {
@@ -80,7 +80,7 @@ export const RULES: Rule[] = [
     },
   }, {
     kind: 'goose', cell: 112, reach: 175, when: (w) => (w.night ? 0.8 : 1) * (1 - 0.2 * w.rain),
-    fit: (l, x, z, n, d) => { const g = share(l, x, z, n, d, SOFT, 20), p = share(l, x, z, n, d, new Set([C.POND]), 20); if (p > 0.12) return 0.6; if (g < 0.55) return 0; return water(l, x + n / 2, z + n / 2, 110, WATER) ? 0.55 : g > 0.8 ? 0.22 : 0.05; },
+    fit: (l, x, z, n, d) => { const g = share(l, x, z, n, d, SOFT, 20), p = share(l, x, z, n, d, new Set([C.POND]), 20); if (p > 0.12) return 0.3; if (g < 0.55) return 0; return water(l, x + n / 2, z + n / 2, 110, WATER) ? 0.4 : g > 0.8 ? 0.18 : 0.04; },
     home: (l, x, z, n, d, _w, more) => {
       const k = Math.round((4 + 7 * d()) * more), swim = d() < 0.4;
       for (let i = 0; i < 34; i++) {
@@ -109,22 +109,12 @@ export const RULES: Rule[] = [
     home: (l, x, z, n, d) => { for (const t of l.trees(x + n / 2, z + n / 2, n / 2).filter((q) => q.h > 7).sort(() => d() - 0.5).slice(0, 7)) for (let i = 0; i < 6; i++) { const a = d() * TAU, r = 1.2 + d() * 4, px = t.x + Math.cos(a) * r, pz = t.z + Math.sin(a) * r; if (l.free(px, pz, 0.15, SOFT)) return [new Squirrel({ x: px, y: l.ground(px, pz), z: pz }, d)]; } return []; },
   }, {
     kind: 'rabbit', cell: 58, reach: 92, when: (w) => (w.winter ? 0 : smooth(-9, -4, w.sun) * (1 - smooth(5, 11, w.sun)) + (w.sun <= -9 ? 0.3 : w.sun > 11 ? 0.03 : 0)) * (1 - 0.7 * w.rain),
-    fit: (l, x, z, n, d) => (share(l, x, z, n, d, SOFT, 18) > 0.5 ? 0.6 : 0),
+    fit: (l, x, z, n, d) => (share(l, x, z, n, d, SOFT, 18) > 0.5 ? 0.3 : 0),
     home: (l, x, z, n, d) => { const out: Band[] = []; for (let i = 0; i < 24 && out.length < 3; i++) { const [px, pz] = out.length ? [out[0].x + (d() - 0.5) * 9, out[0].z + (d() - 0.5) * 9] : within(x, z, n, d); if (l.free(px, pz, 0.5, SOFT)) out.push(new Rabbit({ x: px, y: l.ground(px, pz), z: pz }, d)); if (out.length && d() < 0.4) break; } return out; },
   }, {
-    kind: 'rat', cell: 46, reach: 60, when: (w) => (w.sun < -5 ? 1 : 0) * (1 - 0.4 * w.rain) * (w.winter ? 0.55 : 1),
-    fit: (l, x, z, n, d) => (share(l, x, z, n, d, new Set([C.ALLEY]), 22) > 0.06 ? 0.62 : 0),
-    home: (l, x, z, n, d) => {
-      for (let i = 0; i < 24; i++) {
-        const [px, pz] = within(x, z, n, d);
-        if (l.cls(px, pz) !== C.ALLEY || !l.free(px, pz, 0.2)) continue;
-        const h = l.nooks(px, pz, 9, d);
-        if (h.length < 3) continue;
-        const k = 1 + Math.floor(d() * 2.6);
-        return Array.from({ length: Math.min(k, h.length) }, (_, e) => new Rat(h[e], h, d));
-      }
-      return [];
-    },
+    kind: 'rat', cell: YARD, reach: 60, when: (w) => (w.sun < -5 ? 1 : 0) * (1 - 0.4 * w.rain) * (w.winter ? 0.55 : 1),
+    fit: (l, x, z, n) => (l.carts.at(Math.round(x / n), Math.round(z / n)).length ? 0.8 : 0),
+    home: (l, x, z, n, d) => { const c = l.carts.at(Math.round(x / n), Math.round(z / n)); return c.length ? Array.from({ length: 1 + Math.floor(d() * 2.6) }, () => new Rat(c, l, d)) : []; },
   }, {
     kind: 'cardinal', cell: 88, reach: 72, when: (w) => (w.sun > -2 ? 1 : 0) * (1 - 0.7 * w.rain) * (w.winter ? 0.6 : 1),
     fit: (l, x, z, n, d) => (share(l, x, z, n, d, SOFT, 18) > 0.45 && l.trees(x + n / 2, z + n / 2, n / 2).length > 4 ? 0.5 : 0),
@@ -164,13 +154,12 @@ export const HAUNTS: [KindId, number, number][] = [
 /** Where a coyote makes its rounds: Lincoln Park, the river, Wunder's Cemetery. */
 const RANGE: [number, number, number][] = [[1100, -900, 330], [1500, 620, 230], [1330, -1760, 260], [820, -3420, 330], [1240, -2100, 200], [-740, -3710, 130], [-2560, -1330, 160], [-1500, -160, 150], [-520, 1190, 170], [1640, -900, 200]];
 export const roams = (x: number, z: number) => RANGE.some(([a, b, r]) => Math.hypot(x - a, z - b) < r);
-/** One coyote, somewhere in front of the player and well away. */
+/** One coyote, well away and just out of sight. */
 export function coyote(l: Land, x: number, z: number, d: Dice): Coyote | null {
   for (let i = 0; i < 30; i++) {
-    const a = d() * TAU, r = 48 + d() * 40, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r;
+    const a = l.g.stage.camera.rotation.y + (d() < 0.5 ? 1 : -1) * (i < 20 ? 1 + d() : d() * 3.1), r = 38 + d() * 24, px = x - Math.sin(a) * r, pz = z - Math.cos(a) * r;
     if (!roams(px, pz) || !l.free(px, pz, 0.6, new Set([...SOFT, C.PATH, C.WOODS, C.DIRT, C.TRAIL])) || !l.unseen(px, l.ground(px, pz) + 0.5, pz, 0.55)) continue;
     return new Coyote({ x: px, y: l.ground(px, pz), z: pz }, { x, z }, d);
   }
   return null;
 }
-void heading; void sat;

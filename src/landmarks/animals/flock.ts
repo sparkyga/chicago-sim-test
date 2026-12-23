@@ -1,5 +1,5 @@
-import { Band, dodge, launch, member, nerve, potter, run_over, settle, type Draw, type Habits, type Member, type Scene } from './band';
-import { circuit, depart, flutter, Route, spread, Trip } from './flight';
+import { Band, dodge, launch, member, nerve, potter, run_over, scatter, settle, type Draw, type Habits, type Member, type Scene } from './band';
+import { circuit, depart, flutter, Route, spread, steps, Trip, type V3 } from './flight';
 import { BUILDS, LOOKS } from './kinds';
 import { HARD, SOFT, type Land, type Spot } from './land';
 import { Bird, heading, TAU, type Act } from './moves';
@@ -15,18 +15,20 @@ const WAYS: Record<'pigeon' | 'sparrow', Way> = {
   sparrow: { on: ANY, acts: [['peck', 6, 0.8, 2.4], ['stand', 3, 0.4, 1.4], ['alert', 1, 0.4, 1]], roam: 0.6, gap: 0.16, brave: 0.85, reach: 1.7, looks: [0], rounds: false },
 };
 
+interface Haven { spots: Spot[]; to: Spot; ledge: boolean; down?: V3[] }
 /** Pigeons or sparrows: a patch of ground to pick over, and wings when somebody comes too close. */
 export class Flock extends Band {
   readonly all: Member[] = [];
   private way: Way;
   private perched: boolean;
   private rest = 25 + Math.random() * 40;
-  private safe: { spots: Spot[]; ledge: boolean }[] = [];
+  /** Places to settle on next, with the way down to them. */
+  private safe: Haven[] = [];
   private hunt = 0;
   private lured = false;
   private habits: Habits;
   private floor = new Map<Member, number>();
-  get airborne() { return this.all.some((m) => m.trip); }
+  get flying() { return this.all.some((m) => m.trip); }
 
   constructor(readonly kind: 'pigeon' | 'sparrow', land: Land, spots: Spot[], n: number, rnd: () => number, ledge = false) {
     super(kind);
@@ -43,9 +45,9 @@ export class Flock extends Band {
     const { all, way: w, habits: h } = this, { dt, land } = s;
     this.shine(s);
     this.middle();
-    if (this.airborne) {
+    if (this.flying) {
       for (const m of all) { const t = m.trip; if (!t) { m.bird.ground(dt); continue; } if (t.t < 0) { m.bird.act = 'alert'; m.bird.ground(dt); } t.step(m.bird, dt, w.rounds ? 0.28 : 0); if (t.done) { m.trip = null; m.bird.act = 'stand'; m.left = 0.3 + Math.random() * 1.2; this.floor.set(m, m.at.y); } }
-      if (!this.airborne) { if (this.leaving) this.gone = true; this.rest = 30 + Math.random() * 50; this.lured = false; }
+      if (!this.flying) { if (this.leaving) this.gone = true; this.rest = 30 + Math.random() * 50; this.lured = false; }
       return;
     }
     const dx = s.x - this.x, dz = s.z - this.z, d = Math.hypot(dx, dz), near = d < 24 + s.r + s.v && Math.abs(s.y - this.y) < 9;
@@ -71,11 +73,20 @@ export class Flock extends Band {
   private scout(s: Scene) {
     if (this.safe.length > 2 || (this.hunt -= s.dt) > 0) return;
     this.hunt = 0.12;
-    const { land } = s, w = this.way, far = w.rounds ? 20 + Math.random() * 34 : 6 + Math.random() * 12, a = Math.random() * TAU, x = this.x + Math.cos(a) * far, z = this.z + Math.sin(a) * far, n = this.all.length;
-    if (w.rounds && !this.perched && !this.safe.some((q) => q.ledge) && Math.random() < 0.25) { const l = land.ledge(this.x, this.z, 40, n, 0.3, Math.random); if (l.length >= Math.min(5, n)) { this.safe.push({ spots: l, ledge: true }); return; } }
+    const { land } = s, w = this.way, n = this.all.length;
+    let x = 0, z = 0;
+    for (let i = 0; i < 8; i++) { const far = w.rounds ? 18 + Math.random() * 34 : 6 + Math.random() * 12, a = Math.random() * TAU; x = this.x + Math.cos(a) * far; z = this.z + Math.sin(a) * far; if (w.on.has(land.cls(x, z))) break; }
+    const keep = (spots: Spot[], ledge: boolean) => {
+      const l = spots.slice(0, n), to: Spot = { x: 0, y: 0, z: 0 };
+      for (const p of l) { to.x += p.x / l.length; to.y += p.y / l.length; to.z += p.z / l.length; }
+      if (ledge) Object.assign(to, l[l.length >> 1]);
+      const down = w.rounds ? steps(land, to, ledge ? to.yaw! : heading(this.x - to.x, this.z - to.z), 1.7, Math.random) : null;
+      if (down || !w.rounds) this.safe.push({ spots, to, ledge, down: down ?? undefined });
+    };
+    if (w.rounds && !this.perched && !this.safe.some((q) => q.ledge) && Math.random() < 0.25) { const l = land.ledge(this.x, this.z, 40, n, 0.3, Math.random); if (l.length >= n) { keep(l, true); return; } }
     if (!w.on.has(land.cls(x, z)) || !land.free(x, z, 0.3, w.on)) return;
     const l = land.patch(x, z, w.reach, n + 5, w.gap * 1.15, w.on, Math.random);
-    if (l.length >= n) this.safe.push({ spots: l, ledge: false });
+    if (l.length >= n) keep(l, false);
   }
 
   /** Everybody up. `loud` is the clatter of wings. */
@@ -84,21 +95,17 @@ export class Flock extends Band {
     if (loud) s.voices.wings(this.x, this.z, n, !w.rounds);
     if (this.leaving && this.away(s)) return;
     // The farthest place from the trouble wins.
-    const l = this.safe.map((q) => ({ q, d: Math.hypot(q.spots[0].x - s.x, q.spots[0].z - s.z) })).filter((e) => e.d > (w.rounds ? 13 : 5) && (this.perched ? !e.q.ledge : true)).sort((p, q) => q.d - p.d);
-    for (const { q } of l) {
-      const to: Spot = { x: 0, y: 0, z: 0 };
-      for (const p of q.spots.slice(0, n)) { to.x += p.x / Math.min(n, q.spots.length); to.y += p.y / Math.min(n, q.spots.length); to.z += p.z / Math.min(n, q.spots.length); }
-      if (q.ledge) Object.assign(to, q.spots[Math.floor(Math.min(n, q.spots.length) / 2)]);
-      const R = (w.rounds ? circuit(s.land, a, to, { speed: k.fly, away: off, loops: 0.9 + Math.random() * 0.9, high: 8.5, round: 13, wide: 1.2, rnd: Math.random }) : null) ?? flutter(s.land, a, to, k.fly * 0.8, w.rounds ? 0.8 : 0.4);
+    const l = this.safe.map((q) => ({ q, d: Math.hypot(q.to.x - s.x, q.to.z - s.z) })).filter((e) => e.d > (w.rounds ? 13 : 5) && (this.perched ? !e.q.ledge : true)).sort((p, q) => q.d - p.d);
+    for (const rounds of w.rounds ? [true, false] : [false]) for (const { q } of l) {
+      const R = rounds ? circuit(s.land, a, q.to, { speed: k.fly, away: off, loops: 0.4 + Math.random() * 0.8, round: 13, wide: 1.7, rnd: Math.random, down: q.down }) : flutter(s.land, a, q.to, k.fly * 0.8, w.rounds ? 1.4 : 0.6);
       if (!R) continue;
-      while (q.spots.length < n) q.spots.push(q.spots[q.spots.length - 1]);
-      launch(all, R, q.spots.slice(0, n), spread(n, w.rounds ? 1.9 : 0.8, Math.random), fx, fz, 0.05);
+      launch(s.land, all, R, q.spots.slice(0, n), spread(n, w.rounds ? 1.7 : 0.6, Math.random), fx, fz, 0.05);
       this.habits.spots = q.spots; this.perched = q.ledge; this.safe = [];
       return;
     }
-    // Nowhere to go but away, or round and back when that is all there is.
-    this.leaving = true;
-    if (!this.away(s)) for (const m of all) dodge(m, fx, fz, this.habits);
+    // No way for all of them together: everyone for itself, a little way off. Or away altogether.
+    if (scatter(s.land, all, fx, fz, 5, 11, k.fly * 0.7, (x, z) => s.land.free(x, z, 0.16, w.on)) > n / 2) { this.habits.spots = all.flatMap((m) => [m.at, ...s.land.patch(m.at.x, m.at.z, 1.5, 2, w.gap, w.on, Math.random)]); this.perched = false; return; }
+    if (this.away(s)) this.leaving = true; else for (const m of all) dodge(m, fx, fz, this.habits);
   }
 
   /** Leave for good. False if that is not possible right now. */
@@ -106,12 +113,12 @@ export class Flock extends Band {
     if (this.all.every((m) => s.land.unseen(m.bird.x, m.bird.y, m.bird.z, 0.25))) { this.gone = true; return true; }
     if ((this.hunt -= s.dt) > 0) return false;
     this.hunt = 0.6;
-    const R = depart(s.land, this, heading(this.x - s.x, this.z - s.z), BUILDS[this.kind].fly, this.way.rounds ? 14 : 7, Math.random);
+    const R = depart(s.land, { x: this.x, y: this.y, z: this.z }, heading(this.x - s.x, this.z - s.z), BUILDS[this.kind].fly, 1.5, Math.random);
     if (!R) return false;
-    launch(this.all, R, this.all.map(() => null), spread(this.all.length, 2, Math.random), s.x, s.z, 0.05);
+    launch(s.land, this.all, R, this.all.map(() => null), spread(this.all.length, 1.5, Math.random), s.x, s.z, 0.05);
     return true;
   }
-  startle(s: Scene, x: number, z: number) { if (!this.airborne && Math.hypot(this.x - x, this.z - z) < 16) this.burst(s, x, z); }
+  startle(s: Scene, x: number, z: number) { if (!this.flying && Math.hypot(this.x - x, this.z - z) < 16) this.burst(s, x, z); }
 
   draw(d: Draw, land: Land) { for (const m of this.all) { const b = m.bird; d.bird(b, this.kind, m.trip ? land.ground(b.x, b.z) : this.floor.get(m) ?? m.at.y, this.sun); } }
 }
@@ -138,6 +145,7 @@ export class Gulls extends Band {
   }
   private middle() { let x = 0, z = 0; for (const m of this.all) { x += m.at.x; z += m.at.z; } this.x = x / this.all.length; this.z = z / this.all.length; this.y = this.all[0].at.y; }
   seen() { return this.all.map((m) => m.bird); }
+  get flying() { return true; }
 
   /** A free place on a post or on the ground. */
   private where(me: Member): Spot | null {
@@ -165,7 +173,7 @@ export class Gulls extends Band {
   private lift(m: Member, s: Scene, quick = 0) {
     const w = this.wheel({ x: m.bird.x, y: m.bird.y + m.bird.low, z: m.bird.z }, this.where(m));
     if (!w) { this.fly.set(m, 3 + Math.random() * 6); return false; }
-    m.trip = new Trip(w[0], quick * Math.random(), [0, 0, 0], { x: m.bird.x, y: m.bird.y + m.bird.low, z: m.bird.z }, w[1], m.bird);
+    m.trip = new Trip(w[0], quick * Math.random(), [0, 0, 0], { x: m.bird.x, y: m.bird.y, z: m.bird.z }, w[1], m.bird);
     m.at = w[1]; m.goal = null; m.bird.pace = 0; m.bird.afloat = false;
     if (quick) s.voices.wings(m.bird.x, m.bird.z, 2);
     return true;
@@ -211,6 +219,7 @@ export class Cardinal extends Band {
   private wait = 0;
   constructor(at: Spot, private perches: Spot[], rnd: () => number) { super('cardinal'); this.m = member(new Bird(BUILDS.cardinal, LOOKS.cardinal, 0.96 + 0.08 * rnd()), at); this.x = at.x; this.y = at.y; this.z = at.z; this.m.left = 6 + rnd() * 14; }
   seen() { return [this.m.bird]; }
+  get flying() { return !!this.m.trip; }
   update(s: Scene) {
     const { m } = this, b = m.bird, { dt } = s;
     this.shine(s);
@@ -230,7 +239,7 @@ export class Cardinal extends Band {
     if (!near.length) return;
     const to = near[Math.floor(Math.random() * near.length)], from = { x: b.x, y: b.y + b.low, z: b.z }, R = flutter(s.land, from, to, BUILDS.cardinal.fly, 0);
     if (!R) return;
-    m.trip = new Trip(R, 0, [0, 0, 0], from, to, b); m.at = { ...to, yaw: to.yaw ?? b.yaw };
+    m.trip = new Trip(R, 0, [0, 0, 0], { ...from, y: b.y }, to, b); m.at = { ...to, yaw: to.yaw ?? b.yaw };
   }
   startle(s: Scene, x: number, z: number) { if (Math.hypot(x - this.x, z - this.z) < 14 && !this.m.trip) this.go(s); }
   draw(d: Draw) { d.bird(this.m.bird, 'cardinal', this.m.trip ? -99 : this.m.at.y, this.sun); }

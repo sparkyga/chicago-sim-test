@@ -11,6 +11,9 @@ export const gain = (rate: number, dt: number) => 1 - Math.exp(-rate * dt);
 export const heading = (dx: number, dz: number) => Math.atan2(-dx, -dz);
 export const smooth = (a: number, b: number, v: number) => { const t = sat((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
+/** A row of numbers from 0 to 1 that is always the same for the same seed. */
+export const dice = (seed: number) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+
 /** What the motions have to know about a bird: measures of the resting body in metres, angles in radians. */
 export interface Build {
   /** Middle of the body and hips above the ground, water line, back or head for the shadow, half length, half width. */

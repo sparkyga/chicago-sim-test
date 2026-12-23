@@ -1,7 +1,7 @@
 import type { Land, Spot } from './land';
-import { clamp, gain, heading, lerp, smooth, TAU, turnBy, type Bird } from './moves';
+import { clamp, gain, heading, lerp, smooth, turnBy, type Bird } from './moves';
 
-type V3 = [number, number, number];
+export type V3 = [number, number, number];
 
 /** A way through the air: points about a metre apart, and the second at which each of them is passed. */
 export class Route {
@@ -25,14 +25,12 @@ export class Route {
     this.time = this.t[this.n - 1];
   }
 
-  /** Is there room to fly? `wide` is how far the others fly to the side while they climb and come down. */
-  open(land: Land, r: number, wide: number) {
-    const { p, n } = this, y0 = p[1], y1 = p[n * 3 - 2];
-    for (let i = 2; i < n - 2; i += 2) {
-      const o = i * 3, x = p[o], y = p[o + 1], z = p[o + 2];
-      if (!land.sky(x, y, z, r)) return false;
-      if (wide > 0.3 && (y < y0 + 5 && i < n / 2 || y < y1 + 4 && i > n / 2)) { const dx = p[o + 3] - x, dz = p[o + 5] - z, l = Math.hypot(dx, dz) || 1; for (const s of [wide, -wide]) if (!land.sky(x - (dz / l) * s, y, z + (dx / l) * s, 0.3)) return false; }
-    }
+  /** Is there room to fly? `wide` is how far the others fly to the side once they have all joined, `leaf` as in Land.sky.
+   *  Near the ground everyone finds its own way round a corner, so half of that is enough. */
+  open(land: Land, r: number, wide: number, leaf = 0.3) {
+    const { p, n, t, time } = this;
+    // Every eighth point first, then those between: whatever is in the way is found soon.
+    for (const k of [2, 6, 4, 8, 3, 7, 5, 9]) for (let i = k; i < n - 2; i += 8) if (!land.sky(p[i * 3], p[i * 3 + 1], p[i * 3 + 2], r + wide * (0.5 * smooth(0, 1.5, t[i]) + 0.5 * smooth(1.5, 3, t[i])) * (this.lands ? 0.5 * smooth(0, 1.7, time - t[i]) + 0.5 * smooth(1.7, 3.2, time - t[i]) : 1), leaf)) return false;
     return true;
   }
 
@@ -47,27 +45,59 @@ export class Route {
   }
 }
 
-/** Up, a few rounds in the air, and down again at `to`. `away` is the way they would like to start. */
-export function circuit(land: Land, a: Spot, to: Spot, o: { speed: number; away: number; loops: number; high: number; round: number; wide: number; rnd: () => number }): Route | null {
-  const { rnd } = o;
-  for (let k = 0; k < 16; k++) {
-    // First the wish, then more and more to the side; higher and higher where houses are in the way.
-    const h = o.away + (k % 2 ? 1 : -1) * Math.ceil((k % 8) / 2) * 0.75 + (rnd() - 0.5) * 0.4, H = o.high * (k < 6 ? 1 : k < 11 ? 1.7 : 2.6) + rnd() * 2, s = rnd() < 0.5 ? 1 : -1, r = o.round * (0.8 + 0.5 * rnd()), ux = -Math.sin(h), uz = -Math.cos(h), out = 11 + H * 0.7;
-    const cx = a.x + ux * out + uz * s * r, cz = a.z + uz * out - ux * s * r, a0 = Math.atan2(a.z + uz * out - cz, a.x + ux * out - cx), turn = Math.sign(ux * -Math.sin(a0) + uz * Math.cos(a0)) || 1;
-    const at = (i: number): V3 => { const q = a0 + turn * i * 0.7854; return [cx + Math.cos(q) * r, a.y + H + Math.sin(i * 0.9 + k) * 0.8, cz + Math.sin(q) * r]; };
-    let bad = false;
-    for (let i = 0; i < 8 && !bad; i++) { const q = at(i); bad = !land.sky(q[0], q[1], q[2], 1.2); }
-    if (bad) continue;
-    const pts: V3[] = [[a.x, a.y, a.z], [a.x + ux * 3, a.y + 1.5, a.z + uz * 3], [a.x + ux * out * 0.5, a.y + H * 0.48, a.z + uz * out * 0.5]];
-    // Leave the round where it points towards the landing place.
-    const n0 = Math.round(o.loops * 8), dx = cx - to.x, dz = cz - to.z, dl = Math.hypot(dx, dz) || 1, L: V3 = [to.x + (dx / dl) * 20, to.y + 6.5, to.z + (dz / dl) * 20];
-    let end = n0, bd = 9;
-    for (let i = n0; i < n0 + 8; i++) { const p = at(i), q = at(i + 0.1), d = Math.abs(turnBy(heading(q[0] - p[0], q[2] - p[2]), heading(L[0] - p[0], L[2] - p[2]))) + (i - n0) * 0.03; if (d < bd) { bd = d; end = i; } }
-    for (let i = 0; i <= end; i++) pts.push(at(i));
-    if (dl > r + 12) pts.push(L);
-    pts.push([to.x + (dx / dl) * 9, to.y + 2.6, to.z + (dz / dl) * 9], [to.x + (dx / dl) * 3, to.y + 0.75, to.z + (dz / dl) * 3], [to.x, to.y, to.z]);
-    const R = new Route(pts, o.speed, true);
-    if (R.open(land, 0.6, o.wide)) return R;
+const BENDS: [number, number][] = [[0, 2.4], [0.5, 2.3], [-0.5, 2.3], [0, 0.5], [1, 1.8], [-1, 1.8], [0.7, 0.4], [-0.7, 0.4]];
+/** A few steps from a street up over the roofs, bending round trees and houses. The way down is the same one backwards. */
+export function steps(land: Land, a: Spot, away: number, wide: number, rnd: () => number): V3[] | null {
+  const top = Math.max(a.y + 9.5, land.roofs(a.x, a.z, 22, a.y + 21) + 1.5);
+  for (const leaf of [0.1, -0.9]) for (let k = 0; k < 8; k++) {
+    const out: V3[] = [];
+    let left = 26;
+    const go = (x: number, y: number, z: number, h: number, i: number): boolean => {
+      if (y > top) return true;
+      if (i > 12) return false;
+      for (const [b, u] of i ? BENDS : BENDS.slice(0, 1)) {
+        if (--left < 0) return false;
+        const q = h + b, d = i ? 3.7 : 2.8, up = i ? u : 0.9, nx = x - Math.sin(q) * d, ny = y + up, nz = z - Math.cos(q) * d, r = 0.3 + wide * Math.min(1, i / 3);
+        if (!land.sky(nx, ny, nz, r, leaf) || !land.sky((x + nx) / 2, y + up / 2, (z + nz) / 2, r, leaf)) continue;
+        out.push([nx, ny, nz]);
+        if (go(nx, ny, nz, q, i + 1)) return true;
+        out.pop();
+      }
+      return false;
+    };
+    if (go(a.x, a.y, a.z, away + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.75 + (rnd() - 0.5) * 0.4, 0)) return out;
+  }
+  return null;
+}
+
+/** Up, a few rounds in the air, and down again at `to`. `away` is the way they would like to start, `wide` how far the flock
+ *  spreads, `down` the steps out of the landing place if they are known. */
+export function circuit(land: Land, a: Spot, to: Spot, o: { speed: number; away: number; loops: number; round: number; wide: number; rnd: () => number; down?: V3[] }): Route | null {
+  const { rnd } = o, down = o.down ?? steps(land, to, heading(a.x - to.x, a.z - to.z), o.wide, rnd);
+  if (!down) return null;
+  const L = down[down.length - 1], back: V3[] = [...down].reverse(), end: V3 = [to.x, to.y, to.z];
+  for (let k = 0; k < 2; k++) {
+    const up = steps(land, a, o.away + k * 2.4, o.wide, rnd);
+    if (!up) return null;
+    const P = up[up.length - 1], Q = up[up.length - 2], h = heading(P[0] - Q[0], P[2] - Q[2]), first = rnd() < 0.5 ? 1 : -1;
+    for (const more of [0, 8]) for (const side of [first, -first]) {
+      // The round touches the way up, so nobody has to turn on the spot.
+      const r = o.round * (0.85 + 0.4 * rnd()), cx = P[0] - Math.cos(h) * r * side, cz = P[2] + Math.sin(h) * r * side, q0 = Math.atan2(P[2] - cz, P[0] - cx), y = Math.max(P[1], L[1]) + 0.5 + more + rnd() * 2;
+      const at = (i: number): V3 => { const q = q0 - side * i * 0.4; return [cx + Math.cos(q) * r, lerp(P[1], y, smooth(0, 7, i)) + 0.7 * Math.sin(i * 0.45 + k) * smooth(0, 5, i), cz + Math.sin(q) * r]; };
+      let ok = true;
+      for (let i = 2; i < 17 && ok; i += 2) { const q = at(i); ok = land.sky(q[0], q[1], q[2], 0.4 + o.wide, -0.5); }
+      if (!ok) continue;
+      // Leave it where it points towards the landing place.
+      const n = Math.round(o.loops * 15.7);
+      let last = n, bd = 9;
+      for (let i = n; i < n + 16; i++) { const p = at(i), q = at(i + 0.1), d = Math.abs(turnBy(heading(q[0] - p[0], q[2] - p[2]), heading(L[0] - p[0], L[2] - p[2]))) + (i - n) * 0.015; if (d < bd) { bd = d; last = i; } }
+      const pts: V3[] = [[a.x, a.y, a.z], ...up];
+      for (let i = 1; i <= last; i++) pts.push(at(i));
+      const E = pts[pts.length - 1], d = Math.hypot(L[0] - E[0], L[2] - E[2]), m = Math.floor(d / 5.5);
+      for (let i = 1; i < m; i++) { const f = i / m; pts.push([lerp(E[0], L[0], f), lerp(E[1], L[1], f), lerp(E[2], L[2], f)]); }
+      const R = new Route([...pts, ...back, end], o.speed, true);
+      if (R.open(land, 0.35, o.wide, -0.9)) return R;
+    }
   }
   return null;
 }
@@ -76,15 +106,19 @@ export function circuit(land: Land, a: Spot, to: Spot, o: { speed: number; away:
 export function flutter(land: Land, a: Spot, b: Spot, speed: number, wide: number): Route | null {
   const d = Math.hypot(b.x - a.x, b.z - a.z), h = clamp(0.7 + d * 0.11, 0.8, 3.4), at = (f: number, up: number): V3 => [lerp(a.x, b.x, f), lerp(a.y, b.y, f) + up, lerp(a.z, b.z, f)];
   const R = new Route([at(0, 0), at(0.12, h * 0.55), at(0.4, h), at(0.75, h * 0.7), at(0.93, h * 0.2), at(1, 0)], speed, true, 0.45);
-  return R.open(land, 0.35, wide) ? R : null;
+  return R.open(land, 0.3, wide, 0) || R.open(land, 0.3, wide * 0.4, -0.8) ? R : null;
 }
 
 /** Up and away, never to come back. */
-export function depart(land: Land, a: Spot, away: number, speed: number, high: number, rnd: () => number): Route | null {
-  for (let k = 0; k < 14; k++) {
-    const h = away + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.5, H = high * (k < 7 ? 1 : 2) + rnd() * 3, ux = -Math.sin(h), uz = -Math.cos(h), at = (d: number, up: number): V3 => [a.x + ux * d, a.y + up, a.z + uz * d];
-    const R = new Route([at(0, 0), at(3, 1.5), at(12, H * 0.5), at(26, H), at(70, H + 5), at(130, H + 9), at(190, H + 12)], speed, false);
-    if (R.open(land, 0.6, 0)) return R;
+export function depart(land: Land, a: Spot, away: number, speed: number, wide: number, rnd: () => number): Route | null {
+  for (let k = 0; k < 3; k++) {
+    const up = steps(land, a, away + k * 2.1, wide, rnd);
+    if (!up) return null;
+    const P = up[up.length - 1], Q = up[up.length - 2], h = heading(P[0] - Q[0], P[2] - Q[2]);
+    for (let i = 0; i < 9; i++) {
+      const q = h + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.3, H = i < 5 ? 9 : 20, on = (d: number): V3 => [P[0] - Math.sin(q) * d, P[1] + H * smooth(0, 60, d), P[2] - Math.cos(q) * d], R = new Route([[a.x, a.y, a.z], ...up, on(6), on(14), on(25), on(40), on(60), on(90), on(130), on(170)], speed, false);
+      if (R.open(land, 0.35, wide, -0.9)) return R;
+    }
   }
   return null;
 }
@@ -96,16 +130,27 @@ export class Trip {
   private i = 0;
   private last: V3; private bank = 0; private climb = 0; private yaw: number;
   private puls = Math.random() * 9;
+  /** Seconds it takes to join the others, and to leave them for its own landing place. */
+  private join = 1.5; private part = 1.7;
   done = false;
 
   constructor(readonly route: Route, delay: number, private off: V3, private from: Spot, private to: Spot | null, bird: Bird) { this.t = -delay; this.last = [from.x, from.y, from.z]; this.yaw = bird.yaw; }
+
+  /** Birds that start or land beside a wall keep to the middle of the road for longer. */
+  thread(land: Land) {
+    const T = this.route.time, clear = (a: number, b: number) => { for (let t = a; t < b; t += 0.14) { const p = this.where(t); if (land.solid(p[0], p[1], p[2])) return false; } return true; };
+    for (const j of [1.5, 0.8, 0.4]) { this.join = j; if (clear(0.12, 1.7)) break; }
+    if (this.route.lands) for (const j of [1.7, 0.9, 0.45]) { this.part = j; if (clear(T - 1.9, T - 0.1)) break; }
+    this.i = 0;
+    return this;
+  }
 
   /** Start somewhere on the way, for birds that are up already when the player arrives. */
   skip(t: number) { this.t = t; this.i = 0; const p = this.where(t); this.last = p; const q = this.where(t + 0.1); this.yaw = heading(q[0] - p[0], q[2] - p[2]); return this; }
   get left() { return this.route.time - this.t; }
 
   private where(t: number): V3 {
-    const { route: R, off: o, from: f, to } = this, a = smooth(0, 1.5, t), b = R.lands ? smooth(0, 1.7, R.time - t) : 1, p: V3 = [0, 0, 0], n = R.n * 3 - 3;
+    const { route: R, off: o, from: f, to } = this, a = smooth(0, this.join, t), b = R.lands ? smooth(0, this.part, R.time - t) : 1, p: V3 = [0, 0, 0], n = R.n * 3 - 3;
     this.i = R.at(t, this.i, p);
     const w = 0.35 * Math.sin(t * 1.3 + this.puls);
     p[0] += (o[0] + w) * a * b + (f.x - R.p[0]) * (1 - a); p[1] += (o[1] + w * 0.5) * a * b + (f.y - R.p[1]) * (1 - a); p[2] += (o[2] - w) * a * b + (f.z - R.p[2]) * (1 - a);
@@ -138,4 +183,3 @@ export function spread(n: number, r: number, rnd: () => number): V3[] {
   for (let i = 0; i < n; i++) { const a = i * 2.39996 + rnd() * 0.5, d = r * Math.sqrt((i + 0.5) / n); out.push([Math.cos(a) * d, (rnd() - 0.5) * r * 0.8, Math.sin(a) * d]); }
   return out;
 }
-void TAU;
