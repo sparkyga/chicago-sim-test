@@ -44,6 +44,12 @@ export function outfieldWall(signs: Signs): Kit {
     K.bar(P(a, th * 0.6, ha + 0.42), P(b, th * 0.6, hb + 0.42), 0.05, GREEN); for (let e = Math.ceil(a / 2.5) * 2.5; e < b; e += 2.5) K.bar(P(e, th * 0.6, top(e)), P(e, th * 0.6, top(e) + 0.42), 0.04, GREEN);
     K.fence(...c(a, th * 0.6), ...c(b, th * 0.6), Math.min(ha, hb), Math.max(ha, hb) + 0.9);
   }
+  // Where the wall bends, wedges open between its pieces at the back.
+  for (let i = 1; i + 1 < FENCE.length; i++) {
+    const [x, z, h] = FENCE[i], y = fieldY(x, z) + h + 0.09, n = [i - 1, i].map((k): P2 => { const dx = FENCE[k + 1][0] - FENCE[k][0], dz = FENCE[k + 1][1] - FENCE[k][1], l = Math.hypot(dx, dz); return [dz / l, -dx / l]; });
+    const c = (o: number): P2[] => [[x, z], [x + n[0][0] * o, z + n[0][1] * o], [x + (n[0][0] + n[1][0]) * o * 0.52, z + (n[0][1] + n[1][1]) * o * 0.52], [x + n[1][0] * o, z + n[1][1] * o]], q = c(th + 0.05).map((p) => K.w(p[0], y, p[1]));
+    D.quad(q[0], q[1], q[2], q[3], PAINT.stone, M.CONCRETE, true); K.block(c(th).map((p): [number, number] => [p[0] - K.x, p[1] - K.z]), 4.2, y);
+  }
   // Ivy: a bumpy sheet that leaves out the figures, the doors and the drive.
   const bare: [number, number, number, number][] = [...SIGNS.map(([e]): [number, number, number, number] => [e - 1.25, e + 1.25, 0.95, 2.5]), ...DOORS.map((e): [number, number, number, number] => [e - 1.35, e + 1.35, -1, 2.55]), [drive[0] - 0.3, drive[1] + 0.3, -1, 9]];
   const cols = Math.round(total / 0.85), rows = 5, at = (i: number, j: number) => {
@@ -80,6 +86,22 @@ export const BLOCKS: Block[] = [
 ];
 const lerp = (a: P2, b: P2, f: number): P2 => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
 
+/** Closes the gap between the back of the outfield wall and the first row behind it, whose front runs along `line` at height `y0`:
+ *  a floor in the gap and a wall below the row, so that nobody gets into the hollow under the seats. */
+function ledge(K: Kit, line: P2[], y0: number) {
+  const pts: number[][][] = [];
+  for (let i = 0; i + 1 < line.length; i++) for (let n = Math.max(1, Math.ceil(Math.hypot(line[i + 1][0] - line[i][0], line[i + 1][1] - line[i][1]) / 1.6)), j = 0; j < n + (i + 2 === line.length ? 1 : 0); j++) {
+    const p = lerp(line[i], line[i + 1], j / n); let best = 1e9, f: P2 = p, h = 3.5;
+    for (let k = 0; k + 1 < FENCE.length; k++) { const [ax, az, ah] = FENCE[k], ex = FENCE[k + 1][0] - ax, ez = FENCE[k + 1][1] - az, t = Math.min(1, Math.max(0, ((p[0] - ax) * ex + (p[1] - az) * ez) / (ex * ex + ez * ez))), d = Math.hypot(ax + ex * t - p[0], az + ez * t - p[1]); if (d < best) { best = d; f = [ax + ex * t, az + ez * t]; h = ah + (FENCE[k + 1][2] - ah) * t; } }
+    const u: P2 = [(p[0] - f[0]) / (best || 1), (p[1] - f[1]) / (best || 1)], y = Math.min(y0, fieldY(f[0], f[1]) + h + 0.06);
+    pts.push([[f[0] + u[0] * 0.3, y, f[1] + u[1] * 0.3], [p[0] + u[0] * 0.4, y, p[1] + u[1] * 0.4], [p[0] + u[0] * 0.03, 0, p[1] + u[1] * 0.03]]);
+  }
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const [[a, d, e], [b, c, g]] = [pts[i], pts[i + 1]], drive = e[0] > -377 && Math.max(e[2], g[2]) > SERVICE.z0 - 0.05 && Math.min(e[2], g[2]) < SERVICE.z1 + 0.05, q = [a, b, c, d].map((p) => K.w(p[0], p[1], p[2])); K.draw.quad(q[0], q[1], q[2], q[3], shade(PAINT.concrete, 0.98), M.CONCRETE); K.floors.quad(a, b, c, d, 0.25, C.PAVED);
+    K.block([e, g, c, d].map((p): [number, number] => [p[0] - K.x, p[2] - K.z]), drive ? SERVICE.head + 0.02 : 4.2, y0 - 0.3);
+  }
+}
+
 function block(K: Kit, b: Block) {
   const D = K.draw, L = lengthOf(b.inner), dist: number[] = [0];
   b.inner.forEach((p, i) => { if (i) dist.push(dist[i - 1] + Math.hypot(p[0] - b.inner[i - 1][0], p[1] - b.inner[i - 1][1])); });
@@ -92,7 +114,7 @@ function block(K: Kit, b: Block) {
     const f0 = i / N, f1 = (i + 1) / N, y = b.y0 + i * b.rise, lo = y - b.rise;
     let floor: P2[] = [[0, L]];
     for (const s of b.slots ?? []) if (i >= s.row) floor = minus(floor, s.e - slotH, s.e + slotH);
-    for (const [e0, e1] of floor) { const c = cuts(e0, e1); for (let j = 0; j + 1 < c.length; j++) { const [p, q] = [c[j], c[j + 1]]; D.quad(P(p, f0, y), P(q, f0, y), P(q, f1, y), P(p, f1, y), stone, M.CONCRETE); D.quad(P(p, f0, i ? lo : lo - 1.2), P(q, f0, i ? lo : lo - 1.2), P(q, f0, y), P(p, f0, y), front, M.CONCRETE); K.floors.quad(W(p, f0, y), W(q, f0, y), W(q, f1, y), W(p, f1, y), 0.25, C.PAVED); } }
+    for (const [e0, e1] of floor) { const c = cuts(e0, e1); for (let j = 0; j + 1 < c.length; j++) { const [p, q] = [c[j], c[j + 1]]; D.quad(P(p, f0, y), P(q, f0, y), P(q, f1, y), P(p, f1, y), stone, M.CONCRETE); D.quad(P(p, f0, i ? lo : lo - 1.2), P(q, f0, i ? lo : lo - 1.2), P(q, f0, y), P(p, f0, y), front, M.CONCRETE); const f2 = i < N - 1 || y < DECK_Y ? f1 + 0.6 / N : f1; /* under the next row, or one could slip through the edge */ K.floors.quad(W(p, f0, y), W(q, f0, y), W(q, f2, y), W(p, f2, y), 0.25, C.PAVED); } }
     // Benches, left out along the aisles and beside the passages.
     let free = floor;
     for (const a of b.aisles) free = minus(free, a - HALF, a + HALF);
@@ -110,6 +132,7 @@ function block(K: Kit, b: Block) {
       for (const [f, yy] of [[f0, y], [m, s]]) if (f === f0 || i < N - 1) D.quad(P(e0, f + 0.004 / N, yy + 0.005), P(e1, f + 0.004 / N, yy + 0.005), P(e1, f + 0.1 / N, yy + 0.005), P(e0, f + 0.1 / N, yy + 0.005), PAINT.white);
     }
   }
+  ledge(K, b.inner, b.y0);
   // The top: a riser up to the walkway, or the underside of the last rows and a rail behind them.
   const yN = b.y0 + (N - 1) * b.rise, c = cuts(0, L);
   if (yN < DECK_Y) for (let j = 0; j + 1 < c.length; j++) D.quad(P(c[j], 1, yN), P(c[j + 1], 1, yN), P(c[j + 1], 1, DECK_Y), P(c[j], 1, DECK_Y), front, M.CONCRETE);
@@ -241,7 +264,7 @@ export function bleachers(signs: Signs): Kit {
   batterEye(K, wall);
   patio(K);
   // Rails at the open ends of the walkway.
-  K.handrail([K.w(-496.1, Y, -3218), K.w(-496.1, Y, -3221.3)], 1.1, GREEN); K.handrail([K.w(-373, Y, -3113.55), K.w(-369.7, Y, -3113.55)], 1.1, GREEN); K.handrail([K.w(-366.9, Y, -3113.55), K.w(-364.1, Y, -3113.55)], 1.1, GREEN);
+  K.handrail([K.w(-496.1, Y, -3217.2), K.w(-496.1, Y, -3221.3)], 1.1, GREEN); K.handrail([K.w(-373, Y, -3113.55), K.w(-369.7, Y, -3113.55)], 1.1, GREEN); K.handrail([K.w(-366.9, Y, -3113.55), K.w(-364.1, Y, -3113.55)], 1.1, GREEN);
   // Benches and bins on the walkway.
   for (const [x, z, a] of [[-489, -3220.6, 0], [-474, -3220.9, 0], [-458, -3221.1, 0], [-428, -3221.8, 0], [-402, -3221.9, 0], [-366.2, -3160, 1], [-366.2, -3130, 1]] as const) { D.at(x - K.x, Y, z - K.z, a ? 0 : Math.PI / 2); D.box(0, 0.42, 0, 0.42, 0.07, 2.2, BENCH, M.BOARDS); for (const o of [-0.8, 0.8]) D.box(0, 0.19, o, 0.36, 0.38, 0.07, GREEN, 0, 'b'); D.at(0, 0, 0, 0); K.block(a ? [[x - K.x - 0.2, z - K.z - 1.1], [x - K.x + 0.2, z - K.z - 1.1], [x - K.x + 0.2, z - K.z + 1.1], [x - K.x - 0.2, z - K.z + 1.1]] : [[x - K.x - 1.1, z - K.z - 0.2], [x - K.x + 1.1, z - K.z - 0.2], [x - K.x + 1.1, z - K.z + 0.2], [x - K.x - 1.1, z - K.z + 0.2]], Y - 0.3, Y + 0.45); D.cyl(x - K.x + (a ? 0 : 2), z - K.z + (a ? 2 : 0), Y, Y + 0.95, 0.27, 0.3, 9, GREEN); K.post(x - K.x + (a ? 0 : 2), z - K.z + (a ? 2 : 0), 0.3, Y - 0.3, Y + 0.95); }
   return K;
@@ -274,6 +297,7 @@ function terrace(K: Kit) {
 /** Dead centre: juniper on a slope below a dark green wall, so that a batter sees the ball against nothing. */
 function batterEye(K: Kit, wall: (a: P2, b: P2, y0: number, y1: number, c?: number, m?: number) => void) {
   const D = K.draw, inn: P2[] = [[-418.4, -3200.5], [-414.7, -3199.75], [-410.35, -3198.3], [-406.2, -3196.1], [-401.1, -3192.45], [-398.95, -3190.7]], outr: P2[] = [[-418.4, -3206.2], [-414.5, -3205.5], [-409.5, -3203.9], [-404.3, -3201.6], [-398.4, -3197.8], [-395.1, -3195.1]];
+  ledge(K, inn, 8.6);
   for (let i = 0; i + 1 < inn.length; i++) {
     const [a, b, c, d] = [inn[i], inn[i + 1], outr[i + 1], outr[i]];
     D.quad(K.w(a[0], 8.6, a[1]), K.w(b[0], 8.6, b[1]), K.w(c[0], 10.6, c[1]), K.w(d[0], 10.6, d[1]), 0x2f4a2f, M.FOLIAGE);
@@ -288,13 +312,14 @@ function batterEye(K: Kit, wall: (a: P2, b: P2, y0: number, y1: number, c?: numb
 /** Steps under the right field board. In the corner by the bleachers the lowest one runs up to the outfield wall. */
 function patio(K: Kit) {
   const D = K.draw, z0 = -3139.22, z1 = -3112.95, stone = shade(PAINT.concrete, 0.98), front = shade(PAINT.concrete, 0.78), ys = [10.95, 11.45, 11.95, 12.45], x = (i: number) => -375.75 + i * 0.69, corner: P2[] = [[-382, z0], [-381.84, -3138.3], [-379.08, -3137.05], [-376.88, -3135.84], [-375.84, -3133.75]];
-  ys.forEach((y, i) => { D.quad(K.w(x(i), y, z0), K.w(x(i), y, z1), K.w(x(i + 1), y, z1), K.w(x(i + 1), y, z0), stone, M.CONCRETE); if (i) D.quad(K.w(x(i), y - 0.5, z0), K.w(x(i), y - 0.5, z1), K.w(x(i), y, z1), K.w(x(i), y, z0), front, M.CONCRETE); K.floors.quad([x(i), y, z0], [x(i), y, z1], [x(i + 1), y, z1], [x(i + 1), y, z0], 0.4, C.PAVED); });
+  ys.forEach((y, i) => { D.quad(K.w(x(i), y, z0), K.w(x(i), y, z1), K.w(x(i + 1), y, z1), K.w(x(i + 1), y, z0), stone, M.CONCRETE); if (i) D.quad(K.w(x(i), y - 0.5, z0), K.w(x(i), y - 0.5, z1), K.w(x(i), y, z1), K.w(x(i), y, z0), front, M.CONCRETE); K.floors.quad([x(i), y, z0], [x(i), y, z1], [x(i + 1) + 0.6, y, z1], [x(i + 1) + 0.6, y, z0], 0.4, C.PAVED); }); // each runs on under the next one
   D.quad(K.w(x(4), 12.45, z0), K.w(x(4), 12.45, z1), K.w(x(4), DECK_Y, z1), K.w(x(4), DECK_Y, z0), front, M.CONCRETE);
   // The corner, and the front above the ivy.
   const Y = ys[0], C0: P2 = [x(0), z0], line: P2[] = [...corner, [x(0), -3133.4], [x(0), z1]];
   for (let i = 0; i + 1 < corner.length + 1; i++) { const [a, b] = [line[i], line[i + 1]]; D.quad(K.w(C0[0], Y, C0[1]), K.w(a[0], Y, a[1]), K.w(b[0], Y, b[1]), K.w(b[0], Y, b[1]), stone, M.CONCRETE); K.floors.tri3([C0[0], Y, C0[1]], [a[0], Y, a[1]], [b[0], Y, b[1]], 0.4, C.PAVED); }
   for (let i = 0; i + 1 < line.length; i++) { const [a, b] = [line[i], line[i + 1]]; const f = i < corner.length ? 9.1 : 9.38; D.quad(K.w(a[0], f, a[1]), K.w(b[0], f, b[1]), K.w(b[0], Y, b[1]), K.w(a[0], Y, a[1]), front, M.CONCRETE); }
   D.quad(K.w(x(0), 8.6, z0), K.w(corner[0][0], 8.6, z0), K.w(corner[0][0], Y, z0), K.w(x(0), Y, z0), front, M.CONCRETE);
+  ledge(K, line, Y); K.block([[corner[0][0], z0], [x(4), z0], [x(4), z0 + 0.3], [corner[0][0], z0 + 0.3]].map(([p, q]): [number, number] => [p - K.x, q - K.z]), 4.2, Y - 0.3);
   // A rail along the front and at the end, high tables behind it.
   K.handrail([...line.map(([p, q]) => K.w(p + 0.06, Y, Math.max(z0 + 0.05, Math.min(z1 - 0.05, q - 0.04)))), K.w(-373.05, 12.45, z1 - 0.05)], 1.1, GREEN);
   for (let z = -3134.3; z < z1 - 1.5; z += 3.1) { D.cyl(-374.2 - K.x, z - K.z, 11.95, 12.95, 0.05, 0.05, 6, GREEN); D.cyl(-374.2 - K.x, z - K.z, 12.86, 13, 0.12, 0.36, 12, BENCH); K.post(-374.2 - K.x, z - K.z, 0.3, 11.5, 13); }

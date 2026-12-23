@@ -31,9 +31,9 @@ const { open, suite } = require('./lib.cjs');
   // Everything is there, and what it costs.
   await go(400, 600); await run(() => sim.advance(2, 1 / 30));
   const before = await run(() => sim.world.collision.count);
-  const far = () => run(() => { const o = sim.world.root.children.find((c) => c.name === 'wrigley-far'); let n = 0, m = 0; o.traverse((c) => { if (c.isMesh) { m++; n += c.geometry.index.count / 3; } }); return { on: o.visible, n, m }; });
+  const far = () => run(() => { const o = sim.world.root.children.find((c) => c.name === 'wrigley-far'); let n = 0, m = 0; o.traverse((c) => { if (c.isMesh) { m++; n += c.geometry.index.count / 3; } }); return { on: o.visible, n, m, gone: o.userData.gone }; });
   let r = await far();
-  t.ok(r.on && r.n < 2500 && r.m <= 2, `from far away a plain model stands in (${r.n} triangles in ${r.m} draw calls)`);
+  t.ok(r.on && r.n < 2500 && r.m <= 2 && r.gone > 20, `from far away a plain model stands in (${r.n} triangles in ${r.m} draw calls) for the grey box (${r.gone} triangles gone)`);
   await go(-470, -3110);
   t.ok(!(await far()).on, 'it goes when the real park is there');
   // `all` is what the parts hold, `seen` what is drawn from here: the street front, the plaza and the concourse are hidden.
@@ -76,6 +76,10 @@ const { open, suite } = require('./lib.cjs');
     return { n: spots.length, low };
   });
   t.ok(!r.low.length, `floors carry at ${r.n} places${r.low.length ? ': ' + r.low.slice(0, 5).join('; ') : ''}`);
+
+  // No gap between the outfield wall and the first rows, into which somebody could drop.
+  r = await run(() => { const F = plan.FENCE, all = plan.lengthOf(F), gaps = []; let n = 0; for (let e = 0.5; e < all - 0.5; e += 0.7) for (const o of [0.45, 0.6, 0.7, 0.8, 0.9, 1]) { const q = plan.along(F, e), x = q.x + q.dz * o, z = q.z - q.dx * o; n++; if (sim.world.floor(x, z, 20).y < 8.4) gaps.push(`${x.toFixed(1)} ${z.toFixed(1)}`); } return { n, gaps }; });
+  t.ok(!r.gaps.length, `the bleachers reach the outfield wall without a gap (${r.n} places${r.gaps.length ? ', open at ' + r.gaps.slice(0, 5).join('; ') : ''})`);
 
   // Walls hold, all the way round.
   r = await run(() => {

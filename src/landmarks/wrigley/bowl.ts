@@ -45,8 +45,9 @@ function rows(K: Kit, t: Tier, dim: (s: number) => number, below: number) {
     for (const [a, b] of spans(low ? K_LEFT : 0, low ? kRight(s0) : FRAMES, holes)) {
       const g = (k: number, s: number, h: number): number[] => { const [x, z] = at(k, s); return [x, h, z]; }, L = (p: number[]) => K.w(p[0], p[1], p[2]);
       const S0 = t.id === 'A' && !i ? s0 - 1.7 : s0, sheet = [g(a, S0, y(a)), g(a, s1, y(a)), g(b, s1, y(b)), g(b, S0, y(b))], rise = [g(b, s0, y0(b)), g(a, s0, y0(a)), g(a, s0, y(a)), g(b, s0, y(b))];
-      const cut = t.id === 'A' && i < 10;
-      for (const f of cut ? trim(sheet) : [sheet]) for (let e = 1; e + 1 < f.length; e += 2) { const q = [f[0], f[e], f[e + 1], f[Math.min(e + 2, f.length - 1)]]; K.draw.quad(L(q[0]), L(q[1]), L(q[2]), L(q[3]), top, M.CONCRETE); K.floors.tri3(q[0], q[1], q[2], 0.25, C.PAVED); if (e + 2 < f.length) K.floors.tri3(q[0], q[2], q[3], 0.25, C.PAVED); }
+      const cut = t.id === 'A' && i < 10, on = i < t.rows - 1 ? 0.35 : 0, tread = on ? [sheet[0], g(a, s1 + on, y(a)), g(b, s1 + on, y(b)), sheet[3]] : sheet; // the floor runs on under the next row, or one could slip through the edge
+      for (const f of cut ? trim(sheet) : [sheet]) for (let e = 1; e + 1 < f.length; e += 2) { const q = [f[0], f[e], f[e + 1], f[Math.min(e + 2, f.length - 1)]]; K.draw.quad(L(q[0]), L(q[1]), L(q[2]), L(q[3]), top, M.CONCRETE); }
+      for (const f of cut ? trim(tread) : [tread]) for (let e = 1; e + 1 < f.length; e++) K.floors.tri3(f[0], f[e], f[e + 1], 0.25, C.PAVED);
       for (const f of cut ? trim(rise) : [rise]) for (let e = 1; e + 1 < f.length; e += 2) K.draw.quad(L(f[0]), L(f[e]), L(f[e + 1]), L(f[Math.min(e + 2, f.length - 1)]), front, M.CONCRETE);
     }
     // Half steps and pale edges in the aisles.
