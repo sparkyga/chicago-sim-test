@@ -111,7 +111,7 @@ export const macaque = (fine = 1) => ape({ k: 0.47, hex: 0x9c8b6d, face: 0xcb6a5
 
 /** Red kangaroo, resting on its tail. */
 export function kangaroo(k = 1, hex = 0xb0653d, fine = 1): Breed {
-  const m = new Model(fine), F: Frame = { legs: [], tall: 0.62 * k, mid: [-0.05 * k, 0.6 * k] }, pale = 0xe7cfb0, j = (n: string, up: string, x: number, y: number) => m.joint(n, up, x * k, y * k), fur = (x: number, _y: number, _z: number, nx: number, ny: number) => shade(hex, pale, sat((nx * 0.75 - ny * 0.8) * 1.6 - 0.35) * (x > -0.24 * k ? 1 : 0.5));
+  const m = new Model(fine), F: Frame = { legs: [], tall: 0.62 * k, mid: [-0.05 * k, 0.6 * k], arms: true }, pale = 0xe7cfb0, j = (n: string, up: string, x: number, y: number) => m.joint(n, up, x * k, y * k), fur = (x: number, _y: number, _z: number, nx: number, ny: number) => shade(hex, pale, sat((nx * 0.75 - ny * 0.8) * 1.6 - 0.35) * (x > -0.24 * k ? 1 : 0.5));
   j('body', 'root', -0.05, 0.6); j('neck', 'body', 0.25, 1.06); j('head', 'neck', 0.34, 1.28); j('jaw', 'head', 0.4, 1.27); j('tail1', 'body', -0.2, 0.55); j('tail2', 'tail1', -0.62, 0.22);
   m.loft('body', row([[-0.31, 0.49, 0, 0], [-0.28, 0.51, 0.1, 0.1], [-0.2, 0.58, 0.19, 0.19], [-0.05, 0.7, 0.215, 0.21], [0.1, 0.86, 0.17, 0.165], [0.2, 1.0, 0.125, 0.125], [0.27, 1.1, 0.085, 0.09], [0.31, 1.16, 0, 0]], k), 12, hex, COAT.FUR, { paint: fur });
   m.loft([['body', 0], ['neck', 1], ['head', 2]], row([[0.19, 1.0, 0.095, 0.105], [0.28, 1.16, 0.062, 0.072], [0.34, 1.3, 0.052, 0.06]], k), 8, hex, COAT.FUR, { paint: fur });
