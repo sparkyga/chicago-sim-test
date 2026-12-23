@@ -93,13 +93,13 @@ export class Presence {
         l.car((a + b) / 2, Q);
         R.x = Q.x; R.z = Q.z; R.a = Q.a; R.hx = (b - a) / 2; R.y1 = Q.y - 0.3; R.y0 = Q.y - 16;
         // Windows and gaps between cars go by.
-        R.level = night * (0.13 + 0.035 * Math.sin(((best.s - e) * Math.PI * 2) / PITCH) * Math.min(1, best.v / 3));
+        R.level = night * (0.40 + 0.14 * Math.sin(((best.s - e) * Math.PI * 2) / PITCH) * Math.min(1, best.v / 3));
         R.color = 0xffdfae;
       }
     }
     // Sparks where a shoe leaves the third rail. More of them in snow and rain.
     this.arc.visible = false;
-    if (this.flash > 0) { this.flash -= dt; if (Math.sin(this.flash * 160) > -0.3) { this.arc.visible = true; if (R.level) { R.level = 0.55; R.color = 0x9fc8ff; } } } else if (dark && best && best.v > 4 && d < 90 && (this.nextArc -= dt) <= 0) {
+    if (this.flash > 0) { this.flash -= dt; if (Math.sin(this.flash * 160) > -0.3) { this.arc.visible = true; if (R.level) { R.level = 1.1; R.color = 0x9fc8ff; } } } else if (dark && best && best.v > 4 && d < 90 && (this.nextArc -= dt) <= 0) {
       const wet = U.uWet.value > 0.3 || U.uSnow.value > 0.05, i = Math.floor(Math.random() * best.cars);
       this.nextArc = (wet ? 2 : 6) + Math.random() * (wet ? 4 : 14);
       best.line.car(Fleet.carAt(best, i) + (Math.random() < 0.5 ? BOGIE : -BOGIE), Q);

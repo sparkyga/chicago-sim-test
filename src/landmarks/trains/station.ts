@@ -271,7 +271,7 @@ export class Station {
       if (Math.abs(x - box) < 3.4) continue;
       const c = this.columns(p, x), y = this.height(p, x, c[0]), roof = under(x);
       if (B.mouths.some((m) => x > m[0] - 1.6 && x < m[1] + 1.6 && c.some((z) => z > m[2] - 0.4 && z < m[3] + 0.4))) continue;
-      const put = (z: number, dz: number) => { S.hang(name, x, y + 2.3, z, 0, dz, 2.1, 0.44, !island); if (!roof || island) for (const e of [-0.85, 0.85]) D.beam([x + e, y, z - dz * 0.03], [x + e, y + (roof ? 3.05 : 2.55), z - dz * 0.03], 0.06, BEAM); else D.beam([x, y + 2.5, z - dz * 0.03], [x, y + 3.0, z - dz * 0.03], 0.06, BEAM); };
+      const put = (z: number, dz: number) => { S.hang(name, x, y + 2.44, z, 0, dz, 2.1, 0.44, !island); if (!roof || island) for (const e of [-0.85, 0.85]) D.beam([x + e, y, z - dz * 0.03], [x + e, y + (roof ? 3.05 : 2.69), z - dz * 0.03], 0.06, BEAM); else D.beam([x, y + 2.64, z - dz * 0.03], [x, y + 3.0, z - dz * 0.03], 0.06, BEAM); };
       if (island) { put(c[0] - 0.12, -1); put(c[1] + 0.12, 1); } else put(c[0] + (p.lo !== undefined ? -0.14 : 0.14), p.lo !== undefined ? -1 : 1);
     } };
     B.fine(names);

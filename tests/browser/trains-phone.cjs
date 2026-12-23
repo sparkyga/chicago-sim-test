@@ -1,8 +1,10 @@
 // The same ride with thumbs: the prompt and the act's keys are buttons, the stick walks inside the car.
 const { open, suite } = require('./lib.cjs');
-const PHONE = { viewport: { width: 812, height: 375 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1' };
+const { devices } = require('playwright');
+
 (async () => {
-  const { b, p, errs } = await open({ device: PHONE, save: { tutorial: true } });
+  const { defaultBrowserType, ...device } = devices['iPhone 14 Pro landscape'];
+  const { b, p, errs } = await open({ device: { ...device, deviceScaleFactor: 1 }, settings: { viewRadius: 320, renderScale: 0.6, shadows: false }, save: { tutorial: true } }), size = p.viewportSize();
   const t = suite('trains-phone');
   const go = (s) => p.evaluate((s) => sim.advance(s, 1 / 30), s), read = () => p.evaluate(() => { const g = sim.game, T = g.trains, k = T.ride.trip; return { act: g.act?.why ?? null, seat: k?.seat, out: k?.outside, x: k?.x, z: k?.z, halt: k ? k.tr.halt : -1, open: k ? k.tr.open : 0, id: k && k.tr.halt >= 0 ? k.tr.line.halts[k.tr.halt].id : '', quest: !!sim.store.data.quests.lride, pads: [...document.querySelectorAll('.pads button')].map((e) => e.textContent) }; });
   await p.evaluate(async () => {
@@ -13,12 +15,13 @@ const PHONE = { viewport: { width: 812, height: 375 }, deviceScaleFactor: 1, isM
     const c = Math.cos(q.a), s = Math.sin(q.a), z = 2.4 * tr.side; P.x = q.x + 3.55 * c + z * s; P.z = q.z - 3.55 * s + z * c; P.y = q.y + 1.12; P.vx = P.vy = P.vz = 0; P.yaw = q.a - Math.PI / 2 + (Math.PI / 2) * tr.side; P.pitch = 0;
     sim.advance(0.1, 1 / 30);
   });
+  await p.touchscreen.tap(size.width * 0.7, size.height * 0.3); await go(0.1); // the first touch brings up the buttons
   await p.locator('.prompt').tap(); await go(0.2);
   const on = await read();
   t.ok(on.act === 'You are on a train' && on.pads.join() === 'Get off,Sit,Outside', `boarded by tapping the prompt, buttons: ${on.pads.join(', ')}`);
   const button = (n) => p.locator('.pads button', { hasText: new RegExp(`^${n}$`) });
   const boxes = await p.evaluate(() => [...document.querySelectorAll('.pads button')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom, r.width]; }));
-  t.ok(boxes.every(([l, u, r, d, w]) => l >= 0 && u >= 0 && r <= 812 && d <= 375 && w >= 44), `buttons are on the screen and big enough (${boxes.map((q) => q[4].toFixed(0)).join(', ')} px)`);
+  t.ok(boxes.every(([l, u, r, d, w]) => l >= 0 && u >= 0 && r <= size.width && d <= size.height && w >= 44), `buttons are on the screen and big enough (${boxes.map((q) => q[4].toFixed(0)).join(', ')} px)`);
   await button('Sit').tap(); await go(0.2); const sat = await read();
   await button('Stand').tap(); await go(0.2); const up = await read();
   t.ok(sat.seat >= 0 && up.seat < 0, 'sit and stand buttons');

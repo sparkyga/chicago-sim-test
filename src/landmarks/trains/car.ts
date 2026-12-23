@@ -267,7 +267,7 @@ export function signs() {
 const INST = 'attribute vec4 iLine;\nattribute vec4 iDoor;\nattribute vec2 part;\n';
 const SLIDE = 'if (part.x > 0.5) { float o = part.x < 2.5 ? iDoor.x : iDoor.y; transformed.x += (part.x == 1.0 || part.x == 3.0 ? 1.0 : -1.0) * o * 0.645; }';
 /** The lamps are always on, but only count once it gets dark outside. */
-const LIGHT = 'rm = vec4(vec3(1.0, 0.96, 0.89) * mix(0.46, 0.82, uNight), 0.5);\ngDry = 1.0;';
+const LIGHT = 'rm = vec4(vec3(1.0, 0.95, 0.86) * mix(0.46, 0.64, uNight), 0.5);\ngDry = 1.0;';
 
 export function trainMaterial() {
   return lambert({
