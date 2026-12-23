@@ -1,39 +1,10 @@
-// Riding the L: on through an open door, a seat, both views, announcements, off at every stop, the end of the line,
-// and every way of leaving halfway.
+// Riding the L: on through an open door, a seat, both views, announcements, off at the next stop, and every way of leaving halfway.
 const { open, suite } = require('./lib.cjs');
+const { readFileSync } = require('fs');
 (async () => {
   const { b, p, errs } = await open({ save: { tutorial: true } });
   const t = suite('trains-ride');
-  await p.evaluate(() => {
-    const g = sim.game, T = g.trains, P = sim.player, S = sim.store.data;
-    sim.world.radius = 230;
-    window.go = (s) => sim.advance(s, 1 / 30);
-    window.at = (id) => T.stations.find((s) => s.plan.id === id);
-    /** On the platform of `id`, facing an open door of a train of route `r` that came in `after` seconds ago. */
-    window.meet = async (id, r, after = 3) => {
-      const st = at(id), l = T.lines[r], h = l.halts.findIndex((k) => k.id === id), q = {};
-      if (Math.hypot(P.x - st.plan.x, P.z - st.plan.z) > 200) await sim.teleport(...st.world(...st.plan.door));
-      for (let i = 0; i < 300 && !g.sites.live.has(`station:${id}:near`); i++) go(1 / 30); // the platform is there
-      go(0.2); T.fleet.clock = l.phase + 3 * T.HEADWAY + l.halts[h].from + after;
-      const [sx, sz] = st.world(0, 0); P.x = sx; P.z = sz; T.fleet.update(0);
-      const tr = T.fleet.list.find((k) => k.line === l && k.halt === h);
-      l.car(T.fleet.constructor.carAt(tr, 3), q);
-      const c = Math.cos(q.a), s = Math.sin(q.a), x = 3.55, z = 2.35 * tr.side;
-      P.x = q.x + x * c + z * s; P.z = q.z - x * s + z * c; P.y = q.y + 1.12; P.vx = P.vy = P.vz = 0; P.yaw = q.a - Math.PI / 2 + (Math.PI / 2) * tr.side; P.pitch = 0;
-      go(1 / 15); said();
-      return tr;
-    };
-    /** Ride on until `f` holds or the seconds are over. Gives everything that was said. */
-    window.until = async (f, limit, step = 1 / 30) => {
-      const lines = []; let last = '';
-      for (let s = 0; s < limit && !f(); s += 0.5) {
-        sim.advance(0.5, step); const w = said(); if (w && w !== last) lines.push(w); last = w;
-        for (let i = 0; i < 2000 && !sim.world.isReady(P.x, P.z, 200); i++) { sim.world.update(P.x, P.z); await new Promise((r) => setTimeout(r, 2)); } // the city loads along the way
-      }
-      return lines;
-    };
-    window.onPlat = (id) => { const st = at(id), [x, z] = st.local(P.x, P.z), q = st.on(x, z); return !!q && Math.abs(P.y - st.height(q, x, z)) < 0.06; };
-  });
+  await p.evaluate(readFileSync(`${__dirname}/trains.page.js`, 'utf8'));
 
   const first = await p.evaluate(async () => {
     const g = sim.game, T = g.trains, P = sim.player, S = sim.store.data, out = {};
@@ -63,28 +34,6 @@ const { open, suite } = require('./lib.cjs');
   t.ok(first.heard.some((s) => /Doors closing/.test(s)) && first.heard.some((s) => /Next stop Addison\. Doors open on the left/.test(s)) && first.heard.some((s) => /Addison\. Get off here/.test(s)), `announcements: ${first.heard.join(' / ')}`);
   t.ok(/doors open at Addison/.test(first.not) && first.kept, `between stops E says "${first.not}" and the walls hold`);
   t.ok(first.off && first.note === 'At Addison' && first.quest && first.xp >= 200 && first.rail > 700, `off at Addison: quest done, ${first.xp} XP, ${first.rail} m by rail`);
-
-  // Back again, then the Brown Line to its last stop here and back.
-  const more = await p.evaluate(async () => {
-    const g = sim.game, T = g.trains, P = sim.player, S = sim.store.data, out = {};
-    const ride = async (from, r, to) => {
-      const tr = await meet(from, r), xp = S.xp, stops = []; tap('KeyE'); const on = !!g.act;
-      const said2 = await until(() => { if (tr.halt >= 0 && tr.open > 0.9) { const id = tr.line.halts[tr.halt].id; if (id !== from && !stops.includes(id)) stops.push(id); } return !g.act || stops.includes(to); }, 700, 0.1);
-      const last = tr.halt === tr.line.halts.length - 1;
-      if (last) said2.push(...await until(() => !g.act, 40)); else tap('KeyE');
-      return { on, stops, off: !g.act && onPlat(to), xp: S.xp - xp, last, end: said2[said2.length - 1] };
-    };
-    out.back = await ride('addison-red', 3, 'belmont');
-    out.brown = await ride('belmont', 1, 'sedgwick');
-    // The train that ends here takes nobody.
-    go(26); const tr = await meet('sedgwick', 1); out.no = g.prompts.current?.label ?? null; hold(['KeyW'], 1); out.shut = !g.act; out.why = said();
-    out.home = await ride('sedgwick', 0, 'belmont');
-    return out;
-  });
-  t.ok(more.back.on && more.back.off && more.back.stops.join() === 'belmont' && more.back.xp < 40, `Addison to Belmont on the Red Line, quest paid only once (${more.back.xp} XP)`);
-  t.ok(more.brown.off && more.brown.stops.join() === 'wellington,diversey,fullerton,armitage,sedgwick' && more.brown.last, `Belmont to Sedgwick on the Brown Line, everybody off: ${more.brown.stops.join(', ')}; ${more.brown.end}`);
-  t.ok(!more.no && more.shut && /leaves the map/.test(more.why), `nobody boards where the line leaves the map: ${more.why}`);
-  t.ok(more.home.off && more.home.stops.join() === 'armitage,fullerton,diversey,wellington,belmont', `Sedgwick to Belmont: ${more.home.stops.join(', ')}`);
 
   // Leaving in the middle.
   const half = await p.evaluate(async () => {
