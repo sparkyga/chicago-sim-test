@@ -80,7 +80,7 @@ const { open, suite } = require('./lib.cjs');
   t.ok(/2 × boot/.test(r.stats) && r.rods.length === 7 && r.rod === 'light' && r.rods.some((s) => /Land something over 10 pounds/.test(s)) && /Five of a different kind/.test(r.q), 'and the rods, one of which can be picked there');
 
   // ------------------------------------------------------------- the old angler --
-  await go(1279.7, -1057.6, -1.0);
+  await go(1280, -1057.2, -2.5);
   r = await run(() => { const l = offered(1.2); tap('KeyE'); const s = document.querySelector('.speech')?.textContent ?? ''; sim.advance(6); P.yaw = -1.19; leftovers(); return [l, s, sim.store.data.counts['met:casimir']]; });
   t.ok(r[0] === 'Talk to Casimir, angler' && r[1].length > 30 && r[2] === 1, `Casimir has a tip: ${r[1]}`);
   await go(1278.9, -1061.4, -1.19); r = await run(() => { const l = offered(); tap('KeyE'); const d = cast(0.5); tap('KeyE'); return [l, d]; }); t.ok(r[0] === 'Fish here' && r[1] > 3, 'fishing beside him works');

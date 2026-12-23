@@ -411,7 +411,9 @@ class Fishing {
     }
     if (this.first) { const c = cos(P.pitch) * (0.17 - 0.13 * this.stance.now.one); g.rig.first(x - sin(P.yaw) * c, y + 1.6 + sin(P.pitch) * 0.1, z - cos(P.yaw) * c, P.yaw, P.pitch); return true; }
     const tall = innerHeight > innerWidth, close = a.phase === 'land' && this.what?.kind?.id !== 'snapper' ? (this.stance.now.two > 0.5 ? 2.6 : 2.05) : tall ? 3.5 : 3, side = this.boat ? -0.95 : tall ? 0.42 : 0.72; // the flag of the motorboat stands on the right
-    g.rig.third(dt, x, y + 1.52, z, P.yaw, P.pitch, close, a.phase === 'land' ? side * 0.45 : side);
+    // On a phone the figure moves up while it holds something, or the card would cover the catch.
+    const { one, two } = this.stance.now;
+    g.rig.third(dt, x, y + 1.52 - (tall || innerHeight < 520 ? 0.3 * max(one, two) : 0), z, P.yaw, P.pitch, close, a.phase === 'land' ? side * 0.45 : side);
     return true;
   }
 
@@ -424,7 +426,7 @@ class Fishing {
     if (dressing) { A.update(dt, 'stand', 0); return; }
     // Which way the body faces: out over the water, and toward the camera to show a catch.
     const land = a.phase === 'land', met = this.what?.kind?.id === 'snapper', hold = land && !met && a.t > 0.3 && a.remains > TOSS + 0.15, cam = g.stage.camera.position;
-    const to = hold && !first ? Math.atan2(x - cam.x, z - cam.z) - 0.3 : a.phase === 'ready' || a.phase === 'load' ? P.yaw : this.aim - (a.phase === 'fight' ? a.side * 0.6 : 0);
+    const to = hold && !first ? Math.atan2(x - cam.x, z - cam.z) - 0.3 : a.phase === 'ready' || a.phase === 'load' || (land && first) ? P.yaw : this.aim - (a.phase === 'fight' ? a.side * 0.6 : 0);
     this.face += turnTo(this.face, to) * (1 - exp(-(land ? 8 : 11) * dt));
     R.position.set(x, y, z); R.rotation.set(0, this.face + PI / 2, 0);
 
@@ -486,7 +488,8 @@ class Fishing {
     o.visible = true;
     if (met) { // nobody lifts this one: it comes up, has a look, and leaves
       const [x, z] = this.place(this.near + 0.9 + 1.2 * ease(1 - a.remains / 0.9), 0), k = ease(a.t / 0.7) * ease(a.remains / 0.8);
-      o.position.set(x, sea - 0.5 * L + 0.42 * L * k + 0.015 * sin(this.age * 2), z);
+      o.position.set(x, sea - 0.5 * L + 0.37 * L * k + 0.015 * sin(this.age * 2), z);
+      if (Math.floor(a.t / 0.9) !== Math.floor((a.t - dt) / 0.9)) this.shoal.ring(x, z, 0.9, 0.8);
       this.turnBody(o, this.a.set(sin(this.aim + 1.9), 0.16 * k, cos(this.aim + 1.9)).normalize(), this.b.set(0, 1, 0));
       return;
     }
