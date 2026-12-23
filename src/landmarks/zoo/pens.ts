@@ -93,6 +93,9 @@ export const LET_OUT = {
   camel: [1433.5, 161.9, -Math.PI / 2],
 } satisfies Partial<Record<PenId, [number, number, number]>>;
 
+/** The same for the two waters with birds: in front of their fences. */
+export const ASHORE = { swan: [1364.8, -86.4, Math.PI / 2], flamingo: [1379, -47.4, Math.PI / 2] } satisfies Partial<Record<PenId, [number, number, number]>>;
+
 /** Middles of the mapped buildings to leave out. */
 export const HIDDEN: P2[] = [[1343.7, -178.0], [1415.8, -184.1], [1379.8, -172.0], [1310.3, -254.9], [1308.8, -231.3], [1321.3, -273.2], [1432.9, -27.6], [1495.9, 16.4], [1340.7, -438.7], [1368.0, -355.4], [1459.4, -165.6], [1357.3, 251.2], [1348.2, 339.8], [1387.3, 339.4], [1378.2, 302.3], [1369.7, 373.8], [1382.2, -163.7], [1389.5, -397.6], [1322.5, 257.8], [1316.8, 266.5]];
 

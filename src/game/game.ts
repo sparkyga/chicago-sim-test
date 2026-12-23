@@ -190,9 +190,9 @@ export class Game {
   /** Finish a teleport once the chunk is there. */
   private land() {
     // A place beside the water is reached on its shore; a pin dropped in the water means the water.
-    const l = this.landing!, W = this.world, dry = this.openSpot(l.x, l.z), wet = W.floor(l.x, l.z, 1e4).kind === 'water' && !(l.face && dry), at = wet ? [l.x, l.z] : dry ?? [l.x, l.z];
+    const l = this.landing!, W = this.world, pen = W.enclosed(l.x, l.z), dry = this.openSpot(l.x, l.z), wet = !pen && W.floor(l.x, l.z, 1e4).kind === 'water' && !(l.face && dry), at = wet ? [l.x, l.z] : dry ?? [l.x, l.z];
     this.landing = null;
-    const yaw = l.face && Math.hypot(l.face[0] - at[0], l.face[1] - at[1]) > 1.5 ? Math.atan2(at[0] - l.face[0], at[1] - l.face[1]) : l.yaw ?? this.player.yaw;
+    const yaw = l.face && Math.hypot(l.face[0] - at[0], l.face[1] - at[1]) > 1.5 ? Math.atan2(at[0] - l.face[0], at[1] - l.face[1]) : l.yaw ?? pen?.[2] ?? this.player.yaw;
     this.arrive(at[0], at[1], yaw);
     this.settled = true;
     this.store.data.at = { x: Math.round(at[0]), z: Math.round(at[1]), yaw: Math.round(yaw * 100) / 100 };
@@ -256,13 +256,14 @@ export class Game {
     this.rig.cut();
   }
 
-  /** Nearest open spot at street level with a way out on foot, or null. */
+  /** Nearest open spot at street level with a way out on foot, or null. From an enclosure it is the spot where people are let out. */
   openSpot(X: number, Z: number): [number, number] | null {
-    const W = this.world, shut = new Set<number>();
+    const W = this.world, shut = new Set<number>(), pen = W.enclosed(X, Z);
+    if (pen) return [pen[0], pen[1]];
     let second: [number, number] | null = null;
     for (let r = 0; r < 60; r += 1.5) for (let i = 0; i < (r ? 16 : 1); i++) {
       const a = i * 0.3927, x = X + Math.cos(a) * r, z = Z + Math.sin(a) * r, s = W.surface(x, z);
-      if (s.water || !W.inPlay(x, z) || W.collision.blocked(x, z, s.y + 0.1, s.y + HEIGHT) || W.ceiling(x, z, s.y + 0.5) < s.y + 40 || W.slab(x, z, s.y + 0.55, s.y + HEIGHT)) continue;
+      if (s.water || !W.inPlay(x, z) || W.enclosed(x, z) || W.collision.blocked(x, z, s.y + 0.1, s.y + HEIGHT) || W.ceiling(x, z, s.y + 0.5) < s.y + 40 || W.slab(x, z, s.y + 0.55, s.y + HEIGHT)) continue;
       const p = W.collision.resolve(x, z, s.y, s.y + HEIGHT, RADIUS + 0.1, 0.4);
       if (p.hx || p.hz || shut.has(cell(x, z))) continue;
       if (this.wayOut(x, z, shut)) return [x, z];
@@ -301,10 +302,10 @@ export class Game {
     const P = this.player;
     if (this.act) return;
     if (this.garage.flying) { this.hud.say('Land first'); audio.play('nope'); return; }
-    const s = this.openSpot(P.x, P.z);
+    const s = this.openSpot(P.x, P.z), pen = this.world.enclosed(P.x, P.z);
     if (!s) { this.hud.say('No open ground close by. Try the map.'); return; }
     if (this.garage.riding) this.garage.retire();
-    P.place(s[0], s[1]); this.rig.cut(); this.hud.say('Moved to open ground'); audio.play('pop');
+    P.place(s[0], s[1], pen?.[2]); this.rig.cut(); this.hud.say('Moved to open ground'); audio.play('pop');
   }
 
   frame(dt: number) {

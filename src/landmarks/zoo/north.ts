@@ -41,6 +41,7 @@ export function africa(z: Zone) {
   // Polar bear: a deep pool against a window, rocks above it.
   const L = 6.92, shore: P2[] = [[1345.15, -443], [1348.3, -443.1], [1351.2, -443.9], [1353.4, -445.8], [1354.1, -447.4], [1354, -449.7], [1360.3, -453.4], [1361.9, -451.4], [1365.8, -450.95], [1365.8, -447], [1364.6, -445], [1364.6, -437], [1361.5, -433.6], [1357.5, -433], [1357, -431.7], [1352.6, -434.8], [1349.6, -435.6], [1345.15, -435.3]], ice = z.yard('polar');
   k.flat(shore, L, 0x3f93a5, M.POOL).flat(shore, L - 0.04, 0xa6dbe0, M.POOL, false);
+  k.S.quad(k.p(1345.15, L - 0.05, -443), k.p(1345.15, L - 0.05, -435.3), k.p(1345.15, L, -435.3), k.p(1345.15, L, -443), 0x3f93a5, M.POOL); // the edge between the two, at the window
   for (const [x, w] of [[1345.5, 0], [1347.6, 0], [1350.2, 0]]) k.deep.quad(k.p(x, 4.2, -435 + w), k.p(x, 4.2, -443.8 - w), k.p(x, L - 0.05, -443.8 - w), k.p(x, L - 0.05, -435 + w), 0xffffff);
   k.cliff([[1345.3, -434.9], [1349.6, -435.1], [1352.6, -434.2], [1356.6, -431.5], [1359.4, -432.9], [1362, -432.3]], 8.4, 1.2);
   k.cliff([[1345.4, -443.6], [1348.2, -443.9], [1351, -444.6], [1353, -446.6], [1353.4, -450.1]], 9.7, 1.2, { foot: 6.6 });
@@ -49,17 +50,17 @@ export function africa(z: Zone) {
   const side: P2[] = [[1353.6, -449.9], [1360.3, -453.35], [1361.9, -451.35], [1365, -450.95]];
   for (const o of [0, 1.1, 2.4]) side.forEach(([x, w], i) => { if (!i) return; const [a, b] = side[i - 1]; k.deep.quad(k.p(a, 4, b + o), k.p(x, 4, w + o), k.p(x, L - 0.03, w + o), k.p(a, L - 0.03, b + o), 0xffffff); });
   for (const w of [WATER.iceA, WATER.iceB] as P2[][]) { k.decal(w, 0x3f93a5, M.POOL, 0.035); w.forEach(([x, y], i) => { if (i % 3 === 0) k.stone(x, y, 0.42, 0.16, undefined, 0xbdb8ad); }); }
-  k.shelter(HOUSES.polar as P2[], { top: 7.95, glass: [2], boards: [3] });
+  k.shelter(HOUSES.polar as P2[], { top: 8.85, glass: [2], boards: [3] }); // room to stand even on the bank at its north side: a head that touches a roof is pushed out sideways, through the wall
   ice.pools.push({ ring: F(shore), y: L });
   ice.avoid.push(k.rock(1367.5, -437, 2, 1.6, 0.9, { color: 0xbdb8ad }), k.rock(1370.5, -441, 1.5, 1.2, 1.1, { color: 0xb1aca1 }), k.rock(1366, -447.5, 1.4, 1.1, 0.8, { color: 0xbdb8ad }), k.rock(1356.5, -439, 1.5, 1.2, 0.7, { color: 0xaaa599 }), { x: 1352, z: -434.4, r: 1.2 }, { x: 1348, z: -435, r: 1.1 }, { x: 1348.2, z: -443.8, r: 1.1 }, { x: 1352.6, z: -446, r: 1.1 });
   const pf: P2[] = [[1374.2, -429.7], [1373.3, -433.9], [1374, -437], [1374.8, -437.6], [1375.8, -439.7], [1366.1, -450.9], [1361.9, -451.4], [1360.3, -453.4], [1354, -449.7]];
-  k.fence(pf, { style: 'glass', h: 2.2 });
+  k.fence(pf, { style: 'glass', h: 2.2 }).hold([[1353.4, -450.1], [1354, -449.7], [1358.2, -452.2]], 8, 12).hold([[1335.8, -443.3], [1344.9, -443.3], [1345.4, -443.6]], 7.5, 12.5); // the hill in the north is almost as high as the ends of the rocks and the roof of the shelter
   k.board(1356.8, -452.4, -0.5, -0.86, 'polar').board(1343.7, -433.7, 0, 1, 'polar').board(1373, -444.5, 0.76, -0.65, 'polar');
   z.meet(ice, { polar: 1 }, [pf, [[1345, -434.7], [1345, -443]]], LET_OUT.polar, { spots: [[1364, -441.5]] });
 
   // Penguins: rocks around a pool, seen from the cove.
   const cove = z.yard('penguin'), basin = WATER.penguin as P2[], pl = PENS.penguin.fence[0] as P2[];
-  k.pool(basin, k.crest(basin) + 0.05, 0.9, 0x4aa3b5, [1]); cove.holes.push(F(basin));
+  k.pool(basin, k.crest(basin) + 0.05, 0.9, 0x4aa3b5, [1], [0, 8, 9, 10]); cove.holes.push(F(basin));
   k.shelter(HOUSES.penguin as P2[], { h: 2.7, glass: [4], boards: [5, 6, 7] });
   k.fence(part(pl, 0, 7), { style: 'glass', h: 1.5 }); k.fence([[1380.1, -350], ...part(pl, 9, pl.length - 1)], { style: 'glass', h: 1.5 });
   cove.avoid.push(k.rock(1378.2, -359.6, 1.2, 0.9, 0.9), k.rock(1380.6, -353.4, 0.9, 0.7, 0.6), k.rock(1373.6, -365, 0.8, 0.6, 0.6));
@@ -72,6 +73,8 @@ export function forest(z: Zone) {
   const k = z.kit, y = z.yard('macaque');
   k.fence(PENS.macaque.fence[0] as P2[], { style: 'mesh', h: 3.2 }); k.fence(PENS.macaque.fence[2] as P2[], { style: 'mesh', h: 3.2 });
   k.hold([[1291.5, -223.5], [1294.2, -226.6], [1293.7, -227]], 7, 11.6); // over the low eaves between the two fences
+  // Beside them the hill reaches up to the eaves. From there one could walk from roof to roof all around the yard and jump in.
+  k.hold([[1297.6, -224.2], [1294.2, -227.4]], 7, 12).hold([[1296.7, -230.6], [1298.7, -229.1], [1300.7, -227.5]], 9, 12);
   k.fence([[1293.7, -227], [1296.7, -230.6], [1300.7, -227.5]], { style: 'mesh', h: 3.2 }); k.fence([[1311.9, -239.6], [1305.8, -246.2]], { style: 'glass', h: 2.6 }); k.fence([[1305.4, -263.3], [1303.4, -264.4]], { style: 'mesh', h: 3.2 });
   k.shelter(HOUSES.macaqueE as P2[], { h: 3, glass: [0] }); k.shelter(HOUSES.macaqueS as P2[], { h: 3, glass: [3] });
   const spring: P2[] = [[1297.6, -255.8], [1299.8, -256.6], [1302, -255.4], [1302.4, -253.2], [1301, -251.4], [1298.6, -251.2], [1297, -253]], at = k.crest(spring) + 0.06;

@@ -17,6 +17,12 @@ import type { Zone } from './zones';
 const C: P2 = [1294.5, -166.6];
 const on = (deg: number, r: number): P2 => { const a = (deg * Math.PI) / 180; return [C[0] + Math.cos(a) * r, C[1] + Math.sin(a) * r]; };
 const RAIL: P2[] = [[1281.6, -172.4], [1282.9, -174.6], [1284.4, -176.8], [1286.4, -179], [1289, -180.5], [1291.4, -181.4], [1294.5, -181.7], [1297.4, -181.4], [1300.3, -180.2], [1302.5, -179.1], [1305.2, -176.6], [1307.1, -173.2]];
+/** Fence at the foot of the slope, and the railing on the west side. */
+const SLOPE: P2[] = [[1306.3, -160.2], ...[40, 48, 56, 64, 72, 81, 90, 99, 108, 117, 126, 136, 146].map((a) => on(a, 13.35))], WEST: P2[] = [on(146, 13.35), [1281, -160.7], [1278.6, -161.3], [1277.8, -163.2], [1277.8, -171.5], [1281.6, -172.4]];
+/** Wall of the little building at the east side. */
+const HUT: P2[] = [[1304.7, -172.6], [1304.9, -166.9], [1306.2, -166.7]];
+/** Everything inside these fences, and where people stand who come out. */
+export const BASIN: P2[] = [...RAIL, ...HUT, ...SLOPE, ...WEST.slice(1, -1)], ASIDE: [number, number, number] = [1294.5, -184.5, Math.PI];
 /** Swimming line around the rocks. */
 const LAP: P2[] = [[1290.4, -168.4], [1289.4, -173], [1291.4, -177.2], [1296.5, -177.9], [1301.3, -175.9], [1300.4, -174.6], [1296.9, -175.7], [1291.6, -175.2], [1290.8, -170], [1292.2, -165.4], [1293.3, -161.9], [1296.6, -159.8], [1301.3, -159.8], [1302.4, -158.5], [1299, -156.9], [1294, -156.2], [1289.6, -157], [1286.6, -159.9], [1288, -163.2]];
 
@@ -27,8 +33,10 @@ const DOORS: { x: number; z: number; yaw: number }[] = [{ x: 1274.7, z: -165.1, 
 export function seapool(z: Zone) {
   const k = z.kit, g = z.g, level = g.world.surface(1294, -176.5).y, S = k.S;
   k.fence(RAIL, { style: 'glass', h: 1.2 });
-  k.fence([[1306.3, -160.2], ...[40, 48, 56, 64, 72, 81, 90, 99, 108, 117, 126, 136, 146].map((a) => on(a, 13.35))], { style: 'glass', h: 1.2 });
-  k.fence([on(146, 13.35), [1281, -160.7], [1278.6, -161.3], [1277.8, -163.2], [1277.8, -171.5], [1281.6, -172.4]], { style: 'rail' });
+  k.fence(SLOPE, { style: 'glass', h: 1.2 });
+  k.fence(WEST, { style: 'rail' });
+  // The little building has a low roof that people can climb onto from the hill. Nobody leaps from there into the pool.
+  k.hold([...RAIL.slice(-4), ...HUT, ...SLOPE.slice(0, 5)], 7, 12);
   gate(k, 1250.6, -189.7, -0.96, -0.279, 2.9, 'zoo', [0.27, 0.73]);
   fingers(k, 1257, -182.5, [['lions', 1296.3, -189.4], ['giraffes', 1296.3, -189.4], ['seals', 1281.4, -184.8], ['wolves', 1255.3, -168.4]]);
   k.plinth(1281.4, -178.6, -0.62, -0.78, 4.4, 'seapool');
@@ -38,7 +46,8 @@ export function seapool(z: Zone) {
     const n = Math.round((a1 - a0) / 6);
     for (let i = 0; i < n; i++) {
       const p = [a0 + ((a1 - a0) * i) / n, a0 + ((a1 - a0) * (i + 1)) / n], [ax, az] = on(p[0], r), [bx, bz] = on(p[1], r), [cx, cz] = on(p[1], r + 0.46), [dx, dz] = on(p[0], r + 0.46), y = Math.max(k.y(ax, az), k.y(cx, cz)) + 0.44, lo = Math.min(k.y(ax, az), k.y(bx, bz)) - 0.3;
-      S.quad(k.p(bx, y, bz), k.p(ax, y, az), k.p(dx, y, dz), k.p(cx, y, cz), 0xa98b63, M.BOARDS); S.quad(k.p(bx, lo, bz), k.p(ax, lo, az), k.p(ax, y, az), k.p(bx, y, bz), 0xb5afa3, M.CONCRETE); S.quad(k.p(dx, lo, dz), k.p(cx, lo, cz), k.p(cx, y, cz), k.p(dx, y, dz), 0xb5afa3, M.CONCRETE);
+      S.quad(k.p(ax, y, az), k.p(bx, y, bz), k.p(cx, y, cz), k.p(dx, y, dz), 0xa98b63, M.BOARDS);
+      for (const [px, pz, qx, qz] of [[ax, az, bx, bz], [bx, bz, cx, cz], [cx, cz, dx, dz], [dx, dz, ax, az]]) S.quad(k.p(px, lo, pz), k.p(qx, lo, qz), k.p(qx, y, qz), k.p(px, y, pz), 0xb5afa3, M.CONCRETE);
       k.B.block([[ax, az], [bx, bz], [cx, cz], [dx, dz]].map(([x, w]) => [x - k.x0, w - k.z0]), lo, y);
     }
   }
@@ -60,7 +69,7 @@ export function seapool(z: Zone) {
   k.fence([[1317.4, -164.6], [1317.4, -154.8], [1312.9, -154.4]], { style: 'rail' });
 
   // Three swim, one has found the best rock.
-  const pool = z.yard('polar', { ring: [...RAIL, [1306.3, -160.2], on(60, 12.9), on(90, 12.9), on(120, 12.9), on(146, 12.9), [1278.5, -161.5], [1278, -171.5]] }), m = z.meet(pool, {}, [RAIL, [40, 60, 75, 90, 105, 120, 146].map((a) => on(a, 12.95))], [1294.5, -184.5, Math.PI]);
+  const pool = z.yard('polar', { ring: [...RAIL, [1306.3, -160.2], on(60, 12.9), on(90, 12.9), on(120, 12.9), on(146, 12.9), [1278.5, -161.5], [1278, -171.5]] }), m = z.meet(pool, {}, [RAIL, [40, 60, 75, 90, 105, 120, 146].map((a) => on(a, 12.95))], ASIDE);
   for (let i = 0; i < 3; i++) z.extra(m, 'seal', i, LAP[i * 6], 0, { laps: { line: LAP, y: level, deep: 1.5 } }, KINDS.seal.size?.[i]);
   z.extra(m, 'seal', 2, [1297.2, -166.4], 2.4, { roam: 0, lift: 0.2, acts: [['haul', 3, 8, 20], ['sleep', 3, 12, 30]] }, 1.04);
 

@@ -13,7 +13,9 @@ import { Guests } from './zoo/guests';
 import type { Env, P2 } from './zoo/life';
 import { Lights } from './zoo/lights';
 import { greathall, hall, lionhouse, LOOP } from './zoo/lionhouse';
-import { FELLED, HIDDEN, HOUSES, LET_OUT, PENS } from './zoo/pens';
+import { MOATS } from './zoo/lions';
+import { ASHORE, FELLED, HIDDEN, HOUSES, LET_OUT, PENS, type PenId } from './zoo/pens';
+import { ASIDE, BASIN } from './zoo/seapool';
 import { VOICES } from './zoo/voices';
 import { Zone, ZONES, type Meeting } from './zoo/zones';
 
@@ -22,8 +24,8 @@ const MID = { x: 1365, z: -60 }, FAR = 720;
 const HELLO_XP = 10, NEED = 10;
 /** How far from a fence people can still say hello: enough to do it while reading the sign. */
 const REACH = 3;
-/** Enclosures people do not belong in. */
-const CLOSED = Object.entries(LET_OUT).map(([id, out]) => ({ ring: new Float32Array(PENS[id as keyof typeof LET_OUT].ring.flat()), out }));
+/** Enclosures people do not belong in, moats and ponds included, and where they are let out. */
+const CLOSED: [P2[], [number, number, number]][] = [...Object.entries({ ...LET_OUT, ...ASHORE }).map(([id, out]): [P2[], [number, number, number]] => [PENS[id as PenId].ring as P2[], out]), [MOATS.lionW, LET_OUT.lionW], [MOATS.lionE, LET_OUT.lionE], [BASIN, ASIDE]];
 
 /** Floors on closed sides, well above the ground: the carousel's terrace and the glass pavilion. */
 const RAISED = [HOUSES.carousel as P2[], LOOP.map(([a, b]) => hall(a, b))].map((r) => new Float32Array(r.flat()));
@@ -50,6 +52,7 @@ class Zoo {
   constructor(readonly g: Game) {
     const spot = ([x, z]: P2, r: number): P2[] => [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]];
     for (const p of FELLED) g.world.clearing(spot(p, 0.4), { furniture: false, cars: false });
+    for (const [ring, out] of CLOSED) g.world.enclose(ring, out);
     for (const p of HIDDEN) g.world.clearing(spot(p, 2.5), { trees: false, furniture: false, cars: false, buildings: true });
     // A place waits until all the ground it stands on has loaded, or its fences would be at the wrong height.
     const once = (id: string, x: number, z: number, r: number, make: () => Built) => (): Built => (g.world.isReady(x, z, r) ? make() : { update: () => { if (g.world.isReady(x, z, r)) g.sites.drop(id); } });
@@ -76,7 +79,7 @@ class Zoo {
     if (!near) { if (this.near) { this.near = false; this.lights.update(false); this.guests.update(0, false, false); } this.at = [P.x, P.z]; return; }
     this.near = true;
     let arrived = false;
-    if (g.settled) { arrived = !(Math.hypot(P.x - this.at[0], P.z - this.at[1]) < 20); if (arrived && g.garage.walking) for (const c of CLOSED) if (inRing(c.ring, P.x, P.z)) { g.arrive(...c.out); break; } this.at = [P.x, P.z]; }
+    if (g.settled) { arrived = !(Math.hypot(P.x - this.at[0], P.z - this.at[1]) < 20); const out = arrived && g.garage.walking ? g.world.enclosed(P.x, P.z) : null; if (out) g.arrive(...out); this.at = [P.x, P.z]; }
     // Make the bodies ahead of time: one every third frame, or as many as fit while a teleport is loading.
     if (this.made < 1e9 && !(g.settled && ++this.frames % 3)) for (const t0 = performance.now(), n = LOOKS.length; this.made < 1e9;) {
       if (this.made < n * 2) { const [id, i] = LOOKS[Math.floor(this.made / 2)]; if (this.made++ % 2) far(id, i); else body(id, i); } else if (!carveNext()) this.made = 1e9;
