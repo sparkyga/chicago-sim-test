@@ -138,11 +138,6 @@ export function decks(B: Builder) {
   for (const s of [1, -1]) for (let i = 0; i + 1 < M0.length; i++) { const [a, b] = [M0[i], M0[i + 1]], m = (a + b) / 2; if (STEPS.some((x) => Math.abs(m - x) < GAP)) continue; rail([a, MAIN, s * (inner(a) - 0.08)], [b, MAIN, s * (inner(b) - 0.08)], 0.95, i + 2 === M0.length || STEPS.some((x) => Math.abs((b + M0[i + 2]) / 2 - x) < GAP)); }
 }
 
-/** Walls of a round tower, seen from inside. */
-export function bore(S: Shape, cx: number, cz: number, r: number, y0: number, y1: number, h: number, m = 0, n = 24, skip: (i: number) => boolean = () => false) {
-  for (let i = 0; i < n; i++) { if (skip(i)) continue; const p = (k: number, y: number): P3 => [cx + Math.cos((k / n) * TAU) * r, y, cz + Math.sin((k / n) * TAU) * r]; const a = ((i + 0.5) / n) * TAU; facing(S, p(i, y0), p(i + 1, y0), p(i + 1, y1), p(i, y1), [-Math.cos(a), 0, -Math.sin(a)], h, m); }
-}
-
 /** The two red funnels. Both are hollow, open at the top, and hold a spiral stair between the floors. */
 export function funnels(B: Builder, art: Prints) {
   const D = B.draw, n = 24, DOOR = (i: number) => i === 0 || i === n - 1, L = 2.15, U = MAIN + 2.15;

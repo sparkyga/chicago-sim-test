@@ -18,7 +18,6 @@ export class Buf<T extends Float32Array | Uint8Array | Int8Array | Uint16Array |
 export const f32 = (cap?: number) => new Buf((n) => new Float32Array(n), cap);
 export const u8 = (cap?: number) => new Buf((n) => new Uint8Array(n), cap);
 export const i8 = (cap?: number) => new Buf((n) => new Int8Array(n), cap);
-export const u16 = (cap?: number) => new Buf((n) => new Uint16Array(n), cap);
 export const u32 = (cap?: number) => new Buf((n) => new Uint32Array(n), cap);
 
 export const packIndex = (a: Uint32Array, verts: number) => (verts < 65536 ? new Uint16Array(a) : a);

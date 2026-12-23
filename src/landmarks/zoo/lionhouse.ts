@@ -54,8 +54,6 @@ class Hall {
 const frame = new Builder(AT.x, 0, AT.z, AT.a);
 /** From the building's frame to the world. */
 export const hall = (x: number, z: number): P2 => { const w = frame.world(x, 0, z); return [w[0], w[2]]; };
-export const hallYaw = (dx: number, dz: number) => frame.yaw(dx, dz);
-export const HALL_FLOOR = F;
 
 /** Outside: brick walls, gables, roof, and the pavilion. Stays as long as the city around it is drawn. */
 export function lionhouse(g: Game): Built {

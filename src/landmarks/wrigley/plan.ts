@@ -163,8 +163,6 @@ export const GAPS = [10.5, 16.5, 34.5, 42.5];
 export const UPSTAIRS = [4.5, 12.5, 18.5, 24.5, 30.5, 36.5, 46.5];
 /** Aisles joined to the gallery behind the top of the lower deck. */
 export const BACKSTAIRS = [14.5, 20.5, 26.5, 32.5, 38.5];
-/** Section number printed at frame k in a tier. */
-export const sectionNo = (t: Tier, k: number) => t.no + Math.min(26, Math.max(1, Math.floor((k - 0.5) / 2) + 2));
 
 /** Roof: front edge, ridge, back edge, as [s, y]. */
 export const ROOF: P2[] = [[-0.1, 32.5], [10, 34.8], [18.3, 32.42]];

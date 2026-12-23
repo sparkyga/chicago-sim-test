@@ -1,7 +1,7 @@
 import type { Route } from '../../game/atlas';
 
-/** Car length over the body, distance from one car's middle to the next, and from the middle to each bogie. */
-export const CAR = 14.6, PITCH = 14.95, BOGIE = 5.1;
+/** Distance from one car's middle to the next, and from the middle to each bogie. */
+export const PITCH = 14.95, BOGIE = 5.1;
 /** Platform top above the rail, and distance from the middle of the track to the platform edge. */
 export const FLOOR = 1.1, EDGE = 1.48;
 /** Seconds between two trains of one line and direction, and how long the doors stay open. */
