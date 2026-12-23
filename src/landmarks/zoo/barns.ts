@@ -56,7 +56,7 @@ class Barn {
   trim(P: Plane, d: number, u0: number, y0: number, u1: number, y1: number, w = 0.17, color = WHITE) { const o = outward(P) * 0.035; this.S.beam(P.at(u0, y0, d + o), P.at(u1, y1, d + o), w, color, OPEN); }
 
   /** Frame around an opening. */
-  frame(P: Plane, d: number, h: Hole, w = 0.2) { this.trim(P, d, h.c - h.r - w / 2, h.sill, h.c - h.r - w / 2, h.spring + w, w); this.trim(P, d, h.c + h.r + w / 2, h.sill, h.c + h.r + w / 2, h.spring + w, w); this.trim(P, d, h.c - h.r - w, h.spring + w / 2, h.c + h.r + w, h.spring + w / 2, w); }
+  frame(P: Plane, d: number, h: Hole, w = 0.2) { const e = w / 2 + 0.012; this.trim(P, d, h.c - h.r - e, h.sill, h.c - h.r - e, h.spring + w, w); this.trim(P, d, h.c + h.r + e, h.sill, h.c + h.r + e, h.spring + w, w); this.trim(P, d, h.c - h.r - w, h.spring + e, h.c + h.r + w, h.spring + e, w + 0.006); }
 
   /** Boarded door with a white cross. */
   leaf(P: Plane, d: number, c: number, w: number, y: number, h: number, both = false) {
@@ -118,7 +118,7 @@ function dairy(k: Kit, rooms: Room[]) {
   for (const [p, d, a, e, y, n, sill, w, h] of wing) {
     const P = [N, S_, W, E][p], west = p === 2 && d === -10.87;
     b.wall(P, d, a, e, 4.2, y, west ? [pass] : [], { foot: 5.95 });
-    for (let i = 0; i < n; i++) { const c = a + ((e - a) * (i + 0.5)) / n + (west ? 1.6 : 0); if (!west || Math.abs(c - pass.c) > 2.2) b.pane(P, d, c, sill, w, h); }
+    for (let i = 0; i < n; i++) { const c = a + ((e - a) * (i + 0.5)) / n + (west ? 1.6 : 0); if (!west || Math.abs(c - pass.c) > 3.4) b.pane(P, d, c, sill, w, h); }
     b.trim(P, d, a - 0.05, y - 0.02, e + 0.05, y - 0.02, 0.3); for (const u of [a, e]) b.trim(P, d, u, 5.9, u, y - 0.1, 0.17);
   }
   const lid = (x0: number, x1: number, a: number, e: number, y: number) => { S.quad([x0, y, e], [x1, y, e], [x1, y, a], [x0, y, a], 0x8d8880, M.CONCRETE + OPEN); const B = b.B; B.floors.quad(B.world(x0, y, e), B.world(x1, y, e), B.world(x1, y, a), B.world(x0, y, a), 0.3); };
@@ -128,7 +128,7 @@ function dairy(k: Kit, rooms: Room[]) {
   b.wall(S_, z1 + 0.06, -H, H, 4.6, top, [front], { cuts, hard: 13.2, foot: 5.95 }); b.wall(N, z0, -H, H, LOW - 0.1, top, [], { cuts, hard: 13.2 });
   for (const [P, d] of [[W, -H], [E, H]] as const) { b.wall(P, d, z0, z1 + 0.06, LOW - 0.1, 12.1, [], { hard: 12.1 }); for (const c of [-4.4, 0, 4.4]) b.pane(P, d, c, 10.05, 1.5, 0.95); }
   b.roof(prof, z0, z1 + 0.06);
-  b.frame(S_, z1 + 0.06, front, 0.22); b.leaf(S_, z1 + 0.06, -2.62, 1.75, F, 3.1, true); b.leaf(S_, z1 + 0.06, 2.62, 1.75, F, 3.1, true); b.trim(S_, z1 + 0.12, -3.6, F + 3.26, 3.6, F + 3.26, 0.1, 0x3a3a3c);
+  b.frame(S_, z1 + 0.06, front, 0.22); b.leaf(S_, z1 + 0.06, -2.62, 1.75, F, 3.1, true); b.leaf(S_, z1 + 0.06, 2.62, 1.75, F, 3.1, true); b.trim(S_, z1 + 0.15, -3.6, F + 3.26, 3.6, F + 3.26, 0.1, 0x3a3a3c);
   b.sign(S_, z1 + 0.06, 0, F + 3.8, 3.2, 'dairy'); b.leaf(S_, z1 + 0.06, 0, 1.6, 10.5, 1.7); for (const u of [-H, H]) b.trim(S_, z1 + 0.06, u, 5.9, u, 12, 0.2);
   b.frame(W, -10.87, pass); b.leaf(W, -10.87, pass.c + 2.05, 1.36, F, 2.7, true); b.sign(W, -10.87, pass.c, F + 3.08, 1.7, 'dairy');
   b.sill(S_, z1 + 0.06, 0, 3.2, F); b.sill(W, -10.87, pass.c, 2.6, F);
@@ -160,21 +160,22 @@ function dairy(k: Kit, rooms: Room[]) {
 function main(k: Kit, rooms: Room[]) {
   const b = new Barn(k, 1354.2, 335, 0.022), { S, m } = b, F = 6.38, H = 5, z0 = -13.15, z1 = 13, prof: P2[] = [[-H, 12.6], [-3.3, 14.7], [0, 16.65], [3.3, 14.7], [H, 12.6]], top = Barn.at(prof), cuts = prof.map((p) => p[0]), EA = (u: number) => 11.7 - (u - H) * 0.29, front = door(0, 3.6, F, 3.5), side = door(-3.8, 2.8, F, 2.5);
   b.wall(N, z0, -H, H, 5, top, [front], { cuts, hard: 14.5, foot: 6.55 }); b.wall(S_, z1, -H, H, 5, top, [], { cuts, hard: 14.5 });
-  b.wall(W, -H, z0, z1, 10.6, 12.6, [], {}); b.wall(E, H, z0, z1, 10.6, 12.6, [], {}); b.roof(prof, z0, z1, 0x66625f);
+  b.wall(W, -H, z0, z1, 11.55, 12.6, [], {}); b.wall(E, H, z0, z1, 11.55, 12.6, [], {}); b.roof(prof, z0, z1, 0x66625f);
   // Low sides. From, to across; from, to along; which ends show.
   const lean = (s: 1 | -1, far: number, a: number, e: number, ends: [boolean, boolean], windows: number, d?: Hole) => {
     const P = s > 0 ? E : W, y = EA(far), p: P2[] = s > 0 ? [[H, EA(H)], [far, y]] : [[-far, y], [-H, EA(H)]], u = (v: number): [number, number] => (s > 0 ? [H, v] : [-v, -H]), t = Barn.at(p);
     b.wall(P, far * s, a, e, 5, y, d ? [d] : [], { foot: 6.45 });
-    for (let i = 0; i < windows; i++) { const c = a + ((e - a) * (i + 0.5)) / windows; if (!d || Math.abs(c - d.c) > d.r + 0.9) b.pane(P, far * s, c, 7.05, 1.05, 1.15); }
+    // No window where the open door hangs.
+    for (let i = 0; i < windows; i++) { const c = a + ((e - a) * (i + 0.5)) / windows; if (!d || c < d.c - d.r - 0.9 || c > d.c + d.r + 3.6) b.pane(P, far * s, c, 7.05, 1.05, 1.15); }
     if (ends[0]) b.wall(N, a, ...u(far), 5, t, [], { foot: 6.45, hard: y }); if (ends[1]) b.wall(S_, e, ...u(far), 5, t, [], { foot: 6.45, hard: y });
     b.roof(p, a, e, 0x66625f, { ends: [ends[0] ? 0.3 : 0, ends[1] ? 0.3 : 0] });
     for (const v of [a, e]) b.trim(P, far * s, v, 6.4, v, y, 0.17);
   };
   lean(1, 14.7, -9.4, 6.63, [true, true], 5, side); lean(1, 7.4, z0, -9.4, [true, false], 0); lean(1, 7.4, 6.63, z1, [false, true], 1);
   lean(-1, 13.5, -10.4, 3.7, [true, true], 4); lean(-1, 7.3, z0, -10.4, [true, false], 0); lean(-1, 7.3, 3.7, 10.6, [false, false], 0);
-  b.pane(N, z0, -3.6, 7.3, 0.95, 1.2); b.pane(N, z0, 3.6, 7.3, 0.95, 1.2);
+  b.pane(N, z0, -4.3, 7.6, 0.8, 1.2); b.pane(N, z0, 4.3, 7.6, 0.8, 1.2);
   // Front: sliding doors, the name, a loft door with a hoist.
-  b.frame(N, z0, front, 0.24); b.leaf(N, z0, -2.86, 1.72, F, 3.5, true); b.leaf(N, z0, 2.86, 1.72, F, 3.5, true); b.trim(N, z0 - 0.06, -3.9, F + 3.68, 3.9, F + 3.68, 0.1, 0x3a3a3c);
+  b.frame(N, z0, front, 0.24); b.leaf(N, z0, -2.86, 1.72, F, 3.5, true); b.leaf(N, z0, 2.86, 1.72, F, 3.5, true); b.trim(N, z0 - 0.09, -3.9, F + 3.68, 3.9, F + 3.68, 0.1, 0x3a3a3c);
   b.sign(N, z0, 0, F + 4.35, 3.6, 'mainbarn'); b.leaf(N, z0, 0, 2, 11.7, 2.2); S.beam([0, 15.6, z0 + 0.2], [0, 15.6, z0 - 1.3], 0.18, POST, M.BOARDS); S.beam([0, 15.55, z0 - 1.15], [0, 14.9, z0 - 1.15], 0.03, 0x2c2c2c); for (const u of [-H, H]) b.trim(N, z0, u, 6.5, u, 12.5, 0.2);
   b.frame(E, 14.7, side); b.leaf(E, 14.7, side.c + 2.95, 2.8, F, 2.5, true); 
   b.sill(N, z0 - 0.06, 0, 3.6, F); b.sill(E, 14.76, side.c, 2.8, F);
@@ -196,7 +197,7 @@ function main(k: Kit, rooms: Room[]) {
   b.wall(S_, a, -h, h, F, inner, [front], { ...wood, cuts }); b.wall(N, e, -h, h, F, inner, [], { ...wood, cuts }); b.B.block([[-H, e], [H, e], [H, e + 0.2], [-H, e + 0.2]], F - 0.5, 13);
   b.wall(E, -h, a, e, F, 12.65, [], { color: WOODS }); b.wall(W, h, a, e, F, 12.65, [gap], { color: WOODS }); m.reveal(W, h, H, gap, POST, M.BOARDS, false);
   m.reveal(N, z0, a, front, POST, M.BOARDS, false); m.reveal(E, 14.7, 14.54, side, POST, M.BOARDS, false);
-  const under = (u: number) => EA(u) + 0.04; m.face(W, 14.54, -9.24, 6.47, F, under(14.54), [side], WOODS, M.BOARDS); m.face(S_, -9.24, H, 14.54, F, under, [], WOODS, M.BOARDS); m.face(N, 6.47, H, 14.54, F, under, [], WOODS, M.BOARDS); m.face(E, H, -9.24, 6.47, 9.9, 11.72, [], WOODS, M.BOARDS);
+  const under = (u: number) => EA(u) + 0.04; m.face(W, 14.54, -9.24, 6.47, F, under(14.54), [side], WOODS, M.BOARDS); m.face(S_, -9.24, H, 14.54, F, under, [], WOODS, M.BOARDS); m.face(N, 6.47, H, 14.54, F, under, [], WOODS, M.BOARDS); m.face(E, H, -9.24, 6.47, 9.9, 11.55, [], WOODS, M.BOARDS);
   for (const z of [-9.2, -5.3, -1.4, 2.5, 6.4]) { b.timber(4.92, z, F, 9.95, 0.28); for (const s of [-1, 1]) S.beam([4.92, 9, z + s * 0.1], [4.92, 9.9, z + s * 1], 0.14, POST, M.BOARDS); }
   for (const z of [-11.5, -5.3, 0.9, 7.1, 11.6]) { S.box(0, 12.4, z, 2 * h, 0.26, 0.22, POST, M.BOARDS); for (const s of [-1, 1]) { S.beam([s * h, 12.45, z], [s * 3.25, 14.55, z], 0.2, POST, M.BOARDS); S.beam([s * 3.25, 14.55, z], [0, 16.45, z], 0.2, POST, M.BOARDS); S.box(s * (h - 0.1), (F + 12.4) / 2, z, 0.22, 12.4 - F, 0.24, POST, M.BOARDS, 'tb'); } }
   for (const z of [-8.4, -1.4, 5.4]) b.lamp(0, 10.2, z, 12.3); b.lamp(9.8, 8.7, -1.4, 10.3);

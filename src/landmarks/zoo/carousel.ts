@@ -61,7 +61,7 @@ export function terrace(g: Game): Built {
   });
   // Steps up from the walk by the lions.
   const f = [STEP_AT[0] + OUT[0] * 4.3, STEP_AT[1] + OUT[1] * 4.3], y0 = Math.min(k.y(f[0], f[1] - 2.4), k.y(f[0], f[1] + 2.4)) - 0.04, side = [-OUT[1], OUT[0]];
-  B.stairs(lx(f[0]), y0, lz(f[1]), lx(STEP_AT[0]), DECK, lz(STEP_AT[1]), 5, 0xb9ad97, M.STONE);
+  B.stairs(lx(f[0]), y0, lz(f[1]), lx(STEP_AT[0] + OUT[0] * 0.07), DECK, lz(STEP_AT[1] + OUT[1] * 0.07), 5, 0xb9ad97, M.STONE);
   for (const s of [-1, 1]) rail([f[0] + side[0] * 2.44 * s, f[1] + side[1] * 2.44 * s], [STEP_AT[0] + side[0] * 2.44 * s, STEP_AT[1] + side[1] * 2.44 * s], y0, DECK);
   // Name over the steps.
   const post = (s: number): P2 => [STEP_AT[0] - OUT[0] * 0.5 + side[0] * 2.62 * s, STEP_AT[1] - OUT[1] * 0.5 + side[1] * 2.62 * s], mid = [(post(1)[0] + post(-1)[0]) / 2, (post(1)[1] + post(-1)[1]) / 2];

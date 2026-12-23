@@ -126,10 +126,11 @@ export class Kit {
       this.sheet(P, y, color, code);
       for (let i = 1; i + 1 < P.length; i++) this.B.floors.tri3([P[0][0], y(...P[0]), P[0][1]], [P[i][0], y(...P[i]), P[i][1]], [P[i + 1][0], y(...P[i + 1]), P[i + 1][1]], 0.1);
     }
-    // Its edge.
+    // Its edge, a hair outside, clear of a fence on the same line.
+    const ccw = ring.reduce((s, [x, z], i) => { const [a, b] = ring[(i + ring.length - 1) % ring.length]; return s + (a * z - x * b); }, 0) > 0;
     ring.forEach(([bx, bz], i) => {
       const [ax, az] = ring[(i + ring.length - 1) % ring.length], l = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 2));
-      for (let k = 0; k < l; k++) { const px = ax + ((bx - ax) * k) / l, pz = az + ((bz - az) * k) / l, qx = ax + ((bx - ax) * (k + 1)) / l, qz = az + ((bz - az) * (k + 1)) / l, y0 = this.y(px, pz), y1 = this.y(qx, qz); this.S.quad(this.p(px, y0 - 0.25, pz), this.p(qx, y1 - 0.25, qz), this.p(qx, y1 + lift, qz), this.p(px, y0 + lift, pz), shadeOf(color), code, true); }
+      for (let k = 0; k < l; k++) { const px = ax + ((bx - ax) * k) / l, pz = az + ((bz - az) * k) / l, qx = ax + ((bx - ax) * (k + 1)) / l, qz = az + ((bz - az) * (k + 1)) / l, y0 = this.y(px, pz), y1 = this.y(qx, qz); const n = norm(qz - pz, -(qx - px)), e = (ccw ? 1 : -1) * 0.02, v = (x: number, y: number, z: number) => this.p(x + n[0] * e, y, z + n[1] * e); this.S.quad(v(px, y0 - 0.25, pz), v(qx, y1 - 0.25, qz), v(qx, y1 + lift, qz), v(px, y0 + lift, pz), shadeOf(color), code, true); }
     });
     return this;
   }

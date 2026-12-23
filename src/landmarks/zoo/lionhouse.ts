@@ -97,9 +97,10 @@ export function lionhouse(g: Game): Built {
     for (const z of [zs, ze]) { const Q = z === zs ? Xn : X; m.face(Q, z, Math.min(x, inn), Math.max(x, inn), 4.8, top(z), [], BRICK, M.BRICK); }
     // Coping along the slopes, and the back of the parapet.
     for (const [za, zb] of [[zs - 0.12, RZ], [RZ, ze + 0.12]]) { const ya = top(za), yb = top(zb), o = 0.12, xa = Math.min(x, inn) - o, xb = Math.max(x, inn) + o; S.quad([xa, ya + 0.16, za], [xa, yb + 0.16, zb], [xb, yb + 0.16, zb], [xb, ya + 0.16, za], TRIM, M.STONE); for (const [xe, f] of [[xa, 0], [xb, 1]] as const) { const q = [[xe, ya - 0.06, za], [xe, yb - 0.06, zb], [xe, yb + 0.16, zb], [xe, ya + 0.16, za]]; if (f) S.quad(q[1], q[0], q[3], q[2], TRIM, M.STONE); else S.quad(q[0], q[1], q[2], q[3], TRIM, M.STONE); } }
-    m.face(dir < 0 ? Ze : Zw, inn, zs, ze, EAVE - 1, top, [], BRICK, M.BRICK, [RZ]);
+    // The back of the gable, only where it stands above the roof: below that is the hall.
+    for (const [za, zb] of [[zs, RZ], [RZ, ze]]) m.quad(dir < 0 ? Ze : Zw, inn, za, zb, roofY(za) - 0.12, roofY(zb) - 0.12, top(za), top(zb), BRICK, M.BRICK);
     // Corner piers with stone caps.
-    for (const z of [zs + 0.5, ze - 0.5]) { S.box(x + dir * 0.14, 10.2, z, 0.3, 11, 1.15, BRICK, M.BRICK, 'b'); S.box(x + dir * 0.14, 15.82, z, 0.46, 0.26, 1.35, TRIM, M.STONE); S.box(x + dir * 0.17, 7, z, 0.36, 1.5, 1.25, BASE, M.STONE, 'b'); }
+    for (const z of [zs + 0.5, ze - 0.5]) { S.box(x + dir * 0.14, 10.2, z, 0.3, 11, 1.15, BRICK, M.BRICK, dir < 0 ? 'bf' : 'bk'); S.box(x + dir * 0.14, 15.82, z, 0.46, 0.26, 1.35, TRIM, M.STONE); S.box(x + dir * 0.17, 7, z, 0.36, 1.5, 1.25, BASE, M.STONE, dir < 0 ? 'bf' : 'bk'); }
     for (const [a, b] of [[zs + 1.1, gate.c - gate.r - 0.6], [gate.c + gate.r + 0.6, ze - 1.1]]) if (b - a > 0.3) S.box(x + dir * 0.06, 6.6, (a + b) / 2, 0.14, 2.3, b - a, BASE, M.STONE, 'b');
     // Doorway in the arch: stone beam with the name, glass above and beside the doors.
     const beam = F + 3.15, sz = 1.6, fan: Hole = { c: RZ, r: gate.r, sill: beam + 0.55, spring: gate.spring };
@@ -215,9 +216,9 @@ export function greathall(g: Game): Built {
     const x = Math.min(x1 - 0.28, Math.max(x0 + 0.28, -32.4 + b * BAY)), w = 0.28, k = 0.955;
     for (let i = 0; i < NV; i++) {
       const p = (j: number, u: number, f: number) => [x + u, SPRING + (ya(j) - SPRING) * f, VZ + (za(j) - VZ) * f];
-      S.quad(p(i + 1, -w, k), p(i + 1, w, k), p(i, w, k), p(i, -w, k), TERRA, M.BRICK); S.quad(p(i, -w, 1), p(i + 1, -w, 1), p(i + 1, -w, k), p(i, -w, k), TERRA, M.BRICK); S.quad(p(i + 1, w, 1), p(i, w, 1), p(i, w, k), p(i + 1, w, k), TERRA, M.BRICK);
+      S.quad(p(i + 1, -w, k), p(i + 1, w, k), p(i, w, k), p(i, -w, k), TERRA, M.BRICK); if (b) S.quad(p(i + 1, -w, 1), p(i, -w, 1), p(i, -w, k), p(i + 1, -w, k), TERRA, M.BRICK); if (b < 9) S.quad(p(i, w, 1), p(i + 1, w, 1), p(i + 1, w, k), p(i, w, k), TERRA, M.BRICK);
     }
-    for (const [z, s] of [[zn, 1], [zs, -1]] as const) { S.box(x, (F + SPRING) / 2, z + s * 0.12, 0.62, SPRING - F, 0.26, TERRA, M.BRICK, 'tb'); S.box(x, SPRING - 0.1, z + s * 0.2, 0.8, 0.24, 0.42, TRIM, M.STONE); S.box(x, F + 0.3, z + s * 0.15, 0.74, 0.6, 0.34, BASE, M.STONE, 'b'); B.block([[x - 0.36, z], [x + 0.36, z], [x + 0.36, z + s * 0.3], [x - 0.36, z + s * 0.3]], F - 0.2, SPRING); }
+    for (const [z, s] of [[zn, 1], [zs, -1]] as const) { S.box(x, (F + SPRING) / 2, z + s * 0.12, 0.62, SPRING - F, 0.26, TERRA, M.BRICK, s > 0 ? 'tbl' : 'tbr'); S.box(x, SPRING - 0.1, z + s * 0.2, 0.8, 0.24, 0.42, TRIM, M.STONE, s > 0 ? 'l' : 'r'); S.box(x, F + 0.3, z + s * 0.15, 0.74, 0.6, 0.34, BASE, M.STONE, 'b'); B.block([[x - 0.36, z], [x + 0.36, z], [x + 0.36, z + s * 0.3], [x - 0.36, z + s * 0.3]], F - 0.2, SPRING); }
   }
   // Ends, up to the curve of the vault.
   const cuts = Array.from({ length: NV + 1 }, (_, i) => za(i));
