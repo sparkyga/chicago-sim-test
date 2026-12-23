@@ -67,14 +67,14 @@ module.exports = [
     camera(t) { const [u, v, h, a, b, c] = this.way([[0, -16.6, 6.95, 1.5, -60, 5.2, 1.35], [2, -15, 7.05, 1.55, -60, 4.4, 1.45]], t), p = this.st.world(u, v), q = this.st.world(a, b); R.look([p[0], this.y + h, p[1]], [q[0], this.y + c, q[1]], 50); },
   },
   {
-    id: 'cast', seconds: 3, way, dice, fishing, date: HARBOR, caption: { text: 'Go fishing', sub: 'What bites depends on the water, the hour and the season', from: 0.3 },
+    id: 'cast', seconds: 3, way, dice, fishing, date: HARBOR, caption: { text: 'Go fishing', sub: '26 kinds, and one golden fish', from: 0.3 },
     async setup() { await this.fishing(); },
     frame(t) { if (!t) this.camera(0); if (t >= 0.13 && t < 1) R.keys('Space'); else R.keys(); if (t > 2) sim.game.fishing.angler.plan.at = 99; },
-    camera(t) { const [x, y, z] = this.way([[0, 1246.5, 1.72, -2322.55], [3, 1245.8, 1.58, -2323.15]], t); sim.game.fishing.signs.mesh.visible = t > 1; R.look([x, y, z], [x - 0.855 * 30, y - 0.2, z - 0.519 * 30], 37); },
+    camera(t) { const [x, y, z] = this.way([[0, 1246.5, 1.72, -2322.55], [3, 1245.8, 1.58, -2323.15]], t); sim.game.fishing.signs.mesh.visible = false; R.look([x, y, z], [x - 0.855 * 30, y - 0.2, z - 0.519 * 30], 37); },
   },
   {
     id: 'bite', seconds: 2, way, dice, fishing, date: HARBOR,
-    async setup() { await this.fishing(); R.cast(0.6, 1.5); R.bite('largemouth', 21, 1 + 1 / 30, [0.47]); },
+    async setup() { await this.fishing(); R.cast(0.6); R.bite('largemouth', 21, 3.5 + 1 / 30, [2.97]); sim.advance(2.5, 1 / 30); }, // time for the fish to come
     frame(t) { if (!t) this.camera(0); }, // the size of the bobber follows the camera
     camera(t) { const f = sim.game.fishing, [bx, bz] = this.spot ??= f.place(f.angler.dist, f.angler.side), k = 1.62 - 0.14 * t; R.look([bx + 0.82 * k, 0.36 - 0.02 * t, bz + 0.57 * k], [bx - 0.6, 0.075, bz - 0.24], 28); },
   },
@@ -238,7 +238,7 @@ module.exports = [
     },
     /** From one picture to the next: sky, wet ground, bare trees and other people. */
     cut(n) { if (this.n === n) return; this.n = n; const G = sim.game; sim.live.data.at = Date.now(); G.clock = 0; sim.advance(1 / 30, 1 / 30); sim.stage.air.apply(sim.stage.conditions, sim.stage.camera.position, 0); G.street.last = [1e9, 1e9]; sim.advance(1, 1 / 15); },
-    camera(t) { const [k] = this.way([[0, 0], [6, 1.2]], t); R.look([8.6 - 0.2 * k, this.y0 + 2.3, -685.2 - 0.98 * k], [1.3, this.y0 + 5.6, -721], 56); },
+    camera(t) { const [k] = this.way([[0, 0], [6, 1.2]], t); R.look([8.6 - 0.2 * k, this.y0 + 2.3, -685.2 - 0.98 * k], [3.5, this.y0 + 5.6, -721], 56); },
   },
   {
     id: 'door', seconds: 4, way, dice, frame: first, alone: true, date: '2026-06-20T20:09:00-05:00', settings: { life: 0 }, /* the camera stands in the road, and cars would drive through it */ caption: { text: 'Three old keys. One small door.', from: 0.5 },
@@ -251,16 +251,16 @@ module.exports = [
     camera(t) { const [x, y, z] = this.way([[0, 3690, 28, 660], [5, 3625, 34, 765]], t); R.look([x, y, z], [x - 469.5, y + 256, z + 882.9], 40); },
   },
   {
-    id: 'goat', seconds: 3, way, dice, pace: 1.3, alone: true, date: '2026-06-20T20:42:00-05:00', save: { keys: ['beach', 'hamlin', 'walsh'] },
+    id: 'goat', seconds: 3, way, dice, pace: 0.55, alone: true, date: '2026-06-20T20:42:00-05:00', save: { keys: ['beach', 'hamlin', 'walsh'] },
     async setup() {
       const P = sim.player, G = sim.game; sim.store.data.door = false; G.sites.drop('hunt-door');
       await R.go(-365.2, -3108.6, 0.8); await this.dice(13);
       P.place(-365.35, -3109.2, 0.9); sim.advance(0.6, 1 / 30);
       sim.input.set('KeyE', true); sim.advance(1 / 30, 1 / 30); sim.input.set('KeyE', false);
       if (G.act?.title !== 'Three locks') throw new Error('the door did not open');
-      sim.advance(4.42, 1 / 30); G.fx.life.fill(1e-3); sim.advance(1 / 30, 1 / 30); // without the confetti
+      sim.advance(4.77, 1 / 30); G.fx.life.fill(1e-3); sim.advance(1 / 30, 1 / 30); // without the confetti
     },
-    frame(t, dt) { if (!t) this.camera(0); sim.advance(dt * this.pace, dt * this.pace); for (const e of R.log) if (e[2][0] === 'bleat' && e[0] === 32) e[0] = 36; /* with the head up */ }, // on top of the step every shot makes: 2.3 times as fast as in the game, so that the goat has bleated and gone when the music ends
-    camera(t) { const y = sim.world.surface(-366.1, -3110).y, [a, h, b, c, k, d] = this.way([[0, -363.5, 0.74, -3112.8, -366.25, 0.54, -3109.95], [1.8, -363.8, 0.75, -3112.5, -366.0, 0.64, -3110.0], [3, -364.62, 0.77, -3112.35, -365.8, 0.72, -3110.0]], t * this.pace); R.look([a, y + h, b], [c, y + k, d], 38); }, // round to where it looks
+    frame(t, dt) { if (!t) this.camera(0); sim.advance(dt * this.pace, dt * this.pace); const b = R.log.find((e) => e[2][0] === 'bleat'); if (b && !this.bleated) { this.bleated = true; b[0] += 5; } }, // on top of the step every shot makes, so 1.55 times as fast as in the game: the bleat is over before the last note. It is heard with the head up.
+    camera(t) { const y = sim.world.surface(-366.1, -3110).y, [a, h, b, c, k, d] = this.way([[0, -363.5, 0.74, -3112.8, -366.25, 0.54, -3109.95], [1.8, -363.8, 0.75, -3112.5, -366.0, 0.64, -3110.0], [3, -364.62, 0.77, -3112.35, -365.8, 0.72, -3110.0]], Math.min(3, 0.35 + t * (1 + this.pace))); R.look([a, y + h, b], [c, y + k, d], 38); }, // round to where it looks
   },
 ];

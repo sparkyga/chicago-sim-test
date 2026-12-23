@@ -151,7 +151,7 @@ export function beach(g: Game) {
       'All this sand was brought in. The city built the beach out into the lake around 1940.',
       (q) => (found(q, 'beach') ? 'An old key, you say? Keys come in threes. Ask anyone who has lost them.' : 'Somebody painted that X. You do not paint an X on a bottle cap.'),
       'In January I have the whole beach to myself. Me and the gulls. They do not share either.',
-      'Never found gold. Found a set of teeth once. He was very happy to get them back.',
+      'No gold yet. Found a set of teeth once.',
     ],
   });
   detector(g);

@@ -590,6 +590,7 @@ class Fishing {
   }
 
   /** Bend the rod, hang the line, place the bobber. */
+  private arc = new THREE.Vector3(0, -1, 0);
   private string(dt: number, a: Angler, met: boolean) {
     const { g, float, line, tip, end } = this, R = g.avatar.root, M = this.rod.mesh, sea = this.sea, cam = g.stage.camera.position, wind = min(1, this.env.wind / 9);
     this.bob += dt;
@@ -605,7 +606,9 @@ class Fishing {
     }
     // Bend toward the pull, seen from the rod.
     M.getWorldQuaternion(this.q);
-    flex(this.rod, this.a.subVectors(end, old).normalize().applyQuaternion(this.q2.copy(this.q).invert()), pull, this.b);
+    // Eased: the tip follows the bend and the bend follows the tip, which would flutter with a fish right below.
+    this.arc.lerp(this.a.subVectors(end, old).normalize().applyQuaternion(this.q2.copy(this.q).invert()), 1 - Math.exp(-dt / 0.09));
+    flex(this.rod, this.a.copy(this.arc).normalize(), pull, this.b);
     tip.copy(this.b).applyQuaternion(this.q).add(this.a.copy(M.position).applyMatrix4(R.matrixWorld));
     if (a.phase === 'ready' || a.phase === 'load') { const s = 0.05 * sin(this.bob * 2.4); end.set(tip.x + s, tip.y - (this.rod.length < 1 ? 0.3 : 0.5), tip.z + s * 0.6); }
     const alarm = a.phase === 'fight' ? (a.tension / a.limit - 0.62) / 0.38 : 0, cv = g.stage.renderer.domElement;

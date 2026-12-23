@@ -286,7 +286,8 @@ export function marquee(p: Place, o: { z?: number; w: number; d: number; y?: num
     m.forEach((t, i) => write(c, t, W / 2, top + H * 0.02 + ((H - top - H * 0.06) * (i + 0.5)) / m.length, W * 0.86, ((H - top) / m.length) * 0.58, ink, { weight: 700 }));
   };
   p.board(w, h, face(o.lines), d + 0.04, y + h / 2, z);
-  for (const s of [1, -1]) p.board(d, h, face(d > 2.2 ? o.lines.slice(0, 2) : []), d / 2, y + h / 2, z + s * (w / 2 + 0.04), { a: (-s * Math.PI) / 2, key: `mq:${o.name}:${d}` });
+  const e = d > 2.2 ? 0.4 : 0.1; // the front behind it may stand out from the wall
+  for (const s of [1, -1]) p.board(d - e, h, face(d > 2.2 ? o.lines.slice(0, 2) : []), (d + e) / 2, y + h / 2, z + s * (w / 2 + 0.04), { a: (-s * Math.PI) / 2, key: `mq:${o.name}:${d}` });
 }
 
 /** Upright sign standing out from the wall, read from both sides. */

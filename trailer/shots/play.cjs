@@ -56,7 +56,7 @@ module.exports = [
   // Along the lake toward downtown, on the Lakefront Trail.
   { ...hands, id: 'bike', seconds: 4, hud: true, date: '2026-06-20T07:40:00-05:00', save: { xp: 1240 }, weather: { temp: 71, feels: 71, wind: 7 },
     caption: { text: 'Walk or ride anywhere', at: 'high', from: 0.2 },
-    points: [{ text: 'Chicago time and weather', box: [868, 188], to: [1146, 141], from: 1 }, { text: 'XP for exploring, quests and games', box: [246, 646], to: [203, 668], from: 2 }],
+    points: [{ text: 'XP for exploring, quests and games', box: [246, 646], to: [203, 668], from: 1.2 }],
     line: [[2041.44, 1190.54], [2047.67, 1260.45], [2052.76, 1299.91], [2069.44, 1392.22], [2100.81, 1541.99]],
     ride() { R.keys('ShiftLeft'); this.thumb(0.6, this.steer(this.line, 9)); this.aim(-2.83, -0.045); },
     async setup() { await R.go(2054, 1307, -2.96); await this.luck(11); sim.garage.summon('bike'); await this.run(2.6, () => this.ride()); this.tidy(); },
@@ -114,12 +114,13 @@ module.exports = [
     // To his left hand, where one sees both of them.
     walk() {
       const P = sim.player, x = 1989.02 - P.x, z = 557.78 - P.z, d = Math.hypot(x, z), way = Math.atan2(-x, -z) - P.yaw, go = Math.min(1, d / 0.3);
-      sim.input.stick = d > 0.12 ? [-Math.sin(way) * go, Math.cos(way) * go] : [0, 0];
+      if (d < 0.35) this.there = true; // and no stepping back and forth
+      sim.input.stick = this.there ? [0, 0] : [-Math.sin(way) * go, Math.cos(way) * go];
     },
-    async setup() { await R.go(1989.1, 551.5, -2.4); await this.luck(16); sim.player.pitch = -0.05; await this.run(1.2); await this.run(0.7, () => this.walk()); this.tidy(); },
+    async setup() { await R.go(1989.1, 551.5, -2.4); await this.luck(16); sim.player.pitch = -0.05; await this.run(1.2); await this.run(1.2, () => this.walk()); this.tidy(); },
     frame(t) {
       this.walk();
-      if (t > 1.48 && !this.said) { this.said = true; R.tap('KeyE'); this.style('.prompt { display: none !important; }'); } // it would stand there for one more picture
+      if (t > 0.98 && !this.said) { this.said = true; R.tap('KeyE'); this.style('.prompt { display: none !important; }'); } // it would stand there for one more picture
       const [y, p] = R.at([[0, -2.4, -0.05], [4, -2.45, -0.07]], t); this.aim(y, p);
     } },
 
@@ -130,8 +131,8 @@ module.exports = [
       await R.go(x, z, this.yaw + 0.16, -0.1); await this.luck(17); await this.run(0.8); R.tap('KeyE'); await this.run(0.3); R.tap('Digit1'); await this.run(0.3); this.tidy();
     },
     frame(t) {
-      if (t > 1 && !this.at) { this.at = 1; sim.game.question.step(1); }
-      if (t > 1.48 && this.at === 1) { this.at = 2; R.tap('Digit1'); }
+      if (t > 0.5 && !this.at) { this.at = 1; sim.game.question.step(1); }
+      if (t > 0.98 && this.at === 1) { this.at = 2; R.tap('Digit1'); }
       const [y, p] = R.at([[0, 0.17, -0.12], [3, 0.12, -0.14]], t); this.aim(this.yaw + y, p);
     } },
 
@@ -148,8 +149,8 @@ module.exports = [
 
   // The map: a pin on the Honeycomb, and there one stands.
   { ...hands, id: 'map', seconds: 3, hud: true, date: '2026-06-20T19:20:00-05:00', save: { xp: 2655, camera: third, look: flag, quests: { homerun: 1, lride: 1, hotdog: 1 }, places: ['wrigley', 'northbeach', 'wieners', 'zoo', 'belmontharbor', 'oakbeach', 'gallagher', 'chess'], hoods: ['Lake View', 'Lincoln Park', 'Old Town', 'Wrigleyville'] }, weather: { temp: 77, feels: 77, wind: 7 },
-    caption: { text: 'Teleport anywhere on the map', at: 'high', from: 0.1, to: 1.49 },
-    async setup() { await R.go(2067, 655, 0.3); await this.luck(19); await this.run(1.6); this.tidy(); this.st = 0; R.tap('KeyM'); await this.run(0.1); const M = sim.menu.map; M.cx = 1640; M.cz = 266; M.s = 0.62; M.draw(); this.style('.film .cap.high { top: 134px; background: #17252fe8; border-radius: 8px; padding: 13px 24px 11px; text-shadow: none; }'); },
+    caption: { text: 'Teleport anywhere', at: 'high', from: 0.05, to: 1.49 },
+    async setup() { await R.go(2067, 655, 0.3); await this.luck(19); await this.run(1.6); this.tidy(); this.st = 0; R.tap('KeyM'); await this.run(0.1); const M = sim.menu.map; M.cx = 1640; M.cz = 266; M.s = 0.62; M.draw(); this.style('.film .cap.high { top: 134px; background: #17252fe8; border-radius: 8px; padding: 13px 24px 11px; text-shadow: none; } .veil.on { transition: none; }'); },
     frame(t) {
       const M = sim.menu.map, box = M.el.getBoundingClientRect(), px = (1463 - M.cx) * M.s + M.W / 2 + box.left, py = (240 - M.cz) * M.s + M.H / 2 + box.top;
       const b = M.goBtn.getBoundingClientRect(), bx = b.width ? b.left + b.width * 0.55 : px, by = b.width ? b.top + b.height * 0.6 : py;
@@ -161,7 +162,7 @@ module.exports = [
     } },
 
   // What XP unlocks, one second each.
-  { ...hands, id: 'cab', seconds: 1, hud: true, caption: { text: 'Ten more vehicles to unlock', at: 'high', from: 0.1, to: 99 }, date: '2026-06-20T19:40:00-05:00', save: { xp: 2690 }, weather: { temp: 76, feels: 76, wind: 7 },
+  { ...hands, id: 'cab', seconds: 1, hud: true, caption: { text: 'Ten more vehicles to unlock', at: 'high', from: 0.1, to: 99 }, date: '2026-06-20T19:40:00-05:00', save: { xp: 2720 }, weather: { temp: 76, feels: 76, wind: 7 },
     line: [[1000, 988], [1500, 996]],
     ride(t) { R.keys('ShiftLeft'); this.thumb(0.6, this.steer(this.line, 14)); this.aim(-Math.PI / 2 - 0.5 + 0.12 * t, -0.13); },
     async setup() { await R.go(1095, 990, -Math.PI / 2); await this.luck(20); sim.garage.summon('cab'); await this.run(3, () => this.ride(0)); this.tidy(); },

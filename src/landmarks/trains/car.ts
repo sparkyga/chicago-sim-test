@@ -230,7 +230,7 @@ export function sheet(routes: { to: string; color: string; line: string }[]) {
     });
     ['Stand clear of the doors', 'Please give up this seat to someone who needs it'].forEach((t, i) => { const x = i * 512; c.fillStyle = '#f4f1e8'; c.fillRect(x, 6 * rh, 510, rh); c.fillStyle = '#1d3f8f'; c.fillRect(x, 6 * rh, 14, rh); c.fillStyle = '#1b2430'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `700 ${i ? 23 : 34}px ${DISPLAY}`; c.fillText(t, x + 262, 6.54 * rh); });
     ['Brown', 'Red', 'Blue'].forEach((k, j) => {
-      const [col, , list] = STOPS[k], y0 = j * rh * 2, x0 = 640, x1 = w - 40;
+      const [col, , list] = STOPS[k], y0 = j * rh * 2, x0 = 640, x1 = w - 92;
       c.fillStyle = '#f6f4ed'; c.fillRect(516, y0, w - 516, rh * 2 - 2);
       c.fillStyle = col; c.fillRect(516, y0, 92, rh * 2 - 2); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 38px ${DISPLAY}`; c.fillText(k, 562, y0 + rh);
       c.fillStyle = col; c.fillRect(x0, y0 + rh * 1.42, x1 - x0, 12);

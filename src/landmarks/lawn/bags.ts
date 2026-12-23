@@ -5,7 +5,7 @@ import { ANKLE, HIP, type Pose } from '../../game/avatar';
 import { Builder } from '../../game/builder';
 import type { Game } from '../../game/game';
 import type { Built } from '../../game/sites';
-import { folk, type Person } from '../../render/people';
+import { folk, WEAR, type Person } from '../../render/people';
 import { Shape } from '../../world/build/shape';
 import { audio, Boards, clamp, cos, D, Hold, hypot, type Kit, type Play, lag, Many, max, min, mix, PI, seeded, sin, turnTo, type V3, yawTo } from './kit';
 import { APART, bag, BOARD, deck, friend, moving, points, STEP, step, strengthTo, toss, type Bag, type Heard } from './toss';
@@ -96,7 +96,7 @@ export function bags(g: Game, kit: Kit) {
     { const x = 1.5, z = s * 2.7, y = ground(x, z); G.at(x, y, z, 0.3); G.box(0, 0.17, 0, 0.56, 0.32, 0.34, 0xc9382f); G.box(0, 0.36, 0, 0.58, 0.07, 0.36, 0xf3efe4); G.box(0, 0.40, 0, 0.3, 0.02, 0.05, 0xc9382f); B.block([[x - 0.3, z - 0.2], [x + 0.3, z - 0.2], [x + 0.3, z + 0.2], [x - 0.3, z + 0.2]], y - 0.1, y + 0.4); }
     const many = new Many(bagShape(), 8);
     many.mesh.position.set(0, 0, 0);
-    const [mx, mz] = home(l, 1), cold = g.stage.conditions.snow > 0 || g.settings.season === 'winter', mate = kit.people.add({ x: mx, y: W.surface(mx, mz).y, z: mz, yaw: idle(l, 1), mode: 'stand', folk: { ...folk(rnd, { cold }), top: SHIRTS[LANES.indexOf(l)] } });
+    const [mx, mz] = home(l, 1), cold = g.stage.conditions.snow > 0 || g.settings.season === 'winter', looks = folk(rnd, { cold }), mate = kit.people.add({ x: mx, y: W.surface(mx, mz).y, z: mz, yaw: idle(l, 1), mode: 'stand', folk: { ...looks, wear: looks.wear & ~WEAR.skirt, top: SHIRTS[LANES.indexOf(l)] } }); // a skirt is made for standing
     const here = { many, mate, he: { x: mx, z: mz, yaw: mate.yaw, v: 0, way: [] as P2[] }, end: 1, busy: false };
     live.set(l.id, here);
     for (let i = 0; i < 8; i++) { many.tint(i, i < 4 ? RED : BLUE); rest(l, many, i, 1, i % 4); }
