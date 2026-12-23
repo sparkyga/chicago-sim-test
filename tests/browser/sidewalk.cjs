@@ -52,8 +52,8 @@ const { open, suite } = require('./lib.cjs');
   t.ok(r.popIn === 0 && r.popOut === 0, `nobody appears or disappears in view (${r.popIn}, ${r.popOut})`);
   t.ok(r.crossed > 0 && r.red === 0, `${r.crossed} crossings, none begun on red (${r.red})`);
 
-  await go(-2190, 1160, 0.8);
-  r = await run(() => stroll(40));
+  await go(-2190, 1160, 0.8); await run(() => stroll(15)); // the street fills
+  r = await run(() => stroll(60));
   t.ok(r.in120 > 2 && r.max <= 11 && !r.wall.length && !r.hit.length, `Milwaukee Avenue: ${r.in120.toFixed(1)} on average, at most ${r.max} ${uniq(r.wall)}`);
   await go(-1900, -1500, 0);
   r = await run(() => stroll(40));
