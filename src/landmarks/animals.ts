@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { chicagoHour } from '../core/clock';
 import { sunAt } from '../core/sun';
 import type { Game } from '../game/game';
 import { RADIUS } from '../player/player';
@@ -32,7 +31,7 @@ export class Fauna implements Draw {
   readonly voices: Voices;
   readonly fowl: Troupe; readonly beasts: Troupe; readonly shades = new Shades(170);
   readonly root = new THREE.Group();
-  weather: Weather = { sun: 45, hour: 12, month: 6, rain: 0, snow: 0, cover: 0, wind: 2, night: false, winter: false };
+  weather: Weather = { sun: 45, month: 6, rain: 0, snow: 0, wind: 2, night: false, winter: false };
   private plots = new Map<string, Plot>();
   private todo: [number, number, number][] = [];
   private scene: Scene;
@@ -122,8 +121,8 @@ export class Fauna implements Draw {
     // How busy the sidewalks are is known a little after the start. Until then the pigeons only guess.
     if (!this.walks && this.land.g.street?.net) { this.walks = true; for (const [k, p] of this.plots) if (RULES[p.rule].kind === 'pigeon' && !p.bands.length) this.plots.delete(k); }
     w.sun = (sunAt(c.time, LAT, LON).elevation * 180) / Math.PI;
-    w.hour = chicagoHour(c.time); w.month = c.time.getUTCMonth() + 1 + (c.time.getUTCDate() - 1) / 31;
-    w.rain = c.rain; w.snow = c.snow; w.cover = c.snowCover; w.wind = Math.hypot(...c.wind);
+    w.month = c.time.getUTCMonth() + 1 + (c.time.getUTCDate() - 1) / 31;
+    w.rain = c.rain; w.snow = c.snow; w.wind = Math.hypot(...c.wind);
     w.night = w.sun < -5; w.winter = c.snowCover > 0.25 || w.month >= 12 || w.month < 3 || (cold(g) && (w.month > 11 || w.month < 4));
   }
 
@@ -147,7 +146,7 @@ export class Fauna implements Draw {
         plots.set(k, (p = { luck: at ? 0 : luck, fit: at ? 1 : r.fit(land, x, z, c, d), bands: [], empty: false, x: x + c / 2, z: z + c / 2, rule: n, at: at ? [at[1], at[2]] : null, next: 0 }));
       }
       const want = p.luck < Math.min(0.97, p.fit * share) * r.when(w);
-      if (p.bands.length) { p.bands = p.bands.filter((b) => !b.gone); if (!want) for (const b of p.bands) if (!b.leaving) b.leave(this.scene); } else if (want && !p.empty && this.scene.now >= p.next && this.count < (this.few ? 46 : this.level === 2 ? 105 : 80)) {
+      if (p.bands.length) { p.bands = p.bands.filter((b) => !b.gone); if (!want) for (const b of p.bands) if (!b.leaving) b.leave(this.scene); } else if (want && !p.empty && this.scene.now >= p.next && this.count < (this.few ? 46 : this.level === 2 ? 90 : 75)) {
         // Somebody new, but not out of thin air.
         const d = dice(Math.floor(Math.random() * 1e9)), there = p.at ? r.home(land, p.at[0] - 11, p.at[1] - 11, 22, d, w, more) : [], b = there.length ? there : r.home(land, x, z, c, d, w, more);
         if (!b.length) p.empty = true; else if (now || b.every((q) => Math.hypot(q.x - P.x, q.z - P.z) > r.reach * near * 0.72 || q.seen().every((o) => land.unseen(o.x, o.y, o.z, 0.3)))) { p.bands = b; this.bands.push(...b); } else p.next = this.scene.now + 5 + Math.random() * 6;
