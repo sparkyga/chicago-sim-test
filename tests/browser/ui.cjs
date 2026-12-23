@@ -52,6 +52,24 @@ const { open, suite } = require('./lib.cjs');
   await p.reload(); await p.waitForFunction(() => window.sim && !document.querySelector('.go').disabled, null, { timeout: 45000 });
   t.ok((await run(() => JSON.stringify([sim.store.data.xp, sim.store.data.look, sim.store.data.places]))) === keep, 'progress survives a reload');
 
+  // Moving progress to another device, through a text code.
+  await run(() => { sim.paused = true; sim.play(); sim.menu.open('settings'); [...document.querySelectorAll('.pane.settings button')].find((e) => /another device/.test(e.textContent)).click(); });
+  await p.waitForFunction(() => /^CHI-/.test(document.querySelector('.code').value));
+  const code = await p.inputValue('.code');
+  await run(() => { sim.store.data.xp = 7; sim.store.data.places = []; });
+  await p.fill('.code >> nth=1', code.slice(0, 40)); await p.click('text=Use this code'); await p.waitForTimeout(150);
+  const bad = await run(() => document.querySelector('.move .fine').textContent);
+  await p.fill('.code >> nth=1', ` ${code.slice(0, 60)}\n${code.slice(60)} `);
+  await Promise.all([p.waitForNavigation(), p.click('text=Use this code')]);
+  await p.waitForFunction(() => window.sim && !document.querySelector('.go').disabled, null, { timeout: 45000 });
+  t.ok(/not a complete code/.test(bad) && (await run(() => JSON.stringify([sim.store.data.xp, sim.store.data.look, sim.store.data.places]))) === keep, `a ${code.length}-letter code carries progress to another device, half a code does not`);
+
+  // A picture.
+  await run(() => { sim.paused = true; sim.play(); sim.advance(0.3); });
+  const [dl] = await Promise.all([p.waitForEvent('download'), run(() => tap('KeyK'))]);
+  const png = require('fs').readFileSync(await dl.path());
+  t.ok(/^chicago-20\d\d-\d\d-\d\d-\d{6}\.png$/.test(dl.suggestedFilename()) && png.length > 60000, `K saves a picture (${dl.suggestedFilename()}, ${Math.round(png.length / 1024)} KB)`);
+
   // Keys: menus toggle, hide interface, daylight.
   await run(() => { sim.paused = true; sim.play(); sim.advance(0.5); });
   r = await run(() => { const o = []; for (const [k, tab] of [['KeyG', 'garage'], ['KeyL', 'look'], ['KeyO', 'settings']]) { tap(k); o.push(sim.menu.isOpen && sim.menu.tab === tab); dispatchEvent(new KeyboardEvent('keydown', { code: k, key: k })); o.push(!sim.menu.isOpen); } return o; });

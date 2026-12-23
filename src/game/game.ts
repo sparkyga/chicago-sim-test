@@ -99,6 +99,8 @@ export class Game {
   act: Act | null = null;
   /** Called every frame after the player has moved. Landmarks add themselves here. */
   readonly each: ((dt: number) => void)[] = [];
+  /** Save a picture of the view. Set by main. */
+  photo: () => void = () => {};
   /** Opens a menu tab. Set by main. */
   menu: (t: Tab) => void = () => {};
   /** Turning the avatar in the Look tab: angle, or null when closed. */
@@ -283,6 +285,7 @@ export class Game {
     KEYS.forEach(([k], i) => { if (input.hit(k)) { G.summon(VEHICLES[i].id); this.rig.cut(); } });
     for (const [k, t] of [['KeyM', 'map'], ['KeyG', 'garage'], ['KeyJ', 'journal'], ['KeyL', 'look'], ['KeyO', 'settings']] as const) if (input.hit(k)) { this.menu(t); return; }
     if (input.hit('KeyN')) this.daylight();
+    if (input.hit('KeyK')) this.photo();
     if (input.hit('KeyP')) { document.body.classList.toggle('bare'); if (document.body.classList.contains('bare')) setTimeout(() => hud.say('P shows it again', 2), 0); }
     if (input.hit('KeyV')) { const k = this.cam, c = this.store.data.camera; c[k] = c[k] === 'first' ? 'third' : 'first'; this.store.touch(); }
     if (input.hit('KeyR')) this.unstick();

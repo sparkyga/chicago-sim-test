@@ -14,6 +14,7 @@ import { Hud } from './ui/hud';
 import { LiveWidget } from './ui/live';
 import { MapBase, MiniMap, type MapModel } from './ui/map';
 import { Menu } from './ui/menu';
+import { photo } from './ui/photo';
 import { Touch } from './ui/touch';
 import { loadManifest } from './world/manifest';
 import { World } from './world/world';
@@ -131,6 +132,7 @@ async function boot() {
       if (!store.data.tutorial) game.tutorial.begin();
     };
     game.menu = (t) => { menu.open(t); };
+    game.photo = () => { void photo(stage, (t) => hud.say(t, 2.4)); };
     menu.onOpen = () => { input.active = false; input.clear(); input.unlock(); audio.hush(true); show(true); };
     menu.onClose = () => { game.studio = null; stage.lens(); show(false); input.clear(); if (started) play(); }; // the key that closed it must not open it again
     const show = (on: boolean) => { hud.root.classList.toggle('under', on); if (on && menu.tab === 'map') game.mapOpened = true; };

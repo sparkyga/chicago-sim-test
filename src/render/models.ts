@@ -42,8 +42,8 @@ export function treeGeometry(detail: 0 | 1) {
   return g;
 }
 
-/** Trunk and branches only, for winter. Same unit size as the leafy tree. */
-export function bareTreeGeometry(detail: 0 | 1) {
+/** Trunk and branches only, for winter. Same unit size as the leafy tree. Detail 1 is close, 0 in the middle, 2 far away. */
+export function bareTreeGeometry(detail: 0 | 1 | 2) {
   let seed = 11;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const pos: number[] = [], nrm: number[] = [];
@@ -62,6 +62,20 @@ export function bareTreeGeometry(detail: 0 | 1) {
     for (let i = 0; i < 6; i++) nrm.push(Math.cos(a) * 0.5, 0.8, Math.sin(a) * 0.5);
   };
   const spray = (p: number[], a: number, n: number, l: number, w: number) => { for (let i = 0; i < n; i++) twig(p, a + (i / Math.max(1, n - 1) - 0.5) * 2.6 + (rnd() - 0.5) * 0.4, l * (0.7 + 0.6 * rnd()), 0.03 + 0.09 * rnd(), w); };
+  const done = () => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+    g.setAttribute('crown', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3), 1));
+    g.setAttribute('hub', new THREE.Float32BufferAttribute(new Float32Array(pos.length), 3));
+    return g;
+  };
+  if (detail === 2) {
+    // A few broad strokes: thin ones would only flicker at that distance.
+    limb([0, -0.03, 0], [0, 0.66, 0], 0.062, 0.03, 3);
+    for (let i = 0; i < 7; i++) { const a = i * 0.9 + rnd() * 0.4, h = 0.3 + i * 0.055, r = 0.5 + 0.3 * rnd(); twig([0, h, 0], a, r, 0.34, 0.034); twig([Math.cos(a) * r * 0.45, h + 0.15, Math.sin(a) * r * 0.45], a + 0.8, 0.42, 0.24, 0.03); twig([Math.cos(a) * r * 0.45, h + 0.15, Math.sin(a) * r * 0.45], a - 0.8, 0.42, 0.2, 0.03); }
+    return done();
+  }
   limb([0, -0.03, 0], [0.02, 0.36, 0.01], 0.062, 0.045, detail ? 6 : 4);
   limb([0.02, 0.36, 0.01], [-0.03, 0.7, 0.03], 0.045, 0.022, detail ? 4 : 3);
   const main = detail ? 8 : 6;
@@ -76,12 +90,7 @@ export function bareTreeGeometry(detail: 0 | 1) {
     }
   }
   spray([-0.03, 0.7, 0.03], 0, detail ? 7 : 5, 0.3, detail ? 0.006 : 0.009);
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
-  g.setAttribute('crown', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3), 1));
-  g.setAttribute('hub', new THREE.Float32BufferAttribute(new Float32Array(pos.length), 3));
-  return g;
+  return done();
 }
 
 /** Ten triangles, for trees beyond the detailed chunks: two offset squares and a cap. */

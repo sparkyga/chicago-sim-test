@@ -1,4 +1,4 @@
-import type { Look } from '../core/save';
+import { packSave, unpackSave, type Look } from '../core/save';
 import { saveSettings, type Settings } from '../core/settings';
 import { SLOTS, type Item } from '../game/looks';
 import { PLACES } from '../game/places';
@@ -14,7 +14,7 @@ const TABS: [Tab, string, string][] = [['map', 'Map', 'M'], ['garage', 'Garage',
 const CONTROLS: [string, [string[], string][]][] = [
   ['On foot', [[['W', 'A', 'S', 'D'], 'Walk'], [['Mouse'], 'Look around'], [['Shift'], 'Run'], [['Space'], 'Jump'], [['E'], 'Use what is in front of you'], [['T'], 'Gestures'], [['X'], 'Walk by itself'], [['Z'], 'Zoom in']]],
   ['Riding', [[['1'], 'Bike'], [['2'], 'Jetpack'], [['3'], 'Boat, near water'], [['G'], 'All vehicles'], [['E'], 'Get on or off'], [['Space'], 'Hop, brake or climb'], [['C'], 'Descend'], [['H'], 'Horn or bell'], [['F'], 'Light']]],
-  ['Finding your way', [[['M'], 'Map, search and teleport'], [['J'], 'Journal and quests'], [['L'], 'Change your look'], [['V'], 'First or third person'], [['R'], 'Get unstuck'], [['N'], 'Daylight on or off'], [['P'], 'Hide the interface']]],
+  ['Finding your way', [[['M'], 'Map, search and teleport'], [['J'], 'Journal and quests'], [['L'], 'Change your look'], [['V'], 'First or third person'], [['R'], 'Get unstuck'], [['N'], 'Daylight on or off'], [['K'], 'Take a picture'], [['P'], 'Hide the interface']]],
 ];
 const FINGERS: [string, string[]][] = [
   ['Moving', ['Left thumb: walk, ride, steer. Put it down anywhere on the left.', 'Right side: drag to look around.', 'Run stays on until you tap it again.']],
@@ -196,11 +196,24 @@ export class Menu {
         pick('minimap', 'Small map', onoff),
         g.hud.touch ? null : pick('hints', 'Key hints', onoff),
         el('h3', '', 'Progress'),
-        el('div', 'row', button('Run the tutorial', () => { this.close(); g.tutorial.begin(); }, 'plain'), wipe),
+        el('div', 'row', button('Run the tutorial', () => { this.close(); g.tutorial.begin(); }, 'plain'), button('Move to another device', () => { this.moving = !this.moving; this.settings(); }, 'plain'), wipe),
+        this.moving ? this.move() : null,
         el('p', 'fine', 'Saved in this browser only. Map data © OpenStreetMap contributors (ODbL). Buildings and neighborhoods from the City of Chicago data portal, heights from USGS LiDAR. Weather and waves by Open-Meteo.com (CC BY 4.0) or the National Weather Service.'))));
   }
 
+  private moving = false;
+  /** Progress as a text code: the phone and the computer each keep their own. */
+  private move() {
+    const g = this.game, out = el('textarea', 'code'), inp = el('textarea', 'code'), note = el('p', 'fine');
+    out.readOnly = true; out.rows = 3; out.setAttribute('aria-label', 'Code with your progress'); out.onfocus = () => out.select();
+    inp.rows = 3; inp.placeholder = 'Paste a code from the other device'; inp.setAttribute('aria-label', 'Code from the other device'); inp.spellcheck = false;
+    void packSave(g.store.data).then((t) => { out.value = t; });
+    const copy = button('Copy', () => { out.select(); const ok = () => text(copy, 'Copied'); if (navigator.clipboard) void navigator.clipboard.writeText(out.value).then(ok, () => { if (document.execCommand('copy')) ok(); }); else if (document.execCommand('copy')) ok(); }, 'plain');
+    const load = button('Use this code', () => { void unpackSave(inp.value).then((s) => { if (!s) { text(note, 'That is not a complete code. Copy all of it, from CHI- to the end.'); return; } if (s.xp < g.store.data.xp && load.textContent === 'Use this code') { text(note, `This code has ${s.xp.toLocaleString('en-US')} XP. You have ${g.store.data.xp.toLocaleString('en-US')} here, and it would be replaced.`); text(load, 'Replace it'); return; } g.store.replace(s); location.reload(); }); }, 'plain');
+    return el('div', 'move', el('p', '', 'Copy this on one device, send it to yourself, and paste it on the other.'), out, copy, inp, load, note);
+  }
+
   private help() {
-    this.panes.get('help')!.replaceChildren(el('div', 'cols three', ...(this.game.hud.touch ? FINGERS.map(([h, rows]) => el('section', '', el('h3', '', h), ...rows.map((t) => el('p', 'tip', t)))) : CONTROLS.map(([h, rows]) => el('section', '', el('h3', '', h), el('dl', 'keysdl', ...rows.flatMap(([k, t]) => [el('dt', '', ...k.map((q) => el('kbd', '', q))), el('dd', '', t)])))))), el('div', 'row', button('Back to the street', () => this.close(), 'go'), button('Run the tutorial', () => { this.close(); this.game.tutorial.begin(); }, 'plain')));
+    this.panes.get('help')!.replaceChildren(el('div', 'cols three', ...(this.game.hud.touch ? FINGERS.map(([h, rows]) => el('section', '', el('h3', '', h), ...rows.map((t) => el('p', 'tip', t)))) : CONTROLS.map(([h, rows]) => el('section', '', el('h3', '', h), el('dl', 'keysdl', ...rows.flatMap(([k, t]) => [el('dt', '', ...k.map((q) => el('kbd', '', q))), el('dd', '', t)])))))), el('div', 'row', button('Back to the street', () => this.close(), 'go'), button('Run the tutorial', () => { this.close(); this.game.tutorial.begin(); }, 'plain'), button('Take a picture', () => { this.close(); setTimeout(() => this.game.photo(), 60); }, 'plain')));
   }
 }

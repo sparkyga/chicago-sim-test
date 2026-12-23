@@ -92,6 +92,7 @@ class Audio {
       case 'pop': this.tone(340, 0.13 * L, 0.10, 'sine', 0, 0.004, 760); break;
       case 'poof': this.hiss(700, 0.5, 0.12 * L, 0.25, 0, 0.01, 'lowpass', 200); break;
       case 'nope': this.tone(196, 0.09 * L, 0.12, 'square'); this.tone(165, 0.09 * L, 0.18, 'square', 0.11); break;
+      case 'shutter': this.hiss(3200, 1.4, 0.16 * L, 0.03); this.hiss(2100, 1.4, 0.14 * L, 0.05, 0.07); break;
       case 'click': this.tone(1300, 0.04 * L, 0.03, 'square'); break;
       case 'found': [523, 659, 784].forEach((f, i) => this.tone(f, 0.11 * L, 0.5, 'triangle', i * 0.09)); break;
       case 'level': [392, 523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.11 * L, 0.6, 'triangle', i * 0.1)); break;

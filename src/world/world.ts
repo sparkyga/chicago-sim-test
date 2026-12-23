@@ -40,6 +40,8 @@ interface NearResult {
 
 const RAS = 512; // class raster cells per chunk side
 const KEEP = 110; // chunks linger this far past the load radius
+/** Outer edges of the detail bands in metres. */
+const FULL = { trees: [70, 190, 1e6], cars: [70, 400] }, LITE = { trees: [38, 110, 1e6], cars: [40, 260] };
 
 export class World {
   readonly root = new THREE.Group();
@@ -58,10 +60,10 @@ export class World {
   private mat = { ground: groundMaterial(), water: waterMaterial(), facade: facadeMaterial(), prop: propMaterial(), tree: treeMaterial(), trunk: treeMaterial(), car: carMaterial(), far: farMaterial(), farTree: treeMaterial(true), farDeck: farDeckMaterial() };
   private farTree = farTreeGeometry();
   private trees = new Spread([
-    { near: treeGeometry(1), far: treeGeometry(0), mat: this.mat.tree, show: () => U.uLeaf.value > 0.03 },
-    { near: bareTreeGeometry(1), far: bareTreeGeometry(0), mat: this.mat.trunk, show: () => U.uLeaf.value < 0.95 },
-  ], false, 80, 1e6, true);
-  private cars = [0, 1, 2].map((t) => new Spread([{ near: carGeometry(t, true), far: carGeometry(t, false), mat: this.mat.car }], true, 70, 400, false));
+    { lod: [treeGeometry(1), treeGeometry(0), treeGeometry(0)], mat: this.mat.tree, show: () => U.uLeaf.value > 0.03 },
+    { lod: [bareTreeGeometry(1), bareTreeGeometry(0), bareTreeGeometry(2)], mat: this.mat.trunk, show: () => U.uLeaf.value < 0.95 },
+  ], false, [70, 190, 1e6], 3);
+  private cars = [0, 1, 2].map((t) => new Spread([{ lod: [carGeometry(t, true), carGeometry(t, false)], mat: this.mat.car }], true, [70, 400], 1));
   /** Trees of the distant layer, thinned out with distance. */
   private farTrees: { g: THREE.InstancedBufferGeometry; n: number; x: number; z: number }[] = [];
   /** Fewer details for phones. */
@@ -192,9 +194,9 @@ export class World {
       if (d > out) this.detach(k); else if (c.props) { c.props.visible = d < (this.lite ? 260 : 520); c.props.castShadow = d < (this.lite ? 30 : 90); }
     }
     U.uThin.value = this.lite ? 1.25 : 1;
-    this.trees.split = this.lite ? 45 : 80;
+    this.trees.set(this.lite ? LITE.trees : FULL.trees, this.lite ? 2 : 3);
     this.trees.update(x, z);
-    for (const c of this.cars) { c.split = this.lite ? 40 : 70; c.reach = this.lite ? 260 : 400; c.update(x, z); }
+    for (const c of this.cars) { c.set(this.lite ? LITE.cars : FULL.cars, 1); c.update(x, z); }
     // The shader widens far trees to make up for the missing ones.
     for (const t of this.farTrees) { const d = Math.hypot(t.x - x, t.z - z); t.g.instanceCount = Math.ceil(t.n * (d < 1200 ? 1 : d < 2200 ? 0.6 : 0.36) * (this.lite ? 0.6 : 1)); }
     if (this.pool.free > 0 && this.ready.length < 3) {

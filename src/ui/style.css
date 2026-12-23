@@ -395,3 +395,11 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
   .is-touch .answers { grid-template-columns: 1fr 1fr; }
   .stick { top: calc(100% - 134px - env(safe-area-inset-bottom)); }
 }
+
+/* ---- pictures, moving progress ---- */
+.flash { position: fixed; inset: 0; background: #fff; pointer-events: none; animation: flash .4s ease-out forwards; }
+@keyframes flash { from { opacity: .85; } to { opacity: 0; } }
+.move { display: grid; gap: 8px; justify-items: start; margin-top: 14px; max-width: 460px; }
+.move p { margin: 0; }
+.code { width: 100%; resize: vertical; font: 400 13px/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--ink); background: #fff; border: 1.5px solid #17252f59; border-radius: 4px; padding: 8px 10px; word-break: break-all; user-select: text; -webkit-user-select: text; }
+.is-touch .code { font-size: 16px; }

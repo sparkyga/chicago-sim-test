@@ -30,23 +30,42 @@ export const FRESH: Save = {
   known: [], keys: [], door: false, tutorial: false, at: null, camera: { foot: 'first', ride: 'third' }, far: {}, counts: {},
 };
 
-const KEY = 'chicago-sim.save';
+const KEY = 'chicago-sim.save', MARK = 'CHI-';
+
+/** A save as text that can be carried to another device: compressed, in letters that survive any message. */
+export async function packSave(s: Save): Promise<string> {
+  const z = new Response(new Blob([JSON.stringify(s)]).stream().pipeThrough(new CompressionStream('deflate-raw')));
+  return MARK + btoa(String.fromCharCode(...new Uint8Array(await z.arrayBuffer()))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+/** Read such a text. Null if it is not one, or is damaged. */
+export async function unpackSave(t: string): Promise<Save | null> {
+  try {
+    const q = t.replace(/\s+/g, '');
+    if (!q.startsWith(MARK)) return null;
+    const b = Uint8Array.from(atob(q.slice(MARK.length).replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+    return check(JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()));
+  } catch { return null; }
+}
 
 function read(): Save {
-  const fresh = structuredClone(FRESH);
-  try {
-    const q = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-    if (!q || q.v !== 1) return fresh;
-    // Take only fields of the right type, so a damaged save cannot break the start.
-    for (const k of Object.keys(fresh) as (keyof Save)[]) {
-      const a = q[k], b = fresh[k];
-      if (a === undefined || a === null || typeof a !== (b === null ? 'object' : typeof b) || Array.isArray(a) !== Array.isArray(b)) continue;
-      (fresh as unknown as Record<string, unknown>)[k] = typeof b === 'object' && b && !Array.isArray(b) ? { ...b, ...a } : a;
-    }
-    if (!Number.isFinite(fresh.xp) || fresh.xp < 0) fresh.xp = 0;
-    if (fresh.at && ![fresh.at.x, fresh.at.z, fresh.at.yaw].every(Number.isFinite)) fresh.at = null;
-    return fresh;
-  } catch { return structuredClone(FRESH); }
+  try { return check(JSON.parse(localStorage.getItem(KEY) ?? 'null')) ?? structuredClone(FRESH); } catch { return structuredClone(FRESH); }
+}
+
+/** A clean save made from whatever was stored, or null when there is nothing usable. Only fields and entries of the
+ *  right type are taken, so a damaged save cannot break the start. */
+function check(q: any): Save | null {
+  if (!q || q.v !== 1) return null;
+  const fresh = structuredClone(FRESH) as unknown as Record<string, any>;
+  for (const [k, b] of Object.entries(FRESH)) {
+    const a = q[k];
+    if (a === undefined || a === null || typeof a !== (b === null ? 'object' : typeof b) || Array.isArray(a) !== Array.isArray(b)) continue;
+    if (Array.isArray(b)) fresh[k] = [...new Set(a.filter((e: unknown) => typeof e === 'string'))];
+    else if (typeof b === 'object' && b) { for (const [n, v] of Object.entries(a)) if (typeof v === typeof ((b as unknown as Record<string, unknown>)[n] ?? v) && (typeof v !== 'number' || Number.isFinite(v))) fresh[k][n] = v; } else fresh[k] = a;
+  }
+  const d = fresh as unknown as Save;
+  if (!Number.isFinite(d.xp) || d.xp < 0) d.xp = 0;
+  if (d.at && ![d.at.x, d.at.z, d.at.yaw].every(Number.isFinite)) d.at = null;
+  return d;
 }
 
 export class Store {
@@ -72,4 +91,6 @@ export class Store {
   }
 
   reset() { this.data = structuredClone(FRESH); this.dirty = true; this.flush(); }
+  /** Take over a save from another device. */
+  replace(s: Save) { this.data = s; this.dirty = true; this.flush(); }
 }
