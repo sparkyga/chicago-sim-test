@@ -143,7 +143,7 @@ function ramp(K: Kit, a: number, b: number) {
   const Y = [0, 1, 2, 3, 4].map((i) => CONCOURSE_Y + rise * i), last = n - 1;
   { const [p, q] = lo(0, n); K.sheet(p, q, 18.6, G1, CONCOURSE_Y + 0.004, c, M.CONCRETE); }
   // At the foot the floor lies deeper than the street outside, so the street wall goes on down behind the near landing.
-  { const [p, q] = lo(0, 1), y1 = Math.min(street(p), street(q)) - 0.58; K.face(p, q, G1 + 0.012, CONCOURSE_Y - 0.1, y1, wall, M.CONCRETE).mass(p, q, G1 + 0.02, S_WALL, CONCOURSE_Y - 1, y1 + 0.4); }
+  { const [p, q] = lo(0, 1), y1 = Math.min(street(p), street(q)) - 0.58, annex = p >= 10 && q <= 16; K.face(p, q, G1 + 0.012, CONCOURSE_Y - 0.1, annex ? Y[2] - th + 0.01 : y1, wall, M.CONCRETE).mass(p, q, G1 + 0.02, S_WALL, CONCOURSE_Y - 1, y1 + 0.4); } // no window behind the Gallagher Way annex
   // Landings: far, near, far again. The near one at the bottom is the concourse floor, at the top the gallery.
   slab(last, n, [IN[0], OUT[1]], Y[1], Y[1]); slab(0, 1, [IN[0], OUT[1]], Y[2], Y[2]); slab(last, n, [IN[0], OUT[1]], Y[3], Y[3]);
   const legs = [slab(1, last, IN, Y[0], Y[1]), slab(1, last, OUT, Y[2], Y[1]), slab(1, last, IN, Y[2], Y[3]), slab(1, last, OUT, Y[4], Y[3])], [k0, k1] = lo(1, last);

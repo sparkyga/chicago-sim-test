@@ -344,8 +344,8 @@ void surface(inout vec3 c, inout vec3 glow, int k, vec3 p, vec3 m, vec3 n, vec3 
     vec2 f = abs(fract(vec2(q.x + q.y, q.x - q.y) / 0.075) - 0.5);
     float wire = max(f.x, f.y), fine = 1.0 - smoothstep(0.012, 0.035, px);
     if (fine > 0.02 ? wire < 0.5 - 0.035 - px * 5.0 : h21(gl_FragCoord.xy + 0.5) > 0.22) discard;
-  } else if (k == 29) { c *= 0.86 + 0.14 * n1 + 0.14 * mid * sin(q.x * 6.2832 / 0.16); } // corrugated sheet
-  else if (k == 30) { c *= 1.0 - 0.45 * mid * (1.0 - band(fract(q.y / 0.12), 0.28, 1.2, px / 0.12)); } // louvers
+  } else if (k == 29) { c *= 0.86 + 0.14 * n1 + 0.14 * (1.0 - smoothstep(0.026, 0.068, px)) * sin(q.x * 6.2832 / 0.16); } // corrugated sheet; like the bricks gone before it makes rings
+  else if (k == 30) { c *= 1.0 - 0.45 * mid * mix(0.28, 1.0 - band(fract(q.y / 0.12), 0.28, 1.2, px / 0.12), 1.0 - smoothstep(0.02, 0.051, px)); } // louvers, an even tone from afar
   else if (k == 32) { // pool water
     vec2 w = p.xz;
     float a1 = sin(w.x * 2.1 + uTime * 1.3 + 2.0 * vnoise(w * 0.7)), a2 = sin(w.y * 2.9 - uTime * 1.7 + 2.0 * vnoise(w * 0.9 + 4.0));
