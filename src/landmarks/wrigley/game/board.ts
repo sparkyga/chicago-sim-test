@@ -115,7 +115,7 @@ function banner(k: 'W' | 'L'): THREE.Group {
     c.fillStyle = k === 'W' ? '#f7f5ee' : '#1f4590'; c.fillRect(0, 0, w, h);
     if (mirror) { c.translate(w, 0); c.scale(-1, 1); }
     write(c, k, w / 2, h * 0.53, h * 1.02, k === 'W' ? '#1f4590' : '#f7f5ee', w, 850);
-  }, g = new THREE.Group(), at = [{ x: MAST.x, y: MAST.y1 - 0.15, z: MAST.z, w: 3.7, h: 2.3, art: 'f' }];
+  }, g = new THREE.Group(), at = [{ x: MAST.x, y: MAST.y1 - 0.15, z: MAST.z, w: 3.7, h: 2.3, art: 'f', hang: -1.3 }];
   for (const [side, m] of k === 'W' ? [[THREE.DoubleSide, false]] as const : [[THREE.FrontSide, false], [THREE.BackSide, true]] as const) { const f = flagMesh(at, { f: art(m) }); (f.material as THREE.Material).side = side; g.add(f); }
   g.position.set(OX, 0, OZ);
   return g;

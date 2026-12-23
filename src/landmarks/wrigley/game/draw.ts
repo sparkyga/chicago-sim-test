@@ -76,8 +76,8 @@ export class Trail {
   }
 }
 
-/** Dots of the aim, then the ring that closes, the shadow of the ball, and the mark where it will come down. */
-export const DOTS = 9, RING = DOTS, SHADE = DOTS + 1, SPOT = DOTS + 2, SIGNS = DOTS + 3;
+/** Dots of the aim, then the ring that closes and the small one it closes on, the shadow of the ball, and the mark where it will come down. */
+export const DOTS = 9, RING = DOTS, MEETS = DOTS + 1, SHADE = DOTS + 2, SPOT = DOTS + 3, SIGNS = DOTS + 4;
 /** Flat signs over the picture, all in one draw call. */
 export class Signs {
   readonly mesh: THREE.Mesh;
@@ -94,14 +94,14 @@ export class Signs {
         void main() {
           int i = int(id + 0.5); vec4 p = uPlace[i]; v = uLook[i]; q = position.xy; k = id;
           vec4 e;
-          if (i > ${RING}) { e = viewMatrix * vec4(p.x + position.x * p.w, p.y, p.z - position.y * p.w, 1.0); e.xyz *= 0.995; } else { e = viewMatrix * vec4(p.xyz, 1.0); e.xy += position.xy * p.w; }
+          if (i > ${MEETS}) { e = viewMatrix * vec4(p.x + position.x * p.w, p.y, p.z - position.y * p.w, 1.0); e.xyz *= 0.995; } else { e = viewMatrix * vec4(p.xyz, 1.0); e.xy += position.xy * p.w; }
           gl_Position = v.w > 0.0 ? projectionMatrix * e : vec4(2.0, 2.0, 2.0, 1.0);
         }`,
       fragmentShader: `varying vec2 q; varying vec4 v; varying float k;
         void main() {
           float d = length(q), e = max(fwidth(d), 1e-4), a; vec3 c = v.rgb;
           if (k < ${RING}.0 - 0.5) a = clamp((0.8 - d) / e + 0.5, 0.0, 1.0);
-          else if (k < ${RING}.5) { float w = 0.045 + e; a = clamp((w - abs(d - 0.9)) / e + 0.5, 0.0, 1.0); float o = clamp((w + 0.05 - abs(d - 0.9)) / e + 0.5, 0.0, 1.0) * 0.45; c = mix(vec3(0.05, 0.08, 0.10), c, a); a = max(a, o); }
+          else if (k < ${MEETS}.5) { float w = 0.045 + e; a = clamp((w - abs(d - 0.9)) / e + 0.5, 0.0, 1.0); float o = clamp((w + 0.05 - abs(d - 0.9)) / e + 0.5, 0.0, 1.0) * 0.45; c = mix(vec3(0.05, 0.08, 0.10), c, a); a = max(a, o); }
           else if (k < ${SHADE}.5) { a = smoothstep(1.0, 0.2, d); c = vec3(0.02, 0.03, 0.03); }
           else a = clamp((0.05 + e - abs(d - 0.9)) / e + 0.5, 0.0, 1.0);
           a *= v.w;

@@ -32,6 +32,8 @@ for (const [name, x, z, y] of spots) {
   if (game.act || Math.abs(floor - y) > 0.3 || went < 0.8) bad.push(`${name}: stuck after getting up (${went.toFixed(1)} m)`);
 }
 t.ok(spots.length > 20 && !bad.length, `${spots.length} seats all over the park${bad.length ? `: ${bad.join('; ')}` : ''}`);
+// In third person one looks over the backs of the rows behind, at the player and the field.
+{ const low = []; store.data.camera.foot = 'third'; for (const [name, x, z, y] of [spots[1], spots[4], spots[7], spots[13], spots[16]]) { await s.put(x, z, 0, y + 0.3); s.run(0.4); s.tap('KeyE'); s.run(1.5); const c = s.stage.camera.position, d = Math.hypot(c.x - P.x, c.z - P.z); if (!game.act || d < 1 || d > 3 || c.y - P.eyeY < 0.8) low.push(`${name}: ${d.toFixed(1)} m behind, ${(c.y - P.eyeY).toFixed(1)} above`); s.tap('KeyE'); s.run(0.3); } store.data.camera.foot = 'first'; t.ok(!low.length, `sitting in third person one sees oneself and the field${low.length ? `, not at ${low.join('; ')}` : ''}`); }
 const seat = spots[1]; await s.put(seat[1], seat[2], 0, seat[3] + 0.3); s.run(0.4); s.tap('KeyE'); s.run(0.2);
 await s.go(-620, -3060); t.ok(!game.act, 'a teleport while sitting down leaves nothing behind');
 

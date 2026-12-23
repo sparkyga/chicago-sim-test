@@ -1,9 +1,10 @@
 // Batting practice: the flight of the ball against known numbers, the odds of a home run in the real park, and the round itself.
-import { boot, dice, suite } from './boot.mjs';
+import { boot, dice, suite, THREE } from './boot.mjs';
 import { FEET, MPH, STEP, carry, launch, step, tamed } from '../../src/landmarks/wrigley/game/flight';
 import { Park } from '../../src/landmarks/wrigley/game/park';
 import { SWING } from '../../src/landmarks/wrigley/game/stance';
-import { LOFT, contact, off, round } from '../../src/landmarks/wrigley/game/swing';
+import { LENGTH } from '../../src/landmarks/wrigley/game/draw';
+import { LOFT, RIGHT, contact, off, round, verdict } from '../../src/landmarks/wrigley/game/swing';
 import { AIM, HOME, YAW_OUT, fence, fieldY, fromHome } from '../../src/landmarks/wrigley/plan';
 
 const t = suite('batting'), D = Math.PI / 180, rnd = dice(20261), gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
@@ -41,6 +42,10 @@ t.ok(two > 0.8 && fresh.miss < 0.12, `somebody new hits one within two rounds ${
 const face = odds(0.032, 500, tamed(out(-15)), 0.04), back = odds(0.032, 500, tamed(out(15)), 0);
 t.ok(face.homers > 1 / 16 && back.homers < 0.4 && back.homers > face.homers, `at 15 mph: 1 in ${(1 / face.homers).toFixed(1)} against the wind, 1 in ${(1 / back.homers).toFixed(1)} with it`);
 
+// The word about a swing fits what becomes of it.
+{ let gone = 0; const n = 160, p = { kind: 'fastball', time: 0.66, y: 0.85, r: 0 }; for (let i = 0; i < n; i++) { const h = contact(RIGHT * (2 * rnd() - 1), { up: LOFT.start, side: 0 }, p, 0, rnd); if (follow(off(h, p), [0, 0]).homer) gone++; }
+  t.ok(gone > n * 0.8 && verdict(0.003) === 'Right on it' && verdict(-0.01) === 'A hair early' && verdict(0.06) === 'Too late', `"Right on it" is a home run ${share(gone, n)} of the time`); }
+
 // A round as a player has it. The bot presses when the ring closes, more or less.
 s.said.length = 0;
 t.ok(game.prompts.current?.label === 'Step up to the plate', 'at the plate one is asked to step up');
@@ -60,10 +65,37 @@ t.ok(B.peek().phase !== 'over' && B.peek().n === 0, 'Space starts another round'
 for (let i = 0; i < 10; i++) swing(0.4); // never swings at the right moment
 t.ok(store.data.xp === xp && B.peek().score.hits === 0, 'ten misses give nothing');
 s.tap('KeyE');
-const gone = () => !game.act && !game.avatar.root.children.find((o) => o.name === 'bat') && s.stage.scene.children.find((o) => o.name === 'batting').visible === false && s.stage.zoom === 0;
+const a0 = new THREE.Vector3(), gone = () => !game.act && !game.avatar.root.children.find((o) => o.name === 'bat') && s.stage.scene.children.find((o) => o.name === 'batting').visible === false && s.stage.zoom === 0;
 t.ok(gone() && Math.hypot(P.x - HOME.x, P.z - HOME.z) < 1.5, 'E puts everything away');
 s.run(0.5); const x0 = P.x; s.hold('KeyW', 1);
 t.ok(Math.hypot(P.x - x0) > 1, 'and one walks on');
+
+// Bat and ball touch, early or late, high or low. The camera follows without a jolt and does not lose the ball.
+{
+  await s.put(...fromHome(-1.4, 1.3), YAW_OUT); s.run(0.4); s.tap('KeyE');
+  const cam = s.stage.camera, a = new THREE.Vector3(), b = new THREE.Vector3(), q = new THREE.Vector3(), was = new THREE.Quaternion(), far = [], turn = []; let lost = 0, all = 0;
+  for (const [kind, time, y, late] of [['fastball', 0.66, 0.85, 0], ['fastball', 0.66, 1.1, -0.07], ['fastball', 0.66, 0.6, 0.07], ['curveball', 0.97, 0.7, 0.09], ['changeup', 0.85, 0.9, -0.1], ['fastball', 0.66, 0.85, 0.004]]) {
+    while (B.peek().phase !== 'pitch') s.frame();
+    const n = B.peek().n; Object.assign(B.peek().pitch, { kind, time, y, r: 0 });
+    while (B.peek().t < time - SWING + 0.02 + late - 1 / 200) s.frame(1 / 240);
+    s.input.set('Space', true); s.frame(1 / 240); s.input.set('Space', false);
+    while (B.peek().phase === 'pitch') s.frame(1 / 240);
+    const bat = game.avatar.root.children.find((o) => o.name === 'bat'), ball = B.peek().ball; game.avatar.root.updateMatrixWorld(true);
+    a.set(0, 0, 0).applyMatrix4(bat.matrixWorld); b.set(0, LENGTH, 0).applyMatrix4(bat.matrixWorld).sub(a); q.set(ball.x, ball.y, ball.z).sub(a);
+    far.push(q.distanceTo(b.clone().multiplyScalar(Math.min(1, Math.max(0, q.dot(b) / b.lengthSq())))));
+    let w0 = 0; was.copy(cam.quaternion);
+    while (B.peek().n === n) { s.frame(); if (B.peek().n !== n) break; const w = (was.angleTo(cam.quaternion) / D) * 60; turn.push([w, Math.abs(w - w0) * 60]); w0 = w; was.copy(cam.quaternion); const k = B.peek().ball; if (k) { all++; cam.updateMatrixWorld(); a.set(k.x, k.y, k.z).sub(cam.position).normalize(); cam.getWorldDirection(b); if (a.angleTo(b) > 26 * D) lost++; } }
+  }
+  s.tap('KeyE');
+  const most = (i) => Math.max(...turn.map((v) => v[i]));
+  t.ok(Math.max(...far) < 0.13, `the bat meets the ball, at most ${(100 * Math.max(...far)).toFixed(0)} cm off`);
+  t.ok(most(0) < 170 && most(1) < 1400 && lost < all * 0.03, `the camera turns at most ${most(0).toFixed(0)}° a second, its hardest start is ${most(1).toFixed(0)}°/s², and it has the ball ${share(all - lost, all)} of the time`);
+}
+
+// Leaving at any moment puts everything away.
+{ const at = { ready: () => s.run(0.3), windup: () => { while (B.peek().phase !== 'windup') s.frame(); s.run(0.4); }, pitch: () => { while (B.peek().phase !== 'pitch') s.frame(); s.run(0.3); }, swing: () => { while (B.peek().phase !== 'pitch') s.frame(); while (B.peek().t < B.peek().pitch.time - SWING) s.frame(); s.tap('Space'); }, flight: () => { at.swing(); s.run(1.4); }, view: () => { s.tap('KeyV'); s.run(0.4); } }, left = [];
+  for (const m of Object.keys(at)) for (const way of ['E', 'map']) { await s.put(...fromHome(-1.4, 1.3), YAW_OUT); s.run(0.4); s.tap('KeyE'); at[m](); if (way === 'E') s.tap('KeyE'); else await s.go(-470, -3120); s.run(0.3); if (!gone() || G.scores.score || !game.avatar.part('head').visible || s.stage.camera.position.distanceTo(a0.set(P.x, P.y + 1.6, P.z)) > 4.2) left.push(`${m} by ${way}`); }
+  t.ok(!left.length, `one can leave at any moment, with E or by the map${left.length ? `, but not ${left.join(', ')}` : ''}`); }
 
 // In the middle of things: a menu, a vehicle, a teleport.
 await s.put(...fromHome(-1.4, 1.3), YAW_OUT); s.run(0.3); s.tap('KeyE');
