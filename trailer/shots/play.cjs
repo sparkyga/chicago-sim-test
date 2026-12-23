@@ -60,7 +60,7 @@ module.exports = [
     line: [[2041.44, 1190.54], [2047.67, 1260.45], [2052.76, 1299.91], [2069.44, 1392.22], [2100.81, 1541.99]],
     ride() { R.keys('ShiftLeft'); this.thumb(0.6, this.steer(this.line, 9)); this.aim(-2.83, -0.045); },
     async setup() { await R.go(2054, 1307, -2.96); await this.luck(11); sim.garage.summon('bike'); await this.run(2.6, () => this.ride()); this.tidy(); },
-    frame() { this.ride(); } },
+    frame(t) { this.ride(); if (t >= 3 && !this.rang) { this.rang = true; R.tap('KeyH'); } } }, // the bell
 
   // Up from the corner of Wells Street and North Avenue.
   { ...hands, id: 'jetpack', seconds: 3, hud: true, date: '2026-06-20T08:20:00-05:00', save: { xp: 1262, camera: third }, weather: { temp: 73, feels: 73, wind: 8 },
