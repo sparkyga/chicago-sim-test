@@ -92,7 +92,7 @@ export function worth(c: Catch, first: boolean) {
   const q = c.kind;
   if (!q) return 1;
   if (q === GOLDEN) return first ? q.xp : 250;
-  return Math.max(1, Math.round(q.xp * clamp((c.len / q.len[1]) ** 1.3, 0.75, 1.7))) * (first ? 3 : 1);
+  return Math.max(1, Math.round(q.xp * clamp((c.len / q.len[1]) ** 1.2, 0.8, 1.4))) * (first ? 3 : 1);
 }
 
 export const count = (past: Past) => ALL.filter((q) => past.kinds[q.id]).length;

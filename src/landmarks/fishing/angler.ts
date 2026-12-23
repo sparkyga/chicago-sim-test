@@ -92,6 +92,8 @@ export const T_ = { fish: 0.2, rise: 0.24, fall: 0.15, base: 0.24, gain: 1.05, f
 /** Seconds for the power to rise and fall once. */
 export const SWING = 2.9;
 export const SHOW = 4, TOSS = 0.7;
+/** Casts until the line is as strict as it gets. */
+export const GREEN = 30;
 const NEAREST = 3.5;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
@@ -230,6 +232,7 @@ export class Angler {
     }
 
     // Reeling in slowly, to bring the bobber somewhere better or to cast again.
+    const reeled = this.reeling;
     this.reeling = this.held > 0.45;
     if (this.reeling) {
       this.shift(dt);
@@ -239,7 +242,7 @@ export class Angler {
       if (this.dist <= this.near + 0.7) { this.reeling = false; this.plan = null; this.cues.push('home'); this.go('ready'); }
       return;
     }
-    if (this.held === 0 && this.sign < 1) this.sign = Math.max(this.sign, this.o.sign(this.dist, this.side));
+    if (reeled) { const s = this.o.sign(this.dist, this.side); if (s > this.sign + 0.25) this.shift(-0.36 * (s - this.sign) * (p.at - this.t)); this.sign = s; }
 
     const n = p.nibbles[0];
     if (n !== undefined && this.t >= n) { p.nibbles.shift(); this.nib = 0.55; this.cues.push('nibble'); }
@@ -295,7 +298,9 @@ export class Angler {
 
     this.reeling = h.hold;
     const gain = h.hold ? r.reel * Math.max(0, 1.1 - T) * (v.name === 'sulk' ? 0.12 : 1) : 0, loss = P * v.out * (h.hold ? 0.4 : 1) * 3;
-    this.dist = Math.min(this.dist + (loss - gain) * dt, 46);
+    const to = Math.min(this.dist + (loss - gain) * dt, 46);
+    // Not over the far bank and not through a dock: there it slides along until the way is open. Straight ahead it always comes in.
+    if (this.o.free(to, f.side) || (to < this.dist && Math.abs(f.side) < 0.02)) this.dist = to; else f.side -= Math.sign(f.side) * Math.min(Math.abs(f.side), 0.35 * dt);
     f.energy = Math.max(0, f.energy - (dt * (0.22 + 0.7 * Math.min(1.2, T)) * (1 + 1.15 * Math.max(0, against))) / f.stamina);
     // Pulling it off balance to one side gets a sulking fish going again.
     if (v.name === 'sulk' && Math.abs(h.lean) > 0.4) f.left -= dt * 1.6;
@@ -303,12 +308,13 @@ export class Angler {
     // Sideways: it turns by itself, sooner when it is held back, and at the edge of the water.
     if ((f.turn -= dt * (1 + 0.9 * Math.max(0, against))) <= 0) this.about(f);
     const step = f.dir * v.swim * 0.17 * (0.4 + 0.6 * tired) * Math.min(1.6, 9 / Math.max(4, this.dist)) * dt, s = f.side + step;
-    if (Math.abs(s) > 0.62 && Math.sign(s) === f.dir) this.about(f); else if (this.o.free(this.dist, s)) f.side = s; else if (this.o.free(this.dist, f.side)) this.about(f); else { this.dist -= 1.2 * dt; f.side *= 1 - dt; }
+    if ((Math.abs(s) > 0.62 && Math.sign(s) === f.dir) || !this.o.free(this.dist, s)) this.about(f); else f.side = s;
     this.side = f.side;
 
-    // Too much for too long snaps the line, slack for too long frees the fish.
-    if (over > 0) this.limit = Math.max(0.6, this.limit - (T_.fray + T_.fray2 * over) * dt);
-    this.strain = clamp(this.strain + (over > 0 ? (T_.snap + T_.snap2 * over) * (gold ? 0.8 : 1) : -0.75) * dt, 0, 1);
+    // Too much for too long snaps the line, slack for too long frees the fish. Beginners get a line that forgives more.
+    const mercy = 0.3 + 0.7 * Math.min(1, this.o.past.casts / GREEN);
+    if (over > 0) this.limit = Math.max(0.6, this.limit - (T_.fray + T_.fray2 * over) * mercy * dt);
+    this.strain = clamp(this.strain + (over > 0 ? (T_.snap + T_.snap2 * over) * (gold ? 0.8 : 1) * mercy : -0.75) * dt, 0, 1);
     this.slack = clamp(this.slack + (T < 0.13 && f.age > 0.8 ? 1 / (2.5 * f.hook * (gold ? 1.2 : 1)) : -1.2) * dt, 0, 1);
     if (this.strain >= 1 && q) { this.lose('snap'); return; }
     if ((this.slack >= 1 || f.age > f.slips) && q) { this.lose('free'); return; }

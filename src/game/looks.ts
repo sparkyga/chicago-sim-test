@@ -2,7 +2,7 @@ import type { Look } from '../core/save';
 
 /** What an item needs before it can be worn. */
 export interface Need { xp?: number; quest?: string; hunt?: boolean; /** A milestone in landmarks/fishing/log.ts. */ fish?: string; text: string }
-export interface Item { id: string; name: string; color: number; need?: Need; art?: 'flag' | 'ketchup' | 'dibs' | '606' | 'goat' | 'stripe' | 'goby'; sleeves?: 'long' }
+export interface Item { id: string; name: string; color: number; need?: Need; art?: 'flag' | 'ketchup' | 'dibs' | '606' | 'goat' | 'stripe' | 'goby' | 'golden'; sleeves?: 'long' }
 
 export const SKIN: Item[] = [
   { id: 'porcelain', name: 'Skin tone 1', color: 0xf3cfb3 }, { id: 'light', name: 'Skin tone 2', color: 0xe3ad88 }, { id: 'tan', name: 'Skin tone 3', color: 0xc78a5f },
@@ -26,7 +26,7 @@ export const TOPS: Item[] = [
   { id: 'perch', name: 'Perch shirt', color: 0xe0aa2e, need: { fish: 'perch5', text: 'Land 5 yellow perch' } },
   { id: 'goby', name: 'Goby tee', color: 0xe9e4d6, art: 'goby', need: { fish: 'goby10', text: 'Land 10 round gobies' } },
   { id: 'vest', name: 'Fishing vest', color: 0x7d3b34, sleeves: 'long', need: { fish: 'kinds10', text: 'Catch 10 different kinds' } },
-  { id: 'gold', name: 'Golden shirt', color: 0xe3ad24, sleeves: 'long', need: { fish: 'golden', text: 'Land one particular fish' } },
+  { id: 'gold', name: 'Golden shirt', color: 0xe3ad24, art: 'golden', sleeves: 'long', need: { fish: 'golden', text: 'Land one particular fish' } },
 ];
 export const BOTTOMS: Item[] = [
   { id: 'jeans', name: 'Jeans', color: 0x3d5a80 }, { id: 'black', name: 'Black pants', color: 0x2b2d31 }, { id: 'khaki', name: 'Khakis', color: 0xb99d6f },

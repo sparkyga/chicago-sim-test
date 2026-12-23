@@ -103,11 +103,11 @@ const BOTS = {
     let a = 0, w = 0, big = 0, n = 0;
     per[who] = {};
     for (const q of K.ALL) {
-      const r = play(who, { rnd: dice(q.id.length * 991 + 17), casts: runs, on: { kind: q } }), v = r.landed.length / Math.max(1, r.bites);
+      const r = play(who, { rnd: dice(q.id.length * 991 + 17), casts: runs, on: { kind: q }, past: { casts: A.GREEN, kinds: {} } }), v = r.landed.length / Math.max(1, r.bites);
       per[who][q.id] = { land: r.landed.length / r.casts, time: r.time / r.casts, fight: mean(r.fights), v };
       if (q === K.GOLDEN) continue;
       if (q.lb < 7) { a += v * share[q.id]; w += share[q.id]; } else { big += v; n++; }
-      if (['carp', 'catfish', 'laker', 'brown', 'steelhead'].includes(q.id)) { const g = play(who, { rnd: dice(q.id.length * 77 + 3), casts: runs, on: { kind: q, len: q.len[1] * (10 / q.lb) ** (1 / 3.1), lb: 10 } }); big += g.landed.length / Math.max(1, g.bites); n++; }
+      if (['carp', 'catfish', 'laker', 'brown', 'steelhead'].includes(q.id)) { const g = play(who, { rnd: dice(q.id.length * 77 + 3), casts: runs, on: { kind: q, len: q.len[1] * (10 / q.lb) ** (1 / 3.1), lb: 10 }, past: { casts: A.GREEN, kinds: {} } }); big += g.landed.length / Math.max(1, g.bites); n++; }
     }
     result[who] = [a / w, big / n, per[who].golden.v];
   }
@@ -140,6 +140,21 @@ const BOTS = {
   x = still(); x.out(); x.with_('goby', 12); const at = x.a.plan.at; x.go(0.1, true); x.go(3); const helped = x.a.plan.at; for (let i = 0; i < 6; i++) { x.go(0.1, true); x.go(0.2); } t.ok(helped < at && x.a.plan.at > helped && x.cues.includes('wary'), `one twitch brings the bite ${(at - helped).toFixed(1)} s closer, six in a row scare the fish`);
   x = still(); x.out(); x.with_('goby', 20); const d0 = x.a.dist; x.go(1.2, true); const d1 = x.a.dist; x.go(9, true, 0, () => x.a.phase === 'ready'); t.ok(d1 < d0 - 1 && x.a.phase === 'ready' && x.cues.includes('home'), 'holding the button reels in for another cast');
   x = still(); x.out(); x.with_('chinook', 1); x.go(1.3); x.go(30, true, 0, () => x.a.phase !== 'fight'); t.ok(x.cues.includes('snap') || x.cues.includes('free'), 'a salmon breaks away from someone who only pulls');
+  { // somebody who has never done this hangs on to a heavy carp with the cane pole
+    const snap = (casts) => mean(Array.from({ length: 40 }, (_, i) => { const past = { casts, kinds: {} }, a = new A.Angler({ env: () => DAY, rod: () => K.rod('cane'), past, rnd: dice(i + 1), reach: () => [2, 60], sign: () => 0, free: () => true }), go = (c, h) => { let s = 0; while (c() && s < 60) { a.step(DT, { hold: h(), lean: 0 }); s += DT; } return s; }; go(() => a.t < 1.2 || a.phase === 'ready', () => true); go(() => a.phase !== 'wait', () => false); const k = K.kind('carp'); a.plan = { what: { kind: k, junk: null, len: 26, lb: 9 }, at: a.t + 0.2, nibbles: [], window: 1, again: false }; go(() => a.phase === 'wait', () => a.biting); a.cues.length = 0; return go(() => a.phase === 'fight', () => true); })), a = snap(0), b = snap(A.GREEN);
+    t.ok(a > 2.3 && a > b * 1.4, `someone who only pulls has ${a.toFixed(1)} s to notice on the first cast, ${b.toFixed(1)} s later on`);
+  }
+  { // a canal 14 m wide with a dock across part of it: a running fish stays in the water
+    let out = 0, n = 0, got = 0;
+    for (let i = 0; i < 40; i++) { const q = dice(i + 50), wet = (d, s) => d < 14 && !(d > 7 && d < 9 && s > 0.2), a = new A.Angler({ env: () => DAY, rod: () => K.rod('spin'), past: { casts: 0, kinds: {} }, rnd: q, reach: () => [2, 14], sign: () => 0, free: wet }); const go = (c, h, l = 0) => { for (let j = 0; j < 60 * 90 && c(); j++) a.step(DT, { hold: h(), lean: l }); }; go(() => a.t < 1.2 || a.phase === 'ready', () => true); go(() => a.phase !== 'wait', () => false); const k = K.kind('carp'); a.plan = { what: { kind: k, junk: null, len: k.len[1], lb: k.lb }, at: a.t + 0.2, nibbles: [], window: 1, again: false }; go(() => a.phase === 'wait', () => a.biting); let s = 0; while (a.phase === 'fight' && s++ < 60 * 90) { n++; if (!wet(a.dist, a.side)) out++; a.step(DT, { hold: a.tension < 0.8, lean: -a.fish.dir }); } if (a.phase === 'land') got++; }
+    t.ok(out === 0 && got > 25, `in a narrow canal with a dock no fish leaves the water in ${n} steps, ${got} of 40 are landed`);
+  }
+  { // a boat has drifted up to a dock with a fish on: it still comes in
+    let wall = false; const a = new A.Angler({ env: () => DAY, rod: () => K.rod('spin'), past: { casts: 0, kinds: {} }, rnd: dice(8), reach: () => [2, 60], sign: () => 0, free: (d) => !(wall && d > 4 && d < 6) }), go = (c, h) => { for (let j = 0; j < 60 * 90 && c(); j++) a.step(DT, { hold: h(), lean: 0 }); }; go(() => a.t < 1.2 || a.phase === 'ready', () => true); go(() => a.phase !== 'wait', () => false); const k = K.kind('perch'); a.plan = { what: { kind: k, junk: null, len: k.len[1], lb: k.lb }, at: a.t + 0.2, nibbles: [], window: 1, again: false }; go(() => a.phase === 'wait', () => a.biting); wall = true; go(() => a.phase === 'fight', () => a.tension < 0.8); t.ok(a.phase === 'land', 'a dock that drifts in between does not hold a fish forever');
+  }
+  { // bringing the bobber beside a sign after the cast pays
+    const past = { casts: 0, kinds: {} }, a = new A.Angler({ env: () => DAY, rod: () => K.rod('spin'), past, rnd: dice(4), reach: () => [2, 60], sign: (d) => (d < 9 ? 1 : 0), free: () => true }), go = (s, h) => { for (let j = 0; j < s / DT; j++) a.step(DT, { hold: h, lean: 0 }); }; go(1.4, true); go(2.2, false); a.plan.at = a.t + 14; a.plan.nibbles = []; const w = a.plan.at - a.t; while (a.dist > 8.5) a.step(DT, { hold: true, lean: 0 }); go(0.1, false); t.ok(a.phase === 'wait' && a.plan.at - a.t < w * 0.75, 'reeling the bobber beside a sign brings the bite closer');
+  }
   x = still({ seed: 9 }); x.out(); x.with_('carp', 1); x.go(1.3); x.go(0.3, true); const f = x.a.fish; let n = 0; while (x.a.phase === 'fight' && n++ < 60 * 40) { f.move = { name: 'rest', t: 9, e: 0.1, out: 0, swim: 0 }; f.left = 9; x.go(DT); } t.ok(x.cues.includes('free') && n * DT > 2 && n * DT < 6, `a slack line frees the fish after ${(n * DT).toFixed(1)} s`);
   x = still(); x.out(); x.with_('bluegill', 1); x.go(1.3); x.go(0.2, true); x.a.stop(); t.ok(x.a.phase === 'ready' && !x.a.fish && !x.a.plan && x.a.tension === 0, 'stopping in the middle leaves nothing behind');
   x = still(); let same = true; const y = still(); x.go(1, true); y.a.step(0.25, { hold: true, lean: 0 }); y.a.step(0.25, { hold: true, lean: 0 }); y.a.step(0.25, { hold: true, lean: 0 }); y.a.step(0.25, { hold: true, lean: 0 }); same = Math.abs(x.a.power - y.a.power) < 0.03; t.ok(same, 'slow frames give the same cast as fast ones');

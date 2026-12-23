@@ -15,8 +15,8 @@ const STIFF = 0.14;
 
 export interface RodModel {
   mesh: THREE.Mesh;
-  /** From the right hand to the tip. */
-  length: number;
+  /** From the right hand to the tip, and back to the butt. */
+  length: number; butt: number;
   /** Axle of the reel and the reach of its handle, in the rod's frame: +x to the tip, +y up, +z right. */
   axle: V3; crank: number;
   /** Shift of the tip (x, y, z). */
@@ -92,7 +92,7 @@ export function makeRod(id: string): RodModel {
   const mesh = new THREE.Mesh(geometry(S.done()), mat);
   mesh.receiveShadow = true;
   mesh.frustumCulled = false;
-  return { mesh, length: q.len, axle, crank, bend, turn };
+  return { mesh, length: q.len, butt: q.butt, axle, crank, bend, turn };
 }
 
 /** Bend a rod toward a point, `pull` 0..1, and give the tip in the rod's own frame. `to` is a unit vector in that frame. */

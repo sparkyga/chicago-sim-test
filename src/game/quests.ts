@@ -19,9 +19,9 @@ export const QUESTS: Quest[] = [
   { id: 'buoys', name: 'Harbor slalom', what: 'Take a boat through the buoys off Belmont Harbor.', xp: 250, x: 1330, z: -2440 },
   { id: 'rings', name: 'Ring run', what: 'Fly the jetpack through the rings over South Pond.', xp: 250, x: 1520, z: 130 },
   { id: 'sprint', name: 'Lakefront sprint', what: 'Bike from Oak Street Beach to North Avenue Beach in under two minutes.', xp: 250, x: 2196, z: 1880 },
-  { id: 'fish1', name: 'First catch', what: 'Stand still at the edge of the lake, a harbor, a pond or the river, and fish.', xp: 50, x: 1262, z: -1035 },
-  { id: 'fish5', name: 'Five of a different kind', what: 'Catch five different kinds of fish. They bite in different water, seasons and hours.', xp: 200 },
   { id: 'talk', name: 'Small talk', what: 'Talk to ten locals. They have a small speech mark over their heads.', xp: 200 },
+  { id: 'fish1', name: 'First catch', what: 'Stand still at the edge of the lake, a harbor, a pond or the river, and fish.', xp: 50, x: 1281, z: -1055 },
+  { id: 'fish5', name: 'Five of a different kind', what: 'Catch five different kinds of fish. They bite in different water, seasons and hours.', xp: 200 },
   { id: 'hoods', name: 'Every neighborhood', what: 'Set foot in all of them.', xp: 500 },
   { id: 'places', name: 'Seen it all', what: 'Visit every place on the map.', xp: 1000 },
 ];

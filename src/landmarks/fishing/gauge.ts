@@ -49,6 +49,8 @@ export class Gauge {
 
   /** Up to three words that go away by themselves. */
   say(t: string, seconds = 1.6) { this.wordT = seconds; text(this.word, t); this.word.classList.add('loud'); }
+  /** Take back what was said. */
+  hush() { if (this.wordT > 0) { this.wordT = 0; text(this.word, this.hint); this.word.classList.remove('loud'); } }
   /** A quiet line of help that stays while it is given. */
   help(t: string) { this.hint = t; if (this.wordT <= 0) text(this.word, t); }
 

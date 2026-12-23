@@ -7,8 +7,8 @@ import { table } from './odds';
 import { waterAt } from './water';
 import { outside } from '../fishing';
 
-/** The old angler by Diversey Harbor, on an upturned bucket, with a rod that has seen better days. */
-const AT = { x: 1262, z: -1035, yaw: -1.2 };
+/** The old angler on the wall of Diversey Harbor, on an upturned bucket, with a rod that has seen better days. */
+const AT = { x: 1281.2, z: -1055.5, yaw: -1.19 };
 
 /** What bites now, in his words. */
 function lately(g: Game) {

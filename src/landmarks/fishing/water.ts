@@ -18,13 +18,13 @@ const HARBORS = [
   ring(643, -3097, 650, -3116, 667, -3121, 718, -3095, 767, -3046, 826, -2960, 858, -2934, 923, -2932, 1055, -2872, 1104, -2781, 1091, -2765, 1154, -2586, 1171, -2561, 1203, -2555, 1253, -2586, 1276, -2588, 1310, -2574, 1330, -2550, 1345, -2491, 1360, -2472, 1298, -2420, 1298, -2393, 1277, -2376, 1271, -2294, 1261, -2295, 1245, -2238, 1212, -2203, 1154, -2185, 1081, -2187, 1033, -2243, 953, -2374, 946, -2489, 922, -2554, 879, -2606, 857, -2614, 781, -2766, 783, -2801, 804, -2810, 798, -2828, 818, -2877, 674, -3039),
 ];
 
-/** How far from the edge one may stand, and how high above the water. */
-const BACK = 7, HIGH = 8.2;
+/** How far from the edge one may stand, how high above the water, and how much water it takes. */
+const BACK = 7, HIGH = 8.2, ENOUGH = 2.5;
 
-/** Open water at a point, with nothing built over it. */
-export function wet(W: World, x: number, z: number) {
+/** Open water at a point, with nothing built over it. Seen from a bridge, the bridge itself counts: give the height of the feet. */
+export function wet(W: World, x: number, z: number, y = -99) {
   const s = W.surface(x, z);
-  return s.water && W.floor(x, z, s.y + 2.6).kind === 'water';
+  return s.water && W.floor(x, z, Math.max(s.y + 2.6, y + 0.5)).kind === 'water';
 }
 
 /** Which water this is, or null where nobody fishes. */
@@ -43,11 +43,12 @@ export function reach(W: World, x: number, y: number, z: number, yaw: number, ma
   let near = -1, far = 0;
   for (let d = 0.5; d <= max + 0.8; d += step) {
     const px = x + sx * d, pz = z + sz * d;
-    if (wet(W, px, pz)) { if (near < 0) { if (y - W.surface(px, pz).y > HIGH) return null; near = d; } far = d; continue; }
-    if (near >= 0) { if (far - near > 1) break; near = -1; } // a puddle: go on
-    if (d > back || W.collision.blocked(px, pz, y + 1.4, y + 2.1)) return null;
+    if (wet(W, px, pz, y)) { if (near < 0) { if (y - W.surface(px, pz).y > HIGH) return null; near = d; } far = d; continue; }
+    if (near >= 0) { if (far - near >= ENOUGH) break; near = -1; } // too little to fish in, maybe there is more behind the dock
+    // Not from behind a wall, a parked car or a deck that hides the water.
+    if (d > back || W.collision.blocked(px, pz, y + 1.4, y + 2.1) || W.floor(px, pz, y + 2.2).y > y + 0.75) return null;
   }
-  return near >= 0 && far - near >= 2.5 ? [near, far] : null;
+  return near >= 0 && far - near >= ENOUGH ? [near, far] : null;
 }
 
 /** Posts, walls and rocks in the water draw fish: 1 beside one, 0 in the open. */
