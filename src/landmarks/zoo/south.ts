@@ -63,6 +63,8 @@ export function water(z: Zone) {
   // Half in the shallows, half on the grass.
   const shore = z.yard('flamingo', { ring: [[1357.4, -55.4], [1360.6, -54.8], [1365.2, -53.8], [1370.6, -55.6], [1374.6, -46], [1370.4, -40.4], [1367.4, -36.6], [1365, -31.6], [1361.4, -31.4], [1359.6, -36.6], [1360.6, -42], [1360, -48], [1357, -51.6]], ground: (x, y) => { const s = W.surface(x, y); return s.water ? s.y - 0.15 : s.y; } });
   for (const l of PENS.flamingo.fence as P2[][]) k.fence(l, { style: 'low' });
+  // The flat roof beside the lagoon can be reached from the hill behind it.
+  k.hold([[1361.9, -10.9], [1362.2, -14.9], [1361.9, -17.1], [1362.1, -19.3], [1363.4, -21.2], [1365, -22.6], [1365.1, -23.2], [1366.2, -29.6]], 6.6, 9.4);
   k.patch(1366, -46, 4.4, 6, 0xc7ab7c);
   shore.avoid.push(k.rock(1371.4, -50.4, 0.9, 0.7, 0.5), k.rock(1366.4, -38.2, 1, 0.8, 0.6));
   for (const [x, w] of [[1371.6, -44.4], [1368.4, -54], [1366.4, -34.4]]) { k.bush(x, w, 0.55, 0.9, 0x8fae62); shore.avoid.push({ x, z: w, r: 0.55 }); }

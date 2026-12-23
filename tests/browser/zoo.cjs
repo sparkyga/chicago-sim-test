@@ -62,11 +62,23 @@ const t = suite('zoo');
   });
   t.ok(!r.got.length, `fences and glass hold${r.got.length ? ': got into ' + r.got.join(', ') : ''}`);
   t.ok(!r.stuck.length, `nobody gets stuck at them${r.stuck.length ? ': ' + r.stuck.join(', ') : ''}`);
+  // Leaps at full speed from banks and roofs that are higher than the ground at the fence.
+  r = await p.evaluate(async () => {
+    const got = [];
+    for (const [id, x, z, yaw] of [['macaque', 1296.6, -227.6, 1.96], ['polar', 1357.7, -456.4, -2.75], ['gorilla', 1428.5, -36.3, -1.96], ['gorilla', 1438.9, -47.5, -2.75], ['flamingo', 1365.3, -13.5, 2.36]]) {
+      await go(x, z, yaw, 0.3);
+      for (const run of [0.25, 0.45]) { Object.assign(sim.player, { x, z, y: sim.world.floor(x, z, 9).y, vx: 0, vy: 0, vz: 0, yaw }); sim.advance(0.1); hold(['KeyW', 'ShiftLeft'], run); hold(['KeyW', 'ShiftLeft', 'Space'], 1.3); if (within(id)) got.push(`${id} from ${x}, ${z}`); }
+    }
+    return got;
+  });
+  t.ok(!r.length, `nor does a running leap from higher ground get anyone in${r.length ? ': ' + r.join('; ') : ''}`);
 
   // Dropped in from above: the keeper opens the door.
   r = await p.evaluate(async () => {
     await go(1324.6, -425, 1.57);
-    Object.assign(sim.player, { x: 1309, z: -420, y: 12 }); sim.advance(1.5); // no further than that, or it counts as a teleport
+    // Away from the rhino, or the prompt is about him. No further than this, or it counts as a teleport.
+    const him = sim.game.sites.live.get('zoo-africa').zone.animals.find((q) => q.kind === 'rhino').a, spot = [[1309, -420], [1312, -428], [1311, -413]].sort((a, b) => Math.hypot(b[0] - him.x, b[1] - him.z) - Math.hypot(a[0] - him.x, a[1] - him.z))[0];
+    Object.assign(sim.player, { x: spot[0], z: spot[1], y: 12 }); sim.advance(1.5);
     const l = offer(), was = within('rhino');
     let m = l; for (let i = 0; i < 30 && !/keeper/.test(m); i++) { sim.advance(0.2); m = offer(); }
     tap('KeyE'); sim.advance(0.4);

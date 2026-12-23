@@ -18,9 +18,11 @@ export class NearShadow {
 
   constructor(readonly mesh: THREE.Mesh, readonly reach: number, private size = 12) {
     const g = mesh.geometry, p = g.getAttribute('position').array, I = g.index!.array, n = (this.n = I.length), sets = new Map<number, number[]>();
+    let last = -1, list: number[] = []; // neighbours in the list are mostly neighbours in the world
     for (let t = 0; t < n; t += 3) {
-      const [a, b, c] = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3], i = Math.floor((p[a] + p[b] + p[c]) / 3 / size), j = Math.floor((p[a + 2] + p[b + 2] + p[c + 2]) / 3 / size), k = (i + 4096) * 8192 + j + 4096, s = sets.get(k);
-      if (s) s.push(t); else sets.set(k, [t]);
+      const [a, b, c] = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3], i = Math.floor((p[a] + p[b] + p[c]) / 3 / size), j = Math.floor((p[a + 2] + p[b + 2] + p[c + 2]) / 3 / size), k = (i + 4096) * 8192 + j + 4096;
+      if (k !== last) { last = k; const s = sets.get(k); if (s) list = s; else sets.set(k, (list = [])); }
+      list.push(t);
     }
     const J = I instanceof Uint16Array ? new Uint16Array(n * 2) : new Uint32Array(n * 2);
     let o = 0;

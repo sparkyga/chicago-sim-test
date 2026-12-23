@@ -103,6 +103,7 @@ function canopy(k: Kit) {
     if (i % 2 === 0) S.beam([a[0], a[1] + 0.03, a[2]], [A[0], A[1] + 0.03, A[2]], 0.12, 0x456f67);
     const r = i % 2 ? 0.93 : 0.92, p = [a[0] * r, 0, a[2] * r], y = a[1] + (TOP - a[1]) * (1 - (r - r0 / (i % 2 ? 11.5 : 14.7)) / (1 - r0 / (i % 2 ? 11.5 : 14.7)));
     S.beam([a[0] * 0.985, a[1] - 0.28, a[2] * 0.985], [A[0], A[1] - 0.28, A[2]], 0.17, WOOD, M.BOARDS + OPEN);
+    S.beam([A[0], A[1] - 0.3, A[2]], [D[0], D[1] - 0.3, D[2]], 0.26, WOOD, M.BOARDS + OPEN); // the ring they all lean against
     S.cyl(p[0], p[2], DECK, y - 0.3, 0.13, 0.11, 10, RED); S.cyl(p[0], p[2], DECK, DECK + 0.34, 0.24, 0.2, 10, 0xc9bfa9, M.STONE); S.cyl(p[0], p[2], y - 0.72, y - 0.44, 0.13, 0.24, 10, GOLD, M.GLOSS, false);
     B.post(p[0], p[2], 0.17, DECK - 0.2, y - 0.2);
     // Lantern.

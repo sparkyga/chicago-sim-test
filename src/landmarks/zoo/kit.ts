@@ -1,7 +1,7 @@
 import earcut from 'earcut';
 import * as THREE from 'three';
 import { M, PANE } from '../../game/art';
-import { glassMaterial } from '../../render/materials';
+import { lambert } from '../../render/materials';
 import { Builder } from '../../game/builder';
 import type { Game } from '../../game/game';
 import { geometry } from '../../render/models';
@@ -11,8 +11,15 @@ import { ART, ART_LIT, Prints, shapeOf, zooMesh } from './art';
 import { NearShadow } from './cast';
 import type { P2 } from './life';
 
-/** Water seen from the side, through a window. */
-const DEEP = glassMaterial(0x1d7f96, 0.4);
+/** Water seen from the side: a plain veil, evenly lit, without the reflections of glass. */
+export const veil = (tint: number, opacity: number) => lambert({ name: 'zoo-veil', color: '', glow: '' }, { color: tint, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
+export function veils(s: Shape, m: THREE.Material) {
+  const g = geometry(s.done()), n = g.getAttribute('normal'), o = new THREE.Mesh(g, m);
+  for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0);
+  o.renderOrder = 3;
+  return o;
+}
+const DEEP = veil(0x1d7f96, 0.4);
 export const STEEL = 0x39423f, TIMBER = 0x7d5c3f, STONE = 0xa9a294, ROCK = 0x968c7e, WALK = 0xd2c6ae;
 const hash = (n: number) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
@@ -34,6 +41,9 @@ export class Kit {
   /** World to the mesh's own frame. */
   p(x: number, y: number, z: number): [number, number, number] { return [x - this.x0, y, z - this.z0]; }
   private solid(ax: number, az: number, bx: number, bz: number, y0: number, y1: number) { this.B.fence(ax - this.x0, az - this.z0, bx - this.x0, bz - this.z0, y0, y1); }
+
+  /** Unseen edge between two heights, where a roof or a bank people can reach borders an enclosure. */
+  hold(line: P2[], y0: number, y1: number) { for (let i = 1; i < line.length; i++) this.solid(...line[i - 1], ...line[i], y0, y1); return this; }
 
   /** Fence along a line of points, following the ground. */
   fence(line: P2[], o: FenceOpts) {
@@ -67,8 +77,8 @@ export class Kit {
         case 'rail': for (const k of [0.5, 1]) S.beam(a(ta * k), b(tb * k), 0.045, c); break;
         case 'glass': this.kerb(ax, az, bx, bz, ya, yb, 0.42, 0.26); this.glass.quad(a(0.42), b(0.42), b(tb), a(ta), 0xffffff); S.beam(a(ta), b(tb), 0.055, c); break;
       }
-      // A running jump clears 1.35 m.
-      this.solid(ax, az, bx, bz, Math.min(ya, yb) - 0.6, Math.max(ya + ta, yb + tb, H[i - 1] + 1.75, H[i] + 1.75));
+      // A running jump clears 1.35 m, and it may start on a bank four metres away. The camera passes through.
+      this.solid(ax, az, bx, bz, Math.min(ya, yb) - 0.6, Math.max(ya + ta, yb + tb, H[i - 1] + 3.1, H[i] + 3.1));
     }
     return this;
   }
@@ -203,6 +213,9 @@ export class Kit {
       S.quad(at(j, 1, m), at(i, 1, m), at(i, -1, m), at(j, -1, m), c, M.ROCK);
       const f = (n: number, s: number): P2 => { const p = at(n, s, 1); return [p[0], p[2]]; };
       this.B.block([f(j, 1), f(i, 1), f(i, -1), f(j, -1)], Math.min(low(j), low(i)), Math.max(up(i), up(j)));
+      // Nobody gets over it, from its own top or from a bank beside it.
+      const [ax, az] = pts[j], [bx, bz] = pts[i], l = Math.hypot(bx - ax, bz - az) || 1, bank = Math.max(...[-2.4, -1.6, 1.6, 2.4].map((d) => this.y((ax + bx) / 2 - ((bz - az) / l) * d, (az + bz) / 2 + ((bx - ax) / l) * d)));
+      this.solid(ax, az, bx, bz, Math.min(low(j), low(i)), Math.max(up(i), up(j), bank) + 2.4);
     }
     for (const [i, s] of [[0, 1], [N - 1, -1]]) for (let r = 1; r < ROWS.length; r++) S.quad(at(i, -s, r - 1), at(i, s, r - 1), at(i, s, r), at(i, -s, r), shadeOf(c, 0.95), M.ROCK);
     return this;
@@ -215,7 +228,12 @@ export class Kit {
   }
 
   /** Shrub that follows the seasons. */
-  bush(x: number, z: number, r: number, h: number, color = 0x7fa35c) { this.S.ball(x - this.x0, this.y(x, z) + h * 0.42, z - this.z0, r, h * 0.6, r * (0.85 + 0.3 * hash(x + z)), 7, color, M.IVY); return this; }
+  bush(x: number, z: number, r: number, h: number, color = 0x7fa35c) {
+    // On a slope it reaches down to the lowest ground under it.
+    const y = this.y(x, z), foot = Math.min(y, ...[0, 1, 2, 3, 4, 5, 6, 7].map((k) => this.y(x + Math.cos(k * 0.785) * r * 0.8, z + Math.sin(k * 0.785) * r * 0.8))) - h * 0.2, top = y + h;
+    this.S.ball(x - this.x0, (foot + top) / 2, z - this.z0, r, (top - foot) / 2, r * (0.85 + 0.3 * hash(x + z)), 7, color, M.IVY);
+    return this;
+  }
 
   /** Dead tree to climb and scratch on. */
   snag(x: number, z: number, h: number, seed = x + z) {
@@ -292,7 +310,7 @@ export class Kit {
     if (o.level === undefined) this.drape(ring); else {
       this.flat(ring, o.level, WALK, M.CONCRETE);
       for (const t = earcut(ring.flat()), i = [0]; i[0] < t.length; i[0] += 3) { const v = [0, 1, 2].map((k) => ring[t[i[0] + k]]); this.B.floors.tri3([v[0][0], o.level, v[0][1]], [v[1][0], o.level, v[1][1]], [v[2][0], o.level, v[2][1]], 0.3); }
-      ring.forEach(([bx, bz], i) => { const [ax, az] = ring[(i + n - 1) % n]; S.quad(this.p(ax, this.y(ax, az) - 0.8, az), this.p(bx, this.y(bx, bz) - 0.8, bz), this.p(bx, o.level!, bz), this.p(ax, o.level!, az), 0x9d978b, M.CONCRETE, true); });
+      ring.forEach(([bx, bz], i) => { const [ax, az] = ring[(i + n - 1) % n]; S.quad(this.p(ax, this.y(ax, az) - 0.8, az), this.p(bx, this.y(bx, bz) - 0.8, bz), this.p(bx, o.level!, bz), this.p(ax, o.level!, az), 0x9d978b, M.CONCRETE, true); this.solid(ax, az, bx, bz, Math.min(this.y(ax, az), this.y(bx, bz)) - 1, o.level!); }); // solid, so that nobody slips under the floor
       // Paving from the open sides out to the path.
       const open = (i: number) => !o.glass?.includes(i) && !o.boards?.includes(i), nrm = (i: number): P2 => { const [ax, az] = ring[i], [bx, bz] = ring[(i + 1) % n], m = norm(bz - az, -(bx - ax)); return ccw ? m : [-m[0], -m[1]]; }, out = (v: number, i: number): [number, number, number] => {
         const j = v === i ? (i + n - 1) % n : (i + 1) % n, e = nrm(i), f = open(j) ? nrm(j) : e, m = norm(e[0] + f[0], e[1] + f[1]), k = 2.3 / Math.max(0.6, m[0] * e[0] + m[1] * e[1]), x = ring[v][0] + m[0] * k, z = ring[v][1] + m[1] * k;
@@ -319,7 +337,7 @@ export class Kit {
         if (j === 0 || shut) { S.box(px - this.x0, (y0 + top) / 2 - 0.1, pz - this.z0, 0.16, top - y0 + 0.2, 0.16, post, M.BOARDS, 'tb'); this.B.post(px - this.x0, pz - this.z0, 0.1, y0 - 0.2, top); }
         if (!shut) continue;
         if (o.glass?.includes(i)) { this.kerb(px, pz, qx, qz, y0, y1, 0.5, 0.2, 0x8c6f52, M.BOARDS); this.glass.quad(this.p(px, y0 + 0.5, pz), this.p(qx, y1 + 0.5, qz), this.p(qx, top, qz), this.p(px, top, pz), 0xffffff); } else this.kerb(px, pz, qx, qz, y0, y1, top - Math.max(y0, y1), 0.12, 0x8c6f52, M.BOARDS);
-        this.solid(px, pz, qx, qz, Math.min(y0, y1) - 0.5, top);
+        this.solid(px, pz, qx, qz, Math.min(y0, y1) - 0.5, top + 1.8); // nor over the roof
       }
     });
     return top;
@@ -338,14 +356,15 @@ export class Kit {
   group(dark = 26, ...extra: THREE.Object3D[]) {
     const G = new THREE.Group();
     if (this.S.v) {
-      const m = zooMesh(this.S, this.prints, this.g.input.touch), p = m.geometry.getAttribute('position').array, b = this.box;
-      b[0] = b[2] = 1e9; b[1] = b[3] = -1e9;
-      for (let i = 0; i < p.length; i += 3) { b[0] = Math.min(b[0], p[i] + this.x0); b[1] = Math.max(b[1], p[i] + this.x0); b[2] = Math.min(b[2], p[i + 2] + this.z0); b[3] = Math.max(b[3], p[i + 2] + this.z0); }
+      const m = zooMesh(this.S, this.prints, this.g.input.touch);
+      m.geometry.computeBoundingBox();
+      const { min, max } = m.geometry.boundingBox!;
+      this.box.splice(0, 4, min.x + this.x0, max.x + this.x0, min.z + this.z0, max.z + this.z0);
       m.customDepthMaterial = shade(); G.add(m);
       this.shadow = new NearShadow(m, dark);
     }
     if (this.glass.v) { const m = new THREE.Mesh(geometry(this.glass.done()), PANE); m.renderOrder = 4; this.panes.push(m); G.add(m); }
-    if (this.deep.v) { const m = new THREE.Mesh(geometry(this.deep.done()), DEEP); m.renderOrder = 3; this.panes.push(m); G.add(m); }
+    if (this.deep.v) { const m = veils(this.deep, DEEP); this.panes.push(m); G.add(m); }
     G.position.set(this.x0, 0, this.z0);
     if (extra.length) { const W = new THREE.Group(); W.position.set(-this.x0, 0, -this.z0); W.add(...extra); G.add(W); }
     return G;

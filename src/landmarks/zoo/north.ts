@@ -71,6 +71,7 @@ export function africa(z: Zone) {
 export function forest(z: Zone) {
   const k = z.kit, y = z.yard('macaque');
   k.fence(PENS.macaque.fence[0] as P2[], { style: 'mesh', h: 3.2 }); k.fence(PENS.macaque.fence[2] as P2[], { style: 'mesh', h: 3.2 });
+  k.hold([[1291.5, -223.5], [1294.2, -226.6], [1293.7, -227]], 7, 11.6); // over the low eaves between the two fences
   k.fence([[1293.7, -227], [1296.7, -230.6], [1300.7, -227.5]], { style: 'mesh', h: 3.2 }); k.fence([[1311.9, -239.6], [1305.8, -246.2]], { style: 'glass', h: 2.6 }); k.fence([[1305.4, -263.3], [1303.4, -264.4]], { style: 'mesh', h: 3.2 });
   k.shelter(HOUSES.macaqueE as P2[], { h: 3, glass: [0] }); k.shelter(HOUSES.macaqueS as P2[], { h: 3, glass: [3] });
   const spring: P2[] = [[1297.6, -255.8], [1299.8, -256.6], [1302, -255.4], [1302.4, -253.2], [1301, -251.4], [1298.6, -251.2], [1297, -253]], at = k.crest(spring) + 0.06;

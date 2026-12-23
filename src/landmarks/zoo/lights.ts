@@ -9,6 +9,9 @@ const DAY = new Intl.DateTimeFormat('en-US', { month: 'numeric', day: 'numeric',
 export function festive(t: Date) { const p = Object.fromEntries(DAY.formatToParts(t).map((q) => [q.type, Number(q.value)])), m = p.month, d = p.day; return (m === 11 && d >= 21) || m === 12 || (m === 1 && d <= 5); }
 
 const COLORS = [0xffcf8a, 0xffcf8a, 0x4f9bff, 0x4fdc74, 0xff5a48, 0xa877ff, 0xe6f0ff], BOX = [1195, 1520, -470, 140], REACH = 11;
+/** Lights round the trunk, and the most a crown gets. */
+const COIL = 40, CROWN = 190;
+const WHITE = new THREE.Color(1, 1, 1);
 const hash = (n: number) => { const s = Math.sin(n * 91.7 + 13.1) * 43758.5453; return s - Math.floor(s); };
 
 /** Strings of lights on the branches of the city's own trees, one set per map chunk. */
@@ -20,11 +23,18 @@ export class Lights {
   trees = 0;
   constructor(private g: Game) {}
 
-  /** Points on a tree of unit size: wound round the trunk, then out along the branches. */
+  /** Points on a tree of unit size: a string wound up the trunk, then points strewn along the branches. */
   private pattern() {
-    const g = bareTreeGeometry(1), p = g.getAttribute('position').array, out: number[] = [], n = p.length / 3;
-    for (let i = 0; i < 18; i++) { const a = i * 1.15, y = 0.04 + i * 0.019; out.push(Math.cos(a) * 0.075, y, Math.sin(a) * 0.075); }
-    for (let i = 0; out.length < 64 * 3 && i < 4000; i++) { const k = Math.floor(hash(i) * n) * 3; if (p[k + 1] > 0.34 && Math.hypot(p[k], p[k + 2]) > 0.16) out.push(p[k], p[k + 1], p[k + 2]); }
+    const g = bareTreeGeometry(1), p = g.getAttribute('position').array, out: number[] = [], edges: [number, number, number][] = [];
+    for (let i = 0; i < COIL; i++) { const y = 0.02 + (i / COIL) * 0.33, k = (y + 0.03) / 0.39, a = i * 0.5, r = 0.064 - 0.017 * k; out.push(0.02 * k + Math.cos(a) * r, y, 0.01 * k + Math.sin(a) * r); }
+    // The long side of every triangle runs along its branch. Longer ones get more.
+    let sum = 0;
+    for (let t = 0; t + 8 < p.length; t += 9) {
+      let l = 0, u = t, v = t;
+      for (const [q, w] of [[t, t + 3], [t + 3, t + 6], [t + 6, t]]) { const d = Math.hypot(p[q] - p[w], p[q + 1] - p[w + 1], p[q + 2] - p[w + 2]); if (d > l) { l = d; u = q; v = w; } }
+      if (Math.min(p[u + 1], p[v + 1]) > 0.3 && Math.hypot(p[u], p[u + 2]) + Math.hypot(p[v], p[v + 2]) > 0.16) edges.push([(sum += l), u, v]);
+    }
+    for (let i = 0; i < CROWN; i++) { const at = hash(i) * sum, [, u, v] = edges.find((e) => e[0] >= at) ?? edges[0], k = hash(i + 0.37); for (let j = 0; j < 3; j++) out.push(p[u + j] + (p[v + j] - p[u + j]) * k); }
     g.dispose();
     return out;
   }
@@ -38,9 +48,11 @@ export class Lights {
       const x = T[i + 12] + c.x0, z = T[i + 14] + c.z0;
       if (x < BOX[0] || x > BOX[1] || z < BOX[2] || z > BOX[3] || !close(x, z)) continue;
       this.trees++;
-      k.setHex(COLORS[Math.floor(hash(x * 3.3 + z) * COLORS.length)]);
-      for (let j = 0; j < S.length; j += 3) {
-        const [a, b, d] = [S[j], S[j + 1], S[j + 2]], v = 0.75 + 0.5 * hash(i + j);
+      k.setHex(COLORS[Math.floor(hash(x * 3.3 + z) * COLORS.length)]).lerp(WHITE, 0.1);
+      // As many as the size of the tree asks for.
+      const n = COIL + Math.min(CROWN, Math.max(30, Math.round(Math.hypot(T[i + 4], T[i + 5], T[i + 6]) * Math.hypot(T[i], T[i + 1], T[i + 2]) * 1.7)));
+      for (let j = 0; j < n * 3; j += 3) {
+        const [a, b, d] = [S[j], S[j + 1], S[j + 2]], v = 1.4 + 0.9 * hash(i + j);
         pos.push(T[i] * a + T[i + 4] * b + T[i + 8] * d + T[i + 12], T[i + 1] * a + T[i + 5] * b + T[i + 9] * d + T[i + 13], T[i + 2] * a + T[i + 6] * b + T[i + 10] * d + T[i + 14]); col.push(k.r * v, k.g * v, k.b * v);
       }
     }
@@ -58,7 +70,10 @@ export class Lights {
     const c = e.getContext('2d')!, r = c.createRadialGradient(16, 16, 1, 16, 16, 16);
     r.addColorStop(0, '#fff'); r.addColorStop(0.28, 'rgba(255,255,255,0.75)'); r.addColorStop(0.5, 'rgba(255,255,255,0.18)'); r.addColorStop(1, 'rgba(255,255,255,0)');
     c.fillStyle = r; c.fillRect(0, 0, 32, 32);
-    return new THREE.PointsMaterial({ size: 0.34, map: new THREE.CanvasTexture(e), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false });
+    const m = new THREE.PointsMaterial({ size: 0.38, map: new THREE.CanvasTexture(e), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false });
+    // Far trees keep their sparkle.
+    m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <logdepthbuf_vertex>', 'gl_PointSize = max(gl_PointSize, 1.8);\n#include <logdepthbuf_vertex>'); };
+    return m;
   }
 
   /** Called now and then. Puts lights up where the map has loaded and takes them down when the season or the night ends. */

@@ -48,7 +48,7 @@ export function fingers(k: Kit, x: number, z: number, arms: [Way, number, number
     S.quad(p(i0, -b, -1), p(e, -b, -1), p(tip, 0, -1), p(i0, 0, -1), green); S.quad(p(i0, 0, -1), p(tip, 0, -1), p(e, b, -1), p(i0, b, -1), green);
     S.quad(p(i0, b, -1), p(e, b, -1), p(e, b, 1), p(i0, b, 1), green); S.quad(p(e, b, -1), p(tip, 0, -1), p(tip, 0, 1), p(e, b, 1), green);
     S.quad(p(tip, 0, -1), p(e, -b, -1), p(e, -b, 1), p(tip, 0, 1), green); S.quad(p(e, -b, -1), p(i0, -b, -1), p(i0, -b, 1), p(e, -b, 1), green);
-    for (const s of [1, -1]) { const u = i0 + w / 2 + 0.02, o = (t + 0.004) * s; k.letters(x + d[0] * u + n[0] * o, Y, z + d[1] * u + n[1] * o, n[0] * s, n[1] * s, 1.26, `to-${name}`, false); }
+    for (const s of [1, -1]) { const u = i0 + w / 2 + 0.02, o = (t + 0.009) * s; k.letters(x + d[0] * u + n[0] * o, Y, z + d[1] * u + n[1] * o, n[0] * s, n[1] * s, 1.26, `to-${name}`, false); }
   });
   k.B.post(X, Z, 0.09, y - 0.5, y + 2.2);
 }
