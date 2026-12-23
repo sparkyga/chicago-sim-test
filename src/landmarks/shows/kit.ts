@@ -7,6 +7,7 @@ import type { Game } from '../../game/game';
 import { SURFACE } from '../../render/glsl';
 import { decalMaterial, lambert } from '../../render/materials';
 import { geometry } from '../../render/models';
+import { f32, i8, u32, u8 } from '../../world/build/mesh';
 import { Shape } from '../../world/build/shape';
 
 export type P3 = number[];
@@ -109,6 +110,15 @@ export class Face {
     o.forEach((a, i) => { const b = o[(i + 1) % o.length]; this.S.quad(this.p(a[0], a[1], d1), this.p(a[0], a[1], d0), this.p(b[0], b[1], d0), this.p(b[0], b[1], d1), h, m); });
     return this;
   }
+}
+
+/** Room for this many corners from the start, so a big shape does not have to grow and copy itself. */
+export function roomy(S: Shape, corners: number) { S.pos = f32(corners * 3); S.nrm = i8(corners * 4); S.col = u8(corners * 4); S.idx = u32(corners * 1.6); return S; }
+
+/** Four corners in any order around the edge, turned so that the face looks along `dir`. */
+export function facing(S: Shape, a: P3, b: P3, c: P3, d: P3, dir: P3, h: number, m = 0) {
+  const u = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], w = [d[0] - b[0], d[1] - b[1], d[2] - b[2]];
+  if ((u[1] * w[2] - u[2] * w[1]) * dir[0] + (u[2] * w[0] - u[0] * w[2]) * dir[1] + (u[0] * w[1] - u[1] * w[0]) * dir[2] >= 0) S.quad(a, b, c, d, h, m); else S.quad(d, c, b, a, h, m);
 }
 
 /** Round rod along a list of points. */
@@ -224,6 +234,73 @@ export function bakedMaterial(dim: { value: number }, both = false) {
   return m;
 }
 
+/** Window glass seen from outside: dark and reflecting by day, lit at night. The corner colour is the light behind it; black stays dark. */
+export const GLAZE = lambert({
+  name: 'glaze',
+  vHead: 'attribute vec4 pcol;\nvarying vec3 vL;',
+  vBegin: 'vL = pcol.rgb;',
+  fHead: 'varying vec3 vL;',
+  color: `float f = pow(1.0 - abs(dot(n, V)), 3.0);
+    diffuseColor.rgb = vec3(0.022, 0.028, 0.034);
+    glow = skyAt(reflect(-V, n)) * (0.16 + 0.6 * f) * (1.0 - 0.8 * gDry) + pow(vL, vec3(2.2)) * uNight * 1.15;`,
+  glow: '',
+});
+
+/** Sports net: thin cords close up, a light veil from farther away. */
+export const NET = lambert({
+  name: 'net',
+  color: `vec2 t = normalize(vec2(-n.z, n.x) + vec2(1e-5, 0.0)), q = vec2(dot(w, t), vWP.y) / 0.1, px = max(fwidth(q), vec2(1e-4)), f = abs(fract(q) - 0.5);
+    vec2 c = clamp((0.022 - (0.5 - f)) / px + 0.5, 0.0, 1.0);
+    diffuseColor.a = mix(max(c.x, c.y), 0.17, smoothstep(0.25, 0.8, max(px.x, px.y)));
+    if (diffuseColor.a < 0.02) discard;`,
+}, { color: 0x1d2226, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+
+/** Cloth on poles. Every corner knows the pole it hangs on (`position`), how far along the cloth it is, how far down, and a phase.
+ *  Flags blow with the real wind and hang when there is none; `turn` is the angle of the group they are in. */
+export class Bunting {
+  private pos: number[] = []; private fly: number[] = []; private uv: number[] = []; private idx: number[] = [];
+  /** Flag of w by h metres with its upper corner at a point on the pole. */
+  flag(p: Print, x: number, y: number, z: number, w: number, h: number, phase = 0, n = 10) {
+    const k = this.pos.length / 3;
+    for (let i = 0; i <= n; i++) for (const v of [0, 1]) { this.pos.push(x, y, z); this.fly.push((w * i) / n, h * v, phase, 1); this.uv.push(p.l + ((p.r - p.l) * i) / n, v ? p.b : p.t); }
+    for (let i = 0; i < n; i++) { const o = k + i * 2; this.idx.push(o, o + 1, o + 3, o, o + 3, o + 2); }
+    return this;
+  }
+  /** Pennants on a line from a to b, coloured from a strip of prints. */
+  line(p: Print, colors: number, a: P3, b: P3, gap: number, size: number, sag = 0.04) {
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.floor(L / gap);
+    for (let i = 0; i < n; i++) {
+      const at = (f: number) => { const t = Math.min(1, f / n); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - Math.sin(t * Math.PI) * L * sag, a[2] + (b[2] - a[2]) * t]; }, q = at(i + 0.12), r = at(i + 0.88), k = this.pos.length / 3, c = p.l + ((p.r - p.l) * ((i % colors) + 0.5)) / colors, v = (p.t + p.b) / 2;
+      for (const [w, d] of [[q, 0], [r, 0], [[(q[0] + r[0]) / 2, (q[1] + r[1]) / 2, (q[2] + r[2]) / 2], size]] as const) { this.pos.push(w[0], w[1], w[2]); this.fly.push(0, d, i * 0.7, 0); this.uv.push(c, v); }
+      this.idx.push(k, k + 2, k + 1);
+    }
+    return this;
+  }
+  mesh(map: THREE.Texture, turn: number) {
+    const g = new THREE.BufferGeometry(), n = this.pos.length / 3;
+    map.colorSpace = THREE.SRGBColorSpace;
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute('fly', new THREE.Float32BufferAttribute(this.fly, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(n * 3).fill(0).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+    g.setIndex(this.idx);
+    const m = lambert({
+      name: 'bunting', uniforms: { uTurn: { value: turn } },
+      vHead: 'attribute vec4 fly;\nuniform float uTurn;',
+      vNormal: `float sp = length(uWind), blow = smoothstep(0.6, 6.0, sp);
+        vec2 wd = sp > 0.05 ? uWind / sp : vec2(1.0, 0.0);
+        wd = vec2(wd.x * cos(uTurn) - wd.y * sin(uTurn), wd.x * sin(uTurn) + wd.y * cos(uTurn));
+        float ph = uTime * (2.5 + sp * 0.55) + fly.z * 6.0, wv = sin(ph - fly.x * 2.6) * 0.10 * min(fly.x, 1.6) * (0.35 + blow);
+        vec3 objectNormal = normalize(vec3(-wd.y, 0.25, wd.x) + vec3(wd.x, 0.0, wd.y) * cos(ph - fly.x * 2.6) * 0.45);`,
+      vBegin: `if (fly.w > 0.5) { transformed = position + vec3(wd.x, 0.0, wd.y) * fly.x * mix(0.30, 0.97, blow) + vec3(-wd.y, 0.0, wd.x) * wv; transformed.y -= fly.y * mix(0.9, 1.0, blow) + fly.x * mix(0.85, 0.10, blow); }
+        else { transformed = position + vec3(wd.x, 0.0, wd.y) * fly.y * (0.55 * blow + 0.12 * sin(uTime * 3.0 + fly.z * 5.0)); transformed.y -= fly.y * mix(1.0, 0.8, blow); }`,
+      color: 'diffuseColor.rgb = weathered(diffuseColor.rgb, vec3(0.0, 0.0, 1.0), w, 0.0);',
+    }, { map, side: THREE.DoubleSide });
+    m.userData.own = true;
+    const q = new THREE.Mesh(g, m);
+    q.frustumCulled = false;
+    return q;
+  }
+}
+
 /** The same thing many times: one shape and where each copy stands. */
 export function many(S: Shape, at: { x: number; y: number; z: number; a?: number; s?: number }[], mat: THREE.Material = PROP) {
   const m = new THREE.InstancedMesh(geometry(S.done()), mat, at.length), o = new THREE.Object3D();
@@ -244,7 +321,7 @@ export interface Seat {
   x: number; y: number; z: number; yaw: number;
   /** Seat height above the feet. */
   h?: number;
-  title: string; keys?: Key[]; why?: string; leave?: string;
+  title: string; keys?: Key[]; leave?: string;
   pose?: (t: number) => Pose;
   /** Runs every frame. Return true to stand up. */
   update?: (dt: number, t: number) => boolean | void;
@@ -253,7 +330,8 @@ export interface Seat {
   done?: () => void;
 }
 
-/** Sit the player down until E is pressed or something else ends it. */
+/** Sit the player down until E is pressed or something else ends it. There is no `why`: that would switch off the
+ *  Teleport button of the map, and a teleport is a fine way to get up. */
 export function sit(g: Game, s: Seat) {
   const P = g.player, from = [P.x, P.y, P.z], h = s.h ?? 0.45, rest = seated(h);
   let t = 0, over = false;
@@ -263,7 +341,7 @@ export function sit(g: Game, s: Seat) {
   g.rig.cut();
   audio.play('mount', 0.5);
   g.act = {
-    title: s.title, why: s.why ?? 'Stand up first', keys: [...(s.keys ?? []), E(s.leave ?? 'Stand up'), VIEW],
+    title: s.title, keys: [...(s.keys ?? []), E(s.leave ?? 'Stand up'), VIEW],
     update: (dt) => {
       t += dt;
       P.x = s.x; P.y = s.y; P.z = s.z; P.vx = P.vy = P.vz = 0; P.grounded = true; P.eyeY = s.y + h + 0.74;
@@ -314,7 +392,7 @@ export class Tune {
 
 /** Theatre organ: a held note with a slow shake, built from a falling and a rising copy so it does not fade. */
 export function organ(f: number, s: number, v: number, at: number) {
-  const L = v * 0.05;
+  const L = v * 0.075;
   for (const [k, q] of [[1, 1], [2, 0.42], [3, 0.16], [4, 0.1]] as const) {
     if (f * k > 5200) break;
     audio.tone(f * k, L * q, s * 1.7, 'sine', at, 0.018);

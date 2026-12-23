@@ -38,7 +38,7 @@ export function wieners(g: Game) {
     const y = g.world.surface(s.x, s.z).y, food = carry.dish;
     let left = false;
     sit(g, {
-      x: s.x, y, z: s.z, yaw: s.yaw, h: 0.44, title: 'The Wieners Circle', why: 'Stand up first',
+      x: s.x, y, z: s.z, yaw: s.yaw, h: 0.44, title: 'The Wieners Circle',
       pose: food ? (t) => carry.pose(Math.max(0, t - 0.4), 0.44) : undefined,
       update: (dt, t) => {
         if (!food || left || t < 0.4) return;
