@@ -10,11 +10,12 @@ One bar is two seconds. Cuts lie on beats, so parts come and go with the shots.
     52    groove in F         and a piano, congas, more bass            F  Dm  Bb  Csus | Gm  Am  Bb  Csus | F  Dm  Bb-Am  Gm-Csus
     76    thinned out         three notes for three locks               Dm  Bb  Csus
     80    last chord          F, silent from 85.5
-    87.5  one dry note
+    87.5  one dry note, after the goat
 
     .venv/bin/python trailer/music.py [out.wav] [--shots folder] [--stems folder] [--check]
 
-Film first: at 23 s the music holds its breath until the bat meets the ball, and reads in out/batting/sound.json when that is.
+Film first: at 23 s the music holds its breath until the bat meets the ball, and the last note waits for the goat. When that
+is, stands in the sound.json of the two shots.
 --stems writes every instrument by itself too. --check only reads the score and names notes that rub against each other.
 """
 import argparse
@@ -459,15 +460,21 @@ def dawn():
     roll(3, ((13, 62, .3), (14, 62, .45), (15, 55, .65)))
 
 
-def bat(shots):
-    """When the bat meets the ball in the film, from what the rig wrote down, and the beat on which the drums come back:
-    the same one if the ball is hit on a beat, else the next."""
-    f, hit = Path(shots) / "batting" / "sound.json", 23.6
-    if f.exists():
-        cracks = [e[0] for e in json.loads(f.read_text()) if e[1] == "play" and e[2][0] == "crack"]
-        hit = 23 + cracks[0] / 30 if cracks else hit
-    hit = min(25.9, hit)
-    return hit, 23.0 if hit < 23.4 else round(hit * 2) / 2 if abs(hit * 2 - round(hit * 2)) < 0.1 else np.ceil(hit * 2 + 0.2) / 2
+def when(shots, shot, name):
+    """The moments at which the game played a sound of this name, in seconds from the start of the shot, as the rig wrote them down."""
+    f = Path(shots) / shot / "sound.json"
+    return [e[0] / 30 for e in json.loads(f.read_text()) if e[1] == "play" and e[2][0] == name] if f.exists() else []
+
+
+def moments(shots):
+    """What the music waits for: the bat on the ball, the beat on which the drums come back after it, and the last note, behind the goat.
+    The drums come back with the hit if the ball is hit on a beat, else on the next one."""
+    hit = min(25.9, 23 + (when(shots, "batting", "crack") or [0.6])[0])
+    back = 23.0 if hit < 23.4 else round(hit * 2) / 2 if abs(hit * 2 - round(hit * 2)) < 0.1 else np.ceil(hit * 2 + 0.2) / 2
+    bleat = 85 + max(when(shots, "goat", "bleat") or [0]) + 0.55  # that is how long a goat goes on
+    print(f"the bat meets the ball at {hit:.2f}, the drums come back at {back:.1f}, the last note is at {min(87.65, max(87.5, bleat + 0.15)):.2f}"
+          + (f". THE GOAT BLEATS UNTIL {bleat:.2f}, over that note" if bleat > 87.65 else ""))
+    return hit, back, min(87.65, max(87.5, bleat + 0.15))
 
 
 def groove_in_c():
@@ -511,6 +518,11 @@ def groove_in_c():
     else:
         line(11, WALK_C["DmG"], 8)
         comp("keys", 11, G13, "d")
+    if 23 < BACK < 24:
+        note("bass", 31, BACK, 1.0, 0.22)
+        chord("keys", G13, BACK, 0.22, 0.8)
+        line(11, WALK_C["DmG"], k + 18)
+        comp("keys", 11, G13, "d", 1, k + 18)
     if 0 < k < 16:
         note("bass", 36, BACK, 1.0, 0.31)
         chord("keys", CM9, BACK, 0.34, 0.8)
@@ -520,7 +532,7 @@ def groove_in_c():
         bed(max(24, BACK), 26, (55, 59, 64, 71), 0.78, 1900, 0.1, 0.35)
     up = BACK if BACK > 23 else np.ceil(HIT * 8) / 8
     plucks([(up + i / 8, m, 0.62 + 0.05 * i) for i, m in enumerate((67, 71, 74, 76, 79, 83))])
-    crash(max(24, BACK), 0.9)
+    crash(BACK if BACK > 23 else 24, 0.9)
     # The last bar lets go.
     line(19, ((0, 38, 3.4, .9), (4, 33, 1.6, .7), (6, 38, 1.6, .7), (8, 31, 6.5, .8)))
     chord("keys", DM9, at(19), 0.42, 0.62)
@@ -737,20 +749,20 @@ def mix():
     far *= lane(((0, 3), (8, 3), (8.2, -3), (39.5, -3), (40, 3), (51.5, 3), (52.2, -4), (75.8, -4), (76.2, 3), (88, 3)))
     yield "room", band(through(near, ROOM) + through(far, HALL), 190).astype(np.float32) * dips(DUCK["room"]) * lane(SHUT)
     y = pluck(53, 0.8, 0.45)
-    y = 0.3 * y[:int(0.5 * SR)] * soft(min(len(y), int(0.5 * SR)), 0.001, 0.12)
-    yield "last", np.pad(y, (int(87.5 * SR), N - int(87.5 * SR) - len(y)))[None].repeat(2, 0).astype(np.float32)
+    i = int(LAST * SR)
+    y = 0.3 * y[:N - i] * soft(min(len(y), N - i), 0.001, 0.12)
+    yield "last", np.pad(y, (i, N - i - len(y)))[None].repeat(2, 0).astype(np.float32)
 
 
 def main():
-    global READ, HIT, BACK
+    global READ, HIT, BACK, LAST
     p = argparse.ArgumentParser()
     p.add_argument("out", nargs="?", default=OUT / "music.wav")
     p.add_argument("--stems", help="write every instrument by itself into this folder too")
     p.add_argument("--check", action="store_true", help="only read the score, and name notes that rub against each other")
-    p.add_argument("--shots", default=OUT, help="where the filmed shots are: the music waits for the bat in batting/sound.json")
+    p.add_argument("--shots", default=OUT, help="where the filmed shots are: the music waits for the bat and for the goat")
     o = p.parse_args()
-    READ, (HIT, BACK) = o.check, bat(o.shots)
-    print(f"the bat meets the ball at {HIT:.2f}, the drums come back at {BACK:.1f}")
+    READ, (HIT, BACK, LAST) = o.check, moments(o.shots)
     for part in (dawn, groove_in_c, golden_hour, groove_in_f, small_door, title):
         part()
     if o.check:

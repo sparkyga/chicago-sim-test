@@ -141,10 +141,10 @@ module.exports = [
       sim.advance(1.2, 1 / 30);
       const b = think((q, s) => (q.state === 'in' ? Math.abs(s - 1.15) : 99), 0); this.second = b; this.n = b[2];
       P.yaw = h.a - b[1] - Math.PI / 2; sim.advance(0.5, 1 / 30); P.yaw = h.a - b[1] - Math.PI / 2;
-      sim.input.set('Space', true); sim.advance(Math.max(1, this.n - 4) / 30, 1 / 30); R.held = ['Space']; this.left = Math.min(this.n, 4) + 1;
+      if (this.n > 10) { R.keys('Space'); sim.advance((this.n - 11) / 30, 1 / 30); } this.wait = 10 - Math.min(10, this.n); this.left = 11; // the ball drops at a second and a half
     },
-    frame() { if (--this.left <= 0) R.keys(); },
-    camera(t) { const y = this.K.base[3], [a, b, h, c, d, e] = this.way([[0, 9.75, -0.62, 0.34, 6.4, 0.12, 0.42], [2, 9.6, -0.5, 0.31, 6.4, 0.16, 0.36]], t), p = this.C.toWorld(this.h, a, b), q = this.C.toWorld(this.h, c, d); const o = sim.stage.scene.getObjectByName('lawn-dots'); if (o) o.visible = false; R.look([p[0], y + h, p[1]], [q[0], y + e, q[1]], 52); },
+    frame() { if (this.wait-- <= 0) R.keys('Space'); if (--this.left <= 0) { R.keys(); this.wait = 99; } },
+    camera(t) { const y = this.K.base[3], [a, b, h, c, d, e] = this.way([[0, 9.95, -0.66, 0.4, 6.4, 0.1, 0.62], [2, 9.8, -0.54, 0.36, 6.4, 0.14, 0.57]], t), p = this.C.toWorld(this.h, a, b), q = this.C.toWorld(this.h, c, d); const o = sim.stage.scene.getObjectByName('lawn-dots').instanceMatrix; o.array.fill(0, 0, 14 * 16); o.needsUpdate = true; R.look([p[0], y + h, p[1]], [q[0], y + e, q[1]], 53); }, // the ball, without the aiming dots
   },
   {
     id: 'bags', seconds: 2, way, dice, date: '2026-06-20T19:25:00-05:00', caption: { text: 'Bags', from: 0.15 },

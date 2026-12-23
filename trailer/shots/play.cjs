@@ -23,7 +23,7 @@ const hands = {
     for (const a of ['Lake Michigan', 'The lakefront']) if (!D.hoods.includes(a)) D.hoods.push(a);
     G.seen = -1; sim.input.lock = () => {};
     q('.notes').replaceChildren(); q('.gains').replaceChildren(); H.waiting.length = H.arriveQ.length = 0; H.arriveT = 0; q('.arrive').hidden = true;
-    for (const a of document.getAnimations()) try { a.finish(); } catch { /* one without an end */ }
+    G.guide(); for (const a of document.getAnimations()) try { a.finish(); } catch { /* one without an end */ } // or the XP bar would still be on its way
   },
   /** How far to turn, -1 to 1, to follow a line of points: look `far` metres ahead and go there. `bend` is what the steering angle does. */
   steer(line, far, bend = 1, hold = 1) {
