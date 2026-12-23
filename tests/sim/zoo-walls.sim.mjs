@@ -154,6 +154,11 @@ await visit(1294, -190);
   }
   t.ok(!loose.length, `the decks of the climbing frame rest on posts${list(loose)}`);
 }
+await visit(1364, -57.5);
+{
+  const sunk = [[1361.95, -59.55], [1361.95, -59.75], [1361.95, -59.95], [1362.05, -59.75]].filter(([x, z]) => W.floor(x, z, 6.4).y < 5.5).map((p) => p.join());
+  t.ok(!sunk.length, `nobody sinks through the lawn at the flamingos' fence${list(sunk)}`);
+}
 
 // ------------------------------------------------- nobody gets into an enclosure --
 const SEALS = [[1282.8, -171.6], [1286, -170.2], [1283.7, -160.7], [1289.4, -155.6], [1296.8, -154.5], [1303.5, -158], [1304.6, -161.5], [1304.4, -166], [1304.4, -172], [1303.5, -176.5], [1300.7, -178.5], [1295.5, -180.1], [1288.6, -178.6], [1284.8, -175.2]];
