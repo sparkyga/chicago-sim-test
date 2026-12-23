@@ -2,7 +2,7 @@ import { audio } from '../core/audio';
 import { chicagoHour } from '../core/clock';
 import type { Game } from '../game/game';
 import type { Built } from '../game/sites';
-import { RADIUS } from '../player/player';
+import { EYE, RADIUS } from '../player/player';
 import { U } from '../render/materials';
 import { WEAR } from '../render/people';
 import { inRing } from '../world/collision';
@@ -12,8 +12,8 @@ import { body, far, kindOf, LOOKS, out, type KindId } from './zoo/kinds';
 import { Guests } from './zoo/guests';
 import type { Env, P2 } from './zoo/life';
 import { Lights } from './zoo/lights';
-import { greathall, lionhouse } from './zoo/lionhouse';
-import { FELLED, HIDDEN, LET_OUT, PENS } from './zoo/pens';
+import { greathall, hall, lionhouse, LOOP } from './zoo/lionhouse';
+import { FELLED, HIDDEN, HOUSES, LET_OUT, PENS } from './zoo/pens';
 import { VOICES } from './zoo/voices';
 import { Zone, ZONES, type Meeting } from './zoo/zones';
 
@@ -24,6 +24,9 @@ const HELLO_XP = 10, NEED = 10;
 const REACH = 3;
 /** Enclosures people do not belong in. */
 const CLOSED = Object.entries(LET_OUT).map(([id, out]) => ({ ring: new Float32Array(PENS[id as keyof typeof LET_OUT].ring.flat()), out }));
+
+/** Floors on closed sides, well above the ground: the carousel's terrace and the glass pavilion. */
+const RAISED = [HOUSES.carousel as P2[], LOOP.map(([a, b]) => hall(a, b))].map((r) => new Float32Array(r.flat()));
 
 /** Lincoln Park Zoo: enclosures, animals to greet, the Lion House, the farm and the carousel. */
 export function zoo(g: Game) { new Zoo(g); }
@@ -41,6 +44,8 @@ class Zoo {
   private near = false;
   private at: P2 = [NaN, NaN];
   private roar = 40; private murmur = 12;
+  /** Seconds in which someone who has just arrived is still put on the right floor. */
+  private fresh = 0;
 
   constructor(readonly g: Game) {
     const spot = ([x, z]: P2, r: number): P2[] => [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]];
@@ -79,6 +84,15 @@ class Zoo {
     }
     if (dt <= 0) return;
     this.now += dt;
+    if (arrived) this.fresh = 4;
+    // A teleport ends on the ground, which here is underneath, or on the roof.
+    if (this.fresh > 0) {
+      this.fresh -= Math.min(dt, 0.1);
+      if (g.settled && g.garage.walking && !g.act && RAISED.some((r) => inRing(r, P.x, P.z))) {
+        const y = g.world.surface(P.x, P.z).y, f = g.world.floor(P.x, P.z, y + 3).y;
+        if (f > y + 0.35 && (P.y < f - 0.35 || P.y > f + 2.5)) { P.y = f; P.vy = 0; P.eyeY = f + EYE; g.rig.cut(); }
+      }
+    }
     const v = Math.hypot(P.vx, P.vz);
     e.x = P.x; e.y = P.y; e.z = P.z;
     e.still = v < 0.6 ? e.still + dt : Math.max(0, e.still - dt * 3);

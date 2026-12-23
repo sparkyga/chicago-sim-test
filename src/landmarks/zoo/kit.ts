@@ -215,7 +215,12 @@ export class Kit {
   }
 
   /** Shrub that follows the seasons. */
-  bush(x: number, z: number, r: number, h: number, color = 0x7fa35c) { this.S.ball(x - this.x0, this.y(x, z) + h * 0.42, z - this.z0, r, h * 0.6, r * (0.85 + 0.3 * hash(x + z)), 7, color, M.IVY); return this; }
+  bush(x: number, z: number, r: number, h: number, color = 0x7fa35c) {
+    // On a slope it reaches down to the lowest ground under it.
+    const y = this.y(x, z), foot = Math.min(y, ...[0, 1, 2, 3, 4, 5, 6, 7].map((k) => this.y(x + Math.cos(k * 0.785) * r * 0.8, z + Math.sin(k * 0.785) * r * 0.8))) - h * 0.2, top = y + h;
+    this.S.ball(x - this.x0, (foot + top) / 2, z - this.z0, r, (top - foot) / 2, r * (0.85 + 0.3 * hash(x + z)), 7, color, M.IVY);
+    return this;
+  }
 
   /** Dead tree to climb and scratch on. */
   snag(x: number, z: number, h: number, seed = x + z) {

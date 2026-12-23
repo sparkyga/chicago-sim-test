@@ -24,6 +24,8 @@ const t = suite('zoo-rides');
     return { up, l, s, title, seat, half, n, e, xp: sim.store.data.xp - xp, act: act() };
   });
   t.ok(Math.abs(r.up.y - 7.3) < 0.1, `the steps lead up to the terrace (${r.up.y.toFixed(2)})`);
+  const on = await p.evaluate(async () => { const out = []; for (const [x, z, y] of [[1448, -168, 7.3], [1380, -172, 6.24]]) { await go(1351, -194); await go(x, z, 0, 1.5); const a = at(); hold(['KeyW'], 1.2); out.push([a.y - y, Math.hypot(at().x - x, at().z - z)]); } return out; });
+  t.ok(on.every(([d, m]) => Math.abs(d) < 0.1 && m > 1.5), `a teleport onto the terrace or into the pavilion ends on the floor, not under it (${on.map((v) => v.map((q) => q.toFixed(2)).join(' off, walked ')).join('; ')})`);
   t.ok(/^Ride the /.test(r.l) && /^On the /.test(r.title ?? ''), `an animal can be mounted (${r.l}, ${r.title})`);
   t.ok(r.seat.y > 7.7 && Math.hypot(r.half.x - r.seat.x, r.half.z - r.seat.z) > 6, `it goes round (${Math.hypot(r.half.x - r.seat.x, r.half.z - r.seat.z).toFixed(1)} m across after ten seconds)`);
   t.ok(r.act === null && r.n < 40 && Math.hypot(r.e.x - 1459, r.e.z + 166) > 6.7 && Math.abs(r.e.y - 7.3) < 0.1 && r.xp === 15, `after one turn the ride ends on the terrace, with 15 XP (${r.xp}, ${r.e.y.toFixed(2)})`);

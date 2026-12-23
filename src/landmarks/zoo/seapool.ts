@@ -46,10 +46,12 @@ export function seapool(z: Zone) {
   const front = (x: number, w: number, nx: number, nz: number, y: number, width: number) => {
     const r = [nz, -nx], c = (u: number, v: number, t: number) => k.p(x + r[0] * u + nx * v, y + t, w + r[1] * u + nz * v), hw = width / 2, wall = 0x8f9a97, box = (u0: number, u1: number, t0: number, t1: number, v0: number, v1: number, col: number, code = 0) => {
       S.quad(c(u0, v1, t0), c(u1, v1, t0), c(u1, v1, t1), c(u0, v1, t1), col, code); S.quad(c(u1, v0, t0), c(u0, v0, t0), c(u0, v0, t1), c(u1, v0, t1), col, code); S.quad(c(u0, v1, t1), c(u1, v1, t1), c(u1, v0, t1), c(u0, v0, t1), col, code);
-      S.quad(c(u1, v1, t0), c(u1, v0, t0), c(u1, v0, t1), c(u1, v1, t1), col, code); S.quad(c(u0, v0, t0), c(u0, v1, t0), c(u0, v1, t1), c(u0, v0, t1), col, code);
+      S.quad(c(u1, v1, t0), c(u1, v0, t0), c(u1, v0, t1), c(u1, v1, t1), col, code); S.quad(c(u0, v0, t0), c(u0, v1, t0), c(u0, v1, t1), c(u0, v0, t1), col, code); S.quad(c(u0, v0, t0), c(u1, v0, t0), c(u1, v1, t0), c(u0, v1, t0), col, code);
     };
     box(-hw, -1.02, -0.6, 3, -0.2, 0.2, wall, M.CONCRETE); box(1.02, hw, -0.6, 3, -0.2, 0.2, wall, M.CONCRETE); box(-1.02, 1.02, 2.14, 3, -0.2, 0.2, wall, M.CONCRETE); box(-hw - 0.06, hw + 0.06, 3, 3.12, -0.28, 0.28, 0x6f7a78, M.CONCRETE);
     for (const s of [-1, 1]) { box(s < 0 ? -1.02 : 0.015, s < 0 ? -0.015 : 1.02, -0.3, 2.14, -0.1, -0.02, 0x24506a); const q = 14, u = s * 0.52; for (let i = 0; i < q; i++) { const a = (i / q) * 6.2832, b = ((i + 1) / q) * 6.2832; S.quad(c(u, -0.008, 1.5), c(u + Math.cos(a) * 0.19, -0.008, 1.5 + Math.sin(a) * 0.19), c(u + Math.cos(b) * 0.19, -0.008, 1.5 + Math.sin(b) * 0.19), c(u, -0.008, 1.5), 0x6fc3d2, M.SIGN); } box(s * 0.1 - 0.02, s * 0.1 + 0.02, 0.9, 1.25, -0.02, 0.05, 0xc7cccb, M.GLOSS); }
+    // Dark behind the crack between the doors.
+    S.quad(c(-1.02, -0.13, -0.6), c(1.02, -0.13, -0.6), c(1.02, -0.13, 2.2), c(-1.02, -0.13, 2.2), 0x0d1b22, 0, true);
     k.letters(x + nx * 0.215, y + 2.56, w + nz * 0.215, nx, nz, 3, 'window');
     k.B.block([[-hw, -0.2], [hw, -0.2], [hw, 0.2], [-hw, 0.2]].map(([u, v]) => { const p = c(u, v, 0); return [p[0], p[2]]; }), y - 1, y + 3.1);
   };
@@ -149,4 +151,5 @@ class Den {
     return G;
   }
 }
-const MURK = glassMaterial(0x1b8aa3, 0.27);
+/** Dark, so that a seal close to the glass stands out against the far side. */
+const MURK = glassMaterial(0x0c4a60, 0.3);
