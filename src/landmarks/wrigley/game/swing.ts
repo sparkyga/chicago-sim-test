@@ -50,8 +50,11 @@ export const LOFT = { low: -9 * D, high: 42 * D, start: 24 * D, side: 9 * D };
 /** What the angle of a hit is called. */
 export const nameOf = (up: number) => (up < 8 * D ? 'Ground ball' : up < 20 * D ? 'Line drive' : up < 38 * D ? 'Fly ball' : 'Pop-up');
 
-/** Farther off than REACH and the bat meets nothing, farther than CLEAN only an edge of it. Within SWEET everything goes into the ball. */
-export const REACH = 0.135, CLEAN = 0.1, SWEET = 0.016;
+/** Farther off than REACH and the bat meets nothing, farther than CLEAN only an edge of it. Within SWEET everything goes into the ball, and FADE later nothing extra. */
+export const REACH = 0.135, CLEAN = 0.1, SWEET = 0.004, FADE = 0.014;
+/** What to tell someone about a swing. Closer than RIGHT the ball is gone, nearly always. */
+export const RIGHT = 0.007;
+export const verdict = (late: number) => { const e = Math.abs(late); return e < RIGHT ? 'Right on it' : `${e < 0.022 ? 'A hair' : e < 0.045 ? 'A little' : e < 0.08 ? 'Too' : 'Way too'} ${late < 0 ? 'early' : 'late'}`; };
 /** Exit speed in mph of an ordinary good swing. A perfect one adds more than a third. */
 const POWER = 78, PERFECT = 0.37;
 export interface Hit { v: number; up: number; side: number; spin: number; tilt: number }
@@ -63,10 +66,11 @@ export function contact(late: number, aim: Aim, p: Pitch, help: number, rnd: () 
   const e = Math.abs(late);
   if (e > REACH) return null;
   const thin = e > CLEAN ? (e - CLEAN) / (REACH - CLEAN) : 0;
-  const side = (-25 + 450 * late + 45 * p.r + 5 * bell(rnd) + 30 * thin * Math.sign(late)) * D + aim.side;
+  // Pulled balls stay fair a little longer than they should.
+  const side = (-25 + (late < 0 ? 385 : 450) * late + 45 * p.r + 5 * bell(rnd) + 30 * thin * Math.sign(late)) * D + aim.side;
   // A high pitch is easier to lift, a low one stays low; a late bat is still under the ball.
   const up = aim.up + (33 * (p.y - 0.85) + 100 * late + 9 * bell(rnd) + 34 * thin * bell(rnd)) * D;
-  const off = (up - 12 * D) / (72 * D), good = (1 + PERFECT * Math.exp(-((late / SWEET) ** 2)) - 40 * late * late) * Math.max(0.35, 1 - off * off) * (1 - 0.45 * thin);
+  const off = (up - 12 * D) / (72 * D), whole = Math.exp(-(((Math.max(0, e - SWEET) * 1.8) / FADE) ** 2)), good = (1 + PERFECT * whole - 40 * late * late) * Math.max(0.35, 1 - off * off) * (1 - 0.45 * thin);
   return { v: (POWER - PATH[p.kind].slow) * good * (1 + help + 0.09 * bell(rnd)) * MPH, up: clamp(up, -35 * D, 80 * D), side: clamp(side, -95 * D, 95 * D), spin: clamp(60 + 425 * up, -160, 330), tilt: clamp(side * 0.3, -0.35, 0.35) };
 }
 

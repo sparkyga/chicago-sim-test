@@ -36,6 +36,9 @@ export function seatNear(x: number, y: number, z: number): Spot | null {
   return best;
 }
 
+/** In third person the camera sits this much higher than the head, and looks down this much more than the player. */
+const OVER = 0.62, DOWN = 0.24;
+
 export class Seats {
   private near: Spot | null = null; private look = 0;
   /** `taken` says whether somebody sits there already. */
@@ -47,6 +50,17 @@ export class Seats {
     if ((this.look -= dt) <= 0) { this.look = 0.15; const s = seatNear(P.x, P.y, P.z); this.near = s && !this.taken(s.x, s.z) ? s : null; }
     const s = this.near;
     if (s) g.prompts.offer({ label: 'Take a seat', dist: 0.9 + hypot(s.x - P.x, s.z - P.z), act: () => this.sit(s) });
+  }
+
+  /** How far back the camera can go before a wall comes between it and whoever sits there. */
+  private back(pitch: number) {
+    const { player: P, world: W } = this.g, bx = Math.sin(P.yaw) * Math.cos(pitch), bz = Math.cos(P.yaw) * Math.cos(pitch), up = -Math.sin(pitch);
+    for (let d = 2.7; d > 1; d -= 0.3) {
+      let q = 0.3;
+      while (q < 1 && !W.collision.blocked(P.x + bx * d * q, P.z + bz * d * q, P.eyeY + (OVER + up * d) * q - 0.05, P.eyeY + (OVER + up * d) * q + 0.05)) q += 0.12;
+      if (q >= 1) return d;
+    }
+    return 1;
   }
 
   private sit(s: Spot) {
@@ -79,6 +93,8 @@ export class Seats {
         g.act = null;
       },
       pose: (dt) => { const R = g.avatar.root; R.visible = true; R.position.set(P.x, s.y + high * t * t * (3 - 2 * t), P.z); R.rotation.set(0, s.yaw + Math.PI / 2, 0); g.avatar.update(dt, 'ride', 0, { pose: fed || sat < 0.4 ? POSE : lunch.pose(sat - 0.4, 0.44) }); },
+      // From behind, at the usual height, one would see nothing but the backs of the next rows. In a dugout there is no room for this.
+      view: (dt) => { if (g.first || high) return false; g.rig.third(dt, P.x, P.eyeY + OVER, P.z, P.yaw, P.pitch - DOWN, this.back(P.pitch - DOWN)); return true; },
       cancel: () => { lunch.eating = null; },
     };
   }

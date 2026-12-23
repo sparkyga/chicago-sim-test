@@ -4,7 +4,7 @@ import { lambert } from '../../render/materials';
 import { OX, OZ } from './plan';
 
 /** A flag on a pole: the corner at the top of the pole in world metres, length along the wind, height, and its picture. */
-export interface Flag { x: number; y: number; z: number; w: number; h: number; art: string; /** Hung from the side of a line rather than free: 0 free, 1 hangs straight down. */ hang?: number }
+export interface Flag { x: number; y: number; z: number; w: number; h: number; art: string; /** Hung from the side of a line rather than free: 0 free, 1 hangs straight down, below 0 so light that it opens early. */ hang?: number }
 type Draw = (c: CanvasRenderingContext2D, w: number, h: number) => void;
 
 const COLS = 10, ROWS = 3;
@@ -33,7 +33,7 @@ export function flagMesh(flags: Flag[], arts: Record<string, Draw>): THREE.Mesh 
   const m = lambert({
     name: 'wrigley-flags',
     vHead: 'attribute vec4 base;\nattribute vec3 dim;',
-    vNormal: `float fl = length(uWind), pull = (1.0 - dim.z) * smoothstep(0.3, 6.5, fl), u = position.x, ph = uTime * (3.0 + fl * 0.9) + base.w * 4.0;
+    vNormal: `float fl = length(uWind), pull = min(1.0, (1.0 - dim.z) * smoothstep(0.3, 6.5, fl)), u = position.x, ph = uTime * (3.0 + fl * 0.9) + base.w * 4.0;
       vec2 wd = fl > 0.05 ? uWind / fl : vec2(1.0, 0.0), sd = vec2(-wd.y, wd.x);
       float wave = u * (0.05 + 0.10 * pull) * dim.x, slope = cos(u * 7.0 - ph) * (0.05 + 0.10 * pull) * 7.0 * 0.55;
       vec3 objectNormal = normalize(vec3(sd.x - wd.x * slope, 0.35, sd.y - wd.y * slope));`,

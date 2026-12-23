@@ -16,7 +16,8 @@ export interface Track { pts: number[]; /** Index of the first touch of the grou
 export const EVERY = 0.1;
 
 interface Fielder { p: Person; home: P2; to: P2 | null; wait: number; on: boolean; done: boolean }
-const RUN = 6.4, JOG = 3.2;
+/** How fast they go after a ball and back again, and how long it takes them to see where it is going. It is only practice. */
+const RUN = 5.6, JOG = 3.2, NOTICE = 0.45;
 
 export class Team {
   readonly pitcher: Person;
@@ -52,14 +53,14 @@ export class Team {
       for (let i = 3; i < n; i++) {
         const x = t.pts[i * 3], y = t.pts[i * 3 + 1], z = t.pts[i * 3 + 2], g = diamondY(x, z);
         if (y - g > 2.1 && i < n - 1) continue;
-        const q = bounds(x, z), need = hypot(q[0] - f.p.x, q[1] - f.p.z) / RUN + 0.35, time = i * EVERY, late = i === n - 1 ? max(time, need) : time;
+        const q = bounds(x, z), need = hypot(q[0] - f.p.x, q[1] - f.p.z) / RUN + NOTICE, time = i * EVERY, late = i === n - 1 ? max(time, need) : time;
         if (need > time && i < n - 1) continue;
         if (late < when) { when = late; who = f; at = q; }
         break;
       }
     }
     for (const f of this.field) {
-      f.wait = 0.3 + 0.25 * f.p.phase;
+      f.wait = NOTICE + 0.12 * f.p.phase;
       if (f === who) { f.to = at; f.on = true; } else { const d = hypot(at[0] - f.p.x, at[1] - f.p.z), k = min(0.3, 9 / max(9, d)); f.to = d < 60 ? bounds(f.p.x + (at[0] - f.p.x) * k, f.p.z + (at[1] - f.p.z) * k) : null; }
     }
     return who !== null;

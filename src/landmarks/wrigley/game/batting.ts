@@ -7,11 +7,11 @@ import { EYE } from '../../../player/player';
 import { inCut } from '../ground';
 import { AIM, HOME, YAW_OUT, diamondY, fence, fieldY, fromHome, toHome } from '../plan';
 import type { Crowd } from './crowd';
-import { DOTS, RING, SHADE, Signs, SPOT, Trail, Words, ball as ballShape, bat as batShape, snowy } from './draw';
+import { DOTS, MEETS, RING, SHADE, Signs, SPOT, Trail, Words, ball as ballShape, bat as batShape, snowy } from './draw';
 import { FEET, MPH, STEP, carry, step, tamed, type Ball } from './flight';
 import { Park, type Event } from './park';
 import { batter, between, SWING, WHOLE } from './stance';
-import { along, contact, LOFT, MEET, nameOf, off, round, type Aim, type Hit, type Kind, type Pitch } from './swing';
+import { along, contact, LOFT, MEET, NAMES, nameOf, off, RIGHT, round, verdict, type Aim, type Hit, type Kind, type Pitch } from './swing';
 import { EVERY, WINDUP, type Team, type Track } from './team';
 
 /** Batting practice: ten pitches, one button, real air. */
@@ -28,8 +28,8 @@ const { min, max, abs, hypot, exp, sin, cos, atan2 } = Math;
 const clamp = (v: number, a = 0, b = 1) => min(b, max(a, v)), soft = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, lag = (rate: number, dt: number) => 1 - exp(-rate * dt);
 /** Where the batter stands: metres toward the pitcher and to the left of the plate. */
 const BOX = { f: 0.42, r: -0.97 };
-/** Colours of the three pitches, for the trail and the ring. */
-const TINT: Record<Kind, [number, number, number]> = { fastball: [0.97, 0.96, 0.92], changeup: [0.55, 0.83, 1], curveball: [1, 0.76, 0.3] };
+/** Colours of the three pitches, for the trail and the ring. The ring turns gold when it is time to swing, as it does on the tennis courts. */
+const TINT: Record<Kind, [number, number, number]> = { fastball: [0.97, 0.96, 0.92], changeup: [0.55, 0.83, 1], curveball: [1, 0.62, 0.74] }, GOLD = [1, 0.7, 0.16];
 const SWINGS: Key = key('Space', 'Space', 'Swing'), AGAIN: Key = key('Space', 'Space', 'Another round'), LEAVE: Key = key('KeyE', 'E', 'Leave'), VIEW: Key = key('KeyV', 'V', 'View'), AIMS: Key = key('KeyW', 'W S', 'Aim');
 const thousand = (n: number) => Math.round(n).toLocaleString('en-US');
 
@@ -40,11 +40,11 @@ export class Batting {
   private act: Play;
   on = false;
   private phase: Phase = 'ready';
-  private t = 0; private wait = 0;
+  private t = 0; private wait = 0; private pause = 0;
   private pitches: Pitch[] = [];
   private score: Score = { marks: [], hits: 0, homers: 0, longest: 0 };
   private aim: Aim = { up: LOFT.start, side: 0 }; private moved = 9; private push = 0;
-  /** Seconds since the swing began (or -1), when it meets the ball, how late it was, and what it makes of it. */
+  /** Seconds since the swing began (or -1), when it meets the ball (-1 not swung yet, -2 it will miss, -3 it has), how late it was, what it makes of it, and how high over the ground. */
   private swing = -1; private due = -1; private late = 0; private hit: Hit | null = null; private meets = 0.85;
   private ball: Ball | null = null; private park: Park; private fore: Forecast | null = null; private acc = 0; private end = 0; private touched = false; private held = false; private where = '';
   /** Length of the hit in feet: to the first touch of the ground, or as far as it would have carried. 0 on the ground. */
@@ -53,13 +53,16 @@ export class Batting {
   private slow = 0;
   private clock = 0; private since = 0; private from: Pose = stand();
   /** Swings since the last home run, and rounds in this visit. */
-  private waited = 0; private rounds = 0; private said = false; private told = false; private sweet = false;
+  private waited = 0; private rounds = 0; private said = false; private told = false; private roar = false;
+  /** Kinds of pitches that have been named in this visit. */
+  private named = new Set<Kind>(['fastball']);
   private first = false; private foot: 'first' | 'third' = 'first';
   private broken = false; private pressed = { t: -1e9 };
 
   private bat = batShape(); private white = ballShape(); private trail = new Trail(); private signs = new Signs(); private words: Words;
   private group = new THREE.Group();
-  private eye = new THREE.Vector3(); private at = new THREE.Vector3(); private fov = 60; private cut = true;
+  /** Where the camera is and which way it looks, with the speed of both. */
+  private eye = new THREE.Vector3(); private drift = new THREE.Vector3(); private look = new THREE.Vector3(0, 0, -1); private turn = new THREE.Vector3(); private fov = 60; private cut = true;
 
   constructor(private g: Game, private team: Team, private crowd: Crowd, private boards: Boards, private rnd: () => number = Math.random) {
     this.park = new Park(g.world);
@@ -74,6 +77,8 @@ export class Batting {
     const note = () => { this.pressed.t = performance.now(); };
     addEventListener('keydown', (e) => { if (!e.repeat && (e.code === 'Space' || e.code === 'Enter')) note(); }, true);
     addEventListener('pointerdown', note, true);
+    // A long one in a round that is still going must not be lost with the page.
+    addEventListener('pagehide', () => { const { best } = g.store.data; if (this.on && this.score.longest > (best.homer ?? 0)) { best.homer = this.score.longest; g.store.touch(); g.store.flush(); } });
     g.each.push((dt) => {
       if (this.on && !g.input.active) this.broken = true; // a menu is open
       if (this.on) this.words.update(dt);
@@ -99,7 +104,7 @@ export class Batting {
     this.since = 0; this.said = this.told = false; this.clock = 0;
     this.aim = { up: LOFT.start, side: 0 }; this.moved = 0;
     this.from = stand();
-    this.eye.copy(C.position); this.at.set(0, 0, -20).applyQuaternion(C.quaternion).add(C.position); this.fov = C.fov; this.cut = false;
+    this.eye.copy(C.position); this.look.set(0, 0, -1).applyQuaternion(C.quaternion); this.drift.set(0, 0, 0); this.turn.set(0, 0, 0); this.fov = C.fov; this.cut = false;
     g.avatar.root.add(this.bat);
     this.group.visible = true;
     P.autoRun = false; P.vx = P.vy = P.vz = 0;
@@ -107,6 +112,7 @@ export class Batting {
     this.wait = 1.5;
     // Once through the numbers now, so that the first hit does not have to wait for them.
     const p = this.pitches[0], h = contact(0.03, this.aim, p, 0, () => 0.5)!; for (let i = 0; i < 3; i++) this.forecast(off({ ...h, up: (8 + i * 14) * D }, p));
+    this.named = new Set(how < 3 ? ['fastball'] : ['fastball', 'changeup', 'curveball']);
     if (how < 3) { g.store.data.counts['how:bat'] = how + 1; g.store.touch(); g.hud.say(g.hud.how('Swing when the ring closes', 'Tap Swing when the ring closes. The stick aims.'), 6); }
     g.act = this.act;
     this.tell();
@@ -119,7 +125,7 @@ export class Batting {
   }
   /** Ready for the next pitch. */
   private next(fresh = false) {
-    this.phase = 'ready'; this.t = 0; this.wait = fresh ? 0.9 : 0.55;
+    this.phase = 'ready'; this.t = 0; this.wait = fresh ? 0.9 : 0.55 + this.pause; this.pause = 0;
     this.due = -1; this.hit = null; this.held = false;
     if (this.fore && !fresh) this.cut = hypot(this.eye.x - HOME.x, this.eye.z - HOME.z) > 16;
     this.ball = null; this.fore = null; this.trail.clear();
@@ -166,13 +172,20 @@ export class Batting {
       if (this.t > this.wait) { this.phase = 'windup'; this.t = 0; this.team.wind(); }
     } else if (this.phase === 'windup') {
       if (go) this.press(0, raw);
-      if (this.t >= WINDUP) { this.phase = 'pitch'; this.t -= WINDUP; this.trail.clear(); audio.hiss(900, 0.8, 0.05, 0.16, 0, 0.03, 'bandpass', 1700); }
+      if (this.t >= WINDUP) { this.phase = 'pitch'; this.t -= WINDUP; this.trail.clear(); audio.hiss(900, 0.8, 0.05, 0.16, 0, 0.03, 'bandpass', 1700); this.thrown(); }
     }
     if (this.phase === 'pitch') this.pitching(go, raw); else if (this.phase === 'flight') this.flying(go, dt); else if (this.phase === 'over') { if (go && this.t > 0.8) { this.deal(false); } }
     this.stay();
     this.draw();
     this.act.keys = this.phase === 'over' ? [AGAIN, LEAVE, VIEW] : g.hud.touch ? [SWINGS, LEAVE, VIEW] : [SWINGS, AIMS, LEAVE, VIEW];
     this.act.note = this.note();
+  }
+  /** The ball has left the hand. A kind that is new gets its name, once. */
+  private thrown() {
+    const p = this.pitches[this.score.marks.length], [x, z] = fromHome(18.3, 0);
+    this.meets = p.y;
+    if (this.named.has(p.kind)) return;
+    this.named.add(p.kind); this.words.say(2, NAMES[p.kind], x, fieldY(x, z) + 2.6, z, 1.4);
   }
   private note() {
     const s = this.score, n = s.marks.length, hits = `${s.hits} ${s.hits === 1 ? 'hit' : 'hits'}`, over = this.phase === 'over';
@@ -209,52 +222,56 @@ export class Batting {
     const p = this.pitches[this.score.marks.length], at = t - ago;
     this.late = at - (this.g.hud.touch ? 0.045 : 0.02) + SWING - p.time;
     const c = this.g.stage.conditions.wind, w = tamed([c[0], c[1]]), into = max(0, -(w[0] * sin(AIM) - w[1] * cos(AIM)));
-    // Wind in the face is made good in part, so that a home run stays possible, and so is a long wait for one.
-    this.hit = contact(this.late, this.aim, p, 0.005 * into + min(0.05, 0.004 * this.waited), this.rnd);
+    // Wind in the face is made good in part, so that a home run stays possible, and so is a long wait for one, most of all for the very first.
+    this.hit = contact(this.late, this.aim, p, 0.005 * into + (this.g.quests.has('homerun') ? min(0.05, 0.004 * this.waited) : min(0.12, 0.008 * this.waited)), this.rnd);
     this.waited++;
     this.whoosh(1);
     this.swing = 0;
-    // The bat meets the ball at the plate: it waits for an early one, and hurries for a late one.
-    this.due = this.hit ? max(p.time, at + 0.05) : -2;
-    this.start_ = at;
+    // The bat waits for the ball after an early swing, and hurries after a late one. Early ones are met a little further in front, late ones deeper,
+    // and there the bat is turned to where the ball is going to be.
+    this.began = at; this.due = this.hit ? max(p.time + 0.09 * min(0, this.late), at + 0.05) : -2;
+    if (!this.hit) return;
+    const [f, y] = this.seen(p, this.due);
+    this.meets = max(0.4, y); this.turned = clamp(Math.asin(clamp((0.6 - f) / 0.578, -1, 1)) + 0.16, -0.6, 1.1);
   }
-  private start_ = 0;
+  /** Time in the pitch at which the swing began, and how much further round or back than usual the bat is when it meets the ball. */
+  private began = 0; private turned = 0;
+  /** Where the pitch is after `t` seconds. One that is met late comes in slower at the very end, or the bat would never get to it. */
+  private seen(p: Pitch, t: number) { const from = max(p.time, this.began); return along(p, this.due > 0 && t > from ? from + (t - from) * 0.35 : t, this.way); }
   private whoosh(n: number) { audio.hiss(500, 0.7, 0.10 * n, 0.15, 0.03, 0.05, 'bandpass', 1500); }
 
   private pitching(go: boolean, raw: number) {
     const p = this.pitches[this.score.marks.length];
     if (go) this.press(this.t, raw);
     if (this.due > 0) {
-      this.swing = SWING * clamp((this.t - this.start_) / max(0.02, this.due - this.start_));
+      this.swing = SWING * clamp((this.t - this.began) / max(0.02, this.due - this.began));
       if (this.t >= this.due) { this.meet(p); return; }
     }
+    if (this.due === -2 && this.t > p.time) { this.due = -3; this.words.say(0, verdict(this.late), ...this.plate(1.5), 1.2); }
     if (this.t < p.time + 0.55) return;
     // It has gone by.
-    const swung = this.due === -2;
-    if (swung) this.words.say(0, this.late < 0 ? 'Too early' : 'Too late', ...this.plate(1.5), 1.1);
     audio.hiss(260, 0.8, 0.10, 0.09); // the pad behind the plate
-    this.count(swung ? 'miss' : 'take');
+    this.count(this.due === -3 ? 'miss' : 'take');
   }
   /** Where a word about a swing stands: over the plate, or in the middle of the screen for whoever looks through the eyes of the batter. */
   private plate(up: number): [number, number, number] { if (this.first) return [NaN, 0.42, 0]; const [x, z] = fromHome(MEET, 0.35); return [x, fieldY(x, z) + up, z]; }
 
   /** Bat on ball. */
   private meet(p: Pitch) {
-    const { g } = this, h = this.hit!, e = abs(this.late), way: [number, number, number] = [0, 0, 0];
-    along(p, this.t, way);
+    const { g } = this, h = this.hit!, e = abs(this.late), way = this.seen(p, this.due);
     const b = (this.ball = off(h, p)), [x, z] = fromHome(max(-0.6, way[0]), way[2]);
     b.x = x; b.z = z; b.y = fieldY(x, z) + max(0.3, way[1]);
-    this.swing = SWING; this.phase = 'flight'; this.t = 0; this.acc = 0; this.end = 0; this.touched = false; this.where = ''; this.feet = 0;
+    this.swing = SWING; this.phase = 'flight'; this.t = 0; this.acc = 0; this.end = 0; this.touched = this.roar = false; this.where = ''; this.feet = 0;
     this.park.reset(); this.park.wind = tamed(g.stage.conditions.wind);
     this.fore = this.forecast(b);
-    this.sweet = e < 0.017 && h.up > -5 * D && h.up < 45 * D;
-    if (this.sweet) this.slow = 0.10;
+    const sweet = e < RIGHT && h.up > -5 * D && h.up < 45 * D;
+    if (sweet) this.slow = 0.1;
     this.trail.clear(); this.trail.color.setRGB(1, 1, 1);
     // A clean hit cracks, a bad one only clacks.
     const solid = clamp((h.v / MPH - 50) / 45);
-    audio.play('crack', 0.45 + 0.55 * solid); if (this.sweet) { audio.tone(150, 0.30, 0.16, 'sine', 0, 0.001, 70); audio.hiss(3200, 0.9, 0.25, 0.05, 0, 0.001); }
-    g.fx.burst(b.x, b.y, b.z, this.sweet ? 9 : 4, 2.2, { size: 0.05, life: 0.35, color: 0xf3ead6, alpha: 0.8, fall: 5 });
-    this.words.say(0, e < 0.017 ? 'Right on it' : `${e > 0.075 ? 'Way too' : e > 0.045 ? 'Too' : 'A little'} ${this.late < 0 ? 'early' : 'late'}`, ...this.plate(1.7), 0.95);
+    audio.play('crack', 0.45 + 0.55 * solid); if (sweet) { audio.tone(150, 0.30, 0.16, 'sine', 0, 0.001, 70); audio.hiss(3200, 0.9, 0.25, 0.05, 0, 0.001); }
+    g.fx.burst(b.x, b.y, b.z, sweet ? 9 : 4, 2.2, { size: 0.03, life: 0.35, color: 0xf3ead6, alpha: 0.8, fall: 5 });
+    this.words.say(0, verdict(this.late), ...this.plate(1.7), 0.95);
     this.team.chase(this.fore);
     if (this.fore.homer || (this.fore.long && this.fore.far > 100)) audio.play('cheer', 0.12 * min(1, this.crowd.fans.length / 15)); // they see it coming
   }
@@ -304,7 +321,7 @@ export class Batting {
     const P = this.park, b = this.ball!, f = this.fore!, rest = b.state === 'rest', since = this.t - this.landed;
     if (P.homer) {
       if (!this.feet && (this.touched || rest)) { this.feet = max(Math.round(f.far * FEET), this.where ? 0 : Math.round(fence(0).d)); this.words.say(1, `${this.feet} ft`, b.x, b.y + 1.5, b.z, 2.6, true); }
-      if (rest || (this.touched && (since > 0.6 || P.street)) || this.t > 8) this.homer();
+      if (rest || (this.touched && (since > 0.45 || P.street)) || this.t > 8) this.homer();
       return;
     }
     if (P.ruling === 'foul') { this.words.say(1, 'Foul', b.x, b.y + 1.2, b.z, 1); this.end = this.t < 1 ? 0.95 : 0.6; return; }
@@ -321,11 +338,11 @@ export class Batting {
   private homer() {
     const { g } = this, b = this.ball!, P = this.park, S = g.store.data, k = P.street ? (b.x > -372 ? 'onto Sheffield Avenue' : 'onto Waveland Avenue') : this.where || 'into the bleachers';
     this.end = 1.35; this.waited = 0;
-    this.crowd.react('cheer', 5); audio.play('cheer', 0.9 * this.loud);
     this.boards.homer(this.feet, k);
+    // The very first one: the card of the quest takes the place of the one here, and the pitcher waits until it has been read.
+    if (!g.quests.has('homerun')) { g.quests.complete('homerun'); this.pause = 2.4; }
     g.hud.announce('Home run', k[0].toUpperCase() + k.slice(1), '', true); // how far is written where it came down
     if (P.street && !S.counts.waveland) { S.counts.waveland = 1; g.store.touch(); g.progress.gain(100, `Hit one ${k}`); }
-    g.quests.complete('homerun');
   }
   private result(): Mark {
     const P = this.park;
@@ -339,6 +356,7 @@ export class Batting {
   /** What the park has to say about the ball. */
   private heard(e: Event, b: Ball) {
     const near = audio.near(b.x, b.z, 330), d = Math.round(hypot(b.x - HOME.x, b.z - HOME.z) * FEET);
+    if (this.park.homer && !this.roar) { this.roar = true; this.crowd.react('cheer', 5); audio.play('cheer', 0.9 * this.loud); } // the moment it is over the wall
     if ((e === 'fair' || e === 'foul') && !this.touched) { this.touched = true; this.landed = this.t; }
     if (e === 'fair') { if (b.state !== 'roll') audio.hiss(230, 0.8, 0.5 * near, 0.07); if (!this.feet && this.hit && this.hit.up > 5 * D && !this.where) this.feet = d; }
     if (e === 'ivy') { this.touched = true; this.landed = this.t; this.where ||= 'ivy'; if (!this.feet) this.feet = d; audio.hiss(1900, 0.6, 0.45 * near, 0.2, 0, 0.01); }
@@ -392,17 +410,16 @@ export class Batting {
     S.clear();
     let shown = false;
     if (this.phase === 'pitch') {
-      const w = this.way; along(p, this.t, w);
-      const [x, z] = fromHome(w[0], w[2]), g0 = fieldY(x, z), y = g0 + max(0.05, w[1]), [r, q, b] = TINT[p.kind], left = p.time - SWING - this.t;
+      const w = this.seen(p, this.t), [x, z] = fromHome(w[0], w[2]), g0 = fieldY(x, z), y = g0 + max(0.05, w[1]), [r, q, b] = TINT[p.kind], left = p.time - SWING - this.t;
       if (w[0] > -11) {
         shown = true; this.place(x, y, z, 4.4 * px, C);
         trail.color.setRGB(r, q, b); trail.add(x, y, z, 0.25);
         S.put(SHADE, x, g0 + 0.03, z, 0.16, 0.5);
       }
-      // The ring closes on the place where bat and ball meet, just when it is time to swing.
-      if (this.due < 0 && this.due !== -2 && left > -0.07) {
-        const k = max(0, left) / (p.time - SWING), a = soft(0, 0.16, this.t) * (left < 0 ? 1 + left / 0.07 : 1);
-        if (this.first) S.put(RING, x, y, z, 0.07 + 0.9 * k, a, r, q, b); else { const [X, Z] = fromHome(MEET, p.r); S.put(RING, X, fieldY(X, Z) + p.y, Z, 0.105 + 0.62 * k, a, r, q, b); }
+      // The ring closes on a small one, where bat and ball meet, just when it is time to swing. Through the eyes of the batter it closes on the ball.
+      if (this.due === -1 && left > -0.08) {
+        const k = max(0, left) / (p.time - SWING), a = soft(0, 0.16, this.t) * (left < 0 ? 1 + left / 0.08 : 1), now = soft(0.05, 0.01, left), R = r + (GOLD[0] - r) * now, Q = q + (GOLD[1] - q) * now, B = b + (GOLD[2] - b) * now;
+        if (this.first) S.put(RING, x, y, z, 0.07 + 0.9 * k, a, R, Q, B); else { const [X, Z] = fromHome(MEET, p.r), Y = fieldY(X, Z) + p.y; S.put(MEETS, X, Y, Z, 0.1, 0.5 * a); S.put(RING, X, Y, Z, 0.1 + 0.62 * k, a, R, Q, B); }
       }
     } else if (this.phase === 'flight' && this.ball) {
       const b = this.ball, f = this.fore!;
@@ -417,7 +434,7 @@ export class Batting {
     // The aim: clear while it moves, faint while he waits, all but gone when the ball is on its way.
     if (this.phase === 'ready' || this.phase === 'windup' || this.phase === 'pitch') {
       const a = max(this.phase === 'pitch' ? 0 : n < 2 && !this.rounds ? 0.7 : 0.3, 0.85 * (1 - soft(0.7, 1.4, this.moved))) * soft(0.5, 1, this.since);
-      for (let i = 0; i < DOTS; i++) { const [x, y, z] = this.reach(i / (DOTS - 1)); S.put(i, x, y, z, 0.034 * (1 + 0.5 * (i / DOTS)), a * (1 - 0.45 * (i / DOTS))); }
+      for (let i = 0; i < DOTS; i++) { const [x, y, z] = this.reach(i / (DOTS - 1)), near = this.first ? min(1, hypot(x - C.x, y - C.y, z - C.z) / 7) : 1; S.put(i, x, y, z, 0.034 * near * (1 + 0.5 * (i / DOTS)), a * (1 - 0.45 * (i / DOTS))); }
     }
   }
   private way: [number, number, number] = [0, 0, 0];
@@ -426,9 +443,8 @@ export class Batting {
   private tint() { const s = snowy(); this.white.userData.snow = s; const c = this.white.geometry.getAttribute('pcol') as THREE.BufferAttribute; for (let i = 0; i < c.count; i++) if (c.getW(i) > 0.02) c.setXYZ(i, 1, s ? 0.42 : 1, s ? 0.1 : 1); c.needsUpdate = true; }
 
   private pose(_dt: number) {
-    const { g } = this, P = g.player, A = g.avatar, p = this.pitches[min(this.score.marks.length, this.pitches.length - 1)];
-    if (this.phase === 'pitch' || this.phase === 'flight') this.meets = p?.y ?? 0.85;
-    const watch = this.phase === 'flight' && this.fore!.long, turn = this.due > 0 || this.phase === 'flight' ? clamp(-this.late * 5, -0.5, 0.5) : 0;
+    const { g } = this, P = g.player, A = g.avatar;
+    const watch = this.phase === 'flight' && this.fore!.long, turn = this.due > 0 ? this.turned : 0;
     const q = batter(this.swing, this.meets, turn, this.clock, watch), k = soft(0, 0.5, this.since);
     A.root.visible = true;
     // Seen through his own eyes the arms sink out of the picture once the ball is on its way.
@@ -442,42 +458,45 @@ export class Batting {
 
   // ----------------------------------------------------------------- camera --
   private view(dt: number, cam: THREE.PerspectiveCamera) {
-    const { g } = this, st = g.stage, tall = cam.aspect < 0.9, b = this.ball, f = this.fore, base = (cam.fov * g.settings.fov) / (g.settings.fov + st.zoom), y0 = fieldY(HOME.x, HOME.z);
+    const { g } = this, st = g.stage, tall = cam.aspect < 0.9, b = this.phase === 'flight' ? this.ball : null, f = this.fore, base = (cam.fov * g.settings.fov) / (g.settings.fov + st.zoom), y0 = fieldY(HOME.x, HOME.z);
     const spot = (q: THREE.Vector3, F: number, r: number, up: number) => { const [x, z] = fromHome(F, r); q.set(x, y0 + up, z); };
-    let rate = 7, look = 11, fov = tall ? (2 * atan2(0.27, cam.aspect)) / D : 41 * min(1.2, max(1, 1.6 / cam.aspect));
-    if (this.first) {
-      spot(to, BOX.f + 0.12, BOX.r + 0.1, 1.53); fov = tall ? 64 : 54; rate = 16;
-      if (this.phase === 'flight' && b) { target.set(b.x, b.y, b.z); const d = target.distanceTo(to); fov = max(tall ? 26 : 17, fov * min(1, 34 / max(1, d))); look = 14; } else spot(target, 18, 0.6, 0.1);
-    } else {
-      if (tall) spot(to, -6.3, 0.42, 2.3); else spot(to, -4.6, 0.72, 1.98);
-      if (tall) spot(target, 13, -0.85, 1.35); else spot(target, 14, -0.45, 0.72);
-      if (this.phase === 'flight' && b && f && this.t > 0.09) {
-        const d = hypot(b.x - HOME.x, b.z - HOME.z), up = b.y - y0;
-        if (f.long) {
-          // Up and after it, some way behind and above, never into the bleachers.
-          const [F, r] = toHome(b.x, b.z), a = atan2(r, max(1, F)), most = fence(clamp(a, -44 * D, 44 * D)).d - (f.street ? 5 : f.homer ? 13 : 9), go = min(most, max(0, d - (f.homer ? 25 : 21))), k = soft(0.2, 1.35, this.t), over = f.homer ? soft(0.55, 1, d / (most + 13)) : 0;
-          spot(chase, go * cos(a) - 4.6 * (1 - k), go * sin(a), 3.2 + 0.7 * up * (1 - over * 0.6) + over * (f.street || this.park.street ? 25 : 12.5));
-          to.lerp(chase, k);
-          rate = 2.6 + 2.5 * k; look = 13 - 4 * k; fov = (tall ? 74 : 54) - (tall ? 10 : 8) * over;
-          target.set(b.x, b.y - 2.2 * k * (1 - over), b.z); // some of the ground stays in the picture
-        } else {
-          to.y += 1.1 * soft(0.2, 1, this.t); rate = 4;
-          target.set(b.x, max(y0 + 0.4, b.y), b.z); look = 10;
-          fov = max(tall ? 24 : 15, fov * min(1, 26 / max(1, d * 0.8)));
-        }
-      }
+    // Thumbs and messages need the lower part of a small screen. There one looks down more, which moves the plate up.
+    const small = g.hud.touch || innerWidth < 1180;
+    let rate = 7, k = 0, drop = 0, fov = this.first ? (tall ? 64 : 54) : tall ? (2 * atan2(0.27, cam.aspect)) / D : 41 * min(1.2, max(1, 1.6 / cam.aspect));
+    if (this.first) { spot(to, BOX.f + 0.12, BOX.r + 0.1, 1.53); spot(rest, 18, 0.6, 0.1); rate = 16; } else if (tall) { spot(to, -6.3, 0.42, 2.3); spot(rest, 13, -0.85, small ? -1.66 : 1.35); } else { spot(to, -4.6, 0.72, 1.98); spot(rest, 14, -0.45, small ? -0.24 : 0.72); }
+    if (b && f) {
+      const d = hypot(b.x - HOME.x, b.z - HOME.z), up = b.y - y0;
+      k = soft(0.02, 0.34, this.t);
+      if (this.first) {
+        // The eyes stay on the pitcher until the ball has come out in front.
+        k = soft(2, 13, hypot(b.x - to.x, b.y - to.y, b.z - to.z)); fov = max(tall ? 30 : 22, fov * min(1, 40 / max(1, d)));
+      } else if (f.long) {
+        // Up and after it, some way behind and above, never into the bleachers.
+        const [F, r] = toHome(b.x, b.z), a = atan2(r, max(1, F)), most = fence(clamp(a, -44 * D, 44 * D)).d - (f.street ? 5 : f.homer ? 13 : 9), go = min(most, max(0, d - (f.homer ? 25 : 21))), q = soft(0.2, 1.35, this.t), over = f.homer ? soft(0.55, 1, d / (most + 13)) : 0;
+        spot(chase, go * cos(a) - 4.6 * (1 - q), go * sin(a), 3.2 + 0.7 * up * (1 - over * 0.6) + over * (f.street || this.park.street ? 25 : 12.5));
+        to.lerp(chase, q);
+        rate = 2.6 + 2.5 * q; fov += ((tall ? 74 : 54) - fov) * soft(0.1, 1.2, this.t) - (tall ? 10 : 8) * over;
+        drop = 2.2 * q * (1 - over); // some of the ground stays in the picture
+      } else { to.y += 1.1 * soft(0.2, 1, this.t); rate = 4; fov = max(tall ? 24 : 15, fov * min(1, 26 / max(1, d * 0.8))); }
     }
-    if (this.cut) { this.eye.copy(to); this.at.copy(target); this.fov = fov; this.cut = false; } else {
-      this.eye.lerp(to, lag(rate, dt)); this.at.lerp(target, lag(look, dt)); this.fov += (fov - this.fov) * lag(5, dt);
-    }
-    cam.position.copy(this.eye);
+    if (this.cut) { this.eye.copy(to); this.drift.set(0, 0, 0); this.fov = fov; } else { glide(this.eye, to, this.drift, rate * 2, dt); this.fov += (fov - this.fov) * lag(5, dt); }
+    const { eye, look } = this;
+    want.copy(rest).sub(eye).normalize();
+    if (b && k > 0) want.lerp(to.set(b.x - eye.x, max(y0 + 0.4, b.y) - drop - eye.y, b.z - eye.z).normalize(), k).normalize();
+    if (this.cut) { look.copy(want); this.turn.set(0, 0, 0); } else { glide(look, want, this.turn, b ? 13 : 8, dt); look.normalize(); }
+    this.cut = false;
+    cam.position.copy(eye);
     // The ground may rise under a camera that swings low.
     cam.position.y = max(cam.position.y, fieldY(cam.position.x, cam.position.z) + 0.4);
-    if (this.slow > 0) { const q = this.slow * 0.16; cam.position.x += (this.rnd() - 0.5) * q; cam.position.y += (this.rnd() - 0.5) * q; }
-    cam.lookAt(this.at);
+    cam.lookAt(want.copy(cam.position).add(look));
     st.zoom = (g.settings.fov * this.fov) / base - g.settings.fov;
     st.lens();
     return true;
   }
 }
-const to = new THREE.Vector3(), target = new THREE.Vector3(), chase = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), aimed = new THREE.Vector3();
+const to = new THREE.Vector3(), rest = new THREE.Vector3(), want = new THREE.Vector3(), chase = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), aimed = new THREE.Vector3(), XYZ = ['x', 'y', 'z'] as const;
+/** Move `q` to `goal` as if on a soft spring, with `v` as its speed: no jolt at the start, no swinging past the end. `w` is how stiff it is. */
+function glide(q: THREE.Vector3, goal: THREE.Vector3, v: THREE.Vector3, w: number, dt: number) {
+  const x = w * dt, k = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+  for (const c of XYZ) { const d = q[c] - goal[c], t = (v[c] + w * d) * dt; v[c] = (v[c] - w * t) * k; q[c] = goal[c] + (d + t) * k; }
+}

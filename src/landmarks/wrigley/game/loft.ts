@@ -20,7 +20,7 @@ const LADDER = { e: 3.7, p: -0.8, stand: -1.16 };
 const builder = () => new Builder(BOARD.x, 0, BOARD.z, Math.atan2(BOARD.nx, BOARD.nz));
 const spot = (e: number, p: number) => { const [x, , z] = builder().world(e, 0, p); return { x, z }; };
 /** Where the scorekeeper sits, and which way he looks. */
-export const KEEPER = { ...spot(5.6, -1.35), y: FLOOR, yaw: Math.atan2(BOARD.nx, BOARD.nz) };
+export const KEEPER = { ...spot(5.95, -0.78), y: FLOOR, yaw: Math.atan2(-BOARD.nx, -BOARD.nz) };
 const FOOT = spot(LADDER.e, LADDER.stand), HEAD = spot(LADDER.e + 1.05, -1.25), DOWN = spot(LADDER.e, -2.15);
 /** Yaw of someone on the ladder. */
 const YAW = Math.atan2(-BOARD.nx, -BOARD.nz);
@@ -55,7 +55,8 @@ function climb(g: Game, up: boolean) {
       if (r !== rung) { rung = r; audio.play('step-metal', 0.7); }
       if (k < 1 || (way > 0 ? h < len : h > 0)) return;
       const to = way > 0 ? HEAD : DOWN;
-      P.x = to.x; P.z = to.z; P.y = way > 0 ? FLOOR : DECK_Y; P.eyeY = P.y + EYE;
+      P.x = to.x; P.z = to.z; P.y = way > 0 ? FLOOR : DECK_Y; P.eyeY = P.y + EYE; P.pitch = 0;
+      if (way > 0) { P.yaw = Math.atan2(-BOARD.nz, BOARD.nx) - 0.1; g.rig.cut(); } // the room lies in front, not the wall
       g.act = null;
       if (way > 0 && !g.store.data.counts.loft) { g.store.data.counts.loft = 1; g.store.touch(); g.progress.gain(20, 'Climbed into the scoreboard'); }
     },
