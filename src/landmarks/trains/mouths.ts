@@ -42,7 +42,7 @@ function mouth(g: Game, lines: Line[], m: (typeof MOUTHS)[number]): Built {
     D.quad([T - 0.05, foot, z - 2.02], [T - 0.05, foot, z + 2.02], [T - 0.05, foot + head + 0.02, z + 2.02], [T - 0.05, foot + head + 0.02, z - 2.02], DARK);
     B.fence(T - 0.05, z - 2, T - 0.05, z + 2, foot, foot + head);
     D.box(-0.06, foot + head + 0.22, z, 0.12, 0.34, 4.5, 0xc3beb1, M.CONCRETE); // lintel
-    D.box(-0.04, foot + head + 0.24, z + 2.7, 0.08, 0.16, 0.3, 0xffc870, M.LAMP);
+    D.box(-0.04, foot + head + 0.24, z + Math.sign(z) * 2.7, 0.08, 0.16, 0.3, 0xffc870, M.LAMP); // on the outer side
   }
   // Deck over the first metres of the tunnel, down to the ground at its sides.
   D.box((T + m.deep) / 2, top - 0.3, 0, m.deep - T, 0.6, H * 2, 0xa9a59a, M.CONCRETE);
