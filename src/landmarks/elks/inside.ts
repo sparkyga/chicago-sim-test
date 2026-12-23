@@ -170,12 +170,12 @@ export function shaft() {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
-    uniforms: { uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: U.uSunCol, uSkyMid: U.uSkyMid, uTime: U.uTime, uLen: { value: 31 } },
+    uniforms: { uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: U.uSunCol, uSkyMid: U.uSkyMid, uTime: U.uTime, uLen: { value: 31 }, uFade: { value: 1 } },
     vertexShader: `uniform vec3 uSun; uniform float uLen; varying vec3 vN, vV; varying float vK, vSky;
       void main() { float sky = step(1.5, position.y), k = position.y - sky * 2.0; vec3 d = sky > 0.5 ? vec3(0.0, 1.0, 0.0) : uSun; float r = sky > 0.5 ? mix(2.6, 6.2, k) : 2.55;
         vec3 p = vec3(position.x * r, 39.4, position.z * r) - d * (sky > 0.5 ? 30.6 : uLen) * k; vN = normalize(cross(vec3(-position.z, 0.0, position.x), d)); vec4 w = modelMatrix * vec4(p, 1.0); vV = cameraPosition - w.xyz; vN = mat3(modelMatrix) * vN; vK = k; vSky = sky; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `uniform vec3 uSunCol, uSkyMid; uniform float uTime; varying vec3 vN, vV; varying float vK, vSky;
-      void main() { float f = abs(dot(normalize(vN), normalize(vV))), a = pow(f, 1.8) * smoothstep(0.0, 0.05, vK) * (1.0 - smoothstep(0.55, 1.0, vK) * (vSky > 0.5 ? 1.0 : 0.75)); gl_FragColor = vec4((vSky > 0.5 ? uSkyMid * 0.035 : uSunCol * 0.05) * a, 1.0);
+    fragmentShader: `uniform vec3 uSunCol, uSkyMid; uniform float uTime, uFade; varying vec3 vN, vV; varying float vK, vSky;
+      void main() { float f = abs(dot(normalize(vN), normalize(vV))), a = pow(f, 1.8) * smoothstep(0.0, 0.05, vK) * (1.0 - smoothstep(0.55, 1.0, vK) * (vSky > 0.5 ? 1.0 : 0.75)); gl_FragColor = vec4((vSky > 0.5 ? uSkyMid * 0.035 : uSunCol * 0.05 * uFade) * a, 1.0);
         #include <colorspace_fragment>
       }`,
   }));

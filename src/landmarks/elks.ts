@@ -28,9 +28,8 @@ export function elks(g: Game) {
   const [nx, nz] = at(ELK.x + 1.5, 2.05), [sx, sz] = at(0, 0);
   /** Standing on the floor of the hall. */
   const within = () => Math.hypot(P.x - HALL.x, P.z - HALL.z) < R.hall && P.y > Y.floor - 0.4 && P.y < 16;
-  g.each.push((dt) => {
-    if (!(dt > 0) || Math.abs(P.x - HALL.x) > 60 || Math.abs(P.z - HALL.z) > 60 || !g.input.active) return;
-    if (g.act || !g.garage.walking) return;
+  g.each.push(() => {
+    if (Math.abs(P.x - HALL.x) > 60 || Math.abs(P.z - HALL.z) > 60 || !g.input.active || g.act || !g.garage.walking) return;
     // The nose of the elk south of the door hangs over the edge of its plinth.
     const d = Math.hypot(P.x - nx, P.z - nz);
     if (d < 1.9 && Math.abs(P.y - Y.terrace) < 0.8) g.prompts.offer({ label: 'Pat the elk', dist: d, act: () => pat(g) });
@@ -125,7 +124,10 @@ function hall() {
     for (const r of rooms) r.level = 0.60 + 0.05 * (1 - n);
     sun.set(d.x * C - d.z * S, d.y, d.x * S + d.z * C);
     const u = (beam.material as THREE.ShaderMaterial).uniforms;
-    u.uSun.value.copy(sun); u.uLen.value = shaftLength(sun);
+    u.uSun.value.copy(sun);
+    // Below 30 degrees or so the beam would graze the dome and come out on top of it.
+    const high = Math.min(1, Math.max(0, (sun.y - 0.48) / 0.14));
+    u.uFade.value = high; u.uLen.value = high ? shaftLength(sun) : 0;
   };
   return { root: G, rooms, update, dispose: () => { HALL_LIGHT.built = false; } };
 }
