@@ -260,7 +260,9 @@ export class Kit {
     slab([P(-hd, -hw, -0.4), P(-hd, hw, -0.4), P(-hd, hw, lo), P(-hd, -hw, lo)], wall, M.BOARDS);
     for (const v of [-hw, hw]) slab([P(-hd, v, -0.4), P(hd, v, -0.4), P(hd, v, h), P(-hd, v, lo)], wall, M.BOARDS);
     slab([P(-hd - 0.3, hw + 0.3, lo - 0.02), P(hd + 0.4, hw + 0.3, h + 0.06), P(hd + 0.4, -hw - 0.3, h + 0.06), P(-hd - 0.3, -hw - 0.3, lo - 0.02)], roof, M.SHINGLE);
-    for (const [u0, v0, u1, v1] of [[-hd, -hw, -hd, hw], [-hd, -hw, hd, -hw], [-hd, hw, hd, hw]]) { const A = P(u0, v0, 0), B = P(u1, v1, 0); this.B.fence(A[0], A[2], B[0], B[2], y - 0.4, y + h); }
+    // Too low for people: solid, or their heads would stick out of the roof. Animals do not mind.
+    if (h < 2) this.B.block([[-hd, -hw], [hd, -hw], [hd, hw], [-hd, hw]].map(([u, v]) => { const p = P(u, v, 0); return [p[0], p[2]]; }), y - 0.4, y + lo);
+    else for (const [u0, v0, u1, v1] of [[-hd, -hw, -hd, hw], [-hd, -hw, hd, -hw], [-hd, hw, hd, hw]]) { const A = P(u0, v0, 0), B = P(u1, v1, 0); this.B.fence(A[0], A[2], B[0], B[2], y - 0.4, y + h); }
     return { x, z, r: Math.hypot(hw, hd) + 0.1 };
   }
 

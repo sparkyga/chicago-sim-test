@@ -163,7 +163,13 @@ export function lionhouse(g: Game): Built {
   const house = H.root(g.input.touch), dark = new NearShadow(house.children[0] as THREE.Mesh, 60), root = new THREE.Group();
   // The map has a roof over the yards beside the pavilion. It is not drawn here, but the lawn below it is missing.
   root.add(house, mend(g, 1391.6, -164.4, 1396.4, -159.6), mend(g, 1367.6, -164.4, 1371.4, -159.6));
-  return { root, solids: B.solids, floors: B.floors, update: (_dt, d) => { dark.update(g.player.x, g.player.z); if (house.children[1]) house.children[1].visible = d < 130; } };
+  // From far away the hall inside is not built. Dark glass in the arches then, or one would look through the whole building.
+  const far = new Hall();
+  for (const h of holes) far.m.fill(Xn, N + 0.3, h, 0x1d2629, M.GLASS);
+  far.m.fill(Zw, X0 + 0.48, gate, 0x1d2629, M.GLASS); far.m.fill(Ze, X1 - 0.48, gate, 0x1d2629, M.GLASS);
+  const shut = far.root(g.input.touch, false);
+  root.add(shut);
+  return { root, solids: B.solids, floors: B.floors, update: (_dt, d) => { dark.update(g.player.x, g.player.z); if (house.children[1]) house.children[1].visible = d < 130; shut.visible = !g.sites.live.has('zoo-hall'); } };
 }
 
 /** Glass pavilion: a wide window on the mall, a passage, and a round room among the lions. */
@@ -175,7 +181,7 @@ function pavilion(H: Hall) {
   const roofAt = (i: number) => (i >= 2 && i <= 15 ? 10.7 : 9.35);
   for (let i = 0; i < n; i++) {
     const j = (i + 1) % n, [ax, az] = LOOP[i], [bx, bz] = LOOP[j];
-    if (i === 8) continue; // the wall of the hall
+    if (i === 8) { S.quad([ax, F - 0.2, az], [bx, F - 0.2, bz], [bx, rampY(bz), bz], [ax, rampY(az), az], 0xb9ad98, M.TILE); continue; } // the wall of the hall: only the edge of the floor, which shows a little at the three ways in
     const l = Math.hypot(bx - ax, bz - az), k = Math.max(1, Math.round(l / 2.6)), front = i === 18, top = Math.min(roofAt(i), roofAt(j === 0 ? 0 : i));
     for (let q = 0; q < k; q++) {
       const t0 = q / k, t1 = (q + 1) / k, px = ax + (bx - ax) * t0, pz = az + (bz - az) * t0, qx = ax + (bx - ax) * t1, qz = az + (bz - az) * t1, y0 = rampY(pz), y1 = rampY(qz);

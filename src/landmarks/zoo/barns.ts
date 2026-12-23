@@ -13,6 +13,9 @@ const RED = 0xa03c2e, DARK = 0x86301f, WHITE = 0xefe9dc, ROOF = 0x5d5a58, WOODS 
 const N = alongX(true), S_ = alongX(), W = alongZ(), E = alongZ(true);
 const door = (c: number, w: number, y: number, h: number): Hole => ({ c, r: w / 2, sill: y, spring: y + h, flat: true });
 
+/** From a to b in strips up to 1.2 m wide where the top slopes, each as high as its lower side: solids have flat tops. */
+const strips = (a: number, b: number, top: number | ((u: number) => number)): [number, number, number][] => { if (typeof top === 'number') return [[a, b, top]]; const n = Math.max(1, Math.ceil((b - a) / 1.2)), at = (i: number) => a + ((b - a) * i) / n; return Array.from({ length: n }, (_, i) => [at(i), at(i + 1), Math.min(top(at(i)), top(at(i + 1)))]); };
+
 /** One barn in its own frame, with the ridge along local z. Heights are metres above the lake. */
 class Barn {
   readonly S: Shape; readonly m: Masonry; readonly B: Builder;
@@ -40,17 +43,20 @@ class Barn {
     if (prof[n - 1][1] < prof[n - 2][1]) S.quad([P[n - 1][0], P[n - 1][1], b], [P[n - 1][0], P[n - 1][1], a], [P[n - 1][0], P[n - 1][1] + th, a], [P[n - 1][0], P[n - 1][1] + th, b], WHITE, OPEN);
   }
 
-  /** Boarded wall with a stone foot. Solid between its openings, up to `hard`. */
-  wall(P: Plane, d: number, u0: number, u1: number, y0: number, top: number | ((u: number) => number), holes: Hole[] = [], o: { cuts?: number[]; hard?: number; foot?: number; color?: number; free?: boolean } = {}) {
+  /** Boarded wall with a stone foot. Solid between its openings, up to its top, unless it is `free`. */
+  wall(P: Plane, d: number, u0: number, u1: number, y0: number, top: number | ((u: number) => number), holes: Hole[] = [], o: { cuts?: number[]; foot?: number; color?: number; free?: boolean } = {}) {
     const { m, B } = this, out = outward(P), c = o.color ?? RED;
     m.face(P, d, u0, u1, y0, top, holes, c, M.BOARDS + (o.color === undefined ? OPEN : 0), o.cuts);
     if (o.foot) m.face(P, d + out * 0.05, u0, u1, y0, o.foot, holes, FOOT, M.STONE + OPEN);
     if (o.free) return;
-    const hard = o.hard ?? (typeof top === 'number' ? top : Math.max(top(u0), top(u1))), piece = (a: number, b: number, lo: number, hi: number) => { if (b - a < 0.02 || hi - lo < 0.02) return; const q = (u: number, v: number): P2 => { const p = P.at(u, 0, v); return [p[0], p[2]]; }; B.block([q(a, d), q(b, d), q(b, d - out * 0.16), q(a, d - out * 0.16)], lo, hi); };
+    const q = (u: number, v: number): P2 => { const p = P.at(u, 0, v); return [p[0], p[2]]; }, piece = (a: number, b: number, lo: number, hi?: number) => { if (b - a < 0.02) return; for (const [u, v, h] of hi === undefined ? strips(a, b, top) : [[a, b, hi]]) if (h - lo > 0.02) B.block([q(u, d), q(v, d), q(v, d - out * 0.16), q(u, d - out * 0.16)], lo, h); };
     let at = u0;
-    for (const h of [...holes].sort((p, q) => p.c - q.c)) { piece(at, h.c - h.r, y0, hard); piece(h.c - h.r, h.c + h.r, y0, h.sill); piece(h.c - h.r, h.c + h.r, h.spring, hard); at = h.c + h.r; }
-    piece(at, u1, y0, hard);
+    for (const h of [...holes].sort((p, r) => p.c - r.c)) { piece(at, h.c - h.r, y0); piece(h.c - h.r, h.c + h.r, y0, h.sill); piece(h.c - h.r, h.c + h.r, h.spring); at = h.c + h.r; }
+    piece(at, u1, y0);
   }
+
+  /** The inside of a part nobody can enter: solid from wall to wall and up to its roof, so that no push can ever put someone in there. */
+  fill(x0: number, z0: number, x1: number, z1: number, y0: number, top: number | ((u: number) => number)) { for (const [a, b, h] of strips(x0, x1, top)) this.B.block([[a, z0], [b, z0], [b, z1], [a, z1]], y0, h); }
 
   /** White board along a wall, standing or lying. */
   trim(P: Plane, d: number, u0: number, y0: number, u1: number, y1: number, w = 0.17, color = WHITE) { const o = outward(P) * 0.035; this.S.beam(P.at(u0, y0, d + o), P.at(u1, y1, d + o), w, color, OPEN); }
@@ -75,8 +81,14 @@ class Barn {
     z(a, y, a, y + h); z(b, y, b, y + h); z(a - 0.05, y, b + 0.05, y); z(a - 0.05, y + h, b + 0.05, y + h); z(c, y, c, y + h, 0.06); z(a, y + h / 2, b, y + h / 2, 0.06);
   }
 
-  /** Lettering on a wall. */
-  sign(P: Plane, d: number, c: number, y: number, w: number, name: string) { const s = P.flip ? -1 : 1, h = w / shapeOf(name) / 0.34, f = d + outward(P) * 0.06, q = (u: number, v: number) => P.at(c + u * s, y + v, f); this.k.prints.add(this.S.v, name, 0.33, 0.67); for (const v of [-h / 2, h / 2]) this.trim(P, d, c - w / 2 - 0.05, y + v, c + w / 2 + 0.05, y + v, 0.1); for (const u of [-w / 2, w / 2]) this.trim(P, d, c + u, y - h / 2, c + u, y + h / 2, 0.1); this.S.quad(q(-w / 2, -h / 2), q(w / 2, -h / 2), q(w / 2, h / 2), q(-w / 2, h / 2), 0xffffff, ART_LIT + OPEN); }
+  /** Lettering on a wall, in a white frame. */
+  sign(P: Plane, d: number, c: number, y: number, w: number, name: string) {
+    const s = P.flip ? -1 : 1, h = w / shapeOf(name) / 0.34, f = d + outward(P) * 0.06, q = (u: number, v: number) => P.at(c + u * s, y + v, f);
+    for (const v of [-h / 2, h / 2]) this.trim(P, d, c - w / 2 - 0.05, y + v, c + w / 2 + 0.05, y + v, 0.1);
+    for (const u of [-w / 2, w / 2]) this.trim(P, d, c + u, y - h / 2, c + u, y + h / 2, 0.1);
+    this.k.prints.add(this.S.v, name, 0.33, 0.67); // the lettering goes to the very next face
+    this.S.quad(q(-w / 2, -h / 2), q(w / 2, -h / 2), q(w / 2, h / 2), q(-w / 2, h / 2), 0xffffff, ART_LIT + OPEN);
+  }
 
   /** Floor of the inside, a little over the ground. */
   floor(x0: number, z0: number, x1: number, z1: number, y: number, color = SLAB, code: number = M.CONCRETE) { this.S.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], color, code); const { B } = this; B.floors.quad(B.world(x0, y, z0), B.world(x1, y, z0), B.world(x1, y, z1), B.world(x0, y, z1), 0.3); }
@@ -92,10 +104,20 @@ class Barn {
   /** Block of straw with two bands of twine. */
   bale(x: number, y: number, z: number, along = false) { const l = 1.05, w = 0.52, h = 0.44, [sx, sz] = along ? [w, l] : [l, w]; this.B.block([[x - sx / 2, z - sz / 2], [x + sx / 2, z - sz / 2], [x + sx / 2, z + sz / 2], [x - sx / 2, z + sz / 2]], y, y + h); this.S.box(x, y + h / 2, z, sx, h, sz, STRAW, M.FABRIC, 'b'); for (const t of [-0.25, 0.25]) this.S.box(x + (along ? 0 : t), y + h / 2, z + (along ? t : 0), along ? sx + 0.02 : 0.025, h + 0.02, along ? 0.025 : sz + 0.02, 0x8c6b3a, 0, 'b'); }
 
+  /** Louvred box astride the ridge. Its walls end just inside the roof, which slopes below them. `top` is the roof line it stands on. */
+  cupola(z: number, w: number, y1: number, top: (u: number) => number) {
+    const { S } = this, C = WHITE, L = M.LOUVER + OPEN, lo = (u: number) => top(u) + 0.13;
+    for (const s of [-1, 1]) {
+      const e = z + s * w, a = -s * w, b = s * w;
+      S.quad([s * w, lo(w), z + s * w], [s * w, lo(w), z - s * w], [s * w, y1, z - s * w], [s * w, y1, z + s * w], C, L);
+      S.quad([a, lo(a), e], [0, lo(0), e], [0, y1, e], [a, y1, e], C, L); S.quad([0, lo(0), e], [b, lo(b), e], [b, y1, e], [0, y1, e], C, L);
+    }
+  }
+
   /** Timber post, solid. */
   timber(x: number, z: number, y0: number, y1: number, w = 0.24) { this.S.box(x, (y0 + y1) / 2, z, w, y1 - y0, w, POST, M.BOARDS, 'tb'); this.B.post(x, z, w * 0.62, y0 - 0.2, y1); }
 
-  lamp(x: number, y: number, z: number, up: number) { this.S.beam([x, y, z], [x, up, z], 0.025, 0x2c2c2c); this.S.cyl(x, z, y - 0.08, y + 0.14, 0.24, 0.05, 10, 0x33463f, 0, false); this.S.ball(x, y - 0.06, z, 0.09, 0.09, 0.09, 7, 0xffe9bd, M.LIT); }
+  lamp(x: number, y: number, z: number, up: number) { this.S.beam([x, y, z], [x, up, z], 0.025, 0x2c2c2c); this.S.cyl(x, z, y - 0.08, y + 0.14, 0.24, 0.05, 10, 0x33463f, 0, false); this.S.cyl(x, z, y + 0.14, y - 0.08, 0.05, 0.24, 10, 0x33463f, 0, false); this.S.ball(x, y - 0.06, z, 0.09, 0.09, 0.09, 7, 0xffe9bd, M.LIT); }
 }
 
 /** Places in the dairy barn, in world metres: the cow in her stall, and the stool beside her. */
@@ -117,7 +139,7 @@ function dairy(k: Kit, rooms: Room[]) {
     [2, -10.87, -5.95, 7.78, LOW, 3, 6.6, 1, 1.1], [1, 7.78, -10.87, -H, LOW, 2, 6.6, 1, 1.1], [1, 7.78, H, 14.15, LOW, 3, 6.6, 1, 1.1], [3, 14.15, -2.5, 7.78, 8.4, 3, 6.3, 1, 1], [0, -2.5, 10.15, 14.15, 8.4, 1, 6.3, 1, 1], [3, 10.15, -12.3, -2.5, LOW, 3, 6.6, 1, 1.1], [0, -12.3, -15.87, 10.15, LOW, 7, 6.7, 1, 1.1], [2, -15.87, -12.3, -5.95, LOW, 2, 6.7, 1, 1.1], [1, -5.95, -15.87, -10.87, LOW, 1, 6.7, 1, 1.1]];
   for (const [p, d, a, e, y, n, sill, w, h] of wing) {
     const P = [N, S_, W, E][p], west = p === 2 && d === -10.87;
-    b.wall(P, d, a, e, 4.2, y, west ? [pass] : [], { foot: 5.95 });
+    b.wall(P, d, a, e, 4.2, y, west ? [pass] : [], { foot: 5.95, free: !west });
     for (let i = 0; i < n; i++) { const c = a + ((e - a) * (i + 0.5)) / n + (west ? 1.6 : 0); if (!west || Math.abs(c - pass.c) > 3.4) b.pane(P, d, c, sill, w, h); }
     b.trim(P, d, a - 0.05, y - 0.02, e + 0.05, y - 0.02, 0.3); for (const u of [a, e]) b.trim(P, d, u, 5.9, u, y - 0.1, 0.17);
   }
@@ -125,15 +147,15 @@ function dairy(k: Kit, rooms: Room[]) {
   lid(-10.87, -H, -5.95, z1, LOW); lid(-15.87, -H, -12.3, -5.95, LOW); lid(-H, H, -12.3, z0, LOW); lid(H, 10.15, -12.3, z1, LOW); lid(10.15, 14.15, -2.5, z1, 8.4);
   S.quad([10.15, 8.4, z1], [10.15, 8.4, -2.5], [10.15, LOW, -2.5], [10.15, LOW, z1], RED, M.BOARDS);
   // Nave.
-  b.wall(S_, z1 + 0.06, -H, H, 4.6, top, [front], { cuts, hard: 13.2, foot: 5.95 }); b.wall(N, z0, -H, H, LOW - 0.1, top, [], { cuts, hard: 13.2 });
-  for (const [P, d] of [[W, -H], [E, H]] as const) { b.wall(P, d, z0, z1 + 0.06, LOW - 0.1, 12.1, [], { hard: 12.1 }); for (const c of [-4.4, 0, 4.4]) b.pane(P, d, c, 10.05, 1.5, 0.95); }
+  b.wall(S_, z1 + 0.06, -H, H, 4.6, top, [front], { cuts, foot: 5.95 }); b.wall(N, z0, -H, H, LOW - 0.1, top, [], { cuts });
+  for (const [P, d] of [[W, -H], [E, H]] as const) { b.wall(P, d, z0, z1 + 0.06, LOW - 0.1, 12.1); for (const c of [-4.4, 0, 4.4]) b.pane(P, d, c, 10.05, 1.5, 0.95); }
   b.roof(prof, z0, z1 + 0.06);
   b.frame(S_, z1 + 0.06, front, 0.22); b.leaf(S_, z1 + 0.06, -2.62, 1.75, F, 3.1, true); b.leaf(S_, z1 + 0.06, 2.62, 1.75, F, 3.1, true); b.trim(S_, z1 + 0.15, -3.6, F + 3.26, 3.6, F + 3.26, 0.1, 0x3a3a3c);
   b.sign(S_, z1 + 0.06, 0, F + 3.8, 3.2, 'dairy'); b.leaf(S_, z1 + 0.06, 0, 1.6, 10.5, 1.7); for (const u of [-H, H]) b.trim(S_, z1 + 0.06, u, 5.9, u, 12, 0.2);
   b.frame(W, -10.87, pass); b.leaf(W, -10.87, pass.c + 2.05, 1.36, F, 2.7, true); b.sign(W, -10.87, pass.c, F + 3.08, 1.7, 'dairy');
   b.sill(S_, z1 + 0.06, 0, 3.2, F); b.sill(W, -10.87, pass.c, 2.6, F);
   // Vents on the ridge.
-  for (const z of [-3.6, 3.6]) { S.box(0, 14.75, z, 0.9, 0.9, 0.9, WHITE, M.LOUVER + OPEN, 'b'); S.quad([-0.6, 15.2, z + 0.6], [0.6, 15.2, z + 0.6], [0, 15.85, z], [0, 15.85, z], ROOF, OPEN); S.quad([0.6, 15.2, z + 0.6], [0.6, 15.2, z - 0.6], [0, 15.85, z], [0, 15.85, z], ROOF, OPEN); S.quad([0.6, 15.2, z - 0.6], [-0.6, 15.2, z - 0.6], [0, 15.85, z], [0, 15.85, z], ROOF, OPEN); S.quad([-0.6, 15.2, z - 0.6], [-0.6, 15.2, z + 0.6], [0, 15.85, z], [0, 15.85, z], ROOF, OPEN); }
+  for (const z of [-3.6, 3.6]) { b.cupola(z, 0.45, 15.2, top); S.quad([-0.6, 15.2, z - 0.6], [0.6, 15.2, z - 0.6], [0.6, 15.2, z + 0.6], [-0.6, 15.2, z + 0.6], ROOF, OPEN); S.quad([-0.6, 15.2, z + 0.6], [0.6, 15.2, z + 0.6], [0, 15.85, z], [0, 15.85, z], ROOF, OPEN); S.quad([0.6, 15.2, z + 0.6], [0.6, 15.2, z - 0.6], [0, 15.85, z], [0, 15.85, z], ROOF, OPEN); S.quad([0.6, 15.2, z - 0.6], [-0.6, 15.2, z - 0.6], [0, 15.85, z], [0, 15.85, z], ROOF, OPEN); S.quad([-0.6, 15.2, z - 0.6], [-0.6, 15.2, z + 0.6], [0, 15.85, z], [0, 15.85, z], ROOF, OPEN); }
 
   // Inside: the nave up to the roof, the passage under a low ceiling.
   const h = H - 0.15, a = z0 + 0.15, e = z1 - 0.1, inner = Barn.at(prof.map(([u, y]) => [u, y - 0.02])), wood = { color: WOODS, free: true };
@@ -141,7 +163,9 @@ function dairy(k: Kit, rooms: Room[]) {
   b.wall(N, e, -h, h, F, inner, [front], { ...wood, cuts }); b.wall(S_, a, -h, h, F, inner, [], { ...wood, cuts }); b.B.block([[-H, a - 0.2], [H, a - 0.2], [H, a], [-H, a]], F - 0.5, 12.6);
   b.wall(W, h, a, e, F, 12.15, [], { color: WOODS }); b.wall(E, -h, a, e, F, 12.15, [{ ...pass, r: 1.4 }], { color: WOODS });
   m.reveal(S_, z1 + 0.06, e, front, POST, M.BOARDS, false); m.reveal(E, -h, -H - 0.1, { ...pass, r: 1.4 }, POST, M.BOARDS, false);
-  for (const [P, d] of [[S_, pass.c - 1.4], [N, pass.c + 1.4]] as const) { m.face(P, d, -10.8, -H, F, F + 2.75, [], WOODS, M.BOARDS); b.B.block([[-10.8, d], [-H, d], [-H, d - outward(P) * 0.16], [-10.8, d - outward(P) * 0.16]], F - 0.5, LOW); }
+  for (const [P, d] of [[S_, pass.c - 1.4], [N, pass.c + 1.4]] as const) m.face(P, d, -10.8, -H - 0.1, F, F + 2.75, [], WOODS, M.BOARDS);
+  // The wings around the nave and the passage are closed.
+  for (const [x0, v0, x1, v1, y] of [[-15.87, -12.3, -h, pass.c - 1.4, LOW], [-15.87, pass.c - 1.4, -10.87, -5.95, LOW], [-10.87, pass.c + 1.4, -h, z1, LOW], [-h, -12.3, h, a, LOW], [h, -12.3, 10.15, z1, LOW], [10.15, -2.5, 14.15, z1, 8.4]]) b.fill(x0, v0, x1, v1, 4.2, y - 0.05);
   S.quad([-10.8, F + 2.75, pass.c - 1.4], [-H, F + 2.75, pass.c - 1.4], [-H, F + 2.75, pass.c + 1.4], [-10.8, F + 2.75, pass.c + 1.4], WOODS, M.BOARDS); m.reveal(W, -10.87, -10.78, pass, POST, M.BOARDS, false);
   for (const z of [-6.9, -2.3, 2.3, 6.9]) { for (const s of [-1, 1]) S.box(s * (h - 0.1), (F + 12.1) / 2, z, 0.22, 12.1 - F, 0.22, POST, M.BOARDS, 'tb'); S.box(0, 11.9, z, 2 * h, 0.24, 0.2, POST, M.BOARDS); S.beam([-h, 12, z], [-2.3, 13.3, z], 0.18, POST, M.BOARDS); S.beam([-2.3, 13.3, z], [0, 14.2, z], 0.18, POST, M.BOARDS); S.beam([h, 12, z], [2.3, 13.3, z], 0.18, POST, M.BOARDS); S.beam([2.3, 13.3, z], [0, 14.2, z], 0.18, POST, M.BOARDS); }
   b.lamp(-0.6, 9, -4.6, 11.8); b.lamp(-0.6, 9, 4.6, 11.8);
@@ -149,7 +173,8 @@ function dairy(k: Kit, rooms: Room[]) {
   for (const z of [-5.75, -2.3, 1.15, 4.6]) { for (const y of [0.45, 0.85, 1.25]) S.beam([0.55, F + y, z], [h, F + y, z], 0.1, POST, M.BOARDS); S.box(0.55, F + 0.72, z, 0.15, 1.44, 0.15, POST, M.BOARDS); b.B.fence(0.55, z, h, z, F - 0.2, F + 1.4); }
   S.box(3.22, F + 0.32, -0.6, 0.6, 0.64, 10.3, 0x8a6a48, M.BOARDS, 'b'); S.box(3.22, F + 0.66, -0.6, 0.46, 0.1, 10.1, STRAW, M.FABRIC, 'b'); b.B.block([[2.92, -5.75], [h, -5.75], [h, 4.6], [2.92, 4.6]], F - 0.2, F + 0.7);
   S.quad([0.7, F + 0.012, -2.4], [2.9, F + 0.012, -2.4], [2.9, F + 0.012, -5.65], [0.7, F + 0.012, -5.65], STRAW, M.FABRIC); S.quad([0.7, F + 0.012, 1.05], [2.9, F + 0.012, 1.05], [2.9, F + 0.012, -2.2], [0.7, F + 0.012, -2.2], STRAW, M.FABRIC);
-  for (const [x, y, z, t] of [[1.3, 0, 1.9, 0], [2.42, 0, 1.9, 0], [1.3, 0, 2.5, 0], [2.42, 0, 2.5, 0], [1.85, 0.44, 2.2, 0], [-3.1, 0, 1.2, 1], [-3.1, 0, 2.35, 1], [-3.1, 0.44, 1.8, 1], [-3.1, 0, 3.5, 1]]) b.bale(x, F + y, z, !!t);
+  // Bales touch each other and the trough: people climb on them, and a gap swallows feet.
+  for (const [x, y, z, t] of [[1.34, 0, 1.94, 0], [2.39, 0, 1.94, 0], [1.34, 0, 2.46, 0], [2.39, 0, 2.46, 0], [1.86, 0.44, 2.2, 0], [-3.1, 0, 1.2, 1], [-3.1, 0, 2.25, 1], [-3.1, 0.44, 1.75, 1], [-3.1, 0, 3.3, 1]]) b.bale(x, F + y, z, !!t);
   for (const [x, z] of [[-3.05, -1.9], [-3.1, -1.2], [-2.5, -1.6]]) { S.cyl(x, z, F, F + 0.5, 0.17, 0.17, 10, 0xb9bfc2, M.GLOSS); S.cyl(x, z, F + 0.5, F + 0.62, 0.17, 0.1, 10, 0xb9bfc2, M.GLOSS, false); S.cyl(x, z, F + 0.62, F + 0.74, 0.11, 0.11, 10, 0xa9b0b4, M.GLOSS); b.B.post(x, z, 0.18, F - 0.1, F + 0.74); }
   b.done();
   const c = b.B.world(0, 0, 0.1), p = b.B.world(-7.3, 0, pass.c);
@@ -159,20 +184,22 @@ function dairy(k: Kit, rooms: Room[]) {
 /** The big one: a tall nave with a bent roof, low sides, a silo, and straw to climb about on. */
 function main(k: Kit, rooms: Room[]) {
   const b = new Barn(k, 1354.2, 335, 0.022), { S, m } = b, F = 6.38, H = 5, z0 = -13.15, z1 = 13, prof: P2[] = [[-H, 12.6], [-3.3, 14.7], [0, 16.65], [3.3, 14.7], [H, 12.6]], top = Barn.at(prof), cuts = prof.map((p) => p[0]), EA = (u: number) => 11.7 - (u - H) * 0.29, front = door(0, 3.6, F, 3.5), side = door(-3.8, 2.8, F, 2.5);
-  b.wall(N, z0, -H, H, 5, top, [front], { cuts, hard: 14.5, foot: 6.55 }); b.wall(S_, z1, -H, H, 5, top, [], { cuts, hard: 14.5 });
-  b.wall(W, -H, z0, z1, 11.55, 12.6, [], {}); b.wall(E, H, z0, z1, 11.55, 12.6, [], {}); b.roof(prof, z0, z1, 0x66625f);
+  b.wall(N, z0, -H, H, 5, top, [front], { cuts, foot: 6.55 }); b.wall(S_, z1, -H, H, 5, top, [], { cuts });
+  b.wall(W, -H, z0, z1, 11.76, 12.6); b.wall(E, H, z0, z1, 11.76, 12.6); b.roof(prof, z0, z1, 0x66625f);
+  b.wall(W, -H, 10.6, z1, 9, 11.76); // over the lower roof of the wing at the back
   // Low sides. From, to across; from, to along; which ends show.
   const lean = (s: 1 | -1, far: number, a: number, e: number, ends: [boolean, boolean], windows: number, d?: Hole) => {
-    const P = s > 0 ? E : W, y = EA(far), p: P2[] = s > 0 ? [[H, EA(H)], [far, y]] : [[-far, y], [-H, EA(H)]], u = (v: number): [number, number] => (s > 0 ? [H, v] : [-v, -H]), t = Barn.at(p);
-    b.wall(P, far * s, a, e, 5, y, d ? [d] : [], { foot: 6.45 });
+    const free = !d, P = s > 0 ? E : W, y = EA(far), p: P2[] = s > 0 ? [[H, EA(H)], [far, y]] : [[-far, y], [-H, EA(H)]], u = (v: number): [number, number] => (s > 0 ? [H, v] : [-v, -H]), t = Barn.at(p);
+    b.wall(P, far * s, a, e, 5, y, d ? [d] : [], { foot: 6.45, free });
+    if (free) b.fill(u(far)[0], a, u(far)[1], e, 5, t); // only the side with a door can be entered
     // No window where the open door hangs.
     for (let i = 0; i < windows; i++) { const c = a + ((e - a) * (i + 0.5)) / windows; if (!d || c < d.c - d.r - 0.9 || c > d.c + d.r + 3.6) b.pane(P, far * s, c, 7.05, 1.05, 1.15); }
-    if (ends[0]) b.wall(N, a, ...u(far), 5, t, [], { foot: 6.45, hard: y }); if (ends[1]) b.wall(S_, e, ...u(far), 5, t, [], { foot: 6.45, hard: y });
+    if (ends[0]) b.wall(N, a, ...u(far), 5, t, [], { foot: 6.45, free }); if (ends[1]) b.wall(S_, e, ...u(far), 5, t, [], { foot: 6.45, free });
     b.roof(p, a, e, 0x66625f, { ends: [ends[0] ? 0.3 : 0, ends[1] ? 0.3 : 0] });
     for (const v of [a, e]) b.trim(P, far * s, v, 6.4, v, y, 0.17);
   };
   lean(1, 14.7, -9.4, 6.63, [true, true], 5, side); lean(1, 7.4, z0, -9.4, [true, false], 0); lean(1, 7.4, 6.63, z1, [false, true], 1);
-  lean(-1, 13.5, -10.4, 3.7, [true, true], 4); lean(-1, 7.3, z0, -10.4, [true, false], 0); lean(-1, 7.3, 3.7, 10.6, [false, false], 0);
+  lean(-1, 13.5, -10.4, 3.7, [true, true], 4); lean(-1, 7.3, z0, -10.4, [true, false], 0); lean(-1, 7.3, 3.7, 10.6, [false, true], 0);
   b.pane(N, z0, -4.3, 7.6, 0.8, 1.2); b.pane(N, z0, 4.3, 7.6, 0.8, 1.2);
   // Front: sliding doors, the name, a loft door with a hoist.
   b.frame(N, z0, front, 0.24); b.leaf(N, z0, -2.86, 1.72, F, 3.5, true); b.leaf(N, z0, 2.86, 1.72, F, 3.5, true); b.trim(N, z0 - 0.09, -3.9, F + 3.68, 3.9, F + 3.68, 0.1, 0x3a3a3c);
@@ -181,14 +208,15 @@ function main(k: Kit, rooms: Room[]) {
   b.sill(N, z0 - 0.06, 0, 3.6, F); b.sill(E, 14.76, side.c, 2.8, F);
   // Wing at the back.
   const back: P2[] = [[-10.6, 9.1], [-0.8, 12.4], [4.05, 8.9]], bt = Barn.at(back);
-  b.wall(W, -10.6, 10.6, 24.9, 5, 9.1, [], { foot: 6.5 }); b.wall(E, 4.05, z1, 24.9, 5, 8.9, [], { foot: 6.5 }); b.wall(S_, 24.9, -10.6, 4.05, 5, bt, [], { cuts: [-0.8], hard: 10, foot: 6.5 }); b.wall(N, 10.6, -10.6, -7.3, 5, bt, [], { hard: 9.1, foot: 6.5 });
+  const closed = { foot: 6.5, free: true };
+  b.wall(W, -10.6, 10.6, 24.9, 5, 9.1, [], closed); b.wall(E, 4.05, z1, 24.9, 5, 8.9, [], closed); b.wall(S_, 24.9, -10.6, 4.05, 5, bt, [], { cuts: [-0.8], ...closed }); b.wall(N, 10.6, -10.6, -7.3, 5, bt, [], closed); b.fill(-10.6, z1, 4.05, 24.9, 5, bt); b.fill(-10.6, 10.6, -H, z1, 5, bt);
   b.roof(back, z1, 24.9, 0x66625f, { ends: [0, 0.4] }); b.roof([[-10.6, 9.1], [-5, 9.1 + 5.6 * 0.3367]], 10.6, z1, 0x66625f, { ends: [0.3, 0] });
   for (const c of [12.9, 16.4, 19.9, 23.4]) b.pane(W, -10.6, c, 7.15, 1, 1); for (const c of [15.6, 19, 22.4]) b.pane(E, 4.05, c, 7.1, 1, 1);
   b.frame(S_, 24.9, door(-3.2, 2.8, 6.3, 2.6)); b.leaf(S_, 24.9, -3.9, 1.4, 6.3, 2.6); b.leaf(S_, 24.9, -2.5, 1.4, 6.3, 2.6); b.pane(S_, 24.9, 1.4, 7.2, 1, 1); b.pane(S_, 24.9, -7.6, 7.2, 1, 1); for (const u of [-10.6, 4.05]) b.trim(S_, 24.9, u, 6.4, u, bt(u), 0.18);
   // Silo.
-  const sx = -13, sz = 7.6, r = 2.45; S.cyl(sx, sz, 5.4, 18.2, r, r, 20, 0xc9c5ba, M.CONCRETE, false); for (let y = 6.6; y < 18; y += 1.25) S.cyl(sx, sz, y, y + 0.07, r + 0.035, r + 0.035, 20, 0x8d8a82, 0, false); S.ball(sx, 18.2, sz, r + 0.04, 2.1, r + 0.04, 18, 0xa8b0b2, M.GLOSS, 0, 1); S.box(sx - 1.2, 12, sz - r + 0.05, 0.8, 12.6, 0.5, 0x9b978c, M.CONCRETE, 'b'); b.B.post(sx, sz, r, 5, 20.2);
+  const sx = -13, sz = 7.6, r = 2.45; S.cyl(sx, sz, 5.4, 18.2, r, r, 20, 0xc9c5ba, M.CONCRETE, false); for (let y = 6.6; y < 18; y += 1.25) S.cyl(sx, sz, y, y + 0.07, r + 0.035, r + 0.035, 20, 0x8d8a82, 0, false); S.ball(sx, 18.2, sz, r + 0.04, 2.1, r + 0.04, 18, 0xa8b0b2, M.GLOSS, 0, 1); S.box(sx - 1.2, 12, sz - r + 0.05, 0.8, 12.6, 0.5, 0x9b978c, M.CONCRETE, 'b'); b.B.post(sx, sz, r, 5, 20.2); b.B.block([[sx - 1.6, sz - r - 0.2], [sx - 0.8, sz - r - 0.2], [sx - 0.8, sz - r + 0.3], [sx - 1.6, sz - r + 0.3]], 5, 18.3);
   // Vane on the ridge.
-  S.box(0, 17.05, 0, 1.3, 1.1, 1.3, WHITE, M.LOUVER + OPEN, 'b'); for (const [p, q] of [[[-0.85, 0.85], [0.85, 0.85]], [[0.85, 0.85], [0.85, -0.85]], [[0.85, -0.85], [-0.85, -0.85]], [[-0.85, -0.85], [-0.85, 0.85]]]) S.quad([p[0], 17.6, p[1]], [q[0], 17.6, q[1]], [0, 18.5, 0], [0, 18.5, 0], 0x66625f);
+  b.cupola(0, 0.65, 17.6, top); S.quad([-0.85, 17.6, -0.85], [0.85, 17.6, -0.85], [0.85, 17.6, 0.85], [-0.85, 17.6, 0.85], 0x66625f); for (const [p, q] of [[[-0.85, 0.85], [0.85, 0.85]], [[0.85, 0.85], [0.85, -0.85]], [[0.85, -0.85], [-0.85, -0.85]], [[-0.85, -0.85], [-0.85, 0.85]]]) S.quad([p[0], 17.6, p[1]], [q[0], 17.6, q[1]], [0, 18.5, 0], [0, 18.5, 0], 0x66625f);
   S.beam([0, 18.4, 0], [0, 19.5, 0], 0.05, 0x2c2c2c); S.beam([-0.5, 19.15, 0], [0.6, 19.15, 0], 0.05, 0x2c2c2c); S.quad([0.45, 18.98, 0], [0.85, 19.15, 0], [0.45, 19.32, 0], [0.45, 19.32, 0], 0x2c2c2c, 0, true); S.quad([-0.85, 18.95, 0], [-0.45, 19.05, 0], [-0.45, 19.25, 0], [-0.85, 19.35, 0], 0x2c2c2c, 0, true);
 
   // Inside: the nave and the low side to the east.
@@ -197,8 +225,8 @@ function main(k: Kit, rooms: Room[]) {
   b.wall(S_, a, -h, h, F, inner, [front], { ...wood, cuts }); b.wall(N, e, -h, h, F, inner, [], { ...wood, cuts }); b.B.block([[-H, e], [H, e], [H, e + 0.2], [-H, e + 0.2]], F - 0.5, 13);
   b.wall(E, -h, a, e, F, 12.65, [], { color: WOODS }); b.wall(W, h, a, e, F, 12.65, [gap], { color: WOODS }); m.reveal(W, h, H, gap, POST, M.BOARDS, false);
   m.reveal(N, z0, a, front, POST, M.BOARDS, false); m.reveal(E, 14.7, 14.54, side, POST, M.BOARDS, false);
-  const under = (u: number) => EA(u) + 0.04; m.face(W, 14.54, -9.24, 6.47, F, under(14.54), [side], WOODS, M.BOARDS); m.face(S_, -9.24, H, 14.54, F, under, [], WOODS, M.BOARDS); m.face(N, 6.47, H, 14.54, F, under, [], WOODS, M.BOARDS); m.face(E, H, -9.24, 6.47, 9.9, 11.55, [], WOODS, M.BOARDS);
-  for (const z of [-9.2, -5.3, -1.4, 2.5, 6.4]) { b.timber(4.92, z, F, 9.95, 0.28); for (const s of [-1, 1]) S.beam([4.92, 9, z + s * 0.1], [4.92, 9.9, z + s * 1], 0.14, POST, M.BOARDS); }
+  const under = (u: number) => EA(u) + 0.04; m.face(W, 14.54, -9.24, 6.47, F, under(14.54), [side], WOODS, M.BOARDS); m.face(S_, -9.24, H, 14.54, F, under, [], WOODS, M.BOARDS); m.face(N, 6.47, H, 14.54, F, under, [], WOODS, M.BOARDS); m.face(E, H, -9.24, 6.47, 9.9, 11.76, [], WOODS, M.BOARDS);
+  for (const z of [-9.2, -5.3, -1.4, 2.5, 6.4]) { b.timber(4.92, z, F, 9.95, 0.28); for (const s of [-1, 1]) S.beam([4.92, 9, z + s * 0.1], [4.92, 9.9, z + s * 1], 0.14, POST, M.BOARDS); } b.B.post(h - 0.1, 0.9, 0.14, F - 0.2, 12.4); // a post of the nave that stands in the opening
   for (const z of [-11.5, -5.3, 0.9, 7.1, 11.6]) { S.box(0, 12.4, z, 2 * h, 0.26, 0.22, POST, M.BOARDS); for (const s of [-1, 1]) { S.beam([s * h, 12.45, z], [s * 3.25, 14.55, z], 0.2, POST, M.BOARDS); S.beam([s * 3.25, 14.55, z], [0, 16.45, z], 0.2, POST, M.BOARDS); S.box(s * (h - 0.1), (F + 12.4) / 2, z, 0.22, 12.4 - F, 0.24, POST, M.BOARDS, 'tb'); } }
   for (const z of [-8.4, -1.4, 5.4]) b.lamp(0, 10.2, z, 12.3); b.lamp(9.8, 8.7, -1.4, 10.3);
   // Loft at the back with a ladder, straw in steps below it.
@@ -230,12 +258,12 @@ function plain(k: Kit) {
   const one = (x: number, z: number, a: number, H: number, L: number, eave: number, ridge: number, y: number, doors: [number, number], windows: number) => {
     const b = new Barn(k, x, z, a), { S } = b, prof: P2[] = [[-H, eave], [0, ridge], [H, eave]], top = Barn.at(prof);
     for (const [P, d] of [[N, -L], [S_, L]] as const) {
-      b.wall(P, d, -H, H, y - 1.2, top, [], { cuts: [0], hard: (eave + ridge) / 2, foot: y + 0.4 }); for (const u of [-H, H]) b.trim(P, d, u, y + 0.35, u, eave, 0.17);
+      b.wall(P, d, -H, H, y - 1.2, top, [], { cuts: [0], foot: y + 0.4, free: true }); for (const u of [-H, H]) b.trim(P, d, u, y + 0.35, u, eave, 0.17);
       const h = door(0, doors[0], y + 0.02, doors[1]); b.frame(P, d, h); b.leaf(P, d, -doors[0] / 4, doors[0] / 2, h.sill, doors[1]); b.leaf(P, d, doors[0] / 4, doors[0] / 2, h.sill, doors[1]);
       if (H > 6) for (const u of [-H * 0.62, H * 0.62]) b.pane(P, d, u, y + 1.1, 1, 1);
     }
-    for (const [P, d] of [[W, -H], [E, H]] as const) { b.wall(P, d, -L, L, y - 1.2, eave, [], { foot: y + 0.4 }); for (let i = 0; i < windows; i++) b.pane(P, d, -L + ((i + 0.5) * 2 * L) / windows, y + 1.15, 0.95, 0.95); }
-    b.roof(prof, -L, L); S.box(0, ridge + 0.55, 0, 0.8, 0.7, 0.8, WHITE, M.LOUVER + OPEN, 'b'); S.box(0, ridge + 0.95, 0, 1.1, 0.12, 1.1, ROOF);
+    for (const [P, d] of [[W, -H], [E, H]] as const) { b.wall(P, d, -L, L, y - 1.2, eave, [], { foot: y + 0.4, free: true }); for (let i = 0; i < windows; i++) b.pane(P, d, -L + ((i + 0.5) * 2 * L) / windows, y + 1.15, 0.95, 0.95); }
+    b.fill(-H, -L, H, L, y - 1.2, top); b.roof(prof, -L, L); b.cupola(0, 0.4, ridge + 0.9, top); S.box(0, ridge + 0.95, 0, 1.1, 0.12, 1.1, ROOF);
     b.done();
   };
   one(1388.6, 336.2, 0.025, 7.4, 10.4, 8.55, 10.45, 5.5, [3, 2.4], 5);

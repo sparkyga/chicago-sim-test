@@ -40,8 +40,10 @@ export function terrace(g: Game): Built {
     const q = ring[(i + n - 1) % n], [a, b] = ccw ? [p, q] : [q, p], l = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], o = [-t[1], t[0]], foot = Math.min(k.y(...a), k.y(...b)) - 0.6;
     const w = (u: number, y: number, d: number) => k.p(a[0] + t[0] * u + o[0] * d, y, a[1] + t[1] * u + o[1] * d), face = (u0: number, u1: number, y0: number, y1: number, d: number, c: number, m = 0) => S.quad(w(u0, y0, d), w(u1, y0, d), w(u1, y1, d), w(u0, y1, d), c, m);
     face(0, l, foot, DECK - 0.42, 0, BASE, M.BRICK);
-    // Stone edge of the terrace.
-    face(0, l, DECK - 0.42, DECK, 0.05, 0xc9bfa9, M.STONE); S.quad(w(0, DECK, 0.05), w(l, DECK, 0.05), w(l, DECK, 0), w(0, DECK, 0), 0xc9bfa9, M.STONE); S.quad(w(0, DECK - 0.42, 0), w(l, DECK - 0.42, 0), w(l, DECK - 0.42, 0.05), w(0, DECK - 0.42, 0.05), 0x8f8878);
+    // Stone edge of the terrace, 5 cm proud of the wall. At a corner p, from where the outline goes on to q, it runs on (or stops short) by as much as the two edges need to meet.
+    const nth = (j: number) => ring[(j + n) % n], [before, after] = ccw ? [nth(i + 1), nth(i - 2)] : [nth(i - 2), nth(i + 1)];
+    const corner = (p: P2, q: P2, way: 1 | -1) => { const u = q[0] - p[0], v = q[1] - p[1], m = Math.hypot(u, v); return (-0.05 * (u * o[0] + v * o[1])) / (m + way * (u * t[0] + v * t[1])); }, e0 = -corner(a, before, -1), e1 = l + corner(b, after, 1);
+    face(e0, e1, DECK - 0.42, DECK, 0.05, 0xc9bfa9, M.STONE); S.quad(w(e0, DECK, 0.05), w(e1, DECK, 0.05), w(l, DECK, 0), w(0, DECK, 0), 0xc9bfa9, M.STONE); S.quad(w(0, DECK - 0.42, 0), w(l, DECK - 0.42, 0), w(e1, DECK - 0.42, 0.05), w(e0, DECK - 0.42, 0.05), 0x8f8878);
     // Windows of the classrooms below, where the hill leaves room for them.
     const low = Math.max(k.y(...a), k.y(...b));
     if (DECK - low > 2.35 && l > 3.4) {
@@ -62,7 +64,12 @@ export function terrace(g: Game): Built {
   // Steps up from the walk by the lions.
   const f = [STEP_AT[0] + OUT[0] * 4.3, STEP_AT[1] + OUT[1] * 4.3], y0 = Math.min(k.y(f[0], f[1] - 2.4), k.y(f[0], f[1] + 2.4)) - 0.04, side = [-OUT[1], OUT[0]];
   B.stairs(lx(f[0]), y0, lz(f[1]), lx(STEP_AT[0] + OUT[0] * 0.07), DECK, lz(STEP_AT[1] + OUT[1] * 0.07), 5, 0xb9ad97, M.STONE);
-  for (const s of [-1, 1]) rail([f[0] + side[0] * 2.44 * s, f[1] + side[1] * 2.44 * s], [STEP_AT[0] + side[0] * 2.44 * s, STEP_AT[1] + side[1] * 2.44 * s], y0, DECK);
+  for (const s of [-1, 1]) {
+    rail([f[0] + side[0] * 2.44 * s, f[1] + side[1] * 2.44 * s], [STEP_AT[0] + side[0] * 2.44 * s, STEP_AT[1] + side[1] * 2.44 * s], y0, DECK);
+    // Stone cheek below the steps, down to the ground. Its upper edge runs behind their sides.
+    const e = (p: number[], y: number) => k.p(p[0] + side[0] * 2.47 * s, y, p[1] + side[1] * 2.47 * s), t = [STEP_AT[0] + OUT[0] * 0.07, STEP_AT[1] + OUT[1] * 0.07], g = (p: number[]) => k.y(p[0] + side[0] * 2.47 * s, p[1] + side[1] * 2.47 * s) - 0.6;
+    S.quad(e(f, g(f)), e(t, g(t)), e(t, DECK - 0.05), e(f, y0 - 0.05), 0xb9ad97, M.STONE, true);
+  }
   // Name over the steps.
   const post = (s: number): P2 => [STEP_AT[0] - OUT[0] * 0.5 + side[0] * 2.62 * s, STEP_AT[1] - OUT[1] * 0.5 + side[1] * 2.62 * s], mid = [(post(1)[0] + post(-1)[0]) / 2, (post(1)[1] + post(-1)[1]) / 2];
   for (const s of [-1, 1]) { const [x, z] = post(s); S.cyl(lx(x), lz(z), DECK, DECK + 3.5, 0.09, 0.07, 8, RED); S.ball(lx(x), DECK + 3.6, lz(z), 0.14, 0.14, 0.14, 8, GOLD, M.GLOSS); B.post(lx(x), lz(z), 0.1, DECK - 0.2, DECK + 3.5); }
@@ -87,6 +94,8 @@ function ramp(k: Kit, rail: (a: P2, b: P2, ya: number, yb: number) => unknown) {
     B.floors.quad([a[0], y[i - 1], a[1]], [b[0], y[i], b[1]], [c[0], y[i], c[1]], [d[0], y[i - 1], d[1]], 0.3);
     for (const [p, q] of [[a, b], [c, d]] as [P2, P2][]) { const yp = p === a || p === d ? y[i - 1] : y[i], yq = q === a || q === d ? y[i - 1] : y[i]; S.quad(P(p, Math.min(k.y(...p), yp) - 0.5), P(q, Math.min(k.y(...q), yq) - 0.5), P(q, yq), P(p, yp), 0xb0a68f, M.STONE, true); }
     if (i > 1) for (const [p, q, yp, yq] of [[a, b, y[i - 1], y[i]], [d, c, y[i - 1], y[i]]] as [P2, P2, number, number][]) rail(p, q, yp, yq);
+    // Solid below, up to its lower end. The railing closes the wedge that is left over at the higher one.
+    B.block([a, b, c, d].map(([x, z]): P2 => [x - CX, z - CZ]), Math.min(...[a, b, c, d].map((p) => k.y(...p))) - 0.5, Math.min(y[i - 1], y[i]) - 0.05);
   }
 }
 
