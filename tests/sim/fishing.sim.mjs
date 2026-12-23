@@ -59,31 +59,52 @@ t.ok(game.act?.title === 'Fishing' && !s.garage.current && s.said.some((q) => /P
 if (A().phase === 'wait') { input.set('KeyW', true); s.run(1.4); release(); } else s.tap('KeyE');
 t.ok(!A() && !game.act, 'walking on ends it');
 
+// ------------------------------------------------------------------ out on the water --
+{
+  const G = s.garage, bad = [], xp = s.store.data.xp; let beside = 0;
+  s.store.data.xp = 20000;
+  for (const [id, x, z, yaw, want] of [['boat', 1900, -100, E, 'lake'], ['boat', 1330, -1180, 2.4, 'harbor'], ['swan', 1440, 330, 0, 'pond'], ['hover', 1900, -100, E, '']]) {
+    await s.put(x, z, yaw); s.run(0.5); G.summon(id); s.run(0.6);
+    if (!G.riding) { bad.push(`no ${id}`); continue; }
+    s.hold('KeyW', 2.5); const moving = label(); input.set('KeyS', true); until(() => Math.hypot(G.current.vx, G.current.vz) < 0.3, 6); release(); s.run(3);
+    const v = G.current, at = label(); if (/Fish/.test(moving) || /Fish/.test(at) !== !!want) bad.push(`${id}: ${moving || 'nothing'} under way, ${at || 'nothing'} at rest`);
+    if (want) {
+      s.tap('KeyC'); s.run(1); const x0 = P.x, z0 = P.z; if (id === 'swan') beside = Math.abs(Math.atan2(Math.sin(P.yaw - v.yaw), Math.cos(P.yaw - v.yaw)));
+      s.hold('Space', 0.8); until(() => A()?.phase === 'wait', 5); if (A()?.phase !== 'wait' || F.water !== want) bad.push(`${id}: ${A()?.phase} in the ${F.water}`);
+      s.tap('KeyE'); s.run(0.4); if (A() || !G.riding || G.current !== v || Math.hypot(P.x - x0, P.z - z0) > 1) bad.push(`${id}: not aboard afterwards`);
+    }
+    s.run(0.5); s.tap('KeyE'); s.run(0.5);
+  }
+  s.store.data.xp = xp;
+  t.ok(!bad.length && beside > 0.4, `from a boat at rest, not under way, and still aboard afterwards; in a swan boat past the neck of the swan (${(beside * 57.3).toFixed(0)} degrees)${bad.length ? `, but ${bad.join('; ')}` : ''}`);
+}
+
 // ----------------------------------------------------------- leaving at every moment --
 {
-  await s.put(1893, 214, E); s.run(0.3);
-  const kids = () => [s.stage.scene.children.length, game.avatar.root.children.length].join(), was = kids(), bad = [], paid = [];
+  const bad = [], paid = [], kids = () => [...s.stage.scene.children, ...game.avatar.root.children];
   const plan = (id, at) => { const q = K.kind(id), a = A(); a.plan = { what: { kind: q, junk: null, len: q.len[1], lb: q.lb }, at: a.t + at, nibbles: [], window: 1.2, again: false }; };
   const bring = { ready() {}, load() { input.set('Space', true); s.run(0.5); }, fly() { this.load(); input.set('Space', false); until(() => A().phase === 'fly', 2); }, wait() { this.fly(); until(() => A().phase === 'wait', 5); s.run(0.4); },
     fight() { this.wait(); plan('perch', 0.4); until(() => A().biting, 3); s.run(0.2); input.set('Space', true); until(() => A().phase === 'fight', 1); }, land() { this.fight(); A().fish.energy = 0; A().fish.slips = 1e9; until(() => { input.set('Space', A().tension < A().limit * 0.6); return A().phase === 'land'; }, 60); s.run(0.4); }, back() { this.wait(); plan('perch', 0.2); until(() => A().phase === 'back', 6); } };
   F.shoal.who = () => null;
   for (const [phase, way] of Object.keys(bring).flatMap((q) => [[q, 'E'], [q, 'teleport']])) {
-    await s.put(1893, 214, E); s.run(2.7); s.tap('KeyE'); s.run(0.4);
+    await s.put(1893, 214, E); s.run(2.7); const had = new Set(kids()); s.tap('KeyE'); s.run(0.4);
     if (!A()) { bad.push(`no rod before ${phase}`); continue; }
     bring[phase](); if (A().phase !== phase) bad.push(`${A().phase} instead of ${phase}`);
-    release(); const xp = s.store.data.xp;
-    if (way === 'E') { s.tap('KeyE'); s.run(0.3); } else await s.go(1650, 100);
-    if (A() || game.act || !F.gauge.root.hidden || F.gear.parent) bad.push(`${phase}, ${way}: still fishing`);
+    release(); const xp = s.store.data.xp, mine = kids().filter((c) => !had.has(c)); // the rod, and everything in the water
+    if (way === 'E') { s.tap('KeyE'); s.run(0.3); } else await s.go(1850, 420);
+    const left = kids().filter((c) => mine.includes(c)).length;
+    if (A() || game.act || !F.gauge.root.hidden || mine.length < 2 || left) bad.push(`${phase}, ${way}: ${left} of ${mine.length} things left`);
     if (phase === 'land') paid.push(s.store.data.xp - xp);
-    await s.put(1893, 214, E); s.run(0.3); if (kids() !== was) bad.push(`${phase}, ${way}: ${kids()} things for ${was}`);
   }
   t.ok(!bad.length && paid.length === 2 && paid.every((q) => q >= 5), `E and a teleport end it in all seven phases, and a fish in the hands is paid (${paid.join(', ')} XP)${bad.length ? `, but ${bad.join('; ')}` : ''}`);
 }
 
 // ------------------------------------------------------------- a cat on the keyboard --
 const keys = ['Space', 'Space', 'Space', 'KeyE', 'KeyV', 'KeyC', 'KeyA', 'KeyD', 'KeyA', 'KeyD', 'KeyW', 'KeyS', 'Digit1', 'Digit2', 'Digit3', 'KeyT', 'KeyX', 'KeyR', 'KeyN', 'KeyF', 'KeyH', 'KeyZ', 'ShiftLeft', 'Backspace'];
-await s.put(1893, 214, E); s.run(1);
-const things = () => [s.stage.scene.children.length, game.avatar.root.children.length].join(), before = things(), casts = L().casts, odd = new Set();
+await s.put(1153.7, -775.6, 1.4); s.run(1); await s.put(1893, 214, E); s.run(1); // the way it ends below
+/** What stands about in the world and hangs on the player. Landmarks do not count: they come and go with the distance. */
+const things = () => { const marks = new Set([...game.sites.live.values()].map((b) => b.root)); return [s.stage.scene.children.filter((c) => !marks.has(c)).length, game.avatar.root.children.length].join(); };
+const before = things(), casts = L().casts, odd = new Set();
 let times = 0;
 for (let i = 0; i < 24; i++) {
   const [x, z, yaw] = [[1893, 214, E], [1279, -1061, -1.19], [1409.5, 330, E], [1652.8, 117.8, -1.4], [-560, 1012.5, 0], [1153.7, -775.6, 1.4]][i % 6], down = new Set();
