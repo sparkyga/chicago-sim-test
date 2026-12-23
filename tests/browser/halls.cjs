@@ -28,6 +28,7 @@ const { open, suite } = require('./lib.cjs');
   t.ok(r.inn && Math.abs(r.m.y - 8.7) < 0.03 && r.live && r.prompt === 'Look up', `walks through the door to the star, which offers "${r.prompt}"`);
 
   r = await p.evaluate(() => {
+    sim.advance(1); // standing still, the lens at rest
     const f0 = sim.stage.camera.fov, a = me(), n = sim.store.data.xp;
     tap('KeyE'); const on = !!G.act, keys = (G.act?.keys ?? []).map((k) => k.code);
     sim.advance(4.5); const up = sim.stage.camera.rotation.x, wide = sim.stage.camera.fov;
@@ -39,7 +40,7 @@ const { open, suite } = require('./lib.cjs');
   r = await p.evaluate(async () => {
     const f0 = sim.stage.camera.fov; tap('KeyE'); sim.advance(2.5); tap('KeyE'); sim.advance(2); const byKey = !G.act;
     tap('KeyE'); sim.advance(2); hold(['KeyS'], 0.3); sim.advance(2); const byStep = !G.act; walk(0.6, 0);
-    tap('KeyE'); sim.advance(2); sim.menu.open('map'); sim.advance(0.5); sim.menu.close(); sim.advance(12); const byMenu = !G.act; walk(0.6, 0);
+    tap('KeyE'); sim.advance(2); sim.menu.open('map'); sim.advance(0.5); await new Promise((r) => setTimeout(r, 200)); sim.menu.close(); sim.advance(12); const byMenu = !G.act; walk(0.6, 0);
     tap('KeyE'); sim.advance(2); const mid = !!G.act; G.goTo(1793, 214); await sim.teleport(1793, 214, 0); sim.advance(0.5);
     return { byKey, byStep, byMenu, mid, gone: !G.act, fov: sim.stage.camera.fov - f0, pitch: sim.stage.camera.rotation.x };
   });
