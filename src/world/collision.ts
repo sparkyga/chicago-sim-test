@@ -36,6 +36,23 @@ export function inPrism(p: Prism, x: number, z: number): boolean {
 
 export const topAt = (p: Prism, x: number, z: number) => (p.roof ? roofY(p.roof, x, z) : p.z1);
 
+/** How far the landing before a front door reaches out, how wide it is, and how deep a step is. */
+export const STOOP = { landing: 1, width: 1.9, tread: 0.28 };
+/** The stoop of a house as a block and a slope over the steps. x, z: on the wall; a: the way out of the door; g: ground; h: height of the landing over it; n: risers. */
+export function stoop(x: number, z: number, a: number, g: number, h: number, n: number): Prism[] {
+  const c = Math.cos(a), s = Math.sin(a), { landing: L, width, tread } = STOOP;
+  const block = (u0: number, u1: number, w: number, z1: number, roof?: RoofParams): Prism => {
+    const r = new Float32Array(8), X: number[] = [], Z: number[] = [];
+    [[u0, w], [u0, -w], [u1, -w], [u1, w]].forEach(([p, q], i) => { X.push((r[i * 2] = x + p * c + q * s)); Z.push((r[i * 2 + 1] = z - p * s + q * c)); });
+    return { minX: Math.min(...X), maxX: Math.max(...X), minZ: Math.min(...Z), maxZ: Math.max(...Z), z0: g - 0.4, z1, rings: [r], roof, style: 16 /* like a building, so animals go round it */ };
+  };
+  const top = g + h - h / (2 * n); // through the middle of every step
+  return [
+    block(0, L, width / 2, g + h - 0.02),
+    block(L, L + (n - 1) * tread, width / 2 - 0.1, top, { cx: x + L * c, cz: z - L * s, ca: s, sa: -c, off: 0, slope: h / (n * tread), top, t0: 0, hipk: -1, min: g - 0.2 }),
+  ];
+}
+
 /** Thin wall such as a railing. */
 export interface Seg { ax: number; az: number; bx: number; bz: number; y0: number; y1: number; minX: number; maxX: number; minZ: number; maxZ: number }
 /** Pole, trunk or column. */

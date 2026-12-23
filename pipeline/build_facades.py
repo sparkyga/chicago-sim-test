@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import classes as K
 import numpy as np
 import shapely
-from common import WORK, log
+from common import WORK, is_canopy, log
 
 GARAGE, FRAME, BRICK, GREYSTONE, COURTYARD, STORE, MODERN, INDUSTRIAL, BIGBOX, CIVIC, TOWER_OLD, TOWER_CONCRETE, TOWER_GLASS, CHURCH, DECK, CANOPY = range(16)
 NAMES = "garage frame brick greystone courtyard store modern industrial bigbox civic tower_old tower_concrete tower_glass church parking canopy".split()
@@ -125,7 +125,7 @@ def main():
         am = t.get("amenity") or amen.get(i)
         fl = b["flags"][(0, 0, 0)] & 3
         fronted = (fl == FRONT).any()
-        if (bt == "roof" or bt == "carport") and h < 14:
+        if is_canopy(b):
             s = CANOPY
         elif am == "place_of_worship" and h > 7 or bt in ("church", "cathedral", "chapel", "synagogue", "temple"):
             s = CHURCH if h > 6 else CIVIC

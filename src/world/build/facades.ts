@@ -38,6 +38,24 @@ export function buildFacades(p: Pack): FacadeGeo {
     inf.push(st, fl, lv, sd);
     return v++;
   };
+  /** The stretches of an upper part's wall, from 0 to 1, that stand in the same plane as the wall of the part under it. The parapet of
+   *  that one already covers its foot there, and two walls in one plane would flicker. */
+  const covered = (b: number, q: number, ax: number, az: number, bx: number, bz: number): number[] => {
+    const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz), out: [number, number][] = [];
+    for (let p = bp0[b]; p < bp0[b + 1]; p++) {
+      if (p === q || Math.abs(pz1[p] - pz0[q]) > 5 || roofParams(a, p)) continue;
+      for (let r = pr0[p]; r < pr0[p + 1]; r++) for (let s = rv0[r], e = rv0[r + 1], i = s; i < e; i++) {
+        const j = i + 1 < e ? i + 1 : s, cx = vxy[i * 2] * 0.01 - ax, cz = vxy[i * 2 + 1] * 0.01 - az, ex = vxy[j * 2] * 0.01 - ax, ez = vxy[j * 2 + 1] * 0.01 - az;
+        if (Math.abs(cx * dz - cz * dx) > 0.03 * L || Math.abs(ex * dz - ez * dx) > 0.03 * L) continue;
+        const t0 = Math.max(0, (cx * dx + cz * dz) / (L * L)), t1 = Math.min(1, (ex * dx + ez * dz) / (L * L)); // the same way round, or they look away from each other
+        if (t1 - t0 > 0.05 / L) out.push([t0, t1]);
+      }
+    }
+    out.sort((m, n) => m[0] - n[0]);
+    const R: number[] = [];
+    for (const [t0, t1] of out) if (R.length && t0 < R[R.length - 1] + 0.05 / L) R[R.length - 1] = Math.max(R[R.length - 1], t1); else R.push(t0, t1);
+    return R;
+  };
   for (let b = 0; b < nb; b++) {
     if (bflag[b] & 4) continue; // drawn by a landmark module
     const st = bstyle[b], sd = bseed[b], s8 = sd & 255, shop = bflag[b] & 1, g = bgmed[b] * 0.01, base = Math.min(bbase[b] * 0.01, g) - 0.5;
@@ -72,16 +90,20 @@ export function buildFacades(p: Pack): FacadeGeo {
           const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz);
           if (L < 0.02) continue;
           const f = vf[i] | (shop ? SHOP : 0) | (ground ? GROUND : 0), kind = f & 3, c = kind === 2 ? front : side;
+          const hid = ground || canopy ? [] : covered(b, q, ax, az, bx, bz), up = PARAPET[st] ?? 0;
+          const foot = (t: number) => { for (let k = 0; k < hid.length; k += 2) if (t > hid[k] && t < hid[k + 1]) return y0 + up; return y0; };
           if (roof) {
-            const ts = wallCuts(roof, ax, az, bx, bz), H = roofY(roof, (ax + bx) / 2, (az + bz) / 2) - o;
+            const ts = [...wallCuts(roof, ax, az, bx, bz), ...hid].sort((m, n) => m - n), H = roofY(roof, (ax + bx) / 2, (az + bz) / 2) - o;
             for (let k = 0; k + 1 < ts.length; k++) {
               if (ts[k + 1] - ts[k] < 1e-4) continue;
               const x0 = ax + dx * ts[k], z0 = az + dz * ts[k], x1 = ax + dx * ts[k + 1], z1 = az + dz * ts[k + 1];
-              wall(x0, z0, x1, z1, L * ts[k], L * ts[k + 1], L, y0, roofY(roof, x0, z0), roofY(roof, x1, z1), H, f, c);
+              const yb = foot((ts[k] + ts[k + 1]) / 2);
+              wall(x0, z0, x1, z1, L * ts[k], L * ts[k + 1], L, yb, Math.max(yb, roofY(roof, x0, z0)), Math.max(yb, roofY(roof, x1, z1)), H, f, c);
             }
             continue;
           }
-          wall(ax, az, bx, bz, 0, L, L, y0, hi + para, hi + para, hi - o + para, f, c);
+          const ts = [0, ...hid.filter((t) => t > 0.001 && t < 0.999), 1];
+          for (let k = 0; k + 1 < ts.length; k++) wall(ax + dx * ts[k], az + dz * ts[k], ax + dx * ts[k + 1], az + dz * ts[k + 1], L * ts[k], L * ts[k + 1], L, foot((ts[k] + ts[k + 1]) / 2), hi + para, hi + para, hi - o + para, f, c);
           if (kind !== 2 || !ground || canopy) continue;
           const ux = dx / L, uz = dz / L, nx = -uz, nz = ux;
           if (CORNICE.has(st) && L > 3) { // projecting cornice

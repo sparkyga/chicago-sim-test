@@ -1,6 +1,6 @@
 import type { Pack } from '../format';
 import { STYLE } from '../palette';
-import { inRing } from '../collision';
+import { STOOP, inRing } from '../collision';
 import type { HeightGrid } from './ground';
 import { Shape, type ShapeGeo } from './shape';
 
@@ -10,12 +10,13 @@ const STEEL = 0x77716a, DARK = 0x3f4645, WOOD = 0x9a7754, TIE = 0x6a5a4c, RAIL =
 /** Things near the ground that stop a walker: x, z, radius, bottom, top. */
 export type Posts = number[];
 
-export function buildProps(p: Pack, size: number, H: HeightGrid, posts: Posts): ShapeGeo {
+/** `steps` gets x, z, angle, ground, height of the landing and number of risers of every flight up to a front door. */
+export function buildProps(p: Pack, size: number, H: HeightGrid, posts: Posts, steps: number[]): ShapeGeo {
   const a = p.a, S = new Shape();
   if (a.px) furniture(a, size, H, S, posts);
   if (a.txy) tracks(a, size, S);
   if (a.dek) railings(a, size, S);
-  if (a.bstyle) houseTrim(a, size, S);
+  if (a.bstyle) houseTrim(a, size, S, H, posts, steps);
   return S.done();
 }
 
@@ -195,8 +196,8 @@ export function storeys(st: number, rec: number, H: number): number {
 }
 export const doorU = (seed: number, L: number) => Math.min(Math.max(L * (0.2 + 0.15 * ((seed & 255) % 5)), 1.1), L - 1.1);
 
-/** Stoops, wooden back porches and rooftop boxes. All placed by rule. */
-function houseTrim(a: Pack['a'], size: number, S: Shape) {
+/** Stoops, wooden back porches, posts under canopies and rooftop boxes. All placed by rule. */
+function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, posts: Posts, steps: number[]) {
   const { bp0, pr0, rv0, vxy, vf, pz1, bstyle, bseed, bflag, bfl, bgmed, proof } = a;
   const c = size / 2;
   const rings: { r: Float32Array; x0: number; x1: number; z0: number; z1: number }[] = [];
@@ -210,8 +211,29 @@ function houseTrim(a: Pack['a'], size: number, S: Shape) {
     rings.push({ r, x0, x1, z0, z1 });
   }
   const taken = (x: number, z: number) => rings.some((q) => x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1 && inRing(q.r, x, z));
+  /** Posts along the edge of a canopy, except where it leans on a building. */
+  const canopy = (b: number) => {
+    const { r } = rings[b], top = pz1[bp0[b]] * 0.01 - 0.5, n = r.length / 2, mine: number[] = [], wood = top - bgmed[b] * 0.01 < 3.2, col = wood ? 0x7b6750 : 0xcdc8bd, w = wood ? 0.16 : 0.26;
+    const wall = (x: number, z: number) => rings.some((q, k) => bstyle[k] !== STYLE.CANOPY && x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1 && inRing(q.r, x, z));
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n, ax = r[i * 2], az = r[i * 2 + 1], dx = r[j * 2] - ax, dz = r[j * 2 + 1] - az, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L;
+      if (L < 1.4) continue;
+      for (let k = 0, m = Math.max(1, Math.ceil((L - 1) / 7.5)); k <= m; k++) {
+        const t = 0.5 + ((L - 1) * k) / m, x = ax + ux * t + uz * 0.5, z = az + uz * t - ux * 0.5, X = c + x, Z = c + z;
+        if (X < 0 || Z < 0 || X > size || Z > size || !inRing(r, x, z) || wall(x, z) || wall(x - uz * 1.1, z + ux * 1.1)) continue;
+        const cl = (a.cls as Uint8Array | undefined)?.[Math.min(511, Math.floor(Z * 2)) * 512 + Math.min(511, Math.floor(X * 2))] ?? 0, y = H.at(X, Z), h = top - y;
+        if (cl === 1 || cl === 2 || cl === 23 || h < 1.6 || h > 8.6) continue; // not in a street or on the tracks; the roofs of the L stand on their stations
+        if (mine.some((q, o) => o % 2 === 0 && Math.hypot(q - x, mine[o + 1] - z) < 2)) continue;
+        mine.push(x, z);
+        S.at(X, y, Z, Math.atan2(-uz, ux)).box(0, h / 2 - 0.15, 0, w, h + 0.3, w, col, 0, 'bk');
+        if (!wood) S.box(0, 0.2, 0, w + 0.22, 0.7, w + 0.22, 0xa9a59b, 0, 'b');
+        posts.push(X, Z, w * 0.62, y, top);
+      }
+    }
+  };
   for (let b = 0; b < bstyle.length; b++) {
     if (bflag[b] & 4) continue;
+    if (bstyle[b] === STYLE.CANOPY) { canopy(b); continue; }
     const st = bstyle[b], sd = bseed[b], g = bgmed[b] * 0.01, q = bp0[b], b0 = BASE[st] ?? 0, top = pz1[q] * 0.01, lv = storeys(st, bfl[b], top - g + 0.5), r = pr0[q], s = rv0[r], e = rv0[r + 1];
     const fh = Math.max(2.2, (top - g + (proof[q] < 0 ? 0.5 : 0) - b0 - (st === STYLE.FRAME ? 0.4 : 0.8)) / lv);
     let porch = 0;
@@ -222,10 +244,15 @@ function houseTrim(a: Pack['a'], size: number, S: Shape) {
       const ux = dx / L, uz = dz / L, nx = -uz, nz = ux; // outward
       const ang = Math.atan2(-nz, nx);
       if (kind === 2 && vf[i] & 4 && !(bflag[b] & 1) && b0 > 0.4) {
-        const u = doorU(sd, L), n = Math.max(3, Math.round(b0 / 0.19)), col = st === STYLE.FRAME ? 0x9a8468 : 0xb9b3a6;
-        S.at(c + ax + ux * u, g, c + az + uz * u, ang);
-        S.box(0.5, b0 / 2 - 0.2, 0, 1, b0 + 0.36, 1.9, col, 0, 'bk');
-        for (let k = 1; k < n; k++) { const h = b0 * (1 - k / n); S.box(1 + (k - 0.5) * 0.28, h / 2 - 0.2, 0, 0.28, h + 0.4, 1.7, col, 0, 'bk'); }
+        // Down to the ground where the steps end: on a slope that is not where the house stands.
+        const u = doorU(sd, L), col = st === STYLE.FRAME ? 0x9a8468 : 0xb9b3a6, X = c + ax + ux * u, Z = c + az + uz * u, top = g + b0;
+        let n = Math.max(3, Math.round(b0 / 0.19)), y = g;
+        for (let k = 0; k < 2; k++) { const d = STOOP.landing + n * STOOP.tread, fx = X + nx * d, fz = Z + nz * d; if (fx < 0 || fz < 0 || fx > size || fz > size) break; y = Math.min(top - 0.3, H.at(fx, fz) + 0.12); n = Math.max(2, Math.round((top - y) / 0.19)); }
+        const h0 = top - y;
+        S.at(X, y, Z, ang);
+        S.box(STOOP.landing / 2, h0 / 2 - 0.2, 0, STOOP.landing, h0 + 0.36, STOOP.width, col, 0, 'bk');
+        for (let k = 1; k < n; k++) { const h = h0 * (1 - k / n); S.box(STOOP.landing + (k - 0.5) * STOOP.tread, h / 2 - 0.2, 0, STOOP.tread, h + 0.4, STOOP.width - 0.2, col, 0, 'bk'); }
+        steps.push(X, Z, ang, y, h0, n);
       }
       if (kind === 3 && !porch && !(bflag[b] & 8) && lv >= 2 && L > 4.4 && proof[q] < 0 && (st === STYLE.BRICK || st === STYLE.GREYSTONE || st === STYLE.COURTYARD) && (sd * 37) % 10 < 7) {
         const w = Math.min(L - 0.8, 4.6), D = 1.9, mx = ax + dx / 2, mz = az + dz / 2;
@@ -248,7 +275,7 @@ function houseTrim(a: Pack['a'], size: number, S: Shape) {
     }
     // Rooftop boxes and chimneys.
     const R = rings[b], area = (R.x1 - R.x0) * (R.z1 - R.z0);
-    if (st === STYLE.GARAGE || st === STYLE.CANOPY || st === STYLE.DECK) continue;
+    if (st === STYLE.GARAGE || st === STYLE.DECK) continue;
     if (proof[q] >= 0) {
       const k = proof[q] * 8, f = a.roof;
       if (sd % 3) { const x = f[k] + Math.cos(f[k + 2]) * 1.8, z = -(f[k + 1] + Math.sin(f[k + 2]) * 1.8); if (inRing(R.r, x, z)) S.at(c + x, f[k + 5] - 0.9, c + z, f[k + 2]).box(0, 0.8, 0, 0.6, 1.7, 0.6, 0x9a5f4a, 0, 'b'); }

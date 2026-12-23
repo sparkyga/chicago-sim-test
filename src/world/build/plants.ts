@@ -1,19 +1,38 @@
 import type { Pack } from '../format';
 import { PAINT } from '../palette';
+import { STOOP } from '../collision';
 import type { HeightGrid } from './ground';
 import type { Posts } from './props';
 
 export interface Instances { m: Float32Array; c?: Float32Array; n: number }
 
-/** Column-major matrices that place, turn and scale one tree each. */
-export function buildTrees(p: Pack, size: number, H: HeightGrid, posts: Posts): Instances {
+/** Column-major matrices that place, turn and scale one tree each. `steps` as in buildProps: no trunk stands on the way to a door. */
+export function buildTrees(p: Pack, size: number, H: HeightGrid, posts: Posts, steps: number[]): Instances {
+  /** The first flight of steps that a trunk of radius r stands on or right before: which one, and how far to its left or right. */
+  const on = (x: number, z: number, r: number): [number, number] | null => {
+    for (let k = 0; k < steps.length; k += 6) {
+      const dx = x - steps[k], dz = z - steps[k + 1];
+      if (Math.abs(dx) + Math.abs(dz) > 8) continue;
+      const c = Math.cos(steps[k + 2]), s = Math.sin(steps[k + 2]), d = dx * c - dz * s, w = dx * s + dz * c;
+      if (d > 0 && d < STOOP.landing + (steps[k + 5] - 1) * STOOP.tread + 0.7 + r && Math.abs(w) < STOOP.width / 2 + r + 0.1) return [k, w];
+    }
+    return null;
+  };
   const { tx, ty, th, tr } = p.a, n = tx ? tx.length : 0, m = new Float32Array(n * 16), q = size / 65535;
+  let k = 0;
   for (let i = 0; i < n; i++) {
-    const x = tx[i] * q, z = ty[i] * q, h = th[i] * 0.2, r = tr[i] * 0.05, a = ((tx[i] * 13 + ty[i] * 7) % 628) / 100, y = H.at(x, z), c = Math.cos(a) * r, s = Math.sin(a) * r;
-    m.set([c, 0, -s, 0, 0, h, 0, 0, s, 0, c, 0, x, y, z, 1], i * 16);
-    posts.push(x, z, Math.min(0.42, 0.1 + h * 0.018), y, y + h * 0.5);
+    let x = tx[i] * q, z = ty[i] * q;
+    const h = th[i] * 0.2, r = tr[i] * 0.05, a = ((tx[i] * 13 + ty[i] * 7) % 628) / 100, c = Math.cos(a) * r, s = Math.sin(a) * r, trunk = Math.min(0.42, 0.1 + h * 0.018), way = on(x, z, trunk);
+    if (way) { // to one side of the steps, the nearer one first; between two flights side by side there is no room for a tree
+      const free = (way[1] < 0 ? [-1, 1] : [1, -1]).map((m) => { const g = m * (STOOP.width / 2 + trunk + 0.3) - way[1]; return [x + g * Math.sin(steps[way[0] + 2]), z + g * Math.cos(steps[way[0] + 2])]; }).find(([u, v]) => u > 0 && v > 0 && u < size && v < size && !on(u, v, trunk));
+      if (!free) continue;
+      [x, z] = free;
+    }
+    const y = H.at(x, z);
+    m.set([c, 0, -s, 0, 0, h, 0, 0, s, 0, c, 0, x, y, z, 1], k++ * 16);
+    posts.push(x, z, trunk, y, y + h * 0.5);
   }
-  return { m, n };
+  return { m: k < n ? m.slice(0, k * 16) : m, n: k };
 }
 
 export const srgb = (v: number) => { const c = v / 255; return c < 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };

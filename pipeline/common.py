@@ -113,6 +113,11 @@ def chunk_box(i, j):
     return x, y - CHUNK, x + CHUNK, y
 
 
+def is_canopy(b):
+    """A roof on posts, as over the pumps of a gas station: there is ground under it."""
+    return b["tags"].get("building") in ("roof", "carport") and b["h"] < 14
+
+
 def footprint(b):
     """The part of a building that stands on the ground. LiDAR can show less than the city's outline."""
     import shapely
