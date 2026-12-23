@@ -133,6 +133,12 @@ npm run test:sim
 node tests/sim/run.mjs pins people
 ```
 
+`tests/tools/sketch.mjs` draws shapes without a browser, about a second a picture: flat colours, no textures, weather or windows. With `--holes` it paints magenta where one looks through a wall from behind. Use it to check shapes, gaps, heights and stray objects, and `shot.cjs` for how things really look.
+
+```bash
+node tests/tools/sketch.mjs /tmp/out.png --holes --cols 3 look:-590,10,-3010,-545,16,-3075 me:2067,655,-2.95,0
+```
+
 ```bash
 npm run typecheck
 ```

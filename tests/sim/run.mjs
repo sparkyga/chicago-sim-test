@@ -6,7 +6,7 @@ import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 
-const root = fileURLToPath(new URL('../..', import.meta.url)).replace(/[\\/]$/, ''), dir = fileURLToPath(new URL('.', import.meta.url)), out = `${root}/node_modules/.cache/sim`;
+const root = fileURLToPath(new URL('../..', import.meta.url)).replace(/[\\/]$/, ''), dir = fileURLToPath(new URL('.', import.meta.url)), out = process.env.SIM_OUT ?? `${root}/node_modules/.cache/sim`;
 const all = readdirSync(dir).filter((f) => f.endsWith('.sim.mjs')).map((f) => f.slice(0, -8)), want = process.argv.slice(2).map((a) => a.replace(/^.*[\\/]/, '').replace(/\.sim(\.mjs)?$/, '')), wrong = want.filter((n) => !all.includes(n));
 if (wrong.length) { console.log(`No suite called ${wrong.join(', ')}. There are: ${all.join(', ')}`); process.exit(1); }
 const todo = want.length ? want : all;
