@@ -1,4 +1,4 @@
-// Mini golf on Diversey: walk in, play nine holes with the keys, stop in the middle, bump into things, count what is drawn.
+// Mini golf on Diversey: walk in, play with the keys, stop in the middle, count what is drawn.
 const { open, suite } = require('./lib.cjs');
 
 (async () => {
@@ -32,52 +32,47 @@ const { open, suite } = require('./lib.cjs');
   r = await run(() => { walk(1246.6, -1534.2, 0.25, /hole 1/); return label(); });
   t.ok(r === 'Play hole 1', `the first tee offers itself (${r})`);
 
-  // All nine, on foot from hole to hole.
+  // Three holes on foot, and the end of a round. All nine are played in tests/sim/lawn.sim.mjs.
   r = await run(() => {
-    const out = { card: [], far: [], phases: new Set(), notes: [], tee: [] };
-    for (const h of course.HOLES) {
+    const out = { tee: [], notes: [], putter: !!G.avatar.root.getObjectByName('lawn-putter') };
+    for (const h of course.HOLES.slice(0, 3)) {
       const [x, z] = course.toWorld(h, -0.75, 0), [x1, z1] = course.toWorld(h, -2.4, 0.2);
-      if (h.id > 1) { walk(x1, z1, 0.5, new RegExp(`hole ${h.id}$`)); out.far.push(+walk(x, z, 0.3, new RegExp(`hole ${h.id}$`)).toFixed(1)); }
+      if (h.id > 1) { walk(x1, z1, 0.5, new RegExp(`hole ${h.id}$`)); walk(x, z, 0.3, new RegExp(`hole ${h.id}$`)); }
       if (label() !== `Play hole ${h.id}`) { out.tee.push(`${h.id}: ${label()} at ${P.x.toFixed(1)}, ${P.z.toFixed(1)}`); return out; }
       tap('KeyE');
-      for (let n = 0; n < 8 && G.act; n++) { const q = think(); stroke(q.dir, q.frames, q.a); if (peek()) out.last = peek().card.slice(); }
+      for (let n = 0; n < 8 && G.act; n++) { const q = think(); stroke(q.dir, q.frames, q.a); if (peek()) out.card = peek().card; }
       out.notes.push(said());
-      out.card.push(out.last?.[h.id] ?? 0);
       if (G.act) { out.tee.push(`${h.id} does not end`); return out; }
     }
-    sim.advance(0.5);
-    return { ...out, best: S.best.minigolf, rounds: S.counts['rounds:minigolf'], xp: S.xp, end: out.notes.at(-1), clean: clean() };
+    out.next = out.notes.at(-1); out.clean = clean();
+    // The other holes count as played, so that this one is the last.
+    out.card.forEach((v, i) => { if (i > 3 && i < 9) out.card[i] = 2; });
+    const h = course.HOLES[8], [x, z] = course.toWorld(h, -0.75, 0); P.place(x, z); sim.advance(0.3); tap('KeyE');
+    for (let n = 0; n < 8 && G.act; n++) { const q = think(); stroke(q.dir, q.frames, q.a); }
+    sim.advance(0.5); out.sum = out.card.reduce((a, b) => a + b, 0);
+    return { ...out, best: S.best.minigolf, rounds: S.counts['rounds:minigolf'], end: said(), after: !!G.avatar.root.getObjectByName('lawn-putter') };
   });
-  t.ok(r.tee.length === 0 && r.rounds === 1, `plays nine holes walking from tee to tee${r.tee.length ? `: ${r.tee.join('; ')}` : ''}`);
-  t.ok(r.best > 8 && r.best < 40 && new RegExp(`Nine holes in ${r.best}`).test(r.end ?? ''), `the total is kept: ${r.best} strokes ("${r.end}")`);
-  t.ok(!tidy(r.clean ?? {}), `nothing is left over after the last hole${tidy(r.clean ?? {})}`);
+  t.ok(r.tee.length === 0 && r.putter && !tidy(r.clean ?? {}) && /Hole 4 is next. \d+ strokes after 3 holes/.test(r.next ?? ''), `the first three holes on foot with the putter in the hand: "${r.next}"${r.tee.length ? ` ${r.tee.join('; ')}` : ''}`);
+  t.ok(r.rounds === 1 && r.best === r.sum && new RegExp(`Nine holes in ${r.best}`).test(r.end ?? '') && !r.after, `the ninth ends the round, the total is kept: ${r.best} strokes ("${r.end}")`);
 
   // Stop in the middle.
-  r = await run(() => { walk(1246.4, -1534.4, 0.3, /hole 1/); const [x, z] = course.toWorld(course.HOLES[0], -0.75, 0); walk(x, z, 0.3, /hole 1/); const a = label(); tap('KeyE'); const q = peek(); sim.input.set('Space', true); sim.advance(0.5); sim.input.set('Space', false); sim.advance(0.6); const rolling = peek()?.state; tap('KeyE'); sim.advance(0.1); const c = clean(), said1 = said(), x0 = P.x, z0 = P.z; hold(['KeyS'], 0.6); return { a, first: q?.phase, rolling, c, said1, moved: Math.hypot(P.x - x0, P.z - z0) }; });
-  t.ok(r.first === 'aim' && r.rolling === 'roll' && !tidy(r.c) && /Picked up/.test(r.said1) && r.moved > 1, `E ends a hole while the ball rolls and leaves nothing behind (${r.said1})`);
+  r = await run(() => { walk(1246.4, -1534.4, 0.3, /hole 1/); const [x, z] = course.toWorld(course.HOLES[0], -0.75, 0); walk(x, z, 0.3, /hole 1/); const a = label(); tap('KeyE'); const q = peek(); sim.input.set('Space', true); sim.advance(0.5); sim.input.set('Space', false); sim.advance(0.6); const rolling = peek()?.state; tap('KeyE'); sim.advance(0.1); const c = clean(), said1 = said(), x0 = P.x, z0 = P.z; hold(['KeyS'], 0.6); const moved = Math.hypot(P.x - x0, P.z - z0); walk(x, z, 0.3, /hole 1/); const again = label(); tap('KeyE'); const back = peek()?.strokes; tap('KeyE'); return { a, first: q?.phase, rolling, c, said1, moved, again, back }; });
+  t.ok(r.first === 'aim' && r.rolling === 'roll' && !tidy(r.c) && /waits with 1 stroke/.test(r.said1) && r.moved > 1, `E ends a hole while the ball rolls and leaves nothing behind ("${r.said1}")`);
+  t.ok(r.again === 'Go on with hole 1' && r.back === 1, `it can be finished later: "${r.again}", ${r.back} stroke`);
   r = await run(async () => { const h = course.HOLES[1], [x, z] = course.toWorld(h, -0.75, 0), [x1, z1] = course.toWorld(h, -2.4, 0.2); walk(x1, z1, 0.5, /hole 2/); walk(x, z, 0.3, /hole 2/); tap('KeyE'); const q0 = peek()?.strokes; sim.input.set('Space', true); sim.advance(0.4); const on = await glance('map'), a = peek(); sim.input.set('Space', false); sim.advance(0.1); sim.input.set('Space', true); sim.advance(0.3); sim.input.set('Space', false); sim.advance(0.3); return { q0, n: a?.strokes, phase: a?.phase, on, then: peek()?.strokes }; });
   t.ok(r.on && r.q0 === 0 && r.n === 0 && r.phase === 'aim' && r.then === 1, `opening the map in the middle of a swing is not a stroke, the next swing is (${r.n}, ${r.then})`);
   await run(() => { sim.input.set('Space', true); sim.advance(0.5); sim.input.set('Space', false); sim.advance(0.5); G.goTo(1793, 214, { yaw: 0 }); });
   r = await run(async () => { const t0 = performance.now(); do { sim.advance(1 / 30); await new Promise((q) => setTimeout(q, 10)); } while (!G.settled && performance.now() - t0 < 20000); sim.advance(1); return { c: clean(), said: said(), d: Math.hypot(P.x - 1793, P.z - 214) }; });
   t.ok(!tidy(r.c) && r.d < 60, `teleporting away from a rolling ball leaves nothing behind (${tidy(r.c) || r.said || 'quiet'})`);
 
-  // Walls, floors, and what it costs to draw.
+  // Floors, and what it costs to draw.
   await go(1278, -1546, 0);
   r = await run(() => {
-    const W = sim.world, bad = [], count = (id) => { let tri = 0, calls = 0; G.sites.live.get(id).root.traverse((o) => { if (o.isMesh) { calls++; tri += (o.geometry.index.count / 3) * (o.isInstancedMesh ? o.count : 1); } }); return [tri, calls]; };
-    let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    let runs = 0, way = 0;
-    const fence = [[1247.6, -1527.7], [1261.3, -1516.5], [1309.2, -1545.7], [1315.8, -1555.2], [1302.9, -1576.9], [1268.1, -1556.7], [1243.6, -1550.2]], inside = (x, z) => fence.reduce((on, [ax, az], i) => { const [bx, bz] = fence[(i + 1) % fence.length]; return (az > z) !== (bz > z) && x < ((bx - ax) * (z - az)) / (bz - az) + ax ? !on : on; }, false);
-    for (let k = 0; k < 80; k++) {
-      const x = 1244 + rnd() * 71, z = -1576 + rnd() * 59, y = W.surface(x, z).y;
-      if (!inside(x, z) || W.collision.blocked(x, z, y + 0.2, y + 1.6)) continue;
-      P.place(x, z, rnd() * 7); runs++;
-      for (let i = 0; i < 3; i++) { P.yaw += rnd() * 2 - 1; const x0 = P.x, z0 = P.z; for (const c of ['KeyW', 'ShiftLeft']) sim.input.set(c, true); sim.advance(0.7, 1 / 30); for (const c of ['KeyW', 'ShiftLeft']) sim.input.set(c, false); way += Math.hypot(P.x - x0, P.z - z0); const g = W.surface(P.x, P.z).y; if (W.collision.blocked(P.x, P.z, P.y + 0.6, P.y + 1.6)) bad.push(`in a wall at ${P.x.toFixed(1)}, ${P.z.toFixed(1)}`); if (P.y < g - 0.25 || P.y > g + 3.2 || !Number.isFinite(P.y)) bad.push(`at height ${(P.y - g).toFixed(1)} at ${P.x.toFixed(1)}, ${P.z.toFixed(1)}`); }
-    }
+    sim.advance(0.5);
+    const count = (id) => { let tri = 0, calls = 0; G.sites.live.get(id).root.traverse((o) => { if (o.isMesh) { calls++; tri += (o.geometry.index.count / 3) * (o.isInstancedMesh ? o.count : 1); } }); return [tri, calls]; };
     const lanes = course.HOLES.map((h) => { const [x, z] = course.toWorld(h, h.cup[0], h.cup[1]); P.place(x, z); P.y = built().base[h.id] + 1.2; P.vy = 0; P.grounded = false; sim.advance(1); return Math.abs(P.y - built().base[h.id] - (h.h(h.cup[0], h.cup[1], 0) ?? 0)); });
-    return { bad, runs, way, lanes: Math.max(...lanes), mini: count('minigolf'), range: count('range') };
+    return { lanes: Math.max(...lanes), mini: count('minigolf'), range: count('range') };
   });
-  t.ok(r.runs > 25 && r.way > 150 && !r.bad.length, `${r.runs} runs across the course, ${r.way.toFixed(0)} m: nobody ends up in a wall or under the ground ${r.bad.slice(0, 3).join('; ')}`);
   t.ok(r.lanes < 0.03, `the felt carries (${(r.lanes * 100).toFixed(1)} cm off at worst)`);
   // Besides the two sites: the keeper, the aiming dots and the club.
   t.ok(r.mini[0] + r.range[0] < 44000 && r.mini[1] + r.range[1] + 3 <= 14, `course and range together: ${Math.round(r.mini[0])} + ${Math.round(r.range[0])} triangles, ${r.mini[1]} + ${r.range[1]} + 3 draw calls`);

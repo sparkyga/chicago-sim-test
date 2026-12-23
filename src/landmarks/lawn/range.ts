@@ -87,8 +87,11 @@ export function range(g: Game, kit: Kit) {
 
   function basket(bay: Bay, floor: number) {
     const [bx, bz] = out(bay, TEE, 0), tee: V3 = [bx, floor + 0.075, bz], mid = bay.a - PI / 2, hold = new Hold(kit), F = field();
-    let left = 10, points = 0, longest = 0, phase: 'aim' | 'through' | 'fly' | 'end' = 'aim', swing = 0, early = 0, wait = 0, shot: Shot | null = null, first = false, note = '', acc = 0, blip = false, look = 0, trail: V3[] = [], step0 = 0, tip = kit.how('drive', 'Hold Space to swing back, let go at the blue dot', 'Hold Swing, let go at the blue dot');
+    const HOW = ['Hold Space to swing back, let go at the blue dot', 'Drag to aim. Hold Swing, let go at the blue dot'] as const;
+    let left = 10, points = 0, longest = 0, phase: 'aim' | 'through' | 'fly' | 'end' = 'aim', swing = 0, early = 0, wait = 0, shot: Shot | null = null, first = false, note = '', acc = 0, blip = false, look = 0, trail: V3[] = [], step0 = 0, tip = kit.how('drive', ...HOW);
     P.yaw = mid; P.pitch = -0.04;
+    /** How the swing was, for whoever wants to do better. */
+    const feel = () => { const e = Math.abs(early); return e < 0.06 ? 'Clean' : `${e > 0.2 ? 'Much too' : 'A little'} ${early < 0 ? 'early' : 'late'}`; };
     const take = () => { const k = chosen === 0 || chosen === 1 ? 'iron' : 'wood'; if (k !== clubKind) { club?.removeFromParent(); club?.geometry.dispose(); club = solid(clubShape(k, k === 'iron' ? 0.95 : 0.985)); clubKind = k; club.name = 'lawn-club'; } g.stage.scene.add(club!); };
     take();
     const far = () => shot ? Math.round(hypot(shot.x - tee[0], shot.z - tee[2]) / YARD) : 0;
@@ -96,7 +99,7 @@ export function range(g: Game, kit: Kit) {
       const q = shot!, y = far(), on = q.net ? undefined : GREENS.find((v) => inRing(v.ring, q.x, q.z) || (q.land && inRing(v.ring, q.land[0], q.land[1])));
       if (on) { points += on.points; audio.play('ching', 0.7); }
       if (y > longest) longest = y;
-      note = q.net ? `Net, ${y} yards` : `${y} yards${on ? `, ${on.yards} green` : ''}`;
+      note = `${q.net ? `Net, ${y} yards` : `${y} yards${on ? `, ${on.yards} green` : ''}`}. ${feel()}`;
       kit.word(on ? `${y} yards, +${on.points}` : q.net ? 'Net' : `${y} yards`, q.x, q.y + 1.2, q.z, 2.2);
       scatter?.(q.x, q.y, q.z);
     };
@@ -109,6 +112,7 @@ export function range(g: Game, kit: Kit) {
         a.title = CLUBS[chosen].name + (CLUBS[chosen].id === 'driver' ? '' : `, about ${CLUBS[chosen].yards} yards`);
         a.note = tip || phase === 'end' ? tip || note : `${note ? `${note}. ` : ''}${left} ${left === 1 ? 'ball' : 'balls'} left${points ? `, ${points} ${points === 1 ? 'point' : 'points'}` : ''}`;
         a.keys = [key('Space', 'Space', 'Swing'), key('KeyE', 'E', 'Leave'), ...(g.hud.touch ? [key('KeyC', 'C', 'Club')] : [key('KeyA', 'A D', 'Aim'), key('KeyW', 'W S', 'Club')])];
+        kit.viewKey(); // there is one view here, and the one for walking stays as it is
         if (I.hit('KeyE')) { I.eat('KeyE'); record(); kit.stop(); return; }
         // W and S, the stick, or one button on a phone choose the club.
         const v = kit.lean(), want = v > 0.6 ? 1 : v < -0.6 ? -1 : 0;
@@ -121,15 +125,17 @@ export function range(g: Game, kit: Kit) {
         if (phase === 'aim') {
           const e = hold.step(dt);
           if (e === 'down') blip = false;
+          if (e === 'tap') tip = g.hud.how(...HOW);
           if (hold.on && !blip && hold.t > TOP - 0.05) { blip = true; audio.hiss(700, 0.8, 0.05, 0.12, 0, 0.03, 'bandpass', 1400); }
           if (hold.on && hold.t > TOP + 0.75) { hold.take(); g.hud.say('Let go near the blue dot', 2.4); }
-          if (e === 'up') { early = hold.take() - TOP; if (early > -0.72) { phase = 'through'; swing = 0; tip = ''; } }
+          if (e === 'up') { early = hold.take() - TOP; if (early > -0.72) { phase = 'through'; swing = 0; tip = ''; } else tip = g.hud.how(...HOW); }
         } else if (phase === 'through') {
           swing += dt;
           if (swing > 0.13) {
             const c = CLUBS[chosen];
-            shot = hit(c, tee, P.yaw, early); phase = 'fly'; first = true; acc = 0; wait = 0; left--; note = ''; trail = [];
-            audio.hiss(2600, 1.3, 0.55 * (c.id === 'wedge' ? 0.5 : 1), 0.045, 0, 0.001); audio.tone(c.id === 'driver' ? 1480 : 980, 0.16, 0.07, 'triangle', 0, 0.001, 620); audio.hiss(500, 0.6, 0.16, 0.5, 0.02, 0.02, 'bandpass', 180);
+            shot = hit(c, tee, P.yaw, early); phase = 'fly'; first = true; acc = 0; wait = 0; left--; note = feel(); trail = [];
+            const pure = 1 - min(1, Math.abs(early) / 0.3); // a mishit sounds dull
+            audio.hiss(1500 + 1300 * pure, 1.3, 0.55 * (c.id === 'wedge' ? 0.5 : 1), 0.045, 0, 0.001); audio.tone((c.id === 'driver' ? 1480 : 980) * (0.7 + 0.3 * pure), 0.10 + 0.08 * pure, 0.05 + 0.04 * pure, 'triangle', 0, 0.001, 620); audio.hiss(500, 0.6, 0.16, 0.5, 0.02, 0.02, 'bandpass', 180);
           }
         } else if (phase === 'fly') {
           swing += dt; acc += dt;
@@ -282,8 +288,8 @@ export function range(g: Game, kit: Kit) {
     nets.renderOrder = 3; deck.material = SWEPT;
     const picker = solid(tractor());
     picker.rotation.order = 'YXZ';
-    // Over the field, the deck and the forecourt, as far as the light of the course.
-    const flood: Room = { x: 1240, z: -1671.75, a: 0, hx: 68, hz: 125.75, y0: 0, y1: 30, level: 0, keep: 1, color: 0xeef3ff };
+    // Over the field, the deck and the forecourt, into the light of the course. It fades out toward the sides, see EVENING.
+    const flood = { x: 1240, z: -1668, a: 0, hx: 80, hz: 137, y0: 0, y1: 34, level: 0, keep: 1, soft: 17, color: 0xeef3ff } as Room;
     const built = BB.built({
       extra: [art, deck, balls.mesh, picker, nets], rooms: [flood],
       update: (dt, dist) => {

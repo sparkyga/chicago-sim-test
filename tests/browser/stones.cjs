@@ -1,4 +1,4 @@
-// Flat stones at four shores: find the pile on foot, skip a few, leave.
+// Flat stones at the calmest and the roughest shore: find the pile on foot, skip a few, leave. All four are in tests/sim/lawn.sim.mjs.
 const { open, suite } = require('./lib.cjs');
 
 (async () => {
@@ -11,7 +11,7 @@ const { open, suite } = require('./lib.cjs');
     window.glance = async (tab) => { const beat = () => new Promise((r) => setTimeout(r, 120)); sim.menu.open(tab); await beat(); sim.advance(0.3); sim.menu.close(); await beat(); sim.advance(0.5); return sim.input.active && !sim.menu.isOpen; };
     window.clean = () => { const g = sim.stage.scene.children; return !G.act && !g.find((o) => o.name === 'lawn-dots').visible && sim.stage.zoom === 0; };
   });
-  const piles = await run(() => stones.PILES.map(({ id, x, z, a }) => ({ id, x, z, a }))), hops = {}, waves = {};
+  const piles = await run(() => stones.PILES.filter((q) => q.id === 'lagoon' || q.id === 'rocks').map(({ id, x, z, a }) => ({ id, x, z, a }))), hops = {}, waves = {};
   for (const q of piles) {
     await go(q.x - 5 * Math.cos(q.a), q.z + 5 * Math.sin(q.a), q.a - Math.PI / 2);
     const r = await run(async (q) => {
@@ -19,7 +19,7 @@ const { open, suite } = require('./lib.cjs');
       const d = walk(heap.x, heap.z, 0.6, /Skip a stone/); out.at = Math.hypot(P.x - heap.x, P.z - heap.z); out.label = label(); out.dry = !P.swimming;
       tap('KeyE'); sim.advance(0.6); const s = peek(); if (!s) return out;
       out.hops = [];
-      hold(['KeyS'], 0.45); // a little flatter than it starts
+      hold(['KeyS'], 0.27); // a little flatter than it starts
       for (let i = 0; i < 8; i++) { sim.input.set('Space', true); sim.advance(0.9 + (i % 4) * 0.05); sim.input.set('Space', false); let n = 0; for (let j = 0; j < 500; j++) { sim.advance(1 / 30, 1 / 30); const v = peek(); n = v.hops; if (v.phase === 'end') break; } out.hops.push(n); for (let j = 0; j < 90 && peek().phase !== 'aim'; j++) sim.advance(1 / 30, 1 / 30); }
       out.shore = peek().shore; tap('KeyE'); sim.advance(0.2); out.clean = clean(); const x = P.x, z = P.z; P.yaw = q.a + Math.PI / 2; hold(['KeyW'], 1); out.back = Math.hypot(P.x - x, P.z - z); out.wet = P.swimming; out.d = d;
       return out;
@@ -27,7 +27,7 @@ const { open, suite } = require('./lib.cjs');
     hops[q.id] = (r.hops ?? []).reduce((x, y) => x + y, 0) / 8; waves[q.id] = r.shore?.rough ?? 0;
     t.ok(r.far === '' && r.at < 1.85 && r.label === 'Skip a stone' && r.dry && r.clean && r.back > 1.5 && !r.wet, `stones at ${q.id}: offered ${r.at?.toFixed(1)} m from the pile, not at ${r.from}; skips ${(r.hops ?? []).join(' ')} (hand ${r.shore?.hand.toFixed(1)} m up, waves ${r.shore?.rough.toFixed(2)}, ${r.shore?.reach.toFixed(0)} m of water)`);
   }
-  t.ok(Object.values(hops).every((h) => h > 1.5) && waves.lagoon < waves.beach && waves.beach < waves.rocks, `the harbor is calmer than the beach, the beach calmer than the open lake; on average ${Object.entries(hops).map(([k, v]) => `${v.toFixed(1)} at ${k}`).join(', ')}`);
+  t.ok(Object.values(hops).every((h) => h > 1.5) && waves.lagoon < waves.rocks, `the harbor is calmer than the open lake; on average ${Object.entries(hops).map(([k, v]) => `${v.toFixed(1)} at ${k}`).join(', ')}`);
   const r = await run(() => ({ best: S.best.skips, rounds: S.counts['rounds:skips'], games: G.games.list.filter((g) => ['bags', 'minigolf', 'drive', 'skips'].includes(g.id)).map((g) => g.say(g.id === 'skips' ? 9 : 7)).join(', ') }));
   t.ok(r.best >= 2 && r.rounds >= 1, `best throw kept: ${r.best} skips; all four games are listed (${r.games})`);
 
