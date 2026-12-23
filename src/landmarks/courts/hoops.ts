@@ -7,8 +7,9 @@ import { EYE } from '../../player/player';
 import { U } from '../../render/materials';
 import { Ball, helped, kindly, R, release, shoot, TOP, window as timing, type Hoop } from './ball';
 import { basketball, Cast } from './cast';
-import { Cues } from './cue';
-import { CHAIN, HALF, type Court, type Group } from './data';
+import { Cues, PULL } from './cue';
+import { arcAt, CHAIN, HALF, type Court, type Group } from './data';
+import { Arms, grips, Sight } from './hands';
 import { marks, NETS } from './look';
 import { sound } from './sounds';
 
@@ -20,8 +21,10 @@ const turnTo = (from: number, to: number) => { const d = (to - from) % (PI * 2);
 
 /** Metres off the paving at which a ball is thrown back, a player puts it down, and a player without it is done. */
 const OUT = 2.2, LEAVE = 7, GONE = 16;
-/** A shorter press than this is a feint. */
-const FEINT = 0.2;
+/** A shorter press than this is a feint. From closer than CLOSE nearly everything goes in, so it does not count. */
+const FEINT = 0.2, CLOSE = 1.8;
+/** The feet leave the ground this long before the top of the motion, and are back as long after it. */
+const RISE = 0.3;
 const KEYS = [key('Space', 'Space', 'Shoot'), key('KeyE', 'E', 'Put down'), key('KeyV', 'V', 'View')];
 
 /** The basketball courts of one group while the map around them is loaded. */
@@ -47,14 +50,24 @@ export class Hoops {
   private shot: Shot | null = null;
   private toss: { x: number; y: number; z: number; T: number } | null = null;
   private outside = 0;
+  /** Seconds since the motion of a shot began, for the jump that goes with it. 9 when there is none. */
+  private air = 9;
   /** Seconds left in which a made ball still finds its way back. */
   private home = 0;
   /** Baskets in a row. */
   run = 0;
   private tries = 0;
   private note = '';
-  /** The arc stays for a moment after letting go. */
-  private mark = { t: 9, x: 0, y: 0, z: 0, full: 0, from: 1, at: -1 };
+  /** The arc stays for a moment after letting go: where the ball was, in the world and seen from the eye. */
+  private mark = { t: 9, x: 0, y: 0, z: 0, eye: [0, 0, 0] as V, full: 0, from: 1, at: -1 };
+  /** The number over the ring after a basket. */
+  private tally = { t: 9, x: 0, y: 0, z: 0, n: 0, best: false };
+  private sight = new Sight();
+  private arms: Arms | null = null;
+  /** How far the hands have come up for a ball on its way back. */
+  private reach = 0;
+  /** A menu is or was open. */
+  private menu = false;
   private act: Act;
   private legs: Input;
   private spin = new THREE.Vector3();
@@ -62,12 +75,12 @@ export class Hoops {
 
   constructor(private g: Game) {
     g.games.add({ id: 'hoops', name: 'Shooting hoops', say: (n) => (n === 1 ? '1 basket' : `${n} baskets in a row`), x: 225, z: -175 });
-    const input = g.input, slow = () => (this.state === 'load' ? 0.3 : 1);
-    // The same controls as walking, without the jump. The feet are slow while the ball goes up.
+    const input = g.input, slow = () => (this.state === 'load' || this.air < TOP + RISE ? 0.3 : 1);
+    // The same controls as walking. The feet are slow while the ball goes up, and Space only jumps, for a rebound, when the ball is out of the hands.
     this.legs = Object.create(input) as Input;
-    this.legs.held = (...c: string[]) => input.held(...c.filter((k) => k !== 'Space' && (k !== 'ShiftLeft' && k !== 'ShiftRight' || slow() === 1)));
+    this.legs.held = (...c: string[]) => input.held(...c.filter((k) => (k !== 'Space' || ((this.state === 'loose' || this.state === 'back') && slow() === 1)) && (k !== 'ShiftLeft' && k !== 'ShiftRight' || slow() === 1)));
     this.legs.move = (a?: boolean) => { const m = input.move(a), k = slow(); return [m[0] * k, m[1] * k]; };
-    this.act = { title: 'Shooting hoops', keys: KEYS, easy: true, arms: true, update: (dt) => this.update(dt), pose: (dt) => this.pose(dt), cancel: () => this.end() };
+    this.act = { title: 'Shooting hoops', keys: KEYS, easy: true, update: (dt) => this.update(dt), pose: (dt) => this.pose(dt), cancel: () => this.end() };
     g.each.push((dt) => this.each(dt));
   }
 
@@ -79,9 +92,10 @@ export class Hoops {
     const balls = courts.map((): Ball => { const b: Ball = new Ball(hoops, { y: (x, z) => on(x, z)?.at(x, z) ?? W.floor(x, z, b.y + 0.1).y, bounce: (x, z) => (on(x, z) ? 1 - 0.12 * min(1, U.uSnow.value * 1.5) : 0.5) }); return b; });
     // Left lying near the middle, where it shows from every side.
     const home = courts.map((c, i): V => { const [x, z] = c.world(c.kind === HALF ? -0.4 * c.l : 0.9, i % 2 ? 1.7 : -1.4); return [x, c.at(x, z) + R, z]; });
-    const y: Yard = { group, courts, balls, home, turn: courts.map((_, i) => new THREE.Quaternion().setFromEuler(new THREE.Euler(i * 1.7 + 0.5, i * 2.3, 0.4))), cast: new Cast([basketball(18), ...courts.map(() => basketball(10))], group.x, group.z, [-1, ...courts.keys()].map((i) => [i + 1, basketball(6)])), cues: new Cues([0, 1]) };
+    const y: Yard = { group, courts, balls, home, turn: courts.map((_, i) => new THREE.Quaternion().setFromEuler(new THREE.Euler(i * 1.7 + 0.5, i * 2.3, 0.4))), cast: new Cast([basketball(28), ...courts.map(() => basketball(10))], group.x, group.z, [-1, ...courts.keys()].map((i) => [i + 1, basketball(6)])), cues: new Cues([0, 1, 4]) };
     balls.forEach((b, i) => { b.place(...home[i]); b.still = true; y.cast.put(i + 1, ...home[i], y.turn[i]); });
     y.cues.mesh.visible = false;
+    this.dress(group.x, group.z);
     y.cast.mesh.userData.yard = y; y.cast.mesh.userData.hoops = this; // for the tests
     this.yards.push(y);
     return { meshes: [y.cast.mesh, y.cues.mesh], close: () => { if (this.yard === y) { if (this.g.act === this.act) this.g.act = null; this.end(); this.yard = null; } this.yards.splice(this.yards.indexOf(y), 1); y.cast.dispose(); } };
@@ -95,21 +109,34 @@ export class Hoops {
   /** Seen through the player's own eyes, and not in the Look tab. */
   private get seen() { return this.g.first && this.g.studio === null; }
 
+  /** Arms in the player's colours, made anew when they have changed. */
+  private dress(x: number, z: number) {
+    const l = this.g.store.data.look, id = `${l.skin} ${l.top} ${x}`, old = this.arms;
+    if (old?.look === id) return;
+    this.arms = new Arms(id, l, x, z);
+    this.arms.mesh.visible = false;
+    const { scene, camera, renderer } = this.g.stage;
+    if (old) { if (old.mesh.parent) scene.add(this.arms.mesh); old.dispose(); } else renderer.compile?.(this.arms.mesh, camera, scene); // so that nothing stops for a moment when the first ball is picked up
+  }
+
   // ------------------------------------------------------------ in the hands --
   private pick(y: Yard, i: number) {
     const { g } = this, P = g.player;
     this.yard = y; this.i = i;
+    this.dress(y.group.x, y.group.z);
+    g.stage.scene.add(this.arms!.mesh);
+    this.air = 9; this.reach = 0; this.tally.t = 9;
     this.face = P.yaw;
     this.run = this.tries = 0;
     this.shot = null;
-    this.note = g.games.rounds('hoops') ? (g.games.best('hoops') ? `Best run ${g.games.best('hoops')}` : '') : g.hud.how('Hold Space at a hoop, let go at the top', 'Hold Shoot at a hoop, let go at the top');
+    this.note = g.games.rounds('hoops') ? (g.games.best('hoops') ? `Best run ${g.games.best('hoops')}` : '') : g.hud.how('Hold Space, let go in the gold', 'Hold Shoot, let go in the gold');
     this.grab();
     P.autoRun = false;
     marks.over(y.courts[i]);
     g.act = this.act;
   }
 
-  private go(s: Hoops['state']) { this.state = s; this.t = 0; }
+  private go(s: Hoops['state']) { this.state = s; this.t = 0; this.arms?.ease(s === 'load' ? 0.16 : s === 'hands' ? 0.2 : 0.07); }
   private grab() { const b = this.ball; this.from = this.mine(b.x, b.y, b.z); this.go('hands'); this.beat = 0; this.outside = 0; b.touches.length = 0; sound.hands(); }
 
   /** Finish: the ball drops where it is, and the run counts. */
@@ -119,8 +146,9 @@ export class Hoops {
       const b = this.ball;
       if (this.state !== 'loose') { const c = b.x, d = b.z, P = this.g.player; b.place(c, max(b.y, b.ground.y(c, d) + R), d); b.vx = P.vx * 0.5; b.vz = P.vz * 0.5; b.vy = 0; }
       y.cast.put(this.i + 1, b.x, b.y, b.z, y.turn[this.i]);
-      y.cues.hide(0); y.cues.hide(1);
+      for (let i = 0; i < 3; i++) y.cues.hide(i);
     }
+    this.arms?.mesh.removeFromParent();
     this.finish();
     this.state = 'loose';
     this.shot = null; this.aim = null;
@@ -145,34 +173,28 @@ export class Hoops {
     }
   }
 
-  /** A phone held upright shows little to the sides, and its buttons cover the lower right. Held sideways it shows
-   *  little above and below, like any very wide window, and the top is full of buttons. */
-  private get tall() { return this.g.stage.camera.aspect < 0.9; }
-  private get low() { return this.g.stage.camera.aspect > 1.95; }
-  /** In first person things are held where they show: up and right of the middle of the picture, this far away. */
-  private inView(up: number, right: number, far: number): V { const P = this.g.player, e = max(-0.25, min(0.8, P.pitch)) + up; return [far * cos(e) * cos(right), far * sin(right), P.eyeY - P.y + far * sin(e)]; }
-  /** The way of the ball in the hands: forward, right, up. */
-  private dribble(speed: number): V {
-    const s = this.beat < 0.5 ? this.beat * 2 : (1 - this.beat) * 2, drop = 0.55 * s + 0.45 * s * s, o: V = this.seen ? this.tall ? this.inView(-0.42 - max(0, this.g.player.pitch), -0.03, 0.85) : this.inView((this.low ? -0.36 : -0.5) - max(0, this.g.player.pitch), 0.34, 0.8) : [0.36, 0.3, 0.84 + min(0.1, speed * 0.014)];
-    o[0] += min(9, speed) * 0.035;
+  /** A point of the first-person picture in the player's frame. */
+  private shown(o: V): V { const P = this.g.player, q = this.sight.level(o); return [q[0], q[1], q[2] + P.eyeY - P.y]; }
+  /** The way of the ball in the hands: forward, right, up. `most` ends the way down early, for the hand that rides on it. */
+  private dribble(speed: number, most = 1): V {
+    const s = this.beat < 0.5 ? this.beat * 2 : (1 - this.beat) * 2, drop = min(most, 0.55 * s + 0.45 * s * s), S = this.sight, o: V = this.seen ? this.shown(S.at(S.hold.low)) : [0.36 + min(9, speed) * 0.035, 0.3, 0.84 + min(0.1, speed * 0.014)];
     const [x, , z] = this.place([o[0], o[1], 0]), low = this.ball.ground.y(x, z) + R - this.g.player.y;
     o[2] += (low - o[2]) * drop;
     return o;
   }
-  /** Up from the hip to over the head, then slowly down again if nobody lets go. */
+  /** Up from the hip to over the head, then slowly down again if nobody lets go: how far up, 0 to 1. */
+  private lift(t: number) { return max(0, t < TOP ? sin((max(0, t - 0.1) / (TOP - 0.1)) * PI / 2) : 1 - 4.7 * max(0, t - TOP - 0.1) ** 2); }
   private raise(t: number): V {
-    const first = this.seen, P = this.g.player, up = t < TOP ? sin((max(0, t - 0.1) / (TOP - 0.1)) * PI / 2) : 1 - 4.7 * max(0, t - TOP - 0.1) ** 2;
-    let low: V, top: V;
-    if (first) [low, top] = this.low ? [this.inView(-0.36, 0.34, 0.62), this.inView(-0.1, 0.36, 0.62)] : [this.inView(-0.46, this.tall ? 0.15 : 0.24, 0.62), this.inView(0.27, 0.15, 0.62)]; else { low = [0.36, 0.1, 1.0]; top = [0.3, 0.05, 2.03 + this.hop(t)]; }
+    const first = this.seen, P = this.g.player, S = this.sight, up = this.lift(t), low: V = first ? this.shown(S.at(S.hold.from)) : [0.36, 0.1, 1.0], top: V = first ? this.shown(S.at(S.hold.top)) : [0.3, 0.05, 2.03 + this.hop()];
     // Close to the ring the ball has to start beside it.
     if (this.aim) { const h = this.aim.hoop, [x, , z] = this.place(top); if (!first || hypot(x - h.x, z - h.z) < 0.68) [top[0], top[1]] = this.mine(...((q) => [q[0], 0, q[1]] as V)(release(h, P.x, P.z))); }
-    const o = mix(low, top, max(0, up));
+    const o = mix(low, top, up);
     // Past the face on the right, so that the hoop stays in view.
-    o[1] += (first && !this.tall && !this.low ? 0.1 : 0.03) * sin(PI * min(1, max(0, up)));
+    o[1] += (first ? 0.05 : 0.03) * sin(PI * min(1, up));
     return o;
   }
-  /** Feet off the ground around the top of the motion. */
-  private hop(t: number) { const k = (t - TOP) / 0.3; return Math.abs(k) < 1 ? 0.26 * (1 - k * k) * (this.aim && this.aim.far < 1.6 ? 0.6 : 1) : 0; }
+  /** The jump: how far the feet are off the ground around the top of the motion, less when right under a ring. */
+  private hop() { const k = (this.air - TOP) / RISE; return Math.abs(k) < 1 ? 0.26 * (1 - k * k) * (this.aim ? 0.6 + 0.4 * smooth(1.2, 2.2, this.aim.far) : 1) : 0; }
 
   private update(dt: number) {
     const { g, legs } = this, P = g.player, y = this.yard!, b = this.ball, input = g.input;
@@ -180,32 +202,34 @@ export class Hoops {
     if (g.garage.walking) P.update(dt, legs);
     g.garage.steps(dt);
     this.t += dt;
+    this.air = this.state === 'load' ? this.t : min(9, this.air + dt);
+    if (this.seen && this.air < TOP + RISE) P.eyeY = P.y + EYE + this.hop() * 0.75;
     if (input.hit('KeyE')) { input.eat('KeyE'); this.leave(); return; }
     const speed = hypot(P.vx, P.vz), off = this.off(y, P.x, P.z), held = this.state === 'hands' || this.state === 'load';
     if (off > (held ? LEAVE : GONE) || P.swimming) { if (held) g.hud.say('The ball stays at the court', 2.4); this.leave(); return; }
 
     // Which way the body faces.
     this.look();
-    const want = this.state === 'load' && this.aim ? atan2(P.x - this.aim.hoop.x, P.z - this.aim.hoop.z) : this.seen || this.state === 'load' ? P.yaw : speed > 0.4 ? atan2(-P.vx, -P.vz) : this.face;
-    this.face += turnTo(this.face, want) * (1 - Math.exp(-(this.state === 'load' ? 16 : 12) * dt));
+    const want = this.state === 'load' && this.aim ? atan2(P.x - this.aim.hoop.x, P.z - this.aim.hoop.z) : this.state === 'load' ? P.yaw : speed > 0.4 ? atan2(-P.vx, -P.vz) : this.face;
+    if (this.seen) { this.face = P.yaw; this.sight.from(P.x, P.eyeY, P.z, P.yaw, P.pitch, g.stage.camera.aspect); } else this.face += turnTo(this.face, want) * (1 - Math.exp(-(this.state === 'load' ? 16 : 12) * dt));
 
     if (this.state === 'hands') {
       const was = this.beat;
       this.beat = (this.beat + dt * (1.75 + min(9, speed) * 0.06)) % 1;
       if (was < 0.5 && this.beat >= 0.5 && this.t > 0.12) { sound.bounce(4.2, 0.6); marks.add(b.x, b.z, 0.12); }
       this.carry(dt, this.dribble(speed), smooth(0, 0.2, this.t));
-      if (input.hit('Space')) { this.from = this.mine(b.x, b.y, b.z); this.go('load'); }
+      // A key that is still down from before the catch counts as well.
+      if (input.hit('Space') || (this.t < 0.06 && this.run + this.tries > 0 && input.held('Space'))) { this.from = this.mine(b.x, b.y, b.z); this.go('load'); this.air = 0; sound.hands(0.8); }
     } else if (this.state === 'load') {
-      if (this.seen) P.eyeY = P.y + EYE + this.hop(this.t) * 0.75;
       this.carry(dt, this.raise(this.t), smooth(0, 0.2, this.t));
-      if (!input.held('Space')) { if (this.t < FEINT) { this.grab(); if (!this.tries) this.note = g.hud.how('Hold Space longer', 'Hold Shoot longer'); } else this.let(); } else if (this.t > TOP + 0.62) this.grab();
+      if (!input.held('Space')) { if (this.t < FEINT) { this.air = 9; this.grab(); if (!this.tries) this.note = g.hud.how('Hold Space longer', 'Hold Shoot longer'); } else this.let(); } else if (this.t > TOP + 0.62) this.grab();
     } else {
       if (this.shot) this.shot.t += dt;
       this.home -= dt;
       const near = hypot(b.x - P.x, b.z - P.z);
       if (this.state === 'back') { this.bring(dt); return; }
       // Walk into the ball to have it again, or catch it out of the air.
-      if (this.t > 0.5 && near < 0.95 && b.y - P.y < 2.15 && b.y > P.y - 0.4) { this.miss(true); this.grab(); return; }
+      if (this.t > 0.5 && near < 0.95 && b.y - P.y < 2.15 && b.y > P.y - 1.2) { this.miss(true); this.grab(); return; }
       const wild = this.off(y, b.x, b.z);
       this.outside = wild > 0.3 ? this.outside + dt : 0;
       if (wild > OUT || this.outside > 1.6 || (wild > 0.2 && g.world.collision.blocked(b.x, b.z, b.y - 0.1, b.y + 0.1))) this.back();
@@ -225,8 +249,9 @@ export class Hoops {
   private let() {
     const { g, aim } = this, P = g.player, b = this.ball, feet = hypot(P.vx, P.vz), late = this.t - TOP - (g.input.touch ? 0.05 : 0.018);
     this.tries++;
+    if (this.t < TOP - RISE) this.air = 9; // gone before the jump
     const T = TOP + (aim ? timing(aim.far, feet) : 0.06);
-    this.mark = { t: 0, x: b.x, y: b.y, z: b.z, full: min(1.02, this.t / T), from: this.good(), at: aim ? min(1, max(0, (late + TOP) / T)) : -1 };
+    this.mark = { t: 0, x: b.x, y: b.y, z: b.z, eye: this.sight.see(b.x, b.y, b.z), full: min(1.02, this.t / T), from: this.good(), at: aim ? min(1, max(0, (late + TOP) / T)) : -1 };
     if (aim) {
       const side = helped(aim.off);
       b.y = max(b.y, P.y + 1.35);
@@ -236,6 +261,7 @@ export class Hoops {
       const v = 6.4, s = sin(P.yaw), c = cos(P.yaw);
       b.vx = -s * v; b.vz = -c * v; b.vy = 5.4 + P.pitch * 2; b.wx = b.wz = 0;
       this.shot = null;
+      this.note = 'Look at a hoop first';
     }
     b.touches.length = 0; b.still = false; b.made = null;
     this.home = 0;
@@ -252,7 +278,7 @@ export class Hoops {
     this.go('back');
   }
   private bring(dt: number) {
-    const c = this.toss!, b = this.ball, k = min(1, this.t / c.T), to = this.place([0.45, 0.1, 1.15]), d = hypot(to[0] - c.x, to[2] - c.z), was = [b.x, b.y, b.z];
+    const c = this.toss!, b = this.ball, k = min(1, this.t / c.T), to = this.seen ? this.sight.world(this.sight.at(this.sight.hold.got)) : this.place([0.45, 0.1, 1.15]), d = hypot(to[0] - c.x, to[2] - c.z), was = [b.x, b.y, b.z];
     b.x = c.x + (to[0] - c.x) * k; b.z = c.z + (to[2] - c.z) * k; b.y = c.y + (to[1] - c.y) * k + 4 * (0.7 + d * 0.09) * k * (1 - k);
     if (dt > 0) { b.vx = (b.x - was[0]) / dt; b.vy = (b.y - was[1]) / dt; b.vz = (b.z - was[2]) / dt; }
     b.still = false;
@@ -265,19 +291,21 @@ export class Hoops {
     if (!s || s.done) return;
     s.done = true;
     if (s.hoop !== h) return;
+    if (s.far < CLOSE) { this.note = `Too close to count${this.run > 1 ? `, still ${this.run} in a row` : ''}`; return; }
     this.run++;
-    const half = s.court.kind === 0 && s.court.l > 10 && hypot(h.x - g.player.x, h.z - g.player.z) > s.court.l - 1.8, word = half ? 'From half court' : s.far > 8.4 ? 'From way out' : s.glass ? 'Off the glass' : s.iron ? 'In' : 'Swish';
-    const best = g.games.best('hoops') ?? 0;
-    this.note = this.run > 1 ? `${word}, ${this.run} in a row${this.run === best + 1 && best > 1 ? ', a new best' : ''}` : word;
+    const how = s.glass ? 'off the glass' : s.iron ? 'rattled in' : 'swish', from = s.court.kind === 0 && s.court.l > 10 && s.far > s.court.l - 2 ? 'from half court' : s.far > 8.4 ? 'from way out' : s.far > arcAt(s.court) ? 'from behind the arc' : '';
+    const best = g.games.best('hoops') ?? 0, word = from ? `${how} ${from}` : how, row = this.run > 1 ? `, ${this.run} in a row` : '';
+    this.note = word[0].toUpperCase() + word.slice(1) + row;
+    this.tally = { t: this.run > 1 ? 0 : 9, x: h.x, y: h.y, z: h.z, n: this.run, best: best > 1 && this.run > best };
   }
   /** The shot came to nothing. `caught` is a rebound out of the air. */
   private miss(caught: boolean) {
     const s = this.shot;
     if (!s || s.done || (caught && s.t < 0.35)) return;
     s.done = true;
-    const w = timing(s.far);
-    this.note = Math.abs(s.aside) > 0.05 && Math.abs(s.late) < w * 1.5 ? 'Wide' : s.late < -w * 0.7 ? 'A little early' : s.late > w * 0.7 ? 'A little late' : 'Rimmed out';
-    this.finish();
+    const w = timing(s.far), far = Math.abs(s.late) > max(0.13, w * 2) ? 'Much too' : 'A little';
+    this.note = Math.abs(s.aside) > 0.05 && Math.abs(s.late) < w * 1.5 ? `Wide ${s.aside > 0 ? 'right' : 'left'}` : s.late < -w * 0.7 ? `${far} early` : s.late > w * 0.7 ? `${far} late` : s.iron ? 'Rimmed out' : 'Just missed';
+    if (s.far >= CLOSE) this.finish();
   }
 
   // ------------------------------------------------------- always, for all balls --
@@ -286,6 +314,9 @@ export class Hoops {
     NETS.uSwish.value.z += dt; NETS.uCaught.value.z += dt;
     if (!this.yards.length) return;
     const on = g.act === this.act;
+    // A menu in the middle of a shot: the ball goes back to the hands. Afterwards the sleeves may have changed.
+    if (on && !g.input.active) { this.menu = true; if (this.state === 'load') { this.air = 9; this.grab(); } } else if (on && this.menu) { this.menu = false; this.dress(this.yard!.group.x, this.yard!.group.z); }
+    if (this.arms) this.arms.mesh.visible = on && this.seen;
     for (const y of this.yards) {
       const far = hypot(y.group.x - P.x, y.group.z - P.z) - y.group.r > 150;
       y.cast.mesh.visible = !far;
@@ -294,7 +325,7 @@ export class Hoops {
       for (let i = 0; i < y.balls.length; i++) {
         const b = y.balls[i], my = on && y === this.yard && i === this.i, free = !my || this.state === 'loose';
         if (free && dt > 0) {
-          if (!on || y !== this.yard) this.nudge(y, b);
+          if (!my) this.nudge(y, b, on);
           if (!b.still) {
             b.step(dt); b.loosen(dt, Math.random);
             this.hear(y, b, my);
@@ -313,9 +344,9 @@ export class Hoops {
   }
 
   /** Feet push a ball that lies about. It does not go far off the court. */
-  private nudge(y: Yard, b: Ball) {
+  private nudge(y: Yard, b: Ball, on: boolean) {
     const P = this.g.player, dx = b.x - P.x, dz = b.z - P.z, d = hypot(dx, dz), v = hypot(P.vx, P.vz);
-    if (d < 0.5 && d > 0.01 && v > 0.8 && b.y - P.y < 0.4 && b.y > P.y - 0.1 && !this.g.act) { const k = v * 0.95 + 0.4; b.vx = (dx / d) * k * 0.7 + P.vx * 0.4; b.vz = (dz / d) * k * 0.7 + P.vz * 0.4; if (b.still) sound.hands(0.6); b.still = false; }
+    if (d < 0.5 && d > 0.01 && v > 0.8 && b.y - P.y < 0.4 && b.y > P.y - 0.1 && (!this.g.act || on)) { const k = v * 0.95 + 0.4; b.vx = (dx / d) * k * 0.7 + P.vx * 0.4; b.vz = (dz / d) * k * 0.7 + P.vz * 0.4; if (b.still) sound.hands(0.6); b.still = false; }
     if (!b.still && this.off(y, b.x, b.z) > OUT) { const c = y.courts.reduce((p, q) => (p.off(b.x, b.z) < q.off(b.x, b.z) ? p : q)), k = hypot(c.x - b.x, c.z - b.z) || 1; b.vx = ((c.x - b.x) / k) * 1.6; b.vz = ((c.z - b.z) / k) * 1.6; }
   }
 
@@ -333,28 +364,26 @@ export class Hoops {
     if (h && b.y < h.y - 0.42) { b.made = null; if (my) { kindly(b, this.g.player.x, this.g.player.z); this.home = 2.6; } }
   }
 
-  /** The arc beside the ball, and on a picture without shadows a soft one under it. */
+  /** The arc beside the ball, the number over the ring, and on a picture without shadows a soft one under the ball. */
   private signs(dt: number) {
-    const y = this.yard!, b = this.ball, C = this.g.stage.camera.position, m = this.mark, side = this.seen && this.tall ? -1 : 1, size = (x: number, yy: number, z: number) => side * max(0.19, hypot(x - C.x, yy - C.y, z - C.z) * 0.062); // the arc is on the right, or where it fits
-    m.t += dt;
-    if (this.state === 'load') {
-      const w = this.good(), T = (2 * TOP) / (1 + w);
-      y.cues.show(0, b.x, b.y, b.z, size(b.x, b.y, b.z), smooth(0.05, 0.2, this.t) * (1 - smooth(T + 0.02, T + 0.3, this.t)), this.t / T, w);
-    } else if (m.t < 0.75) y.cues.show(0, m.x, m.y, m.z, size(m.x, m.y, m.z), 1 - smooth(0.4, 0.75, m.t), m.full, m.from, m.at); else y.cues.hide(0);
+    const y = this.yard!, b = this.ball, C = this.g.stage.camera.position, m = this.mark, n = this.tally, S = this.sight, first = this.seen, w = this.good(), T = (2 * TOP) / (1 + w), load = this.state === 'load';
+    m.t += dt; n.t += dt;
+    // In first person it stays where the ball goes up to, a little nearer than the hands. From behind it goes along, on the side away from the hoop.
+    const [ha, hb, hc] = S.hold.top, near = S.at([ha, hb, hc * 0.66]), [x, yy, z] = first ? S.world([near[0] + PULL, near[1], near[2]]) : load ? [b.x, b.y, b.z] : [m.x, m.y, m.z], size = first ? 0.126 * S.hold.arc : -max(0.19, hypot(x - C.x, yy - C.y, z - C.z) * 0.072);
+    if (load) y.cues.show(0, x, yy, z, size, smooth(0, 0.12, this.t) * (1 - smooth(T + 0.02, T + 0.3, this.t)), this.t / T, w); else if (m.t < 0.75) y.cues.show(0, x, yy, z, size, 1 - smooth(0.4, 0.75, m.t), m.full, m.from, m.at); else y.cues.hide(0);
     const up = b.y - b.ground.y(b.x, b.z) - R;
     if (!this.g.settings.shadows && up > 0.1) y.cues.show(1, b.x, b.y - up - R + 0.02, b.z, 0.13 + up * 0.02, 0.8 / (1 + up * 0.35)); else y.cues.hide(1);
+    if (n.t < 1.9) { const k = max(0.17, hypot(n.x - C.x, n.y - C.y, n.z - C.z) * 0.042); y.cues.show(2, n.x, n.y + 0.98 + k + 0.12 * smooth(0, 0.3, n.t), n.z, k * (0.8 + 0.2 * smooth(0, 0.15, n.t)), smooth(0, 0.1, n.t) * (1 - smooth(1.4, 1.9, n.t)), n.n, n.best ? 1 : 0); } else y.cues.hide(2);
     this.act.note = this.note;
   }
 
-  /** The player's figure: walking as ever, with the hands on the ball. */
+  /** The player's figure: walking as ever, with the hands on the ball. In first person it only throws the shadow, and the arms are drawn on their own. */
   private pose(dt: number) {
-    const { g } = this, P = g.player, A = g.avatar, b = this.ball, first = this.seen, sp = hypot(P.vx, P.vz), load = this.state === 'load', s = sin(this.face), c = cos(this.face), hop = load ? this.hop(this.t) : 0;
-    // In first person the shoulders come up and forward a little, so that the arms reach what is held in the picture.
-    const k = first ? 0.12 : 0, lift = first ? 0.14 + P.eyeY - P.y - EYE - hop : 0;
-    A.root.position.set(P.x - s * k, P.y + lift + hop + (first ? 0 : P.eyeY - P.y - EYE), P.z - c * k);
+    const { g } = this, P = g.player, A = g.avatar, b = this.ball, first = this.seen, sp = hypot(P.vx, P.vz), load = this.state === 'load', hop = this.hop();
+    A.root.position.set(P.x, P.y + hop + (first ? 0 : P.eyeY - P.y - EYE), P.z);
     A.root.rotation.set(0, this.face + PI / 2, 0);
-    A.update(dt, P.grounded || (P.vy > -2 && P.vy <= 0) ? 'stand' : 'air', sp, { vy: P.vy, look: load || this.state === 'loose' ? 0.45 : 0.05 });
-    const o = this.mine(b.x, b.y, b.z), x = o[0] - k, z = o[1], h = o[2] - lift - hop;
+    A.update(dt, P.grounded || (P.vy > -2 && P.vy <= 0) ? 'stand' : 'air', sp, { vy: P.vy, look: load || this.state === 'loose' ? -0.45 : 0.05 });
+    const [x, z, up] = this.mine(b.x, b.y, b.z), h = up - hop;
     // Right hand and left hand, with the way their elbows point.
     const hands = (r: V, re: V, l?: V, le?: V) => A.adjust((p) => { p.hands[0] = r; p.bend![0] = re; if (l) { p.hands[1] = l; p.bend![1] = le!; } });
     if (this.state === 'hands') hands([x - 0.05, max(h + 0.13, 0.86), z], [-1, 0.1, 0.7]);
@@ -362,6 +391,10 @@ export class Hoops {
       const u = 1 - smooth(0.3, 0.55, this.mark.t);
       hands([0.05 + 0.33 * u, 0.86 + 1.02 * u, 0.26 - 0.18 * u], [-0.2, -1, 0.9], [0.05 + 0.2 * u, 0.86 + 0.85 * u, -0.26 + 0.04 * u], [-0.3, -0.9, -0.9]);
     } else if (this.state === 'back' && this.t > this.toss!.T - 0.35) hands([0.36, 1.12, 0.16], [-1, -0.55, 0.4], [0.36, 1.12, -0.08], [-1, -0.55, -0.4]);
+    if (!first || !this.arms) return;
+    const S = this.sight, dx = b.x - P.x, dz = b.z - P.z, near = hypot(dx, dz), coming = this.state === 'back' ? this.t > this.toss!.T - 0.4 : this.state === 'loose' && this.t > 0.6 && near < 2.6 && dx * b.vx + dz * b.vz < -0.6 * near;
+    this.reach += ((coming ? 1 : 0) - this.reach) * (1 - Math.exp(-10 * dt));
+    this.arms.draw(dt, S.eye, S.view, this.state === 'hands' ? grips.dribble(S.see(...this.place(this.dribble(sp, 0.16)))) : load ? grips.lift(S.see(b.x, b.y, b.z), this.lift(this.t)) : this.mark.t < 0.65 ? grips.follow(this.mark.eye, this.mark.t) : grips.wait(S.at(S.hold.got), this.reach));
   }
 }
 /** The bike parked beside the court makes no offers while the hands are full. */

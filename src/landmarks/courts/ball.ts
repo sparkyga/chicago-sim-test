@@ -194,9 +194,10 @@ export function release(h: Hoop, x: number, z: number): [number, number] {
 /** Let go of the ball toward a hoop. The ball must already be where the hands release it. */
 export function shoot(b: Ball, h: Hoop, s: Shot, rnd: () => number = Math.random) {
   const ox = h.x - b.x, oz = h.z - b.z, d = Math.hypot(ox, oz), rise = h.y - b.y, far = Math.max(0, d - 5);
-  const pure = Math.abs(s.late) < 0.014 && s.feet < 0.6;
-  const shaky = pure ? 0.0015 + far * 0.0006 : 0.003 + 0.0035 * s.feet + far * 0.0011;
-  const power = 1 + PULL * s.late + normal(rnd) * shaky, side = s.aside + normal(rnd) * (pure ? 0.002 + far * 0.0011 : 0.005 + 0.007 * s.feet + far * 0.0024);
+  // A release far off the top is a wild one, or a ball held much too long would always go in off the glass.
+  const pure = Math.abs(s.late) < 0.014 && s.feet < 0.6, wild = Math.max(0, Math.abs(s.late) - 0.05);
+  const shaky = (pure ? 0.0015 + far * 0.0006 : 0.003 + 0.0035 * s.feet + far * 0.0011) + wild * 0.15;
+  const power = 1 + PULL * s.late * (s.late < 0 ? 0.8 : 1) + normal(rnd) * shaky, side = s.aside + normal(rnd) * ((pure ? 0.002 + far * 0.0011 : 0.005 + 0.007 * s.feet + far * 0.0024) + wild * 0.5);
   let [vh, vy] = arc(d + Math.max(-0.03, 0.015 - 0.014 * Math.max(0, d - 4)), rise, 1.42 - Math.min(0.24, 0.03 * far));
   // From close in the ball has to go up steeply to clear the front of the ring.
   const up = rise + 0.62, high = Math.sqrt(2 * G * up);
