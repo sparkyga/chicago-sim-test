@@ -46,8 +46,8 @@ export function makeWay(g: Game, lines: Line[], stations: Station[]) {
   W.onChunk.push((c, on) => { if (on) { prune(g, c, near); patch(g, c, mat); } });
 }
 
-type Track = (x: number, z: number) => { d: number; y: number };
-/** Distance to the closest track and its height, quickly, within about 12 m. */
+type Track = (x: number, z: number, low: number, high: number) => number;
+/** Distance to the closest track, within about 12 m, whose trains pass between two heights. */
 function tracks(lines: Line[]): Track {
   const CELL = 16, cells = new Map<number, number[]>(), key = (i: number, j: number) => (i + 512) * 1024 + j + 512, pts: number[] = [], p = { x: 0, y: 0, z: 0 };
   for (const l of lines) for (let s = 0; s <= l.length; s += 3) {
@@ -56,11 +56,16 @@ function tracks(lines: Line[]): Track {
     if (c) c.push(pts.length); else cells.set(k, [pts.length]);
     pts.push(p.x, p.y, p.z);
   }
-  return (x, z) => {
-    let d = 1e9, y = 0;
+  return (x, z, low, high) => {
+    let d = 1e9;
     const i = Math.floor(x / CELL), j = Math.floor(z / CELL);
-    for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) for (const o of cells.get(key(a, b)) ?? []) { const e = Math.hypot(pts[o] - x, pts[o + 2] - z); if (e < d) { d = e; y = pts[o + 1]; } }
-    return { d, y };
+    for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) for (const o of cells.get(key(a, b)) ?? []) {
+      if (high < pts[o + 1] - 1.4 || low > pts[o + 1] + 3.8) continue;
+      // The closest point between this place on the track and the next one.
+      const u = (pts[o + 3] ?? 1e9) - pts[o], v = (pts[o + 5] ?? 1e9) - pts[o + 2], l = u * u + v * v, t = l < 16 ? Math.min(1, Math.max(0, ((x - pts[o]) * u + (z - pts[o + 2]) * v) / l)) : 0;
+      d = Math.min(d, Math.hypot(pts[o] + (t && u * t) - x, pts[o + 2] + (t && v * t) - z));
+    }
+    return d;
   };
 }
 
@@ -70,8 +75,7 @@ type Near = (x: number, z: number, low: number, high: number) => number;
 const WIDE = 1.28;
 function room(track: Track, stations: Station[]): Near {
   return (x, z, low, high) => {
-    const { d, y } = track(x, z);
-    let free = high < y - 1.4 || low > y + 3.8 ? 1e9 : d - 1.55;
+    let free = track(x, z, low, high) - 1.55;
     for (const st of stations) if (Math.abs(x - st.plan.x) < 110 && Math.abs(z - st.plan.z) < 110) for (const p of st.plan.plats) {
       const [u, v] = st.local(x, z), h = st.height(p, 0, 0);
       if (Math.abs(v) > 24 || high < h - 1 || low > h + 4) continue;

@@ -1,5 +1,5 @@
-// The way of the trains: no wall, column, roof or tree inside it on any route, no two trains in one place at any time,
-// and nobody comes to harm on the tracks.
+// Trains and everybody else: no two trains in one place at any time, and nobody comes to harm on the tracks or beside them.
+// (What stands in their way is checked by trains-clear.)
 const { open, suite } = require('./lib.cjs');
 (async () => {
   const { b, p, errs } = await open({ save: { tutorial: true, xp: 5000 } });
@@ -18,44 +18,6 @@ const { open, suite } = require('./lib.cjs');
     return out;
   });
   t.ok(meet.gap > 0.15, `trains never touch: closest ${(meet.gap * 100).toFixed(0)} cm between lines ${meet.at.slice(0, 2)} at (${meet.at.slice(3)}), up to ${meet.cars} cars out at once`);
-
-  // Drive a car's outline along every route with the detailed city loaded around it.
-  const way = await p.evaluate(async () => {
-    const g = sim.game, T = g.trains, P = sim.player, W = sim.world, q = {}, bad = [], seen = new Set(); let n = 0, trees = 0;
-    W.radius = 300; g.settled = false; // hold the player still
-    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    for (const pair of [[0, 1], [2, 3], [4, 5]]) {
-      const A = T.lines[pair[0]];
-      for (let s = 90; s < A.length; s += 330) {
-        A.car(s, q); const c = W.clampToPlay(q.x, q.z);
-        if (Math.hypot(c[0] - q.x, c[1] - q.z) > 140) continue;
-        [P.x, P.z] = c;
-        for (let i = 0; i < 6000 && !W.isReady(c[0], c[1], 215); i++) { W.update(c[0], c[1]); await wait(3); }
-        for (let i = 0; i < 12; i++) g.sites.update(1 / 30, c[0], c[1]);
-        const X = q.x, Z = q.z;
-        for (const i of pair) {
-          const l = T.lines[i], m = l.nearest(X, Z).s;
-          const a0 = l.from > 20 ? l.from + 17 : l.from, a1 = l.till < l.length - 20 ? l.till - 17 : l.till; // cars entering a tunnel mouth are meant to disappear in it
-          for (let u = Math.max(a0, m - 172); u <= Math.min(a1, m + 172); u += 5) {
-            l.car(u, q); if (!W.chunkAt(q.x, q.z)) continue;
-            n++;
-            const cos = Math.cos(q.a), sin = Math.sin(q.a); let hit = '';
-            for (let x = -5.9; x <= 5.9 && !hit; x += 1.18) {
-              const cx = q.x + x * cos, cz = q.z - x * sin, y = q.y + Math.sin(q.p) * x, r = W.collision.resolve(cx, cz, y + 0.55, y + 3.6, 1.41, 0);
-              if (r.hx || r.hz) hit = 'solid';
-              for (const z of [-1.35, 0, 1.35]) { const fx = cx + z * sin, fz = cz + z * cos; if (W.ceiling(fx, fz, y + 1) < y + 3.68) hit = 'roof'; if (W.floor(fx, fz, y + 3).y > y + 0.35) hit = 'floor'; }
-            }
-            if (hit) { const k = `${i}|${Math.round(u / 15)}`; if (!seen.has(k)) { seen.add(k); bad.push(`${l.route.line} to ${l.route.to} at ${u.toFixed(0)} m (${q.x.toFixed(1)}, ${q.z.toFixed(1)}): ${hit}`); } }
-          }
-        }
-        // Crowns of trees near the track.
-        for (const ch of W.chunks.values()) { const M = ch.trees ?? ch.lod.find((k) => k[3] === 'crown')?.[0].instanceMatrix.array; if (!M || ch.checked) continue; ch.checked = 1; for (let o = 0; o < M.length; o += 16) { const x = ch.x0 + M[o + 12], z = ch.z0 + M[o + 14], r = Math.hypot(M[o], M[o + 2]); if (!r) continue; for (const i of pair) { const l = T.lines[i], k = l.nearest(x, z); if (k.d > r + 1.35) continue; const y = l.at(k.s, {}).y; if (M[o + 13] + M[o + 5] * 0.97 > y + 0.6 && M[o + 13] + M[o + 5] * 0.3 < y + 3.6) { trees++; bad.push(`tree at (${x.toFixed(1)}, ${z.toFixed(1)})`); } } } }
-      }
-    }
-    g.settled = true;
-    return { n, bad, trees };
-  });
-  t.ok(way.n > 5000 && !way.bad.length, `${way.n} places along all six routes are clear ${way.bad.slice(0, 12).join(' | ')}${way.bad.length > 12 ? ` and ${way.bad.length - 12} more` : ''}`);
 
   // On the tracks: the train brakes, sounds its horn, waits, then moves whoever is still there out of the way.
   const safe = await p.evaluate(async () => {
