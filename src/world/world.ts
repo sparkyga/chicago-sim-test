@@ -171,10 +171,10 @@ export class World {
     const done = this.ready.shift();
     if (done) this.attach(done.k, done.r);
     const out = this.radius + KEEP, leaf = U.uLeaf.value, thin = leaf < 0.97;
-    if (this.mat.tree.alphaToCoverage !== thin) for (const m of [this.mat.tree, this.mat.farTree]) { m.alphaToCoverage = thin; m.needsUpdate = true; }
+    if (this.mat.farTree.alphaToCoverage !== thin) { this.mat.farTree.alphaToCoverage = thin; this.mat.farTree.needsUpdate = true; }
     for (const [k, c] of this.chunks) {
       const d = this.dist(c.i, c.j);
-      if (d > out) this.detach(k); else for (const [m, a, b, role] of c.lod) { m.visible = d >= a && d < b && (role !== 'bare' || leaf < 0.9); if (role === 'crown') m.castShadow = leaf > 0.5; }
+      if (d > out) this.detach(k); else for (const [m, a, b, role] of c.lod) { m.visible = d >= a && d < b && (role !== 'bare' || leaf < 0.95) && (role !== 'crown' || leaf > 0.03); }
     }
     if (this.pool.free > 0 && this.ready.length < 3) {
       const want: [number, number, number][] = [];

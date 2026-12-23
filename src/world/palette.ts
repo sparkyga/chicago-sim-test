@@ -42,7 +42,7 @@ export function sideColor(style: number, seed: number, front: number[]): number[
   return front;
 }
 
-const FLAT = [0xb9b5ad, 0xa29e97, 0x86837f, 0xc6c3bb, 0x958d83].map(hex);
+const FLAT = [0xa9a59d, 0x918d87, 0x757370, 0xbab7af, 0x877f76].map(hex);
 const PITCH = [0x6d625b, 0x7a6a5e, 0x5b5a5e, 0x82756a, 0x6a5048, 0x55605e].map(hex);
 export function roofColor(style: number, seed: number, pitched = false): number[] {
   const p = pitched ? PITCH : FLAT;

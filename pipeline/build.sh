@@ -30,9 +30,10 @@ if [ "$step" = all ] || [ "$step" = process ]; then
 fi
 if [ "$step" = all ] || [ "$step" = process ] || [ "$step" = geometry ]; then
   run prepare_dem
-  { run measure_roads; run build_layers; } & a=$!
+  { run measure_roads; run build_layers; run build_decks; } & a=$!
   { run build_buildings; run build_facades; } & b=$!
   wait $a; wait $b
   run build_ground
+  run build_props
 fi
 run write_chunks

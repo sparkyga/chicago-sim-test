@@ -14,6 +14,8 @@ The LiDAR is used at about 14 points per square metre. The deepest detail level 
 
 ## Stage 1: flat map, box buildings, WASD
 
+Working copy: commit `f26ea4e`.
+
 Built: 52,209 buildings as boxes, streets with kerbs, lane lines and crosswalks, parks, water,
 walking, running, jumping, wall collision, chunk loading.
 
@@ -29,3 +31,30 @@ Wrong or approximate:
 Tested: 4 data checks (every chunk file well formed, no overlapping or upside-down ground) and 11 browser
 checks (walk, run and jump distances, 179 random runs with nobody ending up inside a wall or off the map,
 chunk loading over a 5.7 km crossing, all four map edges). All passed.
+
+## Stage 2: heights, terrain and lake
+
+Built: ground heights from the USGS terrain model, building heights and roof shapes from LiDAR (49,338 of
+52,209 buildings), 163 raised decks (road bridges, expressway ramps, footbridges, L platforms), 82 km of
+rail with L structure, 129,000 trees from LiDAR, 38,000 parked cars, street lamps, signals, stop signs,
+the lake, river, harbors and lagoons, sun and moon positions, weather, seasons, and lit windows at night.
+
+Wrong or approximate:
+
+- The data is from different years. LiDAR is 2017, city footprints are 2015, OpenStreetMap is December 2026.
+  Buildings finished after 2017 get a height from OpenStreetMap or from their number of storeys.
+- Wall materials, colours, windows, doors, bay windows, stoops, back porches, chimneys and rooftop boxes are
+  drawn by rule from building age, use, size and height. They are not copies of the real facades.
+- Shop signs are abstract. Real business names are not shown.
+- Parked cars are placed by rule along streets that allow parking. Lamps are placed by rule except 292 that are mapped.
+- Trees come from laser returns. A few are still something else, such as a tall sign. Species are not known.
+- Traffic signals all share one 60-second cycle.
+- Depths of the lake, river and harbors are made up. Beaches shelve, everything else drops off.
+- The pedestrian tunnels under DuSable Lake Shore Drive are not modelled. Use a bridge or a crosswalk.
+- A railing can block the point where stairs meet a footbridge. You can jump it.
+- Land outside the map is a made-up street pattern with no buildings beyond about 125 m.
+- Frame rate was not measured on a real graphics card. The machine this was built on has none.
+
+Tested: 5 data checks (now with terrain edges matching between chunks), 11 walking checks and 7 terrain checks
+(walks over the river on the North Avenue bridge, 58 railings hold, stands on the L, wades and swims from
+North Avenue Beach, stands on 251 roofs). All passed.

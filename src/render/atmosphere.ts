@@ -39,7 +39,7 @@ const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math
 export function season(day: number) {
   const leaf = smooth(100, 138, day) * (1 - smooth(296, 330, day)), autumn = smooth(268, 304, day) * (1 - smooth(330, 345, day)), spring = (1 - smooth(120, 165, day)) * smooth(95, 110, day);
   const dry = 1 - smooth(85, 125, day) * (1 - smooth(300, 340, day));
-  return { leaf, tint: [1 + 2.1 * autumn + 0.25 * spring, 1 + 0.12 * autumn + 0.25 * spring, 1 - 0.45 * autumn], grass: [1 + 0.16 * dry, 1 - 0.13 * dry, 1 - 0.18 * dry] };
+  return { leaf, tint: [1 + 2.1 * autumn + 0.25 * spring, 1 + 0.12 * autumn + 0.25 * spring, 1 - 0.45 * autumn], grass: [1 + 0.20 * dry, 1 - 0.21 * dry, 1 - 0.20 * dry] };
 }
 
 export class Atmosphere {

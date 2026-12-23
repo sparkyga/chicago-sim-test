@@ -12,7 +12,7 @@ export function geometry(s: ShapeGeo) {
 
 /** A tree in unit size: crown radius 1, height 1. */
 export function treeGeometry(detail: 0 | 1) {
-  const pos: number[] = [], nrm: number[] = [], crown: number[] = [];
+  const pos: number[] = [], nrm: number[] = [], crown: number[] = [], hub: number[] = [];
   const blob = (cx: number, cy: number, cz: number, r: number, ry: number, d: number, seed: number) => {
     const g = new THREE.IcosahedronGeometry(1, d), p = g.getAttribute('position'), v = new THREE.Vector3();
     for (let i = 0; i < p.count; i++) {
@@ -21,10 +21,11 @@ export function treeGeometry(detail: 0 | 1) {
       pos.push(cx + v.x * r * k, cy + v.y * ry * k, cz + v.z * r * k);
       nrm.push(v.x, v.y * 0.8 + 0.25, v.z);
       crown.push(1);
+      hub.push(cx, cy, cz);
     }
   };
   const trunk = (n: number) => {
-    const at = (a: number, y: number, r: number) => { pos.push(Math.cos(a) * r, y, Math.sin(a) * r); nrm.push(Math.cos(a), 0, Math.sin(a)); crown.push(0); };
+    const at = (a: number, y: number, r: number) => { pos.push(Math.cos(a) * r, y, Math.sin(a) * r); nrm.push(Math.cos(a), 0, Math.sin(a)); crown.push(0); hub.push(0, 0, 0); };
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2, b = ((i + 1) / n) * Math.PI * 2;
       at(a, -0.03, 0.062); at(b, 0.5, 0.038); at(b, -0.03, 0.062);
@@ -37,6 +38,7 @@ export function treeGeometry(detail: 0 | 1) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
   g.setAttribute('crown', new THREE.Float32BufferAttribute(crown, 1));
+  g.setAttribute('hub', new THREE.Float32BufferAttribute(hub, 3));
   return g;
 }
 
@@ -53,6 +55,13 @@ export function bareTreeGeometry(detail: 0 | 1) {
     const at = (p: number[], r: number, k: number) => { const c = Math.cos((k / n) * 6.2832), e = Math.sin((k / n) * 6.2832), N = [0, 1, 2].map((i) => s[i] * c + t[i] * e); return [p.map((q, i) => q + N[i] * r * (i === 1 ? 0.4 : 1)), N]; };
     for (let k = 0; k < n; k++) for (const [p, r, j] of [[a, r0, k], [b, r1, k + 1], [a, r0, k + 1], [a, r0, k], [b, r1, k], [b, r1, k + 1]] as [number[], number, number][]) { const [q, N] = at(p, r, j); pos.push(...q); nrm.push(...N); }
   };
+  /** A twig is one thin triangle, drawn from both sides. */
+  const twig = (p: number[], a: number, l: number, up: number, w: number) => {
+    const e = [p[0] + Math.cos(a) * l, Math.min(1.03, p[1] + up), p[2] + Math.sin(a) * l], sx = -Math.sin(a) * w, sz = Math.cos(a) * w, A = [p[0] + sx, p[1], p[2] + sz], B = [p[0] - sx, p[1] - w * 0.3, p[2] - sz];
+    pos.push(...A, ...B, ...e, ...B, ...A, ...e);
+    for (let i = 0; i < 6; i++) nrm.push(Math.cos(a) * 0.5, 0.8, Math.sin(a) * 0.5);
+  };
+  const spray = (p: number[], a: number, n: number, l: number, w: number) => { for (let i = 0; i < n; i++) twig(p, a + (i / Math.max(1, n - 1) - 0.5) * 2.6 + (rnd() - 0.5) * 0.4, l * (0.7 + 0.6 * rnd()), 0.03 + 0.09 * rnd(), w); };
   limb([0, -0.03, 0], [0.02, 0.36, 0.01], 0.062, 0.045, detail ? 6 : 4);
   limb([0.02, 0.36, 0.01], [-0.03, 0.7, 0.03], 0.045, 0.022, detail ? 4 : 3);
   const main = detail ? 8 : 6;
@@ -62,13 +71,16 @@ export function bareTreeGeometry(detail: 0 | 1) {
     for (let k = 0; k < (detail ? 4 : 2); k++) {
       const f = k % 2 ? e : m, b = a + (k % 2 ? 1 : -1) * (0.4 + rnd() * 0.6), r = (k % 2 ? 0.28 : 0.42) + 0.12 * rnd(), q = [f[0] + Math.cos(b) * r, Math.min(0.99, f[1] + 0.09 + 0.12 * rnd()), f[2] + Math.sin(b) * r];
       limb(f, q, 0.012, 0.003, 3);
+      spray([(f[0] + q[0]) / 2, (f[1] + q[1]) / 2, (f[2] + q[2]) / 2], b, detail ? 5 : 3, 0.24, detail ? 0.005 : 0.008); spray(q, b, detail ? 5 : 3, 0.2, detail ? 0.004 : 0.007);
       if (detail) for (const s of [-0.7, 0.7]) { const g = [f[0] * 0.45 + q[0] * 0.55, f[1] * 0.45 + q[1] * 0.55, f[2] * 0.45 + q[2] * 0.55]; limb(g, [g[0] + Math.cos(b + s) * 0.2, g[1] + 0.07 + 0.05 * rnd(), g[2] + Math.sin(b + s) * 0.2], 0.006, 0.002, 3); }
     }
   }
+  spray([-0.03, 0.7, 0.03], 0, detail ? 7 : 5, 0.3, detail ? 0.006 : 0.009);
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
   g.setAttribute('crown', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3), 1));
+  g.setAttribute('hub', new THREE.Float32BufferAttribute(new Float32Array(pos.length), 3));
   return g;
 }
 

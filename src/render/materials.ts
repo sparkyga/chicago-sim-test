@@ -153,11 +153,11 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
 export function facadeMaterial() {
   return lambert({
     name: 'facade',
-    vHead: 'attribute vec4 wuv;\nattribute vec4 inf;\nvarying vec4 vF;\nflat varying vec4 vInf;',
-    vBegin: 'vF = wuv * 0.01;\nvInf = inf;',
-    fHead: `varying vec4 vF;\nflat varying vec4 vInf;\n${FACADE}`,
+    vHead: 'attribute vec4 wuv;\nattribute vec4 inf;\nvarying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;',
+    vBegin: 'vF = wuv.xy * 0.01;\nvLH = wuv.zw * 0.01;\nvInf = inf;',
+    fHead: `varying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\n${FACADE}`,
     color: `vec3 c = diffuseColor.rgb;
-      facade(c, glow, n, V, vInf, vF, vWP, max(fwidth(vF.x), 1e-4), max(fwidth(vF.y), 1e-4));
+      facade(c, glow, n, V, vInf, vec4(vF, vLH), vWP, max(fwidth(vF.x), 1e-4), max(fwidth(vF.y), 1e-4));
       diffuseColor.rgb = weathered(c, n, w, 1.0);`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w + n.xz * 1.5, max(vF.y, 0.0));',
   }, { vertexColors: true });
@@ -216,13 +216,14 @@ export function treeMaterial(far = false) {
     name: far ? 'fartree' : 'tree',
     vHead: far
       ? 'attribute vec4 tpos;\nattribute vec3 tdat;\nattribute float ch;\nvarying vec4 vT;'
-      : 'attribute float crown;\nvarying vec4 vT;',
+      : 'attribute float crown;\nattribute vec3 hub;\nuniform float uLeaf;\nvarying vec4 vT;',
     vBegin: far
       ? `float sd = fract(tpos.x * 0.37 + tpos.z * 0.71);
          transformed = vec3(tpos.x + position.x * tdat.y, tpos.y + position.y * tdat.x, tpos.z + position.z * tdat.y);
          vT = vec4(1.0, sd, position.y, 0.0);
          { int c = int(tpos.w + 0.5), n = int(uGrid.w); if (texelFetch(uMask, ivec2(c % n, c / n), 0).r > 0.5) transformed = vec3(0.0, -99999.0, 0.0); }`
       : `float sd = fract(dot(instanceMatrix[3].xz, vec2(0.37, 0.71)));
+         if (crown > 0.5) transformed = mix(hub, transformed, 0.25 + 0.75 * smoothstep(0.0, 0.85, uLeaf + 0.3 * (sd - 0.5) * (1.0 - uLeaf)));
          { float s = crown * position.y * position.y, a = uTime * (1.1 + sd) + instanceMatrix[3].x * 0.2; transformed.xz += (uWind * 0.006 + vec2(sin(a), cos(a * 0.8)) * 0.012 * (0.4 + length(uWind) * 0.12)) * s; }
          vT = vec4(crown, sd, position.y, 0.0);`,
     fHead: 'varying vec4 vT;\nuniform float uLeaf;\nuniform vec3 uLeafTint;',
@@ -230,12 +231,14 @@ export function treeMaterial(far = false) {
       if (vT.x > 0.5) {
         ${far ? 'float g = vnoise(vWP.xz * 0.6);' : 'float g = vnoise3(vWP * vec3(1.1, 1.5, 1.1)) * 0.65 + 0.35 * vnoise3(vWP * 3.4);'}
         vec3 leaf = mix(vec3(0.115, 0.255, 0.07), vec3(0.29, 0.40, 0.10), vT.y * 0.55 + 0.35 * g) * uLeafTint;
-        // Bare crowns are a see-through haze of twigs (alpha to coverage).
-        diffuseColor.a = mix(0.16 + 0.26 * g, 1.0, smoothstep(0.0, 0.9, uLeaf - 0.35 * (g - 0.5)));
-        c = mix(vec3(0.20, 0.165, 0.135) * (0.75 + 0.5 * g), leaf * (0.50 + 0.85 * g), smoothstep(0.1, 0.6, uLeaf));
+        c = leaf * (0.50 + 0.85 * g);
+        ${far ? `// Bare trees far away are a see-through haze of twigs (alpha to coverage).
+        float full = smoothstep(0.1, 0.8, uLeaf);
+        diffuseColor.a = mix(0.42, 1.0, full);
+        c = mix(vec3(0.105, 0.088, 0.075), c, full);` : ''}
         c *= 0.62 + 0.5 * smoothstep(0.25, 1.0, vT.z);
       }
-      diffuseColor.rgb = weathered(c, n, w, 0.8);`,
+      diffuseColor.rgb = weathered(c, n, w, ${far ? '0.8 * uLeaf' : '0.8'});`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, 5.0) * 0.55;',
   }, far ? {} : { side: THREE.FrontSide });
 }

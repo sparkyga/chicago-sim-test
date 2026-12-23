@@ -14,7 +14,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --open",
     "test": "node --test tests/data.test.mjs",
-    "test:browser": "node tests/browser/walk.cjs"
+    "test:browser": "node tests/browser/run.mjs"
   },
   "dependencies": {
     "@fontsource-variable/big-shoulders": "^5.3.1",

@@ -35,7 +35,7 @@ Your browser opens at http://localhost:5173. The map data is already in `public/
 npm test
 ```
 
-This checks the map data. The browser tests need Playwright and a running `npm start`:
+This checks the map data. The browser tests need Playwright:
 
 ```bash
 npm run test:browser
