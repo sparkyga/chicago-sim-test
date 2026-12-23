@@ -1,0 +1,150 @@
+import * as THREE from 'three';
+import { chicagoHour } from '../../core/clock';
+import type { Game } from '../../game/game';
+import { farCar, nearCar, paneMaterial, panes, sheet, signMaterial, signs, trainMaterial } from './car';
+import { doorsAt, FLOOR, HEADWAY, Line, PITCH, type Pose } from './line';
+
+/** Trains are drawn within this distance, with seats and see-through windows within the shorter one. */
+const FAR = 1150, NEAR = 46;
+const MAX_NEAR = 26, MAX_FAR = 190;
+
+/** A train that is out on the line and close enough to matter. */
+export interface Train {
+  key: number; line: Line; run: number;
+  cars: number;
+  /** Seconds since it left the end of the line, metres along, and speed. */
+  t: number; s: number; v: number;
+  /** Stop it stands at, or -1, and how far the doors are open. */
+  halt: number; open: number;
+  /** Side of the open doors: 1 right, -1 left. */
+  side: 1 | -1;
+  /** Seconds it is behind, and how fast its own time runs: below 1 while it brakes for something on the track. */
+  late: number; rate: number;
+  /** Metres from the camera to the closest car, seen from above. */
+  near: number;
+}
+
+/** What one instanced mesh needs besides its matrices. */
+class Rake {
+  readonly mesh: THREE.InstancedMesh;
+  readonly line: THREE.InstancedBufferAttribute;
+  readonly door: THREE.InstancedBufferAttribute;
+  n = 0;
+  constructor(geo: THREE.BufferGeometry, mat: THREE.Material, readonly max: number, shadow: boolean, from?: Rake) {
+    this.line = from?.line ?? new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4);
+    this.door = from?.door ?? new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4);
+    for (const a of [this.line, this.door]) a.setUsage(THREE.DynamicDrawUsage);
+    geo.setAttribute('iLine', this.line); geo.setAttribute('iDoor', this.door);
+    this.mesh = new THREE.InstancedMesh(geo, mat, 1);
+    this.mesh.instanceMatrix = from?.mesh.instanceMatrix ?? new THREE.InstancedBufferAttribute(new Float32Array(max * 16), 16).setUsage(THREE.DynamicDrawUsage) as THREE.InstancedBufferAttribute;
+    this.mesh.frustumCulled = false; this.mesh.castShadow = shadow; this.mesh.receiveShadow = true; this.mesh.visible = false;
+  }
+  end(also: Rake[] = []) {
+    for (const r of [this as Rake, ...also]) { r.mesh.count = this.n; r.mesh.visible = this.n > 0; }
+    if (!this.n) return;
+    for (const [a, k] of [[this.mesh.instanceMatrix, 16], [this.line, 4], [this.door, 4]] as const) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n * k); a.needsUpdate = true; }
+  }
+}
+
+/** Small steady roll of a car at speed. */
+export const sway = (tr: Train, i: number, clock: number) => (0.0065 * Math.sin(clock * 2.3 + i * 1.9 + tr.run) + 0.003 * Math.sin(clock * 5.1 + i * 3.1)) * Math.min(1, tr.v / 11);
+
+/** All trains. Where they are follows from the clock alone, so nothing is simulated out of sight. */
+export class Fleet {
+  readonly root = new THREE.Group();
+  /** Seconds. Everything on rails follows from this. */
+  clock = (Date.now() / 1000) % 86400;
+  readonly list: Train[] = [];
+  private known = new Map<number, Train>();
+  private late = new Map<number, { late: number; rate: number }>();
+  private near: Rake; private far: Rake; private glass: Rake; private sign: Rake;
+  private colors: THREE.Color[];
+  private hour = 12;
+  private hourT = 0;
+  /** Which side the platform is on: set by the stations. */
+  sideAt: (line: Line, halt: number) => 1 | -1 = () => 1;
+  /** Runs for every car drawn in detail. */
+  onCar: ((tr: Train, i: number, p: Pose, d: number) => void)[] = [];
+
+  constructor(private g: Game, readonly lines: Line[]) {
+    const mat = trainMaterial();
+    this.near = new Rake(nearCar(), mat, MAX_NEAR, true);
+    this.far = new Rake(farCar(), mat, MAX_FAR, true);
+    this.glass = new Rake(panes(), paneMaterial(), MAX_NEAR, false, this.near);
+    this.sign = new Rake(signs(), signMaterial(sheet(lines.map((l) => l.route))), MAX_NEAR, false, this.near);
+    this.glass.mesh.renderOrder = 3;
+    this.root.add(this.near.mesh, this.far.mesh, this.glass.mesh, this.sign.mesh);
+    this.colors = lines.map((l) => new THREE.Color(l.route.color));
+  }
+
+  /** Cars in a new train: short ones on the Brown Line in the evening. */
+  private consist(l: Line) { return /Brown/.test(l.route.line) ? (this.hour >= 20 || this.hour < 5.5 ? 4 : 6) : 8; }
+
+  /** Place of a car's middle, metres along the track. Car 0 leads. */
+  static carAt(tr: Train, i: number) { return tr.s + ((tr.cars - 1) / 2 - i) * PITCH; }
+
+  /** Everyone within `r` metres of a point, seen from above. */
+  *around(x: number, z: number, r: number) { for (const tr of this.list) { const h = tr.line.at(tr.s, P); if (Math.hypot(h.x - x, h.z - z) < r + tr.cars * PITCH * 0.5) yield tr; } }
+
+  /** Slow a train down or let it go again. Its own time runs at `rate`. */
+  hold(tr: Train, rate: number) { tr.rate = rate; this.late.set(tr.key, { late: tr.late, rate }); }
+
+  update(dt: number) {
+    const { clock: T, list, known, near, far } = this, cam = this.g.stage.camera.position;
+    if ((this.hourT -= dt) <= 0) { this.hourT = 2; this.hour = chicagoHour(this.g.stage.conditions.time); }
+    for (const [k, o] of this.late) { o.late += (1 - o.rate) * dt; if (o.late > 600) this.late.delete(k); }
+    list.length = 0;
+    near.n = far.n = 0;
+    for (const l of this.lines) {
+      const T0 = T - l.phase, a = Math.ceil((T0 - l.total - 600) / HEADWAY), b = Math.floor(T0 / HEADWAY);
+      for (let run = a; run <= b; run++) {
+        const key = l.index * 1e7 + (((run % 1e7) + 1e7) % 1e7), o = this.late.get(key), t = T0 - run * HEADWAY - (o?.late ?? 0);
+        if (t > l.total) continue;
+        const s = l.pos(t);
+        l.at(s, P);
+        if (Math.hypot(P.x - cam.x, P.z - cam.z) > FAR) { known.delete(key); continue; }
+        let tr = known.get(key);
+        if (!tr) { tr = { key, line: l, run, cars: this.consist(l), t, s, v: 0, halt: -1, open: 0, side: 1, late: 0, rate: 1, near: 1e9 }; known.set(key, tr); }
+        tr.t = t; tr.s = s; tr.v = l.speed(t) * (o?.rate ?? 1); tr.late = o?.late ?? 0; tr.rate = o?.rate ?? 1;
+        tr.halt = l.stopAt(t); tr.open = tr.halt < 0 ? 0 : doorsAt(l.halts[tr.halt], t);
+        if (tr.halt >= 0) tr.side = this.sideAt(l, tr.halt);
+        list.push(tr);
+        this.draw(tr, cam);
+      }
+    }
+    if (known.size > 60) for (const [k, tr] of known) if (!list.includes(tr)) known.delete(k);
+    near.end([this.glass, this.sign]); far.end();
+  }
+
+  private draw(tr: Train, cam: THREE.Vector3) {
+    const c = this.colors[tr.line.index];
+    tr.near = 1e9;
+    for (let i = 0; i < tr.cars; i++) {
+      const s = Fleet.carAt(tr, i);
+      if (s < 8 || s > tr.line.length - 8) continue;
+      tr.line.car(s, Q);
+      const d2 = Math.hypot(Q.x - cam.x, Q.z - cam.z), d = Math.hypot(d2, Q.y + 2 - cam.y);
+      if (d2 < tr.near) tr.near = d2;
+      const close = d < NEAR && this.near.n < MAX_NEAR, r = close ? this.near : this.far;
+      if (r.n >= r.max) continue;
+      const k = r.n++;
+      matrix(r.mesh.instanceMatrix.array as Float32Array, k * 16, Q, sway(tr, i, this.clock));
+      r.line.setXYZW(k, c.r, c.g, c.b, tr.line.index);
+      r.door.setXYZW(k, tr.side > 0 ? tr.open : 0, tr.side < 0 ? tr.open : 0, (i ? 0 : 1) + (i === tr.cars - 1 ? 2 : 0), (tr.run * 8 + i) % 97);
+      if (close) for (const f of this.onCar) f(tr, i, Q, d);
+    }
+  }
+}
+
+const P = { x: 0, y: 0, z: 0 }, Q: Pose = { x: 0, y: 0, z: 0, a: 0, p: 0 };
+
+/** Column-major matrix of a car: turned, pitched, rolled about its own axis at floor height. */
+export function matrix(m: Float32Array | number[], o: number, q: Pose, roll: number) {
+  const c = Math.cos(q.a), s = Math.sin(q.a), cp = Math.cos(q.p), sp = Math.sin(q.p), cr = Math.cos(roll), sr = Math.sin(roll);
+  const fx = c * cp, fy = sp, fz = -s * cp, ux = -c * sp, uy = cp, uz = s * sp, rx = s, rz = c; // forward, up, right
+  const Ux = ux * cr - rx * sr, Uy = uy * cr, Uz = uz * cr - rz * sr, Rx = rx * cr + ux * sr, Ry = uy * sr, Rz = rz * cr + uz * sr, h = FLOOR;
+  m[o] = fx; m[o + 1] = fy; m[o + 2] = fz; m[o + 3] = 0;
+  m[o + 4] = Ux; m[o + 5] = Uy; m[o + 6] = Uz; m[o + 7] = 0;
+  m[o + 8] = Rx; m[o + 9] = Ry; m[o + 10] = Rz; m[o + 11] = 0;
+  m[o + 12] = q.x + (ux - Ux) * h; m[o + 13] = q.y + (uy - Uy) * h; m[o + 14] = q.z + (uz - Uz) * h; m[o + 15] = 1;
+}
