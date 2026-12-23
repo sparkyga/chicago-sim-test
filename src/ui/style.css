@@ -382,6 +382,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .is-touch .card h1 { font-size: 46px; }
 
 @media (orientation: portrait) {
+  .is-touch .note { max-width: calc(100vw - 152px); } /* clear of the keys on the right, however many lines there are */
   /* Held upright it stands above the round buttons, which take two rows, or three from the fifth button on. */
   .is-touch .mid { left: 14px; right: 14px; max-width: none; bottom: calc(188px + env(safe-area-inset-bottom)); }
   .is-touch .hud:has(.pads > :nth-child(5)) .mid { bottom: calc(266px + env(safe-area-inset-bottom)); }
@@ -405,10 +406,12 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 }
 /* A short phone, or one whose browser keeps its bars. */
 @media (orientation: portrait) and (max-height: 640px) {
-  .is-touch .note { max-width: calc(100vw - 132px); }
   .is-touch .hud:has(.arrive:not([hidden])) .tl { visibility: hidden; }
   .is-touch .hud:has(.ask:not([hidden])) :is(.bl, .tl) { visibility: hidden; }
   .is-touch .hud:not(:has(.ask:not([hidden]))) .mid { right: 74px; }
+  /* With an errand or the tutorial in the middle there is room for one line above it, in place of the speed. */
+  .is-touch .mid:has(:is(.job, .task):not([hidden])) .note:nth-last-child(n+2) { display: none; }
+  .is-touch .hud:has(.mid .note):has(:is(.job, .task):not([hidden])) .br { visibility: hidden; }
 }
 /* One thing at a time on a small screen. With five buttons or more, a title takes the place of the panel for its few seconds. */
 .is-touch .hud:has(.pads > :nth-child(5)):has(.arrive:not([hidden])) .br { visibility: hidden; }

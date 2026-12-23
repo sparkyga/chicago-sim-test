@@ -8,7 +8,7 @@ const UPRIGHT = [[393, 660, 0], [360, 740, 0], [360, 612, 0], [375, 553, 0]], SI
   const { b, p, errs, ctx } = await open({ device: { ...device, deviceScaleFactor: 1 }, settings: { viewRadius: 200, renderScale: 0.4, shadows: false }, save: { xp: 9200 } }), run = (f, a) => p.evaluate(f, a), cdp = await ctx.newCDPSession(p);
   await run(() => {
     Object.assign(sim.live.data, { at: Date.now(), weather: { text: 'Light freezing drizzle', kind: 'rain', temp: -12, feels: -25, cloud: 1, rain: 0.2, snow: 0, depth: 3, visibility: 9000, wind: 24, gust: 42, from: 300, source: 'Open-Meteo' }, aqi: 104, waves: 10.2, cubs: { text: 'Cubs lost to Cardinals 3–5, Sep 27', flag: 'L' }, seen: [Date.now(), Date.now(), Date.now()] });
-    window.calm = () => { for (let i = 0; i < 12; i++) sim.hud.tick(2); document.querySelector('.notes').replaceChildren(); };
+    window.calm = () => { for (let i = 0; i < 12; i++) sim.hud.tick(2); sim.hud.waiting.length = 0; document.querySelector('.notes').replaceChildren(); };
     /** Pairs that overlap, and what sticks out of the screen. */
     window.clash = () => {
       const seen = (e) => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return s.visibility !== 'hidden' && s.display !== 'none' && r.width > 2 && r.height > 2; };
@@ -34,9 +34,15 @@ const UPRIGHT = [[393, 660, 0], [360, 740, 0], [360, 612, 0], [375, 553, 0]], SI
   await both(`a long street name (${await run(() => document.querySelector('.sign b').textContent)})`);
   await run(async () => { await sim.teleport(1294, -2402, -2.99); sim.advance(0.5); tap('KeyE'); sim.advance(0.5); hold(['KeyW'], 4); calm(); });
   await both('in the boat, with an errand and its Stop button');
+  await run(() => { for (const t of ['Unlocked: Swan boat. It is under Rides.', 'New in Look: City flag tee.']) sim.hud.say(t, 99); });
+  await both('the same with two messages');
+  await run(() => calm());
   t.ok(await run(() => document.querySelector('.pads .big').textContent !== 'Get off'), 'getting off the boat is not the big button');
   await run(async () => { sim.garage.forget(); await sim.teleport(2067, 655, -2.95); sim.game.tutorial.begin(); sim.game.tutorial.i = 3; sim.garage.summon('bike'); sim.advance(0.5); calm(); sim.advance(0.1); });
   await both('on the bike, in the tutorial');
+  await run(() => { sim.hud.say('Running slowly, so I lowered the picture quality. Settings has the switches.', 99); sim.hud.say('New in Look: City flag tee.', 99); });
+  await both('the same with two messages');
+  await run(() => calm());
   await run(async () => { sim.game.tutorial.stop(false); sim.garage.summon('jetpack'); sim.advance(0.4); calm(); sim.hud.announce('Lincoln Park Conservatory', 'A glasshouse from the 1890s. Palms, ferns and orchids.', '+100 XP'); sim.hud.tick(0.1); sim.hud.say('Unlocked: Checker cab. It is under Rides.', 99); });
   await both('with the jetpack, a new place and a message', UPRIGHT.slice(0, 3), SIDEWAYS.slice(0, 3));
   await run(() => { calm(); sim.hud.say('Up climbs, Down sinks. The first ring starts the clock.', 99); });

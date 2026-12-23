@@ -19,7 +19,7 @@ const { open, suite } = require('./lib.cjs');
   for (const [name, x, z, yaw] of [['the swan pond in the zoo', 1330, -62, 0], ['the sea lion pool', 1294, -152, 0], ['the lily pool', 1318, -492, 0], ['a street', -1700, 1047, 0]]) { await go(x, z, yaw); const l = await run(() => { let s = ''; for (let i = 0; i < 8; i++) { P.yaw = i * 0.785; s += offered(1.2); } return s; }); t.ok(!/Fish/.test(l), `no fishing at ${name}`); }
   await go(2020, 214, -1.57); t.ok((await run(() => { const w = P.swimming || (sim.advance(1), P.swimming); return [w, offered()]; })).join() === 'true,', 'no fishing while swimming');
   for (const [name, x, z, yaw, want] of [['harbor', 1279.6, -1060, -1.19, 'harbor'], ['river, from the North Avenue bridge', -560, 1012.5, 0, 'river'], ['lagoon', 1652.8, 117.8, -1.4, 'lagoon'], ['South Pond', 1409.5, 330, -1.57, 'pond']]) { await go(x, z, yaw); const w = await run(() => { const l = offered(); tap('KeyE'); const q = F.water; if (A()) tap('KeyE'); return [l, q]; }); t.ok(w[0] === 'Fish here' && w[1] === want, `fishing in the ${name} (${w})`); }
-  r = await run(async () => { await sim.teleport(1893, 214, -1.57); tap('Digit1'); tap('KeyE'); sim.advance(0.5); P.yaw = -1.57; P.vx = P.vz = 0; return offered(2); });
+  r = await run(async () => { await sim.teleport(1893, 214, -1.57); tap('Digit1'); tap('KeyE'); sim.advance(0.5); P.yaw = -1.57; P.vx = P.vz = 0; const l = offered(2); sim.garage.forget(); return l; });
   t.ok(r === 'Ride the bike', 'anything else within reach comes first');
 
   // ------------------------------------------------------- one round, cast to splash --
