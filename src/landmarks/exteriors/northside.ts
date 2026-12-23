@@ -6,12 +6,12 @@ import { LIME } from './statues';
 
 const G = M.GLOSS, RAINBOW = [0xe23b3b, 0xf28a2e, 0xf4d13d, 0x3aa655, 0x3568c4, 0x7d3fa0];
 
-/** Rainbow pylons of the Legacy Walk, in pairs along Halsted, each with a bronze plaque. */
-export const PYLONS: [number, number][] = [[25.6, -3405.6], [28.4, -3271.4], [44.8, -3271.8], [30.7, -3182.2], [45.8, -3182.3], [49.6, -3100.4], [32.2, -3099.6], [37.3, -2964.2], [52.4, -2964.6], [54.6, -2874.3], [39, -2874], [41.2, -2771.6], [56.4, -2771.5], [43.1, -2688.4], [58.6, -2688.4], [45.9, -2563.1], [61.2, -2563.1], [63.1, -2481.9], [47.6, -2481.8], [50.1, -2365.1], [64.8, -2364.9], [72.4, -2107.3]];
+/** Rainbow pylons of the Legacy Walk, in pairs along Halsted, each with a bronze plaque towards the sidewalk. */
+export const PYLONS: [number, number][] = [[25.6, -3405.6], [28.4, -3271.4], [44.8, -3271.8], [30.7, -3182.2], [50.8, -3152], [49.6, -3100.4], [32.2, -3099.6], [37.3, -2964.2], [52.4, -2964.6], [53.6, -2874.3], [39, -2874], [41.2, -2771.6], [55.6, -2771.5], [43.1, -2688.4], [57.9, -2688.4], [45.9, -2563.1], [60.4, -2563.1], [63.1, -2481.9], [48.4, -2481.8], [50.5, -2365.1], [64.8, -2364.9], [71.1, -2107.3]];
 export const pylons = (from: number, to: number) => (k: Kit) => {
   for (const [x, z] of PYLONS) {
     if (z < from || z >= to) continue;
-    const p = k.at(x, z, x < 48.5 + (z + 2500) * -0.012 ? Math.PI : 0), D = p.draw, b = 0x8a6b3e;
+    const p = k.at(x, z, x < 57 + (z + 2365) * 0.0225 ? Math.PI : 0), D = p.draw, b = 0x8a6b3e;
     D.cyl(0, 0, -0.2, 0.55, 0.52, 0.46, 12, 0xb5aea1, M.CONCRETE); D.cyl(0, 0, 0.55, 6.9, 0.23, 0.15, 12, b, G); D.cyl(0, 0, 6.9, 7.7, 0.15, 0.02, 10, b, G);
     RAINBOW.forEach((c, i) => { const y = 5.9 - i * 0.42; D.cyl(0, 0, y, y + 0.26, 0.44, 0.44, 16, c, G); D.cyl(0, 0, y - 0.05, y, 0.2, 0.44, 16, c, G, false); });
     D.box(0.3, 1.5, 0, 0.1, 0.9, 0.62, 0x5b4527, G); D.box(0.36, 1.68, 0, 0.03, 0.36, 0.3, b, G); for (let i = 0; i < 4; i++) D.box(0.36, 1.42 - i * 0.08, 0, 0.02, 0.025, 0.42 - (i % 2) * 0.08, b, G);
@@ -111,7 +111,7 @@ export function wunders(k: Kit) {
   }
 }
 export function wundersGate(k: Kit) {
-  const p = k.at(-966, -3757, Math.PI + 0.53), D = p.draw;
+  const p = k.at(-964.4, -3757.9, Math.PI + 0.53), D = p.draw;
   for (const s of [1, -1]) { plinth(p, 0, s * 3.4, 1.1, 1.1, 3.4, LIME); D.ball(0, 3.8, s * 3.4, 0.38, 0.38, 0.38, 12, LIME); }
   for (let i = 0; i < 10; i++) { const a = (Math.PI * i) / 10, b = (Math.PI * (i + 1)) / 10; D.beam([0, 3.5 + Math.sin(a) * 1.5, -Math.cos(a) * 3.2], [0, 3.5 + Math.sin(b) * 1.5, -Math.cos(b) * 3.2], 0.09, 0x23282a); }
   p.board(5.2, 0.7, label('WUNDER’S CEMETERY', '#e9e2cc', '#23282a', { font: SERIF, weight: 700 }), 0.06, 3.75, 0, { px: 110 }); D.box(0, 3.75, 0, 0.1, 0.76, 5.3, 0x23282a); p.board(5.2, 0.7, label('WUNDER’S CEMETERY', '#e9e2cc', '#23282a', { font: SERIF, weight: 700 }), -0.06, 3.75, 0, { a: Math.PI, px: 110 });
