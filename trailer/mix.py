@@ -77,12 +77,14 @@ def place(cut, shots, music):
             continue
         x = read(f)[:, int(round(c.get("from", 0) * SR)):]
         old = f.stat().st_mtime < f.with_name("sound.json").stat().st_mtime if f.with_name("sound.json").exists() else False
+        dip = dips[i // STEP:(i + k) // STEP] = c.get("dip", DIP.get(c["shot"], 0))
         l = follow(x[:, :k], 0.1)
         top = l.max()
         want = min(-18, -19 + 0.45 * (top + 22))
         if loud[min(len(loud) - 1, i // STEP + int(l.argmax()))] < -45:
             want += 5  # nobody else is playing
-        dips[i // STEP:(i + k) // STEP] = c.get("dip", DIP.get(c["shot"], 0))
+        if top > -34 and top - np.median(l) < 5 and not dip:
+            want -= 2.5  # an engine that runs all the time stays further back
         if top < -65:
             notes.append((c, None, "nothing to hear"))
             continue

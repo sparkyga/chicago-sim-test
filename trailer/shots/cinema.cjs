@@ -143,10 +143,10 @@ module.exports = [
       sim.advance(1.2, 1 / 30);
       const b = think((q, s) => (q.state === 'in' ? Math.abs(s - 1.15) : 99), 0); this.second = b; this.n = b[2];
       P.yaw = h.a - b[1] - Math.PI / 2; sim.advance(0.5, 1 / 30); P.yaw = h.a - b[1] - Math.PI / 2;
-      if (this.n > 10) { R.keys('Space'); sim.advance((this.n - 11) / 30, 1 / 30); } this.wait = 10 - Math.min(10, this.n); this.left = 11; // the ball drops at a second and a half
+      if (this.n > 6) { R.keys('Space'); sim.advance((this.n - 7) / 30, 1 / 30); } this.wait = 6 - Math.min(6, this.n); this.left = 7; // the ball drops at a second and a half
     },
     frame() { if (this.wait-- <= 0) R.keys('Space'); if (--this.left <= 0) { R.keys(); this.wait = 99; } },
-    camera(t) { const y = this.K.base[3], [a, b, h, c, d, e] = this.way([[0, 9.95, -0.66, 0.4, 6.4, 0.1, 0.62], [2, 9.8, -0.54, 0.36, 6.4, 0.14, 0.57]], t), p = this.C.toWorld(this.h, a, b), q = this.C.toWorld(this.h, c, d); const o = sim.stage.scene.getObjectByName('lawn-dots').instanceMatrix; o.array.fill(0, 0, 14 * 16); o.needsUpdate = true; R.look([p[0], y + h, p[1]], [q[0], y + e, q[1]], 53); }, // the ball, without the aiming dots
+    camera(t) { const y = this.K.base[3], [a, b, h, c, d, e] = this.way([[0, 10.05, -0.66, 0.42, 6.4, 0.1, 0.71], [2, 9.9, -0.54, 0.38, 6.4, 0.14, 0.68]], t), p = this.C.toWorld(this.h, a, b), q = this.C.toWorld(this.h, c, d); const o = sim.stage.scene.getObjectByName('lawn-dots').instanceMatrix; o.array.fill(0, 0, 14 * 16); o.needsUpdate = true; R.look([p[0], y + h, p[1]], [q[0], y + e, q[1]], 54); }, // the ball, without the aiming dots
   },
   {
     id: 'bags', seconds: 2, way, dice, date: '2026-06-20T19:25:00-05:00', caption: { text: 'Bags', from: 0.15 },
@@ -226,12 +226,24 @@ module.exports = [
     frame(t) {
       const P = sim.player, G = sim.game; P.vx = P.vz = 0;
       if (t >= 0.15 && !this.roared) { this.roared = true; this.lion.greet({ x: P.x, y: P.y, z: P.z, near: () => 1 }); }
-      if (t >= 2 && !this.there) { this.there = true; Object.assign(P, { x: 1374, z: -47 }); for (let i = 0; i < 3; i++) { this.zone('water').look = 0; sim.advance(1 / 30, 1 / 30); } this.pink = this.zone('water').animals.filter((q) => q.kind === 'flamingo').map((q) => q.a).map((a) => [a, (1369.2 - a.x) * 0.986 + (a.z + 46.2) * 0.166, (1369.2 - a.x) * 0.166 - (a.z + 46.2) * 0.986]).filter(([, f, s]) => f > 2 && Math.abs(s / f) < 0.5).sort((a, b) => a[1] - b[1])[0]?.[0]; }
+      if (t >= 2 && !this.there) { // to the other side of the Lion House
+        this.there = true; Object.assign(P, { x: 1374, z: -47 }); for (let i = 0; i < 3; i++) { this.zone('water').look = 0; sim.advance(1 / 30, 1 / 30); }
+        this.stand();
+      }
       if (t >= 2.4 && !this.flapped) { this.flapped = true; this.pink?.greet({ x: P.x, y: P.y, z: P.z, near: () => 1 }); }
+    },
+    /** They walk about as they like: stand where most of them are in the picture, with the low sun on the water behind them. */
+    stand() {
+      const all = this.zone('water').animals.filter((q) => q.kind === 'flamingo').map((q) => q.a), dx = -0.985, dz = -0.174; let best = -1;
+      for (let x = 1364; x <= 1373; x += 0.5) for (let z = -52; z <= -39; z += 0.5) {
+        let sum = 0, pink = null, near = 99;
+        for (const a of all) { const ex = a.x - x, ez = a.z - z, f = ex * dx + ez * dz, s = -ex * dz + ez * dx, d = Math.hypot(ex, ez); if (d < 2.4) { sum = -99; break; } if (f > 0 && f < 11 && Math.abs(s / f) < 0.56) { sum += 1 / (1 + 0.16 * f); if (f < near && Math.abs(s / f) < 0.45) { near = f; pink = a; } } }
+        if (sum > best) { best = sum; this.pink = pink; this.at = [x, sim.world.surface(x, z).y, z, dx, dz]; }
+      }
     },
     camera(t) {
       const y = (x, z) => sim.world.surface(x, z).y;
-      if (t < 2) { const [a, h, b] = this.way([[0, 1356.0, 1.0, -166.0], [2, 1356.5, 0.95, -166.25]], t); R.look([a, y(1356.2, -166.2) + h, b], [1359.9, y(1360, -163.6) + 1.02, -163.8], 42); } else { const [a, h, b] = this.way([[2, 1369.2, 1.15, -46.2], [4, 1368.5, 1.1, -45.8]], t); R.look([a, y(1369, -46) + h, b], [1361.5, y(1369, -46) + 0.85, -44.9], 44); }
+      if (t < 2) { const [a, h, b] = this.way([[0, 1356.0, 1.0, -166.0], [2, 1356.5, 0.95, -166.25]], t); R.look([a, y(1356.2, -166.2) + h, b], [1359.9, y(1360, -163.6) + 1.02, -163.8], 42); } else { const [x, h, z, dx, dz] = this.at, k = 0.32 * (t - 2); R.look([x + dx * k, h + 1.12, z + dz * k], [x + dx * 8, h + 0.86, z + dz * 8], 42); }
     },
   },
 ];

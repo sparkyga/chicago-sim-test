@@ -6,7 +6,7 @@ One bar is two seconds. Cuts lie on beats, so parts come and go with the shots.
     0     calm, dawn          keys, pad, the tune once and slowly       F  C/E | Dm  Gsus
     8     groove in C         drums, bass, electric piano               C  Am  F  Dm-Gsus, four times
     33    thinner             somebody is speaking (until 37)
-    40    calm, golden hour   keys, pad, plucked line, a chord a shot   F | Dm | C | Bb  Csus
+    40    calm, golden hour   keys, pad, plucked line, a chord a shot   F | Dm | C | Bb  Csus, a lift from 50
     52    groove in F         and a piano, congas, more bass            F  Dm  Bb  Csus | Gm  Am  Bb  Csus | F  Dm  Bb-Am  Gm-Csus
     76    thinned out         three notes for three locks               Dm  Bb  Csus
     80    last chord          F, silent from 85.5
@@ -469,7 +469,7 @@ def when(shots, shot, name):
 def moments(shots):
     """What the music waits for: the bat on the ball, the beat on which the drums come back after it, and the last note, behind the goat.
     The drums come back with the hit if the ball is hit on a beat, else on the next one."""
-    hit = min(25.9, 23 + (when(shots, "batting", "crack") or [0.6])[0])
+    hit = min(25.9, 23 + (when(shots, "batting", "crack") or [0.5])[0])
     back = 23.0 if hit < 23.4 else round(hit * 2) / 2 if abs(hit * 2 - round(hit * 2)) < 0.1 else np.ceil(hit * 2 + 0.2) / 2
     bleat = 85 + max(when(shots, "goat", "bleat") or [0]) + 0.55  # that is how long a goat goes on
     print(f"the bat meets the ball at {hit:.2f}, the drums come back at {back:.1f}, the last note is at {min(87.65, max(87.5, bleat + 0.15)):.2f}"
@@ -572,11 +572,12 @@ def golden_hour():
             (45.0, 67, .6), (45.125, 71, .62), (45.25, 74, .66), (45.375, 76, .7), (45.5, 79, .85), (46.25, 76, .6), (46.5, 74, .6), (47.0, 71, .55), (47.5, 67, .5)])
     plucks([(at(24, i), m, 0.46 + 0.1 * (i % 4 == 0), 0.42) for i, m in enumerate((65, 69, 72, 69, 74, 72, 69, 72, 65, 69, 72, 69, 77, 74, 72, 69))])  # small feet
     plucks([(at(25, i), m, 0.5 + 0.022 * i, 0.42) for i, m in enumerate((65, 70, 74, 70, 77, 74, 70, 74, 67, 70, 74, 77, 74, 77, 79, 81))])
+    # The lift, from 50.0.
     for s, v in ((0, 0.4), (4, 0.5), (8, 0.62), (12, 0.75)):
         hit(at(25, s), v, True)
     if not READ:
-        for i in range(32):
-            add("hats", shake(i % 6), at(24, i) - 0.014, (0.15 + 0.6 * i / 32) * BEADS[i % 4], -0.2)
+        for i in range(16):
+            add("hats", shake(i % 6), at(25, i) - 0.014, (0.2 + 0.6 * i / 16) * BEADS[i % 4], -0.2)
         for s, v in ((8, 0.3), (12, 0.45), (14, 0.5), (15, 0.65)):
             add("clap", clap(1), at(25, s) - 0.0105, v)
     air(50, 52, 350, 8000, 0.6)

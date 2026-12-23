@@ -153,6 +153,34 @@ node tests/tools/sketch.mjs /tmp/out.png --holes --cols 3 look:-590,10,-3010,-54
 npm run typecheck
 ```
 
+## The trailer
+
+`trailer/` makes the film. Its pictures and sounds land in `trailer/out`, which is not part of the repository. The shots are in `trailer/shots`, their order and length in `trailer/cut.json`. It needs a dev server, the Python environment of the pipeline (`pipeline/build.sh` makes it) and ffmpeg.
+
+Film shots picture by picture. With `--every 6 --sheet` it takes every sixth and puts them on one page:
+
+```bash
+node trailer/rig.cjs lake bike
+```
+
+Music, sounds of the shots, both together, and the film:
+
+```bash
+.venv/bin/python trailer/music.py
+```
+
+```bash
+node trailer/sound.cjs
+```
+
+```bash
+.venv/bin/python trailer/mix.py
+```
+
+```bash
+node trailer/cut.cjs
+```
+
 ## Traps
 
 - A frame may have dt = 0. Return early.
@@ -161,3 +189,4 @@ npm run typecheck
 - Two surfaces in the same plane flicker. Keep 2 to 3 cm between them, more when seen from far away.
 - In shader strings `#include` must stand on its own line. Materials that differ need different cache keys (`name`).
 - Never delete or rebuild `public/data` while a dev server is running.
+- A landmark that comes into range is in `g.sites.live` at once, but in the picture only when its shaders are compiled. After a teleport `g.settled` waits for that.

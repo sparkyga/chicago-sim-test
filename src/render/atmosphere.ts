@@ -200,7 +200,7 @@ export class Atmosphere {
     D.uAmt.value = 0.12 + 0.88 * amt;
     D.uCam.value.copy(cam);
     D.uCover.value = this.cover;
-    D.uTint.value.copy(low).multiplyScalar(q.snow > q.rain ? 1.1 : 0.9).addScalar(q.snow > q.rain ? 0.22 * day + 0.12 : 0.10);
+    D.uTint.value.copy(low).multiplyScalar(q.snow > q.rain ? 1.1 : 0.9).addScalar(q.snow > q.rain ? 0.45 - 0.11 * day : 0.10); // snow at night is lit by the lamps, or it would fall in gray specks
 
     this.flash = Math.max(0, this.flash - dt * 5);
     if (q.thunder) { this.nextFlash -= dt; if (this.nextFlash < 0) { this.flash = (0.7 + Math.random() * 0.5) * this.bolt; this.nextFlash = Math.random() < 0.3 ? 0.25 : 6 + Math.random() * 14; } }
