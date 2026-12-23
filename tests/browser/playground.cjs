@@ -38,8 +38,8 @@ const { bot } = require('../tools/bot.cjs');
     // A child's way of doing it: hold the key all the time.
     const z0 = 662; let top = 0, y = 0; sim.input.set('Space', true); for (let i = 0; i < 700; i++) { sim.advance(1 / 20, 1 / 40); top = Math.max(top, Math.abs(P.z - z0)); y = Math.max(y, P.y); } sim.input.set('Space', false);
     res.top = top; res.y = y - sim.world.surface(-1550.5, 662).y;
-    // Off at the front of the arc.
-    for (let i = 0; i < 200 && !(P.z < z0 - 0.55); i++) sim.advance(1 / 30); tap('KeyE'); const off = !sim.game.act; sim.advance(1.6); res.off = [off, free(), P.z - z0, P.y - sim.world.surface(P.x, P.z).y, cams() < 0.1];
+    // Off at the front of the arc, still on the way forward.
+    for (let i = 0, was = P.z; i < 200 && !(P.z < z0 - 0.55 && P.z < was - 0.01); i++) { was = P.z; sim.advance(1 / 30); } tap('KeyE'); const off = !sim.game.act; sim.advance(1.6); res.off = [off, free(), P.z - z0, P.y - sim.world.surface(P.x, P.z).y, cams() < 0.1];
     // And off again while it hardly moves.
     await sim.teleport(-1548.85, 666, 0); walkTo(-1548.85, 663.1, 0.3, 6); lookAt(-1548.85, 660); sim.advance(0.1); res.o2 = prompt_(); tap('KeyE'); sim.advance(0.6); tap('KeyE'); sim.advance(1); res.slow = [!sim.game.act, free(), Math.abs(P.z - z0)];
     await sim.teleport(-1550.5, 666, 0); walkTo(-1550.5, 663.1, 0.3, 6); lookAt(-1550.5, 660); sim.advance(0.1); tap('KeyE'); sim.advance(1); sim.garage.summon('bike'); res.bike = [!!sim.game.act, sim.garage.riding, said()]; tap('KeyE'); sim.advance(1); sim.garage.retire(true); res.end = [!!sim.game.act, free()];
