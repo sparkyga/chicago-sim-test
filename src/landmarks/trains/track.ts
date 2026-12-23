@@ -42,13 +42,13 @@ export function makeWay(g: Game, lines: Line[], stations: Station[]) {
   for (const [x, z] of GONE) W.cut(x, z);
   for (const [x, z] of PORCHES) W.noPorch(x, z);
   for (const l of lines) if (l.moved.length) W.regrade(l.moved, 99);
-  const track = tracks(lines);
-  W.onChunk.push((c, on) => { if (on) { prune(g, c, track, stations); patch(g, c, mat); } });
+  const near = room(tracks(lines), stations);
+  W.onChunk.push((c, on) => { if (on) { prune(g, c, near); patch(g, c, mat); } });
 }
 
-type Near = (x: number, z: number) => { d: number; y: number };
+type Track = (x: number, z: number) => { d: number; y: number };
 /** Distance to the closest track and its height, quickly, within about 12 m. */
-function tracks(lines: Line[]): Near {
+function tracks(lines: Line[]): Track {
   const CELL = 16, cells = new Map<number, number[]>(), key = (i: number, j: number) => (i + 512) * 1024 + j + 512, pts: number[] = [], p = { x: 0, y: 0, z: 0 };
   for (const l of lines) for (let s = 0; s <= l.length; s += 3) {
     l.at(s, p);
@@ -64,29 +64,31 @@ function tracks(lines: Line[]): Near {
   };
 }
 
-/** How much wider than its radius a crown gets at most. */
+/** How wide a crown between two heights may be at a place, so that it stays clear of trains and platforms. */
+type Near = (x: number, z: number, low: number, high: number) => number;
+/** Crowns get this much wider than their radius in places. */
 const WIDE = 1.28;
-/** Metres from a tree to the closest platform its crown could hang over, or a lot. */
-function platform(stations: Station[], x: number, z: number, low: number, high: number) {
-  let d = 1e9;
-  for (const st of stations) if (Math.abs(x - st.plan.x) < 110 && Math.abs(z - st.plan.z) < 110) for (const p of st.plan.plats) {
-    const [u, v] = st.local(x, z), X = Math.max(p.from, Math.min(p.to, u)), [a, b] = st.span(p, X), y = st.height(p, X, (a + b) / 2);
-    if (high > y - 0.5 && low < y + 3.6) d = Math.min(d, Math.hypot(u - X, Math.max(0, a - v, v - b)));
-  }
-  return d;
+function room(track: Track, stations: Station[]): Near {
+  return (x, z, low, high) => {
+    const { d, y } = track(x, z);
+    let free = high < y - 1.4 || low > y + 3.8 ? 1e9 : d - 1.55;
+    for (const st of stations) if (Math.abs(x - st.plan.x) < 110 && Math.abs(z - st.plan.z) < 110) for (const p of st.plan.plats) {
+      const [u, v] = st.local(x, z), X = Math.max(p.from, Math.min(p.to, u)), [a, b] = st.span(p, X), h = st.height(p, X, (a + b) / 2);
+      if (high > h - 0.5 && low < h + 3.6) free = Math.min(free, Math.hypot(u - X, Math.max(0, a - v, v - b)) - 0.1);
+    }
+    return free / WIDE;
+  };
 }
 
-/** Trees beside the L are cut back so that crowns stay clear of trains and platforms. Those right under it go. */
-function prune(g: Game, c: Chunk, near: Near, stations: Station[]) {
+/** Trees beside the L are cut back so that crowns stay clear of the trains. Those right under it go. */
+function prune(g: Game, c: Chunk, near: Near) {
   const m = c.lod.find((l) => l[3] === 'crown')?.[0] as THREE.InstancedMesh | undefined;
   if (!m) return;
   const M = m.instanceMatrix.array, dead: [number, number][] = [];
   for (let o = 0; o < M.length; o += 16) {
-    const x = c.x0 + M[o + 12], z = c.z0 + M[o + 14], r = Math.hypot(M[o], M[o + 2]), { d, y } = near(x, z);
-    const low = M[o + 13] + M[o + 5] * 0.24, high = M[o + 13] + M[o + 5] * 1.06;
-    const room = Math.min(high < y - 1.4 || low > y + 3.8 ? 1e9 : d - 1.55, platform(stations, x, z, low, high) - 0.1) / WIDE;
-    if (room > r) continue;
-    if (room < 1.2) { for (const k of [0, 2, 5, 8, 10]) M[o + k] = 0; dead.push([x, z]); } else for (const k of [0, 2, 8, 10]) M[o + k] *= room / r;
+    const x = c.x0 + M[o + 12], z = c.z0 + M[o + 14], r = Math.hypot(M[o], M[o + 2]), free = near(x, z, M[o + 13] + M[o + 5] * 0.24, M[o + 13] + M[o + 5] * 1.06);
+    if (free > r) continue;
+    if (free < 1.2) { for (const k of [0, 2, 5, 8, 10]) M[o + k] = 0; dead.push([x, z]); } else for (const k of [0, 2, 8, 10]) M[o + k] *= free / r;
   }
   if (!dead.length) return;
   const gone = c.solids.posts.filter((p) => dead.some(([x, z]) => Math.abs(p.x - x) < 0.02 && Math.abs(p.z - z) < 0.02));
