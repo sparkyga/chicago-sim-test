@@ -24,6 +24,7 @@ region = content_polygon().buffer(40)
 shapely.prepare(region)
 layers = []  # (class, priority, polygon)
 paint = []  # (class, polygon)
+deck_paint = []  # the same, for roads on bridges
 
 
 def add(cls, prio, g):
@@ -161,7 +162,7 @@ for _i, pts, t in lake_ways:
     if t.get("man_made") or t.get("building") or len(pts) < 2:
         continue
     a = np.array([ll_to_local(*q) for q in pts])
-    if a[:, 0].min() > 3300 or a[:, 1].min() > 4200 or a[:, 1].max() < -3400:
+    if a[:, 0].min() > 3300 or a[:, 1].min() > 6000 or a[:, 1].max() < -3400:
         continue
     near.append(shapely.LineString(a))
 shore = linemerge(near)
@@ -228,7 +229,10 @@ for wid, g, t in osm["areas"]:
         add(K.GRASS, 18, g)
     elif lei == "garden":
         add(K.LAWN if g.area < 400 else K.GRASS, 18, g)
-    elif lei == "park":
+    elif t.get("golf") in ("fairway", "tee", "green", "bunker"):
+        k, pr = {"fairway": (K.LAWN, 17), "tee": (K.PITCH, 15), "green": (K.PITCH, 15), "bunker": (K.SAND, 14)}[t["golf"]]
+        add(k, pr, g)
+    elif lei in ("park", "golf_course") or lu == "cemetery":
         add(K.GRASS, 19, g)
     elif lu == "railway":
         add(K.BALLAST, 21, g)
@@ -311,9 +315,11 @@ for ri, r in enumerate(main):
     for k, nd in enumerate(r["refs"]):
         arms[nd].append((ri, k, 1 if k in (0, len(r["refs"]) - 1) else 2))
 MARKED = ("primary", "secondary", "tertiary", "motorway", "motorway_link", "trunk")
+ground_paint = paint
 for ri, r in enumerate(main):
-    if r["bridge"] or r["hw"] not in MARKED or r["geom"].length < 14:
+    if r["hw"] not in MARKED or r["geom"].length < 14:
         continue
+    paint = deck_paint if r["bridge"] and not FLAT else ground_paint
     g = r["geom"]
     cc = shapely.get_coordinates(g)
     if len(cc) != len(r["refs"]):
@@ -389,6 +395,8 @@ for ri, r in enumerate(main):
         for a, b in free:
             painted(q, cls, hw, dash, a * f, b * f)
 
+paint = ground_paint
+
 # Parking stalls along aisles inside mapped lots.
 lots = [g for _w, g, t in osm["areas"] if t.get("amenity") == "parking" and "building" not in t and t.get("parking") not in ("underground", "multi-storey", "rooftop")]
 lot_tree = shapely.STRtree(lots)
@@ -441,6 +449,6 @@ log("layers", len(layers), dict(sorted(tag.items())))
 log("crosswalks", ncw, "paint polygons", len(paint), "stall lines", nst, f"{time.time()-t0:.0f}s")
 for r in main:
     r.pop("poly", None)
-(WORK / ("layers_flat.pkl" if FLAT else "layers.pkl")).write_bytes(pickle.dumps(dict(layers=layers, paint=paint), protocol=5))
+(WORK / ("layers_flat.pkl" if FLAT else "layers.pkl")).write_bytes(pickle.dumps(dict(layers=layers, paint=paint, deck_paint=deck_paint), protocol=5))
 if not FLAT:
     (WORK / "roads2.pkl").write_bytes(pickle.dumps(roads, protocol=5))

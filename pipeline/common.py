@@ -31,7 +31,7 @@ WGS84 = "EPSG:4326"
 
 # Download window (lon/lat): the requested area plus a margin.
 FETCH_W, FETCH_E = -87.6925, -87.5950
-FETCH_S, FETCH_N = 41.8965, 41.9435
+FETCH_S, FETCH_N = 41.8965, 41.9590
 
 _to_local = pyproj.Transformer.from_crs(WGS84, PROJ_LOCAL, always_xy=True)
 _to_wgs = pyproj.Transformer.from_crs(PROJ_LOCAL, WGS84, always_xy=True)
@@ -55,12 +55,13 @@ def log(*a):
 LAKE_Z = 175.60
 
 # Playable area, local (E, N) metres. The land sides follow the centrelines of
-# Western, Belmont and Augusta/Oak (fitted from OSM), pushed out 14 m so both
+# Western, Irving Park and Augusta/Oak (fitted from OSM), pushed out 14 m so both
 # sidewalks of the boundary streets can be walked. The east side is offshore:
-# 350 m past the North Avenue pier, 500-900 m past the beaches.
+# 350 m past the North Avenue pier, 500-1000 m past the beaches.
 PLAY = [
-    (-3175.0, 2175.0),  # Western & Belmont
-    (900.0, 2247.0),    # Belmont & the lakefront
+    (-3207.0, 3795.0),  # Western & Irving Park
+    (500.0, 3861.0),    # Irving Park & the lakefront
+    (1750.0, 3885.0),   # offshore, Irving Park line
     (2300.0, 2272.0),   # offshore, Belmont line
     (3050.0, -2142.0),  # offshore, Oak line
     (2200.0, -2150.0),  # Oak Street Beach underpass
@@ -72,8 +73,11 @@ PLAY = [
 CONTENT_MARGIN = 125.0  # scenery kept beyond the playable edge
 
 CHUNK = 256.0
-CX0, CY1 = -3328.0, 2560.0  # west edge, north edge of chunk (0, 0)
-NCX, NCY = 26, 20           # columns (east), rows (south)
+CX0, CY1 = -3328.0, 4096.0  # west edge, north edge of chunk (0, 0)
+NCX, NCY = 26, 26           # columns (east), rows (south)
+
+# Extent of the working rasters (heights, LiDAR): the grid plus a margin.
+RX0, RX1, RY0, RY1 = -3520.0, 3400.0, -2620.0, 4160.0
 
 OUTER_HALF, OUTER_RES = 14000.0, 40.0  # coarse lake / land map around the city
 

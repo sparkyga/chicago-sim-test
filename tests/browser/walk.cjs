@@ -6,7 +6,7 @@ const { open, suite } = require('./lib.cjs');
   const start = await p.evaluate(() => { sim.input.active = true; document.querySelector('.start').hidden = true; return [sim.player.x, sim.player.z]; });
   t.ok(start[0] < -2200, 'spawns at Damen, North and Milwaukee');
 
-  // Open road: Lake View / Belmont is long and straight. Walk down a street centre line.
+  // Open road, away from walls.
   const walk = await p.evaluate(async () => {
     await sim.teleport(-2275, 1200, Math.PI); // Damen Ave, facing south
     const a = [sim.player.x, sim.player.z];
@@ -30,8 +30,8 @@ const { open, suite } = require('./lib.cjs');
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const out = { runs: 0, inside: 0, out: 0, touched: 0, nan: 0, where: [] };
     const W = sim.world, P = sim.player;
-    for (let s = 0; s < 14; s++) {
-      const x = -3000 + rnd() * 4800, z = -2100 + rnd() * 4200;
+    for (let s = 0; s < 18; s++) {
+      const x = -3000 + rnd() * 4800, z = -3700 + rnd() * 5800;
       await sim.teleport(x, z, 0);
       for (let k = 0; k < 10; k++) {
         let sx, sz, tries = 0;
@@ -62,23 +62,23 @@ const { open, suite } = require('./lib.cjs');
     await sim.teleport(-2275, 2000, 0);
     const g0 = sim.stage.renderer.info.memory.geometries; sim.draw();
     const g1 = sim.stage.renderer.info.memory.geometries;
-    for (let z = 2000; z > -2000; z -= 25) {
+    for (let z = 2000; z > -3700; z -= 25) {
       sim.player.x = -2275; sim.player.z = z;
       sim.advance(1 / 60); await new Promise((r) => setTimeout(r, 4));
       while (!W.isReady(-2275, z, 40)) { waits++; W.update(-2275, z); await new Promise((r) => setTimeout(r, 4)); }
       maxC = Math.max(maxC, W.chunks.size);
     }
-    await sim.teleport(-2275, -2000, 0); sim.draw();
+    await sim.teleport(-2275, -3700, 0); sim.draw();
     return { maxC, waits, g0, g1, g2: sim.stage.renderer.info.memory.geometries, errors: W.stats.errors, solids: W.collision.count, sum: [...W.chunks.values()].reduce((s, c) => s + c.prisms.length, 0) };
   });
-  t.ok(st.maxC < 50 && st.errors === 0, `4 km crossing: at most ${st.maxC} chunks loaded, ${st.errors} errors, waited ${st.waits} times`);
+  t.ok(st.maxC < 50 && st.errors === 0, `5.7 km crossing: at most ${st.maxC} chunks loaded, ${st.errors} errors, waited ${st.waits} times`);
   t.ok(st.g2 < 260, `geometries on the GPU stay bounded (${st.g1} then ${st.g2})`);
   t.ok(st.solids === st.sum, 'collision world matches loaded chunks');
 
   // Boundary.
   const edge = await p.evaluate(async () => {
     const r = {};
-    for (const [n, x, z, yaw] of [['west', -3080, 600, Math.PI / 2], ['east', 2600, 1200, -Math.PI / 2], ['south', 900, 2190, Math.PI], ['north', -1000, -2190, 0]]) {
+    for (const [n, x, z, yaw] of [['west', -3080, 600, Math.PI / 2], ['east', 2600, 1200, -Math.PI / 2], ['south', 900, 2190, Math.PI], ['north', -1000, -3790, 0]]) {
       await sim.teleport(x, z, yaw);
       sim.input.set('KeyW', true); sim.input.set('ShiftLeft', true); sim.advance(12); sim.input.set('KeyW', false); sim.input.set('ShiftLeft', false);
       const c = sim.world.clampToPlay(sim.player.x, sim.player.z);

@@ -16,11 +16,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import laspy
 import numpy as np
 import pyproj
-from common import FETCH_E, FETCH_N, FETCH_S, FETCH_W, PROJ_LOCAL, RAW, WORK, ll_to_local, log
+from common import FETCH_E, FETCH_N, FETCH_S, FETCH_W, PROJ_LOCAL, RAW, RX0, RX1, RY0, RY1, WORK, ll_to_local, log
 
 RES = 0.5
-X0, Y0 = -3520.0, -2620.0
-X1, Y1 = 3200.0, 2620.0
+X0, Y0 = RX0, RY0
+X1, Y1 = RX1, RY1
 W, H = int((X1 - X0) / RES), int((Y1 - Y0) / RES)
 OUT = WORK / "ras"
 LAZ = RAW / "lidar" / "laz"

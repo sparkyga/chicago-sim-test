@@ -247,6 +247,9 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     jobs = [tuple(map(int, a.split(","))) for a in sys.argv[1:] if "," in a] or [(i, j) for j in range(NCY) for i in range(NCX)]
     t0 = time.time()
+    if len(jobs) == NCX * NCY:  # full build: chunk indices may have changed meaning
+        for old in OUT.glob("*.npz"):
+            old.unlink()
     with mp.get_context("spawn").Pool(4, initializer=init, initargs=(FLAT,)) as p:
         n = v = tr = 0
         for i, j, r in p.imap_unordered(chunk, jobs, chunksize=1):

@@ -16,7 +16,7 @@ export class Hud {
     this.start.innerHTML = `
       <div class="card">
         <h1>Chicago walk sim</h1>
-        <p>Western Avenue to the lake, Belmont to Oak. Built from OpenStreetMap and city footprints.</p>
+        <p>Western Avenue to the lake, Irving Park Road to Oak Street. Built from OpenStreetMap and city footprints.</p>
         <button class="go" disabled>Loading map</button>
         <dl class="keys">
           <dt>W A S D</dt><dd>Walk</dd>

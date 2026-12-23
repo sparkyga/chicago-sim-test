@@ -13,9 +13,9 @@ import cv2
 import numpy as np
 import pyproj
 import rasterio
-from common import LAKE_Z, PROJ_LOCAL, RAW, WORK, log
+from common import LAKE_Z, PROJ_LOCAL, RAW, RX0, RX1, RY0, RY1, WORK, log
 
-X0, X1, Y0, Y1, RES = -3520.0, 3400.0, -2620.0, 2620.0, 1.0
+X0, X1, Y0, Y1, RES = RX0, RX1, RY0, RY1, 1.0
 t0 = time.time()
 W, H = int((X1 - X0) / RES), int((Y1 - Y0) / RES)
 tr = pyproj.Transformer.from_crs(PROJ_LOCAL, "EPSG:26916", always_xy=True)
