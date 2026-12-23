@@ -8,8 +8,9 @@ const { execFileSync } = require('child_process');
 const FIXED = { time: 'noon', weather: 'clear', season: 'summer', auto: false };
 
 /** Several worktrees tested at once would fight over the processor. If .git/sim-slots exists,
- *  only as many browsers run at a time as the file `max` in it says. */
+ *  only as many browsers run at a time as the file `max` in it says. SIM_NOWAIT=1 skips the queue. */
 async function slot() {
+  if (process.env.SIM_NOWAIT) return;
   let dir;
   try { dir = require('path').resolve(__dirname, execFileSync('git', ['rev-parse', '--git-common-dir'], { cwd: __dirname, encoding: 'utf8' }).trim(), 'sim-slots'); } catch { return; }
   if (!fs.existsSync(dir)) return;
