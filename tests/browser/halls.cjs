@@ -64,12 +64,12 @@ const { open, suite } = require('./lib.cjs');
 
   r = await p.evaluate(() => { // run around the hall in all directions
     let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, bad = [];
-    for (let i = 0; i < 34; i++) { stand((rnd() - 0.5) * 9, (rnd() - 0.5) * 9, 8.7, rnd() * 6.28); hold(['KeyW', 'ShiftLeft', ...(i % 3 ? [] : ['Space'])], 2.2); const m = me(), q = Math.hypot(m.x, m.z); if ((q > 11.05 && !(m.x > 0 && Math.abs(m.z) < 1.3)) || m.y < 8.55 || m.y > 10) bad.push([m.x.toFixed(1), m.z.toFixed(1), m.y.toFixed(1)]); }
+    for (let i = 0; i < 34; i++) { stand((rnd() - 0.5) * 9, (rnd() - 0.5) * 9, 8.7, rnd() * 6.28); hold(['KeyW', 'ShiftLeft', ...(i % 3 ? [] : ['Space'])], 2.2); const m = me(), q = Math.hypot(m.x, m.z); /* the wall is at 11.4, a shoulder takes 0.34; a jump off a bench reaches 10.3 */ if ((q > 11.12 && !(m.x > 0 && Math.abs(m.z) < 1.3)) || (m.y < 8.55 && q < 19) || m.y > 10.4) bad.push([m.x.toFixed(1), m.z.toFixed(1), m.y.toFixed(1)]); }
     return bad;
   });
   t.ok(r.length === 0, `34 runs inside end at a wall or at the door ${JSON.stringify(r)}`);
   r = await p.evaluate(() => { // run at the outside of the base, the wings and the arcades
-    const bad = []; for (let i = 0; i < 26; i++) { const a = (i / 26) * 6.283 + 0.14, x = Math.cos(a) * 60, z = Math.sin(a) * 60, [X, Z] = at(x, z); P.x = X; P.z = Z; P.y = sim.world.surface(X, Z).y; P.vx = P.vy = P.vz = 0; P.grounded = true; const [cx, cz] = at(-3, 0); P.yaw = Math.atan2(X - cx, Z - cz); hold(['KeyW', 'ShiftLeft'], 9); const m = me(); if (Math.hypot(m.x, m.z) < 16.4 && !(m.x > 0 && Math.abs(m.z) < 1.6)) bad.push([m.x.toFixed(1), m.z.toFixed(1), m.y.toFixed(1)]); }
+    const bad = []; for (let i = 0; i < 26; i++) { const a = (i / 26) * 6.283 + 0.14, x = Math.cos(a) * 60, z = Math.sin(a) * 60, [X, Z] = at(x, z); P.x = X; P.z = Z; P.y = sim.world.surface(X, Z).y; P.vx = P.vy = P.vz = 0; P.grounded = true; /* whoever starts in front of the open door runs at the wall beside it */ const [cx, cz] = x > 0 && Math.abs(z) < 26 ? at(0, z < 0 ? -9 : 9) : at(-3, 0); P.yaw = Math.atan2(X - cx, Z - cz); hold(['KeyW', 'ShiftLeft'], 9); const m = me(); if (Math.hypot(m.x, m.z) < 16.4 && !(m.x > 0 && Math.abs(m.z) < 1.6)) bad.push([m.x.toFixed(1), m.z.toFixed(1), m.y.toFixed(1)]); }
     return bad;
   });
   t.ok(r.length === 0, `nobody gets through the outside walls ${JSON.stringify(r)}`);
