@@ -203,10 +203,20 @@ export class World {
     return Math.hypot(Math.max(x0 - this.fx, 0, this.fx - x0 - s), Math.max(z0 - this.fz, 0, this.fz - z0 - s));
   }
 
+  private clearings: { ring: [number, number][]; box: number[]; what: number }[] = [];
+  /** Leave out mapped trees, street furniture or parked cars inside a ring of world [x, z] corners. Call it while
+   *  the module registers, before any chunk loads. */
+  clearing(ring: [number, number][], o: { trees?: boolean; furniture?: boolean; cars?: boolean } = {}) {
+    const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), { trees = true, furniture = true, cars = true } = o;
+    this.clearings.push({ ring, box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], what: (trees ? 1 : 0) | (furniture ? 2 : 0) | (cars ? 4 : 0) });
+  }
+
   private request(i: number, j: number) {
     const k = this.key(i, j);
     this.loading.add(k);
-    this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), size: this.man.chunk })
+    const s = this.man.chunk, x0 = this.man.x0 + i * s, z0 = this.man.z0 + j * s;
+    const clear = this.clearings.filter((c) => c.box[0] < x0 + s && c.box[1] > x0 && c.box[2] < z0 + s && c.box[3] > z0).map((c) => ({ what: c.what, ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
+    this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), size: s, clear })
       .then((r) => this.ready.push({ k, r }))
       .catch((e) => {
         this.loading.delete(k);

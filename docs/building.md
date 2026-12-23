@@ -62,6 +62,9 @@ export function kiosk(g: Game) {
 - Draw everything still in as few meshes as possible. For repeated objects (seats, trees, lamps) use one merged `Shape` or an `InstancedMesh`.
 - Free what you make: meshes under `root` are disposed by `Sites`. Give materials of your own `userData.own = true`; never dispose a shared one. Remove anything added to the scene directly in `dispose`.
 
+- Trees, street furniture and parked cars come from the map data and may stand in the way. `g.world.clearing(ring, { trees, furniture, cars })` leaves them out inside a ring of `[x, z]` corners. Call it when the module registers, not in `build()`.
+- Positions that two modules share are in `src/landmarks/spots.ts`.
+
 ### Surfaces
 
 `M` in `src/game/art.ts` is the last argument of drawing calls: BRICK, STONE, BOARDS, CONCRETE, TILE, IVY (follows the season), FABRIC, CHAINLINK (use `solid(S, true)`), CORRUGATED, LOUVER, CHECKER, POOL, FOLIAGE, SHINGLE, ROCK, MOWN; LAMP and SIGN glow at night, LIT is bright at any hour, GLASS is dark reflecting glass, GLOSS is shiny. `PANE` is the shared see-through glass material. `sign()`, `paint()` and `panel()` make lettering and artwork.

@@ -1,3 +1,4 @@
+import { inRing } from './collision';
 import { loadPack } from './format';
 import { HeightGrid, buildGround } from './build/ground';
 import { buildFar } from './build/buildings';
@@ -6,7 +7,9 @@ import { buildProps } from './build/props';
 import { buildCars, buildTrees } from './build/plants';
 import { buildDecks } from './decks';
 
-export interface NearJob { id: number; type: 'near'; url: string; size: number }
+/** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars. */
+export interface Clearing { ring: Float32Array; what: number }
+export interface NearJob { id: number; type: 'near'; url: string; size: number; clear?: Clearing[] }
 export interface FarJob { id: number; type: 'far'; url: string }
 export type Job = NearJob | FarJob;
 
@@ -16,12 +19,25 @@ const buffers = (o: unknown, out: Set<ArrayBuffer>) => {
   return out;
 };
 
+/** Drop trees, furniture and cars where a hand-built place stands. */
+function clear(a: Record<string, any>, rings: Clearing[], size: number) {
+  const q = size / 65535;
+  for (const [bit, X, Z, names] of [[1, 'tx', 'ty', ['tx', 'ty', 'th', 'tr']], [2, 'px', 'py', ['px', 'py', 'pt', 'pa', 'pv']], [4, 'cx', 'cy', ['cx', 'cy', 'ca', 'cv']]] as const) {
+    const R = rings.filter((c) => c.what & bit), x = a[X], z = a[Z];
+    if (!R.length || !x) continue;
+    const keep: number[] = [];
+    for (let i = 0; i < x.length; i++) if (!R.some((c) => inRing(c.ring, x[i] * q, z[i] * q))) keep.push(i);
+    if (keep.length < x.length) for (const n of names) if (a[n]) a[n] = a[n].constructor.from(keep, (i: number) => a[n][i]);
+  }
+}
+
 self.onmessage = async (e: MessageEvent<Job>) => {
   const j = e.data;
   try {
     const p = await loadPack(j.url), a = p.a;
     let res: Record<string, unknown>;
     if (j.type === 'near') {
+      if (j.clear) clear(a, j.clear, j.size);
       const t0 = performance.now(), H = new HeightGrid(a.hgt as Int16Array), posts: number[] = [];
       const ground = buildGround(p, j.size), facades = a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts);
       const trees = buildTrees(p, j.size, H, posts), cars = buildCars(p, j.size, H), decks = buildDecks(p, j.size);
