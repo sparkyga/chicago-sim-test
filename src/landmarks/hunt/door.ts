@@ -8,12 +8,13 @@ import type { Game } from '../../game/game';
 import { SLOTS } from '../../game/looks';
 import { lambert, U } from '../../render/materials';
 import { Shape } from '../../world/build/shape';
+import { inPrism } from '../../world/collision';
 import { SPOTS } from '../spots';
 import { GoatActor } from './goat';
 import { keyShape, keysHeld, sparks } from './keys';
 
-/** Draws a plain piece of brick wall behind the door when nothing else stands there. The ballpark brings the real
- *  one; when it does, this stays away by itself. Set to false, or delete with `standIn`, once the ballpark is in. */
+/** Draws a plain piece of brick wall behind the door while nothing else stands there. The ballpark brings the real
+ *  one, and this stays away by itself as soon as it does. Can be deleted, with `standIn`, once the ballpark is in. */
 const STAND_IN = true;
 
 /** Opening: half width, height at the sides and in the middle of the arch. */
@@ -111,7 +112,8 @@ export function door(g: Game) {
   g.sites.add({ id: 'hunt-door', x, z, r: 150, build() {
     const W = g.world, y = W.surface(...at2(x, z, a, 0.5)).y, B = new Builder(x, y, z, a), D = B.draw, h = (u: number, v: number) => { const [X, , Z] = B.world(u, 0, v); return W.surface(X, Z).y - y; };
     const S0 = 0.1, face = 0.13; // the sill lifts the door a little; the frame stands out from the wall
-    if (STAND_IN && ![0.08, 0.16, 0.26].some((d) => W.collision.blocked(...at2(x, z, a, -d), y + 0.4, y + 1.6))) standIn(B, h);
+    const wall = () => [0.08, 0.16, 0.26].some((d) => W.collision.near(...at2(x, z, a, -d), 0.02).some((p) => !B.solids.prisms.includes(p) && p.z0 < y + 1 && p.z1 > y + 1.5 && inPrism(p, ...at2(x, z, a, -d)))), alone = STAND_IN && !wall();
+    if (alone) standIn(B, h);
 
     // Stone frame: jambs of three blocks, a ring of wedge stones, a worn sill.
     for (const s of [1, -1]) for (let i = 0; i < 3; i++) { const y0 = i ? S0 + 0.02 + (H0 / 3) * i : -0.25, y1 = S0 + 0.02 + (H0 / 3) * (i + 1), w = 0.17 + (i % 2) * 0.05, k = 0.004; D.box(face / 2, (y0 + y1) / 2, s * (HW + w / 2), face, y1 - y0 - k, w, [STONE, 0xbfb6a2, 0xc5bca8][i], M.CONCRETE, 'k'); }
@@ -175,7 +177,7 @@ export function door(g: Game) {
         if (idle && home && q < 1.7 && !patted) g.prompts.offer({ label: 'Pat the goat', dist: q, act: () => { patted = 1.6; chat = 9; goat.bleat(); audio.play('bleat', 0.8); } });
         goat.pose(dt);
       } else if (scene && here) goat.pose(dt);
-      if ((hold -= dt) < 0) { hold = 3; if (!scene && open === 1 && (d > 45 || g.garage.current?.def.id === 'goat')) { const w = wanted(); if (w !== here) place(w); } }
+      if ((hold -= dt) < 0) { hold = 3; if (alone && !scene && wall()) { g.sites.drop('hunt-door'); return; } if (!scene && open === 1 && (d > 45 || g.garage.current?.def.id === 'goat')) { const w = wanted(); if (w !== here) place(w); } }
       if (open || scene || d > 1.9 || !idle) return;
       const n = keysHeld(g);
       if (n < 3) g.prompts.offer({ label: 'Try the door', dist: d, act: () => { audio.play('step-metal'); audio.play('nope', 0.5); g.hud.say(`Three locks. You have ${n === 1 ? '1 key' : n ? `${n} keys` : 'no keys'}.`, 4); } });

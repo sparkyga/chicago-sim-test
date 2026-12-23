@@ -13,12 +13,12 @@ export const QUESTS: Quest[] = [
   { id: 'lride', name: 'Catch the L', what: 'Ride a train from one station to another.', xp: 200, x: -307, z: -3057 },
   { id: 'zoo', name: 'Roll call', what: 'Say hello to ten kinds of animals at Lincoln Park Zoo.', xp: 300, x: 1347, z: -200 },
   { id: 'hotdog', name: 'Order like a local', what: 'Get a hot dog at The Wieners Circle. Mind the toppings.', xp: 150, x: 509, z: -1128 },
-  { id: 'trail606', name: 'End to end', what: 'Walk or ride The 606 from Western Avenue to Walsh Park.', xp: 300, x: -3096, z: 674 },
+  { id: 'trail606', name: 'End to end', what: 'Walk or ride The 606 from Western Avenue to Walsh Park, or back. It counts by itself.', xp: 300, x: -3081, z: 669.5 },
   { id: 'movie', name: 'Night at the movies', what: 'Take a seat at the Music Box Theatre and wait for the organ.', xp: 150, x: -1135, z: -3309 },
-  { id: 'dibs', name: 'Dibs', what: 'A lawn chair blew away from a parking spot in Lakeview. Put it back.', xp: 150, x: -1010, z: -2690 },
-  { id: 'buoys', name: 'Harbor slalom', what: 'Take a boat through the buoys off Belmont Harbor.', xp: 250, x: 1330, z: -2440 },
-  { id: 'rings', name: 'Ring run', what: 'Fly the jetpack through the rings over South Pond.', xp: 250, x: 1520, z: 130 },
-  { id: 'sprint', name: 'Lakefront sprint', what: 'Bike from Oak Street Beach to North Avenue Beach in under two minutes.', xp: 250, x: 2196, z: 1880 },
+  { id: 'dibs', name: 'Dibs', what: 'A lawn chair blew away from a parking spot in Lakeview. Put it back.', xp: 150, x: -1038, z: -2706 },
+  { id: 'buoys', name: 'Harbor slalom', what: 'Take a boat round the ten buoys off Belmont Harbor, on the right side of each. Two misses at most.', xp: 250, x: 1294, z: -2402 },
+  { id: 'rings', name: 'Ring run', what: 'Fly the jetpack through eleven rings over South Pond in under 1:15.', xp: 250, x: 1475.5, z: 270.6 },
+  { id: 'sprint', name: 'Lakefront sprint', what: 'Bike the lakefront from Oak Street Beach to the North Avenue beach house in under two minutes.', xp: 250, x: 2190, z: 1888 },
   { id: 'talk', name: 'Small talk', what: 'Talk to ten locals. They have a small speech mark over their heads.', xp: 200 },
   { id: 'hoods', name: 'Every neighborhood', what: 'Set foot in all of them.', xp: 500 },
   { id: 'places', name: 'Seen it all', what: 'Visit every place on the map.', xp: 1000 },
@@ -49,7 +49,7 @@ export class Quests {
     audio.play('fanfare');
     this.progress.gain(q.xp);
     const tee = TOPS.find((t) => t.need?.quest === id);
-    if (tee) this.hud.say(`New in Look: ${tee.name}.${this.hud.how(' Press L.', '')}`, 7);
+    if (tee) this.hud.say(`New in Look: ${tee.name}. Press L.`, 7);
   }
 
   /** Quests that follow from the visited lists. */

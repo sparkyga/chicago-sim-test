@@ -177,7 +177,8 @@ export class Game {
 
   /** Finish a teleport once the chunk is there. */
   private land() {
-    const l = this.landing!, W = this.world, wet = W.floor(l.x, l.z, 1e4).kind === 'water', at = wet ? [l.x, l.z] : this.openSpot(l.x, l.z) ?? [l.x, l.z];
+    // A place beside the water is reached on its shore; a pin dropped in the water means the water.
+    const l = this.landing!, W = this.world, dry = this.openSpot(l.x, l.z), wet = W.floor(l.x, l.z, 1e4).kind === 'water' && !(l.face && dry), at = wet ? [l.x, l.z] : dry ?? [l.x, l.z];
     this.landing = null;
     const yaw = l.face && Math.hypot(l.face[0] - at[0], l.face[1] - at[1]) > 1.5 ? Math.atan2(at[0] - l.face[0], at[1] - l.face[1]) : l.yaw ?? this.player.yaw;
     this.arrive(at[0], at[1], yaw);

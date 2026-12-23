@@ -213,8 +213,8 @@ class Swing {
       title: 'Swing', keys: [key('Space', 'Space', 'Pump'), key('KeyE', 'E', 'Hop off')],
       update: (dt) => {
         const pump = g.input.held('Space', 'KeyW', 'ArrowUp') || g.input.stick[1] > 0.4, was = this.w;
-        // Leaning only helps along with the motion, as on a real one.
-        this.step(dt, pump && Math.abs(this.q) < 1.02 ? Math.sign(this.w) * 0.62 : 0, 0.07 + Math.max(0, Math.abs(this.q) - 1.0) * 3);
+        // Leaning only helps along with the motion, as on a real one, and gets nobody higher than about 65 degrees.
+        this.step(dt, pump && Math.abs(this.q) < 0.8 ? Math.sign(this.w) * 0.5 : 0, 0.08 + Math.max(0, Math.abs(this.q) - 0.9) * 10);
         legs += ((this.w * dir > 0 ? 1 : -1) * Math.min(1, Math.abs(this.w) / 1.2) - legs) * (1 - Math.exp(-5 * dt));
         if (was * this.w < 0 && (creak = 1 - creak)) audio.tone(520 + Math.random() * 80, 0.014 + 0.02 * Math.min(1, Math.abs(this.q)), 0.22, 'triangle', 0, 0.05, 700);
         if (g.input.hit('KeyE')) {
