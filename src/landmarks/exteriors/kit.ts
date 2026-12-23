@@ -67,12 +67,12 @@ class Boards {
   }
 }
 
-/** The shared material for solid things, but seen from both sides, and shaded the same from both: a jetpack gets behind every
- *  sign and under every eave, and not every shape is closed there. */
+/** The shared material for solid things, but seen from both sides: a jetpack gets behind every sign and under every eave, and
+ *  not every shape is closed there. Some sheets are drawn twice, once for each side, so both have to come out the same. */
 const BOTH = propMaterial(true), patch = BOTH.onBeforeCompile;
 BOTH.shadowSide = THREE.BackSide;
 BOTH.customProgramCacheKey = () => 'prop2x';
-BOTH.onBeforeCompile = (s, r) => { patch.call(BOTH, s, r); s.fragmentShader = s.fragmentShader.replace('vec3 n = normalize(vWN)', 'float facing = gl_FrontFacing ? 1.0 : -1.0; vec3 n = facing * normalize(vWN)').replaceAll('normalize(vON)', 'facing * normalize(vON)'); };
+BOTH.onBeforeCompile = (s, r) => { patch.call(BOTH, s, r); s.fragmentShader = s.fragmentShader.replaceAll('normalize(vON)', '(gl_FrontFacing ? 1.0 : -1.0) * normalize(vON)'); };
 export function shell(S: Shape) { const m = new THREE.Mesh(geometry(S.done()), BOTH); m.castShadow = m.receiveShadow = true; return m; }
 
 /** A builder that shares its buffers with the other places of the group. Finish one place before starting the next. */

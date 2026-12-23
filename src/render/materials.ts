@@ -79,6 +79,9 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
       .replace('#include <common>', `#include <common>\nvarying vec3 vWP;\nvarying vec3 vWN;\n${LIB}${BEAM}\n${p.fHead ?? ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 n = normalize(vWN), V = normalize(cameraPosition - vWP), glow = vec3(0.0);
+        #ifdef DOUBLE_SIDED
+          if (!gl_FrontFacing) n = -n;
+        #endif
         vec2 w = vWP.xz;
         vec4 rm = roomAt(vWP);
         gDry = 1.0 - rm.a;

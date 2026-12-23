@@ -1,0 +1,39 @@
+// Jumping to a place from the map ends in front of it: on open ground, facing the front with nothing in the way, and it counts as found.
+import { boot, suite } from './boot.mjs';
+import { PLACES } from '../../src/game/places';
+import { front, FRONTS } from '../../src/landmarks/exteriors/fronts';
+
+const t = suite('fronts'), s = await boot(), { game, player: P, world: W } = s;
+const ids = Object.keys(FRONTS), by = new Map(PLACES.map((p) => [p.id, p])), H = { gone: [], off: [], blind: [], unseen: [], shut: [], way: [] };
+for (const id of ids.filter((i) => by.has(i)).sort((a, b) => Math.floor(FRONTS[a][0] / 700) - Math.floor(FRONTS[b][0] / 700) || FRONTS[a][1] - FRONTS[b][1])) {
+  const f = FRONTS[id], p = by.get(id);
+  if (!(await s.go(f[0], f[1], { face: [f[2], f[3]] }))) { H.gone.push(id); continue; }
+  s.store.data.places = s.store.data.places.filter((q) => q !== id); // neighbours may have counted it on their way
+  game.explore.reset(); s.run(0.6);
+  const d = Math.hypot(P.x - f[0], P.z - f[1]);
+  if (d > 1.6 || s.garage.riding) H.off.push(`${id} by ${d.toFixed(1)} m`);
+  if (!s.store.data.places.includes(id)) H.unseen.push(id);
+  // The first five metres towards the front have to be clear at eye height.
+  const l = Math.hypot(f[2] - P.x, f[3] - P.z), y = P.y + 1.6;
+  for (let q = 0.6; q < Math.min(5, l - 1.5); q += 0.2) if (W.collision.blocked(P.x + ((f[2] - P.x) * q) / l, P.z + ((f[3] - P.z) * q) / l, y - 0.15, y + 0.15)) { H.blind.push(`${id} after ${q.toFixed(1)} m`); break; }
+  // Some way leads on.
+  const home = [P.x, P.z, P.y];
+  let best = 0;
+  for (let i = 0; i < 8 && best < 6; i++) { [P.x, P.z, P.y] = home; P.vx = P.vy = P.vz = 0; P.yaw = (i * Math.PI) / 4; s.hold('KeyW', 2.2); best = Math.max(best, Math.hypot(P.x - home[0], P.z - home[1])); }
+  if (best < 6) H.shut.push(`${id} gets ${best.toFixed(1)} m`);
+  // A waypoint set on the pin is reached at the front.
+  [P.x, P.z, P.y] = home; game.waypoint = { x: p.x, z: p.z, label: p.n, place: id };
+  const w = front(game.waypoint), e = Math.hypot(w.x - P.x, w.z - P.z);
+  if (e > 14) { P.x += ((w.x - P.x) * (e - 13)) / e; P.z += ((w.z - P.z) * (e - 13)) / e; }
+  s.frame(); if (game.waypoint) H.way.push(id);
+  game.waypoint = null;
+}
+const L = (a) => (a.length ? `: ${a.join('; ')}` : '');
+console.log(`     ${ids.length} fronts`);
+t.ok(ids.every((i) => by.has(i)), `every front belongs to a place${L(ids.filter((i) => !by.has(i)))}`);
+t.ok(!H.gone.length && !H.off.length, `jumps end where they should${L([...H.gone, ...H.off])}`);
+t.ok(!H.unseen.length, `arriving counts as finding the place${L(H.unseen)}`);
+t.ok(!H.blind.length, `nothing stands right before the player${L(H.blind)}`);
+t.ok(!H.shut.length, `every arrival can be walked away from${L(H.shut)}`);
+t.ok(!H.way.length, `waypoints are reached at the front${L(H.way)}`);
+t.done();
