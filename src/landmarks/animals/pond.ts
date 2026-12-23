@@ -112,14 +112,14 @@ export class Ducks extends Band {
     this.shine(s);
     let x = 0, z = 0; for (const m of all) { x += m.bird.x; z += m.bird.z; } this.x = x / all.length; this.z = z / all.length;
     if (this.leaving && all.every((m) => land.unseen(m.bird.x, m.bird.y, m.bird.z, 0.45))) { this.gone = true; return; }
-    const d = Math.hypot(s.x - this.x, s.z - this.z), lim = s.rides ? 3.5 + s.r + s.v * 0.7 : nerve(s, 1.15);
+    const d = Math.hypot(s.x - this.x, s.z - this.z), lim = s.rides ? 3.5 + s.r + s.v : nerve(s, 1.15);
     if (d < 60) this.scout(s);
     if (d < 32 && (this.chat -= dt) < 0) { this.chat = 9 + Math.random() * 26; if (!s.night) (young.length && Math.random() < 0.6 ? s.voices.peep(this.x, this.z) : s.voices.quack(this.x, this.z)); }
     let scared = false;
     for (const m of all) {
       const b = m.bird, q = Math.hypot(s.x - b.x, s.z - b.z), near = q < lim && Math.abs(s.y - b.y) < 4;
       if (m.trip) { m.trip.step(b, dt, 0); if (m.trip.done) { m.trip = null; b.afloat = true; b.act = 'stand'; b.pace = 0.9; m.left = 1 + Math.random(); s.splash(b.x, m.at.y, b.z, 0.35); s.voices.splash(b.x, b.z); } continue; }
-      if (near) { scared = true; if (!m.haste) { dodge(m, s.x, s.z, h); s.voices.quack(b.x, b.z, true); } }
+      if (near) { scared = true; if (!m.haste) { dodge(m, ...trouble(s, b.x, b.z), h); s.voices.quack(b.x, b.z, true); } }
       if (s.night && !near && !m.goal) { b.act = 'sleep'; b.pace -= b.pace * gain(6, dt); } else { if (b.act === 'sleep') b.act = 'stand'; potter(m, s, h); }
       b.ground(dt, q < 9 ? heading(s.x - b.x, s.z - b.z) : null);
       const y = land.ground(b.x, b.z) - b.low + 0.012 * Math.sin(s.now * 1.6 + b.p[27] * 20);
@@ -134,7 +134,7 @@ export class Ducks extends Band {
     const { young, wake: W } = this, { dt, land } = s, a = this.all[0].bird, ex = a.x - W[0], ez = a.z - W[1], e = Math.hypot(ex, ez);
     if (e > 0.05) { W.unshift(a.x, a.z); if (W.length > 220) W.length = 220; }
     young.forEach((b, i) => {
-      const o = Math.min(W.length / 2 - 1, 6 + i * 5) * 2, dx = W[o] - b.x + 0.05 * Math.sin(b.p[27] * 40 + b.x * 5), dz = W[o + 1] - b.z + 0.05 * Math.cos(b.p[27] * 50 + b.z * 5), d = Math.hypot(dx, dz), v = clamp(d * 2.2 - 0.12, 0, 1.3);
+      const o = Math.min(W.length / 2 - 1, 6 + i * 5) * 2, dx = W[o] - b.x + 0.05 * Math.sin(b.p[27] * 40 + b.x * 5), dz = W[o + 1] - b.z + 0.05 * Math.cos(b.p[27] * 50 + b.z * 5), d = Math.hypot(dx, dz), v = clamp(d * 2.2 - 0.12, 0, 1.9);
       b.pace += (v - b.pace) * gain(5, dt);
       if (d > 0.06) b.turn(heading(dx, dz), 5, dt);
       b.put(b.x - Math.sin(b.yaw) * b.pace * dt, b.y, b.z - Math.cos(b.yaw) * b.pace * dt);
@@ -160,6 +160,11 @@ export class Ducks extends Band {
       this.habits.spots = q; this.safe = [];
       return;
     }
+    // Nowhere to go together: a short hop, each for itself.
+    const gone = this.all.filter((m) => !m.trip), up = scatter(s.land, gone, s.x, s.z, 5, 10, 8, (x, z) => s.land.wet(x, z, 0.8));
+    if (!up) return;
+    s.voices.wings(this.x, this.z, up); s.voices.quack(this.x, this.z, true);
+    for (const m of gone) if (m.trip) { m.bird.afloat = false; s.splash(m.bird.x, s.land.ground(m.bird.x, m.bird.z), m.bird.z, 0.3); }
   }
   draw(d: Draw, land: Land) { for (const m of this.all) d.bird(m.bird, 'mallard', m.trip ? land.ground(m.bird.x, m.bird.z) : -99, this.sun); for (const b of this.young) d.bird(b, 'mallard', -99, this.sun); }
 }

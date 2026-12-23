@@ -67,7 +67,7 @@ export function nerve(s: Scene, brave: number) {
 /** Where the trouble comes from, as seen from (x, z). With somebody fast that is the line they are on, so that one leaves it sideways. */
 export function trouble(s: Scene, x: number, z: number): [number, number] {
   const ux = s.vx / (s.v || 1), uz = s.vz / (s.v || 1), f = (x - s.x) * ux + (z - s.z) * uz;
-  if (s.v < 4 || f < 0) return [s.x, s.z];
+  if (s.v < (s.rides ? 1.5 : 4) || f < 0) return [s.x, s.z];
   const px = s.x + ux * f, pz = s.z + uz * f, k = Math.hypot(x - px, z - pz) < 0.3 ? 0.4 : 0;
   return [px + uz * k, pz - ux * k];
 }
@@ -90,7 +90,7 @@ export function potter(m: Member, s: Scene, o: Habits) {
   if (m.goal) {
     const dx = m.goal.x - b.x, dz = m.goal.z - b.z, d = Math.hypot(dx, dz);
     if (d < 0.05 * (1 + k.long * 3) + 0.02) { m.at = m.goal; m.goal = null; m.left = 0.4 + Math.random(); b.act = 'stand'; } else {
-      const left = b.turn(heading(dx, dz), b.afloat ? 1.8 + 2 * m.haste : (m.haste ? 11 : 6) * Math.min(1, Math.sqrt(0.08 / k.hip)), dt), v = Math.min(k.walk * (m.haste ? 2.6 : 1) * b.size, d * 4 + 0.05) * (left > 0.9 ? 0.15 : 1);
+      const left = b.turn(heading(dx, dz), b.afloat ? 1.8 + 2 * m.haste : (m.haste ? 11 : 6) * Math.min(1, Math.sqrt(0.08 / k.hip)), dt), v = Math.min(k.walk * (m.haste ? (b.afloat ? 4.5 : 2.6) : 1) * b.size, d * 4 + 0.05) * (left > 0.9 ? 0.15 : 1);
       // Wait for whoever is right in front.
       let stop = false;
       if (!m.haste) for (const o2 of o.all) { if (o2 === m) continue; const ex = o2.bird.x - b.x, ez = o2.bird.z - b.z, q = Math.hypot(ex, ez); if (q < o.gap && ex * dx + ez * dz > 0.6 * q * d) { stop = true; break; } }
@@ -119,7 +119,7 @@ export function potter(m: Member, s: Scene, o: Habits) {
 }
 /** Run to a place away from (x, z), without taking off. */
 export function dodge(m: Member, x: number, z: number, { spots, all, gap, path }: Habits) {
-  const { bird: b } = m;
+  const { bird: b } = m, run = (t: Spot) => { if (!path(b.x, b.z, t.x, t.z)) return false; m.goal = t; m.left = 1; m.haste = 1.6; return true; };
   let best: Spot | null = null, bs = 0;
   for (const t of spots) {
     const far = Math.hypot(t.x - x, t.z - z), d = Math.hypot(t.x - b.x, t.z - b.z);
@@ -127,7 +127,10 @@ export function dodge(m: Member, x: number, z: number, { spots, all, gap, path }
     const score = far - d * 0.4;
     if (score > bs && !all.some((q) => q !== m && Math.hypot((q.goal ?? q.bird).x - t.x, (q.goal ?? q.bird).z - t.z) < gap)) { bs = score; best = t; }
   }
-  if (best && path(b.x, b.z, best.x, best.z)) { m.goal = best; m.left = 1; m.haste = 1.6; return true; }
+  if (best && run(best)) return true;
+  // None of the usual places will do: anywhere a few steps off.
+  const a = Math.atan2(b.z - z, b.x - x);
+  for (let i = 0; i < 7; i++) { const q = a + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.4, d = 2.6 - i * 0.15; if (run({ x: b.x + Math.cos(q) * d, y: m.at.y, z: b.z + Math.sin(q) * d })) return true; }
   return false;
 }
 /** Keep feet on the ground. */

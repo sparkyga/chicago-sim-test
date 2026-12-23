@@ -160,6 +160,9 @@ export function coyote(l: Land, x: number, z: number, d: Dice): Coyote | null {
   for (let i = 0; i < 30; i++) {
     const a = l.g.stage.camera.rotation.y + (d() < 0.5 ? 1 : -1) * (i < 20 ? 1 + d() : d() * 3.1), r = 38 + d() * 24, px = x - Math.sin(a) * r, pz = z - Math.cos(a) * r;
     if (!roams(px, pz) || !l.free(px, pz, 0.6, new Set([...SOFT, C.PATH, C.WOODS, C.DIRT, C.TRAIL])) || !l.unseen(px, l.ground(px, pz) + 0.5, pz, 0.55)) continue;
+    // Nowhere it could not get away from.
+    let ways = 0; for (let e = 0; e < 8; e++) if (l.clear(px, pz, px + Math.cos(e * 0.785) * 11, pz + Math.sin(e * 0.785) * 11, 0.3)) ways++;
+    if (ways < 4) continue;
     return new Coyote({ x: px, y: l.ground(px, pz), z: pz }, { x, z }, d);
   }
   return null;
