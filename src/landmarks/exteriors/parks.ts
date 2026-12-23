@@ -61,7 +61,7 @@ export function dorothy(k: Kit) {
   // The basket, and Toto at her feet.
   D.cyl(0.14, 0.32, 0.6, 0.78, 0.1, 0.16, 12, 0x9a6f3c, M.BOARDS); D.tube([[0.14, 0.76, 0.18], [0.14, 0.96, 0.3], [0.14, 0.76, 0.46]], [0.014, 0.014, 0.014], 5, 0x9a6f3c);
   const [x, , z] = p.local(TOTO[0], 0, TOTO[1]);
-  p.frame(x, 0.16, z, -0.5); dog(D, 0.62, 0x2e2a27, G, { shaggy: true, sit: true }); D.ball(0.318, 0.418, 0, 0.022, 0.02, 0.022, 8, 0xe2b84f, G); p.frame(); // the nose is worn bright
+  p.frame(x, 0.16, z, -0.5); dog(D, 0.62, 0x2e2a27, G, { shaggy: true, sit: true }); p.post(x, z, 0.22, 0, 0.75); D.ball(0.318, 0.418, 0, 0.022, 0.02, 0.022, 8, 0xe2b84f, G); p.frame(); // the nose is worn bright
 }
 
 /** Charles Wicker, sweeping the walk, as his granddaughter remembered him. */
@@ -92,7 +92,7 @@ const jet = (p: Place, x0: number, y0: number, x1: number, y1: number, rise: num
 export function gurgoyle(k: Kit) {
   const p = k.at(-2217.6, 1366.2), D = p.draw, iron = 0x3f5a4c;
   basin(p, 5.4, 0.55, 0xb4ab9b);
-  p.post(0, 0, 0.9, 0, 4);
+  p.post(0, 0, 1.5, 0, 4);
   D.cyl(0, 0, 0, 0.7, 0.95, 0.7, 14, iron, G); D.cyl(0, 0, 0.7, 1.5, 0.32, 0.26, 12, iron, G); D.cyl(0, 0, 1.45, 1.72, 0.35, 1.45, 20, iron, G, false); D.cyl(0, 0, 1.72, 1.8, 1.5, 1.46, 20, iron, G); D.cyl(0, 0, 1.8, 2.6, 0.24, 0.18, 10, iron, G); D.cyl(0, 0, 2.55, 2.74, 0.2, 0.78, 16, iron, G, false); D.cyl(0, 0, 2.74, 2.8, 0.82, 0.78, 16, iron, G);
   D.cyl(0, 0, 2.8, 3.2, 0.12, 0.08, 8, iron, G); D.ball(0, 3.3, 0, 0.14, 0.18, 0.14, 9, iron, G);
   for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; D.ball(Math.cos(a) * 1.46, 1.66, Math.sin(a) * 1.46, 0.16, 0.18, 0.16, 7, iron, G); if (warm()) { jet(p, 1.55, 1.66, 2.3, 0.35, 0.05, a); jet(p, 0.8, 2.74, 1.3, 1.78, 0.05, a + 0.39, 0.02); } }

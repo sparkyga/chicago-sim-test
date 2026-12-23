@@ -76,10 +76,17 @@ export function saltShed(k: Kit) {
   roofed(p, [-L, 0], [L, 0], H, e, R, blue, M.CORRUGATED, { wall: 0xb9ae98, wallCode: M.CORRUGATED, over: 0.35 });
   const lean = Math.atan2(H, R - e);
   for (const s of [1, -1]) p.board(56, 7.6, (c, W, h) => { box(c, 0, 0, W, h, css); write(c, 'THE SALT SHED', W / 2, h / 2, W * 0.98, h * 0.94, '#f7f4ea', { lit: true, weight: 900 }); }, 0, (e + R) / 2 + 0.07, s * (H / 2 + 0.04), { a: -s * Q, lean, px: 17 });
+  // Brick and steel doors at street level, where the map has shops.
+  for (const [w, doors] of [[[-733.3, 1440.5, -800.3, 1442.1], [-26, -13, 0, 13, 26]], [[-800.3, 1442.1, -800.2, 1458.1], [0]]] as [number[], number[]][]) {
+    const q = k.wall(w[0], w[1], w[2], w[3]), l = Math.hypot(w[2] - w[0], w[3] - w[1]), S = q.draw;
+    q.block([[0, -l / 2], [0.2, -l / 2], [0.2, l / 2], [0, l / 2]], -0.4, 4);
+    S.box(0.06, 2.1, 0, 0.12, 5.1, l, 0x9b6f5c, B, 'kb'); S.box(0.09, 0.2, 0, 0.18, 1, l, 0xb0a48e, CUT, 'kb');
+    for (const z of doors) { S.box(0.12, 1.9, z, 0.12, 4, 5, 0xb0a48e, CUT, 'kb'); S.box(0.2, 1.75, z, 0.06, 3.6, 4.4, 0x3f5a74, M.CORRUGATED, 'kb'); }
+  }
   // Sign over the gate on Elston Avenue.
   fascia(k.wall(-800.3, 1442.1, -800.2, 1458.1), 'THE SALT SHED', 0, 6.1, 14, 1.9, '#f7f4ea', '#35506e', { lit: true, out: 0.35 }); awning(k.wall(-800.3, 1442.1, -800.2, 1458.1), 0, 8, 3.3, 1.8, 0x35506e);
   // The stack, 32 m of brick.
-  const c = k.at(-797.4, 1476.5), S = c.draw, b = 0x8f4a37; S.cyl(0, 0, -0.4, 2.2, 1.9, 1.85, 20, 0xb0a48e, CUT); S.cyl(0, 0, 2.2, 30.4, 1.65, 1.12, 20, b, B, false); band(S, 0, 0, 30.4, 31, 1.35, 1.4, 20, b, B); band(S, 0, 0, 31, 31.7, 1.55, 1.5, 20, 0xb0a48e, CUT); S.cyl(0, 0, 31.72, 31.74, 0.9, 0.9, 16, 0x1c1a19); for (const h of [8, 14, 20, 26]) S.cyl(0, 0, h, h + 0.12, 1.68 - (h - 2.2) * 0.0188, 1.68 - (h - 2.2) * 0.0188, 20, 0x3a3f41, G, false); c.post(0, 0, 1.85, -0.5, 6); c.post(0, 0, 1.4, 6, 31.7);
+  const c = k.at(-797.4, 1476.5), S = c.draw, b = 0x9b5d4a; S.cyl(0, 0, -0.4, 2.2, 1.9, 1.85, 20, 0xb0a48e, CUT); S.cyl(0, 0, 2.2, 30.4, 1.65, 1.12, 20, b, B, false); band(S, 0, 0, 30.4, 31, 1.35, 1.4, 20, b, B); band(S, 0, 0, 31, 31.7, 1.55, 1.5, 20, 0xb0a48e, CUT); S.cyl(0, 0, 31.72, 31.74, 0.9, 0.9, 16, 0x1c1a19); for (const h of [8, 14, 20, 26]) S.cyl(0, 0, h, h + 0.12, 1.68 - (h - 2.2) * 0.0188, 1.68 - (h - 2.2) * 0.0188, 20, 0x3a3f41, G, false); c.post(0, 0, 1.85, -0.5, 6); c.post(0, 0, 1.4, 6, 31.7);
 }
 
 /** An old frame house among truck yards, with a sign from a beer company's better days. */
@@ -114,7 +121,7 @@ export function cortland(k: Kit) {
     }
     for (let i = 0; i <= n; i++) D.beam(v(i, dn(X(i))), v(i, up(X(i))), 0.28, c, G);
     D.beam(v(0, 0.12), v(n, 0.12), 0.34, c, G);
-    p.fence(X(0), z, X(n), z, -1, 3);
+    p.fence(X(0), z, X(n), z, -1, 3); p.post(X(n), z, 0.35, -5, 5); p.post(X(n - 1), z, 0.3, -5, 0);
     for (const y of [up(X(0)), dn(X(0)), up(X(n)), dn(X(n))]) D.box(y === up(X(0)) || y === dn(X(0)) ? X(0) : X(n), y, z, 0.5, 0.5, 0.5, c, G); // plates over the open ends
     D.box(X(n), up(X(n)) + 0.3, z, 0.6, 0.5, 0.6, 0xffe2a6, M.LAMP); D.box(X(n), up(X(n)) + 0.62, z, 0.8, 0.14, 0.8, c);
   }

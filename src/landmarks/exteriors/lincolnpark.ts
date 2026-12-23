@@ -1,18 +1,19 @@
 import * as THREE from 'three';
-import { chicagoHour, worldTime } from '../../core/clock';
 import { M, PROP } from '../../game/art';
 import { geometry } from '../../render/models';
 import { Shape } from '../../world/build/shape';
+import { clocks, dial } from './clock';
 import { person } from './figures';
-import { awning, blade, box, front, glow, label, lamplight, marquee, plinth, railing, SERIF, windows, write, type Draw, type Kit, type Place } from './kit';
+import { awning, blade, box, front, label, lamplight, marquee, plinth, railing, SERIF, windows, write, type Draw, type Kit, type Place } from './kit';
 import { fascia, ground } from './lakeview';
-import { inset, pitched, roofed, skirt, square, type XZ } from './roofs';
+import { flat, inset, pitched, roofed, skirt, square, walls, type XZ } from './roofs';
 import { cut, LIME, warm } from './statues';
+import { light, sash } from './windows';
 
 const G = M.GLOSS;
 
 export function biograph(k: Kit) {
-  const p = k.wall(-12.6, -729.1, 20.9, -697), D = p.draw, brick = 0x8e4a38, cream = 0xe6dcc6, css = '#8e4a38', white = '#e6dcc6';
+  const p = k.wall(-12.6, -729.1, 20.9, -697), D = p.draw, brick = 0x9b5b48, cream = 0xe6dcc6, css = '#9b5b48', white = '#e6dcc6';
   // The theatre is one of several fronts in the block: red brick, cream trim, a gable over the middle.
   p.box(0.17, 6.3, 0, 0.36, 13, 16.4, brick, M.BRICK, 'bk');
   p.board(15.2, 4.6, windows(5, { wall: css, trim: white, arch: true, lit: 0.6, bars: 2, w: 0.6 }), 0.365, 8.9, 0, { px: 64 });
@@ -125,7 +126,7 @@ export function brewster(k: Kit) {
 /** Low brick wall with the name of the campus. */
 export function depaul(k: Kit) {
   const p = k.at(-83.5, -500, Math.PI), D = p.draw;
-  p.box(0, 0.6, 0, 0.5, 1.5, 6, 0x8e4a38, M.BRICK, 'b'); D.box(0, 1.4, 0, 0.66, 0.14, 6.2, 0xd8d0bd, M.CONCRETE);
+  p.box(0, 0.6, 0, 0.5, 1.5, 6, 0x9b5b48, M.BRICK, 'b'); D.box(0, 1.4, 0, 0.66, 0.14, 6.2, 0xd8d0bd, M.CONCRETE);
   for (const a of [0, Math.PI]) p.board(5.2, 0.86, label('DEPAUL UNIVERSITY', '#ffffff', '#1f4f9c', { border: '#d8d0bd' }), a ? -0.265 : 0.265, 0.78, 0, { a, key: 'dep', px: 96 });
 }
 
@@ -133,7 +134,7 @@ export function depaul(k: Kit) {
 export function massacre(k: Kit) {
   const p = k.at(1009.6, -107.2, Math.atan2(0.41, 0.91)), D = p.draw;
   railing(p, [[0, 19.5], [0, -17.5]], 1.4);
-  for (const z of [20, -18]) { p.box(0, 0.75, z, 0.7, 2, 0.7, 0x8e4a38, M.BRICK, 'b'); D.box(0, 1.8, z, 0.86, 0.14, 0.86, 0xcfc4ab, M.CONCRETE); }
+  for (const z of [20, -18]) { p.box(0, 0.75, z, 0.7, 2, 0.7, 0x9b5b48, M.BRICK, 'b'); D.box(0, 1.8, z, 0.86, 0.14, 0.86, 0xcfc4ab, M.CONCRETE); }
 }
 
 /** Panels of red terra cotta set into the brick: leaves, rosettes and faces in squares. */
@@ -152,7 +153,7 @@ const tiles = (nx: number, ny: number, ink = '#7f3322', clay = '#b9583a'): Draw 
 const gable = (nx: number): Draw => (c, W, H) => { c.clearRect(0, 0, W, H); c.save(); c.beginPath(); c.moveTo(0, H); c.lineTo(W, H); c.lineTo(W / 2, 0); c.closePath(); c.clip(); tiles(nx, Math.max(2, Math.round((nx * H) / W)))(c, W, H); c.restore(); };
 /** Two of the houses the terra cotta works built for its own people, to show what it could do. They replace the mapped ones, which are clad in white boards. */
 export function terracotta(k: Kit) {
-  const brick = 0x96493a, clay = 0xb9583a, tile = 0x8a4636, B = M.BRICK;
+  const brick = 0x9e5744, clay = 0xb9583a, tile = 0x8a4636, B = M.BRICK;
   const house = (x: number, z: number, y: number, boxes: [number, number, number, number][], roofs: [XZ, XZ, number, number, number][], fronts: [number, number, number, number, number, number][]) => {
     // Frame with +x to the south, towards Oakdale, so +z is west.
     const p = k.at(x, z, -Math.PI / 2, y), D = p.draw;
@@ -192,7 +193,7 @@ export function notebaert(k: Kit) {
   const p = k.wall(1211.3, -694.2, 1258.8, -700.6), D = p.draw;
   D.box(0.15, 4.9, 4, 0.3, 4.4, 24.4, 0x2c4a3e, 0, 'k');
   p.board(24, 4, (c, W, H) => { box(c, 0, 0, W, H, '#2c4a3e'); write(c, 'PEGGY NOTEBAERT', W / 2, H * 0.31, W * 0.8, H * 0.3, '#f6f2e2', { lit: true }); write(c, 'NATURE MUSEUM', W / 2, H * 0.7, W * 0.9, H * 0.42, '#f6f2e2', { lit: true }); }, 0.315, 4.9, 4, { px: 40 });
-  for (const [z, y, s, a, b, t] of [[-13.5, 5.6, 3, '#e8862c', '#fff3d8', 0], [-18.6, 3.4, 2.2, '#3f7fc4', '#d8ecff', 1], [19.6, 5.2, 2.5, '#e6c13a', '#fff8d8', 2]] as [number, number, number, string, string, number][]) p.board(s, s * 0.85, butterfly(a, b), 0.1, y, z, { cut: true, px: 90, key: `fly${t}` });
+  for (const [z, y, s, a, b, t] of [[-13.5, 5.6, 3, '#e8862c', '#fff3d8', 0], [-18.6, 3.4, 2.2, '#3f7fc4', '#d8ecff', 1], [17.9, 5.4, 2.1, '#e6c13a', '#fff8d8', 2]] as [number, number, number, string, string, number][]) p.board(s, s * 0.85, butterfly(a, b), 0.1, y, z, { cut: true, px: 90, key: `fly${t}` });
 }
 
 /** Theater on the Lake: broad hipped roofs over the old sanitarium for city babies. */
@@ -222,17 +223,29 @@ function swan() {
   S.box(-0.35, 0.52, 0, 0.5, 0.1, 1.0, 0x9a7a52, M.BOARDS); S.box(-0.62, 0.78, 0, 0.08, 0.5, 1.0, 0x9a7a52, M.BOARDS);
   return S;
 }
+/** The refectory by the pond: a great hall under a green tile roof, with a lower wing and a pavilion on either side. */
 export function brauer(k: Kit) {
-  const y = k.ground(1318, 95), D0 = Math.atan2(-0.244, 0.97), p = k.at(1331.6, 97.4, D0, y), D = p.draw, tile = 0x55745f, e = 15.85 - y;
-  // The green tile roof of the great hall: a hipped slope with a lantern along the ridge.
+  const y = k.ground(1318, 95), p = k.at(1331.6, 97.4, Math.atan2(-0.244, 0.97), y), D = p.draw, tile = 0x55745f, brick = 0x9b6a55, st = 0xcfc4ab, B = M.BRICK, low = 7.8, high = 10.8, e = high + 0.05;
+  const own = (R: XZ[]) => R.map(([x, z]): XZ => { const [u, , v] = p.local(x, 0, z); return [u, v]; });
+  const all = own([[1314.7, 104.2], [1323.7, 106.5], [1322.9, 110.7], [1328.8, 112.3], [1329.1, 118.5], [1330.8, 123.4], [1328.2, 125.1], [1333.9, 134.5], [1346, 127.3], [1340.5, 118.4], [1337.5, 119.5], [1336.7, 114.6], [1343.8, 110.4], [1348.1, 92.4], [1344.2, 84.6], [1347, 80.4], [1349.1, 83.5], [1358.1, 78.7], [1351.4, 65.9], [1341.9, 71], [1343.2, 74.4], [1339.2, 77.2], [1336.1, 82.7], [1330.4, 81.5], [1329.1, 85.7], [1319.9, 83.5]]);
+  const hall = own([[1314.7, 104.2], [1323.7, 106.5], [1322.9, 110.7], [1328.8, 112.3], [1336.7, 114.6], [1343.8, 110.4], [1348.1, 92.4], [1344.2, 84.6], [1336.1, 82.7], [1330.4, 81.5], [1329.1, 85.7], [1319.9, 83.5]]);
+  walls(D, all, -1.2, low, brick, B); flat(D, all, low, 0x77766f); walls(D, hall, low - 0.1, high, brick, B); p.block(all, -1, low); p.block(hall, low - 0.2, high); p.block(inset(all, -0.15), -1, 1.6);
+  const along = (R: XZ[], f: (l: number) => void) => { R.forEach((a, i) => { const b = R[(i + 1) % R.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); p.frame((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, Math.atan2(-(b[0] - a[0]), -(b[1] - a[1]))); f(l); }); p.frame(); };
+  along(all, (l) => {
+    D.box(0.07, 0.1, 0, 0.14, 2, l + 0.1, st, M.STONE, 'kb'); D.box(0.12, low - 0.15, 0, 0.34, 0.4, l + 0.2, st, M.CONCRETE); D.box(0.06, 5.6, 0, 0.12, 0.3, l, tile, M.TILE, 'k');
+    if (l > 3.4) for (let i = 0, n = Math.round(l / 3.3); i < n; i++) light(D, 0, 1.3, -l / 2 + (l * (i + 0.5)) / n, Math.min(2.2, l / n - 0.8), 4, { trim: st, plain: 0x2b343b });
+  });
+  along(hall, (l) => { D.box(0.1, high - 0.2, 0, 0.3, 0.4, l + 0.2, st, M.CONCRETE); if (l > 3.4) for (let i = 0, n = Math.round(l / 2.2); i < n; i++) sash(D, 0, 8.4, -l / 2 + (l * (i + 0.5)) / n, 1.2, 1.5, st, i % 3 === 0); });
+  // Hipped roofs, a lantern along the ridge of the hall, and two chimneys.
   roofed(p, [0, -15.1], [0, 15.1], 14.9, e, e + 5, tile, M.TILE, { hipA: 10.5, hipB: 10.5, over: 1 });
-  D.box(0, e + 5, 0, 3, 0.9, 7.6, 0x8f5b41, M.BRICK, 'b'); pitched(D, [0, -4], [0, 4], 1.7, e + 5.45, e + 6.4, tile, M.TILE, { hipA: 1.3, hipB: 1.3, over: 0.35 });
-  for (const s of [1, -1]) { D.box(-6.8, e + 3.1, s * 8.4, 1.1, 5.6, 1.6, 0x8f5b41, M.BRICK, 'b'); D.box(-6.8, e + 5.95, s * 8.4, 1.4, 0.18, 1.9, 0xcfc4ab, M.CONCRETE); }
-  fascia(k.wall(1319.9, 83.5, 1314.7, 104.2), 'CAFE BRAUER', 0, 5.2, 7.6, 0.72, '#f1e6c4', '#3d5a48', { font: SERIF, weight: 700, lit: true, out: 0.15 });
+  D.box(0, e + 5, 0, 3, 0.9, 7.6, 0x98654c, B, 'b'); pitched(D, [0, -4], [0, 4], 1.7, e + 5.45, e + 6.4, tile, M.TILE, { hipA: 1.3, hipB: 1.3, over: 0.35 });
+  for (const [a, b, h] of [[[1331.05, 129.8], [1343.25, 122.85], 5.6], [[1353.6, 81.1], [1346.65, 68.45], 5.3]] as [XZ, XZ, number][]) { const [A, C] = own([a, b]); roofed(p, A, C, h, low, low + 3, tile, M.TILE, { hipA: 4.4, hipB: 4.4, over: 0.8 }); }
+  for (const s of [1, -1]) { D.box(-6.8, e + 3.1, s * 8.4, 1.1, 5.6, 1.6, 0x98654c, B, 'b'); D.box(-6.8, e + 5.95, s * 8.4, 1.4, 0.18, 1.9, st, M.CONCRETE); }
+  fascia(k.wall(1319.9, 83.5, 1314.7, 104.2), 'CAFE BRAUER', 0, 6.6, 8, 0.8, '#f1e6c4', '#3d5a48', { font: SERIF, weight: 700, lit: true, out: 0.15 });
   if (!warm()) return;
   // Swan boats tied up at the terrace, May to October.
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), W = k.g.world, put: THREE.Matrix4[] = [];
-  for (let i = 0; i < 40 && put.length < 7; i++) { const t = 72 + i * 1.9; for (let x = 1352; x < 1378; x += 0.5) if (W.classAt(x, t) === W.classAt(1400, 160) && W.classAt(x + 1.2, t) === W.classAt(1400, 160)) { const X = x + 2.1, a = 0.25 + ((i * 37) % 7) * 0.05; put.push(m.compose(new THREE.Vector3(X - k.x, W.surface(X, t).y - k.y, t - k.z), q.setFromAxisAngle(up, a), new THREE.Vector3(1, 1, 1)).clone()); k.solids.posts.push({ x: X, z: t, r: 1.1, y0: 0, y1: W.surface(X, t).y + 1 }); break; } }
+  for (let i = 0; i < 40 && put.length < 7; i++) { const t = 72 + i * 1.9; for (let x = 1352; x < 1378; x += 0.5) if (W.classAt(x, t) === W.classAt(1400, 160) && W.classAt(x + 1.2, t) === W.classAt(1400, 160)) { const X = x + 2.1, a = 0.25 + ((i * 37) % 7) * 0.05; put.push(m.compose(new THREE.Vector3(X - k.x, W.surface(X, t).y - k.y, t - k.z), q.setFromAxisAngle(up, a), new THREE.Vector3(1, 1, 1)).clone()); k.solids.posts.push({ x: X, z: t, r: 0.85, y0: 0, y1: W.surface(X, t).y + 1 }); break; } }
   if (!put.length) return;
   const o = new THREE.InstancedMesh(geometry(swan().done()), PROP, put.length);
   put.forEach((e2, i) => o.setMatrixAt(i, e2)); o.castShadow = o.receiveShadow = true; o.computeBoundingSphere(); k.extra.push(o);
@@ -245,42 +258,16 @@ export function lilyGate(k: Kit) {
     for (let i = 0; i < 9; i++) { const o = ((i * 5) % 4) * 0.05; D.box(0.02 * (i % 3) - 0.02, 0.12 + i * 0.27, s * (2.05 + o / 2), 1.5 - o, 0.25, 1.25 - o, i % 3 === 1 ? 0xa89b83 : i % 3 ? 0xc3b8a1 : st, M.ROCK, i === 8 ? '' : 'b'); }
     p.block([[-0.75, s * 2.05 - 0.62], [0.75, s * 2.05 - 0.62], [0.75, s * 2.05 + 0.62], [-0.75, s * 2.05 + 0.62]], -0.3, 2.5);
     for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) { const z = s * (2.95 + j * 1.35), h = p.under(0, z); D.box(((i + j) % 2) * 0.05, h + 0.05 + i * 0.27, z + s * (i % 2) * 0.2, 0.62, 0.26, 1.42, (i * 3 + j) % 3 ? st : 0xa89b83, M.ROCK, i === 3 ? '' : 'b'); }
-    p.block([[-0.32, s * 2.6], [0.32, s * 2.6], [0.32, s * 9.1], [-0.32, s * 9.1]], -0.5, 1);
+    p.block([[-0.32, s * 2.6], [0.36, s * 2.6], [0.36, s * 9.25], [-0.32, s * 9.25]], -0.5, 1);
     for (const x of [-0.55, 0.55]) D.box(x, 2.62, s * 1.95, 0.16, 0.5, 0.16, wood, M.BOARDS);
     // One leaf of the gate, standing open.
-    p.frame(-0.1, 0, s * 1.38, s * 1.35); for (let i = 0; i < 7; i++) D.box(0, 0.25 + i * 0.27, s * -0.62, 0.05, 0.12, 1.2, wood, M.BOARDS); for (const z of [0.06, 1.18]) D.box(0, 1.05, s * -z, 0.08, 1.9, 0.09, dark, M.BOARDS); p.frame();
+    p.frame(-0.1, 0, s * 1.38, s * 1.35); for (let i = 0; i < 7; i++) D.box(0, 0.25 + i * 0.27, s * -0.62, 0.05, 0.12, 1.2, wood, M.BOARDS); for (const z of [0.06, 1.18]) D.box(0, 1.05, s * -z, 0.08, 1.9, 0.09, dark, M.BOARDS); p.bump(-0.05, 0.05, s > 0 ? -1.22 : 0, s > 0 ? 0 : 1.22, 0, 2.1); p.frame();
   }
   for (const x of [-0.55, 0.55]) D.box(x, 2.92, 0, 0.18, 0.2, 6.4, dark, M.BOARDS);
   p.box(0, 3.12, 0, 3.2, 0.12, 7.4, wood, M.BOARDS); D.box(0, 3.24, 0, 3.5, 0.14, 7.8, dark, M.BOARDS); D.box(0, 3.4, 0, 2.2, 0.18, 6.2, wood, M.SHINGLE);
   D.box(0, 2.62, 0, 0.26, 0.4, 0.26, 0xffe2a6, M.LAMP); D.box(0, 2.85, 0, 0.36, 0.06, 0.36, dark);
   p.board(1.0, 0.5, (c, W, H) => { box(c, 0, 0, W, H, '#5a4a2c'); write(c, 'LILY POOL', W / 2, H * 0.42, W * 0.84, H * 0.36, '#e9d9a8', { font: SERIF, weight: 700 }); write(c, 'DESIGNED 1936', W / 2, H * 0.76, W * 0.6, H * 0.18, '#e9d9a8', { font: SERIF }); }, 0.79, 1.6, -2.05, { px: 150 });
 }
-
-/** Clock faces that show the time. `at` lists the middle of each face and the way it looks, in the group's frame. */
-export function clocks(k: Kit, at: { x: number; y: number; z: number; a: number; r: number }[], ink = 0x1f2224) {
-  const hand = (l: number, w: number) => { const S = new Shape(); S.quad([0, -l * 0.18, w], [0, -l * 0.18, -w], [0, l, -w * 0.4], [0, l, w * 0.4], ink, 0, true); return geometry(S.done()); }, H = new THREE.InstancedMesh(hand(0.55, 0.06), PROP, at.length), N = new THREE.InstancedMesh(hand(0.84, 0.04), PROP, at.length), m = new THREE.Matrix4(), t = new THREE.Matrix4(), v = new THREE.Vector3();
-  let shown = -1;
-  const set = () => {
-    const h = chicagoHour(worldTime(new Date(), k.g.settings)), min = Math.floor(h * 60);
-    if (min === shown) return;
-    shown = min;
-    for (const [mesh, turn, out] of [[H, (h / 12) * Math.PI * 2, 0.05], [N, h * Math.PI * 2, 0.08]] as [THREE.InstancedMesh, number, number][]) {
-      at.forEach((c, i) => { m.makeRotationY(c.a).setPosition(c.x + Math.cos(c.a) * out - k.x, c.y - k.y, c.z - Math.sin(c.a) * out - k.z); t.makeRotationX(-turn); m.multiply(t).scale(v.set(1, c.r, c.r)); mesh.setMatrixAt(i, m); });
-      mesh.instanceMatrix.needsUpdate = true; mesh.computeBoundingSphere();
-    }
-  };
-  set(); let s = 0;
-  k.each.push((dt) => { if ((s += dt) > 1) { s = 0; set(); } });
-  k.extra.push(H, N);
-}
-/** Face of a clock without its hands. Lit from behind at night. */
-export const dial = (roman = true, paper = '#f3ecd8', ink = '#26241f'): Draw => (c, W, H) => {
-  c.clearRect(0, 0, W, H); c.translate(W / 2, H / 2); const r = W / 2;
-  c.fillStyle = ink; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill();
-  c.save(); c.beginPath(); c.arc(0, 0, r * 0.92, 0, 7); c.clip(); glow(c, -r, -r, W, H, paper); c.restore();
-  c.fillStyle = ink;
-  for (let i = 0; i < 60; i++) { c.save(); c.rotate((i / 60) * Math.PI * 2); if (i % 5) c.fillRect(-r * 0.008, -r * 0.88, r * 0.016, r * 0.05); else if (!roman) c.fillRect(-r * 0.035, -r * 0.88, r * 0.07, r * 0.22); else write(c, ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'][i / 5], 0, -r * 0.71, r * 0.34, r * 0.24, ink, { font: SERIF, weight: 700 }); c.restore(); }
-};
 
 /** The Wolford tower at the golf course: clock faces, belfry arches, battlements. */
 export function clockTower(k: Kit) {
@@ -289,7 +276,7 @@ export function clockTower(k: Kit) {
   for (const [e, h, o] of [[top - 7.6, 0.3, 0.12], [top - 3.9, 0.22, 0.1], [top - 0.5, 0.5, 0.22]]) D.box(cx, e, cz, w + o * 2, h, d + o * 2, st, M.CONCRETE);
   for (const sx of [1, -1]) for (const sz of [1, -1]) {
     const x = cx + (sx * w) / 2, z = cz + (sz * d) / 2;
-    D.box(x - sx * 0.25, top - 7.2, z - sz * 0.25, 0.86, 13.4, 0.86, 0x8c4d3c, M.BRICK, 'tb'); D.box(x - sx * 0.25, top + 0.5, z - sz * 0.25, 1, 1.9, 1, st, M.CONCRETE, 'b');
+    D.box(x - sx * 0.25, top - 7.2, z - sz * 0.25, 0.86, 13.4, 0.86, 0x985c4a, M.BRICK, 'tb'); D.box(x - sx * 0.25, top + 0.5, z - sz * 0.25, 1, 1.9, 1, st, M.CONCRETE, 'b');
     square(D, x - sx * 0.25, z - sz * 0.25, top + 1.45, top + 3.1, 0.5, 0.02, st, M.CONCRETE); D.ball(x - sx * 0.25, top + 3.15, z - sz * 0.25, 0.13, 0.16, 0.13, 7, st);
   }
   for (const s of [1, -1]) { for (let i = 0; i < 3; i++) { D.box(cx + (s * w) / 2 - s * 0.1, top + 0.45, cz - 1.25 + i * 1.25, 0.3, 1, 0.62, st, M.CONCRETE, 'b'); D.box(cx - 1.5 + i * 1.5, top + 0.45, cz + (s * d) / 2 - s * 0.1, 0.72, 1, 0.3, st, M.CONCRETE, 'b'); } D.box(cx + (s * w) / 2 - s * 0.1, top + 0.15, cz, 0.24, 0.5, d, st, M.CONCRETE, 'b'); D.box(cx, top + 0.15, cz + (s * d) / 2 - s * 0.1, w, 0.5, 0.24, st, M.CONCRETE, 'b'); }

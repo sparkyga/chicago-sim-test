@@ -52,12 +52,12 @@ const { open, suite } = require('./lib.cjs');
   // Floors.
   const floors = await p.evaluate(async () => {
     const r = {};
-    await go(1562, 271, 1585, 271); hold(['KeyW', 'ShiftLeft'], 6); r.grant = at();
+    await go(1590, 300, 1588, 283); hold(['KeyW'], 4.6); r.up = at(); face(1610, 279); hold(['KeyW', 'ShiftLeft'], 3); r.grant = at();
     await go(2074.6, 966, 2074.6, 960); r.pavilion = at()[1] - sim.world.surface(2074.6, 966).y;
     await go(856.5, -3221.6, 845, -3222); hold(['KeyW'], 3.4); r.birds = [at()[1] - sim.world.surface(sim.player.x, sim.player.z).y, at()[0]];
     return r;
   });
-  t.ok(floors.grant[1] > 8.5 && floors.grant[0] < 1594, `Grant's terrace carries, its parapet holds (y ${floors.grant[1].toFixed(1)}, x ${floors.grant[0].toFixed(1)})`);
+  t.ok(floors.up[1] > 8.5 && floors.grant[1] > 8.5 && floors.grant[0] < 1597.5, `up from the lawn to Grant's terrace, and its parapet holds (y ${floors.up[1].toFixed(1)}, then ${floors.grant[1].toFixed(1)} at x ${floors.grant[0].toFixed(1)})`);
   t.ok(floors.pavilion > 0.05 && floors.pavilion < 1.2, `the Chess Pavilion has a floor (${floors.pavilion.toFixed(2)} m up)`);
 
   // Run at the front of each replaced building for a few seconds. `dot` is how far it got towards the wall.

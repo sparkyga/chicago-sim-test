@@ -71,6 +71,7 @@ export class Place extends Builder {
   readonly kit!: Kit;
   private boards!: Boards;
   private home!: V;
+  private turned = [0, 0, 0, 0];
   static in(kit: Kit, boards: Boards, x: number, y: number, z: number, a: number) {
     const p = new Place(x, y, z, a);
     Object.assign(p, { kit, draw: kit.S, thin: kit.T, solids: kit.solids, floors: kit.floors, boards, home: [kit.x, kit.y, kit.z] });
@@ -80,9 +81,15 @@ export class Place extends Builder {
   under(x: number, z: number) { const [X, , Z] = this.world(x, 0, z); return this.kit.ground(X, Z) - this.y; }
   /** Turn the drawing frame to a point of this place, for statues and other things with a front. No arguments: back to the origin. */
   frame(x = 0, y = 0, z = 0, a = 0) {
+    this.turned = [x, y, z, a];
     const [X, Y, Z] = this.world(x, y, z);
     this.draw.at(X - this.home[0], Y - this.home[1], Z - this.home[2], this.a + a); this.thin.at(X - this.home[0], Y - this.home[1], Z - this.home[2], this.a + a);
     return this;
+  }
+  /** Solid box in the drawing frame, for things drawn with `frame`: from x0 to x1, z0 to z1 and y0 to y1. */
+  bump(x0: number, x1: number, z0: number, z1: number, y0: number, y1: number) {
+    const [x, y, z, a] = this.turned, c = Math.cos(a), s = Math.sin(a), q = (u: number, v: number): [number, number] => [x + c * u + s * v, z - s * u + c * v];
+    return this.block([q(x0, z0), q(x1, z0), q(x1, z1), q(x0, z1)], y + y0, y + y1);
   }
   /** Something to land on: the volume under a pitched roof with its ridge from a to b, `half` metres from ridge to eaves. `hip`
    *  is the length of the slope at the ends, 0 for gables. */

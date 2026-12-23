@@ -42,7 +42,7 @@ export function grant(k: Kit) {
   const y = 4, top = 8.86 - y, p = k.at(1593.3, 271.4, 0.308, y), D = p.draw, wall = 0xb6ad9f, n = ring.length;
   slab(p, ring, top, 0xc2b9a8, M.CONCRETE);
   ring.forEach((a, i) => {
-    const b = ring[(i + 1) % n], [ax, , az] = p.local(a[0], 0, a[1]), [bx, , bz] = p.local(b[0], 0, b[1]), front = i >= 8 || i === 5 || i === 4, h = front ? top + 0.95 : top;
+    const b = ring[(i + 1) % n], [ax, , az] = p.local(a[0], 0, a[1]), [bx, , bz] = p.local(b[0], 0, b[1]), front = [4, 5, 9, 10, 11, 13, 14, 15, 17, 18, 19].includes(i), h = front ? top + 0.95 : top; // open where the lawns and the mapped stairs come up to it
     if (i === 14) return; // the great arch stands here
     D.quad([ax, -1.6, az], [bx, -1.6, bz], [bx, h, bz], [ax, h, az], wall, M.ROCK);
     if (!front) { p.fence(ax, az, bx, bz, -1.6, top - 0.5); return; }
@@ -63,7 +63,7 @@ export function grant(k: Kit) {
   p.block([[-d + 0.5, -w / 2], [0.5, -w / 2], [0.5, w / 2], [-d + 0.5, w / 2]], -1.6, H);
   D.box(-d / 2 + 0.5, H + 0.22, 0, d + 0.7, 0.5, w + 0.7, 0xb8ae9c, M.CONCRETE); D.box(-d / 2 + 0.5, H + 0.75, 0, d - 1.6, 0.6, w - 1.4, 0xa89d8c, M.STONE, 'b');
   p.block([[-d + 1.3, -w / 2 + 0.7], [-0.3, -w / 2 + 0.7], [-0.3, w / 2 - 0.7], [-d + 1.3, w / 2 - 0.7]], H, H + 1.05);
-  for (const s of [1, -1]) { D.box(0.75, 3.8, s * (w / 2 - 0.55), 0.8, 10.6, 1.1, 0xa59b8c, M.ROCK, 'b'); D.box(0.75, 9.25, s * (w / 2 - 0.55), 1, 0.35, 1.3, 0xb8ae9c, M.CONCRETE); }
+  for (const s of [1, -1]) { p.block([[0.3, s * (w / 2 - 0.55) - 0.55], [1.15, s * (w / 2 - 0.55) - 0.55], [1.15, s * (w / 2 - 0.55) + 0.55], [0.3, s * (w / 2 - 0.55) + 0.55]], -1.6, 9); D.box(0.75, 3.8, s * (w / 2 - 0.55), 0.8, 10.6, 1.1, 0xa59b8c, M.ROCK, 'b'); D.box(0.75, 9.25, s * (w / 2 - 0.55), 1, 0.35, 1.3, 0xb8ae9c, M.CONCRETE); }
   cut(p, 'GRANT', 3.4, 0.85, 0.54, 8.9, 0, '#aca294', '#3b342b');
   // Grant in the saddle, broadside to the drive.
   p.frame(-d / 2 + 0.5, H + 1.05, 0, -Math.PI / 2);

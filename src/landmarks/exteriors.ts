@@ -73,6 +73,7 @@ export function exteriors(g: Game) {
 
   // Lincoln Park: theatres, taverns, mansions and the buildings in the park.
   for (const w of [[-2, -719, 10, -707.5], [29.3, -661.1, 18.9, -671.1], [83.1, -956.7, 82.8, -971.2], [128.1, 834, 127.4, 806], [-111.1, 216.7, -126, 217.1], [-1206.2, -204.9, -1200.9, -200], [-1175.7, -226.5, -1180.7, -231.4], [701, -1164.2, 691.2, -1160], [689.9, -1438.5, 704.4, -1439], [1639.6, -766.6, 1595.1, -827.9], [1319.9, 83.5, 1314.7, 104.2], [1211.3, -694.2, 1258.8, -700.6]]) clearWall(g, w[0], w[1], w[2], w[3], 6);
+  clear(g, 1337, 98, 8, { trees: false, furniture: false, buildings: true });
   clear(g, -83.5, -500, 4); clear(g, 1385.7, -471.5, 7); clear(g, 1009.6, -107, 4);
   group(g, 'lincolnave', 12, -690, 190, A.biograph, A.lincolnHall);
   group(g, 'kingston', 83, -964, 170, A.kingston);
