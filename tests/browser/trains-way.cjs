@@ -67,6 +67,20 @@ const { open, suite } = require('./lib.cjs');
     return out;
   });
   t.ok(edge.shift < 0.45 && edge.step < 0.2 && edge.rate > 0.99 && edge.low > -0.1, `at the very edge an arriving train only nudges people back: ${edge.shift.toFixed(2)} m, never more than ${edge.step.toFixed(2)} m at once (${edge.n} places)`);
+
+  // The cutting before the Blue Line's tunnel: the railing holds, and whoever a train meets down there ends up on the street.
+  const cut = await p.evaluate(async () => {
+    const g = sim.game, T = g.trains, P = sim.player, W = sim.world, l = T.lines[5], o = T.lines[4], p = {}, q = {}, s0 = l.nearest(-1657.6, 1669.7).s, out = {};
+    const at = (s, d) => { l.at(s, p); o.at(o.nearest(p.x, p.z).s, q); const L = Math.hypot(p.x - q.x, p.z - q.z); return [p.x + ((p.x - q.x) / L) * d, p.z + ((p.z - q.z) / L) * d]; }, put = (x, z, y) => { P.x = x; P.z = z; P.y = y; P.vx = P.vy = P.vz = 0; };
+    const [x, z] = at(s0 - 64, 5), [tx, tz] = at(s0 - 64, 0), y = p.y;
+    await sim.teleport(x, z); for (let i = 0; i < 300 && !g.sites.live.has('mouth:blue'); i++) sim.advance(1 / 30, 1 / 30);
+    put(x, z, W.floor(x, z, 9).y); out.up = P.y - y; P.yaw = Math.atan2(x - tx, z - tz); hold(['KeyW', 'ShiftLeft'], 2); out.rail = l.nearest(P.x, P.z).d;
+    let lo = 0, hi = l.total; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (l.pos(m) < s0 - 64 - 110) lo = m; else hi = m; }
+    put(tx, tz, y); T.fleet.clock = l.phase + 5 * T.HEADWAY + lo; for (let i = 0; i < 300 && l.nearest(P.x, P.z).d < 1.6; i++) sim.advance(0.25, 1 / 30);
+    sim.advance(0.5, 1 / 30); out.aside = l.nearest(P.x, P.z).d; out.rise = P.y - y;
+    return out;
+  });
+  t.ok(cut.up > 2 && cut.rail > 2.4 && cut.aside > 3 && cut.rise > 2, `the railing beside the cutting holds, and from down on the track people are put up on the street ${JSON.stringify(Object.fromEntries(Object.entries(cut).map(([k, v]) => [k, +v.toFixed(1)])))}`);
   t.end(errs);
   await b.close();
 })();
