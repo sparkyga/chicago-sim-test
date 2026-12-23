@@ -28,6 +28,13 @@ G = {}
 def init(flat):
     G["flat"] = flat
     d = pickle.loads((WORK / ("layers_flat.pkl" if flat else "layers.pkl")).read_bytes())
+    if not flat:  # where a bridge meets the ground, the road goes on
+        ends = pickle.loads((WORK / "decks.pkl").read_bytes())
+        prio = {}
+        for k, p, _ in d["layers"]:
+            prio[k] = min(p, prio.get(k, 99))
+        d["layers"] = [*d["layers"], *((k, prio.get(k, 9), g) for k, g in ends["flat"])]
+        d["paint"] = [*d["paint"], *ends["fpaint"]]
     d["layers"].sort(key=lambda t: t[1])
     G["lc"] = np.array([k for k, _, _ in d["layers"]])
     G["lp"] = np.array([p for _, p, _ in d["layers"]])

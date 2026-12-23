@@ -12,8 +12,6 @@ export interface Room {
   color?: number; level: number;
   /** Share of the light outside that still gets in: 0 for a closed room, 1 for floodlights in the open. */
   keep: number;
-  /** Roofed with glass: rain and snow stay out although daylight gets in. */
-  dry?: boolean;
 }
 
 const MAX = 3, col = new THREE.Color();

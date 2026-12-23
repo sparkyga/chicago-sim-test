@@ -68,7 +68,7 @@ export function house(): Built {
 /** Boxes for the light on people. Everything of the house itself has the light of glass.ts. They stop short of the outer walls,
  *  whose surfaces would flicker between in and out, and overlap where one room opens into the next. */
 export const ROOMS = ((): (Room & { id: string })[] => {
-  const c = Math.cos(SITE.a), s = Math.sin(SITE.a), box = (id: string, x0: number, x1: number, z0: number, z1: number, y1: number, y0 = F - 0.6): Room & { id: string } => { const x = (x0 + x1) / 2, z = (z0 + z1) / 2; return { id, x: SITE.x + x * c + z * s, z: SITE.z - x * s + z * c, a: SITE.a, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, y0, y1, color: 0xffdcb0, level: 0.2, keep: 0.48, dry: true }; };
+  const c = Math.cos(SITE.a), s = Math.sin(SITE.a), box = (id: string, x0: number, x1: number, z0: number, z1: number, y1: number, y0 = F - 0.6): Room & { id: string } => { const x = (x0 + x1) / 2, z = (z0 + z1) / 2; return { id, x: SITE.x + x * c + z * s, z: SITE.z - x * s + z * c, a: SITE.a, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, y0, y1, color: 0xffdcb0, level: 0.2, keep: 0.48 }; };
   const out = [
     box('palm', -21.1, 21.1, -10.0, 9.9, 21), box('palm', -10.15, 10.15, 9.7, 17.25, 15), box('palm', -3.78, 3.78, 17.1, 24.45, 13),
     box('fern', -1.88, X.fernE - 0.12, X.north - 0.05, X.back + 0.15, 11, 4.8), box('orchid', X.orchidW + 0.12, -5.5, X.north - 0.05, X.back + 0.15, 11.5),

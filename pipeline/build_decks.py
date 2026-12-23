@@ -198,9 +198,15 @@ def group(job):
     z = H(c[..., 0], c[..., 1])
     dem = G["dem"].bilinear(c[..., 0], c[..., 1])
     lift = (z - dem).max(1) > 0.05  # coincident faces belong to the ground mesh
+    # There the road goes on at ground level, but no ground way covers it: tell the ground what it is. The same under the
+    # first bit of deck, or lawn, which lies a kerb higher than a road, would stick out of it.
+    flush = (z - dem).min(1) < 0.3
+    low = shapely.union_all(T[ok][flush], grid_size=P) if flush.any() and fixed is None else shapely.Polygon()
+    flat = [(k, q) for k, u in zip(ck, cp) for q in polys(shapely.intersection(u, low, grid_size=P)) if q.area > 0.3]
+    fpaint = [(k, q) for k, u in zip(pk, pp) for q in polys(shapely.intersection(u, low, grid_size=P)) if q.area > 0.02]
     c, z, tk = c[lift], z[lift], kind[own[lift]]
     if not len(c):
-        return None
+        return dict(flat=flat, fpaint=fpaint)
     q = np.round(c * 50).astype(np.int64)
     key = (q[..., 0] << 32) + (q[..., 1] & 0xFFFFFFFF)
     lvl = np.where(np.isin(tk, K.LOW), 0, 1)
@@ -226,7 +232,7 @@ def group(job):
     else:
         drop = np.zeros(0)
     main = max(feats, key=lambda f: f["poly"].area)["kind"] if feats else "foot"
-    return dict(id=gid, tri=c, z=z, k=tk, kerb=np.array(kerb).reshape(-1, 6), edge=E, drop=drop, kind=main, area=U.area)
+    return dict(id=gid, tri=c, z=z, k=tk, kerb=np.array(kerb).reshape(-1, 6), edge=E, drop=drop, kind=main, area=U.area, flat=flat, fpaint=fpaint)
 
 
 # -------------------------------------------------------------------- main --
@@ -367,13 +373,17 @@ def main():
         pn += 1
         jobs.append((100000 + pn, [dict(poly=p, cls=K.PLATFORM, prio=0, kind="platform", layer=2) for p in polys(g)], [], [], z))
     log("groups", len(jobs), "raised platforms", pn)
-    D = []
+    D, flat, fpaint = [], [], []
     jobs.sort(key=lambda j: -sum(f["poly"].area for f in j[1]))
     with mp.get_context("spawn").Pool(4, initializer=init) as pool:
         for r in pool.imap_unordered(group, jobs, chunksize=2):
             if r:
-                D.append(r)
+                flat += r.pop("flat")
+                fpaint += r.pop("fpaint")
+                if r:
+                    D.append(r)
     log("decks", len(D), "triangles", sum(len(d["tri"]) for d in D), "edges", sum(len(d["edge"]) for d in D), f"{time.time()-t0:.0f}s")
+    log("left to the ground at the ends", len(flat), "pieces", round(sum(p.area for _k, p in flat)), "m2")
     kinds = defaultdict(int)
     for d in D:
         kinds[d["kind"]] += 1
@@ -381,7 +391,7 @@ def main():
     for d in sorted(D, key=lambda d: -d["area"])[:14]:
         c = d["tri"].reshape(-1, 2).mean(0)
         log(f"  {d['kind']:9s} {d['area']:7.0f} m2 at ({c[0]:.0f},{c[1]:.0f}) z {d['z'].min():.1f}..{d['z'].max():.1f} max drop {d['drop'].max() if len(d['drop']) else 0:.1f}")
-    (WORK / "decks.pkl").write_bytes(pickle.dumps(dict(decks=D, rails=lines), protocol=5))
+    (WORK / "decks.pkl").write_bytes(pickle.dumps(dict(decks=D, rails=lines, flat=flat, fpaint=fpaint), protocol=5))
 
 
 if __name__ == "__main__":
