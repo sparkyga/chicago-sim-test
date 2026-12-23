@@ -23,10 +23,10 @@ const { open, suite } = require('./lib.cjs');
       return tr;
     };
     /** Ride on until `f` holds or the seconds are over. Gives everything that was said. */
-    window.until = async (f, limit) => {
+    window.until = async (f, limit, step = 1 / 30) => {
       const lines = []; let last = '';
       for (let s = 0; s < limit && !f(); s += 0.5) {
-        go(0.5); const w = said(); if (w && w !== last) lines.push(w); last = w;
+        sim.advance(0.5, step); const w = said(); if (w && w !== last) lines.push(w); last = w;
         for (let i = 0; i < 2000 && !sim.world.isReady(P.x, P.z, 200); i++) { sim.world.update(P.x, P.z); await new Promise((r) => setTimeout(r, 2)); } // the city loads along the way
       }
       return lines;
@@ -68,7 +68,7 @@ const { open, suite } = require('./lib.cjs');
     const g = sim.game, T = g.trains, P = sim.player, S = sim.store.data, out = {};
     const ride = async (from, r, to) => {
       const tr = await meet(from, r), xp = S.xp, stops = []; tap('KeyE'); const on = !!g.act;
-      const said2 = await until(() => { if (tr.halt >= 0 && tr.open > 0.9) { const id = tr.line.halts[tr.halt].id; if (id !== from && !stops.includes(id)) stops.push(id); } return !g.act || stops.includes(to); }, 700);
+      const said2 = await until(() => { if (tr.halt >= 0 && tr.open > 0.9) { const id = tr.line.halts[tr.halt].id; if (id !== from && !stops.includes(id)) stops.push(id); } return !g.act || stops.includes(to); }, 700, 0.1);
       const last = tr.halt === tr.line.halts.length - 1;
       if (last) said2.push(...await until(() => !g.act, 40)); else tap('KeyE');
       return { on, stops, off: !g.act && onPlat(to), xp: S.xp - xp, last, end: said2[said2.length - 1] };
