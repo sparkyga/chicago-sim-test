@@ -78,10 +78,11 @@ export class Locals {
       this.hour = chicagoHour(g.stage.conditions.time);
       for (const l of this.list) {
         const on = Math.hypot(l.x - P.x, l.z - P.z) < NEAR && W.isReady(l.x, l.z, 4) && this.around(l), q = this.shown.get(l);
-        if (on && !q) {
+        if (on) {
           const y = W.floor(l.x, l.z, l.y === undefined ? W.surface(l.x, l.z).y + 0.25 : l.y + 0.6).y; // on paving, but not on top of the bench they sit on
-          this.shown.set(l, this.people.add({ x: l.x, y, z: l.z, yaw: l.yaw, mode: l.mode ?? 'stand', scale: l.scale ?? 1, folk: l.folk }));
-        } else if (!on && q && busy?.l !== l) { this.people.remove(q); this.shown.delete(l); }
+          if (q) q.y = y; // the floor of a hand-built place can come a moment after them
+          else this.shown.set(l, this.people.add({ x: l.x, y, z: l.z, yaw: l.yaw, mode: l.mode ?? 'stand', scale: l.scale ?? 1, folk: l.folk }));
+        } else if (q && busy?.l !== l) { this.people.remove(q); this.shown.delete(l); }
       }
     }
     if (busy && (busy.t -= dt) <= 0) this.busy = null;
