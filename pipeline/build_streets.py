@@ -489,7 +489,7 @@ for L in links:
                 e = k
                 while e + 1 < len(z) and deep[e + 1: e + 6].max() > 0.25:  # one plate over neighbours
                     e += 1
-                if ((depth[:, k: e + 1].max(1) > 0.55) & (rough[:, max(0, k - 1): e + 2].max(1) > 0.35)).sum() > (0 if k < 3 and L["a"] in level or e > len(z) - 4 and L["b"] in level else 2):  # not just at one kerb
+                if ((depth[:, k: e + 1].max(1) > 0.55) & (rough[:, max(0, k - 1): e + 2].max(1) > 0.35)).any():
                     a, b = max(0, k - 2), min(len(z) - 1, e + 2)
                     wide = np.array([q[:len(z)] for q in rows])
                     while a > 0 and k - a < 9 and np.abs(np.diff(z[max(0, a - 2): a + 1])).max() > 0.2:  # to where the road is even again
@@ -1092,7 +1092,7 @@ for n, d in fdeg.items():  # corners and joins: the nearest free spot
 SIDEWAYS = np.arange(-3.6, 3.61, 0.2)
 main_line = shapely.union_all([L["line"] for L in links if L["k"] in (MAIN, MINOR)])
 shapely.prepare(main_line)
-walks, narrow, fast_line = [], 0, shapely.union_all([L["line"] for L in links if L["k"] == FAST])
+walks, narrow, along, unmarked, fast_line = [], 0, 0, 0, shapely.union_all([L["line"] for L in links if L["k"] == FAST])
 for refs, c, x in foot:
     stops_at = [0] + [k for k in range(1, len(refs) - 1) if fdeg[refs[k]] != 2] + [len(refs) - 1]
     for a, b in zip(stops_at, stops_at[1:]):
@@ -1124,32 +1124,52 @@ for refs, c, x in foot:
                 narrow += 1
                 continue
             p = grid[np.arange(len(t)), way]
-        g = shapely.LineString(p)
-        kind, busy = WALK, 0.0
-        if x:
-            kind = CROSS
-            hit = [k for k in link_tree.query(g, predicate="intersects")] or [int(link_tree.nearest(g))]
-            L = links[min(hit, key=lambda k: links[k]["line"].distance(g.centroid))]
-            e = int(L["line"].project(g.centroid) > L["len"] / 2)
-            if L["line"].distance(g) < 12 and any(heads.get(n) for n in {tip_node(O, y) for O, y in G[find(tip_node(L, e))]}) and L["line"].project(g.centroid) - (L["len"] if e else 0) < 45:
-                p0 = ctrl.get((L["i"], e))
-                if p0 not in (SIG_NS, SIG_EW):  # a street that only leads away from the junction
-                    p0 = SIG_NS if abs(math.sin(arriving(L, e))) > math.sqrt(0.5) else SIG_EW
-                kind = CROSS_EW if p0 == SIG_NS else CROSS_NS  # walk while the street alongside has green
-        else:
-            m = shapely.line_interpolate_point(g, np.arange(1, g.length, 5.0)) if g.length > 2 else np.array([g.centroid])
-            front = np.zeros(len(m), bool)
-            front[np.unique(shops.query(m, predicate="dwithin", distance=9)[0])] = True
-            busy = 0.12 + 0.2 * (main_line.distance(g) < 16) + 0.68 * front.mean()
-            if park.contains(g.centroid):
-                busy = 0.3
-        c2 = shapely.get_coordinates(g.simplify(0.12))
-        walks.append((na, nb, c2, kind, busy))
+        parts = [(na, nb, p, x)]
+        if not x:  # a sidewalk that runs over a street without a crosswalk on the map: the same as a crosswalk
+            on = np.flatnonzero(ROAD[RAS[cells(*p.T)]])
+            runs = [r for r in np.split(on, np.flatnonzero(np.diff(on) > 2) + 1) if len(r) > 2]
+            if any(len(r) > 28 for r in runs):  # along the street rather than over it
+                along += 1
+                continue
+            parts, k, n0 = [], 0, na
+            for r in runs:
+                e, f = max(k, r[0] - 1), min(len(p) - 1, r[-1] + 1)
+                if e > k:
+                    unmarked += 1
+                    parts.append((n0, f"u{unmarked}", p[k: e + 1], False))
+                    n0 = f"u{unmarked}"
+                unmarked += 1
+                n1 = nb if f == len(p) - 1 else f"u{unmarked}"
+                parts.append((n0, n1, p[e: f + 1], True))
+                k, n0 = f, n1
+            if k < len(p) - 1:
+                parts.append((n0, nb, p[k:], False))
+        for n0, n1, q, over in parts:
+            g = shapely.LineString(q)
+            kind, busy = WALK, 0.0
+            if over:
+                kind = CROSS
+                hit = [k for k in link_tree.query(g, predicate="intersects")] or [int(link_tree.nearest(g))]
+                L = links[min(hit, key=lambda k: links[k]["line"].distance(g.centroid))]
+                e = int(L["line"].project(g.centroid) > L["len"] / 2)
+                if L["line"].distance(g) < 12 and any(heads.get(n) for n in {tip_node(O, y) for O, y in G[find(tip_node(L, e))]}) and L["line"].project(g.centroid) - (L["len"] if e else 0) < 45:
+                    p0 = ctrl.get((L["i"], e))
+                    if p0 not in (SIG_NS, SIG_EW):  # a street that only leads away from the junction
+                        p0 = SIG_NS if abs(math.sin(arriving(L, e))) > math.sqrt(0.5) else SIG_EW
+                    kind = CROSS_EW if p0 == SIG_NS else CROSS_NS  # walk while the street alongside has green
+            else:
+                m = shapely.line_interpolate_point(g, np.arange(1, g.length, 5.0)) if g.length > 2 else np.array([g.centroid])
+                front = np.zeros(len(m), bool)
+                front[np.unique(shops.query(m, predicate="dwithin", distance=9)[0])] = True
+                busy = 0.12 + 0.2 * (main_line.distance(g) < 16) + 0.68 * front.mean()
+                if park.contains(g.centroid):
+                    busy = 0.3
+            walks.append((n0, n1, shapely.get_coordinates(g.simplify(0.12)), kind, busy))
 g = nx.Graph()
 g.add_edges_from((w[0], w[1]) for w in walks)
 islands = set().union(*[c for c in nx.connected_components(g) if len(c) > 100])  # the river and the expressway part the city
 walks = [w for w in walks if w[0] in islands]
-log("walks", len(walks), "km", round(sum(length(w[2])[-1] for w in walks) / 1000), dict(Counter(w[3] for w in walks)), "too narrow", narrow, f"{time.time()-T0:.0f}s")
+log("walks", len(walks), "km", round(sum(length(w[2])[-1] for w in walks) / 1000), dict(Counter(w[3] for w in walks)), "too narrow", narrow, "along a street", along, "pieces over a street without a crosswalk", unmarked, f"{time.time()-T0:.0f}s")
 
 # -------------------------------------------------------------------- write --
 dm = lambda a: np.round(np.asarray(a, float) * 10)  # noqa: E731

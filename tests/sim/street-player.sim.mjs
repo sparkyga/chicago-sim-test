@@ -2,10 +2,11 @@
 // plates that cover holes in the road next to bridges. Without a browser.
 import { boot, dice, suite } from './boot.mjs';
 
+const rnd = dice(Number(process.env.SIM_SEED ?? 1));
+Math.random = rnd; // the same traffic every time
 const t = suite('street-player'), s = await boot({ radius: 200, settings: { life: 1 }, save: { xp: 50000 } }), { game: g, player: P, world: W, input } = s, L = g.street;
 for (let i = 0; i < 400 && !L.ready; i++) { s.frame(); await new Promise((r) => setTimeout(r, 5)); }
-const T = L.traffic, F = L.walkers, N = L.net, DT = 1 / 30, run = (sec, f) => s.run(sec, f, DT), rnd = dice(Number(process.env.SIM_SEED ?? 1));
-Math.random = rnd;
+const T = L.traffic, F = L.walkers, N = L.net, DT = 1 / 30, run = (sec, f) => s.run(sec, f, DT);
 /** Close by, without it counting as a jump, which would bring new traffic. */
 const shift = (x, z) => { P.x = x; P.z = z; P.y = W.surface(x, z).y; P.vx = P.vz = P.vy = 0; L.last = [x, z]; };
 const near = (r) => T.cars.filter((c) => Math.hypot(c.x - P.x, c.z - P.z) < r);

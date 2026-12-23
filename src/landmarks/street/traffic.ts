@@ -164,6 +164,7 @@ export class Traffic {
     } else if (ctl === STOP && c.waited < 0.7) return false;
     if (ctl === MERGE) return true;
     if (!this.room(c, J)) return false;
+    for (const o of this.around) if (N.way[N.out[m]] === (N.way[o.track] ^ 1) && Math.abs(o.x - c.x) + Math.abs(o.z - c.z) < 70) return false; // someone is on that side of the street right now
     const mine = this.right(m), D = this.ahead(c), careful = mine < 2;
     for (let e = this.atJoint[J]; e >= 0; e = this.nextJoint[e]) {
       const o = this.cars[e >> 1];
@@ -324,7 +325,7 @@ export class Traffic {
       const k = inside ? o.past : o.move, their = inside ? o.pastRank : o.rank;
       if (k < 0 || k === m || their > rank) continue;
       const z = this.clash(m, k);
-      if (!z || (N.way[N.start[k]] === way && (z.a0 < 1.5 || N.way[N.out[k]] === N.way[N.out[m]]))) continue;
+      if (!z || (N.way[N.start[k]] === way && ((z.a0 < 1.5 && (c.kind === CYCLE) === (o.kind === CYCLE)) || N.way[N.out[k]] === N.way[N.out[m]]))) continue;
       const s = inside ? o.pastS : -this.ahead(o);
       if (s - o.len / 2 > z.b1) continue;
       const gap = z.a0 - at - c.len / 2 - 0.3;
@@ -367,6 +368,7 @@ export class Traffic {
     for (const o of this.cars) {
       if (o === c || Math.abs(o.y - c.y) > 3) continue;
       const dx = o.x - c.x, dz = o.z - c.z, f = dx * c.hx + dz * c.hz, side = dz * c.hx - dx * c.hz, same = o.hx * c.hx + o.hz * c.hz, l = k + o.len / 2;
+      if (o.crossing && N.way[o.track] === (way ^ 1) && Math.hypot(dx, dz) < end - c.s + 25) return false; // about to turn in here
       if (Math.abs(side + out / 2) > out / 2 + c.hw + o.hw + 0.5) continue;
       if (same < -0.3) { if (f > -l && f < end - c.s + l + 3 + o.v * 0.7 + (o.v * o.v) / 4.5) return false; } // coming towards us, and could not stop in time
       else if (same < 0.3) { if (Math.abs(f) < to - c.s + 10) return false; } else if (f < 0) { if (side < -0.9 && f > -l - 3 - Math.max(0, o.v - 2) * 3) return false; } // passing us

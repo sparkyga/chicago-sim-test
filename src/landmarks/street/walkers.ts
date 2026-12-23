@@ -79,8 +79,10 @@ export class Walkers {
     const N = this.net, line = N.line(walk), W = this.world;
     at(line, s, p);
     for (const o of this.all) if (Math.hypot(o.p.x - p[0], o.p.z - p[1]) < 4) return null;
+    const y = W.surface(p[0], p[1]).y;
+    if (W.floor(p[0], p[1], y + 8).y > y + 0.6) return null; // below a bridge, or in a hole that is covered
     const scale = 0.94 + 0.12 * this.rnd(), f = folk(this.rnd, { cold: this.cold }), pace = 1.15 + 0.4 * this.rnd();
-    const w: Walker = { p: this.people.add({ x: p[0], y: W.surface(p[0], p[1]).y, z: p[1], mode: 'walk', speed: pace, scale, folk: f }), scale, walk, forth, line, s, pace, next: -1, nextForth: true, keep: 0.12 + 0.3 * this.rnd(), dodge: 0, wait: 0, wave: 0, stuck: 0, vx: 0, vz: 0 };
+    const w: Walker = { p: this.people.add({ x: p[0], y, z: p[1], mode: 'walk', speed: pace, scale, folk: f }), scale, walk, forth, line, s, pace, next: -1, nextForth: true, keep: 0.12 + 0.3 * this.rnd(), dodge: 0, wait: 0, wave: 0, stuck: 0, vx: 0, vz: 0 };
     this.ahead(w, 0.8, q);
     w.p.yaw = Math.atan2(p[0] - q[0], p[1] - q[1]);
     this.all.push(w);
@@ -155,7 +157,7 @@ export class Walkers {
       const off = w.keep + w.dodge, tx = q[0] - hz * off - P.x, tz = q[1] + hx * off - P.z, tl = Math.hypot(tx, tz) || 1;
       let nx = P.x, nz = P.z;
       if (go) { nx += (tx / tl) * go * dt; nz += (tz / tl) * go * dt; } else if (Math.abs(w.dodge) > 0.08 && side) { nx += -hz * Math.sign(w.dodge) * 0.9 * dt; nz += hx * Math.sign(w.dodge) * 0.9 * dt; }
-      const s = W.surface(nx, nz), r = W.collision.resolve(nx, nz, s.y, s.y + 1.7, BODY, 0.35);
+      const s = W.floor(nx, nz, P.y + 0.55), r = W.collision.resolve(nx, nz, s.y, s.y + 1.7, BODY, 0.35);
       const mx = r.x - P.x, mz = r.z - P.z, real = Math.hypot(mx, mz);
       P.x = r.x; P.z = r.z;
       P.y += (s.y - P.y) * (1 - Math.exp(-16 * dt));
