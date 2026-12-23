@@ -146,7 +146,7 @@ function perches(l: Land, x: number, z: number, r: number, w: Weather, d: Dice):
 
 /** Places well known for something, where it can always be found when the moment is right. A new player looks straight at the second one. */
 export const HAUNTS: [kind: KindId, x: number, z: number, /** Metres they may be off it, 11 if left out. */ off?: number][] = [
-  ['gull', 2112, 603], ['gull', 2059, 674, 2], ['gull', 2210, 690], ['gull', 2290, 1850], ['gull', 1880, 260],
+  ['gull', 2112, 603], ['gull', 2062, 670, 1], ['gull', 2210, 690], ['gull', 2290, 1850], ['gull', 1880, 260],
   ['pigeon', -1430, 1816], ['pigeon', -307, -2215], ['pigeon', -2217, 1350], ['pigeon', -573, -3134], ['pigeon', -480, -2958], ['pigeon', -236, -580], ['pigeon', 1355, 120],
   ['goose', 1575, 340], ['goose', 975, -800], ['goose', 1560, -60], ['goose', 1690, -800], ['mallard', 1056, -851], ['mallard', 960, -910], ['mallard', 1502, 271], ['mallard', 1324, -587],
   ['squirrel', 400, -150], ['squirrel', 959, -1268], ['squirrel', -2252, 1338], ['squirrel', 1265, 290], ['squirrel', 1650, 860], ['cardinal', 850, -3230], ['cardinal', 1290, -520], ['rabbit', 1700, 600], ['rabbit', 990, -1180], ['monarch', 1249, -289], ['monarch', 1205, -288],
