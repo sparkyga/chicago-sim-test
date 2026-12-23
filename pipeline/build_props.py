@@ -409,6 +409,8 @@ def off_road(XY, ras, bad, wanted):
             m = int(e.argmin())
             if e.flat[m] <= reach:
                 f = 1 + 0.6 / max(e.flat[m], 0.5)
+                if not kinds[ras[r[i] + round(dr.flat[m] * f), c[i] + round(dc.flat[m] * f)] % 48]:
+                    f = 1  # a narrow strip: stay on it
                 XY[i] = CX0 + (c[i] + dc.flat[m] * f + 0.5) / 2, CY1 - (r[i] + dr.flat[m] * f + 0.5) / 2
                 moved[i] = True
                 break
@@ -418,9 +420,9 @@ def off_road(XY, ras, bad, wanted):
 
 
 def settle(P):
-    """The laser finds the top of a crown, which often hangs over the road: its trunk belongs on the nearest lawn or curb.
-    Trees with none close by are left out, such as gantries over an expressway. The same for lamps and signs that the map
-    puts into a lane. Bike docks, racks, columns and buoys may stand there."""
+    """The laser finds the top of a crown, which often hangs over the road or stops at a roof: its trunk belongs on the
+    nearest lawn or curb, clear of the walls. Trees with none close by are left out, such as gantries over an expressway.
+    The same for lamps and signs that the map puts into a lane or a wall. Bike docks, racks, columns and buoys may stand there."""
     decks = shapely.union_all([shapely.Polygon(t) for d in D["decks"] if d["kind"] in ("road", "motorway") for t in d["tri"]]).buffer(0.5)
     P["trees"] = P["trees"][~shapely.contains_xy(decks, P["trees"][:, 0], P["trees"][:, 1])]  # none on a bridge or below it
     ras = np.zeros((NCY * 512, NCX * 512), np.uint8)
@@ -428,17 +430,31 @@ def settle(P):
         i, j = map(int, p.stem.split("_"))
         ras[j * 512: j * 512 + 512, i * 512: i * 512 + 512] = np.load(p)["ras"]
     soft, firm = (K.LAWN, K.GRASS, K.MEADOW, K.WOODS, K.DIRT, K.FLOWERS), (K.SIDEWALK, K.PAVED, K.PLAZA)
+    house = np.zeros_like(ras)
+    for b in B:
+        if b["style"] != 15:
+            c = shapely.get_coordinates(b["poly"].exterior)
+            cv2.fillPoly(house, [np.round(np.stack([(c[:, 0] - CX0), (CY1 - c[:, 1])], 1) * 32 - 8).astype(np.int32)], 1, shift=4)
+    by = ras.copy()
+    by[cv2.distanceTransform(1 - house, cv2.DIST_L2, 5) < 2.4] = K.BUILDING  # 1.2 m from the wall
+    ras[house > 0] = K.BUILDING
     T = P["trees"].copy()
-    T[:, :2], moved, keep = off_road(T[:, :2], ras, (*ROADS, K.TRAIL, *WET), [(soft, 5.4), (firm, 3.4)])
-    log("trees moved off the road", int(moved.sum()), "left out", int((~keep).sum()))
-    P["trees"] = T[keep]
+    cell = lambda q: ras[((CY1 - q[:, 1]) * 2).astype(int).clip(0, ras.shape[0] - 1), ((q[:, 0] - CX0) * 2).astype(int).clip(0, ras.shape[1] - 1)]
+    fine = ~np.isin(cell(T), (*ROADS, K.TRAIL, *WET, K.BUILDING))  # only too close to a wall: better there than not at all
+    T[:, :2], moved, keep = off_road(T[:, :2], by, (*ROADS, K.TRAIL, *WET, K.BUILDING), [(soft, 5.4), (firm, 3.4)])
+    log("trees moved off roads and away from walls", int(moved.sum()), "left out", int((~(keep | fine)).sum()), "in narrow gaps", int((fine & ~keep).sum()))
+    T = T[keep | fine]
+    a, b = shapely.STRtree(shapely.points(T[:, :2])).query(shapely.points(T[:, :2]), predicate="dwithin", distance=1.8)
+    twin = np.unique(np.where(T[a, 2] < T[b, 2], a, np.where(T[a, 2] > T[b, 2], b, np.maximum(a, b)))[a != b])
+    log("too close to a taller tree", len(twin))
+    P["trees"] = np.delete(T, twin, 0)
     Q = P["props"].copy()
     kind = Q[:, 2].astype(int)
     fixed = np.isin(kind, (DIVVY, BIKERACK, COLUMN, BUOY, PIER))
-    Q[:, :2], moved, keep = off_road(Q[:, :2], ras, ROADS, [((*firm, *soft), 5.4)])
+    Q[:, :2], moved, keep = off_road(Q[:, :2], ras, (*ROADS, K.BUILDING), [((*firm, *soft), 5.4)])
     Q[fixed, :2] = P["props"][fixed, :2]
     keep |= fixed
-    log("lamps and signs moved off the road", int((moved & ~fixed).sum()), "left out", int((~keep).sum()))
+    log("lamps and signs moved", int((moved & ~fixed).sum()), "left out", int((~keep).sum()))
     P["props"] = Q[keep]
 
 
