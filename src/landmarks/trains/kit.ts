@@ -1,0 +1,187 @@
+import * as THREE from 'three';
+import { DISPLAY, M, PANE, solid } from '../../game/art';
+import { Builder } from '../../game/builder';
+import { decalMaterial } from '../../render/materials';
+import { C } from '../../world/classes';
+import { Shape } from '../../world/build/shape';
+
+/** x0, x1, z0, z1 in the station's frame. */
+export type Box = [number, number, number, number];
+export const IRON = 0x4d5956, BEAM = 0x6d7a76, CONCRETE = 0xb8b3a7, PLANK = 0x9b866b, BLUE = 0x2f64ae;
+
+/** Artwork for one station on one canvas, so all its signs are one draw call. */
+export class Sheet {
+  readonly canvas = document.createElement('canvas');
+  readonly c: CanvasRenderingContext2D;
+  private x = 0; private y = 0; private row = 0;
+  private pos: number[] = []; private nrm: number[] = []; private uv: number[] = []; private idx: number[] = [];
+  constructor(readonly w: number, readonly h: number) { this.canvas.width = w; this.canvas.height = h; this.c = this.canvas.getContext('2d')!; this.c.fillStyle = '#20262a'; this.c.fillRect(0, 0, w, h); }
+
+  /** Reserve a cell and draw into it. Gives its place on the sheet. */
+  cell(w: number, h: number, draw: (c: CanvasRenderingContext2D, w: number, h: number) => void): Box {
+    if (this.x + w > this.w) { this.x = 0; this.y += this.row + 4; this.row = 0; }
+    const x = this.x, y = this.y, c = this.c;
+    if (y + h > this.h) throw new Error('sign sheet is full');
+    c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.translate(x, y); draw(c, w, h); c.restore();
+    this.x += w + 4; this.row = Math.max(this.row, h);
+    return [(x + 0.5) / this.w, (x + w - 0.5) / this.w, 1 - (y + h - 0.5) / this.h, 1 - (y + 0.5) / this.h];
+  }
+
+  /** Hang a cell: middle, the way it faces in the frame, width and height in metres. `back` shows it from behind too. */
+  hang(cell: Box, x: number, y: number, z: number, dx: number, dz: number, w: number, h: number, back = false) {
+    const l = Math.hypot(dx, dz), nx = dx / l, nz = dz / l, rx = nz, rz = -nx, k = this.pos.length / 3, W = w / 2, H = h / 2; // right as read
+    for (const [a, b] of [[-W, -H], [W, -H], [W, H], [-W, H]]) { this.pos.push(x + rx * a, y + b, z + rz * a); this.nrm.push(nx, 0, nz); }
+    this.uv.push(cell[0], cell[2], cell[1], cell[2], cell[1], cell[3], cell[0], cell[3]);
+    this.idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
+    if (back) this.hang(cell, x - nx * 0.05, y, z - nz * 0.05, -dx, -dz, w, h);
+  }
+
+  get used() { return this.idx.length > 0; }
+  mesh(lit: number) {
+    const g = new THREE.BufferGeometry(), t = new THREE.CanvasTexture(this.canvas);
+    t.anisotropy = 4;
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nrm, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
+    g.setIndex(this.idx);
+    g.computeBoundingSphere();
+    const mat = decalMaterial(t, lit);
+    mat.userData.own = true;
+    const m = new THREE.Mesh(g, mat);
+    m.receiveShadow = true;
+    return m;
+  }
+}
+
+/** Text that fits its width. */
+export function fit(c: CanvasRenderingContext2D, t: string, x: number, y: number, max: number, px: number, color: string, weight = 750, align: CanvasTextAlign = 'center') {
+  c.fillStyle = color; c.textAlign = align; c.textBaseline = 'middle';
+  c.font = `${weight} ${px}px ${DISPLAY}`;
+  const w = c.measureText(t).width;
+  if (w > max) c.font = `${weight} ${(px * max) / w}px ${DISPLAY}`;
+  c.fillText(t, x, y);
+}
+
+interface Edge { ax: number; az: number; ay: number; bx: number; bz: number; by: number }
+
+/** Builder with the parts stations share. Heights are world heights. */
+export class Kit extends Builder {
+  readonly glass = new Shape();
+  /** Places where a stair meets a floor: no railing there. */
+  readonly mouths: Box[] = [];
+  private edges: Edge[] = [];
+
+  constructor(x: number, z: number, a: number) { super(x, 0, z, a); }
+
+  /** See-through pane that nobody walks through. */
+  pane(ax: number, az: number, bx: number, bz: number, y0: number, y1: number, hard = true) {
+    this.glass.quad([ax, y0, az], [bx, y0, bz], [bx, y1, bz], [ax, y1, az], 0xffffff);
+    if (hard) this.fence(ax, az, bx, bz, y0 - 0.2, y1);
+  }
+
+  /** Remember the open side of a floor. It gets a railing in `guard()` unless a stair arrives there. */
+  edge(ax: number, ay: number, az: number, bx: number, by: number, bz: number) { if (Math.hypot(bx - ax, bz - az) > 0.12) this.edges.push({ ax, ay, az, bx, by, bz }); }
+
+  /** Railings along every remembered edge, with gaps at the mouths. */
+  guard() {
+    for (const e of this.edges) {
+      const l = Math.hypot(e.bx - e.ax, e.bz - e.az), at = (f: number) => [e.ax + (e.bx - e.ax) * f, e.ay + (e.by - e.ay) * f, e.az + (e.bz - e.az) * f];
+      let on = -1;
+      const n = Math.ceil(l / 0.1);
+      const free = (f: number) => { const [x, , z] = at(f); return !this.mouths.some((m) => x > m[0] && x < m[1] && z > m[2] && z < m[3]); };
+      for (let i = 0; i <= n; i++) {
+        const ok = i < n && free((i + 0.5) / n);
+        if (ok && on < 0) on = i; else if (!ok && on >= 0) { if ((i - on) * (l / n) > 0.2) { const p = at(on / n), q = at(i / n); this.railing(p[0], p[1], p[2], q[0], q[1], q[2]); } on = -1; }
+      }
+    }
+    this.edges.length = 0;
+  }
+
+  /** Posts and four rails. Level or sloped; the barrier follows the slope. */
+  railing(ax: number, ay: number, az: number, bx: number, by: number, bz: number, h = 1.07, step = 1.9) {
+    const l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / step)), D = this.draw, p = (f: number, y: number) => [ax + (bx - ax) * f, ay + (by - ay) * f + y, az + (bz - az) * f];
+    for (let i = 0; i <= n; i++) D.beam(p(i / n, 0), p(i / n, h), 0.05, IRON);
+    D.beam(p(0, h), p(1, h), 0.06, IRON);
+    for (const y of [0.16, 0.46, 0.76]) D.beam(p(0, y), p(1, y), 0.028, IRON);
+    const k = Math.abs(by - ay) < 0.05 ? 1 : Math.max(1, Math.ceil(Math.abs(by - ay) / 0.5));
+    for (let i = 0; i < k; i++) { const q = p(i / k, 0), r = p((i + 1) / k, 0); this.fence(q[0], q[2], r[0], r[2], Math.min(q[1], r[1]) - 0.12, Math.max(q[1], r[1]) + h); }
+  }
+
+  /** One flight with treads, risers, closed sides and a soffit. Heights are floor heights at both ends. */
+  flight(ax: number, ay: number, az: number, bx: number, by: number, bz: number, w: number, o: { rails?: boolean; color?: number; cover?: boolean; moving?: boolean } = {}): this {
+    if (by < ay) return this.flight(bx, by, bz, ax, ay, az, w, o);
+    const { rails = true, color = 0xa9a79f, cover = false, moving = false } = o;
+    const run = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round((by - ay) / 0.175)), ux = (bx - ax) / run, uz = (bz - az) / run, d = run / n, r = (by - ay) / n, hw = w / 2, D = this.draw;
+    const p = (f: number, k: number, y: number) => [ax + ux * f - uz * hw * k, y, az + uz * f + ux * hw * k];
+    for (let i = 0; i < n; i++) {
+      const y = ay + r * (i + 1), f0 = d * i, f1 = f0 + d;
+      const g = f0 + 0.05; // nosing
+      D.quad(p(f0, 1, y), p(g, 1, y), p(g, -1, y), p(f0, -1, y), moving ? 0xe0b52e : 0x6b6963);
+      D.quad(p(g, 1, y), p(f1, 1, y), p(f1, -1, y), p(g, -1, y), moving ? 0x84898b : color, moving ? M.LOUVER : M.CONCRETE);
+      D.quad(p(f0, -1, y - r), p(f0, 1, y - r), p(f0, 1, y), p(f0, -1, y), moving ? 0x55595b : 0x8d8b84);
+    }
+    // Stringers and soffit.
+    const t = moving ? 0.55 : 0.34, up = moving ? 0.95 : 0.1, col = moving ? 0x8d9396 : BEAM, wall = moving ? 0.16 : 0.09;
+    for (const s of [1, -1]) {
+      const k = 1 + (wall / hw), a = (f: number, kk: number, y: number) => p(f, s * kk, y), lo0 = ay - t, lo1 = by - t, hi0 = ay + r + up, hi1 = by + r + up - (moving ? 0 : r);
+      const q = (m: number[][]) => (s > 0 ? D.quad(m[0], m[1], m[2], m[3], col) : D.quad(m[1], m[0], m[3], m[2], col));
+      q([a(0, k, lo0), a(run, k, lo1), a(run, k, hi1), a(0, k, hi0)]);
+      q([a(run, 1, lo1), a(0, 1, lo0), a(0, 1, hi0), a(run, 1, hi1)]);
+      q([a(0, k, hi0), a(run, k, hi1), a(run, 1, hi1), a(0, 1, hi0)]);
+      q([a(0, 1, lo0), a(0, k, lo0), a(0, k, hi0), a(0, 1, hi0)]); q([a(run, k, lo1), a(run, 1, lo1), a(run, 1, hi1), a(run, k, hi1)]);
+    }
+    const e = 1 + wall / hw;
+    D.quad(p(0, -e, ay - t), p(run, -e, by - t), p(run, e, by - t), p(0, e, ay - t), 0x767f7b);
+    D.quad(p(run, -e, by - t), p(run, -e, by), p(run, e, by), p(run, e, by - t), col);
+    const [X0, , Z0] = this.world(ax, 0, az), [X1, , Z1] = this.world(bx, 0, bz);
+    this.floors.ramp(X0, ay, Z0, X1, by, Z1, w + 0.1, 0.3, C.PAVED);
+    if (rails) for (const s of [1, -1]) { const m = p(0, s * (1 + (wall / 2) / hw), ay + (moving ? 0 : 0.1)), q = p(run, s * (1 + (wall / 2) / hw), by + (moving ? 0 : 0.1)); if (moving) this.slope(m, q, 1.0); else this.railing(m[0], m[1], m[2], q[0], q[1], q[2], 0.98, 1.6); }
+    if (cover) this.cover(ax, ay, az, bx, by, bz, w);
+    this.mouth(ax, az, ux, uz, w); this.mouth(bx, bz, ux, uz, w);
+    return this;
+  }
+
+  /** Sloped barrier without a drawing of its own. */
+  private slope(a: number[], b: number[], h: number) { const k = Math.max(1, Math.ceil(Math.abs(b[1] - a[1]) / 0.5)); for (let i = 0; i < k; i++) { const q = a.map((v, j) => v + ((b[j] - v) * i) / k), r = a.map((v, j) => v + ((b[j] - v) * (i + 1)) / k); this.fence(q[0], q[2], r[0], r[2], Math.min(q[1], r[1]) - 0.12, Math.max(q[1], r[1]) + h); } }
+
+  /** Leave the railing out where a stair of this width arrives. */
+  mouth(x: number, z: number, ux: number, uz: number, w: number) { const a = Math.abs(ux) * 0.5 + Math.abs(uz) * (w / 2 + 0.06), b = Math.abs(uz) * 0.5 + Math.abs(ux) * (w / 2 + 0.06); this.mouths.push([x - a, x + a, z - b, z + b]); }
+
+  /** Pitched roof over a flight, on posts outside the rails. */
+  cover(ax: number, ay: number, az: number, bx: number, by: number, bz: number, w: number, h = 2.55) {
+    const l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, hw = w / 2 + 0.32, D = this.draw, p = (f: number, k: number, y: number) => [ax + ux * l * f - uz * k, ay + (by - ay) * f + y, az + uz * l * f + ux * k];
+    const n = Math.max(1, Math.round(l / 3.6));
+    for (let i = 0; i <= n; i++) for (const s of [1, -1]) D.beam(p(i / n, s * (w / 2 + 0.05), 0.1), p(i / n, s * (w / 2 + 0.05), h), 0.08, BEAM);
+    for (let i = 0; i <= n; i++) D.beam(p(i / n, -hw, h - 0.04), p(i / n, hw, h - 0.04), 0.09, BEAM);
+    this.sheet(p(0, -hw, h), p(1, -hw, h), p(1, hw, h), p(0, hw, h));
+    const q = [p(0, -hw, h), p(1, -hw, h), p(1, hw, h), p(0, hw, h)].map((v) => this.world(v[0], v[1] + 0.06, v[2]));
+    this.floors.quad(q[0], q[1], q[2], q[3], 0.12);
+  }
+
+  /** Thin roof panel between four corners in order around it (seen from above, clockwise or not). */
+  sheet(a: number[], b: number[], c: number[], d: number[], top = 0xc9cec9, under = 0xdfe1da) {
+    const up = (v: number[]) => [v[0], v[1] + 0.06, v[2]], dn = (v: number[]) => [v[0], v[1] - 0.05, v[2]], D = this.draw;
+    const [A, B, E, F] = (c[2] - a[2]) * (d[0] - b[0]) - (c[0] - a[0]) * (d[2] - b[2]) > 0 ? [a, b, c, d] : [d, c, b, a];
+    D.quad(up(A), up(B), up(E), up(F), top, M.CORRUGATED); D.quad(dn(F), dn(E), dn(B), dn(A), under);
+    for (const [m, n] of [[A, B], [B, E], [E, F], [F, A]]) D.quad(dn(m), dn(n), up(n), up(m), BEAM);
+  }
+
+  /** Level or gently sloped floor between two sections. `h` gives the height at a point. */
+  slab(xa: number, xb: number, za0: number, za1: number, zb0: number, zb1: number, h: (x: number, z: number) => number, th: number, color: number, code: number, walk = true) {
+    const a = [xa, h(xa, za0), za0], b = [xb, h(xb, zb0), zb0], c = [xb, h(xb, zb1), zb1], d = [xa, h(xa, za1), za1], D = this.draw;
+    D.quad(d, c, b, a, color, code);
+    if (!walk) return;
+    const dn = (p: number[]) => [p[0], p[1] - th, p[2]];
+    D.quad(dn(a), dn(b), dn(c), dn(d), 0x8a877e, M.CONCRETE);
+    this.floors.quad(this.world(a[0], a[1], a[2]), this.world(b[0], b[1], b[2]), this.world(c[0], c[1], c[2]), this.world(d[0], d[1], d[2]), th, C.PLATFORM);
+  }
+
+  /** Vertical face from (ax, az) to (bx, bz), hanging `th` below two floor heights, seen from the right-hand side of that direction. */
+  skirt(ax: number, ay: number, az: number, bx: number, by: number, bz: number, th: number, color = 0x9b978c, code: number = M.CONCRETE) { this.draw.quad([ax, ay - th, az], [bx, by - th, bz], [bx, by, bz], [ax, ay, az], color, code); }
+
+  /** All meshes: solid parts, panes, signs. */
+  meshes(sheet?: Sheet, lit = 0.55) {
+    const out: THREE.Object3D[] = [];
+    if (this.glass.v) { const m = solid(this.glass); m.material = PANE; m.castShadow = false; m.renderOrder = 2; out.push(m); }
+    if (sheet?.used) out.push(sheet.mesh(lit));
+    return out;
+  }
+}

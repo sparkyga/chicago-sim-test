@@ -28,6 +28,8 @@ export interface Chunk {
   raw: Record<string, Arr>;
   /** Street furniture, rails and railings: hidden far away, and without shadows at a middle distance. */
   props: THREE.Mesh | null;
+  /** One matrix per tree, column-major, in chunk metres. `onChunk` callbacks may still change them. */
+  trees: Float32Array;
 }
 
 export interface Surface { y: number; cls: number; water: boolean; loaded: boolean }
@@ -305,7 +307,7 @@ export class World {
     }
     this.collision.add(solids);
     const c: Chunk = {
-      i, j, x0, z0, group, solids, props, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
+      i, j, x0, z0, group, solids, props, trees: r.trees.m, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
       cls: (r.keep.cls as Uint8Array) ?? null, pl: (r.keep.pl as Int16Array) ?? null,
       H: new HeightGrid(r.keep.hgt as Int16Array), decks: r.decks && new DeckGrid(r.decks, x0, z0),
     };
