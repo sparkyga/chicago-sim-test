@@ -99,13 +99,16 @@ export class Garage {
     return tight ? null : [x, y, z, yaw];
   }
 
+  /** Would someone at (x, z) be put into an enclosure at (px, pz)? */
+  private intoPen(x: number, z: number, px: number, pz: number) { const W = this.world, pen = W.enclosed(px, pz); return !!pen && pen !== W.enclosed(x, z); }
+
   /** Nearest place the vehicle fits, at the player's level. */
   private findSpot(d: Def, x: number, y: number, z: number, yaw: number): [number, number, number, number] | null {
     const v = new Vehicle(d, this.world), out: [number, number, number, number] | null = (() => {
       for (const r of [0, 1.5, 3, 5, 7.5, 10, 13]) for (let i = 0; i < (r ? 14 : 1); i++) {
         const a = yaw + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 7), px = x - Math.sin(a) * r, pz = z - Math.cos(a) * r;
         const f = this.world.floor(px, pz, y + 1.2);
-        if (Math.abs(f.y - y) > 1.2 || (f.kind === 'water' && d.kind !== 'hover')) continue;
+        if (Math.abs(f.y - y) > 1.2 || (f.kind === 'water' && d.kind !== 'hover') || this.intoPen(x, z, px, pz)) continue;
         for (const t of r > 2 || d.off.length > 2 ? [0, 0.4, -0.4, 0.8, -0.8, 1.57] : [0]) { const h = v.fits(px, pz, yaw + t, f.y); if (h !== null) return [px, h, pz, yaw + t] as [number, number, number, number]; }
       }
       return null;
@@ -122,7 +125,7 @@ export class Garage {
       let best = -1;
       for (let i = 0; i < (r ? 20 : 1); i++) {
         const a = (i / 20) * Math.PI * 2, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r;
-        if (!this.world.surface(px, pz).water) continue;
+        if (!this.world.surface(px, pz).water || this.intoPen(x, z, px, pz)) continue;
         for (let t = 0; t < 8; t++) {
           const yaw = (t * Math.PI) / 4, h = v.fits(px, pz, yaw);
           if (h === null) continue;
@@ -171,7 +174,7 @@ export class Garage {
   /** A free spot beside the vehicle. Boats prefer dry land or a dock. */
   private exit(v: Vehicle): [number, number, number] | null {
     const W = this.world, d = v.def, wet = d.kind === 'water', free = (x: number, z: number): [number, number, number] | null => {
-      if (!W.inPlay(x, z)) return null;
+      if (!W.inPlay(x, z) || this.intoPen(v.x, v.z, x, z)) return null;
       const f = W.floor(x, z, v.y + 2.3), s = W.surface(x, z), y = f.kind === 'water' ? s.y - 1.2 : f.y;
       if (f.kind !== 'water' && Math.abs(f.y - v.y) > (wet ? 2.3 : 1.3)) return null;
       const p = W.collision.resolve(x, z, y, y + HEIGHT, RADIUS + 0.03, 0.5);

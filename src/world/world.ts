@@ -243,6 +243,12 @@ export class World {
   /** Lower the mapped building that stands on a spot to `top` metres above the lake, or leave it out when `top` is 0.
    *  For wrong heights and for buildings that are gone. Call it while the module registers. */
   cut(x: number, z: number, top = 0) { this.cuts.push([x, z, top]); }
+  private pens: { ring: Float32Array; box: number[]; out: [number, number, number] }[] = [];
+  /** An enclosure nobody is put into, such as a yard of animals: its outline as world [x, z] corners, and where people are let out
+   *  of it (x, z, yaw). Teleports, R and vehicles that are called stay out. Call it while the module registers. */
+  enclose(ring: [number, number][], out: [number, number, number]) { const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]); this.pens.push({ ring: new Float32Array(ring.flat()), box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], out }); }
+  /** Where people are let out of the enclosure around a point, or null when it is in none. */
+  enclosed(x: number, z: number) { return this.pens.find(({ ring, box: b }) => x > b[0] && x < b[1] && z > b[2] && z < b[3] && inRing(ring, x, z))?.out ?? null; }
   /** No wooden back porch on the mapped house that stands on a spot. */
   noPorch(x: number, z: number) { this.cuts.push([x, z, -1]); }
 

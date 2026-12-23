@@ -1,6 +1,6 @@
 import { M } from '../../game/art';
 import { fingers, gate } from './gates';
-import { HOUSES, LET_OUT, PENS, WATER } from './pens';
+import { ASHORE, HOUSES, LET_OUT, PENS, WATER } from './pens';
 import type { P2 } from './life';
 import { TIMBER } from './kit';
 import type { Zone } from './zones';
@@ -57,7 +57,7 @@ export function water(z: Zone) {
   k.fence(sf, { style: 'low' });
   k.decal(WATER.swanlet as P2[], 0x4d9aa3, M.POOL, 0.035);
   k.board(1363, -86.4, 1, 0, 'swan').board(1333, -119.6, 0, -1, 'swan').board(1320.8, -81.4, -1, 0, 'swan');
-  const m = z.meet(swan, { swan: 3 }, [sf], [1364.8, -86.4, Math.PI / 2]);
+  const m = z.meet(swan, { swan: 3 }, [sf], ASHORE.swan);
   m.grounds = new Float32Array((PENS.swan.ring as P2[]).flat());
 
   // Half in the shallows, half on the grass.
@@ -69,7 +69,7 @@ export function water(z: Zone) {
   shore.avoid.push(k.rock(1371.4, -50.4, 0.9, 0.7, 0.5), k.rock(1366.4, -38.2, 1, 0.8, 0.6));
   for (const [x, w] of [[1371.6, -44.4], [1368.4, -54], [1366.4, -34.4]]) { k.bush(x, w, 0.55, 0.9, 0x8fae62); shore.avoid.push({ x, z: w, r: 0.55 }); }
   k.board(1377.4, -47.4, 1, 0.1, 'flamingo').board(1373.8, -40.2, 0.7, 0.72, 'flamingo');
-  const f = z.meet(shore, { flamingo: 13 }, PENS.flamingo.fence as P2[][], [1379, -47.4, Math.PI / 2]);
+  const f = z.meet(shore, { flamingo: 13 }, PENS.flamingo.fence as P2[][], ASHORE.flamingo);
   f.grounds = new Float32Array((PENS.flamingo.ring as P2[]).flat());
 }
 
@@ -91,12 +91,18 @@ export function apes(z: Zone) {
   k.fence(part(cf, 0, 8), { style: 'mesh', h: 3.6 }); k.fence(part(cf, 9, cf.length - 1), { style: 'mesh', h: 3.6 });
   k.shelter(HOUSES.chimp as P2[], { h: 2.9, glass: [3] });
   // Poles, decks and ropes.
-  const poles: [number, number, number][] = [[1477, 5, 5.2], [1481.4, 7.6, 4.6], [1479, 11.4, 5], [1474.6, 9, 4.2], [1486, 11.6, 4.4]], deck = (x: number, w: number, y: number, r: number) => { S.box(x - k.x0, y, w - k.z0, r * 2, 0.12, r * 1.7, 0xa3835a, M.BOARDS); };
+  const poles: [number, number, number][] = [[1477, 5, 5.2], [1481.4, 7.6, 4.6], [1479, 11.4, 5], [1474.6, 9, 4.2], [1486, 11.6, 4.4]];
+  /** Platform on four posts. */
+  const deck = (x: number, w: number, y: number, r: number) => {
+    S.box(x - k.x0, y, w - k.z0, r * 2, 0.12, r * 1.7, 0xa3835a, M.BOARDS);
+    for (const u of [-1, 1]) for (const v of [-1, 1]) { const px = x + u * (r - 0.16), pz = w + v * (r * 0.85 - 0.16), g = k.y(px, pz) - 0.3; S.cyl(px - k.x0, pz - k.z0, g, y - 0.05, 0.1, 0.09, 7, 0x8b6f50, M.BOARDS, false); k.B.post(px - k.x0, pz - k.z0, 0.1, g, y); }
+    frame.avoid.push({ x, z: w, r: r * 1.25 });
+  };
   const top = poles.map(([x, w, h]) => { const y = k.y(x, w); S.cyl(x - k.x0, w - k.z0, y - 0.3, y + h, 0.16, 0.13, 7, 0x8b6f50, M.BOARDS); k.B.post(x - k.x0, w - k.z0, 0.17, y - 0.3, y + h); frame.avoid.push({ x, z: w, r: 0.3 }); return y + h; });
   const d0 = k.y(1478, 7.4) + 2.3;
   deck(1478.4, 7.2, d0, 1.5); deck(1480.4, 9.6, d0 + 1.15, 1.1);
   for (const [a, b, s] of [[0, 1, 0.5], [1, 2, 0.6], [2, 3, 0.5], [3, 0, 0.6], [1, 4, 0.9]] as const) { const A = poles[a], B = poles[b], y0 = top[a] - 0.25, y1 = top[b] - 0.25; S.tube([0, 0.25, 0.5, 0.75, 1].map((t) => k.p(A[0] + (B[0] - A[0]) * t, y0 + (y1 - y0) * t - s * 4 * t * (1 - t), A[1] + (B[1] - A[1]) * t)), [0.04, 0.04, 0.04, 0.04, 0.04], 4, 0xc2a874, M.FABRIC, false); }
-  S.beam(k.p(1484.4, k.y(1484.4, 15.4) - 0.1, 15.4), k.p(1480.6, d0, 8.4), 0.2, 0x8b6f50, M.BOARDS);
+  S.beam(k.p(1485.2, k.y(1485.2, 14.6) - 0.1, 14.6), k.p(1479.7, d0 + 0.06, 8.2), 0.2, 0x8b6f50, M.BOARDS); frame.avoid.push({ x: 1484.6, z: 13.9, r: 1.1 }); // a trunk that leans on the lower deck
   k.patch(1479, 8, 5, 4, 0x9a8160);
   frame.avoid.push(k.rock(1469, 1.4, 1.2, 1, 0.8), k.rock(1488.6, 14.8, 1, 0.8, 0.6));
   k.board(1462.6, 4.8, -1, 0.5, 'chimp').board(1476.4, 16.7, -0.4, 0.9, 'chimp');

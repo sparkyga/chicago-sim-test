@@ -74,7 +74,7 @@ export function lionhouse(g: Game): Built {
   holes.forEach((h) => { m.reveal(Xn, N, N + 0.3, h, TRIM, M.STONE, h.sill > F); m.band(Xn, N, -0.05, h, 0.34, TRIM, M.STONE); if (h.sill > F) { m.fill(Xn, N + 0.28, h, 0xffffff, 0, H.glass); m.bars(Xn, N + 0.24, h, [-0.73, 0.73], [h.spring], 0.08, BRONZE); S.box(h.c, h.sill - 0.07, N - 0.06, 5, 0.14, 0.24, TRIM, M.STONE); } });
   m.face(X, S0, X0, X1, 12, EAVE, [], BRICK, M.BRICK);
   for (const c of BAYS) for (const o of [-1.7, 0, 1.7]) { S.box(c + o, 13.75, S0 + 0.02, 1.2, 1.5, 0.06, 0x20282b, M.GLASS, 'l'); S.box(c + o, 12.92, S0 + 0.05, 1.4, 0.12, 0.14, TRIM, M.STONE, 'l'); S.box(c + o, 14.56, S0 + 0.04, 1.4, 0.14, 0.12, TRIM, M.STONE, 'l'); }
-  for (const z of [N - 0.1, S0 + 0.1]) S.box((X0 + X1) / 2, EAVE - 0.16, z, X1 - X0 - 1, 0.34, 0.3, TRIM, M.STONE, 'fk');
+  for (const z of [N - 0.1, S0 + 0.1]) S.box((X0 + X1) / 2, EAVE - 0.16, z, X1 - X0 - 1.2, 0.34, 0.3, TRIM, M.STONE, 'fk');
 
   // Low aisle on the south side, with three bays that used to be cages.
   const A0 = -31.2, A1 = 32.1, AZ = 12.1, bays: [number, number, number][] = [[-19.2, -11.3, 15.4], [-6.1, 1.5, 15.4], [19.05, 27.05, 14.4]], low = 6.2, cap = 12.7;
@@ -231,7 +231,7 @@ export function greathall(g: Game): Built {
   const foot = (z: number, s: 1 | -1, gaps: Hole[]) => { const at = (a: number, b: number, h: number) => { if (b - a > 0.02) S.box((a + b) / 2, F + h / 2, z + s * 0.015, b - a, h, 0.03, 0x5f3b2a, M.TILE, s > 0 ? 'bl' : 'br'); }; let u = x0; for (const h of gaps) { at(u, h.c - h.r, 1.15); if (h.sill > F) at(h.c - h.r, h.c + h.r, h.sill - F); u = h.c + h.r; } at(u, x1, 1.15); };
   foot(zn, 1, holes);
   for (const h of holes) { m.reveal(X, zn, N + 0.3, h, TERRA, M.TILE, h.sill > F); m.band(X, zn, 0.06, h, 0.3, TERRA, M.TILE); }
-  for (const c of [-BAY, 0, BAY]) S.quad([c - 2.2, F + 0.003, zn + 0.03], [c + 2.2, F + 0.003, zn + 0.03], [c + 2.2, F - 0.02, N - 0.25], [c - 2.2, F - 0.02, N - 0.25], 0xb8ad99, M.STONE);
+  for (const c of [-BAY, 0, BAY]) for (const [za, zb, dip] of [[zn + 0.03, N - 0.03, 0], [N - 0.03, N - 0.25, 0.023]]) S.quad([c - 2.2, F + 0.003, za], [c + 2.2, F + 0.003, za], [c + 2.2, F + 0.003 - dip, zb], [c - 2.2, F + 0.003 - dip, zb], 0xb8ad99, M.STONE); // its far edge dips below the floor of the pavilion
   B.floors.quad(B.world(-9.6, F, N - 0.4), B.world(9.6, F, N - 0.4), B.world(9.6, F, zn), B.world(-9.6, F, zn), 0.3);
   // South side: the old dens, closed with tiles.
   const dens = BAYS.map((c) => arch(c)), glaze = [0x3f6f63, 0x2f5f78, 0x8c5a2e];
