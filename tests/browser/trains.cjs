@@ -13,11 +13,14 @@ const { readFileSync } = require('fs');
     for (const st of T.stations) {
       const r = [...st.tracks.keys()][0], R = g.atlas.trains[r], stop = R.stops.map(([n, d]) => { const i = Math.round(d / R.step) * 3; return { n, x: R.p[i] / 20, z: R.p[i + 2] / 20 }; }).sort((a, b) => Math.hypot(a.x - st.plan.x, a.z - st.plan.z) - Math.hypot(b.x - st.plan.x, b.z - st.plan.z))[0];
       g.goTo(stop.x, stop.z); await settle();
-      const [lx, lz] = st.local(P.x, P.z), [dx, dz] = st.plan.door, look = st.yaw(st.plan.look[0] - lx, st.plan.look[1] - lz), turn = Math.abs(((P.yaw - look + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
-      const res = { id: st.plan.id, away: Math.hypot(lx - dx, lz - dz), turn, ground: P.on.kind, up: [] };
+      const [lx, lz] = st.local(P.x, P.z), [dx, dz] = st.plan.door, [sx, sz] = st.plan.stand ?? st.plan.door, look = st.yaw(st.plan.look[0] - lx, st.plan.look[1] - lz), turn = Math.abs(((P.yaw - look + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+      const res = { id: st.plan.id, away: Math.hypot(lx - sx, lz - sz), turn, ground: P.on.kind, up: [] };
       for (const i of st.plan.plats.keys()) {
-        if (i) { const [X, Z] = st.world(dx, dz); P.place(X, Z); }
-        const way = T.crowd.wayUp(st, i), bad = bot(way.slice(1)), [x, z] = st.local(P.x, P.z), at = st.on(x, z);
+        const way = T.crowd.wayUp(st, i);
+        // Who lands beside the door walks up from there, by the point of the way that is nearest, and then once more from the door like everybody else.
+        if (!i && st.plan.stand) { const far = way.slice(0, 4).map((q) => Math.hypot(q[0] - P.x, q[2] - P.z)), bad = bot(way.slice(far.indexOf(Math.min(...far)))), [x, z] = st.local(P.x, P.z), at = st.on(x, z); res.up.push({ from: 'stand', bad: bad && st.local(bad[2], bad[4]).map((v) => +v.toFixed(1)), on: !!at && st.plan.plats.indexOf(at) === i, off: at ? Math.abs(P.y - st.height(at, x, z)) : 9 }); }
+        if (i || st.plan.stand) { const [X, Z] = st.world(dx, dz); P.place(X, Z); }
+        const bad = bot(way.slice(1)), [x, z] = st.local(P.x, P.z), at = st.on(x, z);
         res.up.push({ bad: bad && st.local(bad[2], bad[4]).map((v) => +v.toFixed(1)), on: !!at && st.plan.plats.indexOf(at) === i, off: at ? Math.abs(P.y - st.height(at, x, z)) : 9 });
       }
       // Past every bench, shelter and column there is a way along the edge, also while a train stands there.
@@ -33,7 +36,7 @@ const { readFileSync } = require('fs');
   const lost = walks.filter((w) => w.away > 1.6 || w.turn > 0.2 || w.ground === 'roof');
   t.ok(walks.length === 14 && !lost.length, `the map puts visitors in front of all ${walks.length} stations, facing them ${JSON.stringify(lost)}`);
   const stuck = walks.flatMap((w) => w.up.map((u, i) => ({ id: w.id, i, ...u })).filter((u) => u.bad || !u.on || u.off > 0.12));
-  t.ok(!stuck.length, `all ${walks.reduce((s, w) => s + w.up.length, 0)} platforms are reached on foot through doors, gates and stairs ${JSON.stringify(stuck)}`);
+  t.ok(!stuck.length, `all ${walks.reduce((s, w) => s + w.up.filter((u) => !u.from).length, 0)} platforms are reached on foot through doors, gates and stairs ${JSON.stringify(stuck)}`);
 
   const tight = walks.flatMap((w) => w.tight);
   t.ok(!tight.length, `every platform can be walked from end to end, past benches and shelters and a standing train ${JSON.stringify(tight).slice(0, 400)}`);
