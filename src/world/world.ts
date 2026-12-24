@@ -329,7 +329,7 @@ export class World {
    *  railings of bridges, which still hold people: the module draws others. `raised` takes painted lines and slivers of sidewalk and
    *  lawn out of a road the module paves, above that many metres; with `beside` only what is drawn of slivers, where the module has a sidewalk.
    *  `earth` turns bare earth into lawn, where the map still has a building site.
-   *  `posts` leaves out the posts under a canopy. `swept` keeps the blanket of snow off a convex ring, `plants` yards and small plants off any. */
+   *  `posts` leaves out the posts under a canopy and the girders under a raised railroad. `swept` keeps the blanket of snow off a convex ring, `plants` yards and small plants off any. */
   clearing(ring: [number, number][], o: { trees?: boolean; furniture?: boolean; cars?: boolean; buildings?: boolean; decks?: boolean; doors?: boolean; bare?: boolean; rails?: boolean; raised?: number; beside?: boolean; earth?: boolean; posts?: boolean; swept?: boolean; plants?: boolean } = {}) {
     const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), { trees = true, furniture = true, cars = true, buildings = false, decks = false, doors = false, bare = false, rails = false, raised, beside = false, earth = false, posts = false, swept = false, plants = false } = o;
     this.clearings.push({ ring, box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], what: (trees ? 1 : 0) | (furniture ? 2 : 0) | (cars ? 4 : 0) | (buildings ? 8 : 0) | (decks ? 16 : 0) | (doors ? 32 : 0) | (bare ? 64 : 0) | (rails ? 128 : 0) | (raised === undefined ? 0 : beside ? 512 : 256) | (earth ? 1024 : 0) | (posts ? 2048 : 0) | (swept ? 8192 : 0) | (plants ? PEN : 0), y: raised });

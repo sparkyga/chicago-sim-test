@@ -126,6 +126,7 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, le
   const rise = (x: number, z: number, y: number) => { hit = -1; D?.each(x, z, (h, _t, c) => { if (Math.abs(h - y) < 0.45 && (hit < 0 || RAISE[c] < hit)) hit = RAISE[c]; }); return hit; };
   const steps: number[] = [];
   for (let s = 0; s < sk.length / 6; s++) {
+    if (sk[s * 6 + 4] === C.WALL && !isWater(sk[s * 6 + 5])) continue; // the same height as the road, so no curb
     if (D && !isWater(sk[s * 6 + 5])) { const x = (sk[s * 6] + sk[s * 6 + 2]) * q / 2, z = (sk[s * 6 + 1] + sk[s * 6 + 3]) * q / 2, y = H.at(x, z) + RAISE[sk[s * 6 + 4]]; if ([[0, 0], [0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]].some(([a, b]) => rise(x + a, z + b, y) === 0)) continue; }
     steps.push(s);
   }
@@ -141,10 +142,13 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, le
   const V = nv + (ns + caps + nq) * 4 + kerbs * 4 + nd * 2 + (dkb + de + par * 2) * 4;
   const pos = new Float32Array(V * 3), nrm = new Int8Array(V * 4), cls = new Uint8Array(V);
   const idx = new Uint32Array(gi.length + (ns + caps + nq + kerbs) * 6 + (nd ? di.length * 2 : 0) + (dkb + de + par * 2) * 6);
+  // Beside a sidewalk the edge of a wall reaches up to it, so that no slit is left.
+  const high = new Set<number>(), key = (i: number) => gxy[i * 2] * 65536 + gxy[i * 2 + 1];
+  if (gk.includes(C.WALL)) for (let i = 0; i < nv; i++) if (RAISE[gk[i]] > 0) high.add(key(i));
   for (let i = 0; i < nv; i++) {
     const x = gxy[i * 2] * q, z = gxy[i * 2 + 1] * q;
     pos[i * 3] = x;
-    const raw = H.at(x, z) + RAISE[gk[i]], y = level ? level(x, z, gk[i], raw) : raw;
+    const raw = H.at(x, z) + (gk[i] === C.WALL && high.has(key(i)) ? CURB_H : RAISE[gk[i]]), y = level ? level(x, z, gk[i], raw) : raw;
     pos[i * 3 + 1] = y;
     pos[i * 3 + 2] = z;
     cls[i] = gk[i];
