@@ -5,7 +5,7 @@
 | Building | Source | What was done | Before | After |
 |---|---|---|---|---|
 | Pulaski Park fieldhouse, 1419 W Blackhawk | seven photos, nomination for the National Register | drawn whole: roofs of green tile, veranda, dormers, tower, timbered east end, twin gables in the west, loggia, two gymnasiums | 1 | 9 |
-| Pulaski Park | two photos, map | bath house, pool with deck, fence and chairs, spray pool, ball field with backstop, two light towers, posts and curb on Noble, garden, benches, signs | 3 | 8 |
+| Pulaski Park | two photos, map | bath house, pool with deck, fence and chairs, spray pool, ball field with backstop, two light towers, posts and curb on Noble, garden, benches, picnic shelter, signs | 3 | 8 |
 | Rowe Elementary, 1424 N Cleaver | one sharp photo of the front | drawn whole, yard with fence and hoops; sides follow the front | 3 | 9 |
 | Holy Trinity High School, 1443 W Division | two photos | drawn whole: stone tower with pinnacles and cross | 3 | 8 |
 | Peabody School, 1444 W Augusta | five photos | drawn whole: stone floor, portal, clay parapet | 3 | 9 |
@@ -37,7 +37,7 @@ Were there already and untouched: Holy Trinity Church, St. Stanislaus Kostka Chu
 
 Left to the rules, no photo that surely shows them: The Frontier, Mott St, The Ace on Ashland, Home Depot, Ally, the car dealers on Elston, the filling stations.
 
-Checks: `tsc`, `book`, `fronts`, `parts` pass. `houses` names no building of this part any more after the last two pages were added, but it was not run again after them; it still names places of other parts (`waller`, `nnskinner`, `archery`, `nnjoseph`, `clark`, `edge:124`). On foot: 26 blocks of 160 m around everything new, every doubtful place tried, nobody stuck. Over the 6,000 triangles of the brief: Montessori (three mapped buildings) 11,800, Rowe Elementary 10,400, the fieldhouse 9,600, the settlement house 9,400, Holy Trinity High 8,700, the parish hall with the rectory 8,100.
+Checks: `tsc`, `book`, `fronts`, `parts` pass. `houses` names no building of this part any more after the last two pages were added, but it was not run again after them; it still names places of other parts (`waller`, `nnskinner`, `archery`, `nnjoseph`, `clark`, `edge:124`). On foot: 28 blocks of 160 m around everything new, every doubtful place tried, nobody stuck. Over the 6,000 triangles of the brief: Montessori (three mapped buildings) 11,800, Rowe Elementary 10,400, the fieldhouse 9,600, the settlement house 9,400, Holy Trinity High 8,700, the parish hall with the rectory 8,100.
 
 ## Lines for LOG.md
 

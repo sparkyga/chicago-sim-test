@@ -38,6 +38,15 @@ function bathhouse(k: Kit) {
   // Doors to the deck, and a line of them under the eaves of the yard between the wings.
   p.frame(-17.05, 0, 4, Math.PI); S.box(0.04, 1.3, 0, 0.1, 2.7, 2.2, 0x4a3328); S.box(0.1, 1.3, 0, 0.02, 2.4, 0.06, 0x241a14); p.frame(-0.1, 0, 9.7, -Math.PI / 2); S.box(0.04, 1.2, 0, 0.1, 2.5, 2, 0x4a3328); p.board(3.4, 0.4, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'PULASKI POOL', w / 2, h / 2, w * 0.96, h * 0.86, '#4b3a28', { weight: 700 }); }, 0.05, 2.85, 0, { on: true, cut: true, px: 60 }); p.frame();
 }
+/** Picnic shelter by Noble Street: posts of dark timber, trusses, a shingled roof that is closed below, and two tables under it. */
+export const SHELTER: XZ[] = [[-1080.4, 1611.4], [-1080.3, 1615.8], [-1070.4, 1615.5], [-1070.5, 1611.1]];
+function shelter(k: Kit) {
+  const p = k.at(-1075.4, 1613.45, 0.0215), S = p.draw, W = 0x4b392d, T = 0x6b6259, E = 2.7, R = 4.3, L = 5.6, H = 2.75; p.box(0, 0.02, 0, L * 2, 0.12, H * 2, 0xb9b3a4, CUT);
+  for (const u of [-4.6, -1.55, 1.55, 4.6]) { for (const v of [2.1, -2.1]) { S.box(u, E / 2, v, 0.2, E, 0.2, W, 0, 'tb'); p.post(u, v, 0.14, -0.2, E); S.beam([u, 1.9, v], [u, E - 0.05, v * 0.62], 0.12, W); } S.box(u, E, 0, 0.16, 0.22, 4.5, W); S.beam([u, E, 0], [u, R - 0.2, 0], 0.14, W); } for (const v of [2.1, -2.1]) S.box(0, E + 0.05, v, L * 2 - 0.5, 0.2, 0.16, W);
+  const e = E - 0.12; for (const s of [1, -1]) { S.quad([-L, e, s * H], [L, e, s * H], [L, R, 0], [-L, R, 0], T, M.SHINGLE, true); S.quad([-L, e - 0.14, s * H], [L, e - 0.14, s * H], [L, R - 0.14, 0], [-L, R - 0.14, 0], 0x8a6a48, M.BOARDS, true); S.box(0, e - 0.06, s * H, L * 2, 0.18, 0.08, W); for (const u of [L, -L]) { S.quad([u, e - 0.16, s * H], [u, e + 0.03, s * H], [u, R + 0.03, 0], [u, R - 0.16, 0], W, 0, true); } }
+  for (const u of [L - 0.95, -L + 0.95]) S.quad([u, E, 2.35], [u, E, -2.35], [u, R - 0.15, 0], [u, R - 0.15, 0], 0x8a6a48, M.PLANKS, true); p.slopes([-L, 0], [L, 0], H, E, R);
+  for (const u of [-2.9, 2.9]) { S.box(u, 0.76, 0, 1.9, 0.07, 0.8, 0x8a6a48, M.BOARDS); for (const v of [0.75, -0.75]) { S.box(u, 0.45, v, 1.9, 0.06, 0.28, 0x8a6a48, M.BOARDS); p.block([[u - 0.95, v - 0.14], [u + 0.95, v - 0.14], [u + 0.95, v + 0.14], [u - 0.95, v + 0.14]], 0, 0.48); } for (const q of [-0.65, 0.65]) { S.beam([u + q, 0.05, 0.7], [u + q, 0.74, 0.25], 0.08, W); S.beam([u + q, 0.05, -0.7], [u + q, 0.74, -0.25], 0.08, W); S.box(u + q, 0.4, 0, 0.07, 0.07, 1.6, W); } p.block([[u - 0.95, -0.4], [u + 0.95, -0.4], [u + 0.95, 0.4], [u - 0.95, 0.4]], 0, 0.8); }
+}
 /** Pool deck of Pulaski Park, with the house beside it. */
 const DECK: XZ[] = [[-1142.6, 1583.6], [-1141.6, 1636], [-1118.4, 1635.6], [-1119.2, 1583.4]], POOL = [-1139.4, 1587.1, -1121.4, 1632.7];
 function pulaskiStreet(k: Kit) {
@@ -82,8 +91,9 @@ export function grounds(g: Game) {
   repave(g, DECK, { [C.LAWN]: C.PAVED, [C.GRASS]: C.PAVED, [C.WOODS]: C.PAVED });
   repave(g, [[-1200, 1395.4], [-1167.8, 1394.8], [-1169.2, 1328], [-1200.4, 1328]], { [C.LAWN]: C.PAVED, [C.GRASS]: C.PAVED });
   clear(g, -1131, 1610, 13, { furniture: false }); clear(g, -1102.6, 1590.6, 8, { furniture: false }); clear(g, -1140, 1569, 5); g.world.clearing([[-1198, 1393], [-1171, 1392], [-1172, 1322], [-1198, 1322]], { cars: false });
-  scenery(group(g, 'pulaskistreet', -1105, 1448, 'chunk', pulaskiStreet, pulaskiGarden)); group(g, 'pulaskipark', -1105, 1540, 230, pulaskiPark); group(g, 'pulaskiside', -1065, 1555, 230, pulaskiSide); group(g, 'pulaskipool', -1130, 1610, 230, pool); group(g, 'pulaskibath', -1102, 1617, 'chunk', bathhouse); group(g, 'pulaskispray', -1102.6, 1590.6, 180, spray);
+  scenery(group(g, 'pulaskistreet', -1105, 1448, 'chunk', pulaskiStreet, pulaskiGarden)); group(g, 'pulaskipark', -1105, 1540, 230, pulaskiPark); group(g, 'pulaskiside', -1065, 1555, 230, pulaskiSide); group(g, 'pulaskipool', -1130, 1610, 230, pool); group(g, 'pulaskibath', -1102, 1617, 'chunk', bathhouse); group(g, 'pulaskishelter', -1075, 1613, 'chunk', shelter); group(g, 'pulaskispray', -1102.6, 1590.6, 180, spray);
   group(g, 'roweyard', -1182, 1355, 230, roweYard);
+  repave(g, [[-1333.4, 1758.4], [-1333.1, 1790.4], [-1259.6, 1789.6], [-1259.9, 1753.2], [-1295.4, 1753.5], [-1295.4, 1758]], { [C.PLAYGROUND]: C.PAVED });
   // Playgrounds the map knows only by their outline, and the names of small parks.
   group(g, 'montessoriplay', -1296, 1773, 200, (k) => { P.playground(k.at(-1284, 1773), { size: 3, seed: 2 }); P.playground(k.at(-1318, 1774, Q), { size: 1, seed: 1 }); P.ironFence(k, [[-1260.6, 1788.6], [-1332.2, 1789.4], [-1332.6, 1759.4], [-1295.4, 1758.8], [-1295.4, 1754.4], [-1260.8, 1754]], { h: 1.5, closed: true, gates: [[-1284, 1789], [-1318, 1789.2]], gap: 3 }); });
   group(g, 'cleaverplay', -1224, 1878, 170, (k) => P.playground(k.at(-1222.4, 1874, Q), { size: 2, seed: 4 }));
