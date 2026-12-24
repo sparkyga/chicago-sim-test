@@ -7,7 +7,7 @@ import { again, ahead, HOLES, MOST, toLocal, toWorld, type Hole } from './course
 import { Golfer, golferOf, LONG, type Doing } from './golfer';
 import { golf as sound } from './golfsounds';
 import { buildCourse, clearCourse, course, HUT, MID } from './greens';
-import { audio, clamp, clubShape, cos, D, Hold, hypot, type Kit, type Play, lag, max, min, mix, PI, sin, turnTo, type V3, yawTo } from './kit';
+import { audio, clamp, clubShape, cos, D, GAP, Hold, hypot, type Kit, type Play, lag, max, min, mix, PI, sin, turnTo, type V3, yawTo } from './kit';
 import { Ball3, Line } from './golfmarks';
 import { ball, hit, play, R, STEP, step, trace, type Heard, type P2 } from './putt';
 
@@ -313,7 +313,8 @@ export class Rounds {
     };
     let dist = 2.35, tilt = 0, back = 0, pin = 0, foot = P.y;
     const settle = () => { if (count >= MOST - 1) { close = null; finish(MOST, `Picked up, ${MOST}`); return; } phase = 'aim'; hold.take(); s = 0; if (close) { close = null; kit.cut(); } if (looked < 0.6) { turning = true; yaw1 = P.yaw; } stepUp(); };
-    kit.start(a, () => { this.playing = false; this.hand(false); line.hide(); this.white.hide(); course.flag.get(h.id)?.(0); card(g).close(); this.lens(0); });
+    GAP.value = 2.1;
+    kit.start(a, () => { GAP.value = 0; this.playing = false; this.hand(false); line.hide(); this.white.hide(); course.flag.get(h.id)?.(0); card(g).close(); this.lens(0); });
   }
   /** Opening angle of the lens, or 0 for the one of the settings. */
   private lens(fov: number) { const { stage, settings } = this.g, z = fov ? fov - settings.fov : 0; if (stage.zoom !== z) { stage.zoom = z; stage.lens(); } }

@@ -221,7 +221,7 @@ export function flatiron(g: Game, kit: Kit) {
     ART.forEach((h, i) => { const s = signs.draw(1.02, 0.25, (c, w, hh) => { c.fillStyle = '#fbfaf5'; c.fillRect(0, 0, w, hh); JOKES[i].forEach((t, k, l) => letters(c, t, w / 2, hh * (l.length > 1 ? 0.3 + k * 0.42 : 0.5), w * 0.93, hh * (l.length > 1 ? 0.36 : 0.42), '#3b3d40', 600)); }), [px, pz] = stand(h), [X, Z] = local(h.id, px, pz), a = h.a + PI - 0.12, up = base + h.h(0, 0, 0)! + 0.9 - 0.48; S.at(X, up, Z, a); S.box(0.02, 0, 0, 0.045, 0.28, 1.05, 0x2a2c2f); signs.put(s, X + cos(a) * 0.052, up, Z - sin(a) * 0.052, a); });
     S.at(0, 0, 0);
 
-    const body = new THREE.Mesh(geometry(S.done()), ARTY), sign = signs.mesh(0.3), pictures = art.mesh(), cloth = flags(ART, HOUSE, 0xff4b36, 0xf7f3e6, { material: ARTY, code: P.GLOW });
+    const body = new THREE.Mesh(geometry(S.done()), ARTY), sign = signs.mesh(0.3, true), pictures = art.mesh(), cloth = flags(ART, HOUSE, 0xff4b36, 0xf7f3e6, { material: ARTY, code: P.GLOW });
     body.name = 'flatiron-room'; pictures.name = 'flatiron-art'; stars(sign); cloth.castShadow = false;
     room.y0 = car.y0 = Y - 0.15; room.y1 = car.y1 = Y + HIGH + 0.15;
     const day = new THREE.Color(), dark = new THREE.Color(), c0 = 0xfff6ea, c1 = 0x5a3cff;

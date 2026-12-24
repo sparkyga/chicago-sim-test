@@ -10,7 +10,7 @@ import type { Room } from '../../render/rooms';
 import { C } from '../../world/classes';
 import { Shape } from '../../world/build/shape';
 import { BRIDGE, CITY, DRAW, HOLES, leaf, MILL, PAN, PARK, ROCK, toWorld, type Hole, type Kerb } from './course';
-import { audio, Boards, cos, hypot, type Kit, letters, max, min, PI, seeded, sin, SWEPT, type V3 } from './kit';
+import { audio, Boards, cos, hypot, type Kit, letters, max, min, PI, seeded, sin, SHY, SWEPT, type V3 } from './kit';
 import type { P2 } from './putt';
 
 /** Middle of the course: the drawing is kept around it. */
@@ -296,7 +296,7 @@ export function buildCourse(g: Game, kit: Kit): Built {
   S.at(0, 0, 0);
   hut(BB, g, signs, rnd);
   boards(signs, HOLES, S, ground);
-  const pins = tees(signs, S, HOLES, MID, (x, z) => ground(x, z), (h) => !!g.store.data.counts[`ace:${h.id}`]);
+  const pins = tees(signs, F, HOLES, MID, (x, z) => ground(x, z), (h) => !!g.store.data.counts[`ace:${h.id}`]);
 
   // The keeper, and what they are doing.
   const f = folk(seeded(77)); f.wear = WEAR.apron | WEAR.cap; f.accent = 0x3d6b57;
@@ -305,7 +305,7 @@ export function buildCourse(g: Game, kit: Kit): Built {
 
   // Fades out toward its sides where the shader knows how to (`soft`).
   const evening = { ...EVENING, y0: -5, y1: 32, level: 0, keep: 1, soft: 13, color: 0xffedcf } as Room;
-  const art = signs.mesh(0.3), green = solid(F);
+  const art = signs.mesh(0.3, true), green = solid(F);
   pins(art);
   green.material = SWEPT;
   let bell = false, creak = 0;
@@ -430,8 +430,8 @@ export function tees(signs: Boards, S: Shape, holes: Hole[], mid: { x: number; z
     const [px, pz] = where(h), [X0, Z0] = toWorld(h, px, pz), X = X0 - mid.x, Z = Z0 - mid.z, y0 = ground(X0, Z0), y = course.base[h.id] + h.h(0, 0, 0)!;
     // Faces whoever stands at the tee.
     const a = h.a + PI - 0.12, c = cos(a), n = sin(a), up = y + 0.9;
-    S.at(0, 0, 0); for (const k of [-0.36, 0.36]) S.beam([X - n * k, y0 - 0.2, Z - c * k], [X - n * k, up, Z - c * k], 0.05, look.post);
-    S.at(X, up, Z, a); S.box(0.02, 0, 0, 0.045, H + 0.05, W + 0.05, look.post);
+    S.at(0, 0, 0); for (const k of [-0.36, 0.36]) S.beam([X - n * k, y0 - 0.2, Z - c * k], [X - n * k, up, Z - c * k], 0.05, look.post, SHY);
+    S.at(X, up, Z, a); S.box(0.02, 0, 0, 0.045, H + 0.05, W + 0.05, look.post, SHY);
     signs.put(s, X + c * 0.052, up, Z - n * 0.052, a);
     // The star sits on the upper right corner, a little crooked.
     const q = (u: number, v: number): V3 => { const e = 0.16, k = W / 2 - 0.05 + (u * cos(e) - v * sin(e)) * 0.125, w = H / 2 - 0.05 + (u * sin(e) + v * cos(e)) * 0.125; return [X + c * 0.058 - n * k, up + w, Z - n * 0.058 - c * k]; }, full = [q(-1, -1), q(1, -1), q(1, 1), q(-1, 1)];

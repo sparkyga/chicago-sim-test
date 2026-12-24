@@ -3,7 +3,7 @@ import { propMaterial } from '../../render/materials';
 import type { Shape } from '../../world/build/shape';
 import { ART, ROOM, WAVE } from './artgolf';
 import { BLACK } from './gallery';
-import { hypot, min, type V3 } from './kit';
+import { hypot, min, shy, type V3 } from './kit';
 import type { P2 } from './putt';
 
 /** Paint for the third floor of the Flat Iron: one material for all of it, with colours that wake up under black light, neon that is
@@ -51,6 +51,7 @@ export const ARTY = propMaterial();
     F = put(F, 'gDry = 1.0 - rm.a;', 'gDry = 1.0;');
     s.fragmentShader = put(F, 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, max(vWP.y - 9.0, 0.0)) * 0.8;', '');
   };
+  shy(ARTY, false);
 }
 export const rgb = (c: number, k: number): [number, number, number] => [16, 8, 0].map((b) => min(255, Math.round(((c >> b) & 255) * k))) as [number, number, number];
 /** A flat sheet with light painted on it: a corner, two edges whose cross product looks at the reader, pieces, colour, and the brightness at every point. */

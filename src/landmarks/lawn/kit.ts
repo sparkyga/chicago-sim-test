@@ -37,6 +37,19 @@ const TINT = lambert({
 /** Hand-built things under a roof or swept clean: neither snow nor rain on them. */
 export const SWEPT = propMaterial();
 { const f = SWEPT.onBeforeCompile; SWEPT.customProgramCacheKey = () => 'lawn-swept'; SWEPT.onBeforeCompile = (s, r) => { f.call(SWEPT, s, r); s.fragmentShader = s.fragmentShader.replace('gDry = 1.0 - rm.a;', 'gDry = 1.0;'); }; }
+/** Signs beside a lane give way to the camera of whoever plays there: within this many metres they dissolve, 0 for never. Posts and frames say with the code `SHY` that they belong to a sign. */
+export const GAP = { value: 0 }, SHY = 249;
+export function shy<T extends THREE.Material>(m: T, all = true): T {
+  const was = m.onBeforeCompile, key = m.customProgramCacheKey(), away = 'if (uGap > 0.0 && smoothstep(0.7, 1.0, distance(cameraPosition, vWP) / uGap) < fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))))) discard;';
+  m.customProgramCacheKey = () => `${key}-shy`;
+  m.onBeforeCompile = (s, r) => {
+    was.call(m, s, r); s.uniforms.uGap = GAP; const spot = all ? 'glow = vec3(0.0);' : 'int k = int(vCol.a * 255.0 + 0.5);';
+    if (!s.fragmentShader.includes(spot)) console.error(`signs cannot dissolve: the shared shader has no "${spot}" any more`);
+    s.fragmentShader = s.fragmentShader.replace('varying vec3 vWP;', 'varying vec3 vWP;\nuniform float uGap;').replace(spot, all ? `${spot} ${away}` : `${spot} if (k == ${SHY}) { k = 0; ${away} }`);
+  };
+  return m;
+}
+shy(SWEPT, false);
 /** There is enough snow on the ground that white things get lost in it. */
 export const snowy = () => U.uSnow.value > 0.35;
 
@@ -247,11 +260,12 @@ export class Boards {
     this.quad(s, p[0], p[1], p[2], p[3]);
     at.forEach(([a, b], i) => { this.uv[k + i * 2] = mix(u0, u1, a); this.uv[k + i * 2 + 1] = mix(v0, v1, b); });
   }
-  mesh(lit = 0) {
+  /** `near` lets it dissolve before the camera of a golfer, see `GAP`. */
+  mesh(lit = 0, near = false) {
     const t = paint(this.size, this.size, (c) => { for (const f of this.jobs) f(c); }), g = new THREE.BufferGeometry();
     t.generateMipmaps = true; t.anisotropy = 8;
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nrm, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2)); g.setIndex(this.idx);
-    const mat = decalMaterial(t, lit);
+    const mat = near ? shy(decalMaterial(t, lit)) : decalMaterial(t, lit);
     mat.userData.own = true;
     const m = new THREE.Mesh(g, mat);
     m.receiveShadow = true;

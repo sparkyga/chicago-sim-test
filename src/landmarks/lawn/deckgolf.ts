@@ -36,7 +36,7 @@ export function deckgolf(g: Game, kit: Kit) {
   R.add({ id: 'deck', site: SITE, holes: DECK, x: mx, z: mz, near: 34, leave: 46, take: '', left: 'The putter stays on board.', name: 'Deck golf', counts: false });
 
   function build(): Built {
-    const base = SHIP.y + UP, BB = new Builder(MID.x, 0, MID.z, 0), S = BB.draw, F = new Shape(), L = new Shape(), signs = new Boards(1024, 230), local = (x: number, y: number, z: number): V3 => { const [X, Y, Z_] = B.world(x, y, z); return [X - MID.x, Y, Z_ - MID.z]; }, dir: V3 = [cos(SHIP.a), 0, -sin(SHIP.a)];
+    const base = SHIP.y + UP, BB = new Builder(MID.x, 0, MID.z, 0), S = new Shape(), F = new Shape(), L = new Shape(), signs = new Boards(1024, 230), local = (x: number, y: number, z: number): V3 => { const [X, Y, Z_] = B.world(x, y, z); return [X - MID.x, Y, Z_ - MID.z]; }, dir: V3 = [cos(SHIP.a), 0, -sin(SHIP.a)];
     // ---- what rolls: felt, borders, posts, cups. Drawn level, and tilted together about the middle line of the lanes ----
     for (const h of DECK) {
       course.base[h.id] = base; felt(F, BB, { ...h, h: (x, z) => h.h(x, z, 0) }, base, MID, () => 0x2f7f9c); F.at(h.x - MID.x, base, h.z - MID.z, h.a);
@@ -61,12 +61,12 @@ export function deckgolf(g: Game, kit: Kit) {
     // Lanterns: they show the roll three times as large as it is.
     L.cyl(0, 0, -0.34, 0, 0.006, 0.006, 4, 0x2b3338); L.cyl(0, 0, -0.4, -0.34, 0.09, 0.03, 8, NAVY); L.cyl(0, 0, -0.62, -0.4, 0.075, 0.075, 8, 0xfff0c8, M.LAMP); L.cyl(0, 0, -0.66, -0.62, 0.085, 0.085, 8, NAVY);
 
-    const roll = new THREE.Group(), body = new THREE.Mesh(geometry(F.done()), SWEPT), sign = signs.mesh(0.35), cloth = flags(DECK, MID, RED), lamps = new THREE.InstancedMesh(geometry(L.done()), SWEPT, posts.length + 1);
-    body.receiveShadow = true; roll.add(body, cloth); roll.name = 'deckgolf-roll'; stars(sign); lamps.frustumCulled = cloth.castShadow = false;
+    const roll = new THREE.Group(), body = new THREE.Mesh(geometry(F.done()), SWEPT), still = new THREE.Mesh(geometry(S.done()), SWEPT), sign = signs.mesh(0.35, true), cloth = flags(DECK, MID, RED), lamps = new THREE.InstancedMesh(geometry(L.done()), SWEPT, posts.length + 1);
+    body.receiveShadow = still.receiveShadow = still.castShadow = true; roll.add(body, cloth); roll.name = 'deckgolf-roll'; stars(sign); lamps.frustumCulled = cloth.castShadow = false;
     const axis = new THREE.Vector3(...dir), q = new THREE.Quaternion(), p = new THREE.Vector3(0, base, 0), v = new THREE.Vector3(), m = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1), half = new THREE.Vector3(0.5, 0.52, 0.5);
     const light: Room = { x: mx, z: mz, a: SHIP.a, hx: 26, hz: 3.6, y0: SHIP.y + 2.6, y1: SHIP.y + 7.5, level: 0, keep: 1, soft: 2, color: 0xffe6b8 };
     return BB.built({
-      extra: [roll, sign, lamps], rooms: [light],
+      extra: [roll, still, sign, lamps], rooms: [light],
       update: (dt, dist) => {
         const T = (course.clock[21] = course.clock[22] = course.clock[23] = course.clock[21] + dt), s = swell(T), was = swell(T - dt); light.level = 0.42 * U.uNight.value;
         q.setFromAxisAngle(axis, -Math.atan(s)); roll.quaternion.copy(q); roll.position.copy(p).sub(v.copy(p).applyQuaternion(q));
