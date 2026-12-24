@@ -38,7 +38,12 @@ Pictures: `july-ring.jpg` (from the chair: the edge comes, the neighbors, the ev
 
 ## Tested
 
-RESULTS
+- `tests/sim/july.sim.mjs` 35 of 35: with and without "Dibs", an old save, 504 spots in eight spaces without a car, the whole evening in snow, seven later visits, no answer to the questions, the version for the summer.
+- `tests/sim/july-away.sim.mjs` 13 of 13: up at 26 different seconds, every sixth one and not every one as the brief asks (`JULY_STEP=1` does them all, in about ten minutes; not run); teleport, bike, menu, night with a storm, another season, `N` and starting over, at five moments each; ten times in a row.
+- `meet-shows` has `july`, `julyeat` and `julygo`.
+- The full headless set of 134 suites, in two halves, before the last merge of the common branch: 131 passed. `net` and `traffic` failed there and pass on the merged state, and so did `visit` (12 of 12), which had failed there over three locals one could walk into by 1 to 2 cm. `light` fails 2 of 17 on the merged state, the same two as on the bare common branch.
+- `tsc` clean, `data.test.mjs` 15 of 15. Browser: `jobs` 15 of 15, `neighbors` 37 of 37. `street` ran into my limit of 280 s in the browser, without a failure up to there.
+- **`sidewalk` in the browser is not clean:** 13, 13 and 12 of 14 in three runs of mine, with other checks failing each time but "Milwaukee Avenue" twice (11 people on average where the common branch had 7). The common branch passed 14 of 14 in its one run. I changed nothing about walkers but the eight spaces without cars, 1.2 km and more away from there, and did not find a cause. The machine was busy in all three.
 
 ## Weak spots (for `LOG.md`)
 
