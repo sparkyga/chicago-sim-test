@@ -11,38 +11,38 @@ import { blade, box, clear, group, quarter, write, SERIF, type Draw, type Kit, t
 export function streetsnorth(g: Game) {
   // The best fronts are not hidden behind a tree.
   for (const [x, z, r] of [[-369, -2206, 6], [-1568, -2207, 6], [-1580, -2193, 5], [-1561, -2171, 8], [-693, -1362, 6], [-1700, -2460, 6], [-1650, -2181, 6], [-1660, -2181, 6], [-1671, -2181, 6]]) clear(g, x, z, r, { furniture: false });
-  quarter(g, 'lincolnbelmont', -1560, -2180, [
-    ['lba:klee', -1580, -2165, 260, klee],
-    ['lba:goldblatt', -1462, -2118, 300, goldblatt],
-    ['lba:citizens', -1618, -2272, 240, citizens],
+  quarter(g, 'sn:lincolnbelmont', -1560, -2180, [
+    ['sn:lba:klee', -1580, -2165, 260, klee],
+    ['sn:lba:goldblatt', -1462, -2118, 300, goldblatt],
+    ['sn:lba:citizens', -1618, -2272, 240, citizens],
   ]);
-  group(g, 'lincoln3316', -1700, -2456, 260, terracotta);
-  group(g, 'lincolnracine', -702, -1358, 300, corner2780);
-  group(g, 'belmontbank', -369, -2200, 280, trust);
-  group(g, 'halsted3500', 30, -2855, 240, cornelia);
-  quarter(g, 'belmonthalsted', 150, -2207, [
-    ['bh:3171', 85, -2204, 220, saloon], ['bh:739', 124, -2208, 240, tudor], ['bh:711', 218, -2208, 240, belmar], ['bh:705', 235, -2204, 240, schoeneman],
+  group(g, 'sn:lincoln3316', -1700, -2456, 260, terracotta);
+  group(g, 'sn:lincolnracine', -702, -1358, 300, corner2780);
+  group(g, 'sn:belmontbank', -369, -2200, 280, trust);
+  group(g, 'sn:halsted3500', 30, -2855, 240, cornelia);
+  quarter(g, 'sn:belmonthalsted', 150, -2207, [
+    ['sn:bh:3171', 85, -2204, 220, saloon], ['sn:bh:739', 124, -2208, 240, tudor], ['sn:bh:711', 218, -2208, 240, belmar], ['sn:bh:705', 235, -2204, 240, schoeneman],
   ]);
-  group(g, 'clark3264', -180, -2392, 240, rosettes);
-  group(g, 'halsted3356', 38, -2607, 240, painted);
-  group(g, 'clark2531', 648, -985, 240, deming);
-  group(g, 'belmont1138', -673, -2216, 220, hardware);
-  group(g, 'lincoln3035', -1205, -1884, 220, rugs);
-  group(g, 'lincoln2575', -272, -975, 200, diner);
-  group(g, 'diversey601', 518, -1405, 240, pairs);
-  group(g, 'clark2701', 484, -1280, 220, keys);
-  group(g, 'broadway3121', 476, -2052, 240, medallion);
-  group(g, 'ivanhoe', 148, -1856, 280, ivanhoe);
-  group(g, 'belmont1362', -1134, -2212, 260, belport);
-  group(g, 'belmont800', 45, -2236, 240, brackets);
-  group(g, 'broadwaybelmont', 447, -2208, 280, turrets);
-  group(g, 'clark3301', -168, -2430, 240, greenbay);
-  group(g, 'halsted3441', 58, -2764, 220, olive);
-  group(g, 'clark2754', 405, -1394, 240, blocks);
-  group(g, 'broadway3108', 458, -2000, 200, gable3108);
+  group(g, 'sn:clark3264', -180, -2392, 240, rosettes);
+  group(g, 'sn:halsted3356', 38, -2607, 240, painted);
+  group(g, 'sn:clark2531', 648, -985, 240, deming);
+  group(g, 'sn:belmont1138', -673, -2216, 220, hardware);
+  group(g, 'sn:lincoln3035', -1205, -1884, 220, rugs);
+  group(g, 'sn:lincoln2575', -272, -975, 200, diner);
+  group(g, 'sn:diversey601', 518, -1405, 240, pairs);
+  group(g, 'sn:clark2701', 484, -1280, 220, keys);
+  group(g, 'sn:broadway3121', 476, -2052, 240, medallion);
+  group(g, 'sn:ivanhoe', 148, -1856, 280, ivanhoe);
+  group(g, 'sn:belmont1362', -1134, -2212, 260, belport);
+  group(g, 'sn:belmont800', 45, -2236, 240, brackets);
+  group(g, 'sn:broadwaybelmont', 447, -2208, 280, turrets);
+  group(g, 'sn:clark3301', -168, -2430, 240, greenbay);
+  group(g, 'sn:halsted3441', 58, -2764, 220, olive);
+  group(g, 'sn:clark2754', 405, -1394, 240, blocks);
+  group(g, 'sn:broadway3108', 458, -2000, 200, gable3108);
   // The survey still has the old bank and its parking lot here.
-  g.world.cut(23.5, -2191); g.world.clearing(CONNECTION, { doors: true }); group(g, 'belmont829', 8, -2198, 420, connection);
-  group(g, 'broadway3418', 389, -2655, 240, balls);
+  g.world.cut(23.5, -2191); g.world.clearing(CONNECTION, { doors: true }); group(g, 'sn:belmont829', 8, -2198, 420, connection);
+  group(g, 'sn:broadway3418', 389, -2655, 240, balls);
 }
 
 const CUT = M.CONCRETE, STONE = M.STONE;
