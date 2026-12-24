@@ -106,7 +106,7 @@ export function range(g: Game, kit: Kit) {
     };
     const record = () => { if (longest > (g.games.best('drive') ?? 0) || (left <= 0 && longest > 0)) g.games.result('drive', longest); };
     const a: Play = {
-      keys: [], why: g.hud.how('Finish the basket first, or leave it with E', 'Finish the basket first, or tap Leave'),
+      music: 'game', keys: [], why: g.hud.how('Finish the basket first, or leave it with E', 'Finish the basket first, or tap Leave'),
       peek: () => ({ phase, left, points, longest, club: CLUBS[chosen].id, x: shot?.x, y: shot?.y, z: shot?.z, state: shot?.state, landed: !!shot?.land, net: !!shot?.net }),
       update: (dt) => {
         const I = g.input;

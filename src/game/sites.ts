@@ -48,7 +48,7 @@ export class Sites {
   /** Everything near the point has been built, or cannot be built yet because its ground is out of reach. */
   ready(x: number, z: number) {
     return !this.warming.size && this.list.every((s) => {
-      const b = this.live.get(s.id), d = Math.hypot(s.x - x, s.z - z);
+      const b = this.live.get(s.id), u = s.x - x, v = s.z - z, d = Math.sqrt(u * u + v * v);
       return b ? d > NEAR || !b.waits?.() : this.broken.has(s.id) || (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : d >= s.r || !this.world.isReady(s.x, s.z, 30));
     });
   }
@@ -56,12 +56,14 @@ export class Sites {
   add(...s: Site[]) { this.list.push(...s); }
 
   update(dt: number, x: number, z: number) {
-    const t0 = performance.now();
+    // One at least is built in every frame, more as long as it takes under 12 ms. The clock is only asked when there is something to build: there are hundreds of places.
+    let t0 = 0;
     for (const s of this.list) {
-      const d = Math.hypot(s.x - x, s.z - z), b = this.live.get(s.id);
+      const u = s.x - x, v = s.z - z, d = Math.sqrt(u * u + v * v), b = this.live.get(s.id);
       if (b) {
         if (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : d > s.r + 90) this.drop(s.id); else try { b.update?.(dt, d); } catch (e) { this.fail(s.id, e); }
-      } else if (this.broken.has(s.id) || performance.now() - t0 > 12) continue; else if (s.r === 'chunk' ? this.world.chunkAt(s.x, s.z) : d < s.r && this.world.isReady(s.x, s.z, 30)) {
+      } else if (this.broken.has(s.id) || !(s.r === 'chunk' ? this.world.chunkAt(s.x, s.z) : d < s.r && this.world.isReady(s.x, s.z, 30))) continue; else if (!t0 || performance.now() - t0 < 12) {
+        t0 ||= performance.now();
         let n: Built;
         try { n = s.build(); } catch (e) { this.fail(s.id, e); continue; }
         this.enter(s.id, n, d);
@@ -125,14 +127,18 @@ export class Sites {
 
 const full = (s: Partial<Solids>): Solids => ({ prisms: s.prisms ?? [], segs: s.segs ?? [], posts: s.posts ?? [] });
 
+/** Materials with a shader of their own, by that shader: one of each is kept. */
+const kept = new Map<string, THREE.Material>();
 /** Release geometry and textures made for one object. Materials are left alone: with the last one of its kind the
- *  compiled shader would go too, and the next sign or cab would have to wait for it. */
+ *  compiled shader would go too, and the next sign or cab would have to wait for it. Only those with a shader of their own
+ *  are let go but for one: three.js would hold on to every single one for ever. */
 export function free(o: THREE.Object3D) {
   o.traverse((c) => {
-    if (!(c instanceof THREE.Mesh)) return;
+    if (!(c instanceof THREE.Mesh || c instanceof THREE.Points || c instanceof THREE.Line)) return;
     if (c instanceof THREE.InstancedMesh) c.dispose();
     if (!c.geometry.userData.shared) c.geometry.dispose();
     const m = c.material as THREE.Material & { map?: THREE.Texture | null };
     if (m.userData.own && m.map && !m.map.userData.shared) m.map.dispose();
+    if (m.userData.own && m instanceof THREE.ShaderMaterial) { const k = m.vertexShader + m.fragmentShader; if (!kept.has(k)) kept.set(k, m); else if (kept.get(k) !== m) m.dispose(); }
   });
 }

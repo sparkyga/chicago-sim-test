@@ -103,6 +103,7 @@ if (!only) {
 // The game changes speed within a tenth of a second (up to 126 m/s², a sprinter manages 8) and jumps off in one frame, faster than any body. Legs have to be quick there:
 // a foot that pushes off turns by 30 degrees in the first frame, a knee that brakes a run gives in at once.
 const LIMITS = {
+  ring: { flick: 260 }, circle: { flick: 340 }, sweep: { pop: 1050, fast: 2000, flick: 560 }, // round in a circle: no more than the same pace on a corner or a straight line
   jog: { flick: 520, pop: 560 }, sprint: { pop: 1050, fast: 2000, flick: 560 }, about: { pop: 720, flick: 450 }, corner: { flick: 340 }, strafe: { pop: 760, fast: 1900, flick: 640 }, back: { pop: 760, flick: 340 }, faster: { pop: 700, fast: 1800, flick: 480 }, busy: { flick: 660 },
   jump: { pop: 2100, fast: 2300, flick: 500 }, leap: { pop: 2100, fast: 2500, flick: 650 }, sprintleap: { pop: 950, fast: 2000, flick: 600 }, drop: { pop: 1250, fast: 2400, flick: 480, deep: 0.23 }, fall: { pop: 1300, fast: 2500, flick: 480, deep: 0.23 },
   stairs: { pop: 520, flick: 260, deep: 0.055 }, downstairs: { pop: 520, flick: 260, deep: 0.055 }, gamestairs: { flick: 260, deep: 0.055 }, gamedown: { pop: 520, flick: 260, deep: 0.055 }, curb: { deep: 0.055 }, jogstairs: { pop: 800, fast: 1900, flick: 300, deep: 0.055 }, uphill: { flick: 280 }, ledge: { deep: 0.055, flick: 280 },

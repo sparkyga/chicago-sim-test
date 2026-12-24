@@ -1,4 +1,5 @@
 import { audio } from '../core/audio';
+import { cap } from '../core/keys';
 import type { Store } from '../core/save';
 import type { Hud } from '../ui/hud';
 import { EMOTES } from './emotes';
@@ -48,7 +49,7 @@ export class Progress {
     VEHICLES.forEach((v, i) => {
       if (v.hunt || !v.xp || v.xp > d.xp || d.known.includes(v.id)) return;
       d.known.push(v.id);
-      this.hud.say(`Unlocked: ${v.name}. ${this.hud.how(`Press ${KEYS[i][1]}.`, 'It is under Rides.')}`, 7);
+      this.hud.say(`Unlocked: ${v.name}. ${this.hud.how(`Press ${cap(KEYS[i][1])}.`, 'It is under Rides.', 'It is in the garage.')}`, 7);
     });
     for (const [slot, , items] of SLOTS) for (const it of items) {
       const k = `${slot}:${it.id}`;
