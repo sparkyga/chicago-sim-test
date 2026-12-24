@@ -78,7 +78,7 @@ export class Avatar {
     if (m) {
       this.turnTo(m.motion);
       m.motion.sample(m.t, this.body); this.body.solve();
-      const g = this.now; g.grip = this.both; this.both[0] = this.both[1] = m.grip ?? 0.35; g.point = g.bar = g.palm = undefined;
+      const g = this.now; g.grip = this.both; this.both[0] = this.both[1] = m.grip ?? 0.35; g.point = undefined;
       this.blended(dt); this.display(dt);
       return;
     }
@@ -183,7 +183,7 @@ const signature = (p: Pose) => [p.bend, p.bar, p.palm, p.tips].map((q) => (q ? `
 /** A pose with every number in it, for mixing. */
 function full(p: Pose): Pose {
   const v = (a: V3 = ZERO): V3 => [a[0], a[1], a[2]], two = (a: [number, number] = [0, 0]): [number, number] => [a[0], a[1]];
-  return { hip: v(p.hip), lean: p.lean, twist: p.twist ?? 0, look: p.look ?? 0, face: p.face ?? 0, tilt: p.tilt ?? 0, hands: [v(p.hands[0]), v(p.hands[1])], feet: [v(p.feet[0]), v(p.feet[1])], toe: two(p.toe), hips: v(p.hips), spine: v(p.spine), chest: v(p.chest), shrug: [two(p.shrug?.[0]), two(p.shrug?.[1])], elbow: two(p.elbow), knee: two(p.knee), out: two(p.out), edge: two(p.edge), bend: p.bend, bar: p.bar, palm: p.palm, tips: p.tips, grip: p.grip, point: p.point, seat: p.seat };
+  return { hip: v(p.hip), lean: p.lean, twist: p.twist ?? 0, look: p.look ?? 0, face: p.face ?? 0, tilt: p.tilt ?? 0, hands: [v(p.hands[0]), v(p.hands[1])], feet: [v(p.feet[0]), v(p.feet[1])], toe: two(p.toe), hips: v(p.hips), spine: v(p.spine), chest: v(p.chest), shrug: [two(p.shrug?.[0]), two(p.shrug?.[1])], elbow: two(p.elbow), knee: two(p.knee), out: two(p.out), edge: two(p.edge), bend: [null, null], bar: [null, null], palm: [null, null], tips: [null, null], grip: p.grip, point: p.point, seat: p.seat };
 }
 /** Bring `n` nearer to `p` by the share k, without making anything new. */
 function ease(n: Pose, p: Pose, k: number) {
@@ -192,7 +192,8 @@ function ease(n: Pose, p: Pose, k: number) {
   for (const i of [0, 1] as const) { v(n.hands[i], p.hands[i]); v(n.feet[i], p.feet[i]); v(n.shrug![i], p.shrug?.[i]); }
   v(n.toe!, p.toe); v(n.hips!, p.hips); v(n.spine!, p.spine); v(n.chest!, p.chest); v(n.elbow!, p.elbow); v(n.knee!, p.knee); v(n.out!, p.out); v(n.edge!, p.edge);
   // These are directions: the new one counts at once, and the body fades over when they come and go.
-  n.bend = p.bend; n.bar = p.bar; n.palm = p.palm; n.tips = p.tips; n.grip = p.grip; n.point = p.point; n.seat = p.seat;
+  for (const i of [0, 1] as const) { n.bend![i] = p.bend?.[i] ?? null; n.bar![i] = p.bar?.[i] ?? null; n.palm![i] = p.palm?.[i] ?? null; n.tips![i] = p.tips?.[i] ?? null; }
+  n.grip = p.grip; n.point = p.point; n.seat = p.seat;
 }
 void B; void J; void PARTS; void grab; void head; void nudge; void reach; void read; void step; void wish; void cos;
 export type { Reach, Step };

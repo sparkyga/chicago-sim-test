@@ -6,7 +6,7 @@
 //   mode:walk@1.4           someone drawn by People (src/render/people.ts), with speed, or progress where the mode has one
 //   clip:walk               a recorded movement (src/anim/clips.ts)
 //   seat:bike               the rider of a vehicle (src/game/vehicles.ts)
-//   scene:bat               a moment from the game: names in tests/sim/scenes.mjs
+//   scene:bat               a moment from the game with the player in it, or scene:lorna, somebody who lives there: names in tests/sim/scenes.mjs
 //   pose:{ hip: ... }       a Pose, or a function of the time that gives one: "pose:(t) => ({ ...stand(), lean: 0.1 * t })"
 //   body:code               code that turns the bones of a Body (src/anim/rig.ts); runs every frame with b, t, dt, B, rig, X
 //   js:code                 code that runs every frame with A (an Avatar), t, dt, X

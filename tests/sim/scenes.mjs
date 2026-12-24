@@ -46,6 +46,13 @@ const ride = (id, press, secs = 1.5, x, z) => async (s) => {
 const LAKE = [2300, 300];
 const seat = (row = 6) => { const T = TIERS[0]; return [...at(27.3, rowS(T, row) + 0.25), rowY(T, row, 27.3)]; };
 
+/** Somebody who can be talked to, with what they hold: seen from their own place, a few steps away. */
+const local = (id, seconds = 3) => async (s) => {
+  const l = s.game.locals.list.find((q) => q.id === id); l.hours = undefined;
+  await fresh(s, l.x - Math.sin(l.yaw) * 7, l.z - Math.cos(l.yaw) * 7); s.run(3);
+  const q = s.game.locals.figure(l); if (!q) throw new Error(`${id} is not there`);
+  return { length: seconds, at: () => q, with: () => [s.game.locals.people.root, ...[...s.game.sites.live].filter(([k]) => k === id).map(([, b]) => b.root)] };
+};
 export const SCENES = {
   // on foot
   async idle(s) { await fresh(s, ...OPEN); s.run(1); return { length: 4 }; },
@@ -79,6 +86,8 @@ export const SCENES = {
   async drive(s) { { const b = RANGE.bays[4]; await take(s, 'Hit ten balls', ...RANGE.out(b, RANGE.tee - 0.4, -0.35), { r: 3 }); } s.run(2); return { length: 2.4, each(t) { s.input.set('Space', t > 0.2 && t < 1.1); } }; },
   async skip(s) { await take(s, 'Skip a stone', PILES[2].x, PILES[2].z, { r: 3 }); s.run(1.5); return { length: 2, each(t) { s.input.set('Space', t > 0.2 && t < 1.0); } }; },
   async fish(s) { await fresh(s, 1640, 120, -Math.PI / 2); const P = s.player; for (let i = 0; i < 60 && !s.world.surface(P.x + 1.8, P.z).water; i++) s.hold(['KeyW'], 0.1); s.run(3, () => s.game.prompts.current?.label === 'Fish here'); if (s.game.prompts.current?.label !== 'Fish here') throw new Error(`no fishing at ${P.x.toFixed(1)}, ${P.z.toFixed(1)}: ${s.game.prompts.current?.label}`); s.tap('KeyE'); s.run(1.5); return { length: 3, each(t) { s.input.set('Space', t > 0.3 && t < 1.2); } }; },
+  // people one can talk to
+  lorna: local('lorna', 9), bruno: local('bruno'), paula: local('paula'), walt: local('walt'), casimir: local('casimir'), marta: local('marta'), vern: local('vern'),
   // seats and the like
   async seat(s) { const [x, z, y] = seat(); await take(s, 'Take a seat', x, z, { y: y + 0.3, r: 1.5 }); s.run(1.2); return { length: 2 }; },
   async loft(s) { const [x, z] = boardAt(3.7, -2.3); await take(s, 'Climb into the scoreboard', x, z, { y: DECK_Y + 0.3 }); s.run(1); return { length: 1.6 }; },
