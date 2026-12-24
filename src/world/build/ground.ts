@@ -96,7 +96,7 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null): G
   const dk = a.dk as Uint8Array | undefined, nd = dk ? dk.length : 0, di = a.di, dkb = a.dkbx ? a.dkbx.length / 4 : 0, de = a.dek ? a.dek.length : 0;
   let par = 0;
   for (let i = 0; i < de; i++) if (a.dek[i] === 2) par++;
-  const ends = curbEnds(sk, size), caps = ends.length / 6;
+  const ends = curbEnds(ns < sk.length / 6 ? steps.flatMap((s) => Array.from(sk.subarray(s * 6, s * 6 + 6))) : sk, size), caps = ends.length / 6;
   const V = nv + (ns + caps) * 4 + kerbs * 4 + nd * 2 + (dkb + de + par * 2) * 4;
   const pos = new Float32Array(V * 3), nrm = new Int8Array(V * 4), cls = new Uint8Array(V);
   const idx = new Uint32Array(gi.length + (ns + caps + kerbs) * 6 + (nd ? di.length * 2 : 0) + (dkb + de + par * 2) * 6);
@@ -124,8 +124,8 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null): G
     nrm[i * 4] = nx * 127; nrm[i * 4 + 1] = ny * 127; nrm[i * 4 + 2] = nz * 127;
     cls[i] = c;
   };
-  for (let n = 0; n < steps.length + caps; n++) {
-    const cap = n >= steps.length, o = (cap ? n - steps.length : steps[n]) * 6, S = cap ? ends : sk, k0 = cap ? 1 : q;
+  for (let s = 0; s < ns + caps; s++) {
+    const cap = s >= ns, o = (cap ? s - ns : steps[s]) * 6, S = cap ? ends : sk, k0 = cap ? 1 : q;
     const ax = S[o] * k0, az = S[o + 1] * k0, bx = S[o + 2] * k0, bz = S[o + 3] * k0;
     const hi = S[o + 4], lo = S[o + 5];
     const ya = H.at(ax, az) + RAISE[hi], yb = H.at(bx, bz) + RAISE[hi];
@@ -178,10 +178,7 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null): G
     for (let i = 0; i < de; i++) {
       const [ax, az, bx, bz] = [dex[i * 4] * q, dex[i * 4 + 1] * q, dex[i * 4 + 2] * q, dex[i * 4 + 3] * q], ya = dez[i * 2] * 0.01, yb = dez[i * 2 + 1] * 0.01;
       if (dek[i] === 0 && ((ax === bx && (ax < 0.01 || ax > size - 0.01)) || (az === bz && (az < 0.01 || az > size - 0.01)))) continue; // the slab goes on in the next chunk
-      // The face rises as high as the lowest thing behind it, so that nothing crosses a road.
-      const l = Math.hypot(bx - ax, bz - az) || 1; let on = -1;
-      if (D) for (const f of l > 1 && dek[i] === 0 ? [0.5, 0.1, 0.9] : [0.5]) { const h = rise(ax + (bx - ax) * f + ((bz - az) / l) * 0.2, az + (bz - az) * f - ((bx - ax) / l) * 0.2, ya + (yb - ya) * f); if (h >= 0 && (on < 0 || h < on)) on = h; }
-      const th = dek[i] ? det[i] * 0.1 : 0.35, up = dek[i] === 2 ? 0.86 : on < 0 ? CURB_H : on;
+      const l = Math.hypot(bx - ax, bz - az) || 1, th = dek[i] ? det[i] * 0.1 : 0.35, up = dek[i] === 2 ? 0.86 : CURB_H;
       face(ax, az, bx, bz, ya - th, yb - th, ya + up, yb + up, 1, dek[i] === 4 ? C.DECK : C.WALL);
       if (dek[i] !== 2) continue;
       const w = 0.24, ix = ((bz - az) / l) * w, iz = (-(bx - ax) / l) * w;

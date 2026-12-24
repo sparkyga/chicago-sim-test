@@ -44,6 +44,8 @@ export class Tutorial {
 
   update(dt: number) {
     if (!this.running) return;
+    // A game, a seat or a flight has the player: the next step waits for the end of it and is not in the way.
+    if (this.g.act) { this.g.hud.setTask(null); return; }
     if (this.g.input.hit('Backspace')) { this.stop(false); return; }
     const s = this.steps[this.i];
     this.p = Math.max(this.p, Math.min(1, s.done(dt)));

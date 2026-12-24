@@ -16,12 +16,12 @@ export class Glow {
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
     g.setAttribute('at', this.at); g.instanceCount = 0;
     this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: U.uTime, uNight: U.uNight, uFog: U.uFog },
-      vertexShader: `attribute vec4 at; uniform float uTime, uNight; uniform vec2 uFog; varying vec2 vP; varying float vA;
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: U.uTime, uNight: U.uNight, uStill: U.uStill, uFog: U.uFog },
+      vertexShader: `attribute vec4 at; uniform float uTime, uNight, uStill; uniform vec2 uFog; varying vec2 vP; varying float vA;
         void main() {
           vec4 p = viewMatrix * vec4(at.xyz, 1.0);
           float r = length(p.xyz), f = exp(-pow(max(r - uFog.x, 0.0) * uFog.y, 1.2)), s = max(at.w * 1.15, min(r * 0.0135, 1.2 + r * 0.0036));
-          vA = step(fract(uTime * 0.85 + dot(floor(at.xz * 0.7), vec2(0.37, 0.61))), 0.42) * f * smoothstep(0.05, 0.5, uNight);
+          vA = step(fract(uTime * 0.85 + dot(floor(at.xz * 0.7), vec2(0.37, 0.61))), 0.42) * f * smoothstep(0.05, 0.5, uNight) * (1.0 - uStill);
           p.xyz *= 1.0 - min(0.3, r * 0.3) / r; // a little in front of the lamp, which would cut it in half
           p.xy += position.xy * s * step(0.01, vA); vP = position.xy;
           gl_Position = projectionMatrix * p;

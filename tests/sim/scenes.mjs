@@ -9,14 +9,23 @@ import { AT as STAND } from '../../src/landmarks/wieners/stand';
 import { CHAIRS, TOWELS } from '../../src/landmarks/beachhouse/sand';
 import { BLOWN } from '../../src/landmarks/jobs/dibs';
 import { SHIP } from '../../src/landmarks/beachhouse/plan';
+import { EMOTES } from '../../src/game/emotes';
 import { at, DECK_Y, fromHome, TIERS } from '../../src/landmarks/wrigley/plan';
 import { boardAt } from '../../src/landmarks/wrigley/outfield';
+import { ahead } from '../../src/landmarks/baseball/plate';
+import { diamond, FIELDS } from '../../src/landmarks/fields/plan';
 import { BOOTH, HOUSE, MID } from '../../src/landmarks/musicbox/plan';
 import { rowS, rowY } from '../../src/landmarks/wrigley/seats';
+import { kind } from '../../src/landmarks/fishing/kinds';
+import { LINCOLN, WAVELAND } from '../../src/landmarks/hawk/places';
+import { U } from '../../src/render/materials';
+import { Frame, YARDS } from '../../src/landmarks/strikeout/places';
 import { PLACES as NETS } from '../../src/landmarks/volley/court';
-import { pause } from './boot.mjs';
+import { dice, pause, THREE } from './boot.mjs';
 import { Hand, PLAYERS, random } from './volleybot.mjs';
 
+/** Beside the plate of a ball field in a park. */
+const onField = (id, s) => ahead(diamond(FIELDS.find((p) => p.id === id), s.world), -1.3, 1.4);
 const OPEN = [1246, -1500, 3.2], keys = (s, list, on = true) => { for (const k of list) s.input.set(k, on); };
 /** Third person, everything let go, nothing going on. */
 export async function fresh(s, x, z, yaw = 0, y) {
@@ -26,6 +35,30 @@ export async function fresh(s, x, z, yaw = 0, y) {
   s.store.data.camera.foot = s.store.data.camera.ride = 'third';
   await s.put(x, z, yaw, y); s.run(0.4);
 }
+/** A fish wears a picture, and strips draw none: the same shape in one color. */
+const plain = (o) => { if (!o?.visible) return null; const m = o.clone(); o.updateWorldMatrix(true, false); m.traverse((q) => { if (q.isMesh) { q.material = q.material.clone(); q.material.map = null; q.material.color.set(0x7f9ca8); q.material.side = 2; } }); m.matrixAutoUpdate = false; m.matrix.copy(o.matrixWorld); return m; };
+/** At the edge of a groyne with a rod in the hands. `prep` gets the angler and helpers; `each` runs before every frame. The strip is seen from where the feet were at its start. */
+const angling = (length, prep, each) => async (s) => {
+  await fresh(s, 1893.9, 214.5, -2.75); s.run(2.6); if (s.game.prompts.current?.label !== 'Fish here') throw new Error(`no fishing: ${s.game.prompts.current?.label}`);
+  const F = s.game.fishing, P = s.player, L = s.store.data.fish, d = dice(5), hold = (on) => s.input.set('Space', on), until = (f, m = 20) => { for (let i = 0; i < m * 60 && !f(); i++) s.frame(); };
+  L.got.five = 1; L.rod = 'spin'; L.tackle = 'bobber'; F.shoal.who = () => null; s.tap('KeyE'); s.run(1.6);
+  const a = F.angler, h = { F, a, s, hold, until, d,
+    cast(p = 0.6) { hold(true); until(() => a.phase === 'load' && a.power >= p, 3); hold(false); until(() => a.phase === 'wait' || a.phase === 'swim', 4); },
+    hook(id, big = 1) { const q = kind(id); a.o.rnd = d; a.plan = { what: { kind: q, junk: null, len: q.len[1] * big, lb: q.lb * big ** 3 }, at: a.t + 0.3, nibbles: [], window: 2, again: false }; until(() => a.biting, 3); s.run(0.2); hold(true); until(() => a.phase === 'fight', 1); a.fish.slips = 1e9; },
+    play() { const f = a.fish; if (!f) { hold(false); for (const k of ['KeyA', 'KeyD']) s.input.set(k, false); return; } hold(a.tension < a.limit * 0.84 && f.move.name !== 'jump'); s.input.set('KeyA', f.dir > 0); s.input.set('KeyD', f.dir < 0); },
+    land() { a.fish.energy = 0; a.fish.stamina = 0.1; until(() => { h.play(); return a.phase === 'land'; }, 30); h.play(); } };
+  prep?.(h);
+  const at = { x: P.x, y: P.y, z: P.z, yaw: F.aim };
+  return { length, at: () => at, with: () => [s.game.avatar.root, plain(F.fish), F.crate, F.fall?.o].filter((o) => o?.visible), each: (t, dt) => each?.(t, h, dt) };
+};
+/** On the ice, at the middle one of the open holes: `bites` brings somebody who takes the jig. For the strip this needs a winter: STRIP_TIME=2026-12-20T18:00:00-06:00. */
+const icing = (length, prep, each) => async (s) => {
+  s.conditions.time = new Date('2026-12-20T18:00:00-06:00'); await fresh(s, 1308.5, -1073.2, 0.1, 0.18); s.run(1.5); const F = s.game.fishing, H0 = F.ice.holes[1]; if (!H0) throw new Error('no ice');
+  const at = { x: H0.x + Math.sin(H0.yaw) * 0.62, y: H0.y, z: H0.z + Math.cos(H0.yaw) * 0.62, yaw: H0.yaw }, until = (f, m = 20) => { for (let i = 0; i < m * 60 && !f(); i++) s.frame(); }, hold = (on) => s.input.set('Space', on), d = dice(5);
+  const h = { F, s, hold, until, sit() { s.tap('KeyE'); until(() => F.down > 1.2, 6); }, bites(id, big = 1) { const q = kind(id), H = F.angler.hole; F.angler.o.rnd = d; H.marks = [{ d: 3, m: 1, t: 20, v: 0, what: { kind: q, junk: null, len: q.len[1] * big, lb: q.lb * big ** 3 } }]; H.y = 3; H.next = 90; until(() => H.bite, 2); s.run(0.25); hold(true); s.run(0.05); F.angler.fish.slips = 1e9; }, play() { const a = F.angler; hold(!!a?.fish && a.tension < a.limit * 0.84); } };
+  prep?.(h);
+  return { length, at: () => at, with: () => [s.game.avatar.root, plain(F.fish), F.fall?.o, ...s.game.sites.live.get('icefield').root.children.slice(0, 3)].filter((o) => o?.visible), each: (t) => each?.(t, h) };
+};
 /** Look around x, z for the place where something is on offer, and take it. */
 export async function take(s, label, x, z, { r = 3, y, answer } = {}) {
   await fresh(s, x, z, 0, y);
@@ -79,6 +112,52 @@ const local = (id, seconds = 3) => async (s) => {
   const q = s.game.locals.figure(l); if (!q) throw new Error(`${id} is not there`);
   return { length: seconds, at: () => q, with: () => [s.game.locals.people.root, ...[...s.game.sites.live].filter(([k]) => k === id).map(([, b]) => b.root)] };
 };
+/** Ballhawk: from the moment the ring shows under a ball that `want` likes until the second after. With `short` the figure stops that many metres before the spot and reaches; below 0 it is the throw back over the wall. */
+const hawk = (want, short = 0, p = WAVELAND) => async (s) => {
+  const H = s.game.hawk, K = ['KeyW', 'KeyS', 'KeyA', 'KeyD'], on = () => H.peek().round, seed = Math.random; Math.random = dice(41);
+  await take(s, p.park ? 'Play center field' : 'Pick up the glove', p.chair[0] - 1, p.chair[1] - 1, { r: 2 });
+  const drive = () => {
+    const R = on(), E = H.peek().eye, m = R.me, S = R.grab?.spot, to = (R.phase === 'air' || R.phase === 'loose') && S && R.T > 1.8 ? [S.x, S.z] : R.phase === 'lull' ? p.start : null, press = [];
+    if (to) { const dx = to[0] - m.x, dz = to[1] - m.z, d = Math.hypot(dx, dz), a = E.yaw + E.off, f = -dx * Math.sin(a) - dz * Math.cos(a), r = dx * Math.cos(a) - dz * Math.sin(a); if (d > Math.max(0.45, R.left > 0.33 ? short : 0)) { if (f > d * 0.38) press.push('KeyW'); if (f < -d * 0.38) press.push('KeyS'); if (r > d * 0.38) press.push('KeyD'); if (r < -d * 0.38) press.push('KeyA'); } }
+    for (const k of K) s.input.set(k, press.includes(k)); s.input.set('Space', R.phase === 'throw' ? R.since > 0.7 && !R.flung && R.wind < 0.94 : !!short && R.phase === 'air' && R.left < 0.32 && R.left > 0.2 && want(R));
+  };
+  for (let i = 0; i < 9000 && !(short < 0 ? on().phase === 'throw' && on().since > 0.5 : on().phase === 'air' && !on().hit.dud && want(on()) && on().left < 1.9); i++) { drive(); s.frame(); }
+  Math.random = seed; return { length: 3.3, each: drive };
+};
+/** Strikeout: from the moment that `until` likes; the button goes down and up as with somebody who has done it before. With `batter` the strip shows who bats. */
+const strike = (until, length, batter) => async (s) => {
+  const F = new Frame(YARDS[0]), S = s.game.strikeout, seed = Math.random; Math.random = dice(12); let i = 0;
+  await take(s, 'Pitch to the box', F.x(14.9, 0.5), F.z(14.9, 0.5));
+  const drive = () => { const d = S.peek().duel, p = d.phase; s.input.set('Space', p === 'set' ? d.t > 0.25 : p === 'wind' ? d.t < 0.94 : p === 'play' && d.play.spot ? d.coming < 0.02 && d.coming > -0.2 : p === 'over' && i % 90 === 0); };
+  for (; i < 40000 && !until(S.peek().duel); i++) { drive(); s.frame(); }
+  Math.random = seed; return { length, each: drive, ...(batter ? { at: () => S.peek().batters[0], with: () => [S.peek().live.people.root, s.stage.scene.children.find((o) => o.name === 'strikeout')] } : {}) };
+};
+/** Basketball: at `d` metres from a ring of court `id`, `deg` to the side, ball in hand. `H` is the game, and the ball is in the picture. */
+const orange = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 10), new THREE.MeshLambertMaterial({ color: 0xd0692b }));
+const HOOPS = { 21: [225.6, -168.8], 35: [1651.6, 447.9], 33: [951.4, 1959.2], 7: [-2648.3, -2836.9], 20: [-175.2, 766.1], 22: [-69.2, -3125.4] };
+export async function court(s, id, d = 4.2, deg = 0, { hoop = 0, style } = {}) {
+  await fresh(s, ...HOOPS[id]);
+  let Y, H; for (const m of s.game.sites.live.get(`courts:${id}`).root.children) if (m.userData.yard) ({ yard: Y, hoops: H } = m.userData);
+  const c = Y.courts[0], h = c.hoops[hoop], P = s.player, b = Y.balls[0], a = Math.atan2(h.dz, h.dx) + (deg * Math.PI) / 180;
+  const stand = (x, z, yaw) => { const y = c.at(x, z); Object.assign(P, { x, z, y, eyeY: y + 1.66, vx: 0, vy: 0, vz: 0, yaw, pitch: 0.1, grounded: true }); };
+  b.place(...Y.home[0]); b.still = true; s.game.emote = null;
+  stand(b.x - 0.6, b.z + 0.2, 0); s.run(0.2); s.tap('KeyE'); s.run(0.4);
+  if (s.game.act?.title !== 'Shooting hoops') throw new Error(`no ball at ${id}`);
+  H.style = style ?? 'jump';
+  const x = h.x + Math.cos(a) * d, z = h.z + Math.sin(a) * d; stand(x, z, Math.atan2(x - h.x, z - h.z)); H.face = P.yaw; H.doll.was = ''; s.run(0.5);
+  return { H, Y, c, h, stand, with: () => { const q = H.ball ?? b; orange.position.set(q.x, q.y, q.z); return [orange]; } };
+}
+/** One of the people who play at court `id` every day, a few steps away from the player. `get` waits for the moment, given who they are and what their body is doing. */
+const regular = (id, get, length = 2.4, then) => async (s) => {
+  await fresh(s, ...HOOPS[id]);
+  let K; for (const m of s.game.sites.live.get(`courts:${id}`).root.children) if (m.userData.corner) K = m.userData.corner;
+  const r = K.regular, c = r.court, P = s.player, [x, z] = c.world(c.l > 6 ? -6 : -c.l, c.w + 1.5); Object.assign(P, { x, z, y: s.world.floor(x, z, c.y(0, 0) + 1).y, vx: 0, vz: 0 }); P.yaw = Math.atan2(P.x - r.x, P.z - r.z);
+  s.run(1); s.run(40, () => get(r)); then?.(r);
+  const q = s.game.locals.figure(r.local); if (!q) throw new Error(`nobody at ${id}`);
+  return { length, at: () => q, with: () => { orange.position.set(r.ball.x, r.ball.y, r.ball.z); return [s.game.locals.people.root, orange]; } };
+};
+/** Press Space at `from` and let go at the best moment of that kind of shot. */
+const shot = (id, d, deg, rise, o, length = 2.2, keep = []) => async (s) => { const c = await court(s, id, d, deg, o); keys(s, keep); if (keep.length) s.run(o.run ?? 0.35); return { length, with: c.with, each(t) { s.input.set('Space', t > 0.1 && t < 0.1 + rise); if (t > 0.3) keys(s, keep, false); } }; };
 /** Beach volleyball with somebody good at the keys, from shortly before the player's next touch of a kind. */
 const volley = (kind, before = 0.9, length = 1.6) => async (s) => {
   const p = NETS[0], c = Math.cos(p.a), n = Math.sin(p.a); s.store.data.counts['volley:taught'] = 1;
@@ -112,6 +191,8 @@ async function flight(s) {
 /** A full swing from a bay of the range, tapped in time. */
 const teeing = (label, up) => async (s) => { const [x, z] = RANGE.out(RANGE.bays[up ? 12 : 4], RANGE.tee - 0.4, -0.35); await take(s, label, x, z, { r: 2, y: (up ? RANGE.deck : RANGE.floor) + 0.2 }); s.run(1.4); const on = (t, a, b) => t > a && t < b; return { length: 3, each(t) { s.input.set('Space', on(t, 0.2, 1.15) || on(t, 1.485, 1.52)); } }; };
 export const SCENES = {
+  /** The gesture of dryer No. 7: a sock on one hand that has a mind of its own. */
+  async sock(s) { await fresh(s, 1246, -1500, 0.4); s.store.data.quests.dryer = 1; s.game.gesture(EMOTES.findIndex((e) => e.id === 'sock')); s.run(1 / 60); return { length: 8.2 }; },
   /** Carrying the lawn chair, seen from inside. */
   async eyescarry(s) { await take(s, 'Pick up the lawn chair', BLOWN.x, BLOWN.z); s.store.data.camera.foot = 'first'; s.player.pitch = -0.35; keys(s, ['KeyW']); s.run(0.5); return { length: 1 }; },
   async eyeswieners(s) { await SCENES.wieners(s); s.store.data.camera.foot = 'first'; s.player.pitch = -0.2; s.run(0.8); return { length: 1.5 }; },
@@ -153,23 +234,82 @@ export const SCENES = {
   jetpack: ride('jetpack', ['Space', 'KeyW'], 1.6), async hang(s) { await ride('jetpack', ['Space'], 1.2)(s); keys(s, ['Space'], false); s.run(0.8); return { length: 2 }; },
   // games
   async bat(s) { await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2 }); const G = s.stage.scene.children.find((o) => o.name === 'ballgame').userData.batting; s.run(20, () => G.phase === 'pitch' && G.t > 0.12); return { length: 0.9, each(t) { s.input.set('Space', t > 0.18 && t < 0.3); } }; },
+  /** The secret at home plate: after dark, for those who know the driving range. */
+  async tee(s) { s.store.data.counts['rounds:drive'] = 1; const [x, z] = fromHome(2.1, 0); U.uNight.value = 1; try { await take(s, 'Tee it up', x + 0.3, z + 0.3, { r: 2 }); } finally { U.uNight.value = 0; } s.run(0.6); return { length: 2.4, each(t) { s.input.set('Space', (t > 0.2 && t < 1.15) || (t > 1.48 && t < 1.55)); }, with: () => s.stage.scene.children.filter((o) => o.name === 'lawn-club') }; },
+  hawk: hawk((R) => R.n === 1), hawkfar: hawk((R) => R.n > 1 && Math.hypot(R.hit.spot.x - R.me.x, R.hit.spot.z - R.me.z) > 11), hawkdive: hawk((R) => R.n > 1, 2.0), hawkstretch: hawk((R) => R.n > 1, 1.6), hawkback: hawk(() => true, -1), hawkpark: hawk((R) => R.left > 1.2 && Math.hypot(R.hit.spot.x - R.me.x, R.hit.spot.z - R.me.z) < 6, 0, LINCOLN), hawkparkback: hawk(() => true, -1, LINCOLN),
+  strikeout: strike((d) => d.phase === 'set' && d.t > 0.05, 3), strikefield: strike((d) => d.phase === 'play' && d.play.spot?.t > 0.8, 2), strikebat: strike((d) => d.phase === 'wind' && d.t > 0.5 && d.n > 1, 2.2, true), strikehit: strike((d) => d.phase === 'pitch' && d.pitch.hit, 1.6, true),
   /** The two longer games at the plate. They are only on offer after a first round of practice. */
   async derby(s) { s.store.data.counts['rounds:homer'] ??= 1; await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2, answer: 2 }); s.run(6); return { length: 2.4 }; },
   async nine(s) { s.store.data.counts['rounds:homer'] ??= 1; await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2, answer: 3 }); s.run(6); return { length: 2.4 }; },
+  /** 16-inch in Lincoln Park: a good swing, and off to first base. */
+  async sixteen(s) {
+    await take(s, 'Bat an inning', ...onField('south', s), { r: 2 });
+    const S = s.stage.scene.children.find((o) => o.name === 'softball').userData.softball, P = S.plate; S.button.fake = 0;
+    for (let k = 0; k < 9 && S.phase !== 'play'; k++) { s.run(20, () => P.pitch && !P.gone && !P.asked); P.free = true; P.want.x = P.mark.x = P.pitch.r; P.want.y = P.mark.y = P.pitch.y - 0.03; s.run(3, () => P.t >= P.pitch?.time - 0.15); s.tap('Space'); S.button.fake = 0; s.run(6, () => S.phase !== 'pitch'); }
+    s.run(0.6); return { length: 2 };
+  },
+  /** Ten outs under the floodlights of Hamlin Park. */
+  async hamlin(s) { await take(s, 'Step up to the plate', ...onField('hamlin', s), { r: 2 }); s.run(7); return { length: 2.4 }; },
   async batwait(s) { await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2 }); s.run(1); return { length: 2.4 }; },
-  async hoops(s) { await take(s, 'Pick up the ball', 224.7, -167.2, { r: 9 }); s.run(1); let on = false; return { length: 2.4, each(t) { if (!on && t > 0.7) { s.input.set('Space', true); on = true; } if (t > 1.4) s.input.set('Space', false); } }; },
-  async dribble(s) { await fresh(s, 224.7, -167.2); s.run(12); await take(s, 'Pick up the ball', 224.7, -167.2, { r: 9 }); s.player.yaw = 0; keys(s, ['KeyW']); s.run(0.4); return { length: 1.2 }; },
-  async tennis(s) { await take(s, 'Take the racket', 588.8, -3379, { r: 9 }); s.run(1.2); let on = 0; return { length: 1.6, each(t) { s.input.set('Space', t > 0.3 && !on++); } }; },
+  hoops: shot(21, 4.2, 0, 0.7, {}), layup: shot(21, 5.4, 25, 0.82, { run: 0.75 }, 1.9, ['KeyW']), dunk: shot(7, 5.6, 0, 0.82, { run: 0.5 }, 2.1, ['KeyW', 'ShiftLeft']), under: shot(21, 4.2, 0, 0.97, { style: 'under' }, 2.4), hook: shot(21, 3, 30, 0.52, { style: 'hook' }, 1.9), backwards: shot(21, 3.5, 0, 0.82, { style: 'back' }, 3.4), short: shot(21, 5, 0, 0.6, {}, 2.6),
+  async catch(s) { const c = await court(s, 21, 4.6, 0), { H } = c, b = H.ball; b.place(b.x + 3, b.y + 1.5, b.z + 2); H.back(0.9); return { length: 2.4, with: c.with, each(t) { s.input.set('Space', t > 0.6 && t < 0.9 + 0.54); } }; },
+  /** After a basket: the ball comes back to somebody who just stands there. */
+  async again(s) { const c = await court(s, 21, 4.6, 0), { H } = c; s.input.set('Space', true); s.run(0.695); s.input.set('Space', false); s.run(6, () => H.coming || H.state !== 'loose'); return { length: 2.4, with: c.with }; },
+  async dribble(s) { const c = await court(s, 21, 11, 0); keys(s, ['KeyW']); s.run(0.9); return { length: 1.5, with: c.with }; },
+  async dribblewalk(s) { const c = await court(s, 21, 9, 0); s.input.stick = [0, 0.4]; s.run(1.4); return { length: 1.9, with: c.with, each(t) { if (t > 1.85) s.input.stick = [0, 0]; } }; },
+  async dribblerun(s) { const c = await court(s, 21, 14, 0); keys(s, ['KeyW', 'ShiftLeft']); s.run(0.7); return { length: 1.0, with: c.with }; },
+  async dribblestand(s) { const c = await court(s, 21, 6, 0); s.run(0.6); return { length: 1.2, with: c.with }; },
+  async cross(s) { const c = await court(s, 21, 11, 0); keys(s, ['KeyW']); s.run(0.9); return { length: 1.3, with: c.with, each(t, dt) { if (t > 0.1 && t < 0.6) s.player.yaw -= 3.4 * dt; } }; },
+  async crates(s) { const c = await court(s, 35, 8, 0), { H } = c; s.tap('KeyE'); let K; for (const m of s.game.sites.live.get('courts:35').root.children) if (m.userData.corner) K = m.userData.corner; K.play(); s.run(4, () => K.crates.phase === 'hands'); return { length: 2.6, with: c.with, each() { s.input.set('Space', H.state === 'hands' || (H.state === 'load' && H.move.t < 0.69)); } }; },
+  async cratesjog(s) { const c = await court(s, 35, 8, 0), { H } = c; s.tap('KeyE'); let K; for (const m of s.game.sites.live.get('courts:35').root.children) if (m.userData.corner) K = m.userData.corner; K.play(); const each = () => { s.input.set('Space', H.state === 'hands' || (H.state === 'load' && H.move.t < 0.69)); }; s.run(12, () => { each(); return K.crates.n === 5; }); return { length: 2.2, with: c.with, each }; },
+  /** A game of Goat, at the moment when it is the player's turn. */
+  async goat(s) { const c = await court(s, 21, 6, 0); let K; for (const m of s.game.sites.live.get('courts:21').root.children) if (m.userData.corner) K = m.userData.corner; K.goat.begin(); s.run(40, () => K.goat.phase === 'answer'); return { length: 2, with: c.with }; },
+  /** Bending down for a ball on the ground, and picking one up on the way past. */
+  async scoop(s) { const c = await court(s, 21, 6, 0); s.tap('KeyE'); s.run(1.4); const b = c.Y.balls[0], P = s.player; c.stand(b.x - 0.7, b.z, -Math.PI / 2); s.run(0.6); return { length: 1.1, with: () => { orange.position.set(b.x, b.y, b.z); return [orange]; }, each(t) { s.input.set('KeyE', t > 0.05 && t < 0.1); } }; },
+  async dip(s) { const c = await court(s, 21, 9, 0), { H, h } = c, P = s.player, b = H.ball; H.state = 'loose'; H.t = 1; H.move = null; b.place(P.x - h.dx * 2.3 + 0.2, P.y + 0.12, P.z - h.dz * 2.3); b.still = true; keys(s, ['KeyW']); s.run(0.25); return { length: 1.1, with: c.with }; },
+  regular: regular(21, (r) => r.swing && r.swing.t < 0.05),
+  regularwalk: regular(35, (r) => r.has && r.v > 1.2),
+  regularfetch: regular(21, (r) => !r.has && !r.swing, 2.6),
+  regularscoop: regular(21, (r) => r.has && !r.swing, 1.9, (r) => { r.has = false; r.H.led.delete(r.ball); r.ball.place(r.x + 1.6, r.y + 0.12, r.z + 1.1); r.ball.still = true; r.run(r.fetch()); }),
+  regularlayup: regular(7, (r) => r.has && r.v > 2.6, 2.4),
+  regularback: regular(20, (r) => r.swing?.kind === 'back' && r.swing.t < 0.05),
+  async hip(s) { const c = await court(s, 21, 5, 0); s.run(4); return { length: 1.6, with: c.with }; },
+  async stopshoot(s) { const c = await court(s, 21, 7, 0); keys(s, ['KeyW']); s.run(0.6); return { length: 2, with: c.with, each(t) { if (t > 0.1) keys(s, ['KeyW'], false); s.input.set('Space', t > 0.12 && t < 0.82); } }; },
+  async tennis(s) { await take(s, 'Play with Irene', 588.8, -3379, { r: 9, answer: 1 }); s.run(1.2); let on = 0; return { length: 1.6, each(t) { s.input.set('Space', t > 0.3 && !on++); } }; },
   // `bags`, `airmail`: the player's throw and what follows; `ray` to `mavis`: a regular's, seen from their own place
   bags: tossing('gallagher'), airmail: tossing('gallagher', { air: true }), bagsalone: tossing('beach', { answer: 2, more: 3 }), ...Object.fromEntries(LANES.map((l) => [l.who.name.toLowerCase(), tossing(l.id, { them: true })])),
   async putt(s) { await take(s, 'Take a putter', 1246.2, -1537.2, { r: 2 }); await take(s, 'Play hole 1', ...toWorld(HOLES[0], -0.75, 0), { r: 2 }); s.tap('Space'); s.run(1.6); return { length: 1.9, each(t) { s.input.set('Space', t > 0.2 && t < 0.8); } }; },
   // `drive`: from the lower deck, as far as it goes; `flags`: an iron from the upper tier. The second press is the tap at the ball.
   drive: teeing('Long drive, five balls', false), flags: teeing('Ten balls at the flags', true),
+  async bottle(s) { await s.go(2146, 601); s.run(4.5); await take(s, 'Pick up the bottle', 2151, 601, { r: 2 }); return { length: 2.5 }; },
+  /** The last night at the water, three times with the flashlight. Only for the suites: a strip has nothing to show here. */
+  async bottleblink(s) { const c = s.conditions; Object.assign(c, { time: new Date('2026-07-10T23:10:00-05:00'), cloud: 0.1, visibility: 16000, rain: 0, wet: 0, wind: [2, 0] }); Object.assign(s.store.data.counts, { 'bottle:n': 6, 'bottle:read': 6, 'bottle:hat': 1 }); await s.go(2146, 601); s.run(4.5); await fresh(s, 2151.4, 601, -Math.PI / 2); s.run(0.4); const l = s.game.prompts.current?.label; if (l !== 'Blink three times') throw new Error(`no light at the water, only: ${l}`); s.tap('KeyE'); s.run(3.6); return { length: 2 }; },
+  async bottlethrow(s) { await s.go(2146, 601); s.run(4.5); await take(s, 'Pick up the bottle', 2151, 601, { r: 2 }); s.run(4.7); s.tap('Digit1'); await pause(5); s.run(3.4); return { length: 2.4, each(t) { s.input.set('Space', t > 0.2 && t < 1.05); } }; },
 // `skip`: the throw and what follows; `skippick`: down for a stone; `skipaway`: over the shoulder with it; `skipglad`: a good one, from the last hop on; `skipturn`: aiming to the left and to the right
   skip: skipping('lagoon'), skippick: skipping('lagoon', 'pick'), skipaway: skipping('lagoon', 'away'), skipglad: skipping('lagoon', 'glad'), skipturn: skipping('lagoon', 'turn'),
   async fish(s) { await fresh(s, 1640, 120, -Math.PI / 2); const P = s.player; for (let i = 0; i < 60 && !s.world.surface(P.x + 1.8, P.z).water; i++) s.hold(['KeyW'], 0.1); s.run(3, () => s.game.prompts.current?.label === 'Fish here'); if (s.game.prompts.current?.label !== 'Fish here') throw new Error(`no fishing at ${P.x.toFixed(1)}, ${P.z.toFixed(1)}: ${s.game.prompts.current?.label}`); s.tap('KeyE'); s.run(1.5); return { length: 3, each(t) { s.input.set('Space', t > 0.3 && t < 1.2); } }; },
+  fishcast: angling(3, null, (t, h) => h.hold(t > 0.2 && t < 1.3)),
+  fishsit: angling(6, (h) => { h.cast(); h.a.plan.at = h.a.t + 4.2; h.a.plan.nibbles = []; h.F.dull = 16; h.a.t = 3; h.a.plan.at = 7.4; }, (t, h) => h.hold(h.a.biting && h.a.t > h.a.plan.at + 0.3)),
+  fishheavy: angling(7, (h) => { h.cast(0.8); h.hook('chinook'); }, (t, h) => h.play()),
+  fishjump: angling(2.6, (h) => { h.cast(0.8); h.hook('coho', 1.2); h.until(() => { h.play(); return h.a.fish?.move.name === 'run'; }); }, (t, h) => { if (t > 0.9 && t < 0.92 && h.a.fish) h.a.fish.left = 0; h.a.o.rnd = t > 0.85 && t < 0.95 ? () => 0.1 : h.d; h.play(); }),
+  fishland: angling(5.4, (h) => { h.cast(0.5); h.hook('coho', 1.1); h.land(); }, () => {}),
+  fishhand: angling(5, (h) => { h.cast(0.5); h.hook('coho', 1.1); h.land(); h.s.run(2.4); }, (t, h) => { if (t > 0.1 && t < 0.13) h.s.tap('KeyC'); }),
+  fishsmall: angling(5, (h) => { h.cast(0.4); h.hook('perch'); }, (t, h) => h.play()),
+  fishround: angling(2.6, (h) => { h.s.store.data.fish.tackle = 'lure'; h.s.run(0.1); h.cast(0.4); const q = kind('pike'), w = h.a.swim; w.who = { what: { kind: q, junk: null, len: 26, lb: 4.2 }, taste: 'stop', keen: 0.1 }; w.at = 0; w.f = 0.7; w.d = 3.4; h.hold(true); h.until(() => h.a.phase === 'round', 5); h.hold(false); h.a.o.rnd = () => 0.2; }, (t, h) => { const k = h.a.phase === 'round' ? Math.floor(t / 0.3) % 2 : -1; h.s.input.set('KeyA', k === 0); h.s.input.set('KeyD', k === 1); if (h.a.fish) h.play(); }),
+  icesit: icing(4, null, (t, h) => { h.s.input.set('KeyE', t > 0.1 && t < 0.2 && !h.F.angler); }),
+  icejig: icing(2.4, (h) => h.sit(), (t, h) => h.hold([0.3, 1.2].some((k) => t > k && t < k + 0.06))),
+  iceperch: icing(4.6, (h) => { h.sit(); h.bites('perch'); h.F.angler.fish.energy = 0; h.until(() => { h.play(); return h.F.angler.phase === 'land'; }); }, (t, h) => h.play()),
+  icetrout: icing(4.6, (h) => { h.sit(); h.bites('brown'); h.F.angler.fish.energy = 0; h.until(() => { h.play(); return h.F.angler.phase === 'land'; }); }, (t, h) => h.play()),
+  /** Half way through the ice with the hand auger. */
+  async icedrill(s) { s.conditions.time = new Date('2026-12-20T18:00:00-06:00'); await fresh(s, 1290, -1069.5, -1.2, 0.18); s.run(1.5); s.tap('KeyE'); s.input.set('Space', true); s.run(1.4); s.input.set('Space', false); s.run(0.2); },
+  /** A derby at the lake wall, the first line in the water. */
+  async fishderby(s) { await fresh(s, 1578.5, -1096, -1.57); s.run(2.6); s.tap('KeyE'); s.run(1.6); s.input.set('Space', true); s.run(0.8); s.input.set('Space', false); s.run(2.5); },
+  /** The smelt in April, the net on its way up. */
+  async smelt(s) { s.conditions.time = new Date('2027-04-22T21:10:00-05:00'); await fresh(s, 1578.9, -1104, -1.57); s.run(1.6); s.tap('KeyE'); s.run(0.4); s.input.set('Space', true); s.run(0.6); s.input.set('Space', false); },
   /** A few seconds into the first laps, in a borrowed motorboat. */
   async race(s) { await fresh(s, 1500, 520); s.game.races.begin('oval', false); for (let i = 0; i < 4000 && s.game.races.on?.state !== 'run'; i++) { s.frame(1 / 30); if (i % 10 === 0) await pause(); } keys(s, ['KeyW']); s.run(2.5); return { length: 2 }; },
+  /** In a lent seaplane, from the mechanic at the jetty: the first flight, down on the star, sixty seconds of tricks. */
+  ...Object.fromEntries(['lesson', 'star', 'stunts'].map((id, i) => [id, async (s) => { const l = s.game.locals.list.find((q) => q.name === 'Lucille'); l.hours = undefined; await take(s, 'Talk to Lucille', l.x, l.z, { r: 3 }); for (let k = 0; k < 60 && !s.game.asking; k++) { s.run(0.2); await pause(2); } s.tap(`Digit${i + 1}`); for (let k = 0; k < 3000 && !s.game.act; k++) { s.frame(); if (k % 5 === 0) await pause(1); } keys(s, ['KeyW']); s.run(4); return { length: 2, with: () => [s.garage.current.model.root] }; }])),
   // people one can talk to
   lorna: local('lorna', 9), bruno: local('bruno'), paula: local('paula'), walt: local('walt'), casimir: local('casimir'), marta: local('marta'), vern: local('vern'),
   // seats and the like

@@ -20,7 +20,7 @@ const HARBORS = [
 ];
 
 /** How far from the edge one may stand, how high above the water, and how much water it takes. */
-const BACK = 7, HIGH = 8.2, ENOUGH = 2.5;
+const BACK = 2.2, HIGH = 8.2, ENOUGH = 2.5;
 
 /** Open water at a point, with nothing built over it. Seen from a bridge, the bridge itself counts: give the height of the feet. */
 export function wet(W: World, x: number, z: number, y = -99) {
@@ -38,6 +38,10 @@ export function waterAt(W: World, x: number, z: number): Water | null {
   }
 }
 
+/** Nobody fishes from the middle of a street. */
+const TRAFFIC = new Set<number>([C.STREET, C.HIGHWAY, C.ALLEY, C.PAINT_WHITE, C.PAINT_YELLOW, C.PAINT_GREEN]);
+export const street = (W: World, x: number, z: number, y: number) => { const s = W.surface(x, z); return TRAFFIC.has(s.cls) && Math.abs(s.y - y) < 0.5; };
+
 /** The stretch of open water ahead: where it begins and ends, up to `max` metres, or null. `y` is the height of the feet. */
 export function reach(W: World, x: number, y: number, z: number, yaw: number, max: number, back = BACK): [number, number] | null {
   const sx = -Math.sin(yaw), sz = -Math.cos(yaw), step = 0.5;
@@ -50,6 +54,27 @@ export function reach(W: World, x: number, y: number, z: number, yaw: number, ma
     if (d > back || W.collision.blocked(px, pz, y + 1.4, y + 2.1) || W.floor(px, pz, y + 2.2).y > y + 0.75) return null;
   }
   return near >= 0 && far - near >= ENOUGH ? [near, far] : null;
+}
+
+/** Metres one can walk toward the water until the ground ends or a rail stands in the way, up to `max`. Looks a little to both sides, where the shoes are. */
+export function brink(W: World, x: number, y: number, z: number, yaw: number, max: number): { d: number; rail: boolean } {
+  const sx = -Math.sin(yaw), sz = -Math.cos(yaw);
+  let h = y;
+  for (let d = 0.1; d <= max; d += 0.1) {
+    const px = x + sx * d, pz = z + sz * d, f = W.floor(px, pz, h + 0.4);
+    if (f.kind === 'water' || h - f.y > 0.3 || f.y - h > 0.3) return { d, rail: false };
+    if (W.collision.blocked(px, pz, f.y + 0.3, f.y + 1.5)) return { d, rail: true };
+    h = f.y;
+  }
+  return { d: max, rail: false };
+}
+/** Can somebody stand here with the water in front of them, coming from a place as high as `y`? */
+export function stands(W: World, x: number, z: number, y: number, yaw: number) {
+  const f = W.floor(x, z, y + 0.35);
+  if (f.kind === 'water' || Math.abs(f.y - y) > 0.2 || W.surface(x, z).cls === C.STREET) return false;
+  for (let i = 0; i < 6; i++) { const a = i * 1.0472, u = x + Math.cos(a) * 0.26, v = z + Math.sin(a) * 0.26, g = W.floor(u, v, f.y + 0.35); if (g.kind === 'water' || Math.abs(g.y - f.y) > 0.3 || W.collision.blocked(u, v, f.y + 0.25, f.y + 1.7)) return false; }
+  const b = brink(W, x, f.y, z, yaw, 2.4);
+  return b.d > 0.35 && b.d < 2.2;
 }
 
 /** Posts, walls and rocks in the water draw fish: 1 beside one, 0 in the open. */

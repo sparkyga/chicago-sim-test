@@ -83,7 +83,8 @@ export class Trail {
   /** Add the place where the ball is now. Points closer than `gap` metres together are joined. */
   add(x: number, y: number, z: number, gap = 0.3) {
     const p = this.pts, k = (this.n - 1) * 3;
-    if (this.n > 1 && Math.hypot(x - p[k - 3], y - p[k - 2], z - p[k - 1]) < gap) { p[k] = x; p[k + 1] = y; p[k + 2] = z; return; }
+    // The point where it bounced stays, or the corner would be cut off.
+    if (this.n > 1 && !(p[k + 1] < p[k - 2] && y > p[k + 1] + 0.004) && Math.hypot(x - p[k - 3], y - p[k - 2], z - p[k - 1]) < gap) { p[k] = x; p[k + 1] = y; p[k + 2] = z; return; }
     if (this.n === this.most) { p.copyWithin(0, 3); this.n--; }
     p[this.n * 3] = x; p[this.n * 3 + 1] = y; p[this.n * 3 + 2] = z;
     this.n++;
@@ -183,6 +184,8 @@ export class Words {
   at(slot: number, t: string, x: number, y: number, z: number, seconds: number, px = 30, big = false) { this.put(slot, t, x, y, z, seconds, px, big, big && this.g.hud.touch); }
   /** On the screen: shares of its width and height, from the left and from the top. */
   on(slot: number, t: string, u: number, v: number, seconds: number, px = 30) { this.put(slot, t, u, v, NaN, seconds, px, false, false); }
+  /** The height for a headline: on a phone held upright it goes below the messages. */
+  high(v: number) { const t = this.g.hud.touch; return v + (t ? (innerWidth < innerHeight ? 0.085 : 0.02) : 0); }
   clear(slot = -1) { this.list.forEach((w, i) => { if (slot < 0 || i === slot) { w.t = 0; w.e.hidden = true; } }); }
   /** Is something there? */
   busy(slot: number) { return this.list[slot].t > 0; }
