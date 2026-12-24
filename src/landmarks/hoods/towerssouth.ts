@@ -99,17 +99,24 @@ function n2020(H: High) {
 /** 1920 N Clark: the two sides without windows. */
 function n1920(H: High) { const C = 0xdfb7a3, J = 0xc59c89; blank(H, H.edge([1192.2, 292.13], [1175.16, 300.05]), 0, 18.7, 12.2, 55.2, 16, C, J); blank(H, H.edge([1184.15, 325.17], [1203.29, 316.3]), 0, 21, 12.2, 55.2, 16, C, J); }
 
-/** Hemingway House: brown brick on both sides of a dark strip of windows on every step of its plan, cream concrete on the corners, cream bands on the side of the park. */
+/** Hemingway House, all of the tower over the low wing: the survey has a second one beside it that never stood there. Brown brick on both sides of a dark strip of windows on every step of its plan,
+ *  cream concrete on the corners, cream bands between the windows to the park, a brick shaft on the roof, and a pool on the low wing. */
 function hemingway(H: High) {
-  const R: P2[] = [[1227.23, 437.01], [1243.17, 430.18], [1240.53, 424.2], [1243.59, 422.7], [1241.95, 418.27], [1248.06, 415.57], [1244.77, 408.08], [1243.24, 408.82], [1239.95, 401.33], [1241.02, 400.73], [1237.88, 393.24], [1231.61, 396.23], [1229.66, 391.64], [1221.7, 395.39], [1219.61, 390.96], [1211.8, 395.16], [1216.6, 405.41], [1215.68, 406.02], [1223.92, 423.91], [1224.84, 423.46], [1230.08, 434.33]], B = 0x937661, C = 0xeee6d4, y0 = 19.5, y1 = 86.3, n = 24, h = (y1 - y0) / n;
-  const f = H.edge([1250.15, 478.99], [1257.64, 475.69]); H.bar(f, 0, f.l, 6.4, 15.2, 0.1, B, M.BRICK, 0, 'b'); H.bar(f, 0, 0.6, 6.4, 15.2, 0.2, C, M.CONCRETE, 0, 'b'); // the end of the low wing, a plain wall
+  const R: P2[] = [[1227.23, 437.01], [1243.17, 430.18], [1240.53, 424.2], [1243.59, 422.7], [1241.95, 418.27], [1248.06, 415.57], [1244.77, 408.08], [1243.24, 408.82], [1239.95, 401.33], [1241.02, 400.73], [1237.88, 393.24], [1231.61, 396.23], [1229.66, 391.64], [1221.7, 395.39], [1219.61, 390.96], [1211.8, 395.16], [1216.6, 405.41], [1215.68, 406.02], [1223.92, 423.91], [1224.84, 423.46], [1230.08, 434.33]], B = 0x8f7160, C = 0xeee6d4, G = 0x2c3136, y0 = 6, y1 = 86.3, h = (y1 - 15.2) / 25, { S } = H;
+  H.hat(R, y0, y1, 0, B, M.BRICK, 0x8f887c); H.solid(R, y0, y1); H.band(R, y1 - 1, y1 + 0.5, 0.2, C, M.CONCRETE);
+  const T: P2[] = [[1223.4, 406.2], [1228.6, 417.6], [1236.6, 414], [1231.4, 402.6]]; H.hat(T, y1, 94, 0, B, M.BRICK, 0x8f887c); H.solid(T, y1, 94);
   for (const e of H.edges(R)) {
     if (e.l < 2) continue; const park = e.n[0] > 0.75 && e.l > 5;
-    H.bar(e, 0, 0.62, y0, y1, 0.3, C, M.CONCRETE, 0, 'b'); H.bar(e, e.l - 0.62, e.l, y0, y1, 0.3, C, M.CONCRETE, 0, 'b');
-    if (park) { for (let f = 0; f < n; f++) H.bar(e, 0.62, e.l - 0.62, y0 + f * h, y0 + f * h + 1.05, 0.2, C, M.CONCRETE, 0, 'lr'); continue; }
-    const w = Math.max(0, (e.l - 1.24 - 2.2) / 2); if (w < 0.6) { H.bar(e, 0.62, e.l - 0.62, y0, y1, 0.14, B, M.BRICK, 0, 'lrb'); continue; }
-    H.bar(e, 0.62, 0.62 + w, y0, y1, 0.14, B, M.BRICK, 0, 'b'); H.bar(e, e.l - 0.62 - w, e.l - 0.62, y0, y1, 0.14, B, M.BRICK, 0, 'b');
+    for (const s of [0.35, e.l - 0.35]) H.bar(e, s - 0.42, s + 0.42, y0, y1, 0.3, C, M.CONCRETE, 0, 'b');
+    if (park) { H.panel(e, 1, e.l - 1, 16, y1 - 1.2, 0.06, G, M.GLASS); for (let f = 0; f < 25; f++) { H.panel(e, 1, e.l - 1, 15.2 + f * h, 15.2 + f * h + 1.2, 0.14, C, M.CONCRETE); if (!H.far) H.panel(e, e.l / 2 - 0.25, e.l / 2 + 0.25, 15.2 + f * h + 1.2, 15.2 + (f + 1) * h, 0.12, B, M.BRICK); } continue; }
+    const bays = e.l > 12 ? 3 : 1, w = e.l / bays; if (e.l < 4.2) continue;
+    for (let i = 0; i < bays; i++) { const s = (i + 0.5) * w; H.panel(e, s - 1.1, s + 1.1, 16, y1 - 1.2, 0.08, G, M.GLASS); if (H.far) continue; H.bar(e, s - 0.1, s + 0.1, 16, y1 - 1.2, 0.16, 0x4b3b31, 0, 0.08, 'tb'); for (let f = 1; f < 25; f++) H.panel(e, s - 1.1, s + 1.1, 15.2 + f * h, 15.2 + f * h + 0.7, 0.12, 0x5f4a3e, M.BRICK); if (i) H.bar(e, i * w - 0.35, i * w + 0.35, y0, y1, 0.3, C, M.CONCRETE, 0, 'b'); }
   }
+  const f = H.edge([1250.15, 478.99], [1257.64, 475.69]); H.bar(f, 0, f.l, 6.4, 15.2, 0.1, B, M.BRICK, 0, 'b'); H.bar(f, 0, 0.6, 6.4, 15.2, 0.2, C, M.CONCRETE, 0, 'b'); // the end of the low wing, a plain wall
+  if (H.far) return;
+  const q = (s: number, t: number): P2 => [1234.8 + 0.42 * s + 0.908 * t, 444.6 + 0.908 * s - 0.42 * t], box = (s: number, t: number, a: number, b: number): P2[] => [q(s, t), q(s + a, t), q(s + a, t + b), q(s, t + b)];
+  H.cap(box(-1.5, -1, 20, 11), 15.32, 0xd9d1bf, M.TILE); H.cap(box(1, 2, 13, 5.5), 15.38, 0x4fb3d1, M.POOL);
+  for (let i = 0; i < 6; i++) { const c = H.p(q(1 + i * 2.4, 8.6)[0], 15.62, q(1 + i * 2.4, 8.6)[1]); S.box(c[0], c[1], c[2], 0.7, 0.12, 1.7, 0xf4f2ea, 0); }
 }
 /** Its name on the brick at the corner of Clark and Lincoln. */
 function name(k: Kit) { const a: P2 = [1250.15, 478.99], b: P2 = [1257.64, 475.69], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n: P2 = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], p = k.at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(-n[1], n[0]), 0); letters(p, 'HEMINGWAY', 0.16, 12.2, 0, 4.6, 0.6, '#1d1b19'); letters(p, 'HOUSE', 0.16, 11.3, 0, 2.7, 0.6, '#1d1b19'); }
@@ -143,6 +150,9 @@ function americana(H: High) {
   const C = 0xebe8e0, J = 0xcfcbc1; blank(H, H.edge([1246.88, 828.05], [1226.1, 828.49]), 0, 20.8, 14, 96.6, 30, C, J); blank(H, H.edge([1221.5, 878.05], [1247.8, 877.55]), 0, 26.3, 16, 96.6, 30, C, J);
 }
 
+/** Webster Square: white cornices on all three tops of the brick tower. */
+function webster(H: High) { const W = 0xeeeae0; H.band([[620.9, -250.3], [572.8, -250.6], [569.9, -221.9], [621.2, -222.8]], 52.1, 53.6, 0.55, W); H.band([[562, -252.2], [562.6, -221.9], [632.8, -223.1], [632.3, -253.5]], 22.6, 24, 0.5, W); H.band([[624.1, -253.3], [572.4, -252.4], [569.9, -221.9], [624.2, -222.9]], 44.6, 46, 0.5, W); }
+
 /** Old Town Park, on Hill Street: light blue panes in bands between the white edges of the floors, white strips where the balconies are. */
 function hill(H: High) {
   const A: P2[] = [[1138.9, 1942.6], [1139.4, 1966.8], [1148, 1966.6], [1148.3, 1977.8], [1208.3, 1976.5], [1207.2, 1920.3], [1204.5, 1920.4], [1204.4, 1912.1], [1155.8, 1913.1], [1155.9, 1920.7], [1146.6, 1920.9], [1147, 1942.4]], B: P2[] = [[1242.2, 1944.1], [1242.7, 1977], [1281.2, 1977.2], [1279.9, 1943.3]], W = 0xeef2f1, G = 0x9dbac4, y0 = 17, n = 37, h = (131.1 - y0) / n;
@@ -169,6 +179,7 @@ export function towerssouth(g: Game) {
   put('ts1730', 1341, 690, eugenie);
   put('ts1660', 1363, 821, eugsquare);
   put('ts1636', 1235, 853, americana);
+  put('ts540', 597, -238, webster);
   put('tshill', 1210, 1955, hill);
   const m = far.mesh(); m.name = 'towers south, from afar'; g.stage.scene.add(m);
   g.world.clearing([[1070.6, -461.4], [1070.6, -449.8], [1102.5, -450.3], [1102.5, -462]], { trees: true, furniture: true });
