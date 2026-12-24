@@ -1,0 +1,5 @@
+#!/bin/bash
+# slot web|cpu|data command …   Waits for a free place on this machine, then runs the command. web: a browser (2 at a time), cpu: simulations, sketches, rendering music (2), data: long Python jobs (1).
+S=/tmp/v2out/slots; mkdir -p $S; k=$1; shift
+case $k in web) n=2;; cpu) n=2;; data) n=1;; *) echo "slot web|cpu|data command …"; exit 2;; esac
+while true; do for i in $(seq 1 $n); do exec 9>$S/$k.$i; if flock -n 9; then "$@" 9>&-; exit $?; fi; exec 9>&-; done; sleep 0.$((RANDOM % 7 + 3)); done

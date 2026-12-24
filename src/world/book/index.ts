@@ -1,0 +1,87 @@
+import { broadway } from './broadway';
+import { bucktown } from './bucktown';
+import { depaul } from './depaul';
+import { goldcoast } from './goldcoast';
+import { gooseisland } from './gooseisland';
+import { lakevieweast } from './lakevieweast';
+import { lakeviewwest } from './lakeviewwest';
+import { lincolneast } from './lincolneast';
+import { lincolnnorth } from './lincolnnorth';
+import { lincolnwest } from './lincolnwest';
+import { nearnorth } from './nearnorth';
+import { northcenter } from './northcenter';
+import { oldtown } from './oldtown';
+import { parks } from './parks';
+import { southport } from './southport';
+import { ukrainian } from './ukrainian';
+import { westtown } from './westtown';
+import { wickerpark } from './wickerpark';
+import { wrigleyville } from './wrigleyville';
+import { towersnorth } from './towersnorth';
+import { towerssouth } from './towerssouth';
+import { streetsnorth } from './streetsnorth';
+import { streetssouth } from './streetssouth';
+
+/** What photographs show of a single building. Only what is given here changes, everything else follows the rules in build/look.ts. Nothing has to be made
+ *  again after a change, reloading the page is enough. One file for every part of the city, listed in PAGES. */
+export interface Page {
+  /** A point well inside the outline of the building, in world metres: x east, z south. */
+  at: [number, number];
+  /** What it is, when it was built and by whom, and where one can see it. */
+  what: string;
+  /** What sort of building: this settles how its walls are drawn. */
+  kind?: keyof typeof KIND;
+  /** For kind `civic`: whose name goes over the entrance. */
+  is?: keyof typeof IS;
+  /** Storeys of its main part from the ground to the edge of the roof, without a basement. Lower and higher parts get as many as fit at the same height. */
+  floors?: number;
+  /** Height of the ground floor over the ground in metres. */
+  base?: number;
+  /** Where its walls end, in metres over the ground, if the survey measured something else, such as a tree or a crane. All above that goes, a pitched roof too. */
+  high?: number;
+  /** A flat roof, where the survey guessed a pitched one. */
+  flat?: boolean;
+  /** Colours as in 0x8c5244: of the front, of the other walls, of the roof. */
+  wall?: number; side?: number; roof?: number;
+  /** It stands free, so every wall is a front, with windows, cornice and colour like the one on the street. */
+  round?: boolean;
+  /** Stone or paint around windows and in bands; window frames; pressed metal. */
+  trim?: keyof typeof TRIM; frame?: keyof typeof FRAME; metal?: keyof typeof METAL;
+  /** Windows. `class` is for kind `civic`: a whole row of tall sashes for every classroom. */
+  win?: keyof typeof WINDOW;
+  /** What is over a window. */
+  head?: keyof typeof OVER;
+  /** The edge of the roof on the front, and what is right under it. */
+  top?: keyof typeof CREST; edge?: 'none' | 'band' | 'frieze' | 'corbel';
+  /** Bands between the floors, corners of cut stone, windows of a basement, a base of rough stone, an old advertisement on the side. These and no others. */
+  marks?: ('belt' | 'quoins' | 'garden' | 'rough' | 'ad')[];
+  /** Set in the brick: 1 stone lozenges under the parapet, 2 sunk panels under the windows, 3 both. */
+  set?: 0 | 1 | 2 | 3;
+  bay?: 'none' | 'slant' | 'square' | 'turret';
+  /** Where the front door is, from 0 at the left end of the front to 1, and what is before it. */
+  door?: number; porch?: keyof typeof ENTRY;
+  /** Shops on the ground floor. */
+  shop?: boolean;
+  /** For kind `church`: pointed windows or round ones. */
+  arch?: 'pointed' | 'round';
+  /** Something made by hand stands at its walls or hangs on them (landmarks/hoods). Then the rules leave them flat: no bays, porches, awnings or signs. */
+  made?: boolean;
+}
+
+export const KIND = { garage: 0, frame: 1, brick: 2, greystone: 3, courtyard: 4, store: 5, modern: 6, industrial: 7, bigbox: 8, civic: 9, towerOld: 10, towerConcrete: 11, towerGlass: 12, church: 13, deck: 14, canopy: 15 } as const;
+export const IS = { school: 1, clinic: 2, college: 3, library: 4, fire: 5, other: 6 } as const;
+export const TRIM = { limestone: 0, grey: 1, cream: 2, brown: 3, white: 4, dark: 5, green: 6, red: 7 } as const;
+export const FRAME = { black: 0, white: 1, green: 2, brown: 3, cream: 4, grey: 5, oxblood: 6, bronze: 7 } as const;
+export const METAL = { black: 0, green: 1, brown: 2, cream: 3 } as const;
+export const WINDOW = { tall: 0, pair: 1, triple: 2, small: 3, steel: 4, wide: 5, class: 5, slider: 6, french: 7 } as const;
+export const OVER = { stone: 0, arch: 1, round: 2, brick: 3, hood: 4, none: 5, wood: 6, full: 7 } as const;
+export const CREST = { coping: 0, metal: 1, stone: 2, step: 3, curve: 4, gable: 5, mansard: 6, piers: 7 } as const;
+export const ENTRY = { none: 0, hood: 1, posts: 2, piers: 3, wide: 4, stack: 5, awning: 6, canopy: 7, slab: 8 } as const;
+export const EDGE = { none: 0, band: 1, frieze: 2, corbel: 3 } as const;
+export const MARKS = { belt: 4, quoins: 8, garden: 16, rough: 32, ad: 64 } as const;
+export const BAY = { none: 0, slant: 1, square: 2, turret: 3 } as const;
+
+/** Every page of the book. */
+export const PAGES: Page[] = [
+  ...lakeviewwest, ...lakevieweast, ...broadway, ...wrigleyville, ...southport, ...northcenter, ...bucktown, ...wickerpark, ...ukrainian, ...westtown, ...gooseisland, ...depaul, ...lincolnnorth, ...lincolnwest, ...lincolneast, ...parks, ...oldtown, ...goldcoast, ...nearnorth, ...towersnorth, ...towerssouth, ...streetsnorth, ...streetssouth,
+];

@@ -1,7 +1,8 @@
 import type { Pack } from '../format';
 import { C } from '../classes';
-import { STOOP, roofY } from '../collision';
-import { STYLE } from '../palette';
+import { STOOP, inRing, roofY } from '../collision';
+import { BAY, CREST, EDGE, ENTRY, FRAME, IS, KIND, MARKS, METAL, OVER, PAGES, TRIM, WINDOW, type Page } from '../book';
+import { STYLE, buildingColor, roofColor, sideColor } from '../palette';
 
 /** How a building is dressed. Decided here once, from its style, year, storeys and row; walls, steps, roof and shader all follow it. */
 export interface Look {
@@ -32,6 +33,8 @@ export interface Look {
   era: number;
   /** Metres of free ground between the front door and the sidewalk or the roadway. */
   yard: number;
+  /** From the book (world/book): how high one storey is, 0 if the rules settle it, and whether every wall is a front. */
+  unit: number; round: boolean;
 }
 export const WIN = { TALL: 0, PAIR: 1, TRIPLE: 2, SMALL: 3, STEEL: 4, WIDE: 5, SLIDER: 6, FRENCH: 7 } as const;
 export const HEAD = { STONE: 0, ARCH: 1, ROUND: 2, BRICK: 3, HOOD: 4, NONE: 5, WOOD: 6, FULL: 7 } as const;
@@ -65,8 +68,9 @@ const mix = (n: number) => { n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d); n = Math
 /** A number from 0 to 1 that is always the same for the same two. */
 export const dice = (seed: number, k: number) => mix(seed * 977 + k * 131 + 7) / 4294967296;
 
-/** Lay the clothes of houses.bin over the buildings of a chunk. `far` tiles hold the same buildings without the garages, in the same order. */
-export function dress(a: Pack['a'], h: Pack['a'] | null, chunk: number) {
+/** Lay the clothes of houses.bin over the buildings of a chunk. `far` tiles hold the same buildings without the garages, in the same order.
+ *  `at`: where the middle of the chunk or tile is in the world, for the book of single buildings. */
+export function dress(a: Pack['a'], h: Pack['a'] | null, chunk: number, at?: [number, number]) {
   const n = a.bstyle?.length ?? 0, row = new Uint16Array(n), tone = new Uint8Array(n), trade = new Uint8Array(n), num = new Uint16Array(n), next = new Map<number, number>();
   for (let b = 0; b < n; b++) {
     const c = chunk >= 0 ? chunk : a.bch[b], end = h?.at[c + 1] ?? 0;
@@ -77,7 +81,69 @@ export function dress(a: Pack['a'], h: Pack['a'] | null, chunk: number) {
     else { next.set(c, from); row[b] = mix(a.bseed[b]) & 0xffff; tone[b] = a.bseed[b] % 251; }
   }
   a.brow = row; a.btone = tone; a.btrade = trade; a.bnum = num;
+  if (at) read(a, at[0], at[1]);
   flatten(a);
+}
+
+/** Find the buildings of the book in a chunk, and change what the walls are built from: style, height, roof, shops. The rest is done in lookOf. */
+function read(a: Pack['a'], cx: number, cz: number) {
+  const { bp0, pr0, rv0, vxy, bstyle, bflag, bgmed, btrade, bseed, pz0, pz1, proof } = a, k = a.bch ? 0.02 : 0.01, half = (a.bch ? 32767 * 0.02 : 128) + 60; // far tiles count in steps of 2 cm
+  const near = PAGES.filter((p) => Math.abs(p.at[0] - cx) < half && Math.abs(p.at[1] - cz) < half); if (!near.length) return;
+  const pages: (Page | undefined)[] = (a as Record<string, unknown>).page = new Array(bstyle.length) as (Page | undefined)[];
+  for (const p of near) {
+    const x = (p.at[0] - cx) / k, z = (p.at[1] - cz) / k;
+    for (let b = 0; b < bstyle.length; b++) {
+      const s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1];
+      if (pages[b] || Math.abs(vxy[s * 2] - x) * k > 260 || Math.abs(vxy[s * 2 + 1] - z) * k > 260 || !inRing(Float32Array.from(vxy.subarray(s * 2, e * 2)), x, z)) continue;
+      pages[b] = p;
+      if (p.kind) bstyle[b] = KIND[p.kind];
+      if (p.is) btrade[b] = (btrade[b] & 128) | IS[p.is];
+      if (p.shop !== undefined) bflag[b] = p.shop ? bflag[b] | 1 : bflag[b] & ~1;
+      if (p.made) bflag[b] |= 16;
+      if (p.arch) bseed[b] = (bseed[b] & 0xff00) | (p.arch === 'pointed' ? 7 : 2); // the shader draws lots with it, see `gothic`
+      if (p.high) for (let q = bp0[b], top = Math.round((bgmed?.[b] ?? pz0[q]) + p.high * 100); q < bp0[b + 1]; q++, top -= 5) if (pz1[q] > top || proof[q] >= 0 && p.flat) { pz1[q] = Math.min(pz1[q], top); pz0[q] = Math.min(pz0[q], pz1[q]); proof[q] = -1; }
+      break;
+    }
+  }
+}
+const pageOf = (a: Pack['a'], b: number) => ((a as Record<string, unknown>).page as (Page | undefined)[] | undefined)?.[b];
+const rgb = (h: number) => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
+/** The colours of a building: front, other walls, roof. */
+export function paintOf(a: Pack['a'], b: number, pitched = false): { front: number[]; side: number[]; roof: number[] } {
+  const st = a.bstyle[b], sd = a.bseed[b], p = pageOf(a, b), front = p?.wall !== undefined ? rgb(p.wall) : buildingColor(st, a.btone?.[b] ?? sd, a.brow?.[b] ?? 0, sd);
+  return { front, side: p?.side !== undefined ? rgb(p.side) : p?.round ? front : sideColor(st, sd, front), roof: p?.roof !== undefined ? rgb(p.roof) : roofColor(st, sd, pitched) };
+}
+/** Put into a look what the book says. */
+function bookish(L: Look, p: Page, a: Pack['a'], b: number) {
+  if (p.base !== undefined && !L.open) L.b0 = Math.round(p.base / 0.15) * 0.15;
+  if (p.win) L.win = WINDOW[p.win]; if (p.head) L.head = OVER[p.head]; if (p.trim) L.trim = TRIM[p.trim]; if (p.frame) L.frame = FRAME[p.frame]; if (p.metal) L.metal = METAL[p.metal];
+  if (p.top) L.top = CREST[p.top]; if (p.edge) L.mark = (L.mark & ~3) | EDGE[p.edge]; if (p.marks) L.mark = p.marks.reduce((m, k) => m | MARKS[k], L.mark & 131);
+  if (p.set !== undefined) L.orn = p.set; if (p.bay) L.bay = BAY[p.bay]; if (p.door !== undefined) L.door = p.door; if (p.porch) L.porch = ENTRY[p.porch];
+  if (p.round !== undefined) L.round = p.round;
+  if (p.floors) storey(L, p.floors, a, b);
+}
+/** Settle how high a storey is, from the number of them. */
+function storey(L: Look, n: number, a: Pack['a'], b: number) {
+  const H = heightOf(a, b), edge = L.style === STYLE.FRAME ? 0.4 : 0.8;
+  L.unit = L.open ? (H - SHOP_H - edge) / Math.max(1, n - 1) : (H - L.b0 - edge) / n;
+}
+/** Metres from the ground to the top of the walls of the main part. */
+function heightOf(a: Pack['a'], b: number) {
+  // The survey has a building as a pile of blocks: the lowest with the whole outline, the others on top of it. What counts is the highest one that is not just a stair
+  // or a chimney. Its storeys are counted from the ground, and the blocks under and over it are divided at the same height.
+  const { bp0, pr0, rv0, vxy, pz1, bgmed, proof, roof } = a, size: number[] = [], up: number[] = [];
+  for (let q = bp0[b]; q < bp0[b + 1]; q++) {
+    let area = 0, top = pz1[q] * 0.01; const o = proof[q] * 8, s = rv0[pr0[q]], e = rv0[pr0[q] + 1], r = o >= 0 ? { cx: roof[o], cz: -roof[o + 1], ca: Math.cos(roof[o + 2]), sa: Math.sin(roof[o + 2]), off: roof[o + 3], slope: roof[o + 4], top: roof[o + 5], t0: roof[o + 6], hipk: roof[o + 7], min: -1e9 } : null;
+    for (let i = s; i < e; i++) { const j = i + 1 < e ? i + 1 : s; area += vxy[i * 2] * vxy[j * 2 + 1] - vxy[j * 2] * vxy[i * 2 + 1]; if (r) top = Math.min(top, roofY(r, vxy[i * 2] * 0.01, vxy[i * 2 + 1] * 0.01)); }
+    size.push(Math.abs(area)); up.push(top - bgmed[b] * 0.01 + (r ? 0 : 0.55));
+  }
+  const most = Math.max(...size); return Math.max(...up.filter((_, i) => size[i] > most * 0.35));
+}
+/** Metres of the outline that touch a neighbor. */
+function joined(a: Pack['a'], b: number) {
+  const { bp0, pr0, rv0, vxy, vf } = a, s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1]; let l = 0;
+  for (let i = s; i < e; i++) { const j = i + 1 < e ? i + 1 : s; if (!(vf[i] & 3)) l += Math.hypot(vxy[j * 2] - vxy[i * 2], vxy[j * 2 + 1] - vxy[i * 2 + 1]) * 0.01; }
+  return l;
 }
 
 /** Wide blocks of brick and stone whose measured roof hardly slopes get the flat roof behind a parapet that such houses have here. */
@@ -155,7 +221,7 @@ export function lookOf(a: Pack['a'], b: number): Look {
   const st = a.bstyle[b], seed = a.bseed[b], row = a.brow?.[b] ?? mix(seed) & 0xffff, tone = a.btone?.[b] ?? 0, y = a.byear?.[b] ? a.byear[b] + 1800 : 0, r = (k: number) => dice(row, k), shop = !!(a.bflag[b] & 1), pitched = a.proof[a.bp0[b]] >= 0;
   // Without a year: what the style mostly is.
   const era = y || (st === STYLE.STORE || st === STYLE.COURTYARD ? 1915 : st === STYLE.MODERN ? 2002 : 1888 + Math.floor(r(1) * 34)), yard = (a.byard?.[b] ?? 255) / 10;
-  const L: Look = { style: st, seed, row, year: y, b0: BASE[st] ?? 0, win: WIN.TALL, head: HEAD.STONE, trim: 0, frame: 0, metal: 0, top: TOP.COPING, mark: 0, orn: 0, bay: 0, porch: 0, door: [0.16, 0.84, 0.5, 0.84, 0.16][row % 5], trade: (a.btrade?.[b] ?? 0) & 31, open: shop, era, yard }, tenants = ((a.btrade?.[b] ?? 0) >> 5) & 3, made = !!(a.bflag[b] & 16);
+  const L: Look = { style: st, seed, row, year: y, b0: BASE[st] ?? 0, win: WIN.TALL, head: HEAD.STONE, trim: 0, frame: 0, metal: 0, top: TOP.COPING, mark: 0, orn: 0, bay: 0, porch: 0, door: [0.16, 0.84, 0.5, 0.84, 0.16][row % 5], trade: (a.btrade?.[b] ?? 0) & 31, open: shop, era, yard, unit: 0, round: false }, tenants = ((a.btrade?.[b] ?? 0) >> 5) & 3, made = !!(a.bflag[b] & 16);
   const of = (k: number, ...v: number[]) => v[Math.floor(r(k) * v.length)];
   L.metal = of(2, 0, 0, 1, 2, 2, 3, 0);
   if (st === STYLE.BRICK || st === STYLE.STORE) {
@@ -219,6 +285,18 @@ export function lookOf(a: Pack['a'], b: number): Look {
     else if (st === STYLE.TOWER_CONCRETE) L.porch = p < 0.3 ? W.CANOPY : W.SLAB;
     else if (st === STYLE.TOWER_GLASS) L.porch = W.SLAB;
   }
+  // Schools and other public buildings mostly stand free: then every wall is a front. Classrooms are high and have a row of tall windows.
+  if (st === STYLE.CIVIC && !made && L.trade !== PUBLIC.FIRE && joined(a, b) < 6) {
+    L.round = true;
+    if (L.trade === PUBLIC.SCHOOL) {
+      if (L.open) { L.open = false; L.b0 = BASE[STYLE.CIVIC]; } // the map has a kitchen or an office in it, but no shop
+      const H = heightOf(a, b) - 0.8, n = a.bfl?.[b] ?? 0, high = H - L.b0;
+      if (r(21) < 0.6 && era < 1965) L.win = WIN.WIDE; // which are classrooms on a public building
+      L.head = of(22, HEAD.FULL, HEAD.STONE, HEAD.ARCH, HEAD.FULL); L.trim = of(23, 0, 0, 2, 1); L.mark = (L.mark & ~MARK.QUOINS) | (r(24) < 0.3 ? MARK.QUOINS : 0);
+      if (high > 3) storey(L, n > 0 && high / n > 3.2 && high / n < 5.8 ? n : Math.max(1, Math.round(high / 4.3)), a, b);
+    }
+  }
+  const page = pageOf(a, b); if (page) bookish(L, page, a, b);
   // Steps end before the sidewalk. Where there is no room for any, the door is at its level.
   if (L.b0 > 0.15 && yard < 3.4 && !made) { L.b0 = yard < STOOP.landing + 0.45 ? 0.15 : Math.min(L.b0, yard < STOOP.landing + 3.6 * STOOP.tread ? 0.6 : 0.9); if (L.b0 < 1) L.mark &= ~MARK.GARDEN; }
   return L;
@@ -230,6 +308,7 @@ export function lookOf(a: Pack['a'], b: number): Look {
 export function floors(L: Look, shop: boolean, rec: number, H: number, flat = true): { n: number; h: number; x: number } {
   const st = L.style, top = st === STYLE.FRAME ? 0.4 : 0.8, tall = st === STYLE.INDUSTRIAL || st === STYLE.CIVIC || st === STYLE.BIGBOX ? 5.4 : 4.3;
   if (st === STYLE.CHURCH) return { n: 1, h: Math.max(4, H - L.b0 - 1.4), x: 0 };
+  if (L.unit > 0) { const w = Math.max(2, shop ? H - SHOP_H - top : H - L.b0 - top), m = Math.min(60, Math.max(shop && w < 2.3 ? 0 : 1, Math.round(w / L.unit))); return { n: m + (shop ? 1 : 0), h: Math.max(2.2, w / Math.max(1, m)), x: 0 }; }
   const h = shop ? H - SHOP_H - top : Math.max(2, H - L.b0 - top), n = Math.max(1, rec) - (shop ? 1 : 0);
   let u = h / Math.max(1, n) > tall ? Math.max(1, Math.round(h / (tall - 0.9))) : h / Math.max(1, n) < 2.45 ? Math.max(1, Math.floor(h / 2.7)) : Math.max(1, n);
   if (shop && h < 2.3) u = 0;
