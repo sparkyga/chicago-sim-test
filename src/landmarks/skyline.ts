@@ -4,6 +4,7 @@ import type { Game } from '../game/game';
 import { capIndices } from '../world/build/buildings';
 import { C } from '../world/classes';
 import { loadPack, type Pack } from '../world/format';
+import type { Solids } from '../world/collision';
 import type { World } from '../world/world';
 import { Massing, rect, type Ring } from './skyline/massing';
 import { groundMaterial, lampMaterial, towerMaterial, W } from './skyline/material';
@@ -26,6 +27,7 @@ async function build(g: Game) {
   await breath();
   lamps.push(...towers(m));
   pier(m, lamps);
+  quays(g, p, lamps);
   await breath();
   const add = (q: THREE.BufferGeometry, mat: THREE.Material) => { const o = new THREE.Mesh(q, mat); root.add(o); return o; };
   add(m.done(), towerMaterial());
@@ -64,6 +66,23 @@ function boxes(m: Massing, { a, m: q }: Pack) {
   }
 }
 
+/** The harbor walls and lights that a boat can get to: solid while somebody is near, and a place to climb out on. Narrow walls are among the
+ *  outlines, broad ones among the pieces of land. */
+function quays({ world, sites }: Game, { a, m: q }: Pack, lamps: Lamp[]) {
+  const near = (x: number, z: number) => world.within(x, z, 110);
+  let n = 0;
+  const put = (x: number, z: number, r: number, solids: Partial<Solids>) => sites.add({ id: `quay-${n++}`, x, z, r: 200 + r, build: () => ({ solids }) });
+  const wall = (list: ArrayLike<number>, o: number, n: number, z0: number, z1: number) => {
+    const r = new Float32Array(n * 2), b = [1e9, -1e9, 1e9, -1e9];
+    for (let k = 0; k < n; k++) { const x = (r[k * 2] = list[(o + k) * 2] * q.unit + q.cx), z = (r[k * 2 + 1] = list[(o + k) * 2 + 1] * q.unit + q.cz); b[0] = Math.min(b[0], x); b[1] = Math.max(b[1], x); b[2] = Math.min(b[2], z); b[3] = Math.max(b[3], z); }
+    // Its corners may all be out of reach, and its middle not.
+    for (let k = 0; k < r.length; k += 2) for (let f = 0; f < 1; f += 0.1) if (near(r[k] + (r[(k + 2) % r.length] - r[k]) * f, r[k + 1] + (r[(k + 3) % r.length] - r[k + 1]) * f)) { put((b[0] + b[1]) / 2, (b[2] + b[3]) / 2, Math.hypot(b[1] - b[0], b[3] - b[2]) / 2, { prisms: [{ minX: b[0], maxX: b[1], minZ: b[2], maxZ: b[3], z0, z1, rings: [r], style: -1 }] }); return; }
+  };
+  for (let i = 0, o = 0; i < a.rn.length; o += a.rn[i], i++) if (a.y1[i] < 0) wall(a.xy, o, a.rn[i], q.y + a.y0[i] / 10, q.y + a.y1[i] / 10);
+  for (let i = 0, o = 0; i < a.ln.length; o += a.ln[i], i++) if (!a.lk[i]) wall(a.lx, o, a.ln[i], -2, 2.95);
+  for (const [x, y, z] of lamps) if (y < 30 && near(x, z) && world.surface(x, z).water) put(x, z, 0, { posts: [{ x, z, r: 3.1, y0: -3, y1: 3.2 }, { x, z, r: 1.7, y0: 3, y1: y }] });
+}
+
 /** Land and water of the ground map. The land follows the terrain where the real map ends, and is level farther south. */
 function land(world: World, { a, m }: Pack) {
   const pos: number[] = [], nrm: number[] = [], cls: number[] = [], idx: number[] = [], z0 = m.gz - (m.gz % m.cell), on = (v: number, o: number) => Math.abs((v - o) / m.cell - Math.round((v - o) / m.cell)) < 0.003;
@@ -88,8 +107,9 @@ function land(world: World, { a, m }: Pack) {
     for (let e = 0; e < flat.length; e += 2) put(flat[e], height(flat[e], flat[e + 1]), flat[e + 1], 0, 1, 0, 0);
     capIndices(flat, earcut(flat, holes), k, idx);
   }
-  // One sheet of water below it all, with its rim bent down under the real map.
-  const E = a.edge, x1 = m.gx + m.gw * m.gres, z1 = m.gz + m.gh * m.gres, sea = [m.gx, E[1], ...E, x1, m.gz, x1, z1, m.gx, z1], k = pos.length / 3;
+  // One sheet of water below it all, with its rim bent down under the real map. It lies 30 cm above the lake, or the two would flicker, so off
+  // the shore it begins 130 m past the line around the map: nobody floats there any more.
+  const E = [...a.edge.slice(0, -6), 3478, 2271, 3672, 1906, 3808, m.gz], x1 = m.gx + m.gw * m.gres, z1 = m.gz + m.gh * m.gres, sea = [m.gx, E[1], ...E, x1, m.gz, x1, z1, m.gx, z1], k = pos.length / 3;
   for (let e = 0; e < sea.length; e += 2) put(sea[e], 0.3, sea[e + 1], 0, 1, 0, C.LAKE);
   capIndices(sea, earcut(sea), k, idx);
   for (let e = 0; e <= E.length; e += 2) {
@@ -108,7 +128,7 @@ function settle(world: World, m: Record<string, number>) {
   for (const o of world.root.children) {
     if (!(o instanceof THREE.Mesh) || o.material.customProgramCacheKey?.() !== 'farground') continue;
     const P = o.geometry.getAttribute('position') as THREE.BufferAttribute, x1 = m.gx + m.gw * m.gres, z1 = m.gz + m.gh * m.gres;
-    for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i); if (x > m.gx + 140 && x < x1 && z < z1 && (z > 2600 || x > 3400 && z > m.gz + 40)) P.setY(i, -5); }
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i); if (x > m.gx + 140 && x < x1 && z < z1 && P.getY(i) > 0.01 && (z > 2600 || x > 3400 && z > m.gz + 40)) P.setY(i, -5); } // the lake itself stays, one can float on it
     P.needsUpdate = true;
   }
 }

@@ -14,7 +14,7 @@ let frames = 0, places = 0, slow = 0;
 const note = (w) => { did[w] = (did[w] ?? 0) + 1; };
 const check = () => {
   if (![P.x, P.y, P.z, P.vx, P.vy, P.vz, P.yaw, P.pitch].every(Number.isFinite)) return 'a position is not a number';
-  if (!W.inPlay(P.x, P.z)) { const [x, z] = W.clampToPlay(P.x, P.z); if (Math.hypot(P.x - x, P.z - z) > 1.5 && !game.act) return 'outside the map'; }
+  if (W.past(P.x, P.z)[0] > 100.5 && !game.act) return 'past the last fence';
   const g = W.surface(P.x, P.z);
   if (P.y < g.y - (g.water ? 5 : 1.5) && W.isReady(P.x, P.z, 20)) return `${(g.y - P.y).toFixed(1)} m under the ground`;
   if (P.y > 420) return 'above the ceiling';
