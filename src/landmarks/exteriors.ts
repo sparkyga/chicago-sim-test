@@ -12,7 +12,9 @@ import * as O from './exteriors/northside';
 import * as F from './exteriors/facades';
 import * as T from './exteriors/oldtown';
 import * as P from './exteriors/parks';
+import { row } from './exteriors/row';
 import * as Q from './exteriors/shore';
+import { schubas, tiedHouse } from './exteriors/schubas';
 import * as S from './exteriors/statues';
 import { endWalls, UNDER } from './exteriors/trail';
 import * as W from './exteriors/west';
@@ -52,9 +54,14 @@ export function exteriors(g: Game) {
   group(g, 'sluggers', -513, -2956, 180, L.sluggers);
   group(g, 'southport', -1157, -3360, 180, L.mercury);
   group(g, 'vic', -330, -2168, 180, F.vic);
-  group(g, 'briar', 74, -2099, 190, F.briar);
-  group(g, 'schubas', -1120, -2184, 180, F.schubas);
-  group(g, 'athenaeum', -1155, -1720, 200, F.athenaeum);
+  for (const [x, z] of [[92, -2099], [80, -2106], [106, -2093]]) g.world.cut(x, z);
+  group(g, 'briar', 92, -2099, 'chunk', F.briar);
+  for (const [x, z] of [[-1125, -2183], [-1118, -2181], [-1105, -2182], [-1107, -2175], [-1124, -2179.4], [-1117.6, -2184], [-1120, -2168], [-1106, -2169]]) g.world.cut(x, z);
+  group(g, 'schubas', -1118, -2182, 'chunk', schubas); clearWall(g, -1133, -2178.4, -1132.8, -2164.6, 5);
+  group(g, 'tiedhouse', -1118, -2170, 'chunk', tiedHouse);
+  for (const [x, z] of [[-1165, -1719], [-1165, -1705], [-1165, -1734], [-1200, -1719], [-1188, -1719], [-1210, -1728], [-1210, -1718], [-1154.6, -1719], [-1189, -1733.4], [-1214, -1706]]) g.world.cut(x, z);
+  g.world.clearing([[-1157, -1741], [-1157, -1697], [-1147, -1697], [-1147, -1741]], { cars: false });
+  group(g, 'athenaeum', -1170, -1719, 'chunk', F.athenaeum);
   for (const [x, z] of O.PYLONS) clear(g, x, z, 2.2, { cars: true });
   clearWall(g, 25.8, -3212, 25.6, -3222.4); clearWall(g, 27, -3047.8, 26.8, -3063.4, 5); clear(g, 446.5, -2365, 3); clear(g, 845, -3221, 6); clear(g, 789.4, -2803.5, 4); clear(g, -966, -3757, 8);
   group(g, 'halsted1', 38, -3270, 210, O.pylons(-3420, -3150), O.centerOnHalsted);
@@ -86,7 +93,11 @@ export function exteriors(g: Game) {
   clear(g, -83.5, -500, 4); clear(g, 1385.7, -471.5, 7); clear(g, 1009.6, -107, 4);
   for (const [x, z, r] of [[697, -1462, 7], [702, -1153, 6]]) clear(g, x, z, r, { trees: false, furniture: false, buildings: true, doors: true }); // drawn in houses.ts
   for (const [x, z] of [[1235, -710], [1220, -760], [1262, -710], [1225, -704], [1200, -795], [1250, -730]]) g.world.cut(x, z);
-  clear(g, 704, -1172, 5, { furniture: false }); clear(g, 1241, -688, 9, { furniture: false }); clear(g, -486, -1715, 5, { furniture: false }); clear(g, -508, -1713, 4, { furniture: false });
+  clear(g, 704, -1172, 5, { furniture: false }); clear(g, 1241, -688, 9, { furniture: false });
+  for (const [x, z] of [[-486, -1727], [-486.4, -1721], [-509, -1726], [-504, -1731], [-505, -1684], [-505, -1670], [-506, -1688], [-515, -1675]]) g.world.cut(x, z);
+  clear(g, -477.5, -1724, 7, { furniture: false }); g.world.clearing([[-520.5, -1719.5], [-520.5, -1711.2], [-473, -1711.2], [-473, -1719.5]], { cars: false }); g.world.clearing([[-522, -1693], [-522, -1684], [-500.5, -1684], [-500.5, -1693]], { cars: false });
+  // The street trees right in front of them, so that the fronts can be seen; the ones between stay.
+  for (const [a, b, c, d] of [[-494, -478.5, -1712, -1705], [-516.5, -502.5, -1712, -1705], [-521.5, -501, -1698.5, -1690]]) g.world.clearing([[a, c], [b, c], [b, d], [a, d]], { furniture: false, cars: false });
   // What the laser survey took for tall trees along these walls were their edges.
   for (const w of [[706.9, -1439, 706.7, -1486], [689.9, -1438.5, 704.4, -1439], [688.9, -1485.5, 689.5, -1445.5], [1181.8, -806.5, 1214.9, -721.5], [1211.3, -694.2, 1258.8, -700.6]]) clearWall(g, w[0], w[1], w[2], w[3], 5, { furniture: false });
   group(g, 'lincolnave', 12, -690, 190, A.biograph, A.lincolnHall);
@@ -98,7 +109,7 @@ export function exteriors(g: Game) {
   group(g, 'brewster', 698, -1462, 'chunk', D.brewster);
   group(g, 'depaul', -83, -500, 150, A.depaul);
   group(g, 'massacre', 1010, -107, 150, A.massacre);
-  group(g, 'terracotta', -500, -1726, 'chunk', D.terracotta);
+  group(g, 'terracotta', -500, -1706, 'chunk', row);
   group(g, 'notebaert', 1235, -725, 'chunk', D.notebaert);
   group(g, 'theateronthelake', 1605, -788, 'chunk', D.onTheLake);
   group(g, 'brauer', 1332, 97, 'chunk', A.brauer);

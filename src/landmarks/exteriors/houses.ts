@@ -19,6 +19,12 @@ function on(k: Kit, ring: XZ[], y: number): [Place, XZ[]] { const x = ring.reduc
 export function mass(k: Kit, ring: XZ[], y: number, y0: number, y1: number, roof: number, code = 0) { const [p, R] = on(k, ring, y); flat(p.draw, R, y1, roof, code); p.block(R, y0, y1); }
 export const spread = (l: number, step: number, edge = 0) => { const n = Math.max(0, Math.round((l - edge) / step)); return Array.from({ length: n }, (_, i) => -(l - edge) / 2 + ((l - edge) * (i + 0.5)) / n); };
 
+/** A paved walk along a line of world points, laid over the ground. */
+export function walk(k: Kit, pts: XZ[], w = 1.7, color = 0xd3ccbf) {
+  const q = k.at(pts[0][0], pts[0][1], 0, k.y);
+  for (let i = 0; i + 1 < pts.length; i++) { const [a, b] = [pts[i], pts[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(l / 2.5), ux = ((b[0] - a[0]) / l) * w / 2, uz = ((b[1] - a[1]) / l) * w / 2; for (let j = 0; j < n; j++) { const e = (t: number, m: number) => { const x = a[0] + ((b[0] - a[0]) * t) / n - uz * m, z = a[1] + ((b[1] - a[1]) * t) / n + ux * m; return [x - pts[0][0], k.ground(x, z) - k.y + 0.11, z - pts[0][1]]; }; const c = [e(j, 1), e(j + 1, 1), e(j + 1, -1), e(j, -1)]; q.draw.quad(c[0], c[1], c[2], c[3], color, CUT); } }
+}
+
 // -------------------------------------------------------------- Brewster ----
 /** The Brewster: eight floors of rough brown granite, round turrets on the corners towards Pine Grove, and a black top floor set back from the edge. */
 export function brewster(k: Kit) {
@@ -115,44 +121,6 @@ export function dewes(k: Kit) {
   for (let i = 0; i < N; i++) { D.quad([0.1, 4.2, 0], [0.1, 4.2, 0], q(i, 1.03, 4.2), q(i + 1, 1.03, 4.2), pale, CUT); D.quad([0.1, 3.85, 0], [0.1, 3.85, 0], q(i + 1, 0.95, 3.85), q(i, 0.95, 3.85), pale); D.quad(q(i + 1, 0.95, 3.85), q(i, 0.95, 3.85), q(i, 1.03, 4.2), q(i + 1, 1.03, 4.2), pale, CUT, true); for (const h of [4.32, 5.1]) D.beam(q(i, h > 5 ? 0.98 : 0.94, h), q(i + 1, h > 5 ? 0.98 : 0.94, h), h > 5 ? 0.08 : 0.05, DARK); for (const e of [0, 0.5]) D.tube([q(i + e, 0.94, 4.2), q(i + e, 1.03, 4.5), q(i + e, 0.95, 4.85), q(i + e, 0.98, 5.1)], [0.025, 0.025, 0.025, 0.025], 4, DARK); }
   D.box(0.3, 5.55, 0, 0.2, 2.9, 1.5, 0x7f9a93, 0, 'k'); for (const s of [1, -1]) D.box(0.42, 5.6, s * 0.36, 0.04, 2.5, 0.56, GLASS, M.WINDOW, 'k'); arch(D, 0.08, 0.5, 6.9, 0, 0.75, 0.24, pale, 2.7, CUT, 10); pane(D, 0.38, 6.9, 0, 0.75, 0, GLASS, M.WINDOW, 10); tall(D, 7.9, 0, 1.25, 1.5, false, 0);
   for (const [e, h] of [[1.9, 0.12], [1.5, 0.26], [1.1, 0.4]]) D.box(e / 2 + 0.24, h / 2 - 0.15, 0, e, h + 0.3, 2.6, 0xb5afa0, CUT, 'kb');
-}
-
-// -------------------------------------------------------- Terra Cotta Row ----
-/** Two of the houses the terra cotta works built for its own people: number 1048 of buff brick with stepped gables, and number 1054 of
- *  red brick under a tiled roof. They replace the mapped ones, which are clad in white boards. */
-export function terracotta(k: Kit) {
-  const gy = 7.4, red = 0xa8685a, buff = 0xcdb78e, clay = 0xb86c52, sand = 0xc49a70, tile = 0x9c6353;
-  const tiles = (ink: string, bg: string, joint: string) => (c: CanvasRenderingContext2D, W: number, H: number) => {
-    box(c, 0, 0, W, H, joint); const n = Math.max(1, Math.round(W / H)), w = W / n;
-    for (let i = 0; i < n; i++) { const m = w * 0.05, cx = w * (i + 0.5), cy = H / 2, r = Math.min(w, H) * 0.42; box(c, w * i + m, m, w - m * 2, H - m * 2, bg); c.fillStyle = ink; for (let e = 0; e < 8; e++) { c.save(); c.translate(cx, cy); c.rotate((e / 8) * Math.PI * 2); c.beginPath(); if (i % 2) c.ellipse(0, -r * 0.6, r * 0.14, r * 0.4, 0.5, 0, 7); else c.ellipse(0, -r * 0.58, r * 0.19, r * 0.36, 0, 0, 7); c.fill(); c.restore(); } c.beginPath(); c.arc(cx, cy, r * 0.2, 0, 7); c.fill(); }
-  };
-  const win = (D: Shape, y: number, z: number, w: number, h: number, t: number, on2: boolean) => { D.box(0.09, y + h / 2, z, 0.14, h + 0.5, w + 0.5, t, 0, 'k'); D.box(0.17, y + h / 2, z, 0.04, h, w, GLASS, on2 ? M.WINDOW : M.GLASS, 'ktb'); D.box(0.2, y + h * 0.6, z, 0.05, 0.09, w, 0xe6dcc4, 0, 'k'); if (w > 1.2) D.box(0.2, y + h / 2, z, 0.05, h, 0.09, 0xe6dcc4, 0, 'ktb'); D.box(0.16, y - 0.28, z, 0.3, 0.14, w + 0.7, t, 0, 'k'); };
-  const shell2 = (R: XZ[], H: number, brick: number, t: number, wins: (l: number, i: number) => number[]) => {
-    edges(k, R, gy, (p, l, i) => { const D = p.draw; D.box(0, H / 2 - 0.3, 0, 0.1, H + 0.6, l + 0.04, brick, B, 'kbt'); D.box(0.06, 0.3, 0, 0.16, 1.2, l + 0.14, 0xb0a48e, M.STONE, 'kb'); for (const h of [3.7, 4.55]) D.box(0.08, h, 0, 0.18, 0.12, l + 0.16, t, 0, 'k'); p.board(l, 0.72, tiles(t === clay ? '#8a4936' : '#a5623a', t === clay ? '#c07a5c' : '#d6ab74', t === clay ? '#8a4936' : '#b48550'), 0.08, 4.12, 0, { px: 60, key: `row${t}${l.toFixed(1)}` }); D.box(0.12, H - 0.1, 0, 0.3, 0.24, l + 0.2, t, 0, 'k'); for (const z of wins(l, i)) { win(D, 1.15, z, l > 5 ? 1.5 : 1.05, 1.9, t, (i + Math.round(z)) % 2 === 0); win(D, 5.0, z, 1.1, 1.65, t, (i + Math.round(z)) % 3 === 1); } });
-    const [q, L] = on(k, R, gy); q.block(L, -1, H); flat(q.draw, L, H - 0.05, 0x77706a);
-  };
-  // 1048 West Oakdale: German gables in steps, with a row of brick teeth under each.
-  { const R: XZ[] = [[-491.69, -1735.29], [-491.49, -1723.71], [-489.8, -1723.84], [-489.69, -1719.28], [-483.13, -1719.38], [-483.26, -1722.87], [-481.89, -1722.86], [-481.86, -1726.22], [-482.93, -1726.23], [-483.06, -1728.97], [-480.46, -1729.11], [-480.57, -1735.5]];
-    shell2(R, 7.2, buff, sand, (l, i) => (i === 3 ? [-1.7, 1.7] : l > 9 ? [-3.8, 0, 3.8] : l > 6 ? [-1.7, 1.7] : l > 4 ? [0] : []));
-    const gable = (p: Place, w: number, h: number) => { const D = p.draw, n = 5; for (let i = 0; i < n; i++) { const ww = w * (1 - i / n) + 0.3 * (i ? 1 : 0), y0 = 7.1 + (h * i) / n, hh = h / n; D.box(-0.12, y0 + hh / 2, 0, 0.44, hh, ww, buff, B, 'b'); D.box(-0.12, y0 + hh + 0.05, 0, 0.6, 0.12, ww + 0.16, sand, 0); } dentils(D, 0.14, 7.35, -w / 2, w / 2, 0xb89a6a, 0.5, 0.2); win(D, 7.75, 0, 1.0, 1.35, sand, true); D.ball(-0.12, 7.1 + h + 0.35, 0, 0.18, 0.24, 0.18, 8, sand); p.block([[-0.34, -w / 2], [0.1, -w / 2], [0.1, w / 2], [-0.34, w / 2]], 7, 7.1 + h * 0.6); };
-    gable(k.wall(-489.69, -1719.28, -483.13, -1719.38, gy), 6.5, 4.0); gable(k.wall(-491.69, -1735.29, -491.49, -1723.71, gy), 11.2, 4.6);
-    const p = k.at(-486.4, -1727.5, -Math.PI / 2, gy), H = 7.1; roofed(p, [7.9, 0], [-7.8, 0], 3.3, H, 10.6, tile, M.TILE, { wall: buff, wallCode: B, over: 0.1 }); const [ax, , az] = p.local(-491.2, gy, -1729.5), [bx, , bz] = p.local(-481, gy, -1729.5); roofed(p, [ax, az], [bx, bz], 5.4, H, 11.2, tile, M.TILE, { wall: buff, wallCode: B, over: 0.1 });
-    p.draw.box(-3.2, 10.6, -3.4, 1.1, 4.4, 0.8, buff, B, 'b'); p.draw.box(-3.2, 12.85, -3.4, 1.3, 0.2, 1, sand);
-    // The door is in the corner beside the front gable.
-    const d = k.wall(-483.26, -1722.87, -481.89, -1722.86, gy), D = d.draw; D.box(0.1, 1.55, 0, 0.12, 2.9, 1.3, sand, 0, 'k'); D.box(0.17, 1.45, 0, 0.06, 2.3, 0.95, 0x4a2a1c, M.BOARDS, 'k'); D.box(0.21, 1.9, 0, 0.04, 0.8, 0.6, GLASS, M.WINDOW, 'k'); pitched(D, [1.0, 0], [0, 0], 0.95, 3.1, 3.75, tile, M.TILE, { wall: sand, over: 0.1 }); for (const [e, h] of [[0.5, 0.36], [0.95, 0.18]]) D.box(e / 2, h / 2 - 0.2, 0, e, h + 0.4, 1.3, 0xb0a48e, CUT, 'kb'); }
-  // 1054 West Oakdale.
-  { const R: XZ[] = [[-514.57, -1732.57], [-514.38, -1718.7], [-504.93, -1718.78], [-505.05, -1724.28], [-503.06, -1724.25], [-503.18, -1728.83], [-502.11, -1728.97], [-502.08, -1732.78]];
-    shell2(R, 7.1, red, clay, (l, i) => (i === 1 ? [2.6] : l > 9 ? [-4.4, 0, 4.4] : l > 4 ? [0] : []));
-    const p = k.at(-509.6, -1718.75, -Math.PI / 2, gy), D = p.draw; roofed(p, [0.05, 0.05], [-13.9, 0.05], 4.85, 6.95, 11.2, tile, M.TILE, { wall: red, wallCode: B, over: 0.5 }); roofed(p, [-9.8, -7.4], [-9.8, 0], 4.1, 6.95, 10, tile, M.TILE, { wall: red, wallCode: B, over: 0.45 }); roofed(p, [-7, 5.05], [-7, 0], 3.3, 6.95, 9.9, tile, M.TILE, { wall: red, wallCode: B, over: 0.45 });
-    D.box(-11.6, 10.6, -1.6, 0.95, 4.4, 0.75, red, B, 'b'); D.box(-11.6, 12.85, -1.6, 1.15, 0.2, 0.95, clay);
-    const f = k.wall(-514.38, -1718.7, -504.93, -1718.78, gy), F = f.draw; f.board(5.2, 2.3, (c, W, H) => { c.clearRect(0, 0, W, H); c.save(); c.beginPath(); c.moveTo(0, H); c.lineTo(W, H); c.lineTo(W / 2, 0); c.closePath(); c.clip(); tiles('#8a4936', '#c07a5c', '#8a4936')(c, W, H); for (let j = 0; j < 3; j++) { c.save(); c.translate(0, (H * j) / 3); tiles('#8a4936', '#c07a5c', '#8a4936')(c, W, H / 3); c.restore(); } c.restore(); }, 0.12, 9.15, 0, { px: 80, cut: true });
-    for (const z of [-2.6, 0]) win(F, 5.0, z, 1.1, 1.65, clay, z === 0); win(F, 1.15, 2.6, 1.5, 1.9, clay, true);
-    const z = -2.2; F.box(0.1, 1.75, z, 0.14, 2.7, 1.7, clay, 0, 'k'); F.box(0.18, 1.6, z, 0.06, 2.2, 1.05, 0x3b2418, M.BOARDS, 'k'); F.box(0.22, 2.1, z, 0.04, 0.8, 0.6, GLASS, M.WINDOW, 'k');
-    pitched(F, [1.5, z], [0, z], 1.25, 3.05, 3.85, tile, M.TILE, { wall: clay, over: 0.12 }); for (const s of [1, -1]) { F.cyl(1.35, z + s * 1.0, 0.5, 3.05, 0.11, 0.09, 8, clay); f.post(1.35, z + s * 1.0, 0.12, 0, 3); }
-    f.floor(0, z - 1.2, 1.6, z + 1.2, 0.52, 0xb0a48e, CUT, 0.7); f.stairs(2.6, -0.05, z, 1.6, 0.52, z, 1.8, 0xb0a48e, CUT); }
-  // The low walls along the sidewalk are of terra cotta too, posts with a ball on top and panels of leaves between them.
-  const low = (x0: number, x1: number, z: number, t: number, ink: string, bg: string) => { const n = Math.round(Math.abs(x1 - x0) / 2.2), p = k.at(Math.min(x0, x1), z, -Math.PI / 2, k.ground((x0 + x1) / 2, z)), D = p.draw, u = Math.abs(x1 - x0) / n; for (let i = 0; i <= n; i++) { const e = -u * i; p.box(0, 0.45, e, 0.36, 1.3, 0.36, t, CUT, 'b'); D.box(0, 1.14, e, 0.48, 0.12, 0.48, t); D.ball(0, 1.34, e, 0.17, 0.18, 0.17, 9, t); if (i < n) { p.box(0, 0.3, e - u / 2, 0.22, 0.95, u - 0.36, t, 0, 'b'); D.box(0, 0.82, e - u / 2, 0.32, 0.1, u - 0.34, t); for (const a of [0, Math.PI]) p.board(u - 0.5, 0.52, tiles(ink, bg, ink), a ? -0.12 : 0.12, 0.44, e - u / 2, { a, px: 90, key: `low${t}` }); } } };
-  low(-492.2, -483.6, -1714.6, sand, '#a5623a', '#d6ab74'); low(-505.4, -499.4, -1714.6, clay, '#8a4936', '#c07a5c');
 }
 
 // --------------------------------------------------------- Nature museum ----
@@ -265,6 +233,5 @@ export function lathrop(k: Kit) {
     const X = x0 + i * s + 2430, Z = z0 + j * s + 1164; if (W.classAt(x0 + (i + 0.5) * s, z0 + (j + 0.5) * s) !== C.DIRT) continue;
     D.quad([X, a, Z + s], [X + s, b, Z + s], [X + s, c, Z], [X, d, Z], 0x90b56b, M.MOWN); for (let e = D.nrm.n - 16; e < D.nrm.n; e += 4) { D.nrm.a[e] = D.nrm.a[e + 2] = 0; D.nrm.a[e + 1] = 127; } // lit as one lawn
   }
-  const walk = (pts: XZ[], w = 1.7) => { for (let i = 0; i + 1 < pts.length; i++) { const [a, b] = [pts[i], pts[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(l / 2.5), ux = ((b[0] - a[0]) / l) * w / 2, uz = ((b[1] - a[1]) / l) * w / 2; for (let j = 0; j < n; j++) { const e = (t: number, m: number) => { const x = a[0] + ((b[0] - a[0]) * t) / n - uz * m, z = a[1] + ((b[1] - a[1]) * t) / n + ux * m; return [x + 2430, k.ground(x, z) - q.y + 0.11, z + 1164]; }; const c = [e(j, 1), e(j + 1, 1), e(j + 1, -1), e(j, -1)]; D.quad(c[0], c[1], c[2], c[3], 0xd3ccbf, CUT); } } };
-  walk([[-2400.8, -1180.6], [-2436, -1180.6]]); walk([[-2400.8, -1147.4], [-2434.5, -1147.4]]); walk([[-2403, -1189.8], [-2440, -1189.8]], 1.4); walk([[-2403, -1137], [-2434.5, -1137]], 1.4); walk([[-2415, -1112], [-2450, -1112]]); walk([[-2417, -1212], [-2450, -1212]]);
+  walk(k, [[-2400.8, -1180.6], [-2436, -1180.6]]); walk(k, [[-2400.8, -1147.4], [-2434.5, -1147.4]]); walk(k, [[-2403, -1189.8], [-2440, -1189.8]], 1.4); walk(k, [[-2403, -1137], [-2434.5, -1137]], 1.4); walk(k, [[-2415, -1112], [-2450, -1112]]); walk(k, [[-2417, -1212], [-2450, -1212]]);
 }
