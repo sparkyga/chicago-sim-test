@@ -1,8 +1,8 @@
 import earcut from 'earcut';
 import type { Pack } from '../format';
-import { STYLE, buildingColor, roofColor, sideColor } from '../palette';
+import { STYLE } from '../palette';
 import { capIndices } from './buildings';
-import { CUT, TURRET, METALS, SHOP_H, TOP, MARK, TRIMS, dice, floors, frontOf, grand, lookOf, nameOf, signOf } from './look';
+import { crossOn, CUT, TURRET, METALS, SHOP_H, TOP, MARK, TRIMS, dice, floors, frontOf, grand, lookOf, nameOf, paintOf, signOf } from './look';
 import { f32, i16, i8, packIndex, u32, u8 } from './mesh';
 import { eaveOf, roofParams, roofPlanes, roofY, wallCuts } from './roofs';
 
@@ -109,18 +109,20 @@ export function buildFacades(p: Pack): FacadeGeo {
     own[b] = v;
     if (bflag[b] & 4) continue; // drawn by a landmark module
     const st = bstyle[b], sd = bseed[b], s8 = sd & 255, g = bgmed[b] * 0.01, base = Math.min(bbase[b] * 0.01, g) - 0.5, K = lookOf(a, b), shop = K.open;
-    const front = buildingColor(st, a.btone?.[b] ?? sd, K.row, sd), side = sideColor(st, sd, front), back = side.map((v) => v * 0.8);
+    const { front, side } = paintOf(a, b), back = side.map((v) => v * 0.8);
     const large = shop || st === STYLE.STORE || st >= STYLE.INDUSTRIAL && st !== STYLE.CANOPY, trim = rgb(TRIMS[K.trim]), metal = rgb(METALS[K.metal]);
     sb = st + 16 * Math.round(K.b0 / 0.15); l0 = K.win + K.head * 8 + K.orn * 64; l1 = K.trim + K.frame * 8 + K.metal * 64; l2 = K.mark;
     let storey = 3.3, high = 0; // of the part on the ground; the parts on top of it go on like that
     for (let q = bp0[b]; q < bp0[b + 1]; q++) high = Math.max(high, pz1[q] * 0.01 - g);
     for (let q = bp0[b]; q < bp0[b + 1]; q++) {
-      const ground = pz0[q] <= bgmed[b] + (q === bp0[b] ? 200 : 40), roof = roofParams(a, q), top = roofColor(st, sd, !!roof);
+      const ground = pz0[q] <= bgmed[b] + (q === bp0[b] ? 200 : 40), roof = roofParams(a, q), top = paintOf(a, b, !!roof).roof;
       const lo = ground ? base : pz0[q] * 0.01, hi = pz1[q] * 0.01, canopy = st === STYLE.CANOPY, y0 = canopy ? hi - 0.5 : lo, o = ground ? g : lo;
       // Under a pitched roof the windows end at the lowest eave, or the roof would cut through them.
       const eave = roof ? eaveOf(a, q, roof) : hi;
       const para = roof ? 0 : PARAPET[st] ?? 0, tall = eave - o + para, main = !ground && bfl[b] > 5 && tall > high * 0.55, // a tower over a low part has the floors that are written down
-        Q = floors(ground ? K : { ...K, b0: 0.3 }, shop && ground, ground || main ? bfl[b] : Math.max(1, Math.round(tall / storey)), tall, !roof), levels = Q.n + 64 * Q.x, fh = Q.h;
+        // With a storey from the book: as many as there are up to the top of this block, less those under it.
+        over = K.unit > 0 && !ground ? Math.max(1, Math.round((eave + para - g - K.b0 - 0.8) / K.unit) - Math.round((lo - g - K.b0) / K.unit)) : 0,
+        Q = over ? { n: over, h: Math.max(2.2, (tall - 1.1) / over), x: 0 } : floors(ground ? K : { ...K, b0: 0.3 }, shop && ground, ground || main ? bfl[b] : Math.max(1, Math.round(tall / storey)), tall, !roof), levels = Q.n + 64 * Q.x, fh = Q.h;
       if (ground) storey = fh;
       sb = st + 16 * Math.round((ground ? K.b0 : 0.3) / 0.15);
       const flat: number[] = [], holes: number[] = [];
@@ -175,7 +177,7 @@ export function buildFacades(p: Pack): FacadeGeo {
           flat.push(ax, az);
           const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz);
           if (L < 0.02) continue;
-          const f = (vf[i] & 7) | (shop && ground ? SHOP : 0) | (ground ? GROUND : 0), kind = f & 3, c = kind === 2 ? front : side, plain = !!(vf[i] & PLAIN);
+          const f = (K.round && vf[i] & 3 ? (vf[i] & 4) | 2 : vf[i] & 7) | (shop && ground ? SHOP : 0) | (ground ? GROUND : 0), kind = f & 3, c = kind === 2 ? front : side, plain = !!(vf[i] & PLAIN);
           const hid = ground || canopy ? [] : covered(b, q, ax, az, bx, bz), up = PARAPET[st] ?? 0;
           const foot = (t: number) => { for (let k = 0; k < hid.length; k += 2) if (t > hid[k] && t < hid[k + 1]) return y0 + up; return y0; };
           const ux = dx / L, uz = dz / L, nx = -uz, nz = ux, up1 = kind === 2 && !canopy && r === pr0[q], on = !canopy && bp0[b + 1] - bp0[b] > 1 && goesOn(a, b, q, ax, az, bx, bz), home = up1 && (ground || hid.length > 0);
@@ -234,7 +236,7 @@ export function buildFacades(p: Pack): FacadeGeo {
               to = fine;
               const h = y1 - near(peak - 0.9 / L), m = peak * L;
               if (st === STYLE.FRAME && K.row % 3 < 2 && h > 0.3) { const y = y1 - 0.12, A = P(m - 0.9, 0.26, y - h), B = P(m + 0.9, 0.26, y1 - (y1 - near(peak + 0.9 / L)) - 0.12), T = P(m, 0.26, y); piece(A, B, T, T, trim); piece(P(m - 0.05, 0.27, y - h * 1.7), P(m + 0.05, 0.27, y - h * 1.7), P(m + 0.05, 0.27, y), P(m - 0.05, 0.27, y), trim); }
-              if (st === STYLE.CHURCH && h > 0.2) { const y = y1 + 0.1; for (const [w, a, b] of [[0.09, 0, 1.7], [0.45, 1.0, 1.18]]) { piece(P(m - w, 0.06, y + a), P(m + w, 0.06, y + a), P(m + w, 0.06, y + b), P(m - w, 0.06, y + b), metal); piece(P(m + w, -0.06, y + a), P(m - w, -0.06, y + a), P(m - w, -0.06, y + b), P(m + w, -0.06, y + b), metal); } }
+              if (st === STYLE.CHURCH && h > 0.2 && crossOn(a, b)) { const y = y1 + 0.1; for (const [w, a, b] of [[0.09, 0, 1.7], [0.45, 1.0, 1.18]]) { piece(P(m - w, 0.06, y + a), P(m + w, 0.06, y + a), P(m + w, 0.06, y + b), P(m - w, 0.06, y + b), metal); piece(P(m + w, -0.06, y + a), P(m - w, -0.06, y + a), P(m - w, -0.06, y + b), P(m + w, -0.06, y + b), metal); } }
               to = idx;
             }
             if (kind >= 2 && st !== STYLE.GARAGE && st !== STYLE.CHURCH && peak * L > 1.6 && (1 - peak) * L > 1.6) {
@@ -340,7 +342,7 @@ export function buildFacades(p: Pack): FacadeGeo {
             const line: [number, number][] | null = nave && (!(vf[i] & 4) || L > 34) ? null : K.top === TOP.STEP ? [[m - w, 0], [m - w, lift * 0.5], [m - w * 0.55, lift * 0.5], [m - w * 0.55, lift], [m + w * 0.55, lift], [m + w * 0.55, lift * 0.5], [m + w, lift * 0.5], [m + w, 0]]
               : K.top === TOP.CURVE ? [-1, -0.6, -0.2, 0.2, 0.6, 1].map((q) => [m + w * 0.8 * q, lift * Math.sqrt(1 - q * q * 0.98)] as [number, number]) : K.top === TOP.GABLE ? [[m - w * 0.9, 0], [m, lift * 1.25], [m + w * 0.9, 0]] : null;
             if (line) raise(line, 0);
-            if (nave && line) for (const [cw, y0, y1] of [[0.09, 0, 1.6], [0.42, 0.95, 1.12]]) { const y = hw + lift * 1.25 + 0.03; for (const [o, k] of [[-0.05, 1], [-0.16, -1]]) piece(P(m - cw * k, o, y + y0), P(m + cw * k, o, y + y0), P(m + cw * k, o, y + y1), P(m - cw * k, o, y + y1), metal); }
+            if (nave && line && crossOn(a, b)) for (const [cw, y0, y1] of [[0.09, 0, 1.6], [0.42, 0.95, 1.12]]) { const y = hw + lift * 1.25 + 0.03; for (const [o, k] of [[-0.05, 1], [-0.16, -1]]) piece(P(m - cw * k, o, y + y0), P(m + cw * k, o, y + y0), P(m + cw * k, o, y + y1), P(m - cw * k, o, y + y1), metal); }
             if (K.top === TOP.PIERS) {
               const pier = (u: number, w: number, h: number, o: number) => raise([[u - w / 2, 0], [u - w / 2, h], [u + w / 2, h], [u + w / 2, 0]], o), mine = bays.filter((q) => q.u > part * S && q.u < (part + 1) * S), wide = 0.75;
               for (const { u, w, d: D } of mine) { const e = inset(w); if (w - 2 * e > 1.3) { pier(u - w / 2 + e + wide * 0.35, wide * 0.7, 0.3, D); pier(u + w / 2 - e - wide * 0.35, wide * 0.7, 0.3, D); } }
@@ -411,7 +413,7 @@ export function buildFacades(p: Pack): FacadeGeo {
         if (!over && thin > 2.6 && w * d < 120 && Math.max(w, d) < 1.7 * thin) {
           const y = hi + para + 0.02, o = 0.3, h = Math.min(11, thin * (1.1 + 0.6 * dice(sd, 88))), sl = dice(sd, 89) < 0.4 ? [88, 122, 108] : SLATE[K.row % 4], R = [at(a0 - o, b0 - o, y), at(a0 - o, b1 + o, y), at(a1 + o, b1 + o, y), at(a1 + o, b0 - o, y)], T = [C[0], y + h, C[2]]; l2 = 0;
           for (let k = 0; k < 4; k++) { const A = R[k], B = R[(k + 1) % 4], low = (V: number[]) => [V[0], V[1] - 0.24, V[2]]; piece(A, B, T, T, sl, STUFF.SLATE, 0, Math.hypot(A[0] - B[0], A[2] - B[2]), h); piece(low(A), low(B), B, A, trim); }
-          for (const [cw, c0, c1] of [[0.07, -0.2, 1.5], [0.4, 0.85, 1.0]]) for (const k of [1, -1]) piece([T[0] - ux * cw * k, T[1] + c0, T[2] - uz * cw * k], [T[0] + ux * cw * k, T[1] + c0, T[2] + uz * cw * k], [T[0] + ux * cw * k, T[1] + c1, T[2] + uz * cw * k], [T[0] - ux * cw * k, T[1] + c1, T[2] - uz * cw * k], metal);
+          if (crossOn(a, b)) for (const [cw, c0, c1] of [[0.07, -0.2, 1.5], [0.4, 0.85, 1.0]]) for (const k of [1, -1]) piece([T[0] - ux * cw * k, T[1] + c0, T[2] - uz * cw * k], [T[0] + ux * cw * k, T[1] + c0, T[2] + uz * cw * k], [T[0] + ux * cw * k, T[1] + c1, T[2] + uz * cw * k], [T[0] - ux * cw * k, T[1] + c1, T[2] - uz * cw * k], metal);
         }
       }
       if (!roof) {

@@ -67,6 +67,27 @@ HUNG=1 node tests/sim/run.mjs houses && .venv/bin/python -I pipeline/build_house
 - Porches, balconies and fire escapes keep clear of rails and platforms. `houses.bin` marks the houses beside them, because a chunk does not know what lies in the next one.
 - After a change in the shader `PORT=5181 node tests/tools/shaders.cjs` says in a few seconds whether everything still compiles, also the walls for phones.
 
+## The book of single buildings
+
+`src/world/book/` says what photographs show of a building that the rules cannot know: how many storeys, which brick, which windows, how the roof ends. One page is one line, one file is one part of the city:
+
+```ts
+{ at: [-2613, -2826], what: 'Audubon Elementary School, 3500 N Hoyne, 1893', kind: 'civic', is: 'school', floors: 3, base: 1.5, high: 17.4, wall: 0x8c4a3a, round: true, win: 'class', top: 'metal', metal: 'green', edge: 'frieze', marks: ['belt', 'rough'] },
+```
+
+- `Page` in `src/world/book/index.ts` lists everything one can say. What is left out follows the rules. Nothing has to be made again: change the file, reload the page. The distant view of the city takes its colours and heights from there too.
+- `at` is a point well inside the outline, `pipeline/look.py near X Z 40` finds it. Count the storeys in a photograph and compare the height that `look.py` gives. The survey measures the highest thing on the roof, so walls often end lower: say where with `high`.
+- `round` is for buildings that stand free. Every wall then has the windows and the cornice of the front. Public buildings without neighbors have it by rule, and schools get rows of classroom windows.
+- `win: 'class'` exists for kind `civic` only.
+- What a page cannot say, such as a tower, a portal, a name over the door or a fence, is built in `src/landmarks/hoods/` with the parts of `exteriors/kit.ts`, on top of the walls that the page gives. Then the page says `made: true`, and the rules leave these walls flat. (`src/world/hung.ts` is the older list for the same purpose. A page counts for its buildings too.)
+- Ready-made portals, steeples, school and park signs, fences, playgrounds, field houses and more: [parts.md](parts.md), one call each.
+- Before you draw a house, look for its place in `src/world/book/*.ts` and `src/landmarks/hoods/*.ts`. A house can have one page, and two hand-made fronts on one wall flicker.
+- Places need names (ids) that are unique in the whole city. Two with the same name throw each other out in every frame: holes in the street, and jumps that take ten seconds. Every part has a prefix, such as `gc-` or `ss:`. The suite `fronts` names doubles.
+- A page can move the front door. `papers` looks doors up, so run it too, and `free` after anything solid.
+- What a page says in `what` is for readers of the code. The build leaves it out (`vite.config.ts`).
+- Wood or brick of ordinary homes comes from the records of the county: `pipeline/homes.py` fetches them into `pipeline/homes.json`, `build_houses.py` uses them.
+- The suite `book` checks that every page finds its house and that its storeys have a height people can live with.
+
 ## A module
 
 ```ts
