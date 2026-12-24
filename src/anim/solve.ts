@@ -191,7 +191,6 @@ function hand(o: Q4, f: Q4, side: 0 | 1, r: Reach, b: Body) {
     return basis(o, XC, XA, XB);
   }
   // Relaxed: the palm a little to the back while the arm hangs, a little down when it is bent, and the wrist nearly straight.
-  void b;
   const e = 2 * acos(clamp(abs(rest(f, b, side)), 0, 1)), k = ramp(0.3, 1.6, e);
   about(QA, 0, 1, 0, s * (0.35 + 0.3 * k)); mul(QB, f, QA); about(QA, 0, 0, 1, -0.06 - 0.1 * k); return mul(o, QB, QA);
 }

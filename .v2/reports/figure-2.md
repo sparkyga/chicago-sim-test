@@ -1,7 +1,7 @@
 # figure, part 2: how to pose the player and a Person now
 
-State: the new body draws the player and everybody else, all old poses run on it unchanged, all gestures and all of People's modes are new. Walking and running of the player still use V1's steps on the new body;
-the Mover of "moves" replaces them soon, behind the same calls.
+State (`wt/figure` at `b17b0ab`): the new body draws the player and everybody else, and both walk, run, jump and stop with the engine of "moves" (`src/anim/mover.ts`). All old poses run on it unchanged; all gestures and all of People's modes are new.
+What is tested and what is open: `reports/figure-handover.md`.
 
 ## The player (`src/game/avatar.ts`, `src/anim/solve.ts`)
 
@@ -44,6 +44,8 @@ local.pose = (t) => { S.rest(); DOING.stand(S, t, 0.02, 0); S.hand(1, 0.13, 0.93
 - `A.carrying` may name one hand only and say how it holds: `{ hands: [[0.33, 1.1, 0.2], null], bar: [[0, 1, 0], null] }`. The other one swings.
 - `A.adjust(p => …)` after `update` moves hands, trunk and hips on top of the walk; only what you change counts, it fades in and out by itself. `A.snap(p, dt)`: with `dt` hands that let go do so within a moment.
 - `A.joint('neck')`, `A.hand(i)`, `A.onstep = (foot, force, x, z)`.
-- First person: the player's own body without its head is drawn on foot and on vehicles. In an act whose camera stands at the eyes call `A.ghost('own')` after your `view`; keep the neck 13 cm behind and 17 cm below the camera and nothing gets cut open.
+- First person: the player's own body without its head is drawn on foot and on vehicles. An act that leaves the camera alone (a seat, a ladder, a wheel) gets it too, by itself: the eyes go to where the head of the posed figure is. An act that draws arms of its own says `arms: true`. An act that puts the camera at the eyes ends its `view` with `return g.under(dt, cam.position)`: that moves the posed figure so that its neck is 13 cm behind and 18 cm below the camera, and leaves out the head. Its third argument is for somebody who takes steps.
 - People: `bones: { body, grip }` for players of a game that run an engine of their own (a `Mover`, your `Keyed`), `move: { motion, t }`, `motion` (plays by itself), `style`, `on`. Moving is up to you, the steps follow from it.
 - Strips: `--near 1.2` draws what is around the figure too (club, bench, wheel), `--sides camera` is what the player sees, `path:leap` leads the figure along a way (names in tests/sim/walker.mjs).
+- A gesture in `src/game/emotes.ts` with `walks: true` goes on with the upper body when the player starts to walk; the others end with the first step.
+- `People.onstep` is called for every step of somebody close by; the game makes it heard.

@@ -67,13 +67,13 @@ export function show(g: Game, s: Showing): Act & { cues: Cues } {
       own = !!s.view?.(dt, cam, cues.t);
       if (own || !g.first) return own;
       g.rig.first(P.x, P.eyeY, P.z, P.yaw, P.pitch);
-      return true;
+      return g.under(dt, cam.position);
     },
     done: () => s.done?.(full),
   }) as Act & { cues: Cues };
-  // Nobody looks out of their own head from inside, but a camera somewhere else sees who sits there.
+  // In first person one sees one's own knees, and a camera somewhere else sees who sits there. One that the show has put where the head is sees neither.
   const pose = act.pose!, eye = g.stage.camera.position;
-  act.pose = (dt) => { pose(dt); if (g.first && !own || Math.hypot(eye.x - P.x, eye.y - P.eyeY, eye.z - P.z) < 0.5) g.avatar.root.visible = false; };
+  act.pose = (dt) => { pose(dt); if (own && Math.hypot(eye.x - P.x, eye.y - P.eyeY, eye.z - P.z) < 0.5) g.avatar.root.visible = false; };
   act.music = 'none';
   act.cues = cues;
   return act;

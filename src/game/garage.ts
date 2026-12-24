@@ -59,6 +59,7 @@ export class Garage {
   /** Bring a vehicle to the player and get on. Pressing the same key again puts it away. */
   summon(id: string): boolean {
     const d = byId(id), P = this.player, v = this.current, no = (t: string) => { this.hooks.say(t); audio.play('nope'); return false; };
+    if (!d) return false; // a save can name a vehicle that this version does not have
     if (!this.hooks.unlocked(d)) return no(d.hunt ? 'Not yet. A small door at the ballpark has three locks.' : `${d.name} unlocks at ${d.xp.toLocaleString('en-US')} XP`);
     const busy = this.hooks.busy();
     if (busy) return no(busy);

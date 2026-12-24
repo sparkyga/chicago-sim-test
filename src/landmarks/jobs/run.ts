@@ -25,6 +25,8 @@ export interface Run {
   id: string; name: string;
   /** One frame. Give what to show, or null once it is over. */
   tick(dt: number): Status | null;
+  /** What the soundtrack should make of it. Against the clock it is a race. */
+  music?: 'race';
   /** Clean up, whatever ended it. */
   over?(): void;
 }
@@ -53,6 +55,7 @@ export class Runner {
     b.addEventListener('touchend', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
     g.hud.mid.insertBefore(this.root, g.hud.mid.lastElementChild);
     g.each.push((dt) => this.update(dt));
+    g.music.ask.push(() => this.current?.music);
   }
 
   /** Begin. During the tutorial only if the player asked for it, which ends the tutorial. */
@@ -92,7 +95,7 @@ export class Runner {
     text(this.left, s.left);
     show(this.turn, s.turn !== undefined); if (s.turn !== undefined) this.turn.style.transform = `rotate(${s.turn.toFixed(2)}rad)`;
     show(this.hint, !!s.hint); text(this.hint, s.hint ?? ''); this.hint.classList.toggle('hot', !!s.hot);
-    show(this.keys, !g.hud.touch && this.age < 8); show(this.stopBtn, g.hud.touch);
+    text(this.keys, g.hud.how('Backspace stops', '')); show(this.keys, !g.hud.touch && this.age < 8); show(this.stopBtn, g.hud.touch);
     this.bar.style.transform = `scaleX(${Math.min(1, Math.max(0, s.p)).toFixed(3)})`;
   }
 }
