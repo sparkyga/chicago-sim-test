@@ -9,6 +9,8 @@ import { U } from '../render/materials';
 import { button, el } from '../ui/dom';
 import { clink, pickUp } from './bottle/act';
 import { Flask, Glint, REST, spark } from './bottle/glass';
+import { dog } from './bottle/dog';
+import { GIVEN, lakeHat } from './bottle/hat';
 import { rim } from './bottle/rim';
 import { across, ANSWER, HELLO, HELLO_LONG, Lamp, lamp, type Signal } from './bottle/light';
 import { answers, sides } from './bottle/letters';
@@ -47,6 +49,7 @@ export function bottle(g: Game) {
     count: () => (g.quests.has('bottle') || !mail.read ? '' : `Letter ${min(LAST, mail.read)} of ${LAST}`),
   };
   g.quests.add(quest);
+  lakeHat();
   g.news.add({ id: 'bottle', ad: 'KETCHUP BOTTLE, empty, gladly returned. Bridgman, Mich.', head: `LIGHT SEEN OVER LAKE. WITNESS: 'IT WAVED.'` });
 
   // Every letter that was opened can be read again.
@@ -210,7 +213,7 @@ export function bottle(g: Game) {
   const offer = () => {
     if (g.act || !g.garage.walking || P.swimming || !post) return;
     const p = flask!.root.position, d = hypot(P.x - p.x, P.z - p.z);
-    if (state === 'lie' && d < 1.9) { g.prompts.offer({ label: 'Pick up the bottle', dist: d * 0.4, act: () => { state = 'hand'; if (pickUp({ g, mail, flask: flask!, reader, sides: (n) => sides(n, mail), answers: (n) => answers(n, g), spot: () => post!, water, thrown, put: () => { state = 'none'; settle(); }, splash, gift: hat })) return; state = 'none'; settle(); } }); return; }
+    if (state === 'lie' && d < 1.9) { g.prompts.offer({ label: 'Pick up the bottle', dist: d * 0.4, act: () => { state = 'hand'; if (pickUp({ g, mail, flask: flask!, reader, sides: (n) => sides(n, mail), answers: (n) => answers(n, g), spot: () => post!, water, thrown, put: () => { state = 'none'; settle(); }, splash, gift: (n) => n === LAST && !counts()[GIVEN], given })) return; state = 'none'; settle(); } }); return; }
     if (!mail.planned || show || P.z < REACH.z0 || P.z > REACH.z1 || !(toWater() <= REACH.near)) return;
     const s = sky();
     if (s.night && s.far) { if (watching()) g.prompts.offer({ label: g.quests.has('bottle') ? 'Blink' : 'Blink three times', dist: 1.6, act: () => blink() }); }
@@ -233,15 +236,15 @@ export function bottle(g: Game) {
     wind = 1.5;
   };
   let wind = 0;
-  /** The last letter brings something along. */
-  const hat = (n: number) => { if (n !== LAST || counts()['bottle:hat']) return; counts()['bottle:hat'] = 1; g.store.touch(); gifted = true; };
+  /** The last letter brings a hat along. Whoever wears none puts it on. */
+  const given = () => { const l = g.store.data.look; counts()[GIVEN] = 1; if (l.hat === 'none') { l.hat = 'lake'; g.avatar.dress(l); } g.store.touch(); gifted = true; };
   let gifted = false;
 
   g.each.push((dt) => {
     if (!(dt > 0)) return;
     if (wind > 0 && (wind -= dt) <= 0) g.hud.say(weigh(mail.wind), 6);
     if (after > 0 && (after -= dt) <= 0) g.progress.gain(quest.xp, 'Bottle post');
-    if (gifted && !g.act) { gifted = false; const l = g.store.data.look; if (l.hat === 'none') { l.hat = 'lake'; g.avatar.dress?.(l); } g.hud.say(`New in Look: Lake hat.${g.hud.how(' Press L.', '')}`, 7); }
+    if (gifted && !g.act) { gifted = false; g.hud.say(`New in Look: Lake hat.${g.hud.how(' Press L.', '')}`, 7); }
     if (!g.settled || !g.input.active) return;
     started += dt;
     mail.update(dt);
@@ -264,6 +267,7 @@ export function bottle(g: Game) {
 
   g.sites.add({ id: 'bottle', x: SPOT.x, z: SPOT.z, r: 230, build });
   g.sites.add({ id: 'bottle-ice', x: SPOT.x, z: SPOT.z, r: 230, build: () => { const p = icy() ? post ?? findShore(W, SPOT.x, SPOT.z) : null; return p ? rim(g, p) : {}; } });
+  dog(g, () => mail.here === 3);
   // The ice comes and goes with the season.
   let ice = false, look = 0;
   g.each.push((dt) => { if ((look -= dt) > 0) return; look = 1; const i = icy(); if (i !== ice) { ice = i; g.sites.drop('bottle-ice'); if (state === 'lie' || state === 'stand') state = 'none'; checked = 0; } });

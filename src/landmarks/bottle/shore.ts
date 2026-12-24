@@ -27,6 +27,23 @@ function sand(W: World, x: number, z: number, r: number): ((x: number, z: number
   return (px, pz) => { for (let i = 0; i < T.length; i += 6) { const a = side(T[i], T[i + 1], T[i + 2], T[i + 3], px, pz), b = side(T[i + 2], T[i + 3], T[i + 4], T[i + 5], px, pz), c = side(T[i + 4], T[i + 5], T[i], T[i + 1], px, pz); if ((a > 1e-9 && b > 1e-9 && c > 1e-9) || (a < -1e-9 && b < -1e-9 && c < -1e-9)) return true; } return false; };
 }
 
+/** Height of the ground as it is drawn: between its corners it is flat, and on a slope that can be a hand's breadth beside what the map says. */
+export function lie(W: World, x: number, z: number): number {
+  const c = W.chunkAt(x, z);
+  let y: number | null = null;
+  if (c) c.group.traverse((o) => {
+    if (y !== null || !(o instanceof THREE.Mesh) || (o.material as THREE.Material).name !== 'ground') return;
+    const P = o.geometry.getAttribute('position'), I = o.geometry.getIndex(), u = x - c.x0, v = z - c.z0; if (!I) return;
+    for (let i = 0; i < I.count; i += 3) {
+      const a = I.getX(i), b = I.getX(i + 1), d = I.getX(i + 2), ax = P.getX(a), az = P.getZ(a), bx = P.getX(b) - ax, bz = P.getZ(b) - az, dx = P.getX(d) - ax, dz = P.getZ(d) - az, D = bx * dz - dx * bz;
+      if (Math.abs(D) < 1e-9) continue;
+      const s = ((u - ax) * dz - (v - az) * dx) / D, t = ((v - az) * bx - (u - ax) * bz) / D;
+      if (s >= -1e-6 && t >= -1e-6 && s + t <= 1 + 1e-6) { const h = P.getY(a) + s * (P.getY(b) - P.getY(a)) + t * (P.getY(d) - P.getY(a)); if (y === null || h > y) y = h; }
+    }
+  });
+  return y ?? W.surface(x, z).y;
+}
+
 /** Where land ends on the line through `x`, `z` that runs east: found when the ground is there, because the level of the lake may be another one. */
 export function findShore(W: World, x0: number, z0: number): Post | null {
   if (!W.isReady(x0, z0, 30)) return null;

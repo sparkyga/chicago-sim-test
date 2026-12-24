@@ -60,3 +60,15 @@
   .reading .ask { width: min(430px, 100%); }
 }
 @media (prefers-reduced-motion: reduce) { .mail, .mail * { animation-duration: .01s !important; } .mailhold { animation: none; } }
+
+/* All of them again, in the journal. */
+.letters { display: flex; flex-wrap: wrap; gap: 16px 18px; padding: 4px 2px 8px; }
+.letters .letter { appearance: none; border: 0; background: none; padding: 0; width: 118px; display: grid; gap: 6px; align-content: end; cursor: pointer; color: inherit; font-weight: 600; font-size: 14.5px; text-align: left; }
+.letters canvas { display: block; width: 100%; filter: drop-shadow(0 1px 1px #17252f40) drop-shadow(0 5px 8px #17252f38); transition: transform .16s; }
+.letters .letter:nth-child(odd) canvas { transform: rotate(-1.1deg); }
+.letters .letter:nth-child(even) canvas { transform: rotate(.8deg); }
+.letters .letter:hover canvas { transform: rotate(0) translateY(-3px); }
+.letterover { position: fixed; inset: 0; z-index: 30; display: grid; overflow: auto; padding: 12px 0; background: #0b151cc4; cursor: pointer; overscroll-behavior: contain; animation: mailin .18s ease-out; }
+.letterover:focus-visible { outline: none; }
+.letterover canvas { margin: auto; display: block; filter: drop-shadow(0 14px 26px #000a); }
+@media (max-width: 480px) { .letters { gap: 14px; } .letters .letter { width: calc((100% - 28px) / 3); font-size: 13px; } }

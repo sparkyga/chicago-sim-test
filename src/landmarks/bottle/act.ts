@@ -7,6 +7,7 @@ import type { Act, Game } from '../../game/game';
 import { decalMaterial, U } from '../../render/materials';
 import { ease, E, VIEW } from '../shows/kit';
 import type { Flask } from './glass';
+import { loose } from './hat';
 import type { Post } from './shore';
 import { CARD, LAST, type Mail } from './mail';
 import { NOTE, type Reader, type Side } from './view';
@@ -38,13 +39,15 @@ const START = 0.95, TOP = 0.36;
 /** The way of the left hand: at the cork, away with it, back for the roll of paper, up with that; and all of it the other way round. Seconds of a phase, and a place in front of the figure. */
 type Way = [number, V3][];
 const CORK: V3 = [0.490, 1.424, 0.044], AWAY: V3 = [0.45, 1.30, -0.17], UP: V3 = [0.525, 1.520, 0.050], HELP: V3 = [0.455, 1.20, 0.005];
-const LEFT: Record<'cork' | 'draw' | 'stow' | 'ready', Way> = {
+const LEFT: Record<'cork' | 'gift' | 'draw' | 'stow' | 'ready', Way> = {
   cork: [[0, HELP], [0.16, CORK], [0.26, CORK], [0.40, [0.492, 1.480, 0.00]], [0.55, AWAY]],
+  // Something woollen sits in the neck: out with it, look at it, away with it.
+  gift: [[0, AWAY], [0.18, CORK], [0.30, CORK], [0.72, [0.56, 1.50, -0.02]], [1.95, [0.56, 1.49, -0.03]], [2.35, AWAY]],
   draw: [[0, AWAY], [0.18, CORK], [0.24, CORK], [0.55, UP], [0.70, UP]],
   stow: [[0, UP], [0.34, CORK], [0.46, AWAY], [0.62, [0.500, 1.478, 0.044]], [0.74, CORK], [0.90, HELP]],
   ready: [[0, HELP], [1, HELP]],
 };
-const PULLED = 0.29, IN = 0.70, SPAN = { cork: 0.55, draw: 0.70, stow: 0.92 };
+const PULLED = 0.29, IN = 0.70, SPAN = { cork: 0.55, gift: 2.35, draw: 0.70, stow: 0.92 };
 const along = (w: Way, t: number): V3 => { let i = 0; while (i + 2 < w.length && t > w[i + 1][0]) i++; const [a, p] = w[i], [b, q] = w[i + 1], k = ease(t, a, b); return [0, 1, 2].map((e) => p[e] + (q[e] - p[e]) * k) as V3; };
 const mix3 = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 /** The bottle in the right hand, an arm's length from the eyes. `down` 1 is where it lies, `left` where the other hand is, `paper` 1 holds a page by its sides. */
@@ -72,8 +75,8 @@ export interface Letterbox {
   /** It has left the hand, or was put back. */
   thrown(n: number): void; put(): void;
   splash(x: number, y: number, z: number, v: THREE.Vector3): void;
-  /** What comes out of the neck before the letter does. */
-  gift(n: number): void;
+  /** Is there something in the neck, before the letter? And it has been taken out. */
+  gift(n: number): boolean; given(): void;
 }
 
 const Yaxis = new THREE.Vector3(0, 1, 0), A = new THREE.Vector3(), B = new THREE.Vector3(), Q0 = new THREE.Quaternion(), OWN = 1.045;
@@ -82,10 +85,10 @@ const Yaxis = new THREE.Vector3(0, 1, 0), A = new THREE.Vector3(), B = new THREE
 export function pickUp(o: Letterbox) {
   const { g, mail, flask: F, reader } = o, P = g.player, W = g.world, n = mail.here, at = o.spot(), base = atan2(-at.out[0], -at.out[1]);
   if (!n) return;
-  let phase: 'lift' | 'cork' | 'draw' | 'read' | 'note' | 'stow' | 'ready' | 'swing' | 'fly' = 'lift', t = 0, over = false, answer = -1, hold = -1, power = 0, clock = -START, sunk = 0, asked = false, open = false;
+  let phase: 'lift' | 'cork' | 'gift' | 'draw' | 'read' | 'note' | 'stow' | 'ready' | 'swing' | 'fly' = 'lift', t = 0, over = false, answer = -1, hold = -1, power = 0, clock = -START, sunk = 0, asked = false, open = false, gifted = false;
   const from = { x: P.x, z: P.z, yaw: P.yaw, pitch: P.pitch }, stand = { x: at.x - at.out[0] * 0.62, z: at.z - at.out[1] * 0.62 }, lies = { p: F.root.position.clone(), q: F.root.quaternion.clone(), b: F.body.quaternion.clone() }, vel = new THREE.Vector3(), spinAxis = new THREE.Vector3(), neck: V3 = [0, 0, 0];
   const sides = o.sides(n), list = o.answers(n), go = (p: typeof phase) => { phase = p; t = 0; };
-  let sheet: THREE.Mesh | null = null, pose: Pose = holding(0, HELP, 0), swinging = false, back = 0.13;
+  let wool: THREE.Group | null = null, sheet: THREE.Mesh | null = null, pose: Pose = holding(0, HELP, 0), swinging = false, back = 0.13;
   P.vx = P.vz = P.vy = 0; P.autoRun = false;
   audio.play('mount', 0.4);
 
@@ -96,7 +99,8 @@ export function pickUp(o: Letterbox) {
     sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.273), decalMaterial(map, 0, true)); sheet.castShadow = true; sheet.name = 'bottle-sheet'; g.stage.scene.add(sheet);
   };
   const clear = () => { if (sheet) { sheet.removeFromParent(); sheet.geometry.dispose(); (sheet.material as THREE.MeshLambertMaterial).map?.dispose(); (sheet.material as THREE.Material).dispose(); sheet = null; } };
-  const stop = (put: boolean) => { if (over) return; over = true; if (open) { open = false; g.question.onPick(null); } reader.close(!put); clear(); document.body.classList.remove('posting'); g.stage.zoom = 0; g.stage.lens(); F.uncork(0); F.page.visible = true; F.page.position.set(0.004, -0.012, 0.003); F.page.rotation.z = -0.055; if (put) o.put(); };
+  const clearWool = () => { if (wool) { wool.removeFromParent(); wool.traverse((m) => { if (m instanceof THREE.Mesh) m.geometry.dispose(); }); wool = null; } };
+  const stop = (put: boolean) => { if (over) return; over = true; if (open) { open = false; g.question.onPick(null); } reader.close(!put); clear(); clearWool(); document.body.classList.remove('posting'); g.stage.zoom = 0; g.stage.lens(); F.uncork(0); F.page.visible = true; F.page.position.set(0.004, -0.012, 0.003); F.page.rotation.z = -0.055; if (put) o.put(); };
   const leave = (put: boolean) => { stop(put); if (g.act === act) g.act = null; };
   /** Fold it up and put it back where it was. */
   const shut = () => { audio.play('mount', 0.4); rustle(0.6); leave(true); };
@@ -135,7 +139,7 @@ export function pickUp(o: Letterbox) {
       const down = phase === 'lift' ? sin(PI * min(1, t / 0.95)) : 0;
       P.eyeY = P.y + 1.66 - 0.42 * down * down;
       if (phase === 'lift') { P.yaw = from.yaw + turnTo(from.yaw, base) * ease(t, 0, 0.5); P.pitch = from.pitch + (-0.95 - from.pitch) * ease(t, 0, 0.35) + 0.62 * ease(t, 0.5, 0.95); }
-      if (phase === 'lift') { act.keys = [E('Put it back')]; act.note = 'There is a letter in it'; if (t > 0.95) { go('cork'); pull(); } } else if (phase === 'cork') { if (t > SPAN.cork) { o.gift(n); go('draw'); } } else if (phase === 'draw') { if (t > SPAN.draw) read(); } else if (phase === 'read') {
+      if (phase === 'lift') { act.keys = [E('Put it back')]; act.note = 'There is a letter in it'; if (t > 0.95) { go('cork'); pull(); } } else if (phase === 'cork') { if (t > SPAN.cork) { if (o.gift(n)) { gifted = true; wool = loose(); g.stage.scene.add(wool); rustle(0.25); go('gift'); } else go('draw'); } } else if (phase === 'gift') { act.note = t > 0.5 ? 'A hat' : 'Something is in the neck'; if (t - dt < 0.34 && t >= 0.34) audio.tone(260, 0.10, 0.10, 'sine', 0, 0.01, 520); if (t > SPAN.gift) { o.given(); clearWool(); go('draw'); } } else if (phase === 'draw') { if (t > SPAN.draw) read(); } else if (phase === 'read') {
         const more = !reader.last;
         act.note = n === CARD ? 'A postcard' : `Letter ${n} of ${LAST}`;
         act.keys = more ? [E('Turn the page'), K('Backspace', 'Backspace', 'Put it back')] : list.length ? [E('Put it back')] : [E('Fold it up')];
@@ -205,7 +209,7 @@ export function pickUp(o: Letterbox) {
     if (swinging) V.update(dt, 'ride', 0, { motion: { motion: lob, t: max(0, clock + START) } });
     else {
       const down = phase === 'lift' ? sin(PI * min(1, t / 0.95)) ** 1.4 : 0, sides = held() ? 1 : phase === 'stow' ? 1 - ease(t, 0, 0.12) : 0;
-      pose = holding(down, phase === 'lift' ? HELP : along(LEFT[phase === 'cork' || phase === 'draw' || phase === 'stow' ? phase : 'ready'], t), sides);
+      pose = holding(down, phase === 'lift' ? HELP : along(LEFT[phase === 'cork' || phase === 'gift' || phase === 'draw' || phase === 'stow' ? phase : 'ready'], t), sides);
       V.update(dt, 'ride', 0, { pose, look: undefined });
     }
     R.updateMatrixWorld(true);
@@ -223,10 +227,12 @@ export function pickUp(o: Letterbox) {
     r.position.lerpVectors(lies.p, A, s); r.quaternion.slerpQuaternions(lies.q, Q0, s); F.body.quaternion.slerpQuaternions(lies.b, TURN, s);
     if (s > 0.5) F.free = 1;
     // The cork is in the neck or between the fingers, and in the palm while they have the paper.
-    const out = phase === 'cork' ? ease(t, PULLED - 0.03, PULLED + 0.05) : phase === 'draw' ? 1 : phase === 'stow' ? 1 - ease(t, 0.60, IN) : 0, q = V.hand(1);
+    const out = phase === 'cork' ? ease(t, PULLED - 0.03, PULLED + 0.05) : phase === 'draw' || phase === 'gift' ? 1 : phase === 'stow' ? 1 - ease(t, 0.60, IN) : 0, q = V.hand(1);
     q.updateWorldMatrix(true, false); B.set(0.022, -0.100, 0.020).applyMatrix4(q.matrixWorld); F.body.updateWorldMatrix(true, false); F.body.worldToLocal(B);
-    F.cork.visible = phase === 'draw' ? t < 0.10 : phase === 'stow' ? t > 0.42 : !held();
+    F.cork.visible = phase === 'gift' ? t < 0.10 : phase === 'draw' ? !gifted && t < 0.10 : phase === 'stow' ? t > 0.42 : !held();
     F.cork.position.set(B.x * out, (B.y - 0.146) * out, B.z * out); F.cork.rotation.set(0.5 * out, 0, 0.35 * out);
+    // Wool comes out thin and long, and remembers what it was.
+    if (wool) { const w = ease(t, 0.34, 0.86), z = 1 - w, bounce = 1 + 0.16 * sin(min(1, max(0, (t - 0.8) / 0.5)) * PI * 2) * (1 - ease(t, 0.8, 1.4)); wool.visible = t > 0.26; wool.scale.set((0.10 + 0.90 * w) * bounce, (0.75 + 0.25 * w + 0.5 * sin(w * PI)) / bounce, (0.10 + 0.90 * w) * bounce); wool.position.set(0.024, -0.104, 0.022).applyMatrix4(q.matrixWorld); B.set(0, -1, 0); wool.position.y -= 0.17 * wool.scale.y; wool.rotation.set(0, R.rotation.y - 0.5 + 0.5 * sin(t * 1.9) * w, 0.10 * sin(t * 3.1) * z); B.set(0.022, -0.100, 0.020).applyMatrix4(q.matrixWorld); F.body.worldToLocal(B); }
     // The rolled page goes up with the fingers, and down again with one more in it.
     const k = phase === 'draw' ? ease(t, 0.18, 0.26) : phase === 'stow' ? 1 - ease(t, 0.32, 0.40) : 0;
     F.page.visible = !held(); F.page.position.set(0.004 + (B.x - 0.004) * k * 0.7, -0.012 + max(0, B.y - 0.045) * k, 0.003 + (B.z - 0.003) * k * 0.7); F.page.rotation.z = -0.055 * (1 - k);
