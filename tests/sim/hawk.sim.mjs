@@ -118,13 +118,15 @@ for (const p of PLACES) {
   g.stage.lens = () => { cam.fov = s.settings.fov + g.stage.zoom; cam.updateProjectionMatrix(); };
   // On an upright screen a single round says little: the share of the ring goes from 83 to 97 in a hundred, and is about 90 over ten rounds. So three of them there.
   for (const [screen, aspect, p, ringed, seeds] of [['wide', 1.78, PLACES[0], 0.97, [77]], ['upright', 0.46, PLACES[1], 0.85, [78, 79, 80]]]) {
-    let turn = 0, jump = 0; const n = { ring: [0, 0], me: [0, 0], ball: [0, 0] }, add = (k, on) => { n[k][0]++; if (on) n[k][1]++; }, part = (k) => n[k][1] / n[k][0];
+    let turn = 0, jump = 0, held = 0, pole = 0; const n = { ring: [0, 0], me: [0, 0], ball: [0, 0] }, add = (k, on) => { n[k][0]++; if (on) n[k][1]++; }, part = (k) => n[k][1] / n[k][0];
     for (const seed of seeds) {
     cam.aspect = aspect; Math.random = dice(seed); await s.put(p.chair[0] - 1.3, p.chair[1] - 0.6, 0); s.run(0.2); s.tap('KeyE'); let time = 0, yaw = null, from = null;
     while (H.peek().round.phase !== 'over' && time < 170) {
       const R = H.peek().round, E = H.peek().eye, S = R.grab?.spot, to = R.phase === 'loose' && !S ? [R.ball.x, R.ball.z] : (R.phase === 'air' || R.phase === 'loose') && S && R.T > 1.8 ? [S.x, S.z] : R.phase === 'lull' ? p.start : null, on = [];
       if (to) { const dx = to[0] - R.me.x, dz = to[1] - R.me.z, d = hypot(dx, dz), a = E.yaw + E.off, f = -dx * Math.sin(a) - dz * cos(a), r = dx * cos(a) - dz * Math.sin(a); if (d > 0.45) { if (f > d * 0.38) on.push('KeyW'); if (f < -d * 0.38) on.push('KeyS'); if (r > d * 0.38) on.push('KeyD'); if (r < -d * 0.38) on.push('KeyA'); } }
       for (const k of K) I.set(k, on.includes(k)); I.set('Space', R.phase === 'throw' && R.since > 0.6 && !R.flung && R.wind < HEAVE.wind); s.frame(); time += 1 / 60;
+      // Whoever has it is looked at from the front, and not past a street sign.
+      if (R.phase === 'mine' && R.since > 0.1) { held++; const [ax, az, bx, bz] = [R.me.x, R.me.z, cam.position.x, cam.position.z], l = hypot(bx - ax, bz - az); if (W.collision.columns(ax, az, 5).some((p) => { const k = ((p.x - ax) * (bx - ax) + (p.z - az) * (bz - az)) / (l * l); return k > 0.12 && k < 0.95 && p.y0 < R.me.y + 1.3 && p.y1 > R.me.y + 1.5 && abs((p.x - ax) * (bz - az) - (p.z - az) * (bx - ax)) / l < p.r + 0.04; })) pole++; }
       if (R.phase !== 'air') { yaw = from = null; continue; }
       const rel = [cam.position.x - R.me.x, cam.position.y - R.me.y, cam.position.z - R.me.z]; if (from) jump = max(jump, hypot(...rel.map((v, k) => v - from[k]))); from = rel;
       const y = cam.rotation.y; if (yaw !== null) turn = max(turn, abs(Math.atan2(Math.sin(y - yaw), cos(y - yaw))) * 60 * 57.3); yaw = y;
@@ -132,7 +134,7 @@ for (const p of PLACES) {
     }
     for (const k of K) I.set(k, false); const R = H.peek().round, d = store.data;
     t.ok(R.phase === 'over' && R.points > 10 && R.marks.length === BALLS && d.best.hawk >= R.points, `${p.name} with keys on ${screen === 'wide' ? 'a wide' : 'an upright'} screen: ${R.points} points in ${time.toFixed(0)} s, ${R.marks.map((m) => m.how).join(' ')}`);
-    if (seed === seeds.at(-1)) t.ok(turn < 62 && jump < 0.5 && part('ring') > ringed && part('me') > 0.95 && part('ball') > 0.88, `the camera turns ${turn.toFixed(0)}° a second at most and never jumps (${(100 * jump).toFixed(0)} cm from one picture to the next); ${seeds.length > 1 ? `in ${seeds.length} rounds ` : ''}the ring is in the picture ${(100 * part('ring')).toFixed(0)}% of the time, oneself ${(100 * part('me')).toFixed(0)}%, the ball ${(100 * part('ball')).toFixed(0)}%`);
+    if (seed === seeds.at(-1)) t.ok(turn < 62 && jump < 0.5 && held > 100 && pole <= held * 0.01 && part('ring') > ringed && part('me') > 0.95 && part('ball') > 0.88, `the camera turns ${turn.toFixed(0)}° a second at most and never jumps (${(100 * jump).toFixed(0)} cm from one picture to the next); ${seeds.length > 1 ? `in ${seeds.length} rounds ` : ''}the ring is in the picture ${(100 * part('ring')).toFixed(0)}% of the time, oneself ${(100 * part('me')).toFixed(0)}%, the ball ${(100 * part('ball')).toFixed(0)}%; a pole in front of whoever has caught it ${((100 * pole) / held).toFixed(0)}%`);
     if (screen === 'wide') {
       const fly = R.marks.filter((m) => m.how === 'fly').length, back = R.marks.some((m) => m.back); t.ok(g.quests.has('glovework') === fly >= 5 && g.quests.has('sender') === back, `${fly} on the fly, ${back ? 'one thrown back' : 'none thrown back'}: the quests know`);
       s.run(1.2); s.tap('Space'); s.run(0.3); t.ok(H.peek().round.phase !== 'over' && H.peek().round.points === 0, 'Space plays again');

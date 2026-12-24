@@ -131,7 +131,7 @@ export class Eye {
     if (!this.front) {
       // The first side from which nothing is in the way.
       const y = me.y + (low ? 0.9 : 1.5), d = tall ? 3.9 : 3.1; let best = 0.45, far = 0;
-      for (const a of [0.45, -0.45, 0.9, -0.9, 0.1, 1.4, -1.4, 2, -2, 2.7]) { let q = 0.5; while (q < d + 0.3 && this.clear(me.x - sin(me.yaw + a) * q, y, me.z - cos(me.yaw + a) * q) && !R.mates.some((m) => hypot(m.x - me.x + sin(me.yaw + a) * q, m.z - me.z + cos(me.yaw + a) * q) < 0.9)) q += 0.2; if (q > far + 0.3) { far = q; best = a; } if (q >= d) break; }
+      for (const a of [0.45, -0.45, 0.9, -0.9, 0.1, 1.4, -1.4, 2, -2, 2.7]) { let q = 0.5; while (q < d + 0.3 && this.clear(me.x - sin(me.yaw + a) * q, y, me.z - cos(me.yaw + a) * q) && !this.block.pole(me.x - sin(me.yaw + a) * q, me.z - cos(me.yaw + a) * q, y) && !R.mates.some((m) => hypot(m.x - me.x + sin(me.yaw + a) * q, m.z - me.z + cos(me.yaw + a) * q) < 0.9)) q += 0.2; if (q > far + 0.3) { far = q; best = a; } if (q >= d) break; }
       this.front = best || 0.01; this.side = me.yaw + best; this.reach = min(d, max(1.3, far - 0.4));
     }
     const k = soft(0, 1, R.since), a = this.side + 0.10 * k, r = this.reach - 0.25 * k, h = low ? 0.55 : 1.35;

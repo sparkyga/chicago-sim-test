@@ -131,6 +131,8 @@ export class Block implements Surroundings {
   };
   /** Trunks, posts and the ends of fences within a step or two of a point. */
   near(x: number, z: number) { this.some.length = 0; for (const L of [this.posts, this.ends]) for (const p of L) if (Math.abs(p.x - x) < 1.2 && Math.abs(p.z - z) < 1.2) this.some.push(p); return this.some; }
+  /** Would a pole or a trunk stand there, or right beside it? */
+  pole(x: number, z: number, y: number) { return this.posts.some((p) => Math.abs(p.x - x) < 1 && Math.abs(p.z - z) < 1 && y > p.y0 && y < p.y1 && hypot(p.x - x, p.z - z) < p.r + 0.22); }
   private ends: Post[] = [];
   readonly hedges: Seg[] = [];
   /** Is there a hedge or a fence between two places? */
