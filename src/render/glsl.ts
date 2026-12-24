@@ -365,6 +365,10 @@ void surface(inout vec3 c, inout vec3 glow, int k, vec3 p, vec3 m, vec3 n, vec3 
     c *= 0.62 + 0.45 * a + 0.28 * b + near * 0.12 * (vnoise3(p * 17.0) - 0.5);
   } else if (k == 37) { // mown stripes
     c *= 0.93 + 0.13 * step(0.5, fract((p.x + p.z) / 11.0)) + 0.05 * n2 + 0.10 * near * vnoise(q * 12.0);
+  } else if (k == 38) { // rock-faced blocks in courses: light on the upper half of each stone, a shadow under its belly
+    float h = 0.32, r = floor(q.y / h), w = 0.62 + 0.34 * h11(r * 3.1 + 1.0), u = q.x / w + h11(r + 5.0) * 7.0, v = fract(q.y / h), b = h21(vec2(floor(u), r)), e = vnoise(q * vec2(5.0, 9.0) + b * 40.0);
+    c *= 0.93 + 0.08 * n1 + mid * (0.20 * (b - 0.5) + 0.22 * (e - 0.5) + 0.16 * smoothstep(0.35, 0.8, v + 0.25 * (e - 0.5)) - 0.12);
+    c *= 1.0 - 0.34 * mid * max(1.0 - band(v, 0.09, 1.2, px / h), 0.7 * (1.0 - band(fract(u), 0.035, 1.2, px / w)));
   }
 }
 `;

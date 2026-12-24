@@ -7,7 +7,7 @@ import { buildProps, P } from './build/props';
 import { buildCars, buildTrees } from './build/plants';
 import { buildDecks } from './decks';
 
-/** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors. */
+/** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 everything on a wall. */
 export interface Clearing { ring: Float32Array; what: number }
 export interface NearJob { id: number; type: 'near'; url: string; size: number; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[] }
 export interface FarJob { id: number; type: 'far'; url: string }
@@ -31,8 +31,10 @@ function clear(a: Record<string, any>, rings: Clearing[], size: number) {
   }
   // A building whose middle is in the ring gets the flag of the custom ones, which nothing here draws or makes solid.
   // Corners are in centimetres from the middle of the chunk.
-  const B = rings.filter((c) => c.what & 40), at = (bit: number, x: number, z: number) => B.some((c) => c.what & bit && inRing(c.ring, x / 100 + size / 2, z / 100 + size / 2));
+  const B = rings.filter((c) => c.what & 104), at = (bit: number, x: number, z: number) => B.some((c) => c.what & bit && inRing(c.ring, x / 100 + size / 2, z / 100 + size / 2)), bare = B.some((c) => c.what & 64);
   if (B.length && a.bstyle) for (let b = 0; b < a.bstyle.length; b++) {
+    // A wall that a module covers becomes a party wall, on every part of the building: no windows, cornice, bay or door comes through.
+    if (bare) for (let r = a.pr0[a.bp0[b]]; r < a.pr0[a.bp0[b + 1]]; r++) for (let s = a.rv0[r], e = a.rv0[r + 1], i = s; i < e; i++) { const j = i + 1 < e ? i + 1 : s; if (a.vf[i] & 7 && at(64, (a.vxy[i * 2] + a.vxy[j * 2]) / 2, (a.vxy[i * 2 + 1] + a.vxy[j * 2 + 1]) / 2)) a.vf[i] &= ~7; }
     const r = a.pr0[a.bp0[b]], s = a.rv0[r], n = a.rv0[r + 1] - s;
     let x = 0, z = 0;
     for (let i = s; i < s + n; i++) {

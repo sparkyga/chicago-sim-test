@@ -1,11 +1,11 @@
 import { M } from '../../game/art';
 import { portal } from './churches';
-import { box, lamplight, warm, write, type Draw, type Kit } from './kit';
-import { fascia, ground } from './lakeview';
+import { box, lamplight, warm, type Kit } from './kit';
+import { fascia } from './lakeview';
 import { pitched } from './roofs';
 import { light } from './windows';
 
-const ST = M.STONE, CUT = M.CONCRETE, ROOF = M.SHINGLE, Q = Math.PI / 2;
+const CUT = M.CONCRETE, ROOF = M.SHINGLE;
 
 /** The old front on the park side has a portico, the new one on Clark Street a glass hall in a white frame. */
 export function history(k: Kit) {
@@ -21,18 +21,6 @@ export function history(k: Kit) {
   for (const [z, w] of [[21.4, 37], [-27.23, 25.3]]) { E.box(0.06, 2, z, 0.12, 4.9, w, 0x966a58, M.BRICK, 'kb'); E.box(0.1, 4.5, z, 0.24, 0.2, w + 0.04, 0xe8dfca, CUT, 'k'); E.box(0.09, 0.2, z, 0.18, 1, w + 0.04, 0xb9ae99, CUT, 'kb'); for (let i = 0, n = Math.round(w / 4.2); i < n; i++) { const u = z - w / 2 + (w * (i + 0.5)) / n; E.box(0.14, 2.5, u, 0.06, 2.9, 1.9, 0xe8dfca, 0, 'k'); E.box(0.18, 2.5, u, 0.05, 2.6, 1.6, i % 3 ? 0x2b343b : 0x8a7446, i % 3 ? M.GLASS : M.SIGN, 'k'); E.box(0.21, 2.5, u, 0.03, 2.6, 0.08, 0xe8dfca, 0, 'ktb'); } }
   // Glass in the rounded south corner.
   for (const [ax, az, bx, bz] of [[1521.3, 936.9, 1525.6, 940.7], [1525.6, 940.7, 1530.3, 941.2], [1530.3, 941.2, 1532.7, 940.1], [1532.7, 940.1, 1536.1, 935.9]]) { const g = k.wall(ax, az, bx, bz, c.y), l = Math.hypot(bx - ax, bz - az); g.draw.box(0.05, 6, 0, 0.1, 12.6, l, 0xf0eee6, 0, 'kb'); g.board(l, 12, (q, W, H) => { box(q, 0, 0, W, H, '#f0eee6'); const n = Math.max(2, Math.round(l / 1.6)); for (let i = 0; i < n; i++) for (let j = 0; j < 6; j++) lamplight(q, (W * (i + 0.05)) / n, (H * (j + 0.04)) / 6, (W * 0.9) / n, (H * 0.92) / 6, '#4a606b'); }, 0.115, 6, 0, { px: 30 }); }
-}
-
-/** A streamlined front of limestone, and a tall fin with the name in red. */
-export function esquire(k: Kit) {
-  const p = k.wall(1974.7, 2121.5, 2011.2, 2121.1), D = p.draw, st = 0xe2dac6;
-  p.box(0.25, 13.2, 0, 0.5, 17, 36, st, ST, 'k'); for (const y of [6, 6.7, 7.4]) D.box(0.55, y, 0, 0.3, 0.22, 36.2, 0xf0e9d8, 0, 'k'); D.box(0.4, 21.9, 0, 1, 0.5, 36.4, 0xf0e9d8, CUT);
-  for (const s of [1, -1]) { p.board(11.6, 9.4, (c, W, H) => { box(c, 0, 0, W, H, '#e2dac6'); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { lamplight(c, W * (0.02 + i * 0.25), H * (0.03 + j * 0.335), W * 0.21, H * 0.27, '#39464e'); box(c, W * (0.12 + i * 0.25), H * (0.03 + j * 0.335), W * 0.008, H * 0.27, '#e2dac6'); } }, 0.515, 14.4, s * 10.4, { px: 34, key: 'esqw' }); }
-  ground(p, 0, 35.6, 4.8, 'wwwwwdwwwwwdwwwww', { wall: '#3a3532', frame: '#1d1b1a', base: '#262322', solid: 0x3a3532 }); p.box(0.95, 5.2, 0, 1.9, 0.3, 35.6, 0xf0e9d8); for (let i = 0; i < 12; i++) D.box(1, 5.03, -16.5 + i * 3, 0.3, 0.05, 0.3, 0xfff1cf, M.LAMP);
-  // The fin.
-  p.box(1.5, 16.6, 0, 3, 23, 1.1, st, CUT); D.tube([[3, 5.1, 0], [3, 28.1, 0]], [0.55, 0.55], 16, st, CUT); for (const y of [27.2, 27.6, 28]) D.box(1.5, y, 0, 3.6, 0.12, 1.5, 0xb3271f);
-  const art: Draw = (c, W, H) => { box(c, 0, 0, W, H, '#e2dac6'); [...'ESQUIRE'].forEach((t, i) => write(c, t, W / 2, H * ((i + 0.5) / 7), W * 0.84, H * 0.108, '#e02d22', { lit: true, weight: 900 })); };
-  for (const s of [1, -1]) p.board(2.7, 19, art, 1.45, 17, s * 0.585, { a: -s * Q, key: 'esq', px: 56 });
 }
 
 /** Parasols and a lifeguard's chair, in the warm half of the year. */

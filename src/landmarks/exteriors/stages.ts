@@ -1,106 +1,72 @@
 import { M } from '../../game/art';
-import { corbels, lancet, lantern, quoins, ring, fill, Q } from './arches';
-import { blade, box, front, glow, label, lamplight, marquee, SERIF, write, type Kit, type Place } from './kit';
+import { corbels, lancet, lantern, opening, quoins, ring, fill, Q } from './arches';
+import { box, column, front, glow, label, lamplight, SANS, SERIF, write, type Kit, type Place } from './kit';
 import { fascia } from './lakeview';
-import { flat, stage, walls, type XZ } from './roofs';
+import { flat, pitched, stage, walls, type XZ } from './roofs';
 import { sash } from './windows';
 
-const G = M.GLOSS, B = M.BRICK, CUT = M.CONCRETE, RED = 0xb0563f, CREAM = 0xefe9da;
+const G = M.GLOSS, B = M.BRICK, CUT = M.CONCRETE, IRON = 0x24282a;
 /** Skin of another material over a mapped wall, from z0 to z1. Its face is `d` off the wall. */
 export const skin = (p: Place, z0: number, z1: number, y0: number, y1: number, c: number, code: number = B, d = 0.14) => p.draw.box(d / 2, (y0 + y1) / 2, (z0 + z1) / 2, d, y1 - y0, Math.abs(z1 - z0), c, code, 'kb');
-/** Painted ground floor in front of such a skin. */
-const shops = (p: Place, z: number, w: number, h: number, bays: string, o: Parameters<typeof front>[1] & { solid: number }, d = 0.16) => { p.draw.box(d + 0.03, h / 2 - 0.2, z, 0.06, h + 0.4, w, o.solid, 0, 'kb'); p.board(w, h, front(bays, o), d + 0.075, h / 2, z, { px: Math.min(72, 1000 / w) }); };
-/** Rows of bulbs that shine at night, on the underside of a canopy. */
-const bulbs = (p: Place, x0: number, x1: number, z0: number, z1: number, y: number, s: number) => { const n = Math.round((x1 - x0) / s), m = Math.round((z1 - z0) / s), D = p.draw, r = 0.055; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = x0 + ((x1 - x0) * (i + 0.5)) / n, b = z0 + ((z1 - z0) * (j + 0.5)) / m; D.quad([a - r, y, b - r], [a + r, y, b - r], [a + r, y, b + r], [a - r, y, b + r], 0xffe3ad, M.LAMP); } };
 
-/** One face of the Biograph's canopy: a black board with a curling top edge, all of it set with bulbs. The frame is turned so that it looks along +x. */
-function crest(p: Place, w: number, y: number, h: number, rise: (t: number) => number) {
-  const D = p.draw, n = 24, T = 0.22, white = 0xf1eee6, at = (i: number) => { const t = i / n; return [w / 2 - w * t, y + h + rise(t)] as const; };
-  for (let i = 0; i < n; i++) {
-    const [z0, a] = at(i), [z1, b] = at(i + 1);
-    D.quad([0, y + h, z0], [0, y + h, z1], [0, b, z1], [0, a, z0], 0x17161a); D.quad([-T, y + h, z1], [-T, y + h, z0], [-T, a, z0], [-T, b, z1], 0x17161a);
-    // White roll along the edge.
-    D.quad([0.05, a - 0.2, z0], [0.05, b - 0.2, z1], [0.05, b, z1], [0.05, a, z0], white); D.quad([0.05, a, z0], [0.05, b, z1], [-T, b, z1], [-T, a, z0], white);
-    for (const f of [0.25, 0.75]) D.box(0.08, a + (b - a) * f - 0.1, z0 + (z1 - z0) * f, 0.07, 0.09, 0.09, 0xffe3ad, M.LAMP, 'k');
-  }
-  // Two scrolls, and rows of bulbs down the sides and along the foot.
-  for (const s of [1, -1]) { for (let i = 0; i < 9; i++) { const a = 0.4 + i * 0.36, r = w * 0.055 * (1 - i * 0.05); D.box(0.05, y + h * 0.98 + Math.sin(a) * r * 0.8 + i * 0.012, s * (w * 0.075 + (1 - Math.cos(a)) * r), 0.08, 0.1, 0.1, i % 2 ? 0xffe3ad : white, i % 2 ? M.LAMP : 0, 'k'); } D.box(0.03, y + h / 2, s * (w / 2 - 0.1), 0.09, h, 0.2, white, 0, 'k'); for (let i = 0; i < 9; i++) D.box(0.1, y + (h * (i + 0.5)) / 9, s * (w / 2 - 0.1), 0.06, 0.09, 0.09, 0xffe3ad, M.LAMP, 'k'); }
-  D.box(0.03, y + 0.1, 0, 0.09, 0.22, w, white, 0, 'k'); for (let i = 0, m = Math.round(w / 0.26); i < m; i++) D.box(0.1, y + 0.1, -w / 2 + (w * (i + 0.5)) / m, 0.06, 0.09, 0.09, 0xffe3ad, M.LAMP, 'k');
-}
-
-/** The Biograph: the last third of a long two-storey block of red brick. White terra cotta round the windows, and the black canopy everybody knows from the newspapers of 1934. */
-export function biograph(k: Kit) {
-  const p = k.wall(-12.6, -729.1, 20.9, -697), D = p.draw, T = -14.3, H = 8.9, L = 23.2;
-  skin(p, -L, L, -0.4, H, RED, B, 0.16);
-  // Cornice, two white courses, and the low arch of the parapet over the theatre.
-  D.box(0.32, H - 0.1, 0, 0.7, 0.5, L * 2 + 0.3, CREAM, CUT); D.box(0.42, H + 0.24, 0, 0.95, 0.2, L * 2 + 0.5, CREAM); D.box(0.2, 4.55, 0, 0.42, 0.3, L * 2 + 0.1, CREAM, CUT, 'k'); D.box(0.2, 4.0, (L - 6) / 2, 0.36, 0.55, L + 6, CREAM, CUT, 'k');
-  for (const [y, w] of [[3.4, 3.4], [2.9, 3.4]]) D.box(0.19, y, -L + 1.7, 0.08, 0.14, w, CREAM, 0, 'k');
-  const N = 20, rise = (t: number) => (t < 0.1 || t > 0.9 ? 0.55 : 0.55 + 0.95 * Math.sin(((t - 0.1) / 0.8) * Math.PI)), W = 10.6;
-  for (let i = 0; i < N; i++) {
-    const a = i / N, b = (i + 1) / N, y0 = H + 0.3, ya = y0 + rise(a), yb = y0 + rise(b), za = T + W / 2 - W * a, zb = T + W / 2 - W * b;
-    D.quad([0.38, y0, za], [0.38, y0, zb], [0.38, yb, zb], [0.38, ya, za], CREAM, B); D.quad([-0.06, y0, zb], [-0.06, y0, za], [-0.06, ya, za], [-0.06, yb, zb], CREAM, B);
-    D.beam([0.16, ya + 0.05, za], [0.16, yb + 0.05, zb], 0.16, 0xf7f3e8); D.quad([0.5, ya + 0.12, za], [0.5, yb + 0.12, zb], [-0.12, yb + 0.12, zb], [-0.12, ya + 0.12, za], 0xf7f3e8); D.quad([0.5, ya - 0.02, za], [0.5, yb - 0.02, zb], [0.5, yb + 0.12, zb], [0.5, ya + 0.12, za], 0xf7f3e8);
-  } for (const s of [1, -1]) { D.box(0.16, H + 0.3 + 0.275, T + s * (W / 2 - 0.02), 0.44, 0.55, 0.04, CREAM); }
-  // Seven arched windows over the shops, in one white arcade.
-  for (let i = 0; i < 7; i++) { const z = 20.9 - i * 3.72; lancet(D, 0.16, 4.75, z, 2.35, 3.25, { trim: CREAM, band: 0.26, d: 0.14, glass: 0x2b343b, n: 10, bars: 2, sill: false }); D.box(0.26, 5.8, z - 1.86, 0.18, 2.1, 0.5, CREAM, CUT, 'k'); D.box(0.27, 6.95, z - 1.86, 0.26, 0.22, 0.72, CREAM, 0, 'k'); D.disc(0.18, 8, z - 1.86, 0.17, 10, 0x3d2a26); }
-  D.box(0.26, 5.8, 22.6, 0.18, 2.1, 0.4, CREAM, CUT, 'k');
-  // The theatre's own window: an arch over three lights, between white columns, and a niche on each side.
-  D.box(0.24, 6.1, T, 0.18, 2.9, 6.2, CREAM, CUT, 'k'); lancet(D, 0.3, 6.95, T, 2.7, 1.42, { trim: CREAM, band: 0.42, d: 0.14, glass: 0x2b343b, bars: 0, n: 14, sill: false }); for (const a of [0.7, 1.57, 2.44]) D.beam([0.36, 6.98, T], [0.36, 6.98 + Math.sin(a) * 1.35, T + Math.cos(a) * 1.35], 0.05, 0x23292a);
-  D.box(0.38, 6.85, T, 0.36, 0.3, 6.5, CREAM, 0, 'k'); for (const [z, w] of [[0, 2.3], [2.05, 1.1], [-2.05, 1.1]]) { D.box(0.345, 5.7, T + z, 0.03, 1.9, w, 0x2b343b, M.WINDOW, 'k'); D.box(0.37, 5.7, T + z, 0.03, 1.9, 0.06, 0x23292a, 0, 'ktb'); } for (const z of [2.85, 1.33, -1.33, -2.85]) D.cyl(0.46, T + z, 4.75, 6.7, 0.13, 0.12, 8, CREAM, CUT);
-  for (const z of [T + 5.7, T - 5.9]) { D.box(0.24, 6.0, z, 0.2, 2.7, 1.5, CREAM, CUT, 'k'); lancet(D, 0.32, 5.1, z, 0.75, 2, { trim: CREAM, band: 0.14, glass: 0x2b343b }); D.box(0.36, 7.4, z, 0.36, 0.2, 1.75, CREAM, 0, 'k'); D.quad([0.36, 7.5, z + 0.8], [0.36, 7.5, z - 0.8], [0.36, 7.95, z], [0.36, 7.95, z], CREAM); }
-  // Shops with red awnings.
-  shops(p, 8.4, 29.2, 3.75, 'wwdwwbwwdww', { wall: '#a8513b', frame: '#1d1b1b', base: '#33302f', solid: 0xa8513b });
-  for (const z of [20.4, 16.1, 11.8, 5.0, 0.7]) { const A = p.thin; A.quad([0.2, 3.85, z + 1.95], [1.35, 2.95, z + 1.95], [1.35, 2.95, z - 1.95], [0.2, 3.85, z - 1.95], 0xc0392b, M.FABRIC); A.quad([1.35, 2.72, z + 1.95], [1.35, 2.72, z - 1.95], [1.35, 2.95, z - 1.95], [1.35, 2.95, z + 1.95], 0xc0392b, M.FABRIC); for (const s of [1, -1]) A.quad([0.2, 3.85, z + s * 1.95], [0.2, 2.95, z + s * 1.95], [1.35, 2.95, z + s * 1.95], [1.35, 2.95, z + s * 1.95], 0xc0392b, M.FABRIC); }
-  // The way in: black glass, poster cases, and a ticket booth that stands free.
-  D.box(0.12, 1.8, T, 0.24, 4.2, 10.4, 0x17161a, G, 'kb'); p.board(10.2, 3.5, front('pddbddp', { wall: '#1b1a1e', frame: '#0c0c0d', base: '#2a2a2c', posters: ['#8c2f3c', '#1f4f78'] }), 0.255, 1.75, T, { px: 80 });
-  p.box(1.5, 1.35, T, 1.15, 2.7, 1.5, 0x17161a, G, 'b'); D.box(1.5, 2.78, T, 1.4, 0.16, 1.75, 0xf1eee6); for (let i = 0; i < 7; i++) D.box(2.22, 2.78, T - 0.75 + i * 0.25, 0.06, 0.09, 0.09, 0xffe3ad, M.LAMP); p.board(1.3, 1.3, (c, w, h) => { lamplight(c, 0, 0, w, h, '#4b5154'); box(c, 0, 0, w, h * 0.16, '#17161a'); write(c, 'TICKETS', w / 2, h * 0.08, w * 0.8, h * 0.11, '#ffe9c4', { lit: true }); c.fillStyle = '#17161a'; c.beginPath(); c.arc(w / 2, h * 0.94, w * 0.17, Math.PI, 0); c.fill(); }, 2.09, 1.78, T, { px: 110 });
-  D.box(0.2, 1.3, -21.8, 0.1, 2.7, 1.7, 0x1d1b1b, 0, 'k'); D.box(0.26, 1.3, -21.8, 0.06, 2.5, 0.05, 0x3a3836, 0, 'k');
-  // The canopy.
-  const w = 10, d = 3.7, y = 3.45, h = 1.55, zc = T; p.box(d / 2, y + h / 2, zc, d, h, w, 0x17161a);
-  const curl = (a: number) => (t: number) => { const u = Math.abs(t - 0.5) * 2; return u < 0.62 ? a * (0.72 + 0.28 * Math.sin(Math.min(1, u / 0.34) * Math.PI)) - Math.max(0, u - 0.34) * a * 1.4 : a * Math.max(0.12, 0.33 - (u - 0.62) * 0.55); };
-  p.frame(d + 0.04, 0, zc, 0); crest(p, w, y, h, curl(1.25));
-  for (const s of [1, -1]) { p.frame(d / 2 + 0.05, 0, zc + s * (w / 2 + 0.04), -s * Q); crest(p, d + 0.1, y, h, (t) => 0.2 + 0.5 * Math.sin(t * Math.PI)); } p.frame();
-  p.board(w - 0.6, 1.5, (c, a, b) => { box(c, 0, 0, a, b, '#17161a'); write(c, 'BIOGRAPH', a / 2, b * 0.58, a * 0.7, b * 0.72, '#ffe2d2', { lit: true, stretch: 1.12 }); }, d + 0.07, y + h / 2 + 0.24, zc, { px: 72 });
-  for (const s of [1, -1]) p.board(d - 0.5, 1.22, (c, a, b) => { glow(c, 0, 0, a, b, '#f3efe2'); for (let i = 1; i < 4; i++) box(c, 0, (b * i) / 4, a, 2, '#c9c4b4'); ['NOW SHOWING', 'MANHATTAN', 'MELODRAMA', 'AIR COOLED'].forEach((t, i) => write(c, t, a / 2, (b * (i + 0.5)) / 4, a * 0.88, b * 0.17, '#17161a', { weight: 700 })); }, d / 2 + 0.05, y + h / 2 + 0.1, zc + s * (w / 2 + 0.07), { a: -s * Q, key: 'bio-side', px: 100 });
-  D.quad([0.1, y - 0.015, zc - w / 2], [d, y - 0.015, zc - w / 2], [d, y - 0.015, zc + w / 2], [0.1, y - 0.015, zc + w / 2], 0xe6e0cf); bulbs(p, 0.2, d - 0.1, zc - w / 2 + 0.1, zc + w / 2 - 0.1, y - 0.04, 0.42);
-  for (const s of [1, -1]) { D.beam([0.2, 8.6, zc + s * 2.9], [d * 0.8, y + h + 0.8, zc + s * 2.9], 0.05, 0x24282a); D.beam([0.5, 9.7, zc + s * 2.2], [1.5, 9.9, zc + s * 2.2], 0.07, 0x24282a); D.cyl(1.5, zc + s * 2.2, 9.4, 9.9, 0.2, 0.08, 8, 0x24282a); }
-  p.board(0.85, 0.6, (c, a, b) => { box(c, 0, 0, a, b, '#4a3a22'); box(c, 4, 4, a - 8, b - 8, '#5e4a2c'); ['JULY 22, 1934', 'John Dillinger saw', 'the film to the end.', 'The alley is to the right.'].forEach((t, i) => write(c, t, a / 2, b * (0.2 + i * 0.21), a * 0.86, b * (i ? 0.13 : 0.16), '#ecd9a4', { font: SERIF, weight: 700 })); }, 0.18, 1.6, -20.5, { px: 230 });
-  // Round the corner, along the alley.
-  const q = k.wall(20.9, -697, 31.3, -707.7, p.y); skin(q, -7.4, 7.6, -0.4, H, 0x9a5443, B, 0.1); q.draw.box(0.1, H + 0.1, 0.1, 0.4, 0.2, 15, CREAM);
-}
-
-/** Lincoln Hall: a plain brick front from the days of the nickel cinema, with loft windows and a black canopy. */
+/** Lincoln Hall, a picture house of 1912: rock-faced stone with a lion in the gable, a flat black canopy on rods, and a tall glass bay on the right. Measured from a photo of 2020. */
 export function lincolnHall(k: Kit) {
-  const p = k.wall(29.3, -661.1, 18.9, -671.1), D = p.draw, brick = 0x7b5a48, L = 7.2, H = 7.5;
-  skin(p, -L, L, -0.4, H, brick); for (const s of [1, -1]) D.box(0.22, H / 2, s * (L - 0.45), 0.3, H, 0.9, 0x6d4f40, B, 'kb'); D.box(0.25, H, 0, 0.6, 0.34, L * 2 + 0.2, 0x2b2c2e); corbels(D, 0.14, H - 0.6, -L + 1, L - 1, 0x6d4f40, B, { step: 0.6, h: 0.35, d: 0.12 });
-  for (const z of [-4.5, 0, 4.5]) { D.box(0.17, 5.75, z, 0.08, 1.75, 3.5, 0x1d1e20, 0, 'k'); D.box(0.2, 5.75, z, 0.05, 1.6, 3.35, 0x35414a, z ? M.GLASS : M.WINDOW, 'k'); for (let i = 1; i < 5; i++) D.box(0.24, 5.75, z - 1.68 + i * 0.67, 0.04, 1.6, 0.05, 0x1d1e20, 0, 'ktb'); for (const y of [5.25, 5.8]) D.box(0.24, y, z, 0.04, 0.05, 3.35, 0x1d1e20, 0, 'klr'); D.box(0.22, 4.78, z, 0.26, 0.16, 3.8, 0xb9b1a0, CUT, 'k'); }
-  shops(p, 0, 12.4, 3.9, 'wwpddddpw', { wall: '#2c2c2f', frame: '#111113', base: '#1b1b1d', solid: 0x2c2c2f, posters: ['#d6a63a', '#8c2f3c', '#3f7d7a'] });
-  marquee(p, { z: -1.4, w: 7.4, d: 2, y: 3.15, h: 1.25, name: '', lines: ['TONIGHT  8 PM', 'ALL AGES. BRING EARPLUGS'], body: 0x121212, css: '#121212', gold: 0x8b8f91 });
-  // The name stands on the canopy in letters of its own.
-  D.box(1.9, 4.5, -1.4, 0.08, 0.1, 7, 0x24282a); p.board(7, 0.8, (c, w, h) => { box(c, 0, 0, w, h, '#121212'); write(c, 'LINCOLN HALL', w / 2, h / 2, w * 0.94, h * 0.8, '#fdfaf0', { lit: true }); }, 2.0, 4.95, -1.4, { px: 90 }); D.box(1.92, 4.95, -1.4, 0.12, 0.86, 7.1, 0x121212);
-  for (const s of [1, -1]) D.beam([0.15, 6.4, -1.4 + s * 3], [1.8, 5.3, -1.4 + s * 3], 0.05, 0x24282a);
+  const p = k.wall(29.35, -661.11, 18.91, -671.11), D = p.draw, L = 7.23, z = (s: number) => L - s, hewn = 0xcfc1a6, cut = 0xd6cbb4, black = 0x17191d, H = 6.95, cen = (a: number, b: number) => z((a + b) / 2);
+  skin(p, -L, L, -0.4, H, hewn, M.HEWN, 0.16); D.box(0.12, H + 0.06, 0, 0.5, 0.14, L * 2 + 0.1, 0xa59c87, CUT);
+  // Smooth band and cornice along the older part, blocks with balls at its ends.
+  D.box(0.22, 5.96, cen(0, 12), 0.18, 0.5, 12, cut, CUT, 'k'); D.box(0.27, 5.7, cen(0, 12), 0.26, 0.1, 12.05, cut, 0, 'k'); D.box(0.34, 6.28, cen(0, 12), 0.44, 0.16, 12.2, cut, 0, 'k');
+  for (const [a, b] of [[0, 1], [11.1, 12]]) { const m = cen(a, b), w = b - a; D.box(0.14, 6.72, m, 0.42, 0.86, w, hewn, M.HEWN); D.box(0.14, 7.2, m, 0.56, 0.12, w + 0.14, cut, CUT); D.cyl(0.14, m, 7.25, 7.42, 0.13, 0.1, 10, cut); D.ball(0.14, 7.62, m, 0.24, 0.24, 0.24, 12, cut, CUT); const e = a ? -1 : 1; D.quad([0.36, 6.95, m - (e * w) / 2], [0.36, 6.95, m - e * (w / 2 + 0.55)], [0.36, 7.02, m - e * (w / 2 + 0.55)], [0.36, 7.12, m - (e * w) / 2], cut, 0, true); }
+  // The gable, with the lion.
+  const g0 = z(2.5), g1 = z(9.1), gm = (g0 + g1) / 2, top = 7.82; D.quad([0.3, 6.36, g0], [0.3, 6.36, g1], [0.3, top, gm], [0.3, top, gm], hewn, M.HEWN); D.quad([-0.02, 6.9, g1 + 1.2], [-0.02, 6.9, g0 - 1.2], [-0.02, top, gm], [-0.02, top, gm], hewn, M.HEWN);
+  for (const [e, f] of [[g0 + 0.1, 0], [g1 - 0.1, 1]]) { const P = (y: number, x: number, u: number) => [x, y, u], a = e, m = gm, y0 = 6.36, d = 0.2; const q = f ? [P(top, 0.52, m), P(y0, 0.52, a), P(y0 + d, 0.52, a), P(top + d, 0.52, m)] : [P(y0, 0.52, a), P(top, 0.52, m), P(top + d, 0.52, m), P(y0 + d, 0.52, a)]; D.quad(q[0], q[1], q[2], q[3], cut); const u = f ? [P(top + d, 0.52, m), P(y0 + d, 0.52, a), P(y0 + d, -0.08, a), P(top + d, -0.08, m)] : [P(y0 + d, 0.52, a), P(top + d, 0.52, m), P(top + d, -0.08, m), P(y0 + d, -0.08, a)]; D.quad(u[0], u[1], u[2], u[3], 0x8f8876); D.quad(P(y0, 0.3, a), P(top, 0.3, m), P(top, 0.52, m), P(y0, 0.52, a), 0x9d937e, 0, true); }
+  D.disc(0.33, 6.9, gm, 0.36, 18, cut, CUT); for (let i = 0; i < 9; i++) { const a = i * 0.698; D.ball(0.35, 6.9 + Math.sin(a) * 0.17, gm + Math.cos(a) * 0.17, 0.07, 0.09, 0.09, 6, 0xb5a88e); } D.ball(0.38, 6.9, gm, 0.12, 0.17, 0.15, 9, cut); D.ball(0.48, 6.85, gm, 0.07, 0.07, 0.08, 7, cut); for (const s of [1, -1]) D.ball(0.47, 6.95, gm + s * 0.06, 0.025, 0.022, 0.022, 5, 0x6d6350);
+  D.box(0.2, 7.98, gm, 0.4, 0.16, 0.42, cut, CUT); D.tube([[0.2, 8.04, gm], [0.2, 8.22, gm], [0.2, 8.42, gm], [0.2, 8.62, gm]], [0.16, 0.24, 0.17, 0.02], 10, cut, CUT);
+  // Upstairs: black windows in smooth stone.
+  for (const [s, w, n] of [[1.42, 1.36, 4], [3.67, 0.74, 2], [5.8, 1.6, 6], [8.03, 0.76, 2], [10.42, 1.44, 4]]) { D.box(0.18, 4.42, z(s), 0.06, 1.68, w + 0.52, cut, CUT, 'k'); opening(D, 0.21, 3.7, z(s), w, 1.16, { frame: black, nx: n, ny: 2, on: s === 8.03 }); D.box(0.24, 3.58, z(s), 0.2, 0.14, w + 0.56, cut, 0, 'k'); }
+  // The canopy on its rods, with lamps under it.
+  const c0 = 0.1, c1 = 10.2, cm = cen(c0, c1), cw = c1 - c0, d = 1.75; p.box(d / 2, 3.07, cm, d, 0.44, cw, 0x2b333e); D.box(d / 2 + 0.03, 3.33, cm, d + 0.1, 0.09, cw + 0.14, 0xb9bcc0); D.quad([0.1, 2.84, cm - cw / 2], [d, 2.84, cm - cw / 2], [d, 2.84, cm + cw / 2], [0.1, 2.84, cm + cw / 2], 0x23272d);
+  p.board(cw - 0.1, 0.42, (c, w, h) => { box(c, 0, 0, w, h, '#2b333e'); for (let i = 1; i < 7; i++) box(c, (w * i) / 7, 0, 2, h, '#232a33'); write(c, 'LINCOLN HALL', w * 0.46, h * 0.52, w * 0.3, h * 0.66, '#f7f5ee', { lit: true, font: SANS, weight: 800 }); }, d + 0.02, 3.07, cm, { px: 96 }); for (let i = 0; i < 8; i++) D.box(1.0, 2.82, z(0.8 + i * 1.25), 0.16, 0.04, 0.16, 0xffe0a8, M.LAMP);
+  for (const s of [2.6, 4.45, 7.1, 9.1]) { D.box(0.24, 5.12, z(s), 0.18, 0.2, 0.22, 0x3a3f46); D.beam([0.3, 5.12, z(s)], [d - 0.15, 3.38, z(s)], 0.045, 0x6d6a62); }
+  // The upright sign: black sides, a white edge to the street, a pointed cap.
+  { const m = z(5.35), x0 = 0.45, x1 = 1.35, y0 = 4.1, y1 = 6.6, t = 0.46, mx = (x0 + x1) / 2, w = x1 - x0; D.box(mx, (y0 + y1) / 2, m, w, y1 - y0, t, black); for (const y of [4.6, 6.2]) D.box(x0 / 2, y, m, x0, 0.1, 0.1, black); D.box(mx, y1 + 0.05, m, w + 0.16, 0.1, t + 0.16, black); pitched(D, [x1 + 0.08, m], [x0 - 0.08, m], t / 2 + 0.08, y1 + 0.1, y1 + 0.42, black, 0, { wall: 0xe9e4d8 }); D.quad([x1, y0, m + t / 2], [x1, y0, m - t / 2], [mx + 0.1, y0 - 0.24, m - 0.1], [mx + 0.1, y0 - 0.24, m + 0.1], black, 0, true); D.quad([x0, y0, m - t / 2], [x0, y0, m + t / 2], [mx - 0.1, y0 - 0.24, m + 0.1], [mx - 0.1, y0 - 0.24, m - 0.1], black, 0, true); for (const s of [1, -1]) D.quad([x0, y0, m + s * t / 2], [x1, y0, m + s * t / 2], [mx + 0.1, y0 - 0.24, m + s * 0.1], [mx - 0.1, y0 - 0.24, m + s * 0.1], black, 0, true); D.quad([mx - 0.1, y0 - 0.24, m - 0.1], [mx + 0.1, y0 - 0.24, m - 0.1], [mx + 0.1, y0 - 0.24, m + 0.1], [mx - 0.1, y0 - 0.24, m + 0.1], black);
+    p.board(t - 0.05, y1 - y0 - 0.05, (c, a, b) => { glow(c, 0, 0, a, b, '#f4f3ee'); for (let i = 1; i < 14; i++) box(c, 0, (b * i) / 14, a, 1, '#c9c7bf'); box(c, a / 2 - 0.5, 0, 1, b, '#c9c7bf'); }, x1 + 0.02, (y0 + y1) / 2, m, { px: 70 }); for (const s of [1, -1]) p.board(w - 0.04, y1 - y0 - 0.04, (c, a, b) => { box(c, 0, 0, a, b, '#17191d'); column(c, 'LINCOLN HALL', a / 2, b * 0.03, a * 0.5, b * 0.94, '#f7f5ee', { lit: true, font: SANS, weight: 800 }); }, mx, (y0 + y1) / 2, m + s * (t / 2 + 0.02), { a: -s * Q, key: 'lh-blade', px: 110 }); p.block([[x0, m - t / 2], [x1, m - t / 2], [x1, m + t / 2], [x0, m + t / 2]], y0, y1); }
+  // Street level: a black wooden front between stone piers, one door of plain oak.
+  D.box(0.2, 1.2, cen(1.62, 10.2), 0.1, 3.3, 8.58, black, 0, 'kb'); for (let i = 0; i < 15; i++) D.box(0.27, 0.52, z(4.55 + i * 0.4), 0.03, 0.62, 0.3, 0x22252a, 0, 'k'); for (const s of [1.95, 2.35]) for (const [y, h] of [[0.5, 0.7], [1.75, 1.5]]) D.box(0.27, y, z(s), 0.03, h, 0.3, 0x22252a, 0, 'k');
+  D.box(0.255, 1.25, z(3.3), 0.03, 2.7, 1.5, 0x0c0d0f, 0, 'k'); D.box(0.3, 1.04, z(3.68), 0.05, 2.1, 0.78, 0xa8642c, M.BOARDS, 'kb'); D.box(0.335, 1.42, z(3.68), 0.02, 0.9, 0.5, 0x4a4438, M.WINDOW, 'k'); D.box(0.335, 0.5, z(3.68), 0.02, 0.6, 0.5, 0x8f5222, 0, 'k'); D.box(0.35, 1.0, z(3.98), 0.04, 0.22, 0.04, 0xd9b45a, G);
+  ['', 'A', '', 'B', ''].forEach((t, i) => p.board(1.02, 1.5, (c, w, h) => { lamplight(c, 0, 0, w, h, '#2c3034'); box(c, 0, h * 0.62, w, h * 0.025, '#17191d'); if (t) { box(c, w * 0.12, h * 0.1, w * 0.76, h * 0.46, t === 'A' ? '#1d2a33' : '#8c2f3c'); (t === 'A' ? ['TONIGHT', '8 PM'] : ['ALL AGES', 'EARPLUGS', 'AT THE BAR']).forEach((q, j, l) => write(c, q, w / 2, h * (0.1 + (0.46 * (j + 0.5)) / l.length), w * 0.62, h * (t === 'A' ? 0.13 : 0.1), '#f0dfae')); } }, 0.27, 1.76, z(4.86 + i * 1.17), { px: 90, key: t ? `lh-w${t}` : 'lh-w' }));
+  opening(D, 0.16, 1.7, z(0.8), 0.56, 1.06, { frame: black, ny: 1 }); D.box(0.2, 2.2, z(11.05), 0.08, 1.3, 0.68, black, 0, 'k'); p.board(0.56, 1.14, (c, w, h) => { glow(c, 0, 0, w, h, '#2b3a5e'); write(c, 'THIS', w / 2, h * 0.2, w * 0.7, h * 0.12, '#ffd86a', { lit: true }); write(c, 'WEEK', w / 2, h * 0.36, w * 0.7, h * 0.12, '#ffd86a', { lit: true }); for (let i = 0; i < 5; i++) box(c, w * 0.16, h * (0.52 + i * 0.08), w * (i % 2 ? 0.6 : 0.68), h * 0.03, '#d5dbe6'); }, 0.25, 2.2, z(11.05), { px: 120 });
+  // The glass bay over the second door. Lamps and four posters show behind it.
+  const bm = cen(12.05, 14.15); D.box(0.2, 3.95, bm, 0.08, 3.4, 2.2, black, 0, 'k'); for (let i = 0; i < 2; i++) for (const [y, h] of [[2.44, 0.76], [3.26, 0.76], [4.08, 0.76], [4.9, 0.66]]) D.box(0.25, y + h / 2, bm + 0.52 - i * 1.04, 0.03, h, 0.98, 0x3b4a55, y > 4 && i ? M.WINDOW : M.GLASS, 'ktblr'); for (const s of [12.75, 13.5]) { D.box(0.28, 4.86, z(s), 0.03, 0.46, 0.2, 0xf6e6c0, M.LAMP, 'k'); D.box(0.28, 5.3, z(s), 0.02, 0.44, 0.02, black, 0, 'k'); } for (const s of [12.3, 12.72, 13.4, 13.82]) D.box(0.275, 3.52, z(s), 0.02, 0.4, 0.26, 0x4fb3a4, 0, 'k');
+  D.box(0.2, 1.05, bm, 0.1, 2.9, 2.2, black, 0, 'kb'); D.box(0.26, 1.02, z(12.62), 0.04, 2.1, 0.72, 0x1c2226, M.WINDOW, 'kb'); for (const y of [0.12, 1.0, 2.02]) D.box(0.285, y, z(12.62), 0.02, 0.1, 0.72, black, 0, 'k'); D.box(0.29, 1.0, z(12.4), 0.04, 0.5, 0.04, 0xc9ccce, G); p.box(0.3, 1.05, z(13.72), 0.2, 1.25, 0.52, 0x9aa0a4, G); p.board(0.42, 1.0, (c, w, h) => { box(c, 0, 0, w, h, '#9aa0a4'); box(c, 0, 0, w, h * 0.13, '#23508a'); write(c, 'CASH', w / 2, h * 0.065, w * 0.7, h * 0.09, '#ffffff', { lit: true }); glow(c, w * 0.16, h * 0.2, w * 0.68, h * 0.26, '#3f7fd0'); box(c, w * 0.2, h * 0.54, w * 0.6, h * 0.16, '#2b2f33'); box(c, w * 0.2, h * 0.8, w * 0.6, h * 0.05, '#17191d'); }, 0.415, 1.08, z(13.72), { px: 160 });
 }
 
-/** Kingston Mines: two houses painted orange, and orange awnings across both that shine at night. */
+/** Kingston Mines: three old houses behind one wall, beige above and orange below, two boards with loose letters and a red sign between them. Measured from a photo of 2026. */
 export function kingston(k: Kit) {
-  const p = k.wall(83.1, -956.7, 82.8, -971.2), D = p.draw, or = 0xc96a35, T = p.thin, L = 7.25, H = 8.3;
-  skin(p, -L, L, -0.4, H, or, B); D.box(0.2, 2.0, 0, 0.13, 4.4, 14.3, 0x5a3f2c, M.BOARDS, 'kb');
-  for (const [z, s] of [[3.62, 1], [-3.62, -1]]) {
-    D.box(0.25, H + 0.05, z, 0.62, 0.46, 7.1, 0x5a3f2c, 0); corbels(D, 0.14, H - 0.55, z - 3.4, z + 3.4, 0xb65c2c, B, { step: 0.55, h: 0.32, d: 0.14 });
-    for (const e of [-1.9, 0, 1.9]) sash(D, 0.14, 5.55, z + e, 1.1, 1.8, 0xf0e2c0, e === 0); D.box(0.2, 6, s * 0.1, 0.16, 5, 0.18, 0x5a3f2c, 0, 'k');
-  }
-  p.board(13.6, 2.6, front('wdwpwdw', { wall: '#5a3f2c', frame: '#2a1c13', base: '#3b2a1d', posters: ['#1d3f6e', '#a63c2e'] }), 0.28, 1.35, 0, { px: 70 });
-  // The awnings: cloth over a frame, with the light inside.
-  const css = '#e5812f', D2 = 1.35; for (const z of [3.55, -3.55]) {
-    T.quad([0.15, 4.55, z + 3.4], [D2, 3.55, z + 3.4], [D2, 3.55, z - 3.4], [0.15, 4.55, z - 3.4], 0xe5812f, M.FABRIC); for (const s of [1, -1]) T.quad([0.15, 4.55, z + s * 3.4], [0.15, 2.8, z + s * 3.4], [D2, 2.8, z + s * 3.4], [D2, 3.55, z + s * 3.4], 0xe5812f, M.FABRIC);
-    p.board(6.8, 0.76, (c, w, h) => { glow(c, 0, 0, w, h, css); write(c, z > 0 ? 'KINGSTON' : 'MINES', w / 2, h * 0.52, w * 0.8, h * 0.76, '#1b1a2c'); }, D2 + 0.03, 3.17, z, { px: 100 });
-    p.board(6.6, 1.35, (c, w, h) => { glow(c, 0, 0, w, h, css); write(c, z > 0 ? 'TWO BANDS' : 'TWO STAGES', w / 2, h * 0.5, w * 0.6, h * 0.42, '#1b1a2c', { weight: 700 }); }, 0.79, 4.08, z, { lean: Math.atan2(1.2, 1), px: 60 });
-    D.box(0.7, 2.83, z, 0.9, 0.05, 6.2, 0xffd9a0, M.LAMP);
-  }
-  blade(p, 'BLUES', { z: -6.9, y: 4.9, h: 3.4, d: 0.95, body: 0x1b2347, css: '#1b2347', color: '#8fd0ff', edge: 0xe5812f, gap: 0.3 });
-  p.board(1.5, 0.6, label('OPEN UNTIL 4', '#ffe9b8', '#1b2347', { lit: true }), 0.29, 2.95, 0, { px: 110 });
-  // The stool of whoever checks the tickets.
-  D.cyl(0.95, -0.35, 0.68, 0.76, 0.18, 0.18, 10, 0x8c2f2a); D.cyl(0.95, -0.35, 0, 0.68, 0.04, 0.04, 6, 0x3a3a3a); D.cyl(0.95, -0.35, 0, 0.05, 0.2, 0.2, 10, 0x3a3a3a); p.post(0.95, -0.35, 0.2, 0, 0.8);
+  const p = k.wall(83.06, -956.66, 82.73, -977.23), D = p.draw, L = 10.29, H = 8.72, tan = 0xcdbda6, or = 0xdd5c2c, deep = 0x8a3a22, cap = 0x4a5159;
+  // Every house has its own brick under the paint, the last one is of concrete blocks.
+  for (const [a, b, c, m] of [[3.72, L, tan, B], [-3.62, 3.72, 0xc6b59e, B], [-L, -3.62, 0xd1c2ad, CUT]]) { skin(p, a, b, 3.45, H, c, m); skin(p, a, b, -0.4, 3.5, or, B, 0.17); }
+  for (const z of [3.72, -3.62]) D.box(0.15, 6.1, z, 0.03, 5.2, 0.05, 0xa89a88, 0, 'k');
+  D.box(0.18, H + 0.06, 0, 0.52, 0.3, L * 2 + 0.16, cap, 0, ''); for (const s of [1, -1]) D.box(0.14, H + 0.26, s * (L - 0.22), 0.44, 0.24, 0.46, cap); D.box(-3, H + 0.55, 7.2, 1.6, 0.9, 1.5, 0x8b8f91, 0, 'b');
+  for (const z of [7.77, 5.57, -5.74, -7.86]) { opening(D, 0.14, 6.0, z, 0.82, 1.45, { frame: 0xe9e4d8, ny: 2, on: z < -7, sill: 0xa89a88 }); }
+  // The sign: a red blade on iron rods.
+  const sz = 0.72, x0 = 0.35, d = 1.15, y0 = 3.75, y1 = 6.4; D.box(x0 + d / 2, (y0 + y1) / 2, sz, d, y1 - y0, 0.26, 0xb02a22); for (const y of [y0 + 0.25, y1 - 0.25]) D.box(x0 / 2, y, sz, x0, 0.09, 0.09, IRON); D.beam([0.14, 8.1, sz], [x0 + d * 0.8, y1, sz], 0.05, IRON); for (const e of [2.4, -2.4]) D.beam([0.14, y1 + 0.5, sz + e], [x0 + d * 0.8, y1 - 0.1, sz], 0.022, IRON);
+  for (const s of [1, -1]) p.board(d - 0.06, y1 - y0 - 0.06, (c, w, h) => { box(c, 0, 0, w, h, '#b02a22'); column(c, 'KINGSTON', w * 0.29, h * 0.03, w * 0.42, h * 0.94, '#fff3d6', { lit: true }); column(c, 'MINES', w * 0.74, h * 0.17, w * 0.4, h * 0.66, '#ffd86a', { lit: true }); }, x0 + d / 2, (y0 + y1) / 2, sz + s * 0.15, { a: -s * Q, key: 'km', px: 150 }); p.block([[x0, sz - 0.15], [x0 + d, sz - 0.15], [x0 + d, sz + 0.15], [x0, sz + 0.15]], y0, y1);
+  // Boards with loose letters.
+  const bill = (z: number, y: number, w: number, h: number, rows: [string, number][]) => { D.box(0.21, y + h / 2, z, 0.1, h + 0.1, w + 0.1, 0x3a3d40, 0, 'k'); p.board(w, h, (c, W, V) => { glow(c, 0, 0, W, V, '#f2efe4'); rows.forEach(([t, u], i) => { const q = V / rows.length; box(c, 0, q * i - 1.5, W, 3, '#8d8a80'); write(c, t, W * u, q * (i + 0.52), W * 0.82, q * 0.46, '#1a1c22', { weight: 700 }); }); }, 0.275, y + h / 2, z, { px: 100 }); };
+  bill(3.2, 1.0, 2.4, 1.3, [['TWO BANDS', 0.45], ['TWO STAGES', 0.55]]); bill(-5.83, 0.35, 2.36, 1.95, [['ONE STOPS', 0.45], ['THE OTHER STARTS', 0.5], ['UNTIL 4 AM', 0.55]]);
+  // The door in the middle, painted black, with two musicians on it.
+  D.box(0.2, 1.06, 0.55, 0.08, 2.3, 2.4, 0x5a3a26, 0, 'kb'); p.board(2.15, 2.05, (c, w, h) => { box(c, 0, 0, w, h, '#15161a'); box(c, w / 2 - 2, 0, 4, h, '#5a5d60'); for (const s of [1, -1]) { c.save(); c.translate(w * (0.5 + s * 0.25), h * 0.56); c.scale(s, 1); c.strokeStyle = c.fillStyle = '#e9e4d8'; c.lineCap = 'round'; c.beginPath(); c.arc(0, -h * 0.15, h * 0.055, 0, 7); c.fill(); c.fillRect(-h * 0.085, -h * 0.215, h * 0.17, h * 0.022); c.fillRect(-h * 0.05, -h * 0.26, h * 0.1, h * 0.05); c.lineWidth = h * 0.03; c.beginPath(); c.moveTo(-h * 0.1, h * 0.12); c.quadraticCurveTo(-h * 0.1, -h * 0.05, 0, -h * 0.07); c.quadraticCurveTo(h * 0.1, -h * 0.05, h * 0.1, h * 0.12); c.stroke(); c.lineWidth = h * 0.024; c.beginPath(); c.moveTo(-h * 0.02, h * 0.1); c.lineTo(h * 0.19, -h * 0.06); c.stroke(); c.beginPath(); c.ellipse(-h * 0.04, h * 0.11, h * 0.06, h * 0.045, -0.6, 0, 7); c.fill(); c.restore(); box(c, w * (0.5 + s * 0.03) - w * 0.008, h * 0.5, w * 0.016, h * 0.16, '#c9ccce'); } write(c, 'EXIT', w * 0.25, h * 0.12, w * 0.3, h * 0.11, '#e9e4d8'); write(c, 'ENTER', w * 0.75, h * 0.12, w * 0.32, h * 0.11, '#e9e4d8'); }, 0.265, 1.12, 0.55, { px: 130 });
+  // Bar window, shutter, a case with the week's program, four brown side doors, small floodlights over it all.
+  D.box(0.2, 1.78, 5.89, 0.08, 1.86, 2.48, 0x2a2624, 0, 'k'); p.board(2.36, 1.74, (c, w, h) => { lamplight(c, 0, 0, w, h, '#2c3034'); box(c, w * 0.34, 0, w * 0.02, h, '#2a2624'); box(c, w * 0.67, 0, w * 0.02, h, '#2a2624'); write(c, 'BLUES', w * 0.17, h * 0.3, w * 0.26, h * 0.16, '#ff5a3c', { lit: true }); write(c, 'BAR', w * 0.17, h * 0.55, w * 0.2, h * 0.16, '#6fc3ff', { lit: true }); box(c, w * 0.42, h * 0.2, w * 0.18, h * 0.34, '#a63c2e'); box(c, w * 0.74, h * 0.16, w * 0.2, h * 0.4, '#d8b25a'); write(c, 'OPEN', w * 0.51, h * 0.76, w * 0.22, h * 0.13, '#ffe08a', { lit: true }); }, 0.255, 1.78, 5.89, { px: 110 });
+  D.box(0.22, 1.62, -1.45, 0.12, 0.98, 0.96, 0xd6d3ca, M.LOUVER, 'k'); D.box(0.22, 1.31, -2.7, 0.12, 0.96, 0.96, 0x1d1f22, 0, 'k'); p.board(0.84, 0.84, (c, w, h) => { glow(c, 0, 0, w, h, '#e6e0cf'); for (let i = 0; i < 7; i++) { box(c, w * 0.08, h * (0.1 + i * 0.12), w * 0.26, h * 0.05, '#8a3a22'); box(c, w * 0.4, h * (0.1 + i * 0.12), w * (i % 2 ? 0.5 : 0.42), h * 0.05, '#4a4640'); } }, 0.29, 1.31, -2.7, { px: 90 });
+  for (const [z, w] of [[9.46, 0.93], [7.9, 0.98], [-7.9, 0.98], [-9.35, 0.88]]) { D.box(0.185, 1.03, z, 0.05, 2.2, w, deep, 0, 'kb'); D.box(0.22, 1.0, z, 0.03, 2.05, w - 0.16, 0x6e2c1a, 0, 'kb'); D.box(0.25, 1.05, z - w * 0.3, 0.04, 0.16, 0.04, 0xb9bcbd, G); }
+  for (const z of [9.2, 6.6, 4.1, -1.4, -5.6, -8.6]) { D.box(0.32, 3.42, z, 0.24, 0.05, 0.05, IRON); D.box(0.46, 3.38, z, 0.13, 0.12, 0.2, 0xffe2b0, M.LAMP); }
+  // Banners that have hung here a while.
+  const cloth = (z: number, w: number, h: number, bg: string, fg: string, lines: string[]) => p.board(w, h, (c, W, V) => { box(c, 0, 0, W, V, bg); lines.forEach((t, i) => write(c, t, W / 2, (V * (i + 0.55)) / lines.length, W * 0.86, (V / lines.length) * 0.62, fg)); }, 0.2, 3.02 + (h - 0.8) / 2 - 0.05, z, { px: 90 });
+  cloth(3.28, 1.45, 0.74, '#33283c', '#f0d9a8', ['SINCE 1968', 'AND NOT TIRED']); cloth(1.12, 1.36, 0.86, '#2f5f8f', '#f3efe2', ['HARP', 'PLAYERS', 'WELCOME']); cloth(-0.27, 1.38, 0.86, '#dfe6ea', '#8c2f2a', ['HAPPY', 'ANNIVERSARY']); cloth(-1.9, 1.8, 0.86, '#f1efe8', '#23405e', ['SUNDAY JAM', 'BRING YOUR OWN SORROWS']);
+  // Trash can at the curb, stool of whoever checks the tickets.
+  D.cyl(2.3, -2.65, 0, 0.92, 0.27, 0.3, 12, 0x3a4a40); D.cyl(2.3, -2.65, 0.92, 1.0, 0.33, 0.28, 12, 0x2c3a32); p.post(2.3, -2.65, 0.3, 0, 1);
+  D.cyl(0.95, -0.75, 0.68, 0.76, 0.18, 0.18, 10, 0x8c2f2a); D.cyl(0.95, -0.75, 0, 0.68, 0.04, 0.04, 6, 0x3a3a3a); D.cyl(0.95, -0.75, 0, 0.05, 0.2, 0.2, 10, 0x3a3a3a); p.post(0.95, -0.75, 0.2, 0, 0.8);
 }
 
 const STEP: XZ[] = [[90.7, 804.7], [91.8, 843], [96.8, 842.9], [96.9, 846.3], [101.8, 846.2], [101.6, 837.7], [128.1, 837], [127.4, 803.6]];
@@ -153,19 +119,25 @@ export function oldTownSchool(k: Kit) {
   const bz = -7, bx = 1.05; D.beam([0.1, 8.6, bz], [1.5, 8.6, bz], 0.07, 0x24282a); D.tube([[bx, 6.1, bz - 0.1], [bx, 6.1, bz + 0.1]], [0.52, 0.52], 20, 0x6a4326, G); D.tube([[bx, 6.1, bz - 0.13], [bx, 6.1, bz + 0.13]], [0.44, 0.44], 20, 0xefe9da); D.box(bx, 7.4, bz, 0.13, 1.7, 0.16, 0x3b271a); D.box(bx, 8.3, bz, 0.22, 0.36, 0.12, 0x6a4326); D.box(bx, 5.95, bz, 0.3, 0.05, 0.3, 0x3b271a); for (let i = 0; i < 3; i++) for (const s of [1, -1]) D.box(bx - 0.035 + i * 0.035, 7.1, bz + s * 0.15, 0.008, 2.3, 0.008, 0xf4efe2, G); D.beam([bx, 8.45, bz], [bx, 8.6, bz], 0.04, 0x24282a);
 }
 
-/** Pequod's: a plain brick house with a bar downstairs, a blue awning, and more people waiting than the front lets on. */
+/** Pequod's: a narrow brick house with three hooded windows, a pleated blue awning wider than the house, and tables out in front. After the restaurant's own drawing of it. */
 export function pequods(k: Kit) {
-  const p = k.wall(-1206.2, -204.9, -1200.9, -200), D = p.draw, brick = 0x8a5140, L = 3.6, H = 8.6, st = 0xd2c6ae, T = p.thin, blue = 0x24468a;
-  skin(p, -L, L, -0.4, H, brick); D.box(0.25, H + 0.05, 0, 0.6, 0.42, 7.4, st, CUT); corbels(D, 0.14, H - 0.5, -L, L, 0x7b4637, B, { step: 0.5, h: 0.3, d: 0.14 }); D.box(0.2, 4.3, 0, 0.3, 0.26, 7.24, st, CUT, 'k');
-  for (const z of [2.2, 0, -2.2]) sash(D, 0.14, 5.3, z, 1.15, 1.95, st, z === 0);
-  p.board(6.9, 3.2, front('wdw', { wall: '#6d4034', frame: '#17181b', base: '#3a2c27' }), 0.15, 1.6, 0, { px: 90 });
-  T.quad([0.15, 4.05, 3.4], [1.45, 3.15, 3.4], [1.45, 3.15, -3.4], [0.15, 4.05, -3.4], blue, M.FABRIC); for (const s of [1, -1]) T.quad([0.15, 4.05, s * 3.4], [0.15, 2.62, s * 3.4], [1.45, 2.62, s * 3.4], [1.45, 3.15, s * 3.4], blue, M.FABRIC);
-  p.board(6.8, 0.54, label('PEQUOD’S PIZZA', '#ffffff', '#24468a', { lit: true }), 1.48, 2.885, 0, { px: 120 });
-  // A small whale over the door, white, with nobody after it.
-  p.board(2.3, 1.15, (c, W, h) => { c.clearRect(0, 0, W, h); c.fillStyle = '#f4f1e8'; c.beginPath(); c.moveTo(W * 0.04, h * 0.6); c.bezierCurveTo(W * 0.04, h * 0.14, W * 0.5, h * 0.14, W * 0.74, h * 0.5); c.quadraticCurveTo(W * 0.84, h * 0.42, W * 0.82, h * 0.16); c.quadraticCurveTo(W * 0.9, h * 0.16, W * 0.91, h * 0.3); c.quadraticCurveTo(W * 0.95, h * 0.2, W * 0.99, h * 0.24); c.quadraticCurveTo(W * 0.96, h * 0.66, W * 0.76, h * 0.8); c.quadraticCurveTo(W * 0.4, h * 0.98, W * 0.12, h * 0.84); c.quadraticCurveTo(W * 0.04, h * 0.76, W * 0.04, h * 0.6); c.fill(); c.fillStyle = '#24468a'; c.beginPath(); c.arc(W * 0.19, h * 0.54, h * 0.035, 0, 7); c.fill(); c.strokeStyle = '#24468a'; c.lineWidth = h * 0.025; c.beginPath(); c.moveTo(W * 0.05, h * 0.68); c.quadraticCurveTo(W * 0.15, h * 0.72, W * 0.25, h * 0.66); c.stroke(); }, 0.2, 4.78, 0, { cut: true, px: 110 }); D.box(0.16, 4.78, 0, 0.05, 1.0, 2.5, brick, B, 'k');
-  blade(p, 'PIZZA', { z: 3.1, y: 5.1, h: 2.9, d: 0.8, body: blue, css: '#24468a', color: '#fff6e2', edge: 0xd2c6ae });
-  // The bench where one waits for a table.
-  p.box(0.6, 0.44, -2.5, 0.42, 0.08, 1.5, 0x6b4a30, M.BOARDS); for (const s of [1, -1]) D.box(0.6, 0.2, -2.5 + s * 0.6, 0.36, 0.42, 0.08, 0x24282a); p.board(0.62, 0.42, (c, W, h) => { box(c, 0, 0, W, h, '#1f2b26'); ['WAIT FOR A TABLE', 'about one pizza long'].forEach((t, i) => write(c, t, W / 2, h * (0.36 + i * 0.3), W * 0.86, h * 0.17, '#f2efe4', { weight: 700 })); }, 0.17, 1.55, -1.2, { px: 220 });
+  const p = k.wall(-1206.2, -204.9, -1200.9, -200), D = p.draw, brick = 0x9a5a45, L = 3.6, H = 8.6, st = 0xd9ceb8, T = p.thin, blue = 0x2f97dc, dark = 0x2a211d;
+  skin(p, -L, L, -0.4, H, brick); D.box(0.2, H + 0.05, 0, 0.5, 0.2, 7.4, st, CUT); for (const y of [H - 0.45, H - 0.75]) D.box(0.2, y, 0, 0.12, 0.09, 7.2, 0x86493a, 0, 'k');
+  for (const z of [2.1, 0, -2.1]) { opening(D, 0.14, 5.1, z, 1.12, 2.0, { frame: 0xe9e2d2, on: z === 0, sill: st }); D.box(0.22, 7.24, z, 0.2, 0.26, 1.5, st, CUT, 'k'); for (const s of [1, -1]) D.box(0.2, 7.02, z + s * 0.7, 0.16, 0.36, 0.18, st, CUT, 'k'); D.quad([0.33, 7.1, z + 0.12], [0.33, 7.1, z - 0.12], [0.33, 7.58, z - 0.2], [0.33, 7.58, z + 0.2], st, CUT); D.box(0.24, 7.34, z, 0.17, 0.46, 0.3, st, CUT, 'k'); }
+  // The awning: eleven pleats, each ending in a scallop.
+  const n = 11, W = 8.3, w = W / n, y1 = 4.45, y0 = 3.45, d = 1.45;
+  for (let i = 0; i < n; i++) { const a = -W / 2 + w * i, b = a + w, m = (a + b) / 2, c = i % 2 ? blue : 0x2a89ca; T.quad([0.15, y1, b], [d, y0, b], [d, y0, a], [0.15, y1, a], c, M.FABRIC); let u = a, v = 0; for (let j = 1; j <= 6; j++) { const t = (Math.PI * j) / 6, q = m - (Math.cos(t) * w) / 2, r = Math.sin(t) * 0.14; T.quad([d + 0.01, y0 - 0.16 - r, q], [d + 0.01, y0 - 0.16 - v, u], [d + 0.01, y0, u], [d + 0.01, y0, q], c, M.FABRIC); u = q; v = r; } }
+  for (const s of [1, -1]) T.quad([0.15, y1, (s * W) / 2], [0.15, y0, (s * W) / 2], [d, y0, (s * W) / 2], [d, y0, (s * W) / 2], blue, M.FABRIC);
+  // The name on the cloth, and beside it a white whale with nobody after it.
+  p.board(6.4, 0.9, (c, X, h) => { c.clearRect(0, 0, X, h); write(c, 'DEEP DISH', X * 0.62, h * 0.5, X * 0.5, h * 0.6, '#ffffff'); c.save(); c.scale(X * 0.2, X * 0.1); c.translate(0.1, 0.18); c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(0.04, 0.6); c.bezierCurveTo(0.04, 0.14, 0.5, 0.14, 0.74, 0.5); c.quadraticCurveTo(0.84, 0.42, 0.82, 0.16); c.quadraticCurveTo(0.9, 0.16, 0.91, 0.3); c.quadraticCurveTo(0.95, 0.2, 0.99, 0.24); c.quadraticCurveTo(0.96, 0.66, 0.76, 0.8); c.quadraticCurveTo(0.4, 0.98, 0.12, 0.84); c.quadraticCurveTo(0.04, 0.76, 0.04, 0.6); c.fill(); c.fillStyle = '#2a89ca'; c.beginPath(); c.ellipse(0.19, 0.54, 0.018, 0.036, 0, 0, 7); c.fill(); c.strokeStyle = '#2a89ca'; c.lineWidth = 0.02; c.beginPath(); c.moveTo(0.05, 0.68); c.quadraticCurveTo(0.15, 0.72, 0.25, 0.66); c.stroke(); c.restore(); }, (0.15 + d) / 2 + 0.03, (y0 + y1) / 2 + 0.04, 0, { lean: Math.atan2(d - 0.15, y1 - y0), px: 110, cut: true });
+  // A door in the middle and a window on each side, set into the brick.
+  D.box(0.18, 1.15, 0, 0.1, 2.7, 1.36, st, 0, 'kb'); D.box(0.24, 1.08, 0, 0.05, 2.3, 1.08, dark, 0, 'kb'); D.box(0.27, 1.45, 0, 0.03, 1.2, 0.72, 0x4a4038, M.WINDOW, 'k'); D.box(0.29, 1.0, -0.42, 0.05, 0.3, 0.05, 0xc9a24a, G);
+  for (const s of [1, -1]) { D.box(0.18, 1.72, s * 2.15, 0.08, 1.66, 2.1, dark, 0, 'k'); D.box(0.22, 0.84, s * 2.15, 0.2, 0.14, 2.3, st, 0, 'k'); p.board(1.96, 1.52, (c, X, h) => { lamplight(c, 0, 0, X, h, '#3a3632'); box(c, X * 0.49, 0, X * 0.02, h, '#2a211d'); if (s > 0) { write(c, 'DEEP', X * 0.25, h * 0.28, X * 0.34, h * 0.16, '#ff6a4a', { lit: true }); write(c, 'DISH', X * 0.25, h * 0.5, X * 0.34, h * 0.16, '#ff6a4a', { lit: true }); } else { write(c, 'SINCE', X * 0.75, h * 0.28, X * 0.34, h * 0.13, '#8fd0ff', { lit: true }); write(c, '1970', X * 0.75, h * 0.48, X * 0.34, h * 0.18, '#8fd0ff', { lit: true }); } c.fillStyle = '#c98a35'; for (const e of [0.2, 0.8]) { c.beginPath(); c.ellipse(X * e, h * 0.86, X * 0.13, h * 0.06, 0, 0, 7); c.fill(); } }, 0.235, 1.72, s * 2.15, { px: 100 }); }
+  D.box(0.2, 0.2, 0, 0.14, 1.2, 7.24, 0x7c4636, B, 'kb'); for (const z of [3.2, -3.2]) lantern(D, 0.14, 2.75, z, 0.8);
+  // The name between awning and windows, and two benches under them: the sidewalk is too narrow for the tables of the drawing.
+  D.box(0.24, 4.74, 0, 0.2, 0.5, 5.2, 0x1d3a5c, 0, 'k'); p.board(5.1, 0.42, label('PEQUOD’S PIZZA', '#ffffff', '#1d3a5c', { lit: true, pad: 0.08 }), 0.35, 4.74, 0, { px: 110 });
+  for (const s of [1, -1]) { const z = s * 2.2; p.box(0.58, 0.45, z, 0.42, 0.07, 1.7, 0x8a6242, M.BOARDS); D.box(0.36, 0.72, z, 0.06, 0.3, 1.7, 0x8a6242, M.BOARDS); for (const e of [0.7, -0.7]) { D.box(0.58, 0.21, z + e, 0.36, 0.42, 0.07, IRON); D.box(0.37, 0.6, z + e, 0.05, 0.5, 0.06, IRON); } }
+  p.board(0.62, 0.42, (c, X, h) => { box(c, 0, 0, X, h, '#1f2b26'); ['WAIT FOR A TABLE', 'about one pizza long'].forEach((t, i) => write(c, t, X / 2, h * (0.36 + i * 0.3), X * 0.86, h * 0.17, '#f2efe4', { weight: 700 })); }, 0.17, 1.55, -0.92, { px: 220 });
   // The bar's other door, on the street behind.
   const q = k.wall(-1175.7, -226.5, -1180.7, -231.4); skin(q, -3.5, 3.5, -0.4, H, brick); q.draw.box(0.2, H, 0, 0.5, 0.3, 7.2, st, CUT); for (const z of [1.7, -1.7]) sash(q.draw, 0.14, 5.3, z, 1.15, 1.95, st); q.board(6, 3, front('wd', { wall: '#6d4034', frame: '#17181b', base: '#3a2c27' }), 0.15, 1.5, 0, { px: 70 });
   fascia(q, 'PEQUOD’S', 0, 3.7, 4.6, 0.8, '#ffffff', '#24468a', { lit: true, out: 0.3 });

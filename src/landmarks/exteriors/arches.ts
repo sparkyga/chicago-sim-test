@@ -1,5 +1,6 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
+import type { Place } from './kit';
 import type { XZ } from './roofs';
 
 export const Q = Math.PI / 2;
@@ -68,3 +69,5 @@ export function opening(D: Shape, x: number, y: number, z: number, w: number, h:
   for (let i = 1; i < nx; i++) D.box(x + 0.065, y + h / 2, z - w / 2 + (w * i) / nx, 0.03, h, 0.06, frame, 0, 'ktb'); for (let i = 1; i < ny; i++) D.box(x + 0.065, y + (h * i) / ny, z, 0.03, 0.06, w, frame, 0, 'klr');
   if (sill !== undefined) D.box(x + 0.08, y - 0.1, z, 0.2, 0.16, w + 0.3, sill, 0, 'k');
 }
+/** Paving along the foot of a wall that faces +x, `d` metres deep. Between many a sidewalk and its houses the map has a strip of grass. */
+export function apron(p: Place, z0: number, z1: number, d: number, c = 0xcdc5b4) { const n = Math.max(1, Math.round((z1 - z0) / 2)), P = (x: number, i: number) => { const z = z0 + ((z1 - z0) * i) / n; return [x, p.under(Math.max(0.3, x), z) + 0.025, z]; }; for (let i = 0; i < n; i++) p.draw.quad(P(-0.05, i + 1), P(d, i + 1), P(d, i), P(-0.05, i), c, M.CONCRETE); }
