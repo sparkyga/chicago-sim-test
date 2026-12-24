@@ -11,7 +11,7 @@ export async function meet(title, all) {
   const HOME = [-1880, -640], calm = { ...conditions }, body = document.body.classList, log = (...a) => { if (process.env.SIM_LOG) console.log('     ', ...a); };
   const some = (l) => (l.length ? `: ${l.slice(0, 8).join('; ')}${l.length > 8 ? ` and ${l.length - 8} more` : ''}` : '');
   /** A quiet street, with everything loaded that is there. */
-  const home = async () => { await s.go(...HOME); for (let i = 0; i < 400 && !W.isReady(...HOME, 150); i++) { s.frame(); await pause(); } s.run(0.5); };
+  const home = async () => { input.clear(); /* as the map does */ await s.go(...HOME); for (let i = 0; i < 400 && !W.isReady(...HOME, 150); i++) { s.frame(); await pause(); } s.run(0.5); };
   const back = () => { for (const k of Object.keys(conditions)) delete conditions[k]; Object.assign(conditions, calm); };
 
   /** The ways to break off. Each one plays, then says what is wrong with it, if anything. */
