@@ -67,7 +67,7 @@ export class Hawk {
     this.eye = new Eye(PI); this.words = new Words(g, 3); this.radio = new Radio(g);
     this.group.add(this.white, this.trail.mesh, this.signs.mesh, this.hoop.mesh, this.glare); (this.hoop.mesh.material as THREE.Material).depthTest = false; this.group.visible = false; this.group.name = 'hawk';
     this.mover.onstep = (foot, force, x, z) => { const T = g.garage.tread, m = this.R?.me; if (this.on && m) { T.on = true; T.step(foot, force, x, z, m.y + 0.6, m.yaw); } }; // sound, dust and prints by the ground
-    this.white.frustumCulled = false; this.white.receiveShadow = false;
+    this.white.frustumCulled = this.white.receiveShadow = this.white.castShadow = false; // its shadow is a sign
     g.stage.scene.add(this.group);
     this.act = { title: 'Ballhawk', game: 'hawk', keys: [], why: 'Finish the round first, or leave it with E', update: (dt) => this.update(dt), view: (dt, cam) => this.view(dt, cam), pose: (dt) => this.pose(dt), cancel: () => this.clean() };
     const note = () => { this.pressed.t = performance.now(); };
@@ -203,7 +203,7 @@ export class Hawk {
       case 'pole': for (const f of [410, 1130, 1870]) audio.tone(f, 0.12 * near, 0.7, 'triangle', 0, 0.001); break;
       case 'leaves': audio.hiss(3200, 0.5, 0.34 * near, 0.55, 0, 0.03); audio.hiss(1700, 0.5, 0.2 * near, 0.4, 0.05, 0.05); g.fx.burst(b!.x, b!.y, b!.z, 9, 1.6, { size: 0.13, life: 1.5, color: [0x6f9a4a, 0x8ab05a, 0x587f3c], alpha: 0.9, fall: 2.2, up: 0.4 }); break;
       case 'under': this.words.at(1, 'Under a car', b!.x, b!.y + 1.9, b!.z, 1.6, 24); break;
-      case 'early': this.words.at(0, 'Too early', me.x, me.y + 2.15, me.z, 0.9, 24); audio.hiss(420, 0.9, 0.22, 0.05); break;
+      case 'early': this.words.at(0, 'Too early', me.x, me.y + 2.15, me.z, 0.9, 24); audio.hiss(420, 0.9, 0.5, 0.05); break;
       case 'miss': this.words.at(0, R.tried_ > 2.3 ? 'Out of reach' : 'Missed it', me.x, me.y + 2.1, me.z, 0.9, 24); break;
       case 'vault': audio.hiss(240, 0.8, 0.3, 0.09, 0.1); audio.tone(130, 0.12, 0.12, 'triangle', 0.1, 0.002, 100); audio.hiss(900, 0.6, 0.12, 0.2, 0.05, 0.08); break;
       case 'dive': audio.hiss(700, 0.5, 0.2, 0.25, 0, 0.05); audio.hiss(170, 0.8, 0.45, 0.18, 0.36, 0.01); break;

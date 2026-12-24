@@ -49,7 +49,7 @@ export class Strikeout {
 
   constructor(private g: Game) {
     this.words = new Words(g, 3); this.group.name = 'strikeout'; this.group.visible = false; this.stick.scale.setScalar(0.92);
-    this.group.add(this.white, this.stick, this.trail.mesh, this.low.mesh, this.signs.mesh); (this.signs.mesh.material as THREE.Material).depthTest = false; this.white.frustumCulled = this.stick.frustumCulled = false;
+    this.group.add(this.white, this.stick, this.trail.mesh, this.low.mesh, this.signs.mesh); (this.signs.mesh.material as THREE.Material).depthTest = false; this.white.frustumCulled = this.stick.frustumCulled = this.white.castShadow = this.stick.castShadow = false;
     this.mover.onstep = (foot, force, x, z) => { const T = g.garage.tread; if (this.on) { T.on = true; T.step(foot, force, x, z, g.player.y + 0.6, this.at.yaw); } };
     g.stage.scene.add(this.group);
     this.act = { title: 'Strikeout', game: 'strikeout', keys: [], why: 'Finish the game first, or leave it with E', update: (dt) => this.update(dt), view: (dt, cam) => this.view(dt, cam), pose: (dt) => this.pose(dt), cancel: () => this.clean() };
@@ -152,7 +152,7 @@ export class Strikeout {
         const c = d.call!, big = c === 'k' || c === 'klooking', good = big || c === 'out'; this.words.on(0, WORDS[c], 0.5, g.hud.touch && innerWidth < innerHeight ? 0.24 : 0.2, big ? 1.6 : 1.1, big ? 46 : 34);
         L.drawn.chalk(d.ks, d.runs);
         if (c === 'homer') this.words.on(2, this.yard.over, 0.5, g.hud.touch && innerWidth < innerHeight ? 0.29 : 0.27, 1.5, 22);
-        if (big) { for (const q of [0, 0.16, 0.3]) audio.hiss(2300 + 500 * q, 1.4, 0.12, 0.1, 0.25 + q, 0.02); audio.play('clap', 0.4); } else if (!good && c !== 'ball' && c !== 'foul') { audio.play('clap', 0.3); audio.play('cheer', c === 'homer' ? 0.5 : 0.22); }
+        if (big) { for (const q of [0, 0.16, 0.3]) audio.hiss(2300 + 500 * q, 1.4, 0.12, 0.1, 0.25 + q, 0.02); audio.play('clap', 0.4); } else if (c === 'out') audio.play('clap', 0.22); else if (!good && c !== 'ball' && c !== 'foul') { audio.play('clap', 0.3); audio.play('cheer', c === 'homer' ? 0.5 : 0.22); }
         break;
       }
       case 'next': {

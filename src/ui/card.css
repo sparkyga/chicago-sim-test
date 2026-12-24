@@ -44,5 +44,5 @@
 }
 /* A picture of the round: the street or the yard from above. */
 .resultpic { line-height: 0; border-radius: 4px; overflow: hidden; }
-.resultpic canvas { width: 100%; height: auto; }
+.resultpic canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: 27vh; margin: 0 auto; }
 @media (max-height: 640px) { .resultpic { display: none; } } /* it would push the card into the keys */
