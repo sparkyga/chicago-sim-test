@@ -10,7 +10,7 @@
 //   pose:{ hip: ... }       a Pose, or a function of the time that gives one: "pose:(t) => ({ ...stand(), lean: 0.1 * t })"
 //   body:code               code that turns the bones of a Body (src/anim/rig.ts); runs every frame with b, t, dt, B, rig, X
 //   js:code                 code that runs every frame with A (an Avatar), t, dt, X
-//   game:setup;;each        the whole game without drawing: `setup` runs once and gets s from tests/sim/boot.mjs, `each` before every frame gets s, t, dt
+//   game:setup;;each        the whole game without drawing: `setup` runs once and gets s from tests/sim/boot.mjs, `each` before every frame gets t, dt, s
 // Options:
 //   --sheet gestures|modes|gaits|clips|seats|scenes      all of them, one row each
 //   --sides side,quarter    any of side, quarter, front, left, back, behind, rear, top     --n 8 moments   --size 130x210   --zoom 1

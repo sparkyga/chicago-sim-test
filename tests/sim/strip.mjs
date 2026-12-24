@@ -60,13 +60,16 @@ const kinds = {
     return { name: `mode:${s}`, length: once ? 1 : m === 'walk' ? 1.2 : 2, go: 0, step(dt) { t += dt; if (once) d.speed = Math.min(1, t); if (m === 'walk') { d.phase = (d.phase + dt * V * pace(V)) % 1; this.go += V * dt; } }, shot: () => oldPerson(d, t, folk) };
   },
   async game(s, name = 'game') {
-    const { boot } = await import('./boot.mjs'), [setup, each] = s.split(';;'), run = new Function('s', `return (async () => { ${setup} })()`), f = each ? code('s, t, dt', each) : null;
+    const { boot } = await import('./boot.mjs'), start = typeof s === 'function' ? s : null, [setup, each] = start ? [] : s.split(';;'), run = start ?? new Function('s', `return (async () => { ${setup} })()`);
     sim ??= await boot({ save: { xp: 1e5, door: true } });
     globalThis.s = sim;
-    const extra = (await run(sim)) ?? {}, A = sim.game.avatar;
+    const extra = (await run(sim)) ?? {}, f = each ? code('t, dt, s', each) : extra.each, A = sim.game.avatar, was = new THREE.Vector3().copy(A.root.position), ahead = new THREE.Vector3();
     let t = 0;
-    const was = new THREE.Vector3().copy(A.root.position), ahead = new THREE.Vector3();
-    return { name, length: extra.length ?? 2, go: 0, step(dt) { f?.(sim, t, dt); sim.frame(dt); t += dt; const d = was.sub(A.root.position).negate(); if (d.length() < 2) this.go += d.dot(ahead.set(1, 0, 0).applyQuaternion(A.root.quaternion)); was.copy(A.root.position); }, shot() { const M = new THREE.Matrix4(); A.root.updateMatrixWorld(true); M.copy(A.root.matrixWorld).invert(); const T = triangles(A.root, M); for (const o of extra.with?.() ?? []) triangles(o, M, T); return { T, J: joints(A) }; } };
+    return {
+      name, length: extra.length ?? 2, go: 0,
+      step(dt) { f?.(t, dt, sim); sim.frame(dt); t += dt; const d = was.sub(A.root.position).negate(); if (d.length() < 2) this.go += d.dot(ahead.set(1, 0, 0).applyQuaternion(A.root.quaternion)); was.copy(A.root.position); },
+      shot() { A.ghost('none'); /* also what the player's own eyes do not see */ const M = new THREE.Matrix4(); A.root.updateMatrixWorld(true); M.copy(A.root.matrixWorld).invert(); const T = triangles(A.root, M); for (const o of extra.with?.() ?? []) triangles(o, M, T); return { T, J: joints(A) }; },
+    };
   },
   async scene(id) { SCENES ??= (await import('./scenes.mjs')).SCENES; const q = SCENES[id]; if (!q) { console.log(`No scene called ${id}. There are: ${Object.keys(SCENES).join(', ')}`); process.exit(1); } return kinds.game(q, `scene:${id}`); },
   clip() { console.log('There is no src/anim/clips.ts yet. Use body: with --with.'); process.exit(1); },
@@ -97,7 +100,9 @@ async function main() {
   for (const what of list) {
     const i = what.indexOf(':'), kind = what.slice(0, i);
     if (!kinds[kind]) { console.log(`What is ${what}? Kinds: ${Object.keys(kinds).join(', ')}`); process.exit(1); }
-    const S = await kinds[kind](what.slice(i + 1)), from = Number(opt.from), to = Number(opt.to ?? S.length), at = opt.at ? opt.at.split(',').map(Number) : Array.from({ length: n }, (_, k) => from + ((to - from) * k) / Math.max(1, n - 1)), g = Number(opt.ghost), last = Math.max(...at), shots = [], ghosts = [], line = [];
+    let S;
+    try { S = await kinds[kind](what.slice(i + 1)); } catch (e) { console.log(`${what}: ${e.message}`); continue; }
+    const from = Number(opt.from), to = Number(opt.to ?? S.length), at = opt.at ? opt.at.split(',').map(Number) : Array.from({ length: n }, (_, k) => from + ((to - from) * k) / Math.max(1, n - 1)), g = Number(opt.ghost), last = Math.max(...at), shots = [], ghosts = [], line = [];
     const t0 = performance.now(), dt = 1 / FPS / Number(opt.slow), want = at.flatMap((t, k) => [{ t, k, main: true }, ...(k < at.length - 1 ? Array.from({ length: g }, (_, j) => ({ t: t + ((at[k + 1] - t) * (j + 1)) / (g + 1), k })) : [])]).sort((a, b) => a.t - b.t);
     S.step(1e-4);
     for (let t = 0; ; t += dt) {
