@@ -103,9 +103,10 @@ const { open, suite } = require('./lib.cjs');
       const x = h.x + h.dx * d - h.dz * side, z = h.z + h.dz * d + h.dx * side;
       stand(x, z, Math.atan2(x - h.x, z - h.z)); sim.advance(0.25);
       sim.input.set('Space', true); sim.advance(holdFor); out.up = Math.max(out.up, B.y - P.y); sim.input.set('Space', false);
-      const run0 = H.run; let s = 0; do { sim.advance(1 / 30); s += 1 / 30; } while (H.state !== 'hands' && s < 9);
+      const run0 = H.run, notes = []; let s = 0; do { sim.advance(1 / 30); s += 1 / 30; const n = sim.game.act?.note; if (n && notes[notes.length - 1] !== n) notes.push(n); } while (H.state !== 'hands' && s < 9);
       if (H.state !== 'hands') { stand(B.x, B.z + 0.3); sim.advance(0.8); }
-      return [H.run > run0, +s.toFixed(1), sim.game.act?.note];
+      // The verdict on the throw; when the ball lies somewhere for a while the panel says how to get it back.
+      const last = sim.game.act?.note; return [H.run > run0, +s.toFixed(1), /^Walk to the ball/.test(last ?? '') ? notes.filter((n) => !/^Walk to the ball/.test(n)).pop() ?? last : last];
     };
     said();
     for (let i = 0; i < 6; i++) { const q = shootFrom(4.19, 0, 0.70); out.tries++; if (q[0]) { out.made++; out.back.push(q[1]); } out.notes.push(q[2]); }
