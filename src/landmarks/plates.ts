@@ -32,12 +32,13 @@ export const playing: { now: { id: NookId; t: number; play: Play; stage: Stage; 
 export function plates(g: City) {
   const W = g.world, S = g.store, key = (id: string) => `bench:${id}`, has = (id: string) => !!S.data.counts[key(id)], found = () => NOOKS.filter((n) => has(n.id)).length;
   for (const n of NOOKS) { KEPT.push([n.x, n.z]); if (!MADE.has(n.id)) W.face(n.x, n.z, n.yaw); else bench(g, n.id, [[n.x, n.z, n.yaw]]); }
-  const M = NOOKS.find((n) => n.id === 'martha')!, R = NOOKS.find((n) => n.id === 'moving')!, B = NOOKS.find((n) => n.id === 'bus')!;
+  const M = NOOKS.find((n) => n.id === 'martha')!, R = NOOKS.find((n) => n.id === 'moving')!, B = NOOKS.find((n) => n.id === 'bus')!, K = NOOKS.find((n) => n.id === 'basket')!;
   /** A turned box of `f` metres ahead of a bench and `w` to its right. */
   const ring = (n: { x: number; z: number; yaw: number }, f0: number, f1: number, w0: number, w1: number) => [[f0, w0], [f1, w0], [f1, w1], [f0, w1]].map(([f, w]): [number, number] => [n.x - Math.sin(n.yaw) * f + Math.cos(n.yaw) * w, n.z - Math.cos(n.yaw) * f - Math.sin(n.yaw) * w]);
   W.clearing(ring(M, -1.2, 4, -2.8, 1.6), { trees: true, furniture: true, cars: false });
   W.clearing(ring(M, 0, 26, -15, 7), { trees: true, furniture: false, cars: false }); // the sky they come across
   W.clearing(ring(R, -0.8, 6, -9, 9), { trees: true, furniture: true, cars: false }); // a trunk right in front of the river
+  W.clearing(ring(K, 0.8, 5.4, 0.6, 5), { trees: true, furniture: false, cars: false }); // a crown in front of her window
   W.clearing(ring(B, 5.5, 11, -17, 13), { trees: false, furniture: false, cars: true }); // where a bus wants to stop
 
   // ---------------------------------------------------------------- plates --

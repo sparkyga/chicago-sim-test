@@ -10,6 +10,8 @@ import { cos, ease, max, min, Once, PI, type Play, sin, type Stage } from './sta
 
 /** Division Street: SIT UP STRAIGHT. YOUR MOTHER. From a window on the second floor comes a broomstick, and on a string a basket. */
 const UP = 5.15, WALL = 5.66, TIP = 0.95, EYES = 0.98;
+/** The middle of her window on the second floor: metres to the right of the bench and above the ground. */
+const SIDE = -0.85, SILL = 5.75;
 
 const HATS = new Set(['none']);
 /** What she has to say today. */
@@ -39,7 +41,7 @@ export function basket(s: Stage): Play {
   const w = Math.max(-0.6, Math.min(0.6, (px - s.x) * Math.cos(s.yaw) - (pz - s.z) * Math.sin(s.yaw))), a = s.yaw + PI / 2, at = (o: THREE.Object3D, f: number, h: number, q = w) => { const [x, z] = s.at(f, q); o.position.set(x, s.y + h, z); return o; };
   // Three broomsticks and a lot of tape. The bristles are still on the last one, out of the window.
   const R = new Shape(), L = WALL + 0.9; for (let i = 0; i < 3; i++) { const x0 = (L / 3) * i - (i ? 0.12 : 0), x1 = (L / 3) * (i + 1); R.tube([[x0, i * 0.016, 0], [x1, i * 0.016, 0]], [0.014, 0.014], 7, [0xb58a52, 0xa03c30, 0x4d6f8c][i]); } for (const i of [1, 2]) for (let k = 0; k < 3; k++) R.tube([[(L / 3) * i - 0.14 + k * 0.075, i * 0.016 - 0.008, 0], [(L / 3) * i - 0.09 + k * 0.075, i * 0.016 - 0.008, 0]], [0.028, 0.028], 8, 0xb9bdc0, M.GLOSS); R.tube([[-0.02, 0, 0], [0.01, 0, 0]], [0.02, 0.02], 7, 0xb9bdc0, M.GLOSS);
-  const rod = new THREE.Group(); rod.add(solid(R)); rod.rotation.y = a; s.root.add(rod);
+  const rod = new THREE.Group(); rod.add(solid(R)); s.root.add(rod);
   const T = new Shape(); T.cyl(0, 0, -1, 0, 0.0035, 0.0035, 4, 0xe9e2cc, 0, false); const string = solid(T); string.castShadow = false; s.root.add(string);
   const K = new Shape(); lathe(K, [[0.10, 0.0, 0xa87a42], [0.125, 0.02, 0xb98a50], [0.14, 0.05, 0xa0713a], [0.152, 0.08, 0xb98a50], [0.162, 0.11, 0xa0713a], [0.17, 0.14, 0xc49558], [0.162, 0.15, 0xc49558], [0.13, 0.06, 0x8b6234], [0.0, 0.03]], 16); K.tube(Array.from({ length: 9 }, (_, i) => { const q = (i / 8) * PI; return [0, 0.14 + sin(q) * 0.2, cos(q) * 0.165]; }), Array(9).fill(0.009), 6, 0xa0713a);
   for (let i = 0; i < 4; i++) { const q = (i / 4) * 2 * PI + PI / 4, u = [cos(q) * 0.171, sin(q) * 0.171], v = [cos(q + 0.5) * 0.176, sin(q + 0.5) * 0.176], n = [cos(q - 0.5) * 0.176, sin(q - 0.5) * 0.176]; K.tri([v[0], 0.152, v[1]], [n[0], 0.152, n[1]], [u[0] * 1.12, 0.055, u[1] * 1.12], i % 2 ? 0xd8453a : 0xf4efe4, M.FABRIC); K.tri([n[0], 0.152, n[1]], [v[0], 0.152, v[1]], [u[0] * 1.12, 0.055, u[1] * 1.12], 0xc93a30, M.FABRIC); }
@@ -57,18 +59,19 @@ export function basket(s: Stage): Play {
     since += dt; manner.upright += ((sits ? 1 : 0) - manner.upright) * min(1, dt * 5);
     // ------------------------------------------------------- pole and string --
     const gone = state === 'taken' ? ease(since, 5.6, 8.2) : state === 'spurned' ? ease(since, 1.8, 4.2) : 0, out = ease(t, 0.2, 2.6) * (1 - (state === 'taken' ? ease(since, 8.6, 10.8) : state === 'spurned' ? ease(since, 4.6, 6.8) : 0)), tip = WALL + 0.5 - (WALL + 0.5 - TIP) * out;
-    at(rod, tip, UP + 0.02 * sin(t * 2.2)); rod.rotation.z = 0.03 + 0.012 * sin(t * 2.2); rod.visible = out > 0.005;
+    // Along the line from her window to the spot over the bench; the rest of it is still in the room.
+    const q = (tip - TIP) / (WALL - TIP), end = at(rod, tip, UP + (SILL - UP) * q + 0.02 * sin(t * 2.2) * out, w + (SIDE - w) * q).position; { const [x, z] = s.at(WALL, SIDE); rod.quaternion.setFromUnitVectors(AHEAD, V.set(x, s.y + SILL, z).sub(H.set(...[...s.at(TIP, w), 0].map((v, i, l) => (i === 1 ? s.y + UP + 0.02 * sin(t * 2.2) * out : i === 2 ? l[1] : v)) as [number, number, number])).normalize()); } rod.visible = out > 0.005;
     const reach = ease(t, DOWN, DOWN + 5.6), goal = UP - 0.35 - (UP - 0.35 - EYES) * reach * (1 - gone);
     knock = state === 'wait' && since > 7 ? max(0, sin((since - 7) * 5.2)) * (1 - ease(since, 11.2, 11.8)) : 0; // on the head: twice, thrice
     h += (goal + 0.30 * (state === 'wait' ? ease(since, 6.2, 6.9) * (1 - ease(since, 11.6, 12.2)) : 0) - h) * min(1, dt * 7);
     sv += (-swing * 11 - sv * 0.9) * dt; swing += sv * dt; if (state === 'down' && reach < 1) sv += 0.12 * sin(t * 1.9) * dt;
     const near = state === 'wait' ? ease(since, 6.2, 6.9) * (1 - ease(since, 11.6, 12.2)) : 0, f = TIP - 0.14 - near * 0.42 + near * 0.2 * (1 - knock) + swing; // forward to the forehead
-    at(box, f - (TIP - tip) * 0 + max(0, tip - TIP), h); box.rotation.z = -swing * 1.4 + 0.2 * knock; box.visible = out > 0.005 && t > 0.4;
-    const top = UP - 0.01, hang = h + 0.34; at(string, tip, top); { const [x, z] = s.at(f + max(0, tip - TIP), w), dx = x - string.position.x, dy = s.y + hang - string.position.y, dz = z - string.position.z, l = Math.hypot(dx, dy, dz); string.scale.set(1, l, 1); string.quaternion.setFromUnitVectors(DN, V.set(dx / l, dy / l, dz / l)); } string.visible = box.visible;
+    const over = max(0, tip - TIP), bw = w + (SIDE - w) * max(0, q); at(box, f + over, h, bw); box.rotation.z = -swing * 1.4 + 0.2 * knock; box.visible = out > 0.005 && t > 0.4;
+    const hang = h + 0.34; string.position.set(end.x, end.y - 0.01, end.z); { const [x, z] = s.at(f + over, bw), dx = x - string.position.x, dy = s.y + hang - string.position.y, dz = z - string.position.z, l = Math.hypot(dx, dy, dz); string.scale.set(1, l, 1); string.quaternion.setFromUnitVectors(DN, V.set(dx / l, dy / l, dz / l)); } string.visible = box.visible;
     if (knock > 0.98 && sits) { const n = Math.floor(((since - 7) * 5.2) / (2 * PI)); once.at(since, 100 + n - 200, () => { audio.tone(240, 0.12, 0.05, 'triangle', 0, 0.002, 180); audio.hiss(900, 1, 0.12, 0.04); nudge = 0.10; }); }
     { nudge *= 1 - min(1, dt * 5); if (sits) P.eyeY -= nudge * 0.18; }
     // The eye goes up the pole and comes down with the basket.
-    if (sits) { if (t > 0.5 && t < 3.6) s.look(tip + 0.4, w, UP, dt, 1.4); else if (state === 'down') s.look(1.4, w, max(1.05, h + 0.12), dt, 1.6); else if (state === 'taken' && since > 5.8 && since < 7.6) s.look(2.2, w, h + 0.3, dt, 1); }
+    if (sits) { if (t > 0.5 && t < 3.6) s.look(tip + 0.6, w + (SIDE - w) * q, UP + 0.2, dt, 1.4); else if (state === 'down') s.look(1.4, w, max(1.05, h + 0.12), dt, 1.6); else if (state === 'taken' && since > 5.8 && since < 7.6) s.look(2.2, w, h + 0.3, dt, 1); }
     // ------------------------------------------------------------------ food --
     if (!mine) { food.position.copy(box.position); food.position.y += say.cold ? 0.07 : 0.095; food.rotation.set(0, a, 0); food.visible = box.visible; } else {
       const k = ease(since, 0, 0.7), [x, z] = s.at(0.20, w + 0.02), to = V.set(x, s.y + 0.48 + 0.185, z); if (since < 0.7) food.position.lerp(to, k); else food.position.copy(to);
@@ -86,4 +89,4 @@ export function basket(s: Stage): Play {
   }, dispose() { offer(false); slip.close(); manner.upright = 0; } };
   return P0;
 }
-const DN = new THREE.Vector3(0, -1, 0), V = new THREE.Vector3();
+const AHEAD = new THREE.Vector3(1, 0, 0), H = new THREE.Vector3(), DN = new THREE.Vector3(0, -1, 0), V = new THREE.Vector3();
