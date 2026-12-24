@@ -10,7 +10,7 @@ const swap = (v) => Object.defineProperty(globalThis, 'localStorage', { configur
 // A save as version 1 wrote it.
 const old = { v: 1, xp: 2345, hoods: ['Lake View'], places: ['wrigley'], quests: { lride: 1766000000000 }, best: { hoops: 7 }, look: { skin: 'deep', hair: 'bun', hairColor: 'red', top: '606', bottom: 'shorts', hat: 'cap', glasses: 'round' }, known: ['cab'], keys: ['beach'], door: false, tutorial: true, at: { x: -459, z: -3018, yaw: 0.3 }, pin: null, ride: 'bike', camera: { foot: 'third', ride: 'third' }, far: { foot: 1200.5 }, counts: { animals: 3 }, fish: { ...FRESH.fish, landed: 2, kinds: { perch: { n: 2, len: 9, lb: 0.4, at: 1 } } } };
 put(old);
-{ const d = new Store().data; t.ok(Object.keys(old).every((k) => JSON.stringify(d[k]) === JSON.stringify(old[k])), 'a save of version 1 comes back whole'); }
+{ const d = new Store().data; const lost = []; (function same(a, b, at) { for (const k of Object.keys(a)) if (a[k] && typeof a[k] === 'object' && b?.[k]) { if (Array.isArray(a[k]) && a[k].length !== b[k].length) lost.push(at + k); same(a[k], b[k], `${at}${k}.`); } else if (a[k] !== b?.[k]) lost.push(at + k); })(old, d, ''); t.ok(!lost.length, `a save of version 1 comes back whole${lost.length ? `, but not ${lost}` : `, with what is new beside it (walk: ${d.look.walk})`}`); }
 
 // Damage of every kind.
 const bad = { ...old, xp: 'many', hoods: ['Lake View', 4, null, 'Lake View'], places: {}, quests: { lride: 'yes', talk: 5 }, best: { hoops: 'seven', tennis: 9, golf: null }, look: { skin: 7, hair: 'bun' }, at: { x: 1, z: null, yaw: 0 }, pin: { x: 3 }, camera: 'third', far: { foot: null, wheels: 'x' }, counts: { a: {}, b: 2 }, fish: { casts: 'x', kinds: null, junk: [], got: 4 } };

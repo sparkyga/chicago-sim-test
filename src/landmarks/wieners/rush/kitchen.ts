@@ -110,6 +110,12 @@ export class Kitchen {
     this.rail = [...this.tubs.map((t) => t.group), last]; this.home(false);
     root.name = 'kitchen';
   }
+  /** How empty a tub is, from 0 to 1. What lies in it stays longer at the far wall, where nobody reaches: it leans there more and more, until one sees the bottom in front. Mustard is flat
+   *  and only sinks, and of salt nobody has ever used up a tub. */
+  level(i: number, k: number) {
+    const f = this.tubs[i].fill, a = i === 0 || i === 6 ? 0 : 0.27 * k, x = HX, y = -0.026;
+    f.rotation.z = a; f.position.set(x - x * cos(a) + y * sin(a), (i === 0 ? -0.040 : i === 6 ? 0 : -0.012) * k + y - x * sin(a) - y * cos(a), 0);
+  }
   /** Turn a card: 0 shows its picture, 1 that nobody ordered it, 2 the back. In between it turns. */
   turn(i: number, face: number) { this.tubs[i].card.rotation.z = -0.42 + (face * PI * 2) / 3; }
   /** Everything on its place in a row; for a rail that runs, only what is not on it goes away. */
