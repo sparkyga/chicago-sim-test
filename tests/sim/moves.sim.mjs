@@ -25,7 +25,7 @@ t.ok(MOVES.length >= 1, `${MOVES.length} moves: ${MOVES.map(([n]) => n).join(', 
         if (stays) { const p = at(b, toe), d = Math.hypot(p[0] - a[f], p[2] - a[f + 1]); if (d > 0.012) slip.push(`${name} ${side} foot ${(d * 100).toFixed(1)} cm at ${T.toFixed(2)}`); }
         if (at(b, toe)[1] < 0.012) wrong.push(`${name}: ${side} toes under the ground at ${T.toFixed(2)}`);
       }
-      for (const [u, f, h, say] of [[B.upperR, B.foreR, B.handR, 'right elbow'], [B.upperL, B.foreL, B.handL, 'left elbow'], [B.thighR, B.shinR, B.footR, 'right knee'], [B.thighL, B.shinL, B.footL, 'left knee']]) { const q = b.q, k = f * 4, z = 2 * Math.atan2(q[k + 2], q[k + 3]) / D, bend = /knee/.test(say) ? -z : z; if (bend < -1.5 || bend > 160) wrong.push(`${name}: ${say} ${bend.toFixed(0)} degrees at ${T.toFixed(2)}`); void u; void h; }
+      for (const [u, f, h, say] of [[B.upperR, B.foreR, B.handR, 'right elbow'], [B.upperL, B.foreL, B.handL, 'left elbow'], [B.thighR, B.shinR, B.footR, 'right knee'], [B.thighL, B.shinL, B.footL, 'left knee']]) { const q = b.q, k = f * 4, z0 = 2 * Math.atan2(q[k + 2], q[k + 3]) / D, z = z0 > 180 ? z0 - 360 : z0 < -180 ? z0 + 360 : z0, bend = /knee/.test(say) ? -z : z; if (bend < -1.5 || bend > 160) wrong.push(`${name}: ${say} ${bend.toFixed(0)} degrees at ${T.toFixed(2)}`); void u; void h; }
       if (was.p) for (let e = 0; e < 21; e++) { const v = gap(at(b, e), was.p[e]) / dt; if (v > fast) fast = v; }
       was.p = Array.from({ length: 21 }, (_, e) => at(b, e));
       if (m.ball) { const d = gap(m.ball, at(b, B.handR)); if (d > 0.2) off.push(`${name}: ball ${(d * 100).toFixed(0)} cm from the wrist at ${T.toFixed(2)}`); }

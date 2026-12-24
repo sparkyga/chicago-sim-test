@@ -1,0 +1,21 @@
+/* The far board from above, for bags: src/landmarks/lawn/sight.ts. Above the panel with the score on a desktop, below the clock on a phone. */
+.sight { position: absolute; right: 18px; bottom: 132px; display: grid; gap: 5px; justify-items: center; }
+.sight canvas { display: block; width: 170px; height: 310px; border-radius: 6px; border: 2px solid var(--paper); box-sizing: content-box; box-shadow: 0 2px 12px #17252f55; }
+.sight .shots { display: flex; gap: 4px; font: 700 15px/1 var(--display); letter-spacing: .01em; }
+.sight .shots span { padding: 5px 9px 4px; border-radius: 4px; background: #17252f99; color: #f7f5eeb0; transition: background .15s, color .15s; }
+.sight .shots .on { background: var(--paper); color: var(--ink); }
+.under .sight, .bare .sight { visibility: hidden; }
+@media (max-height: 640px) { .sight { bottom: 122px; } .sight canvas { width: 126px; height: 230px; } }
+@media (max-height: 500px) { .sight canvas { width: 104px; height: 190px; } }
+.is-touch .sight { right: calc(10px + env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top)); bottom: auto; }
+.is-touch .sight canvas { width: 110px; height: 200px; }
+.is-touch .sight .shots { font-size: 13.5px; gap: 3px; } .is-touch .sight .shots span { padding: 4px 6px 3px; }
+.is-touch .hud:has(.ask:not([hidden])) .sight { visibility: hidden; }
+/* It takes the place of the clock. */
+.is-touch .hud:has(.sight:not([hidden])) .live { display: none; }
+@media (orientation: portrait) { .is-touch .hud:has(.sight:not([hidden])) .ride { max-width: calc(100vw - 146px); } }
+/* Held sideways it stands left of the buttons at the right edge. */
+@media (orientation: landscape) { .is-touch .sight { right: calc(108px + env(safe-area-inset-right)); } }
+
+/* Any small game on a phone held upright: the panel leaves the corner with the clock free. */
+@media (orientation: portrait) { .is-touch.playing .ride { max-width: calc(100vw - 122px - env(safe-area-inset-left)); } }
