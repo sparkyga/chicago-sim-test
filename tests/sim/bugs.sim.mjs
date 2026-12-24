@@ -64,17 +64,18 @@ await pause();
   const seed = Math.floor(Math.random() * 1e6), rnd = dice(seed), pick = (l) => l[Math.floor(rnd() * l.length)], bad = new Map(), was = store.data, err = console.error;
   const full = { v: 1, xp: 5200, hoods: ['Lake View'], places: ['wrigley'], quests: { lride: 1766e9 }, best: { hoops: 7, homer: 402, skips: 9 }, look: { ...FRESH.look, hat: 'cap' }, known: ['cab'], keys: ['beach'], door: false, tutorial: true, at: { x: -459, z: -3018, yaw: 0.3 }, pin: { x: 1, z: 2, label: 'here' }, pins: { a: { x: 1, z: 2, label: 'q', color: '#ff0000' } }, last: { 1: { x: 4, z: 5, label: 'z' } }, ride: 'bike', camera: { foot: 'third', ride: 'first' }, far: { foot: 1200.5 }, counts: { animals: 3, 'met:ruth': 2 }, fish: { ...FRESH.fish, landed: 2, kinds: { perch: { n: 2, len: 9, lb: 0.4, at: 1 } }, junk: { boot: 1 }, got: { first: 3 } } };
   const hurt = () => { const q = structuredClone(full), log = []; for (let k = 1 + Math.floor(rnd() * 4); k; k--) { let o = q, path = ''; for (;;) { const n = pick(Object.keys(o)); if (n === undefined) break; path += `.${n}`; if (o[n] && typeof o[n] === 'object' && rnd() < 0.6) { o = o[n]; continue; } if (rnd() < 0.2) delete o[n]; else o[n] = structuredClone(pick([null, 0, -1, 1e99, '', 'x', [], {}, [null], { a: null }, true, [[1]], { x: 'y' }, '<b>'])); break; } log.push(path); } return [q, log.join(' ')]; };
+  const known = [{ ride: 'zeppelin' }, { fish: { ...full.fish, kinds: { perch: null } } }, { fish: { ...full.fish, kinds: null } }, { fish: { ...full.fish, kinds: [] } }, { fish: { ...full.fish, got: null } }, { fish: null }, { look: null }, { pins: { a: null } }, { last: { 1: null } }, { best: [] }, { quests: null }];
   const desk = { again() {}, show() {}, close() {} };
   let n = 0, now = '';
   console.error = (...a) => bad.set(a.map((q) => q?.message ?? q).join(' ').slice(0, 160), now);
   for (const until = performance.now() + 2500; n < 150 || performance.now() < until; n++) { // on a busy machine it takes longer
-    const [q, what] = hurt(); now = what; localStorage.setItem('chicago-sim.save', JSON.stringify(q));
+    const [q, what] = known[n] ? [{ ...structuredClone(full), ...known[n] }, JSON.stringify(known[n])] : hurt(); now = what; localStorage.setItem('chicago-sim.save', JSON.stringify(q));
     try {
       store.data = new Store().data;
       game.avatar.dress(store.data.look); game.quests.check(); for (const e of QUESTS) { game.quests.text(e); game.quests.begun(e); }
       for (const p of game.pages.list) { p.count?.(); p.build(desk); }
       for (const e of game.games.list) { const b = game.games.best(e.id); if (b !== undefined) e.say(b); }
-      if (n % 5 === 0) { if (store.data.ride) G.summon(store.data.ride); s.run(0.1, null, 1 / 20); G.forget(); }
+      if (n % 5 === 0 || known[n]) { if (store.data.ride) G.summon(store.data.ride); s.run(0.1, null, 1 / 20); G.forget(); }
     } catch (e) { bad.set(e.message, what); }
   }
   console.error = err; store.data = was; localStorage.removeItem('chicago-sim.save');
