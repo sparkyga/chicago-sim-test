@@ -1,4 +1,4 @@
-import type { Settings } from '../core/settings';
+import { ACCENTS, type Settings } from '../core/settings';
 import type { Hud } from './hud';
 
 type Flag = { [K in keyof Settings]: Settings[K] extends boolean ? K : never }[keyof Settings];
@@ -36,8 +36,7 @@ export const PRESETS: { id: string; name: string; note: string; set: Partial<Set
 /** The set the switches stand at, or null if it is one's own. */
 export const preset = (s: Settings) => PRESETS.find((p) => SHOWN.every((q) => p.set[q.key] === s[q.key])) ?? null;
 
-/** Colors for bars, marks and what is chosen. */
-export const COLORS: [string, string][] = [['#b3ddf2', 'Sky'], ['#ffd98a', 'Sun'], ['#a9e0b0', 'Prairie'], ['#ffb9c2', 'Rose'], ['#f7f5ee', 'Paper']];
+export const COLORS = ACCENTS;
 
 /** Who gives way when a window is too small for everything, the most important first: what one has to press or answer, what is being said, then the rest. */
 const ORDER = ['.ring, .ask, .task, .job, .fishing, .result, .race, .racelights', '.sight', '.prompt', '.pads button, .topkeys button', '.note', '.live, .ride', '.arrive', '.mini', '.sign', '.way', '.area', '.xp', '.placeline', '.song, .gains > *', '.coord', '.hintline', '.strip'];

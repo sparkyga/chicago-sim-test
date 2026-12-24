@@ -103,6 +103,7 @@ if (!only) {
 // The game changes speed within a tenth of a second (up to 126 m/s², a sprinter manages 8) and jumps off in one frame, faster than any body. Legs have to be quick there:
 // a foot that pushes off turns by 30 degrees in the first frame, a knee that brakes a run gives in at once.
 const LIMITS = {
+  ring: { flick: 260 }, circle: { flick: 340 }, sweep: { pop: 1050, fast: 2000, flick: 560 }, // round in a circle: no more than the same pace on a corner or a straight line
   jog: { flick: 520, pop: 560 }, sprint: { pop: 1050, fast: 2000, flick: 560 }, about: { pop: 720, flick: 450 }, corner: { flick: 340 }, strafe: { pop: 760, fast: 1900, flick: 640 }, back: { pop: 760, flick: 340 }, faster: { pop: 700, fast: 1800, flick: 480 }, busy: { flick: 660 },
   jump: { pop: 2100, fast: 2300, flick: 500 }, leap: { pop: 2100, fast: 2500, flick: 650 }, sprintleap: { pop: 950, fast: 2000, flick: 600 }, drop: { pop: 1250, fast: 2400, flick: 480, deep: 0.23 }, fall: { pop: 1300, fast: 2500, flick: 480, deep: 0.23 },
   stairs: { pop: 520, flick: 260, deep: 0.055 }, downstairs: { pop: 520, flick: 260, deep: 0.055 }, gamestairs: { flick: 260, deep: 0.055 }, gamedown: { pop: 520, flick: 260, deep: 0.055 }, curb: { deep: 0.055 }, jogstairs: { pop: 800, fast: 1900, flick: 300, deep: 0.055 }, uphill: { flick: 280 }, ledge: { deep: 0.055, flick: 280 },
@@ -170,5 +171,13 @@ if (!only) {
   // Nobody marches in step: people of one speed are spread over the stride.
   const ph = all.filter((_, i) => i % 10 === 2).map((w) => w.m.phase), len = Math.hypot(ph.reduce((a, p) => a + Math.cos(p * 6.283), 0), ph.reduce((a, p) => a + Math.sin(p * 6.283), 0)) / ph.length;
   ok(len < 0.75, `people of one speed are at different parts of the stride (${ph.map((p) => p.toFixed(2)).join(' ')})`);
+}
+// Somebody may appear while they are pushed backwards, for instance out of a wall they were put too close to.
+if (!only) {
+  const bad = [];
+  for (const [n, vx, vz, ground] of [['forwards', 0, -2.4, true], ['backwards', 0, 2.4, true], ['backwards fast', 0, 6, true], ['sideways', 2.4, 0, true], ['backwards in the air', 0, 2.4, false]]) {
+    const m = new Mover(2); try { for (let i = 0; i < 60; i++) { Object.assign(m.go, { x: (vx * i) / 60, y: 0, z: (vz * i) / 60, yaw: 0, vx, vy: 0, vz, ground: ground || i > 20 }); m.update(1 / 60); } if (m.body.p.some((v) => !Number.isFinite(v))) bad.push(`${n}: a joint is nowhere`); } catch (e) { bad.push(`${n}: ${e.message}`); }
+  }
+  ok(!bad.length, `who appears in the middle of a movement goes on with it${bad.length ? `: ${bad.join('; ')}` : ''}`);
 }
 S.done();

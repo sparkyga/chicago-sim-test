@@ -56,11 +56,7 @@ function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: P
         S.box(0.065, 2.25, 0, 0.004, 0.11, 0.5, 0xf6f4ee, 0, 'tbklr');
         S.disc(0.03, 2.25, 0, 0.42, 8, 0x9ba09f, 0, -1, Math.PI / 8);
         break;
-      case P.BENCH:
-        S.box(0.05, 0.45, 0, 0.45, 0.06, 1.7, WOOD);
-        S.box(-0.2, 0.72, 0, 0.06, 0.36, 1.7, WOOD);
-        for (const k of [-0.7, 0.7]) S.box(0, 0.22, k, 0.42, 0.44, 0.06, DARK, 0, 'b');
-        break;
+      case P.BENCH: drawBench(S); break;
       case P.BUS:
         S.cyl(0, 0, 0, 2.9, 0.035, 0.035, 4, 0x9aa09f, 0, false);
         S.box(0, 2.5, 0, 0.04, 0.7, 0.42, 0x1f5fa8);
@@ -110,6 +106,13 @@ function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: P
         break;
     }
   }
+}
+
+/** A bench with its seat 0.48 m high, looking along local x. */
+export function drawBench(S: Shape) {
+  S.box(0.05, 0.45, 0, 0.45, 0.06, 1.7, WOOD);
+  S.box(-0.2, 0.72, 0, 0.06, 0.36, 1.7, WOOD);
+  for (const k of [-0.7, 0.7]) S.box(0, 0.22, k, 0.42, 0.44, 0.06, DARK, 0, 'b');
 }
 
 function bike(S: Shape, x: number, z: number) {
@@ -216,6 +219,7 @@ function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, posts: P
     rings.push({ r, x0, x1, z0, z1 });
   }
   const taken = (x: number, z: number) => rings.some((q) => x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1 && inRing(q.r, x, z));
+  const bare = (a as unknown as { bare?: Float32Array[] }).bare;
   /** Posts along the edge of a canopy, except where it leans on a building. */
   const canopy = (b: number) => {
     const { r } = rings[b], top = pz1[bp0[b]] * 0.01 - 0.5, n = r.length / 2, mine: number[] = [], wood = top - bgmed[b] * 0.01 < 3.2, col = wood ? 0x7b6750 : 0xcdc8bd, w = wood ? 0.16 : 0.26;
@@ -227,6 +231,7 @@ function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, posts: P
         const t = 0.5 + ((L - 1) * k) / m, x = ax + ux * t + uz * 0.5, z = az + uz * t - ux * 0.5, X = c + x, Z = c + z;
         if (X < 0 || Z < 0 || X > size || Z > size || !inRing(r, x, z) || wall(x, z) || wall(x - uz * 1.1, z + ux * 1.1)) continue;
         const cl = (a.cls as Uint8Array | undefined)?.[Math.min(511, Math.floor(Z * 2)) * 512 + Math.min(511, Math.floor(X * 2))] ?? 0, y = H.at(X, Z), h = top - y;
+        if (bare?.some((q) => inRing(q, X, Z))) continue; // a hand-built place has something else there
         if (cl === 1 || cl === 2 || cl === 23 || h < 1.6 || h > 8.6) continue; // not in a street or on the tracks; the roofs of the L stand on their stations
         if (mine.some((q, o) => o % 2 === 0 && Math.hypot(q - x, mine[o + 1] - z) < 2)) continue;
         mine.push(x, z);

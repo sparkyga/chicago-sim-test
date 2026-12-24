@@ -45,6 +45,27 @@ const t = suite('pad');
     hit(15); hit(13); o.size = to(/^Size/); const was = sim.settings.uiScale; hit(15); hit(15); o.grew = sim.settings.uiScale - was; o.clock = to(/^Clock/); hit(0); o.off = !sim.settings.showClock; hit(0); sim.settings.uiScale = 1; sim.game.applySettings(); hit(1); return { ...o, copy, shut: !sim.menu.isOpen };
   });
   t.ok(r.size && r.grew > 0.05 && r.clock && r.off && !r.copy && r.shut, `On screen: the cross reaches the size and changes it (by ${Math.round(r.grew * 100)}%), A takes the clock away, the copy is left out`);
+  // Running: one press of the stick keeps on until one stops; holding it down works as well.
+  r = await run(async () => {
+    await sim.teleport(-2275, 1200, Math.PI); const P = sim.player, v = () => +Math.hypot(P.vx, P.vz).toFixed(1), G = navigator.getGamepads()[0], out = [];
+    G.axes[1] = -1; sim.advance(1); out.push(v()); hit(10); sim.advance(1); out.push(v()); G.axes[0] = 0.3; sim.advance(1); out.push(v()); G.axes[0] = G.axes[1] = 0; sim.advance(0.8); G.axes[1] = -1; sim.advance(1); out.push(v());
+    pad.down(10); sim.advance(1); out.push(v()); pad.down(10, 0); sim.advance(1); out.push(v()); hit(10); sim.advance(0.5); hit(10); sim.advance(1); out.push(v()); G.axes[1] = 0; sim.advance(0.5); return out;
+  });
+  t.ok(r[0] < 4 && r[1] > 8 && r[2] > 8 && r[3] < 4 && r[4] > 8 && r[5] < 4 && r[6] < 4, `one press of the stick runs until one stops, a second press ends it, holding works too (${r.join(', ')} m/s)`);
+  // A question: A takes the first answer at once. The wheel: tap, point, A. Neither makes the player jump.
+  r = await run(async () => {
+    const P = sim.player, out = {}; let a = 'open', top = 0; const y = P.y, high = () => { top = Math.max(top, P.y - y); };
+    void sim.game.ask('Somebody', 'Which one?', ['One', 'Two']).then((i) => { a = i; }); sim.advance(0.1); hit(0); await 0; high(); out.first = a; a = 'open'; void sim.game.ask('Somebody', 'Which one?', ['One', 'Two']).then((i) => { a = i; }); sim.advance(0.1); hit(13); hit(0); await 0; high(); out.second = a;
+    sim.advance(0.4); hit(15); out.stays = sim.game.wheel.on; stick(2, 1, 0, 0.4); out.points = sim.game.wheel.picked; pad.down(0); for (let i = 0; i < 12; i++) { sim.advance(1 / 60); high(); } pad.down(0, 0); sim.advance(0.1); out.made = sim.game.emote?.e.id ?? null; out.shut = !sim.game.wheel.on; out.top = +top.toFixed(2); sim.game.emote = null; return out;
+  });
+  t.ok(r.first === 0 && r.second === 1 && r.top < 0.05, `A takes the marked answer (${r.first}, ${r.second})`);
+  t.ok(r.stays && r.points >= 0 && r.made && r.shut && r.top < 0.05, `a tapped wheel is pointed at and confirmed with A, without a jump (${r.made}, ${r.top} m)`);
+  // Something that only looks like a controller lies in the first place.
+  r = await run(async () => { const real = navigator.getGamepads()[0], idle = { mapping: 'standard', connected: true, index: 0, buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), axes: [0, 0, 0, 0] }; real.index = 1; navigator.getGamepads = () => [idle, real, null, null]; const P = sim.player, a = [P.x, P.z]; stick(0, 0, -1, 2); const d = Math.hypot(P.x - a[0], P.z - a[1]); hit(8); const map = sim.menu.tab, open = sim.menu.isOpen; hit(1); return { d, map: open && map, shut: !sim.menu.isOpen }; });
+  t.ok(r.d > 4 && r.map === 'map' && r.shut, `an idle second controller does not hide the real one (${r.d.toFixed(1)} m walked)`);
+  // Sentences that name keys name buttons now.
+  r = await run(() => [sim.hud.how('Hold Space, let go in the gold', ''), sim.hud.how('Finish the round first, or leave it with E', ''), sim.hud.how('Unlocked. Press 4.', '', 'It is in the garage.'), sim.hud.how('Take the L with R', '')]);
+  t.ok(r.join('|') === 'Hold A, let go in the gold|Finish the round first, or leave it with X|It is in the garage.|Take the L with R3', `sentences name buttons too (${r.join('; ')})`);
   r = await run(() => { dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW', key: 'w' })); dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW', key: 'w' })); navigator.getGamepads = () => []; sim.advance(0.1); return document.querySelector('.hintline').textContent; });
   t.ok(/MMap/.test(r), `back at the keyboard they name keys (${r})`);
   t.end(errs); await b.close();

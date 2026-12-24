@@ -127,7 +127,7 @@ export class Ducks extends Band {
       if (s.night && !near && !m.goal) { b.act = 'sleep'; b.pace -= b.pace * gain(6, dt); } else { if (b.act === 'sleep') b.act = 'stand'; potter(m, s, h); }
       b.ground(dt, q < 9 ? heading(s.x - b.x, s.z - b.z) : null);
       wave(b, s);
-      const y = land.ground(b.x, b.z) - b.low + 0.012 * Math.sin(s.now * 1.6 + b.p[27] * 20);
+      const y = land.ground(b.x, b.z) - b.low + 0.012 * Math.sin(s.now * 1.6 + b.p[8] * 20);
       b.put(b.x, y, b.z);
     }
     if (scared && !young.length && (s.rides || s.v > 5) && all.some((m) => !m.trip && Math.hypot(s.x - m.bird.x, s.z - m.bird.z) < lim * 0.72)) this.burst(s);
@@ -139,7 +139,7 @@ export class Ducks extends Band {
     const { young, wake: W } = this, { dt, land } = s, a = this.all[0].bird, ex = a.x - W[0], ez = a.z - W[1], e = Math.hypot(ex, ez);
     if (e > 0.05) { W.unshift(a.x, a.z); if (W.length > 220) W.length = 220; }
     young.forEach((b, i) => {
-      const o = Math.min(W.length / 2 - 1, 6 + i * 5) * 2, dx = W[o] - b.x + 0.05 * Math.sin(b.p[27] * 40 + b.x * 5), dz = W[o + 1] - b.z + 0.05 * Math.cos(b.p[27] * 50 + b.z * 5), d = Math.hypot(dx, dz), v = clamp(d * 2.2 - 0.12, 0, 1.9);
+      const o = Math.min(W.length / 2 - 1, 6 + i * 5) * 2, dx = W[o] - b.x + 0.05 * Math.sin(b.p[8] * 40 + b.x * 5), dz = W[o + 1] - b.z + 0.05 * Math.cos(b.p[8] * 50 + b.z * 5), d = Math.hypot(dx, dz), v = clamp(d * 2.2 - 0.12, 0, 1.9);
       b.pace += (v - b.pace) * gain(5, dt);
       if (d > 0.06) b.turn(heading(dx, dz), 5, dt);
       b.put(b.x - Math.sin(b.yaw) * b.pace * dt, b.y, b.z - Math.cos(b.yaw) * b.pace * dt);

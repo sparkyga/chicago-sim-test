@@ -1,4 +1,5 @@
 import type { Input, Key } from '../core/input';
+import { cap, onLayout } from '../core/keys';
 import type { Offer } from '../core/prompts';
 import { handheld } from '../core/settings';
 import { button, el, noClick, press, show, text } from './dom';
@@ -13,8 +14,10 @@ export interface Told { at: number; who: string; text: string }
 export interface RideInfo { name: string; speed?: number; altitude?: number | null; capped?: boolean; note?: string; keys: Key[] }
 
 /** What the keys are called on a controller. The mapping itself is in core/input.ts. */
-const PADS: Record<string, string> = { Space: 'A', KeyC: 'B', KeyE: 'X', KeyV: 'Y', KeyH: 'LB', KeyF: 'RB', KeyM: 'Back', KeyG: 'Up', KeyJ: 'Down', KeyL: 'Left', KeyT: 'Right', KeyR: 'R3', Backspace: 'B' };
-const hints = (pad: boolean) => [['KeyM', 'M', 'Map'], ['KeyG', 'G', 'Garage'], ['KeyJ', 'J', 'Journal'], ['KeyL', 'L', 'Look'], ['KeyN', 'N', 'Daylight']].filter(([c]) => !pad || PADS[c]).map(([c, k, t]) => el('span', '', el('kbd', '', pad ? PADS[c] : k), t));
+const PADS: Record<string, string> = { Space: 'A', KeyC: 'B', KeyE: 'X', KeyV: 'Y', KeyH: 'LB', KeyF: 'RB', KeyM: 'Back', KeyG: 'Up', KeyJ: 'Down', KeyL: 'Left', KeyT: 'Right', KeyR: 'R3', KeyW: 'Stick', KeyA: 'Stick', KeyS: 'Stick', KeyD: 'Stick', ShiftLeft: 'L3', Escape: 'Start', Backspace: 'B' };
+/** Names of keys in the middle of a sentence. A and I are words, and "the L" is a train. */
+const NAMED = /\b(Space|Shift|Backspace|Esc|[B-HJ-Z])\b/g, CODES: Record<string, string> = { Shift: 'ShiftLeft', Esc: 'Escape', Space: 'Space', Backspace: 'Backspace' };
+const hints = (pad: boolean) => [['KeyM', 'M', 'Map'], ['KeyG', 'G', 'Garage'], ['KeyJ', 'J', 'Journal'], ['KeyL', 'L', 'Look'], ['KeyN', 'N', 'Daylight']].filter(([c]) => !pad || PADS[c]).map(([c, k, t]) => el('span', '', el('kbd', '', pad ? PADS[c] : cap(k)), t));
 
 /** Everything drawn over the world while playing. */
 export class Hud {
@@ -37,8 +40,8 @@ export class Hud {
   private ride = el('div', 'ride');
   private rideName = el('b'); private rideSpeed = el('span', 'num'); private rideAlt = el('span', 'num alt'); private rideKeys = el('div', 'keysline'); private rideNote = el('div', 'ridenote');
   private arrive = el('div', 'arrive');
-  private arriveQ: { big: string; small: string; xp: string; soft: boolean; here: boolean }[] = [];
-  private arriveHere = false;
+  private arriveQ: { big: string; small: string; xp: string; soft: boolean; here: boolean; own?: boolean }[] = [];
+  private arriveHere = false; private arriveOwn = false;
   private arriveT = 0;
   private fixed = el('div', 'note');
   private aim = el('div', 'dot');
@@ -53,11 +56,12 @@ export class Hud {
   /** A controller is in use, so its buttons are named instead of keys. */
   private pad = false;
   setPad(on: boolean) { if (on === this.pad) return; this.pad = on; this.keyLine = this.taskKey = ''; this.hint.replaceChildren(...hints(on)); }
-  name(code: string, name: string) { return this.pad ? PADS[code] ?? name : name; }
+  name(code: string, name: string) { return this.pad ? PADS[code] ?? cap(name) : cap(name); }
   /** Runs when a start button is pressed. True means the second one: the beach, or where one was last. */
   onStart: (fresh: boolean) => void = () => {};
 
   constructor(host: HTMLElement) {
+    document.getElementById('boot')?.remove(); // the card in index.html, which was there before the program
     this.lead = el('p', '', 'Western Avenue to the lake, Irving Park Road to Oak Street. Built from OpenStreetMap, city footprints and LiDAR.');
     this.go = button('Loading map', () => this.onStart(false), 'go');
     this.go.disabled = true;
@@ -81,13 +85,15 @@ export class Hud {
     this.root.append(this.aim, this.left, this.right, this.low, (this.mid = el('div', 'mid', this.fixed, this.notes, this.task, this.prompt)), el('div', 'corner br', this.hint, this.ride), this.arrive);
     for (const e of [this.debug, this.prompt, this.ride, this.arrive, this.fixed, this.root, this.task, this.way]) e.hidden = true;
     host.append(this.root, this.debug, this.start);
+    onLayout(() => { this.keyLine = this.taskKey = ''; this.hint.replaceChildren(...hints(this.pad)); });
   }
 
   hints = true;
   /** Fingers instead of keys: no key names. */
   touch = false;
-  /** How to do something, for the way the player is playing. */
-  how(keys: string, fingers: string) { return this.touch ? fingers : keys; }
+  /** How to do something, for the way the player is playing. Keys named in `keys` are put as this keyboard prints them, or as the buttons
+   *  of a controller, for which there can also be a sentence of its own. */
+  how(keys: string, fingers: string, pad?: string) { return this.touch ? fingers : this.pad && pad !== undefined ? pad : keys.replace(NAMED, (n, _, at) => (/\bthe $/i.test(keys.slice(0, at)) ? n : this.name(CODES[n] ?? `Key${n}`, n))); }
   /** In the seaplane messages stand at the top, or in a small window they would lie over the plane. */
   aloft(on: boolean) { if (on !== this.up) { this.up = on; this.root.classList.toggle('aloft', on); } }
   private up = false;
@@ -98,7 +104,10 @@ export class Hud {
     this.aim.style.left = at ? `${(50 + at[0] * 50).toFixed(2)}%` : ''; this.aim.style.top = at ? `${(50 - at[1] * 50).toFixed(2)}%` : '';
   }
   ready(label = 'Start', again = '') { this.go.disabled = false; text(this.go, label); if (again) text(this.again, again); show(this.again, !!again); this.go.focus(); }
-  fail(t: string) { this.go.disabled = true; text(this.go, 'Could not load'); text(this.lead, t); }
+  private failed = false;
+  /** How much of the map has arrived, 0 to 1. Null while there is no connection. */
+  loading(share: number | null) { if (this.go.disabled && !this.failed) text(this.go, share === null ? 'Waiting for a connection' : `Loading map, ${Math.min(99, Math.floor(share * 100))}%`); }
+  fail(t: string) { this.failed = true; this.go.disabled = true; text(this.go, 'Could not load'); text(this.lead, t); text(this.again, 'Try again'); this.again.onclick = () => location.reload(); show(this.again, true); show(this.root, false); show(this.start, true); }
   showStart(on: boolean) { show(this.start, on); show(this.root, !on); }
   toggleDebug() { this.debug.hidden = !this.debug.hidden; }
   get debugOpen() { return !this.debug.hidden; }
@@ -218,7 +227,7 @@ export class Hud {
     if (!t) { this.taskKey = ''; return; }
     if (this.taskKey !== t.text + this.touch) {
       this.taskKey = t.text + this.touch;
-      this.taskKeys.replaceChildren(...(this.touch ? [] : (this.pad && t.pad ? t.pad[1] : t.keys).map((k) => el('kbd', '', k))));
+      this.taskKeys.replaceChildren(...(this.touch ? [] : (this.pad && t.pad ? t.pad[1] : t.keys.map(cap)).map((k) => el('kbd', '', k))));
       text(this.taskText, this.pad && t.pad ? t.pad[0] : t.text);
       const skip = el('small', '', this.touch ? 'Skip' : this.pad ? '' : 'Backspace skips');
       press(skip, () => this.skip());
@@ -232,8 +241,11 @@ export class Hud {
    *  `here` marks a card about where the player is right now. */
   announce(big: string, small: string, xp = '', soft = false, here = false) { if (!soft) this.keep('', [big, small, xp].filter(Boolean).join('. ').replace(/([.?!])\. /g, '$1 ')); if (this.arriveQ.length < 4 && !(soft && (this.arriveQ.length || this.arriveT > 0))) this.arriveQ.push({ big, small, xp, soft, here }); }
 
+  /** A title that belongs to the small game that is on, such as the name of a hole: it does not wait, and goes with the game. */
+  entitle(big: string, small: string) { this.arriveQ = [{ big, small, xp: '', soft: true, here: true, own: true }, ...this.arriveQ.filter((q) => !q.own)]; if (this.arriveT > 0) this.arriveT = Math.min(this.arriveT, 0.01); }
+
   /** Title cards wait while a small game is played. One that is on the screen goes. */
-  hold(on: boolean) { this.held = on; if (on && this.arriveT > 0) this.arriveT = Math.min(this.arriveT, 0.35); }
+  hold(on: boolean) { this.held = on; if (!on) this.arriveQ = this.arriveQ.filter((q) => !q.own); if (this.arriveT > 0 && on !== this.arriveOwn) this.arriveT = Math.min(this.arriveT, 0.35); }
   private held = false;
 
   /** The player is suddenly elsewhere: cards about the last place are out of date. */
@@ -241,13 +253,13 @@ export class Hud {
 
   tick(dt: number) {
     if (this.arriveT > 0) { this.arriveT -= dt; if (this.arriveT < 0.35) this.arrive.classList.add('out'); if (this.arriveT <= 0) show(this.arrive, false); return; }
-    if (this.held) return;
+    if (this.held && !this.arriveQ[0]?.own) return;
     const q = this.arriveQ.shift();
     if (!q) return;
     this.arrive.replaceChildren(el('strong', '', q.big), el('span', '', q.small), q.xp ? el('em', '', q.xp) : '');
     this.arrive.classList.remove('out');
     this.arrive.classList.toggle('soft', q.soft);
-    this.arriveHere = q.here;
+    this.arriveHere = q.here; this.arriveOwn = !!q.own;
     show(this.arrive, true);
     this.arriveT = this.arriveQ.length ? 2.6 : q.soft ? 2.4 : 4;
   }

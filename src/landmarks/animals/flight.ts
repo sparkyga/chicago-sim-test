@@ -139,8 +139,10 @@ export class Trip {
   /** Birds that start or land beside a wall keep to the middle of the road for longer. */
   thread(land: Land) {
     const T = this.route.time, clear = (a: number, b: number) => { for (let t = a; t < b; t += 0.14) { const p = this.where(t); if (land.solid(p[0], p[1], p[2])) return false; } return true; };
-    for (const j of [1.5, 0.8, 0.4]) { this.join = j; if (clear(0.12, 1.7)) break; }
-    if (this.route.lands) for (const j of [1.7, 0.9, 0.45]) { this.part = j; if (clear(T - 1.9, T - 0.1)) break; }
+    // No faster than a bird can go sideways, however little time there is.
+    const { p: R, n } = this.route, o = this.off, f = this.from, e = n * 3 - 3, far = Math.hypot(o[0] - f.x + R[0], o[1] - f.y + R[1], o[2] - f.z + R[2]) / 7, last = this.to ? Math.hypot(this.to.x - R[e] - o[0], this.to.y - R[e + 1] - o[1], this.to.z - R[e + 2] - o[2]) / 7 : 0;
+    for (const j of [1.5, 0.8, 0.4]) { this.join = Math.max(j, far); if (clear(0.12, 1.7)) break; }
+    if (this.route.lands) for (const j of [1.7, 0.9, 0.45]) { this.part = Math.max(j, last); if (clear(T - 1.9, T - 0.1)) break; }
     this.i = 0;
     return this;
   }
@@ -161,6 +163,7 @@ export class Trip {
   /** Move the bird along. `soar` is how much it likes to glide. */
   step(bird: Bird, dt: number, soar: number) {
     this.t += dt;
+    if (this.t < 0 && this.t > -0.14) bird.ready = true;
     if (this.t < 0 || dt <= 0) return;
     const p = this.where(Math.min(this.t, this.route.time)), [lx, ly, lz] = this.last, vx = (p[0] - lx) / dt, vy = (p[1] - ly) / dt, vz = (p[2] - lz) / dt, v = Math.hypot(vx, vz), k = gain(10, dt);
     this.last = p;
@@ -171,9 +174,9 @@ export class Trip {
     this.climb += (vy - this.climb) * gain(6, dt);
     const brake = this.route.lands ? smooth(0.75, 0.2, this.left) : 0, start = smooth(1.2, 0.3, this.t), glide = Math.sin(this.t * 0.55 + this.puls) + 0.5 * Math.sin(this.t * 1.7 + this.puls * 3) < soar * 2.6 - 1.4;
     const effort = Math.max(start, brake, this.climb > 0.9 ? 0.95 : this.climb < -1.4 ? 0.02 : glide ? 0 : 0.6);
-    const bob = bird.fly(dt, this.climb, this.bank, effort, brake);
+    bird.fly(dt, this.climb, this.bank, effort, brake, v);
     bird.air = Math.min(1, this.t / 0.2);
-    bird.put(p[0], p[1] + bob * bird.size, p[2], this.yaw);
+    bird.put(p[0], p[1], p[2], this.yaw);
     if (this.t >= this.route.time) { this.done = true; bird.air = 0; }
   }
 }

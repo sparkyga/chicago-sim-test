@@ -8,7 +8,7 @@ import { mouths } from './trains/mouths';
 import { PLANS } from './trains/plans';
 import { Presence } from './trains/presence';
 import { Ride } from './trains/ride';
-import { clearStation, Station } from './trains/station';
+import { clearStation, OWN, Station } from './trains/station';
 import { makeWay } from './trains/track';
 
 /** The L: trains, stations and riding. */
@@ -24,7 +24,7 @@ export function trains(g: Game) {
   fleet.sideAt = (l, h) => byId.get(l.halts[h].id)!.sideOf(l.index);
   for (const st of stations) {
     const { id, x, z } = st.plan;
-    clearStation(g, st);
+    clearStation(g, st); OWN[id]?.clear(g, st);
     g.sites.add({ id: `station:${id}`, x, z, r: 'chunk', build: () => st.shell() }, { id: `station:${id}:near`, x, z, r: 130, build: () => st.detail(g, () => fleet.clock) });
   }
   const belmont = byId.get('belmont')!, [ax, az] = belmont.world(9.3, -1.6);

@@ -1,5 +1,7 @@
-/* ---- fishing: arc, a few words, the catch ---- */
-.fishing { display: grid; justify-items: center; gap: 2px; text-align: center; }
+/* ---- fishing: arc, a few words, the catch. Low in the middle, clear of the figure: the messages of the game come above it ---- */
+.fishing { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); display: grid; justify-items: center; gap: 2px; text-align: center; }
+.under :is(.fishing, .tackle), .bare :is(.fishing, .tackle) { visibility: hidden; }
+.is-touch .fishing { bottom: calc(14px + env(safe-area-inset-bottom)); }
 .fishing svg { display: none; width: 210px; height: auto; margin-bottom: -10px; }
 .fishing.arc svg { display: block; }
 .fishing p:empty { visibility: hidden; }
@@ -46,8 +48,53 @@
   .fishing svg { width: 168px; } .catch b { font-size: 26px; } .catch { padding: 9px 14px 7px; } }
 /* On an upright phone the middle of the screen is where the angler stands: lower, just above the round buttons. */
 @media (orientation: portrait) {
-  .is-touch .fishing { transform: translateY(8px); }
+  .is-touch .fishing.arc:not(:has(p:not(:empty))) { left: 66%; } /* beside the legs, not across them; with words below it stays in the middle */
+  .is-touch .fishing { bottom: calc(158px + env(safe-area-inset-bottom)); }
+  .is-touch .hud:has(.pads > :nth-child(4)) .fishing { bottom: calc(188px + env(safe-area-inset-bottom)); } /* above the second row of buttons */
   /* A title card, or the angler's face behind a catch, needs the room of the panel for a moment. */
   .is-touch .hud:has(.fishing:not([hidden])):has(.arrive:not([hidden]), .catch:not([hidden])) .br { visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .fishing .hot, .catch { animation: none; } }
+/* The open tackle box: beside the angler, so that one sees the rod change. */
+.tackle { position: absolute; right: 22px; bottom: 132px; pointer-events: auto; display: grid; gap: 6px; justify-items: center; width: min(330px, 92vw); padding: 10px 12px 9px; border-radius: 8px; background: #17252fee; animation: rise .2s ease-out; }
+.tackle ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; width: 100%; }
+.tackle li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 4px 10px 3px; border-radius: 5px; border: 1.5px solid transparent; font-size: 14px; }
+.tackle li b { font: 650 18px/1.25 var(--display); }
+.tackle li small { font-variant-numeric: tabular-nums; opacity: .8; white-space: nowrap; }
+.tackle .now { border-color: #f7f5ee; background: #f7f5ee1f; }
+.tackle .ends { display: flex; gap: 6px; }
+.tackle .ends span { padding: 5px 16px 4px; border: 1.5px solid #f7f5ee4d; border-radius: 16px; font-weight: 650; font-size: 15px; }
+.tackle .ends .now { border-color: #f7f5ee; background: #f7f5ee; color: #17252f; }
+.tackle .ends .off { opacity: .35; }
+.tackle p { margin: 0; min-height: 21px; font-size: 14px; line-height: 1.45; }
+.is-touch .tackle { right: auto; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); animation: none; }
+.is-touch .tackle li { padding: 8px 12px 7px; }
+.is-touch .tackle .ends span { padding: 9px 20px 8px; border-radius: 20px; }
+/* The round window of the sounder. */
+.sounder { position: absolute; right: 26px; bottom: 124px; width: 190px; height: 190px; filter: drop-shadow(0 2px 7px #17252f88); }
+.sounder canvas { display: block; width: 100%; height: 100%; }
+.under .sounder, .bare .sounder { visibility: hidden; }
+.is-touch .sounder { right: auto; left: calc(14px + env(safe-area-inset-left)); bottom: calc(150px + env(safe-area-inset-bottom)); width: 148px; height: 148px; }
+/* Upright there is room beside the head of whoever sits there. */
+@media (orientation: portrait) { .is-touch .sounder { left: auto; right: calc(10px + env(safe-area-inset-right)); bottom: auto; top: calc(62px + env(safe-area-inset-top)); width: 132px; height: 132px; } .is-touch .hud:has(.tally:not([hidden])) .sounder { top: calc(136px + env(safe-area-inset-top)); } }
+/* A derby: the clock and the five places. */
+.tally { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; background: #17252fe6; border-radius: 6px; padding: 7px 16px 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tally b { font: 750 34px/1 var(--display); min-width: 2.1em; }
+.tally span { font: 650 24px/1 var(--display); color: #ffd98a; }
+.tally ol { list-style: none; display: flex; gap: 4px; margin: 0; padding: 0; }
+.tally li { min-width: 40px; padding: 4px 5px 3px; border-radius: 4px; background: #f7f5ee; color: #17252f; font-weight: 650; font-size: 14px; line-height: 1.3; text-align: center; }
+.tally .free { background: none; box-shadow: inset 0 0 0 1.5px #f7f5ee40; min-height: 25px; }
+.tally.hurry b { color: #ff8f7a; }
+.under .tally, .bare .tally { visibility: hidden; }
+.result .lineup { display: block; width: 100%; height: auto; margin: 2px 0; background: #f7f5ee14; border-radius: 4px; }
+@media (max-height: 560px) { .result .lineup { width: auto; max-width: 100%; height: clamp(72px, calc(100vh - 252px), 220px); justify-self: start; } .hud:has(.result:not([hidden]) .lineup) .tally { visibility: hidden; } } /* a low screen: the result matters more than the fish */
+.is-touch .tally { top: calc(8px + env(safe-area-inset-top)); gap: 12px; padding: 6px 12px 5px; }
+@media (orientation: portrait) { .is-touch .tally { flex-wrap: wrap; justify-content: center; top: calc(58px + env(safe-area-inset-top)); gap: 4px 12px; width: max-content; max-width: calc(100vw - 24px); } .tally b { font-size: 28px; } .tally span { font-size: 21px; } }
+/* Casimir's list, a sheet from his pocket. */
+.dares ol { list-style: none; margin: 0; padding: 12px 18px 10px; max-width: 640px; background: #fffdf4; border: 1.5px solid #17252f26; border-radius: 3px; box-shadow: 0 1px 0 #17252f1a, 0 7px 16px -10px #17252f66; }
+.dares li { display: grid; gap: 0 14px; padding: 6px 0 5px; border-bottom: 1px solid #5a8fb033; color: #42515b; }
+.dares li:last-child { border: 0; }
+.dares b { font: 650 19px/1.25 var(--display); color: var(--ink); justify-self: start; }
+.dares span { font-size: 14px; line-height: 1.4; }
+.dares .out b { background: linear-gradient(177deg, transparent 47%, #c8322b 48%, #c8322b 55%, transparent 56%); color: #6b7880; }
+.dares .done span { color: var(--sign); font-weight: 700; }

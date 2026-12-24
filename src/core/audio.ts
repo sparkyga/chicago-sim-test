@@ -1,6 +1,6 @@
-/** All sound is synthesised here, so there are no audio files. Nothing plays
+/** All sounds are synthesised here; only the songs are files, see core/music.ts. Nothing plays
  *  until the first click, which browsers require anyway. */
-type Loop = { set: (level: number, pitch: number) => void; stop: () => void };
+type Loop = { set: (level: number, pitch: number) => void; stop: () => void; /** Frames since somebody last set it, and the pitch it had. */ idle: number; pitch: number };
 
 class Audio {
   private ctx: AudioContext | null = null;
@@ -8,12 +8,24 @@ class Audio {
   private noise!: AudioBuffer;
   private vol = 0.6;
   private loops = new Map<string, Loop>();
+  /** Runs once, inside the first click, with the fresh sound engine. */
+  readonly onStart: ((c: AudioContext) => void)[] = [];
+  /** Runs with the name of every one-shot sound that can be heard. */
+  readonly onPlay: ((name: string) => void)[] = [];
+  /** There is a sound engine, whether or not the menu hushes it. */
+  get ready() { return !!this.ctx; }
+  private ownUntil = 0;
+  /** A place is playing music of its own. Call it every frame while that can be heard: the soundtrack gives way until two seconds after the last call. */
+  own() { this.ownUntil = performance.now() + 2000; }
+  get owned() { return performance.now() < this.ownUntil; }
 
   /** Call from a click. */
   start() {
-    if (this.ctx) { void this.ctx.resume(); return; }
+    if (this.ctx) { this.wake(); return; }
     if (typeof AudioContext === 'undefined') return;
     const c = (this.ctx = new AudioContext());
+    // A phone call or another app takes the sound away, and some phones give it back only after the next touch.
+    for (const t of ['pointerup', 'touchend', 'keydown'] as const) addEventListener(t, () => { if (c.state !== 'running' && !document.hidden) this.wake(); }, { capture: true, passive: true });
     const squash = c.createDynamicsCompressor();
     this.out = c.createGain();
     this.out.gain.value = this.vol;
@@ -21,6 +33,7 @@ class Audio {
     this.noise = c.createBuffer(1, c.sampleRate * 9, c.sampleRate); // long enough that nobody hears it repeat
     const d = this.noise.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    for (const f of this.onStart) f(c);
   }
 
   set volume(v: number) { this.vol = v; if (this.ctx && !this.hushed) this.out.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05); }
@@ -34,8 +47,11 @@ class Audio {
   private hushed = false;
   hush(on: boolean) { this.hushed = on; if (this.ctx) this.out.gain.setTargetAtTime(on ? 0 : this.vol, this.ctx.currentTime, 0.08); }
   /** Stop the sound engine while the page is out of sight, such as a locked phone. */
-  sleep(on: boolean) { if (this.ctx) void (on ? this.ctx.suspend() : this.ctx.resume()); }
+  sleep(on: boolean) { if (!on) this.wake(); else void this.ctx?.suspend().catch(() => {}); }
+  private wake() { void this.ctx?.resume().catch(() => {}); } // refused until the next touch
 
+  /** The browser has not allowed any sound yet. */
+  get waits() { return this.ctx?.state === 'suspended' && !document.hidden; }
   /** Is anybody listening? */
   get on() { return !!this.ctx && !this.hushed && this.vol > 0; }
   /** The sound engine and the way to the loudspeaker, for whoever builds a longer sound of their own; null before the first click. */
@@ -45,6 +61,7 @@ class Audio {
 
   private env(level: number, attack: number, decay: number, at = 0) {
     const c = this.ctx!, g = c.createGain(), t = c.currentTime + at;
+    g.gain.value = 0; // it is 1 until the first event, and noise that begins a sample earlier would click
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(level, t + attack);
     g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
@@ -81,6 +98,7 @@ class Audio {
   play(name: string, level = 1) {
     if (!this.ctx || level <= 0.003) return;
     const L = level;
+    if (L > 0.15 && !this.hushed) for (const f of this.onPlay) f(name);
     switch (name) {
       case 'step': this.hiss(200 + Math.random() * 60, 0.7, 1.0 * L, 0.07, 0, 0.003, 'lowpass'); this.hiss(1500 + Math.random() * 600, 0.8, 0.2 * L, 0.045, 0.012); break; // heel, then sole
       case 'step-soft': this.hiss(650 + Math.random() * 350, 0.5, 0.22 * L, 0.11, 0, 0.02); break;
@@ -105,6 +123,7 @@ class Audio {
       case 'splash': this.hiss(1400, 0.4, 0.4 * L, 0.55, 0, 0.01, 'bandpass', 400); break;
       case 'bump': this.hiss(140, 0.7, 0.5 * L, 0.2); this.tone(90, 0.2 * L, 0.15, 'sine', 0, 0.003, 50); break;
       case 'mount': this.hiss(700, 1.4, 0.10 * L, 0.08); break;
+      case 'door': this.tone(96, 0.3 * L, 0.11, 'sine', 0, 0.002, 58); this.hiss(420, 0.9, 0.4 * L, 0.05, 0, 0.002, 'lowpass'); this.hiss(1900, 2, 0.05 * L, 0.03, 0.018); break; // of a car, falling shut
       case 'pop': this.tone(340, 0.13 * L, 0.10, 'sine', 0, 0.004, 760); break;
       case 'poof': this.hiss(700, 0.5, 0.12 * L, 0.25, 0, 0.01, 'lowpass', 200); break;
       case 'nope': this.tone(196, 0.09 * L, 0.12, 'square'); this.tone(165, 0.09 * L, 0.18, 'square', 0.11); break;
@@ -128,11 +147,14 @@ class Audio {
   }
 
   /** Continuous sound, adjusted every frame. Level 0 fades it out. */
-  loop(name: 'engine' | 'motor' | 'jet' | 'rotor' | 'hover' | 'water' | 'wind' | 'rain' | 'train' | 'crowd' | 'surf' | 'hum' | 'city' | 'breeze' | 'crickets' | 'cicadas' | 'prop', level: number, pitch = 1) {
+  loop(name: 'engine' | 'motor' | 'jet' | 'rotor' | 'hover' | 'water' | 'wind' | 'rain' | 'train' | 'crowd' | 'surf' | 'hum' | 'drag' | 'line' | 'city' | 'breeze' | 'crickets' | 'cicadas' | 'prop' | 'skid', level: number, pitch = 1) {
     const l = this.loops.get(name);
     if (!this.ctx) return;
-    if (l) l.set(level, pitch); else if (level > 0.001) { const n = this.make(name); this.loops.set(name, n); n.set(level, pitch); }
+    if (l) { l.idle = 0; l.set(level, (l.pitch = pitch)); } else if (level > 0.001) { const n = this.make(name); this.loops.set(name, n); n.set(level, pitch); }
   }
+  /** Once per frame. A continuous sound that nobody looks after any more fades out: its place is gone, or the world stands still behind the
+   *  veil of a teleport, and the helicopter would be heard until the new place has loaded. */
+  beat() { for (const l of this.loops.values()) if (++l.idle > 15) l.set(0, l.pitch); }
 
   private make(name: string): Loop {
     const c = this.ctx!, g = c.createGain();
@@ -159,6 +181,8 @@ class Audio {
       o.connect(a).connect(b).connect(g); o.start(); srcs.push(o);
     };
     switch (name) {
+      case 'drag': osc(610, 'triangle', 0.10); osc(1220, 'sawtooth', 0.035, 2600); air(2400, 5, 0.5, 'bandpass', 46); break; // line that a fish pulls off a reel
+      case 'line': osc(196, 'triangle', 0.10); osc(293.5, 'sine', 0.05); air(900, 9, 0.22); break; // and one that is about to have enough
       case 'engine': osc(46, 'sawtooth', 0.32, 380); osc(69, 'square', 0.12, 300); break;
       case 'motor': osc(120, 'triangle', 0.16); osc(241, 'sine', 0.06); break;
       case 'jet': air(420, 0.5, 0.75); air(1500, 0.7, 0.28); break;
@@ -166,6 +190,7 @@ class Audio {
       case 'prop': osc(74, 'sawtooth', 0.3, 520); osc(37, 'square', 0.16, 260); osc(111.6, 'triangle', 0.12); air(240, 0.8, 0.42, 'bandpass', 37); break;
       case 'hover': air(260, 0.7, 0.6, 'bandpass', 23); osc(92, 'sawtooth', 0.12, 260); break;
       case 'water': air(900, 0.5, 0.4); break;
+      case 'skid': osc(705, 'sawtooth', 0.10, 1500); osc(738, 'sawtooth', 0.08, 1500); air(1650, 2.4, 0.9); break; // rubber on the street
       case 'wind': air(380, 0.8, 0.6); break;
       case 'rain': air(2600, 0.4, 0.3, 'highpass'); air(800, 0.5, 0.16); break;
       case 'train': air(210, 0.6, 0.7, 'bandpass', 4.6); osc(58, 'sawtooth', 0.12, 200); break;
@@ -179,6 +204,7 @@ class Audio {
     }
     let quiet = 0;
     const loop: Loop = {
+      idle: 0, pitch: 1,
       set: (level, pitch) => {
         const t = c.currentTime;
         g.gain.setTargetAtTime(level, t, 0.09);

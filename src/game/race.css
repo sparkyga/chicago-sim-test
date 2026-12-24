@@ -88,9 +88,10 @@
 .is-touch .racewho button { min-height: 40px; align-items: center; padding: 5px 12px 3px; }
 .is-touch .racearrow { padding: 0 8px; top: 36%; }
 .is-touch .racecard { max-height: calc((100vh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--ui, 1)); }
-@media (orientation: portrait) and (max-height: 740px) { .is-touch .hud:has(.racecard:not([hidden])) .mid { bottom: calc(14px + env(safe-area-inset-bottom)); } }
+@media (orientation: portrait) and (max-height: 740px) { .is-touch .hud:has(.racecard:not([hidden])) .mid { bottom: calc(14px + env(safe-area-inset-bottom)); } .is-touch .hud:has(.racecard:not([hidden])) .stick { visibility: hidden; } }
 /* Large letters: the card takes the place of the stick, which nobody needs now. */
 @media (orientation: portrait) { .is-touch .hud.big:has(.racecard:not([hidden])) .mid { bottom: calc(12px + env(safe-area-inset-bottom)); } .is-touch .hud.big:has(.racecard:not([hidden])) .stick { visibility: hidden; } }
+.hud:has(.racecard:not([hidden])) .task { display: none; }
 @media (orientation: portrait) and (max-width: 420px) { .is-touch .racehead { gap: 10px; } .is-touch .racehead canvas { width: 92px; height: 69px; } }
 @media (orientation: portrait) { .is-touch .racewho > span { flex: 0 0 100%; } .is-touch.racing .topkeys { margin-top: 52px; } .is-touch.racing .race { left: auto; right: calc(10px + env(safe-area-inset-right)); transform: none; transform-origin: 100% 0; } .is-touch .racearrow { top: 40%; } .is-touch .racelights { top: max(24%, calc(204px + env(safe-area-inset-top))); } }
 @media (orientation: landscape) and (max-height: 480px) {

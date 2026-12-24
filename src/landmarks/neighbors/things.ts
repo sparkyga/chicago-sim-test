@@ -5,6 +5,7 @@ import { Builder } from '../../game/builder';
 import type { Game } from '../../game/game';
 import type { Local } from '../../game/locals';
 import { DOING, drift, Sketch } from '../../anim/modes';
+import type { Dogs } from '../animals/dogs';
 import { Shape } from '../../world/build/shape';
 
 /** What the neighbors hold or have beside them. */
@@ -138,47 +139,14 @@ export function accordion(g: Game, l: Local) {
   } });
 }
 
-/** A small dog who was white once, on a leash. */
-export function biscuit(g: Game, l: Local) {
+/** A small dog who was white once, on a leash. He is one of the dogs in animals/dogs.ts; here is the hand that holds him. */
+export function biscuit(g: Game & { animals?: { dogs: Dogs } }, l: Local) {
   l.pose = (time) => { K.rest(); DOING.stand(K, time, 0.021, 0); K.hand(1, 0.13, 0.93 + 0.008 * Math.sin(time * 1.3), -0.25); K.p.grip[1] = 0.95; return K.p; }; // the leash
+  const palm = (out: THREE.Vector3) => { g.locals.hand(l, 1, out); };
   g.sites.add({ id: l.id, x: l.x, z: l.z, r: R, build() {
-    const x = l.x - 0.45, z = l.z + 1.15, y = g.world.surface(x, z).y, a = Math.PI - 0.35, B = new Builder(x, y, z, a), D = B.draw, fur = 0xcdb48c, dark = 0xa98f68;
-    // Body, legs and collar, 0.36 m at the shoulder.
-    D.tube([[-0.2, 0.27, 0], [-0.1, 0.285, 0], [0.06, 0.28, 0], [0.17, 0.31, 0], [0.22, 0.36, 0]], [0.06, 0.098, 0.105, 0.095, 0.062], 9, fur);
-    for (const [px, s] of [[0.13, 1], [0.13, -1], [-0.15, 1], [-0.15, -1]]) { D.tube([[px, 0.25, s * 0.062], [px - (px < 0 ? 0.02 : 0), 0.12, s * 0.066], [px + 0.005, 0.02, s * 0.066]], [0.036, 0.024, 0.021], 6, fur); D.ball(px + 0.02, 0.02, s * 0.066, 0.034, 0.02, 0.024, 6, dark); }
-    D.tube([[0.195, 0.335, 0], [0.225, 0.365, 0]], [0.072, 0.07], 9, 0xb5342c);
-    const head = new Shape(), tail = new Shape();
-    head.ball(0.02, 0.04, 0, 0.074, 0.068, 0.066, 9, fur); head.tube([[0.06, 0.03, 0], [0.13, 0.015, 0]], [0.04, 0.028], 7, fur); head.ball(0.14, 0.024, 0, 0.014, 0.012, 0.015, 6, 0x1f1a19);
-    for (const s of [1, -1]) { head.ball(0.068, 0.062, s * 0.034, 0.008, 0.009, 0.008, 5, 0x1f1a19); head.tube([[0, 0.092, s * 0.045], [-0.008, 0.075, s * 0.075], [0.004, 0.02, s * 0.085]], [[0.02, 0.012], [0.03, 0.012], [0.014, 0.008]], 6, dark); }
-    tail.tube([[0, 0, 0], [-0.05, 0.08, 0], [-0.045, 0.16, 0]], [0.026, 0.024, 0.01], 6, fur);
-    const H = solid(head), T = solid(tail), leash = new THREE.Mesh(STRAP, solidMaterial());
-    H.position.set(0.24, 0.41, 0); T.position.set(-0.21, 0.31, 0);
-    const root = new THREE.Group();
-    root.add(B.group(H, T), leash);
-    B.post(0, 0, 0.24, 0, 0.45);
-    const neck = B.world(0.2, 0.42, 0), from = new THREE.Vector3(), to = new THREE.Vector3(...neck), up = new THREE.Vector3(0, 1, 0);
-    let t = 0, turn = 0, nod = 0;
-    return { root, solids: B.solids, update(dt) {
-      t += dt;
-      const P = g.player, d = far(g, l), near = d < 7, q = g.locals.figure(l);
-      root.visible = !!q;
-      T.rotation.x = Math.sin(t * (near ? 13 : 5)) * (near ? 0.55 : 0.22);
-      let k = near ? Math.atan2(P.x - x, P.z - z) - Math.PI / 2 - a : Math.sin(t * 0.31) * 0.7;
-      k = ((k + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-      const f = 1 - Math.exp(-4 * dt);
-      turn += (Math.max(-1.1, Math.min(1.1, k)) - turn) * f; nod += ((near ? 0.32 : 0.02) - nod) * f;
-      H.rotation.set(0, turn, nod, 'YXZ');
-      if (!q) return;
-      g.locals.hand(l, 1, from);
-      leash.position.addVectors(from, to).multiplyScalar(0.5);
-      leash.scale.set(1, from.distanceTo(to), 1);
-      leash.quaternion.setFromUnitVectors(up, from.sub(to).normalize());
-    } };
+    return { root: new THREE.Group(), update() { const q = g.locals.figure(l); if (q) g.animals?.dogs.post(l.id, q, 'terrier', 0, -1, palm); } };
   } });
 }
-const STRAP = new THREE.CylinderGeometry(0.008, 0.008, 1, 5);
-let red: THREE.MeshLambertMaterial | null = null;
-const solidMaterial = () => (red ??= new THREE.MeshLambertMaterial({ color: 0x9c3630 }));
 
 /** A cart of books at a dollar each. */
 export function bookcart(g: Game, l: Local) {

@@ -21,7 +21,7 @@ const { open, suite } = require('./lib.cjs');
     if (r && (r.right > innerWidth + 1 || r.left < -1 || n.scrollWidth > n.clientWidth + 1)) bad.push('the note is cut off');
     return bad.length ? `${what}: ${bad.join(', ')}` : '';
   }, what); if (q) probs.push(q); };
-  await run(() => { window.P = sim.player; window.S = sim.store.data; window.peek = () => sim.game.act?.peek?.() ?? null; window.settle = (n = 900) => { for (let i = 0; i < n; i++) { sim.advance(1 / 30, 1 / 60); const q = peek(); if (!q || (q.phase === 'aim' && (q.state ?? 'rest') !== 'roll')) return q; } return peek(); }; window.toward = (x, z) => { P.yaw = Math.atan2(P.x - x, P.z - z); P.pitch = 0; }; });
+  await run(() => { window.P = sim.player; window.S = sim.store.data; window.peek = () => sim.game.act?.peek?.() ?? null; window.settle = (n = 900) => { for (let i = 0; i < n; i++) { sim.advance(1 / 30, 1 / 60); const q = peek(); if (!q || q.phase === 'card' || (q.phase === 'aim' && (q.state ?? 'rest') !== 'roll')) return q; } return peek(); }; window.toward = (x, z) => { P.yaw = Math.atan2(P.x - x, P.z - z); P.pitch = 0; }; });
   /** Walk with the left thumb toward a point until the prompt shows. */
   const thumbTo = async (x, z, label) => { const sx = 86, sy = H - 92; await run(([x, z]) => toward(x, z), [x, z]); await down(1, sx, sy); await move(1, sx, sy - 56); for (let i = 0; i < 40; i++) { const l = await run(([x, z]) => { toward(x, z); sim.advance(0.1); return sim.game.prompts.current?.label ?? ''; }, [x, z]); if (l === label) break; } await up(1); await adv(0.2); return run(() => sim.game.prompts.current?.label ?? ''); };
 
@@ -30,27 +30,40 @@ const { open, suite } = require('./lib.cjs');
   let l = await thumbTo(1246.4, -1537.2, 'Take a putter');
   await look('hut'); await tap('.prompt'); await adv(0.2);
   l += `, ${await thumbTo(1246.6, -1533.6, 'Play hole 1')}`;
-  await tap('.prompt'); await adv(0.8); await look('hole');
+  await tap('.prompt'); await adv(0.8); await look('the look at a hole');
+  const skip = await tap('.pads button', 'Skip'); await adv(0.3); await look('hole');
   const k0 = await pads(), y0 = await run(() => P.yaw);
   await down(2, W * 0.75, H * 0.4); for (let i = 1; i <= 5; i++) await move(2, W * 0.75 - i * 8, H * 0.4); await up(2); await adv(0.1);
   const y1 = await run(() => P.yaw);
   await run((y) => { P.yaw = y; }, y0);
   await press('Putt', 36);
   let r = await run(() => settle());
-  t.ok(l === 'Take a putter, Play hole 1' && /Putt/.test(k0) && /Leave/.test(k0) && Math.abs(y1 - y0) > 0.1, `golf: walks to the hut and the tee with one thumb, drags to aim (${k0})`);
+  t.ok(l === 'Take a putter, Play hole 1' && skip && /Putt/.test(k0) && /Leave/.test(k0) && Math.abs(y1 - y0) > 0.1, `golf: walks to the hut and the tee with one thumb, drags to aim (${k0})`);
   t.ok(r?.strokes === 1 && Math.hypot(r.x, r.z) > 1, `golf: holding Putt and letting go plays a stroke of ${Math.hypot(r?.x ?? 0, r?.z ?? 0).toFixed(1)} m`);
   // Both hands: hold the button and look around at the same time.
   { const q = await at('.pads button', 'Putt'); await down(3, ...q); await adv(0.3); const a = await run(() => P.yaw); await down(2, W * 0.7, H * 0.4); await move(2, W * 0.7 - 30, H * 0.4); await adv(0.1); const c = await run(() => P.yaw); await up(2); await adv(0.05); const still = await run(() => peek()?.phase); await up(3); await adv(0.4); t.ok(Math.abs(c - a) > 0.05 && still === 'aim', `golf: a second finger aims while the first one holds the button (${(c - a).toFixed(2)}, ${still})`); }
-  await tap('.pads button', 'Leave'); await adv(0.2);
+  // To the card and on to the next tee, all with one button.
+  r = await run(() => { let n = 0; while (peek() && peek().phase !== 'card' && n++ < 8) { settle(); if (peek()?.phase === 'card') break; sim.input.set('Space', true); sim.advance(0.35); sim.input.set('Space', false); sim.advance(0.4); settle(); } return peek()?.phase; }); await adv(0.8); await look('golf, the card');
+  const k9 = await pads(), sheet = await run(() => { const c = document.querySelector('.result').getBoundingClientRect(), hits = [...document.querySelectorAll('.pads button')].filter((e) => { const q = e.getBoundingClientRect(); return e.offsetParent !== null && q.left < c.right && c.left < q.right && q.top < c.bottom && c.top < q.bottom; }).map((e) => e.textContent); return { on: c.left >= 0 && c.right <= innerWidth && c.top >= 0 && c.bottom <= innerHeight, hits, boxes: document.querySelectorAll('.result .boxes b').length }; });
+  const nextTee = await tap('.pads button', 'Hole 2'); await adv(0.2); const two = await run(() => peek()?.hole);
+  t.ok(r === 'card' && sheet.on && !sheet.hits.length && sheet.boxes === 9 && nextTee && two === 2, `golf: the card with nine boxes leaves the buttons free (${k9}), "Hole 2" goes on${sheet.hits.length ? `; under it: ${sheet.hits}` : ''}`);
+  await tap('.pads button', 'Leave'); await adv(0.3);
   t.ok(await run(() => !sim.game.act), 'golf: Leave ends it');
 
   // Driving range.
   await run(() => sim.teleport(1231.2, -1560.5, 0)); await adv(0.5);
-  l = await thumbTo(1231.2, -1567, 'Hit ten balls'); await look('bay'); await tap('.prompt'); await adv(0.6); await look('range');
+  l = await thumbTo(1231.2, -1567, 'Long drive, five balls'); await look('bay'); await tap('.prompt'); await adv(0.6); await look('range');
   const k1 = await pads();
-  await press('Swing', 63); await adv(0.4); r = await run(() => settle());
-  const far = await run(() => peek()?.longest); await tap('.pads button', 'Club'); await adv(0.1); const club = await run(() => peek()?.club);
-  t.ok(l === 'Hit ten balls' && far > 190 && r?.left === 9 && club === 'wood', `range: a drive of ${far} yards with the thumb, Club changes the club (${k1})`);
+  await press('Swing', 57); await adv(0.34 - 1 / 60); await press('Swing', 1); await adv(0.2); const swung = await run(() => ({ e: peek()?.e, phase: peek()?.phase })); await adv(2.2); await look('range, the flight'); r = await run(() => { for (let i = 0; i < 300 && peek().phase !== 'aim'; i++) sim.advance(1 / 30, 1 / 60); return peek(); });
+  t.ok(l === 'Long drive, five balls' && r?.longest > 200 && r.left === 4 && Math.abs(swung.e) < 0.03, `range: a drive of ${r?.longest} yards with the thumb, the tap is ${Math.round((swung.e ?? 9) * 1000)} thousandths off (${k1})`);
+  await tap('.pads button', 'Leave'); await adv(0.2);
+
+  // Ten balls at the flags on the upper tier: the left thumb changes the club, the buttons are the same.
+  await run(async () => { const R = (await import(new URL('/src/landmarks/lawn/range.ts', location.href).href)).RANGE, b = R.bays[12], [x, z] = R.out(b, -1.6, -0.3); await sim.teleport(x, z, 0); P.y = R.deck + 0.05; }); await adv(0.6);
+  l = await run(() => sim.game.prompts.current?.label ?? ''); await tap('.prompt'); await adv(0.6); await look('flags');
+  const club0 = await run(() => peek()?.club); await down(1, 86, H - 92); await move(1, 86, H - 150); await adv(0.12); await up(1); await adv(0.1); const club1 = await run(() => peek()?.club);
+  await press('Swing', 40); await adv(0.34 - 1 / 60); await press('Swing', 1); await adv(2.5); await look('flags, the flight'); r = await run(() => { for (let i = 0; i < 300 && peek().phase !== 'aim'; i++) sim.advance(1 / 30, 1 / 60); return peek(); });
+  t.ok(l === 'Ten balls at the flags' && club0 && club1 !== club0 && r?.left === 9, `flags: the left thumb changes the club from ${club0} to ${club1}, a ball is hit with the thumb`);
   await tap('.pads button', 'Leave'); await adv(0.2);
 
   // Bags: the board from above stands where the clock was and leaves the buttons free.
@@ -82,13 +95,25 @@ const { open, suite } = require('./lib.cjs');
     const pad = { mapping: 'standard', connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 16 }, () => ({ pressed: false })) }, set = (i, v) => { pad.buttons[i].pressed = v; }, out = {};
     navigator.getGamepads = () => [pad];
     await sim.teleport(1257.7, -1527.7, -1.9); sim.advance(0.5); out.label = sim.game.prompts.current?.label;
-    set(2, true); sim.advance(0.1); set(2, false); sim.advance(0.6); out.act = sim.game.act?.title;
+    set(2, true); sim.advance(0.1); set(2, false); sim.advance(0.6); out.act = sim.game.act?.title; if (peek()?.phase === 'look') { set(0, true); sim.advance(0.05); set(0, false); sim.advance(0.1); }
     const y = P.yaw; pad.axes[0] = 0.8; sim.advance(0.6); pad.axes[0] = 0; out.turn = P.yaw - y; P.yaw = y;
     set(0, true); sim.advance(0.5); set(0, false); out.n = settle()?.strokes;
     set(2, true); sim.advance(0.1); set(2, false); sim.advance(0.1); out.left = !sim.game.act; navigator.getGamepads = () => []; sim.advance(0.1);
     return out;
   });
   t.ok(r.label === 'Play hole 2' && /Hole 2/.test(r.act) && r.turn < -0.05 && r.n === 1 && r.left, `gamepad: starts a hole, aims with the stick, putts and leaves (${r.act})`);
+
+  // Ten balls at the flags with the pad: A swings back and taps, the left stick aims and changes the club, X leaves.
+  r = await run(async () => {
+    const pad = { mapping: 'standard', connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 16 }, () => ({ pressed: false })) }, set = (i, v) => { pad.buttons[i].pressed = v; }, stick = (x, y, s) => { pad.axes[0] = x; pad.axes[1] = y; sim.advance(s, 1 / 60); pad.axes[0] = pad.axes[1] = 0; sim.advance(1 / 60); }, out = {};
+    navigator.getGamepads = () => [pad];
+    const R = (await import(new URL('/src/landmarks/lawn/range.ts', location.href).href)).RANGE, b = R.bays[14], [x, z] = R.out(b, -1.6, -0.3);
+    await sim.teleport(x, z, 0); P.y = R.deck + 0.05; sim.advance(0.6); out.label = sim.game.prompts.current?.label; set(2, true); sim.advance(0.1); set(2, false); sim.advance(0.6); out.game = peek()?.game;
+    const c0 = peek().club; stick(0, -0.9, 0.1); out.club = [c0, peek().club]; const y = P.yaw; stick(0.8, 0, 0.5); out.turn = P.yaw - y; P.yaw = y;
+    set(0, true); sim.advance(0.7, 1 / 60); set(0, false); sim.advance(20 / 60, 1 / 60); set(0, true); sim.advance(1 / 60, 1 / 60); set(0, false); sim.advance(0.2); out.e = peek().e; out.phase = peek().phase; for (let i = 0; i < 400 && peek().phase !== 'aim'; i++) sim.advance(1 / 30, 1 / 60); out.left = peek().left;
+    set(2, true); sim.advance(0.1); set(2, false); sim.advance(0.3); out.gone = !sim.game.act; navigator.getGamepads = () => []; sim.advance(0.1); return out;
+  });
+  t.ok(r.game === 'pins' && r.club[0] !== r.club[1] && r.turn < -0.02 && r.phase === 'fly' && Math.abs(r.e) < 0.04 && r.left === 9 && r.gone, `gamepad: flags, the stick aims and changes ${r.club?.join(' to ')}, A swings and taps ${Math.round((r.e ?? 9) * 1000)} thousandths off, X leaves${r.gone && r.left === 9 ? '' : JSON.stringify(r)}`);
 
   // The same pad with bags and stones: A throws and flicks, B takes other bags or another stone, X leaves, Y is the view, the left stick aims and leans.
   r = await run(async () => {

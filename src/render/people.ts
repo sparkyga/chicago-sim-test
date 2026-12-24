@@ -3,9 +3,9 @@ import { clip, clipsReady, type Motion } from '../anim/clips';
 import { CODE, closeUp, distant } from '../anim/folk';
 import { DOING, Sketch } from '../anim/modes';
 import { Mover } from '../anim/mover';
-import { B, Body } from '../anim/rig';
+import { B, Body, type V3 } from '../anim/rig';
 import { Bend, bends, bent, PLAIN, SKIN } from '../anim/skin';
-import { between, cloth, fingers, head, pose, type Pose } from '../anim/solve';
+import { between, cloth, fingers, head, pose, reach, type Pose, type Reach } from '../anim/solve';
 import { bentDepth, lambert, U, type Bending } from './materials';
 import { hypot } from '../anim/quat';
 
@@ -51,6 +51,9 @@ export interface Person {
   on?: { x: number; y: number; z: number; a: number } | null;
   /** A point in the world they look at, as far as a neck turns. */
   look?: { x: number; y: number; z: number } | null;
+  /** A hand that something outside has hold of, such as a leash, while the rest of them goes on as ever. `at` says where its palm is, in their own frame as if they were of average height; it is
+   *  told where that hand would be by itself. Null lets go. Seen only close up. */
+  led?: { hand: 0 | 1; at: (own: V3) => V3 | null } | null;
   /** Something in the right and the left hand. It gets the frame of the hand, which hangs along -y with the thumb toward +x, and is only seen close up. */
   holds?: [THREE.Object3D | null, THREE.Object3D | null];
 }
@@ -149,13 +152,15 @@ class Actor {
   private mover: Mover | null = null; private roams = false; private calm = 9; private acts = '';
   /** Seconds since the last picture. */
   wait = 0;
+  /** On the way. The feet of these stay on the ground only if every picture has a pose of its own. */
+  get walks() { return this.roams; }
   /** Neither on the way anywhere nor changing from one thing to another. */
   get quiet() { return !this.roams && this.fade >= 1; }
 
   /** Begin with somebody else. */
   take(p: Person, slot: number) {
     if (this.who !== p) this.mover = null;
-    this.who = p; this.slot = slot; this.fade = 1; this.does = null; this.left = this.down = 0; this.wait = 0; this.grips.fill(0.27); this.roams = false; this.calm = 9; this.acts = '';
+    this.who = p; this.slot = slot; this.fade = 1; this.does = null; this.left = this.down = 0; this.wait = 0; this.grips.fill(0.27); this.roams = false; this.calm = 9; this.acts = ''; this.pull = 0;
   }
 
   /** `close` is for those whose feet can be seen: they step on the ground as it is. */
@@ -181,7 +186,7 @@ class Actor {
       }
       this.does = does; this.time = 0;
       // The engine takes them over in whatever pose they are; whoever comes near walking goes on at the same part of the stride.
-      if (roams) { const M = (this.mover ??= new Mover(Math.floor(p.phase * 1e6) + 1)); if (first) { M.reset(); M.phase = (p.phase + p.stride) % 1; } else M.adopt(this.was); this.acts = ''; this.way = styleOf(p); // chosen once, or it would change with every change of speed
+      if (roams) { const M = (this.mover ??= this.engine(p)); if (first) { M.reset(); M.phase = (p.phase + p.stride) % 1; } else M.adopt(this.was); this.acts = ''; this.way = styleOf(p); // chosen once, or it would change with every change of speed
         if (!first && Math.max(this.was.p[B.footR * 3 + 1], this.was.p[B.footL * 3 + 1]) > 0.13) { this.fade = 0; this.over = 0.32; } // legs that were crossed come down before they walk
       }
     }
@@ -192,6 +197,7 @@ class Actor {
     else if (p.bones) { b.copy(p.bones.body); for (const i of [0, 1] as const) this.grasp(i, p.bones.grip?.[i] ?? 0.27, 0, dt); }
     else if (m) { m.sample(p.move ? p.move.t : this.time, b); b.solve(); for (const i of [0, 1] as const) this.grasp(i, m.grips?.[i] ?? 0.35, 0, dt); if (!p.move && !m.loop && this.time >= m.length) p.motion = null; }
     else if (p.pose) { const q = typeof p.pose === 'function' ? p.pose(t) : p.pose; pose(b, q); this.close(q, dt); } else { sketch(p.mode, t + p.phase * 60, p.phase, p.speed, p.seat); pose(b, S.p); this.close(S.p, dt); }
+    if (p.led || this.pull > 0.01) this.lead(p, first ? 1 : dt, !p.bones && !m && !p.pose);
     this.x = x; this.y = y; this.z = z; this.yaw = yaw; this.on = !!o;
     if (!roams && (p.look || Math.abs(this.left) + Math.abs(this.down) > 0.01)) this.watch(p, dt);
     if (this.fade < 1) { this.fade = Math.min(1, this.fade + dt / this.over); const k = this.fade * this.fade * (3 - 2 * this.fade); if (k < 1) between(this.was, b, b, k); }
@@ -213,6 +219,11 @@ class Actor {
     p.stride = (M.phase - p.phase + 2) % 1;
     for (const i of [0, 1] as const) this.grasp(i, i && p.folk.wear & WEAR.bag ? 0.9 : M.running ? 0.5 : 0.27, 0, dt);
   }
+  private engine(p: Person) {
+    const M = new Mover(Math.floor(p.phase * 1e6) + 1);
+    M.onstep = (_, k) => { const q = this.who; if (q && !q.on && People.onstep) People.onstep(q.x, q.z, q.y, k); };
+    return M;
+  }
   private now = 0; private way = 'plain'; private sight = { yaw: 0, pitch: 0 };
   private floor = (x: number, z: number) => { const p = this.who!, s = p.scale; return Math.abs(x * s - p.x) + Math.abs(z * s - p.z) < 5 ? People.ground!(x * s, z * s, p.y + 0.6, p) / s : null; };
   /** The mode as a movement for the upper body. It goes on while it fades, when they do something else already. */
@@ -220,7 +231,15 @@ class Actor {
   private gesture: Motion = { length: 1, loop: true, sample: (_, o) => { const p = this.who!; sketch(this.last, this.now, p.phase, p.speed); pose(W2, S.p); o.hips.set(W2.hips); o.q.set(W2.q); } };
 
   private close(q: Pose, dt: number) { for (const i of [0, 1] as const) this.grasp(i, q.grip?.[i] ?? (q.bar?.[i] ? 0.92 : q.palm?.[i] ? 0.1 : 0.27), q.point?.[i] ?? 0, dt); }
-  private grasp(i: 0 | 1, g: number, point: number, dt: number) { this.grips[i] += (g - this.grips[i]) * (1 - Math.exp(-14 * dt)); fingers(this.bend, i, this.grips[i], point); }
+  /** The hand that is held from outside, on top of everything else. */
+  private pull = 0; private side: 0 | 1 = 0; private goal: Reach = { at: [0, 0, 0], grip: 0.95, k: 0 }; private own: V3 = [0, 0, 0];
+  private lead(p: Person, dt: number, free: boolean) {
+    const b = this.body, g = this.goal, w = this.own; if (p.led) this.side = p.led.hand;
+    const i = this.side, j = (i ? B.handL : B.handR) * 3; w[0] = b.p[j]; w[1] = b.p[j + 1]; w[2] = b.p[j + 2];
+    const at = p.led && free ? p.led.at(w) : null; if (at) { g.at[0] = at[0]; g.at[1] = at[1]; g.at[2] = at[2]; }
+    this.pull += ((at ? 1 : 0) - this.pull) * (1 - Math.exp(-9 * dt)); g.k = this.pull; if (g.k > 0.01) reach(b, i, g);
+  }
+  private grasp(i: 0 | 1, g: number, point: number, dt: number) { if (this.pull > 0.5 && i === this.side) { g = 0.95; point = 0; } this.grips[i] += (g - this.grips[i]) * (1 - Math.exp(-14 * dt)); fingers(this.bend, i, this.grips[i], point); }
 
   /** How far they would have to turn their eyes to the left and down. */
   private toL = 0; private toD = 0;
@@ -335,11 +354,21 @@ export class People {
   /** Height of the ground under a foot at a place of the world: see `World.footing`. The game sets it. */
   static ground: ((x: number, z: number, most: number, from: { x: number; y: number; z: number }) => number) | null = null;
 
+  /** All crowds that there are, and whoever is within `r` metres of a spot and about as high up: to see whether a place is taken. */
+  private static crowds = new Set<People>();
+  static at(x: number, y: number, z: number, r: number): Person | null {
+    for (const c of People.crowds) for (const p of c.all) if (!p.hidden && Math.abs(p.x - x) < r && Math.abs(p.z - z) < r && Math.abs(p.y - y) < 1 && Math.hypot(p.x - x, p.z - z) < r) return p;
+    return null;
+  }
+  /** A foot of somebody close by comes down: where, and how hard. */
+  static onstep: ((x: number, z: number, y: number, force: number) => void) | null = null;
+
   constructor(readonly max: number, private far = 170, private split = 26) {
     const p = parts();
     this.near = new Batch(Math.min(max, 60), p.near, p.mat, p.depth, true);
     this.plain = new Batch(max, p.far, p.mat, p.depth, true);
     this.root.add(this.near.mesh, this.plain.mesh);
+    People.crowds.add(this);
   }
 
   add(p: Partial<Person> & { x: number; y: number; z: number }): Person {
@@ -376,8 +405,8 @@ export class People {
       if (!close && a) { this.leave(p); a = undefined; }
       close = !!a;
       if (a) {
-        // Twenty steps away nobody can tell whether a figure moves sixty times a second or twenty, and closer up not with somebody who just sits there.
-        const every = p.keen || p.bones || p.move ? 1 : a.quiet && CALM.has(p.mode) && !p.motion && !p.pose ? (d < 9 ? 1 : d < 49 ? 2 : 4) : d < 64 ? 1 : d < 169 ? 2 : 3;
+        // Twenty steps away nobody can tell whether somebody claps sixty times a second or twenty, and closer up not with somebody who just sits there.
+        const every = p.keen || p.bones || p.move || a.walks ? 1 : a.quiet && CALM.has(p.mode) && !p.motion && !p.pose ? (d < 9 ? 1 : d < 49 ? 2 : 4) : d < 64 ? 1 : d < 169 ? 2 : 3;
         a.wait += dt;
         if (every === 1 || (this.frame + k) % every === 0 || a.wait >= 1) { a.update(p, Math.min(a.wait, 0.2), T, d < 81); a.wait = 0; }
         if (p.holds) for (const i of [0, 1] as const) { const o = p.holds[i]; if (!o) continue; if (o.parent !== this.root) this.root.add(o); o.visible = true; a.hold(p, i, o); }
@@ -397,7 +426,7 @@ export class People {
     return out.multiplyScalar(p.scale).applyAxisAngle(UP, p.yaw + Math.PI / 2).add(V.set(p.x, p.y, p.z));
   }
 
-  dispose() { for (const p of [...this.acts.keys()]) this.leave(p); for (const b of [this.near, this.plain]) b.mesh.geometry.dispose(); }
+  dispose() { People.crowds.delete(this); for (const p of [...this.acts.keys()]) this.leave(p); for (const b of [this.near, this.plain]) b.mesh.geometry.dispose(); }
 }
 
 const SKINS = [0xf3cfb3, 0xe3ad88, 0xc78a5f, 0x9a6038, 0x704327, 0x4b2c1c], HAIRS = [0x1f1a19, 0x2c1f18, 0x4e3020, 0x7a5232, 0xd8b36a, 0xa5482a, 0xa9a7a3];
