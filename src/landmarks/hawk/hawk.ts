@@ -1,0 +1,356 @@
+import * as THREE from 'three';
+import { Sketch } from '../../anim/modes';
+import { audio } from '../../core/audio';
+import { chicagoHour } from '../../core/clock';
+import { key, type Key } from '../../core/input';
+import type { Act, Game } from '../../game/game';
+import type { Built } from '../../game/sites';
+import { EYE } from '../../player/player';
+import { U } from '../../render/materials';
+import { People, WEAR, folk, type Folk, type Person } from '../../render/people';
+import { card, judge } from '../../ui/card';
+import { ball as ballShape, dye, glove, GOLD, PALE, Signs, Trail, Words } from '../baseball/cues';
+import { tamed } from '../baseball/flight';
+import { blend, play } from '../baseball/moves';
+import { Radio } from '../baseball/radio';
+import { CLOSED } from '../street/closed';
+import type { Car } from './block';
+import { body, KEYS, SPAN } from './bodies';
+import { chart } from './chart';
+import { Eye } from './eye';
+import { wrap, type Doing } from './legs';
+import { PLACES, type Place, type Tip } from './places';
+import { bars, corner, heap } from './props';
+import { BALLS, HEAVE, IDLE, MEDALS, MOST, PACE, Round, type Said } from './round';
+
+/** Ballhawk: home runs come over the wall, and somebody has to be there. The rules are in round.ts, the camera in eye.ts; here is what one sees and hears, and the buttons. */
+const { hypot, min, max, abs, atan2, sin, cos, exp, floor, PI } = Math, D = PI / 180;
+const clamp = (v: number, a = 0, b = 1) => min(b, max(a, v)), soft = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const REACH = key('Space', 'Space', 'Reach'), RUN = key('KeyW', 'W A S D', 'Run'), LEAVE = key('KeyE', 'E', 'Leave'), VIEW = key('KeyV', 'V', 'View'), THROW = key('Space', 'Space', 'Throw it back'), KEEP = key('KeyE', 'E', 'Keep it'), AGAIN = key('Space', 'Space', 'Again');
+/** Signs, in the order in which they are drawn. */
+const SHADE = 0, TARGET = 1, CLOSING = 2, HOOP = 3, MARK = 4, GLARE = 5, LAMP = 6, SIGNS = ['shade', 'spot', 'spot', 'ring', 'dot', 'dot', 'dot', 'dot'] as const;
+
+/** What the radio knows about whoever comes up. It is always right, but it does not say much. */
+const HINT: Record<Tip, readonly string[]> = {
+  west: ['A righty up. Pulls everything.', 'Righty. The left fielder takes two steps to the line.', 'A righty who has never hit one to right.'],
+  east: ['A lefty up, going the other way today.', 'Lefty. Those tend to drift toward Sheffield.', 'A lefty up. The wind knows what to do.'],
+  deep: ['A big one coming up. Kenmore has been warned.', 'This one hits them a long way. Back up a little.', 'Somebody up the block should move their car.'],
+  short: ['High ones, from this one. High, not far.', 'This one hits them straight up. Stay close.', 'They just clear the wall, usually. Usually is enough.'],
+};
+const PLAIN = ['Next one up.', 'Here comes another one.', 'Somebody is on deck. Now somebody is up.'], THEIRS = ['Visitors.', 'For the visitors.', 'That is the visitors.'];
+/** Words for how one got it. */
+const SAY = { fly: 'On the fly', hop: 'After one hop', pick: 'Picked up' } as const, HOW: Partial<Record<Doing, string>> = { dive: 'Flat out', leap: 'Off the ground', stretch: 'At full stretch', fish: 'From under a car' };
+
+export class Hawk {
+  private act: Act; on = false; private R: Round | null = null; private place!: Place;
+  private live: { place: Place; people: People; mates: Person[]; rail: Person[]; bars: THREE.Mesh; glove: THREE.Object3D; root: THREE.Object3D; heap: THREE.Mesh | null } | null = null;
+  private group = new THREE.Group(); private white = ballShape(); private trail = new Trail(150); private signs = new Signs(SIGNS); private words: Words; private radio: Radio; private mitt = glove();
+  private eye: Eye; private first = false; private foot: 'first' | 'third' = 'third';
+  private S = new Sketch(); private W = new Sketch(); private was: Doing | 'show' | 'heave' | 'wait' = 'run'; private mixed = 1;
+  private pressed = { t: -1e9 }; private last = { yaw: 0, pitch: 0 }; private clock = 0; private hush = 0; private over = 0; private seen = false; private glint = { from: 9, till: 9 };
+  private alarm: { car: Car; t: number; next: number } | null = null; private rounds = 0; private roof: Car | null = null;
+  /** Where the ball is drawn: the glove takes it over at the moment of the catch. */
+  private at = new THREE.Vector3(); private ago = 0;
+
+  constructor(private g: Game) {
+    this.eye = new Eye(g.world, PI); this.words = new Words(g, 3); this.radio = new Radio(g);
+    this.group.add(this.white, this.trail.mesh, this.signs.mesh); this.group.visible = false; this.group.name = 'hawk';
+    this.white.frustumCulled = false; this.white.receiveShadow = false;
+    g.stage.scene.add(this.group);
+    this.act = { title: 'Ballhawk', game: 'hawk', keys: [], why: 'Finish the round first, or leave it with E', update: (dt) => this.update(dt), view: (dt, cam) => this.view(dt, cam), pose: (dt) => this.pose(dt), cancel: () => this.clean() };
+    const note = () => { this.pressed.t = performance.now(); };
+    addEventListener('keydown', (e) => { if (!e.repeat && (e.code === 'Space' || e.code === 'Enter')) note(); }, true); addEventListener('pointerdown', note, true);
+  }
+  /** For tests. */
+  peek() { return { round: this.R, on: this.on, eye: this.eye, seen: this.seen, place: this.place, live: this.live, alarm: this.alarm, ball: this.at, first: this.first }; }
+
+  // -------------------------------------------------------------- the corner --
+  build(p: Place): Built {
+    const { g } = this, w = g.world, B = corner(w, p), people = new People(p.rail.length + p.mates.length, 190, 62), sheet = bars(w, p), mitt = glove(), [x, z, yaw] = p.chair;
+    mitt.position.set(0.02, 0.50, 0.02); mitt.rotation.set(1.35, 0.5, 0.2);
+    // The regulars stand about by the chair until something happens. One has a grey beard's worth of patience, both have a cap.
+    const cold = this.cold, wear = (i: number): Folk => ({ skin: [0xe3ad88, 0x9a6038][i], hair: [0xa9a7a3, 0x2c1f18][i], top: [0x5a6b86, 0x8a6f58][i], low: [0x55606a, 0x6b5b4b][i], accent: [0x33486b, 0x4a5a44][i], wear: WEAR.cap | (cold ? WEAR.coat : i ? WEAR.vest : 0) });
+    const mates = p.mates.map((_, i) => { const a = yaw + (i ? -0.9 : 0.95), X = x - sin(a) * 1.5, Z = z - cos(a) * 1.5; return people.add({ x: X, z: Z, y: w.surface(X, Z).y, yaw: atan2(X - x + (i ? 0.6 : -0.6), Z - z), mode: 'stand', scale: [0.97, 1.03][i], phase: 0.17 + i * 0.4, folk: wear(i), holds: [null, glove()] }); });
+    g.stage.scene.add(people.root); people.root.name = 'hawk people';
+    const root = B.group(mitt);
+    sheet.position.sub(root.position); sheet.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), -root.rotation.y); sheet.rotation.y = -root.rotation.y; root.add(sheet);
+    this.live = { place: p, people, mates, rail: [], bars: sheet, glove: mitt, root, heap: null };
+    return { root, solids: B.solids, floors: B.floors, dispose: () => { if (this.on && this.place === p) this.leave(); people.dispose(); people.root.removeFromParent(); for (const m of mates) m.holds?.[1]?.removeFromParent(); if (this.live?.place === p) this.live = null; } };
+  }
+  private get cold() { return U.uSnow.value > 0.05 || U.uLeaf.value < 0.25; }
+
+  /** Every frame, wherever one is. */
+  each(dt: number) {
+    const { g, live } = this;
+    if (this.on) this.words.update(dt);
+    if (!live) return;
+    const P = g.player, [x, z] = live.place.chair, d = hypot(P.x - x, P.z - z);
+    if (!this.on) {
+      if (!g.act && g.garage.walking && !P.swimming && d < 2.4 && abs(P.y - live.root.position.y) < 1.2) g.prompts.offer({ label: 'Pick up the glove', dist: d * 0.7, act: () => this.start(live.place) });
+      for (const m of live.mates) { m.look = d < 7 ? { x: P.x, y: P.y + 1.55, z: P.z } : null; const ax = m.x - P.x, az = m.z - P.z, l = hypot(ax, az); if (l < 0.62 && l > 0.01) { m.x += (ax / l) * (0.62 - l); m.z += (az / l) * (0.62 - l); } }
+      this.radio.update(dt, 0.5 * audio.near(x, z, 14));
+    }
+    if (dt > 0) live.people.update(g.stage.camera.position);
+  }
+
+  // --------------------------------------------------------------- the round --
+  start(p: Place) {
+    const { g } = this, P = g.player, how = g.store.data.counts['how:hawk'] ?? 0;
+    g.garage.forget(); // no bicycle in the street
+    this.place = p; this.on = true; this.foot = g.store.data.camera.foot; this.first = false; this.rounds = 0; this.clock = 0;
+    this.group.visible = true; g.avatar.hand(1).add(this.mitt); this.live!.glove.visible = false;
+    this.eye.begin(p.start[2]); P.autoRun = false;
+    this.deal();
+    if (how < 3) { g.store.data.counts['how:hawk'] = how + 1; g.store.touch(); g.hud.say(g.hud.how('Get under the ring before it closes. Space reaches farther.', 'Get under the ring before it closes. Reach stretches farther.'), 6); }
+    g.act = this.act;
+  }
+  private deal() {
+    const { g, place: p, live } = this;
+    card(g).close(); this.over = 0; this.alarm = null; this.hush = 0; this.seen = false; this.was = 'run'; this.mixed = 1;
+    CLOSED.box = p.shut; live!.bars.visible = true;
+    this.R = new Round(g.world, p, tamed(g.stage.conditions.wind)); this.R.say = (e) => this.heard(e);
+    if (this.rounds++) { this.eye.begin(p.start[2]); this.R.T = -2.4; }
+    this.pile(0); this.trail.clear(); this.stand();
+    // Six people at the rail over the street, their backs to it.
+    for (const q of live!.rail) live!.people.remove(q);
+    const rnd = Math.random; live!.rail = p.rail.map(([x, y, z]) => live!.people.add({ x: x + 0.8 * (rnd() - 0.5), y, z: z + 0.3, yaw: PI + 0.5 * (rnd() - 0.5), mode: 'stand', scale: 0.95 + 0.1 * rnd(), phase: rnd(), folk: folk(rnd, { fan: true, cold: this.cold }) }));
+    this.errs = p.rail.map(() => { const a = rnd() * 2 * PI, r = 3.6 * Math.sqrt(rnd()); return [cos(a) * r, sin(a) * r]; });
+  }
+  private errs: number[][] = [];
+  private stand() { const P = this.g.player, m = this.R!.me; P.x = m.x; P.z = m.z; P.y = m.y; P.vx = P.vz = P.vy = 0; P.grounded = true; P.eyeY = P.y + EYE; P.yaw = this.last.yaw = this.eye.yaw; P.pitch = this.last.pitch = 0; }
+
+  private leave() { if (this.g.act === this.act) this.g.act = null; this.clean(); }
+  /** Everything back as it was, whenever it ends. */
+  private clean() {
+    if (!this.on) return;
+    const { g, live } = this, P = g.player, m = this.R!.me, st = g.stage;
+    this.on = false; CLOSED.box = null; card(g).close();
+    this.mitt.removeFromParent(); this.group.visible = false; this.trail.clear(); this.signs.clear(); this.words.clear();
+    if (live) { live.bars.visible = false; live.glove.visible = true; this.pile(0); for (const q of live.rail) live.people.remove(q); live.rail = []; const [x, z, yaw] = live.place.chair; live.mates.forEach((q, i) => { const a = yaw + (i ? -0.9 : 0.95); q.x = x - sin(a) * 1.5; q.z = z - cos(a) * 1.5; q.y = g.world.surface(q.x, q.z).y; q.mode = 'stand'; q.speed = 0; q.pose = null; q.yaw = atan2(q.x - x, q.z - z); q.look = null; }); }
+    g.avatar.part('head').visible = true; g.avatar.change(0.2);
+    st.zoom = 0; st.lens(); g.rig.cut(); g.store.data.camera.foot = this.foot;
+    const s = g.openSpot(m.x, m.z); P.place(s && hypot(s[0] - m.x, s[1] - m.z) < 4 ? s[0] : m.x, s && hypot(s[0] - m.x, s[1] - m.z) < 4 ? s[1] : m.z, this.eye.yaw); P.pitch = 0; P.autoRun = false;
+    this.R = null;
+  }
+
+  private update(raw: number) {
+    const { g } = this, I = g.input, R = this.R!, P = g.player, throwing = R.phase === 'throw' && R.wind < 0 && !R.flung;
+    let keep = false;
+    if (I.hit('KeyE')) { I.eat('KeyE'); if (throwing) keep = true; else { this.leave(); return; } }
+    if (I.hit('KeyV')) { this.first = !this.first; g.store.data.camera.foot = this.foot; this.eye.cut(); }
+    if (raw <= 0) return;
+    this.clock += raw;
+    R.prepare(3); // one try in a frame, long before anybody hits it
+    // The mouse has turned the player: here it turns the picture for a while.
+    this.eye.turn(wrap(P.yaw - this.last.yaw), P.pitch - this.last.pitch, raw);
+    const go = I.hit('Space') || I.hit('Mouse0') || I.hit('Enter'), hold = I.held('Space') || I.held('Enter');
+    if (go) { I.eat('Space'); I.eat('Mouse0'); I.eat('Enter'); }
+    if (R.phase === 'over') { this.over += raw; if (go && this.over > 0.9) { this.deal(); return; } this.stay(); this.keys(); return; }
+    const [f, r0] = I.move(), r = clamp(r0 + (I.held('ArrowRight') ? 1 : 0) - (I.held('ArrowLeft') ? 1 : 0), -1, 1), a = this.eye.yaw + this.eye.off, w = { ...IDLE, x: -sin(a) * f + cos(a) * r, z: -cos(a) * f - sin(a) * r, hold, keep };
+    // Half a frame ago is the best guess for a controller, which is only read once a frame.
+    this.ago = I.padded ? raw / 2 : clamp((performance.now() - this.pressed.t) / 1000, 0, raw);
+    if (R.wind >= 0 && !hold && I.slipped('Space')) R.wind = -1; // taken away, not let go
+    const n = max(1, Math.ceil(raw * 55));
+    for (let i = 0; i < n && this.R === R; i++) { R.step(raw / n, { ...w, press: go && !i, ago: go && !i ? this.ago : 0, keep: keep && !i }); }
+    this.stay(); this.sounds(raw); this.keys();
+  }
+  private stay() { const P = this.g.player, m = this.R!.me; P.x = m.x; P.z = m.z; P.y = m.y; P.vx = P.vy = P.vz = 0; P.grounded = true; P.eyeY = P.y + EYE; P.yaw = this.last.yaw = this.eye.yaw; P.pitch = this.last.pitch = 0; }
+  private keys() {
+    const R = this.R!, t = this.g.hud.touch, over = R.phase === 'over', K: Key[] = over ? [AGAIN, LEAVE] : R.phase === 'throw' && !R.flung ? [THROW, KEEP] : t ? [REACH, LEAVE, VIEW] : [REACH, RUN, LEAVE, VIEW];
+    this.act.keys = K;
+    const p = `${R.points} ${R.points === 1 ? 'point' : 'points'}`, i = max(1, min(BALLS, R.n + (R.phase === 'lull' || R.hit?.dud ? 1 : 0)));
+    this.act.note = over ? p : t ? `${i} of ${BALLS}, ${p}` : `Inning ${i} of ${BALLS}, ${p}`;
+  }
+
+  // ---------------------------------------------------------- what one hears --
+  private heard(e: Said) {
+    const { g } = this, R = this.R!, b = R.ball, me = R.me, near = b ? audio.near(b.x, b.z, 70) : 0, h = R.hit;
+    switch (e) {
+      case 'lull': if (R.phase === 'lull') this.announce(); break;
+      case 'crack': {
+        // From the plate it takes 0.4 seconds, and arrives without its edge.
+        audio.hiss(950, 1.1, 0.34, 0.06, 0.4, 0.001); audio.tone(430, 0.16, 0.07, 'triangle', 0.4, 0.001, 270);
+        const loud = 1 - 0.35 * U.uSnow.value;
+        audio.hiss(860, 0.45, 0.30 * loud, h!.dud ? 0.35 : 2.2, 0.55, 1.2); audio.hiss(1500, 0.7, 0.12 * loud, h!.dud ? 0.3 : 1.8, 0.6, 1.25);
+        if (h!.dud) audio.hiss(500, 0.7, 0.26, 1.0, 1.8, 0.2, 'bandpass', 300); else if (h!.visitors) audio.hiss(420, 0.7, 0.24, 1.3, 1.5, 0.3, 'bandpass', 260);
+        this.trail.clear(); this.seen = false; this.glint = this.sun(); this.roof = null; break;
+      }
+      case 'hop': { const v = min(1, abs(b!.vy) / 11); audio.hiss(310, 0.8, 0.5 * near * (0.3 + v), 0.05, 0, 0.001); audio.tone(170, 0.2 * near * v, 0.06, 'sine', 0, 0.001, 110); if (v > 0.25) g.fx.burst(b!.x, b!.y, b!.z, U.uSnow.value > 0.3 ? 12 : 5, 1.6 * v + 0.4, { size: 0.09, life: 0.5, color: U.uSnow.value > 0.3 ? 0xf4f7fa : 0xb8b0a2, alpha: 0.55, fall: 5 }); break; }
+      case 'roof': {
+        const c = R.block.carAt(b!.x, b!.z); audio.hiss(150, 0.9, 0.75 * near, 0.18, 0, 0.001); audio.tone(118, 0.42 * near, 0.34, 'triangle', 0, 0.001, 86);
+        if (c && this.roof !== c) { this.roof = c; this.alarm = { car: c, t: 3.4, next: 0.25 }; this.radio.line('A car alarm has an opinion.'); }
+        break;
+      }
+      case 'side': audio.hiss(210, 0.9, 0.5 * near, 0.12, 0, 0.001); audio.tone(150, 0.2 * near, 0.16, 'triangle', 0, 0.001, 100); break;
+      case 'wall': audio.hiss(1050, 1.3, 0.4 * near, 0.045, 0, 0.001); audio.tone(260, 0.12 * near, 0.05, 'triangle', 0, 0.001); break;
+      case 'pole': for (const f of [410, 1130, 1870]) audio.tone(f, 0.12 * near, 0.7, 'triangle', 0, 0.001); break;
+      case 'leaves': audio.hiss(3200, 0.5, 0.34 * near, 0.55, 0, 0.03); audio.hiss(1700, 0.5, 0.2 * near, 0.4, 0.05, 0.05); g.fx.burst(b!.x, b!.y, b!.z, 9, 1.6, { size: 0.13, life: 1.5, color: [0x6f9a4a, 0x8ab05a, 0x587f3c], alpha: 0.9, fall: 2.2, up: 0.4 }); break;
+      case 'under': this.words.at(1, 'Under a car', b!.x, b!.y + 1.9, b!.z, 1.6, 24); break;
+      case 'early': this.words.at(0, 'Too early', me.x, me.y + 2.15, me.z, 0.9, 24); audio.hiss(420, 0.9, 0.22, 0.05); break;
+      case 'miss': this.words.at(0, R.tried_ > 2.3 ? 'Out of reach' : 'Missed it', me.x, me.y + 2.1, me.z, 0.9, 24); break;
+      case 'vault': audio.hiss(240, 0.8, 0.3, 0.09, 0.1); audio.tone(130, 0.12, 0.12, 'triangle', 0.1, 0.002, 100); audio.hiss(900, 0.6, 0.12, 0.2, 0.05, 0.08); break;
+      case 'dive': audio.hiss(700, 0.5, 0.2, 0.25, 0, 0.05); audio.hiss(170, 0.8, 0.45, 0.18, 0.36, 0.01); break;
+      case 'caught': {
+        const q = R.got!, how = HOW[q.by]; audio.hiss(560, 0.9, 0.7, 0.045, 0, 0.001); audio.hiss(240, 0.8, 0.4, 0.07, 0, 0.001);
+        this.words.on(0, `${how && q.how !== 'pick' ? how : q.by === 'fish' ? how : SAY[q.how]}, ${q.points}`, 0.5, g.hud.touch && innerWidth < innerHeight ? 0.2 : 0.74, PACE.mine, q.how === 'fly' ? 40 : 32);
+        if (q.how === 'fly') audio.play('cheer', 0.3); if (g.hud.touch) navigator.vibrate?.(q.how === 'fly' ? 30 : 12);
+        if (!h!.visitors) this.pile(R.marks.filter((m) => m.points && !m.visitors).length); this.trail.clear(); break;
+      }
+      case 'mate': this.words.at(0, 'Somebody else has it', b!.x, b!.y + 0.9, b!.z, 1.1, 24); audio.hiss(560, 0.9, 0.5 * near, 0.045, 0, 0.001); this.trail.clear(); break;
+      case 'lost': this.words.at(0, 'Gone', b!.x, b!.y + 1.2, b!.z, 1.1, 24); this.trail.clear(); break;
+      case 'chant': this.words.clear(0); if ((g.store.data.counts['how:back'] ?? 0) < 2) { g.store.data.counts['how:back'] = (g.store.data.counts['how:back'] ?? 0) + 1; g.store.touch(); g.hud.say(g.hud.how('It is the visitors\'. Hold Space, let go when the ring closes.', 'It is the visitors\'. Hold the button, let go when the ring closes.'), 5); } break;
+      case 'thrown': case 'short': audio.hiss(620, 0.6, 0.16, 0.16, 0, 0.04, 'bandpass', 1400); break;
+      case 'back': audio.play('cheer', 1); audio.play('cheer', 0.7); this.words.on(0, 'Thrown back, 2', 0.5, 0.32, 1.2, 36); if (!g.quests.has('sender')) g.quests.complete('sender'); break;
+      case 'kept': this.hush = 2.6; break;
+      case 'over9': this.finish(); break;
+    }
+  }
+  /** A line about who comes up, so that one can already go where it may come down. */
+  private announce() {
+    const h = this.R!.next[0]; if (!h) return;
+    const pick = (L: readonly string[]) => L[floor(Math.random() * L.length)], t = h.tip ? pick(HINT[h.tip]) : pick(PLAIN), first = this.R!.n === 0;
+    if (first || h.visitors || h.tip || Math.random() < 0.4) this.g.hud.line('Radio', h.visitors ? `${pick(THEIRS)} ${h.tip ? t : ''}`.trim() : t, 3.4);
+  }
+  private sounds(dt: number) {
+    const R = this.R!, T = R.T; this.hush = max(0, this.hush - dt);
+    this.radio.update(dt, this.hush ? 0 : 0.42, R.phase === 'air' && T > 0.4 && T < 3.4 ? 1 : R.phase === 'throw' ? 0.6 : 0);
+    if (R.me.free) { this.step += R.me.speed * dt; if (this.step > 1.15) { this.step = 0; const s = U.uSnow.value > 0.3; audio.play(s ? 'step-soft' : 'step', 0.5); } }
+    // Throw it back: they clap in time and mean it.
+    if (R.phase === 'throw' && !R.flung && !this.hush) { this.beat -= dt; if (this.beat < 0) { this.beat = 0.46; this.bars_ = (this.bars_ + 1) % 4; if (this.bars_ < 3) { audio.hiss(1300, 0.8, 0.20, 0.06, 0, 0.002); audio.hiss(520, 0.6, 0.16, 0.2, 0, 0.02); } } }
+    const A = this.alarm; if (A) { A.t -= dt; A.next -= dt; if (A.next < 0) { A.next = 0.42; const n = 0.05 * audio.near(A.car.x, A.car.z, 60); audio.tone(620, n, 0.17, 'square', 0, 0.01, 790); audio.tone(790, n, 0.17, 'square', 0.2, 0.01, 620); } if (A.t < 0) this.alarm = null; }
+  }
+  private step = 0; private beat = 0; private bars_ = 0;
+  /** On a clear day the sun swallows it for a moment, unless one has sunglasses. */
+  private sun() {
+    const C = this.g.stage.conditions, h = chicagoHour(C.time), s = this.R!.hit!.spot;
+    if (this.R!.hit!.dud || h < 10 || h >= 15 || C.cloud > 0.35 || C.rain > 0.05 || C.snow > 0.05 || this.g.store.data.look.glasses === 'shades' || Math.random() < 0.35) return { from: 9, till: 9 };
+    const from = s.t - 2.5 + 0.9 * Math.random(); return { from, till: from + 0.4 };
+  }
+  private pile(n: number) { const L = this.live; if (!L) return; if (L.heap) { L.heap.removeFromParent(); L.heap.geometry.dispose(); } L.heap = heap(n); if (L.heap) L.root.add(L.heap); }
+
+  private finish() {
+    const { g } = this, R = this.R!, n = (h: string) => R.marks.filter((m) => m.how === h).length, back = R.marks.filter((m) => m.back).length;
+    this.over = 0;
+    const j = judge(g, 'hawk', R.points);
+    card(g).show({ title: 'Ballhawk', big: String(R.points), unit: `of ${MOST}`, ...j, pic: chart(g.world, this.place, R.marks), facts: [['On the fly', String(n('fly'))], ['After a hop, or picked up', String(n('hop') + n('pick'))], ['Thrown back', `${back} of 2`]] }, 600);
+    if (n('fly') >= 5 && !g.quests.has('glovework')) g.quests.complete('glovework');
+  }
+
+  // --------------------------------------------------------------- the figure --
+  private pose(dt: number) {
+    const { g, S } = this, R = this.R!, A = g.avatar, me = R.me, b = R.ball, left = R.left;
+    A.root.visible = true; A.root.position.set(me.x, me.y, me.z); A.root.rotation.set(0, me.yaw + PI / 2, 0);
+    const flung = R.flung, heave = R.phase === 'throw' && (R.wind >= 0 || (flung && flung.t < 0.8)), shows = (R.phase === 'mine' || (R.phase === 'throw' && !heave)) && me.doing === 'run', what: Hawk['was'] = heave ? 'heave' : shows ? 'show' : me.doing;
+    if (what !== this.was) { if (what !== 'run') { this.mixed = 0; A.adjust((p) => { copy(this.W, p); }); } else A.change(0.2); this.was = what; }
+    if (what === 'run') {
+      const e = b && (R.phase === 'air' || R.phase === 'loose') && !R.hit!.dud ? b : null, up = e ? atan2(e.y - me.y - 1.6, hypot(e.x - me.x, e.z - me.z)) : 0;
+      A.update(dt, 'stand', me.speed < 0.25 ? 0 : me.speed, { look: e ? -clamp(up, -0.4, 0.75) * 0.9 : 0 });
+      // The glove goes up while the ball comes down.
+      const k = R.phase === 'air' && left < 1 ? soft(1, 0.4, left) : 0;
+      if (k > 0.01) A.adjust((p) => { const h = p.hands; h[1] = [h[1][0] + (0.30 - h[1][0]) * k, h[1][1] + (1.62 - h[1][1]) * k, h[1][2] + (-0.15 - h[1][2]) * k]; h[0] = [h[0][0] + (0.27 - h[0][0]) * k * 0.7, h[0][1] + (1.36 - h[0][1]) * k * 0.7, h[0][2]]; });
+    } else {
+      const t = what === 'heave' ? (flung ? flung.t : R.wind - HEAVE.wind) : what === 'show' ? (R.phase === 'mine' ? R.since : 1 + R.since) : me.t;
+      if (what === 'heave') play(S, 'overhand', max(-0.95, t)); else if (what === 'show') play(S, KEYS.show, min(SPAN.show[1], t)); else body(S, what as Exclude<Doing, 'run'>, t);
+      this.mixed = min(1, this.mixed + dt / 0.13);
+      if (this.mixed < 1) blend(S, this.W, 1 - soft(0, 1, this.mixed));
+      A.snap(S.p);
+    }
+    A.part('head').visible = !this.first;
+    this.people(dt); this.draw();
+  }
+
+  /** The regulars, and the six at the rail. */
+  private people(dt: number) {
+    const L = this.live, R = this.R!; if (!L) return;
+    R.mates.forEach((m, i) => {
+      const q = L.mates[i], v = m.speed; q.x = m.x; q.y = m.y; q.z = m.z; q.yaw = m.yaw; q.speed = v; q.mode = v > 0.35 ? 'walk' : 'stand';
+      q.pose = m.does === 'catch' ? (m.since < 0.8 ? () => { play(this.M[i], 'catchHigh', m.since); return this.M[i].p; } : null) : m.does === 'tip' && m.since < 1.3 ? () => { play(this.M[i], KEYS.tip, m.since); return this.M[i].p; } : null;
+      q.look = R.ball && R.phase !== 'mine' ? R.ball : { x: R.me.x, y: R.me.y + 1.5, z: R.me.z };
+    });
+    const out = R.outward, caught = R.phase === 'mine' && R.got!.how === 'fly', chant = R.phase === 'throw' && !this.hush;
+    L.rail.forEach((q, i) => {
+      const x0 = this.place.rail[i], turned = R.phase !== 'lull' && !(R.phase === 'air' && (R.T < 1.2 + 0.12 * i || R.hit!.dud)) && R.phase !== 'over', s = R.hit && turned ? R.hit.spot : null, e = this.errs[i], tx = s ? s.x + e[0] : q.x, tz = s ? s.z + e[1] : 0;
+      const yaw = s ? atan2(q.x - tx, q.z - tz) : PI + 0.4 * sin(i * 2.1); q.yaw = wrap(q.yaw + wrap(yaw - q.yaw) * (1 - exp(-9 * dt))); q.z += ((turned ? x0[2] - 0.12 : x0[2] + 0.35) - q.z) * (1 - exp(-5 * dt));
+      q.mode = caught ? (i % 2 ? 'clap' : 'cheer') : chant ? (i % 3 ? 'clap' : 'shout') : 'stand';
+      const far = s ? hypot(tx - q.x, tz - q.z) : 9, down = atan2(q.y + 1.4 - R.me.y, far);
+      q.pose = out ? () => aimArm(this.Q[i], down, i) : null; q.look = R.ball && turned ? R.ball : null;
+    });
+  }
+  private M = [new Sketch(), new Sketch()]; private Q = Array.from({ length: 8 }, () => new Sketch());
+
+  // ----------------------------------------------------------------- pictures --
+  private draw() {
+    const { g, signs: S, white, trail } = this, R = this.R!, cam = g.stage.camera, C = cam.position, me = R.me, b = R.ball, W = g.world, px = (2 * Math.tan((cam.fov * D) / 2)) / innerHeight, touch = g.hud.touch;
+    S.clear();
+    const seen = !!b && (R.phase === 'air' || R.phase === 'loose') && !(R.T > this.glint.from && R.T < this.glint.till);
+    // In sight as soon as nothing is between it and the eye.
+    if (b && R.phase === 'air' && !this.seen && R.T > 1.4) this.seen = R.block.sees(C.x, C.y, C.z, b.x, b.y, b.z);
+    white.visible = false;
+    if (b && (R.phase === 'air' || R.phase === 'loose')) {
+      this.at.set(b.x, b.y, b.z);
+      const left = R.left, take = left < 0.06 && !me.free ? soft(0.06, 0, left) : 0;
+      if (take > 0) { g.avatar.root.updateMatrixWorld(true); this.palm(tmp); this.at.lerp(tmp, take * 0.9); }
+      white.visible = seen; this.put(this.at, 3.4 * px * (touch ? 1.25 : 1), C);
+      if (b.state === 'fly' && seen) trail.add(b.x, b.y, b.z, 0.9);
+      const y = W.surface(b.x, b.z).y, h = max(0, b.y - y);
+      if (R.phase === 'loose' || (R.block && b.z < this.place.zone[3])) S.put(SHADE, b.x, y + 0.04, b.z, 0.2 + h * 0.022, 0.55 / (1 + h * 0.03));
+      if (!seen && b) { const d = hypot(b.x - C.x, b.y - C.y, b.z - C.z); S.put(GLARE, b.x, b.y, b.z, d * 0.16, 0.85, [1, 0.97, 0.82]); }
+    } else if (R.phase === 'mine' || (R.phase === 'throw' && !R.flung)) { g.avatar.root.updateMatrixWorld(true); this.palm(this.at, R.phase === 'mine' && me.doing === 'run' ? R.since > 0.34 : R.phase === 'throw'); white.visible = true; white.position.copy(this.at); white.scale.setScalar(0.0375); }
+    else if (R.flung) { const q = R.flung.way, p = q.pts, i = min(q.n - 1, floor(R.flung.t / 0.05)); this.at.set(p[i * 4], p[i * 4 + 1], p[i * 4 + 2]); white.visible = true; this.put(this.at, 3.4 * px, C); trail.add(this.at.x, this.at.y, this.at.z, 0.6); }
+    else if (R.phase === 'theirs' && R.holder >= 0 && this.live) { this.live.people.hand(this.live.mates[R.holder], 1, this.at); white.visible = true; white.position.copy(this.at); white.scale.setScalar(0.0375); }
+    trail.color.setRGB(PALE[0], PALE[1], PALE[2]);
+    trail.draw(C, 5 * px, 0.05, R.phase === 'air' || R.phase === 'loose' ? 0.8 : R.flung ? 0.6 : 0, 0.35);
+    dye(white);
+    // The ring: where to be, and when.
+    const G = R.grab; if (G && (R.phase === 'air' || R.phase === 'loose')) {
+      const q = G.ring(R.T), s = G.spot, y = this.lay(s.x, s.z), c = q.now ? GOLD : PALE, wide = hypot(s.x - C.x, s.z - C.z) * px * 2.2;
+      if (q.a > 0) { S.put(TARGET, s.x, y, s.z, G.rules.near, 0.75 * q.a, c, 0, 0, max(1, wide / G.rules.near / 0.05)); S.put(CLOSING, s.x, y + 0.01, s.z, q.r, q.a, c, 0, 0, max(0.8, (1.5 * wide) / q.r / 0.05)); }
+    }
+    if (R.phase === 'throw' && !R.flung) {
+      // Over the wall, straight ahead: a small ring that a large one closes on.
+      const a = atan2(this.place.bat[0] - me.x, -(this.place.bat[2] - me.z)), x = me.x + sin(a) * 9, z = me.z - cos(a) * 9, y = me.y + 6.6, left = HEAVE.wind - R.wind, k = R.wind < 0 ? 1 : max(0, left) / HEAVE.wind, now = R.wind >= 0 && abs(left) < HEAVE.off;
+      S.put(MARK, x, y, z, 0.13, 0.7, now ? GOLD : PALE); S.put(HOOP, x, y, z, 0.34 + 1.5 * k, R.wind < 0 ? 0.45 : 0.95, now ? GOLD : PALE);
+    }
+    const A = this.alarm; if (A && (A.t * 2.4) % 1 > 0.5) for (const s of [0, 1]) { const u = A.car.l - 0.1, v = (s ? 1 : -1) * (A.car.w - 0.2), e = (A.car.hx * (C.x - A.car.x) + A.car.hz * (C.z - A.car.z)) > 0 ? 1 : -1; S.put(LAMP + s, A.car.x + e * u * A.car.hx - v * A.car.hz, A.car.y + 0.72, A.car.z + e * u * A.car.hz + v * A.car.hx, 0.2, 0.95, [1, 0.62, 0.12]); }
+  }
+  /** Flat on whatever lies there: a street has a crown and a kerb. */
+  private lay(x: number, z: number) { const W = this.g.world; let y = -1e9; for (const [a, c] of [[0, 0], [1.1, 0], [-1.1, 0], [0, 1.1], [0, -1.1]]) y = max(y, W.surface(x + a, z + c).y); return y + 0.05; }
+  /** In the pocket of the glove, or between the fingers of the other hand. */
+  private palm(o: THREE.Vector3, right = false) { const h = this.g.avatar.hand(right ? 0 : 1); return h.localToWorld(right ? o.set(0.01, -0.1, -0.035) : o.set(0.02, -0.12, 0.045)); }
+  private put(p: THREE.Vector3, k: number, C: THREE.Vector3) { const w = this.white; w.position.copy(p); w.scale.setScalar(max(0.0375, hypot(p.x - C.x, p.y - C.y, p.z - C.z) * k)); w.rotation.set(this.clock * 17, 0, this.clock * 7); }
+
+  private view(dt: number, cam: THREE.PerspectiveCamera) {
+    const R = this.R; if (!R) return false;
+    const { g } = this, st = g.stage, base = (cam.fov * g.settings.fov) / (g.settings.fov + st.zoom), fov = this.eye.look(dt, R, cam, this.first, this.seen);
+    st.zoom = (g.settings.fov * fov) / base - g.settings.fov; st.lens();
+    return true;
+  }
+}
+const tmp = new THREE.Vector3();
+/** Somebody leans over the rail and shows where it goes: `down` radians below level, straight ahead. */
+function aimArm(S: Sketch, down: number, i: number) {
+  S.rest(); const p = S.p, c = cos(down), s = sin(down), w = 0.02 * sin(U.uTime.value * 5 + i * 2);
+  p.lean = 0.24; p.hip[0] = -0.04; p.look = 0.35; p.twist = 0.22;
+  S.hand(0, 0.12 + 0.56 * c, 1.36 - 0.56 * s + w, 0.10).hand(1, 0.34, 1.05, -0.26); S.tips(0, c, -s, -0.05); p.point[0] = 1; p.grip[0] = 0.9; S.palm(1, 0, -1, 0); p.grip[1] = 0.5;
+  S.foot(0, -0.12, 0.075, 0.13, 0, 0.1).foot(1, 0.10, 0.075, -0.13, 0, 0.1);
+  return p;
+}
+/** Remember a pose. */
+function copy(S: Sketch, p: Parameters<Parameters<Game['avatar']['adjust']>[0]>[0]) {
+  S.rest(); const q = S.p;
+  for (const k of ['hip', 'hips', 'spine', 'chest', 'toe', 'out', 'edge', 'elbow', 'knee'] as const) { const v = p[k] as number[] | undefined; if (v) for (let i = 0; i < v.length; i++) (q[k] as number[])[i] = v[i]; }
+  for (const i of [0, 1] as const) { for (let e = 0; e < 3; e++) { q.hands[i][e] = p.hands[i][e]; q.feet[i][e] = p.feet[i][e]; } if (p.shrug) { q.shrug[i][0] = p.shrug[i][0]; q.shrug[i][1] = p.shrug[i][1]; } }
+  q.lean = p.lean; q.twist = p.twist ?? 0; q.look = p.look ?? 0; q.face = p.face ?? 0; q.tilt = p.tilt ?? 0;
+}
+
+/** Put it into the game. */
+export function ballhawk(g: Game) {
+  const p = PLACES[0], look = (q: Place): [number, number] => [q.chair[0], q.chair[1]];
+  g.games.add({ id: 'hawk', name: 'Ballhawk', say: (n) => `${n} of ${MOST} points`, medals: MEDALS, x: p.chair[0] + 1.4, z: p.chair[1] + 1.2, look: look(p), spots: PLACES.map((q) => ({ name: q.name, x: q.chair[0] + 1.4, z: q.chair[1] + 1.2, look: look(q) })) });
+  g.quests.add({ id: 'glovework', name: 'Glove work', what: 'Wait for home runs outside Wrigley Field and catch five on the fly in one round.', xp: 250, x: p.chair[0] + 1.4, z: p.chair[1] + 1.2, look: look(p) },
+    { id: 'sender', name: 'Return to sender', what: 'You threw a home run of the visitors back over the wall. That is how it is done here.', xp: 200, secret: true });
+  const hawk = new Hawk(g);
+  for (const q of PLACES) g.sites.add({ id: `hawk:${q.id}`, x: q.chair[0], z: q.chair[1], r: 120, build: () => hawk.build(q) });
+  g.each.push((dt) => hawk.each(dt));
+  return hawk;
+}

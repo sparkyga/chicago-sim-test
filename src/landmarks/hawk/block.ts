@@ -5,7 +5,7 @@ import { topAt, inPrism } from '../../world/collision';
 import type { World } from '../../world/world';
 import { GRASS, SNOW, STREET, deflect, radius, type Ball, type Ground, type Surroundings } from '../baseball/flight';
 import { Park } from '../wrigley/game/park';
-import type { Place } from './places';
+import { within, type Place } from './places';
 
 /** The closed block as a ball meets it, and whoever runs after it: house fronts, steps, tree trunks and crowns, and cars, which a ball rolls under.
  *  Everything comes from the map once, when a round begins. Traffic and people on foot are not in here, so a ball always does what was worked out for it. */
@@ -20,6 +20,8 @@ export interface Car {
   /** Has it a trunk as low as its hood? */ tail: boolean; solid: Prism;
 }
 interface Crown { x: number; z: number; y: number; r: number; h: number }
+interface Cell { houses: Prism[]; posts: Post[]; crowns: Crown[] }
+const SQUARE = 8, NOTHING: Cell = { houses: [], posts: [], crowns: [] };
 /** Bounce on sheet metal. */
 const TIN: Ground = { up: 0.5, along: 0.7, drag: 2 };
 /** So far off the ground a car begins, for a ball. */
@@ -38,7 +40,9 @@ function asCar(p: Prism): Car | null {
 
 export class Block implements Surroundings {
   readonly cars: Car[] = [];
-  private houses: Prism[] = []; private posts: Post[] = []; private crowns: Crown[] = [];
+  private posts: Post[] = [];
+  /** Houses, posts and crowns by squares of 8 m, because a ball asks for them two hundred times a second. */
+  private cells: Cell[] = []; private x0: number; private z0: number; private wide: number;
   private park: Park;
   /** Over the street by now: from here on this block counts, not the ballpark. */
   private out = false; private leafy = false; private hid = false;
@@ -46,26 +50,39 @@ export class Block implements Surroundings {
 
   constructor(private world: World, readonly place: Place, readonly wind: [number, number]) {
     const { shut: [x0, x1, z0, z1] } = place, x = (x0 + x1) / 2, z = (z0 + z1) / 2, r = hypot(x1 - x0, z1 - z0) / 2 + 6, K = world.collision, moving = new Set(K.moving);
-    for (const p of K.near(x, z, r, [])) { if (moving.has(p)) continue; const c = asCar(p); if (c) this.cars.push(c); else this.houses.push(p); }
-    this.posts = K.columns(x, z, r);
+    this.x0 = x - r; this.z0 = z - r; this.wide = Math.ceil((2 * r) / SQUARE) + 1;
+    for (let i = 0; i < this.wide * this.wide; i++) this.cells.push({ houses: [], posts: [], crowns: [] });
+    for (const p of K.near(x, z, r, [])) { if (moving.has(p)) continue; const c = asCar(p); if (c) this.cars.push(c); else { this.tall = max(this.tall, p.z1 + 1); this.fill(p.minX, p.maxX, p.minZ, p.maxZ, (q) => q.houses.push(p)); } }
+    for (const p of (this.posts = K.columns(x, z, r))) this.fill(p.x - p.r - 0.1, p.x + p.r + 0.1, p.z - p.r - 0.1, p.z + p.r + 0.1, (q) => q.posts.push(p));
     for (const c of world.chunks.values()) for (let i = 0; i < c.trees.length; i += 16) {
       const m = c.trees, X = m[i + 12] + c.x0, Z = m[i + 14] + c.z0, R = hypot(m[i], m[i + 2]), h = m[i + 5];
-      if (hypot(X - x, Z - z) < r) this.crowns.push({ x: X, z: Z, y: m[i + 13] + 0.64 * h, r: R * 0.92, h: 0.34 * h });
+      if (hypot(X - x, Z - z) < r) { const t: Crown = { x: X, z: Z, y: m[i + 13] + 0.64 * h, r: R * 0.92, h: 0.34 * h }; this.tall = max(this.tall, t.y + t.h); this.fill(X - t.r, X + t.r, Z - t.r, Z + t.r, (q) => q.crowns.push(t)); }
     }
     this.park = new Park(world); this.park.wind = wind;
-    this.park.say = (e, b) => { if (e === 'over') this.say('over', b); };
+    // Whether it has left the building is asked here, by the edge of the block: the outline of the ballpark has too many corners for that.
+    this.park.say = (e, b) => { if (e === 'over') { this.park.street = true; this.say('over', b); } };
   }
 
+  private fill(x0: number, x1: number, z0: number, z1: number, put: (c: Cell) => void) {
+    const f = (v: number, o: number) => max(0, min(this.wide - 1, Math.floor((v - o) / SQUARE)));
+    for (let i = f(x0, this.x0); i <= f(x1, this.x0); i++) for (let j = f(z0, this.z0); j <= f(z1, this.z0); j++) put(this.cells[j * this.wide + i]);
+  }
+  private cell(x: number, z: number) { const i = Math.floor((x - this.x0) / SQUARE), j = Math.floor((z - this.z0) / SQUARE); return i < 0 || j < 0 || i >= this.wide || j >= this.wide ? NOTHING : this.cells[j * this.wide + i]; }
+
   /** Ready for the next ball. */
-  reset() { this.out = this.leafy = this.hid = false; this.park.reset(); this.ux = 1e9; return this; }
+  reset() { this.out = this.leafy = this.hid = false; this.uy = 1e3; this.park.reset(); this.ux = 1e9; return this; }
   /** Did it leave the ballpark? */
   get gone() { return this.park.gone || this.out; }
+  /** Is it over the street by now? */
+  get outside() { return this.out; }
 
-  floor = (x: number, z: number, y: number) => (this.out ? this.low(x, z, y) : this.park.floor(x, z, y));
+  /** Nothing of the ballpark, and no house on the block, is higher than this above the lake: up there a ball needs no questions. */
+  private high = 37; private tall = 0;
+  floor = (x: number, z: number, y: number) => (this.out ? (y > this.tall ? -1e9 : this.low(x, z, y)) : this.park.gone && y > this.high ? -1e9 : this.park.floor(x, z, y));
   /** The highest thing under a point: the ground, a stoop, a roof, a car. */
   private low(x: number, z: number, y: number) {
     let h = this.world.surface(x, z).y;
-    for (const p of this.houses) if (x > p.minX && x < p.maxX && z > p.minZ && z < p.maxZ) { const t = topAt(p, x, z); if (t <= y && t > h && inPrism(p, x, z)) h = t; }
+    for (const p of this.cell(x, z).houses) if (x > p.minX && x < p.maxX && z > p.minZ && z < p.maxZ) { const t = topAt(p, x, z); if (t <= y && t > h && inPrism(p, x, z)) h = t; }
     for (const c of this.cars) if (c.top <= y && c.top > h && on(c, x, z)) h = c.top;
     return h;
   }
@@ -85,24 +102,27 @@ export class Block implements Surroundings {
   /** The car over or under a point. */
   carAt(x: number, z: number) { return this.cars.find((c) => on(c, x, z)) ?? null; }
 
+  /** Height of the ground, for whoever follows a ball: far down while the ball is so high, or so far away, that nobody can want to know. */
+  under_ = (x: number, z: number) => (!this.out || this.uy > this.tall ? -1e3 : this.world.surface(x, z).y);
+
   solid = (b: Ball, x0: number, y0: number, z0: number) => {
     this.uy = b.y;
     if (!this.out) {
-      this.park.solid(b, x0, y0, z0);
-      if (this.park.street) { this.out = true; this.ux = 1e9; this.hops = b.hits; this.say('street', b); }
+      if (!this.park.gone || b.y < this.high) this.park.solid(b, x0, y0, z0);
+      if (this.park.gone && within(this.place.shut, b.x, b.z)) { this.out = true; this.ux = 1e9; this.hops = b.hits; this.say('street', b); }
       return;
     }
     if (b.hits > this.hops) { const c = this.carAt(b.x, b.z); this.say(c && b.y > c.top - 0.2 ? 'roof' : 'hop', b); }
-    this.beyond(b, x0, y0, z0);
+    if (b.y < this.tall) this.beyond(b, x0, y0, z0);
     this.hops = b.hits;
   };
   private hops = 0;
 
   private beyond(b: Ball, x0: number, y0: number, z0: number) {
-    const R = radius(b), lo = b.y - R, hi = b.y + R;
+    const R = radius(b), lo = b.y - R, hi = b.y + R, here = this.cell(b.x, b.z);
     // A crown takes the way out of a ball and lets it drop; bare branches do so much less.
     let leaves = false;
-    for (const t of this.crowns) {
+    for (const t of here.crowns) {
       const dx = (b.x - t.x) / t.r, dy = (b.y - t.y) / t.h, dz = (b.z - t.z) / t.r;
       if (dx * dx + dy * dy + dz * dz > 1) continue;
       const k = 0.12 + 0.88 * U.uLeaf.value, s = exp((-9 * k) / 240);
@@ -113,13 +133,13 @@ export class Block implements Surroundings {
       break;
     }
     this.leafy = leaves;
-    for (const p of this.houses) if (b.x > p.minX && b.x < p.maxX && b.z > p.minZ && b.z < p.maxZ && p.z0 < hi && topAt(p, b.x, b.z) > lo && inPrism(p, b.x, b.z)) { this.back(b, p, x0, y0, z0, 0.42, 'wall'); return; }
+    for (const p of here.houses) if (b.x > p.minX && b.x < p.maxX && b.z > p.minZ && b.z < p.maxZ && p.z0 < hi && topAt(p, b.x, b.z) > lo && inPrism(p, b.x, b.z)) { this.back(b, p, x0, y0, z0, 0.42, 'wall'); return; }
     for (const c of this.cars) {
       if (lo > c.top || !on(c, b.x, b.z)) continue;
       if (hi < c.y + CLEAR) { if (!this.hid) { this.hid = true; this.say('under', b); } continue; }
       this.back(b, c.solid, x0, y0, z0, 0.3, 'side'); return;
     }
-    for (const p of this.posts) {
+    for (const p of here.posts) {
       const dx = b.x - p.x, dz = b.z - p.z, d = hypot(dx, dz);
       if (d > p.r + R || lo > p.y1 || hi < p.y0) continue;
       b.x = x0; b.y = y0; b.z = z0;

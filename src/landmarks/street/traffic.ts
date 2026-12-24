@@ -73,6 +73,8 @@ export class Traffic {
   /** Called when a car runs out of patience with the player. */
   onHonk: (c: Car) => void = () => {};
   obstacles: Obstacle[] = [];
+  /** Ways nobody turns into for now: a closed street. */
+  readonly shut = new Set<number>();
   /** For tests: cars that crossed a stop line on red, and pairs that touched. */
   readonly faults = { red: 0, touch: 0 };
 
@@ -458,6 +460,7 @@ export class Traffic {
       if ((N.sort[t] === BIKE) !== bike || N.base[t] !== base) continue;
       for (let m = N.m0[t]; m < N.m0[t + 1]; m++) {
         const o = N.out[m], k = N.kind[N.way[o] >> 1];
+        if (this.shut.size && this.shut.has(N.way[o])) continue;
         let q = bike ? (N.painted[o] ? 6 : k === SIDE ? 0.6 : 1) * (N.turn[m] === AHEAD ? 3 : 0.7) : LURE[k] * (N.turn[m] === AHEAD ? (N.same[m] ? 7 : 3) : N.turn[m] === LEFT ? 0.8 : 1);
         if (c.kind === BUS) q = N.turn[m] === AHEAD ? (N.same[m] ? 1000 : 5) : 0.0001 * N.curve(m).len; // a bus keeps to its street
         if (here === FAST && k === RAMP) q = 0.35;

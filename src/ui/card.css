@@ -42,3 +42,7 @@
   .is-touch .result.in { animation-name: rise; }
   .is-touch .hud:has(.result:not([hidden])) :is(.notes, .gains) { visibility: hidden; }
 }
+/* A picture of the round: the street or the yard from above. */
+.resultpic { line-height: 0; border-radius: 4px; overflow: hidden; }
+.resultpic canvas { width: 100%; height: auto; }
+@media (orientation: landscape) and (max-height: 480px) { .is-touch .resultpic { display: none; } }

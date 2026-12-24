@@ -112,10 +112,10 @@ export class Round {
   }
 
   // ------------------------------------------------------------ the balls --
-  /** Work out one more ball; true when all of them are ready. A few thousandths of a second each, so call it once in a frame. */
-  prepare(): boolean {
+  /** Work out one more ball, or try to; true when `ahead` of them are ready, or there are no more. A few thousandths of a second each, so call it once in a frame. */
+  prepare(ahead = 99): boolean {
     const i = this.k + this.next.length;
-    if (i >= this.order.length) return true;
+    if (i >= this.order.length || this.next.length >= ahead) return true;
     const { dud, visitors } = this.order[i], q = dud ? this.dud(visitors) : this.draw(visitors, this.next.length + this.n);
     if (q) this.next.push(q);
     return false;
@@ -129,7 +129,7 @@ export class Round {
     const more = n > 60 ? 0.06 : 0, up = place.up[0] + (place.up[1] - place.up[0]) * rnd(), b = aimed(place, this.block.wind, x, z, this.surface(x, z) + 0.1, up);
     const mph = hypot(b.vx, b.vy, b.vz) / MPH;
     if (mph < place.mph[0] * (1 - more) || mph > place.mph[1] * (1 + more)) return null;
-    const way = follow(b, this.block.reset(), this.surface, 15), s = way.hands[0];
+    const S = place.shut, way = follow(b, this.block.reset(), this.block.under_, 15, (q) => q.hits > 0 && (!this.block.outside || !within(S, q.x, q.z, 6))), s = way.hands[0]; // no further than anybody would follow it
     if (!s || !way.down || s.hops || !this.block.gone || !within(place.zone, s.x, s.z) || !this.stands(s.x, s.z) || way.down.up > 2.1 || s.t < place.air[0] - more * 10 || s.t > place.air[1] + more * 10) return null;
     this.tries = 0; this.last = [s.x, s.z];
     const P = place.parts, tip: Tip | null = s.z < P.deep ? 'deep' : s.x < P.west ? 'west' : s.x > P.east ? 'east' : s.z > P.short ? 'short' : null;
@@ -138,7 +138,7 @@ export class Round {
   /** One that comes down in a glove at the foot of the wall. */
   private dud(visitors: boolean): Hit {
     const { place, rnd } = this, b = aimed(place, this.block.wind, (place.zone[0] + place.zone[1]) / 2 + 24 * (rnd() - 0.5), place.zone[3] + 21 + 3 * rnd(), 8, 30 + 6 * rnd());
-    const way = follow(b, this.block.reset(), this.surface, 7), s = way.down ?? way.end;
+    const way = follow(b, this.block.reset(), this.block.under_, 7, (q) => q.hits > 0), s = way.down ?? way.end;
     return { ball: b, way, spot: s, visitors, lefty: rnd() < 0.4, tip: null, dud: true, shown: [] };
   }
   /** Can one get to a ball there? */
@@ -203,7 +203,7 @@ export class Round {
       if (r) {
         this.grab = null; const hops = g.spot.hops, by = me.doing;
         if (r.ok) { this.have(hops ? (hops > 1 ? 'pick' : 'hop') : 'fly', by); return; }
-        if (this.tried) this.say('miss');
+        this.tried_ = r.far; if (this.tried) this.say('miss');
         this.tried = null; if (this.phase === 'air') this.phase = 'loose';
         // It comes up again: the next time it falls past a raised glove.
         const s = way.hands.find((h) => h.t > g.spot.t + 0.25);
@@ -224,6 +224,8 @@ export class Round {
     if (!within(this.place.shut, b.x, b.z, 4) || T > this.land + 8 || (b.state === 'rest' && !this.stands(b.x, b.z) && !under && T > this.land + 2)) this.end('lost');
   }
   private low = false; private land = 0;
+  /** How far away the ball was when the last try missed it. */
+  tried_ = 0;
   private beside(c: Car, b: Ball, me: Legs) { const dx = me.x - c.x, dz = me.z - c.z, u = dx * c.hx + dz * c.hz, v = abs(dz * c.hx - dx * c.hz), q = (b.x - c.x) * c.hx + (b.z - c.z) * c.hz; return v < c.w + 0.95 && abs(u - q) < 1.2; }
 
   /** Up for one that goes over the head, flat out for one that is far off or when running, else a long arm. */

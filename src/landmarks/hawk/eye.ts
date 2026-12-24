@@ -1,0 +1,117 @@
+import * as THREE from 'three';
+import type { World } from '../../world/world';
+import type { Round } from './round';
+import { wrap } from './legs';
+
+/** The camera of Ballhawk. It stays behind the figure and looks at the ballpark, so that the keys keep their meaning: it turns slowly and only so far.
+ *  While a ball is up it tips until figure and ball are both in the picture. When the ball will come down behind the figure it does not turn round but backs off,
+ *  so that the ring lies in the foreground. Just before the end it comes down to the ring. */
+const { hypot, min, max, atan2, sin, cos, exp, PI } = Math, D = PI / 180;
+/** Degrees a second it turns at most, and how far from its first direction, on a wide screen and on an upright phone. */
+const TURN = 60 * D, WIDE = 50 * D, TALL = 75 * D;
+const clamp = (v: number, a: number, b: number) => min(b, max(a, v)), soft = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, mix = (a: number, b: number, k: number) => a + (b - a) * k;
+
+export class Eye {
+  /** Which way it looks; the keys go by it. */
+  yaw = 0; pitch = 0; fov = 66;
+  private dist = 3.6; private up = 1.95; private vd = 0; private vp = 0; private vf = 0; private vu = 0; private lift = 0;
+  /** Seconds since the round began to be seen; and the way in from the first picture. */
+  private t = 0; private fresh = true; private front = 0;
+  /** What the mouse, or the other stick, has turned it by for the moment. */
+  off = 0; tip = 0; rest = 9;
+  readonly at = new THREE.Vector3();
+  constructor(private world: World, private base: number) { this.yaw = base; }
+  /** Begin the next picture without a glide. */
+  cut() { this.fresh = true; }
+  begin(base: number) { this.base = this.yaw = base; this.t = 0; this.off = this.tip = 0; this.cut(); }
+
+  /** Turned by hand: it goes along, and comes back when nobody turns it any more. */
+  turn(dx: number, dy: number, dt: number) {
+    this.rest = dx || dy ? 0 : this.rest + dt;
+    this.off = clamp(this.off + dx, -0.9, 0.9); this.tip = clamp(this.tip + dy, -0.45, 0.45);
+    if (this.rest > 0.7) { const k = exp(-2.4 * dt); this.off *= k; this.tip *= k; }
+  }
+
+  private clear(x: number, y: number, z: number) { const W = this.world, g = W.surface(x, z).y; return y > g + 0.25 && !W.collision.blocked(x, z, y - 0.15, y + 0.15); }
+  /** Swing a number to where it should be: quickly, without a jolt and without swinging past it. */
+  private glide(v: number, speed: number, to: number, w: number, dt: number): [number, number] { const x = w * dt, k = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x), d = v - to, q = (speed + w * d) * dt; return [to + (d + q) * k, (speed - w * q) * k]; }
+
+  /** `first` looks through the eyes of the figure. Gives the lens in degrees. */
+  look(dt: number, R: Round, cam: THREE.PerspectiveCamera, first: boolean, seen: boolean) {
+    const { me, phase } = R, tall = cam.aspect < 0.9, b = R.ball, spot = R.grab?.spot ?? null, left = R.left, flying = phase === 'air' && !!b && !R.hit!.dud, ring = R.grab && left < R.grab.rules.ring;
+    this.t += dt;
+    if (phase === 'mine') { if (first) this.fresh = this.front > 0 || this.fresh; else { this.face(R, cam); return this.fov; } } else if (this.front) { this.front = 0; this.fresh = true; }
+
+    // ---- which way ----
+    let to = this.base;
+    const toward = (x: number, z: number) => atan2(me.x - x, me.z - z), wall = R.place.zone[3] + 7;
+    if (phase === 'throw') to = toward(R.place.bat[0], R.place.bat[2]);
+    else if (flying && spot) {
+      const d = hypot(spot.x - me.x, spot.z - me.z), ball = toward(b.x, b.z), there = d > 2.5 ? toward(spot.x, spot.z) : ball, k = ring ? (tall ? 0.85 : 0.6) : 0;
+      to = ball + wrap(there - ball) * k * soft(2, 6, d);
+    } else if (phase === 'loose' && b) { if (hypot(b.x - me.x, b.z - me.z) > 1.6) to = toward(b.x, b.z); else to = this.yaw; } else to = toward(mix(me.x, (R.place.zone[0] + R.place.zone[1]) / 2, 0.25), wall);
+    const most = first || phase === 'loose' ? PI : tall ? TALL : WIDE;
+    to = this.base + clamp(wrap(to - this.base), -most, most);
+    const turn = wrap(to - this.yaw);
+    if (this.fresh && phase !== 'air' && phase !== 'loose') this.yaw = to; else this.yaw = wrap(this.yaw + clamp(turn * min(1, 3.2 * dt), -TURN * dt, TURN * dt));
+
+    // ---- from where ----
+    const yaw = this.yaw + this.off, fx = -sin(yaw), fz = -cos(yaw), aim = flying && ring && spot ? spot : phase === 'loose' && b ? b : null;
+    // For a ball high above it sinks and steps back, or feet, ring and ball would not fit into one picture. What lies behind the figure has to come in front of the camera.
+    const steep = flying && seen ? soft(26 * D, 58 * D, this.rise) : 0, near_ = 3.6 + 1.3 * steep;
+    let far = near_;
+    if (aim) far = clamp(3.6 - ((aim.x - me.x) * fx + (aim.z - me.z) * fz), near_, tall ? 11 : 9.5);
+    if (phase === 'throw') far = 3.9;
+    [this.dist, this.vd] = this.fresh ? [far, 0] : this.glide(this.dist, this.vd, far, 5, dt);
+    const y0 = me.y; this.lift = this.fresh ? y0 : this.lift + (y0 - this.lift) * (1 - exp(-9 * dt));
+    const high = 1.95 + 0.28 * max(0, this.dist - near_), wantUp = phase === 'throw' ? 1.6 : mix(high, 1.2, steep * soft(0.25, 0.7, left));
+    [this.up, this.vu] = this.fresh ? [wantUp, 0] : this.glide(this.up, this.vu, wantUp, 5, dt);
+    const at = this.at;
+    if (first) at.set(me.x + fx * 0.05, this.lift + (me.doing === 'dive' || me.doing === 'up' || me.doing === 'fish' ? 0.7 : 1.62), me.z + fz * 0.05);
+    else {
+      // Never inside a house or a car; a wall right behind lets it rise over the head instead.
+      const hx = me.x + cos(yaw) * 0.25, hz = me.z - sin(yaw) * 0.25, hy = this.lift + 1.5; let d = this.dist;
+      for (let q = 0.6; q <= this.dist + 0.25; q += 0.15) { const k = q / this.dist; if (!this.clear(hx - fx * q, hy + (this.lift + this.up - hy) * k, hz - fz * q)) { d = max(0.9, q - 0.45); break; } }
+      const near = 1 - d / this.dist;
+      at.set(hx - fx * d, mix(hy, this.lift + this.up, d / this.dist) + near * 0.9, hz - fz * d);
+    }
+
+    // ---- how high, and how wide ----
+    const el = (x: number, y: number, z: number) => { const f = (x - at.x) * fx + (z - at.z) * fz, h = hypot(x - at.x, z - at.z); return atan2(y - at.y, f > 0.3 ? h : max(0.3, h * 0.4)); };
+    const feet = first ? -20 * D : el(me.x, this.lift, me.z), ball = b && (flying || phase === 'loose') ? el(b.x, b.y, b.z) : 0; this.rise = ball;
+    let lo = feet * 0.8, hi = lo + 60 * D;
+    if (phase === 'throw') { lo = -9 * D; hi = 46 * D; } else if (flying && spot) {
+      // Figure below, ball above. In the last moments the ring counts, and the ball comes back into the picture by itself.
+      const e = seen ? ball : max(20 * D, ball * 0.6), down = soft(0.95, 0.35, left), r = el(spot.x, this.world.surface(spot.x, spot.z).y, spot.z), low = min(feet, r) - 4 * D;
+      // Once the ring is there it stays in the picture, whatever becomes of the ball.
+      const l1 = ring ? low : lo, h0 = min(l1 + 78 * D, max(l1 + 56 * D, e + 5 * D)), l0 = ring ? l1 : max(l1, e + 5 * D - 78 * D);
+      lo = mix(l0, low, down); hi = mix(h0, low + 64 * D, down);
+    } else if (phase === 'loose') { lo = min(feet, ball) - 5 * D; hi = lo + 58 * D; }
+    const fov = clamp((hi - lo) / D, first ? 60 : 56, 78), pitch = (hi + lo) / 2 + this.tip, quick = left < 0.9 ? 9 : 6.5;
+    if (this.fresh) { this.pitch = pitch; this.fov = fov; this.vp = this.vf = 0; } else { [this.pitch, this.vp] = this.glide(this.pitch, this.vp, pitch, quick, dt); [this.fov, this.vf] = this.glide(this.fov, this.vf, fov, 5, dt); }
+    this.fresh = false;
+    cam.position.copy(at); cam.rotation.set(clamp(this.pitch, -1.45, 1.45), yaw, 0);
+    // The first picture of a round looks down Kenmore from behind and above, and sinks to the figure.
+    const k = 1 - soft(0.5, 2.6, this.t);
+    if (k > 0 && !first) { from.set(me.x + 4.5, this.lift + 4.6, me.z + (cos(this.base) < 0 ? -13 : 13)); let q = 1; while (q > 0.2 && !this.clear(mix(at.x, from.x, q), mix(at.y, from.y, q), mix(at.z, from.z, q))) q -= 0.1; cam.position.lerp(from, k * q); cam.rotation.x -= 0.05 * k; }
+    return this.fov;
+  }
+  private rise = 0;
+
+  /** Whoever has it is looked at from the front for a second. */
+  private face(R: Round, cam: THREE.PerspectiveCamera) {
+    const { me } = R, tall = cam.aspect < 0.9, low = me.doing === 'dive' || (me.doing === 'up' && me.t < 0.5) || me.doing === 'fish';
+    if (!this.front) {
+      // The first side from which nothing is in the way.
+      const y = me.y + (low ? 0.9 : 1.5), d = tall ? 3.9 : 3.1; let best = 0.45, far = 0;
+      for (const a of [0.45, -0.45, 0.9, -0.9, 0.1, 1.4, -1.4, 2, -2, 2.7]) { let q = 0.5; while (q < d + 0.3 && this.clear(me.x - sin(me.yaw + a) * q, y, me.z - cos(me.yaw + a) * q)) q += 0.2; if (q > far + 0.3) { far = q; best = a; } if (q >= d) break; }
+      this.front = best || 0.01; this.side = me.yaw + best; this.reach = min(d, max(1.3, far - 0.4));
+    }
+    const k = soft(0, 1, R.since), a = this.side + 0.10 * k, r = this.reach - 0.25 * k, h = low ? 0.55 : 1.35;
+    cam.position.set(me.x - sin(a) * r, me.y + h, me.z - cos(a) * r); this.at.copy(cam.position);
+    goal.set(me.x, me.y + (low ? 0.45 : 1.32), me.z); cam.lookAt(goal);
+    this.fov = tall ? 46 : 42; this.fresh = true;
+  }
+  private side = 0; private reach = 3;
+}
+const from = new THREE.Vector3(), goal = new THREE.Vector3();
