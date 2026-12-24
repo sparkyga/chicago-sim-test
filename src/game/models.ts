@@ -6,7 +6,7 @@ import { drawFlag, paint, panel, sign, solid } from './art';
 
 /** Alpha codes understood by the prop material. */
 const LAMP = 1, GLASS = 9, GLOSS = 10, TAIL = 11, GLOW = 12;
-const STEEL = 0xb9bec2, DARK = 0x2c3135, BLACK = 0x17191b, WHITE = 0xf5f4ee, RED = 0xd31f36;
+const STEEL = 0xb9bec2, DARK = 0x2c3135, BLACK = 0x17191b, RED = 0xd31f36;
 
 export interface Model {
   root: THREE.Group;
@@ -93,38 +93,8 @@ export { boat } from './ride/boat';
 export { jetski } from './ride/jetski';
 export { swan } from './ride/swan';
 
-export function hover(): Model {
-  const m = blank(), S = new Shape(), loop: number[][] = [];
-  for (let i = 0; i <= 28; i++) { const a = (i / 28) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), k = 1 / Math.pow(Math.abs(c) ** 4 + Math.abs(s) ** 4, 0.25); loop.push([c * k * 2.3, 0.36, s * k * 1.05]); }
-  S.tube(loop, loop.map(() => [0.36, 0.34] as [number, number]), 10, 0x23272a, 0, false); S.box(0, 0.62, 0, 4.4, 0.12, 2.0, 0xf26b21, GLOSS); S.box(1.5, 0.8, 0, 1.1, 0.3, 1.6, 0xf26b21, GLOSS); S.quad([1.3, 0.94, 0.78], [1.3, 0.94, -0.78], [0.95, 1.45, -0.66], [0.95, 1.45, 0.66], 0x9cc6d6, GLASS, true);
-  for (const s of [0.42, -0.42]) { S.box(0.1, 0.88, s, 0.55, 0.36, 0.6, DARK); S.box(-0.2, 1.24, s, 0.12, 0.5, 0.6, DARK); S.disc(2.06, 0.82, s * 1.2, 0.09, 10, 0xfff5dc, LAMP); S.box(-2.05, 1.65, s, 0.4, 1.5, 0.05, WHITE); }
-  const ring: number[][] = Array.from({ length: 25 }, (_, i) => [-1.75, 1.72 + Math.sin((i / 24) * 6.2832) * 1.02, Math.cos((i / 24) * 6.2832) * 1.02]);
-  S.tube(ring, ring.map(() => [0.2, 0.05] as [number, number]), 8, 0xf5f4ee, GLOSS, false); S.box(-1.45, 0.98, 0, 0.6, 0.62, 0.6, 0x3a4045); S.beam([-1.75, 0.7, 0.5], [-1.75, 1.72, 0], 0.06, STEEL); S.beam([-1.75, 0.7, -0.5], [-1.75, 1.72, 0], 0.06, STEEL); S.box(-2.3, 0.85, 0, 0.06, 0.12, 1.2, RED, TAIL);
-  m.root.add(solid(S));
-  const B = new Shape(); for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2, c = Math.cos(a), s = Math.sin(a); B.quad([0.04, s * 0.05, c * 0.05], [-0.04, s * 0.94 - c * 0.1, c * 0.94 + s * 0.1], [0.04, s * 0.94 + c * 0.1, c * 0.94 - s * 0.1], [0.04, s * 0.05, c * 0.05], 0x2a2e31, 0, true); }
-  B.tube([[-0.08, 0, 0], [0.12, 0, 0]], [0.1, 0.05], 10, RED, GLOSS);
-  m.spin.push({ o: part(m.root, B, -1.75, 1.72), axis: 'x', rate: 38 });
-  const H = new Shape(); H.tube(Array.from({ length: 13 }, (_, i) => [0, Math.sin(i * 0.5236) * 0.15, Math.cos(i * 0.5236) * 0.15]), Array(13).fill(0.016), 6, BLACK, 0, false); H.beam([0, -0.14, 0], [0, 0.14, 0], 0.028, BLACK);
-  m.helm = part(m.root, H, 0.52, 1.36, -0.42); m.helm.rotation.set(0, 0, 0.55, 'ZYX');
-  const C = new Shape(); C.beam([0.78, 0.68, -0.42], [0.54, 1.35, -0.42], 0.045, DARK); m.root.add(solid(C));
-  return m;
-}
-
-export function heli(): Model {
-  const m = blank(), S = new Shape();
-  S.ball(-0.1, 1.55, 0, 1.75, 0.95, 0.86, 22, WHITE, GLOSS); S.ball(0.62, 1.58, 0, 1.26, 0.9, 0.87, 22, 0x26343c, GLASS); S.tube([[-1.2, 1.75, 0], [-3.4, 1.98, 0], [-5.6, 2.15, 0]], [0.42, 0.2, 0.11], 12, WHITE, GLOSS);
-  S.tube([[-1.75, 1.72, 0], [-2.6, 1.82, 0]], [0.375, 0.292], 12, 0x8fcbe8, GLOSS, false); S.tube([[-2.9, 1.85, 0], [-3.4, 1.905, 0]], [0.262, 0.216], 12, 0x8fcbe8, GLOSS, false);
-  S.quad([-5.1, 2.12, 0.02], [-5.75, 2.15, 0.02], [-6.0, 3.05, 0.02], [-5.65, 3.05, 0.02], RED, GLOSS, true); S.quad([-5.2, 2.1, -0.02], [-5.7, 2.12, -0.02], [-5.75, 1.6, -0.02], [-5.5, 1.6, -0.02], RED, GLOSS, true); S.box(-4.4, 2.05, 0, 0.42, 0.04, 1.5, WHITE, GLOSS);
-  S.ball(-0.35, 2.45, 0, 0.75, 0.32, 0.42, 14, WHITE, GLOSS); S.tube([[-0.25, 2.6, 0], [-0.25, 3.05, 0]], [0.09, 0.07], 8, DARK);
-  for (const s of [0.95, -0.95]) { S.tube([[-1.5, 0.1, s], [1.3, 0.1, s], [1.62, 0.26, s]], [0.04, 0.04, 0.03], 7, DARK); for (const x of [-0.75, 0.75]) S.tube([[x, 0.1, s], [x, 0.85, s * 0.62]], [0.03, 0.03], 6, DARK); }
-  S.ball(1.35, 0.78, 0, 0.1, 0.08, 0.1, 8, 0xfff5dc, LAMP); S.ball(-5.98, 3.08, 0, 0.05, 0.05, 0.05, 6, 0xff2020, GLOW); S.ball(0.2, 0.62, 0.3, 0.05, 0.04, 0.05, 6, 0x30ff70, GLOW);
-  m.root.add(solid(S));
-  const R = new Shape(); R.cyl(0, 0, -0.05, 0.12, 0.16, 0.12, 10, DARK); for (const s of [1, -1]) { R.box(s * 2.7, 0.05, 0, 5.1, 0.03, 0.3, 0x2b3034); R.box(s * 5.0, 0.052, 0, 0.5, 0.032, 0.302, 0xf3c10f); }
-  m.spin.push({ o: part(m.root, R, -0.25, 3.05), axis: 'y', rate: 30 });
-  const T = new Shape(); T.box(0, 0, 0, 1.5, 0.12, 0.02, 0x2b3034); T.box(0, 0, 0, 0.12, 1.5, 0.02, 0x2b3034);
-  m.spin.push({ o: part(m.root, T, -5.75, 2.35, 0.14), axis: 'z', rate: 46 });
-  return m;
-}
+export { hover } from './ride/hover';
+export { heli } from './ride/heli';
 
 /** Elevated train car, 14.6 m long, floor at y = 1. */
 export function trainCar(color: number, head: string, headBg = '#101214'): THREE.Group {

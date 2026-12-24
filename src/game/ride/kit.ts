@@ -24,6 +24,15 @@ export const flip = (G: P[][]) => G.map((r) => [...r].reverse().map((p) => [p[0]
 /** The same sheet on both sides. */
 export function twin(S: Shape, G: P[][], h: number, m = 0, both = false) { sheet(S, G, h, m, both); sheet(S, flip(G), h, m, both); }
 
+/** A flat plate with a round edge: the corners counter-clockwise from outside. */
+export function plate(S: Shape, ring: P[], h: number, m = 0) {
+  const n = ring.length, c = [0, 1, 2].map((e) => ring.reduce((a, p) => a + p[e], 0) / n); let v = [0, 0, 0];
+  for (let i = 0; i < n; i++) { const a = ring[i], b = ring[(i + 1) % n]; v = [v[0] + (a[1] - c[1]) * (b[2] - c[2]) - (a[2] - c[2]) * (b[1] - c[1]), v[1] + (a[2] - c[2]) * (b[0] - c[0]) - (a[0] - c[0]) * (b[2] - c[2]), v[2] + (a[0] - c[0]) * (b[1] - c[1]) - (a[1] - c[1]) * (b[0] - c[0])]; }
+  const l = hypot(v[0], v[1], v[2]) || 1, k = S.put(c[0], c[1], c[2], v[0] / l, v[1] / l, v[2] / l, h, m);
+  for (const q of ring) S.put(q[0], q[1], q[2], v[0] / l, v[1] / l, v[2] / l, h, m);
+  for (let i = 0; i < n; i++) S.idx.push(k, k + 1 + i, k + 1 + ((i + 1) % n));
+}
+
 /** Something to look through. */
 export function glass(f: (S: Shape) => void) { const S = new Shape(); f(S); const m = new THREE.Mesh(geometry(S.done()), PANE); m.castShadow = false; m.receiveShadow = false; m.renderOrder = 3; return m; }
 /** A lamp that can be switched on: a bright skin over the dull one. */
@@ -34,8 +43,8 @@ const VEIL = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uNight: U.uNight, uSkyMid: U.uSkyMid }, vertexShader: 'varying vec2 q; void main() { q = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `uniform float uNight; uniform vec3 uSkyMid; varying vec2 q;
     void main() {
-      float d = length(q), s = pow(0.5 + 0.5 * cos(atan(q.y, q.x) * 2.0), 6.0), k = (0.05 + 0.13 * s) * smoothstep(1.0, 0.985, d) + 0.13 * smoothstep(0.93, 0.955, d) * smoothstep(1.0, 0.985, d);
-      gl_FragColor = vec4(mix(vec3(0.10, 0.11, 0.12), uSkyMid * 0.5, 0.25) * (1.0 - 0.7 * uNight), k * 1.5);
+      float d = length(q), s = pow(0.5 + 0.5 * cos(atan(q.y, q.x) * 2.0), 6.0), k = (0.16 - 0.06 * d + 0.22 * s) * smoothstep(1.0, 0.985, d) + 0.12 * smoothstep(0.93, 0.955, d) * smoothstep(1.0, 0.985, d);
+      gl_FragColor = vec4(mix(vec3(0.10, 0.11, 0.12), uSkyMid * 0.5, 0.25) * (1.0 - 0.7 * uNight), k);
       #include <colorspace_fragment>
     }`,
 });

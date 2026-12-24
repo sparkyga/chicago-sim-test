@@ -42,7 +42,7 @@ export async function moment(s, id, what, at) {
   const model = () => { const v = s.garage.current; return v ? [v.model.root] : []; };
   if (what === 'call') { await fresh(s, ...(at ?? spot(id))); s.garage.summon(id); return { length: 1.2, with: model }; }
   await aboard(s, id, at);
-  if (up.has(id)) { only(s, ['Space']); s.run(1.6); only(s, []); s.run(0.4); }
+  if (up.has(id) && !/^(on|off|idle)/.test(what)) { only(s, ['Space']); s.run(1.6); only(s, []); s.run(0.4); }
   if (what === 'on' || what === 'ongo' || what === 'onfar') {
     s.run(0.4); s.tap('KeyE'); s.run(1.2); const v = s.garage.current, P = s.player, q = what === 'onfar' ? v.forward(Math.min(...v.def.off) - v.def.r - 1.1, 0.5) : v.forward(v.def.seat?.hip[0] ?? 0, -v.def.r - 0.62);
     P.x = q[0]; P.z = q[1]; P.yaw = v.yaw - 1.3; s.run(0.6);
