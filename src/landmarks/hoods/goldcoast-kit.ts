@@ -127,7 +127,7 @@ function pane(S: Shape, x: number, m: number, y: number, w: number, h: number, o
   for (let i = 1; i < cols; i++) { const z = m - r + (w * i) / cols, k = rise ? Math.sqrt(Math.max(0, 1 - ((z - m) / r) ** 2)) * rise : 0; sheet(z - 0.032, z + 0.032, y, ys + (fan ? 0 : k), 0.028, frame); } for (const q of rows) sheet(m - r, m + r, y + (ys - y + (rise ? 0 : 0)) * q - 0.03, y + (ys - y) * q + 0.03, 0.032, frame);
 }
 /** Brick in the light of the game comes out stronger than on a photo: a little of its colour is taken back. */
-export const mute = (c: number, k = 0.68) => { const v = [(c >> 16) & 255, (c >> 8) & 255, c & 255], g = v[0] * 0.36 + v[1] * 0.5 + v[2] * 0.14; return v.reduce((s, q) => (s << 8) | Math.round(g + (q - g) * k), 0); };
+export const mute = (c: number) => { const v = [(c >> 16) & 255, (c >> 8) & 255, c & 255], sat = 1 - Math.min(...v) / Math.max(...v, 1), k = sat > 0.4 ? 0.68 : sat > 0.28 ? 0.84 : 1, g = v[0] * 0.36 + v[1] * 0.5 + v[2] * 0.14; return v.reduce((s, q) => (s << 8) | Math.round(g + (q - g) * k), 0); };
 export const shade = (c: number, k: number) => (Math.min(255, Math.round(((c >> 16) & 255) * k)) << 16) | (Math.min(255, Math.round(((c >> 8) & 255) * k)) << 8) | Math.min(255, Math.round((c & 255) * k));
 
 export class Front {

@@ -2,10 +2,13 @@ import type { Game } from '../../game/game';
 import { clear, quarter } from '../exteriors/kit';
 import * as A from './goldcoast-astor';
 import * as E from './goldcoast-astor2';
+import * as S from './goldcoast-state';
+import * as T from './goldcoast-state2';
 
 /** Gold Coast: what is added by hand to schools, churches, parks and houses, see world/book/goldcoast.ts for the walls themselves. */
 export function goldcoast(g: Game) {
   clear(g, 1882.5, 1197.4, 4.5, { trees: false, furniture: false, buildings: true }); // 1449 Astor: its porch is one storey, on the map it goes up to the roof
+  clear(g, 1828.5, 1132, 6, { trees: false, furniture: false, buildings: true }); // 1500 Astor, the same with its porch
   quarter(g, 'gc-astor', 1865, 1450, [
     ['gc-astor1240', 1880, 1628, 230, A.astor1240, A.astor1242, A.astor1244, A.astor1246, A.astor1250],
     ['gc-astor1345', 1869, 1406, 230, A.astor1349, A.astor1347, A.astor1345, A.astorCourt],
@@ -14,6 +17,17 @@ export function goldcoast(g: Game) {
     ['gc-astor1400', 1836, 1343, 230, E.astor1400],
     ['gc-astor1421', 1874, 1270, 230, E.astor1421, E.astor1425, E.astor1427, E.astor1429, E.astor1431],
     ['gc-astor1435', 1873, 1218, 230, E.astor1435, E.astor1443, E.astor1447, E.astor1449],
+    ['gc-astor1316', 1857, 1500, 230, T.astor1316, T.astor1318, T.astor1320, T.astor1322, T.banks25],
+    ['gc-astor1500', 1834, 1140, 230, T.patterson],
     ['gc-astor1455', 1874, 1184, 230, E.astor1455],
+  ]);
+  quarter(g, 'gc-state', 1758, 1250, [
+    ['gc-state1441', 1775, 1240, 230, S.state1441, S.state1439, S.state1435, S.state1433],
+    ['gc-state1431', 1775, 1270, 230, S.state1431, S.state1427, S.state1425, S.state1421],
+    ['gc-state1422', 1741, 1264, 230, S.state1422, S.state1424, S.state1426, S.state1428, S.state1432],
+    ['gc-state1525', 1771, 1097, 230, T.state1525, T.state1521, T.state1519, T.state1515],
+    ['gc-state1520', 1738, 1110, 230, T.state1520, T.state1508],
+    ['gc-madlener', 1734, 1150, 230, T.madlener],
+    ['gc-state1356', 1744, 1386, 230, T.state1356, T.state1364, T.state1350],
   ]);
 }
