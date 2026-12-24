@@ -207,7 +207,7 @@ export class Kit {
   figure(dt: number, x: number, y: number, z: number, yaw: number, pose: Pose) {
     const A = this.g.avatar;
     A.root.position.set(x, y, z); A.root.rotation.set(0, yaw + PI / 2, 0);
-    A.update(dt, 'ride', 0, { pose });
+    A.update(dt, 'ride', 0, { pose, exact: true });
   }
   /** A point in the avatar's frame (+x forward, +y up, +z right) as a point in the world. */
   near(x: number, y: number, z: number, yaw: number, p: V3): V3 { const a = yaw + PI / 2, c = cos(a), s = sin(a); return [x + p[0] * c + p[2] * s, y + p[1], z - p[0] * s + p[2] * c]; }
@@ -232,7 +232,7 @@ export function swingPose(f: number, o: { rise?: number; reach?: readonly [numbe
   const twist = clamp(-f * (o.full ? 0.42 : 0.16), -1.05, 1.15), shift = o.full ? -s * 0.06 : 0, up = o.full ? k * 0.05 : 0;
   return { hands, shaft, pose: {
     hip: [-0.06 + rx * 0.4, HIP - 0.05 + up, shift + rz * 0.4], lean: lean * (1 - 0.45 * k) - rise * 0.7 + rx * 0.3, twist, look: 0.5 * (1 - k * (f < 0 ? 1 : 0.4)),
-    hands: [[hands[0] + shaft[0] * 0.05, hands[1] + shaft[1] * 0.05, hands[2] + shaft[2] * 0.05 + 0.02], [hands[0] - shaft[0] * 0.05, hands[1] - shaft[1] * 0.05, hands[2] - shaft[2] * 0.05 - 0.02]],
+    hands: [[hands[0] + shaft[0] * 0.045, hands[1] + shaft[1] * 0.045, hands[2] + shaft[2] * 0.045], [hands[0] - shaft[0] * 0.045, hands[1] - shaft[1] * 0.045, hands[2] - shaft[2] * 0.045]], bar: [shaft, shaft],
     feet: [[0.02, ANKLE + (f < -1.2 ? 0.05 : 0), o.full ? 0.21 : 0.15], [0.02, ANKLE, o.full ? -0.21 : -0.15]], toe: [f < -1.2 && o.full ? -0.7 : 0, 0],
     bend: [[-0.5, -0.6, 0.55], [-0.5, -0.6, -0.55]],
   } };

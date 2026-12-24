@@ -4,7 +4,7 @@ import type { Pose } from '../../game/avatar';
 import type { Game } from '../../game/game';
 import { EYE } from '../../player/player';
 
-const POSE: Pose = { hip: [-0.02, 0.53, 0], lean: -0.05, twist: 0, look: 0.04, hands: [[0.3, 0.63, 0.13], [0.3, 0.63, -0.13]], feet: [[0.42, 0.075, 0.11], [0.42, 0.075, -0.11]], toe: [0, 0], bend: [[-1, -0.3, 0.6], [-1, -0.3, -0.6]] };
+const POSE: Pose = { hip: [-0.02, 0.53, 0], lean: -0.05, twist: 0, look: 0.04, hands: [[0.28, 0.585, 0.13], [0.28, 0.585, -0.13]], feet: [[0.42, 0.075, 0.11], [0.42, 0.075, -0.11]], toe: [0, 0], bend: [[-1, -0.3, 0.6], [-1, -0.3, -0.6]], palm: [[0, -1, 0], [0, -1, 0]], tips: [[1, -0.12, -0.12], [1, -0.12, 0.12]], seat: true };
 
 /** Take a seat: the middle of the bench, the height of the floor, and the world yaw to look at. Looking round stays free.
  *  E, any step or a jump gets up again; a teleport ends it by itself. */
