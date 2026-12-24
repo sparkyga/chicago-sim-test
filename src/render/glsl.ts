@@ -366,6 +366,11 @@ void surface(inout vec3 c, inout vec3 glow, int k, vec3 p, vec3 m, vec3 n, vec3 
     c *= 0.62 + 0.45 * a + 0.28 * b + near * 0.12 * (vnoise3(p * 17.0) - 0.5);
   } else if (k == 37) { // mown stripes
     c *= 0.93 + 0.13 * step(0.5, fract((p.x + p.z) / 11.0)) + 0.05 * n2 + 0.10 * near * vnoise(q * 12.0);
+  } else if (k == 44) { // old paint on steel: dull, streaked by rain, rusty in places
+    vec3 R = reflect(-V, n);
+    c *= 0.90 + 0.13 * n1 + mid * 0.14 * (vnoise(vec2(q.x * 7.0, q.y * 0.9)) - 0.5) + near * 0.06 * (h21(floor(q * 70.0)) - 0.5);
+    c = mix(c, vec3(0.16, 0.07, 0.035), mid * 0.5 * smoothstep(0.66, 0.86, vnoise(q * vec2(3.4, 2.2) + 11.0)) * smoothstep(0.45, 0.8, vnoise(q * 0.6 + 5.0)));
+    glow = skyAt(R) * max(R.y, 0.0) * (0.02 + 0.22 * pow(1.0 - abs(dot(n, V)), 4.0));
   }
 }
 `;
