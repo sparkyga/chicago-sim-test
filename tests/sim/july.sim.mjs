@@ -45,7 +45,7 @@ async function sit(each = () => {}, pick = ['Digit1', 'Digit1']) {
   });
   const said = s.said.slice(from).filter((l) => l.startsWith('Eddie')).map((l) => l.slice(7)), all = s.said.slice(from);
   t.ok(r?.asked === 2 && G.act === null, 'two questions, and it ends by itself');
-  t.ok(said.length === 9 && said[0].startsWith('You are the one') && said[6] === 'On the burger.' && said[7] === 'It does that.' && said[8].startsWith('January'), `Eddie says nine things in their order (${said.length})`);
+  t.ok(said.length === 9 && said[0].startsWith('You’re the one') && said[6] === 'On the burger.' && said[7] === 'It does that.' && said[8].startsWith('January'), `Eddie says nine things in their order (${said.length})`);
   t.ok(!early.length && !miss.length, `twelve neighbors, from when the ring has passed them until it comes back${some(miss)}`); t.ok(!far.length, `nobody leaves their seat before it is time${some([...new Set(far)])}`);
   t.ok(wide > 59 && wide < 61, `July reaches ${wide.toFixed(0)} m`); t.ok(hush >= 2.5 && hush <= 4 && stares === 11, `ketchup: ${hush} s of silence and ${stares} faces, one is asleep`);
   t.ok(hour && Math.abs(hour.getUTCHours() - 5 + 24 - 19.8 + hour.getUTCMinutes() / 60) % 24 < 0.6 && hour.getUTCMonth() === 6, `it is an evening in July (${hour?.toISOString()})`);
