@@ -24,7 +24,7 @@ export const BOARDS: Record<string, { x: number; z: number; a: number }> = {
 const at = (id: string) => { const b = BOARDS[id], c = Math.cos(b.a), s = Math.sin(b.a), k = 0.75; return { x: b.x + c * 2.1 + s * k, z: b.z - s * 2.1 + c * k, look: [b.x - c * 9 + s * k * 1.6, b.z + s * 9 + c * k * 1.6] as [number, number] }; };
 const LOW: Y = [0, 27];
 
-/** Courses for the seaplane, in world metres on the real map. All of them start afloat, so that everybody has the same takeoff. */
+/** Courses for the seaplane, the easy ones first, in world metres on the real map. All of them start afloat, so that everybody has the same takeoff. */
 export const AIR: Course[] = [
   {
     id: 'pylons', name: 'Pylon laps', kind: 'air', rides: ['plane'], laps: 2, w: 36, mark: 'pylons', miss: 3, sea: 3,
@@ -36,17 +36,6 @@ export const AIR: Course[] = [
       round(2045, -300, 'right', W, LOW), { x: 1945, z: -455, yaw: N, w: 40, y: [0, 22], mark: 'arch' },
     ],
     medals: [94, 66, 55, 48.5],
-  },
-  {
-    id: 'edges', name: 'Knife and butter', kind: 'air', rides: ['plane'], laps: 3, w: 26, mark: 'pylons', miss: 3, sea: 3,
-    line: 'A figure eight before the Gold Coast. Level through the blue square, on edge through the orange gates.',
-    // The two blue gates are two sides of a square, so that nobody finds the pylons of the other one in the way.
-    at: at('edges'), start: { x: 2262, z: 1488, yaw: NE },
-    gates: [
-      edge(2492, 1226, -0.32, LOW), round(2420, 1120, 'left', W, LOW), flat(2411, 1321, SE, LOW),
-      edge(2492, 1434, S + 0.32, LOW), round(2420, 1540, 'right', W, LOW), flat(2411, 1339, NE, LOW),
-    ],
-    medals: [138, 91, 76.5, 63.5],
   },
   {
     id: 'shore', name: 'Shoreline run', kind: 'air', rides: ['plane'], w: 38, mark: 'pylons', miss: 3, sea: 3,
@@ -79,6 +68,17 @@ export const AIR: Course[] = [
     gates: ([[-1788, -283, 10], [-1648, -264, 13], [-1501, -212, 16, 'Ashland Avenue'], [-1428, -78, 12, 'Webster Avenue'], [-1298, 112, 11], [-1207, 238, 14], [-1160, 425, 13, 'Cortland Street'], [-1040, 492, 9, 'Bloomingdale Line'], [-915, 430, 11], [-755, 565, 10], [-652, 790, 9], [-590, 940, 13], [-448, 1082, 16, 'North Avenue'], [-340, 1190, 11], [-215, 1408, 9], [-88, 1628, 8]] as [number, number, number, string?][])
       .map(([x, z, y, name]) => ({ ...ring(x, z, 13, undefined, 38), line: [0, y] as [number, number], ...(name ? { name } : {}) })),
     medals: [92, 68, 54.5, 48.9],
+  },
+  {
+    id: 'edges', name: 'Knife and butter', kind: 'air', rides: ['plane'], laps: 3, w: 26, mark: 'pylons', miss: 3, sea: 3,
+    line: 'A figure eight before the Gold Coast. Level through the blue square, on edge through the orange gates.',
+    // The two blue gates are two sides of a square, so that nobody finds the pylons of the other one in the way.
+    at: at('edges'), start: { x: 2262, z: 1488, yaw: NE },
+    gates: [
+      edge(2492, 1226, -0.32, LOW), round(2420, 1120, 'left', W, LOW), flat(2411, 1321, SE, LOW),
+      edge(2492, 1434, S + 0.32, LOW), round(2420, 1540, 'right', W, LOW), flat(2411, 1339, NE, LOW),
+    ],
+    medals: [138, 91, 76.5, 63.5],
   },
   {
     id: 'lamps', name: 'String of lamps', kind: 'air', rides: ['plane'], w: 36, mark: 'ring', miss: 3, sea: 2, hour: 22,
