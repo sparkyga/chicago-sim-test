@@ -50,4 +50,4 @@ Scores from 0 to 10 are my own, from comparing with the photos. A dash means tha
 
 - `tsc` clean. `book` 4/4, `free` 12/12 on the last state. `fronts` 9/9 and `visit` 12/12 ran before three pages were moved to the right houses.
 - `houses` 3/4 on the last state: the 14 spots it names are all in other parts.
-- Full sweep for places nobody gets out of, with everything built by hand here: 20 places, none in this part. The gaps between houses were still being tried when this was written.
+- Full sweep for places nobody gets out of, with everything built by hand here: 20 places, none in this part. Of 79,528 spots in gaps between houses all have a way out.
