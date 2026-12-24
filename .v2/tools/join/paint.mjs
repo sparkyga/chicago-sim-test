@@ -1,9 +1,0 @@
-import { WAY } from '/src/landmarks/exteriors/river.ts'; import { long } from '/src/landmarks/exteriors/crossings.ts';
-import { loadManifest } from '/src/world/manifest.ts'; import { loadPack } from '/src/world/format.ts'; import '/tests/sim/env.mjs';
-const man = await loadManifest('data'), S = man.chunk;
-for (const [n, w] of Object.entries(WAY)) { if (!w.ends) continue; const l = long(w), ux = (w.b[0] - w.a[0]) / l, uz = (w.b[1] - w.a[1]) / l, done = new Set(), P = [];
-  for (let s = -50; s <= l + 50; s += 20) { const i = Math.floor((w.a[0] + ux * s - man.x0) / S), j = Math.floor((w.a[1] + uz * s - man.z0) / S), k = `${i}_${j}`; if (done.has(k)) continue; done.add(k); const { a } = await loadPack(`data/c/${k}.bin`), q = S / 65535, X = man.x0 + i * S, Z = man.z0 + j * S;
-    for (let t = 0; t < a.gi.length; t += 3) { const v = [0, 1, 2].map((e) => a.gi[t + e]); if (a.gk[v[0]] !== 30 && a.gk[v[0]] !== 31) continue; const L = v.map((e) => { const x = a.gxy[e * 2] * q + X - w.a[0], z = a.gxy[e * 2 + 1] * q + Z - w.a[1]; return [x * ux + z * uz, z * ux - x * uz]; }); P.push([a.gk[v[0]], ...L]); } }
-  const cut = (s) => { const o = {}; for (const [k, ...T] of P) { const H = []; for (let e = 0; e < 3; e++) { const a = T[e], b = T[(e + 1) % 3]; if ((a[0] - s) * (b[0] - s) < 0) H.push(a[1] + ((b[1] - a[1]) * (s - a[0])) / (b[0] - a[0])); } if (H.length === 2 && Math.abs(H[0]) < 14) (o[k] ??= new Set()).add(((H[0] + H[1]) / 2).toFixed(1)); } return Object.entries(o).map(([k, v]) => `${k === '31' ? 'Y' : 'W'} ${[...v].sort((a, b) => a - b).join(' ')}`).join(' | '); };
-  const [E0, E1] = w.ends.map((E) => E[E.length - 1][0]); console.log(n, E0, E1); for (const s of [E0 - 9, E0 - 5, E0 - 2, E0 + 1, E0 + 4, E1 - 4, E1 - 1, E1 + 2, E1 + 5, E1 + 9]) console.log('  ', s.toFixed(0), cut(s)); }
-process.exit(0);

@@ -1,6 +1,0 @@
-#!/bin/bash
-# typesheets spots.json outdir [cond] [cols] [options of tour.cjs]   Pictures of all spots that types.mjs chose, trees and cars hidden, and one sheet per type.
-D=$(dirname "$0"); s=$1; o=$2; c=${3:-bare}; k=${4:-4}; shift 4; mkdir -p $o
-$D/tour2 $o --file $s --cond $c --size 640x480 --near 240 --pre "$(cat $D/bald.js)" "$@"
-for t in $(node -e "console.log([...new Set(JSON.parse(require('fs').readFileSync('$s')).map(s=>s.id.replace(/[0-9]+$/,'')))].join(' '))"); do
-  for q in ${c//,/ }; do $D/../../../.venv/bin/python $D/sheet.py $o/sheet_${t}_$q.jpg $k 480 $(ls -v $o/${t}[0-9]*_$q.jpg) >/dev/null; done; done; ls $o | grep sheet_
