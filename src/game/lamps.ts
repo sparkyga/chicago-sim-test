@@ -35,7 +35,7 @@ export class Lamps {
   }
 
   /** For whoever looks from high above: how much brighter painted lamps are, white, light blue and red, how many metres wider their points of light, and how much darker (0 to 1) all the others. */
-  show(white: number, blue: number, red: number, wide: number, rest: number) { L.uShow.value.set(white, blue, red, wide); L.uPaintE.value.w = Math.min(1, Math.max(0, rest)); }
+  show(white: number, blue: number, red: number, wide: number, rest: number) { L.uPaintS.value.set(white, blue, red, wide); L.uPaintE.value.w = Math.min(1, Math.max(0, rest)); }
 
   /** The colors come one after another: at so many seconds each point has its own as soon as its fourth byte, 25 to the second, has passed; until then it is white. Null: all of them are there. */
   clock(t: number | null) { L.uPaintT.value.x = t === null ? -1 : Math.max(0, t); }

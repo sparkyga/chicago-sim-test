@@ -142,7 +142,7 @@ void light(vec3 at, vec3 c, float size) {
   gl_Position = projectionMatrix * p; vSoft = 0.0;
   vec4 q = projectionMatrix * vec4(p.xyz * (1.0 - min(0.04, mix(16.0, 34.0, high) / r)), 1.0); // it shines through the crown next to it, but not through houses farther in front
   gl_Position.z = q.z / q.w * gl_Position.w;
-  gl_PointSize = uNight < 0.02 || r < uFrom ? 0.0 : clamp(px, least, max(9.0, uShow.w * uScale / r));
+  gl_PointSize = uNight < 0.02 || r < uFrom ? 0.0 : clamp(px, least, max(9.0, uPaintS.w * uScale / r));
 }
 `;
 const DOT = 'varying vec3 vC; varying float vSoft; void main() { float d = length(gl_PointCoord - 0.5) * 2.0, g = max(1.0 - d, 0.0); gl_FragColor = vec4(vC * mix(smoothstep(1.0, 0.3, d), g * g * 0.8 + pow(g, 5.0) * 1.3, vSoft), 1.0); }';
@@ -158,7 +158,7 @@ export const lampPoints = () => points('beyond-lamps', `attribute float kind;
     float h = fract(sin(dot(w.xz, vec2(12.9898, 78.233))) * 43758.5);
     vec3 c = h < 0.72 ? vec3(1.0, 0.62, 0.30) : vec3(1.0, 0.84, 0.62);
     float wide = 1.5, soft = 0.0;
-    if (uTouched > 0.0 && kind < 0.5) { vec3 k = paintAt(w.xz); c = lampAt(c, k) * (1.0 - darkAt(w.xz)); wide += uShow.w * (k.z + 0.7 * k.y + 1.1 * k.x); soft = min(1.0, (k.x + k.y + k.z) * uShow.w * 0.1); if (kind > 0.1) c *= kind > 0.3 ? k.y : kind > 0.2 ? k.z : k.x * min(1.0, uShow.w * 0.02); } // 0.15, 0.25 and 0.35: lamps that are only there while they are white, red or blue
+    if (uTouched > 0.0 && kind < 0.5) { vec3 k = paintAt(w.xz); c = lampAt(c, k) * (1.0 - darkAt(w.xz)); wide += uPaintS.w * (k.z + 0.7 * k.y + 1.1 * k.x); soft = min(1.0, (k.x + k.y + k.z) * uPaintS.w * 0.1); if (kind > 0.1) c *= kind > 0.3 ? k.y : kind > 0.2 ? k.z : k.x * min(1.0, uPaintS.w * 0.02); } // 0.15, 0.25 and 0.35: lamps that are only there while they are white, red or blue
     else if (kind > 0.1 && kind < 0.5) c = vec3(0.0);
     light(w.xyz, kind > 0.5 ? vec3(1.0, 0.06, 0.03) * (h < 0.5 ? 1.3 : 0.25 + 1.6 * pow(max(0.0, sin(uTime * 2.1 + h * 40.0)), 3.0)) : c, kind > 0.5 ? 2.6 : wide); vSoft = soft;
   }`);
