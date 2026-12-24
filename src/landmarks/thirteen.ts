@@ -54,14 +54,15 @@ export function thirteen(g: Game) {
   const has = () => !!show && show.s === 'has';
   /** Everything as it was, whatever has happened. The step in the journal stays. */
   const free = () => {
-    clock = -1; count = 0; g.ambience.hush = minute.left > 0 ? 1 : 0;
+    clock = -1; count = 0;
     if (show) {
+      g.ambience.hush = minute.left > 0 ? 1 : 0;
       const done = show.s === 'after'; show = null;
       drop(); ansel?.dispose(); ansel = null; leaf.set(0); light(0); if (g.settled) hang.end(); else hang.dispose(); if (minute.left <= 0 && stands(g)) go(g);
       if (done) finish(); else if (flock) { flock.settle(); flock.root.visible = false; }
     }
   };
-  const drop = () => { if (mine?.parent) { mine.removeFromParent(); mine.visible = false; } g.avatar.hold(null); };
+  const drop = () => { if (mine?.parent) { g.avatar.hold(null); mine.removeFromParent(); mine.visible = false; } };
   const finish = () => { if (!g.quests.has(ID)) g.quests.complete(ID); };
   let lit = false;
   const light = (k: number) => {
@@ -73,7 +74,7 @@ export function thirteen(g: Game) {
   const begin = (sits: boolean) => { if (!flock) return; clock = 0; count = 0; lifted = -1; seat = sits; if (flock.part !== 'lawn') flock.settle(); throat(); };
   const strike = (dt: number) => {
     const F = flock!; clock += dt; audio.own();
-    if (seat ? !bench() : !g.garage.walking || hypot(P.x - TOWER.x, P.z - TOWER.z) > 130 || !!g.act) { clock = -1; if (F.part === 'up') F.go('off'); return; }
+    if (seat ? !bench() : !g.garage.walking || hypot(P.x - TOWER.x, P.z - TOWER.z) > 130 || !!g.act) { if (LAST - clock < 7) F.go('off'); clock = -1; return; } // whoever has taken off already does not come down again
     // Behind the player's back somebody has had enough of the noise.
     const lifts = floor((clock - (LAST - 6.2)) / 0.45); if (lifts >= 0 && lifts < 12 && lifts !== lifted) { lifted = lifts; const b = F.all[GEESE - 1 - lifts], L = audio.near(b.x, b.z, 95), dx = b.x - P.x, dz = b.z - P.z, d = hypot(dx, dz) || 1; audio.pan = max(-0.8, min(0.8, (dx * Math.cos(P.yaw) - dz * Math.sin(P.yaw)) / d)); if (lifts % 3 !== 2) audio.play('honk', 0.28 * L); for (let i = 0; i < 6; i++) audio.hiss(700 + 90 * (i % 3), 0.9, 0.09 * L, 0.05, i * 0.1, 0.006); audio.pan = 0; }
     while (count < STROKES && clock >= THROAT + count * EVERY) { count++; stroke(count === STROKES); if (count === STROKES) { still(); return; } }

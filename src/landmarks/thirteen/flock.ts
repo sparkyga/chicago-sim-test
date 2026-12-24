@@ -19,8 +19,8 @@ const LOIN = 0.405, SEES = 0.20, /** It looks at you with one eye. */ ASIDE = 0.
 export const CROWD = 6.6;
 const wrap = (a: number) => atan2(sin(a), cos(a)), ease = (u: number) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
 
-/** `lawn`: asleep, grazing. `up`: on their way into the line. `still`: in it. `look`: round, and what was that. `off`: away. */
-export type Part = 'lawn' | 'up' | 'still' | 'look' | 'off' | 'gone';
+/** `lawn`: asleep, grazing, and at the end of the strokes on their way into the line. `still`: in it. `look`: round, and what was that. `off`: away. */
+export type Part = 'lawn' | 'still' | 'look' | 'off' | 'gone';
 
 interface Goose {
   f: Fowl; p: Float32Array; act: FowlAct; t: number; left: number; side: number;
@@ -111,7 +111,7 @@ export class Flock {
     const line = left < 9;
     for (const b of this.part === 'still' && this.up ? [] : [...this.all, this.gull]) {
       const gull = b === this.gull, f = b.f;
-      if (this.part === 'lawn' || this.part === 'up') {
+      if (this.part === 'lawn') {
         const u = 1 - left / b.long;
         if (u <= 0) { if (gull) { b.x = b.x0; b.y = b.y0; b.z = b.z0; continue; } if (line) f.ready = u > -0.06; this.standing(b, dt, awake || u > -0.6); continue; }
         this.climb(b, dt, min(1, u), max(0, left));

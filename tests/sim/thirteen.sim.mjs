@@ -36,6 +36,7 @@ if (on('play')) {
   // ----------------------------------------------------------------------- the strokes --
   await sit(0); const at = []; let c = peek.count; until(() => { if (peek.count !== c) { c = peek.count; at.push(U.uTime.value); } return peek.count >= 6; }, 30);
   s.tap('KeyE'); s.run(1.6); t.ok(peek.clock < 0 && !left(), `up again after the sixth stroke: nothing has happened${left()}`); s.run(6); t.ok(peek.count <= 6 && !G.holding, 'and it does not go on');
+  await sit(0); until(() => peek.clock > 26, 40); const high = peek.flock.all.filter((b) => b.y > b.y0 + 1).length; s.tap('KeyE'); s.run(1.6); t.ok(high > 5 && peek.flock.part === 'off' && !G.holding && !left(), `up again just before the last one: ${high} geese are in the air and fly away`); s.run(18);
   await sit(1); c = peek.count; const real = []; let T = 0; until(() => { T += 1 / 30; if (peek.count !== c) { c = peek.count; if (c) real.push(T); } return peek.stage === 'out'; }, 45);
   t.ok(real.length === 13 && real.slice(1).every((v, i) => Math.abs(v - real[i] - EVERY) < 0.05), `thirteen strokes, ${(real[1] - real[0]).toFixed(2)} s from one to the next, from the other bench as well`);
   t.ok(G.holding && peek.flock.part === 'still' && G.quests.at('thirteen') === 1, 'then everything stands, and the journal has its first step');
