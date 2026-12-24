@@ -1,7 +1,7 @@
 import { M } from '../../game/art';
 import type { Room } from '../../render/rooms';
 import { Warm } from './furnish';
-import type { Box, Kit, Sheet } from './kit';
+import type { Box, Sheet } from './kit';
 import { apron, board, BRICK, cage, ceiling, COPING, gable, GALV, girder, hooded, info, IRONY, LakeKit, liftDoor, LIME, line, litter, planter, rear, rim, screen, seat, sides, signs, WHITE, type Own } from './lakeview';
 import type { Station } from './station';
 
@@ -18,10 +18,12 @@ const SLATS = 0x5b4138, ALU = 0xc5c9ca;
 
 /** Windbreak of steel frames with mesh, the name of the station along its back, and a bench under heat lamps. */
 class Windbreak extends Warm {
-  override build(B: Kit) {
+  override build(B: LakeKit) {
     const [x0, x1] = this.box, { y, k, back, deep } = this, D = B.draw, front = back - k * (deep - 0.05), mid = (back + front) / 2;
     screen(B, [x0, y, back], [x1, y, back], 0.12, 2.42, { posts: 6, mid: false }); for (const x of [x0, x1]) screen(B, [x, y, back], [x, y, front], 0.12, 2.42, { posts: 2, mid: false });
-    B.fine(() => { D.tube([[x0 - 0.05, y + 2.45, back], [x1 + 0.05, y + 2.45, back]], [0.05, 0.05], 6, GALV); D.beam([x0, y + 1.62, back - k * 0.02], [x1, y + 1.62, back - k * 0.02], 0.07, GALV); });
+    // Broad uprights leave narrow windows of mesh.
+    B.tiny(() => { for (let i = 0; i <= 8; i++) D.box(x0 + ((x1 - x0) * i) / 8, y + 0.88, back, i % 8 ? 0.17 : 0.1, 1.5, 0.05, 0x8b9497, 0, 'tb'); for (const x of [x0, x1]) for (const f of [0.02, 0.5, 0.98]) D.box(x, y + 1.27, back + (front - back) * f, 0.05, 2.28, 0.15, 0x8b9497, 0, 'tb'); });
+    B.tiny(() => { D.tube([[x0 - 0.05, y + 2.45, back], [x1 + 0.05, y + 2.45, back]], [0.05, 0.05], 6, GALV); D.beam([x0, y + 1.62, back - k * 0.02], [x1, y + 1.62, back - k * 0.02], 0.07, GALV); });
     for (const e of [-0.85, 0.85]) D.box((x0 + x1) / 2 + e, y + 2.32, mid, 1.36, 0.09, 0.3, IRONY, 0, 't'); for (const x of [x0, x1]) D.beam([x, y + 2.4, back], [x, y + 2.4, front], 0.07, GALV);
     D.beam([x0, y + 2.4, mid], [x1, y + 2.4, mid], 0.06, GALV);
     const [bx, by, bz] = this.button;
@@ -31,18 +33,18 @@ class Windbreak extends Warm {
 }
 
 /** Shaft of a lift: brick under a red metal cap, with a flight of short pale stones climbing towards the tracks. */
-function shaft(B: Kit, b: Box, rise: 1 | -1) {
+function shaft(B: LakeKit, b: Box, rise: 1 | -1) {
   const D = B.draw, [x0, x1, z0, z1] = b, S = sides(b), w = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, y0 = G0 - 0.4;
   D.box(cx, (y0 + TOP) / 2, cz, x1 - x0, TOP - y0, w, BRICK, M.BRICK, 'tb'); B.block([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], y0, TOP);
   D.box(cx, TOP - 0.17, cz, x1 - x0 + 0.1, 0.38, w + 0.1, COPING); D.box(cx, TOP - 0.4, cz, x1 - x0 + 0.05, 0.08, w + 0.05, 0xc9bfac, 0, 't');
-  B.fine(() => { for (const Q of [S.f, S.k]) for (let i = 0; i < 5; i++) { const j = (Q === S.f) === (rise > 0) ? i : 4 - i; line(D, Q, (w * i) / 5 + 0.03, (w * (i + 1)) / 5 - 0.03, TOP - 1.72 + j * 0.2, TOP - 1.65 + j * 0.2, 0.012, 0xd9d0bd); } });
-  B.fine(() => { liftDoor(D, S.f, w / 2, P); liftDoor(D, S.f, w / 2, 7.23); });
+  B.tiny(() => { for (const Q of [S.f, S.k]) for (let i = 0; i < 5; i++) { const j = (Q === S.f) === (rise > 0) ? i : 4 - i; line(D, Q, (w * i) / 5 + 0.03, (w * (i + 1)) / 5 - 0.03, TOP - 1.72 + j * 0.2, TOP - 1.65 + j * 0.2, 0.012, 0xd9d0bd); } });
+  B.tiny(() => { liftDoor(D, S.f, w / 2, P); liftDoor(D, S.f, w / 2, 7.23); });
   D.box(x1 + 0.04, G0 + 0.05, cz, 0.06, 0.24, w, LIME, 0, 'k');
 }
 
 /** Art glass behind the panes in the middle: veils of red and orange that hang side by side, on fire at the top, wine-red to black further
  *  down and to the west. */
-function glass(B: Kit) {
+function glass(B: LakeKit) {
   const D = B.draw, x = FRONT - 0.6, y = G0 + 0.22, n = 21, m = 6, wide = 5.96, high = 3.04, from = 2.78, lit = M.SIGN;
   /** Edge i of a veil at step j up, and how bright the glass is there. */
   const edge = (i: number, j: number) => (i === 0 || i === n ? i : i + 0.42 * Math.sin(j * 0.95 + i * 1.7) + 0.3 * Math.sin(j * 0.6 - i * 0.8)) * (wide / n), hot = [0x43101a, 0x6d1218, 0xa3171a, 0xc9281b, 0xe2471c, 0xee6d20, 0xf49a2c, 0xf8c354];
@@ -52,10 +54,10 @@ function glass(B: Kit) {
     D.quad(a, b, e, f, c, k > 1 ? lit : M.GLOSS, true);
   }
   // A row of small flames at the height of the hand.
-  B.fine(() => { for (let i = 0; i < 30; i++) { const z = 2.68 - i * 0.196, h = 0.2 + 0.11 * Math.sin(i * 1.9) + 0.07 * Math.sin(i * 4.1); D.box(x + 0.05, y + 0.66, z, 0.012, h, 0.05, i % 3 ? 0xe8581f : 0xf7b850, lit, 'k'); } });
+  B.tiny(() => { for (let i = 0; i < 30; i++) { const z = 2.68 - i * 0.196, h = 0.2 + 0.11 * Math.sin(i * 1.9) + 0.07 * Math.sin(i * 4.1); D.box(x + 0.05, y + 0.66, z, 0.012, h, 0.05, i % 3 ? 0xe8581f : 0xf7b850, lit, 'k'); } });
 }
 
-function hall(B: Kit, S: Sheet, st: Station, G: number) {
+function hall(B: LakeKit, S: Sheet, st: Station, G: number) {
   const D = B.draw, x = FRONT, y0 = G0 + 0.2, bar = G0 + 2.6, y1 = G0 + 3.2, a0 = UP[0], a1 = UP[UP.length - 1], door = (i: number) => i === 1 || i === 8;
   for (let i = 0; i + 1 < UP.length; i++) {
     const b = UP[i], a = UP[i + 1], m = (a + b) / 2, w = b - a;
@@ -79,20 +81,20 @@ function hall(B: Kit, S: Sheet, st: Station, G: number) {
 }
 
 /** Brick wings, side and back walls, roof and ceiling. Over the stairs the roof stays open up to the platform. */
-function body(B: Kit, S: Sheet, st: Station, G: number) {
+function body(B: LakeKit, S: Sheet, st: Station, G: number) {
   const D = B.draw, y0 = G0 - 0.4, y1 = G0 + 3.42, art = st.cells(S), tile = 0xe9e6dc, a0 = UP[0], a1 = UP[UP.length - 1];
   // The front of each wing: brick, a bed of ground cover behind a low kerb, and above it the end of the white canopy.
   for (const [z0, z1] of [[a0, 13.1], [-11.65, a1]]) {
     B.wall(-29.72, z0, -29.72, z1, y0, y1, 0.24, BRICK, M.BRICK); D.box(-29.7, y1 + 0.08, (z0 + z1) / 2, 0.34, 0.18, z1 - z0, 0xd9d9d1);
     const c0 = Math.max(z0, -11.3) + 0.35, c1 = Math.min(z1, 12.7) - 0.35, m = (c0 + c1) / 2, w = c1 - c0;
     D.box(-29.3, G0 + 0.08, m, 0.56, 0.24, w, 0xc6bfae, M.CONCRETE, 'b'); D.box(-29.3, G0 + 0.21, m, 0.42, 0.03, w - 0.14, 0x40342b, 0, 'b'); B.block([[-29.6, c0], [-29.02, c0], [-29.02, c1], [-29.6, c1]], y0, G0 + 0.34);
-    B.fine(() => { const n = Math.round(w / 0.42); for (let i = 0; i < n; i++) D.ball(-29.31 + 0.05 * Math.sin(i * 2.3), G0 + 0.2, c0 + 0.25 + ((w - 0.5) * i) / (n - 1), 0.19, 0.17 + 0.05 * Math.sin(i * 3.7), 0.23, 5, i % 3 ? 0x3f6b34 : 0x55823f, M.FOLIAGE, -0.1, 1); });
+    B.tiny(() => { const n = Math.round(w / 0.42); for (let i = 0; i < n; i++) D.ball(-29.31 + 0.05 * Math.sin(i * 2.3), G0 + 0.2, c0 + 0.25 + ((w - 0.5) * i) / (n - 1), 0.19, 0.17 + 0.05 * Math.sin(i * 3.7), 0.23, 5, i % 3 ? 0x3f6b34 : 0x55823f, M.FOLIAGE, -0.1, 1); });
   }
   for (const [z, s] of [[12.98, 1], [-11.53, -1]]) { B.wall(-42.28, z, -29.72, z, y0, y1, 0.24, BRICK, M.BRICK); D.box(-36, y1 + 0.05, z, 12.9, 0.1, 0.34, COPING); void s; }
   B.wall(-42.28, -11.65, -42.28, 13.1, y0, y1, 0.24, BRICK, M.BRICK); D.box(-42.28, y1 + 0.05, 0.72, 0.34, 0.1, 24.9, COPING);
   // White glazed brick inside: the hall keeps its corners by the street, further in it is open to the wings.
   for (const z of [a0 - 0.05, a1 + 0.05]) { B.wall(-34.9, z, -29.6, z, G - 0.1, y1, 0.2, tile, M.BRICK); D.box(-32.2, G + 0.12, z, 5.4, 0.24, 0.24, 0x7f8482); }
-  B.fine(() => { const top = y1 - 0.16, skin = (p: number[], q: number[]) => D.quad([p[0], G, p[1]], [q[0], G, q[1]], [q[0], top, q[1]], [p[0], top, p[1]], tile, M.BRICK, true); skin([-42.14, -11.4], [-42.14, 12.85]); for (const [z, a, b] of [[12.84, a0, 12.85], [-11.39, -11.4, a1]]) { skin([-42.14, z], [-29.86, z]); skin([-29.86, a], [-29.86, b]); } });
+  B.tiny(() => { const top = y1 - 0.16, skin = (p: number[], q: number[]) => D.quad([p[0], G, p[1]], [q[0], G, q[1]], [q[0], top, q[1]], [p[0], top, p[1]], tile, M.BRICK, true); skin([-42.14, -11.4], [-42.14, 12.85]); for (const [z, a, b] of [[12.84, a0, 12.85], [-11.39, -11.4, a1]]) { skin([-42.14, z], [-29.86, z]); skin([-29.86, a], [-29.86, b]); } });
   // Roof in pieces around the two stair wells, white ribbed steel below it.
   for (const [u0, u1, v0, v1] of [[-42.4, FRONT, a1 - 0.05, a0 + 0.05], [-42.4, -29.6, a0, 9.2], [-42.4, -36.2, 9.2, 13.1], [-36.2, -29.6, 11.65, 13.1], [-42.4, -29.6, -9.2, a1], [-42.4, -36.2, -11.65, -9.2]] as const) {
     B.fine(() => D.quad([u0, y1 + 0.02, v1], [u1, y1 + 0.02, v1], [u1, y1 + 0.02, v0], [u0, y1 + 0.02, v0], 0x9b978e, M.CONCRETE)); ceiling(B, [u0, u1, v0, v1], y1 - 0.16, 0.3);
@@ -102,33 +104,33 @@ function body(B: Kit, S: Sheet, st: Station, G: number) {
   // Steel: beams along the ceiling, white columns, and long lights.
   for (const u of [-39.4, -36.3, -33, -30]) D.box(u, y1 - 0.24, 0, 0.16, 0.2, 18.2, 0xdcdcd4, 0, 't');
   for (const [u, z] of [[-36.3, 6.1], [-36.3, -6.15], [-39.4, 3], [-39.4, -3]]) { B.column(u, z, G, y1 - 0.2, 0.13, 0xebebe5, 0, 10); D.cyl(u, z, G, G + 0.22, 0.24, 0.24, 10, 0xb9b8ae, M.CONCRETE); }
-  B.fine(() => { for (const u of [-40.8, -37.8, -34.6, -31.4]) for (let i = 0; i < 5; i++) D.box(u, y1 - 0.2, -4.8 + i * 2.4, 0.2, 0.05, 1.5, 0xfff6e2, M.LIT, 't'); for (const z of [7.6, -7.6]) D.box(-37.8, y1 - 0.2, z, 0.2, 0.05, 1.5, 0xfff6e2, M.LIT, 't'); });
+  B.tiny(() => { for (const u of [-40.8, -37.8, -34.6, -31.4]) for (let i = 0; i < 5; i++) D.box(u, y1 - 0.2, -4.8 + i * 2.4, 0.2, 0.05, 1.5, 0xfff6e2, M.LIT, 't'); for (const z of [7.6, -7.6]) D.box(-37.8, y1 - 0.2, z, 0.2, 0.05, 1.5, 0xfff6e2, M.LIT, 't'); });
   // Which stair leads where, the lines on this map, posters.
   for (const [z, i] of [[7.4, 0], [-7.4, 1]] as const) { S.hang(art.foot[i], -36.24, G + 2.62, z, -1, 0, 1.75, 0.42); S.hang(art.foot[i], -36.2, G + 2.62, z, 1, 0, 1.75, 0.42); }
   S.hang(art.map, -42.1, G + 1.6, 1.4, 1, 0, 1.15, 1.3); S.hang(art.map, -42.1, G + 1.6, -1.4, 1, 0, 1.15, 1.3);
-  B.fine(() => { for (const [z, c] of [[5.2, 0x2f6d86], [-5.2, 0xb23a30]]) { D.box(-42.1, G + 1.6, z, 0.05, 1.3, 1.8, 0x2f3436, 0, 'k'); D.box(-42.07, G + 1.6, z, 0.02, 1.14, 1.64, c, 0, 'k'); D.box(-42.055, G + 1.4, z, 0.02, 0.1, 1.2, 0xf1ede2, 0, 'k'); D.box(-42.055, G + 1.2, z, 0.02, 0.06, 0.8, 0xf1ede2, 0, 'k'); } });
+  B.tiny(() => { for (const [z, c] of [[5.2, 0x2f6d86], [-5.2, 0xb23a30]]) { D.box(-42.1, G + 1.6, z, 0.05, 1.3, 1.8, 0x2f3436, 0, 'k'); D.box(-42.07, G + 1.6, z, 0.02, 1.14, 1.64, c, 0, 'k'); D.box(-42.055, G + 1.4, z, 0.02, 0.1, 1.2, 0xf1ede2, 0, 'k'); D.box(-42.055, G + 1.2, z, 0.02, 0.06, 0.8, 0xf1ede2, 0, 'k'); } });
 }
 
 /** White steel canopy over the pavement: ribbed sheet on a row of round columns. */
-function porch(B: Kit, S: Sheet, st: Station) {
+function porch(B: LakeKit, S: Sheet, st: Station) {
   const D = B.draw, y = G0 + 3.68, u0 = -29.58, u1 = -24, v0 = -9.35, v1 = 9.25, beam = 0xe4e4dd, c = signs(S, st);
   D.box((u0 + u1) / 2, y + 0.05, (v0 + v1) / 2, u1 - u0, 0.1, v1 - v0, 0xe9e9e2, 0, 'b'); D.quad([u0, y, v0], [u1, y, v0], [u1, y, v1], [u0, y, v1], 0xdededa); D.box(u1 + 0.03, y + 0.02, (v0 + v1) / 2, 0.08, 0.2, v1 - v0 + 0.1, 0xeeeee8);
   const w = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([a, b]) => B.world(a, y + 0.1, b)); B.floors.quad(w[0], w[1], w[2], w[3], 0.12);
-  B.fine(() => { for (let z = v0 + 0.16; z < v1; z += 0.3) D.quad([u0, y - 0.006, z - 0.025], [u1, y - 0.006, z - 0.025], [u1, y - 0.006, z + 0.025], [u0, y - 0.006, z + 0.025], 0x8f9290); });
+  B.tiny(() => { for (let z = v0 + 0.16; z < v1; z += 0.3) D.quad([u0, y - 0.006, z - 0.025], [u1, y - 0.006, z - 0.025], [u1, y - 0.006, z + 0.025], [u0, y - 0.006, z + 0.025], 0x8f9290); });
   D.box(-26.05, y - 0.17, (v0 + v1) / 2, 0.24, 0.32, v1 - v0 - 0.2, beam); D.box(-29.4, y - 0.12, (v0 + v1) / 2, 0.2, 0.22, v1 - v0 - 0.2, beam);
   for (const z of [8.9, 5.7, 1.9, -1.9, -5.7, -8.9]) {
     B.column(-26.05, z, G0 + 0.4, y - 0.3, 0.135, 0xf0f0ea, 0, 12); D.cyl(-26.05, z, G0 - 0.2, G0 + 0.42, 0.29, 0.27, 12, 0xb7b6ad, M.CONCRETE); B.post(-26.05, z, 0.28, G0 - 0.2, G0 + 0.42); D.box(-27.7, y - 0.1, z, 3.2, 0.2, 0.14, beam, 0, 't');
-    B.fine(() => { for (const h of [2.55, 2.75]) D.cyl(-26.05, z, G0 + h, G0 + h + 0.05, 0.155, 0.155, 12, 0xc9c9c2); D.box(-26.05, y - 0.38, z, 0.36, 0.05, 0.36, beam); });
+    B.tiny(() => { for (const h of [2.55, 2.75]) D.cyl(-26.05, z, G0 + h, G0 + h + 0.05, 0.155, 0.155, 12, 0xc9c9c2); D.box(-26.05, y - 0.38, z, 0.36, 0.05, 0.36, beam); });
   }
-  B.fine(() => { for (const z of [7.3, 3.8, 0, -3.8, -7.3]) { D.box(-27.6, y - 0.05, z, 0.24, 0.08, 1.2, 0xc6c9c7, 0, 't'); D.box(-27.6, y - 0.1, z, 0.18, 0.03, 1.1, 0xfff2d8, M.LAMP, 't'); } });
+  B.tiny(() => { for (const z of [7.3, 3.8, 0, -3.8, -7.3]) { D.box(-27.6, y - 0.05, z, 0.24, 0.08, 1.2, 0xc6c9c7, 0, 't'); D.box(-27.6, y - 0.1, z, 0.18, 0.03, 1.1, 0xfff2d8, M.LAMP, 't'); } });
   S.hang(c.front, -24.86, G0 + 3.0, -1.3, 1, 0, 1.55, 0.6, true); D.box(-24.9, G0 + 3.0, -1.3, 0.04, 0.64, 1.59, 0x2b2422); for (const e of [-0.5, 0.5]) D.beam([-24.9, G0 + 3.3, -1.3 + e], [-24.9, y, -1.3 + e], 0.035, GALV);
 }
 
 /** Pavers out to the kerb, the planter in the middle, bins and bicycle stands. */
-function pavement(B: Kit) {
+function pavement(B: LakeKit) {
   const D = B.draw, y = G0;
   B.floor(-29.6, -11.4, -22.9, 13.1, y, 0xbda89b, M.STONE, 0.45); D.box(-22.83, y - 0.2, 0.85, 0.16, 0.42, 24.5, 0xc9c5ba, M.CONCRETE, 'b');
-  B.fine(() => { for (const z of [-9.8, -6.2, 6.2, 9.8]) D.box(-26.2, y + 0.002, z, 6.6, 0.01, 0.24, 0x7c6a62, 0, 'b'); });
+  B.tiny(() => { for (const z of [-9.8, -6.2, 6.2, 9.8]) D.box(-26.2, y + 0.002, z, 6.6, 0.01, 0.24, 0x7c6a62, 0, 'b'); });
   planter(B, [-23.72, -22.95, -1.2, 1.8], y, 0.56, 7);
   litter(B, -23.3, y, 7.7); litter(B, -23.3, y, -7.8);
   for (const z of [10.0, 11.2, 12.4]) { const q = (d: number, h: number) => [-27.9 + d, y + h, z]; D.tube([q(-0.36, 0), q(-0.36, 0.62), q(-0.25, 0.8), q(0, 0.88), q(0.25, 0.8), q(0.36, 0.62), q(0.36, 0)], Array(7).fill(0.03), 6, 0x24282a, 0, false); B.block([[-28.28, z - 0.04], [-27.52, z - 0.04], [-27.52, z + 0.04], [-28.28, z + 0.04]], y, y + 0.88); }
@@ -155,10 +157,10 @@ export const wellington: Own = {
     // The lift is south of everything but the first two boards.
     for (const x of BOARDS) { const r = rear(st, p, x), way = x < -42 ? s < 0 : s > 0; board(B, S, x > 40 ? c.plain : way ? c.right : c.left, c.plain, x, r.y, r.z - s * 0.06, s, 3.5, 1.7); }
     for (const x of [LAMPS[1], LAMPS[8], LAMPS[16]]) { const r = rear(st, p, x); S.hang(c.post[i], x + 0.01, r.y + 1.42, r.z - s * 0.17, 0, -s, 0.34, 0.62, true); }
-    const w = new Windbreak(st, p), [x0, x1, z0, z1] = w.box, bz = s > 0 ? z1 : z0; S.hang(s > 0 ? c.right : c.left, (x0 + x1) / 2, w.y + 1.98, bz - s * 0.05, 0, -s, 3.3, 0.56); D.box((x0 + x1) / 2, w.y + 1.98, bz, 3.36, 0.62, 0.05, 0x33383c); S.hang(c.plain, (x0 + x1) / 2, w.y + 1.98, bz + s * 0.05, 0, s, 3.3, 0.56);
+    const w = new Windbreak(st, p), [x0, x1, z0, z1] = w.box, bz = s > 0 ? z1 : z0; S.hang(s > 0 ? c.right : c.left, (x0 + x1) / 2, w.y + 1.98, bz - s * 0.07, 0, -s, 3.3, 0.56); D.box((x0 + x1) / 2, w.y + 1.98, bz, 3.36, 0.62, 0.1, 0x43494e); S.hang(c.plain, (x0 + x1) / 2, w.y + 1.98, bz + s * 0.07, 0, s, 3.3, 0.56);
     { const r = rear(st, p, -34); info(B, S, art.map, -34, r.y, r.z - s * 0.34, -s); }
     // Posters on the railing by the stairs, and the signs that hang from the canopy.
-    for (const [x, k] of [[-27.4, 0x5b7f3a], [-23.2, 0x274a63]]) { const r = rear(st, p, x), z = r.z - s * 0.14; D.box(x, r.y + 1.15, z, 1.35, 1.5, 0.05, 0x2f3436); B.fine(() => { D.box(x, r.y + 1.15, z - s * 0.03, 1.2, 1.35, 0.02, k); D.box(x, r.y + 1.52, z - s * 0.045, 0.95, 0.2, 0.02, 0xf3ecd8); D.box(x, r.y + 0.96, z - s * 0.045, 0.7, 0.42, 0.02, k === 0x274a63 ? 0xc9d3d6 : 0xd97b35); D.box(x, r.y + 0.62, z - s * 0.045, 0.9, 0.07, 0.02, 0xf3ecd8); }); }
+    for (const [x, k] of [[-27.4, 0x5b7f3a], [-23.2, 0x274a63]]) { const r = rear(st, p, x), z = r.z - s * 0.14; D.box(x, r.y + 1.15, z, 1.35, 1.5, 0.05, 0x2f3436); B.tiny(() => { D.box(x, r.y + 1.15, z - s * 0.03, 1.2, 1.35, 0.02, k); D.box(x, r.y + 1.52, z - s * 0.045, 0.95, 0.2, 0.02, 0xf3ecd8); D.box(x, r.y + 0.96, z - s * 0.045, 0.7, 0.42, 0.02, k === 0x274a63 ? 0xc9d3d6 : 0xd97b35); D.box(x, r.y + 0.62, z - s * 0.045, 0.9, 0.07, 0.02, 0xf3ecd8); }); }
     const q = rear(st, p, -20), e = q.e + s * 1.5; S.hang(c.out[s > 0 ? 0 : 1], -20.6, q.y + 2.42, e, 1, 0, 1.15, 0.34, true); for (const u of [-0.4, 0.4]) D.beam([-20.62, q.y + 2.58, e + u], [-20.62, q.y + 2.9, e + u], 0.03, GALV);
     S.hang(c.lift, -37.6, q.y + 2.42, e, 1, 0, 1.0, 0.26, true); for (const u of [-0.35, 0.35]) D.beam([-37.62, q.y + 2.54, e + u], [-37.62, q.y + 2.9, e + u], 0.03, GALV);
     const [bx, by, b2] = w.button; S.hang(art.heat!, bx - 0.05, by + 0.28, b2, -1, 0, 0.42, 0.1);

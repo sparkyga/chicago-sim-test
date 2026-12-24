@@ -9,7 +9,7 @@ import type { Room } from '../../render/rooms';
 import { Boards, booth, fareGates, fareMachine, furnish, heatMesh, mapSpot, shelterAt, Warm } from './furnish';
 import { diversey } from './diversey';
 import { BEAM, BLUE, CONCRETE, fit, IRON, Kit, PLANK, Sheet, type Box } from './kit';
-import { GALV, type Own } from './lakeview';
+import { GALV, type LakeKit, type Own } from './lakeview';
 import { EDGE, FLOOR, PITCH, type Line } from './line';
 import { LINES, TO, type Plan, type Plat } from './plans';
 import { wellington } from './wellington';
@@ -80,7 +80,7 @@ export class Station {
   private get own() { return OWN[this.plan.id]; }
   private get steel() { return this.own ? GALV : BEAM; }
   /** Builder for this station's shapes. */
-  private kit() { const { plan } = this; return this.own?.kit(plan) ?? new Kit(plan.x, plan.z, plan.a); }
+  private kit(): Kit { const { plan } = this; return this.own?.kit(plan) ?? new Kit(plan.x, plan.z, plan.a); }
 
   local(x: number, z: number): [number, number] { const dx = x - this.plan.x, dz = z - this.plan.z; return [dx * this.c - dz * this.s, dx * this.s + dz * this.c]; }
   world(x: number, z: number): [number, number] { return [this.plan.x + x * this.c + z * this.s, this.plan.z - x * this.s + z * this.c]; }
@@ -138,7 +138,7 @@ export class Station {
 
   /** The shell, piece by piece. Gives true when the next piece needs the ground. */
   private *steps(): Generator<boolean, Built> {
-    const { plan, own } = this, B = this.kit(), S = new Sheet(1024, own ? 1400 : 1024), G = plan.floor;
+    const { plan, own } = this, B = this.kit(), L = B as LakeKit, S = new Sheet(1024, own ? 1400 : 1024), G = plan.floor;
     for (const t of this.tracks.values()) { t.ready(); yield false; }
     this.cells(S);
     yield false;
@@ -154,12 +154,12 @@ export class Station {
         if (y - G > 1) for (const x of [x0 + 0.12, x1 - 0.12]) for (const z of [z0 + 0.12, z1 - 0.12]) { B.draw.box(x, (G + y) / 2 - 0.15, z, 0.14, y - G - 0.3, 0.14, this.steel, 0, 'tb'); B.post(x, z, 0.09, G, y - 0.3); }
       }
     });
-    own?.stairs(B, this);
+    own?.stairs(L, this);
     yield false;
-    for (const [i, p] of plan.plats.entries()) { this.platform(B, p); yield false; if (own) own.canopy(B, this, p); else this.canopy(B, p); yield false; if (own) { own.names(B, S, this, p); this.boards(B, S, p, i); } else this.names(B, S, p, i); yield false; }
+    for (const [i, p] of plan.plats.entries()) { this.platform(B, p); yield false; if (own) own.canopy(L, this, p); else this.canopy(B, p); yield false; if (own) { own.names(L, S, this, p); this.boards(B, S, p, i); } else this.names(B, S, p, i); yield false; }
     B.guard();
     yield true;
-    if (own) own.house(B, S, this, G); else this.house(B, S, G);
+    if (own) own.house(L, S, this, G); else this.house(B, S, G);
     yield false;
     this.hard = { solids: B.solids, floors: B.floors };
     // Light on the platforms at night.
@@ -170,8 +170,8 @@ export class Station {
       { x: hx, z: hz, a: plan.a, hx: (h[1] - h[0]) / 2 - 0.06, hz: (h[3] - h[2]) / 2 - 0.06, y0: G - 0.3, y1: G + 3.7, color: 0xffeed2, level: 0.3, keep: plan.house.hall ? 0.9 : 0.55 },
     ];
     if (own) pads.splice(1, 1, ...own.rooms(this, G));
-    const extra = B.meshes(S), root = B.group(...extra);
-    return { root, rooms: pads, update: (_, d) => { const n = U.uNight.value; pads.forEach((r, i) => { r.level = i ? 0.22 + 0.42 * n : 0.62 * n; }); for (const m of extra) m.visible = d < 260; } };
+    const extra = B.meshes(S), root = B.group(...extra), lod = B.lod();
+    return { root, rooms: pads, update: (_, d) => { lod?.(d); const n = U.uNight.value; pads.forEach((r, i) => { r.level = i ? 0.22 + 0.42 * n : 0.62 * n; }); for (const m of extra) m.visible = d < 260; } };
   }
   private hard: Pick<Kit, 'solids' | 'floors'> | null = null;
 
@@ -180,7 +180,7 @@ export class Station {
     if (!this.hard) this.shell();
     const { plan, own } = this, B = this.kit(), G = plan.floor, hard = this.hard!, H = plan.house, f = H.face, [x0, x1, z0, z1] = H.box, fx = f > 0 ? x1 : x0, bx = f > 0 ? x0 : x1, zc = (z0 + z1) / 2, color = this.lines[[...this.tracks.keys()][0]].route.color;
     const warm = plan.plats.map((p) => own?.warm(this, p) ?? new Warm(this, p)), boards = new Boards(this, this.lines), P = g.player;
-    plan.plats.forEach((p) => { if (own) own.furnish(B, this, p); else furnish(B, this, p); });
+    plan.plats.forEach((p) => { if (own) own.furnish(B as LakeKit, this, p); else furnish(B, this, p); });
     for (const w of warm) w.build(B);
     // Station house: gates, machines, and at Belmont a booth.
     for (const q of plan.gates ?? []) fareGates(B, q, G);
