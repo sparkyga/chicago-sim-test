@@ -462,6 +462,7 @@ The suites `border` (what stands there, who gets past), `over-land`, `over-gates
 ## Trees, yards and snow
 
 - Front gardens, fences, back yards, tree pits and small plants (`src/world/build/yards.ts`, `sprigs.ts`) grow by rule on every lawn, bed, meadow and pond of the map, and mapped gardens come from `public/data/green.bin` (`pipeline/build_green.py`). They keep out of every ring that `clearing` empties of trees, furniture, buildings or doors, out of every `enclose`d yard and off the way to front doors, and small plants do not grow under a floor of `Floors`. So give a hand-made place on a lawn its `clearing`, or a hedge may run through it.
+- Yards, small plants and the blanket of snow come to a block when the player gets within 300 m of it (190 on phones), snow within 200 m and only when it lies. `chunk.has` says what is there (`WANT` in `src/world/build/grow.ts`). `world.isReady` waits for them close by.
 - Trees: `g.world.grove.kinds(key)` has the species of the trees of a block (`T` in `src/render/species.ts`), `tones(key)` a number of each tree's own; both come from the place and the measures of the tree and are the same for its distant stand-in. `boughs(kind, tone, n)` gives places on its limbs for lights or birds. Leaves, blossoms, fall colours and bare weeks of every tree and herb are rows of one table in `species.ts`: a date and what it looks like then.
 - Snow lies as a blanket over soft ground: `g.world.snow(x, z)` is how deep one stands in it. What you build flat on a lawn, such as a lane or a mat, gets buried: `clearing(ring, { trees: false, furniture: false, cars: false, swept: true })` keeps the blanket off a convex ring, `plants: true` instead of `swept` keeps yards and small plants off any ring. `U.uSnow` says how much is covered, `U.uDeep` how deep it is in metres, `U.uIce` how far the shore is frozen.
 
@@ -477,6 +478,7 @@ For the outsides in `src/landmarks/exteriors`, everything around one place taken
 
 - The kit helps: the pieces of a group are sorted by width when it is built, and what would be narrower than one and a half pixels is not drawn. Free bars (`beam`, thin `cyl` and `tube`) stay three times as far, because a railing without its posts looks broken. Signs go below four pixels. Nothing has to be done for that. Faces without area, and what lies inside a closed `volume`, are left out for good.
 - So detail is cheap from afar and costs only near by. What helps there: flat strips instead of boxes for bars in front of glass, and no `ball` or `cyl` for the smallest things (the smallest `ball` has 24 triangles, `bud` in `townhouses.ts` has 4).
+- The solid parts of all groups are drawn in one call, shadows included (`exteriors/bulk.ts`), so many small groups cost no more than a large one. A mesh of your own that never moves joins in with `mesh.userData.still = true` before it goes into `k.extra`. Plants do so with `k.patch(mesh, from, to)`, which also says from where to where one sees them: a fine patch close by, a plain one from there on. Material and attributes have to be the same as those of the others with that material.
 - Groups that stand close together go into one `quarter`: their signs share one sheet and one draw call. A group should not be longer than about 100 m, because its nearest part decides how much of all of it is drawn.
 
 ## Testing
@@ -523,6 +525,18 @@ node tests/tools/sketch.mjs /tmp/out.png --holes --cols 3 look:-590,10,-3010,-54
 
 ```bash
 node tests/tools/cost.mjs --by free:-566,-3230,1.7,1.57,0 cam:0,324,1033,3.14,-0.15
+```
+
+`tests/tools/measure.cjs` compares two versions of the whole game: 30 views at noon, some of them at night, in snow and with the settings of a phone, then loading, new places after a jump, and the longest frames on foot, on a bicycle and in the air. `--table` prints the results side by side. Give it a quiet computer.
+
+```bash
+URL=http://localhost:5181/ node tests/tools/measure.cjs /tmp/now.json noon phone
+```
+
+`tests/tools/blocks.mjs` times how long the blocks of the map take to build in the workers, without a browser. Whoever makes that faster can check that every block comes out as before, to the last byte: `--save` before, `--check` after.
+
+```bash
+node tests/tools/blocks.mjs --jobs /tmp/jobs.bin --save /tmp/before.json --parts 1
 ```
 
 `tests/tools/strip.mjs` draws film strips of people the same way, also in a few seconds: gestures, walking at any speed, the modes of `People`, riders, recorded movement, a `Pose` or bones turned by your own code, and moments from the game (`tests/sim/scenes.mjs`, add yours). Movement cannot be judged from one picture: look at a strip from the side and from three quarters, with `--trail` and `--curves`, before you call a move finished. Its first lines explain everything.

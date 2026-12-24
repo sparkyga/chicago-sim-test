@@ -9,6 +9,7 @@ import { Shape, type ShapeGeo } from '../../world/build/shape';
 import type { Solids } from '../../world/collision';
 import { Floors } from '../../world/walk';
 import { SEAT, seat } from '../benches/seats';
+import { Bulk } from './bulk';
 import { Layered, SIGN_PX, Sized, sortBySize, type Closed } from './layers';
 
 export type Draw = (c: CanvasRenderingContext2D, w: number, h: number) => void;
@@ -207,6 +208,10 @@ export class Kit {
     const S = new Shape(), q = Place.in(this, this.boards, p.x, p.y, p.z, p.a); Object.assign(q, { draw: S, thin: S }); q.frame(); p.frame(); this.jobs.push({ key, S, work: f(q) });
   }
 
+  /** A patch of plants or something else that never moves, for a player from `from` to `to` metres from the middle of the group: a fine one close by, a plain one from there on.
+   *  The patches of all groups are drawn together. */
+  patch(m: THREE.Mesh, from = 0, to = Infinity) { m.userData.still = true; m.userData.span = [from, to]; this.extra.push(m); const range = m.userData.range as ((d: number) => [number, number]) | undefined; this.each.push((_, d) => { m.visible = d >= from && d < to; if (range) m.geometry.setDrawRange(...range(d)); }); }
+
   /** Keep nothing but the signs. */
   bare() { this.S.v = this.T.v = this.each.length = this.extra.length = this.jobs.length = this.gone.length = 0; }
 
@@ -214,23 +219,24 @@ export class Kit {
     const { root } = this, b = this.only === 'models' ? null : this.boards.mesh(), camera = this.g.stage.camera, view = this.g.stage.renderer.domElement, eye = new THREE.Vector3();
     /** How wide one metre at a distance of one metre is on the screen, in pixels. */
     const focal = (high = view.height || 1080) => (camera.projectionMatrix.elements[5] * high) / 2;
-    let body: Layered | null = null, signs: Layered | null = null;
+    let body: Layered | null = null, signs: Layered | null = null; const bulks = new Set<Bulk>(), bulk = (m: THREE.Mesh) => { m.userData.still = true; const b = Bulk.of(this.g, m.material as THREE.Material); if (b) { b.take(m, root); bulks.add(b); } };
     if (this.T.v) fold(this.S, this.T);
-    if (this.S.v) { const g = this.S.done(), sizes = sortBySize(g, this.S.whole, this.closed), m = hull(g), far = this.cast; root.add(m); body = new Layered(m, sizes.from); if (far <= 0) m.castShadow = false; else if (far < Infinity) this.each.push((_, d) => { m.castShadow = d < far; }); }
+    if (this.S.v) { const g = this.S.done(), sizes = sortBySize(g, this.S.whole, this.closed), m = hull(g), far = this.cast; root.add(m); bulk(m); body = new Layered(m, sizes.from); if (far <= 0) m.castShadow = false; else if (far < Infinity) this.each.push((_, d) => { m.castShadow = d < far; }); }
     // Signs are painted a little at a time while the player is still on the way, and at once when he is near one of them or on a jump.
     const P = this.g.player, close = () => this.boards.near(P.x - this.x, P.z - this.z, 90);
     if (b) { let done = false; root.add(b.mesh); signs = new Layered(b.mesh, b.from, SIGN_PX); this.each.unshift((dt) => { if (!done) done = b.paint(!this.g.settled || close() ? Infinity : Math.max(3, dt * 250)); if (done) b.mesh.visible = signs!.see(eye, focal()); }); }
     // Only what is large enough on the screen is drawn.
     this.each.unshift(() => { eye.copy(camera.position).sub(root.position); if (body) body.mesh.visible = body.see(eye, focal()); for (const o of this.extra) if (o.userData.reach) o.visible = near(o, eye); });
     if (this.extra.length) root.add(...this.extra);
+    for (const o of this.extra) if (o.userData.still) bulk(o as THREE.Mesh);
     for (const j of this.jobs) {
       const show = () => { const m = new THREE.Mesh(geometry(kept.get(j.key)!), BOTH); m.castShadow = m.receiveShadow = true; root.add(m); }; let busy = !kept.has(j.key); if (!busy) { show(); continue; }
       this.each.push((_dt, d) => { if (!busy) return; const end = d < 60 || !this.g.settled ? Infinity : performance.now() + 3; if (kept.has(j.key)) { busy = false; show(); return; } do if (j.work.next().done) { kept.set(j.key, j.S.done()); if (end === Infinity) { busy = false; show(); } return; } while (performance.now() < end); });
     }
     root.position.set(this.x, this.y, this.z);
-    /** For tests: triangles and draw calls for an eye at a point of the world, in a picture `high` pixels high. */
-    root.userData.drawn = (x: number, y: number, z: number, high?: number) => { const e = new THREE.Vector3(x, y, z).sub(root.position), n = [body, signs].map((l) => (l ? l.count(e, focal(high)) / 3 : 0)); let tri = n[0] + n[1], calls = n.filter((v) => v).length; for (const o of this.extra) if (!o.userData.reach || near(o, e)) o.traverse((q) => { if (q instanceof THREE.Mesh) { calls++; tri += ((q.geometry.index?.count ?? q.geometry.attributes.position.count) / 3) * (q instanceof THREE.InstancedMesh ? q.count : 1); } }); return { tri, calls }; };
-    return { root, ...(this.only === 'signs' ? {} : { solids: this.solids, floors: this.floors }), update: (dt, d) => { for (const f of this.each) f(dt, d); }, dispose: this.gone.length ? () => { for (const f of this.gone) f(); } : undefined };
+    /** For tests: triangles and draw calls for an eye at a point of the world, in a picture `high` pixels high. `shared` are the calls it has in common with all other groups, see bulk.ts. */
+    root.userData.drawn = (x: number, y: number, z: number, high?: number) => { const e = new THREE.Vector3(x, y, z).sub(root.position), n = [body, signs].map((l) => (l ? l.count(e, focal(high)) / 3 : 0)); let tri = n[0] + n[1], calls = n[1] ? 1 : 0; const shared = new Set<string>(); if (n[0]) shared.add('hulls'); for (const o of this.extra) if (o.userData.span ? Math.hypot(e.x, e.z) >= o.userData.span[0] && Math.hypot(e.x, e.z) < o.userData.span[1] : !o.userData.reach || near(o, e)) o.traverse((q) => { if (q instanceof THREE.Mesh) { if (o.userData.still) shared.add((q.material as THREE.Material).name); else calls++; tri += ((q.userData.range?.(Math.hypot(e.x, e.z))[1] ?? q.geometry.index?.count ?? q.geometry.attributes.position.count) / 3) * (q instanceof THREE.InstancedMesh ? q.count : 1); } }); return { tri, calls, shared: [...shared] }; };
+    return { root, ...(this.only === 'signs' ? {} : { solids: this.solids, floors: this.floors }), update: (dt, d) => { for (const f of this.each) f(dt, d); }, dispose: this.gone.length || bulks.size ? () => { for (const f of this.gone) f(); for (const b of bulks) b.leave(root); } : undefined };
   }
 }
 
