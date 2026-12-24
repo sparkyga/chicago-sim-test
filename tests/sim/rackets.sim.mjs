@@ -1,6 +1,6 @@
 // Tennis and pickleball, the rules alone: model players of different skill play hundreds of games against opponents of growing strength.
 import { suite } from './boot.mjs';
-import { dice, match, median, PEOPLE, PICKLE, Rally, rally, row, skill, TENNIS } from './rackets.mjs';
+import { dice, Hand, match, median, PEOPLE, PICKLE, Rally, rally, row, skill, TENNIS } from './rackets.mjs';
 
 const t = suite('rackets'), many = (n, f) => Array.from({ length: n }, (_, i) => f(i)), pc = (v) => `${Math.round(100 * v)}%`, share = (a, f) => a.filter(f).length / a.length;
 
@@ -14,6 +14,23 @@ const t = suite('rackets'), many = (n, f) => Array.from({ length: n }, (_, i) =>
 {
   const p = many(16, (i) => row('first time', i + 1, { K: PICKLE })), q = many(16, (i) => row('ordinary', i + 1, { K: PICKLE })), r = many(12, (i) => row('very good', i + 1, { K: PICKLE }));
   t.ok(median(p) <= 3 && median(q) >= 4 && median(q) <= 13 && median(r) > median(q), `pickleball, wins in a row: first time ${median(p)}, ordinary ${median(q)}, very good ${median(r)}`);
+}
+{ // The others come forward too. A ball low at their feet comes back softer than one they can take high.
+  const seen = {}, low = [], high = [];
+  for (const [K, who] of [[TENNIS, 'good'], [PICKLE, 'good']]) {
+    let points = 0, up = 0, came = false, was = '', path = null;
+    for (let i = 0; i < 14; i++) {
+      const rnd = dice(i * 7 + 3), r = new Rally(rnd, 'points', K), h = new Hand(PEOPLE[who], rnd); r.skill = skill(1.2, K); r.begin(i & 1 ? 1 : -1);
+      for (let t = 0; t < 600 && !r.done; t += 1 / 60) {
+        const [x, z] = h.act(r, (q) => r.press(q), () => r.release(), 1 / 60); r.step(1 / 60, x, z); r.events.length = 0;
+        if (r.phase === 'live' && r.far.x < K.L * 0.62) came = true;
+        if (r.path !== path) { path = r.path; const s = r.far.stroke; if (r.phase === 'live' && r.turn === 1 && s?.volley && r.far.x < K.L * 0.62 && path.legs[0].vy < 5) (s.y < K.net + 0.1 ? low : s.y > K.net + 0.4 ? high : []).push((path.bounce(1) - path.legs[0].t) / (1 + s.x / K.L)); }
+        if (was !== 'over' && r.phase === 'over') { points++; if (came) up++; came = false; } was = r.phase;
+      }
+    }
+    seen[K.id] = up / points;
+  }
+  t.ok(seen.tennis > 0.04 && seen.tennis < 0.5 && seen.pickle > 0.25 && low.length > 10 && (high.length < 4 || median(low) > median(high) * 1.1), `they come to the net in ${Math.round(100 * seen.tennis)}% of the points of tennis and ${Math.round(100 * seen.pickle)}% of pickleball; a volley from below the net flies ${median(low).toFixed(2)}, from above ${high.length ? median(high).toFixed(2) : '-'}`);
 }
 { // Whoever waits for the ring to light up and needs 0.27 s, whoever only taps, and whoever does not miss at all.
   const slow = many(60, (i) => rally({ react: 0.4, sd: 0.03, bias: 0.07, aim: 0, load: 0.4 }, i + 1).n), taps = many(60, (i) => rally({ react: 0.4, sd: 0.06, bias: 0.03, aim: 0, load: 0 }, i + 1).n), sure = many(12, (i) => rally({ react: 0.18, sd: 0, bias: 0, aim: 0, load: 0.3 }, i + 1).n);

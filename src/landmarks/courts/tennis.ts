@@ -94,6 +94,8 @@ export class Tennis {
   private act: Act;
   private crew: People;
   private note = '';
+  /** The rule about the bounce has been chalked in this point. */
+  private told = false;
   private t = 0;
   /** The first time with a coach: which of three balls. 0: no lesson. */
   private lesson = 0;
@@ -445,6 +447,7 @@ export class Tennis {
     this.fresh += dt; this.word.t += dt; this.spot.t += dt; this.flash += dt;
     if (!points && r.n && r.phase === 'live') { this.record = y.kind === 'tennis' && r.n > (g.games.best('tennis') ?? 1e9); this.note = this.lesson ? '' : `Rally ${r.n}`; }
     if (r.phase === 'toss' || r.phase === 'live') this.said = false;
+    if (r.phase !== 'live') this.told = false; else if (!this.told && r.turn === 1 && this.soon(r)) { this.told = true; this.say('let it bounce', r.near.x - 1.2, max(0.7, min(1.4, r.near.z)), -1); }
     if (r.phase === 'over') this.last = r.path; else if (this.last && r.phase === 'ready') { if (points && !r.second) this.keep(this.last); this.last = null; }
     if (r.phase === 'over' && !this.said) {
       this.said = true;
@@ -458,6 +461,8 @@ export class Tennis {
     if (points && r.phase === 'ready' && !r.second && r.t - r.since < 0.1 && r.pts[0] + r.pts[1] > 0 && r.server === 1) this.note = 'Your serve';
     a.note = this.note;
   }
+  /** Pickleball: the first ball on each side has to bounce. Whoever has run forward behind the serve stands in the wrong place for it. */
+  private soon(r: Rally) { return r.K.id === 'pickle' && r.mode === 'points' && r.server === 1 && r.n === 2 && r.near.x > -0.8 * r.K.L; }
   /** In a few words, from the player's side. */
   private why(r: Rally) {
     const mine = r.turn === 1, ace = r.n === 1;
@@ -466,9 +471,8 @@ export class Tennis {
       case 'mate': return 'They found the net';
       case 'out': return mine ? 'Theirs went out' : 'Out';
       case 'double': return r.server === 1 ? 'Double fault' : 'They served twice into nothing';
-      case 'missed': return ace ? 'An ace' : 'Let it go by';
+      case 'missed': case 'reach': if (this.soon(r)) return 'It has to bounce on your side first'; return ace ? 'An ace' : r.lost === 'reach' ? 'Out of reach' : 'Let it go by';
       case 'early': return 'Too early'; case 'late': return 'Too late';
-      case 'reach': return ace ? 'An ace' : 'Out of reach';
       case 'wide': return r.mode === 'points' ? (ace ? 'An ace' : 'A winner') : 'Out of their reach';
       default: return 'Lost it';
     }

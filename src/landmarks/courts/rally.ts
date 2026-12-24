@@ -32,10 +32,12 @@ export interface Odds {
   deep: number; wide: number; hurry: number;
   /** How much worse they get with somebody at the net in front of them. */
   press: number;
+  /** By strength: how often they come forward themselves. */
+  net0: number; net1: number;
   /** How far from the right place they still get by, and how long it takes them to be at full speed. */
   reach: number; start: number;
 }
-const ODDS: Odds = { calm: 4.6, nerve: 0.038, low: 0.47, tired: 0.05, wild: 1.39, v0: 2.65, v1: 1.7, pace: 0.88, aim0: 0.3, aim1: 0.7, err0: 0.29, err1: 0.27, floor: 0.14, deep: 8.4, wide: 2.2, hurry: 2.7, press: 1.6, reach: 0.23, start: 0.05 };
+const ODDS: Odds = { calm: 4.6, nerve: 0.038, low: 0.47, tired: 0.05, wild: 1.39, v0: 2.65, v1: 1.7, pace: 0.88, aim0: 0.3, aim1: 0.7, err0: 0.29, err1: 0.27, floor: 0.14, deep: 8.4, wide: 2.2, hurry: 2.7, press: 1.6, net0: 0, net1: 0.2, reach: 0.23, start: 0.05 };
 
 /** What differs between the two games, and between the grounds they are played on. */
 export interface Kind {
@@ -55,16 +57,16 @@ export interface Kind {
   /** Highest point and landing of a lob and of a drop shot. */
   lob: [number, number]; drop: [number, number];
   run: number;
-  /** As near to the net as one gets, and what a ball out of the air leaves of the time window. */
-  close: number; brisk: number;
+  /** As near to the net as one gets, and what a ball out of the air leaves of the time window. And how long a volley of the others flies, against a stroke from the ground: one from above the net, which can be put away, and one from below it, which has to be lifted. */
+  close: number; brisk: number; punch: [number, number];
   /** A ball above `high` is an overhead; on its way down one reaches it at `top`. */
   high: number; top: number;
   /** Serve: seconds in the air, what a perfect one takes off, where it lands beyond the net, and from what height. */
   serve: [slow: number, fast: number, x: number, y: number];
   odds: Odds;
 }
-export const TENNIS: Kind = { id: 'tennis', L, W, S: 6.4, net: NET, post: POST, posts: POSTS, r: 0.033, up: 0.69, on: 0.74, ahead: 0.42, beside: 0.78, slow: 1.42, fast: 0.47, side: 3.0, deep: 9.3, deeper: 10.7, short: 6.2, lob: [5.5, 10.5], drop: [1.7, 2.6], run: 5.2, close: 1.5, brisk: 0.5, high: 1.9, top: 2.45, serve: [1.02, 0.32, 5.6, 2.56], odds: ODDS };
-export const PICKLE: Kind = { id: 'pickle', L: 6.705, W: 3.05, S: 2.13, net: 0.86, post: 0.914, posts: 3.36, r: 0.037, up: 0.62, on: 0.70, ahead: 0.42, beside: 0.62, slow: 1.0, fast: 0.35, side: 2.1, deep: 5.1, deeper: 5.9, short: 3.1, lob: [3.6, 5.8], drop: [1.25, 1.35], run: 4.3, close: 0.9, brisk: 0.85, high: 1.75, top: 2.2, serve: [1.05, 0.2, 5.0, 0.75], odds: { ...ODDS, nerve: 0.046, wild: 0.7, v1: 2, aim0: 0.27, aim1: 0.55, err1: 0.29, floor: 0.09, wide: 1.9, hurry: 2.35, press: 2.4, start: 0.06 } };
+export const TENNIS: Kind = { id: 'tennis', L, W, S: 6.4, net: NET, post: POST, posts: POSTS, r: 0.033, up: 0.69, on: 0.74, ahead: 0.42, beside: 0.78, slow: 1.42, fast: 0.47, side: 3.0, deep: 9.3, deeper: 10.7, short: 6.2, lob: [5.5, 10.5], drop: [1.7, 2.6], run: 5.2, close: 1.5, brisk: 0.5, punch: [0.9, 1.2], high: 1.9, top: 2.45, serve: [1.02, 0.32, 5.6, 2.56], odds: ODDS };
+export const PICKLE: Kind = { id: 'pickle', L: 6.705, W: 3.05, S: 2.13, net: 0.86, post: 0.914, posts: 3.36, r: 0.037, up: 0.62, on: 0.70, ahead: 0.42, beside: 0.62, slow: 1.0, fast: 0.35, side: 2.1, deep: 5.1, deeper: 5.9, short: 3.1, lob: [3.6, 5.8], drop: [1.25, 1.35], run: 4.3, close: 0.9, brisk: 0.85, punch: [1.25, 1.8], high: 1.75, top: 2.2, serve: [1.05, 0.2, 5.0, 0.75], odds: { ...ODDS, nerve: 0.046, wild: 0.7, v1: 2, aim0: 0.27, aim1: 0.55, err1: 0.29, floor: 0.09, wide: 1.9, hurry: 2.35, press: 1.2, net0: 0.1, net1: 0.15, start: 0.06 } };
 
 /** What is around a court: the wind, as an acceleration; a fence that throws the ball back, with its height; a roof's edge, behind which the ball is gone. */
 export interface Around { wx?: number; wz?: number; fence?: [x0: number, x1: number, z0: number, z1: number, high: number] | null; edge?: [x0: number, x1: number, z0: number, z1: number] | null }
@@ -198,9 +200,9 @@ export type Phase = 'ready' | 'toss' | 'live' | 'over';
 export type Lost = '' | 'net' | 'out' | 'missed' | 'early' | 'late' | 'reach' | 'wide' | 'mate' | 'double' | 'kitchen';
 
 /** How somebody plays. */
-export interface Skill { /** Running, m/s. */ v: number; /** Seconds to react. */ react: number; /** 0 to 1: how hard, how often away from the other one, how often into the net or out, how good the serve is. */ pace: number; aim: number; err: number; steady: number; lob: number; drop: number; /** How much harder than the rest of his game the first serve is. */ hard?: number }
+export interface Skill { /** Running, m/s. */ v: number; /** Seconds to react. */ react: number; /** 0 to 1: how hard, how often away from the other one, how often into the net or out, how good the serve is. */ pace: number; aim: number; err: number; steady: number; lob: number; drop: number; /** How often he comes forward behind a good stroke of his own. */ net: number; /** How much harder than the rest of his game the first serve is. */ hard?: number }
 /** Somebody of strength s: 0 has just begun, 1 is as good as they come here, and it goes on from there. */
-export const skill = (s: number, K: Kind = TENNIS, lob = 0.05, drop = 0.03): Skill => { const O = K.odds; return { v: O.v0 + O.v1 * s, react: max(0.12, 0.38 - 0.14 * s), pace: O.pace * s, aim: min(0.95, O.aim0 + O.aim1 * s), err: max(O.floor, O.err0 - O.err1 * s), steady: min(1.2, 0.3 + 0.6 * s), lob, drop }; };
+export const skill = (s: number, K: Kind = TENNIS, lob = 0.05, drop = 0.03): Skill => { const O = K.odds; return { v: O.v0 + O.v1 * s, react: max(0.12, 0.38 - 0.14 * s), pace: O.pace * s, aim: min(0.95, O.aim0 + O.aim1 * s), err: max(O.floor, O.err0 - O.err1 * s), steady: min(1.2, 0.3 + 0.6 * s), lob, drop, net: min(0.8, O.net0 + O.net1 * s) }; };
 
 export interface Event extends Point { k: 'hit' | 'floor' | 'net' | 'fence' | 'call' | 'fault' | 'point' | 'game' | 'toss' | 'catch'; /** 1 the near player, -1 the far one. */ who: 1 | -1; /** Speed of the touch, quality of the stroke, or centimetres from the line. */ v: number; stroke?: Stroke }
 
@@ -231,11 +233,13 @@ export class Rally {
   won: 0 | 1 | -1 = 0; done = false;
   /** Strokes of the longest point, and of all together. */
   longest = 0; strokes = 0;
-  skill: Skill = { v: 4.8, react: 0.14, pace: 0, aim: 0, err: 0, steady: 1, lob: 0, drop: 0 };
+  skill: Skill = { v: 4.8, react: 0.14, pace: 0, aim: 0, err: 0, steady: 1, lob: 0, drop: 0, net: 0 };
   /** Metres the partner had to go for the last ball. */
   sent = 0;
   /** Drop shots so far: they have been noticed. */
   private drops = 0;
+  /** The far player is on his way to the net, or there: at this distance from it, and to this side. Null: he stays back. */
+  private fore: [number, number] | null = null;
 
   /** Limits for the near player: behind the baseline, and to the sides. */
   back = 4; wide = 6.3;
@@ -273,7 +277,7 @@ export class Rally {
 
   /** Start over, ready to serve. In a game this is the next point. */
   reset() {
-    this.n = 0; this.eager = this.keeps = false; this.lost = ''; this.path = null; this.plan = this.own = null; this.fate = ''; this.sent = 0;
+    this.n = 0; this.eager = this.keeps = false; this.lost = ''; this.path = null; this.plan = this.own = null; this.fate = ''; this.sent = 0; this.fore = null;
     for (const p of [this.near, this.far]) { p.stroke = null; p.meet = null; }
     this.turn = this.mode === 'points' ? (this.server === 1 ? -1 : 1) : -1;
     this.pause = 1 + 0.6 * this.rnd();
@@ -496,7 +500,7 @@ export class Rally {
     this.sent = hypot(best.px - p.x, best.pz - p.z);
     if (this.mode === 'points' && !best.over) {
       // Over somebody who has come to the net, or short to somebody who stands far back.
-      const o = p === this.far ? this.near : this.far, hurry = best.need / k.v, up = abs(o.x) < K.L * 0.62, r = this.rnd(), lob = up ? 0.2 + 1.5 * k.lob : k.lob * (hurry > 0.7 ? 2.5 : 1), drop = !up && abs(o.x) > K.L - 0.3 && hurry < 0.55 ? k.drop : 0;
+      const o = p === this.far ? this.near : this.far, hurry = best.need / k.v, up = abs(o.x) < K.L * 0.62, r = this.rnd(), lob = up ? 0.2 + 1.5 * k.lob : k.lob * (hurry > 0.7 ? 2.5 : 1), drop = up && K.id === 'pickle' && abs(p.x) < K.L * 0.62 ? 0.45 : !up && abs(o.x) > K.L - 0.3 && hurry < 0.55 ? k.drop : 0;
       best.soft = r < lob ? 'lob' : r < lob + drop ? 'drop' : '';
     }
     return best;
@@ -520,7 +524,7 @@ export class Rally {
   private play(p: Player, plan: Plan | null, k: Skill, dt: number) {
     const mine = this.phase === 'live' && this.turn === p.face && plan, K = this.K, out = this.fate !== '' && this.turn === p.face;
     p.meet = mine && plan.can && this.path?.net === null ? plan : null;
-    let [tx, tz] = this.phase === 'live' ? [-p.face * (K.L + 0.5 - (this.mode === 'points' && p === this.far ? min(2.4, 0.8 * this.drops) : 0)), 0] : this.place(p), v = 0.72 * k.v;
+    let [tx, tz] = this.phase === 'live' && this.fore && p === this.far ? [-p.face * this.fore[0], this.fore[1]] : this.phase === 'live' ? [-p.face * (K.L + 0.5 - (this.mode === 'points' && p === this.far ? min(2.4, 0.8 * this.drops) : 0)), 0] : this.place(p), v = (this.fore && p === this.far ? 0.95 : 0.72) * k.v;
     if (mine) { [tx, tz] = this.t < plan.from ? [p.x, p.z] : [plan.px, plan.pz]; v = k.v * (plan.can ? min(1, 0.5 + (plan.need / k.v) * 0.7) : 1); }
     if (this.phase !== 'live') { // a stroll, or a jog when it is far
       const d = hypot(tx - p.x, tz - p.z); v = this.phase === 'over' && this.t - this.since < 1.1 ? 0 : (d > 3.5 || abs(p.x) < K.L * 0.8 ? 3.6 : 1.5) * this.rush;
@@ -550,11 +554,16 @@ export class Rally {
     const K = this.K, o = this.near, f = p.face, up = abs(o.x) < K.L * 0.62, hurry = min(1, plan.need / k.v), g = K.L / L, incoming = hypot(this.path!.legs[0].vx, this.path!.legs[0].vz) / (26 * (0.4 + 0.6 * g));
     const bad = this.rnd() < k.err * (1 + K.odds.tired * max(0, this.n - K.odds.calm)) * (0.35 + K.odds.hurry * hurry ** 2 + max(0, incoming - 0.62) + (s.y < 0.45 ? 0.5 : 0) - (s.kind === 'over' ? 0.2 : 0) + (up ? K.odds.press : 0)), open = -sign(o.z || this.rnd() - 0.5), away = this.rnd() < k.aim * (up ? 1 - 0.5 * hurry : 1) ? open : 0;
     const close = clamp((K.L - abs(p.x)) / K.L, 0, 1);
-    let z = (away * (K.odds.wide + min(1, k.aim)) + (away ? 0 : this.gauss() * 0.9) + this.gauss() * (0.35 + 0.5 * hurry)) * (K.side / 3), x = f * (K.odds.deep + 1.4 * this.rnd()) * g, T = (K.slow + 0.08 - (K.fast + 0.03) * k.pace * (1 - 0.6 * hurry)) * (1 - 0.4 * close) * (s.volley ? 0.9 : 1);
+    // A volley from chest height goes where he likes. Taken lower it comes back softer, and not far from the middle: a low ball at his feet is an answer to somebody at the net.
+    const lift = s.volley ? clamp((s.y - K.net - 0.1) / 0.45, 0, 1) : 1;
+    let z = (away * (K.odds.wide + min(1, k.aim)) * (0.5 + 0.5 * lift) + (away ? 0 : this.gauss() * 0.9) + this.gauss() * (0.35 + 0.5 * hurry)) * (K.side / 3), x = f * (K.odds.deep + 1.4 * this.rnd()) * g, T = (K.slow + 0.08 - (K.fast + 0.03) * k.pace * (1 - 0.6 * hurry)) * (1 - 0.4 * close) * (s.volley ? K.punch[1] + (K.punch[0] - K.punch[1]) * lift : 1);
     s.q = 1 - 0.45 * hurry ** 2; s.aim = [abs(x), z];
     if (bad && this.rnd() < 0.45) { s.q = 0.2; this.fly(f, s, this.low(s, f * 9 * g, z, T)); return; }
     if (bad) { s.q = 0.3; if (this.rnd() < 0.7) x = f * (K.L + 0.35 + this.rnd()); else z = sign(z || 1) * (K.W + 0.3 + 0.7 * this.rnd()); this.fly(f, s, this.to(s, x, z, T, 1)); return; }
     z = clamp(z, -K.W + 0.35, K.W - 0.35);
+    // Forward behind a ball to the side that he had time for. Whoever is up there stays, as long as nobody makes him run. Two at the net at once there are only in pickleball.
+    const pk = K.id === 'pickle';
+    this.fore = p === this.far && plan.soft !== 'lob' && (!up || pk) && (abs(p.x) < K.L * 0.62 ? hurry < 0.85 : hurry < 0.55 && (!!away || pk) && this.rnd() < k.net) ? [pk ? K.S + 0.3 : K.L * 0.27, z * 0.35] : null;
     if (plan.soft === 'lob') { this.fly(f, s, this.to(s, f * (K.L - 1.6 - this.rnd()), z * 0.6, arc(s.y, K.lob[0] - 0.8 * this.rnd(), K.r), 1, 0.4)); return; }
     if (plan.soft === 'drop') { this.fly(f, s, this.to(s, f * (K.drop[1] + 0.5 + this.rnd()), z, arc(s.y, max(s.y + 0.2, K.drop[0]), K.r), 1, 0.08), { on: 0.4, up: K.up * 0.9 }); return; }
     this.fly(f, s, this.to(s, x, z, T, 1));

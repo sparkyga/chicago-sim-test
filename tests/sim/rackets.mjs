@@ -4,7 +4,7 @@ import { LOAD, PICKLE, Rally, skill, SWING, TENNIS } from '../../src/landmarks/c
 
 export { PICKLE, skill, TENNIS };
 /** react: seconds until they run; sd: spread of the timing in seconds; bias: always that much late; aim: how often they pick a corner; load: how much of the swing they use.
- *  And for special people: soft: how often they play from below, drop: how many of those are drop shots; net: how often they come forward behind their own stroke, wise: only if it was a good one into a corner. */
+ *  And for special people: soft: how often they play from below, drop: how many of those are drop shots; net: how often they come forward behind their own stroke, wise: only if it was a good one into a corner; sees: how often they notice that the other one is at the net (as often as they aim, if left out), over: how often they lob then. */
 export const PEOPLE = {
   'first time': { react: 0.48, sd: 0.11, bias: 0.01, aim: 0, load: 0 },
   newcomer: { react: 0.42, sd: 0.085, bias: 0, aim: 0.25, load: 0.3 },
@@ -34,6 +34,8 @@ export class Hand {
     best.hold = Math.max(0.08, Math.min(1, (0.1 + 0.5 * (1 - strain) + 0.1) / LOAD) * me.load * LOAD);
     const side = this.rnd() < me.aim ? (this.rnd() < 0.78 ? -Math.sign(r.far.z || this.rnd() - 0.5) : Math.sign(r.far.z || 1)) : 0;
     best.side = side; best.soft = !!me.soft && this.rnd() < me.soft; best.back = best.soft && this.rnd() < (me.drop ?? 0); best.tap = me.load === 0;
+    // Somebody stands at the net over there: whoever sees it plays over him, or past him on the side where there is more room.
+    if (me.load && r.mode === 'points' && Math.abs(r.far.x) < K.L * 0.62 && this.rnd() < (me.sees ?? me.aim)) { best.soft = this.rnd() < (me.over ?? 0.4); best.back = false; best.side = best.soft ? 0 : -Math.sign(r.far.z || this.rnd() - 0.5); }
     return best;
   }
   /** One frame. Gives [stick toward the net, stick to the right]. */
@@ -41,7 +43,7 @@ export class Hand {
     const m = r.near, K = r.K;
     if (this.down && r.phase !== 'live' && r.phase !== 'toss') { this.down = false; release(); }
     if (r.phase === 'over' || r.phase === 'ready') {
-      this.plan = null;
+      this.plan = null; this.near = false;
       if (r.phase === 'over' ? r.mode !== 'points' && r.t - r.since > 1 : (r.mode !== 'points' || r.server === 1) && r.t - r.since > 0.5 && !r.eager) { press(); release(); this.serve = r.mode === 'points' ? 1 : 0; }
       return [0, 0];
     }
