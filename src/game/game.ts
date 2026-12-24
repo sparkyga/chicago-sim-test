@@ -356,9 +356,9 @@ export class Game {
   private answer(i: number | null) { const a = this.asking; this.asking = null; this.question.close(); if (a) { if (i !== null) audio.play('click'); a.done(i); } }
 
   /** What keeps a gesture from being used, or null. */
-  private locked(i: number) { const n = EMOTES[i].need; return !n || earned(n, this.store.data) ? null : n.text ?? '???'; }
+  private locked(i: number) { const n = EMOTES[i].need; return !n || earned(n, this.store.data) ? EMOTES[i].wait?.() ?? null : n.text ?? '???'; }
   /** Everything for the wheel: first what one can do, then what is locked. Some keep quiet until they are earned. */
-  private choices(): Choice[] { const l = EMOTES.map((e, i) => ({ i, e, locked: this.locked(i) })).filter((c) => c.locked === null || !c.e.need!.hush); return [...l.filter((c) => c.locked === null), ...l.filter((c) => c.locked !== null)]; }
+  private choices(): Choice[] { const l = EMOTES.map((e, i) => ({ i, e, locked: this.locked(i) })).filter((c) => c.locked === null || !c.e.need?.hush || earned(c.e.need, this.store.data)); return [...l.filter((c) => c.locked === null), ...l.filter((c) => c.locked !== null)]; }
   private unfold() { this.wheel.open(this.choices(), this.hud.touch ? '' : this.input.padded ? 'RB' : 'Tab'); }
 
   /** Make a gesture by its place in the list. */

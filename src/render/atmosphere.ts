@@ -74,6 +74,8 @@ export class Atmosphere {
   /** The day of the year that plants go by. */
   yearday = 180;
   private skyU = { uCloudAmt: { value: 0 }, uCloudCol: { value: new THREE.Color() }, uCloudDark: { value: new THREE.Color() }, uMoonDir: { value: new THREE.Vector3() }, uMoonLit: { value: 1 }, uMoonSide: { value: 1 }, uStars: { value: 0 }, uDrift: { value: new THREE.Vector2() }, uDisc: { value: new THREE.Color() } };
+  /** Where the drops hang: `seed` times the size of their box and what wind and time add, see the shader. One whose second seed is above 1 is not drawn. */
+  falling!: { seed: THREE.InstancedBufferAttribute; u: { uKind: { value: number }; uAmt: { value: number } } };
   private dropU = { uKind: { value: 0 }, uAmt: { value: 0 }, uCam: { value: new THREE.Vector3() }, uCover: { value: 0 }, uTint: { value: new THREE.Color() } };
   private col = [new THREE.Color(), new THREE.Color(), new THREE.Color(), new THREE.Color()];
   sunElevation = 45;
@@ -130,7 +132,7 @@ export class Atmosphere {
     for (let i = 0; i < seed.length; i++) seed[i] = Math.random();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), 3));
     g.setIndex([0, 1, 2, 0, 2, 3]);
-    g.setAttribute('seed', new THREE.InstancedBufferAttribute(seed, 3));
+    g.setAttribute('seed', new THREE.InstancedBufferAttribute(seed, 3)); this.falling = { seed: g.getAttribute('seed') as THREE.InstancedBufferAttribute, u: this.dropU };
     this.drops = new THREE.Mesh(g, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, side: THREE.DoubleSide,
       uniforms: { uTime: U.uTime, uWind: U.uWind, ...this.dropU },
