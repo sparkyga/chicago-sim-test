@@ -200,7 +200,7 @@ class Batch {
   /** Of those put in, all throw a shadow and the first `seen` are drawn. */
   end(seen = this.n) {
     const g = this.mesh.geometry as THREE.InstancedBufferGeometry;
-    g.instanceCount = seen; this.under.instanceCount = seen;
+    g.instanceCount = seen; this.under.instanceCount = this.n; // seen or not, there is one shade for each
     this.mesh.visible = this.n > 0;
     if (seen < this.n) { const all = this.n; this.mesh.onBeforeShadow = () => { g.instanceCount = all; }; this.mesh.onAfterShadow = () => { g.instanceCount = seen; }; } else this.mesh.onBeforeShadow = this.mesh.onAfterShadow = () => {};
     if (this.n) { this.box.getBoundingSphere(g.boundingSphere!); g.boundingSphere!.radius += 7; } // so that nobody draws what is out of sight
@@ -259,7 +259,8 @@ export class Fleet {
     this.bikes = new Batch(16, geometry(y, { limb: [y.limb, 1] }), rider, shade('cycle'));
     this.glow = new Glow();
     this.root.add(this.near.mesh, this.far.mesh, this.buses.mesh, this.bikes.mesh, this.glow.mesh);
-    for (const [b, long, wide] of [[this.near, 2.62, 1.28], [this.far, 2.62, 1.28], [this.buses, 6.5, 1.75]] as const) {
+    // The simple cars have the near ones among them, for the shadow: so one call has the shade of all.
+    for (const [b, long, wide] of [[this.far, 2.62, 1.28], [this.buses, 6.5, 1.75]] as const) {
       const m = new THREE.Mesh(b.under, SHADE); m.frustumCulled = false; m.renderOrder = 1; m.onBeforeRender = () => { SHADE.uniforms.uSize.value.set(long, wide); SHADE.uniformsNeedUpdate = true; }; this.shades.push([m, b]); this.root.add(m);
     }
   }
@@ -285,7 +286,7 @@ export class Fleet {
     const seen = far.n;
     for (const c of this.close) far.put(c, fade(c), c.kind === TAXI ? 8 : c.body, 0, 0);
     near.end(); far.end(seen); buses.end(); bikes.end(); glow.end();
-    for (const [m, b] of this.shades) m.visible = b.under.instanceCount! > 0;
+    for (const [m, b] of this.shades) m.visible = b.under.instanceCount! > 0 && (b !== buses || bus < 140 * 140); // it is gone at 130 m
     // Shadows cost as much as the things themselves: only for what is close, and not for everything at once.
     buses.mesh.castShadow = bus < 150 * 150;
     bikes.mesh.castShadow = bike < 60 * 60 && !(buses.mesh.castShadow && buses.n);
