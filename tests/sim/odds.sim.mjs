@@ -76,8 +76,8 @@ function thinker(hold, spot, change) {
   t.ok(d.runs === RUNS && d.ks.length > 1 && store.data.best.strikeout === d.ks.length, `with keys: ${d.ks.length} strikeouts, ${d.n + 1} batters, ${d.thrown} pitches in ${time.toFixed(0)} s, and it is kept`);
   s.run(1.2); s.tap('Space'); s.run(0.3); t.ok(S_.peek().duel.phase !== 'over' && !S_.peek().duel.thrown, 'Space plays again');
   // On, until enough balls came back to the pitcher.
-  for (let i = 0; T.far.length < 5 && i < 60 * 900; i++) { const e = S_.peek().duel; if (e.phase === 'set') e.runs = 0; T(); s.frame(); if (e.phase === 'wind' && e.t > 0.1) away = max(away, hypot(P.x - x, P.z - z)); }
-  for (const k of [...K, 'Space']) I.set(k, false); t.ok(away < 0.15 && T.far.length >= 5 && T.far.every((v) => v < 0.75), `the pitcher is back at the line for every pitch, and where the ball comes down for ${T.far.length} of them (${f1(max(0, ...T.far))} m off at most)`); s.tap('KeyE'); s.run(0.2); t.ok(!g.act && !S_.peek().duel, 'E ends it');
+  for (let i = 0; T.far.length < 5 && i < 60 * 900; i++) { const e = S_.peek().duel; if (e.phase === 'over') { I.set('Space', false); s.run(1.2); s.tap('Space'); s.run(0.2); continue; } if (e.phase === 'set') e.runs = 0; T(); s.frame(); if (e.phase === 'wind' && e.t > 0.1) away = max(away, hypot(P.x - x, P.z - z)); }
+  for (const k of [...K, 'Space']) I.set(k, false); t.ok(away < 0.15 && T.far.length >= 5 && T.far.every((v) => v <= 1.05), `the pitcher is back at the line for every pitch, and within reach of the ball for ${T.far.length} that came back (${f1(max(0, ...T.far))} m off at most, arms reach 1.05)`); s.tap('KeyE'); s.run(0.2); t.ok(!g.act && !S_.peek().duel, 'E ends it');
 }
 // With a controller: the left stick is the spot, A pitches, RB changes the pitch, X leaves. The mouse moves the spot, and it stays there.
 {

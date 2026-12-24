@@ -1,6 +1,6 @@
 import { U } from '../../render/materials';
 import { C } from '../../world/classes';
-import type { Post, Prism } from '../../world/collision';
+import type { Post, Prism, Seg } from '../../world/collision';
 import { topAt, inPrism } from '../../world/collision';
 import type { World } from '../../world/world';
 import { GRASS, SNOW, STREET, deflect, radius, type Ball, type Ground, type Surroundings } from '../baseball/flight';
@@ -20,8 +20,8 @@ export interface Car {
   /** Has it a trunk as low as its hood? */ tail: boolean; solid: Prism;
 }
 interface Crown { x: number; z: number; y: number; r: number; h: number }
-interface Cell { houses: Prism[]; posts: Post[]; crowns: Crown[] }
-const SQUARE = 8, NOTHING: Cell = { houses: [], posts: [], crowns: [] };
+interface Cell { houses: Prism[]; posts: Post[]; crowns: Crown[]; hedges: Seg[] }
+const SQUARE = 8, NOTHING: Cell = { houses: [], posts: [], crowns: [], hedges: [] };
 /** Bounce on sheet metal. */
 const TIN: Ground = { up: 0.5, along: 0.7, drag: 2 };
 /** So far off the ground a car begins, for a ball. */
@@ -39,7 +39,14 @@ function asCar(p: Prism): Car | null {
 }
 
 /** What a block needs to know: how far it reaches, and where one runs about. `yard` is the height of a schoolyard; without it Wrigley Field lies in front. */
-export interface Ground_ { shut: Place['shut']; field: Place['field']; yard?: number }
+export interface Ground_ { shut: Place['shut']; field: Place['field']; yard?: number; /** The middle of the street. */ start?: Place['start'] }
+/** On which side of a hedge a way began that leads through it: 1 or -1, or 0 if it does not. */
+function crosses(f: Seg, x0: number, z0: number, x1: number, z1: number) {
+  const ex = f.bx - f.ax, ez = f.bz - f.az, a = (x0 - f.ax) * -ez + (z0 - f.az) * ex, b = (x1 - f.ax) * -ez + (z1 - f.az) * ex;
+  if (a > 0 === b > 0) return 0;
+  const k = a / (a - b), u = ((x0 + (x1 - x0) * k - f.ax) * ex + (z0 + (z1 - z0) * k - f.az) * ez) / (ex * ex + ez * ez);
+  return u < 0 || u > 1 ? 0 : a > 0 ? 1 : -1;
+}
 export class Block implements Surroundings {
   readonly cars: Car[] = [];
   private posts: Post[] = [];
@@ -55,9 +62,15 @@ export class Block implements Surroundings {
     if (place.yard !== undefined) { this.level = place.yard; this.open = true; }
     const { shut: [x0, x1, z0, z1] } = place, x = (x0 + x1) / 2, z = (z0 + z1) / 2, r = hypot(x1 - x0, z1 - z0) / 2 + 6, K = world.collision, moving = new Set(K.moving);
     this.x0 = x - r; this.z0 = z - r; this.wide = Math.ceil((2 * r) / SQUARE) + 1;
-    for (let i = 0; i < this.wide * this.wide; i++) this.cells.push({ houses: [], posts: [], crowns: [] });
+    for (let i = 0; i < this.wide * this.wide; i++) this.cells.push({ houses: [], posts: [], crowns: [], hedges: [] });
     for (const p of K.near(x, z, r, [])) { if (moving.has(p)) continue; const c = asCar(p); if (c) this.cars.push(c); else { this.tall = max(this.tall, p.z1 + 1); this.fill(p.minX, p.maxX, p.minZ, p.maxZ, (q) => q.houses.push(p)); } }
     for (const p of (this.posts = K.columns(x, z, r))) this.fill(p.x - p.r - 0.1, p.x + p.r + 0.1, p.z - p.r - 0.1, p.z + p.r + 0.1, (q) => q.posts.push(p));
+    // Hedges and fences of the front yards; in a schoolyard nothing is lost behind them. Whoever runs into the end of one goes round it as if it were a post.
+    if (place.yard === undefined) for (const f of new Set(K.fences(x, z, r))) {
+      if (f.y0 > world.surface(f.ax, f.az).y + 1) continue; // up in the ballpark
+      this.hedges.push(f); this.fill(f.minX - 0.1, f.maxX + 0.1, f.minZ - 0.1, f.maxZ + 0.1, (q) => q.hedges.push(f));
+      for (const [ex, ez] of [[f.ax, f.az], [f.bx, f.bz]]) this.ends.push({ x: ex, z: ez, r: 0.02, y0: f.y0, y1: f.y1 });
+    }
     for (const c of world.chunks.values()) for (let i = 0; i < c.trees.length; i += 16) {
       const m = c.trees, X = m[i + 12] + c.x0, Z = m[i + 14] + c.z0, R = hypot(m[i], m[i + 2]), h = m[i + 5];
       if (hypot(X - x, Z - z) < r) { const t: Crown = { x: X, z: Z, y: m[i + 13] + 0.64 * h, r: R * 0.92, h: 0.34 * h }; this.tall = max(this.tall, t.y + t.h); this.fill(X - t.r, X + t.r, Z - t.r, Z + t.r, (q) => q.crowns.push(t)); }
@@ -106,8 +119,18 @@ export class Block implements Surroundings {
     if (U.uSnow.value > 0.3) return (this.under = SNOW);
     return (this.under = k === C.LAWN || k === C.GRASS || k === C.PITCH ? GRASS : car ? { ...STREET, drag: 5.5 } : STREET);
   };
-  /** Trunks and posts within a step or two of a point. */
-  near(x: number, z: number) { this.some.length = 0; for (const p of this.posts) if (Math.abs(p.x - x) < 1.2 && Math.abs(p.z - z) < 1.2) this.some.push(p); return this.some; }
+  /** Trunks, posts and the ends of fences within a step or two of a point. */
+  near(x: number, z: number) { this.some.length = 0; for (const L of [this.posts, this.ends]) for (const p of L) if (Math.abs(p.x - x) < 1.2 && Math.abs(p.z - z) < 1.2) this.some.push(p); return this.some; }
+  private ends: Post[] = [];
+  readonly hedges: Seg[] = [];
+  /** Is there a hedge or a fence between two places? */
+  fenced(x0: number, z0: number, x1: number, z1: number) { return this.hedges.some((f) => crosses(f, x0, z0, x1, z1) !== 0); }
+  /** How far one gets on the straight way there: to the place itself, or to half a metre before the first hedge. Nobody runs into somebody's yard. */
+  upTo(x: number, z: number, X: number, Z: number): [number, number] {
+    let k = 1; const d = hypot(X - x, Z - z);
+    for (const f of this.hedges) if (crosses(f, x, z, x + (X - x) * k, z + (Z - z) * k)) { const ex = f.bx - f.ax, ez = f.bz - f.az, a = (x - f.ax) * -ez + (z - f.az) * ex, b = (X - f.ax) * -ez + (Z - f.az) * ex; k = max(0, a / (a - b) - 0.5 / d); }
+    return [x + (X - x) * k, z + (Z - z) * k];
+  }
   private some: Post[] = [];
   /** The car over or under a point. */
   carAt(x: number, z: number) { return this.cars.find((c) => on(c, x, z)) ?? null; }
@@ -156,6 +179,14 @@ export class Block implements Surroundings {
       if (deflect(b, dx / (d || 1), dz / (d || 1), 0.45, 0.8)) this.say('pole', b);
       return;
     }
+    for (const f of here.hedges) {
+      if (lo > f.y1 || hi < f.y0) continue;
+      const s = crosses(f, x0, z0, b.x, b.z), ex = f.bx - f.ax, ez = f.bz - f.az, l = hypot(ex, ez) || 1;
+      if (!s) continue;
+      b.x = x0; b.y = y0; b.z = z0;
+      if (deflect(b, (-ez / l) * s, (ex / l) * s, 0.15, 0.5)) this.say('leaves', b);
+      return;
+    }
   }
   /** Off the side of something: back to where it was, and away from the nearest edge. */
   private back(b: Ball, p: Prism, x0: number, y0: number, z0: number, keep: number, what: Event) {
@@ -169,10 +200,10 @@ export class Block implements Surroundings {
   }
 
   /** Would a camera stand in something there? Houses of the map do not count: their walls are drawn from outside only, so from inside one looks straight through them. */
-  shuts(x: number, y: number, z: number) {
+  shuts(x: number, y: number, z: number, cars = true) {
     if (y < this.world.surface(x, z).y + 0.25) return true;
     for (const p of this.cell(x, z).houses) if (p.style === -1 && x > p.minX && x < p.maxX && z > p.minZ && z < p.maxZ && p.z0 < y + 0.15 && topAt(p, x, z) > y - 0.15 && inPrism(p, x, z)) return true;
-    return this.cars.some((c) => y < c.top + 0.15 && on(c, x, z, 0.1));
+    return cars && this.cars.some((c) => y < c.top + 0.15 && on(c, x, z, 0.1));
   }
 
   /** Is this the narrow space between two houses? A camera in there sees nothing but walls, while one inside a house sees the street. */
