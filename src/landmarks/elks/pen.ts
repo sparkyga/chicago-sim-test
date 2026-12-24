@@ -45,6 +45,8 @@ function run(pts: P[], w: number[], k = 5) {
 export class Pen {
   /** Where the ground of a relief lies, 0 to 1. */
   floor = 0.12;
+  /** How far shapes stand out, for rows further back. */
+  lift = 1;
   constructor(readonly c: C, /** Carve instead of painting. */ readonly relief = false, readonly ink = '#4b3222', /** Width of the outlines. */ readonly lw = 1.1) {}
 
   private outline(R: ReturnType<typeof run>, k: number, ends = true, off = 0) {
@@ -57,7 +59,7 @@ export class Pen {
   }
   /** Round limb, branch or cloth through points, with a half width at each. `folds` lays pleats along it. */
   tube(pts: P[], w: number[], col: string, o: { folds?: number; high?: number; ends?: boolean; bare?: boolean } = {}) {
-    const { c } = this, R = run(pts, w), { folds = 0, high = 0.8, ends = true } = o;
+    const { c } = this, R = run(pts, w), { folds = 0, ends = true } = o, high = (o.high ?? 0.8) * this.lift;
     if (this.relief) {
       const g = (v: number) => { const q = round(255 * v); return `rgb(${q},${q},${q})`; };
       // A groove round the shape keeps it apart from what is behind it.
@@ -76,9 +78,9 @@ export class Pen {
   }
   line(p: P[], col: string, w: number) { const { c } = this; c.strokeStyle = col; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); }
   /** Filled shape; carved ones have a flat top. */
-  poly(p: P[], col: string, high = 0.5) { const { c } = this; c.beginPath(); p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); if (this.relief) { const q = round(255 * high); c.strokeStyle = `rgb(${q >> 2},${q >> 2},${q >> 2})`; c.fillStyle = `rgb(${q},${q},${q})`; } else { c.strokeStyle = this.ink; c.fillStyle = col; } c.lineWidth = this.lw * 2; c.lineJoin = 'round'; c.stroke(); c.fill(); }
+  poly(p: P[], col: string, high = 0.5) { const { c } = this; high *= this.lift; c.beginPath(); p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); if (this.relief) { const q = round(255 * high); c.strokeStyle = `rgb(${q >> 2},${q >> 2},${q >> 2})`; c.fillStyle = `rgb(${q},${q},${q})`; } else { c.strokeStyle = this.ink; c.fillStyle = col; } c.lineWidth = this.lw * 2; c.lineJoin = 'round'; c.stroke(); c.fill(); }
   ball(x: number, y: number, r: number, col: string, ry = r, turn = 0, high = 0.85) {
-    const { c } = this, e = (k: number, dx = 0, dy = 0) => { c.beginPath(); c.ellipse(x + dx, y + dy, max(0.1, r * k), max(0.1, ry * k), turn, 0, PI * 2); };
+    high *= this.lift; const { c } = this, e = (k: number, dx = 0, dy = 0) => { c.beginPath(); c.ellipse(x + dx, y + dy, max(0.1, r * k), max(0.1, ry * k), turn, 0, PI * 2); };
     if (this.relief) { const g = (v: number) => { const q = round(255 * v); return `rgb(${q},${q},${q})`; }; e(1); c.strokeStyle = g(this.floor * 0.5); c.lineWidth = this.lw * 2.4; c.stroke(); for (let i = 0; i < 5; i++) { e(1 - (i / 4) * 0.85); c.fillStyle = g(mix(this.floor + 0.2, high, 1 - (1 - i / 4) ** 2)); c.fill(); } return; }
     e(1); c.strokeStyle = this.ink; c.lineWidth = this.lw * 2; c.stroke(); c.fillStyle = tone(col, 0.82); c.fill(); c.save(); c.clip(); e(0.86, -r * 0.16, -ry * 0.16); c.fillStyle = col; c.fill(); e(0.4, -r * 0.3, -ry * 0.35); c.fillStyle = tone(col, 1.12); c.fill(); c.restore();
   }
@@ -148,19 +150,21 @@ export class Pen {
   rays(x: number, y: number, r0: number, r1: number, n: number, col: string, a0 = 0, a1 = PI * 2) { for (let i = 0; i < n; i++) { const a = mix(a0, a1, i / n), w = r0 * 0.13, e = i % 2 ? r1 * 0.74 : r1; this.tube([[x + cos(a) * r0, y + sin(a) * r0], [x + cos(a) * e, y + sin(a) * e]], [w, w * 0.5], col, { high: 0.5 }); } }
 }
 
-/** Light a grey height map as if it were carved. `lo` and `hi` are the colours in the depths and on the lit edges; k is how steep it looks. */
-export function emboss(c: C, x: number, y: number, w: number, h: number, o: { lo: number[]; hi: number[]; k?: number; wrap?: boolean }) {
+/** Light a grey height map as if it were carved, a few rows at a time. `lo` and `hi` are the colours in the depths and on the lit edges; k is how steep it looks. */
+export function* emboss(c: C, x: number, y: number, w: number, h: number, o: { lo: number[]; hi: number[]; k?: number; wrap?: boolean }): Generator<void> {
   const { lo, hi, k = 2.4, wrap = false } = o, I = c.getImageData(x, y, w, h), d = I.data, H = new Float32Array(w * h), B = new Float32Array(w * h);
   if (d.length < w * h * 4) return;
   for (let i = 0; i < H.length; i++) H[i] = d[i * 4] / 255;
   // A soft copy of the map: what lies below its surroundings is in the shade.
   const X = (i: number) => (wrap ? (i + w) % w : max(0, min(w - 1, i))), Y = (j: number) => max(0, min(h - 1, j)), T = new Float32Array(w * h), n = 4;
-  for (let j = 0; j < h; j++) { let s = 0; for (let i = -n; i <= n; i++) s += H[j * w + X(i)]; for (let i = 0; i < w; i++) { T[j * w + i] = s / (2 * n + 1); s += H[j * w + X(i + n + 1)] - H[j * w + X(i - n)]; } }
+  const rest = (j: number) => ((j + 1) * w) % 65536 < w;
+  for (let j = 0; j < h; j++) { if (rest(j)) yield; let s = 0; for (let i = -n; i <= n; i++) s += H[j * w + X(i)]; for (let i = 0; i < w; i++) { T[j * w + i] = s / (2 * n + 1); s += H[j * w + X(i + n + 1)] - H[j * w + X(i - n)]; } }
+  yield;
   for (let i = 0; i < w; i++) { let s = 0; for (let j = -n; j <= n; j++) s += T[Y(j) * w + i]; for (let j = 0; j < h; j++) { B[j * w + i] = s / (2 * n + 1); s += T[Y(j + n + 1) * w + i] - T[Y(j - n) * w + i]; } }
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+  for (let j = 0; j < h; j++) { if (rest(j)) yield; for (let i = 0; i < w; i++) {
     const q = j * w + i, dx = H[j * w + X(i + 1)] - H[j * w + X(i - 1)], dy = H[Y(j + 1) * w + i] - H[Y(j - 1) * w + i], s = max(0, min(1, 0.56 + k * (dx * 0.34 + dy * 0.5) + (H[q] - B[q]) * 0.9 + (H[q] - 0.4) * 0.22));
     for (let e = 0; e < 3; e++) d[q * 4 + e] = lo[e] + (hi[e] - lo[e]) * s;
     d[q * 4 + 3] = 255;
-  }
+  } }
   c.putImageData(I, x, y);
 }

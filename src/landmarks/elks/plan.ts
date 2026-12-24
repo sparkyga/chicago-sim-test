@@ -12,8 +12,8 @@ export const R = { hall: 11.4, base: 16.2, drum: 13.5, cols: 15.35, eye: 2.8 };
 export const WAY = { half: 1.55, top: 14.5, door: 14.6, gap: 1.1, head: 12.0 };
 /** Upper terrace ends and steps begin; bottom of those steps; edge of the landing; bottom of the front steps. */
 export const ARC = { terrace: 19.6, steps: 24.5, land: 29.3, front: 32.3, open: 0.445 };
-/** The two bronze elks at the sidewalk, one at each end of the front steps, facing them: middle of the pedestal, half its size, its top. The mapped fence jogs round them. */
-export const ELK = { x: 32.75, z: 15.35, hx: 0.9, hz: 1.24, foot: 5.35, top: 7.05 };
+/** The two bronze elks beside the top of the steps: middle of the pedestal, half its size, its foot and top. */
+export const ELK = { x: 18.3, z: 4.65, hx: 0.9, hz: 1.24, foot: 8.1, top: 9.6 };
 /** The bronze door stands 0.7 m behind the face of the wall; its arch springs here. Its two leaves are folded back inside, up to WAY.door. */
 export const GATE = { x: 15.6, spring: 12.95, out: 1.95 };
 

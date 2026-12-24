@@ -9,7 +9,7 @@ import { eagle, virtue, type Virtue } from './statues';
 
 const { sin, cos, sqrt, PI, max, min, round, abs } = Math;
 /** Marbles and paints. */
-const PALE = 0xe2ded4, CREAM = 0xe9e2cf, RED = 0x5a2b28, ROSE = 0x96695c, GREY = 0xc9ccc4, GOLD = 0xd3a24a, OLD = 0x9c7430, IRON = 0x2b2620, HONEY = 0xd9a748, PEACH = 0xf0cda0, WOOD = 0x5a2c1a, LEATHER = 0x5c1f22;
+const PALE = 0xe2ded4, CREAM = 0xe9e2cf, RED = 0x5a2b28, ROSE = 0x96695c, GREY = 0xc9ccc4, GOLD = 0xdcb35c, OLD = 0x9c7430, IRON = 0x2b2620, HONEY = 0xd9a748, PEACH = 0xf0cda0, WOOD = 0x40210f, LEATHER = 0x47181b;
 /** White marble in small changes of tone, so that the stones of an arch can be told apart. */
 const TONES = [0xe4e0d6, 0xd9d4c6, 0xe8e5dc, 0xd2ccbb, 0xdfdbd2];
 const VAULT = [0xe2ddd0, 0xdbd5c6, 0xe5e0d4, 0xdfd9cb];
@@ -36,7 +36,7 @@ const jamb = (t: number, d: number, v: number, u0: number, u1: number): Face => 
 /** The round hall, drawn. Its walls and floor are solid from outside.ts on. */
 export const ROTUNDA = new Ahead(function* () {
   const S = new Shape();
-  lathe(S, [[15.6, Y.floor], [10.5, Y.floor], [5, Y.floor], [0.01, Y.floor]], PALE, H.FLOOR, { n: 72 }); yield;
+  lathe(S, [[16.0, Y.floor], [10.5, Y.floor], [5, Y.floor], [0.01, Y.floor]], PALE, H.FLOOR, { n: 72 }); yield;
   for (let i = 0; i < 8; i++) { pier(S, ARCHES[i] * DEG, (ARCHES[(i + 1) % 8] + (i === 7 ? 360 : 0)) * DEG, i); yield; arch(S, ARCHES[i] * DEG, i); yield; behind(S, ARCHES[i] * DEG, i); yield; }
   for (const k of Object.keys(NICHES) as Virtue[]) { shrine(S, NICHES[k] * DEG, k); yield; }
   belt(S); yield;
@@ -58,9 +58,12 @@ function post(S: Shape, x: number, z: number, y0: number, y1: number, r: number,
 }
 
 /** Mouldings of the lower order over a stretch of wall: lintel, dark red band, cornice in three steps. */
-function order(S: Shape, f: Face, s0: number, s1: number, o: number, n = 1, ends = 0) {
-  bar(S, f, s0, s1, 11.98, 12.22, 0, o + 0.03, PALE, H.WHITE, n); plate(S, f, s0, s1, 12.22, 12.5, o, RED, H.ROSSO, n);
-  for (const [y0, y1, d] of [[12.5, 12.58, 0.05], [12.58, 12.7, 0.15], [12.7, 12.82, 0.27]]) bar(S, f, s0 - ends * d, s1 + ends * d, y0, y1, 0, o + d, PALE, H.WHITE, n);
+function order(S: Shape, f: Face, s0: number, s1: number, o: number, n = 1, g0 = 0, g1 = g0, ends = !!(g0 || g1)) {
+  /** Front and underside, ends if they are seen. */
+  const lip = (a: number, b: number, y0: number, y1: number, p: number, q: number) => { plate(S, f, a, b, y0, y1, q, PALE, H.WHITE, n); for (let i = 0; i < n; i++) { const u = a + ((b - a) * i) / n, v = a + ((b - a) * (i + 1)) / n; S.quad(f(u, y0, p), f(v, y0, p), f(v, y0, q), f(u, y0, q), PALE, H.WHITE); } if (ends) { S.quad(f(a, y0, 0), f(a, y0, q), f(a, y1, q), f(a, y1, 0), PALE, H.WHITE); S.quad(f(b, y0, q), f(b, y0, 0), f(b, y1, 0), f(b, y1, q), PALE, H.WHITE); } };
+  lip(s0, s1, 11.98, 12.22, -0.02, o + 0.03); plate(S, f, s0, s1, 12.22, 12.5, o, RED, H.ROSSO, n); if (ends) { S.quad(f(s0, 12.22, 0), f(s0, 12.22, o), f(s0, 12.5, o), f(s0, 12.5, 0), RED, H.ROSSO); S.quad(f(s1, 12.22, o), f(s1, 12.22, 0), f(s1, 12.5, 0), f(s1, 12.5, o), RED, H.ROSSO); }
+  let p = o; for (const [y0, y1, d] of [[12.5, 12.58, 0.05], [12.58, 12.7, 0.15], [12.7, 12.82, 0.27]]) { lip(s0 - g0 * d, s1 + g1 * d, y0, y1, p, o + d); p = o + d; }
+  for (let i = 0; i < n; i++) { const a = s0 - g0 * 0.27, b = s1 + g1 * 0.27, u = a + ((b - a) * i) / n, v = a + ((b - a) * (i + 1)) / n; S.quad(f(u, 12.82, o + 0.27), f(v, 12.82, o + 0.27), f(v, 12.82, -0.02), f(u, 12.82, -0.02), PALE, H.WHITE); }
 }
 
 /** A stretch of the lower wall between two arches: coursed marble, its order, the mosaic over it, and the columns at both ends. */
@@ -72,11 +75,11 @@ function pier(S: Shape, t0: number, t1: number, i: number) {
   for (const d of [-1, 1]) {
     // The order breaks forward over the columns and turns into the passage; a wreath on each block.
     const a = d > 0 ? e - 0.6 : -e, ta = d > 0 ? t1 : t0, g = jamb(ta, -d, 1.39, F - 0.1, IN.back + 0.1), l = IN.back + 0.2 - F, p = frame(ta);
-    order(S, f, a, a + 0.6, 0.09, 1, 0.4); order(S, g, 0, l, 0, 1);
+    order(S, f, a, a + 0.6, 0.09, 1, 0.4); order(S, g, 0, l, 0, 1, d > 0 ? 1 : 0.2, d > 0 ? 0.2 : 1);
     pic(S, [f(a + 0.17, 12.23, 0.1), f(a + 0.43, 12.23, 0.1), f(a + 0.43, 12.49, 0.1), f(a + 0.17, 12.49, 0.1)], 'wreath'); for (const s of [0.36, l - 0.36]) pic(S, [g(s - 0.13, 12.23, 0.012), g(s + 0.13, 12.23, 0.012), g(s + 0.13, 12.49, 0.012), g(s - 0.13, 12.49, 0.012)], 'wreath');
     { const q = [p(F - 0.06, 11.98, -d * 1.38), p(IN.back + 0.1, 11.98, -d * 1.38), p(IN.back + 0.1, 11.98, -d * 1.95), p(F - 0.06, 11.98, -d * 1.95)]; if (d > 0) S.quad(q[0], q[1], q[2], q[3], PALE, H.WHITE); else S.quad(q[3], q[2], q[1], q[0], PALE, H.WHITE); }
     // End of the wall behind the columns.
-    const k = jamb(ta, -d, 1.91, F, IN.back); plate(S, k, 0, IN.back - F, Y.floor, 9.0, 0.02, PALE, H.WHITE); plate(S, k, 0, IN.back - F, 9.0, 9.42, 0.01, GREY, H.CIPOLLINO); plate(S, k, 0, IN.back - F, 9.42, 11.98, 0, PALE, H.WALL);
+    const k = jamb(ta, -d, 1.885, 9.48, IN.back + 0.02), m = IN.back + 0.02 - 9.48; plate(S, k, 0, m, Y.floor, 9.0, 0.02, PALE, H.WHITE); plate(S, k, 0, m, 9.0, 9.42, 0.01, GREY, H.CIPOLLINO); plate(S, k, 0, m, 9.42, 12.0, 0, PALE, H.WALL);
     const kind = [H.CIPOLLINO, H.BRECCIA, H.BRECCIA, H.CIPOLLINO, H.BRECCIA, H.CIPOLLINO, H.BRECCIA, H.BRECCIA][d > 0 ? (i + 1) % 8 : i];
     for (const u of [F + 0.3, IN.back - 0.28]) { const [x, , z] = p(u, 0, -d * 1.575); post(S, x, z, Y.floor, 11.98, 0.265, PALE, kind, ta, { n: 14 }); }
   }
@@ -104,9 +107,9 @@ function banner(S: Shape, f: Face, s: number, o: number, n: Cell, k: number) {
 /** One arch: two rings of wedge stones, a round moulding between them, the vault under it. */
 function arch(S: Shape, t: number, i: number) {
   const f = innerFace(F, t), N = 13, p = frame(t), P = (r: number, e: number, o: number) => f(cos(e) * r, S0 + sin(e) * r, o);
-  for (let k = 0; k < N * 2; k++) { const a = PI * (1 - k / N / 2), b = PI * (1 - (k + 1) / N / 2); for (const [r0, r1, o] of [[A, 1.94, -0.07], [2.0, 2.43, -0.01]]) S.quad(P(r0, a, o), P(r0, b, o), P(r1, b, o), P(r1, a, o), 0x9a9486, H.PLAIN); }
+  for (let k = 0; k < N * 2; k++) { const a = PI * (1 - k / N / 2), b = PI * (1 - (k + 1) / N / 2); for (const [r0, r1, o] of [[A, 1.94, -0.07], [2.0, 2.43, -0.01]]) S.quad(P(r0, a, o), P(r0, b, o), P(r1, b, o), P(r1, a, o), 0xada697, H.PLAIN); }
   for (let k = 0; k < N; k++) for (let j = 0; j < 2; j++) {
-    const a = PI * (1 - (k + j / 2) / N), b = PI * (1 - (k + (j + 1) / 2) / N), c = TONES[(k * 2 + i) % 5], d = TONES[(k * 3 + i + 1) % 5], g = 0.012 / 2;
+    const a = PI * (1 - (k + j / 2) / N), b = PI * (1 - (k + (j + 1) / 2) / N), c = TONES[(k * 2 + i) % 5], d = TONES[(k * 3 + i + 1) % 5], g = 0.0022;
     const a1 = j ? a : a - g, b1 = j ? b + g : b;
     S.quad(P(A, a1, -0.06), P(A, b1, -0.06), P(1.94, b1, -0.06), P(1.94, a1, -0.06), c, H.WHITE); S.quad(P(2.0, a1, 0), P(2.0, b1, 0), P(2.43, b1, 0), P(2.43, a1, 0), d, H.WHITE);
     S.quad(P(1.94, a, -0.06), P(1.94, b, -0.06), P(2.0, b, 0.035), P(2.0, a, 0.035), PALE, H.WHITE); S.quad(P(2.0, a, 0.035), P(2.0, b, 0.035), P(2.05, b, 0), P(2.05, a, 0), PALE, H.WHITE);
@@ -128,7 +131,7 @@ function behind(S: Shape, t: number, i: number) {
   }
   if (!i) { // the way in: a round vault up to the bronze door
     const n = 12; for (let k = 0; k < n; k++) for (let j = 0; j < 4; j++) { const a = PI * (1 - k / n), b = PI * (1 - (k + 1) / n), x0 = u0 + ((u1 - u0) * j) / 4, x1 = u0 + ((u1 - u0) * (j + 1)) / 4, q = (u: number, e: number) => p(u, S0 + sin(e) * v * 0.98, cos(e) * v); S.quad(q(x1, a), q(x0, a), q(x0, b), q(x1, b), VAULT[(k + j * 2) % 4], H.WHITE); }
-    lantern(S, p, um, 14.4); return;
+    gate(S, p); lantern(S, p, um, 14.4); return;
   }
   // Shallow dome resting on four arches.
   const hv = v, hu = (u1 - u0) / 2, R2 = hv * hv + hu * hu, top = (a: number, b: number) => S0 - 0.12 + sqrt(max(0, R2 * 1.02 - a * a - b * b)), N = 8, G = (a: number, b: number) => p(m + a * hu, top(a * hu, b * hv), b * hv);
@@ -136,20 +139,31 @@ function behind(S: Shape, t: number, i: number) {
   for (const d of [-1, 1]) { const g = jamb(t, d, v, u0, u1), l = u1 - u0; for (let k = 0; k < 8; k++) { const a = (l * k) / 8, b = (l * (k + 1)) / 8; S.quad(g(a, S0, 0), g(b, S0, 0), g(b, top(a + (b - a) - l / 2, hv), 0), g(a, top(a - l / 2, hv), 0), PALE, H.WHITE); } }
   // End wall with its opening.
   const w: Face = (s, y, o) => p(u1 - o, y, s), kind = i === 4 ? 'altar' : i === 3 || i === 5 ? 'lobby' : i === 2 || i === 6 ? 'gallery' : 'window', a = kind === 'altar' ? 1.22 : kind === 'window' ? 0.62 : 1.08, y0 = kind === 'altar' ? 9.55 : kind === 'window' ? 10.4 : Y.floor, sp = kind === 'altar' ? 12.3 : kind === 'window' ? 12.9 : 11.5;
-  const K = 12, X = [-v, ...Array.from({ length: K + 1 }, (_, k) => -a * cos((k / K) * PI)), v], hi = (s: number) => top(hu, s), lo = (s: number) => (kind === 'window' ? sp : sp + sqrt(max(0, a * a - s * s)));
-  for (let k = 0; k + 1 < X.length; k++) { const s0 = X[k], s1 = X[k + 1], out = k === 0 || k === X.length - 2; S.quad(w(s0, out ? 11.98 : lo(s0), 0), w(s1, out ? 11.98 : lo(s1), 0), w(s1, hi(s1), 0), w(s0, hi(s0), 0), TONES[k % 5], H.WHITE); if (out) { plate(S, w, s0, s1, Y.floor, 9.42, 0, GREY, H.CIPOLLINO); plate(S, w, s0, s1, 9.42, 11.98, 0, PALE, H.WALL); } }
+  const K = 12, O = [0, 0.25, 0.5, 0.75].map((k) => k * (v - a)), X = [...O.map((k) => k - v), ...Array.from({ length: K + 1 }, (_, k) => -a * cos((k / K) * PI)), ...O.map((k) => v - k).reverse()], hi = (s: number) => top(hu, s), lo = (s: number) => (kind === 'window' ? sp : sp + sqrt(max(0, a * a - s * s)));
+  for (let k = 0; k + 1 < X.length; k++) { const s0 = X[k], s1 = X[k + 1], out = abs(s0 + s1) / 2 > a; S.quad(w(s0, out ? 11.98 : lo(s0), 0), w(s1, out ? 11.98 : lo(s1), 0), w(s1, hi(s1), 0), w(s0, hi(s0), 0), TONES[k % 5], H.WHITE); if (out) { plate(S, w, s0, s1, Y.floor, 9.42, 0, GREY, H.CIPOLLINO); plate(S, w, s0, s1, 9.42, 11.98, 0, PALE, H.WALL); } }
   if (y0 > Y.floor) { plate(S, w, -a, a, Y.floor, 9.0, 0.02, PALE, H.WHITE); plate(S, w, -a, a, 9.0, y0 - 0.12, 0.01, GREY, H.CIPOLLINO); bar(S, w, -a, a, y0 - 0.12, y0, 0, 0.05, PALE, H.WHITE); }
   // White moulding round the opening.
   const E = kind === 'window' ? [[-a, y0], [-a, sp], [a, sp], [a, y0]] : [[-a, y0], ...Array.from({ length: K + 1 }, (_, k) => [-a * cos((k / K) * PI), sp + sin((k / K) * PI) * a]), [a, y0]], dp = kind === 'altar' ? 0.12 : 0.35;
   for (let k = 0; k + 1 < E.length; k++) { const [s0, q0] = E[k], [s1, q1] = E[k + 1], g = (s: number, q: number) => { const e = Math.hypot(s, max(0, q - sp)) || 1; return kind === 'window' ? [s * 1.14, q > y0 ? q + 0.1 : q] : [s + (q > sp ? (s / e) * 0.13 : s > 0 ? 0.13 : -0.13), q + (q > sp ? ((q - sp) / e) * 0.13 : 0)]; }, [a0, b0] = g(s0, q0), [a1, b1] = g(s1, q1); S.quad(w(a0, b0, 0.04), w(s0, q0, 0.04), w(s1, q1, 0.04), w(a1, b1, 0.04), PALE, H.WHITE); S.quad(w(s0, q0, 0.04), w(s0, q0, -dp), w(s1, q1, -dp), w(s1, q1, 0.04), PALE, H.WHITE); }
   if (kind === 'altar') { const uv = (s: number, y: number) => [(s + a) / (2 * a), (y - y0) / (sp + a - y0)]; for (let k = 0; k < K; k++) { const s0 = E[k + 1][0], s1 = E[k + 2][0], q = [[s0, y0], [s1, y0], [s1, lo(s1)], [s0, lo(s0)]]; spot(S, q.map(([s, y]) => w(s, y, -0.11)), q.map(([s, y]) => uv(s, y)), 'altar', H.ART); } }
   else if (kind === 'window') pics(S, w, -a, a, y0, sp, -0.34, 'day', H.GLASS, 1);
-  else if (kind === 'gallery') { // light falls in from the gallery beside it
-    const g: Face = (s, y, o) => p(u1 + 0.35 + (s + 1.5) * 0.42, y, s * 0.72 - o); plate(S, g, -1.6, 1.6, Y.floor, 13, 0, 0xc9a869, H.PLAIN); pics(S, g, -1.0, 0.0, 9.0, 12.3, 0.02, 'day', H.GLASS, 1); pics(S, g, 0.35, 1.35, 9.0, 12.3, 0.02, 'day', H.GLASS, 1);
+  else if (kind === 'gallery') { // a corner of the long gallery beside it, with its tall windows
+    const g: Face = (s, y, o) => p(u1 + 1.5 - o, y, s); plate(S, g, -1.5, 1.5, Y.floor, 13.2, 0, 0xc9a869, H.PLAIN, 3); for (const d of [-0.72, 0.72]) pics(S, g, d - 0.55, d + 0.55, 9.0, 12.4, 0.03, 'day', H.GLASS, 1);
+    for (const d of [-1, 1]) plate(S, jamb(t, d, 1.5, u1 + 0.2, u1 + 1.55), 0, 1.35, Y.floor, 13.2, 0, 0xc9a869, H.PLAIN); S.quad(p(u1 + 0.2, 13.2, -1.5), p(u1 + 1.55, 13.2, -1.5), p(u1 + 1.55, 13.2, 1.5), p(u1 + 0.2, 13.2, 1.5), CREAM, H.PLAIN);
     balusters(S, p);
   } else lobby(S, p, u1 + 0.35, i);
   lantern(S, p, IN.spot, top(IN.spot - m, 0));
   if (kind !== 'gallery') rope(S, p);
+}
+
+/** The bronze door from inside: a grille with daylight behind it, and the two leaves folded back against the walls. */
+function gate(S: Shape, p: (u: number, y: number, v: number) => V) {
+  const x = GATE.x - 0.04, w: Face = (s, y, o) => p(x - o, y, s), h = 1.55, sp = 12.85, n = 12, K = 0x2f2a20, G = 1.1;
+  for (const d of [-1, 1]) { plate(S, w, d > 0 ? G : -1.7, d > 0 ? 1.7 : -G, Y.floor, 12.0, 0, K, H.BRONZE); for (let i = 0; i < 4; i++) bar(S, w, d > 0 ? G + 0.06 : -h, d > 0 ? h : -G - 0.06, 8.85 + i * 0.78, 9.5 + i * 0.78, 0, 0.03, 0x4d4230, H.BRONZE); bar(S, w, d * G - 0.05, d * G + 0.05, Y.floor, 12.0, 0, 0.08, 0x4d4230, H.BRONZE); }
+  bar(S, w, -1.7, 1.7, 12.0, 12.42, 0, 0.07, K, H.BRONZE, 1);
+  // Half round light over it, with a sun of bars; the wall round that.
+  for (let i = 0; i < n; i++) { const a = PI * (1 - i / n), b = PI * (1 - (i + 1) / n), q = (e: number, r: number, o: number) => w(cos(e) * r, max(12.42, sp - 0.43 + sin(e) * r), o); S.quad(q(a, 0.01, 0), q(b, 0.01, 0), q(b, h, 0), q(a, h, 0), 0xd4e2ea, H.PALE); if (i) S.beam(q(a, 0.5, 0.03), q(a, h, 0.03), 0.045, K, H.BRONZE); for (const r of [0.5, 1.02]) S.beam(q(a, r, 0.03), q(b, r, 0.03), 0.06, K, H.BRONZE); S.quad(q(a, h, 0.02), q(b, h, 0.02), w(cos(b) * 1.75, 14.7, 0.02), w(cos(a) * 1.75, 14.7, 0.02), PALE, H.WHITE); }
+  for (const d of [-1, 1]) { const g: Face = (s, y, o) => p(d > 0 ? x - s : x - 1.05 + s, y, d * (1.6 - o)); bar(S, g, 0, 1.05, 8.72, 12.0, 0.02, 0.09, K, H.BRONZE); for (let i = 0; i < 4; i++) bar(S, g, 0.12, 0.93, 8.85 + i * 0.78, 9.5 + i * 0.78, 0.09, 0.12, 0x4d4230, H.BRONZE); S.beam(g(d > 0 ? 0.94 : 0.11, 10.1, 0.16), g(d > 0 ? 0.94 : 0.11, 10.7, 0.16), 0.04, GOLD, H.GOLD); }
 }
 
 /** Yellow round room behind the passages: a half drum with a low vault, a pair of doors, a lamp, an eagle on a stand. */
@@ -177,7 +191,7 @@ function lantern(S: Shape, p: (u: number, y: number, v: number) => V, u: number,
   const [x, , z] = p(u, 0, 0), T = { n: 12, cx: x, cz: z }; S.beam([x, top, z], [x, 13.75, z], 0.03, IRON, H.BRONZE); lathe(S, [[0.03, 13.62], [0.08, 13.7], [0.03, 13.78]], IRON, H.BRONZE, T);
   for (let k = 0; k < 4; k++) { const a = k * (PI / 2) + 0.4; S.beam([x + cos(a) * 0.03, 13.68, z + sin(a) * 0.03], [x + cos(a) * 0.25, 12.66, z + sin(a) * 0.25], 0.018, IRON, H.BRONZE); }
   lathe(S, [[0.265, 12.42], [0.275, 12.5], [0.265, 12.6], [0.285, 12.64]], IRON, H.BRONZE, T); for (let k = 0; k < 10; k++) { const a = (k / 10) * TAU; S.at(x + cos(a) * 0.277, 12.52, z + sin(a) * 0.277, -a); S.box(0, 0, 0, 0.01, 0.075, 0.09, 0xffcf7a, H.GLOW, 'k'); } S.at(0, 0, 0);
-  lathe(S, [[0.03, 11.98], [0.13, 12.02], [0.21, 12.13], [0.25, 12.28], [0.262, 12.43]], 0xf6c979, H.GLOW, { ...T, smooth: true }); lathe(S, [[0.005, 11.78], [0.03, 11.84], [0.02, 11.92], [0.06, 11.96], [0.05, 12.0]], IRON, H.BRONZE, T);
+  lathe(S, [[0.03, 11.98], [0.13, 12.02], [0.21, 12.13], [0.25, 12.28], [0.262, 12.43]], 0xf7d59a, H.GLOW, { ...T, smooth: true }); lathe(S, [[0.005, 11.78], [0.03, 11.84], [0.02, 11.92], [0.06, 11.96], [0.05, 12.0]], IRON, H.BRONZE, T);
 }
 
 /** Niche with its gilt figure: pedestal, two dark columns, the name on the red band, a pediment. */
@@ -188,18 +202,19 @@ function shrine(S: Shape, t: number, who: Virtue) {
   const P = Array.from({ length: T + 1 }, (_, i) => { const e = PI * (1 - i / T); return [cos(e) * a, sp + sin(e) * a]; }), o = 0.07, w = 0.70;
   for (const d of [-1, 1]) plate(S, f, d > 0 ? a : -w, d > 0 ? w : -a, foot, y1, o, PALE, H.WHITE); for (let i = 0; i < T; i++) S.quad(f(P[i][0], P[i][1], o), f(P[i + 1][0], P[i + 1][1], o), f(P[i + 1][0], y1, o), f(P[i][0], y1, o), PALE, H.WHITE);
   for (const d of [-1, 1]) { S.quad(...(d > 0 ? [f(w, foot, o), f(w, foot, 0), f(w, y1, 0), f(w, y1, o)] : [f(-w, foot, 0), f(-w, foot, o), f(-w, y1, o), f(-w, y1, 0)]) as [V, V, V, V], PALE, H.WHITE); bar(S, f, d > 0 ? a - 0.02 : -w, d > 0 ? w : -a + 0.02, 11.42, 11.5, o, o + 0.05, PALE, H.WHITE); }
-  for (let i = 0; i < T; i++) { const g = (k: number, r: number, q: number) => f((P[k][0] / a) * r, sp + ((P[k][1] - sp) / a) * r, q); S.quad(g(i, a, o + 0.05), g(i, a + 0.1, o + 0.05), g(i + 1, a + 0.1, o + 0.05), g(i + 1, a, o + 0.05), PALE, H.WHITE); S.quad(g(i, a + 0.1, o + 0.05), g(i, a + 0.13, o), g(i + 1, a + 0.13, o), g(i + 1, a + 0.1, o + 0.05), PALE, H.WHITE); S.quad(g(i, a, 0), g(i, a, o + 0.05), g(i + 1, a, o + 0.05), g(i + 1, a, 0), PALE, H.WHITE); }
+  for (let i = 0; i < T; i++) { const g = (k: number, r: number, q: number) => f((P[k][0] / a) * r, sp + ((P[k][1] - sp) / a) * r, q); S.quad(g(i, a, o + 0.05), g(i + 1, a, o + 0.05), g(i + 1, a + 0.1, o + 0.05), g(i, a + 0.1, o + 0.05), PALE, H.WHITE); S.quad(g(i, a + 0.1, o + 0.05), g(i + 1, a + 0.1, o + 0.05), g(i + 1, a + 0.13, o), g(i, a + 0.13, o), PALE, H.WHITE); S.quad(g(i, a, -0.03), g(i + 1, a, -0.03), g(i + 1, a, o + 0.05), g(i, a, o + 0.05), PALE, H.WHITE); }
+  for (const d of [-1, 1]) { const q = [f(d * a, foot, -0.03), f(d * a, foot, o + 0.05), f(d * a, sp, o + 0.05), f(d * a, sp, -0.03)] as [V, V, V, V]; if (d > 0) S.quad(q[1], q[0], q[3], q[2], PALE, H.WHITE); else S.quad(...q, PALE, H.WHITE); }
   niche(S, f, a, foot, sp, 0, 0xeae0c8, H.PLAIN, 0xeae0c8, H.PLAIN);
   { const rim = Array.from({ length: 13 }, (_, k) => f(-cos((k / 12) * PI) * a, foot, -sin((k / 12) * PI) * a * 0.86)); for (let i = 1; i < rim.length; i++) face3(S, f(0, foot, 0.02), rim[i], rim[i - 1], PALE, H.WHITE); }
   // Garland over the arch.
   for (const d of [-1, 1]) for (let i = 0; i < 4; i++) S.ball(...(f(d * (0.08 + i * 0.13), 12.15 - i * i * 0.004, o + 0.05) as [number, number, number]), 0.085 - i * 0.008, 0.045, 0.05, 6, PALE, H.WHITE);
   const dark = who === 'charity' || who === 'justice', shaft = dark ? H.BLACK : H.ROSSO, col = who === 'brothers' ? 0x4c2422 : ROSE;
   for (const d of [-1, 1]) { const [x, , z] = f(d * 0.875, 0, 0.33), T = { n: 14, cx: x, cz: z }; post(S, x, z, foot, 12.04, 0.178, col, shaft, t, { base: 0.17, cap: 0, plinth: 0.06, n: 14 }); lathe(S, [[0.155, 12.0], [0.17, 12.03], [0.155, 12.05], [0.165, 12.1], [0.2, 12.14]], GOLD, H.GOLD, T); ionic(S, f, d * 0.875, 0.33); disc(S, f, d * 0.98, 12.36, 0.56, 0.115); }
-  bar(S, f, -1.13, 1.13, y1, 12.5, 0, 0.545, RED, H.ROSSO, 1); pics(S, f, -0.84, 0.84, 12.235, 12.485, 0.553, who, H.ART, 1, [0.13, 0, 0.87, 1]);
+  bar(S, f, -1.13, 1.13, y1, 12.5, 0, 0.545, RED, H.ROSSO, 1); { const w = who === 'brothers' ? 0.86 : 0.74; pics(S, f, -w, w, 12.25, 12.47, 0.553, who, H.ART, 1, who === 'brothers' ? [0.04, 0.06, 0.96, 0.94] : [0.14, 0.06, 0.86, 0.94]); }
   bar(S, f, -1.16, 1.16, 12.5, 12.6, 0, 0.60, PALE, H.WHITE, 1); pics(S, f, -1.16, 1.16, 12.505, 12.6, 0.607, 'egg', H.ART, 2, [0, 0, 1, 1]); bar(S, f, -1.21, 1.21, 12.6, 12.71, 0, 0.70, PALE, H.WHITE, 1); bar(S, f, -1.27, 1.27, 12.71, 12.82, 0, 0.78, PALE, H.WHITE, 1);
   // Pediment: a recessed field between two raking cornices.
   const ap = 13.27; S.quad(f(-1.1, 12.82, 0.55), f(1.1, 12.82, 0.55), f(0, ap - 0.1, 0.55), f(0, ap - 0.1, 0.55), PALE, H.WHITE);
-  for (const d of [-1, 1]) { const q = (s: number, y: number, e: number) => f(d * s, y, e), Q = (a: V, b: V, c: V, e: V) => (d > 0 ? S.quad(a, b, c, e, PALE, H.WHITE) : S.quad(e, c, b, a, PALE, H.WHITE)); Q(q(0, ap - 0.17, 0.78), q(1.27, 12.82, 0.78), q(1.27, 12.84, 0.78), q(0, ap, 0.78)); Q(q(0, ap - 0.17, 0.78), q(0, ap - 0.17, 0.55), q(0.95, 12.82, 0.55), q(0.95, 12.82, 0.78)); Q(q(0, ap, 0.78), q(1.27, 12.84, 0.78), q(1.27, 12.84, 0), q(0, ap, 0)); }
+  for (const d of [-1, 1]) { const q = (s: number, y: number, e: number) => f(d * s, y, e), Q = (a: V, b: V, c: V, e: V) => (d > 0 ? S.quad(a, b, c, e, PALE, H.WHITE) : S.quad(e, c, b, a, PALE, H.WHITE)); Q(q(0, ap - 0.17, 0.78), q(1.27, 12.82, 0.78), q(1.27, 12.84, 0.78), q(0, ap, 0.78)); Q(q(0, ap - 0.17, 0.55), q(1.27, 12.82, 0.55), q(1.27, 12.82, 0.78), q(0, ap - 0.17, 0.78)); Q(q(0, ap, 0.78), q(1.27, 12.84, 0.78), q(1.27, 12.84, 0), q(0, ap, 0)); }
   virtue(S, who, ...(f(0, foot, 0.0) as [number, number, number]), t + PI, GOLD, H.GOLD);
   // Grilles and chairs on both sides, and a small sign.
   for (const d of [-1, 1]) { pics(S, f, d > 0 ? 1.42 : -2.2, d > 0 ? 2.2 : -1.42, 9.02, 9.44, 0.05, 'grille', H.ART, 1, [0, 0, 0.62, 1]); chair(S, f, d * 1.84); }
@@ -208,11 +223,11 @@ function shrine(S: Shape, t: number, who: Virtue) {
 /** Ionic capital in gold and white: two scrolls to the front, two to the back. */
 function ionic(S: Shape, f: Face, s: number, o: number) {
   bar(S, f, s - 0.19, s + 0.19, 12.185, 12.22, o - 0.18, o + 0.19, CREAM, H.WHITE); bar(S, f, s - 0.16, s + 0.16, 12.12, 12.185, o - 0.14, o + 0.175, GOLD, H.GOLD);
-  for (const d of [-1, 1]) for (const [r, e, h, m] of [[0.085, 0.18, CREAM, H.WHITE], [0.06, 0.192, OLD, H.GOLD], [0.042, 0.2, CREAM, H.WHITE], [0.024, 0.21, GOLD, H.GOLD]] as const) disc(S, f, s + d * 0.165, 12.105, o + e, r, h, m, r > 0.08 ? 0.34 : 0.02);
+  for (const d of [-1, 1]) for (const [r, e, h, m] of [[0.085, 0.18, CREAM, H.WHITE], [0.06, 0.192, OLD, H.GOLD], [0.042, 0.2, CREAM, H.WHITE], [0.024, 0.21, GOLD, H.GOLD]] as const) disc(S, f, s + d * 0.165, 12.105, o + e, r, h, m, r > 0.08 ? 0.34 : 0);
 }
 /** Round disc on a face, `th` thick. */
 function disc(S: Shape, f: Face, s: number, y: number, o: number, r: number, h = CREAM, m: number = H.WHITE, th = 0.03) {
-  const n = 12, q = (k: number, e: number) => f(s + cos((k / n) * TAU) * r, y + sin((k / n) * TAU) * r, e), c = f(s, y, o); for (let k = 0; k < n; k++) { face3(S, c, q(k, o), q(k + 1, o), h, m); S.quad(q(k, o - th), q(k + 1, o - th), q(k + 1, o), q(k, o), h, m); }
+  const n = r < 0.05 ? 8 : 12, q = (k: number, e: number) => f(s + cos((k / n) * TAU) * r, y + sin((k / n) * TAU) * r, e), c = f(s, y, o); for (let k = 0; k < n; k++) { face3(S, c, q(k, o), q(k + 1, o), h, m); if (th) S.quad(q(k, o - th), q(k + 1, o - th), q(k + 1, o), q(k, o), h, m); }
 }
 /** Wooden armchair with a leather seat, its back to the wall. */
 function chair(S: Shape, f: Face, s: number) {
@@ -246,13 +261,13 @@ function upper(S: Shape, i: number) {
 }
 /** Gilt capital with two rows of curling leaves and scrolls under the corners. */
 function corinth(S: Shape, x: number, z: number, y0: number, y1: number, r: number, t: number) {
-  const T = { n: 12, cx: x, cz: z }, h = y1 - y0, m = H.GOLD; lathe(S, [[r * 1.02, y0 - 0.05], [r * 1.14, y0 - 0.02], [r * 1.02, y0 + 0.02], [r * 1.02, y0 + h * 0.3], [r * 1.15, y0 + h * 0.6], [r * 1.4, y0 + h * 0.85]], 0x4d3714, m, { ...T, smooth: true });
-  const leaf = (a: number, r0: number, b: number, l: number, w: number, c: number) => { const u = [cos(a), sin(a)], v = [-sin(a), cos(a)], P = (d: number, y: number, s: number): V => [x + u[0] * d + v[0] * s, y, z + u[1] * d + v[1] * s], K: [number, number, number][] = [[r0, 0, 0.8], [r0 * 1.1, 0.5, 1], [r0 * 1.34, 0.88, 0.8], [r0 * 1.62, 0.98, 0.45], [r0 * 1.62, 0.80, 0.15]]; for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { const [d0, q0, w0] = K[i], [d1, q1, w1] = K[i + 1], a0 = P(d0 + 0.025, b + q0 * l, 0), a1 = P(d1 + 0.025, b + q1 * l, 0), b0 = P(d0, b + q0 * l, s * w * w0), b1 = P(d1, b + q1 * l, s * w * w1); if (s > 0) S.quad(b0, a0, a1, b1, c, m); else S.quad(a0, b0, b1, a1, c, m); } };
-  for (let i = 0; i < 8; i++) { const a = t + (i / 8) * TAU; leaf(a + PI / 8, r * 1.02, y0 + h * 0.02, h * 0.40, 0.095, 0xb98a3a); leaf(a, r * 1.06, y0 + h * 0.10, h * 0.58, 0.10, 0x9c7430); }
-  for (let i = 0; i < 4; i++) { const a = t + PI / 4 + (i * PI) / 2, P = (d: number, y: number): V => [x + cos(a) * d, y, z + sin(a) * d]; S.tube([P(r * 1.2, y0 + h * 0.52), P(r * 1.45, y0 + h * 0.76), P(r * 1.78, y0 + h * 0.86)], [0.03, 0.04, 0.035], 5, GOLD, m, false); S.ball(...(P(r * 1.80, y0 + h * 0.76) as [number, number, number]), 0.062, 0.062, 0.062, 6, GOLD, m); }
+  const T = { n: 12, cx: x, cz: z }, h = y1 - y0, m = H.GOLD; lathe(S, [[r * 1.02, y0 - 0.05], [r * 1.14, y0 - 0.02], [r * 1.02, y0 + 0.02], [r * 1.02, y0 + h * 0.3], [r * 1.15, y0 + h * 0.6], [r * 1.4, y0 + h * 0.85]], 0x37280f, m, { ...T, smooth: true });
+  const leaf = (a: number, r0: number, b: number, l: number, w: number, c: number) => { const u = [cos(a), sin(a)], v = [-sin(a), cos(a)], P = (d: number, y: number, s: number): V => [x + u[0] * d + v[0] * s, y, z + u[1] * d + v[1] * s], K: [number, number, number][] = [[r0, 0, 0.8], [r0 * 1.14, 0.62, 1], [r0 * 1.56, 0.98, 0.55], [r0 * 1.62, 0.78, 0.15]]; for (let i = 0; i < 3; i++) for (const s of [-1, 1]) { const [d0, q0, w0] = K[i], [d1, q1, w1] = K[i + 1], a0 = P(d0 + 0.025, b + q0 * l, 0), a1 = P(d1 + 0.025, b + q1 * l, 0), b0 = P(d0, b + q0 * l, s * w * w0), b1 = P(d1, b + q1 * l, s * w * w1); if (s > 0) S.quad(b0, a0, a1, b1, c, m); else S.quad(a0, b0, b1, a1, c, m); } };
+  for (let i = 0; i < 8; i++) { const a = t + (i / 8) * TAU; leaf(a + PI / 8, r * 1.02, y0 + h * 0.02, h * 0.40, 0.095, 0x9c7a3a); leaf(a, r * 1.06, y0 + h * 0.10, h * 0.58, 0.10, 0x80622c); }
+  for (let i = 0; i < 4; i++) { const a = t + PI / 4 + (i * PI) / 2, P = (d: number, y: number): V => [x + cos(a) * d, y, z + sin(a) * d]; S.tube([P(r * 1.2, y0 + h * 0.52), P(r * 1.45, y0 + h * 0.76), P(r * 1.78, y0 + h * 0.86)], [0.03, 0.04, 0.035], 5, 0xae8a44, m, false); S.ball(...(P(r * 1.80, y0 + h * 0.76) as [number, number, number]), 0.062, 0.062, 0.062, 5, 0xae8a44, m); }
   // The slab on top curves inwards between its corners.
   const C: [number, number][] = []; for (let i = 0; i < 4; i++) for (const [d, k] of [[-0.09, 1.66], [0.09, 1.66], [0.42, 1.34], [PI / 4, 1.24], [PI / 2 - 0.42, 1.34]]) C.push([t + PI / 4 + (i * PI) / 2 + d, r * k]); const q = (i: number, y: number, k = 1): V => { const [a, d] = C[i % C.length]; return [x + cos(a) * d * k, y, z + sin(a) * d * k]; }, a0 = y0 + h * 0.875;
-  for (let i = 0; i < C.length; i++) { S.quad(q(i + 1, a0, 0.95), q(i, a0, 0.95), q(i, y1), q(i + 1, y1), GOLD, m); S.quad(q(i, a0, 0.95), q(i + 1, a0, 0.95), [x, a0, z], [x, a0, z], 0x6b4d1d, m); }
+  for (let i = 0; i < C.length; i++) { S.quad(q(i + 1, a0, 0.95), q(i, a0, 0.95), q(i, y1), q(i + 1, y1), 0xc29d54, m); S.quad(q(i, a0, 0.95), q(i + 1, a0, 0.95), [x, a0, z], [x, a0, z], 0x6b4d1d, m); }
 }
 
 /** The ring the columns carry: warm coves behind it, the four words on its face, teeth, beads and brackets up to the foot of the dome. */
@@ -279,7 +294,7 @@ function* dome(S: Shape) {
     const E = oct(0.5), a = oct(0.408); band(E, a, 0, 0); for (const [x, y] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const q = [[x, y], [x ? 1 : 0, y ? 0.7071 : 0.2929], [x ? 0.7071 : 0.2929, y ? 1 : 0]]; const s = (x === y) ? [q[0], q[2], q[1]] : [q[0], q[1], q[2]]; spot(S, [...s, s[2]].map(([u, v]) => at(u, v)), [...s, s[2]], 'coffer', H.DOME); }
     band(a, oct(0.326), 0, 0.17); band(oct(0.326), oct(0.243), 0.17, 0.17); band(oct(0.243), oct(0.225), 0.17, 0.34); { const b = oct(0.225); for (const q of [[0, 1, 2, 3], [0, 3, 4, 7], [4, 5, 6, 7]]) spot(S, q.map((j) => at(b[j][0], b[j][1], 0.34)), q.map((j) => b[j]), 'coffer', H.DOME); }
     // The rose hangs free in front of the ground.
-    for (let j = 0; j < 8; j++) { const g = (e: number, q: number, d: number) => at(0.5 + cos(e) * q, 0.5 + sin(e) * q, d), e = (j * PI) / 4 + PI / 8, w = PI / 8; S.quad(g(e, 0.02, 0.10), g(e + w, 0.085, 0.24), g(e, 0.135, 0.20), g(e - w, 0.085, 0.24), j % 2 ? GOLD : 0xc0923c, H.GOLD); }
+    for (let j = 0; j < 8; j++) { const g = (e: number, q: number, d: number) => at(0.5 + cos(e) * q, 0.5 + sin(e) * q, d), e = (j * PI) / 4 + PI / 8, w = PI / 8; S.quad(g(e, 0.02, 0.10), g(e + w, 0.085, 0.24), g(e, 0.135, 0.20), g(e - w, 0.085, 0.24), j % 2 ? 0x9a7836 : 0x7f6128, H.GOLD); }
   }
   // Dark green moulding with gilt edges, the pale ring, the gilt hoop, the sunburst, its boss.
   const o = { n: 48, flip: true }, e = ROWS[5] * DEG, r0 = cos(e) * D, y0 = IN.dy + sin(e) * D;

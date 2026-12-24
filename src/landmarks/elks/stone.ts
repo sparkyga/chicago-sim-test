@@ -58,7 +58,8 @@ vec3 hallLight(vec3 p, vec3 m) {
     L = warm * (0.26 + 0.52 * w) * (0.56 + 0.40 * max(face, 0.0) + 0.24 * up) + day * (0.16 + 0.20 * smoothstep(0.7, 0.2, b)) * (0.8 + 0.3 * max(up, 0.0));
     float o = abs(fract(k) - 0.5) * 2.87; L *= 1.0 - 0.38 * smoothstep(10.55, 10.95, r) * exp(-o * o * 5.0); // in the shade of the column
   } else { // the floor, the lower wall
-    L = (day * 0.31 + warm * 0.30) * (0.62 + 0.28 * max(face, 0.0) + 0.24 * up) * (1.0 - 0.34 * step(0.6, up) * step(p.y, 9.0));
+    L = (day * 0.27 + warm * 0.25) * (0.56 + 0.26 * max(face, 0.0) + 0.22 * up) * (1.0 - 0.45 * step(0.6, up) * step(p.y, 9.0));
+    L *= 1.0 - 0.32 * exp(-max(11.98 - p.y, 0.0) * 4.5) * step(p.y, 11.99) * step(9.6, r) - 0.22 * exp(-max(15.95 - p.y, 0.0) * 6.0) * step(p.y, 15.96);
     L *= 1.0 - 0.22 * exp(-(p.y - 8.7) * 1.8) * (1.0 - step(0.6, up)) - 0.12 * smoothstep(5.0, 9.4, r) * step(0.6, up);
     float s = nicheAt(t, r);
     if (r > 8.6 && s < 1.5 && p.y > 9.2 && p.y < 12.6) { // a spot over each statue
@@ -76,10 +77,10 @@ vec3 hallLight(vec3 p, vec3 m) {
   }
   return L;
 }
-/** What a polished column or gilt leaf mirrors: a dark floor, warm walls, windows as bright strips, the glass above. */
-vec3 surroundings(vec3 R) {
-  float a = atan(R.z, R.x); vec3 day = daylight();
-  return uLamp.rgb * mix(vec3(0.10, 0.075, 0.06), vec3(0.62, 0.50, 0.30), smoothstep(-0.25, 0.7, R.y)) + day * (0.95 * pow(0.5 + 0.5 * cos(a * 12.0), 5.0) * smoothstep(0.10, 0.3, R.y) * smoothstep(0.74, 0.5, R.y) + 0.9 * smoothstep(0.86, 0.98, R.y));
+/** What a polished column or gilt leaf mirrors: a dark floor, warm walls, the twelve windows as bright strips at their height, the glass above. */
+vec3 surroundings(vec3 R, vec3 p) {
+  float a = atan(R.z, R.x), e = R.y - clamp((19.1 - p.y) / 13.5, -0.35, 0.6); vec3 day = daylight();
+  return uLamp.rgb * mix(vec3(0.09, 0.07, 0.055), vec3(0.62, 0.53, 0.38), smoothstep(-0.25, 0.7, R.y)) + day * (1.7 * pow(0.5 + 0.5 * cos(a * 12.0), 4.0) * smoothstep(0.30, 0.14, abs(e)) * mix(0.10, 1.0, smoothstep(-0.1, 0.8, dot(normalize(R.xz + 1e-4), p.xz) / max(length(p.xz), 0.1))) + 0.9 * smoothstep(0.86, 0.98, R.y));
 }
 `;
 
@@ -98,11 +99,11 @@ vec3 coursed(vec3 c, vec2 q, float px) {
   c = mix(c, c * vec3(0.62, 0.61, 0.58), 0.42 * crack(v, 0.07, 9.0) * smoothstep(0.25, 0.6, s));
   return c * (1.0 - 0.30 * mix(0.35, 1.0, near) * max(1.0 - band(fract(q.y / 0.385), 0.012, 1.2, max(px, 0.004) / 0.385), 1.0 - band(fract(u), 0.004, 1.2, max(px, 0.004) / 1.27)));
 }
-vec3 black(vec3 p) { float a = vnoise3(p * 1.4), b = vnoise3(p * vec3(3.6, 2.2, 3.6) + a * 4.2), d = vnoise3(p * vec3(8.0, 5.0, 8.0) + b * 5.0); return mix(vec3(0.013, 0.012, 0.014) + vec3(0.016, 0.007, 0.006) * a, vec3(0.50, 0.48, 0.45), min(crack(b, 0.016, 3.6) * smoothstep(0.30, 0.6, a) + 0.55 * crack(d, 0.018, 8.0) * smoothstep(0.62, 0.4, a), 1.0) * 0.75); }
+vec3 black(vec3 p) { float a = vnoise3(p * 1.4), b = vnoise3(p * vec3(3.6, 2.2, 3.6) + a * 4.2), d = vnoise3(p * vec3(8.0, 5.0, 8.0) + b * 5.0); return mix(vec3(0.007, 0.007, 0.008) + vec3(0.012, 0.006, 0.005) * a, vec3(0.52, 0.50, 0.47), min(crack(b, 0.016, 3.6) * smoothstep(0.30, 0.6, a) + 0.55 * crack(d, 0.018, 8.0) * smoothstep(0.62, 0.4, a), 1.0) * 0.75); }
 vec3 rosso(vec3 c, vec3 p) { float a = vnoise3(p * 2.1), b = vnoise3(p * 5.2 + a * 3.4); c *= 0.62 + 0.52 * a + 0.26 * b; return mix(c, vec3(0.60, 0.49, 0.45), 0.65 * crack(b, 0.016, 5.2) * smoothstep(0.42, 0.7, a) + 0.35 * smoothstep(0.80, 0.86, vnoise3(p * 9.0 + 4.0)) * (1.0 - smoothstep(0.01, 0.05, gPx))); }
 vec3 verde(vec3 p) { float a = vnoise3(p * 6.0), b = vnoise3(p * 12.0 + 5.0), n = 1.0 - smoothstep(0.008, 0.04, gPx); vec3 c = mix(vec3(0.014, 0.030, 0.026), vec3(0.062, 0.110, 0.088), smoothstep(0.3, 0.78, a)); c = mix(c, vec3(0.008), n * smoothstep(0.66, 0.72, b)); return mix(c, vec3(0.42, 0.47, 0.42), n * smoothstep(0.82, 0.87, vnoise3(p * 14.0 + 11.0))); }
-vec3 cipollino(vec3 p) { float n = vnoise3(p * vec3(1.9, 0.55, 1.9)), s = sin((p.x * 0.8 + p.z * 0.6) * 11.0 + n * 15.0 + 2.6 * vnoise3(p * vec3(4.5, 1.3, 4.5))); vec3 c = mix(vec3(0.25, 0.31, 0.275), vec3(0.56, 0.59, 0.53), 0.5 + 0.5 * s); return mix(c, vec3(0.13, 0.175, 0.155), 0.7 * smoothstep(0.80, 1.0, -s) * n * 1.4); }
-vec3 breccia(vec3 p) { float a = vnoise3(p * vec3(2.6, 1.3, 2.6)), n = vnoise3(p * vec3(5.6, 2.6, 5.6) + a * 4.5), d = vnoise3(p * vec3(11.0, 5.0, 11.0) + n * 5.0); vec3 c = mix(vec3(0.62, 0.60, 0.56), vec3(0.50, 0.42, 0.33), smoothstep(0.58, 0.78, a)) * (0.80 + 0.30 * d); return mix(c, vec3(0.095, 0.07, 0.085), min(0.85 * smoothstep(0.10, 0.02, abs(n - 0.5)) + 0.55 * crack(d, 0.05, 11.0), 0.9)); }
+vec3 cipollino(vec3 p) { p *= 1.5; float n = vnoise3(p * vec3(1.9, 0.55, 1.9)), s = sin((p.x * 0.8 + p.z * 0.6) * 11.0 + n * 15.0 + 2.6 * vnoise3(p * vec3(4.5, 1.3, 4.5))); vec3 c = mix(vec3(0.25, 0.31, 0.275), vec3(0.56, 0.59, 0.53), 0.5 + 0.5 * s); return mix(c, vec3(0.13, 0.175, 0.155), 0.7 * smoothstep(0.80, 1.0, -s) * n * 1.4); }
+vec3 breccia(vec3 p) { p *= 1.7; float a = vnoise3(p * vec3(2.6, 1.3, 2.6)), n = vnoise3(p * vec3(5.6, 2.6, 5.6) + a * 4.5), d = vnoise3(p * vec3(11.0, 5.0, 11.0) + n * 5.0); vec3 c = mix(vec3(0.70, 0.68, 0.64), vec3(0.56, 0.47, 0.37), smoothstep(0.58, 0.78, a)) * (0.80 + 0.30 * d); return mix(c, vec3(0.095, 0.07, 0.085), min(0.82 * smoothstep(0.075, 0.015, abs(n - 0.5)) + 0.55 * crack(d, 0.05, 11.0), 0.9)); }
 /** Points of a star: 1 inside, and in y which half of the point. */
 vec2 points(vec2 p, float n, float a0, float r1, float r0, float px) {
   float w = 3.14159265 / n, a = atan(p.y, p.x) - a0, f = mod(a + w, 2.0 * w) - w, r = length(p);
@@ -120,7 +121,7 @@ vec3 paving(vec3 p, float px) {
   else if (r > 11.4) { float a = archAt(atan(p.z, p.x)); vec2 q = p.xz - vec2(cos(a), sin(a)) * ${f(IN.spot)}; d = length(q) - 0.52; h = 0.7; }
   if (d < 0.1) {
     m = h < 0.34 ? verde(p * 1.1) * 1.25 : h < 0.52 ? black(p * 1.3) + vec3(0.010, 0.018, 0.014) : h < 0.66 ? rosso(vec3(0.115, 0.045, 0.036), p * 1.6) : h < 0.82 ? mix(vec3(0.13, 0.035, 0.035), vec3(0.62, 0.55, 0.52), 0.8 * smoothstep(0.48, 0.64, vnoise3(p * 11.0) * 0.6 + 0.4 * vnoise3(p * 23.0))) : cipollino(p * 1.4) * 0.42;
-    c = mix(c, m, 1.0 - smoothstep(-e, e, d));
+    c = mix(c, m * 0.75, 1.0 - smoothstep(-e, e, d));
   }
   if (r < 0.6) { vec2 q = points(p.xz, 5.0, 3.14159265, 0.40, 0.155, e); c = mix(c, vec3(0.66, 0.44, 0.13) * (q.y > 0.5 ? 1.15 : 0.62), q.x); }
   return c;
@@ -145,7 +146,7 @@ vec3 mirrored(vec3 p, vec3 d) {
     vec3 c = mix(vec3(0.60, 0.585, 0.54), vec3(0.46, 0.45, 0.40), step(0.7, h21(floor(vec2(t * 7.6, y / 0.385))))) * (day * 0.30 + warm * 0.27);
     if (y > 12.22 && y < 12.5) c *= vec3(0.16, 0.06, 0.055);
     float s = nicheAt(t, ${f(IN.wall)});
-    if (y > 9.7 && y < 12.1) { if (s < 0.3) c = warm * vec3(0.55, 0.34, 0.08); else if (s < 0.58) c = warm * vec3(0.50, 0.42, 0.30); else if (s > 0.70 && s < 1.05) c *= 0.08; }
+    if (y > 9.7 && y < 12.1) { if (s < 0.3) c = warm * vec3(0.55, 0.34, 0.08); else if (s < 0.58) c = warm * vec3(0.50, 0.42, 0.30); else if (s > 0.70 && s < 1.05) c *= 0.3; }
     return c;
   }
   q = HIT(${f(IN.up)});
@@ -181,23 +182,23 @@ export const INSIDE = lambert({
     gPx = px;
     if (k >= ${PICTURE}) c = texture(uArt, vTx).rgb;
     if (k == 0) c *= 0.95 + 0.08 * vnoise3(vOP * 1.3);
-    else if (k == 1) { vec2 t = normalize(vec2(-m.z, m.x) + vec2(1e-5, 0.0)); c = coursed(c, vec2(rad < 10.0 ? atan(vOP.z, vOP.x) * ${f(IN.wall)} : dot(vOP.xz, t) + 40.0, vOP.y - 9.42), px); glow = surroundings(R) * L * (0.02 + 0.35 * fr); }
-    else if (k == 5) { c = white(c, vOP); glow = surroundings(R) * L * (0.02 + 0.35 * fr); }
+    else if (k == 1) { vec2 t = normalize(vec2(-m.z, m.x) + vec2(1e-5, 0.0)); c = coursed(c, vec2(rad < 10.0 ? atan(vOP.z, vOP.x) * ${f(IN.wall)} : dot(vOP.xz, t) + 40.0, vOP.y - 9.42), px); glow = surroundings(R, vOP) * L * (0.02 + 0.35 * fr); }
+    else if (k == 5) { c = white(c, vOP); glow = surroundings(R, vOP) * L * (0.02 + 0.35 * fr); }
     else if (k >= 6 && k <= 10) {
       c = k == 6 ? black(vOP) : k == 7 ? rosso(c, vOP) : k == 8 ? verde(vOP) : k == 9 ? cipollino(vOP) : breccia(vOP);
-      glow = surroundings(R) * (0.022 + 0.75 * fr) * (rad > 11.3 ? 0.4 : 0.9);
+      glow = surroundings(R, vOP) * (0.030 + 0.80 * fr) * (rad > 11.3 ? 0.35 : 0.9);
     } else if (k == 2) { // gold leaf: mostly mirror
-      vec3 e = surroundings(normalize(R + 0.10 * (vec3(vnoise3(vOP * 9.0), vnoise3(vOP * 9.0 + 7.0), vnoise3(vOP * 9.0 + 13.0)) - 0.5)));
+      vec3 e = surroundings(normalize(R + 0.10 * (vec3(vnoise3(vOP * 9.0), vnoise3(vOP * 9.0 + 7.0), vnoise3(vOP * 9.0 + 13.0)) - 0.5)), vOP);
       glow = c * e * e * (0.5 + 3.4 * L) + c * pow(max(dot(R, normalize(vec3(-vOP.x * 0.09, 0.8, -vOP.z * 0.09))), 0.0), 10.0) * L * 1.5;
       c *= 0.30;
     } else if (k == 3) { c = paving(vOP, px); vec3 e = R + 0.012 * vec3(vnoise(vOP.xz * 2.3) - 0.5, 0.0, vnoise(vOP.xz * 2.3 + 9.0) - 0.5); glow = mirrored(vOP, normalize(e)) * (0.045 + 0.95 * fr); c *= 1.0 - 0.6 * fr; }
-    else if (k == 4) { glow = c * surroundings(R) * 0.9 + surroundings(R) * 0.10 * fr; c *= 0.7; }
-    else if (k == 12) glow = c * 1.6;
+    else if (k == 4) { glow = c * surroundings(R, vOP) * 0.9 + surroundings(R, vOP) * 0.10 * fr; c *= 0.7; }
+    else if (k == 12) glow = c * 1.25;
     else if (k == 13) { float a = atan(vOP.z, vOP.x); glow = daylight() * vec3(1.02, 1.05, 1.06) * (0.86 + 0.10 * vnoise(vec2(a * 9.0, rad * 26.0)) + 0.10 * vnoise(vec2(a * 40.0, rad * 3.0))) + uLamp.rgb * 0.05; c *= 0.0; }
-    else if (k == 41) { vec2 q = vec2(atan(vOP.z, vOP.x) * ${f(IN.wall)}, vOP.y) / 0.022; float s = 1.0 - smoothstep(0.004, 0.016, px); vec2 e = abs(fract(q) - 0.5); c *= 1.0 + s * (0.22 * (h21(floor(q)) - 0.5) - 0.35 * smoothstep(0.40, 0.5, max(e.x, e.y))); glow = c * surroundings(R) * (0.10 + 0.5 * fr); }
+    else if (k == 41) { vec2 q = vec2(atan(vOP.z, vOP.x) * ${f(IN.wall)}, vOP.y) / 0.022; float s = 1.0 - smoothstep(0.004, 0.016, px); vec2 e = abs(fract(q) - 0.5); c *= 1.0 + s * (0.22 * (h21(floor(q)) - 0.5) - 0.35 * smoothstep(0.40, 0.5, max(e.x, e.y))); glow = c * surroundings(R, vOP) * (0.10 + 0.5 * fr); }
     else if (k == 42) { glow = c * (daylight() * 0.98 + uLamp.rgb * 0.035); c *= 0.10; }
     else if (k == 43) { glow = c * (daylight() * 1.12 + uLamp.rgb * 0.05); c *= 0.0; }
-    else if (k == 44) { float s = smoothstep(0.35, 0.75, c.r) * step(c.b * 1.9, c.r); glow = c * surroundings(R) * 0.55 * s * L * 1.6; }
+    else if (k == 44) { float s = smoothstep(0.35, 0.75, c.r) * step(c.b * 1.9, c.r); glow = c * surroundings(R, vOP) * 0.55 * s * L * 1.6; }
     // The hall brings its own light instead of the flat light of a room.
     rm = vec4(L, 0.0);
     gDry = 1.0;
