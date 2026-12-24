@@ -112,9 +112,9 @@ export class Batting {
   // ------------------------------------------------------------------ round --
   start(mode: Mode) {
     if (!this.on && !this.g.claims.take(this.V.place, 'batting')) return; // the place is busy with something else
-    const { g, V } = this, P = g.player, v = g.garage.current, [mx, mz] = this.from(9, 0), fresh = !this.on, small = g.hud.touch;
+    const { g, V } = this, P = g.player, fresh = !this.on, small = g.hud.touch;
     // No jetpack on the back, and no bicycle between the pitcher and the plate.
-    if (v && (g.garage.riding || hypot(v.x - mx, v.z - mz) < 17)) g.garage.forget();
+    g.garage.makeRoom((x, z) => { const [f, r] = back(V.d, x, z); return hypot(f - V.wall / 2, r) - 0.62 * V.wall; });
     if (fresh) {
       this.act.why = g.hud.how('Finish the round first, or leave it with E', 'Finish the round first, or tap Leave');
       this.on = true; this.broken = false; this.foot = g.store.data.camera.foot; this.first = this.told = false; this.hinted = 0;

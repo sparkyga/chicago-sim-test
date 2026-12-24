@@ -112,8 +112,8 @@ export class Softball {
   // --------------------------------------------------------------- the round --
   start() {
     if (!this.on && !this.g.claims.take(`field:${this.field.id}`, 'sixteen')) return;
-    const { g, d } = this, P = g.player, v = g.garage.current, [mx, mz] = ahead(d, 6, 0), fresh = !this.on, C = g.store.data.counts;
-    if (v && (g.garage.riding || hypot(v.x - mx, v.z - mz) < 15)) g.garage.forget();
+    const { g, d } = this, P = g.player, line = lineAt(this.field, 0), fresh = !this.on, C = g.store.data.counts;
+    g.garage.makeRoom((x, z) => { const [f, r] = back(d, x, z); return hypot(f - line / 2, r) - 0.62 * line; });
     this.I = new Inning(); this.fakes = 0; this.clock = 0;
     if (fresh) {
       this.act.why = g.hud.how('Finish the inning first, or leave it with E', 'Finish the inning first, or tap Leave');
