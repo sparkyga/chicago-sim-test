@@ -323,6 +323,15 @@ void groundDetail(inout vec3 c, int k, vec2 w, float px, inout float hold) {
   else if (k == 30 || k == 31 || k == 38) { c *= 0.92 + 0.10 * n2 - 0.12 * mid * step(0.8, vnoise(w * 5.0)); hold = 0.72; }
   else if (k == 21) { c *= 0.95 + 0.06 * n2; }
   else if (k == 45) { vec2 f = fract(w / 0.07) - 0.5; c *= 0.9 + 0.1 * n2 + (1.0 - smoothstep(0.01, 0.03, px)) * 0.3 * (0.4 - smoothstep(0.02, 0.09, dot(f, f))); } // ribbed plate at a crosswalk
+  else if (k >= 46) { // bricks in herringbone, 12 by 24 cm: cells of four kinds, two lie across and two along
+    vec2 q = w / 0.12, i = floor(q), f = fract(q); float m = mod(i.x - i.y, 4.0), u, v; vec2 id = i;
+    if (m < 0.5) { u = f.x; v = f.y; } else if (m < 1.5) { u = 1.0 + f.x; v = f.y; id.x -= 1.0; } else if (m < 2.5) { u = 1.0 + f.y; v = f.x; id.y -= 1.0; } else { u = f.y; v = f.x; }
+    float near = 1.0 - smoothstep(0.03, 0.11, px), r = h21(id);
+    c *= 0.90 + 0.10 * n1 + 0.08 * n2 + near * (k == 46 ? 0.42 : 0.24) * (r - 0.5);
+    if (k == 46) c = mix(c, c * vec3(0.72, 0.70, 0.86), near * step(0.82, r));
+    c *= 1.0 - 0.38 * near * (1.0 - smoothstep(0.05, 0.05 + 0.04 + px * 4.0, min(min(u, 2.0 - u), min(v, 1.0 - v))));
+    hold = 0.86;
+  }
 }
 `;
 

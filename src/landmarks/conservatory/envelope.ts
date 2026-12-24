@@ -1,4 +1,4 @@
-import { F, X, Z0 } from './plan';
+import { beyond, F, tent, vaultAt, vaultEnd, X, Z0 } from './plan';
 
 const { abs, min, max, hypot } = Math;
 type Row = [number, number];
@@ -10,8 +10,8 @@ const BARREL: Row[] = [[5.17, 9.95], [4.7, 10.6], [3.1, 11.55], [1.2, 12.3], [0,
 
 /** Height of the glass over a point of the house's frame, 0 where there is none: outside, or in the wall. */
 export function glass(x: number, z: number): number {
-  const a = abs(x), h = abs(z - Z0), vault = min(12.4 + (7.6 - a) * 0.605, 12.4 + (17.1 - z) * 0.7);
-  if (z > 17.3) return z < 24.4 && a < 3.8 ? min(10.5 + (3.9 - a) * 0.7, 13) : 0;
+  const a = abs(x), h = abs(z - Z0), vault = min(vaultAt(a), vaultEnd(z));
+  if (z > 17.3) return beyond(x, z) < -0.15 ? tent(x, z) - 0.05 : 0;
   if (z > Z0 + 10.2 && a < 10.2) return a > 7.7 ? 8.35 + (10.3 - a) * 0.53 : vault;
   if (z > X.back + 0.1 || (a > 15.95 && h < 11.45)) {
     if (a < 11.2 && h < 6.2) return 17.45 + min((6.45 - h) * 0.7, (11.5 - a) * 0.75);

@@ -86,6 +86,14 @@ interface Patch {
   uniforms?: Record<string, { value: unknown }>;
 }
 
+/** The place where a shadow is looked up moves off the surface along its normal. On the far side of a double-sided sheet that has to be the other way, or a sheet
+ *  that is drawn once for each side shades itself in stripes. */
+const SHADOWS = THREE.ShaderChunk.shadowmap_pars_fragment.replace('vSunShadowWorldNormal * sunLightShadow', `
+#ifdef DOUBLE_SIDED
+  (gl_FrontFacing ? 1.0 : -1.0) *
+#endif
+vSunShadowWorldNormal * sunLightShadow`);
+
 /** Lambert material with world position, weather, lamp light and sky fog. */
 export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = {}) {
   const m = new THREE.MeshLambertMaterial(params);
@@ -108,6 +116,7 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
     if (p.vNormal) v = v.replace('#include <beginnormal_vertex>', p.vNormal);
     s.vertexShader = v;
     s.fragmentShader = s.fragmentShader
+      .replace('#include <shadowmap_pars_fragment>', SHADOWS)
       .replace('#include <common>', `#include <common>\nvarying vec3 vWP;\nvarying vec3 vWN;\n${LIB}${BEAM}${UNDER}\n${p.fHead ?? ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 n = normalize(vWN), V = normalize(cameraPosition - vWP), glow = vec3(0.0);
