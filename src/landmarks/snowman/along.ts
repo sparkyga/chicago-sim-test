@@ -7,8 +7,8 @@ import type { Trip } from '../trains/ride';
 
 /** Where it sits on whatever the player drives: ahead, up and to the right in the frame of the vehicle, turned to the left, and how large it is. */
 const SLOT: Record<string, [x: number, y: number, z: number, turn: number, k: number]> = {
-  bike: [-0.56, 0.80, 0, 0, 0.62], scooter: [-0.30, 0.20, 0, 0.3, 0.62], moped: [-0.72, 0.86, 0, 0, 0.66], cab: [-0.10, 0.40, 0.40, 0, 0.74], jetski: [-0.92, 0.72, 0, 0, 0.70], boat: [2.25, 0.86, 0, 0, 0.84], swan: [-0.36, 0.60, 0.30, 0, 0.72],
-  hotdog: [-1.45, 1.62, 0, 0, 0.72], bus: [0.9, 0.95, 0.72, 0, 0.92], hover: [0.02, 0.74, 0.48, 0, 0.82], heli: [-0.55, 0.86, 0.3, 0, 0.70], lcar: [2.0, 1.12, -0.9, 0, 0.95], goat: [-0.42, 0.98, 0, 0, 0.58], plane: [-2.45, 1.42, 0, 0, 0.62],
+  bike: [-0.56, 0.80, 0, 0, 0.62], scooter: [-0.30, 0.20, 0, 0.3, 0.62], moped: [-0.72, 0.86, 0, 0, 0.66], cab: [0.04, 0.40, 0.40, 0, 0.74], jetski: [-0.92, 0.72, 0, 0, 0.70], boat: [2.25, 0.86, 0, 0, 0.84], swan: [-0.36, 0.60, 0.30, 0, 0.72],
+  hotdog: [-1.35, 1.98, 0, 0, 0.72], bus: [0.9, 0.95, 0.72, 0, 0.92], hover: [0.02, 0.74, 0.48, 0, 0.82], heli: [0.62, 0.80, 0.58, 0, 0.56], lcar: [2.0, 1.20, -1.04, -1.35, 0.86], goat: [-0.42, 0.98, 0, 0, 0.58], plane: [-0.42, 1.50, 0, 0, 0.62],
 };
 const M = new THREE.Matrix4(), L = new THREE.Matrix4(), E = new THREE.Euler(), Q: Pose = { x: 0, y: 0, z: 0, a: 0, p: 0 };
 export const fits = (v: Vehicle) => !!SLOT[v.def.id];

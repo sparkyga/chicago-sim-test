@@ -137,6 +137,13 @@ export function snowman(g: Game) {
   const down = () => { perch = null; const e = body!.root.matrix.elements, x = e[12], z = e[14], y = stands(g, x, z, W.floor(x, z, e[13] + 0.6).y); if (y !== null) goes({ x, y, z }, { trail: false }); else hide(); };
   /** The parked vehicle it still sits on, although it would get off as soon as nobody looks. */
   let perch: Vehicle | null = null;
+  /** Whoever watches their own back all the way gives it no chance to get on. Then it stands beside the road, far ahead, and one goes past it. */
+  let rode = 0;
+  const wait = () => {
+    const v = hypot(P.vx, P.vz); if (v < 3 || rode < 150) return false;
+    const ux = P.vx / v, uz = P.vz / v; for (const f of [72, 80, 90]) for (const o of [4, -4, 6, -6, 8, -8, 11, -11]) { const x = P.x + ux * f - uz * o, z = P.z + uz * f + ux * o; if (!W.isReady(x, z, 8)) continue; const y = stands(g, x, z, W.surface(x, z).y); if (y === null) continue; rode = 0; goes({ x, y, z }, { trail: false }); return true; }
+    return false;
+  };
   const ride = () => {
     const G = g.garage, v = G.current, T = (g as unknown as { trains?: Rails }).trains, t = T?.ride.trip ?? null;
     if (on) {
@@ -148,9 +155,9 @@ export function snowman(g: Game) {
     if (v && G.riding && !G.walking && fits(v)) {
       // On something that has just come out of nothing it may sit from the beginning. Otherwise it gets on while nobody looks.
       if (here && shows(g, here)) return true;
+      if (v.age > 0.4 && wait()) return true;
       if (v.age > 0.4) { const e = onto(v, M).elements; if (shows(g, { x: e[12], y: e[13] - 0.2, z: e[14] })) return true; }
-      if (here && hypot(here.x - v.x, here.z - v.z) > 70 && v.age > 0.4 && lost++ < 200) return true;
-      on = v; perch = null; seat = -1; body ??= make(); body.look('ride', { carrot: v.def.id !== 'goat' }); body.root.visible = true; onto(v, body.root.matrix); body.root.matrixWorldNeedsUpdate = true; trail?.hide(); return true;
+      on = v; rode = 0; perch = null; seat = -1; body ??= make(); body.look('ride', { carrot: v.def.id !== 'goat' }); body.root.visible = true; onto(v, body.root.matrix); body.root.matrixWorldNeedsUpdate = true; trail?.hide(); return true;
     }
     if (t && T) {
       if (trip !== t) { trip = t; sat = -2; seat = -1; }
@@ -207,7 +214,7 @@ export function snowman(g: Game) {
   g.each.push((dt) => {
     if (!(dt > 0) || !g.settled || !g.input.active) return;
     const s = stage(), snow = snowy(), d = hypot(P.x - last[0], P.z - last[1]); last = [P.x, P.z];
-    cut -= dt; if (d > 25) { cut = 0.7; crumbs.clear(); if (here && !on && s >= COMES && s < TOWEL && hypot(here.x - P.x, here.z - P.z) > FAR) hide(); passing = -1; } else if (d < 3) moved += d;
+    cut -= dt; if (d > 25) { cut = 0.7; crumbs.clear(); if (here && !on && s >= COMES && s < TOWEL && hypot(here.x - P.x, here.z - P.z) > FAR) hide(); passing = -1; } else if (d < 3) moved += d; if (d < 25) rode += d;
     if (free() && P.grounded) crumbs.add(P.x, P.y, P.z);
     if (s === HERE && !snow) { if (here && !shows(g, here)) hide(); return; }
     const visible = !!here && !!body?.root.visible && shows(g, here);

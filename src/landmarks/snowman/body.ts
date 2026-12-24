@@ -24,14 +24,14 @@ export const dented = () => wardrobe({ id: 'dented', name: 'Dented hat', color: 
 function snowballs(S: Shape) {
   // Three balls that somebody has rolled and patted: none quite round, none quite above the other.
   S.ball(0, 0.30, 0, 0.355, 0.325, 0.345, 18, SNOW); S.ball(-0.012, 0.76, 0.014, 0.262, 0.245, 0.255, 16, SNOW); S.ball(0.006, 1.115, -0.010, 0.188, 0.182, 0.184, 16, SNOW);
-  for (const [x, y, z, r] of [[0.17, 0.10, 0.17, 0.17], [-0.17, 0.12, -0.18, 0.17], [0.04, 0.575, -0.13, 0.12], [-0.08, 0.59, 0.11, 0.13], [0.02, 0.975, 0.07, 0.10], [0.19, 0.08, -0.14, 0.17], [-0.05, 0.965, -0.07, 0.10], [-0.2, 0.09, 0.16, 0.16]]) S.ball(x, y, z, r, r * 0.72, r, 9, DIM);
+  for (const [x, y, z, r] of [[-0.12, 0.34, -0.12, 0.215], [0.02, 0.585, -0.10, 0.155], [-0.06, 0.59, 0.08, 0.165], [0.01, 0.975, 0.03, 0.125], [-0.04, 0.965, -0.05, 0.125]]) S.ball(x, y, z, r, r * 0.8, r, 12, 0xebeff3);
 }
 const twig = (S: Shape, p: V[], r = 0.011) => S.tube(p, p.map((_, i) => r * (1 - (0.45 * i) / (p.length - 1))), 5, TWIG);
 
 /** An ordinary snowman. x is the way it looks. */
 export class Body {
   readonly root = new THREE.Group();
-  private still = new THREE.Group(); private arms: THREE.Object3D; private hold: THREE.Object3D; readonly carrot: THREE.Object3D; readonly shades: THREE.Object3D; readonly ticket: THREE.Object3D; private card: THREE.Object3D; private heap: THREE.Group; readonly dark: THREE.Mesh;
+  private still = new THREE.Group(); private arms: THREE.Object3D; private hold: THREE.Object3D; readonly carrot: THREE.Object3D; readonly shades: THREE.Object3D; readonly ticket: THREE.Object3D; private card: THREE.Object3D; private heap: THREE.Group; readonly dark: THREE.Mesh; private foot: THREE.Object3D;
 
   constructor(card: THREE.Object3D) {
     const S = new Shape(), A = new Shape(), H = new Shape(), C = new Shape(), G = new Shape(), T = new Shape(), P = new Shape(), K = new Shape();
@@ -52,17 +52,18 @@ export class Body {
     // What is left of it when it thaws.
     P.ball(0, 0.03, 0, 0.44, 0.13, 0.40, 14, DIM, 0, 0); P.ball(0.05, 0.11, 0.03, 0.27, 0.17, 0.26, 13, SNOW); P.ball(0.02, 0.28, 0.01, 0.15, 0.11, 0.145, 11, SNOW);
     P.ball(0.155, 0.315, 0.05, 0.018, 0.02, 0.022, 6, COAL); P.ball(0.158, 0.285, -0.055, 0.017, 0.02, 0.021, 6, COAL); felt(P, 0.01, 0.36, 0.01, 0.95); P.tube([[0.14, 0.275, 0], [0.21, 0.255, 0.006], [0.27, 0.225, 0.012]], [0.024, 0.016, 0.003], 7, CARROT);
-    twig(P, [[0.10, 0.12, 0.22], [0.18, 0.07, 0.38], [0.24, 0.045, 0.52]]); twig(P, [[0.02, 0.12, -0.24], [0.10, 0.05, -0.42], [0.10, 0.03, -0.56]]); void K;
-    this.arms = solid(A); this.hold = solid(H); this.carrot = solid(C); this.shades = solid(G); this.ticket = solid(T); this.card = card; this.heap = new THREE.Group(); this.heap.add(solid(P));
-    card.position.set(0.50, 0.90, 0.19); card.rotation.set(0, 0, 0.32);
-    this.dark = shade(1.25); this.dark.rotation.y = 0.4;
-    this.still.add(solid(S), this.arms, this.hold, this.carrot, this.shades, this.ticket, card);
+    twig(P, [[0.10, 0.12, 0.22], [0.18, 0.07, 0.38], [0.24, 0.045, 0.52]]); twig(P, [[0.02, 0.12, -0.24], [0.10, 0.05, -0.42], [0.10, 0.03, -0.56]]); 
+    K.ball(0.01, 0.03, 0.01, 0.405, 0.115, 0.395, 18, DIM); // the snow it has pushed together
+    this.arms = solid(A); this.hold = solid(H); this.carrot = solid(C); this.shades = solid(G); this.ticket = solid(T); this.card = card; this.foot = solid(K); this.heap = new THREE.Group(); this.heap.add(solid(P));
+    card.position.set(0.50, 0.93, 0.165); card.rotation.set(0, 0, 0.26); card.scale.setScalar(1.2);
+    this.dark = shade(0.85); this.dark.rotation.y = 0.4;
+    this.still.add(solid(S), this.arms, this.hold, this.carrot, this.shades, this.ticket, card, this.foot);
     dry(this.still); dry(this.heap); this.root.add(this.still, this.heap, this.dark); this.root.name = 'snowman'; this.look('stand');
   }
 
   /** How it is about. */
   look(as: 'stand' | 'card' | 'ride' | 'lie' | 'heap', o: { carrot?: boolean; ticket?: boolean } = {}) {
-    this.still.visible = as !== 'heap'; this.heap.visible = as === 'heap'; this.arms.visible = as !== 'card'; this.hold.visible = this.card.visible = as === 'card'; this.shades.visible = as === 'lie'; this.carrot.visible = o.carrot ?? true; this.ticket.visible = !!o.ticket; this.dark.visible = as !== 'ride';
+    this.still.visible = as !== 'heap'; this.heap.visible = as === 'heap'; this.arms.visible = as !== 'card'; this.hold.visible = this.card.visible = as === 'card'; this.shades.visible = as === 'lie'; this.foot.visible = as === 'stand' || as === 'card'; this.carrot.visible = o.carrot ?? true; this.ticket.visible = !!o.ticket; this.dark.visible = as !== 'ride';
     const S = this.still;
     if (as === 'lie') { S.rotation.set(0, 0, 1.30); S.position.set(0.62, 0.30, 0); this.dark.scale.set(1.5, 1, 1); this.dark.position.set(0, 0.02, 0); } else { S.rotation.set(0, 0, 0.02); S.position.set(0, -0.02, 0); this.dark.scale.set(1, 1, 1); this.dark.position.set(0, 0.02, 0); }
   }
