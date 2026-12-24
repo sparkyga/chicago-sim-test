@@ -119,7 +119,7 @@ export class Hoops {
   private home = 0;
   /** Baskets in a row, from FAR or farther. */
   run = 0;
-  private tries = 0;
+  private tries = 0; private hinted = false;
   note = '';
   /** The arc stays for a moment after letting go: where the ball was, in the world and seen from the eye. */
   private mark = { t: 9, x: 0, y: 0, z: 0, eye: [0, 0, 0] as V3, full: 0, from: 1, at: -1, path: 'jump' as Path };
@@ -155,7 +155,7 @@ export class Hoops {
     this.legs = Object.create(input) as Input;
     this.legs.held = (...c: string[]) => input.held(...c.filter((k) => k !== 'Space' || (this.state === 'loose' && !this.planted && !this.coming && !g.garage.riding)));
     this.legs.move = (a?: boolean) => { const m = input.move(a), k = this.planted ? 0 : this.state === 'hands' && input.held('ShiftLeft', 'ShiftRight') ? 0.7 : 1; return [m[0] * k, m[1] * k]; }; // nobody sprints with a ball
-    this.act = { title: 'Shooting hoops', keys: [], easy: true, game: 'hoops', update: (dt) => this.update(dt), pose: (dt) => this.pose(dt), view: (dt) => this.view(dt), cancel: () => this.end() };
+    this.act = { title: 'Shooting hoops', keys: [], easy: true, game: 'hoops', own: 'legs', update: (dt) => this.update(dt), pose: (dt) => this.pose(dt), view: (dt) => this.view(dt), cancel: () => this.end() };
     this.doll = new Doll(g.avatar);
     g.each.push((dt) => this.each(dt));
     // A run that is still going when the page is closed must not be lost. If the player comes back, it goes on as if nothing had been.
@@ -552,7 +552,7 @@ export class Hoops {
       if (s.far >= CLOSE || s.kind === 'layup' || s.kind === 'dunk') this.finish();
       return;
     }
-    if (s.far < FAR) { this.note = this.run ? `Still ${this.run} in a row${best_}` : 'A run counts from the free throw line out'; return; }
+    if (s.far < FAR) { this.note = this.run ? `Still ${this.run} in a row${best_}` : s.kind === 'dunk' ? 'Eight feet is eight feet' : this.hinted ? 'In' : 'A run counts from the free throw line out'; this.hinted = true; return; }
     this.run++;
     const from = s.court.kind === 0 && s.court.l > 10 && s.far > s.court.l - 2 ? 'From half court' : s.far > 8.4 ? 'From way out' : s.far > arcAt(s.court) ? 'From behind the arc' : '';
     this.note = `${from ? `${from}. ` : ''}${this.run} in a row${this.run > best ? '' : best_}`;
@@ -664,6 +664,7 @@ export class Hoops {
   private pose(dt: number) {
     const { g, doll } = this, P = g.player, b = this.ball, first = this.seen, sp = hypot(P.vx, P.vz), m = this.move, here = this.here, look = { vy: P.vy, look: this.state === 'loose' ? -0.35 : 0.05 };
     this.reach += ((this.coming ? 1 : 0) - this.reach) * (1 - exp(-10 * dt));
+    doll.eye = first ? P.eyeY : null;
     const k = this.reach, has = b && this.state === 'hands', local = (s: Spot): V3 => toLocal(s, b!.x, b!.y, b!.z);
     if (!(has && this.waiting)) this.waited = null;
     const own = this.round?.body?.(this.r1);
@@ -679,7 +680,7 @@ export class Hoops {
         // Hands up for the ball: in front for one that comes, high for a rebound.
         const high = !P.grounded && b && b.y - P.y > 1.6 ? 1 : 0, w = high || k;
         doll.walk(dt, here, gait, sp, look, (p) => { for (const i of [0, 1] as const) { const s = i ? -1 : 1, at: V3 = high ? [0.2, 2.02, 0.13 * s] : [0.42, 1.2, 0.13 * s]; p.hands[i] = lerp(p.hands[i], at, w); p.bend![i] = high ? [0.4, -0.5, 0.8 * s] : [-0.7, -0.6, 0.5 * s]; if (w > 0.5) { p.palm![i] = [0.8, 0, -0.55 * s]; p.tips![i] = [0.25, 0.96, 0]; p.grip = [0.12, 0.12]; } } });
-      } else doll.walk(dt, here, gait, sp, look, () => { /* as it comes */ });
+      } else doll.walk(dt, here, gait, sp, look);
     } else {
       const r = this.r1, w = this.waiting;
       let kind: string;

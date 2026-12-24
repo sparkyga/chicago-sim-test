@@ -14,7 +14,7 @@ import { boardAt } from '../../src/landmarks/wrigley/outfield';
 import { rowS, rowY } from '../../src/landmarks/wrigley/seats';
 import { pause, THREE } from './boot.mjs';
 
-const OPEN = [-520, -3040, 0.4], keys = (s, list, on = true) => { for (const k of list) s.input.set(k, on); };
+const OPEN = [1246, -1500, 3.2], keys = (s, list, on = true) => { for (const k of list) s.input.set(k, on); };
 /** Third person, everything let go, nothing going on. */
 async function fresh(s, x, z, yaw = 0, y) {
   s.input.clear?.();
@@ -79,7 +79,27 @@ const regular = (id, get, length = 2.4) => async (s) => {
 };
 /** Press Space at `from` and let go at the best moment of that kind of shot. */
 const shot = (id, d, deg, rise, o, length = 2.2, keep = []) => async (s) => { const c = await court(s, id, d, deg, o); keys(s, keep); if (keep.length) s.run(o.run ?? 0.35); return { length, with: c.with, each(t) { s.input.set('Space', t > 0.1 && t < 0.1 + rise); if (t > 0.3) keys(s, keep, false); } }; };
+/** Through the player's own eyes, looking down by `pitch`: use it with --sides camera. */
+const eyes = (press, pitch, before) => async (s) => {
+  await fresh(s, ...OPEN); s.store.data.camera.foot = s.store.data.camera.ride = 'first'; s.player.pitch = pitch;
+  if (before) await before(s);
+  keys(s, press); s.run(1); return { length: 1.1 };
+};
+/** Both ends of a flight of stairs at a station: a step before it, looking along it. */
+async function flight(s) {
+  const st = s.game.trains.stations.find((q) => q.plan.stairs.some((f) => f.up.length === 1 && !f.moving)) ?? s.game.trains.stations[0], f = st.plan.stairs.find((q) => q.up.length === 1 && !q.moving).up[0], G = st.plan.floor ?? 0;
+  const [ax, az] = st.world(f[0], f[1]), [bx, bz] = st.world(f[3], f[4]), l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, yaw = Math.atan2(-ux, -uz);
+  await s.put(ax - ux, az - uz, yaw); const y0 = s.world.surface(ax - ux, az - uz).y; void G;
+  return [{ x: ax - ux * 1.2, z: az - uz * 1.2, y: y0, yaw }, { x: bx + ux * 0.9, z: bz + uz * 0.9, y: y0 + 8, yaw: yaw + Math.PI }];
+}
 export const SCENES = {
+  /** Carrying the lawn chair, seen from inside. */
+  async eyescarry(s) { await take(s, 'Pick up the lawn chair', BLOWN.x, BLOWN.z); s.store.data.camera.foot = 'first'; s.player.pitch = -0.35; keys(s, ['KeyW']); s.run(0.5); return { length: 1 }; },
+  async eyeswieners(s) { await SCENES.wieners(s); s.store.data.camera.foot = 'first'; s.player.pitch = -0.2; s.run(0.8); return { length: 1.5 }; },
+  async putter(s) { await take(s, 'Take a putter', 1246.2, -1537.2, { r: 2 }); keys(s, ['KeyS']); s.run(0.8); return { length: 1 }; },
+  eyestand: eyes([], -0.95), eyeswalk: eyes(['KeyW'], -0.75), eyesrun: eyes(['KeyW', 'ShiftLeft'], -0.5), eyesdown: eyes(['KeyW'], -1.5), eyesaside: eyes(['KeyD'], -1.1), eyeslevel: eyes(['KeyW', 'ShiftLeft'], -0.05),
+  eyesfly: eyes(['KeyW'], -0.9, async (s) => { s.garage.summon('jetpack'); s.run(0.4); keys(s, ['Space']); s.run(1.2); keys(s, ['Space'], false); }),
+  ...Object.fromEntries(['bike', 'scooter', 'moped', 'jetski', 'boat', 'swan', 'hotdog', 'hover', 'goat'].map((id) => [`eyes${id}`, async (s) => { const wet = ['jetski', 'boat', 'swan'].includes(id); await fresh(s, ...(wet ? [...LAKE, 0.4] : OPEN)); s.store.data.camera.ride = 'first'; s.garage.summon(id); s.run(0.6); s.player.pitch = -0.45; keys(s, ['KeyW']); s.run(1); return { length: 1, with: () => [s.garage.current.model.root] }; }])),
   // on foot
   async idle(s) { await fresh(s, ...OPEN); s.run(1); return { length: 4 }; },
   async walk(s) { await fresh(s, ...OPEN); keys(s, ['KeyW']); s.run(1); return { length: 1 }; },
@@ -93,6 +113,9 @@ export const SCENES = {
   async backward(s) { await fresh(s, ...OPEN); s.store.data.camera.foot = 'first'; keys(s, ['KeyS']); s.run(0.6); return { length: 1 }; },
   async jump(s) { await fresh(s, ...OPEN); s.tap('Space'); return { length: 0.9 }; },
   async runjump(s) { await fresh(s, ...OPEN); keys(s, ['KeyW', 'ShiftLeft']); s.run(0.8); s.tap('Space'); return { length: 0.9 }; },
+  /** Up and down the stairs of a station. */
+  async stairs(s) { const [a] = await flight(s); await fresh(s, a.x, a.z, a.yaw, a.y + 0.3); keys(s, ['KeyW']); return { length: 2.4 }; },
+  async downstairs(s) { const [, b] = await flight(s); await fresh(s, b.x, b.z, b.yaw, b.y + 0.3); keys(s, ['KeyW']); return { length: 2.4 }; },
   async drop(s) { await fresh(s, ...OPEN); s.player.y += 7; s.player.grounded = false; return { length: 1.4 }; },
   async swim(s) { await fresh(s, ...LAKE, 0.4); keys(s, ['KeyW']); s.run(1); return { length: 1.6 }; },
   async tread(s) { await fresh(s, ...LAKE, 0.4); s.run(1); return { length: 2 }; },

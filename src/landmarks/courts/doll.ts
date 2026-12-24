@@ -17,6 +17,9 @@ export class Doll {
   readonly S = new Sketch();
   private was = '';
   private at: Spot = { x: 0, y: 0, z: 0, yaw: 0 };
+  /** Height of the camera in the world while the player looks out of this figure, or null. Its neck then stays behind and below. */
+  eye: number | null = null;
+  private back = 0.13; private low = 0;
   constructor(private A: Avatar) {}
 
   /** Go on from whatever the figure did before. */
@@ -35,26 +38,31 @@ export class Doll {
       if (Math.hypot(to.x - s.x, to.z - s.z) < 2.5) A.change(seconds);
     }
     Object.assign(s, to);
-    A.root.position.set(to.x, to.y, to.z); A.root.rotation.set(0, to.yaw + PI / 2, 0);
+    const o = this.eye === null ? 0 : this.back;
+    A.root.position.set(to.x + sin(to.yaw) * o, to.y - (o ? this.low : 0), to.z + cos(to.yaw) * o); A.root.rotation.set(0, to.yaw + PI / 2, 0);
+  }
+  private follow(dt: number, quick: number) {
+    if (this.eye === null) { this.back = 0.13; this.low = 0; return; }
+    const n = this.A.joint('neck', NECK), k = 1 - Math.exp(-quick * dt);
+    this.back += (n[0] + 0.13 - this.back) * k; this.low += (Math.max(0, this.at.y + n[1] + 0.17 - this.eye) - this.low) * k;
   }
 
   /** A row at a spot. `ball` is where the ball is in the frame of the spot, for hands that hold it. */
   play(dt: number, to: Spot, kind: string, r: Row, ball: V3 | null, seconds = 0.17) {
     this.go(to, kind, seconds);
-    this.A.update(dt, 'ride', 0, { pose: fill(this.S, r, ball) });
-    this.A.adjust(keep);
+    this.A.update(dt, 'ride', 0, { pose: fill(this.S, r, ball), exact: true });
+    this.follow(dt, 14);
   }
   /** Walking, running, jumping, with `hands` to change the pose, such as an arm that dribbles. `at` are the places that palms have to reach exactly. */
   walk(dt: number, to: Spot, gait: Gait, speed: number, extra: Extra, hands?: (p: Pose) => void, at?: [V3 | null, V3 | null]) {
     this.go(to, 'walk', 0.2);
     this.A.update(dt, gait, speed, extra);
-    if (!hands) return;
-    this.A.adjust(hands);
-    if (at) this.A.adjust((p) => { for (const i of [0, 1] as const) { const w = at[i]; if (!w) continue; const q = palm(this.A.body, i); for (let e = 0; e < 3; e++) p.hands[i][e] += w[e] - q[e]; } });
+    if (hands) this.A.adjust(hands);
+    this.follow(dt, 3);
+    if (hands && at) this.A.adjust((p) => { for (const i of [0, 1] as const) { const w = at[i]; if (!w) continue; const q = palm(this.A.body, i); for (let e = 0; e < 3; e++) p.hands[i][e] += w[e] - q[e]; } });
   }
 }
-/** Taking part in `adjust` tells the avatar that the pose is worked out every frame and must not lag behind. */
-const keep = () => { /* nothing to change */ };
+const NECK: V3 = [0, 0, 0];
 
 /** Keeps the bounces in time with the feet, whatever it is that moves them. One bounce a step at a walk, one every two steps at a run. */
 export class Beat {

@@ -13,7 +13,7 @@ import { bench, free, frontOf } from './crowd';
 /** Any seat in the park: in the stands, on the bleachers, on the bench of a dugout. Sit, look around, get up again. */
 interface Spot { x: number; /** Floor in front of it. */ y: number; z: number; yaw: number; /** Metres from the middle of the seat to where one stands in front of it. */ step?: number; /** Metres higher than on an ordinary seat. */ up?: number }
 const { hypot, abs, floor, round, min, max, atan2 } = Math;
-const POSE: Pose = { hip: [-0.02, 0.52, 0], lean: -0.06, twist: 0, look: 0.03, hands: [[0.3, 0.62, 0.14], [0.3, 0.62, -0.14]], feet: [[0.36, ANKLE, 0.12], [0.36, ANKLE, -0.12]], toe: [0, 0], bend: [[-1, -0.3, 0.6], [-1, -0.3, -0.6]] };
+const POSE: Pose = { hip: [-0.02, 0.52, 0], lean: -0.06, twist: 0, look: 0.03, hands: [[0.27, 0.575, 0.14], [0.27, 0.575, -0.14]], feet: [[0.36, ANKLE, 0.12], [0.36, ANKLE, -0.12]], toe: [0, 0], bend: [[-1, -0.3, 0.6], [-1, -0.3, -0.6]], palm: [[0, -1, 0], [0, -1, 0]], tips: [[1, -0.12, -0.12], [1, -0.12, 0.12]], seat: true };
 
 /** The seat closest to somebody who stands at x, y, z, within reach. */
 export function seatNear(x: number, y: number, z: number): Spot | null {

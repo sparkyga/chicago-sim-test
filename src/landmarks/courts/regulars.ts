@@ -65,8 +65,8 @@ export const REGULARS: Who[] = [
 ];
 export const CREDIT = 40;
 
-/** What they wear out here right now: something warmer in winter. */
-const dressed = (f: Folk, warm: boolean): Folk => (warm ? { ...f, wear: (f.wear & ~WEAR.cap) | WEAR.coat | WEAR.beanie } : f);
+/** What they wear out here right now: something warmer in winter. Whoever has a bright vest has a bright jacket too. */
+const dressed = (f: Folk, warm: boolean): Folk => (warm ? { ...f, top: f.wear & WEAR.vest ? f.accent : f.top, accent: f.wear & WEAR.vest ? f.top : f.accent, wear: (f.wear & ~WEAR.cap & ~WEAR.vest) | WEAR.coat | WEAR.beanie } : f);
 
 /** One of them, on the court while it is loaded. */
 export class Regular extends Shooter {
@@ -93,11 +93,17 @@ export class Regular extends Shooter {
     this.company = free && (!!this.talks || this.asked > 0 || (close && !this.bored)); this.waves = this.talks === 'wave' ? this.waves + dt : 0;
     // Two baskets, two players: whoever has been here longer moves over.
     const other = this.court.hoops.find((h) => h !== this.home);
-    if (this.has && !this.swing && !this.H.round) this.hoop = other && g.act === this.H.act && Math.hypot(P.x - this.home.x, P.z - this.home.z) < 8 ? other : this.home;
+    const taken = g.act === this.H.act && !this.H.round && this.H.yard === this.yard && Math.hypot(P.x - this.home.x, P.z - this.home.z) < 8;
+    if (this.has && !this.swing && !this.H.round) this.hoop = other && taken ? other : this.home;
+    // Only one basket: they let the player have it, and watch.
+    if (!other && taken !== this.off && !this.H.round) { this.off = taken; if (taken) this.run(this.rest(...this.side(), () => (this.H.ball ?? P))); else this.begin(); }
     super.tick(dt);
     this.local.x = this.x; this.local.z = this.z;
     if ((this.clock -= dt) <= 0) { this.clock = 1; this.warm = cold(g); }
   }
+  private off = false;
+  /** At the edge of the court, half way to the ring. */
+  private side(): [number, number] { const c = this.court, h = this.home, [u, v] = c.local(h.x + h.dx * 3.4, h.z + h.dz * 3.4); return c.world(u, (v + c.local(this.x, this.z)[1] > 0 ? 1 : -1) * (c.w - 0.5)); }
   get clothes() { return dressed(this.who.folk, this.warm); }
 }
 

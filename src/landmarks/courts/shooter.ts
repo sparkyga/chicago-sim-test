@@ -63,7 +63,7 @@ export class Shooter {
   private far: [Mode, number] = ['stand', 0];
 
   constructor(readonly H: Hoops, readonly yard: Yard, readonly i: number, readonly court: Court, public hoop: Hoop, readonly skill: Skill, readonly rnd: () => number = Math.random) {
-    this.ball = yard.balls[i]; this.puppet = new Puppet(skill.size);
+    this.ball = yard.balls[i]; this.puppet = new Puppet(skill.size, 7 + i * 31 + yard.id, (x, z) => yard.ground.y(x, z));
     H.led.add(this.ball);
   }
 
@@ -80,6 +80,7 @@ export class Shooter {
   tick(dt: number) {
     if (dt <= 0) return;
     this.dt = dt; this.drawn = false; this.puppet.asleep = (this.worn -= dt) < 0;
+    this.wasX = this.x; this.wasZ = this.z;
     if (this.script?.next().done) this.script = null;
     if (!this.drawn) this.stand();
     this.apart();
@@ -92,7 +93,7 @@ export class Shooter {
     this.worn = 0.5;
     const C = this.H.g.stage.camera.position, close = hypot(q.x - C.x, q.y - C.y, q.z - C.z) < 31;
     q.x = this.x; q.y = this.y; q.z = this.z; q.yaw = this.yaw; q.scale = this.skill.size; q.pose = null;
-    q.move ??= { motion: this.puppet, t: 0 };
+    q.bones ??= { body: this.puppet.body, grip: this.puppet.grip };
     [q.mode, q.speed] = close ? ['stand', 0] : this.far;
     q.look = this.eyes;
   }
@@ -157,10 +158,13 @@ export class Shooter {
     const { v, puppet: A } = this;
     this.drawn = true; this.far = ['walk', v]; this.eyes = null;
     if ((this.walked += v * this.dt) > 0.7) { this.walked = 0; this.shoe = -this.shoe; marks.add(this.x + cos(this.yaw) * 0.1 * this.shoe, this.z - sin(this.yaw) * 0.1 * this.shoe, 0.1, 0.75); }
-    if (!this.has) { A.walk(this.dt, this.spot, v); return; }
+    const vx = (this.x - this.wasX) / this.dt, vz = (this.z - this.wasZ) / this.dt;
+    if (!this.has) { A.walk(this.dt, this.spot, vx, vz); return; }
     const [top] = this.dribble(v), i = this.hand > 0 ? 0 : 1;
-    A.walk(this.dt, this.spot, v, (p) => { p.lean += 0.14; p.hip[1] -= 0.04; arm(p, i, top); }, i ? [null, top] : [top, null]);
+    A.walk(this.dt, this.spot, vx, vz, i, top, arm);
   }
+  /** Where they were a frame ago. */
+  private wasX = 0; private wasZ = 0;
 
   // ------------------------------------------------------- things that take a while --
   /** Go somewhere, around the player if need be. `until` ends it earlier. */
