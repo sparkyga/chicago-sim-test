@@ -57,6 +57,9 @@ async function cards(w, h) {
     const look = async (name) => { sim.hud.tick(0.01); await new Promise((r) => setTimeout(r, 230)); n++; const c = document.querySelector('.racecard'), r = c.getBoundingClientRect(); if (c.scrollHeight > c.clientHeight + 1) bad.push(`${name} scrolls`); if (r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight) bad.push(`${name} is off screen`); for (const e of c.querySelectorAll('button')) { const q = e.getBoundingClientRect(); if (q.height < 38 || q.bottom > innerHeight || q.top < 0) bad.push(`${name}: ${e.textContent} is ${Math.round(q.height)} high, down to ${Math.round(q.bottom)}`); } };
     for (const c of R.list) if (!R.locked(c.id)) { R.card = { c, x: g.player.x, z: g.player.z }; R.panel.open(c); await look(c.name); }
     const c = R.find('lakefront'), k = c.gates.length; R.panel.result({ course: c, base: () => 0, next: k, total: k, plan: [], again() {} }, { course: c, time: 401.23, splits: Array.from({ length: k }, (_, i) => i * 7), laps: [401.23], misses: 2, medal: 1, had: 0, was: 422.2, record: true, xp: 30, clean: false }); await look('the result');
+    // It names the next medal one does not have yet, whatever this run was worth.
+    const says = (medal, had, time) => { R.panel.result({ course: c, base: () => 0, next: k, total: k, plan: [], again() {} }, { course: c, time, splits: Array.from({ length: k }, (_, i) => i * 7), laps: [time], misses: 0, medal, had, was: 340, record: false, xp: 0, clean: true }); return /(\w+ is|one more,) [\d.]+ s away/.exec(document.querySelector('.racecard').textContent)?.[1] ?? 'nothing'; };
+    const told = [says(0, 0, 500), says(1, 0, 420), says(1, 2, 420), says(2, 3, 380), says(3, 4, 349)].join(); if (told !== 'Bronze is,Silver is,Gold is,one more,,nothing') bad.push(`names ${told}`);
     return n < 9 ? [`only ${n} cards`] : bad;
   });
   await b.close(); return { errs, bad };

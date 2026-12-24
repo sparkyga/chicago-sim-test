@@ -48,6 +48,15 @@ Penalty for a miss: 3 s (or `miss`) plus twice the metres it was missed by over 
 `node .v2/tools/race/film.cjs out.png <course> "stand,card,fly,lights,3,gate:2,over"` takes pictures in the real game with a simple pilot (boats; for others `--pre` can add a course and `js:` run code). `--phone portrait|landscape`.
 `node .v2/tools/race/go.mjs script.mjs` runs a script in the headless game; `.v2/tools/race/water.py` draws the map with a grid.
 
-## Still coming
+## New since part 1
 
-Journal page, pins and the line on the maps (wait for the HUD part in the common branch), settings entry, how boats drive, seven more courses, medal times, gold ghosts. The interface above stays.
+Nothing above has changed. Added:
+
+- `Gate`: `name` (shown with the split time), `tint` (one colour for both pylons).
+- `Course`: `fly { x, y, z, look, s? }` (where the flight over the start begins, and how long it takes), `over { ramps, booms, swell }` for boats: `swell` is one field of waves, no longer a list.
+- `Scene`: `view(cam, race)` may place the camera.
+- `Races`: `pace(id)` seconds the pace boat takes, `other(course)` the same marks the other way round, `gold[id]` drives at the pace of the next medal.
+- `Race`: `left` seconds until green, `pale` where the ghost is. `Marks`: `pass(line, ok)` for the flash, `lift(x, z)` for buoys on waves.
+- `Vehicle.flat`: full throttle is full speed without Shift. The race sets it on water and on wheels.
+- `Act.run`: the word on the phone button that goes faster, or an empty text for none.
+- `race/ribbon.ts`: the light behind every ghost, on the water, on the ground and in the air. Nothing to do for it.

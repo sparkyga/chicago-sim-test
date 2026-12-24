@@ -1,6 +1,6 @@
 # plane: the seaplane, seven courses in the air, and what one does with it off the jetty
 
-Branch `claude/v2-plane`, with `claude/v2-race` (dac020c) and the common branch (b4811f4) merged. Replaces `plane-handover.md`.
+Branch `claude/v2-plane`, with `claude/v2-race` (b0b3a6c) and the common branch (012e0fd) merged. Replaces `plane-handover.md`.
 
 ![Ghost ahead on the Gold Coast slalom](plane-towers.jpg)
 

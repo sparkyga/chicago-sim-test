@@ -6,6 +6,7 @@ import { pylon } from '../../game/race/marks';
 import { folk, People, type Person } from '../../render/people';
 import type { Prism } from '../../world/collision';
 import { Shape } from '../../world/build/shape';
+import { onCourt } from '../volley/court';
 
 /** The edge of the sand before the beach house. */
 const ROWS: [number, number][] = [[2085, 545], [2140, 598], [2195, 640], [2250, 668], [2310, 680], [2370, 678]];
@@ -50,7 +51,7 @@ export class Crowd {
     let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, W = g.world, S = new Shape(), T = new Shape(), y = (x: number, z: number) => W.surface(x, z).y;
     /** A place on the sand: along the water's edge from the middle, and back from it. */
     const spot = (along: number, back: number): [number, number] => { let i = 2, s = along; for (; ;) { const [ax, az] = ROWS[i], [bx, bz] = ROWS[Math.max(0, Math.min(ROWS.length - 1, i + (s < 0 ? -1 : 1)))], l = Math.hypot(bx - ax, bz - az); if (l < 1 || Math.abs(s) <= l || (s < 0 ? i <= 1 : i >= ROWS.length - 2)) { const k = l < 1 ? 0 : Math.min(1, Math.abs(s) / l), x = ax + (bx - ax) * k, z = az + (bz - az) * k; return [x - SHOW.nx * back, z - SHOW.nz * back]; } s -= Math.sign(s) * l; i += Math.sign(s); } };
-    const open = (x: number, z: number, r = 0.4) => { const h = y(x, z); if (W.surface(x, z).water) return false; const q = W.collision.resolve(x, z, h + 0.2, h + 1.6, r, 0); return !q.hx && !q.hz; };
+    const open = (x: number, z: number, r = 0.4) => { const h = y(x, z); if (W.surface(x, z).water || onCourt(x, z, 2)) return false; const q = W.collision.resolve(x, z, h + 0.2, h + 1.6, r, 0); return !q.hx && !q.hz; };
     for (let i = 0; i < 190 && this.people.all.length < 146; i++) {
       const gauss = (rnd() + rnd() + rnd() - 1.5) * 1.35, [x, z] = spot(gauss * 95, 3 + rnd() ** 1.5 * 27);
       if (!open(x, z) || Math.hypot(x - 2178, z - 667) < 6) continue;
