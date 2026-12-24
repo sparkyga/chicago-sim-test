@@ -32,7 +32,7 @@ export const northcenter: Page[] = [
   { at: [-2346.5, -2612], what: 'Tavern with two turrets, north-east corner of Damen and Roscoe', kind: 'frame', floors: 3, flat: true, wall: 0xb8ada0, made: true },
   { at: [-2339, -2607], what: 'Gabled wooden house on Roscoe beside the corner of Damen', kind: 'frame', wall: 0xe6dcb4, roof: 0x7b706a, made: true },
   { at: [-2331.4, -2600], what: 'Second gabled wooden house on Roscoe east of Damen', kind: 'frame', wall: 0xe9e8e2, roof: 0x7b706a, made: true },
-  { at: [-2380.7, -2600], what: 'Greystone with a bay on Roscoe west of Damen, on photos of the street festival', kind: 'greystone', floors: 3, flat: true, wall: 0xc2b190, trim: 'limestone', bay: 'slant', top: 'curve', edge: 'band', shop: true },
+  { at: [-2380.7, -2600], what: 'Greystone with a bay on Roscoe west of Damen, on photos of the street festival', kind: 'greystone', floors: 3, flat: true, wall: 0xc2b190, trim: 'limestone', bay: 'none', top: 'curve', edge: 'band', shop: true, made: true },
   { at: [-2344, -2498], what: 'Tavern at Damen and Henderson', kind: 'frame', floors: 2, wall: 0xeceae2, roof: 0x8d6f52, made: true },
   { at: [-3150, -3359], what: 'Corner house at Western and Grace with a tavern, tan brick', kind: 'store', floors: 3, flat: true, wall: 0xb49a72, side: 0xa88d68, trim: 'cream', frame: 'white', win: 'pair', head: 'none', bay: 'none', top: 'step', edge: 'none', marks: ['belt'], shop: true },
   { at: [-2325.8, -3830], what: 'Orange Garden, Irving Park Road near Lincoln', kind: 'store', floors: 2, high: 8.1, flat: true, wall: 0xa3604a, trim: 'limestone', bay: 'none', shop: false, top: 'coping', edge: 'none', made: true },

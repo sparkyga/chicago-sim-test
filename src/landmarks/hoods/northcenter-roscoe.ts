@@ -28,6 +28,12 @@ function west(k: Kit) {
   for (const z of [-2597, -2602.5, -2608, -2618.5, -2624]) { const [u, , v] = p.local(-2370.6, 0, z), S = p.frame(u, 0, v, 0).draw; S.box(-0.9, 8.3, 0, 1.8, 1.5, 1.5, wall, H, 'b'); sashes(S, 7.75, 0, 0.9, 1.15, 1, white, z); S.box(-0.8, 9.12, 0, 2.2, 0.14, 1.8, slate, ROOF); }
   p.frame(); turret(k.at(-2369.9, -2591.6, -Math.PI / 4, 5.85), 3.9, 8.5, 1.75, wall, green, 5.2, 0x86746c);
 }
+/** The greystone next to it: a bay with slanted sides over two floors, and a stone crest in the middle of the roof. */
+function greystone(k: Kit) {
+  const p = k.wall(-2384.2, -2589.95, -2377.0, -2589.9, 5.91), st = 0xc9b999, dark = 0xa8987a, D = p.frame(0, 0, 0.9).draw, r = 1.75, x = r * Math.cos(T8);
+  stage(D, 0, 0, 3.8, 11.1, r, r, 8, st, M.CONCRETE, { turn: T8 }); for (const [y, h, e] of [[3.6, 0.35, 0.1], [7.2, 0.25, 0.08], [10.8, 0.4, 0.18]]) stage(D, 0, 0, y, y + h, r + e, r + e, 8, dark, M.CONCRETE, { turn: T8, cap: true });
+  const at = p.world(0, 0, 0.9), q = k.at(at[0], at[2], p.a, 5.91); for (const i of [-1, 0, 1]) { const S = q.frame(0, 0, 0, (i * Math.PI) / 4).draw; for (const y of [4.7, 8.1]) sashes(S, y, 0, 0.95, 1.9, 1, 0x3a3632, i + y, x + 0.02); } q.frame();
+}
 /** North-east corner: three floors of warm grey boards with a flat white cornice, black below, a turret on the corner and a smaller one at the far end of the Damen side. */
 function east(k: Kit) {
   const ring: XZ[] = [[-2350.3, -2626.12], [-2349.6, -2589.9], [-2342.98, -2589.64], [-2343.61, -2626.22]], wall = 0xb8ada0, black = 0x24262a;
@@ -52,5 +58,5 @@ function henderson(k: Kit) {
 export function roscoe(g: Game) {
   const drop = (ring: XZ[]) => g.world.clearing(ring, { cars: false, buildings: true, doors: true });
   drop([[-2378, -2630], [-2378, -2588], [-2365, -2588], [-2365, -2630]]); drop([[-2353, -2627], [-2353, -2587], [-2342.8, -2587], [-2342.8, -2627]]); drop([[-2342.8, -2627], [-2342.8, -2587], [-2335.1, -2587], [-2335.1, -2627]]); drop([[-2335, -2611], [-2335, -2587], [-2327.7, -2587], [-2327.7, -2611]]); drop([[-2351, -2510], [-2351, -2485], [-2339.8, -2485], [-2339.8, -2510]]);
-  group(g, 'nc-roscoewest', -2372, -2606, 'chunk', west); group(g, 'nc-roscoeeast', -2346, -2604, 'chunk', east); group(g, 'nc-roscoegables', -2336, -2600, 'chunk', gables); group(g, 'nc-henderson', -2344, -2497, 'chunk', henderson);
+  group(g, 'nc-roscoewest', -2372, -2606, 'chunk', west, greystone); group(g, 'nc-roscoeeast', -2346, -2604, 'chunk', east); group(g, 'nc-roscoegables', -2336, -2600, 'chunk', gables); group(g, 'nc-henderson', -2344, -2497, 'chunk', henderson);
 }
