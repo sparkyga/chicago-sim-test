@@ -90,7 +90,7 @@ export interface Course {
 }
 
 export interface Result {
-  course: Course; time: number; splits: number[]; laps: number[]; misses: number;
+  course: Course; time: number; splits: number[]; laps: number[]; misses: number; /** Were at least half of the gates taken? Otherwise the time does not count. */ enough: boolean;
   /** 0 none, 1 bronze, 2 silver, 3 gold, 4 the fourth. `had` is the best medal before. */
   medal: number; had: number;
   /** The best time before, or null. */
@@ -221,7 +221,7 @@ export class Races {
 
   /** Write a finished run down and pay for it. */
   finish(c: Course, time: number, splits: number[], laps: number[], misses: number, tape: Tape, ride: string): Result {
-    const { g } = this, d = g.store.data, n = this.runs(c.id), was = this.best(c.id), had = this.medal(c.id), record = was === null || time < was, medal = this.medal(c.id, time), paid = d.counts[`race:${c.id}:m`] ?? 0, day = Math.floor(Date.now() / 86400000), k = `paid:race:${c.id}`;
+    const { g } = this, d = g.store.data, n = this.runs(c.id), was = this.best(c.id), had = this.medal(c.id), enough = misses * 2 <= c.gates.length * (c.laps ?? 1), record = enough && (was === null || time < was), medal = enough ? this.medal(c.id, time) : 0, paid = d.counts[`race:${c.id}:m`] ?? 0, day = Math.floor(Date.now() / 86400000), k = `paid:race:${c.id}`;
     let xp = n ? 0 : FIRST;
     for (let m = paid + 1; m <= medal; m++) xp += MEDAL_XP[m];
     if (medal > paid) d.counts[`race:${c.id}:m`] = medal;
@@ -230,7 +230,7 @@ export class Races {
     if (record) { d.best[this.slot(c)] = time; this.shelf.set(c.id, { t: time, s: splits.map((s) => Math.round(s * 100) / 100), ride, ...tape.pack() }); }
     g.store.touch();
     if (xp) g.progress.gain(xp); else if (record) g.progress.check();
-    const r: Result = { course: c, time, splits, laps, misses, medal, had, was, record, xp, clean: !misses };
+    const r: Result = { course: c, time, splits, laps, misses, enough, medal, had, was, record, xp, clean: !misses };
     c.done?.(r);
     for (const f of this.onFinish) f(r);
     return r;

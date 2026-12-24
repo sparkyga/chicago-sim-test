@@ -79,6 +79,8 @@ export interface Round {
   over(s: Shot): void;
   /** The player wants to leave. */
   quit(): void;
+  /** Is there something to lose? Then it asks for a second E, and says so. */
+  asks(): boolean;
   /** It ends here and now, whatever was going on. */
   stop(): void;
   /** Should the view stay beside the shoulder? A number says how many metres to the right. */
@@ -164,7 +166,7 @@ export class Hoops {
     this.legs = Object.create(input) as Input;
     this.legs.held = (...c: string[]) => input.held(...c.filter((k) => k !== 'Space' || (this.state === 'loose' && !this.planted && !this.coming && !g.garage.riding)));
     this.legs.move = (a?: boolean) => { const m = input.move(a), k = this.planted ? 0 : this.state === 'hands' && input.held('ShiftLeft', 'ShiftRight') ? 0.7 : 1; return [m[0] * k, m[1] * k]; }; // nobody sprints with a ball
-    this.act = { title: 'Shooting hoops', keys: [], easy: true, game: 'hoops', own: 'legs', update: (dt) => this.update(dt), pose: (dt) => this.pose(dt), view: (dt) => this.view(dt), cancel: () => this.end() };
+    this.act = { title: 'Shooting hoops', keys: [], easy: true, asks: () => this.round?.asks() ?? false, game: 'hoops', own: 'legs', update: (dt) => this.update(dt), pose: (dt) => this.pose(dt), view: (dt) => this.view(dt), cancel: () => this.end() };
     this.doll = new Doll(g.avatar);
     g.each.push((dt) => this.each(dt));
     // A run that is still going when the page is closed must not be lost. If the player comes back, it goes on as if nothing had been.
@@ -700,6 +702,7 @@ export class Hoops {
     } else y.cues.hide(CUE.WORD);
     const R_ = this.round, act = this.act, style = R_?.style ?? this.style;
     this.hint -= dt; act.title = R_?.title ?? 'Shooting hoops'; act.note = R_ && this.hint <= 0 ? R_.note : this.note;
+    act.why = R_ ? this.g.hud.how('Finish the game first, or leave it with E', 'Finish the game first, or tap Stop') : undefined;
     if (R_) act.keys = R_.keys; else if (this.shownStyle !== style || act.keys !== this.keys) { this.shownStyle = style; act.keys = this.keys = [key('Space', 'Space', 'Shoot'), key('KeyC', 'C', HOW[style].name), key('KeyE', 'E', 'Put down'), key('KeyV', 'V', 'View')]; }
   }
   private keys: Key[] = []; private shownStyle: Kind | null = null;
