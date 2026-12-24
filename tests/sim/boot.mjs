@@ -1,5 +1,6 @@
 // The whole game in Node, without drawing: fast enough to try hundreds of places. See any suite here for how to use it.
 import { element } from './env.mjs';
+import { headline } from '../../src/ui/hud';
 import * as THREE from 'three';
 import { SunLight } from 'three/addons/lights/SunLight.js';
 import '../../src/world/worker';
@@ -29,7 +30,7 @@ export async function boot({ radius = 200, time = '2026-06-21T15:40:00-05:00', s
   const sun = new SunLight(0xffffff, 2.7);
   scene.add(sun);
   const stage = { scene, camera, sun, zoom: 0, renderer: { domElement: canvas }, air: { sheltered: false, cover: 0 }, conditions, apply() {}, lens() { camera.fov = settings.fov + stage.zoom; camera.updateProjectionMatrix(); }, render() {} };
-  const hud = new Proxy({ root: element(), mid: element(), low: element(), right: element(), touch: false }, { get: (t, p) => (p in t ? t[p] : p === 'how' ? (a) => a : p === 'say' ? (s) => { said.push(s); } : p === 'line' ? (w, s) => { said.push(`${w}: ${s}`); } : p === 'announce' ? (a, b) => { said.push(`* ${a}${b ? `, ${b}` : ''}`); } : () => {}), set: (t, p, v) => { t[p] = v; return true; } });
+  const hud = new Proxy({ root: element(), mid: element(), low: element(), right: element(), touch: false }, { get: (t, p) => (p in t ? t[p] : p === 'how' ? (a) => a : p === 'say' ? (s) => { said.push(s); } : p === 'news' ? (kind, names, key) => { if (names.length) said.push(headline(kind, names, (a) => a, key)); } : p === 'line' ? (w, s) => { said.push(`${w}: ${s}`); } : p === 'announce' ? (a, b) => { said.push(`* ${a}${b ? `, ${b}` : ''}`); } : () => {}), set: (t, p, v) => { t[p] = v; return true; } });
   const live = { data: { at: 0, weather: null, aqi: null, waves: null, cubs: null, seen: [0, 0, 0] }, age: Infinity, tick() {} };
   const input = new Input(canvas), game = new Game(world, atlas, live, stage, input, hud, settings, store), player = game.player;
   await world.init();
