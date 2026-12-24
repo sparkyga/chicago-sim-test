@@ -231,6 +231,14 @@ const hops = (s, to, off = 0, most = 9000) => { const R = ropes.it; for (let i =
 const jumping = (s, off = 0) => () => { const R = ropes.it, K = R.skip; if (K && !K.over && R.stage === 'jump' && R.t + 1 / 60 >= SLAPS[K.i].t + off + 0.03) { R.button.fake = 0; s.input.set('Space', true); } else s.input.set('Space', false); };
 const cords = () => { const R = ropes.it; return R.cords ? [R.cords.root] : []; };
 
+/** At the line before the Cortland Street bridge: into the cab, and on, if wanted, to where `until` is true after waiting so long. */
+function driving(wait, until) {
+  return async (s) => {
+    await fresh(s, -1238, 371); s.game.gap.known(); s.run(0.4); const D = s.game.gap.drive, [x, z] = D.car.forward(0.2, -1.7); await fresh(s, x, z); s.tap('KeyE'); await pause(); s.run(wait ? 1 : 0.05); if (!D.act) throw new Error('not in the cab');
+    if (wait) { const there = until(); D.press(0); for (let i = 0; i < 4000 && !there(D); i++) { if (D.phase === 'wait' && D.T >= wait) D.press(0); s.frame(1 / 60); } }
+    return { length: 2.4 };
+  };
+}
 /** Toward something `h` metres high and `d` deep, and up onto it or across. The wall is made for the picture and stays, so film one of these at a time. */
 const over = (h, d, run = 1.1) => async (s) => {
   await fresh(s, 1185, -1290, 0.4);
@@ -354,6 +362,8 @@ export const SCENES = {
   async bottle(s) { await s.go(2146, 601); s.run(4.5); await take(s, 'Pick up the bottle', 2151, 601, { r: 2 }); return { length: 2.5 }; },
   /** The last night at the water, three times with the flashlight. Only for the suites: a strip has nothing to show here. */
   async bottleblink(s) { const c = s.conditions; Object.assign(c, { time: new Date('2026-07-10T23:10:00-05:00'), cloud: 0.1, visibility: 16000, rain: 0, wet: 0, wind: [2, 0] }); Object.assign(s.store.data.counts, { 'bottle:n': 6, 'bottle:read': 6, 'bottle:hat': 1 }); await s.go(2146, 601); s.run(4.5); await fresh(s, 2151.4, 601, -Math.PI / 2); s.run(0.4); const l = s.game.prompts.current?.label; if (l !== 'Blink three times') throw new Error(`no light at the water, only: ${l}`); s.tap('KeyE'); s.run(3.6); return { length: 2 }; },
+  /** In the cab at the Cortland Street bridge: getting in, in the air over the river, and in the river. */
+  gap: driving(), gapair: driving(12, () => (D) => D.leap?.part === 'air' && D.leap.air > 0.2), gapwet: driving(18.5, () => (D) => D.phase === 'wet'),
   async bottlethrow(s) { await s.go(2146, 601); s.run(4.5); await take(s, 'Pick up the bottle', 2151, 601, { r: 2 }); s.run(4.7); s.tap('Digit1'); await pause(5); s.run(3.4); return { length: 2.4, each(t) { s.input.set('Space', t > 0.2 && t < 1.05); } }; },
 // `skip`: the throw and what follows; `skippick`: down for a stone; `skipaway`: over the shoulder with it; `skipglad`: a good one, from the last hop on; `skipturn`: aiming to the left and to the right
   skip: skipping('lagoon'), skippick: skipping('lagoon', 'pick'), skipaway: skipping('lagoon', 'away'), skipglad: skipping('lagoon', 'glad'), skipturn: skipping('lagoon', 'turn'),
