@@ -8,6 +8,7 @@ import { geometry } from '../../render/models';
 import { Shape } from '../../world/build/shape';
 import type { Solids } from '../../world/collision';
 import { Floors } from '../../world/walk';
+import { SEAT, seat } from '../benches/seats';
 
 export type Draw = (c: CanvasRenderingContext2D, w: number, h: number) => void;
 type V = [number, number, number];
@@ -102,6 +103,12 @@ export class Place extends Builder {
   bump(x0: number, x1: number, z0: number, z1: number, y0: number, y1: number) {
     const [x, y, z, a] = this.turned, c = Math.cos(a), s = Math.sin(a), q = (u: number, v: number): [number, number] => [x + c * u + s * v, z - s * u + c * v];
     return this.block([q(x0, z0), q(x1, z0), q(x1, z1), q(x0, z1)], y + y0, y + y1);
+  }
+  /** What is drawn in the drawing frame is a bench `w` metres long with its seat `h` over the ground: people can sit down there and look along +x. `places`:
+   *  metres along z from its middle, the best first, where arms divide it or it is short. */
+  seat(w: number, h = SEAT, places?: number[]) {
+    const [x, y, z, a] = this.turned, [X, Y, Z] = this.world(x, y, z);
+    this.kit.ends.push(seat({ x: X, y: Y + h - SEAT, z: Z, yaw: this.a + a - Math.PI / 2, half: w / 2, places })); return this;
   }
   /** Something to land on: the volume under a pitched roof with its ridge from a to b, `half` metres from ridge to eaves. `hip`
    *  is the length of the slope at the ends, 0 for gables. */

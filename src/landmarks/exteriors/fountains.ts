@@ -37,7 +37,7 @@ function slats(p: Place, x: number, z: number, a: number, w = 2) {
   p.frame(x, p.under(x, z), z, a); const D = p.draw, wood = 0xa39e92;
   for (const s of [w / 2 - 0.12, 0, 0.12 - w / 2]) { D.beam([0.22, 0, s], [0.18, 0.42, s], 0.045, IRON, 0); D.beam([-0.26, 0, s], [-0.2, 0.42, s], 0.045, IRON, 0); D.beam([-0.2, 0.4, s], [-0.36, 0.88, s], 0.045, IRON, 0); D.beam([-0.22, 0.42, s], [0.22, 0.42, s], 0.045, IRON, 0); D.tube([[-0.24, 0.62, s], [0.06, 0.66, s], [0.24, 0.6, s], [0.22, 0.44, s]], [0.02, 0.022, 0.022, 0.02], 5, IRON, 0); }
   for (let i = 0; i < 4; i++) D.box(-0.15 + i * 0.12, 0.455, 0, 0.095, 0.035, w, wood, M.BOARDS); for (let i = 0; i < 4; i++) D.box(-0.225 - i * 0.034, 0.54 + i * 0.105, 0, 0.03, 0.085, w, wood, M.BOARDS);
-  p.bump(-0.34, 0.24, -w / 2, w / 2, 0, 0.48); p.frame();
+  p.bump(-0.34, 0.24, -w / 2, w / 2, 0, 0.47).seat(w, 0.47, [w / 4 - 0.03, 0.03 - w / 4]); p.frame();
 }
 /** Urn on a foot, `h` high, planted. */
 function urn(p: Place, x: number, y: number, z: number, h: number, color: number, on: boolean, seed: number) {
