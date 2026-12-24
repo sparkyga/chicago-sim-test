@@ -51,7 +51,11 @@ Before above, now below: `landmarks-park-sheet-1.jpg`, `landmarks-park-sheet-2.j
 - `g.world.lamps([[x, z], …], k)`: lamps that a module puts up light the ground at night, like the mapped ones.
 - `Kit.cast`: how near one has to be for a group to throw shadows. Each caster is drawn twice more, so small things should set it.
 - `Shape.tri(a, b, c, color, code)`: a triangle that costs one, not two.
-- `Meadow`, `Orchard` (small trees with leaves that come and go), `bronze(p, breed, x, y, z, {…})`.
+- `g.world.plant(x, z, height, radius)`: a tree where the map has none. Its species follows from place and measures, so try the measures first (`speciesAt`).
+- `thaw(g, ring)`: water that is drawn without ice in winter, as in the seal pool.
+- `fence(…, shut)` in `Builder` and `Place`: nobody climbs over it. For barriers that reach higher than what is drawn.
+- `scenery(group(…))` marks a group that is only to look at. `sites.ready(x, z, near)` leaves such groups out; the animals wait only for solid things within 200 m now. Before that they came late or not at all around the South Pond.
+- `Meadow`, `bronze(p, kind, breed, x, y, z, {…})`.
 
 ## Decisions
 
@@ -60,15 +64,22 @@ Before above, now below: `landmarks-park-sheet-1.jpg`, `landmarks-park-sheet-2.j
 - The arch of the Lion House is 6.3 m wide instead of 9 m, as in the photos. The hall inside is 2 m shorter for that.
 - The west gate is a little wider than on the photo, so that nobody runs into its pier.
 - Neighbours: the board of the air race "Gold Coast slalom" moved 4.5 m onto the promenade (it stood in the lake), the piles of stones on the pier and at the South Pond know the new heights, and the patch from the volleyball report is applied.
-- Not built: a wall along the median of the drive (it would block crossing).
+- Mini golf on the beach house: the lower deck is open to guests on the park side. Steps lead down to it through the parapet beside the first tee, another way goes along from the outer stairs, a railing runs along the edge. The sign and one lantern post moved a little, two steamer chairs went elsewhere.
+- Benches that these places draw are seats (43). A bench of the map that stood in the South Pond is gone. `benches.ts` accepts decks over water.
+- Railings of the Passerelle and the glass walls of the conservatory cannot be climbed. Its roof can.
 
 ## Tests
 
-- Changed on purpose: `tests/browser/beachhouse.cjs` now takes the outer stairs down to the walk and back instead of steps to an outer deck, and has one more check (the walk around the house is open). No other existing check was touched, no limit was raised.
-- New headless suites: `parks` 29, `zoogrounds` 15, `memorials` 21, `glassgarden` 22.
-RESULTS
+- Changed on purpose: `tests/browser/beachhouse.cjs` now takes the outer stairs down to the walk and back instead of steps to an outer deck, and has one more check (the walk around the house is open). Apart from one number in `benches` (below) no other existing check was touched, no limit was raised.
+- New headless suites: `parks` 30, `zoogrounds` 15, `memorials` 21, `glassgarden` 22.
+- Before the last two merges, on c29bae4: data 7 of 7, 50 headless suites with 865 of 866 checks (`animals`, repaired since; `kit` measures time and passes alone, 65 of 65), browser suites beachhouse 18, zoo 14, zoo-budget 5, glasshouse 19, exteriors 18, zoo-rides 18, zoo-phone 4, neighbors 37, places 5, terrain 7, walk 7, phone 47, fishing 32 of 33 (the head stays visible in the first person while fishing; I touched none of that code and did not look for the cause, so please check it on the common branch).
+- On the merged state: types clean, data 15 of 15, `deck` 10, `parks` 30, `memorials` 21, `glassgarden` 22, `zoogrounds` 15, `animals` 28; `benches` 14 one merge earlier. After the first merge 12 views in winter, 12 in snow, 8 in autumn and 4 in spring, after the second one 24 in summer and 2 at night, all without an error in the console. **The full headless set and the browser suites did not run on it**; the tester does that on the common branch.
+- Two failures are the same on the common branch without this work: `fronts` ("undefined is not iterable" in `Finder.tail`) and `visit` ("nobody walks through a local: Maxine").
+- Changed in suites of others: `benches` expects nine benches that are left out instead of six (eight before the one in the pond).
 
 ## What it costs
+
+Measured before the merge with the new trees; not measured again.
 
 Draw calls and triangles of a whole frame, first version → now, 1280 × 720:
 
