@@ -4,7 +4,7 @@ import { boot, pause, suite } from './boot.mjs';
 import { inPrism } from '../../src/world/collision';
 
 const t = suite('city'), s = await boot({ radius: 200, settings: { life: 0 } }), { world: W, player: P } = s;
-const AT = [[-566, -3230], [1424, 850], [-725, 1015], [202, 1870], [-2449, -650], [950, 1100], [-2300, 1500], [500, -2400], [-350, -2156]];
+const AT = [[-566, -3230], [1424, 850], [-725, 1015], [202, 1870], [-2449, -650], [950, 1100], [-2300, 1500], [500, -2400], [-350, -2156], [-2770, -800]];
 const bare = [], lone = [], low = [], full = [], twice = [];
 let roofs = 0, spots = 0, stoops = 0, climbed = 0, walls = 0;
 
