@@ -37,7 +37,14 @@ One sits down on one of the two benches after dark, or stands within 100 m at mi
 
 ## Tested
 
-RESULTS
+- `tests/sim/thirteen.sim.mjs`, 52 checks: the strokes counted and timed, getting up in the middle and just before the last one, the whole way from the bench to the last word, off every one of the 18 backs, 200 random walks begun up there (nobody stuck), teleport, menu, another season and walking away at every stage, the key from the air, midnight, the gesture in a game, on a train and in a show, twenty holds in a row. `THIRTEEN=play,minute` runs parts of it.
+- `tests/browser/thirteen.cjs`, 11 checks, with every shader of what hangs in the air. It takes about two minutes here, longer than a suite should.
+- `thirteen` and `thirteenstill` are in `scenes.mjs` and `meet-shows` (5 of 5).
+- Two pictures five seconds apart during a hold (`.v2/tools/still.cjs`, before the new sky was merged): on the beach 18 of 518,400 pixels differ, by Belmont station 7, at the tower 469, which is the far skyline still loading. On the merged state the browser suite compares the tower again.
+- Cost: 4 draw calls and 9,100 triangles; 0.28 ms a frame for the standing geese close by, 0.02 ms while they hang, 0.37 ms for looking through 5,000 flakes, every tenth of a metre.
+- All headless suites, in parts, because the first run was cut off after 30 minutes: 53 on the state before the last two merges, the rest after the first of them. Eight failed at some point (`animals`, `benches`, `city`, `free`, `hawk`, `lakeview`, `net`, `visit`), and all eight passed when repeated on a merged state; for the last four the common branch was run beside it and passes too. They were time limits and chance under load, or older data. Suites that came with the very last merge have not been run here.
+- `tsc` clean, data tests 15 of 15.
+- Browser: BROWSER
 
 ## Wrong or approximate (for `LOG.md`)
 
