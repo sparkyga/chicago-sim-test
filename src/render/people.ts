@@ -176,7 +176,7 @@ class Actor {
       }
       this.does = does; this.time = 0;
       // The engine takes them over in whatever pose they are; whoever comes near walking goes on at the same part of the stride.
-      if (roams) { const M = (this.mover ??= new Mover(Math.floor(p.phase * 1e6) + 1)); if (first) { M.reset(); M.phase = (p.phase + p.stride) % 1; } else M.adopt(this.was); this.acts = '';
+      if (roams) { const M = (this.mover ??= new Mover(Math.floor(p.phase * 1e6) + 1)); if (first) { M.reset(); M.phase = (p.phase + p.stride) % 1; } else M.adopt(this.was); this.acts = ''; this.way = styleOf(p); // chosen once, or it would change with every change of speed
         if (!first && Math.max(this.was.p[B.footR * 3 + 1], this.was.p[B.footL * 3 + 1]) > 0.13) { this.fade = 0; this.over = 0.32; } // legs that were crossed come down before they walk
       }
     }
@@ -198,7 +198,7 @@ class Actor {
   /** On their feet. What the hands do at the same time lies on top. */
   private walk(p: Person, dt: number, t: number, close: boolean, dx: number, dz: number, x: number, y: number, z: number, yaw: number) {
     const M = this.mover!, g = M.go, k = 1 / p.scale, b = this.body, v = dt > 0 ? k / dt : 0;
-    g.x = x * k; g.y = y * k; g.z = z * k; g.yaw = yaw; g.vx = dx * v; g.vz = dz * v; g.vy = 0; g.ground = true; g.floor = close && !p.on && People.ground ? this.floor : null; g.style = styleOf(p);
+    g.x = x * k; g.y = y * k; g.z = z * k; g.yaw = yaw; g.vx = dx * v; g.vz = dz * v; g.vy = 0; g.ground = true; g.floor = close && !p.on && People.ground ? this.floor : null; g.style = p.style ?? this.way;
     g.hands[1] = p.folk.wear & WEAR.bag || p.holds?.[1] ? 0.6 : 0; g.hands[0] = p.holds?.[0] ? 0.6 : 0;
     if (p.look) { this.aim(p); g.look = this.sight; this.sight.yaw = this.toL; this.sight.pitch = -this.toD; } else g.look = null;
     if (p.mode !== this.acts) { const was = this.acts; this.acts = p.mode; if (p.mode !== 'walk' && p.mode !== 'stand') { this.last = p.mode; M.play(this.gesture, { upper: true, fade: 0.25, out: 0.3 }); } else if (was) M.stop(0.3); }
@@ -208,7 +208,7 @@ class Actor {
     p.stride = (M.phase - p.phase + 2) % 1;
     for (const i of [0, 1] as const) this.grasp(i, i && p.folk.wear & WEAR.bag ? 0.9 : M.running ? 0.5 : 0.27, 0, dt);
   }
-  private now = 0; private sight = { yaw: 0, pitch: 0 };
+  private now = 0; private way = 'plain'; private sight = { yaw: 0, pitch: 0 };
   private floor = (x: number, z: number) => { const p = this.who!, s = p.scale; return Math.abs(x * s - p.x) + Math.abs(z * s - p.z) < 5 ? People.ground!(x * s, z * s, p.y + 0.6, p) / s : null; };
   /** The mode as a movement for the upper body. It goes on while it fades, when they do something else already. */
   private last: Mode = 'wave';
