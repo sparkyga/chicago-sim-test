@@ -88,7 +88,7 @@ export class WindowSeat {
   /** Before the ride looks at the keys. True while the hands are busy here: then nobody stands up. */
   input(dt: number, t: Trip): boolean {
     const { g } = this, I = g.input, P = g.player;
-    if (!this.seated(t) || t.outside) { this.stop(); return false; }
+    if (!this.seated(t) || t.outside) { this.stop(); this.stepped = false; return false; }
     if (this.moves) for (let i = 0; i < 9; i++) if (I.hit(`Digit${i + 1}`)) { I.eat(`Digit${i + 1}`); this.start(t); this.mark(i % 3 + this.rules.left, floor(i / 3) + this.rules.top); }
     if (I.hit('KeyF')) {
       I.eat('KeyF');
@@ -96,8 +96,10 @@ export class WindowSeat {
       if (this.rules.part === 'umbrella' && this.stick) { this.take(); return true; }
       this.start(t); this.mist?.breathe(this.fx, this.fy); audio.hiss(700, 0.5, 0.16, 0.7, 0, 0.22, 'bandpass', 420);
     }
-    if (!this.on) return false;
-    if (I.hit('KeyV') || hypot(...I.move()) > 0.5) { this.stop(); return hypot(...I.move()) > 0.5; }
+    // The step that ended the drawing does not get one up as well: that takes another one.
+    const steps = hypot(...I.move()) > 0.5; if (!steps) this.stepped = false;
+    if (!this.on) return this.stepped;
+    if (I.hit('KeyV') || steps) { this.stop(); return (this.stepped = steps); }
     // What the mouse or the stick would do to the view, it does to the finger.
     const dy = turn(P.yaw - this.yaw), dp = P.pitch - this.pitch, up = (I.held('ArrowUp') ? 1 : 0) - (I.held('ArrowDown') ? 1 : 0);
     const reach = 0.52; let x = this.fx - dy * reach, y = this.fy + dp * reach + up * dt * 0.4;
@@ -191,7 +193,7 @@ export class WindowSeat {
     if (this.ride.act) this.ride.act.halves = this.g.hud.touch ? ['PaneL', 'PaneR'] : undefined;
   }
   /** The arm is up as long as the finger has something to do, and then out of the way. */
-  private arm = 0; private busy = 0; private was = [0, 0]; private slip = new THREE.Vector3(); private want = new THREE.Vector3();
+  private stepped = false; private arm = 0; private busy = 0; private was = [0, 0]; private slip = new THREE.Vector3(); private want = new THREE.Vector3();
   /** The curve carries the view along. */
   turned(d: number) { this.yaw += d; }
   /** The eyes lean over to the window. */
