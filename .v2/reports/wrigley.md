@@ -45,7 +45,8 @@ Branch `claude/v2-wrigley`. A love story between two numbers, told after dark by
 - A helper who saw only pictures, one every two seconds, retold all of it from the lonely zero to the ten. What they did not get was corrected: sleeves under the board, the goat, the pole of the umbrella, the out lamps. The one at the end needs no baseball; the seventh-inning stretch and the W do.
 - Browser suites near it: `wrigley` 23 of 23, `batting-phone` 19 of 19, `exteriors` 23 of 23, `shows` 12 of 12, `sound` 8 of 8, `shaders` 3 of 3. `batting` 12 of 15: three triangle counts are over their limit, and they are on the common branch without my work too (225,516 of 220,000 at bat there, 225,964 with it, before I took shadows off my small things).
 - `sound` and `murmur` broke off on the common branch, because the hold switch gave `audio` a node (`stood`) that they did not put aside. They do now; no check was changed.
-- HEADLESS
+- The full headless set once, on the common state of 11:09 UTC: 123 of 132 suites passed. The nine others (`finder`, `guests`, `lakeview`, `net`, `stations`, `street-player`, `street`, `traffic`, `visit`) were run again after the next merge, on this branch and on the common branch without it: here all pass but `traffic` (a car stops dead); there `traffic` fails as well, at another corner, and `lakeview` and `stations` too. They go by chance or by the clock of a busy machine.
+- After the last merge once more: `zero`, `siren`, `ballpark`, `meet-shows` with all its scenes, `people`, `pins`, `saves`, and `zero` in the browser.
 
 ## Limits
 
