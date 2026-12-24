@@ -436,7 +436,7 @@ export function propMaterial(double = false, bend?: Bending) {
           }
           float on = go ? 1.0 : t < g ? step(0.5, fract(t)) : 1.0, far = smoothstep(0.05, 0.4, e); // from far off only a spot of light is left of it
           o = on * mix(smoothstep(e, -e, d), 0.3, far);
-          c = go ? vec3(0.88, 0.9, 0.82) : vec3(1.0, 0.25, 0.023);
+          c = go ? vec3(0.88, 0.9, 0.82) : vec3(0.56, 0.085, 0.004); // a deep orange; brighter it burns out to yellow
           if (dark > 0.5) { o = 0.0; float q = max(abs(p.x), abs(p.y)); glow = c * (0.1 + 0.16 * step(0.5, fract(p.x * 14.0)) * step(0.5, fract(p.y * 14.0))) * smoothstep(0.5, 0.44, q) * (0.6 + 1.6 * uNight); } // lit, and nobody in it
         }
         glow += c * o * 2.2;

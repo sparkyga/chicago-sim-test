@@ -68,7 +68,7 @@ export class Tale {
   private reach(n: number) { if (n > this.stage) { this.g.store.data.counts[STAGE] = n; this.g.store.touch(); } this.g.quests.step(ID, n >= 5 ? 3 : n >= 2 ? 2 : 1); }
   get done() { return this.g.quests.has(ID); }
 
-  private reset() { this.tale = null; this.also.length = 0; this.M.show = this.H.show = this.N.show = this.ROW.show = false; this.edge = this.back = 0; this.A = 0; this.up = false; SET.bar = 0; this.count = 0; this.man.look.flower = 0; this.man.look.plain = false; this.man.look.reach = undefined; this.man.held = this.she.held = null; this.M.tint(WHITE); this.ride = { d: 0, on: false, busy: false, lean: 0, wave: 0, t: 0, S: 0 }; this.now = 'nothing'; this.g.claims.give('musicbox', ID); if (!this.done) this.rest(); }
+  reset() { this.tale = null; this.also.length = 0; this.M.show = this.H.show = this.N.show = this.ROW.show = false; this.edge = this.back = 0; this.A = 0; this.up = false; SET.bar = 0; this.count = 0; this.man.look.flower = 0; this.man.look.plain = false; this.man.look.reach = undefined; this.man.held = this.she.held = null; this.M.tint(WHITE); this.ride = { d: 0, on: false, busy: false, lean: 0, wave: 0, t: 0, S: 0 }; this.now = 'nothing'; this.g.claims.give('musicbox', ID); if (!this.done) this.rest(); }
 
   frame(dt: number) {
     const { g } = this, P = g.player;
