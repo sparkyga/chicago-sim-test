@@ -125,7 +125,7 @@ function halsted(k: Kit) {
   joists(D, w, 12, 53, 3.4, 0x47719c, 0.6); barrier(p, w, w.road[0] - 0.05, 3, 60, GALV, [[6.5, 10], [55, 58.5]]); barrier(p, w, w.road[1] + 0.05, 3, 60, GALV, [[6.5, 10], [55, 58.5]]);
   seams(k, w, [[-1.6, 1.4, [[-6.49, -6.46, 0], [-4.99, -5.04, 0], [-0.67, -0.66, 1], [-0.39, -0.39, 1], [3.92, 3.9, 0], [5.4, 5.38, 0]]], [55.6, 58, [[-5.15, -5.05, 0], [-3.65, -3.5, 0], [-0.11, -0.08, 1], [0.17, 0.2, 1], [3.72, 3.67, 0], [5.23, 5.15, 0]]]]);
   // North of the bridge the walk runs along the water, south of it the bank is steep.
-  guard(k, w, 1, [[-24, 11.2], [-7, 11.15], [0.4, 11.45]]); guard(k, w, -1, [[62.4, -11.25], [70, -11.2], [76.5, -10.7]], -8.2);
+  guard(k, w, 1, [[-28, 11.2], [-7, 11.15], [0.4, 11.45]]); guard(k, w, -1, [[62.4, -11.25], [70, -11.2], [76.5, -10.7]], -8.2);
   D.box(20, y(20) - 0.55, w.edge[0] - 0.22, 1.1, 1.1, 0.06, 0xd22f35, 0); D.box(20, y(20) - 0.55, w.edge[1] + 0.22, 1.1, 1.1, 0.06, 0xd22f35, 0); // red boards that mark the channel
 }
 
@@ -373,6 +373,6 @@ export function crossings(g: Game) {
   group(g, 'ashlandbridge', -1534, -245, 'chunk', ashland); group(g, 'websterbridge', -1482, -175, 'chunk', webster);
   group(g, 'divisionwest', -615, 1832, 'chunk', divisionWest); group(g, 'divisioneast', 44, 1820, 'chunk', divisionEast);
   group(g, 'fullertonbridge', -2024, -563, 'chunk', (k) => { plain(k, WAY.fullerton, [36.6, 67.5], 0x6f7a74, [16, 38, 60, 82], [[-2005.6, -547.6, 2.7], [-2040.2, -580.7, 2.2], [-2038.7, -545.2, 1.3]]); seams(k, WAY.fullerton, [[6.4, 8.6, [[-1.51, -1.51, 0], [1.4, 1.4, 1], [1.68, 1.68, 1]]], [90.6, 93.8, [[-0.15, -0.14, 1], [0.13, 0.14, 1]]]]); });
-  group(g, 'diverseybridge', -2712, -1359, 'chunk', (k) => { plain(k, WAY.diversey, [32.7, 67.2], MAROON, [14, 34, 54, 72], [[-2687.2, -1345, 1.7], [-2723.1, -1345.4, 1.75], [-2735.5, -1374.7, 1.7], [-2699.9, -1373.9, 1.7]], 0.35); seams(k, WAY.diversey, [[92.8, 96.2, [[-0.16, -0.13, 1], [0.12, 0.15, 1]]]]); });
+  group(g, 'diverseybridge', -2712, -1359, 'chunk', (k) => { plain(k, WAY.diversey, [32.7, 67.2], MAROON, [14, 34, 54, 72], [[-2687.2, -1345, 1.7], [-2723.1, -1345.4, 1.75], [-2735.5, -1374.7, 1.7], [-2699.9, -1373.9, 1.7]], 0.35); guard(k, WAY.diversey, -1, [[0.5, -10.35], [5.2, -10.3]]); seams(k, WAY.diversey, [[92.8, 96.2, [[-0.16, -0.13, 1], [0.12, 0.15, 1]]]]); });
   group(g, 'swingbridge', -458, 1077, 'chunk', swing); group(g, 'bloomingdalebridge', -1108, 476, 'chunk', bloomingdale); group(g, 'cortland', -1185, 337, 'chunk', cortland);
 }
