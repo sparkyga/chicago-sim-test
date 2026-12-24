@@ -31,11 +31,11 @@ await pause();
 }
 
 // Somebody who does exactly what the tutorial says, and presses something else once along the way. The bike or the jetpack was gone then, while the line
-// went on asking to ride or to rise, and who had found the bike early got nowhere with "Walk down the path".
+// went on asking to ride or to rise, and who had found the bike early got nowhere with the step about walking.
 {
   const T = game.tutorial, hud = game.hud, keep = { ...store.data }, was = game.menu; let task = null; const stuck = [];
   hud.setTask = (q) => { task = q; }; game.menu = () => { game.mapOpened = true; };
-  const DO = [[/Look around/, () => s.run(1, () => { I.dx = 60; }, 1 / 30)], [/Walk down/, () => s.hold('KeyW', 5)], [/Get your bike/, () => s.tap('Digit1')], [/Ride it/, () => s.hold('KeyW', 8)], [/jetpack/, () => s.tap('Digit2')], [/rise/, () => s.hold('Space', 5)], [/map/, () => game.menu('map')]];
+  const DO = [[/Look around/, () => s.run(1, () => { I.dx = 60; }, 1 / 30)], [/^Walk a little/, () => s.hold('KeyW', 5)], [/Get your bike/, () => s.tap('Digit1')], [/Ride it/, () => s.hold('KeyW', 8)], [/jetpack/, () => s.tap('Digit2')], [/rise/, () => s.hold('Space', 5)], [/map/, () => game.menu('map')]];
   const next = () => { DO.find(([q]) => q.test(task.text))[1](); s.run(0.7); };
   for (const [at, what, oops] of [[0, 'the bike first', () => s.tap('Digit1')], [3, 'off the bike', () => s.tap('KeyE')], [3, 'the bike key twice', () => { s.tap('Digit1'); s.run(0.2); s.tap('Digit1'); }], [5, 'the jetpack key again', () => s.tap('Digit2')], [5, 'a jump to Wrigley Field', () => s.go(-459, -3018)]]) {
     G.forget(); I.clear(); await s.put(2067, 655, -2.95); T.begin(); s.run(0.1);
