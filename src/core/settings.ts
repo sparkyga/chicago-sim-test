@@ -2,6 +2,8 @@
 export interface Settings {
   sensitivity: number;
   invertY: boolean;
+  /** The seaplane flies where the mouse looks. Off: the mouse only looks around. */
+  flyByMouse: boolean;
   fov: number;
   /** Radius of full-detail chunks in metres. */
   viewRadius: number;
@@ -22,6 +24,8 @@ export interface Settings {
   auto: boolean;
   /** Draw at most 30 frames a second, which keeps phones and laptops cool. */
   calm: boolean;
+  /** The ghost in races: one's own best run, a run at gold pace, or none. */
+  raceAgainst: 'best' | 'gold' | 'off';
   /** How much the view goes with the steps, through one's own eyes. */
   sway: 'off' | 'gentle' | 'full';
 }
@@ -29,6 +33,7 @@ export interface Settings {
 export const DEFAULTS: Settings = {
   sensitivity: 1,
   invertY: false,
+  flyByMouse: true,
   fov: 72,
   viewRadius: 560,
   shadows: true,
@@ -43,6 +48,7 @@ export const DEFAULTS: Settings = {
   hints: true,
   auto: true,
   calm: false,
+  raceAgainst: 'best',
   sway: 'gentle',
 };
 

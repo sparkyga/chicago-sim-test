@@ -1,6 +1,6 @@
 // Moments from the game with the player's figure in them, for film strips: strip.mjs scene:name.
 // Each gets s from boot.mjs, brings the player into the moment, and may return { length: seconds, each(t, dt): runs before every frame, with(): more objects to draw }.
-import { LANES } from '../../src/landmarks/lawn/bags';
+import { at as onLane, LANES } from '../../src/landmarks/lawn/lanes';
 import { HOLES, toWorld } from '../../src/landmarks/lawn/course';
 import { RANGE } from '../../src/landmarks/lawn/range';
 import { PILES } from '../../src/landmarks/lawn/stones';
@@ -12,11 +12,13 @@ import { SHIP } from '../../src/landmarks/beachhouse/plan';
 import { at, DECK_Y, fromHome, TIERS } from '../../src/landmarks/wrigley/plan';
 import { boardAt } from '../../src/landmarks/wrigley/outfield';
 import { rowS, rowY } from '../../src/landmarks/wrigley/seats';
+import { PLACES as NETS } from '../../src/landmarks/volley/court';
 import { pause, THREE } from './boot.mjs';
+import { Hand, PLAYERS, random } from './volleybot.mjs';
 
 const OPEN = [1246, -1500, 3.2], keys = (s, list, on = true) => { for (const k of list) s.input.set(k, on); };
 /** Third person, everything let go, nothing going on. */
-async function fresh(s, x, z, yaw = 0, y) {
+export async function fresh(s, x, z, yaw = 0, y) {
   s.input.clear?.();
   if (s.game.act) s.tap('KeyE');
   s.game.act?.cancel?.(); s.game.act = null; s.game.emote = null; s.garage.forget(); s.player.autoRun = false;
@@ -24,7 +26,7 @@ async function fresh(s, x, z, yaw = 0, y) {
   await s.put(x, z, yaw, y); s.run(0.4);
 }
 /** Look around x, z for the place where something is on offer, and take it. */
-async function take(s, label, x, z, { r = 3, y, answer } = {}) {
+export async function take(s, label, x, z, { r = 3, y, answer } = {}) {
   await fresh(s, x, z, 0, y);
   const P = s.player, offered = () => s.game.prompts.current?.label ?? '', seen = new Set();
   for (let q = 0; q <= r; q += 0.4) for (let i = 0; i < (q ? 12 : 1); i++) {
@@ -45,6 +47,29 @@ const ride = (id, press, secs = 1.5, x, z) => async (s) => {
 };
 const LAKE = [2300, 300];
 const seat = (row = 6) => { const T = TIERS[0]; return [...at(27.3, rowS(T, row) + 0.25), rowY(T, row, 27.3)]; };
+
+/** Skipping stones at a pile. */
+const skipping = (id, how) => async (s) => {
+  const p = PILES.find((q) => q.id === id), peek = () => s.game.act.peek(), toss = (t) => s.input.set('Space', (t > 0.1 && t < 0.92) || (t > 1.11 && t < 1.15)), stones = { with: () => { const m = s.stage.scene.children.find((o) => o.name === 'lawn-stones'); if (!m) return []; m.userData.tints = Array(m.count).fill([176, 184, 192]); return [m]; } };
+  await take(s, 'Skip a stone', p.x, p.z, { r: 3 });
+  if (how === 'pick') return { ...stones, length: 1.8 };
+  s.run(6, () => peek().phase === 'aim'); s.hold('KeyS', 0.28); s.run(0.3);
+  if (how === 'turn') return { ...stones, length: 2.4, each(t) { s.input.set('KeyA', t < 1.1); s.input.set('KeyD', t > 1.3); } };
+  if (how === 'away') { s.tap('KeyC'); return { ...stones, length: 1.4 }; }
+  if (how === 'glad') { for (let t = 0; t < 1.3; t += 1 / 60) { toss(t); s.frame(); } s.run(9, () => peek().phase === 'end'); return { ...stones, length: 3.4 }; }
+  return { ...stones, length: 3, each: toss };
+};
+/** A throw at the boards of a lane, by the player or by the regular, with all the bags. */
+const tossing = (id, { air = false, them = false, answer = 1, more = 1.7 } = {}) => async (s) => {
+  const l = LANES.find((q) => q.id === id), peek = () => s.game.act?.peek?.(), all = () => { const o = []; s.stage.scene.traverse((m) => { if (m.isInstancedMesh && m.geometry.attributes.tile) { m.userData.tints = Array.from({ length: 8 }, (_, i) => (i < 4 ? [207, 34, 57] : [63, 147, 198])); o.push(m); } }); return o; };
+  for (const q of LANES) if (l.last && !q.last) s.store.data.counts[`bags:won:${q.id}`] = 1;
+  await take(s, l.who ? 'Play bags' : 'Throw', ...onLane(l, -5.2, 0.8), { r: 2, answer }); s.run(0.5);
+  if (air) { s.tap('KeyW'); s.run(0.1); }
+  let folk = null; s.stage.scene.traverse((o) => { if (o.userData.people) folk = o; });
+  const person = () => folk.userData.people.all.find((p) => Math.hypot(p.x - l.x, p.z - l.z) < 9);
+  if (them) { s.hold(['Space'], 0.9); s.run(20, () => peek().phase === 'them' && !peek().thrown.some((b) => b.at === 'air' || b.at === 'board' || b.at === 'grass')); s.run(0.25); return { length: 2.6, at: person, with: () => [folk, ...all()] }; }
+  return { length: 1.2 + more, each(t) { s.input.set('Space', t > 0.15 && t < 1.1); }, with: all };
+};
 
 /** Somebody who can be talked to, with what they hold: seen from their own place, a few steps away. */
 const local = (id, seconds = 3) => async (s) => {
@@ -79,6 +104,14 @@ const regular = (id, get, length = 2.4, then) => async (s) => {
 };
 /** Press Space at `from` and let go at the best moment of that kind of shot. */
 const shot = (id, d, deg, rise, o, length = 2.2, keep = []) => async (s) => { const c = await court(s, id, d, deg, o); keys(s, keep); if (keep.length) s.run(o.run ?? 0.35); return { length, with: c.with, each(t) { s.input.set('Space', t > 0.1 && t < 0.1 + rise); if (t > 0.3) keys(s, keep, false); } }; };
+/** Beach volleyball with somebody good at the keys, from shortly before the player's next touch of a kind. */
+const volley = (kind, before = 0.9, length = 1.6) => async (s) => {
+  const p = NETS[0], c = Math.cos(p.a), n = Math.sin(p.a); s.store.data.counts['volley:taught'] = 1;
+  await take(s, 'Join in', p.x - 3.2 * c + 5.2 * n, p.z + 3.2 * n + 5.2 * c);
+  const V = s.game.sites.live.get('volley:north').root.userData.volley, hand = new Hand(V, s.input, PLAYERS.good, random(6)), each = () => hand.step();
+  s.run(120, () => { each(); const m = V.match, q = m.plan; return kind === 'serve' ? m.phase === 'toss' && m.serving.human : m.phase === 'rally' && q?.man.human && (q.kind === kind || q.move === kind) && q.at - m.t < before; });
+  return { length, each };
+};
 /** Through the player's own eyes, looking down by `pitch`: use it with --sides camera. */
 const eyes = (press, pitch, before) => async (s) => {
   await fresh(s, ...OPEN); s.store.data.camera.foot = s.store.data.camera.ride = 'first'; s.player.pitch = pitch;
@@ -120,12 +153,17 @@ export const SCENES = {
   async swim(s) { await fresh(s, ...LAKE, 0.4); keys(s, ['KeyW']); s.run(1); return { length: 1.6 }; },
   async tread(s) { await fresh(s, ...LAKE, 0.4); s.run(1); return { length: 2 }; },
   async carry(s) { await take(s, 'Pick up the lawn chair', BLOWN.x, BLOWN.z); keys(s, ['KeyW']); s.run(0.5); return { length: 1 }; },
+  // at the net
+  volleyserve: volley('serve'), volleypass: volley('bump'), volleyset: volley('set'), volleyhit: volley('hit', 1.1, 1.8), volleydig: volley('dig'),
   // riding
   bike: ride('bike', ['KeyW']), scooter: ride('scooter', ['KeyW']), moped: ride('moped', ['KeyW']), goat: ride('goat', ['KeyW']), hotdog: ride('hotdog', ['KeyW']), hover: ride('hover', ['KeyW']),
   boat: ride('boat', ['KeyW'], 1.5, ...LAKE), swan: ride('swan', ['KeyW'], 1.5, ...LAKE), jetski: ride('jetski', ['KeyW'], 1.5, ...LAKE),
   jetpack: ride('jetpack', ['Space', 'KeyW'], 1.6), async hang(s) { await ride('jetpack', ['Space'], 1.2)(s); keys(s, ['Space'], false); s.run(0.8); return { length: 2 }; },
   // games
   async bat(s) { await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2 }); const G = s.stage.scene.children.find((o) => o.name === 'ballgame').userData.batting; s.run(20, () => G.phase === 'pitch' && G.t > 0.12); return { length: 0.9, each(t) { s.input.set('Space', t > 0.18 && t < 0.3); } }; },
+  /** The two longer games at the plate. They are only on offer after a first round of practice. */
+  async derby(s) { s.store.data.counts['rounds:homer'] ??= 1; await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2, answer: 2 }); s.run(6); return { length: 2.4 }; },
+  async nine(s) { s.store.data.counts['rounds:homer'] ??= 1; await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2, answer: 3 }); s.run(6); return { length: 2.4 }; },
   async batwait(s) { await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2 }); s.run(1); return { length: 2.4 }; },
   hoops: shot(21, 4.2, 0, 0.7, {}), layup: shot(21, 5.4, 25, 0.82, { run: 0.75 }, 1.9, ['KeyW']), dunk: shot(7, 5.6, 0, 0.82, { run: 0.5 }, 2.1, ['KeyW', 'ShiftLeft']), under: shot(21, 4.2, 0, 0.97, { style: 'under' }, 2.4), hook: shot(21, 3, 30, 0.52, { style: 'hook' }, 1.9), backwards: shot(21, 3.5, 0, 0.82, { style: 'back' }, 3.4), short: shot(21, 5, 0, 0.6, {}, 2.6),
   async catch(s) { const c = await court(s, 21, 4.6, 0), { H } = c, b = H.ball; b.place(b.x + 3, b.y + 1.5, b.z + 2); H.back(0.9); return { length: 2.4, with: c.with, each(t) { s.input.set('Space', t > 0.6 && t < 0.9 + 0.54); } }; },
@@ -138,6 +176,8 @@ export const SCENES = {
   async cross(s) { const c = await court(s, 21, 11, 0); keys(s, ['KeyW']); s.run(0.9); return { length: 1.3, with: c.with, each(t, dt) { if (t > 0.1 && t < 0.6) s.player.yaw -= 3.4 * dt; } }; },
   async crates(s) { const c = await court(s, 35, 8, 0), { H } = c; s.tap('KeyE'); let K; for (const m of s.game.sites.live.get('courts:35').root.children) if (m.userData.corner) K = m.userData.corner; K.play(); s.run(4, () => K.crates.phase === 'hands'); return { length: 2.6, with: c.with, each() { s.input.set('Space', H.state === 'hands' || (H.state === 'load' && H.move.t < 0.69)); } }; },
   async cratesjog(s) { const c = await court(s, 35, 8, 0), { H } = c; s.tap('KeyE'); let K; for (const m of s.game.sites.live.get('courts:35').root.children) if (m.userData.corner) K = m.userData.corner; K.play(); const each = () => { s.input.set('Space', H.state === 'hands' || (H.state === 'load' && H.move.t < 0.69)); }; s.run(12, () => { each(); return K.crates.n === 5; }); return { length: 2.2, with: c.with, each }; },
+  /** A game of Goat, at the moment when it is the player's turn. */
+  async goat(s) { const c = await court(s, 21, 6, 0); let K; for (const m of s.game.sites.live.get('courts:21').root.children) if (m.userData.corner) K = m.userData.corner; K.goat.begin(); s.run(40, () => K.goat.phase === 'answer'); return { length: 2, with: c.with }; },
   /** Bending down for a ball on the ground, and picking one up on the way past. */
   async scoop(s) { const c = await court(s, 21, 6, 0); s.tap('KeyE'); s.run(1.4); const b = c.Y.balls[0], P = s.player; c.stand(b.x - 0.7, b.z, -Math.PI / 2); s.run(0.6); return { length: 1.1, with: () => { orange.position.set(b.x, b.y, b.z); return [orange]; }, each(t) { s.input.set('KeyE', t > 0.05 && t < 0.1); } }; },
   async dip(s) { const c = await court(s, 21, 9, 0), { H, h } = c, P = s.player, b = H.ball; H.state = 'loose'; H.t = 1; H.move = null; b.place(P.x - h.dx * 2.3 + 0.2, P.y + 0.12, P.z - h.dz * 2.3); b.still = true; keys(s, ['KeyW']); s.run(0.25); return { length: 1.1, with: c.with }; },
@@ -150,11 +190,15 @@ export const SCENES = {
   async hip(s) { const c = await court(s, 21, 5, 0); s.run(4); return { length: 1.6, with: c.with }; },
   async stopshoot(s) { const c = await court(s, 21, 7, 0); keys(s, ['KeyW']); s.run(0.6); return { length: 2, with: c.with, each(t) { if (t > 0.1) keys(s, ['KeyW'], false); s.input.set('Space', t > 0.12 && t < 0.82); } }; },
   async tennis(s) { await take(s, 'Take the racket', 588.8, -3379, { r: 9 }); s.run(1.2); let on = 0; return { length: 1.6, each(t) { s.input.set('Space', t > 0.3 && !on++); } }; },
-  async bags(s) { const l = LANES[4], c = Math.cos(l.a), n = Math.sin(l.a); await take(s, 'Play bags', l.x - 4.6 * c, l.z + 4.6 * n, { r: 2, answer: 1 }); s.run(12, () => s.game.act?.peek?.()?.phase === 'aim'); s.run(0.4); return { length: 2.2, each(t) { s.input.set('Space', t > 0.2 && t < 0.98); } }; },
+  // `bags`, `airmail`: the player's throw and what follows; `ray` to `mavis`: a regular's, seen from their own place
+  bags: tossing('gallagher'), airmail: tossing('gallagher', { air: true }), bagsalone: tossing('beach', { answer: 2, more: 3 }), ...Object.fromEntries(LANES.map((l) => [l.who.name.toLowerCase(), tossing(l.id, { them: true })])),
   async putt(s) { await take(s, 'Take a putter', 1246.2, -1537.2, { r: 2 }); await take(s, 'Play hole 1', ...toWorld(HOLES[0], -0.75, 0), { r: 2 }); s.run(2); return { length: 2, each(t) { s.input.set('Space', t > 0.2 && t < 0.8); } }; },
   async drive(s) { { const b = RANGE.bays[4]; await take(s, 'Hit ten balls', ...RANGE.out(b, RANGE.tee - 0.4, -0.35), { r: 3 }); } s.run(2); return { length: 2.4, each(t) { s.input.set('Space', t > 0.2 && t < 1.1); } }; },
-  async skip(s) { await take(s, 'Skip a stone', PILES[2].x, PILES[2].z, { r: 3 }); s.run(1.5); return { length: 2, each(t) { s.input.set('Space', t > 0.2 && t < 1.0); } }; },
+// `skip`: the throw and what follows; `skippick`: down for a stone; `skipaway`: over the shoulder with it; `skipglad`: a good one, from the last hop on; `skipturn`: aiming to the left and to the right
+  skip: skipping('lagoon'), skippick: skipping('lagoon', 'pick'), skipaway: skipping('lagoon', 'away'), skipglad: skipping('lagoon', 'glad'), skipturn: skipping('lagoon', 'turn'),
   async fish(s) { await fresh(s, 1640, 120, -Math.PI / 2); const P = s.player; for (let i = 0; i < 60 && !s.world.surface(P.x + 1.8, P.z).water; i++) s.hold(['KeyW'], 0.1); s.run(3, () => s.game.prompts.current?.label === 'Fish here'); if (s.game.prompts.current?.label !== 'Fish here') throw new Error(`no fishing at ${P.x.toFixed(1)}, ${P.z.toFixed(1)}: ${s.game.prompts.current?.label}`); s.tap('KeyE'); s.run(1.5); return { length: 3, each(t) { s.input.set('Space', t > 0.3 && t < 1.2); } }; },
+  /** A few seconds into the first laps, in a borrowed motorboat. */
+  async race(s) { await fresh(s, 1500, 520); s.game.races.begin('oval', false); for (let i = 0; i < 4000 && s.game.races.on?.state !== 'run'; i++) { s.frame(1 / 30); if (i % 10 === 0) await pause(); } keys(s, ['KeyW']); s.run(2.5); return { length: 2 }; },
   // people one can talk to
   lorna: local('lorna', 9), bruno: local('bruno'), paula: local('paula'), walt: local('walt'), casimir: local('casimir'), marta: local('marta'), vern: local('vern'),
   // seats and the like
