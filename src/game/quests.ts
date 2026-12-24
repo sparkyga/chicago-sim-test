@@ -14,6 +14,8 @@ export interface Quest {
   look?: [number, number];
   /** Nobody is told about it: the journal shows ??? until it is done. Leave out x and z. */
   secret?: boolean;
+  /** For a secret one: a short line in the journal below the ???, from the moment the player has come close to it. See `Quests.hint`. */
+  hint?: string;
   /** What the journal says at each stage, for a quest with more than one. The first one replaces `what` as soon as it has begun. */
   steps?: string[];
   /** Progress in words, such as "3 of 8". */
@@ -54,6 +56,13 @@ export class Quests {
   step(id: string, n = this.at(id) + 1) { if (n <= this.at(id) || this.has(id)) return; this.store.data.counts[`step:${id}`] = n; this.store.touch(); }
   /** What the journal says about a quest right now. */
   text(q: Quest) { return q.secret && !this.has(q.id) ? '???' : q.steps?.[this.at(q.id) - 1] && !this.has(q.id) ? q.steps[this.at(q.id) - 1] : q.what; }
+
+  /** Somebody came close to a secret without finding it: from now on the journal shows its `hint`. */
+  hint(id: string) { const c = this.store.data.counts, k = `hint:${id}`; if (c[k] || this.has(id)) return; c[k] = 1; this.store.touch(); }
+  /** Does the journal show the hint of this one? */
+  hinted(q: Quest) { return !!q.hint && !!this.store.data.counts[`hint:${q.id}`]; }
+  /** Has the player begun with it? Either it has reached a stage, or there is something to count already. */
+  begun(q: Quest) { return !this.has(q.id) && (this.at(q.id) > 0 || /^[1-9]/.test(this.count(q.id))); }
 
   /** Progress text for the journal, if there is any. */
   count(id: string): string {

@@ -37,10 +37,12 @@ interface Walker {
 /** Passengers in the cars nearby and a few people on the platforms. Nobody is kept anywhere else. */
 export class Crowd {
   readonly people = new People(MAX, 58, 7);
-  private pool: Person[] = [];
+  /** Figures that nobody has at the moment, and who has the others: by a number that stays with them, so that nobody turns into somebody else when a train comes in. */
+  private free: Person[] = []; private cast = new Map<number, { p: Person; at: number }>(); private beat = 0;
+  /** The cars nearby that move, for the feet of those who stand in them. */
+  private floors = new Map<number, { x: number; y: number; z: number; a: number }>();
   /** Clothes: summer, winter, and both again for people who sit, without bags. */
   private looks: Folk[][] = [[], [], [], []];
-  private n = 0;
   private cold = 0; private share = 1;
   private slow = 0; private more = 0; private serial = 1;
   private st: Station | null = null;
@@ -52,7 +54,7 @@ export class Crowd {
   constructor(private g: Game, private fleet: Fleet, private stations: Station[]) {
     const r = rnd(4711), light = (f: Folk) => ({ ...f, wear: f.wear & ~(WEAR.backpack | WEAR.bag | WEAR.skirt) });
     for (let i = 0; i < 60; i++) { const a = folk(r), b = folk(r, { cold: true }); this.looks[0].push(a); this.looks[1].push(b); this.looks[2].push(light(a)); this.looks[3].push(light(b)); }
-    for (let i = 0; i < MAX; i++) this.pool.push(this.people.add({ x: 0, y: -99, z: 0, folk: this.looks[0][0], phase: r(), hidden: true }));
+    for (let i = 0; i < MAX; i++) this.free.push(this.people.add({ x: 0, y: -99, z: 0, folk: this.looks[0][0], phase: r(), hidden: true }));
     for (const m of this.people.root.children) m.castShadow = false;
     fleet.onCar.push((tr, i, q, d) => { if (d < RIDERS) this.riders(tr, i, q); });
     g.stage.scene.add(this.people.root);
@@ -61,22 +63,34 @@ export class Crowd {
   /** Is there a passenger on this seat? */
   seated(tr: Train, car: number, seat: number) { return this.g.settings.life > 0 && hash(id(tr), car + 1, seat + 1) < 0.17 * this.share; }
 
-  begin() { this.n = 0; }
+  begin() { this.beat++; }
 
-  private put(who: number, x: number, y: number, z: number, yaw: number, mode: Person['mode'], speed = 0) {
-    if (this.n >= MAX) return;
-    const p = this.pool[this.n++];
-    p.x = x; p.y = y; p.z = z; p.yaw = yaw; p.mode = mode; p.speed = speed; p.hidden = false; p.phase = (who * 0.617) % 1; p.scale = 0.94 + ((who * 7) % 11) * 0.01;
+  private put(key: number, who: number, x: number, y: number, z: number, yaw: number, mode: Person['mode'], speed = 0, on: Person['on'] = null) {
+    let c = this.cast.get(key);
+    if (!c) { const p = this.free.pop(); if (!p) return; this.cast.set(key, (c = { p, at: 0 })); }
+    const p = c.p;
+    c.at = this.beat; p.on = on; p.x = x; p.y = y; p.z = z; p.yaw = yaw; p.mode = mode; p.speed = speed; p.hidden = false; p.phase = (who * 0.617) % 1; p.scale = 0.94 + ((who * 7) % 11) * 0.01;
     p.folk = this.looks[this.cold + (mode === 'sit' ? 2 : 0)][who % 60];
   }
 
   private riders(tr: Train, i: number, q: Pose) {
     if (!this.g.settings.life) return;
     const c = Math.cos(q.a), s = Math.sin(q.a), sp = Math.sin(q.p), me = this.mine?.tr === tr && this.mine.car === i ? this.mine : null, k = id(tr);
-    const at = (x: number, z: number, turn: number, who: number, mode: Person['mode']) => this.put(who, q.x + x * c + z * s, q.y + FLOOR + sp * x, q.z - x * s + z * c, q.a + turn - Math.PI / 2, mode);
-    SEATS.forEach(([x, z, f], j) => { if (me?.seat !== j && this.seated(tr, i, j)) at(x - 0.03, z, f, Math.floor(hash(k, i, j + 50) * 997), 'sit'); });
+    const on = this.floor(tr, i, q);
+    const at = (n: number, x: number, z: number, turn: number, who: number, mode: Person['mode']) => this.put((k * 8 + i) * 100 + n, who, q.x + x * c + z * s, q.y + FLOOR + sp * x, q.z - x * s + z * c, q.a + turn - Math.PI / 2, mode, 0, on);
+    SEATS.forEach(([x, z, f], j) => { if (me?.seat !== j && this.seated(tr, i, j)) at(j, x - 0.03, z, f, Math.floor(hash(k, i, j + 50) * 997), 'sit'); });
     // One or two on their feet, but nobody where the player stands.
-    STAND.forEach(([x, z], j) => { if (hash(k, i + 1, j + 80) < 0.11 * this.share && !(me && Math.hypot(x - me.x, z - me.z) < 0.9)) at(x, z, hash(k, i, j) * 6.28, Math.floor(hash(k, i, j + 90) * 997), j % 2 ? 'phone' : 'stand'); });
+    STAND.forEach(([x, z], j) => { if (hash(k, i + 1, j + 80) < 0.11 * this.share && !(me && Math.hypot(x - me.x, z - me.z) < 0.9)) at(60 + j, x, z, hash(k, i, j) * 6.28, Math.floor(hash(k, i, j + 90) * 997), j % 2 ? 'phone' : 'stand'); });
+  }
+
+  /** The floor of a car as long as the train moves. */
+  private floor(tr: Train, i: number, q: Pose) {
+    const k = (id(tr) * 8 + i) * 100;
+    if (tr.halt >= 0) { this.floors.delete(k); return null; }
+    let f = this.floors.get(k);
+    if (!f) { if (this.floors.size > 60) this.floors.clear(); this.floors.set(k, (f = { x: 0, y: 0, z: 0, a: 0 })); }
+    f.x = q.x; f.y = q.y; f.z = q.z; f.a = q.a;
+    return f;
   }
 
   /** After all cars: people at the station nearby, then everything to the graphics card. */
@@ -93,8 +107,8 @@ export class Crowd {
       for (const w of this.walkers) if (w.state === 'wait') this.dodge(w, 0.3);
     }
     if (this.st && dt > 0) this.life(this.st, dt);
-    for (const w of this.walkers) this.put(w.who, w.x, w.y, w.z, w.yaw, w.mode, PACE);
-    for (let i = this.n; i < MAX; i++) this.pool[i].hidden = true;
+    for (const w of this.walkers) this.put(-w.who, w.who, w.x, w.y, w.z, w.yaw, w.mode, PACE, w.state === 'ride' && w.tr ? this.floors.get((id(w.tr) * 8 + w.car) * 100) ?? null : null);
+    for (const [k, c] of this.cast) if (c.at !== this.beat) { c.p.hidden = true; this.free.push(c.p); this.cast.delete(k); }
     this.people.update(cam);
   }
 
