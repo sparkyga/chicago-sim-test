@@ -27,7 +27,15 @@ Pictures: `hood-gooseisland-1.jpg` (streets), `hood-gooseisland-2.jpg` (river an
 | 909 W Bliss, 1229 N North Branch, nursery school at 2230 N Dominick | written descriptions, no photo | pages | 3 | 5 |
 | 900 W Division, 1111 W Division | no photo, only their use | pages: no flats, no shops | 2 | 4 |
 
+## Second round: pages in bulk
+
+About 50 more pages for shops, banks, stores, workshops and homes with a name. For none of them was a photo found. What they say comes from the map (storeys, year, height), city pages and sales listings: Thomas School (a listing dates a "Thomas School House" to 1889), Fullerton Court Apartments (1981), the bank house at 1640 W Fullerton (2004, two storeys), Clybourn Center and Clybourn Commons, St. Mary's Home (two storeys), the city drop-off for household chemicals (a city page calls it the blue building). **All other colours and kinds of brick are guesses in the manner of the year.** They are there so that a bank from 2004 does not look like a tavern from 1900, not because they look like their photographs. My score for them: before 3 to 4, after 4 to 5, and none can be checked against a picture. The one exception is the hall of the Wrigley laboratory at [-489, 1275], which is in a photo on Wikimedia: 7.
+
+I looked at 42 more large halls without a name on Goose Island, Mendell, Clybourn and Halsted. Most of them already look like workshops under the rules, so they got no page. Three did: 1200 N North Branch, and two workshops on Shakespeare Avenue that were drawn as homes.
+
 ## Guessed (lines for LOG.md)
+
+- Goose Island and Clybourn: about 50 shops, banks and workshops have the right number of storeys and the right age, but guessed colours.
 
 - Goose Island: the colours of 900 and 1111 W Division, 909 W Bliss and 1229 N North Branch are guesses; only use, year or number of storeys are known.
 - Saint Josaphat: heights are measured in a photo of 1913 against the mapped width of the front (towers 31 m, spires 40 m). The figure in the niche and the glass of the rose are simplified.
@@ -38,9 +46,9 @@ Pictures: `hood-gooseisland-1.jpg` (streets), `hood-gooseisland-2.jpg` (river an
 - The map had a tower at [82, 2492] and a shed at [-88, 2374] in the stone yards. The 2024 photo shows no tower, so both are taken out. If the tower is real and newer than the photo, take out the loop with `lowerFar` in `hoods/gooseisland.ts`.
 - Barges, tug and heaps lie where similar ones lie in photos of 2014 and 2024, not where they lie today.
 
-## Left to the rules, for want of a photo
+## Left to the rules
 
-St. Mary's Home, Thomas School, Fullerton Court Apartments, the shops on Clybourn between Racine and Ashland, the banks, the stores around Fullerton and Elston, the transit warehouse at 901 W Division, the delivery hall on Hooker Street, Guardian Equipment.
+The transit warehouse at 901 W Division, the city fuel station, and the large halls without a name.
 
 ## Checks
 
