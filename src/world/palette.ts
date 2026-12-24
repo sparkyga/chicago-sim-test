@@ -47,7 +47,8 @@ export function sideColor(style: number, seed: number, front: number[]): number[
 /** Tar, felt, gravel, silver paint in every stage of wear, now and then something new and light; membranes for what is new or big. From the air
  *  the mix of dark, middle and light makes the city, so no tone may win. */
 const FLAT = [0x454546, 0x565452, 0x6b655c, 0x7a7873, 0x8c8a85, 0x9c9b97, 0xadaca8, 0x64625f, 0x827b70, 0x504e4d, 0xa3a19b, 0xbdbcb8, 0x746f67].map(hex), SHEET = [0xc6c5c0, 0xb3b2ae, 0x9b9a97, 0x807f7d, 0x565657, 0xa8a7a3].map(hex);
-const PITCH = [0x5a514b, 0x665749, 0x4b4a4d, 0x6d6051, 0x5b433b, 0x474f4d, 0x55504c].map(hex);
+/** Shingles: brown and grey, new ones dark, old ones bleached. */
+const PITCH = [0x5a514b, 0x665749, 0x4b4a4d, 0x7d7a74, 0x6d6051, 0x5b433b, 0x8b877e, 0x474f4d, 0x55504c, 0x77706a, 0x62666a].map(hex);
 export function roofColor(style: number, seed: number, pitched = false): number[] {
   const p = pitched ? PITCH : style === STYLE.MODERN && seed % 3 || style === STYLE.BIGBOX || style === STYLE.TOWER_GLASS || style === STYLE.TOWER_CONCRETE ? SHEET : FLAT;
   return p[(seed * 53) % p.length];
