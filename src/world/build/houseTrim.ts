@@ -4,7 +4,7 @@ import { STYLE, buildingColor, roofColor } from '../palette';
 import { STOOP, inRing } from '../collision';
 import type { HeightGrid } from './ground';
 import { eaveOf, roofParams, roofY } from './roofs';
-import { PORCH, SHOP_H, TRIMS, dice, floors, frontOf, lookOf, type Look } from './look';
+import { PORCH, SHOP_H, TRIMS, dice, floors, frontOf, lookOf, shopDoors, type Look } from './look';
 import { PARAPET, PLAIN, goesOn } from './facades';
 import type { Posts } from './props';
 import type { Shape } from './shape';
@@ -16,7 +16,7 @@ const hex = (c: number[]) => (Math.round(c[0]) << 16) | (Math.round(c[1]) << 8) 
 
 /** What stands before, behind and on top of the ordinary houses: steps and porches, balconies, canopies, the wooden stairs of the alleys, chimneys,
  *  coolers, tanks. All placed by rule, in the measure of `floors` and `frontOf`, so that doors meet steps. */
-export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, posts: Posts, steps: number[], pads: number[]) {
+export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, posts: Posts, steps: number[], doors: number[], pads: number[]) {
   const { bp0, pr0, rv0, vxy, vf, pz1, bstyle, bseed, bflag, bfl, bgmed, proof } = a;
   const c = size / 2;
   const rings: { r: Float32Array; x0: number; x1: number; z0: number; z1: number }[] = [];
@@ -171,6 +171,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
           if (how === PORCH.POSTS) { for (const o of [1, -1]) S.box(D - 0.08, h0 + 1.36, o * (w - 0.08), 0.13, 2.72, 0.13, tc, 0, 'tb'); lean(-w, w, D, h0 + 2.72, h0 + 3.9 < b0 + fh + 0.7 ? K.row % 2 : 0, tc, ROOFS[K.row % 5], iron); }
         }
         if (!high) { S.at(X, y, Z, ang); if (far > 0.9 || !far) S.box(0.3, 0.06, 0, 0.6, 0.18, 2.1, 0xa39c8d, CONCRETE, 'kb'); }
+        doors.push(X, Z, ang, high ? end + T + 0.5 : 0.9);
         // Over the door: its top, seen from the height the rest is counted from.
         const big = st === STYLE.COURTYARD && L > 3 || st >= STYLE.CIVIC && st <= STYLE.TOWER_GLASS, yt = h0 + (big ? 3.15 : 2.86), ww = big ? 1.45 : 0.95;
         if (how === PORCH.HOOD && fh > 2.6) { S.at(X, y, Z, ang); for (const o of [1, -1]) S.quad([0.02, yt - 0.75, o * (ww - 0.08)], [0.85, yt, o * (ww - 0.08)], [0.02, yt, o * (ww - 0.08)], [0.02, yt, o * (ww - 0.08)], tc, 0, true); lean(-ww, ww, 0.95, yt, yt + 1.1 < b0 + fh + 0.7 ? K.row % 2 : 0, tc, ROOFS[K.row % 5], iron); }
@@ -197,6 +198,11 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
             S.quad(at(d, -hw), at(d, hw), at(d + step, hw), at(d + step, -hw), 0xc4bdb0, WALK);
           }
         }
+      }
+      // The doors of shops and of big buildings, for people who come out of them.
+      if (k3 === 2 && !plain) {
+        const F = shop ? null : frontOf(KF, L, lv, shop, !!(vf[i] & 4)), at = shop && L > 2.2 ? shopDoors(L, sd) : F?.bays[0]?.kind === 4 ? [F.bays[0].u] : [], o = F ? 0.5 : 0;
+        for (const u of at) { const X = c + ax + ux * u + nx * o, Z = c + az + uz * u + nz * o, k = kind(X + nx * 0.9, Z + nz * 0.9); if (k === 6 || k === 7 || k === 25 || F && k > 4) doors.push(X, Z, ang, 0.9); }
       }
       // Balconies on new fronts and on those of the sixties, one over the other beside the bays.
       if (k3 === 2 && !plain && !pitched && lv >= 3 && L > 5.4 && L < 70 && top - g < 26 && (st === STYLE.MODERN && K.row % 5 < 2 || (st === STYLE.COURTYARD || st === STYLE.BRICK) && K.era > 1945 && L > 12 && dice(K.row, 43) < 0.55)) {

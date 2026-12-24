@@ -38,8 +38,8 @@ const look = (id) => {
 for (const q of [...sites].sort((a, b) => Math.floor(a.x / 500) - Math.floor(b.x / 500) || a.z - b.z)) if (!seen.has(q.id)) { await s.put(...W.clampToPlay(q.x, q.z)); for (const id of game.sites.live.keys()) look(id); }
 /** A point well inside an outline. */
 const inside = (r) => { let best = [r[0], r[1]], far = -1; const X = [], Z = []; for (let i = 0; i < r.length; i += 2) { X.push(r[i]); Z.push(r[i + 1]); } const x0 = Math.min(...X), x1 = Math.max(...X), z0 = Math.min(...Z), z1 = Math.max(...Z); for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++) { const x = x0 + ((x1 - x0) * i) / 12, z = z0 + ((z1 - z0) * j) / 12; if (!inRing(r, x, z)) continue; let d = 1e9; for (let a = r.length - 2, c = 0; c < r.length; a = c, c += 2) { const dx = r[c] - r[a], dz = r[c + 1] - r[a + 1], u = Math.max(0, Math.min(1, ((x - r[a]) * dx + (z - r[a + 1]) * dz) / (dx * dx + dz * dz || 1))); d = Math.min(d, Math.hypot(x - r[a] - dx * u, z - r[a + 1] - dz * u)); } if (d > far) { far = d; best = [x, z]; } } return best; };
-// Beside a platform, a stair to the subway or a fence only the wall next to it has to stay flat. Everything else was made for the whole building.
-const beside = (id) => /^(station|mouth|courts|line|guard)/.test(id), round = (c) => Math.round(c * 10) / 10, list = [];
+// Beside a platform, a stair to the subway or a fence, such as those at the edge of the map, only the wall next to it has to stay flat. Everything else was made for the whole building.
+const beside = (id) => /^(station|mouth|courts|line|guard|edge)/.test(id), round = (c) => Math.round(c * 10) / 10, list = [];
 for (const [q, e] of found) {
   const ids = [...e.ids], r = q.rings[0];
   if (!ids.every(beside)) list.push({ at: inside(r).map(round), n: e.n, ids });
@@ -53,7 +53,7 @@ list.sort((a, b) => a.at[0] - b.at[0]);
   for (const [i, j] of man.chunks) {
     const p = await loadPack(`data/c/${i}_${j}.bin`), a = p.a; if (!a.bstyle) continue;
     dress(a, looks, j * man.nx + i); cutCorners(a); settle(a, S);
-    const steps = [], pads = [], x0 = man.x0 + i * S, z0 = man.z0 + j * S; buildProps(p, S, new HeightGrid(a.hgt), [], steps, pads);
+    const steps = [], pads = [], x0 = man.x0 + i * S, z0 = man.z0 + j * S; buildProps(p, S, new HeightGrid(a.hgt), [], steps, [], pads);
     const rings = Array.from(a.bstyle, (st, b) => { const r = [], n = a.pr0[a.bp0[b]]; for (let k = a.rv0[n]; k < a.rv0[n + 1]; k++) r.push(S / 2 + a.vxy[k * 2] / 100, S / 2 + a.vxy[k * 2 + 1] / 100); const X = r.filter((_, k) => k % 2 === 0), Z = r.filter((_, k) => k % 2); return { r, st, box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)] }; }).filter((q) => q.st !== 15); // canopies are open
     const at = (x, z) => { if (x < 0 || z < 0 || x >= S || z >= S) return ''; const k = a.cls[Math.floor(z * 2) * 512 + Math.floor(x * 2)]; return k >= 1 && k <= 6 ? 'pavement' : rings.some(({ r, box: b }) => x > b[0] && x < b[1] && z > b[2] && z < b[3] && inRing(r, x, z)) ? 'a house' : ''; };
     const look = (what, x, z, spots) => { for (const [X, Z] of spots) { const h = at(X, Z); if (h) { bad.push(`${what} on ${h} at ${(x0 + x).toFixed(0)},${(z0 + z).toFixed(0)}`); return; } } };

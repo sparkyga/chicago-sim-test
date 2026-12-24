@@ -270,6 +270,13 @@ export function frontOf(k: Look, L: number, lv: number, shop: boolean, door: boo
   return { bays, doors, n };
 }
 
+/** Where the doors of the shops along a front stand, in metres from its left end. The shader for walls draws them there, by the same lot (h21). */
+export function shopDoors(L: number, seed: number): number[] {
+  const fr = (v: number) => v - Math.floor(v), h21 = (x: number, y: number) => { let a = fr(x * 0.1031), b = fr(y * 0.1031), c = a; const d = a * (b + 33.33) + b * (c + 33.33) + c * (a + 33.33); a += d; b += d; c += d; return fr((a + b) * c); };
+  const m = Math.max(1, Math.floor(L / 6.5)), w = L / m;
+  return Array.from({ length: m }, (_, i) => { const r = h21(i + (seed & 255) + 6, Math.floor(L) + 6); return i * w + 0.3 + (w - 0.6) * (r < 0.5 || L < 2.8 ? 0.5 : r < 0.75 ? 0.2 : 0.8); });
+}
+
 /** Which line of the painted signs a public building, a church or a factory gets. */
 export const nameOf = (k: Look) => (k.style === STYLE.CIVIC ? 87 + (k.trade || 6) : k.style === STYLE.CHURCH ? 94 + (k.row & 1) : 80 + (k.row % 8));
 /** Which of the painted signs a shop gets: two for every trade. */

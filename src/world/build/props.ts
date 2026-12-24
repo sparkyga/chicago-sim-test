@@ -9,16 +9,16 @@ const STEEL = 0x77716a, DARK = 0x3f4645, WOOD = 0x9a7754, TIE = 0x6a5a4c, RAIL =
 /** Things near the ground that stop a walker: x, z, radius, bottom, top. */
 export type Posts = number[];
 
-/** `steps` gets x, z, angle, ground, height of the landing and number of risers of every flight up to a front door, `pads` the floors of porches as
- *  boxes: x, z, angle, how far out they start and end, how far to the left and to the right, bottom and top.
- *  The material shows both sides, so thin things need only one sheet. */
-export function buildProps(p: Pack, size: number, H: HeightGrid, posts: Posts, steps: number[], pads: number[] = []): ShapeGeo {
+/** `steps` gets x, z, angle, ground, height of the landing and number of risers of every flight up to a front door; `doors` gets x, z, angle and
+ *  the metres one walks straight out of every door, of houses and of shops; `pads` the floors of porches: x, z, angle, from and to along it, from
+ *  and to beside it, bottom and top. */
+export function buildProps(p: Pack, size: number, H: HeightGrid, posts: Posts, steps: number[], doors: number[] = [], pads: number[] = []): ShapeGeo {
   const a = p.a, S = new Shape();
   S.twoSided = true;
   if (a.px) furniture(a, size, H, S, posts);
   if (a.txy) tracks(a, size, S);
   if (a.dek) railings(a, size, S);
-  if (a.bstyle) houseTrim(a, size, S, H, posts, steps, pads);
+  if (a.bstyle) houseTrim(a, size, S, H, posts, steps, doors, pads);
   return S.done();
 }
 

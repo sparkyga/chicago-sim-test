@@ -15,7 +15,7 @@ const res = {}; let sum = { tri: 0, near: 0, ms: 0, kb: 0 };
 for (let round = 0; round < 3; round++) for (const [f, n] of all) {
   const p = read(`${dir}/c/${f}`), a = p.a, H = new M.HeightGrid(a.hgt), [i, j] = f.replace('.bin', '').split('_').map(Number);
   const t0 = performance.now(); if (looks) { M.look.dress(a, looks.a, j * man.nx + i); M.look.cutCorners?.(a); M.look.settle?.(a, 256); } // as worker.ts does it
-  const F = M.buildFacades(p), t1 = performance.now(), P = M.buildProps(p, 256, H, [], []), t2 = performance.now();
+  const F = M.buildFacades(p), t1 = performance.now(), P = M.buildProps(p, 256, H, [], [], [], []), t2 = performance.now();
   const kb = [...Object.values(F), ...Object.values(P)].reduce((s, v) => s + (v?.byteLength ?? 0), 0) / 1024;
   const r = (res[f] ??= { n, ms: 1e9 }); Object.assign(r, { facades: F.idx.length / 3, facadesFar: (F.shell ?? F.idx.length) / 3, props: P.idx.length / 3, kb: Math.round(kb), ms: Math.min(r.ms, t2 - t0) });
 }
