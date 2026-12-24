@@ -61,9 +61,9 @@ Window and snowman already leave a trip with a `deck` alone: no glass there, and
 ## Tests
 
 - `window` (new, 40 checks): 500 games against somebody who plays anyhow, half-finished ones carried over to next week, mild weather and heat, mouse, digits and stick, several rides on different lines to the goodbye, Belmont on four routes, umbrella, gale, shower.
-- `snowman` (new, 36 checks): all seven parks, the whole story, 14 vehicles, the L, jump, menu, thaw, a week later, night, and random ways with a head that keeps turning: 14 by default, 40 tried with `SPOTS=40`. The 100 ways of the brief were not run in one go. It never moved in sight and never stood in a street, a wall or water.
+- `snowman` (new, 36 checks): all seven parks, the whole story, 14 vehicles, the L, jump, menu, thaw, a week later, night, and random ways with a head that keeps turning: 14 by default, `SPOTS=100` for more. On the last code 200 ways with two seeds and 1,034 moves: never in sight, never in a street, a wall or water. A run of 100 before that had found one move in 479 that could be seen past a corner; since then the sight is checked in three sizes.
 - `meet-shows` has three new scenes. 5 of 5 for `windowseat`, `windowdraw` and `snowcard`.
-- Browser, passed: `trains-ride`, `trains-phone`, `ride`, `gestures`.
+- Browser, passed: `trains-ride`, `trains-phone` and `gestures` on the merged code (12b27542), `ride` before the merge.
 - Every headless suite ran once on the common branch as of 4b9d4ac7 merged with this work, in two parts, because the first run hit a time limit. After the later merge (12b27542) only the suites near this work were repeated.
 
 **What fails also fails on the common branch** (4b9d4ac7, run side by side): headless `green`, `benches`, `hawk`, `free` and `visit` (Maxine), with the same checks and for `free` and `visit` with the same seeds; browser `rides` (the sprint without Shift) and `trains-cost` (94k triangles at Belmont, the limit is 90k). `figure`, `net` and `street` failed once on the busy machine and passed when repeated.
