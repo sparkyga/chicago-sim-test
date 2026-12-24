@@ -414,12 +414,12 @@ export class Vehicle {
   /** The rider now: see riders.ts. A vehicle without an entry there has somebody who sits still. */
   riderPose(): Pose | null {
     if (this.flight) return pilot(this.flight, this.throttle, this.roll);
-    const p = this.def.seat, f = RIDERS[this.def.id];
-    if (!p) return null;
-    const q = f ? f({ steer: this.steer, speed: this.speed, roll: this.roll, pitch: this.pitch, grounded: this.grounded, vy: this.vy, throttle: this.throttle, crank: this.crank, legs: this.legs, t: this.t }) : p;
+    const p = this.def.seat, f = RIDERS[this.def.id], H = this.hull && this.def.id !== 'swan' ? this.hull : null;
+    if (!p || !f) return p;
+    const P = f({ steer: this.steer, speed: this.speed, roll: this.roll, pitch: this.pitch, grounded: this.grounded || !!H, vy: this.vy, throttle: this.throttle, crank: this.crank, legs: this.legs, t: this.t });
     // On the water one sits with the hull: into the turn, and off the seat where it jumps. In a boat with a wheel and chairs, less so.
-    if (this.hull && this.def.id !== 'swan') { const { shift, rise } = this.hull, k = this.def.id === 'jetski' ? 1 : 0.4; return { ...q, hip: [q.hip[0], q.hip[1] + rise * k, q.hip[2] + shift * k], lean: q.lean + rise * k * 0.7, twist: (q.twist ?? 0) - shift * k }; }
-    return q;
+    if (H) { const k = this.def.id === 'jetski' ? 1 : 0.4; P.hip = [P.hip[0], P.hip[1] + H.rise * k, P.hip[2] + H.shift * k]; P.lean += H.rise * k * 0.7; }
+    return P;
   }
 
   takeBump() { const b = this.bump; this.bump = 0; return b; }

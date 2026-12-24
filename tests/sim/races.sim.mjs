@@ -1,6 +1,6 @@
 // The race system: clock, gates, penalties, records, ghosts, ways out. The courses themselves are in the suite `courses`.
 import { boot, suite } from './boot.mjs';
-import { Replay, Shelf, Tape } from '../../src/game/race/ghost';
+import { Replay, Shade, Shelf, Tape } from '../../src/game/race/ghost';
 import { crossing, gap, layout, stamp } from '../../src/game/race';
 import { keys as press, Pilot } from './pilot.mjs';
 
@@ -104,6 +104,13 @@ R.begin('oval', false); await land(); drive(60, null, (r) => r.t > 2);
 await s.go(500, 900); s.run(0.3); t.ok(!R.on && !g.act && !document.body.classList.contains('racing'), 'a teleport ends it and leaves nothing behind');
 R.begin('oval', false); await land(); drive(60, null, (r) => r.t > 1); g.garage.retire(true); s.run(0.2); t.ok(!R.on && !g.act, 'losing the boat ends it');
 t.ok(!g.stage.scene.children.some((o) => o.name === 'race'), 'no marks stay in the world');
+
+// ---- what a ghost looks like: the figure on it sits, and is not left standing the way it was modelled, with its arms out
+{
+  const size = (id) => { const q = new Shade(id, s.store.data.look, 0xffffff), G = q.root.children[0].geometry; G.computeBoundingBox(); const B = G.boundingBox, ok = Array.from(G.attributes.position.array).every(Number.isFinite) && G.index.count > 300; q.dispose(); return ok ? [B.max.z - B.min.z, B.max.y] : [9, 9]; };
+  const [w, h] = size('jetski'), [W, H] = size('boat'), [a, b] = size(null);
+  t.ok(w < 1.35 && h < 2 && W < 2.6 && H < 2.1 && a < 1 && b > 1.6 && b < 2.1, `a ghost sits on its jet ski (${w.toFixed(2)} m wide, ${h.toFixed(2)} high), in its boat (${W.toFixed(2)}, ${H.toFixed(2)}), and stands on its feet (${a.toFixed(2)}, ${b.toFixed(2)})`);
+}
 
 // ---- the shelf of ghosts
 {

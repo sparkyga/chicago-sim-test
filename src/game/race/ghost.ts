@@ -3,6 +3,7 @@ import { U } from '../../render/materials';
 import { Avatar } from '../avatar';
 import type { Look } from '../../core/save';
 import { MID } from '../flight';
+import { RIDERS } from '../riders';
 import { byId, type Vehicle } from '../vehicles';
 
 /** Where a racer is, and how it is turned. */
@@ -114,17 +115,17 @@ export class Shelf {
   forget(id: string) { if (!this.all[id]) return; delete this.all[id]; try { localStorage.setItem(KEY, JSON.stringify(this.all)); } catch { /* private mode */ } }
 }
 
-/** One mesh from everything under `root`, in its frame. Works for figures with bones as well. */
+/** One mesh from everything under `root`, in its frame. Figures are bent by the graphics card; they can say where their skin is now. */
 function bake(root: THREE.Object3D, into: { p: number[]; i: number[] }) {
   root.updateMatrixWorld(true);
   const home = root.matrixWorld.clone().invert(), m = new THREE.Matrix4(), v = new THREE.Vector3();
   root.traverse((o) => {
     if (!(o instanceof THREE.Mesh) || !o.geometry?.attributes.position) return;
     for (let q: THREE.Object3D | null = o; q && q !== root; q = q.parent) if (!q.visible) return;
-    const n = o.geometry.attributes.position.count, I = o.geometry.index, base = into.p.length / 3;
+    const n = o.geometry.attributes.position.count, I = o.geometry.index, base = into.p.length / 3, skin = (o.userData.bent as (() => { P: Float32Array }) | undefined)?.().P, gone = (i: number) => !!skin && !(skin[i * 3] === skin[i * 3]); // parts that are hidden have no place
     m.multiplyMatrices(home, o.matrixWorld);
-    for (let i = 0; i < n; i++) { o.getVertexPosition(i, v).applyMatrix4(m); into.p.push(v.x, v.y, v.z); }
-    if (I) for (let i = 0; i < I.count; i++) into.i.push(base + I.getX(i)); else for (let i = 0; i < n; i++) into.i.push(base + i);
+    for (let i = 0; i < n; i++) { if (gone(i)) { into.p.push(0, 0, 0); continue; } (skin ? v.fromArray(skin, i * 3) : o.getVertexPosition(i, v)).applyMatrix4(m); into.p.push(v.x, v.y, v.z); }
+    for (let k = 0, at = (j: number) => (I ? I.getX(j) : j), N = I ? I.count : n; k + 2 < N; k += 3) if (!gone(at(k)) && !gone(at(k + 1)) && !gone(at(k + 2))) into.i.push(base + at(k), base + at(k + 1), base + at(k + 2));
   });
 }
 
@@ -144,7 +145,7 @@ export class Shade {
       const d = byId(ride), m = d.make();
       bake(m.root, all);
       m.root.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
-      if (d.seat || d.kind === 'pack') this.rider(look, d.seat, all);
+      if (d.seat || d.kind === 'pack') this.rider(look, d.seat && (RIDERS[ride]?.({ steer: 0, speed: d.top, roll: 0, pitch: 0, grounded: true, vy: 0, throttle: 0.7, crank: 0, legs: 0, t: 0 }) ?? d.seat), all);
     } else this.rider(look, null, all);
     const g = (this.geo = new THREE.BufferGeometry());
     g.setAttribute('position', new THREE.Float32BufferAttribute(all.p, 3)); g.setIndex(all.i); g.computeVertexNormals();
@@ -167,7 +168,7 @@ export class Shade {
     const a = new Avatar(look);
     if (seat) a.snap(seat);
     bake(a.root, all);
-    a.root.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
+    a.figure.dispose();
   }
 
   /** `away` is how far it is from the camera: right beside it there would be nothing else to see. */
