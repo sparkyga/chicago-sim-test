@@ -81,8 +81,10 @@ export function concourseRooms(): Room[] {
  *  walkways of the bleachers. The shader takes three boxes at a time, and these three stay within the walls. */
 const box = (x0: number, x1: number, z0: number, z1: number, y0: number): Room => ({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, y0, y1: 46, color: 0xfffbee, level: 0, keep: 1 });
 export const FLOOD_ROOMS: Room[] = [box(-537, -376.5, -3209, -3072, 3.5), box(-516, -424, -3072, -3046, 3.5), box(-500, -364.5, -3222.5, -3113.5, 12.6)];
+/** Somebody has turned the floodlights down: 0 as ever, 1 out. Whoever sets it sets it back. */
+export const DOWN = { value: 0 };
 /** Bring the floodlights in line with the time of day. Call every frame. */
-export function floodlights() { const n = Math.min(1, Math.max(0, (U.uNight.value - 0.12) / 0.4)); FLOOD.value = n; for (const r of FLOOD_ROOMS) r.level = 0.86 * n; }
+export function floodlights() { const n = Math.min(1, Math.max(0, (U.uNight.value - 0.12) / 0.4)) * (1 - DOWN.value); FLOOD.value = n; for (const r of FLOOD_ROOMS) r.level = 0.86 * n; }
 
 /** Behind the stands, in the gallery and on its ramps, a box of lamp light goes along with the player. It is one box that moves,
  *  so that the floodlights keep their places in the shader. */

@@ -12,6 +12,7 @@ body.rush .stick { display: none; }
 .rocalls.plain { font-size: 23px; }
 @keyframes rocalls { from { opacity: .2; transform: translateX(-50%) translateY(-7px) scale(.96); } }
 @media (max-width: 1240px) { body.rush:not(.is-touch) .br { top: 78px; } }
+@media (max-width: 900px) { .rocalls.much { font-size: 21px; } }
 .rushtip { position: absolute; left: 50%; bottom: 1.6vh; transform: translateX(-50%); scale: var(--ui, 1); transform-origin: 0 100%; background: rgb(23 37 47 / calc(0.9 * var(--back, 1))); border-radius: 6px; padding: 10px 17px 8px; font-weight: 700; font-size: 17px; text-align: center; text-wrap: balance; pointer-events: none; }
 .rushtip kbd { margin: 0 3px; }
 .rushkey { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; background: #f7f5ee; color: var(--ink); font: 800 19px/1 var(--display); border-radius: 7px; padding: 8px 12px 6px; box-shadow: 0 3px 0 #17252f80; }
@@ -22,6 +23,7 @@ body.rush .stick { display: none; }
 .is-touch .rocalls b { font-size: 15px; }
 .is-touch .rocalls.plain { font-size: 19px; }
 .is-touch .rushtip { font-size: 15px; padding: 8px 13px 7px; }
+@media (orientation: landscape) and (min-height: 481px) { .is-touch .rushtip { width: max-content; max-width: calc(100vw / var(--ui, 1) - 372px); } } /* a tablet: between the buttons */
 @media (orientation: portrait) {
   .rocalls { white-space: normal; text-wrap: balance; }
   .is-touch .rocalls { top: calc(78px + env(safe-area-inset-top)); left: 12px; right: auto; width: calc((100vw - 24px) / var(--ui, 1)); transform: none; justify-content: center; flex-wrap: wrap; text-align: center; }

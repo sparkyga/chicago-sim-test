@@ -40,6 +40,13 @@ export function sunDay(t: Date) {
   return memo;
 }
 
+/** Milliseconds the world has stood still. Its clocks go on where they stopped, and then a little faster until nobody can tell. */
+let owed = 0;
+/** Called every frame: `stood` seconds without time, or `ran` seconds with it. */
+export const pass = (stood: number, ran: number) => { owed = Math.max(0, owed + stood * 1000 - ran * 250); };
+/** What the clocks of the world go by. */
+export const present = () => (owed ? new Date(Date.now() - owed) : new Date());
+
 /** The time shown in the world: now in Chicago, unless a setting overrides it. */
 export function worldTime(now: Date, s: Pick<Settings, 'time' | 'season'>): Date {
   let p = parts(now), t = now;

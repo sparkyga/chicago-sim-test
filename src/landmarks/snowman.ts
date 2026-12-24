@@ -21,6 +21,8 @@ const PAIRS: [[number, number], [number, number]][] = [
 ];
 /** What it is up to. Kept in the save. */
 const HERE = 0, THERE = 1, COMES = 2, ALONG = 3, BEACH = 4, TOWEL = 5;
+/** Only where nobody lies on a towel in summer either: the middle of the beach would leave one standing there. */
+const SEA = 'It would like to see North Avenue Beach, the quiet end of it, by the water.';
 /** How far behind it stays, in metres: at the first look, at the second, at the third with something in its hands, and after that. */
 const POLITE = [12, 9.6, 3.1, 7.5];
 interface Rails { ride: { trip: Trip | null }; crowd: Crowd; fleet: Fleet }
@@ -28,7 +30,7 @@ interface Rails { ride: { trip: Trip | null }; crowd: Crowd; fleet: Fleet }
 /** Wish you were here. A snowman that would like to see the beach. It never moves while one can see it, and it never does anything else either. */
 export function snowman(g: Game) {
   const W = g.world, P = g.player, n = () => g.store.data.counts, num = (k: string) => { const v = n()[`snowman:${k}`]; return Number.isFinite(v) ? v : 0; }, put = (k: string, v: number) => { n()[`snowman:${k}`] = v; g.store.touch(); };
-  const quest = { id: 'snowman', name: 'Wish you were here', secret: true, xp: 200, get hint() { return num('stage') >= ALONG ? 'It would like to see North Avenue Beach.' : 'That was not there before.'; }, what: 'Took somebody to the beach.', steps: ['It would like to see North Avenue Beach.'] };
+  const quest = { id: 'snowman', name: 'Wish you were here', secret: true, xp: 200, get hint() { return num('stage') >= ALONG ? SEA : 'That was not there before.'; }, what: 'Took somebody to the beach.', steps: [SEA] };
   g.quests.add(quest); dented();
   g.news.add({ id: 'snowman', ad: 'SNOWMAN seeks lift to lake.', head: 'SWIMSUIT SEASON OPENS EARLY FOR ONE.' });
   g.pages.add({ id: 'snowcards', title: 'From somebody with a dented hat', into: 'quests', when: () => num('card') > 0, count: () => (num('card') > 1 ? 'Two postcards' : 'One postcard'), build: () => {

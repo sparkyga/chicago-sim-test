@@ -43,8 +43,8 @@ export class Parade {
   private summon = 0; private aim = spot(); private closing = 0; private ringed = false; private ringS = 0; private scaleT = 0;
   constructor(private g: Game) {
     this.pearl = new Pearl(g);
-    g.quests.add({ id: ID, name: 'After you', xp: 250, x: 1157, z: -613, look: [CORNER.x, CORNER.z], what: 'A brass band is waiting at the light at Fullerton and Stockton. Nobody goes first.', steps: ['They follow you. They are expected at the lake at three.'] });
-    g.quests.add({ id: 'perpetual', name: 'Perpetual motion', secret: true, xp: 50, what: 'Walk the band in a ring until it meets its own last rank, and step out of it.', hint: 'They go exactly where you go.' });
+    g.quests.add({ id: ID, name: 'After you', xp: 250, x: 1157, z: -613, look: [CORNER.x, CORNER.z], what: 'A brass band is waiting at the light at Fullerton and Stockton. Nobody goes first.', steps: ['They follow you. They are expected at the lake at three.'], done: 'The band got to the lake. It still does not cross a street by itself.' });
+    g.quests.add({ id: 'perpetual', name: 'Perpetual motion', secret: true, xp: 50, what: 'Walked the band in a ring until it met its own last rank, and stepped out of it.', hint: 'They go exactly where you go.' });
     g.news.add({ id: ID, ad: 'BAND, 18 pieces, seeks somebody who will go first.', head: () => `CONCERT BEGINS. ${W.years(new Date())} YEARS LATE.` });
     hat({ id: HAT, name: 'Drum major’s hat', color: 0xf7f4ea, need: { quest: ID, text: 'Go first' } }, majorHat, { hair: 'under' });
     g.onEmote.push((id) => { if (id === 'clap') this.clapped(); });

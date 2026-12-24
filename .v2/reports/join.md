@@ -33,7 +33,10 @@ Branch `claude/v2-join`. Pictures: `join-bridges.jpg`, `join-streets.jpg`, `join
 - `guests`: the check on the children watches until one has been there for half a minute, instead of hoping that one comes.
 - All 46 underpasses looked at from above and from the walk. Lake Shore Drive at North Avenue is whole: the three walks there are in again, with a cut that ends in front of the wall of the map; the largest step on the pavement is 0.10 m with and without them. No other road above was touched.
 - `terrain` (browser): the "65 of 190 railings" were on the Kennedy, 600 m from the player, and the map there had been put away while the suite ran. With the map there none of them can be walked through; the suite now waits for it. The beach check stood on the concrete shore at z = 850, which has the same heights as in the old map. It wades out from the sand at z = 600 now.
-- On the merged state: `river` 12/12, `lanes` 10/10, `stations` 6/6, `street` 10/10, `street-player` 6/6, `people` 5/5, `guests` 8/8, `free` 12/12, `terrain` 7/7. The full headless set is still running.
+- On the merged state: `river` 12/12, `lanes` 10/10, `stations` 6/6, `street` 10/10, `street-player` 6/6, `people` 5/5, `guests` 8/8, `free` 12/12, `terrain` 7/7. All 139 headless suites ran once; about 100 of them on the state of 11:15, before the last merges, the other 36 and all named here on the newest. Those that failed were run again alone:
+  - Pass alone, so it was the load: `animals`, `finder`, `net`, `free`.
+  - Fail the same way on the common branch 66438f9f without this work: `light` (shop window, dark under a deck), `tennis` (beginner at Irene's court), `flatcar-months` (the pool on the last car), `parade` (7 of 57, after a null at `march`).
+  - `window` fails only when the machine is busy, on the common branch too (31, 39 and 40 of 40 with six runs at once; 40 of 40 with three): the friend on the platform at Belmont does not appear.
 
 ## For others
 

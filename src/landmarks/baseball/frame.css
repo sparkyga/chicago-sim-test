@@ -4,4 +4,5 @@ body.atbat .hud :is(.tl, .tr, .mini, .xp, .gains, .hintline, .dot) { display: no
 @media (orientation: portrait) { body.atbat.is-touch .hud:not(:has(.ask:not([hidden]))):not(:has(.result:not([hidden]))) .mid { bottom: auto; top: calc(82px + env(safe-area-inset-top)); transform-origin: 0 0; } }
 body.atbat:not(.is-touch) .hud:not(:has(.ask:not([hidden]))) .mid { left: 18px; bottom: 18px; transform: none; justify-items: start; width: min(420px, 40vw); }
 body.atbat .ride { transition: opacity .15s; }
+body.atbat:not(.is-touch) .hud .ride { max-width: calc(100vw / var(--ui, 1) - min(420px, 40vw) - 50px); } /* beside the messages */
 body.atbat.eyes:not(.is-touch) .ride { opacity: 0; }

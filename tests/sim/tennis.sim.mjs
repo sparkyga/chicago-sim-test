@@ -87,7 +87,7 @@ t.ok(store.data.best.tennis === 31 && Object.keys(C).some((k) => k.startsWith('b
       if (r.path !== path) { path = r.path; lobs++; }
       const q = r.ball({}), [x, z] = T.frame.world(q.x, q.z); cam.updateMatrixWorld(); v.set(x, T.frame.y(q.x, q.z) + q.y, z).project(cam); high = Math.max(high, v.y);
     }
-    key.clear(); s.tap('KeyE'); s.run(0.5); if (high > 0.9) out.push(`${name}: up to ${high.toFixed(2)} of the way to the edge`);
+    s.store.data.counts['row:tennis'] = 0; /* or whoever is behind is asked first */ key.clear(); s.run(0.9); s.tap('KeyE'); s.run(0.5); if (high > 0.9) out.push(`${name}: up to ${high.toFixed(2)} of the way to the edge`);
   }
   g.stage.lens = lens; cam.aspect = was;
   t.ok(!out.length && lobs > 12, `${lobs} lobs stay in the picture${out.length ? `: ${out.join('; ')}` : ''}`);
