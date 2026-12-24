@@ -11,7 +11,8 @@ export class Shape {
   /** Angle is a compass-free heading: 0 faces east, quarter turn faces north. */
   at(x: number, y: number, z: number, a = 0) { this.ox = x; this.oy = y; this.oz = z; this.c = Math.cos(a); this.s = Math.sin(a); return this; }
 
-  private put(x: number, y: number, z: number, nx: number, ny: number, nz: number, h: number, m: number) {
+  /** One corner with its own normal, for whoever builds a surface by hand and adds to `idx`. */
+  put(x: number, y: number, z: number, nx: number, ny: number, nz: number, h: number, m: number) {
     this.pos.push(this.ox + x * this.c + z * this.s, this.oy + y, this.oz - x * this.s + z * this.c);
     this.nrm.push((nx * this.c + nz * this.s) * 127, ny * 127, (-nx * this.s + nz * this.c) * 127, 0);
     this.col.push((h >> 16) & 255, (h >> 8) & 255, h & 255, m);

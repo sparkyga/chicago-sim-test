@@ -230,7 +230,7 @@ export class Marks {
   /** The opening of a gate as a curtain. */
   private curtain(l: Line, y: number, eye: THREE.Vector3, color: THREE.Color, alpha: number, flash = 0) {
     if (l.mark === 'ring' || l.mark === 'none') return;
-    const one = l.mark === 'left' || l.mark === 'right', a = one ? 0 : l.a, b = l.mark === 'left' ? Math.min(l.b, 24) : l.mark === 'right' ? -Math.min(-l.a, 24) : l.b, far = Math.hypot(l.x - eye.x, l.z - eye.z), h = this.air ? tall(l) * (1 + flash * 0.4) : (this.wet ? 1 : 0.7) * Math.max(2.4, Math.min(9, 1.6 + far * 0.03)) * (1 + flash * 1.4);
+    const one = l.mark === 'left' || l.mark === 'right', a = one ? 0 : l.a, b = l.mark === 'left' ? Math.min(l.b, 24) : l.mark === 'right' ? -Math.min(-l.a, 24) : l.b, far = Math.hypot(l.x - eye.x, l.z - eye.z), h = this.air ? (flash ? 4 + flash * 4 : tall(l)) : (this.wet ? 1 : 0.7) * Math.max(2.4, Math.min(9, 1.6 + far * 0.03)) * (1 + flash * 1.4);
     this.curtains.add(l.x + l.rx * a, y + 0.06, l.z + l.rz * a, l.x + l.rx * b, l.z + l.rz * b, h, one && !flash, color, alpha, flash);
   }
 

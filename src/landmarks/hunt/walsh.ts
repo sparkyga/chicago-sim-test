@@ -65,7 +65,7 @@ export function walsh(g: Game) {
   } });
 
   g.locals.add({
-    id: 'marta', name: 'Marta', job: 'parent', x: AT.x + BENCH.x - 0.02, z: AT.z + BENCH.z, yaw: Math.PI / 2, mode: 'sit', hours: [7, 22], folk: { skin: 0xe3ad88, hair: 0x4e3020, top: 0x7b6a7d, low: 0x3f4a57, accent: 0x8c8f86, wear: WEAR.longHair },
+    id: 'marta', name: 'Marta', job: 'parent', x: AT.x + BENCH.x - 0.02, z: AT.z + BENCH.z, yaw: Math.PI / 2, mode: 'sit', seat: 0.41, hours: [7, 22], folk: { skin: 0xe3ad88, hair: 0x4e3020, top: 0x7b6a7d, low: 0x3f4a57, accent: 0x8c8f86, wear: WEAR.longHair },
     lines: [
       (q) => (found(q, 'walsh') ? 'Buckets all the way down. He told me so. I said eat your lunch.' : 'Somebody left a red bucket by the slide. Upside down. Every kid walks around it and nobody touches it.'),
       'The 606 ends right behind you. It was a freight line until 2001, and a park since 2015.',

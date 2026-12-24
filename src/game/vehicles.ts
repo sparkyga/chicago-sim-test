@@ -6,6 +6,7 @@ import { Flight, V } from './flight';
 import { animate, EYE, pilot, plane } from './seaplane';
 import * as M from './models';
 import type { Model } from './models';
+import { RIDERS } from './riders';
 import { free } from './sites';
 
 export type Kind = 'ground' | 'water' | 'hover' | 'air' | 'pack' | 'plane';
@@ -396,6 +397,7 @@ export class Vehicle {
     const power = d.kind === 'air' ? (this.live ? 1 : 0) : d.kind === 'hover' ? 0.15 + this.throttle : 1;
     this.spin += (power - this.spin) * (1 - Math.exp(-1.6 * dt));
     for (const r of m.spin) r.o.rotation[r.axis] += r.rate * this.spin * dt;
+    if (m.helm) m.helm.rotation.x = -this.steer * 1.8;
     if (m.crank) { if (Math.abs(this.throttle) > 0.05 || d.kind === 'water') this.crank += (this.speed / (d.kind === 'water' ? 0.8 : 0.95)) * dt; m.crank.rotation.z = -this.crank; }
     if (m.legs.length) {
       const v = Math.abs(this.speed), gallop = Math.min(1, v / 9);
@@ -408,14 +410,11 @@ export class Vehicle {
   live = false;
   private spin = 0;
 
-  /** Rider pose, with feet on the pedals. */
+  /** The rider now: see riders.ts. A vehicle without an entry there has somebody who sits still. */
   riderPose(): Pose | null {
-    const p = this.def.seat;
-    if (!p) return null;
-    if (this.flight) return pilot(this.flight, this.throttle);
-    if (this.def.id !== 'bike' && this.def.id !== 'swan') return p;
-    const [cx, cy, r, z] = this.def.id === 'bike' ? [-0.08, 0.31, 0.17, 0] : [0.42, 0.62, 0.15, -0.27], a = -this.crank;
-    return { ...p, feet: [[cx + Math.cos(a) * r, cy + Math.sin(a) * r + 0.1, z + 0.14], [cx - Math.cos(a) * r, cy - Math.sin(a) * r + 0.1, z - 0.14]] };
+    if (this.flight) return pilot(this.flight, this.throttle, this.roll);
+    const p = this.def.seat, f = RIDERS[this.def.id];
+    return p && (f ? f({ steer: this.steer, speed: this.speed, roll: this.roll, pitch: this.pitch, grounded: this.grounded, vy: this.vy, throttle: this.throttle, crank: this.crank, legs: this.legs, t: this.t }) : p);
   }
 
   takeBump() { const b = this.bump; this.bump = 0; return b; }

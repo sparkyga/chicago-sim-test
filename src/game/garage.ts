@@ -399,6 +399,6 @@ export class Garage {
     const P = this.player, v = Math.hypot(P.vx, P.vz);
     if (!P.grounded || v < 1 || !this.walking) { this.stepT = 0.2; return; }
     this.stepT -= dt * (1.05 + v * 0.22);
-    if (this.stepT <= 0) { this.stepT += 0.5; const c = P.on.cls; audio.play((P.on.kind === 'deck' && c !== C.PAVED && !SOFT.has(c)) || c === C.PLATFORM ? 'step-metal' : SOFT.has(c) || U.uSnow.value > 0.3 ? 'step-soft' : 'step', v > 5 ? 1 : 0.6); }
+    if (this.stepT <= 0) { this.stepT += 0.5; const c = P.on.cls; audio.play(c === C.ICE ? 'step-ice' : (P.on.kind === 'deck' && c !== C.PAVED && !SOFT.has(c)) || c === C.PLATFORM ? 'step-metal' : SOFT.has(c) || U.uSnow.value > 0.3 ? 'step-soft' : 'step', v > 5 ? 1 : 0.6); }
   }
 }

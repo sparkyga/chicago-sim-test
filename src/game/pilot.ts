@@ -7,6 +7,7 @@ import type { Fx } from '../render/fx';
 import { Smoke, Streaks } from '../render/smoke';
 import type { World } from '../world/world';
 import { MID, SPAN, V, type News } from './flight';
+import { Floats } from './floats';
 import { TIP } from './seaplane';
 import type { Drive, Vehicle } from './vehicles';
 
@@ -29,13 +30,13 @@ export class Pilot {
   private set: [number, number] = [NaN, 0];
   private dist = 11; private rise = 0; private stay = 0;
   private smoke = new Smoke(); private streaks = new Streaks();
-  private spray = 0; private told = 0; private hint = 0;
+  private spray = 0; private told = 0; private hint = 0; private floats: Floats;
   private lean = 0; private press = 0; private sway = 0;
   private held = new THREE.Quaternion(); private want = new THREE.Quaternion(); private q = new THREE.Quaternion(); private m = new THREE.Matrix4(); private a = new THREE.Vector3(); private b = new THREE.Vector3(); private c = new THREE.Vector3(); private o = new THREE.Vector3();
   /** Everything that happens to the plane, for whoever counts. */
   readonly onNews: ((n: News, v: Vehicle) => void)[] = [];
 
-  constructor(private world: World, private scene: THREE.Object3D, private fx: Fx, private say: (t: string) => void) {}
+  constructor(private world: World, private scene: THREE.Object3D, private fx: Fx, private say: (t: string) => void) { this.floats = new Floats(scene, fx); }
 
   /** The mouse has the plane right now. */
   private aiming(v: Vehicle) { const f = v.flight!; return !v.grounded && (f.aimYaw !== null || f.aimPitch !== null); }
@@ -118,7 +119,7 @@ export class Pilot {
   }
 
   /** Smoke hangs around after the plane is gone. */
-  always(dt: number, h: number, wind: [number, number]) { if (this.smoke.alive || this.smoke.points.parent) { this.smoke.update(dt, h, wind); if (!this.smoke.alive && !this.busy) this.smoke.points.removeFromParent(); } this.busy = false; }
+  always(dt: number, h: number, wind: [number, number]) { this.floats.rest(dt); if (this.smoke.alive || this.smoke.points.parent) { this.smoke.update(dt, h, wind); if (!this.smoke.alive && !this.busy) this.smoke.points.removeFromParent(); } this.busy = false; }
   private busy = false;
   /** Got off, or it is gone. */
   done() { this.set[0] = NaN; this.streaks.mesh.removeFromParent(); this.smoke.to(0, 0, 0, false); }
@@ -133,7 +134,8 @@ export class Pilot {
       if (n.what === 'splash' || (n.what === 'skip' && f.wet) || (n.what === 'down' && f.wet)) {
         const big = n.what === 'splash' ? 1 : n.what === 'down' ? 0.5 : 0.35 + k * 0.4, y = this.world.surface(v.x, v.z).y;
         if (this.stay <= 0 || big === 1) { audio.play('splash', 0.35 + big * 0.6); this.stay = 0.16; }
-        for (const s of [1.16, -1.16]) { const [x, z] = v.forward(0.4, s); fx.foam.add(x, y + 0.05, z, 0.9 + big, 2.4 * big + 1, 1.6, 0.8); for (let i = 0; i < 9 * big + 2; i++) fx.add(x + r(), y + 0.2, z + r(), v.vx * 0.55 + r() * 5, 2 + big * 4.5 * Math.random(), v.vz * 0.55 + r() * 5, 0.8 + 0.4 * big, 0.2 + 0.25 * big, 0xf2f9fb, 0.8, 0.5, 9); }
+        this.floats.hit(big);
+        for (const s of [1.16, -1.16]) { const [x, z] = v.forward(0.4, s); fx.foam.add(x, y + 0.05, z, 0.9 + big, 2.4 * big + 1, 1.6, 0.8); for (let i = 0; i < 5 * big; i++) fx.add(x + r(), y + 0.4, z + r(), v.vx * 0.6 + r() * 4, 1 + big * 2 * Math.random(), v.vz * 0.6 + r() * 4, 0.9, 0.5 + 0.5 * big, 0xf2f9fb, 0.2, 1.8, 3); }
       } else if (n.what === 'thump' || (n.what === 'skip' && !f.wet) || (n.what === 'down' && !f.wet)) { audio.play('land', 0.5 + k * 0.5); fx.burst(v.x, v.y + 0.2, v.z, 8, 3, { color: 0xcfc7b8, alpha: 0.4, life: 0.7, size: 0.4, grow: 1.4, fall: 0, up: 0.5 }); }
       else if (n.what === 'wall') { if (k > 0.35 && !this.told) { this.told = 14; this.say(OUCH[Math.floor(Math.random() * OUCH.length)]); } }
       else if (n.what === 'stall') { if (!this.hint) { this.hint = 40; this.say('Too slow to climb. It sags until it has its speed back.'); } }
@@ -146,18 +148,12 @@ export class Pilot {
     if (f.smoke && !this.smoke.points.parent) this.scene.add(this.smoke.points);
     this.a.set(-1.2, MID - 0.55, 0).applyQuaternion(R.quaternion).add(R.position);
     this.smoke.to(this.a.x, this.a.y, this.a.z, f.smoke && Math.abs(f.v) > 4);
-    // Water: two wakes, spray from the floats, and a flattened patch under a low pass.
+    // Water: wakes and sheets from the floats, and a flattened patch under a low pass.
+    this.floats.update(dt, v, f.wet ? this.world.surface(v.x, v.z).y : 0, v.grounded && f.wet);
     if ((this.spray += dt) < 0.03) return;
     this.spray = 0;
     const s = Math.abs(f.v);
-    if (v.grounded && f.wet && s > 1.2) {
-      const y = this.world.surface(v.x, v.z).y + 0.05, big = Math.min(1, s / 20), hump = Math.exp(-(((s - 9) / 6) ** 2));
-      for (const k of [1.16, -1.16]) {
-        const [ax, az] = v.forward(-2.3, k), [bx, bz] = v.forward(0.9 - big * 1.1, k);
-        fx.foam.add(ax + r() * 0.3, y, az + r() * 0.3, 0.35 + 0.25 * big, 2 + 2.4 * big, 0.5 + 0.5 * big, 0.15 + 0.6 * big);
-        if (s > 4) for (const e of [1, -1, 1, -1]) fx.add(bx, y + 0.1, bz, Math.cos(v.yaw) * e * (1.5 + 3 * big) + r() + v.vx * 0.55, (1.1 + 2.4 * hump + 1.2 * big) * (0.6 + Math.random() * 0.6), -Math.sin(v.yaw) * e * (1.5 + 3 * big) + r() + v.vz * 0.55, 0.55, 0.07 + 0.09 * big, 0xf4fafc, 0.7, 0.45, 9);
-      }
-    } else if (!v.grounded && f.wet && f.over < 5 && s > 30) { const [x, z] = v.forward(-5, r() * 5); fx.foam.add(x, this.world.surface(v.x, v.z).y + 0.04, z, 0.5, 0.9, 2.2, 0.28 * (1 - f.over / 5)); }
+    if (!v.grounded && f.wet && f.over < 5 && s > 30) { const [x, z] = v.forward(-5, r() * 5); fx.foam.add(x, this.world.surface(v.x, v.z).y + 0.04, z, 0.5, 0.9, 2.2, 0.28 * (1 - f.over / 5)); }
     else if (v.grounded && !f.wet && s > 5) { const [x, z] = v.forward(-1.5, r() * 2.4); fx.add(x, v.y + 0.1, z, r(), 0.9, r(), 0.8, 0.3, 0xdccfae, 0.3, 0.9, 1); }
   }
 

@@ -22,7 +22,7 @@ const PAINT = M.SHOW, RED = 0xd31f36, WHITE = 0xf5f4ee, DARK = 0x2c3135, STEEL =
 const TOP = { y: 3.16, back: 0.42, front: 1.32, s: SPAN }, LOW = { y: 1.5, back: -0.3, front: 0.6, s: 4.05 };
 const FLAP = 0.3, FROM = 2.05, THICK = 0.085, ROUND = 0.6;
 /** Where the hands are when nothing is pulled. */
-const GRIP = [-1.2, 2.08], HINGE = [-1.2, 1.66], LEVER = [-1.14, 2.16, -0.34];
+const GRIP = [-1.2, 2.08], HINGE = [-1.2, 1.66], LEVER = [-1.12, 2.13, -0.27];
 /** Behind the ends of the upper wing, where streaks begin. */
 export const TIP: [number, number] = [0.55, TOP.y];
 
@@ -114,14 +114,28 @@ function lamps(at: [number, number, number][], color: number[], flash: number[])
   return p;
 }
 
+type Station = [number, number, number, number];
+/** A piece of the body from one station to another: x, height of the middle, half width, half height. The rings stand upright and the light runs on over the ends, so that pieces meet without a gap or an edge. */
+function body(S: Shape, at: Station[], i: number, j: number, ring: number[], h: number, m: number, k = 1) {
+  const o = S.v, w = ring.length;
+  for (let q = i; q <= j; q++) {
+    const [x, y, rz, ry] = at[q], a = at[Math.max(0, q - 1)], b = at[Math.min(at.length - 1, q + 1)], d = b[0] - a[0];
+    for (let e = 0; e < w; e++) {
+      const t = ring[e], c = Math.cos(t), s = Math.sin(t), nx = -(ry * c * ((b[2] - a[2]) / d) * c + rz * s * ((b[1] - a[1]) / d + ((b[3] - a[3]) / d) * s)), l = Math.hypot(nx, rz * s, ry * c) || 1;
+      S.put(x, y + ry * k * s, rz * k * c, nx / l, (rz * s) / l, (ry * c) / l, h, m);
+      if (q > i && e) { const u = o + (q - i) * w + e, v = u - w; S.idx.push(v - 1, u - 1, u, v - 1, u, v); }
+    }
+  }
+}
+
 let disc: THREE.Texture | null = null;
 /** Aerobatic biplane on floats: two open seats, the pilot in the rear one. */
 export function plane(): Model {
   const m = blank(), S = new Shape(), D = new Shape();
   // Body, open on top at the two seats.
-  const at: [number, number, number, number][] = [[-3.95, 2.14, 0.03, 0.1], [-3.3, 2.11, 0.16, 0.26], [-2.5, 2.05, 0.29, 0.38], [-1.88, 2, 0.39, 0.46], [-0.98, 1.95, 0.45, 0.51], [-0.7, 1.94, 0.46, 0.52], [0.12, 1.92, 0.47, 0.53], [0.55, 1.91, 0.48, 0.53], [1.25, 1.9, 0.5, 0.54], [1.72, 1.9, 0.52, 0.54]];
-  const run = (i: number, j: number, k = 1): [number[][], [number, number][]] => [at.slice(i, j + 1).map((p) => [p[0], p[1], 0]), at.slice(i, j + 1).map((p) => [p[2] * k, p[3] * k])], OPEN: [number, number] = [(142 / 180) * Math.PI, (398 / 180) * Math.PI];
-  for (const [i, j, open] of [[0, 3, false], [3, 4, true], [4, 5, false], [5, 6, true], [6, 9, false]] as const) { const [p, r] = run(i, j); S.tube(p, r, 22, RED, PAINT, false, open ? OPEN : undefined); if (open) { const [q, u] = run(i, j, 0.955); D.tube(q, u, 20, 0x4a3b30, 0, false, OPEN); } }
+  const at: Station[] = [[-3.95, 2.14, 0.03, 0.1], [-3.3, 2.11, 0.16, 0.26], [-2.5, 2.05, 0.29, 0.38], [-1.88, 2, 0.39, 0.46], [-0.98, 1.95, 0.45, 0.51], [-0.7, 1.94, 0.46, 0.52], [0.12, 1.92, 0.47, 0.53], [0.55, 1.91, 0.48, 0.53], [1.25, 1.9, 0.5, 0.54], [1.72, 1.9, 0.52, 0.54]];
+  const arc = (a: number, b: number, n: number) => Array.from({ length: n + 1 }, (_, e) => ((a + ((b - a) * e) / n) / 180) * Math.PI), OPEN = arc(142, 398, 20), ALL = [...arc(38, 142, 8), ...OPEN.slice(1)];
+  for (const [i, j, open] of [[0, 3, false], [3, 4, true], [4, 5, false], [5, 6, true], [6, 9, false]] as const) { body(S, at, i, j, open ? OPEN : ALL, RED, PAINT); if (open) body(D, at, i, j, OPEN, 0x4a3b30, 0, 0.955); }
   for (const [i, j] of [[3, 4], [5, 6]]) {
     // Leather round the edge, a floor and a seat.
     const rim: number[][] = [], a = 38 / 57.3, e = (p: typeof at[0], k: number) => [p[0], p[1] + p[3] * Math.sin(k), p[2] * Math.cos(k)];
@@ -130,7 +144,7 @@ export function plane(): Model {
     rim.push(rim[0]);
     S.tube(rim, rim.map(() => 0.032), 6, HIDE, 0, false);
     const x = (at[i][0] + at[j][0]) / 2, w = at[j][0] - at[i][0];
-    S.box(x, 1.6, 0, w, 0.04, 0.66, 0x55483c, M.BOARDS); S.box(at[i][0] + 0.24, 1.8, 0, 0.42, 0.14, 0.5, HIDE); S.box(at[i][0] + 0.05, 2.06, 0, 0.09, 0.5, 0.5, HIDE);
+    S.box(x, 1.6, 0, w, 0.04, 1.8 * Math.min(...[at[i], at[j]].map(([, y, rz, ry]) => rz * Math.sqrt(1 - ((y - 1.58) / ry) ** 2))), 0x55483c, M.BOARDS); S.box(at[i][0] + 0.24, 1.8, 0, 0.42, 0.14, 0.5, HIDE); S.box(at[i][0] + 0.05, 2.06, 0, 0.09, 0.5, 0.5, HIDE);
     for (const p of [at[i], at[j]]) D.tube([[p[0] - 0.006, p[1], 0], [p[0] + 0.006, p[1], 0]], [[p[2] * 0.97, p[3] * 0.97], [p[2] * 0.97, p[3] * 0.97]], 20, 0x4a3b30);
   }
   // A rest for the pilot's head, fading into the back.
@@ -230,12 +244,13 @@ export function animate(m: Model, f: Flight, v: { y: number; grounded: boolean; 
   turn(s, (Math.abs(f.v) * 2.237) / MPH); turn(h, (v.y * 3.281) / FEET); turn(c, 0.5 + (v.grounded ? 0 : f.rise / 50));
 }
 
-/** Hands on the stick and the throttle, feet on the pedals. */
-export function pilot(f: Flight, throttle: number): Pose {
-  const S = f.stick, l = GRIP[1] - HINGE[1], a = 0.45 - throttle * 0.95;
+/** Hands closed around the stick and the knob of the throttle, feet on the pedals. The head looks into the turn and stays level as far as it can. */
+export function pilot(f: Flight, throttle: number, roll = 0): Pose {
+  const S = f.stick, r = S.roll * 0.3, p = S.pull * 0.3, l = GRIP[1] - HINGE[1] - 0.015, a = 0.45 - throttle * 0.95, lean = Math.max(-0.35, Math.min(0.35, Math.atan2(Math.sin(roll), Math.cos(roll)) * 0.35));
+  const up: [number, number, number] = [-Math.sin(p), Math.cos(p) * Math.cos(r), Math.cos(p) * Math.sin(r)];
   return {
-    hip: [-1.55, 1.93, 0], lean: 0.02 + S.pull * 0.03 - f.load * 0.03, look: -0.05 - f.load * 0.06,
-    hands: [[GRIP[0] - 0.04 - S.pull * 0.3 * l, GRIP[1] + 0.03, 0.045 + S.roll * 0.3 * l], [LEVER[0] - Math.sin(a) * 0.19 - 0.04, LEVER[1] - 0.17 + Math.cos(a) * 0.19 + 0.02, LEVER[2] + 0.01]],
+    seat: true, hip: [-1.55, 1.93, 0], lean: 0.02 + S.pull * 0.03 - f.load * 0.03, look: -0.05 - f.load * 0.06, face: -S.roll * 0.22, tilt: -lean, chest: [0, 0, -lean * 0.4],
+    hands: [[HINGE[0] + up[0] * l, HINGE[1] + up[1] * l, up[2] * l], [LEVER[0] - Math.sin(a) * 0.19, LEVER[1] - 0.17 + Math.cos(a) * 0.19, LEVER[2] - 0.02]], bar: [up, [0, 0, 1]], bend: [[-0.45, -0.88, 0.05], [-0.45, -0.88, 0.05]],
     feet: [[-0.8 - S.yaw * 0.05, 1.72, 0.14], [-0.8 + S.yaw * 0.05, 1.72, -0.14]], toe: [0.5, 0.5],
   };
 }

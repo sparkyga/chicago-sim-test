@@ -4,17 +4,19 @@ import { U } from './materials';
 /** One sheet, spread like a fan from the lowest parcel to the highest: where either leaves the hull (metres ahead and to the right), how fast it goes to
  *  the right, how fast the highest goes up and the share of that for the lowest, the seconds in the air, and how much water it is, 0 to about 1.6. */
 export interface Sheet { x0: number; r0: number; x1: number; r1: number; out0: number; out1: number; up: number; low: number; life: number; k: number }
-const N = 3, ALONG = 9, OFF = 11;
+const ALONG = 9, OFF = 11;
 
 /** Water that a hull throws up. Not drops but whole sheets: each one is made of everything that left the hull within the last moments, every
  *  parcel where it has flown to by now, torn open more the longer it is in the air. So a turn, a slide and a jump can be read from the spray. */
 export class Spray {
   readonly mesh: THREE.Mesh;
   private g = new THREE.InstancedBufferGeometry();
-  private from = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); private way = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); private amt = new THREE.InstancedBufferAttribute(new Float32Array(N * 2), 2);
+  private from: THREE.InstancedBufferAttribute; private way: THREE.InstancedBufferAttribute; private amt: THREE.InstancedBufferAttribute;
   private u = { uT: { value: 0 }, uAt: { value: new THREE.Vector4() }, uGo: { value: new THREE.Vector3() }, uDry: { value: 0 }, uNight: U.uNight };
 
-  constructor() {
+  /** `most` sheets at a time. */
+  constructor(most = 3) {
+    this.from = new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4); this.way = new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4); this.amt = new THREE.InstancedBufferAttribute(new Float32Array(most * 2), 2);
     const g = this.g, p: number[] = [], idx: number[] = [];
     for (let j = 0; j <= OFF; j++) for (let i = 0; i <= ALONG; i++) { p.push(i / ALONG, j / OFF, 0); if (i && j) { const a = j * (ALONG + 1) + i; idx.push(a, a - 1, a - ALONG - 2, a, a - ALONG - 2, a - ALONG - 1); } }
     g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(idx); g.setAttribute('from', this.from); g.setAttribute('way', this.way); g.setAttribute('amt', this.amt);
