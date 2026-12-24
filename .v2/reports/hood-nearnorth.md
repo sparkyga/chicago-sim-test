@@ -30,6 +30,7 @@ Scores are my own, 0 to 10, ours beside the photo. "Before" is what the rules dr
 | Schiff Residences | photo | long steel body with round roof edge, glass end | 1 | 7 |
 | Clybourn 1200 | photo | pale panels, orange balconies at the point | 2 | 8 |
 | Post Chicago | photos | nine white floors, orange fold. Survey has it half built (13.7 m), drawn at 29.6 m | 1 | 7 |
+| The Seng | photo | charcoal panels, square windows with red reveals, glass at the corner | 2 | 7 |
 | NewCity | architects' photo | curved shops, cinema box, glass corner, stair tower, garage, boulder fountain; Clybourn side guessed | 2 | 7 |
 | Target | elevations in the zoning file | brick, slots, panels, glass corner, canopy; no photo, colours guessed, plain red fin instead of the logo | 3 | 6 |
 | Market on Kingsbury | photos from the air | round glass corner, canopy, fin, louvres, meadow and cars on the roof | 1 | 8 |
@@ -40,7 +41,7 @@ Scores are my own, 0 to 10, ours beside the photo. "Before" is what the rules dr
 | 1440 N Dayton | photo | page: white brick, steel windows | 3 | 6 |
 
 By page alone, without a photo of the front: brick church on Cambridge at Elm. No photo or description found, so left to the rules: Truth/ChicagoQuest school at 1443 N Ogden, the school at 950,2055, Cornerstone, Holy Family Lutheran, Park Community Church,
-Winfield Moody Health Center, Lower North Center, Atrium Village, The Oliver, Park LaSalle, Drucker Center, Carbit Paint, The Seng and the gas stations. The Burlingham Building already looks like its description (red brick, bracketed cornice).
+Winfield Moody Health Center, Lower North Center, Atrium Village, The Oliver, Park LaSalle, Drucker Center, Carbit Paint and the gas stations. The Burlingham Building already looks like its description (red brick, bracketed cornice).
 
 ## For LOG.md
 

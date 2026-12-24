@@ -136,3 +136,13 @@ export function post(k: Kit) {
     if (i === 3) { S.box(0.55, (H + 3) / 2, L - 5.4, 1.1, H - 3, 0.7, OR, M.GLOSS, 'k'); sheet(S, L - 7.2, L - 5.7, 3, H, OR, M.GLOSS, 0.05); } S.box(0.15, F0, 0, 0.4, 0.34, l + 0.2, W, CUT, 'k');
   });
 }
+/** The Seng on Blackhawk Street, 2023, after photos: five floors in charcoal with a pattern of upright ribs, square windows with one red reveal, shops of glass at the cut corner. */
+export function seng(k: Kit) {
+  const ring: XZ[] = [[-109, 1297.6], [-90.15, 1327.5], [-55.9, 1316.7], [-67.6, 1283.5], [-87.4, 1284.1]], C = 0x6e737a, D2 = 0x5a5f66, F0 = 4.2, fh = 3.1, H = F0 + fh * 4 + 0.7;
+  whole(k, { ring, y: 4.6, h: H, wall: C, coping: 0x33373b, parapet: 0.6, roof: 0xc9c6bd }, (S, l, i) => {
+    const L = l / 2, n = Math.round(l / 3.6), w = l / n; sheet(S, -L, L, F0, H, C, CUT); sheet(S, -L, L, -1, F0, D2, B); S.box(0.08, F0, 0, 0.22, 0.24, l + 0.1, 0x33373b, 0, 'k'); S.box(0.1, H - 0.2, 0, 0.3, 0.42, l + 0.2, 0x33373b, 0, 'k');
+    for (let j = 0; j < n; j++) { const z = -L + w * (j + 0.5); for (let e = 0; e < 3; e++) sheet(S, z - w / 2 + e * 0.22, z - w / 2 + e * 0.22 + 0.09, F0 + 0.2, H - 0.5, D2, 0, 0.02);
+      for (let f = 0; f < 4; f++) { const y = F0 + 0.75 + fh * f; sheet(S, z - 0.62, z + 1.32, y - 0.12, y + 1.98, 0x9a4a36, 0, 0.022); strip(S, z + 0.42, y, 1.55, 1.8, 2, { frame: 0x25282b, glass: 0x54707d, seed: f * 9 + j + i, x: 0.02 }); }
+      if (i > 2 || j % 3 !== 2) glaze(S, 0.04, 0.5, 3.4, z - w / 2 + 0.4, z + w / 2 - 0.4, 2, 1, { glass: 0x33424a, bar: 0x25282b, lit: 0.7, seed: j + i, wide: 0.1 }); }
+  });
+}
