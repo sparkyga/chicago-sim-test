@@ -87,4 +87,6 @@ export const streetsnorth: Page[] = [
   { at: [-1633, -2322], what: '3244 N Lincoln, one storey behind black glazed tiles', kind: 'store', wall: 0x25262b, trim: 'dark', frame: 'black', top: 'coping', edge: 'none', marks: [], set: 0, bay: 'none', shop: true },
   // Broadway south of Belmont
   { at: [489, -2052], what: '3121 N Broadway, a garage of the twenties that has become flats: white piers, green panels with a medallion between the windows', kind: 'store', floors: 3, base: 4, wall: 0xdddbd2, side: 0xb8a98f, trim: 'white', frame: 'black', win: 'pair', head: 'none', top: 'coping', edge: 'none', marks: [], set: 0, bay: 'none', shop: true, made: true },
+  // Clark and Wellington
+  { at: [124.7, -1849.8], what: 'The Ivanhoe, 3000 N Clark, 1920: a restaurant like a castle, later a theatre, now a shop with a round front of plaster on its north side', kind: 'store', wall: 0x8f7355, side: 0x8f7355, trim: 'limestone', frame: 'brown', win: 'small', head: 'arch', top: 'coping', edge: 'corbel', marks: [], set: 0, bay: 'none', shop: false, made: true },
 ];

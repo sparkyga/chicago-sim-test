@@ -38,6 +38,7 @@ export function streetsnorth(g: Game) {
   group(g, 'clark2701', 484, -1280, 220, keys);
   group(g, 'lincoln3248', -1640, -2320, 200, gabled);
   group(g, 'broadway3121', 476, -2052, 240, medallion);
+  group(g, 'ivanhoe', 148, -1856, 280, ivanhoe);
   group(g, 'broadway3418', 389, -2655, 240, balls);
 }
 
@@ -415,4 +416,40 @@ function medallion(k: Kit) {
   const m: Draw = (c, A, H) => { box(c, 0, 0, A, H, '#9cc4a8'); c.fillStyle = '#3e5a4a'; c.beginPath(); c.arc(A / 2, H / 2, H * 0.3, 0, 7); c.fill(); c.strokeStyle = '#cfe0d2'; c.lineWidth = 3; c.beginPath(); c.arc(A / 2, H / 2, H * 0.2, 0, 7); c.stroke(); };
   for (const [i, [z, w]] of b.entries()) for (let f = 0; f < 3; f++) { const y = 4.3 + f * 2.7; win(S, 0.07, y, z, w - 0.75, 1.75, { cols: 2, rows: 2, sill: false, frame: 0x2e2826, lit: lit(i * 3 + f) }); if (f) p.board(w - 0.75, 0.66, m, 0.08, y - 0.45, z, { px: 56, key: 'med' }); }
   for (let i = 0; i <= n; i++) S.box(0.16, 8.3, l / 2 - 1.6 - ((l - 3.2) * i) / n, 0.28, 8.4, 0.62, W, CUT, 'k'); S.box(0.1, 3.85, 0, 0.3, 0.4, l, W, CUT, 'k'); S.box(0.04, 12.4, 0, 0.44, 0.2, l + 0.1, W, CUT);
+}
+
+/** The Ivanhoe, 1920: walls of old brick with towers and battlements along Clark, a timbered bay over a wide arch, and the round plaster front of the shop. */
+function ivanhoe(k: Kit) {
+  const Y = 7.1, BR = 0x93775a, DARK_ = 0x7a4a3c, STONE_ = 0xc2b79f, WOOD = 0x3a2c25, PLASTER = 0xd9d2c2, [p, l] = face(k, [164.1, -1832.3, 143.2, -1866.2], Y), S = p.draw;
+  const teeth = (z0: number, z1: number, y: number) => { const n = Math.max(1, Math.round((z1 - z0) / 1.1)), s = (z1 - z0) / n; for (let i = 0; i < n; i++) { S.box(-0.05, y + 0.3, z0 + s * (i + 0.5), 0.62, 0.6, s * 0.56, BR, M.BRICK, 'b'); S.box(-0.05, y + 0.64, z0 + s * (i + 0.5), 0.72, 0.1, s * 0.62, DARK_, M.BRICK); } };
+  const wall = (z0: number, z1: number, h: number, x = 0.1) => { p.box(x - 0.3, h / 2, (z0 + z1) / 2, 0.6, h, z1 - z0, BR, M.BRICK); S.box(x - 0.28, h + 0.05, (z0 + z1) / 2, 0.7, 0.12, z1 - z0 + 0.05, DARK_, M.BRICK); };
+  const quoin = (z: number, h: number, x: number) => { for (let i = 0; i * 0.55 < h - 0.3; i++) S.box(x, 0.3 + i * 0.55, z, 0.1, 0.46, i % 2 ? 0.7 : 0.42, STONE_, STONE, 'k'); };
+  const door = (z: number, w: number, h: number, x: number, shut = false) => { win(S, x, 0.05, z, w, h, { cols: 2, rows: 3, arch: true, surround: 0.28, trim: STONE_, frame: WOOD, sill: false, glass: shut ? WOOD : 0x2c353b }); if (shut) for (let i = 0; i < 3; i++) S.box(x + 0.06, h * 0.45, z - w / 3 + (i * w) / 3, 0.05, h * 0.86, 0.04, 0x241b17); };
+  const slit = (z: number, y: number, w: number, h: number, x: number) => { S.box(x, y + h / 2, z, 0.1, h + 0.4, w + 0.44, STONE_, STONE, 'k'); S.box(x + 0.05, y + h / 2, z, 0.06, h, w, WOOD, M.BOARDS, 'k'); };
+  wall(16.6, l / 2, 7.6, 0.5); teeth(16.6, l / 2, 7.65); quoin(16.85, 7.4, 0.52); slit(18.3, 4.6, 0.6, 1.3, 0.52); door(18.2, 1.3, 2.7, 0.51);
+  // Low wing with a timbered wall under a pent roof.
+  wall(8, 16.6, 5.3); S.box(0.16, 3.6, 12.3, 0.16, 2, 8.4, PLASTER, 0, 'k'); for (let i = 0; i <= 8; i++) S.box(0.26, 3.6, 8.2 + i * 1.02, 0.12, 2.1, 0.17, WOOD, M.BOARDS, 'k'); for (const y of [2.6, 4.65]) S.box(0.27, y, 12.3, 0.14, 0.2, 8.5, WOOD, M.BOARDS, 'k');
+  for (const i of [1, 2, 5, 6]) win(S, 0.27, 2.85, 8.2 + (i + 0.5) * 1.02, 0.78, 1.6, { cols: 2, rows: 3, frame: WOOD, sill: false, lit: true }); S.quad([0.95, 4.6, 16.6], [0.95, 4.6, 8], [-0.2, 5.9, 8], [-0.2, 5.9, 16.6], 0x4a4038, M.SHINGLE, true);
+  wall(4.4, 8, 8, 0.45); teeth(4.4, 8, 8.05); quoin(4.65, 7.8, 0.47); quoin(7.75, 7.8, 0.47); slit(6.2, 5.2, 0.7, 1.4, 0.47); slit(6.2, 2, 0.6, 1.2, 0.47);
+  // The timbered bay over the arch with the stone of 1920.
+  wall(-0.9, 4.4, 7.4); { const z = 1.75, w = 4.6; S.quad([0.13, 0.05, z + w / 2], [0.13, 0.05, z - w / 2], [0.13, 2.3, z - w / 2], [0.13, 2.3, z + w / 2], PLASTER); for (let i = 0; i < 12; i++) { const a = (Math.PI * i) / 12, b = (Math.PI * (i + 1)) / 12, q = (t: number, r: number, x: number) => [x, 2.3 + Math.sin(t) * r * 0.42, z + Math.cos(t) * r]; S.quad([0.13, 2.3, z], q(a, w / 2, 0.13), q(b, w / 2, 0.13), [0.13, 2.3, z], PLASTER, 0, true); S.quad(q(a, w / 2, 0.24), q(a, w / 2 + 0.55, 0.24), q(b, w / 2 + 0.55, 0.24), q(b, w / 2, 0.24), DARK_, M.BRICK, true); }
+    for (const s of [1, -1]) for (let i = 0; i < 8; i++) { const a = (Math.PI * i) / 8, b = (Math.PI * (i + 1)) / 8, q = (t: number, r: number) => [0.2, 0.9 + Math.sin(t) * r * 0.8, z + s * 1.25 + Math.cos(t) * r]; S.quad(q(a, 0.85), q(a, 1.05), q(b, 1.05), q(b, 0.85), DARK_, M.BRICK, true); }
+    p.board(1.1, 0.62, (c, W, H) => { box(c, 0, 0, W, H, '#b9b1a0'); write(c, 'IVANHOE', W / 2, H * 0.32, W * 0.8, H * 0.28, '#777064', { font: SERIF, weight: 600 }); write(c, '1920', W / 2, H * 0.7, W * 0.42, H * 0.26, '#777064', { font: SERIF, weight: 600 }); }, 0.16, 2.35, z, { px: 64 });
+    S.box(0.3, 5.75, z, 0.4, 2.9, w, PLASTER, 0, 'k'); for (let i = 0; i <= 5; i++) S.box(0.53, 5.75, z - w / 2 + (w * i) / 5, 0.1, 3, 0.18, WOOD, M.BOARDS, 'k'); for (const y of [4.4, 6.4, 7.2]) S.box(0.53, y, z, 0.12, 0.2, w + 0.2, WOOD, M.BOARDS, 'k');
+    for (const [a, b] of [[-2.2, -1.5], [0.6, 1.3], [-0.4, -1.2], [2.2, 1.5]]) S.beam([0.54, 4.5, z + a], [0.54, 6.3, z + b], 0.13, WOOD, M.BOARDS); for (let i = 0; i < 5; i++) { const m = z - w / 2 + (w * (i + 0.5)) / 5; for (const s of [1, -1]) S.beam([0.54, 6.5, m - s * 0.36], [0.54, 7.1, m + s * 0.36], 0.09, WOOD, M.BOARDS); }
+    for (let i = 0; i < 5; i++) S.box(0.42, 4.15, z - w / 2 + (w * (i + 0.5)) / 5, 0.6, 0.45, 0.5, DARK_, M.BRICK); }
+  // The long wall with shuttered windows, a table of corbels and an arched door.
+  wall(-12.4, -0.9, 7.1); for (let i = 0; i < 16; i++) S.box(0.2, 4.35, -12 + i * 0.72, 0.24, 0.3, 0.3, DARK_, M.BRICK, 'k'); S.box(0.22, 4.58, -6.6, 0.28, 0.16, 11.2, DARK_, M.BRICK, 'k'); for (const z of [-2.6, -5.2, -7.8, -10.4]) { S.box(0.12, 5.6, z, 0.06, 1.3, 1, WOOD, M.BOARDS, 'k'); S.box(0.13, 6.35, z, 0.1, 0.24, 1.3, DARK_, M.BRICK, 'k'); } door(-6.4, 1.5, 2.8, 0.11, true); slit(-3.2, 1.3, 0.6, 0.9, 0.11); slit(-9.8, 1.3, 0.6, 0.9, 0.11);
+  wall(-l / 2, -12.4, 7.7); S.box(0.13, 1.6, -17.6, 0.08, 3, 2.6, 0x24282a, M.CHAINLINK, 'k');
+  // The round turret on its corbel.
+  { const z = -13.6, q = 1.55; S.tube([[0.35, 3.6, z], [0.35, 4.6, z], [0.35, 5.1, z]], [0.25, q * 0.92, q], 12, DARK_, M.BRICK); stage(S, 0.35, z, 5.1, 8.5, q, q, 12, BR, M.BRICK, { cap: true }); for (const y of [7.1, 7.8]) stage(S, 0.35, z, y, y + 0.16, q + 0.08, q + 0.08, 12, DARK_, M.BRICK, { cap: true }); for (let i = 0; i < 9; i++) { const a = -2 + i * 0.5; p.frame(0.35 + Math.cos(a) * q, 0, z - Math.sin(a) * q, a); p.draw.box(-0.1, 8.85, 0, 0.34, 0.6, 0.46, BR, M.BRICK, 'b'); if (i === 4 || i === 1) win(p.draw, 0.03, 5.6, 0, 0.62, 1.2, { cols: 2, rows: 1, arch: true, surround: 0.12, trim: DARK_, frame: WOOD, sill: true }); } p.frame(); }
+  // The new front: red blocks below, plaster above, white battlements, three arches.
+  const R: [number, number][] = [[143.4, -1867.4], [142.6, -1868.2], [139.1, -1868.4], [139, -1871.4], [135.6, -1873], [131, -1873.7], [123.7, -1872.4], [121.2, -1870.8], [120.7, -1868.9]], GREIGE = 0xb5a999, WHITE = 0xe0dace;
+  for (let i = 0; i + 1 < R.length; i++) {
+    const [q, m] = face(k, [...R[i], ...R[i + 1]] as AB, Y), D = q.draw, arch = i === 3 || i === 4 || i === 5;
+    q.box(-0.1, 3.95, 0, 0.4, 7.9, m + 0.1, GREIGE, CUT); sheet(D, -m / 2, m / 2, 0, 2.7, 0x9c5a4a, M.BRICK, 0.14); D.box(0.16, 2.8, 0, 0.16, 0.36, m + 0.1, WHITE, CUT, 'k'); D.box(0.16, 7.75, 0, 0.3, 0.3, m + 0.16, WHITE, CUT);
+    for (let j = 0, n = Math.max(1, Math.round(m / 0.95)); j < n; j++) D.box(0, 8.15, m / 2 - (m * (j + 0.5)) / n, 0.5, 0.56, (m / n) * 0.55, WHITE, CUT, 'b');
+    if (arch) for (const [z, w] of bays(m, m > 6 ? 2 : 1, 0.2)) win(D, 0.2, 0.1, z, Math.min(3.2, w - 0.9), 4.3, { cols: 3, rows: 4, arch: true, surround: 0.42, trim: WHITE, frame: 0x2a2d30, sill: false, lit: true });
+    if (i === 4) q.board(3.6, 0.8, (c, W, H) => { c.clearRect(0, 0, W, H); write(c, 'WINE  ·  SPIRITS', W / 2, H / 2, W * 0.96, H * 0.6, '#8e2f2a', { lit: true }); }, 0.2, 6, 0, { px: 56, cut: true });
+  }
 }
