@@ -80,7 +80,7 @@ Scores are my own, 0 to 10, for the likeness with the photo from the street. "Be
 
 ## Checks
 
-- On the final state: `tsc` clean, `book` 4/4, `fronts` 9/9. `houses` 3/4: it names walls beside hand-made pieces in other parts, none in this one. `free` 12/12 and `playgrounds` 2/2 passed just before the towers and Elm Street were added. The other suites were not run.
-- `tests/tools/sweep.mjs` over the whole map, phases scan, flood, try and sum, with everything here in it but before the last merge, the towers and the pages on Elm Street: 19 places without a way out, 18 in enclosures, one at (1190, 323), which is not in this part. The phases `gaps` and `walk` were not run.
+- On the last merge with the common branch: `tsc` clean, `book` 4/4, `houses` 4/4, `fronts` 9/9, `free` 12/12, `fourteen` 51/51. The other suites were not run on it.
+- `tests/tools/sweep.mjs` over the whole map, phases scan, flood, try and sum, with everything of this part in it but before the last merge: 18 places without a way out, 17 in enclosures, one at (-1527, -2109), none in this part. The phases `gaps` and `walk` were not run.
 - Triangles: at most about 78,000 in 15 calls from any of eleven spots on these streets. Over the guide of 6,000 for one building: the Three Arts Club (10,000, two long fronts), 1210 Astor (9,500), 10 E Schiller (9,700), the Racquet Club with 1355 beside it (8,800), 1500 Astor (8,300). The rest are groups of several houses.
 - No page here stands on a building that another part has a page for.
