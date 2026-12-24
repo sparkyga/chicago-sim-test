@@ -127,7 +127,7 @@ export class Tennis {
 
   /** Where on the map all this can be played: the pins end at the net, beside whoever waits there. */
   pins(groups: Group[]) {
-    const { g } = this, at = (name: string, c: Court) => { const [x, z] = c.world(2.4, -c.side * (c.w + 0.1)), look = c.world(1.6, -c.side * (c.w - 0.6)); return { name, x, z, look }; }, set = (id: string, spots: NonNullable<Pastime['spots']>) => { const p = g.games.list.find((q) => q.id === id)!; p.spots = [...(p.spots ?? []), ...spots]; };
+    const { g } = this, at = (name: string, c: Court) => { const [x, z] = c.world(-1.1, -c.side * (c.w + 0.3)), look = c.world(1.6, -c.side * (c.w - 0.6)); return { name, x, z, look }; }, set = (id: string, spots: NonNullable<Pastime['spots']>) => { const p = g.games.list.find((q) => q.id === id)!; p.spots = [...(p.spots ?? []), ...spots]; };
     const all = groups.flatMap((q) => q.courts), jump = (id: string, name: string) => { const a = (ARRIVE as unknown as Record<string, [number, number, [number, number]]>)[id]; return a ? { name, x: a[0], z: a[1], look: a[2] } : null; };
     const hosts = HOSTS.flatMap((h) => { const c = all.find((q) => q.kind === COURT && hypot(q.x - h.x, q.z - h.z) < 12), j = jump(h.id, h.place); return j ? [j] : c ? [at(h.place, c)] : []; });
     set('tennis', hosts); set('tennis-points', hosts);
