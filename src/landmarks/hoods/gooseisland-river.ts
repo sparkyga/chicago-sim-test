@@ -96,7 +96,7 @@ export function ogdenYard(k: Kit) {
 export function apron(k: Kit, ring: XZ[], d: number, color = 0xb9b4a8) {
   const p = k.at(ring[0][0], ring[0][1], 0, 0), D = p.draw, n = ring.length;
   ring.forEach((a, i) => { const b = ring[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, m = Math.max(1, Math.round(l / 5)); // the inside lies to the left of the way round: (uz, -ux)
-    for (let j = 0; j < m; j++) { const at = (t: number, e: number): [number, number, number] => { const s = Math.max(0.3, Math.min(l - 0.3, t)), x = a[0] + ux * t + uz * e, z = a[1] + uz * t - ux * e; return [x, k.ground(a[0] + ux * s - uz * 0.7, a[1] + uz * s + ux * 0.7) - 0.02, z]; }, q = [at((l * j) / m, -0.15), at((l * j) / m, d), at((l * (j + 1)) / m, d), at((l * (j + 1)) / m, -0.15)] as const, f = (v: [number, number, number]) => p.local(...v); D.quad(f(q[3]), f(q[2]), f(q[1]), f(q[0]), color, CUT, true); p.floors.quad(q[0], q[1], q[2], q[3], 0.5); }
+    for (let j = 0; j < m; j++) { const at = (t: number, e: number): [number, number, number] => { const s = Math.max(0.3, Math.min(l - 0.3, t)), x = a[0] + ux * t + uz * e, z = a[1] + uz * t - ux * e; return [x, k.ground(a[0] + ux * s - uz * 0.7, a[1] + uz * s + ux * 0.7) + 0.04, z]; }, q = [at((l * j) / m, -0.15), at((l * j) / m, d), at((l * (j + 1)) / m, d), at((l * (j + 1)) / m, -0.15)] as const, f = (v: [number, number, number]) => p.local(...v); D.quad(f(q[3]), f(q[2]), f(q[1]), f(q[0]), color, CUT, true); p.floors.quad(q[0], q[1], q[2], q[3], 0.5); }
   });
 }
 

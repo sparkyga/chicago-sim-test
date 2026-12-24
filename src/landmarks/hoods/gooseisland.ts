@@ -2,7 +2,7 @@ import type { Game } from '../../game/game';
 import { clear, clearWall, group, quarter } from '../exteriors/kit';
 import { josaphat, josaphatSchool } from './gooseisland-josaphat';
 import { loft1315, ogdenYard, wrigleyLantern, yard32 } from './gooseisland-river';
-import { cloverPark, facets, halstedStore, horween, liars, ludlow, southportLofts, webster1515, websterCinema, websterPlace } from './gooseisland-shops';
+import { cloverPark, facets, fullerton1237, halstedStore, horween, liars, ludlow, southportLofts, webster1515, websterCinema, websterPlace } from './gooseisland-shops';
 import { theatre } from './gooseisland-theatre';
 
 /** Goose Island, the river and the Clybourn corridor: what is added by hand to schools, churches, parks and houses, see world/book/gooseisland.ts for the walls themselves. */
@@ -38,4 +38,7 @@ export function gooseisland(g: Game) {
   paint([[-1082, -3], [-1080.4, 67.8], [-1064.6, 83], [-1053.2, 72], [-1053.4, 55.3], [-1039, 55.4], [-1039.3, 27], [-1059.5, -3.5]]);
   clear(g, -1476, 183, 8, { furniture: false }); clear(g, -1070, 82, 9, { furniture: false });
   group(g, 'southportlofts', -1066, 40, 300, southportLofts); group(g, 'horween', -1470, 178, 160, horween);
+  // Drawn whole: its glass stands back behind a free frame.
+  g.world.clearing([[-891, -573.5], [-890, -538], [-753, -541], [-753.5, -576.5]], { trees: false, furniture: false, cars: false, buildings: true });
+  group(g, 'fullerton1237', -822, -560, 'chunk', fullerton1237);
 }

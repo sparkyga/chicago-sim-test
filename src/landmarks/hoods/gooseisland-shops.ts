@@ -135,3 +135,19 @@ export function southportLofts(k: Kit) {
 }
 /** The last tannery of the city: dark clinker brick, window frames painted oxblood (both from the page), and a black board with the name. */
 export function horween(k: Kit) { const p = k.wall(-1475.8, 168.3, -1464.7, 188.4); p.draw.box(0.12, 4.35, 0, 0.16, 0.95, 10.4, 0x17191b, M.BOARDS, 'k'); p.board(10.2, 0.8, (c, w, h) => { box(c, 0, 0, w, h, '#17191b'); write(c, 'HORWEEN LEATHER CO', w / 2, h * 0.54, w * 0.94, h * 0.74, '#efece2', { font: 'Overpass, Arial, sans-serif', weight: 700 }); }, 0.22, 4.35, 0); }
+
+/** 1237 W Fullerton, Pappageorge Haymes 2007, after photographs: six storeys of glass between black slabs, and before them a frame of black steel that stands free on the sidewalk,
+ *  carries a beam along the roof and a shade of wooden slats over the shops. */
+const FULLERTON: XZ[] = [[-891.65, -574.12], [-890.82, -537.4], [-752.11, -540.5], [-752.93, -577.22]];
+export function fullerton1237(k: Kit) {
+  apron(k, FULLERTON, 5, 0xc3beb3); const p = k.wall(-752.93, -577.22, -891.65, -574.12), L = 138.75, BLACK = 0x232426, WOOD = 0x8a5230, X = -2.9, SLABS = [4.7, 8.4, 12.1, 15.8, 19.5, 23.3], ring = ring4(-36.4, X, -L / 2 + 0.2, L / 2 - 0.2);
+  volume(p, ring, -1, 23.9, 0x3c474e, M.GLASS, { parapet: 0.5, roof: 0xa9a7a1 });
+  each(p, ring, (D, l, i) => SLABS.forEach((y, f) => {
+    const y0 = f ? SLABS[f - 1] + 0.4 : 0.1, wall = !f && i !== 2; D.box(0.14, y, 0, 0.4, 0.8, l + 0.4, BLACK, 0, 'k'); if (wall) { D.box(0.06, 2.1, 0, 0.2, 4.6, l, 0x6f5c55, CUT, 'kb'); return; }
+    glaze(D, 0.05, y0, y - 0.4, -l / 2, l / 2, Math.round(l / (i === 2 ? 1.75 : 2.6)), 1, { glass: 0x506169, bar: 0xb9bfc2, lit: f ? 0.35 : 0.75, seed: f * 5 + i }); if (f) D.quad([0.12, y0 + 0.85, l / 2], [0.12, y0 + 0.85, -l / 2], [0.12, y0 + 0.93, -l / 2], [0.12, y0 + 0.93, l / 2], 0xb9bfc2);
+  }));
+  const D = p.draw, n = 17, step = (L - 0.8) / n; D.box(-0.35, 23.5, 0, 0.45, 0.7, L - 0.4, BLACK, G);
+  for (let i = 0; i <= n; i++) { const z = -L / 2 + 0.4 + i * step; D.box(-0.35, 11.5, z, 0.42, 24, 0.42, BLACK, G, 'b'); p.post(-0.35, z, 0.26, -0.5, 24); D.box((X - 0.35) / 2, 23.5, z, 2.4, 0.4, 0.3, BLACK, G, 'fk'); if (i % 3 === 1) D.box((X - 0.35) / 2, 12.1, z, 2.4, 0.24, 0.2, BLACK, G, 'fk'); }
+  p.frame(X, 0, 0); for (let i = 0; i < 26; i++) { const z = -L / 2 + 2.7 + i * 5.34; D.box(0.14, 14.3, z, 0.12, 18.4, 0.2, 0xb9bfc2, 0, 'ktb'); D.box(0.14, 2.3, z, 0.12, 4.4, 0.24, BLACK, 0, 'ktb'); if (i % 3 === 1) { D.box(0.12, 1.35, z + 2.6, 0.12, 2.7, 1.9, BLACK, 0, 'kb'); for (const s of [1, -1]) D.quad([0.2, 0.3, z + 2.6 + s * 0.45 + 0.34], [0.2, 0.3, z + 2.6 + s * 0.45 - 0.34], [0.2, 2.45, z + 2.6 + s * 0.45 - 0.34], [0.2, 2.45, z + 2.6 + s * 0.45 + 0.34], 0x5a6a70, M.WINDOW); } } p.frame(); // wide posts, which one still sees from across the street, and doors
+  for (let i = 0; i < n * 3; i++) D.box((X - 0.35) / 2, 4.85, -L / 2 + 0.4 + (i + 0.5) * (step / 3), 2.3, 0.34, 0.12, WOOD, M.BOARDS, 'fk'); D.box(-0.35, 4.85, 0, 0.24, 0.4, L - 0.8, BLACK, G);
+}
