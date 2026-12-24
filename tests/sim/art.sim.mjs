@@ -13,7 +13,9 @@ const Y = () => W.surface(...LOFT.ground).y + LOFT.floor, inside = () => Math.ab
 const [A, B] = LOFT.outline, far = D(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / far, (B[1] - A[1]) / far], arch = [A[0] + u[0] * LOFT.door, A[1] + u[1] * LOFT.door], step = (d) => [arch[0] - u[1] * d, arch[1] + u[0] * d];
 /** Let the room load while the elevator runs. */
 const ride = async () => { let n = 0; while (g.act?.peek?.().game === 'lift' && n < 60 * 9) { s.frame(); n++; if (n % 6 === 0) await pause(); } return n / 60; };
-const up = async () => { if (inside()) return true; if (g.act) { g.act.cancel?.(); g.act = null; } await s.put(...step(1.6), 0); s.run(0.3); if (!/elevator/.test(label())) return false; s.tap('KeyE'); await ride(); return inside(); };
+/** Before the studio doors, under the marquee and not on it. */
+const sidewalk = async () => { await s.put(...step(6), 0); const [x, z] = step(1.6); await s.put(x, z, 0, W.surface(x, z).y + 0.2); };
+const up = async () => { if (inside()) return true; if (g.act) { g.act.cancel?.(); g.act = null; } await sidewalk(); s.run(0.3); if (!/elevator/.test(label())) return false; s.tap('KeyE'); await ride(); return inside(); };
 const at = (x, z) => [ROOM.x + x, ROOM.z + z], to = (...l) => l.map(([x, z]) => walk(...at(x, z), 0.5)).at(-1);
 
 // ------------------------------------------------------------------------ the way up --
@@ -73,7 +75,7 @@ const at = (x, z) => [ROOM.x + x, ROOM.z + z], to = (...l) => l.map(([x, z]) => 
   t.ok(say === 'Down to the street' && d < 1 && Math.abs(P.y - W.surface(P.x, P.z).y) < 0.3 && gone && D(P.x - x0, P.z - z0) > 2 && !g.act && course.base[11] === undefined && stage.scene.getObjectByName('flatiron-lift')?.visible === false, `"${say}": ${secs.toFixed(1)} s, then the sidewalk, and one walks away from the door; the room is gone`);
   const bad = [];
   for (const [name, f] of Object.entries({ E: async () => s.tap('KeyE'), menu: async () => { I.active = false; I.clear(); s.run(0.6); I.active = true; }, keys: async () => { for (const k of ['Space', 'KeyX', 'Digit1', 'KeyT', 'KeyR', 'KeyV', 'Backspace']) s.tap(k); }, away: () => s.go(1500, 300) })) for (const when of [0.15, 1.2, 2.55]) for (const way of ['up', 'down']) {
-    if (way === 'up') { if (inside()) { [P.x, P.z] = at(17.2, 0.2); P.y = Y(); s.run(0.2); s.tap('KeyE'); await ride(); } await s.put(...step(1.6), 0); s.run(0.3); } else if (!(await up())) { bad.push(`no way up before ${name}`); continue; } else { [P.x, P.z] = at(17.2, 0.2); P.y = Y(); s.run(0.3); }
+    if (way === 'up') { if (inside()) { [P.x, P.z] = at(17.2, 0.2); P.y = Y(); s.run(0.2); s.tap('KeyE'); await ride(); } await sidewalk(); s.run(0.3); } else if (!(await up())) { bad.push(`no way up before ${name}`); continue; } else { [P.x, P.z] = at(17.2, 0.2); P.y = Y(); s.run(0.3); }
     s.tap('KeyE'); if (peek()?.game !== 'lift') { bad.push(`${way} does not start, "${label()}"`); continue; }
     for (let k = 0; k < when * 60 && g.act; k++) { s.frame(); if (k % 6 === 0) await pause(); } await f(); await ride(); s.run(0.6);
     const free = !W.collision.blocked(P.x, P.z, P.y + 0.3, P.y + 1.6), ok = name === 'away' ? !inside() && !stage.scene.getObjectByName('flatiron-room') && D(P.x - ROOM.x, P.z - ROOM.z) > 500 : way === 'up' ? inside() : !inside() && D(P.x - ax, P.z - az) < 2.5;
