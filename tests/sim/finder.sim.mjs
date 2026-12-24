@@ -40,6 +40,8 @@ async function walk(a, b, way = 'foot') {
   const ok = !G.waypoint, end = Math.hypot(P.x - goal.x, P.z - goal.z); G.waypoint = null; s.run(0.1); const done = F.course === null; s.run(0.2);
   return { ok, total, k: total / air, time, held, end, done, same: first };
 }
+// The survey of the map comes with the first waypoint. In a game that takes a blink, here twenty seconds of walking would go by.
+G.waypoint = { x: 0, z: 0, label: 'Anywhere' }; for (let i = 0; i < 1000 && !F.router.surveyed; i++) { s.run(1 / 30, null, 1 / 30); await new Promise((r) => setTimeout(r, 5)); } G.waypoint = null; s.run(0.2);
 for (const [a, b, way] of [['grant', 'northbeach'], ['massacre', 'oldtownschool'], ['hamlin', 'alphonsus'], ['musicbox', 'wrigley', 'bike']]) {
   const r = await walk(a, b, way), [from, to] = [place(a).n, place(b).n];
   t.ok(r.ok && r.k < 2.2 && r.done, `${way === 'bike' ? 'by bike' : 'on foot'} from ${from} to ${to}, following the arrow: ${r.why ?? `${Math.round(r.total)} m (${r.k.toFixed(2)} times the straight line) in ${r.time.toFixed(0)} s, held up ${r.held} times${r.ok ? '' : `, ends ${r.end.toFixed(0)} m away`}`}`);

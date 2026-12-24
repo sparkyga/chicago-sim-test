@@ -117,6 +117,8 @@ export class Finder {
       }
       // Where that does not work, from square to square as the scout went.
       const t = this.steps.length ? [] : S.trail(c.under, i, dots ? 34 : 12);
+      // A spot one stands on already is no help: pointing at it, the arrow would turn round and round.
+      while (from < t.length - 1 && Math.hypot(t[from][0] - P.x, t[from][2] - P.z) < 1.3) from++;
       for (let leg = 0; leg < (dots ? 7 : 1) && from < t.length; leg++) {
         const last = t.length - 1, reach = (k: number) => Math.hypot(t[k][0] - at[0], t[k][2] - at[2]) <= Math.max(far, 20);
         let k = from; while (k < last && reach(k + 1)) k++;
