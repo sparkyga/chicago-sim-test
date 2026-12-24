@@ -142,6 +142,8 @@ export class Kit {
   private boards = new Boards();
   readonly each: ((dt: number, dist: number) => void)[] = [];
   readonly extra: THREE.Object3D[] = [];
+  /** Runs when the group goes: for what it put outside its own root. */
+  readonly ends: (() => void)[] = [];
 
   constructor(readonly g: Game, readonly x: number, readonly z: number) { this.y = g.world.surface(x, z).y; }
 
@@ -166,7 +168,7 @@ export class Kit {
     if (b) { root.add(b.mesh); this.each.unshift((dt, d) => { if (!b.mesh.visible) b.paint(d < 110 || !this.g.settled ? Infinity : Math.max(3, dt * 250)); }); }
     if (this.extra.length) root.add(...this.extra);
     root.position.set(this.x, this.y, this.z);
-    return { root, solids: this.solids, floors: this.floors, update: this.each.length ? (dt, d) => { for (const f of this.each) f(dt, d); } : undefined };
+    return { root, solids: this.solids, floors: this.floors, update: this.each.length ? (dt, d) => { for (const f of this.each) f(dt, d); } : undefined, dispose: this.ends.length ? () => { for (const f of this.ends) f(); } : undefined };
   }
 }
 
@@ -181,11 +183,11 @@ export function group(g: Game, id: string, x: number, z: number, r: number | 'ch
     const k = new Kit(g, x, z);
     asked = false;
     for (const f of parts) f(k);
-    if (asked) { const w = warm(); k.each.push(() => { if (warm() !== w) g.sites.drop(name); }); }
+    if (asked) { const w = warm(); k.each.push(() => { if (warm() !== w) g.sites.renew(name); }); }
     let t = 0, wait = 0;
     // As soon as all of it is there, or nothing more is on its way. On a slow line some of it now is better than all of it later: the bridges to the docks are part of this.
-    if (k.early.size) k.each.push((dt) => { if ((t += dt) < 0.5) return; wait += t; t = 0; const here = [...k.early.values()].filter(([a, b]) => g.world.chunkAt(a, b)).length; if (here === k.early.size || (here && (!g.world.pending || wait > 4))) g.sites.drop(name); });
-    return k.built();
+    if (k.early.size) k.each.push((dt) => { if ((t += dt) < 0.5) return; wait += t; t = 0; const here = [...k.early.values()].filter(([a, b]) => g.world.chunkAt(a, b)).length; if (here === k.early.size || (here && (!g.world.pending || wait > 4))) g.sites.renew(name); });
+    const b = k.built(); b.root!.name = name; return b;
   } });
 }
 

@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { PALETTE } from '../world/classes';
+import { G, YEAR } from './leaves';
+import { DRIFT_LIFT, DRIFT_V, FAR_SNOW, TURF, TURF_GLSL } from './turf';
 import { BEAM, FACADE, GROUND, LIB, SPRAWL, SURFACE } from './glsl';
 
 const color = (h: number) => new THREE.Color().setHex(h, THREE.SRGBColorSpace);
@@ -14,9 +16,17 @@ export const U = {
   uLitP: { value: 0.4 },
   uWet: { value: 0 },
   uSnow: { value: 0 },
+  /** Ice along the banks and the shore, 0 to 1. */
+  uIce: { value: 0 },
   /** 1 full summer leaf, 0 bare. */
   uLeaf: { value: 1 },
   uLeafTint: { value: new THREE.Color(1, 1, 1) },
+  /** Leaves on the ground, dandelions and clover, falling snow: each 0 to 1. */
+  uFallen: { value: 0 }, uBloom: { value: 0 }, uFall: { value: 0 },
+  /** 1 while grass grows, 0 while it sleeps. */
+  uGreen: { value: 1 },
+  /** Depth of the snow in metres. */
+  uDeep: { value: 0 },
   uGrassTint: { value: new THREE.Color(1, 1, 1) },
   uWind: { value: new THREE.Vector2(2, 0.6) },
   /** Wave height on the lake in feet, or -1 to follow the wind. */
@@ -44,6 +54,13 @@ export const U = {
   uRoomS: { value: [0, 1, 2].map(() => new THREE.Vector4()) },
   uRoomL: { value: [0, 1, 2].map(() => new THREE.Vector4()) },
   uPal: { value: PALETTE.map((h) => v3(color(h))) },
+  /** Steep waves on the course that is being raced: middle, sine and cosine of the way they roll; half length, half width, height (0 for none) and crests; the time they are at. See game/race/bumps.ts. */
+  uSwA: { value: new THREE.Vector4(0, 0, 0, 1) },
+  uSwB: { value: new THREE.Vector4(1, 1, 0, 1) },
+  uSwT: { value: 0 },
+  /** The open boat somebody is driving: from the world into its hull, and 1 while there is one. The lake is left out inside of it, or it would stand in the cockpit whenever the stern goes down. */
+  uHull: { value: new THREE.Matrix4() },
+  uAfloat: { value: 0 },
 };
 
 interface Patch {
@@ -57,6 +74,8 @@ interface Patch {
   color?: string;
   /** Adds to totalEmissiveRadiance. */
   glow?: string;
+  /** Changes `normal`, the one the light uses, in view space. */
+  normal?: string;
   uniforms?: Record<string, { value: unknown }>;
 }
 
@@ -75,6 +94,9 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
         #ifdef USE_INSTANCING
           q = instanceMatrix * q; m = mat3(instanceMatrix) * m;
         #endif
+        #ifdef USE_BATCHING
+          q = batchingMatrix * q; m = mat3(batchingMatrix) * m;
+        #endif
         vWP = (modelMatrix * q).xyz; vWN = normalize(mat3(modelMatrix) * m); }`);
     if (p.vNormal) v = v.replace('#include <beginnormal_vertex>', p.vNormal);
     s.vertexShader = v;
@@ -89,6 +111,7 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
         vec4 rm = roomAt(vWP);
         gDry = 1.0 - rm.a;
         ${p.color ?? ''}`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${p.normal ?? ''}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         reflectedLight.directDiffuse *= rm.a;
         reflectedLight.indirectDiffuse = reflectedLight.indirectDiffuse * rm.a + diffuseColor.rgb * rm.rgb * (0.76 + 0.20 * n.y + 0.07 * n.x);`)
@@ -100,21 +123,80 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
 
 /** Hide geometry whose chunk is present in full detail. */
 const HIDE = `{ int c = int(ch + 0.5), n = int(uGrid.w); if (texelFetch(uMask, ivec2(c % n, c / n), 0).r > 0.5) transformed = vec3(0.0, -99999.0, 0.0); }`;
-const GRASSY = 'if (k >= 11 && k <= 15 || k == 19) c *= uGrassTint;';
+
+/** What every ground shader looks up first: `px` size of a pixel in metres, `lies` and `wide` from the cover map, noise in four sizes at three scales. */
+const LOOK = `float px = max(fwidth(vWP.x), fwidth(vWP.z));
+      vec3 bump = vec3(0.0); vec4 lies, wide; coverAt(w, lies, wide);
+      vec3 nA = noise4(w * TURN, 290.0).rgb; vec4 nB = noise4(w, 33.0), nF = noise4(w, 4.7);`;
+
+/** `bump` is a slope in world space. */
+const TILT = 'normal = normalize(normal + mat3(viewMatrix) * bump);';
 
 /** Ground and decks: colour and pattern come from the class id per vertex. */
 export function groundMaterial() {
   return lambert({
-    name: 'ground',
+    name: 'ground', uniforms: TURF, normal: TILT,
     vHead: 'attribute float cls;\nflat varying float vCls;',
     vBegin: 'vCls = cls;',
-    fHead: `flat varying float vCls;\nuniform vec3 uPal[48];\nuniform vec3 uGrassTint;\n${GROUND}`,
+    fHead: `flat varying float vCls;\nuniform vec3 uPal[48];\n${GROUND}\n${TURF_GLSL}`,
     color: `int k = int(vCls + 0.5);
       vec3 c = uPal[k];
-      ${GRASSY}
-      float hold = 1.0, px = max(fwidth(vWP.x), fwidth(vWP.z));
-      if (n.y > 0.5) groundDetail(c, k, w, px, hold); else c *= 0.92 + 0.1 * vnoise(vec2(w.x + w.y, vWP.y) * 1.7);
-      diffuseColor.rgb = weathered(c, n, w, hold);`,
+      float hold = 1.0;
+      ${LOOK}
+      if (n.y > 0.5) { if (!soft(k)) groundDetail(c, k, w, px, hold); turf(c, k, w, px, lies, wide, nA, nB, nF); }
+      else if (k == 24) { // the bank of a pond: earth and roots, stones, and green that creeps down
+        vec4 q = noise4(vec2(w.x + w.y, vWP.y * 1.7), 3.1), r = noise4(vec2((w.x - w.y) * 0.8, vWP.y), 1.3);
+        c = SOIL * (0.75 + 0.9 * q.b) * (0.8 + 0.5 * r.b);
+        c = mix(c, vec3(0.27, 0.255, 0.23) * (0.75 + 0.5 * r.a), smoothstep(0.58, 0.66, q.g * 0.55 + 0.45 * q.b));
+        c = mix(c, uPal[14] * (0.45 + 0.4 * r.b), smoothstep(0.42, 0.62, r.g) * (0.25 + 0.45 * uGreen));
+      } else c *= 0.92 + 0.1 * vnoise(vec2(w.x + w.y, vWP.y) * 1.7);
+      diffuseColor.rgb = groundSnow(c, k, n, w, px, lies, wide, nA, nB, nF, hold, bump);`,
+  });
+}
+
+/** Snow with a thickness, over lawns and along the curbs. See world/build/drift.ts. */
+export function driftMaterial() {
+  return lambert({
+    name: 'drift', uniforms: TURF, normal: TILT,
+    vHead: DRIFT_V, vBegin: DRIFT_LIFT,
+    fHead: `varying vec2 vSide;\nvarying float vBank;\nuniform vec3 uPal[48];\n${TURF_GLSL}`,
+    color: `${LOOK}
+      vec3 c;
+      if (vBank > 0.5) { // clean on top, grey where the plow and the cars have been
+        float grey = (1.0 - vSide.y) * (0.35 + 0.9 * nB.g) * (1.0 - 0.6 * uFall);
+        c = mix(SNOW, vec3(0.36, 0.35, 0.35), clamp(grey * 0.75 + 0.25 * smoothstep(0.5, 0.7, nF.r), 0.0, 0.85)) * (0.90 + 0.16 * nF.g);
+        bump = vec3(nF.g - 0.5, 0.0, nF.b - 0.5) * 0.5 * (1.0 - smoothstep(0.02, 0.1, px));
+      } else if (vSide.x > 0.5) c = SNOW * (0.84 + 0.12 * vSide.y + 0.10 * (nF.b - 0.5)); // where a shovel cut it
+      else c = groundSnow(uPal[11], 11, n, w, px, lies, wide, nA, nB, nF, 1.0, bump);
+      diffuseColor.rgb = c;`,
+  });
+}
+
+/** Metres a second the steep waves roll. */
+export const PACE = 2.4;
+/** The steep waves at a point: height, slope along the way they roll, how near a crest it is, and how much of a wave there is at all. `swell` in game/race/bumps.ts is the same for the hull. */
+export const ROLLERS = /* glsl */ `
+uniform vec4 uSwA, uSwB; uniform float uSwT;
+vec4 rollers(vec2 p) {
+  if (uSwB.z <= 0.0) return vec4(0.0);
+  vec2 d = p - uSwA.xy; float u = -uSwA.z * d.x - uSwA.w * d.y, v = uSwA.w * d.x - uSwA.z * d.y, f = smoothstep(0.0, 1.0, clamp((1.0 - abs(u) / uSwB.x) / 0.35, 0.0, 1.0)) * smoothstep(0.0, 1.0, clamp((1.0 - abs(v) / uSwB.y) / 0.35, 0.0, 1.0));
+  float a = (u - uSwT * ${PACE.toFixed(1)}) * uSwB.w + 0.5 * sin(v * 0.13), b = 0.5 + 0.5 * sin(a), h = pow(b, 1.4);
+  return vec4(uSwB.z * f * h, uSwB.z * f * 0.7 * pow(max(b, 0.001), 0.4) * cos(a) * uSwB.w, h * f, f);
+}
+`;
+/** The lake itself, heaped up. Where there is no height left it looks like the water around it. */
+export function rollerMaterial() {
+  return lambert({
+    name: 'rollers',
+    vHead: ROLLERS,
+    vNormal: 'vec4 rr = rollers((modelMatrix * vec4(position, 1.0)).xz); vec3 objectNormal = normalize(vec3(0.0, 1.0, rr.y));',
+    vBegin: 'transformed.y += rr.x + 0.015;',
+    fHead: `uniform vec3 uPal[48];\nuniform vec2 uWind;\nuniform float uWaves;\n${WATER}\n${ROLLERS}`,
+    color: `vec4 r = rollers(w); gSlope = -uSwA.zw * r.y; vec2 q = vec2(dot(w, vec2(uSwA.w, -uSwA.z)), dot(w, uSwA.zw)); // along a crest, and across it
+      float lace = vnoise(q * vec2(1.5, 2.6)) * 0.42 + vnoise(q * vec2(4.6, 7.0) + 5.0) * 0.36 + vnoise(q * vec2(13.0, 17.0)) * 0.22, over = smoothstep(0.66, 1.0, r.z), back = smoothstep(0.15, 0.8, r.z) * step(0.0, -r.y);
+      gCrest = 0.88 * smoothstep(0.74, 0.86, lace + 0.25 * over + 0.08 * back) * smoothstep(0.1, 0.4, r.z);
+      vec3 c = uPal[27]; water(c, glow, 27, w, V, length(cameraPosition - vWP)); diffuseColor.rgb = c * (1.0 + r.w * (0.30 * r.z - 0.16));`,
+    glow: '',
   });
 }
 
@@ -124,13 +206,30 @@ export function waterMaterial() {
     vHead: 'attribute float cls;\nflat varying float vCls;',
     vNormal: 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);',
     vBegin: 'vCls = cls;',
-    fHead: `flat varying float vCls;\nuniform vec3 uPal[48];\nuniform vec2 uWind;\nuniform float uWaves;\n${WATER}`,
-    color: 'int k = int(vCls + 0.5);\nvec3 c = uPal[k];\nwater(c, glow, k, w, V, length(cameraPosition - vWP));\ndiffuseColor.rgb = c;',
+    fHead: `flat varying float vCls;\nuniform vec3 uPal[48];\nuniform vec2 uWind;\nuniform float uWaves;\nuniform mat4 uHull;\nuniform float uAfloat;\n${WATER}`,
+    // The inside of the motorboat in game/models.ts, seen from above; a little wider toward the rail.
+    color: 'if (uAfloat > 0.5) { vec3 h = (uHull * vec4(vWP, 1.0)).xyz; float u = h.x + 0.6; if (h.x > -2.69 && abs(h.z) < min(min(0.98 + u * 0.048, 0.98 - u * 0.065), min(1.22 - h.x * 0.318, 1.895 - h.x * 0.625)) + 0.2 * (h.y - 0.14)) discard; }\nint k = int(vCls + 0.5);\nvec3 c = uPal[k];\nwater(c, glow, k, w, V, length(cameraPosition - vWP));\ndiffuseColor.rgb = c;',
     glow: '',
   });
 }
 
 export const WATER = /* glsl */ `
+/** Ice at the edge of the water in deep winter: a sheet as wide as the cold makes it, its rim ragged, and pancakes that float before it.
+ *  \`sh\` metres to the bank, \`wide\` how far it reaches. x: how much of it covers this spot, y: how white it is. */
+vec2 rimIce(vec2 w, float sh, float wide, float dist) {
+  wide *= uIce * (0.45 + 1.1 * vnoise(w * 0.040 + 7.0));
+  float in_ = wide - sh + 2.2 * (vnoise(w * 0.30) - 0.5) + 0.8 * (vnoise(w * 1.4) - 0.5), px = max(fwidth(w.x), fwidth(w.y)), lie = smoothstep(-px, px + 0.06, in_);
+  float snow = smoothstep(0.55 - 0.5 * uSnow, 0.95 - 0.5 * uSnow, vnoise(w * 0.5 + 3.0) * 0.6 + 0.4 * vnoise(w * 2.3) + 0.12 * min(in_, 3.0)), crack = 1.0 - smoothstep(0.004, 0.022 + px, abs(vnoise(w * 0.55 + 20.0) - 0.5) * 0.9);
+  float white = max(snow, 0.55 * crack * (1.0 - smoothstep(0.1, 0.5, px)));
+  if (lie < 0.99 && in_ > -6.0 && px < 0.5) { // pancakes, fewer the farther out
+    vec2 q = (w + 0.10 * vec2(sin(uTime * 0.7 + w.y * 0.5), cos(uTime * 0.6 + w.x * 0.4))) / 1.15, i = floor(q), f = fract(q) - 0.5;
+    float r = h21(i + 5.0), size = 0.20 + 0.24 * h21(i + 9.0), d = length(f - (vec2(h21(i + 1.0), h21(i + 2.0)) - 0.5) * 0.4) + 0.07 * (vnoise(w * 4.0) - 0.5), b = px / 1.15;
+    float cake = (1.0 - smoothstep(size - b, size + b, d)) * step(r, 0.92 + in_ * 0.16) * (1.0 - smoothstep(0.2, 0.5, px));
+    white = mix(mix(0.35 + 0.5 * uSnow, 0.95, smoothstep(size - 0.09, size - 0.03, d)), white, lie); lie = max(lie, cake);
+  }
+  return vec2(lie, white);
+}
+vec2 gSlope = vec2(0.0); float gCrest = 0.0; // more slope and foam than the wind makes: rollers
 void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
   vec3 ax = k == 27 ? auxAt(w) : vec3(0.0);
   vec2 gu = (w - uGrid.xy) / (uGrid.z * uGrid.w);
@@ -145,7 +244,7 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
   g += vec2(1.0, 0.18) * cos(a1) * 0.10 * see.x / (1.0 + dist * dist * 2e-6);
   g += vec2(0.9, 0.4) * cos(a2) * 0.085 * see.y / (1.0 + dist * dist * 6e-5);
   g += vec2(0.8, -0.6) * cos(a3) * 0.07 * see.z / (1.0 + dist * dist * 6e-4);
-  g = (g.x * wd + g.y * sd) * amp;
+  g = (g.x * wd + g.y * sd) * amp + gSlope;
   vec3 N = normalize(vec3(-g.x, 1.0, -g.y));
   float fr = 0.03 + 0.97 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
   fr = min(fr, 0.72);
@@ -162,13 +261,19 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
     float foam = ((1.0 - smoothstep(0.5, 1.8, sh)) * 0.7 + smoothstep(0.90, 1.0, run) * (1.0 - smoothstep(8.0, 30.0, sh)) * amp) * smoothstep(0.2, 0.8, open);
     foam = clamp(foam * smoothstep(0.25, 0.7, lace + 0.15), 0.0, 1.0);
     foam += open * smoothstep(6.5, 13.0, sp) * smoothstep(0.80, 0.93, vnoise(q * vec2(0.35, 0.1) - vec2(t * 0.5, 0.0))) * smoothstep(0.45, 0.8, lace) * 0.8 / (1.0 + dist * 0.002);
+    foam = max(foam, clamp(gCrest, 0.0, 1.0));
     c = mix(c, vec3(0.86, 0.90, 0.90), foam);
     fr *= 1.0 - foam;
   } else c *= 0.9 + 0.2 * vnoise(w * 0.05);
+  float open_ = 1.0;
+  if (uIce > 0.0 && k != 28) {
+    float sh = k == 27 ? ax.y : texture(uAux, gu).g * 63.75;
+    if (sh < 28.0) { vec2 ice = rimIce(w, sh, k == 27 ? mix(3.5, 11.0, open) : 4.2, dist); c = mix(c, mix(vec3(0.27, 0.36, 0.41), vec3(0.88, 0.92, 0.98), ice.y * (k == 27 ? 1.0 : smoothstep(3.4, 0.8, sh) * 0.75 + 0.25)), ice.x); open_ = 1.0 - ice.x; fr *= 1.0 - 0.85 * ice.x; }
+  }
   c *= 1.0 - fr;
   glow += skyAt(R) * fr;
   float s = max(dot(R, uSunDir), 0.0);
-  glow += uSunCol * (pow(s, 220.0) * 1.6 + pow(s, 24.0) * 0.10);
+  glow += uSunCol * (pow(s, 220.0) * 1.6 + pow(s, 24.0) * 0.10) * open_;
   // Street lamps along the shore leave streaks in the water.
   if (uNight > 0.0) glow += LAMP * uNight * fr * 1.6 * auxAt(w - V.xz * (5.0 + 14.0 * mix(0.6, abs(sin(a2)), see.y))).x;
 }
@@ -236,9 +341,9 @@ export function propMaterial(double = false, bend?: Bending) {
         glow = c * o * 2.2;
         c *= 0.25 + 0.75 * o;
       } else if (k == 8) glow = c * (0.25 + 1.2 * uNight);
-      else if (k == 9 || k == 10) { // glass, gloss paint
+      else if (k == 9 || k == 10 || k == 15) { // glass, gloss paint, gloss paint with lamps on it at night
         float f = pow(1.0 - abs(dot(n, V)), 4.0);
-        glow = skyAt(reflect(-V, n)) * (k == 9 ? 0.10 + 0.75 * f : 0.035 + 0.45 * f);
+        glow = skyAt(reflect(-V, n)) * (k == 9 ? 0.10 + 0.75 * f : 0.035 + 0.45 * f) + (k == 15 ? c * uNight * 0.3 : vec3(0.0));
       } else if (k == 11) glow = c * (0.06 + 1.3 * uNight); // tail light
       else if (k == 12) glow = c * 1.5; // always lit
       else if (k == 14) { float f = step(fract(uTime * 0.85 + dot(floor(w * 0.7), vec2(0.37, 0.61))), 0.42); glow = c * f * (1.2 + 1.6 * uNight); c *= 0.45 + 0.55 * f; } // amber lamp that blinks
@@ -296,43 +401,29 @@ export function glassMaterial(tint = 0xbfd8d8, opacity = 0.16) {
   }, { color: tint, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
 }
 
-/** Trees: leaf density and colour follow the season. With THIN defined, crowns have holes for the weeks in between. */
-export function treeMaterial(far = false) {
+/** Trees beyond the detailed chunks: ten triangles each, in the colours of their species. */
+export function farTreeMaterial() {
   return lambert({
-    name: far ? 'fartree' : 'tree',
-    vHead: far
-      ? 'attribute vec4 tpos;\nattribute vec3 tdat;\nattribute float ch;\nuniform float uThin;\nvarying vec4 vT;'
-      : 'attribute float crown;\nattribute vec3 hub;\nuniform float uLeaf;\nvarying vec4 vT;',
-    vBegin: far
-      ? `float sd = fract(tpos.x * 0.37 + tpos.z * 0.71);
+    name: 'fartree',
+    uniforms: G,
+    vHead: `attribute vec4 tpos;\nattribute vec3 tdat;\nuniform float uThin;\nvarying vec4 vT;\nflat varying vec4 vWear;\n${YEAR}`,
+    vBegin: `float sort = floor(tdat.z), sd = fract(tdat.z) / 0.9;
          float away = distance(cameraPosition.xz, tpos.xz + modelMatrix[3].xz), wide = tdat.y * uThin * (1.0 + 0.5 * smoothstep(900.0, 2300.0, away));
-         transformed = vec3(tpos.x + position.x * wide, tpos.y + position.y * tdat.x, tpos.z + position.z * wide);
-         vT = vec4(1.0, sd, position.y, 0.0);
-         { int c = int(tpos.w + 0.5), n = int(uGrid.w); if (texelFetch(uMask, ivec2(c % n, c / n), 0).r > 0.5) transformed = vec3(0.0, -99999.0, 0.0); }`
-      : `float sd = fract(dot(instanceMatrix[3].xz, vec2(0.37, 0.71)));
-         if (crown > 0.5) transformed = mix(hub, transformed, 0.84 + 0.16 * uLeaf);
-         { float s = crown * position.y * position.y, a = uTime * (1.1 + sd) + instanceMatrix[3].x * 0.2; transformed.xz += (uWind * 0.006 + vec2(sin(a), cos(a * 0.8)) * 0.012 * (0.4 + length(uWind) * 0.12)) * s; }
-         vT = vec4(crown, sd, position.y, 0.0);`,
-    fHead: 'varying vec4 vT;\nuniform float uLeaf;\nuniform vec3 uLeafTint;',
-    color: `vec3 c = vec3(0.17, 0.125, 0.09);
-      if (vT.x > 0.5) {
-        #ifdef THIN
-        // Half in leaf: what is there of the crown, in clumps, and some trees later than others.
-        { float k = clamp(uLeaf + 1.1 * (vT.y - 0.5) * uLeaf * (1.0 - uLeaf), 0.0, 1.0); if (0.62 * vnoise3(vWP * 2.3) + 0.38 * vnoise3(vWP * 6.1) > mix(0.24, 0.82, k)) discard; }
-        #endif
-        ${far ? 'float g = vnoise(vWP.xz * 0.6);' : 'float g = vnoise3(vWP * vec3(1.1, 1.5, 1.1)) * 0.65 + 0.35 * vnoise3(vWP * 3.4);'}
-        vec3 leaf = mix(vec3(0.115, 0.255, 0.07), vec3(0.29, 0.40, 0.10), vT.y * 0.55 + 0.35 * g) * uLeafTint;
-        c = leaf * (0.50 + 0.85 * g);
-        ${far ? `// Bare trees far away are a see-through haze of twigs (alpha to coverage).
-        float full = smoothstep(0.1, 0.8, uLeaf);
-        diffuseColor.a = mix(0.42, 1.0, full);
-        c = mix(vec3(0.105, 0.088, 0.075), c, full);` : ''}
-        c *= 0.62 + 0.5 * smoothstep(0.25, 1.0, vT.z);
-      }
-      diffuseColor.rgb = weathered(c, n, w, ${far ? '0.8 * uLeaf' : '0.8'});`,
+         float fir = step(9.5, sort), hi = step(0.5, position.y);
+         wide *= mix(sort < 0.5 ? mix(0.72, 1.18, hi) : sort > 3.5 && sort < 5.5 ? mix(1.0, 0.7, hi) : 1.0, mix(1.0, sort > 10.5 ? 0.6 : 0.12, hi), fir);
+         transformed = vec3(tpos.x + position.x * wide, tpos.y + (position.y - (sort > 9.5 && sort < 10.5 ? 0.24 * (1.0 - hi) : 0.0)) * tdat.x, tpos.z + position.z * wide);
+         vWear = wear(sort, sd, 0); { vec4 b = wear(sort, sd, 1); vWear.rgb = mix(mix(vec3(0.105, 0.088, 0.075), b.rgb, b.a * 0.5), vWear.rgb, vWear.a); }
+         vT = vec4(fir, sd, position.y, 0.0);
+         { int c = int(tpos.w + 0.5), n = int(uGrid.w); if (texelFetch(uMask, ivec2(c % n, c / n), 0).r > 0.5) transformed = vec3(0.0, -99999.0, 0.0); }`,
+    fHead: 'varying vec4 vT;\nflat varying vec4 vWear;',
+    // Bare trees far away are a see-through haze of twigs (alpha to coverage).
+    color: `float g = vnoise(vWP.xz * 0.6);
+      vec3 c = mix(vec3(dot(vWear.rgb, vec3(0.3, 0.6, 0.1))), vWear.rgb, 0.84) * mix(1.0, 0.50 + 0.52 * g, vWear.a) * mix(vec3(0.94, 0.96, 1.05), vec3(1.10, 1.05, 0.86), vT.y) * (0.55 + 0.5 * smoothstep(0.25, 1.0, vT.z));
+      diffuseColor.a = mix(0.62, 1.0, vWear.a);
+      diffuseColor.rgb = weathered(c, n + vec3(0.0, 0.2 * vT.x, 0.0), w, mix(0.45, 0.8, vWear.a));`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, 5.0) * 0.55;',
   // Alpha only decides how many samples a far tree covers. It must not reach the canvas, or the page would show through.
-  }, far ? { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor } : { side: THREE.FrontSide });
+  }, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
 }
 
 /** Cars and other instanced props with per-instance paint. */
@@ -367,7 +458,7 @@ export function farGroundMaterial(classes: THREE.DataTexture, res: number, outer
   return lambert({
     name: 'farground',
     uniforms: { uCls: { value: classes }, uOuter: { value: outer }, uRes: { value: new THREE.Vector2(res, half) } },
-    fHead: `uniform sampler2D uCls;\nuniform sampler2D uOuter;\nuniform vec2 uRes;\nuniform vec3 uPal[48];\nuniform vec3 uGrassTint;\nuniform vec2 uWind;\nuniform float uWaves;\nuniform sampler2D uMask;\n${SPRAWL}\n${WATER}\nbool loaded(vec2 g) { return g.x >= 0.0 && g.y >= 0.0 && g.x < uGrid.w && g.y < uGrid.w && texelFetch(uMask, ivec2(g), 0).r > 0.5; }`,
+    fHead: `uniform sampler2D uCls;\nuniform sampler2D uOuter;\nuniform vec2 uRes;\nuniform vec3 uPal[48];\nuniform vec2 uWind;\nuniform float uWaves;\nuniform sampler2D uMask;\n${SPRAWL}\n${WATER}\n${FAR_SNOW}\nbool loaded(vec2 g) { return g.x >= 0.0 && g.y >= 0.0 && g.x < uGrid.w && g.y < uGrid.w && texelFetch(uMask, ivec2(g), 0).r > 0.5; }`,
     color: `
       vec2 g = (w - uGrid.xy) / uGrid.z;
       ivec2 q = ivec2(floor((w - uGrid.xy) / uRes.x)), sz = textureSize(uCls, 0);
@@ -379,11 +470,10 @@ export function farGroundMaterial(classes: THREE.DataTexture, res: number, outer
         && min(min(texelFetch(uCls, max(q - ivec2(1, 0), 0), 0).r, texelFetch(uCls, min(q + ivec2(1, 0), sz - 1), 0).r), min(texelFetch(uCls, max(q - ivec2(0, 1), 0), 0).r, texelFetch(uCls, min(q + ivec2(0, 1), sz - 1), 0).r)) > 0.0) discard;
       if (k == 0) k = int(texture(uOuter, w / (2.0 * uRes.y) + 0.5).r * 255.0 + 0.5);
       vec3 c = uPal[k];
-      ${GRASSY}
       if (k >= 27 && k <= 29) water(c, glow, k, w, V, length(cameraPosition - vWP));
       else {
         if (k == 36) c = sprawl(w, max(fwidth(w.x), fwidth(w.y)));
-        c = weathered(c * (0.93 + 0.12 * vnoise(w * 0.03)), vec3(0.0, 1.0, 0.0), w, 0.9);
+        c = farSnow(c * (0.93 + 0.12 * vnoise(w * 0.03)), k, w);
         if (k == 36) glow += LAMP * uNight * (0.03 + 0.5 * step(0.985, h21(floor(w / 14.0))) * smoothstep(9.0, 2.0, fwidth(w.x)));
       }
       diffuseColor.rgb = c;`,

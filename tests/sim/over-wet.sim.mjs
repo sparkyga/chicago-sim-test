@@ -27,9 +27,9 @@ const note = (how, r) => { const T = (tally[how] ??= { n: 0, self: 0, magic: 0, 
 }
 // ------------------------------------------------------------- in the air --
 {
-  const N = Number(process.env.SPOTS ?? 48), KIND = ['jetpack', 'lcar', 'heli'];
+  const N = Number(process.env.SPOTS ?? 64), KIND = ['jetpack', 'lcar', 'heli', 'plane'];
   for (let k = 0; k < N; k++) {
-    const f = (k + rnd()) / N, how = KIND[k % 3], [x, z, yaw] = at(f, -230), a = yaw + (rnd() - 0.5) * 1.4, name = `${how} at ${x.toFixed(0)}, ${z.toFixed(0)}`;
+    const f = (k + rnd()) / N, how = KIND[k % 4], [x, z, yaw] = at(f, -230), a = yaw + (rnd() - 0.5) * 1.4, name = `${how} at ${x.toFixed(0)}, ${z.toFixed(0)}`;
     await s.go(x, z, { yaw: a }); G.retire(true); G.summon('jetpack');
     if (!G.riding) { bad.push(`no ${name}`); continue; }
     G.current.y = P.y = 150 + rnd() * 60; G.current.grounded = false; if (how !== 'jetpack') G.summon(how);

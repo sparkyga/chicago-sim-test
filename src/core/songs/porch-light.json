@@ -1,0 +1,1 @@
+{"title": "Porch Light", "seconds": 154, "line": "Two porches, one tune", "where": {"home": 1.0, "busy": 0.5, "park": 0.4}, "hour": {"night": 1.0, "late": 0.5}, "sky": {"clear": 1.0, "cloud": 1.0}, "doing": {"walk": 1.0, "ride": 0.4, "game": 0.4}, "early": true}

@@ -27,6 +27,16 @@ export const standUp = (h = 0.45) => once(`up${h.toFixed(2)}`, () => move([
   { t: 1.4, hip: [0, 0.92, 0], hl: 1, cl: 2, R: [0.05, 0.885, 0.265], L: [0.05, 0.885, -0.265], rf: [0.11, 0.115, -9] },
 ]));
 
+/** Up from the ground. It begins in the last pose of `sitDown` in `modes.ts` (the gesture "Sit down"): one hand behind, one on the knee. The nose comes forward, the feet come in, the hand pushes, then the legs do. */
+export const getUp = () => once('getUp', () => move([
+  { t: 0, hip: [-0.24, 0.125, 0], hl: -11, cl: -11, look: [0, 0], R: [-0.53, 0.07, 0.2], L: [0.17, 0.5, -0.11], eR: [-1, 0.1, 0.55], fR: [-0.8, 0, 0.6], pR: [0, -1, 0], gR: 0.08, rf: [0.49, 0.16, -6, -14], lf: [0.315, -0.13, 6] },
+  { t: 0.34, hip: [-0.22, 0.14, 0.02], hl: 8, cl: 24, look: [0, -10], R: [-0.44, 0.08, 0.27], L: [0.3, 0.44, -0.17], eR: [-1, 0.2, 0.55], fR: [-0.3, 0, 1], pR: [0, -1, 0], gR: 0.08, rf: [0.2, 0.17, -12, 0], lf: [0.2, -0.13, 6, 6] },
+  { t: 0.66, hip: [-0.1, 0.3, 0.03], hl: 34, cl: 60, cy: 10, look: [0, -20], R: [-0.06, 0.2, 0.36], L: [0.46, 0.4, -0.2], gR: 0.15, rf: [0.2, 0.17, -12, 8], lf: [0.13, -0.13, 8, 16] },
+  { t: 0.98, hip: [0, 0.55, 0.01], hl: 36, cl: 56, cy: 4, look: [0, -14], R: [0.24, 0.46, 0.27], L: [0.38, 0.52, -0.2], rf: [0.2, 0.17, -12], lf: [0.13, -0.13, 8] },
+  { t: 1.32, hip: [0.05, 0.82, 0], hl: 16, cl: 24, look: [0, -6], R: [0.2, 0.74, 0.24], L: [0.22, 0.74, -0.24] },
+  { t: 1.7, hip: [0.06, 0.92, 0], hl: 1, cl: 2, R: [0.11, 0.885, 0.265], L: [0.11, 0.885, -0.265] },
+]));
+
 /** Up onto something in front: a wall, a ledge, a box, `h` metres high (0.5 to 1.1), its edge 0.35 m ahead. Hands on it, a knee, then up. The figure ends 0.62 m ahead (`root` says so) and `h` higher, which whoever plays it adds in the last moment. */
 export const climb = (h = 0.85) => once(`climb${h.toFixed(2)}`, () => {
   const on = (x: number, z: number): [number, number, number] => [x, h + 0.06, z], low = Math.max(0, 0.85 - h); // farther down to something low

@@ -1,6 +1,6 @@
 import type { Game } from './game';
 
-interface Step { text: string; /** The same for fingers. */ tap: string; keys: string[]; /** The same for a controller, with its buttons. */ pad: [string, string[]]; /** 0..1 */ done: (dt: number) => number }
+interface Step { text: string; /** The same for fingers. */ tap: string; keys: string[]; /** The same for a controller, with its buttons. */ pad: [string, string[]]; /** 0..1 */ done: (dt: number) => number; /** Is the vehicle there that the step before has fetched? */ has?: () => boolean }
 
 /** Seven short things to try. Each one ends when it has been done. */
 export class Tutorial {
@@ -15,11 +15,11 @@ export class Tutorial {
     const P = g.player, G = g.garage, go = (need: number, ok: () => boolean) => (dt: number) => { if (ok()) this.a += Math.hypot(P.vx, P.vz) * dt; return this.a / need; };
     this.steps = [
       { text: 'Look around', tap: 'Drag on the right side to look around', keys: ['Mouse'], pad: ['Look around', ['Right stick']], done: () => Math.min(1, g.looked / 2.2) },
-      { text: 'Walk down the path. Shift runs, Space jumps.', tap: 'Walk down the path with your left thumb', keys: ['W', 'A', 'S', 'D'], pad: ['Walk down the path. Press the stick to run, A jumps.', ['Left stick']], done: go(14, () => G.walking) },
+      { text: 'Walk down the path. Shift runs, Space jumps.', tap: 'Walk down the path with your left thumb', keys: ['W', 'A', 'S', 'D'], pad: ['Walk down the path. Press the stick to run, A jumps.', ['Left stick']], done: go(14, () => !g.act) }, // or ride, for those who found the bike first
       { text: 'Get your bike', tap: 'Tap Rides and pick the bike', keys: ['1'], pad: ['Open the garage and get your bike', ['Up']], done: () => (G.def?.id === 'bike' ? 1 : 0) },
-      { text: 'Ride it. E gets you off, H rings the bell.', tap: 'Ride it. The left thumb steers.', keys: ['W'], pad: ['Ride it. X gets you off, LB rings the bell.', ['Left stick']], done: go(45, () => G.def?.id === 'bike') },
+      { text: 'Ride it. E gets you off, H rings the bell.', tap: 'Ride it. The left thumb steers.', keys: ['W'], pad: ['Ride it. X gets you off, LB rings the bell.', ['Left stick']], has: () => G.def?.id === 'bike', done: go(45, () => G.def?.id === 'bike') },
       { text: 'Put on the jetpack', tap: 'Tap Rides again and put on the jetpack', keys: ['2'], pad: ['Open the garage again and put on the jetpack', ['Up']], done: () => (G.def?.id === 'jetpack' ? 1 : 0) },
-      { text: 'Hold Space to rise and C to come down', tap: 'Hold Up to rise and Down to come down', keys: ['Space', 'C'], pad: ['Hold A to rise and B to come down', ['A', 'B']], done: () => (G.def?.kind === 'pack' && !G.current!.grounded ? Math.min(1, (P.y - g.world.surface(P.x, P.z).y) / 25) : 0) },
+      { text: 'Hold Space to rise and C to come down', tap: 'Hold Up to rise and Down to come down', keys: ['Space', 'C'], pad: ['Hold A to rise and B to come down', ['A', 'B']], has: () => G.def?.kind === 'pack', done: () => (G.def?.kind === 'pack' && !G.current!.grounded ? Math.min(1, (P.y - g.world.surface(P.x, P.z).y) / 25) : 0) },
       { text: 'Open the map. Click any spot to drop a pin, then teleport to it.', tap: 'Open the map. Tap any spot to drop a pin, then teleport to it.', keys: ['M'], pad: ['Open the map. A drops a pin in the middle, then teleport to it.', ['Back']], done: () => (g.mapOpened ? 1 : 0) },
     ];
   }
@@ -44,10 +44,14 @@ export class Tutorial {
 
   update(dt: number) {
     if (!this.running) return;
+    // A game, a seat or a flight has the player: the next step waits for the end of it and is not in the way.
+    if (this.g.act) { this.g.hud.setTask(null); return; }
     if (this.g.input.hit('Backspace')) { this.stop(false); return; }
     const s = this.steps[this.i];
     this.p = Math.max(this.p, Math.min(1, s.done(dt)));
-    this.g.hud.setTask({ text: this.g.hud.how(s.text, s.tap), keys: s.keys, pad: s.pad, i: this.i, n: this.steps.length, p: this.p });
+    // Pressed twice, got off, or jumped to another place: the bike or the jetpack is gone. Say how to get it back, then go on where it was left.
+    const show = this.p < 1 && s.has && !s.has() ? this.steps[this.i - 1] : s;
+    this.g.hud.setTask({ text: this.g.hud.how(show.text, show.tap), keys: show.keys, pad: show.pad, i: this.i, n: this.steps.length, p: this.p });
     if (this.p >= 1 && (this.hold += dt) > 0.45) {
       if (++this.i >= this.steps.length) this.stop(true); else this.reset();
     }

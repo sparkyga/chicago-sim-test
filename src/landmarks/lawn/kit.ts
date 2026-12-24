@@ -73,10 +73,11 @@ export class Hold {
   step(dt: number, least = 0.1): '' | 'down' | 'up' | 'tap' | 'off' {
     const I = this.kit.g.input;
     if (this.on && this.kit.broken) { this.t = -1; return 'off'; }
-    if (!this.on) { if (!I.hit(this.code)) return ''; I.eat(this.code); this.t = 0; this.kit.broken = false; audio.hiss(760, 0.6, 0.05, 0.16, 0, 0.05, 'bandpass', 420); return 'down'; }
+    if (!this.on) { if (!I.hit(this.code)) return ''; I.eat(this.code); this.t = I.late(this.code); this.kit.broken = false; audio.hiss(760, 0.6, 0.05, 0.16, 0, 0.05, 'bandpass', 420); return 'down'; }
     this.t += dt;
     if (I.held(this.code)) return '';
     if (I.slipped(this.code)) { this.t = -1; return 'off'; }
+    this.t = max(0, this.t - I.late(this.code)); // it was let go a little before this frame
     if (this.t < least) { this.t = -1; return 'tap'; }
     return 'up';
   }
@@ -106,6 +107,7 @@ export class Kit {
     this.dots = new Many(S, DOTS + 1);
     this.dots.mesh.visible = false; this.dots.mesh.name = 'lawn-dots';
     for (let i = 0; i < 4; i++) { const e = el('div'); e.style.cssText = MARK; e.hidden = true; g.hud.root.append(e); this.words.push({ e, tag: '', x: 0, y: 0, z: 0, t: 0, px: 0, pz: 0 }); }
+    this.people.root.userData.people = this.people; // for film strips
     g.stage.scene.add(this.dots.mesh, this.people.root);
     g.each.push((dt) => this.each(dt));
   }
@@ -146,8 +148,8 @@ export class Kit {
     a.cancel = clean;
     g.act = a;
   }
-  /** Before a game: a vehicle parked where people will stand or throw is put away, and so is a jetpack on the back. `gap` is how far a place is from there. */
-  room(gap: (x: number, z: number, y: number) => number) { const G = this.g.garage, v = G.current; if (v && (G.riding || gap(v.x, v.z, v.y) < max(...v.def.off) + v.def.r + 0.3)) G.retire(); }
+  /** Before a game: see `Garage.makeRoom`. */
+  room(gap: (x: number, z: number, y: number) => number) { this.g.garage.makeRoom(gap); }
   /** Leave by E or at the end, when the last word may stay for its moment. The player stands where the game put them. */
   stop(end = false) { const a = this.g.act; if (!end) audio.play('click', 0.7); this.keep = end; this.g.act = null; a?.cancel?.(); }
 
