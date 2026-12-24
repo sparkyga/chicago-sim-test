@@ -182,10 +182,12 @@ module.exports = [
       // From where nothing stands between the runner and the lens, and as little as possible behind the runner.
       const free = (x, z) => { const y = W.surface(x, z).y, k = W.collision.resolve(x, z, y, y + 1.8, 0.35, 0.55); return Math.hypot(k.x - x, k.z - z) < 0.02 && Math.abs(y - W.surface(q.x, q.z).y) < 0.6; }; let best = [-1, 0];
       for (let i = 0; i < 24; i++) { const a = (i * Math.PI) / 12, f = [-Math.sin(a), -Math.cos(a)]; let n = 0; for (let u = 4; u > -40; u -= 0.5) { if (!free(q.x + f[0] * u, q.z + f[1] * u)) break; n++; } if (n > best[0]) best = [n, a]; } this.note(best);
-      const a = (this.a = best[1]), x = q.x + 12.8 * Math.sin(a), z = q.z + 12.8 * Math.cos(a); this.stand(x, z, a); this.y = W.surface(q.x, q.z).y; R.keys('KeyW', 'ShiftLeft'); await this.run(0.15);
+      const a = (this.a = best[1]), x = q.x + 12.8 * Math.sin(a), z = q.z + 12.8 * Math.cos(a); this.stand(x, z, a); this.y = W.surface(q.x, q.z).y;
+      // The one that stands nearest to the lens is large in front.
+      const f = [-Math.sin(a), -Math.cos(a)], uv = q.l.map(([X, , Z]) => [(X - q.x) * f[0] + (Z - q.z) * f[1], -(X - q.x) * f[1] + (Z - q.z) * f[0]]).sort((m, n) => n[0] - m[0]); this.near1 = uv[0]; R.keys('KeyW', 'ShiftLeft'); await this.run(0.15);
     },
     frame(t) { R.keys('KeyW', 'ShiftLeft'); this.aim(this.a, 0); },
-    camera(t) { const q = this.q, a = this.a, f = [-Math.sin(a), -Math.cos(a)], r = [-f[1], f[0]], p = (u, v, h) => [q.x + f[0] * u + r[0] * v, this.y + h, q.z + f[1] * u + r[1] * v]; this.see(p(2.3 + 0.3 * t, 0.8, 0.28), p(-3, -0.1, 0.8 + 0.75 * R.ease((t - 0.45) / 0.8)), 62); } },
+    camera(t) { const q = this.q, a = this.a, f = [-Math.sin(a), -Math.cos(a)], r = [-f[1], f[0]], p = (u, v, h) => [q.x + f[0] * u + r[0] * v, this.y + h, q.z + f[1] * u + r[1] * v]; const [u, v] = this.near1; this.see(p(u + 0.95 + 0.25 * t, v + 0.3, 0.26), p(u - 4.5, v * 0.3, 0.8 + 0.75 * R.ease((t - 0.45) / 0.8)), 62); } },
 
   // The giraffes, not the lions: those were in the first film.
   { ...play, id: '507-lions', date: '2026-06-20T18:10:00-05:00', empty: true,
