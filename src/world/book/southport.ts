@@ -47,4 +47,9 @@ export const southport: Page[] = [
   { at: [-1132, -2989], what: '3555 N Southport, a corner with shops', kind: 'store', shop: true },
   // Clark Street.
   { at: [-997, -3683], what: 'Mary Hartwell Catherwood Apartments of 1969, nine storeys of brown brick with small white windows in rows', kind: 'modern', flat: true, wall: 0x8c654c, side: 0x8c654c, round: true, trim: 'grey', frame: 'white', win: 'slider', head: 'none', top: 'coping', edge: 'none', marks: [], set: 0, bay: 'none' },
+  // The factory on Roscoe and houses near it.
+  { at: [-2100, -2612], what: 'Factory of the 1920s at 1800 W Roscoe, five floors of steel windows between piers of pale concrete, bands of orange brick, after two photos', kind: 'industrial', floors: 5, high: 21.4, flat: true, wall: 0xb0664b, side: 0xb0664b, round: true, trim: 'cream', frame: 'green', win: 'steel', head: 'none', top: 'coping', edge: 'none', marks: [], set: 0, bay: 'none', made: true },
+  { at: [-2826, -2544], what: '2217 W Roscoe, three floors of black brown brick, after a photo with its number', kind: 'brick', floors: 3, flat: true, wall: 0x4f4540, trim: 'limestone', frame: 'black', win: 'wide', head: 'none', top: 'coping', edge: 'none', marks: [], set: 0, bay: 'none' },
+  { at: [-2819, -2550], what: '2215 W Roscoe, a house in dark grey siding with white edges, a small oriel, a white porch with steps', kind: 'frame', floors: 2, wall: 0x54575c, trim: 'white', frame: 'white', win: 'tall', head: 'none', bay: 'square', porch: 'posts' },
+  { at: [-2811, -2550], what: '2213 W Roscoe, dark brown brick with bands of pale stone', kind: 'brick', floors: 3, flat: true, wall: 0x5f4c43, trim: 'limestone', frame: 'black', win: 'wide', head: 'stone', top: 'stone', edge: 'band', marks: ['belt'], bay: 'none' },
 ];
