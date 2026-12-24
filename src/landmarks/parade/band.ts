@@ -102,7 +102,7 @@ export class Band {
     if (this.ring) { const L = this.ring; s = this.ringAt + ((((s - this.ringAt) % L) + L) % L); }
     s = max(t.start, s); m.s = s; const a = t.at(s, m.at), p = m.p;
     // Beside the path as far as there is room, and behind each other where there is none.
-    const room = m.file ? t.narrow(s, m.file, a.i) : WIDE, want = m.file * min(WIDE, room), k = jump ? 1 : 1 - exp(-2.6 * dt); m.pinch += (1 - min(1, room / WIDE) - m.pinch) * (jump ? 1 : 1 - exp(-1.1 * dt)); m.o += (want - m.o) * k;
+    const room = m.file ? t.narrow(s, m.file, a.i) : WIDE, want = m.file * min(WIDE, room), k = jump ? 1 : 1 - exp(-(abs(want) < abs(m.o) ? 3.6 : 1.6) * dt); m.pinch += (1 - min(1, room / WIDE) - m.pinch) * (jump ? 1 : 1 - exp(-1.1 * dt)); m.o += (want - m.o) * k;
     let o = m.o; const you = this.yields;
     if (you) { const dx = you.x - p.x, dz = you.z - p.z; if (hypot(dx, dz) < 1.1) { const side = dx * -a.tz + dz * a.tx, r = m.file > 0 || (!m.file && side < 0) ? a.r : -a.l; o += (r - o) * ease((1.1 - hypot(dx, dz)) / 0.6) * 0.7; } }
     const x = a.x - a.tz * o, z = a.z + a.tx * o, yaw = atan2(-a.tx, -a.tz), h = under(this.W, x, z, a.y), y = abs(h - a.y) < 0.5 ? h : a.y;

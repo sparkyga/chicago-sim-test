@@ -13,7 +13,7 @@ import { Joiners } from './parade/joiners';
 import { tempo } from './parade/march';
 import { Pearl, SEAT } from './parade/pearl';
 import { PLAYED, WALKING } from './parade/score';
-import { spot, straight, under } from './parade/trail';
+import { spot, straight, thread, under } from './parade/trail';
 import * as W from './parade/words';
 import type { Fauna } from './animals';
 import type { StreetLife } from './street/life';
@@ -192,9 +192,8 @@ export class Parade {
     if (way) { take(way); return; } if (this.blocked < 2.5 || (this.blocked % 4) > dtOf) return;
     // Streets and paths know one, if there is any.
     this.asking = true; g.finder.router.ask('foot', [a.x, a.z], [P.x, P.z], (l) => {
-      this.asking = false; if (!l || this.band !== b || this.state !== 'follow' || this.blocked <= 0) return; const out: [number, number, number][] = []; let [x, y, z] = [a.x, a.y, a.z];
-      for (const [u, w] of [...l, [P.x, P.z] as const]) { if (hypot(u - x, w - z) < 0.5) continue; const q = straight(g.world, x, y, z, u, y, w); if (!q) { let h = y; const d = hypot(u - x, w - z), n = Math.ceil(d / 0.4), bad = out.length; for (let i = 1; i <= n; i++) { const X = x + ((u - x) * i) / n, Z = z + ((w - z) * i) / n, k = under(g.world, X, Z, h); if (abs(k - h) > 0.6) { out.length = bad; return; } h = k; out.push([X, h, Z]); } } else out.push(...q); [x, y, z] = out[out.length - 1]; }
-      if (out.length > 1 && abs(y - P.y) < 1.2) take(out);
+      this.asking = false; if (!l || this.band !== b || this.state !== 'follow' || this.blocked <= 0) return; const out = thread(g.world, a.x, a.y, a.z, [...l.slice(1), [P.x, P.z]]);
+      if (out && out.length > 1 && abs(out[out.length - 1][1] - P.y) < 1.2) take(out);
     }, 'parade');
   }
   /** They stay behind, and wait at the next light. */

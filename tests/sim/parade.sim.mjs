@@ -2,6 +2,7 @@
 // PARADE=lake,lights runs only these parts.
 import { boot, suite } from './boot.mjs';
 import { front, lead, route, span, watch, wrap } from './paradekit.mjs';
+import { straight } from '../../src/landmarks/parade/trail';
 import { PLAYED, WALKING } from '../../src/landmarks/parade/score';
 import { redLeft } from '../../src/landmarks/street/net';
 import { U } from '../../src/render/materials';
@@ -33,35 +34,73 @@ await part('lights', async () => {
   await s.go(1150, -604); await front(s); let b = R.band; const w = R.crossing(1161, -611.4, 1, 0); S.ok(w >= 0, 'the crossing over Stockton has a light');
   const wait = (red) => { for (let i = 0; i < 70 && (redLeft(U.uTime.value, g.street.net.over[w]) > 6) === red; i++) s.run(1); };
   wait(true); while (redLeft(U.uTime.value, g.street.net.over[w]) > 0) s.run(0.5); await front(s); b = R.band; const x0 = b.men[1].p.x;
-  lead(s, [[1172, -611.6]]); S.ok(b.men[1].p.x < 1155.7 && R.red >= 0, `at red they stop whatever one does (${(b.men[1].p.x - x0).toFixed(1)} m)`);
+  await lead(s, [[1172, -611.6]]); S.ok(b.men[1].p.x < 1155.7 && R.red >= 0, `at red they stop whatever one does (${(b.men[1].p.x - x0).toFixed(1)} m)`);
   let left = 0, right = 0; const f = []; s.run(8, () => { f.push(b.men.map((m) => m.play.face)); left = Math.max(left, Math.min(...b.men.map((m) => m.play.face))); right = Math.min(right, Math.max(...b.men.map((m) => m.play.face))); });
   S.ok(left > 0.7 && right < -0.7, 'and all of them look left and right at once'); let t = 0; while (b.men[1].p.x < 1165 && t++ < 60) s.run(1); S.ok(b.men[1].p.x > 1165 && redLeft(U.uTime.value, g.street.net.over[w]) >= 0, `at green they come after (${t} s)`);
 });
 
 await part('stop', async () => {
-  await at(1696, -562, 0); const w = watch(s), x = P.x, z = P.z, b = R.band; lead(s, [[x, z - 26]], { watch: w }); const h0 = span(w.beats); S.ok(R.state === 'follow' && h0.near > 0.95, `they follow, heels within 40 ms of the beat (${(h0.near * 100).toFixed(1)} % of ${h0.n} steps)`); s.run(2.2, () => w.look()); S.ok(b.march.mode === 'mark' && b.mark > 0, 'they mark time');
+  await at(1696, -562, 0); const w = watch(s), x = P.x, z = P.z, b = R.band; await lead(s, [[x, z - 26]], { watch: w }); const h0 = span(w.beats); S.ok(R.state === 'follow' && h0.near > 0.95, `they follow, heels within 40 ms of the beat (${(h0.near * 100).toFixed(1)} % of ${h0.n} steps)`); s.run(2.2, () => w.look()); S.ok(b.march.mode === 'mark' && b.mark > 0, 'they mark time');
   let ups = 0, was = 0; const m = b.men[5]; s.run(4, () => { const h = b.people.acts.get(m.p)?.body.p[15 * 3 + 1] ?? 0; if (h > 0.18 && was <= 0.18) ups++; was = h; }); S.ok(ups >= 3 && ups <= 5, `with their feet (${ups} times in 4 s)`);
   s.run(10); S.ok(b.march.practice >= 0, 'after ten seconds somebody practices scales');
-  s.input.set('KeyW', true); s.input.set('KeyW', false); lead(s, [[x, z - 6], [x + 9, z - 6], [x + 9, z - 20], [x - 3, z - 20], [x - 3, z - 2]], { watch: w }); const h = fine(w, 'back through the middle of them and about'); late(w); S.ok(h.near > 0.85, `and there, too (${(h.near * 100).toFixed(1)} % of ${h.n} steps)`);
+  s.input.set('KeyW', true); s.input.set('KeyW', false); await lead(s, [[x, z - 6], [x + 9, z - 6], [x + 9, z - 20], [x - 3, z - 20], [x - 3, z - 2]], { watch: w }); const h = fine(w, 'back through the middle of them and about'); late(w); S.ok(h.near > 0.85, `and there, too (${(h.near * 100).toFixed(1)} % of ${h.n} steps)`);
   s.run(2.5); s.tap('KeyE'); s.run(1); S.ok(said('way back') && R.state === 'stand' && tidy(), 'E sends them home'); await s.go(1500, -400); S.ok(tidy(), 'and nothing stays behind');
 });
 
 await part('run', async () => {
   await at(1696, -562, 0); const w = watch(s), x = P.x, z = P.z, b = R.band; let fast = 0, lag = 0; const o = { watch: w, run: true, until: () => { fast = Math.max(fast, b.march.bpm); lag = Math.max(lag, b.march.lag); return false; } };
-  lead(s, [[x, z - 38], [x + 20, z - 38], [x + 20, z - 20], [x + 4, z - 24]], o); const h = fine(w, 'at a run round corners'); S.ok(fast > 160 && fast < 177, `the music hurries (${fast.toFixed(0)})`); S.ok(lag > 0.3, 'and the tuba falls behind'); late(w); S.ok(h.near > 0.9, `heels within 40 ms (${(h.near * 100).toFixed(1)} % of ${h.n} steps)`);
+  await lead(s, [[x, z - 38], [x + 20, z - 38], [x + 20, z - 20], [x + 4, z - 24]], o); const h = fine(w, 'at a run round corners'); S.ok(fast > 160 && fast < 177, `the music hurries (${fast.toFixed(0)})`); S.ok(lag > 0.3, 'and the tuba falls behind'); late(w); S.ok(h.near > 0.9, `heels within 40 ms (${(h.near * 100).toFixed(1)} % of ${h.n} steps)`);
   S.ok(hypot(b.men[1].p.x - P.x, b.men[1].p.z - P.z) < 6, 'they keep up'); s.run(3); S.ok(b.v === 0, 'and stop');
 });
 
 await part('ring', async () => {
   delete D.quests.perpetual; await at(1696, -562, 0); const w = watch(s), b = R.band, x = P.x, z = P.z, q = []; for (let i = 0; i <= 44; i++) { const a = i * 0.16; q.push([x + 3.2 - Math.cos(a) * 3.2, z - 3 - Math.sin(a) * 3.2]); }
-  lead(s, q, { watch: w, near: 0.5, until: () => R.closing > 0.6 }); S.ok(R.closing > 0.6, 'one comes round to the last rank'); const a = P.yaw; lead(s, [[x + 3.2 + (P.x - x - 3.2) * 2.6, z - 3 + (P.z - z + 3) * 2.6]], { watch: w }); void a;
+  await lead(s, q, { watch: w, near: 0.5, until: () => R.closing > 0.6 }); S.ok(R.closing > 0.6, 'one comes round to the last rank'); const a = P.yaw; await lead(s, [[x + 3.2 + (P.x - x - 3.2) * 2.6, z - 3 + (P.z - z + 3) * 2.6]], { watch: w }); void a;
   S.ok(b.ring > 0 && g.quests.has('perpetual'), `out of it, and it closes (${b.ring.toFixed(1)} m)`); const h0 = b.men[1].p, far = []; s.run(60, (t) => { if (round(t * 60) % 30 === 0) far.push(hypot(h0.x - x - 3.2, h0.z - z + 3)); }); S.ok(Math.max(...far) < 6 && R.band.v > 1.5 && tidy(), `they march round and round (${Math.min(...far).toFixed(1)} to ${Math.max(...far).toFixed(1)} m)`);
   let jump = 0, was = null; s.run(20, () => { if (was) jump = Math.max(jump, hypot(h0.x - was[0], h0.z - was[1])); was = [h0.x, h0.z]; }); S.ok(jump < 0.08, `without a jump at the seam (${(jump * 100).toFixed(1)} cm)`);
   for (const f of g.onEmote) f('clap'); s.run(1); S.ok(!b.ring && R.state !== 'follow', 'until somebody claps'); g.goTo(1150, -604); await s.go(1150, -604); s.run(1); S.ok(R.state === 'stand' && R.band.men[1].p.x < 1156, 'then they are back at their corner');
 });
 
 await part('gone', async () => {
-  await at(1696, -562, 0); lead(s, [[P.x, P.z - 14]]); await s.go(300, -1500); s.run(1); S.ok(R.state === 'none' && tidy(), 'after a teleport nobody is there'); await s.go(1150, -604); s.said.length = 0; s.run(1); const G = R.band.men[1].p; await s.put(G.x + 3, G.z + 3); s.run(3); S.ok(said('It happens to us'), 'and at the corner they say so');
-  await at(1696, -562, 0); lead(s, [[P.x, P.z - 14]]); g.garage.summon('bike'); s.run(0.5); s.input.set('KeyW', true); s.run(12); s.input.set('KeyW', false); S.ok(R.state !== 'follow' && tidy() && said('next light'), 'whoever rides off leaves them behind'); g.garage.leave?.(); s.run(2);
+  await at(1696, -562, 0); await lead(s, [[P.x, P.z - 14]]); await s.go(300, -1500); s.run(1); S.ok(R.state === 'none' && tidy(), 'after a teleport nobody is there'); await s.go(1150, -604); s.said.length = 0; s.run(1); const G = R.band.men[1].p; await s.put(G.x + 3, G.z + 3); s.run(3); S.ok(said('It happens to us'), 'and at the corner they say so');
+  await at(1696, -562, 0); await lead(s, [[P.x, P.z - 14]]); g.garage.summon('bike'); s.run(0.5); s.input.set('KeyW', true); s.run(12); s.input.set('KeyW', false); S.ok(R.state !== 'follow' && tidy() && said('next light'), 'whoever rides off leaves them behind'); g.garage.leave?.(); s.run(2);
+});
+await part('lake', async () => {
+  // The whole way, from the first word to the last one.
+  delete D.quests.parade; delete D.counts['step:parade']; await s.go(1150, -604); await front(s); s.said.length = 0; const w = watch(s), way = await route(s, [P.x, P.z], [1657, -796]), o = { watch: w, until: () => R.state === 'lake' }; let most = 0, slow = 0, T = 0;
+  await lead(s, way, o); S.ok(R.state === 'lake', `at the lake after ${o.t.toFixed(0)} s (${P.x.toFixed(0)}, ${P.z.toFixed(0)}, ${R.state})`); const h = fine(w, 'along Fullerton and under the Drive'); S.ok(h.near > 0.95, `heels on the beat (${(h.near * 100).toFixed(1)} % of ${h.n})`); S.ok(R.tail.many === 4, `others have joined at the back (${R.tail.many})`); S.ok(tidy(), 'the player is free');
+  s.run(30, () => { most = Math.max(most, R.phase); }); const y = R.band; S.ok(said('There was a light') && said('years late') && said('play'), 'they talk'); S.ok(R.phase === 2 && y.men.every((m) => m.there), 'and stand in a half circle, playing'); const L = y.men.map((m) => [m.p.x, m.p.z]); let close = 9; for (let i = 0; i < 18; i++) for (let j = 0; j < i; j++) close = Math.min(close, hypot(L[i][0] - L[j][0], L[i][1] - L[j][1])); S.ok(close > 0.8, `nobody in anybody else (${close.toFixed(2)} m)`);
+  for (T = 0; T < 60 && R.state !== 'home'; T++) s.run(1); S.ok(R.state === 'home' && g.quests.has('parade') && said('most of them'), 'then the quest is done'); let water = 0; s.run(45, () => { for (const m of y.men) if (!m.p.hidden && s.world.surface(m.p.x, m.p.z).water) water++; }); S.ok(!water, 'on the way home nobody walks into the lake'); s.run(85); S.ok(R.state === 'none', 'and they are gone'); void slow;
+  await s.go(1150, -604); s.run(2); S.ok(R.state === 'none' && !!R.plate, 'the corner is empty but for a plate');
+});
+
+await part('water', async () => {
+  await s.go(2110, 580); let best = null; for (let a = 0; a < 6.28; a += 0.1) for (let r = 24; r < 150; r += 2) { const x = 2110 + r * Math.cos(a), z = 580 + r * Math.sin(a), k = [x - 16 * Math.cos(a), z - 16 * Math.sin(a)]; if (s.world.surface(x, z).water) { if ((!best || r < best.r) && straight(s.world, k[0], s.world.surface(...k).y, k[1], k[0] - 9 * Math.cos(a), s.world.surface(...k).y, k[1] - 9 * Math.sin(a))) best = { r, a, k }; break; } }
+  await at(...best.k, Math.atan2(-Math.cos(best.a), -Math.sin(best.a))); const w = watch(s), b = R.band; let deep = 0, wet = 0; await lead(s, [[P.x + 45 * Math.cos(best.a), P.z + 45 * Math.sin(best.a)]], { watch: w, most: 60, until: () => { deep = Math.max(deep, ...b.men.map((m) => s.world.surface(m.p.x, m.p.z).water ? s.world.surface(m.p.x, m.p.z).y - m.p.y : 0)); wet = Math.max(wet, b.wet); return false; } }); s.run(6, () => { wet = Math.max(wet, b.wet); });
+  S.ok(P.swimming, `the player swims (${P.x.toFixed(0)}, ${P.z.toFixed(0)})`); S.ok(R.state === 'follow' && wet > 0.6, `and they come after, up to the chest (${wet.toFixed(2)})`); S.ok(deep < 1.4, `the hats stay above it (${deep.toFixed(2)} m)`);
+});
+
+await part('wall', async () => {
+  await at(1696, -562, 0); const b = R.band, x = P.x, z = P.z; await lead(s, [[x, z - 8]]); // up onto something that nobody walks onto, and down again beside it
+  const prism = { rings: [[x - 3, z - 13, x + 3, z - 13, x + 3, z - 10, x - 3, z - 10]], z0: 0, z1: s.world.surface(x, z - 11).y + 1.6, minX: x - 3, maxX: x + 3, minZ: z - 13, maxZ: z - 10 }; s.world.collision.moving.push(prism);
+  s.input.set('KeyW', true); P.yaw = 0; for (let i = 0; i < 200 && P.y < prism.z1 - 0.1; i++) { s.input.set('Space', i % 20 < 3); s.frame(); } s.input.set('Space', false); s.input.set('KeyW', false); s.run(3); S.ok(P.y > prism.z1 - 0.1 && b.v === 0 && b.men.every((m) => m.p.y < prism.z1 - 1), 'they wait at the foot of a wall');
+  await lead(s, [[x + 6, z - 11.5]]); s.run(5); const d = hypot(b.men[1].p.x - P.x, b.men[1].p.z - P.z); S.ok(P.y < prism.z1 - 1 && d < 4, `until one comes down (${d.toFixed(1)} m)`); s.world.collision.moving.splice(s.world.collision.moving.indexOf(prism), 1);
+});
+
+const b_ = (R) => R.band.men;
+await part('ramp', async () => {
+  await s.go(-3088, 662); s.run(0.3); const way = [[-3088, 662], [-3083, 662.5], ...(await route(s, [-3081, 662], [-2700, 662])).slice(2)]; S.ok(!!way, 'a way up to The 606'); const p = way[0]; await s.put(p[0], p[1]); const q = way.find((v) => hypot(v[0] - p[0], v[1] - p[1]) > 4) ?? way[1]; delete D.quests.parade; R.make({ x: P.x, z: P.z, yaw: [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6, 2.2, -2.2, 3].map((a) => Math.atan2(-(q[0] - P.x), -(q[1] - P.z)) + a).find((a) => straight(s.world, P.x, P.y, P.z, P.x + Math.sin(a) * 9.6, P.y, P.z + Math.cos(a) * 9.6)) ?? 0, sign: -1 }); await front(s);
+  const w = watch(s), y0 = P.y, o = { watch: w, most: 260 }; let hi = 0; o.until = () => { hi = Math.max(hi, P.y); return false; }; const got = await lead(s, way.slice(1), o); fine(w, `up a ramp (${got}, ${(hi - y0).toFixed(1)} m higher)`); s.run(4); S.ok(R.state === 'follow' && b_(R).every((m) => abs(m.p.y - P.y) < 2.5) && hypot(b_(R)[1].p.x - P.x, b_(R)[1].p.z - P.z) < 5, 'all of them are up there');
+});
+
+await part('hat', async () => {
+  D.quests.parade = 1; D.look.hat = 'major'; let got = 0; const tried = [], N = () => g.street.net;
+  await s.go(1150, -604); s.run(1); const lit = []; for (let w = 0; w < N().walks && lit.length < 400; w++) if (N().wk[w] === 2) lit.push(w);
+  for (let k = 0; k < 10; k++) {
+    const L = N().line(lit[Math.floor((k + 0.5) * lit.length / 10)]), w = lit[Math.floor((k + 0.5) * lit.length / 10)], d = hypot(L.x[L.n - 1] - L.x[0], L.z[L.n - 1] - L.z[0]), tx = (L.x[L.n - 1] - L.x[0]) / d, tz = (L.z[L.n - 1] - L.z[0]) / d; await s.go(L.x[0], L.z[0]); await s.put(L.x[0] - tx * 1.2, L.z[0] - tz * 1.2, Math.atan2(-tx, -tz)); for (let i = 0; i < 70 && redLeft(U.uTime.value, N().over[w]) > 0; i++) s.run(1); s.run(8.5);
+    const ok = R.state === 'follow' && R.band.men.every((m) => hypot(m.p.x - P.x, m.p.z - P.z) < 13); if (ok) got++; tried.push(`${L.x[0].toFixed(0)},${L.z[0].toFixed(0)}:${ok ? 'yes' : R.state}`);
+    if (ok && k % 2) { for (const f of g.onEmote) f('clap'); s.run(1.5); if (R.state !== 'bow') got -= 1; s.run(3); P.yaw += PI * 0; }
+  }
+  S.ok(got >= 9, `with the hat on they are there at ten lights (${got}: ${tried.join(' ')})`); D.look.hat = 'none';
 });
 S.done();

@@ -26,9 +26,12 @@ export function watch(s) {
   return w;
 }
 /** Walk along points. `o.run` runs, `o.until` ends it. Gives true on arrival. */
-export function lead(s, pts, o = {}) {
+export async function lead(s, pts, o = {}) {
   const P = s.player; let i = 0, t = 0, stuck = 0, best = 1e9; const w = o.watch; s.input.set('KeyW', true); if (o.run) s.input.set('ShiftLeft', true);
+  let n = 0;
   while (i < pts.length && t < (o.most ?? 900)) {
+    // The map ahead comes from a worker, which gets its turn only when somebody waits.
+    if (++n % 40 === 0) { await new Promise((r) => setImmediate(r)); for (let k = 0; k < 3000 && !s.world.isReady(P.x, P.z, 90); k++) await new Promise((r) => setImmediate(r)); }
     const [x, z] = pts[i], d = hypot(x - P.x, z - P.z); if (d < (o.near ?? 1.2)) { i++; best = 1e9; stuck = 0; continue; }
     if (d < best - 0.05) { best = d; stuck = 0; } else if ((stuck += 1 / 60) > 1.2) { s.input.set('Space', true); s.frame(); s.input.set('Space', false); stuck = 0.4; if ((o.tries = (o.tries ?? 0) + 1) > 12) break; }
     P.yaw = atan2(-(x - P.x), -(z - P.z)); s.frame(); w?.look(); t += 1 / 60; if (o.until?.()) break;

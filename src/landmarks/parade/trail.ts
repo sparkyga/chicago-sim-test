@@ -77,7 +77,7 @@ export class Trail {
   }
   private point(s: number, o: [number, number], near: number) { const p = this.p, i = this.find(s, near), a = p[i], b = p[min(p.length - 1, i + 1)], k = b.s > a.s ? max(0, min(1, (s - a.s) / (b.s - a.s))) : 0; o[0] = a.x + (b.x - a.x) * k; o[1] = a.z + (b.z - a.z) * k; return o; }
   /** Least room beside the way around s: `side` 1 is the right. */
-  narrow(s: number, side: number, near: number) { const p = this.p; let m = WIDE; for (let i = this.find(s - 1.3, near); i < p.length && p[i].s < s + 1.3; i++) m = min(m, side > 0 ? p[i].r : p[i].l); return m; }
+  narrow(s: number, side: number, near: number) { const p = this.p; let m = WIDE; for (let i = this.find(s - 0.7, near); i < p.length && p[i].s < s + 2.4; i++) m = min(m, side > 0 ? p[i].r : p[i].l); return m; }
   /** The next place beyond s at which nobody who walks gets on, or infinity. */
   gapAfter(s: number, near: number) { const p = this.p; for (let i = this.find(s, near) + 1; i < p.length; i++) if (p[i].gap) return p[i - 1].s; return Infinity; }
   /** The nearest point to a place between two distances: how far off it is, and where. */
@@ -92,3 +92,19 @@ export function straight(W: World, x: number, y: number, z: number, X: number, Y
   for (let i = 1; i <= n; i++) { const u = x + ((X - x) * i) / n, v = z + ((Z - z) * i) / n, q = under(W, u, v, h); if (abs(q - h) > 0.42 || !free(W, u, v, q, 0.3)) return null; h = q; out.push([u, h, v]); }
   return abs(h - Y) < 0.8 ? out : null;
 }
+
+/** Along a rough way that somebody else has found, around what stands in it: a pace at a time, by the free step that brings one closest. Null if that leads nowhere. */
+export function thread(W: World, x: number, y: number, z: number, line: readonly (readonly [number, number])[], end = 1): [number, number, number][] | null {
+  const out: [number, number, number][] = []; let last = 0;
+  for (let i = 0; i < line.length; i++) {
+    const [X, Z] = line[i], near = i === line.length - 1 ? end : 2.2; let n = 0, best = 1e9, late = 0;
+    while (hypot(X - x, Z - z) > near) {
+      const to = Math.atan2(Z - z, X - x); let got: [number, number, number, number, number] | null = null;
+      for (const a of TURNS) { const u = x + Math.cos(to + a) * EVERY, v = z + Math.sin(to + a) * EVERY, h = under(W, u, v, y); if (abs(h - y) > 0.42 || !free(W, u, v, h, 0.32)) continue; const cost = abs(a) + 0.35 * abs(a - last); if (!got || cost < got[3]) got = [u, h, v, cost, a]; }
+      if (!got || ++n > 700) return null; [x, y, z] = got; last = got[4]; out.push([x, y, z]);
+      const d = hypot(X - x, Z - z); if (d < best - 0.05) { best = d; late = 0; } else if (++late > 60) return null; // round and round
+    }
+  }
+  return out;
+}
+const TURNS = [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.6, -1.6, 2.1, -2.1];
