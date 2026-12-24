@@ -49,7 +49,7 @@ const SHINE = new THREE.ShaderMaterial({
         for (int k = 0; k < 4; k++) { float z = q.y - (${ROWS[0].toFixed(2)} + float(k) * ${BAY.toFixed(2)}); s += exp(-z * z / w); }
         s *= p * r / (sqrt(w) * 3.7) * smoothstep(-1.0, 1.0, (13.0 - abs(q.x)) / e) * (0.04 + 0.96 * pow(1.0 - y, 5.0)) * vF.x;
       }
-      gl_FragColor = vec4(vec3(1.0, 0.95, 0.84) * min(s * 0.075, 0.09) + vec3(0.015, 0.025, 0.035) * a, a);
+      gl_FragColor = vec4(vec3(1.0, 0.95, 0.84) * min(s * 0.062, 0.075) + vec3(0.015, 0.025, 0.035) * a, a);
       #include <colorspace_fragment>
     }`,
 });

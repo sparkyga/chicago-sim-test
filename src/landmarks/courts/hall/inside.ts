@@ -55,7 +55,7 @@ function half(S: Shape, s: 1 | -1) {
     const x = RIDGE + s * d, y = deck(x), w = 0.07, h = 0.3;
     if (Math.abs(x) > Math.abs(end) - 0.4) break;
     for (let j = 0; j < nz; j++) {
-      const a = nw(x, Z(j))[2], b = Z(j + 1), p = (dx: number, dy: number, z: number): P3 => [x + dx, y - dy - s * dx * 0.33, z];
+      const z0 = nw(x, Z(j))[2], a = z0 > Z(j) ? z0 - 0.14 : z0, b = Z(j + 1), p = (dx: number, dy: number, z: number): P3 => [x + dx, y - dy - s * dx * 0.33, z];
       if (b - a < 0.05) continue;
       facing(S, p(-w, h, a), p(w, h, a), p(w, h, b), p(-w, h, b), down, TIMBER); facing(S, p(-w, 0, a), p(-w, h, a), p(-w, h, b), p(-w, 0, b), [-1, 0, 0], TIMBER); facing(S, p(w, 0, a), p(w, h, a), p(w, h, b), p(w, 0, b), [1, 0, 0], TIMBER);
     }
@@ -115,8 +115,8 @@ function walls(S: Shape) {
 }
 
 function curtains(B: Builder, S: Shape, T: Shape, V: Shape, dark: Shades) {
-  // Behind the baselines in the west: heavy cloth, seen only from the front, so that a camera behind it looks through.
-  cloth(S, WEST, 22.86, WEST, -22.86, 0.03, 3.0, 0.07, 0.62, CLOTH, 5);
+  // Behind the baselines in the west: heavy cloth, seen only from the front, so that a camera behind it looks through. Its folds stay above the paving, which ends here.
+  cloth(S, WEST + 0.095, 22.86, WEST + 0.095, -22.86, 0.03, 3.0, 0.07, 0.62, CLOTH, 5);
   B.block([[IN.x0 - 0.05, -22.45], [WEST - 0.02, -22.86], [WEST - 0.02, IN.z1], [IN.x0 - 0.05, IN.z1]], -0.2, 3.02);
   // Between the courts, and beside the outer ones: a skirt of cloth that no ball gets under, netting above it.
   for (const z of ROWS) {
@@ -180,9 +180,10 @@ function strip(B: Builder, S: Shape, art: Prints, dark: Shades) {
   // Clock: hands are added by the hall itself.
   art.on(N, art.paint(256, 256, dial), CLOCK.x - CLOCK.r, CLOCK.y - CLOCK.r, CLOCK.x + CLOCK.r, CLOCK.y + CLOCK.r, 0.05);
   N.ring(CLOCK.x, CLOCK.y, CLOCK.r - 0.02, CLOCK.r + 0.06, 0, 0.09, DARKGREEN, 0, 0, 1, 28);
-  // A ball machine under its cover, rolled-up nets, a ladder on hooks.
+  // A ball machine, rolled-up nets, a ladder on hooks.
   turned(S, -9.4, 0, -24.7, 0.2, () => {
     S.box(0, 0.42, 0, 0.62, 0.62, 0.52, 0x35506e); S.quad([-0.42, 1.12, 0.36], [0.42, 1.12, 0.36], [0.31, 0.74, 0.26], [-0.31, 0.74, 0.26], 0xc9cdc9, 0, true); S.quad([0.42, 1.12, -0.36], [-0.42, 1.12, -0.36], [-0.31, 0.74, -0.26], [0.31, 0.74, -0.26], 0xc9cdc9, 0, true); S.quad([0.42, 1.12, 0.36], [0.42, 1.12, -0.36], [0.31, 0.74, -0.26], [0.31, 0.74, 0.26], 0xc9cdc9, 0, true); S.quad([-0.42, 1.12, -0.36], [-0.42, 1.12, 0.36], [-0.31, 0.74, 0.26], [-0.31, 0.74, -0.26], 0xc9cdc9, 0, true);
+    S.quad([-0.36, 0.93, 0.31], [0.36, 0.93, 0.31], [0.36, 0.93, -0.31], [-0.36, 0.93, -0.31], 0x8f9c2e); for (let i = 0; i < 24; i++) S.ball((i % 6) * 0.115 - 0.29, 0.94 + 0.025 * Math.sin(i * 2.1), Math.floor(i / 6) * 0.13 - 0.195, 0.036, 0.036, 0.036, 6, i % 5 ? 0xd9e04a : 0xc9cf52, 0, -0.2, 1);
     S.disc(0.312, 0.5, 0, 0.09, 12, 0x15191b); for (const s of [-1, 1]) S.cylZ(-0.2, 0.11, s * 0.3, 0.11, 0.05, 12, 0x23282a);
   });
   B.block(turnedRing(-9.4, -24.7, 0.2, 0.42, 0.36), -0.2, 1.12); dark.foot(-9.7, -24.95, -9.1, -24.45, 0.3, 0.42);
