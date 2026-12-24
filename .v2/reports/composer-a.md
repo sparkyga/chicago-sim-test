@@ -13,7 +13,7 @@ No errors in `music/check.py`. **Nobody has listened.** What is said about sound
 | Some Nights, Michigan | lake, clear night | D dorian, 7, 71 to 76 | piano and its mirror image | 3:38 | 7.5, 8.1 | 7.2 |
 | Other People's Windows | houses, night and gold | G major, 4, 72 | piano, violin, guitar, music box | 3:02 | 7.3, 8.1 | 7.1 |
 
-These can go into the table in `music/README.md`; I left that file alone, as the others did.
+The seven are in the table in `music/README.md`, sorted in by mood so that rows of the other sets do not collide with them. The paragraph below that table, on what is missing and which keys are free, is out of date now that all three sets are in.
 
 ## The tracks
 

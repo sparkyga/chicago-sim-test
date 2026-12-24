@@ -144,9 +144,16 @@ Known weak spots: a horn alone still sounds a little like an organ, the choir on
 | Long Shadows | park, golden hour | F major, 4, 60 | the trailer's plucked line, electric piano, horn |
 | Late Train | L at night | E dorian, 4, 78 | muted guitar, far trumpet |
 | Rain Delay | rain | A flat major, 4, 54 | vibraphone, one drop of felt piano |
+| Where the Lake Was | fog, by the lake first of all | D flat major, 6, 64 | horn, harp |
+| How Far Off | thunderstorm | F minor, 5, 60 | piano, cello, violin |
+| Window Fan | heat | B major, 3, 52 | slide guitar |
 | Lake Effect | snow | D flat major, 3, 72 | felt piano with celesta, violin and choir |
 | No Wake | on the water | B flat major, 6, 52 in twos | flute over kalimba |
 | Porch Light | houses at night | E flat major, 4, 66 light swing | electric piano and guitar by turns, a whistle |
+| Open Late | busy street, dusk and night | F sharp major, 4, 91 with a light beat | the trailer's electric piano |
+| Other People's Windows | houses in the evening | G major, 4, 72 | piano, violin, guitar, music box |
+| Some Nights, Michigan | lake, clear night | D dorian, 7, 71 | piano and its mirror image |
+| Don't Walk | streets after midnight | F major and D dorian, 4, 88 | walking bass, somebody who whistles |
 | High Rise | lake and park at night | C lydian and three more, 4, 54 | harp, reed piano, strings |
 | Full Ahead | a race, on water first of all | A dorian, 4, 126 | plucked line, the trailer's band |
 
