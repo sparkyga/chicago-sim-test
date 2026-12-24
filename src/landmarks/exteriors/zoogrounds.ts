@@ -113,7 +113,7 @@ function worn(ring: XZ[], seed: number, lo = 0.9, hi = 4.2): XZ[] {
 
 /** Everything between the houses. */
 export function zooGrounds(g: Game) {
-  repave(g, ZOO, { [C.PATH]: C.PLAZA }, true);
+  repave(g, ZOO, { [C.PATH]: C.PLAZA, [C.MEADOW]: C.GRASS }, true);
   // Bare earth in the yards with hooves, sand under the giraffes; the slopes at the edges stay green.
   const soft = [C.LAWN, C.GRASS, C.MEADOW, C.WOODS], to = (k: number) => Object.fromEntries(soft.map((c) => [c, k]));
   (['grevy', 'deer', 'ostrich', 'kangaroo', 'camel', 'rhino'] as const).forEach((id, i) => repave(g, worn(PENS[id].ring as XZ[], i + 1), to(C.DIRT), true));

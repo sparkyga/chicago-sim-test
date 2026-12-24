@@ -78,9 +78,11 @@ function cut(G: THREE.BufferGeometry, c: Chunk, ring: XZ[], R: Float32Array, box
     const a = I[t], b = I[t + 1], d = I[t + 2], k = to[K[d]];
     if (wet && K[a] === C.WALL && N[a * 4 + 1] < 60) { // a face of the shore goes if the ground behind it does
       const x = (P[a * 3] + P[b * 3] + P[d * 3]) / 3 + c.x0, z = (P[a * 3 + 2] + P[b * 3 + 2] + P[d * 3 + 2]) / 3 + c.z0;
-      if (inRing(R, x, z) && [0.3, 0.6].some((e) => to[ground(c, x - (N[a * 4] / 127) * e, z - (N[a * 4 + 2] / 127) * e)] !== undefined)) { gone++; continue; }
+      if (inRing(R, x, z) && [0.2, 0.45, 0.7].every((e) => { const k = ground(c, x - (N[a * 4] / 127) * e, z - (N[a * 4 + 2] / 127) * e); return to[k] !== undefined || isWater(k); })) { gone++; continue; }
     }
-    if (k === undefined || N[a * 4 + 1] < 60) { idx.push(a, b, d); continue; } // kerbs and banks stay
+    // Its own sides go with ground that turns to water. Other kerbs and banks stay.
+    if (wet && k !== undefined && N[a * 4 + 1] < 60 && inRing(R, (P[a * 3] + P[b * 3] + P[d * 3]) / 3 + c.x0, (P[a * 3 + 2] + P[b * 3 + 2] + P[d * 3 + 2]) / 3 + c.z0)) { gone++; continue; }
+    if (k === undefined || N[a * 4 + 1] < 60) { idx.push(a, b, d); continue; }
     const v = [a, b, d], x = v.map((i) => P[i * 3] + c.x0), z = v.map((i) => P[i * 3 + 2] + c.z0), x0 = Math.min(...x), x1 = Math.max(...x), z0 = Math.min(...z), z1 = Math.max(...z);
     if (x1 < box[0] || x0 > box[1] || z1 < box[2] || z0 > box[3]) { idx.push(a, b, d); continue; }
     let pieces: V[][] = [v.map((i, j) => [x[j], P[i * 3 + 1], z[j], N[i * 4], N[i * 4 + 1], N[i * 4 + 2]])];

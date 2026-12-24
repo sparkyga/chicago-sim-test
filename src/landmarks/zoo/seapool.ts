@@ -40,6 +40,8 @@ export function seapool(z: Zone) {
   fingers(k, 1257, -182.5, [['lions', 1296.3, -189.4], ['giraffes', 1296.3, -189.4], ['seals', 1281.4, -184.8], ['wolves', 1255.3, -168.4]]);
   k.plinth(1281.4, -178.6, -0.62, -0.78, 4.4, 'seapool');
   k.board(1294.5, -182.6, 0, -1, 'seal').board(1294.5, -153.3, 0, 1, 'seal');
+  // A second sheet just under the water: along the edges of the islands from the map the first one has gaps as wide as a hair.
+  k.flat(Array.from({ length: 28 }, (_, i) => on((i * 360) / 28, 12.75)), level - 0.03, 0x67adac);
   // Rocks the colour of sandstone, worn round: two low ones that carry the islands of the map, and backs that rise from them. The spot where a seal likes to lie stays flat.
   for (const [x, w, a, b, y, h, t] of [[1299.9, -166.9, 6.7, 5.6, 4.9, 1.15, 0.15], [1282.3, -165.3, 4.7, 4.5, 4.8, 1.5, 0.4], [1303.6, -168.2, 3.3, 2.7, 5.4, 2.3, 0.5], [1302.2, -163.8, 3.3, 2.3, 5.4, 1.9, 2.8], [1298.6, -171, 2.6, 1.6, 5.2, 1.35, 0.1], [1281.6, -167.4, 2.9, 2.3, 5.3, 2.5, 1], [1282.2, -162.6, 2.7, 2.1, 5.5, 1.7, 2.2], [1285.6, -168.6, 1.9, 1.5, 4.9, 1.4, 0.7], [1294.6, -172.8, 1.6, 1.2, 4.9, 0.95, 0.6], [1290, -161, 1.3, 1, 4.9, 0.85, 1.9]] as const) k.rock(x, w, a, b, h, { y, turn: t, worn: true, color: h > 1.6 ? 0xc99c70 : 0xd1a97f, base: 0.8 });
   // Seats on the slope, with the mapped stairs left free.
