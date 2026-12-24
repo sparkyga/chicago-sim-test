@@ -299,6 +299,6 @@ module.exports = [
       this.style('body.waits .result { display: none !important; }'); document.body.classList.add('waits');
     },
     frame(t) { if (t >= 0.74) document.body.classList.remove('waits'); },
-    // The game's own view of the card, slowly nearer.
-    camera(t) { const C = sim.stage.camera; if (!this.c0) { const d = C.getWorldDirection(C.position.clone()), p = C.position; this.c0 = [[p.x, p.y, p.z], [d.x, d.y, d.z], C.fov]; } const [p, d, fov] = this.c0, k = 0.28 * t, q = p.map((v, i) => v + d[i] * k); this.see(q, q.map((v, i) => v + d[i] * 6), fov); } },
+    // The game's own view of the card, slowly nearer, with room over the head for raised arms and the caption.
+    camera(t) { const C = sim.stage.camera; if (!this.c0) { const d = C.getWorldDirection(C.position.clone()), p = C.position; this.c0 = [[p.x, p.y, p.z], [d.x, d.y, d.z], C.fov]; } const [p, d, fov] = this.c0, k = 0.28 * t - 1.0, q = p.map((v, i) => v + d[i] * k); this.see(q, q.map((v, i) => v + d[i] * 6 + (i === 1 ? 0.62 : 0)), fov); } },
 ];
