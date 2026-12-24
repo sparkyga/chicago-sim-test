@@ -35,7 +35,7 @@ export class Signs {
         void main() {
           int i = int(id + 0.5); vec4 p = uPlace[i]; v = uLook[i]; q = position.xy; line = floor(position.z / 16.0 + 0.01); k = position.z - line * 16.0;
           vec4 e; vec2 o = position.xy;
-          if (k > 3.5 && k < 4.5) o *= vec2(${(WIDE / TALL).toFixed(3)}, 2.7); // chalk letters are long, to be read from low down
+          if (k > 1.5 && k < 2.5) o.y *= 2.4; else if (k > 3.5 && k < 4.5) o *= vec2(${(WIDE / TALL).toFixed(3)}, 2.7); // chalk letters are long, to be read from low down
           if (k > 2.5 && k < 3.5 || k > 5.5) { e = viewMatrix * vec4(p.xyz, 1.0); e.xy += o * p.w; if (k < 4.0) e.xyz *= 0.75; else e.z += ${PULL}; }
           else { float c = cos(v.w), s = sin(v.w); e = viewMatrix * vec4(p.x + (c * o.x - s * o.y) * p.w, p.y, p.z - (s * o.x + c * o.y) * p.w, 1.0); }
           gl_Position = v.x > 0.0 ? projectionMatrix * e : vec4(2.0, 2.0, 2.0, 1.0);

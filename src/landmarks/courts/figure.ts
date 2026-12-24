@@ -107,7 +107,8 @@ export class Athlete {
       M.at(this.at, w);
       return;
     }
-    if (live && m && r.turn === p.face) {
+    // The small hop as the other one hits is finished first, if there is time for it.
+    if (live && m && r.turn === p.face && !(this.hop < 0.3 && m.t - t > 0.5 && !p.load)) {
       // The ball is coming: shoulders first, then the racket goes back, and all the way when the button is held.
       const left = m.t - t, soft = p.load?.soft ?? false, k = this.kind({ ...m, soft }), M = MOVES[k];
       this.turn(k);
@@ -121,7 +122,7 @@ export class Athlete {
     const o = p === r.near ? r.far : r.near, os = o.stroke;
     if (live && os && os.kind !== 'serve' && t > os.at - 0.17 && t < os.at + 0.1 && this.hop > 0.6) this.hop = 0;
     if (r.phase === 'toss' && r.mode === 'points' && os?.kind === 'serve' && t > os.at - 0.17 && t < os.at && this.hop > 0.6) this.hop = 0;
-    if (live || r.phase === 'toss' || (r.mode !== 'points' && r.phase === 'ready')) { this.turn('ready'); this.at = this.hop < 0.55 ? this.hop : 0; MOVES.ready.at(this.at, w); if (this.hop >= 0.55) this.sway(w); return; }
+    if (live || r.phase === 'toss' || (r.mode !== 'points' && r.phase === 'ready' && p === r.far)) { this.turn('ready'); this.at = this.hop < 0.55 ? this.hop : 0; MOVES.ready.at(this.at, w); if (this.hop >= 0.55) this.sway(w); return; }
     this.turn('stand'); this.rest(w);
   }
 

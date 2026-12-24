@@ -23,3 +23,6 @@ Object.assign(window, {
   /** Stop at a moment of the near player's next stroke, seconds from the ball. */
   async stroke(dt = 0, kind, who) { let s = null; await bot(40, (r) => { const q = r.near.stroke; if (q?.hit && (!kind || q.kind === kind)) s = q; return s && r.t >= s.at + dt - 1 / 120; }, who); return s ? `${s.kind} q ${s.q.toFixed(2)} load ${s.load.toFixed(2)} y ${s.y.toFixed(2)}` : 'no stroke'; },
 });
+/** Stop when the rings have so many seconds to go, with the button down if the player holds it. */
+window.rings = async (left, who) => { await bot(40, (r) => r.phase === 'live' && r.cue && r.cue.left <= left && r.cue.left > left - 0.05 && r.near.meet && !r.near.meet.volley, who); return `left ${R.cue?.left.toFixed(2)} load ${R.near.load ? (R.t - R.near.load.from).toFixed(2) : '-'} aim ${R.aim()?.map((v) => v.toFixed(1))}`; };
+window.serveAt = async (dt, who) => { await bot(60, (r) => r.phase === 'toss' && r.server === 1 && r.t - r.since >= dt, who); return `${R.phase} ${(R.t - R.since).toFixed(2)}`; };
