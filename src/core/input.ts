@@ -1,3 +1,4 @@
+import { codeOf } from './keys';
 import { handheld } from './settings';
 
 /** A control worth showing: physical key code, the name printed on the key, and what it does.
@@ -7,16 +8,15 @@ export const key = (code: string, name: string, label: string): Key => ({ code, 
 
 const PAD: [number, string][] = [[0, 'Space'], [1, 'KeyC'], [2, 'KeyE'], [3, 'KeyV'], [4, 'KeyH'], [5, 'KeyF'], [6, 'KeyC'], [7, 'Space'], [8, 'KeyM'], [9, 'Escape'], [10, 'ShiftLeft'], [11, 'KeyR'], [12, 'KeyG'], [13, 'KeyJ'], [14, 'KeyL'], [15, 'KeyT']];
 
-/** The digits of the number block count as the ones in the top row. */
-const plain = (code: string) => code.replace(/^Numpad(\d)$/, 'Digit$1');
-
 /** Is somebody writing in a text field? A slider is an input too, but takes no letters. */
 export const typing = (t: EventTarget | null) => t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement || (t instanceof HTMLInputElement && t.type !== 'range');
 
-/** Keyboard, mouse, touch and gamepad state. Keys are physical codes, so WASD
- *  sits in the same place on every layout. */
+/** Keyboard, mouse, touch and gamepad state. Keys go by their code. WASD sits in the same place on every
+ *  layout, the other letters are where they are printed (core/keys.ts). */
 export class Input {
   private down = new Set<string>();
+  /** What each physical key was taken for when it went down. */
+  private as = new Map<string, string>();
   private edge = new Set<string>();
   private dx = 0;
   private dy = 0;
@@ -28,8 +28,14 @@ export class Input {
   private lost = new Set<string>();
   private padAxis: [number, number] = [0, 0];
   private buttons = new Set<number>();
+  /** Which controller is in use: the one that moved last. Some computers report one that nobody holds. */
+  private which = -1;
+  /** Pressing the left stick once keeps running until one stops, since nobody can hold it down while steering with it. Seconds it is on, and held. */
+  private sprint = { on: false, held: 0, rest: 0 };
   /** The last input came from a controller. */
   padded = false;
+  /** When the controller last did anything. */
+  padAt = -Infinity;
   /** A controller is connected. */
   sees = false;
   private levels: number[] = [];
@@ -70,15 +76,23 @@ export class Input {
     addEventListener('keydown', (e) => {
       if (typing(e.target)) return;
       if (e.metaKey || e.altKey || (e.ctrlKey && e.code !== 'ControlLeft')) return;
-      if (this.active && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
-      const code = plain(e.code);
+      if ((this.active && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) || e.code === 'F3') e.preventDefault(); // F3 would open the search of the browser, which takes the keyboard away
+      const code = codeOf(e), was = this.as.get(e.code);
+      if (was && was !== code) this.down.delete(was); // the layout was changed while it was held
+      this.as.set(e.code, code);
       this.padded = false;
       if (!e.repeat) { this.edge.add(code); this.times.set(code, e.timeStamp); }
       this.down.add(code);
       this.lost.delete(code);
       this.mode(false);
     });
-    addEventListener('keyup', (e) => { this.times.set(plain(e.code), e.timeStamp); this.down.delete(plain(e.code)); });
+    addEventListener('keyup', (e) => {
+      const code = this.as.get(e.code) ?? e.code;
+      this.times.set(code, e.timeStamp);
+      this.down.delete(code);
+      // A Mac says nothing about keys that come up while Command is held. Let go of them all, or one would walk on for ever.
+      if (e.key === 'Meta') for (const c of this.down) this.cancel(c);
+    });
     addEventListener('blur', () => { for (const c of this.down) this.cancel(c); this.stick = [0, 0]; this.escape = false; });
     addEventListener('pointerdown', (e) => this.mode(e.pointerType === 'touch'), true);
     addEventListener('mousemove', (e) => {
@@ -93,6 +107,8 @@ export class Input {
       if (!this.locked) { this.dragging = true; this.lock(); } else if (e.button === 0) this.edge.add('Mouse0');
     });
     addEventListener('mouseup', () => { this.dragging = false; });
+    // The buttons at the side of a mouse mean back and forward, which would leave the game.
+    for (const t of ['mousedown', 'mouseup', 'auxclick'] as const) addEventListener(t, (e) => { if (e.button > 2) e.preventDefault(); }, true);
     el.addEventListener('wheel', (e) => { if (this.active) this.wheel += e.deltaY; }, { passive: true });
     document.addEventListener('pointerlockchange', () => {
       // The browser can grant the mouse late, when a menu is already open again.
@@ -174,19 +190,28 @@ export class Input {
   poll(dt: number) {
     this.clock(performance.now(), dt);
     let g: Gamepad | null | undefined;
-    try { g = navigator.getGamepads?.().find((p) => p && p.mapping === 'standard' && p.connected); } catch { /* not allowed on this page */ }
+    try {
+      const all = navigator.getGamepads?.().filter((p) => !!p && p.mapping === 'standard' && p.connected) as Gamepad[] | undefined, live = all?.find((p) => p.buttons.some((b) => b.pressed) || p.axes.some((v) => Math.abs(v) > 0.5));
+      if (live) this.which = live.index;
+      g = all?.find((p) => p.index === this.which) ?? all?.[0];
+    } catch { /* not allowed on this page */ }
     this.pressed.clear();
     this.sees = !!g;
     if (!g) { this.padded = false; for (const c of this.pad) this.lost.add(c); this.pad.clear(); this.padAxis = [0, 0]; this.buttons.clear(); return; }
     const dead = (v: number) => (Math.abs(v) < 0.16 ? 0 : (v - Math.sign(v) * 0.16) / 0.84);
     this.padAxis = [dead(g.axes[0]), -dead(g.axes[1])];
     this.levels = g.buttons.map((b) => b.value || (b.pressed ? 1 : 0));
-    if (this.levels.some((v) => v > 0.4) || this.padAxis.some((v) => v) || dead(g.axes[2]) || dead(g.axes[3])) this.padded = true;
+    if (this.levels.some((v) => v > 0.4) || this.padAxis.some((v) => v) || dead(g.axes[2]) || dead(g.axes[3])) { this.padded = true; this.padAt = performance.now(); }
     const lx = dead(g.axes[2]), ly = dead(g.axes[3]);
     this.dx += lx * Math.abs(lx) * 1500 * dt; this.dy += ly * Math.abs(ly) * 1000 * dt;
     const now = new Set<string>();
     g.buttons.forEach((b, i) => { if (!b.pressed) this.buttons.delete(i); else if (!this.buttons.has(i)) { this.buttons.add(i); this.pressed.add(i); } });
     for (const [i, c] of PAD) if (g.buttons[i]?.pressed) now.add(c);
+    const S = this.sprint, down = !!g.buttons[10]?.pressed;
+    if (this.pressed.has(10)) { S.on = !S.on; S.held = 0; } else if (down) S.held += dt; else if (S.held > 0.35) { S.on = false; S.held = 0; }
+    S.rest = Math.hypot(...this.padAxis) > 0.1 || down ? 0 : S.rest + dt;
+    if (S.rest > 0.3 || !this.active) S.on = false;
+    if (S.on) now.add('ShiftLeft'); else now.delete('ShiftLeft');
     for (const c of this.spent) if (!now.delete(c)) this.spent.delete(c);
     for (const c of now) if (!this.pad.has(c)) { this.edge.add(c); this.lost.delete(c); this.times.delete(c); }
     for (const c of this.pad) if (!now.has(c)) this.times.delete(c);

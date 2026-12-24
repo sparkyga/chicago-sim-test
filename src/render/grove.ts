@@ -1,0 +1,340 @@
+import * as THREE from 'three';
+import { BROAD, FAN, KINDS, SPREAD, VARIANTS, broadIndex, broadleaf, wears, variantOf } from './species';
+import { G, YEAR, pictures } from './leaves';
+import { U, lambert } from './materials';
+import { NOISE, NOISE_GLSL, noise, LEAF_GLSL } from './noise';
+
+/** Texels in a row of the two tables. */
+const W = 1024;
+const BINS = 256;
+
+const table = (d: Float32Array | Uint16Array, type: THREE.TextureDataType) => { const t = new THREE.DataTexture(d as Float32Array<ArrayBuffer>, W, d.length / 4 / W, THREE.RGBAFormat, type); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; return t; };
+
+/** Reads one vertex of one tree. The trees of a band lie in a ring by direction, of which a part is drawn. */
+const READ = /* glsl */ `
+attribute float vi, ii;
+uniform highp sampler2D uShape, uTrees;
+uniform vec4 uRing; // where the band begins, trees in it, first one drawn, vertices per shape
+uniform vec2 uNear; // between these distances the shape turns into the next, simpler one
+uniform vec3 uEye;
+uniform float uPx;
+ivec2 cellAt(int i) { return ivec2(i & ${W - 1}, i >> 10); }
+void grow(out vec3 p, out vec3 n, out vec4 more, out vec4 who, out float shade, out vec3 foot, out float dist, out vec3 way, out float thin) {
+  int t = int(uRing.x + mod(uRing.z + ii, uRing.y) + 0.5) * 2;
+  vec4 A = texelFetch(uTrees, cellAt(t), 0), B = texelFetch(uTrees, cellAt(t + 1), 0);
+  int o = int(B.z + 0.5) * int(uRing.w + 0.5) * 4 + int(vi + 0.5) * 4;
+  vec4 a = texelFetch(uShape, cellAt(o), 0), b = texelFetch(uShape, cellAt(o + 1), 0), c = texelFetch(uShape, cellAt(o + 2), 0);
+  more = texelFetch(uShape, cellAt(o + 3), 0);
+  foot = A.xyz;
+  dist = distance(uEye, A.xyz + vec3(0.0, B.y * 0.5, 0.0));
+  float m = smoothstep(uNear.x, uNear.y, dist), cs = cos(A.w), sn = sin(A.w), trunk = clamp(0.1 + B.y * 0.018, 0.1, 0.42) * step(0.01, B.x);
+  p = mix(a.xyz, c.xyz, m) * B.xyx;
+  bool leaf = more.z > 0.5 && more.z < 1.5;
+  way = vec3(a.w, c.w, more.x); way = vec3(way.x * cs + way.z * sn, way.y, way.z * cs - way.x * sn);
+  float thick = leaf ? 0.0 : mix(a.w, c.w, m) * trunk;
+  thin = 1.0;
+  if (thick > 0.0) { float least = dist * uPx * 0.42; thin = min(1.0, thick / least); thick = max(thick, least); } // never thinner than a pixel, or it would flicker
+  n = b.xyz; shade = b.w;
+  p += n * thick * vec3(1.0, 0.45, 1.0);
+  p = vec3(p.x * cs + p.z * sn, p.y, p.z * cs - p.x * sn); n = vec3(n.x * cs + n.z * sn, n.y, n.z * cs - n.x * sn);
+  who = vec4(floor(B.z / ${VARIANTS}.0 + 0.01), B.w, B.xy);
+  float w = length(uWind), s = more.w * (0.35 + 0.65 * smoothstep(0.0, 14.0, B.y)), ph = uTime * (1.1 + B.w) + A.x * 0.2 + A.z * 0.13;
+  vec2 sway = uWind * 0.006 * B.y / 10.0 + vec2(sin(ph), cos(ph * 0.8)) * (0.004 + w * 0.0018) * B.y * 0.12;
+  if (more.z > 0.5) sway += vec2(sin(ph * 2.3 + more.y * 9.0 + p.x), cos(ph * 2.7 + p.z)) * (0.006 + w * 0.004) * (1.0 - m);
+  p.xz += sway * s;
+  p += A.xyz;
+}`;
+
+const bark = [0x5b5248, 0x57514b, 0x54493d, 0x4d443c, 0x59483c, 0x6a6157, 0x6d675c, 0x6a5c40, 0x584a44, 0x5d5146, 0x55463b, 0x7a5a44].map((h) => { const c = new THREE.Color().setHex(h, THREE.SRGBColorSpace); return new THREE.Vector3(c.r, c.g, c.b); });
+/** Holes in a crown that is not full, the same in the picture and in its shadow. */
+const HOLES = 'if (vKind > 0.5 && vKind < 1.5) { float k = vFull; if (k < 0.985 && 0.34 * vnoise3(vWP * 1.9) + 0.36 * vnoise3(vWP * 5.3) + 0.30 * vnoise3(vWP * 12.0) > mix(0.24, 0.80, k)) discard; }';
+const FANS = `vec4 fan = vec4(0.0); float leafy = 0.0;
+  if (vKind > 1.5 && vKind < 2.5) {
+    fan = texture(uFan, vP);
+    vec2 cell = floor(vP * 15.0);
+    leafy = max(fan.g * step(h21(cell + floor(vTone * 91.0)), vMuch * 1.15), fan.b * step(0.04, vMuch) * min(1.0, vMuch * 2.5));
+  }`;
+
+function material(uniforms: Record<string, { value: unknown }>) {
+  const m = lambert({
+    name: 'grove', uniforms: { ...G, ...NOISE, ...uniforms, uBark: { value: bark } },
+    vHead: `${READ}\n${YEAR}\nvarying vec2 vP;\nflat varying float vKind, vTone, vFull, vMuch, vSort;\nflat varying vec3 vLeaf, vBit;\nvarying float vShade, vAway, vThin;\nvarying vec3 vOut;`,
+    vNormal: 'vec3 gp, gn, gf; vec4 gm, gw; float gs, gd, gt; vec3 go; grow(gp, gn, gm, gw, gs, gf, gd, go, gt); vec3 objectNormal = gn;',
+    vBegin: `transformed = gp; vP = gm.xy; vKind = gm.z; vTone = gw.y; vSort = gw.x; vShade = gs; vAway = gd; vOut = gm.z > 2.5 ? gp - gf : go; vThin = gt;
+      { vec4 l = wear(gw.x, gw.y, 0), b = wear(gw.x, gw.y, 1); vLeaf = l.rgb; vFull = l.a; vBit = b.rgb; vMuch = b.a; }
+      bool gone = gm.z > 0.5 && gm.z < 1.5 && vFull < 0.02;
+      #ifdef HAZE
+      gone = gone && gd < 55.0;
+      #endif
+      if (gone || gm.z > 1.5 && gm.z < 2.5 && vFull > 0.93) transformed = vec3(0.0, -99999.0, 0.0);`,
+    fHead: `uniform sampler2D uFan;\nuniform vec3 uBark[${KINDS}];\nuniform float uFest;\nvarying vec2 vP;\nflat varying float vKind, vTone, vFull, vMuch, vSort;\nflat varying vec3 vLeaf, vBit;\nvarying float vShade, vAway, vThin;\nvarying vec3 vOut;\n${NOISE_GLSL}\n${LEAF_GLSL}`,
+    color: `vec3 c = uBark[int(vSort + 0.5)] * (1.05 + 0.5 * vTone);
+      float hold = 0.8, a = 1.0;
+      vec3 lean = vec3(0.0);
+      ${FANS}
+      if (vKind < 0.5) { c *= (0.78 + 0.45 * vnoise(vec2(vP.x * 9.0, vWP.y * 1.3))) * (0.70 + 0.30 * smoothstep(0.0, 1.1, vP.y)); a = vThin; }
+      else if (vKind > 1.5 && vKind < 2.5) {
+        // Twigs: sharp close up, a haze once they are finer than the pixels.
+        float px = fwidth(vP.y) * ${FAN}.0, cover = max(fan.r, leafy);
+        a = mix(smoothstep(0.30, 0.62, cover), min(1.0, cover * mix(1.5, 2.3, smoothstep(2.4, 5.0, px))), smoothstep(0.7, 2.0, px)); // samples of one sheet do not add up to those of another, so far away each has to count for more
+        if (a < 0.06) discard;
+        if (vSort > 6.5 && vSort < 7.5) c = vec3(0.34, 0.26, 0.07); // yellow twigs
+        c = mix(c * (0.75 + 0.5 * vShade), vBit * (0.7 + 0.5 * vShade), clamp(leafy * 1.6 - 0.2, 0.0, 1.0)) * mix(1.0, 0.56, smoothstep(30.0, 130.0, vAway)); // many twigs, much shade between them
+        c = mix(c, vec3(0.94, 0.97, 1.015), clamp(uSnow * 1.1 - 0.15, 0.0, 1.0) * mix(fan.a * 0.8, 0.26, smoothstep(0.7, 2.0, px)) * smoothstep(0.25, 0.6, vnoise(w * 0.7) + 0.25) * (1.0 - gDry));
+        hold = 0.0;
+      #ifdef HAZE
+      } else if (vKind < 1.5 && vFull < 0.02) {
+        // The twigs of a bare crown far away.
+        float q = foliage(vWP * 0.8);
+        a = smoothstep(0.02, 0.62, abs(dot(normalize(vOut), V))) * smoothstep(0.32, 0.56, q) * mix(0.42, 0.80, smoothstep(90.0, 210.0, vAway)) * smoothstep(55.0, 110.0, vAway);
+        if (a < 0.05) discard;
+        c = vSort > 6.5 && vSort < 7.5 ? vec3(0.24, 0.19, 0.06) : c * 0.80;
+        c = mix(c, vBit, vMuch * 0.75) * (0.62 + 0.50 * vShade);
+        c = mix(c, vec3(0.94, 0.97, 1.015), clamp(uSnow - 0.15, 0.0, 1.0) * 0.30 * (1.0 - gDry));
+        hold = 0.0;
+      #endif
+      } else {
+        // Light falls on clusters of leaves, not on the flat faces of the shape. Farther away the clusters are larger.
+        vec3 facet = normalize(cross(dFdx(vWP), dFdy(vWP))), at = vWP * mix(1.0, 0.34, smoothstep(30.0, 260.0, vAway)) * (vSort > 6.5 && vSort < 7.5 ? vec3(1.5, 0.28, 1.5) : vec3(1.0)); // willows hang in strands
+        if (dot(facet, V) < 0.0) facet = -facet;
+        vec4 q = foliage2(at, vWN, lean);
+        float g = smoothstep(0.30, 0.70, dot(q, vec4(0.20, 0.35, 0.35, 0.10))), l = dot(q, vec4(0.0, 0.25, 0.45, 0.30));
+        #ifdef RAG
+        // Leaves break up the outline.
+        if (vKind < 1.5) {
+          float edge = abs(dot(normalize(vOut), V)), near = 1.0 - smoothstep(36.0, 70.0, vAway), fine = 1.0 - smoothstep(14.0, 38.0, vAway), k = vnoise3(vWP * 7.0) * 0.6 + 0.4 * vnoise3(vWP * 15.0);
+          vec3 tilt; vec4 s = leafage(vWP, facet, vSort > 10.5 ? 1.0 : vSort > 6.5 && vSort < 7.5 ? 1.5 : 2.3, tilt); // single leaves, or tufts of needles
+          if (s.g < 0.5 || edge + 0.30 * s.r * fine < (0.08 + 0.85 * k * k) * near + 0.30 * k * (1.0 - near) + 0.12 * fine || k > 0.70 + 0.012 * vAway && n.y < 0.3) discard;
+          g = mix(mix(g, smoothstep(0.25, 0.75, k), 0.55 * near), s.r * 1.25 - 0.15, 0.62 * fine); lean = mix(lean, lean * 0.7 + tilt * 0.8, fine);
+        }
+        float fir = 1.0;
+        if (vKind > 2.5) { // a spruce close by: every tier ends in the tips of its branches, and those are full of needles
+          float near = 1.0 - smoothstep(26.0, 56.0, vAway), tier = floor((vKind - 3.0) * 50.0 + 0.5), way = atan(vOut.z, vOut.x) / 6.2832, u = way * 23.0 + tier * 0.37 + vTone * 9.0, f = abs(fract(u) - 0.5) * 2.0, id = h21(vec2(mod(floor(u), 23.0), tier)), in_ = vP.y;
+          if (in_ < 1.5) {
+            float cut = (0.03 + (0.12 + 0.16 * id) * pow(f, 1.4) + 0.05 * vnoise(vec2(way * 170.0, tier + in_ * 9.0))) * near;
+            if (in_ < cut) discard;
+            float comb = vnoise(vec2(way * 250.0 + in_ * 14.0 * sign(fract(u) - 0.5), in_ * 11.0 + tier * 3.0));
+            fir = mix(1.0, (0.72 + 0.34 * (1.0 - f)) * (0.66 + 0.62 * comb), near); lean += near * vec3(comb - 0.5, 0.2 * (0.5 - f), id - 0.5) * 0.7;
+          }
+        }
+        #endif
+        #ifdef FRAY
+        if (vKind < 1.5 && abs(dot(normalize(vOut), V)) < 1.7 * (l - 0.36) * (1.0 - 0.4 * smoothstep(60.0, 200.0, vAway))) discard;
+        #endif
+        lean *= vKind > 2.5 ? 0.3 : 1.25;
+        #ifdef HALF
+        ${HOLES}
+        #endif
+        n = normalize(mix(n, facet, vKind > 2.5 ? 0.25 : 0.12));
+        vec3 lf = mix(vec3(dot(vLeaf, vec3(0.3, 0.6, 0.1))), vLeaf, 0.84);
+        c = lf * mix(vec3(0.94, 0.96, 1.05), vec3(1.10, 1.05, 0.86), vTone) * (0.66 + 0.50 * g) * (1.0 + 0.07 * (h31(floor(facet * 5.0) + floor(vTone * 50.0)) - 0.5)) * (0.40 + 0.80 * vShade);
+        // Sun through the leaves, seen from below.
+        if (vKind < 1.5) glow += vLeaf * uSunCol * (0.16 * pow(max(dot(-V, uSunDir), 0.0), 3.0) + 0.05) * (0.4 + g) * vShade * (1.0 - uSnow * 0.5);
+        if (vSort > 9.5) { // evergreens: needles, snow on the boughs, and on some of them lights
+          if (vKind > 2.5) {
+            float way = atan(vOut.z, vOut.x) / 6.2832;
+            c *= 0.80 + 0.34 * vnoise(vec2(way * 60.0, vWP.y * 2.0));
+            #ifdef RAG
+            c *= fir;
+            #endif
+            n.y += 0.22 * step(0.0, n.y); // the boughs carry snow although they slope
+            hold = vP.y > 1.5 ? 0.0 : 0.56 + 0.34 * smoothstep(0.75, 0.05, vP.y) * 0.8 - 0.35 * vnoise(vec2(way * 40.0, vWP.y * 1.5));
+          } else { n.y += 0.35 * step(-0.15, n.y); hold = 0.95; } // the pads of a pine carry more than they show
+          if (uFest > 0.0 && fract(vTone * 7.31) < 0.42 && vP.y < 1.5) {
+            vec3 q = vWP * 2.6, i = floor(q), f = fract(q) - 0.5; float r = h31(i);
+            float away = smoothstep(90.0, 25.0, vAway), dot_ = smoothstep(0.20, 0.05, length(f - (vec3(r, h31(i + 7.0), h31(i + 13.0)) - 0.5) * 0.5)) * step(0.45, r);
+            vec3 col = fract(vTone * 17.7) < 0.6 ? vec3(1.0, 0.72, 0.38) : fract(r * 37.0) < 0.25 ? vec3(1.0, 0.16, 0.10) : fract(r * 37.0) < 0.5 ? vec3(0.15, 0.85, 0.25) : fract(r * 37.0) < 0.75 ? vec3(0.2, 0.4, 1.0) : vec3(1.0, 0.7, 0.2);
+            glow += col * uFest * mix(0.05, dot_ * 2.6, away);
+          }
+        }
+      }
+      n = normalize(n);
+      diffuseColor = vec4(weathered(c, n, w, hold), a);`,
+    normal: 'normal = normalize(normal + mat3(viewMatrix) * lean);',
+    glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, 5.0) * 0.55;',
+  }, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }); // alpha counts samples and stays out of the canvas
+  return m;
+}
+
+function depth(uniforms: Record<string, { value: unknown }>) {
+  const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  m.customProgramCacheKey = () => 'grove-depth';
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { uTime: U.uTime, uWind: U.uWind }, G, uniforms);
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime;\nuniform vec2 uWind;\n${READ}\n${YEAR}\nvarying vec3 vWP;\nvarying vec2 vP;\nflat varying float vKind, vTone, vFull, vMuch;`)
+      .replace('#include <begin_vertex>', `vec3 gn, gf; vec4 gm, gw; float gs, gd, gt; vec3 transformed, go; grow(transformed, gn, gm, gw, gs, gf, gd, go, gt);
+        vWP = transformed; vP = gm.xy; vKind = gm.z; vTone = gw.y; vFull = wear(gw.x, gw.y, 0).a; vMuch = wear(gw.x, gw.y, 1).a;
+        if (gm.z > 0.5 && gm.z < 1.5 && vFull < 0.02 || gm.z > 1.5 && gm.z < 2.5 && vFull > 0.93) transformed = vec3(0.0, -99999.0, 0.0);`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uFan;\nvarying vec3 vWP;\nvarying vec2 vP;\nflat varying float vKind, vTone, vFull, vMuch;
+      float h21(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+      float h31(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+      float vnoise3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec2 e = vec2(0.0, 1.0);
+        vec4 a = mix(vec4(h31(i), h31(i + e.xxy), h31(i + e.xyx), h31(i + e.xyy)), vec4(h31(i + e.yxx), h31(i + e.yxy), h31(i + e.yyx), h31(i + e.yyy)), f.x); vec2 b = mix(a.xy, a.zw, f.y); return mix(b.x, b.y, f.z); }`)
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${FANS}\nif (vKind > 1.5 && vKind < 2.5 && max(fan.r, leafy) < 0.30) discard;\n#ifdef HALF\n${HOLES}\n#endif`);
+  };
+  return m;
+}
+
+interface Lot { m: Float32Array; kind: Uint8Array; tone: Float32Array; n: number; x: number; z: number }
+type Cut = Omit<ReturnType<typeof broadIndex>, 'idx' | 'n'> & { all: number };
+/** A ring of trees around the eye, sorted by direction. `start` has the first tree of every direction; `firs` counts the evergreens. */
+interface Band { mesh: THREE.Mesh<THREE.InstancedBufferGeometry, THREE.Material>; mat: THREE.Material; ring: THREE.Vector4; near: THREE.Vector2; cut: Cut; level: number; start: Uint32Array; n: number; firs: number }
+type Mode = 'leaf' | 'half' | 'bare';
+
+/** What is drawn of the index of a band: in summer no thin limbs and no twigs, in winter no clumps where nothing needs them. */
+const range = (b: Band, mode: Mode, shade: boolean): [number, number] => { const { all, wood, thin, finest } = b.cut; return mode === 'leaf' ? [0, b.level || shade ? thin : finest] : mode === 'bare' && !b.firs && (shade || !b.level) ? [wood, all - wood] : [0, all]; };
+
+/** All trees of the detailed chunks: four bands of distance around the eye, and two lists of their own for the shadows, in simpler shapes. */
+class Stand {
+  readonly root = new THREE.Group();
+  /** Bands that are seen, then the near and the far list of those that throw shadows. */
+  seen: Band[] = []; shade: Band[] = [];
+  /** For the weeks in which the crowns are bare: the far list again with nothing but limbs and twigs, and the evergreens of it. */
+  private twigs: Band; private firs: Band;
+  private data = new Float32Array(W * 4 * 4);
+  private trees = { value: table(this.data, THREE.FloatType) };
+  private cap = 256;
+  /** Trees in the last picture. */
+  drawn = 0;
+  edges = [60, 130, 230, 1e6];
+  /** How far shadows reach, and where the near list ends. */
+  reach = 340; split = 58;
+
+  constructor() {
+    pictures(); noise();
+    const shapes = [0, 1, 2, 3].map((level) => {
+      const { idx, n, ...cut } = broadIndex(level), d = new Uint16Array(Math.ceil((n * 4 * KINDS * VARIANTS) / W) * W * 4);
+      for (let k = 0; k < KINDS; k++) for (let v = 0; v < VARIANTS; v++) { const s = broadleaf(k, v, level); if (s.n !== n) throw new Error(`tree ${k}: ${s.n} vertices, not ${n}`); const o = (k * VARIANTS + v) * n * 16; for (let q = 0; q < s.v.length; q++) d[o + q] = THREE.DataUtils.toHalfFloat(s.v[q]); }
+      return { value: table(d, THREE.HalfFloatType), n, idx, cut: { ...cut, all: idx.length } };
+    }), blank = new THREE.MeshBasicMaterial();
+    const make = (level: number, shade: boolean): Band => {
+      const s = shapes[level], ring = new THREE.Vector4(0, 1, 0, s.n), near = new THREE.Vector2(1e6, 2e6), u = { uShape: { value: s.value }, uTrees: this.trees, uRing: { value: ring }, uNear: { value: near } }, g = new THREE.InstancedBufferGeometry(), mat = shade ? depth(u) : material(u);
+      g.setAttribute('vi', new THREE.BufferAttribute(Float32Array.from({ length: s.n }, (_, i) => i), 1)); g.setAttribute('ii', this.numbers()); g.setIndex(s.idx); g.instanceCount = 0;
+      const mesh = new THREE.Mesh(g, shade ? blank : mat); mesh.name = shade ? 'grove-shade' : 'grove'; mesh.frustumCulled = false; mesh.receiveShadow = !shade; mesh.castShadow = shade;
+      if (shade) mesh.customDepthMaterial = mat;
+      this.root.add(mesh);
+      return { mesh, mat, ring, near, cut: s.cut, level, start: new Uint32Array(BINS + 1), n: 0, firs: 0 };
+    };
+    this.seen = [0, 1, 2, 3].map((l) => make(l, false)); this.shade = [1, 3].map((l) => make(l, true));
+    this.twigs = make(2, true); this.firs = make(3, true);
+    // These exist for the shadows only: outside of that pass they have no trees.
+    [...this.shade, this.twigs, this.firs].forEach((B, i) => {
+      const g = B.mesh.geometry;
+      B.mesh.onBeforeShadow = (_r, _o, _c, cam) => { g.instanceCount = i && (cam as THREE.OrthographicCamera).right < this.split * 0.7 ? 0 : B.mesh.userData.count ?? 0; };
+      B.mesh.onAfterShadow = () => { g.instanceCount = 0; };
+    });
+  }
+  private numbers() { return new THREE.InstancedBufferAttribute(Float32Array.from({ length: this.cap }, (_, i) => i), 1); }
+
+  sort(lots: Iterable<Lot>, eye: THREE.Vector3) {
+    let all = 0;
+    const L = [...lots]; for (const l of L) all += l.n;
+    const rows = Math.ceil((all * 6) / W + 0.01);
+    if (this.data.length < rows * W * 4) { this.trees.value.dispose(); this.data = new Float32Array(Math.ceil(rows * 1.3) * W * 4); this.trees.value = table(this.data, THREE.FloatType); }
+    const E = this.edges.map((e) => e * e), S = [this.split ** 2, (this.reach + 40) ** 2], bands = [...this.seen, ...this.shade, this.firs], N = this.seen.length, where = new Int32Array(all), shade = new Int32Array(all), green = new Int32Array(all).fill(-1), count = new Uint32Array(bands.length * BINS);
+    for (const B of bands) B.firs = 0;
+    let i = 0;
+    for (const l of L) for (let k = 0; k < l.n; k++, i++) {
+      const o = k * 16, m = l.m;
+      where[i] = shade[i] = -1;
+      if (!(m[o + 5] > 0 && (m[o] || m[o + 2]))) continue; // taken out by somebody
+      const x = m[o + 12] + l.x - eye.x, y = m[o + 13] + m[o + 5] * 0.5 - eye.y, z = m[o + 14] + l.z - eye.z, d = x * x + y * y + z * z, dir = Math.floor(((Math.atan2(z, x) / 6.283186) + 0.5) * BINS) & (BINS - 1), fir = l.kind[k] >= BROAD ? 1 : 0;
+      let b = 0; while (b < N - 1 && d >= E[b]) b++;
+      count[(where[i] = b * BINS + dir)]++; bands[b].firs += fir;
+      if (d < S[1]) { b = d < S[0] ? N : N + 1; count[(shade[i] = b * BINS + dir)]++; bands[b].firs += fir; if (fir && b > N) count[(green[i] = (N + 2) * BINS + dir)]++; }
+    }
+    let at = 0, most = 0;
+    const next = new Uint32Array(count.length);
+    bands.forEach((B, b) => { B.ring.x = at; let n = 0; for (let q = 0; q < BINS; q++) { B.start[q] = n; next[b * BINS + q] = at + n; n += count[b * BINS + q]; } B.start[BINS] = B.n = n; at += n; B.ring.y = Math.max(1, n); most = Math.max(most, n); });
+    i = 0;
+    const D = this.data;
+    for (const l of L) for (let k = 0; k < l.n; k++, i++) {
+      if (where[i] < 0) continue;
+      const o = k * 16, m = l.m, x = m[o + 12] + l.x, z = m[o + 14] + l.z, tone = l.tone[k], turn = Math.atan2(-m[o + 2], m[o]), r = Math.hypot(m[o], m[o + 2]), sort = l.kind[k] * VARIANTS + variantOf(tone);
+      for (const s of [where[i], shade[i], green[i]]) { if (s < 0) continue; const q = next[s]++ * 8; D[q] = x; D[q + 1] = m[o + 13]; D[q + 2] = z; D[q + 3] = turn; D[q + 4] = r; D[q + 5] = m[o + 5]; D[q + 6] = sort; D[q + 7] = tone; }
+    }
+    { const F = this.shade[1], T_ = this.twigs; T_.ring.set(F.ring.x, F.ring.y, 0, T_.ring.w); T_.start = F.start; T_.n = F.n; T_.firs = F.firs; }
+    this.trees.value.needsUpdate = true;
+    if (most > this.cap) { this.cap = Math.ceil(most * 1.3); const a = this.numbers(); for (const B of [...bands, this.twigs]) renumber(B.mesh.geometry, a); }
+  }
+
+  /** Which part of each band is drawn: `az` is where the camera looks, `half` how far to each side it sees. `full` says how full the crowns are on the whole. */
+  aim(az: number, half: number, mode: Mode, full: number, lite: boolean) {
+    this.drawn = 0;
+    /** The trees of a band within `h` to both sides: the first one, and how many. */
+    const part = (B: Band, h: number): [number, number] => {
+      if (h >= Math.PI * 0.98 || !B.n) return [0, B.n];
+      const lo = Math.floor(((az - h) / 6.283186 + 0.5) * BINS), hi = Math.floor(((az + h) / 6.283186 + 0.5) * BINS) + 1, s = (q: number) => B.start[((q % BINS) + BINS) % BINS] + Math.floor(q / BINS) * B.n;
+      return [((s(lo) % B.n) + B.n) % B.n, Math.min(B.n, s(hi) - s(lo))];
+    };
+    this.seen.forEach((B, b) => {
+      const inner = b ? this.edges[b - 1] : 0, [first, n] = part(B, b ? half + Math.asin(Math.min(1, 17 / inner)) : 9), g = B.mesh.geometry;
+      B.ring.z = first; g.instanceCount = n; g.setDrawRange(...range(B, mode, false)); B.mesh.visible = n > 0; this.drawn += n;
+      // The last few metres belong to the next shape already: the trees are sorted again only after some steps.
+      const e = this.edges[b]; if (b < 3) B.near.set(e * 0.68, e - 8.5);
+      this.dress(B.mat, mode === 'leaf' ? THREE.FrontSide : THREE.DoubleSide, mode !== 'leaf', { HALF: mode === 'half', RAG: !b, FRAY: b === 1 && !lite, HAZE: b > 0 && mode !== 'leaf' });
+    });
+    const bare = mode === 'bare' || full < 0.3;
+    [this.shade[0], bare ? this.twigs : this.shade[1], ...(bare ? [this.firs] : [])].forEach((B, b) => {
+      const [first, n] = part(B, b ? half + 0.6 : 9), { all, wood } = B.cut;
+      B.ring.z = first; B.mesh.userData.count = n; B.mesh.visible = n > 0; B.mesh.geometry.setDrawRange(...(b ? (B === this.twigs ? [wood, all - wood] : [0, all]) as [number, number] : range(B, mode, true)));
+      B.mesh.material.side = mode === 'leaf' ? THREE.FrontSide : THREE.DoubleSide; // the shadow pass asks this one
+      this.dress(B.mat, B.mesh.material.side, false, { HALF: mode === 'half' });
+    });
+    for (const B of bare ? [this.shade[1]] : [this.twigs, this.firs]) B.mesh.visible = false;
+  }
+  /** Give a material its switches. It is compiled again only when they change. */
+  private dress(m: THREE.Material, side: THREE.Side, samples: boolean, want: Record<string, boolean>) {
+    const on = Object.keys(want).filter((k) => want[k]).join();
+    if (m.side === side && m.alphaToCoverage === samples && m.userData.on === on) return;
+    m.side = side; m.alphaToCoverage = samples; m.userData.on = on; m.defines = Object.fromEntries(Object.keys(want).filter((k) => want[k]).map((k) => [k, 1])); m.needsUpdate = true;
+  }
+}
+
+/** Give a set more room. The renderer remembers how many instances the first attribute had room for, and would never draw more. */
+export function renumber(g: THREE.InstancedBufferGeometry, a: THREE.InstancedBufferAttribute) { g.setAttribute('ii', a); delete (g as { _maxInstanceCount?: number })._maxInstanceCount; }
+
+/** The trees near the player, and what the camera and the season make of them. */
+export class Grove {
+  readonly stand = new Stand();
+  readonly root = this.stand.root;
+  private lots = new Map<number, Lot>();
+  private at = new THREE.Vector3(1e9, 0, 0);
+  private dirty = false;
+  private day = -1;
+  private mode: Mode = 'leaf'; private full = 1;
+  private dir = new THREE.Vector3();
+  /** Where the camera looks, and how far to each side it sees, on the ground. */
+  az = 0; half = 9;
+  constructor() { this.root.matrixAutoUpdate = false; }
+
+  /** `m` has one matrix per tree, column-major, and may still change until the next frame. `kind` is the species of each, `tone` its own shade
+   *  from 0 to 1, which also says how early it is in the year. */
+  add(key: number, m: Float32Array, kind: Uint8Array, tone: Float32Array, x: number, z: number) { if (kind.length) { this.lots.set(key, { m, kind, tone, n: kind.length, x, z }); this.dirty = true; } }
+  remove(key: number) { if (this.lots.delete(key)) this.dirty = true; }
+  /** The species of the trees of a chunk, in the order of its matrices. */
+  kinds(key: number) { return this.lots.get(key)?.kind; }
+  tones(key: number) { return this.lots.get(key)?.tone; }
+
+  /** Once a frame, with the camera as it will be used. `reach`: how far shadows are drawn. */
+  update(cam: THREE.PerspectiveCamera, day: number, lite: boolean, reach: number, height: number) {
+    const eye = G.uEye.value.copy(cam.position), S = this.stand, E = lite ? [26, 62, 130, 1e6] : [60, 130, 230, 1e6], far = lite ? 110 : reach;
+    if (E[0] !== S.edges[0] || far !== S.reach) { S.edges = E; S.reach = far; S.split = lite ? 32 : 58; this.dirty = true; }
+    if (this.dirty || eye.distanceTo(this.at) > 7) { this.dirty = false; this.at.copy(eye); S.sort(this.lots.values(), eye); }
+    G.uPx.value = (2 * Math.tan((cam.fov * Math.PI) / 360)) / Math.max(1, height);
+    if (Math.abs(day - this.day) > 0.2) {
+      this.day = G.uDay.value = day;
+      let lo = 255, hi = 0, sum = 0;
+      for (let k = 0; k < BROAD; k++) for (const d of [-SPREAD / 2 - 2, 0, SPREAD / 2 + 2]) { const f = wears(k, (day + d + 366) % 366)[3]; lo = Math.min(lo, f); hi = Math.max(hi, f); sum += f / 255; }
+      this.mode = hi < 4 ? 'bare' : lo > 251 ? 'leaf' : 'half'; this.full = sum / BROAD / 3;
+    }
+    // How far to each side the picture reaches, measured on the ground: more when the camera looks up or down.
+    const d = this.dir; cam.getWorldDirection(d);
+    const az = Math.atan2(d.z, d.x), up = (cam.fov * Math.PI) / 360, pitch = Math.asin(Math.min(1, Math.abs(d.y)));
+    let half = 0;
+    if (pitch + up > 1.2 || Math.abs(d.y) > 0.95) half = 9;
+    else for (const [i, j] of [[1, 1], [1, 0], [1, -1], [-1, 1], [-1, 0], [-1, -1]]) { d.set(i, j, 0.5).unproject(cam).sub(cam.position); let a = Math.atan2(d.z, d.x) - az; a -= Math.round(a / 6.283186) * 6.283186; half = Math.max(half, Math.abs(a)); }
+    this.az = az; this.half = half;
+    S.aim(az, half, this.mode, this.full, lite);
+  }
+}

@@ -11,6 +11,7 @@ import { BLOWN } from '../../src/landmarks/jobs/dibs';
 import { SHIP } from '../../src/landmarks/beachhouse/plan';
 import { at, DECK_Y, fromHome, TIERS } from '../../src/landmarks/wrigley/plan';
 import { boardAt } from '../../src/landmarks/wrigley/outfield';
+import { BOOTH, HOUSE, MID } from '../../src/landmarks/musicbox/plan';
 import { rowS, rowY } from '../../src/landmarks/wrigley/seats';
 import { PLACES as NETS } from '../../src/landmarks/volley/court';
 import { pause } from './boot.mjs';
@@ -92,6 +93,15 @@ const eyes = (press, pitch, before) => async (s) => {
   if (before) await before(s);
   keys(s, press); s.run(1); return { length: 1.1 };
 };
+/** On the L in first person, looking down: in a seat, or on the way through the car. */
+const aboard = (sits) => async (s) => {
+  const T = s.game.trains, st = T.stations.find((q) => q.plan.id === 'belmont'), l = T.lines[2], h = l.halts.findIndex((k) => k.id === 'belmont');
+  await fresh(s, ...st.world(...st.plan.door)); s.run(0.5); s.store.data.camera.foot = 'first';
+  T.fleet.clock = l.phase + 3 * T.HEADWAY + l.halts[h].from + 3; const [x, z] = st.world(0, 0); Object.assign(s.player, { x, z }); T.fleet.update(0);
+  const tr = T.fleet.list.find((k) => k.line === l && k.halt === h); T.ride.board(tr, 3, sits ? 3.4 : 5, 0.2);
+  s.run(0.2); if (sits) s.tap('Space'); s.run(45); s.player.pitch = -0.75; if (!sits) { const q = tr.line.car(T.fleet.constructor.carAt(tr, 3), {}); s.player.yaw = q.a + Math.PI / 2; keys(s, ['KeyW']); s.run(0.4); }
+  return { length: sits ? 2 : 1.6 };
+};
 /** Both ends of a flight of stairs at a station: a step before it, looking along it. */
 async function flight(s) {
   const st = s.game.trains.stations.find((q) => q.plan.stairs.some((f) => f.up.length === 1 && !f.moving)) ?? s.game.trains.stations[0], f = st.plan.stairs.find((q) => q.up.length === 1 && !q.moving).up[0], G = st.plan.floor ?? 0;
@@ -104,6 +114,9 @@ export const SCENES = {
   async eyescarry(s) { await take(s, 'Pick up the lawn chair', BLOWN.x, BLOWN.z); s.store.data.camera.foot = 'first'; s.player.pitch = -0.35; keys(s, ['KeyW']); s.run(0.5); return { length: 1 }; },
   async eyeswieners(s) { await SCENES.wieners(s); s.store.data.camera.foot = 'first'; s.player.pitch = -0.2; s.run(0.8); return { length: 1.5 }; },
   async putter(s) { await take(s, 'Take a putter', 1246.2, -1537.2, { r: 2 }); keys(s, ['KeyS']); s.run(0.8); return { length: 1 }; },
+  /** The same things as below, in first person. */
+  ...Object.fromEntries(['fish', 'bat', 'hoops', 'tennis', 'bags', 'putt', 'drive', 'skip', 'seat', 'loft', 'carousel', 'swing', 'slide', 'towel', 'guard', 'lounger', 'stool', 'helm', 'milk', 'hang', 'cinema'].map((id) => [`eyes${id}`, async (s) => { const r = await SCENES[id](s); if (id === 'fish') s.tap('KeyV'); s.store.data.camera.foot = s.store.data.camera.ride = 'first'; s.player.pitch = -0.8; s.run(0.1); return r; }])),
+  eyestrain: aboard(true), eyestrainwalk: aboard(false),
   eyestand: eyes([], -0.95), eyeswalk: eyes(['KeyW'], -0.75), eyesrun: eyes(['KeyW', 'ShiftLeft'], -0.5), eyesdown: eyes(['KeyW'], -1.5), eyesaside: eyes(['KeyD'], -1.1), eyeslevel: eyes(['KeyW', 'ShiftLeft'], -0.05),
   eyesfly: eyes(['KeyW'], -0.9, async (s) => { s.garage.summon('jetpack'); s.run(0.4); keys(s, ['Space']); s.run(1.2); keys(s, ['Space'], false); }),
   ...Object.fromEntries(['bike', 'scooter', 'moped', 'jetski', 'boat', 'swan', 'hotdog', 'hover', 'goat'].map((id) => [`eyes${id}`, async (s) => { const wet = ['jetski', 'boat', 'swan'].includes(id); await fresh(s, ...(wet ? [...LAKE, 0.4] : OPEN)); s.store.data.camera.ride = 'first'; s.garage.summon(id); s.run(0.6); s.player.pitch = -0.45; keys(s, ['KeyW']); s.run(1); return { length: 1, with: () => [s.garage.current.model.root] }; }])),
@@ -111,6 +124,9 @@ export const SCENES = {
   async idle(s) { await fresh(s, ...OPEN); s.run(1); return { length: 4 }; },
   async walk(s) { await fresh(s, ...OPEN); keys(s, ['KeyW']); s.run(1); return { length: 1 }; },
   async run(s) { await fresh(s, ...OPEN); keys(s, ['KeyW', 'ShiftLeft']); s.run(1); return { length: 0.8 }; },
+  /** Gestures that go on while one walks. */
+  async wavewalk(s) { await fresh(s, ...OPEN); keys(s, ['KeyW']); s.run(0.8); s.game.gesture(0); return { length: 3 }; },
+  async cheerwalk(s) { await fresh(s, ...OPEN); s.game.gesture(3); s.run(0.8); keys(s, ['KeyW']); return { length: 3 }; },
   async start(s) { await fresh(s, ...OPEN); keys(s, ['KeyW']); return { length: 0.8 }; },
   async stop(s) { await fresh(s, ...OPEN); keys(s, ['KeyW']); s.run(1); keys(s, ['KeyW'], false); return { length: 0.8 }; },
   async sprintstop(s) { await fresh(s, ...OPEN); keys(s, ['KeyW', 'ShiftLeft']); s.run(1); keys(s, ['KeyW', 'ShiftLeft'], false); return { length: 0.9 }; },
@@ -171,6 +187,7 @@ export const SCENES = {
   async lounger(s) { await take(s, 'Lie back', SHIP.x, SHIP.z, { y: SHIP.y + 5.5, r: 30 }); s.run(0.6); return { length: 1.5 }; },
   async stool(s) { await take(s, 'Sit down', SHIP.x, SHIP.z, { y: SHIP.y + 5.5, r: 30 }); s.run(0.6); return { length: 1.5 }; },
   async helm(s) { await take(s, 'Take the wheel', SHIP.x + 29.5 * Math.cos(SHIP.a), SHIP.z - 29.5 * Math.sin(SHIP.a), { y: SHIP.y + 6, r: 4 }); keys(s, ['KeyA']); s.run(0.5); return { length: 2 }; },
+  async cinema(s) { await take(s, 'Buy a ticket', HOUSE.x + BOOTH.x, HOUSE.z + BOOTH.z, { y: HOUSE.y, r: 3 }).catch(() => { /* has one */ }); s.run(25); await pause(20); await take(s, 'Take a seat', HOUSE.x + MID, HOUSE.z + 18, { y: HOUSE.y, r: 2.5 }); s.run(1); return { length: 2 }; },
   async milk(s) { await fresh(s, 1358, 262); s.run(1); await take(s, 'Milk the cow', 1358.7, 252.6, { y: 6.1, r: 2.5 }); s.run(0.8); return { length: 1.6, each(t) { s.input.set('KeyA', t % 0.8 < 0.1); s.input.set('KeyD', t % 0.8 > 0.4 && t % 0.8 < 0.5); } }; },
   async carousel(s) { await take(s, 'Ride the', CAROUSEL.x, CAROUSEL.z, { y: CAROUSEL.y + 0.5, r: 8.5 }); s.run(2); return { length: 1.5 }; },
 };

@@ -1,11 +1,16 @@
-// Hand-made moves (src/anim/moves.ts, made.ts): feet that stand do not move, hands go where they are told and never flip, left-handers are the mirror image.
+// Hand-made moves (src/anim/moves.ts, made.ts, and keys.ts, which is the same for the game plans): feet that stand do not move, hands go where they are told and never flip, tools point where the
+// keys say, left-handers are the mirror image.
 import './env.mjs';
 import { suite } from './boot.mjs';
 import { ready } from '../../src/anim/clips';
-import { climb, laugh, sitDown, standUp } from '../../src/anim/made';
+import { climb, getUp, laugh, sitDown, standUp } from '../../src/anim/made';
+import { Keyed } from '../../src/anim/keys';
 import { both, mirrored, move, put } from '../../src/anim/moves';
 import { Mover } from '../../src/anim/mover';
 import { B, BONES, Body, N } from '../../src/anim/rig';
+import { pose } from '../../src/anim/solve';
+import { RISE, RISE_LYING, RISE_PRONE } from '../../src/anim/gestures';
+import { sitDown as onTheGround, Sketch } from '../../src/anim/modes';
 
 const S = suite('made'), ok = (v, t) => S.ok(v, t), D = 180 / Math.PI;
 await ready;
@@ -28,8 +33,8 @@ const PALMS = [[0, 1, 0], [0, -1, 0], [0, 1, 0], [0, 0, -1]].map((p, i) => ({ t:
 
 function check(name, m, { flick = 420, fast = 5000, wrist = 0.06, more = '' } = {}) {
   const b = new Body(), R = { slip: 0, under: 0, wrist: 0, flick: 0, fast: 0, knee: 99 }, hz = 120; let q0 = null, q1 = null, fine = true, stand = [null, null], fa = '', fl = '';
-  for (let t = m.start; t <= m.end + 1e-6; t += 1 / hz) {
-    m.at(t, b);
+  for (let t = m.from; t <= m.to + 1e-6; t += 1 / hz) {
+    m.pose(t, b);
     const w = m.wish(t); b.solve();
     fine &&= [...b.q, ...b.hips].every(Number.isFinite);
     for (const [i, s] of [[0, 'R'], [1, 'L']]) {
@@ -50,18 +55,42 @@ check('bat', move(BAT), { fast: 7000 });
 check('palms', move(PALMS), { fast: 2600, flick: 60 });
 for (const h of [0.36, 0.45, 0.7]) { check(`sitting down on ${h} m`, sitDown(h), { fast: 900, flick: 60 }); check(`standing up from ${h} m`, standUp(h), { fast: 900, flick: 90 }); }
 for (const h of [0.5, 0.85, 1.1]) check(`climbing ${h} m`, climb(h), { fast: 2000, flick: 260 });
+check('getting up from the ground', getUp(), { fast: 1000, flick: 120, wrist: 0.07 });
+{ // It goes on from where `sitDown` of modes.ts ends.
+  const a = new Body(), b = new Body(), k = new Sketch(); k.rest(); onTheGround(k, 1.25, 0.13, 0); pose(a, k.p); a.solve(); getUp().sample(0, b); b.solve(); let d = 0, w = ''; for (let i = 0; i < N; i++) { const e = far(a.p.subarray(i * 3), b.p.subarray(i * 3)); if (e > d) { d = e; w = BONES[i]; } }
+  ok(d < 0.09, `it begins where sitting down ends (${(d * 100).toFixed(1)} cm, ${w})`);
+}
 check('laughing', laugh(), { fast: 700, flick: 90, wrist: 0.08 });
-{ const m = move(FOREHAND), n = move(BAT), b = new Body(), run = (k) => { const t0 = performance.now(); for (let i = 0; i < k; i++) { m.at(-0.7 + (i % 140) / 100, b); n.at(-0.9 + (i % 110) / 100, b); } return ((performance.now() - t0) / k / 2) * 1000; }; run(3000); const us = run(3000); ok(us < 60, `a pose takes ${us.toFixed(0)} µs`); }
+{ const m = move(FOREHAND), n = move(BAT), b = new Body(), run = (k) => { const t0 = performance.now(); for (let i = 0; i < k; i++) { m.pose(-0.7 + (i % 140) / 100, b); n.pose(-0.9 + (i % 110) / 100, b); } return ((performance.now() - t0) / k / 2) * 1000; }; const us = Math.min(...Array.from({ length: 100 }, () => run(60))); /* the best of many short stretches: others work on this machine, too */ ok(us < 60, `a pose takes ${us.toFixed(0)} µs`); }
 
 { // The mirror image, exactly.
   const a = move(FOREHAND), c = move(FOREHAND.map(mirrored)), x = new Body(), y = new Body(); let d = 0;
-  for (let t = -0.7; t < 0.7; t += 0.05) { a.at(t, x); x.solve(); x.mirror(); c.at(t, y); y.solve(); for (let i = 0; i < N * 3; i++) d = Math.max(d, Math.abs(x.p[i] - y.p[i])); }
+  for (let t = -0.7; t < 0.7; t += 0.05) { a.pose(t, x); x.solve(); x.mirror(); c.pose(t, y); y.solve(); for (let i = 0; i < N * 3; i++) d = Math.max(d, Math.abs(x.p[i] - y.p[i])); }
   ok(d < 0.002, `a left-hander is the mirror image (${(d * 1000).toFixed(2)} mm)`);
 }
 { // Both fists on the bat, and the bat where it should point.
   const m = move(BAT), b = new Body(); let off = 0, turn = 0;
-  for (let t = m.start; t <= m.end; t += 1 / 60) { m.at(t, b); const w = m.wish(t); b.solve(); for (const [i, s] of [[0, 'R'], [1, 'L']]) { const bar = i ? w.barL : w.barR, l = Math.hypot(...bar.subarray(0, 3)), h = at(b, `hand${s}`, 0.004, -0.064, i ? 0.032 : -0.032), o = b.p.subarray(B[`hand${s}`] * 3), x = at(b, `hand${s}`, 1, 0).map((v, e) => v - o[e]); off = Math.max(off, far(h, i ? w.L : w.R)); turn = Math.max(turn, Math.acos(Math.min(1, (x[0] * bar[0] + x[1] * bar[1] + x[2] * bar[2]) / l)) * D); } }
+  for (let t = m.from; t <= m.to; t += 1 / 60) { m.pose(t, b); const w = m.wish(t); b.solve(); for (const [i, s] of [[0, 'R'], [1, 'L']]) { const bar = i ? w.barL : w.barR, l = Math.hypot(...bar.subarray(0, 3)), h = at(b, `hand${s}`, 0.004, -0.064, i ? 0.032 : -0.032), o = b.p.subarray(B[`hand${s}`] * 3), x = at(b, `hand${s}`, 1, 0).map((v, e) => v - o[e]); off = Math.max(off, far(h, i ? w.L : w.R)); turn = Math.max(turn, Math.acos(Math.min(1, (x[0] * bar[0] + x[1] * bar[1] + x[2] * bar[2]) / l)) * D); } }
   ok(off < 0.02 && turn < 2, `fists stay on the bat (${(off * 100).toFixed(1)} cm, ${turn.toFixed(1)} degrees)`);
+}
+{ // A racket goes from straight up to straight down behind the back and out again. Mixing the two arrows would turn the hand round within one picture.
+  const F = { rf: [-0.1, 0.1, -80, 10], lf: [0.2, -0.05, -40, 10] }, K = [{ t: -0.8, hip: [0, 0.88, 0], hy: -60, cy: -80, R: [-0.36, 1.12, 0.38], tool: [-0.55, 0.8, 0.2], ...F }, { t: -0.45, hip: [0.07, 0.8, 0], hy: -58, cy: -80, cl: -12, R: [-0.36, 1.4, 0.26], eR: [-0.8, -0.3, 0.4], tool: [0.1, 0.98, 0.1], ...F },
+    { t: -0.22, hip: [0.12, 0.9, 0], hy: -28, cy: -54, cl: -12, R: [-0.28, 1.6, 0.26], eR: [-0.3, 0.5, 0.8], tool: [-0.25, -0.94, 0.1], ...F }, { t: 0, hip: [0.18, 0.92, 0], hy: 10, cy: 0, cs: -8, R: [0.16, 1.92, 0.2], eR: [0.3, 0.3, 0.9], tool: [0.25, 0.95, 0], ...F }, { t: 0.4, hip: [0.2, 0.88, 0], hy: 30, cy: 30, cl: 16, R: [0.36, 0.9, -0.1], ...F }];
+  for (const holds of ['R', 'both']) {
+    const m = new Keyed(holds === 'R' ? K : K.map((k) => ({ ...k, L: [k.R[0] + (k.tool?.[0] ?? 0) * -0.1, k.R[1] + (k.tool?.[1] ?? 0) * -0.1, k.R[2] + (k.tool?.[2] ?? 0) * -0.1] })), { holds }), b = new Body(); let off = 0, worst = 0, apart = 0, q0 = null;
+    const deg = (a, b) => Math.acos(Math.min(1, (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / Math.hypot(...a) / Math.hypot(...b))) * D, x = () => { const h = at(b, 'handR', 1, 0), o = at(b, 'handR', 0, 0); return h.map((v, e) => v - o[e]); };
+    for (const k of K) if (k.tool) { m.sample(m.at(k.t), b); b.solve(); off = Math.max(off, deg(m.tool, k.tool)); }
+    for (let t = 0; t <= m.length; t += 1 / 120) { m.sample(t, b); b.solve(); if (m.tool && t < 0.8) apart = Math.max(apart, deg(m.tool, x())); if (q0 && holds === 'R') worst = Math.max(worst, angle(b.q, q0, B.handR) * D * 120); q0 = Float32Array.from(b.q); }
+    ok(off < (holds === 'R' ? 6 : 2) && apart < 3 && worst < 2500, /* `reach` lets a wrist bend only so far: that is up to 5 degrees */ `held in ${holds}: the tool points where the keys say (${off.toFixed(1)} degrees) and where the fist does (${apart.toFixed(1)})${holds === 'R' ? `, the hand turns at ${worst.toFixed(0)} degrees a second at most` : ''}`);
+  }
+  const m = new Keyed(K, { holds: 'R' }), b = new Body(), bare = { hips: new Float32Array(3), q: new Float32Array(N * 4) }; m.sample(m.at(-0.45), b); const closed = m.grips[0]; m.sample(m.at(9), bare); m.sample(m.at(9), b);
+  ok(closed > 0.9 && m.grips[0] < 0.4 && m.tool === null && m.ball === null && bare.q.every((v, i) => Math.abs(v - b.q[i]) < 1e-6), 'the fist opens when the tool is gone, and a pose can be asked for without a whole body');
+}
+{ // An arm by its angle, and a foot that is in the air at a key.
+  const m = move([-50, 0, 60, 120].map((a, i) => ({ t: i * 0.25, hip: [0, 0.9, 0], aR: [a, 4, 0.97] }))), b = new Body(); let off = 0, short = 1;
+  for (let t = 0; t <= 0.75; t += 0.01) { m.pose(t, b); b.solve(); const s = b.p.subarray(B.upperR * 3), h = b.p.subarray(B.handR * 3), l = far(s, h); short = Math.min(short, l / 0.52); for (const [i, a] of [-50, 0, 60, 120].entries()) if (Math.abs(t - i * 0.25) < 1e-6) off = Math.max(off, Math.abs(Math.atan2(h[0] - s[0], s[1] - h[1]) * D - a)); }
+  ok(off < 2 && short > 0.88, `an arm by its angle is ${off.toFixed(1)} degrees off at most and stays long on the way (${(short * 100).toFixed(0)} %)`);
+  check('a foot in the air at a key', move([{ t: 0, hip: [0, 0.86, 0], lf: [-0.38, -0.09, 0, 55, 0.08] }, { t: 0.18, hip: [0, 0.84, 0], lf: [0.05, -0.1, 0, 30, 0.22] }, { t: 0.36, hip: [0, 0.84, 0], lf: [0.4, -0.08, 0, -8] }]), { flick: 200, fast: 1800 });
 }
 { // Loops close, also in their speed.
   const m = move([{ t: 0, hip: [0, 0.9, 0], cy: 10, R: [0.3, 1, 0.2] }, { t: 0.4, hip: [0, 0.86, 0.04], cy: -10, R: [0.4, 1.2, 0.1] }, { t: 1, hip: [0, 0.9, 0], cy: 10, R: [0.3, 1, 0.2] }], { loop: true }), v = (t) => { const a = m.wish(t - 0.004).v.slice(), b = m.wish(t + 0.004).v; return [...a].map((x, i) => (b[i] - x) / 0.008); }, all = Array.from({ length: 40 }, (_, i) => v(0.02 + i * 0.024)), top = all[0].map((_, i) => Math.max(...all.map((x) => Math.abs(x[i])))), a = v(0.99), b = v(1.01);

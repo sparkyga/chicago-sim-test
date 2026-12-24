@@ -313,7 +313,7 @@ export const GUITAR = drawn((s, T) => {
   if (on < 1) for (const i of [0, 1] as const) { const z = i ? -1 : 1, H = p.hands[i]; H[0] = 0.05 + (H[0] - 0.05) * on; H[1] = 0.865 + (H[1] - 0.865) * on; H[2] = z * 0.265 + (H[2] - z * 0.265) * on; }
 });
 
-/** A robot: one joint after the other, at once, and then nothing. Every row is a beat of half a second: head turn, head down, chest turn, bow, hips, then for the right and the left arm forward, out and elbow. */
+/** A robot: one joint after the other, at once, and then nothing. Every row is a beat of half a second: head turn, head down, chest turn, bow, hips, then for the right and the left arm forward, out and elbow. An elbow below zero is bent as well, but the forearm hangs from it. */
 const STEPS: readonly (readonly number[])[] = [
   [0, 0, 0, 0, 0, 0, 8, 90, 0, 8, 90], [40, 0, 0, 0, 0, 0, 8, 90, 0, 8, 90], [40, 0, 0, 0, 0, 0, 8, 90, 90, 8, 90], [-40, 0, 0, 0, 0, 90, 8, 90, 0, 8, 90], [-40, 0, 35, 0, 0, 90, 8, 90, 0, 8, 90], [0, 0, 35, 0, 0, 90, 8, 0, 0, 8, 90], [0, 0, -35, 0, 0, 90, 8, 0, 0, 8, 90], [0, 20, -35, 25, 0, 0, 90, 90, 0, 8, 90],
   [0, 20, -35, 25, 0, 0, 90, 90, 0, 90, 90], [0, 0, 0, 0, 0, 0, 90, 90, 0, 90, 90], [0, 0, 0, 0, 0, 0, 90, -90, 0, 90, 90], [25, 0, 0, 0, 0, 0, 90, -90, 0, 90, -90], [25, 0, 0, 0, 30, 0, 90, 90, 0, 90, -90], [-25, 0, 0, 0, -30, 0, 90, -90, 0, 90, 90], [0, 35, 0, 40, 0, 0, 90, -90, 0, 90, -90], [0, 35, 0, 40, 0, 0, 8, 10, 0, 8, 10],
@@ -325,9 +325,9 @@ export const ROBOT = drawn(() => {}, { top: (T, b) => {
   const drop = 0.018 * (1 + sin(k * PI));
   sway(b, 0, -0.03 - drop * 0.4 - 0.05 * (v(3) / 0.7), 0);
   nudge(b, 0, 0, v(4)); nudge(b, B.spine, -v(3) * 0.55, v(2) * 0.4 - v(4) * 0.5); nudge(b, B.chest, -v(3) * 0.45, v(2) * 0.6 - v(4) * 0.5); nudge(b, B.neck, -v(1) * 0.4 + v(3) * 0.4, (v(0) - v(2)) * 0.4); nudge(b, B.head, -v(1) * 0.6 + v(3) * 0.4, (v(0) - v(2)) * 0.6);
-  for (const s of [0, 1] as const) { // arms anew from hanging straight: forward, out, elbow
-    const U = (s ? B.upperL : B.upperR) * 4, z = s ? -1 : 1, e = 5 + s * 3; b.q.fill(0, U, U + 12); b.q[U + 3] = b.q[U + 7] = b.q[U + 11] = 1; b.q.fill(0, U - 4, U); b.q[U - 1] = 1;
-    nudge(b, U / 4, v(e), 0, 0); nudge(b, U / 4, 0, 0, -z * v(e + 1)); nudge(b, U / 4 + 1, v(e + 2), 0, 0);
+  for (const s of [0, 1] as const) { // arms anew from hanging straight: turned inward, forward, out, elbow
+    const U = (s ? B.upperL : B.upperR) * 4, z = s ? -1 : 1, e = 5 + s * 3, was = a[e + 2] * first, now = c[e + 2], to = (p: number, q: number) => (p + (q - p) * (g + r)) * D; b.q.fill(0, U, U + 12); b.q[U + 3] = b.q[U + 7] = b.q[U + 11] = 1; b.q.fill(0, U - 4, U); b.q[U - 1] = 1;
+    nudge(b, U / 4, 0, z * to(was < 0 ? 90 : 0, now < 0 ? 90 : 0)); nudge(b, U / 4, v(e), 0, 0); nudge(b, U / 4, 0, 0, -z * v(e + 1)); nudge(b, U / 4 + 1, max(0, to(Math.abs(was), Math.abs(now))), 0, 0);
   }
   b.solve();
 } });

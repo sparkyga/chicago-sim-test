@@ -7,6 +7,7 @@ import { B, Body, type Bone, type V3 } from '../anim/rig';
 import { type Part, PARTS } from '../anim/skin';
 import { ANKLE, between, cloth, fingers, grab, HIP, nudge, plant, pose as solve, reach, read, stand, toward, type Pose, type Reach } from '../anim/solve';
 import type { Look } from '../core/save';
+import { hypot } from '../anim/quat';
 
 export { ANKLE, HIP, stand, type Pose };
 /** `stand` is everything with ground under the feet: it stands, walks or runs, as fast as `root` moves. `air` is a jump or a fall. */
@@ -25,6 +26,8 @@ export interface Extra {
   style?: string;
   /** What they stand on, if that moves as a whole, such as a train: its place and turn. The feet go along with it. */
   on?: { x: number; y: number; z: number; a: number } | null;
+  /** A gesture of the upper body on top of walking, and the time in it when it begins. */
+  over?: { motion: Motion; t: number; fade?: number } | null;
   /** Metres down to the ground, for somebody who flies. */
   high?: number;
 }
@@ -39,7 +42,7 @@ const OWN: Part[] = PARTS.filter((p) => p !== 'head' && p !== 'eyes' && p !== 'l
 const LEGS: Part[] = OWN.filter((p) => !/^(upper|fore|hand)/.test(p));
 /** What the player sees of the figure while riding in first person. */
 const LIMBS: Part[] = ['foreR', 'handR', 'foreL', 'handL', 'thighR', 'shinR', 'footR', 'thighL', 'shinL', 'footL'];
-const { sin, cos, min, max, abs, exp, hypot, atan2, PI } = Math;
+const { sin, cos, min, max, abs, exp, atan2, PI } = Math;
 const ZERO: V3 = [0, 0, 0], wrap = (a: number) => atan2(sin(a), cos(a));
 
 /** The player's figure: takes a pose, or walks by itself, and shows it on the body of anim/figure.ts. */
@@ -106,7 +109,7 @@ export class Avatar {
   carrying: Load | null = null;
 
   /** Move toward the pose for what the player is doing. Put `root` where it belongs before: walking takes its speed from there. */
-  update(dt: number, gait: Gait, speed: number, extra: Extra = {}) {
+  update(dt: number, gait: Gait, _speed: number, extra: Extra = {}) {
     this.clock += dt; this.step = dt;
     const m = extra.motion, b = this.body, p = this.now;
     if (gait === 'ride' && m) {
@@ -123,7 +126,7 @@ export class Avatar {
       const kind = gait === 'air' ? 'stand' : gait, landed = kind === 'stand' && this.doing === 'fly';
       // The engine takes over the body in whatever pose it is; into the water and into the air it is faded.
       if (kind !== this.doing) { if (kind === 'stand') { if (this.doing && this.doing !== 'swim') { this.mover.adopt(b); this.fade = 1; } else { this.mover.reset(); if (this.doing) this.change(0.4); } this.doing = kind; } else { this.turnTo(kind); if (kind === 'swim') this.over = 0.35; this.float.reset(); } }
-      this.free(); void speed;
+      this.free();
       if (kind === 'stand') this.walk(dt, gait === 'air', extra, landed);
       else {
         if (gait === 'swim') this.float.swim(b, dt, this.f, this.r); else this.float.fly(b, dt, this.f, this.r, extra.vy ?? 0, this.af, this.ar, this.turning, extra.high);
@@ -167,6 +170,8 @@ export class Avatar {
     if (extra.look === undefined && extra.face === undefined) g.look = null; else { g.look = this.sight; this.sight.pitch = -(extra.look ?? 0); this.sight.yaw = extra.face ?? 0; }
     if (landed) { g.ground = false; g.vy = min(-1.5, this.vyWas); m.update(1e-4); g.vy = 0; this.change(0.2); } // down from the air with the jetpack: knees give in
     this.vyWas = g.vy; g.ground = !air;
+    const over = extra.over ?? null;
+    if (over !== this.gesture) { if (over) m.play(over.motion, { upper: true, from: over.t, fade: over.fade ?? 0.16, out: 0.35 }); else m.stop(0.3); this.gesture = over; }
     m.update(dt);
     this.body.copy(m.body);
     if (!l && this.laden) { this.laden = 0; this.kept = 1; }
@@ -178,11 +183,11 @@ export class Avatar {
       this.body.solve();
     }
     this.grown = max(0, this.grown - dt / 0.12);
-    if (m.running) { this.now.grip = this.both; this.both[0] = this.held ? 0.85 : 0.72; this.both[1] = 0.72; } // loose fists
-    const w = m.playing; // a gesture on the way has its own hands
-    if (w?.grips) { this.now.grip = this.both; for (const i of [0, 1] as const) this.both[i] = !i && this.held ? 0.85 : w.grips[i]; if (w.points) this.now.point = this.aimed(w.points); }
+    const G = this.gesture?.motion; // it has its own hands; whoever runs makes loose fists
+    if (G || m.running) { this.now.grip = this.both; for (const i of [0, 1] as const) this.both[i] = !i && this.held ? 0.85 : G ? G.grips?.[i] ?? 0.3 : 0.72; }
+    if (G?.points) this.now.point = this.aimed(G.points);
   }
-  private sight = { yaw: 0, pitch: 0 };
+  private sight = { yaw: 0, pitch: 0 }; private gesture: NonNullable<Extra['over']> | null = null;
 
   /** Hands around whatever is carried. */
   private laden = 0;

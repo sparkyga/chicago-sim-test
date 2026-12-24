@@ -29,6 +29,6 @@ t.ok(brought({ ...plain, hat: 'kit-ring' }) && brought({ ...plain, top: 'kit-tee
 EMOTES.push({ ...EMOTES[0], id: 'kit-a', name: 'Sock', need: { quest: 'dibs', hush: true } }, { ...EMOTES[0], id: 'kit-b', name: 'Bow', need: { quest: 'dibs', text: 'x' } });
 const quiet = G.choices().map((c) => c.e.name); said.length = 0; G.quests.complete('dibs'); const now = G.choices();
 t.ok(said.some((l) => /^New in Look: Dibs tee, Counting tee, Boots, Cone\./.test(l)) && said.some((l) => /^New gesture: Sock, Bow\./.test(l)), `done: "${said.filter((l) => /^New/.test(l)).join('" "')}"`);
-t.ok(!quiet.includes('Sock') && quiet.at(-1) === 'Bow' && now.find((c) => c.e.name === 'Sock').locked === null && now.at(-1).e.name === 'Goat', 'on the wheel the quiet one appears, and the others move up from the locked ones');
+t.ok(!quiet.includes('Sock') && quiet.at(-1) === 'Bow' && now.find((c) => c.e.name === 'Sock').locked === null && now.findIndex((c) => c.e.name === 'Sock') < now.findIndex((c) => c.locked !== null) && now.at(-1).e.name === 'Robot', 'on the wheel the quiet one appears, and the others move up from the locked ones');
 said.length = 0; store.data.best.hoops = 12; G.progress.check(); t.ok(said.some((l) => /New in Look: Headband/.test(l)), 'what a best result unlocks is told as before');
 t.done();

@@ -53,7 +53,7 @@ export class Body {
     for (let i = from; i < N; i++) {
       const a = i * 4, o = i * 3, P = PARENT[i];
       if (P < 0) { p[o] = hips[0]; p[o + 1] = hips[1]; p[o + 2] = hips[2]; w[a] = q[a]; w[a + 1] = q[a + 1]; w[a + 2] = q[a + 2]; w[a + 3] = q[a + 3]; continue; }
-      const c = P * 4, X = w[c], Y = w[c + 1], Z = w[c + 2], W = w[c + 3], x = q[a], y = q[a + 1], z = q[a + 2], v = q[a + 3], [rx, ry, rz] = REST[i];
+      const c = P * 4, X = w[c], Y = w[c + 1], Z = w[c + 2], W = w[c + 3], x = q[a], y = q[a + 1], z = q[a + 2], v = q[a + 3], r = REST[i], rx = r[0], ry = r[1], rz = r[2]; // not [rx, ry, rz] = …: that makes an iterator, for every bone of everybody in every picture
       w[a] = W * x + X * v + Y * z - Z * y; w[a + 1] = W * y - X * z + Y * v + Z * x; w[a + 2] = W * z + X * y - Y * x + Z * v; w[a + 3] = W * v - X * x - Y * y - Z * z;
       const tx = 2 * (Y * rz - Z * ry), ty = 2 * (Z * rx - X * rz), tz = 2 * (X * ry - Y * rx);
       p[o] = p[P * 3] + rx + W * tx + Y * tz - Z * ty; p[o + 1] = p[P * 3 + 1] + ry + W * ty + Z * tx - X * tz; p[o + 2] = p[P * 3 + 2] + rz + W * tz + X * ty - Y * tx;

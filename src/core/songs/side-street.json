@@ -1,0 +1,1 @@
+{"title": "Side Street", "seconds": 149, "line": "Three blocks without a car", "where": {"home": 1.0, "busy": 0.3, "park": 0.3}, "hour": {"day": 1.0, "gold": 0.5}, "sky": {"clear": 1.0, "cloud": 1.0}, "doing": {"walk": 1.0, "ride": 0.5, "game": 0.5}, "early": true}

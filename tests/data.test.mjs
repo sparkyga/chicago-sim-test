@@ -146,3 +146,16 @@ test('the files that belong to the whole map are there and make sense', () => {
   for (const l of n.streets.lines) assert.ok(l[0] < n.streets.names.length && l.length >= 5);
   for (const t of n.trains) assert.ok(t.stops.length >= 2 && t.p.length % 3 === 0);
 });
+
+test('gardens lie on the map, each with an outline', () => {
+  const { a, m } = read('green.bin'), n = a.gk.length, x1 = man.x0 + man.nx * man.chunk, z1 = man.z0 + man.nz * man.chunk;
+  assert.equal(m.x0, man.x0); assert.equal(m.z0, man.z0);
+  assert.ok(n > 300 && a.ga.length === n && a.go.length === n + 1 && a.go[n] * 2 === a.gxy.length, `${n} gardens`);
+  for (let i = 0; i < n; i++) {
+    assert.ok(a.gk[i] >= 1 && a.gk[i] <= 4 && a.go[i + 1] - a.go[i] >= 3, `garden ${i}`);
+    for (let c = a.go[i]; c < a.go[i + 1]; c++) { const x = a.gxy[c * 2] / 8, z = a.gxy[c * 2 + 1] / 8; assert.ok(x > man.x0 - 60 && x < x1 + 60 && z > man.z0 - 60 && z < z1 + 60, `garden ${i} at ${x}, ${z}`); }
+    // Corners are kept in 16 bits. One that did not fit would lie on the other side of the city, and the garden would cover half of it.
+    let area = 0; for (let c = a.go[i], q = a.go[i + 1] - 1; c < a.go[i + 1]; q = c++) area += (a.gxy[q * 2] * a.gxy[c * 2 + 1] - a.gxy[c * 2] * a.gxy[q * 2 + 1]) / 128; assert.ok(Math.abs(area) < 40000, `garden ${i} has ${Math.abs(area).toFixed(0)} square metres`);
+  }
+  assert.equal(a.ho[a.ho.length - 1] * 2, a.hxy.length); assert.equal(a.sk.length * 2, a.sxy.length);
+});

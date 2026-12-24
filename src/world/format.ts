@@ -1,3 +1,5 @@
+import { get } from '../core/get';
+
 /** Reader for the chunk container written by pipeline/binfmt.py. */
 export type Arr = Uint8Array | Int8Array | Uint16Array | Int16Array | Uint32Array | Int32Array | Float32Array;
 export interface Pack { a: Record<string, Arr>; m: Record<string, number>; buffer: ArrayBuffer }
@@ -6,8 +8,8 @@ const CTOR: Record<string, new (b: ArrayBuffer, o: number, n: number) => Arr> = 
   u1: Uint8Array, i1: Int8Array, u2: Uint16Array, i2: Int16Array, u4: Uint32Array, i4: Int32Array, f4: Float32Array,
 };
 
-export async function loadPack(url: string): Promise<Pack> {
-  const res = await fetch(url);
+export async function loadPack(url: string, tries = 4, got?: (share: number) => void): Promise<Pack> {
+  const res = await get(url, tries, got);
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   let buf = await res.arrayBuffer();
   const h = new Uint8Array(buf, 0, 2);

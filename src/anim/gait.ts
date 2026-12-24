@@ -5,7 +5,7 @@
 import { clip, clipsReady, type Clip } from './clips';
 import { roll } from './foot';
 import { B, Body, LEG } from './rig';
-import { after, fromVec, spin, toVec } from './quat';
+import { after, fromVec, hypot, spin, toVec } from './quat';
 
 /** Bones above the legs, in the order of `rig.ts`: hips to the left hand. */
 export const TOP = 13;
@@ -22,7 +22,7 @@ export function feetOfBody(b: Body, f: Float32Array | Float64Array, at = 0) {
     const e = at + s * FOOT, a = s ? B.footL : B.footR, q = b.w, p = b.p;
     spin(v, 0, q, a * 4, 1, 0, 0);
     // The roll about the ankle, also beyond upright; seen along the way the foot points when it is level.
-    const kx = Math.abs(v[0]) + Math.abs(v[2]) < 1e-3 ? 1 : v[0], pitch = Math.atan2(v[1], kx < -0.35 && Math.abs(v[1]) > 0.3 ? -Math.hypot(v[0], v[2]) : Math.hypot(v[0], v[2]));
+    const kx = Math.abs(v[0]) + Math.abs(v[2]) < 1e-3 ? 1 : v[0], pitch = Math.atan2(v[1], kx < -0.35 && Math.abs(v[1]) > 0.3 ? -hypot(v[0], v[2]) : hypot(v[0], v[2]));
     spin(v, 0, q, a * 4, 0, 0, 1);
     const yaw = Math.atan2(v[0], v[2]);
     roll(pitch, o);
