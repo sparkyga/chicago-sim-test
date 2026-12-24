@@ -1,5 +1,6 @@
 import { M } from '../../game/art';
 import { opening, Q } from './arches';
+import { floods, type Pool } from './floods';
 import { box, SANS, write, type Kit } from './kit';
 import { bar, flat, walls, type XZ } from './roofs';
 
@@ -38,6 +39,10 @@ export function northClybourn(k: Kit) {
     p.frame();
     if (bowed) { const from = at, c = Math.cos(t), s = Math.sin(t); at += l; p.board(l, 0.7, (q, w, h) => { box(q, 0, 0, w, h, '#cdb58e'); const u = w / l; const T = 'NORTH/CLYBOURN STATION', g = all / (T.length + 2); [...T].forEach((ch, e) => { const x = (g * (e + 1.5) - from) * u; if (ch !== ' ' && x > -h && x < w + h) { write(q, ch, x + 2, h * 0.53 + 2, g * u, h * 0.66, '#7a6646', { font: SANS, weight: 800 }); write(q, ch, x, h * 0.53, g * u, h * 0.66, WHITE, { font: SANS, weight: 800, lit: true }); } }); }, mx + c * 0.19, 4.25, mz - s * 0.19, { a: t, px: 100 }); }
   });
+  // Light of the sconces on the piers, up and down.
+  floods(k, p, R.slice(0, 5).flatMap((a, i): Pool[] => { const b = R[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), t = Math.atan2(-(b[0] - a[0]), -(b[1] - a[1])), w = l - 1.35, c = Math.cos(t), s = Math.sin(t); return [1, -1].flatMap((e): Pool[] => { const z = e * (w / 2 + 0.35), x = (a[0] + b[0]) / 2 + c * 0.3 + s * z, v = (a[1] + b[1]) / 2 - s * 0.3 + c * z; return [{ x, z: v, y: 2.95, w: 0.95, h: 1.1, a: t, up: true, c: 0xa8702c }, { x, z: v, y: 1.25, w: 1.05, h: 1.75, a: t, c: 0xa8702c }]; }); }));
+  // Two lamps on the plaza, tall posts with a pair of flat heads.
+  for (const [x, z] of [[104.2, 1034.6], [101.6, 1023.4]]) { const t = k.at(x, z, 0.5), T = t.draw; if (Math.abs(t.y - y0) > 0.5) continue; T.box(0, 2.6, 0, 0.16, 5.4, 0.2, 0x6f7476); T.box(0, 5.32, 0, 0.12, 0.08, 1.9, 0x6f7476); for (const s of [1, -1]) T.box(0, 5.26, s * 0.62, 0.2, 0.05, 0.62, 0xeef3ff, M.LAMP); t.post(0, 0, 0.16, 0, 5.2); }
   // A round sign on the wall towards Clybourn Avenue, for those who come from there.
   const q = k.wall(70.9, 1024.7, 87.9, 1040.8, y0); for (const z of [-6]) q.board(1.6, 0.8, (c, w, h) => { box(c, 0, 0, w, h * 0.55, '#b8323a'); write(c, 'North/Clybourn', w / 2, h * 0.28, w * 0.86, h * 0.3, WHITE, { font: SANS, weight: 800 }); box(c, 0, h * 0.55, w, h * 0.45, WHITE); write(c, 'cta Red Line', w * 0.62, h * 0.78, w * 0.6, h * 0.22, '#1c1f22', { font: SANS, weight: 700 }); }, 0.2, 2.6, z, { px: 130 });
   // Tables and wire chairs on the plaza.

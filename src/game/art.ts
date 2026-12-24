@@ -27,6 +27,8 @@ export const M = {
   /** Small pools and fountains. */ POOL: 32,
   FOLIAGE: 34, SHINGLE: 35, ROCK: 36, MOWN: 37,
   /** Rock-faced stone blocks in courses. */ HEWN: 38,
+  /** Sheet metal with rows of square holes. */ PUNCHED: 39,
+  /** Milky sheet over somebody's head: the day shines through. */ MILKY: 40,
 } as const;
 
 export function solid(S: Shape, both = false) {
