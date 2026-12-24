@@ -43,7 +43,7 @@ Eighteen musicians wait at the light at Fullerton and Stockton. At green all lef
 
 ## Tested
 
-- `parade`, 67 checks in fourteen parts, run in groups, all pass on the last code, and the five scenes in `meet-shows`. `PARADE=lake,hat` runs only some parts.
+- `parade`, 66 checks in fourteen parts, run in groups, all pass on the last code, and the five scenes in `meet-shows`. `PARADE=lake,hat` runs only some parts.
 - Walking straight, 96.7 % of heels are within 40 ms of the beat; from Fullerton to the lake 98.1 %; back through the middle of the band and round tight corners 89.7 %; at a run round corners 91.4 %.
 - The whole way takes 326 s in the suite, with the route the finder gives. Hat: ten lights of ten. Ramp: up to The 606.
 - The full headless set ran once, before the last changes to steering and pace: 2,128 of 2,147 checks. It found two faults of mine, a musician who grazed a post and the jerk in the shin. Both are repaired, and `parade`, `steps` (96 of 96) and my scenes were repeated afterwards; the other suites were not.
