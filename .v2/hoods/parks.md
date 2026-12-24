@@ -2,6 +2,20 @@
 
 x east, z south, metres. h: height by laser, floors and year where recorded. `made`: something was built there by hand already (id of the site). `W`: has an article or pictures on Wikimedia.
 
+## What did not look like the real park (walk from north to south, December 24), most visible first
+
+Done unless it says open. All hand-made things are in `src/landmarks/hoods/parks*.ts`.
+
+1. Eleven monuments were empty places on the lawn: Sheridan, Altgeld, Swedenborg, Shakespeare, Schiller, Eugene Field, Andersen, Garibaldi, Franklin, La Salle, G. V. Black.
+2. Seven playgrounds were orange patches without anything on them: Morrie Mages, Roscoe, Telcser, Diversey, Sunshine, Cummings. Three training spots beside the trail were bare too.
+3. Three of four diamonds at the clock tower and four of five on the south field had no backstop, bench or bases; the soccer fields had no goals, stands or floodlights.
+4. The archery range was plain lawn.
+5. The bike trail had paint only south of Fullerton. No lane signs, mileposts or drinking fountains anywhere.
+6. No park name at any way in, no map boards, no picnic groves, no pins and tees on the golf course, no hides at the bird sanctuary, no cranes at the harbor.
+7. Smaller pieces: Curve XXII, Chevron, the lost bird, the lemon tree, Starlight, the mountain lions, the relic of the fire, the finial of the old city hall, Kennison's boulder, the four plates on the old shoreline.
+8. Already good, not touched: zoo, conservatory, lily pool, North Pond, South Pond, beach house, theater, museums, harbors with docks, tennis courts, driving range, mini golf, chess pavilion, totem pole, dog beach.
+9. Open: "Dragon" on the South Field (no picture found, left out), Steel Roots and Bison at the museum (temporary, left out).
+
 ## Parks
 
 - North Pond Nature Sanctuary [1034, -951] 72630 m2, 2610 North Cannon Drive
