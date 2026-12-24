@@ -10,10 +10,10 @@ import type { Prism } from '../world/collision';
 import type { World } from '../world/world';
 import type { Avatar } from './avatar';
 import { helm, steer } from './helm';
+import { Tread } from './tread';
 import { byId, IDLE, Vehicle, type Def, type Drive } from './vehicles';
 import { Wash } from './wash';
 
-const SOFT = new Set<number>([C.LAWN, C.GRASS, C.SAND, C.MEADOW, C.WOODS, C.FLOWERS, C.PITCH, C.INFIELD, C.DIRT]);
 
 /** Parked vehicles farther away than this are removed. */
 export const FORGET = 180;
@@ -39,10 +39,10 @@ export class Garage {
   private lampOn = false;
   private edgeSaid = 0;
   private spray = 0;
-  private stepT = 0;
+  readonly tread: Tread;
   private wash: Wash;
 
-  constructor(private world: World, private scene: THREE.Object3D, private player: Player, private avatar: Avatar, private fx: Fx, private hooks: Hooks) { this.wash = new Wash(scene, world, fx); }
+  constructor(private world: World, private scene: THREE.Object3D, private player: Player, private avatar: Avatar, private fx: Fx, private hooks: Hooks) { this.tread = new Tread(world, fx, scene, () => hooks.indoors()); this.wash = new Wash(scene, world, fx); }
 
   get def(): Def | null { return this.riding ? this.current!.def : null; }
   /** Wearing the jetpack but standing on something. */
@@ -359,11 +359,6 @@ export class Garage {
     audio.loop('wind', Math.min(0.22, Math.max(0, Math.hypot(this.player.vx, this.player.vz, this.player.vy) - 9) * 0.006), 0.8 + s * 0.5);
   }
 
-  /** Footsteps, by surface. */
-  steps(dt: number) {
-    const P = this.player, v = Math.hypot(P.vx, P.vz);
-    if (!P.grounded || v < 1 || !this.walking) { this.stepT = 0.2; return; }
-    this.stepT -= dt * (1.05 + v * 0.22);
-    if (this.stepT <= 0) { this.stepT += 0.5; const c = P.on.cls; audio.play((P.on.kind === 'deck' && c !== C.PAVED && !SOFT.has(c)) || c === C.PLATFORM ? 'step-metal' : SOFT.has(c) || U.uSnow.value > 0.3 ? 'step-soft' : 'step', v > 5 ? 1 : 0.6); }
-  }
+  /** The player is on foot: the feet of the figure may be heard in this frame. */
+  steps(_dt?: number) { if (this.walking) this.tread.on = true; }
 }

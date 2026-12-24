@@ -24,6 +24,8 @@ export interface Settings {
   calm: boolean;
   /** The ghost in races: one's own best run, a run at gold pace, or none. */
   raceAgainst: 'best' | 'gold' | 'off';
+  /** How much the view goes with the steps, through one's own eyes. */
+  sway: 'off' | 'gentle' | 'full';
 }
 
 export const DEFAULTS: Settings = {
@@ -44,6 +46,7 @@ export const DEFAULTS: Settings = {
   auto: true,
   calm: false,
   raceAgainst: 'best',
+  sway: 'gentle',
 };
 
 /** A phone or tablet: fingers, and either no mouse at all or a small screen. */
@@ -59,6 +62,7 @@ export function loadSettings(): Settings {
     const s = { ...DEFAULTS, ...(handheld() ? PHONE : {}) };
     for (const k of Object.keys(DEFAULTS) as (keyof Settings)[])
       if (typeof raw[k] === typeof DEFAULTS[k]) (s as Record<string, unknown>)[k] = raw[k];
+    if (raw.sway === undefined && matchMedia('(prefers-reduced-motion: reduce)').matches) s.sway = 'off';
     return s;
   } catch {
     return { ...DEFAULTS };

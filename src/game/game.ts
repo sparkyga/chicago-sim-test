@@ -11,6 +11,7 @@ import { Rig } from '../player/camera';
 import { EYE, HEIGHT, Player, RADIUS } from '../player/player';
 import { Fx } from '../render/fx';
 import { U } from '../render/materials';
+import { People } from '../render/people';
 import { Rooms, type Room } from '../render/rooms';
 import type { Stage } from '../render/stage';
 import { Ask } from '../ui/ask';
@@ -23,6 +24,7 @@ import { C } from '../world/classes';
 import type { World } from '../world/world';
 import { Ambience } from './ambience';
 import type { Atlas } from './atlas';
+import { WATER } from '../anim/afloat';
 import { Avatar } from './avatar';
 import { Beacon } from './beacon';
 import { EMOTES, type Emote } from './emotes';
@@ -39,6 +41,8 @@ import { Sites } from './sites';
 import { Tutorial } from './tutorial';
 import { VEHICLES, type Def } from './vehicles';
 
+/** Size of the player's own body in first person: the eyes of the figure are lower than the camera. */
+const OWN = 1.045;
 const MPH = 2.23694, FT = 3.28084;
 /** XP for every kilometre covered. */
 const PER_KM = { foot: 25, wheels: 10, water: 10, air: 4, rail: 8 };
@@ -73,7 +77,8 @@ export interface Act {
   drives?: boolean;
   /** On phones: the button that goes faster, if there is one. */
   run?: string;
-  /** Id of the small game it belongs to: the journal then opens at the games. */
+  /** Id of the small game it belongs to: the journal then opens at the games, news about unlocked things waits until it is over, and on a phone the small map and
+   *  the buttons at the top make room for it (`body.playing` in the style sheet). */
   game?: string;
 }
 
@@ -115,7 +120,8 @@ export class Game {
   /** What modules draw on both maps: pins, and one line such as a race course. */
   readonly marks: Layer[] = [];
   /** The gesture being made. */
-  emote: { e: Emote; t: number } | null = null;
+  emote: { e: Emote; t: number; m?: ReturnType<NonNullable<Emote['motion']>> } | null = null;
+  private gestured = 0;
   /** Called when the player makes a gesture, so people and animals nearby can react. */
   readonly onEmote: ((id: string) => void)[] = [];
   private wheelT = 0;
@@ -158,6 +164,10 @@ export class Game {
   constructor(readonly world: World, readonly atlas: Atlas, readonly live: Live, readonly stage: Stage, readonly input: Input, readonly hud: Hud, readonly settings: Settings, readonly store: Store) {
     this.player = new Player(world);
     this.avatar = new Avatar(store.data.look);
+    this.avatar.terrain = (x, z) => { const P = this.player; return Math.abs(x - P.x) + Math.abs(z - P.z) < 5 ? world.footing(x, z, P.y + 0.6, P) : null; };
+    People.ground = (x, z, most, from) => world.footing(x, z, most, from);
+    this.avatar.onstroke = (x, z) => { const y = this.player.y + WATER; this.fx.burst(x, y, z, 4, 0.7, { life: 0.45, size: 0.05, color: 0xe6f4f8, alpha: 0.6, fall: 9, up: 1.5 }); this.fx.foam.add(x, y + 0.01, z, 0.14, 0.9, 0.35, 0.5); audio.play('step-water', 0.3); };
+    this.avatar.onstep = (f, k, x, z) => this.garage.tread.step(f, k, x, z, this.player.y + 0.6, this.avatar.root.rotation.y - Math.PI / 2);
     this.rig = new Rig(stage.camera, world);
     stage.scene.add(this.avatar.root, this.fx.points, this.fx.foam.mesh, this.beacon.mesh);
     this.progress = new Progress(store, hud);
@@ -173,7 +183,7 @@ export class Game {
     });
     this.tutorial = new Tutorial(this);
     this.ambience = new Ambience(this);
-    this.progress.quiet = () => this.tutorial.running;
+    this.progress.quiet = () => this.tutorial.running || !!this.act?.game; // news waits until a small game is over
     this.locals = new Locals(this);
     this.finder = new Finder(this);
     this.races = new Races(this);
@@ -278,7 +288,7 @@ export class Game {
   gesture(i: number) {
     const e = EMOTES[i], no = this.locked(i) ? `${e.name}: ${this.locked(i)}` : this.garage.riding && !this.garage.walking ? 'Get off first' : this.player.swimming ? 'Not while swimming' : this.act ? this.act.why ?? 'Not right now' : null;
     if (no) { this.hud.say(no, 2.4); audio.play('nope'); return; }
-    this.emote = { e, t: 0 };
+    this.emote = { e, t: 0, m: e.motion?.(this.gestured++) };
     this.player.autoRun = false;
     for (const f of this.onEmote) f(e.id);
   }
@@ -431,7 +441,7 @@ export class Game {
     this.pose(dt);
     this.view(dt, zoom);
     this.shelter(dt);
-    this.fx.update(dt, this.stage.renderer.domElement.height);
+    this.fx.update(dt, this.stage.renderer.domElement.height); this.garage.tread.update(dt);
     this.status();
     this.guide();
   }
@@ -517,7 +527,7 @@ export class Game {
   /** Place and animate the avatar. */
   private pose(dt: number) {
     const { player: P, garage: G, avatar: A } = this, v = G.riding ? G.current! : null, pack = v?.def.kind === 'pack', R = A.root;
-    A.root.visible = true;
+    A.root.visible = true; R.scale.setScalar(1);
     if (this.studio !== null) A.whole();
     if (this.act && this.studio !== null) { R.position.set(P.x, P.y, P.z); R.rotation.set(0, P.yaw + Math.PI / 2, 0); A.update(dt, 'stand', 0); return; } // to change clothes one stands up
     if (this.act && !this.act.drives) { if (this.act.pose) this.act.pose(dt); else A.root.visible = false; return; }
@@ -543,11 +553,33 @@ export class Game {
     let d = (aim - this.faceYaw) % (Math.PI * 2);
     if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2;
     this.faceYaw += d * (1 - Math.exp(-12 * dt));
-    R.position.set(P.x, P.y + (this.first ? 0 : P.eyeY - P.y - EYE), P.z);
+    const gait = pack && !v!.grounded ? 'fly' : P.swimming ? 'swim' : P.grounded ? 'stand' : 'air';
+    // Through one's own eyes: the neck stays behind the camera, however the body leans, and the eyes at their height.
+    this.own = this.first && this.studio === null && gait !== 'swim';
+    if (this.own) {
+      const n = A.joint('neck', this.neck), k = 1 - Math.exp(-(gait === 'fly' ? 12 : gait === 'air' ? 9 : 2.5) * dt);
+      this.back += (n[0] * OWN + 0.13 - this.back) * k; this.lift += ((gait === 'fly' ? EYE - 0.19 - n[1] * OWN : 0) - this.lift) * k;
+      R.scale.setScalar(OWN); R.position.set(P.x + Math.sin(this.faceYaw) * this.back, P.y + this.lift, P.z + Math.cos(this.faceYaw) * this.back);
+    } else { this.back = 0.13; this.lift = 0; R.position.set(P.x, P.y, P.z); }
     R.rotation.set(0, this.faceYaw + Math.PI / 2, 0);
-    const gait = pack && !v!.grounded ? 'fly' : P.swimming ? 'swim' : P.grounded || P.vy > -2 && P.vy <= 0 ? 'stand' : 'air';
-    if (this.emote) { A.update(dt, 'ride', 0, { pose: this.emote.e.pose(this.emote.t) }); return; }
-    A.update(dt, gait, sp, { vy: P.vy, look: this.first ? 0 : Math.max(-0.5, Math.min(0.5, -P.pitch * 0.5)) });
+    if (this.emote) { const { e, t, m } = this.emote; A.update(dt, 'ride', 0, m ? { motion: { motion: m.motion, t: t + (m.from ?? 0) } } : { pose: e.pose(t) }); return; }
+    // The head turns to where the player looks, as far as a neck goes. After a while without the mouse the figure looks around by itself.
+    const side = Math.atan2(Math.sin(P.yaw - this.faceYaw), Math.cos(P.yaw - this.faceYaw)), eyes = this.first ? { look: Math.max(-0.7, Math.min(0.9, -P.pitch)), face: side } : this.still < 4 && Math.abs(side) < 1.3 ? { look: Math.max(-0.5, Math.min(0.5, -(P.pitch + 0.17) * 0.7)), face: side } : {};
+    A.update(dt, gait, sp, { vy: P.vy, high: gait === 'fly' ? P.y - this.world.floor(P.x, P.z, P.y).y : undefined, ...eyes });
+  }
+
+  /** The figure is drawn as the player's own body, without its head. How far it stands behind the camera and how much higher. */
+  private own = false; private back = 0.13; private lift = 0; private neck: [number, number, number] = [0, 0, 0];
+  /** The eyes of a rider in the frame of the vehicle, and where their neck is on average from side to side. */
+  private readonly rider = { x: 0, y: 0, z: 0, m: 0 }; private seat: unknown = null;
+  /** The view goes a little with the head: sideways and up, and where the head is on average. */
+  private readonly nod = { x: 0, y: 0, mx: 0, my: 0 };
+  private swaying(dt: number) {
+    const n = this.nod, k = { off: 0, gentle: 0.4, full: 1 }[this.settings.sway], h = this.avatar.joint('head', this.neck), e = 1 - Math.exp(-dt / 0.45), q = 1 - Math.exp(-26 * dt);
+    if (Math.abs(h[1] - n.my) + Math.abs(h[2] - n.mx) > 0.5) { n.my = h[1]; n.mx = h[2]; }
+    n.x += (Math.max(-0.05, Math.min(0.05, h[2] - n.mx)) * k - n.x) * q; n.y += (Math.max(-0.16, Math.min(0.06, h[1] - n.my)) * k - n.y) * q;
+    n.mx += (h[2] - n.mx) * e; n.my += (h[1] - n.my) * e;
+    return n;
   }
 
   /** How far the view behind a boat hangs back in a turn, and how much it leans. */
@@ -565,13 +597,25 @@ export class Game {
     }
     const fast = Math.min(1, Math.hypot(P.vx, P.vz) / 45) * (v ? 14 : 4) + (v?.hull ? v.hull.whip * 5 : 0), want = zoom ? 24 - this.settings.fov : fast;
     if (Math.abs(stage.zoom - want) > 0.05) { stage.zoom += (want - stage.zoom) * (1 - Math.exp(-9 * dt)); stage.lens(); }
-    this.avatar.ghost(first ? (v && !pack ? 'limbs' : 'all') : rig.dist && rig.dist < 0.9 ? 'all' : 'none');
+    this.avatar.ghost(first ? (v && !pack || this.own ? 'own' : 'all') : rig.dist && rig.dist < 0.9 ? 'all' : 'none');
     this.hud.dot(first || (pack && !v!.grounded) || zoom);
     if (first) {
       if (v && !pack) {
-        this.eye.set(...v.def.eye).applyQuaternion(v.model.root.quaternion).add(v.model.root.position);
+        // Somebody who sits there has their eyes in front of the neck and goes along when it leans or stands up; from side to side only as much as the view sways.
+        const e = this.rider, d = v.def.eye;
+        if (v.def.seat && this.avatar.root.visible) {
+          const n = this.avatar.joint('neck', this.neck), k = 1 - Math.exp(-11 * dt), w = { off: 0, gentle: 0.4, full: 1 }[this.settings.sway], near = (a: number, b: number) => Math.max(b - 0.3, Math.min(b + 0.3, a));
+          if (this.seat !== v) { e.x = d[0]; e.y = d[1]; e.z = d[2]; e.m = n[2]; this.seat = v; }
+          e.m += (n[2] - e.m) * (1 - Math.exp(-2 * dt));
+          e.x += (near(n[0] + 0.13, d[0]) - e.x) * k; e.y += (near(n[1] + 0.175, d[1]) - e.y) * k; e.z += (d[2] + (n[2] - e.m) * w - e.z) * k;
+        } else { e.x = d[0]; e.y = d[1]; e.z = d[2]; this.seat = null; }
+        this.eye.set(e.x, e.y, e.z).applyQuaternion(v.model.root.quaternion).add(v.model.root.position);
         rig.first(this.eye.x, this.eye.y, this.eye.z, P.yaw, P.pitch, v.def.kind === 'ground' ? -v.roll * 0.35 : -v.roll * 0.6);
-      } else rig.first(P.x, P.eyeY, P.z, P.yaw, P.pitch);
+      } else {
+        // Whoever looks down bends the neck: the eyes come forward and a little lower.
+        const s = this.swaying(dt), t = Math.min(1, Math.max(0, (-P.pitch - 0.3) / 1.1)), d = this.own ? t * t * (3 - 2 * t) : 0, sin = Math.sin(P.yaw), cos = Math.cos(P.yaw);
+        rig.first(P.x - sin * 0.1 * d + cos * s.x, P.eyeY - 0.05 * d + s.y, P.z - cos * 0.1 * d - sin * s.x, P.yaw, P.pitch);
+      }
     } else if (v?.hull) {
       // Steadier than the hull and farther back with speed. It comes round a moment after the boat and leans a little with it, so that one sees the boat turn and not the world.
       const H = v.hull, k = 1 - Math.exp(-6 * dt), D = v.def;
@@ -608,8 +652,10 @@ export class Game {
     cam.rotation.set(-0.02, a, 0);
   }
 
+  private playing = false;
   private status() {
     const { garage: G, player: P, hud, act } = this, v = G.riding && !act ? G.current! : null;
+    if (!!act?.game !== this.playing) { this.playing = !!act?.game; document.body.classList.toggle('playing', this.playing); if (!this.playing) this.progress.check(); }
     if (act) { hud.setRide(act.title || act.keys ? { name: act.title ?? '', note: act.note, keys: act.keys ?? [], ...(act.drives ? { speed: Math.hypot(P.vx, P.vz) * MPH } : {}) } : null); this.onKeys(act.keys ?? [], act.run ?? ''); return; }
     if (!v) { hud.setRide(null); this.onKeys(P.swimming ? [VIEW] : [key('Space', 'Space', 'Jump'), VIEW], P.swimming ? '' : 'Run'); return; }
     const d = v.def, air = d.kind === 'air' || d.kind === 'pack', keys: Key[] = [];

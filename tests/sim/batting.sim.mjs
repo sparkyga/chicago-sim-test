@@ -1,6 +1,6 @@
 // Batting practice: the flight of the ball against known numbers, the odds of a home run in the real park, and the round itself.
 import { boot, dice, suite, THREE } from './boot.mjs';
-import { FEET, MPH, STEP, carry, launch, step, tamed } from '../../src/landmarks/wrigley/game/flight';
+import { FEET, MPH, STEP, carry, launch, step, tamed } from '../../src/landmarks/baseball/flight';
 import { Park } from '../../src/landmarks/wrigley/game/park';
 import { SWING } from '../../src/landmarks/wrigley/game/stance';
 import { LENGTH } from '../../src/landmarks/wrigley/game/draw';
