@@ -28,10 +28,10 @@ export function temple(k: Kit) {
   p.block(rect(L, 0, -H, H), -0.6, EAVE); D.box(L / 2, 3.9, 0, -L, 9, H * 2, RED, B, 'tb'); D.box(L / 2 + 0.05, 0.1, 0, -L + 0.2, 0.9, H * 2 + 0.16, 0xb5a78f, CUT, 'b');
   roofed(p, [-0.25, 0], [L, 0], H, EAVE, TOP, ROOF, M.SHINGLE, { wall: RED, wallCode: B, over: 0.22 }); D.box(-21.6, 13, 3.4, 0.7, 3.4, 0.7, RED, B, 'b'); D.box(-21.6, 14.7, 3.4, 0.86, 0.16, 0.86, STONE, CUT);
   // Long sides: a stone belt, five bays, brick teeth under the eaves.
-  for (const s of [1, -1] as const) {
+  for (const s of [1] as const) { // the house to the north stands against the other side
     const xs = [-5.95, -9.75, -13.55, -17.35, -21.15]; p.frame(0, 0, s * H, -s * Q);
     xs.forEach((x, i) => { const v = -s * x; light(D, 0, 4.15, v, 1.12, 3.15, i); cellar(D, v, 1.05, 0.85, 1.35, i === 0); });
-    for (const x of [-4.05, -7.85, -11.65, -15.45, -19.25, -22.9]) if (s < 0 || x < -5) buttress(p, -s * x);
+    for (const x of [-4.05, -7.85, -11.65, -15.45, -19.25, -22.9]) if (x < -5) buttress(p, -s * x);
     const m = (-s * L) / 2, l = -L; D.box(0.06, 3.93, m, 0.16, 0.24, l, STONE, CUT, 'k'); for (let i = 0; i < 48; i++) D.box(0.08, EAVE - 0.42, m - l / 2 + (l * (i + 0.5)) / 48, 0.16, 0.34, 0.2, RED, B, 'kt'); D.box(0.12, EAVE - 0.17, m, 0.26, 0.2, l, DARK, B, 'k'); D.box(0.26, EAVE - 0.02, m, 0.16, 0.16, l + 0.2, 0x4c3a34, 0);
     p.frame();
   }

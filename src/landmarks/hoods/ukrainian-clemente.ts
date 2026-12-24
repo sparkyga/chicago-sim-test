@@ -44,7 +44,7 @@ export function clementeSign(k: Kit) {
 
 /** The bridge over Division Street to the sports hall: glass between trusses of dark steel. It hangs on the mapped box. */
 export function clementeBridge(k: Kit) {
-  for (const [a, b, c, d] of [[-3017.54, 1868.28, -3016.63, 1907.91], [-3007.79, 1907.8, -3008.7, 1868.2]]) {
+  for (const [a, b, c, d] of [[-3017.515, 1869.4, -3016.63, 1907.91], [-3007.79, 1907.8, -3008.67, 1869.4]]) {
     const p = k.wall(a, b, c, d, 6.23), D = p.draw, l = Math.hypot(c - a, d - b), lo = 5.35, hi = 10.35, n = 8, w = l / n;
     strip(D, 0.04, -l / 2, l / 2, lo + 0.1, hi - 0.1, 0x3d4a50, M.WINDOW); for (const y of [lo + 0.25, hi - 0.25]) D.box(0.14, y, 0, 0.22, 0.6, l, STEEL, 0, 'k'); D.box(0.07, (lo + hi) / 2, 0, 0.1, 0.12, l, DEEP, 0, 'k');
     for (let i = 0; i <= n; i++) D.box(0.12, (lo + hi) / 2, -l / 2 + w * i, 0.2, hi - lo, 0.3, STEEL, 0, 'ktb'); for (let i = 0; i < n; i++) { const z = -l / 2 + w * i, up = i % 2 === 0; D.beam([0.14, up ? lo + 0.5 : hi - 0.5, z + 0.1], [0.14, up ? hi - 0.5 : lo + 0.5, z + w - 0.1], 0.26, STEEL); for (const e of [1, 2]) strip(D, 0.06, z + (w * e) / 3 - 0.04, z + (w * e) / 3 + 0.04, lo + 0.5, hi - 0.5, 0x2c3032); }
