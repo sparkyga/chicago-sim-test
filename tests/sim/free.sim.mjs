@@ -89,7 +89,7 @@ const w = new Walker(s), T = 220, [a0, a1, b0, b1] = W.span;
   for (const [i, [x0, z0, x1, z1]] of BOX.entries()) {
     let x, z; for (let k = 0; k < 9000; k++) { x = x0 + rnd() * (x1 - x0); z = z0 + rnd() * (z1 - z0); if (W.surface(x, z).water && W.inPlay(x, z) && !W.enclosed(x, z) && [0, 1, 2, 3, 4, 5, 6, 7].some((a) => !W.surface(x + Math.cos(a * 0.785) * 16, z + Math.sin(a * 0.785) * 16).water)) break; }
     G.forget(); await load(s, x, z, 200); game.settled = true;
-    const id = ['boat', 'jetski', 'swan'][i % 3], what = (e) => bad.push(`${id} at ${f(G.current?.x ?? x)}, ${f(G.current?.z ?? z)} ${e}`);
+    const id = ['boat', 'jetski', 'swan'][i % 3], what = (e) => { const v = G.current; bad.push(`${id} at ${v ? [v.x, v.z, v.yaw].map((q) => q.toFixed(3)).join(', ') : `${f(x)}, ${f(z)}`} ${e}`); };
     game.arrive(x, z, rnd() * 6.28);
     if (!G.summon(id)) { const m = new Water(s, id, [x - 60, z - 60, x + 60, z + 60]), a = m.near(x, z, 40); if (a >= 0 && m.ways(a).filter((e) => e < 1e8).length * 2.25 > 1200) bad.push(`no ${id} comes to ${f(x)}, ${f(z)}`); continue; }
     sum.n++; G.current.age = 1; s.run(0.2); ram(s, rnd, 3.5);
@@ -120,7 +120,10 @@ const w = new Walker(s), T = 220, [a0, a1, b0, b1] = W.span;
     if (!air && budge(s) === null) what('does not move');
     if (!G.riding) continue;
     { let calm = 0; s.run(8, () => !G.riding || (calm = G.current.grounded && Math.abs(G.current.speed) < 1 ? calm + 1 : 0) > 40); }
-    if (G.riding && !G.leave()) what(`cannot be left: ${said.at(-1)}`);
+    if (air && !G.current.down) { keys(s, 'KeyC'); s.run(12, () => !G.riding || G.current.down); keys(s); } // slid off an edge and hovers again
+    if (!G.riding) continue;
+    // Where there is no room beside it, whoever asks twice stands where it was.
+    if (G.riding && !G.leave()) { s.run(0.4); if (!G.leave()) what(`cannot be left: ${said.at(-1)}`); else { s.run(0.5); if (G.riding || W.collision.blocked(P.x, P.z, P.y + 0.3, P.y + 1.6)) what('leaves its rider in a wall'); } }
   }
   t.ok(n > 8 && !bad.length, `on wheels and in the air: ${n} driven into something can all be moved and left${none.length ? `; no room for ${none.length}` : ''}${list(bad)}`);
 }
@@ -128,7 +131,8 @@ const w = new Walker(s), T = 220, [a0, a1, b0, b1] = W.span;
 // --------------------------------------------------- closed, and closed for good --
 {
   const got = [], ring = (id) => new Float32Array(PENS[id].ring.flat()), ids = Object.keys(LET_OUT); let n = 0;
-  for (const id of [pick(ids), pick(ids), pick(ids), pick(ids)]) {
+  for (let i = 0; i < 4 || (n < 9 && i < 12); i++) {
+    const id = pick(ids);
     const R = PENS[id].ring, r = ring(id), [cx, cz] = R.reduce(([a, b], [x, z]) => [a + x / R.length, b + z / R.length], [0, 0]); await load(s, cx, cz, 130);
     const F = new Field(Math.floor(cx - 90), Math.floor(cz - 90), 180 / CELL, 180 / CELL); F.tile(W, F.x0, F.z0, 180); F.done(); { const [x, z] = LET_OUT[id], p = F.find(x, W.surface(x, z).y, z, 1.5); F.mark(p, 1); F.spread([p]); }
     for (let k = 0; k < 9; k++) {
@@ -155,7 +159,8 @@ const w = new Walker(s), T = 220, [a0, a1, b0, b1] = W.span;
   const L = [...game.ladders.courts.values()].flat(), D = [...game.ladders.exits.values()].flat(), bad = []; let up = 0;
   for (let i = 0; i < 7; i++) {
     const l = pick(L), fx = -Math.sin(l.yaw), fz = -Math.cos(l.yaw); await load(s, l.x, l.z, 90); w.put(l.x - fx * 0.5, W.floor(l.x - fx * 0.5, l.z - fz * 0.5, l.y0 + 1).y, l.z - fz * 0.5); w.slow = 0;
-    let q = 0; for (; q < 16; q += 1 / 30) { w.step(l.yaw, true); if (w.firm && w.P.y > l.y1 - 0.8) break; } if (w.P.y > l.y1 - 0.8) up++; else bad.push(`ladder at ${f(l.x)}, ${f(l.z)}: ends at ${f(w.P.y)} of ${f(l.y1)}`);
+    // Up and past the edge. Some walls are narrow on top, and one comes down on the other side at once.
+    let q = 0, over = false; for (; q < 16 && !(over && w.firm); q += 1 / 30) { w.step(l.yaw, true); if (w.P.y > l.y1 - 0.5 && (w.P.x - l.x) * fx + (w.P.z - l.z) * fz > 0.15) over = true; } if (over) up++; else bad.push(`ladder at ${f(l.x)}, ${f(l.z)}: ends at ${f(w.P.y)} of ${f(l.y1)}`);
   }
   t.ok(L.length > 1000 && !bad.length, `${up} of ${L.length} ladders in courts lead up${list(bad)}`);
   // As far from the door as the ledge before it is wide.

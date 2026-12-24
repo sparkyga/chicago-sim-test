@@ -76,6 +76,10 @@ export function range(g: Game, kit: Kit) {
   const at = { x: 1239.4, z: -1553, look: [1217, -1567.5] as [number, number] };
   g.games.add({ id: 'drive', name: 'Long drive', say: (n) => `${n} yards`, medals: [215, 240, 252], top: 258, ...at }, { id: 'pins', name: 'Ten balls at the flags', say: (n) => `${n} of 100`, medals: [40, 65, 85], top: 95, ...at, spots: [{ name: 'Diversey, upper tier', ...at }, { name: 'Wrigley Field, upper deck', x: GATES.main.x, z: GATES.main.z, look: at_(26.5, 0) }] });
   g.sites.add({ id: 'range', x: 1262, z: -1598, r: 260, build });
+  // One arrives at the foot of the stairs. Until the first ball, say where the bays are.
+  const go = g.goTo.bind(g); let sent = false;
+  g.goTo = (x, z, o = {}) => { go(x, z, o); sent = x === at.x && z === at.z; };
+  g.each.push(() => { if (!sent || !g.settled) return; sent = false; if (g.store.data.best.drive === undefined && g.store.data.best.pins === undefined) g.hud.say('The tees are up the stairs, on the upper tier', 6); });
 
   const ringNet = new Float32Array(NET.flat());
   const field = (): Field => ({
@@ -100,7 +104,7 @@ export function range(g: Game, kit: Kit) {
 
   /** Five drives as far as they go. No wind, and the net at the end of the field does not count: everybody gets the same. */
   function long(b: Bay) {
-    const T = teeOf(g, kit), sw = T.swing, [x, z] = out(b, TEE, 0), tee: V3 = [x, FLOOR + 0.075, z], mid = b.a - PI / 2, level = W.surface(GREENS[1].x, GREENS[1].z).y, F = field(), flat: Field = { ground: () => level, wind: [0, 0] }, HOW = ['Hold Space to swing back, let go at the top, tap when the ring is closed', 'Hold Swing, let go at the top, tap when the ring is closed'] as const;
+    const T = teeOf(g, kit), sw = T.swing, [x, z] = out(b, TEE, 0), tee: V3 = [x, FLOOR + 0.075, z], mid = b.a - PI / 2, level = W.surface(GREENS[1].x, GREENS[1].z).y, F = field(), flat: Field = { ground: () => level, wind: [0, 0] }, HOW = ['Hold Space, let go at the top, tap when the ring closes', 'Hold Swing, let go at the top, tap when the ring is closed'] as const;
     let phase: 'aim' | 'fly' | 'told' | 'card' = 'aim', left = 5, longest = 0, yards = 0, clock = 0, wait = 0, cut = false, jump = true, landed = false, tip = kit.how('swing', ...HOW), spot: V3 = [x, level, z];
     const got: number[] = [];
     sw.bag = new Bag(FLOOR - level); P.yaw = mid; P.pitch = 0;
@@ -151,7 +155,7 @@ export function range(g: Game, kit: Kit) {
       pose: (dt) => { g.avatar.root.visible = true; const [fx, fz] = sw.stance(x, z, P.yaw), s = sw.shot; sw.body(dt, fx, FLOOR, fz, P.yaw, tee, s ? [PI / 2 + turnTo(P.yaw, yawTo(x, z, s.x, s.z)), -clamp(Math.atan2(s.y - tee[1] - 1.4, hypot(s.x - x, s.z - z)), -0.2, 0.6)] : [PI / 2, 0], phase === 'told' && yards >= 250 ? 'yes' : 'swing'); },
     };
     sw.take(4); next();
-    kit.start(a, () => { T.end(); card(g).close(); P.pitch = 0; });
+    kit.start(a, () => { T.end(); card(g).close(); P.pitch = 0; g.games.keep('drive', longest); });
   }
   /** The ball picker is a large, slow target. */
   function bump(q: Shot) {

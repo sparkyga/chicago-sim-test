@@ -141,6 +141,7 @@ export class Softball {
   private clean() {
     if (!this.on) return;
     const { g } = this, P = g.player;
+    g.games.keep('sixteen', this.I.runs);
     this.on = false; this.plate.leave(); this.group.visible = false; this.trail.clear(); this.ball = null; this.what = null; this.words.clear(); this.bases.hide();
     for (const q of this.ghosts) this.people.remove(q.p); this.ghosts.length = 0;
     this.crew.rest(); this.crew.home(); card(g).close(); frame(false); g.claims.give(`field:${this.field.id}`, 'sixteen'); this.eye.release(); g.store.data.camera.foot = this.foot;

@@ -507,6 +507,8 @@ export class Race {
     if (this.state === 'fly') { if (this.clock > 0.25 && (Math.hypot(...I.stick) > 0.3 || ['Space', 'Enter', 'KeyW', 'KeyE', 'KeyR', 'Mouse0'].some((k) => I.hit(k) && (I.eat(k), true)))) this.lights(); return; }
     const k = I.held('KeyR') ? 'KeyR' : I.held('KeyE') ? 'KeyE' : I.held('Backspace') ? 'Backspace' : '';
     for (const q of ['KeyR', 'KeyE', 'Backspace']) { if (I.hit(q)) this.fresh = q; I.eat(q); }
+    // Let go too soon: say that it wants to be held, or the key seems to be broken.
+    if (!k && this.held > 0 && (this.fresh === 'KeyR' || this.fresh === 'KeyE')) this.say(this.fresh === 'KeyR' ? this.g.hud.how('Hold R to restart', 'Hold Restart') : this.g.hud.how('Hold E to leave', 'Hold Leave'));
     if (!k || k !== this.fresh) { this.held = Math.max(0, this.held - dt * 3); if (!k) this.fresh = ''; return; }
     this.holding = k;
     if ((this.held += dt) < HOLD) return;

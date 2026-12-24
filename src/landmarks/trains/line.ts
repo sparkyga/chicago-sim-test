@@ -39,6 +39,8 @@ export class Line {
   phase = 0;
   /** Part of the track, in metres along it, where cars can be seen: the rest is under ground or off the map. */
   from = 8; till: number;
+  /** Which car of a run is a flatcar, `t` seconds after it has left, or -1: see flatcar.ts. The two beside it are dark and shut. */
+  flat: (run: number, t: number) => number = () => -1;
   private n: number;
   private X: Float64Array; private Y: Float64Array; private Z: Float64Array;
   private S = new Float32Array(0);

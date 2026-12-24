@@ -93,7 +93,7 @@ const { bot, reload } = require('../tools/bot.cjs');
 
   // ---- Reload: what was done stays done.
   await reload(p);
-  r = await run(async () => { await sim.teleport(-1040.8, -2707.1, 0); sim.advance(0.5); const o = prompt_(); said(); tap('KeyE'); const d = sim.store.data; return { o, s: said(), q: ['dibs', 'buoys', 'rings'].every((k) => sim.game.quests.has(k)), best: [d.best.buoys, d.best.rings], job: job() }; });
+  r = await run(async () => { const { SPOT } = await import('/src/landmarks/jobs/dibs.ts'); await sim.teleport(SPOT.x, SPOT.z + 1.4, 0); sim.advance(0.5); const o = prompt_(); said(); tap('KeyE'); const d = sim.store.data; return { o, s: said(), q: ['dibs', 'buoys', 'rings'].every((k) => sim.game.quests.has(k)), best: [d.best.buoys, d.best.rings], job: job() }; });
   t.ok(r.q && r.o === 'Move the chair' && r.best.every((v) => v > 0) && r.job === null, `after a reload the chair is where it belongs (${r.s})`);
   t.end(errs);
   await b.close();

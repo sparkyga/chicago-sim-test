@@ -58,6 +58,6 @@ export function visitorCourt(g: Game) {
   for (const [x, z, h, r] of [[1440, -231.4, 4.4, 2.05], [1442.6, -233.2, 4.6, 2.15], [1439.8, -234.2, 4.2, 2]]) g.world.plant(x, z, h, r); // crab apples
   group(g, 'visitorbed', 1441, -232, 110, (k) => {
     k.cast = 60; const p = k.at(k.x, k.z, 0, 0), near = g.world.lite ? 30 : 50; edge(k, p, BED);
-    for (const fine of [true, false]) { const P = new Meadow(k.x, k.y, k.z, 31, !fine); fill(k, BED, P, 4, SHADE); const m = P.mesh(); k.extra.push(m); k.each.push((_, d) => { m.visible = d < near === fine; }); }
+    for (const fine of [true, false]) { const P = new Meadow(k.x, k.y, k.z, 31, !fine); fill(k, BED, P, 4, SHADE); k.patch(P.mesh(), fine ? 0 : near, fine ? near : Infinity); }
   });
 }

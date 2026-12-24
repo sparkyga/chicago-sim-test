@@ -1,7 +1,7 @@
 import type { Pack } from '../format';
 import { C, CURB_H, RAISE, isWater } from '../classes';
 import type { GroundGeo, HeightGrid } from './ground';
-import { packIndex } from './mesh';
+import { f32, i8, packIndex, u32, u8 } from './mesh';
 
 /** Snow with a thickness: a blanket over everything soft, cut open where somebody shovels, and the banks a plow leaves along the curbs. It is
  *  a mesh of its own that is only drawn when snow lies. `sn`: how much of the depth a point rises, how high a bank is there (255 = BANK metres),
@@ -26,9 +26,9 @@ export function buildDrift(p: Pack, size: number, H: HeightGrid, G: GroundGeo, w
   const clear = [...walks, ...swept];
   const base = G.pos, a = p.a, gxy = a.gxy as Uint16Array, gk = a.gk as Uint8Array, gi = a.gi, sk = a.sk as Uint16Array, cls = a.cls as Uint8Array | undefined, q = size / 65535;
   if (!cls) return null;
-  const pos: number[] = [], nrm: number[] = [], sn: number[] = [], idx: number[] = [];
-  const kind = (x: number, z: number) => (x < 0 || z < 0 || x >= size || z >= size ? -1 : cls[Math.floor(z * 2) * 512 + Math.floor(x * 2)]);
-  const put = (x: number, y: number, z: number, n: P3, up: number, bank: number, what: number) => { pos.push(x, y, z); nrm.push(n[0] * 127, n[1] * 127, n[2] * 127, 0); sn.push(up * 255, (bank / BANK) * 255, what, 0); return pos.length / 3 - 1; };
+  const pos = f32(24576), nrm = i8(32768), sn = u8(32768), idx = u32(32768);
+  const kind = (x: number, z: number) => (x < 0 || z < 0 || x >= size || z >= size ? -1 : cls[((z * 2) | 0) * 512 + ((x * 2) | 0)]);
+  const put = (x: number, y: number, z: number, n: P3, up: number, bank: number, what: number) => { const v = pos.n / 3; pos.push3(x, y, z); nrm.push4(n[0] * 127, n[1] * 127, n[2] * 127, 0); sn.push4(up * 255, (bank / BANK) * 255, what, 0); return v; };
   const tip = (x: number, z: number): P3 => { const u = (H.at(x + 1.5, z) - H.at(x - 1.5, z)) / 3, v = (H.at(x, z + 1.5) - H.at(x, z - 1.5)) / 3, l = Math.hypot(u, 1, v); return [-u / l, 1 / l, -v / l]; };
 
   // The top: the same triangles as the lawns. What is kept clear is cut out of them.
@@ -36,31 +36,32 @@ export function buildDrift(p: Pack, size: number, H: HeightGrid, G: GroundGeo, w
   const cells = new Map<number, number[]>();
   boxes.forEach((b, i) => { for (let u = Math.floor(b[0] / 8); u <= Math.floor(b[1] / 8); u++) for (let v = Math.floor(b[2] / 8); v <= Math.floor(b[3] / 8); v++) { const k = v * 1000 + u, c = cells.get(k); if (c) c.push(i); else cells.set(k, [i]); } });
   /** Which of them touch the box around some points. */
-  const near = (X: number[], Z: number[]) => {
+  const near = (x0: number, x1: number, z0: number, z1: number) => {
     if (!cells.size) return null;
     let cut: Set<number> | null = null;
-    const x0 = Math.min(...X), x1 = Math.max(...X), z0 = Math.min(...Z), z1 = Math.max(...Z);
     for (let u = Math.floor(x0 / 8); u <= Math.floor(x1 / 8); u++) for (let w = Math.floor(z0 / 8); w <= Math.floor(z1 / 8); w++) for (const i of cells.get(w * 1000 + u) ?? []) { const b = boxes[i]; if (b[0] <= x1 && b[1] >= x0 && b[2] <= z1 && b[3] >= z0) (cut ??= new Set()).add(i); }
     return cut;
   };
   const top = new Int32Array(gk.length).fill(-1), spot = new Int32Array(gk.length), seen = new Map<number, number>(), sides = new Map<number, [number, number, number]>();
   const at = (i: number) => (top[i] >= 0 ? top[i] : (top[i] = put(base[i * 3], base[i * 3 + 1], base[i * 3 + 2], [G.nrm[i * 4] / 127, G.nrm[i * 4 + 1] / 127, G.nrm[i * 4 + 2] / 127], 1, 0, 0)));
   for (let i = 0; i < gk.length; i++) if (SOFT[gk[i]]) { const k = gxy[i * 2] * 65536 + gxy[i * 2 + 1]; let s = seen.get(k); if (s === undefined) seen.set(k, (s = seen.size)); spot[i] = s; }
+  /** An edge that two triangles share is no side. `r`: the third corner. */
+  const side = (m: number, n: number, r: number) => { const a = spot[m], b = spot[n], k = a < b ? a * 262144 + b : b * 262144 + a; if (!sides.delete(k)) sides.set(k, [m, n, r]); };
   for (let t = 0; t < gi.length; t += 3) {
-    const v = [gi[t], gi[t + 1], gi[t + 2]];
-    if (!SOFT[gk[v[0]]]) continue;
-    for (let e = 0; e < 3; e++) { const m = v[e], n = v[(e + 1) % 3], A = spot[m], B = spot[n], k = Math.min(A, B) * 262144 + Math.max(A, B); if (sides.has(k)) sides.delete(k); else sides.set(k, [m, n, v[(e + 2) % 3]]); }
-    const cut = near(v.map((i) => base[i * 3]), v.map((i) => base[i * 3 + 2]));
-    if (!cut) { idx.push(at(v[0]), at(v[1]), at(v[2])); continue; }
-    let left: P3[][] = [v.map((i) => [base[i * 3], base[i * 3 + 1], base[i * 3 + 2]] as P3)];
+    const A = gi[t], B = gi[t + 1], C_ = gi[t + 2];
+    if (!SOFT[gk[A]]) continue;
+    side(A, B, C_); side(B, C_, A); side(C_, A, B);
+    const cut = near(Math.min(base[A * 3], base[B * 3], base[C_ * 3]), Math.max(base[A * 3], base[B * 3], base[C_ * 3]), Math.min(base[A * 3 + 2], base[B * 3 + 2], base[C_ * 3 + 2]), Math.max(base[A * 3 + 2], base[B * 3 + 2], base[C_ * 3 + 2]));
+    if (!cut) { const a = at(A), b = at(B); idx.push3(a, b, at(C_)); continue; }
+    let left: P3[][] = [[A, B, C_].map((i) => [base[i * 3], base[i * 3 + 1], base[i * 3 + 2]] as P3)];
     for (const i of cut) left = left.flatMap((s) => without(s, clear[i]));
-    for (const s of left) { const o = s.map((c) => put(c[0], c[1], c[2], tip(c[0], c[2]), 1, 0, 0)); for (let i = 1; i + 1 < o.length; i++) idx.push(o[0], o[i], o[i + 1]); }
+    for (const s of left) { const o = s.map((c) => put(c[0], c[1], c[2], tip(c[0], c[2]), 1, 0, 0)); for (let i = 1; i + 1 < o.length; i++) idx.push3(o[0], o[i], o[i + 1]); }
   }
 
   // The sides: wherever the lawn ends at something that is walked, driven or water, but not along walls.
   const wall = (ax: number, ay: number, az: number, bx: number, by: number, bz: number, nx: number, nz: number) => {
     const n: P3 = [nx * 0.62, 0.78, nz * 0.62], o = put(ax, ay - 0.03, az, n, 0, 0, 1); put(bx, by - 0.03, bz, n, 0, 0, 1); put(bx, by, bz, n, 1, 0, 1); put(ax, ay, az, n, 1, 0, 1);
-    if ((bx - ax) * nz - (bz - az) * nx > 0) idx.push(o, o + 1, o + 2, o, o + 2, o + 3); else idx.push(o, o + 2, o + 1, o, o + 3, o + 2);
+    if ((bx - ax) * nz - (bz - az) * nx > 0) { idx.push3(o, o + 1, o + 2); idx.push3(o, o + 2, o + 3); } else { idx.push3(o, o + 2, o + 1); idx.push3(o, o + 3, o + 2); }
   };
   for (const [m, n, r] of sides.values()) {
     const ax = base[m * 3], az = base[m * 3 + 2], bx = base[n * 3], bz = base[n * 3 + 2], l = Math.hypot(bx - ax, bz - az);
@@ -71,7 +72,7 @@ export function buildDrift(p: Pack, size: number, H: HeightGrid, G: GroundGeo, w
     if (c === C.BUILDING || c < 0 || SOFT[c]) continue;
     // Where a walk comes out there is no side.
     let runs: [number, number][] = [[0, 1]];
-    for (const i of near([ax, bx], [az, bz]) ?? []) { const [s, t] = within(clear[i], ax, az, bx, bz); if (t > s) runs = runs.flatMap(([u, v]) => ([[u, Math.min(v, s)], [Math.max(u, t), v]] as [number, number][]).filter(([e, f]) => f - e > 1e-3)); }
+    for (const i of near(Math.min(ax, bx), Math.max(ax, bx), Math.min(az, bz), Math.max(az, bz)) ?? []) { const [s, t] = within(clear[i], ax, az, bx, bz); if (t > s) runs = runs.flatMap(([u, v]) => ([[u, Math.min(v, s)], [Math.max(u, t), v]] as [number, number][]).filter(([e, f]) => f - e > 1e-3)); }
     const ya = base[m * 3 + 1], yb = base[n * 3 + 1];
     for (const [s, t] of runs) wall(ax + (bx - ax) * s, ya + (yb - ya) * s, az + (bz - az) * s, ax + (bx - ax) * t, ya + (yb - ya) * t, az + (bz - az) * t, nx, nz);
   }
@@ -116,12 +117,12 @@ export function buildDrift(p: Pack, size: number, H: HeightGrid, G: GroundGeo, w
         put(x + nx * r1, y + 0.02, z + nz * r1, [nx * 0.2, 0.98, nz * 0.2], lift * 0.6, h + (soft ? 0.06 : 0.02), 2),
         put(x + nx * r2, y - 0.02, z + nz * r2, [nx * 0.35, 0.93, nz * 0.35], 0, 0, 2),
       ];
-      if (was) for (const k of [0, 1]) { const [e, f, g, d] = [was[k], now[k], now[k + 1], was[k + 1]]; idx.push(e, g, f, e, d, g); }
+      if (was) for (const k of [0, 1]) { const [e, f, g, d] = [was[k], now[k], now[k + 1], was[k + 1]]; idx.push3(e, g, f); idx.push3(e, d, g); }
       was = now;
     }
   }
-  if (!idx.length) return null;
-  return { pos: new Float32Array(pos), nrm: new Int8Array(nrm), sn: new Uint8Array(sn), idx: packIndex(new Uint32Array(idx), pos.length / 3) };
+  if (!idx.n) return null;
+  return { pos: pos.done(), nrm: nrm.done(), sn: sn.done(), idx: packIndex(idx.done(), pos.n / 3) };
 }
 
 /** The part of a line, 0 to 1, that lies inside a convex outline. */
