@@ -15,8 +15,9 @@ const G = M.STEEL, CUT = M.CONCRETE, Q = Math.PI / 2;
  *  to the left (negative) and right of the line, and where the railings stand. In its frame x runs from `a` to `b`, z to the right,
  *  and y is the height above the lake. `deck` says where the slab is whole from side to side. `ends` are cross-sections of the
  *  street before and after it, from the slab outwards: [along, outer left, left curb, right curb, outer right]. `span` is how
- *  far loose strips of it reach, if further than that. */
-export interface Way { a: XZ; b: XZ; y: XZ[]; road: XZ; edge: XZ; deck?: XZ; ends?: [number[][], number[][]]; lines?: Line[]; span?: XZ }
+ *  far loose strips of it reach, if further than that. `was` is the slab as the map has it: two cross-sections, [along, outer left, left curb, right
+ *  curb, outer right]. It is pulled into shape by that, so new curbs on the map need new numbers here (`.v2/tools/crossings`). */
+export interface Way { a: XZ; b: XZ; y: XZ[]; road: XZ; edge: XZ; deck?: XZ; ends?: [number[][], number[][]]; lines?: Line[]; span?: XZ; was?: number[][] }
 /** A line on the road through points [along, across]. `turn` is a yellow line with a dashed one beside it, `gap` metres to the right. */
 export interface Line { at: XZ[]; kind: 'double' | 'turn' | 'solid' | 'dash'; gap?: number }
 export const long = (w: Way) => Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]);
@@ -36,7 +37,7 @@ const LAP = 3;
 export function claim(g: Game, w: Way, o: { to?: number; side?: number; level?: boolean } = {}) {
   const [d0, d1] = w.deck ?? [0, long(w)], [e0, e1] = w.span ?? [0, long(w)], { to = e1 + 5, side = 1.6, level = true } = o, [l, r] = [w.edge[0] - side, w.edge[1] + side], ring = [spot(w, e0 - 5, l), spot(w, to, l), spot(w, to, r), spot(w, e0 - 5, r)];
   g.world.clearing(ring, { trees: false, cars: false, rails: true });
-  if (level) g.world.level(ring, [w.a[0], w.a[1], w.b[0], w.b[1]], w.y);
+  if (level) g.world.level(ring, [w.a[0], w.a[1], w.b[0], w.b[1]], w.y, w.was, [w.edge[0], ...w.road, w.edge[1]]);
   w.ends?.forEach((E, i) => {
     const t = i ? 1 : -1, s0 = i ? d1 : d0, cut = (S: number[][], y: number) => { const ring = (l: number, r: number, d: number) => [...S.map((c) => spot(w, c[0], c[l] + d)), ...[...S].reverse().map((c) => spot(w, c[0], c[r] - d))]; g.world.clearing(ring(2, 3, 0.12), { trees: false, raised: y }); g.world.clearing(ring(1, 4, 0), { trees: false, furniture: false, cars: false, raised: y, beside: true }); }, X = (s: number) => [s, w.edge[0], ...w.road, w.edge[1]];
     cut([X(s0 - t * LAP), X(s0 - t * 0.5), ...E], -99); cut([X(s0 - t * 11), X(s0 - t * LAP)], Math.min(top(w, s0), top(w, s0 - t * 11)) - 1.1); // over the bank only what comes through the slab
