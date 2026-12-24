@@ -751,6 +751,11 @@ export class Game {
     const f = W.floor(x, z, y + 0.6);
     return f.kind !== 'water' && Math.abs(f.y - y) < 0.6 && !W.collision.blocked(x, z, f.y + 0.6, f.y + HEIGHT) && W.ceiling(x, z, f.y + 0.6) >= f.y + HEIGHT ? f.y : null;
   }
+  /** The same a few steps around: a train may have pushed somebody over the edge of a platform before the spot was written down. Gives x, z and the height. */
+  perchNear(x: number, z: number, y: number | undefined): [number, number, number] | null {
+    if (y !== undefined) for (let r = 0; r < 2.9; r += 0.4) for (let a = 0; a < (r ? 12 : 1); a++) { const u = x + Math.cos(a * 0.5236) * r, v = z + Math.sin(a * 0.5236) * r, h = this.perch(u, v, y); if (h !== null) return [u, v, h]; }
+    return null;
+  }
 
   /** Count distance by way of travel, with a little XP for it. */
   private travel(dt: number) {
