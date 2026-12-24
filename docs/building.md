@@ -615,7 +615,7 @@ npm run typecheck
 
 ## The trailer
 
-`trailer/` makes the film. Pictures and sounds on the way land in `trailer/out`, `trailer/clips`, `trailer/text` and `trailer/seg`, which are not part of the repository. The film is `trailer/cut.json`: every shot with its length, its words and keys, where it is and what happens. `node trailer/plan.cjs` writes that out as `trailer/plan.md`, to read. The shots themselves are in `trailer/shots`. The film of version 1 is `trailer/cut1.json` with `cinema.cjs` and `play.cjs`. It needs a dev server, the Python environment of the pipeline (`pipeline/build.sh` makes it) and ffmpeg.
+`trailer/` makes the film. Pictures and sounds on the way land in `trailer/out`, `trailer/clips`, `trailer/text` and `trailer/seg`, which do not belong into the repository. The film is `trailer/cut.json`: every shot with its length, its words and keys, where it is and what happens. `node trailer/plan.cjs` writes that out as `trailer/plan.md`, to read. The shots themselves are in `trailer/shots`. The film of version 1 is `trailer/cut1.json` with `cinema.cjs` and `play.cjs`. It needs a dev server, the Python environment of the pipeline (`pipeline/build.sh` makes it) and ffmpeg.
 
 Film shots picture by picture. With `--every 6 --sheet` it takes every sixth and puts them on one page, with the words drawn in. A full take has no words in it:
 
