@@ -21,7 +21,7 @@ export const RO = (tall: boolean): Spot => (tall ? [0.98, -7.62] : [0.98, -6.95]
 export const CRATE = 0.24;
 
 interface One {
-  p: Person; ph: number; S: Sketch; kid: boolean; packet: THREE.Mesh;
+  p: Person; ph: number; S: Sketch; kid: boolean; packet: THREE.Object3D;
   /** On the way: from, over, to, and when. */
   way: Spot[] | null; t0: number; t1: number;
   /** Took the packet at, and gives it back at; Infinity if it was right. */
@@ -44,7 +44,7 @@ export class Crowd {
   tall = false;
   private get line() { return this.tall ? TALL : LINE; }
 
-  constructor(private g: Game, packet: () => THREE.Mesh, pom: THREE.Mesh, private rnd: () => number = Math.random) {
+  constructor(private g: Game, packet: () => THREE.Object3D, pom: THREE.Mesh, private rnd: () => number = Math.random) {
     this.people = new People(8, 60, 30); this.pom = pom; pom.visible = false; this.people.root.add(pom); this.people.root.visible = false;
     g.stage.scene.add(this.people.root);
     for (let i = 0; i < 6; i++) {
@@ -84,8 +84,8 @@ export class Crowd {
     const o = this.all.shift()!; this.all.push(o); this.taker = this.reach(o); this.later.push({ t: t + 0.05, f: () => { if (!wrong) this.taker = null; } }, { t: t + 1.3 * beat, f: () => { this.taker = null; } });
     o.took = t; o.gives = wrong ? t + 0.95 * beat : Infinity; o.leaves = t + (wrong ? 1.45 : 1.25) * beat;
     this.go(o, [...OFF], o.leaves, o.leaves + max(2.0, 4 * beat));
-    this.later.push({ t: o.t1, f: () => { this.free(o); this.become(o, kid); this.put(o, IN); this.go(o, [this.line[5]], this.T, this.T + 1.6); } });
-    this.all.slice(0, 5).forEach((q, i) => { const s = t + (i ? 0.55 + 0.35 * i : 0.6) * beat; this.go(q, [this.line[i]], s, s + (i ? 1.7 : 1.45) * beat); });
+    this.later.push({ t: o.t1, f: () => { this.free(o); o.took = o.gives = o.leaves = Infinity; this.become(o, kid); this.put(o, IN); this.go(o, [this.line[5]], this.T, this.T + 1.6); } });
+    this.all.slice(0, 5).forEach((q, i) => { const s = i ? t + (0.9 + 0.35 * i) * beat : o.leaves + 0.12 * beat; this.go(q, [this.line[i]], s, s + (i ? 1.7 : 1.25) * beat); });
   }
   private later: { t: number; f: () => void }[] = [];
   /** Times that were planned mean nothing any more: a break. */
@@ -102,7 +102,7 @@ export class Crowd {
         const k = (T - o.t0) / (o.t1 - o.t0), w = o.way;
         if (k >= 1) { this.put(o, w[w.length - 1]); o.way = null; } else if (k > 0) {
           // Along the corners of the way at an even pace, gently off and gently home.
-          const L = w.slice(1).map((q, j) => Math.hypot(q[0] - w[j][0], q[1] - w[j][1])), all = L.reduce((a, b) => a + b, 0); let d = (w.length > 2 ? k * k * (2 - k) : ease(k, 0, 1)) * all, j = 0;
+          const L = w.slice(1).map((q, j) => Math.hypot(q[0] - w[j][0], q[1] - w[j][1])), all = L.reduce((a, b) => a + b, 0); let d = (w.length > 2 ? k * (0.35 + 0.65 * Math.min(1, k * 3)) : ease(k, 0, 1)) * all, j = 0;
           while (j < L.length - 1 && d > L[j]) d -= L[j++];
           const f = min(1, d / (L[j] || 1)), a = w[j], b = w[j + 1]; this.put(o, [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]); walks = all > 0.05;
           const [dx, dz] = [b[0] - a[0], b[1] - a[1]]; if (w.length > 2 || Math.hypot(dx, dz) > 1.2) yaw = HUT.yaw(dx, dz);
@@ -137,7 +137,7 @@ export class Crowd {
       if (i % 3 !== 1) S.hand(0, 0.15 + 0.10 * k, 1.05 + 0.50 * k, 0.24 - 0.14 * k).hand(1, 0.15 + 0.10 * k, 1.05 + 0.50 * k, -0.24 + 0.14 * k).bend(0, 0.2, -1, 0.7).bend(1, 0.2, -1, -0.7).palm(0, -0.5, 0, -1).palm(1, -0.5, 0, 1).tips(0, -0.2, 1, -0.1).tips(1, -0.2, 1, 0.1); else S.hand(0, 0.24, 1.0 + 0.52 * k, 0.05).bend(0, 0.1, -1, 0.7).palm(0, -1, 0, 0).tips(0, 0, 0.4, -1);
       p.grip[0] = p.grip[1] = 0.12;
     }
-    const s = T - o.took, up = i === 5 || s > -0.7 ? ease(s, -0.55, -0.05) * (1 - ease(T, o.gives, o.gives + 0.18)) : 0;
+    const s = T - o.took, up = i === 5 || s > -0.7 ? ease(s, -0.55, -0.05) * (this.wrong(o) ? 1 - ease(T, o.gives, o.gives + 0.18) : 1) : 0;
     if (up > 0) { // hands out for the packet, then a look at it
       const a = ease(s, 0.05, 0.3), y = 1.20 - 0.02 * a, x = 0.46 - 0.14 * a, w = this.wrong(o) ? 0.10 * sin(max(0, s - 0.25) * 16) * a : 0;
       S.hand(0, 0.1 + (x - 0.1) * up, 0.9 + (y - 0.9) * up, 0.2 - 0.12 * up).hand(1, 0.1 + (x - 0.1) * up, 0.9 + (y - 0.92) * up, -0.2 + 0.12 * up).palm(0, 0, 1, -0.35).palm(1, 0, 1, 0.35).tips(0, 1, 0.1, -0.35).tips(1, 1, 0.1, 0.35).bend(0, -0.3, -1, 0.6).bend(1, -0.3, -1, -0.6); p.grip[0] = p.grip[1] = 0.3;

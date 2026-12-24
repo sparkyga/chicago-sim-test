@@ -48,7 +48,7 @@ export class Band {
 
   // ---------------------------------------------------------------- one sound --
   private out(t: number, level: number, attack: number, decay: number, pan: number, to: AudioNode) {
-    const c = this.c!, g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(level, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
+    const c = this.c!, g = c.createGain(); g.gain.value = 0; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(level, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
     if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p).connect(to); } else g.connect(to);
     return g;
   }
@@ -79,36 +79,36 @@ export class Band {
     if (on) {
       this.bass(t, line[(b.job ? k : 4 + k) % 8], b.beat, k % 4 === 0 ? 1 : 0.86);
       // Dish towel on every beat, the lid on two and four.
-      this.hiss(t, 2600, 0.6, 0.030, 0.07, { attack: 0.012, to: 1700 });
-      if (k % 2 === 1) { this.hiss(t, 6800, 1.1, 0.050, 0.09, { type: 'highpass' }); this.tone(t, 1310, 0.010, 0.10, { type: 'triangle' }); this.hiss(t, 1100, 1.2, 0.045, 0.05); }
+      this.hiss(t, 2600, 0.6, 0.024, 0.07, { attack: 0.012, to: 1700 });
+      if (k % 2 === 1) { this.hiss(t, 6800, 1.1, 0.030, 0.09, { type: 'highpass' }); this.tone(t, 1310, 0.007, 0.10, { type: 'triangle' }); this.hiss(t, 1100, 1.2, 0.034, 0.05); }
       if (L >= 2 && k % 2 === 1) this.clap(t);
-      if (L >= 3 && k === 0) { this.tone(t, hz('F3'), 0.030, 0.26, { type: 'sawtooth', attack: 0.02, pan: -0.5 }); this.tone(t, hz('C4'), 0.024, 0.26, { type: 'sawtooth', attack: 0.02, pan: -0.5 }); }
-      if (L >= 3) this.hiss(t, 120, 6, 0.10, 0.05, { type: 'lowpass' });
+      if (L >= 3 && k === 0) { this.tone(t, hz('F3'), 0.017, 0.26, { type: 'sawtooth', attack: 0.02, pan: -0.5 }); this.tone(t, hz('C4'), 0.013, 0.26, { type: 'sawtooth', attack: 0.02, pan: -0.5 }); }
+      if (L >= 3) this.hiss(t, 1900, 5, 0.022, 0.04, { attack: 0.004, pan: 0.5 });
     } else {
-      this.hiss(t, 5200, 0.8, 0.014, 0.035, { type: 'highpass' });
-      if (L >= 1) this.hiss(t, 2300, 2.2, 0.075, 0.075, { attack: 0.018, to: 3900, pan: -0.3 }); // Vern scrapes the grill
+      this.hiss(t, 5200, 0.8, 0.010, 0.035, { type: 'highpass' });
+      if (L >= 1) this.hiss(t, 2300, 2.2, 0.046, 0.075, { attack: 0.018, to: 3900, pan: -0.3 }); // Vern scrapes the grill
     }
   }
   private bass(t: number, f: number, beat: number, v: number) {
     const l = Math.min(0.5, beat * 0.82);
-    this.tone(t, f * 1.06, 0.23 * v, l, { to: f, bend: 0.03, attack: 0.006 }); this.tone(t, f * 2, 0.085 * v, l * 0.6, { type: 'triangle', attack: 0.004 }); this.tone(t, f * 3, 0.030 * v, l * 0.35, { type: 'triangle' });
-    this.hiss(t, 900, 1.4, 0.030 * v, 0.02); // the finger on the string
+    this.tone(t, f * 1.06, 0.105 * v, l, { to: f, bend: 0.03, attack: 0.006 }); this.tone(t, f * 2, 0.052 * v, l * 0.6, { type: 'triangle', attack: 0.004 }); this.tone(t, f * 3, 0.024 * v, l * 0.4, { type: 'triangle' }); // small loudspeakers carry only these
+    this.hiss(t, 900, 1.4, 0.020 * v, 0.02); // the finger on the string
   }
-  private clap(t: number) { for (let i = 0; i < 5; i++) this.hiss(t + Math.random() * 0.018, 1250 + Math.random() * 500, 1.3, 0.050, 0.055, { attack: 0.001, pan: (i - 2) * 0.3 }); }
+  private clap(t: number) { for (let i = 0; i < 5; i++) this.hiss(t + Math.random() * 0.018, 1250 + Math.random() * 500, 1.3, 0.032, 0.055, { attack: 0.001, pan: (i - 2) * 0.3 }); }
 
   // ------------------------------------------------- what somebody does now --
   private get now() { return this.c ? this.c.currentTime : 0; }
   /** A knock of the tongs for tub `i` at a time of the game: the tune, on steel. The slap at the end. */
-  knock(i: number, time: number, soft = 1) { if (!this.c) return; const t = this.at(time), f = TUNE[i] * 2; this.tone(t, f, 0.060 * soft, 0.075, { type: 'triangle', attack: 0.001, pan: 0.35 }); this.tone(t, f * 2.76, 0.018 * soft, 0.03, { attack: 0.001, pan: 0.35 }); this.hiss(t, 3200, 1.5, 0.050 * soft, 0.016, { attack: 0.001, pan: 0.35 }); }
+  knock(i: number, time: number, soft = 1) { if (!this.c) return; const t = this.at(time), f = TUNE[i] * 2; this.tone(t, f, 0.095 * soft, 0.085, { type: 'triangle', attack: 0.001, pan: 0.35 }); this.tone(t, f * 2.76, 0.030 * soft, 0.03, { attack: 0.001, pan: 0.35 }); this.hiss(t, 3200, 1.5, 0.10 * soft, 0.016, { attack: 0.001, pan: 0.35 }); }
   slap(time: number) { if (!this.c) return; const t = this.at(time); this.hiss(t, 700, 0.8, 0.16, 0.05, { attack: 0.001, pan: 0.35 }); this.tone(t, 180, 0.09, 0.09, { to: 110, pan: 0.35 }); this.hiss(t, 4200, 1.2, 0.04, 0.03, { attack: 0.001, pan: 0.35 }); }
 
   /** A mallet on a bar: the same for all toppings, so that it is a tune. */
-  private bar(t: number, f: number, v: number, bright: number) { this.tone(t, f, 0.135 * v, 0.42, { attack: 0.002, dry: true }); this.tone(t, f * 3.93, 0.040 * v * bright, 0.07, { attack: 0.001, dry: true }); this.tone(t, f * 2, 0.022 * v * bright, 0.2, { dry: true }); }
+  private bar(t: number, f: number, v: number, bright: number) { this.tone(t, f, 0.165 * v, 0.42, { attack: 0.002, dry: true }); this.tone(t, f * 3.93, 0.050 * v * bright, 0.07, { attack: 0.001, dry: true }); this.tone(t, f * 2, 0.034 * v * bright, 0.24, { dry: true }); }
   /** A topping lands. `off` is how far beside the middle, -1 to 1; `right` if it was ordered. Each has its own noise. */
   top(i: number, off: number, right: boolean) {
     if (!this.c) return;
     const t = this.now, d = { dry: true }, tight = Math.abs(off) < 0.32;
-    if (right) this.bar(t, TUNE[i], 1, tight ? 1.25 : 0.7); else { const f = TUNE[i] * 0.955; this.tone(t, f, 0.085, 0.24, { type: 'sawtooth', to: f * 0.9, ...d }); this.tone(t, f * 0.53, 0.07, 0.2, { type: 'square', ...d }); }
+    if (right) this.bar(t, TUNE[i], 1, tight ? 1.25 : 0.7); else { const f = TUNE[i] * 0.955; this.tone(t, f, 0.11, 0.26, { type: 'sawtooth', to: f * 0.9, ...d }); this.tone(t, f * 0.53, 0.09, 0.22, { type: 'square', ...d }); }
     if (right && tight) this.tone(t + 0.012, TUNE[i] * 4, 0.012, 0.22, d);
     switch (i) {
       case 0: this.hiss(t, 900, 1.6, 0.16, 0.10, { attack: 0.012, to: 2900, ...d }); this.hiss(t + 0.05, 420, 2, 0.08, 0.06, d); break; // squirt
@@ -121,24 +121,24 @@ export class Band {
     }
   }
   /** Beside every tub: it lands on the steel. */
-  beside() { if (!this.c) return; const t = this.now; this.hiss(t, 520, 0.9, 0.15, 0.07, { to: 240, dry: true }); this.tone(t, 640, 0.022, 0.05, { type: 'triangle', dry: true }); }
+  beside() { if (!this.c) return; const t = this.now; this.hiss(t, 620, 0.9, 0.34, 0.08, { to: 260, dry: true }); this.tone(t, 640, 0.045, 0.06, { type: 'triangle', dry: true }); }
   /** One that was ordered has gone by. */
-  missed() { if (!this.c) return; const t = this.now; this.tone(t, 128, 0.12, 0.09, { type: 'triangle', to: 96, dry: true }); this.hiss(t, 300, 1, 0.07, 0.04, { dry: true }); }
+  missed() { if (!this.c) return; const t = this.now; this.tone(t, 175, 0.17, 0.10, { type: 'triangle', to: 120, dry: true }); this.hiss(t, 420, 1, 0.16, 0.05, { dry: true }); }
   /** The paper closes on the eighth beat, with a bell if all is right. */
   wrap(time: number) { if (!this.c) return; const t = this.at(time); for (let k = 0; k < 9; k++) this.hiss(t + k * 0.017 + Math.random() * 0.012, 2600 + Math.random() * 3600, 1.8, 0.050 * (1 - k * 0.07), 0.022, { attack: 0.002 }); }
   bell() { if (!this.c) return; const t = this.now; for (const [f, v, l] of [[2093, 0.050, 0.75], [4186 * 1.004, 0.022, 0.4], [5587, 0.010, 0.2]]) this.tone(t, f, v, l, { attack: 0.001, dry: true }); }
   /** It comes back over the sill. */
-  back() { if (!this.c) return; const t = this.now; this.hiss(t, 380, 0.8, 0.26, 0.07, { dry: true, to: 180 }); this.tone(t, 120, 0.18, 0.1, { to: 70, dry: true }); this.hiss(t + 0.05, 1900, 0.9, 0.05, 0.28, { attack: 0.05, to: 900, dry: true }); }
+  back() { if (!this.c) return; const t = this.now; this.hiss(t, 480, 0.8, 0.42, 0.07, { dry: true, to: 200 }); this.tone(t, 170, 0.20, 0.1, { to: 90, dry: true }); this.hiss(t + 0.05, 1900, 0.9, 0.05, 0.28, { attack: 0.05, to: 900, dry: true }); }
   /** The needle goes across the record, and everybody at the window has an opinion. */
   scratch() {
     if (!this.c) return; const t = this.now, c = this.c;
-    this.hiss(t, 700, 3, 0.30, 0.11, { attack: 0.004, to: 3800, dry: true }); this.hiss(t + 0.11, 3400, 3, 0.26, 0.15, { attack: 0.004, to: 420, dry: true }); this.tone(t, 210, 0.07, 0.2, { type: 'sawtooth', to: 900, bend: 0.1, dry: true });
+    this.hiss(t, 700, 3, 0.26, 0.11, { attack: 0.004, to: 3800, dry: true }); this.hiss(t + 0.11, 3400, 3, 0.22, 0.15, { attack: 0.004, to: 420, dry: true }); this.tone(t, 210, 0.07, 0.2, { type: 'sawtooth', to: 900, bend: 0.1, dry: true });
     for (let i = 0; i < 6; i++) {
       const o = c.createOscillator(), f = 135 + i * 27 + (i % 2) * 18, a = c.createBiquadFilter(), b = c.createBiquadFilter(), s = t + 0.34 + i * 0.025; o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 1.12, s); o.frequency.linearRampToValueAtTime(f * 1.2, s + 0.25); o.frequency.exponentialRampToValueAtTime(f * 0.82, s + 1.35);
       a.type = b.type = 'bandpass'; a.frequency.value = 470; a.Q.value = 5; b.frequency.value = 820; b.Q.value = 6; const g = this.out(s, 0.10, 0.14, 1.2, (i - 2.5) * 0.3, this.room); o.connect(a).connect(g); o.connect(b).connect(g); o.start(s); o.stop(s + 1.5);
     }
   }
   /** The last note. */
-  close() { if (!this.c) return; const t = this.now + 0.02; this.tone(t, hz('F2'), 0.26, 1.1, { dry: true }); this.tone(t, hz('F3'), 0.08, 0.7, { type: 'triangle', dry: true }); this.tone(t, hz('C4'), 0.035, 0.7, { type: 'triangle', dry: true }); this.hiss(t, 6000, 0.7, 0.06, 0.5, { type: 'highpass', dry: true }); }
+  close() { if (!this.c) return; const t = this.now + 0.02; this.tone(t, hz('F2'), 0.13, 1.1, { dry: true }); this.tone(t, hz('F3'), 0.055, 0.7, { type: 'triangle', dry: true }); this.tone(t, hz('C4'), 0.035, 0.7, { type: 'triangle', dry: true }); this.hiss(t, 6000, 0.7, 0.06, 0.5, { type: 'highpass', dry: true }); }
 }
 void N;

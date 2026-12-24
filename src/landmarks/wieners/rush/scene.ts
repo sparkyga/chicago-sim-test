@@ -17,12 +17,14 @@ import { along, GAP, HUT, MID, SILL, TOP, TRACK, TUB } from './place';
 import { BEATS, BOTTLE, type Bar } from './shift';
 
 /** Everything one sees behind the counter, worked out from the bars of the shift and the time: nothing here decides anything. */
-const { abs, exp, floor, max, min, PI, sin, tan, atan, round } = Math;
+const { abs, exp, floor, max, min, PI, sin, atan, round } = Math;
 const clamp = (v: number, a = 0, b = 1) => min(b, max(a, v)), mix = (a: number, b: number, k: number) => a + (b - a) * k, smooth = (k: number) => { k = clamp(k); return k * k * (3 - 2 * k); };
 /** Dogs are drawn larger than life. */
 const BIG = 1.3;
 /** Share of a beat that a dog rests at a tub before it hops on, how high it hops, and seconds a topping falls. */
 const REST = 0.26, HOP = 0.052, FALL = 0.085;
+/** The right hand works over the right end of a dog, or the arm would hide it. */
+const ASIDE = 0.105;
 /** Beats after the last tub: the paper closes, flies, is caught. */
 const SHUT = 7.36, CAUGHT = 8.06;
 /** Where the bottle hangs as long as nobody mentions it. */
@@ -82,7 +84,8 @@ export class Scene {
     for (let i = 0; i < 3; i++) { const m = this.closed(); m.visible = false; root.add(m); this.sill.push(m); }
     for (let i = 0; i < 3; i++) { const m = this.closed(); m.visible = false; root.add(m); this.pack.push(m); }
     const pom = tool((s) => s.ball(0, 0, 0, 0.058, 0.055, 0.058, 9, 0xf7f1df), K.wet);
-    this.crowd = new Crowd(g, () => { const m = this.closed(); m.position.set(0, 0, 0); const h = new THREE.Mesh(this.packet, this.paper); h.scale.setScalar(0.95); return h; }, pom);
+    // Held across the chest, on both palms.
+    this.crowd = new Crowd(g, () => { const h = new THREE.Group(), m = new THREE.Mesh(this.packet, this.paper); m.scale.setScalar(1.02); m.rotation.set(PI / 2, 0, PI / 2, 'ZXY'); m.position.set(-0.11, -0.085, -0.075); h.add(m); return h; }, pom);
     this.flakes = snow(); root.add(this.flakes);
     this.led = this.board(); this.steam = steam();
     { const s = new Shape(); paperHat(s, lying); this.hat = solid(s, true); this.hat.position.set(0.24, 1.03, -8.92); this.hat.rotation.y = 0.95; this.hat.scale.setScalar(1.15); this.hat.visible = false; }
@@ -193,7 +196,7 @@ export class Scene {
         const t = T - v.drop[i], put = b.put[i]; m.visible = open && v.drop[i] > 0 && put !== null;
         if (!m.visible) return;
         const q = clamp(t / FALL), a = clamp((t - FALL) / 0.13), b1 = 1 + 0.16 * sin(a * PI) * (1 - a);
-        m.position.set(0, 0.002 + (i === 0 ? 0 : 0.058 * (1 - q * q)), -clamp(put!, -1, 1) * 0.052 * q);
+        m.position.set(0, 0.002 + (i === 0 ? 0 : 0.050 * (1 - q * q)), (i === 0 ? -clamp(put!, -1, 1) * 0.052 : mix(ASIDE / BIG * 0.8, -clamp(put!, -1, 1) * 0.052, q * (2 - q))));
         if (i === 0) { m.geometry.setDrawRange(0, q < 1 ? floor((m.geometry.index!.count * q) / 6) * 6 : Infinity); m.scale.set(1, 1, 1); } else m.scale.set(1 + 0.1 * (b1 - 1), (0.75 + 0.25 * q) / b1, i === 4 ? 1 : mix(0.34, 1, q * (2 - q)) * (1 + 0.25 * (b1 - 1)));
       });
       const r = v.red_; r.visible = open && v.red > 0; if (r.visible) { const q = clamp((T - v.red) / 0.12); r.geometry.setDrawRange(0, q < 1 ? floor((r.geometry.index!.count * q) / 6) * 6 : Infinity); }
@@ -233,17 +236,17 @@ export class Scene {
     // The next dog, if its time has come, or this one.
     let b = main && (main.stop === undefined || T - main.stop < 0.42) ? main : null, u = b ? (T - b.at) / b.beat : -9;
     for (const q of bars) if (q?.job && q !== b && q.stop === undefined) { const v = (T - q.at) / q.beat; if (v > -1.75 && v < 6.3 && (u >= 6.3 || u < -2)) { b = q; u = v; } }
-    const tub = (i: number) => (tall ? MID + (((((i - this.slide + 4) % 8) + 8) % 8) - 4) * GAP : along(i)), over = (i: number): P3 => [TRACK + 0.012, i === 0 ? 1.245 : i === 6 ? 1.205 : 1.125, this.z(i) + 0.035], dip = (i: number): P3 => [TUB - 0.035, i === 0 || i === 6 ? 1.07 : 1.012, tub(i) + 0.012];
+    const tub = (i: number) => (tall ? MID + (((((i - this.slide + 4) % 8) + 8) % 8) - 4) * GAP : along(i)), over = (i: number): P3 => [TRACK + 0.012, i === 0 ? 1.225 : i === 6 ? 1.19 : 1.12, this.z(i) + ASIDE], dip = (i: number): P3 => [TUB - 0.035, i === 0 || i === 6 ? 1.07 : 1.012, tub(i) + 0.012];
     if (!b || u < -1.75) { // nothing to do: hands on the edge at the first tub, fingers keep the time
-      const c = bars.find((q) => q && T >= q.at - 0.1 && T < q.at + q.beats * q.beat), v = c ? (T - c.at) / c.beat : T * 1.6, tap = 0.010 * abs(sin(v * PI)); rx = -1.13; ry = 0.935 + tap; rz = mid + 0.24; lx = -1.13; ly = 0.935; lz = mid - 0.22; grip = 0.25;
+      const c = bars.find((q) => q && T >= q.at - 0.1 && T < q.at + q.beats * q.beat), v = c ? (T - c.at) / c.beat : T * 1.6, tap = 0.010 * abs(sin(v * PI)); rx = -1.10; ry = 0.945 + tap; rz = mid + 0.30; lx = -1.10; ly = 0.945; lz = mid - 0.20; grip = 0.25;
       R.palm[0] = 0.1; R.palm[1] = -1; R.palm[2] = 0; R.tips[0] = 1; R.tips[1] = -0.08; R.tips[2] = -0.25;
     } else {
       R.palm[0] = 0.15; R.palm[1] = -1; R.palm[2] = -0.1; R.tips[0] = 0.75; R.tips[1] = -0.65; R.tips[2] = -0.15;
       const i = clamp(floor(u + 0.5), 0, 6), f = u - i; let p: P3, q: P3, k: number, arc = 0.045;
-      if (u < -0.5) { p = [-1.12, 1.02, mid + 0.2]; q = dip(0); k = smooth((u + 1.6) / 1.05); arc = 0.07; }
+      if (u < -0.5) { p = [-1.10, 1.02, mid + 0.25]; q = dip(0); k = smooth((u + 1.6) / 1.05); arc = 0.07; }
       else if (f < 0) { p = dip(i); q = over(i); k = smooth((f + 0.5) / 0.44); have = i; }
       else if (i < 6) { p = over(i); q = dip(i + 1); k = smooth((f - 0.13) / 0.36); have = f < 0.24 ? i : -1; }
-      else { p = over(6); q = [-1.12, 1.02, mid + 0.2]; k = smooth((f - 0.16) / 0.55); have = f < 0.24 ? 6 : -1; arc = 0.02; }
+      else { p = over(6); q = [-1.10, 1.02, mid + 0.25]; k = smooth((f - 0.16) / 0.55); have = f < 0.24 ? 6 : -1; arc = 0.02; }
       rx = mix(p[0], q[0], k); ry = mix(p[1], q[1], k) + arc * sin(k * PI); rz = mix(p[2], q[2], k);
       // The left hand guides the paper from the first tub to the last.
       const [s, y] = hop(clamp(u, 0, 6.2)), with_ = smooth((u + 0.75) / 0.75) * (1 - smooth((u - 6.2) / 0.5)), z = this.z(s);
@@ -256,15 +259,15 @@ export class Scene {
     const g = T - this.grab; if (g >= 0 && g < 0.42) { const k = g < 0.07 ? g / 0.07 : 1 - smooth((g - 0.2) / 0.22); rx = mix(rx, TRACK - 0.01, k); ry = mix(ry, 1.42, k); rz = mix(rz, (tall ? MID : along(BOTTLE)) + 0.03, k); grip = mix(grip, 0.9, k); lift *= 1 - k; have = k > 0.5 ? -1 : have; }
     const e = this.jump ? 1 : 1 - exp(-dt * 40), P = this.r, Q = this.l; this.jump = false;
     P[0] += (rx - P[0]) * e; P[1] += (ry - P[1]) * e; P[2] += (rz - P[2]) * e; Q[0] += (lx - Q[0]) * e; Q[1] += (ly - Q[1]) * e; Q[2] += (lz - Q[2]) * e;
-    this.body += ((tall ? MID : (P[2] + Q[2]) / 2 + 0.09) + 0.27 - this.body) * (1 - exp(-dt * 11));
+    this.body += ((tall ? MID : clamp(Q[2] + 0.222, along(-1), along(6))) + 0.215 - this.body) * (1 - exp(-dt * 13));
     R.at[0] = P[0]; R.at[1] = P[1] - lift; R.at[2] = P[2]; R.grip = grip; L.at[0] = Q[0]; L.at[1] = Q[1]; L.at[2] = Q[2];
-    A.pose(-1.46, tall ? 0.94 : 1.0, this.body, 0, R, L);
+    A.pose(-1.385, tall ? 0.94 : 0.95, this.body, 0, R, L); const H = A.spot(0, HOLD);
     // What is in the hand.
-    this.held.forEach((m, i) => { m.visible = have === i && !gave && i > 0 && i < 6; if (m.visible) { m.position.set(P[0] - 0.005, P[1] - 0.150, P[2] - 0.02); m.scale.set(BIG, BIG, BIG * (i === 4 ? 0.92 : 0.34)); m.rotation.x = 0; } });
+    this.held.forEach((m, i) => { m.visible = have === i && !gave && i > 0 && i < 6; if (m.visible) { m.position.set(H[0] + 0.01, H[1] - 0.125, H[2] - 0.01); m.scale.set(BIG, BIG, BIG * (i === 4 ? 0.92 : 0.34)); m.rotation.x = 0; } });
     const sq = this.squeeze, sh = this.shake; sq.visible = have === 0; sh.visible = have === 6; this.stand.visible = have !== 0; this.salt.visible = have !== 6;
-    if (sq.visible) { sq.position.set(P[0] - 0.01, P[1] - 0.028 - lift, P[2] - 0.03); sq.rotation.set(0.28, 0, PI - 0.12); sq.scale.set(1 - 0.24 * dab, 1, 1 + 0.10 * dab); }
-    if (sh.visible) { const w = t >= 0 && t < 0.26 ? sin(t * 70) * (1 - t / 0.26) : 0; sh.position.set(P[0] - 0.01, P[1] - 0.045 - lift + 0.014 * w, P[2] - 0.03); sh.rotation.set(0.35 + 0.2 * w, 0, PI - 0.1); }
-    pill(1, P[0] + 0.01, P[1] - lift - 0.03, P[2], P[0] - 0.06, P[1] + 0.03, P[2] + 0.05, 0.036); pill(2, Q[0], Q[1] + 0.02, Q[2], Q[0] - 0.12, Q[1] + 0.05, Q[2] - 0.04, 0.03);
+    if (sq.visible) { sq.position.set(H[0] + 0.012, H[1] + 0.035, H[2] - 0.022); sq.rotation.set(0.30, 0, PI - 0.10); sq.scale.set(1 - 0.24 * dab, 1, 1 + 0.10 * dab); }
+    if (sh.visible) { const w = t >= 0 && t < 0.26 ? sin(t * 70) * (1 - t / 0.26) : 0; sh.position.set(H[0] + 0.012, H[1] + 0.022 + 0.014 * w, H[2] - 0.022); sh.rotation.set(0.38 + 0.2 * w, 0, PI - 0.1); }
+    pill(1, H[0], H[1] - 0.02, H[2], H[0] - 0.12, H[1] + 0.03, H[2] + 0.11, 0.036); pill(2, Q[0], Q[1] + 0.02, Q[2], Q[0] - 0.12, Q[1] + 0.05, Q[2] - 0.04, 0.03);
     if (this.red.position.y < 1.8) pill(4, this.red.position.x, this.red.position.y - 0.05, this.red.position.z, this.red.position.x, this.red.position.y - 0.2, this.red.position.z, 0.03); else pill(4, 0, 0, 0, 0, 0, 0, 0);
   }
 
@@ -280,15 +283,15 @@ export class Scene {
   lens(aspect: number, T: number, bars: (Bar | null)[]): { x: number; y: number; z: number; pitch: number; fov: number } {
     void T; void bars;
     if (this.tall) { const w = 0.363 + max(0, aspect - 0.46) * 0.7, fov = (2 * atan(w / (1.542 * aspect)) * 180) / PI; return { x: -2.1, y: 2.05, z: MID + 0.03, pitch: -(54.5 - fov / 2) * (PI / 180), fov }; }
-    const fov = clamp((2 * atan(tan(0.675) / aspect) * 180) / PI, 34, 62), low = aspect > 1.95 ? 46.6 : 49.6;
-    return { x: -2.15, y: 2.02, z: MID + 0.07 + 0.055 * (this.body - 0.27 - MID), pitch: -(low - fov / 2) * (PI / 180), fov };
+    const fov = clamp((2 * atan(0.775 / aspect) * 180) / PI, 33, 62), low = aspect > 1.95 ? 46.4 : 49.2;
+    return { x: -2.15, y: 2.02, z: MID + 0.10 + 0.05 * (this.body - 0.215 - MID), pitch: -(low - fov / 2) * (PI / 180), fov };
   }
   /** Where the sign with the number hangs. An upright phone has no room for it. */
   sign() { const m = this.led.mesh; m.visible = !this.tall; if (!this.tall) { m.position.set(-0.3, 1.74, along(-0.15)); m.scale.setScalar(0.9); m.rotation.set(0, -PI / 2 + 0.49, 0); } }
 
   dispose() { this.arms?.dispose(); this.crowd.dispose(); this.kitchen.dispose(); this.flakes.geometry.dispose(); }
 }
-const RIGHT: Hand = { at: [0, 0, 0], palm: [0.15, -1, -0.1], tips: [0.75, -0.65, -0.15], grip: 0.5 }, LEFT: Hand = { at: [0, 0, 0], palm: [0.3, -0.5, 1], tips: [0.75, -0.35, 0.4], grip: 0.25 };
+const HOLD: P3 = [0, 0, 0], RIGHT: Hand = { at: [0, 0, 0], palm: [0.15, -1, -0.1], tips: [0.75, -0.65, -0.15], grip: 0.5 }, LEFT: Hand = { at: [0, 0, 0], palm: [0.3, -0.5, 1], tips: [0.75, -0.35, 0.4], grip: 0.25 };
 void bun; void HUT;
 
 /** Steam that curls into the light: over the bun warmer in the corner, over the dog on the counter, and out of the window while nobody works. */

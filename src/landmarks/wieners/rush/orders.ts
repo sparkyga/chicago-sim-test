@@ -56,7 +56,7 @@ export const BLIND = 12;
 export class Chart {
   private heaps: Order[][] = [];
   /** The next dogs with a red bottle, and the next one for a child. */
-  private red = 9; private kid = 15; private kids = 0;
+  private red = 9; private kid = 15; private kids = 0; private last: Order | null = null;
   /** `rnd` gives 0 to 1. `first`: nobody here has ever done this. */
   constructor(private rnd: () => number, private first = false) {}
 
@@ -66,13 +66,17 @@ export class Chart {
     return h;
   }
 
+  /** The next one of a level, but not the one that has just been. */
+  private deal(level: number) { const h = this.heap(level); let o = h.pop()!; if (o === this.last) { const p = this.heap(level).pop()!; this.heaps[level].push(o); o = p; } return o; }
+
   /** The job for dog number `n`, counted from 0. Ask for one after the other. */
-  job(n: number): Job {
+  job(n: number): Job { const j = this.next(n); this.last = j.order; return j; }
+  private next(n: number): Job {
     if (this.first && n < 3) return { order: EVERYTHING };
     // The first thing ever left out is the onion: a hole in the middle of the tune.
     if (this.first && n === 3) { const h = this.heap(1); return { order: h.splice(h.indexOf(ORDERS[1]), 1)[0] }; }
-    if (n === this.kid) { this.kid += 9 + Math.floor(this.rnd() * 5); this.red = Math.max(this.red, n + 2); return { order: this.kids++ % 2 ? MUSTARD : PLAIN, red: 'kid' }; }
-    const order = n % CHORUS === CHORUS - 1 ? EVERYTHING : this.heap(PLAN[Math.min(PLAN.length - 1, Math.floor(n / CHORUS))][n % CHORUS]).pop()!;
+    if (n === this.kid) { this.kid += 9 + Math.floor(this.rnd() * 5); this.red = Math.max(this.red, n + 2); const o = this.kids++ % 2 ? MUSTARD : PLAIN; return { order: o === this.last ? (o === PLAIN ? MUSTARD : PLAIN) : o, red: 'kid' }; }
+    const order = n % CHORUS === CHORUS - 1 ? EVERYTHING : this.deal(PLAN[Math.min(PLAN.length - 1, Math.floor(n / CHORUS))][n % CHORUS]);
     // Now and then somebody says it. Never on a plain one: there it is always a child.
     if (n < this.red || order === PLAIN) return { order };
     this.red = n + 4 + Math.floor(this.rnd() * 4);

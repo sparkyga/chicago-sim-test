@@ -37,7 +37,10 @@ export class Arms {
     B.set(b); this.tex.needsUpdate = true;
   }
   private wish: Reach = { at: [0, 0, 0] };
-  /** Where a palm is, in the frame of the hut, and how the hand is turned: it hangs along -y with the thumb toward +x. */
+  /** The middle of a palm in the frame of the hut, wherever the arm really got to. */
+  spot(i: 0 | 1, o: V3): V3 { this.hold(i, this.probe); o[0] = this.probe.position.x; o[1] = this.probe.position.y; o[2] = this.probe.position.z; return o; }
+  private probe = new THREE.Object3D();
+  /** Put something there, turned like the hand: it hangs along -y with the thumb toward +x. */
   hold(i: 0 | 1, o: THREE.Object3D, off: V3 = [0, -0.075, 0]) {
     const j = i ? 12 : 8, p = this.body.p, w = this.body.w;
     this.turn.set(w[j * 4], w[j * 4 + 1], w[j * 4 + 2], w[j * 4 + 3]);

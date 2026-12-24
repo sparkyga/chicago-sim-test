@@ -45,6 +45,7 @@ class Audio {
 
   private env(level: number, attack: number, decay: number, at = 0) {
     const c = this.ctx!, g = c.createGain(), t = c.currentTime + at;
+    g.gain.value = 0; // it is 1 until the first event, and noise that begins a sample earlier would click
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(level, t + attack);
     g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
