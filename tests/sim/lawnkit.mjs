@@ -25,7 +25,7 @@ export const only = (n) => !process.env.SIM_ONLY || process.env.SIM_ONLY.split('
 /** Playing bags: `begin` at a lane, `toss` one bag, `again` after a round. */
 export function throwers(k, { at, T }) {
   const { s, g, I, P, peek, label, frame, press, gauss } = k;
-  const begin = async (l, u = -5.6, w = 1.1, n = 1) => { P.place(...at(l, u, w), 0); s.run(0.25); if (!/^(Play|Throw)/.test(label())) return false; s.tap('KeyE'); await pause(2); if (!g.act) { s.tap(`Digit${n}`); await pause(2); } s.frame(); return !!g.act; };
+  const begin = async (l, u = -5.6, w = 1.1, n = 1) => { if (!g.sites.live.has(`bags:${l.id}`)) { await s.put(...at(l, 0, 7), 0); s.run(0.3); } P.place(...at(l, u, w), 0); s.run(0.25); if (!/^(Play|Throw)/.test(label())) return false; s.tap('KeyE'); await pause(2); if (!g.act) { s.tap(`Digit${n}`); await pause(2); } s.frame(); return !!g.act; };
   const moving = (q) => q?.thrown.some((b) => /air|board|grass/.test(b.at));
   /** One throw by somebody whose hand is off by so many milliseconds and centimetres, who looks where everything lies before. Waiting is skipped, unless `calm` is how long this person
    *  takes to look, counted from the moment when it is possible to throw. False when there is nothing more to throw. */

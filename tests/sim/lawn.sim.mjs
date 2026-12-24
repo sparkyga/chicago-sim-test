@@ -28,6 +28,12 @@ const mash = async (name, seconds, begin) => {
   return [...bad, ...free(name)];
 };
 const unlock = () => { for (const l of LANES) if (!l.last) S().counts[`bags:won:${l.id}`] = 1; };
+if (only(10)) { // A save from before, first of all: the games below set records of their own.
+  const b = S().best, c = S().counts, line = (id) => { const q = g.games.list.find((e) => e.id === id), n = g.games.best(id); return `${q.name}: ${n === undefined ? 'none' : q.say(n)}${q.also ? `, ${q.also()}` : ''}`; };
+  t.ok(b.bags === 12 && b.minigolf === 18 && b.drive === 257 && b.skips === 14 && c['rounds:bags5'] === 9, `an old save keeps all four: ${['bags5', 'minigolf', 'drive', 'skips'].map(line).join('; ')}`);
+  const p = PILES.find((q) => q.id === 'lagoon'); await s.put(p.x, p.z, p.a - Math.PI / 2); s.run(0.3); await piles.begin('lagoon'); piles.skip([0.7, 0, 0.45, 0, 0], 1 / 60, { off: null }); s.tap('KeyE'); const kept = S().best.skips;
+  t.ok(kept === 14 && S().counts['rounds:skips'] === 5, `a poor round does not touch the old best of ${kept}`);
+}
 for (const n of [1, 2, 3]) if (only(n)) { // Every lane for a minute.
   unlock(); const bad = [], mine = LANES.filter((_, i) => i % 3 === n - 1);
   for (const l of mine) { await s.put(...at(l, 0, 7), 0); s.run(0.6); let alone = false; bad.push(...await mash(l.id, 60, async () => { alone = !alone; g.act?.cancel?.(); g.garage.forget(); return lanes.begin(l, rnd() < 0.5 ? -5.6 : 5.6, rnd() < 0.5 ? 1.1 : -1.1, alone ? 2 : 1); })); }
@@ -78,11 +84,5 @@ if (icy) { // Nobody counts on the ice, but every hop is heard, and the stones s
   s.tap('KeyE'); const bad = await mash('north on ice', 60, () => { g.garage.forget(); return piles.begin('north'); });
   t.ok(offer === 'Throw stones on the ice' && far.length === 12 && q.phase !== 'over' && q.n === 0 && S().counts['rounds:skips'] === was && lie === 10 && Math.min(...far) > 25, `"${offer}": twelve throws from ${Math.min(...far).toFixed(0)} to ${Math.max(...far).toFixed(0)} m, no count, no card, the last ${lie} stones lie there`);
   t.ok(!bad.length, `a minute of random keys on the ice${list(bad)}`);
-}
-if (only(10)) { // A save from before.
-  const b = S().best, c = S().counts, line = (id) => { const q = g.games.list.find((e) => e.id === id), n = g.games.best(id); return `${q.name}: ${n === undefined ? 'none' : q.say(n)}${q.also ? `, ${q.also()}` : ''}`; };
-  t.ok(b.bags === 12 && b.minigolf === 18 && b.drive === 257 && b.skips === 14 && c['rounds:bags5'] === 9, `an old save keeps all four: ${['bags5', 'minigolf', 'drive', 'skips'].map(line).join('; ')}`);
-  const p = PILES.find((q) => q.id === 'lagoon'); await s.put(p.x, p.z, p.a - Math.PI / 2); s.run(0.3); await piles.begin('lagoon'); piles.skip([0.7, 0, 0.45, 0, 0], 1 / 60, { off: null }); s.tap('KeyE'); const kept = S().best.skips;
-  t.ok(kept === 14 && S().counts['rounds:skips'] === 5, `a poor round does not touch the old best of ${kept}`);
 }
 t.done();
