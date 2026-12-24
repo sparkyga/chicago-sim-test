@@ -18,15 +18,18 @@ export interface Style {
   lag: number;
   /** From which speed it trots, and from which it gallops. */ trot: number; gallop: number;
   /** What a gallop looks like. gallop: horses and other hoofed ones; race: dogs and cats, with a long stretch as well as a gathering; bound: squirrel and
-   *  rabbit, both forefeet almost at once and then both hind feet ahead of them. */ leap: 'gallop' | 'race' | 'bound';
+   *  rabbit, both forefeet almost at once and then both hind feet ahead of them. */ leap: 'gallop' | 'race' | 'bound' | 'hop';
   /** Long steps or short ones: 1 is what most animals of this size do. */ stride: number;
   /** Time a foot is in the air: 1 is what is usual for the size. */ swing: number;
   /** How high the forefeet and the hind feet are lifted. */ lift: [number, number];
+  /** How far a leg swings back and forth while it stands: 1 is about once the height of the hips. */ reach: number;
+  /** How far it turns in one stride at most, in radians. */ turn: number;
+  /** Below its running speed it moves both forefeet and then both hind feet, as a kangaroo does that props itself on its tail. */ crawl?: boolean;
   /** Metres between the lines the feet make come down to this share when it is in a hurry: dogs set one foot before the other. */ narrow: number;
 }
 
 /** Moments at which the feet land in a gallop, as parts of the stride: right fore, left fore, right hind, left hind. */
-const LEAPS = { gallop: [0.58, 0.42, 0.13, 0], race: [0.44, 0.56, 0.12, 0], bound: [0.50, 0.42, 0.02, 0] };
+const LEAPS = { gallop: [0.58, 0.42, 0.13, 0], race: [0.44, 0.56, 0.12, 0], bound: [0.50, 0.42, 0.02, 0], hop: [0.5, 0.5, 0, 0] };
 
 export type Ground = (x: number, z: number) => number;
 
@@ -77,8 +80,8 @@ export class Steps {
     this.way = v > S.gallop * (w === 'leap' ? 0.86 : 1) ? 'leap' : v > S.trot * (w === 'walk' ? 1 : 0.86) ? 'trot' : 'walk';
     const run = this.way === 'walk' ? 0 : 1, leap = this.way === 'leap' ? 1 : 0, k = gain(6 / Math.sqrt(this.tall / 0.5 + 0.2), dt);
     this.run += (run - this.run) * k; this.leap += (leap - this.leap) * k;
-    if (n === 2) { W[0] = 0; W[1] = leap && S.leap === 'bound' ? 0.03 : 0.5; return; }
-    if (leap) W.set(LEAPS[S.leap]); else { const lag = this.way === 'trot' ? (S.lag < 0.14 ? 0 : 0.5) : S.lag; W[3] = 0; W[2] = 0.5; W[1] = lag; W[0] = 0.5 + lag; } // whoever ambles goes on to pace, all others trot
+    if (n === 2) { W[0] = 0; W[1] = leap && S.leap !== 'gallop' ? 0.03 : 0.5; return; }
+    if (leap) W.set(LEAPS[S.leap]); else if (S.crawl) W.set([0.52, 0.5, 0.02, 0]); else { const lag = this.way === 'trot' ? (S.lag < 0.14 ? 0 : 0.5) : S.lag; W[3] = 0; W[2] = 0.5; W[1] = lag; W[0] = 0.5 + lag; } // whoever ambles goes on to pace, all others trot
   }
 
   /** One moment on. The middle of the body is at (X, Z), looking along `a`. `low` is how much of its height it has given up: crouching animals take short steps. */
@@ -88,12 +91,13 @@ export class Steps {
     const { n, home: H, style: S, tall } = this, k = gain(16, dt);
     this.vx += ((X - this.lx) / dt - this.vx) * k; this.vz += ((Z - this.lz) / dt - this.vz) * k; this.spin += (turnBy(this.la, a) / dt - this.spin) * k;
     this.lx = X; this.lz = Z; this.la = a;
-    const v = (this.speed = Math.hypot(this.vx, this.vz)), arm = Math.hypot(H[0], H[1]), e = Math.max(v, Math.abs(this.spin) * arm * 0.9), was = this.moving;
+    let arm = 0; for (let i = 0; i < n; i++) arm = Math.max(arm, Math.hypot(H[i * 2], H[i * 2 + 1]));
+    const v = (this.speed = Math.hypot(this.vx, this.vz)), w = Math.abs(this.spin), e = Math.max(v, w * arm * 0.9), was = this.moving;
     this.moving = e > 0.075 * Math.sqrt(tall) * (was ? 0.7 : 1);
     this.gait(v, dt);
     // Long legs take long steps, and all legs take longer ones at speed.
-    const long = S.stride * 2.4 * tall * (1 - 0.4 * low) * Math.max(0.12, (e * e) / (9.81 * tall)) ** 0.34, air = 1.18 * S.swing * Math.sqrt(tall / 9.81), f = (this.rate = e / long);
-    for (let g = 0; g < 2; g++) { const least = mix(0.52, mix(0.40, 0.23, sat((v / S.gallop - 0.9) * 1.1)), this.run) - (g && this.leap > 0.5 ? 0.02 : 0); this.duty[g] = clamp(1 - air * f, least, 0.86); }
+    const long = S.stride * 2.4 * tall * (1 - 0.4 * low) * Math.max(0.12, (e * e) / (9.81 * tall)) ** 0.34, air = 1.18 * S.swing * Math.sqrt(tall / 9.81), f = (this.rate = Math.max(e / long, w / S.turn));
+    for (let g = 0; g < 2; g++) { const least = mix(0.52, mix(0.40, 0.23, sat((v / S.gallop - 0.9) * 1.1)), this.run) - (g && this.leap > 0.5 ? 0.02 : 0); this.duty[g] = clamp(1 - air * f, least, 0.86); if (v > 0.1) this.duty[g] = Math.max(0.12, Math.min(this.duty[g], (mix(0.92, 1.0, this.leap) * tall * (1 - 0.35 * low) * S.reach * f) / v)); } // no farther than the legs go
     const c = Math.cos(a), s = Math.sin(a);
     if (this.moving) {
       if (!was) { // the foot that lags behind most goes first

@@ -83,10 +83,20 @@ export class Puppet {
     return this;
   }
 
-  /** Copy all matrices into a texture, moved to a place in the world. */
-  write(T: Float32Array, o: number, X: number, Y: number, Z: number) {
-    const M = this.m, n = this.joints.length * 12;
-    for (let i = 0; i < n; i += 4) { T[o + i] = M[i]; T[o + i + 1] = M[i + 1]; T[o + i + 2] = M[i + 2]; const r = i % 12; T[o + i + 3] = M[i + 3] + (r === 0 ? X : r === 4 ? Y : Z); }
+  /** Copy all matrices into a texture, `per` joints to a row, beginning with number `first`, moved to a place in the world. */
+  write(T: Float32Array, first: number, per: number, X: number, Y: number, Z: number) {
+    const M = this.m, n = this.joints.length;
+    for (let j = 0; j < n; j++) { const k = first + j, o = (Math.floor(k / per) * per + (k % per)) * 12, i = j * 12; for (let e = 0; e < 12; e++) T[o + e] = M[i + e]; T[o + 3] += X; T[o + 7] += Y; T[o + 11] += Z; }
+  }
+  /** Turn everything about a point, as when a squirrel sits on a trunk: roll about its long axis, then pitch, then yaw. The point goes to (X, Y, Z). */
+  tip(x: number, y: number, z: number, pitch: number, yaw: number, roll: number, X: number, Y: number, Z: number) {
+    const M = this.m, n = this.joints.length, cp = Math.cos(pitch), sp = Math.sin(pitch), cw = Math.cos(yaw), sw = Math.sin(yaw), cr = Math.cos(roll), sr = Math.sin(roll);
+    const a0 = cw * cp, a1 = sw * sr - cw * sp * cr, a2 = cw * sp * sr + sw * cr, b0 = sp, b1 = cp * cr, b2 = -cp * sr, c0 = -sw * cp, c1 = sw * sp * cr + cw * sr, c2 = cw * cr - sw * sp * sr;
+    for (let j = 0; j < n; j++) {
+      const o = j * 12; M[o + 3] -= x; M[o + 7] -= y; M[o + 11] -= z;
+      for (let c = 0; c < 4; c++) { const u = M[o + c], v = M[o + 4 + c], w = M[o + 8 + c]; M[o + c] = a0 * u + a1 * v + a2 * w; M[o + 4 + c] = b0 * u + b1 * v + b2 * w; M[o + 8 + c] = c0 * u + c1 * v + c2 * w; }
+      M[o + 3] += X; M[o + 7] += Y; M[o + 11] += Z;
+    }
   }
 }
 
@@ -110,12 +120,16 @@ export class Reach {
   sx = 0; sy = 0; sz = 1;
   /** Extra fold of the wrist or hock. */
   fold = 0;
+  /** Which way upper, lower and cannon bone point now. */
+  readonly d = new Float64Array(9);
+  /** Where the fetlock came to be. */
+  x = 0; y = 0; z = 0;
 }
 
-/** Bends the leg so that it reaches from H to F. Gives by how much it was too short, in metres.
+/** Works out how a leg bends to reach from H to F. Gives by how much it was too short, in metres.
  *  A hind leg folds like a pantograph: thigh and cannon stay side by side. In a foreleg the cannon follows the forearm, and the wrist gives way only when asked to. */
-export function limb(P: Puppet, L: Leg, q: Reach) {
-  const S = P.size, [, A, B, C, D] = L.p, [, j1, j2, j3] = L.j;
+export function limb(S: number, L: Leg, q: Reach) {
+  const [, A, B, C, D] = L.p, O = q.d;
   let dx = q.fx - q.hx, dy = q.fy - q.hy, dz = q.fz - q.hz, d = Math.hypot(dx, dy, dz) || 1e-6;
   const far = d;
   dx /= d; dy /= d; dz /= d;
@@ -125,8 +139,8 @@ export function limb(P: Puppet, L: Leg, q: Reach) {
   sx -= k * dx; sy -= k * dy; sz -= k * dz;
   const l = Math.hypot(sx, sy, sz) || 1;
   sx /= l; sy /= l; sz /= l;
-  const ex = dy * sz - dz * sy, ey = dz * sx - dx * sz, ez = dx * sy - dy * sx; // forward in that plane
-  const l1 = len(A, B) * S, l2 = len(B, C) * S, l3 = j3 < 0 ? 0 : len(C, D) * S;
+  const ex = dz * sy - dy * sz, ey = dx * sz - dz * sx, ez = dy * sx - dx * sy; // forward in that plane
+  const l1 = len(A, B) * S, l2 = len(B, C) * S, l3 = L.j[3] < 0 ? 0 : len(C, D) * S;
   let a1: number, a2: number, a3: number;
   if (L.knee > 0) {
     const e = l3 ? lean(C, D) - lean(A, B) - q.fold : 0, u = l1 + l3 * Math.cos(e), v = l3 * Math.sin(e), m = Math.hypot(u, v);
@@ -140,17 +154,29 @@ export function limb(P: Puppet, L: Leg, q: Reach) {
     a1 = -Math.acos(clamp((l1 * l1 + d * d - m * m) / (2 * l1 * d)));
     a2 = Math.atan2(-l1 * Math.sin(a1), d - l1 * Math.cos(a1)) - Math.atan2(v, u); a3 = a2 + e;
   }
-  let X = q.hx, Y = q.hy, Z = q.hz, c = Math.cos(a1), s = Math.sin(a1), ux = dx * c + ex * s, uy = dy * c + ey * s, uz = dz * c + ez * s;
-  P.aim(j1, X, Y, Z, ux, uy, uz, sx, sy, sz);
-  X += ux * l1; Y += uy * l1; Z += uz * l1;
-  c = Math.cos(a2); s = Math.sin(a2); ux = dx * c + ex * s; uy = dy * c + ey * s; uz = dz * c + ez * s;
-  P.aim(j2, X, Y, Z, ux, uy, uz, sx, sy, sz);
-  if (l3) {
-    X += ux * l2; Y += uy * l2; Z += uz * l2;
-    c = Math.cos(a3); s = Math.sin(a3);
-    P.aim(j3, X, Y, Z, dx * c + ex * s, dy * c + ey * s, dz * c + ez * s, sx, sy, sz);
-  }
+  let c = Math.cos(a1), s = Math.sin(a1); O[0] = dx * c + ex * s; O[1] = dy * c + ey * s; O[2] = dz * c + ez * s;
+  c = Math.cos(a2); s = Math.sin(a2); O[3] = dx * c + ex * s; O[4] = dy * c + ey * s; O[5] = dz * c + ez * s;
+  c = Math.cos(a3); s = Math.sin(a3); O[6] = dx * c + ex * s; O[7] = dy * c + ey * s; O[8] = dz * c + ez * s;
   return Math.max(0, far - d);
+}
+/** Longest and shortest a leg can be with its cannon folded as in rest. */
+export const longest = (L: Leg, S: number) => { const [, A, B, C, D] = L.p, l1 = len(A, B), l2 = len(B, C), l3 = L.j[3] < 0 ? 0 : len(C, D); if (!l3) return (l1 + l2) * S; const e = L.knee > 0 ? lean(C, D) - lean(A, B) : lean(C, D) - lean(B, C); return ((L.knee > 0 ? Math.hypot(l1 + l3 * Math.cos(e), l3 * Math.sin(e)) + l2 : l1 + Math.hypot(l2 + l3 * Math.cos(e), l3 * Math.sin(e)))) * S; };
+/** Lays the bones of a leg along the lines in q.d. With `hold` its end goes to F even if the bones are a little too short: the joints give by the rest between them. */
+export function lay(P: Puppet, L: Leg, q: Reach, hold = 0) {
+  const S = P.size, O = q.d, { sx, sy, sz } = q;
+  let X = q.hx, Y = q.hy, Z = q.hz, ex = 0, ey = 0, ez = 0;
+  if (hold > 0) {
+    ex = q.fx - X; ey = q.fy - Y; ez = q.fz - Z;
+    for (let i = 0; i < 3; i++) if (L.j[i + 1] >= 0) { const l = len(L.p[i + 1], L.p[i + 2]) * S; ex -= O[i * 3] * l; ey -= O[i * 3 + 1] * l; ez -= O[i * 3 + 2] * l; }
+    const n = hold / (L.j[3] < 0 ? 2 : 3); ex *= n; ey *= n; ez *= n;
+  }
+  for (let i = 0; i < 3; i++) {
+    const j = L.j[i + 1]; if (j < 0) continue;
+    const l = len(L.p[i + 1], L.p[i + 2]) * S, ux = O[i * 3], uy = O[i * 3 + 1], uz = O[i * 3 + 2];
+    P.aim(j, X, Y, Z, ux, uy, uz, sx, sy, sz);
+    X += ux * l + ex; Y += uy * l + ey; Z += uz * l + ez;
+  }
+  q.x = X; q.y = Y; q.z = Z;
 }
 type P3 = readonly [number, number, number];
 const clamp = (v: number) => (v < -1 ? -1 : v > 1 ? 1 : v);

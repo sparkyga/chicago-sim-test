@@ -14,8 +14,8 @@ export function lion(mane: boolean, fine = 1): Breed {
   m.loft('head', row([[1.325, 1.276, 0.04, 0.014], [1.362, 1.25, 0.045, 0.026], [1.378, 1.222, 0.02, 0.012]]), 6, 0x5a352c);
   m.eyes('head', 1.145, 1.318, wide(skull, 1.145, 1.318) - 0.004, 0.026, 0x2a1a08);
   ears(m, 'head', [0.98, 1.4, 0.1], [0.965, 1.515, 0.145], 0.062, mane ? 0xa8794a : tan, 0x7a5a40, 1);
-  legs(m, F, [0.5, 0.86], [0.43, 0.5], [0.5, 0.085], 0.145, [[0.085, 0.15], [0.085, 0.115], [0.062, 0.07], [0.052, 0.055], [0.05, 0.052]], { fore: true, bend: -1, hex: tan, paint: fur, foot: 'paw', footHex: 0xd3a86d, footR: 0.072 });
-  legs(m, F, [-0.58, 0.9], [-0.68, 0.36], [-0.57, 0.085], 0.135, [[0.085, 0.19], [0.09, 0.15], [0.048, 0.06], [0.042, 0.045], [0.045, 0.048]], { fore: false, bend: -1, hex: tan, paint: fur, foot: 'paw', footHex: 0xd3a86d, footR: 0.068 });
+  legs(m, F, [0.5, 0.86], [0.43, 0.5], [0.5, 0.085], 0.145, [[0.085, 0.15], [0.085, 0.115], [0.062, 0.07], [0.052, 0.055], [0.05, 0.052]], { fore: true, hex: tan, paint: fur, foot: 'paw', footHex: 0xd3a86d, footR: 0.072 });
+  legs(m, F, [-0.58, 0.9], [-0.68, 0.36], [-0.57, 0.085], 0.135, [[0.085, 0.19], [0.09, 0.15], [0.048, 0.06], [0.042, 0.045], [0.045, 0.048]], { fore: false, hex: tan, paint: fur, foot: 'paw', footHex: 0xd3a86d, footR: 0.068 });
   m.loft([['tail1', 0], ['tail1', 1.4], ['tail2', 2.6]], row([[-0.84, 1.0, 0.034, 0.036], [-1.0, 0.86, 0.026, 0.026], [-1.12, 0.72, 0.022, 0.022], [-1.2, 0.5, 0.02, 0.02], [-1.27, 0.34, 0.018, 0.018]]), 6, tan);
   m.loft('tail2', row([[-1.255, 0.37, 0.02, 0.02], [-1.29, 0.28, 0.042, 0.042], [-1.33, 0.18, 0.028, 0.028], [-1.35, 0.13, 0, 0]]), 6, 0x4a2f1b, COAT.SHAG);
   if (mane) {
@@ -49,8 +49,8 @@ export function bear(o: { k: number; hex: number; low: number; snout: number; bl
   m.eyes('head', X(1.25) * k, 1.2 * k, wide(skull, X(1.25) * k, 1.2 * k) - 0.006 * k, 0.019 * k);
   if (b) ears(m, 'head', [(1.04 + hx) * k, 1.29 * k, 0.1 * k], [(1.02 + hx) * k, 1.43 * k, 0.15 * k], 0.055 * k, o.hex, 0x5a4a40, 1); else ears(m, 'head', [1.04 * k, 1.28 * k, 0.1 * k], [1.02 * k, 1.365 * k, 0.135 * k], 0.038 * k, o.hex, 0x8f8778, 1);
   const R = (r: V2[]) => r.map(([p, q]): V2 => [p * k, q * k]), claw = shade(o.hex, 0x000000, b ? 0.2 : 0.08);
-  legs(m, F, [0.5 * k, 0.8 * k], [0.43 * k, 0.46 * k], [0.5 * k, 0.1 * k], 0.2 * k, R([[0.12, 0.2], [0.115, 0.15], [0.095, 0.1], [0.085, 0.088], [0.088, 0.092]]), { fore: true, bend: -1, hex: o.hex, coat: COAT.SHAG, foot: 'paw', footHex: claw, footR: 0.105 * k });
-  legs(m, F, [-0.62 * k, 0.84 * k], [-0.7 * k, 0.4 * k], [-0.58 * k, 0.1 * k], 0.19 * k, R([[0.12, 0.26], [0.125, 0.18], [0.09, 0.1], [0.08, 0.085], [0.085, 0.09]]), { fore: false, bend: -1, hex: o.hex, coat: COAT.SHAG, foot: 'paw', footHex: claw, footR: 0.105 * k });
+  legs(m, F, [0.5 * k, 0.8 * k], [0.43 * k, 0.46 * k], [0.5 * k, 0.1 * k], 0.2 * k, R([[0.12, 0.2], [0.115, 0.15], [0.095, 0.1], [0.085, 0.088], [0.088, 0.092]]), { fore: true, as: 'sole', hex: o.hex, coat: COAT.SHAG, foot: 'paw', footHex: claw, footR: 0.105 * k });
+  legs(m, F, [-0.62 * k, 0.84 * k], [-0.7 * k, 0.4 * k], [-0.58 * k, 0.1 * k], 0.19 * k, R([[0.12, 0.26], [0.125, 0.18], [0.09, 0.1], [0.08, 0.085], [0.085, 0.09]]), { fore: false, as: 'sole', knee: [0.13, 0.42], hex: o.hex, coat: COAT.SHAG, foot: 'paw', footHex: claw, footR: 0.105 * k });
   m.loft('tail1', row([[-0.95, 0.99, 0.05, 0.05], [-1.03, 0.92, 0.045, 0.045], [-1.06, 0.84, 0, 0]], k), 6, o.hex, COAT.SHAG);
   return { model: m, frame: F };
 }
@@ -71,8 +71,8 @@ function hound(k: number, wolf: boolean, fine: number): Breed {
   m.eyes('head', 0.622 * k, 0.928 * k, wide(skull, 0.622 * k, 0.928 * k) - 0.002, 0.014 * k, wolf ? 0x5a3a10 : 0x17110d);
   if (wolf) ears(m, 'head', [0.52 * k, 0.97 * k, 0.045 * k], [0.515 * k, 1.1 * k, 0.07 * k], 0.036 * k, dark, 0xc9ab88, 0.05, 0.01); else ears(m, 'head', [0.51 * k, 0.965 * k, 0.055 * k], [0.495 * k, 1.115 * k, 0.12 * k], 0.062 * k, dark, 0x54463c, 1.3, 0.01);
   const R = (r: V2[]) => r.map(([p, q]): V2 => [p * k, q * k]);
-  legs(m, F, [0.24 * k, 0.56 * k], [0.2 * k, 0.33 * k], [0.235 * k, 0.055 * k], 0.078 * k, R([[0.046, 0.09], [0.042, 0.058], [0.028, 0.032], [0.022, 0.024], [0.024, 0.026]]), { fore: true, bend: -1, hex, coat, paint: fur, foot: 'paw', footHex: wolf ? 0xb99872 : 0xcabfa8, footR: 0.034 * k, sides: 7 });
-  legs(m, F, [-0.36 * k, 0.6 * k], [-0.43 * k, 0.26 * k], [-0.355 * k, 0.055 * k], 0.075 * k, R([[0.05, 0.12], [0.05, 0.085], [0.024, 0.032], [0.02, 0.022], [0.023, 0.025]]), { fore: false, bend: -1, hex, coat, paint: fur, foot: 'paw', footHex: wolf ? 0xb99872 : 0xcabfa8, footR: 0.034 * k, sides: 7 });
+  legs(m, F, [0.24 * k, 0.56 * k], [0.2 * k, 0.33 * k], [0.235 * k, 0.055 * k], 0.078 * k, R([[0.046, 0.09], [0.042, 0.058], [0.028, 0.032], [0.022, 0.024], [0.024, 0.026]]), { fore: true, hex, coat, paint: fur, foot: 'paw', footHex: wolf ? 0xb99872 : 0xcabfa8, footR: 0.034 * k, sides: 7 });
+  legs(m, F, [-0.36 * k, 0.6 * k], [-0.43 * k, 0.26 * k], [-0.355 * k, 0.055 * k], 0.075 * k, R([[0.05, 0.12], [0.05, 0.085], [0.024, 0.032], [0.02, 0.022], [0.023, 0.025]]), { fore: false, hex, coat, paint: fur, foot: 'paw', footHex: wolf ? 0xb99872 : 0xcabfa8, footR: 0.034 * k, sides: 7 });
   const tip = wolf ? 0x2b2420 : 0xf0ebe0;
   m.loft([['tail1', 0], ['tail1', 1], ['tail2', 3]], row([[-0.47, 0.71, 0.028, 0.03], [-0.57, 0.63, wolf ? 0.045 : 0.034, wolf ? 0.045 : 0.034], [-0.65, 0.52, wolf ? 0.052 : 0.036, wolf ? 0.052 : 0.036], [-0.69, 0.4, wolf ? 0.05 : 0.045, wolf ? 0.05 : 0.045], [-0.71, 0.27, 0, 0]], k), 7, hex, COAT.SHAG, { paint: (_x, y) => (y < 0.42 * k ? tip : wolf ? hex : shade(0x8a6238, 0x1f1a17, y < 0.58 * k ? 0.7 : 0.1)) });
   return { model: m, frame: F };
@@ -100,8 +100,8 @@ export function ape(o: ApeOpts, fine = 1): Breed {
   ears(m, 'head', [0.6 * k, 1.31 * k, 0.125 * k], [0.575 * k, (1.33 + 0.09 * o.ear) * k, (0.15 + 0.07 * o.ear) * k], (0.026 + 0.04 * o.ear) * k, o.face, low, 1.1, 0.012 * k, 0.45);
   if (o.ruff !== undefined) m.pair((s) => m.loft('head', [[0.72 * k, 1.3 * k, 0.09 * k * s, 0.03 * k, 0.06 * k], [0.66 * k, 1.24 * k, 0.16 * k * s, 0.05 * k, 0.12 * k], [0.58 * k, 1.18 * k, 0.2 * k * s, 0, 0]], 6, o.ruff!, COAT.SHAG, { side: [1, 0, 0] }));
   const R = (r: V2[]) => r.map(([p, q]): V2 => [p * k * (0.3 + 0.7 * g), q * k * (0.3 + 0.7 * g)]), hand = shade(o.face, o.hex, 0.4), up = (x: number, y: number) => fur(x, y, 0, 0, 0.2);
-  legs(m, F, [0.36 * k, 1.02 * k], [0.3 * k, 0.55 * k], [0.42 * k, 0.07 * k], 0.27 * k * g, R([[0.15, 0.2], [0.125, 0.15], [0.105, 0.11], [0.095, 0.1], [0.07, 0.075]]), { fore: true, bend: -1, hex: o.hex, coat, paint: up, foot: 'paw', footHex: hand, footR: 0.078 * k * (0.4 + 0.6 * g) }, 0.29 * k * g);
-  legs(m, F, [-0.42 * k, 0.72 * k], [-0.28 * k, 0.38 * k], [-0.42 * k, 0.07 * k], 0.2 * k * g, R([[0.13, 0.2], [0.13, 0.165], [0.1, 0.105], [0.078, 0.082], [0.07, 0.075]]), { fore: false, bend: 1, hex: o.hex, coat, paint: up, foot: 'paw', footHex: hand, footR: 0.082 * k * (0.4 + 0.6 * g) });
+  legs(m, F, [0.36 * k, 1.02 * k], [0.3 * k, 0.55 * k], [0.42 * k, 0.07 * k], 0.27 * k * g, R([[0.15, 0.2], [0.125, 0.15], [0.105, 0.11], [0.095, 0.1], [0.07, 0.075]]), { fore: true, as: 'sole', hex: o.hex, coat, paint: up, foot: 'paw', footHex: hand, footR: 0.078 * k * (0.4 + 0.6 * g) }, 0.29 * k * g);
+  legs(m, F, [-0.42 * k, 0.72 * k], [-0.28 * k, 0.38 * k], [-0.42 * k, 0.07 * k], 0.2 * k * g, R([[0.13, 0.2], [0.13, 0.165], [0.1, 0.105], [0.078, 0.082], [0.07, 0.075]]), { fore: false, as: 'sole', hex: o.hex, coat, paint: up, foot: 'paw', footHex: hand, footR: 0.082 * k * (0.4 + 0.6 * g) });
   if (o.tail) { j('tail1', 'body', -0.6, 0.74); m.loft('tail1', row([[-0.57, 0.76, 0.05, 0.05], [-0.7, 0.8, 0.055, 0.055], [-0.8, 0.78, 0, 0]], k), 6, o.hex, coat); }
   return { model: m, frame: F };
 }
@@ -121,10 +121,10 @@ export function kangaroo(k = 1, hex = 0xb0653d, fine = 1): Breed {
   m.eyes('head', 0.42 * k, 1.35 * k, wide(skull, 0.42 * k, 1.35 * k) - 0.002, 0.016 * k);
   ears(m, 'head', [0.325 * k, 1.385 * k, 0.035 * k], [0.29 * k, 1.57 * k, 0.085 * k], 0.036 * k, hex, 0xe3c3a6, 0.35, 0.01);
   const R = (r: V2[]) => r.map(([p, q]): V2 => [p * k, q * k]);
-  legs(m, F, [0.2 * k, 0.98 * k], [0.27 * k, 0.8 * k], [0.39 * k, 0.72 * k], 0.1 * k, R([[0.04, 0.05], [0.034, 0.038], [0.027, 0.029], [0.02, 0.022], [0.018, 0.02]]), { fore: true, bend: -1, hex, foot: 'none', sides: 6 });
-  m.pair((s, sd) => m.loft(`f${sd}3`, [[0.38 * k, 0.725 * k, 0.1 * k * s, 0.018 * k, 0.018 * k], [0.43 * k, 0.69 * k, 0.1 * k * s, 0.024 * k, 0.016 * k], [0.47 * k, 0.65 * k, 0.1 * k * s, 0, 0]], 6, 0x3a2c26));
-  legs(m, F, [-0.06 * k, 0.62 * k], [0.17 * k, 0.42 * k], [-0.15 * k, 0.1 * k], 0.14 * k, R([[0.1, 0.18], [0.1, 0.14], [0.06, 0.068], [0.036, 0.042], [0.034, 0.04]]), { fore: false, bend: 1, hex, foot: 'none' });
-  m.pair((s, sd) => m.loft(`h${sd}3`, [[-0.2 * k, 0.08 * k, 0.14 * k * s, 0.028 * k, 0.034 * k], [-0.08 * k, 0.045 * k, 0.14 * k * s, 0.04 * k, 0.036 * k], [0.12 * k, 0.03 * k, 0.14 * k * s, 0.042 * k, 0.026 * k], [0.26 * k, 0.024 * k, 0.14 * k * s, 0.03 * k, 0.02 * k], [0.31 * k, 0.02 * k, 0.14 * k * s, 0, 0]], 7, shade(hex, 0x3a2c26, 0.35)));
+  legs(m, F, [0.2 * k, 0.98 * k], [0.27 * k, 0.8 * k], [0.39 * k, 0.72 * k], 0.1 * k, R([[0.04, 0.05], [0.034, 0.038], [0.027, 0.029], [0.02, 0.022], [0.018, 0.02]]), { fore: true, as: 'sole', hex, foot: 'none', sides: 6 });
+  m.pair((s, sd) => m.loft(`f${sd}4`, [[0.38 * k, 0.725 * k, 0.1 * k * s, 0.018 * k, 0.018 * k], [0.43 * k, 0.69 * k, 0.1 * k * s, 0.024 * k, 0.016 * k], [0.47 * k, 0.65 * k, 0.1 * k * s, 0, 0]], 6, 0x3a2c26));
+  legs(m, F, [-0.06 * k, 0.62 * k], [0.17 * k, 0.42 * k], [-0.15 * k, 0.1 * k], 0.14 * k, R([[0.1, 0.18], [0.1, 0.14], [0.06, 0.068], [0.036, 0.042], [0.034, 0.04]]), { fore: false, as: 'sole', hex, foot: 'none' });
+  m.pair((s, sd) => m.loft(`h${sd}4`, [[-0.2 * k, 0.08 * k, 0.14 * k * s, 0.028 * k, 0.034 * k], [-0.08 * k, 0.045 * k, 0.14 * k * s, 0.04 * k, 0.036 * k], [0.12 * k, 0.03 * k, 0.14 * k * s, 0.042 * k, 0.026 * k], [0.26 * k, 0.024 * k, 0.14 * k * s, 0.03 * k, 0.02 * k], [0.31 * k, 0.02 * k, 0.14 * k * s, 0, 0]], 7, shade(hex, 0x3a2c26, 0.35)));
   m.loft([['body', 0], ['tail1', 1], ['tail2', 3]], row([[-0.16, 0.58, 0.11, 0.13], [-0.4, 0.39, 0.078, 0.09], [-0.62, 0.22, 0.06, 0.066], [-0.85, 0.1, 0.045, 0.05], [-1.1, 0.045, 0.03, 0.034], [-1.22, 0.035, 0, 0]], k), 9, hex, COAT.FUR, { paint: (_x, _y, _z, _nx, ny) => shade(hex, pale, sat(-ny) * 0.6) });
   return { model: m, frame: F };
 }
@@ -141,8 +141,8 @@ export function otter(fine = 1): Breed {
   m.eyes('head', 0.412 * k, 0.3 * k, wide(skull, 0.412 * k, 0.3 * k) - 0.001, 0.0105);
   ears(m, 'head', [0.33 * k, 0.32 * k, 0.045 * k], [0.325 * k, 0.345 * k, 0.062 * k], 0.013, hex, 0x3a2a20, 1, 0.006);
   const R: V2[] = [[0.034, 0.045], [0.03, 0.036], [0.022, 0.024], [0.018, 0.019], [0.018, 0.019]];
-  legs(m, F, [0.16 * k, 0.16 * k], [0.14 * k, 0.09 * k], [0.165 * k, 0.03 * k], 0.062 * k, R, { fore: true, bend: -1, hex, foot: 'paw', footHex: 0x4a3426, footR: 0.025, sides: 6 });
-  legs(m, F, [-0.22 * k, 0.165 * k], [-0.24 * k, 0.09 * k], [-0.205 * k, 0.03 * k], 0.062 * k, R, { fore: false, bend: -1, hex, foot: 'paw', footHex: 0x4a3426, footR: 0.028, sides: 6 });
+  legs(m, F, [0.16 * k, 0.16 * k], [0.14 * k, 0.09 * k], [0.165 * k, 0.03 * k], 0.062 * k, R, { fore: true, as: 'sole', hex, foot: 'paw', footHex: 0x4a3426, footR: 0.025, sides: 6 });
+  legs(m, F, [-0.22 * k, 0.165 * k], [-0.24 * k, 0.09 * k], [-0.205 * k, 0.03 * k], 0.062 * k, R, { fore: false, as: 'sole', knee: [0.22, 0.38], hex, foot: 'paw', footHex: 0x4a3426, footR: 0.028, sides: 6 });
   m.loft([['body', 0], ['tail1', 1], ['tail2', 2.5]], row([[-0.27, 0.19, 0.062, 0.058], [-0.42, 0.155, 0.044, 0.036], [-0.58, 0.105, 0.03, 0.023], [-0.72, 0.065, 0.016, 0.013], [-0.8, 0.045, 0, 0]], k), 8, hex, COAT.FUR);
   return { model: m, frame: F };
 }
@@ -159,8 +159,8 @@ export function beaver(fine = 1): Breed {
   m.eyes('head', 0.31 * k, 0.283 * k, wide(skull, 0.31 * k, 0.283 * k) - 0.001, 0.0105);
   ears(m, 'head', [0.19 * k, 0.32 * k, 0.065 * k], [0.18 * k, 0.355 * k, 0.085 * k], 0.02, hex, 0x3b281a, 1, 0.008);
   const R: V2[] = [[0.04, 0.055], [0.034, 0.042], [0.024, 0.026], [0.02, 0.021], [0.02, 0.021]];
-  legs(m, F, [0.08 * k, 0.14 * k], [0.065 * k, 0.08 * k], [0.09 * k, 0.026 * k], 0.085 * k, R, { fore: true, bend: -1, hex, foot: 'paw', footHex: 0x2e231c, footR: 0.026, sides: 6 });
-  legs(m, F, [-0.17 * k, 0.15 * k], [-0.19 * k, 0.085 * k], [-0.15 * k, 0.026 * k], 0.095 * k, R, { fore: false, bend: -1, hex, foot: 'paw', footHex: 0x2e231c, footR: 0.034, sides: 6 });
+  legs(m, F, [0.08 * k, 0.14 * k], [0.065 * k, 0.08 * k], [0.09 * k, 0.026 * k], 0.085 * k, R, { fore: true, as: 'sole', hex, foot: 'paw', footHex: 0x2e231c, footR: 0.026, sides: 6 });
+  legs(m, F, [-0.17 * k, 0.15 * k], [-0.19 * k, 0.085 * k], [-0.15 * k, 0.026 * k], 0.095 * k, R, { fore: false, as: 'sole', knee: [0.22, 0.38], hex, foot: 'paw', footHex: 0x2e231c, footR: 0.034, sides: 6 });
   // The flat tail.
   m.loft([['tail1', 0], ['tail2', 2]], row([[-0.25, 0.125, 0.045, 0.03], [-0.36, 0.08, 0.082, 0.018], [-0.48, 0.052, 0.1, 0.014], [-0.59, 0.038, 0.082, 0.012], [-0.64, 0.032, 0, 0]], k), 8, 0x35302c, COAT.HIDE);
   return { model: m, frame: F };
