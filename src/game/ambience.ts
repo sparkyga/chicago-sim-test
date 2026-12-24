@@ -18,6 +18,8 @@ export class Ambience {
   private now = { lake: 0, street: 0, fast: 0, green: 0 };
   private to = { lake: 0, street: 0, fast: 0, green: 0 };
   private hour = 12; private month = 6; private struck = -1; private at = 0;
+  /** The hour without any spell, for the bells. */
+  private true = 12;
   private bird = 4; private gull = 8; private horn = 200;
   private flash = 0;
   /** Where the next gull calls from, if one is about. Set by the animals. */
@@ -48,9 +50,10 @@ export class Ambience {
     this.loop('city', (0.10 + 0.55 * now.street + 1.5 * now.fast) * awake * snow * (1 / (1 + up / 140)) * out * 0.25, dull);
     this.loop('breeze', Math.min(0.4, (0.01 + wind * 0.008 + Math.min(0.16, up / 1200)) * (0.55 + 0.45 * U.uLeaf.value)) * out, (0.8 + Math.min(0.9, wind / 16)) * dull);
     this.loop('rain', room && room.keep < 0.3 ? 0.05 * q.rain : (g.stage.air.sheltered ? 0.10 : 0.16) * Math.sqrt(q.rain) * low, room ? 0.3 : 1);
-    const warm = this.month >= 6 && this.month <= 9, bugs = warm && !q.rain ? now.green * low * out : 0;
+    // In a patch of another season one hears what belongs there.
+    const other = g.patch.on && g.patch.at(P.x, P.z) > 0.5 ? g.patch.on : null, warm = other ? other === 'summer' : this.month >= 6 && this.month <= 9, bugs = warm && (other || !q.rain) ? Math.max(now.green, other ? 0.6 : 0) * low * out : 0;
     this.loop('crickets', bugs * (sun < -2 ? 1 : 0) * 0.02);
-    this.loop('cicadas', bugs * (day && sun < 38 && this.month >= 7 ? 1 : 0) * 0.022);
+    this.loop('cicadas', bugs * (day && sun < 38 && (other || this.month >= 7) ? 1 : 0) * 0.022);
 
     this.thunder();
     if ((room && room.keep < 0.9) || this.hush > 0.5) return;
@@ -68,7 +71,7 @@ export class Ambience {
   private sense(x: number, z: number) {
     const t = this.g.stage.conditions.time, { lake, street, fast, green } = this.around(x, z);
     this.to = { lake, street, fast, green };
-    this.hour = chicagoHour(t);
+    this.hour = chicagoHour(t); this.true = this.g.truth === this.g.stage.conditions ? this.hour : chicagoHour(this.g.truth.time);
     this.month = t.getUTCMonth() + 1;
   }
 
@@ -124,7 +127,7 @@ export class Ambience {
 
   /** Bells on the hour, by the world's clock, from eight in the morning to nine at night. */
   private strike() {
-    const h = Math.floor(this.hour), t = this.g.stage.conditions.time.getTime(), ran = t - this.at;
+    const h = Math.floor(this.true), t = this.g.truth.time.getTime(), ran = t - this.at;
     this.at = t;
     if (h === this.struck) return;
     const turned = this.struck >= 0 && ran >= 0 && ran < 90000;

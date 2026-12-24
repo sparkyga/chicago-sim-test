@@ -110,7 +110,7 @@ export class Legs {
       if (!on(c, this.x + dx * 0.55, this.z + dz * 0.55, RADIUS * 0.6)) continue;
       const ex = this.x - c.x, ez = this.z - c.z, u0 = ex * c.hx + ez * c.hz, v0 = ez * c.hx - ex * c.hz, du = dx * c.hx + dz * c.hz, dv = dz * c.hx - dx * c.hz;
       if (abs(v0) < c.w * 0.9 || dv * v0 > 0 || abs(dv) < 0.45) continue; // from the front or the back one runs round it
-      const out = c.w + RADIUS + 0.1, u1 = u0 + (du / abs(dv)) * out, low = [c.l - 0.62, ...(c.tail ? [0.4 - c.l] : [])].sort((p, q) => abs(p - u1) - abs(q - u1));
+      const out = c.w + RADIUS + 0.1, u1 = u0 + (du / abs(dv)) * out, low = [...c.low].sort((p, q) => abs(p - u1) - abs(q - u1));
       for (const u of low) {
         if (abs(u - u0) > 2.6) continue;
         const e = u + max(-0.5, min(0.5, du)), w = -sign(v0) * out, X = c.x + e * c.hx - w * c.hz, Z = c.z + e * c.hz + w * c.hx;

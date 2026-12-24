@@ -25,7 +25,7 @@ export function moo(g: Game) {
   g.news.add({ id: ID, ad: 'FOURTH FOR CARDS wanted. Must be able to hold cards.', head: 'BARN DENIES EVERYTHING.' });
 
   /** They are in there. */ let night = false, doors: Doors | null = null, clock = 0, said = 0, i = 0, laughed = 0, inside = false, solids = false, ground: { night: Builder } | null = null, was: boolean | null = null, was0: { level: number; color?: number } | null = null;
-  const hour = () => { const h = chicagoHour(g.stage.conditions.time); return h >= 22 || h < 5; };
+  const hour = () => { const h = chicagoHour(g.truth.time); return h >= 22 || h < 5; };
   const furniture = (on: boolean) => { if (on === solids || !ground) return; solids = on; const C = g.world.collision; if (on) C.add(ground.night.solids); else C.remove(ground.night.solids); };
   /** Four of the farm are not where they usually sleep. */
   const call = (on: boolean) => {

@@ -4,14 +4,19 @@ import { G, YEAR } from './leaves';
 import { U, lambert } from './materials';
 import { LEAF_GLSL, NOISE, NOISE_GLSL } from './noise';
 import { KINDS } from './species';
+import { PATCH, PATCH_AT, seasoned } from './patch';
 
 /** Gardens and yards (see world/build/plot.ts): what is there on this day, and how it moves. `gone` hides a vertex. */
 const LIVE = /* glsl */ `
 int code = int(pcol.a * 255.0 + 0.5);
 float high = ext.x * 2.55, seed = ext.y, sp = length(uWind);
-bool gone = (code == ${K.SUMMER} || code == ${K.LINEN}) && uGreen < 0.4 || code == ${K.WINTER} && uSnow < 0.25 || code == ${K.SNOWMAN} && uDeep < 0.045 || code == ${K.PUMPKIN} && (uDay < 278.0 || uDay > 312.0);
+bool gone = away(code, w_uGreen, w_uSnow, w_uDeep, w_uDay);
+vGone = 0.0;
+if (uPatch.z > 0.0 && code < ${K.PLANT}) { bool in_ = away(code, uIn[1].w, uIn[0].y, uIn[2].x, uIn[2].y); vGone = gone && !in_ ? 1.0 : in_ && !gone ? 2.0 : 0.0; gone = gone && in_; } // each pixel decides
 vLeaf = vBit = vec4(0.0);
 vec2 here = transformed.xz + modelMatrix[3].xz;
+seasonNow(vec3(here.x, transformed.y - high, here.y));
+float low = transformed.y - high;
 if (code >= ${K.PLANT}) {
   int part = (code - ${K.PLANT}) % 4;
   float herb = float((code - ${K.PLANT}) / 4 + ${KINDS});
@@ -23,10 +28,10 @@ if (code >= ${K.PLANT}) {
   float ph = uTime * (1.3 + seed) + here.x * 0.9 + here.y * 0.7;
   transformed.xz += (uWind * 0.010 + vec2(sin(ph), cos(ph * 0.83)) * (0.006 + sp * 0.005)) * ext.w * min(high, 1.6);
 } else if (code == ${K.CLOTH} || code == ${K.LINEN}) { float s = ext.w; transformed.xz += normalize(uWind + 0.001) * s * 0.10 * min(1.0, sp * 0.2) + vec2(sin(uTime * 4.0 - s * 14.0 + here.x), cos(uTime * 3.3 - s * 11.0)) * s * (0.03 + 0.012 * sp); }
-if (gone) transformed = vec3(0.0, -99999.0, 0.0);`;
-const HEAD = `attribute vec4 pcol, ext;\nuniform float uSnow, uDeep, uGreen;\n${YEAR}\nflat varying float vCode, vSeed;\nflat varying vec4 vLeaf, vBit;\nvarying float vHigh, vDim;\nvarying vec3 vPaint;\nvarying vec2 vCorner;`;
+if (gone) transformed = uPatch.z > 0.0 && code >= ${K.PLANT} ? vec3(transformed.x, low - 0.5, transformed.z) : vec3(0.0, -99999.0, 0.0); // half a plant may be gone at the edge of a patch: it sinks into the ground`;
+const HEAD = `attribute vec4 pcol, ext;\nuniform float uSnow, uDeep, uGreen;\n${YEAR}\nbool away(int code, float green, float snow, float deep, float day) { return (code == ${K.SUMMER} || code == ${K.LINEN}) && green < 0.4 || code == ${K.WINTER} && snow < 0.25 || code == ${K.SNOWMAN} && deep < 0.045 || code == ${K.PUMPKIN} && (day < 278.0 || day > 312.0); }\nflat varying float vCode, vSeed, vGone;\nflat varying vec4 vLeaf, vBit;\nvarying float vHigh, vDim;\nvarying vec3 vPaint;\nvarying vec2 vCorner;`;
 const OUT = 'vCode = float(code); vSeed = seed; vHigh = high; vDim = ext.z; vPaint = pow(pcol.rgb, vec3(2.2)); vCorner = pcol.rg * 2.0 - 1.0;';
-const IN = 'flat varying float vCode, vSeed;\nflat varying vec4 vLeaf, vBit;\nvarying float vHigh, vDim;\nvarying vec3 vPaint;\nvarying vec2 vCorner;';
+const IN = 'flat varying float vCode, vSeed, vGone;\nflat varying vec4 vLeaf, vBit;\nvarying float vHigh, vDim;\nvarying vec3 vPaint;\nvarying vec2 vCorner;';
 
 /** Alpha counts samples here and must not reach the canvas. */
 const SAMPLES = { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, alphaToCoverage: true } as const;
@@ -37,6 +42,7 @@ export function yardMaterial() {
     normal: `if (vCode > ${K.PLANT - 0.5}) normal = normalize(mat3(viewMatrix) * (vWN + lean));`,
     fHead: `${IN}\nuniform sampler2D uFan;\nuniform float uFest, uGreen, uDay, uFall;\n${NOISE_GLSL}\n${LEAF_GLSL}`,
     color: `int code = int(vCode + 0.5);
+      if (vGone > 0.5 && (vGone < 1.5) == (season_ <= 0.5)) discard;
       vec3 c = vPaint, lean = vec3(0.0);
       float hold = 0.9, a = 1.0, px = max(length(fwidth(vWP)) * 0.6, 1e-4), far = length(cameraPosition - vWP);
       float u = dot(w, normalize(vec2(-vWN.z, vWN.x) + 1e-5)), fine = 1.0 - smoothstep(0.008, 0.03, px), mid = 1.0 - smoothstep(0.03, 0.12, px), lights = 0.0;
@@ -139,11 +145,12 @@ export function yardDepth() {
   const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   m.customProgramCacheKey = () => 'yard-depth';
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uTime: U.uTime, uWind: U.uWind, uSnow: U.uSnow, uDeep: U.uDeep, uGreen: U.uGreen }, G);
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime;\nuniform vec2 uWind;\n${HEAD}\nvarying vec3 vWP;`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${LIVE}\n${OUT}\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;\nif (code == ${K.IRON} || code == ${K.LINK} || code == ${K.PICKET} || code == ${K.HOOP} || code >= ${K.PLANT} && (code - ${K.PLANT}) % 4 == 2) transformed = vec3(0.0, -99999.0, 0.0);`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${IN}\nuniform sampler2D uFan;\nvarying vec3 vWP;`)
-      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\nif (vCode > ${K.PLANT - 0.5} && int(vCode + 0.5) % 4 == 3 && texture(uFan, vCorner * 0.5 + 0.5).r < 0.3) discard;`);
+    Object.assign(s.uniforms, { uTime: U.uTime, uWind: U.uWind, uSnow: U.uSnow, uDeep: U.uDeep, uGreen: U.uGreen }, G, PATCH);
+    const V = seasoned(s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime;\nuniform vec2 uWind;\n${HEAD}\nvarying vec3 vWP;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${LIVE}\n${OUT}\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;\nif (code == ${K.IRON} || code == ${K.LINK} || code == ${K.PICKET} || code == ${K.HOOP} || code >= ${K.PLANT} && (code - ${K.PLANT}) % 4 == 2) transformed = vec3(0.0, -99999.0, 0.0);`), () => false);
+    s.vertexShader = V.code; for (const n of V.names) s.uniforms[`w_${n}`] = s.uniforms[n];
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${IN}\nuniform sampler2D uFan;\nvarying vec3 vWP;\n${PATCH_AT}`)
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\nif (vGone > 0.5 && (vGone < 1.5) == (inPatch(vWP) <= 0.15)) discard;\nif (vCode > ${K.PLANT - 0.5} && int(vCode + 0.5) % 4 == 3 && texture(uFan, vCorner * 0.5 + 0.5).r < 0.3) discard;`);
   };
   return m;
 }
@@ -196,9 +203,9 @@ export class Yards {
       if (l.up && d > far + 70) { this.drop(l); this.at.x = 1e9; } else if (!l.up && d < bd) { bd = d; best = l; }
     }
     if (best) { this.send(best); this.at.x = 1e9; }
-    const look = `${lite}${Math.round(day / 3)}`;
+    const other = PATCH.uPatch.value.z > 0 ? PATCH.uPatch.value.w : 0, look = `${lite}${Math.round(day / 3)} ${other}`; // a patch of another season wants to see what belongs there
     if (Math.hypot(x - this.at.x, z - this.at.z) < 5 && look === this.look) return;
-    this.look = look; this.at.set(x, 0, z); this.ex = x; this.ez = z; this.reach = lite ? [80, 48, 30] : [190, 76, 74]; this.leafy = day > 82 && day < 338; this.bare = day < 152 || day > 268;
+    this.look = look; this.at.set(x, 0, z); this.ex = x; this.ez = z; this.reach = lite ? [80, 48, 30] : [190, 76, 74]; this.leafy = other === 1 || day > 82 && day < 338; this.bare = other === 2 || day < 152 || day > 268;
     let any = false;
     for (const l of this.lots.values()) if (l.up) for (const p of l.up) { const s = this.shown(p); any ||= s; p.near = s && p.part < PART.FINE && Math.hypot(p.x - x, p.z - z) < this.reach[2]; this.mesh.setVisibleAt(p.id, s); }
     this.mesh.visible = any;

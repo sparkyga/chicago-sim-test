@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { DOING, sitDown, Sketch } from '../../anim/modes';
+import { sitDown, Sketch } from '../../anim/modes';
 import { audio } from '../../core/audio';
 import { M, solid } from '../../game/art';
 import type { Game } from '../../game/game';
@@ -22,8 +22,10 @@ import { flat } from './things';
 const S = SPOTS.pool, { sin, cos, min, max, hypot, floor, PI, exp } = Math, OMEGA = (PI * 2 * 3) / 100;
 /** Seconds of sitting there: it stretches, looks at you, gets off; the record is at your feet; over. */
 export const T = { tell: 5.5, stretch: 12, look: 15.4, off: 18.6, drift: 19.6, here: 23.2, over: 24 };
+/** The pond has water of its own, a little over that of the map: see exteriors/lilypool.ts. */
+const LEVEL = 0.06;
 /** Where the record comes ashore, and the pad it gives way to. */
-const SHORE = { x: 1338.32, z: -505.3 }, PAD = { x: S.rx - 0.75, z: S.rz + 0.95, r: 0.3 };
+const SHORE = { x: 1338.12, z: -505.35 }, PAD = { x: S.rx - 0.75, z: S.rz + 0.95, r: 0.3 };
 
 /** A pond slider: shell, a head on a neck, front feet, hind feet. Ahead is +x, its belly at y = 0. */
 class Turtle {
@@ -58,7 +60,7 @@ export function pool(g: Game & { animals?: Fauna }, book: Book, glint: Glint) {
   const ring = (x: number, z: number, k: number) => { if (ice()) return; g.fx.foam.add(x, on!.y + 0.015, z, 0.10 * k, 1.8, 0.35 * k, 0.4); };
 
   g.sites.add({ id: 'records-pool', x: S.rx, z: S.rz, r: 100, build() {
-    const y = W.surface(S.rx, S.rz).y, root = new THREE.Group(), pad = new Shape(), n = 22, frozen = ice(), { mesh: rec } = record(6, {}, { uDust: { value: 0.35 } });
+    const y = W.surface(S.rx, S.rz).y + LEVEL, root = new THREE.Group(), pad = new Shape(), n = 22, frozen = ice(), { mesh: rec } = record(6, {}, { uDust: { value: 0.35 } });
     // One leaf more than the pond has by itself, with a dent in its edge and room for somebody.
     for (let i = 0; i < n; i++) { const a = 0.22 + (i / n) * (PI * 2 - 0.44), b = 0.22 + ((i + 1) / n) * (PI * 2 - 0.44), r = PAD.r; pad.tri([0, 0.004, 0], [cos(b) * r, 0.012, sin(b) * r], [cos(a) * r, 0.012, sin(a) * r], i % 2 ? 0x5f8f3c : 0x588738); }
     if (!frozen) { const m = solid(pad, true); m.position.set(PAD.x, y + 0.012, PAD.z); m.castShadow = false; root.add(m); }
@@ -95,11 +97,11 @@ export function pool(g: Game & { animals?: Fauna }, book: Book, glint: Glint) {
 
   const K = new Sketch(), eye = new THREE.Vector3(), to = new THREE.Vector3(), A = new THREE.Vector3(), B = new THREE.Vector3();
   const sit = () => {
-    const s = on!, y = W.surface(S.x, S.z).y, yaw = Math.atan2(S.x - S.rx, S.z - S.rz), waits = !done() && !gone, quack = !!s.duck, cues: NonNullable<Showing['cues']> = []; sat = 0;
+    const s = on!, y = W.floor(S.x, S.z, W.surface(S.x, S.z).y + 0.8).y, yaw = Math.atan2(S.x - S.rx, S.z - S.rz), waits = !done() && !gone, quack = !!s.duck, cues: NonNullable<Showing['cues']> = []; sat = 0;
     if (waits) cues.push([T.tell, () => g.hud.say(quack ? 'A mallard sits on it. It looks like something a mallard would sit on.' : 'It turns. Once every 33⅓ seconds, if one counts.', 5)], [T.off, () => { if (dive < 0) dive = 0; if (quack) audio.play('honk', 0.12); }], [T.drift, () => { gone = max(gone, 0.001); if (quack) audio.hiss(2600, 0.8, 0.07, 0.9, 0, 0.1, 'bandpass', 1500); }]);
     show(g, {
       x: S.x, y, z: S.z, yaw, h: 0.10, title: 'The Lily Pool', length: waits ? T.over : 600, cues, leave: 'Get up',
-      pose: (q) => { K.rest(); sitDown(K, q + 2, 0.021, 0); void DOING; return K.p; },
+      pose: (q) => { K.rest(); sitDown(K, q + 2, 0.021, 0); return K.p; },
       update: (_dt, q) => {
         sat = q; const u = s.turtle; if (!u || !waits) return;
         u.stretch = ease(q, T.stretch, T.stretch + 1.4) * (1 - ease(q, T.look - 0.6, T.look + 0.2)); u.out = 0.4 + 0.6 * ease(q, T.stretch + 0.3, T.stretch + 1.8);

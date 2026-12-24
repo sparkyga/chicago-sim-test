@@ -1,7 +1,9 @@
+import { CABINS } from '../../render/bodies';
 import { U } from '../../render/materials';
 import { C } from '../../world/classes';
 import type { Post, Prism, Seg } from '../../world/collision';
 import { topAt, inPrism } from '../../world/collision';
+import { CARS } from '../../world/palette';
 import type { World } from '../../world/world';
 import { GRASS, SNOW, STREET, deflect, radius, type Ball, type Ground, type Surroundings } from '../baseball/flight';
 import { Park } from '../wrigley/game/park';
@@ -17,7 +19,7 @@ export type Event =
 export interface Car {
   x: number; z: number; /** Toward its nose. */ hx: number; hz: number; /** Half of its length and width. */ l: number; w: number;
   /** The street under it, the roof, and the hood, over which one jumps. */ y: number; top: number; hood: number;
-  /** Has it a trunk as low as its hood? */ tail: boolean; solid: Prism; /** What stands on the body, if that is a solid of its own. */ cabin: Prism | null;
+  /** Where it is low enough for that, metres ahead of its middle: the hood, a trunk, a load bed. */ low: number[]; solid: Prism; /** What stands on the body, if that is a solid of its own. */ cabin: Prism | null;
 }
 interface Crown { x: number; z: number; y: number; r: number; h: number }
 interface Cell { houses: Prism[]; posts: Post[]; crowns: Crown[]; hedges: Seg[] }
@@ -28,14 +30,16 @@ const TIN: Ground = { up: 0.5, along: 0.7, drag: 2 };
 export const CLEAR = 0.24;
 const { hypot, min, max, exp } = Math;
 
-/** A parked car, told by its size: those of the map have a body up to the windows, and the cabin on it is a solid of its own; those of a schoolyard are one box. */
+/** A parked car, told by the measures of the bodies there are: a solid up to the windows, on which the cabin is a solid of its own, or one box as high as the roof. */
 function asCar(p: Prism): Car | null {
   const r = p.rings[0];
   if (p.style !== -1 || r.length !== 8) return null;
-  const l = hypot(r[0] - r[6], r[1] - r[7]) / 2, w = hypot(r[0] - r[2], r[1] - r[3]) / 2, h = p.z1 - p.z0 - 0.3, y = p.z0 + 0.3;
-  const box = h > 1.3 && h < 2.2, kind = box ? (h < 1.55 ? 0 : h > 1.9 ? 2 : 1) : [0.88, 1, 1.1].findIndex((v) => Math.abs(v - h) < 0.03);
-  if (l < 2.25 || l > 2.55 || w < 0.88 || w > 1 || kind < 0) return null;
-  return { x: (r[0] + r[4]) / 2, z: (r[1] + r[5]) / 2, hx: (r[0] - r[6]) / 2 / l, hz: (r[1] - r[7]) / 2 / l, l, w, y, top: box ? p.z1 : y + [1.43, 1.72, 2.05][kind], hood: box ? y + [0.92, 1.05, 1.15][kind] : p.z1, tail: kind === 0, solid: p, cabin: null };
+  const l = hypot(r[0] - r[6], r[1] - r[7]) / 2, w = hypot(r[0] - r[2], r[1] - r[3]) / 2, y = p.z0 + 0.3, h = p.z1 - y, same = (a: number, b: number) => Math.abs(a - b) < 0.03;
+  const b = CABINS.findIndex((c, i) => same(l, CARS[i][0] / 2) && same(w, c.half) && (same(h, c.belt) || same(h, c.roof)));
+  if (b < 0) return null;
+  const { x: [back, , , front], belt, roof } = CABINS[b], low: number[] = [];
+  if (b < 5) { if (l - front > 0.6) low.push((front + l) / 2); if (back + l > 0.6) low.push((back - l) / 2); } // nobody goes over a delivery van
+  return { x: (r[0] + r[4]) / 2, z: (r[1] + r[5]) / 2, hx: (r[0] - r[6]) / 2 / l, hz: (r[1] - r[7]) / 2 / l, l, w, y, top: y + roof, hood: y + belt, low, solid: p, cabin: null };
 }
 
 /** How high a car is at a place: its roof, or the hood or the trunk. */
@@ -131,6 +135,8 @@ export class Block implements Surroundings {
   };
   /** Trunks, posts and the ends of fences within a step or two of a point. */
   near(x: number, z: number) { this.some.length = 0; for (const L of [this.posts, this.ends]) for (const p of L) if (Math.abs(p.x - x) < 1.2 && Math.abs(p.z - z) < 1.2) this.some.push(p); return this.some; }
+  /** Would a pole or a trunk stand there, or right beside it? */
+  pole(x: number, z: number, y: number) { return this.posts.some((p) => Math.abs(p.x - x) < 1 && Math.abs(p.z - z) < 1 && y > p.y0 && y < p.y1 && hypot(p.x - x, p.z - z) < p.r + 0.22); }
   private ends: Post[] = [];
   readonly hedges: Seg[] = [];
   /** Is there a hedge or a fence between two places? */

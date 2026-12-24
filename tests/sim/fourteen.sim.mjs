@@ -2,7 +2,7 @@
 import { boot, dice, pause, suite } from './boot.mjs';
 import { HIGH, Loop, WIDE } from '../../src/landmarks/arcade/loop';
 import { width, write } from '../../src/landmarks/arcade/letters';
-import { TOWER, WALLS } from '../../src/landmarks/arcade/wall';
+import { COLOUR, TOWER, WALLS } from '../../src/landmarks/arcade/wall';
 import { KID, seat } from '../../src/landmarks/arcade/fourteen';
 
 const t = suite('fourteen');
@@ -49,10 +49,10 @@ const s = await boot({ settings: { life: 0 }, time: '2026-06-21T23:40:00-05:00' 
 await s.put(1930, 965, 0);
 {
   const found = [], root = s.world.root; root.updateMatrixWorld(true);
-  root.traverse((m) => { const a = m.geometry?.attributes; if (!a?.wuv) return; const e = m.matrixWorld.elements; for (let k = 0; k + 3 < a.position.count; k++) { const x = a.position.getX(k) + e[12], z = a.position.getZ(k) + e[14]; if (x < 1902 || x > 1947 || z < 980 || z > 1028) continue; found.push([x, z, a.position.getX(k + 1) + e[12], a.position.getZ(k + 1) + e[14], a.position.getY(k) + e[13], a.position.getY(k + 2) + e[13], a.wuv.getZ(k) / 100, a.wuv.getY(k) / 100, a.wuv.getY(k + 2) / 100, a.wuv.getW(k) / 100, a.inf.getY(k) & 3, a.inf.getZ(k), a.inf.getX(k), a.inf.getW(k)]); } });
-  const off = WALLS.filter((w) => !found.some((f) => f[12] === 43 && f[13] === 63 && w.slice(0, 12).every((v, i) => Math.abs(v - f[i]) < 0.03)));
-  t.ok(found.length > 20 && !off.length, `all ${WALLS.length} walls lie on those of the city${off.length ? `, but ${JSON.stringify(off[0])}` : ''}`);
-  t.ok(Math.abs(TOWER.high - (89.9 - 0.3 - 0.8) / 34) < 1e-9, 'and the floors are as high as the wall draws them');
+  root.traverse((m) => { const a = m.geometry?.attributes; if (!a?.wuv) return; const e = m.matrixWorld.elements; for (let k = 0; k + 3 < a.position.count; k++) { const x = a.position.getX(k) + e[12], z = a.position.getZ(k) + e[14]; if (x < 1902 || x > 1947 || z < 980 || z > 1028) continue; found.push([x, z, a.position.getX(k + 1) + e[12], a.position.getZ(k + 1) + e[14], a.position.getY(k) + e[13], a.position.getY(k + 2) + e[13], a.wuv.getZ(k) / 100, a.wuv.getY(k) / 100, a.wuv.getY(k + 2) / 100, a.wuv.getW(k) / 100, a.inf.getY(k) & 3, a.inf.getZ(k), a.inf.getX(k), a.inf.getW(k), ...[0, 1, 2].map((o) => a.color.getComponent(k, o) * 255)]); } });
+  const off = WALLS.filter((w) => !found.some((f) => f[12] === 11 + 16 * 2 && f[13] === 63 && COLOUR.every((c, o) => Math.abs(c - f[14 + o]) < 2) && w.slice(0, 12).every((v, i) => Math.abs(v - f[i]) < 0.03)));
+  t.ok(found.length > 20 && !off.length, `all ${WALLS.length} walls lie on those of the city, in their colour${off.length ? `, but ${JSON.stringify(off[0])}` : ''}`);
+  t.ok(Math.abs(TOWER.high - (89.9 - TOWER.base - 0.8) / 34) < 1e-9, 'and the floors are as high as the wall draws them');
 }
 // ---- an evening
 const pages = [], page = F.page.bind(F); let last = -9, quick = 9, now = 0; F.page = (l, big, c) => { pages.push(l.join(' ')); if (l.some((q) => width(q) * (big ?? 1) > 24) || l.length > 4 || write(l, 24, HIGH, big).some(([x, y]) => x < 0 || x > 23 || y < 0 || y >= HIGH)) wide.push(l.join('/')); quick = Math.min(quick, now - last); last = now; page(l, big, c); }; const wide = [];

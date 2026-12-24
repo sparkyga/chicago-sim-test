@@ -18,7 +18,7 @@ t.chords(ROUND)
 t.section("one light", 32)
 t.chords("| Ebmaj9 | Gm7/D | Cm7 | . | Abmaj9 | . | . | . |")
 
-ASK = line("bb4:1.5 g4:.5 ab4:1 bb4 | d5:3 -:1"), line("c5:1.5 ab4:.5 bb4:1 c5 | d5:1 bb4:2 -:1")
+ASK = line("bb4:1.5 g4:.5 ab4:1 c5 | d5:3 -:1"), line("c5:1.5 ab4:.5 bb4:1 c5 | d5:1 bb4:2 -:1")
 SAY = line("-:1 c5:1.5 bb4:.5 g4:1 | f4:3 -:1"), line("-:1 ab4:1.5 g4:.5 eb4:1 | f4:3 -:1")
 k = t.part("left", "rhodes", level=0, pan=-0.28, spread=0.1, room=-10, hall=-10, bark=0.75, fx=[tremolo(3.2, 0.18, False)])
 g = t.part("right", "guitar", level=0, pan=0.38, spread=0.1, room=-9, hall=-9, ring=1.2, fx=[tone(("bell", 2095, -8, 1.0)), chorus(0.2)])  # C5 and F5 share an overtone at 2095 Hz
@@ -45,7 +45,7 @@ for a in (2, 6, 10, 14, 26, 30, 34):
     s.arp(a, a + 2, "- 0 1 2 - 1 2 -", 0.5, 3, 51, 63, v=.4)
 
 w = t.part("whistle", "lead", level=-4, bright=0.12, warble=14, glide=0.05, room=-12, hall=-4, low=300, fx=[walks(16, 24)])
-w.play(16, "db6:1.5 bb5:.5 cb6:1 db6 | f6:3 -:1 | -:1 eb6:1.5 db6:.5 bb5:1 | ab5:3 -:1 | eb6:1.5 cb6:.5 db6:1 eb6 | f6:1 db6:2 -:1 | -:1 cb6:1.5 bb5:.5 gb5:1 | ab5:3 -:1", v=(.4, .6, .4))
+w.play(16, "db6:1.5 bb5:.5 cb6:1 eb6 | f6:3 -:1 | -:1 eb6:1.5 db6:.5 bb5:1 | ab5:3 -:1 | eb6:1.5 cb6:.5 db6:1 eb6 | f6:1 db6:2 -:1 | -:1 cb6:1.5 bb5:.5 gb5:1 | ab5:3 -:1", v=(.4, .6, .4))
 p = t.part("pad", level=-8, top=1000, a=1.8, d=3.0, hall=-6, spread=0.5)
 p.play(16, "bb3+f4:4 ab3+db4:4 db4+gb4 cb4+eb4 bb3+eb4 ab3+db4 bb3+eb4 ab3+eb4", v=(.44, .56, .4))
 p.play(32, "bb3+f4:8 bb3+eb4 bb3+eb4:16", v=(.3, .24))

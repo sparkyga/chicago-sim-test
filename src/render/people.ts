@@ -3,7 +3,7 @@ import { clip, clipsReady, type Motion } from '../anim/clips';
 import { CODE, closeUp, distant } from '../anim/folk';
 import { sway, tip } from '../anim/cut';
 import { DOING, Sketch } from '../anim/modes';
-import { Mover } from '../anim/mover';
+import { Mover, type Beat } from '../anim/mover';
 import { B, Body, type Bone, type V3 } from '../anim/rig';
 import { Bend, bends, bent, PLAIN, SKIN } from '../anim/skin';
 import { between, cloth, fingers, head, nudge, pose, reach, type Pose, type Reach } from '../anim/solve';
@@ -33,6 +33,10 @@ export interface Person {
   /** Steps taken so far, as a part of a full stride. People counts it while they walk. */
   stride: number;
   hidden?: boolean;
+  /** Goes on with everything but is not drawn: whoever has the camera in the middle of them. */
+  unseen?: boolean;
+  /** Their steps make no sound, for most of those who walk in step. */
+  silent?: boolean;
   /** Somebody the camera looks at through a long lens: in full detail and with a pose for every picture, however far away. Few of them. */
   keen?: boolean;
   /** The simple body, a fifth of the triangles, though they have a pose of their own or something in their hands: for somebody who only waits in the distance. */
@@ -55,6 +59,8 @@ export interface Person {
   bones?: { body: Body; grip?: [number, number] } | null;
   /** How they walk: a name from STYLES in anim/gait.ts. Left out, everybody gets a way of their own. */
   style?: string;
+  /** Music to walk to, and to mark time to: see `Beat` in anim/mover.ts. */
+  beat?: Beat | null;
   /** What they stand on, if that moves as a whole, such as a train: its place and turn. `fore` and `side` are how far it tips people over at the moment, in radians, seen along its own way: ahead and to its right. */
   on?: { x: number; y: number; z: number; a: number; fore?: number; side?: number } | null;
   /** A point in the world they look at, as far as a neck turns. */
@@ -225,7 +231,7 @@ class Actor {
   /** On their feet. What the hands do at the same time lies on top. */
   private walk(p: Person, dt: number, t: number, close: boolean, dx: number, dz: number, x: number, y: number, z: number, yaw: number) {
     const M = this.mover!, g = M.go, k = 1 / p.scale, b = this.body, v = dt > 0 ? k / dt : 0;
-    g.x = x * k; g.y = y * k; g.z = z * k; g.yaw = yaw; g.vx = dx * v; g.vz = dz * v; g.vy = 0; g.ground = true; g.floor = close && !p.on && People.ground ? this.floor : null; g.style = p.style ?? this.way;
+    g.x = x * k; g.y = y * k; g.z = z * k; g.yaw = yaw; g.vx = dx * v; g.vz = dz * v; g.vy = 0; g.ground = true; g.floor = close && !p.on && People.ground ? this.floor : null; g.style = p.style ?? this.way; g.beat = p.beat ?? null;
     g.hands[1] = p.folk.wear & WEAR.bag || p.holds?.[1] ? 0.6 : 0; g.hands[0] = p.holds?.[0] ? 0.6 : 0;
     if (p.look) { this.aim(p); g.look = this.sight; this.sight.yaw = this.toL; this.sight.pitch = -this.toD; } else g.look = null;
     if (p.mode !== this.acts) { const was = this.acts; this.acts = p.mode; if (p.mode !== 'walk' && p.mode !== 'stand') { this.last = p.mode; M.play(this.gesture, { upper: true, fade: 0.25, out: 0.3 }); } else if (was) M.stop(0.3); }
@@ -241,7 +247,7 @@ class Actor {
   private topped: Motion | null = null;
   private engine(p: Person) {
     const M = new Mover(Math.floor(p.phase * 1e6) + 1);
-    M.onstep = (_, k) => { const q = this.who; if (q && !q.on && People.onstep) People.onstep(q.x, q.z, q.y, k); };
+    M.onstep = (_, k) => { const q = this.who; if (q && !q.on && !q.silent && People.onstep) People.onstep(q.x, q.z, q.y, k); };
     return M;
   }
   private now = 0; private way = 'plain'; private sight = { yaw: 0, pitch: 0 };
@@ -446,6 +452,7 @@ export class People {
         if (p.holds) for (const i of [0, 1] as const) { const o = p.holds[i]; if (!o) continue; if (o.parent !== this.root) this.root.add(o); o.visible = true; a.hold(p, i ? B.handL : B.handR, o); }
       }
       else if (p.mode === 'walk') { const l = walking(gaitOf(styleOf(p), p.speed)).long; p.stride = (p.stride + (dt * p.speed) / (l || 1)) % 1; }
+      if (p.unseen) continue;
       const slot = a ? a.slot : this.seen(p);
       if (!p.simple && (p.keen || d < this.split * this.split) && near.n < 60 && near.n < this.max) near.put(p, slot); else if (plain.n < this.max) plain.put(p, slot);
     }

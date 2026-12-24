@@ -26,7 +26,7 @@ export class Finale {
   get dancing() { return this.sway > 0; }
 
   start() {
-    const { g, shop, book } = this, P = g.player, B = shopAt(g), [sx, sy, sz] = B.world(S.deep + 0.85, 0, at(MAX.u - 0.25)), from = { x: P.x, z: P.z, yaw: P.yaw, pitch: P.pitch }, eye = new THREE.Vector3(), to = new THREE.Vector3(), mid = new THREE.Vector3(), W = g.world, body = new Sketch();
+    const { g, shop, book } = this, P = g.player, B = shopAt(g), [sx, , sz] = B.world(S.deep + 0.85, 0, at(MAX.u - 0.25)), from = { x: P.x, z: P.z, yaw: P.yaw, pitch: P.pitch }, eye = new THREE.Vector3(), to = new THREE.Vector3(), mid = new THREE.Vector3(), W = g.world, body = new Sketch();
     let over = false; this.on = true; this.t = 0; this.n = 0; this.next = 1; this.speaker.stop(1.2);
     P.vx = P.vy = P.vz = 0; P.autoRun = false;
     const was = this.who.pose; this.who.pose = (t) => this.act(t);
@@ -55,7 +55,7 @@ export class Finale {
         eye.lerp(w(S.deep - 0.35 + 0.9 * upright, 1.9, 3.35 + 0.2 * upright, mid), near); to.lerp(w(0.1, CLOCK.v - 0.02 - 0.12 * upright, CLOCK.u + 0.12 + 0.24 * upright, mid), near);
         eye.lerp(w(S.deep - 0.28 + 0.3 * upright, 1.52, MAX.u - 0.05, mid), glass); to.lerp(w(1.2, 1.46, MAX.u, mid), glass);
         eye.lerp(w(S.deep + 4.6 + 2.6 * upright, 1.7, 3.6, mid), out); to.lerp(w(S.deep, 1.65, 2.9, mid), out);
-        cam.position.copy(eye); cam.lookAt(to); void sy; g.avatar.root.visible = near + glass < 0.4 && out < 0.02 ? eye.distanceTo(g.avatar.root.position) > 1 : out > 0.35; return true;
+        cam.position.copy(eye); cam.lookAt(to); g.avatar.root.visible = near + glass < 0.4 && out < 0.02 ? eye.distanceTo(g.avatar.root.position) > 1 : out > 0.35; return true;
       },
       cancel: () => finish(false),
     };

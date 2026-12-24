@@ -19,6 +19,8 @@ uniform float uLeaf, uDeco;
 #define FINE 0.36
 #endif
 uniform vec3 uLeafTint;
+/** Lamps on houses. They stay as they are when the street lamps take another color. */
+const vec3 PORCH = vec3(1.0, 0.72, 0.42);
 ${table('TRIM', TRIMS)}
 ${table('FRAME', FRAMES)}
 ${table('METAL', METALS)}
@@ -292,7 +294,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   if (!tower && !tall_ && st < 6.5) hi = min(hi, lo + 2.25); else if (store) hi = min(hi, side ? lo + 1.4 : 3.2);
   float on = blank || iv < 0.0 || iv >= lvw ? 0.0 : step(skip, h21(vec2(iu * 3.1 + sd, floor(L * 7.0))));
   #ifdef BIG
-  bool loggia = (st > 10.5 && st < 11.5 && fract(sd * 0.37) > 0.4 || flats) && kind != 0 && mod(iu + floor(sd * 0.1), fract(sd * 0.73) < 0.5 ? 2.0 : 3.0) < 0.5 && L > 9.0 && iv > 0.5; // open balconies, one over the other
+  bool loggia = (mark & 16) != 0 && (st > 10.5 && st < 11.5 || flats) && kind != 0 && mod(iu + floor(sd * 0.1), fract(sd * 0.73) < 0.5 ? 2.0 : 3.0) < 0.5 && L > 9.0 && iv > 0.5; // open balconies, one over the other
   bool lobby = st > 10.5 && st < 12.5 && ground && !shopH && !hall && kind == 2 && iv < 0.5 && fh > 2.6;
   if (lobby) { a = cw * 0.5 - 0.22; lo = 0.05; hi = fh - 0.45; dep = 0.7; on = 1.0; loggia = false; }
   if (loggia) { a = cw * 0.5 - 0.12; lo = 0.06; hi = fh - 0.30; dep = 1.15; }
@@ -533,7 +535,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     c = mix(c, dc * (1.0 - 0.3 * band(fract(v / 0.2), 0.0, 0.2, g / 0.2) * (1.0 - smoothstep(0.04, 0.12, px))) * (1.0 - 0.45 * band(v, y2 - 0.14, y2 + 0.1, g)), k);
     c = mix(c, vec3(0.40, 0.30, 0.03), band(abs(fu), w - 0.02, w + 0.16, e) * band(v, 0.0, 1.0, g));
     float num = digits(1.0 + mod(iu, 9.0), 1.0, vec2((fu + 0.22) / 0.44, (v - y2 + 1.15) / 0.7), g / 0.7); c = mix(c, vec3(0.62, 0.60, 0.54), num * k * (1.0 - far));
-    vec2 z = vec2(fu, v - y2 - 0.42); glow += uNight * LAMP * (0.55 * exp(-dot(z, z) * 1.1) + 1.2 * upto(abs(z.x), 0.12, e) * band(z.y, -0.06, 0.06, g));
+    vec2 z = vec2(fu, v - y2 - 0.42); glow += uNight * PORCH * (0.55 * exp(-dot(z, z) * 1.1) + 1.2 * upto(abs(z.x), 0.12, e) * band(z.y, -0.06, 0.06, g));
   }
   if (st > 6.5 && st < 7.5) { // piers between the big windows, and the name of the factory in worn paint
     if (kind != 0 && n > 1.5) c *= 1.0 + 0.08 * from(abs(fu), cw * 0.5 - 0.42, e) - 0.22 * band(abs(fu), cw * 0.5 - 0.5, cw * 0.5 - 0.42, e);
@@ -563,7 +565,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     c = mix(c, vec3(0.26, 0.022, 0.018) * (1.0 - 0.35 * max(band(z.x, 0.0, 0.05, e / 0.875), band(fract(z.y), 0.0, 0.07, g / 0.65))), k);
     c = mix(c, mix(dark, refl, fres), k * band(z.x, 0.12, 0.93, e / 0.875) * band(fract(z.y), 0.15, 0.92, g / 0.65) * band(z.y, 3.0, 5.0, g / 0.65));
     c = mix(c, vec3(0.06, 0.05, 0.045), ink);
-    glow += uNight * LAMP * 0.4 * exp(-0.5 * (x * x + (v - 4.3) * (v - 4.3)));
+    glow += uNight * PORCH * 0.4 * exp(-0.5 * (x * x + (v - 4.3) * (v - 4.3)));
   }
   if (hall) { // the block around the entrance: a wall of glass under the name of the store, or three arches with the name of the school over them
     vec2 q = vec2(u - L * 0.5, v), z = q - eye * 0.35;
@@ -586,7 +588,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
       float up = upto(abs(dx), 0.62, e) * band(v, 4.9, H - 1.0, g) * step(6.4, H), y = fract((v - 4.9) / 3.6); // tall windows over the doors
       vec3 pane = mix(dark, refl, fres * 0.9); pane = mix(frameC, pane, band(abs(zx), 0.03, 0.56, e) * from(fract(y * 3.0), 0.05, g / 1.2)); pane = mix(pane, trim * 0.8, step(0.80, y));
       c = mix(c, pane, up); glow += uNight * up * step(y, 0.80) * step(1.0 - uLitP, h11(sd + i * 3.0)) * vec3(0.95, 0.72, 0.42) * 0.55;
-      glow += uNight * LAMP * 0.35 * exp(-dot(vec2(abs(q.x) - s * 0.5, v - 3.0), vec2(abs(q.x) - s * 0.5, v - 3.0)) * 1.4);
+      glow += uNight * PORCH * 0.35 * exp(-dot(vec2(abs(q.x) - s * 0.5, v - 3.0), vec2(abs(q.x) - s * 0.5, v - 3.0)) * 1.4);
     }
   }
   // Styles with their own patterns.
@@ -620,7 +622,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
       c = mix(c, vec3(0.03), upto(abs(q.x), 0.25, e) * band(q.y, -0.10, 0.10, g)); c = mix(c, vec3(0.72, 0.70, 0.64), digits(num, len, vec2(q.x / (len * 0.078) + 0.5, q.y / 0.14 + 0.5), g / 0.14));
     }
     vec2 z = vec2(x - hw - 0.28, v - 1.95); c = mix(c, vec3(0.05), band(z.x, -0.07, 0.07, e) * band(z.y, -0.1, 0.1, g));
-    glow += uNight * LAMP * step(0.45, h11(sd * 2.1)) * (0.5 * exp(-dot(z, z) * 1.6) + 1.2 * band(z.x, -0.07, 0.07, e) * band(z.y, -0.1, 0.1, g));
+    glow += uNight * PORCH * step(0.45, h11(sd * 2.1)) * (0.5 * exp(-dot(z, z) * 1.6) + 1.2 * band(z.x, -0.07, 0.07, e) * band(z.y, -0.1, 0.1, g));
   }
   #endif
   #ifdef BIG
@@ -645,7 +647,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     } else if (r < 0.52) { // a door of steel under a lamp
       float y = v - 2.7; vec3 dc = fract(r * 31.0) < 0.4 ? vec3(0.12, 0.05, 0.035) : fract(r * 31.0) < 0.7 ? vec3(0.16, 0.16, 0.15) : vec3(0.05, 0.08, 0.075);
       c = mix(c, dc * 0.55, band(x, -0.60, 0.60, e) * upto(v, 2.24, g)); c = mix(c, dc, band(x, -0.50, 0.50, e) * band(v, 0.05, 2.16, g)); c = mix(c, vec3(0.40), near * band(x, 0.33, 0.43, e) * band(v, 0.95, 1.07, g));
-      c = mix(c, vec3(0.05), near * band(x, -0.16, 0.16, e) * band(y, -0.09, 0.11, g)); glow += uNight * LAMP * (0.65 * exp(-(x * x + min(y, 0.0) * min(y, 0.0) * 0.35 + max(y, 0.0) * 6.0)) + 1.2 * band(x, -0.14, 0.14, e) * band(y, -0.08, 0.02, g));
+      c = mix(c, vec3(0.05), near * band(x, -0.16, 0.16, e) * band(y, -0.09, 0.11, g)); glow += uNight * PORCH * (0.65 * exp(-(x * x + min(y, 0.0) * min(y, 0.0) * 0.35 + max(y, 0.0) * 6.0)) + 1.2 * band(x, -0.14, 0.14, e) * band(y, -0.08, 0.02, g));
     } else if (r < 0.66) { // the outlet of a kitchen, with its trail
       float y = v - 2.9, k = band(x, -0.36, 0.36, e) * band(y, 0.0, 0.52, g); c *= 1.0 - 0.35 * band(x, -0.3, 0.3, 0.25) * smoothstep(1.6, 0.0, -y) * step(y, 0.0);
       c = mix(c, vec3(0.36, 0.36, 0.34) * (1.0 - 0.45 * band(fract(y / 0.104), 0.0, 0.4, g / 0.104)), k);
@@ -663,7 +665,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     if (r < 0.45 && w > 4.0) {
       vec3 dc = r < 0.15 ? vec3(0.20, 0.20, 0.19) : r < 0.3 ? vec3(0.13, 0.055, 0.04) : wall * 0.7;
       c = mix(c, dc * 0.6, band(x, -0.62, 0.62, e) * upto(v, 2.26, g)); c = mix(c, dc * (1.0 - 0.2 * band(v, 1.9, 2.2, g)), band(x, -0.52, 0.52, e) * band(v, 0.06, 2.18, g)); c = mix(c, vec3(0.42), band(x, 0.34, 0.44, e) * band(v, 0.95, 1.08, g));
-      c = mix(c, vec3(0.06), band(x, -0.18, 0.18, e) * band(y, -0.10, 0.12, g)); glow += uNight * LAMP * (0.7 * exp(-(x * x + min(y, 0.0) * min(y, 0.0) * 0.35 + max(y, 0.0) * 6.0)) + 1.2 * band(x, -0.16, 0.16, e) * band(y, -0.08, 0.02, g));
+      c = mix(c, vec3(0.06), band(x, -0.18, 0.18, e) * band(y, -0.10, 0.12, g)); glow += uNight * PORCH * (0.7 * exp(-(x * x + min(y, 0.0) * min(y, 0.0) * 0.35 + max(y, 0.0) * 6.0)) + 1.2 * band(x, -0.16, 0.16, e) * band(y, -0.08, 0.02, g));
     }
   }
   if (old_ad) { // an old advertisement, painted on the brick and mostly gone
@@ -724,7 +726,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     c = mix(c, b, k * (1.0 - far));
     vec2 z = vec2(abs(du) - w - 0.36, dy - 2.05); float lantern = big ? band(z.x, -0.07, 0.07, e) * band(z.y, -0.16, 0.16, g) : 0.0;
     c = mix(c, vec3(0.03), lantern);
-    glow += uNight * (LAMP * (big ? 0.55 * exp(-dot(z, z) * 2.2) + 1.3 * lantern : 0.34 * exp(-(du * du * 2.0 + (dy - 2.45) * (dy - 2.45) * 1.2))) + pn * k * vec3(0.95, 0.62, 0.3) * (big ? 0.8 : 0.55 * step(0.3, h11(sd * 5.1))));
+    glow += uNight * (PORCH * (big ? 0.55 * exp(-dot(z, z) * 2.2) + 1.3 * lantern : 0.34 * exp(-(du * du * 2.0 + (dy - 2.45) * (dy - 2.45) * 1.2))) + pn * k * vec3(0.95, 0.62, 0.3) * (big ? 0.8 : 0.55 * step(0.3, h11(sd * 5.1))));
   }
   #ifdef BIG
   if (tall_ && door) { // the front of a church: stone around the door, a round window or a tall one over it, a name in the stone

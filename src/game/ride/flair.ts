@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { audio } from '../../core/audio';
 import type { Fx } from '../../render/fx';
-import { U } from '../../render/materials';
+import { snowAt, U, wetAt } from '../../render/materials';
 import { C } from '../../world/classes';
 import type { World } from '../../world/world';
 import type { Def, Vehicle } from '../vehicles';
@@ -80,7 +80,7 @@ export class Flair {
   }
   /** It stands on the ground now: dust flies out from under it, by the ground it is on. */
   private thump(v: Vehicle) {
-    const d = v.def, F = this.fx, long = max(...d.off) + d.r, snow = U.uSnow.value > 0.3, wet = U.uWet.value > 0.45, air = d.kind === 'air' || d.kind === 'hover', n = Math.round((air ? 14 : 8) + long * 4), color = snow ? 0xf4f8fb : wet ? 0xdfe8ec : LOOSE.has(v.cls) ? 0xdcc797 : 0xe4e0d6;
+    const d = v.def, F = this.fx, long = max(...d.off) + d.r, snow = snowAt(v.x, v.z) > 0.3, wet = wetAt(v.x, v.z) > 0.45, air = d.kind === 'air' || d.kind === 'hover', n = Math.round((air ? 14 : 8) + long * 4), color = snow ? 0xf4f8fb : wet ? 0xdfe8ec : LOOSE.has(v.cls) ? 0xdcc797 : 0xe4e0d6;
     for (let i = 0; i < n; i++) { const a = (i / n) * 2 * PI + 0.2 * random(), [x, z] = v.forward(cos(a) * long * 0.8, sin(a) * d.r * 0.9), [ox, oz] = v.forward(cos(a) * long * 1.3, sin(a) * d.r * 2), k = air ? 3 : 1.4; F.add(x, v.y + 0.08, z, (ox - x) * k, 0.35 + 0.3 * random(), (oz - z) * k, 0.45 + 0.3 * random(), 0.12 + 0.05 * d.r, color, snow ? 0.5 : 0.3, 0.7, 0.4); }
     if (d.id === 'goat') { audio.play('bleat', 0.6); audio.play('land', 0.6); } else if (d.kind === 'air') audio.hiss(220, 0.7, 0.2, 0.3, 0, 0.03, 'lowpass', 120); else if (d.kind === 'hover') audio.hiss(320, 0.6, 0.25, 0.5, 0, 0.05, 'lowpass', 900); else if (d.r > 0.5) { audio.play('bump', 0.28); audio.tone(520, 0.02, 0.12, 'triangle', 0.05, 0.01, 430); } else { audio.play('land', 0.55); audio.tone(1900, 0.02, 0.09, 'triangle', 0.02, 0.003, 1500); audio.tone(1240, 0.018, 0.12, 'triangle', 0.07, 0.003); }
   }
@@ -90,7 +90,7 @@ export class Flair {
     this.tracks.update(dt);
     if (v !== this.was) { this.was = v; this.last.fill(null); this.squeal = 0; }
     const c = v?.model.craft, slip = v && riding && c && v.grounded && v.def.kind === 'ground' ? c.slip : 0;
-    this.squeal += (slip * (v && HARD.has(v.cls) && U.uSnow.value < 0.3 ? (U.uWet.value > 0.45 ? 0.35 : 1) : 0) - this.squeal) * lag(dt, 0.05);
+    this.squeal += (slip * (v && HARD.has(v.cls) && snowAt(v.x, v.z) < 0.3 ? (wetAt(v.x, v.z) > 0.45 ? 0.35 : 1) : 0) - this.squeal) * lag(dt, 0.05);
     audio.loop('skid', this.squeal > 0.02 ? 0.12 * this.squeal * (v && v.def.r > 0.5 ? 1.3 : 0.7) : 0, v && v.def.r > 0.5 ? 0.85 + 0.2 * this.squeal : 1.35);
     if (!v || !(dt > 0)) return;
     if (v.age >= 0 && v.landed) { v.landed = false; this.thump(v); }
@@ -101,7 +101,7 @@ export class Flair {
 
   /** Tracks in snow and sand, and what a tyre leaves that does not turn. */
   private marks(v: Vehicle, slip: number) {
-    const d = v.def, W = this.world, car = d.r > 0.5, s = abs(v.speed), snow = U.uSnow.value > 0.3, soil = snow || LOOSE.has(v.cls), deep = !v.grounded || s < 0.3 ? 0 : soil ? (snow ? 0.17 : 0.2) + 0.12 * slip : HARD.has(v.cls) && slip > 0.35 && s > 1 ? 0.34 * slip * (U.uWet.value > 0.45 ? 0.4 : 1) : 0, w = car ? d.r * 0.8 : 0;
+    const d = v.def, W = this.world, car = d.r > 0.5, s = abs(v.speed), snow = snowAt(v.x, v.z) > 0.3, soil = snow || LOOSE.has(v.cls), deep = !v.grounded || s < 0.3 ? 0 : soil ? (snow ? 0.17 : 0.2) + 0.12 * slip : HARD.has(v.cls) && slip > 0.35 && s > 1 ? 0.34 * slip * (wetAt(v.x, v.z) > 0.45 ? 0.4 : 1) : 0, w = car ? d.r * 0.8 : 0;
     for (const i of car ? [0, 1] : [2]) {
       const [x, z] = v.forward(-d.base / 2, i === 2 ? 0 : i ? -w : w), q = this.last[i];
       if (!deep) { this.last[i] = null; continue; }
@@ -113,7 +113,7 @@ export class Flair {
   }
   /** White breath of a warm engine in the cold; otherwise only a little when it has to work. */
   private smoke(dt: number, v: Vehicle, at: readonly [number, number, number]) {
-    const cold = U.uLeaf.value < 0.12 || U.uSnow.value > 0.1, s = abs(v.speed), work = max(0, v.feel.gas) * soft(6, 0, s);
+    const cold = U.uLeaf.value < 0.12 || snowAt(v.x, v.z) > 0.1, s = abs(v.speed), work = max(0, v.feel.gas) * soft(6, 0, s);
     if (!cold && work < 0.35) return;
     if ((this.puff -= dt * (cold ? 7 + 9 * v.throttle : 9 * work)) > 0) return;
     this.puff = 1;

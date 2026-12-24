@@ -1,3 +1,4 @@
+import { parkedShade, quad } from '../render/contact';
 import * as THREE from 'three';
 import { C, RAISE, isWater } from './classes';
 import { CollisionWorld, inRing, slab, stoop, type Post, type Prism, type Seg, type Solids } from './collision';
@@ -10,7 +11,7 @@ import { HUNG } from './hung';
 import { LANDINGS } from './landings';
 import { treadAt, Walks } from './walk';
 import { Green } from './green';
-import { PEN, type Grown } from './build/grow';
+import { BANKS, PEN, type Grown } from './build/grow';
 import { HeightGrid, docked, type GroundGeo, type Level } from './build/ground';
 import type { BoxGeo } from './build/buildings';
 import type { FacadeGeo } from './build/facades';
@@ -98,7 +99,7 @@ export class World {
   get grove() { return this.green.grove; }
   get yards() { return this.green.yards; }
   get sprigs() { return this.green.sprigs; }
-  private cars = new Spread([{ lod: [0, 1, 2].map((l) => bodies(new THREE.BufferGeometry(), l as 0)), mat: this.mat.car, depth: parkedDepth() }], true, [46, 140, 400], 1);
+  private cars = new Spread([{ lod: [0, 1, 2].map((l) => bodies(new THREE.BufferGeometry(), l as 0)), mat: this.mat.car, depth: parkedDepth() }, { lod: [quad(), quad(), quad()], mat: parkedShade(), flat: 2 }], true, [46, 140, 400], 1);
   /** Tiles of distant buildings, the tall ones first in each, and their trees, thinned out with distance. */
   private fars: { g: THREE.BufferGeometry; tall: number; /** Those over 20 m. */ high: number; all: number; x: number; z: number; I: number; J: number; trees: THREE.InstancedBufferGeometry | null; n: number }[] = [];
   /** Fewer details for phones. */
@@ -329,10 +330,11 @@ export class World {
    *  railings of bridges, which still hold people: the module draws others. `raised` takes painted lines and slivers of sidewalk and
    *  lawn out of a road the module paves, above that many metres; with `beside` only what is drawn of slivers, where the module has a sidewalk.
    *  `earth` turns bare earth into lawn, where the map still has a building site.
-   *  `posts` leaves out the posts under a canopy. `swept` keeps the blanket of snow off a convex ring, `plants` yards and small plants off any. */
-  clearing(ring: [number, number][], o: { trees?: boolean; furniture?: boolean; cars?: boolean; buildings?: boolean; decks?: boolean; doors?: boolean; bare?: boolean; rails?: boolean; raised?: number; beside?: boolean; earth?: boolean; posts?: boolean; swept?: boolean; plants?: boolean } = {}) {
-    const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), { trees = true, furniture = true, cars = true, buildings = false, decks = false, doors = false, bare = false, rails = false, raised, beside = false, earth = false, posts = false, swept = false, plants = false } = o;
-    this.clearings.push({ ring, box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], what: (trees ? 1 : 0) | (furniture ? 2 : 0) | (cars ? 4 : 0) | (buildings ? 8 : 0) | (decks ? 16 : 0) | (doors ? 32 : 0) | (bare ? 64 : 0) | (rails ? 128 : 0) | (raised === undefined ? 0 : beside ? 512 : 256) | (earth ? 1024 : 0) | (posts ? 2048 : 0) | (swept ? 8192 : 0) | (plants ? PEN : 0), y: raised });
+   *  `posts` leaves out the posts under a canopy and the girders under a raised railroad. `swept` keeps the blanket of snow off a convex ring, `plants` yards and small plants off any. `banks` leaves out the walls that the map has put into
+   *  banks beside streets, with the ground on top of them: for somebody who cuts a bank back farther. */
+  clearing(ring: [number, number][], o: { trees?: boolean; furniture?: boolean; cars?: boolean; buildings?: boolean; decks?: boolean; doors?: boolean; bare?: boolean; rails?: boolean; raised?: number; beside?: boolean; earth?: boolean; posts?: boolean; swept?: boolean; plants?: boolean; banks?: boolean } = {}) {
+    const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), { trees = true, furniture = true, cars = true, buildings = false, decks = false, doors = false, bare = false, rails = false, raised, beside = false, earth = false, posts = false, swept = false, plants = false, banks = false } = o;
+    this.clearings.push({ ring, box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], what: (trees ? 1 : 0) | (furniture ? 2 : 0) | (cars ? 4 : 0) | (buildings ? 8 : 0) | (decks ? 16 : 0) | (doors ? 32 : 0) | (bare ? 64 : 0) | (rails ? 128 : 0) | (raised === undefined ? 0 : beside ? 512 : 256) | (earth ? 1024 : 0) | (posts ? 2048 : 0) | (swept ? 8192 : 0) | (plants ? PEN : 0) | (banks ? BANKS : 0), y: raised });
   }
   /** Whether a module paves the road at a point itself, on a ring of `raised` clearing. */
   paved(x: number, z: number) { return this.clearings.some((c) => c.what & 256 && inRing(new Float32Array(c.ring.flat()), x, z)); }
@@ -787,7 +789,7 @@ function byteTexture(a: Uint8Array, w: number, h: number) {
 }
 
 /** A parked car as it is drawn (render/bodies.ts): its body up to the windows, and the cabin on top of it. One can stand on either. */
-function carPrisms(x: number, z: number, a: number, y: number, type: number): Prism[] {
+export function carPrisms(x: number, z: number, a: number, y: number, type: number): Prism[] {
   const c = Math.cos(a), s = Math.sin(a), { x: X, belt, roof, half } = CABINS[type], l = CARS[type][0] / 2, box = (x0: number, x1: number, w: number, z0: number, z1: number): Prism => {
     const r = new Float32Array(8);
     [[x1, w], [x1, -w], [x0, -w], [x0, w]].forEach(([p, q], i) => { r[i * 2] = x + p * c + q * s; r[i * 2 + 1] = z - p * s + q * c; });
