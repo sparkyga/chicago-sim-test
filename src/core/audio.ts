@@ -39,6 +39,8 @@ class Audio {
   sleep(on: boolean) { if (!on) this.wake(); else void this.ctx?.suspend().catch(() => {}); }
   private wake() { void this.ctx?.resume().catch(() => {}); } // refused until the next touch
 
+  /** The browser has not allowed any sound yet. */
+  get waits() { return this.ctx?.state === 'suspended' && !document.hidden; }
   /** Is anybody listening? */
   get on() { return !!this.ctx && !this.hushed && this.vol > 0; }
   /** Side of the next notes, -1 left to 1 right. Set it back to 0 afterwards. */

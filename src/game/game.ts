@@ -257,6 +257,7 @@ export class Game {
   ask(who: string, line: string, options: string[], leave = 'Never mind'): Promise<number | null> {
     this.answer(null);
     this.question.open(who, line, options, leave, this.hud.name('Backspace', 'Backspace'));
+    if (this.input.padded) this.question.step(1); // so that A takes the first one
     return new Promise((done) => { this.asking = { done, n: options.length, x: this.player.x, z: this.player.z }; });
   }
   private answer(i: number | null) { const a = this.asking; this.asking = null; this.question.close(); if (a) { if (i !== null) audio.play('click'); a.done(i); } }
@@ -272,6 +273,8 @@ export class Game {
     this.player.autoRun = false;
     for (const f of this.onEmote) f(e.id);
   }
+  /** Take what the wheel points at, for controllers. */
+  pickGesture() { const i = this.wheel.picked; if (i >= 0) { this.wheel.close(); this.gesture(i); } }
   /** Open the wheel until something is picked, for phones. */
   gestures() { if (this.wheel.on) this.wheel.close(); else { this.wheel.open(this.locked); this.wheelStays = true; } }
 

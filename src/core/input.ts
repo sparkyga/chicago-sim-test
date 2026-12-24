@@ -28,6 +28,10 @@ export class Input {
   private lost = new Set<string>();
   private padAxis: [number, number] = [0, 0];
   private buttons = new Set<number>();
+  /** Which controller is in use: the one that moved last. Some computers report one that nobody holds. */
+  private which = -1;
+  /** Pressing the left stick once keeps running until one stops, since nobody can hold it down while steering with it. Seconds it is on, and held. */
+  private sprint = { on: false, held: 0, rest: 0 };
   /** The last input came from a controller. */
   padded = false;
   /** A controller is connected. */
@@ -172,7 +176,11 @@ export class Input {
   /** Read a controller, if one is connected. Standard layout: left stick moves, right stick looks. */
   poll(dt: number) {
     let g: Gamepad | null | undefined;
-    try { g = navigator.getGamepads?.().find((p) => p && p.mapping === 'standard' && p.connected); } catch { /* not allowed on this page */ }
+    try {
+      const all = navigator.getGamepads?.().filter((p) => !!p && p.mapping === 'standard' && p.connected) as Gamepad[] | undefined, live = all?.find((p) => p.buttons.some((b) => b.pressed) || p.axes.some((v) => Math.abs(v) > 0.5));
+      if (live) this.which = live.index;
+      g = all?.find((p) => p.index === this.which) ?? all?.[0];
+    } catch { /* not allowed on this page */ }
     this.pressed.clear();
     this.sees = !!g;
     if (!g) { this.padded = false; for (const c of this.pad) this.lost.add(c); this.pad.clear(); this.padAxis = [0, 0]; this.buttons.clear(); return; }
@@ -185,6 +193,11 @@ export class Input {
     const now = new Set<string>();
     g.buttons.forEach((b, i) => { if (!b.pressed) this.buttons.delete(i); else if (!this.buttons.has(i)) { this.buttons.add(i); this.pressed.add(i); } });
     for (const [i, c] of PAD) if (g.buttons[i]?.pressed) now.add(c);
+    const S = this.sprint, down = !!g.buttons[10]?.pressed;
+    if (this.pressed.has(10)) { S.on = !S.on; S.held = 0; } else if (down) S.held += dt; else if (S.held > 0.35) { S.on = false; S.held = 0; }
+    S.rest = Math.hypot(...this.padAxis) > 0.1 || down ? 0 : S.rest + dt;
+    if (S.rest > 0.3 || !this.active) S.on = false;
+    if (S.on) now.add('ShiftLeft'); else now.delete('ShiftLeft');
     for (const c of this.spent) if (!now.delete(c)) this.spent.delete(c);
     for (const c of now) if (!this.pad.has(c)) { this.edge.add(c); this.lost.delete(c); }
     this.pad = now;

@@ -93,8 +93,12 @@ async function boot() {
     [player.x, player.z] = [first.x, first.z];
     player.yaw = first.yaw;
 
-    let unseen = 0, started = false, last = performance.now(), fps = 0, frames = 0, fpsAt = last, slow = 0;
-    const play = () => { started = true; input.active = true; hud.showStart(false); input.lock(); audio.start(); audio.hush(false); };
+    let unseen = 0, started = false, told = false, last = performance.now(), fps = 0, frames = 0, fpsAt = last, slow = 0;
+    const play = () => {
+      started = true; input.active = true; hud.showStart(false); input.lock(); audio.start(); audio.hush(false);
+      // A press on a controller does not count for browsers when it comes to sound.
+      if (input.padded) setTimeout(() => { if (audio.waits && input.padded && !told) { told = true; hud.say('No sound yet: this browser wants a click or a key first', 6); } }, 1500);
+    };
     /** Controller buttons that belong to the interface: closing menus, answering questions. */
     const pads = new PadMenu(menu, hud, input), pad = (dt: number) => {
       const down = input.pressed, Q = game.question, any = (...b: number[]) => b.some((i) => down.has(i));
@@ -103,7 +107,7 @@ async function boot() {
       if (any(9)) { menu.open('help'); return; }
       // B stops a timed run or turns a question down. In the air it comes down, and in the tutorial it would skip too easily.
       if (any(1) && (!Q.root.hidden || !(game.tutorial.running || ['pack', 'air'].includes(game.garage.def?.kind ?? '')))) hud.skip();
-      if (Q.root.hidden) return;
+      if (Q.root.hidden) { if (any(0) && game.wheel.on) { game.pickGesture(); input.clear(); } return; } // not a jump
       if (any(12, 14)) Q.step(-1); else if (any(13, 15)) Q.step(1); else if (any(0)) Q.take(); else return;
       input.clear(); // not the garage, the journal or a jump
     };
