@@ -98,6 +98,42 @@ function flatten(a: Pack['a']) {
   }
 }
 
+/** How much of both walls the cut corner of a tavern takes, and how much of the walls the turret over it covers, in metres. */
+export const CUT = 1.65, TURRET = 0.28;
+/** Corner shops of the old days have their door in a corner that is cut off. The outline itself changes, so that one can walk up to the door. */
+export function cutCorners(a: Pack['a']) {
+  const { bp0, pr0, rv0, vxy, vf, bstyle, bflag, byear, proof } = a, cuts = new Map<number, number[]>(); // vertex: the two that take its place
+  for (let b = 0; b < bstyle.length; b++) {
+    const st = bstyle[b];
+    if (!(bflag[b] & 1) || bflag[b] & 20 || proof[bp0[b]] >= 0 || st !== STYLE.STORE && st !== STYLE.BRICK && st !== STYLE.COURTYARD && st !== STYLE.GREYSTONE || (byear?.[b] ?? 0) > 135 || dice(a.brow?.[b] ?? a.bseed[b], 81) > 0.62) continue;
+    const s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], n = e - s, at = (i: number) => s + ((i - s + n) % n);
+    let best = -1, most = 0;
+    for (let j = s; j < e; j++) {
+      const i = at(j - 1), k = at(j + 1), ax = vxy[j * 2] - vxy[i * 2], az = vxy[j * 2 + 1] - vxy[i * 2 + 1], bx = vxy[k * 2] - vxy[j * 2], bz = vxy[k * 2 + 1] - vxy[j * 2 + 1], l = Math.hypot(ax, az), m = Math.hypot(bx, bz);
+      if ((vf[i] & 11) !== 2 || (vf[j] & 11) !== 2 || l < 520 || m < 520 || Math.abs(ax * bx + az * bz) > 0.26 * l * m || ax * bz - az * bx > 0) continue; // two fronts that meet square, not in an inner corner, nothing hung on them
+      if (Math.min(l, m) > most) { most = Math.min(l, m); best = j; }
+    }
+    if (best < 0) continue;
+    const X = vxy[best * 2], Z = vxy[best * 2 + 1];
+    for (let r = pr0[bp0[b]]; r < pr0[bp0[b + 1]]; r++) for (let s = rv0[r], e = rv0[r + 1], n = e - s, j = s; j < e; j++) { // the parts on top too
+      if (Math.abs(vxy[j * 2] - X) > 6 || Math.abs(vxy[j * 2 + 1] - Z) > 6) continue;
+      const i = s + ((j - s - 1 + n) % n), k = s + ((j - s + 1) % n), l = Math.hypot(vxy[i * 2] - X, vxy[i * 2 + 1] - Z), m = Math.hypot(vxy[k * 2] - X, vxy[k * 2 + 1] - Z), c = CUT * 100;
+      if (l > 400 && m > 400) cuts.set(j, [X + ((vxy[i * 2] - X) * c) / l, Z + ((vxy[i * 2 + 1] - Z) * c) / l, X + ((vxy[k * 2] - X) * c) / m, Z + ((vxy[k * 2 + 1] - Z) * c) / m]);
+    }
+  }
+  if (!cuts.size) return;
+  const V = new Int16Array(vxy.length + cuts.size * 2), F = new Uint8Array(vf.length + cuts.size), R = new Uint32Array(rv0.length);
+  for (let r = 0, o = 0; r + 1 < rv0.length; r++) {
+    R[r] = o;
+    for (let j = rv0[r]; j < rv0[r + 1]; j++) {
+      const c = cuts.get(j);
+      if (c) { V.set([Math.round(c[0]), Math.round(c[1])], o * 2); F[o++] = 2; V.set([Math.round(c[2]), Math.round(c[3])], o * 2); F[o++] = vf[j]; } else { V[o * 2] = vxy[j * 2]; V[o * 2 + 1] = vxy[j * 2 + 1]; F[o++] = vf[j]; }
+    }
+    R[r + 1] = o;
+  }
+  a.vxy = V; a.vf = F; a.rv0 = R;
+}
+
 /** Measure the ground before every front door, in decimetres. Houses at the edge of the sidewalk have their door at its level, and steps end before it. */
 export function settle(a: Pack['a'], size: number) {
   const n = a.bstyle?.length ?? 0, yard = new Uint8Array(n).fill(255), { bp0, pr0, rv0, vxy, vf } = a, cls = a.cls as Uint8Array | undefined, c = size / 2;
@@ -209,7 +245,7 @@ export interface Bay { u: number; w: number; d: number; kind: number }
 export interface Front { bays: Bay[]; doors: number[]; /** How many equal stretches a long front repeats. */ n: number }
 export function frontOf(k: Look, L: number, lv: number, shop: boolean, door: boolean): Front {
   const st = k.style, home = st === STYLE.BRICK || st === STYLE.GREYSTONE || st === STYLE.FRAME || st === STYLE.MODERN || st === STYLE.STORE || st === STYLE.COURTYARD, some = home && !!k.bay && lv >= 2 && lv <= 7;
-  if (door && !shop && L > 7 && (st === STYLE.BIGBOX || st === STYLE.CIVIC && k.trade !== PUBLIC.FIRE || st === STYLE.INDUSTRIAL && k.trade)) {
+  if ((door || st === STYLE.BIGBOX && L > 24) && !shop && L > 7 && (st === STYLE.BIGBOX || st === STYLE.CIVIC && k.trade !== PUBLIC.FIRE || st === STYLE.INDUSTRIAL && k.trade)) {
     const w = st === STYLE.CIVIC ? Math.min(7.4, L * 0.6) : Math.min(10, L * 0.55), u = L / 2 + (st === STYLE.CIVIC ? 0 : (dice(k.row, 34) - 0.5) * Math.max(0, L - w - 2) * 0.7);
     return { bays: [{ u, w, d: 0.5, kind: 4 }], doors: [], n: 1 };
   }

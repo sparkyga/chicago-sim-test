@@ -170,8 +170,8 @@ vec4 shopRoom(vec2 p, vec2 eye, int tr, float r, float px) {
       vec2 q = k == 0 ? b : p - eye * 1.9; float tall = k == 0 ? 2.3 : 1.25, w = tr == 13 ? 0.065 : 0.15;
       if (q.y < 0.18 || q.y > tall || k == 1 && fract(q.x / 3.3 + r) > 0.70) continue;
       vec2 s = vec2(q.x / w, (q.y - 0.18) / 0.36), i = floor(s) + vec2(sd, float(k) * 9.0), f = fract(s); vec2 lot = vec2(floor(i.x / (tr == 13 ? 1.0 : 4.0)), i.y);
-      float half_ = tr == 16 && f.y > 0.48 ? 0.14 : 0.42, h = tr == 16 ? 0.80 : 0.42 + 0.42 * h21(lot + 3.0);
-      vec3 what = tr == 16 ? pick(h21(lot), vec3(0.20, 0.10, 0.02), vec3(0.03, 0.11, 0.04), vec3(0.30, 0.28, 0.22), vec3(0.12, 0.03, 0.02)) : tr == 15 ? pick(h21(i), vec3(0.36, 0.06, 0.09), vec3(0.05, 0.15, 0.04), vec3(0.38, 0.26, 0.05), vec3(0.34, 0.30, 0.30)) : pick(h21(lot), vec3(0.26, 0.07, 0.04), vec3(0.06, 0.12, 0.17), vec3(0.34, 0.26, 0.12), vec3(0.24, 0.24, 0.21));
+      float half_ = tr == 16 && f.y > 0.48 ? 0.14 : tr == 15 ? 0.40 * sqrt(max(1.0 - pow((f.y - 0.48) / 0.40, 2.0), 0.0)) + 0.05 : tr == 10 ? 0.46 * sqrt(max(1.0 - pow(f.y / 0.42, 2.0), 0.0)) : 0.42, h = tr == 16 || tr == 15 ? 0.86 : 0.42 + 0.42 * h21(lot + 3.0);
+      vec3 what = tr == 16 ? pick(h21(lot), vec3(0.20, 0.10, 0.02), vec3(0.03, 0.11, 0.04), vec3(0.30, 0.28, 0.22), vec3(0.12, 0.03, 0.02)) : tr == 15 ? (f.y < 0.30 ? vec3(0.04, 0.10, 0.03) : pick(h21(i), vec3(0.36, 0.06, 0.09), vec3(0.05, 0.15, 0.04), vec3(0.38, 0.26, 0.05), vec3(0.34, 0.30, 0.30))) : tr == 10 ? mix(vec3(0.20, 0.10, 0.035), vec3(0.34, 0.21, 0.09), h21(lot)) : pick(h21(lot), vec3(0.26, 0.07, 0.04), vec3(0.06, 0.12, 0.17), vec3(0.34, 0.26, 0.12), vec3(0.24, 0.24, 0.21));
       vec3 s1 = mix(wood * 0.45, what, step(abs(f.x - 0.5), half_) * step(f.y, h)); s1 = mix(s1, wood * 1.2, step(0.90, f.y));
       c = mix(mix(wood * 0.45, what, 0.45), s1, near);
     }
@@ -180,7 +180,7 @@ vec4 shopRoom(vec2 p, vec2 eye, int tr, float r, float px) {
     if (tr == 1 && abs(b.y - 1.75) < 0.45) { vec2 s = vec2(b.x / 0.11, (b.y - 1.30) / 0.45), f = fract(s); c = mix(vec3(0.34, 0.20, 0.07), pick(h21(floor(s) + sd), vec3(0.22, 0.09, 0.015), vec3(0.05, 0.13, 0.05), vec3(0.42, 0.36, 0.24), vec3(0.16, 0.03, 0.02)), near * step(abs(f.x - 0.5), f.y > 0.55 ? 0.13 : 0.36) * step(f.y, 0.86)); lamp = 0.35; }
     else if (tr != 1) { vec2 s = vec2(fract(b.x / 1.7 + r) - 0.5, b.y - 1.75) * vec2(1.7, 1.0); if (abs(s.x) < 0.42 && abs(s.y) < 0.30) c = abs(s.x) > 0.38 || abs(s.y) > 0.26 ? wood * 0.5 : pick(h11(floor(b.x / 1.7 + r) + sd), vec3(0.30, 0.10, 0.06), vec3(0.08, 0.15, 0.18), vec3(0.36, 0.30, 0.18), vec3(0.10, 0.12, 0.07)); }
     vec2 q = p - eye * 1.7; float i = floor(q.x / 1.15), x = (fract(q.x / 1.15) - 0.5) * 1.15; // tables, somebody at some of them, a lamp over each
-    if (h11(i + sd) < 0.45) { float who = min(length((vec2(abs(x) - 0.33, q.y - 1.22)) * vec2(1.0, 0.85)) - 0.10, length((vec2(abs(x) - 0.35, q.y - 0.86)) * vec2(1.0, 0.62)) - 0.17); c = mix(c, vec3(0.055, 0.05, 0.055), step(who, 0.0) * step(0.4, q.y) * near); }
+    if (h11(i + sd) < 0.45) { float who = min(min(length(vec2(abs(x) - 0.34, q.y - 1.29)) - 0.085, max(abs(abs(x) - 0.35) - 0.04, abs(q.y - 1.15) - 0.1)), length((vec2(abs(x) - 0.37, q.y - 0.84)) * vec2(1.0, 0.58)) - 0.185); c = mix(c, vec3(0.055, 0.05, 0.055), step(who, 0.0) * step(0.4, q.y) * near); }
     c = mix(c, wood * 1.5, max(step(abs(q.y - 0.75), 0.028) * step(abs(x), 0.36), step(abs(x), 0.03) * step(q.y, 0.75) * step(0.0, q.y)) * near);
     vec2 l = vec2(x, q.y - 2.12); float bulb = step(length(l * vec2(1.0, 1.3)), 0.115); c = mix(c, vec3(0.05), step(abs(x), 0.012) * step(2.2, q.y) * near); c = mix(c, vec3(0.42, 0.32, 0.18), bulb); lamp = max(lamp, bulb * 2.6 + 0.22 * exp(-dot(l, l) * 5.0));
   } else if (g == 2) { // clothes on a rail, frames, furniture
@@ -354,9 +354,9 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   if (loggia) { a = cw * 0.5 - 0.12; lo = 0.06; hi = fh - 0.30; dep = 1.15; }
   vec2 id = vec2(iu * 13.7 + sd * 1.7, iv * 31.3 + floor(L * 3.0) * 1.9);
   bool door = ent && kind == 2 && !shop && ground && L > 1.9 && st > 0.5 && st < 13.5 && !hall && !engines;
-  bool dock = st > 6.5 && st < 7.5 && !shopH && !hall && kind != 0 && ground && iv < 0.5 && H > 4.6 && cw > 3.4 && h21(id + 40.0) < (side ? 0.5 : 0.24);
-  if (dock || engines && v < 4.6) on = 0.0;
   float du = u - lk.w / 255.0 * L;
+  bool dock = !(door && abs((iu + 0.5) * cw - (u - du)) < 3.2) && st > 6.5 && st < 7.5 && !shopH && !hall && kind != 0 && ground && iv < 0.5 && H > 4.6 && cw > 3.4 && h21(id + 40.0) < (side ? 0.5 : 0.24);
+  if (dock || engines && v < 4.6) on = 0.0;
   bool big = st > 3.5 && st < 4.5 && L > 3.0 || st > 8.5 && st < 12.5;
   if (door && (iv + 1.0) * fh < (big ? 3.6 : 2.4) + fh) { float w = abs((iu + 0.5) * cw - (u - du)); if (w < a + (big ? 1.5 : 0.95)) on = 0.0; }
   if ((mark & 4) != 0 && !side && lvw > 1.5 && iv > 0.5 && iv < lvw) wall = mix(wall, trim, 0.92 * band(fv, lo - 0.30, lo - 0.10, g));
@@ -424,6 +424,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     }
     if (lobby) { cur = 0.0; vec2 k = q - eye * 2.2; room = mix(vec3(0.20, 0.155, 0.11), vec3(0.28, 0.25, 0.21), step(0.5, h11(sd))) * (0.55 + 0.2 * k.y); room = mix(room, vec3(0.07, 0.06, 0.05), step(k.y, 0.25)); room = mix(room, vec3(0.03, 0.09, 0.03), step(length((k - vec2(0.0, 1.2)) * vec2(1.0, 0.7)), 0.34) * step(0.55, rnd)); }
     float shade = sn > 0.05 ? 1.0 - 0.5 * (1.0 - band(q.x + sun.x * dep, -a, a, 0.02) * step(q.y + sun.y * dep, hi)) : 1.0;
+    if (store && !side) { vec4 s4 = shopRoom(vec2(q.x + 40.0 + u - fu, fv), eye, fract(sd * 0.61) < 0.4 ? 9 : fract(sd * 0.61) < 0.6 ? 20 : fract(sd * 0.61) < 0.8 ? 14 : 8, h11(sd + 6.0), px); room = s4.rgb * 0.75; cur = 0.0; }
     vec3 inside = mix(room, cloth * 0.62, cur * 0.9);
     bool glassy = st > 11.5 && st < 12.5;
     vec3 pane_ = mix(inside * shade, refl, glassy ? fres + 0.16 : fres * 0.8);
@@ -437,6 +438,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
       float lit = lobby ? 1.0 : step(1.0 - uLitP, h21(id + 3.3)), tv = lobby ? 0.0 : step(0.94, h21(id + 13.0));
       vec3 lamp = lobby ? room * vec3(3.4, 3.0, 2.4) : warmth(h21(id + 5.1)) * (0.42 + 0.42 * h21(id + 1.7)) * (0.62 + 0.55 * y);
       lamp = mix(lamp, vec3(0.30, 0.42, 0.75) * (0.35 + 0.4 * h11(floor(uTime * 3.0) + rnd * 91.0)), tv);
+      if (store && !side) { lamp = room * vec3(3.0, 2.8, 2.4); lit = step(0.2, h11(sd + 8.0)); tv = 0.0; }
       if (tall_) { lamp = stained(q, px, sd) * 2.4; lit = step(0.45, h11(sd + 2.0)); cur = 0.0; }
       glow += lamp * lit * uNight * box * in_ * gl * (1.0 - far) * mix(1.0, 0.62, cur) * mix(vec3(1.0), cloth * 1.9, cur * 0.6);
     }
@@ -560,7 +562,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     float r1 = h21(q), r2 = h21(q + 2.0), r3 = h21(q + 6.0), empty_ = step(0.94, h21(q + 9.0));
     vec3 paintC = r2 < 0.35 ? vec3(0.018, 0.02, 0.02) : r2 < 0.5 ? vec3(0.02, 0.05, 0.035) : r2 < 0.62 ? vec3(0.09, 0.02, 0.018) : r2 < 0.72 ? vec3(0.02, 0.035, 0.08) : r2 < 0.86 ? trim * 0.9 : vec3(0.10, 0.055, 0.03);
     vec3 sign = pick(r1, vec3(0.022, 0.024, 0.024), vec3(0.15, 0.025, 0.02), vec3(0.02, 0.065, 0.045), vec3(0.03, 0.05, 0.11)); if (r3 > 0.72) sign = vec3(0.52, 0.47, 0.36);
-    float dm = r3 < 0.5 ? 0.5 : r3 < 0.75 ? 0.2 : 0.8, dx = us - 0.3 - wide * dm, deep = band(dx, -0.62, 0.62, e);
+    float dm = r3 < 0.5 || L < 2.8 ? 0.5 : r3 < 0.75 ? 0.2 : 0.8, dx = us - 0.3 - wide * dm, deep = band(dx, -0.62, 0.62, e);
     // Panes and the room behind them: a floor, a back wall and what stands on the shelves, all further back than the glass.
     vec2 z = vec2(us, v) - eye * 0.10;
     float pw = wide / max(2.0, floor(wide / 1.7)), mu = band(fract((z.x - 0.3) / pw), 0.0, 0.05 / pw, e / pw);
@@ -583,7 +585,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     float open = step(h21(q + 4.0), 0.74) * (1.0 - empty_);
     bool cosy = sells < 6 || sells == 27; vec3 lamp = cosy ? vec3(1.0, 0.68, 0.36) : mix(vec3(1.0, 0.82, 0.56), vec3(1.0, 0.95, 0.86), step(0.5, h21(q + 5.0)));
     float seen = gl * (1.0 - dk) + tr + 0.7 * dk * step(abs(r.x), 0.36) * band(r.y, 0.28, 2.5, g);
-    glow += uNight * ins * seen * (lamp * room * (cosy ? 1.7 : 2.7) * mix(0.07, 1.0, open) + in4.w * lamp * 0.8 * open) + (1.0 - uNight) * ins * seen * in4.w * room * 0.25;
+    glow += uNight * ins * seen * (lamp * room * (sells == 1 ? 1.1 : cosy ? 1.5 : 2.5) * mix(0.07, 1.0, open) + in4.w * lamp * 0.8 * open) + (1.0 - uNight) * ins * seen * in4.w * room * 0.25;
     glow += uNight * sg * open * (r3 > 0.72 ? sign * 0.8 * (1.0 - 0.96 * ink) : inkC * ink * 1.5 + sign * 0.5);
     if (h21(q + 11.0) < 0.55 && empty_ < 0.5) { // a tube of light in the window that says OPEN
       vec2 z = (vec2(us, v) - eye * 0.14 - vec2(0.3 + wide * (dm < 0.5 ? 0.78 : 0.22), 2.02)) / vec2(0.62, 0.27); float a1 = word(31.0, z / vec2(0.86, 0.72) + 0.5), ring = band(max(abs(z.x), abs(z.y)), 0.43, 0.50, e / 0.4) * ins * (1.0 - dk);

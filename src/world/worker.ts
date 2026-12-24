@@ -3,7 +3,7 @@ import { loadPack, type Pack } from './format';
 import { HeightGrid, buildGround } from './build/ground';
 import { buildFar } from './build/buildings';
 import { PLAIN, buildFacades } from './build/facades';
-import { dress, settle } from './build/look';
+import { cutCorners, dress, settle } from './build/look';
 import { buildProps, P } from './build/props';
 import { buildCars, buildTrees } from './build/plants';
 import { buildDecks } from './decks';
@@ -112,7 +112,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       if (j.cut?.length) cutDown(a, j.cut, j.size);
       if (j.hung?.length) keepFlat(a, j.hung, j.size);
       if (j.grade?.length) regrade(a, j.grade, j.size);
-      if (a.bstyle) settle(a, j.size);
+      if (a.bstyle) { cutCorners(a); settle(a, j.size); }
       const t0 = performance.now(), H = new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [], pads: number[] = [];
       const ground = buildGround(p, j.size), facades = a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps, pads);
       const trees = buildTrees(p, j.size, H, posts, steps), cars = buildCars(p, j.size, H), decks = buildDecks(p, j.size);

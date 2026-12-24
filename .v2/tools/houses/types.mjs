@@ -1,12 +1,12 @@
 // A random handful of buildings of every type, each seen from the street in front of it, so that no kind is forgotten.
-//   node .v2/tools/houses/types.mjs out.json [--n 12] [--seed 1] [--style brick,store] [--shop 1] [--angle 28] [--far 1] [--where x,z,r] [--rear] [--air]
+//   node .v2/tools/houses/types.mjs out.json [--n 12] [--seed 1] [--style brick,store] [--shop 1] [--angle 28] [--far 1] [--where x,z,r] [--rear] [--air] [--any: any house, not so many of each kind]
 // Then: tour2 outdir --file out.json --cond bare --pre "$(cat .v2/tools/houses/bald.js)"   (bald.js hides trees and cars)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { build } from 'vite';
 const root = new URL('../../..', import.meta.url).pathname.replace(/\/$/, ''), out = `${process.env.OUT ?? '/tmp/v2out'}/types`;
 const a = process.argv.slice(2), to = a.shift(), o = { n: 12, seed: 1, angle: 28, far: 1 };
-while (a.length) { const k = a.shift().slice(2); if (['rear', 'air'].includes(k)) o[k] = 1; else o[k] = a.shift(); }
+while (a.length) { const k = a.shift().slice(2); if (['rear', 'air', 'any'].includes(k)) o[k] = 1; else o[k] = a.shift(); }
 (await import('node:fs')).mkdirSync(out, { recursive: true });
 writeFileSync(`${out}/entry.ts`, `export { parsePack } from '${root}/src/world/format'; export * from '${root}/src/world/build/look';`);
 await build({ root, configFile: false, logLevel: 'error', publicDir: false, ssr: { noExternal: true }, build: { ssr: true, outDir: `${out}/js`, emptyOutDir: false, minify: false, target: 'es2023', rollupOptions: { input: { m: `${out}/entry.ts` }, output: { entryFileNames: '[name].mjs' } } } });
@@ -31,9 +31,9 @@ for (const [i, j] of man.chunks) {
 const hit = (x, z) => (grid.get(key(x, z)) ?? []).some((q) => x > q.box[0] && x < q.box[1] && z > q.box[2] && z < q.box[3] && inside(q.ring, x, z));
 let s = Number(o.seed) * 7919 + 13; const rnd = () => ((s = (s * 48271) % 2147483647) / 2147483647);
 const spots = [], want = o.style?.split(','), at = o.where?.split(',').map(Number);
-for (let st = 0; st < 16; st++) {
+for (let st = 0; st < (o.any ? 1 : 16); st++) {
   if (want && !want.includes(NAMES[st])) continue;
-  const L = all.filter((q) => q.st === st && !(q.flag & 4) && (o.shop === undefined || !!q.shop === (o.shop === '1')) && (!at || Math.hypot(q.ring[0][0] - at[0], q.ring[0][1] - at[1]) < at[2]) && inside(play, q.ring[0][0], q.ring[0][1]));
+  const L = all.filter((q) => (o.any ? q.st > 0 && q.st < 15 : q.st === st) && !(q.flag & 4) && (o.shop === undefined || !!q.shop === (o.shop === '1')) && (!at || Math.hypot(q.ring[0][0] - at[0], q.ring[0][1] - at[1]) < at[2]) && inside(play, q.ring[0][0], q.ring[0][1]));
   for (let k = L.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [L[k], L[j]] = [L[j], L[k]]; }
   let n = 0;
   for (const q of L) {
@@ -47,7 +47,7 @@ for (let st = 0; st < 16; st++) {
       let d = 1; while (d < D && !hit(mx + dx * (d + 1), mz + dz * (d + 1))) d += 1;
       if (!ok || d > ok.d + 2) ok = { d, x: mx + dx * d, z: mz + dz * d }; if (d >= D - 1) break; }
     if (ok.d < Math.min(7, 0.4 * Math.max(l, q.h))) continue;
-    spots.push({ id: `${NAMES[st]}${n}`, look: o.air ? [ok.x, q.h + 22, ok.z, mx, q.h * 0.6, mz] : [ok.x, 1.7, ok.z, mx, Math.min(q.h * 0.46, 1.7 + ok.d * 0.55), mz], what: `${q.id} ${NAMES[st]}${q.shop ? ' shop' : ''} ${q.year} h${q.h.toFixed(1)} lv${q.lv} L${l.toFixed(0)} x${mx.toFixed(0)} z${mz.toFixed(0)}` });
+    spots.push({ id: `${o.any ? 'any' : NAMES[st]}${n}`, look: o.air ? [ok.x, q.h + 22, ok.z, mx, q.h * 0.6, mz] : [ok.x, 1.7, ok.z, mx, Math.min(q.h * 0.46, 1.7 + ok.d * 0.55), mz], what: `${q.id} ${NAMES[q.st]}${q.shop ? ' shop' : ''} ${q.year} h${q.h.toFixed(1)} lv${q.lv} L${l.toFixed(0)} x${mx.toFixed(0)} z${mz.toFixed(0)}` });
     n++;
   }
 }

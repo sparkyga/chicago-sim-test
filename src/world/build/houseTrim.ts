@@ -200,7 +200,10 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
         if (shut) { // boards all around, with a pair of windows on every floor
           const bc = [0x8b8579, 0xa39a89, 0x77716a, 0x7f8a80][sd % 4], low = Math.max(0, z0(0) - 0.2);
           S.quad([D, low, w / 2], [D, low, -w / 2], [D, h, -w / 2], [D, h, w / 2], bc, BOARDS); for (const o of [1, -1]) S.quad([o > 0 ? 0 : D, low, (o * w) / 2], [o > 0 ? D : 0, low, (o * w) / 2], [o > 0 ? D : 0, h, (o * w) / 2], [o > 0 ? 0 : D, h, (o * w) / 2], bc, BOARDS);
-          for (let k = 0; k < n; k++) for (const o of w > 3 ? [-1, 1] : [0]) { const y = z0(k) + 0.95, m = o * w * 0.24; S.quad([D + 0.02, y, m + 0.62], [D + 0.02, y, m - 0.62], [D + 0.02, y + 1.15, m - 0.62], [D + 0.02, y + 1.15, m + 0.62], 0x2d3a42, 13); }
+          for (let k = 0; k < n; k++) for (const o of w > 3 ? [-1, 1] : [0]) { // sashes in a frame
+            const y = z0(k) + 0.95, m = o * w * 0.24, lit = dice(sd, 90 + k * 2 + o) < 0.35 ? 13 : 9, at = (d: number, e: number, y0: number, y1: number, c: number, code: number) => S.quad([D + d, y0, m + e], [D + d, y0, m - e], [D + d, y1, m - e], [D + d, y1, m + e], c, code);
+            at(0.02, 0.68, y - 0.1, y + 1.27, [0xc9c2b2, 0x4a4640, 0xb8b4aa][sd % 3], 0); at(0.035, 0.56, y, y + 0.56, 0x15191c, lit); at(0.035, 0.56, y + 0.62, y + 1.17, 0x15191c, lit);
+          }
         } else for (let k = 0; k < n; k++) {
           const y = z0(k);
           if (y > 0.3) {
