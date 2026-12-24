@@ -42,7 +42,7 @@ module.exports = [
     frame(t) { if (!this.hit && this.swing(0.07, -0.02)) this.hit = t; const f = this.hitBall(); if (f && !this.on) { this.on = t; this.note('ball flies at', t, 'swing', this.hit); } },
     camera(t) {
       // Close over the batter's shoulder, slowly nearer, and with the crack after the ball, until the camera flies behind it as in the next shot.
-      const b = this.hitBall()?.ball, k = b ? R.ease((t - 2.05) / 2.1) : 0, [f, r, h, tf, tr, th] = this.way([[0, -3.35, -2.35, 1.05, 18.4, 0.9, 1.75], [2, -2.55, -2.05, 0.98, 18.4, 0.75, 1.7], [4.4, -2.2, -1.95, 1.0, 18.4, 0.6, 1.8]], t), a = this.spot(tf, tr, th), c = this.spot(f, r, h);
+      const b = this.hitBall()?.ball, k = b ? R.ease((t - 2.05) / 2.1) : 0, [f, r, h, tf, tr, th] = this.way([[0, -3.0, -2.2, 1.12, 18.4, 1.9, 1.9], [2, -2.05, -1.85, 1.08, 18.4, 2.1, 1.8], [4.4, -1.8, -1.8, 1.08, 18.4, 2.0, 1.9]], t), a = this.spot(tf, tr, th), c = this.spot(f, r, h);
       if (!b) { this.see(c, a, 40); return; }
       const m = (p, q, e) => p.map((v, i) => v + (q[i] - v) * e), q = [b.x, b.y, b.z], up = R.ease((t - 2.0) / 0.7), l = Math.hypot(q[0] - c[0], q[1] - c[1], q[2] - c[2]), near = m(c, q, Math.min(1, 12 / l));
       const over = m(c, [q[0] - 2.5, q[1] + 1.2, q[2] + 9], k ** 1.3); over[1] += 1.3 * R.ease((t - 2.05) / 0.45) * (1 - k); // over the batter's head
@@ -67,14 +67,15 @@ module.exports = [
     },
     async setup() {
       await R.go(-457.6, -3232.4, 0.2); await this.luck(63); await this.run(0.4); R.tap('KeyE'); await this.run(0.4); const H = sim.game.hawk, r = () => H.peek().round;
-      // The two regulars want the same ball. Here they stop to the left and right of it, a few steps behind.
-      r().mates.forEach((m, i) => { const step = m.step.bind(m); m.step = (...a) => { const g = r().grab?.spot; if (g && m.goal && Math.hypot(m.goal[0] - g.x, m.goal[1] - g.z) < 3) m.goal = [g.x + (i ? 2.6 : -3.4), g.z + 3.2]; step(...a); }; });
-      // A ball that comes down in the middle of the street, where no tree is over it.
-      await this.till(() => { const q = r(), g = q.grab?.spot; if (g && this.seen !== q.n) { this.seen = q.n; this.note(q.n, g.x, g.z); } if (q.phase === 'over') throw new Error('round over'); return q.phase === 'air' && g && ((Math.abs(g.x + 464) < 6 && g.z < -3236 && g.z > -3246) || g.z > -3229.5) && q.left <= 1.0 + 1 / 60; }, () => this.chase(true), 140);
+      // The two regulars want the same ball. Here they stop a few steps behind whoever plays, to the left and to the right.
+      r().mates.forEach((m, i) => { const step = m.step.bind(m); m.step = (...a) => { const g = r().grab?.spot; if (g && m.goal && Math.hypot(m.goal[0] - g.x, m.goal[1] - g.z) < 3) m.goal = [g.x + (i ? 2.7 : -3.1), g.z - 3.6]; step(...a); }; });
+      // A ball that comes down in the open, where no car stands around the lens and no tree over the catch. A new round if there was none.
+      const good = (g) => g.x > -471 && g.x < -461 && g.z > -3246 && g.z < -3225 && r().block.cars.every((c) => Math.hypot(c.x - g.x, c.z - g.z - 1.5) > 4.6);
+      await this.till(() => { const q = r(), g = q.grab?.spot; if (g && this.seen !== q.n) { this.seen = q.n; this.note(q.n, g.x, g.z, good(g)); } return q.phase === 'air' && g && good(g) && q.left <= 1.0 + 1 / 60; }, (t) => { this.chase(true); if (r().phase === 'over' && Math.floor(t * 30) % 45 === 0) R.tap('Space'); }, 260);
       this.spot = { ...r().grab.spot }; this.note(r().n, r().left, this.spot, r().me.x, r().me.z);
     },
     frame(t) { this.chase(true); const r = sim.game.hawk.peek().round; if (r.phase !== 'air' && !this.got) { this.got = t; this.note('in the glove', t, r.phase); } },
-    camera(t) { const g = this.spot, y = sim.player.y, [x, h, z, tx, th, tz] = this.way([[0, 0.75, 0.6, -3.5, -0.2, 2.5, 1], [1, 0.5, 0.8, -2.6, -0.05, 2.0, 1], [2.4, 0.1, 0.95, -2.3, 0.05, 1.7, 1]], t); this.see([g.x + x, y + h, g.z + z], [g.x + tx, y + th, g.z + tz], 58); } },
+    camera(t) { const g = this.spot, y = sim.player.y, [x, h, z, tx, th, tz] = this.way([[0, -1.3, 0.75, 3.2, 0.1, 1.9, -1], [1, -1.0, 0.9, 2.5, 0.1, 1.95, -1], [2.4, -0.5, 1.15, 2.1, 0.05, 1.6, -1]], t); this.see([g.x + x, y + h, g.z + z], [g.x + tx, y + th, g.z + tz], 58); } },
 
   { ...play, id: '604-strike', date: '2026-06-20T17:20:00-05:00',
     async setup() {
