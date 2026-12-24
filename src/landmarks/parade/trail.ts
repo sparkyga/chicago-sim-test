@@ -50,7 +50,7 @@ export class Trail {
   /** How far one gets sideways. */
   private room(x: number, y: number, z: number, nx: number, nz: number) {
     let got = 0;
-    for (const d of [0.3, 0.6, 0.9]) { const X = x + nx * d, Z = z + nz * d; if (abs(under(this.W, X, Z, y) - y) > 0.42 || !free(this.W, X, Z, y)) break; got = d; }
+    for (const d of [0.3, 0.6, 0.9]) { const X = x + nx * d, Z = z + nz * d; if (abs(under(this.W, X, Z, y) - y) > 0.42 || !free(this.W, X, Z, y, 0.32)) break; got = d; }
     return got;
   }
   /** Forget what lies before s. */
@@ -77,7 +77,7 @@ export class Trail {
   }
   private point(s: number, o: [number, number], near: number) { const p = this.p, i = this.find(s, near), a = p[i], b = p[min(p.length - 1, i + 1)], k = b.s > a.s ? max(0, min(1, (s - a.s) / (b.s - a.s))) : 0; o[0] = a.x + (b.x - a.x) * k; o[1] = a.z + (b.z - a.z) * k; return o; }
   /** Least room beside the way around s: `side` 1 is the right. */
-  narrow(s: number, side: number, near: number) { const p = this.p; let m = WIDE; for (let i = this.find(s - 0.7, near); i < p.length && p[i].s < s + 2.4; i++) m = min(m, side > 0 ? p[i].r : p[i].l); return m; }
+  narrow(s: number, side: number, near: number) { const p = this.p; let m = WIDE; for (let i = this.find(s - 1.2, near); i < p.length && p[i].s < s + 2.4; i++) m = min(m, side > 0 ? p[i].r : p[i].l); return m; }
   /** The next place beyond s at which nobody who walks gets on, or infinity. */
   gapAfter(s: number, near: number) { const p = this.p; for (let i = this.find(s, near) + 1; i < p.length; i++) if (p[i].gap) return p[i - 1].s; return Infinity; }
   /** The nearest point to a place between two distances: how far off it is, and where. */
