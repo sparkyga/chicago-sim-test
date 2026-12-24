@@ -2,6 +2,7 @@ import { folk, People, type Person } from '../../render/people';
 import type { Prism } from '../../world/collision';
 import type { World } from '../../world/world';
 import { at, CROSS, CROSS_EW, CROSS_NS, EW, greenLeft, NS, WALK, type Net, type Path } from './net';
+import { shutIn, type Shut } from './closed';
 import type { Traffic } from './traffic';
 
 /** People on foot live within FAR metres and shrink out of sight over the last few. */
@@ -38,6 +39,10 @@ export class Walkers {
   cold = false;
   /** People who stand about: locals to walk around. */
   posts: { x: number; z: number }[] = [];
+  /** Nobody strolls through here for now. */
+  shut: Shut | null = null;
+  /** Does a walk lead through the closed piece? */
+  barred(walk: number) { const b = this.shut; if (!b) return false; const L = this.net.line(walk); for (let s = 0; s < L.len + 2; s += 2) if (shutIn(b, ...at(L, Math.min(s, L.len), q))) return true; return false; }
 
   constructor(private net: Net, private world: World, private rnd: () => number) {}
 
@@ -63,7 +68,7 @@ export class Walkers {
     w.next = -1;
     for (let k = N.c0[c]; k < N.c0[c + 1]; k++) {
       const o = N.at[k];
-      if (o === w.walk || N.off[o]) continue;
+      if (o === w.walk || N.off[o] || (this.shut && this.barred(o))) continue;
       const forth = N.wa[o] === c, M = N.line(o), a = forth ? 0 : M.n - 1, b = forth ? 1 : M.n - 2, ox = M.x[b] - M.x[a], oz = M.z[b] - M.z[a], cos = (hx * ox + hz * oz) / (hl * (Math.hypot(ox, oz) || 1)), after = forth ? N.wb[o] : N.wa[o];
       let g = Math.exp(2.4 * cos) * (0.35 + N.busy[o] / 255) * (N.wk[o] === WALK ? 1 : N.wk[w.walk] === WALK ? 0.8 : 0.35);
       if (N.wk[o] !== WALK) g *= 0.4 + this.best(after, o) / 200; // a crossing is worth what lies beyond it

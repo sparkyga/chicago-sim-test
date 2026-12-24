@@ -1,6 +1,5 @@
 # Builder "walk": Walk
 
-**Owner's wish, in our words:** a few secret quests that show ??? and are found by just playing.
 
 The little white man of a walk signal has left his lamp, and one walks beside him to the movies. No words after the first minute. Start after `.v2/briefs/w3-kit.md`, `street` and `houses`.
 Read `.v2/README.md`, `docs/building.md`, `.v2/briefs/w3-kit.md`; from `street`: `P.SIGNAL` in `src/world/build/props.ts`, code 14 in `src/render/materials.ts`, `light()` in `src/landmarks/street/net.ts`; `src/landmarks/musicbox/{hall,front}.ts`; the beam (`uBeamP`, `uBeamD`).

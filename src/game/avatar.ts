@@ -18,6 +18,8 @@ export interface Extra {
   pose?: Pose; motion?: { motion: Motion; t: number; grip?: number } | null;
   /** The pose is worked out for every frame and goes with something that is drawn in the hands: take it as it is, without easing into it. */
   exact?: boolean;
+  /** Whoever gives the pose fades by themselves, with `hold` and `change`: nothing is faded here when hands take hold or let go. */
+  steady?: boolean | number;
   /** Speed upward, for jumps and landings. */
   vy?: number;
   /** Where to look: down, and to the left of where the figure faces. Without it the figure looks around by itself. */
@@ -43,6 +45,7 @@ const LEGS: Part[] = OWN.filter((p) => !/^(upper|fore|hand)/.test(p));
 /** What the player sees of the figure while riding in first person. */
 const LIMBS: Part[] = ['foreR', 'handR', 'foreL', 'handL', 'thighR', 'shinR', 'footR', 'thighL', 'shinL', 'footL'];
 const { sin, cos, min, max, abs, exp, atan2, PI } = Math;
+const V1 = new THREE.Vector3(), Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion();
 const ZERO: V3 = [0, 0, 0], wrap = (a: number) => atan2(sin(a), cos(a));
 
 /** The player's figure: takes a pose, or walks by itself, and shows it on the body of anim/figure.ts. */
@@ -56,7 +59,7 @@ export class Avatar {
   private hidden: Ghost = 'none';
   /** Fades from the way the body was before it began to do something else. */
   private was = new Body(); private fade = 1; private over = 0.2; private doing: unknown = '';
-  private flaps = new Float32Array(6); private grips = new Float32Array([0.25, 0.25]); private points = new Float32Array(2);
+  private flaps = new Float32Array(6); private grips = new Float32Array([0.25, 0.25]); private points = new Float32Array(2); private thumbs = new Float32Array(2);
   private blink = 2;
   /** Walks, runs, jumps and stands around. */
   readonly mover: Mover;
@@ -117,7 +120,9 @@ export class Avatar {
       m.motion.sample(m.t, b); b.solve();
       const c = m.motion.grips; this.free(); p.grip = this.both; this.both[0] = m.grip ?? c?.[0] ?? 0.35; this.both[1] = m.grip ?? c?.[1] ?? 0.35;
     } else if (gait === 'ride') {
-      const q = extra.pose!, other = this.turnTo(`ride${signature(q)}`), leap = extra.exact && !other && max(gap(p.hands[0], q.hands[0]), gap(p.hands[1], q.hands[1]), gap(p.hip, q.hip)) > 0.45;
+      const q = extra.pose!;
+      if (extra.steady) { if (this.doing !== 'steady') { if (this.doing) this.change(extra.steady === true ? 0.2 : extra.steady); this.doing = 'steady'; } ease(p, q, 1); this.posed(); return; }
+      const other = this.turnTo(`ride${signature(q)}`), leap = extra.exact && !other && max(gap(p.hands[0], q.hands[0]), gap(p.hands[1], q.hands[1]), gap(p.hip, q.hip)) > 0.45;
       if (leap) this.change(0.2); // from one thing to another after all
       ease(p, q, other || extra.exact ? 1 : 1 - exp(-22 * dt));
       this.posed(); return;
@@ -138,7 +143,7 @@ export class Avatar {
   }
   private both: [number, number] = [0.35, 0.35]; private step = 0;
   /** Nothing in the hands and nothing to point at, until somebody says so. */
-  private free() { const p = this.now; for (const i of [0, 1] as const) { p.bend![i] = p.bar![i] = p.palm![i] = p.tips![i] = null; } p.grip = p.point = undefined; p.seat = false; }
+  private free() { const p = this.now; for (const i of [0, 1] as const) { p.bend![i] = p.bar![i] = p.palm![i] = p.tips![i] = null; } p.grip = p.point = p.thumb = p.hold = undefined; p.seat = false; }
 
   // ---- where it is and how it moves ----
   private base: NonNullable<Extra['on']> | null = null;
@@ -206,6 +211,16 @@ export class Avatar {
   /** Doing something else than before? Then the limbs find their way instead of jumping. */
   private turnTo(what: unknown) { if (what === this.doing) return false; if (this.doing) this.change(typeof what === 'string' ? 0.22 : 0.28); this.doing = what; return true; }
 
+  /** Give the figure another place and turn while its body stays where it is in the world, for whoever poses it in another frame from now on. */
+  rebase(p: THREE.Vector3, q: THREE.Quaternion) {
+    const R = this.root, back = Q1.copy(q).conjugate();
+    for (const b of this.fade < 1 ? [this.body, this.was] : [this.body]) {
+      V1.fromArray(b.hips).multiplyScalar(R.scale.x).applyQuaternion(R.quaternion).add(R.position).sub(p).applyQuaternion(back); b.hips[0] = V1.x; b.hips[1] = V1.y; b.hips[2] = V1.z;
+      Q2.fromArray(b.q, 0).premultiply(R.quaternion).premultiply(back); b.q[0] = Q2.x; b.q[1] = Q2.y; b.q[2] = Q2.z; b.q[3] = Q2.w; b.solve();
+    }
+    R.position.copy(p); R.quaternion.copy(q);
+  }
+
   /** Let the body find its way from where it is now to whatever comes next, in this many seconds. */
   change(seconds: number) { this.was.copy(this.body); this.fade = 0; this.over = seconds; }
 
@@ -234,8 +249,8 @@ export class Avatar {
     const F = this.figure, p = this.now, k = dt > 0 ? 1 - exp(-16 * dt) : 1;
     for (const i of [0, 1] as const) {
       const g = p.grip?.[i] ?? (p.bar?.[i] ? 0.92 : !i && this.held ? 0.85 : p.palm?.[i] ? 0.08 : 0.27);
-      this.grips[i] += (g - this.grips[i]) * k; this.points[i] += ((p.point?.[i] ?? 0) - this.points[i]) * k;
-      fingers(F.bend, i, this.grips[i], this.points[i]);
+      this.grips[i] += (g - this.grips[i]) * k; this.points[i] += ((p.point?.[i] ?? 0) - this.points[i]) * k; this.thumbs[i] += ((p.thumb?.[i] ?? 0) - this.thumbs[i]) * k;
+      fingers(F.bend, i, this.grips[i], this.points[i], this.thumbs[i]);
     }
     cloth(F.bend, this.body, this.flaps, dt);
     this.blink -= dt; if (this.blink < -0.12) this.blink = 1.5 + Math.random() * 4.5; F.shut = this.blink < 0;
@@ -298,7 +313,7 @@ const signature = (p: Pose) => [p.bend, p.bar, p.palm, p.tips].map((q) => (q ? `
 /** A pose with every number in it, for mixing. */
 function full(p: Pose): Pose {
   const v = (a: V3 = ZERO): V3 => [a[0], a[1], a[2]], two = (a: [number, number] = [0, 0]): [number, number] => [a[0], a[1]];
-  return { hip: v(p.hip), lean: p.lean, twist: p.twist ?? 0, look: p.look ?? 0, face: p.face ?? 0, tilt: p.tilt ?? 0, hands: [v(p.hands[0]), v(p.hands[1])], feet: [v(p.feet[0]), v(p.feet[1])], toe: two(p.toe), hips: v(p.hips), spine: v(p.spine), chest: v(p.chest), shrug: [two(p.shrug?.[0]), two(p.shrug?.[1])], elbow: two(p.elbow), knee: two(p.knee), out: two(p.out), edge: two(p.edge), bend: [null, null], bar: [null, null], palm: [null, null], tips: [null, null], grip: p.grip, point: p.point, seat: p.seat };
+  return { hip: v(p.hip), lean: p.lean, twist: p.twist ?? 0, look: p.look ?? 0, face: p.face ?? 0, tilt: p.tilt ?? 0, hands: [v(p.hands[0]), v(p.hands[1])], feet: [v(p.feet[0]), v(p.feet[1])], toe: two(p.toe), hips: v(p.hips), spine: v(p.spine), chest: v(p.chest), shrug: [two(p.shrug?.[0]), two(p.shrug?.[1])], elbow: two(p.elbow), knee: two(p.knee), out: two(p.out), edge: two(p.edge), bend: [null, null], bar: [null, null], palm: [null, null], tips: [null, null], grip: p.grip, point: p.point, thumb: p.thumb, hold: p.hold, seat: p.seat };
 }
 /** Bring `n` nearer to `p` by the share k, without making anything new. */
 function ease(n: Pose, p: Pose, k: number) {
@@ -308,5 +323,5 @@ function ease(n: Pose, p: Pose, k: number) {
   v(n.toe!, p.toe); v(n.hips!, p.hips); v(n.spine!, p.spine); v(n.chest!, p.chest); v(n.elbow!, p.elbow); v(n.knee!, p.knee); v(n.out!, p.out); v(n.edge!, p.edge);
   // These are directions: the new one counts at once, and the body fades over when they come and go.
   for (const i of [0, 1] as const) { n.bend![i] = p.bend?.[i] ?? null; n.bar![i] = p.bar?.[i] ?? null; n.palm![i] = p.palm?.[i] ?? null; n.tips![i] = p.tips?.[i] ?? null; }
-  n.grip = p.grip; n.point = p.point; n.seat = p.seat;
+  n.grip = p.grip; n.point = p.point; n.thumb = p.thumb; n.hold = p.hold; n.seat = p.seat;
 }

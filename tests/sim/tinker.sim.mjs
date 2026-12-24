@@ -12,7 +12,8 @@ const KEYS = ['KeyQ', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyR', 'KeyT', 'KeyF', 'K
 const THINGS = [
   ['Pick up the ball', -2647.2, -2839.9, 5.75],
   ['Play bags', -2499.8, -1837.2, 5.1],
-  ['Take the racket', -2528.3, -1808.8, 4.93],
+  ['Play with Dana', -2528.3, -1808.8, 4.93],
+  ['Take a paddle', -802.39, 1291.11, 4.46],
   ['Fish here', -2809.3, -1533, 2.26], // within 2.2 m of the water
   ['Fish the derby', ...BOARDS.find((q) => q.id === 'wall').stand.slice(0, 2)],
   ['Skip a stone', ...(({ x, z }) => [x, z])(PILES.find((q) => q.id === 'river'))],
