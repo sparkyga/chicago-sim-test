@@ -560,6 +560,7 @@ export class Mover {
 
   private moving(dt: number, v: number, f: number, s: number, style: Style) {
     const g = this.go;
+    if (!this.mix.a) this.mix.set(style.walk, max(v, 0.5)); // its very first frame may already be a step, also backwards
     // Which way it goes, seen from where it faces. Backwards is forwards in reverse.
     if (v > 0.15) {
       const a = atan2(-s, f), turning = this.om * a > 0 && abs(this.om) > 1.2, back = this.back ? abs(a) > 1.45 && !turning : abs(a) > 1.95 && !turning, want = clamp(back ? wrap(a - PI) : a, -1.25, 1.25);
