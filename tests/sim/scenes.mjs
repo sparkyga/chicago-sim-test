@@ -69,11 +69,11 @@ export async function court(s, id, d = 4.2, deg = 0, { hoop = 0, style } = {}) {
   return { H, Y, c, h, stand, with: () => { const q = H.ball ?? b; orange.position.set(q.x, q.y, q.z); return [orange]; } };
 }
 /** One of the people who play at court `id` every day, a few steps away from the player. `get` waits for the moment, given who they are and what their body is doing. */
-const regular = (id, get, length = 2.4) => async (s) => {
+const regular = (id, get, length = 2.4, then) => async (s) => {
   await fresh(s, ...HOOPS[id]);
   let K; for (const m of s.game.sites.live.get(`courts:${id}`).root.children) if (m.userData.corner) K = m.userData.corner;
   const r = K.regular, c = r.court, P = s.player, [x, z] = c.world(c.l > 6 ? -6 : -c.l, c.w + 1.5); Object.assign(P, { x, z, y: s.world.floor(x, z, c.y(0, 0) + 1).y, vx: 0, vz: 0 }); P.yaw = Math.atan2(P.x - r.x, P.z - r.z);
-  s.run(1); s.run(40, () => get(r));
+  s.run(1); s.run(40, () => get(r)); then?.(r);
   const q = s.game.locals.figure(r.local); if (!q) throw new Error(`nobody at ${id}`);
   return { length, at: () => q, with: () => { orange.position.set(r.ball.x, r.ball.y, r.ball.z); return [s.game.locals.people.root, orange]; } };
 };
@@ -127,8 +127,10 @@ export const SCENES = {
   // games
   async bat(s) { await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2 }); const G = s.stage.scene.children.find((o) => o.name === 'ballgame').userData.batting; s.run(20, () => G.phase === 'pitch' && G.t > 0.12); return { length: 0.9, each(t) { s.input.set('Space', t > 0.18 && t < 0.3); } }; },
   async batwait(s) { await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2 }); s.run(1); return { length: 2.4 }; },
-  hoops: shot(21, 4.2, 0, 0.7, {}), layup: shot(21, 5.4, 25, 0.82, { run: 0.75 }, 1.9, ['KeyW']), dunk: shot(7, 5.6, 0, 0.82, { run: 0.5 }, 2.1, ['KeyW', 'ShiftLeft']), under: shot(21, 4.2, 0, 0.97, { style: 'under' }, 2.4), hook: shot(21, 3, 30, 0.52, { style: 'hook' }, 1.9), backwards: shot(21, 3.5, 0, 0.82, { style: 'back' }, 2.6), short: shot(21, 5, 0, 0.6, {}, 2.6),
+  hoops: shot(21, 4.2, 0, 0.7, {}), layup: shot(21, 5.4, 25, 0.82, { run: 0.75 }, 1.9, ['KeyW']), dunk: shot(7, 5.6, 0, 0.82, { run: 0.5 }, 2.1, ['KeyW', 'ShiftLeft']), under: shot(21, 4.2, 0, 0.97, { style: 'under' }, 2.4), hook: shot(21, 3, 30, 0.52, { style: 'hook' }, 1.9), backwards: shot(21, 3.5, 0, 0.82, { style: 'back' }, 3.4), short: shot(21, 5, 0, 0.6, {}, 2.6),
   async catch(s) { const c = await court(s, 21, 4.6, 0), { H } = c, b = H.ball; b.place(b.x + 3, b.y + 1.5, b.z + 2); H.back(0.9); return { length: 2.4, with: c.with, each(t) { s.input.set('Space', t > 0.6 && t < 0.9 + 0.54); } }; },
+  /** After a basket: the ball comes back to somebody who just stands there. */
+  async again(s) { const c = await court(s, 21, 4.6, 0), { H } = c; s.input.set('Space', true); s.run(0.695); s.input.set('Space', false); s.run(6, () => H.coming || H.state !== 'loose'); return { length: 2.4, with: c.with }; },
   async dribble(s) { const c = await court(s, 21, 11, 0); keys(s, ['KeyW']); s.run(0.9); return { length: 1.5, with: c.with }; },
   async dribblewalk(s) { const c = await court(s, 21, 9, 0); s.input.stick = [0, 0.4]; s.run(1.4); return { length: 1.9, with: c.with, each(t) { if (t > 1.85) s.input.stick = [0, 0]; } }; },
   async dribblerun(s) { const c = await court(s, 21, 14, 0); keys(s, ['KeyW', 'ShiftLeft']); s.run(0.7); return { length: 1.0, with: c.with }; },
@@ -142,7 +144,7 @@ export const SCENES = {
   regular: regular(21, (r) => r.swing && r.swing.t < 0.05),
   regularwalk: regular(35, (r) => r.has && r.v > 1.2),
   regularfetch: regular(21, (r) => !r.has && !r.swing, 2.6),
-  regularscoop: regular(21, (r) => !r.has && Math.hypot(r.ball.x - r.x, r.ball.z - r.z) < 1.3 && r.ball.y - r.y < 0.4, 1.4),
+  regularscoop: regular(21, (r) => r.has && !r.swing, 1.9, (r) => { r.has = false; r.H.led.delete(r.ball); r.ball.place(r.x + 1.6, r.y + 0.12, r.z + 1.1); r.ball.still = true; r.run(r.fetch()); }),
   regularlayup: regular(7, (r) => r.has && r.v > 2.6, 2.4),
   regularback: regular(20, (r) => r.swing?.kind === 'back' && r.swing.t < 0.05),
   async hip(s) { const c = await court(s, 21, 5, 0); s.run(4); return { length: 1.6, with: c.with }; },

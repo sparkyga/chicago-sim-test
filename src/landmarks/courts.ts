@@ -49,10 +49,11 @@ export function courts(g: Game) {
       room(bu - 1.6, bv - 1, au + 0.9, bv + 1.1);
       for (const { at } of p.fence ?? []) at.slice(1).forEach(([u, v], i) => { const [a, b] = at[i], l = Math.hypot(u - a, v - b), ku = ((v - b) / l) * 0.6, kv = ((u - a) / l) * 0.6; g.world.clearing([[a - ku, b + kv], [u - ku, v + kv], [u + ku, v - kv], [a + ku, b - kv]].map(([m, n]) => c.world(...on(p, m, n))), { cars: false }); });
     }
-    g.quests.add({ id: 'heave', name: 'From another area code', what: 'Score from 40 feet or farther.', xp: 150, secret: true, hint: 'How far can you throw?' }, { id: 'shaken', name: 'Shaken, not missed', what: 'Score at Clybourn Park while a train goes by.', xp: 150, secret: true, hint: 'One ring in this city does not always hold still.' });
+    g.quests.add({ id: 'heave', name: 'From another area code', what: 'Score from 40 feet or farther.', xp: 150, secret: true, hint: 'How far can you throw?' }, { id: 'shaken', name: 'Shaken, not missed', what: 'Score at Clybourn Park while a train goes by.', xp: 150, secret: true, hint: 'One rim in this city does not always hold still.' });
+    const later = (f: () => void) => { if (hoops.round) hoops.after.push(f); else f(); };
     hoops.onShot.push((s, y) => {
-      if (s.made && s.far >= 12) g.quests.complete('heave'); else if (s.far >= 9) g.quests.hint('heave');
-      if (y.rumble() > 0.3) { if (s.made) g.quests.complete('shaken'); else g.quests.hint('shaken'); }
+      if (s.made && s.far >= 12) later(() => g.quests.complete('heave')); else if (s.far >= 9) later(() => g.quests.hint('heave'));
+      if (y.rumble() > 0.3) later(() => { if (s.made) g.quests.complete('shaken'); else g.quests.hint('shaken'); });
     });
     for (const q of groups) {
       for (const c of q.courts) g.world.clearing(corners(c, 0.5));

@@ -10,6 +10,8 @@ export interface Park {
   side: 1 | -1;
   /** Are there five crates to shoot from? */
   crates: boolean;
+  /** Metres that bench, crates and board stand farther along, where something else is in front of them. */
+  along?: number;
   /** Height of the rings, where they hang lower. */
   low?: number;
   /** Courts beside it on which somebody shoots by themselves. */
@@ -24,8 +26,8 @@ export interface Park {
 export const PARKS: Park[] = [
   // Webster Avenue is on the far side of the second court.
   { id: 21, court: 0, hoop: 1, name: 'Oz Park', side: -1, crates: true, fence: [{ at: [[-10.2, -21.5], [11.6, -21.5], [11.6, -17.4]], gates: [[1.4, 3.3]] }, { at: [[-10.2, -21.5], [-10.2, -17.6]] }] },
-  // In the middle of the park: no street, and nothing in front of the skyline.
-  { id: 35, court: 0, hoop: 0, name: 'South Field', side: 1, crates: true, masts: [[6.4, 10.6], [-6.4, -10.6]] },
+  // In the middle of the park: no street, and nothing in front of the skyline. A third basket hangs at the side where the bench is.
+  { id: 35, court: 0, hoop: 0, name: 'South Field', side: 1, crates: true, along: 2.3, masts: [[6.4, 10.6], [-6.4, -10.6]] },
   // Hill Street runs behind the south rings of the whole row.
   { id: 33, court: 1, hoop: 1, name: 'Seward Park', side: -1, crates: true, others: [2, 3], fence: [{ at: [[15.7, 9.6], [15.7, -44]], gates: [[2.6, 4.5], [34.8, 36.8]] }, { at: [[15.7, 9.6], [11.6, 9.6]] }] },
   // The sidewalk of Hamilton Avenue is right beside the paving, so everything else is on this side of the fence.
@@ -41,7 +43,7 @@ export const edge = (p: Park, c: Court) => c.w + (p.side > 0 ? c.m[2] : c.m[3]);
 /** Where things are, on the court. The ball lies where one arrives, two steps nearer to the basket. */
 export const LAY = {
   ball: (_p: Park, c: Court): [number, number] => [c.l > 6 ? -0.6 : -1.7, -1.1], pin: (_p: Park, c: Court): [number, number] => [c.l > 6 ? -2.6 : -3.7, -1.2],
-  board: (p: Park, c: Court): [number, number] => (p.crates ? [3.4, edge(p, c) + 0.75] : [0.6, edge(p, c) - 0.45]), bench: (p: Park, c: Court): [number, number] => (p.crates ? [-1.6, edge(p, c) + 0.95] : [-1.6, edge(p, c) - 0.42]),
+  board: (p: Park, c: Court): [number, number] => (p.crates ? [3.4 + (p.along ?? 0), edge(p, c) + 0.75] : [0.6, edge(p, c) - 0.45]), bench: (p: Park, c: Court): [number, number] => (p.crates ? [-1.6 + (p.along ?? 0), edge(p, c) + 0.95] : [-1.6, edge(p, c) - 0.42]),
 };
 export const spot = (p: Park, c: Court, what: keyof typeof LAY) => c.world(...on(p, ...LAY[what](p, c)));
 /** Where the map puts somebody who wants to play here, and what they look at: a point between the basket and the board, so that both are in the picture. */

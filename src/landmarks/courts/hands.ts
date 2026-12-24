@@ -164,10 +164,10 @@ export class Sight {
     this.view.setFromRotationMatrix(M.makeBasis(X.set(-s * a, b, -c * a), Y.set(s * b, a, c * b), Z.set(c, 0, -s)));
   }
   /** Where the ball leaves the hands, as in Hold. */
-  top(p: Path): V { const h = this.hold, w = h.wide; return p === 'jump' ? h.top : p === 'under' ? [0.13, 0.02, h.top[2] + 0.08] : p === 'hook' ? [0.36, 0.42 * w, h.top[2] + 0.02] : p === 'layup' ? [0.32, 0.26 * w, h.top[2] + 0.04] : [0.42, 0.2 * w, h.top[2]]; }
+  top(p: Path): V { const h = this.hold, w = h.wide; return p === 'jump' ? h.top : p === 'under' ? [0.13, max(0.3 * w, 0.19), h.top[2] + 0.08] : p === 'hook' ? [0.36, 0.42 * w, h.top[2] + 0.02] : p === 'layup' ? [0.32, 0.26 * w, h.top[2] + 0.04] : [0.42, 0.2 * w, h.top[2]]; }
   /** The way up there: 0 where it begins, 1 at the top. */
   way(p: Path, k: number): V {
-    const h = this.hold, w = h.wide, a: V = p === 'under' ? [-0.72, 0.02, h.from[2] + 0.02] : h.from, c = this.top(p), b: V = p === 'under' ? [-0.4, 0.02, c[2] + 0.06] : p === 'hook' ? [-0.02, 1.05 * w, h.from[2] + 0.06] : [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2 + 0.16 * w, (a[2] + c[2]) / 2]; // past the face on the right, so that the hoop stays in view
+    const h = this.hold, w = h.wide, a: V = p === 'under' ? [-0.72, 0.02, h.from[2] + 0.02] : h.from, c = this.top(p), b: V = p === 'under' ? [-0.4, 0.5 * c[1], c[2] + 0.06] : p === 'hook' ? [-0.02, 1.05 * w, h.from[2] + 0.06] : [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2 + 0.16 * w, (a[2] + c[2]) / 2]; // past the face on the right, so that the hoop stays in view
     return this.at([0, 1, 2].map((e) => (1 - k) * ((1 - k) * a[e] + k * b[e]) + k * ((1 - k) * b[e] + k * c[e])) as V);
   }
   /** Ahead, up and right of the eye, for a point given as in Hold. */

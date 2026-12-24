@@ -72,14 +72,15 @@ const { open, suite } = require('./lib.cjs');
     window.H = part(35, 'hoops'); window.Y = part(35, 'yard'); window.B = Y.balls[0];
     stand(B.x - 1.1, B.z + 0.3, 0); sim.advance(0.2);
     const label = sim.game.prompts.current?.label; said();
-    tap('KeyE'); sim.advance(0.6);
+    tap('KeyE'); sim.advance(1.2);
     const a = sim.game.act, x0 = P.x, z0 = P.z;
-    let low = 9, high = 0; for (let i = 0; i < 60; i++) { sim.advance(1 / 60); const h = B.y - P.y; low = Math.min(low, h); high = Math.max(high, h); }
-    hold(['KeyW'], 1.5);
-    return { label, title: a?.title, keys: a?.keys.map((k) => k.name + k.label).join(), low, high, far: Math.hypot(P.x - x0, P.z - z0), ball: Math.hypot(B.x - P.x, B.z - P.z), jump: P.y };
+    // Whoever stands still in first person holds the ball where it shows. It is dribbled on the way.
+    let low = 9, high = 0, rest = 0; for (let i = 0; i < 30; i++) { const y = B.y; sim.advance(1 / 60); rest = Math.max(rest, Math.abs(B.y - y)); }
+    sim.input.set('KeyW', true); for (let i = 0; i < 90; i++) { sim.advance(1 / 60); const h = B.y - P.y; if (i > 20) { low = Math.min(low, h); high = Math.max(high, h); } } sim.input.set('KeyW', false);
+    return { rest, label, title: a?.title, keys: a?.keys.map((k) => k.name + k.label).join(), low, high, far: Math.hypot(P.x - x0, P.z - z0), ball: Math.hypot(B.x - P.x, B.z - P.z), jump: P.y };
   });
   t.ok(r.label === 'Pick up the ball' && r.title === 'Shooting hoops' && /Shoot/.test(r.keys) && /Put down/.test(r.keys), `E picks up the ball (${r.keys})`);
-  t.ok(r.low < 0.2 && r.high > 0.7 && r.far > 3.5 && r.ball < 1, `it dribbles between ${r.low.toFixed(2)} and ${r.high.toFixed(2)} m and comes along while walking ${r.far.toFixed(1)} m`);
+  t.ok(r.low < 0.2 && r.high > 0.7 && r.far > 3.5 && r.ball < 1 && r.rest < 0.01, `in first person it is held while one stands, dribbled between ${r.low.toFixed(2)} and ${r.high.toFixed(2)} m on the way, and comes along for ${r.far.toFixed(1)} m`);
 
   // In first person the ball shows at every bounce and does not cover the ring at the top of a shot.
   r = await run(() => {
@@ -145,11 +146,11 @@ const { open, suite } = require('./lib.cjs');
   r = { ...(await gone()), ride: await run(() => { const q = sim.garage.def?.id; sim.garage.forget(); return q; }) };
   t.ok(ok && !r.act && r.ride === 'bike' && r.still && r.lift === 0.12 && !r.cue, `calling the bike in the middle of a shot drops the ball ${JSON.stringify(r)}`);
   ok = await grab();
-  await run(() => { const c = Y.courts[0], [x, z] = c.world(0, c.w + c.m[2] + 6); P.yaw = Math.atan2(P.x - x, P.z - z); said(); hold(['KeyW', 'ShiftLeft'], 3); });
-  r = { said: await run(() => said()), ...(await gone()) };
-  t.ok(ok && !r.act && /stays/.test(r.said) && r.still, `walking off leaves it behind ("${r.said}")`);
+  await run(() => { const c = Y.courts[0], [x, z] = c.world(4, -c.w - c.m[3] - 6); P.yaw = Math.atan2(P.x - x, P.z - z); said(); hold(['KeyW', 'ShiftLeft'], 5); return [P.x - x, P.z - z, c.off(P.x, P.z), P.y].map((v) => +v.toFixed(1)); }).then((v) => { r = { at: v }; });
+  r = { ...r, said: await run(() => said()), ...(await gone()) };
+  t.ok(ok && !r.act && /stays/.test(r.said) && r.still, `walking off leaves it behind ("${r.said}", ${r.at?.[2]} m off the court)`);
   ok = await grab();
-  await run(() => { sim.input.set('Space', true); sim.advance(0.72); sim.input.set('Space', false); sim.advance(0.5); sim.game.goTo(P.x + 150, P.z - 60); });
+  await run(() => { sim.input.set('Space', true); sim.advance(0.72); sim.input.set('Space', false); sim.advance(0.5); sim.game.goTo(P.x + 110, P.z - 60); }); // near enough for the ball to go on falling
   r = await gone();
   t.ok(ok && !r.act && r.still && !r.cue && r.off < 8, `teleporting away with the ball in the air ends it cleanly ${JSON.stringify(r)}`);
   await run(async (g) => { await sim.teleport(g.x, g.z, 0); }, C);

@@ -50,7 +50,7 @@ export class Cues {
         void main() {
           int i = int(id + 0.5); vec4 p = uPlace[i]; k = position.z; v = uLook[i]; q = position.xy;
           bool chalk = k > 4.5 && k < 5.5 || k > 6.5;
-          vec4 e; vec2 o = position.xy * vec2(k > 5.5 && k < 6.5 ? 4.0 : k > 6.5 ? 0.62 : k > 3.5 ? 1.6 : 1.0, chalk ? 3.3 : 1.0); // chalk figures are long, to be read from low down
+          vec4 e; vec2 o = position.xy * vec2(k > 5.5 && k < 6.5 ? 4.0 : k > 6.5 ? 1.05 : k > 3.5 ? 1.6 : 1.0, k > 6.5 ? 2.2 : chalk ? 3.3 : 1.0); // chalk figures are long, to be read from low down
           if (k > 6.5 && v.x > 9.5 && v.x < 10.5) o = position.xy * vec2(1.3, 1.5); // the X that marks a spot
           if (k > 0.5 && k < 2.5 || chalk) { float a = chalk ? v.z : 0.0; e = viewMatrix * vec4(p.x + (cos(a) * o.x - sin(a) * o.y) * p.w, p.y, p.z - (sin(a) * o.x + cos(a) * o.y) * p.w, 1.0); }
           else { e = viewMatrix * vec4(p.xyz, 1.0); e.xy += vec2(o.x * p.w, o.y * abs(p.w)); if (k > 2.5 && k < 3.5) e.xyz *= 0.75; else e.z += ${PULL}; } // the ring stays clear of the ground

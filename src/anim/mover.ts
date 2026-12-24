@@ -476,6 +476,7 @@ export class Mover {
   /** Let go of the ground: from here the foot follows the stride again, starting where it is. */
   private release(F: Foot, i: 0 | 1, fresh = true, early = -1) {
     F.early = early;
+    if (!this.mix.a) this.mix.set(STYLES.plain.walk, 1); // the very first step of all, backwards and out of the air
     const r = this.row, o = this.mix.on;
     this.mix.foot(i, early < 0 ? this.phase : o[i * 2 + 1], r); this.place(r);
     if (F.down) { const along = F.calm > 0.1; this.hold(F, along ? r : null, 0.016); this.rolled(F, along ? F.now[3] + F.lift : F.roll); } // the roll of this very moment, if it went along with it

@@ -9,7 +9,7 @@ import { along, drive } from './drive';
 import { turnTo, type Hoops, type Yard } from './hoops';
 import { marks } from './look';
 import { motion, type Swing } from './motion';
-import { arm, at, bounce, carried, follow, handed, HIT, mirror, row, take, type Row } from './moves';
+import { arm, at, AT_BALL, bounce, carried, follow, handed, HIT, mirror, row, SCOOPED, take, type Row } from './moves';
 import { Puppet } from './puppet';
 import { HOW, type Kind, type Shot } from './shots';
 import { sound } from './sounds';
@@ -45,6 +45,10 @@ export class Shooter {
   swing: Swing | null = null; shot: Shot | null = null;
   /** Do they stop for the player? Decided by whoever looks after them. */
   company = false;
+  /** Where their ball should come down after a shot, if not where they stand. */
+  wants: [number, number] | null = null;
+  /** Whose turn is it to step aside when the two meet? Normally the player's. */
+  yields = false;
   /** Seconds they have been waving at the player. */
   waves = 0;
   /** Where they look, if not where the body does. */
@@ -70,7 +74,7 @@ export class Shooter {
   /** Stand somewhere, at once, with the ball in the hands. */
   put(x: number, z: number, yaw: number) { this.x = x; this.z = z; this.y = this.ground(x, z); this.yaw = yaw; this.v = 0; this.swing = null; this.take(); this.grip = ''; }
   /** Do this from now on. When it is over they stand and wait. */
-  run(s: Step | null) { this.script = s; if (this.swing && this.swing.out < 0) this.swing = null; }
+  run(s: Step | null) { this.script = s; this.swing = null; }
   get idle() { return !this.script; }
 
   protected ground(x: number, z: number) { return this.yard.ground.y(x, z); }
@@ -104,6 +108,7 @@ export class Shooter {
     const { g } = this.H, P = g.player, dx = P.x - this.x, dz = P.z - this.z, d = hypot(dx, dz), room = 0.52;
     if (d >= room || abs(P.y - this.y) > 1.2 || !g.garage.walking) return;
     const k = d > 0.01 ? room / d : 0;
+    if (this.yields && !this.swing) { this.x = P.x - (k ? dx * k : room); this.z = P.z - dz * k; this.y = this.ground(this.x, this.z); return; }
     P.x = this.x + (k ? dx * k : room); P.z = this.z + dz * k;
   }
 
@@ -201,8 +206,8 @@ export class Shooter {
   *chalk(draw: (part: number) => void): Step {
     const { r, puppet: A } = this;
     this.eyes = null;
-    for (let t = 0; t < 1; t += this.dt) {
-      if (t >= 0.3 && t - this.dt < 0.3) sound.chalk(this.near(25));
+    for (let t = 0; t < 1; t += this.dt * 1.25) {
+      if (t >= 0.3 && t - this.dt * 1.25 < 0.3) sound.chalk(this.near(25));
       take('chalk', t, r); A.play(this.dt, this.spot, `chalk${this.turns}`, r, this.carry('chalk', at.ball(r), 0, 0.2), 0.2);
       this.drawn = true; this.far = ['crouch', 0]; draw(smooth(0.3, 0.68, t));
       yield;
@@ -241,12 +246,12 @@ export class Shooter {
   /** What came of a shot of theirs. */
   over(s: Shot) { if (this.swing && s === this.shot) this.swing.end = s.made ? 1 : -1; }
 
-  /** Go after the ball and take it, from the ground or out of the air. */
-  *fetch(pace = 2.6, until?: () => boolean): Step {
+  /** Go after the ball and take it, from the ground or out of the air. If it goes `far` metres off the court, or takes `long`, somebody throws it back. */
+  *fetch(pace = 2.6, until?: () => boolean, far = 7, long = 11): Step {
     const b = this.ball, s = this.skill.size;
     for (let T = 0; !this.has && !until?.(); T += this.dt) {
       const high = max(0, b.y - this.y - 1.2), t = b.vy > 0 || high > 0 ? (b.vy + Math.sqrt(max(0, b.vy * b.vy + 19.6 * high))) / 9.81 : 0.12, x = b.x + b.vx * t, z = b.z + b.vz * t, d = hypot(b.x - this.x, b.z - this.z), up = (b.y - this.y) / s;
-      if (T > 11 || this.court.off(b.x, b.z) > 7) { yield* this.catch(); return; } // it has gone too far: somebody throws it back
+      if (T > long || this.court.off(b.x, b.z) > far) { yield* this.catch(); return; }
       if (d < 0.8 * s && up < 1.45 && hypot(b.vx, b.vz) < 5) { yield* up < 0.6 ? this.scoop() : this.catch(0.12); return; }
       const run = this.walk(x, z, min(pace, 1.2 + hypot(x - this.x, z - this.z) * 0.9), undefined, 0.25);
       if (run.next().done) { this.toward(b.x, b.z); this.stand('wait'); }
@@ -256,11 +261,11 @@ export class Shooter {
   private *scoop(): Step {
     const { ball: b, r, puppet: A } = this;
     this.toward(b.x, b.z); this.take(); this.turns++;
-    for (let t = 0; t < 0.52; t += this.dt) {
+    for (let t = 0; t < SCOOPED; t += this.dt) {
       take('scoop', t, r);
       // Until the hands are there the ball stays where it is.
-      A.play(this.dt, this.spot, `scoop${this.turns}`, r, this.carry('scoop', at.ball(t < 0.2 ? take('scoop', 0.2, this.r2) : r), 0, 0.2), 0.16);
-      if (t >= 0.2 && t - this.dt < 0.2) sound.hands(0.6 * this.near(20));
+      A.play(this.dt, this.spot, `scoop${this.turns}`, r, this.carry('scoop', at.ball(t < AT_BALL ? take('scoop', AT_BALL, this.r2) : r), 0, AT_BALL), 0.24);
+      if (t >= AT_BALL && t - this.dt < AT_BALL) sound.hands(0.6 * this.near(20));
       this.drawn = true; this.far = ['stand', 0];
       yield;
     }
@@ -293,9 +298,12 @@ export class Shooter {
   }
   private likes(): [Kind, number, number, number] { const L = this.skill.likes; let k = this.rnd() * L.reduce((s, l) => s + l[1], 0); return L.find((l) => (k -= l[1]) <= 0) ?? L[0]; }
 
+  /** The ring for their next shot. They change over between two shots, never between the walk and the throw. */
+  next: Hoop | null = null;
   /** What they do all day. */
   *practise(): Step {
     for (;;) {
+      if (this.next) this.hoop = this.next;
       if (!this.has) yield* this.fetch();
       if (this.company) { yield* this.attend(); continue; }
       const [kind, , near, far] = this.likes(), runs = kind === 'layup' || kind === 'dunk', make = this.rnd() < min(0.95, chance(this.skill, kind, (near + far) / 2) + 0.08), stop = () => this.company;
@@ -313,11 +321,13 @@ export class Shooter {
     while (this.company) { if (abs(turnTo(this.yaw, atan2(this.x - P.x, this.z - P.z))) > 0.6) this.toward(P.x, P.z); eye.x = P.x; eye.y = P.y + 1.55; eye.z = P.z; this.eyes = eye; this.stand(); yield; }
     this.eyes = null;
   }
+  /** Stand for a frame and look at something. */
+  watching(e: { x: number; y: number; z: number }) { if (abs(turnTo(this.yaw, atan2(this.x - e.x, this.z - e.z))) > 0.7) this.toward(e.x, e.z); this.eyes = e; this.stand(); }
   /** Go and stand somewhere, look at something, and stay there. */
   *rest(x: number, z: number, look: () => { x: number; y: number; z: number }): Step {
     if (!this.has) yield* this.fetch();
     yield* this.walk(x, z, 1.8);
-    for (;;) { const e = look(); if (abs(turnTo(this.yaw, atan2(this.x - e.x, this.z - e.z))) > 0.7) this.toward(e.x, e.z); this.eyes = e; this.stand(); yield; }
+    for (;;) { this.watching(look()); yield; }
   }
   dispose() { this.script = null; this.H.led.delete(this.ball); }
 }

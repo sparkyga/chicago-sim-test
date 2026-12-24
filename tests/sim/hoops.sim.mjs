@@ -1,5 +1,6 @@
 // Basketball as somebody plays it: honest gold, six places with everything on them, the same at any frame rate, and nothing left behind whenever one stops.
 import { Ball, bank, glass, RIM, shoot } from '../../src/landmarks/courts/ball';
+import { palm } from '../../src/landmarks/courts/moves';
 import { PARKS, spot } from '../../src/landmarks/courts/parks';
 import { golden, HOW, STYLES } from '../../src/landmarks/courts/shots';
 import { boot, dice, suite } from './boot.mjs';
@@ -26,6 +27,9 @@ const t = suite('hoops'), rnd = dice(Number(process.env.SIM_SEED ?? 4)), { sin, 
 }
 
 // ------------------------------------------------------------ the game --
+const left = [];
+/** E, and once more if the game asks. */
+const out = () => { s.tap('KeyE'); s.run(0.1); if (H.round && H.round.sure > 0) { if (!/ again ends /.test(g.act.title)) left.push(`E asks nothing: "${g.act.title}"`); s.tap('KeyE'); } s.run(0.7); };
 const s = await boot({ radius: 170, settings: { life: 0 }, save: { best: { hoops: 48 }, counts: { 'rounds:hoops': 12, 'paid:hoops': 0 } } }), { game: g, player: P, input, store, world: W } = s;
 Math.random = dice(3);
 const part = (id, k) => { for (const m of g.sites.live.get(`courts:${id}`)?.root.children ?? []) if (m.userData[k]) return m.userData[k]; return null; };
@@ -80,7 +84,7 @@ for (const p of PARKS) {
     const [x, z] = spot(p, C, 'board'), [bx, bz] = spot(p, C, 'ball'), l = hypot(bx - x, bz - z); put(x + ((bx - x) / l) * 1.2, z + ((bz - z) / l) * 1.2); s.run(0.2);
     if (g.prompts.current?.label !== 'Set out five crates') no(`the board offers "${g.prompts.current?.label}"`);
     s.tap('KeyE'); s.run(0.5);
-    if (H.round !== K.crates) no('the crates do not come'); else { play(() => K.crates.phase === 'card'); told.push(`${p.name} ${K.crates.points}`); if (K.crates.n !== 25 || K.crates.points < 12) no(`${K.crates.n} balls, ${K.crates.points} points`); s.run(0.8); s.tap('Space'); play(() => K.crates.n === 2, { most: 30 }); if (K.crates.n !== 2) no('Space does not set the crates out again'); s.tap('KeyE'); s.run(0.6); }
+    if (H.round !== K.crates) no('the crates do not come'); else { play(() => K.crates.phase === 'card'); told.push(`${p.name} ${K.crates.points}`); if (K.crates.n !== 25 || K.crates.points < 12) no(`${K.crates.n} balls, ${K.crates.points} points`); s.run(0.8); s.tap('Space'); play(() => K.crates.n === 2, { most: 30 }); if (K.crates.n !== 2) no('Space does not set the crates out again'); out(); if (g.act) no('the crates do not end'); }
     if (g.act) no('the crates do not end');
   }
   // The regular: talk, then Goat, to the last letter.
@@ -90,7 +94,7 @@ for (const p of PARKS) {
   for (const a of [0, 1.57, 3.14, 4.71]) { put(r.x + sin(a) * 1.4, r.z + cos(a) * 1.4, a); let close = 9; s.hold(['KeyW'], 0.9, () => { close = min(close, hypot(P.x - r.x, P.z - r.z)); }); if (close < 0.42) no(`the player walks through ${r.who.name} (${close.toFixed(2)} m)`); }
   for (let i = 0; i < 8 && !g.prompts.current?.label.startsWith('Talk to'); i++) { put(r.x + 1.3 * cos(i * 0.8), r.z + 1.3 * sin(i * 0.8)); s.run(0.4); }
   const talk = g.prompts.current?.label; s.tap('KeyE'); s.run(0.3); const ask = g.prompts.current?.label; s.tap('KeyE'); s.run(0.6);
-  if (H.round !== K.goat) no(`no game of Goat: "${talk}", then "${ask}"`); else { play(() => K.goat.phase === 'card'); const G = K.goat; if (G.phase !== 'card' || max(G.mine, G.theirs) !== 4) no(`Goat stops at ${G.phase} ${G.mine}:${G.theirs}`); s.run(0.8); s.tap('Space'); play(() => G.phase === 'answer' && G.calls === 0, { most: 60 }); if (G.phase !== 'answer') no(`Space does not begin another game of Goat: ${G.phase}`); s.tap('KeyE'); s.run(0.3); if (g.act) no('Goat does not end'); }
+  if (H.round !== K.goat) no(`no game of Goat: "${talk}", then "${ask}"`); else { play(() => K.goat.phase === 'card'); const G = K.goat; if (G.phase !== 'card' || max(G.mine, G.theirs) !== 4) no(`Goat stops at ${G.phase} ${G.mine}:${G.theirs}`); s.run(0.8); s.tap('Space'); play(() => G.phase === 'answer' && G.calls === 0, { most: 60 }); if (G.phase !== 'answer') no(`Space does not begin another game of Goat: ${G.phase}`); out(); if (g.act) no('Goat does not end'); }
 }
 t.ok(!wrong.length, `ball, crates and Goat can be played at all ${PARKS.length} places (crates: ${told.join(', ')})${list(wrong)}`);
 t.ok(g.games.best('hoops') === 48, 'and the old best still stands');
@@ -106,8 +110,46 @@ t.ok(g.games.best('hoops') === 48, 'and the old best still stands');
   Math.random = dice(3);
 }
 
+// The hands take the ball that comes back, also when one just stands there, after every kind of shot.
+{
+  await go(PARKS[0]); const { foot } = store.data.camera; store.data.camera.foot = 'third'; H.enter(Y); H.give(Y.balls[0], 0);
+  const A = g.avatar, h = C.hoops[PARKS[0].hoop], far = [];
+  const near = () => { const { position: p, rotation: q } = A.root, y = q.y - Math.PI / 2, b = H.ball, dx = b.x - p.x, dz = b.z - p.z, o = [-sin(y) * dx - cos(y) * dz, b.y - p.y, cos(y) * dx - sin(y) * dz]; return min(...[0, 1].map((i) => { const e = palm(A.body, i); return hypot(e[0] - o[0], e[1] - o[1], e[2] - o[2]); })); };
+  for (const kind of STYLES) {
+    const least = () => { let k = 9; s.run(1.1, () => { k = min(k, near()); return false; }); return k; };
+    H.style = kind; at(h, 4.2); s.run(0.5); const before = least(); input.set('Space', true); s.run(HOW[kind].rise + 0.02); input.set('Space', false);
+    s.run(8, () => H.state === 'hands'); const got = near(), close = least();
+    if (H.state !== 'hands' || close > before + 0.05 || got > 1.1) far.push(`${kind}: ${got.toFixed(2)} m when it is caught, ${close.toFixed(2)} m after that, ${before.toFixed(2)} m before the shot (${H.state})`);
+  }
+  H.style = 'jump'; H.leave(); store.data.camera.foot = foot;
+  t.ok(!far.length, `the hands take the ball that comes back, whoever stands still${list(far)}`);
+}
+
+// Two baskets, two players: whoever has to give way walks over first, and shoots there.
+{
+  await go(PARKS.find((p) => p.name === 'Clybourn Park'));
+  const r = K.regular, seen = new Set(), at_ = new Set(), wild = [];
+  H.enter(Y); H.give(Y.balls[0], 0);
+  for (let i = 0; i < 90 * 30; i++) { if (i % 330 === 0) at(C.hoops[(i / 330) % 2], 3); quick(1 / 30); if (r.shot && !seen.has(r.shot)) { seen.add(r.shot); at_.add(r.shot.hoop); if (r.shot.far > 7) wild.push(`${r.shot.kind} from ${r.shot.far.toFixed(0)} m`); } }
+  H.leave();
+  t.ok(!wild.length && seen.size > 6 && at_.size === 2, `the regular gives way and never shoots across the court (${seen.size} shots at ${at_.size} baskets)${list(wild)}`);
+}
+
+// E does not end a game by accident: it asks once, and forgets about it after a while.
+{
+  const G = K.goat, no = [];
+  for (const [name, X, begin, is] of [['Goat', G, () => G.begin(), () => G.phase === 'call'], ['crates', K.crates, () => K.play(), () => K.crates.n === 3]]) {
+    begin(); play(is, { most: 90 });
+    for (const again of [false, true]) {
+      s.tap('KeyE'); s.run(0.3); if (H.round !== X || !/ again ends /.test(g.act.title)) no.push(`${name}: E does not ask (${g.act?.title})`);
+      if (again) { s.tap('KeyE'); s.run(0.8); if (g.act) no.push(`${name}: the second E does not end it`); } else { s.run(3); if (/ again ends /.test(g.act?.title)) no.push(`${name}: it still asks`); }
+    }
+  }
+  t.ok(!no.length, `E in the middle of a game asks first${list(no)}`);
+}
+
 // Somebody stops at every possible moment, in every possible way.
-const left = [], stages = {
+const stages = {
   'ball in hands': () => H.give(Y.balls[0], 0), rising: () => { at(C.hoops[0], 5); s.run(0.3); input.set('Space', true); s.run(0.4); }, 'ball in the air': () => { at(C.hoops[0], 5); s.run(0.3); input.set('Space', true); s.run(0.7); input.set('Space', false); s.run(0.4); }, 'ball on its way back': () => { H.state = 'loose'; H.back(1); s.run(0.3); }, layup: () => { at(C.hoops[0], 6); input.set('KeyW', true); s.run(3, () => hypot(P.x - C.hoops[0].x, P.z - C.hoops[0].z) < 3.1); input.set('Space', true); s.run(0.4); },
 }, crates = ['black', 'tones', 'hands', 'load', 'fetch', 'go', 'over', 'card'], goat = ['black', 'wait', 'theirs', 'chalk', 'shot', 'answer', 'load', 'call', 'card'];
 const calm = g.each.length, free = () => { for (const k of ['Space', 'KeyW', 'ShiftLeft']) input.set(k, false); };
@@ -122,9 +164,9 @@ const reach = (game, name) => {
   if (!is()) left.push(`${game} never gets to "${name}"`);
 };
 const ways = {
-  E: () => { free(); s.tap('KeyE'); s.run(0.7); }, teleport: () => { free(); g.goTo(P.x + 60, P.z - 40); s.run(0.5); }, bike: () => { s.tap('Digit1'); s.run(0.5); }, 'running away': () => { free(); put(C.x + 45, C.z + 10); s.run(0.6); },
-  'a phone call, then E': () => { const up = H.state === 'load', round = H.round; input.clear(); s.run(0.4); if (up && (H.state !== 'hands' || H.round !== round)) left.push(`a phone call in the middle of a shot: the ball is ${H.state}`); if (g.act) { s.tap('KeyE'); s.run(0.7); } if (g.act) { s.tap('KeyE'); s.run(0.7); } },
-  'menu, then E': () => { input.active = false; s.run(0.4); input.clear(); input.active = true; s.run(0.2); if (g.act) { s.tap('KeyE'); s.run(0.7); } if (g.act) { s.tap('KeyE'); s.run(0.7); } },
+  E: () => { free(); out(); }, teleport: () => { free(); g.goTo(P.x + 60, P.z - 40); s.run(0.5); }, bike: () => { s.tap('Digit1'); s.run(0.5); }, 'running away': () => { free(); put(C.x + 45, C.z + 10); s.run(0.6); },
+  'a phone call, then E': () => { const up = H.state === 'load', round = H.round; if (up) input.set('Space', true); input.clear(); s.run(0.4); if (up && (H.state !== 'hands' || H.round !== round)) left.push(`a phone call in the middle of a shot: the ball is ${H.state}`); if (g.act) out(); if (g.act) out(); },
+  'menu, then E': () => { input.active = false; s.run(0.4); input.clear(); input.active = true; s.run(0.2); if (g.act) out(); if (g.act) out(); },
 };
 for (const [game, names] of [['hoops', Object.keys(stages)], ['crates', crates], ['goat', goat]]) for (const name of names) for (const [how, stop] of Object.entries(ways)) {
   if (g.act) H.leave();

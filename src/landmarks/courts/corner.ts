@@ -36,7 +36,7 @@ export const setting = (g: Game, p: Park, q: Group) => nook(g, p, q.courts[p.cou
 /** What its board says. */
 function said(g: Game, p: Park): Words {
   const best = g.games.best('crates'), n = beaten(g), name = REGULARS.find((w) => w.park === p.id)!.name;
-  return p.crates ? { title: 'FIVE CRATES', plain: ['45 seconds'], best: best ? `Best ${best}` : '30 at most' } : { title: 'LOW RING', plain: ['8 feet. Dunks allowed.', `Goat: ask ${name}`], best: n ? `${n} of 6 beaten` : '' };
+  return p.crates ? { title: 'FIVE CRATES', plain: ['25 balls, 45 seconds', 'Flag ball counts two'], best: best ? `Best ${best}` : '30 at most' } : { title: 'LOW RIM', plain: ['8 feet. Dunks allowed.', `Goat: ask ${name}`], best: n ? `${n} of 6 beaten` : '' };
 }
 
 /** How they play whom nobody knows by name. */

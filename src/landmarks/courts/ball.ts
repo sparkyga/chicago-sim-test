@@ -265,15 +265,15 @@ export function bank(h: Hoop, x: number, y: number, z: number): Bank | null {
 }
 /** Throw it there. `late` is counted in halves of the gold: from -1 to 1 it goes in nearly always. */
 export function glass(b: Ball, q: Bank, late: number, aside = 0, rnd: () => number = Math.random) {
-  const p = (q.lo + q.hi) / 2 + ((q.hi - q.lo) / 2) * (late * 1.04 + normal(rnd) * 0.12), a = q.a + aside * 0.5;
+  const p = (q.lo + q.hi) / 2 + ((q.hi - q.lo) / 2) * (late * 1.04 + normal(rnd) * 0.12), a = q.a + aside * 0.4;
   b.vx = Math.cos(a) * q.v * p; b.vz = Math.sin(a) * q.v * p; b.vy = q.vy * p;
   b.wx = -Math.sin(a) * SOFT; b.wy = 0; b.wz = Math.cos(a) * SOFT; b.still = false; b.made = null;
 }
 
-/** A missed ball takes its first bounce a little toward the player, so that nobody has to run after it all the time. */
-export function rebound(b: Ball, x: number, z: number) {
+/** A missed ball takes its first bounce a little toward the player, so that nobody has to run after it all the time. `k` is how much. */
+export function rebound(b: Ball, x: number, z: number, k = 0.4) {
   const d = Math.hypot(x - b.x, z - b.z) || 1, v = Math.max(1.6, Math.min(3, Math.hypot(b.vx, b.vz)));
-  b.vx += (((x - b.x) / d) * v - b.vx) * 0.4; b.vz += (((z - b.z) / d) * v - b.vz) * 0.4;
+  b.vx += (((x - b.x) / d) * v - b.vx) * k; b.vz += (((z - b.z) / d) * v - b.vz) * k;
 }
 
 /** After a basket the ball bounces back toward whoever made it, gently enough to walk into. */

@@ -1,3 +1,4 @@
+import { audio } from '../../core/audio';
 import { key, type Key } from '../../core/input';
 import { blink } from '../../ui/blink';
 import { card, judge } from '../../ui/card';
@@ -18,6 +19,7 @@ const STAY = 0.18, FETCH = 0.3, JOG = 1, TONE = 0.62;
 const BESIDE = [0.22, 0.6];
 const PLAY: Key[] = [key('Space', 'Space', 'Shoot'), key('KeyE', 'E', 'Stop'), key('KeyV', 'V', 'View')], OVER: Key[] = [key('Space', 'Space', 'Again'), key('KeyE', 'E', 'Leave'), key('KeyV', 'V', 'View')];
 
+const ABOUT = '25 balls, and the flag ball counts two';
 /** Somebody who has an opinion about it. */
 export interface Judge { name: string; crates: (points: number, best: number | undefined) => string }
 
@@ -34,6 +36,10 @@ export class Crates implements Round {
   points = 0;
   private off: (() => void) | null = null;
   private tone = 0; private ticks = 0; private count = new Map<Shot, number>();
+  /** Seconds in which a second E ends the round. */
+  private sure = 0;
+  /** Never played before. */
+  private fresh = false;
   private r1 = row(); private r2 = row(); private shut: (() => void) | null = null;
 
   /** `home` puts the crates back to where they stand when nobody plays, `who` says something at the end. */
@@ -42,7 +48,7 @@ export class Crates implements Round {
   /** Set everything out behind a moment of black. */
   begin() {
     const { H } = this;
-    this.phase = 'black'; this.ready = false; this.t = 0; this.clock = SECONDS; this.n = 0; this.points = 0; this.got.fill(-1); this.tone = 0; this.ticks = 0; this.keys = PLAY; this.note = 'Ready'; this.count.clear();
+    this.phase = 'black'; this.ready = false; this.t = 0; this.clock = SECONDS; this.n = 0; this.points = 0; this.got.fill(-1); this.tone = 0; this.ticks = 0; this.sure = 0; this.keys = PLAY; this.title = 'Five crates'; this.note = ABOUT; this.fresh = !H.g.games.rounds('crates'); this.count.clear();
     card(H.g).close();
     this.off = blink(H.g, () => {
       this.off = null;
@@ -64,7 +70,7 @@ export class Crates implements Round {
   tick(dt: number) {
     const { H, rack } = this, P = H.g.player, input = H.g.input;
     if (this.phase === 'black') { if (H.yard) H.carry(P.x, P.z, dt); return; }
-    this.t += dt;
+    this.t += dt; this.sure -= dt;
     const crate = floor(min(ALL - 1, this.n) / EACH), was = floor(max(0, this.n - 1) / EACH), jog = this.phase === 'go' ? smooth(STAY, STAY + JOG, this.t) : 1;
     // Between two crates a little farther out, round the one that stands in the way.
     const q = place(this.hoop, this.phase === 'go' ? was + (crate - was) * jog : crate, 6 + (this.phase === 'go' ? 0.55 * sin(PI * jog) : 0)), to = place(this.hoop, this.phase === 'go' ? was + (crate - was) * smooth(0, 1, (this.t - STAY) / JOG) : crate);
@@ -92,7 +98,8 @@ export class Crates implements Round {
     }
     const s = max(0, ceil(this.clock));
     rack.dial(max(0, this.clock) / SECONDS, this.phase === 'over' && this.t < 0.75 && this.clock <= 0 ? sin(this.t * 90) : 0);
-    this.note = this.phase === 'card' ? `${this.points} of 30` : `0:${String(s).padStart(2, '0')}, ${this.points} ${this.points === 1 ? 'point' : 'points'}`;
+    this.title = this.sure > 0 && this.phase !== 'card' ? H.g.hud.how('E again ends the round', 'Stop again ends the round') : 'Five crates';
+    this.note = this.phase === 'card' ? `${this.points} of 30` : this.phase === 'tones' ? ABOUT : this.fresh && !this.n && this.phase === 'hands' && H.state === 'hands' ? H.g.hud.how('Hold Space, let go in the gold', 'Hold Shoot, let go in the gold') : `0:${String(s).padStart(2, '0')}, ${this.points} ${this.points === 1 ? 'point' : 'points'}`;
   }
   private shown = 0;
   /** The bell, or the last ball has gone. */
@@ -159,8 +166,11 @@ export class Crates implements Round {
     rack.show(n);
   }
 
-  /** The crates go back behind a moment of black as well. */
-  quit() { this.ready = false; this.shut ??= blink(this.H.g, () => { this.shut = null; this.H.leave(); }); }
+  /** The crates go back behind a moment of black as well. While the clock runs, E has to be pressed twice. */
+  quit() {
+    if ((this.phase === 'hands' || this.phase === 'fetch' || this.phase === 'go') && this.sure <= 0) { this.sure = 2.6; audio.play('click'); return; }
+    this.ready = false; this.shut ??= blink(this.H.g, () => { this.shut = null; this.H.leave(); });
+  }
   stop() {
     this.off?.(); this.off = null; this.shut?.(); this.shut = null;
     card(this.H.g).close();

@@ -17,7 +17,7 @@ import { along, drive, type Drive } from './drive';
 import { Arms, grips, Sight, type Path } from './hands';
 import { marks, NETS, shake, still } from './look';
 import { moment, motion, type Swing } from './motion';
-import { arm, at, bounce, carried, follow, handed, HIT, mirror, row, take, type Row } from './moves';
+import { arm, at, AT_BALL, bounce, carried, follow, handed, HIT, mirror, row, SCOOPED, take, type Row } from './moves';
 import { golden, HOW, STYLES, type Kind, type Shot } from './shots';
 import { sound } from './sounds';
 import { launch, slam } from './throw';
@@ -81,8 +81,8 @@ export interface Round {
   quit(): void;
   /** It ends here and now, whatever was going on. */
   stop(): void;
-  /** Should the view stay beside the shoulder? */
-  aside?: boolean;
+  /** Should the view stay beside the shoulder? A number says how many metres to the right. */
+  aside?: boolean | number;
   /** Somebody else whose shots matter here: the word at the ring is said for them too, and `over` hears of them. */
   watch?: Shot['by'];
   /** What the body does while the round moves it: fills the row and says what to call it, or gives null to leave it alone. */
@@ -126,6 +126,8 @@ export class Hoops {
   run = 0;
   private tries = 0; private hinted = false;
   note = '';
+  /** Seconds for which `note` is shown in the middle of a game, in place of what that has to say. */
+  private hint = 0;
   /** The arc stays for a moment after letting go: where the ball was, in the world and seen from the eye. */
   private mark = { t: 9, x: 0, y: 0, z: 0, eye: [0, 0, 0] as V3, full: 0, from: 1, at: -1, path: 'jump' as Path };
   /** The number over the board after a basket, and the word at the ring. */
@@ -139,8 +141,8 @@ export class Hoops {
   private menu = false;
   /** Metres since the last footprint, and which foot it was. */
   private walked = 0; private shoe = 1;
-  /** How far the view has moved aside for a shot, 0 to 1. */
-  private aside = 0;
+  /** How far the view has moved aside for a shot, 0 to 1, and how many metres to the right that is. */
+  private aside = 0; private wide = -0.7;
   /** Seconds the player has stood still with the ball. */
   private calm = 0;
   /** Dribbling: the hand that does it, 1 is the right one, and a change to the other hand under way. */
@@ -151,6 +153,8 @@ export class Hoops {
   private legs: Input;
   private spin = new THREE.Vector3(); private q = new THREE.Quaternion();
   private r1 = row(); private r3 = row();
+  /** Good news that would be in the way in the middle of a game: it waits until that is over. */
+  readonly after: (() => void)[] = [];
   /** Runs when a shot has come to something, for quests. */
   readonly onShot: ((s: Shot, y: Yard) => void)[] = [];
 
@@ -165,7 +169,7 @@ export class Hoops {
     g.each.push((dt) => this.each(dt));
     // A run that is still going when the page is closed must not be lost. If the player comes back, it goes on as if nothing had been.
     let was: number | null = null;
-    const keep = () => { const { best } = g.store.data, b = best.hoops ?? 0; if (this.run <= b) return; was = b; best.hoops = this.run; g.store.touch(); g.store.flush(); };
+    const keep = () => { this.news(); const { best } = g.store.data, b = best.hoops ?? 0; if (this.run <= b) return; was = b; best.hoops = this.run; g.store.touch(); g.store.flush(); };
     addEventListener('pagehide', keep);
     document.addEventListener('visibilitychange', () => { const { best } = g.store.data; if (document.hidden) keep(); else if (was !== null) { if (was) best.hoops = was; else delete best.hoops; was = null; g.store.touch(); } });
   }
@@ -231,9 +235,9 @@ export class Hoops {
     this.dress(y.group.x, y.group.z);
     g.stage.scene.add(this.arms!.mesh);
     this.reach = 0; this.tally.t = this.word.t = this.mark.t = 9; this.calm = 0; this.eager = false; this.move = null; this.ball = null; this.forget(); this.hand = 1; this.cross = 0;
-    this.face = P.yaw;
+    this.face = this.seen ? P.yaw : g.avatar.root.rotation.y - PI / 2;
     this.run = this.tries = 0;
-    this.state = 'none'; this.t = 0;
+    this.state = 'none'; this.t = 0; this.going = -1;
     P.autoRun = false;
     this.doll.begin();
     marks.over(y.courts.reduce((p, q) => (p.off(P.x, P.z) <= q.off(P.x, P.z) ? p : q)));
@@ -244,7 +248,15 @@ export class Hoops {
     this.enter(y);
     marks.over(y.courts[i]);
     this.note = g.games.rounds('hoops') ? (best ? `Best run ${best}` : '') : g.hud.how('Hold Space, let go in the gold', 'Hold Shoot, let go in the gold');
-    this.give(y.balls[i], i);
+    this.going = i; this.fetch(0);
+  }
+  /** Which ball the player is on the way to. The last steps to it come by themselves. */
+  private going = -1;
+  private fetch(dt: number) {
+    const P = this.g.player, i = this.going, b = this.yard!.balls[i], d = hypot(b.x - P.x, b.z - P.z);
+    if (d < 0.62 || this.t > 1.8) { this.going = -1; P.vx = P.vz = 0; this.give(b, i); return; }
+    const k = min(1, (min(3, 1.2 + this.t * 7) * dt) / d);
+    this.carry(P.x + (b.x - P.x) * k, P.z + (b.z - P.z) * k, dt);
   }
   /** Stand somewhere else at once, behind a moment of black. */
   stand(x: number, z: number, yaw: number) {
@@ -259,17 +271,27 @@ export class Hoops {
   private grab() {
     const b = this.ball!;
     this.from = toLocal(this.here, b.x, b.y, b.z);
-    if (this.move && this.move.out < 0) this.move = null;
+    this.move = null;
     this.go('hands'); this.beat.b = 0; this.outside = 0; this.calm = 0; this.cross = 0; this.home = 0; this.fresh = true;
     b.touches.length = 0; b.still = false;
     const v = hypot(b.vx, b.vy, b.vz); if (v > 2.5) sound.slap(min(1, v / 8)); else sound.hands();
     if (this.from[2] < -0.12) this.hand = -1; else this.hand = 1;
     // One that lies on the ground has to be picked up: whoever stands bends down for it, whoever walks dips on the way.
     const P = this.g.player, low = this.from[1] < 0.5 && P.grounded && !this.round, still = hypot(P.vx, P.vz) < 1.2;
-    this.scoops = low && still && !this.seen; this.dip = low && !still ? 1 - this.from[1] : 0;
+    this.scoops = low && still && !this.seen; this.lies = [b.x, b.y, b.z]; this.dip = low && !still ? 1 - this.from[1] : 0;
+    this.clasp = !low && still && P.grounded && !this.seen && this.reach > 0.3 && !(this.round && !this.round.free) ? 0.26 : 0;
   }
+  /** Seconds left in which a ball that was caught is held in both hands, before it is bounced again. */
+  private clasp = 0;
   /** Bending down for the ball right now, and how deep on the way past it. */
-  private scoops = false; private dip = 0;
+  private scoops = false; private dip = 0; private lies: V3 = [0, 0, 0];
+  /** It stays where it lies until the hands are there. */
+  private scoop(dt: number) {
+    const b = this.ball!, k = smooth(0.12, AT_BALL, this.t), [x, y, z] = toWorld(this.here, at.ball(take('scoop', max(AT_BALL, this.t), this.r3))), was: V3 = [b.x, b.y, b.z];
+    b.x = this.lies[0] + (x - this.lies[0]) * k; b.y = this.lies[1] + (y - this.lies[1]) * k; b.z = this.lies[2] + (z - this.lies[2]) * k;
+    if (dt > 0) { b.vx = (b.x - was[0]) / dt; b.vy = (b.y - was[1]) / dt; b.vz = (b.z - was[2]) / dt; }
+    b.wx = b.wy = b.wz = 0;
+  }
 
   /** Finish: the ball drops where it is, and the run counts. */
   private end() {
@@ -288,7 +310,9 @@ export class Hoops {
     this.mark.t = this.word.t = this.tally.t = 9;
     this.g.rig.right = this.g.rig.up = this.aside = 0;
     marks.over(null);
+    this.news();
   }
+  private news() { for (const f of this.after.splice(0)) f(); }
   /** The player's shots do not count any more. Those of others go on. */
   forget() { for (let i = this.shots.length - 1; i >= 0; i--) if (!this.shots[i].by) this.shots.splice(i, 1); }
   private finish() { const n = this.run; this.run = 0; if (n > 0) this.g.games.result('hoops', n); }
@@ -332,7 +356,7 @@ export class Hoops {
     const { g, round } = this, P = g.player, b = this.ball!, y = this.yard!;
     const run = this.driving();
     let kind: Kind = run ? run.kind : round?.style ?? this.style;
-    if (!run && (kind === 'layup' || kind === 'dunk')) { this.note = 'Run at the ring first'; return; }
+    if (!run && (kind === 'layup' || kind === 'dunk')) { this.note = 'Run at the hoop first'; this.hint = 2; return; }
     if (quick && kind === 'jump' && !round) kind = 'catch';
     const aim = run ? { ...run, off: 0, far: 0 } : this.aim, court = aim?.court ?? y.courts.reduce((p, q) => (p.off(P.x, P.z) <= q.off(P.x, P.z) ? p : q)), h = aim?.hoop ?? null;
     // The feet come to rest a little farther on, and never under the ring.
@@ -367,7 +391,7 @@ export class Hoops {
     const m = this.move, was = hypot(P.vx, P.vz);
     if (m) { m.t += dt; if (m.out >= 0) m.out += dt; if (m.end) m.since += dt; }
 
-    if (this.round && !this.round.free) { /* it has moved the feet already */ } else if (m?.drive && (m.out < 0 || m.out < 0.36)) {
+    if (this.going >= 0) this.fetch(dt); else if (this.round && !this.round.free) { /* it has moved the feet already */ } else if (m?.drive && (m.out < 0 || m.out < 0.36)) {
       const d = m.drive, s = along(d, m.t);
       this.carry(d.x + d.dx * s, d.z + d.dz * s, dt);
       m.spot.x = P.x; m.spot.z = P.z; m.spot.y = P.y;
@@ -389,9 +413,10 @@ export class Hoops {
     if (P.grounded && (this.walked += speed * dt) > 0.7) { this.walked = 0; this.shoe = -this.shoe; marks.add(P.x + cos(P.yaw) * 0.1 * this.shoe, P.z - sin(P.yaw) * 0.1 * this.shoe, 0.1, 0.75); }
     // Which way the body faces.
     this.look();
-    const want = m && this.planted ? m.spot.yaw : speed > 0.4 ? atan2(-P.vx, -P.vz) : this.round && !this.round.free ? atan2(P.x - this.round.hoop.x, P.z - this.round.hoop.z) : this.state === 'hands' && this.calm > 0.25 && this.aim ? atan2(P.x - this.aim.hoop.x, P.z - this.aim.hoop.z) : this.face;
+    const away = this.state === 'loose' || this.state === 'back' ? this.ball : null; // whoever stands turns to the ball
+    const want = m && this.planted ? m.spot.yaw : this.scoops && this.t < AT_BALL ? atan2(P.x - this.lies[0], P.z - this.lies[2]) : speed > 0.4 ? atan2(-P.vx, -P.vz) : this.round && !this.round.free ? atan2(P.x - this.round.hoop.x, P.z - this.round.hoop.z) : this.state === 'hands' && this.calm > 0.25 && this.aim ? atan2(P.x - this.aim.hoop.x, P.z - this.aim.hoop.z) : !m && away && hypot(away.x - P.x, away.z - P.z) > 0.7 ? atan2(P.x - away.x, P.z - away.z) : this.face;
     if (this.seen) this.sight.from(P.x, P.eyeY, P.z, P.yaw, P.pitch, g.stage.camera.aspect);
-    if (this.seen && !m) this.face = P.yaw; else this.face += turnTo(this.face, want) * (1 - exp(-(m ? 16 : speed > 0.4 ? 12 : 5) * dt));
+    if (this.seen && !m) this.face = P.yaw; else this.face += turnTo(this.face, want) * (1 - exp(-(m ? 16 : speed > 0.4 || this.scoops ? 12 : 5) * dt));
     this.turns(dt, speed);
 
     if (input.hit('KeyC') && !this.round?.style && this.state !== 'load') { input.eat('KeyC'); const n = STYLES.indexOf(this.style); this.style = STYLES[(n + 1) % STYLES.length]; audio.play('click'); this.note = ABOUT[this.style] ?? ''; }
@@ -402,13 +427,17 @@ export class Hoops {
       if (this.fresh && this.tries && input.held('Space')) this.eager = true; // a key that is still down from before the catch counts as well
       this.fresh = false;
       if (speed > 0.35) this.calm = 0;
-      if (this.scoops && (speed > 0.8 || this.t > 0.5)) { this.scoops = false; this.from = toLocal(this.here, b.x, b.y, b.z); this.t = 0; this.beat.b = 0; }
-      if (this.scoops) this.place(dt, this.here, at.ball(take('scoop', max(0.2, this.t), this.r3)), smooth(0.02, 0.2, this.t), 0); else this.dribble(dt, speed);
+      if (this.scoops && (speed > 0.8 || this.t > SCOOPED - 0.02)) { this.scoops = false; this.from = toLocal(this.here, b.x, b.y, b.z); this.t = 0; this.beat.b = 0; }
+      if (this.clasp > 0) {
+        this.clasp = speed > 0.8 ? 0 : this.clasp - dt;
+        this.place(dt, this.here, at.ball(take('hold', 0, this.r1)), smooth(0, 0.12, this.t), 0);
+        if (this.clasp <= 0) { this.from = toLocal(this.here, b.x, b.y, b.z); this.t = 0; this.beat.b = 0; }
+      } else if (this.scoops) this.scoop(dt); else this.dribble(dt, speed);
       if (ready && (hit || (this.eager && input.held('Space')))) { const quick = this.eager && !hit; this.eager = false; this.press(quick); } else if (this.t > 0.1 && !input.held('Space')) this.eager = false;
     } else if (this.state === 'load' && b && m) {
       this.lift(dt, m);
       const T = m.rise + (m.drive ? 0.3 : 0.62);
-      if (!input.held('Space')) { if (input.slipped('Space') || m.t < FEINT) { const slipped = input.slipped('Space'); this.unhand(); if (!slipped && !this.tries) this.note = g.hud.how('Hold Space longer', 'Hold Shoot longer'); } else this.let(dt); } else if (m.t > T) this.unhand();
+      if (!input.held('Space')) { if (input.slipped('Space') || m.t < FEINT) { const slipped = input.slipped('Space'); this.unhand(); if (!slipped && (!this.tries || this.round)) { this.note = g.hud.how('Hold Space longer, let go in the gold', 'Hold Shoot longer, let go in the gold'); this.hint = 2; } } else this.let(dt); } else if (m.t > T) this.unhand();
     } else if (b && this.state !== 'none') {
       this.home -= dt;
       if (input.hit('Space') && this.coming) this.eager = true;
@@ -421,7 +450,8 @@ export class Hoops {
       if (wild > OUT || this.outside > 1.6 || (wild > 0.2 && g.world.collision.blocked(b.x, b.z, b.y - 0.1, b.y + 0.1))) this.back();
     }
     // Nothing keeps the player at the spot once the ball is away and the feet are down.
-    if (m && m.out > 0.42 && hypot(...input.move()) > 0.2 && !(this.round && !this.round.free)) this.move = null;
+    // A ball that comes back wants two hands, and whoever has thrown backwards turns round to see.
+    if (m && m.out > 0.42 && !(this.round && !this.round.free) && (hypot(...input.move()) > 0.2 || this.coming || (m.kind === 'back' && m.out > 0.9))) this.move = null;
   }
 
   /** Move the player along a path of its own, with the speed that the legs need. */
@@ -463,7 +493,7 @@ export class Hoops {
     this.place(dt, this.here, this.bounced(speed).ball, smooth(0, this.dip ? 0.3 : 0.18, this.t), 3);
   }
   /** Standing for a while, or waiting for a round to begin, one holds the ball. */
-  private get waiting(): 'hold' | 'hip' | null { const P = this.g.player; if (hypot(P.vx, P.vz) > 0.35 || !P.grounded) return null; if (this.round && !this.round.free) return 'hold'; return this.calm > 4.5 ? 'hip' : null; }
+  private get waiting(): 'hold' | 'hip' | null { const P = this.g.player; if (hypot(P.vx, P.vz) > 0.35 || !P.grounded) return null; if (this.round && !this.round.free) return 'hold'; return this.seen ? (this.calm > 0.35 ? 'hold' : null) : this.calm > 4.5 ? 'hip' : null; }
   private hold(dt: number, how: 'hold' | 'hip') {
     if (this.waited !== how) { this.waited = how; const b = this.ball!; this.from = toLocal(this.here, b.x, b.y, b.z); this.heldT = 0; }
     this.heldT += dt;
@@ -597,7 +627,7 @@ export class Hoops {
           if (!b.still) { b.step(dt); b.loosen(dt, Math.random); this.hear(y, b, my); }
         }
         if (my) y.cast.hide(i + 2); else if (!b.still || y.cast.height(i + 2) !== b.y) { this.roll(y.turn[i], b, dt); if (i < y.courts.length || !b.still) y.cast.put(i + 2, b.x, b.y, b.z, y.turn[i]); }
-        if (!g.act && g.settled && g.garage.walking && !P.swimming && i < y.courts.length && abs(b.y - P.y) < 1.2) { const d = hypot(b.x - P.x, b.z - P.z); if (d < 1.8) g.prompts.offer({ label: 'Pick up the ball', dist: d + 0.3, act: () => this.pick(y, i) }); }
+        if (!g.act && g.settled && g.garage.walking && !P.swimming && i < y.courts.length && abs(b.y - P.y) < 1.2) { const d = hypot(b.x - P.x, b.z - P.z); if (d < 2.5) g.prompts.offer({ label: 'Pick up the ball', dist: d + 0.3, act: () => this.pick(y, i) }); }
       }
       if (!mine) continue;
       const b = this.ball, held = b && (this.i >= 0 || this.state !== 'loose');
@@ -632,7 +662,7 @@ export class Hoops {
     const s = this.shots.find((q) => q.ball === b && !q.done);
     for (const q of b.touches) {
       const n = audio.near(b.x, b.z, 45);
-      if (q.what === 'floor') { sound.bounce(q.speed, n); if (q.speed > 1.2) marks.add(b.x, b.z, 0.13); if (s) this.over(s, false); if (my) { const P = this.g.player, l = this.lastShot; if (l && l.ball === b && !l.down) { l.down = true; if (!l.made) rebound(b, P.x, P.z); } if (this.home > 0) kindly(b, P.x, P.z); } }
+      if (q.what === 'floor') { sound.bounce(q.speed, n); if (q.speed > 1.2) marks.add(b.x, b.z, 0.13); if (s) { this.over(s, false); if (s.by?.wants) rebound(b, ...s.by.wants, 0.65); } if (my) { const P = this.g.player, l = this.lastShot; if (l && l.ball === b && !l.down) { l.down = true; if (!l.made) rebound(b, P.x, P.z); } if (this.home > 0) kindly(b, P.x, P.z); } }
       if (q.what === 'rim') { sound.rim(q.speed, n); if (s) s.iron = true; NETS.uSwish.value.set(q.hoop!.x, q.hoop!.z, 0.1, 0.16); if (q.speed > 2.5) shake(q.hoop!, min(0.5, q.speed * 0.06)); }
       if (q.what === 'board') { sound.board(q.speed, n); if (s) s.glass = true; }
       if (q.what === 'post') sound.post(q.speed, n);
@@ -641,7 +671,7 @@ export class Hoops {
     }
     b.touches.length = 0;
     const h = b.made;
-    if (h && b.y < h.y - 0.42) { b.made = null; const by = this.shots.find((q) => q.ball === b)?.by; if (by) kindly(b, by.x, by.z); if (my && this.state === 'loose') { kindly(b, this.g.player.x, this.g.player.z); this.home = 2.6; } }
+    if (h && b.y < h.y - 0.42) { b.made = null; const by = this.shots.find((q) => q.ball === b)?.by; if (by) kindly(b, ...(by.wants ?? [by.x, by.z] as const)); if (my && this.state === 'loose') { kindly(b, this.g.player.x, this.g.player.z); this.home = 2.6; } }
   }
 
   /** The arc beside the ball, the number over the board, the word at the ring, and on a picture without shadows a soft one under the ball. */
@@ -666,7 +696,7 @@ export class Hoops {
       y.cues.show(CUE.WORD, h.x - h.dx * 0.3, h.y + 0.96 + k, h.z - h.dz * 0.3, k * (0.7 + 0.3 * smooth(0, 0.12, w.t)), smooth(0, 0.07, w.t) * (1 - smooth(0.7, 0.95, w.t)), w.i, w.gold ? 1 : 0);
     } else y.cues.hide(CUE.WORD);
     const R_ = this.round, act = this.act, style = R_?.style ?? this.style;
-    act.title = R_?.title ?? 'Shooting hoops'; act.note = R_ ? R_.note : this.note;
+    this.hint -= dt; act.title = R_?.title ?? 'Shooting hoops'; act.note = R_ && this.hint <= 0 ? R_.note : this.note;
     if (R_) act.keys = R_.keys; else if (this.shownStyle !== style || act.keys !== this.keys) { this.shownStyle = style; act.keys = this.keys = [key('Space', 'Space', 'Shoot'), key('KeyC', 'C', HOW[style].name), key('KeyE', 'E', 'Put down'), key('KeyV', 'V', 'View')]; }
   }
   private keys: Key[] = []; private shownStyle: Kind | null = null;
@@ -682,7 +712,7 @@ export class Hoops {
     const own = this.round?.body?.(this.r1);
     if (own) doll.play(dt, here, own, this.r1, b && this.state !== 'loose' ? local(here) : null, 0.16);
     else if (m) doll.play(dt, { ...m.spot, y: m.spot.y }, `shot${m.kind}`, motion(m, this.r1), b && m.out < 0 ? local(m.spot) : null, 0.16);
-    else if (sp > 0.35 || !P.grounded) {
+    else if (sp > 0.35 || !P.grounded || (abs(this.quick) > 1 && !this.scoops && this.clasp <= 0)) { // also for turning round on the spot
       const gait = P.grounded || (P.vy > -2 && P.vy <= 0) ? 'stand' : 'air', d = has ? this.bounced(sp) : null, i = this.hand > 0 ? 0 : 1, o = 1 - i, easing = smooth(0, this.dip ? 0.3 : 0.18, this.t), deep = this.dip * sin(PI * min(1, this.t / 0.42));
       if (d) {
         // A hand that is on the ball is where the ball is.
@@ -696,13 +726,13 @@ export class Hoops {
     } else {
       const r = this.r1, w = this.waiting;
       let kind: string;
-      if (has && this.scoops) { take('scoop', this.t, r); kind = 'scoop'; } else if (has && w) { take(w, 0, r); this.idle(r); if (w === 'hip') at.tap(r, this.calm - 7); kind = w; } else if (has) {
+      if (has && this.clasp > 0) { take('hold', 0, r); kind = 'hold'; } else if (has && this.scoops) { take('scoop', this.t, r); kind = 'scoop'; } else if (has && w) { take(w, 0, r); this.idle(r); if (w === 'hip') at.tap(r, this.calm - 7); kind = w; } else if (has) {
         const d = this.bounced(sp), on = handed(this.beat.b), q = local(here), u = smooth(0, 0.18, this.t), top: V3 = on || u < 1 ? [q[0] - 0.01, q[1] + R, q[2]] : d.palm;
         take('low', 0, r); this.idle(r); kind = `low${this.hand}`;
         if (this.hand < 0) mirror(r, r);
         at.palm(r, this.hand > 0 ? 0 : 1, top);
       } else { take('reach', k, r); this.idle(r); kind = 'wait'; }
-      doll.play(dt, here, kind, r, has && (w || (this.scoops && this.t > 0.16)) ? local(here) : null, kind === 'scoop' ? 0.12 : 0.22);
+      doll.play(dt, here, kind, r, has && (w || this.clasp > 0 || (this.scoops && this.t > AT_BALL - 0.04)) ? local(here) : null, this.clasp > 0 ? 0.13 : 0.22);
     }
     if (!first || !this.arms) return;
     const S = this.sight, A = this.arms;
@@ -714,9 +744,10 @@ export class Hoops {
 
   /** The view: aside and up a little from the press until the ball is down, so that ball and head do not hide the ring. */
   private view(dt: number) {
-    const { g } = this, m = this.move, on = this.round?.aside || (m && !m.end && m.t < 4 && this.state !== 'hands') ? 1 : 0, P = g.player, rig = g.rig;
+    const { g } = this, m = this.move, r = this.round?.aside, on = r || (m && !m.end && m.t < 4 && this.state !== 'hands') ? 1 : 0, P = g.player, rig = g.rig;
     this.aside += (on - this.aside) * (1 - exp(-(on ? 6 : 3) * dt));
-    rig.right = -0.7 * this.aside; rig.up = 0.3 * this.aside;
+    this.wide += ((typeof r === 'number' ? r : -0.7) - this.wide) * (1 - exp(-4 * dt));
+    rig.right = this.wide * this.aside; rig.up = 0.3 * this.aside;
     if (!(g.first && m?.kind === 'back' && !this.seen)) return false;
     rig.third(dt, P.x, P.eyeY - EYE + 1.55, P.z, P.yaw, P.pitch, 3.4, 0.32);
     return true;
