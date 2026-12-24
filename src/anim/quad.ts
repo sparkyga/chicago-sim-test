@@ -28,15 +28,15 @@ export interface Stance {
   /** The whole trunk tilted up in front. */ pitch: number; roll: number;
   /** Neck and head up, both against the world, and to the left. */ neck: number; head: number; nyaw: number; hyaw: number; jaw: number;
   /** Height above the ground the mouth goes to, if `dip` is 1. */ mouth: number; dip: number;
-  tail: number; tyaw: number;
+  tail: number; /** Bend of the tail from joint to joint. */ curl: number; tyaw: number;
   /** Fore and hind legs folded for lying or sitting. */ tf: number; th: number;
   /** Hind legs of someone who sits upright: feet ahead. */ up: number;
-  /** Forefeet leave the ground for a point ahead of the shoulders and below them: right and left, forward, up, and toward the middle. */ hr: number; hl: number; hx: number; hy: number; hz: number;
+  /** Forefeet leave the ground for a point ahead of the shoulders and below them: right and left, forward, up, and toward the middle. */ hr: number; hl: number; hx: number; hy: number; hz: number; /** Hands take turns, back and forth by this much. */ beat: number;
   /** Feet ahead of their usual places, forefeet and hind feet, forefeet wide apart. */ ff: number; fh: number; wide: number;
   /** Body forward, in hip heights. */ bx: number;
   ears: number; rise: number;
 }
-export const KEYS = ['hip', 'sho', 'pitch', 'roll', 'neck', 'head', 'nyaw', 'hyaw', 'jaw', 'mouth', 'dip', 'tail', 'tyaw', 'tf', 'th', 'up', 'hr', 'hl', 'hx', 'hy', 'hz', 'ff', 'fh', 'wide', 'bx', 'ears', 'rise'] as const;
+export const KEYS = ['hip', 'sho', 'pitch', 'roll', 'neck', 'head', 'nyaw', 'hyaw', 'jaw', 'mouth', 'dip', 'tail', 'curl', 'tyaw', 'tf', 'th', 'up', 'hr', 'hl', 'hx', 'hy', 'hz', 'beat', 'ff', 'fh', 'wide', 'bx', 'ears', 'rise'] as const;
 export const upright = (): Stance => Object.fromEntries(KEYS.map((k) => [k, 0])) as unknown as Stance;
 
 const FLAT: Ground = () => 0;
@@ -51,6 +51,7 @@ export class Quad {
   /** How quickly postures change; lying down takes its own time. */ rate = 4;
   /** Where to look: turn from straight ahead (left is positive) and up. Null for whatever takes its fancy. */ eye: number | null = null; eyeUp = 0;
   /** Ahead of anything else: seconds of wagging, and of shaking itself dry. */ wag = 0; shake = 0;
+  /** Afloat: the legs paddle and carry nothing. */ afloat = false; private wet = 0; private paddle = Math.random();
   readonly tall: number;
   private readonly R = new Reach();
   private readonly far: [number, number];
@@ -71,7 +72,7 @@ export class Quad {
     for (const l of k.legs) for (let i = 0; i < 4; i++) { const j = l.j[i], n = i === 2 && l.j[3] < 0 ? 3 : i + 1; if (j >= 0) P.axis(j, l.p[n][0] - l.p[i][0], l.p[n][1] - l.p[i][1], l.p[n][2] - l.p[i][2]); }
     this.far = [longest(k.legs[0], size) * 0.992, longest(k.legs[2], size) * 0.992];
     this.tail = k.tail.map(() => ({ y: new Lazy(), p: new Lazy() }));
-    this.my = k.mouth[1] * size;
+    this.my = k.mouth[1] * size; const A = k.joints[k.neck[0]], H = k.joints[k.head]; this.slant = Math.atan2(H.y - A.y, H.x - A.x);
   }
 
   /** Be there at once, in the posture that is wanted. */
@@ -114,14 +115,15 @@ export class Quad {
 
     // ---- hips and shoulders
     const per = S.rate > 0 ? 1 / S.rate : 1, on = S.moving ? 1 : 0; this.go += (on - this.go) * gain(7, dt);
-    const go = this.go, ph = S.phase, wave = (at: number, n: number) => Math.cos(TAU * n * (ph - at)), g = 9.81;
+    this.wet += ((this.afloat ? 1 : 0) - this.wet) * gain(4, dt); this.paddle = (this.paddle + dt * (0.5 + S.speed * 0.9) / Math.sqrt(T + 0.15)) % 1; const wet = this.wet;
+    const go = this.go * (1 - wet), ph = S.phase, wave = (at: number, n: number) => Math.cos(TAU * n * (ph - at)), g = 9.81;
     const beat = (r: number, l: number, d: number) => { // up in the middle of a stand at a walk, down there when running
       const cr = S.lands[r] + d / 2, cl = S.lands[l] + d / 2, half = Math.abs(Math.abs(cr - cl) - 0.5) < 0.2, cm = cr + ((((cl - cr + 0.5) % 1) + 1) % 1 - 0.5) / 2;
       const fly = sat((0.58 - d) / 0.16), two = g * (per / (2 * TAU)) ** 2, one = g * (per / TAU) ** 2;
       return leap > 0.5 || (m.crawl && !run) || !half ? -Math.min(0.12 * T, one) * (0.35 + 0.65 * fly) * wave(cm, 1) * Math.max(leap, 0.3) : mix(0.014 * T * Math.min(1, S.speed / Math.sqrt(T * 2)), -Math.min(0.05 * T, two) * (0.4 + 0.6 * fly), run) * wave(cr, 2);
     };
-    const bobC = beat(0, 1, S.duty[0]) * go, bobH = beat(2, 3, S.duty[1]) * go, crouch = 0.035 * T * run * go;
-    let hy = this.gh + k.hip[1] * s - q.hip * (k.hip[1] - k.lie[0]) * s + bobH - crouch + q.rise * T, cy = this.gc + k.sho[1] * s - q.sho * (k.sho[1] - k.lie[1]) * s + bobC - crouch + q.rise * T;
+    const bobH = beat(2, 3, S.duty[1]) * go * (m.leap === 'hop' && leap > 0.5 ? 2 : 1), bobC = m.leap === 'hop' && leap > 0.5 ? bobH : beat(0, 1, S.duty[0]) * go, crouch = 0.035 * T * run * go;
+    let hy = this.gh + wet * T * (0.03 * Math.sin(this.t * 1.9) - 0.10) + k.hip[1] * s - q.hip * (k.hip[1] - k.lie[0]) * s + bobH - crouch + q.rise * T, cy = this.gc + wet * T * 0.03 * Math.sin(this.t * 1.9 + 0.8) + k.sho[1] * s - q.sho * (k.sho[1] - k.lie[1]) * s - this.stoop * T + bobC - crouch + q.rise * T;
     // Weight: toward the side that carries.
     const wl = S.load[0] + S.load[1] + S.load[2] + S.load[3] || 1, side = ((S.load[0] + S.load[2] - S.load[1] - S.load[3]) / wl) * go * (1 - run);
     if ((this.shiftAt -= dt) < 0) { this.shiftAt = 4 + Math.random() * 9; this.shiftTo = (Math.random() - 0.5) * 0.07 * T; }
@@ -137,8 +139,8 @@ export class Quad {
     // Nobody can lift the hips farther than the legs that stand will go.
     const HX = ca * hipF, HZ = -sa * hipF; let low = 1e9, lowC = 1e9;
     for (let i = 0; i < 4; i++) {
-      if (!S.down[i] || (i < 2 ? q.tf : Math.max(q.th, q.up)) > 0.3) continue;
-      const l = k.legs[i], f = i < 2 ? shoF : hipF, dx = S.x[i] - X - (ca * f + sa * k.soles[i][2] * s), dz = S.z[i] - Z - (-sa * f + ca * k.soles[i][2] * s), o = l.p[4], h = Math.hypot(dx + (o[0] - k.soles[i][0]) * s * ca, dz - (o[0] - k.soles[i][0]) * s * sa) * 0.94, r = this.far[i < 2 ? 0 : 1], y = S.y[i] - this.Y + Y + o[1] * s * 1.12 + Math.sqrt(Math.max(0.05 * r * r, r * r - h * h)) + (1 - smooth(0.1, 0.8, S.load[i])) * 0.25 * T;
+      if (wet > 0.3 || !S.down[i] || (i < 2 ? q.tf : Math.max(q.th, q.up)) > 0.3) continue;
+      const l = k.legs[i], f = i < 2 ? shoF : hipF, dx = S.x[i] - X - (ca * f + sa * k.soles[i][2] * s), dz = S.z[i] - Z - (-sa * f + ca * k.soles[i][2] * s), o = l.p[4], h = Math.hypot(dx + (o[0] - k.soles[i][0]) * s * ca, dz - (o[0] - k.soles[i][0]) * s * sa) * 0.94, r = this.far[i < 2 ? 0 : 1], y = S.y[i] - this.Y + Y + (o[1] - k.soles[i][1]) * s * 1.12 + Math.sqrt(Math.max(0.05 * r * r, r * r - h * h)) + (1 - smooth(0.1, 0.8, S.load[i])) * 0.25 * T;
       if (i < 2) lowC = Math.min(lowC, y); else low = Math.min(low, y);
     }
     const gv = gain(24, dt); this.dh += (Math.min(0, low - hy) - this.dh) * gv; this.dc += (Math.min(0, lowC - cy) - this.dc) * gv;
@@ -159,7 +161,9 @@ export class Quad {
     const nodW = -m.nod[0] * wave(S.lands[0] + S.duty[0] * 0.35, 2) * Math.min(1, S.speed / (0.8 * Math.sqrt(T))), nodR = m.nod[1] * wave(S.lands[0] + S.duty[0] + 0.12, 1);
     let nk = q.neck + go * mix(nodW * (1 - run), nodR, leap) + this.hd * 0.4 * busy + 0.010 * Math.sin(this.t * 0.9);
     // The mouth finds the grass by itself.
-    if (q.dip > 0.02) { const err = this.my - (this.gc + q.mouth * T), l = k.long * s; this.dipTo = clamp(this.dipTo - clamp(err / l, -0.8, 0.8) * gain(3.2, dt), -3, 0.7); } else this.dipTo -= this.dipTo * gain(3, dt);
+    if (q.dip > 0.02) { const err = this.my - (this.gc + q.mouth * T), l = k.long * s; this.dipTo = clamp(this.dipTo - clamp(err / l, -0.8, 0.8) * gain(3.2, dt), -this.slant - (T > 1.6 ? 1.32 : 1.46), 0.7);
+      // A neck goes no farther than straight down. What is missing then the shoulders give.
+      this.stoop = clamp(this.stoop + (this.dipTo < -this.slant - (T > 1.6 ? 1.25 : 1.4) || err < 0 ? clamp(err / T, -0.3, 0.3) * gain(2.2, dt) : 0), 0, T > 1.6 ? 0.42 : 0.17); } else { this.dipTo -= this.dipTo * gain(3, dt); this.stoop -= this.stoop * gain(2.4, dt); }
     nk += this.dipTo * sat(q.dip * 1.3);
     const turn = nk - cp, root = mix(m.root, Math.max(m.root, 0.55), q.dip), rest = (1 - root) / Math.max(1, n - 1), yw = ny * 0.62 - yc * 0.8 + this.bend * 0.5;
     for (let i = 0; i < n; i++) { const w = i ? rest : n > 1 ? root : 1; P.turn(N[i], turn * w, yw / n, i ? 0 : -(q.roll * 0.8 + rc) * 0.7); }
@@ -172,22 +176,22 @@ export class Quad {
     const yv = clamp((aH - a) * 2, -0.4, 0.4), v = (hy - this.lastY) / dt; this.lastY = hy; this.vy += (clamp(v, -3, 3) - this.vy) * gain(20, dt);
     const L = k.tail.length, quick = 9 / Math.sqrt(T / 0.5 + 0.3), wagW = this.wag > 0 ? Math.sin(this.t * 19) * 0.55 : 0; this.wag = Math.max(0, this.wag - dt);
     const swish = (Math.sin(this.t * 1.3) * Math.sin(this.t * 0.37 + 1) * 0.30 + Math.max(0, Math.sin(this.t * 0.23 + 2) - 0.86) * 5 * Math.sin(this.t * 6)) * m.swish * (1 - 0.5 * go);
-    let py = 0, pp = 0;
+    let py = 0, pp = 0, p0 = 0;
     for (let i = 0; i < L; i++) {
-      const o = this.tail[i], u = (i + 1) / L, ty = i ? py : -yv - this.bend + swish * 0.5 + wagW + q.tyaw, tp = i ? pp * 0.9 : m.tail * (0.5 + 0.5 * go) * 0.4 + q.tail - tr * 0.7 - this.vy * 0.10 / Math.sqrt(T);
-      py = o.y.go(ty, quick * (1.5 - 0.5 * u), 0.55, dt); pp = o.p.go(tp, quick * (1.4 - 0.4 * u), 0.6, dt);
-      let tq = i ? pp * 0.45 : pp; const tw = (i ? 0.55 : 0.8) * py + (i ? swish * 0.25 : 0), e = i + 1 < L ? k.joints[k.tail[i + 1]] : { x: 2 * k.joints[k.tail[i]].x - (k.joints[k.tail[i - 1]]?.x ?? 0), y: 2 * k.joints[k.tail[i]].y - (k.joints[k.tail[i - 1]]?.y ?? 0), z: 0 };
-      P.turn(k.tail[i], tq, tw);
+      const o = this.tail[i], u = (i + 1) / L, ty = i ? py : -yv - this.bend + swish * 0.5 + wagW + q.tyaw, tp = i ? q.curl + (pp - p0) * 0.6 : (p0 = m.tail + q.tail + tr * 0.7) - this.vy * 0.10 / Math.sqrt(T);
+      py = o.y.go(ty, quick * (1.5 - 0.5 * u), 0.55, dt); pp = o.p.go(tp, quick * (1.4 - 0.4 * u), 0.6, dt); if (i) p0 = q.curl;
+      let tq = pp; const tw = (i ? 0.55 : 0.8) * py + (i ? swish * 0.25 : 0), e = i + 1 < L ? k.joints[k.tail[i + 1]] : { x: 2 * k.joints[k.tail[i]].x - (k.joints[k.tail[i - 1]]?.x ?? 0), y: 2 * k.joints[k.tail[i]].y - (k.joints[k.tail[i - 1]]?.y ?? 0), z: 0 };
+      P.turn(k.tail[i], -tq, tw);
       // It lies on the ground rather than in it.
-      if (L > 1) { const y0 = P.at(k.tail[i], k.joints[k.tail[i]].x, k.joints[k.tail[i]].y, 0).y, y1 = P.at(k.tail[i], e.x, e.y, 0).y, l = Math.hypot(e.x - k.joints[k.tail[i]].x, e.y - k.joints[k.tail[i]].y) * s, lo = this.gh - Y + 0.05 * T; if (y1 < lo) { tq -= Math.asin(clamp((lo - y0) / l, -1, 1)) - Math.asin(clamp((y1 - y0) / l, -1, 1)); P.turn(k.tail[i], tq, tw); } }
+      if (L > 1) { const y0 = P.at(k.tail[i], k.joints[k.tail[i]].x, k.joints[k.tail[i]].y, 0).y, y1 = P.at(k.tail[i], e.x, e.y, 0).y, l = Math.hypot(e.x - k.joints[k.tail[i]].x, e.y - k.joints[k.tail[i]].y) * s, lo = this.gh - Y + 0.05 * T; if (y1 < lo) { tq += Math.asin(clamp((lo - y0) / l, -1, 1)) - Math.asin(clamp((y1 - y0) / l, -1, 1)); P.turn(k.tail[i], -tq, tw); } }
     }
-    for (const [j, u] of k.ties) P.tie(j, u);
+    for (const [j, u] of k.ties) { P.tie(j, u); P.m[j * 12 + 7] += 0.22 * T * q.hip; } // an udder gives way to the ground
     // Breathing swells the chest a little, sideways more than up.
     const o = k.chest * 12, M = P.m; for (let r = 0; r < 12; r += 4) { const z = M[o + r + 2] * breath * 1.6, y = M[o + r + 1] * breath; M[o + r + 2] += z; M[o + r + 1] += y; M[o + r + 3] -= y * k.sho[1]; }
   }
-  private go = 0; private dh = 0; private dc = 0; private tiltH = 0; private tiltTo = 0;
+  private go = 0; private dh = 0; private stoop = 0; private readonly slant: number; private dc = 0; private tiltH = 0; private tiltTo = 0;
 
-  private pitchOf() { const { k, q, size: s } = this, D = (k.sho[0] - k.hip[0]) * s, d0 = (k.sho[1] - k.hip[1]) * s, d = d0 - q.sho * (k.sho[1] - k.lie[1]) * s + q.hip * (k.hip[1] - k.lie[0]) * s; return Math.asin(clamp(d / Math.hypot(D, d0), -0.95, 0.95)) + q.pitch; }
+  private pitchOf() { const { k, q, size: s } = this, D = (k.sho[0] - k.hip[0]) * s, d0 = (k.sho[1] - k.hip[1]) * s, d = d0 - this.stoop * this.tall - q.sho * (k.sho[1] - k.lie[1]) * s + q.hip * (k.hip[1] - k.lie[0]) * s; return Math.asin(clamp(d / Math.hypot(D, d0), -0.95, 0.95)) + q.pitch; }
 
   private leg(i: number, tuck: number, tr: number) {
     const { P, S, k, m, q, size: s, R, tall: T } = this, l = k.legs[i], fore = i < 2, o = l.p[4], so = k.soles[i], down = S.down[i], u = S.q[i], go = this.go, B = fore ? k.chest : k.body;
@@ -206,8 +210,12 @@ export class Quad {
     if (down && tuck < 0.5) for (let e = 0; e < 5 && Math.hypot(R.fx - R.hx, R.fy - R.hy, R.fz - R.hz) > this.far[fore ? 0 : 1]; e++) set((f -= 0.16));
     const hand = fore ? (i === 0 ? q.hr : q.hl) : 0;
     if (hand > 0.001) { // a hand in the air: ahead of the shoulder, below or above it
-      const c = Math.cos(this.a), n = Math.sin(this.a), a = q.hx * T, b = (i === 0 ? 1 : -1) * (Math.abs(l.p[1][2]) * s - q.hz * T) - (i === 0 ? 1 : -1) * Math.abs(l.p[1][2]) * s;
+      const c = Math.cos(this.a), n = Math.sin(this.a), a = (q.hx + (i ? -1 : 1) * q.beat) * T, b = (i === 0 ? 1 : -1) * (Math.abs(l.p[1][2]) * s - q.hz * T) - (i === 0 ? 1 : -1) * Math.abs(l.p[1][2]) * s;
       R.fx = mix(R.fx, R.hx + c * a + n * b, hand); R.fy = mix(R.fy, R.hy + q.hy * T, hand); R.fz = mix(R.fz, R.hz - n * a + c * b, hand); R.fold *= 1 - hand;
+    }
+    if (this.wet > 0.01) { // hands reach ahead and pull back, hind legs follow more loosely
+      const p = (this.paddle + (i % 2 ? 0.5 : 0) + (fore ? 0 : 0.3)) % 1, A = p * TAU, r = this.far[fore ? 0 : 1], x = (fore ? 0.42 : 0.22) * Math.cos(A) + (fore ? 0.18 : -0.35), y = -0.66 + 0.2 * Math.max(0, -Math.sin(A)), w = this.wet; P.way(B, x, y, 0.06 * (i % 2 ? -1 : 1));
+      R.fx = mix(R.fx, R.hx + P.x * r, w); R.fy = mix(R.fy, R.hy + P.y * r, w); R.fz = mix(R.fz, R.hz + P.z * r, w); f = mix(f, -0.7 - 0.5 * Math.sin(A), w);
     }
     limb(s, l, R);
     let fp = f, fy = yw;
@@ -225,7 +233,7 @@ export class Quad {
       [a1, a2, a3].forEach((A, e) => { const x = Math.sin(A), y = -Math.cos(A), b = z * (e === 0 ? out : e === 1 && !fore ? -out * 0.4 : 0), L = 1 / Math.hypot(1, b), vx = (c * x + n * b) * L, vy = y * L, vz = (-n * x + c * b) * L, r = e * 3; let qx = mix(D[r], vx, w), qy = mix(D[r + 1], vy, w), qz = mix(D[r + 2], vz, w); const d = 1 / (Math.hypot(qx, qy, qz) || 1); D[r] = qx * d; D[r + 1] = qy * d; D[r + 2] = qz * d; });
       fp = mix(f, a4, w); fy = this.a;
     }
-    lay(P, l, R, down ? 1 - tuck : 0);
+    lay(P, l, R, down ? (1 - tuck) * (1 - this.wet) : 0);
     if (hand > 0.001) { const D = R.d, e = l.j[3] < 0 ? 3 : 6, p = Math.atan2(D[e + 1], Math.hypot(D[e], D[e + 2])); fp = mix(fp, p + 0.35, hand); fy = this.a; }
     P.set(l.j[4], R.x, R.y, R.z, fp, fy, 0);
   }

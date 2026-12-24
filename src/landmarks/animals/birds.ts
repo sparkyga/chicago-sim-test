@@ -1,3 +1,4 @@
+import { plumage, type FowlBones } from '../../anim/fowl';
 import { Model, shade, type Ring, type V3 } from '../zoo/rig';
 import { eyes, flap, hose, mid, sat, step, type Mark, type Paint, type R } from './mesh';
 import type { Look } from './skin';
@@ -30,7 +31,7 @@ function model(f: Fowl, far: boolean, spread: boolean): Model {
   const m = new Model(), [bx, by] = f.body, { leg } = f, wing = spread ? f.open : f.fold, sides: [number, string][] = [[1, 'r'], [-1, 'l']];
   m.joints[0].x = bx; m.joints[0].y = by;
   m.joint('n1', 'root', ...f.n1).joint('n2', 'n1', ...f.n2).joint('head', 'n2', ...f.head).joint('jaw', 'head', ...f.chin);
-  for (const [s, n] of sides) { const [a, b, c] = [f.open[0], f.open[2], f.open[6]]; m.joint(`s${n}`, 'root', a[0], a[1], a[2] * s).joint(`w${n}`, `s${n}`, b[0], b[1], b[2] * s).joint(`t${n}`, `w${n}`, c[0], c[1], c[2] * s); }
+  for (const [s, n] of sides) { const [a, b, c] = [f.open[0], f.open[1], f.open[3]]; m.joint(`s${n}`, 'root', a[0], a[1], a[2] * s).joint(`w${n}`, `s${n}`, b[0], b[1], b[2] * s).joint(`t${n}`, `w${n}`, c[0], c[1], c[2] * s); }
   m.joint('tail', 'root', f.tail[0][0], f.tail[0][1]);
   for (const [s, n] of sides) m.joint(`h${n}`, 'root', leg.hip[0], leg.hip[1], leg.hip[2] * s).joint(`k${n}`, `h${n}`, leg.knee[0], leg.knee[1], leg.knee[2] * s).joint(`f${n}`, `k${n}`, leg.foot[0], leg.foot[1], leg.foot[2] * s);
 
@@ -59,7 +60,7 @@ function model(f: Fowl, far: boolean, spread: boolean): Model {
   };
   /** Folded, the feathers point back, so what runs along the spread wing runs across the closed one. */
   const shut: Mark = (_x, y, _z, i) => { const q = ws[i], t = (f.fold[0][0] - q[0]) / long, v = q[3] ? (y - q[1]) / q[3] : 0; return [sat(t / 0.6 + 0.16 * v), t < 0.6 ? (v < 0 ? 0.28 : 0.13) : 0.5 + (t - 0.6) * 1.25]; };
-  m.pair((s, n) => hose(m, [[`s${n}`, 0], [`w${n}`, far ? 1 : 2], [`t${n}`, far ? 2 : 4]], ws.map(([x, y, z, c, t]) => [x, y, (far && !spread ? z * 1.05 : z) * s, c, t, t] as Ring), far ? 4 : 6, wc, wk, { side: spread ? [1, 0, 0] : f.edge ?? [-0.15, -1, 0], paint: wp, mark: spread || f.edge ? flat : shut }));
+  m.pair((s, n) => hose(m, far ? [[`s${n}`, 0], [`w${n}`, 1], [`t${n}`, 2]] : [[`s${n}`, 0.4], [`w${n}`, 1.5], [`w${n}`, 2.4], [`t${n}`, 3.6]], ws.map(([x, y, z, c, t]) => [x, y, (far && !spread ? z * 1.05 : z) * s, c, t, t] as Ring), far ? 4 : 6, wc, wk, { side: spread ? [1, 0, 0] : f.edge ?? [-0.15, -1, 0], paint: wp, mark: spread || f.edge ? flat : shut }));
   hose(m, 'tail', mid(some(spread ? f.fan : f.tail, [0, 2])), far ? 4 : 6, fc, fk, { paint: fp, lids: 'last', mark: (_x, _y, _z, i) => [0.5, i / (far ? 1 : 2)] });
   m.pair((s, n) => {
     const { hip: h, knee: k, foot: q, r } = leg, at = (p: V3, w: number): Ring => [p[0], p[1], p[2] * s, w, w];
@@ -72,7 +73,10 @@ function model(f: Fowl, far: boolean, spread: boolean): Model {
   });
   return m;
 }
-const look = (f: Fowl): Look => ({ near: [model(f, false, false), model(f, false, true)], far: [model(f, true, false), model(f, true, true)] });
+const look = (f: Fowl): Look & { bones: FowlBones } => {
+  const { hip: h, knee: k, foot: q, toe } = f.leg, rig = (m: Model) => plumage(m, { p: [h, h, k, q, q], sole: [q[0] + toe[0] * 0.45, 0, q[2]] }, [['sr', 'sl'], ['wr', 'wl'], ['tr', 'tl']]), l = [false, true].flatMap((far) => [false, true].map((open) => model(f, far, open))), bones = l.map(rig)[0];
+  return { near: [l[0], l[1]], far: [l[2], l[3]], bones };
+};
 
 /** The same bird, larger or smaller. */
 function scaled(f: Fowl, k: number): Fowl {
@@ -99,7 +103,7 @@ const pigeon = (p: Plume): Fowl => ({
   open: [[0.012, 0.130, 0.030, 0.056, 0.010], [0.020, 0.134, 0.090, 0.060, 0.009], [0.030, 0.137, 0.150, 0.057, 0.007], [0.018, 0.139, 0.215, 0.046, 0.005], [-0.008, 0.140, 0.272, 0.031, 0.004], [-0.040, 0.140, 0.318, 0.013, 0.003], [-0.052, 0.140, 0.335, 0, 0]],
   tail: [[-0.092, 0.084, 0.021, 0.009], [-0.145, 0.077, 0.0215, 0.006], [-0.202, 0.068, 0.023, 0.0035]],
   fan: [[-0.092, 0.084, 0.023, 0.009], [-0.145, 0.080, 0.052, 0.005], [-0.198, 0.076, 0.082, 0.003]],
-  leg: { hip: [-0.002, 0.070, 0.022], knee: [-0.012, 0.036, 0.024], foot: [0.002, 0.008, 0.026], r: [0.018, 0.0080, 0.0045], toe: [0.029, 0.0012], hex: 0xc4584f, thigh: p.body },
+  leg: { hip: [0.008, 0.088, 0.020], knee: [-0.020, 0.041, 0.023], foot: [0.004, 0.008, 0.023], r: [0.018, 0.0080, 0.0045], toe: [0.029, 0.0012], hex: 0xc4584f, thigh: p.body },
   body: [0.0, 0.100], n1: [0.052, 0.130], n2: [0.083, 0.185], head: [0.092, 0.229], chin: [0.120, 0.2285],
   coat: {
     torso: [(x, y, _z, _nx, ny) => shade(shade(p.body, p.rump, step(-0.045, -0.085, x) * sat(ny * 2 + 0.6)), p.neck, step(0.040, 0.085, x + (y - 0.12) * 0.4)), 1],
@@ -124,7 +128,7 @@ function gull(young: boolean): Fowl {
     open: [[0.022, 0.184, 0.040, 0.074, 0.012], [0.042, 0.192, 0.145, 0.072, 0.010], [0.066, 0.198, 0.250, 0.060, 0.008], [0.036, 0.198, 0.360, 0.046, 0.005], [-0.014, 0.195, 0.460, 0.031, 0.004], [-0.078, 0.191, 0.545, 0.013, 0.003], [-0.104, 0.189, 0.572, 0, 0]],
     tail: [[-0.128, 0.144, 0.028, 0.012], [-0.185, 0.141, 0.030, 0.007], [-0.238, 0.138, 0.032, 0.004]],
     fan: [[-0.128, 0.144, 0.031, 0.012], [-0.185, 0.142, 0.062, 0.006], [-0.236, 0.140, 0.090, 0.004]],
-    leg: { hip: [0.002, 0.112, 0.028], knee: [-0.012, 0.062, 0.030], foot: [0.004, 0.009, 0.031], r: [0.019, 0.0075, 0.0046], toe: [0.040, 0.0125], hex: yellow, thigh: white },
+    leg: { hip: [0.012, 0.136, 0.026], knee: [-0.022, 0.066, 0.030], foot: [0.006, 0.009, 0.030], r: [0.019, 0.0075, 0.0046], toe: [0.040, 0.0125], hex: yellow, thigh: white },
     body: [0.0, 0.153], n1: [0.090, 0.184], n2: [0.121, 0.242], head: [0.136, 0.288], chin: [0.184, 0.2850],
     coat: {
       torso: [(x, _y, _z, _nx, ny) => shade(white, grey, step(0.15, 0.5, ny) * step(0.10, 0.06, x) * step(-0.12, -0.08, x)), 1],
@@ -145,7 +149,7 @@ const goose = (): Fowl => ({
   open: [[0.040, 0.420, 0.080, 0.150, 0.026], [0.062, 0.434, 0.230, 0.150, 0.022], [0.090, 0.442, 0.380, 0.132, 0.016], [0.060, 0.444, 0.530, 0.108, 0.011], [0.000, 0.442, 0.660, 0.080, 0.007], [-0.075, 0.438, 0.760, 0.040, 0.005], [-0.110, 0.436, 0.800, 0, 0]],
   tail: [[-0.290, 0.384, 0.052, 0.026], [-0.370, 0.380, 0.056, 0.014], [-0.450, 0.376, 0.058, 0.007]],
   fan: [[-0.290, 0.384, 0.058, 0.026], [-0.370, 0.382, 0.110, 0.012], [-0.445, 0.380, 0.150, 0.007]],
-  leg: { hip: [0.000, 0.260, 0.058], knee: [-0.030, 0.132, 0.062], foot: [0.008, 0.016, 0.064], r: [0.046, 0.017, 0.0105], toe: [0.090, 0.027], hex: 0x2a2624, thigh: 0xd8cfbf },
+  leg: { hip: [0.020, 0.310, 0.056], knee: [-0.048, 0.136, 0.060], foot: [0.012, 0.016, 0.060], r: [0.046, 0.017, 0.0105], toe: [0.090, 0.027], hex: 0x2a2624, thigh: 0xd8cfbf },
   body: [-0.010, 0.360], n1: [0.196, 0.425], n2: [0.262, 0.615], head: [0.262, 0.790], chin: [0.322, 0.7850],
   coat: {
     torso: [(x, y, _z, _nx, ny) => shade(shade(shade(0x84705a, 0xcfc2ac, step(0.35, -0.35, ny + (0.36 - y) * 1.5)), 0xf2efe6, step(-0.16, -0.24, x) * step(0.5, -0.1, ny)), 0xd9cdb8, step(0.13, 0.24, x)), 7],
@@ -168,7 +172,7 @@ function mallard(drake: boolean): Fowl {
     open: [[0.020, 0.190, 0.055, 0.074, 0.014], [0.034, 0.198, 0.140, 0.074, 0.012], [0.050, 0.203, 0.230, 0.063, 0.009], [0.030, 0.204, 0.315, 0.049, 0.006], [-0.006, 0.202, 0.390, 0.034, 0.004], [-0.048, 0.199, 0.445, 0.014, 0.003], [-0.066, 0.198, 0.466, 0, 0]],
     tail: [[-0.160, 0.180, 0.038, 0.018], [-0.205, 0.188, 0.030, 0.010], [-0.255, 0.197, 0.012, 0.004]],
     fan: [[-0.160, 0.180, 0.042, 0.018], [-0.205, 0.184, 0.062, 0.009], [-0.250, 0.188, 0.048, 0.004]],
-    leg: { hip: [-0.010, 0.100, 0.042], knee: [-0.024, 0.058, 0.045], foot: [0.002, 0.010, 0.047], r: [0.024, 0.0095, 0.0062], toe: [0.052, 0.0160], hex: 0xdb7430, thigh: drake ? 0xc9c8c2 : brown },
+    leg: { hip: [0.000, 0.130, 0.040], knee: [-0.034, 0.062, 0.044], foot: [0.004, 0.010, 0.044], r: [0.024, 0.0095, 0.0062], toe: [0.052, 0.0160], hex: 0xdb7430, thigh: drake ? 0xc9c8c2 : brown },
     body: [0.0, 0.155], n1: [0.115, 0.186], n2: [0.152, 0.254], head: [0.162, 0.299], chin: [0.210, 0.2895],
     coat: drake ? {
       torso: [(x, _y, _z, _nx, ny) => (x > 0.075 ? 0x6b3d2b : x < -0.125 ? 0x1d1c20 : shade(0xd6d4cd, 0x8f8d88, sat(ny) * 0.8)), 1],
@@ -209,7 +213,7 @@ const sparrow = (): Fowl => ({
   fold: [[0.028, 0.069, 0.017, 0.005, 0.003], [0.018, 0.066, 0.023, 0.013, 0.005], [-0.002, 0.058, 0.0275, 0.016, 0.005], [-0.022, 0.048, 0.023, 0.013, 0.004], [-0.040, 0.040, 0.015, 0.008, 0.003], [-0.056, 0.034, 0.009, 0.004, 0.002], [-0.066, 0.031, 0.006, 0, 0]],
   open: [[0.004, 0.066, 0.015, 0.023, 0.004], [0.007, 0.068, 0.034, 0.024, 0.004], [0.010, 0.069, 0.054, 0.022, 0.003], [0.007, 0.070, 0.074, 0.018, 0.002], [0.000, 0.070, 0.092, 0.013, 0.002], [-0.009, 0.070, 0.106, 0.006, 0.001], [-0.013, 0.070, 0.113, 0, 0]],
   tail: [[-0.038, 0.037, 0.009, 0.005], [-0.060, 0.029, 0.010, 0.003], [-0.088, 0.019, 0.012, 0.002]], fan: [[-0.038, 0.037, 0.010, 0.005], [-0.060, 0.031, 0.019, 0.003], [-0.086, 0.024, 0.028, 0.002]],
-  leg: { hip: [0.002, 0.037, 0.009], knee: [-0.006, 0.018, 0.010], foot: [0.004, 0.004, 0.011], r: [0.0070, 0.0030, 0.0017], toe: [0.013, 0.0005], hex: 0x9a7358, thigh: 0xb7ab99 },
+  leg: { hip: [0.006, 0.043, 0.009], knee: [-0.010, 0.021, 0.010], foot: [0.004, 0.004, 0.010], r: [0.0070, 0.0030, 0.0017], toe: [0.013, 0.0005], hex: 0x9a7358, thigh: 0xb7ab99 },
   body: [0.0, 0.053], n1: [0.020, 0.075], n2: [0.028, 0.091], head: [0.031, 0.100], chin: [0.0465, 0.0950],
   coat: {
     torso: [(x, _y, _z, _nx, ny) => (ny > 0.25 ? 0x8d6440 : x > 0.022 ? 0x8a8279 : 0xbdb3a3), 7], neck: [(x, _y, z) => (x > 0.036 && Math.abs(z) < 0.010 ? 0x1f1a17 : x < 0.024 ? 0x7a4a2c : 0xc9c1b4), 1],
@@ -252,4 +256,4 @@ const monarch = (): Fowl => {
 export const FOWLS = {
   pigeon: PLUMES.map((p) => () => look(pigeon(p))), gull: [() => look(gull(false)), () => look(gull(true))], goose: [() => look(goose())],
   mallard: [() => look(mallard(true)), () => look(mallard(false)), () => look(duckling())], sparrow: [() => look(sparrow())], cardinal: [() => look(cardinal())], monarch: [() => look(monarch())],
-} satisfies Record<string, (() => Look)[]>;
+} satisfies Record<string, (() => Look & { bones: FowlBones })[]>;

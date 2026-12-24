@@ -27,7 +27,7 @@ export function wide(rings: Ring[], x: number, y: number) {
 
 interface LegOpts { fore: boolean; hex: number; coat?: number; paint?: (x: number, y: number) => number; mark?: (x: number, y: number) => V2; foot: 'hoof' | 'paw' | 'none'; footHex?: number; footR?: number; sides?: number;
   /** What the middle point is. toes: the wrist or the hock of an animal that goes on its toes or hooves; paw: the elbow of one with paws, or its hock; sole: elbow or knee of one that sets down the whole foot; bird: the ankle. */ as?: 'toes' | 'paw' | 'sole' | 'bird';
-  /** Knee of the hind leg, forward and up from the hip, in hip heights, where the usual place will not do. */ knee?: V2; toe?: number }
+  /** Knee of the hind leg, forward and up from the hip, in hip heights, where the usual place will not do. */ knee?: V2; toe?: number; /** Hands: how far below the wrist they end. */ hand?: number }
 
 /** A leg with all its joints and a foot, on both sides, drawn from three points: hip or shoulder, the joint one sees, and the ankle just above the foot. The elbow
  *  or knee that is hidden in the flank gets its place from them. `r` gives half width and half depth at the hip, the thigh, the joint, the shank and the ankle. */
@@ -49,7 +49,7 @@ export function legs(m: Model, F: Frame, hip: V2, knee: V2, ankle: V2, z: number
     const [ax, ay] = ankle, f = o.footR ?? r[4][0] * 1.3, h = o.footHex ?? 0x2b2622, zo = out * s;
     if (o.foot === 'hoof') m.loft(j[4], [[ax - f * 0.1, ay + 0.012, zo, f * 0.8, f * 0.86], [ax + f * 0.25, 0, zo, f, f * 1.18]], 8, h, COAT.PLAIN);
     if (o.foot === 'paw') m.loft(j[4], [[ax - f * 0.85, ay * 0.62, zo, f * 0.5, f * 0.42], [ax - f * 0.2, ay * 0.62, zo, f * 0.86, ay * 0.62], [ax + f * 0.8, ay * 0.5, zo, f, ay * 0.5], [ax + f * 1.55, ay * 0.36, zo, f * 0.8, ay * 0.36], [ax + f * 1.9, ay * 0.3, zo, 0, 0]], o.sides ?? 8, h, o.coat ?? COAT.FUR);
-    F.legs.push({ side, fore: o.fore, p: P, sole: [ax + (o.toe ?? (o.foot === 'hoof' ? f * 1.1 : f * 1.15)), 0, zo], knee: bend, cannon });
+    F.legs.push({ side, fore: o.fore, p: P, sole: [ax + (o.toe ?? (o.foot === 'hoof' ? f * 1.1 : f * 1.15)), o.hand === undefined ? 0 : ay - o.hand, zo], knee: bend, cannon });
   });
 }
 

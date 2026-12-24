@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { lambert } from '../../render/materials';
+import type { Puppet } from '../../anim/puppet';
 import { split } from './cast';
 
 export type V3 = [number, number, number];
@@ -173,45 +174,16 @@ export function freeze(b: Beast, size: number, code = CARVED) {
   return o;
 }
 
-/** One animal in the world: a place, and the turn of every joint. */
+/** One animal in the world: a place, and its bones as they are now, seen from there. Size 0 is not there at all. */
 export class Beast {
   x = 0; y = 0; z = 0;
   /** Turn as in Shape.at: 0 points east, a quarter turn north. */
   a = 0;
   pitch = 0; roll = 0; size = 1;
-  /** Three turns per joint: pitch (front up), yaw (to the left), roll. */
-  readonly turn: Float32Array;
-  /** Shift of the whole body before it is turned: forward, up, right. */
-  readonly shift: V3 = [0, 0, 0];
-  constructor(readonly model: Model, readonly first: number) { this.turn = new Float32Array(model.joints.length * 3); }
-
-  /** Turn a joint. Missing joints are ignored, so one motion fits many animals. */
-  set(name: string, pitch: number, yaw = 0, roll = 0) { const i = this.model.id[name]; if (i === undefined) return; const t = this.turn; t[i * 3] = pitch; t[i * 3 + 1] = yaw; t[i * 3 + 2] = roll; }
-
+  puppet: Puppet | null = null;
+  constructor(readonly model: Model, readonly first: number) {}
   /** Write the matrix of every joint into the texture. */
-  write(T: Float32Array) {
-    const J = this.model.joints, t = this.turn;
-    for (let i = 0; i < J.length; i++) {
-      const j = J[i], root = i === 0, p = root ? this.pitch : t[i * 3], w = root ? this.a : t[i * 3 + 1], r = root ? this.roll : t[i * 3 + 2];
-      const cp = Math.cos(p), sp = Math.sin(p), cw = Math.cos(w), sw = Math.sin(w), cr = Math.cos(r), sr = Math.sin(r);
-      // Yaw about y, then pitch about z, then roll about x.
-      let a0 = cw * cp, a1 = -cw * sp * cr + sw * sr, a2 = cw * sp * sr + sw * cr, b0 = sp, b1 = cp * cr, b2 = -cp * sr, c0 = -sw * cp, c1 = sw * sp * cr + cw * sr, c2 = -sw * sp * sr + cw * cr;
-      const o = at(this.first + i);
-      let tx: number, ty: number, tz: number;
-      if (root) {
-        const s = this.size, [f, u, g] = this.shift;
-        a0 *= s; a1 *= s; a2 *= s; b0 *= s; b1 *= s; b2 *= s; c0 *= s; c1 *= s; c2 *= s;
-        tx = this.x + a0 * f + a1 * u + a2 * g; ty = this.y + b0 * f + b1 * u + b2 * g; tz = this.z + c0 * f + c1 * u + c2 * g;
-      } else {
-        const lx = j.x - (a0 * j.x + a1 * j.y + a2 * j.z), ly = j.y - (b0 * j.x + b1 * j.y + b2 * j.z), lz = j.z - (c0 * j.x + c1 * j.y + c2 * j.z), q = at(this.first + j.up);
-        const A0 = T[q], A1 = T[q + 1], A2 = T[q + 2], B0 = T[q + 4], B1 = T[q + 5], B2 = T[q + 6], C0 = T[q + 8], C1 = T[q + 9], C2 = T[q + 10];
-        tx = A0 * lx + A1 * ly + A2 * lz + T[q + 3]; ty = B0 * lx + B1 * ly + B2 * lz + T[q + 7]; tz = C0 * lx + C1 * ly + C2 * lz + T[q + 11];
-        const [n0, n1, n2, m0, m1, m2, k0, k1, k2] = [A0 * a0 + A1 * b0 + A2 * c0, A0 * a1 + A1 * b1 + A2 * c1, A0 * a2 + A1 * b2 + A2 * c2, B0 * a0 + B1 * b0 + B2 * c0, B0 * a1 + B1 * b1 + B2 * c1, B0 * a2 + B1 * b2 + B2 * c2, C0 * a0 + C1 * b0 + C2 * c0, C0 * a1 + C1 * b1 + C2 * c1, C0 * a2 + C1 * b2 + C2 * c2];
-        a0 = n0; a1 = n1; a2 = n2; b0 = m0; b1 = m1; b2 = m2; c0 = k0; c1 = k1; c2 = k2;
-      }
-      T[o] = a0; T[o + 1] = a1; T[o + 2] = a2; T[o + 3] = tx; T[o + 4] = b0; T[o + 5] = b1; T[o + 6] = b2; T[o + 7] = ty; T[o + 8] = c0; T[o + 9] = c1; T[o + 10] = c2; T[o + 11] = tz;
-    }
-  }
+  write(T: Float32Array) { if (this.puppet && this.size) this.puppet.write(T, this.first, PER, this.x, this.y, this.z); }
 }
 /** Offset of a joint's matrix: three texels side by side. */
 const at = (i: number) => (Math.floor(i / PER) * PER * 3 + (i % PER) * 3) * 4;

@@ -7,10 +7,10 @@ const ape: Partial<Manner> = { lag: 0.70, lies: 'paws', sits: 'up', leap: 'gallo
 const low: Partial<Manner> = { ...cat, lag: 0.2, leap: 'bound', flex: 0.45, roll: 0.10, sway: 0.3, blade: 0.4, stride: 1.1, heel: [0.6, 0.7], lift: [0.2, 0.18] };
 export const MANNERS: Record<string, Partial<Manner>> = {
   lion: { ...cat, stride: 1.1, tail: 0.1, busy: 0.5, swish: 1.2 }, dog: { ...cat, blade: 0.6, roll: 0.03, busy: 1.3 }, wolf: { ...cat, blade: 0.6, roll: 0.03, busy: 1.1, swish: 0.5 },
-  polar: { ...bear, stride: 1.15 }, bear, gorilla: { ...ape, roll: 0.09 }, chimp: { ...ape, busy: 1.2 }, macaque: { ...ape, stride: 1.2, busy: 2 }, otter: low, beaver: { ...low, stride: 0.9, roll: 0.13, busy: 0.7 },
+  polar: { ...bear, stride: 1.15 }, bear, gorilla: { ...ape, roll: 0.09 }, chimp: { ...ape, busy: 1.2 }, macaque: { ...ape, stride: 1.2, busy: 2 }, otter: { ...low, trot: 0.75, gallop: 0.95 }, beaver: { ...low, stride: 0.9, roll: 0.13, busy: 0.7 },
   giraffe: { lag: 0.09, stride: 0.98, nod: [0.075, 0.16], root: 0.72, roll: 0.02, sway: 0.05, busy: 0.4, lift: [0.09, 0.07], fold: 0.8, blade: 0.6 }, camel: { lag: 0.08, stride: 1.02, nod: [0.05, 0.1], root: 0.3, roll: 0.05, busy: 0.4, lift: [0.12, 0.09], blade: 0.4 },
   zebra: { busy: 0.7, swish: 1.6 }, grevy: { busy: 0.7, swish: 1.6 }, pony: { busy: 0.6, stride: 0.95 }, cow: { lag: 0.24, busy: 0.4, nod: [0.04, 0.08], swish: 1.7, roll: 0.045, stride: 0.95 }, deer: { ...deer, busy: 0.9, nod: [0.04, 0.12] },
   rhino: { lag: 0.22, busy: 0.4, nod: [0.05, 0.08], stride: 1.0, roll: 0.03, fold: 0.6, lift: [0.13, 0.10], heel: [0.5, 0.45], swish: 0.8 }, goat: { busy: 1.1, stride: 0.95, tail: 0.1 }, pig: { busy: 1, stride: 0.9, fold: 0.7, roll: 0.05, nod: [0.03, 0.06], root: 0.7 },
-  kangaroo: { ...cat, leap: 'hop', crawl: true, sits: 'up', blade: 0, sway: 0, roll: 0, flex: 0.1, heel: [0.3, 0.9], lift: [0.1, 0.12], nod: [0, 0.1], busy: 1, swish: 0.1, trot: 1e9 },
+  kangaroo: { ...cat, leap: 'hop', crawl: true, sits: 'up', blade: 0, sway: 0, roll: 0, flex: 0.1, heel: [0.3, 0.9], lift: [0.1, 0.12], nod: [0, 0.1], busy: 1, swish: 0.1, trot: 1e9, gallop: 2, stride: 1.3, reach: 1.3 },
 };
 export function mannerOf(kind: string, tall: number): Manner { const g = Math.sqrt(9.81 * tall); return manner({ trot: 0.72 * g, gallop: 1.65 * g, ...MANNERS[kind] }); }

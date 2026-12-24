@@ -121,11 +121,11 @@ export class Steps {
           if (u < D * 0.86) this.ready[i] = 1;
           this.q[i] = u < D ? u / D : 1;
           // Its time is over, or it is so far behind that the leg would be pulled straight.
-          if (this.ready[i] && (u >= D || Math.hypot(ex, ez) > 0.62 * tall * Math.max(1, long / (1.6 * tall)))) this.lift(i);
+          if (this.ready[i] && (u >= D || Math.hypot(ex, ez) > Math.max(0.62 * tall, (0.72 * D * e) / f))) this.lift(i);
         } else { const d = Math.hypot(ex + this.rnd[i * 2] * tall, ez + this.rnd[i * 2 + 1] * tall); if (d > bad) { bad = d; worst = i; } }
       } else {
         // On its way. The nearer the end, the surer the goal.
-        const T = this.moving ? Math.min((1 - D) / f, air * 1.5) : air * 0.9, q = Math.min(1, this.q[i] + dt / T), rest = (1 - q) * T, b = a + this.spin * rest, C = Math.cos(b), Q = Math.sin(b), stand = this.moving ? (0.5 * D) / f : 0, o = i * 3;
+        const T = this.moving ? (1 - D) / f : air * 0.9, q = Math.min(1, this.q[i] + dt / T), rest = (1 - q) * T, b = a + this.spin * rest, C = Math.cos(b), Q = Math.sin(b), stand = this.moving ? (0.5 * D) / f : 0, o = i * 3;
         const px = C * hf + Q * hr, pz = -Q * hf + C * hr, mx = this.vx + this.spin * pz, mz = this.vz - this.spin * px; // the place under the body moves on with it, and round with it
         this.to[o] = X + this.vx * rest + px + mx * stand - this.rnd[i * 2] * tall; this.to[o + 2] = Z + this.vz * rest + pz + mz * stand - this.rnd[i * 2 + 1] * tall;
         if (q > 0.55 && this.q[i] <= 0.55) this.to[o + 1] = ground(this.to[o], this.to[o + 2]);

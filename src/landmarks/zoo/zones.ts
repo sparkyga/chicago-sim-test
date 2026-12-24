@@ -80,7 +80,7 @@ export class Zone {
   done(reach: number, env: Env): Built {
     const P = this.plan, y = this.kit.y(this.x, this.z);
     if (P.length) {
-      this.herd = new Herd(P.map((p) => body(p.kind, p.look).breed.model), [this.x, y, this.z], reach, P.map((p) => far(p.kind, p.look)));
+      this.herd = new Herd(P.map((p) => body(p.kind, p.look).model), [this.x, y, this.z], reach, P.map((p) => far(p.kind, p.look)));
       P.forEach((p, i) => { const a = new Animal(p.kind, p.habits ?? kindOf(p.kind), body(p.kind, p.look), this.herd!.beasts[i], p.yard, p.at, p.turn, p.size); this.animals.push({ kind: p.kind, a }); p.meet.animals.push(a); });
     }
     return {

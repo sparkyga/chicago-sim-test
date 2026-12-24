@@ -5,16 +5,15 @@ import { RADIUS } from '../player/player';
 import { LAT, LON } from '../render/atmosphere';
 import { U } from '../render/materials';
 import { C } from '../world/classes';
-import { BEASTS } from './animals/beasts';
-import { FOWLS } from './animals/birds';
 import type { Band, Draw, Scene } from './animals/band';
 import { coyote, HAUNTS, roams, RULES, type Weather } from './animals/census';
 import { Gulls } from './animals/flock';
-import { WILDLIFE, type KindId } from './animals/kinds';
+import { BEAST, WILDLIFE, type KindId } from './animals/kinds';
 import { Land } from './animals/land';
-import { clamp, dice, lie, type Bird, type Critter } from './animals/moves';
+import { allBeasts, allBirds } from './animals/looks';
+import { clamp, dice, lie, type Bird, type Critter, type Foothold } from './animals/moves';
 import { Geese } from './animals/pond';
-import { B, SIZE, Shades, Troupe } from './animals/skin';
+import { OPEN, Shades, Troupe } from './animals/skin';
 import { Voices } from './animals/voices';
 import { cold } from './street/cold';
 
@@ -51,9 +50,8 @@ export class Fauna implements Draw {
   constructor(readonly g: Game) {
     this.land = new Land(g);
     this.voices = new Voices(g);
-    const looks = (set: Record<string, (() => ReturnType<(typeof FOWLS)['pigeon'][number]>)[]>) => Object.values(set).flat().map((f) => f());
-    this.fowl = new Troupe('fowl', looks(FOWLS), 24, 150);
-    this.beasts = new Troupe('beast', looks(BEASTS), 7, 40);
+    this.fowl = new Troupe('fowl', allBirds(), 24, 150);
+    this.beasts = new Troupe('beast', allBeasts(), 7, 40);
     this.root.name = 'animals';
     this.root.add(this.fowl.root, this.beasts.root, this.shades.mesh);
     g.stage.scene.add(this.root, this.land.carts.mesh);
@@ -216,7 +214,7 @@ export class Fauna implements Draw {
   private draw() {
     const { fowl, beasts, shades } = this;
     this.zoom = 0.727 / Math.tan((this.g.stage.camera.fov * Math.PI) / 360);
-    fowl.begin(); beasts.begin(); shades.begin();
+    fowl.begin(); beasts.begin(); shades.begin(); this.turn = 0;
     for (const b of this.bands) { this.swell = Math.min(1, b.age / 1.5); b.draw(this, this.land); }
     fowl.end(); beasts.end(); shades.end();
   }
@@ -227,15 +225,20 @@ export class Fauna implements Draw {
     const c = this.g.stage.camera.position, d = Math.hypot(x - c.x, y - c.y, z - c.z), P = this.g.player, r = REACH[kind]! * (this.few ? 0.66 : 1), k = clamp((r * 1.12 - Math.hypot(x - P.x, y - P.y, z - P.z)) / (r * 0.14), 0, 1) * this.swell;
     return [k, d < fine * this.zoom, d];
   }
+  /** Bones are worked out every frame close by, and every second to fourth farther off. */
+  private due(d: number, fine: boolean, flies: boolean) { const n = d < 26 * this.zoom || fine ? 1 : flies || d < 55 * this.zoom ? 2 : 4; return (this.tick + this.turn++) % n === 0; }
+  private turn = 0;
+  private foothold: Foothold = (_q, x, z, y) => this.land.ground(x, z, y);
   /** The place below somebody in the air. */
   private under = { x: 0, z: 0, lie: lie() };
   bird(b: Bird, kind: KindId, ground: number, sun: number) {
     const k = b.k, [grow, fine, d] = this.size(kind, b.x, b.y, b.z, clamp(k.tall * b.size * 52, 5.5, 30));
     if (grow < 0.03) return;
-    const p = b.p, was = p[SIZE];
-    p[SIZE] = b.size * grow; this.fowl.put(p, fine); p[SIZE] = was;
+    const p = b.p;
+    if (this.due(d, fine, b.air > 0)) b.pose(fine && d < 14 * this.zoom ? this.foothold : null);
+    this.fowl.put(p, b.body.P, fine, grow);
     if (ground < -90 || d > 70) return;
-    const high = b.y + b.low - ground, open = p[B.OPEN], w = SPAN[kind]! * b.size;
+    const high = b.y + b.low - ground, open = p[OPEN], w = SPAN[kind]! * b.size;
     if (high < 0.4) { this.land.foot(b, ground); this.shades.put(b.x, ground, b.z, b.yaw, b.lie, k.long * b.size, k.wide * b.size * (1 - open) + w * 0.7 * open, k.tall * b.size + high, sun, grow); return; }
     if (!sun || high > 16) return;
     // From higher up it falls a little way off, and paler.
@@ -247,8 +250,9 @@ export class Fauna implements Draw {
   beast(c: Critter, kind: KindId, ground: number, sun: number) {
     const k = c.k, [grow, fine, d] = this.size(kind, c.x, c.y, c.z, kind === 'coyote' ? 75 : Math.max(0.16, k.tall) * c.size * 80); // its eyes are all one sees of a coyote
     if (grow < 0.03) return;
-    const p = c.p, was = p[SIZE];
-    p[SIZE] = was * grow; this.beasts.put(p, fine); p[SIZE] = was;
+    const p = c.p, was = c.size * c.shown;
+    if (this.due(d, fine, false)) c.pose(fine && d < 40 * this.zoom ? this.foothold : null);
+    p[7] -= BEAST; this.beasts.put(p, c.body.P, fine, grow * c.shown); p[7] += BEAST;
     if (ground > -90 && d < 70) this.shades.put(c.x, ground, c.z, c.yaw, c.lie, k.long * was, k.wide * was, k.tall * was, sun, grow);
   }
 }

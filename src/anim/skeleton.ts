@@ -80,7 +80,7 @@ export function skeleton(m: Model, legs: LegPlan[], o: { neck?: number; tail?: n
   };
   let mouth: V3 = [-1e9, 0, 0], half = 0, low0 = 1e9, low1 = 1e9;
   for (let i = 0; i < m.v; i++) {
-    const a = m.rig[i * 3], b = m.rig[i * 3 + 1], w = m.rig[i * 3 + 2], x = m.pos[i * 3], y = m.pos[i * 3 + 1];
+    const w = m.rig[i * 3 + 2], a = m.rig[i * 3 + (w > 0.999 ? 1 : 0)], b = m.rig[i * 3 + (w < 0.001 ? 0 : 1)], x = m.pos[i * 3], y = m.pos[i * 3 + 1];
     let r: [number, number, number];
     if (a === B0 && b === B0) { r = back(x); half = Math.max(half, Math.abs(x - (hip[0] + sho[0]) / 2)); if (x < hip[0] + 0.3 * (sho[0] - hip[0])) low0 = Math.min(low0, y); else low1 = Math.min(low1, y); } else if (isNeck.has(a) || isNeck.has(b) || (a === B0 && b === HD)) { const s = tn.where(x, y); r = s <= -0.12 * tn.L / NN ? [chest, chest, 0] : chain(neck, chest, head, s, tn.L, 0.9); } else if (tt && (a === t1 || a === t2 || b === t1 || b === t2)) r = chain(tail, body, -1, tt.where(x, y), tt.L, 0.9); else r = [map.get(a)!, map.get(b)!, w];
     m.rig[i * 3] = r[0]; m.rig[i * 3 + 1] = r[1]; m.rig[i * 3 + 2] = r[2];

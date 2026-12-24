@@ -33,7 +33,7 @@ export function plumage(m: Model, legs: { p: V3[]; sole: V3 } | null, wings: [st
   const isNeck = new Set(chainNames.map((n) => id[n])), ties: [number, number][] = [], where = (x: number, y: number) => { let best = 0, bd = 1e9; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], ex = pts[i][0] - ax, ey = pts[i][1] - ay, l = ex * ex + ey * ey || 1; let t = ((x - ax) * ex + (y - ay) * ey) / l; if (i > 1) t = Math.max(0, t); if (i < pts.length - 1) t = Math.min(1, t); const d = Math.hypot(x - ax - ex * t, y - ay - ey * t); if (d < bd) { bd = d; best = s[i - 1] + t * Math.sqrt(l); } } return best; };
   let mouth: V3 = [-1e9, 0, 0], low = 1e9;
   for (let i = 0; i < m.v; i++) {
-    const a = m.rig[i * 3], b = m.rig[i * 3 + 1], w = m.rig[i * 3 + 2], x = m.pos[i * 3], y = m.pos[i * 3 + 1];
+    const w = m.rig[i * 3 + 2], a = m.rig[i * 3 + (w > 0.999 ? 1 : 0)], b = m.rig[i * 3 + (w < 0.001 ? 0 : 1)], x = m.pos[i * 3], y = m.pos[i * 3 + 1];
     if (a === B0 && b === B0) low = Math.min(low, y);
     if (a === id.head && b === id.head && x > mouth[0]) mouth = [x, y, 0];
     let r: [number, number, number] = [map.get(a) ?? body, map.get(b) ?? body, w];
@@ -55,9 +55,10 @@ export interface FowlManner extends Style {
   /** Wing beats a second and how far they swing, in radians. */ beat: number; power: number;
   /** How far the neck goes out in the air: 1 stretched, 0 drawn in. */ stretch: number;
   /** How often it looks somewhere else. */ busy: number;
+  /** How much the feet tip up and down with every step. */ flick: number;
   /** Toes trail in the air behind the tail (1), or are drawn up under the belly (0). */ trail: number;
 }
-const base: FowlManner = { lag: 0.5, trot: 1e9, gallop: 1e9, leap: 'gallop', stride: 1.6, swing: 0.85, lift: [0.2, 0.2], turn: 0.8, reach: 1.25, narrow: 1, bob: 0.4, waddle: 0.05, level: 0.2, beat: 5, power: 0.8, stretch: 0.3, busy: 1, trail: 0.5 };
+const base: FowlManner = { lag: 0.5, trot: 1e9, gallop: 1e9, leap: 'gallop', stride: 1.6, swing: 0.85, lift: [0.2, 0.2], turn: 0.8, reach: 1.5, narrow: 1, bob: 0.4, waddle: 0.05, level: 0.2, beat: 5, power: 0.8, stretch: 0.3, busy: 1, flick: 1, trail: 0.5 };
 export const fowlManner = (o: Partial<FowlManner>): FowlManner => ({ ...base, ...o });
 
 /** What a bird holds. Lengths in lengths of its neck, seen from where the head is at rest unless something else is said. */
@@ -119,8 +120,9 @@ export class Fowl {
     const go = this.go, hop = m.leap === 'bound', per = S.rate > 0 ? 1 / S.rate : 1, wave = (at: number, n: number) => Math.cos(TAU * n * (S.phase - at)), side = clamp(S.load[0] - S.load[1], -1, 1) * go;
     // ---- body
     const rise = go * (hop ? -Math.min(0.5 * T, 9.81 * (per / TAU) ** 2) * wave(S.lands[0] + S.duty[1] / 2, 1) : 0.02 * T * wave(S.lands[0] + S.duty[1] / 2, 2)), sit = q.sit * (1 - this.wet);
-    let hy = this.gy + k.hip[1] * s * (1 - 0.22 * this.crouch) - sit * (k.hip[1] - k.belly) * s * 0.97 + rise;
-    if (!this.afloat && sit < 0.4) for (let i = 0; i < 2; i++) if (S.down[i]) { const l = k.legs[i], h = Math.max(0, Math.hypot(S.ahead[i], S.aside[i] * 0.5) - 0.012 * T), o = l.p[4]; hy = Math.min(hy, S.y[i] + o[1] * s * 1.6 + Math.sqrt(Math.max(0.02 * T * T, this.far ** 2 - h * h)) + (1 - smooth(0.1, 0.7, S.load[i])) * 0.3 * T); }
+    this.rise = hop ? Math.max(0, rise) : 0; let hy = this.gy + k.hip[1] * s * (1 - 0.22 * this.crouch) - sit * (k.hip[1] - k.belly) * s * 0.97 + rise;
+    let low = 0; if (!this.afloat && sit < 0.4) for (let i = 0; i < 2; i++) if (S.down[i]) { const l = k.legs[i], h = Math.max(0, Math.hypot(S.ahead[i], S.aside[i] * 0.5) - 0.012 * T), o = l.p[4]; low = Math.min(low, S.y[i] + o[1] * s * 1.6 + Math.sqrt(Math.max(0.02 * T * T, this.far ** 2 - h * h)) + (1 - smooth(0.1, 0.7, S.load[i])) * 0.3 * T - hy); }
+    this.sag += (low - this.sag) * gain(30, dt); hy += this.sag;
     // Swimming it rocks a little, and every stroke pushes.
     let surge = 0, bobF = 0;
     if (this.wet > 0.5) { const v = S.speed; this.paddle = (this.paddle + dt * (0.35 + v * 1.6 / Math.sqrt(T * 6))) % 1; surge = 0.05 * T * Math.sin(this.paddle * TAU * 2) * sat(v * 4); bobF = 0.02 * Math.sin(this.t * 1.3); hy += 0.025 * T * Math.sin(this.t * 1.7); }
@@ -154,12 +156,16 @@ export class Fowl {
     P.at(k.body, ...l.p[1]); R.hx = P.x; R.hy = P.y; R.hz = P.z; P.way(k.body, 0, 0, 1); R.sx = P.x; R.sy = P.y; R.sz = P.z; R.fold = 0;
     const down = S.down[i], u = S.q[i], go = this.go, yw = S.yaw[i], cy = Math.cos(yw), sy = Math.sin(yw), dx = (o[0] - so[0]) * s, dy = (o[1] - so[1]) * s, dz = (o[2] - so[2]) * s;
     let f = down ? -0.75 * go * smooth(0.6, 1, u) : u < 0.55 ? -mix(0.75 * go, hop ? 0.9 : 1.15, smooth(0, 0.35, u)) : mix(-(hop ? 0.9 : 1.15), 0.15, smooth(0.55, 0.92, u)) * (1 - smooth(0.94, 1, u));
-    const X = S.x[i] - this.X, Y = S.y[i] - this.Y, Z = S.z[i] - this.Z, set = () => { const c = Math.cos(f), n = Math.sin(f), a = dx * c - dy * n; R.fx = X + cy * a + sy * dz; R.fy = Y + dx * n + dy * c; R.fz = Z - sy * a + cy * dz; };
+    f *= m.flick;
+    const X = S.x[i] - this.X, Y = S.y[i] - this.Y + (down ? 0 : this.rise * Math.sin(Math.PI * u)), Z = S.z[i] - this.Z, set = () => { const c = Math.cos(f), n = Math.sin(f), a = dx * c - dy * n; R.fx = X + cy * a + sy * dz; R.fy = Y + dx * n + dy * c; R.fz = Z - sy * a + cy * dz; };
     set();
     if (down) for (let e = 0; e < 6 && Math.hypot(R.fx - R.hx, R.fy - R.hy, R.fz - R.hz) > this.far; e++) { f -= 0.16; set(); }
     let hold = down ? 1 : 0, fy = yw;
     const c = Math.cos(this.a), n = Math.sin(this.a), to = (x: number, y: number, w: number) => { R.fx = mix(R.fx, R.hx + (c * x + n * z * 0.02 * T), w); R.fy = mix(R.fy, R.hy + y, w); R.fz = mix(R.fz, R.hz + (-n * x + c * z * 0.02 * T), w); hold *= 1 - w; };
     if (q.one > 0.001 && !i) { to(0.16 * T, -0.28 * T, q.one); f = mix(f, -1.3, q.one); fy = mix(fy, this.a, q.one); }
+    if (q.sit > 0.01) { // the shank lies flat on the ground under the belly
+      const l1 = Math.hypot(l.p[2][0] - l.p[1][0], l.p[2][1] - l.p[1][1]) * s, l2 = Math.hypot(o[0] - l.p[2][0], o[1] - l.p[2][1]) * s, h = R.hy - (S.y[i] - this.Y) - o[1] * s * 1.4, w = sat(q.sit * 1.1); to(l2 * 0.98 - Math.sqrt(Math.max(0, l1 * l1 - h * h)), -h, w); f = mix(f, 0, w);
+    }
     if (this.wet > 0.01) { // stroke back with spread webs, forward with closed ones; up on its tail it treads the air
       const p = (this.paddle + (i ? 0.5 : 0)) % 1, back = p < 0.45, w = back ? p / 0.45 : (p - 0.45) / 0.55, x = back ? mix(0.35, -0.5, w) : mix(-0.5, 0.35, w * w * (3 - 2 * w)), up = back ? 0 : 0.22 * Math.sin(w * Math.PI);
       P.way(k.body, x, -0.62 + up, 0.05 * z); const r = this.far * 0.95; R.fx = mix(R.fx, R.hx + P.x * r, this.wet); R.fy = mix(R.fy, R.hy + P.y * r, this.wet); R.fz = mix(R.fz, R.hz + P.z * r, this.wet); hold = 0; f = mix(f, (back ? -0.9 : -1.6) + q.lean, this.wet); fy = this.a;
@@ -198,7 +204,7 @@ export class Fowl {
     }
     this.hd[0] = x; this.hd[1] = y; this.hd[2] = z;
   }
-  private scale = 1;
+  private scale = 1; private sag = 0; private rise = 0;
 
   /** Set both wings: up from the shoulder, forward, twisted (front edge up), bent at the wrist and the hand drooping. Folded ones only leave the body a little. */
   private flap(up: number, out: number, sweep: number, twist: number, bend: number, hand = 0) {
@@ -227,7 +233,7 @@ export class Fowl {
     const flapUp = mix(m.beat > 5 ? 0.22 : 0.10, 0.16 * m.power + A * c * (c > 0 ? 1.1 : 0.85), beats) + (climb < -2 ? 0.2 : 0) * (1 - beats), sweep = beats * (-0.10 - 0.30 * A * c + 0.18 * hard) - (climb < -2 ? 0.15 : 0), twist = beats * (0.45 * upw - 0.32 * dnw) * (0.6 + 0.6 * hard) + 0.12 * brake, bend = beats * (0.15 + (small ? 1.0 : 1.25) * upw * (0.6 + 0.5 * A)) + (1 - beats) * (climb < -2 ? 0.75 : 0.18), hand = beats * (0.55 * upw * -1 + 0.28 * dnw) - (1 - beats) * 0.12;
     const heave = -0.055 * A * Math.sin(p - 0.5) * T / Math.sqrt(m.beat / 3);
     // ---- body
-    const pitch = -m.level + clamp(slope, -0.45, 0.75) + 0.85 * brake * (0.6 + 0.4 * sat(E)) + 0.35 * start;
+    const pitch = Math.min(0.95, -m.level + clamp(slope, -0.45, 0.6) + 0.85 * brake * (0.6 + 0.4 * sat(E)) + 0.3 * start);
     q.lean = pitch; q.sit = 0; const lift = k.hip[1] * s;
     P.set(k.body, 0, lift + heave, 0, pitch, a, clamp(bank, -1.1, 1.1));
     P.m[k.body * 12 + 3] += Math.cos(a) * k.hip[0] * s; P.m[k.body * 12 + 11] -= Math.sin(a) * k.hip[0] * s;
@@ -251,8 +257,13 @@ export class Fowl {
   }
   private hold = [0, 0];
 
-  /** Wings beaten on the spot, or held up. For greeting, stretching and butterflies. */
-  wave(up: number, sweep = 0, bend = 0) { this.flap(up, up, sweep, 0, bend); }
+  /** All that a butterfly does: a stiff body and two wings. */
+  butterfly(a: number, up: number, pitch: number, roll: number) {
+    const { P, k, size: s } = this; P.set(k.body, 0, k.hip[1] * s, 0, pitch, a, roll);
+    for (const j of [...k.neck, k.head, k.jaw, k.tail]) if (j >= 0) P.tie(j, k.body);
+    for (const l of k.legs) for (const j of [l.j[1], l.j[2], l.j[4]]) P.tie(j, k.body);
+    this.open = 1; this.flap(up, 0, 0, 0, 0);
+  }
 
   /** Birds do not turn their eyes, they turn their heads, and they do it in jerks. */
   private glance(dt: number) {

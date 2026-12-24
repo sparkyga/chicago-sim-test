@@ -141,7 +141,7 @@ class Zoo {
     if (!g.settled || !g.input.active) return;
     if ((this.roar -= dt) <= 0) {
       this.roar = (e.night ? 200 : 100) + Math.random() * 160;
-      const l = this.zones.get('lions')?.animals.find((q) => q.kind === 'lion' && !q.a.away && !q.a.asleep && q.a.body.breed.model.triangles > 2000)?.a;
+      const l = this.zones.get('lions')?.animals.find((q) => q.kind === 'lion' && !q.a.away && !q.a.asleep && q.a.body.model.triangles > 2000)?.a;
       if (l) l.greet(e); else VOICES.lion(audio.near(1360, -164, 700) * 0.8);
     }
     if (e.night || (this.murmur -= dt) > 0) return;

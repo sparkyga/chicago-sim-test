@@ -1,6 +1,6 @@
 import * as B from './beasts';
 import type { Habits } from './life';
-import { Body } from './motion';
+import { Body, bonesOf } from './body';
 import { coarse, type Model } from './rig';
 
 /** A kind of animal: how it looks, lives and answers. */
@@ -28,7 +28,7 @@ export const KINDS = {
   chimp: kind({ name: 'chimpanzee', sign: 'Chimpanzee', fact: 'Fishes for termites with a stick.', look: [() => B.chimp()], size: [1, 0.92, 0.75, 1.05], in: 'both', way: 'ape', speed: 1, r: 0.5, roam: 0.45, acts: [['sit', 4, 6, 18], ['chew', 3, 6, 14], ['stand', 1, 2, 6]], voice: 'hoot', range: 70, hello: 'hoot', bold: 0.4 }),
   grevy: kind({ name: 'Grevy’s zebra', sign: 'Grevy’s zebra', fact: 'The largest wild member of the horse family.', look: [() => B.grevy()], size: [1, 0.96, 0.9], in: 'frost', way: G, speed: 1.1, r: 1.15, roam: 0.45, acts: [['graze', 5, 6, 18], ['stand', 2, 3, 8]], voice: 'zebra', range: 45, hello: 'toss', bold: 0.3 }),
   camel: kind({ name: 'camel', sign: 'Bactrian camel', fact: 'The humps store fat, not water.', look: [() => B.camel()], size: [1, 0.93], way: G, speed: 0.9, r: 1.25, roam: 0.35, acts: [['stand', 3, 4, 10], ['chew', 4, 14, 34], ['graze', 2, 6, 14]], voice: 'camel', range: 40, hello: 'nod', bold: 0.4 }),
-  kangaroo: kind({ name: 'kangaroo', sign: 'Red kangaroo', fact: 'The largest living marsupial.', look: [() => B.kangaroo(), () => B.kangaroo(0.88, 0x9a8a7c)], in: 'both', way: 'hopper', speed: 1.7, r: 0.7, roam: 0.45, acts: [['graze', 5, 6, 16], ['sit', 3, 4, 10], ['lie', 2, 12, 26]], voice: 'thump', range: 26, hello: 'hop', bold: 0.3 }),
+  kangaroo: kind({ name: 'kangaroo', sign: 'Red kangaroo', fact: 'The largest living marsupial.', look: [() => B.kangaroo(), () => B.kangaroo(0.88, 0x9a8a7c)], in: 'both', way: 'hopper', speed: 0.9, r: 0.7, roam: 0.45, acts: [['graze', 5, 6, 16], ['sit', 3, 4, 10], ['lie', 2, 12, 26]], voice: 'thump', range: 26, hello: 'hop', bold: 0.3 }),
   ostrich: kind({ name: 'ostrich', sign: 'Ostrich', fact: 'Its eye is bigger than its brain.', look: [() => B.ostrich()], size: [1, 0.92], in: 'cold', way: 'strider', speed: 1.35, r: 0.8, roam: 0.6, acts: [['stand', 3, 3, 9], ['graze', 4, 4, 10], ['preen', 1, 3, 7]], voice: 'boom', range: 60, hello: 'spread', bold: 0.5 }),
   deer: kind({ name: 'deer', sign: 'Père David’s deer', fact: 'Died out in China. A herd in England saved it.', look: [() => B.deer(true), () => B.deer(false)], way: G, speed: 1, r: 1, roam: 0.4, acts: [['graze', 5, 6, 18], ['stand', 2, 3, 8], ['chew', 2, 14, 30]], voice: 'deer', range: 40, hello: 'call', bold: 0.2 }),
   swan: kind({ name: 'swan', sign: 'Trumpeter swan', fact: 'The heaviest bird native to North America.', look: [() => B.swan()], size: [1.25, 1.15, 1.2], way: 'swan', speed: 0.42, r: 0.7, roam: 0.7, acts: [['float', 4, 4, 12], ['graze', 2, 3, 6], ['preen', 1, 4, 8]], voice: 'trumpet', range: 70, hello: 'flap', bold: 0.5, float: 0 }),
@@ -52,7 +52,7 @@ const made = new Map<string, Body>();
 export function body(id: KindId, look: number): Body {
   const L = kindOf(id).look, k = look % L.length, key = `${id}${k}`;
   let b = made.get(key);
-  if (!b) made.set(key, (b = new Body(L[k]())));
+  if (!b) made.set(key, (b = new Body(id, L[k]())));
   return b;
 }
 const plain = new Map<string, Model>();
@@ -60,7 +60,7 @@ const plain = new Map<string, Model>();
 export function far(id: KindId, look: number): Model {
   const L = kindOf(id).look, k = look % L.length, key = `${id}${k}`;
   let m = plain.get(key);
-  if (!m) plain.set(key, (m = coarse(0.5, () => L[k]().model)));
+  if (!m) plain.set(key, (m = coarse(0.5, () => { const b = L[k](); bonesOf(id, b); return b.model; })));
   return m;
 }
 /** Everything that can be made ahead of time, a little per frame. */
