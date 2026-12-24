@@ -129,7 +129,7 @@ Of 146 suites 137 passed at once on 706e4281. `net`, `parade`, `traffic`, `anima
 
 A browser without a window floods itself with mouse moves while a page holds the mouse, on an empty page too. It cost about three processors, one renderer grew to 9.7 GB, and the system ended it. `tests/browser/lib.cjs` now has a stand-in for the capture of the mouse (`lock: true` keeps the real one). Failures in time and crashes from before that are not reliable. No suite tests the real capture, and a browser with a window was not measured.
 
-With the stand-in 28 of the 44 ran, 23 passed. The other 16 last ran without it: `golf`, `hunt` and `live` passed on ab2dd0ca, 12 more on 36ffd2ff; `green` did not pass.
+With the stand-in 24 of the 44 ran and 20 pass, `after` once the game was mended. The other 20 last ran without it: `golf`, `hunt` and `live` passed on ab2dd0ca, 16 more on 36ffd2ff, and `green` did not pass on ab2dd0ca.
 
 | Suite | What | State |
 | --- | --- | --- |
