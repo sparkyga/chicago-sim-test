@@ -275,20 +275,30 @@ module.exports = [
       // A good third of a second before the hand opens, at the next door that looks at this street.
       await this.till(() => {
         const v = S.garage.current, sp = Math.hypot(v.vx, v.vz), hx = -Math.sin(v.yaw), hz = -Math.cos(v.yaw); if (sp < 7) return false;
-        return Q.street.doors.some((d) => { if (Math.abs(d.nx * hx + d.nz * hz) > 0.35 || Q.s < d.s - 26) return false; const [mx, mz] = X.matOf(d), e = (mx - v.x) * hx + (mz - v.z) * hz, w = (mx - v.x) * -hz + (mz - v.z) * hx, t = e / sp - X.AIR - (Math.abs(w) > X.NEAR_MOST + 0.3 ? 0.24 : 0.05); if (t < 0.24 || t > 0.34) return false; this.side = Math.sign(w) || 1; const i = Q.street.doors.indexOf(d); this.mat = [mx, Q.street.y[i], mz]; this.h = [hx, hz]; this.out = [d.nx, d.nz]; 
-          // Where the paper will fly: from the hand as it opens to the mat. The lens stands beside that way, over the roofs of the cars, where two thirds of it are done.
-          const T = t + 0.05, from = [v.x + v.vx * T, v.z + v.vz * T], k = 0.66, gx = mx - from[0], gz = mz - from[1], gl = Math.hypot(gx, gz), y0 = sim.player.y; this.lens = [from[0] + gx * k - (gz / gl) * 0.42, y0 + 1.72, from[1] + gz * k + (gx / gl) * 0.42]; this.note(e, w, t); return true; });
+        return Q.street.doors.some((d) => { if (Math.abs(d.nx * hx + d.nz * hz) > 0.35 || Q.s < d.s - 26) return false; const [mx, mz] = X.matOf(d), e = (mx - v.x) * hx + (mz - v.z) * hz, w = (mx - v.x) * -hz + (mz - v.z) * hx, t = e / sp - X.AIR - (Math.abs(w) > X.NEAR_MOST + 0.3 ? 0.24 : 0.05); if (t < 0.24 || t > 0.34) return false; this.side = Math.sign(w) || 1; const i = Q.street.doors.indexOf(d); this.mat = [mx, Q.street.y[i], mz]; this.h = [hx, hz]; this.out = [d.nx, d.nz];  this.note(e, w, t); return true; });
       }, () => this.pedal(), 40); this.note(n, Q.throws.length, Q.s, this.side);
     },
     pedal() { this.go((this.clock += 1 / 30)); this.down = sim.input.held('Mouse0'); },
-    frame(t) { this.pedal(); const n = this.Q.throws.length; if (n !== this.n) { this.n = n; this.note('throws', n, t); } },
-    // Beside the way of the paper: it leaves the hand, comes nearer, turning, and goes past the lens to the door.
-    camera(t) { const v = sim.garage.current, l = this.lens, q = this.soft([v.x, sim.player.y + 1.25, v.z], 0.5); this.see([l[0], l[1] + 0.05 * t, l[2]], q, 46); } },
+    frame(t) { this.pedal(); this.bend(t); const n = this.Q.throws.length; if (n !== this.n) { this.n = n; this.note('throws', n, t); } },
+    // Riding along on the side to which the hand throws. The paper would be gone in a blink, so its way is bent: from the hand it tumbles past the lens in six tenths of a second.
+    place(t, dt = 0) { const v = sim.garage.current, e = (a) => Math.atan2(Math.sin(a), Math.cos(a)), a = dt ? this.a_ ?? v.yaw : (this.a_ = (this.a_ ?? v.yaw) + e(v.yaw - (this.a_ ?? v.yaw)) * 0.15), f = [-Math.sin(a), -Math.cos(a)], r = [-f[1], f[0]], y = sim.player.y, s = this.side, x = v.x + v.vx * dt, z = v.z + v.vz * dt; return (u, w, h) => [x + f[0] * u + r[0] * w * s, y + h, z + f[1] * u + r[1] * w * s]; },
+    lensAt(t) { return [2.1 - 0.5 * t, 2.1 - 0.15 * t, 1.0 + 0.1 * t]; },
+    bend(t) {
+      const f = this.Q.street.flying.filter((q) => q.state === 'air').at(-1); if (!f || f.t > 0.85) return; const T = f.t + 1 / 30, k = Math.min(1, T / 0.9), u = T / 0.6, p = this.place(t, 1 / 30), h = [0.15, 0.45, 1.45], l = this.lensAt(t), to = [l[0] - 0.42, l[1] - 0.1, l[2] + 0.3];
+      const [x, y, z] = p(...h.map((v, i) => v + (to[i] - v) * u)), up = y + 0.35 * Math.sin(Math.PI * Math.min(1, u)) - 4 * (f.far ? 1.35 : 0.95) * k * (1 - k); f.from.set(x, up, z); f.to.set(x, up, z);
+    },
+    camera(t) { const p = this.place(t); this.see(p(...this.lensAt(t)), p(-0.1, 0.15, 1.3), 58); } },
 
   { ...play, ...plate, id: '618-best', date: '2026-06-20T19:35:00-05:00', weather: OUT, save: { xp: 1310, camera: { foot: 'third', ride: 'third' }, best: { homer: 398, derby: 11 }, counts: { 'rounds:homer': 7, 'medal:homer': 1, 'rounds:derby': 5, 'medal:derby': 2 } }, hud: true,
     // A whole derby in front of full seats: eighteen over the wall, then ten swings at nothing.
-    async setup() { await this.derby(4); const B = this.B; await this.till(() => B.peek().phase === 'over', () => { if (B.round.t.homers < 18) this.swing(0.07, -0.02); else this.swing(0.6, 0); }, 240); this.note(B.round.score, document.querySelector('.result')?.textContent); },
-    frame() {},
+    async setup() { await this.derby(4); const B = this.B; await this.till(() => B.peek().phase === 'over', () => { if (B.round.t.homers < 18) this.swing(0.07, -0.02); else this.swing(0.6, 0); }, 240); this.note(B.round.score, document.querySelector('.result')?.textContent); await this.run(0.1); await this.joy(); },
+    // The game would leave the batter in the stance. Here the bat is gone, the arms go up (the gesture `cheer`), and the card lands with its medal at 1.0 s.
+    async joy() {
+      const { CHEER } = await import('/src/anim/gestures.ts'), B = this.B, A = sim.game.avatar, R0 = A.root, C = sim.stage.camera.position, turn = (a) => Math.atan2(Math.sin(a), Math.cos(a)), p = R0.position.clone(), y0 = R0.rotation.y, y1 = Math.atan2(p.x - C.x, p.z - C.z) + Math.PI / 2; let T = 0;
+      A.change(0.3); B.act.pose = (dt) => { T += dt; R0.visible = true; R0.position.copy(p); R0.rotation.set(0, y0 + turn(y1 - y0) * R.ease(T / 0.5), 0); A.update(dt, 'ride', 0, { motion: { motion: CHEER, t: 0.12 + T } }); B.plate.bat.visible = false; };
+      this.style('body.waits .result { display: none !important; }'); document.body.classList.add('waits');
+    },
+    frame(t) { if (t >= 0.74) document.body.classList.remove('waits'); },
     // The game's own view of the card, slowly nearer.
     camera(t) { const C = sim.stage.camera; if (!this.c0) { const d = C.getWorldDirection(C.position.clone()), p = C.position; this.c0 = [[p.x, p.y, p.z], [d.x, d.y, d.z], C.fov]; } const [p, d, fov] = this.c0, k = 0.28 * t, q = p.map((v, i) => v + d[i] * k); this.see(q, q.map((v, i) => v + d[i] * 6), fov); } },
 ];
