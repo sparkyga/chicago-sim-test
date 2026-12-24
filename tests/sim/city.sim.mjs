@@ -10,7 +10,7 @@ let roofs = 0, spots = 0, stoops = 0, climbed = 0, walls = 0;
 
 /** Triangles of one kind of a chunk in world coordinates, nine numbers each. */
 const faces = (c, kind) => {
-  const m = c.group.children.find((o) => o.material?.name === kind); if (!m) return [];
+  const m = c.group.children.find((o) => [o.material].flat().some((m) => m?.name === kind)); // walls have two materials if (!m) return [];
   const p = m.geometry.attributes.position, I = m.geometry.index, out = [], x = c.x0 + m.position.x, z = c.z0 + m.position.z;
   for (let k = 0; k < I.count; k += 3) { const f = []; for (let q = 0; q < 3; q++) { const i = I.getX(k + q); f.push(p.getX(i) + x, p.getY(i), p.getZ(i) + z); } out.push(f); }
   return out;
