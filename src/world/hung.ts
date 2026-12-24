@@ -896,4 +896,7 @@ export const HUNG: number[][] = [
   [1039.7, -1784.3], // ext:tn2960
   [1046.2, -1796.3], // ext:tn2960
   [1058.4, -1802.3], // ext:tn2960
+  [-1921.1, -2940.3], // ext:burritohouse
+  [-1918.3, -2933.2], // ext:burritohouse
+  [1205, -1506.7], // ext:lp-grill
 ];

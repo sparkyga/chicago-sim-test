@@ -8,6 +8,7 @@ What was built at each stage, how it was tested, and what is wrong or approximat
 | --- | --- | --- |
 | OpenStreetMap (BBBike Chicago extract) | Streets, paths, parks, water, most buildings | 19 Dec 2026 |
 | City of Chicago building footprints | Storeys, year built, missing buildings | Last updated Aug 2015 |
+| Cook County Assessor | Wood or brick of 17,507 homes | Tax year 2025 |
 | USGS LiDAR, Cook County | Ground, roof and tree heights | Flown in 2017 |
 
 The LiDAR is used at about 14 points per square metre. The deepest detail level was skipped to save time and disk.
@@ -319,6 +320,243 @@ Wrong or approximate:
 - Nothing out there is solid, except the end of the outer breakwater, which reaches over the line.
 - Trains run on for about 600 m past the line and then stop being drawn, while the tracks go on.
 - The strip of 370 m made a few streets near the old edge up to 3 m wider or narrower, because more of each street could be measured.
+
+## The neighborhoods
+
+After version 2, 23 parts of the city were gone through with photographs, landmark reports and public records, building by building: schools first, then parks, houses of worship, landmarks and the rows on the main streets.
+
+- 4,123 buildings have a page of their own in `src/world/book`. Several hundred carry something built by hand (`src/landmarks/hoods`): portals, towers, signs, fences, playgrounds, or stand there drawn whole. All other buildings follow the rules.
+- A page can rest on a photo, on a written description, or only on a year and a number of storeys. What it is says `what`; pages without a photo mostly have guessed colours.
+- Wood or brick: for 17,507 homes the records of the Cook County Assessor (2025) say it, `pipeline/homes.py`. Before, lots were drawn, and about one in three was wrong. Homes without a number on the map and condominiums are still by lot. Siding over wood is not known.
+- The draw of colours, porches and bays stays with the rules wherever no page says otherwise.
+- Backs, and sides that no photo shows, are guessed nearly everywhere. Photos are from 1910 to 2026, so a shop or a coat of paint can be older or newer than its neighbor's.
+- Where two people had drawn the same house, the one who had the neighborhood was kept.
+- Synagogues, the mosque and the temples had been given a cross by the rules for churches. They have none now (`NO_CROSS` in `src/world/book/index.ts`).
+- Some places people come to see are heavier than planned, 7,000 to 14,000 triangles from close by. Twelve dense streets, measured in a browser before the last round of pages, cost 230 draw calls instead of 228, 0.1 % more triangles and about 3 % more time per picture. No real phone was at hand.
+
+What is guessed, by part of the city:
+
+
+### Lakeview East and Broadway
+
+- Temple Sholom: colours (the photos have none), the lamps, and the side toward the alley, which is plain.
+- Chicago City Day School: the west wing beyond the photo, and the height of the clock tower.
+- Anshe Sholom: the colour of its brick. St. Peter's: the upper windows of the tower; its old pyramid roof is left off because later descriptions only mention battlements.
+- Century: what the street level looks like today; the plain north half of the front.
+- Everbrook is drawn after pictures from before the work, not after the finished building.
+- Meekerville: brick colours of 303 W Barry, 333, 335 and 341 W Wellington (the pictures are black and white).
+- Backs and sides everywhere, plants, which windows are lit at night.
+- The number of storeys of 510-520 W Wellington's taller part and of 540 W Oakdale, counted in photos that trees half cover.
+
+### Bucktown
+
+- Saint Hedwig: heights are reckoned from one photo of the front and the 31 m of the survey. The west side repeats the east side.
+- Drummond School: only one side is known from a photo. The front on Cortland Street, its door and the name over it are guessed.
+- Pulaski School: the sides away from McLean Avenue. The tiles round the door are a drawing of our own. The annex has no photo.
+- Engine 35, Ehrler Park, the school of Saint Mary of the Angels and the front of Covenant Church follow descriptions and outlines, not photos.
+- Triangle Square, 1701 W Webster, 1880 N Milwaukee and 2044 N Damen are younger than the survey. Their heights are counted in floors. 1880 N Milwaukee follows the architects' picture, not the finished house.
+- 1951 W Dickens stands as it was in 2025. A permit for a new house there was given in 2026.
+- 1655 W Cortland, the shop fronts and the signs show the years of their photos, 2009 to 2026.
+- On Western Avenue and Damen Avenue several photos show only the shop front or one side; the rest of those houses follows the rules.
+- 1802 N Damen: that the green wall in one photo and the red front in another belong to the same house is a conclusion from where they were taken.
+- From far away the new houses on Elston Avenue show only when their block of the map has loaded.
+
+### Sheffield and DePaul
+
+- Heights of the two towers of St. Vincent de Paul are measured in photos against the width of the front: eaves at 34 m, crosses at 42 m. Levan and O'Connell get the same height (20.6 m), as in the photo; the survey has 24.9 and 15.5 m.
+- St. George: the front on Sheffield is in no photo that was found.
+- Elevate is 35.4 m high here, from ten storeys; the survey has 51.6 m. The Porter (19 m) and 2700 N Sheffield (20.4 m) are counted in storeys, because they are newer than the survey.
+- The gatehouse on the north side of the quad is on the map without a picture. Ours is an open shelter like the one beside the academic center.
+- Mayer School: year, storeys and materials from the survey of the school board, colour of the brick guessed.
+- The mural on McCabe Hall, the figures in St. Vincent's Circle and the tops of the Eagle Columns are designs of our own.
+- The rows on Belden and Fullerton follow the plan of those on Chalmers Place, which are the ones in the photos.
+
+### Gold Coast
+
+- Gold Coast: walls that no photo shows (sides, backs) are plain, in a colour that goes with the front. Upper floors behind trees were filled in from the floors below.
+- Gold Coast: colours of brick were taken from sunny photos and then made duller, because the light of the game makes red stronger.
+- 1117 N Dearborn: the floors above the sixth repeat the lower ones, the photo ends there. The door under the awning is a guess.
+- 33 E Bellevue: the attic and the round gables were set by proportion, not by measurement.
+- Saint Chrysostom's: the windows of the parish house are a guess.
+- 1221 N Astor is higher than in the survey, after a photo.
+- Mariano Park: number and place of the tables are a guess.
+- Four ladders out of light wells had lost their wall, since roofs are now as high as on the photos and lower than in the survey. Brick heads on those roofs bring the ladders back. A slit of half a metre behind 15 E Burton was closed.
+- Towers: colours come from one panorama on a cloudy day. The north end wall of 1212 is taken to be like the south one.
+
+### Goose Island and Clybourn
+
+- Goose Island and Clybourn: about 50 shops, banks and workshops have the right number of storeys and the right age, but guessed colours.
+- 909 W Bliss: six storeys are estimated from its height; the photo shows only a corner of its walls.
+- Goose Island: the colours of 900 and 1111 W Division and 1229 N North Branch are guesses; only use, year or number of storeys are known.
+- Saint Josaphat: heights are measured in a photo of 1913 against the mapped width of the front (towers 31 m, spires 40 m). The figure in the niche and the glass of the rose are simplified.
+- The Theatre School and 1515 W Webster: floors are taken from photos, the back sides are invented.
+- 1237 W Fullerton: the south side is invented.
+- The Ludlow: the photo shows the wall to the southeast; the other walls repeat it. A fourth storey in the middle of the Clybourn front is missing.
+- Webster Place looks as it did before the clinic moved in; no photo of the finished rebuilding was found.
+- The map had a tower at [82, 2492] and a shed at [-88, 2374] in the stone yards. The 2024 photo shows no tower, so both are taken out. If the tower is real and newer than the photo, take out the loop with `lowerFar` in `hoods/gooseisland.ts`.
+- Barges, tug and heaps lie where similar ones lie in photos of 2014 and 2024, not where they lie today.
+
+### Lake View, Southport to Broadway
+
+- Gill Park field house: its look is guessed. It is known that it was built in the 1970s and has several storeys.
+- Greeley School: the entrance is real, its place on the front is guessed.
+- The outpatient building at Wellington and Sheffield is newer than the survey. Its outline is that of the garage before it, its height is estimated from photos.
+- Wellington Avenue: the street photos are off by up to 10 m, so single houses may have changed places with a neighbor.
+- Murals, mosaics and painted doors at the schools and in Weisman Park are our own drawings in the spirit of the real ones.
+- Letter boards at schools and churches carry made-up notices.
+
+### Lake View west of Southport
+
+- Hamilton School, St. Alphonsus School and the YMCA follow pictures of 1910 to 1928. Later changes that no picture shows are missing.
+- The colors of brick at Hamilton School, the YMCA and the 3300 block of Lincoln Avenue are guessed: the photos are black and white or tinted. So is the whole of St. Andrew School except that it is of brick.
+- Guessed without a picture: the backs of all these buildings, the low hall behind St. Alphonsus School, the heights of the tower at Lincoln and Ashland between roof and top, where exactly the aisle of St. Luke ends, the south side of the library.
+- Wood or brick for the homes here is what the county assessor's records of 2025 say, where the city's own records had no material. Colors and shapes of these homes are still by the rules. A house whose wood was covered with brick, or the other way round, can be wrong in the records. The six houses on Marshfield Avenue that a photo shows agree with them.
+- The sculptures of the yearly exhibit change. "Being There" stands where it stood in 2010 and still is on the map.
+
+### Lincoln Park, Halsted to the park
+
+- Lincoln Park High School: heights of the floors are estimated from one photo; the sides toward the yard are simplified.
+- St. Paul's: the spire is 41 m high by proportion in a drawing, not by measurement. Its doors are a guess.
+- Lincoln Common: the south tower (76 m) and The Orchard (26 m, a floor set back above it) are newer than the survey. Heights by comparison with the north tower and by counting floors in one aerial photo.
+- The townhouses between Larrabee Street and Lincoln Avenue all look like the two of which there are photos.
+- Lincoln Elementary: the place and form of the portal are a guess after a small drawing.
+- The playgrounds of Lincoln School, Lincoln Common and Park No. 535 are of ready-made pieces, not after photos.
+- Second round, houses that got a page because they stand in a row with one in a photo, and are taken to look the same: 500-510 W Armitage, 341-359 and 546-558 W Belden, 501-511 W Grant, 1604-1648 N Larrabee, 1607-1637 N Larrabee (odd), 2235-2243 N Cleveland, 2013-2019 and 2151-2159 N Sedgwick, 1600-1630 N Mohawk, 625-659 W Willow.
+- Second round, houses known only from the edge of a neighbor's photo: 544 and 638 W Belden, 1728, 1732, 1836, 1921, 1930 and 2214 N Cleveland, 1637 and 1641 N Hudson, 1822, 1840, 1923 and 1927 N Hudson, 1867, 1873, 1875, 1925, 1934 and 2031 N Howe, 1714 and 1720 N Burling, 1925 and 1929 N Sedgwick, 2242 N Orchard, 347 W Dickens.
+- New houses on lots where the survey still has the lower old one keep the old height: 1854 N Howe, 1913 N Burling, 1830 N Mohawk, 1942 N Orchard, 648 W Webster, 622 W Willow.
+- Years in the pages come from the brokers' pages. "1870s", "1880s" and so on without a year are by the look of the house.
+
+### Lincoln Park north of Fullerton
+
+- Guessed: the front of St. Bonaventure on Diversey Parkway, the upper walls of St. Clement School, the front of Alcott School on Orchard Street, the east side of St. Clement, nearly all of the concrete house on Wrightwood Avenue, and all heights read off photos.
+- Guessed: home plate in Wrightwood Park lies in the southeast corner; the equipment of all playgrounds is ready-made and not that of the real ones.
+- Second Church is shown as in the summer of 2026: the dome is gone, flats stand inside the old walls. The survey still has the old height.
+- A photo of "Louisa May Alcott Elementary School" on a neighborhood website shows another school of that name and was not used.
+
+### Lincoln Park west of Halsted
+
+- Lincoln Park west of Halsted: the tower of Saint James is 26 m high, 33 m with its spirelet, by estimate from a photograph, the survey only gives the roof. The map draws the church with a block before its front that no photograph shows; it is left out.
+- The upper floors of Saint James School are guessed: the only photograph shows its corner on the ground.
+- The fronts of the double houses on the 2100 block of N Bissell are after photographs, their order along the street is mostly guessed.
+- 1967 N Bissell keeps the old front of the Lindau building; the name itself is not on it.
+- The turrets of Armitage Avenue have the colours of photographs from 2006 to 2022, whichever was the newest; some have been repainted since (921 was red until about 2010).
+- Street trees right in front of the turrets are left out.
+
+### Near North Side
+
+- Near North Side: guessed are the colours of the store at Division and Larrabee, the fountain at Division and Orleans, the rows of City Farm, and which corner of the Parkside houses has a blue or a purple bay.
+- Post Chicago on Blackhawk Street stood half built when the laser flew over. It has the height of its nine floors, 29.6 m.
+- The great mural of 1972 on Stranger's Home Church is painted over today. The faint pattern there is our own.
+- The church at 1000 N Orleans, the school pavilion at 1409 N Ogden and about a dozen other buildings have no photo behind them: they follow the rules or the style of their year.
+- Signs of shops are plain letters. No logos.
+- The basketball courts in Seward and Stanton Park are red and green in reality, blue in the game.
+
+### North Center
+
+- St. Benedict: heights of the tower (41 m with its cross) and the eaves are measured in photos; the long sides, the arms and the back are guessed.
+- Bell School: the west side, the north end and the Waveland Avenue side of the new wing. The wing follows a drawing made before it was built.
+- Jahn School: door, name over it and the north and east sides. Alcott: the south and east sides, and that the old name hangs on the Hoyne side.
+- Epiphany: every height. The survey gives 5.8 m, the photos show a tall gable, so the survey is not used.
+- Hamlin Park: how the pool deck is laid out, the kind of playground, places of benches. Wood Park and Filbert Park: the equipment.
+- Both flags, all plants, where lights burn at night.
+
+### Old Town
+
+- Old Town: about 170 houses follow written descriptions, their colours are guessed. The fronts of Franklin, Manierre and Newberry schools are guessed from year and materials.
+- Park No. 598: what is in it comes from the Park District, where it stands is a guess.
+- Midwest Buddhist Temple: seen from the front only. First Saint Paul's: windows, cross and lettering are guesses.
+- The words on the school signs are made up. The horse on the panels of the Marshall Field Garden Apartments is a drawing of our own.
+- LaSalle Towers and the steel store on North Avenue were made without a photo. The painted walls are a simple drawing of our own in the manner of the mural, not a copy.
+
+### The big park and the lakefront
+
+- Which way Altgeld, Schiller, Franklin, La Salle, Andersen, Swedenborg and the Garibaldi plinth face. Shakespeare, Field, G. V. Black and Sheridan follow from what stands behind them in photographs or from the map.
+- The archery range: number of targets, distances, and that one shoots north. Hole numbers on the golf course.
+- Spacing and shape of the lamps and benches along the paths. The map has only 36 lamps in the whole park.
+- Shape and colours of the playground towers; what the taco, bicycle and cafe hatches offer.
+- Mileposts: the map gives a number for six of 18, the others follow from the street grid. Two that the map calls 2800 N stand at about 2600 N and say so.
+- The gates of the bird sanctuary stand open here; in reality they are locked but for guided walks.
+- Base of Charitas, posture of the bison, number and place of the market tents (they stand every day of the warm months, not only on market days).
+- Left out: "Dragon" on the South Field, Rites of Spring, the plates for Meeker and Reva Logan. No picture or description was found.
+
+### Southport and Roscoe Village
+
+- Audubon: the mural on the annexe is a picture of our own in the spirit of the real one, and so is the painted wall at Southport and Roscoe. The annexe stands 4 m in front of the mapped wall, because the map has no low part there. Which porch belongs to which wall was read from two photos taken from one corner.
+- Blaine: the heights of the turrets, the two chimneys and the north side are guessed. The names over the doors of both schools are not in the photos.
+- The church at Cornelia and Wolcott: height of the tower (15.6 m) and the back are guessed.
+- Southport Lanes closed in 2020 and looks different on the ground floor today. It is shown as it was for decades.
+- The factory at 1800 W Roscoe has five floors in photos; the map's block in the court is higher than the real entrance hall.
+- On Southport Avenue some shops were matched to their houses by the order in which they were photographed: 3426, 3428, 3432, 3434, 3440, 3446, 3450, 3518. Number 3401 to 3409 is newer than the map; its height is counted from its floors.
+
+### Main streets north of Fullerton
+
+- Klee Brothers, the Goldblatt store and Citizens State Bank follow photographs of the 1950s to 1990s. The colors of what is only seen in black and white are guessed.
+- 3316 N Lincoln follows a photo of the 1990s.
+- Guessed without a picture: the backs and the sides toward alleys of all these houses, most shop windows and their signs, and the exact heights of cornices, bays and towers.
+- 829 W Belmont: outline from the newer map, height and the long sides from photos of its two corners.
+- Shop signs name a kind of shop, or the old name of the building, and not who is in it today.
+
+### Main streets south of Fullerton
+
+- Windows, trim and cornice of Milwaukee Avenue houses that no picture shows follow their year and the words of the catalog ("store and loft", "re-fronted in the 1920s"). Brick colors there are typical ones.
+- The words BELL THEATER on the parapet of 1539 N Milwaukee. The stone panels of 1463 are a design of our own in the same spirit, and so are both old advertisements at 1418 and 1440 N Milwaukee, for goods without a maker.
+- The mezzanine windows at 1229 N Ashland and everything above the picture's edge there. The upper floors of 2256 N Orchard repeat the second.
+- 853 W North: only its blue wall and the arrow are known, the piers between the shops are guessed.
+- No trees stand before 23 fronts that people come to see, although the map has some there.
+
+### Towers, Irving Park to Fullerton
+
+- Guessed: storeys and heights of bands where a photo shows only part of a tower; the colours of 545 W Cornelia, Four50 and 3600 N Lake Shore Drive, known only from far; that 2414 and 2555 N Clark are the two cream grids in the roof pictures of 1997; The Kenwood, said to be much like 3130.
+- The Cornelia has a brown mansard here, as in the newest photo. An older one shows it green.
+- Colours of all pages that say guessed, see the second round.
+- Saint Joseph Hospital is drawn after a photo of 1997, without its name.
+- The west side of the harbor was matched to one photo by working out where the camera stood; the fit is good to about two degrees.
+
+### Towers, Fullerton to Oak Street
+
+- Hemingway House: the survey left a thin slice 86 m high over the low wing. The page keeps the wing, the tower is a drawing.
+- Guessed: the stone of 2120 Lincoln Park West, how many balconies 2020 Lincoln Park West has on each side, the west side of Kennelly Square, everything about the backs of the towers, the size and exact place of the pool of Hemingway House.
+- Old Town Park, 224 W Hill: the survey gives the whole block the height of the tower. In photos the tower is slimmer. Left as it is.
+- The light shaft between 1918 and 1920 N Clark (1189.8, 323.3) is filled up to the roof of 1918: whoever fell into it did not get out.
+
+### Ukrainian Village and East Village
+
+- Saint Volodymyr: the long sides, the arms and the choir. Only the front is in the photo.
+- LaSalle: the upper floors toward the yard and the door of the old block. Clemente: the roof.
+- Ginsburg: the new name on the front. The photo of June 2024 still shows the old one.
+- Saint Nicholas: the proportions of the domes. Hospital: the rhythm of windows on the health center. 1801 W Division: the rear half.
+- Cottages and flats: the shade of the brick, the kind of porch and the edge of the roof of each single house. The catalogs give only type, floors, material and year.
+- The 235 pages in bulk: windows, porch, cornice and shade of each house. Only type, floors and year come from a source.
+- 1035 N Western: how many windows, and where the door is.
+- 1112 N Damen and 1103 N Hoyne: that the photos show these addresses.
+- 1042 N Damen: everything but its use and age. 1137 to 1141 N Leavitt: the whole look.
+- All mosaics and murals are own designs, not copies.
+
+### West Town
+
+- West Town: the backs of most schools, the side of the settlement house on Noble Street, the north wings of the Kostka school and the hall of the Montessori school are guessed from their fronts.
+- West Town: no photo was found of Lozano School and of the hall at 1010 N Noble; brick and windows are made up.
+- West Town: the brick of the priory behind St. Stanislaus Kostka is brown because the only photo is black and white.
+- West Town: the pictures on the walls of the loft at Ashland and of Lewis Towers are our own, others are there in reality.
+
+### Wicker Park
+
+- Every height that the survey does not give: belfries, spires and gables are measured in photos.
+- Backs and most long sides of all churches and houses that are drawn whole. Kirkeby, Thorp, Gehrke and Nelson stand two metres farther back than on the map, or their steps would lie on the sidewalk.
+- St. Aloysius: the doors on Le Moyne and the walls on the other three sides.
+- De Diego: which stair tower carries the old doorway, how many gables there are south of the hall, the sign's place.
+- First Bethlehem: the front on Le Moyne east of the tower. Pritzker: the side on Schiller.
+- Library: which corner of the outline is the round one. Clock Tower Lofts: where along Wabansia the tower stands.
+- Lines on boards such as WELCOME, OPEN HOUSE and service hours are made up. The paintings at Pritzker are our own.
+- Dean Playground: kind and place of everything.
+- 1336 N Hoyne, 2115 W Evergreen, 2146 W Pierce, 2133 W Le Moyne and the pair 2123 and 2127 were matched with their photos by the position given for the picture and by outline, not by a number on the door.
+- Houses without an address on their photo were matched by the photographer's position, the neighbors and the outline: all of Schiller and Evergreen, 1265 and 1241 N Wolcott, 1220 and 1222 N Damen, the four corners, 2052 and 2147 W North. Least sure: 2025 or 2023 W Evergreen for the mansard with the spire, 2052 or 2060 W North for the grey wall with round windows.
+- 2147 W North has a flat roof here because the survey says so; the real one has a great gable. 2143 W Evergreen: the photo shows only the porch.
+
+### Wrigleyville and Northalsted
+
+- Wrigleyville: guessed are the height of the towers of Mount Carmel (28 m to the parapet, measured in two photos), the sides and backs of all churches, which side of the Tilt house looks where (the porch lies on the south, as its outline and the sun in the photos suggest), and the beds of the Ann Sather Garden.
+- The wall between Kelly Park and Graceland is on the map. Its height, its panels and its openings are ours: there is no gate there in reality, but nobody should have to walk around the cemetery.
 
 ## The trailer
 
