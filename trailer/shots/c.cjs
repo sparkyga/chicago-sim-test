@@ -165,13 +165,14 @@ module.exports = [
     lens() { const b = this.ball.position, v = this.v; if (this.old) { const dx = b.x - this.old[0], dz = b.z - this.old[1], l = Math.hypot(dx, dz); if (l > 0.004) { v[0] += (dx / l - v[0]) * 0.2; v[1] += (dz / l - v[1]) * 0.2; } } this.old = [b.x, b.z]; return this.soft([b.x, b.y, b.z], 0.5); },
     camera(t) { const p = this.lens(), l = Math.hypot(...this.v) || 1, f = [this.v[0] / l, this.v[1] / l], d = 0.75 - 0.12 * t; this.see([p[0] - f[0] * d - f[1] * 0.16, p[1] + 0.13 + 0.05 * t, p[2] - f[1] * d + f[0] * 0.16], [p[0] + f[0] * 0.8, p[1] + 0.03, p[2] + f[1] * 0.8], 46); } },
 
-  // At the height of a dog: one on its leash trots through Lincoln Park toward the lens and past.
+  // Instead of the dogs: one of the lions greets back.
   { ...play, id: '505-dogs', date: '2026-06-20T17:50:00-05:00', empty: true,
     async setup() {
-      await R.go(1500, 420, 0); await this.luck(55); const A = sim.game.animals, P = sim.player, ok = (d) => { const v = Math.hypot(d.vx, d.vz), x = d.c.p[0] - P.x, z = d.c.p[2] - P.z; return !d.post && v > 0.6 && d.mind !== 'sniff' && Math.hypot(x, z) < 140; }; let tick = 0;
-      await this.till(() => { if (tick++ % 300 === 0) this.note(A.dogs.all.map((d) => [d.kind, +Math.hypot(d.vx, d.vz).toFixed(2), d.mind, Math.round(d.c.p[0]), Math.round(d.c.p[2])]), sim.game.street.walkers.all.length); this.d = A.dogs.all.find(ok); return this.d; }, null, 70); let d = this.d, l = Math.hypot(d.vx, d.vz), f = [d.vx / l, d.vz / l]; this.stand(d.c.p[0] + f[0] * 11, d.c.p[2] + f[1] * 11, 0); /* dogs are only drawn near the player, who stands behind the lens */ await this.run(0.6); l = Math.hypot(d.vx, d.vz); f = this.f = [d.vx / l, d.vz / l]; this.p = [...d.c.p.slice(0, 3)]; this.v = l; this.note(d.kind, this.p, f, l, A.dogs.all.length);
+      await R.go(1382, -198, 0); await this.luck(55); await this.run(1.5); const Z = sim.game.zoo, L = Z.zones.get('lions').animals; this.note(L.map(({ kind, a }) => [kind, +a.x.toFixed(1), +a.y.toFixed(1), +a.z.toFixed(1), +a.beast.a.toFixed(2), a.act, a.away, a.body.model.triangles]));
+      const l = (this.l = L.filter((q) => q.kind === 'lion' && !q.a.away).map((q) => q.a).sort((a, b) => b.body.model.triangles - a.body.model.triangles)[0]); l.act = 'stand'; l.left = 9; await this.run(0.8); this.p = [l.x, l.y, l.z, l.beast.a]; this.note(this.p, l.act);
     },
-    camera(t) { const [x, y, z] = this.p, f = this.f, r = [-f[1], f[0]], d = this.d.c.p, a = this.v * 1.5 + 0.75, p = (u, v, h) => [x + f[0] * u + r[0] * v, sim.world.surface(x + f[0] * u, z + f[1] * u).y + h, z + f[1] * u + r[1] * v], q = this.soft([d[0], d[1], d[2]], 0.3); this.see(p(a, 0.62 - 0.12 * t, 0.34), [q[0], q[1] + 0.42, q[2]], 50); } },
+    frame(t) { if (t >= 0.1 && !this.roar) { this.roar = true; const [x, y, z] = this.p; this.l.greet({ x, y, z, near: () => 1 }); } },
+    camera(t) { const [x, y, z, w] = this.p, a = w - 0.72 + 0.2 * t, l = 3.1 - 0.25 * t; this.see([x + Math.cos(a) * l, y + 0.62, z - Math.sin(a) * l], [x + Math.cos(w) * 0.55, y + 0.98, z - Math.sin(w) * 0.55], 46); } },
 
   // The plaza beside the ballpark. The lens lies on the ground behind the flock, and somebody runs into it.
   { ...play, id: '506-pigeons', date: '2026-06-20T18:00:00-05:00',
