@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { C, RAISE, isWater } from './classes';
-import { CollisionWorld, inRing, stoop, type Post, type Prism, type Seg, type Solids } from './collision';
+import { CollisionWorld, inRing, slab, stoop, type Post, type Prism, type Seg, type Solids } from './collision';
 import { loadPack, type Arr } from './format';
 import type { Manifest } from './manifest';
 import { Pool } from './pool';
 import { DeckGrid, type DeckPack } from './decks';
+import { HUNG } from './hung';
 import { Walks } from './walk';
 import { HeightGrid, type GroundGeo } from './build/ground';
 import type { BoxGeo } from './build/buildings';
@@ -39,7 +40,7 @@ export interface Floor { y: number; cls: number; kind: 'ground' | 'water' | 'roo
 
 interface NearResult {
   ground: GroundGeo; facades: FacadeGeo | null; props: ShapeGeo; trees: Instances; cars: { sets: Instances[]; box: Float32Array };
-  decks: DeckPack | null; keep: Record<string, Arr>; posts: Float32Array; steps: Float32Array; ms: number;
+  decks: DeckPack | null; keep: Record<string, Arr>; posts: Float32Array; steps: Float32Array; pads: Float32Array; ms: number;
 }
 
 const RAS = 512; // class raster cells per chunk side
@@ -63,7 +64,7 @@ export class World {
   readonly play: Float32Array;
   /** How far the playable area reaches: least x, greatest x, least z, greatest z. */
   readonly span: [number, number, number, number];
-  private mat = { ground: groundMaterial(), water: waterMaterial(), facade: facadeMaterial(), prop: propMaterial(), tree: treeMaterial(), trunk: treeMaterial(), car: carMaterial(), far: farMaterial(), farTree: treeMaterial(true), farDeck: farDeckMaterial() };
+  private mat = { ground: groundMaterial(), water: waterMaterial(), facade: facadeMaterial(), prop: propMaterial(true), tree: treeMaterial(), trunk: treeMaterial(), car: carMaterial(), far: farMaterial(), farTree: treeMaterial(true), farDeck: farDeckMaterial() };
   /** Railings throw no shadow: solid sheets would, for the sun. */
   private bars = thinDepth();
   private farTree = farTreeGeometry();
@@ -274,8 +275,9 @@ export class World {
     const s = this.man.chunk, x0 = this.man.x0 + i * s, z0 = this.man.z0 + j * s;
     const clear = this.clearings.filter((c) => c.box[0] < x0 + s && c.box[1] > x0 && c.box[2] < z0 + s && c.box[3] > z0).map((c) => ({ what: c.what, ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
     const cut = this.cuts.filter((c) => c[0] > x0 - 90 && c[0] < x0 + s + 90 && c[1] > z0 - 90 && c[1] < z0 + s + 90).map((c) => [c[0] - x0, c[1] - z0, c[2]]);
+    const hung = HUNG.filter((c) => c[0] > x0 - 90 && c[0] < x0 + s + 90 && c[1] > z0 - 90 && c[1] < z0 + s + 90).map((c) => [c[0] - x0, c[1] - z0, c[2] ?? 0]);
     const grade = this.grades.map((g) => ({ under: g.under, path: g.path.filter((q) => q[0] > x0 - 5 && q[0] < x0 + s + 5 && q[1] > z0 - 5 && q[1] < z0 + s + 5).map((q) => [q[0] - x0, q[1] - z0, ...q.slice(2)]) })).filter((g) => g.path.length);
-    this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), chunk: k, looks: this.abs('houses.bin'), size: s, clear, cut, grade })
+    this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), chunk: k, looks: this.abs('houses.bin'), size: s, clear, cut, hung, grade })
       .then((r) => this.ready.push({ k, r }))
       .catch((e) => {
         this.loading.delete(k);
@@ -341,6 +343,7 @@ export class World {
     const B = r.cars.box;
     for (let q = 0; q < B.length; q += 5) solids.prisms.push(carPrism(x0 + B[q], z0 + B[q + 1], B[q + 2], B[q + 3], B[q + 4]));
     for (let q = 0; q < r.steps.length; q += 6) solids.prisms.push(...stoop(x0 + r.steps[q], z0 + r.steps[q + 1], r.steps[q + 2], r.steps[q + 3], r.steps[q + 4], r.steps[q + 5]));
+    for (let q = 0, g = r.pads; q < g.length; q += 9) solids.prisms.push(slab(x0 + g[q], z0 + g[q + 1], g[q + 2], g[q + 3], g[q + 4], g[q + 5], g[q + 6], g[q + 7], g[q + 8]));
     for (let q = 0; q < r.posts.length; q += 5) solids.posts.push({ x: x0 + r.posts[q], z: z0 + r.posts[q + 1], r: r.posts[q + 2], y0: r.posts[q + 3], y1: r.posts[q + 4] } as Post);
     if (r.decks) for (let q = 0, g = r.decks.segs; q < g.length; q += 6) {
       const ax = x0 + g[q], az = z0 + g[q + 1], bx = x0 + g[q + 2], bz = z0 + g[q + 3];

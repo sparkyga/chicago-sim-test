@@ -1,4 +1,6 @@
 import type { Pack } from '../format';
+import { C } from '../classes';
+import { STOOP, roofY } from '../collision';
 import { STYLE } from '../palette';
 
 /** How a building is dressed. Decided here once, from its style, year, storeys and row; walls, steps, roof and shader all follow it. */
@@ -14,16 +16,29 @@ export interface Look {
   top: number;
   /** Bits for the shader: see MARK. */
   mark: number;
+  /** Set in the brick: 0 nothing, 1 stone lozenges under the parapet, 2 sunk panels under the windows, 3 both. */
+  orn: number;
   /** 0 none, 1 with slanted sides, 2 square, 3 slanted with a pointed roof. */
   bay: number;
   /** Where the front door stands along the front, 0 to 1. */
   door: number;
-  /** What the shop sells, a number in TRADES, 0 if unknown. */
+  /** What there is before the front door: see PORCH. */
+  porch: number;
+  /** What the shop sells, a number in TRADES, 0 if unknown. For public buildings a number in PUBLIC, for a canopy 1 over the pumps of a gas station. */
   trade: number;
+  /** Shops along the sidewalk? A store that fills a big box alone has one entrance instead, and so has a factory. */
+  open: boolean;
+  /** Year built, or a likely one. */
+  era: number;
+  /** Metres of free ground between the front door and the sidewalk or the roadway. */
+  yard: number;
 }
 export const WIN = { TALL: 0, PAIR: 1, TRIPLE: 2, SMALL: 3, STEEL: 4, WIDE: 5, SLIDER: 6, FRENCH: 7 } as const;
 export const HEAD = { STONE: 0, ARCH: 1, ROUND: 2, BRICK: 3, HOOD: 4, NONE: 5, WOOD: 6, FULL: 7 } as const;
-export const TOP = { COPING: 0, METAL: 1, STONE: 2, STEP: 3, CURVE: 4, GABLE: 5, MANSARD: 6 } as const;
+export const TOP = { COPING: 0, METAL: 1, STONE: 2, STEP: 3, CURVE: 4, GABLE: 5, MANSARD: 6, PIERS: 7 } as const;
+/** Before the door: nothing but steps, a small roof on brackets, one on two posts, a porch on brick piers, a wooden one along the whole front, one
+ *  over the other in front of every flat, a cloth awning, a long canopy to the curb, a thin slab. */
+export const PORCH = { NONE: 0, HOOD: 1, POSTS: 2, PIERS: 3, WIDE: 4, STACK: 5, AWNING: 6, CANOPY: 7, SLAB: 8 } as const;
 /** Bits 0 and 1: 0 nothing, 1 stone band, 2 painted frieze with brackets, 3 corbelled brick under the edge of the roof. Then: bands between the floors,
  *  corners of cut stone, windows of a basement flat, a base of rough stone, a painted advertisement on the side, small air conditioners. */
 export const MARK = { BAND: 1, FRIEZE: 2, CORBEL: 3, BELT: 4, QUOINS: 8, GARDEN: 16, ROUGH: 32, AD: 64, OLD: 128 } as const;
@@ -37,6 +52,9 @@ export const METALS = [0x26292b, 0x2f4a3f, 0x4d3428, 0xb3a78c];
 
 export const TRADES = 'none tavern restaurant taqueria pizza cafe cleaner hair clothes grocer bakery bank dentist books hardware florist liquor nails optician phone furniture realty tailor pet bike laundry gym noodles jeweler gallery'.split(' ');
 
+/** What a public building is. */
+export const PUBLIC = { SCHOOL: 1, CLINIC: 2, COLLEGE: 3, LIBRARY: 4, FIRE: 5, OTHER: 6 } as const;
+
 /** Raised ground floor by style where the look does not say otherwise. */
 const BASE: Record<number, number> = { [STYLE.FRAME]: 0.75, [STYLE.BRICK]: 1.05, [STYLE.GREYSTONE]: 1.35, [STYLE.COURTYARD]: 1.05, [STYLE.MODERN]: 0.15, [STYLE.CIVIC]: 1.05, [STYLE.CHURCH]: 1.65 };
 /** A shop takes this much of the front. The floors above it share the rest. */
@@ -48,24 +66,60 @@ export const dice = (seed: number, k: number) => mix(seed * 977 + k * 131 + 7) /
 
 /** Lay the clothes of houses.bin over the buildings of a chunk. `far` tiles hold the same buildings without the garages, in the same order. */
 export function dress(a: Pack['a'], h: Pack['a'] | null, chunk: number) {
-  const n = a.bstyle?.length ?? 0, row = new Uint16Array(n), tone = new Uint8Array(n), trade = new Uint8Array(n), next = new Map<number, number>();
+  const n = a.bstyle?.length ?? 0, row = new Uint16Array(n), tone = new Uint8Array(n), trade = new Uint8Array(n), num = new Uint16Array(n), next = new Map<number, number>();
   for (let b = 0; b < n; b++) {
     const c = chunk >= 0 ? chunk : a.bch[b], end = h?.at[c + 1] ?? 0;
     let k = next.get(c) ?? h?.at[c] ?? 0;
     const from = k;
     while (k < end && h!.seed[k] !== a.bseed[b]) k++;
-    if (k < end) { next.set(c, k + 1); a.bstyle[b] = h!.style[k]; row[b] = h!.row[k]; tone[b] = h!.tone[k]; trade[b] = h!.trade[k]; }
+    if (k < end) { next.set(c, k + 1); a.bstyle[b] = h!.style[k]; row[b] = h!.row[k]; tone[b] = h!.tone[k]; trade[b] = h!.trade[k]; if (trade[b] & 128) a.bflag[b] |= 16; num[b] = h!.num?.[k] ?? 0; }
     else { next.set(c, from); row[b] = mix(a.bseed[b]) & 0xffff; tone[b] = a.bseed[b] % 251; }
   }
-  a.brow = row; a.btone = tone; a.btrade = trade;
+  a.brow = row; a.btone = tone; a.btrade = trade; a.bnum = num;
+  flatten(a);
+}
+
+/** Wide blocks of brick and stone whose measured roof hardly slopes get the flat roof behind a parapet that such houses have here. */
+function flatten(a: Pack['a']) {
+  const { bp0, pr0, rv0, vxy, bstyle, proof, pz1, roof } = a, k = a.bch ? 2 : 1; // far tiles count in steps of 2 cm
+  for (let b = 0; b < bstyle.length; b++) {
+    const st = bstyle[b];
+    if (st === STYLE.GARAGE || st === STYLE.FRAME || st === STYLE.CHURCH || st === STYLE.CANOPY || a.bflag[b] & 16) continue; // 16: carries hand-made things
+    for (let q = bp0[b]; q < bp0[b + 1]; q++) {
+      const o = proof[q] * 8, slope = roof?.[o + 4];
+      if (o < 0 || slope > 0.55) continue;
+      let area = 0; const s = rv0[pr0[q]], e = rv0[pr0[q] + 1];
+      for (let i = s; i < e; i++) { const j = i + 1 < e ? i + 1 : s; area += vxy[i * 2] * vxy[j * 2 + 1] - vxy[j * 2] * vxy[i * 2 + 1]; }
+      if (slope > 0.28 && Math.abs(area) * k * k * 0.00005 < 170) continue;
+      const r = { cx: roof[o], cz: -roof[o + 1], ca: Math.cos(roof[o + 2]), sa: Math.sin(roof[o + 2]), off: roof[o + 3], slope, top: roof[o + 5], t0: roof[o + 6], hipk: roof[o + 7], min: -1e9 };
+      let low = Infinity; for (let i = s; i < e; i++) low = Math.min(low, roofY(r, vxy[i * 2] * 0.01 * k, vxy[i * 2 + 1] * 0.01 * k));
+      pz1[q] = Math.round(((low + r.top) / 2 - 0.25) * 100); proof[q] = -1;
+    }
+  }
+}
+
+/** Measure the ground before every front door, in decimetres. Houses at the edge of the sidewalk have their door at its level, and steps end before it. */
+export function settle(a: Pack['a'], size: number) {
+  const n = a.bstyle?.length ?? 0, yard = new Uint8Array(n).fill(255), { bp0, pr0, rv0, vxy, vf } = a, cls = a.cls as Uint8Array | undefined, c = size / 2;
+  a.byard = yard;
+  if (cls) for (let b = 0; b < n; b++) for (let s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], i = s; i < e; i++) {
+    if ((vf[i] & 7) !== 6) continue;
+    const j = i + 1 < e ? i + 1 : s, ax = c + vxy[i * 2] * 0.01, az = c + vxy[i * 2 + 1] * 0.01, dx = c + vxy[j * 2] * 0.01 - ax, dz = c + vxy[j * 2 + 1] * 0.01 - az, l = Math.hypot(dx, dz) || 1;
+    for (const t of [0.15, 0.5, 0.85]) for (let d = 0.5; d < 7; d += 0.25) {
+      const x = ax + dx * t - (dz / l) * d, z = az + dz * t + (dx / l) * d;
+      if (x < 0 || z < 0 || x >= size || z >= size) break;
+      const k = cls[Math.floor(z * 2) * 512 + Math.floor(x * 2)];
+      if (k >= C.STREET && k <= C.SIDEWALK || k === C.TRAIL) { yard[b] = Math.min(yard[b], d * 10); break; }
+    }
+  }
 }
 
 export function lookOf(a: Pack['a'], b: number): Look {
   const st = a.bstyle[b], seed = a.bseed[b], row = a.brow?.[b] ?? mix(seed) & 0xffff, tone = a.btone?.[b] ?? 0, y = a.byear?.[b] ? a.byear[b] + 1800 : 0, r = (k: number) => dice(row, k), shop = !!(a.bflag[b] & 1), pitched = a.proof[a.bp0[b]] >= 0;
-  const L: Look = { style: st, seed, row, year: y, b0: BASE[st] ?? 0, win: WIN.TALL, head: HEAD.STONE, trim: 0, frame: 0, metal: 0, top: TOP.COPING, mark: 0, bay: 0, door: [0.16, 0.84, 0.5, 0.84, 0.16][row % 5], trade: a.btrade?.[b] ?? 0 };
-  const of = (k: number, ...v: number[]) => v[Math.floor(r(k) * v.length)];
   // Without a year: what the style mostly is.
-  const era = y || (st === STYLE.STORE || st === STYLE.COURTYARD ? 1915 : 1888 + Math.floor(r(1) * 34));
+  const era = y || (st === STYLE.STORE || st === STYLE.COURTYARD ? 1915 : st === STYLE.MODERN ? 2002 : 1888 + Math.floor(r(1) * 34)), yard = (a.byard?.[b] ?? 255) / 10;
+  const L: Look = { style: st, seed, row, year: y, b0: BASE[st] ?? 0, win: WIN.TALL, head: HEAD.STONE, trim: 0, frame: 0, metal: 0, top: TOP.COPING, mark: 0, orn: 0, bay: 0, porch: 0, door: [0.16, 0.84, 0.5, 0.84, 0.16][row % 5], trade: (a.btrade?.[b] ?? 0) & 31, open: shop, era, yard }, tenants = ((a.btrade?.[b] ?? 0) >> 5) & 3, made = !!(a.bflag[b] & 16);
+  const of = (k: number, ...v: number[]) => v[Math.floor(r(k) * v.length)];
   L.metal = of(2, 0, 0, 1, 2, 2, 3, 0);
   if (st === STYLE.BRICK || st === STYLE.STORE) {
     const red = tone % 9 < 4 || tone % 9 === 5;
@@ -77,8 +131,8 @@ export function lookOf(a: Pack['a'], b: number): Look {
     } else if (era < 1935) {
       L.b0 = [1.05, 0.9, 1.2, 0.75][Math.floor(r(3) * 4)];
       L.win = of(4, WIN.TRIPLE, WIN.TRIPLE, WIN.PAIR, WIN.PAIR, WIN.TALL); L.head = red ? of(5, HEAD.STONE, HEAD.BRICK, HEAD.FULL) : of(5, HEAD.STONE, HEAD.BRICK, HEAD.BRICK); L.trim = of(6, 0, 0, 2, 1); L.frame = of(8, 1, 1, 0, 4, 2);
-      L.top = of(7, TOP.STEP, TOP.STEP, TOP.CURVE, TOP.GABLE, TOP.STONE, TOP.STONE, TOP.COPING); L.mark = L.top === TOP.STONE ? MARK.BAND : of(9, 0, MARK.CORBEL, MARK.BAND); if (r(10) < 0.3) L.mark |= MARK.BELT;
-      L.bay = r(11) < 0.3 ? 2 : r(11) < 0.52 ? 1 : 0;
+      L.top = of(7, TOP.STEP, TOP.PIERS, TOP.PIERS, TOP.CURVE, TOP.GABLE, TOP.STONE, TOP.PIERS, TOP.COPING); L.mark = L.top === TOP.STONE ? MARK.BAND : of(9, 0, MARK.CORBEL, MARK.BAND); if (r(10) < 0.3) L.mark |= MARK.BELT;
+      L.bay = r(11) < 0.3 ? 2 : r(11) < 0.62 ? 1 : 0; L.orn = L.top === TOP.STONE ? of(14, 0, 2) : of(14, 0, 1, 1, 2, 3);
     } else { L.b0 = r(3) < 0.5 ? 0.3 : 0.6; L.win = of(4, WIN.SLIDER, WIN.PAIR, WIN.SLIDER); L.head = HEAD.NONE; L.trim = of(5, 1, 0); L.frame = of(6, 5, 1, 7); }
     if (era < 1935 && L.b0 >= 1.05) L.mark |= MARK.GARDEN;
     if (r(12) < 0.4) L.mark |= MARK.ROUGH;
@@ -93,7 +147,7 @@ export function lookOf(a: Pack['a'], b: number): Look {
     L.top = pitched ? TOP.COPING : TOP.METAL; if (!pitched) L.mark = MARK.FRIEZE; L.bay = r(7) < 0.16 ? 2 : 0; if (L.b0 >= 1.05) L.mark |= MARK.GARDEN;
   } else if (st === STYLE.COURTYARD) {
     L.win = era > 1945 ? WIN.SLIDER : of(4, WIN.PAIR, WIN.TRIPLE, WIN.TALL, WIN.SMALL); L.head = era > 1945 ? HEAD.NONE : of(5, HEAD.STONE, HEAD.BRICK, HEAD.FULL); L.trim = of(6, 0, 0, 2, 1); L.frame = of(7, 1, 0, 1, 4);
-    if (era > 1945) L.b0 = 0.3; else { L.top = of(8, TOP.STONE, TOP.STONE, TOP.STEP, TOP.CURVE); L.mark = MARK.BAND | (r(9) < 0.6 ? MARK.BELT : 0) | (r(10) < 0.4 ? MARK.QUOINS : 0) | MARK.GARDEN | MARK.ROUGH; L.bay = r(11) < 0.4 ? 1 : 0; }
+    if (era > 1945) L.b0 = 0.3; else { L.top = of(8, TOP.STONE, TOP.PIERS, TOP.PIERS, TOP.STEP, TOP.CURVE); L.mark = MARK.BAND | (r(9) < 0.4 ? MARK.BELT : 0) | (r(10) < 0.25 ? MARK.QUOINS : 0) | MARK.GARDEN | MARK.ROUGH; L.bay = r(11) < 0.72 ? 1 : 0; L.orn = of(12, 0, 2, 2, 1); }
   } else if (st === STYLE.MODERN) {
     const t = tone % 11, brick = t === 0 || t === 1 || t === 2 || t === 5 || t === 7 || t === 9 || t === 10;
     L.b0 = brick ? [0.15, 0.6, 0.9, 1.05][Math.floor(r(3) * 4)] : 0.15; if (shop) L.b0 = 0;
@@ -101,42 +155,86 @@ export function lookOf(a: Pack['a'], b: number): Look {
     if (brick) { L.top = of(8, TOP.STONE, TOP.CURVE, TOP.GABLE, TOP.STEP, TOP.STONE); L.mark = MARK.BAND | (r(9) < 0.6 ? MARK.BELT : 0) | (r(10) < 0.35 ? MARK.QUOINS : 0) | (r(11) < 0.4 ? MARK.ROUGH : 0); L.bay = r(12) < 0.4 ? (r(13) < 0.5 ? 1 : 2) : 0; }
     else L.bay = r(12) < 0.3 ? 2 : 0;
   } else if (st === STYLE.INDUSTRIAL) { L.win = WIN.STEEL; L.head = r(4) < 0.4 ? HEAD.ARCH : HEAD.BRICK; L.trim = 1; L.frame = of(5, 2, 5, 0, 3); L.mark = MARK.CORBEL; L.top = r(6) < 0.3 ? TOP.STEP : TOP.COPING; }
-  else if (st === STYLE.CIVIC) { L.win = WIN.TRIPLE; L.head = HEAD.FULL; L.frame = of(5, 1, 4, 0); L.top = TOP.STONE; L.mark = MARK.BAND | MARK.BELT | MARK.QUOINS | MARK.ROUGH; }
-  else if (st === STYLE.TOWER_OLD) { L.win = of(4, WIN.TALL, WIN.PAIR); L.trim = of(5, 0, 2); L.frame = of(6, 0, 1, 2); L.top = TOP.STONE; L.mark = MARK.BAND | MARK.BELT | MARK.ROUGH; }
-  else if (st === STYLE.CHURCH) { L.head = HEAD.ROUND; L.mark = MARK.CORBEL | MARK.ROUGH; }
+  else if (st === STYLE.CIVIC) { L.win = L.trade === PUBLIC.FIRE ? WIN.SMALL : WIN.TRIPLE; L.head = HEAD.FULL; L.frame = of(5, 1, 4, 0); L.top = TOP.STONE; L.mark = MARK.BAND | MARK.BELT | MARK.QUOINS | MARK.ROUGH; }
+  else if (st === STYLE.TOWER_OLD) { L.win = of(4, WIN.TALL, WIN.PAIR); L.trim = of(5, 0, 2, 0); L.frame = of(6, 0, 1, 2); L.top = TOP.STONE; L.mark = MARK.BAND | MARK.ROUGH | (r(9) < 0.5 ? MARK.QUOINS : 0); }
+  else if (st === STYLE.CHURCH) { L.door = 0.5; L.trim = of(5, 0, 0, 1); L.head = HEAD.ROUND; L.mark = MARK.CORBEL | MARK.ROUGH; }
   else if (st === STYLE.GARAGE) { L.win = Math.floor(r(4) * 3); L.frame = Math.floor(dice(seed, 5) * 8); }
   if (era < 1960 && st <= STYLE.STORE) L.mark |= MARK.OLD;
   if ((st === STYLE.STORE || st === STYLE.BRICK && shop || st === STYLE.INDUSTRIAL) && dice(seed, 14) < 0.4) L.mark |= MARK.AD;
+  if (made) { // the module that hung things on it knows it like this
+    L.b0 = BASE[st] ?? 0; L.bay = 0; L.orn = 0; L.door = 0.2 + 0.15 * ((seed & 255) % 5); L.win = st >= STYLE.BRICK && st <= STYLE.STORE ? WIN.TALL : L.win; L.mark &= ~(MARK.GARDEN | MARK.AD);
+    if (L.top !== TOP.COPING && L.top !== TOP.METAL) { L.top = TOP.STONE; L.mark = (L.mark & ~3) | MARK.BAND; }
+  }
+  if (shop && !made && (st === STYLE.BIGBOX || st === STYLE.INDUSTRIAL) && (tenants ? tenants < 3 : r(20) < 0.6)) { L.open = false; L.b0 = 0; }
   if (shop) L.b0 = 0;
+  // Before the door, as deep as the yard allows.
+  const p = r(40), W = PORCH;
+  if (!shop && !made) {
+    if (st === STYLE.FRAME) L.porch = era > 1945 ? (p < 0.4 ? W.HOOD : 0) : yard > 4.6 && !L.bay && p < 0.36 ? W.WIDE : yard > 4.6 && p < 0.42 ? W.STACK : p < 0.8 ? W.POSTS : p < 0.9 ? W.HOOD : 0;
+    else if (st === STYLE.BRICK && era > 1945) L.porch = p < 0.35 ? W.SLAB : p < 0.5 ? W.AWNING : 0;
+    else if (st === STYLE.BRICK && era >= 1903) L.porch = yard > 4.6 && p < 0.46 ? W.PIERS : yard > 4.6 && !L.bay && p < 0.56 ? W.STACK : p < 0.66 ? W.HOOD : p < 0.74 ? W.AWNING : 0;
+    else if (st === STYLE.BRICK) L.porch = yard > 4.6 && !L.bay && p < 0.07 ? W.STACK : p < 0.24 ? W.HOOD : p < 0.31 ? W.AWNING : 0;
+    else if (st === STYLE.GREYSTONE) L.porch = yard > 4.6 && p < 0.2 ? W.PIERS : p < 0.28 ? W.HOOD : p < 0.34 ? W.AWNING : 0;
+    else if (st === STYLE.COURTYARD) L.porch = era > 1945 ? (p < 0.6 ? W.SLAB : W.AWNING) : p < 0.4 ? W.AWNING : p < 0.5 ? W.SLAB : 0;
+    else if (st === STYLE.MODERN) L.porch = p < 0.3 ? W.SLAB : p < 0.38 ? W.AWNING : 0;
+    else if (st === STYLE.TOWER_OLD) L.porch = p < 0.65 ? W.CANOPY : W.SLAB;
+    else if (st === STYLE.TOWER_CONCRETE) L.porch = p < 0.3 ? W.CANOPY : W.SLAB;
+    else if (st === STYLE.TOWER_GLASS) L.porch = W.SLAB;
+  }
+  // Steps end before the sidewalk. Where there is no room for any, the door is at its level.
+  if (L.b0 > 0.15 && yard < 3.4 && !made) { L.b0 = yard < STOOP.landing + 0.45 ? 0.15 : Math.min(L.b0, yard < STOOP.landing + 3.6 * STOOP.tread ? 0.6 : 0.9); if (L.b0 < 1) L.mark &= ~MARK.GARDEN; }
   return L;
 }
 
-/** Storeys to draw: the recorded count unless it makes floors implausibly tall or low. H goes from the ground to the top of the wall. */
-export function storeys(L: Look, shop: boolean, rec: number, H: number): number {
+/** The floors as they are drawn: how many, how high each, and how many steps of 0.4 m of wall are left over them for the cornice. H goes from
+ *  the ground to the top of the wall. The recorded number counts unless it makes floors implausibly tall or low. Walls, steps, porches and the
+ *  shader all follow this, or a flight of stairs would lead to a window. */
+export function floors(L: Look, shop: boolean, rec: number, H: number, flat = true): { n: number; h: number; x: number } {
   const st = L.style, top = st === STYLE.FRAME ? 0.4 : 0.8, tall = st === STYLE.INDUSTRIAL || st === STYLE.CIVIC || st === STYLE.BIGBOX ? 5.4 : 4.3;
-  if (st === STYLE.CHURCH) return 1;
-  if (shop) { const h = H - SHOP_H - top, n = Math.max(1, rec) - 1; return h < 2.3 ? 1 : 1 + (n < 1 || h / n > tall ? Math.max(1, Math.round(h / (tall - 0.9))) : h / n < 2.45 ? Math.max(1, Math.floor(h / 2.7)) : n); }
-  const h = Math.max(2, H - L.b0 - top), n = Math.max(1, rec);
-  return h / n > tall ? Math.max(1, Math.round(h / (tall - 0.9))) : h / n < 2.45 ? Math.max(1, Math.floor(h / 2.7)) : n;
+  if (st === STYLE.CHURCH) return { n: 1, h: Math.max(4, H - L.b0 - 1.4), x: 0 };
+  const h = shop ? H - SHOP_H - top : Math.max(2, H - L.b0 - top), n = Math.max(1, rec) - (shop ? 1 : 0);
+  let u = h / Math.max(1, n) > tall ? Math.max(1, Math.round(h / (tall - 0.9))) : h / Math.max(1, n) < 2.45 ? Math.max(1, Math.floor(h / 2.7)) : Math.max(1, n);
+  if (shop && h < 2.3) u = 0;
+  u = Math.min(u, 60);
+  if (!u) return { n: 1, h: Math.max(2.2, h), x: 0 };
+  const spare = (h / u - 3.45) * u, x = flat && spare > 0 && (st === STYLE.BRICK || st === STYLE.GREYSTONE || st === STYLE.STORE || st === STYLE.COURTYARD || st === STYLE.MODERN) ? Math.min(3, Math.floor((spare * 0.55) / 0.4 + 0.25)) : 0;
+  return { n: u + (shop ? 1 : 0), h: Math.max(2.2, (h - x * 0.4) / u), x };
 }
-/** Height of one floor, as the shader has it. */
-export const floorH = (L: Look, shop: boolean, lv: number, H: number) => { const top = L.style === STYLE.FRAME ? 0.4 : 0.8; return shop ? Math.max(2.2, (H - SHOP_H - top) / Math.max(1, lv - 1)) : Math.max(2.2, (H - L.b0 - top) / lv); };
 
-/** How a front is laid out: the bay takes a stretch of it, the door and the windows share what is left. */
-export interface Front { bay: { u: number; w: number; d: number; kind: number } | null; door: number }
+/** Is the front door of such a building a big one, with two leaves and stone around it? The shader asks the same. */
+export const grand = (st: number, L: number) => st === STYLE.COURTYARD && L > 3 || st >= STYLE.CIVIC && st <= STYLE.TOWER_GLASS;
+/** A bay: its middle along the front, width and depth, 1 with slanted sides, 2 square, 3 slanted with a pointed roof, 4 the block around the entrance of a big building. */
+export interface Bay { u: number; w: number; d: number; kind: number }
+/** How a front is laid out: bays take stretches of it, doors and windows share what is left. */
+export interface Front { bays: Bay[]; doors: number[]; /** How many equal stretches a long front repeats. */ n: number }
 export function frontOf(k: Look, L: number, lv: number, shop: boolean, door: boolean): Front {
-  const st = k.style, home = st === STYLE.BRICK || st === STYLE.GREYSTONE || st === STYLE.FRAME || st === STYLE.MODERN || st === STYLE.STORE;
-  let bay: Front['bay'] = null;
-  if (home && k.bay && L > 5.2 && L < 13.5 && lv >= 2 && lv <= 5 && !(shop && lv < 2)) {
-    const w = Math.min(k.bay === 2 ? 3.4 : 3.2, L * 0.5), left = k.door > 0.5 || (k.door === 0.5 && (k.row & 1024) > 0), room = L - w - 0.35;
-    if (room > 2.2 || shop) bay = { u: shop ? L / 2 : left ? 0.35 + w / 2 : L - 0.35 - w / 2, w, d: k.bay === 2 ? 0.62 : 0.85, kind: k.bay };
+  const st = k.style, home = st === STYLE.BRICK || st === STYLE.GREYSTONE || st === STYLE.FRAME || st === STYLE.MODERN || st === STYLE.STORE || st === STYLE.COURTYARD, some = home && !!k.bay && lv >= 2 && lv <= 7;
+  if (door && !shop && L > 7 && (st === STYLE.BIGBOX || st === STYLE.CIVIC && k.trade !== PUBLIC.FIRE || st === STYLE.INDUSTRIAL && k.trade)) {
+    const w = st === STYLE.CIVIC ? Math.min(7.4, L * 0.6) : Math.min(10, L * 0.55), u = L / 2 + (st === STYLE.CIVIC ? 0 : (dice(k.row, 34) - 0.5) * Math.max(0, L - w - 2) * 0.7);
+    return { bays: [{ u, w, d: 0.5, kind: 4 }], doors: [], n: 1 };
   }
-  if (!door) return { bay, door: 0 };
-  let u: number;
-  if (bay && !shop) { const a = bay.u < L / 2 ? bay.u + bay.w / 2 : 0, b = bay.u < L / 2 ? L : bay.u - bay.w / 2, m = b - a; u = a + (m > 5.2 ? (k.door > 0.5 ? m - 1.3 : 1.3) : m / 2); }
-  else u = Math.min(Math.max(L * k.door, 1.15), L - 1.15);
-  return { bay, door: u };
+  if (L < 13.5) {
+    let bay: Bay | null = null;
+    if (some && L > 5.2 && lv <= 5) {
+      const w = Math.min(k.bay === 2 ? 3.4 : 3.2, L * 0.5), left = k.door > 0.5 || (k.door === 0.5 && (k.row & 1024) > 0), room = L - w - 0.35;
+      if (room > 2.2 || shop) bay = { u: shop ? L / 2 : left ? 0.35 + w / 2 : L - 0.35 - w / 2, w, d: k.bay === 2 ? 0.62 : 0.85, kind: k.bay };
+    }
+    const bays = bay ? [bay] : [];
+    if (!door) return { bays, doors: [], n: 1 };
+    if (bay && !shop) { const a = bay.u < L / 2 ? bay.u + bay.w / 2 : 0, b = bay.u < L / 2 ? L : bay.u - bay.w / 2, m = b - a; return { bays, doors: [a + (m > 5.2 ? (k.door > 0.5 ? m - 1.3 : 1.3) : m / 2)], n: 1 }; }
+    return { bays, doors: [Math.min(Math.max(L * k.door, 1.15), L - 1.15)], n: 1 };
+  }
+  // Long fronts repeat: an entrance between two bays every dozen metres, as the six-flats and corridor buildings do.
+  const late = k.era > 1945, n = Math.max(1, Math.round(L / ((late ? 21 : 12) + 3.5 * dice(k.row, 31)))), S = L / n, bays: Bay[] = [], doors: number[] = [];
+  if (some && !(st === STYLE.MODERN && k.win === WIN.WIDE && dice(k.row, 33) < 0.4)) {
+    const one = st === STYLE.MODERN && late, w = one ? Math.min(4.2, S * 0.24) : Math.min(k.bay === 2 ? 3.4 : 3.2, S * 0.27), d = k.bay === 2 ? 0.62 : 0.85, side = S * (one ? 0.27 : 0.23);
+    for (let s = 0; s < n; s++) bays.push({ u: s * S + side, w, d, kind: k.bay === 3 ? 1 : k.bay }, { u: (s + 1) * S - side, w, d, kind: k.bay === 3 ? 1 : k.bay });
+  }
+  if (door && !shop) for (let s = 0; s < n; s++) doors.push((s + 0.5) * S);
+  return { bays, doors, n };
 }
 
+/** Which line of the painted signs a public building, a church or a factory gets. */
+export const nameOf = (k: Look) => (k.style === STYLE.CIVIC ? 87 + (k.trade || 6) : k.style === STYLE.CHURCH ? 94 + (k.row & 1) : 80 + (k.row % 8));
 /** Which of the painted signs a shop gets: two for every trade. */
 export const signOf = (trade: number, seed: number) => (Math.max(1, trade || 1 + (seed % (TRADES.length - 1))) - 1) * 2 + ((seed >> 5) & 1);

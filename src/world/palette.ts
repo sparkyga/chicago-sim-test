@@ -44,8 +44,9 @@ export function sideColor(style: number, seed: number, front: number[]): number[
   return front;
 }
 
-/** Tar, gravel, old silver coating, felt; membranes for what is new or big. */
-const FLAT = [0x5b5956, 0x6f6a62, 0x7d766b, 0x64615d, 0x8b8983, 0x757069, 0xa3a19a, 0x959289].map(hex), SHEET = [0x9d9c97, 0x8a8985, 0xaaa8a1, 0x74736f].map(hex);
+/** Tar, felt, gravel, silver paint in every stage of wear, now and then something new and light; membranes for what is new or big. From the air
+ *  the mix of dark, middle and light makes the city, so no tone may win. */
+const FLAT = [0x454546, 0x565452, 0x6b655c, 0x7a7873, 0x8c8a85, 0x9c9b97, 0xadaca8, 0x64625f, 0x827b70, 0x504e4d, 0xa3a19b, 0xbdbcb8, 0x746f67].map(hex), SHEET = [0xc6c5c0, 0xb3b2ae, 0x9b9a97, 0x807f7d, 0x565657, 0xa8a7a3].map(hex);
 const PITCH = [0x5a514b, 0x665749, 0x4b4a4d, 0x6d6051, 0x5b433b, 0x474f4d, 0x55504c].map(hex);
 export function roofColor(style: number, seed: number, pitched = false): number[] {
   const p = pitched ? PITCH : style === STYLE.MODERN && seed % 3 || style === STYLE.BIGBOX || style === STYLE.TOWER_GLASS || style === STYLE.TOWER_CONCRETE ? SHEET : FLAT;

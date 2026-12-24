@@ -6,6 +6,8 @@ export interface ShapeGeo { pos: Float32Array; nrm: Int8Array; col: Uint8Array; 
 export class Shape {
   pos = f32(3000); nrm = i8(4000); col = u8(4000); idx = u32(4000);
   v = 0;
+  /** For a material that shows both sides: no second sheet where `both` is asked for. */
+  twoSided = false;
   private ox = 0; private oy = 0; private oz = 0; private c = 1; private s = 0;
 
   /** Angle is a compass-free heading: 0 faces east, quarter turn faces north. */
@@ -28,7 +30,7 @@ export class Shape {
     const k = this.v;
     for (const p of [a, b, c, d]) this.put(p[0], p[1], p[2], nx, ny, nz, h, m);
     this.idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
-    if (both) this.quad(d, c, b, a, h, m);
+    if (both && !this.twoSided) this.quad(d, c, b, a, h, m);
   }
 
   /** Box by centre and full size. `skip` may list faces to leave out: t b f k l r. */

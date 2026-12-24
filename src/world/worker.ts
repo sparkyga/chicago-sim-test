@@ -3,14 +3,14 @@ import { loadPack, type Pack } from './format';
 import { HeightGrid, buildGround } from './build/ground';
 import { buildFar } from './build/buildings';
 import { PLAIN, buildFacades } from './build/facades';
-import { dress } from './build/look';
+import { dress, settle } from './build/look';
 import { buildProps, P } from './build/props';
 import { buildCars, buildTrees } from './build/plants';
 import { buildDecks } from './decks';
 
 /** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors. */
 export interface Clearing { ring: Float32Array; what: number }
-export interface NearJob { id: number; type: 'near'; url: string; size: number; /** Number of the chunk, and the file that says how its houses are dressed. */ chunk: number; looks: string; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[] }
+export interface NearJob { id: number; type: 'near'; url: string; size: number; /** Number of the chunk, and the file that says how its houses are dressed. */ chunk: number; looks: string; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Spots in chunk metres in buildings that carry hand-made things (see hung.ts). */ hung?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[] }
 export interface FarJob { id: number; type: 'far'; url: string; looks: string }
 export type Job = NearJob | FarJob;
 
@@ -48,6 +48,15 @@ function clear(a: Record<string, any>, rings: Clearing[], size: number) {
       if (hung.length && [0.08, 0.3, 0.5, 0.7, 0.92].some((t) => { const x = (a.vxy[i * 2] * (1 - t) + a.vxy[j * 2] * t) / 100 + size / 2, z = (a.vxy[i * 2 + 1] * (1 - t) + a.vxy[j * 2 + 1] * t) / 100 + size / 2; return hung.some((c) => inRing(c.ring, x, z)); })) a.vf[i] |= PLAIN;
     }
     if (at(8, x / n, z / n)) a.bflag[b] |= 4;
+  }
+}
+
+/** Nothing may stick out of walls that another module has hung something on. */
+function keepFlat(a: Record<string, any>, spots: number[][], size: number) {
+  for (let b = 0; b < (a.bstyle?.length ?? 0); b++) {
+    const s = a.rv0[a.pr0[a.bp0[b]]], e = a.rv0[a.pr0[a.bp0[b]] + 1], ring = Float32Array.from(a.vxy.subarray(s * 2, e * 2), (v: number) => size / 2 + v * 0.01);
+    if (spots.some((h) => !h[2] && inRing(ring, h[0], h[1]))) { a.bflag[b] |= 16; for (let i = a.rv0[a.pr0[a.bp0[b]]], n = a.rv0[a.pr0[a.bp0[b + 1]]]; i < n; i++) a.vf[i] |= PLAIN; continue; }
+    for (let i = s; i < e; i++) { const j = i + 1 < e ? i - s + 1 : 0, k = i - s, x = (ring[k * 2] + ring[j * 2]) / 2, z = (ring[k * 2 + 1] + ring[j * 2 + 1]) / 2; if (spots.some((h) => h[2] && Math.hypot(h[0] - x, h[1] - z) < 0.3)) a.vf[i] |= PLAIN; }
   }
 }
 
@@ -101,13 +110,15 @@ self.onmessage = async (e: MessageEvent<Job>) => {
     if (j.type === 'near') {
       if (j.clear?.length) { clear(a, j.clear, j.size); clearDecks(a, j.clear, j.size); }
       if (j.cut?.length) cutDown(a, j.cut, j.size);
+      if (j.hung?.length) keepFlat(a, j.hung, j.size);
       if (j.grade?.length) regrade(a, j.grade, j.size);
-      const t0 = performance.now(), H = new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [];
-      const ground = buildGround(p, j.size), facades = a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps);
+      if (a.bstyle) settle(a, j.size);
+      const t0 = performance.now(), H = new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [], pads: number[] = [];
+      const ground = buildGround(p, j.size), facades = a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps, pads);
       const trees = buildTrees(p, j.size, H, posts, steps), cars = buildCars(p, j.size, H), decks = buildDecks(p, j.size);
       const keep: Record<string, unknown> = {};
       for (const k of ['cls', 'hgt', 'pl', 'vxy', 'rv0', 'pr0', 'pz0', 'pz1', 'proof', 'roof', 'bp0', 'bstyle', 'bflag', 'bbase', 'bgmed', 'px', 'py', 'pt', 'pa', 'pv', 't0', 'txy', 'tz', 'tf']) if (a[k]) keep[k] = a[k];
-      res = { ground, facades, props, trees, cars, decks, keep, posts: new Float32Array(posts), steps: new Float32Array(steps), ms: performance.now() - t0 };
+      res = { ground, facades, props, trees, cars, decks, keep, posts: new Float32Array(posts), steps: new Float32Array(steps), pads: new Float32Array(pads), ms: performance.now() - t0 };
     } else {
       const t: Record<string, unknown> = {};
       if (a.tx) {

@@ -190,6 +190,7 @@ export class Atmosphere {
     S.uDrift.value.x += q.wind[0] * dt * 0.0016; S.uDrift.value.y += q.wind[1] * dt * 0.0016;
 
     const y = q.time.getUTCFullYear(), se = season(this.day ?? (q.time.getTime() - Date.UTC(y, 0, 1)) / 86400000);
+    { const m = q.time.getUTCMonth() + 1, d = q.time.getUTCDate(); U.uFest.value = m === 12 || (m === 1 && d < 8) ? 2 : (m === 10 && d > 11) || (m === 11 && d < 3) ? 1 : 0; }
     U.uLeaf.value = se.leaf;
     U.uLeafTint.value.setRGB(se.tint[0], se.tint[1], se.tint[2]);
     U.uGrassTint.value.setRGB(se.grass[0], se.grass[1], se.grass[2]);

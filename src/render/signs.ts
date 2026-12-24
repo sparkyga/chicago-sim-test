@@ -11,31 +11,44 @@ const NAMES = [
   'LIFT GYM', 'STAIRS & WEIGHTS', 'NOODLE COUNTER', 'LUCKY BOWL NOODLES', 'SMALL STONES JEWELER', 'FRAMES & PRINTS',
   'SINCE 1904', 'ASK YOUR GROCER', 'DELIVERED DAILY', 'NONE BETTER', 'LAKE ICE & COAL', 'PRAIRIE FLOUR', 'DRY GOODS', 'STORAGE & VANS',
 ];
+/** Names of factories, public buildings and churches, below the words. */
+const MORE = [
+  'NORTH BRANCH MACHINE WORKS', 'PRAIRIE PATTERN & DIE', 'HALF INCH BOLT CO.', 'LAKE ICE & COLD STORAGE', 'SECOND SHIFT PRINTERS', 'CROOKED NAIL LUMBER', 'THE WOODEN CRATE CO.', 'TANNERY NO. 3',
+  'PUBLIC SCHOOL', 'CLINIC', 'LECTURE HALL', 'BRANCH LIBRARY', 'ENGINE COMPANY', 'FIELD HOUSE', 'ALL ARE WELCOME', 'FISH FRY ON FRIDAY',
+];
 /** One word for every trade, for the signs that hang out over the sidewalk. */
-const WORDS = 'BAR,GRILL,TACOS,PIZZA,COFFEE,CLEANERS,HAIR,CLOTHES,FOOD,BAKERY,BANK,DENTIST,BOOKS,KEYS,FLOWERS,LIQUOR,NAILS,OPTICAL,PHONES,SOFAS,REALTY,TAILOR,PETS,BIKES,LAUNDRY,GYM,NOODLES,WATCHES,FRAMES'.split(',');
+const WORDS = 'BAR,GRILL,TACOS,PIZZA,COFFEE,CLEANERS,HAIR,CLOTHES,FOOD,BAKERY,BANK,DENTIST,BOOKS,KEYS,FLOWERS,LIQUOR,NAILS,OPTICAL,PHONES,SOFAS,REALTY,TAILOR,PETS,BIKES,LAUNDRY,GYM,NOODLES,WATCHES,FRAMES,,PARKING,OPEN'.split(',');
+/** Rows in the picture. */
+export const ROWS = 24;
+/** The place among the words where the ten digits are, for house numbers and the years over the doors. */
+export const DIGITS = 29;
 const FONTS = ["800 S 'Arial Narrow', Arial, sans-serif", '700 S Georgia, serif', '900 S Arial, sans-serif', 'italic 700 S Georgia, serif', "700 S 'Trebuchet MS', Verdana, sans-serif"];
 
 let made: THREE.Texture | null = null;
-/** All signs of the city in one picture of letters only: four across, sixteen down, each 512 by 64, and under them the short words, 256 by 64. The walls colour them. */
+/** All signs of the city in one picture of letters only: four across, sixteen down, each 512 by 64, under them the short words, 256 by 64, and four more rows of long ones. The walls colour them. */
 export function signs() {
   if (made) return made;
-  const w = 2048, h = 1280, cv = document.createElement('canvas');
+  const w = 2048, h = ROWS * 64, cv = document.createElement('canvas');
   cv.width = w; cv.height = h;
   const c = cv.getContext('2d', { willReadFrequently: true })!;
   c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
   c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  NAMES.forEach((t, i) => {
+  [...NAMES, ...Array(16).fill(''), ...MORE].forEach((t, i) => {
+    if (!t) return;
     let s = 50;
-    const f = i >= 56 ? FONTS[2] : FONTS[(i * 7) % FONTS.length], set = () => { c.font = f.replace('S', `${s}px`); return c.measureText(t).width; };
+    const f = i >= 80 && i < 88 ? FONTS[[0, 2, 1][i % 3]] : i >= 88 ? FONTS[1] : i >= 56 ? FONTS[2] : FONTS[(i * 7) % FONTS.length], set = () => { c.font = f.replace('S', `${s}px`); return c.measureText(t).width; };
     while (set() > 490 && s > 12) s -= 1;
     c.fillText(t, (i % 4) * 512 + 256, Math.floor(i / 4) * 64 + 34);
   });
   WORDS.forEach((t, i) => {
+    if (!t) return;
     let s = 52;
     const f = FONTS[(i * 3) % FONTS.length], set = () => { c.font = f.replace('S', `${s}px`); return c.measureText(t).width; };
     while (set() > 236 && s > 12) s -= 1;
     c.fillText(t, (i % 8) * 256 + 128, (16 + Math.floor(i / 8)) * 64 + 34);
   });
+  c.font = "700 50px Georgia, 'Times New Roman', serif";
+  for (let i = 0; i < 10; i++) c.fillText(String(i), (DIGITS % 8) * 256 + (i + 0.5) * 25.6, (16 + Math.floor(DIGITS / 8)) * 64 + 34, 24);
   const d = c.getImageData(0, 0, w, h).data, a = new Uint8Array(w * h);
   for (let i = 0; i < a.length; i++) a[i] = d[i * 4];
   made = new THREE.DataTexture(a, w, h, THREE.RedFormat);

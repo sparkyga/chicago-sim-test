@@ -1,6 +1,7 @@
-"""How the ordinary buildings are dressed: which ones were built as a row, of what material and brick, and what the shops sell.
+"""How the ordinary buildings are dressed: which ones were built as a row, of what material and brick, what the shops sell, and
+the number on the front door.
 
-Real: year, height, storeys, outline, which walls touch, the kind of shop. Inferred: material, and the colour of the brick, by year
+Real: year, height, storeys, outline, which walls touch, the kind of shop, most house numbers. Inferred: material, and the colour of the brick, by year
 and by part of the city (red pressed brick of the 1880s in Lincoln Park and Old Town, brown and buff of the 1910s further west and
 north). The city records no material. Reads buildings2.pkl and osm.pkl and writes public/data/houses.bin beside the chunks, in the
 order of the buildings in them. Run it after write_chunks.py; the game falls back to a lottery where the two do not match.
@@ -8,6 +9,7 @@ order of the buildings in them. Run it after write_chunks.py; the game falls bac
 import gzip
 import json
 import pickle
+import re
 import struct
 import sys
 import zlib
@@ -36,6 +38,10 @@ KIND = [  # (key, values, trade), first match wins
 ]
 
 
+# Walls that carry hand-made signs were painted by lot when those were made. The same lot, in the colours of today's palette.
+LOT = {1: range(9), 2: (0, 1, 3, 2, 8, 4, 1, 6, 2), 3: range(4), 4: (3, 6, 0, 7, 1), 5: (0, 8, 1, 7, 4, 7), 6: (0, 1, 3, 4, 5, 6, 0), 7: range(5), 8: range(4), 9: range(4), 10: range(4), 11: range(5), 12: range(4), 13: range(4), 14: range(2), 15: range(2)}
+
+
 def trade(t):
     for k, v, name in KIND:
         if k in t and (not v or any(q in v.split() for q in t[k].split(";"))):
@@ -55,6 +61,30 @@ def part_of_city(e, n):
     if n < 1300 and e > -900:
         return 2
     return 1 if e > -1500 else 0
+
+
+CIVIC, CANOPY = 9, 15
+# What a public building is, in the order of PUBLIC in src/world/build/look.ts.
+PUBLIC = [("fire_station", 5), ("library", 4), ("university college dormitory", 3), ("hospital clinic", 2), ("school", 1)]
+
+
+def number(b):
+    """The house number: from the map, else from the city's records, else counted from the grid: 800 to the mile, north from Madison and
+    west and east from State, even on the north and west sides of a street."""
+    for s in (b["tags"].get("addr:housenumber"), (b["city"] or {}).get("label_hous")):
+        m = re.match(r"\d+", s or "")
+        if m and 0 < int(m[0]) < 10000:
+            return int(m[0])
+    f = b["flags"].get((0, 0, 0))
+    k = [i for i in range(len(f)) if f[i] & 4] if f is not None else []
+    if not k:
+        return 0
+    c = shapely.get_coordinates(b["parts"][0][0][0].exterior)
+    (x, y), (u, v) = c[k[0]], c[k[0] + 1]
+    out = np.array([v - y, x - u]) / max(1e-6, np.hypot(v - y, x - u))  # the way the door looks
+    n, even = (0.4958 * y + 2091.6, out[0] > 0) if abs(out[0]) > 0.35 else (abs(822.2 - 0.4979 * x), out[1] < 0)
+    n = int(n)
+    return max(1, n + (n % 2 if even else 1 - n % 2))
 
 
 def pick(r, *share):
@@ -112,6 +142,20 @@ def main():
     sells = defaultdict(Counter)
     for i, j in zip(q, w):
         sells[int(j)][pts[int(i)][2]] += 1
+    every = [(x, y) for _i, x, y, t in osm["nodes"] if "shop" in t or "office" in t or t.get("amenity") in (
+        "restaurant", "bar", "cafe", "fast_food", "bank", "pharmacy", "pub", "ice_cream", "nightclub", "dentist", "clinic", "veterinary") or t.get("leisure") == "fitness_centre"]
+    tenants = Counter(tree.query(shapely.points(every), predicate="dwithin", distance=1.5)[1].tolist())
+    inside, pumps = {}, set()
+    for _i, g, t in osm["areas"]:
+        if t.get("amenity") in ("school", "hospital", "clinic", "university", "college", "library", "fire_station"):
+            for i in tree.query(g, predicate="intersects"):
+                inside.setdefault(int(i), t["amenity"])
+        elif t.get("amenity") == "fuel":
+            pumps.update(tree.query(g, predicate="dwithin", distance=8).tolist())
+    # Buildings that other modules hang things on keep the look they were made for.
+    hung = re.findall(r"^\s*\[(-?[\d.]+), (-?[\d.]+)\]", (Path(__file__).resolve().parents[1] / "src/world/hung.ts").read_text(), re.M)
+    made = set(tree.query(shapely.points([(float(x), -float(z)) for x, z in hung]), predicate="intersects")[1].tolist()) if hung else set()
+    log("buildings with hand-made things on them", len(made))
     # ---- material and colour, one decision per row ----
     style, tone, look, sell = st.copy(), np.zeros(len(B), int), np.zeros(len(B), int), np.zeros(len(B), int)
     for i, b in enumerate(B):
@@ -120,9 +164,20 @@ def main():
         look[i] = zlib.crc32(str(key).encode()) & 0xFFFF
         o = trade(b["tags"])
         sell[i] = o or (sells[i].most_common(1)[0][0] if i in sells else 0)
+        # How many shops the map has in it, up to three. Public buildings and canopies have no trade, so the number says what they are.
+        sell[i] |= min(3, tenants[i] or (1 if o else 0)) << 5
+        if b["style"] == CIVIC:
+            tags = {b["tags"].get("building"), b["tags"].get("amenity"), inside.get(i)}
+            sell[i] = next((n for w, n in PUBLIC if tags & set(w.split())), 6)
+        elif b["style"] == CANOPY:
+            sell[i] = 1 if i in pumps else 0
+        if i in made:
+            sell[i] |= 128
         c = geo[g].centroid
         part, y, s = part_of_city(c.x, c.y), int(yr[g]), st[g]
-        if s in (FRAME, BRICK, GREYSTONE):
+        if i in made:
+            s = st[i]
+        elif s in (FRAME, BRICK, GREYSTONE):
             hh, r = h[g], dice(key, "material")
             if y >= 1940:
                 s = BRICK
@@ -147,9 +202,13 @@ def main():
             tone[i] = pick(r, *w)
         else:
             tone[i] = int(r * 254)
+        if i in made and s in LOT:
+            tone[i] = LOT[s][b["seed"] * 7919 % len(LOT[s])]
     log("styles before", np.bincount(st, minlength=16).tolist())
     log("styles after ", np.bincount(style, minlength=16).tolist())
-    log("shops with a known trade", int((sell > 0).sum()))
+    log("shops with a known trade", int(((sell & 31) > 0).sum()), "public buildings by kind", np.bincount(sell[st == CIVIC] & 31).tolist(), "canopies over pumps", int((sell[st == CANOPY] & 1).sum()))
+    num = np.array([0 if b["style"] in (GARAGE, 14, 15) else number(b) for b in B])
+    log("house numbers", int((num > 0).sum()), "of them on the map or in the records", sum(1 for b in B if b["style"] and (b["tags"].get("addr:housenumber") or (b["city"] or {}).get("label_hous"))))
     # ---- in the order of the chunks ----
     nx, nz, size_, x0, z0 = man["nx"], man["nz"], man["chunk"], man["x0"], man["z0"]
     have = {(c[0], c[1]) for c in man["chunks"]}
@@ -177,7 +236,7 @@ def main():
         bad += len(want) != len(got) or bool((want != got).any())
     log("chunks that do not match", bad, "of", len(have))
     blob = pack({"at": np.array(at, np.uint32), "seed": np.array([B[q]["seed"] for q in order], np.uint16), "style": style[o].astype(np.uint8), "tone": tone[o].astype(np.uint8),
-                 "row": look[o].astype(np.uint16), "trade": sell[o].astype(np.uint8)})
+                 "row": look[o].astype(np.uint16), "trade": sell[o].astype(np.uint8), "num": num[o].astype(np.uint16)})
     (OUT / "houses.bin").write_bytes(blob)
     log("houses.bin", len(blob), "bytes")
 

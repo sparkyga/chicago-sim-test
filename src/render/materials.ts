@@ -15,6 +15,8 @@ export const U = {
   uLitP: { value: 0.4 },
   uWet: { value: 0 },
   uSnow: { value: 0 },
+  /** What people have put up: 0 nothing, 1 in the days before Halloween, 2 around Christmas. */
+  uFest: { value: 0 },
   /** 1 full summer leaf, 0 bare. */
   uLeaf: { value: 1 },
   uLeafTint: { value: new THREE.Color(1, 1, 1) },
@@ -251,7 +253,7 @@ export function thinDepth() {
   m.customProgramCacheKey = () => 'thin-depth';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 pcol;\nvarying float vCode;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCode = pcol.a * 255.0;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCode;').replace('#include <clipping_planes_fragment>', 'if (abs(vCode - 27.0) < 0.5 || abs(vCode - 40.0) < 0.5) discard;\n#include <clipping_planes_fragment>');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCode;').replace('#include <clipping_planes_fragment>', 'if (abs(vCode - 27.0) < 0.5 || abs(vCode - 40.0) < 0.5 || abs(vCode - 46.0) < 0.5) discard;\n#include <clipping_planes_fragment>');
   };
   return m;
 }

@@ -1,4 +1,4 @@
-// All spots in one browser, several lights at each stop.  slot web node .v2/tools/houses/tour.cjs $OUT/before [--cond bare,night,snow] [--ids a,b] [--night a,b] [--size WxH] [--lite] [--near 300] [--file spots.json]
+// All spots in one browser, several lights at each stop.  slot web node .v2/tools/houses/tour.cjs $OUT/before [--cond bare,night,snow] [--ids a,b] [--night a,b] [--size WxH] [--lite] [--near 300] [--file spots.json] [--part 1/2: every second spot, for two browsers at once, see tour2]
 // A spot: { id, x, z, yaw, pitch, up } or { id, look:[x,y,z,tx,ty,tz] } (y are metres above the ground there). Pictures go to outdir/<id>_<cond>.jpg, numbers to outdir/info.json
 const { writeFileSync, readFileSync, mkdirSync, existsSync } = require('fs');
 process.env.URL ??= `http://localhost:${process.env.PORT}/`;
@@ -8,12 +8,13 @@ while (a.length) { const k = a.shift().slice(2); if (['lite', 'missing', 'raw'].
 const COND = {
   summer: ['2026-07-01T14:30:00-05:00', {}], bare: ['2026-03-24T13:30:00-05:00', {}], bare2: ['2026-03-24T10:00:00-05:00', {}], fall: ['2026-10-22T14:00:00-05:00', {}],
   snow: ['2026-01-20T13:00:00-06:00', { snowCover: 0.9, cloud: 0.35 }], xmas: ['2026-12-24T14:00:00-06:00', { snowCover: 0.3, cloud: 0.6 }],
-  night: ['2026-03-24T20:45:00-05:00', {}], late: ['2026-03-24T23:50:00-05:00', {}], dusk: ['2026-03-24T19:15:00-05:00', {}], rain: ['2026-07-01T14:00:00-05:00', { cloud: 1, rain: 0.6, wet: 1, visibility: 7000 }],
+  night: ['2026-03-24T20:45:00-05:00', {}], eve: ['2026-12-20T18:30:00-06:00', { snowCover: 0.7, cloud: 0.3 }], late: ['2026-03-24T23:50:00-05:00', {}], dusk: ['2026-03-24T19:15:00-05:00', {}], rain: ['2026-07-01T14:00:00-05:00', { cloud: 1, rain: 0.6, wet: 1, visibility: 7000 }],
 };
 (async () => {
   mkdirSync(out, { recursive: true });
-  const [w, h] = o.size.split('x').map(Number), ids = o.ids?.split(','), t0 = Date.now(), info = existsSync(`${out}/info.json`) ? JSON.parse(readFileSync(`${out}/info.json`, 'utf8')) : {};
+  const [w, h] = o.size.split('x').map(Number), ids = o.ids?.split(','), t0 = Date.now(), [part, parts] = (o.part ?? '1/1').split('/').map(Number), IF = `${out}/info${parts > 1 ? part : ''}.json`, info = existsSync(IF) ? JSON.parse(readFileSync(IF, 'utf8')) : {};
   let spots = JSON.parse(readFileSync(o.file, 'utf8')); if (ids) spots = ids.map((i) => spots.find((s) => s.id === i)).filter(Boolean);
+  spots = spots.filter((_, i) => i % parts === part - 1);
   const { b, p, errs } = await open({ w, h, settings: { viewRadius: Number(o.near), ...(o.lite ? { renderScale: 0.8 } : {}) }, save: { tutorial: true } });
   await p.evaluate(() => { sim.game.outside = () => {}; for (const e of document.querySelectorAll('body > *:not(#app)')) e.style.visibility = 'hidden'; });
   if (o.lite) await p.evaluate(() => { sim.world.lite = true; });
@@ -43,7 +44,7 @@ const COND = {
       writeFileSync(`${out}/${s.id}_${c}.jpg`, await p.screenshot({ type: 'jpeg', quality: 92 }));
     }
     console.log(`${s.id} ${((Date.now() - t1) / 1000).toFixed(1)} s ${conds.map((c) => `${c} ${info[s.id][c][0]} calls ${(info[s.id][c][1] / 1e6).toFixed(2)} M`).join(', ')}`);
-    writeFileSync(`${out}/info.json`, JSON.stringify(info));
+    writeFileSync(IF, JSON.stringify(info));
   }
   console.log(`${((Date.now() - t0) / 1000).toFixed(0)} s${errs.length ? `\n${errs.join('\n').slice(0, 2500)}` : ', no console errors'}`);
   await b.close();
