@@ -13,8 +13,8 @@ export const SPOTS = {
   ladder: { x: -315.16, z: 1636.93, nx: 0.8498, nz: -0.5272 },
   /** Where Juno plays, how far she goes, and the tree behind which she keeps the real one. */
   dog: { x: -286.5, z: -1167.5, r: 17, tree: [-274.5, -1178], x0: -302, x1: -266, z0: -1190, z1: -1149 },
-  /** Where one sits at the pond, and where the raft turns. */
-  pool: { x: 1339.55, z: -505.2, rx: 1336.9, rz: -506.4 },
+  /** Where one sits at the pond, on a ledge of its bank, and where the raft turns. */
+  pool: { x: 1339.2, z: -505.2, rx: 1336.9, rz: -506.4 },
   /** The drummer, with his back to the house. */
   drum: { x: 1526.35, z: 1774.9, yaw: -Math.PI / 2 },
 } as const;
