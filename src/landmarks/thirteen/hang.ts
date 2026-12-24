@@ -60,7 +60,8 @@ export class Hang {
     const P = this.g.player, v = this.g.garage.riding && !this.g.garage.walking;
     this.wait -= dt;
     if (this.fresh || hypot(P.x - this.x, P.y - this.y, P.z - this.z) > 6) { const quiet = this.touch(P.x, P.y, P.z, P.x, P.y, P.z, 1.0); void quiet; this.fresh = false; }
-    else if (hypot(P.x - this.x, P.y - this.y, P.z - this.z) > 0.004) {
+    else if (hypot(P.x - this.x, P.y - this.y, P.z - this.z) < 0.1) return; // a tenth of a metre at a time
+    else {
       let n = 0;
       for (const [small, x, y, z] of this.touch(this.x, this.y, this.z, P.x, P.y, P.z, v ? 1.3 : this.mesh && this.kind === 'leaf' ? 0.5 : WIDE)) {
         this.dust(x, y, z); this.rung++;
@@ -123,7 +124,7 @@ const MAT = (u: Record<string, THREE.IUniform>) => new THREE.ShaderMaterial({
       float r = length(q), a; vec3 c = dye, L = mix(vec3(1.0), uSkyLow * 1.1 + 0.34, uNight);
       if (uKind < 0.5) { a = max(smoothstep(1.0, 0.0, r) * 0.5, smoothstep(0.16, 0.0, min(abs(q.x), abs(q.y))) * smoothstep(1.0, 0.1, r)) * min(1.0, tw); c = mix(vec3(0.72, 0.82, 1.0), vec3(1.0, 0.86, 0.62), own * uNight) * (0.55 + 0.6 * tw); }
       else if (uKind < 1.5) { float e = abs(q.y) - (1.0 - q.x * q.x) * (0.78 + 0.10 * sin(q.x * 9.0)); a = smoothstep(0.06, -0.02, e); if (a < 0.02) discard; c *= L * tw * (1.0 - 0.35 * smoothstep(0.08, 0.02, abs(q.y))); }
-      else if (uKind < 2.5) { float n = 0.5 + 0.5 * sin(atan(q.y, q.x) * 9.0 + own * 40.0); a = smoothstep(1.0, 0.15, r) * (0.35 + 0.55 * n * n) + smoothstep(0.4, 0.0, r) * 0.4; c = L * 1.15; }
+      else if (uKind < 2.5) { float n = 0.5 + 0.5 * sin(atan(q.y, q.x) * 9.0 + own * 40.0); a = smoothstep(1.0, 0.1, r) * (0.42 + 0.22 * n) + smoothstep(0.55, 0.0, r) * 0.4; c = L * 1.15; }
       else { a = own > 0.5 ? (smoothstep(0.22, 0.0, r) + 0.22 * pow(max(0.0, 1.0 - r), 2.0)) * tw * mix(0.25, 1.0, uNight) : smoothstep(1.0, 0.0, r) * tw; c = own > 0.5 ? mix(c, vec3(1.0), smoothstep(0.2, 0.0, r) * 0.6) : c * L; }
       gl_FragColor = vec4(c, a * fade);
       #include <colorspace_fragment>
