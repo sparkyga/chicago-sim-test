@@ -56,6 +56,7 @@ export function fishingPage(g: Game, again: () => void) {
   const junk = JUNK.filter((j) => L.junk[j.id]).map((j) => `${n(L.junk[j.id])} × ${j.name.replace(/^A /, '').toLowerCase()}`).join(', ');
   const stats: [string, string][] = [['Casts', n(L.casts)], ['Fish landed', n(L.landed)], ['Fish lost', n(L.lost)], ['Kinds', `${k} of ${ALL.length}`], ['Longest', top.long ? `${inches(top.long[1])}, ${top.long[0].toLowerCase()}` : 'None yet'], ['Heaviest', top.heavy ? `${pounds(top.heavy[1])}, ${top.heavy[0].toLowerCase()}` : 'None yet'], ['Days fished', n(L.days)]];
   if (junk) stats.push(['Also pulled up', junk]);
+  if (L.smelt.best) stats.push(['Smelt, best night', n(L.smelt.best)]);
   return el('section', 'fishlog', el('h3', '', `Fishing, ${k} of ${ALL.length} kinds`),
     L.casts ? null : el('p', '', 'Stand still at the edge of the lake, a harbor, a pond or the river, and fish. Boats work too, once they have stopped.'),
     el('dl', 'stats', ...stats.flatMap(([a, b]) => [el('dt', '', a), el('dd', '', b)])),

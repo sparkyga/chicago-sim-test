@@ -19,6 +19,8 @@ export interface FishLog {
   holes: [number, number, number][];
   /** Casimir's list: when each thing was done, and which of them he has struck out. */
   dares: Record<string, number>; struck: string[];
+  /** Smelt: the evening they were last lifted, how many that night, and the best night. */
+  smelt: { night: string; n: number; best: number };
   view: 'first' | 'third';
 }
 
@@ -56,7 +58,7 @@ export const FRESH: Save = {
   v: 1, xp: 0, hoods: [], places: [], quests: {}, best: {},
   look: { skin: 'tan', hair: 'short', hairColor: 'brown', top: 'red', bottom: 'jeans', hat: 'none', glasses: 'none' },
   known: [], keys: [], door: false, tutorial: false, at: null, pin: null, pins: {}, last: {}, ride: '', camera: { foot: 'first', ride: 'third' }, far: {}, counts: {},
-  fish: { casts: 0, landed: 0, lost: 0, days: 0, day: '', kinds: {}, junk: {}, got: {}, rod: 'cane', tackle: 'bobber', holes: [], dares: {}, struck: [], view: 'third' },
+  fish: { casts: 0, landed: 0, lost: 0, days: 0, day: '', kinds: {}, junk: {}, got: {}, rod: 'cane', tackle: 'bobber', holes: [], dares: {}, struck: [], smelt: { night: '', n: 0, best: 0 }, view: 'third' },
 };
 
 const KEY = 'chicago-sim.save', MARK = 'CHI-';

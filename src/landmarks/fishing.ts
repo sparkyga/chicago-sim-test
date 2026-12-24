@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { PARTS } from '../anim/skin';
 import { audio } from '../core/audio';
 import { sunDay } from '../core/clock';
 import { key, type Key } from '../core/input';
@@ -8,7 +7,7 @@ import { SLOTS } from '../game/looks';
 import { card, judge } from '../ui/card';
 import { IDLE } from '../game/vehicles';
 import { U } from '../render/materials';
-import { Actor, LEAVES } from './fishing/acting';
+import { Actor, behead, LEAVES } from './fishing/acting';
 import { Angler, TOSS, type Cue } from './fishing/angler';
 import { body, scrap, WAG } from './fishing/body';
 import { Box } from './fishing/box';
@@ -23,6 +22,7 @@ import { LURE } from './fishing/lure';
 import { TOSSED } from './fishing/moves';
 import { passer, type Catch, type Env } from './fishing/odds';
 import { places, SHOAL, spotAt } from './fishing/places';
+import { smelt } from './fishing/smelt';
 import { Sounder } from './fishing/sounder';
 import { bobber, crate, flex, Line, makeRod, SIGN, Signs, spoon, thermos, type RodModel } from './fishing/tackle';
 import { brink, reach, rough, shade, Shoal, stands, street, waterAt, wet, type Spot } from './fishing/water';
@@ -40,9 +40,6 @@ const WAY: Key = key('KeyE', 'E', 'Pack up'), VIEW: Key = key('KeyV', 'V', 'View
 const { sin, cos, exp, min, max, hypot, PI, abs } = Math;
 const clamp = (v: number, a: number, b: number) => min(b, max(a, v)), ease = (t: number) => { const k = clamp(t, 0, 1); return k * k * (3 - 2 * k); };
 const UP = new THREE.Vector3(0, 1, 0);
-const GHOST = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
-/** What one sees of oneself: everything but the head. */
-const OWN = PARTS.filter((p) => p !== 'head' && p !== 'eyes' && p !== 'lids');
 /** Shortest way from one angle to another. */
 const turnTo = (a: number, b: number) => { let d = (b - a) % (PI * 2); if (d > PI) d -= PI * 2; else if (d < -PI) d += PI * 2; return d; };
 /** How close to the edge one goes with the rod, how fast, after how many seconds without a bite one sits down, and how far a fish can lead one along the shore. */
@@ -344,7 +341,7 @@ class Fishing {
       const h = this.hole, P = g.player; this.hole = null; this.way = [];
       if (hypot(P.x - h.x, P.z - h.z) < 2.5) { P.x = h.x + sin(h.yaw) * 0.55 + cos(h.yaw) * 0.55; P.z = h.z + cos(h.yaw) * 0.55 - sin(h.yaw) * 0.55; P.y = h.y; P.vx = P.vy = P.vz = 0; }
     }
-    this.behead(false);
+    behead(g.avatar, false);
     this.rod.mesh.removeFromParent(); this.rod.mesh.geometry.dispose(); (this.rod.mesh.material as THREE.Material).dispose();
     if (this.jumper) scrap(this.jumper);
     this.jumper = this.jumps = null; this.leap = this.hop = this.guest = null;
@@ -740,20 +737,13 @@ class Fishing {
   /** 0 deep down, 1 at the surface: tired fish and fish near the angler come up. */
   private risen(a: Angler) { const f = a.fish; return f ? max(ease((0.4 - f.energy) / 0.3), ease((this.near + 4.5 - a.dist) / 3)) : 0; }
 
-  /** Seen from inside, the head is in the way. */
-  private behead(on: boolean) {
-    const A = this.g.avatar;
-    A.figure.only(on ? OWN : null);
-    A.part('head').traverse((o) => { if (o instanceof THREE.Mesh) { o.userData.mat ??= o.material; o.material = on ? GHOST : o.userData.mat; } });
-  }
-
   /** Camera over the right shoulder, or through the eyes. */
   private view(dt: number) {
     const { g, actor } = this, P = g.player, S = g.stage, a = this.angler!, [x, y, z] = this.base(), look = g.input.held('KeyZ'), fov = g.settings.fov, first = this.first;
     // Closer to a bobber or a fish far out, so that one sees it go under: a long lens while nothing happens, a wider one for the fight.
     const far = a.dist - this.near, want = look ? 24 : a.phase === 'fight' && !this.hole ? fov - clamp((far - 3) * 1.8, 0, first ? 10 : 20) : a.phase === 'wait' || a.phase === 'swim' ? fov + ((first ? 42 : 34) - fov) * clamp((far - 1) / 5, 0, 1) : a.phase === 'round' ? fov * 0.75 : a.phase === 'land' && this.met && this.what!.junk ? 34 : this.hole ? (first ? fov * 0.9 : fov * 0.72) : fov, zoom = want - fov;
     if (abs(S.zoom - zoom) > 0.05) { S.zoom += (zoom - S.zoom) * (1 - exp(-(look || S.zoom < 24 - fov + 4 ? 9 : zoom < S.zoom && a.phase !== 'fight' ? 1.6 : 3) * dt)); S.lens(); }
-    this.behead(first);
+    behead(g.avatar, first);
     // Nobody lifts a snapping turtle. This one is met at eye level, from the water.
     if (a.phase === 'land' && this.what?.kind?.id === 'snapper' && this.fish) {
       const o = this.fish.position, s = sin(this.aim), c = cos(this.aim), cx = o.x - s * 1.02 + c * 0.48, cz = o.z - c * 1.02 - s * 0.48;
@@ -1071,5 +1061,5 @@ class Fishing {
 
 export function fishing(g: Game) {
   Object.assign(g, { fishing: new Fishing(g) }); // within reach of the tests
-  oldAngler(g); places(g);
+  oldAngler(g); places(g); smelt(g);
 }

@@ -148,4 +148,17 @@ const sit = async (i = 0) => { if (!F.ice.holes.length) { await s.put(1306, -107
   await s.put(1893.9, 214.5, -2.75); s.run(2.7); s.tap('KeyE'); s.run(3); const flask = F.flask.visible; s.tap('KeyE'); s.run(0.3); await sit(0); const iced = F.flask.visible; s.tap('KeyE'); s.run(0.3);
   t.ok(finished(l) && /thermos/.test(last) && !no && flask && iced, 'and for all ten there is his second thermos, beside the box and beside the bucket');
 }
+
+// ------------------------------------------------------------------- and in April --
+{
+  const APRIL = '2027-04-22T21:10:00-05:00', W2 = [1578.9, -1104, -1.57], has = () => label() === 'Lift the net';
+  await s.put(...W2); s.run(1); const winter = has(); day(APRIL); await s.put(...W2); s.run(1.5); const there = has(), xp = s.store.data.xp; s.tap('KeyE'); s.run(0.4);
+  const D = g.sites.live.get('smelt').root.userData.dip, asks = []; let lifts = 0;
+  for (let i = 0; i < 70 * 60 && lifts < 5; i++) { const lifting = D.up > 0 && D.hang < 0, now = D.schools.some((q) => { const k = (-q.x * q.to) / 1.15; return k > 0.3 && k < 0.6; }), was = L().smelt.n; input.set('Space', now || lifting); s.frame(); if (L().smelt.n > was) lifts++; if (g.asking && !asks.length) { asks.push(g.asking.n); g.question.onPick(null); await pause(); } if (i % 600 === 0) await pause(); }
+  release(); const n = L().smelt.n, paid = s.store.data.xp - xp;
+  t.ok(!winter && there && lifts === 5 && n > 60 && n === L().smelt.best && paid === 30 && asks.join() === '1' && s.store.data.counts['smelt:first'] === 1, `in April the smelt run at the lake wall: ${n} in five lifts, 30 XP once, and somebody asks about a tradition, once`);
+  s.tap('KeyE'); s.run(0.3); const home = !g.act; s.tap('KeyE'); s.run(0.6); input.set('Space', true); s.run(0.4); await s.go(1850, 420); release(); const away = !g.act;
+  await s.put(...W2); s.run(1.5); const again = has(); day('2027-04-23T01:10:00-05:00'); s.run(1.2); const late = has(); t.ok(home && away && again && !late && !g.sites.live.get('smelt')?.root, 'E and a teleport end it, and at one in the morning everybody has gone home');
+  day(WINTER);
+}
 t.done();

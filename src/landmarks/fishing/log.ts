@@ -75,6 +75,7 @@ export function tidy(l: FishLog) {
   for (const q of JUNK) if (num(junk[q.id]) >= 1) l.junk[q.id] = Math.floor(num(junk[q.id]));
   for (const k in got) if (num(got[k])) l.got[k] = num(got[k]);
   mark(l, Date.now());
+  { const s = rec(l.smelt); l.smelt = { night: typeof s.night === 'string' ? s.night : '', n: Math.floor(num(s.n)), best: Math.floor(num(s.best)) }; }
   { const d = rec(l.dares); l.dares = {}; for (const q of DARES) if (num(d[q.id])) l.dares[q.id] = num(d[q.id]); l.struck = (Array.isArray(l.struck) ? l.struck : []).filter((id, i, a) => l.dares[id] && a.indexOf(id) === i); }
   const r = RODS.find((q) => q.id === l.rod);
   if (!r || (r.need && !l.got[r.need])) l.rod = 'cane';

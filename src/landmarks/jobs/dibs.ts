@@ -18,7 +18,7 @@ const ID = 'dibs', NAME = 'Dibs', FT = 3.28084;
 const LOAD: Load = { hands: [[0.42, 1.02, 0.27], [0.42, 1.02, -0.27]], bar: [[1, -0.05, 0], [1, -0.05, 0]] };
 
 /** Folding lawn chair: aluminium tube and plastic webbing. Faces +x, feet at y = 0. */
-function chair() {
+export function chair() {
   const S = new Shape(), T = new Shape(), tube = 0xc6ccd0, w = 0.27, L = (p: number[][], r = 0.0125) => S.tube(p, p.map(() => r), 7, tube, M.GLOSS);
   for (const s of [w, -w]) {
     L([[0.3, 0.012, s], [0.27, 0.1, s], [-0.19, 0.6, s]]); L([[-0.3, 0.012, s], [-0.27, 0.09, s], [0.21, 0.585, s]]);

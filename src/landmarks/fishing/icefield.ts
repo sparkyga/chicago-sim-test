@@ -13,6 +13,7 @@ import { Shape } from '../../world/build/shape';
 import { C } from '../../world/classes';
 import { inRing } from '../../world/collision';
 import { iceAt, onIce, OVER, SHEETS, sweep } from '../ice';
+import { behead } from './acting';
 import { act, AT, row } from './keys';
 import type { Water } from './kinds';
 import { auger } from './moves';
@@ -132,10 +133,10 @@ export class IceField {
     const bit = solid(S), at = 0.4;
     let k = 0, turn = 0, speed = 0, sink = 0, noise = 0, seen = false, done = -1;
     const motion: Motion & { grips: [number, number] } = { length: 1, loop: false, grips: [0.95, 0.7], sample(_t, o) { o.hips.set(b.hips); o.q.set(b.q); } };
-    P.vx = P.vz = 0; P.autoRun = false;
+    P.vx = P.vz = 0; P.autoRun = false; A.ghost('none');
     A.root.add(bit);
     const hole = new THREE.Mesh(new THREE.CircleGeometry(0.15, 20).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0x0a151b, transparent: true, opacity: 0 })); hole.position.set(h.x, h.y + 0.012, h.z); g.stage.scene.add(hole);
-    const clean = () => { bit.removeFromParent(); bit.geometry.dispose(); hole.removeFromParent(); hole.geometry.dispose(); hole.material.dispose(); };
+    const clean = () => { behead(A, false); bit.removeFromParent(); bit.geometry.dispose(); hole.removeFromParent(); hole.geometry.dispose(); hole.material.dispose(); };
     const face = h.yaw;
     g.act = {
       title: 'A hole of your own', note: 'Hold it down', why: 'The hole is not finished', easy: true, keys: [key('Space', 'Space', 'Drill'), key('KeyE', 'E', 'Leave it'), key('KeyV', 'V', 'View')],
@@ -151,7 +152,8 @@ export class IceField {
         if (done >= 0 && (done += dt) > 0.75) { g.act = null; clean(); this.open(h); this.sit(h); }
       },
       view: (dt) => { // from the side, low enough to see the bit go in
-        if (g.store.data.camera.foot === 'first') return false;
+        const first = g.store.data.camera.foot === 'first'; behead(A, first);
+        if (first) { if (!seen) { seen = true; P.pitch = -0.7; P.yaw = face; } g.rig.first(P.x, P.eyeY, P.z, P.yaw, P.pitch); return true; }
         if (!seen) { seen = true; P.pitch = -0.3; P.yaw = face + 0.85; g.rig.cut(); }
         g.rig.third(dt, P.x, P.y + 0.95, P.z, P.yaw, P.pitch, 2.9, 0); return true;
       },
@@ -161,10 +163,11 @@ export class IceField {
         for (const i of [AT.R, AT.L]) r[i + 1] -= sink;
         r[AT.hip + 1] -= sink * 0.42; r[AT.hl] += sink * 0.35; r[AT.cl] += sink * 0.55;
         act(b, r);
-        A.root.visible = true; A.root.position.set(P.x, P.y, P.z); A.root.rotation.set(0, face + PI / 2, 0);
+        const back = g.store.data.camera.foot === 'first' ? 0.17 : 0; // the eyes are ahead of the neck
+        A.root.visible = true; A.root.position.set(P.x + sin(face) * back, P.y, P.z + cos(face) * back); A.root.rotation.set(0, face + PI / 2, 0);
         A.update(dt, 'ride', 0, { motion: { motion, t: 0 } });
         bit.position.set(at + 0.15, -sink + 0.02, 0); bit.rotation.y = -turn + PI; hole.material.opacity = clamp(k * 5) * 0.9;
-        bit.position.x = hypot(h.x - P.x, h.z - P.z);
+        bit.position.x = hypot(h.x - P.x, h.z - P.z) + back;
       },
       cancel: clean,
     };

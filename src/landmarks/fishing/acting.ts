@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Motion } from '../../anim/clips';
 import { B, Body } from '../../anim/rig';
+import { PARTS } from '../../anim/skin';
 import { reach, type Reach } from '../../anim/solve';
 import type { Avatar } from '../../game/avatar';
 import { SHOW, TOSS, type Angler } from './angler';
@@ -15,6 +16,15 @@ const { sin, cos, exp, min, max, abs, atan2, hypot, PI } = Math;
 const clamp = (v: number, a = 0, b = 1) => min(b, max(a, v)), smooth = (t: number) => { const k = clamp(t); return k * k * (3 - 2 * k); };
 /** Seconds from the moment the button is let go until the line leaves the rod. */
 export const LEAVES = 0.22;
+
+const GHOST = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+/** What one sees of oneself: everything but the head. */
+const OWN = PARTS.filter((p) => p !== 'head' && p !== 'eyes' && p !== 'lids');
+/** Seen from inside, the head is in the way. For acts that place the camera at the eyes themselves; the game shows the whole figure again after each of their views. */
+export function behead(A: Avatar, on: boolean) {
+  A.figure.only(on ? OWN : null);
+  A.part('head').traverse((o) => { if (o instanceof THREE.Mesh) { o.userData.mat ??= o.material; o.material = on ? GHOST : o.userData.mat; } });
+}
 
 /** What the actor has to know besides the rules. */
 export interface Now {

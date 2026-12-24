@@ -206,7 +206,7 @@ export function thermos() {
 }
 
 /** What a sign looks like. Drawn in this order, so rings lie over shadows. */
-export const SIGN = { weeds: 0, shadow: 1, glow: 2, ring: 3, mark: 4, halo: 5, glint: 6 } as const;
+export const SIGN = { weeds: 0, shadow: 1, glow: 2, ring: 3, mark: 4, halo: 5, glint: 6, school: 7 } as const;
 const SLOTS = 32;
 
 /** Flat things on the water, in one draw call: weeds and shadows below, a golden glow, rings, the mark where a cast will land, the soft ring around the bobber, and the glint of a lure below the surface. */
@@ -252,10 +252,14 @@ export class Signs {
           } else if (k == 6) { // metal that turns on its way: a flash, then only a pale spot
             float s = 0.5 + 0.5 * sin(h.w), f = pow(s, 4.0), ray = exp(-abs(q.y) * 13.0) * exp(-abs(q.x) * 2.2) + exp(-abs(q.x) * 13.0) * exp(-abs(q.y) * 2.2), core = exp(-dot(q * vec2(1.0, 2.0), q * vec2(1.0, 2.0)) * 11.0);
             a = max(core * 0.9, ray * f); c = mix(vec3(0.03, 0.17, 0.22), vec3(1.0, 0.99, 0.94), max(f, 0.9 * smoothstep(0.72, 0.96, core) * (0.35 + 0.65 * s)));
+          } else if (k == 7) { // a few hundred small ones, all going the same way: streaks that light up and are gone
+            float s = 0.0;
+            for (int i = 0; i < 3; i++) { vec2 g = q * vec2(5.5, 15.0) + vec2(-h.w * (0.6 + 0.2 * float(i)), float(i) * 7.3), o = floor(g), f = fract(g) - 0.5; float n = r1(o + float(i) * 3.1); f.x += (n - 0.5) * 0.5; s = max(s, smoothstep(0.42, 0.1, abs(f.x)) * smoothstep(0.30, 0.05, abs(f.y)) * step(0.42, n) * (0.35 + 0.65 * pow(0.5 + 0.5 * sin(uTime * (5.0 + 6.0 * n) + n * 40.0), 3.0))); }
+            float e = smoothstep(1.0, 0.45, length(q * vec2(1.0, 1.35))); a = max(s * e * 0.95, e * 0.22); c = mix(vec3(0.05, 0.16, 0.18), vec3(0.92, 0.98, 1.0), s);
           } else { float s = atan(q.y, q.x) / 6.28318 * 10.0 + uTime * 0.35; a = smoothstep(0.09, 0.045, abs(d - 0.84)) * smoothstep(0.62, 0.5, abs(fract(s) - 0.5) * 2.0) + smoothstep(0.2, 0.12, d); a *= 0.9; }
           a *= h.z;
           if (a < 0.01) discard;
-          if (k != 2) c *= 1.0 - (k == 4 ? 0.25 : k == 5 ? 0.1 : k == 6 ? 0.35 : 0.7) * uNight;
+          if (k != 2) c *= 1.0 - (k == 4 ? 0.25 : k == 5 ? 0.1 : k == 6 || k == 7 ? 0.35 : 0.7) * uNight;
           gl_FragColor = vec4(c, a);
           #include <colorspace_fragment>
         }`,
