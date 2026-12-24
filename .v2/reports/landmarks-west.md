@@ -57,7 +57,15 @@ Every place stands at 7.5 or more. The weakest are Walsh Park, Holstein and the 
 
 ## Tests
 
-TESTS
+On the state with the common branch merged in:
+
+- `npx tsc --noEmit` is clean, the data tests pass (7).
+- All 49 headless suites, 865 checks. Three suites noticed the new bridges and pass after a change (next paragraph): `airraces` 46 of 46, `courses` 24 of 24, `plane` 47 of 47. `kit` allows 50 µs for a line of sight over 125 m and measured 41 to 87 µs here, depending on the load. Timed directly, both branches are equally fast.
+- 18 browser suites pass: exteriors 18, skyline 8, phone 47, neighbors 37, rides 10, trains 7, trains-cost 3, fit 23, walls 2, terrain 7, street 20, jobs 15, hunt 19, places 5, walk 7, ui 25, stream 4, sidewalk 14. Before this merge also halls 15, playground 10, trains-clear 3, trains-way 9, trains-phone 7, trains-ride 10, trains-brown 5.
+- `sidewalk` fails now and then: a passer-by steps more than 1.7 m aside for the player who stands in the way at Belmont and Clark. I counted 3 of 10 runs on the common branch, so it is not from here.
+- Every place was looked at by day and as the player arrives, most of them also at night, in winter and in snow. The frame rate on a real phone is not measured.
+
+The races along the river had to follow. The pylons at North Avenue stood in the dotted line of "River run", so the course has one more ring, between them. Its line and ghost, and those of the boat race "Under the bridges", were made again with their builder's tools. The medals are unchanged. The deck at Cortland Street has the headroom of the old map, because a test flight touched it.
 
 New suites: `bloomingdale` (37 checks: all ways up on foot and by bike, no gaps, railings hold, headroom), `westside` (12), `river` (10: every crossing walked and driven, a free lane for boats, ways out of the water, costs).
 
