@@ -454,10 +454,12 @@ export class Traffic {
   plan(c: Car, through: number) {
     const N = this.net, w = N.way[through], base = N.base[through], bike = c.kind === CYCLE, a = N.first(w), b = a + N.count(w), here = N.kind[w >> 1];
     let sum = 0, track = through, move = -1;
-    for (let t = a; t < b; t++) {
-      if ((N.sort[t] === BIKE) !== bike || N.base[t] !== base) continue;
+    // Where road works have closed the only street a lane leads to, any other lane will do.
+    for (let any = 0; any < 2 && move < 0; any++) for (let t = a; t < b; t++) {
+      if ((N.sort[t] === BIKE) !== bike || (!any && N.base[t] !== base)) continue;
       for (let m = N.m0[t]; m < N.m0[t + 1]; m++) {
         const o = N.out[m], k = N.kind[N.way[o] >> 1];
+        if (N.shut[N.way[o]]) continue; // road works
         let q = bike ? (N.painted[o] ? 6 : k === SIDE ? 0.6 : 1) * (N.turn[m] === AHEAD ? 3 : 0.7) : LURE[k] * (N.turn[m] === AHEAD ? (N.same[m] ? 7 : 3) : N.turn[m] === LEFT ? 0.8 : 1);
         if (c.kind === BUS) q = N.turn[m] === AHEAD ? (N.same[m] ? 1000 : 5) : 0.0001 * N.curve(m).len; // a bus keeps to its street
         if (here === FAST && k === RAMP) q = 0.35;
