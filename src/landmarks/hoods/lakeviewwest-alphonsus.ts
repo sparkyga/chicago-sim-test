@@ -47,7 +47,16 @@ function yard(k: Kit) {
   P.portal(k.wall(-1285.6, -1768, -1290.4, -1767.9), { doors: 2, trim: P.SAND, arch: 'flat', steps: 0.5, name: 'ST ALPHONSUS SCHOOL' }); P.schoolSign(k.at(-1276.5, -1773.2, Q), { name: 'ALPHONSUS', lines: ['ACADEMY AND CENTER', 'FOR THE ARTS'] }); P.flagpole(k.at(-1296.5, -1773), { flag: 'us' });
   P.ironFence(k, [[-1316.5, -1774.6], [-1259.5, -1775.7]], { h: 1.2, gates: [[-1288, -1775.1]], gap: 6 });
 }
+/** The house of the priests between church and school, after the same picture from the air: a steep slate roof with a gable of brick and stone toward Wellington Avenue, low flat wings behind it. */
+function rectory(k: Kit) {
+  const p = k.wall(-1232.74, -1775.36, -1247.56, -1775), S = p.draw, e = 9.4, h = 4.6, g = 3.1; roofed(p, [-0.15, 0], [-27.5, 0], 7.2, e, e + 5.6, SLATE, M.SHINGLE, { hipB: 5, over: 0.35, wall: RED, wallCode: B });
+  // A smaller gable in the middle of the front, three windows in it, stone along its edge.
+  S.box(0.5, e / 2, 0, 1, e + 1, g * 2, RED, B, 'ktb'); S.quad([1, e, g], [1, e, -g], [1, e + h, 0], [1, e + h, 0], RED, B); for (const s of [1, -1]) { S.quad([1, e, s * g], [1, e + h, 0], [-6, e + h, 0], [-6, e, s * g], SLATE, M.SHINGLE, true); S.beam([1.05, e - 0.1, s * (g + 0.1)], [1.05, e + h + 0.1, 0], 0.34, STONE, CUT); }
+  for (const u of [-0.95, 0, 0.95]) win(S, 1.02, e + 0.5, u, 0.7, u ? 1.2 : 1.9, { cols: 1, rows: 2, frame: FRAME, trim: STONE, lit: !u }); for (const y of [4.1, 7]) for (const u of [-1.3, 1.3]) win(S, 1.02, y, u, 1.3, 1.9, { cols: 1, rows: 2, frame: FRAME, trim: STONE, head: 0.3, lit: u > 0 }); S.box(1.04, 6.55, 0, 0.12, 0.22, g * 2, STONE, CUT, 'k'); S.box(1.04, e + 0.05, 0, 0.14, 0.26, g * 2, STONE, CUT, 'k'); p.bump(0, 1, -g, g, -1, e);
+  P.portal(p, { x: 1, doors: 1, trim: P.SAND, arch: 'pointed', steps: 0.5 });
+}
 export function academy(g: Game) {
+  group(g, 'alphonsusrectory', -1240, -1762, 'chunk', rectory);
   g.world.clearing([[-1297, -1757], [-1278, -1757], [-1278, -1742], [-1297, -1742]], { trees: false, furniture: false, cars: false, buildings: true }); g.world.clearing([[-1318, -1764], [-1257, -1764], [-1257, -1776], [-1318, -1776]], { cars: false }); clear(g, -1276.5, -1773.2, 2.5);
   group(g, 'alphonsusschool', -1288, -1757, 'chunk', school); group(g, 'alphonsusyard', -1288, -1771, 240, yard);
 }

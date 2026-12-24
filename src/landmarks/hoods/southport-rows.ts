@@ -34,7 +34,7 @@ function bayou(k: Kit) {
   const p = k.wall(-1181.1, -3325.3, -1181.1, -3332.6), S = p.draw, wood = 0x5a3c26, l = 7.3; S.box(0.08, 1.75, 0, 0.22, 3.7, 5.4, wood, M.BOARDS, 'kb'); for (const [z, w] of [[-1.55, 1.7], [0.45, 1.7]]) { win(S, 0.2, 0.95, z, w, 1.75, { cols: 1, rows: 1, frame: 0x3a2618, sill: false, lit: true }); win(S, 0.2, 2.8, z, w, 0.55, { cols: 3, rows: 1, frame: 0x3a2618, sill: false, lit: true }); for (const e of [0.42, -0.42]) S.box(0.21, 0.5, z + e, 0.06, 0.5, 0.68, 0x6d4a30, 0, 'k'); }
   win(S, 0.2, 0.08, 2, 1, 2.6, { cols: 1, rows: 2, frame: 0x3a2618, sill: false, lit: true }); balcony(p, S, 0, l - 0.6, 4.05, 1.5); for (const z of [-3, 3]) { S.box(0.28, 2.75, z, 0.28, 0.5, 0.28, 0xffe2a8, M.LAMP); S.cyl(0.28, z, 3, 3.25, 0.24, 0.04, 4, 0x3c5a4e); S.box(0.28, 2.47, z, 0.32, 0.06, 0.32, 0x3c5a4e); S.box(0.1, 2.5, z, 0.2, 0.05, 0.05, IRON); } hanging(p, 2.9, 3.35, 1.3, 0.75, 'BLUE BAYOU', '#d9e4e4', '#4f7d86', '#a5333a');
 }
-const rows: [string, number, number, number | 'chunk', (k: Kit) => void][] = [['gables', -1181, -3287, 'chunk', gables], ['bayou', -1181, -3329, 170, bayou]];
+const rows: [string, number, number, number | 'chunk', (k: Kit) => void][] = [['sp:gables', -1181, -3287, 'chunk', gables], ['bayou', -1181, -3329, 170, bayou]];
 
 export function streets(g: Game) {
   clearWall(g, -1181.1, -3325.3, -1181.1, -3332.6, 3, { trees: false }); clearWall(g, -1180.2, -3271.7, -1180.45, -3303.1, 1.6, { trees: false });

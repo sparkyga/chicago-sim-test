@@ -34,6 +34,8 @@ for (const id of ids.filter((i) => by.has(i)).sort((a, b) => Math.floor(FRONTS[a
 const L = (a) => (a.length ? `: ${a.join('; ')}` : '');
 console.log(`     ${ids.length} fronts`);
 t.ok(ids.every((i) => by.has(i)), `every front belongs to a place${L(ids.filter((i) => !by.has(i)))}`);
+const twice = game.sites.list.map((q) => q.id).filter((id, i, a) => a.indexOf(id) !== i);
+t.ok(!twice.length, `every place that is built has a name of its own, or two of them would take turns${L(twice)}`);
 t.ok(!H.gone.length && !H.off.length, `jumps end where they should${L([...H.gone, ...H.off])}`);
 t.ok(!H.unseen.length, `arriving counts as finding the place${L(H.unseen)}`);
 t.ok(!H.blind.length, `nothing stands right before the player${L(H.blind)}`);
