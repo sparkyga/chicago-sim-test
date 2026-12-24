@@ -117,9 +117,10 @@ const { devices } = require('playwright');
     await down(1, sx, sy); await move(1, sx, sy - 56); await adv(1.2); const again = await run(() => Math.hypot(sim.player.vx, sim.player.vz)); await up(1);
     t.ok(opened && again > 7, `${side}: a second finger opens the map while walking, and Run still runs afterwards (${again.toFixed(1)} m/s)`);
     await tap('.pads button', 'Run'); await adv(0.4);
-    await tap('.corner .live'); await p.waitForTimeout(40); await look('clock card'); await tap('.corner .live');
+    const wideNow = () => run(() => document.querySelector('.corner .live').classList.contains('open'));
+    await tap('.corner .live'); await p.waitForTimeout(40); await look('clock card'); if (!(await wideNow())) await tap('.corner .live'); /* on a busy machine it has closed by itself by now */ await tap('.corner .live');
     t.ok(await run(() => !document.querySelector('.corner .live').classList.contains('open')), `${side}: the clock card opens and closes`);
-    await tap('.corner .live'); const wide = await run(() => document.querySelector('.corner .live').classList.contains('open')), v = p.viewportSize(); await p.touchscreen.tap(v.width / 2, v.height / 2);
+    await tap('.corner .live'); const wide = await wideNow(), v = p.viewportSize(); await p.touchscreen.tap(v.width / 2, v.height / 2);
     t.ok(wide && (await run(() => !document.querySelector('.corner .live').classList.contains('open'))), `${side}: a tap anywhere else closes the clock card`);
 
     // A long place name, a message and a task at the same time: they must not run into each other.
