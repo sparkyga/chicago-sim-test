@@ -116,7 +116,7 @@ export function apes(z: Zone) {
 
 /** Zebras, deer, ostriches, kangaroos and camels south of the antelope house. */
 export function hoofed(z: Zone) {
-  const k = z.kit, all = (id: 'grevy' | 'deer' | 'ostrich' | 'kangaroo' | 'camel') => { for (const l of PENS[id].fence as P2[][]) k.fence(l, { style: 'split', inside: PENS[id].ring as P2[] }); return PENS[id].fence as P2[][]; };
+  const k = z.kit, all = (id: 'grevy' | 'deer' | 'ostrich' | 'kangaroo' | 'camel') => { for (const l of PENS[id].fence as P2[][]) k.fence(l, { style: 'split', inside: PENS[id].ring as P2[], beside: (['grevy', 'deer', 'ostrich', 'kangaroo', 'camel'] as const).filter((q) => q !== id).map((q) => PENS[q].ring as P2[]) }); return PENS[id].fence as P2[][]; };
   const g = z.yard('grevy'), gl = all('grevy');
   k.patch(1455, 41, 7, 4.4, 0xb0946a); k.patch(1476, 44, 5, 4, 0xb0946a); g.avoid.push(k.rack(1455, 41, 1.3), k.rack(1476, 43.6, 1.3), k.rock(1438, 41, 1.4, 1.1, 0.8));
   k.crag([[1452.3, 53.3], [1459.2, 64.5]], 2.7, PENS.grevy.ring as P2[]); g.avoid.push(k.stumps(1445.6, 30.4), k.rock(1484.2, 47.2, 1.7, 1.2, 1.1, { color: CRAG }), k.rock(1482.6, 45.2, 0.9, 0.8, 0.6, { color: CRAG }));

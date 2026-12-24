@@ -79,13 +79,13 @@ export class Meadow {
   }
   /** A cushion of leaves, `s` wide: summer planting in one colour (coleus, begonias, hostas), or an evergreen shrub that stays. */
   mound(x: number, y: number, z: number, s: number, h: number, colors: number[], o: { green?: boolean; flowers?: number[] } = {}) {
-    const r = this.r, code = o.green ? KEEP : ANNUAL, c0 = colors[Math.floor(r() * colors.length)], n = o.green ? 8 : 6, turn = r() * 6, ring = (k: number, up: number, f: number) => Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.283 + turn + up, q = s * k * (0.86 + 0.28 * r()); return this.v(x + Math.cos(a) * q, y + h * up - (up ? 0 : 0.05), z + Math.sin(a) * q, h * up, rgb(c0, f * (0.94 + 0.12 * r())), code); });
-    // An evergreen is a full round dome, summer planting a flat cushion.
-    const R = o.green ? [ring(0.74, 0, 0.6), ring(0.98, 0.36, 0.82), ring(0.72, 0.8, 1.04)] : [ring(0.7, 0, 0.62), ring(0.8, 0.3, 0.8)], top = this.v(x, y + h * 0.95, z, h, rgb(c0, o.green ? 1.18 : 0.95), code), L = R[R.length - 1];
+    const r = this.r, code = o.green ? KEEP : ANNUAL, c0 = colors[Math.floor(r() * colors.length)], n = this.coarse ? 5 : o.green ? 8 : 6, turn = r() * 6, ring = (k: number, up: number, f: number) => Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.283 + turn + up, q = s * k * (0.86 + 0.28 * r()); return this.v(x + Math.cos(a) * q, y + h * up - (up ? 0 : 0.05), z + Math.sin(a) * q, h * up, rgb(c0, f * (0.94 + 0.12 * r())), code); });
+    // An evergreen is a full round dome, summer planting a flat cushion. From afar one ring has to do.
+    const R = this.coarse ? [ring(o.green ? 0.95 : 0.85, 0.12, 0.78)] : o.green ? [ring(0.74, 0, 0.6), ring(0.98, 0.36, 0.82), ring(0.72, 0.8, 1.04)] : [ring(0.7, 0, 0.62), ring(0.8, 0.3, 0.8)], top = this.v(x, y + h * 0.95, z, h, rgb(c0, o.green ? 1.18 : 0.95), code), L = R[R.length - 1];
     for (let i = 0; i < n; i++) { const j = (i + 1) % n; for (let k = 1; k < R.length; k++) this.idx.push(R[k - 1][i], R[k - 1][j], R[k][j], R[k - 1][i], R[k][j], R[k][i]); this.idx.push(L[i], L[j], top); }
     // Leaves that stand out of it, broad and pointed.
-    if (!o.green) for (let i = 0; i < 9; i++) { const a = i * 2.4 + r() * 0.8, d = s * (0.2 + 0.5 * r()), c = colors[Math.floor(r() * colors.length)]; this.blade(x + Math.cos(a) * d, y + h * 0.3, z + Math.sin(a) * d, a, h * (0.5 + r() * 0.35), 0.05 + s * 0.09, s * (0.25 + r() * 0.35), rgb(c, 0.85), rgb(c, 1.12 + r() * 0.15), code); }
-    if (o.flowers) for (let i = 0; i < (this.coarse ? 3 : 8); i++) { const a = i * 2.4 + r(), d = Math.sqrt((i + 0.5) / 8) * s * 0.85; this.head(x + Math.cos(a) * d, y + h * (1.02 - 0.4 * (d / s) ** 2), z + Math.sin(a) * d, 0.055 + s * 0.05, 0.08 + s * 0.04, h, rgb(o.flowers[Math.floor(r() * o.flowers.length)]), code); }
+    if (!o.green && !this.coarse) for (let i = 0; i < 7; i++) { const a = i * 2.4 + r() * 0.8, d = s * (0.2 + 0.5 * r()), c = colors[Math.floor(r() * colors.length)]; this.blade(x + Math.cos(a) * d, y + h * 0.3, z + Math.sin(a) * d, a, h * (0.5 + r() * 0.35), 0.05 + s * 0.09, s * (0.25 + r() * 0.35), rgb(c, 0.85), rgb(c, 1.12 + r() * 0.15), code); }
+    if (o.flowers) for (let i = 0; i < (this.coarse ? 2 : 6); i++) { const a = i * 2.4 + r(), d = Math.sqrt((i + 0.5) / 6) * s * 0.85; this.head(x + Math.cos(a) * d, y + h * (1.02 - 0.4 * (d / s) ** 2), z + Math.sin(a) * d, 0.055 + s * 0.05, 0.08 + s * 0.04, h, rgb(o.flowers[Math.floor(r() * o.flowers.length)]), code); }
   }
   /** A lily pad on the water, now and then with a flower. */
   pad(x: number, y: number, z: number, s: number, flower: boolean) {

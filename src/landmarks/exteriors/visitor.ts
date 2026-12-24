@@ -30,6 +30,7 @@ function sheet(p: Place, x0: number, x1: number, z0: number, z1: number, h: [num
 }
 
 function passage(k: Kit) {
+  k.cast = 120;
   const p = k.at(O[0], O[1], TURN, UP), D = p.draw, post = (x: number, z: number, y: number, r = 0.08) => { const g = p.under(x, z); D.cyl(x, z, g - 0.2, y, r, r, 8, STEEL, 0, false); p.post(x, z, r + 0.02, g - 0.3, y); };
   // One wing rises from the visitor center, the other comes down to the gatehouse. Their ends pass each other in mid-air.
   const up = sheet(p, -7.4, 7.4, -17, -1.4, [4.6, 4.6, 8.4, 8.4], true), down = sheet(p, -6.4, 6.6, -5.6, 6.7, [7.3, 7.3, 4.2, 4.2], true);
@@ -51,10 +52,12 @@ function passage(k: Kit) {
 export function visitorCourt(g: Game) {
   for (const r of ROOFS) vacate(g, r);
   g.world.clearing(([[-33, -37], [9, -37], [9.5, 17], [-8, 17.5], [-8, 2], [-33, 2]] as XZ[]).map(([x, z]) => world(x, z)), { furniture: false, cars: false, doors: false });
+  // The map has lawn under the roof of the passage. This one also counts for steps and wheels.
+  repave(g, PLAZA, { [C.GRASS]: C.PLAZA, [C.LAWN]: C.PLAZA });
   const brick = { [C.PLAZA]: C.REDBRICK, [C.PATH]: C.REDBRICK, [C.GRASS]: C.REDBRICK, [C.SIDEWALK]: C.REDBRICK }; repave(g, PLAZA, brick, true); repave(g, COURT, brick, true); repave(g, BED, { [C.LAWN]: C.TIES, [C.GRASS]: C.TIES, [C.REDBRICK]: C.TIES, [C.PLAZA]: C.TIES }, true);
   group(g, 'visitorcourt', O[0], O[1], 190, passage);
   group(g, 'visitorbed', 1441, -232, 110, (k) => {
-    const p = k.at(k.x, k.z, 0, 0), near = g.world.lite ? 30 : 50; edge(k, p, BED); const trees = new Orchard(k); trees.crab(1440, -231.4, 4089, 1.02).crab(1442.6, -233.2, 4095, 0.9).crab(1439.8, -234.2, 4085, 0.84).done();
+    k.cast = 60; const p = k.at(k.x, k.z, 0, 0), near = g.world.lite ? 30 : 50; edge(k, p, BED); const trees = new Orchard(k); trees.crab(1440, -231.4, 4089, 1.02).crab(1442.6, -233.2, 4095, 0.9).crab(1439.8, -234.2, 4085, 0.84).done();
     for (const fine of [true, false]) { const P = new Meadow(k.x, k.y, k.z, 31, !fine); fill(k, BED, P, 4, SHADE); const m = P.mesh(); k.extra.push(m); k.each.push((_, d) => { m.visible = d < near === fine; }); }
   });
 }

@@ -70,7 +70,7 @@ export const BOWLS = ([[X0, -1], [X1, 1]] as const).flatMap(([x, d]) => [-1, 1].
 
 /** Outside: brick walls, gables, roof, and the pavilion. Stays as long as the city around it is drawn. */
 export function lionhouse(g: Game): Built {
-  const H = new Hall(), { B, S, m } = H, X = alongX(), Xn = alongX(true), Zw = alongZ(), Ze = alongZ(true);
+  const H = new Hall(), porch = new Hall(), gables = [new Hall(), new Hall()], { B, S, m } = H, X = alongX(), Xn = alongX(true), Zw = alongZ(), Ze = alongZ(true);
 
   // Long walls. The north side has a window per bay; three in the middle lead into the pavilion.
   const holes = BAYS.map((c) => arch(c, Math.abs(c) < 9));
@@ -109,7 +109,7 @@ export function lionhouse(g: Game): Built {
   // Gable ends.
   for (const [x, dir] of [[X0, -1], [X1, 1]] as const) {
     const zs = N - 0.25, ze = S0 + 0.25, top = (z: number) => roofY(z) + 0.75, inn = x - dir * 0.6, end = x - dir * (DEEP + 0.15), box = (a: number, b: number, z0: number, z1: number, y0: number, y1: number) => B.block([[Math.min(a, b), z0], [Math.max(a, b), z0], [Math.max(a, b), z1], [Math.min(a, b), z1]], y0, y1);
-    lionFront(H, x, dir, { F, RZ, zs, ze, gate, deep: DEEP, top, brick: BRICK });
+    lionFront(H, gables[dir < 0 ? 0 : 1], porch, x, dir, { F, RZ, zs, ze, gate, deep: DEEP, top, brick: BRICK });
     // The back of the gable, only where it stands above the roof: below that is the hall.
     for (const [za, zb] of [[zs, RZ], [RZ, ze]]) m.quad(dir < 0 ? Ze : Zw, inn, za, zb, roofY(za) - 0.12, roofY(zb) - 0.12, top(za), top(zb), BRICK, M.BRICK);
     // It is a little wider than the hall, so a strip of its back shows beside the long walls too.
@@ -136,16 +136,17 @@ export function lionhouse(g: Game): Built {
   wall(X0, -BAY - 2.2); wall(-BAY + 2.2, -2.2); wall(2.2, BAY - 2.2); wall(BAY + 2.2, X1); for (const c of [-BAY, 0, BAY]) wall(c - 2.2, c + 2.2, 11.3);
 
   pavilion(H);
+  const small = [porch, ...gables].map((q) => q.root(g.input.touch, false)); for (const q of small) q.visible = false;
   const house = H.root(g.input.touch), dark = new NearShadow(house.children[0] as THREE.Mesh, 60), root = new THREE.Group();
   // The map has a roof over the yards beside the pavilion. It is not drawn here, but the lawn below it is missing.
-  root.add(house, mend(g, 1391.6, -164.4, 1396.4, -159.6), mend(g, 1367.6, -164.4, 1371.4, -159.6));
+  root.add(house, ...small, mend(g, 1391.6, -164.4, 1396.4, -159.6), mend(g, 1367.6, -164.4, 1371.4, -159.6));
   // From far away the hall inside is not built. Dark glass in the arches then, or one would look through the whole building.
   const far = new Hall();
   for (const h of holes) far.m.fill(Xn, N + 0.3, h, 0x1d2629, M.GLASS);
   far.m.fill(Zw, X0 + DEEP + 0.08, gate, 0x1d2629, M.GLASS); far.m.fill(Ze, X1 - DEEP - 0.08, gate, 0x1d2629, M.GLASS);
   const shut = far.root(g.input.touch, false);
   root.add(shut);
-  return { root, solids: B.solids, floors: B.floors, update: (_dt, d) => { dark.update(g.player.x, g.player.z); if (house.children[1]) house.children[1].visible = d < 130; shut.visible = !g.sites.live.has('zoo-hall'); } };
+  return { root, solids: B.solids, floors: B.floors, update: (_dt, d) => { dark.update(g.player.x, g.player.z); if (house.children[1]) house.children[1].visible = d < 130; shut.visible = !g.sites.live.has('zoo-hall'); const near = d < 110, x = (g.player.x - AT.x) * Math.cos(AT.a) - (g.player.z - AT.z) * Math.sin(AT.a); small[0].visible = near; small[1].visible = near && x < X0; small[2].visible = near && x > X1; } };
 }
 
 /** Glass pavilion: a wide window on the mall, a passage, and a round room among the lions. */

@@ -37,7 +37,7 @@ export const HEDGE: Palette = { rim: YEW, next: [0x9fb09c, 0xb3c0ae, 0x8da08c], 
 /** What grows in a bed: wine-red leaves along the edge, then taller things and flowers, grasses and evergreens in the middle. */
 export function fill(k: Kit, ring: XZ[], P: Meadow, n: number, o: Palette = { rim: n % 3 === 1 ? LIMEY : WINE, next: n % 3 === 1 ? WINE : HOSTA, core: YEW, flowers: n % 2 ? ROSY : SUN }) {
   const q = dice(n * 97 + 5), m = ring.length, flat = new Float32Array(ring.flat());
-  const rows: [number, number][] = [[0.38, 0.55], [0.85, 0.62]];
+  const rows: [number, number][] = [[0.38, 0.58], [0.88, 0.7]];
   rows.forEach(([d, gap], e) => { const R = shift(ring, -d); R.forEach((a, i) => { const b = R[(i + 1) % m], l = Math.hypot(b[0] - a[0], b[1] - a[1]), c = Math.floor(l / gap); for (let j = 0; j < c; j++) { const x = a[0] + ((b[0] - a[0]) * (j + 0.5)) / c, z = a[1] + ((b[1] - a[1]) * (j + 0.5)) / c; if (!inRing(flat, x, z)) continue; const y = k.ground(x, z) + 0.05; if (e === 0) P.mound(x, y, z, o.hedge ? 0.36 : 0.27 + q() * 0.06, o.hedge ? 0.5 : 0.24 + q() * 0.08, o.rim, { green: o.hedge }); else P.mound(x, y, z, 0.32 + q() * 0.08, (o.hedge ? 0.5 : 0.36) + q() * 0.12, o.next, { flowers: o.flowers }); } }); });
   const X = ring.map((a) => a[0]), Z = ring.map((a) => a[1]), I = new Float32Array(shift(ring, -1.35).flat());
   for (let x = Math.min(...X); x < Math.max(...X); x += 0.8) for (let z = Math.min(...Z); z < Math.max(...Z); z += 0.8) { const u = x + q() * 0.5, v = z + q() * 0.5; if (!inRing(I, u, v) || !inRing(flat, u, v)) continue; const y = k.ground(u, v) + 0.04, s = q(); if (s < 0.4) P.grass(u, y, v, 0.8); else if (s < 0.7) P.mound(u, y, v, 0.42, o.hedge ? 0.85 : 0.55, o.core, { green: !o.hedge }); else P.bloom(u, y, v, s < 0.8 ? 1 : s < 0.9 ? 2 : 3, 0.85); }
@@ -51,9 +51,9 @@ function lamp(p: Place, x: number, z: number, a: number, flag: number) {
   p.frame(); p.post(x, z, 0.1, y - 0.2, y + 3.6);
 }
 /** Places beside the paths, found once from the map: x, z, and the turn toward the path. */
-const LAMPS: [number, number, number][] = [[1258.5, -398.2, -0.4], [1273.4, -377.7, -0.56], [1276.8, -351.7, -0.18], [1284.5, -327.1, -0.41], [1294.3, -303.8, -0.27], [1304.9, -280.3, -0.77], [1314.6, -255.9, -0.32], [1273.4, -419.2, -2.47], [1293.8, -433.9, -2.29], [1310.5, -451.7, -1.51], [1289, -179.8, -2.04], [1342.2, -230.1, 2.49], [1429.2, -194.9, 2.69], [1426.7, -170.1, 0.05], [1433.3, -143.9, -3], [1422.8, -118.9, -0.06], [1434.8, -93.7, 3.14], [1423.7, -69, 0.16], [1418.8, -44.9, -3.08], [1412.3, -19.7, 0.06], [1416.3, 6.9, -2.87], [1396.8, 22.4, 0.96], [1376.2, 44.4, -1.62], [1352.3, 38.7, 1.85], [1327.7, 29.3, -1.02], [1436.1, 181.2, -1.96], [1456.9, 165.4, 1.09], [1481.4, 157.2, -2.05], [1498.4, 139.2, 0.63], [1513.4, 115.9, 3.02], [1503.7, 91.3, -0.12], [1506.3, 65.7, 3.09], [1498.2, 40.3, 0.02], [1507.3, 14.3, 2.87], [1232, -139, 0.65], [1234.2, -114.2, 0.09], [1237.4, -90.7, 2.03], [1336.6, -456.2, 1.64], [1364.2, -462.8, 1.93], [1384.1, -446.5, 2.36], [1395.8, -423.6, 2.77], [1403.3, -398.3, 2.97], [1394.8, -374.4, 0.19], [1383.7, -351.1, 0.51], [1297.8, -219.5, 2.33], [1388.7, 66.9, -0.5], [1400.4, 89.7, -0.53], [1433.4, 127.8, -2.99], [1420.3, 151.9, 0.08], [1332.3, 265.2, 2.06], [1342.7, 290.2, 3.08], [1348.2, 311.4, 2.1], [1286, -460.9, 1.2], [1371.9, -73.2, 2.89], [1377.3, -48.1, -0.44], [1394.8, -2.6, -3.13], [1314.7, 7.8, 2.65], [1300.4, -13.8, -0.22], [1306.9, -36.9, -2.29], [1325.7, -54.2, 1.06], [1478.5, 23.3, 2.12], [1453.3, 18.9, -1.45], [1320.2, -77.1, -2.52], [1309, -101.4, -0.17], [1329.6, -117.4, -2.38], [1447.6, -44.8, -1.69], [1436.9, -11.8, 1.61], [1350.8, -113.6, -0.11], [1454.9, -195.3, 1.57], [1475.2, -180.8, -0.35], [1240.8, -162.4, 0.06], [1396.7, -118.8, -1.51], [1303.5, -136.8, -0.83], [1326.1, -147.1, 0.8], [1399.2, -66.2, -1.99], [1359.1, -321.7, -1.67], [1371.2, -292.7, 1.92], [1473.8, -54.2, 1.03], [1470.7, -129.7, 1.54], [1406.6, -95.3, 1.37], [1333.5, -408.6, -0.91], [1278.1, -144, -1.07], [1269.8, -199.7, -2.92], [1378.4, -242.2, 1.64], [1407.2, -339.2, -1.32], [1324.2, -171, -0.29], [1347.3, -277.9, 0.38], [1463.9, 45.6, -2.18], [1529.9, 92.7, -1.87], [1358.2, -358.3, 1.53], [1421.7, -219.6, 2.73], [1467.1, 125.4, -0.01]];
+export const LAMPS: [number, number, number][] = [[1258.5, -398.2, -0.4], [1273.4, -377.7, -0.56], [1276.8, -351.7, -0.18], [1284.5, -327.1, -0.41], [1294.3, -303.8, -0.27], [1304.9, -280.3, -0.77], [1314.6, -255.9, -0.32], [1273.4, -419.2, -2.47], [1293.8, -433.9, -2.29], [1310.5, -451.7, -1.51], [1342.2, -230.1, 2.49], [1429.2, -194.9, 2.69], [1426.7, -170.1, 0.05], [1433.3, -143.9, -3], [1422.8, -118.9, -0.06], [1434.8, -93.7, 3.14], [1423.7, -69, 0.16], [1418.8, -44.9, -3.08], [1412.3, -19.7, 0.06], [1416.3, 6.9, -2.87], [1396.8, 22.4, 0.96], [1376.2, 44.4, -1.62], [1352.3, 38.7, 1.85], [1327.7, 29.3, -1.02], [1436.1, 181.2, -1.96], [1456.9, 165.4, 1.09], [1481.4, 157.2, -2.05], [1498.4, 139.2, 0.63], [1513.4, 115.9, 3.02], [1503.7, 91.3, -0.12], [1506.3, 65.7, 3.09], [1498.2, 40.3, 0.02], [1507.3, 14.3, 2.87], [1232, -139, 0.65], [1234.2, -114.2, 0.09], [1237.4, -90.7, 2.03], [1336.6, -456.2, 1.64], [1364.2, -462.8, 1.93], [1384.1, -446.5, 2.36], [1395.8, -423.6, 2.77], [1403.3, -398.3, 2.97], [1394.8, -374.4, 0.19], [1383.7, -351.1, 0.51], [1297.8, -219.5, 2.33], [1388.7, 66.9, -0.5], [1400.4, 89.7, -0.53], [1433.4, 127.8, -2.99], [1420.3, 151.9, 0.08], [1332.3, 265.2, 2.06], [1342.7, 290.2, 3.08], [1348.2, 311.4, 2.1], [1286, -460.9, 1.2], [1371.9, -73.2, 2.89], [1377.3, -48.1, -0.44], [1394.8, -2.6, -3.13], [1314.7, 7.8, 2.65], [1300.4, -13.8, -0.22], [1306.9, -36.9, -2.29], [1325.7, -54.2, 1.06], [1478.5, 23.3, 2.12], [1453.3, 18.9, -1.45], [1309, -101.4, -0.17], [1447.6, -44.8, -1.69], [1436.9, -11.8, 1.61], [1454.9, -195.3, 1.57], [1475.2, -180.8, -0.35], [1240.8, -162.4, 0.06], [1396.7, -118.8, -1.51], [1303.5, -136.8, -0.83], [1326.1, -147.1, 0.8], [1399.2, -66.2, -1.99], [1359.1, -321.7, -1.67], [1371.2, -292.7, 1.92], [1473.8, -54.2, 1.03], [1470.7, -129.7, 1.54], [1406.6, -95.3, 1.37], [1333.5, -408.6, -0.91], [1278.1, -144, -1.07], [1269.8, -199.7, -2.92], [1378.4, -242.2, 1.64], [1407.2, -339.2, -1.32], [1324.2, -171, -0.29], [1347.3, -277.9, 0.38], [1529.9, 92.7, -1.87], [1358.2, -358.3, 1.53], [1421.7, -219.6, 2.73]];
 /** Along both sides of the mall, all with banners. */
-const AVENUE: XZ[] = [[1346.6, -198.7], [1362, -196.0], [1376.9, -196.4], [1394.5, -193.6], [1412.6, -194.1], [1357, -213.8], [1368.9, -213], [1386.9, -211.9], [1400, -208.9], [1413.6, -210.1], [1331.5, -195.5], [1312.5, -197.6], [1283.2, -193.6], [1262.5, -186.2], [1430, -206.5]];
+export const AVENUE: XZ[] = [[1346.6, -198.7], [1362, -196.0], [1376.9, -196.4], [1394.5, -193.6], [1412.6, -194.1], [1357, -213.8], [1368.9, -213], [1386.9, -211.9], [1400, -208.9], [1413.6, -210.1], [1331.5, -195.5], [1312.5, -197.6], [1283.2, -193.6], [1262.5, -186.2], [1430, -206.5]];
 
 /** Wide bowl of concrete, and the summer flowers in it. */
 function bowl(p: Place, x: number, z: number) {
@@ -62,10 +62,9 @@ function bowl(p: Place, x: number, z: number) {
 function bouquet(k: Kit, x: number, z: number, P: Meadow, n: number, g = k.ground(x, z) + 0.52) {
   const q = dice(n * 31 + 3); for (let i = 0; i < 8; i++) { const a = i * 0.785; P.mound(x + Math.cos(a) * 0.46, g, z + Math.sin(a) * 0.46, 0.24, 0.24 + q() * 0.08, i % 2 ? WINE : LIMEY); } P.grass(x, g, z, 0.85); P.mound(x + 0.15, g, z - 0.12, 0.26, 0.42, HOSTA, { flowers: n % 2 ? ROSY : SUN });
 }
-const BOWLS: XZ[] = [[1343.4, -147.2], [1343.8, -154.6], [1420.2, -146.0], [1420, -153], [1340, -205.2], [1322, -193.3], [1300.5, -192.2], [1271, -183.5], [1424.5, -214.5], [1434.5, -209], [1408.8, -204], [1385, -205.5], [1361.5, -206.8]];
+export const BOWLS: XZ[] = [[1343.6, -144.8], [1343.9, -155.6], [1420.4, -145.2], [1420.2, -154.4], [1340, -205.2], [1322, -193.3], [1300.5, -192.2], [1271, -183.5], [1424.5, -214.5], [1434.5, -209], [1408.8, -204], [1385, -205.5], [1361.5, -206.8]];
 
 const RINGS = Object.values(PENS).map((q) => new Float32Array(q.ring.flat())), HOMES = Object.values(HOUSES).map(({ ring }) => ring as XZ[]), POOLS = Object.values(WATER).map((r) => new Float32Array((r as XZ[]).flat()));
-const POOLSIDE = new Float32Array(BASIN.flat());
 const GREENS = new Set<number>([C.GRASS, C.LAWN, C.MEADOW, C.WOODS, C.FLOWERS, C.DIRT]);
 const FAST = ['cow', 'goat', 'pig', 'pony', 'chicken']; // the farm keeps its short grass
 
@@ -98,7 +97,7 @@ function greens(k: Kit, x0: number, z0: number, fine: boolean) {
     }
   }); }
   if (!P.size) return;
-  const m = P.mesh(), near = W.lite ? 32 : 55; k.extra.push(m); k.each.push((_, d) => { m.visible = d < near === fine; });
+  const m = P.mesh(), near = W.lite ? 32 : 55; k.extra.push(m); k.each.push((_, d) => { m.visible = fine ? d < near : d >= near && d < 145; });
 }
 
 /** The part of a yard that hooves and paws have worn bare: its outline, drawn in by one to four metres, now more, now less. */
@@ -125,19 +124,19 @@ export function zooGrounds(g: Game) {
   for (const r of [...MALL, ...BEDS]) { repave(g, shift(r, 1.1), { [C.LAWN]: C.PLAZA, [C.GRASS]: C.PLAZA }, true); repave(g, r, { [C.LAWN]: C.TIES, [C.GRASS]: C.TIES, [C.FLOWERS]: C.TIES, [C.PLAZA]: C.TIES }, true); }
   // The beds and bowls in three parts, with a plainer version of the plants from further away.
   const plant = (id: string, x: number, z: number, beds: XZ[][], bowls: XZ[], first: number) => group(g, `zoobeds${id}`, x, z, 170, (k) => {
-    const near = g.world.lite ? 34 : 60, p = k.at(k.x, k.z, 0, 0); k.look(x, z);
+    const near = g.world.lite ? 34 : 60, p = k.at(k.x, k.z, 0, 0); k.look(x, z); k.cast = 0;
     for (const r of beds) edge(k, p, r);
     for (const [a, b] of bowls) bowl(p, a - k.x, b - k.z);
     for (const fine of [true, false]) {
       const P = new Meadow(k.x, k.y, k.z, first * 13 + 1, !fine); beds.forEach((r, i) => fill(k, r, P, first + i)); bowls.forEach(([a, b], i) => bouquet(k, a, b, P, first + i)); for (const [a, y, b] of STEPS) if (Math.abs(a - x) < 40) bouquet(k, a, b, P, Math.round(a + b), y);
-      const m = P.mesh(); k.extra.push(m); k.each.push((_, d) => { m.visible = d < near === fine; });
+      const m = P.mesh(); k.extra.push(m); k.each.push((_, d) => { m.visible = fine ? d < near : d >= near && d < 150; });
     }
   });
   plant('E', 1393, -204, MALL.slice(0, 3), BOWLS.filter(([x]) => x > 1375), 0); plant('W', 1355, -205, MALL.slice(3), BOWLS.filter(([x]) => x > 1335 && x <= 1375), 3); plant('P', 1297, -208, BEDS, BOWLS.filter(([x]) => x <= 1335), 5);
   // Lamps, by neighbourhood.
-  const all = [...AVENUE.map(([x, z], i): [number, number, number, number] => [x, z, Math.PI / 2 + 0.067, i]), ...LAMPS.filter(([x, z]) => !RINGS.some((r) => inRing(r, x, z)) && !inRing(POOLSIDE, x, z) && !AVENUE.some(([a, b]) => Math.hypot(a - x, b - z) < 9)).map(([x, z, a], i): [number, number, number, number] => [x, z, a, i % 4 === 0 ? i / 4 : -1])], parts = new Map<string, typeof all>();
-  for (const l of all) { const id = `${Math.floor(l[0] / 130)},${Math.floor(l[1] / 130)}`; parts.set(id, [...(parts.get(id) ?? []), l]); }
-  for (const [id, L] of parts) { const x = L.reduce((s, l) => s + l[0], 0) / L.length, z = L.reduce((s, l) => s + l[1], 0) / L.length; group(g, `zoolamps${id}`, x, z, 230, (k) => { const p = k.at(k.x, k.z, 0, 0); for (const [a, b, t, f] of L) lamp(p, a - k.x, b - k.z, t, f); }); }
+  const all = [...AVENUE.map(([x, z], i): [number, number, number, number] => [x, z, Math.PI / 2 + 0.067, i]), ...LAMPS.filter(([x, z]) => !AVENUE.some(([a, b]) => Math.hypot(a - x, b - z) < 9)).map(([x, z, a], i): [number, number, number, number] => [x, z, a, i % 4 === 0 ? i / 4 : -1])], parts = new Map<string, typeof all>();
+  for (const l of all) { const id = `${Math.floor(l[0] / 230)},${Math.floor(l[1] / 230)}`; parts.set(id, [...(parts.get(id) ?? []), l]); }
+  for (const [id, L] of parts) { const x = L.reduce((s, l) => s + l[0], 0) / L.length, z = L.reduce((s, l) => s + l[1], 0) / L.length; group(g, `zoolamps${id}`, x, z, 290, (k) => { k.cast = 0; const p = k.at(k.x, k.z, 0, 0); for (const [a, b, t, f] of L) lamp(p, a - k.x, b - k.z, t, f); }); }
   for (const [x, z] of [...AVENUE, ...BOWLS]) clear(g, x, z, 0.9, { trees: false });
   for (let x = 1192; x < 1545; x += TILE) for (let z = -474; z < 190; z += TILE) for (const fine of [false, true]) group(g, `zoogreen${fine ? 1 : 0}:${x},${z}`, x + TILE / 2, z + TILE / 2, fine ? 80 : 165, (k) => greens(k, x, z, fine));
 }

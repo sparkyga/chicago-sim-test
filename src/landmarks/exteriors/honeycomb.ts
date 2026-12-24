@@ -56,7 +56,7 @@ export function honeycomb(k: Kit) {
   k.extra.push(shells);
   // The floor of planks, a frame around it, and a steel shoe under every pair of timbers.
   const X = LONG / 2 + 1.1, Z = HALF + 0.75, B = new Boards(); B.quad([[-X, up, Z], [X, up, Z], [X, up, -Z], [-X, up, -Z]], [[-X, Z], [X, Z], [X, -Z], [-X, -Z]]);
-  const floor = B.mesh(); floor.position.copy(shells.position); floor.rotation.y = p.a; k.extra.push(floor);
+  const floor = B.mesh(); floor.position.copy(shells.position); floor.rotation.y = p.a; floor.castShadow = false; k.extra.push(floor); k.cast = 150;
   D.box(0, up - 0.22, 0, X * 2, 0.42, Z * 2, 0x8d7f6f, 0, 'tb'); p.floors.quad(p.world(-X, up, -Z), p.world(X, up, -Z), p.world(X, up, Z), p.world(-X, up, Z), 0.35, C.BOARDWALK); p.block([[-X, -Z], [X, -Z], [X, Z], [-X, Z]], -0.8, up - 0.05);
   for (const s of [1, -1]) {
     for (let i = 0; i <= RIBS; i += 1) { const x = wave(i, s < 0 ? 0 : 1); if (i % 2 === 0 && i > 0) continue; const w = i === RIBS ? 0.12 : 0.26, m = i === RIBS ? x : x + THIN; D.box(m, up + 0.03, s * HALF, w + 0.12, 0.05, 0.42, 0xb9b39f); D.box(m, up + 0.13, s * HALF, w, 0.2, 0.16, 0xcac4ae); D.cylZ(m, up + 0.15, s * HALF, 0.05, 0.24, 8, 0x8d8a80, M.GLOSS); }

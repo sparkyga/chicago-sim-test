@@ -153,7 +153,7 @@ export function zooHouses(g: Game) {
     const { ring, mid } = HOUSES[id];
     vacate(g, ring, mid, s.r ?? 8); for (const q of s.also ?? []) vacate(g, [[q[0] - 3, q[1] - 3], [q[0] + 3, q[1] - 3], [q[0] + 3, q[1] + 3], [q[0] - 3, q[1] + 3]], q, 4);
     group(g, `zoo-${id}`, mid[0], mid[1], 'chunk', (k) => {
-      const a = ring[s.front], b = ring[(s.front + 1) % ring.length], p = k.wall(a[0], a[1], b[0], b[1], s.y), R = own(p, ring);
+      k.cast = 150; const a = ring[s.front], b = ring[(s.front + 1) % ring.length], p = k.wall(a[0], a[1], b[0], b[1], s.y), R = own(p, ring);
       skin(p, R, s.skin); s.more?.(p, R, Math.hypot(b[0] - a[0], b[1] - a[1]), k);
     });
   }
@@ -164,6 +164,7 @@ export function zooHouses(g: Game) {
   for (const [id, list] of Object.entries(SHEDS)) {
     for (const [mid, , , , ring] of list) vacate(g, ring, mid, 5);
     group(g, `zoo-${id}`, list[0][0][0], list[0][0][1], 'chunk', (k) => {
+      k.cast = 130;
       for (const [, top, style, t, ring] of list) {
         // Its longest side is the front.
         const L = LOOKS[style], len = (i: number) => { const q = ring[(i + 1) % ring.length]; return Math.hypot(q[0] - ring[i][0], q[1] - ring[i][1]); }, i = ring.reduce((m, _, j) => (len(j) > len(m) ? j : m), 0), a = ring[i], b = ring[(i + 1) % ring.length], p = k.wall(a[0], a[1], b[0], b[1]), h = top - p.y, l = len(i);

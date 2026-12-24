@@ -20,7 +20,8 @@ const letters = (p: Place, text: string[], w: number, h: number, x: number, y: n
 
 /** West gate. */
 export function westGate(k: Kit) {
-  const p = k.at(1250.6, -189.7, Math.atan2(0.279, -0.96)), D = p.draw, half = 2.9;
+  k.cast = 90;
+  const p = k.at(1250.6, -189.7, Math.atan2(0.279, -0.96)), D = p.draw, half = 3.7;
   // The block, with a corner toward whoever comes along the street: two faces with the name, a dark base, bears on top.
   const R: [number, number][] = [[0.5, -half - 0.45], [1.5, -half - 6.3], [-1.2, -half - 6.7], [-2.7, -half - 0.9]], g = Math.min(...R.map(([x, z]) => p.under(x, z))), top = Math.max(...R.map(([x, z]) => p.under(x, z))) + 2.75;
   R.forEach((a, i) => {
@@ -55,10 +56,11 @@ function split(p: Place, z0: number, z1: number, h: number, thick: number, seed:
   p.block([[-thick / 2, lo], [thick / 2, lo], [thick / 2, hi], [-thick / 2, hi]], g - 0.5, top); return top;
 }
 /** Leaf on a branch: a folded diamond. */
-function leaf(p: Place, q: P3, a: number, e: number, s: number, c: number) { const T = p.thin, u: P3 = [Math.cos(a) * Math.cos(e) * s, Math.sin(e) * s, Math.sin(a) * Math.cos(e) * s], v: P3 = [-Math.sin(a) * s * 0.34, s * 0.12, Math.cos(a) * s * 0.34], at = (t: number, w: number): P3 => [q[0] + u[0] * t + v[0] * w, q[1] + u[1] * t + Math.abs(w) * v[1], q[2] + u[2] * t + v[2] * w]; T.quad(at(0, 0), at(0.45, 1), at(1, 0), at(1, 0), c, M.GLOSS); T.quad(at(0, 0), at(1, 0), at(0.45, -1), at(0.45, -1), c, M.GLOSS); }
+function leaf(p: Place, q: P3, a: number, e: number, s: number, c: number) { const T = p.thin, u: P3 = [Math.cos(a) * Math.cos(e) * s, Math.sin(e) * s, Math.sin(a) * Math.cos(e) * s], v: P3 = [-Math.sin(a) * s * 0.34, s * 0.12, Math.cos(a) * s * 0.34], at = (t: number, w: number): P3 => [q[0] + u[0] * t + v[0] * w, q[1] + u[1] * t + Math.abs(w) * v[1], q[2] + u[2] * t + v[2] * w]; T.tri(at(0, 0), at(0.45, 1), at(1, 0), c, M.GLOSS); T.tri(at(0, 0), at(1, 0), at(0.45, -1), c, M.GLOSS); }
 
 /** South gate: the branch reaches from wall to wall over the way, with a monkey, a bird and a snake in it. */
 export function southGate(k: Kit) {
+  k.cast = 90;
   const p = k.at(1364.4, 51.4, Math.atan2(-0.99, 0.12)), D = p.draw, half = 2.6, r = dice(77), top = Math.max(split(p, -half - 0.1, -half - 4.6, 2.75, 0.75, 5), split(p, half + 0.1, half + 3.7, 2.45, 0.75, 9));
   letters(p, ['LINCOLN PARK', 'ZOO'], 3.1, 1.15, 0.44, top - 1.25, -half - 2.35, 0); letters(p, ['LINCOLN PARK', 'ZOO'], 3.1, 1.15, -0.44, top - 1.25, -half - 2.35, Math.PI); letters(p, ['ZOO'], 1.5, 0.7, 0.44, top - 1.2, half + 1.9, 0);
   // Three stems that twist around each other, thick at the big wall, thin at the other end.
@@ -77,6 +79,7 @@ export function southGate(k: Kit) {
 
 /** Way into the farm: posts and beams of white timber with a painted board, and a rail on both sides. */
 export function farmGate(k: Kit) {
+  k.cast = 80;
   const p = k.at(1322.6, 264.3, Math.atan2(0.527, -0.85)), D = p.draw, half = 2.3, W = 0xf3f0e6, y = Math.max(p.under(0, -half), p.under(0, half));
   for (const s of [1, -1]) { const z = s * (half + 0.15), g = p.under(0, z); p.box(0, (g + y + 3.5) / 2 - 0.1, z, 0.26, y + 3.5 - g + 0.2, 0.26, W, M.BOARDS, 'b'); D.box(0, y + 3.56, z, 0.38, 0.1, 0.38, W); D.beam([0, y + 2.55, z], [0, y + 3.3, z - s * 0.75], 0.15, W); D.box(0, g + 0.2, z, 0.36, 0.5, 0.36, 0x8d8375, M.ROCK, 'b'); D.box(0.16, y + 2.6, z, 0.12, 0.3, 0.16, 0xffe6b0, M.LAMP); for (const h of [0.42, 0.86]) D.beam([0, g + h, z], [0, p.under(0, z + s * 2.6) + h, z + s * 2.6], 0.12, W, M.BOARDS); const e = p.under(0, z + s * 2.6); p.box(0, e + 0.5, z + s * 2.6, 0.18, 1.2, 0.18, W, M.BOARDS, 'b'); p.fence(0, z, 0, z + s * 2.6, Math.min(g, e) - 0.2, Math.max(g, e) + 1); }
   D.box(0, y + 3.35, 0, 0.2, 0.24, half * 2 + 1.3, W, M.BOARDS); D.box(0, y + 2.42, 0, 0.12, 0.12, half * 2 + 0.3, W);

@@ -66,7 +66,7 @@ export function laflin(g: Game) {
   for (const [x, z] of TREES) clear(g, x, z, 1.3, { furniture: false }); for (const [x, z, r] of [[1176, 150, 5], [1186, 143, 6], [1168, 153, 4], [1190, 131, 4], [1192, 158, 4], [1191, 143, 7], [1196, 150, 5]]) clear(g, x, z, r, { furniture: false });
   repave(g, WALKS, { [C.PLAZA]: C.YELLOWBRICK, [C.LAWN]: C.YELLOWBRICK, [C.GRASS]: C.YELLOWBRICK, [C.SIDEWALK]: C.YELLOWBRICK, [C.PATH]: C.YELLOWBRICK }, true); repave(g, BED, { [C.LAWN]: C.TIES, [C.GRASS]: C.TIES, [C.YELLOWBRICK]: C.TIES, [C.PLAZA]: C.TIES }, true);
   group(g, 'siblings', 1174, 150, 180, (k) => {
-    siblings(k); const p = k.at(k.x, k.z, 0, 0), near = g.world.lite ? 34 : 60;
+    k.cast = 90; siblings(k); const p = k.at(k.x, k.z, 0, 0), near = g.world.lite ? 34 : 60;
     edge(k, p, BED);
     // Lights on the outer side of both walks.
     for (const [a, b, s] of [[WALKS[0], WALKS[9], -1], [WALKS[1], WALKS[2], 1]] as [XZ, XZ, number][]) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (-(b[1] - a[1]) / l) * s * 0.4, nz = ((b[0] - a[0]) / l) * s * 0.4; for (let i = 0; i < 6; i++) { const t = 0.24 + i * 0.145; bollard(p, a[0] + (b[0] - a[0]) * t + nx - k.x, a[1] + (b[1] - a[1]) * t + nz - k.z); } }

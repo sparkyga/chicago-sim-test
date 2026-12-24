@@ -23,7 +23,7 @@ const DEEP = veil(0x1d7f96, 0.4);
 export const STEEL = 0x39423f, TIMBER = 0x7d5c3f, STONE = 0xa9a294, ROCK = 0x968c7e, WALK = 0xd2c6ae, LOG = 0x8f806b, TEAL = 0x1d8f82, CRAG = 0x7e7365;
 const hash = (n: number) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
-interface FenceOpts { /** 'split' is the one the visitors lean on: weathered round logs between posts, and behind it teal wire, on the side of the ring `inside`. */ style: 'mesh' | 'wood' | 'glass' | 'rail' | 'low' | 'split'; inside?: P2[]; h?: number; color?: number; span?: number; /** Gaps to walk through, as [x, z, half width]. */ gates?: [number, number, number][] }
+interface FenceOpts { /** 'split' is the one the visitors lean on: weathered round logs between posts, and behind it teal wire, on the side of the ring `inside`. Toward the rings `beside` there is only the wire. */ style: 'mesh' | 'wood' | 'glass' | 'rail' | 'low' | 'split'; inside?: P2[]; beside?: P2[][]; h?: number; color?: number; span?: number; /** Gaps to walk through, as [x, z, half width]. */ gates?: [number, number, number][] }
 
 /** Builds things that stand on uneven ground, in world coordinates, into one mesh and one sheet of glass. */
 export class Kit {
@@ -47,7 +47,7 @@ export class Kit {
 
   /** Fence along a line of points, following the ground. */
   fence(line: P2[], o: FenceOpts) {
-    const S = this.S, tall = o.h ?? { mesh: 2.4, wood: 1.35, glass: 2.1, rail: 1.07, low: 1.1, split: 1.18 }[o.style], step = o.span ?? { mesh: 2.7, wood: 2.9, glass: 2.4, rail: 2.2, low: 2.9, split: 2.5 }[o.style], c = o.color ?? { mesh: STEEL, wood: TIMBER, glass: STEEL, rail: STEEL, low: STEEL, split: LOG }[o.style];
+    const S = this.S, tall = o.h ?? { mesh: 2.4, wood: 1.35, glass: 2.1, rail: 1.07, low: 1.1, split: 1.18 }[o.style], step = o.span ?? { mesh: 2.7, wood: 2.9, glass: 2.4, rail: 2.2, low: 2.9, split: 3 }[o.style], c = o.color ?? { mesh: STEEL, wood: TIMBER, glass: STEEL, rail: STEEL, low: STEEL, split: LOG }[o.style];
     const cut = (x: number, z: number) => (o.gates ?? []).some(([gx, gz, w]) => Math.hypot(x - gx, z - gz) < w);
     // Points along the way, with extra ones at the edges of gates.
     const pts: [number, number, boolean][] = [];
@@ -83,15 +83,16 @@ export class Kit {
         case 'wood': for (const k of [0.36, 0.7, 1]) S.beam(a(ta * k - 0.07), b(tb * k - 0.07), 0.095, c); break;
         case 'split': { // Ends of the logs lie side by side in the posts, now on this side, now on that. Each one has its own bend.
           const l = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / l, uz = (bz - az) / l, R = o.inside ? this.ringOf(o.inside) : null;
-          for (const [j, k] of [0.34, 0.66, 0.96].entries()) {
+          const lone = R && (o.beside ?? []).some((q) => { const mx = (ax + bx) / 2, mz = (az + bz) / 2, d = inRing(R, mx - uz * 0.6, mz + ux * 0.6) ? -0.8 : 0.8; return inRing(this.ringOf(q), mx - uz * d, mz + ux * d); });
+          if (!lone) for (const [j, k] of [0.34, 0.66, 0.96].entries()) {
             const e = (hash(i * 7.3 + j * 1.9 + ax) - 0.5) * 0.07, s = (i + j) % 2 ? 0.035 : -0.035, r = 0.066 + 0.016 * hash(i * 2.7 + j * 5.1 + az), q = (d: number, y: number, w: number) => this.p(ax + ux * d - uz * w, y, az + uz * d + ux * w), y0 = ya + ta * k - 0.04, y1 = yb + tb * k - 0.04;
-            S.tube([q(-0.13, y0, s), q(0.16, y0 + e * 0.3, s), q(l * 0.52, (y0 + y1) / 2 + e, s + e * 0.5), q(l - 0.16, y1 + e * 0.2, s), q(l + 0.13, y1, s)], [r * 0.6, r, r * 0.93, r * 0.98, r * 0.55], 5, shadeOf(c, 0.86 + 0.26 * hash(i * 4.9 + j + bz)), M.BOARDS);
+            S.tube(j < 2 ? [q(-0.13, y0, s), q(l + 0.13, y1, s)] : [q(-0.13, y0, s), q(l * 0.5, (y0 + y1) / 2 + e, s + e * 0.5), q(l + 0.13, y1, s)], j < 2 ? [r, r * 0.86] : [r * 0.8, r, r * 0.76], j < 2 ? 4 : 5, shadeOf(c, 0.86 + 0.26 * hash(i * 4.9 + j + bz)), M.BOARDS);
           }
           if (!R) break;
           // The wire stands half a metre further in, where nobody can lean on it.
           const off = (n: number): P2 => { let u = 0, v = 0; for (const [m0, m1] of [[n - 1, n], [n, n + 1]]) { const A = pts[m0], B = pts[m1]; if (!A || !B) continue; const L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, nx = -(B[1] - A[1]) / L, nz = (B[0] - A[0]) / L, w = inRing(R, (A[0] + B[0]) / 2 + nx * 0.5, (A[1] + B[1]) / 2 + nz * 0.5) ? 1 : -1; u += nx * w; v += nz * w; } const L = Math.hypot(u, v) || 1; return [pts[n][0] + (u / L) * 0.55, pts[n][1] + (v / L) * 0.55]; };
           const A = off(i - 1), B = off(i), g0 = this.y(...A), g1 = this.y(...B), w = (P: P2, y: number) => this.p(P[0], y, P[1]);
-          S.quad(w(A, g0 - 0.08), w(B, g1 - 0.08), w(B, g1 + 1.32), w(A, g0 + 1.32), TEAL, M.CHAINLINK, true); S.beam(w(A, g0 + 1.32), w(B, g1 + 1.32), 0.055, TEAL); S.beam(w(B, g1 - 0.2), w(B, g1 + 1.36), 0.065, TEAL); if (i === 1 || pts[i - 1][2]) S.beam(w(A, g0 - 0.2), w(A, g0 + 1.36), 0.065, TEAL);
+          S.quad(w(A, g0 - 0.08), w(B, g1 - 0.08), w(B, g1 + 1.32), w(A, g0 + 1.32), TEAL, M.CHAINLINK, true); S.quad(w(A, g0 + 1.29), w(B, g1 + 1.29), w(B, g1 + 1.35), w(A, g0 + 1.35), TEAL, 0, true); { const L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, u = ((B[0] - A[0]) / L) * 0.034, v = ((B[1] - A[1]) / L) * 0.034, up = (P: P2, g: number) => S.quad(w([P[0] - u, P[1] - v], g - 0.2), w([P[0] + u, P[1] + v], g - 0.2), w([P[0] + u, P[1] + v], g + 1.37), w([P[0] - u, P[1] - v], g + 1.37), TEAL, 0, true); up(B, g1); if (i === 1 || pts[i - 1][2]) up(A, g0); }
           break;
         }
         case 'rail': for (const k of [0.5, 1]) S.beam(a(ta * k), b(tb * k), 0.045, c); break;
@@ -147,7 +148,7 @@ export class Kit {
 
   /** Boulder: three uneven rings under a flat top, broken into facets that catch the light differently, with a few stones at its foot. Returns its top. */
   rock(x: number, z: number, rx: number, rz: number, h: number, o: { turn?: number; seed?: number; color?: number; base?: number; y?: number; /** Rounded like something the water has worn. */ worn?: boolean } = {}) {
-    const big = Math.max(rx, rz), n = big > 1.6 ? 11 : 9, seed = o.seed ?? x * 1.7 + z * 2.3, t = o.turn ?? hash(seed) * 6, c = o.color ?? ROCK, S = this.S, g0 = o.y ?? this.y(x, z), y1 = g0 + h, w = o.base ?? 0.6;
+    const big = Math.max(rx, rz), n = o.worn ? 11 : big > 1.6 ? 9 : 8, seed = o.seed ?? x * 1.7 + z * 2.3, t = o.turn ?? hash(seed) * 6, c = o.color ?? ROCK, S = this.S, g0 = o.y ?? this.y(x, z), y1 = g0 + h, w = o.base ?? 0.6;
     const at = (i: number, k: number, y: number, j: number): [number, number, number] => { const q = i % n, a = ((q + (o.worn ? 0 : (hash(seed + q * 5.3 + j) - 0.5) * 0.5)) / n) * Math.PI * 2, r = k * (o.worn ? 0.93 + 0.14 * hash(seed + q * 3.1) : 0.84 + 0.3 * hash(seed + q * 3.1 + (j > 1 ? 17 : 0)) + 0.06 * hash(seed + q * 7.7 + j * 31)), u = Math.cos(a) * rx * r, v = Math.sin(a) * rz * r; return this.p(x + u * Math.cos(t) - v * Math.sin(t), y, z + u * Math.sin(t) + v * Math.cos(t)); };
     // How far out and how high the rings lie; the highest one is level.
     const R = o.worn ? [[1.08, -w], [1.03, 0.3], [0.93, 0.62], [0.78, 0.86], [0.55, 1]] : [[1.1, -w], [1.04, 0.36], [0.93, 0.74], [0.7, 1]], lift = (i: number, j: number) => (j === 0 ? g0 - w : j === R.length - 1 ? y1 : g0 + h * (R[j][1] + (hash(seed + (i % n) * 2.9 + j * 40) - 0.5) * (o.worn ? 0.05 : 0.2)));
@@ -155,12 +156,12 @@ export class Kit {
     for (let i = 0; i < n; i++) {
       for (let j = 0; j + 1 < R.length; j++) {
         const A = at(i, R[j][0], lift(i, j), j), B = at(i + 1, R[j][0], lift(i + 1, j), j), C = at(i + 1, R[j + 1][0], lift(i + 1, j + 1), j + 1), D = at(i, R[j + 1][0], lift(i, j + 1), j + 1), k = (0.9 + 0.07 * j + 0.13 * hash(seed + i * 1.9 + j * 7)) * (j === R.length - 2 ? 1.06 : 1), c1 = shadeOf(c, Math.min(1.16, k)), c2 = shadeOf(c, Math.min(1.16, k * (o.worn ? 1.01 : 0.93 + 0.12 * hash(seed + i * 4.1 + j))));
-        if (o.worn) S.quad(B, A, D, C, c1, M.ROCK); else if ((i + j) % 2) { S.quad(B, A, D, D, c1, M.ROCK); S.quad(B, D, C, C, c2, M.ROCK); } else { S.quad(B, A, C, C, c1, M.ROCK); S.quad(A, D, C, C, c2, M.ROCK); }
+        if (o.worn) S.quad(B, A, D, C, c1, M.ROCK); else if ((i + j) % 2) { S.tri(B, A, D, c1, M.ROCK); S.tri(B, D, C, c2, M.ROCK); } else { S.tri(B, A, C, c1, M.ROCK); S.tri(A, D, C, c2, M.ROCK); }
         if (j === 1) foot.push([A[0] + this.x0, A[2] + this.z0]); if (j === R.length - 2) top.push([D[0] + this.x0, D[2] + this.z0]);
       }
     }
     this.flat(top, y1, shadeOf(c, 1.1), M.ROCK);
-    if (!o.worn && o.y === undefined && big > 0.8) for (let i = 0; i < 3; i++) { const a = hash(seed + i * 9.7) * 6.28, d = big * (1.12 + hash(seed + i) * 0.25), q = 0.12 + hash(seed + i * 3.3) * 0.16 * big, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d; const P = this.p(X, this.y(X, Z) + q * 0.3, Z); S.ball(P[0], P[1], P[2], q * 1.3, q * 0.8, q, 6, shadeOf(c, 0.94), M.ROCK); }
+    if (!o.worn && o.y === undefined && big > 1) for (let i = 0; i < 2; i++) { const a = hash(seed + i * 9.7) * 6.28, d = big * (1.12 + hash(seed + i) * 0.25), q = 0.12 + hash(seed + i * 3.3) * 0.16 * big, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d; const P = this.p(X, this.y(X, Z) + q * 0.3, Z); S.ball(P[0], P[1], P[2], q * 1.3, q * 0.8, q, 5, shadeOf(c, 0.94), M.ROCK); }
     this.B.block(foot.map(([a, b]) => [a - this.x0, b - this.z0]), g0 - 0.5, y1);
     return { ring: top, y: y1, x, z, r: big };
   }
@@ -186,11 +187,11 @@ export class Kit {
       const at = (k: number, r: number) => { const q = hash(id(k) * 0.37 + r * 13.1 + seed), d = Math.max(0.04, ROWS[r][0] + (q - 0.5) * (r === 4 ? 0.1 : 0.5)), t = (l * k) / n + (k && k < n ? (hash(id(k) + r * 3.3) - 0.5) * 0.4 : 0), x = ax + ux * t, z = az + uz * t; return this.p(x + nx * d, this.y(ax + ux * ((l * k) / n) + nx * 0.7, az + uz * ((l * k) / n) + nz * 0.7) + h * (ROWS[r][1] + (r && r < 4 ? (hash(id(k) * 1.3 + r * 5.7) - 0.5) * 0.16 : r === 4 ? (hash(id(k) * 2.1) - 0.5) * 0.12 : 0)), z + nz * d); };
       const back = (k: number) => { const p = at(k, 4), t = (l * k) / n; return [ax + ux * t - this.x0 - nx * 0.1, p[1] + 0.02, az + uz * t - this.z0 - nz * 0.1]; };
       for (let k = 0; k < n; k++) {
-        for (let r = 0; r < 4; r++) { const A = at(k, r), B = at(k + 1, r), C = at(k + 1, r + 1), D = at(k, r + 1), f = (e: number) => shadeOf(c, (r === 1 ? 0.8 : 0.92) + 0.24 * hash(id(k) * 0.9 + r * 7.1 + e)); if (side) { S.quad(A, B, C, C, f(0), M.ROCK); S.quad(A, C, D, D, f(1), M.ROCK); } else { S.quad(B, A, D, D, f(0), M.ROCK); S.quad(B, D, C, C, f(1), M.ROCK); } }
+        for (let r = 0; r < 4; r++) { const A = at(k, r), B = at(k + 1, r), C = at(k + 1, r + 1), D = at(k, r + 1), f = (e: number) => shadeOf(c, (r === 1 ? 0.8 : 0.92) + 0.24 * hash(id(k) * 0.9 + r * 7.1 + e)); if (side) { S.tri(A, B, C, f(0), M.ROCK); S.tri(A, C, D, f(1), M.ROCK); } else { S.tri(B, A, D, f(0), M.ROCK); S.tri(B, D, C, f(1), M.ROCK); } }
         const C = at(k + 1, 4), D = at(k, 4); if (side) S.quad(D, C, back(k + 1), back(k), shadeOf(c, 1.12), M.ROCK); else S.quad(C, D, back(k), back(k + 1), shadeOf(c, 1.12), M.ROCK);
       }
       // Ivy: cushions along the top, and tongues that hang down.
-      if (o.ivy !== 0) for (let t = 0.3; t < l - 0.2; t += 0.62) { const q = hash(t * 3.7 + ax + bz), e = hash(t * 1.9 + az), y = this.y(ax + ux * t + nx * 0.7, az + uz * t + nz * 0.7) + h * 0.99, x = ax + ux * t + nx * 0.22, z = az + uz * t + nz * 0.22, col = [0x9fb653, 0x8aa84a, 0xb0c262][Math.floor(q * 3)]; if (hash(Math.floor((t + ax) / 3.1) * 7.7 + az) < 0.24) continue; S.ball(x - this.x0, y - 0.05, z - this.z0, 0.42 + q * 0.16, 0.24 + e * 0.12, 0.36, 6, col, M.IVY); if (e > 0.4) S.ball(x + nx * 0.1 - this.x0, y - 0.25 - e * 0.55, z + nz * 0.1 - this.z0, 0.3, 0.3 + e * 0.4, 0.2, 5, col, M.IVY); }
+      if (o.ivy !== 0) for (let t = 0.35; t < l - 0.2; t += 0.78) { const q = hash(t * 3.7 + ax + bz), e = hash(t * 1.9 + az), y = this.y(ax + ux * t + nx * 0.7, az + uz * t + nz * 0.7) + h * 0.99, x = ax + ux * t + nx * 0.22, z = az + uz * t + nz * 0.22, col = [0x9fb653, 0x8aa84a, 0xb0c262][Math.floor(q * 3)]; if (hash(Math.floor((t + ax) / 3.1) * 7.7 + az) < 0.24) continue; S.ball(x - this.x0, y - 0.05, z - this.z0, 0.5 + q * 0.16, 0.26 + e * 0.12, 0.38, 5, col, M.IVY); if (e > 0.5) S.ball(x + nx * 0.1 - this.x0, y - 0.25 - e * 0.55, z + nz * 0.1 - this.z0, 0.3, 0.3 + e * 0.4, 0.2, 5, col, M.IVY); }
       this.B.block([[ax, az], [bx, bz], [bx + nx * 0.6, bz + nz * 0.6], [ax + nx * 0.6, az + nz * 0.6]].map(([x, z]) => [x - this.x0, z - this.z0]), Math.min(this.y(ax, az), this.y(bx, bz)) - 0.4, Math.max(this.y(ax, az), this.y(bx, bz)) + h);
     }
     return this;
@@ -213,7 +214,7 @@ export class Kit {
     // A column with bulges, which narrows only near its rounded top.
     const S = this.S, y = this.y(x, z), r = h * 0.33, F = [1.32, 1.08, 1.0, 0.94, 0.8, 0.6, 0.28], N = 10, tower = (X: number, Z: number, H: number, w: number, s: number) => {
       const at = (i: number, k: number) => { const j = i % N, a = ((j + 0.35 * Math.sin(k * 1.9 + s)) / N) * 6.283, q = w * F[k] * (0.78 + 0.3 * hash(s + j * 3.7) + 0.16 * hash(s + j * 1.3 + k * 5.1)); return this.p(X + Math.cos(a) * q, y + (k ? H * (k / 6) * (0.94 + 0.06 * hash(s + j + k)) : -0.3), Z + Math.sin(a) * q); }, c = this.p(X, y + H * 1.03, Z);
-      for (let i = 0; i < N; i++) { for (let k = 0; k < 6; k++) { const f = shadeOf(0x9c6a4c, 0.84 + 0.2 * hash(s + (i % N) * 1.7 + k * 0.5) + k * 0.02); S.quad(at(i + 1, k), at(i, k), at(i, k + 1), at(i + 1, k + 1), f, M.ROCK); } S.quad(at(i + 1, 6), at(i, 6), c, c, 0xaa7855, M.ROCK); }
+      for (let i = 0; i < N; i++) { for (let k = 0; k < 6; k++) { const f = shadeOf(0x9c6a4c, 0.84 + 0.2 * hash(s + (i % N) * 1.7 + k * 0.5) + k * 0.02); S.quad(at(i + 1, k), at(i, k), at(i, k + 1), at(i + 1, k + 1), f, M.ROCK); } S.tri(at(i + 1, 6), at(i, 6), c, 0xaa7855, M.ROCK); }
     };
     tower(x, z, h, r, seed); const a = hash(seed) * 6.3; tower(x + Math.cos(a) * r * 1.05, z + Math.sin(a) * r * 1.05, h * 0.62, r * 0.7, seed + 5); tower(x + Math.cos(a + 2.2) * r, z + Math.sin(a + 2.2) * r, h * 0.42, r * 0.62, seed + 9);
     this.B.post(x - this.x0, z - this.z0, r * 1.2, y - 0.4, y + h * 0.8);
@@ -230,7 +231,7 @@ export class Kit {
 
   /** Heap of round field stones along a line, with a shrub or two behind them. */
   cobbles(line: P2[], seed = line[0][0]) {
-    for (let i = 1; i < line.length; i++) { const [ax, az] = line[i - 1], [bx, bz] = line[i], l = Math.hypot(bx - ax, bz - az); for (let t = 0.1; t < l; t += 0.27) for (let j = 0; j < 2; j++) { const q = hash(seed + t * 9.1 + j * 3.3 + bz), w = (j ? -1 : 1) * 0.13 + (q - 0.5) * 0.2, x = ax + ((bx - ax) * t) / l - ((bz - az) / l) * w, z = az + ((bz - az) * t) / l + ((bx - ax) / l) * w, r = 0.12 + 0.09 * hash(q * 91), P = this.p(x, this.y(x, z) + r * 0.45 + (q > 0.72 ? 0.17 : 0), z); this.S.ball(P[0], P[1], P[2], r * 1.25, r * 0.85, r, 5, [0xa8a092, 0x8d8578, 0xb9ae9b, 0x9a8f86][Math.floor(q * 4)], M.ROCK); } }
+    for (let i = 1; i < line.length; i++) { const [ax, az] = line[i - 1], [bx, bz] = line[i], l = Math.hypot(bx - ax, bz - az); for (let t = 0.1, i = 0; t < l; t += 0.36, i++) for (let j = 0; j < 1 + (i & 1); j++) { const q = hash(seed + t * 9.1 + j * 3.3 + bz), w = (j ? -1 : 1) * 0.13 + (q - 0.5) * 0.2, x = ax + ((bx - ax) * t) / l - ((bz - az) / l) * w, z = az + ((bz - az) * t) / l + ((bx - ax) / l) * w, r = 0.12 + 0.09 * hash(q * 91), P = this.p(x, this.y(x, z) + r * 0.45 + (q > 0.72 ? 0.17 : 0), z); this.S.ball(P[0], P[1], P[2], r * 1.35, r * 0.9, r * 1.1, 4, [0xa8a092, 0x8d8578, 0xb9ae9b, 0x9a8f86][Math.floor(q * 4)], M.ROCK); } }
     return this;
   }
 

@@ -89,7 +89,7 @@ function boardwalk(k: Kit, s0: number, s1: number) {
     if (s + G < s1 + 1.5) for (const e of [1, -1]) if (high(s, e * 1.35) > 1.6 && high(s + G, e * 1.35) > 1.6) for (const [h, g] of [[-0.45, WATER + 0.05], [0, 0]] as const) { const a = at(s, e * 1.44), b = at(s + G, e * 1.44); if (h) D.beam([a[0], a[1] + h, a[2]], [b[0], g, b[2]], 0.13, PILE, M.BOARDS); else D.beam([a[0], WATER + 0.05, a[2]], [b[0], b[1] - 0.45, b[2]], 0.13, PILE, M.BOARDS); }
   }
   for (const [from, to, side] of RUNS) { const a = Math.max(s0, from), b = Math.min(s1, to); if (b - a < 0.6) continue; const m = Math.max(1, Math.round((b - a) / 3.8)); rail(p, Array.from({ length: m + 1 }, (_, i) => at(a + ((b - a) * i) / m, side * (WIDE - 0.08)))); }
-  k.extra.push(B.mesh());
+  { const m = B.mesh(); k.extra.push(m); k.each.push((_, d) => { m.castShadow = d < 95; }); }
   // Benches on the land side, facing the water.
   for (let s = Math.ceil(s0 / 62) * 62 + 20; s < s1 - 3; s += 62) { const [x, z] = LOOP.off(s, WIDE + 0.75), [u, v] = LOOP.off(s, 0); if (k.g.world.surface(x, z).water || height(s) - k.ground(x, z) > 0.7) continue; bench(p, [x - k.x, k.ground(x, z), z - k.z], Math.atan2(-(v - z), u - x)); }
 }
@@ -121,7 +121,7 @@ function decks(k: Kit) {
     B.quad(q.map((v): P3 => [v[0] - k.x, v[1] - k.y - 0.004, v[2] - k.z]), [[0, 0], [l, 0], [l, w], [0, w]]); p.floors.quad(q[0], q[1], q[2], q[3], 0.3, C.BOARDWALK);
     for (const [i, j] of [[0, 1], [2, 3]]) D.quad([q[i][0] - k.x, q[i][1] - 0.3, q[i][2] - k.z], [q[j][0] - k.x, q[j][1] - 0.3, q[j][2] - k.z], [q[j][0] - k.x, q[j][1], q[j][2] - k.z], [q[i][0] - k.x, q[i][1], q[i][2] - k.z], EDGE, 0, true);
   }
-  k.extra.push(B.mesh());
+  { const m = B.mesh(); k.extra.push(m); k.each.push((_, d) => { m.castShadow = d < 95; }); }
   for (const [q, a] of [[[1437.6, 371.2], 1.05], [[1441.4, 376.4], 0.2], [[1482.4, 275.6], -0.9]] as [XZ, number][]) bench(p, L(q, 4.5), a);
 }
 
@@ -214,8 +214,8 @@ export function southPond(g: Game) {
   for (const { ring } of DECKS) { const mx = ring.reduce((s, q) => s + q[0], 0) / ring.length, mz = ring.reduce((s, q) => s + q[1], 0) / ring.length; flood(g, ring.map(([x, z]): XZ => [mx + (x - mx) * 1.4, mz + (z - mz) * 1.4]), [C.PIER], C.POND, WATER); }
   { const m = POND.length, band = POND.map((q, i): XZ => { const a = POND[(i + m - 1) % m], b = POND[(i + 1) % m], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, w = 7 + Math.sin(i * 1.7) * 2.5, nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l, out = inRing(FLAT, q[0] + nx, q[1] + nz) ? -1 : 1; return [q[0] + nx * out * w, q[1] + nz * out * w]; }); repave(g, band, { [C.MEADOW]: C.GRASS }, true); }
   for (let s = 0; s < LOOP.length; s += 40) g.world.clearing(strip(s, Math.min(LOOP.length, s + 40), 2.6), { trees: false, cars: false }); for (const { ring } of DECKS) g.world.clearing(ring, { trees: false, cars: false });
-  const n = Math.round(LOOP.length / 180); for (let i = 0; i < n; i++) { const a = (LOOP.length * i) / n, b = (LOOP.length * (i + 1)) / n, [x, z] = LOOP.off((a + b) / 2, 0); group(g, `boards${i}`, x, z, 290, (k) => boardwalk(k, a, b)); }
-  group(g, 'ponddecks', 1470, 330, 300, decks); group(g, 'pondbridge', BRIDGE.x, BRIDGE.z, 380, bridge);
-  group(g, 'pondsays', 1460, 270, 230, ...SAYS.map((_, i) => (k: Kit) => says(k, i)));
+  const n = Math.round(LOOP.length / 180); for (let i = 0; i < n; i++) { const a = (LOOP.length * i) / n, b = (LOOP.length * (i + 1)) / n, [x, z] = LOOP.off((a + b) / 2, 0); group(g, `boards${i}`, x, z, 290, (k) => { k.cast = 95; boardwalk(k, a, b); }); }
+  group(g, 'ponddecks', 1470, 330, 300, (k) => { k.cast = 110; decks(k); }); group(g, 'pondbridge', BRIDGE.x, BRIDGE.z, 380, (k) => { k.cast = 130; bridge(k); });
+  group(g, 'pondsays', 1460, 270, 230, ...SAYS.map((_, i) => (k: Kit) => { k.cast = 0; says(k, i); }));
   for (let x = 1336; x < 1600; x += TILE) for (let z = 46; z < 440; z += TILE) { const cx = x + TILE / 2, cz = z + TILE / 2; if (Math.abs(shore(cx, cz)) < 26 + TILE * 0.71) for (const fine of [false, true]) group(g, `reeds${fine ? 1 : 0}:${x},${z}`, cx, cz, fine ? 70 : 165, (k) => plants(k, x, z, fine)); }
 }

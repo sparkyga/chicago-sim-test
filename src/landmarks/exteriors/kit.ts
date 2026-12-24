@@ -142,6 +142,8 @@ export class Kit {
   private boards = new Boards();
   readonly each: ((dt: number, dist: number) => void)[] = [];
   readonly extra: THREE.Object3D[] = [];
+  /** How near the player has to be for the solid parts to throw shadows. Every caster is drawn twice more, so small and distant things had better not. */
+  cast = Infinity;
 
   constructor(readonly g: Game, readonly x: number, readonly z: number) { this.y = g.world.surface(x, z).y; }
 
@@ -161,7 +163,7 @@ export class Kit {
   built(): Built {
     const root = new THREE.Group(), b = this.boards.mesh();
     if (this.T.v) fold(this.S, this.T);
-    if (this.S.v) root.add(shell(this.S));
+    if (this.S.v) { const m = shell(this.S), far = this.cast; root.add(m); if (far <= 0) m.castShadow = false; else if (far < Infinity) this.each.push((_, d) => { m.castShadow = d < far; }); }
     // Signs are painted a little at a time while the player is still on the way, and at once when he is near or on a jump.
     if (b) { root.add(b.mesh); this.each.unshift((dt, d) => { if (!b.mesh.visible) b.paint(d < 110 || !this.g.settled ? Infinity : Math.max(3, dt * 250)); }); }
     if (this.extra.length) root.add(...this.extra);
