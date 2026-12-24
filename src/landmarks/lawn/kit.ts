@@ -106,6 +106,7 @@ export class Kit {
     this.dots = new Many(S, DOTS + 1);
     this.dots.mesh.visible = false; this.dots.mesh.name = 'lawn-dots';
     for (let i = 0; i < 4; i++) { const e = el('div'); e.style.cssText = MARK; e.hidden = true; g.hud.root.append(e); this.words.push({ e, tag: '', x: 0, y: 0, z: 0, t: 0, px: 0, pz: 0 }); }
+    this.people.root.userData.people = this.people; // for film strips
     g.stage.scene.add(this.dots.mesh, this.people.root);
     g.each.push((dt) => this.each(dt));
   }

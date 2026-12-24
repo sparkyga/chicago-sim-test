@@ -459,7 +459,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .is-touch .card h1 { font-size: 46px; }
 
 /* A round of a small game, an act with `game`: the picture belongs to it. What it says moves up to where the map was. */
-.is-touch.playing :is(.mini, .xp, .topkeys, .tl) { display: none; }
+.is-touch.playing :is(.mini, .xp, .topkeys, .tl, .live) { display: none; }
 
 @media (orientation: portrait) {
   .is-touch .note { max-width: calc(100vw - 152px); } /* clear of the keys on the right, however many lines there are */
