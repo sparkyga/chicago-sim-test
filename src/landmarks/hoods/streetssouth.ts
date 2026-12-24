@@ -396,7 +396,6 @@ function moeller(k: Kit) {
 function palatine(k: Kit) {
   const c = 0xdcd5c5, red = 0x874538, frame = 0x26282a;
   for (const [w, n] of [[[-1607.33, 1655.94, -1613.23, 1650.86], 3], [[-1613.23, 1650.86, -1633.38, 1673.86], 10]] as [[number, number, number, number], number][]) {
-    if (n === 10) w.push(...w.splice(0, 2)); // the side street runs the other way
     const [, D, W, H] = front(k, w, 34.4); slab(D, -W / 2, W / 2, 3.9, 8.7, 0.16, c); slab(D, -W / 2, W / 2, 8.7, H - 0.3, 0.1, red, B);
     const at = even(W, n, 1.25, 0.5), u = (W - 1) / n; rows(D, 0.16, [{ y: 5.0, h: 2.75, at: even(W, n, u - 0.55, 0.5), cols: 3, trim: c, frame }]); rows(D, 0.1, Array.from({ length: 6 }, (_, i) => ({ y: 9.55 + i * 3.02 + (i === 5 ? 0.45 : 0), h: 1.85, at, trim: c, frame })));
     for (const [y, h, d] of [[4.05, 0.3, 0.34], [8.6, 0.4, 0.42], [24.35, 0.45, 0.3], [24.8, 0.14, 0.44], [H - 1.75, 0.3, 0.3]]) D.box(d / 2, y, 0, d, h, W + d * 0.5, c, CUT, 'k'); slab(D, -W / 2, W / 2, H - 1.5, H - 0.35, 0.18, c); D.box(0.3, H - 0.25, 0, 0.75, 0.26, W + 0.7, c, CUT);
