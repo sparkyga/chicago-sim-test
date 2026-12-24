@@ -91,9 +91,10 @@ export function apron(k: Kit, ring: XZ[], d: number, color = 0xb9b4a8) {
 function piles(k: Kit, L: XZ[], top = 2.35) {
   for (let i = 0; i + 1 < L.length; i++) {
     let [a, b] = [L[i], L[i + 1]]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l; if (k.ground(a[0] / 2 + b[0] / 2 + nx * 6, a[1] / 2 + b[1] / 2 + nz * 6) > k.ground(a[0] / 2 + b[0] / 2 - nx * 6, a[1] / 2 + b[1] / 2 - nz * 6)) [a, b] = [b, a]; // +x to the water
-    const ox = (-(b[1] - a[1]) / l) * 4.6, oz = ((b[0] - a[0]) / l) * 4.6, p = k.wall(a[0] + ox, a[1] + oz, b[0] + ox, b[1] + oz, 0), D = p.draw, n = Math.round(l / 1.7), w = l / n, c = [0xa9704f, 0x9a6246, 0xb57d59];
+    const ox = (-(b[1] - a[1]) / l) * 5.3, oz = ((b[0] - a[0]) / l) * 5.3, p = k.wall(a[0] + ox, a[1] + oz, b[0] + ox, b[1] + oz, 0), D = p.draw, n = Math.round(l / 1.7), w = l / n, c = [0xa9704f, 0x9a6246, 0xb57d59];
+    D.quad([-0.02, -0.8, l / 2], [-0.02, -0.8, -l / 2], [-0.02, top, -l / 2], [-0.02, top, l / 2], 0x95603f, G); // one sheet behind them, which stays when the piles are too narrow to be drawn
     for (let j = 0; j < n; j++) { const z = -l / 2 + (j + 0.5) * w, o = j % 2 ? 0 : 0.42; D.quad([o, -0.8, z + w * 0.36], [o, -0.8, z - w * 0.36], [o, top, z - w * 0.36], [o, top, z + w * 0.36], c[(j * 7) % 3], G); D.quad([0.42 - o, -0.8, z + w * 0.64], [o, -0.8, z + w * 0.36], [o, top, z + w * 0.36], [0.42 - o, top, z + w * 0.64], 0x7a4c38, G, true); }
     D.box(0.2, top - 0.12, 0, 0.8, 0.3, l + 0.2, 0x7d553f, G); p.block([[-0.4, -l / 2], [0.4, -l / 2], [0.4, l / 2], [-0.4, l / 2]], -1.5, top);
-    const m = Math.round(l / 6); for (let j = 0; j < m; j++) { const at = (t: number, x: number): [number, number, number] => { const z = l / 2 - (l * t) / m, y = x > -1 ? top : Math.max(top, p.under(x, z)) + 0.02; return [x, y, z]; }, q = [at(j, -0.3), at(j, -9.5), at(j + 1, -9.5), at(j + 1, -0.3)] as const; D.quad(q[3], q[2], q[1], q[0], 0xbdb6a5, M.ROCK, true); p.floors.quad(p.world(...q[0]), p.world(...q[1]), p.world(...q[2]), p.world(...q[3]), 0.5); }
+    const m = Math.round(l / 6); for (let j = 0; j < m; j++) { const at = (t: number, x: number): [number, number, number] => { const z = l / 2 - (l * t) / m, y = x > -1 ? top : Math.max(top, p.under(x, z)) + 0.02; return [x, y, z]; }, q = [at(j, 0), at(j, -10), at(j + 1, -10), at(j + 1, 0)] as const; D.quad(q[3], q[2], q[1], q[0], 0xbdb6a5, M.ROCK, true); p.floors.quad(p.world(...q[0]), p.world(...q[1]), p.world(...q[2]), p.world(...q[3]), 0.5); }
   }
 }

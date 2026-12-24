@@ -17,6 +17,8 @@ export function gooseisland(g: Game) {
   quarter(g, 'josaphatparish', -1080, -390, [['josaphat', -1080, -405, 700, josaphat], ['josaphatschool', -1086, -352, 260, josaphatSchool]]);
   group(g, 'wrigleylantern', -586, 1241, 500, wrigleyLantern);
   group(g, 'loft1315', -536, 1603, 200, loft1315);
+  // The survey took the belts and piles of the yard for a tower, and a wall of blocks for a shed. The river shows neither (photo of 2024).
+  for (const [x, z, r] of [[82, 2492.5, 12], [-87.7, 2374, 9]]) { clear(g, x, z, r, { trees: false, furniture: false, buildings: true }); g.world.lowerFar([[x - r * 2, z - r * 2], [x - r * 2, z + r * 2], [x + r * 2, z + r * 2], [x + r * 2, z - r * 2]], 0.5, 6); }
   clear(g, 80, 2470, 34); clear(g, 30, 2460, 26); group(g, 'yard32', 60, 2460, 420, yard32);
   clear(g, -70, 2362, 30); clear(g, -40, 2400, 22); group(g, 'ogdenyard', -80, 2355, 350, ogdenYard);
   g.world.clearing([[-1419, -142], [-1361, -57], [-1337, -73], [-1332, -66], [-1316, -76.5], [-1373.5, -161], [-1398.5, -144.5], [-1404, -152]], { trees: false, furniture: false, cars: false, buildings: true });
