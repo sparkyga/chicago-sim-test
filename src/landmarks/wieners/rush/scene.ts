@@ -70,7 +70,7 @@ export class Scene {
   private spill: THREE.Mesh[] = []; private spilt: number[] = Array(N).fill(-9);
   private packet: THREE.BufferGeometry; private flying: Flight[] = []; readonly sill: THREE.Mesh[] = []; private pack: THREE.Mesh[] = [];
   private face: number[] = Array(N).fill(0); private want: number[] = Array(N).fill(0); private pulse: number[] = Array(N).fill(-9);
-  private flakes: THREE.Points; private steam: ReturnType<typeof steam>; private hat: THREE.Mesh; readonly best = new Board();
+  private flakes: ReturnType<typeof snow>; private steam: ReturnType<typeof steam>; private hat: THREE.Mesh; readonly best = new Board();
   private led: { mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial>; map: THREE.CanvasTexture; n: number };
   /** The picture is higher than wide: then the tubs go by behind the dog, instead of the dog along the tubs. */
   tall = false;
@@ -100,7 +100,7 @@ export class Scene {
     const pom = tool((s) => s.ball(0, 0, 0, 0.058, 0.055, 0.058, 9, 0xf7f1df), K.wet);
     // Held across the chest, on both palms.
     this.crowd = new Crowd(g, () => { const h = new THREE.Group(), m = new THREE.Mesh(this.packet, this.paper); m.scale.setScalar(1.02); m.rotation.set(PI / 2, 0, PI / 2, 'ZXY'); m.position.set(-0.11, -0.085, -0.075); h.add(m); return h; }, pom);
-    this.flakes = snow(); root.add(this.flakes);
+    this.flakes = snow(); root.add(this.flakes.points);
     this.led = this.board(); this.steam = steam();
     { const s = new Shape(); paperHat(s, lying); this.hat = solid(s, true); this.hat.position.set(0.24, 1.03, -8.92); this.hat.rotation.y = 0.95; this.hat.scale.setScalar(1.15); this.hat.visible = false; }
     root.add(this.led.mesh, this.steam.points, this.hat, this.best.mesh); this.record();
@@ -133,7 +133,7 @@ export class Scene {
   rest() {
     this.playing = false; this.given = -1; this.face.fill(0); this.want.fill(0); this.face.forEach((f, i) => this.kitchen.turn(i, f));
     for (const s of this.served) { s.bar = null; s.dog.group.visible = false; }
-    for (const m of [...this.sill, ...this.pack, ...this.held, ...this.spill, this.squeeze, this.shake, this.flakes, this.led.mesh]) m.visible = false;
+    for (const m of [...this.sill, ...this.pack, ...this.held, ...this.spill, this.squeeze, this.shake, this.flakes.points, this.led.mesh]) m.visible = false;
     this.stand.visible = this.salt.visible = true; this.flying = []; this.spilt.fill(-9);
     this.kitchen.home(this.tall); this.used.fill(0); this.kitchen.tubs.forEach((t, i) => { this.level(i); t.card.scale.setScalar(1); });
     this.arms.root.visible = false;
@@ -186,7 +186,7 @@ export class Scene {
     this.packets(T);
     this.spilt.forEach((t, i) => { const m = this.spill[i]; if (!m.visible) return; const k = T - t; m.scale.setScalar(k < 0.05 ? 0.5 + k * 10 : 1 - smooth((k - 2.6) / 0.4)); if (k > 3) m.visible = false; if (tall) m.position.z = MID + 0.02; });
     const f = T - this.flash; LIGHT.uGlow.value.z = f > 0 && f < 0.4 ? 1 - f / 0.4 : 0;
-    this.flakes.visible = this.playing && this.g.stage.conditions.snow > 0.05;
+    { const c = this.g.stage.conditions; this.flakes.set(this.playing && (c.snow > 0.05 || c.rain > 0.05), c.rain > c.snow); }
     { const d = this.served.find((v) => v.dog.group.visible && v.dog.plain.visible)?.dog.group.position; this.steam.set(1, d?.x ?? 0, d ? d.y + 0.06 : -9, d?.z ?? 0, 0); }
   }
 
@@ -311,7 +311,7 @@ export class Scene {
   /** The sign with the number, if there is room for it: a phone has the panel in that corner. */
   sign(room: boolean) { const m = this.led.mesh; m.visible = room; if (room) { m.position.set(-0.3, 1.74, along(-0.15)); m.scale.setScalar(0.82); m.rotation.set(0, -PI / 2 + 0.49, 0); } }
 
-  dispose() { this.arms.dispose(); this.crowd.dispose(); this.kitchen.dispose(); this.flakes.geometry.dispose(); }
+  dispose() { this.arms.dispose(); this.crowd.dispose(); this.kitchen.dispose(); this.flakes.points.geometry.dispose(); }
 }
 const HOLD: P3 = [0, 0, 0], RIGHT: Hand = { at: [0, 0, 0], palm: [0.15, -1, -0.1], tips: [0.75, -0.65, -0.15], grip: 0.5 }, LEFT: Hand = { at: [0, 0, 0], palm: [0.3, -0.5, 1], tips: [0.75, -0.35, 0.4], grip: 0.25 };
 
@@ -331,10 +331,18 @@ function steam() {
   return { points: o, set(on: number, x: number, y: number, z: number, out: number) { u.uAt.value.set(x, y, z, on); u.uOut.value = out; o.visible = on > 0; } };
 }
 
-/** Snow behind the window: the weather of the city stays away from whoever is under a roof. */
+/** Snow or rain behind the window: the weather of the city stays away from whoever is under a roof. Rain is a thin line in a square, 25 cm long. */
 function snow() {
   const n = 260, g = new THREE.BufferGeometry(), p = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) p[i] = Math.random();
   g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(3, 1, -8), 9);
-  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uTime: U.uTime, uNight: U.uNight, uH: { value: 1 } }, vertexShader: 'uniform float uTime; varying float a; void main() { vec3 s = position; float v = 0.55 + 0.35 * s.y; vec3 p = vec3(0.7 + s.x * 5.5, mod(s.y * 3.4 - uTime * v, 3.4) - 0.3, -13.0 + mod(s.z * 10.0 + 0.35 * sin(uTime * 0.7 + s.x * 40.0) + uTime * 0.12, 10.0)); vec4 q = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * q; gl_PointSize = clamp(projectionMatrix[1][1] * 9.0 / -q.z, 1.5, 9.0) * (0.7 + 0.6 * s.z); a = 0.75; }', fragmentShader: 'uniform float uNight; varying float a; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(mix(vec3(0.95), vec3(0.80, 0.78, 0.76), uNight), a * smoothstep(1.0, 0.35, d));\n#include <colorspace_fragment>\n}' });
-  const o = new THREE.Points(g, m); o.renderOrder = 4; o.visible = false; return o;
+  const u = { uTime: U.uTime, uNight: U.uNight, uH: { value: 800 }, uRain: { value: 0 } };
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: u, vertexShader: `uniform float uTime, uRain, uH; varying float size; void main() { vec3 s = position; float v = mix(0.55 + 0.35 * s.y, 5.5 + 2.5 * s.x, uRain), sway = (1.0 - uRain) * 0.35 * sin(uTime * 0.7 + s.x * 40.0);
+    vec3 p = vec3(0.7 + s.x * 5.5, mod(s.y * 3.4 - uTime * v, 3.4) - 0.3, -13.0 + mod(s.z * 10.0 + sway + uTime * 0.12, 10.0)); vec4 q = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * q;
+    float k = projectionMatrix[1][1] / -q.z; gl_PointSize = size = uRain > 0.5 ? min(180.0, 0.25 * k * uH * 0.5) : clamp(k * 9.0, 1.5, 9.0) * (0.7 + 0.6 * s.z); }`,
+    fragmentShader: `uniform float uNight, uRain; varying float size; void main() { vec2 c = gl_PointCoord - 0.5; float line = max(0.0, 1.0 - abs(c.x) * size / 1.1) * (1.0 - 2.0 * abs(c.y)) * 0.5, flake = 0.75 * smoothstep(1.0, 0.35, length(c) * 2.0);
+      gl_FragColor = vec4(uRain > 0.5 ? mix(vec3(0.86, 0.90, 0.95), vec3(0.74, 0.72, 0.70), uNight) : mix(vec3(0.95), vec3(0.80, 0.78, 0.76), uNight), uRain > 0.5 ? line : flake);
+      #include <colorspace_fragment>
+    }` });
+  const o = new THREE.Points(g, m); o.renderOrder = 4; o.visible = false; o.onBeforeRender = (r) => { u.uH.value = r.domElement.height; };
+  return { points: o, set(on: boolean, rain: boolean) { o.visible = on; u.uRain.value = rain ? 1 : 0; } };
 }
