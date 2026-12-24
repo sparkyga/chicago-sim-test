@@ -24,7 +24,7 @@ Clark, Broadway, Halsted, Lincoln, Belmont, Diversey, Ashland and Addison. Score
 | 1138 W Belmont; 3029 to 3037 and 2575 N Lincoln | photos | on walls: balustrades, long awning, white diner | 3 | 7 |
 | 38 more fronts on all eight streets | one photo each, often only a part of the front | page | 4 | 6 |
 
-Taken out again, because the builders of the neighborhoods have the same houses: 14 pages and five pieces by hand around Lincoln, Belmont and Ashland and at Clark and Diversey, later the hotel at 2616 N Clark, 3140 N Sheffield, 3248 N Lincoln and three pages on Lincoln Avenue near Fullerton.
+Taken out again, because the builders of the neighborhoods have the same houses: 14 pages and five pieces by hand around Lincoln, Belmont and Ashland and at Clark and Diversey, later the hotel at 2616 N Clark, 3140 N Sheffield, 3248 N Lincoln, 3160 N Broadway and three pages on Lincoln Avenue near Fullerton.
 
 ## Weak
 
