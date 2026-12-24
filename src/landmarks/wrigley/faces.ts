@@ -15,8 +15,13 @@ const live = new Map<FaceName, { c: CanvasRenderingContext2D; t: THREE.CanvasTex
 
 export function repaint(n: FaceName) { const f = live.get(n); if (!f) return; f.c.save(); PAINT_FACE[n](f.c, ...FACE_SIZE[n]); f.c.restore(); f.t.needsUpdate = true; }
 
+/** Paint only a part of a face: `draw` gets its canvas and says whether it has painted anything. False if there is no such face just now. */
+export function touch(n: FaceName, draw: (c: CanvasRenderingContext2D) => boolean): boolean { const f = live.get(n); if (!f) return false; f.c.save(); if (draw(f.c)) f.t.needsUpdate = true; f.c.restore(); return true; }
+/** How much the scoreboard glows by night. */
+export const GLOW = { value: 0.35 };
+
 /** Flat face, `w` by `h` metres, facing local +z with +x to the reader's right. */
-export function face(n: FaceName, w: number, h: number, lit: number): THREE.Mesh {
+export function face(n: FaceName, w: number, h: number, lit: number | { value: number }): THREE.Mesh {
   const e = document.createElement('canvas');
   [e.width, e.height] = FACE_SIZE[n];
   const t = new THREE.CanvasTexture(e);
@@ -104,7 +109,7 @@ const clockFace: Painter = (c, w) => {
 export function faceMeshes(K: Kit): { list: THREE.Object3D[]; setClock: (hours: number) => void; dispose: () => void } {
   const list: THREE.Object3D[] = [], hang = (m: THREE.Object3D, x: number, y: number, z: number, nx: number, nz: number) => { m.position.set(x - K.x, y, z - K.z); m.rotation.y = Math.atan2(nx, nz); list.push(m); return m; };
   const [bx, bz] = boardAt(0, 0.07);
-  hang(face('board', BOARD.half * 2 - 0.1, BOARD.y1 - BOARD.y0 - 0.1, 0.35), bx, (BOARD.y0 + BOARD.y1) / 2, bz, BOARD.nx, BOARD.nz);
+  hang(face('board', BOARD.half * 2 - 0.1, BOARD.y1 - BOARD.y0 - 0.1, GLOW), bx, (BOARD.y0 + BOARD.y1) / 2, bz, BOARD.nx, BOARD.nz);
   SCREENS.forEach((s, i) => hang(face(i ? 'right' : 'left', s.half * 2, s.y1 - s.y0, 1.1), s.x + s.nx * 0.04, (s.y0 + s.y1) / 2, s.z + s.nz * 0.04, s.nx, s.nz));
   // Clock: dial and two hands.
   const e = document.createElement('canvas'); e.width = e.height = 256; clockFace(e.getContext('2d')!, 256, 256);

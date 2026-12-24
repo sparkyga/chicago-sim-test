@@ -30,13 +30,18 @@ By weight.
 14. At the driving range one arrives at the foot of the stairs, and nothing said that the tees are on the upper tier. Check in `lawn`.
 15. The map did not explain its flags. The last line of the tutorial says what green marks and flags are.
 
+Asked for afterwards by the conductor:
+
+16. **News in one line.** Vehicles, clothes and gestures that XP unlocks were a dozen lines in the first ten minutes. `hud.news(kind, names)` gathers them: one line of a kind, one at a time, and none while a task, a title, a question, a card, a game, a race or a menu is up. 700 XP at once gave eight lines, now three. More than four names become "and n more". What is still waiting when the page is closed is not told again; the garage and the Look tab have it. Check in `ui`.
+17. An upright phone shows one message at a time beside the tutorial.
+18. **The last two rows of the Music Box** are seen through one's own eyes, also in third person: over the shoulder half the picture was the wall of the way to the lobby.
+19. **Race comes first** in the card of a race on the map, and Enter starts it.
+20. The card of the clock stepped back behind messages when a tap opened it on an upright phone. It has the first rank while it is open. Check in `phone`.
+
 ## Open
 
-1. **Two messages and the tutorial at once on an upright phone** still reach the rider's head. Rare. Proposal: one message at a time while the tutorial shows, as short phones have it already.
-2. **Music Box, last row, seat at the aisle, third person:** the lens stands in the doorway behind the seat, half the picture is the lobby. Proposal: first person or a shorter distance for the last row.
-3. **"Get off" and "Ride the checker cab"** for a car one drives. "Get out" and "Drive" would be right. Several suites look for these words.
-4. **First laps on a phone sideways (640 x 360):** in the card on the map, Race comes third and wraps to a second line, Save this pin is below the edge. Proposal: Race first for a race.
-5. A dozen "New in Look" and "Unlocked" lines in the first ten minutes. None is wrong, together they are more than one reads.
+1. "Get off" and "Ride the checker cab" for a car one drives. Left as it is, as agreed.
+2. In the card of a race on a phone sideways (640 x 360) one still has to scroll to "Save this pin".
 
 ## What was good
 

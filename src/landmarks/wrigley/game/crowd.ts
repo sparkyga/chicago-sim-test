@@ -36,10 +36,13 @@ export class Crowd {
   private tune = 0;
   /** How exciting it is right now, 0 to 1: the murmur of the seats goes along. And how many more there are than these, as a share of a full house. */
   heat = 0; house = 0;
+  /** Everybody has gone home, whatever the hour: somebody wants to be alone here. */
+  away = false;
   constructor(private g: Game, private people: People) {}
 
   /** How many there should be now. */
   get size() {
+    if (this.away) return 0;
     const c = this.g.stage.conditions, h = chicagoHour(c.time), late = h >= 9 && h < 22 ? 1 : h >= 22 ? 0.45 : h < 1 ? 0.2 : h < 7 ? 0 : 0.3;
     return Math.round((this.g.settings.life === 0 ? 0 : this.g.settings.life === 2 ? MOST : 30) * late * (c.rain > 0.05 ? 0.3 : 1) * (c.snow > 0.05 ? 0.25 : 1) * (U.uSnow.value > 0.4 ? 0.7 : 1));
   }

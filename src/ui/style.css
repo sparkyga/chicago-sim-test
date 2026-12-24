@@ -139,6 +139,9 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .arrive.soft strong { font-size: clamp(28px, calc(3.6vw / var(--ui)), 46px); }
 .bare .corner, .bare .mid, .bare .dot, .bare .touch, .bare .arrive { visibility: hidden; }
 .bare .always { visibility: visible; }
+/* A show that needs the whole picture: only its keys stay. */
+.corner { transition: opacity .8s; }
+.story .corner:not(.br), .story.still .br { opacity: 0; }
 .no-showSign .sign, .no-showGrid .coord, .no-showArea :is(.area, .placeline), .no-showWay .way, .no-showCompass .strip, .no-showClock .live, .no-minimap .mini, .no-showXp :is(.xp, .gains), .no-showTitles .arrive, .no-showNotes .note:not(.speech, .always), .no-showTalk .speech, .no-showPrompt .prompt, .no-showRide .ride, .no-hints .hintline, .no-showDot .dot { display: none !important; }
 
 /* ---- live corner ---- */
@@ -674,6 +677,7 @@ body:not(.is-touch) .w1360.aloft:not(:has(.ask:not([hidden]))) .mid { bottom: au
   .is-touch:not(.playing) .hud:has(.pads > :nth-child(5)):not(:has(:is(.prompt, .ask):not([hidden]))) .mid { --r: calc(84px * var(--ui)); bottom: auto; top: calc(var(--edge) + (var(--head) + var(--br) + 15px) * var(--ui) + env(safe-area-inset-top)); transform-origin: 0 0; }
   .is-touch:not(.playing) .hud:has(.pads > :nth-child(5)):has(.mid :is(.note, .job:not([hidden]), .task:not([hidden]))) .arrive { bottom: calc((var(--floor) + 12px) * var(--ui) + env(safe-area-inset-bottom)); }
 }
+@media (orientation: portrait) { .is-touch .mid:has(.task:not([hidden])) .note:nth-last-child(n+2) { display: none; } }
 /* A small game has the screen of a phone to itself: only the clock, its own panel and its buttons stay. */
 .is-touch.playing .hud :is(.mini, .xp, .topkeys, .tl) { display: none; }
 .is-touch.playing .br { top: calc(var(--edge) + env(safe-area-inset-top)); right: auto; left: calc(var(--edge) + env(safe-area-inset-left)); justify-items: start; transform-origin: 0 0; }

@@ -4,6 +4,8 @@ import { arcade, each, globe, mine, volume, win } from './facade';
 import { box, label, lamplight, SERIF, type Kit, type Place } from './kit';
 import { bar, flat, pitched, roofed, walls, type XZ } from './roofs';
 import { LIME } from './statues';
+import { doorway } from '../thirteen/door';
+import { ID as THIRTEEN } from '../thirteen/plan';
 
 /** Two field houses in the parks: Waveland with its clock tower, and Hamlin Park. */
 const B = M.BRICK, ST = M.STONE, CUT = M.CONCRETE, ROOF = M.SHINGLE, Q = Math.PI / 2;
@@ -69,14 +71,14 @@ function tower(k: Kit, p: Place, brick: number, st: number, pale: number, wood: 
     return { x: wx, y: wy, z: wz, a: p.a + a, r: 0.92 };
   });
   // The door toward the park, in a round stone frame, and the way up to it.
-  p.frame(x0 + 0.25, 0, cz, Math.PI); { const h = 1.75, r = 0.98, N = 10; D.box(0.2, 1.6, 0, 0.4, 4, 3.3, st, ST, 'kb'); D.box(0.24, 3.65, 0, 0.56, 0.24, 3.5, pale, CUT, 'k');
-    D.quad([0.42, 0, r], [0.42, 0, -r], [0.42, h, -r], [0.42, h, r], wood, M.BOARDS); for (let i = 0; i < N; i++) { const a = (Math.PI * i) / N, b = (Math.PI * (i + 1)) / N, v = (t: number, e: number, dx: number) => [dx, h + Math.sin(t) * e, Math.cos(t) * e]; D.quad([0.42, h, 0], [0.42, h, 0], v(b, r, 0.42), v(a, r, 0.42), 0x3a4146, M.WINDOW); D.quad(v(a, r, 0.52), v(a, r + 0.26, 0.52), v(b, r + 0.26, 0.52), v(b, r, 0.52), pale, CUT, true); }
-    for (const s of [1, -1]) D.box(0.47, h / 2, s * (r + 0.13), 0.12, h, 0.26, pale, CUT, 'kb'); D.box(0.45, h, 0, 0.08, 0.12, r * 2, 0x5a3420, 0, 'k'); D.box(0.45, h / 2, 0, 0.05, h, 0.06, 0x5a3420, 0, 'k'); for (const y of [0.5, 1.3]) D.box(0.45, y, 0, 0.04, 0.08, r * 1.8, 0x24282a, 0, 'k'); for (const z of [-0.45, 0, 0.45]) D.box(0.46, h + 0.42, z, 0.05, 0.84, 0.05, 0x24282a, 0, 'k'); D.box(0.9, -0.12, 0, 1, 0.34, 2.9, st, CUT, 'kb');
+  p.frame(x0 + 0.25, 0, cz, Math.PI); { const h = 1.75, r = 0.98, N = 10; doorway(k, p, x0 + 0.25, cz, Math.PI, wood, st, ST); D.box(0.24, 3.65, 0, 0.56, 0.24, 3.5, pale, CUT, 'k');
+    for (let i = 0; i < N; i++) { const a = (Math.PI * i) / N, b = (Math.PI * (i + 1)) / N, v = (t: number, e: number, dx: number) => [dx, h + Math.sin(t) * e, Math.cos(t) * e]; D.quad([0.42, h, 0], [0.42, h, 0], v(b, r, 0.42), v(a, r, 0.42), 0x3a4146, M.WINDOW); D.quad(v(a, r, 0.52), v(a, r + 0.26, 0.52), v(b, r + 0.26, 0.52), v(b, r, 0.52), pale, CUT, true); }
+    for (const s of [1, -1]) D.box(0.47, h / 2, s * (r + 0.13), 0.12, h, 0.26, pale, CUT, 'kb'); D.box(0.45, h, 0, 0.08, 0.12, r * 2, 0x5a3420, 0, 'k'); for (const z of [-0.45, 0, 0.45]) D.box(0.46, h + 0.42, z, 0.05, 0.84, 0.05, 0x24282a, 0, 'k'); D.box(0.9, -0.12, 0, 1, 0.34, 2.9, st, CUT, 'kb');
     for (const s of [1, -1]) { D.box(0.5, 2.5, s * 1.45, 0.16, 0.4, 0.2, 0x24282a); D.ball(0.58, 2.5, s * 1.45, 0.1, 0.16, 0.1, 7, 0xffe9c0, M.LAMP); }
     p.board(2.2, 0.36, label('WOLFORD MEMORIAL TOWER 1931', '#5b5548', '#d8d0bb', { font: SERIF, weight: 700, pad: 0.1 }), 0.42, 3.22, 0, { px: 130, on: true }); }
   p.frame();
   flat(D, [[x0 + 0.3, z0 + 0.3], [x0 + 0.3, Z - 0.3], [X - 0.3, Z - 0.3], [X - 0.3, z0 + 0.3]], T + 0.05, 0x8f8a80, CUT); D.beam([cx, T, cz], [cx, T + 5, cz], 0.07, 0x2b2f31);
-  clocks(k, FACES);
+  clocks(k, FACES, undefined, () => (k.g.quests.has(THIRTEEN) ? 1 : 0)); // somebody has had a minute out of it
 }
 
 /** Hamlin Park's field house, by Dwight Perkins: long low brick rooms with grouped windows and globe lamps on the parapet, broad brown hipped roofs over the halls behind. */
