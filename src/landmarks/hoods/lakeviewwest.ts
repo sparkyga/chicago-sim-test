@@ -32,7 +32,7 @@ export function lakeviewwest(g: Game) {
   // Theaters, the tower and the corner of glass around Lincoln, Ashland and Belmont.
   clearWall(g, -1644, -2176, -1686.6, -2175.1, 6); group(g, 'belmonttheatre', -1665, -2176, 'chunk', belmont); clearWall(g, -1531.9, -2147, -1530.2, -2086, 5); group(g, 'lincolntheatre', -1526, -2125, 'chunk', lincoln);
   g.world.lowerFar([[-1639, -2383], [-1639, -2347], [-1565, -2347], [-1565, -2383]], 37.4); clearWall(g, -1621.6, -2349.2, -1566.7, -2350, 4, { doors: false }); group(g, 'lofttower', -1590, -2354, 1500, tower); clearWall(g, -1534, -2228, -1524.1, -2199, 5); group(g, 'wholefoods', -1524, -2210, 'chunk', wholefoods); clearWall(g, -1645.4, -2527, -1644.1, -2464, 4); group(g, 'lakeviewy', -1640, -2495, 260, ymca); group(g, 'targetsign', -1622, -2402, 220, target);
-  clearWall(g, -1601.3, -2197.4, -1587.1, -2197.6, 4, { doors: false }); group(g, 'belmontdeco', -1589, -2212, 260, deco); group(g, 'dinkels', -1694, -2490, 220, dinkels);
+  group(g, 'belmont1600', -1579, -2205, 260, deco); group(g, 'dinkels', -1694, -2490, 220, dinkels);
   clearWall(g, -1177.4, -1816.1, -1215.5, -1852.6, 5, { doors: false }); group(g, 'lincolnarches', -1198, -1832, 300, arches);
   clear(g, -1536, -2507, 10, { doors: true }); group(g, 'ashlanddrum', -1534.6, -2508, 300, drum);
   clearWall(g, -1545.4, -2876.7, -1545.6, -2861.9, 4, { doors: false }); group(g, 'artis', -1542, -2868, 260, artis);

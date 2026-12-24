@@ -25,7 +25,7 @@ Scores compare our building with its photograph, out of 10, by the builder's own
 | Whole Foods | one photo | on walls: corner of glass, doors, name | 2 | 7 |
 | Paulina Market, Diner Grill | one photo each | whole | 3 | 8 |
 | Stores at 3008 to 3032 N Lincoln, corner house 3000 | one photo, picture from the air | on walls: round windows, curved gables | 3 | 8 |
-| 1600 W Belmont | one photo of its edge | on walls: green, cream and gold panels | 2 | 6 |
+| 1600 W Belmont | one photo | on walls: black tile with white ornament, the drawing is the one of the main streets' builder. The first version here was wrong: green and gold panels after a photo of another house (5551 W Belmont) | 2 | 7 |
 | Dinkel's bakery | photo of the 1990s | page and sign | 3 | 7 |
 | 3036 N Lincoln | one photo | page | 3 | 7 |
 | Bank at 3335 N Ashland | part of one photo | page and glass drum | 2 | 6 |
