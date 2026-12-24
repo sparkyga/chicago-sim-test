@@ -79,7 +79,7 @@ export class World {
   overview!: Uint8Array;
   /** Lake or land far beyond the map: a square raster `n` cells wide, `res` metres each, centred on the origin. */
   outer!: { cls: Uint8Array; n: number; res: number; half: number };
-  /** Four bytes per 4 m cell: street-lamp light, distance from shore (quarter metres), openness of the water, unused. */
+  /** Four bytes per 4 m cell: street-lamp light, distance from shore and from the nearest beach (both in quarter metres, the beach in the last one), openness of the water. */
   private aux!: Uint8Array;
   private rough!: Int16Array;
   stats = { buildMs: 0, built: 0, errors: 0 };
@@ -445,8 +445,8 @@ export class World {
     return c.pl[v * 32 + u] * 0.01;
   }
 
-  /** Depth to the bed. Beaches shelve; everything else drops off. */
-  depth(x: number, z: number, cls: number) { return cls === C.LAKE ? Math.min(3.4, 0.12 + this.shore(x, z) * 0.085) : cls === C.POND ? 1.3 : 2.6; }
+  /** Depth to the bed. Beaches shelve, grassy banks drop off fast; walls, docks and rocks stand in deep water. */
+  depth(x: number, z: number, cls: number) { return cls === C.LAKE ? Math.min(3.4, 0.12 + this.auxAt(x, z, 3) * 0.02125) : cls === C.POND ? 1.3 : 2.6; }
 
   /** Every deck over a point. Tracks reach a little way into the next chunk, so near a border the neighbours are asked too. */
   private decks(x: number, z: number, take: (y: number, th: number, cls: number) => void) {
