@@ -76,6 +76,10 @@ export function range(g: Game, kit: Kit) {
   const at = { x: 1239.4, z: -1553, look: [1217, -1567.5] as [number, number] };
   g.games.add({ id: 'drive', name: 'Long drive', say: (n) => `${n} yards`, medals: [215, 240, 252], top: 258, ...at }, { id: 'pins', name: 'Ten balls at the flags', say: (n) => `${n} of 100`, medals: [40, 65, 85], top: 95, ...at, spots: [{ name: 'Diversey, upper tier', ...at }, { name: 'Wrigley Field, upper deck', x: GATES.main.x, z: GATES.main.z, look: at_(26.5, 0) }] });
   g.sites.add({ id: 'range', x: 1262, z: -1598, r: 260, build });
+  // One arrives at the foot of the stairs. Until the first ball, say where the bays are.
+  const go = g.goTo.bind(g); let sent = false;
+  g.goTo = (x, z, o = {}) => { go(x, z, o); sent = x === at.x && z === at.z; };
+  g.each.push(() => { if (!sent || !g.settled) return; sent = false; if (g.store.data.best.drive === undefined && g.store.data.best.pins === undefined) g.hud.say('The tees are up the stairs, on the upper tier', 6); });
 
   const ringNet = new Float32Array(NET.flat());
   const field = (): Field => ({

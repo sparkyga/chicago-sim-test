@@ -8,7 +8,8 @@ import { PILES } from '../../src/landmarks/lawn/stones';
 import { CAROUSEL } from '../../src/landmarks/zoo/carousel';
 import { AT as STAND } from '../../src/landmarks/wieners/stand';
 import { CHAIRS, TOWELS } from '../../src/landmarks/beachhouse/sand';
-import { BLOWN } from '../../src/landmarks/jobs/dibs';
+import { BLOWN, SPOT as CURB } from '../../src/landmarks/jobs/dibs';
+import { live as evening } from '../../src/landmarks/july';
 import { SHIP } from '../../src/landmarks/beachhouse/plan';
 import { CHAIR as SHELL, CHAIRS as SHELLS, builder as laundry } from '../../src/landmarks/dryer/plan';
 import { NOOKS } from '../../src/landmarks/plates/list';
@@ -121,6 +122,8 @@ export async function take(s, label, x, z, { r = 3, y, answer } = {}) {
   }
   throw new Error(`Nobody offers "${label}" near ${x}, ${z}, only: ${[...seen].join(', ')}`);
 }
+/** Sitting there until second `at` of the show, with an answer to every question. */
+const newport = async (s, at) => { s.store.data.quests.dibs = 1; await s.go(CURB.x, CURB.z + 2.4); s.run(1); await take(s, 'Sit down', CURB.x, CURB.z + 1.2, { r: 1.2 }); while (s.game.act && evening.evening.t < at) { s.run(0.5, null, 1 / 20); if (s.game.asking) { s.tap('Digit1'); await pause(3); } } };
 /** Day jobs from the start, but with these records back already, and a hubcap. */
 const jobs = async (s, ...n) => { const c = s.store.data.counts; for (const k of Object.keys(c)) if (k.startsWith('record:') || k === 'step:records') delete c[k]; delete s.store.data.quests.records; for (const k of ['hubcap', 'cap', ...n]) c[`record:${k}`] = 1; for (const id of [...s.game.sites.live.keys()]) if (id.startsWith('records')) s.game.sites.drop(id); };
 const ride = (id, press, secs = 1.5, x, z) => async (s) => {
@@ -452,6 +455,10 @@ export const SCENES = {
   async weddingcard(s) { Object.assign(s.store.data.counts, { 'ext:coin': 1, 'wedding:due': 0 }); delete s.store.data.counts['wedding:read']; delete s.store.data.quests.wedding; s.conditions.time = new Date('2026-06-21T23:30:00-05:00'); await take(s, 'Open the tiny envelope', -2229, -2589.6, { r: 1 }); return { length: 2 }; },
   async sealions(s) { for (let i = 1; i <= 17; i++) s.store.data.counts[`lion:${i}`] = 1; delete s.store.data.quests.seventeen; await s.go(1700, 1300); s.run(0.4); await s.go(1294.5, -184.2, Math.PI); s.run(0.4); if (s.game.prompts.current?.label !== 'Listen') throw new Error(`no concert: ${s.game.prompts.current?.label}`); s.tap('KeyE'); s.run(5); return { length: 4 }; },
   async ork(s) { await fresh(s, 1246, -1500, 0.4); s.store.data.quests.seventeen = 1; s.game.gesture(EMOTES.findIndex((e) => e.id === 'ork')); s.run(1 / 60); return { length: 2.4 }; },
+  /** In the lawn chair on Newport Avenue: as July goes out from it, over a burger among the twelve, and as January comes back. */
+  async july(s) { await newport(s, 8.4); return { length: 4 }; },
+  async julyeat(s) { await newport(s, 58); return { length: 6 }; },
+  async julygo(s) { await newport(s, 132); return { length: 12 }; },
   async bottle(s) { await s.go(2146, 601); s.run(4.5); await take(s, 'Pick up the bottle', 2151, 601, { r: 2 }); return { length: 2.5 }; },
   /** The last night at the water, three times with the flashlight. Only for the suites: a strip has nothing to show here. */
   async bottleblink(s) { const c = s.conditions; Object.assign(c, { time: new Date('2026-07-10T23:10:00-05:00'), cloud: 0.1, visibility: 16000, rain: 0, wet: 0, wind: [2, 0] }); Object.assign(s.store.data.counts, { 'bottle:n': 6, 'bottle:read': 6, 'bottle:hat': 1 }); await s.go(2146, 601); s.run(4.5); await fresh(s, 2151.4, 601, -Math.PI / 2); s.run(0.4); const l = s.game.prompts.current?.label; if (l !== 'Blink three times') throw new Error(`no light at the water, only: ${l}`); s.tap('KeyE'); s.run(3.6); return { length: 2 }; },

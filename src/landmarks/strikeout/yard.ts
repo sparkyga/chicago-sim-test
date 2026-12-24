@@ -76,7 +76,8 @@ export function draw(w: World, y: Yard, F: Frame): Drawn {
     const c = Math.cos(e), s = Math.sin(e), { x: X, belt, roof, half } = CABINS[0], L = CARS[0][0] / 2, box = (x0: number, x1: number, w: number, y0: number, y1: number) => B.block([[x1, w], [x1, -w], [x0, -w], [x0, w]].map(([p, q]): [number, number] => [u + p * c + q * s, -v - p * s + q * c]), y0, y1);
     box(-L, L, half, h - 0.3, h + belt); box((X[0] + X[1]) / 2, (X[2] + X[3]) / 2, half - 0.1, h + belt, h + roof);
   });
-  cars.count = y.cars.length; cars.visible = cars.count > 0; /* without a car there are no colours, which its shader asks for */ cars.castShadow = cars.receiveShadow = true; cars.customDepthMaterial = parkedDepth(); cars.frustumCulled = false; // its corners are numbers, not places
+  if (!y.cars.length) { cars.setColorAt(0, col); cars.visible = false; } // without a colour the shader of the bodies cannot be built, not even for nothing
+  cars.count = y.cars.length; cars.castShadow = cars.receiveShadow = true; cars.customDepthMaterial = parkedDepth(); cars.frustumCulled = false; // its corners are numbers, not places
   // A milk crate beside the line.
   D.at(LINE + 0.55, g(LINE + 0.5, 1.3), -1.3, 0.3); for (const [x, z, sx, sz] of [[0.16, 0, 0.02, 0.34], [-0.16, 0, 0.02, 0.34], [0, 0.16, 0.34, 0.02], [0, -0.16, 0.34, 0.02]]) { for (const h of [0.03, 0.14, 0.25]) D.box(x, h, z, sx, 0.05, sz, 0x2c6a9c); } D.box(0, 0.015, 0, 0.32, 0.02, 0.32, 0x2c6a9c); D.at(0, 0, 0);
   B.post(LINE + 0.55, -1.3, 0.24, 0, 0.3);

@@ -5,7 +5,7 @@ import { Sketch } from '../../anim/modes';
 import { stand } from '../../game/avatar';
 import type { Game } from '../../game/game';
 import { EYE } from '../../player/player';
-import { ball as ballShape, bat as batShape, dye, GOLD, PALE, Signs, Trail, type Sign } from './cues';
+import { ball as ballShape, bat as batShape, dye, GOLD, INK, PALE, Signs, snowy, Trail, type Sign } from './cues';
 import { STUFF, type Ball } from './flight';
 import { BAT_DROP, blend, copy, mirror, play, span, type Bat, type Move } from './moves';
 import { along, breaks, contact, MARK, MEET, off, say, styleOf, SPEED, SWING, TIMING, verdict, type Hit, type Pitch, type Side } from './swing';
@@ -325,7 +325,7 @@ export class Plate {
     if (quiet || this.first || this.doing === 'cross') return;
     // The mark: clear while one moves it, faint while one waits. With a pitch on its way it goes along as far as the assist takes it.
     const X = this.mark.x + (p ? (p.r - this.mark.x) * pull : 0), Y = this.mark.y + (p ? (p.y - this.mark.y) * pull : 0), [x, z] = ahead(d, MEET, X), a = (this.asked ? 0.7 * (1 - soft(0, 0.3, this.age)) : max(on ? 0.62 : 0.34, 0.95 * (1 - soft(0.7, 1.5, this.moved)))) * soft(0.4, 1, this.since);
-    S.put(O + 1, x, d.y(x, z) + Y, z, 0.19, a, PALE, this.side > 0 ? -0.10 : PI + 0.10, 0.75, 0.20);
+    S.put(O + 1, x, d.y(x, z) + Y, z, 0.19, a, snowy() ? INK : PALE, this.side > 0 ? -0.10 : PI + 0.10, 0.75, 0.20);
   }
   /** Seams that turn the way this pitch does. */
   private spinning(p: Pitch, [a, b, c]: readonly [number, number, number]) {
