@@ -258,6 +258,35 @@ Which one to take for a movement:
 
 Keep both few. One or two locals per landmark, about fifteen in the whole city. Lines are one or two short sentences: something true about the place, a hint, a bit of dry humour. First names only, never a real person.
 
+## Nobody gets stuck
+
+From every place a player can get to, on foot, swimming or with a vehicle, there is a way back by ordinary means. That is checked, so a new place has to keep to it.
+
+- **Climbing** (`src/player/climb.ts`) needs no marks. With Space, pushed against something: over railings and walls up to 1.2 m in one swing, up onto edges up to 2.4 m above the feet if a body fits there, and across thin walls of that height. Out of the water it goes by itself against any edge up to 2.7 m above it. On phones the button for jumping does it. It looks at what is solid (`solids`, buildings, the ground, floors), so anything built with `Builder` works at once.
+- What must not be climbed: a wall higher than 2.4 m, an enclosure (`enclose`: nobody climbs into one or onto its wall), or a barrier with `shut: true` in its `Seg`. An invisible barrier should be `shut`, or people climb thin air.
+- `player.climb` is what a figure needs: `kind`, `t` from 0 to 1, `from`, `to`, `edge`, `dir`, the places of `hands` and `feet` and how firmly each holds. `src/player/pose.ts` makes the pose. Look at it with `strip.mjs scene:vault`, `step`, `pull`, `over`, `out` and `ladder`.
+- **Ladders and doors** (`src/world/ladders.ts`). Along the river, the canal and the harbors ladders stand by rule wherever the wall is too high, 40 m apart. Courts and light wells whose walls nobody gets over have theirs in `public/data/ladders.bin`, and where a wall is higher than 16 m a door to the stairs, which leads to the street. A tool finds them and a player has climbed every one. A ladder whose wall is gone is left out by itself.
+- **Water.** `g.world.float(line, r, y)` lifts a mapped pier to one level (the docks lie at 0.55 m), `g.world.abut(line, r, y)` gives a path level ground up to the wall. Call both when the module registers.
+- **Enclosures** let people out: a keeper does it after four seconds. Boats, cars and aircraft that are wedged look for room by themselves after two seconds of throttle.
+
+After a change to buildings, ground, fences or a hand-built place:
+
+```bash
+node tests/sim/run.mjs free
+```
+
+It sends walkers, swimmers, boats, cars and aircraft to random places, others each time; `SIM_SEED=5` repeats a run. The whole map takes four minutes and has to end with 0 places outside enclosures. It writes a list and a map picture:
+
+```bash
+node tests/tools/sweep.mjs /tmp/sweep/a --phases scan,flood,try,sum
+```
+
+If places are left that a ladder can solve, the first line adds them to the list, then run the sweep again:
+
+```bash
+node tests/tools/sweep.mjs /tmp/sweep/a --phases ladders,keep --add
+```
+
 ## Bodies and movement
 
 Every human figure has the skeleton of `src/anim/rig.ts`: +x ahead, +y up, +z to its right, 21 bones. One skin lies over it (`body.ts` for the player, `folk.ts` for everybody else), bent on the graphics card with two bones a corner, so a skeleton only has to be put into a pose.

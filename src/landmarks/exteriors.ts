@@ -10,7 +10,7 @@ import { charnley } from './exteriors/charnley';
 import * as J from './exteriors/dearborn';
 import { esquire } from './exteriors/esquire';
 import * as Z from './exteriors/bronzes';
-import { BELMONT, boats, DIVERSEY } from './exteriors/harbors';
+import { afloat, BELMONT, boats, DIVERSEY, docks } from './exteriors/harbors';
 import { dewes } from './exteriors/dewes';
 import { garden } from './exteriors/garden';
 import { honeycomb } from './exteriors/honeycomb';
@@ -143,8 +143,9 @@ export function exteriors(g: Game) {
   group(g, 'harborhouses', 1080, -2782, 260, Q.belmontClub);
   group(g, 'comfort', 876, -2599, 180, Q.comfort);
   g.world.cut(1310, -917); g.world.clearing([[1311.4, -936.6], [1321.2, -938.6], [1328.7, -903.4], [1318.9, -901.3]], { furniture: false, cars: false }); group(g, 'diverseyclub', 1310, -917, 'chunk', club);
-  group(g, 'belmontharbor', 1005, -2715, 330, boats(BELMONT, 0.5));
-  group(g, 'diverseyharbor', 1340, -1120, 340, boats(DIVERSEY, 0.5));
+  afloat(g);
+  group(g, 'belmontharbor', 1005, -2715, 330, docks(BELMONT), boats(BELMONT, 0.5));
+  group(g, 'diverseyharbor', 1340, -1120, 340, docks(DIVERSEY), boats(DIVERSEY, 0.5));
 
   // Lincoln Park: theatres, taverns, mansions and the buildings in the park.
   for (const w of [[128.1, 834, 127.4, 806], [701, -1164.2, 691.2, -1160], [689.9, -1438.5, 704.4, -1439], [1639.6, -766.6, 1595.1, -827.9], [1319.9, 83.5, 1314.7, 104.2], [1211.3, -694.2, 1258.8, -700.6]]) clearWall(g, w[0], w[1], w[2], w[3], 6);

@@ -18,6 +18,7 @@ import shapely
 from binfmt import pack
 from scipy import ndimage as ndi
 from common import CHUNK, CX0, CY1, LAT0, LON0, NCX, NCY, OUT, OUTER_HALF, OUTER_RES, PLAN_BOX, PLAN_RES, PLAY, WORK, Grid, chunk_box, footprint, log
+from depth import depth_raster
 
 STAGE = int(sys.argv[sys.argv.index("--stage") + 1]) if "--stage" in sys.argv else 4
 FLAT = STAGE == 1
@@ -353,6 +354,7 @@ def main():
     full = np.zeros((NCY * 512, NCX * 512), np.uint8)
     for i, j in have:
         full[j * 512: j * 512 + 512, i * 512: i * 512 + 512] = np.load(gdir / f"{i}_{j}.npz")["ras"]
+    bare = full[2::4, 2::4].copy()  # what is water stays water under a bridge
     for b in B:
         foot = b["poly"] if FLAT or b["custom"] else footprint(b)
         for p in getattr(foot, "geoms", [foot]):
@@ -376,7 +378,9 @@ def main():
         if (WORK / "beyond_plan_a.npy").exists():  # the shore around the map as it is drawn, not in steps of 40 m
             plan = np.load(WORK / "beyond_plan_a.npy")
             whole[r, c] = np.where(plan[((PLAN_BOX[3] - CY1 + (r + 0.5) * 2) / PLAN_RES).astype(int), ((CX0 + (c + 0.5) * 2 - PLAN_BOX[0]) / PLAN_RES).astype(int)] == K.LAKE, K.LAKE, 0)
-        ov["aux"] = aux_raster(whole, P["props"]).ravel()
+        aux = aux_raster(whole, P["props"])
+        aux[..., 3] = depth_raster(bare)
+        ov["aux"] = aux.ravel()
     outer = np.load(WORK / "outer.npy")
     ov["outer"] = np.where(outer == 1, K.LAKE, K.CITY).astype(np.uint8).ravel()
     (OUT / "overview.bin").write_bytes(pack(ov, {"on": outer.shape[0], "ohalf": OUTER_HALF, "ores": OUTER_RES, "w": small.shape[1], "h": small.shape[0], "res": 2, "hw": NCX * 32 + 1, "hh": NCY * 32 + 1, "hres": 8}))
@@ -435,8 +439,8 @@ def far_decks(D):
 
 
 def aux_raster(cls2, props):
-    """4 m raster: street-lamp light, distance from shore, and how open the water is
-    (0 in harbors and lagoons, 255 on the open lake)."""
+    """4 m raster: street-lamp light, distance from shore, how open the water is
+    (0 in harbors and lagoons, 255 on the open lake), and room for the depth (depth.py)."""
     n = NCX * 64
     lamp = props[props[:, 2] == 0]
     A = np.zeros((n, n), np.float32)

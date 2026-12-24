@@ -257,8 +257,8 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
   R = normalize(R);
   vec3 deep = c;
   if (k == 27) {
-    float sh = ax.y;
-    deep = mix(c, vec3(0.23, 0.50, 0.50), 1.0 - smoothstep(2.0, 45.0, sh));
+    float sh = ax.y, bed = gu.x > 0.995 || gu.x < 0.005 || gu.y < 0.005 || gu.y > 0.995 ? 63.0 : 63.75 * texture(uAux, gu).a;
+    deep = mix(c, vec3(0.23, 0.50, 0.50), max(1.0 - smoothstep(2.0, 40.0, bed), 0.3 * (1.0 - smoothstep(1.0, 9.0, sh)))); // pale means shallow, and a little the light along a wall
     c = deep * (0.92 + 0.14 * vnoise(w * 0.011 + 3.0));
     float lace = vnoise(w * 1.4 + t * 0.2), edge = sh + 2.5 * vnoise(w * 0.12);
     float run = fract(edge / 11.0 + t * 0.075);

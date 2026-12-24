@@ -47,7 +47,8 @@ def fill(a, g, v, k):
 own, sure = np.full((H, W), -1, np.int32), np.zeros((H, W), np.float32)
 gaps = 4.0  # metres to both sides over which two carriageways grow together
 at_bridge = {n for r in net.all_roads if r["bridge"] for n in (r["refs"][0], r["refs"][-1])}
-caps = [not at_bridge & {r["refs"][0], r["refs"][-1]} for r in roads]  # no round end that would reach out under the bridge
+at_bridge |= {n for _w, _g, refs, t, _c in net.osm["lines"] if t.get("highway") and t.get("tunnel") not in (None, "no") for n in (refs[0], refs[-1])}
+caps = [not at_bridge & {r["refs"][0], r["refs"][-1]} for r in roads]  # no round end that would reach out under the bridge, or past the mouth of a tunnel into the street above it
 pave = [net.ribbon(r, e) for r, e in zip(roads, caps)]
 verge = []
 for r, e in zip(roads, caps):
@@ -324,13 +325,14 @@ for poly in getattr(area, "geoms", [area]):
                 fill(behind, g, 1, 1)
 (WORK / "banks.pkl").write_bytes(pickle.dumps(dict(banks=banks, keep=keep_out, houses=shapely.union_all([footprints[i] for i in np.unique(houses.query([shapely.LineString(b["face"]).buffer(DEEP + 1) for b in banks], predicate="intersects")[1])]) if banks else None), protocol=5))
 log("walls", len(banks), "metres", round(sum(shapely.LineString(b["face"]).length for b in banks)), f"{time.time()-T0:.0f}s")
-m |= (behind > 0) & (above == 0)
+other = (fine > 0) & ~m  # another street beside the cut: it keeps its ground, whatever lies behind the wall
+m |= (behind > 0) & (above == 0) & ~other
 keep = (above > 0) & (raw[: H * CELL, : W * CELL] - up > 1.0)
 m &= ~keep
 # A soft edge outside the sidewalk, or the bank beside the street would be a saw.
 k = cv2.GaussianBlur(cv2.dilate(m.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.0)
 k = np.clip((k - 0.12) / 0.7, 0, 1)
-k[keep] = 0
+k[keep | other] = 0
 dem[: H * CELL, : W * CELL] += (up - raw[: H * CELL, : W * CELL]) * k
 log("area changed by more than 10 cm", int((np.abs(dem - raw) > 0.1).sum()), "m2, up to", round(float(np.abs(dem - raw).max()), 1), "m")
 np.save(WORK / "dem.npy", dem.astype(np.float32))

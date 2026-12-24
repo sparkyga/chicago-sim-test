@@ -90,7 +90,7 @@ export class Hands {
     for (const i of [0, 1] as const) {
       const a = this.grip[i] + this.turn, c = cos(a), n = sin(a), k = i ? -1 : 1, up = this.u[i] < 1 ? sin(this.u[i] * PI) : 0, r = w.r * (1 + 0.02 * up);
       // The way up on the wheel is ahead by the rake. Off the rim is toward the driver.
-      s.hand(i, w.x + n * r * sr - up * 0.045 * cr, w.y + n * r * cr + up * 0.045 * sr, w.z + c * r).bar(i, c * k * sr, c * k * cr, -n * k); s.p.grip[i] = 0.9 - 0.55 * up;
+      s.hand(i, w.x + n * r * sr - up * 0.045 * cr, w.y + n * r * cr + up * 0.045 * sr, w.z + c * r).bar(i, c * k * sr, c * k * cr, -n * k).tips(i, 0.9 * cr - 0.35 * n * sr, -0.9 * sr - 0.35 * n * cr, -0.35 * c); s.p.grip[i] = 0.9 - 0.38 * up; // the fingers go over the rim, away from the driver
     }
   }
 }

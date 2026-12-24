@@ -239,3 +239,12 @@ test('the download stays small', () => {
   assert.ok(size('beyond/plan.bin') + size('beyond/far.bin') < 7 * MB, 'what is loaded after it');
   for (const [i, j] of around.near) assert.ok(size(`beyond/${i}_${j}.bin`) < 0.15 * MB, `${i}_${j}`);
 });
+
+test('ladders and doors of closed courts are on the map and of a size one can climb', () => {
+  const { a } = read('ladders.bin'), n = a.yaw.length, x1 = man.x0 + man.nx * man.chunk, z1 = man.z0 + man.nz * man.chunk, inside = (x, z) => x > man.x0 && x < x1 && z > man.z0 && z < z1;
+  assert.ok(n > 1000 && a.xz.length === n * 2 && a.y.length === n * 2, `${n} ladders`);
+  for (let i = 0; i < n; i++) { const h = (a.y[i * 2 + 1] - a.y[i * 2]) / 100; assert.ok(inside(a.xz[i * 2] / 100, a.xz[i * 2 + 1] / 100) && h > 1.6 && h < 16.5 && Math.abs(a.yaw[i]) < 31417, `ladder ${i} is ${h} m long`); }
+  assert.ok(a.stair.length > 20 && a.door.length === a.stair.length * 2);
+  // A door leads to the street close by, not across the city.
+  for (let i = 0; i < a.door.length; i += 4) { const [x, z, u, v] = [0, 1, 2, 3].map((k) => a.door[i + k] / 100); assert.ok(inside(x, z) && inside(u, v) && Math.hypot(u - x, v - z) < 160, `door at ${x}, ${z} leads ${Math.hypot(u - x, v - z).toFixed(0)} m away`); }
+});
