@@ -56,6 +56,8 @@ The full set ran on 008fe8f, with the common branch of 10:10 UTC merged. After t
 ## Wrong or approximate (for `LOG.md`)
 
 - **Nobody has heard any of it.** The loudspeaker, the buckets, the hubcap, tock and TOCK are made by numbers. In the browser suite the loudspeaker plays the right song at the right time; whether it sounds like a small wooden box I cannot say.
+- **Drawing cost of the shop is open.** Without a graphics card a picture in front of the window takes 220 ms, a block west 92 ms, with fewer calls and triangles than there. So it is the shading of what fills the screen, probably the room behind the glass. I found this at the very end and did not look further. On a real phone somebody should try it.
+- The browser suite `records` took six minutes on the last state instead of one and a half; it passes 8 of 8.
 - The shop is invented. The house behind it is real, and has no storefront.
 - The hubcap is small and rolls about nine meters. Somebody who stands behind the parked cars does not see where it lies; the gleam marks it.
 - With no traffic (setting "life" off, or 26 seconds without a car) the hubcap comes rolling by itself.
