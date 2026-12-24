@@ -1,5 +1,27 @@
 import type { Game } from '../../game/game';
+import { clear, clearWall, group, quarter } from '../exteriors/kit';
+import { chesterfield, o340, w325, w344 } from './broadway-homes';
+import { h538, h546, h552, h560, h567, h568, h574, h577, h585, hill } from './broadway-houses';
+import { delano, everbrook, grocery, pinegables, pinegrovecorner, sheridansurf } from './broadway-more';
+import { century, cityday, evergreen, lakeshore, majestic, market, names, pinegrove, point, surfgates, surfshore, versey, willows } from './broadway-places';
+import { anshe, peter, temple } from './broadway-worship';
 
 /** Lakeview East: Broadway, Sheridan Road and the towers on the lake: what is added by hand to schools, churches, parks and houses, see world/book/broadway.ts for the walls themselves. */
-export function broadway(_g: Game) {
+export function broadway(g: Game) {
+  // Mapped trees that stand in a sign, in the court of the Pine Grove Apartments or in the clock tower's view.
+  for (const [x, z, r] of [[470, -2202.6, 5], [373, -1496, 5.5], [698, -1511, 7], [589, -1430.5, 5], [595.5, -1440, 4], [586, -2694, 4], [358, -2196, 6.5]]) clear(g, x, z, r, { furniture: false });
+  clearWall(g, 601.98, -2690.88, 582.55, -2686.41, 15, { furniture: false, doors: false }); // the lawn before the day school is open
+  clearWall(g, 636.41, -1852.49, 664.16, -1853.49, 9, { trees: false, furniture: false, plants: true }); // its own steps and shrubs before the Delano house
+  group(g, 'templesholom', 613, -2920, 'chunk', temple);
+  quarter(g, 'bwworship', 480, -2290, [['anshesholom', 548, -2370, 'chunk', anshe], ['stpeters', 397, -2205, 'chunk', peter]]);
+  quarter(g, 'hawthorne', 520, -2715, [['hawthorne1', 475, -2705, 'chunk', h574, h585, h577, h568], ['hawthorne2', 520, -2710, 'chunk', h552, h560, h567], ['hawthorne3', 568, -2750, 'chunk', h538, h546]]);
+  group(g, 'hillhouse', 714, -1994, 'chunk', hill);
+  group(g, 'cityday', 575, -2690, 'chunk', cityday);
+  quarter(g, 'surfstreet', 600, -1560, [['pinegrove', 697, -1511, 'chunk', pinegrove, pinegables], ['willows', 532, -1572, 'chunk', willows], ['surfgates', 511, -1583, 'chunk', surfgates], ['surfshore', 784, -1601, 'chunk', surfshore]]);
+  quarter(g, 'clarkbroadway', 400, -1470, [['versey', 403, -1433, 'chunk', versey], ['clarkpoint', 415, -1465, 'chunk', point], ['century', 366, -1497, 'chunk', century]]);
+  group(g, 'majestic', 486, -3047, 'chunk', majestic); group(g, 'lakeshoretheatre', 475, -2193, 'chunk', lakeshore);
+  group(g, 'chesterfield', 495, -1700, 'chunk', chesterfield); group(g, 'wellington', 955, -1810, 'chunk', w325, w344, o340);
+  group(g, 'delano', 650, -1853, 'chunk', delano); group(g, 'everbrook', 575, -1440, 'chunk', everbrook); group(g, 'pinegrovecorner', 737, -1448, 'chunk', pinegrovecorner); group(g, 'bwgrocery', 285, -2975, 'chunk', grocery); group(g, 'sheridansurf', 798, -1580, 'chunk', sheridansurf);
+  group(g, 'bwmarket', 460, -1915, 'chunk', market);
+  group(g, 'evergreenpark', 358, -2196, 200, evergreen); group(g, 'bwschools', 660, -1465, 220, names);
 }
