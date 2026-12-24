@@ -21,6 +21,9 @@ import { LINCOLN, WAVELAND } from '../../src/landmarks/hawk/places';
 import { U } from '../../src/render/materials';
 import { Frame, YARDS } from '../../src/landmarks/strikeout/places';
 import { PLACES as NETS } from '../../src/landmarks/volley/court';
+import { CHAIR, CHAIRS as ROW, builder as laundry } from '../../src/landmarks/dryer/plan';
+import { HUT } from '../../src/landmarks/wieners/rush/place';
+import { PLATFORM } from '../../src/landmarks/wrigley/plan';
 import { dice, pause, THREE } from './boot.mjs';
 import { Hand, PLAYERS, random } from './volleybot.mjs';
 
@@ -348,4 +351,9 @@ export const SCENES = {
   async cinema(s) { await take(s, 'Buy a ticket', HOUSE.x + BOOTH.x, HOUSE.z + BOOTH.z, { y: HOUSE.y, r: 3 }).catch(() => { /* has one */ }); s.run(25); await pause(20); await take(s, 'Take a seat', HOUSE.x + MID, HOUSE.z + 18, { y: HOUSE.y, r: 2.5 }); s.run(1); return { length: 2 }; },
   async milk(s) { await fresh(s, 1358, 262); s.run(1); await take(s, 'Milk the cow', 1358.7, 252.6, { y: 6.1, r: 2.5 }); s.run(0.8); return { length: 1.6, each(t) { s.input.set('KeyA', t % 0.8 < 0.1); s.input.set('KeyD', t % 0.8 > 0.4 && t % 0.8 < 0.5); } }; },
   async carousel(s) { await take(s, 'Ride the', CAROUSEL.x, CAROUSEL.z, { y: CAROUSEL.y + 0.5, r: 8.5 }); s.run(2); return { length: 1.5 }; },
+  // Begun and played for a moment, for the suites that break things off.
+  async ninth(s) { await take(s, 'The ninth', 536, -3847, { r: 2 }); s.run(3); return { length: 2 }; },
+  async upperdeck(s) { const [x, z] = at(PLATFORM.k, 0.5); await take(s, 'Ten balls at the flags', x, z, { y: PLATFORM.y + 0.1, r: 2 }); s.run(3); return { length: 2 }; },
+  async nightshift(s) { s.conditions.time = new Date('2026-06-21T01:00:00-05:00'); const [x, , z] = HUT.world(1.35, 0, -8.95); await fresh(s, x, z); s.run(1); await take(s, 'Put on the paper hat', x, z, { r: 1.2 }); s.run(5); return { length: 2 }; },
+  async dryer(s) { const [x, y, z] = laundry().world(CHAIR.x - 0.75, 0, ROW[3]); await take(s, 'Sit down', x, z, { y: y + 0.4, r: 1 }); s.run(6); return { length: 2 }; },
 };
