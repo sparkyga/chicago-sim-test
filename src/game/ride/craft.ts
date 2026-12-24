@@ -109,6 +109,8 @@ export abstract class Craft {
   tilt = 0;
   /** How one gets on and off, what one does when it appears out of nothing (null: one is in it at once), and half its length and width, if one has to walk around it. */
   plan?: Plan; hop?: Plan | null; half?: [number, number];
+  /** The way in for somebody who comes swimming: hands on the edge, the belly over it, the legs last. */
+  swim?: Plan;
   /** Wheels that slide, 0 to 1. Where the exhaust comes out: ahead, up, right. */
   slip = 0; pipe?: readonly [number, number, number];
   /** Where the eyes rest while one rides, up from the horizon: far enough down that one sees what one holds. */
