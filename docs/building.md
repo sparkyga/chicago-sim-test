@@ -122,6 +122,10 @@ Keep both few. One or two locals per landmark, about fifteen in the whole city. 
 ## Animals and traffic
 
 - City animals place themselves by ground, hour, season and weather. An outline in `SHUT` (`src/landmarks/animals/land.ts`) keeps them out of a place. A spot in `HAUNTS` (`census.ts`) makes sure a kind is found there.
+- Every animal moves on bones from `src/anim`. `Steps` puts the feet down and leaves them there, `Quad` (four legs), `Fowl` (birds) and `Seal` carry the body over them. Nothing is played back: you say where the animal is, what it does and what it looks at, and the body follows. A new kind needs a drawn `Model` with named joints (`zoo/furred.ts`, `hoofed.ts`, `feathered.ts`), a line in `zoo/kinds.ts` and, if it does not walk like a horse of its size, one in `zoo/manners.ts`. City animals have theirs in `animals/kinds.ts`.
+- What an animal holds is a `Stance` (four legs) or a `Bearing` (birds): a few named numbers, 0 is standing as drawn. Postures for the zoo are in `zoo/stances.ts`, for birds in `anim/poise.ts`.
+- Bones are worked out every frame close by, less often farther off, and now and then out of the picture (`src/anim/view.ts`). Keep it that way: a phone cannot pose forty animals sixty times a second.
+- A dog belongs to somebody who walks by (`animals/dogs.ts`). `Dogs.post()` gives one to a local who stands in a place.
 - Cars and pedestrians follow `public/data/streets.bin`. After a change to ground, bridges or street furniture, run `pipeline/build_streets.py` again, then `pipeline/write_chunks.py`.
 - Things that move and are solid go into `g.world.collision.moving`. Add and remove only your own.
 
@@ -173,6 +177,12 @@ node tests/tools/sketch.mjs /tmp/out.png --holes --cols 3 look:-590,10,-3010,-54
 
 ```bash
 node tests/tools/strip.mjs /tmp/out.png --trail --curves knee,elbow gait:stand@1.4 emote:wave "pose:(t) => ({ ...stand(), lean: 0.2 * t })"
+```
+
+`tests/tools/creatures.mjs` does the same for animals, in every gait and posture, with the slide of each foot and the order in which they land. The suite `gaits` holds every kind to that: feet stay where they land, land in the order of the gait, joints bend the right way, nothing goes into the ground. `dogs` looks after the leash.
+
+```bash
+node tests/tools/creatures.mjs /tmp/out.png zebra:walk@1.05 "lion:>lie" "goose:=stand,peck,sleep" squirrel:climb@2.3
 ```
 
 ```bash

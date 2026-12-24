@@ -1,0 +1,84 @@
+# Animals (branch `claude/v2-animals`)
+
+State: every animal of the game moves on real bones with feet that stay where they land. City animals, dogs on a leash (new), the 27 zoo kinds and the farm, seals, swans, penguins, the carved animals of the carousel, Biscuit and the goat, ridden and free. There are no cats and no raccoons in the game, and I added none.
+
+Pictures: `animals-city.jpg` and `animals-zoo.jpg` (one stride of every kind, version 1 above, now below), `animals-scene.jpg` (in the game).
+
+## What was built and where
+
+- `src/anim/steps.ts`: feet. A foot that carries weight does not move. It is lifted, swings to where the body will need it, and lands on its beat. Gait, stride and step rate follow from the real speed.
+- `src/anim/quad.ts` four legs, `fowl.ts` birds, `seal.ts` seals; `skeleton.ts` hangs a drawn model on its bones, `puppet.ts` solves legs, `rope.ts` is a neck of fixed length that bends and does not fold.
+- `src/anim/view.ts`: how often an animal is posed. All the time close by, less often farther off, every eighth frame out of the picture.
+- Postures: `zoo/stances.ts`, `anim/poise.ts`. How a kind moves: `zoo/manners.ts`, `animals/kinds.ts`.
+- Dogs: `animals/breeds.ts` (labrador in three colors, shepherd, beagle, terrier in two), `animals/dogs.ts` (`Dogs`, and `Leads` for leash and collar). `Dogs.post()` gives one to a local; Biscuit is one of them.
+- Goat: `hunt/billy.ts`. Saddle, stirrups and reins ride on its back, the rider follows the saddle (`Going.saddle` in `game/riders.ts`).
+- Suites `tests/sim/gaits.sim.mjs` and `dogs.sim.mjs`; the squirrel's tree and more lawns in `animals.sim.mjs`. `docs/building.md` says how to add an animal and how to draw strips.
+- Tools: `tests/tools/creatures.mjs` (strips, no browser), `.v2/tools/animals-look.cjs`, `animals-film.cjs`, `goat-film.cjs`, `squirrel-climb.cjs` (pictures in the game), `.v2/tools/animals-before/run.mjs pairs outdir` (before and now for every kind).
+
+## What was wrong in version 1
+
+Shows: 3 at first sight, 2 on a second look, 1 only in a strip. Seen: 3 on every walk, 2 in parks and at the lake, 1 in one place or at one hour.
+
+| kind | behavior | what was wrong | shows | seen |
+|---|---|---|---|---|
+| people's dogs | walk | there were none | 3 | 3 |
+| pigeon | walk | feet slide 10 cm a step, legs like scissors, head does not stand still | 3 | 3 |
+| pigeon, sparrow | peck, preen | body tips like a plank, neck breaks into balls | 3 | 3 |
+| sparrow, cardinal | hop | floats, feet never stand | 2 | 3 |
+| all birds | takeoff, landing | no jump, wings are boards, legs hang | 2 | 3 |
+| gull | walk | slides 14 cm a step | 3 | 2 |
+| goose | walk, graze | slides 36 cm a step, neck a stiff pipe that folds at the breast | 3 | 2 |
+| mallard | walk, dabble | slides 19 cm a step, no tail-up dive | 3 | 2 |
+| squirrel | sit, climb | sits like a person, clings to the bark without touching it | 2 | 2 |
+| rabbit | run | slides 11 cm, hind feet do not reach past the front feet | 2 | 1 |
+| coyote | walk, run | slides 61 cm a step | 3 | 1 |
+| every hoofed animal, cat, dog and bear of the zoo | walk | feet land in the order of an ape (left hind, then right fore), each stands for only 20 to 40 % of a stride and slides 2 to 6 cm | 2 | 1 |
+| giraffe, zebra, cow, deer, camel, goat, pony | graze | neck folds at the withers, muzzle hangs above the grass | 3 | 1 |
+| lion, wolf, bear | lie down, get up | blends from one posture into the other, feet slide | 2 | 1 |
+| gorilla, chimp, macaque | sit, eat | hands hang in the air, slide 9 cm (gorilla) | 2 | 1 |
+| kangaroo | everything | hops for every step, slides 9 to 24 cm, never on its hands | 3 | 1 |
+| ostrich, flamingo | feed, preen | bill stays far above the ground, neck bends backward like a hook | 3 | 1 |
+| penguin | walk | rolls from side to side and slides, no real steps | 3 | 1 |
+| seal | swim | only the end of its tail wags | 2 | 1 |
+| swan | feed | neck lies flat on the water | 3 | 1 |
+| polar bear, otter, beaver | swim | float on the water instead of in it | 3 | 1 |
+| goat | ride | four sticks that swing, stiff in the air | 3 | 1 |
+
+Faults of my own and of the session before me that strips and tests brought up, all corrected: hocks bent past straight; tails, chins and folding hooves in the ground; hooves drawn on edge; too few steps at a run (15 to 35 % fewer than real animals of that weight); the kangaroo's thigh through its back; open eyes in sleep; ears turned the wrong way at a gallop; squirrels with legs a yard long when they took hold of a tree, and belly outward on the way down; carved carousel animals that were not drawn at all.
+
+## Numbers
+
+- Slide of a foot while it stands, median per step, version 1 and now at the same speed: pigeon 10.2, gull 14.1, goose 36.1, mallard 19.0, rabbit 11.4, coyote 61.1, kangaroo 8.8, gorilla 9.1, camel 6.1, polar bear 6.1, cow 5.0 cm; now 0.0 cm for all kinds. To hold a foot the joints of a leg give by at most 1.1 % of the height of the hips (`gaits`).
+- Step rates at a trot and a gallop are within 10 % of the figures for real animals of that weight (Heglund and Taylor 1988) for the kinds that run in the game. The goat one rides is not part of that: it is faster than any goat.
+- Cost, processor time a frame on this machine: city 0.25 to 0.35 ms for 35 to 45 animals (version 1: 0.08 to 0.1), zoo 0.2 to 0.45 ms for 12 to 39 animals (version 1: 0.24 to 0.5).
+- Triangles: zoo at most 104,107 of 120,000, city at most 14,337 of 25,000.
+
+## Tests
+
+TESTS
+
+## Decisions
+
+- Poses are worked out on the processor and sent as bones. The old shader poses are gone.
+- Feet decide, the body follows. Whoever writes behavior only says where the animal is, what it does and what it looks at.
+- A dog in five walks with somebody in the streets, two in five in the parks, at most 7 (3 on a phone). People with bags or trays have none.
+- Who has a dog holds the leash with a pose of its own (`Person.pose`), so walking and standing come from `modes.ts` as for everybody else.
+- Horses, deer and camels rest a hind foot now and then. Grazers move on by a step or two with the nose down.
+- Large zoo animals get their fine shape from farther off than small ones. That pays for the new bones.
+
+## For LOG.md: still wrong or only approximate
+
+- A small leaf of skin shows at the shoulder for about a second when hoofed animals get up.
+- Haunches of lying cattle and horses are flatter than real ones.
+- No animal sleeps on its side.
+- At a dead run the joints of a squirrel's legs give by about a centimeter for single frames.
+- A kangaroo leaves the ground with its knees still bent; a real one stretches its legs further.
+- Beyond about 15 m the bones are worked out every second frame. Seen from there a walking foot trembles by about one pixel.
+- Nothing of this has been tried on a real phone, only in the phone suites.
+
+## What others must know
+
+- "street": the leash hangs on `walkers.all` (`p`, `vx`, `vz`, `scale`) and on `people.hand(p, i)`. A dog's person has `Person.pose` set as long as the dog is there.
+- Whoever changes the size of people far away: dogs shrink with their person through `p.scale / who.scale`.
+- `Model.legs` for vehicles is gone; a vehicle that is an animal has `Model.beast`.
+- The two new suites take about 25 s together.
