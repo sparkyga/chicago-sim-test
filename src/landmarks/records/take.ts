@@ -6,7 +6,7 @@ import { ease, E, VIEW } from '../shows/kit';
 import type { Book } from './book';
 import { record, title } from './disc';
 
-const { sin, cos, min, max, atan2, hypot, exp, PI } = Math;
+const { sin, cos, min, max, atan2, exp, PI } = Math;
 type V3 = [number, number, number];
 const mix = (a: V3, b: V3, k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k], near = (a: number, b: number) => atan2(sin(b - a), cos(b - a));
 /** Seconds: the hands are on it, one stands with it, the dust goes, it is tilted to the light, over. */
@@ -50,10 +50,10 @@ export function takeRecord(g: Game, book: Book, o: Taking): Act {
   let high = 0.1, low = 1;
   const place = () => {
     const R = g.avatar.root; R.updateMatrixWorld(true);
-    const s = ease(t, GRAB, UP), k = R.scale.x, far = g.stage.camera.aspect < 0.8 ? 0.55 : 0.47, turn = ease(t, TILT - 0.2, TILT + 0.7) * (1 - ease(t, OVER - 1.5, OVER - 0.7)), roll = turn * 0.42 * sin((t - TILT) * 2.1), tip = 0.16 * turn * cos((t - TILT) * 1.5);
+    const s = ease(t, GRAB, UP), far = g.stage.camera.aspect < 0.8 ? 0.55 : 0.47, turn = ease(t, TILT - 0.2, TILT + 0.7) * (1 - ease(t, OVER - 1.5, OVER - 0.7)), roll = turn * 0.42 * sin((t - TILT) * 2.1), tip = 0.16 * turn * cos((t - TILT) * 1.5);
     B.set(far, 1.37, 0); Y.set(-0.62 + tip, 0.78, roll * 0.8).normalize(); // toward the eyes
     Z.set(0, -1, 0).addScaledVector(Y, Y.y).normalize(); X.crossVectors(Y, Z);
-    M.makeBasis(X, Y, Z); Q1.setFromRotationMatrix(M).premultiply(R.quaternion); B.applyMatrix4(R.matrixWorld); void k;
+    M.makeBasis(X, Y, Z); Q1.setFromRotationMatrix(M).premultiply(R.quaternion); B.applyMatrix4(R.matrixWorld);
     Q0.setFromRotationMatrix(o.lies);
     // Up in an arc, toward the chest first.
     A.copy(at).lerp(B, s); A.y += 0.10 * sin(s * PI) * low; Q0.slerp(Q1, ease(t, GRAB + 0.1, UP + 0.1));
@@ -94,7 +94,7 @@ export function takeRecord(g: Game, book: Book, o: Taking): Act {
     // Close to the eyes for everybody: it is there to be read.
     view: (dt, cam) => {
       if (t < UP - 0.15 && !g.first) return false;
-      const m = g.stage.zoom; void m; g.rig.first(P.x, P.eyeY, P.z, P.yaw, P.pitch);
+      g.rig.first(P.x, P.eyeY, P.z, P.yaw, P.pitch);
       const how = g.under(dt, cam.position); place(); return how;
     },
     cancel: stop,
@@ -104,4 +104,3 @@ export function takeRecord(g: Game, book: Book, o: Taking): Act {
 }
 /** Is the player near enough for it, on foot and free? */
 export const free = (g: Game) => !g.act && g.garage.walking && !g.player.swimming;
-export const from = (g: Game, x: number, z: number) => hypot(g.player.x - x, g.player.z - z);
