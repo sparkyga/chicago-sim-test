@@ -115,6 +115,8 @@ export function exteriors(g: Game) {
   for (const [x, z, r] of [[1795.1, 1012.1, 7], [1863.5, 1370, 5], [1438, 893, 14]]) clear(g, x, z, r, { trees: false, furniture: false, buildings: true });
   group(g, 'wells', 1255, 990, 210, T.secondCity, T.zanies);
   vacate(g, Y.MUSEUM, [1543.5, 901.2], 14);
+  // Trees that would hide the glass corner, the name and the entrance.
+  for (const [x, z, r] of [[1520, 943, 3], [1530.5, 942.5, 2.5], [1514.3, 930.6, 2], [1502.2, 902.4, 2.5]]) clear(g, x, z, r, { furniture: false });
   group(g, 'history', 1534, 890, 'chunk', Y.history);
   group(g, 'playboy', 1744, 1431, 170, T.playboy);
   group(g, 'archbishop', 1794, 1012, 'chunk', T.archbishop);
