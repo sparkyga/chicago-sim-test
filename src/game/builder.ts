@@ -97,8 +97,8 @@ export class Builder {
     return this;
   }
 
-  /** Invisible round obstacle: a column, trunk or statue. */
-  post(x: number, z: number, r: number, y0: number, y1: number) { const [X, , Z] = this.world(x, 0, z); this.solids.posts.push({ x: X, z: Z, r, y0: this.y + y0, y1: this.y + y1 } as Post); return this; }
+  /** Invisible round obstacle: a column, trunk or statue. With `person` nobody squeezes past it, not even where it closes a gap. */
+  post(x: number, z: number, r: number, y0: number, y1: number, person = false) { const [X, , Z] = this.world(x, 0, z); this.solids.posts.push({ x: X, z: Z, r, y0: this.y + y0, y1: this.y + y1, ...(person ? { soft: false } : {}) } as Post); return this; }
 
   /** Round column, drawn and solid. */
   column(x: number, z: number, y0: number, y1: number, r: number, color: number, code = 0, n = 12) { this.draw.cyl(x, z, y0, y1, r, r, n, color, code); return this.post(x, z, r, y0, y1); }

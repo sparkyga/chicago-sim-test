@@ -71,7 +71,7 @@ export function table(g: Game, book: Book, glint: Glint) {
     const F = new Shape(); for (let i = 0; i < 4; i++) F.box(LEG, 0.0012 + i * 0.0018, -LEG, 0.085 - i * 0.004, 0.0016, 0.055 - i * 0.003, i % 2 ? 0xf0ece0 : 0xe8762c); F.box(LEG + 0.002, 0.0084, -LEG, 0.06, 0.0006, 0.03, 0xe8762c); const ticket = solid(F); ticket.visible = done();
     const { mesh: rec } = record(2, { at: flat(LEG + 0.055, 0.004, -LEG - 0.055, 0.5) }, { uDust: { value: 0.7 } }); rec.visible = !done();
     const board = sign('TODAY: THE SAME', 0.40, 0.2, '#f3ead2', '#23302c'); board.rotation.y = PI / 2; board.position.set(0.98, 0.56, 0.642); board.rotation.y = PI / 2 + PI;
-    B.block([[-HALF, -HALF], [HALF, -HALF], [HALF, HALF], [-HALF, HALF]], 0, TOP + 0.05); B.post(0.82, 0.05, 0.24, 0, 0.9); B.post(-0.82, 0.02, 0.27, 0, 1.4);
+    B.block([[-HALF, -HALF], [HALF, -HALF], [HALF, HALF], [-HALF, HALF]], 0, TOP + 0.05); B.post(0.82, 0.05, 0.24, 0, 0.9); B.post(-0.82, 0.02, 0.27, 0, 1.4, true);
     const s = (on = { top, rec, ball, ticket, y });
     return B.built({ extra: [top, rec, ticket, board], update: (dt, d) => { clock += dt; bend += ((busy ? 1 : 0) - bend) * min(1, dt * 3.5); if (d < 3.2 && free(g)) offer(); }, dispose: () => { if (on === s) on = null; } });
   } });
