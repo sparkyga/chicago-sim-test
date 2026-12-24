@@ -23,7 +23,7 @@ export interface Chunk {
   cls: Uint8Array | null;
   pl: Int16Array | null;
   H: HeightGrid;
-  /** Docks that lie on the water have a height of their own. */
+  /** Docks that lie on the water, and the ends of the paths to them, have a height of their own. */
   level: Level | null;
   decks: DeckGrid | null;
   buildings: number;
@@ -264,12 +264,14 @@ export class World {
    *  steel, then optionally how far to move it in x and z. Rails higher than `under` stay as they are. The ground is cut back beside rails that lie on it. */
   regrade(path: number[][], under: number) { this.grades.push({ path, under }); }
 
-  private levels: { line: number[]; r: number; y: number }[] = [];
+  private levels: { line: number[]; r: number; y: number; path: number }[] = [];
   /** Put a mapped dock at a height over the lake: everything of class PIER within `r` metres of a line (ax, az, bx, bz). Call it while the module registers. */
-  float(line: [number, number, number, number], r: number, y: number) { this.levels.push({ line, r, y }); }
+  float(line: [number, number, number, number], r: number, y: number) { this.levels.push({ line, r, y, path: 0 }); }
+  /** The mapped ground along a line lies level at a height, `r` metres to both sides, and blends into what is around: the end of a path at a harbor wall. */
+  abut(line: [number, number, number, number], r: number, y: number) { this.levels.push({ line, r, y, path: 1 }); }
 
   /** Those of the block with this corner, in its own metres. */
-  private afloat(x0: number, z0: number) { const s = this.man.chunk; return this.levels.filter(({ line: l, r }) => Math.max(l[0], l[2]) + r > x0 && Math.min(l[0], l[2]) - r < x0 + s && Math.max(l[1], l[3]) + r > z0 && Math.min(l[1], l[3]) - r < z0 + s).map(({ line: l, r, y }) => [l[0] - x0, l[1] - z0, l[2] - x0, l[3] - z0, r, y]); }
+  private afloat(x0: number, z0: number) { const s = this.man.chunk; return this.levels.filter(({ line: l, r }) => Math.max(l[0], l[2]) + r + 3 > x0 && Math.min(l[0], l[2]) - r - 3 < x0 + s && Math.max(l[1], l[3]) + r + 3 > z0 && Math.min(l[1], l[3]) - r - 3 < z0 + s).map(({ line: l, r, y, path }) => [l[0] - x0, l[1] - z0, l[2] - x0, l[3] - z0, r, y, path]); }
 
   private request(i: number, j: number) {
     const k = this.key(i, j);
@@ -445,8 +447,8 @@ export class World {
   surface(x: number, z: number): Surface {
     const c = this.chunkAt(x, z), cls = this.classAt(x, z);
     if (isWater(cls)) return { y: this.waterLevel(x, z, cls), cls, water: true, loaded: !!c };
-    if (cls === C.PIER && c?.level) { const y = c.level(x - c.x0, z - c.z0); if (y !== null) return { y, cls, water: false, loaded: true }; }
-    return { y: (c ? c.H.at(x - c.x0, z - c.z0) : this.roughHeight(x, z)) + RAISE[cls], cls, water: false, loaded: !!c };
+    const y = (c ? c.H.at(x - c.x0, z - c.z0) : this.roughHeight(x, z)) + RAISE[cls];
+    return { y: c?.level ? c.level(x - c.x0, z - c.z0, cls, y) : y, cls, water: false, loaded: !!c };
   }
 
   waterLevel(x: number, z: number, cls: number) {

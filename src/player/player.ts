@@ -72,7 +72,7 @@ export class Player {
     else {
       for (let i = 0; i < n; i++) this.step(dt / n, wx, wz, input);
       const wants = Math.min(1, Math.hypot(f, r)) * speed * dt, got = (this.x - sx) * wx + (this.z - sz) * wz;
-      this.held = this.wet && wants > 0 && got < 0.35 * wants * speed ? this.held + dt : 0;
+      this.held = this.wet && wants > 0 && got < 0.65 * wants * speed ? this.held + dt : 0; // also when one slides along it at an angle
       this.remember(dt, !!(f || r));
     }
     this.was = { x: this.x, y: this.y, z: this.z };
@@ -88,7 +88,15 @@ export class Player {
     this.look -= dt; this.off -= dt;
     const W = this.world, s = W.surface(this.x, this.z), space = input.held('Space'), v = Math.hypot(wx, wz);
     this.wet = s.water && this.y < s.y - 0.05;
-    if (!pushes || !v) { this.ahead = false; return false; }
+    if (!pushes || !v) {
+      this.ahead = false;
+      // In the water Space alone does it, too: a ladder or an edge within reach, first of all where one looks.
+      if (!this.wet || !space || this.look > 0) return false;
+      this.look = 0.1;
+      for (const l of this.ladders(this.x, this.z)) if (Math.hypot(l.x - this.x, l.z - this.z) < 1.3 && this.grab(-Math.sin(l.yaw), -Math.cos(l.yaw))) return true;
+      for (const k of [0, 1, -1, 2, -2, 3, -3, 4]) { const a = this.yaw + (k * Math.PI) / 4, c = scout(W, this.x, this.y, this.z, -Math.sin(a), -Math.cos(a), 0.9, OUT + s.y - this.y, true); if (c) { this.start(c, 0); return true; } }
+      return false;
+    }
     const dx = wx / v, dz = wz / v;
     if (this.off <= 0 && this.grab(dx, dz)) return true;
     const now = space && (this.grounded || this.wet);

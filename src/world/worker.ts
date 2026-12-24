@@ -90,7 +90,8 @@ function regrade(a: Record<string, any>, grades: NonNullable<NearJob['grade']>, 
 function lower(a: Record<string, any>, docks: number[][]) {
   if (!a.cls || !a.hgt) return;
   const at = (x: number, z: number) => a.cls[Math.max(0, Math.min(511, Math.floor(z * 2))) * 512 + Math.max(0, Math.min(511, Math.floor(x * 2)))];
-  for (const [ax, az, bx, bz, r, y] of docks) {
+  for (const [ax, az, bx, bz, r, y, path] of docks) {
+    if (path) continue;
     const ex = bx - ax, ez = bz - az, l = ex * ex + ez * ez || 1;
     for (let k = 0; k < a.hgt.length; k++) {
       const x = (k % 129) * 2, z = Math.floor(k / 129) * 2, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / l));
@@ -102,10 +103,10 @@ function lower(a: Record<string, any>, docks: number[][]) {
   }
 }
 
-/** Heights for what stands on the ground: on such a dock its own. */
+/** Heights for what stands on the ground: on a dock that was let down its own. */
 class Stand extends HeightGrid {
   constructor(h: Int16Array, private cls: Uint8Array, private level: Level) { super(h); }
-  override at(x: number, z: number) { const i = Math.floor(x * 2), j = Math.floor(z * 2), y = i >= 0 && j >= 0 && i < 512 && j < 512 && this.cls[j * 512 + i] === C.PIER ? this.level(x, z) : null; return y === null ? super.at(x, z) : y - RAISE[C.PIER]; }
+  override at(x: number, z: number) { const i = Math.floor(x * 2), j = Math.floor(z * 2), h = super.at(x, z), k = i >= 0 && j >= 0 && i < 512 && j < 512 ? this.cls[j * 512 + i] : 0; return k ? this.level(x, z, k, h + RAISE[k]) - RAISE[k] : h; }
 }
 
 self.onmessage = async (e: MessageEvent<Job>) => {

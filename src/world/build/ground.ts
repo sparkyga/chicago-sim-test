@@ -25,13 +25,18 @@ export interface GroundGeo {
 /** What a cut in this kind of ground looks like. */
 const bank = (k: number) => (k === C.SAND ? C.SAND : k === C.GRASS || k === C.WOODS || k === C.LAWN || k === C.MEADOW ? C.DIRT : C.WALL);
 
-/** Height of a floating dock at a point, or null where there is none. */
-export type Level = (x: number, z: number) => number | null;
-
-/** Height of the docks that lie on the water, from lines: x and z of both ends, how far around, height. */
-export const docked = (lines: readonly number[][]): Level => (x, z) => {
-  for (const [ax, az, bx, bz, r, y] of lines) { const ex = bx - ax, ez = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1))); if (Math.hypot(x - ax - ex * t, z - az - ez * t) <= r) return y; }
-  return null;
+/** Height of the ground at a point of class `k` where the map says `h`, with the docks brought down to the water. */
+export type Level = (x: number, z: number, k: number, h: number) => number;
+const fade = (v: number, a: number, b: number) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return 1 - t * t * (3 - 2 * t); };
+/** From lines: x and z of both ends, how far around, height, and what it is: 0 a dock that lies on the water, 1 the end of a path at the wall before it, which lies level there and blends into the ground around it. */
+export const docked = (lines: readonly number[][]): Level => (x, z, k, h) => {
+  let y = h;
+  for (const [ax, az, bx, bz, r, to, path] of lines) {
+    if (path ? k === C.PIER || isWater(k) : k !== C.PIER) continue;
+    const ex = bx - ax, ez = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1))), d = Math.hypot(x - ax - ex * t, z - az - ez * t);
+    if (!path) { if (d <= r) return to; } else y += (to - y) * fade(d, r, r + 2.4);
+  }
+  return y;
 };
 
 /** Faces that close the step where a dock that lies on the water meets the land: along the open edges of its surface that have dry ground behind them.
@@ -48,12 +53,12 @@ function quay(p: Pack, size: number, H: HeightGrid, level: Level): number[] {
     if (l < 0.02) continue;
     let nx = -(bz - az) / l, nz = (bx - ax) / l;
     if ((cx - ax) * nx + (cz - az) * nz < 0) { nx = -nx; nz = -nz; } // toward the dock
-    const mx = (ax + bx) / 2, mz = (az + bz) / 2, k = at(mx - nx * 0.4, mz - nz * 0.4), y = level(mx, mz);
-    if (y === null || !k || k === C.PIER || isWater(k)) continue;
-    const ya = H.at(ax, az) + RAISE[k], yb = H.at(bx, bz) + RAISE[k];
+    const mx = (ax + bx) / 2, mz = (az + bz) / 2, k = at(mx - nx * 0.4, mz - nz * 0.4), y = level(mx, mz, C.PIER, NaN);
+    if (y !== y || !k || k === C.PIER || isWater(k)) continue;
+    const ya = level(ax, az, k, H.at(ax, az) + RAISE[k]), yb = level(bx, bz, k, H.at(bx, bz) + RAISE[k]);
     if (Math.max(ya, yb) < y + 0.02) continue;
     // Seen from the dock, from left to right.
-    if ((bx - ax) * nz - (bz - az) * nx > 0) out.push(bx, bz, yb, ax, az, ya, y, nx, nz, k, 0); else out.push(ax, az, ya, bx, bz, yb, y, nx, nz, k, 0);
+    if ((bx - ax) * nz - (bz - az) * nx < 0) out.push(bx, bz, yb, ax, az, ya, y, nx, nz, k, 0); else out.push(ax, az, ya, bx, bz, yb, y, nx, nz, k, 0);
   }
   return out;
 }
@@ -80,11 +85,11 @@ export function buildGround(p: Pack, size: number, level?: Level): GroundGeo {
   for (let i = 0; i < nv; i++) {
     const x = gxy[i * 2] * q, z = gxy[i * 2 + 1] * q;
     pos[i * 3] = x;
-    const dock = level && gk[i] === C.PIER ? level(x, z) : null;
-    pos[i * 3 + 1] = dock ?? H.at(x, z) + RAISE[gk[i]];
+    const raw = H.at(x, z) + RAISE[gk[i]], y = level ? level(x, z, gk[i], raw) : raw;
+    pos[i * 3 + 1] = y;
     pos[i * 3 + 2] = z;
     cls[i] = gk[i];
-    if (dock !== null) nrm[i * 4 + 1] = 127; else {
+    if (y !== raw && gk[i] === C.PIER) nrm[i * 4 + 1] = 127; else {
       const dx = (H.at(x + 1.5, z) - H.at(x - 1.5, z)) / 3, dz = (H.at(x, z + 1.5) - H.at(x, z - 1.5)) / 3;
       const l = 127 / Math.hypot(dx, 1, dz);
       nrm[i * 4] = -dx * l; nrm[i * 4 + 1] = l; nrm[i * 4 + 2] = -dz * l;
@@ -106,7 +111,7 @@ export function buildGround(p: Pack, size: number, level?: Level): GroundGeo {
     const o = s * 6;
     const ax = sk[o] * q, az = sk[o + 1] * q, bx = sk[o + 2] * q, bz = sk[o + 3] * q;
     const hi = sk[o + 4], lo = sk[o + 5];
-    const dock = level && hi === C.PIER ? level(ax, az) : null, ya = dock ?? H.at(ax, az) + RAISE[hi], yb = dock ?? H.at(bx, bz) + RAISE[hi];
+    const up = (x: number, z: number) => { const h = H.at(x, z) + RAISE[hi]; return level ? level(x, z, hi, h) : h; }, ya = up(ax, az), yb = up(bx, bz);
     const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1;
     const nx = -dz / l, nz = dx / l; // towards the lower side
     if (isWater(lo)) {

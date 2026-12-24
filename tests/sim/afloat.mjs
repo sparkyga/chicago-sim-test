@@ -33,12 +33,21 @@ export class Water {
   near(x, z, r = 9) { let b = -1, d = r; for (let v = -r; v <= r; v += GRID) for (let u = -r; u <= r; u += GRID) { const a = this.cell(x + u, z + v), e = Math.hypot(u, v); if (a >= 0 && this.free[a] && e < d) { d = e; b = a; } } return b; }
 }
 
-export const keys = (s, ...k) => { for (const c of ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'ShiftLeft']) s.input.set(c, k.includes(c)); };
+export const keys = (s, ...k) => { for (const c of ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyC', 'Space', 'ShiftLeft']) s.input.set(c, k.includes(c)); };
+
+/** Does she answer? A few seconds each of forward, back and the rudder alone, from where she lies: metres made with the better of the two, and the smaller of the turns to both sides. */
+export function answers(s) {
+  const v = s.garage.current, at = [v.x, v.z, v.yaw], put = () => { v.place(at[0], s.world.surface(at[0], at[1]).y, at[1], at[2]); v.grounded = true; v.age = 1; }, go = [], turns = [];
+  for (const k of ['KeyW', 'KeyS']) { put(); keys(s, k); let far = 0; s.run(8, () => (far = Math.max(far, Math.hypot(v.x - at[0], v.z - at[1]))) > 3); go.push(far); }
+  for (const k of ['KeyA', 'KeyD']) { put(); keys(s, k); let turn = 0; s.run(7, () => (turn = Math.max(turn, Math.abs(v.yaw - at[2]))) > 0.8); turns.push(turn); }
+  keys(s); put();
+  return { go: Math.max(...go), turn: Math.min(...turns) };
+}
 
 /** Drive the boat one is in by water to where `D` is zero, or until so many metres of the way are done. Careful, but with nothing a player does not have: throttle and rudder. */
 export function sail(s, w, D, far = 1e9, limit = 60) {
   const v = s.garage.current, at = () => { const a = w.cell(v.x, v.z); return a >= 0 && D[a] < 1e8 ? a : w.near(v.x, v.z, 6); };
-  let a0 = at(), t = 0, still = 0, worst = 0, mark = [v.x, v.z, v.yaw], eased = 0;
+  let a0 = at(), t = 0, still = 0, worst = 0, mark = [v.x, v.z, v.yaw], eased = 0, turn = 0;
   const d0 = a0 < 0 ? 1e9 : D[a0];
   while (t < limit) {
     let a = at();
@@ -46,7 +55,8 @@ export function sail(s, w, D, far = 1e9, limit = 60) {
     // Look some 9 m down the way.
     for (let k = 0; k < 6 && a >= 0; k++) { let b = a; for (const [c] of w.next(a)) if (D[c] < D[b]) b = c; if (b === a) break; a = b; }
     const e = a < 0 ? 0 : norm(Math.atan2(v.x - w.x(a), v.z - w.z(a)) - v.yaw), k = [];
-    if (e > 0.12) k.push('KeyA'); if (e < -0.12) k.push('KeyD');
+    if (Math.abs(e) < 0.6) turn = 0; else if (!turn || Math.abs(e) < 2) turn = Math.sign(e); // once round, not to and fro
+    if (turn ? turn > 0 : e > 0.12) k.push('KeyA'); else if (turn ? turn < 0 : e < -0.12) k.push('KeyD');
     if (Math.abs(e) < 0.9 && v.speed < (Math.abs(e) > 0.35 ? 2.5 : 7)) k.push('KeyW');
     if (Math.abs(e) > 0.9 && v.speed > 1.5) k.push('KeyS');
     keys(s, ...k); s.run(0.1); t += 0.1;
@@ -54,7 +64,7 @@ export function sail(s, w, D, far = 1e9, limit = 60) {
     if (Math.hypot(v.x - mark[0], v.z - mark[1]) > 1 || Math.abs(norm(v.yaw - mark[2])) > 0.4) { mark = [v.x, v.z, v.yaw]; still = 0; } else worst = Math.max(worst, still += 0.1);
   }
   keys(s);
-  return { ok: false, t, still: worst, eased, at: [v.x, v.z], left: a0 < 0 ? -1 : D[at()] };
+  { const a = at(); return { ok: false, t, still: worst, eased, at: [v.x, v.z], left: a < 0 ? -1 : D[a] }; }
 }
 
 /** Throttle down, straight at whatever is nearest, with a hand that is not steady. */

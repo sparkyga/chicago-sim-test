@@ -13,6 +13,8 @@ import { byId, IDLE, Vehicle, type Def, type Drive } from './vehicles';
 
 const SOFT = new Set<number>([C.LAWN, C.GRASS, C.SAND, C.MEADOW, C.WOODS, C.FLOWERS, C.PITCH, C.INFIELD, C.DIRT]);
 
+const ROAD = new Set<number>([C.STREET, C.PAINT_WHITE, C.PAINT_YELLOW, C.PAINT_GREEN, C.ALLEY, C.SERVICE, C.PARKING, C.LOT_PAINT]);
+
 /** Parked vehicles farther away than this are removed. */
 export const FORGET = 180;
 
@@ -73,7 +75,7 @@ export class Garage {
     }
     if (!this.riding && !d.hunt && this.hooks.indoors()) return no(`Not in here. Step outside for the ${d.name.toLowerCase()}.`);
     const swap = this.flying && air, spot = swap ? this.midair(d, x, y, z, P.yaw) : d.kind === 'water' ? this.findWater(d, x, z) : this.findSpot(d, x, y, z, P.yaw);
-    if (!spot) return no(d.kind === 'water' ? 'No open water close by. Try the lake, a harbor or a lagoon.' : this.world.surface(x, z).water ? 'Get to shore first' : `No room for the ${d.name.toLowerCase()} here`);
+    if (!spot) return no(d.kind === 'water' ? 'No open water close by. Try the lake, a harbor or a lagoon.' : this.world.surface(x, z).water ? 'Get to shore first' : d.r > 0.8 && d.kind !== 'air' ? `The ${d.name.toLowerCase()} would not get out of here again` : `No room for the ${d.name.toLowerCase()} here`);
     this.retire();
     this.take(new Vehicle(d, this.world), spot[0], swap ? y : spot[1], spot[2], spot[3]);
     if (swap) this.current!.grounded = false;
@@ -102,19 +104,58 @@ export class Garage {
   /** Would someone at (x, z) be put into an enclosure at (px, pz)? */
   private intoPen(x: number, z: number, px: number, pz: number) { const W = this.world, pen = W.enclosed(px, pz); return !!pen && pen !== W.enclosed(x, z); }
 
-  /** Nearest place the vehicle fits, at the player's level. */
+  /** Nearest place the vehicle fits, at the player's level. Cars and buses come to the nearest street if one is close, and stand the way the road is open. */
   private findSpot(d: Def, x: number, y: number, z: number, yaw: number): [number, number, number, number] | null {
-    const v = new Vehicle(d, this.world), out: [number, number, number, number] | null = (() => {
-      for (const r of [0, 1.5, 3, 5, 7.5, 10, 13]) for (let i = 0; i < (r ? 14 : 1); i++) {
+    const W = this.world, v = new Vehicle(d, W), car = d.kind === 'ground' && d.r > 0.8, shut = new Set<string>(), RINGS = [0, 1.5, 3, 5, 7.5, 10, 13, 16, 20, 24];
+    /** Height of the ground there, or null when it is no place for this. */
+    const level = (px: number, pz: number, most: number) => { const f = W.floor(px, pz, y + 1.2), top = f.kind === 'water' ? W.surface(px, pz).y : f.y /* the hovercraft comes to a swimmer, too */; return Math.abs(top - y) > (f.kind === 'water' ? 1.6 : most) || (f.kind === 'water' && d.kind !== 'hover') || this.intoPen(x, z, px, pz) ? null : top; };
+    const find = (road: boolean): [number, number, number, number] | null => {
+      for (const r of road ? RINGS : RINGS.slice(0, 7)) for (let i = 0; i < (r ? 14 : 1); i++) {
         const a = yaw + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 7), px = x - Math.sin(a) * r, pz = z - Math.cos(a) * r;
-        const f = this.world.floor(px, pz, y + 1.2), top = f.kind === 'water' ? this.world.surface(px, pz).y : f.y; // the hovercraft comes to a swimmer, too
-        if (Math.abs(top - y) > (f.kind === 'water' ? 1.6 : 1.2) || (f.kind === 'water' && d.kind !== 'hover') || this.intoPen(x, z, px, pz)) continue;
-        for (const t of r > 2 || d.off.length > 2 ? [0, 0.4, -0.4, 0.8, -0.8, 1.57] : [0]) { const h = v.fits(px, pz, yaw + t, top); if (h !== null) return [px, h, pz, yaw + t] as [number, number, number, number]; }
+        if (road && !ROAD.has(W.classAt(px, pz))) continue;
+        const top = level(px, pz, r > 13 ? 3 : 1.2);
+        if (top === null) continue;
+        let best: [number, number, number, number] | null = null, far = -1;
+        for (const t of car ? [0, 0.39, -0.39, 0.79, -0.79, 1.18, -1.18, 1.57, -1.57, 2.36, -2.36, 3.14] : r > 2 || d.off.length > 2 ? [0, 0.4, -0.4, 0.8, -0.8, 1.57] : [0]) {
+          const h = v.fits(px, pz, yaw + t, top);
+          if (h === null) continue;
+          if (!car) { if (d.r > 0.8 && d.kind !== 'air' && !this.drivable(v, px, h, pz, shut)) break; return [px, h, pz, yaw + t]; }
+          let run = 0, e: number | null = h;
+          while (run < 16 && (e = v.fits(px - Math.sin(yaw + t) * (run + 2), pz - Math.cos(yaw + t) * (run + 2), yaw + t, W.floor(px - Math.sin(yaw + t) * (run + 2), pz - Math.cos(yaw + t) * (run + 2), e + d.step).y)) !== null) run += 2;
+          if (run > far + 3) { far = run; best = [px, h, pz, yaw + t]; }
+          if (run >= 16) break;
+        }
+        if (best && this.drivable(v, px, best[1], pz, shut)) return best;
       }
       return null;
-    })();
+    };
+    const out = (car && find(true)) || find(false);
     v.dispose();
     return out;
+  }
+
+  /** Does a way that is wide enough lead 30 m away from here? A cab in a yard behind the houses would never get out. What has been looked at in vain is kept in `shut`. */
+  private drivable(v: Vehicle, x: number, y: number, z: number, shut: Set<string>): boolean {
+    const W = this.world, d = v.def, key = (i: number, j: number) => `${i},${j}`, i0 = Math.round(x), j0 = Math.round(z), seen = new Set([key(i0, j0)]), edge: [number, number, number][] = [[i0, j0, y]];
+    if (shut.has(key(i0, j0))) return false;
+    for (let n = 0; edge.length && n < 900; n++) {
+      let b = 0, far = -1;
+      edge.forEach(([i, j], k) => { const e = Math.hypot(i - i0, j - j0); if (e > far) { far = e; b = k; } });
+      if (far > 30) return true;
+      const [i, j, h] = edge.splice(b, 1)[0];
+      for (const [p, q] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const u = i + p, w = j + q, k = key(u, w);
+        if (seen.has(k)) continue;
+        seen.add(k);
+        const f = W.floor(u, w, h + d.step);
+        if ((f.kind === 'water' && d.kind !== 'hover') || W.ceiling(u, w, Math.max(f.y, h - 1) + 0.6) < f.y + d.h) continue;
+        const s = W.surface(u, w), c = W.collision.resolve(u, w, f.kind === 'water' ? s.y : f.y, f.y + d.h, d.r, d.step * 0.9);
+        if (c.hx || c.hz || (!s.water && s.y > h + d.step + 0.05)) continue;
+        edge.push([u, w, f.kind === 'water' ? s.y : f.y]);
+      }
+    }
+    for (const k of seen) shut.add(k);
+    return false;
   }
 
   /** Water from which a boat of this size gets away: 70 m from where it is, or as far as a small pond goes. Cells are 2.5 m; `known` keeps what was found out. */
@@ -169,8 +210,8 @@ export class Garage {
   leave(away = false): boolean {
     const v = this.current, P = this.player, W = this.world;
     if (!v || !this.riding) return false;
-    const pack = v.def.kind === 'pack';
-    if ((v.def.kind === 'air' || pack) && !v.grounded && !(pack && W.surface(v.x, v.z).water && v.y < W.surface(v.x, v.z).y + 0.4 && this.isWet(v))) { this.hooks.say('Land first'); audio.play('nope'); return false; }
+    const pack = v.def.kind === 'pack', down = v.grounded || (Math.abs(v.vy) < 1 && v.y - W.floor(v.x, v.z, v.y + 0.5).y < 0.5);
+    if ((v.def.kind === 'air' || pack) && !down && !(pack && W.surface(v.x, v.z).water && v.y < W.surface(v.x, v.z).y + 0.4 && this.isWet(v))) { this.hooks.say('Land first'); audio.play('nope'); return false; }
     const at = pack ? [v.x, v.y, v.z] : this.exit(v);
     if (!at) { this.hooks.say('No room to get off here'); audio.play('nope'); return false; }
     this.riding = false;
@@ -198,6 +239,7 @@ export class Garage {
     let water: [number, number, number] | null = null;
     const seat = d.seat?.hip[0] ?? d.eye[0], side = d.r + RADIUS + 0.25, end = Math.max(...d.off) + d.r + 0.6;
     const spots: [number, number][] = [[seat, -side], [seat, side], [0, -side], [0, side], [-end, 0], [end, 0], [-end, -side], [-end, side], [end, -side], [end, side]];
+    if (!wet) for (let r = 1; r < 5; r++) spots.push([-end - r, 0], [end + r, 0]); // in a slit too narrow for a person: at its ends
     if (wet) for (let r = 1; r < 4; r++) for (let i = 0; i < 16; i++) spots.push([Math.cos(i * 0.3927) * (end + r), Math.sin(i * 0.3927) * (side + r)]);
     for (const [f, s] of spots) {
       const [x, z] = v.forward(f, s), q = free(x, z);
@@ -258,7 +300,7 @@ export class Garage {
           if (box) this.makeSolid(v);
           // A boat is boarded over its side: from a dock one stands farther from its middle than from its hull.
           const gap = v.def.kind === 'water' ? Math.min(...v.def.off.map((o) => { const [x, z] = v.forward(o); return Math.hypot(x - P.x, z - P.z); })) - v.def.r : 9;
-          if ((far < v.def.r + Math.max(...v.def.off) + 1.7 || gap < 3) && Math.abs(v.y - P.y) < 3.2) prompts.offer({ label: `Ride the ${v.def.name.toLowerCase()}`, dist: Math.min(far, gap + 1), act: () => this.mount() });
+          if ((far < v.def.r + Math.max(...v.def.off) + 1.7 || gap < 4.6) && Math.abs(v.y - P.y) < 3.2) prompts.offer({ label: `Ride the ${v.def.name.toLowerCase()}`, dist: Math.min(far, gap + 1), act: () => this.mount() });
         }
       } else this.drive(dt, input, v);
     }

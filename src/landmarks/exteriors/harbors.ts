@@ -82,12 +82,18 @@ export const DOCK = 0.55;
 /** The three round moorings in the west of Belmont Harbor, which no bridge leads to. */
 const STARS: Dock[] = [[851, -2739, 851, -2738], [869, -2693, 869, -2692], [889, -2657, 889, -2656]];
 
+/** The path before each dock, at the harbor wall: where it begins and ends, in metres from the shore end of the dock's middle line, and the height of the wall there. */
+const ENDS: [number, number, number][] = [[7.5, 8.5, 2.45], [7.75, 8.75, 2.45], [6.25, 7.25, 2.45], [7, 8.75, 2.5], [5, 7, 2.45], [7.5, 9.25, 2.55], [6.5, 9, 2.55], [7.5, 9.5, 2.5], [8.25, 10.25, 2.6],
+  [2.75, 4.5, 2.37], [1.75, 4.5, 2.42], [0.75, 5, 2.49], [0.75, 4.75, 2.47], [1.75, 5, 2.49], [2.25, 6.25, 2.32], [6.5, 9.25, 2.22], [3.75, 6.5, 2.22], [3.25, 4.5, 2.24], [3.5, 4.75, 2.3], [4, 6, 2.41], [4, 5, 2.31], [3.25, 5.75, 2.3]];
+
 /** Docks lie on the water, and the mapped bridges to them, which ended in the air, make room for ones that reach down. Call it while the module registers. */
 export function afloat(g: Game) {
-  for (const d of [...BELMONT, ...DIVERSEY]) {
+  for (const [i, d] of [...BELMONT, ...DIVERSEY].entries()) {
     g.world.float(d, 16, DOCK);
     const [ax, az, bx, bz] = d, L = Math.hypot(ax - bx, az - bz), ux = (ax - bx) / L, uz = (az - bz) / L, p = (t: number, w: number): [number, number] => [ax + ux * t - uz * w, az + uz * t + ux * w];
     g.world.clearing([p(-3, -4), p(17, -4), p(17, 4), p(-3, 4)], { trees: false, furniture: true, cars: false, decks: true });
+    const [t0, t1, y] = ENDS[i];
+    g.world.abut([...p(t0 - 1, 0), ...p(t1 + 0.5, 0)], 2.2, y);
   }
   for (const d of STARS) g.world.float(d, 17, DOCK);
 }

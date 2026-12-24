@@ -65,13 +65,26 @@ const T: number[] = [];
 /** Look for something to climb right ahead: from feet at (x, y, z) toward the unit vector (dx, dz), at most `reach` metres before the body
  *  touches it. `high` is the highest edge over the feet. Gives null where there is nothing, no way over, or something closed behind it. */
 export function scout(W: World, x: number, y: number, z: number, dx: number, dz: number, reach: number, high = REACH, wet = false): Climb | null {
+  const c = look(W, x, y, z, dx, dz, reach, high, wet);
+  if (c !== null) return c || null;
+  // A lamp or a trunk right at the edge: half a step to the side, if there is room.
+  for (const o of [0.45, -0.45, 0.8, -0.8]) {
+    const u = x - dz * o, v = z + dx * o;
+    if (!room(W, u, v, y + (wet ? 0.35 : STEP), TALL - 0.4)) continue;
+    const e = look(W, u, y, v, dx, dz, reach, high, wet);
+    if (e) { e.from = [x, y, z]; e.time += 0.12; return e; }
+  }
+  return null;
+}
+/** The same from exactly here. `false`: nothing there at all, `null`: something is there, but no way over it. */
+function look(W: World, x: number, y: number, z: number, dx: number, dz: number, reach: number, high: number, wet: boolean): Climb | null | false {
   // How far the body gets on its own.
   let s = 0;
   const low = wet ? 0.35 : STEP;
-  while (room(W, x + dx * (s + 0.07), z + dz * (s + 0.07), y + low, TALL - low) && !ahead(W, x, z, y + low, dx, dz, s + 0.07)) if ((s += 0.07) > reach) return null;
+  while (room(W, x + dx * (s + 0.07), z + dz * (s + 0.07), y + low, TALL - low) && !ahead(W, x, z, y + low, dx, dz, s + 0.07)) if ((s += 0.07) > reach) return false;
   const cx = x + dx * s, cz = z + dz * s, hit = W.collision.resolve(cx + dx * 0.1, cz + dz * 0.1, y + low, y + TALL, R, 0), hl = Math.hypot(hit.hx, hit.hz);
   const [nx, nz] = hl > 1e-6 ? [hit.hx / hl, hit.hz / hl] : facing(W, cx, cz, y + low, dx, dz), dot = -(nx * dx + nz * dz);
-  if (dot < 0.45) return null; // only brushing along it
+  if (dot < 0.45) return false; // only brushing along it
   const sea = wet ? W.surface(x, z).y : y;
   // Square to the edge if that works out, else the way one was going: corners have no way of their own.
   return cross(W, x, y, z, cx, cz, -nx, -nz, high, low, wet, sea) ?? (dot < 0.98 ? cross(W, x, y, z, cx, cz, dx, dz, high, low, wet, sea) : null);
@@ -111,14 +124,16 @@ function cross(W: World, x: number, y: number, z: number, cx: number, cz: number
 /** Where one ends up behind or on an edge: x, z, height of the feet, and whether that is on the far side of it. */
 type Spot = [number, number, number, boolean];
 function land(W: World, at: (s: number) => [number, number], top: number, y: number, rise: number, wet: boolean): Spot | null {
-  let on: Spot | null = null, far: Spot | null = null, gone = 0;
+  let on: Spot | null = null, far: Spot | null = null, gone = 0, lvl = top;
   for (let s = 0.4; s < 2.3; s += 0.1) {
-    const [u, v] = at(s);
-    if (!room(W, u, v, top, 0.9, 0.2)) break; // something higher stands behind the edge: not through that
-    const f = W.floor(u, v, top + 0.3), w = isWater(W.classAt(u, v)) && f.kind === 'water';
-    if (!w && f.y > top - 0.35) { gone = 0; if (s < 1.15 && !on && room(W, u, v, f.y, TALL) && W.ceiling(u, v, f.y + 0.5) >= f.y + TALL) on = [u, v, f.y, false]; if (s > 1.15) break; continue; }
+    const [u, v] = at(s), g = W.surface(u, v);
+    // A bank may go on rising behind its edge. A step higher than the knee is a wall: not through that.
+    if (!g.water && g.y > lvl + 0.4) break;
+    const f = W.floor(u, v, lvl + 0.4), w = isWater(W.classAt(u, v)) && f.kind === 'water', here = !w && f.y > lvl - 0.35;
+    if (!room(W, u, v, here ? Math.max(f.y, lvl - 0.1) : lvl, 0.9, 0.2)) break; // something higher stands behind the edge
+    if (here) { gone = 0; lvl = f.y; if (s < 1.15 && !on && room(W, u, v, f.y, TALL) && W.ceiling(u, v, f.y + 0.5) >= f.y + TALL) on = [u, v, f.y, false]; if (s > 1.15) break; continue; }
     // Beyond it. The body must fit down there, from its feet to over the edge.
-    const h = w ? Math.max(f.y, W.surface(u, v).y - 1.3) : f.y, foot = Math.max(h, Math.min(y, top) - 0.6);
+    const h = w ? Math.max(f.y, g.y - 1.3) : f.y, foot = Math.max(h, Math.min(y, top) - 0.6);
     gone++;
     if (!far && gone > 1 && room(W, u, v, foot, Math.max(TALL, top + 0.9 - foot)) && !w) far = [u, v, Math.max(h, top - 2.5), true];
     if (far || s > 1.9) break;

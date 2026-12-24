@@ -397,6 +397,8 @@ export class Game {
       this.wayOutOfWater(dt);
       this.stairs();
       this.letOut(dt);
+      this.edge = P.ahead && G.walking ? this.edge + dt : 0;
+      if (this.edge > 0.25 && !hud.touch) this.prompts.offer({ label: 'Climb', key: 'Space', keyName: 'Space', dist: 98, act: () => {} }); // on phones the button for jumping says so
       if (P.cue) { const wet = P.cue === 'out', n = P.cue; P.cue = null; audio.play(wet ? 'splash' : n === 'rung' ? 'step-metal' : 'mount', wet ? 0.35 : n === 'rung' ? 0.8 : 1.6); if (n === 'swing') audio.play('step-soft', 1); }
     }
     audio.listen(P.x, P.z);
@@ -425,6 +427,8 @@ export class Game {
     this.prompts.offer({ label: down ? 'Take the stairs to the street' : 'Go through to the street', dist: d.dist, act: () => { audio.play('creak'); this.goTo(d.x1, d.z1, { yaw: Math.atan2(d.x - d.x1, d.z - d.z1) }); } });
   }
 
+  /** Seconds of pushing against something one could climb. */
+  private edge = 0;
   private penned = 0;
   /** Whoever has got in with the animals, by air for instance, is shown the way out after a moment. */
   private letOut(dt: number) {
@@ -618,7 +622,7 @@ export class Game {
   private status() {
     const { garage: G, player: P, hud, act } = this, v = G.riding && !act ? G.current! : null;
     if (act) { hud.setRide(act.title || act.keys ? { name: act.title ?? '', note: act.note, keys: act.keys ?? [] } : null); this.onKeys(act.keys ?? [], ''); return; }
-    if (!v) { hud.setRide(null); this.onKeys(P.climb?.ladder ? [key('Space', 'Space', 'Let go'), VIEW] : P.swimming ? [key('Space', 'Space', 'Climb out'), VIEW] : [key('Space', 'Space', P.ahead ? 'Climb' : 'Jump'), VIEW], P.swimming ? 'Faster' : 'Run'); return; }
+    if (!v) { hud.setRide(P.climb?.ladder && !hud.touch ? { name: 'Ladder', keys: [key('KeyW', 'W', 'Up'), key('KeyS', 'S', 'Down'), key('Space', 'Space', 'Let go')] } : null); this.onKeys(P.climb?.ladder ? [key('Space', 'Space', 'Let go'), VIEW] : P.swimming ? [key('Space', 'Space', 'Climb out'), VIEW] : [key('Space', 'Space', P.ahead ? 'Climb' : 'Jump'), VIEW], P.swimming ? 'Faster' : 'Run'); return; }
     const d = v.def, air = d.kind === 'air' || d.kind === 'pack', keys: Key[] = [];
     if (air) keys.push(key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down')); else if (d.jump) keys.push(key('Space', 'Space', 'Hop')); else if (d.kind === 'ground') keys.push(key('Space', 'Space', 'Brake'));
     keys.push(key(hud.touch ? 'Leave' : 'KeyE', 'E', d.kind === 'pack' ? 'Put away' : 'Get off'), VIEW, key('KeyH', 'H', d.horn === 'bell' ? 'Bell' : d.horn === 'bleat' ? 'Bleat' : 'Horn'));

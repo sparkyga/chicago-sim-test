@@ -2,11 +2,14 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { boot, dice } from './boot.mjs';
-import { keys, off, ram, sail, Water } from './afloat.mjs';
+import { answers, keys, off, ram, sail, Water } from './afloat.mjs';
 import { png } from './draw.mjs';
+import { budge, home, rush, WHEELS, WINGS } from './drivers.mjs';
 import { CELL, doorway, entered, Field, follow, load, MORE, PEN, PLAY, REAL, rungs, search, STREET, VOID, Walker, WET } from './ways.mjs';
 
 const [phase, file, part, parts, ...more] = process.argv.slice(2).map((a, i) => (i > 1 && a !== '' && !isNaN(a) ? Number(a) : a));
+/** The outline of the map, least x, greatest x, least z, greatest z. */
+const SPAN = [-3207, 3000, -3903, 2304];
 const X0 = -3210, Z0 = -3906, NX = 11960, NZ = 12428, T = 160, t0 = Date.now(), sec = () => ((Date.now() - t0) / 1000).toFixed(0);
 /** Rows of tiles, cut into as many strips as there are parts, about equal in work. */
 const strip = (k) => { const rows = Math.ceil((NZ * CELL) / T); return [Math.floor((rows * k) / parts), Math.floor((rows * (k + 1)) / parts)]; };
@@ -154,7 +157,7 @@ if (phase === 'ladders') {
 
 if (phase === 'boats') {
   // All water with a shore, in squares of 160 m: every boat is called there, rammed into the nearest wall, left, boarded again and driven away.
-  const [per = 2, seed = 1, only = '', box = ''] = more, s = await boot({ radius: 330, settings: { life: 0 }, save: { xp: 1e6 } }), { world: W, garage: G, player: P, game } = s, S = 160, B = box ? box.split(',').map(Number) : W.span.length ? [W.span[0], W.span[2], 2700, W.span[3]] : [], tiles = [], bad = [], sum = {}, note = (id, k, v = 1) => { sum[id] ??= {}; sum[id][k] = (sum[id][k] ?? 0) + v; };
+  const [per = 2, seed = 1, only = '', box = ''] = more, s = await boot({ radius: 330, settings: { life: 0 }, save: { xp: 1e6 } }), { world: W, garage: G, player: P, game } = s, S = 160, B = box ? box.split(',').map(Number) : [SPAN[0], SPAN[2], 2700, SPAN[3]], tiles = [], bad = [], sum = {}, note = (id, k, v = 1) => { sum[id] ??= {}; sum[id][k] = (sum[id][k] ?? 0) + v; };
   for (let j = 0, z = B[1]; z < B[3]; z += S, j++) { const row = []; for (let x = B[0]; x < B[2]; x += S) { let wet = 0, dry = 0; for (let v = 0; v < S; v += 8) for (let u = 0; u < S; u += 8) if (W.inPlay(x + u, z + v)) W.surface(x + u, z + v).water ? wet++ : dry++; if (wet > 3 && dry) row.push([x, z]); } tiles.push(...(j % 2 ? row.reverse() : row)); }
   const LOT = 2, boats = only ? only.split('+') : ['boat', 'jetski', 'swan'];
   for (let k = await next(); k * LOT < tiles.length; k = await next()) for (const [x0, z0] of tiles.slice(k * LOT, (k + 1) * LOT)) {
@@ -171,10 +174,12 @@ if (phase === 'boats') {
         const o = off(s); note(id, `off onto ${o.on}`);
         if (!o.left) say('cannot get off'); else { if (o.on === 'water' && o.dry) say('into the water beside something dry', o.dry.map((v) => v.toFixed(1)).join()); s.run(0.3); const near = game.prompts.current?.label ?? ''; if (!/^Ride/.test(near)) say('no way back in', `${near} from ${P.x.toFixed(1)}, ${P.z.toFixed(1)}`); G.mount(); }
         if (rnd() < 0.5) ram(s, rnd, 3);
+        s.run(0.5); { const q = answers(s); note(id, 'asked'); if (q.go < 3) say('does not get going', `${q.go.toFixed(1)} m`); if (q.turn < 0.8) say('does not turn on the spot', q.turn.toFixed(2)); }
         // Away again, some 60 m by water or as far as this water goes.
         const v = G.current, a = w.near(v.x, v.z, 9); if (a < 0) { say('sits where no boat belongs'); continue; }
         const D = w.ways(a), far = []; for (let e = 0; e < D.length; e++) if (D[e] < 1e8 && D[e] > 45 && D[e] < 95) far.push(e);
         let to = -1; if (far.length) to = far[Math.floor(rnd() * far.length)]; else for (let e = 0, m = 0; e < D.length; e++) if (D[e] < 1e8 && D[e] > m) { m = D[e]; to = e; }
+        if (to < 0) { note(id, 'in a tight spot'); continue; } // the grid is coarse: it answers, so it gets away
         const r = sail(s, w, w.ways(to), 1e9, id === 'swan' ? 110 : 70); note(id, 'driven'); note(id, 'seconds', r.t); note(id, 'eased', r.eased);
         if (!r.ok) say('did not get away', `${r.left.toFixed(0)} m left of ${D[to].toFixed(0)}, still for ${r.still.toFixed(1)} s, to ${w.x(to).toFixed(1)}, ${w.z(to).toFixed(1)}`); else if (r.still > 3.5) say('stood still for long', `${r.still.toFixed(1)} s`);
       }
@@ -184,12 +189,40 @@ if (phase === 'boats') {
   console.log(`boats ${part}: ${Object.entries(sum).map(([k, v]) => `${k} ${v.driven ?? 0} of ${v.called}`).join(', ')} driven, ${bad.length} remarks, ${sec()} s`);
 }
 
-if (phase === 'boatsum') {
-  const J = Array.from({ length: parts }, (_, i) => JSON.parse(readFileSync(`${file}.boats.${i}.json`))), all = {}, bad = J.flatMap((j) => j.bad);
+if (phase === 'boatsum' || phase === 'drivesum') {
+  const J = Array.from({ length: parts }, (_, i) => JSON.parse(readFileSync(`${file}.${phase.slice(0, -3) === 'boat' ? 'boats' : 'drive'}.${i}.json`))), all = {}, bad = J.flatMap((j) => j.bad);
   for (const j of J) for (const [id, v] of Object.entries(j.sum)) for (const [k, n] of Object.entries(v)) { all[id] ??= {}; all[id][k] = (all[id][k] ?? 0) + n; }
   for (const [id, v] of Object.entries(all)) console.log(`${id}: ${Object.entries(v).map(([k, n]) => `${k} ${Math.round(n)}`).join(', ')}`);
   const kinds = {}; for (const b of bad) (kinds[b.what] ??= []).push(b);
   for (const [k, l] of Object.entries(kinds)) { console.log(`${l.length} x ${k}`); for (const b of l.slice(0, 12)) console.log(`   ${b.id} from ${b.from.join(', ')} at ${b.at?.join(', ')} ${b.more}`); }
+}
+
+if (phase === 'drive') {
+  // Land vehicles and aircraft at random places all over the map: on streets, in alleys, yards and parks, on roofs.
+  const [want = 200, seed = 1, only = ''] = more, s = await boot({ radius: 260, settings: { life: 0 }, save: { xp: 1e6, door: true } }), { world: W, garage: G, player: P, game } = s, rnd = dice(seed * 1009 + part), bad = [], sum = {}, spots = [], ids = only ? only.split('+') : [...WHEELS, 'heli', 'lcar'], note = (id, k, v = 1) => { sum[id] ??= {}; sum[id][k] = (sum[id][k] ?? 0) + v; };
+  const [a0, a1, b0, b1] = SPAN; while (spots.length < want) { const x = a0 + rnd() * (a1 - a0), z = b0 + ((part + rnd()) / parts) * (b1 - b0), q = W.surface(x, z); if (W.inPlay(x, z) && !q.water && q.cls) spots.push([x, z]); }
+  spots.sort((p, q) => Math.floor(p[1] / 200) - Math.floor(q[1] / 200) || p[0] - q[0]);
+  for (const [i, [x, z]] of spots.entries()) {
+    const id = ids[i % ids.length], air = WINGS.includes(id);
+    keys(s); G.forget(); await load(s, x, z, 130); game.settled = true;
+    const up = W.floor(x, z, 1e4), roof = up.kind === 'roof', y = roof && rnd() < 0.5 ? up.y : W.floor(x, z, W.surface(x, z).y + 0.6).y, say = (what, more = '') => { note(id, what); bad.push({ id, what, from: [+x.toFixed(1), +z.toFixed(1), +y.toFixed(1)], at: G.current ? [G.current.x, G.current.z, G.current.y, G.current.yaw].map((v) => +v.toFixed(2)) : null, more }); };
+    if (W.collision.blocked(x, z, y + 0.2, y + 1.7) || W.enclosed(x, z)) { note(id, 'inside something'); continue; }
+    game.arrive(x, z, rnd() * 6.28); P.y = y; P.grounded = true; note(id, 'called');
+    if (!G.summon(id)) { note(id, 'none came'); continue; }
+    G.current.age = 1; s.run(0.2);
+    if (air) { keys(s, 'Space'); s.run(1 + rnd() * 3); rush(s, rnd, 2 + rnd() * 3); for (let t = 0; t < 40 && G.flying; t += 0.5) { keys(s, 'KeyC'); s.run(0.5); } keys(s); if (G.flying) { say('does not come down'); continue; } } else rush(s, rnd, 3 + rnd() * 3);
+    { let calm = 0; s.run(8, () => !G.current || !G.riding || (calm = G.current.grounded && Math.abs(G.current.speed) < 1 ? calm + 1 : 0) > 40); }
+    if (!G.riding) { note(id, 'sank'); continue; }
+    if (!G.leave()) say('cannot get off', s.said.at(-1)); else { s.run(0.3); if (W.collision.blocked(P.x, P.z, P.y + 0.6, P.y + 1.6)) say('gets off into something', `${P.x.toFixed(1)}, ${P.z.toFixed(1)}, ${P.y.toFixed(1)}`); if (!G.current) { note(id, 'gone'); continue; } if (Math.hypot(G.current.x - P.x, G.current.z - P.z) > 9) { note(id, 'fell far from it'); continue; } G.mount(); }
+    if (air) { keys(s, 'Space'); s.run(2.5); keys(s); if (!G.flying) say('does not take off again'); continue; }
+    const b = budge(s); if (b === null) say('does not budge'); else note(id, 'seconds to budge', b);
+    if (!G.riding) { note(id, 'sank'); continue; }
+    const r = home(s, rnd); if (r.shut) { note(id, 'in a yard'); if (G.current.def.r > 0.8) say('no way out for something this wide'); continue; }
+    note(id, 'driven'); note(id, 'seconds', r.t); note(id, 'eased', r.eased);
+    if (!r.ok) say('did not get away', `still for ${r.still.toFixed(1)} s`);
+  }
+  writeFileSync(`${file}.drive.${part}.json`, JSON.stringify({ sum, bad }));
+  console.log(`drive ${part}: ${spots.length} spots, ${bad.length} remarks, ${sec()} s`);
 }
 
 if (phase === 'keep') {
