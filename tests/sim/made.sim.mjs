@@ -9,6 +9,10 @@ import { both, mirrored, move, put } from '../../src/anim/moves';
 import { Mover } from '../../src/anim/mover';
 import { B, BONES, Body, N } from '../../src/anim/rig';
 import { pose } from '../../src/anim/solve';
+import { STANDS } from '../../src/anim/company';
+import * as HABITS from '../../src/anim/habits';
+import { CLAP } from '../../src/anim/gestures';
+import { Faults } from './faults.mjs';
 import { RISE, RISE_LYING, RISE_PRONE } from '../../src/anim/gestures';
 import { sitDown as onTheGround, Sketch } from '../../src/anim/modes';
 
@@ -107,5 +111,13 @@ check('laughing', laugh(), { fast: 700, flick: 90, wrist: 0.08 });
   run(1); m.play(sitDown(), { hold: true, fade: 0.25 }); const a = run(2.4), low = b.hips[1], back = b.hips[0]; m.play(standUp(), { fade: 0.2 }); const c = run(2.2);
   ok(low < 0.6 && back < -0.3 && b.hips[1] > 0.88 && Math.max(a, c) < 0.004, `sits on a chair (${low.toFixed(2)} m) and stands up again (${b.hips[1].toFixed(2)} m), feet move ${(Math.max(a, c) * 1000).toFixed(1)} mm a frame at most`);
   const o = [0, 0, 0]; climb().root(climb().length, o); climb().sample(climb().length, b); b.solve(); ok(Math.abs(o[0] - 0.62) < 1e-6 && Math.abs(b.hips[0]) < 0.02, `climbing says where it goes (${o[0].toFixed(2)} m ahead)`);
+}
+{ // With the meter of strip.mjs --faults: what somebody at work and somebody who claps does not do.
+  const bad = [];
+  for (const [name, m] of [['a broom', HABITS.SWEEP], ['hands behind the back, then in front', HABITS.DOME], ['a look at a sign', STANDS.study()], ['applause', CLAP]]) {
+    const F = new Faults(1 / 60), b = new Body(); for (let t = 0; t < m.length; t += 1 / 60) { m.sample(t, b); b.solve(); F.look(b); }
+    for (const [what, e] of F.seen) if (/in the trunk|in the head|pop/.test(what) && e.much > (what === 'pop' ? 14 : 2.9)) bad.push(`${name}: ${what} ${e.much.toFixed(1)} ${e.more} at ${e.t.toFixed(2)}`);
+  }
+  ok(!bad.length, `no arm goes through the body, no knee snaps${bad.length ? `: ${bad.join('; ')}` : ''}`);
 }
 S.done();

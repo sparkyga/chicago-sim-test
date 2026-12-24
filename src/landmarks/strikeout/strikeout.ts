@@ -190,7 +190,7 @@ export class Strikeout {
   }
   private shown(name: string, make: (t: number) => void): Motion { return (this.does[name] ??= { length: 1, loop: false, sample: (t, b) => { make(t); pose(b as Body, this.P.p, 0); } }); }
   private pose(dt: number) {
-    const { g } = this, d = this.D!, A = g.avatar, a = this.at, W = g.world, F = d.frame, y = W.surface(a.x, a.z).y, throws = d.phase === 'wind' || (this.thrown < 0.62 && d.phase !== 'set'), scoops = d.phase === 'play' && d.play!.spot && d.play!.spot.up < 0.75 && d.coming < (hypot(this.mover.go.vx, this.mover.go.vz) > 2.2 ? 0.14 : 0.4) && d.coming > -0.3, /* down to it once the run is over: nobody slides along in a crouch */ now = throws ? 'throw' : scoops ? 'scoop' : 'stand';
+    const { g } = this, d = this.D!, A = g.avatar, a = this.at, W = g.world, F = d.frame, y = W.surface(a.x, a.z).y, throws = d.phase === 'wind' || (this.thrown < 0.62 && d.phase !== 'set'), scoops = d.phase === 'play' && d.play!.spot && d.play!.spot.up < 0.75 && d.coming < 0.4 && d.coming > -0.3, now = throws ? 'throw' : scoops ? 'scoop' : 'stand';
     if (now !== this.was) { if (this.was === 'throw') { a.x -= F.ox * this.lead; a.z -= F.oz * this.lead; } if (now === 'stand') this.mover.adopt(A.body); this.was = now; }
     A.root.visible = !this.first; A.root.position.set(a.x, y, a.z); // through this lens an arm would be a wall
      A.root.rotation.set(0, a.yaw + PI / 2, 0);
