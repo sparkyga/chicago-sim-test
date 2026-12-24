@@ -3,7 +3,7 @@ import { clear, group } from '../exteriors/kit';
 import { carmel, lakeView, methodist, swedish, trinity } from './wrigleyville-churches';
 import { manor } from './wrigleyville-manor';
 import { ends, LAMPS, play, walk, wallOf } from './wrigleyville-park';
-import { optima, OPTIMA } from './wrigleyville-new';
+import { CLINIC, clinic, optima, OPTIMA } from './wrigleyville-new';
 import { academy, garden, merlo, terrace } from './wrigleyville-civic';
 
 /** Wrigleyville and Northalsted: what is added by hand to schools, churches, parks and houses, see world/book/wrigleyville.ts for the walls themselves. */
@@ -20,6 +20,7 @@ export function wrigleyville(g: Game) {
   own(207.5, -2997.2); group(g, 'w:manor', 205, -2997, 'chunk', manor);
   group(g, 'w:terrace', 370, -2680, 200, terrace); clear(g, 370, -2680.5, 6, { furniture: false, doors: true });
   g.world.clearing(OPTIMA, { trees: false, cars: false, buildings: true }); group(g, 'w:optima', 300, -2775, 'chunk', optima);
+  g.world.clearing(CLINIC, { trees: false, cars: false, buildings: true }); group(g, 'w:clinic', 68, -2868, 'chunk', clinic);
   // John Kelly Park.
   clear(g, -580, -3726, 8, { furniture: false }); clear(g, -580, -3717, 7, { furniture: false });
   group(g, 'w:kellyplay', -579, -3720, 200, play); group(g, 'w:kellynorth', -576, -3790, 200, ends, (k) => walk(k, -3820, -3735), (k) => wallOf(k, -3816, -3762), (k) => wallOf(k, -3757, -3735)); group(g, 'w:kellymid', -576, -3680, 200, (k) => walk(k, -3712, -3630), (k) => wallOf(k, -3735, -3696), (k) => wallOf(k, -3691, -3631)); group(g, 'w:kellysouth', -576, -3545, 200, (k) => walk(k, -3625, -3466));

@@ -1,6 +1,7 @@
 import { M } from '../../game/art';
 import { curtain, each, mine, volume } from '../exteriors/facade';
-import type { Kit } from '../exteriors/kit';
+import { box, write, type Kit } from '../exteriors/kit';
+import type { Shape } from '../../world/build/shape';
 import { inset, type XZ } from '../exteriors/roofs';
 
 export const OPTIMA: XZ[] = [[247.75, -2774.69], [248.28, -2756.22], [251.93, -2756.31], [252.86, -2729.96], [308.63, -2730.26], [308.12, -2737.43], [352.1, -2738.09], [315.45, -2819.29], [284.09, -2819.0], [284.47, -2775.54]];
@@ -23,3 +24,31 @@ export function optima(k: Kit) {
   });
   each(p, up, (S, l, i) => { if (l < 4) return; curtain(S, 0.05, T - 0.2, 23.1, -l / 2 + 0.2, l / 2 - 0.2, Math.round(l / 1.9), 2, { seed: i, lit: 0.4, glass: 0x7a6650, bar: bronze }); S.box(0.25, 23.4, 0, 0.6, 0.5, l + 0.6, dark, 0, 'k'); S.box(0.1, 20.2, 0, 0.2, 0.36, l, dark, 0, 'k'); });
 }
+
+export const CLINIC: XZ[] = [[54.93, -2898.98], [57.19, -2837.84], [75.53, -2838.01], [76.2, -2839.0], [85.82, -2839.06], [84.52, -2870.41], [75.56, -2870.39], [75.06, -2899.48]];
+/** Howard Brown Health, 3501 N Halsted, 2023, by Eckenhoff Saunders: a corner all of glass, then bays of glass in thick frames of brick in several browns, with a strip of coloured light between
+ *  two of them, and a top floor that stands back behind a terrace. */
+export function clinic(k: Kit) {
+  const y = 4.56, p = k.at(68, -2868, 0, y), dark = 0x2c2f31, H = 16.4, R = mine(p, CLINIC), brick = [0x7d5f54, 0x8d675a, 0x73594f, 0x86665a], glow = [0xc23a48, 0xb9c24a, 0x3f86c4, 0x7a4aa8];
+  volume(p, R, -0.6, H, 0x8f7a68, M.BRICK, { roof: 0x9a968c, parapet: 0.9 }); volume(p, mine(p, inset(CLINIC, 3.2)), H - 1, 20, 0x6d7174, M.CORRUGATED, { roof: 0x85827b });
+  each(p, mine(p, inset(CLINIC, 3.2)), (S, l) => { if (l > 9) curtain(S, 0.05, H - 0.2, 19, -l / 2 + 1, l / 2 - 1, Math.round(l / 2), 1, { seed: 5, lit: 0.4, glass: 0x4b5c64, bar: dark }); S.box(0.3, 19.9, 0, 0.8, 0.3, l + 0.6, dark, 0, 'k'); });
+  /** A glass box that hangs out over the sidewalk, from the third floor up, and glass set back a little below it. */
+  const corner = (S: Shape, a: number, b: number, seed: number) => { const w = b - a, z = (a + b) / 2; curtain(S, 0.08, 0.3, 7.6, a, b, Math.round(w / 1.8), 3, { seed, lit: 0.85, glass: 0x4f5c58, bar: dark }); S.box(0.5, (7.9 + H + 0.9) / 2, z, 1, H + 0.9 - 7.9, w, 0x37464d, 0, 'k'); curtain(S, 1.02, 8, H + 0.6, a, b, Math.round(w / 1.8), 5, { seed: seed + 1, lit: 0.45, glass: 0x4a6b80, bar: dark }); for (const v of [7.85, H + 0.8]) S.box(0.52, v, z, 1.14, 0.3, w + 0.1, dark, 0, 'k'); S.box(0.7, 3.9, z, 1.1, 0.16, w, dark, 0, 'k'); };
+  /** Two storeys high and more: glass in a deep frame of brick over the shops. */
+  const frame = (S: Shape, a: number, b: number, c: number, seed: number) => {
+    const w = b - a, z = (a + b) / 2, d = 0.75; for (const s of [1, -1]) S.box(d / 2, (4.4 + H + 0.7) / 2, z + s * (w / 2 - 0.45), d, H + 0.7 - 4.4, 0.9, c, M.BRICK, 'k'); S.box(d / 2, H + 0.1, z, d, 1.2, w, c, M.BRICK, 'k'); S.box(d / 2, 4.9, z, d, 1, w, c, M.BRICK, 'k');
+    curtain(S, 0.1, 5.4, H - 0.5, a + 0.9, b - 0.9, 5, 7, { seed, lit: 0.4, glass: 0x4d6674, bar: dark }); S.box(0.2, 9.4, z, 0.14, 0.4, w - 1.8, dark, 0, 'k'); S.box(0.05, 2.1, z, 0.1, 4.6, w, 0x4a4d4e, 0, 'k'); curtain(S, 0.12, 0.6, 3.7, a + 0.7, b - 0.7, 5, 1, { seed: seed + 3, lit: 0.9, glass: 0x5a655f, bar: dark });
+  };
+  each(p, R, (S, l, i) => {
+    if (i === 0) { // Halsted: the crossing is at -z
+      const a = -l / 2, g = 15; corner(S, a, a + g, 3); const n = 4, gap = 1.5, w = (l - g - gap * n) / n;
+      for (let j = 0; j < n; j++) { const z = a + g + gap + j * (w + gap); frame(S, z, z + w, brick[j], 11 + j * 5); S.box(0.06, 8.4, z - gap / 2, 0.12, 16, gap, dark, 0, 'k'); S.box(0.14, 9.9, z - gap / 2, 0.06, 11.4, 0.5, glow[j], M.SIGN, 'k'); }
+      p.board(4.6, 1.5, name, 1.12, H - 0.9, a + 3.2, { on: true, px: 50, key: 'hb' });
+    } else if (i === 1) { corner(S, l / 2 - 11, l / 2, 6); frame(S, -l / 2 + 0.2, l / 2 - 12, brick[1], 41); p.board(4.6, 1.5, name, 1.12, H - 0.9, l / 2 - 3.2, { on: true, px: 50, key: 'hb' }); }
+    else if (i === 3) frame(S, -l / 2 + 0.3, l / 2 - 0.3, brick[2], 51);
+    else if (i === 7) { p.board(4.6, 1.5, (c, w, h) => { c.clearRect(0, 0, w, h); letters(c, w, h); }, 0.05, H - 2, -l / 2 + 4, { on: true, cut: true, px: 50 }); for (let j = 0; j < 4; j++) S.box(0.04, 4.2 + j * 3.4, 0, 0.08, 0.14, l, 0x7a6656, 0, 'k'); }
+    else if (l > 8) for (let j = 0; j < Math.floor(l / 5); j++) curtain(S, 0.05, 5.4, 15, -l / 2 + 1.2 + j * 5, -l / 2 + 4.6 + j * 5, 2, 4, { seed: i * 5 + j, lit: 0.4, glass: 0x46545b, bar: dark });
+  });
+}
+const name = (c: CanvasRenderingContext2D, w: number, h: number) => { box(c, 0, 0, w, h, '#2f434e'); letters(c, w, h); };
+const letters = (c: CanvasRenderingContext2D, w: number, h: number) => [['HOWARD', '#ef8a3c'], ['BROWN', '#e2574c'], ['HEALTH', '#e6eef0']].forEach(([t, q], i) => write(c, t, w * 0.5, h * (0.2 + i * 0.3), w * 0.9, h * 0.25, q, { lit: true }));
