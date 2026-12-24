@@ -63,7 +63,7 @@ br = t.part("record brush", "brush", level=-11, room=-12, high=5000)
 br.beat(22, 30, "o..x.oo..x.o", v=.7, step=1 / 3)
 
 # Beside a bed.
-m = t.part("music box", "musicbox", level=-3, hall=-7, room=-14, pan=0.22)
+m = t.part("music box", "cylinder", level=-3, hall=-7, room=-14, pan=0.22)
 m.play(30, half.slow(2).up(12), v=(.5, .4))
 
 # The corner: a round.
