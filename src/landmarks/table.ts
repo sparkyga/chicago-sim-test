@@ -29,7 +29,7 @@ import { AXIS, BX, BZ, DECK, DOOR, FLOOR, GALLERY, GLASS, HIGH, INNER, LIFT, R, 
 import { BULB, CHAIR, DESK, furnished, inward, lampShape, LENS, magnify, pane, setClock, SHELF, slot, swing, type Furnished } from './table/room';
 
 type XZ = [number, number];
-const A = new THREE.Vector3();
+const A = new THREE.Vector3(), HOURS = ['morning', 'noon', 'sunset', 'night'] as const;
 const { cos, sin, PI, hypot, min, max } = Math;
 
 /** Back in ten minutes: a room in the lantern of The Robey, and the city on a table. */
@@ -107,7 +107,7 @@ export class Lantern {
   update(dt: number, d: number) {
     const g = this.g; this.out.update(dt); this.dust.update(dt); this.visitor.update(dt); this.shake = max(0, this.shake - dt * 0.55);
     if (this.falling && (this.falling.t -= dt) <= 0) this.land();
-    if (!this.built && d < 90) { this.slow ??= this.make(); const t0 = performance.now(); do { if (this.slow!.next().done) { this.built = true; this.slow = null; this.place(0); } } while (!this.built && performance.now() - t0 < 4); }
+    if (!this.built && d < 90) { this.slow ??= this.make(); const t0 = performance.now(); do { if (this.slow!.next().done) { this.built = true; this.slow = null; this.place(0); this.home(); this.place(this.tour!); } } while (!this.built && performance.now() - t0 < 4); }
     { const c = g.stage.camera.position; this.glow.update(dt, hypot(c.x - AXIS[0], c.y - FLOOR, c.z - AXIS[1]), !this.inside); }
     if (!this.built) return;
     this.blocks.update();
@@ -133,11 +133,16 @@ export class Lantern {
   }
 
   private pace = 0; private tour: number | null = null;
-  /** Push the lamp on to the next side of the table: the sun outside goes with it. East is morning, south noon, west evening, and in the north it is night. */
+  /** Which hour the lamp stands for: 0 morning, 1 noon, 2 evening, 3 night. It is at home at a corner of the table, where nobody needs to stand to reach over it: south-east, south-west,
+   *  north-west and north-east, as the sun goes. */
+  private get hour() { const g = this.g, h = chicagoHour(g.stage.conditions.time); return g.settings.time === 'live' ? (h < 4 || h > 20.5 ? 3 : h < 11 ? 0 : h < 16.5 ? 1 : 2) : HOURS.indexOf(g.settings.time); }
+  /** Send it to the corner of an hour, `on` always forwards. */
+  private send(i: number, on: boolean) { const X = BX + RIM + 0.055, Z = BZ + RIM + 0.055, at = [X, 0, 2 * X + Z, X + Z][i] / (2 * (X + Z)); let d = at - this.spot; d -= on ? Math.ceil(d) : Math.round(d); this.tour = this.spot + d; }
+  home() { this.send(this.hour, false); }
+  /** Push it on to the next corner: the sun outside goes with it. */
   push() {
-    const g = this.g, X = BX + RIM + 0.055, Z = BZ + RIM + 0.055, sum = 4 * (X + Z), at = [(2 * X + Z) / sum, X / sum, (4 * X + 3 * Z) / sum, (3 * X + 2 * Z) / sum], T = ['morning', 'noon', 'sunset', 'night'] as const, h = chicagoHour(g.stage.conditions.time);
-    const now = g.settings.time === 'live' ? (h < 4 || h > 20.5 ? 3 : h < 11 ? 0 : h < 16.5 ? 1 : 2) : T.indexOf(g.settings.time), i = (now + 1) % 4; let d = at[i] - this.spot; d -= Math.ceil(d); this.tour = this.spot + d;
-    g.outdoors({ time: T[i] }); g.store.data.counts['table.lamp'] = 1; g.store.touch(); audio.play('mount', 0.6); g.hud.say(`${['Morning', 'Noon', 'Evening', 'Night'][i]}, by the lamp. ${g.hud.how('N goes back to Chicago time.', 'Menu, then Settings goes back to Chicago time.')}`, 5);
+    const g = this.g, i = (this.hour + 1) % 4; this.send(i, true);
+    g.outdoors({ time: HOURS[i] }); g.store.data.counts['table.lamp'] = 1; g.store.touch(); audio.play('mount', 0.6); g.hud.say(`${['Morning', 'Noon', 'Evening', 'Night'][i]}, by the lamp. ${g.hud.how('N goes back to Chicago time.', 'Menu, then Settings goes back to Chicago time.')}`, 5);
   }
   private travel(dt: number) { if (this.tour === null) return; const d = this.tour - this.spot; this.pace += (max(-0.16, min(0.16, d * 2.2)) - this.pace) * (1 - Math.exp(-4 * dt)); this.place(this.spot + this.pace * dt); if (Math.abs(d) < 0.002) { this.tour = null; this.pace = 0; } }
   /** The lamp comes along on its rail to where somebody works. */
@@ -193,7 +198,7 @@ export class Lantern {
       let best = -1, bd = 0.42; THINGS.forEach((t, i) => { const d = Math.abs((i - 2.5) * 0.3 - l); if (!this.out.has(t.id) && this.falling?.id !== t.id && d < bd) { bd = d; best = i; } });
       if (best >= 0) { const t = THINGS[best]; g.prompts.offer({ label: `Take ${t.a}`, dist: deep, act: () => { if (this.out.list.length >= MOST) { g.hud.say('Three are out already. Fetch one back first.', 3); audio.play('nope'); return; } this.carry = t.id; this.last = t.id; audio.play('pop', 0.4); } }); return; }
     }
-    const k = this.lamp.position; if (this.tour === null && !this.carry && hypot(u - k.x, v - k.z) < 0.62) { g.prompts.offer({ label: 'Push the lamp on', dist: 0.1, act: () => this.push() }); return; }
+    const k = this.lamp.position; if (this.tour === null && !this.carry && hypot(u - k.x, v - k.z) < 0.8) { g.prompts.offer({ label: 'Push the lamp on', dist: 0.1, act: () => this.push() }); return; }
     const x = max(0, Math.abs(u) - BX - RIM), z = max(0, Math.abs(v) - BZ - RIM), d = hypot(x, z); if (d < 0.85) g.prompts.offer({ label: this.carry ? `Hold ${thing(this.carry).a} over the city` : 'Reach over the table', dist: d, act: () => { g.avatar.carrying = null; this.arm(this.carry); this.reach.start(); } });
   }
   /** Out of it at once, without a way: a teleport, or the ground was unloaded. */

@@ -73,7 +73,7 @@ T.stand(P, 0.35, 2.0, F, 2.8); s.run(0.2); for (const x of [0.633, 0.35, 0.067, 
 // Cards: another one on every visit, and none twice in a row.
 { const L = []; for (let i = 0; i < 6; i++) { T.swap(false); T.swap(true); C['table.visits']++; L.push(T.text); } t.ok(new Set(L).size >= 4 && L.every((l) => l.length < 90), L.join(' / ')); }
 // The lamp goes round, and the day with it.
-{ const T0 = []; for (let i = 0; i < 4; i++) { T.stand(P, -1.78, 0.1, F, 0); const k = T.lamp.position; T.stand(P, k.x * 1.18, k.z * 1.18, F, 0); s.run(0.1); if (label() === 'Push the lamp on') s.tap('KeyE'); s.run(5); T0.push(g.settings.time); } t.ok(new Set(T0).size === 4, `the lamp: ${T0.join(', ')}`); g.outdoors({ time: 'live' }); }
+{ const T0 = []; for (let i = 0; i < 4; i++) { const k = T.lamp.position; for (const [a, b] of [[0.3, 0.3], [-0.2, 0.45], [0.45, -0.2]]) { T.stand(P, k.x + Math.sign(k.x) * a, k.z + Math.sign(k.z) * b, F, 0); s.run(0.15); if (label() === 'Push the lamp on') break; } if (label() === 'Push the lamp on') s.tap('KeyE'); s.run(5); T0.push(g.settings.time); } t.ok(new Set(T0).size === 4, `the lamp: ${T0.join(', ')}`); g.outdoors({ time: 'live' }); }
 // Away by map out of the room, and R: nobody stays in it, nothing of it stays solid.
 await s.go(-1880, -640); t.ok(!T.inside && !g.act, 'a teleport leaves the room'); await inside(); s.tap('KeyR'); s.run(0.3); t.ok(!T.inside && P.y < 12, `R leads to the street: ${at()}`); t.ok(W.floor(AX, AZ, F + 2).y !== F, 'the floor of the room is gone');
 // Fallen onto the lantern from above, or flown into it from the side.

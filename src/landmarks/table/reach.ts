@@ -57,7 +57,7 @@ export class Reach {
     this.n = Math.abs(u) / BX > Math.abs(v) / BZ ? [u > 0 ? -1 : 1, 0] : [0, v > 0 ? -1 : 1]; this.lat = this.n[0] ? max(-0.9, min(0.9, v)) : max(-0.9, min(0.9, u));
     this.x = this.n[0] ? -this.n[0] * (BX - 0.42) : this.lat; this.z = this.n[1] ? -this.n[1] * (BZ - 0.42) : this.lat; this.vx = this.vz = this.t = this.low = this.busy = 0; this.act = null; this.lift = 1; this.held = T.carry ? 1 : 0; this.open = 0; this.window = false; this.shown = 0; this.auto = 0; this.fresh = true; this.far = 1; this.on = true;
     P.vx = P.vz = 0; audio.play('step-wood', 0.4); this.place(0, true);
-    const end = () => { if (!this.on) return; this.on = false; if (this.hand) { this.hand.small.visible = this.hand.big.visible = false; } U.uOver.value.w = 0; L.uHand.value.w = 0; g.closer.k = 0; T.want = 0.55; T.dark = T.tipped = 0; T.arm(null); };
+    const end = () => { if (!this.on) return; this.on = false; if (this.hand) { this.hand.small.visible = this.hand.big.visible = false; } U.uOver.value.w = 0; L.uHand.value.w = 0; g.closer.k = 0; T.want = 0.55; T.dark = T.tipped = 0; T.arm(null); T.home(); };
     g.act = {
       title: 'The whole city', note: '', music: 'none', arms: true, keys: this.keys(),
       update: (dt) => { if (g.input.hit('KeyE') && !this.busy) { g.input.eat('KeyE'); g.act = null; end(); g.rig.cut(); return; } this.step(dt); if (g.act) { g.act.note = this.under(); g.act.keys = this.keys(); } },
