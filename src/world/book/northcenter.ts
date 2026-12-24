@@ -27,4 +27,5 @@ export const northcenter: Page[] = [
   { at: [-2856, -3688], what: 'St. Benedict gymnasium and long wing on Bell Avenue', kind: 'civic', is: 'school', floors: 3, wall: 0x8c5d49, round: true, trim: 'limestone', frame: 'grey', win: 'class', head: 'none', top: 'coping', edge: 'none', made: true },
   { at: [-2855, -3607], what: 'St. Benedict library and day care, Bell and Byron, 2006', kind: 'civic', is: 'school', floors: 3, wall: 0xa9764c, round: true, trim: 'limestone', frame: 'black', win: 'pair', head: 'stone', top: 'stone', edge: 'none', marks: ['belt'], made: true },
   { at: [-2803.7, -3688.4], what: 'St. Benedict School between the grade school and the church, 3932 N Leavitt', kind: 'civic', is: 'school', made: true },
+  { at: [-2165, -3763], what: 'Timber Lanes, 1851 W Irving Park', kind: 'modern', floors: 1, flat: true, wall: 0xd8d0b8, side: 0x8a6a56, top: 'coping', edge: 'none', shop: false, made: true },
 ];

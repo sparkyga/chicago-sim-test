@@ -4,7 +4,6 @@ import { rect } from '../exteriors/churches';
 import { Q, win } from '../exteriors/facade';
 import type { Kit, Place } from '../exteriors/kit';
 import { flat, pitched, roofed, stage } from '../exteriors/roofs';
-import { railing } from '../exteriors/kit';
 import { words } from '../exteriors/townhouses';
 
 /** St. Paul's United Church of Christ at Orchard and Kemper, 1959, after photos: a wide stone front with a rose over a tall window between fields of red brick,
@@ -15,6 +14,12 @@ const GLASS = 0x3d4f66;
 const up = (S: Shape, x: number, a: number, b: number, lo: number, hi: number, c: number, m = 0) => S.quad([x, lo, b], [x, lo, a], [x, hi, a], [x, hi, b], c, m);
 /** Lancet or round window with leaded panes. */
 const lancet = (S: Shape, y: number, z: number, w: number, h: number, lit: boolean, trim = LIME) => win(S, 0, y, z, w, h, { arch: true, cols: 2, rows: Math.max(2, Math.round(h / 1.1)), frame: DARK, trim, surround: 0.2, sill: true, glass: GLASS, lit, bar: 0.045 });
+
+/** The same for the long walls, flat: a stone shape and a smaller one of glass on it, with one bar. Twenty triangles. */
+function slim(S: Shape, y: number, z: number, w: number, h: number, lit: boolean) {
+  for (const [x, e, c, m] of [[0.03, 0.17, LIME, CUT], [0.06, 0, GLASS, lit ? M.WINDOW : M.GLASS]] as const) { const r = w / 2 + e, s = y + h - w / 2; up(S, x, z - r, z + r, y - e, s, c, m); S.disc(x, s, z, r, 10, c, m); }
+  up(S, 0.08, z - 0.03, z + 0.03, y, y + h - 0.1, DARK); S.box(0.08, y - 0.2, z, 0.16, 0.14, w + 0.5, LIME, CUT, 'klr');
+}
 
 function front(S: Shape, p: Place) {
   const l = 7.4, r = -11.4, g = 13.4, top = 18.7;
@@ -35,7 +40,7 @@ function front(S: Shape, p: Place) {
   words(p, 'ST. PAULS UNITED CHURCH OF CHRIST', 0.55, 3.86, MID, 4.6, 0.34, '#4c4333', '#dccfae', { weight: 700 });
 }
 /** Tower, lantern and spire: 41 metres with the cross. */
-function tower(k: Kit, p: Place) {
+function tower(p: Place) {
   const S = p.draw, x = -3.4, z = 10.7, h = 3.25, T = 17.4; p.block(rect(x - h, x + h, z - h, z + h), -1, T);
   for (let i = 0; i < 4; i++) {
     const a = i * Q; p.frame(x + Math.cos(a) * h, 0, z - Math.sin(a) * h, a); up(S, 0, -h, h, -1, T, LIME, CUT);
@@ -51,11 +56,10 @@ function tower(k: Kit, p: Place) {
   const y0 = T + 8.6, y1 = T + 20.4, rr = (y: number) => 1.32 + (0.22 - 1.32) * ((y - y0) / (y1 - y0)); stage(S, x, z, y0, y1, rr(y0), rr(y1), 8, METAL, 0, { turn: t }); for (let y = y0 + 1.1; y < y1; y += 1.18) stage(S, x, z, y, y + 0.1, rr(y) + 0.06, rr(y) + 0.05, 8, 0x8d979d, 0, { turn: t });
   S.cyl(x, z, y1, y1 + 0.3, 0.34, 0.34, 8, DARK); S.ball(x, y1 + 0.5, z, 0.25, 0.25, 0.25, 8, DARK); const c = y1 + 2.6; S.beam([x, y1 + 0.4, z], [x, c + 1, z], 0.14, DARK); S.beam([x, c, z - 0.85], [x, c, z + 0.85], 0.14, DARK);
   for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2, b = ((i + 1) / 12) * Math.PI * 2; S.beam([x, c + Math.sin(a) * 0.52, z + Math.cos(a) * 0.52], [x, c + Math.sin(b) * 0.52, z + Math.cos(b) * 0.52], 0.1, DARK); }
-  void k;
 }
 export function stPauls(k: Kit) {
   const p = k.wall(316.45, -546.66, 316.71, -518.77, 6.95), S = p.draw;
-  front(S, p); tower(k, p);
+  front(S, p); tower(p);
   // Nave: clerestory with pairs of round arches, aisles under slate, at the far end a crossing of brick with its own gables.
   const X0 = -0.4, X1 = END + 6.2, n = 8, w = (X0 - 6.2 - X1) / n;
   roofed(p, [X0, MID], [END, MID], HALF + 0.35, EAVE - 0.1, RIDGE, SLATE, M.SHINGLE, { wall: RED, wallCode: B }); p.block(rect(END, 0, -11.4, 7.6), -1, AISLE); p.block(rect(END, 0, MID - HALF, MID + HALF), AISLE, EAVE);
@@ -63,19 +67,18 @@ export function stPauls(k: Kit) {
     const wallZ = MID + s * HALF, out = MID + s * 9.5; p.frame(0, 0, wallZ, -s * Q); up(S, 0, s > 0 ? 0 : END, s > 0 ? -END : 0, 5, EAVE, RED, B);
     const at = (x: number) => (s > 0 ? -x : x), mid = at((X0 + END) / 2), len = X0 - END;
     S.box(0.14, EAVE - 0.35, mid, 0.28, 0.5, len, LIME, CUT, 'k'); S.box(0.06, EAVE - 0.95, mid, 0.12, 0.7, len, LIME, CUT, 'k');
-    for (let i = 0; i < n; i++) { const c = X1 + w * (i + 0.5); for (const e of [0.72, -0.72]) lancet(S, 7.2, at(c) + e, 0.98, 3.7, (i + (e > 0 ? 1 : 0)) % 3 === 0); S.box(0.16, 9, at(X1 + w * i), 0.32, 6, 0.6, RED, B, 'kb'); }
+    for (let i = 0; i < n; i++) { const c = X1 + w * (i + 0.5); for (const e of [0.72, -0.72]) slim(S, 7.2, at(c) + e, 0.98, 3.7, (i + (e > 0 ? 1 : 0)) % 3 === 0); S.box(0.16, 9, at(X1 + w * i), 0.32, 6, 0.6, RED, B, 'kb'); }
     p.frame(0, 0, out, -s * Q); up(S, 0, s > 0 ? 0 : END, s > 0 ? -END : 0, -1, AISLE, RED, B); S.box(0.1, 0.2, mid, 0.2, 1.2, len, LIME, CUT, 'k'); S.box(0.1, AISLE - 0.3, mid, 0.24, 0.62, len, LIME, CUT, 'k');
-    for (let i = 0; i < n; i++) { const c = X1 + w * (i + 0.5); for (const e of [-0.95, 0, 0.95]) win(S, 0, 1.8, at(c) + e, 0.62, 1.9, { arch: true, cols: 1, rows: 2, frame: DARK, trim: LIME, surround: 0.12, glass: GLASS, sill: false, lit: i % 3 === 1 }); const b = at(X1 + w * i); S.box(0.35, 1.6, b, 0.7, 4.4, 0.55, RED, B, 'kb'); S.quad([0, 4.7, b + 0.32], [0.75, 3.8, b + 0.32], [0.75, 3.8, b - 0.32], [0, 4.7, b - 0.32], LIME, CUT, true); }
+    for (let i = 0; i < n; i++) { const c = X1 + w * (i + 0.5); for (const e of [-0.95, 0, 0.95]) slim(S, 1.8, at(c) + e, 0.62, 1.9, i % 3 === 1); const b = at(X1 + w * i); S.box(0.35, 1.6, b, 0.7, 4.4, 0.55, RED, B, 'kb'); S.quad([0, 4.7, b + 0.32], [0.75, 3.8, b + 0.32], [0.75, 3.8, b - 0.32], [0, 4.7, b - 0.32], LIME, CUT, true); }
     // Slope of the aisle roof, from the wall down over the edge.
     S.quad([0.3, AISLE - 0.05, s > 0 ? -END : 0], [0.3, AISLE - 0.05, s > 0 ? 0 : END], [-3, 6.8, s > 0 ? 0 : END], [-3, 6.8, s > 0 ? -END : 0], SLATE, M.SHINGLE, true);
     // Crossing at the end of the nave.
     const cx = at(END + 3.1); S.quad([0.12, -1, cx + 3.1], [0.12, -1, cx - 3.1], [0.12, 12.6, cx - 3.1], [0.12, 12.6, cx + 3.1], RED, B); for (const e of [3.1, -3.1]) S.quad([0.12, 5, cx + e], [-3.2, 5, cx + e], [-3.2, 12.6, cx + e], [0.12, 12.6, cx + e], RED, B, true);
-    pitched(S, [0.12, cx], [-9.5, cx], 3.1, 12.6, 14.9, SLATE, M.SHINGLE, { wall: RED, wallCode: B }); for (const e of [1, -1]) S.beam([0.1, 12.6, cx + e * 3.2], [0.1, 15.1, cx], 0.42, LIME, CUT); lancet(S, 5, cx, 1.5, 5.6, s < 0); for (const e of [1, -1]) S.box(0.3, 6, cx + e * 2.75, 0.4, 13.4, 0.7, RED, B, 'kb'); p.frame();
+    pitched(S, [0.12, cx], [-9.5, cx], 3.1, 12.6, 14.9, SLATE, M.SHINGLE, { wall: RED, wallCode: B }); for (const e of [1, -1]) S.beam([0.1, 12.6, cx + e * 3.2], [0.1, 15.1, cx], 0.42, LIME, CUT); slim(S, 5, cx, 1.5, 5.6, s < 0); for (const e of [1, -1]) S.box(0.3, 6, cx + e * 2.75, 0.4, 13.4, 0.7, RED, B, 'kb'); p.frame();
   }
-  p.frame(END, 0, MID, Math.PI); S.quad([0, -1, 9.5], [0, -1, -9.5], [0, 5, -9.5], [0, 5, 9.5], RED, B); up(S, 0, -HALF, HALF, 5, EAVE, RED, B); for (const s of [1, -1]) lancet(S, 6, s * 2.6, 1.3, 5, false); p.frame();
+  p.frame(END, 0, MID, Math.PI); S.quad([0, -1, 9.5], [0, -1, -9.5], [0, 5, -9.5], [0, 5, 9.5], RED, B); up(S, 0, -HALF, HALF, 5, EAVE, RED, B); for (const s of [1, -1]) slim(S, 6, s * 2.6, 1.3, 5, false); p.frame();
   // The low stair at the corner of Kemper, with its three stepped slits.
   const a = -13.94, b = -11.4, h = 6.4; p.block(rect(-6, 0, a, b), -1, h); up(S, 0, a, b, -1, h, RED, B); S.box(-3, h + 0.1, (a + b) / 2, 6.3, 0.3, b - a + 0.3, LIME, CUT); p.frame(-3, 0, a, Q); up(S, 0, -3, 3, -1, h, RED, B); [0, 1, 2].forEach((i) => { up(S, 0.03, -1.9 + i * 1.3, -1.35 + i * 1.3, 2 + i * 0.9, 4 + i * 0.9, LIME, CUT); up(S, 0.06, -1.8 + i * 1.3, -1.45 + i * 1.3, 2.1 + i * 0.9, 3.9 + i * 0.9, GLASS, M.GLASS); }); p.frame(-6, 0, (a + b) / 2, Math.PI); up(S, 0, a - (a + b) / 2, b - (a + b) / 2, -1, h, RED, B); p.frame();
   // Board on the lawn at the corner.
   const sz = -11.2, sx = 3.4, y = p.under(sx, sz); S.box(sx, y + 0.95, sz, 0.18, 1.3, 2.5, 0x5a2f26, 0); for (const s of [1, -1]) S.box(sx, y + 0.8, sz + s * 1.3, 0.2, 1.8, 0.2, LIME, CUT); p.board(2.3, 1.1, (c, W, H) => { c.fillStyle = '#5a2f26'; c.fillRect(0, 0, W, H); c.fillStyle = '#f0e6cf'; c.textAlign = 'center'; c.font = `700 ${H * 0.26}px Georgia, serif`; c.fillText('St. Pauls', W / 2, H * 0.4); c.font = `400 ${H * 0.14}px Georgia, serif`; c.fillText('United Church of Christ', W / 2, H * 0.62); c.fillText('All are welcome', W / 2, H * 0.84); }, sx + 0.1, y + 0.98, sz); p.block(rect(sx - 0.1, sx + 0.1, sz - 1.3, sz + 1.3), y, y + 1.6);
-  void railing;
 }
