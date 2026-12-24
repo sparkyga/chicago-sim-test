@@ -41,6 +41,7 @@ export class Steps {
   /** How far it is with its swing, or with its stand. */ readonly q: Float64Array;
   /** Share of the weight it takes, 0 to 1. */ readonly load: Float64Array;
   /** How far ahead of its usual place under the body it is, in metres, and how far to the right. */ readonly ahead: Float64Array; readonly aside: Float64Array;
+  /** How far under the body a foot can go while it stands, in metres, if the legs say so. Whoever walks takes more steps rather than longer ones. */ most = 1e9;
   /** Where the feet belong: forward and to the right of the middle. Whoever sits down moves them. */ readonly home: Float64Array;
   private readonly from: Float64Array; private readonly to: Float64Array; private readonly rnd: Float64Array; private readonly ready: Uint8Array;
   /** When each foot lands in the stride, on its way from one gait to the next. */ readonly lands: Float64Array;
@@ -96,7 +97,7 @@ export class Steps {
     this.moving = e > 0.075 * Math.sqrt(tall) * (was ? 0.7 : 1);
     this.gait(v, dt);
     // Long legs take long steps, and all legs take longer ones at speed.
-    const long = S.stride * 2.4 * tall * (1 - 0.4 * low) * Math.max(0.12, (e * e) / (9.81 * tall)) ** 0.34, air = 1.18 * S.swing * Math.sqrt(tall / 9.81), f = (this.rate = Math.max(e / long, w / S.turn));
+    const long = S.stride * 2.4 * tall * (1 - 0.4 * low) * Math.max(0.12, (e * e) / (9.81 * tall)) ** 0.34, air = 1.18 * S.swing * Math.sqrt(tall / 9.81), f = (this.rate = Math.max(e / long, w / S.turn, (v / (this.most * (1 - 0.35 * low) + v * air)) * (1 - this.run)));
     for (let g = 0; g < 2; g++) { const least = mix(0.52, mix(0.40, 0.23, sat((v / S.gallop - 0.9) * 1.1)), this.run) - (g && this.leap > 0.5 ? 0.02 : 0); this.duty[g] = clamp(1 - air * f, least, 0.86); if (v > 0.1) this.duty[g] = Math.max(0.12, Math.min(this.duty[g], (mix(0.92, 1.0, this.leap) * tall * (1 - 0.35 * low) * S.reach * f) / v)); } // no farther than the legs go
     const c = Math.cos(a), s = Math.sin(a);
     if (this.moving) {

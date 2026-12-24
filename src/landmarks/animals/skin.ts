@@ -26,7 +26,8 @@ class Skins {
     looks.forEach((l, k) => {
       for (const [set, from] of [[l.near, 0], [l.far, vn]] as const) {
         const [a, b] = set;
-        if (a.v !== (from ? vf : vn) || b.v !== a.v) throw new Error(`look ${k} differs in structure: ${a.v}, ${b.v}`);
+        const same = (m: Model) => { const I = looks[0][from ? 'far' : 'near'][0].idx; return m.idx.length === I.length && m.idx.every((v, i) => v === I[i]); };
+        if (a.v !== (from ? vf : vn) || b.v !== a.v || !same(a) || !same(b)) throw new Error(`look ${k} differs in structure: ${a.v}, ${b.v}`);
         for (let i = 0; i < a.v; i++) {
           const at = (r: number) => ((k * ROWS + r) * w + from + i) * 4, m = b.mark, u = (v: number) => Math.round(Math.min(1, Math.max(0, v)) * 255);
           T.set([a.pos[i * 3], a.pos[i * 3 + 1], a.pos[i * 3 + 2], id(a, i)], at(0));

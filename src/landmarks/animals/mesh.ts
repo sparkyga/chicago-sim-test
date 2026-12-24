@@ -12,8 +12,8 @@ export const sat = (v: number) => Math.min(1, Math.max(0, v));
 export const step = (a: number, b: number, v: number) => { const t = sat((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
 /** A row of rings without the lids nobody sees: `lids` says which ends stay open to the eye. */
-export function hose(m: Model, skin: Skin, rings: Ring[], sides: number, hex: number, coat: number, o: { paint?: Paint; mark?: Mark; side?: V3; lids?: '' | 'first' | 'last' | 'both' } = {}) {
-  const from = m.idx.length, walls = (rings.length - 1) * sides * 6, lid = (i: number) => (rings[i][3] < 1e-4 ? 0 : (sides - 2) * 3), a = lid(0), b = lid(rings.length - 1);
+export function hose(m: Model, skin: Skin, rings: Ring[], sides: number, hex: number, coat: number, o: { paint?: Paint; mark?: Mark; side?: V3; lids?: '' | 'first' | 'last' | 'both'; only?: [number, number] } = {}) {
+  const from = m.idx.length, [i0, i1] = o.only ?? [0, rings.length - 1], walls = (i1 - i0) * sides * 6, lid = (i: number) => (rings[i][3] < 1e-4 || i < i0 || i > i1 ? 0 : (sides - 2) * 3), a = lid(0), b = lid(rings.length - 1);
   m.loft(skin, rings, sides, hex, coat, o);
   const keep = o.lids ?? '';
   if (b && keep !== 'last' && keep !== 'both') m.idx.length = from + walls + a;

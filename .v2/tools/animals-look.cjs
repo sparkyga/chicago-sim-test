@@ -11,7 +11,7 @@ const { open } = require('../../tests/browser/lib.cjs'), { writeFileSync } = req
       const q = A.sort((s, t) => Math.hypot(s.x - P.x, s.z - P.z) - Math.hypot(t.x - P.x, t.z - P.z))[+n % A.length];
       for (const e of document.querySelectorAll('body > *:not(#app)')) e.style.visibility = 'hidden';
       sim.game.avatar.root.visible = false;
-      const d = Math.max(0.8, Math.max(q.l, q.h) * 2.1), t = q.a - 1.0, X = q.x + Math.cos(t) * d, Z = q.z - Math.sin(t) * d, Y = q.y + q.h * 0.8 + d * 0.16;
+      const d = Math.max(0.55, Math.max(q.l, q.h) * 1.7), t = q.a - 1.0, X = q.x + Math.cos(t) * d, Z = q.z - Math.sin(t) * d, Y = q.y + q.h * 0.8 + d * 0.16;
       c.position.set(X, Y, Z); c.rotation.set(Math.atan2(q.y + q.h * 0.45 - Y, d), Math.atan2(X - q.x, Z - q.z), 0); sim.game.animals.draw(); sim.stage.render(0, 2); return `${kind} ${A.length}`;
     }, w);
     console.log(info); shots.push((await p.screenshot()).toString('base64'));

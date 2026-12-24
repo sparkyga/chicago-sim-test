@@ -62,14 +62,15 @@ void coat(inout vec3 c, inout vec3 glow, int k, vec3 n, vec3 V) {
     c *= 0.90 + 0.13 * vnoise3(q * 14.0);
     c = mix(c, c * 1.55 + 0.008, on * smoothstep(0.60, 0.85, r + a * 0.4) * 0.85);
     c *= 1.0 - 0.18 * on * smoothstep(0.0, 0.25, 0.25 - r);
-  } else if (k == 8) { // Canada goose: black, with a white strap under the chin
-    float s = length((vOP.xy - vec2(0.262, 0.796)) / vec2(0.027, 0.029)), e = (0.02 + px * 30.0);
+  } else if (k == 8) { // Canada goose: a black neck that ends in a clean line over the pale breast, and a white strap under the chin
+    float s = length((vOP.xy - vec2(0.262, 0.731)) / vec2(0.027, 0.029)), e = (0.02 + px * 30.0);
+    c = mix(vec3(0.60, 0.53, 0.43), vec3(0.011, 0.010, 0.012), smoothstep(0.17 - w.y, 0.17 + w.y, m.y));
     c = mix(c, vec3(0.78, 0.77, 0.73), 1.0 - smoothstep(1.0 - e, 1.0 + e, s));
     c *= 0.9 + 0.2 * vnoise3(q * 40.0);
     glow += skyAt(reflect(-V, n)) * 0.05 * graze;
   } else if (k == 9) { // drake: bottle green over a white collar and a chestnut breast
     float g = smoothstep(0.40 - w.y, 0.40 + w.y, m.y);
-    c = mix(mix(vec3(0.145, 0.045, 0.022), vec3(0.75), smoothstep(0.32 - w.y, 0.32 + w.y, m.y)), mix(c, vec3(0.012, 0.10, 0.10), smoothstep(0.3, 0.9, graze)), g);
+    c = mix(mix(vec3(0.145, 0.045, 0.022), vec3(0.75), smoothstep(0.32 - w.y, 0.32 + w.y, m.y)), mix(vec3(0.002, 0.066, 0.034), vec3(0.012, 0.10, 0.10), smoothstep(0.3, 0.9, graze)), g);
     glow += skyAt(reflect(-V, n)) * vec3(0.05, 0.20, 0.12) * (0.35 + 1.2 * graze * graze) * g;
   } else if (k == 10) { // duck wing: a blue patch between two white lines
     float b = stripe(m.y, 0.20, 0.46, 0.01) * smoothstep(0.60, 0.64, m.x);

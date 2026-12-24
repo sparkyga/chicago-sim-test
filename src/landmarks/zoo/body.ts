@@ -7,10 +7,10 @@ import { mannerOf } from './manners';
 import { boned, type Breed } from './parts';
 import { Beast, type Model, type V3 } from './rig';
 
-/** How the birds of the zoo go. */
-const BIRDS: Record<string, Partial<FowlManner> & { neck?: number }> = {
-  ostrich: { neck: 6, bob: 0.25, waddle: 0.02, stride: 1.15, swing: 1, busy: 0.7, beat: 2, lift: [0.16, 0.16] }, flamingo: { neck: 7, bob: 0.3, waddle: 0.02, stride: 1.2, swing: 1.3, busy: 0.6, lift: [0.3, 0.3] },
-  chicken: { bob: 1, waddle: 0.05, stride: 1, busy: 1.8, lift: [0.28, 0.28] }, penguin: { bob: 0, waddle: 0.24, stride: 0.95, busy: 0.9, lift: [0.13, 0.13], turn: 1.1, flick: 0.35 }, swan: { neck: 6, bob: 0.2, busy: 0.4 },
+/** How the birds of the zoo go, and how far their toes reach ahead of the sole and behind it. */
+const BIRDS: Record<string, Partial<FowlManner> & { toes: [number, number] }> = {
+  ostrich: { toes: [0.19, 0.09], bob: 0.25, waddle: 0.02, stride: 1.15, swing: 1, busy: 0.7, beat: 2, lift: [0.16, 0.16], crouch: 0.035 }, flamingo: { toes: [0.057, 0.033], bob: 0.3, waddle: 0.02, stride: 1.2, swing: 1.3, busy: 0.6, lift: [0.3, 0.3], crouch: 0.03 },
+  chicken: { toes: [0.04, 0.02], bob: 1, waddle: 0.05, stride: 1, busy: 1.8, lift: [0.28, 0.28] }, penguin: { toes: [0.045, 0.06], bob: 0, waddle: 0.24, stride: 0.95, busy: 0.9, lift: [0.13, 0.13], turn: 1.1, flick: 0.35, crouch: 0 }, swan: { toes: [0.05, 0.05], bob: 0.2, busy: 0.4 },
 };
 export const isBird = (kind: string) => kind in BIRDS;
 const SHORT: Record<string, { p: V3[]; sole: V3 }> = { penguin: { p: [[0, 0.115, 0.045], [0, 0.115, 0.045], [-0.03, 0.07, 0.05], [0, 0.026, 0.055], [0, 0.026, 0.055]], sole: [0.05, 0, 0.055] }, swan: { p: [[0, 0.1, 0.08], [0, 0.1, 0.08], [-0.06, 0, 0.08], [0, -0.09, 0.08], [0, -0.09, 0.08]], sole: [0.05, -0.1, 0.08] } };
@@ -20,7 +20,7 @@ export function bonesOf(kind: string, b: Breed): Skeleton | FowlBones | SealBone
   if (kind === 'seal') return sealBones(b.model);
   if (!isBird(kind)) return boned(b);
   const l = b.frame.legs[0], short = SHORT[kind];
-  return plumage(b.model, short ?? { p: l.p, sole: l.sole }, [['wr', 'wl']], short ? 'h%1' : 'h%4', BIRDS[kind].neck ?? 4);
+  const [toe, heel] = BIRDS[kind].toes, { trunk, thick } = b.frame; return plumage(b.model, { ...(short ?? { p: l.p, sole: l.sole }), toe, heel }, [['wr', 'wl']], { foot: short ? 'h%1' : 'h%4', trunk, thick });
 }
 
 /** One look of a kind, with its bones and the measures its life needs. */

@@ -6,6 +6,7 @@ import { birdAct, going, stance } from '../../src/landmarks/zoo/stances';
 import { Bird, Critter } from '../../src/landmarks/animals/moves';
 import { BUILDS, FRAMES, LOOKS } from '../../src/landmarks/animals/kinds';
 import { lookOf } from '../../src/landmarks/animals/looks';
+import { flutter, Route, Trip } from '../../src/landmarks/animals/flight';
 import { sheet, steps } from './strips.mjs';
 
 const made = {};
@@ -28,13 +29,14 @@ export function quad(A, plan, seconds, { dt = 1 / 120, warm = 2, ground = () => 
   const k = A.bones, q = A.body.move(1), F = [];
   let x = 0, z = 0, a = 0;
   if (A.name === 'swan') q.afloat = true;
-  q.want = plan(-warm, q).want ?? {}; q.place(x, ground(x, z), z, a, ground);
+  const seal = A.name === 'seal'; if (!seal) { q.want = plan(-warm, q).want ?? {}; q.place(x, ground(x, z), z, a, ground); }
   for (let i = -Math.round(warm / dt); i <= seconds / dt; i++) {
     const t = i * dt, o = plan(t, q), v = o.v ?? 0; if (o.want) q.want = o.want;
     a += (o.spin ?? 0) * dt; x += Math.cos(a) * v * dt; z -= Math.sin(a) * v * dt;
-    q.update(dt, x, ground(x, z), z, a, ground);
+    if (seal) { q.dry = !!o.dry; q.rests = !!o.rests; q.update(dt, v, a, o.pitch ?? 0, o.roll ?? 0); } else q.update(dt, x, ground(x, z), z, a, ground);
     if (i < 0) continue;
-    const P = q.P, S = q.S, y = ground(x, z), s = k.soles, at = (i) => { const l = k.legs[i], c = P.at(l.j[4], ...s[i]); return [c.x + x, c.y + y, c.z + z, !!S.down[i]]; }, h = P.at(k.head, ...k.mouth), head = [h.x + x, h.y + y, h.z + z], b = P.at(k.body, ...k.hip), hip = [b.x + x, b.y + y, b.z + z], c = k.sho ? P.at(k.chest, ...k.sho) : P, sho = [c.x + x, c.y + y, c.z + z];
+    if (seal) { const h = q.P.at(k.front[3], 0.86, 0.036, 0), e = q.P.at(k.back[3], -1.05, 0, 0); F.push({ t, x, y: 0, z, a, feet: [], marks: [[h.x + x, h.y, h.z + z]], skin: skin(A.model, q.P, x, 0, z), rate: 1, say: o.say }); continue; }
+    const P = q.P, S = q.S, y = ground(x, z), s = k.soles, at = (i) => { const l = k.legs[i], c = P.at(l.j[4], s[i][0] + (k.toe ?? 0), s[i][1], s[i][2]); return [c.x + x, c.y + y, c.z + z, !!S.down[i]]; }, h = P.at(k.head, ...k.mouth), head = [h.x + x, h.y + y, h.z + z], b = P.at(k.body, ...k.hip), hip = [b.x + x, b.y + y, b.z + z], c = k.sho ? P.at(k.chest, ...k.sho) : P, sho = [c.x + x, c.y + y, c.z + z];
     F.push({ t, x, y, z, a, feet: k.legs.map((_, i) => at(i)), marks: k.sho ? [head, hip, sho] : [head, hip], skin: skin(A.model, P, x, y, z), rate: S.rate, say: o.say });
   }
   return F;
@@ -49,25 +51,29 @@ export function local(kind, plan, seconds, { dt = 1 / 120, warm = 1.5, look = 0 
   c.lie.age = 0; c.lie.y = 0; c.put(0, 0, 0, -Math.PI / 2);
   for (let i = -Math.round(warm / dt); i <= seconds / dt; i++) {
     const t = i * dt; let y = 0; const o = plan(t, c, dt) ?? {};
-    if (o.fly) { const { v = 8, climb = 0, bank = 0, effort = 0.6, brake = 0 } = o.fly; c.fly(dt, climb, bank, effort, brake, v); if (i >= 0) c.put(c.x + v * dt, c.y + climb * dt, c.z); } else { c.put(c.x - Math.sin(c.yaw) * c.pace * dt, -(c.low ?? 0), c.z - Math.cos(c.yaw) * c.pace * dt); if (bird) c.ground(dt, o.mind ?? null); else c.live(dt, kind === 'squirrel' ? 1 : 0); }
+    if (o.fly) { const { v = 8, climb = 0, bank = 0, effort = 0.6, brake = 0 } = o.fly; c.fly(dt, climb, bank, effort, brake, v); c.put(c.x + v * dt, c.y + climb * dt, c.z); } else if (o.own) y = 0; else { c.put(c.x - Math.sin(c.yaw) * c.pace * dt, -(c.low ?? 0), c.z - Math.cos(c.yaw) * c.pace * dt); if (bird) c.ground(dt, o.mind ?? null); else c.live(dt, kind === 'squirrel' ? 1 : 0); }
     c.pose(null);
     if (i < 0) continue;
-    const B = c.body, P = B.P, S = B.S, at = (l, s, i) => { const q = P.at(l.j[4], ...s); return [q.x + c.x, q.y + c.y, q.z + c.z, !!S.down[i] && !o.fly]; }, h = P.at(k.head, ...k.mouth), head = [h.x + c.x, h.y + c.y, h.z + c.z], b = P.at(k.body, ...k.hip), hip = [b.x + c.x, b.y + c.y, b.z + c.z], q = P.at(k.head, k.joints[k.head].x, k.joints[k.head].y, 0), skull = [q.x + c.x, q.y + c.y, q.z + c.z];
+    const B = c.body, P = B.P, S = B.S, at = (l, s, i) => { const q = P.at(l.j[4], s[0] + (k.toe ?? 0), s[1], s[2]); return [q.x + c.x, q.y + c.y, q.z + c.z, !!S.down[i] && !o.fly && !o.air]; }, h = P.at(k.head, ...k.mouth), head = [h.x + c.x, h.y + c.y, h.z + c.z], b = P.at(k.body, ...k.hip), hip = [b.x + c.x, b.y + c.y, b.z + c.z], q = P.at(k.head, k.joints[k.head].x, k.joints[k.head].y, 0), skull = [q.x + c.x, q.y + c.y, q.z + c.z];
     const m = bird ? blend(L.near[0], L.near[1], c.p[9], c.p[10], k.tail) : L.near[0];
-    F.push({ t, x: c.x, y: o.fly ? c.y : 0, z: c.z, a: c.yaw + Math.PI / 2, feet: k.legs.map((l, i) => at(l, k.soles[i], i)), marks: [bird ? skull : head, hip], skin: skin(m, P, c.x, c.y, c.z), rate: S.rate, say: o.say });
+    F.push({ t, x: c.x, y: o.fly || o.own ? c.y : 0, z: c.z, a: c.yaw + Math.PI / 2, feet: k.legs.map((l, i) => at(l, k.soles[i], i)), marks: [bird ? skull : head, hip], skin: skin(m, P, c.x, c.y, c.z), rate: S.rate, say: o.say });
   }
   return F;
 }
 const CITY = { pigeon: [0.44, 0.72], gull: [0.62, 0.62], goose: [1.35, 0.78], mallard: [0.7, 0.6], sparrow: [0.2, 0.68], cardinal: [0.3, 0.68], squirrel: [0.62, 0.45], rabbit: [0.72, 0.45], rat: [0.55, 0.35], coyote: [1.7, 0.56] };
 function town(kind, what, n) {
-  const [R, h] = CITY[kind], bird = kind in BUILDS, reach = R, cell = { n, reach, high: R * h, low: R * 0.07, names: bird ? ['R', 'L'] : undefined }, [name, num] = what.split('@'), v = +num, still = { trail: false, bars: false, dots: false };
+  const [R, h] = CITY[kind], R0 = R, bird = kind in BUILDS, reach = R, cell = { n, reach, high: R * h, low: R * 0.07, names: bird ? ['R', 'L'] : undefined }, [name, num] = what.split('@'), v = +num, still = { trail: false, bars: false, dots: false };
   if (what[0] === '=') { const acts = what.slice(1).split(','), F = acts.map((a, i) => { const [act, at = 0] = a.split('+'); return { ...local(kind, (t, c) => { if (bird) { c.afloat = a.includes('~'); c.act = act.replace('~', ''); c.t = 40 + +at + t; } else c.mood = act; }, 0.01, { warm: 4 })[0], t: i, say: a }; }); return { ...cell, title: `${kind} postures`, frames: F, n: Math.max(4, F.length), ...still }; }
   if (what[0] === '~') { const act = what.slice(1).split('@')[0], T = +(what.split('@')[1] ?? 2), F = local(kind, (t, c) => { if (bird) c.act = t < 0 ? 'stand' : act; else c.mood = t < 0 ? 'stand' : act; }, T); return { ...cell, title: `${kind} ${act}, ${T} s`, frames: F, ...still }; }
   const air = { air: true, hang: true, reach: R * 1.9, high: R * 0.95, low: R * 0.6, ...still };
   if (name === 'fly') { const T = 1 / (BUILDS[kind].how.beat * 0.98); return { ...cell, ...air, title: `${kind}: one wing beat at ${v} m/s`, frames: local(kind, () => ({ fly: { v, effort: 0.6 } }), T, { dt: 1 / 240 }), loop: true }; }
   if (name === 'glide') return { ...cell, ...air, title: `${kind} gliding`, frames: local(kind, (t) => ({ fly: { v, effort: 0, bank: t, climb: -0.5 } }), 0.6) };
-  if (name === 'start') return { ...cell, ...air, hang: false, title: `${kind} takes off`, reach: R * 2.2, high: R * 1.7, low: R * 0.1, frames: local(kind, (t, c) => { if (t < 0) { if (t > -0.12) c.ready = true; return; } return { fly: { v: 0.6 + 7 * t, climb: 2.4 * Math.min(1, t * 6 + 0.2), effort: 1 } }; }, 0.42) };
-  if (name === 'land') return { ...cell, ...air, title: `${kind} lands`, frames: local(kind, (t, c) => { if (t < 0.75) return { fly: { v: 4.2 - 4.4 * Math.max(0, t), climb: -1 + t, effort: 0.6 + 0.4 * Math.min(1, t * 2), brake: Math.min(1, Math.max(0, t) * 1.8) } }; c.put(c.x, 0, c.z); }, 0.95), warm: 1 };
+  if (name === 'start' || name === 'land') { // a short hop as in the game, its first or its last moments
+    const sky = { sky: () => true, solid: () => false, ground: () => 0, foot: () => 0 }, far = name === 'start' ? 14 : 9, from = { x: 0, y: 0, z: 0 }, to = { x: far, y: 0, z: 0 }, R = kind === 'gull' || kind === 'goose' ? new Route([[0, 0, 0], [1.5, 0.8, 0], [far * 0.4, 1.9, 0], [far * 0.75, 1.3, 0], [far * 0.93, 0.35, 0], [far, 0, 0]], 7, true, 0.45) : flutter(sky, from, to, BUILDS[kind].fly * 0.8, 0), T0 = name === 'start' ? 0.16 : R.time - 0.62;
+    let trip = null, done = false; const F = local(kind, (t, c, dt) => { trip ??= new Trip(R, 0.16, [0, 0, 0], from, to, c).thread(sky); if (!done) { trip.step(c, dt, 0); if (trip.t < 0) { c.act = 'alert'; c.ground(dt, null); } done = trip.done; if (done) c.act = 'stand'; return { own: true, air: trip.t >= 0 && !done }; } c.ground(dt, null); return { own: true }; }, name === 'start' ? 0.62 : 0.95, { warm: name === 'start' ? 0.02 : T0, dt: 1 / 120 });
+    const [t0, t1] = num ? num.split('-').map((e) => Math.round(+e * 120)) : [0, F.length - 1];
+    return { ...cell, ...air, hang: false, from: t0, to: Math.min(t1, F.length - 1), title: `${kind} ${name === 'start' ? 'takes off' : 'lands'}`, reach: R0 * (name === 'start' ? 2.6 : 2.0), high: R0 * (name === 'start' ? 2.2 : 1.5), low: R0 * 0.12, air: false, frames: F };
+  }
   if (name === 'swim') return { ...cell, title: `${kind} swims ${v} m/s`, frames: local(kind, (t, c) => { c.afloat = true; c.pace = v; }, 1.2), ...still, low: R * 0.2 };
   if (name === 'turn') { const F = local(kind, (t, c, dt) => { c.turn(c.yaw + 1, v, dt); }, 1.5); return { ...cell, title: `${kind} turns ${v} rad/s`, note: report(F), frames: F, trail: false }; }
   const F = local(kind, (t, c) => { c.pace = v; }, bird ? 2 : 1.6), T = 1 / F[0].rate;
@@ -80,6 +86,7 @@ export function rows(spec, n) {
   const [kind, what] = spec.split(':'); if (kind in CITY) return town(kind, what, n);
   const A = animal(kind), reach = REACH[kind], high = reach * (HIGH[kind] ?? 0.62), low = reach * 0.06, cell = { n, reach, high, low, names: isBird(kind) ? ['R', 'L'] : undefined };
   const [name, num] = what.split('@'), v = +num;
+  if (kind === 'seal') { const dry = name === 'dry' || name === 'rests', still = { trail: false, bars: false, dots: false }; return { ...cell, ...still, title: `seal ${name} ${num ?? ''}`, high: reach * 0.3, low: reach * 0.3, air: !dry, frames: quad(A, (t) => ({ v: dry ? 0 : v || 1.7, dry, rests: name === 'rests', spin: name === 'turn' ? 1 : 0 }), dry ? 3 : 1.1) }; }
   if (what[0] === '=') { const acts = what.slice(1).split(','), F = acts.map((a, i) => ({ ...quad(A, posture(A, a), 0.02, { warm: 6 })[0], t: i, say: a })); return { ...cell, title: `${kind} postures`, frames: F, n: Math.max(4, F.length), trail: false, bars: false, dots: false }; }
   if (what[0] === '>') { const back = what.endsWith('<'), act = what.slice(1).replace('<', ''), T = 3.2, W = posture(A, act), F = quad(A, (t, q) => ((back ? t < 0 : t > 0) ? W(t, q) : { want: {} }), T, { warm: 5 }); return { ...cell, title: `${kind} ${back ? 'gets up from' : 'goes to'} ${act}`, frames: F, trail: false, bars: false, dots: false }; }
   if (name === 'turn') { const F = quad(A, () => ({ spin: v }), 3 / Math.max(1, v)); return { ...cell, title: `${kind} turns ${v} rad/s`, note: report(F), frames: F, trail: false }; }

@@ -31,6 +31,7 @@ export type Ring = [number, number, number, number, number, number?];
 interface LoftOpts {
   /** Colour by position and normal, instead of one colour. */
   paint?: (x: number, y: number, z: number, nx: number, ny: number, nz: number) => number;
+  /** Draw only from this ring to that one. The others still count for the way the surface looks, so that two pieces of one row meet without an edge. */ only?: [number, number];
   mark?: (x: number, y: number, z: number, ring: number) => [number, number];
   /** Direction the width is measured in at the first ring. */
   side?: V3;
@@ -94,8 +95,8 @@ export class Model {
       for (let e = 0; e < n; e++) { const a = (e / n) * Math.PI * 2, c = Math.cos(a) * w, q = Math.sin(a), h = q * (q > 0 ? hu : hd); row.push([x + s[0] * c + t[0] * h, y + s[1] * c + t[1] * h, z + s[2] * c + t[2] * h]); }
       P.push(row);
     }
-    const base = this.v;
-    for (let i = 0; i < N; i++) {
+    const base = this.v, [i0, i1] = o.only ?? [0, N - 1];
+    for (let i = i0; i <= i1; i++) {
       const h = this.hang(skin, i), tip = rings[i][3] < 1e-4;
       for (let e = 0; e <= n; e++) {
         const p = P[i][e % n];
@@ -109,12 +110,12 @@ export class Model {
           if (nn[0] * (p[0] - c[0]) + nn[1] * (p[1] - c[1]) + nn[2] * (p[2] - c[2]) < 0) nn = nn.map((v) => -v);
         }
         this.vert(p, nn, o.paint ? o.paint(p[0], p[1], p[2], nn[0], nn[1], nn[2]) : hex, coat, h, o.mark ? o.mark(p[0], p[1], p[2], i) : [0, 0]);
-        if (i && e) { const q = base + i * (n + 1) + e, b = q - n - 1; this.idx.push(b - 1, q - 1, q, b - 1, q, b); }
+        if (i > i0 && e) { const q = base + (i - i0) * (n + 1) + e, b = q - n - 1; this.idx.push(b - 1, q - 1, q, b - 1, q, b); }
       }
     }
     // Flat ends where the row does not close by itself.
     for (const i of [0, N - 1]) {
-      if (rings[i][3] < 1e-4) continue;
+      if (rings[i][3] < 1e-4 || i < i0 || i > i1) continue;
       const g = i ? 1 : -1, b = this.v, h = this.hang(skin, i), nn = dir[i].map((q) => q * g);
       for (let e = 0; e < n; e++) { const p = P[i][e]; this.vert(p, nn, o.paint ? o.paint(p[0], p[1], p[2], nn[0], nn[1], nn[2]) : hex, coat, h, o.mark ? o.mark(p[0], p[1], p[2], i) : [0, 0]); }
       for (let e = 1; e + 1 < n; e++) if (g > 0) this.idx.push(b, b + e + 1, b + e); else this.idx.push(b, b + e, b + e + 1);

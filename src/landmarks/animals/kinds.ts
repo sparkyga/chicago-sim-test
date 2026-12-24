@@ -30,9 +30,9 @@ export type KindId = keyof typeof FOWLS | keyof typeof BEASTS;
 export const spotted = (counts: Record<string, number>) => WILDLIFE.filter((k) => counts[`seen:${k.id}`]).length;
 
 export const BUILDS = {
-  pigeon: { water: 0.070, tall: 0.20, long: 0.125, wide: 0.058, fly: 11, walk: 0.32, how: { bob: 1, waddle: 0.045, level: 0.30, beat: 7.2, power: 1.0, stretch: 0.15, trail: 0.3, stride: 1.6, busy: 1.2 } },
-  gull: { water: 0.122, tall: 0.27, long: 0.185, wide: 0.072, fly: 9, walk: 0.38, how: { bob: 0.35, waddle: 0.06, level: 0.22, beat: 2.9, power: 0.72, stretch: 0.25, trail: 0.95, stride: 1.6, busy: 0.7 } },
-  goose: { water: 0.285, tall: 0.62, long: 0.36, wide: 0.145, fly: 13, walk: 0.42, grazes: true, how: { bob: 0.4, waddle: 0.10, level: 0.10, beat: 4.2, power: 0.8, stretch: 1, trail: 0.6, stride: 1.35, busy: 0.6 } },
+  pigeon: { water: 0.070, tall: 0.20, long: 0.125, wide: 0.058, fly: 11, walk: 0.32, how: { flare: 0.85, bob: 1, waddle: 0.045, level: 0.30, beat: 7.2, power: 1.0, stretch: 0.15, trail: 0.3, stride: 1.6, busy: 1.2 } },
+  gull: { water: 0.122, tall: 0.27, long: 0.185, wide: 0.072, fly: 9, walk: 0.38, how: { flare: 0.55, bob: 0.35, waddle: 0.06, level: 0.22, beat: 2.9, power: 0.72, stretch: 0.25, trail: 0.95, stride: 1.6, busy: 0.7 } },
+  goose: { water: 0.220, tall: 0.55, long: 0.36, wide: 0.145, fly: 13, walk: 0.42, grazes: true, how: { bob: 0.4, waddle: 0.10, level: 0.10, beat: 4.2, power: 0.8, stretch: 1, trail: 0.6, stride: 1.35, busy: 0.6 } },
   mallard: { water: 0.112, tall: 0.26, long: 0.20, wide: 0.10, fly: 13, walk: 0.35, grazes: true, how: { bob: 0.5, waddle: 0.13, level: 0.09, beat: 8.5, power: 0.8, stretch: 0.9, trail: 0.4, stride: 1.4, busy: 0.8 } },
   duckling: { water: 0.034, tall: 0.09, long: 0.055, wide: 0.034, fly: 3, walk: 0.3, grazes: true, how: { bob: 0.3, waddle: 0.15, level: 0.1, beat: 9, power: 0.5, busy: 1.6 } },
   sparrow: { water: 0.03, tall: 0.09, long: 0.055, wide: 0.026, fly: 7.5, walk: 0.55, how: { bob: 0, waddle: 0, level: 0.55, beat: 13, power: 1.0, stretch: 0.1, trail: 0.1, leap: 'bound', gallop: 0.05, trot: 0.04, stride: 1.15, reach: 1.5, busy: 2.2 } },

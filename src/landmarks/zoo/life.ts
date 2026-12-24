@@ -232,7 +232,7 @@ export class Animal {
       }
       R.want = w; R.rate = k >= 0 ? 9 : 4; R.eye = eye; R.eyeUp = up; R.update(dt, ...this.mid(), b.a, this.floor);
     } else if (R instanceof Fowl) {
-      const act = this.v > 0.04 && !R.afloat ? 'stand' : birdAct(h.way, this.act, this.kind), tall = this.kind === 'flamingo', w = bearing(act, t + this.side, R.k, this.side, this.kind !== 'chicken', R.afloat, tall); if (this.kind === 'penguin' && act === 'sleep') { w.sit = 0; w.yaw = 0; w.hx = 0.1; w.hz = 0; w.hy = -0.3; w.pitch = -0.6; }
+      const act = this.v > 0.04 && !R.afloat ? 'stand' : birdAct(h.way, this.act, this.kind), tall = this.kind === 'flamingo'; let w = bearing(act, t + this.side, R.k, this.side, this.kind !== 'chicken', R.afloat, tall); if (act === 'sleep' && this.kind === 'penguin') w = { hx: 0.1, hy: -0.3, pitch: -0.6 }; else if (act === 'sleep' && this.kind === 'ostrich') w = { sit: 0.95, hx: 0.05, hy: -0.28 + 0.02 * Math.sin(t * 0.9), pitch: -0.2 };
       if (k >= 0) { const q = salute(h.hello, k, t, this.kind); if (!this.asleep) { w.dip = 0; Object.assign(w, q); } }
       R.want = w; R.rate = k >= 0 ? 14 : act === 'dabble' ? 3 : 5; R.quick = act === 'peck' ? (this.kind === 'chicken' ? 24 : 5) : act === 'sleep' ? 2 : act === 'preen' ? 5 : act === 'filter' ? 5 : 8;
       R.eye = act === 'preen' || act === 'peck' || act === 'sleep' || act === 'filter' || act === 'dabble' ? null : eye; R.update(dt, ...this.mid(), b.a, this.floor);

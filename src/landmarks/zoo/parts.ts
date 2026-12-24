@@ -1,9 +1,10 @@
 import { skeleton, type LegPlan, type Skeleton } from '../../anim/skeleton';
+import type { Trunk } from '../../anim/rope';
 import { COAT, Model, type Ring, type V3 } from './rig';
 
 export type V2 = [number, number];
 /** What the motions need to know about a body. */
-export interface Frame { legs: LegPlan[]; /** Height of the hips. */ tall: number; /** The point about which the body tilts. */ mid: V2; /** The front limbs are arms and never touch the ground. */ arms?: boolean }
+export interface Frame { legs: LegPlan[]; /** Height of the hips. */ tall: number; /** The point about which the body tilts. */ mid: V2; /** The front limbs are arms and never touch the ground. */ arms?: boolean; /** What the neck of a bird must not go through, and how thick it is. */ trunk?: Trunk; thick?: number[] }
 export interface Breed { model: Model; frame: Frame; /** Its bones, once they are worked out. */ bones?: Skeleton }
 /** The bones of something on four legs. The skin is hung on them the first time. */
 export const boned = (b: Breed) => (b.bones ??= skeleton(b.model, b.frame.legs));
