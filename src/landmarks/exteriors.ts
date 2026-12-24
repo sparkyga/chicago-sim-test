@@ -11,6 +11,7 @@ import * as I from './exteriors/lincolnmonuments';
 import * as N from './exteriors/monuments';
 import * as O from './exteriors/northside';
 import * as T from './exteriors/oldtown';
+import { COUNCIL, lilyPool, PAVILION } from './exteriors/lilypool';
 import * as Y from './exteriors/parkhouses';
 import * as P from './exteriors/parks';
 import * as S from './exteriors/statues';
@@ -97,6 +98,8 @@ export function exteriors(g: Game) {
   group(g, 'clocktower', 730, -3547, 'chunk', A.clockTower);
 
   zooHouses(g);
+  clear(g, PAVILION[0], PAVILION[1], 7); clear(g, COUNCIL[0], COUNCIL[1], 5.5); clear(g, 1306, -601, 3);
+  group(g, 'lilypool', 1326, -548, 190, lilyPool);
 
   // Old Town and the Gold Coast.
   for (const w of [[1253.4, 936, 1253.2, 915], [1257.6, 1054.7, 1257.5, 1047.7], [1573.9, 902.1, 1563.4, 879.5], [1744.8, 1443.4, 1744.4, 1418.9], [1948.4, 1085.5, 1948.6, 1067.4], [1779.5, 1541, 1779.7, 1557], [1974.7, 2121.5, 2011.2, 2121.1]]) clearWall(g, w[0], w[1], w[2], w[3], 6);
