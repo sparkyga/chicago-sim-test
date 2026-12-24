@@ -103,21 +103,27 @@ async function film(S, o) {
     await p.evaluate((live) => { sim.paused = true; sim.live.data = { at: Date.now(), weather: { text: 'Mostly clear', kind: 'clear', temp: 76, feels: 77, cloud: 0.18, rain: 0, snow: 0, depth: 0, visibility: 16000, wind: 9, gust: 12, from: 140, source: 'x', ...live }, aqi: 41, waves: 0.6, cubs: null, seen: [Date.now(), Date.now(), Date.now()] }; sim.live.update = () => {}; sim.play(); sim.advance(0.1); }, S.weather ?? {});
     await p.evaluate(LAYER, css); await p.evaluate(KIT); await p.evaluate((on) => { R.text = on; }, o.text);
     await p.evaluate(`window.SHOT = (${source(S)})`);
-    await p.evaluate(async () => { const S = window.SHOT; R.hud(!!S.hud); if (S.setup) await S.setup(); await R.ready(); R.log.length = 0; R.hud(!!S.hud); V.base += 1500; sim.advance(1 / 30, 1 / 30); { const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => (f.name === 'loop' ? 0 : raf(f)); } R.log.length = R.f = 0; R.press = [...R.down].map((c) => [0, c, 1]); for (const n in R.loops) if (R.loops[n][0] > 0.001) R.log.push([0, 'loop', [n, ...R.loops[n].map((v) => +v.toFixed(3))], 0]); V.start(); });
-    const from = Math.round((o.from ?? 0) * FPS), to = Math.min(N, Math.round((o.to ?? S.seconds + (S.tail ?? 0)) * FPS)), t0 = Date.now(); let shots = 0;
+    await p.evaluate(async () => { const S = window.SHOT; R.hud(!!S.hud); if (S.setup) await S.setup(); await R.ready(); R.log.length = 0; R.hud(!!S.hud); V.base += 1500; sim.advance(1 / 30, 1 / 30); R.log.length = R.f = 0; R.press = [...R.down].map((c) => [0, c, 1]); for (const n in R.loops) if (R.loops[n][0] > 0.001) R.log.push([0, 'loop', [n, ...R.loops[n].map((v) => +v.toFixed(3))], 0]); V.start(); });
+    const from = Math.round((o.from ?? 0) * FPS), to = Math.min(N, Math.round((o.to ?? S.seconds + (S.tail ?? 0)) * FPS)), t0 = Date.now(), bare = !S.hud && !S.phone && !o.text && !S.page; let shots = 0;
+    // Nothing but the city in the picture: take it from the canvas itself and spare the browser from putting a page together. Three times as fast.
+    // With the interface: the city from the canvas, the interface alone as a second picture, and the two put together at the end. A screenshot of both at once gets slower with every picture.
+    const two = !bare && !o.text && !S.phone; if (bare || two) await p.evaluate(() => { sim.stage.renderer.domElement.style.visibility = 'hidden'; document.head.append(Object.assign(document.createElement('style'), { textContent: 'html, body { background: transparent !important; }' })); });
     for (let f = 0; f < to; f++) {
       const show = f >= from && (f - from) % o.every === 0;
       if (!show) { await p.evaluate(async ([t, dt]) => { const S = window.SHOT, d = sim.stage.render; sim.stage.render = () => {}; try { await R.step(t, dt, S); } finally { sim.stage.render = d; } }, [f / FPS, 1 / FPS]); continue; }
-      if (!S.hud && !o.text && !S.thumb) { // nothing over the picture: straight from the canvas, without the browser putting the page together
-        const u = await p.evaluate(async ([t, dt]) => { const G = sim.stage, d = G.render, c = G.renderer.domElement; let out; c.style.visibility = 'hidden'; G.render = (...a) => { d.apply(G, a); out = c.toDataURL('image/jpeg', 0.95); }; try { await R.step(t, dt, window.SHOT); } finally { G.render = d; } return [c.width, c.height, out]; }, [f / FPS, 1 / FPS]);
-        if (u[0] !== w || u[1] !== h) throw new Error(`the canvas is ${u[0]} x ${u[1]}`);
-        fs.writeFileSync(path.join(dir, `${String(f).padStart(5, '0')}.jpg`), Buffer.from(u[2].slice(u[2].indexOf(',') + 1), 'base64')); if (++shots % 30 === 0) console.log(`${S.id}: ${f + 1} of ${N}, ${((Date.now() - t0) / 1000 / shots).toFixed(2)} s a picture`); continue;
-      }
-      await p.evaluate(async ([t, dt]) => R.step(t, dt, window.SHOT), [f / FPS, 1 / FPS]);
-      await p.screenshot({ path: path.join(dir, `${String(f).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 95 }); shots++;
+      const file = path.join(dir, `${String(f).padStart(5, '0')}.jpg`);
+      if (bare || two) { fs.writeFileSync(file, Buffer.from(await p.evaluate(async ([t, dt, q]) => { await R.step(t, dt, window.SHOT); return sim.stage.renderer.domElement.toDataURL('image/jpeg', q).slice(23); }, [f / FPS, 1 / FPS, two ? 0.98 : 0.95]), 'base64')); if (two) await p.screenshot({ path: file.replace('.jpg', '.png'), type: 'png', omitBackground: true }); }
+      else { await p.evaluate(async ([t, dt]) => R.step(t, dt, window.SHOT), [f / FPS, 1 / FPS]); await p.screenshot({ path: file, type: 'jpeg', quality: 95 }); }
+      shots++;
       if (shots % 30 === 0) console.log(`${S.id}: ${f + 1} of ${N}, ${((Date.now() - t0) / 1000 / shots).toFixed(2)} s a picture`);
     }
     fs.writeFileSync(path.join(dir, 'sound.json'), JSON.stringify(await p.evaluate(() => R.log))); fs.writeFileSync(path.join(dir, 'keys.json'), JSON.stringify(await p.evaluate(() => R.press)));
+    if (two) { const r = require('child_process').spawnSync(path.join(HERE, '../.venv/bin/python'), ['-c', `
+import glob, sys
+from PIL import Image
+for f in sorted(glob.glob(sys.argv[1] + '/*.png')):
+    j = f[:-4] + '.jpg'; a = Image.open(j).convert('RGBA'); a.alpha_composite(Image.open(f).convert('RGBA')); a.convert('RGB').save(j, quality=95)
+`, dir], { stdio: 'inherit' }); if (r.status) throw new Error('the interface was not put on the pictures'); for (const f of fs.readdirSync(dir)) if (f.endsWith('.png')) fs.rmSync(path.join(dir, f)); }
     console.log(`${S.id}: ${shots} pictures, ${((Date.now() - t0) / 1000 / Math.max(1, shots)).toFixed(2)} s each${errs.length ? `\n${[...new Set(errs)].slice(0, 5).join('\n')}` : ''}`);
     if (o.sheet) await sheet(b, dir, S.id);
   } finally { await b.close(); }
