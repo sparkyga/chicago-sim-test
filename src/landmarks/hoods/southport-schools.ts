@@ -27,10 +27,16 @@ function portico(p: Place, z: number) {
 /** After photos of 2013 and 2026: red brick on a rough stone base, a row of brick corbels under the parapet, two taller piers beside the middle of the front on
  *  Cornelia, white porches at the south and west, a chimney over the back, the name in stone over the door on Hoyne. A low annexe carries a painted trip through America; the fence along Hoyne spells the name. */
 const RED = 0x9e5844;
+const PLAN: XZ[] = [[-2645.73, -2829.65], [-2645.37, -2816.08], [-2637.91, -2816.18], [-2637.82, -2807.63], [-2625.33, -2808], [-2625.34, -2805.86], [-2608.73, -2806.19], [-2608.73, -2805.12], [-2589.68, -2805.43], [-2589.67, -2806.49], [-2578.7, -2806.71], [-2578.92, -2817.08], [-2577.55, -2817.06], [-2577.66, -2823.01], [-2579.33, -2822.87], [-2579.64, -2841.61], [-2619.73, -2840.87], [-2619.51, -2830.05]];
 export function audubon(k: Kit) {
+  // The edge of the roof: a band of stone over the top windows, a tall parapet of brick on a row of corbels, a thin tile on it.
+  { const p = k.at(-2610, -2822, 0, k.ground(-2600, -2803)), H = 17.4; each(p, mine(p, PLAN), (S, l, i) => { if (i === 12) return; const w = l + 0.2; sheet(S, 0.1, w, H - 1.75, H + 0.35, RED, B); S.quad([-0.35, H - 0.5, -l / 2], [-0.35, H - 0.5, l / 2], [-0.35, H + 0.35, l / 2], [-0.35, H + 0.35, -l / 2], RED, B); S.box(-0.1, H + 0.42, 0, 0.62, 0.14, w + 0.1, 0x8d4634, CUT); S.box(0.1, H - 1.86, 0, 0.3, 0.26, w, STONE, CUT, 'k'); S.box(0.12, H - 0.35, 0, 0.16, 0.16, w, 0x8d4634, B, 'k');
+    const n = Math.max(2, Math.round(l / 0.95)); for (let j = 0; j < n; j++) { const z = -l / 2 + (l * (j + 0.5)) / n, q = 0.115; S.quad([q, H - 1.35, z + 0.16], [q, H - 1.35, z - 0.16], [q, H - 0.45, z - 0.16], [q, H - 0.45, z + 0.16], 0x7f4334, B); } }); }
   // The middle of the front: piers that rise over the roof, a stone doorway with a white gable.
   { const p = k.wall(-2608.73, -2805.12, -2589.68, -2805.43), S = p.draw, l = 19.05, H = 17.4;
     for (const s of [1, -1]) { const z = s * (l / 2 - 0.75); S.box(0.15, H / 2 + 1.1, z, 0.42, H + 1.4, 1.5, RED, B, 'kb'); S.box(-0.35, H + 1, z, 1.3, 1.6, 1.5, RED, B, 'b'); S.box(-0.3, H + 1.86, z, 1.7, 0.2, 1.8, 0x8d4634, CUT); S.box(-0.3, H + 1.3, z, 1.5, 0.16, 1.62, 0x8d4634, B); S.box(0.2, 1.2, z, 0.5, 2.6, 1.62, STONE, M.STONE, 'kb'); for (const y of [6.1, 15.3]) S.box(0.2, y, z, 0.46, 0.3, 1.6, STONE, CUT, 'k'); }
+    // Its top floor: seven windows under round heads.
+    S.quad([0.06, H - 5.6, 7.9], [0.06, H - 5.6, -7.9], [0.06, H - 1.8, -7.9], [0.06, H - 1.8, 7.9], RED, B); for (let i = 0; i < 7; i++) { const z = -6.6 + i * 2.2; win(S, 0.07, H - 5.1, z, 1.25, 2.95, { arch: true, cols: 1, rows: 2, frame: 0xe9e6dc, trim: STONE, lit: i % 3 === 1 }); for (let j = 0; j < 4; j++) { const a = (Math.PI * j) / 4, b = a + Math.PI / 4, y = H - 2.775, P = (t: number, r: number) => [0.1, y + Math.sin(t) * r, z + Math.cos(t) * r]; S.quad(P(a, 0.66), P(a, 0.98), P(b, 0.98), P(b, 0.66), 0x7f4334, B, true); } } S.box(0.1, H - 5.7, 0, 0.2, 0.2, 15.8, STONE, CUT, 'k');
   }
   portico(k.wall(-2625.34, -2805.86, -2608.73, -2806.19), 5.6); portico(k.wall(-2645.73, -2829.65, -2645.37, -2816.08), 3.6);
   // The main door on Hoyne: a block of stone with the name under a narrow pavilion, three windows wide.
