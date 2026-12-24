@@ -249,3 +249,52 @@ def hiss(s, r):
     """Tape that has nothing on it."""
     n = int(s * SR)
     return band(noise(n, r, 300, 9000, 1, 2), None, 5000, 1) * 0.05
+
+
+# ------------------------------------------------------------ later arrivals --
+@voice("hit", 0, 0)
+def snap(v, r):
+    """Two fingers. The thumb slides, then the finger lands in the hollow of the hand: a short burst with a little room in it, and hardly any tone."""
+    n = int(0.16 * SR)
+    f = 2150 * r.uniform(0.92, 1.08)
+    x = 1.0 * band(noise(n, r, 0.62 * f, 1.7 * f, 2) * _fall(n, 0.0042), 0.6 * f, 1.9 * f, 1) + 0.35 * noise(n, r, 3500, 9000, 1) * _fall(n, 0.0018)
+    x[: int(0.004 * SR)] *= np.linspace(0.5, 1, int(0.004 * SR)).astype(F)
+    late = int(0.0014 * SR)  # the palm
+    x[late:] += 0.55 * (noise(n, r, 480, 1300, 1) * _fall(n, 0.0065))[:-late]
+    x = x + 0.05 * noise(n, r, 900, 4000, 1) * _fall(n, 0.028)
+    return (x * soft(n, 0.0004, 0.05)).astype(F) * v
+
+
+PAIL = {  # where a stick lands on a plastic pail that stands upside down: tones, seconds, loudness, how much click
+    "low": ((92, 187, 318, 471, 655, 890), (0.085, 0.060, 0.036, 0.024, 0.017, 0.012), (1.0, 0.85, 0.45, 0.32, 0.22, 0.14), 0.16),
+    "mid": ((168, 341, 552, 813, 1130, 1490), (0.050, 0.042, 0.027, 0.018, 0.013, 0.010), (0.8, 1.0, 0.6, 0.4, 0.28, 0.18), 0.24),
+    "rim": ((410, 742, 1180, 1735, 2390, 3150), (0.024, 0.022, 0.017, 0.013, 0.010, 0.007), (0.35, 0.8, 1.0, 0.7, 0.45, 0.25), 0.40),
+}
+
+
+@voice("hit", 0, 0)
+def pail(v, r, where="low", size=1.0):
+    """A plastic pail upside down on the sidewalk, played with drumsticks: "low" is the middle of the bottom, "mid" near its edge, "rim" the rim. `size` 1.2 is a smaller one."""
+    f, tau, a, click = PAIL[where]
+    n = int(0.32 * SR)
+    f = np.array(f) * size * r.uniform(0.985, 1.015)
+    bend = 1 + 0.05 * v * np.exp(-np.arange(n) / SR / 0.012)  # hard hits push the skin of the pail up for a moment
+    a = np.array(a) * r.uniform(0.85, 1.15, 6) * (0.45 + 0.55 * v) ** np.arange(6)
+    t = np.cumsum(bend) / SR
+    x = sum(g * np.sin(TAU * q * t + p) * np.exp(-np.arange(n) / SR / d) for q, d, g, p in zip(f, tau, a, r.uniform(-0.4, 0.4, 6)))
+    x = x + click * (0.4 + 0.6 * v) * noise(n, r, 1500, 7500, 1) * _fall(n, 0.0032) + 0.05 * noise(n, r, 500, 2500, 1) * _fall(n, 0.03)
+    return (x * soft(n, 0.0007, 0.08)).astype(F) * v
+
+
+@voice("hit", 0, 0)
+def tambourine(v, r, length=0.075):
+    """Eight pairs of small cymbals in a wooden ring, and the heel of a hand."""
+    n = int(0.4 * SR)
+    q = dice("jingles")
+    f, x = np.exp(q.uniform(np.log(5200), np.log(12500), 26)), np.zeros((2, n), F)
+    for i in range(5):  # they do not all land at once
+        late = int(abs(r.normal(0, 0.006)) * SR)
+        y = modes(f * r.uniform(0.995, 1.005, 26), length * q.uniform(0.5, 1.3, 26), q.uniform(0.3, 1, 26) * r.normal(1, 0.35, (2, 26)), n - late, r.uniform(0, 6, 26))
+        x[:, late:] += y * F(r.uniform(0.5, 1))
+    x = 0.12 * x + 0.35 * noise(n, r, 6000, 12000, 1, 2) * _fall(n, 0.35 * length) + 0.10 * modes([340, 610], [0.014, 0.010], [1, 0.6], n)
+    return (band(x, None, 11000, 1) * soft(n, 0.0015, 0.1)).astype(F) * v

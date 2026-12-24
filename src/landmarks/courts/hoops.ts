@@ -82,7 +82,7 @@ export class Hoops {
     this.legs = Object.create(input) as Input;
     this.legs.held = (...c: string[]) => input.held(...c.filter((k) => (k !== 'Space' || ((this.state === 'loose' || this.state === 'back') && slow() === 1 && !g.garage.riding)) && (k !== 'ShiftLeft' && k !== 'ShiftRight' || slow() === 1)));
     this.legs.move = (a?: boolean) => { const m = input.move(a), k = slow(); return [m[0] * k, m[1] * k]; };
-    this.act = { title: 'Shooting hoops', keys: KEYS, easy: true, update: (dt) => this.update(dt), pose: (dt) => this.pose(dt), cancel: () => this.end() };
+    this.act = { title: 'Shooting hoops', keys: KEYS, easy: true, arms: true, update: (dt) => this.update(dt), pose: (dt) => this.pose(dt), cancel: () => this.end() };
     g.each.push((dt) => this.each(dt));
     // A run that is still going when the page is closed must not be lost. If the player comes back, it goes on as if nothing had been.
     let was: number | null = null;

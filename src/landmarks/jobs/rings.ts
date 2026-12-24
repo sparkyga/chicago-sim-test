@@ -42,7 +42,7 @@ export function rings(g: Game) {
         gold.visible = k < V.length;
         if (gold.visible) { gold.position.copy(V[k]); gold.quaternion.setFromUnitVectors(X, AXIS[k]); gold.scale.setScalar((1 + 0.035 * Math.sin(t * 4.5)) * Math.min(1, shown * 1.2)); }
       }
-      if (d < 2.8 && Math.abs(P.y - y) < 1.5 && g.garage.walking && !pack && !g.act && !R.current) g.prompts.offer({ label: 'Put on the jetpack', dist: d, act: () => { if (g.garage.summon('jetpack')) { P.yaw = Math.atan2(P.x - V[0].x, P.z - V[0].z); g.hud.say(`${g.hud.touch ? 'Up' : 'Space'} climbs, ${g.hud.touch ? 'Down' : 'C'} sinks. The first ring starts the clock.`, 6); } } });
+      if (d < 2.8 && Math.abs(P.y - y) < 1.5 && g.garage.walking && !pack && !g.act && !R.current) g.prompts.offer({ label: 'Put on the jetpack', dist: d, act: () => { if (g.garage.summon('jetpack')) { P.yaw = Math.atan2(P.x - V[0].x, P.z - V[0].z); g.hud.say(`${g.hud.how('Space', 'Up')} climbs, ${g.hud.touch ? 'Down' : 'C'} sinks. The first ring starts the clock.`, 6); } } });
     }, dispose() { board = null; } });
   } });
 

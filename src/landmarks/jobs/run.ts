@@ -95,7 +95,7 @@ export class Runner {
     text(this.left, s.left);
     show(this.turn, s.turn !== undefined); if (s.turn !== undefined) this.turn.style.transform = `rotate(${s.turn.toFixed(2)}rad)`;
     show(this.hint, !!s.hint); text(this.hint, s.hint ?? ''); this.hint.classList.toggle('hot', !!s.hot);
-    show(this.keys, !g.hud.touch && this.age < 8); show(this.stopBtn, g.hud.touch);
+    text(this.keys, g.hud.how('Backspace stops', '')); show(this.keys, !g.hud.touch && this.age < 8); show(this.stopBtn, g.hud.touch);
     this.bar.style.transform = `scaleX(${Math.min(1, Math.max(0, s.p)).toFixed(3)})`;
   }
 }

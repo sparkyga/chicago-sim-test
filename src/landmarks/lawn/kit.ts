@@ -148,8 +148,8 @@ export class Kit {
     a.cancel = clean;
     g.act = a;
   }
-  /** Before a game: a vehicle parked where people will stand or throw is put away, and so is a jetpack on the back. `gap` is how far a place is from there. */
-  room(gap: (x: number, z: number, y: number) => number) { const G = this.g.garage, v = G.current; if (v && (G.riding || gap(v.x, v.z, v.y) < max(...v.def.off) + v.def.r + 0.3)) G.retire(); }
+  /** Before a game: see `Garage.makeRoom`. */
+  room(gap: (x: number, z: number, y: number) => number) { this.g.garage.makeRoom(gap); }
   /** Leave by E or at the end, when the last word may stay for its moment. The player stands where the game put them. */
   stop(end = false) { const a = this.g.act; if (!end) audio.play('click', 0.7); this.keep = end; this.g.act = null; a?.cancel?.(); }
 

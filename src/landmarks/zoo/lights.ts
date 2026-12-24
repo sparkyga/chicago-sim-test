@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import type { Game } from '../../game/game';
-import { bareTreeGeometry } from '../../render/models';
 import { U } from '../../render/materials';
+import { BROAD, boughs } from '../../render/species';
+import type { Chunk } from '../../world/world';
 import { WALKS } from './walks';
 
 /** The weeks around the new year when the trees along the walks are lit. */
@@ -18,43 +19,23 @@ const hash = (n: number) => { const s = Math.sin(n * 91.7 + 13.1) * 43758.5453; 
 export class Lights {
   private live = new Map<object, THREE.Points | null>();
   private mat: THREE.PointsMaterial | null = null;
-  private spots: number[] = [];
   /** Trees lit right now. */
   trees = 0;
   constructor(private g: Game) {}
 
-  /** Points on a tree of unit size: a string wound up the trunk, then points strewn along the branches. */
-  private pattern() {
-    const g = bareTreeGeometry(1), p = g.getAttribute('position').array, out: number[] = [], edges: [number, number, number][] = [];
-    for (let i = 0; i < COIL; i++) { const y = 0.02 + (i / COIL) * 0.33, k = (y + 0.03) / 0.39, a = i * 0.5, r = 0.064 - 0.017 * k; out.push(0.02 * k + Math.cos(a) * r, y, 0.01 * k + Math.sin(a) * r); }
-    // The long side of every triangle runs along its branch. Longer ones get more.
-    let sum = 0;
-    for (let t = 0; t + 8 < p.length; t += 9) {
-      let l = 0, u = t, v = t;
-      for (const [q, w] of [[t, t + 3], [t + 3, t + 6], [t + 6, t]]) { const d = Math.hypot(p[q] - p[w], p[q + 1] - p[w + 1], p[q + 2] - p[w + 2]); if (d > l) { l = d; u = q; v = w; } }
-      if (Math.min(p[u + 1], p[v + 1]) > 0.3 && Math.hypot(p[u], p[u + 2]) + Math.hypot(p[v], p[v + 2]) > 0.16) edges.push([(sum += l), u, v]);
-    }
-    for (let i = 0; i < CROWN; i++) { const at = hash(i) * sum, [, u, v] = edges.find((e) => e[0] >= at) ?? edges[0], k = hash(i + 0.37); for (let j = 0; j < 3; j++) out.push(p[u + j] + (p[v + j] - p[u + j]) * k); }
-    g.dispose();
-    return out;
-  }
-
-  private build(c: { x0: number; z0: number; group: THREE.Object3D }) {
-    const m = c.group.children.find((o) => o instanceof THREE.InstancedMesh && o.geometry.getAttribute('hub')) as THREE.InstancedMesh | undefined;
-    if (!m) return null;
-    if (!this.spots.length) this.spots = this.pattern();
-    const T = m.instanceMatrix.array, S = this.spots, pos: number[] = [], col: number[] = [], k = new THREE.Color();
+  /** A string wound up the trunk, then lights along the limbs of the tree that really stands there. */
+  private build(c: Chunk) {
+    const T = c.trees, W = this.g.world, at = W.key(c.i, c.j), kinds = W.grove.kinds(at), tones = W.grove.tones(at)!, pos: number[] = [], col: number[] = [], k = new THREE.Color();
+    if (!kinds) return null;
     for (let i = 0; i < T.length; i += 16) {
-      const x = T[i + 12] + c.x0, z = T[i + 14] + c.z0;
-      if (x < BOX[0] || x > BOX[1] || z < BOX[2] || z > BOX[3] || !close(x, z)) continue;
+      const x = T[i + 12] + c.x0, z = T[i + 14] + c.z0, r = Math.hypot(T[i], T[i + 2]), h = T[i + 5], kind = kinds[i / 16];
+      if (x < BOX[0] || x > BOX[1] || z < BOX[2] || z > BOX[3] || !h || kind >= BROAD || !close(x, z)) continue;
       this.trees++;
       k.setHex(COLORS[Math.floor(hash(x * 3.3 + z) * COLORS.length)]).lerp(WHITE, 0.1);
+      const put = (px: number, y: number, pz: number, j: number) => { const v = 1.4 + 0.9 * hash(i + j * 3); pos.push(px, y, pz); col.push(k.r * v, k.g * v, k.b * v); }, trunk = Math.min(0.42, 0.1 + h * 0.018);
+      for (let j = 0; j < COIL; j++) { const f = j / COIL, a = j * 0.5, d = trunk * (1.42 - 0.35 * f) + 0.03; put(T[i + 12] + Math.cos(a) * d, T[i + 13] + 0.25 + f * Math.max(1.6, h * 0.20), T[i + 14] + Math.sin(a) * d, j); }
       // As many as the size of the tree asks for.
-      const n = COIL + Math.min(CROWN, Math.max(30, Math.round(Math.hypot(T[i + 4], T[i + 5], T[i + 6]) * Math.hypot(T[i], T[i + 1], T[i + 2]) * 1.7)));
-      for (let j = 0; j < n * 3; j += 3) {
-        const [a, b, d] = [S[j], S[j + 1], S[j + 2]], v = 1.4 + 0.9 * hash(i + j);
-        pos.push(T[i] * a + T[i + 4] * b + T[i + 8] * d + T[i + 12], T[i + 1] * a + T[i + 5] * b + T[i + 9] * d + T[i + 13], T[i + 2] * a + T[i + 6] * b + T[i + 10] * d + T[i + 14]); col.push(k.r * v, k.g * v, k.b * v);
-      }
+      boughs(kind, tones[i / 16], Math.min(CROWN, Math.max(30, Math.round(h * r * 1.7)))).forEach(([a, b, d], j) => put(T[i] * a + T[i + 8] * d + T[i + 12], h * b + T[i + 13], T[i + 2] * a + T[i + 10] * d + T[i + 14], j + 7));
     }
     if (!pos.length) return null;
     const g = new THREE.BufferGeometry();
