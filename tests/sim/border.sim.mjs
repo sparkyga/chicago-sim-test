@@ -71,4 +71,16 @@ const t = suite('border'), s = await boot({ save: { xp: 1e6 } }), { game, garage
   t.ok(!bad.length, `on foot one gets past every closed street${bad.length ? `, but not at ${bad.join('; ')}` : ''}`);
   t.ok(!wide.length, `and a car past none${wide.length ? `, but at ${wide.join('; ')}` : ''}`);
 }
+// The sign says FLAGGER AHEAD, WAVE BACK.
+{
+  const o = game.border.openings.find((q) => q.name === 'Division St' && q.open);
+  await visit(s, o, 2);
+  const crew = game.border.crew.map((c) => c.p), flagger = crew.filter((p) => !p.hidden).sort((a, b) => Math.hypot(a.x - o.x, a.z - o.z) - Math.hypot(b.x - o.x, b.z - o.z))[0], was = flagger?.mode;
+  Object.assign(P, { x: flagger.x + o.side.nx * -5, z: flagger.z + o.side.nz * -5, vx: 0, vz: 0 });
+  for (const f of game.onEmote) f('wave');
+  s.run(1.4);
+  const then = flagger.mode, looks = Math.abs(Math.sin(flagger.yaw) - Math.sin(Math.atan2(flagger.x - P.x, flagger.z - P.z)));
+  s.run(3);
+  t.ok(then === 'wave' && looks < 0.05 && flagger.mode === was, `the flagger waves back, and goes on with the work (${was}, ${then}, ${flagger.mode})`);
+}
 t.done();

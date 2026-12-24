@@ -1,12 +1,13 @@
 import { chicagoHour } from '../core/clock';
 import type { Game } from '../game/game';
 import type { Built } from '../game/sites';
-import { People, type Person } from '../render/people';
+import { People } from '../render/people';
 import { C } from '../world/classes';
 import * as A from './border/art';
 import { lake } from './border/lake';
 import { canopy, walk } from './border/fronts';
 import { Glow } from './border/glow';
+import { Racket, talk, Waves, type Hand } from './border/life';
 import { close, OUT, point, survey, type Opening, type Side, type Stretch } from './border/line';
 import { Loose } from './border/loose';
 import { Zone, type Haul } from './border/parts';
@@ -24,13 +25,15 @@ const GANTRY = [['KENNEDY EXPY', 'WORK NEXT 14 YEARS'], ['LAKE VIEW LEFT', 'EYES
  *  buoys on the lake. All of it is placed from the map's own data. */
 export function border(g: Game) {
   const W = g.world, { openings, stretches } = survey(W, g.atlas), life = (g as unknown as { street: StreetLife }).street, loose = new Loose(g), glow = new Glow(g.stage.scene), men = new People(90, 130, 30);
-  const awake: { p: Person; night: boolean }[] = [];
+  const awake: Hand[] = [], waves = new Waves(g, awake), racket = new Racket(g, openings);
+  talk(g, openings);
   room(g, openings, stretches);
   g.stage.scene.add(men.root);
   g.each.push((dt) => {
     loose.update(dt); glow.update(dt, g.player.x, g.player.z);
     const h = chicagoHour(g.stage.conditions.time), day = h > 6.5 && h < 18.5;
     for (const a of awake) a.p.hidden = !day && !a.night;
+    waves.update(dt); racket.update(dt);
     if (men.all.length) men.update(g.stage.camera.position);
     men.root.visible = men.all.length > 0;
   });
@@ -43,7 +46,7 @@ export function border(g: Game) {
     stretches.forEach((st, i) => g.sites.add({ id: `edge:${i}`, x: st.x, z: st.z, r: 190, build: () => build(g, st, i, net, loose, glow, men, awake) }));
   });
   lake(g, glow);
-  Object.assign(g, { border: { openings, stretches } }); // for tests and the console
+  Object.assign(g, { border: { openings, stretches, crew: awake } }); // for tests and the console
 }
 
 /** At night the masts really light the works: a pool of lamplight on the ground of the wide streets and of some others. */
@@ -56,7 +59,7 @@ function room(g: Game, openings: Opening[], stretches: Stretch[]) {
   for (const s of stretches) { W.clearing(ring(s.side, s.s0, s.s1, OUT - 1.3, OUT + 1.3), { cars: false }); W.clearing(ring(s.side, s.s0, s.s1, OUT - 4.4, OUT + 3.4), { trees: false, furniture: false }); }
 }
 
-function build(g: Game, st: Stretch, i: number, net: Net, loose: Loose, glow: Glow, men: People, awake: { p: Person; night: boolean }[]): Built {
+function build(g: Game, st: Stretch, i: number, net: Net, loose: Loose, glow: Glow, men: People, awake: Hand[]): Built {
   const W = g.world, S = st.side, k = new Kit(g, st.x, st.z), rnd = dice(977 + i * 7919), h: Haul = { bits: [], lamps: [], crew: [], rnd }, id = `edge:${i}`;
   // +x of a zone points into the city, and its +z is this way along the side:
   const a = Math.atan2(S.nz, -S.nx), dir = Math.sign(S.ux * S.nz - S.uz * S.nx) || 1;
