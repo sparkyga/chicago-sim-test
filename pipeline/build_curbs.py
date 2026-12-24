@@ -5,7 +5,7 @@ it can stand. Lights and stop signs stand where network.py says that cars wait. 
 pavement, into a wall, a tree, a crosswalk, the way of people on the sidewalk, or something else. Cars park where a street has room
 for them and people live or work along it, never on ramps, bridges, in junctions, at hydrants and bus stops, or across an alley.
 
-Reads the trees from props.pkl (build_props.py) and adds the rest: {trees, props, high, cars, stops}.
+Reads the trees from props.pkl (build_props.py) and adds the rest: {trees, props, high, cars, stops, walls}.
 props: x, y, kind, heading of the front, variant. high: height above the lake of what stands on a bridge, else NaN.
 """
 import math
@@ -294,7 +294,7 @@ for _i, x, y, t in osm["nodes"]:
         for a in (-1.7, -0.6, 0.6, 1.7):
             room.add(*(p + along * (2.6 if var == 1 else -2.6) + along * a), 0.9)
     stops.append((L["i"], d, v, float(p[0]), float(p[1]), var))
-    lo, hi = v - 18, v + 3
+    lo, hi = v - 26, v + 7  # room for a bus to come in to the curb and to get out again
     taken[L["i"], side].append((lo, hi) if d == 0 else (l - hi, l - lo))
 
 # Bike docks: along the curb on the sidewalk where it is wide enough, else in the parking lane.
@@ -500,8 +500,14 @@ for L in net.links:
 log("things", dict(cnt), f"{time.time()-T0:.0f}s")
 
 # ------------------------------------------------------------- parked cars --
-HALF = [(2.3, 0.91), (2.32, 0.91), (2.5, 0.97)]
-kind_of = lambda v: 0 if v * 7 % 10 < 5 else 1 if v * 7 % 10 < 9 else 2  # noqa: E731  the same rule as in src/world/build/plants.ts
+HALF = [(2.375, 0.92), (2.325, 0.94), (2.075, 0.89), (2.85, 0.99), (2.55, 0.98), (2.95, 1.02)]  # the bodies of CARS in src/world/palette.ts
+
+
+def kind_of(v):
+    """Which body a car has. The same rule as carOf in src/world/palette.ts."""
+    return int(np.searchsorted((36, 72, 83, 91, 97), v * 7 % 100, side="right"))
+
+
 cars, why = [], Counter()
 
 
@@ -689,6 +695,14 @@ for x, y, a, lot in lots:
     cars.append((*p, a % (2 * math.pi), look))
     nlot += 1
 log("cars in lots", nlot, "of", len(lots), "stalls", f"{time.time()-T0:.0f}s")
-P.update(props=np.array(props, float), high=np.array(high, float), cars=np.array(cars, float), stops=stops)
+# Walls along the expressways stand on the ground or on the bridge that carries the road.
+walls_ = []
+for _i, _side, line in load("paint.pkl")["walls"]:
+    z = []
+    for q in line:
+        h, g = deck_at(q), float(dem.bilinear(*q))
+        z.append(h if h is not None and h > g + 0.1 else g)
+    walls_.append(np.column_stack([line, z]))
+P.update(walls=walls_, props=np.array(props, float), high=np.array(high, float), cars=np.array(cars, float), stops=stops)
 (WORK / "props.pkl").write_bytes(pickle.dumps(P, protocol=5))
 log("bus stops", len(stops), "cars", len(cars), "things", len(props), f"{time.time()-T0:.0f}s")

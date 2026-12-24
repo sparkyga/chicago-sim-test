@@ -170,7 +170,7 @@ D = pickle.loads((WORK / "decks.pkl").read_bytes())
 def settle(P):
     """The laser finds the top of a crown, which often hangs over the road or stops at a roof: its trunk belongs on the
     nearest lawn or curb, clear of the walls. Trees with none close by are left out, such as gantries over an expressway."""
-    decks = shapely.union_all([shapely.Polygon(t) for d in D["decks"] if d["kind"] in ("road", "motorway") for t in d["tri"]]).buffer(0.5)
+    decks = shapely.union_all([shapely.Polygon(t) for d in D["decks"] if d["kind"] in ("road", "motorway", "bank") for t in d["tri"]]).buffer(0.5)
     P["trees"] = P["trees"][~shapely.contains_xy(decks, P["trees"][:, 0], P["trees"][:, 1])]  # none on a bridge or below it
     ras = np.zeros((NCY * 512, NCX * 512), np.uint8)
     for p in (WORK / "ground").glob("*.npz"):

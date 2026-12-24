@@ -12,6 +12,9 @@ export const dayText = (t: Date) => DAY.format(t);
 /** Hour of the day in Chicago, 0 up to 24, with minutes as a fraction. */
 export const chicagoHour = (t: Date) => { const p = parts(t); return p.hour + p.minute / 60; };
 
+/** Day of the week in Chicago, 0 for Sunday. */
+export const chicagoDay = (t: Date) => { const p = parts(t); return new Date(Date.UTC(p.year, p.month - 1, p.day)).getUTCDay(); };
+
 /** Wall-clock parts in Chicago. */
 function parts(t: Date) {
   const o: Record<string, number> = {};

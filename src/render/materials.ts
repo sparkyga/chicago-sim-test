@@ -316,20 +316,6 @@ export function treeMaterial(far = false) {
   }, far ? { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor } : { side: THREE.FrontSide });
 }
 
-/** Cars and other instanced props with per-instance paint. */
-export function carMaterial() {
-  return lambert({
-    name: 'car',
-    vHead: 'attribute vec4 pcol;\nvarying vec4 vCol;',
-    vBegin: 'vCol = pcol;',
-    fHead: 'varying vec4 vCol;',
-    color: `vec3 c = pow(vCol.rgb, vec3(2.2)) * mix(vec3(1.0), diffuseColor.rgb, step(0.5, vCol.a));
-      float fr = 0.05 + 0.7 * pow(1.0 - max(dot(n, V), 0.0), 4.0);
-      glow = skyAt(reflect(-V, n)) * fr * 0.55;
-      diffuseColor.rgb = weathered(c, n, w, 0.95);`,
-  });
-}
-
 /** Distant decks and tracks. */
 export function farDeckMaterial() {
   return lambert({

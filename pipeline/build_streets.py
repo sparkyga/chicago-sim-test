@@ -555,15 +555,18 @@ for f, arms in G.items():
                 continue
             for q in of[L["i"], 1 - e]:
                 hw = 0.35 if q["kind"] == "B" else CAR_HW
-                lines = [(m["c"], hw + (0.35 if m["i"]["kind"] == "B" else CAR_HW) + 0.2) for m in got if m["i"]["L"] is not L]
+                lines = [(m["c"], hw + (0.35 if m["i"]["kind"] == "B" else CAR_HW) + 0.2, m) for m in got if m["i"]["L"] is not L]
                 if not lines:
                     continue
+                here = shapely.Point(q["p1"])
+                turning = [m for c, _w, m in lines if m["i"]["kind"] != "B" and m["k"] != STRAIGHT and here.distance(shapely.LineString(c)) < 14]
+                swept = shapely.polygons(np.concatenate([footprint(m["c"], 2.45, 0.96, 1.4)[:, [0, 1, 3, 2]] for m in turning])) if turning else np.zeros(0, object)
                 lo, hi = q["s"]
                 far = min(16.0, (hi - lo) * 0.5)
                 for extra in np.arange(0, far, 1.0):
                     t = np.linspace(hi - extra - 5, hi - extra, 4) if q["d"] == 0 else np.linspace(lo + extra, lo + extra + 5, 4)
                     me = shapely.LineString(place(q, np.clip(t, 0, L["len"])))
-                    if all(me.distance(shapely.LineString(c)) > w for c, w in lines):
+                    if all(me.distance(shapely.LineString(c)) > w for c, w, _m in lines) and not shapely.dwithin(swept, me, hw + 0.12).any():
                         break
                 else:
                     extra = 0

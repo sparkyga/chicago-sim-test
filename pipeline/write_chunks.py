@@ -185,7 +185,7 @@ def decks(ds, x0, y1):
         A[name + "x"] = np.stack([u16(E[:, 0], x0), u16(y1 - E[:, 1], 0), u16(E[:, 3], x0), u16(y1 - E[:, 4], 0)], 1).ravel()
         A[name + "z"] = np.stack([cm(E[:, 2]), cm(E[:, 5])], 1).ravel()
     A["dek"] = np.concatenate([q[5] for q in ds]).astype(np.uint8)
-    A["det"] = np.concatenate([np.full(len(q[5]), q[6]) for q in ds]).astype(np.uint8)
+    A["det"] = np.concatenate([np.full(len(q[5]), q[6]) if len(q) < 8 else np.clip(np.round(q[7] * 10), 1, 255) for q in ds]).astype(np.uint8)
     return A
 
 
@@ -249,8 +249,8 @@ def split_extras():
     """Assign decks, rails, trees, cars and furniture to chunks."""
     X = {}
     D = pickle.loads((WORK / "decks.pkl").read_bytes())
-    THICK = dict(motorway=11, road=10, foot=4, steps=3, boardwalk=3, platform=4)  # decimetres
-    RAIL = dict(motorway=2, road=1, foot=1, steps=1, boardwalk=3, platform=4)
+    THICK = dict(motorway=11, road=10, foot=4, steps=3, boardwalk=3, platform=4, bank=4)  # decimetres
+    RAIL = dict(motorway=2, road=1, foot=1, steps=1, boardwalk=3, platform=4, bank=0)
     rt = shapely.STRtree([shapely.LineString(r["xy"]) for r in D["rails"] if r["el"].any()])
     OPEN = pickle.loads((WORK / "streets_open.pkl").read_bytes()) if (WORK / "streets_open.pkl").exists() else {}  # from build_streets.py
     for d in D["decks"]:
@@ -262,6 +262,8 @@ def split_extras():
             sets.append(by_chunk(m[:, 0], m[:, 1]))
         kind = np.where(d["drop"] > 0.45, RAIL[d["kind"]], 0)
         kind[OPEN.get((d["id"], len(kind)), [])] = 0  # the road goes on there
+        if d["kind"] == "bank":  # a wall beside a street: each edge is as high as the bank
+            kind = d["ekind"]
         if d["kind"] == "platform":  # open towards the track, railed elsewhere
             m = (d["edge"][:, :2] + d["edge"][:, 3:5]) / 2
             by_track = np.zeros(len(m), bool)
@@ -270,7 +272,7 @@ def split_extras():
         for i, j in {(int(a), int(b)) for a, b in zip(ti, tj)}:
             m = (ti == i) & (tj == j)
             k, e = [(q[0] == i) & (q[1] == j) for q in sets]
-            X.setdefault((i, j), {}).setdefault("decks", []).append((d["tri"][m], d["z"][m], d["k"][m], d["kerb"][k], d["edge"][e], kind[e], THICK[d["kind"]]))
+            X.setdefault((i, j), {}).setdefault("decks", []).append((d["tri"][m], d["z"][m], d["k"][m], d["kerb"][k], d["edge"][e], kind[e], THICK[d["kind"]], *([d["ethick"][e]] if d["kind"] == "bank" else [])))
     for r in D["rails"]:
         xy, z = r["xy"], r["z"]
         m = (xy[1:] + xy[:-1]) / 2
@@ -283,6 +285,13 @@ def split_extras():
                 s = q
     P = pickle.loads((WORK / "props.pkl").read_bytes())
     P["props"] = np.column_stack([P["props"], P["high"]])
+    for w in P["walls"]:  # barriers along the expressways, drawn like the parapet of a bridge
+        E = np.column_stack([w[:-1], w[1:]])
+        m = (w[:-1] + w[1:]) / 2
+        ti, tj = by_chunk(m[:, 0], m[:, 1])
+        for i, j in {(int(a), int(b)) for a, b in zip(ti, tj)}:
+            e = E[(ti == i) & (tj == j)]
+            X.setdefault((i, j), {}).setdefault("decks", []).append((np.zeros((0, 3, 2)), np.zeros((0, 3)), np.zeros(0, np.uint8), np.zeros((0, 6)), e, np.full(len(e), 2), 4))
     for name in ("trees", "cars", "props"):
         a = P[name]
         ti, tj = by_chunk(a[:, 0], a[:, 1])

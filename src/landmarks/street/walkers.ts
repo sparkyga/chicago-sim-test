@@ -1,7 +1,7 @@
 import { folk, People, type Person } from '../../render/people';
 import type { Prism } from '../../world/collision';
 import type { World } from '../../world/world';
-import { at, CROSS, CROSS_EW, CROSS_NS, EW, greenLeft, NS, WALK, type Net, type Path } from './net';
+import { at, CROSS, CROSS_LIT, redLeft, WALK, type Net, type Path } from './net';
 import type { Traffic } from './traffic';
 
 /** People on foot live within FAR metres and shrink out of sight over the last few. */
@@ -44,7 +44,7 @@ export class Walkers {
   /** Does someone at the end of a walk have a crossing in front of them that they may not use yet? */
   private mayCross(w: Walker, T: Traffic) {
     const N = this.net, k = N.wk[w.next], L = N.line(w.next), time = T.time, need = L.len / w.pace;
-    if (k === CROSS_NS || k === CROSS_EW) { const green = greenLeft(time, k === CROSS_NS ? NS : EW); if (green <= 0 || green + 2.5 < need) return false; } // yellow is still fine for the last steps
+    if (k === CROSS_LIT) { const left = redLeft(time, N.over[w.next]); if (left < need + 1) return false; }
     const ax = L.x[0], az = L.z[0], bx = L.x[L.n - 1], bz = L.z[L.n - 1], ex = bx - ax, ez = bz - az, l2 = ex * ex + ez * ez || 1, patient = w.wait > 9;
     for (const c of T.cars) {
       const dx = (ax + bx) / 2 - c.x, dz = (az + bz) / 2 - c.z;

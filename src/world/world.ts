@@ -12,9 +12,11 @@ import type { FacadeGeo } from './build/facades';
 import type { Instances } from './build/plants';
 import type { ShapeGeo } from './build/shape';
 import { roofParams } from './build/roofs';
-import { bareTreeGeometry, carGeometry, farTreeGeometry, geometry, treeGeometry } from '../render/models';
+import { bodies, parkedDepth, parkedMaterial } from '../render/bodies';
+import { bareTreeGeometry, farTreeGeometry, geometry, treeGeometry } from '../render/models';
+import { CARS } from './palette';
 import { Spread } from '../render/spread';
-import { U, carMaterial, facadeMaterial, farDeckMaterial, farGroundMaterial, farMaterial, groundMaterial, propMaterial, treeMaterial, waterMaterial } from '../render/materials';
+import { U, facadeMaterial, farDeckMaterial, farGroundMaterial, farMaterial, groundMaterial, propMaterial, treeMaterial, waterMaterial } from '../render/materials';
 
 export interface Chunk {
   i: number; j: number; x0: number; z0: number;
@@ -36,14 +38,14 @@ export interface Surface { y: number; cls: number; water: boolean; loaded: boole
 export interface Floor { y: number; cls: number; kind: 'ground' | 'water' | 'roof' | 'deck'; prism: Prism | null }
 
 interface NearResult {
-  ground: GroundGeo; facades: FacadeGeo | null; props: ShapeGeo; trees: Instances; cars: { sets: Instances[]; box: Float32Array };
+  ground: GroundGeo; facades: FacadeGeo | null; props: ShapeGeo; trees: Instances; cars: { set: Instances; box: Float32Array };
   decks: DeckPack | null; keep: Record<string, Arr>; posts: Float32Array; steps: Float32Array; ms: number;
 }
 
 const RAS = 512; // class raster cells per chunk side
 const KEEP = 110; // chunks linger this far past the load radius
 /** Outer edges of the detail bands in metres. */
-const FULL = { trees: [70, 190, 1e6], cars: [70, 400] }, LITE = { trees: [38, 110, 1e6], cars: [40, 260] };
+const FULL = { trees: [70, 190, 1e6], cars: [50, 400] }, LITE = { trees: [38, 110, 1e6], cars: [26, 260] };
 
 export class World {
   readonly root = new THREE.Group();
@@ -59,13 +61,13 @@ export class World {
   private failed = new Map<number, number>();
   private ready: { k: number; r: NearResult }[] = [];
   readonly play: Float32Array;
-  private mat = { ground: groundMaterial(), water: waterMaterial(), facade: facadeMaterial(), prop: propMaterial(), tree: treeMaterial(), trunk: treeMaterial(), car: carMaterial(), far: farMaterial(), farTree: treeMaterial(true), farDeck: farDeckMaterial() };
+  private mat = { ground: groundMaterial(), water: waterMaterial(), facade: facadeMaterial(), prop: propMaterial(), tree: treeMaterial(), trunk: treeMaterial(), car: parkedMaterial(), far: farMaterial(), farTree: treeMaterial(true), farDeck: farDeckMaterial() };
   private farTree = farTreeGeometry();
   private trees = new Spread([
     { lod: [treeGeometry(1), treeGeometry(0), treeGeometry(0)], mat: this.mat.tree, show: () => U.uLeaf.value > 0.03 },
     { lod: [bareTreeGeometry(1), bareTreeGeometry(0), bareTreeGeometry(2)], mat: this.mat.trunk, show: () => U.uLeaf.value < 0.95 },
   ], false, [70, 190, 1e6], 3);
-  private cars = [0, 1, 2].map((t) => new Spread([{ lod: [carGeometry(t, true), carGeometry(t, false)], mat: this.mat.car }], true, [70, 400], 1));
+  private cars = new Spread([{ lod: [bodies(new THREE.BufferGeometry(), true), bodies(new THREE.BufferGeometry(), false)], mat: this.mat.car, depth: parkedDepth() }], true, [50, 400], 1);
   /** Trees of the distant layer, thinned out with distance. */
   private farTrees: { g: THREE.InstancedBufferGeometry; n: number; x: number; z: number }[] = [];
   /** Tiles of distant buildings. The tall ones come first in each. */
@@ -86,7 +88,7 @@ export class World {
     for (const [i, j] of man.chunks) this.known.add(this.key(i, j));
     this.play = new Float32Array(man.play.flat());
     addEventListener('online', () => this.failed.clear());
-    this.root.add(this.trees.root, ...this.cars.map((c) => c.root));
+    this.root.add(this.trees.root, this.cars.root);
     U.uMask.value = byteTexture(new Uint8Array(man.nx * man.nz), man.nx, man.nz);
     U.uGrid.value.set(man.x0, man.z0, man.chunk, man.nx);
   }
@@ -204,7 +206,7 @@ export class World {
     U.uThin.value = this.lite ? 1.25 : 1;
     this.trees.set(this.lite ? LITE.trees : FULL.trees, this.lite ? 2 : 3);
     this.trees.update(x, z);
-    for (const c of this.cars) { c.set(this.lite ? LITE.cars : FULL.cars, 1); c.update(x, z); }
+    this.cars.set(this.lite ? LITE.cars : FULL.cars, 1); this.cars.update(x, z);
     // Houses far away are left out, sooner on phones: from the street other buildings hide them, from the air the painted ground stands in for them.
     for (const t of this.fars) t.g.setDrawRange(0, Math.hypot(t.x - x, t.z - z) > (this.lite ? 1500 : 3400) ? t.tall : t.all);
     // The shader widens far trees to make up for the missing ones.
@@ -319,7 +321,7 @@ export class World {
     }
     const props = r.props.idx.length ? own(geometry(r.props), this.mat.prop, true) : null;
     this.trees.add(k, r.trees, x0, z0);
-    r.cars.sets.forEach((t, q) => this.cars[q].add(k, t, x0, z0));
+    this.cars.add(k, r.cars.set, x0, z0);
     this.root.add(group);
 
     const solids: Solids = { prisms: makePrisms(r.keep, x0 + s / 2, z0 + s / 2), segs: [], posts: [] };
@@ -350,7 +352,7 @@ export class World {
     this.root.remove(c.group);
     c.group.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
     this.trees.remove(k);
-    for (const s of this.cars) s.remove(k);
+    this.cars.remove(k);
     this.collision.remove(c.solids);
     this.chunks.delete(k);
     this.setMask(k, 0);
@@ -497,10 +499,10 @@ function byteTexture(a: Uint8Array, w: number, h: number) {
 
 /** Box around a parked car: low bonnet and boot are ignored. */
 function carPrism(x: number, z: number, a: number, y: number, type: number): Prism {
-  const c = Math.cos(a), s = Math.sin(a), l = [2.3, 2.32, 2.5][type], w = [0.91, 0.91, 0.97][type], r = new Float32Array(8);
+  const c = Math.cos(a), s = Math.sin(a), [len, w, h] = CARS[type], l = len / 2, r = new Float32Array(8);
   [[l, w], [l, -w], [-l, -w], [-l, w]].forEach(([p, q], i) => { r[i * 2] = x + p * c + q * s; r[i * 2 + 1] = z - p * s + q * c; });
   const ex = Math.abs(l * c) + Math.abs(w * s), ez = Math.abs(l * s) + Math.abs(w * c);
-  return { minX: x - ex, maxX: x + ex, minZ: z - ez, maxZ: z + ez, z0: y - 0.3, z1: y + [1.43, 1.72, 2.05][type], rings: [r], style: -1 };
+  return { minX: x - ex, maxX: x + ex, minZ: z - ez, maxZ: z + ez, z0: y - 0.3, z1: y + h, rings: [r], style: -1 };
 }
 
 function makePrisms(a: Record<string, Arr>, cx: number, cz: number): Prism[] {

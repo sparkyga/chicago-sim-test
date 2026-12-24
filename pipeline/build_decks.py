@@ -240,6 +240,40 @@ def group(job):
     return dict(id=gid, tri=c, z=z, k=tk, kerb=np.array(kerb).reshape(-1, 6), edge=E, drop=drop, kind=main, area=U.area, flat=flat, fpaint=fpaint)
 
 
+def slabs():
+    """The walls that hold the banks beside streets (grade_streets.py), each with a slab behind it at the height of the bank."""
+    q, out = pickle.loads((WORK / "banks.pkl").read_bytes()), []
+    keep, houses = q["keep"], q["houses"]
+    for n, b in enumerate(q["banks"]):
+        face, back, top, foot, end = (np.asarray(b[k], float) for k in ("face", "back", "top", "foot", "end"))
+        for i in range(len(face)):  # not over a trail that runs along the top, nor into a house
+            for f in (1, 0.8, 0.6, 0.45, 0.3, 0.12):
+                g = shapely.LineString([face[i], face[i] + (back[i] - face[i]) * f]).buffer(0.3)
+                if not keep.intersects(g) and not (houses is not None and houses.intersects(g)):
+                    break
+            back[i] = face[i] + (back[i] - face[i]) * f
+            end[i] = end[i] if f == 1 else top[i]
+        cls, tri, z = getattr(K, b["cls"]), [], []
+        for i in range(len(face) - 1):
+            for t in ((0, 1, 2), (0, 2, 3)):
+                P, h = [face[i], back[i], back[i + 1], face[i + 1]], [top[i], end[i], end[i + 1], top[i + 1]]
+                tri.append([P[k] for k in t])
+                z.append([h[k] for k in t])
+        E, kind, thick = [], [], []
+        for i in range(len(face) - 1):
+            E.append((*face[i + 1], top[i + 1], *face[i], top[i]))
+            kind.append(5)
+            thick.append(max(top[i] - foot[i], top[i + 1] - foot[i + 1]) + 0.4)
+        for i, (u, v) in ((0, (face, back)), (-1, (back, face))):
+            h = {id(face): top, id(back): end}
+            E.append((*u[i], h[id(u)][i], *v[i], h[id(v)][i]))
+            kind.append(6)
+            thick.append(top[i] - foot[i] + 0.4)
+        out.append(dict(id=200000 + n, tri=np.array(tri), z=np.array(z), k=np.full(len(tri), cls, np.uint8), kerb=np.zeros((0, 6)), edge=np.array(E), drop=np.zeros(len(E)), kind="bank", area=0.0,
+                        ekind=np.array(kind), ethick=np.array(thick)))
+    return out
+
+
 # -------------------------------------------------------------------- main --
 def main():
     t0 = time.time()
@@ -387,6 +421,7 @@ def main():
                 fpaint += r.pop("fpaint")
                 if r:
                     D.append(r)
+    D += slabs()
     log("decks", len(D), "triangles", sum(len(d["tri"]) for d in D), "edges", sum(len(d["edge"]) for d in D), f"{time.time()-t0:.0f}s")
     log("left to the ground at the ends", len(flat), "pieces", round(sum(p.area for _k, p in flat)), "m2")
     kinds = defaultdict(int)

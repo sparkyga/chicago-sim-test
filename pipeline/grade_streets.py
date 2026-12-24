@@ -2,11 +2,12 @@
 
 The bare-earth model has no bridges. Where a street passes below a railway, the bank is drawn right across it, and beside the
 river it drops to the water before the bridge begins. No street is that steep: here every stretch of street with a slope of more
-than 9 % is laid anew, with the least change to the measured ground that keeps it below 6 %. The bank beside it stays, so it
-ends in a wall at the sidewalk.
+than 9 % is laid anew, with the least change to the measured ground that keeps it below 6 %. The bank beside it stays and gets a
+wall at the sidewalk.
 
-Reads dem0.npy (from prepare_dem.py), roads.pkl through network.py, osm.pkl and the LiDAR rasters. Writes dem.npy, which everything
-after it uses. Runs before build_decks.py and build_buildings.py.
+Reads dem0.npy (from prepare_dem.py), roads.pkl through network.py, osm.pkl, the city's footprints and the LiDAR rasters. Writes
+dem.npy, which everything after it uses, and banks.pkl, the walls, which build_decks.py passes on. Runs before build_decks.py and
+build_buildings.py.
 """
 import pickle
 import sys
@@ -44,6 +45,7 @@ def fill(a, g, v, k):
 
 # Which road each cell belongs to, and how sure its height is: the pavement counts, the sidewalk only follows.
 own, sure = np.full((H, W), -1, np.int32), np.zeros((H, W), np.float32)
+gaps = 4.0  # metres to both sides over which two carriageways grow together
 at_bridge = {n for r in net.all_roads if r["bridge"] for n in (r["refs"][0], r["refs"][-1])}
 caps = [not at_bridge & {r["refs"][0], r["refs"][-1]} for r in roads]  # no round end that would reach out under the bridge
 pave = [net.ribbon(r, e) for r, e in zip(roads, caps)]
@@ -51,8 +53,13 @@ verge = []
 for r, e in zip(roads, caps):
     walk = [0.6, 0.6] if r["hw"] == "service" else [1.0 if r[s] is None or r[s] > r[w] + 7 else r[s] + 1.4 - r[w] for w, s in (("wl", "sl"), ("wr", "sr"))]
     verge.append(net.ribbon(r, e, walk))
+area = shapely.union_all(verge).buffer(gaps).buffer(-gaps)  # with the strip between two carriageways
 side = np.zeros((H, W), np.uint8)
 for g in verge:
+    fill(side, g, 1, CELL)
+strip = area.difference(shapely.union_all(verge).buffer(0.05))
+strip = [g for g in getattr(strip, "geoms", [strip]) if g.geom_type == "Polygon" and g.area < 1500]
+for g in strip:
     fill(side, g, 1, CELL)
 for i in sorted(range(len(roads)), key=lambda i: roads[i]["hw"] != "service"):
     fill(own, pave[i], i, CELL)
@@ -62,8 +69,9 @@ _d, near = ndi.distance_transform_edt(~paved, return_indices=True)
 own = np.where(paved | (side > 0) & (_d < 5), own[tuple(near)], -1)  # a sidewalk goes with the pavement next to it
 sure = np.where(own < 0, 0, np.where(cv2.erode(sure, np.ones((3, 3))) > 0, 1.0, np.where(sure > 0, 0.6, 0.12))).astype(np.float32)
 fine, above = np.zeros((H * CELL, W * CELL), np.uint8), np.zeros((H * CELL, W * CELL), np.uint8)
-for g in verge:
+for g in (*verge, *strip):
     fill(fine, g, 1, 1)
+protected = []
 middle, D0 = shapely.STRtree([r["geom"] for r in roads]), Grid(raw, x0, y1, res)
 for _w, g, _refs, t, _c in net.osm["lines"]:  # what runs along the top of a bank beside a street keeps its ground, but not where it crosses one
     if g.intersects(net.content) and (t.get("railway") in ("rail", "subway", "light_rail") or t.get("highway") == "cycleway" and t.get("cycleway") != "crossing" or "Trail" in t.get("name", "")):
@@ -83,7 +91,8 @@ for _w, g, _refs, t, _c in net.osm["lines"]:  # what runs along the top of a ban
         a = [shapely.LineString(q[k: k + 2]).buffer(2.7) for k in range(len(q) - 1) if up_there[k] and up_there[k + 1] and (q[k] != q[k + 1]).any()]
         if a:
             a = shapely.union_all(a)
-            fill(above, a.difference(shapely.union_all(x).buffer(26)) if x else a, 1, 1)
+            protected.append(a.difference(shapely.union_all(x).buffer(26)) if x else a)
+            fill(above, protected[-1], 1, 1)
 
 # Below a bridge the terrain is a guess.
 over = np.zeros((H, W), np.uint8)
@@ -254,9 +263,59 @@ dem = raw.copy()
 m = (fine > 0) & (cv2.dilate(use.astype(np.uint8), np.ones((3, 3), np.uint8)).repeat(CELL, 0).repeat(CELL, 1) > 0)
 own1 = own.repeat(CELL, 0).repeat(CELL, 1)
 m &= (own1 >= 0) | (cv2.dilate((own1 >= 0).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0)
+m &= ~((above > 0) & (raw[: H * CELL, : W * CELL] - up > 1.0))
+
+# Walls. Where the bank stands more than 90 cm above the edge of the sidewalk, a wall holds it. The ground is a grid of 2 m, which
+# cannot make a step: it goes on level for a while behind the wall and rises there, and a slab as high as the bank covers that.
+BACK, DEEP = 2.9, 5.8
+laid, bank_g = Grid(np.where(np.pad(m, ((0, raw.shape[0] - m.shape[0]), (0, raw.shape[1] - m.shape[1]))), np.pad(up, ((0, raw.shape[0] - up.shape[0]), (0, raw.shape[1] - up.shape[1])), mode="edge"), raw), x0, y1, res), D0
+houses = shapely.STRtree(footprints := [g for _i, g, t in net.osm["areas"] if "building" in t and g.intersects(net.content)])
+keep_out = shapely.union_all(protected).buffer(0.2)
+shapely.prepare(area)
+banks, behind = [], np.zeros((H * CELL, W * CELL), np.uint8)
+rails = shapely.STRtree([g for _w, g, _r, t, _c in net.osm["lines"] if t.get("railway") in ("rail", "subway", "light_rail", "disused")])
+for poly in getattr(area, "geoms", [area]):
+    poly = shapely.orient_polygons(poly)
+    for ring in (poly.exterior, *poly.interiors):
+        if ring.length < 12:
+            continue
+        c = shapely.get_coordinates(shapely.segmentize(ring.simplify(0.25), 2.5))[:-1]
+        d = np.roll(c, -1, 0) - np.roll(c, 1, 0)
+        d /= np.maximum(np.hypot(*d.T), 1e-6)[:, None]
+        n = np.stack([d[:, 1], -d[:, 0]], 1)  # away from the street
+        low = laid.bilinear(*(c - n * 0.7).T)
+        rise = bank_g.bilinear(*(c + n * 1.3).T) - low
+        if (rise > 0.9).sum() < 2:
+            continue
+        top = np.maximum(bank_g.bilinear(*(c + n * 2.4).T), bank_g.bilinear(*(c + n * 3.4).T))
+        need = (rise > 0.9) & (top - low > 0.9) & ~shapely.contains_xy(area, *(c + n * 1.5).T)
+        for f in (0.4, 1.6, 3.0):
+            q = shapely.points(c + n * f)
+            need[np.unique(houses.query(q, predicate="within")[0])] = False
+        need = ndi.binary_closing(np.r_[need[-4:], need, need[:4]], np.ones(3))[4:-4]
+        if not need.any():
+            continue
+        k0 = int(np.flatnonzero(~need)[0]) if not need.all() else 0
+        order = np.r_[k0: len(c), 0: k0]
+        run = need[order]
+        for part in np.split(np.arange(len(c)), np.flatnonzero(np.diff(run.astype(int))) + 1):
+            if not run[part[0]]:
+                continue
+            ids = order[part]
+            if len(ids) * 2.5 < 5:
+                continue
+            t = ndi.gaussian_filter1d(np.minimum(top[ids], low[ids] + 9), 1.0, mode="nearest")
+            face, out = c[ids], c[ids] + n[ids] * DEEP
+            banks.append(dict(face=face, back=out, top=t, foot=low[ids], end=bank_g.bilinear(*out.T), cls="BALLAST" if len(rails.query(shapely.LineString(face).buffer(7), predicate="intersects")) else "GRASS"))
+            for j in range(len(ids) - 1):
+                g = shapely.MultiPoint([face[j] - n[ids[j]] * 0.4, face[j + 1] - n[ids[j + 1]] * 0.4, face[j + 1] + n[ids[j + 1]] * BACK, face[j] + n[ids[j]] * BACK]).convex_hull
+                fill(behind, g, 1, 1)
+(WORK / "banks.pkl").write_bytes(pickle.dumps(dict(banks=banks, keep=keep_out, houses=shapely.union_all([footprints[i] for i in np.unique(houses.query([shapely.LineString(b["face"]).buffer(DEEP + 1) for b in banks], predicate="intersects")[1])]) if banks else None), protocol=5))
+log("walls", len(banks), "metres", round(sum(shapely.LineString(b["face"]).length for b in banks)), f"{time.time()-T0:.0f}s")
+m |= (behind > 0) & (above == 0)
 keep = (above > 0) & (raw[: H * CELL, : W * CELL] - up > 1.0)
 m &= ~keep
-# A soft edge outside the sidewalk, or the wall beside the street would be a saw.
+# A soft edge outside the sidewalk, or the bank beside the street would be a saw.
 k = cv2.GaussianBlur(cv2.dilate(m.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.0)
 k = np.clip((k - 0.12) / 0.7, 0, 1)
 k[keep] = 0

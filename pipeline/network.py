@@ -568,7 +568,7 @@ for f, arms in G.items():
                 begin[q] = (min(4.0, L["len"] * 0.3),) * 2
                 continue
             g = shapely.LineString(L["c"] if e == 0 else L["c"][::-1])
-            lo, hi, Z = edge - 3.5, edge + (15 if ctrl.get(q) == SIGNAL else 11), []
+            lo, hi, Z = edge - 3.5, edge + (24 if ctrl.get(q) == SIGNAL else 13), []
             for w in walk_tree.query(g, predicate="intersects"):
                 x = g.intersection(walk_lines[w][0])
                 if any(p.geom_type == "Point" and lo <= g.project(p) <= hi for p in getattr(x, "geoms", [x])):
@@ -602,7 +602,8 @@ def ease(L, vals):
     for q, a, b in zip(L["spans"][1:], vals, vals[1:]):
         if abs(a - b) > 0.02:
             u = q["s0"]
-            w = max(2.0, min(6 + 9 * abs(a - b), 2 * u - 2, 2 * (L["len"] - u) - 2))
+            w = 30 + 25 * abs(a - b) if L.get("k") == FAST else 6 + 9 * abs(a - b)
+            w = max(2.0, min(w, 2 * u - 2, 2 * (L["len"] - u) - 2))
             out += [(u + (f - 0.5) * w, a + (b - a) * v) for f, v in ((0.0, 0.0), (0.25, 0.156), (0.5, 0.5), (0.75, 0.844), (1.0, 1.0)) if u + (f - 0.5) * w > out[-1][0] + 0.05]
     return out + [(L["len"], out[-1][1])]
 

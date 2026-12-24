@@ -167,6 +167,9 @@ for (i, e), (a, b, d0, d1) in net.bars.items():
         continue
     where = lambda lat, d: net.beside(L, np.array([L["len"] - d if e else d]), lat)[0]  # noqa: E731
     g = shapely.Polygon([where(a, d0), where(b, d1), where(b, d1 + net.STOP_BAR), where(a, d0 + net.STOP_BAR)])
+    h = net.arriving(L, e)
+    if any(O is not L and not net.inner(O) and O["len"] > L["len"] and abs(net.wrap(net.arriving(O, x) - h)) < 0.6 and O["body"].buffer(-1).contains(g.centroid) for O, x in net.G[net.find(net.tip_node(L, e))]):
+        continue  # a slip road that still runs on the pavement of the street it leaves
     u = L["len"] - max(d0, d1) if e else max(d0, d1)
     put(L, u - 0.5, u + 0.5, g.buffer(0), K.PAINT_WHITE)
     nbar += 1
@@ -195,6 +198,7 @@ street = [r for r in net.all_roads if r["hw"] in net.CLASS and not r["bridge"] a
 polys = [net.ribbon(r) for r in street]
 tree = shapely.STRtree(polys)
 marks = []  # rank, area, shapes
+ribbed = []
 for g, t in net.walk_lines:
     mk = t.get("crossing:markings") or ("zebra" if t.get("crossing") in ("uncontrolled", "marked", "traffic_signals") else "no")
     if not net.content.intersects(g):
@@ -202,7 +206,8 @@ for g, t in net.walk_lines:
     idx = tree.query(g, predicate="intersects")
     if not len(idx):
         continue
-    inside = g.intersection(shapely.union_all([polys[i] for i in idx]).buffer(3.4, quad_segs=4).buffer(-3.4, quad_segs=4))
+    U = shapely.union_all([polys[i] for i in idx]).buffer(3.4, quad_segs=4).buffer(-3.4, quad_segs=4)
+    inside = g.intersection(U)
     for ln in getattr(inside, "geoms", [inside]):
         if ln.geom_type != "LineString" or not 2.5 < ln.length < 45:
             continue
@@ -214,8 +219,11 @@ for g, t in net.walk_lines:
         n = np.array([-d[1], d[0]])
         rank = max(net.RANK[net.CLASS[street[i]["hw"]]] for i in idx)
         for q, o in ((a, -1), (b, 1)):  # the ribbed plate where the curb is lowered
-            c = q + d * o * 0.45
-            ground.append((K.TACTILE, quad(c - n * 0.7, c + n * 0.7, 0.3)))
+            c = q + d * o * 0.5
+            p = quad(c - n * 0.7, c + n * 0.7, 0.3)
+            if p.intersection(U).area < 0.1 * p.area and not any(w.dwithin(p, 0.25) for w in ribbed[-400:]):
+                ribbed.append(p)
+                ground.append((K.TACTILE, p))
         if mk == "no" or t.get("bridge") not in (None, "no"):
             continue
         shapes = []
@@ -274,7 +282,7 @@ for L in fast:
         if m.any():
             np.minimum.at(got, a[m], shapely.distance(shapely.points(e[a[m]]), shapely.intersection(rays[a[m]], np.array([blocks[ids[k]] for k in b[m]], object))))
         beside_ = np.isfinite(got)
-        half = got / 2 < np.hypot(*(p - e).T)
+        half = got / 2 < np.hypot(*(p - e).T) + 1.1
         p[half] = e[half] + (n * side * got[:, None] / 2)[half]
         ok = ~(got < 1.1)  # where lanes run together there is none
         if drive:
