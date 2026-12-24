@@ -109,7 +109,7 @@ function baths(k: Kit) {
   }
   for (let i = 0; i < n; i++) {
     const z = w / 2 - m / 2 - u * (i + 0.5), v = u - 0.74; // ground floor, flat arch, a fish on the keystone, a pair of windows
-    glaze(D, 0.05, 0.55, 3.55, z - v / 2, z + v / 2, i === 2 ? 2 : 3, 2, { glass: 0x39444a, bar: 0x2c3a33, seed: i + 3 }); D.box(0.12, 3.62, z, 0.2, 0.2, v, 0xd5ccb8, CUT, 'k');
+    glaze(D, 0.05, 0.55, 3.55, z - v / 2, z + v / 2, i === 2 ? 2 : 3, 2, { glass: 0x39444a, bar: 0x2c3a33, seed: i + 3 }); D.box(0.12, 3.62, z, 0.2, 0.2, v, 0xd5ccb8, CUT, 'k'); if (i === 2) { for (const e of [0.5, -0.5]) { D.box(0.12, 1.35, z + e, 0.08, 2.7, 0.94, 0x24382f, 0, 'kb'); strip(D, 0.17, z + e - 0.32, z + e + 0.32, 0.9, 2.45, GLASS, M.WINDOW); D.box(0.2, 1.2, z + e * 0.2, 0.05, 0.5, 0.05, 0xc9a24a, M.METAL); } D.box(0.1, 0.08, z, 0.5, 0.16, 2.2, 0xb9b1a0, CUT, 'kb'); }
     p.board(v, 0.5, garland(2, '#e2dac8', '#f1ecdf', '#8fa892'), 0.19, 4.35, z, { key: 'swag' });
     low(D, 0.16, z, v, 4.95, 7.45, 0.6, { trim: 0xd5ccb8, frame: 0x2f4a40, cols: 3 });
     for (const s of [1, -1]) D.tube([[0.3, 8.5, z + s * 0.06], [0.34, 8.44, z + s * 0.32], [0.32, 8.62, z + s * 0.5], [0.3, 8.82, z + s * 0.36]], [0.07, 0.085, 0.06, 0.02], 5, 0x7f9685, 0); knob(D, 0.32, 8.78, z, 0.1, 0.24, 0xe9d9a8);
@@ -464,6 +464,16 @@ function clark1908(k: Kit) {
     const u = w / 2 - 1.5; D.box(-0.2, E + 0.7, u, 0.8, 1.9, 1.7, red, B, 'kb'); gable(D, u, 1.9, E + 1.6, 1.5, -1.0, 0.25, red, B, 0x35373b); strip(D, 0.23, u - 0.45, u + 0.45, E + 0.15, E + 1.4, GLASS, M.WINDOW); arc(D, 0.2, E + 1.4, u, 0, 0.45, 0.03, GLASS, M.WINDOW, 0, Math.PI, 8); arc(D, 0.2, E + 1.4, u, 0.45, 0.65, 0.12, pink, CUT, 0, Math.PI, 8);
   }
 }
+/** 2256 N Orchard, where Lincoln cuts the corner: two sage green bays with skirts of slate, and the red fire escape between them. */
+function orchard(k: Kit) {
+  const [p, D, w, H] = front(k, [299.62, -383.12, 299.43, -397.29], 21.8), red = 0x8e3b30, slate = 0x5d625e;
+  for (const s of [1, -1]) {
+    const z = s * (w / 2 - 2.0), ring = slant(z, 3.3, 1.05); oriel(p, ring, 4.45, H - 0.75, { body: 0xb9bda3, trim: 0x7f9a80, rows: [[5.4, 2.0], [8.9, 2.0], [12.3, 1.7]], frame: 0x2c302c, panel: slate, teeth: false });
+    for (const y of [7.75, 11.25]) for (let i = 0; i < 3; i++) { const a = ring[i], b = ring[i + 1], o = (q: XZ, e: number): number[] => [q[0] > 0.1 ? q[0] + e : q[0], y + (e > 0.1 ? 0 : 0.85), q[1] + Math.sign(q[1] - z) * e]; D.quad(o(a, 0.28), o(b, 0.28), o(b, 0.04), o(a, 0.04), slate, M.SHINGLE); }
+  }
+  for (let f = 0; f < 3; f++) { const y = 5.0 + f * 3.45; D.box(0.6, y, 0, 1.1, 0.08, 4.6, red, 0); for (const h of [0.5, 1.0]) { D.beam([1.12, y + h, -2.3], [1.12, y + h, 2.3], 0.04, red); for (const s of [1, -1]) D.beam([0.1, y + h, s * 2.3], [1.12, y + h, s * 2.3], 0.04, red); } for (let i = 0; i <= 16; i++) D.beam([1.12, y, -2.3 + i * 0.2875], [1.12, y + 1.0, -2.3 + i * 0.2875], 0.025, red); if (f < 2) { const s = f % 2 ? 1 : -1; for (const x of [0.35, 0.95]) D.beam([x, y, s * 1.7], [x, y + 3.45, -s * 1.3], 0.07, red); for (let i = 1; i < 12; i++) { const t = i / 12; D.box(0.65, y + 3.45 * t, s * (1.7 - 3.0 * t), 0.6, 0.03, 0.2, red, 0); } } }
+  for (const z of [w / 2 - 0.35, -w / 2 + 0.35]) { D.box(0.08, 0.4, z, 0.3, 0.9, 0.75, 0x4a4d50, M.HEWN, 'kb'); D.box(0.08, 2.1, z, 0.26, 0.3, 0.75, 0x4a4d50, M.HEWN, 'k'); }
+}
 /** 2350 N Clark, 1925: round windows in cream terra cotta behind an iron rail, brick between striped piers above, vases on a balustrade. */
 function n2350(k: Kit) {
   const [p, D, w, H] = front(k, [812.29, -548.73, 805.4, -564.61], 18.9), c = 0xe0d9ca, l = 0xcbc2ae, a = [-w / 2 + 0.35, -w / 2 + 5.2, w / 2 - 5.2, w / 2 - 0.35], E = H - 1.55;
@@ -488,7 +498,7 @@ function studios(k: Kit) {
 
 /** Fronts without a tree before them. */
 const OPEN = [[-2404.07, 1068.64, -2420.47, 1069.05], [-2214.98, 1136.45, -2220.65, 1131.24], [-2122.45, 1215.68, -2139.35, 1201.46], [-2168.62, 1176.42, -2174.23, 1171.65], [-2158.43, 1158.67, -2146.77, 1168.52], [-1996.82, 1323.64, -2002.73, 1318.56],
-  [-2037.54, 1288.72, -2042.68, 1283.96], [-2032.94, 1265.89, -2010.48, 1284.99], [-1968.91, 1320.66, -1963.3, 1324.98], [-1848.72, 1422.69, -1837.44, 1432.56], [-1691.74, 1556.97, -1686.44, 1561.58], [-1644.88, 1624.40, -1650.33, 1619.78], [1937.39, 1791.62, 1921.57, 1792.19], [1888.78, 1792, 1842.73, 1794.5], [-2267.85, 967.14, -2267.49, 979.80], [1050.61, -69.73, 1067.51, -29.51], [-1438.8, 1700, -1438.08, 1742], [812.29, -548.73, 805.4, -564.61], [1215.25, 348.49, 1202, 320], [1201.9, 996.87, 1194.15, 997.0], [-1825.78, 1872.2, -1849.6, 1872], [-1849.6, 1872, -1848.6, 1892]];
+  [-2037.54, 1288.72, -2042.68, 1283.96], [-2032.94, 1265.89, -2010.48, 1284.99], [-1968.91, 1320.66, -1963.3, 1324.98], [-1848.72, 1422.69, -1837.44, 1432.56], [-1691.74, 1556.97, -1686.44, 1561.58], [-1644.88, 1624.40, -1650.33, 1619.78], [1937.39, 1791.62, 1921.57, 1792.19], [1888.78, 1792, 1842.73, 1794.5], [-2267.85, 967.14, -2267.49, 979.80], [1050.61, -69.73, 1067.51, -29.51], [-1438.8, 1700, -1438.08, 1742], [812.29, -548.73, 805.4, -564.61], [1215.25, 348.49, 1202, 320], [1201.9, 996.87, 1194.15, 997.0], [-1825.78, 1872.2, -1849.6, 1872], [-1849.6, 1872, -1848.6, 1892], [299.62, -383.12, 299.43, -397.29]];
 
 /** Main streets south of Fullerton Avenue: what is added by hand, see world/book/streetssouth.ts for the walls themselves. */
 export function streetssouth(g: Game) {
@@ -502,6 +512,7 @@ export function streetssouth(g: Game) {
     ['milwaukee1380', -1843, 1428, 200, n1391, n1389], ['milwaukee1360', -1790, 1500, 180, n1360],
     ['milwaukee1310', -1668, 1590, 220, n1323, n1308],
   ]);
+  group(g, 'orchard2256', 299, -390, 200, orchard);
   group(g, 'divisionwood', -1842, 1880, 220, wood);
   group(g, 'alehouse', 1198, 996, 180, alehouse);
   group(g, 'clark2350', 809, -556, 200, n2350);
