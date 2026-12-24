@@ -1,6 +1,6 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
-import { arcade, fill, path, Q, ring } from '../exteriors/arches';
+import { arcade, fill, Q, ring } from '../exteriors/arches';
 import { write, type Kit, type Place, SERIF, box } from '../exteriors/kit';
 import { arc, steps, teeth } from '../exteriors/masonry';
 import { bar, cross, flat, pitched, roofed, square, walls, type XZ } from '../exteriors/roofs';
@@ -92,7 +92,6 @@ export function church(k: Kit) {
   const n = 9; for (let i = 0; i < n; i++) { const e = (n - 1 - i) * 0.36, h = ((i + 1) * FLOOR) / n; D.box(0, h / 2 - 0.3, front + 1.2 + e / 2, 9.4 + e * 1.6, h + 0.6, 2.9 + e, pale, CUT, 'b'); }
   { p.floor(-4.7, front - 0.2, 4.7, front + 2.65, FLOOR, pale, CUT, 0.1); p.stairs(0, 0, front + 5.55, 0, FLOOR, front + 2.65, 9.4, pale, CUT); }
   { const q = k.at(X + 16.25, Z + tz, 0, p.y); q.floor(0.4, -1.8, 1.9, 1.8, 1, pale, CUT, 1.4); steps(q, 1.9, 3.5, 1, 0, 3.6, pale, [1.7, -1.7]); }
-  { const q = k.at(X, Z + S0, -Q, p.y); path(q, 5.4, 13, -4.6, 4.6, 0xc9c1b0); }
   p.frame();
   // A lantern of copper on the choir, and the stone with the cross on the lawn at the corner.
   D.cyl(-0.8, -24.6, low, low + 1.4, 3.6, 0.5, 8, copper, M.TILE); p.block([[-14, -23], [12, -23], [12, -13], [-14, -13]], low, low + 0.1);
