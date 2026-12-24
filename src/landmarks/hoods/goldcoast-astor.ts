@@ -37,7 +37,7 @@ export function astor1246(k: Kit) {
 }
 export function astor1250(k: Kit) {
   // Smooth limestone: three arches, three tall windows with rails, three small ones, a cornice on blocks.
-  const st = 0xd3c7aa, hi = 0xddd2b8, f = front(k, [[1878.47, 1615.0], [1878.0, 1606.1]], 12, [[12, st, CUT]]), q = f.panels[0]; for (const [i, u] of [1.6, 4.4, 7.2].entries()) { if (i < 2) q.win(u, 0.75, 1.6, 2.9, { arch: 'round', ring: 0.2, trim: hi, cols: 2, on: i === 1 }); else q.door(u, 0.2, 1.7, 3.45, 0x1f2325, { arch: 'round', ring: 0.2, trim: hi, fan: true }); q.win(u, 4.95, 1.35, 2.5, { ring: 0.22, trim: hi, iron: true, cols: 2 }); q.win(u, 8.75, 1.25, 1.55, { ring: 0.16, trim: hi, cols: 2 }); }
+  const st = 0xd3c7aa, hi = 0xddd2b8, f = front(k, [[1878.47, 1615.0], [1878.03, 1606.7]], 12, [[12, st, CUT]]), q = f.panels[0]; for (const [i, u] of [1.6, 4.4, 7.2].entries()) { if (i < 2) q.win(u, 0.75, 1.6, 2.9, { arch: 'round', ring: 0.2, trim: hi, cols: 2, on: i === 1 }); else q.door(u, 0.2, 1.7, 3.45, 0x1f2325, { arch: 'round', ring: 0.2, trim: hi, fan: true }); q.win(u, 4.95, 1.35, 2.5, { ring: 0.22, trim: hi, iron: true, cols: 2 }); q.win(u, 8.75, 1.25, 1.55, { ring: 0.16, trim: hi, cols: 2 }); }
   for (let i = 0; i < 5; i++) f.course(0.55 + i * 0.75, 0.58 + i * 0.75, 0.012, 0xb3a88e); f.course(4.15, 4.45, 0.16, hi); f.course(8.1, 8.25, 0.08, hi); f.cornice(10.95, 0.8, 0.6, hi, 0.55); for (let i = 0; i < 9; i++) { const S = q.go(0.6 + i * 0.96); S.ball(-0.4, 12.2, 0, 0.3, 0.34, 0.5, 6, i % 2 ? 0x56803f : 0x486f37, M.FOLIAGE); } f.done();
 }
 

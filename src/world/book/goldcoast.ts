@@ -146,7 +146,6 @@ export const goldcoast: Page[] = [
   { at: [1676.5, 1419.4], what: '1347 N Dearborn', made: true },
   { at: [1682.8, 1645], what: '1241 N Dearborn, brown brick with wide windows, five storeys', kind: 'modern', floors: 5, wall: 0x765c51, side: 0x765c51, win: 'wide', head: 'none', top: 'coping', edge: 'none', made: true },
   { at: [1624.8, 1734.9], what: '1210 N Dearborn, a low garage', made: true },
-  { at: [1637.8, 1641.3], what: '1244 N Dearborn, the Claridge House of 1923: brown red brick on two floors of stone', made: true },
   // Schiller Street, north side, from Astor to the lake
   { at: [1877, 1336], what: '1401 N Astor, Georgian, brown brick with a round bay', kind: 'brick', floors: 3, high: 11.7, flat: true, wall: 0x866659, side: 0x866659, door: 0.72, ...by },
   { at: [1884, 1334], what: '38 E Schiller, pale green and red stone with a gable', kind: 'greystone', floors: 2, high: 8.6, flat: true, wall: 0xbdb78a, side: 0x8b7060, door: 0.26, ...by },
@@ -180,4 +179,8 @@ export const goldcoast: Page[] = [
   { at: [1961, 1929], what: '50 E Cedar, the same row', kind: 'greystone', floors: 3, high: 11.2, flat: true, wall: 0xc2beb2, side: 0x8a7a6c, door: 0.84, ...by },
   { at: [1969, 1921], what: '52 E Cedar, the same row', kind: 'greystone', floors: 3, high: 11.2, flat: true, wall: 0xb2aea2, side: 0x8a7a6c, door: 0.15, ...by },
   { at: [1974, 1928], what: '54 E Cedar, the same row', kind: 'greystone', floors: 3, high: 11.2, flat: true, wall: 0xc2beb2, side: 0x8a7a6c, door: 0.84, ...by },
+  { at: [1898, 1752], what: '1210 N Astor, the McConnell flats by Holabird and Roche, 1897', kind: 'brick', floors: 8, high: 28.4, flat: true, wall: 0x966c59, side: 0x966c59, door: 0.5, ...by },
+  // Saint Chrysostom's
+  { at: [1613, 1273], what: 'Church of Saint Chrysostom, 1424 N Dearborn, 1926, by Chester Walcott: buff limestone, Gothic', kind: 'church', arch: 'pointed', high: 8.2, flat: true, round: true, wall: 0xc6bb9f, side: 0xc6bb9f, roof: 0x5e6468, trim: 'limestone', ...by },
+  { at: [1598, 1300], what: 'the parish house of Saint Chrysostom, the same stone, three storeys', kind: 'civic', is: 'other', floors: 3, high: 13, flat: true, round: true, wall: 0xc6bb9f, side: 0xc6bb9f, trim: 'limestone', win: 'triple', door: 0.5, ...by },
 ];
