@@ -1,12 +1,12 @@
 # Lakeview East (Broadway, Sheridan Road, Pine Grove, Diversey to Irving Park)
 
-120 pages in `src/world/book/broadway.ts`, 53 of these buildings also carry something made by hand (`src/landmarks/hoods/broadway-*.ts`). Pictures: `hood-broadway-landmarks.jpg`, `hood-broadway-houses.jpg`. Scores are my own, from comparing with the photos.
+215 pages in `src/world/book/broadway.ts`, 64 of these buildings also carry something made by hand (`src/landmarks/hoods/broadway-*.ts`). Pictures: `hood-broadway-landmarks.jpg`, `hood-broadway-houses.jpg`, and `hood-broadway-second.jpg` for what came after 20:00. Scores are my own, from comparing with the photos.
 
 | Building | Source | What was done | Before | After |
 |---|---|---|---|---|
 | Chicago City Day School, 541 W Hawthorne | two photos of the lawn side | grey stone front over the brick school of 1970, name, zinc clock tower, pavilion, eave, walk with lights | 2 | 8 |
 | Everbrook Academy, 538 W Diversey | two drawings made before the rebuilding of 2019 | wood panels, cream band, tall corner, canopy, name | 2 | 7 |
-| Mary Meyer School, 2817 N Pine Grove, and the row to 2831 | no photo; landmark report as quoted in a search: eight greystone houses of 1891 | pages, name plate | 4 | 5 |
+| Mary Meyer School, 2817 N Pine Grove, and the row to 2831 | one street photo along the row, landmark report as quoted in a search | pages; gable with arched window, carved pediment with spike, round bay with drum on the three southern houses; name plate | 4 | 7, the five others 5 |
 | Bel Air Hotel, 420 W Diversey, and 430-432 | two postcards, a street photo | stone floors, rail with urns, pavilion on the roof; page | 3 | 7, 5 |
 | Temple Sholom, 3480 N Lake Shore Dr | five photos of 1930, one postcard, survey for the outline | drawn whole over the mapped walls: ring, octagon, upper octagon, roof, doors, forecourt | 1 | 8 |
 | Anshe Sholom, 540 W Melrose | one photo in black and white | entrance frame, doors, steps, name, right wing | 2 | 7 |
@@ -26,8 +26,19 @@
 | Delano house, 510 W Wellington | three photos | bays, porch, name, ivy | 3 | 8 |
 | 500 W Barry, Sheridan and Briar, 610 W Surf, 506 W Oakdale, 537 W Roscoe, 523 W Belmont, 649 W Wellington | one photo each | page and the one or two things that make them known | 3 | 7 |
 | 44 more apartment houses and town houses | one photo each | page only | 3 | 5 to 7 |
+| Chabad East Lakeview Community Center, 615 W Wellington, the Wellington Avenue church of 1911, with its hall | two printed drawings of the owners' plans, seen in a newspaper photo | brick gable with stepped shoulders, deep arch, lancets of colored glass, two porches, name, long roof | 2 | 8 |
+| Bel Harbour and Belmont Tower, 420 and 510 W Belmont | one street photo each | ribs, balconies, arches and vaults; dark panels and awning | 3 | 8, 7 |
+| 2850 N Clark | one photo of the 1960s | round corner turret, deep cornice, brick | 3 | 7 |
+| 2939-2951 N Broadway at Wellington | four photos of 2023 | round bay with crest, crest over the long front | 3 | 8 |
+| 2901 N Clark at Surf | three photos of 2023 | page, painted wall with a pattern of our own | 3 | 7 |
+| 3153 N Broadway | one photo | shop front, gable of the cottage behind it | 3 | 7 |
+| 614 W Surf, 434 W Oakdale | one photo each | black metal bay; round stone bay | 3 | 8, 7 |
+| Eighteen towers and tall houses: Lincoln Park Plaza, 2912, 2920 N Commonwealth, 2921, 2950, 2970, 3000, 3033 and 3100 N Sheridan, Britton Budd, the Eddystone, 433 W Briar, 431 W Oakdale, 360, 442 and 445 W Wellington, 415 W Aldine, 426 W Belmont | one photo each; 2950 N Sheridan only from what is written about it and a drawing of its garden | page only | 3 | 6 to 7, 2950 N Sheridan 5 |
+| 34 more houses on Barry, Belmont, Briar, Brompton, Cambridge, Melrose, Oakdale, Pine Grove, Roscoe, Stratford, Surf, Wellington | one photo each | page only | 3 | 5 to 7 |
+| 422 W Melrose, 534 W Stratford, 637 W Aldine | drawings of about 1926 to 1930 | page for the shape, colors left to the rules | 3 | 5 |
+| Third round, 30 pages: 616, 620, 647, 651, 653 W Barry; 635, 644, 647 W Roscoe; Aloha Flats, 3741, 3801, 3808, 3815, 3900 and 3933 N Pine Grove; 644, 714, 718, 721 W Sheridan; the Pattington; 616, 626 W Waveland; 2815 N Orchard; 3101, 3212, 3407 N Broadway; 517 W Oakdale; 513 W Briar; 536 W Addison; 533 W Melrose | one to nine photos each, most of 2008 to 2023, three from before 1930 | page only | 3 | 5 to 7 |
 
-Not touched for lack of a photo: Chabad on Wellington, CVS, Walgreens at Belmont, Wilde, 508 W Diversey, the medical building and garage of Saint Joseph, 3161 N Cambridge. Brewster and Britton Budd belong to towersnorth, Nettelhorst was there.
+Not touched for lack of a photo: 525 W Hawthorne, 533 W Barry, CVS, Walgreens at Belmont, Wilde, 508 W Diversey, the medical building and the garage of Saint Joseph, 3161 N Cambridge, the painting at 600 W Diversey. Saint Joseph Hospital itself has its page and its blue wall in towersnorth; the Brewster was there.
 
 ## For LOG.md: what is guessed
 
@@ -37,12 +48,19 @@ Not touched for lack of a photo: Chabad on Wellington, CVS, Walgreens at Belmont
 - Century: what the street level looks like today; the plain north half of the front.
 - Everbrook is drawn after pictures from before the work, not after the finished building.
 - Meekerville: brick colours of 303 W Barry, 333, 335 and 341 W Wellington (the pictures are black and white).
+- The community center is drawn as its owners plan it, not as it stands today; the colors of its glass.
+- 2850 N Clark: the color of its brick (the photo is black and white). 422 W Melrose, 534 W Stratford and 637 W Aldine follow drawings from before they were built. 426 W Belmont is only at the edge of a photo of its neighbor.
+- Third round: 616, 647, 651 and 653 W Barry and 635, 644 and 647 W Roscoe were found by the number on the door. 620 W Barry, Aloha Flats, 3933 N Pine Grove, 721 W Sheridan and 3407 N Broadway were placed by their neighbors and their outline. 3212 N Broadway, 3741 N Pine Grove and 517 W Oakdale follow photos of about 1910 to 1930 without color.
+- The painted wall at Clark and Surf has a pattern of our own in the colors of the real one.
+- Which house is which in photos without a house number: 512 and 510 W Oakdale, 521 W Stratford, the three southern houses of the greystone row. Read from their place beside known houses.
 - Backs and sides everywhere, plants, which windows are lit at night.
 - The number of storeys of 510-520 W Wellington's taller part and of 540 W Oakdale, counted in photos that trees half cover.
 
 ## Checks
 
-- On the last merge (19:50) `tsc`, `book`, `parts` and `fronts` pass; `skyline` passed at 19:00. `houses` (state of 19:25, before the greystone row) names no spot in this part.
-- Two sweeps over the whole map with `gaps`. The second, on the state of 19:25, holds everything but the greystone row, which is pages only: no place without a way out in this part.
-- Triangles: Temple Sholom 6,600, Pine Grove Apartments 6,100, Century 4,800, four houses on Wellington Avenue 9,600 together, all others under 5,000.
+- Third round, with the common branch of 21:12 merged: `tsc`, `book`, `fronts`, `parts`, `houses` (4 of 4) and `skyline` (8 of 8) pass.
+- A sweep over the whole map with `gaps`, on the state of 20:26, holds everything made by hand in this part: no place without a way out here. Five small ones remain in other parts.
+- The third round (after 20:53) is pages only; the sweep was not run again for it.
+- Triangles: Temple Sholom 6,600, Pine Grove Apartments 6,100, Century 4,800, four houses on Wellington Avenue 9,600 together, all others under 5,000; everything made after 20:00 is about 1,000 or less.
 - `head: 'none'` on the kinds brick, courtyard, greystone and store gives a building coolers under its windows and a stair behind glass blocks. For houses before 1950 take `'brick'`.
+- `top: 'step'` on the kind towerOld together with `bay: 'slant'` leaves strips of coping hanging in the air (seen at 637 W Aldine); `'stone'` does not.
