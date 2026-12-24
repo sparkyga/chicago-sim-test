@@ -4,7 +4,8 @@ import { ANKLE, type Pose } from '../anim/solve';
 /** How somebody sits, stands and holds on while riding. The hands stay on bars and wheels when these turn, the feet on the pedals, and the head stays level. */
 
 /** What a rider notices of the vehicle. Angles in radians: `steer` to the left, `roll` with the right side down, `pitch` nose up. */
-export interface Going { steer: number; speed: number; roll: number; pitch: number; grounded: boolean; vy: number; /** 0 to 1; above 0.8 with everything there is. */ throttle: number; /** Angle of the pedals, and the beat of the goat's legs. */ crank: number; legs: number; /** Seconds. */ t: number }
+export interface Going { steer: number; speed: number; roll: number; pitch: number; grounded: boolean; vy: number; /** 0 to 1; above 0.8 with everything there is. */ throttle: number; /** Angle of the pedals, and the beat of the goat's legs. */ crank: number; legs: number; /** Seconds. */ t: number;
+  /** On the back of an animal: how far saddle and neck have moved from where they are at rest, ahead and up, and how much the back is tilted. */ saddle?: { x: number; y: number; tilt: number; nx: number; ny: number } }
 
 const { sin, cos, abs, min, max, PI } = Math;
 const soft = (a: number, b: number, v: number) => { const t = min(1, max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); }, clamp = (v: number, m: number) => max(-m, min(m, v));
@@ -46,7 +47,7 @@ export const RIDERS: Record<string, (g: Going) => Pose> = {
   hotdog(g) { const s = clamp(g.steer * 0.9, 0.5); return { ...level(g), seat: true, hip: [-0.28, 1.51, 0], lean: 0.05, look: 0, hands: [[0.215 - 0.03 * s, 1.895 + 0.06 * s, 0.1], [0.215 + 0.03 * s, 1.895 - 0.06 * s, -0.1]], bar: [[0.25, 0.55, -0.8], [0.25, 0.55, 0.8]], feet: [[0.28, 1.42 + ANKLE * 0.3, 0.1], [0.3, 1.42 + ANKLE * 0.3, -0.1]], toe: [0.4, 0.4] }; },
   hover(g) { return { ...level(g), ...wheel(g.steer * 1.8, [0.52, 1.36, -0.42], 0.15, 0.55), seat: true, hip: [0.03, 1.16, -0.42], lean: 0.02 + g.pitch * 0.5, look: 0, feet: [[0.55, 0.69 + ANKLE, -0.33], [0.58, 0.69 + ANKLE, -0.53]], toe: [0.1, 0.1] }; },
   goat(g) {
-    const v = min(1, abs(g.speed) / 9), b = sin(g.legs * 2) * v, air = g.grounded ? 0 : 1;
-    return { ...level(g), seat: true, hip: [-0.03 + 0.03 * b, 1.215 + 0.03 * b + 0.05 * air, 0], hips: [0, -0.08 * b, 0], lean: 0.16 + 0.16 * v - 0.07 * b + 0.12 * air, look: -0.06 - 0.14 * v + 0.05 * b, hands: [[0.44, 1.3, 0.115], [0.47, 1.27, -0.115]], palm: [[-0.1, -0.55, -0.8], [-0.1, -0.55, 0.8]], tips: [[0.8, -0.6, -0.1], [0.8, -0.6, 0.1]], grip: [0.6, 0.6], feet: [[0.1 - 0.05 * b, 0.5, 0.31], [0.1 - 0.05 * b, 0.5, -0.31]], toe: [0.12, 0.12], knee: [0.15, 0.15] };
+    const v = min(1, abs(g.speed) / 9), b = 0.5 * sin(g.legs * 2) * v, air = g.grounded ? 0 : 1, s = g.saddle ?? { x: 0, y: 0, tilt: 0, nx: 0, ny: 0 }, k = 0.6 * s.tilt; // the trunk evens out most of what the back does
+    return { ...level(g), seat: true, hip: [-0.03 + 0.02 * b + s.x, 1.215 + 0.02 * b + s.y + 0.05 * air, 0], hips: [0, -0.08 * b - 0.4 * s.tilt, 0], lean: 0.16 + 0.16 * v - 0.07 * b + 0.12 * air + k, look: -0.06 - 0.14 * v + 0.05 * b, hands: [[0.44 + s.nx, 1.3 + s.ny, 0.115], [0.47 + s.nx, 1.27 + s.ny, -0.115]], palm: [[-0.1, -0.55, -0.8], [-0.1, -0.55, 0.8]], tips: [[0.8, -0.6, -0.1], [0.8, -0.6, 0.1]], grip: [0.6, 0.6], feet: [[0.1 - 0.05 * b + s.x, 0.5 + 0.8 * s.y, 0.31], [0.1 - 0.05 * b + s.x, 0.5 + 0.8 * s.y, -0.31]], toe: [0.12, 0.12], knee: [0.15, 0.15] };
   },
 };

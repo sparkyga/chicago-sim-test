@@ -157,7 +157,7 @@ export const SCENES = {
   async batwait(s) { await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2 }); s.run(1); return { length: 2.4 }; },
   async hoops(s) { await take(s, 'Pick up the ball', 224.7, -167.2, { r: 9 }); s.run(1); let on = false; return { length: 2.4, each(t) { if (!on && t > 0.7) { s.input.set('Space', true); on = true; } if (t > 1.4) s.input.set('Space', false); } }; },
   async dribble(s) { await fresh(s, 224.7, -167.2); s.run(12); await take(s, 'Pick up the ball', 224.7, -167.2, { r: 9 }); s.player.yaw = 0; keys(s, ['KeyW']); s.run(0.4); return { length: 1.2 }; },
-  async tennis(s) { await take(s, 'Take the racket', 588.8, -3379, { r: 9 }); s.run(1.2); let on = 0; return { length: 1.6, each(t) { s.input.set('Space', t > 0.3 && !on++); } }; },
+  async tennis(s) { await take(s, 'Play with Irene', 588.8, -3379, { r: 9, answer: 1 }); s.run(1.2); let on = 0; return { length: 1.6, each(t) { s.input.set('Space', t > 0.3 && !on++); } }; },
   // `bags`, `airmail`: the player's throw and what follows; `ray` to `mavis`: a regular's, seen from their own place
   bags: tossing('gallagher'), airmail: tossing('gallagher', { air: true }), bagsalone: tossing('beach', { answer: 2, more: 3 }), ...Object.fromEntries(LANES.map((l) => [l.who.name.toLowerCase(), tossing(l.id, { them: true })])),
   async putt(s) { await take(s, 'Take a putter', 1246.2, -1537.2, { r: 2 }); await take(s, 'Play hole 1', ...toWorld(HOLES[0], -0.75, 0), { r: 2 }); s.run(2); return { length: 2, each(t) { s.input.set('Space', t > 0.2 && t < 0.8); } }; },

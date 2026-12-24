@@ -80,6 +80,11 @@ export class Locals {
   private bodies = new Map<Local, Post>();
   /** Where the player's face is. */
   private eye = { x: 0, y: 0, z: 0 };
+  private lent = new Set<Local>();
+  /** Let somebody else move this one for a while, for a game: no mark, no talk, nobody bumps into the place where they stood. Gives the figure, or null when they are not around.
+   *  `back` puts an end to it: they stand where they belong again. */
+  lend(l: Local): Person | null { const q = this.shown.get(l); if (!q) return null; this.lent.add(l); this.body(l, null); if (this.busy?.l === l) this.busy = null; q.look = null; q.pose = null; return q; }
+  back(l: Local) { if (!this.lent.delete(l)) return; const q = this.shown.get(l); if (q) { q.x = l.x; q.z = l.z; this.clock = 0; } }
   /** Where somebody's palm is right now: 0 is the right one. */
   hand(l: Local, i: 0 | 1, out: THREE.Vector3) { const q = this.shown.get(l); return q ? this.people.hand(q, i, out) : null; }
   private body(l: Local, y: number | null) {
@@ -96,6 +101,7 @@ export class Locals {
       this.clock = 1;
       this.hour = chicagoHour(g.stage.conditions.time);
       for (const l of this.list) {
+        if (this.lent.has(l)) continue;
         const on = Math.hypot(l.x - P.x, l.z - P.z) < NEAR && W.isReady(l.x, l.z, 4) && this.around(l), q = this.shown.get(l);
         if (on) {
           const y = W.floor(l.x, l.z, l.y === undefined ? W.surface(l.x, l.z).y + 0.25 : l.y + 0.6).y; // on paving, but not on top of the bench they sit on
@@ -109,6 +115,7 @@ export class Locals {
     const near: [number, Local, Person][] = [];
     this.eye.x = P.x; this.eye.y = P.y + 1.55; this.eye.z = P.z;
     for (const [l, q] of this.shown) {
+      if (this.lent.has(l)) continue;
       const d = Math.hypot(l.x - P.x, l.z - P.z), close = d < 4.5 && Math.abs(P.y - q.y) < 2.5, talking = this.busy?.l === l;
       if (d < MARK && Math.abs(P.y - q.y) < 6) near.push([d, l, q]);
       // Look at whoever comes close, then go back to what they were doing.
@@ -148,7 +155,7 @@ export class Locals {
   private waved() {
     const { g } = this, P = g.player;
     let best: [number, Local, Person] | null = null;
-    for (const [l, q] of this.shown) { const d = Math.hypot(l.x - P.x, l.z - P.z); if (d < 10 && (!best || d < best[0])) best = [d, l, q]; }
+    for (const [l, q] of this.shown) { const d = Math.hypot(l.x - P.x, l.z - P.z); if (d < 10 && !this.lent.has(l) && (!best || d < best[0])) best = [d, l, q]; }
     if (!best) return;
     const [, l, q] = best, k = `hi:${l.id}`;
     this.busy = { l, t: 2.4 };

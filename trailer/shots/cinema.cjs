@@ -157,14 +157,14 @@ module.exports = [
     async setup() {
       const P = sim.player; sim.store.data.camera.foot = 'third';
       await R.go(467, -30); await this.dice(7);
-      const M = sim.game.sites.live.get('courts:27').root.children.find((m) => m.userData.tennis).userData, T = (this.T = M.tennis), Y = (this.Y = M.court), c = Y.courts[1], [x, z] = c.world(-1.2, 5);
-      P.x = x; P.z = z; sim.advance(0.2, 1 / 30); T.start(Y, c); sim.advance(3.5, 1 / 30);
+      const M = sim.game.sites.live.get('courts:27').root.children.find((m) => m.userData.tennis && m.userData.court.kind === 'tennis').userData, T = (this.T = M.tennis), Y = (this.Y = M.court), c = Y.courts[1], [x, z] = c.world(-1.2, 5);
+      P.x = x; P.z = z; sim.advance(0.2, 1 / 30); T.start(Y, c, 'hit'); sim.advance(3.5, 1 / 30);
       for (let i = 0; i < 1200; i++) { this.play(); sim.advance(1 / 30, 1 / 30); const r = T.rally; if (r.n >= 5 && r.phase === 'live' && r.turn === 1 && this.due && this.due + 0.15 - r.t < 1 + 2 / 30) break; } // the ball comes over the net now and is hit after one second
       const q = T.rally.path.at(T.rally.path.when(-3.6)); this.far = q.z > this.pz ? 1 : -1; this.z0 = q.z + 1.75 * this.far;
     },
     frame(t) { if (!t) { this.camera(0); sim.stage.render(0, 2); } this.play(); }, // once for the shadows, which follow the camera
     /** From beside the net, looking at the player. The game's own view of the court cuts off what is close. */
-    camera(t) { const f = this.T.frame, y = f.y(-6, 0), C = sim.stage.camera, p = f.world(-3.4 - 0.4 * t, this.z0), q = f.world(-12.3, this.pz * 0.92 + this.z0 * 0.08 - 0.95 * this.far); this.Y.cues.mesh.visible = false; C.near = 0.12; R.look([p[0], y + 1.12, p[1]], [q[0], y + 1.68, q[1]], 34); C.updateProjectionMatrix(); },
+    camera(t) { const f = this.T.frame, y = f.y(-6, 0), C = sim.stage.camera, p = f.world(-3.4 - 0.4 * t, this.z0), q = f.world(-12.3, this.pz * 0.92 + this.z0 * 0.08 - 0.95 * this.far); this.Y.signs.mesh.visible = false; C.near = 0.12; R.look([p[0], y + 1.12, p[1]], [q[0], y + 1.68, q[1]], 34); C.updateProjectionMatrix(); },
   },
   {
     id: 'golf', seconds: 2, way, dice, date: '2026-06-20T19:20:00-05:00', caption: { text: 'Mini golf', from: 0.15 },

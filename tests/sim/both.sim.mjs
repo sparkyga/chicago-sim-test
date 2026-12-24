@@ -35,6 +35,8 @@ const SECOND = {
   jetpack() { s.tap('Digit2'); s.run(0.4); s.hold(['Space'], 1.2); },
   swim() { Object.assign(P, { x: 2350, z: 300, y: -0.8, vx: 0, vy: 0, vz: 0 }); s.run(2); },
   gesture() { G.gesture(0); s.run(1.5); },
+  /** A race from the board on the jetty, begun and then driven a little. */
+  async race() { const c = G.races.find('oval'); await fresh(s, c.at.x, c.at.z); G.races.open('oval'); G.races.begin('oval', false); for (let i = 0; i < 3000 && G.races.on?.state !== 'run'; i++) { s.frame(1 / 30); if (i % 10 === 0) await pause(); } if (!G.races.on) return 'no race'; s.hold(['KeyW'], 1.5); const v = G.races.on.v; if (Math.hypot(v.x - c.start.x, v.z - c.start.z) < 3) return 'the boat stays on the grid'; },
   menu() { s.input.active = false; s.run(2); s.input.active = true; s.run(0.5); },
   async train() { await door('addison-red', T.lines.findIndex((l) => l.halts.some((h) => h.id === 'addison-red'))); const l = G.prompts.current?.label ?? ''; if (!/^Board/.test(l)) return `no train to board, only "${l}"`; s.tap('KeyE'); s.run(2); return G.act ? null : 'not on the train'; },
 };
@@ -50,9 +52,10 @@ for (const [one, f] of Object.entries(FIRST)) for (const [two, g] of Object.entr
     if (v && v.kind === 'pack' && G.garage.flying && A.carrying) wrong.push(`${name}: in the air with something in the arms`);
     if (G.act && full()) wrong.push(`${name}: something in the hands meanwhile`);
     if (P.swimming && full()) wrong.push(`${name}: swims with something in the hands`);
-    if (G.act && v) wrong.push(`${name}: busy and riding`);
+    if (G.act && v && !G.act.drives) wrong.push(`${name}: busy and riding`);
+    if (G.races.on && R.current) wrong.push(`${name}: two clocks at once`);
     step = 'home'; await home();
-    const l = []; if (G.act) l.push('busy'); if (R.current) l.push(`the clock of ${R.current.name}`); if (A.carrying) l.push('something in the arms'); if (A.held) l.push('something in the hand'); if (G.garage.riding) l.push('on a vehicle'); if (l.length) left.push(`${name}: ${l.join(', ')}`);
+    const l = []; if (G.act) l.push('busy'); if (G.races.on) l.push('a race'); if (R.current) l.push(`the clock of ${R.current.name}`); if (A.carrying) l.push('something in the arms'); if (A.held) l.push('something in the hand'); if (G.garage.riding) l.push('on a vehicle'); if (l.length) left.push(`${name}: ${l.join(', ')}`);
   } catch (e) { fails.push(`${name}, ${step}: ${e.message.slice(0, 200)}`); await home(); }
 }
 // Out of a building by the map, and at once on a bike.

@@ -92,6 +92,7 @@ export const PLACES: Place[] = [
   // Wicker Park, Bucktown and west
   p('trail606', 'The 606', -2287, -656, 60, 'A freight line that became a park in the air. 2.7 miles long.', { alt: 'Bloomingdale Trail' }),
   p('walsh', 'Walsh Park', -1531, -700, 55, 'The east end of The 606. Playground and dog park.'),
+  p('indoor', 'Indoor tennis', -2333.6, 724, 24, 'Three courts in a brick hall from 1946. It has never snowed in here.', { big: true, alt: 'courts hall winter Damen Elston' }),
   p('holstein', 'Holstein Park', -2911, 158, 60, 'Named for the German farm village that was here.'),
   p('flatiron', 'Flat Iron Arts Building', -2214, -1099, 20, 'Studios at the six corners.'),
   p('robey', 'The Robey', -2339, -1035, 24, 'An Art Deco office tower from 1929, now a hotel.', { alt: 'Northwest Tower Coyote hotel' }),

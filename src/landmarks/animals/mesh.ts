@@ -1,4 +1,4 @@
-import { Model, type Ring, type Skin, type V3 } from '../zoo/rig';
+import { Model, shade, type Ring, type Skin, type V3 } from '../zoo/rig';
 
 /** x, y, half width, half height above the middle and, if it differs, below it. */
 export type R = [number, number, number, number, number?];
@@ -11,18 +11,21 @@ export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 export const sat = (v: number) => Math.min(1, Math.max(0, v));
 export const step = (a: number, b: number, v: number) => { const t = sat((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
+/** Back, sides and belly, with a soft edge between them. */
+export const coated = (back: number, side: number, belly: number, line = -0.25): Paint => (_x, _y, _z, _nx, ny) => shade(shade(belly, side, step(line - 0.22, line + 0.22, ny)), back, step(0.35, 0.85, ny));
+
 /** A row of rings without the lids nobody sees: `lids` says which ends stay open to the eye. */
-export function hose(m: Model, skin: Skin, rings: Ring[], sides: number, hex: number, coat: number, o: { paint?: Paint; mark?: Mark; side?: V3; lids?: '' | 'first' | 'last' | 'both' } = {}) {
-  const from = m.idx.length, walls = (rings.length - 1) * sides * 6, lid = (i: number) => (rings[i][3] < 1e-4 ? 0 : (sides - 2) * 3), a = lid(0), b = lid(rings.length - 1);
+export function hose(m: Model, skin: Skin, rings: Ring[], sides: number, hex: number, coat: number, o: { paint?: Paint; mark?: Mark; side?: V3; lids?: '' | 'first' | 'last' | 'both'; only?: [number, number] } = {}) {
+  const from = m.idx.length, [i0, i1] = o.only ?? [0, rings.length - 1], walls = (i1 - i0) * sides * 6, lid = (i: number) => (rings[i][3] < 1e-4 || i < i0 || i > i1 ? 0 : (sides - 2) * 3), a = lid(0), b = lid(rings.length - 1);
   m.loft(skin, rings, sides, hex, coat, o);
   const keep = o.lids ?? '';
   if (b && keep !== 'last' && keep !== 'both') m.idx.length = from + walls + a;
   if (a && keep !== 'first' && keep !== 'both') m.idx.splice(from + walls, a);
 }
 
-/** An eye: a low dome on both sides of the head. Coat 16 shines in the dark. */
+/** An eye: a low dome on both sides of the head, on the joint `eyes`, so that it can shut. Coat 16 shines in the dark. */
 export function eyes(m: Model, [x, y, z, r, hex]: number[], coat = 2, sides = 6) {
-  m.pair((s) => hose(m, 'head', [[x, y, (z - r * 0.5) * s, 0, 0], [x, y, z * s, r, r], [x, y, (z + r * 0.42) * s, 0, 0]], sides, hex, coat, { side: [1, 0, 0], mark: (px, py) => [0.5 + (px - x) / (2 * r), 0.5 + (py - y) / (2 * r)] }));
+  m.pair((s) => hose(m, 'eyes', [[x, y, (z - r * 0.5) * s, 0, 0], [x, y, z * s, r, r], [x, y, (z + r * 0.42) * s, 0, 0]], sides, hex, coat, { side: [1, 0, 0], mark: (px, py) => [0.5 + (px - x) / (2 * r), 0.5 + (py - y) / (2 * r)] }));
 }
 
 /** One flat piece seen from above only: toes and webs. */
