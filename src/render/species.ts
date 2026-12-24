@@ -3,6 +3,7 @@ import { C } from '../world/classes';
 /** Trees by species: how each is built, what it wears through the year, and where it grows. Used by grove.ts. */
 export const T = { ELM: 0, MAPLE: 1, OAK: 2, LOCUST: 3, PEAR: 4, GINKGO: 5, COTTONWOOD: 6, WILLOW: 7, CRAB: 8, HAWTHORN: 9, SPRUCE: 10, PINE: 11 } as const;
 export const NAMES = ['elm', 'maple', 'oak', 'honey locust', 'pear', 'ginkgo', 'cottonwood', 'willow', 'crab apple', 'hawthorn', 'spruce', 'pine'];
+/** The first ten lose their leaves. */
 export const BROAD = 10, KINDS = 12, VARIANTS = 2;
 /** What is smaller than a tree. In the calendar these come after the trees. BOX stands for boxwood and yew, DAISY for all tall summer flowers,
  *  PLUME for grass in gardens, POT for whatever is planted into pots by the season, BLOOM for the flowers of the prairie. */
@@ -31,9 +32,11 @@ const BUILD: Build[] = [
   { rings: [[0.40, 5, 0.48, 0.46, 0.17], [0.64, 3, 0.38, 0.48, 0.18], [0.84, 2, 0.12, 0.40, 0.15], [0.27, 4, 0.40, 0.38, 0.10]], fork: 0.13, lead: 0.88, out: 0.34, up: 0.55, twig: 0.34, hang: -0.4 }, // pear: a tight egg
   { rings: [[0.48, 4, 0.60, 0.34, 0.10], [0.70, 4, 0.42, 0.34, 0.11], [0.89, 2, 0.12, 0.28, 0.10], [0.33, 4, 0.50, 0.32, 0.08]], fork: 0.20, lead: 0.93, out: 0.55, up: 0.42, twig: 0.30, hang: -0.1 }, // ginkgo: upright, with arms that stick out
   { rings: [[0.62, 5, 0.58, 0.38, 0.12], [0.85, 3, 0.32, 0.38, 0.13], [0.45, 3, 0.68, 0.32, 0.09], [0.74, 3, 0.26, 0.40, 0.14]], fork: 0.28, lead: 0.72, out: 0.40, up: 0.50, twig: 0.37, hang: 0 }, // cottonwood: big and ragged
-  { rings: [[0.74, 5, 0.46, 0.38, 0.16], [0.86, 3, 0.18, 0.42, 0.12], [0.40, 6, 0.74, 0.26, 0.27]], fork: 0.22, lead: 0.50, out: 0.35, up: 0.70, twig: 0.80, hang: 2.6 }, // willow: hangs to the ground
+  { rings: [[0.76, 5, 0.46, 0.42, 0.15], [0.87, 2, 0.16, 0.46, 0.12], [0.43, 7, 0.70, 0.36, 0.30]], fork: 0.22, lead: 0.50, out: 0.35, up: 0.70, twig: 0.80, hang: 2.6 }, // willow: hangs to the ground
   { rings: [[0.55, 5, 0.54, 0.44, 0.20], [0.79, 3, 0.30, 0.44, 0.18], [0.42, 3, 0.60, 0.34, 0.14], [0.64, 3, 0.18, 0.44, 0.20]], fork: 0.11, lead: 0.32, out: 0.46, up: 0.44, twig: 0.40, hang: -0.1 }, // crab apple
   { rings: [[0.64, 5, 0.60, 0.40, 0.14], [0.81, 3, 0.28, 0.44, 0.14], [0.45, 4, 0.62, 0.34, 0.11], [0.70, 2, 0.20, 0.44, 0.16]], fork: 0.13, lead: 0.42, out: 0.60, up: 0.34, twig: 0.36, hang: 0.05 }, // hawthorn: layered, flat on top
+  { rings: [[0.5, 14, 0, 0.1, 0.1]], fork: 0.3, lead: 0.97, out: 0.5, up: 0.5, twig: 0.1, hang: 0 }, // spruce: see tiers()
+  { rings: [[0.50, 5, 0.52, 0.46, 0.085], [0.80, 3, 0.26, 0.42, 0.090], [0.36, 3, 0.56, 0.38, 0.060], [0.93, 1, 0.02, 0.30, 0.080], [0.65, 2, 0.30, 0.50, 0.095]], fork: 0.28, lead: 0.94, out: 0.50, up: 0.34, twig: 0.2, hang: 0 }, // pine: flat pads on bare limbs
 ];
 
 /** Vertices with everything the shader wants to know. Four texels each: place and thickness, normal and shade, the same place at the far end
@@ -131,6 +134,22 @@ export function boughs(k: number, tone: number, n: number): V3[] {
   return out;
 }
 
+// A clump becomes one tier of a spruce: vertex 0 of the ball is the tip, 3 its opposite, the five around each make notches and points of the rim.
+const TURNED = ICO.map((v) => { const y = ICO[0], x = unit(cross(y, [0, 0, 1])), z = cross(x, y); return [v[0] * x[0] + v[1] * x[1] + v[2] * x[2], v[0] * y[0] + v[1] * y[1] + v[2] * y[2], v[0] * z[0] + v[1] * z[1] + v[2] * z[2]] as V3; });
+interface Tier { c: V3; r: number; y0: number; y1: number; turn: number }
+function tiers(variant: number, n: number): Tier[] {
+  const rnd = dice(313 + variant * 71);
+  return Array.from({ length: n }, (_, i) => { const t = i / n, r = (1 - t) ** 0.88 * (0.90 + 0.16 * rnd()), y0 = 0.05 + t * 0.90; return { c: [(rnd() - 0.5) * 0.05, 0, (rnd() - 0.5) * 0.05], r, y0, y1: Math.min(1, y0 + 0.125 + 0.06 * (1 - t) + (n < 14 ? 0.06 : 0)), turn: rnd() * 6 }; });
+}
+/** Place of a vertex of the ball on a tier: how far out (0 to 1), which way, and whether it is on the under side. */
+function tierAt(j: number): [number, number, boolean] {
+  const one = (i: number) => { const v = TURNED[i], a = Math.atan2(v[2], v[0]); return { a, y: v[1], tip: i === 0, foot: i === 3, up: v[1] > 0 }; };
+  if (j < 12) { const o = one(j); return o.tip ? [0, 0, false] : o.foot ? [0, 0, true] : [o.up ? 0.72 : 1, o.a, false]; }
+  const [p, q] = MID[j - 12].map(one), a = p.tip || p.foot ? q.a : q.tip || q.foot ? p.a : Math.atan2(Math.sin(p.a) + Math.sin(q.a), Math.cos(p.a) + Math.cos(q.a));
+  return p.tip || q.tip ? [0.38, a, false] : p.foot || q.foot ? [0.55, a, true] : p.up && q.up ? [0.64, a, false] : !p.up && !q.up ? [0.93, a, false] : [0.80, a, false];
+}
+const onTier = (t: Tier, [f, a, under]: [number, number, boolean]): V3 => [t.c[0] + Math.cos(a + t.turn) * f * t.r, under ? t.y0 + 0.02 + 0.03 * (1 - f) : t.y1 - f * (t.y1 - t.y0) - 0.045 * f ** 5 * (0.4 + t.r), t.c[2] + Math.sin(a + t.turn) * f * t.r];
+
 /** One species in one detail level. */
 export function broadleaf(k: number, variant: number, level: number): Shape {
   const L = LEVELS[level], P = planOf(k, variant), v: number[] = [], B = P.B;
@@ -143,7 +162,13 @@ export function broadleaf(k: number, variant: number, level: number): Shape {
     put(p, d[0], n, Math.min(1, 0.30 + 0.42 * deep * deep + 0.28 * (d[1] * 0.5 + 0.5) + 0.14 * (p[1] - mid)), to, d[1], d[2], i, LEAF, 0.25 + 0.75 * p[1] * p[1]);
   };
   const lobes = level === 2 ? P.merged : P.lobes;
-  lobes.forEach((l, i) => {
+  if (k === T.SPRUCE) {
+    const mine = tiers(variant, level === 2 ? 7 : 14), next = level === 1 ? tiers(variant, 7) : mine;
+    mine.forEach((t, i) => { for (let j = 0; j < (L.fine ? 42 : 12); j++) {
+      const s = tierAt(j), p = onTier(t, s), a = s[1] + t.turn, to = level === 1 ? onTier(next[i >> 1], s) : j < 12 ? p : mix(onTier(t, tierAt(MID[j - 12][0])), onTier(t, tierAt(MID[j - 12][1])), 0.5);
+      put(p, 0, s[2] ? [0, -1, 0] : unit([Math.cos(a) * (0.3 + s[0]), 0.55, Math.sin(a) * (0.3 + s[0])]), s[2] ? 0.15 : 0.18 + 0.82 * Math.max(0, (s[0] - 0.45) / 0.55) ** 0.8, to, 0, a / 6.2832, s[2] ? 2 : 1 - s[0], NEEDLE, p[1] * p[1] * 0.5);
+    } });
+  } else lobes.forEach((l, i) => {
     const pair = level === 1 ? P.merged[P.pairs.findIndex((q) => q.includes(i))] : null, ico = ICO.map((d) => skin(l, d));
     ICO.forEach((d, j) => leaf(l, d, pair ? skin(pair, d) : ico[j], i));
     if (L.fine) for (const [a, b] of MID) leaf(l, unit(mix(ICO[a], ICO[b], 0.5)), mix(ico[a], ico[b], 0.5), i);
@@ -154,7 +179,7 @@ export function broadleaf(k: number, variant: number, level: number): Shape {
     for (let q = 0; q < n; q++) { const c = Math.cos((q / n) * 6.2832 + bend), e = Math.sin((q / n) * 6.2832 + bend); put(p, r[i], [s[0] * c + t[0] * e, s[1] * c + t[1] * e, s[2] * c + t[2] * e], 1, p, r2[i], q / n, i, WOOD, i ? 0.2 * p[1] * p[1] : 0.2 * p[1] * p[1]); }
   });
   { const f = P.B.fork, h = [[-0.04, 0.05, f, P.top], [-0.04, f, P.top], [-0.04, Math.min(P.top, 0.6)]][level], w = [[1.5, 1.04, 0.80, 0.10], [1.2, 0.80, 0.10], [1.1, 0.30]][level]; tube(h.map(P.stem), w, w, L.trunk[1], 0.3); }
-  const limbs = (S: Limb[], [n, seg, side]: [number, number, number], stay: boolean) => { for (let i = 0; i < n; i++) { const l = S[i], t = Array.from({ length: seg + 1 }, (_, q) => q / seg), r = t.map((q) => l.r0 + (l.r1 - l.r0) * q); tube(t.map((q) => P.at(l, q)), r, stay ? r : r.map(() => 0), side, i); } };
+  const limbs = (S: Limb[], [n, seg, side]: [number, number, number], stay: boolean) => { for (let i = 0; i < n; i++) { if (k === T.SPRUCE) { tube(Array.from({ length: seg + 1 }, (): V3 => [0, 0.5, 0]), Array(seg + 1).fill(0), Array(seg + 1).fill(0), side, 0); continue; } const l = S[i], t = Array.from({ length: seg + 1 }, (_, q) => q / seg), r = t.map((q) => l.r0 + (l.r1 - l.r0) * q); tube(t.map((q) => P.at(l, q)), r, stay ? r : r.map(() => 0), side, i); } };
   limbs(P.main, L.main, level > 0 || true); limbs(P.second, L.second, level === 0); limbs(P.third, [L.third, 1, 3], false);
   // Twigs
   const next = LEVELS[Math.min(2, level + 1)].cards, g0 = GROW[level], g1 = GROW[Math.min(2, level + 1)];
@@ -164,7 +189,7 @@ export function broadleaf(k: number, variant: number, level: number): Shape {
   }
   return { v, n: v.length / 16 };
 }
-/** Triangles of a level, the same for every species: clumps first, then trunk and limbs, then twigs. Summer draws the first two, winter the last two. */
+/** Triangles of a level, the same for every species: clumps first, then trunk and limbs from thick to thin, then twigs. */
 export function broadIndex(level: number) {
   const L = LEVELS[level], idx: number[] = [], F = L.fine ? FINE : FACES, per = L.fine ? 42 : 12;
   let o = 0;
@@ -173,45 +198,11 @@ export function broadIndex(level: number) {
   tube(...L.trunk); for (let i = 0; i < L.main[0]; i++) tube(L.main[1], L.main[2]);
   const thin = idx.length;
   for (let i = 0; i < L.second[0]; i++) tube(L.second[1], L.second[2]);
+  const finest = idx.length;
   for (let i = 0; i < L.third; i++) tube(1, 3);
   const twigs = idx.length;
   for (let i = 0; i < L.cards; i++, o += 4) idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
-  return { idx, n: o, wood, thin, twigs };
-}
-
-// ---------------------------------------------------------------------------- conifers --
-const NL = [{ tiers: 8, n: 12 }, { tiers: 8, n: 6 }, { tiers: 4, n: 6 }];
-interface Tier { c: V3; r: number; y0: number; y1: number; r1: number; s: number }
-function tiers(k: number, variant: number): Tier[] {
-  const rnd = dice(k * 31 + variant * 71 + 3);
-  if (k === T.SPRUCE) return Array.from({ length: 8 }, (_, i) => { const t = i / 8, r = (1 - t) ** 0.85 * (0.9 + 0.14 * rnd()), y0 = 0.07 + t * 0.87; return { c: [(rnd() - 0.5) * 0.06, 0, (rnd() - 0.5) * 0.06] as V3, r, r1: r * 0.2, y0, y1: Math.min(1, y0 + 0.2 - 0.05 * t), s: rnd() * 6 }; });
-  // Pine: a bare trunk below, then flat pads to all sides.
-  return Array.from({ length: 8 }, (_, i) => { const t = i / 8, a = i * 2.4 + rnd(), d = i === 7 ? 0.05 : 0.46 * (1 - 0.5 * t) * (0.8 + 0.4 * rnd()), r = 0.62 * (1 - 0.42 * t) * (0.85 + 0.3 * rnd()), y0 = 0.34 + 0.52 * t; return { c: [Math.cos(a) * d, 0, Math.sin(a) * d] as V3, r, r1: r * 0.42, y0, y1: Math.min(1, y0 + 0.13), s: rnd() * 6 }; });
-}
-export function conifer(k: number, variant: number, level: number): Shape {
-  const L = NL[level], full = tiers(k, variant), v: number[] = [], put = (p: V3, r: number, n: V3, shade: number, q: V3, a: number, b: number, kind: number) => v.push(p[0], p[1], p[2], r, n[0], n[1], n[2], shade, q[0], q[1], q[2], r, a, b, kind, p[1] * p[1] * 0.7);
-  const two = Array.from({ length: 4 }, (_, i): Tier => { const a = full[i * 2], b = full[i * 2 + 1]; return { c: mix(a.c, b.c, 0.4), r: k === T.PINE ? Math.min(0.95, a.r * 1.25) : a.r, r1: Math.max(b.r1, b.r * 0.3), y0: a.y0, y1: b.y1, s: a.s }; });
-  const list = level === 2 ? two : full, hang = k === T.SPRUCE ? 0.05 : 0.012;
-  const rim = (t: Tier, q: number, n: number): V3 => { const a = (q / n) * 6.2832 + t.s, odd = q * (12 / n), j = 1 - 0.13 * (0.5 + 0.5 * Math.sin(odd * 2.1 + t.s * 3)) - (odd % 2 ? 0.16 : 0); return [t.c[0] + Math.cos(a) * t.r * j, t.y0 - (odd % 2 ? 0 : hang), t.c[2] + Math.sin(a) * t.r * j]; };
-  const cap = (t: Tier, q: number, n: number): V3 => { const a = (q / n) * 6.2832 + t.s; return [t.c[0] + Math.cos(a) * t.r1, t.y1, t.c[2] + Math.sin(a) * t.r1]; };
-  list.forEach((t, i) => {
-    const goal = level === 1 ? two[i >> 1] : t, n = L.n, to = (f: typeof rim, q: number) => (level === 0 && q % 2 ? mix(f(t, q - 1, n), f(t, q + 1, n), 0.5) : f(goal, q, n)), tilt = k === T.SPRUCE ? 0.75 : 1.3;
-    for (let q = 0; q < n; q++) { const a = (q / n) * 6.2832 + t.s; put(rim(t, q, n), 0, unit([Math.cos(a), tilt * 0.8, Math.sin(a)]), 0.95, to(rim, q), q / n, 0, NEEDLE); }
-    for (let q = 0; q < n; q++) { const a = (q / n) * 6.2832 + t.s; put(cap(t, q, n), 0, unit([Math.cos(a), tilt * 1.5, Math.sin(a)]), k === T.SPRUCE && i < list.length - 1 ? 0.55 : 0.95, to(cap, q), q / n, 1, NEEDLE); }
-    for (let q = 0; q < n; q++) put(rim(t, q, n), 0, [0, -1, 0], 0.5, to(rim, q), q / n, 2, NEEDLE);
-    put([t.c[0], t.y0 + 0.03, t.c[2]], 0, [0, -1, 0], 0.25, [goal.c[0], goal.y0 + 0.03, goal.c[2]], 0, 2, NEEDLE);
-    put([t.c[0], t.y1 + (k === T.SPRUCE && i === list.length - 1 ? 0 : 0.015), t.c[2]], 0, [0, 1, 0], 1, [goal.c[0], goal.y1 + 0.015, goal.c[2]], 0, 1, NEEDLE);
-  });
-  const top = k === T.SPRUCE ? 0.6 : 0.9;
-  for (const [y, r] of [[-0.04, 1.2], [top, 0.35]]) for (let q = 0; q < 5; q++) { const a = (q / 5) * 6.2832; put([0, y, 0], r, [Math.cos(a), 0, Math.sin(a)], 1, [0, y, 0], q / 5, y, WOOD); }
-  return { v, n: v.length / 16 };
-}
-export function coniferIndex(level: number) {
-  const { tiers: m, n } = NL[level], idx: number[] = [];
-  let o = 0;
-  for (let i = 0; i < m; i++, o += 3 * n + 2) for (let q = 0; q < n; q++) { const r = (q + 1) % n, a = o + q, b = o + r; idx.push(a, b + n, b, a, a + n, b + n, o + 2 * n + q, o + 2 * n + r, o + 3 * n, a + n, o + 3 * n + 1, b + n); }
-  for (let q = 0; q < 5; q++) { const a = o + q, b = o + ((q + 1) % 5); idx.push(a, b + 5, b, a, a + 5, b + 5); }
-  return { idx, n: o + 10, wood: 0, thin: idx.length, twigs: idx.length };
+  return { idx, n: o, wood, thin, finest, twigs };
 }
 
 // ------------------------------------------------------------------------- through the year --
@@ -229,8 +220,8 @@ const YEARS: Year[] = [
   [[0, 0xb8a848, 0, 0xb8a848, 0.12], [80, 0xc7d23e, 0, 0xc9d345, 0.45], [98, 0xa7c86a, 0.5, 0xa7c86a, 0.8], [118, 0xa2c86a, 1, 0xa2c86a, 0.4], [190, 0x9dc36f, 1, 0x9dc36f, 0.2], [300, 0xa3bc4b, 1, 0xa3bc4b, 0.3], [322, 0xd0b840, 0.7, 0xd0b840, 0.5], [338, 0xc0a840, 0.05, 0xb8a848, 0.35], [350, 0xb8a848, 0, 0xb8a848, 0.12]], // willow: first out, last down
   [[0, 0x6a3a30, 0, 0xb03028, 0.42], [70, 0x6a3a30, 0, 0x8a3028, 0.12], [108, 0xe8a0b4, 0.1, 0xc85070, 0.7], [122, 0xf0b4c6, 1, 0xf0a8c0, 1], [134, 0xd8a8b0, 0.9, 0xe8b8c4, 0.6], [146, 0x88b364, 1, 0x88b364, 0], [190, 0x75aa52, 1, 0x75aa52, 0], [270, 0x91b354, 1, 0xb84030, 0.3], [292, 0xc89038, 0.8, 0xb83028, 0.5], [310, 0xa07038, 0.1, 0xb83028, 0.55], [330, 0x6a3a30, 0, 0xb83028, 0.52]], // crab apple: pink in May, red fruit into winter
   [[0, 0x6a5038, 0, 0xa83828, 0.26], [70, 0x6a5038, 0, 0x7a3828, 0.05], [118, 0xa6c86a, 0.3, 0xa6c86a, 0.5], [134, 0xa2bf73, 1, 0xf4f2ea, 0.6], [150, 0x9dbd75, 1, 0x94bc68, 0.2], [164, 0x89b95f, 1, 0x89b95f, 0], [190, 0x73ad4c, 1, 0x73ad4c, 0], [275, 0x8f9630, 1, 0xb84030, 0.2], [294, 0xd08030, 0.85, 0xc03828, 0.4], [310, 0xb06030, 0.1, 0xb03828, 0.4], [330, 0x6a5038, 0, 0xa83828, 0.34]], // hawthorn: white in late May
-  [[0, 0x5d8156, 1, 0, 0], [135, 0x749967, 1, 0, 0], [160, 0x8bad7e, 1, 0, 0], [220, 0x6c9362, 1, 0, 0]], // spruce, with light new shoots
-  [[0, 0x769f51, 1, 0, 0], [150, 0x90b865, 1, 0, 0], [220, 0x7fac57, 1, 0, 0]], // pine
+  [[0, 0x45714c, 1, 0, 0], [135, 0x588a5a, 1, 0, 0], [160, 0x74a070, 1, 0, 0], [220, 0x4e8052, 1, 0, 0]], // spruce, with light new shoots
+  [[0, 0x64884c, 1, 0, 0], [150, 0x7ea45c, 1, 0, 0], [220, 0x6c9450, 1, 0, 0]], // pine
   // Smaller things. Here `full` is how far a plant has grown, and `bits` are its flowers.
   [[0, 0x5f7446, 1, 0, 0], [95, 0x647a45, 1, 0, 0], [130, 0x86ab55, 1, 0, 0], [175, 0x6b9447, 1, 0, 0], [320, 0x657f48, 1, 0, 0]], // boxwood, yew
   [[0, 0x7a5a40, 0, 0xa88a68, 0.75], [88, 0x7a5a40, 0, 0x9a7a58, 0.5], [104, 0x9cc066, 0.1, 0x9cc066, 0], [135, 0x86b055, 1, 0xa8c878, 0], [172, 0x78a54e, 1, 0xc8dca0, 0.5], [186, 0x78a54e, 1, 0xf2f0e4, 1], [240, 0x7aa450, 1, 0xf0e4d8, 1], [268, 0x88a24e, 1, 0xe2b8b4, 1], [300, 0xa89048, 0.8, 0xc49a80, 0.95], [318, 0x8a6a40, 0.1, 0xb8936c, 0.85], [328, 0x7a5a40, 0, 0xae8e6a, 0.8]], // hydrangea: white, then rosy, then dry heads all winter
