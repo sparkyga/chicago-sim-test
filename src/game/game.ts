@@ -154,8 +154,8 @@ export class Game {
   constructor(readonly world: World, readonly atlas: Atlas, readonly live: Live, readonly stage: Stage, readonly input: Input, readonly hud: Hud, readonly settings: Settings, readonly store: Store) {
     this.player = new Player(world);
     this.avatar = new Avatar(store.data.look);
-    this.avatar.terrain = (x, z) => (Math.abs(x - this.player.x) + Math.abs(z - this.player.z) < 5 ? world.footing(x, z, this.player.y + 0.62) : null);
-    People.ground = (x, z, most) => world.footing(x, z, most);
+    this.avatar.terrain = (x, z) => { const P = this.player; return Math.abs(x - P.x) + Math.abs(z - P.z) < 5 ? world.footing(x, z, P.y + 0.6, P) : null; };
+    People.ground = (x, z, most, from) => world.footing(x, z, most, from);
     this.avatar.onstroke = (x, z) => { const y = this.player.y + WATER; this.fx.burst(x, y, z, 4, 0.7, { life: 0.45, size: 0.05, color: 0xe6f4f8, alpha: 0.6, fall: 9, up: 1.5 }); this.fx.foam.add(x, y + 0.01, z, 0.14, 0.9, 0.35, 0.5); audio.play('step-water', 0.3); };
     this.avatar.onstep = (f, k, x, z) => this.garage.tread.step(f, k, x, z, this.player.y + 0.6, this.avatar.root.rotation.y - Math.PI / 2);
     this.rig = new Rig(stage.camera, world);

@@ -209,7 +209,7 @@ class Actor {
     for (const i of [0, 1] as const) this.grasp(i, i && p.folk.wear & WEAR.bag ? 0.9 : M.running ? 0.5 : 0.27, 0, dt);
   }
   private now = 0; private sight = { yaw: 0, pitch: 0 };
-  private floor = (x: number, z: number) => { const s = this.who!.scale; return People.ground!(x * s, z * s, this.y + 0.62) / s; };
+  private floor = (x: number, z: number) => { const p = this.who!, s = p.scale; return Math.abs(x * s - p.x) + Math.abs(z * s - p.z) < 5 ? People.ground!(x * s, z * s, p.y + 0.6, p) / s : null; };
   /** The mode as a movement for the upper body. It goes on while it fades, when they do something else already. */
   private last: Mode = 'wave';
   private gesture: Motion = { length: 1, loop: true, sample: (_, o) => { const p = this.who!; sketch(this.last, this.now, p.phase, p.speed); pose(W2, S.p); o.hips.set(W2.hips); o.q.set(W2.q); } };
@@ -327,8 +327,8 @@ export class People {
   private then = 0; private frame = 0;
   private acts = new Map<Person, Actor>(); private idle: Actor[] = [];
 
-  /** Height of the ground under a foot at a place of the world, not higher than `most`. The game sets it. */
-  static ground: ((x: number, z: number, most: number) => number) | null = null;
+  /** Height of the ground under a foot at a place of the world: see `World.footing`. The game sets it. */
+  static ground: ((x: number, z: number, most: number, from: { x: number; y: number; z: number }) => number) | null = null;
 
   constructor(readonly max: number, private far = 170, private split = 26) {
     const p = parts();
