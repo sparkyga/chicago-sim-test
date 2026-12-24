@@ -4,7 +4,7 @@ and a cello sees the same four lights slowly and from below. After it (bar 46) t
 light up to the horizon. At Ashland the fourth one stays red."""
 from studio import *
 
-t = Track("Green to Ashland", bpm=110, key="E major", seed=110, loud=-17.5, kind="groove", where="busy home:.8 lake:.7 river:.6 park:.5", doing="ride", line="Every light, all the way")
+t = Track("Green to Ashland", bpm=110, key="E major", seed=110, loud=-17.5, kind="groove", where="busy home:.8 lake:.7 river:.6 park:.5", hour="day gold night dawn:.7 late:.5", doing="ride", line="Every light, all the way")
 
 ROAD = "| Amaj9 | . | B6/A | . | G#m7 | . | C#m9 | . | F#m9 | . | G#m7 | . | Amaj9 | . | B9sus4 | . |"
 ONE, TWO, DARK, WAVE, END = 4, 20, 36, 46, 62

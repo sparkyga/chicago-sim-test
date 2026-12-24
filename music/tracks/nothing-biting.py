@@ -3,7 +3,7 @@ move apart and grow softer. Then nothing. Every bar has five beats, one more tha
 Once something nibbles (bar 13): everybody holds their breath, a cloud goes by in another key, and it was nothing. After the last cast the rings close."""
 from studio import *
 
-t = Track("Nothing Biting", bpm=50, key="Db major", meter=5, seed=5, loud=-21, where="lake park:.7 river:.6 water:.6", hour="day gold dawn:.6 night:.6 late:.5", doing="fish", line="Waiting is most of it")
+t = Track("Nothing Biting", bpm=50, key="Db major", meter=5, seed=5, loud=-21, where="lake park:.7 river:.6 water:.6", hour="day gold night:.8 dawn:.6 late:.5", sky="clear cloud:.9 fog:.8 rain:.6", doing="fish", line="Waiting is most of it")
 t.breathe(4, 0.03)
 
 t.section("cast", 0)
