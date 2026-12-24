@@ -29,7 +29,7 @@ const CALLS: Record<string, { x: number; z: number; r: number; order: string[] }
 /** Seconds of play, in every session and after the tutorial, before anything calls. */
 const FIRST = 90;
 
-interface Claim { who: string; x: number; z: number; /** The act it belongs to. */ act: Act | null; /** Taken in this frame: an act that begins now belongs to it. */ fresh: boolean }
+interface Claim { who: string; x: number; z: number; /** The act it belongs to. */ act: Act | null; /** Taken in this frame: an act that begins now belongs to it. */ fresh: boolean; /** That act has just ended. */ over: boolean }
 
 /** One thing at a time. Whoever starts something takes the place; everybody else folds chairs, hides props and offers nothing there. */
 export class Claims {
@@ -49,13 +49,17 @@ export class Claims {
   take(place: Place, who: string): boolean {
     const c = this.all.get(place), { player: P, act } = this.g, at = (PLACE as Record<string, readonly [number, number]>)[place] ?? [P.x, P.z];
     if (c && c.who !== who) return false;
-    if (!c) this.all.set(place, { who, x: at[0], z: at[1], act, fresh: !act }); else if (!c.act) c.fresh = true;
+    if (!c) this.all.set(place, { who, x: at[0], z: at[1], act, fresh: true, over: false }); else c.fresh = true;
     return true;
   }
 
-  /** Told by the game when an act begins or ends. */
+  /** Told by the game when an act begins or ends. What was taken in this frame goes over to the act that begins now, also when that ends another one:
+   *  a show may start while its player still sits on a bench. */
   acts(a: Act | null) {
-    for (const [k, c] of this.all) if (c.act && c.act !== a) this.all.delete(k); else if (a && c.fresh) { c.act = a; c.fresh = false; }
+    for (const [k, c] of this.all) {
+      if (c.act && c.act !== a) { if (!c.fresh) { this.all.delete(k); continue; } c.act = null; c.over = true; }
+      if (a && c.fresh) { c.act = a; c.fresh = c.over = false; }
+    }
   }
 
   /** Give it back. Nothing happens if it was not theirs. */
@@ -92,6 +96,6 @@ export class Claims {
   private update(dt: number) {
     const { g } = this, P = g.player;
     if (g.input.active && g.settled && g.store.data.tutorial && !g.tutorial.running) this.played += dt;
-    for (const [k, c] of this.all) { c.fresh = false; if (Math.hypot(P.x - c.x, P.z - c.z) > LOST) this.all.delete(k); }
+    for (const [k, c] of this.all) { c.fresh = false; if (c.over || Math.hypot(P.x - c.x, P.z - c.z) > LOST) this.all.delete(k); }
   }
 }

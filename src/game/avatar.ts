@@ -12,7 +12,7 @@ import { hypot } from '../anim/quat';
 export { ANKLE, HIP, stand, type Pose };
 /** `stand` is everything with ground under the feet: it stands, walks or runs, as fast as `root` moves. `air` is a jump or a fall. */
 export type Gait = 'stand' | 'air' | 'swim' | 'fly' | 'ride';
-type Ghost = 'none' | 'limbs' | 'own' | 'all';
+export type Ghost = 'none' | 'limbs' | 'own' | 'legs' | 'all';
 export interface Extra {
   /** For `ride`: the pose, or a recorded or keyed movement and the time in it. */
   pose?: Pose; motion?: { motion: Motion; t: number; grip?: number } | null;
@@ -36,6 +36,8 @@ export type Load = Pose['hands'] | (Omit<Partial<Pose>, 'hands'> & { hands: [V3 
 const GHOST = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
 /** Everything but the head, which would be around the camera. */
 const OWN: Part[] = PARTS.filter((p) => p !== 'head' && p !== 'eyes' && p !== 'lids');
+/** The same without arms, for games that draw a pair of their own around a ball or a racket. */
+const LEGS: Part[] = OWN.filter((p) => !/^(upper|fore|hand)/.test(p));
 /** What the player sees of the figure while riding in first person. */
 const LIMBS: Part[] = ['foreR', 'handR', 'foreL', 'handL', 'thighR', 'shinR', 'footR', 'thighL', 'shinL', 'footL'];
 const { sin, cos, min, max, abs, exp, atan2, PI } = Math;
@@ -86,14 +88,14 @@ export class Avatar {
     this.reghost();
   }
 
-  /** Hide the figure from the camera while it still casts a shadow. `own` is for a camera where the eyes are: only the head is gone. `limbs` keeps arms and legs, for first person on a vehicle. */
+  /** Hide the figure from the camera while it still casts a shadow. `own` is for a camera where the eyes are: only the head is gone, with `legs` also the arms. `limbs` keeps arms and legs, for first person on a vehicle. */
   ghost(mode: Ghost) {
     if (mode === this.hidden) return;
     this.hidden = mode;
-    this.figure.only(mode === 'none' ? null : mode === 'limbs' ? LIMBS : mode === 'own' ? OWN : []);
+    this.figure.only(mode === 'none' ? null : mode === 'limbs' ? LIMBS : mode === 'own' ? OWN : mode === 'legs' ? LEGS : []);
     // And whatever hangs on it.
     for (const [n, g] of Object.entries(this.figure.sockets)) {
-      const off = mode === 'all' || (mode === 'limbs' && !LIMBS.includes(n as Part)) || (mode === 'own' && n === 'head');
+      const off = mode === 'all' || (mode === 'limbs' && !LIMBS.includes(n as Part)) || (mode === 'own' && n === 'head') || (mode === 'legs' && !LEGS.includes(n as Part) && n !== 'torso' && n !== 'back');
       g.traverse((o) => { if (o instanceof THREE.Mesh) { o.userData.mat ??= o.material; o.material = off ? GHOST : o.userData.mat; } });
     }
     this.figure.masks();
