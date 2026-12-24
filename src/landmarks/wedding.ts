@@ -35,7 +35,7 @@ export const DUE = 'wedding:due', READ = 'wedding:read', LEFT = 'wedding:at';
 /** The wedding on Roscoe Street. Whoever leaves a coin in the print is invited. */
 export function wedding(g: Game & { animals?: Fauna }) {
   const W = g.world, P = g.player, C = () => g.store.data.counts;
-  g.quests.add({ id: 'wedding', name: 'The wedding on Roscoe Street', secret: true, xp: 200, hint: 'There is mail. Very small mail.', what: 'Best guest at a wedding you cannot mention.', steps: ['You are invited. Sit down on the steps after dark.'] });
+  g.quests.add({ id: 'wedding', name: 'The wedding on Roscoe Street', secret: true, xp: 200, hint: 'There is mail. Very small mail.', what: 'Best guest at a wedding you cannot mention.', steps: ['You are invited. Sit down on the steps on Roscoe Street after dark.'] });
   g.news.add({ id: 'wedding', ad: 'HARMONICA wanted, any size, will be played on foot.', head: 'WEDDING ON ROSCOE. GROOM RESEMBLES GRANDFATHER.' });
   hat({ id: 'bottlecap', name: 'Bottle cap', color: 0xc8342c, need: { quest: 'wedding', text: '???' } }, (S, on) => { // a gift, and slightly too small
     const x = on.x + 0.022, y = on.y + on.up - 0.007, r = 0.060, n = 21; S.cyl(x, 0.01, y, y + 0.026, r * 1.12, r, n * 2, 0xd9b04a, M.GLOSS); S.cyl(x, 0.01, y + 0.026, y + 0.029, r * 0.97, r * 0.9, 24, 0xc8342c, M.GLOSS); S.cyl(x, 0.01, y + 0.029, y + 0.031, r * 0.42, r * 0.4, 14, 0xf1e3b0, M.GLOSS);

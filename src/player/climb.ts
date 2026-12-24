@@ -85,14 +85,14 @@ function look(W: World, x: number, y: number, z: number, dx: number, dz: number,
   const cx = x + dx * s, cz = z + dz * s, hit = W.collision.resolve(cx + dx * 0.1, cz + dz * 0.1, y + low, y + TALL, R, 0), hl = Math.hypot(hit.hx, hit.hz);
   const [nx, nz] = hl > 1e-6 ? [hit.hx / hl, hit.hz / hl] : facing(W, cx, cz, y + low, dx, dz), dot = -(nx * dx + nz * dz);
   const sea = wet ? W.surface(x, z).y : y;
-  if (dot < 0.45) {
-    // Only brushing along it, unless something stands right ahead as well: in a slot hardly wider than the body the walls on both sides push too, and say nothing about the way over the one in front.
-    const f = W.collision.resolve(cx + dx * (R + 0.05), cz + dz * (R + 0.05), y + low, y + TALL, 0.05, 0), l = Math.hypot(f.hx, f.hz);
-    if (!f.n) return false;
-    return (l > 0.5 ? cross(W, x, y, z, cx, cz, -f.hx / l, -f.hz / l, high, low, wet, sea) : null) ?? cross(W, x, y, z, cx, cz, dx, dz, high, low, wet, sea);
-  }
+  const go = (ex: number, ez: number) => cross(W, x, y, z, cx, cz, ex, ez, high, low, wet, sea), side = dot < 0.45;
   // Square to the edge if that works out, else the way one was going: corners have no way of their own.
-  return cross(W, x, y, z, cx, cz, -nx, -nz, high, low, wet, sea) ?? (dot < 0.98 ? cross(W, x, y, z, cx, cz, dx, dz, high, low, wet, sea) : null);
+  const c = side ? null : go(-nx, -nz) ?? (dot < 0.98 ? go(dx, dz) : null);
+  if (c) return c;
+  // In a slot hardly wider than the body the walls on both sides push too, and say nothing about the one in front. Is there one, and which way does it face? Otherwise one only brushes along.
+  const f = W.collision.resolve(cx + dx * (R + 0.05), cz + dz * (R + 0.05), y + low, y + TALL, 0.05, 0), l = Math.hypot(f.hx, f.hz);
+  if (!f.n) return side ? false : null;
+  return (l > 0.5 ? go(-f.hx / l, -f.hz / l) : null) ?? (side ? go(dx, dz) : null);
 }
 
 /** Does the ground or a deck rise in front of the body? It is no solid thing, so the body itself does not feel it. */
@@ -136,6 +136,7 @@ const solid = (W: World, x: number, z: number, ex: number, ez: number, top: numb
 type Spot = [number, number, number, boolean];
 function land(W: World, at: (s: number) => [number, number], top: number, y: number, rise: number, wet: boolean): Spot | null {
   let on: Spot | null = null, far: Spot | null = null, gone = 0, lvl = top;
+  const [d0, e0] = at(0), [d1, e1] = at(1);
   for (let s = 0.4; s < 2.3; s += 0.1) {
     const [u, v] = at(s), g = W.surface(u, v);
     // A bank may go on rising behind its edge. A step higher than the knee is a wall: not through that.
@@ -146,7 +147,8 @@ function land(W: World, at: (s: number) => [number, number], top: number, y: num
     // Beyond it. The body must fit down there, from its feet to over the edge.
     const h = w ? Math.max(f.y, g.y - 1.3) : f.y, foot = Math.max(h, Math.min(y, top) - 0.6);
     gone++;
-    if (!far && gone > 1 && room(W, u, v, foot, Math.max(TALL, top + 0.9 - foot)) && !w) far = [u, v, Math.max(h, top - 2.5), true];
+    // A hand or two to the side if need be: a slot behind a wall seldom lies exactly in line with the one before it.
+    if (!far && gone > 1 && !w) for (const o of [0, 0.12, -0.12, 0.24, -0.24]) { const a = u - (e1 - e0) * o, b = v + (d1 - d0) * o; if ((!o || Math.abs(W.floor(a, b, lvl + 0.4).y - f.y) < 0.3) && room(W, a, b, foot, Math.max(TALL, top + 0.9 - foot))) { far = [a, b, Math.max(h, top - 2.5), true]; break; } }
     if (far || s > 1.9) break;
   }
   if (wet) return on;

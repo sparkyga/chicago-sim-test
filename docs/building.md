@@ -246,6 +246,16 @@ export function lantern(g: Game) {
 - Something at the player's seat in a train is a `Guest` of the ride (`landmarks/trains/ride.ts`): its keys come after those of the ride, it may use the keys first, move the eyes and give the hands something to do. There is one, the fogged window (`trains/window.ts`). `words(text, x, y, size)` in `trains/window/hand.ts` writes in finger capitals, as strokes; only the letters that are needed so far are in it.
 - `g.roof` in metres keeps rain and snow off the eyes, for an umbrella. `act.takes(code)` keeps digits from calling a vehicle without listing nine keys.
 
+### The postcards of 1909
+
+`src/landmarks/postcards.ts` and `postcards/` hold up a picture until it fits, and turn a circle of 130 m around it back to September 1, 1909. What others can use, and have to know:
+
+- **The pictures are photographs of the game.** After a change to anything on them (streets, houses, trees, the eight landmarks) run `node tests/tools/cards.cjs`, or `… cards.cjs tavern` for one of them. It writes `public/cards/<id>.jpg`. `node tests/browser/postcards.cjs all` measures whether card and street still lie on each other.
+- `Past` (`past.ts`) takes a chunk apart: houses younger than the card, the street furniture of today, and the rest. `prepare()` does that in small steps, `open()` changes over within a frame, `fall()` and `rise()` move the young houses. Which corners of the walls and props of a chunk belong to which house is in `chunk.own`. `ageless` says which houses are old; a card can name exceptions in `old` and `young`.
+- `U.uPast` (x, z, radius, size of the trees) lays brick, dirt and grass where the map has asphalt, and lowers every tower outside of the circle. `U.uAged` at 1 is the brown photograph over everything that ends its shader with `fogged`; a material of its own calls `aged(colour, uAged)` from `LIB`.
+- `g.world.cars.without([x, z, r])` leaves out parked cars, `People.away` hides people of today. Whoever sets them sets them back.
+- `Crowd` (`crowd.ts`) has the wardrobe of 1909, `things.ts` a streetcar on its rails, an ice wagon with a horse, rowboats, gas lamps and a photographer.
+
 ### The lantern of The Robey
 
 `src/landmarks/table.ts` and `table/` are a room in a lantern of 1.2 m, and the city on a table in it. What others can use:
@@ -287,11 +297,12 @@ g.marks.push({ id: 'races', title: 'Races', pins: () => list, line: () => course
 Everything over the picture belongs to `src/ui/hud.ts` and stands in one of five groups: `.tl` (sign, coordinates, neighborhood, waypoint), `.tr` (clock), `.bl` (XP, small map), `.br` (vehicle or game panel, key hints), `.mid` (messages, questions, prompt). `src/ui/screen.ts` puts the player's choices on it: switches, size, how solid the boxes are.
 
 - A new box over the picture: background `rgb(23 37 47 / calc(.9 * var(--back, 1)))` so that it follows the setting, `scale: var(--ui, 1)` with a `transform-origin` at the edge it hangs on. Sizes in `vw` have to be divided by `var(--ui)`. Words without a box take `text-shadow: var(--glow)`: snow and sand are bright.
-- Nothing may lie on anything else, in any window and at any size. The style sheet does the placing. It knows how high the groups are (`--tl`, `--tr`, `--bl`, `--br`, `--mid`, `--title`, in pixels before scaling) and how much room there is (classes `w1360`, `w820`, `h640`, `h560`, `h480` on `.hud`, measured in the size things have now). What still collides after that steps back, the less important part first: add the class of a new box to `ORDER` in `screen.ts`, and
-  to the lists in `tests/browser/screens.cjs`, which goes through 18 windows at three sizes.
+- Nothing may lie on anything else, in any window and at any size. The style sheet does the placing. It knows how high the groups are (`--tl`, `--tr`, `--bl`, `--br`, `--mid`, `--title`, in pixels before scaling) and how much room there is (classes `w1360`, `w820`, `h640`, `h560`, `h480` on `.hud`, measured in the size things have now). What still collides after that steps back, the less important part first: add the class of a new box to `ORDER` in `screen.ts` and to `watch()` beside it, which notices when it grows.
+  A box that is only transparent while it is not needed pushes others away all the same: name the class that makes it visible, as `.pinsay.on`.
+- `tests/browser/screens.cjs` goes through 18 windows at three sizes and wants four things: nothing lies on anything else, nothing sticks out, no text runs out of its box, and nothing one has to press is gone. A new game gets a state there with its real keys and its real `game` name, or the suite looks at a layout that nobody ever sees. What has to stay at the usual size is named with it. `SAY=1` tells what stepped back and what for, `SHOT=bad` takes pictures of what is wrong, `SHOT='bags.*1366'` of what fits. **Look at the pictures too**: a suite does not miss what it was not told about.
 - A part that players may want to switch off is one line in `SHOWN` (`screen.ts`), one field in `Settings` and one selector `.no-<key>` in `style.css`. The ready-made sets follow by themselves.
 - On touch screens a button over the picture uses `press()` or `noClick()` from `src/ui/dom.ts`, never `onclick`: a second finger gets no click, and neither does the first tap after a drag on the picture.
-- Photo mode (`src/ui/photo.ts`) stops the world: `game.frame` does not run, only `game.hold`. Something that glows by the hour should read `U.uNight` in its `update`, then it follows the slider.
+- Photo mode (`src/ui/photo.ts`) stops the world: `game.frame` does not run, only `game.frozen`. Something that glows by the hour should read `U.uNight` in its `update`, then it follows the slider.
 
 ## Addresses and routes
 
@@ -613,6 +624,8 @@ node trailer/cut.cjs
 
 - A frame may have dt = 0. Return early.
 - The ground class under a custom building is PLAZA, and its height follows the ground outside. Read `g.world.surface(x, z).y`.
+- A program that is needed at once stops the page until it is made. `stage.ask()` asks for those of everything in the picture without drawing, `world.warm(object)` and `g.sites.warm(object)` say when they are done. Three.js makes another program for a mesh without normals, so whatever is asked for early, such as an empty `BatchedMesh`, needs a triangle with the right attributes.
+- Before the start only the far tiles within 1500 m are there. Whoever changes far houses while registering uses `world.lowerFar`, or also puts the change into `world.onFar`, which hears of every tile that comes later.
 - `quad` with a wrong winding is invisible from outside. Check both sides.
 - Shadows begin about 30 cm above the ground, so something low that lies there seems to hover. `shade()` from `landmarks/bottle/glass.ts` is a soft dark spot to put under it.
 - Snow settles on everything made with `solid`, also on what somebody holds in their hands. `SWEPT` from `landmarks/lawn/kit.ts` is the same material without it. The figure itself has none.

@@ -17,7 +17,7 @@ Branch `claude/v2-hud`. All five points of the brief are built. How modules add 
 - Beside a station the line below the neighborhood names the next train. The compass strip has the lake, sun or moon, waypoint and pins. Sunrise and sunset are on the clock card as before. The page with the controls says that the lake is east and how the numbers count.
 
 **3. On the screen** (`src/ui/screen.ts`, `compass.ts`, `preview.ts`, blocks "On screen" and "Maps" in `options.ts`). Five sets (Usual, Everything, Calm, Almost nothing, Off), 15 switches, size 80 to 140 %, how solid the boxes are, five accent colors. Small map: size, zoom, north or view up, square or round, contents. A small copy of the real screen shows every change at once.
-- Nothing lies on anything else, in any window at any size: the style sheet places, and what still collides steps back, the less important part first (`ORDER` in `screen.ts`).
+- Nothing lies on anything else, in any window at any size: the style sheet places, and what still collides steps back, the less important part first (`ORDER` in `screen.ts`). What one has to press never steps back.
 
 **4. Menu growth**: in the common branch since part 1.
 
@@ -78,7 +78,7 @@ New: `finder`, `screens`, `photo`, `links`, `map`, and a check of `ways.bin` amo
 
 - **After the last merge of anything that changes ground, buildings, bridges, fences or hand-built places: `node tests/tools/ways.mjs`** (about 15 minutes, four processes; it needs the machine to itself), then `node tests/sim/run.mjs finder`, and commit `public/data/ways.bin`. For a single place `node tests/tools/ways.mjs --near x z 200` does it in one or two minutes. The suite follows every street and sidewalk from end to end and names those with a wall across them. Without a new survey routes may lead against new walls until the player is near; if the size of the map changes, the old file is not used at all.
 - A new box over the picture: see "On the screen" in `docs/building.md`. In short: `rgb(23 37 47 / calc(.9 * var(--back, 1)))`, `scale: var(--ui, 1)`, its class in `ORDER` of `screen.ts` and in `tests/browser/screens.cjs`. `position: fixed` inside `.mid` no longer works, because `.mid` is scaled; `hawk.css` shows what to do.
-- `game.photo()` opens photo mode. While it is on, `game.frame` does not run; `game.hold` keeps lamps and rooms right.
+- `game.photo()` opens photo mode. While it is on, `game.frame` does not run; `game.frozen` keeps lamps and rooms right.
 - New settings need a line in `RANGE` or `ONE_OF` (`src/core/settings.ts`).
 - `sim.booth` and `game.mirror` are for tests and the settings preview.
 - A stray copy of `src/game/route.ts` lies at `/route.keep` on my machine, outside the repository. It is of no use and goes away with the machine.

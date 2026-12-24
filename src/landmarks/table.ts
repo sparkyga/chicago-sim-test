@@ -221,9 +221,11 @@ export let lantern: Lantern;
 export function table(g: Game) {
   const T = (lantern = new Lantern(g)), P = g.player, [ax, az] = AXIS, [dx, dz] = side(DOOR), IRON = 0x3c4644, { y, r0, r1 } = GALLERY, ladder: Ladder = { x: ax + dx * RUNG, z: az + dz * RUNG, y0: RY + DECK, y1: RY + y, yaw: Math.atan2(dx, dz) };
   Object.assign(g, { table: T });
+  /** Where something of it stands, as people would say it. */
+  const street = (p: { x: number; z: number }) => { const l = g.atlas.near(p.x, p.z, 400)[0]; return l ? `on ${g.atlas.label(l.s, p.x, p.z).name.replace(/^[NSEW] /, '')}` : 'out on the lake'; };
   g.quests.add({ id: 'table', name: 'Back in ten minutes', xp: 400, x: STREET[0], z: STREET[1] + 1, look: [STREET[0], STREET[1] - 3], what: 'Somebody works late in the lantern on top of The Robey. Go up and see.',
-    steps: ['The Department of Small Things. The city is on the table. Touch nothing.', 'Something large now stands in the city. Go and look at it from the street.'] });
-  g.news.add({ id: 'table', ad: 'DEPT. OF SMALL THINGS will be back in ten minutes.', head: () => { const p = T.out.list[T.out.list.length - 1]; if (!p) return 'CITY REPORTS NOTHING UNUSUAL ON ITS ROOFS'; const l = g.atlas.near(p.x, p.z, 400)[0]; return `${thing(p.id).caps}, ${Math.round((thing(p.id).high * 3.281) / 10) * 10} FEET, APPEARS ${l ? `ON ${g.atlas.label(l.s, p.x, p.z).name.replace(/^[NSEW] /, '').toUpperCase()}` : 'OUT ON THE LAKE'}. RESIDENTS CALM.`; } });
+    get steps() { const p = T.out.list[T.out.list.length - 1]; return ['The Department of Small Things. The city is on the table. Touch nothing.', p ? `Something large now stands ${street(p)}. Go and look at it from the street.` : 'The city is on the table in the lantern of The Robey, and the shelf is open.']; }, done: 'The shelf in the lantern of The Robey is still open. The city has not complained.' });
+  g.news.add({ id: 'table', ad: 'DEPT. OF SMALL THINGS will be back in ten minutes.', head: () => { const p = T.out.list[T.out.list.length - 1]; if (!p) return 'CITY REPORTS NOTHING UNUSUAL ON ITS ROOFS'; return `${thing(p.id).caps}, ${Math.round((thing(p.id).high * 3.281) / 10) * 10} FEET, APPEARS ${street(p).toUpperCase()}. RESIDENTS CALM.`; } });
   g.sites.add({ id: 'table', x: ax, z: az, r: 'chunk', build() {
     const B = new Builder(ax, RY, az, 0), S = B.draw, n = 24, p = (i: number, r: number, h: number) => { const a = TURN + (i / n) * 2 * PI; return [cos(a) * r, h, sin(a) * r]; }, face = Math.atan2(dz, dx), gap = (i: number) => Math.abs(Math.sin((TURN + (i / n) * 2 * PI - face) / 2)) < 0.145;
     // The gallery: iron grating around the foot of the lantern, on brackets, with a railing that is open where the ladder comes up.

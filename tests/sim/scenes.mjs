@@ -479,6 +479,10 @@ export const SCENES = {
   async weddingcard(s) { Object.assign(s.store.data.counts, { 'ext:coin': 1, 'wedding:due': 0 }); delete s.store.data.counts['wedding:read']; delete s.store.data.quests.wedding; s.conditions.time = new Date('2026-06-21T23:30:00-05:00'); await take(s, 'Open the tiny envelope', -2229, -2589.6, { r: 1 }); return { length: 2 }; },
   async sealions(s) { for (let i = 1; i <= 17; i++) s.store.data.counts[`lion:${i}`] = 1; delete s.store.data.quests.seventeen; await s.go(1700, 1300); s.run(0.4); await s.go(1294.5, -184.2, Math.PI); s.run(0.4); if (s.game.prompts.current?.label !== 'Listen') throw new Error(`no concert: ${s.game.prompts.current?.label}`); s.tap('KeyE'); s.run(5); return { length: 4 }; },
   async ork(s) { await fresh(s, 1246, -1500, 0.4); s.store.data.quests.seventeen = 1; s.game.gesture(EMOTES.findIndex((e) => e.id === 'ork')); s.run(1 / 60); return { length: 2.4 }; },
+  /** A postcard of 1909: in the hand; with the brown running over the street; and in the middle of the afternoon. */
+  async postcard(s) { await fresh(s, 1411.5, 126.4, 1.33); const P = s.game.postcards; P.take(P.cards.find((c) => c.id === 'cafe')); s.run(1); return { length: 3 }; },
+  async postcardspill(s) { await SCENES.postcard(s); Object.assign(s.player, { yaw: 1.33, pitch: 0 }); s.tap('Space'); s.run(1.6); return { length: 3 }; },
+  async postcardday(s) { await SCENES.postcardspill(s); s.run(8, () => s.game.postcards.now?.phase === 'free'); s.run(2); return { length: 6 }; },
   /** In the lawn chair on Newport Avenue: as July goes out from it, over a burger among the twelve, and as January comes back. */
   async july(s) { await newport(s, 8.4); return { length: 4 }; },
   async julyeat(s) { await newport(s, 58); return { length: 6 }; },
