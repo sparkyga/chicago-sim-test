@@ -60,13 +60,13 @@ export function talk(g: Game, openings: Opening[]) {
     let s = a.s1 + 2.4;
     for (let k = 0; k < 24; k++) { const q = a.s1 + 1.2 + k * 0.3; if (W.classAt(...point(a.side, q, OUT - 3.4)) === C.SIDEWALK) { s = q + 1.6; break; } }
     const [x, z] = point(a.side, s, OUT - 3.4);
-    g.locals.add({ id: 'edge-flagger', name: 'Roz', job: 'flagger', x, z, yaw: Math.atan2(a.side.nx, a.side.nz), mode: 'lean', folk: vest, lines: [
+    g.locals.add({ id: 'edge-flagger', name: 'Roz', job: 'flagger', x, z, yaw: Math.atan2(a.side.nx, a.side.nz), does: 'flag', folk: vest, lines: [
       'Go on through if you like. You will be back in a minute. Everybody is.', 'My sign says SLOW on both sides. Saves turning it.', 'That is downtown back there. Looking is free, on weekdays too.', () => (g.stage.conditions.snow > 0.2 ? 'Snow. It hides the work nicely.' : g.stage.conditions.rain > 0.2 ? 'Rain is good for the cones.' : 'Out on the lake they use buoys for this. Fancy.'),
     ] });
   }
   if (b) {
     const [x, z] = point(b.side, (b.s0 + b.s1) / 2 - 0.4, OUT - 1.9);
-    g.locals.add({ id: 'edge-driver', name: 'Lou', job: 'bus driver', x, z, yaw: Math.atan2(b.side.nx, b.side.nz), mode: 'stand', folk: { skin: 0xc78a5f, hair: 0xa9a7a3, top: 0x33475b, low: 0x26282b, accent: 0x2f64a6, wear: WEAR.cap }, lines: [
+    g.locals.add({ id: 'edge-driver', name: 'Lou', job: 'bus driver', x, z, yaw: Math.atan2(b.side.nx, b.side.nz), does: 'call', folk: { skin: 0xc78a5f, hair: 0xa9a7a3, top: 0x33475b, low: 0x26282b, accent: 0x2f64a6, wear: WEAR.cap }, lines: [
       'That is my bus. Route 80. It is on time, just not on the street.', 'I felt a bump, and then I felt a lot of them.', 'Two people are still waiting at the stop. I have not told them.', () => (chicagoHour(g.stage.conditions.time) > 18 ? 'The lights still work down there. It is rather cozy.' : 'They asked for my location. I said lower.'),
     ] });
   }

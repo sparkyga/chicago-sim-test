@@ -16,10 +16,6 @@ export interface Model {
   wheels: { o: THREE.Object3D; r: number }[];
   /** Turns with the steering. */
   steer: THREE.Object3D[];
-  /** A steering wheel: turns about its own x. */
-  helm?: THREE.Object3D;
-  spin: { o: THREE.Object3D; axis: 'x' | 'y' | 'z'; rate: number }[];
-  crank?: THREE.Object3D;
   flames: THREE.Object3D[];
   /** Moving parts of the seaplane. */
   air?: Air;
@@ -28,7 +24,7 @@ export interface Model {
   /** An animal that carries somebody, and the group it lives in: that one keeps to the axes of the world, whichever way the root turns. */
   beast?: { billy: Billy; mount: THREE.Group };
 }
-export const blank = (): Model => ({ root: new THREE.Group(), wheels: [], steer: [], spin: [], flames: [], grips: [] });
+export const blank = (): Model => ({ root: new THREE.Group(), wheels: [], steer: [], flames: [], grips: [] });
 
 /** Put a finished shape into a pivot at (x, y, z). Shape points are relative to the pivot. */
 export function part(parent: THREE.Object3D, S: Shape, x = 0, y = 0, z = 0) {
@@ -78,7 +74,6 @@ export { swan } from './ride/swan';
 export { hover } from './ride/hover';
 export { heli } from './ride/heli';
 export { lcar } from './ride/lcar';
-
 export { goat } from './ride/goat';
 
 /** Worn on the back: origin at the shoulder blades, +x forward. */

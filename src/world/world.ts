@@ -9,7 +9,7 @@ import { LANDINGS } from './landings';
 import { treadAt, Walks } from './walk';
 import { Green } from './green';
 import { PEN, type Grown } from './build/grow';
-import { HeightGrid, type GroundGeo } from './build/ground';
+import { HeightGrid, docked, type GroundGeo, type Level } from './build/ground';
 import type { BoxGeo } from './build/buildings';
 import type { FacadeGeo } from './build/facades';
 import type { Instances } from './build/plants';
@@ -26,6 +26,8 @@ export interface Chunk {
   cls: Uint8Array | null;
   pl: Int16Array | null;
   H: HeightGrid;
+  /** Docks that lie on the water, and the ends of the paths to them, have a height of their own. */
+  level: Level | null;
   decks: DeckGrid | null;
   buildings: number;
   raw: Record<string, Arr>;
@@ -89,7 +91,7 @@ export class World {
   overview!: Uint8Array;
   /** Lake or land far beyond the map: a square raster `n` cells wide, `res` metres each, centred on the origin. */
   outer!: { cls: Uint8Array; n: number; res: number; half: number };
-  /** Four bytes per 4 m cell: street-lamp light, distance from shore (quarter metres), openness of the water, unused. */
+  /** Four bytes per 4 m cell: street-lamp light, distance from shore and from the nearest beach (both in quarter metres, the beach in the last one), openness of the water. */
   private aux!: Uint8Array;
   private rough!: Int16Array;
   stats = { buildMs: 0, built: 0, errors: 0 };
@@ -309,6 +311,14 @@ export class World {
   /** Straighten the mapped bridge deck inside a ring: its height follows a profile, given as [metres, height] along a line from
    *  (x0, z0) to (x1, z1). Where the survey took a truss or an arch for the road. Call it while the module registers. */
   level(ring: [number, number][], line: [number, number, number, number], y: [number, number][]) { this.levels.push({ ring, line, y }); }
+  private rafts: { line: number[]; r: number; y: number; path: number }[] = [];
+  /** Put a mapped dock at a height over the lake: everything of class PIER within `r` metres of a line (ax, az, bx, bz). Call it while the module registers. */
+  float(line: [number, number, number, number], r: number, y: number) { this.rafts.push({ line, r, y, path: 0 }); }
+  /** The mapped ground along a line lies level at a height, `r` metres to both sides, and blends into what is around: the end of a path at a harbor wall. */
+  abut(line: [number, number, number, number], r: number, y: number) { this.rafts.push({ line, r, y, path: 1 }); }
+
+  /** Those of the block with this corner, in its own metres. */
+  private afloat(x0: number, z0: number) { const s = this.man.chunk; return this.rafts.filter(({ line: l, r }) => Math.max(l[0], l[2]) + r + 3 > x0 && Math.min(l[0], l[2]) - r - 3 < x0 + s && Math.max(l[1], l[3]) + r + 3 > z0 && Math.min(l[1], l[3]) - r - 3 < z0 + s).map(({ line: l, r, y, path }) => [l[0] - x0, l[1] - z0, l[2] - x0, l[3] - z0, r, y, path]); }
 
   private request(i: number, j: number) {
     const k = this.key(i, j);
@@ -319,6 +329,7 @@ export class World {
     for (const p of this.pens) if (p.box[0] < x0 + s && p.box[1] > x0 && p.box[2] < z0 + s && p.box[3] > z0) clear.push({ what: PEN, y: undefined, ring: p.ring.map((v, i) => v - (i % 2 ? z0 : x0)) }); // pens have a ground of their own
     const cut = this.cuts.filter((c) => c[0] > x0 - 90 && c[0] < x0 + s + 90 && c[1] > z0 - 90 && c[1] < z0 + s + 90).map((c) => [c[0] - x0, c[1] - z0, c[2]]);
     const grade = this.grades.map((g) => ({ under: g.under, path: g.path.filter((q) => q[0] > x0 - 5 && q[0] < x0 + s + 5 && q[1] > z0 - 5 && q[1] < z0 + s + 5).map((q) => [q[0] - x0, q[1] - z0, ...q.slice(2)]) })).filter((g) => g.path.length);
+    const float = this.afloat(x0, z0);
     const face = this.faces.filter((c) => c[0] > x0 - 2 && c[0] < x0 + s + 2 && c[1] > z0 - 2 && c[1] < z0 + s + 2).map((c) => [c[0] - x0, c[1] - z0, c[2]]);
     const land = LANDINGS.filter(([x, z]) => x > x0 && x < x0 + s && z > z0 && z < z0 + s).map(([x, z, ...e]) => [x - x0, z - z0, ...e]);
     let cap: Int16Array | undefined;
@@ -327,7 +338,7 @@ export class World {
       for (let v = Math.max(0, Math.ceil((b[1] - z0) / 2)); v <= Math.min(128, (b[3] - z0) / 2); v++) for (let u = Math.max(0, Math.ceil((b[0] - x0) / 2)); u <= Math.min(128, (b[2] - x0) / 2); u++) cap[v * 129 + u] = Math.min(cap[v * 129 + u], top(x0 + u * 2, z0 + v * 2) * 100);
     }
     const level = this.levels.filter((c) => c.ring.some(([x, z]) => x > x0 - 90 && x < x0 + s + 90 && z > z0 - 90 && z < z0 + s + 90)).map((c) => ({ y: c.y, line: c.line.map((v, n) => v - (n % 2 ? z0 : x0)), ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
-    this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), size: s, clear, cut, grade, level, cap, face, land })
+    this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), size: s, clear, cut, grade, level, cap, face, land, float })
       .then((r) => this.ready.push({ k, r }))
       .catch((e) => {
         this.loading.delete(k);
@@ -388,7 +399,7 @@ export class World {
 
     const solids: Solids = { prisms: makePrisms(r.keep, x0 + s / 2, z0 + s / 2), segs: [], posts: [] };
     const B = r.cars.box;
-    for (let q = 0; q < B.length; q += 5) solids.prisms.push(carPrism(x0 + B[q], z0 + B[q + 1], B[q + 2], B[q + 3], B[q + 4]));
+    for (let q = 0; q < B.length; q += 5) solids.prisms.push(...carPrisms(x0 + B[q], z0 + B[q + 1], B[q + 2], B[q + 3], B[q + 4]));
     for (let q = 0; q < r.steps.length; q += 6) solids.prisms.push(...stoop(x0 + r.steps[q], z0 + r.steps[q + 1], r.steps[q + 2], r.steps[q + 3], r.steps[q + 4], r.steps[q + 5]));
     for (let q = 0; q < r.posts.length; q += 5) solids.posts.push({ x: x0 + r.posts[q], z: z0 + r.posts[q + 1], r: r.posts[q + 2], y0: r.posts[q + 3], y1: r.posts[q + 4] } as Post);
     if (r.decks) for (let q = 0, g = r.decks.segs; q < g.length; q += 6) {
@@ -397,10 +408,11 @@ export class World {
     }
     for (let q = 0, g = r.yards.segs; q < g.length; q += 6) { const ax = x0 + g[q], az = z0 + g[q + 1], bx = x0 + g[q + 2], bz = z0 + g[q + 3]; solids.segs.push({ ax, az, bx, bz, y0: g[q + 4], y1: g[q + 5], minX: Math.min(ax, bx), maxX: Math.max(ax, bx), minZ: Math.min(az, bz), maxZ: Math.max(az, bz) } as Seg); }
     this.collision.add(solids);
+    const float = this.afloat(x0, z0);
     const c: Chunk = {
       i, j, x0, z0, group, solids, props, trees: r.trees.m, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
       cls: (r.keep.cls as Uint8Array) ?? null, pl: (r.keep.pl as Int16Array) ?? null,
-      H: new HeightGrid(r.keep.hgt as Int16Array), decks: r.decks && new DeckGrid(r.decks, x0, z0),
+      H: new HeightGrid(r.keep.hgt as Int16Array), level: float.length ? docked(float) : null, decks: r.decks && new DeckGrid(r.decks, x0, z0),
     };
     this.chunks.set(k, c);
     this.setMask(k, 255);
@@ -515,11 +527,27 @@ export class World {
     if (U.uAux.value) U.uAux.value.needsUpdate = true;
   }
 
+  /** How far away along (dx, dz) the edge of a bank or a dock is drawn, from `back` metres behind the point to `far` before it, or null. The raster one walks on follows that
+   *  line only by half a metre, so whatever is seen at the edge, such as hands or a ladder, has to ask here. */
+  brink(x: number, z: number, dx: number, dz: number, back = 0.6, far = 1): number | null {
+    const c = this.chunkAt(x, z), b = c?.raw.banks;
+    if (!c || !b) return null;
+    const px = x - c.x0, pz = z - c.z0; let best: number | null = null;
+    for (let o = 0; o < b.length; o += 4) {
+      const ax = b[o] - px, az = b[o + 1] - pz, bx = b[o + 2] - px, bz = b[o + 3] - pz, u = ax * dz - az * dx, v = bx * dz - bz * dx;
+      if (u * v > 0 || u === v) continue;
+      const k = u / (u - v), s = (ax + (bx - ax) * k) * dx + (az + (bz - az) * k) * dz;
+      if (s > -back && s < far && (best === null || Math.abs(s) < Math.abs(best))) best = s;
+    }
+    return best;
+  }
+
   /** Bare ground or water surface at a point, ignoring buildings and decks. */
   surface(x: number, z: number): Surface {
     const c = this.chunkAt(x, z), cls = this.classAt(x, z);
     if (isWater(cls)) return { y: this.waterLevel(x, z, cls), cls, water: true, loaded: !!c };
-    return { y: (c ? c.H.at(x - c.x0, z - c.z0) : this.roughHeight(x, z)) + RAISE[cls], cls, water: false, loaded: !!c };
+    const y = (c ? c.H.at(x - c.x0, z - c.z0) : this.roughHeight(x, z)) + RAISE[cls];
+    return { y: c?.level ? c.level(x - c.x0, z - c.z0, cls, y) : y, cls, water: false, loaded: !!c };
   }
 
   /** How high the snow lies on soft ground at a spot, as it is drawn close by. People sink into it, birds stand on it. */
@@ -536,8 +564,8 @@ export class World {
     return c.pl[v * 32 + u] * 0.01;
   }
 
-  /** Depth to the bed. Beaches shelve; everything else drops off. */
-  depth(x: number, z: number, cls: number) { return cls === C.LAKE ? Math.min(3.4, 0.12 + this.shore(x, z) * 0.085) : cls === C.POND ? 1.3 : 2.6; }
+  /** Depth to the bed. Beaches shelve, grassy banks drop off fast; walls, docks and rocks stand in deep water. */
+  depth(x: number, z: number, cls: number) { return cls === C.LAKE ? Math.min(3.4, 0.12 + this.auxAt(x, z, 3) * 0.02125) : cls === C.POND ? 1.3 : 2.6; }
 
   /** Every deck over a point. Tracks reach a little way into the next chunk, so near a border the neighbours are asked too. */
   private decks(x: number, z: number, take: (y: number, th: number, cls: number) => void) {
@@ -655,12 +683,14 @@ function byteTexture(a: Uint8Array, w: number, h: number) {
   return t;
 }
 
-/** Box around a parked car: low bonnet and boot are ignored. */
-function carPrism(x: number, z: number, a: number, y: number, type: number): Prism {
-  const c = Math.cos(a), s = Math.sin(a), l = [2.3, 2.32, 2.5][type], w = [0.91, 0.91, 0.97][type], r = new Float32Array(8);
-  [[l, w], [l, -w], [-l, -w], [-l, w]].forEach(([p, q], i) => { r[i * 2] = x + p * c + q * s; r[i * 2 + 1] = z - p * s + q * c; });
-  const ex = Math.abs(l * c) + Math.abs(w * s), ez = Math.abs(l * s) + Math.abs(w * c);
-  return { minX: x - ex, maxX: x + ex, minZ: z - ez, maxZ: z + ez, z0: y - 0.3, z1: y + [1.43, 1.72, 2.05][type], rings: [r], style: -1 };
+/** A parked car as it is drawn (render/models.ts): its body up to the windows, and the cabin on top of it. */
+function carPrisms(x: number, z: number, a: number, y: number, type: number): Prism[] {
+  const c = Math.cos(a), s = Math.sin(a), l = [2.3, 2.32, 2.5][type], w = [0.91, 0.91, 0.97][type], box = (x0: number, x1: number, w: number, z0: number, z1: number): Prism => {
+    const r = new Float32Array(8);
+    [[x1, w], [x1, -w], [x0, -w], [x0, w]].forEach(([p, q], i) => { r[i * 2] = x + p * c + q * s; r[i * 2 + 1] = z - p * s + q * c; });
+    return { minX: Math.min(r[0], r[2], r[4], r[6]), maxX: Math.max(r[0], r[2], r[4], r[6]), minZ: Math.min(r[1], r[3], r[5], r[7]), maxZ: Math.max(r[1], r[3], r[5], r[7]), z0, z1, rings: [r], style: -1 };
+  }, belt = [0.88, 1, 1.1][type], [x0, x1] = [[-1.25, 0.7], [-2.05, 0.8], [-2.4, 1.45]][type];
+  return [box(-l, l, w, y - 0.3, y + belt), box(x0, x1, w - 0.1, y + belt, y + [1.43, 1.72, 2.05][type])];
 }
 
 function makePrisms(a: Record<string, Arr>, cx: number, cz: number): Prism[] {

@@ -44,7 +44,7 @@ export function stand(g: Game, o: { yaw: number; up: () => number; over: () => b
   const neck: [number, number, number] = [0, 0, 0], end = () => { if (over) return; over = true; torch.dispose(); };
   torch.root.name = 'bottle-torch'; g.stage.scene.add(torch.root);
   const act: Act = {
-    music: 'none', keys: [], easy: true,
+    music: 'none', keys: [], easy: true, own: 'own',
     update: (dt) => {
       const I = g.input; t += dt;
       P.vx = P.vz = P.vy = 0; P.grounded = true; P.y = g.world.floor(P.x, P.z, P.y + 0.6).y; P.eyeY += (P.y + 1.66 - P.eyeY) * min(1, dt * 8);

@@ -5,7 +5,7 @@ import type { Game } from '../../game/game';
 import { seen } from '../../game/seen';
 import type { Built } from '../../game/sites';
 import { Shape } from '../../world/build/shape';
-import { shade } from './glass';
+import { dry, shade } from './glass';
 import { DOG } from './letters';
 import { lie } from './shore';
 
@@ -47,6 +47,7 @@ export class Finder {
     this.head.position.set(0.24, 0.245, 0); this.jaw.position.set(0.196, 0.062, 0); this.jaw.add(solid(J)); this.head.add(solid(H), this.jaw);
     for (const s of [1, -1]) { const e = new THREE.Group(), m = solid(s > 0 ? E : this.mirror()); e.position.set(0.120, 0.158, s * 0.063); e.add(m); this.ears.push(e); this.head.add(e); }
     const shoe = solid(Q); shoe.name = 'shoe'; shoe.position.set(0.268, 0.026, 0.030); shoe.rotation.set(0.25, PI / 2 + 0.22, -0.42); this.head.add(shoe); // held by the heel
+    dry(this.head); // snow stays on its back, not on what it shakes
     this.tail.position.set(-0.43, 0.150, 0.01); this.tail.add(solid(T)); this.tip.position.set(-0.165, -0.058, 0); this.tip.add(solid(K)); this.tail.add(this.tip);
     const dark = shade(); dark.scale.set(1.34, 1, 0.66); dark.position.set(0.0, 0.016, 0); this.root.add(this.trunk, this.head, this.tail, dark);
     this.root.name = 'bottle-dog';
@@ -69,7 +70,6 @@ export class Finder {
     const w = 0.22 + 0.55 * max(near * this.up, g); this.tail.rotation.set(0, w * sin(this.wag), 0.06 + 0.05 * this.up); this.tip.rotation.set(0, w * 0.9 * sin(this.wag - 0.7), 0);
     this.trunk.scale.set(1, 1 + 0.014 * sin(t * 2.4), 1 + 0.010 * sin(t * 2.4));
   }
-  dispose() { this.root.removeFromParent(); this.root.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); if (o.name === 'shade') (o.material as THREE.Material).dispose(); } }); }
 }
 
 /** Where it lies: on the way from the path to the water. */

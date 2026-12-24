@@ -7,7 +7,7 @@ import { clear, later } from '../game/news';
 import { LAT, LON } from '../render/atmosphere';
 import { U } from '../render/materials';
 import { button, el } from '../ui/dom';
-import { clink, pickUp } from './bottle/act';
+import { clink, pickUp, snap } from './bottle/act';
 import { Flask, Glint, REST, shade, spark } from './bottle/glass';
 import { dog } from './bottle/dog';
 import { GIVEN, lakeHat } from './bottle/hat';
@@ -189,7 +189,7 @@ export function bottle(g: Game) {
     if (!show) return;
     const s = show, was = s.t; s.t += dt;
     if (s.mine < 3) { // on, off, on, off, on, off
-      for (let i = 0; i < 3; i++) { const a = -1.95 + i * 0.62; if (was <= a && s.t > a) { g.garage.lamp(true); audio.play('click', 0.7); } if (was <= a + 0.33 && s.t > a + 0.33) { g.garage.lamp(false); audio.play('click', 0.5); s.mine = i + 1; } }
+      for (let i = 0; i < 3; i++) { const a = -1.95 + i * 0.62; if (was <= a && s.t > a) { g.garage.lamp(true); snap(); } if (was <= a + 0.33 && s.t > a + 0.33) { g.garage.lamp(false); snap(0.7); s.mine = i + 1; } }
       if (s.mine >= 3) s.t = max(0, s.t);
       return;
     }
