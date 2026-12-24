@@ -51,7 +51,7 @@ Far away the same eight are shown as plain boxes. Those go when the detailed chu
 
 All other buildings are dressed by rule, and a module that puts something on one of them has to say so.
 
-- `pipeline/build_houses.py` decides once for every building what it is: style, colours, which neighbours match, trade, number on the door. It writes `public/data/houses.bin` in a few seconds and leaves the chunks alone. `src/world/build/look.ts` turns that into windows, doors, bays, the edge of the roof and the porch.
+- `pipeline/build_houses.py` decides once for every building what it is: style, colours, which neighbours match, trade, number on the door. It writes `public/data/houses.bin` in a few seconds and leaves the chunks alone. Run it after every change of the chunks, or houses swap their clothes. `src/world/build/look.ts` turns that into windows, doors, bays, the edge of the roof and the porch.
 - Walls (`facades.ts`), steps, porches and roofs (`houseTrim.ts`) and the shader (`src/render/walls.ts`) share the measures of `floors()` and `frontOf()` in `look.ts`. Change them in all places at once, or a stair leads to a window.
 - Whoever hangs a sign, a door or a clock on a mapped building needs its walls to stay as they are. `src/world/hung.ts` lists these buildings: nothing sticks out of their walls, and they keep their colours and windows. The suite `houses` fails and names the place when one is missing. Then:
 
@@ -60,7 +60,7 @@ HUNG=1 node tests/sim/run.mjs houses && .venv/bin/python -I pipeline/build_house
 ```
 
 - Words on houses come from one picture, `src/render/signs.ts`: 24 rows of names, words and digits. The numbers in the shader (`letters`, `word`, `digits`) count its cells. All names are made up.
-- `Chunk.doors` lists every front door, of shops too, with four numbers each: x and z in chunk metres, the angle out, and how far one walks straight on.
+- `Chunk.doors` lists every front door, of shops too, with four numbers each: x and z in chunk metres, the angle out, and how far one walks straight on. The gardens (`yards.ts`) keep clear of them, and begin before the porches, whose floors `buildProps` gives as `pads`.
 - `STOOP`, porches and walks look for the sidewalk in the ground classes of the chunk. Where there is no room, the door is at the level of the sidewalk.
 - The shader for walls comes in two programs: one for homes, garages, roofs and trim, and with `BIG` one for buildings with shops and for the big ones. Long programs take some computers seconds to get ready, so keep them short: draw brick, stone or a line of letters once and decide before that where it goes, read soft noise from `nz`, and put a new feature into the program that needs it. `world.warm` has them made while the map loads.
 - Phones (`world.lite`) get `LITE`, with less behind the windows, and cornices, awnings and porches only close by. `DECO` adds wreaths and lights around Christmas (`uDeco`; the lights in the gardens have `uFest`, pumpkins stand on the steps, see `yards.ts`).

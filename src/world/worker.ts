@@ -17,9 +17,9 @@ import { flush, land } from './landings';
 export interface Clearing { ring: Float32Array; what: number; y?: number }
 export interface NearJob { id: number; type: 'near'; url: string; size: number; /** Number of the chunk, and the file that says how its houses are dressed. */ chunk: number; looks: string; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Spots in chunk metres in buildings that carry hand-made things (see hung.ts). */ hung?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[]; /** Bridges to straighten: a ring, a line and the heights along it. */ level?: Straight[]; /** Greatest height of the ground at each point of its grid, in centimetres. */ cap?: Int16Array; /** Benches to turn: x, z, yaw. */ face?: number[][]; /** Ends of bridges to put right, in chunk metres. */ land?: number[][]; /** Docks that lie on the water: a line in chunk metres, how far around it, and their height. */ float?: number[][]; /** Trees of modules: place in chunk metres, height, radius of the crown. */ plant?: number[][] }
 export interface Straight { ring: Float32Array; line: number[]; y: number[][] }
-export interface FarJob { id: number; type: 'far'; url: string; looks: string }
+export interface FarJob { id: number; type: 'far'; url: string; /** Not for what lies beyond the map: nothing is written down about the houses there. */ looks?: string }
 /** The same tile cut from small blocks, for the model in the lantern. `coarse` for phones. */
-export interface ModelJob { id: number; type: 'model'; url: string; coarse: boolean }
+export interface ModelJob { id: number; type: 'model'; url: string; looks: string; coarse: boolean }
 export type Job = NearJob | FarJob | PlanJob | BlockJob | ModelJob;
 
 const buffers = (o: unknown, out: Set<ArrayBuffer>) => {
@@ -182,7 +182,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
     }
     const p = await loadPack(j.url, j.type === 'near' ? 1 : 4), a = p.a;
     let res: Record<string, unknown>;
-    if (a.bstyle && j.type !== 'model') dress(a, await looksOf(j.looks), j.type === 'near' ? j.chunk : -1);
+    if (a.bstyle && j.looks) dress(a, await looksOf(j.looks), j.type === 'near' ? j.chunk : -1);
     if (j.type === 'near') {
       if (j.clear?.length) { clear(a, j.clear, j.size); clearDecks(a, j.clear, j.size); sow(a, j.clear, j.size); }
       if (j.plant?.length) plant(a, j.plant, j.size);

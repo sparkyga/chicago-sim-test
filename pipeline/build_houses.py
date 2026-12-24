@@ -4,7 +4,8 @@ the number on the front door.
 Real: year, height, storeys, outline, which walls touch, the kind of shop, most house numbers. Inferred: material, and the colour of the brick, by year
 and by part of the city (red pressed brick of the 1880s in Lincoln Park and Old Town, brown and buff of the 1910s further west and
 north). The city records no material. Reads buildings2.pkl and osm.pkl and writes public/data/houses.bin beside the chunks, in the
-order of the buildings in them. Run it after write_chunks.py; the game falls back to a lottery where the two do not match.
+order of the buildings in them. Run it after write_chunks.py; the game falls back to a lottery where the two do not match. Houses that
+only the chunks know, because somebody built them from a newer list, are taken over from there: without address, but with all the rest.
 """
 import gzip
 import json
@@ -98,10 +99,49 @@ def pick(r, *share):
     return len(share) - 1
 
 
+def unpack(path):
+    raw = path.read_bytes()
+    raw = gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw
+    n = struct.unpack("<I", raw[4:8])[0]
+    head = json.loads(raw[8:8 + n])["a"]
+    return lambda k: np.frombuffer(raw, "<" + head[k][0], head[k][2], 8 + n + head[k][1]) if k in head else np.zeros(0, int)
+
+
+def from_block(a, b, cx, cz, name):
+    """What a chunk says of its building b, in the words of buildings2.pkl."""
+    q0, q1 = int(a("bp0")[b]), int(a("bp0")[b + 1])
+    s, e = (int(a("rv0")[r]) for r in (a("pr0")[q0], a("pr0")[q0] + 1))
+    xy, y, g = a("vxy").reshape(-1, 2)[s:e] * 0.01, a("byear"), float(a("bgmed")[b]) * 0.01
+    ends, poly = np.roll(xy, -1, 0), shapely.Polygon([(cx + x, -(cz + z)) for x, z in xy])
+    return {"id": name, "poly": poly if poly.is_valid else poly.buffer(0), "parts": [([poly],)], "flags": {(0, 0, 0): a("vf")[s:e]} if poly.is_valid else {}, "tags": {}, "city": None, "h": float(a("pz1")[q0:q1].max()) * 0.01 - g, "gmed": g,
+            "year": int(y[b]) + 1800 if len(y) and y[b] else 0, "levels": float(a("bfl")[b]), "style": int(a("bstyle")[b]), "roof": True if a("proof")[q0] >= 0 else None,
+            "front": float(np.hypot(*(ends - xy).T)[(a("vf")[s:e] & 3) == 2].sum()), "seed": int(a("bseed")[b])}
+
+
 def main():
     B = pickle.loads((WORK / "buildings2.pkl").read_bytes())
     osm = pickle.loads((WORK / "osm.pkl").read_bytes())
     man = json.loads((OUT / "manifest.json").read_text())
+    # ---- which houses are in which chunk, in their order there ----
+    nx, nz, size_, x0, z0 = man["nx"], man["nz"], man["chunk"], man["x0"], man["z0"]
+    blocks = {(i, j): unpack(OUT / "c" / f"{i}_{j}.bin") for i, j, *_ in man["chunks"]}
+    cell = defaultdict(list)
+    for k, b in enumerate(B):
+        c = b["poly"].centroid
+        cell[int((-c.y - z0) // size_) * nx + int((c.x - x0) // size_)].append(k)
+    known, seq = len(B), {}
+    for (i, j), a in sorted(blocks.items()):
+        want, got, p, s = cell.get(j * nx + i, []), a("bseed"), 0, []
+        for b, seed in enumerate(got):
+            q = next((n for n in range(p, len(want)) if B[want[n]]["seed"] == seed), None)
+            if q is None:
+                s.append(len(B))
+                B.append(from_block(a, b, x0 + (i + 0.5) * size_, z0 + (j + 0.5) * size_, f"{i}_{j}_{b}"))
+            else:
+                s.append(want[q])
+                p = q + 1
+        seq[j * nx + i] = s
+    log("houses only the chunks know", len(B) - known, "and that no chunk has", known - sum(1 for s in seq.values() for q in s if q < known))
     geo = np.array([b["poly"] for b in B], object)
     tree = shapely.STRtree(geo)
     area = shapely.area(geo)
@@ -214,32 +254,14 @@ def main():
     num[garages] = num[own[shapely.STRtree(geo[own]).nearest(geo[garages])]]
     log("house numbers", int((num > 0).sum()), "of them on the map or in the records", sum(1 for b in B if b["style"] and (b["tags"].get("addr:housenumber") or (b["city"] or {}).get("label_hous"))))
     # ---- in the order of the chunks ----
-    nx, nz, size_, x0, z0 = man["nx"], man["nz"], man["chunk"], man["x0"], man["z0"]
-    have = {(c[0], c[1]) for c in man["chunks"]}
-    cell = defaultdict(list)
-    for k, b in enumerate(B):
-        c = b["poly"].centroid
-        i, j = int((c.x - x0) // size_), int((-c.y - z0) // size_)
-        if (i, j) in have:
-            cell[j * nx + i].append(k)
     at, order = [0], []
     for k in range(nx * nz):
-        order += cell.get(k, [])
+        order += seq.get(k, [])
         at.append(len(order))
     o = np.array(order)
-    # The chunks as they are must agree, or the houses would swap their clothes.
-    bad, rails, plats = 0, [], []
-    for i, j in sorted(have):
-        raw = (OUT / "c" / f"{i}_{j}.bin").read_bytes()
-        raw = gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw
-        n = struct.unpack("<I", raw[4:8])[0]
-        head = json.loads(raw[8:8 + n])["a"]
-        k = j * nx + i
-        want = np.array([B[q]["seed"] for q in o[at[k]:at[k + 1]]], np.uint16)
-        got = np.frombuffer(raw, "<u2", head["bseed"][2], 8 + n + head["bseed"][1]) if "bseed" in head else np.zeros(0, np.uint16)
-        bad += len(want) != len(got) or bool((want != got).any())
+    rails, plats = [], []
+    for (i, j), arr in sorted(blocks.items()):
         # Rails and platforms, for the houses beside them: a chunk knows nothing of what lies in the next one.
-        arr = lambda k: np.frombuffer(raw, "<" + head[k][0], head[k][2], 8 + n + head[k][1]) if k in head else np.zeros(0, int)
         cx, cz = x0 + (i + 0.5) * size_, z0 + (j + 0.5) * size_
         t0, xy = arr("t0").astype(int), arr("txy").reshape(-1, 2) * 0.01
         for a0, a1 in zip(t0, t0[1:]):
@@ -247,7 +269,6 @@ def main():
                 rails.append(shapely.LineString([(cx + x, -(cz + z)) for x, z in xy[a0:a1]]))
         di, dk, dxy = arr("di").reshape(-1, 3), arr("dk"), arr("dxy").reshape(-1, 2) * size_ / 65535
         plats += [shapely.Polygon([(cx - size_ / 2 + x, -(cz - size_ / 2 + z)) for x, z in dxy[q]]) for q in di if dk[q[0]] == PLATFORM]
-    log("chunks that do not match", bad, "of", len(have))
     beside = np.zeros(len(B), int)
     beside[np.unique(tree.query(np.array(rails, object), predicate="dwithin", distance=4.9)[1])] = 16
     beside[np.unique(tree.query(np.array(plats, object), predicate="dwithin", distance=4.4)[1])] += 32
