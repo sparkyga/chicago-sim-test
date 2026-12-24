@@ -36,7 +36,7 @@ const LAYER = (css) => {
     film.replaceChildren();
     const f = Math.round(t * 30), end = S.seconds, fades = (a, b, i = 0.3, o = 0.2) => Math.min(ease((t - a) / i), ease((b - t) / o));
     if (S.keys?.length) {
-      const row = div(S.hud ? 'keys' : 'keys side'), cap = (k, on) => { const e = div(`key${k === 'Space' ? ' bar' : k === 'Shift' ? ' wide' : k === 'Mouse' ? ' rat' : ''}${k !== 'Mouse' && down(press, code(k), f) ? ' on' : ''}`, on); if (k !== 'Mouse') e.textContent = k; else if (down(press, 'Mouse', f)) e.style.transform = `translate(${px(9 * Math.sin(t * 5.2))}, ${px(4 * Math.cos(t * 3.7))})`; };
+      const row = div(S.hud && S.caption?.at !== 'low' ? 'keys' : 'keys side'), cap = (k, on) => { const e = div(`key${k === 'Space' ? ' bar' : k === 'Shift' ? ' wide' : k === 'Mouse' ? ' rat' : ''}${k !== 'Mouse' && down(press, code(k), f) ? ' on' : ''}`, on); if (k !== 'Mouse') e.textContent = k; else if (down(press, 'Mouse', f)) e.style.transform = `translate(${px(9 * Math.sin(t * 5.2))}, ${px(4 * Math.cos(t * 3.7))})`; };
       row.style.opacity = fades(S.keysFrom ?? 0, S.keysTo ?? end, 0.18, 0.12);
       const four = ['W', 'A', 'S', 'D'].every((k) => S.keys.includes(k)); if (four) { const g = div('four', row); for (const k of 'WASD') cap(k, g); }
       for (const k of S.keys) if (!four || !'WASD'.includes(k)) cap(k, row);

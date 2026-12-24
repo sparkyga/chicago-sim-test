@@ -96,7 +96,7 @@ One day, from the first light to the last train. Whoever has seen it knows how t
   - What: comes up out of the water
   - Caption: "There is always a ladder"
 - **209-bench** · 0:30.5 · 1.5 s · camera A · 06-20 07:45
-  - Where: A bench at the lake, skyline behind
+  - Where: A bench by the Chess Pavilion near (2093, 930), skyline behind: 301 starts there
   - Camera: slow pull back from the shoulder
   - What: sits down, leans back, a bike passes in front
   - Caption: "Every bench is a seat"
@@ -105,7 +105,7 @@ One day, from the first light to the last train. Whoever has seen it knows how t
 ## The way, 0:32.0
 
 - **301-corner** · 0:32.0 · 2.5 s · camera D · 06-20 08:30 · interface on
-  - Where: From the bench of 209, over the shoulder
+  - Where: From the bench of 209 by the Chess Pavilion (2093, 930), the skyline ahead
   - Camera: the game's own view. The small map in the corner grows until it is the picture
   - What: first time that the whole interface is there: sign, clock, small map, points. The big map opens
   - Caption: "Where to?"
@@ -121,13 +121,13 @@ One day, from the first light to the last train. Whoever has seen it knows how t
   - What: the blue line runs through the streets from here to there, blocks and minutes appear
   - Caption: "It knows the way"
 - **304-walk** · 0:38.0 · 2.5 s · camera D · 06-20 08:50 · interface on
-  - Where: Southport Avenue or Clark Street toward Addison, shops, awnings, trees
+  - Where: Clark Street south of Addison
   - Camera: third person from low behind on a curve, dashes of the route on the ground lead on
   - What: passers-by, a dog, a bus; the sign with street and address counts up
   - Caption: "Real streets, real addresses"
   - Keys: `W`
 - **305-hood** · 0:40.5 · 1.5 s · camera D · 06-20 08:55 · interface on
-  - Where: Where the name of a neighborhood comes up (Lake View or Wrigleyville)
+  - Where: Addison Street under the Red Line
   - Camera: on, under the tracks of the L at Addison or Roscoe
   - What: the name of the neighborhood is announced, a train above
 - **306-skip** · 0:42.0 · 2 s · camera D · 06-20 09:00 · interface on
@@ -236,7 +236,7 @@ One day, from the first light to the last train. Whoever has seen it knows how t
   - What: a question with answers, one is picked, and the answer to it
   - Caption: "Do not ask for ketchup"
 - **503-wheel** · 1:17.0 · 2 s · camera D · 06-20 17:40 · interface on
-  - Where: A sidewalk with a view, Lincoln Park or Wells Street
+  - Where: The promenade beside the Chess Pavilion
   - Camera: third person of the game
   - What: the wheel of gestures opens, Wave is picked, the arm goes up
   - Caption: "Say hello"
