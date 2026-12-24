@@ -3,7 +3,6 @@ import { blockMaterial, carPoints, lampPoints, landMaterial, rowMaterial, setPla
 import { U } from '../render/materials';
 import type { BeyondTile, PlanGeo, RowGeo } from './build/beyond';
 import type { BoxGeo } from './build/buildings';
-import { C } from './classes';
 import type { World } from './world';
 
 /** public/data/beyond/index.json, written by pipeline/build_beyond.py. */
@@ -28,6 +27,8 @@ export class Beyond {
   ready = false;
   /** Ground classes around the map for the map picture: every 4 m, and every 16 m to the horizon. */
   sheets: { cls: Uint8Array; w: number; h: number; x: number; z: number; res: number }[] = [];
+  /** Outlines of the harbor walls in the lake, x and z of each corner. Their top is at 1.9 m. */
+  walls: Float32Array[] = [];
   /** Tells whoever draws a map that there is more to draw now. */
   onReady: (() => void)[] = [];
   private patches: Patch[] = [];
@@ -42,12 +43,6 @@ export class Beyond {
   private eye = new THREE.Vector3(1e9, 0, 0);
 
   constructor(private world: World) { this.root.name = 'beyond'; this.root.visible = false; }
-
-  /** Kind of ground at a point around the map, 0 where the fine plan does not reach or has not loaded. */
-  classAt(x: number, z: number) {
-    const q = this.sheets[1], u = q ? Math.floor((x - q.x) / q.res) : -1, v = q ? Math.floor((z - q.z) / q.res) : -1;
-    return u < 0 || v < 0 || u >= q.w || v >= q.h ? C.NONE : q.cls[v * q.w + u];
-  }
 
   /** Up to how far single houses, or rows of them, are drawn for an eye this high above the ground. */
   reach(up: number, what: 'one' | 'rows' = 'one') { const [a, b] = (this.world.lite ? LITE : FULL)[what]; return a + (b - a) * smooth(8, 150, up); }
@@ -113,6 +108,7 @@ export class Beyond {
     d.setAttribute('position', new THREE.BufferAttribute(P, 3)); d.setAttribute('cls', new THREE.BufferAttribute(p.decks.cls, 1)); d.setIndex(new THREE.BufferAttribute(p.decks.idx, 1));
     d.computeVertexNormals();
     for (const g of pieces(d, (v) => (Math.floor(P[v * 3] / 4096) + 8) * 16 + Math.floor(P[v * 3 + 2] / 4096) + 8)) this.add(new THREE.Mesh(g, this.mat.span), 0, 0, 0);
+    this.walls = p.walls;
     const [a, b] = [p.near, p.far];
     this.sheets = [{ cls: p.cls.far, ...size(p.cls.far, b.box), x: b.box[0], z: b.box[1] }, { cls: p.cls.near, ...size(p.cls.near, a.box), x: a.box[0], z: a.box[1] }];
     this.root.visible = true;

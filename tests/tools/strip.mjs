@@ -2,7 +2,8 @@
 //   node tests/tools/strip.mjs out.png [options] what [what ...]
 // What:
 //   emote:wave              a gesture of the player (src/game/emotes.ts)
-//   gait:stand@1.3          the player's figure walking or running at that speed; also air@-4 (up or down), swim@2.4, fly@17, stand@0
+//   gait:stand@1.3          the player's figure walking or running at that speed; also stand@1.3@old (a style from anim/gait.ts), stand@-2, air@-4 (up or down), swim@2.4, fly@17, stand@0
+//   path:leap               the player's figure led along a way, with starts, stops, turns, jumps, stairs: names in tests/sim/walker.mjs
 //   mode:walk@1.4           someone drawn by People (src/render/people.ts), with speed, or progress where the mode has one
 //   clip:walk               a recorded movement (src/anim/clips.ts)
 //   seat:bike               the rider of a vehicle (src/game/vehicles.ts)
@@ -14,11 +15,12 @@
 //   game:setup;;each        the whole game without drawing: `setup` runs once and gets s from tests/sim/boot.mjs, `each` before every frame gets t, dt, s
 // Options:
 //   --sheet gestures|modes|gaits|clips|seats|scenes      all of them, one row each
-//   --sides side,quarter    any of side, quarter, front, left, back, behind, rear, top     --n 8 moments   --size 130x210   --zoom 1
+//   --sides side,quarter    any of side, quarter, front, left, back, behind, rear, top; in the game also camera: what the player sees of the figure and of what is near     --n 8 moments   --size 130x210   --zoom 1
 //   --from 0 --to 2         seconds    --at 0,0.1,0.25  exact moments    --slow 2  time stretched
 //   --trail                 the paths of hands (red right, blue left), feet (orange, green) and hips (gray)      --ghost 3  that many fainter figures in between
 //   --focus wristR --zoom 4     close up: hips, head, neck, shoulderR, elbowR, wristR, hipR, kneeR, ankleR, toeR
 //   --go                    the figure moves along the ground instead of the ground under it       --curves knee,elbow,hip,...  angles below ("all" for all)
+//   --near 1.2              in the game: also what is within that many metres, such as the bench, the wheel, the club
 //   --look '{"top":"hoodie"}'   clothes of the player     --with file.ts  a module of yours, given to the code as X     --cols 2  rows side by side     --numbers  prints the angles
 // What is under the floor is magenta. The marks on the ground move with it, 25 cm apart: a foot that carries weight keeps its mark.
 import { spawnSync } from 'node:child_process';

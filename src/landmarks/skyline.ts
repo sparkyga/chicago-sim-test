@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Game } from '../game/game';
+import type { Solids } from '../world/collision';
 import { loadPack, type Pack } from '../world/format';
 import { Massing, type Ring } from './skyline/massing';
 import { lampMaterial, towerMaterial } from './skyline/material';
@@ -23,6 +24,7 @@ async function build(g: Game) {
   pier(m, lamps);
   const far = new Massing(p.m.y); // by themselves, or all of downtown would count as in view whenever one looks out on the lake
   cribs(far, lamps);
+  quays(g, lamps);
   await breath();
   const add = (q: THREE.BufferGeometry, mat: THREE.Material) => { const o = new THREE.Mesh(q, mat); root.add(o); return o; };
   const mat = towerMaterial();
@@ -48,6 +50,23 @@ function outlines(m: Massing, { a, m: q }: Pack): Lamp[] {
     if (h > 150) L.push([x, g + h + 2, z, h > 215 ? s : -1, 0.9]);
   }
   return L;
+}
+
+/** The harbor walls and lights that a boat can get to: solid while somebody is near, and a place to climb out on. */
+function quays({ world, sites }: Game, lamps: Lamp[]) {
+  const near = (x: number, z: number) => world.within(x, z, 110);
+  let n = 0;
+  const put = (x: number, z: number, r: number, solids: Partial<Solids>) => sites.add({ id: `quay-${n++}`, x, z, r: 200 + r, build: () => ({ solids }) });
+  const walls = () => {
+    for (const r of world.beyond.walls) {
+      const b = [1e9, -1e9, 1e9, -1e9];
+      for (let k = 0; k < r.length; k += 2) { b[0] = Math.min(b[0], r[k]); b[1] = Math.max(b[1], r[k]); b[2] = Math.min(b[2], r[k + 1]); b[3] = Math.max(b[3], r[k + 1]); }
+      // Its corners may all be out of reach, and its middle not.
+      find: for (let k = 0; k < r.length; k += 2) for (let f = 0; f < 1; f += 0.1) if (near(r[k] + (r[(k + 2) % r.length] - r[k]) * f, r[k + 1] + (r[(k + 3) % r.length] - r[k + 1]) * f)) { put((b[0] + b[1]) / 2, (b[2] + b[3]) / 2, Math.hypot(b[1] - b[0], b[3] - b[2]) / 2, { prisms: [{ minX: b[0], maxX: b[1], minZ: b[2], maxZ: b[3], z0: -3, z1: 1.9, rings: [r], style: -1 }] }); break find; }
+    }
+  };
+  if (world.beyond.ready) walls(); else world.beyond.onReady.push(walls); // they are drawn with the city around the map
+  for (const [x, y, z] of lamps) if (y < 30 && near(x, z) && world.surface(x, z).water) put(x, z, 0, { posts: [{ x, z, r: 3.1, y0: -3, y1: 3.2 }, { x, z, r: 1.7, y0: 3, y1: y }] });
 }
 
 /** All aircraft lamps in one set of points. */

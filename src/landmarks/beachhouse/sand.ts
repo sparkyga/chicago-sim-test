@@ -9,13 +9,13 @@ import { Shape } from '../../world/build/shape';
 import { facing, NET, type P3, rod } from '../shows/kit';
 import { Ball } from './ball';
 
-/** Volleyball courts as mapped: middle x and z, and the turn of the long side. */
+/** Volleyball courts as mapped: middle x and z, and the turn of the long side. The last one of them, and the one in the park south of the lagoon,
+ *  are played on: landmarks/volley.ts puts those up. */
 export const COURTS: [number, number, number][] = [
   [2182.7, 710.4, 2.612], [2187.7, 701.4, 2.612], [2192.7, 692.5, 2.612], [2197.9, 684.1, 2.612], [2203.2, 675.2, 2.612],
   [2200.4, 722.5, 2.612], [2205.3, 713.5, 2.612], [2210.4, 704.6, 2.612], [2215.5, 696.2, 2.612], [2220.9, 687.3, 2.612],
-  [2218.8, 734.0, 2.612], [2223.7, 725.1, 2.612], [2228.8, 716.2, 2.612], [2234.0, 707.8, 2.612],
+  [2218.8, 734.0, 2.612], [2223.7, 725.1, 2.612], [2228.8, 716.2, 2.612],
 ];
-export const PARK_COURT: [number, number, number] = [1655.3, 412.9, 1.866];
 /** Towels: x, z, turn (the feet point along local +x, toward the water), colour, and whether an umbrella stands beside it. */
 export const TOWELS: [number, number, number, number, boolean][] = [[2134, 651, 0.95, 0xe05a3a, true], [2136.6, 653.2, 0.85, 0x3f8fd0, false], [2147, 657.5, 1.0, 0xf2b84b, true], [2121.5, 641, 0.9, 0x3f8f5b, true], [2124.2, 643.4, 1.05, 0xe08bab, false], [2163, 661, 0.95, 0x6d4a86, true], [2165.6, 663.4, 0.9, 0x8fcbe8, false]];
 /** Lifeguard chairs: x, z, turn toward the lake. */
@@ -72,15 +72,6 @@ export function sand(g: Game): Built {
     B.block([[-1.9, -0.32], [1.9, -0.32], [1.9, 0.32], [-1.9, 0.32]].map(([u, v]) => [x - O.x + u * Math.cos(a) + v * Math.sin(a), z - O.z - u * Math.sin(a) + v * Math.cos(a)] as [number, number]), h - 0.2, h + 0.6);
   }
   const ball = new Ball(g, [2185.6, 707.2]);
-  g.stage.scene.add(ball.mesh);
-  return B.built({ extra: [new THREE.Mesh(geometry(nets.done()), NET)], update: (dt) => ball.update(dt), dispose: () => { ball.mesh.removeFromParent(); ball.mesh.geometry.dispose(); } });
-}
-
-/** The single net in the park south of the lagoon. */
-export function park(g: Game): Built {
-  const B = new Builder(PARK_COURT[0], g.world.surface(PARK_COURT[0], PARK_COURT[1]).y, PARK_COURT[1], 0), ball = new Ball(g, [PARK_COURT[0] + 1.6, PARK_COURT[1] + 2.6]);
-  const nets = new Shape();
-  court(g, B, nets, PARK_COURT, 14, 8);
   g.stage.scene.add(ball.mesh);
   return B.built({ extra: [new THREE.Mesh(geometry(nets.done()), NET)], update: (dt) => ball.update(dt), dispose: () => { ball.mesh.removeFromParent(); ball.mesh.geometry.dispose(); } });
 }

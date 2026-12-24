@@ -1,0 +1,30 @@
+diff --git a/src/landmarks/exteriors/oakbeach.ts b/src/landmarks/exteriors/oakbeach.ts
+index 3034d7a..58c6f82 100644
+--- a/src/landmarks/exteriors/oakbeach.ts
++++ b/src/landmarks/exteriors/oakbeach.ts
+@@ -2,6 +2,7 @@ import { M } from '../../game/art';
+ import type { Game } from '../../game/game';
+ import { C } from '../../world/classes';
+ import { chair as guard, LADDER } from '../beachhouse/sand';
++import { onCourt } from '../volley/court';
+ import { repave } from '../ground';
+ import { sit } from '../shows/kit';
+ import { vacate } from './house';
+@@ -183,7 +184,7 @@ export function sand(k: Kit) {
+   // Umbrellas lean a little, towels lie with their feet to the water and follow the sand.
+   const K = [0xd8443a, 0x2f86c5, 0xf2c93a, 0x3f9d6b, 0xe07fae, 0x6d4a86], q = k.at(k.x, k.z, 0, k.y), D = q.draw, T = q.thin, spots: XZ[] = [];
+   for (let i = 0; i < 600 && spots.length < 24; i++) {
+-    const x = 2188 + rnd() * 140, z = 1800 + rnd() * 175; if (!on(x, z) || spots.some(([a, b]) => Math.hypot(a - x, b - z) < 9) || GUARDS.some(([a, b]) => Math.hypot(a - x, b - z) < 12) || Math.hypot(x - 2250, z - 1891) < 6) continue;
++    const x = 2188 + rnd() * 140, z = 1800 + rnd() * 175; if (!on(x, z) || onCourt(x, z) || spots.some(([a, b]) => Math.hypot(a - x, b - z) < 9) || GUARDS.some(([a, b]) => Math.hypot(a - x, b - z) < 12) || Math.hypot(x - 2250, z - 1891) < 6) continue;
+     spots.push([x, z]); const n = spots.length, c = K[n % 6], a = 0.75 + (rnd() - 0.5) * 0.5, ca = Math.cos(a), sa = Math.sin(a), X = x - k.x, Z = z - k.z, y = (u: number, v: number) => W.surface(u, v).y - k.y, g = y(x, z), tilt = 0.3, w = (u: number, v: number, h: number): P3 => [X + u * ca + v * sa, g + h, Z - u * sa + v * ca];
+     if (n % 4) { D.beam(w(0, 0, -0.2), w(tilt, 0, 2.3), 0.045, 0xe9e4d6); q.post(X, Z, 0.07, g - 0.2, g + 2.2); for (let e = 0; e < 8; e++) { const v = (t: number, r: number, h: number): P3 => w(tilt * 0.9 + Math.cos(t) * r, Math.sin(t) * r, h - Math.cos(t) * r * 0.13), s = (e / 8) * 6.2832, f = ((e + 1) / 8) * 6.2832, m = e % 2 ? 0xf6f3ea : c; T.quad(v(f, 1.2, 1.98), v(s, 1.2, 1.98), v(s, 0.02, 2.4), v(f, 0.02, 2.4), m, M.FABRIC); T.quad(v(f, 1.2, 1.84), v(s, 1.2, 1.84), v(s, 1.2, 1.98), v(f, 1.2, 1.98), m, M.FABRIC); } }
+     for (const s of n % 3 ? [0.95, -0.8] : [0.95]) { const t = K[(n * 3 + (s > 0 ? 1 : 4)) % 6]; for (let i = 0; i < 5; i++) { const v = (u: number, e: number): P3 => { const px = X + u * ca + e * sa, pz = Z - u * sa + e * ca; return [px, y(px + k.x, pz + k.z) + 0.035, pz]; }, u0 = -0.6 + i * 0.38; D.quad(v(u0, s + 0.42), v(u0 + 0.38, s + 0.42), v(u0 + 0.38, s - 0.42), v(u0, s - 0.42), i % 2 ? 0xf6f3ea : t, M.FABRIC); } }
+@@ -193,7 +194,7 @@ export function sand(k: Kit) {
+   // White rowing boats laid out like a flower beside the first chair, and crates with the gear.
+   const [bx, bz] = [2246, 1861];
+   if (on(bx, bz, 5)) for (let i = 0; i < 6; i++) { const a = i * 1.047 + 0.3, x = bx + Math.cos(a) * 2.9 - k.x, z = bz - Math.sin(a) * 2.9 - k.z, p = k.at(x + k.x, z + k.z, a); p.draw.tube([[-1.75, 0.32, 0], [-1.4, 0.3, 0], [-0.4, 0.26, 0], [0.7, 0.27, 0], [1.4, 0.36, 0], [1.9, 0.5, 0]], [[0.42, 0.24], [0.56, 0.28], [0.64, 0.3], [0.56, 0.29], [0.3, 0.24], [0.04, 0.1]], 10, 0xf4f3ee, M.GLOSS); p.draw.tube([[-1.5, 0.545, 0], [-0.4, 0.545, 0], [0.7, 0.55, 0], [1.4, 0.59, 0]], [[0.44, 0.03], [0.53, 0.03], [0.45, 0.03], [0.2, 0.03]], 8, 0x8a9296); for (const u of [-0.9, 0.2]) p.draw.box(u, 0.58, 0, 0.24, 0.05, 1.12 - Math.abs(u) * 0.2, 0xc9a06a, M.BOARDS); p.block([[-1.7, -0.55], [1.5, -0.55], [1.5, 0.55], [-1.7, 0.55]], -0.2, 0.62); }
+-  for (const [x, z, a] of [[2231, 1884, 0.5], [2235.5, 1887.6, 0.5], [2292, 1930, 0.4]]) if (on(x, z, 2)) { const p = k.at(x, z, a); p.box(0, 0.8, 0, 1.9, 1.7, 1.5, 0xe3d7b8, 0, 'b'); p.draw.box(0, 1.66, 0, 2.0, 0.07, 1.6, 0xcfc3a3); p.draw.box(0.96, 0.8, 0, 0.03, 1.3, 1.1, 0xd6caa9); }
++  for (const [x, z, a] of [[2231, 1884, 0.5], [2235.5, 1887.6, 0.5], [2292, 1930, 0.4]]) if (on(x, z, 2) && !onCourt(x, z)) { const p = k.at(x, z, a); p.box(0, 0.8, 0, 1.9, 1.7, 1.5, 0xe3d7b8, 0, 'b'); p.draw.box(0, 1.66, 0, 2.0, 0.07, 1.6, 0xcfc3a3); p.draw.box(0.96, 0.8, 0, 0.03, 1.3, 1.1, 0xd6caa9); }
+ }
+ 
+ export function oakStreet(g: Game) {

@@ -20,7 +20,7 @@ export interface BeyondTile {
 export interface BlockJob { id: number; type: 'blocks'; high: boolean; parts: { data: ArrayBuffer; x: number; z: number }[] }
 export interface PlanJob { id: number; type: 'plan'; url: string; /** Half the detail, for phones. */ lite: boolean }
 export interface LandGeo { x: number; z: number; pos: Float32Array; nrm: Int8Array; cls: Uint8Array; idx: Uint16Array | Uint32Array }
-export interface PlanGeo { near: Sheet; far: Sheet; land: LandGeo[]; decks: { pos: Float32Array; cls: Uint8Array; idx: Uint32Array }; cls: { near: Uint8Array; far: Uint8Array } }
+export interface PlanGeo { near: Sheet; far: Sheet; land: LandGeo[]; decks: { pos: Float32Array; cls: Uint8Array; idx: Uint32Array }; /** Outlines of the walls in the lake. */ walls: Float32Array[]; cls: { near: Uint8Array; far: Uint8Array } }
 /** A picture of the ground: colours, and in alpha what kind of ground it is. */
 export interface Sheet { px: Uint8Array; w: number; h: number; box: [number, number, number, number] }
 
@@ -115,8 +115,10 @@ export function buildPlan(p: Pack, lite: boolean): PlanGeo {
   };
   lay(a.lx as Int16Array, a.ly as Int16Array, a.ln, a.lk as Uint8Array, false);
   lay(a.wx as Int16Array, null, a.wn, a.wk as Uint8Array, true);
+  const walls: Float32Array[] = [];
+  for (let i = 0, o = 0; i < a.wn.length; o += a.wn[i++]) if (!(a.wk[i] & 16)) walls.push(Float32Array.from({ length: a.wn[i] * 2 }, (_, k) => a.wx[o * 2 + k] * m.unit));
   const land = [...G.values()].map((g): LandGeo => ({ x: g.x, z: g.z, pos: new Float32Array(g.pos), nrm: new Int8Array(g.nrm), cls: new Uint8Array(g.cls), idx: packIndex(new Uint32Array(g.idx), g.pos.length / 3) }));
-  return { near, far, land, decks: { pos: (a.dp as Float32Array).slice(), cls: (a.dk as Uint8Array).slice(), idx: (a.di as Uint32Array).slice() }, cls: { near: (a.a as Uint8Array).slice(), far: (a.b as Uint8Array).slice() } };
+  return { near, far, land, decks: { pos: (a.dp as Float32Array).slice(), cls: (a.dk as Uint8Array).slice(), idx: (a.di as Uint32Array).slice() }, walls, cls: { near: (a.a as Uint8Array).slice(), far: (a.b as Uint8Array).slice() } };
 }
 
 /** Colours for a raster of ground classes. Roofs differ from cell to cell. `step` 2 makes one pixel of four. */
