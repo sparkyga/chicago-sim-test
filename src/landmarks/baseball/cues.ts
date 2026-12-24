@@ -185,7 +185,13 @@ export class Words {
   /** At a place in the world. A big one stands below its place, but always between a card and the messages; a phone has no room for more than one place between them. */
   at(slot: number, t: string, x: number, y: number, z: number, seconds: number, px = 30, big = false) { this.put(slot, t, x, y, z, seconds, px, big, big && this.g.hud.touch); }
   /** On the screen: shares of its width and height, from the left and from the top. */
-  on(slot: number, t: string, u: number, v: number, seconds: number, px = 30) { this.put(slot, t, u, v, NaN, seconds, px, false, false); }
+  on(slot: number, t: string, u: number, v: number, seconds: number, px = 30) {
+    this.put(slot, t, u, v, NaN, seconds, px, false, false);
+    // Not on the panel in the corner, which reaches far across a small window: right above it then. Measured once, when the word appears.
+    const w = this.list[slot], p = document.querySelector?.('.hud .ride')?.getBoundingClientRect?.(); if (!p?.width) return;
+    w.e.hidden = false; const wide = w.e.offsetWidth / 2, high = w.e.offsetHeight / 2;
+    if (u * innerWidth + wide > p.left - 6 && u * innerWidth - wide < p.right + 6 && v * innerHeight + high > p.top - 6 && v * innerHeight - high < p.bottom) w.y = (p.top - 6 - high) / innerHeight;
+  }
   /** The height for a headline: on a phone held upright it goes below the messages. */
   high(v: number) { const t = this.g.hud.touch; return v + (t ? (innerWidth < innerHeight ? 0.085 : 0.02) : 0); }
   clear(slot = -1) { this.list.forEach((w, i) => { if (slot < 0 || i === slot) { w.t = 0; w.e.hidden = true; } }); }
