@@ -33,7 +33,7 @@ export const STRAYS: Stray[] = [
   { n: 8, hood: 'Sheffield & DePaul', midi: 60, beats: 2, on: 12, look: BULL(1.05, BROWN), at: [84.45, -974.4], a: W, stand: [86, -972.8], reach: 4.5, way: [[84.3, -977], [83.6, -1000.5], [77, -1002]] },
   { n: 9, hood: 'Bucktown', midi: 72, beats: 1, on: 14, look: PUP(0.95, SAND), at: [-1818.7, 481.35], a: S, stand: [-1818.7, 512], reach: 45, way: [] },
   { n: 10, hood: 'Roscoe Village', midi: 69, beats: 1, on: 15, look: COW(0.75, TAN), at: [-2842, -2582.72], a: N, stand: [-2840, -2581], reach: 4.5, way: [[-2846, -2582.4], [-2852, -2589.4], [-2852.4, -2595]] },
-  { n: 11, hood: 'Northalsted', midi: 67, beats: 1, on: 16, look: { ...COW(0.88, BROWN), wet: true }, at: [306.5, -2236.4], a: N, stand: [308.5, -2235], reach: 4.5, way: [[320.5, -2236.2], [323.8, -2239.5], [324, -2247]] },
+  { n: 11, hood: 'Northalsted', midi: 67, beats: 1, on: 16, look: { ...COW(0.88, BROWN), wet: true }, at: [306.5, -2236.4], a: N, stand: [308.5, -2235], reach: 4.5, way: [[308.5, -2233.4], [323.6, -2233.4], [324.4, -2239.5], [324, -2247]] },
   { n: 12, hood: 'East Village', midi: 64, beats: 1, on: 17, look: { ...BULL(0.92, DARK, 0.3), wet: true }, at: [-2042.4, 2255.3], a: -0.75, stand: [-2041, 2257.4], reach: 5, way: [[-2042.6, 2254.2], [-2042.6, 2251.6], [-2043.1, 2249.6], [-2043.1, 2240.4], [-2041.4, 2239], [-2033, 2239]] },
   { n: 13, hood: 'Near North Side', midi: 67, beats: 6, on: 18, look: COW(0.84, TAN), at: [146.0, 1629], a: N, stand: [148.2, 1629], reach: 6, way: [[147.5, 1626.2], [147.4, 1618], [146.9, 1612], [140, 1610.5]] },
   { n: 14, hood: 'Ukrainian Village', midi: 69, beats: 1, on: 24, look: COW(0.78, DARK), at: [-2703.8, 1919.7], a: E, stand: [-2699, 1919.7], reach: 5, way: [[-2687.8, 1946.7], [-2687.8, 1955]] },
