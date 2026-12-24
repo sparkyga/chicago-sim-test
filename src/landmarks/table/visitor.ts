@@ -27,7 +27,7 @@ export class Visitor {
     if (!this.hand) { this.make ??= handmade(true); const t0 = performance.now(); let r = this.make.next(); while (!r.done && performance.now() - t0 < 3) r = this.make.next(); if (r.done) { this.hand = new Hand(r.value, { ...g.store.data.look, skin: 'tan' }, WOOL); this.hand.big.visible = false; T.sky.add(this.hand.big); } return; }
     if ((this.wait -= dt) > 0) return; this.wait = 0.25;
     // From below, close enough, and for a good second.
-    const P = g.player, near = T.out.list.find((p) => { const d = hypot(p.x - P.x, p.z - P.z), [x, y, z] = T.out.top(p); return p.mesh && d < 300 && P.y < p.y + thing(p.id).high * 0.5 && (seen(g, x, y - 3, z, 6) || seen(g, p.x, p.y + thing(p.id).high * 0.6, p.z, 8)); });
+    const P = g.player, near = T.out.list.find((p) => { const d = hypot(p.x - P.x, p.z - P.z), [x, y, z] = T.out.top(p); return p.mesh && d < 400 && P.y < p.y + thing(p.id).high * 0.5 && (seen(g, x, y - 3, z, 6) || seen(g, p.x, p.y + thing(p.id).high * 0.6, p.z, 8)); });
     this.look = near && !g.act ? this.look + 0.25 : 0; if (near && this.look >= 1.5) this.begin(near);
   }
   begin(p: Placed) {

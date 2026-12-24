@@ -97,7 +97,7 @@ export class Hand {
   constructor(geo: THREE.BufferGeometry, l: Look, sleeve?: number) {
     this.uSkin.value.setHex(pick(SKIN, l.skin).color, THREE.SRGBColorSpace); this.uSleeve.value.setHex(sleeve ?? pick(TOPS, l.top).color, THREE.SRGBColorSpace);
     const uniforms = { uSkin: this.uSkin, uSleeve: this.uSleeve };
-    this.small = new THREE.Mesh(geo, cosy('hand', { uniforms: { ...uniforms, uB: this.uB }, vHead: BEND, vertex: BENT('P', 'N'), fHead: LOOKS, color: 'c = handColor(gloss); float rim = pow(1.0 - max(dot(n, V), 0.0), 3.0); glow = c * rim * 0.12; gloss *= 0.6;' }));
+    this.small = new THREE.Mesh(geo, cosy('hand', { uniforms: { ...uniforms, uB: this.uB }, vHead: BEND, vertex: BENT('P', 'N'), fHead: LOOKS, color: 'c = handColor(gloss) * 1.22; float rim = pow(1.0 - max(dot(n, V), 0.0), 3.0); glow = c * rim * 0.12; gloss *= 0.6;' }));
     const m = lambert({ name: 'bighand', uniforms: { ...uniforms, uB: this.uC, uSkyFade: SKY_FADE }, vHead: BEND, vNormal: `vec3 pv, nv; ${BENT('pv', 'nv')}\nvec3 objectNormal = nv;`, vBegin: 'transformed = pv;', fHead: `${LOOKS}\nuniform vec2 uSkyFade;`,
       // By night the lamps of the city light it from below.
       color: 'float shine; vec3 c = handColor(shine); diffuseColor.rgb = c; float under = max(0.0, 0.35 - n.y); glow = c * (vec3(1.0, 0.60, 0.30) * 0.085 * under + vec3(0.30, 0.42, 0.75) * 0.05 * (0.5 + 0.5 * n.y)) * uNight + shine * 0.10 * skyAt(reflect(-V, n));', glow: '' });

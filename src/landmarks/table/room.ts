@@ -4,6 +4,7 @@ import { geometry } from '../../render/models';
 import { Shape } from '../../world/build/shape';
 import { Prints, words, type P3 } from '../shows/kit';
 import { cosy, furnish, K, moves } from './light';
+import type { Thing } from './things';
 import { BX, BZ, DOOR, HALF, HIGH, INNER, R, RIM, side, TABLE, TURN } from './plan';
 
 const IRON = 0x3f554b, WOOD = 0x8a5a34, DARK = 0x5b3a22, PALE = 0xc49a66, BRASS = 0xd2aa57, PAPER = 0xf3ead6;
@@ -18,6 +19,10 @@ export const SHELF = { i: 1, y: 1.02, d: 0.36, w: 1.9 };
 export const slot = (k: number): P3 => pane(SHELF.i, (k - 2.5) * 0.3, SHELF.y + 0.03, SHELF.d);
 export const CHAIR = { x: -1.75, z: 1.12, a: 0.35 };
 export const DESK = { i: 2, y: 0.76, d: 0.42 };
+/** In front of each of them stands a magnifying glass, or nobody would see what it is: height of its middle over the stand, and its radius. */
+export const LENS = { y: 0.125, r: 0.082 };
+/** How large a thing is seen through its glass. */
+export const magnify = (t: Thing) => 0.128 / Math.max(t.high, ...t.solid.map((l) => 2 * (Math.abs(l[2]) * 0.6 + l[4])));
 /** The wet ring of the mug, where the steam comes from. */
 export const MUG: P3 = pane(DESK.i, 0.42, DESK.y, 0.34);
 
@@ -62,7 +67,7 @@ export function furnished(card: THREE.Texture): Furnished {
 export const swing = (door: THREE.Object3D, k: number) => { door.rotation.y = inward(DOOR) + k * 1.35; };
 
 const glassy = () => cosy('glass', { both: true, clear: true, vertex: '', color: /* glsl */ `float f = pow(1.0 - abs(dot(n, V)), 3.0); alpha = 0.05 + 0.5 * f; c = vec3(0.0); vec3 r = reflect(-V, n), q = uLamp.xyz - p; float s = max(dot(r, normalize(q)), 0.0);
-  glow = mix(vec3(0.55, 0.65, 0.66), vec3(0.30, 0.22, 0.14), uNight) * (0.25 + f) + vec3(1.0, 0.78, 0.5) * uLamp.w * (pow(s, 420.0) * 1.6 + pow(s, 24.0) * 0.12); alpha = min(1.0, alpha + 0.8 * pow(s, 420.0));` });
+  glow = mix(vec3(0.55, 0.65, 0.66), vec3(0.30, 0.22, 0.14), uNight) * (0.25 + f) + vec3(1.0, 0.70, 0.36) * uLamp.w * (pow(s, 420.0) * 0.55 + pow(s, 24.0) * 0.07); alpha = min(1.0, alpha + 0.5 * pow(s, 420.0));` });
 
 function table(S: Shape) {
   const x = BX + RIM, z = BZ + RIM, y = TABLE;
@@ -98,6 +103,7 @@ function shelf(S: Shape, prints: Prints) {
   // A turned stand under each of the six, and its label.
   ['DUCK', 'HOT DOG', 'BASEBALL', 'QUEEN', 'UMBRELLA', 'LEFT BOOT'].forEach((t, k) => {
     const p = slot(k); S.cyl(p[0], p[2], SHELF.y + 0.015, SHELF.y + 0.03, 0.05, 0.043, 20, DARK, K.WOOD);
+    const [c, e] = side(SHELF.i), n = 28, at = (a: number, r: number, o: number): P3 => [p[0] - e * Math.cos(a) * r - c * o, p[1] + LENS.y + Math.sin(a) * r, p[2] + c * Math.cos(a) * r - e * o]; for (let i = 0; i < n; i++) { const a = (i / n) * 2 * Math.PI, b = ((i + 1) / n) * 2 * Math.PI; S.beam(at(a, LENS.r, 0.012), at(b, LENS.r, 0.012), 0.009, BRASS, K.BRASS); } S.beam([p[0] - c * 0.012, p[1], p[2] - e * 0.012], at(-Math.PI / 2, LENS.r, 0.012), 0.012, BRASS, K.BRASS); S.beam(at(-Math.PI / 2, LENS.r + 0.002, 0.012), at(-Math.PI / 2, LENS.r + 0.025, 0.012), 0.02, BRASS, K.BRASS);
     const l = prints.paint(150, 40, (c, W, H) => { c.fillStyle = '#efe4c8'; c.fillRect(0, 0, W, H); c.strokeStyle = '#8a7447'; c.lineWidth = 2; c.strokeRect(3, 3, W - 6, H - 6); words(c, t, W / 2, H / 2, W * 0.86, H * 0.62, '#3a2a18', 700); }), u = (k - 2.5) * 0.3, q = SHELF.d + 0.172;
     prints.quad(l, pane(i, u - 0.055, SHELF.y - 0.014, q), pane(i, u + 0.055, SHELF.y - 0.014, q), pane(i, u + 0.055, SHELF.y + 0.014, q), pane(i, u - 0.055, SHELF.y + 0.014, q));
   });

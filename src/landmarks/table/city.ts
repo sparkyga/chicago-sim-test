@@ -5,7 +5,9 @@ import { C } from '../../world/classes';
 import type { ModelGeo } from '../../world/build/model';
 import type { Fleet } from '../trains/fleet';
 import { HEADWAY, type Line } from '../trains/line';
-import { cosy } from './light';
+import { geometry } from '../../render/models';
+import { Shape } from '../../world/build/shape';
+import { cosy, furnish, K } from './light';
 import { BX, BZ, CX, CZ, onTable, RIM, SCALE, TABLE, TALL } from './plan';
 
 const { min, max, round, hypot } = Math;
@@ -120,7 +122,7 @@ const blockMaterial = () => cosy('blocks', {
       c *= mix(0.50, 1.0, smoothstep(0.0, 0.0085, y));
       vec2 t = normalize(vec2(-n.z, n.x) + 1e-5), q = vec2(dot(p.xz, t) / 0.0021, y / 0.0021); float w = max(fwidth(q.x), fwidth(q.y));
       vec2 f = fract(q); float hole = band(f.x, 0.28, 0.72, w) * band(f.y, 0.3, 0.8, w), on = step(1.0 - uLitP * 0.75, h21(floor(q) + seed)), far = smoothstep(0.5, 1.3, w);
-      c *= 1.0 - 0.35 * mix(hole, 0.22, far); glow = vec3(1.0, 0.68, 0.34) * uNight * mix(hole * on, 0.16 * uLitP, far) * 1.25 * smoothstep(0.0, 0.0012, y);
+      c *= 1.0 - 0.35 * mix(hole, 0.22, far); glow = vec3(1.0, 0.68, 0.34) * uNight * mix(hole * on, 0.30 * uLitP, far) * 1.7 * smoothstep(0.0, 0.0012, y);
     }
     ${SNOWY}`,
 });
@@ -160,7 +162,7 @@ export class Threads {
   constructor(private fleet: () => { fleet: Fleet; lines: Line[] } | undefined) {
     const b = new THREE.BoxGeometry(1, 1, 1); this.geo.index = b.index; this.geo.setAttribute('position', b.getAttribute('position')); this.geo.setAttribute('normal', b.getAttribute('normal'));
     this.geo.setAttribute('a', new THREE.InstancedBufferAttribute(new Float32Array(400 * 3), 3).setUsage(THREE.DynamicDrawUsage)); this.geo.setAttribute('b', new THREE.InstancedBufferAttribute(new Float32Array(400 * 3), 3).setUsage(THREE.DynamicDrawUsage)); this.geo.setAttribute('tint', new THREE.InstancedBufferAttribute(this.hue, 4, true).setUsage(THREE.DynamicDrawUsage));
-    this.mesh = new THREE.Mesh(this.geo, cosy('threads', { vHead: 'attribute vec3 a, b;\nattribute vec4 tint;\nvarying vec3 vT;', vertex: 'vec3 d = b - a, u = normalize(d + vec3(1e-6)), s = normalize(vec3(-u.z, 0.0, u.x)); P = mix(a, b, position.x + 0.5) + u * position.x * 0.0008 + s * position.z * 0.0034 + vec3(0.0, position.y * 0.0030, 0.0); N = u * normal.x + s * normal.z + vec3(0.0, normal.y, 0.0); vT = pow(tint.rgb, vec3(2.2));', fHead: 'varying vec3 vT;', color: 'c = vT * 0.4; glow = mix(vT, vec3(1.0, 0.85, 0.6), 0.35) * (0.9 + 1.1 * uNight);' }));
+    this.mesh = new THREE.Mesh(this.geo, cosy('threads', { vHead: 'attribute vec3 a, b;\nattribute vec4 tint;\nvarying vec3 vT;', vertex: 'vec3 d = b - a, u = normalize(d + vec3(1e-6)), s = normalize(vec3(-u.z, 0.0, u.x)); P = mix(a, b, position.x + 0.5) + u * position.x * 0.0008 + s * position.z * 0.0034 + vec3(0.0, position.y * 0.0030, 0.0); N = u * normal.x + s * normal.z + vec3(0.0, normal.y, 0.0); vT = pow(tint.rgb, vec3(2.2));', fHead: 'varying vec3 vT;', color: 'c = vT * 0.4; glow = (vT * 1.5 + 0.10 * vec3(1.0, 0.8, 0.5)) * (1.0 + 1.3 * uNight);' }));
     this.mesh.frustumCulled = false; void this.at;
   }
   update(dt: number) {
@@ -193,4 +195,19 @@ export function rails(lines: Line[]) {
   } }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 3);
   return new THREE.Mesh(geo, cosy('rails', { both: true, vertex: 'N = vec3(0.0, 1.0, 0.0);', color: 'n = vec3(0.0, 1.0, 0.0); c = vec3(0.16, 0.13, 0.11); gloss = 0.3;' }));
+}
+
+/** A red pin where the car is parked. */
+export function pin() {
+  const S = new Shape(); S.cyl(0, 0, 0, 0.026, 0.0004, 0.0008, 6, 0xc9ced2, K.BRASS); S.ball(0, 0.029, 0, 0.0052, 0.0052, 0.0052, 12, 0xd8262c, K.GLOSS); return new THREE.Mesh(geometry(S.done()), furnish());
+}
+/** What falls outside falls on the table, too: `kind` 0 snow, 1 rain. */
+export class Falling {
+  readonly mesh: THREE.Points; private uHow = { value: new THREE.Vector2(0, 0) };
+  constructor(n: number) {
+    const p = new Float32Array(n * 3); for (let i = 0; i < p.length; i++) p[i] = Math.random(); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 4);
+    const m = cosy('falling', { clear: true, uniforms: { uHow: this.uHow }, vHead: 'uniform vec2 uHow; varying float vA;', vertex: `float r = uHow.y, y = fract(position.y - uTime * mix(0.055 + 0.03 * position.x, 0.9, r)); P = vec3((position.x - 0.5) * ${(BX * 2).toFixed(2)} + (1.0 - r) * 0.012 * sin(uTime * 0.9 + position.z * 40.0), ${TABLE.toFixed(3)} + 0.004 + y * 0.34, (position.z - 0.5) * ${(BZ * 2).toFixed(2)}); N = vec3(0.0, 1.0, 0.0); vA = uHow.x * smoothstep(1.0, 0.7, y); gl_PointSize = mix(4.4, 1.8, r) * clamp(1.4 / length((modelViewMatrix * vec4(P, 1.0)).xyz), 0.5, 2.6);`, fHead: 'uniform vec2 uHow; varying float vA;', color: 'alpha = vA * mix(0.95, 0.35, uHow.y) * smoothstep(0.5, 0.2, length(gl_PointCoord - 0.5)); c = mix(vec3(0.95), vec3(0.6, 0.72, 0.8), uHow.y); glow = c * 0.12;' });
+    m.depthWrite = false; this.mesh = new THREE.Points(g, m); this.mesh.visible = false; this.mesh.renderOrder = 3;
+  }
+  update(snow: number, rain: number) { const k = max(snow, rain); this.mesh.visible = k > 0.03; this.uHow.value.set(min(1, k * 1.6), rain > snow ? 1 : 0); }
 }

@@ -91,6 +91,8 @@ export class Reach {
     if (this.auto > 0 && (this.auto -= dt) <= 0) { this.auto = 0; this.window = false; }
     if (I.hit('Space') && !this.busy) { I.eat('Space'); const [x, z] = inCity(this.x, this.z), id = this.over(); if (T.carry) { const why = T.out.why(x, z); if (why) { g.hud.say(why, 2); audio.play('nope'); } else { this.act = 'put'; this.busy = 0.001; this.done = false; } } else if (id) { this.act = 'take'; this.busy = 0.001; this.done = false; const p = T.out.get(id)!; [this.x, this.z] = onTable(p.x, p.z); } }
     if (this.busy) this.work(dt);
+    // A finger over the tiny lantern: whoever does that wants to know what it is like in there.
+    if (T.tipped > 0.85 && !this.window && !this.dimmed && (this.over1 += dt) > 0.7) { this.dimmed = true; this.window = true; this.auto = 5; } else if (T.tipped < 0.1) { this.dimmed = false; this.over1 = 0; }
     T.dark += ((this.busy ? 1 : 0.8) - T.dark) * (1 - Math.exp(-2 * dt));
     this.place(dt, false);
   }
@@ -111,12 +113,13 @@ export class Reach {
     const T = this.T, h = this.hand!, a = this.a, b = this.b, k = now ? 1 : 1 - Math.exp(-6 * dt), [nx, nz] = this.n, [cx, cz] = inCity(this.x, this.z), id = T.carry ?? (this.act ? T.last : null), tall = id && (T.carry || this.act) ? thing(id).high : 0;
     // It goes round the towers, a little above whatever is under it.
     this.roof += (T.blocks.roof(cx, cz, tall ? 45 : 110) - this.roof) * (now ? 1 : 1 - Math.exp(-5 * dt)); this.lat += ((nx ? this.z : this.x) * 0.72 - this.lat) * (now ? 1 : 1 - Math.exp(-2.2 * dt)); this.lift = max(0, this.lift - dt * 0.9);
-    const sx = nx ? -nx * (BX + 0.34) : this.lat - nz * 0.15, sz = nz ? -nz * (BZ + 0.34) : this.lat + nx * 0.15; E.set(this.x - sx, 0, this.z - sz); const turn = Math.atan2(-E.z, E.x);
+    const sx = nx ? -nx * (BX + 0.34) : this.x * 0.5 + this.lat * 0.5 - nz * 0.52, sz = nz ? -nz * (BZ + 0.34) : this.z * 0.5 + this.lat * 0.5 + nx * 0.52; E.set(this.x - sx, 0, this.z - sz); const turn = Math.atan2(-E.z, E.x);
     const hover = 0.034 * (1 - this.low) + this.lift * this.lift * 0.16, top = tall / SCALE; a.x = this.x; a.z = this.z; a.y = this.roof * TALL + (this.held > 0.02 ? top : 0) + hover + 0.006 * sin(this.t * 1.7) * (1 - this.low) + (this.held > 0.02 ? 0 : 0.012 * (1 - this.low)) + (this.act === 'take' && this.held <= 0.02 ? top : 0);
     a.turn += Math.atan2(sin(turn - a.turn), Math.cos(turn - a.turn)) * k; a.pitch += ((0.30 + 0.30 * this.held + 0.10 * this.low) - a.pitch) * k; a.pinch = this.held; a.let = this.open; a.tip = 0;
     const near = hypot(cx - AXIS[0], cz - AXIS[1]); a.tip = this.held > 0.02 ? 0 : 1 - ease(near, 60, 190); T.tipped = a.tip > 0.02 ? 1 - ease(near, 22, 75) : 0; if (a.tip > 0) a.y = a.y * (1 - a.tip) + a.tip * (57 * TALL + 0.028 * (1 - T.tipped) + 0.012);
     const e = X.set(sx, TABLE + 0.44, sz).clone(); h.small.visible = this.shown < 0.93; set(h, false, a, new THREE.Vector3(a.x, TABLE + a.y, a.z), 1, e, 0.16); L.uHand.value.set(a.x, TABLE + a.y + 0.03, a.z, 0.55);
-    if (T.held) { T.held.position.set(a.x, TABLE + a.y - top + 0.004, a.z); T.held.rotation.y = a.turn + PI / 2; }
+    T.follow(dt, a.x, a.z);
+    if (T.held) { T.held.scale.setScalar(1 / SCALE); T.held.position.set(a.x, TABLE + a.y - top + 0.004, a.z); T.held.rotation.y = a.turn + PI / 2; }
     // The big one does the same a little later, and slower to turn.
     const q = now ? 1 : 1 - Math.exp(-dt / BEHIND); this.far = max(0, this.far - dt * 0.42); for (const m of ['x', 'z', 'y', 'pitch', 'pinch', 'let', 'tip'] as const) b[m] += (a[m] - b[m]) * q; b.turn += Math.atan2(sin(a.turn - b.turn), Math.cos(a.turn - b.turn)) * q;
     const [X1, Z1] = inCity(b.x, b.z), base = T.g.world.roughHeight(X1, Z1), y = base + this.roof + (b.y - this.roof * TALL) * SCALE * (this.held > 0.02 || this.low > 0 ? 1 : 1.25) + this.far * this.far * 620, el = new THREE.Vector3(X1 + (sx - b.x) * SCALE, y + 420, Z1 + (sz - b.z) * SCALE);
@@ -127,9 +130,9 @@ export class Reach {
   /** Over the table, or at the window with the city in it. */
   private view(dt: number, cam: THREE.PerspectiveCamera): 'all' {
     const T = this.T, g = T.g, [nx, nz] = this.n, o = T.room.position, k = this.fresh ? 1 : 1 - Math.exp(-4 * dt); if (dt > 0 || this.fresh) {
-      const back = 0.50, up = 0.62 + this.roof * TALL * 0.8; X.set(this.x - nx * back, TABLE + up, this.z - nz * back); this.eye.lerp(X, k); X.set(this.x + nx * 0.07, TABLE + 0.02, this.z + nz * 0.07); this.aim.lerp(X, k);
+      const back = 0.40, up = 0.60 + this.roof * TALL * 0.8, left = 0.17 + 0.13 * this.held; X.set(this.x - nx * back + nz * left, TABLE + up, this.z - nz * back - nx * left); this.eye.lerp(X, k); X.set(this.x + nx * 0.05, TABLE + 0.03, this.z + nz * 0.05); this.aim.lerp(X, k);
       // At the pane that looks towards the hand, and a lens that takes in the hand and a good part of the arm.
-      const [bx, bz] = inCity(this.b.x, this.b.z), dx = bx - AXIS[0], dz = bz - AXIS[1], d = hypot(dx, dz) || 1, q = this.fresh ? 1 : 1 - Math.exp(-1.8 * dt); X.set((dx / d) * (INNER - 0.34), 1.66, (dz / d) * (INNER - 0.34)); this.win.lerp(X, q); X.set(dx, min(300, 135 + this.roof) - FLOOR + 40, dz); this.winAim.lerp(X, q);
+      const [bx, bz] = inCity(this.b.x, this.b.z), far = hypot(bx - AXIS[0], bz - AXIS[1]) > 260 && !T.tipped, dx = far ? bx - AXIS[0] : 700, dz = far ? bz - AXIS[1] : -700, d = hypot(dx, dz), q = this.fresh ? 1 : 1 - Math.exp(-1.8 * dt); X.set((dx / d) * (INNER - 0.34), 1.66, (dz / d) * (INNER - 0.34)); this.win.lerp(X, q); X.set(dx, far ? min(300, 135 + this.roof) - FLOOR + 40 : 60, dz); this.winAim.lerp(X, q);
       this.fov += (max(26, min(62, (2 * Math.atan(430 / max(260, d)) * 180) / PI)) - this.fov) * q;
       const to = this.window ? 1 : 0; this.shown += Math.sign(to - this.shown) * min(Math.abs(to - this.shown), dt / 1.5); this.fresh = false;
     }
@@ -139,6 +142,6 @@ export class Reach {
     g.closer.fov = 50 + (this.fov - 50) * u; g.closer.k = 1; return 'all';
   }
   /** How far the lens has gone to the window, 0 to 1. */
-  private shown = 0;
+  private shown = 0; private dimmed = false; private over1 = 0;
 }
 const M = new THREE.Matrix4(), UP = new THREE.Vector3(0, 1, 0);
