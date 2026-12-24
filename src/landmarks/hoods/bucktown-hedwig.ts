@@ -32,7 +32,7 @@ export function hedwig(k: Kit) {
   foot(p, -47.5, -8, -HALF, HALF, 0.12);
   // Four bays: a tall window with straight sides and a round one of its own above it, between piers.
   const bay = (E: Shape) => {
-    lancet(E, 0, 3.9, 0, 2, 8.6, { trim: TRIM, ring: 0.24, n: 8, lead: 0x8b9296, glass: GLASS }); E.box(0.14, 11, 0, 0.28, 0.34, 2.5, TRIM, CUT, 'k'); E.box(0.1, 12.95, 0, 0.3, 0.6, 0.36, TRIM, CUT, 'kt');
+    lancet(E, 0, 3.9, 0, 2, 8.6, { trim: TRIM, ring: 0.24, n: 6, lead: 0x8b9296, glass: GLASS }); E.box(0.14, 11, 0, 0.28, 0.34, 2.5, TRIM, CUT, 'k'); E.box(0.1, 12.95, 0, 0.3, 0.6, 0.36, TRIM, CUT, 'kt');
   };
   sides(p, HALF, [-10.2, -14.4, -18.6, -22.8], bay);
   sides(p, HALF, [-8.3, -12.3, -16.5, -20.7, -24.9], (E) => pilaster(E, 0, 0.85, 1.6, EAVES - 1.2));
@@ -41,10 +41,10 @@ export function hedwig(k: Kit) {
   // The ends of the transept: three windows, a gable with stone blocks under its slopes, a round window in it, a green cross on top.
   sides(p, TW, [(T0 + T1) / 2], (E) => {
     const w = T1 - T0; E.box(0.14, 0.55, 0, 0.28, 2.1, w + 0.3, STONE, ST, 'kb'); E.box(0.1, 13.4, 0, 0.2, 0.35, w, TRIM, CUT, 'k');
-    lancet(E, 0, 3.9, 0, 3, 8.8, { trim: TRIM, ring: 0.3, n: 10, glass: GLASS, lead: 0x8b9296 }); E.box(0.16, 10.95, 0, 0.32, 0.36, 3.6, TRIM, CUT, 'k'); for (const s of [1, -1]) lancet(E, 0, 3.9, s * 4.6, 1.5, 6.4, { trim: TRIM, ring: 0.22, glass: GLASS });
+    lancet(E, 0, 3.9, 0, 3, 8.8, { trim: TRIM, ring: 0.3, n: 7, glass: GLASS, lead: 0x8b9296 }); E.box(0.16, 10.95, 0, 0.32, 0.36, 3.6, TRIM, CUT, 'k'); for (const s of [1, -1]) lancet(E, 0, 3.9, s * 4.6, 1.5, 6.4, { trim: TRIM, ring: 0.22, glass: GLASS });
     for (const s of [1, -1]) { pilaster(E, s * (w / 2 - 0.7), 1.3, 1.6, 13.2); pilaster(E, s * 2.75, 0.8, 1.6, 13.2); }
     eaves(E, w); oculus(E, 0, 18.2, 0, 0.72, TRIM, { glass: GLASS });
-    const rise = (RIDGE - EAVES) / (w / 2); for (const s of [1, -1]) { E.beam([0.3, EAVES + 0.12, s * (w / 2 + 0.5)], [0.3, RIDGE + 0.34, 0], 0.4, GREEN, G); for (let i = 0; i < 8; i++) { const z = s * (w / 2) * (0.94 - i * 0.115); E.box(0.24, EAVES - 0.36 + (w / 2 - Math.abs(z)) * rise, z, 0.4, 0.34, 0.34, TRIM, 0, 'kt'); } }
+    const rise = (RIDGE - EAVES) / (w / 2); for (const s of [1, -1]) { E.beam([0.3, EAVES + 0.12, s * (w / 2 + 0.5)], [0.3, RIDGE + 0.34, 0], 0.4, GREEN, G); for (let i = 0; i < 6; i++) { const z = s * (w / 2) * (0.92 - i * 0.155); E.box(0.24, EAVES - 0.36 + (w / 2 - Math.abs(z)) * rise, z, 0.4, 0.34, 0.34, TRIM, 0, 'kt'); } }
     cross(E, 0.1, 0, RIDGE + 0.2, 1.9, GREEN, G, Q);
   });
   // The short sides of the transept.
@@ -63,18 +63,18 @@ function towers(p: Place) {
     around(p, x, z, TH, (E, i) => {
       if (i === (s > 0 ? 1 : 3) || i === 2) { if (i !== 2) E.box(0.05, 20.2, 0, 0.3, 0.8, 7.9, TRIM, CUT, 'k'); return; } // the sides toward the front and the nave
       // Oval window in rough voussoirs.
-      E.box(0.03, 9.2, 0, 0.1, 0.3, 8, TRIM, CUT, 'k'); const N = 14, P = (a: number, r: number, d: number) => [d, 5.4 + Math.sin(a) * r * 1.5, Math.cos(a) * r]; for (let j = 0; j < N; j++) { const a = (j / N) * Math.PI * 2, b = ((j + 1) / N) * Math.PI * 2, r = j % 2 ? 1.12 : 1; E.quad(P(a, r, 0.12), P(a, 0.72, 0.12), P(b, 0.72, 0.12), P(b, r, 0.12), TRIM, CUT); E.quad([0.04, 5.4, 0], [0.04, 5.4, 0], P(b, 0.74, 0.04), P(a, 0.74, 0.04), 0x8d9ba0, M.WINDOW); }
+      E.box(0.03, 9.2, 0, 0.1, 0.3, 8, TRIM, CUT, 'k'); const N = 10, P = (a: number, r: number, d: number) => [d, 5.4 + Math.sin(a) * r * 1.5, Math.cos(a) * r]; for (let j = 0; j < N; j++) { const a = (j / N) * Math.PI * 2, b = ((j + 1) / N) * Math.PI * 2, r = j % 2 ? 1.12 : 1; E.quad(P(a, r, 0.12), P(a, 0.72, 0.12), P(b, 0.72, 0.12), P(b, r, 0.12), TRIM, CUT); E.quad([0.04, 5.4, 0], [0.04, 5.4, 0], P(b, 0.74, 0.04), P(a, 0.74, 0.04), 0x8d9ba0, M.WINDOW); }
       // The storey above: piers at the corners, a window between two half columns under a gable, a small balustrade at its foot.
       for (const e of [1, -1]) { pilaster(E, e * 3.25, 1.3, 11.1, 20); E.cyl(0.28, e * 1.25, 13.2, 16.5, 0.2, 0.18, 8, TRIM, CUT); E.box(0.22, 16.62, e * 1.25, 0.5, 0.34, 0.56, TRIM, CUT, 'k'); }
-      lancet(E, 0, 13.2, 0, 1.5, 3.3, { trim: TRIM, ring: 0.2, glass: GLASS }); E.box(0.2, 16.95, 0, 0.5, 0.36, 3.3, TRIM, CUT, 'k'); gable(E, 0, 17.2, 0, 3.6, 1, 0.55); balusters(E, 0.3, -1.6, 1.6, 12.1, 1, TRIM, 0.4); E.box(0.28, 11.95, 0, 0.56, 0.3, 3.4, TRIM, CUT, 'k');
+      lancet(E, 0, 13.2, 0, 1.5, 3.3, { trim: TRIM, ring: 0.2, glass: GLASS }); E.box(0.2, 16.95, 0, 0.5, 0.36, 3.3, TRIM, CUT, 'k'); gable(E, 0, 17.2, 0, 3.6, 1, 0.55); balusters(E, 0.3, -1.6, 1.6, 12.1, 1, TRIM, 0.55); E.box(0.28, 11.95, 0, 0.56, 0.3, 3.4, TRIM, CUT, 'k');
       E.box(0.05, 20.2, 0, 0.3, 0.8, 7.9, TRIM, CUT, 'k');
     });
     D.box(x, 20.75, z, 8.5, 0.4, 8.5, TRIM, CUT); D.box(x, 21.2, z, 9.2, 0.6, 9.2, TRIM, CUT); D.box(x, 21.65, z, 8.2, 0.4, 8.2, TRIM, CUT, 'b');
     // Eight sides, an opening with slats in each, a column on every corner.
     const r = 2.75, c = r / Math.cos(Math.PI / 8), t = Math.PI / 8; tier(D, x, z, 21.8, 22.9, c + 0.35, c + 0.35, 8, TRIM, CUT, { turn: t, cap: true }); tier(D, x, z, 22.9, 27, c, c, 8, STONE, CUT, { turn: t });
-    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; p.frame(x + Math.cos(a) * r, 0, z - Math.sin(a) * r, a); lancet(D, 0, 23.05, 0, 1.3, 3.1, { trim: TRIM, ring: 0.2, lead: 0, glass: 0x33383a, dark: true }); for (let j = 0; j < 7; j++) D.quad([0.09, 23.2 + j * 0.36, 0.6], [0.09, 23.2 + j * 0.36, -0.6], [0.04, 23.4 + j * 0.36, -0.6], [0.04, 23.4 + j * 0.36, 0.6], LOUVER); p.frame(); const b = a + t; D.cyl(x + Math.cos(b) * (c + 0.12), z + Math.sin(b) * (c + 0.12), 22.9, 26.9, 0.24, 0.21, 7, TRIM, CUT, false); D.box(x + Math.cos(b) * (c + 0.12), 26.6, z + Math.sin(b) * (c + 0.12), 0.6, 0.35, 0.6, TRIM, CUT); }
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; p.frame(x + Math.cos(a) * r, 0, z - Math.sin(a) * r, a); lancet(D, 0, 23.05, 0, 1.3, 3.1, { trim: TRIM, ring: 0.22, d: 0, n: 5, sill: 0, lead: 0, glass: 0x33383a, dark: true }); D.quad([0.06, 23.1, 0.6], [0.06, 23.1, -0.6], [0.06, 25.5, -0.6], [0.06, 25.5, 0.6], LOUVER, M.LOUVER); p.frame(); const b = a + t; D.cyl(x + Math.cos(b) * (c + 0.12), z + Math.sin(b) * (c + 0.12), 22.9, 26.9, 0.24, 0.21, 5, TRIM, CUT, false); D.box(x + Math.cos(b) * (c + 0.12), 26.6, z + Math.sin(b) * (c + 0.12), 0.6, 0.35, 0.6, TRIM, CUT); }
     tier(D, x, z, 26.9, 27.35, c + 0.35, c + 0.4, 8, TRIM, CUT, { turn: t, foot: true, cap: true }); tier(D, x, z, 27.35, 27.75, c + 0.75, c + 0.8, 8, TRIM, CUT, { turn: t, foot: true, cap: true });
-    shaped(D, x, z, 16, [[2.75, 27.7], [2.62, 28.5], [2.2, 29.35], [1.4, 30.05], [0.35, 30.4]], ZINC, 0x8a9093, { code: G, w: 0.09 }); D.ball(x, 30.6, z, 0.3, 0.32, 0.3, 8, ZINC, G); cross(D, x, z, 30.8, 1.9, 0x3b4040, G, Q); p.post(x, z, 1.8, 29, 30.4);
+    shaped(D, x, z, 10, [[2.75, 27.7], [2.55, 28.7], [1.75, 29.8], [0.35, 30.4]], ZINC, 0x8a9093, { code: G, w: 0.09 }); D.ball(x, 30.6, z, 0.3, 0.32, 0.3, 8, ZINC, G); cross(D, x, z, 30.8, 1.9, 0x3b4040, G, Q); p.post(x, z, 1.8, 29, 30.4);
   }
 }
 
@@ -87,7 +87,7 @@ function front(p: Place) {
   p.frame(X, 0, 0, 0);
   for (const [z, w, h] of [[0, 2.3, 5.6], [3.75, 1.5, 3.4], [-3.75, 1.5, 3.4]] as const) {
     const round = !z, y1 = FLOOR + (round ? 3.6 : h); D.box(0.06, (FLOOR + y1) / 2, z, 0.12, y1 - FLOOR, w, OAK, M.BOARDS, 'kb'); D.box(0.13, (FLOOR + y1) / 2, z, 0.03, y1 - FLOOR, 0.06, 0x5d4322, 0, 'kb');
-    for (const e of [1, -1]) { D.box(0.12, (FLOOR + y1) / 2, z + e * (w / 2 + 0.18), 0.24, y1 - FLOOR, 0.36, TRIM, CUT, 'kb'); for (let j = 0; j < 5; j++) for (const u of [0.28, 0.72]) D.box(0.13, FLOOR + 0.45 + j * ((y1 - FLOOR - 0.3) / 5), z + (e * w * u) / 2, 0.04, 0.46, w * 0.17, 0xa27538, 0, 'k'); D.box(0.2, FLOOR + 1.15, z + e * 0.12, 0.08, 0.34, 0.05, 0x3a332c, G); }
+    for (const e of [1, -1]) { D.box(0.12, (FLOOR + y1) / 2, z + e * (w / 2 + 0.18), 0.24, y1 - FLOOR, 0.36, TRIM, CUT, 'kb'); for (let j = 0; j < 5; j++) for (const u of [0.28, 0.72]) { const a = FLOOR + 0.22 + j * ((y1 - FLOOR - 0.3) / 5), c = z + (e * w * u) / 2, r = w * 0.085; D.quad([0.15, a, c + r], [0.15, a, c - r], [0.15, a + 0.46, c - r], [0.15, a + 0.46, c + r], 0xa27538); } D.box(0.2, FLOOR + 1.15, z + e * 0.12, 0.08, 0.34, 0.05, 0x3a332c, G); }
     if (round) { D.box(0.18, y1 + 0.14, z, 0.36, 0.28, w + 0.8, TRIM, CUT, 'k'); lancet(D, 0, y1 + 0.3, z, w, 1.6, { trim: TRIM, ring: 0.36, d: 0.24, sill: 0, lead: 0x8b9296, n: 8 }); D.box(0.2, y1 + 2.15, z, 0.4, 0.6, 0.4, TRIM, CUT, 'kt'); }
     else { D.box(0.18, y1 + 0.16, z, 0.36, 0.32, w + 0.8, TRIM, CUT, 'k'); D.box(0.05, y1 + 1.7, z, 0.1, 1.5, 1.3, TRIM, CUT, 'k'); D.box(0.08, y1 + 1.7, z, 0.08, 1.1, 0.9, 0x3b4448, M.WINDOW, 'k'); }
   }
@@ -95,12 +95,12 @@ function front(p: Place) {
   // Beam over the columns with the words cut in it, then the balcony.
   p.box(-0.6, top + 0.65, 0, 4.4, 1.3, W * 2 - 0.05, TRIM, CUT); D.box(-0.55, top + 1.45, 0, 4.9, 0.34, W * 2 + 0.3, TRIM, CUT); D.quad([X, top - 0.02, W], [X, top - 0.02, -W], [1.5, top - 0.02, -W], [1.5, top - 0.02, W], 0xb5ab98, CUT, true);
   p.board(9.4, 0.62, (c, w, h) => { box(c, 0, 0, w, h, '#d0c4a9'); write(c, 'D·O·M·SUB·INVOC·S·HEDWIGIS', w / 2 + 1, h / 2 + 1, w * 0.96, h * 0.66, '#efe6d0', { font: SERIF, weight: 700 }); write(c, 'D·O·M·SUB·INVOC·S·HEDWIGIS', w / 2, h / 2, w * 0.96, h * 0.66, '#7c715c', { font: SERIF, weight: 700 }); }, 1.63, top + 0.66, 0, { px: 60 });
-  balusters(D, 1.45, -W + 0.4, W - 0.4, top + 1.6, 1.15, TRIM, 0.42); for (const z of [5.9, 1.95, -1.95, -5.9]) D.box(1.45, top + 2.2, z, 0.6, 1.3, 0.7, TRIM, CUT, 'b'); p.fence(1.45, -W, 1.45, W, top + 1.6, top + 2.7);
+  balusters(D, 1.45, -W + 0.4, W - 0.4, top + 1.6, 1.15, TRIM, 0.75); for (const z of [5.9, 1.95, -1.95, -5.9]) D.box(1.45, top + 2.2, z, 0.6, 1.3, 0.7, TRIM, CUT, 'b'); p.fence(1.45, -W, 1.45, W, top + 1.6, top + 2.7);
   // Upper storey.
   p.box((U - 7) / 2, 15.2, 0, 7 + U, 10.5, W * 2, BRICK, B, 'tb'); p.frame(U, 0, 0, 0);
-  lancet(D, 0, 11.7, 0, 2.5, 5.2, { trim: TRIM, ring: 0.34, d: 0.2, n: 10, glass: GLASS, lead: 0x8b9296 }); for (const s of [1, -1]) lancet(D, 0, 11.7, s * 3.95, 1.7, 4.4, { trim: TRIM, ring: 0.3, d: 0.2, n: 8, glass: GLASS, lead: 0x8b9296 });
+  lancet(D, 0, 11.7, 0, 2.5, 5.2, { trim: TRIM, ring: 0.34, d: 0.2, n: 7, glass: GLASS, lead: 0x8b9296 }); for (const s of [1, -1]) lancet(D, 0, 11.7, s * 3.95, 1.7, 4.4, { trim: TRIM, ring: 0.3, d: 0.2, n: 8, glass: GLASS, lead: 0x8b9296 });
   for (const z of [5.75, 2.15, -2.15, -5.75]) { D.box(0.24, 11.35, z, 0.6, 0.7, 1, TRIM, CUT, 'kb'); D.cyl(0.26, z, 11.7, 17.4, 0.36, 0.31, 10, TRIM, CUT, false); D.box(0.3, 17.65, z, 0.74, 0.5, 0.92, TRIM, CUT, 'k'); }
-  D.box(0.35, 18.4, 0, 0.7, 1, W * 2, TRIM, CUT, 'k'); D.box(0.5, 19.15, 0, 1, 0.5, W * 2 + 0.2, TRIM, CUT, 'k'); for (let i = 0; i < 24; i++) D.box(0.62, 18.98, -W + 0.27 + i * 0.51, 0.5, 0.2, 0.24, TRIM, 0, 'k');
+  D.box(0.35, 18.4, 0, 0.7, 1, W * 2, TRIM, CUT, 'k'); D.box(0.5, 19.15, 0, 1, 0.5, W * 2 + 0.2, TRIM, CUT, 'k'); for (let i = 0; i < 16; i++) D.box(0.62, 18.98, -W + 0.4 + i * 0.77, 0.5, 0.2, 0.36, TRIM, 0, 'kt');
   // The gable runs back to the roof of the nave.
   pitched(D, [0.95, 0], [-6, 0], W + 0.15, 19.4, 22.6, TRIM, CUT); D.quad([0.98, 19.75, 4.7], [0.98, 19.75, -4.7], [0.98, 22, 0], [0.98, 22, 0], 0xb3a78e, CUT); for (const s of [1, -1]) D.beam([1.05, 19.45, s * (W + 0.35)], [1.05, 22.85, 0], 0.42, TRIM, CUT); cross(D, 0.5, 0, 22.7, 1.8, GREEN, G, Q); D.ball(0.5, 22.8, 0, 0.34, 0.3, 0.34, 7, GREEN, G); p.frame(); p.slopes([0, 0], [-7, 0], W, 19.4, 22.6);
 }

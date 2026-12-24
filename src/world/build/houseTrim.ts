@@ -331,13 +331,14 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
     let bi = 0, bl = 0;
     for (let i = 0; i < n; i++) { const j = (i + 1) % n, l = Math.hypot(R.r[j * 2] - R.r[i * 2], R.r[j * 2 + 1] - R.r[i * 2 + 1]); if (l > bl) { bl = l; bi = i; } }
     const j = (bi + 1) % n, ax = R.r[bi * 2], az = R.r[bi * 2 + 1], ux = (R.r[j * 2] - ax) / bl, uz = (R.r[j * 2 + 1] - az) / bl, nx = uz, nz = -ux, ang = Math.atan2(-uz, ux); // nx, nz: inwards
-    const laid: number[] = [];
+    const laid: number[] = [], yards = Array.from({ length: pr0[q + 1] - pr0[q] - 1 }, (_, i) => Float32Array.from(vxy.subarray(rv0[pr0[q] + 1 + i] * 2, rv0[pr0[q] + 2 + i] * 2), (v) => v * 0.01));
     const deep = (() => { let m = 0; for (let i = 0; i < n; i++) m = Math.max(m, (R.r[i * 2] - ax) * nx + (R.r[i * 2 + 1] - az) * nz); return m; })();
     /** Room for something w along and e across at t along the wall and s into the roof? Then turn there. */
     const at = (t: number, s: number, w: number, e: number) => {
       const x = ax + ux * t + nx * s, z = az + uz * t + nz * s, w2 = w / 2 + 0.25, e2 = e / 2 + 0.25, m = Math.max(w, e) / 2;
       for (const [o, u] of [[1, 1], [1, -1], [-1, 1], [-1, -1], [0, 0]]) if (!inRing(R.r, x + ux * o * w2 + nx * u * e2, z + uz * o * w2 + nz * u * e2)) return false;
       for (let k = q + 1; k < bp0[b + 1]; k++) { const i0 = rv0[pr0[k]], i1 = rv0[pr0[k] + 1]; let xa = 1e9, xb = -1e9, za = 1e9, zb = -1e9; for (let i = i0; i < i1; i++) { const X = vxy[i * 2] * 0.01, Z = vxy[i * 2 + 1] * 0.01; xa = Math.min(xa, X); xb = Math.max(xb, X); za = Math.min(za, Z); zb = Math.max(zb, Z); } if (pz1[k] > pz1[q] + 20 && x > xa - m && x < xb + m && z > za - m && z < zb + m) return false; }
+      for (const h of yards) for (const [o, u] of [[1, 1], [1, -1], [-1, 1], [-1, -1], [0, 0]]) if (inRing(h, x + ux * o * w2 + nx * u * e2, z + uz * o * w2 + nz * u * e2)) return false; // nothing hangs over a courtyard
       for (let i = 0; i < laid.length; i += 3) if (Math.hypot(laid[i] - x, laid[i + 1] - z) < laid[i + 2] + m + 0.4) return false;
       if (tops.some((r) => inRing(r, c + x, c + z))) return false;
       laid.push(x, z, m); S.at(c + x, top, c + z, ang); return true;

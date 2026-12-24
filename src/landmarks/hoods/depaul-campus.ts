@@ -2,7 +2,7 @@ import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { fill, ring } from '../exteriors/arches';
 import { glaze } from '../exteriors/facade';
-import { SERIF, write, type Kit } from '../exteriors/kit';
+import { SERIF, warm, write, type Kit } from '../exteriors/kit';
 import { teeth } from '../exteriors/masonry';
 import { cross, flat, inset, roofed, square, stage, walls, type XZ } from '../exteriors/roofs';
 import { B, body, course, CUT, face, light, near, Q, spots, ST } from './depaul-parts';
@@ -44,7 +44,7 @@ export function sac(k: Kit) {
     q.block([[0, za], [W, za], [W, zc - 3.5], [0, zc - 3.5]], -1, 6); q.block([[0, zc - 3.5], [W, zc - 3.5], [W, zc], [0, zc]], -1, 3.6);
     q.board(9.6, 2.1, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'Arthur J. Schmitt', w * 0.62, h * 0.24, w * 0.56, h * 0.26, '#3a3a38', { font: SERIF, italic: true, weight: 700 }); write(c, 'ACADEMIC CENTER', w / 2, h * 0.7, w * 0.98, h * 0.4, '#3a3a38', { font: SERIF, weight: 700 }); }, -2.24, 14.1, 0.4, { px: 64, cut: true });
     // Two banks of grass behind low walls of concrete.
-    for (const [a, b] of [[-28.5, -11.5], [12.4, 30]]) { q.box(5.2, 0.3, (a + b) / 2, 0.3, 1.0, b - a, light0, CUT, 'b'); for (const e of [a, b]) { S.quad([5.3, -0.3, e], [0, -0.3, e], [0, 2.3, e], [5.3, 0.75, e], light0, CUT, true); q.fence(0.1, e, 5.2, e, -0.4, 0.75); } S.quad([5.1, 0.72, b], [5.1, 0.72, a], [0.05, 2.2, a], [0.05, 2.2, b], 0x6f8f45, M.MOWN); const w = (x: number, y: number, z: number) => q.world(x, y, z); q.floors.quad(w(5.1, 0.72, b), w(5.1, 0.72, a), w(0.05, 2.2, a), w(0.05, 2.2, b)); }
+    for (const [a, b] of [[-28.5, -11.5], [12.4, 30]]) { q.box(5.2, 0.3, (a + b) / 2, 0.3, 1.0, b - a, light0, CUT, 'b'); for (const e of [a, b]) { S.quad([5.3, -0.3, e], [0, -0.3, e], [0, 2.3, e], [5.3, 0.75, e], light0, CUT, true); q.fence(0.1, e, 5.2, e, -0.4, 0.75); } S.quad([5.1, 0.72, b], [5.1, 0.72, a], [0.05, 2.2, a], [0.05, 2.2, b], warm() ? 0x6f8f45 : 0x74743f, M.MOWN); const w = (x: number, y: number, z: number) => q.world(x, y, z); q.floors.quad(w(5.1, 0.72, b), w(5.1, 0.72, a), w(0.05, 2.2, a), w(0.05, 2.2, b)); }
   }
   // Open pavilion at the north end: brick posts under a pale hipped roof.
   { const q = k.at(-482.1, -497.5, 0, k.ground(-482, -497.5)), S = q.draw; q.floor(-7.4, -4.8, 7.4, 4.8, 0.05, 0xb5aea0, CUT, 0.3); for (let i = 0; i < 5; i++) for (const s of [1, -1]) q.box(-6.4 + i * 3.2, 1.55, s * 4, 0.7, 3.2, 0.7, brick, B, 'b'); for (const s of [1, -1]) S.box(0, 3.45, s * 4, 14.4, 0.7, 0.8, 0xc6bda8, CUT); for (const s of [1, -1]) S.box(s * 6.9, 3.45, 0, 0.8, 0.7, 8.6, 0xc6bda8, CUT); roofed(q, [-7.6, 0], [7.6, 0], 5, 3.8, 6.2, 0xaeb0ab, M.CORRUGATED, { hipA: 4.6, hipB: 4.6 }); S.quad([-7, 3.75, -4.4], [7, 3.75, -4.4], [7, 3.75, 4.4], [-7, 3.75, 4.4], 0x8a8478); }

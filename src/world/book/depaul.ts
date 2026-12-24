@@ -41,4 +41,11 @@ export const depaul: Page[] = [
   { at: [-324, -245], what: 'St. Vincent de Paul Church, 1010 W Webster, 1897: grey stone, two towers', kind: 'church', arch: 'round', wall: 0xaca696, made: true },
   { at: [-286, -1236], what: 'St. George, 2701 N Sheffield: dark brick, a steep roof of slate, gables with round windows', kind: 'church', arch: 'round', high: 14, wall: 0x6f4a3e, round: true, made: true },
   { at: [-619, -324], what: 'Oscar Mayer School, 2250 N Clifton, 1959: two storeys of brick and wide aluminium windows, after the survey of the school board; the colour of the brick is a guess', kind: 'civic', is: 'school', floors: 2, base: 0.4, wall: 0x8d5a40, round: true, trim: 'limestone', frame: 'grey', win: 'class', head: 'none', top: 'stone', edge: 'none', marks: ['belt'], made: true, flat: true },
+  // Lincoln Avenue. The rest of the row at Montana is in the file for the main streets.
+  { at: [0, -661], what: '2428 N Lincoln: grey stone with dark painted bays', kind: 'greystone', floors: 3, wall: 0x9c9382, trim: 'brown', frame: 'brown', bay: 'square', top: 'metal', metal: 'brown', shop: true },
+  { at: [-229, -881], what: 'Apollo Theater, 2540 N Lincoln, 1978: tan stucco with stepped lines, a lobby of glass under a letter board', kind: 'modern', floors: 3, wall: 0xb3a184, round: true, flat: true, made: true },
+  { at: [-346, -1143], what: 'Sampson Apartments, 2640 N Sheffield, 1968: eleven storeys of brown brick for elderly people, one plain grid of windows', kind: 'modern', floors: 11, wall: 0x7b5f54, round: true, trim: 'grey', frame: 'white', win: 'pair', head: 'none', top: 'coping', edge: 'none', marks: [], bay: 'none', porch: 'canopy', flat: true },
+  { at: [-349, -1288], what: 'Sampson Apartments, 2720 N Sheffield: the second tower, like the first', kind: 'modern', floors: 10, wall: 0x7b5f54, round: true, trim: 'grey', frame: 'white', win: 'pair', head: 'none', top: 'coping', edge: 'none', marks: [], bay: 'none', porch: 'canopy', flat: true },
+  // Garages in the yard of the row houses on Fullerton, which touch them.
+  { at: [-181, -566], what: 'Garages behind 923 W Fullerton', made: true }, { at: [-168, -567], what: 'Garages behind 919 W Fullerton', made: true },
 ];

@@ -81,6 +81,10 @@ export const EDGE = { none: 0, band: 1, frieze: 2, corbel: 3 } as const;
 export const MARKS = { belt: 4, quoins: 8, garden: 16, rough: 32, ad: 64 } as const;
 export const BAY = { none: 0, slant: 1, square: 2, turret: 3 } as const;
 
+/** Synagogues, mosques, temples and a Unitarian church. The rules draw them like any house of worship, but put no cross on them. A point inside each,
+ *  and in the two houses beside the synagogue on Elm Street, which the map takes for churches too. */
+export const NO_CROSS: [x: number, z: number][] = [[1981, 1835], [1966, 1836], [1993, 1835], [-425, -2602], [165, -3478], [122, -3463], [613, -2921], [547, -2380], [1626, 1661], [837, 625], [-1804, -2816], [290, -2020]];
+
 /** Every page of the book. */
 export const PAGES: Page[] = [
   ...lakeviewwest, ...lakevieweast, ...broadway, ...wrigleyville, ...southport, ...northcenter, ...bucktown, ...wickerpark, ...ukrainian, ...westtown, ...gooseisland, ...depaul, ...lincolnnorth, ...lincolnwest, ...lincolneast, ...parks, ...oldtown, ...goldcoast, ...nearnorth, ...towersnorth, ...towerssouth, ...streetsnorth, ...streetssouth,
