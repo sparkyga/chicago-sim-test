@@ -95,11 +95,11 @@ export function terrace(k: Kit) {
   });
 }
 
-/** Schiff Residences on Clybourn, Helmut Jahn's firm, 2007: a train of dark steel, round at the roof, with rows of wide windows and an end of glass. */
+/** Schiff Residences on Clybourn, Helmut Jahn's firm, 2007: a train of ribbed silver steel, round at the roof, with rows of wide windows and an end of glass. */
 export function schiff(k: Kit) {
-  const p = k.at(732.5, 1705.7, Math.atan2(-39.39, 41.33), 5.4), D = p.draw, L = 28.55, W = 7.66, H = 16.6, R = 2.6, c = 0x8f857e, N = 5; // +x to the south-east
+  const p = k.at(732.5, 1705.7, Math.atan2(-39.39, 41.33), 5.4), D = p.draw, L = 28.55, W = 7.66, H = 16.6, R = 2.6, c = 0xb4b8b8, N = 5; // +x to the south-east
   const prof: XZ[] = [[W, -0.8], [W, H - R], ...Array.from({ length: N }, (_, i): XZ => { const a = ((i + 1) / N) * (Math.PI / 2); return [W - R + Math.cos(a) * R, H - R + Math.sin(a) * R]; })];
-  for (const s of [1, -1]) for (let i = 0; i + 1 < prof.length; i++) { const [z0, y0] = prof[i], [z1, y1] = prof[i + 1], a = [-L * s, y0, z0 * s], b = [L * s, y0, z0 * s], e = [L * s, y1, z1 * s], f = [-L * s, y1, z1 * s]; D.quad(a, b, e, f, c, M.GLOSS); if (!i) for (let y = 0.6; y < H - R; y += 0.62) D.quad([-L * s, y, (W + 0.02) * s], [L * s, y, (W + 0.02) * s], [L * s, y + 0.1, (W + 0.02) * s], [-L * s, y + 0.1, (W + 0.02) * s], 0x6f665f); }
+  for (const s of [1, -1]) for (let i = 0; i + 1 < prof.length; i++) { const [z0, y0] = prof[i], [z1, y1] = prof[i + 1], a = [-L * s, y0, z0 * s], b = [L * s, y0, z0 * s], e = [L * s, y1, z1 * s], f = [-L * s, y1, z1 * s]; D.quad(a, b, e, f, c, M.GLOSS); if (!i) for (let y = 0.6; y < H - R; y += 0.62) D.quad([-L * s, y, (W + 0.02) * s], [L * s, y, (W + 0.02) * s], [L * s, y + 0.1, (W + 0.02) * s], [-L * s, y + 0.1, (W + 0.02) * s], 0x8b9091); }
   D.quad([-L, H, W - R], [L, H, W - R], [L, H, R - W], [-L, H, R - W], 0x9b9a94, CUT); p.block([[-L, -W], [L, -W], [L, W], [-L, W]], -0.5, H - 1);
   // Ends: glass to the south-east, steel to the north-west, both with the round outline.
   const end = (x: number, col: number, m: number) => { const q = [...prof.map(([z, y]) => [x, y, z]), ...[...prof].reverse().map(([z, y]) => [x, y, -z])], mid = [x, 7, 0]; for (let i = 0; i + 1 < q.length; i++) if (x > 0) D.tri(mid, q[i + 1], q[i], col, m); else D.tri(mid, q[i], q[i + 1], col, m); D.tri(mid, x > 0 ? q[0] : q[q.length - 1], x > 0 ? q[q.length - 1] : q[0], col, m); };
@@ -122,7 +122,7 @@ export function clybourn(k: Kit) {
       for (let j = 0; j < 7; j++) S.box(0.9, H + 0.6, -3 + j, 2.2, 0.14, 0.12, 0x3a3d40); for (const z of [-3, 3]) S.box(0.1, H + 0.3, z, 0.12, 0.7, 0.12, 0x3a3d40); return;
     }
     if (street) { const n = Math.round(l / 5.6), w = l / n; for (let j = 0; j < n; j++) { const z = -L + w * (j + 0.5); glaze(S, 0.04, 0.4, 3.5, z - w / 2 + 0.5, z + w / 2 - 0.5, 4, 2, { glass: 0x3a4a52, bar: 0x2b2f32, lit: 0.8, seed: j + i, wide: 0.1 }); S.box(0.45, 3.75, z, 0.9, 0.14, w - 0.8, 0x2b2f32); } S.box(0.12, F0, 0, 0.3, 0.3, l + 0.1, 0xe4e0d6, CUT, 'k'); }
-    const m = Math.max(1, Math.round(l / 4.4)), v = l / m; for (let f = 0; f < 6; f++) for (let j = 0; j < m; j++) { const z = -L + v * (j + 0.5), y = F0 + fh * f; if (street) { if ((j + Math.floor(f / 2)) % 2) sheet(S, z - v / 2 + 0.1, z + v / 2 - 0.1, y + 0.1, y + fh - 0.1, P2, CUT, 0.02); S.box(0.06, y, z, 0.18, 0.12, v, 0xe4e0d6, 0, 'k'); } strip(S, z + (j % 2 ? 0.5 : -0.5), y + 0.75, 1.9, 1.55, 2, { frame: 0x4a4d50, seed: f * 9 + j, x: 0.025 }); if (!street && l > 10 && j % 3 === 1 && f) { S.box(0.7, y + 0.05, z, 1.4, 0.18, 3, OR, 0, 'k'); sheet(S, z - 1.5, z + 1.5, y + 0.2, y + 1.15, 0x9aa0a2, M.PUNCHED, 1.38); } }
+    const m = Math.max(1, Math.round(l / 4.4)), v = l / m; for (let f = 0; f < 6; f++) for (let j = 0; j < m; j++) { const z = -L + v * (j + 0.5), y = F0 + fh * f; if (street) { if ((j + Math.floor(f / 2)) % 2) sheet(S, z - v / 2 + 0.1, z + v / 2 - 0.1, y + 0.1, y + fh - 0.1, P2, CUT, 0.02); S.box(0.06, y, z, 0.18, 0.12, v, 0xe4e0d6, 0, 'k'); } strip(S, z + (j % 2 ? 0.5 : -0.5), y + 0.75, 1.9, 1.55, 2, { frame: 0x4a4d50, seed: f * 9 + j, x: 0.025 }); sheet(S, z + (j % 2 ? 1.2 : -1.45), z + (j % 2 ? 1.45 : -1.2), y + 0.78, y + 2.28, 0xb7c94a, 0, 0.08); if (!street && l > 10 && j % 3 === 1 && f) { S.box(0.7, y + 0.05, z, 1.4, 0.18, 3, OR, 0, 'k'); sheet(S, z - 1.5, z + 1.5, y + 0.2, y + 1.15, 0x9aa0a2, M.PUNCHED, 1.38); } }
     S.box(0.1, H - 0.15, 0, 0.3, 0.4, l + 0.1, 0x6a6762, 0, 'k');
   });
 }
