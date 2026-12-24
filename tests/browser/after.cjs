@@ -32,6 +32,14 @@ const wait = (p, ms) => p.waitForTimeout(ms);
   await p.keyboard.press('KeyZ'); await wait(p, 250); r.push(await run(() => !!lamp.lit));
   t.ok(r.join() === 'true,true,false,true', `lit while playing and five minutes later, dark after seven, lit again after a key (${r.join()})`);
   r = await run(async () => { lamp.refuse = true; if (lamp.lit) { lamp.lit.released = true; lamp.lit = null; } const n = lamp.asked; await new Promise((f) => setTimeout(f, 300)); return lamp.asked - n; }); t.ok(r > 1, `a browser that refuses is asked again later and nothing breaks (${r} times)`);
+  // Another app needs the graphics memory: the picture is gone, one line says so, and it comes back as it was.
+  r = await run(async () => {
+    const cv = sim.stage.renderer.domElement, small = document.createElement('canvas'), c = small.getContext('2d', { willReadFrequently: true }), s = (ms) => new Promise((f) => setTimeout(f, ms)), look = () => { sim.draw(); c.drawImage(cv, 0, 0, 64, 36); return c.getImageData(0, 0, 64, 36).data; }, line = () => { sim.advance(1 / 60); return document.querySelector('.fixed, .message')?.textContent ?? [...document.querySelectorAll('.hud *')].map((e) => (e.children.length || !e.offsetParent ? '' : e.textContent)).find((q) => /picture/.test(q)) ?? ''; };
+    await sim.teleport(2067, 655, -2.95); sim.advance(1); look(); const was = [...look()], e = sim.stage.renderer.getContext().getExtension('WEBGL_lose_context');
+    e.loseContext(); await s(100); const soon = line(); skip += 3000; const later = line(); e.restoreContext(); await s(300); let off = 255; for (let i = 0; i < 20 && off > 6; i++) { await s(150); const now = look(); off = was.reduce((q, v, k) => q + Math.abs(v - now[k]), 0) / was.length; }
+    return { soon, later, off: +off.toFixed(1), after: line(), plain: was.every((v, k) => k % 4 === 3 || v === was[k % 4]) };
+  });
+  t.ok(!/picture/.test(r.soon) && /The picture is gone.*reload the page/i.test(r.later) && !/picture/.test(r.after) && r.off < 6 && !r.plain, `without its graphics memory the game says so ("${r.later}"), and the picture comes back the same (${r.off} of 255 off)`);
   // The keyboard of a phone can leave the page shifted.
   r = await run(async () => { document.documentElement.style.cssText = document.body.style.cssText = 'height:3000px;overflow:auto;position:static'; const i = document.body.appendChild(document.createElement('input')); i.style.cssText = 'position:absolute;top:900px'; i.focus(); scrollTo(0, 300); const y = scrollY; i.blur(); await new Promise((f) => setTimeout(f, 200)); return [y, scrollY]; });
   t.ok(r[0] > 50 && r[1] === 0, `after typing the page is back in its place (${r.join(' to ')})`);

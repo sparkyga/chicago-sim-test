@@ -13,6 +13,9 @@ export class Stage {
   conditions: Conditions = { ...CLEAR, time: new Date('2026-06-21T15:40:00-05:00') };
   /** Extra field of view in degrees, for speed. */
   zoom = 0;
+  /** Since when nothing can be drawn because the browser has taken the graphics memory back, or 0. Phones do so while another app is in front;
+   *  most return it, and three.js then builds everything again. */
+  gone = 0;
   private reach = 0;
 
   constructor(host: HTMLElement, private settings: Settings) {
@@ -22,7 +25,8 @@ export class Stage {
     // The first corner decides a flat colour. The other rule costs extra work for every triangle on Apple and Windows.
     const first = () => { const e = this.renderer.getContext().getExtension('WEBGL_provoking_vertex') as { FIRST_VERTEX_CONVENTION_WEBGL: number; provokingVertexWEBGL(m: number): void } | null; e?.provokingVertexWEBGL(e.FIRST_VERTEX_CONVENTION_WEBGL); };
     first();
-    this.renderer.domElement.addEventListener('webglcontextrestored', first);
+    this.renderer.domElement.addEventListener('webglcontextlost', () => { this.gone = performance.now(); });
+    this.renderer.domElement.addEventListener('webglcontextrestored', () => { this.gone = 0; first(); });
     host.appendChild(this.renderer.domElement);
     this.camera.rotation.order = 'YXZ';
     const map = handheld() ? 1024 : 2048;
