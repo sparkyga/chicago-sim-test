@@ -3,6 +3,7 @@ import { acts } from './exteriors/acts';
 import * as H from './exteriors/churches';
 import { BELMONT, boats, DIVERSEY } from './exteriors/harbors';
 import { honeycomb } from './exteriors/honeycomb';
+import * as C from './exteriors/goldcoast';
 import { clear, clearWall, group, shell } from './exteriors/kit';
 import * as L from './exteriors/lakeview';
 import * as A from './exteriors/lincolnpark';
@@ -13,6 +14,7 @@ import * as P from './exteriors/parks';
 import * as G from './exteriors/stages';
 import * as S from './exteriors/statues';
 import { endWalls, UNDER } from './exteriors/trail';
+import * as V from './exteriors/wells';
 import * as W from './exteriors/west';
 
 /** Signs, statues and small structures that make the places on the map recognisable from the street.
@@ -94,16 +96,19 @@ export function exteriors(g: Game) {
   group(g, 'clocktower', 730, -3547, 'chunk', A.clockTower);
 
   // Old Town and the Gold Coast.
-  for (const w of [[1253.4, 936, 1253.2, 915], [1257.6, 1054.7, 1257.5, 1047.7], [1573.9, 902.1, 1563.4, 879.5], [1744.8, 1443.4, 1744.4, 1418.9], [1948.4, 1085.5, 1948.6, 1067.4], [1779.5, 1541, 1779.7, 1557], [1974.7, 2121.5, 2011.2, 2121.1]]) clearWall(g, w[0], w[1], w[2], w[3], 6);
-  clear(g, 1957.5, 1076.4, 4);
+  for (const w of [[1253.6, 948.2, 1253.1, 910], [1255.4, 967.9, 1255, 948.2], [1225, 968.5, 1255.4, 967.9], [1257.6, 1054.7, 1257.4, 1038.9], [1573.9, 902.1, 1563.4, 879.5], [1744.8, 1443.4, 1744.4, 1418.9], [1948.2, 1101.7, 1948.4, 1085.5], [1949.6, 1063.1, 1948.9, 1049.9], [1779.9, 1565.7, 1819.1, 1565], [1948.4, 1085.5, 1948.6, 1067.4], [1779.5, 1541, 1779.7, 1557], [1974.7, 2121.5, 2011.2, 2121.1]]) clearWall(g, w[0], w[1], w[2], w[3], 6);
+  clear(g, 1957.5, 1076.4, 4); clear(g, 1959.5, 1083, 3); clear(g, 1260.6, 1006.5, 4.5);
   for (const [x, z, r] of [[1795.1, 1012.1, 7], [1863.5, 1370, 5], [1438, 893, 14]]) clear(g, x, z, r, { trees: false, furniture: false, buildings: true });
-  group(g, 'wells', 1255, 990, 210, T.secondCity, T.zanies);
+  group(g, 'secondcity', 1252, 940, 210, V.secondCity);
+  group(g, 'wells', 1258, 1030, 190, V.zanies, V.oldTownGate);
   group(g, 'history', 1534, 890, 220, T.history);
-  group(g, 'playboy', 1744, 1431, 170, T.playboy);
-  group(g, 'archbishop', 1794, 1012, 'chunk', T.archbishop);
-  group(g, 'surgical', 1949, 1076, 190, T.surgical);
-  group(g, 'charnley', 1864, 1370, 'chunk', T.charnley);
-  group(g, 'ambassador', 1780, 1549, 180, T.ambassador);
+  g.world.cut(1730, 1431, 20.2); // the mapped height is that of its roof
+  group(g, 'playboy', 1744, 1431, 170, C.playboy);
+  group(g, 'archbishop', 1794, 1012, 'chunk', C.archbishop);
+  group(g, 'surgical', 1949, 1076, 190, C.surgical);
+  clear(g, 1853, 1371, 5, { furniture: false }); // in front of the loggia
+  group(g, 'charnley', 1864, 1370, 'chunk', C.charnley);
+  group(g, 'ambassador', 1780, 1549, 180, C.ambassador);
   group(g, 'esquire', 1993, 2121, 210, T.esquire);
   group(g, 'oakbeach', 2250, 1885, 220, T.oakBeach);
   group(g, 'moody', 1440, 896, 'chunk', H.moody);

@@ -50,3 +50,21 @@ export function planks(D: Shape, x: number, y: number, z: number, r: number, h: 
 export function lantern(D: Shape, x: number, y: number, z: number, k = 1, c = 0x24282a) {
   D.beam([x, y + 0.42 * k, z], [x + 0.36 * k, y + 0.42 * k, z], 0.05 * k, c); D.box(x + 0.36 * k, y, z, 0.2 * k, 0.4 * k, 0.2 * k, 0xffd999, M.LAMP); D.box(x + 0.36 * k, y + 0.23 * k, z, 0.3 * k, 0.06 * k, 0.3 * k, c); D.box(x + 0.36 * k, y - 0.23 * k, z, 0.24 * k, 0.06 * k, 0.24 * k, c); D.cyl(x + 0.36 * k, z, y + 0.26 * k, y + 0.46 * k, 0.12 * k, 0.02, 6, c);
 }
+/** A screen of round arches on a wall that faces +x: from z0 to z1 and y0 to y1, its front at x, `d` deep, open behind. `at` are the middles of the arches. */
+export function arcade(D: Shape, x: number, d: number, z0: number, z1: number, y0: number, y1: number, at: number[], r: number, spring: number, c: number, code = 0, n = 10) {
+  const face = (a: number, b: number, lo: number, hi: number) => D.quad([x, lo, b], [x, lo, a], [x, hi, a], [x, hi, b], c, code), S = [...at].sort((a, b) => a - b); let z = z0;
+  for (const m of S) {
+    face(z, m - r, y0, y1); z = m + r;
+    D.quad([x, y0, m - r], [x - d, y0, m - r], [x - d, spring, m - r], [x, spring, m - r], c, code); D.quad([x - d, y0, m + r], [x, y0, m + r], [x, spring, m + r], [x - d, spring, m + r], c, code);
+    for (let i = 0; i < n; i++) { const a = (Math.PI * i) / n, b = (Math.PI * (i + 1)) / n, za = m + r * Math.cos(a), zb = m + r * Math.cos(b), ya = spring + r * Math.sin(a), yb = spring + r * Math.sin(b); D.quad([x, ya, za], [x, yb, zb], [x, y1, zb], [x, y1, za], c, code); D.quad([x, ya, za], [x - d, ya, za], [x - d, yb, zb], [x, yb, zb], c, code); }
+  }
+  face(z, z1, y0, y1);
+  D.quad([x - d, y1, z1], [x, y1, z1], [x, y1, z0], [x - d, y1, z0], c, code); D.quad([x - d, y0, z1], [x, y0, z1], [x, y1, z1], [x - d, y1, z1], c, code); D.quad([x, y0, z0], [x - d, y0, z0], [x - d, y1, z0], [x, y1, z0], c, code);
+}
+/** Plain window without a surround, set into a wall that faces +x: glass, a dark frame, and a sill if a colour is given. */
+export function opening(D: Shape, x: number, y: number, z: number, w: number, h: number, o: { frame?: number; sill?: number; on?: boolean; nx?: number; ny?: number; glass?: number } = {}) {
+  const { frame = 0x2a2522, sill, on = false, nx = 1, ny = 2, glass = 0x33404a } = o;
+  D.box(x + 0.02, y + h / 2, z, 0.04, h + 0.1, w + 0.1, frame, 0, 'k'); D.box(x + 0.045, y + h / 2, z, 0.03, h - 0.04, w - 0.06, glass, on ? M.WINDOW : M.GLASS, 'ktblr');
+  for (let i = 1; i < nx; i++) D.box(x + 0.065, y + h / 2, z - w / 2 + (w * i) / nx, 0.03, h, 0.06, frame, 0, 'ktb'); for (let i = 1; i < ny; i++) D.box(x + 0.065, y + (h * i) / ny, z, 0.03, 0.06, w, frame, 0, 'klr');
+  if (sill !== undefined) D.box(x + 0.08, y - 0.1, z, 0.2, 0.16, w + 0.3, sill, 0, 'k');
+}
