@@ -123,7 +123,7 @@ export function gap(g: Game) {
       case 'crash': audio.play('bump', 1); audio.hiss(700, 0.5, 0.6, 0.35); for (const f of [330, 470, 890]) audio.tone(f, 0.09, 0.5, 'square', Math.random() * 0.05, 0.001, f * 0.6, [f, 2]); break;
       case 'splash': audio.play('splash', 1); audio.hiss(220, 0.5, 0.9, 1.1, 0, 0.02, 'lowpass', 80); audio.hiss(2600, 0.4, 0.2, 1.4, 0.1, 0.2); break;
       case 'over': finish(); break;
-      case 'again': card(g).close(); veil.classList.add('on'); setTimeout(() => veil.classList.remove('on'), 60); audio.play('mount', 0.4); break;
+      case 'again': card(g).close(); veil.classList.add('on'); setTimeout(() => veil.classList.remove('on'), 40); audio.play('mount', 0.4); break;
       case 'leave': left(); break;
     }
   };
