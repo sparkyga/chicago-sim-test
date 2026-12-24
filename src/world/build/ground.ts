@@ -44,6 +44,32 @@ export interface GroundGeo {
   wpos: Float32Array; wkind: Uint8Array; widx: Uint16Array | Uint32Array;
 }
 
+/** Longest face that closes the end of a curb, in metres. */
+const CAP = 1.5;
+/** Where a curb or a bank ends at the border of the chunk: it goes on in the next one, but a few centimetres further left or right, and one
+ *  would look into the ground through the step. So the raised side gets a face in the plane of the border there; where the two fit it is out
+ *  of sight. Six numbers each: the two ends of the face (x, z), then the classes above and below. */
+export function curbEnds(sk: ArrayLike<number>, size: number): number[] {
+  const q = size / 65535, out: number[] = [];
+  for (const [axis, at, side] of [[0, 0, -1], [0, 65535, 1], [1, 0, -1], [1, 65535, 1]] as const) {
+    const ends: [number, number, number, number][] = []; // place along the border, way to the raised side, classes
+    for (let o = 0; o < sk.length; o += 6) {
+      const a = sk[o + axis] === at, b = sk[o + 2 + axis] === at;
+      if (a === b) continue;
+      const up = axis ? Math.sign(sk[o + 3] - sk[o + 1]) : Math.sign(sk[o] - sk[o + 2]);
+      if (up) ends.push([sk[o + (b ? 2 : 0) + 1 - axis] * q, up, sk[o + 4], sk[o + 5]]);
+    }
+    for (const [t, up, hi, lo] of ends) {
+      let l = Math.min(CAP, up > 0 ? size - t : t);
+      for (const [u] of ends) if ((u - t) * up > 1e-6) l = Math.min(l, (u - t) * up);
+      if (l < 0.02) continue;
+      const v = t + up * l, [r, s] = (axis ? side : -side) * up > 0 ? [t, v] : [v, t], w = at * q; // seen from the next chunk
+      out.push(...(axis ? [r, w, s, w] : [w, r, w, s]), hi, lo);
+    }
+  }
+  return out;
+}
+
 export function buildGround(p: Pack, size: number): GroundGeo {
   const a = p.a;
   const gxy = a.gxy as Uint16Array, gk = a.gk as Uint8Array, gi = a.gi, sk = a.sk as Uint16Array;
@@ -59,9 +85,10 @@ export function buildGround(p: Pack, size: number): GroundGeo {
   const dk = a.dk as Uint8Array | undefined, nd = dk ? dk.length : 0, di = a.di, dkb = a.dkbx ? a.dkbx.length / 4 : 0, de = a.dek ? a.dek.length : 0;
   let par = 0;
   for (let i = 0; i < de; i++) if (a.dek[i] === 2) par++;
-  const V = nv + ns * 4 + kerbs * 4 + nd * 2 + (dkb + de + par * 2) * 4;
+  const ends = curbEnds(sk, size), caps = ends.length / 6;
+  const V = nv + (ns + caps) * 4 + kerbs * 4 + nd * 2 + (dkb + de + par * 2) * 4;
   const pos = new Float32Array(V * 3), nrm = new Int8Array(V * 4), cls = new Uint8Array(V);
-  const idx = new Uint32Array(gi.length + (ns + kerbs) * 6 + (nd ? di.length * 2 : 0) + (dkb + de + par * 2) * 6);
+  const idx = new Uint32Array(gi.length + (ns + caps + kerbs) * 6 + (nd ? di.length * 2 : 0) + (dkb + de + par * 2) * 6);
   for (let i = 0; i < nv; i++) {
     const x = gxy[i * 2] * q, z = gxy[i * 2 + 1] * q;
     pos[i * 3] = x;
@@ -86,10 +113,10 @@ export function buildGround(p: Pack, size: number): GroundGeo {
     nrm[i * 4] = nx * 127; nrm[i * 4 + 1] = ny * 127; nrm[i * 4 + 2] = nz * 127;
     cls[i] = c;
   };
-  for (let s = 0; s < ns; s++) {
-    const o = s * 6;
-    const ax = sk[o] * q, az = sk[o + 1] * q, bx = sk[o + 2] * q, bz = sk[o + 3] * q;
-    const hi = sk[o + 4], lo = sk[o + 5];
+  for (let s = 0; s < ns + caps; s++) {
+    const cap = s >= ns, o = (cap ? s - ns : s) * 6, S = cap ? ends : sk, k0 = cap ? 1 : q;
+    const ax = S[o] * k0, az = S[o + 1] * k0, bx = S[o + 2] * k0, bz = S[o + 3] * k0;
+    const hi = S[o + 4], lo = S[o + 5];
     const ya = H.at(ax, az) + RAISE[hi], yb = H.at(bx, bz) + RAISE[hi];
     const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1;
     const nx = -dz / l, nz = dx / l; // towards the lower side
@@ -104,6 +131,7 @@ export function buildGround(p: Pack, size: number): GroundGeo {
       put(0, ax, ya - d, az, nx, 0, nz, C.CURB); put(1, bx, yb - d, bz, nx, 0, nz, C.CURB);
       put(2, bx, yb, bz, nx, 0, nz, C.CURB); put(3, ax, ya, az, nx, 0, nz, C.CURB);
       quad();
+      if (cap) continue;
       const w = 0.16, e = 0.006;
       put(0, ax, ya + e, az, 0, 1, 0, C.CURB); put(1, bx, yb + e, bz, 0, 1, 0, C.CURB);
       put(2, bx - nx * w, yb + e, bz - nz * w, 0, 1, 0, C.CURB); put(3, ax - nx * w, ya + e, az - nz * w, 0, 1, 0, C.CURB);
