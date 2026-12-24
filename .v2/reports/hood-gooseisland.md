@@ -1,0 +1,49 @@
+# Goose Island, the river and the Clybourn corridor
+
+Pictures: `hood-gooseisland-1.jpg` (streets), `hood-gooseisland-2.jpg` (river and island). Scores are my own, 0 to 10, against the photo named. "Before" is what the rules drew.
+
+| Building | Source | What was done | Before | After |
+|---|---|---|---|---|
+| Saint Josaphat, Southport and Belden | eight photos on Wikimedia, 1913 and 2021 | front, two towers with copper spires, rose window, porch, red roof, side walls by hand | 1 | 9 |
+| Saint Josaphat School and its newer wing | one photo on Wikimedia, from the side | front by hand, canopy between the two, page for the wing | 4 | 7 |
+| Priests' house beside the church | none, only its place | page, brick like the church | 4 | 5 |
+| Theatre School, Fullerton and Racine | one photo of the architects | drawn whole: overhanging box with the blue window, glass corner | 2 | 8 |
+| 1237 W Fullerton | the same photo, and one at street level | drawn whole: glass between black slabs, free steel frame, wooden shade | 2 | 8 |
+| 1515 W Webster | six photos of the owner | drawn whole: two bars of glass with waving fins, hall with crossed bars, grass on the roof | 1 | 9 |
+| Webster Place | two photos of a news site, one aerial | low floor, upper storey with the cut corner, cinema entrance; parking deck by page | 3 | 7 |
+| The Ludlow, 2032 N Clybourn (landmark) | two pictures | all walls by hand | 4 | 8 |
+| Southport Lofts, 2061 N Southport | one picture (a rendering) | all walls by hand | 4 | 7 |
+| Horween Leather, 2015 N Elston | one photo of the sign and the brick | page, sign | 4 | 6 |
+| Facets, 1517 W Fullerton | one photo of the front, seen steeply | grey front, marquee, posters of our own | 1 | 7 |
+| Fullerton Lofts beside it | the same photo, cut off | page | 5 | 6 |
+| Liars Club, 1665 W Fullerton | one photo and a written description | page, yellow brick ground floor, glass blocks, door | 3 | 7 |
+| Clover Park | three small photos, page of the Park District | play frame with fir trees, gaga pit, two baskets, fence, sign | 3 | 7 |
+| Wrigley Global Innovation Center | four photos on Wikimedia | page, lantern by hand | 3 | 7 |
+| 1315 N North Branch | one photo of the entrance | page, canopy, garden walls, painted wall of our own | 4 | 7 |
+| 900 N North Branch | two photos on Wikimedia | page | 5 | 7 |
+| Storehouse, 1015 N Halsted | one photo of the owner | page, painted south wall with a picture of our own | 4 | 7 |
+| Stone yard south of the island ("Yard 32") | photo from a boat, 2024; belts and walls on the map | heaps, belts, steel wall, two barges, tug | 1 | 8 |
+| Yard for sand upstream of it | map; a corner of one photo | bins, belts, mixing tower | 1 | 6 |
+| 909 W Bliss, 1229 N North Branch, nursery school at 2230 N Dominick | written descriptions, no photo | pages | 3 | 5 |
+| 900 W Division, 1111 W Division | no photo, only their use | pages: no flats, no shops | 2 | 4 |
+
+## Guessed (lines for LOG.md)
+
+- Goose Island: the colours of 900 and 1111 W Division, 909 W Bliss and 1229 N North Branch are guesses; only use, year or number of storeys are known.
+- Saint Josaphat: heights are measured in a photo of 1913 against the mapped width of the front (towers 31 m, spires 40 m). The figure in the niche and the glass of the rose are simplified.
+- The Theatre School and 1515 W Webster: floors are taken from photos, the back sides are invented.
+- 1237 W Fullerton: the south side is invented.
+- The Ludlow: the photo shows the wall to the southeast; the other walls repeat it. A fourth storey in the middle of the Clybourn front is missing.
+- Webster Place looks as it did before the clinic moved in; no photo of the finished rebuilding was found.
+- The map had a tower at [82, 2492] and a shed at [-88, 2374] in the stone yards. The 2024 photo shows no tower, so both are taken out. If the tower is real and newer than the photo, take out the loop with `lowerFar` in `hoods/gooseisland.ts`.
+- Barges, tug and heaps lie where similar ones lie in photos of 2014 and 2024, not where they lie today.
+
+## Left to the rules, for want of a photo
+
+St. Mary's Home, Thomas School, Fullerton Court Apartments, the shops on Clybourn between Racine and Ashland, the banks, the stores around Fullerton and Elston, the transit warehouse at 901 W Division, the delivery hall on Hooker Street, Guardian Equipment.
+
+## Checks
+
+- Triangles from close by: Saint Josaphat about 10,000, 1515 W Webster about 7,300, the stone yard with its boats 6,700, Southport Lofts 6,300, the Ludlow 6,000, everything else under 5,500.
+- Nobody gets stuck: walkers sent from doubtful spots around thirteen of these places got back to the street, except one spot south of Webster Place (the same with these buildings switched off) and one in the garden of St. Mary's Home, which is untouched. The suites `river` (free lane for boats, everybody gets out of the water) and `shores` pass with the steel wall, the barges and the tug in place.
+- `book` and `parts` pass. `houses` and `fronts` fail after the last merge of the common branch, on places of other parts only (for `fronts`: mercury, musicbox, terracotta).
