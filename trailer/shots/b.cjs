@@ -99,12 +99,12 @@ module.exports = [
       const P = sim.player; this.note = [P.x, P.y, P.z, v?.speed, this.s.v.x]; },
     camera(t) { const P = sim.player, g = P.y, [f, s, h, a, k] = this.way([[0, 2.6, 3.6, 0.7, 0.1, 0.95], [1.83, 3.6, 3.0, 0.8, 0.2, 0.95]], t); this.x ??= P.x; this.x += (P.x - this.x) * (t ? 0.5 : 1); R.look([this.x + f, g + h, P.z + s], [this.x + a, g + k, P.z - 0.4], 50); } },
 
-  // Wells Street: past the iron arch of Old Town.
+  // Wells Street, northbound, along the sunny side and past the iron arch of Old Town.
   { ...hands, id: '403-scooter', date: day('09:20'), save: { xp, camera: third },
-    async setup() { await R.go(1271, 1000, Math.PI); await this.luck(43); this.line = [[1271.2, 960], [1271, 1090]]; this.v = this.mount('scooter', 1271.2, 980, Math.PI, 11); await this.warm(2.0, () => this.go()); },
-    go() { this.clear(1264, 1275, 940, 1100); R.keys('ShiftLeft'); this.stick(0.6, this.follow(this.v, this.line, 7)); },
+    async setup() { await R.go(1277, 1020, 0); await this.luck(43); this.line = [[1274.8, 1120], [1274.1, 1062], [1273.5, 1027], [1273, 998], [1272.8, 960]]; this.v = this.mount('scooter', 1274.1, 1062, 0, 11); await this.warm(2.0, () => this.go()); },
+    go() { this.clear(1273.4, 1281, 940, 1130); R.keys('ShiftLeft'); this.stick(0.6, this.follow(this.v, this.line, 7)); },
     frame(t) { if (!t) this.camera(0); this.go(); this.note = [this.v.x, this.v.z, this.v.speed]; },
-    camera(t) { const v = this.v, y = sim.world.surface(1262, 1014).y, [x, z, h] = this.way([[0, 1264.6, 1016.5, 1.2], [1.83, 1265.6, 1018.5, 1.1]], t), k = R.ease((t - 0.2) / 0.8); R.look([x, y + h, z], [1268.2 + (v.x - 1268.2) * k, y + 2.2 - 0.9 * k, v.z], 56 - 8 * k); } },
+    camera(t) { this.beside(this.v, this.way([[0, 3.6, 0.7, 0.75], [0.9, 2.9, 1.0, 0.8], [1.83, 1.3, 1.35, 1.0]], t), this.way([[0, -0.4, -0.45, 1.2], [1.83, 0.4, -0.5, 1.15]], t), 60); } },
 
   // The six corners: from North Avenue over Damen into Milwaukee Avenue, the Flat Iron behind.
   { ...hands, id: '404-moped', date: day('09:30'), save: { xp, camera: third },
@@ -115,7 +115,7 @@ module.exports = [
     },
     go() { this.clear(-2370, -2190, 1000, 1160); R.keys(); this.stick(0.6, this.follow(this.v, this.line, 7)); },
     frame(t, dt) { if (!t) this.camera(0); this.go(); this.cab.drive(dt, 13.5, this, 9); this.note = [this.v.x, this.v.z, this.v.speed]; },
-    camera(t) { const v = this.v, [x, z, h] = this.way([[0, -2279.5, 1082, 0.7], [1.83, -2275.5, 1086, 0.85]], t), g = sim.world.surface(x, z).y; R.look([x, g + h, z], [v.x + 0.3, g + 1.45, v.z], 40); } },
+    camera(t) { const v = this.v, [x, z, h] = this.way([[0, -2276.2, 1080.5, 0.7], [1.83, -2271, 1086.5, 0.8]], t), g = sim.world.surface(x, z).y; R.look([x, g + h, z], [v.x + 0.3, g + 1.45, v.z], 40); } },
 
   // Under the tracks at Webster Avenue, with a train on them.
   { ...hands, id: '405-cab', date: day('09:40'), save: { xp, camera: third },
@@ -129,9 +129,10 @@ module.exports = [
 
   // Clark Street by The Wieners Circle: the place is new, so points come in.
   { ...hands, id: '406-hotdog', date: day('09:50'), save: { xp, camera: third, places: ['wrigley', 'northbeach'], hoods: ['Lincoln Park', 'Lake View'] },
-    async setup() { await R.go(516, -1160, -2.8); await this.luck(46); this.line = [[492.4, -1215], [506.4, -1184.1], [513, -1169.1], [532, -1124.4], [540, -1106], [553, -1086]]; this.v = this.mount('hotdog', 502, -1194, -2.74, 13); await this.warm(2.75, () => this.go()); this.tidy(); const q = sim.game.explore; q.update = ((f) => function (...a) { if (!SHOT.found) a[5] = true; return f.apply(this, a); })(Object.getPrototypeOf(q).update); },
-    go() { this.clear(470, 570, -1215, -1060); R.keys(); this.stick(0.6, this.follow(this.v, this.line, 12)); },
-    frame(t) { this.go(); if (t >= 0.1 && !this.found) { this.found = true; sim.game.explore.place = null; sim.game.explore.wait = 0; } this.note = [this.v.x, this.v.z, sim.store.data.xp]; } },
+    async setup() { await R.go(516, -1160, -2.8); await this.luck(46); this.line = [[492.4, -1215], [506.4, -1184.1], [513, -1169.1], [532, -1124.4], [540, -1106], [553, -1086]]; this.v = this.mount('hotdog', 504.5, -1188, -2.74, 11); await this.warm(2.45, () => this.go()); this.tidy(); const q = sim.game.explore; q.update = ((f) => function (...a) { if (!SHOT.found) a[5] = true; return f.apply(this, a); })(Object.getPrototypeOf(q).update); },
+    go() { this.clear(470, 570, -1215, -1060); R.keys(); this.stick(0.42, this.follow(this.v, this.line, 12)); },
+    frame(t) { if (!t) this.camera(0); this.go(); if (t >= 0.13 && !this.found) { this.found = true; sim.game.explore.place = null; sim.game.explore.wait = 0; } this.note = [this.v.x, this.v.z, this.v.speed, sim.store.data.xp]; },
+    camera(t) { this.beside(this.v, this.way([[0, 4.2, 2.6, 0.7], [1.83, 3.2, -0.0 + 3.2, 0.85]], t).map((q, i) => (i === 1 ? -q : q)), [-0.6, 0.5, 1.25], 60); } },
 
   // The Drive, under the steel arch at North Avenue: one more place, the points are enough, and there is the bus.
   { ...hands, id: '407-bus', date: day('10:00'), save: { xp: 2960, camera: third, places: ['wrigley', 'northbeach', 'wieners', 'passerelle'], hoods: ['Lincoln Park', 'Lake View'] },
@@ -176,12 +177,12 @@ module.exports = [
     frame(t) { if (!t) this.camera(0); R.keys('ShiftLeft'); this.stick(0.6, this.follow(this.v, this.line, 14, 0.42, 4.5)); this.note = [this.v.x, this.v.z, this.v.speed]; },
     camera(t) { const v = this.v, [x, z, h] = this.way([[0, 2201, 1785, 0.9], [1.33, 2215, 1784, 0.75]], t), y = sim.world.surface(2230, 1790).y; R.look([x, y + h, z], [v.x + 1, v.y + 1.1, v.z], 50); } },
 
-  // Belmont Harbor, out between two docks full of boats.
+  // Belmont Harbor, close past the bow of a boat at its dock.
   { ...hands, id: '411-boat', date: day('18:25'), save: { xp: 5000, camera: third },
-    async setup() { await R.go(960, -2850, 1.94); await this.luck(51); this.line = [[1030, -2878], [882, -2824], [845, -2800], [840, -2740]]; this.v = this.mount('boat', 992, -2864, 1.94, 17); await this.warm(1.6, () => this.go()); },
+    async setup() { await R.go(960, -2850, 1.94); await this.luck(51); this.line = [[1030, -2878], [882, -2824], [845, -2800], [840, -2740]]; this.v = this.mount('boat', 1008, -2870, 1.94, 17); await this.warm(1.6, () => this.go()); },
     go() { R.keys('ShiftLeft'); this.stick(0.6, this.follow(this.v, this.line, 16, 0.5, 3)); },
     frame(t) { if (!t) this.camera(0); this.go(); this.note = [this.v.x, this.v.z, this.v.speed]; },
-    camera(t) { this.beside(this.v, this.way([[0, 5.6, -1.5, 1.2], [1.33, 4.6, -2.1, 1.4]], t), [-3, 0.1, 1.15], 66); } },
+    camera(t) { const v = this.v, u = [-0.94, 0.342], o = [975 + u[0] * 5 * t, -2857.9 + u[1] * 5 * t], x = o[0] + 0.342 * 3.3, z = o[1] + 0.94 * 3.3, y = sim.world.surface(x, z).y; R.look([x, y + 0.6, z], [v.x + u[0] * 1.5, v.y + 0.9, v.z + u[1] * 1.5], 62); } },
 
   // Off Oak Street, over the lens.
   { ...hands, id: '412-jetski', date: day('18:30'), save: { xp: 5000, camera: third },
@@ -189,11 +190,16 @@ module.exports = [
     frame(t) { if (!t) this.camera(0); R.keys('KeyW', 'ShiftLeft', ...(t > 0.25 && t < 0.5 ? ['Space'] : [])); this.note = [this.v.x, this.v.y - this.v0[3], this.v.speed]; },
     camera(t) { const [x0, z0, a, y] = this.v0, f = 19, s = 1.6, x = x0 - Math.sin(a) * f + Math.cos(a) * s, z = z0 - Math.cos(a) * f - Math.sin(a) * s, v = this.v; R.look([x, y + 0.45, z], [v.x, v.y + 1.0, v.z], 52); } },
 
-  // South Pond: the calmest second of the day.
+  // South Pond: the calmest second of the day. The ducks are faster.
   { ...hands, id: '413-swan', date: day('18:35'), save: { xp: 5000, camera: third },
-    async setup() { await R.go(1475, 300, -1.5); await this.luck(53); this.v = this.mount('swan', 1484, 330, 0.3, 1.5); await this.run(1.5, () => R.keys('KeyW')); this.at0 = [this.v.x, this.v.z]; const { birds } = await import('/src/landmarks/races/birds.ts'); this.birds = birds(sim.game, null); if (this.birds.root) sim.stage.scene.add(this.birds.root); },
-    frame(t, dt) { if (!t) this.camera(0); R.keys('KeyW'); this.birds.update(dt, { t: 20 + 4 * t }); this.note = [this.v.x, this.v.z, this.v.yaw]; },
-    camera(t) { const [x, z] = this.at0, y = sim.world.surface(x, z).y; R.look([x + 0.05 * t, y + 0.9, z - 12], [x + 0.3, y + 1.55, z], 40); } },
+    async setup() {
+      await R.go(1475, 300, -1.5); await this.luck(53); this.v = this.mount('swan', 1489, 331, Math.PI / 2, 1.6); await this.warm(1.7, () => R.keys('KeyW')); this.at0 = [this.v.x, this.v.z];
+      const [{ Ducks }, { span }] = await Promise.all([import('/src/landmarks/gap/duck.ts'), import('/src/landmarks/gap/span.ts')]), d = new Ducks(span(sim.game)); d.start(5); this.ducks = d.all;
+    },
+    /** One behind the other, like people late for work. */
+    row(t) { const [x, z] = this.at0, y = sim.world.surface(x, z).y; this.ducks.forEach((m, i) => { m.visible = true; m.scale.setScalar(i ? 0.95 : 1.15); m.position.set(x + 1.6 + i * 0.78 - 3.7 * t, y + 0.015 * Math.sin(9 * t + i), z - 6.6 + 0.16 * Math.sin(i * 2.4 + 5 * t)); m.rotation.set(0.07 * Math.sin(13 * t + i), Math.PI, 0); if (Math.random() < 0.4) sim.game.fx.foam.add(m.position.x + 0.3, y + 0.03, m.position.z, 0.13, 1.2, 0.5, 0.4); }); },
+    frame(t) { this.row(t); if (!t) this.camera(0); R.keys('KeyW'); this.note = [this.v.x, this.v.z, this.v.yaw]; },
+    camera(t) { const [x, z] = this.at0, y = sim.world.surface(x, z).y; R.look([x - 0.4 - 0.25 * t, y + 0.62, z - 10.2], [x - 0.8 - 0.25 * t, y + 1.25, z], 40); } },
 
   // Down the river at Goose Island, toward downtown.
   { ...hands, id: '414-heli', date: day('18:50'), save: { xp: 6000, camera: third },
@@ -209,13 +215,16 @@ module.exports = [
     frame(t) { if (!t) this.camera(0); this.go(); this.note = [this.v.x, this.v.y, this.v.z, this.v0]; },
     camera(t) { const v = this.v; if (!this.c) { const p = v.forward(6, 1.5); this.c = [p[0], v.y - 3.2, p[1]]; this.d = v.forward(60, 0); } R.look([this.c[0], this.c[1], this.c[2]], [this.d[0], this.c[1] + 5 - 2 * t, this.d[1]], 58); } },
 
-  // Straight up until the city is a map. The higher it goes the faster the time runs.
+  // Straight up. Then the camera goes on alone, until the city is a map with the lake in the corner.
   { ...hands, id: '416-up', date: day('19:10'), save: { xp: 5000, camera: third },
     async setup() { await R.go(1274, 984, -2.9); await this.luck(56); await this.run(0.6); sim.player.pitch = 0; this.y = sim.player.y; },
     frame(t) {
       if (t >= 0.03 && !this.on) { this.on = true; R.tap('Digit2'); } if (!t) this.camera(0);
-      R.keys(...(t > 0.35 ? ['Space', 'ShiftLeft'] : [])); const v = sim.garage.current, P = sim.player; if (v && t > 0.4) { v.y = Math.max(v.y, this.y + 312 * ((t - 0.4) / 2.93) ** 2.2); P.y = v.y; } this.note = P.y; },
-    camera(t) { const P = sim.player, [b, s, h, p, f] = this.way([[0, 2.9, 0.9, 1.0, 0.06, 60], [0.8, 2.7, 0.8, 1.7, -0.22, 64], [1.8, 2.1, 0.5, 2.6, -0.85, 70], [3.33, 1.3, 0.2, 3.4, -1.32, 78]], t), a = -2.9 + 0.12 * t, x = P.x + Math.sin(a) * b + Math.cos(a) * s, z = P.z + Math.cos(a) * b - Math.sin(a) * s, y = P.y + h; R.look([x, y, z], [x - Math.sin(a) * Math.cos(p) * 10, y + Math.sin(p) * 10, z - Math.cos(a) * Math.cos(p) * 10], f); } },
+      R.keys(...(t > 0.3 ? ['Space', 'ShiftLeft'] : [])); const v = sim.garage.current, P = sim.player; if (v && t > 0.3) { v.y = Math.max(v.y, this.y + (t < 1.5 ? 44 * ((t - 0.3) / 1.2) ** 2.1 : 44 + 34 * (t - 1.5))); P.y = v.y; } this.note = [P.y, sim.stage.camera.position.y]; },
+    camera(t) {
+      const P = sim.player, y0 = this.y, top = y0 + 44, u = Math.max(0, (t - 1.35) / 1.98), up = u * u * (800 * u + 40);
+      const [b, s, h, p, f] = this.way([[0, 2.9, 0.9, 1.0, 0.06, 60], [0.8, 2.7, 0.8, 1.8, -0.25, 64], [1.4, 2.2, 0.4, 3.2, -0.86, 68], [1.7, 1.5, 0.2, 3.6, -1.36, 71], [2.0, 0.6, 0, 3.6, -1.54, 73], [3.33, 0, 0, 3.6, -1.555, 74]], t), a = -2.9 + 0.1 * t + 0.42 * R.ease(u) * u;
+      const x = P.x + Math.sin(a) * b + Math.cos(a) * s + 800 * u ** 5, z = P.z + Math.cos(a) * b - Math.sin(a) * s, y = P.y + h + up; R.look([x, y, z], [x - Math.sin(a) * Math.cos(p) * 10, y + Math.sin(p) * 10, z - Math.cos(a) * Math.cos(p) * 10], f); } },
 
   // The start of the harbor sprint. The lights come every half second, for the beat.
   { ...hands, id: '701-lights', date: day('18:45'), save: { xp: 5000, camera: third },
@@ -225,9 +234,9 @@ module.exports = [
 
   // Neck and neck with one's own best run, past the docks.
   { ...hands, id: '702-ghost', date: day('18:46'), save: { xp: 5000, camera: third },
-    async setup() { await R.go(693, -3072, Math.PI + 0.72); await this.luck(62); await this.race('harbor'); await this.until(9); this.shift(0.04, 4.2); this.tidy(); },
+    async setup() { await R.go(693, -3072, Math.PI + 0.72); await this.luck(62); await this.race('harbor'); await this.until(9); this.shift(0.21, -4.8); this.tidy(); },
     frame(t) { if (!t) this.camera(0); this.wheel(); const r = this.r; this.note = [r.next, r.t, r.v.x, r.v.z, r.v.speed]; },
-    camera(t) { this.beside(this.r.v, this.way([[0, 15.5, 7, 2.2], [1.4, 14.5, 9, 1.8], [2.83, 11.5, 12, 1.7]], t), [0.4, -2, 0.7], 34); } },
+    camera(t) { this.beside(this.r.v, this.way([[0, 20, 3.5, 1.5], [1.4, 18.5, 6.5, 1.2], [2.83, 15.5, 10, 1.3]], t), [2, 2.2, 0.6], 27); } },
 
   // The river at Cortland Street, the leaves on their way up.
   { ...hands, id: '703-bridge', date: day('19:00'), save: { xp: 5000, camera: third },
