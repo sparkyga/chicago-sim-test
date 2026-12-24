@@ -9,7 +9,7 @@ import { Marks } from './race/marks';
 import { pages } from './race/page';
 import { build, swell, type Bumps } from './race/bumps';
 import { DONE, Panel } from './race/panel';
-import { Trail } from './race/trail';
+import { Ribbon } from './race/ribbon';
 import { controls } from './pilot';
 import { byId, type Vehicle } from './vehicles';
 import type { Mark as MapPin } from '../ui/map';
@@ -280,7 +280,7 @@ export class Race {
   rival: Replay | null;
   /** The best run as it was before this one. */
   private record: Run | null = null;
-  private marks: Marks; private scenes: Scene[] = []; private shade: Shade | null = null; private trail: Trail | null = null;
+  private marks: Marks; private scenes: Scene[] = []; private shade: Shade | null = null; private ribbon: Ribbon | null = null;
   private tape = new Tape(); private now = spot(); private was = spot();
   private act: Act; private bar: Pick<Act, 'title' | 'keys'>;
   private held = 0; private holding = ''; private gas = 0; private clean = false; private bad = 0; private hint = { t: 0, text: '', hot: false }; private touched = 0; private rise = 0;
@@ -342,11 +342,11 @@ export class Race {
   again() { this.grid(); this.rival = this.races.rival(this.course.id); this.ghost(); document.body.classList.remove('raced'); this.races.panel.begin(this); this.lights(true); }
   private ghost() {
     const { g, rival } = this;
-    this.shade?.dispose(); this.trail?.dispose(); this.shade = this.trail = null;
+    this.shade?.dispose(); this.ribbon?.dispose(); this.shade = this.ribbon = null;
     if (!rival) return;
     const color = TINT[g.settings.raceAgainst === 'gold' ? 'gold' : 'best'];
-    this.shade = new Shade(this.course.rides.length ? rival.run.ride : null, g.store.data.look, color); this.trail = new Trail(color, this.course.kind === 'water');
-    g.stage.scene.add(this.shade.root, this.trail.mesh);
+    this.shade = new Shade(this.course.rides.length ? rival.run.ride : null, g.store.data.look, color); this.ribbon = new Ribbon(color, this.course.kind === 'water');
+    g.stage.scene.add(this.shade.root, this.ribbon.mesh);
   }
 
   private short = false;
@@ -476,12 +476,12 @@ export class Race {
   readonly pale = spot();
   /** The ghost, wherever it was at this time. */
   private follow() {
-    const { rival, shade, trail, g } = this;
-    if (!rival || !shade || !trail) return;
+    const { rival, shade, ribbon, g } = this;
+    if (!rival || !shade || !ribbon) return;
     // Once it has arrived it goes, and does not stand in the arch.
     const on = this.state === 'run' || this.state === 'over', t = !on ? 0 : this.state === 'over' ? this.time + this.clock : this.time, a = on ? 0.95 * Math.max(0, Math.min(1, 1 - (t - rival.to) / 0.6)) : 0, p = Object.assign(this.pale, rival.at(t)), c = g.stage.camera.position;
     shade.show(p, Math.min(Math.hypot(p.x - c.x, p.z - c.z), Math.hypot(p.x - this.now.x, p.z - this.now.z) + 4), a);
-    trail.show(rival, t, a, (x, z) => g.world.surface(x, z).y);
+    ribbon.show(rival, t, a, (x, z) => g.world.surface(x, z).y);
   }
 
   /** Seconds at a gate to compare with: the ghost's, or those of the best run. */
@@ -545,7 +545,7 @@ export class Race {
     R.on = null;
     if (g.act === this.act) g.act = null;
     if (v) { v.hold = v.flat = false; v.auto = null; if (v.hull) v.hull.over = null; }
-    this.marks.dispose(); this.shade?.dispose(); this.trail?.dispose();
+    this.marks.dispose(); this.shade?.dispose(); this.ribbon?.dispose();
     for (const q of this.scenes) { q.dispose?.(); q.root?.removeFromParent(); }
     document.body.classList.remove('racing', 'raced');
     if (this.course.hour !== undefined) g.relight();

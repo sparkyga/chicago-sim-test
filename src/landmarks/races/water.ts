@@ -130,7 +130,7 @@ const dipper: Course = {
     { x: 2548, z: 983, w: 24, name: 'Polaris' },
   ],
   scene: stars, fly: { ...CHART, s: 5.5 },
-  medals: [98, 80, 73.5, 70],
+  medals: [98, 80, 73, 70],
 };
 
 /** The long one: slaloms along the shore, round a buoy off Oak Street, and home over the rollers of the open lake. */
@@ -152,7 +152,7 @@ const lakefront: Course = {
     ...weave([1880, -860], [1838, -1260], 9, 8), { x: 1830, z: -1360 }, { x: 1780, z: -1680, name: 'Diversey Harbor' }, { x: 1670, z: -2000 }, { x: 1570, z: -2280 },
     { x: 1450, z: -2440, yaw: W, w: 28 },
   ],
-  medals: [480, 395, 358, 344],
+  medals: [480, 395, 350, 342.5],
 };
 
 const waves: Course = {

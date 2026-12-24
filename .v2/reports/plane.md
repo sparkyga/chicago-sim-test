@@ -1,6 +1,6 @@
 # plane: the seaplane, seven courses in the air, and what one does with it off the jetty
 
-Branch `claude/v2-plane`, with `claude/v2-race` (8b5c99a) and the common branch (aba3ecb) merged. Replaces `plane-handover.md`.
+Branch `claude/v2-plane`, with `claude/v2-race` (dac020c) and the common branch (3baba82) merged. Replaces `plane-handover.md`.
 
 ![Ghost ahead on the Gold Coast slalom](plane-towers.jpg)
 
@@ -77,7 +77,7 @@ The courses, the easy ones first: Pylon laps, Shoreline run (inside the breakwat
 - `Gate.line` and `rule` for the air, `Sortie` for short flights, `controls()`, `Spray(most)` with `soft` sheets, `lamps()` for small lights: all in `docs/building.md` or in the comments.
 - After a change to `flight.ts` or to a course every shipped ghost is wrong. `.v2/tools/plane/`: `bot.mjs <course> 38 save`, `ghosts.mjs`, `people.mjs <course>`, then the medals. Run them with `node .v2/tools/plane/run.mjs <script> …`.
 - Pictures: `course.cjs` films a course as somebody flies it, `pic.cjs` takes any moment, `show.sh` the August show, `cost.cjs` measures.
-- Shared files touched: `race.ts`, `race/marks.ts`, `race/panel.ts` (the race card now stands behind the question in the page, or five suites take it for the question), `render/spray.ts`, `render/materials.ts` (`M.SHOW`), `world/build/shape.ts` (`put` is public), `ui/hud.ts`, `ui/options.ts`, `core/settings.ts` (`flyByMouse`).
+- Shared files touched: `race.ts`, `race/marks.ts`, `race/panel.ts`, `render/spray.ts`, `render/materials.ts` (`M.SHOW`), `world/build/shape.ts` (`put` is public), `ui/hud.ts`, `ui/options.ts`, `core/settings.ts` (`flyByMouse`).
 
 ![Takeoff](plane-takeoff.jpg)
 

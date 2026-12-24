@@ -222,11 +222,16 @@ export class Hud {
    *  `here` marks a card about where the player is right now. */
   announce(big: string, small: string, xp = '', soft = false, here = false) { if (this.arriveQ.length < 4 && !(soft && (this.arriveQ.length || this.arriveT > 0))) this.arriveQ.push({ big, small, xp, soft, here }); }
 
+  /** Title cards wait while a small game is played. One that is on the screen goes. */
+  hold(on: boolean) { this.held = on; if (on && this.arriveT > 0) this.arriveT = Math.min(this.arriveT, 0.35); }
+  private held = false;
+
   /** The player is suddenly elsewhere: cards about the last place are out of date. */
   moved() { this.arriveQ = this.arriveQ.filter((q) => !q.here); if (this.arriveHere) this.arriveT = Math.min(this.arriveT, 0.35); }
 
   tick(dt: number) {
     if (this.arriveT > 0) { this.arriveT -= dt; if (this.arriveT < 0.35) this.arrive.classList.add('out'); if (this.arriveT <= 0) show(this.arrive, false); return; }
+    if (this.held) return;
     const q = this.arriveQ.shift();
     if (!q) return;
     this.arrive.replaceChildren(el('strong', '', q.big), el('span', '', q.small), q.xp ? el('em', '', q.xp) : '');

@@ -99,7 +99,7 @@ async function sights() {
   await p.evaluate(async () => { sim.input.set('KeyW', false); R.begin('oval', false); await settle(); until(() => R.on.state === 'run' && R.on.t > 0.8); sim.input.set('KeyW', true); sim.advance(4); });
   for (const time of ['noon', 'golden', 'night']) {
     await p.evaluate((time) => { sim.settings.time = time; sim.game.outside(); sim.advance(1 / 60); shots.length = 0; }, time);
-    await shot(() => sim.draw()); await shot(() => { const S = R.on.shade.root, T = R.on.trail.mesh; S.visible = T.visible = false; sim.draw(); S.visible = T.visible = true; });
+    await shot(() => sim.draw()); await shot(() => { const S = R.on.shade.root, T = R.on.ribbon.mesh; S.visible = T.visible = false; sim.draw(); S.visible = T.visible = true; });
     const far = await p.evaluate(() => { window.mid = R.on.shade.root.position; return Math.hypot(R.on.pale.x - R.on.v.x, R.on.pale.z - R.on.v.z); }), r = await differ(100, 60);
     t.ok(r.n > 150 && r.d > 80, `${time}: the ghost stands out ${far.toFixed(0)} m ahead (${r.n} pixels differ, by ${r.d.toFixed(0)})`);
   }

@@ -43,7 +43,7 @@ export class Panel {
     for (const e of [this.top, this.lampRow, this.arrow, this.card, this.delta, this.hint, this.hold]) e.hidden = true;
     this.card.setAttribute('role', 'group');
     g.hud.root.append(this.top, this.lampRow, this.arrow);
-    g.hud.mid.append(this.card); // behind the question, which is the first one to be called `ask`
+    g.hud.mid.insertBefore(this.card, g.hud.mid.lastElementChild);
   }
 
   // ------------------------------------------------------------ the race --

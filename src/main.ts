@@ -72,7 +72,7 @@ async function boot() {
     game.studioBox = () => menu.free();
     hud.right.append(widget.el);
     hud.low.insertBefore(mini.el, hud.low.lastElementChild);
-    hud.mid.insertBefore(game.question.root, hud.mid.lastElementChild);
+    hud.mid.insertBefore(game.question.root, hud.mid.querySelector('.ask') ?? hud.mid.lastElementChild); // before the card of a race, which looks the same
     hud.root.append(game.wheel.root);
     const touch = new Touch(input, stage.renderer.domElement, (t) => { if (t === 'gestures') game.gestures(); else menu.open(t); });
     hud.root.append(touch.root);
