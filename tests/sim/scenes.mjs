@@ -26,6 +26,8 @@ async function fresh(s, x, z, yaw = 0, y) {
   s.store.data.camera.foot = s.store.data.camera.ride = 'third';
   await s.put(x, z, yaw, y); s.run(0.4);
 }
+/** A fish wears a picture, and strips draw none: the same shape in one color. */
+const plain = (o) => { if (!o?.visible) return null; const m = o.clone(); o.updateWorldMatrix(true, false); m.traverse((q) => { if (q.isMesh) { q.material = q.material.clone(); q.material.map = null; q.material.color.set(0x7f9ca8); q.material.side = 2; } }); m.matrixAutoUpdate = false; m.matrix.copy(o.matrixWorld); return m; };
 /** At the edge of a groyne with a rod in the hands. `prep` gets the angler and helpers; `each` runs before every frame. The strip is seen from where the feet were at its start. */
 const angling = (length, prep, each) => async (s) => {
   await fresh(s, 1893.9, 214.5, -2.75); s.run(2.6); if (s.game.prompts.current?.label !== 'Fish here') throw new Error(`no fishing: ${s.game.prompts.current?.label}`);
@@ -38,7 +40,7 @@ const angling = (length, prep, each) => async (s) => {
     land() { a.fish.energy = 0; a.fish.stamina = 0.1; until(() => { h.play(); return a.phase === 'land'; }, 30); h.play(); } };
   prep?.(h);
   const at = { x: P.x, y: P.y, z: P.z, yaw: F.aim };
-  return { length, at: () => at, with: () => [s.game.avatar.root, F.fish, F.crate, F.fall?.o].filter((o) => o?.visible), each: (t, dt) => each?.(t, h, dt) };
+  return { length, at: () => at, with: () => [s.game.avatar.root, plain(F.fish), F.crate, F.fall?.o].filter((o) => o?.visible), each: (t, dt) => each?.(t, h, dt) };
 };
 /** On the ice, at the middle one of the open holes: `bites` brings somebody who takes the jig. For the strip this needs a winter: STRIP_TIME=2026-12-20T18:00:00-06:00. */
 const icing = (length, prep, each) => async (s) => {
@@ -46,7 +48,7 @@ const icing = (length, prep, each) => async (s) => {
   const at = { x: H0.x + Math.sin(H0.yaw) * 0.62, y: H0.y, z: H0.z + Math.cos(H0.yaw) * 0.62, yaw: H0.yaw }, until = (f, m = 20) => { for (let i = 0; i < m * 60 && !f(); i++) s.frame(); }, hold = (on) => s.input.set('Space', on), d = dice(5);
   const h = { F, s, hold, until, sit() { s.tap('KeyE'); until(() => F.down > 1.2, 6); }, bites(id, big = 1) { const q = kind(id), H = F.angler.hole; F.angler.o.rnd = d; H.marks = [{ d: 3, m: 1, t: 20, v: 0, what: { kind: q, junk: null, len: q.len[1] * big, lb: q.lb * big ** 3 } }]; H.y = 3; H.next = 90; until(() => H.bite, 2); s.run(0.25); hold(true); s.run(0.05); F.angler.fish.slips = 1e9; }, play() { const a = F.angler; hold(!!a?.fish && a.tension < a.limit * 0.84); } };
   prep?.(h);
-  return { length, at: () => at, with: () => [s.game.avatar.root, F.fish, F.fall?.o, ...s.game.sites.live.get('icefield').root.children.slice(0, 3)].filter((o) => o?.visible), each: (t) => each?.(t, h) };
+  return { length, at: () => at, with: () => [s.game.avatar.root, plain(F.fish), F.fall?.o, ...s.game.sites.live.get('icefield').root.children.slice(0, 3)].filter((o) => o?.visible), each: (t) => each?.(t, h) };
 };
 /** Look around x, z for the place where something is on offer, and take it. */
 async function take(s, label, x, z, { r = 3, y, answer } = {}) {

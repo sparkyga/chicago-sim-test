@@ -83,7 +83,7 @@ export function ruler(inches: number) {
 
 /** The boards. `enter` begins a round: at the edge beside the board, or, with null, at whichever hole in the ice one sits down next. */
 export function boards(g: Game, enter: (b: (typeof BOARDS)[number], ice: boolean) => void) {
-  g.games.add({ id: 'derby', name: 'Four-minute derby', say: (n) => `${n} ${n === 1 ? 'inch' : 'inches'}`, x: BOARDS[0].stand[0], z: BOARDS[0].stand[1], medals: MEDALS, top: TOP, spots: BOARDS.map((b) => ({ name: b.name, x: b.stand[0], z: b.stand[1], look: [b.stand[0] - sin(b.stand[2]) * 6, b.stand[1] - cos(b.stand[2]) * 6] as [number, number] })) });
+  g.games.add({ id: 'fishderby', name: 'Four-minute derby', say: (n) => `${n} ${n === 1 ? 'inch' : 'inches'}`, x: BOARDS[0].stand[0], z: BOARDS[0].stand[1], medals: MEDALS, top: TOP, spots: BOARDS.map((b) => ({ name: b.name, x: b.stand[0], z: b.stand[1], look: [b.stand[0] - sin(b.stand[2]) * 6, b.stand[1] - cos(b.stand[2]) * 6] as [number, number] })) });
   const live = new Map<string, [number, number]>();
   for (const b of BOARDS) {
     const [sx, sz, w] = b.stand;
@@ -100,16 +100,16 @@ export function boards(g: Game, enter: (b: (typeof BOARDS)[number], ice: boolean
       D.box(0, 1.2, 0, 0.045, 0.66, 1.02, 0x23463a); D.box(0, 1.56, 0, 0.16, 0.035, 1.14, P);
       { const l = 0.92; D.box(0.035, 0.82, 0, 0.012, 0.075, l, 0xe9d9a6); for (let i = 0; i <= 36; i++) D.box(0.0425, 0.82 + (i % 6 ? 0.026 : 0.016), -l / 2 + i * 0.0254, 0.002, i % 6 ? 0.018 : 0.036, 0.0025, 0x17252f); }
       const face = () => paint(512, 320, (c, W2, H) => {
-        const best = g.games.best('derby');
+        const best = g.games.best('fishderby');
         c.fillStyle = '#23463a'; c.fillRect(0, 0, W2, H); c.strokeStyle = '#efe7cf'; c.lineWidth = 5; c.strokeRect(12, 12, W2 - 24, H - 24);
         c.fillStyle = '#f7f1dc'; c.textAlign = 'center'; c.font = `800 104px ${DISPLAY}`; c.fillText('DERBY', W2 / 2, 116); c.font = `650 40px ${DISPLAY}`; c.fillText('Four minutes, five fish', W2 / 2, 176);
         draw(c, 'smallmouth', W2 / 2 - 76, 222, 152, { dark: '#efe7cf' }); c.font = `650 34px ${DISPLAY}`; c.fillText(best ? `Your best: ${best} in` : b.name, W2 / 2, 292);
       });
       const f = panel(face(), 0.94, 0.5875); f.position.set(0.026, 1.2, 0);
-      let shown = g.games.best('derby');
+      let shown = g.games.best('fishderby');
       live.set(b.id, [at[0], at[2]]);
       return B.built({ extra: [f], update: () => {
-        if (g.games.best('derby') !== shown) { shown = g.games.best('derby'); const m = f.material as THREE.Material & { uniforms?: { map?: { value: THREE.Texture } }; map?: THREE.Texture | null }; const t = face(); if (m.map) { m.map.dispose(); m.map = t; } else if (m.uniforms?.map) { m.uniforms.map.value.dispose(); m.uniforms.map.value = t; } }
+        if (g.games.best('fishderby') !== shown) { shown = g.games.best('fishderby'); const m = f.material as THREE.Material & { uniforms?: { map?: { value: THREE.Texture } }; map?: THREE.Texture | null }; const t = face(); if (m.map) { m.map.dispose(); m.map = t; } else if (m.uniforms?.map) { m.uniforms.map.value.dispose(); m.uniforms.map.value = t; } }
         const P2 = g.player, d = min(hypot(P2.x - at[0], P2.z - at[2]), hypot(P2.x - sx, P2.z - sz) + 0.3);
         if (d > 2.4 || g.act || !g.garage.walking || P2.swimming || abs(P2.y - y0) > 0.7) return;
         g.prompts.offer({ label: 'Fish the derby', dist: d, act: () => {

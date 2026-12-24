@@ -121,7 +121,7 @@ const sit = async (i = 0) => { if (!F.ice.holes.length) { await s.put(1306, -107
   const seen = [], wrong = [];
   for (const b of BOARDS) { await s.put(...b.stand); s.run(1); const l = label(); seen.push(l); if (l !== 'Fish the derby') wrong.push(`${b.name}: ${l || 'nothing'}`); }
   t.ok(!wrong.length, `five boards invite to a derby${wrong.length ? `, but ${wrong.join('; ')}` : ''}`);
-  delete s.store.data.best.derby; L().rod = 'gold'; L().tackle = 'bobber';
+  delete s.store.data.best.fishderby; L().rod = 'gold'; L().tackle = 'bobber';
   await s.put(...BOARDS[1].stand); s.run(1); s.tap('KeyE'); s.run(2.6); const before = [F.derby.left, F.derby.on, g.act.title, g.act.game];
   let react = 0, time = 0, fixed = false; const xp = s.store.data.xp;
   while (F.derby && !F.derby.over && time < 330) { // somebody plays it through
@@ -131,7 +131,7 @@ const sit = async (i = 0) => { if (!F.ice.holes.length) { await s.put(1306, -107
     input.set('Space', hold); s.frame(); if (Math.floor(time * 60) % 900 === 0) await pause();
   }
   release(); s.run(0.4); const D = F.derby, card = g.hud.root.querySelector?.('.result');
-  t.ok(before[0] === 240 && !before[1] && before[2] === 'Derby' && before[3] === 'derby' && D?.over && D.inches > 20 && s.store.data.best.derby === D.inches && time > 236, `a derby takes four minutes from the first cast: ${D?.inches} inches out of ${D?.all} fish, ${s.store.data.xp - xp} XP`);
+  t.ok(before[0] === 240 && !before[1] && before[2] === 'Derby' && before[3] === 'fishderby' && D?.over && D.inches > 20 && s.store.data.best.fishderby === D.inches && time > 236, `a derby takes four minutes from the first cast: ${D?.inches} inches out of ${D?.all} fish, ${s.store.data.xp - xp} XP`);
   s.run(1); s.tap('Space'); s.run(0.3); t.ok(F.derby && !F.derby.over && F.derby.left === 240 && A().phase === 'ready' && F.derby.inches === 0, 'Space begins another one'); void card;
   // A fish that is on the line when time is up still counts.
   input.set('Space', true); s.run(0.6); input.set('Space', false); until(() => A().phase === 'wait', 5); A().plan = { what: fish('coho'), at: A().t + 0.3, nibbles: [], window: 2, again: false }; until(() => A().biting, 3); s.run(0.15); input.set('Space', true); until(() => A().phase === 'fight', 1); A().fish.slips = 1e9; F.derby.left = 0.5; s.run(1); const on = !F.derby.over && A().phase === 'fight'; A().fish.energy = 0; until(() => { input.set('Space', A().tension < A().limit * 0.7); return F.derby.over; }, 60); release();
@@ -164,7 +164,15 @@ const sit = async (i = 0) => { if (!F.ice.holes.length) { await s.put(1306, -107
   release(); const n = L().smelt.n, paid = s.store.data.xp - xp;
   t.ok(!winter && there && lifts === 5 && n > 60 && n === L().smelt.best && paid === 30 && asks.join() === '1' && s.store.data.counts['smelt:first'] === 1, `in April the smelt run at the lake wall: ${n} in five lifts, 30 XP once, and somebody asks about a tradition, once`);
   s.tap('KeyE'); s.run(0.3); const home = !g.act; s.tap('KeyE'); s.run(0.6); input.set('Space', true); s.run(0.4); await s.go(1850, 420); release(); const away = !g.act;
+  { // away in the middle of the question
+    const C = s.store.data.counts, said = [], line = s.game.hud.line; s.game.hud.line = (who, t) => { said.push(t); };
+    delete C['smelt:first']; await s.put(...W2); s.run(1.5); s.tap('KeyE'); s.run(0.4); const Q = g.sites.live.get('smelt').root.userData.dip; Q.schools = [{ x: 0, to: 1, n: 40 }]; Q.next = 60; input.set('Space', true); until(() => g.asking, 4); release(); const asked = !!g.asking; await s.go(1850, 420); s.run(0.5); await pause(); const free = !g.asking && !g.act, silent = !said.length && !C['smelt:first'];
+    await s.put(...W2); s.run(1.5); s.tap('KeyE'); s.run(0.4); const Z = g.sites.live.get('smelt').root.userData.dip; Z.schools = [{ x: 0, to: 1, n: 40 }]; Z.next = 60; input.set('Space', true); until(() => g.asking, 4); release(); g.question.onPick(0); await pause(); s.run(1.5); s.game.hud.line = line;
+    t.ok(asked && free && silent && C['smelt:first'] === 1 && /Crunchy/.test(said.join()), 'a teleport during the question leaves nothing behind, they ask again the next time, and whoever says yes hears about it'); s.tap('KeyE'); s.run(0.4);
+  }
   await s.put(...W2); s.run(1.5); const again = has(); day('2027-04-23T01:10:00-05:00'); s.run(1.2); const late = has(); t.ok(home && away && again && !late && !g.sites.live.get('smelt')?.root, 'E and a teleport end it, and at one in the morning everybody has gone home');
   day(WINTER);
 }
+// Two games with the same name for their record would overwrite each other's best.
+{ const twice = (l) => { const n = l.map((q) => q.id); return n.filter((q, i) => n.indexOf(q) !== i); }, both = [...twice(g.games.list), ...twice(g.sites.list), ...twice(g.locals.list)]; t.ok(!both.length && g.games.list.length > 8, `no two games, places or people share a name (${g.games.list.length} games)${both.length ? `: ${both.join(', ')}` : ''}`); }
 t.done();

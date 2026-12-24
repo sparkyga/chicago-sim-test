@@ -129,7 +129,7 @@ export function smelt(g: Game) {
             const n = dip.caught, c2 = g.store.data.counts, year = Number(id.slice(0, 4)); L.smelt.n += n; L.smelt.best = max(L.smelt.best, L.smelt.n); g.store.touch(); audio.play('ching', 0.3);
             if (g.act) g.act.note = `${n} of them. ${L.smelt.n.toLocaleString('en-US')} tonight`;
             if (c2['smelt:year'] !== year) { c2['smelt:year'] = year; g.progress.gain(30, 'The smelt are running'); }
-            if (!c2['smelt:first'] && !told) { told = true; void g.ask('Folding chair', 'First one? Bite its head off. Tradition.', ['Yes'], 'No, thank you').then((i) => { c2['smelt:first'] = 1; g.store.touch(); if (i === 0) { bite = 0; audio.hiss(2600, 1.2, 0.12, 0.05, 0.4, 0.002); } g.hud.line('Folding chair', i === 0 ? 'Crunchy. That is all there is to say about it.' : 'More for the bucket.', 4); }); }
+            if (!c2['smelt:first'] && !told) { told = true; void g.ask('Folding chair', 'First one? Bite its head off. Tradition.', ['Yes'], 'No, thank you').then((i) => { if (i === null && !busy) return; /* gone without a word: they ask again next time */ c2['smelt:first'] = 1; g.store.touch(); if (i === 0) { bite = 0; audio.hiss(2600, 1.2, 0.12, 0.05, 0.4, 0.002); } g.hud.line('Folding chair', i === 0 ? 'Crunchy. That is all there is to say about it.' : 'More for the bucket.', 4); }); }
           }
           if (c === 'back') { fill(); audio.hiss(1100, 0.7, 0.12, 0.35, 0, 0.05, 'bandpass', 600); }
         }

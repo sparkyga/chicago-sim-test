@@ -201,7 +201,7 @@ class Fishing {
     const { g } = this, P = g.player, L = this.log;
     if (g.act) return;
     this.hole = h; this.way = []; this.entered = '';
-    this.derby = name ? new Derby(name) : null; this.act.game = name ? 'derby' : 'fishing'; this.act.title = name ? 'Derby' : 'Fishing';
+    this.derby = name ? new Derby(name) : null; this.act.game = name ? 'fishderby' : 'fishing'; this.act.title = name ? 'Derby' : 'Fishing';
     if (this.derby) { this.tally.open(); this.tally.draw(this.derby); }
     if (h) this.toHole(h); else if (from) this.way = [from];
     P.vx = P.vy = P.vz = 0; P.autoRun = false; this.trip = { n: 0, xp: 0, best: null };
@@ -493,7 +493,7 @@ class Fishing {
   private finish(a: Angler) {
     const { g } = this, D = this.derby!, n = D.inches, long = D.five[0];
     D.over = true; this.tell(); a.halt(); this.shy(); this.drop(); this.seat = -1; this.gauge.hush(); this.gauge.done();
-    const { record: _, ...j } = judge(g, 'derby', n);
+    const { record: _, ...j } = judge(g, 'fishderby', n);
     card(g).show({ title: `Derby, ${D.name}`, big: String(n), unit: n === 1 ? 'inch' : 'inches', ...j, strip: D.five.length ? lineup(D) : undefined, facts: long ? [['Landed', String(D.all)], ['Longest', `${long.kind!.name}, ${long.len.toFixed(1)} in`]] : [['Landed', '0']], who: D.name === 'Diversey Harbor' ? 'Casimir' : undefined, says: verdict(n, D.all) }, 1e9);
     if (j.good && n) this.actor.say('yes');
     this.deed({ inches: n });
