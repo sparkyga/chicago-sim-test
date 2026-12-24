@@ -31,10 +31,11 @@ export const SHELL = new Ahead(function* () {
   masonry(D, S); yield;
   yield* furnish(I); yield* furnishOrchid(O); yield* furnishShow(H);
   yield* grotto(W);
-  solids(B); yield;
+  yield* solids(B); yield;
   const steel = kept(S.steel), cast = kept(S.cast); yield;
   const stone = kept(D); yield;
-  const inside = kept(I), fern = kept(W), orchid = kept(O), show = kept(H); yield;
+  const inside = kept(I), fern = kept(W); yield;
+  const orchid = kept(O), show = kept(H); yield;
   return { steel, cast, stone, inside, fern, orchid, show, panes: S.panes(), solids: B.solids, floors: B.floors };
 });
 

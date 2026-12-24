@@ -169,7 +169,7 @@ export function* grotto(D: Shape) {
 }
 
 /** Walls, floors, rails and roofs that stop or carry people. */
-export function solids(B: Builder) {
+export function* solids(B: Builder): Generator<void> {
   const W = B.floors, up = (x: number, y: number, z: number) => B.world(x, y, z);
   const wall = (P: [number, number][], y0: number, y1: number, th = 0.36) => { for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], l = hypot(b[0] - a[0], b[1] - a[1]) || 1, u = ((b[0] - a[0]) / l) * th * 0.5, v = ((b[1] - a[1]) / l) * th * 0.5; B.block([[a[0] - u - v, a[1] - v + u], [b[0] + u - v, b[1] + v + u], [b[0] + u + v, b[1] + v - u], [a[0] - u + v, a[1] - v - u]], y0, y1); } };
   const quad = (a: P3, b: P3, c: P3, d: P3, th = 0.2) => W.quad(up(a[0], a[2], a[1]), up(b[0], b[2], b[1]), up(c[0], c[2], c[1]), up(d[0], d[2], d[1]), th, C.PAVED);
@@ -184,14 +184,17 @@ export function solids(B: Builder) {
     // The low rails: they stop a walk, not a jump.
     for (let i = 0; i < R.length; i++) if (b.edge[i] === '1') { const a = R[i], c = R[(i + 1) % R.length]; B.fence(a[0], a[1], c[0], c[1], F - 0.1, F + 0.7); }
   }
+  yield;
   // ---- fern room ----
   for (const w of FERN.ways) for (let i = 1; i < w.length; i++) { const a = w[i - 1], b = w[i], p = up(a[0], a[2], a[1]), q = up(b[0], b[2], b[1]); W.ramp(p[0], p[1], p[2], q[0], q[1], q[2], FERN.half * 2 + 0.1, 0.25); }
   for (const w of [...FERN.ways, ...FERN.stairs]) for (const n of w) { const p = up(n[0], n[2], n[1]); W.poly(Array.from({ length: 8 }, (_, i): [number, number] => [p[0] + cos(i * PI / 4) * 0.98, p[2] + sin(i * PI / 4) * 0.98]), p[1] - 0.004, 0.25); }
   for (const [a, b] of FERN.stairs) { const p = up(a[0], a[2], a[1]), q = up(b[0], b[2], b[1]); W.ramp(p[0], p[1], p[2], q[0], q[1], q[2], FERN.half * 2, 0.25); }
-  { const it = bankHeights(); let r = it.next(); while (!r.done) r = it.next(); for (const [a, b, c, d] of banks(r.value)) quad(a[2], b[2], c[2], d[2], 0.3); }
+  { const it = bankHeights(); let r = it.next(); while (!r.done) r = it.next(); let n = 0; for (const [a, b, c, d] of banks(r.value)) { quad(a[2], b[2], c[2], d[2], 0.3); if (++n % 500 === 0) yield; } }
+  yield;
   // Under the low edges of the roof there is no room to stand.
   for (const x of [13.6, -0.2]) B.fence(x, X.back, x, X.north, 4.3, 9.2);
   for (const [a, b, y] of fernEdges()) B.fence(a[0], a[1], b[0], b[1], y - 0.4, y + 1.05);
+  yield;
   // ---- walls ----
   const O = oct(25.9, 11.62, 19.4, 4.6), I = oct(24.3, 10.25, 18.7, 4.0);
   wall([[X.fernE, Z0 - 11.62], O[7], O[0], O[1], O[2], [10.3, Z0 + 11.62], [10.3, 17.4]], 4.3, 8.4); wall([[X.orchidW, Z0 - 11.62], O[6], O[5], O[4], O[3], [-10.3, Z0 + 11.62], [-10.3, 17.4]], 4.3, 8.4);
@@ -206,7 +209,8 @@ export function solids(B: Builder) {
   for (const s of [1, -1]) { const { x0, x1, z0, z1, top } = WING; B.block([[s * x0, z0], [s * x1, z0], [s * x1, z1], [s * x0, z1]], 4.3, top); wall([[s * PORCH.a, PORCH.z + PORCH.b - 0.12], [s * (PORCH.b - 0.1), PORCH.z + PORCH.a - 0.02]], 4.3, 10.0, 0.26); B.block([[s * 1.99, 24.38], [s * 2.2, 24.38], [s * 2.2, 24.64], [s * 1.99, 24.64]], 4.3, 10.0); }
   B.block([[-0.12, 24.4], [0.12, 24.4], [0.12, 24.62], [-0.12, 24.62]], F - 0.5, 10.0); B.block([[-2.2, 24.38], [2.2, 24.38], [2.2, 24.64], [-2.2, 24.64]], F + DOOR.h, 10.0);
   for (const [x, z, y, r] of POSTS) { if (r > 0.085) B.block([[x - 0.27, z - 0.27], [x + 0.27, z - 0.27], [x + 0.27, z + 0.27], [x - 0.27, z + 0.27]], F - 0.2, F + 1.6); B.post(x, z, max(0.09, r * 1.6), F - 0.2, y); }
-  // ---- trunks and tables, for whoever hops over a rail ----
+  yield;
+  // ---- trunks and stumps, for whoever hops over a rail ----
   B.post(FIG.x, FIG.z, 0.5, F, F + 2.4); B.post(VINE.x, VINE.z, 0.09, F, F + 2.1);
   for (const [x, z, H] of [...TRUNKS.palms, TRUNKS.coconut, ...TRUNKS.fans, ...TRUNKS.bananas]) B.post(x, z, 0.19, F, F + min(H, 2.2));
   for (const [x, z] of TRUNKS.citrus) B.post(x, z, 0.12, F, F + 1.9);
@@ -217,6 +221,7 @@ export function solids(B: Builder) {
   flat(BRIDGE.x0, BRIDGE.z0, BRIDGE.x1, BRIDGE.z1, BRIDGE.y); for (const [a, b, c, d] of mound) quad(a, b, c, d, 0.2); B.block([[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]].map(([u, v]): [number, number] => [PAGODA.x + u, PAGODA.z + v]), F, PAGODA.y + 2.4);
   // ---- furniture ----
   for (const { x, z, t } of [BENCH, BENCH2]) { const L = 1.8; const c = cos(t), s = sin(t), q = (f: number, w: number): [number, number] => [x + c * f - s * w, z + s * f + c * w]; B.block([q(0.22, -L / 2), q(0.22, L / 2), q(-0.34, L / 2), q(-0.34, -L / 2)], F, F + 0.9); }
+  yield;
   roofs(B, quad);
 }
 

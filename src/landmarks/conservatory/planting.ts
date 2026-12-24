@@ -154,7 +154,11 @@ export const UNDERGROWTH = new Ahead(function* () {
   // The kinds that come in small numbers go into the melted shapes.
   for (const [k, kind, room] of [['cane', 'cane', 'palm'], ['bromeliad', 'bromeliad', 'palm'], ['aroid2', 'aroid', 'fern'], ['cycad', 'cycad', 'fern'], ['fern3', 'fern', 'orchid'], ['aroid3', 'aroid', 'orchid']] as const) mix[room].push(...S[k].map((q): Mixed[number] => [kind, q]));
   const M: Record<string, THREE.BufferGeometry> = {}, done = new Set<Spot>([...S.cane, ...S.bromeliad, ...S.aroid2, ...S.cycad, ...S.fern3, ...S.aroid3]);
-  for (const [room, mid] of [['palm', 0.6], ['fern', -24], ['orchid', -24]] as const) for (const n of [true, false]) { const l = mix[room].filter(([, q]) => q[2] < mid === n).flatMap(([k, q]): Mixed => { const w = done.has(q) || k === 'vine' || (room === 'orchid' && q[0] > -6.1) ? q : fit(k, q); return w ? [[k, w]] : []; }); yield; M[room + (n ? 'N' : 'S')] = bake(l); yield; }
+  for (const [room, mid] of [['palm', 0.6], ['fern', -24], ['orchid', -24]] as const) for (const n of [true, false]) {
+    const l: Mixed = []; let c = 0;
+    for (const [k, q] of mix[room]) { if (q[2] < mid !== n) continue; const w = done.has(q) || k === 'vine' || (room === 'orchid' && q[0] > -6.1) ? q : fit(k, q); if (w) l.push([k, w]); if (++c % 40 === 0) yield; }
+    yield; M[room + (n ? 'N' : 'S')] = bake(l); yield;
+  }
   return { S, M };
 });
 

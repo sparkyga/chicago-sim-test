@@ -21,7 +21,9 @@ export function homestead(g: Game) {
   g.world.clearing([q(-0.5, -0.5), q(PLOT.w + 0.5, -0.5), q(PLOT.w + 0.5, PLOT.d + 0.5), q(-0.5, PLOT.d + 0.5)], { cars: false });
   g.world.clearing([[1313.5, 266.6], [1317, 270.5], [1320.5, 266], [1316.8, 262.8]], { cars: false }); g.world.clearing([[1319, 258.6], [1322.8, 261.6], [1326, 256.8], [1322, 254]], { cars: false });
   group(g, 'farmhouse', 1325.6, 291, 'chunk', farmHouse);
-  group(g, 'farmyard', 1340, 288, 170, shelters, field, kitchenGarden, yard);
+  // Two groups, so that no single frame has to build all of it.
+  group(g, 'farmyard', 1334, 288, 170, shelters, field, yard);
+  group(g, 'farmgarden', 1355, 296, 160, kitchenGarden);
 }
 
 /** Pale yellow clapboard under two metal roofs, white boards at the corners, and a chimney of dark brick. */
