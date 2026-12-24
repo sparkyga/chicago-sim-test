@@ -9,7 +9,7 @@ import { cross, flat, pitched, square, stage, walls, type XZ } from '../exterior
 /** St. Benedict Church at Irving Park Road and Leavitt Street, 1918, after photos: red-brown brick with bands of white stone, round arches, a gable with little arches climbing under a
  *  green copper edge, a stone porch over the middle door, a round side chapel on the right, and on the left the clock tower with a gilded cross. In the frame of the front +x is north
  *  and +z east. The mapped house is left out, all of it is drawn here. */
-const B = M.BRICK, CUT = M.CONCRETE, ROOF = M.SHINGLE, Q = Math.PI / 2, brick = 0x8d6256, deep = 0x755046, st = 0xd9d1c1, dim = 0xb8ae9e, slate = 0x686d73, copper = 0x4d8d74, pane = 0x4d6672, gold = 0xd9a93a;
+const B = M.BRICK, CUT = M.CONCRETE, ROOF = M.SHINGLE, Q = Math.PI / 2, brick = 0x92604f, deep = 0x784d40, st = 0xd9d1c1, dim = 0xb8ae9e, slate = 0x686d73, copper = 0x4d8d74, pane = 0x4d6672, gold = 0xd9a93a;
 const place = (k: Kit) => k.wall(-2797.26, -3768.08, -2824.6, -3768.33);
 /** Middle of the front, half its width, eaves and ridge; middle and half width of the tower. */
 const C = -3.6, W = 7.6, E = 16, R = 23.4, TX = -4.05, TZ = 9.7, T = 4;

@@ -32,10 +32,13 @@ function rooms(S: Shape, l: number, i: number, o: { n?: number; w?: number; top?
   for (let j = 0; j < n; j++) { const z = -l / 2 + c * (j + 0.5); if (w > 0.8) FLOOR.forEach((y, f) => { if (y > (o.top ?? 99)) return; sashes(S, y, z, w, 2.55, w > 2.4 ? 3 : w > 1.4 ? 2 : 1, TEAL, i * 7 + j * 3 + f); for (const e of [-0.13, 2.7]) S.box(0.06, y + e, z, 0.12, e > 0 ? 0.32 : 0.2, w + 0.3, STONE, CUT, 'k'); }); if (j) S.box(0.09, 7.2, z - c / 2, 0.18, 12.4, 0.75, RED, B, 'kb'); }
   if (l > 3) for (const s of [1, -1]) S.box(0.09, 7.2, s * (l / 2 - 0.5), 0.18, 12.4, 1, RED, B, 'kb');
 }
-const BELL: XZ[] = [[-3063.09, -3292.46], [-3062.56, -3259.63], [-3051.01, -3259.82], [-3050.33, -3217.92], [-3057.07, -3217.81], [-3056.62, -3189.8], [-3028.53, -3190.26], [-3028.6, -3194.9], [-3021.62, -3195.01], [-3022.01, -3219.15], [-3029.12, -3219.05], [-3029.2, -3260.61], [-3023.08, -3260.7], [-3023.16, -3266.93], [-3007.21, -3267.15], [-3007.4, -3286.2], [-3023.79, -3285.96], [-3023.89, -3292.37], [-3030.44, -3292.28], [-3031.02, -3329.35], [-3052.95, -3329.01], [-3052.36, -3292.63]];
+const BELL: XZ[] = [[-3063.09, -3292.46], [-3062.56, -3259.63], [-3051.01, -3259.82], [-3050.33, -3217.92], [-3029.12, -3219.05], [-3029.2, -3260.61], [-3023.08, -3260.7], [-3023.16, -3266.93], [-3007.21, -3267.15], [-3007.4, -3286.2], [-3023.79, -3285.96], [-3023.89, -3292.37], [-3030.44, -3292.28], [-3031.02, -3329.35], [-3052.95, -3329.01], [-3052.36, -3292.63]];
+/** The wing of 2014 at its south end, after pictures of the building commission: glass along the yard, two floors behind grey ribbed metal, a strip of windows under the roof, dark brick toward Waveland Avenue. */
+const WING: XZ[] = [[-3057.07, -3217.81], [-3056.62, -3189.8], [-3028.53, -3190.26], [-3028.6, -3194.9], [-3021.62, -3195.01], [-3022.01, -3219.15]];
 const PORCH: XZ[] = [[-3007.23, -3269.02], [-3002.62, -3269.09], [-3002.85, -3284.96], [-3007.4, -3284.88]];
 function bell(k: Kit) {
-  const y0 = 5.2, { p } = mass(k, BELL, y0, CAP, RED, (S, l, i, q) => { if (i === 14) { course(S, 11, l, 0.3, 0.14, STONE); battlement(S, q, l, CAP); return; } if (i === 11 || i === 12 || i === 16 || i === 17) return; rooms(S, l, i); battlement(S, q, l, CAP, i !== 9); }, { low: 0.1, roof: 0xa9a399 });
+  const y0 = 5.2, { p } = mass(k, BELL, y0, CAP, RED, (S, l, i, q) => { if (i === 8) { course(S, 11, l, 0.3, 0.14, STONE); battlement(S, q, l, CAP); return; } if (i === 5 || i === 6 || i === 10 || i === 11) return; const end = i === 3 || i === 13; rooms(S, l, i, end ? { n: 1, w: 3.6 } : {}); if (end) for (const e of [-1, 1]) for (const y of [9.6, 12.6]) S.box(0.06, y, e * l * 0.31, 0.12, 0.3, l * 0.24, STONE, CUT, 'k'); battlement(S, q, l, CAP); }, { low: 0.1, roof: 0xa9a399 });
+  wing(k, y0); p.frame();
   // The two towers: a door in an arch, tall windows over it, and a room of stone with pinnacled corners.
   for (const [x, z] of [[-3026.2, -3263.8], [-3026.95, -3289.15]] as const) {
     const [u, , v] = p.local(x, 0, z), D = p.draw, h = 3.2, T = 20.2; p.box(u, (CAP + 15.4) / 2, v, h * 2, 15.4 - CAP, h * 2, RED, B, 'b'); p.box(u, 17.4, v, h * 2 - 0.2, 4.2, h * 2 - 0.2, STONE, CUT, 'b'); p.block([[u - h, v - h], [u + h, v - h], [u + h, v + h], [u - h, v + h]], CAP, 19.4);
@@ -59,6 +62,16 @@ function bell(k: Kit) {
   // Walls of the wing beside the towers, the chimney, steps.
   const q = k.at(-3042, -3290, 0, y0); q.draw.cyl(0, 0, 13, 24, 1.15, 0.95, 10, RED, B); for (const y of [22.6, 24]) q.draw.cyl(0, 0, y, y + 0.35, 1.15, 1.15, 10, STONE, CUT);
   const s = k.wall(-3002.62, -3269.09, -3002.85, -3284.96, y0); for (let i = 0; i < 2; i++) s.floor(0, -3.6 - 0.4 * (1 - i), 2.4 - i * 0.8, 3.6 + 0.4 * (1 - i), 0.17 * (i + 1), 0xbfb6a5, CUT, 0.5); const f = k.at(-2990.5, -3262, 0); pole(f, 0, 0, 10.5);
+}
+function wing(k: Kit, y0: number) {
+  const H = 11.2, metal = 0xb4b9bb, brick = 0x6e413b, bar = 0x4b5256;
+  const { p } = mass(k, WING, y0, H, brick, (S, l, i) => {
+    S.box(-0.1, H, 0, 0.5, 0.18, l, 0x8d9396, 0, 'k'); if (i === 1 || i === 0) { // brick with few windows
+      const n = i ? 5 : 4; for (let j = 0; j < n; j++) { const z = -l / 2 + (l * (j + 0.5)) / n; for (const [y, h] of i ? [[1.4, 2.0], [7.4, 1.9]] : [[1.4, 2.0], [4.6, 1.9], [7.9, 1.9]]) if ((j + y * 10) % 3 < 2) sashes(S, y, z, 2.2, h, 2, bar, i * 5 + j + y); } return; }
+    sheet(S, 0.05, 4.0, 9.7, -l / 2, l / 2, metal, M.CORRUGATED); S.box(0.06, 9.7, 0, 0.12, 0.1, l, 0x8d9396, 0, 'k'); S.box(0.12, 3.95, 0, 0.3, 0.24, l + 0.1, 0x7d8386, 0, 'k');
+    for (const [y, h, c, pane] of [[0.15, 3.7, 1.5, 0x3a4a52], [9.75, 1.3, 1.5, 0x4a5a62]] as const) { const n = Math.max(1, Math.round(l / c)); for (let j = 0; j < n; j++) sheet(S, 0.06, y, y + h, -l / 2 + (l * j) / n, -l / 2 + (l * (j + 1)) / n, pane + (j % 3) * 0x040404, (j * 7) % 5 < 2 ? M.WINDOW : M.GLASS); for (let j = 0; j <= n; j++) S.box(0.1, y + h / 2, -l / 2 + (l * j) / n, 0.1, h, 0.07, bar, 0, 'ktb'); if (h > 3) S.box(0.1, 2.5, 0, 0.1, 0.08, l, bar, 0, 'k'); }
+  }, { low: 0.3, roof: 0xc4c3bd });
+  p.box(p.local(-3031, 0, -3191.8)[0], 6.2, p.local(-3031, 0, -3191.8)[2], 5.2, 12.8, 3.4, brick, B, 'b');
 }
 function battlementHalf(S: Shape, _p: Place, s: number) { const a = 3.9, b = 7.7, m = (s * (a + b)) / 2, w = b - a; S.box(0.12, 10.2, m, 0.3, 0.3, w, STONE, CUT, 'k'); for (const e of [10.4, 10.8, 11.2]) sheet(S, 0.05, e, e + 0.21, Math.min(s * a, s * b), Math.max(s * a, s * b), CREAM, B); S.box(-0.1, 10.95, m, 0.3, 1.3, w, RED, B, 'b'); S.box(-0.1, 11.68, m, 0.5, 0.2, w, STONE, CUT); }
 
@@ -114,7 +127,7 @@ export function schools(g: Game) {
   const drop = (_x: number, _z: number, ring: XZ[]) => g.world.clearing(ring, { cars: false, doors: true, buildings: true });
   // Trees that would grow out of the walls.
   for (const [x0, x1, z0, z1] of [[-2115, -2107, -2162, -2094], [-3030, -3017, -3262, -3218], [-3024, -3016, -3220, -3193], [-3032, -3018, -3331, -3290]]) g.world.clearing([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], { furniture: false, cars: false });
-  drop(-3040, -3241, [...BELL]); drop(-2090, -2129, [...JAHN]); drop(-2514, -1727, [...ALCOTT]);
+  drop(-3040, -3241, [...BELL.slice(0, 4), ...WING, ...BELL.slice(4)]); drop(-2090, -2129, [...JAHN]); drop(-2514, -1727, [...ALCOTT]);
   g.world.clearing([[-3024, -3295], [-2996, -3295], [-2996, -3258], [-3024, -3258]], { cars: false }); g.world.clearing([[-2536, -1760], [-2503, -1760], [-2503, -1749], [-2536, -1749]], { cars: false });
   group(g, 'nc-bell', -3030, -3262, 'chunk', bell); group(g, 'nc-jahn', -2092, -2130, 'chunk', jahn); group(g, 'nc-alcott', -2515, -1727, 'chunk', alcott);
 }
