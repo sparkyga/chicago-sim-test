@@ -51,6 +51,7 @@ for (const st of T.stations) {
   const lane = (u, v, y) => plan.plats.some((p) => { if (u < p.from + 0.2 || u > p.to - 0.2) return false; const [a, b] = st.span(p, u), h = st.height(p, u, v); return y > h + 0.14 && y < h + 2 && ((p.lo !== undefined && v > a + 0.05 && v < a + 0.5) || (p.hi !== undefined && v < b - 0.05 && v > b - 0.5)); });
   const legs = plan.walk.flatMap((w) => w.slice(1).map((b, i) => [w[i], b])), way = (u, v, y) => y > G + 0.15 && y < G + 1.9 && legs.some(([a, b]) => { const dx = b[0] - a[0], dz = b[1] - a[1], k = Math.max(0, Math.min(1, ((u - a[0]) * dx + (v - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(u - a[0] - dx * k, v - a[1] - dz * k) < 0.36; });
   const ms = [], found = new Set();
+  st.shell(); // the copy that was built ahead on the way here
   for (let i = 0; i < 9; i++) { const t0 = performance.now(); st.shell(); ms.push(performance.now() - t0); }
   slow.push([Math.min(...ms), plan.id]); // the least of them: other programs disturb the rest
   const near = st.detail(g, () => 0);
