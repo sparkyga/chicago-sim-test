@@ -290,6 +290,10 @@ last = t.part("last", "pluck", level=-3, ring=.45, loose=0)
 last.note(LAST / 2, "d4", .6, .8)
 
 t.echo.update(beats=0.75, keep=0.36, times=5)
+# The limits are made for songs that run beside a game. A film may be quieter and louder.
+t.excuse("range", "the dawn, the dark cinema and the last train are in one piece")
+t.excuse("jump", "nobody breathes before the bat")
+t.excuse("end", "the last sound is a dry note after silence")
 
 
 def hush(a, b, keep=()):
