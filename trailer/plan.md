@@ -16,6 +16,7 @@ One day, from the first light to the last train. Whoever has seen it knows how t
 - **Hand over.** The movement of one shot goes on in the next: same direction on the screen, the same height, the same speed. Look at your neighbor's shot in the plan.
 - **The player** is the same person all day, the default look, with a visible change only in `1001-look`. Third person shows the new way of walking.
 - **Interface on** means: exactly what a player sees, tidied with `hands.tidy()`. Messages have to be the game's own. Interface off means nothing at all, except in games whose marks belong to the picture (a ring, a line): decide by eye.
+- **Names that belong to the rig** and must not be used for anything else in a shot: `fly`, `alone`, `near`, `frame`, `camera`, `setup`, `fingers`, `points`.
 - **Places** are proposals. If another corner is better, take it and say so in one line. What happens and what it teaches is not a proposal. Do not go where the first film went if there is another place as good.
 - **Secrets.** Not in any picture: how a secret quest is found, the three keys, the chest, the small door, how a quest ends. If one of them is in the background, turn the camera.
 
