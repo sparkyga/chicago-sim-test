@@ -71,6 +71,7 @@ export const boats = (docks: Dock[], share: number) => (k: Kit) => {
   [sail(0xf4f1ea, 0x24406e, 0x2f5f86), sail(0x274d73, 0xe9e4d6, 0xb33a35), motor()].forEach((S, i) => {
     if (!put[i].length) return;
     const o = new THREE.InstancedMesh(geometry(S.done()), PROP, put[i].length);
+    o.name = 'boats';
     put[i].forEach((e, j) => o.setMatrixAt(j, e));
     o.castShadow = o.receiveShadow = true; o.computeBoundingSphere();
     k.extra.push(o);
@@ -154,9 +155,10 @@ export const docks = (list: Dock[]) => (kit: Kit) => {
   const R = new Shape(), chrome = 0xc3cbcd;
   for (const z of [-0.21, 0.21]) { const a: [number, number, number][] = [[-0.34, 0, z], [-0.34, 0.5, z], [-0.24, 0.62, z], [-0.02, 0.62, z], [0.09, 0.5, z], [0.09, -1.45, z]]; for (let i = 0; i + 1 < a.length; i++) R.beam(a[i], a[i + 1], 0.04, chrome, M.GLOSS); }
   for (let y = -0.2; y > -1.45; y -= 0.29) R.box(0.09, y, 0, 0.075, 0.03, 0.42, chrome, M.GLOSS);
-  for (const [S, l] of [[T, cleats], [R, ladders]] as [Shape, THREE.Matrix4[]][]) {
+  for (const [name, S, l] of [['cleats', T, cleats], ['ladders', R, ladders]] as [string, Shape, THREE.Matrix4[]][]) {
     if (!l.length) continue;
     const o = new THREE.InstancedMesh(geometry(S.done()), PROP, l.length);
+    o.name = name;
     l.forEach((e, i) => o.setMatrixAt(i, e)); o.receiveShadow = true; o.computeBoundingSphere();
     k.extra.push(o);
   }
