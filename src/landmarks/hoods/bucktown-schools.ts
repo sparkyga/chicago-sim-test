@@ -60,7 +60,7 @@ export function board(k: Kit, x: number, z: number, a: number, name: string[], c
 export function annex(k: Kit) {
   const y = 5.76, top = 7.2, SHEET = 0xb9bdba, DARK = 0x8d9498;
   fronts(k, ANNEX, y, { walls: ['....', 'ttttt', '....', '.', 'tttttt', 'ttt', 'tttttt', '..'], sill: 1.15, storey: 3.2, floors: 2, win: 1.5, brick: SHEET, trim: DARK, frame: 0x4a5257, top, sash: 1.25, gap: 0.08, bars: [1, 1], not: [[1, 0, 0, 5]] }, (S, l, i) => {
-    const n = Math.max(1, Math.round(l / 1.2)); for (let j = 1; j < n; j++) S.box(0.015, 3.95, -l / 2 + (l * j) / n, 0.03, 6.3, 0.05, DARK, 0, 'kb'); S.box(0.05, 0.35, 0, 0.1, 1.1, l + 0.1, 0xcfc9bb, CUT, 'kb');
+    const n = Math.max(1, Math.round(l / 2.4)); for (let j = 1; j < n; j++) { const z = -l / 2 + (l * j) / n; S.quad([0.02, 0.9, z + 0.035], [0.02, 0.9, z - 0.035], [0.02, 7.1, z - 0.035], [0.02, 7.1, z + 0.035], DARK); }; S.box(0.05, 0.35, 0, 0.1, 1.1, l + 0.1, 0xcfc9bb, CUT, 'kb');
     if (i === 1) { S.box(0.7, 3.05, 0, 1.6, 0.22, 5, 0x2f5f8f); S.box(0.06, 5.2, 0, 0.12, 4, 4.4, 0x2f5f8f, 0, 'k'); leaves(S, 0.06, 0.1, 0, 2.2, 2.8, 0x39444a, 0.5); for (const s of [1, -1]) S.beam([1.4, -0.2, s * 2.3], [1.4, 3, s * 2.3], 0.12, 0x5a6266); }
   });
 }
@@ -105,7 +105,7 @@ export function hedwigSchool(k: Kit) {
 export function cics(k: Kit) {
   const y = 5.15, BR = 0x86503f, top = 10.4;
   fronts(k, CICS, y, { walls: ['ds.d.sd', 'sdsddtddsds', undefined, 'sdsddtddsds'], sill: 1.9, storey: 4.35, floors: 2, win: 2.5, brick: BR, trim: 0xddd5c4, frame: 0xe9e6dc, top, pier: [0.5, 0.16, -0.75], head: 'last', bands: [1.1, 5.35], sash: 1.1, gap: 0.12, not: [[0, 0, 0, 4]] }, (S, l, i, p) => {
-    if (i === 2) return; for (let j = 0, n = Math.round(l / 0.7); j < n; j++) S.box(0.1, top - 0.62, -l / 2 + (l * (j + 0.5)) / n, 0.2, 0.5, 0.28, BR, B, 'k'); S.box(0.12, top - 0.3, 0, 0.24, 0.24, l, BR, B, 'k');
+    if (i === 2) return; for (let j = 0, n = Math.round(l / 1.3); j < n; j++) S.box(0.1, top - 0.62, -l / 2 + (l * (j + 0.5)) / n, 0.2, 0.5, 0.5, BR, B, 'kt'); S.box(0.12, top - 0.3, 0, 0.24, 0.24, l, BR, B, 'k');
     if (i) return; S.box(0.16, 2.3, 0, 0.32, 5, 3.6, 0xddd5c4, CUT, 'kb'); leaves(S, 0.32, 0.12, 0, 2, 2.55, 0x7a2f2a, 0); lancet(S, 0.32, 2.8, 0, 2, 1.2, { trim: 0xe6dfcf, ring: 0.26, d: 0.12, sill: 0, n: 8 }); S.box(0.62, 0.02, 0, 1.2, 0.2, 2.8, 0xb9b2a2, CUT, 'b'); S.box(0.24, 4.9, 0, 0.5, 0.2, 3.9, 0xddd5c4, CUT, 'k');
     p.board(3.2, 0.5, cut(['CICS BUCKTOWN'], '#1f3f6e', '#ffffff', SANS), 0.35, 4.45, 0, { on: true, px: 64 });
   });
@@ -113,7 +113,7 @@ export function cics(k: Kit) {
 /** The rectory: tan brick on a high foot of rough stone, a steep roof of slate with round-headed dormers, a stoop with an iron balcony over it. */
 export function rectory(k: Kit) {
   const y = 5.24, BR = 0xa1865f, top = 10, p0 = fronts(k, RECTORY, y, { walls: ['ddd', 'dsdsd', 's', 's', 's', 'dd', 'd', 's', '.s', 'dsdssdsd'], sill: 3, storey: 3.7, floors: 2, win: 2.15, brick: BR, trim: LIME, frame: 0x2e2c2a, top, base: 2.1, low: true, stone: 0xc3b9a4, bands: [6.35, 9.5], sash: 1.05, gap: 0.2, not: [[8, 0, 1.1, 2]] }, (S, l) => {
-    S.box(0.2, top + 0.12, 0, 0.6, 0.24, l + 0.5, 0x6d5a48, 0, 'k'); if (l > 4 && l < 60) for (let j = 0, n = l < 9.4 ? 1 : Math.round(l / 4.2); j < n; j++) { const z = l / 2 - (l * (j + 0.5)) / n; S.box(-0.55, top + 1.2, z, 1.5, 1.8, 1.3, 0x5f5049, 0, 'b'); lancet(S, 0.2, top + 0.7, z, 0.85, 1.55, { trim: 0x8a7a68, ring: 0.14, d: 0.1, lead: 0 }); S.tube([[0.35, top + 1.95, z], [-1, top + 1.95, z]], [0.7, 0.7], 10, 0x5f5049, 0, true, [0, Math.PI]); }
+    S.box(0.2, top + 0.12, 0, 0.6, 0.24, l + 0.5, 0x6d5a48, 0, 'k'); if (l > 4 && l < 60) for (let j = 0, n = l < 9.4 ? 1 : Math.round(l / 4.2); j < n; j++) { const z = l / 2 - (l * (j + 0.5)) / n; S.box(-0.55, top + 1.2, z, 1.5, 1.8, 1.3, 0x5f5049, 0, 'b'); lancet(S, 0.2, top + 0.7, z, 0.85, 1.55, { trim: 0x8a7a68, ring: 0.14, d: 0.1, lead: 0 }); S.tube([[0.35, top + 1.95, z], [-1, top + 1.95, z]], [0.7, 0.7], 7, 0x5f5049, 0, true, [0, Math.PI]); }
     });
   {
     const p = at(k, RECTORY, 8, y), S = p.draw, z = 1.1, F = 2.1;
@@ -131,8 +131,8 @@ export function rectory(k: Kit) {
 /** Between rectory and school stands a grotto of rough stones with a figure in a high niche and another below. */
 function grotto(k: Kit) {
   const p = k.at(-2532, -262.4, 0.02), D = p.draw, tone = [0x8b867b, 0x79756c, 0x9a9488, 0x6b6861];
-  const stone = (x: number, y: number, z: number, r: number, i: number) => D.ball(x, y, z, r * (0.9 + rnd(i) * 0.3), r * (0.7 + rnd(i + 9) * 0.4), r, 6, tone[i % 4], M.ROCK);
-  let n = 0; for (let j = 0; j < 9; j++) { const y = 0.2 + j * 0.52, w = 2.5 - j * 0.24; for (let i = 0; i <= 8; i++) { const z = -w + (w * 2 * i) / 8; n++; if (Math.abs(z) < 0.75 && y < 2 || Math.abs(z) < 0.52 && y > 2.5 && y < 4) continue; stone(rnd(n) * 0.3 - 0.1, y, z, 0.42, n); } }
+  const stone = (x: number, y: number, z: number, r: number, i: number) => D.ball(x, y, z, r * (0.9 + rnd(i) * 0.3), r * (0.7 + rnd(i + 9) * 0.4), r, 5, tone[i % 4], M.ROCK);
+  let n = 0; for (let j = 0; j < 6; j++) { const y = 0.3 + j * 0.78, w = 2.5 - j * 0.36; for (let i = 0; i <= 5; i++) { const z = -w + (w * 2 * i) / 5; n++; if (Math.abs(z) < 0.75 && y < 2 || Math.abs(z) < 0.52 && y > 2.5 && y < 4) continue; stone(rnd(n) * 0.3 - 0.1, y, z, 0.6, n); } }
   D.box(-0.75, 1.9, 0, 0.7, 4.2, 3.4, 0x4c4a45, M.ROCK, 'b'); D.box(-0.1, 2.2, 0, 0.9, 0.3, 1.9, tone[1], M.ROCK); for (let i = 0; i < 4; i++) stone(0, 4.9 + i * 0.3, 0, 0.42 - i * 0.07, 40 + i); saint(D, -0.05, 2.42, 0, 1.35, 0xe9e6dc); D.box(0.2, 0.3, 0, 0.6, 0.6, 1.1, 0xc9c2b2, CUT, 'b'); saint(D, 0.1, 0.6, 0, 0.95, 0xdfe3e6); p.block([[-1.1, -2.6], [0.5, -2.6], [0.5, 2.6], [-1.1, 2.6]], -0.3, 4.6);
 }
 
