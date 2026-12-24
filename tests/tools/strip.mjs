@@ -8,7 +8,8 @@
 //   seat:bike               the rider of a vehicle (src/game/vehicles.ts)
 //   scene:bat               a moment from the game with the player in it, or scene:lorna, somebody who lives there: names in tests/sim/scenes.mjs
 //   pose:{ hip: ... }       a Pose, or a function of the time that gives one: "pose:(t) => ({ ...stand(), lean: 0.1 * t })"
-//   body:code               code that turns the bones of a Body (src/anim/rig.ts); runs every frame with b, t, dt, B, rig, X
+//   body:code               code that turns the bones of a Body (src/anim/rig.ts); runs every frame with b, t, dt, B, rig, X. The module of --with may export
+//                           title(code), length(code) and things(b, code, t): objects in the frame of the figure, such as what the hands hold
 //   js:code                 code that runs every frame with A (an Avatar), t, dt, X
 //   game:setup;;each        the whole game without drawing: `setup` runs once and gets s from tests/sim/boot.mjs, `each` before every frame gets t, dt, s
 // Options:
