@@ -135,20 +135,21 @@ export class Scene {
     for (const s of this.served) { s.bar = null; s.dog.group.visible = false; }
     for (const m of [...this.sill, ...this.pack, ...this.held, ...this.spill, this.squeeze, this.shake, this.flakes, this.led.mesh]) m.visible = false;
     this.stand.visible = this.salt.visible = true; this.flying = []; this.spilt.fill(-9);
-    this.kitchen.home(this.tall); this.kitchen.tubs.forEach((t) => { t.fill.position.y = 0; t.card.scale.setScalar(1); });
+    this.kitchen.home(this.tall); this.used.fill(0); this.kitchen.tubs.forEach((t, i) => { this.level(i); t.card.scale.setScalar(1); });
     this.arms.root.visible = false;
     this.red.position.set(TRACK, HIGH(this.tall), along(BOTTLE)); this.red.rotation.set(0, 0, 0); this.red.visible = true;
     LIGHT.uGlow.value.set(1, 1, 0); for (let i = 0; i < 5; i++) pill(i, 0, 0, 0, 0, 0, 0, 0);
   }
   begin(look: Look) {
     this.rest(); this.playing = true; this.given = -1; this.jump = true; this.want.fill(1); this.face.fill(1); this.pressed = this.flash = this.grab = -9; this.pulse.fill(-9); this.body = MID;
-    this.arms.wear(look); this.used.fill(0);
+    this.arms.wear(look);
     this.arms.root.visible = true; this.hat.visible = false; this.count(0);
   }
 
   // ---------------------------------------------------------------- it happens --
   private of(b: Bar): Served { const s = this.served[((b.n % 2) + 2) % 2]; if (s.bar !== b) { s.bar = b; s.drop.fill(-9); s.red = -9; } return s; }
-  put(b: Bar, i: number, T: number) { this.kitchen.tubs[i].fill.position.y = -0.034 * min(1, ++this.used[i] / 34); this.of(b).drop[i] = T; this.pressed = T; this.pulse[i] = T; }
+  put(b: Bar, i: number, T: number) { this.used[i]++; this.level(i); this.of(b).drop[i] = T; this.pressed = T; this.pulse[i] = T; }
+  private level(i: number) { this.kitchen.level(i, min(1, this.used[i] / 28)); }
   wrong(T: number) { this.flash = T; }
   touched(b: Bar, T: number) { this.of(b).red = T; this.pressed = this.grab = T; }
   /** Something falls beside a tub: `u` in beats of the bar. */
@@ -251,25 +252,25 @@ export class Scene {
 
   private hands(dt: number, T: number, bars: (Bar | null)[], main: Bar | null, tall: boolean) {
     const A = this.arms;
-    const R: Hand = RIGHT, L: Hand = LEFT, mid = tall ? MID : along(1.6); let rx: number, ry: number, rz: number, lx: number, ly: number, lz: number, grip = 0.62, lift = 0, have = -1;
+    const R: Hand = RIGHT, L: Hand = LEFT, gift = this.given >= 0, mid = tall ? MID : along(gift ? 3.1 : 1.6), free: P3 = [-0.965, 0.953, mid + (gift ? 0.31 : 0.35)]; let rx: number, ry: number, rz: number, lx: number, ly: number, lz: number, grip = 0.62, lift = 0, have = -1;
     // The next dog, if its time has come, or this one.
     let b = main && (main.stop === undefined || T - main.stop < 0.42) ? main : null, u = b ? (T - b.at) / b.beat : -9;
     for (const q of bars) if (q?.job && q !== b && q.stop === undefined) { const v = (T - q.at) / q.beat; if (v > -1.75 && v < 6.3 && (u >= 6.3 || u < -2)) { b = q; u = v; } }
     const tub = (i: number) => (tall ? MID + (((((i - this.slide + 4) % 8) + 8) % 8) - 4) * GAP : along(i)), over = (i: number): P3 => [TRACK + 0.012, i === 0 ? 1.225 : i === 6 ? 1.19 : 1.12, this.z(i) + ASIDE], dip = (i: number): P3 => [TUB - 0.035, i === 0 || i === 6 ? 1.07 : 1.012, tub(i) + 0.012];
-    if (!b || u < -1.75) { // nothing to do: hands on the edge at the first tub, fingers keep the time
-      const c = bars.find((q) => q && T >= q.at - 0.1 && T < q.at + q.beats * q.beat), v = c ? (T - c.at) / c.beat : T * 1.6, tap = 0.010 * abs(sin(v * PI)); rx = -1.10; ry = 0.945 + tap; rz = mid + 0.30; lx = -1.10; ly = 0.945; lz = mid - 0.20; grip = 0.25;
-      R.palm[0] = 0.1; R.palm[1] = -1; R.palm[2] = 0; R.tips[0] = 1; R.tips[1] = -0.08; R.tips[2] = -0.25;
+    if (!b || u < -1.75) { // nothing to do: hands flat on the steel, keeping the time, or on both sides of what Ro has put there
+      const c = bars.find((q) => q && T >= q.at - 0.1 && T < q.at + q.beats * q.beat), v = c ? (T - c.at) / c.beat : T * 1.6, tap = 0.010 * abs(sin(v * PI)); rx = free[0]; ry = free[1] + tap; rz = free[2]; lx = -1.02; ly = 0.945; lz = mid - (gift ? 0.31 : 0.20); grip = 0.16;
+      R.palm[0] = 0.12; R.palm[1] = -1; R.palm[2] = -0.22; R.tips[0] = 0.74; R.tips[1] = -0.10; R.tips[2] = -0.62;
     } else {
       R.palm[0] = 0.15; R.palm[1] = -1; R.palm[2] = -0.1; R.tips[0] = 0.75; R.tips[1] = -0.65; R.tips[2] = -0.15;
       const i = clamp(floor(u + 0.5), 0, 6), f = u - i; let p: P3, q: P3, k: number, arc = 0.045;
-      if (u < -0.5) { p = [-1.10, 1.02, mid + 0.25]; q = dip(0); k = smooth((u + 1.6) / 1.05); arc = 0.07; }
+      if (u < -0.5) { p = free; q = dip(0); k = smooth((u + 1.6) / 1.05); arc = 0.07; }
       else if (f < 0) { p = dip(i); q = over(i); k = smooth((f + 0.5) / 0.44); have = i; }
       else if (i < 6) { p = over(i); q = dip(i + 1); k = smooth((f - 0.13) / 0.36); have = f < 0.24 ? i : -1; }
-      else { p = over(6); q = [-1.10, 1.02, mid + 0.25]; k = smooth((f - 0.16) / 0.55); have = f < 0.24 ? 6 : -1; arc = 0.02; }
+      else { p = over(6); q = free; k = smooth((f - 0.16) / 0.55); have = f < 0.24 ? 6 : -1; arc = 0.02; }
       rx = mix(p[0], q[0], k); ry = mix(p[1], q[1], k) + arc * sin(k * PI); rz = mix(p[2], q[2], k);
       // The left hand guides the paper from the first tub to the last.
       const [s, y] = hop(clamp(u, 0, 6.2)), with_ = smooth((u + 0.75) / 0.75) * (1 - smooth((u - 6.2) / 0.5)), z = this.z(s);
-      lx = mix(-1.10, TRACK - 0.085, with_); ly = mix(0.965, 0.958 + y, with_); lz = mix(mid - 0.2, z - 0.222, with_) + (u > 6.2 && u < 6.7 ? 0.07 * sin(((u - 6.2) / 0.5) * PI) : 0);
+      lx = mix(-1.02, TRACK - 0.085, with_); ly = mix(0.965, 0.958 + y, with_); lz = mix(mid - 0.2, z - 0.222, with_) + (u > 6.2 && u < 6.7 ? 0.07 * sin(((u - 6.2) / 0.5) * PI) : 0);
     }
     // A press: down it goes, and the fingers open.
     const t = T - this.pressed, dab = t >= 0 && t < 0.24 ? (t < 0.045 ? t / 0.045 : 1 - smooth((t - 0.045) / 0.195)) : 0; let gave = t >= 0 && t < 0.3 && have >= 0;

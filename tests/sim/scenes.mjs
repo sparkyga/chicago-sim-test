@@ -198,9 +198,24 @@ function driving(wait, until) {
     return { length: 2.4 };
   };
 }
+/** Toward something `h` metres high and `d` deep, and up onto it or across. The wall is made for the picture and stays, so film one of these at a time. */
+const over = (h, d, run = 1.1) => async (s) => {
+  await fresh(s, 1185, -1290, 0.4);
+  const P = s.player, x = P.x, z = P.z, y = P.y, f = (a, b) => [x - Math.sin(0.4) * a + Math.cos(0.4) * b, z - Math.cos(0.4) * a - Math.sin(0.4) * b], c = [f(3, -2), f(3, 2), f(3 + d, 2), f(3 + d, -2)], X = c.map((q) => q[0]), Z = c.map((q) => q[1]), m = new THREE.Mesh(new THREE.BoxGeometry(d, h, 4), new THREE.MeshLambertMaterial({ color: 0xb08a78 })), [mx, mz] = f(3 + d / 2, 0);
+  s.world.collision.add({ prisms: [{ minX: Math.min(...X), maxX: Math.max(...X), minZ: Math.min(...Z), maxZ: Math.max(...Z), z0: y - 1, z1: y + h, rings: [new Float32Array(c.flat())], style: -1 }], segs: [], posts: [] });
+  m.position.set(mx, y + h / 2, mz); m.rotation.y = 0.4 + Math.PI / 2;
+  keys(s, ['KeyW']); s.run(run); keys(s, ['Space']); for (let k = 0; !P.climb && k < 60; k++) s.frame(); keys(s, ['Space'], false);
+  return { length: (P.climb?.time ?? 0.9) + 0.3, with: () => [m] };
+};
+/** Swimming at an edge or a ladder until the hands are on it. */
+const grab = (s) => { keys(s, ['KeyW']); for (let k = 0; !s.player.climb && k < 400; k++) s.frame(); };
 export const SCENES = {
   /** The gesture of dryer No. 7: a sock on one hand that has a mind of its own. */
   async sock(s) { await fresh(s, 1246, -1500, 0.4); s.store.data.quests.dryer = 1; s.game.gesture(EMOTES.findIndex((e) => e.id === 'sock')); s.run(1 / 60); return { length: 8.2 }; },
+  // Over a railing, up a step, up onto a wall, across a fence, out of the harbor onto a dock, up a ladder out of the river.
+  vault: over(1, 0.1, 0.72), step: over(0.9, 3), pull: over(2.2, 3), over: over(2.2, 0.1),
+  async out(s) { await fresh(s, 1240, -1311, 1.57); s.player.y = -1.3; grab(s); return { length: 1.4 }; },
+  async ladder(s) { await fresh(s, -629, 920); const P = s.player, l = s.game.ladders.around(-629, 920)[0]; Object.assign(P, { x: l.x + Math.sin(l.yaw) * 0.6, z: l.z + Math.cos(l.yaw) * 0.6, y: -1.3, yaw: l.yaw }); grab(s); return { length: 2.6 }; },
   /** Carrying the lawn chair, seen from inside. */
   async eyescarry(s) { await take(s, 'Pick up the lawn chair', BLOWN.x, BLOWN.z); s.store.data.camera.foot = 'first'; s.player.pitch = -0.35; keys(s, ['KeyW']); s.run(0.5); return { length: 1 }; },
   async eyeswieners(s) { await SCENES.wieners(s); s.store.data.camera.foot = 'first'; s.player.pitch = -0.2; s.run(0.8); return { length: 1.5 }; },

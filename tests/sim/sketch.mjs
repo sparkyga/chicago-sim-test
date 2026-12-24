@@ -17,6 +17,7 @@ if (opt.pre) await (0, eval)(`(async (s) => { ${opt.pre} })`)(s);
 function collect() {
   const V = [], C = [], one = [], skipped = new Map(), m = new THREE.Matrix4(), q = new THREE.Matrix4(), v = new THREE.Vector3(), mask = world.chunks;
   const put = (g, M, mat, tint, own) => {
+    if (g.userData.body) { const b = Math.floor((tint?.[0] ?? 0) / 510); g = g.userData.body(b); tint = tint && [tint[0] - b * 510, tint[1], tint[2]].map((v) => 255 * Math.min(1, v / 255) ** 0.45); } // cars: the shader looks their shape up
     const p = g.attributes.position, I = g.index, n = I ? I.count : p.count, start = g.drawRange.start, end = Math.min(n, start + g.drawRange.count);
     const pc = g.attributes.pcol, co = g.attributes.color, cl = g.attributes.cls, ch = g.attributes.ch, base = tint ?? (mat.color ? hex(mat.color.getHex(THREE.SRGBColorSpace)) : [200, 200, 200]), X = new Float32Array(p.count * 3), front = mat.side === THREE.FrontSide ? 1 : 0;
     for (let i = 0; i < p.count; i++) { if (own) v.fromArray(own, i * 3).applyMatrix4(M); else v.fromBufferAttribute(p, i).applyMatrix4(M); X[i * 3] = v.x; X[i * 3 + 1] = v.y; X[i * 3 + 2] = v.z; }
@@ -25,7 +26,7 @@ function collect() {
       if (ch && mask.has(ch.getX(a))) continue; // the detailed block is there instead
       if (own && Number.isNaN(own[a * 3])) continue; // a hidden part
       V.push(X[a * 3], X[a * 3 + 1], X[a * 3 + 2], X[b * 3], X[b * 3 + 1], X[b * 3 + 2], X[c * 3], X[c * 3 + 1], X[c * 3 + 2]);
-      if (pc) C.push(pc.getX(a) * 255, pc.getY(a) * 255, pc.getZ(a) * 255); else if (co) C.push(co.getX(a) * 255, co.getY(a) * 255, co.getZ(a) * 255); else if (cl) C.push(...hex(PALETTE[cl.getX(a)] ?? 0xff00ff)); else C.push(...base);
+      if (pc && tint && pc.getW(a) > 0.99) C.push(...tint); else if (pc) C.push(pc.getX(a) * 255, pc.getY(a) * 255, pc.getZ(a) * 255); else if (co) C.push(co.getX(a) * 255, co.getY(a) * 255, co.getZ(a) * 255); else if (cl) C.push(...hex(PALETTE[cl.getX(a)] ?? 0xff00ff)); else C.push(...base);
       one.push(front);
     }
   };

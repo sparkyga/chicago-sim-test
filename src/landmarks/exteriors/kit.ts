@@ -8,6 +8,7 @@ import { geometry } from '../../render/models';
 import { Shape, type ShapeGeo } from '../../world/build/shape';
 import type { Solids } from '../../world/collision';
 import { Floors } from '../../world/walk';
+import { SEAT, seat } from '../benches/seats';
 
 export type Draw = (c: CanvasRenderingContext2D, w: number, h: number) => void;
 type V = [number, number, number];
@@ -103,6 +104,12 @@ export class Place extends Builder {
     const [x, y, z, a] = this.turned, c = Math.cos(a), s = Math.sin(a), q = (u: number, v: number): [number, number] => [x + c * u + s * v, z - s * u + c * v];
     return this.block([q(x0, z0), q(x1, z0), q(x1, z1), q(x0, z1)], y + y0, y + y1);
   }
+  /** What is drawn in the drawing frame is a bench `w` metres long with its seat `h` over the ground: people can sit down there and look along +x. `places`:
+   *  metres along z from its middle, the best first, where arms divide it or it is short. */
+  seat(w: number, h = SEAT, places?: number[]) {
+    const [x, y, z, a] = this.turned, [X, Y, Z] = this.world(x, y, z);
+    this.kit.gone.push(seat({ x: X, y: Y + h - SEAT, z: Z, yaw: this.a + a - Math.PI / 2, half: w / 2, places })); return this;
+  }
   /** Something to land on: the volume under a pitched roof with its ridge from a to b, `half` metres from ridge to eaves. `hip`
    *  is the length of the slope at the ends, 0 for gables. */
   slopes(a: [number, number], b: [number, number], half: number, y0: number, y1: number, hip = 0) {
@@ -145,8 +152,8 @@ export class Kit {
   private boards = new Boards();
   readonly each: ((dt: number, dist: number) => void)[] = [];
   readonly extra: THREE.Object3D[] = [];
-  /** Runs when the group goes: for what it put outside its own root. */
-  readonly ends: (() => void)[] = [];
+  /** What has to be put away when the group goes, apart from its meshes. */
+  readonly gone: (() => void)[] = [];
   /** Has a parent as soon as it is in the picture. */
   readonly root = new THREE.Group();
 
@@ -196,7 +203,7 @@ export class Kit {
       this.each.push((_dt, d) => { if (!busy) return; const end = d < 60 || !this.g.settled ? Infinity : performance.now() + 3; if (kept.has(j.key)) { busy = false; show(); return; } do if (j.work.next().done) { kept.set(j.key, j.S.done()); if (end === Infinity) { busy = false; show(); } return; } while (performance.now() < end); });
     }
     root.position.set(this.x, this.y, this.z);
-    return { root, solids: this.solids, floors: this.floors, update: this.each.length ? (dt, d) => { for (const f of this.each) f(dt, d); } : undefined, dispose: this.ends.length ? () => { for (const f of this.ends) f(); } : undefined };
+    return { root, solids: this.solids, floors: this.floors, update: this.each.length ? (dt, d) => { for (const f of this.each) f(dt, d); } : undefined, dispose: this.gone.length ? () => { for (const f of this.gone) f(); } : undefined };
   }
 }
 

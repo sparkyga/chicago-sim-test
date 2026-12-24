@@ -1,18 +1,21 @@
 // Film strips of people without a browser, in a few seconds: moments in a row, seen from the sides you ask for.
 //   node tests/tools/strip.mjs out.png [options] what [what ...]
 // What:
-//   emote:wave              a gesture of the player (src/game/emotes.ts)
+//   emote:wave              a gesture of the player (src/game/emotes.ts); emote:dance#2 the third time; --left 0.8 --up 0.3 where it points
 //   gait:stand@1.3          the player's figure walking or running at that speed; also stand@1.3@old (a style from anim/gait.ts), stand@-2, air@-4 (up or down), swim@2.4, fly@17, stand@0
 //   path:leap               the player's figure led along a way, with starts, stops, turns, jumps, stairs: names in tests/sim/walker.mjs
 //   mode:walk@1.4           someone drawn by People (src/render/people.ts), with speed, or progress where the mode has one
 //   clip:walk               a recorded movement (src/anim/clips.ts)
+//   trade:coffee            somebody at work, with what they hold (src/game/trades.ts); trade:coffee!A line. says it with their hands; trade:-!A line. with nothing in them
+//   meet:coffee             the same person, and the player who comes along, hears a line and goes on (src/game/manners.ts); meet:coffee!Another line. or meet:coffee!!wave
+//   idle:doze               somebody who is only there: ways to sit, to wait and to talk in pairs (src/anim/company.ts); idle:chat2, idle:sitchat, idle:popcorn
 //   seat:bike               the rider of a vehicle (src/game/vehicles.ts)
 //   scene:bat               a moment from the game with the player in it, or scene:lorna, somebody who lives there: names in tests/sim/scenes.mjs
 //   ride:bike:start         a moment of a ride, with the vehicle: names in tests/sim/riding.mjs
 //   pose:{ hip: ... }       a Pose, or a function of the time that gives one: "pose:(t) => ({ ...stand(), lean: 0.1 * t })"
 //   body:code               code that turns the bones of a Body (src/anim/rig.ts); runs every frame with b, t, dt, B, rig, X. The module of --with may export
 //                           title(code), length(code) and things(b, code, t): objects in the frame of the figure, such as what the hands hold
-//   move:THROW              a move made of key poses (src/anim/keys.ts) that the module given with --with exports, with whatever is in the hand; --from and --to count from its first key
+//   move:THROW              a movement (src/anim/keys.ts, moves.ts, cut.ts, flow.ts) that the module given with --with exports, with whatever is in the hand; --from and --to count from its first key
 //   js:code                 code that runs every frame with A (an Avatar), t, dt, X
 //   game:setup;;each        the whole game without drawing: `setup` runs once and gets s from tests/sim/boot.mjs, `each` before every frame gets t, dt, s
 // Options:

@@ -2,7 +2,10 @@
 // way there is, left and thrown out of. Afterwards the player can walk, the picture is as before, and nothing stays behind.
 //   SIM_ONLY=bags node tests/sim/run.mjs tinker      for the ones whose name has this in it
 import { boot, dice, suite, pause } from './boot.mjs';
+import { NINTH } from '../../src/landmarks/lawn/ninth';
+import { BOARDS } from '../../src/landmarks/fishing/derby';
 import { PILES } from '../../src/landmarks/lawn/piles';
+import { RANGE } from '../../src/landmarks/lawn/range';
 import { PLACES as COURTS } from '../../src/landmarks/volley/court';
 
 const t = suite('tinker'), s = await boot({ settings: { life: 0 }, save: { xp: 1e5, door: true, counts: {} } }), { game, garage: G, input: I, player: P, world: W, stage, store } = s, rnd = dice(7);
@@ -13,7 +16,8 @@ const THINGS = [
   ['Play bags', -2499.8, -1837.2, 5.1],
   ['Play with Dana', -2528.3, -1808.8, 4.93],
   ['Take a paddle', -802.39, 1291.11, 4.46],
-  ['Fish here', -2809.3, -1536.5, 3.07],
+  ['Fish here', -2809.3, -1533, 2.26], // within 2.2 m of the water
+  ['Fish the derby', ...BOARDS.find((q) => q.id === 'wall').stand.slice(0, 2)],
   ['Skip a stone', ...(({ x, z }) => [x, z])(PILES.find((q) => q.id === 'river'))],
   ['Join in', ...(({ x, z }) => [x, z])(COURTS.find((q) => q.id === 'quiet'))],
   ['Sit on the swing', -1552.2, 661.8, 4.51],
@@ -23,7 +27,9 @@ const THINGS = [
   ['Sit down', 500.4, -1123.51, 7.51],
   ['Order', 515.8, -1127.91, 7.61],
   ['Take a boat out', 1292.6, -2405.6, 3.05],
-  ['Hit ten balls', 1230.2, -1568.2, 3.06],
+  ['Long drive', 1230.2, -1568.2, 3.25],
+  ['Ten balls at the flags', ...RANGE.out(RANGE.bays[12], RANGE.tee - 0.4, -0.35), RANGE.deck],
+  ['The ninth', ...NINTH.from],
   ['Take a putter', 1247.4, -1538.4, 3.37],
   ['Play hole #', 1247.4, -1534, 3.39],
   ['Ride the deer', 1453.6, -169.2, 7.3],

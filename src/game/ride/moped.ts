@@ -54,7 +54,7 @@ const ON: Plan = {
 
 /** A moped with a floor for the feet: one sits upright as on a chair, puts a foot down at the lights and feels the springs. */
 export class Moped extends Cycle {
-  plan = ON; gaze = -0.17; pipe = [-0.84, 0.29, 0.19] as const;
+  plan = ON; gaze = -0.17; brow = [0.15, 0.195] as const; pipe = [-0.84, 0.29, 0.19] as const;
   private readonly springs: Sprung; private readonly bob = new Spring(); private readonly fore = new Spring(); private readonly side = new Spring(); private bend = 0;
 
   constructor(m: Model, private o: { body: THREE.Object3D; stand: THREE.Object3D; turns: THREE.Object3D[] }, private lamps: Lamps) { super(m); this.springs = new Sprung(o.body, { dive: 0.0062, lean: 0, hz: 2, firm: 0.42, room: 0.05, cy: 0.35 }); for (const l of this.legs) { l.back = -0.32; l.ahead = 0.3; l.pace = 0.2; } }
@@ -90,7 +90,7 @@ export class Moped extends Cycle {
     this.floor = null;
     for (const i of [0, 1] as const) {
       const l = this.legs[i], z = i ? -1 : 1, open = lean * z > 0 ? soft(0.12, 0.45, abs(lean)) : 0; // the knee inside the bend
-      AT[0] = 0.13; AT[1] = FLOOR + 0.078; AT[2] = z * (0.115 + 0.01 * open);
+      AT[0] = 0.13; AT[1] = FLOOR + 0.068; AT[2] = z * (0.115 + 0.01 * open);
       l.update(dt, this.frame, this.ground, AT, 0, 0.06 + 0.12 * open, this.walks(f) ? -0.12 : -0.06, z * 0.3, 0.14, f.v);
       s.foot(i, l.at[0], l.at[1], l.at[2], l.toe, l.out); p.edge[i] = l.edge; p.knee[i] = mix(0.1 + 0.32 * open, 0.12, l.low); if (l.floor !== null) this.floor = l.floor;
     }

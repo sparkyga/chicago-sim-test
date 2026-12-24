@@ -1,4 +1,4 @@
-// Houses that are drawn here instead of the mapped ones: their steps carry up to the door, their walls hold, and the Archbishop has all nineteen chimneys.
+// Houses that are drawn here instead of the mapped ones: their steps carry up to the door, their walls hold, drawn paving carries, and the Archbishop has all nineteen chimneys.
 import { boot, suite } from './boot.mjs';
 import { CHIMNEYS } from '../../src/landmarks/exteriors/archbishop';
 
@@ -18,5 +18,12 @@ for (const [n, x, z, tx, tz, up] of DOORS) {
 }
 t.ok(!low.length, `steps and thresholds carry to ${DOORS.length} doors ${low.join('; ')}`);
 t.ok(!through.length, `nobody walks through the walls behind them ${through.join('; ')}`);
+// Paving that is drawn over the map's grass is a floor: feet stand on it, and small plants keep out from under it.
+const paved = [];
+for (const [n, x, z] of [['yellow bricks to the Tin Man', 494.5, -196.4], ['parking lot behind the lawn on Clark', 988, -92], ['before the Upper School', 1562, 987.5], ['walk of the Playboy Mansion', 1749.2, 1431.2]]) {
+  await s.go(x, z); s.run(0.4); let floor = null; s.world.walks.each(x, z, (y) => { floor = Math.max(floor ?? -99, y); });
+  if (floor === null || Math.abs(P.y - floor) > 0.02) paved.push(`${n}: ${floor === null ? 'no floor' : `feet at ${P.y.toFixed(2)}, floor at ${floor.toFixed(2)}`}`);
+}
+t.ok(!paved.length, `drawn paving carries whoever walks on it ${paved.join('; ')}`);
 t.ok(CHIMNEYS.length === 19 && new Set(CHIMNEYS.map(([x, z]) => `${x},${z}`)).size === 19, `the Archbishop's house has ${CHIMNEYS.length} chimneys`);
 t.done();

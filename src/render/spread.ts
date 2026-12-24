@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 interface Lot { m: Float32Array; c?: Float32Array; n: number; x: number; z: number }
 /** One drawn version, with a geometry for each distance band, and whether it is wanted in the current season. */
-export interface Kind { lod: THREE.BufferGeometry[]; mat: THREE.Material; show?: () => boolean }
+export interface Kind { lod: THREE.BufferGeometry[]; mat: THREE.Material; /** For shadows, where the shader moves the shape. */ depth?: THREE.Material; show?: () => boolean }
 interface Band { im: THREE.InstancedBufferAttribute; ic: THREE.InstancedBufferAttribute | null; meshes: THREE.InstancedMesh[]; n: number }
 
 /** Trees or cars from every loaded chunk, sorted by distance into bands with less and less detail.
@@ -24,6 +24,7 @@ export class Spread {
       const m = new THREE.InstancedMesh(k.lod[i], k.mat, 0);
       m.instanceMatrix = im;
       if (ic) m.instanceColor = ic;
+      if (k.depth) m.customDepthMaterial = k.depth;
       m.frustumCulled = false; // spread around the camera in every direction
       m.receiveShadow = true;
       m.count = 0;
