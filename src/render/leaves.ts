@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CAL, FAN, KINDS, SPREAD, calendar, twigs } from './species';
+import { CAL, FAN, ROWS, SPREAD, calendar, twigs } from './species';
 
 const picture = (d: Uint8Array, w: number, h: number) => { const t = new THREE.DataTexture(d as Uint8Array<ArrayBuffer>, w, h, THREE.RGBAFormat); t.needsUpdate = true; return t; };
 /** What every tree near and far looks up: the year of each species, the day, the eye, and how wide a pixel is one metre away. */
@@ -7,7 +7,7 @@ export const G = { uYear: { value: null as THREE.DataTexture | null }, uDay: { v
 /** Draw the pictures the first time they are wanted. */
 export function pictures() {
   if (G.uYear.value) return;
-  const y = (G.uYear.value = picture(calendar(), CAL, KINDS * 2)); y.minFilter = y.magFilter = THREE.NearestFilter;
+  const y = (G.uYear.value = picture(calendar(), CAL, ROWS * 2)); y.minFilter = y.magFilter = THREE.NearestFilter;
   const f = (G.uFan.value = picture(twigs(), FAN, FAN)); f.minFilter = THREE.LinearMipmapLinearFilter; f.magFilter = THREE.LinearFilter; f.generateMipmaps = true; f.anisotropy = 4;
 }
 /** Leaves of a tree on this day: xyz colour, w how full. Row 1 has what clings to the twigs. */

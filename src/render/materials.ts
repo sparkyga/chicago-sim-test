@@ -65,8 +65,8 @@ interface Patch {
   color?: string;
   /** Adds to totalEmissiveRadiance. */
   glow?: string;
-  /** The colour part fills in \`bump\`, a slope in world space that tilts the normal for the light. */
-  bump?: boolean;
+  /** Changes `normal`, the one the light uses, in view space. */
+  normal?: string;
   uniforms?: Record<string, { value: unknown }>;
 }
 
@@ -85,6 +85,9 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
         #ifdef USE_INSTANCING
           q = instanceMatrix * q; m = mat3(instanceMatrix) * m;
         #endif
+        #ifdef USE_BATCHING
+          q = batchingMatrix * q; m = mat3(batchingMatrix) * m;
+        #endif
         vWP = (modelMatrix * q).xyz; vWN = normalize(mat3(modelMatrix) * m); }`);
     if (p.vNormal) v = v.replace('#include <beginnormal_vertex>', p.vNormal);
     s.vertexShader = v;
@@ -99,7 +102,7 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
         vec4 rm = roomAt(vWP);
         gDry = 1.0 - rm.a;
         ${p.color ?? ''}`)
-      .replace('#include <normal_fragment_maps>', p.bump ? '#include <normal_fragment_maps>\nnormal = normalize(normal + mat3(viewMatrix) * bump);' : '#include <normal_fragment_maps>')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${p.normal ?? ''}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         reflectedLight.directDiffuse *= rm.a;
         reflectedLight.indirectDiffuse = reflectedLight.indirectDiffuse * rm.a + diffuseColor.rgb * rm.rgb * (0.76 + 0.20 * n.y + 0.07 * n.x);`)
@@ -117,10 +120,13 @@ const LOOK = `float px = max(fwidth(vWP.x), fwidth(vWP.z));
       vec3 bump = vec3(0.0); vec4 lies, wide; coverAt(w, lies, wide);
       vec3 nA = noise4(w * TURN, 290.0).rgb; vec4 nB = noise4(w, 33.0), nF = noise4(w, 4.7);`;
 
+/** `bump` is a slope in world space. */
+const TILT = 'normal = normalize(normal + mat3(viewMatrix) * bump);';
+
 /** Ground and decks: colour and pattern come from the class id per vertex. */
 export function groundMaterial() {
   return lambert({
-    name: 'ground', uniforms: TURF, bump: true,
+    name: 'ground', uniforms: TURF, normal: TILT,
     vHead: 'attribute float cls;\nflat varying float vCls;',
     vBegin: 'vCls = cls;',
     fHead: `flat varying float vCls;\nuniform vec3 uPal[48];\n${GROUND}\n${TURF_GLSL}`,
@@ -136,7 +142,7 @@ export function groundMaterial() {
 /** Snow with a thickness, over lawns and along the curbs. See world/build/drift.ts. */
 export function driftMaterial() {
   return lambert({
-    name: 'drift', uniforms: TURF, bump: true,
+    name: 'drift', uniforms: TURF, normal: TILT,
     vHead: DRIFT_V, vBegin: DRIFT_LIFT,
     fHead: `varying vec2 vSide;\nvarying float vBank;\nuniform vec3 uPal[48];\n${TURF_GLSL}`,
     color: `${LOOK}

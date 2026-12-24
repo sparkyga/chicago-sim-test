@@ -4,6 +4,10 @@ import { C } from '../world/classes';
 export const T = { ELM: 0, MAPLE: 1, OAK: 2, LOCUST: 3, PEAR: 4, GINKGO: 5, COTTONWOOD: 6, WILLOW: 7, CRAB: 8, HAWTHORN: 9, SPRUCE: 10, PINE: 11 } as const;
 export const NAMES = ['elm', 'maple', 'oak', 'honey locust', 'pear', 'ginkgo', 'cottonwood', 'willow', 'crab apple', 'hawthorn', 'spruce', 'pine'];
 export const BROAD = 10, KINDS = 12, VARIANTS = 2;
+/** What is smaller than a tree. In the calendar these come after the trees. BOX stands for boxwood and yew, DAISY for all tall summer flowers,
+ *  PLUME for grass in gardens, POT for whatever is planted into pots by the season, BLOOM for the flowers of the prairie. */
+export const HERB = { BOX: 0, HYDRANGEA: 1, ROSE: 2, HOSTA: 3, DAISY: 4, PLUME: 5, SHRUB: 6, POT: 7, IVY: 8, CROP: 9, PRAIRIE: 10, REED: 11, BLOOM: 12, MARRAM: 13, WEED: 14, TUFT: 15 } as const;
+export const HERBS = 16, ROWS = KINDS + HERBS;
 
 type V3 = [number, number, number];
 /** A shape is made for a crown radius of 1 and a height of 1. Things that should keep their proportions count on this height. */
@@ -119,6 +123,14 @@ function skin(l: Lobe, v: V3): V3 { const k = 1 + 0.16 * Math.sin(v[0] * 4.1 + l
 const plans = new Map<number, ReturnType<typeof plan>>();
 const planOf = (k: number, v: number) => { let p = plans.get(k * 8 + v); if (!p) plans.set(k * 8 + v, (p = plan(k, v))); return p; };
 
+const variantOf = (tone: number) => Math.floor(tone * 977) % VARIANTS;
+/** `n` places along the limbs of a leafy tree with the number `tone` (see `tint` in grove.ts), in its unit shape: crown radius 1, height 1. For lights and birds. */
+export function boughs(k: number, tone: number, n: number): V3[] {
+  const P = planOf(k, variantOf(tone)), L = [...P.main, ...P.second, ...P.third], len = (l: Limb) => Math.hypot(l.e[0] - l.a[0], l.e[1] - l.a[1], l.e[2] - l.a[2]), all = L.reduce((s, l) => s + len(l), 0), out: V3[] = [];
+  for (const l of L) for (let i = 0, m = Math.max(1, Math.round((n * len(l)) / all)); i < m && out.length < n; i++) out.push(P.at(l, 0.12 + (0.86 * (i + 0.5)) / m));
+  return out;
+}
+
 /** One species in one detail level. */
 export function broadleaf(k: number, variant: number, level: number): Shape {
   const L = LEVELS[level], P = planOf(k, variant), v: number[] = [], B = P.B;
@@ -219,6 +231,23 @@ const YEARS: Year[] = [
   [[0, 0x6a5038, 0, 0xa83828, 0.26], [70, 0x6a5038, 0, 0x7a3828, 0.05], [118, 0xa6c86a, 0.3, 0xa6c86a, 0.5], [134, 0xa2bf73, 1, 0xf4f2ea, 0.6], [150, 0x9dbd75, 1, 0x94bc68, 0.2], [164, 0x89b95f, 1, 0x89b95f, 0], [190, 0x73ad4c, 1, 0x73ad4c, 0], [275, 0x8f9630, 1, 0xb84030, 0.2], [294, 0xd08030, 0.85, 0xc03828, 0.4], [310, 0xb06030, 0.1, 0xb03828, 0.4], [330, 0x6a5038, 0, 0xa83828, 0.34]], // hawthorn: white in late May
   [[0, 0x5d8156, 1, 0, 0], [135, 0x749967, 1, 0, 0], [160, 0x8bad7e, 1, 0, 0], [220, 0x6c9362, 1, 0, 0]], // spruce, with light new shoots
   [[0, 0x769f51, 1, 0, 0], [150, 0x90b865, 1, 0, 0], [220, 0x7fac57, 1, 0, 0]], // pine
+  // Smaller things. Here `full` is how far a plant has grown, and `bits` are its flowers.
+  [[0, 0x5f7446, 1, 0, 0], [95, 0x647a45, 1, 0, 0], [130, 0x86ab55, 1, 0, 0], [175, 0x6b9447, 1, 0, 0], [320, 0x657f48, 1, 0, 0]], // boxwood, yew
+  [[0, 0x7a5a40, 0, 0xa88a68, 0.75], [88, 0x7a5a40, 0, 0x9a7a58, 0.5], [104, 0x9cc066, 0.1, 0x9cc066, 0], [135, 0x86b055, 1, 0xa8c878, 0], [172, 0x78a54e, 1, 0xc8dca0, 0.5], [186, 0x78a54e, 1, 0xf2f0e4, 1], [240, 0x7aa450, 1, 0xf0e4d8, 1], [268, 0x88a24e, 1, 0xe2b8b4, 1], [300, 0xa89048, 0.8, 0xc49a80, 0.95], [318, 0x8a6a40, 0.1, 0xb8936c, 0.85], [328, 0x7a5a40, 0, 0xae8e6a, 0.8]], // hydrangea: white, then rosy, then dry heads all winter
+  [[0, 0x6a4a3a, 0, 0xa03a28, 0.10], [100, 0x8a5a40, 0.1, 0x8a5a40, 0], [130, 0x7da353, 1, 0x7da353, 0], [150, 0x6f9c4c, 1, 0xd84a5c, 0.6], [165, 0x6f9c4c, 1, 0xd84a5c, 1], [215, 0x6c964a, 1, 0xd84a5c, 0.5], [285, 0x7c9048, 1, 0xd05060, 0.45], [312, 0x8a7a48, 0.6, 0xb04a40, 0.2], [335, 0x6a4a3a, 0, 0xa03a28, 0.12]], // rose
+  [[0, 0x8a7a50, 0, 0, 0], [112, 0x9cc46a, 0, 0x9cc46a, 0], [138, 0x92bd68, 1, 0x92bd68, 0], [180, 0x84b060, 1, 0xc8b4e0, 0.2], [205, 0x84b060, 1, 0xc4b0dc, 0.8], [232, 0x8cb060, 1, 0xb8a4c8, 0], [285, 0xc8b858, 0.9, 0, 0], [305, 0xb09a58, 0.35, 0, 0], [318, 0x8a7a50, 0, 0, 0]], // hosta: gone in winter
+  [[0, 0x7a6448, 0.55, 0x5a4634, 0.7], [84, 0x7a6448, 0.5, 0x5a4634, 0.5], [92, 0x8a9a54, 0, 0, 0], [140, 0x86ae58, 0.55, 0, 0], [176, 0x7ca452, 1, 0xf0b838, 0.35], [196, 0x7ca452, 1, 0xf0b030, 1], [245, 0x86a452, 1, 0xe8a030, 0.8], [282, 0x9a9450, 1, 0x8a6a3c, 0.8], [320, 0x7a6448, 0.7, 0x5a4634, 0.75]], // tall summer flowers, their dark heads left standing for the birds
+  [[0, 0xc4ac7c, 0.92, 0xd8c8a0, 0.8], [76, 0xbca474, 0.85, 0xd0c098, 0.5], [84, 0x9aa858, 0, 0, 0], [135, 0x8fb55e, 0.6, 0, 0], [185, 0x88ae5a, 1, 0, 0], [240, 0x98ae60, 1, 0xd8b8a0, 0.8], [290, 0xc0a868, 1, 0xe0cca4, 1], [330, 0xc4ac7c, 0.96, 0xd8c8a0, 0.9]], // garden grass: tan and upright until March
+  [[0, 0x7a5a48, 0, 0xa03028, 0.12], [92, 0xa0b868, 0, 0xe8c840, 0.15], [112, 0x98bc64, 0.35, 0xc8a0d8, 0.4], [128, 0x8cb45c, 1, 0xc4a0d4, 0.7], [142, 0x80a854, 1, 0xc8b0d0, 0], [262, 0x7ea04e, 1, 0, 0], [284, 0xb84a34, 1, 0xa03028, 0.2], [300, 0xc03c30, 0.9, 0xa83028, 0.3], [314, 0x9a4030, 0.1, 0xa83028, 0.3], [322, 0x7a5a48, 0, 0xa03028, 0.2]], // lilac, burning bush and the like
+  [[0, 0x4f7048, 1, 0xb03028, 0.35], [68, 0x4f7048, 0.9, 0xb03028, 0.2], [78, 0x8ab060, 0.4, 0, 0], [100, 0x86ae5c, 0.8, 0xf0c840, 0.9], [118, 0x86ae5c, 1, 0xe05058, 1], [136, 0x86ae5c, 0.8, 0xe88098, 0.5], [150, 0x7aa854, 1, 0xe070a0, 0.8], [250, 0x7aa854, 1, 0xe070a0, 0.9], [264, 0x8a9a50, 1, 0xe08a30, 0.8], [272, 0x7f9450, 1, 0xd87828, 1], [310, 0x8a8a50, 0.9, 0xb86a30, 0.8], [325, 0x4f7048, 0.9, 0xb03028, 0.35]], // pots: bulbs, petunias, mums, evergreen boughs with berries
+  [[0, 0x586c40, 1, 0, 0], [100, 0x5c7442, 1, 0, 0], [135, 0x7ea050, 1, 0, 0], [200, 0x688c48, 1, 0, 0], [310, 0x647c44, 1, 0, 0]], // ivy, pachysandra
+  [[0, 0x8a7450, 0, 0, 0], [118, 0x98c068, 0, 0, 0], [150, 0x8cb85c, 0.45, 0, 0], [190, 0x78a850, 1, 0xd84830, 0.3], [230, 0x7aa450, 1, 0xd84030, 0.9], [280, 0x98a050, 1, 0xd86a28, 0.7], [300, 0x9a8a50, 0.6, 0xb06030, 0.3], [318, 0x8a7450, 0.25, 0, 0], [330, 0x8a7450, 0, 0, 0]], // vegetables
+  [[0, 0xb89c74, 0.80, 0xc8b088, 0.5], [84, 0xb09470, 0.62, 0xc0a880, 0.3], [96, 0x9a9a58, 0.12, 0, 0], [130, 0x90b05c, 0.40, 0, 0], [180, 0x90ae5e, 0.85, 0xa8a868, 0.3], [235, 0xa0a860, 1, 0xb09070, 1], [275, 0xb48c5c, 1, 0xb88c68, 1], [310, 0xb8946a, 0.95, 0xc0a07c, 0.8], [345, 0xb89c74, 0.85, 0xc8b088, 0.6]], // bluestem and its kin
+  [[0, 0xbca47c, 0.95, 0x8a6a48, 0.7], [90, 0xb49c74, 0.80, 0x9a7a58, 0.4], [104, 0x9aa85c, 0.30, 0, 0], [150, 0x84aa58, 0.90, 0, 0], [195, 0x80a454, 1, 0x7a5230, 1], [270, 0xa0a45c, 1, 0x7a5230, 1], [305, 0xbca474, 1, 0x7a5434, 0.95], [340, 0xbca47c, 0.96, 0x86643f, 0.8]], // reeds and cattails
+  [[0, 0x7a6448, 0.4, 0x5a4634, 0.5], [96, 0x8a9a54, 0, 0, 0], [138, 0x86a858, 0.4, 0xc8a0d8, 0.2], [170, 0x80a454, 0.85, 0xe0a0c4, 0.7], [195, 0x80a454, 1, 0xd080b8, 1], [225, 0x88a454, 1, 0xf0c040, 1], [262, 0x98a054, 1, 0xa878c8, 0.9], [288, 0x9a8a58, 0.9, 0x8a6a48, 0.7], [320, 0x7a6448, 0.6, 0x5a4634, 0.6]], // flowers of the prairie: pink, gold, violet
+  [[0, 0xc8b484, 0.9, 0, 0], [95, 0xbcac7c, 0.8, 0, 0], [140, 0xa4b878, 0.9, 0, 0], [200, 0xa0b478, 1, 0xd0bc8c, 0.5], [280, 0xb8b078, 1, 0xd4c090, 0.9], [330, 0xc8b484, 0.95, 0xd0bc8c, 0.4]], // beach grass
+  [[0, 0x9a8460, 0.5, 0x8a7050, 0.4], [92, 0x90a85c, 0.1, 0, 0], [128, 0x86b058, 0.6, 0xf0c830, 0.7], [170, 0x80a854, 1, 0xe8e4d8, 0.4], [250, 0x8ca654, 1, 0xd8c890, 0.5], [300, 0xa89858, 0.9, 0x9a8058, 0.6], [335, 0x9a8460, 0.6, 0x8a7050, 0.5]], // weeds
+  [[0, 0xa09a6c, 0.85, 0, 0], [92, 0x9aa062, 0.7, 0, 0], [115, 0x8cb45c, 0.8, 0, 0], [140, 0x84b85a, 1, 0, 0], [250, 0x92b262, 1, 0, 0], [308, 0x94aa62, 1, 0, 0], [335, 0xa09a6c, 0.9, 0, 0]], // a tuft of lawn
 ];
 const rgb = (h: number) => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
 /** What species `k` wears on a day: [r, g, b, full, r, g, b, bits], each 0 to 255. */
@@ -232,11 +261,11 @@ export function wears(k: number, day: number): number[] {
 }
 /** Days that two trees of a kind can be apart. */
 export const SPREAD = 11;
-/** The whole year as a picture: a column for every two days, two rows per species. */
+/** The whole year as a picture: a column for every two days, two rows per species, trees first. */
 export const CAL = 183;
 export function calendar() {
-  const d = new Uint8Array(CAL * KINDS * 2 * 4);
-  for (let k = 0; k < KINDS; k++) for (let x = 0; x < CAL; x++) { const w = wears(k, x * 2 + 1); d.set(w.slice(0, 4).map(Math.round), (k * 2 * CAL + x) * 4); d.set(w.slice(4).map(Math.round), ((k * 2 + 1) * CAL + x) * 4); }
+  const d = new Uint8Array(CAL * ROWS * 2 * 4);
+  for (let k = 0; k < ROWS; k++) for (let x = 0; x < CAL; x++) { const w = wears(k, x * 2 + 1); d.set(w.slice(0, 4).map(Math.round), (k * 2 * CAL + x) * 4); d.set(w.slice(4).map(Math.round), ((k * 2 + 1) * CAL + x) * 4); }
   return d;
 }
 

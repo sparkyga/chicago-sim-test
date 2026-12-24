@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { direction, moonAt, sunAt } from '../core/sun';
 import { LIB } from './glsl';
 import { U } from './materials';
+import { G } from './leaves';
 import { dressLand } from './turf';
 
 /** What the sky needs to know. Filled from live data or from settings. */
@@ -200,6 +201,8 @@ export class Atmosphere {
     U.uLeaf.value = se.leaf;
     U.uLeafTint.value.setRGB(se.tint[0], se.tint[1], se.tint[2]);
     { const d = this.yearday; U.uFallen.value = Math.max(smooth(272, 312, d) * (1 - 0.8 * smooth(322, 350, d)), 0.2 * (1 - smooth(60, 100, d))); U.uBloom.value = smooth(108, 124, d) * (1 - 0.75 * smooth(148, 175, d)) * (1 - smooth(250, 280, d)); }
+    // Strings of lights from the end of November until the first days of January, switched on at dusk.
+    G.uFest.value = this.yearday > 324 || this.yearday < 5.5 ? 0.10 + 0.90 * smooth(0.15, 0.6, U.uNight.value) : 0;
     U.uGreen.value = se.green;
     if (Math.abs(this.yearday - this.dressed) > 0.2) dressLand(U.uPal.value, (this.dressed = this.yearday));
     U.uGrassTint.value.setRGB(se.grass[0], se.grass[1], se.grass[2]);

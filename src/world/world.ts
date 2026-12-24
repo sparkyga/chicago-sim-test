@@ -12,6 +12,9 @@ import type { FacadeGeo } from './build/facades';
 import type { Instances } from './build/plants';
 import type { ShapeGeo } from './build/shape';
 import { lifts, type DriftGeo } from './build/drift';
+import type { PlotGeo } from './build/plot';
+import { Yards } from '../render/yard';
+import { G } from '../render/leaves';
 import { roofParams } from './build/roofs';
 import { carGeometry, farTreeGeometry, geometry } from '../render/models';
 import { Spread } from '../render/spread';
@@ -43,7 +46,7 @@ export interface Floor { y: number; cls: number; kind: 'ground' | 'water' | 'roo
 
 interface NearResult {
   ground: GroundGeo; facades: FacadeGeo | null; props: ShapeGeo; trees: Instances; cars: { sets: Instances[]; box: Float32Array };
-  decks: DeckPack | null; cover: Uint8Array | null; drift: DriftGeo | null; keep: Record<string, Arr>; posts: Float32Array; steps: Float32Array; ms: number;
+  decks: DeckPack | null; cover: Uint8Array | null; drift: DriftGeo | null; yards: { geo: PlotGeo | null; segs: Float32Array }; keep: Record<string, Arr>; posts: Float32Array; steps: Float32Array; ms: number;
 }
 
 const RAS = 512; // class raster cells per chunk side
@@ -69,6 +72,8 @@ export class World {
   readonly span: [number, number, number, number];
   private mat = { ground: groundMaterial(), drift: driftMaterial(), water: waterMaterial(), facade: facadeMaterial(), prop: propMaterial(), car: carMaterial(), far: farMaterial(), farTree: farTreeMaterial(), farDeck: farDeckMaterial() };
   private farTree = farTreeGeometry();
+  /** Fences, hedges, gardens and what stands in yards. */
+  readonly yards: Yards;
   /** Trees near the player, by species. */
   readonly grove = new Grove();
   private covers: Covers;
@@ -96,6 +101,8 @@ export class World {
     addEventListener('online', () => this.failed.clear());
     this.root.add(this.grove.root, ...this.cars.map((c) => c.root));
     this.covers = new Covers(man.nx, man.nz);
+    this.yards = new Yards(man.chunk);
+    this.root.add(this.yards.mesh);
     U.uMask.value = byteTexture(new Uint8Array(man.nx * man.nz), man.nx, man.nz);
     U.uGrid.value.set(man.x0, man.z0, man.chunk, man.nx);
   }
@@ -211,6 +218,7 @@ export class World {
       const d = this.dist(c.i, c.j);
       if (d > out) this.detach(k); else { if (c.drift) c.drift.visible = U.uDeep.value > 0.012 && d < (this.lite ? 50 : 150); if (c.props) { c.props.visible = d < (this.lite ? 260 : 520); c.props.castShadow = d < (this.lite ? 30 : 90); } }
     }
+    this.yards.update(x, z, this.lite, G.uDay.value);
     U.uThin.value = this.lite ? 1.25 : 1;
     for (const c of this.cars) { c.set(this.lite ? LITE.cars : FULL.cars, 1); c.update(x, z); }
     // Houses far away are left out, sooner on phones: from the street other buildings hide them, from the air the painted ground stands in for them.
@@ -272,7 +280,7 @@ export class World {
     const clear = this.clearings.filter((c) => c.box[0] < x0 + s && c.box[1] > x0 && c.box[2] < z0 + s && c.box[3] > z0).map((c) => ({ what: c.what, ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
     const cut = this.cuts.filter((c) => c[0] > x0 - 90 && c[0] < x0 + s + 90 && c[1] > z0 - 90 && c[1] < z0 + s + 90).map((c) => [c[0] - x0, c[1] - z0, c[2]]);
     const grade = this.grades.map((g) => ({ under: g.under, path: g.path.filter((q) => q[0] > x0 - 5 && q[0] < x0 + s + 5 && q[1] > z0 - 5 && q[1] < z0 + s + 5).map((q) => [q[0] - x0, q[1] - z0, ...q.slice(2)]) })).filter((g) => g.path.length);
-    this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), size: s, clear, cut, grade })
+    this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), size: s, x0, z0, clear, cut, grade })
       .then((r) => this.ready.push({ k, r }))
       .catch((e) => {
         this.loading.delete(k);
@@ -299,20 +307,20 @@ export class World {
     };
     // Ground and water reach two centimetres over the next block. Edge to edge the sky would shine through the seam.
     const lap = (m: THREE.Mesh) => { m.scale.x = m.scale.z = 1 + 0.04 / s; m.position.x = m.position.z = -0.02; };
-    const G = r.ground, F = r.facades;
-    if (G.idx.length) {
+    const Q = r.ground, F = r.facades;
+    if (Q.idx.length) {
       const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.BufferAttribute(G.pos, 3));
-      g.setAttribute('normal', new THREE.BufferAttribute(G.nrm, 4, true));
-      g.setAttribute('cls', new THREE.BufferAttribute(G.cls, 1));
-      g.setIndex(new THREE.BufferAttribute(G.idx, 1));
+      g.setAttribute('position', new THREE.BufferAttribute(Q.pos, 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(Q.nrm, 4, true));
+      g.setAttribute('cls', new THREE.BufferAttribute(Q.cls, 1));
+      g.setIndex(new THREE.BufferAttribute(Q.idx, 1));
       lap(own(g, this.mat.ground, !!r.decks));
     }
-    if (G.widx.length) {
+    if (Q.widx.length) {
       const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.BufferAttribute(G.wpos, 3));
-      g.setAttribute('cls', new THREE.BufferAttribute(G.wkind, 1));
-      g.setIndex(new THREE.BufferAttribute(G.widx, 1));
+      g.setAttribute('position', new THREE.BufferAttribute(Q.wpos, 3));
+      g.setAttribute('cls', new THREE.BufferAttribute(Q.wkind, 1));
+      g.setIndex(new THREE.BufferAttribute(Q.widx, 1));
       lap(own(g, this.mat.water, false));
     }
     if (F && F.idx.length) {
@@ -336,6 +344,7 @@ export class World {
       lap((drift = own(g, this.mat.drift, false)));
       drift.visible = false;
     }
+    if (r.yards.geo) this.yards.add(k, r.yards.geo, x0, z0);
     const M = r.trees.m, look = (x: number, z: number) => this.mapped(x, z), kinds = new Uint8Array(r.trees.n);
     for (let q = 0; q < r.trees.n; q++) kinds[q] = speciesAt(x0 + M[q * 16 + 12], z0 + M[q * 16 + 14], M[q * 16 + 5], Math.hypot(M[q * 16], M[q * 16 + 2]), look);
     if (r.cover) this.covers.add(k, r.cover);
@@ -352,6 +361,7 @@ export class World {
       const ax = x0 + g[q], az = z0 + g[q + 1], bx = x0 + g[q + 2], bz = z0 + g[q + 3];
       solids.segs.push({ ax, az, bx, bz, y0: g[q + 4], y1: g[q + 5], minX: Math.min(ax, bx), maxX: Math.max(ax, bx), minZ: Math.min(az, bz), maxZ: Math.max(az, bz) } as Seg);
     }
+    for (let q = 0, g = r.yards.segs; q < g.length; q += 6) solids.segs.push(seg(x0 + g[q], z0 + g[q + 1], x0 + g[q + 2], z0 + g[q + 3], g[q + 4], g[q + 5]));
     this.collision.add(solids);
     const c: Chunk = {
       i, j, x0, z0, group, solids, props, drift, trees: r.trees.m, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
@@ -372,6 +382,7 @@ export class World {
     c.group.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
     this.grove.remove(k);
     this.covers.remove(k);
+    this.yards.remove(k);
     for (const s of this.cars) s.remove(k);
     this.collision.remove(c.solids);
     this.chunks.delete(k);
@@ -525,6 +536,8 @@ export class World {
     return [bx, bz];
   }
 }
+
+const seg = (ax: number, az: number, bx: number, bz: number, y0: number, y1: number): Seg => ({ ax, az, bx, bz, y0, y1, minX: Math.min(ax, bx), maxX: Math.max(ax, bx), minZ: Math.min(az, bz), maxZ: Math.max(az, bz) });
 
 function byteTexture(a: Uint8Array, w: number, h: number) {
   const t = new THREE.DataTexture(a, w, h, THREE.RedFormat);

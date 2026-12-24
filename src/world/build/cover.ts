@@ -36,7 +36,8 @@ export const PAGES = 2, WIDE = 16;
 /** Metres over which the shade behind a building runs out. */
 const LEE = 14;
 
-export function buildCover(cls: Uint8Array, trees: Instances, size: number): Uint8Array {
+/** `beds`: middle, turn, half length and half width of patches of soil, which count as if a trunk stood there. */
+export function buildCover(cls: Uint8Array, trees: Instances, size: number, beds: number[] = []): Uint8Array {
   const N = Math.round(Math.sqrt(cls.length)), M = COVER, k = N / M, per = (size / N) / 5, P = M * M * 4, out = new Uint8Array(P * PAGES), edge = new Uint16Array(N * N).fill(9999), wall = new Uint16Array(N * N).fill(9999);
   for (let j = 0, o = 0; j < N; j++) for (let i = 0; i < N; i++, o++) {
     const c = cls[o], g = GROUP[c];
@@ -76,6 +77,13 @@ export function buildCover(cls: Uint8Array, trees: Instances, size: number): Uin
       const d = Math.hypot(i + 0.5 - x, j + 0.5 - z), o = (j * M + i) * 4, c = Math.max(0, 1 - (d / r) ** 2) * 200;
       if (c) out[o + 1] = Math.min(255, out[o + 1] + c * (1 - out[o + 1] / 300));
       out[o + 2] = Math.max(out[o + 2], Math.max(0, 1 - d / 3) * 255);
+    }
+  }
+  for (let b = 0; b < beds.length; b += 5) {
+    const [x, z, a, hx, hz] = beds.slice(b, b + 5), c = Math.cos(a), s = Math.sin(a), R = Math.hypot(hx, hz) + 3;
+    for (let j = Math.max(0, Math.floor(z - R)); j <= Math.min(M - 1, z + R); j++) for (let i = Math.max(0, Math.floor(x - R)); i <= Math.min(M - 1, x + R); i++) {
+      const u = i + 0.5 - x, v = j + 0.5 - z, dx = Math.abs(u * c - v * s) - hx, dz = Math.abs(u * s + v * c) - hz, d = Math.hypot(Math.max(0, dx), Math.max(0, dz)) + Math.min(0, Math.max(dx, dz)), o = (j * M + i) * 4;
+      out[o + 2] = Math.max(out[o + 2], Math.min(1, Math.max(0, 1 - (d + 0.72) / 3)) * 255);
     }
   }
   return out;
