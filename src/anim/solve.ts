@@ -109,14 +109,14 @@ function hang(o: A3, d: A3) {
 }
 
 /** Wishes for one hand. */
-export interface Reach { at: A3; bend?: A3 | null; swivel?: number; bar?: A3 | null; palm?: A3 | null; tips?: A3 | null; grip?: number; up?: number; fore?: number; /** 0..1 how much of the wish counts. */ k?: number }
+export interface Reach { at: A3; bend?: A3 | null; swivel?: number; bar?: A3 | null; palm?: A3 | null; tips?: A3 | null; grip?: number; up?: number; fore?: number; /** 0..1 how much of the wish counts. */ k?: number; /** `at` is the wrist itself, whatever the hand holds. */ exact?: boolean }
 /** From the wrist to the middle of the palm: down the hand, and out of the palm. */
 const PALM = 0.064, DEEP = 0.017, HOLD = 0.032, OLD = 0.035;
 const G = { q: new Float64Array(16) };
 
 /** Bring a hand to a place. Trunk and head have to be solved; the bones of this arm are left solved. Side 0 is the right one. */
 export function reach(b: Body, side: 0 | 1, r: Reach) {
-  const s = side ? -1 : 1, C = side ? B.collarL : B.collarR, U = C + 1, F = C + 2, H = C + 3, ch = B.chest * 4, k = r.k ?? 1, grips = (r.grip ?? (r.bar ? 0.9 : 0)) > 0.45 || !!r.palm;
+  const s = side ? -1 : 1, C = side ? B.collarL : B.collarR, U = C + 1, F = C + 2, H = C + 3, ch = B.chest * 4, k = r.k ?? 1, grips = !r.exact && ((r.grip ?? (r.bar ? 0.9 : 0)) > 0.45 || !!r.palm);
   if (k < 1) G.q.set(b.q.subarray(C * 4, H * 4 + 4));
   // The collar bone goes along when the hand is high or far, and with a shrug.
   spin(T1, b.w, ch, 0, 0.17, s * ARM.half);
