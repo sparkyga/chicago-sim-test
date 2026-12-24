@@ -61,7 +61,7 @@ export async function meet(title, all) {
   const wrong = [], again = [], gone = [], fails = [];
   for (const name of part) {
     let kids = 1e9;
-    for (const way of [...Object.keys(WAYS), 'leave']) {
+    for (const way of ['keys', ...Object.keys(WAYS).filter((w) => w !== 'keys'), 'leave']) { // keys first: what is made once and kept, such as smoke, is there from then on
       const t0 = Date.now(); let step = 'begin';
       try {
         store.data.camera.foot = 'third'; await SCENES[name](s); const a = G.act;

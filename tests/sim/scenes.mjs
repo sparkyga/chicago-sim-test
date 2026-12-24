@@ -151,6 +151,8 @@ export const SCENES = {
   async fish(s) { await fresh(s, 1640, 120, -Math.PI / 2); const P = s.player; for (let i = 0; i < 60 && !s.world.surface(P.x + 1.8, P.z).water; i++) s.hold(['KeyW'], 0.1); s.run(3, () => s.game.prompts.current?.label === 'Fish here'); if (s.game.prompts.current?.label !== 'Fish here') throw new Error(`no fishing at ${P.x.toFixed(1)}, ${P.z.toFixed(1)}: ${s.game.prompts.current?.label}`); s.tap('KeyE'); s.run(1.5); return { length: 3, each(t) { s.input.set('Space', t > 0.3 && t < 1.2); } }; },
   /** A few seconds into the first laps, in a borrowed motorboat. */
   async race(s) { await fresh(s, 1500, 520); s.game.races.begin('oval', false); for (let i = 0; i < 4000 && s.game.races.on?.state !== 'run'; i++) { s.frame(1 / 30); if (i % 10 === 0) await pause(); } keys(s, ['KeyW']); s.run(2.5); return { length: 2 }; },
+  /** In a lent seaplane, from the mechanic at the jetty: the first flight, down on the star, sixty seconds of tricks. */
+  ...Object.fromEntries(['lesson', 'star', 'stunts'].map((id, i) => [id, async (s) => { const l = s.game.locals.list.find((q) => q.name === 'Lucille'); l.hours = undefined; await take(s, 'Talk to Lucille', l.x, l.z, { r: 3 }); for (let k = 0; k < 60 && !s.game.asking; k++) { s.run(0.2); await pause(2); } s.tap(`Digit${i + 1}`); for (let k = 0; k < 3000 && !s.game.act; k++) { s.frame(); if (k % 5 === 0) await pause(1); } keys(s, ['KeyW']); s.run(4); return { length: 2, with: () => [s.garage.current.model.root] }; }])),
   // people one can talk to
   lorna: local('lorna', 9), bruno: local('bruno'), paula: local('paula'), walt: local('walt'), casimir: local('casimir'), marta: local('marta'), vern: local('vern'),
   // seats and the like
