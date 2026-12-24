@@ -105,6 +105,7 @@ A closed interior needs a `Room`: `{ x, z, a, hx, hz, y0, y1, color, level, keep
 - `plate.ts` is somebody at bat: the mark, the ring, the button to the millisecond, the swing and its body. `crew.ts` is everybody on the field: a pitcher whose hand holds the ball that comes out of it, fielders who run, scoop, dive, catch and throw. `moves.ts` has their movements as tables of keys; look at them with `tests/tools/strip.mjs`.
 - `cues.ts` (bat, ball, glove, trails, signs, words), `eye.ts` (a camera on springs; `both` keeps a fly ball and the place where it comes down in one picture), `button.ts`, `radio.ts`, `sounds.ts`, `picture.ts` (a field from above for the card), `frame.ts` (clears the screen).
 - `batting.ts` is practice, derby and nine at-bats for any place that `venue.ts` can describe: Wrigley Field, Clemente field, Hamlin Park. Another field is one more entry in `src/landmarks/fields/plan.ts`; `fields/field.ts` draws it, `fields/yard.ts` is what a ball bounces off there.
+- `src/landmarks/hawk/` catches home runs outside the wall, `src/landmarks/strikeout/` pitches to a box on a school wall. Another street or yard is one more entry in their `places.ts`, and their suites play it. `hawk/block.ts` is what a ball meets in a real street (house fronts, car roofs, crowns, lamp posts), `hawk/legs.ts` a figure that runs after it and goes over cars and round trunks.
 - `Person.keen` in `People` gives somebody full detail and a pose in every picture however far away, for a camera with a long lens; `simple` the opposite.
 
 ## Shows and secrets
@@ -296,6 +297,7 @@ The suites `border` (what stands there, who gets past), `over-land`, `over-gates
 - Bones are worked out every frame close by, less often farther off, and now and then out of the picture (`src/anim/view.ts`). Keep it that way: a phone cannot pose forty animals sixty times a second.
 - A dog belongs to somebody who walks by (`animals/dogs.ts`). `Dogs.post()` gives one to a local who stands in a place.
 - Cars and pedestrians follow `public/data/streets.bin`. After a change to ground, bridges or street furniture, run `pipeline/build_streets.py` again, then `pipeline/write_chunks.py`.
+- `CLOSED.box = [x0, x1, z0, z1]` (`src/landmarks/street/closed.ts`) closes a piece of street for a game or a party. Cars and strollers in it are gone at once, so do it behind a cut of the camera; nobody turns into it until the box is `null` again.
 - Things that move and are solid go into `g.world.collision.moving`. Add and remove only your own.
 
 ## Trees, yards and snow
