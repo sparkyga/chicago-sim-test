@@ -12,8 +12,21 @@ export const R = { hall: 11.4, base: 16.2, drum: 13.5, cols: 15.35, eye: 2.8 };
 export const WAY = { half: 1.55, top: 14.5, door: 14.6, gap: 1.1, head: 12.0 };
 /** Upper terrace ends and steps begin; bottom of those steps; edge of the landing; bottom of the front steps. */
 export const ARC = { terrace: 19.6, steps: 24.5, land: 29.3, front: 32.3, open: 0.445 };
-/** The two bronze elks: middle of the plinth, and its top. */
-export const ELK = { x: 17.2, z: 3.2, top: 9.95 };
+/** The two bronze elks beside the top of the steps: middle of the pedestal, half its size, its foot and top. */
+export const ELK = { x: 17.5, z: 4.65, hx: 0.9, hz: 1.24, foot: 8.1, top: 9.6 };
+/** The bronze door stands 0.7 m behind the face of the wall; its arch springs here. Its two leaves are folded back inside, up to WAY.door. */
+export const GATE = { x: 15.6, spring: 12.95, out: 1.95 };
+
+/** The hall inside, read off photographs taken from known spots, with the window plane at R.hall as the ruler. Radii: face and back of the
+ *  lower wall, the columns on top of it, the wall behind them, the ring over them, the dome. Heights: ledge under the columns, foot of the
+ *  arches, underside of the ring, middle of the dome. `a` is half an arch, `spot` where the lanterns hang. */
+export const IN = { wall: 9.7, back: 11.25, cols: 10.47, up: 10.97, ring: 9.65, dome: 9.75, ledge: 16.62, spring: 12.82, a: 1.43, beam: 23.62, dy: 26.7, spot: 12.7 };
+export const DEG = Math.PI / 180;
+/** Eight arches and four niches, in degrees from the door (90 is south). The bays are not equal: three arches stand close together at the door and opposite it. */
+export const ARCHES = [0, 37.5, 90, 142.5, 180, 217.5, 270, 322.5];
+export const NICHES = { charity: 63.75, brothers: 116.25, fidelity: 243.75, justice: 296.25 };
+/** Rows of coffers in the dome: degrees above its middle. */
+export const ROWS = [-4.7, 11.7, 25.2, 37.9, 49, 58.8];
 
 const { cos, sin, asin, max, round } = Math;
 /** Walls nobody sees through or walks through: a ring about the middle, whole or part. `gap` leaves a straight-sided way through at angle 0. */

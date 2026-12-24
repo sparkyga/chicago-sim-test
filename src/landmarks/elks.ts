@@ -3,29 +3,35 @@ import { audio } from '../core/audio';
 import { key } from '../core/input';
 import type { Game } from '../game/game';
 import { U } from '../render/materials';
+import { geometry } from '../render/models';
 import { WEAR } from '../render/people';
+import { Shape } from '../world/build/shape';
 import { put } from './halls/ahead';
 import { ring } from './halls/post';
-import { hallRooms, ROTUNDA, shaft, shaftLength } from './elks/inside';
-import { gallery } from './elks/paint';
-import { BRONZES, details, outside, SHELL } from './elks/outside';
-import { ELK, HALL, R, Y } from './elks/plan';
+import { hall as seen, Watched, where } from './elks/eye';
+import { hallRooms, ROTUNDA } from './elks/inside';
+import { SHEET } from './elks/paint';
+import { RELIEF } from './elks/frieze';
+import { AIRY, BODY, BRONZES, details, MASS, outside } from './elks/outside';
+import { ARCHES, ELK, HALL, IN, R, Y } from './elks/plan';
 import { HALL_LIGHT, INSIDE } from './elks/stone';
 
-const C = Math.cos(HALL.a), S = Math.sin(HALL.a);
+const C = Math.cos(HALL.a), S0 = Math.sin(HALL.a);
 /** From the building's frame to the world: x towards the park, z to the south. */
-const at = (x: number, z: number): [number, number] => [HALL.x + x * C + z * S, HALL.z - x * S + z * C];
+const at = (x: number, z: number): [number, number] => [HALL.x + x * C + z * S0, HALL.z - x * S0 + z * C];
 
 export function elks(g: Game) {
   const P = g.player;
   // Trees that the laser saw in the courts, in the doorway and on the two flagpoles.
   g.world.clearing([at(-27.5, -37), at(14, -37), at(14, -26), at(24, -21), at(33, -14), at(33, 14), at(24, 21), at(14, 26), at(14, 37), at(-27.5, 37)]);
-  for (const z of [30.54, -31.48]) g.world.clearing(ring(...at(21.75, z), 2.2));
-  /** The eye is in the round hall, which has no windows. */
-  const hidden = () => { const c = g.stage.camera.position; return c.y > Y.floor && c.y < 39 && Math.hypot(c.x - HALL.x, c.z - HALL.z) < R.hall && HALL_LIGHT.built; };
-  g.sites.add({ id: 'elks', x: HALL.x, z: HALL.z, r: 'chunk', build: () => outside(g, hidden) }, { id: 'elks-details', x: HALL.x, z: HALL.z, r: 170, build: () => details(g, hidden) }, { id: 'elks-hall', x: HALL.x, z: HALL.z, r: 78, build: hall });
+  for (const z of [30.54, -31.48]) g.world.clearing(ring(...at(21.75, z), 3.4));
+  // Two small trees in front of the niches are drawn in outside.ts, so that one can see through them.
+  for (const [x, z] of AIRY) g.world.clearing(ring(...at(x, z), 2.2));
+  /** The eye is in the round hall, whose windows show no view. Above the columns the room is the dome: whoever stands on top of it from outside has to see the outside. */
+  const hidden = () => { const c = g.stage.camera.position, r = Math.hypot(c.x - HALL.x, c.z - HALL.z); return HALL_LIGHT.built && c.y > Y.floor && (c.y < 25.9 ? r < R.hall : Math.hypot(r, c.y - IN.dy) < IN.dome + 0.1 || r < 4.5 && c.y < 37.3); };
+  g.sites.add({ id: 'elks', x: HALL.x, z: HALL.z, r: 'chunk', build: () => outside(g, hidden) }, { id: 'elks-details', x: HALL.x, z: HALL.z, r: 170, build: () => details(g, hidden) }, { id: 'elks-hall', x: HALL.x, z: HALL.z, r: 78, build: () => hall(hidden) });
 
-  const [nx, nz] = at(ELK.x + 1.5, 2.05), [sx, sz] = at(0, 0);
+  const [nx, nz] = at(ELK.x + 0.36, ELK.z - 1.26), [sx, sz] = at(0, 0);
   /** Standing on the floor of the hall. */
   const within = () => Math.hypot(P.x - HALL.x, P.z - HALL.z) < R.hall && P.y > Y.floor - 0.4 && P.y < 16;
   g.each.push(() => {
@@ -38,7 +44,7 @@ export function elks(g: Game) {
   });
   steps(g, within);
   // Shape the stone on the way there, a few milliseconds per frame.
-  g.each.push(() => { if (Math.hypot(P.x - HALL.x, P.z - HALL.z) < 1100 && SHELL.work(3) && BRONZES.work(3)) ROTUNDA.work(3); });
+  g.each.push(() => { if (Math.hypot(P.x - HALL.x, P.z - HALL.z) < 1100 && BODY.work(3) && MASS.work(3) && RELIEF.work(3) && BRONZES.work(3) && SHEET.work(3)) ROTUNDA.work(3); });
 
   const [gx, gz] = at(7.1, 5.0);
   g.locals.add({
@@ -47,10 +53,10 @@ export function elks(g: Game) {
     lines: [
       'Good to see you. Keep your voice down and the dome will not repeat it.',
       'The Elks built this from 1924 to 1926, for their members who died in the First World War. Later wars were added.',
-      'The gold figures are charity, justice, brotherly love and fidelity. The dog is fidelity too.',
+      'The gold figures are charity, justice, brotherly love and fidelity. Fidelity has the sword and has never needed it.',
       'Stand on the star and look up. It is about a hundred feet to the glass.',
       (q) => (U.uNight.value > 0.5 ? 'Quiet tonight. It is quiet every night.' : q.store.data.counts['elks:pat'] ? 'I saw you with the elk outside. Everybody does it. Look at his nose.' : 'The two outside are bronze. One of them has a very shiny nose.'),
-      'No two columns come out the same green. Marble does what it wants.',
+      'Count the marbles. I stopped at a dozen. No two columns look alike, and that is the point of marble.',
     ],
   });
 }
@@ -109,25 +115,23 @@ function steps(g: Game, within: () => boolean) {
   });
 }
 
-function hall() {
-  const G = new THREE.Group(), beam = shaft(), sun = new THREE.Vector3(), pictures = gallery(), rooms = hallRooms();
-  G.add(beam);
-  G.position.set(HALL.x, 0, HALL.z); G.rotation.y = HALL.a;
-  HALL_LIGHT.art.value = pictures.texture;
-  let done = false;
+function hall(hidden: () => boolean) {
+  let core: THREE.Mesh | null = null, dome: THREE.Mesh, sectors: THREE.Mesh[];
+  // Only what can be seen from where the eye is.
+  const G = new Watched((e) => { if (!core) return; const h = hidden(), v = seen(e, where(e, h, true), h); core.visible = v.core; dome.visible = v.dome; sectors.forEach((o, i) => { o.visible = v.sector(ARCHES[i], ARCHES[i + 1] ?? 360); }); }), rooms = hallRooms(), S = new Shape();
+  // One tiny triangle in the hall's material: the graphics chip gets ready for it in the background, long before the hall itself is there.
+  S.quad([0, 9, 0], [0.001, 9, 0], [0.001, 9.001, 0], [0, 9.001, 0], 0); const seed = new THREE.Mesh(geometry(S.done()), INSIDE);
+  G.add(seed);
   const update = () => {
-    // The room appears once its stone is ready; the paintings follow one by one.
-    if (!HALL_LIGHT.built) { if (!ROTUNDA.work(8)) return; G.add(put(ROTUNDA.get(), INSIDE)); HALL_LIGHT.built = true; } else if (!done) { done = pictures.step(); if (done) HALL_LIGHT.lamp.value.w = 1; }
+    // The room appears once its pictures are painted and its stone is cut.
+    if (!HALL_LIGHT.built) {
+      if (!SHEET.work(8) || !ROTUNDA.work(6)) return;
+      const K = ROTUNDA.get(); HALL_LIGHT.art.value = SHEET.get(); core = put(K.core, INSIDE); dome = put(K.dome, INSIDE); sectors = K.sectors.map((q) => put(q, INSIDE)); G.add(core, dome, ...sectors); seed.visible = false; HALL_LIGHT.built = true;
+    }
     // Lamps come up as the daylight goes.
-    const n = U.uNight.value, l = 0.86 + 0.24 * n, d = U.uSunDir.value;
-    HALL_LIGHT.lamp.value.set(l, l * 0.79, l * 0.55, HALL_LIGHT.lamp.value.w);
+    const n = U.uNight.value, l = 0.92 + 0.14 * n;
+    HALL_LIGHT.lamp.value.set(l, l * 0.83, l * 0.62, 1);
     for (const r of rooms) r.level = 0.60 + 0.05 * (1 - n);
-    sun.set(d.x * C - d.z * S, d.y, d.x * S + d.z * C);
-    const u = (beam.material as THREE.ShaderMaterial).uniforms;
-    u.uSun.value.copy(sun);
-    // Below 30 degrees or so the beam would graze the dome and come out on top of it.
-    const high = Math.min(1, Math.max(0, (sun.y - 0.48) / 0.14));
-    u.uFade.value = high; u.uLen.value = high ? shaftLength(sun) : 0;
   };
   return { root: G, rooms, update, dispose: () => { HALL_LIGHT.built = false; } };
 }
