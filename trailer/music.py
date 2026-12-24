@@ -403,9 +403,9 @@ def comp(k, bar, c, feel, vel=1.0, frm=0, to=16):
             chord(k, c, at(bar, s), n / 8 - 0.01, v * vel, 0.003)
 
 
-# The tune: two notes up, a long fall, and up again halfway; each time from a lower place. Step from the first bar, pitch, how hard.
+# The tune: two notes up, a long fall, and up again halfway. The second time it starts lower and gets higher, once. Step from the first bar, pitch, how hard.
 TUNE = ((2, 71, .55), (4, 76, .7), (7, 67, .85), (12, 74, .6), (16, 69, .7), (23, 74, .5), (26, 76, .6), (28, 71, .6),
-        (34, 69, .55), (36, 76, .7), (39, 67, .85), (44, 72, .6), (48, 69, .7), (55, 72, .5), (58, 74, .65))
+        (34, 69, .55), (36, 79, .75), (39, 72, .85), (44, 74, .6), (48, 69, .7), (55, 72, .5), (58, 74, .65))
 
 
 def tune(bar, up=0, vel=1.0, frm=0, to=64):
@@ -463,7 +463,8 @@ def dawn():
 def when(shots, shot, name):
     """The moments at which the game played a sound of this name, in seconds from the start of the shot, as the rig wrote them down."""
     f = Path(shots) / shot / "sound.json"
-    return [e[0] / 30 for e in json.loads(f.read_text()) if e[1] == "play" and e[2][0] == name] if f.exists() else []
+    heard = lambda e: e[1] == "play" and e[2][0] == name or name == "crack" and e[1] == "hiss" and e[2][0] == 1900  # the bat is made of single sounds now, this is its wood
+    return [e[0] / 30 for e in json.loads(f.read_text()) if heard(e)] if f.exists() else []
 
 
 def moments(shots):
