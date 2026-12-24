@@ -158,7 +158,7 @@ export class Batting {
   private clean() {
     if (!this.on) return;
     const { g, crew } = this, P = g.player, r = this.round;
-    if (r?.mode === 'practice' && this.phase !== 'over' && r.score > (g.games.best('homer') ?? 0)) g.games.result('homer', r.score);
+    if (r && this.phase !== 'over') g.games.keep(r.id, r.score);
     this.on = false; this.round = null;
     this.plate.leave(); this.group.visible = false; this.drop(); this.words.clear();
     crew.rest(); crew.home(); crew.gold = false; crew.stand(this.V.mound, BESIDE); crew.change(null); for (const f of crew.field) f.p.hidden = false; this.V.screen(false);

@@ -11,6 +11,11 @@ import { CHAIRS, TOWELS } from '../../src/landmarks/beachhouse/sand';
 import { BLOWN } from '../../src/landmarks/jobs/dibs';
 import { SHIP } from '../../src/landmarks/beachhouse/plan';
 import { CHAIR as SHELL, CHAIRS as SHELLS, builder as laundry } from '../../src/landmarks/dryer/plan';
+import { NOOKS } from '../../src/landmarks/plates/list';
+import { playing as plays } from '../../src/landmarks/plates';
+import { evenings } from '../../src/landmarks/cards';
+import { builder as corner, MARK } from '../../src/landmarks/cards/plan';
+import { CHAIRS as BENTWOOD } from '../../src/landmarks/cards/room';
 import { builder as stool } from '../../src/landmarks/booth/plan';
 import { doubles, MIDDLE } from '../../src/landmarks/double';
 import { EMOTES } from '../../src/game/emotes';
@@ -47,6 +52,8 @@ async function hired(s) { s.store.data.film = ''; await take(s, 'Talk to Cleo', 
 /** Beside the plate of a ball field in a park. */
 const onField = (id, s) => ahead(diamond(FIELDS.find((p) => p.id === id), s.world), -1.3, 1.4);
 const OPEN = [1246, -1500, 3.2], keys = (s, list, on = true) => { for (const k of list) s.input.set(k, on); };
+/** Sit down on one of the nine benches and stay for so many seconds. */
+async function onPlate(s, id, t) { const n = NOOKS.find((q) => q.id === id); await fresh(s, n.x - Math.sin(n.yaw) * 0.95, n.z - Math.cos(n.yaw) * 0.95, n.yaw); /* a bench looks round twice a second */ s.run(4, () => s.game.prompts.current?.label === 'Sit down'); if (s.game.prompts.current?.label !== 'Sit down') throw new Error(`no seat at ${id}`); s.tap('KeyE'); s.run(8, () => !!plays.now, 1 / 30); s.run(t + 6, () => !plays.now || plays.now.t >= t, 1 / 30); if (!plays.now) throw new Error(`nothing comes by at ${id}`); return { length: 4 }; }
 /** Third person, everything let go, nothing going on. */
 export async function fresh(s, x, z, yaw = 0, y) {
   s.input.clear?.();
@@ -86,6 +93,14 @@ const icing = (length, prep, each) => async (s) => {
   return { length, at: () => at, with: () => [s.game.avatar.root, plain(F.fish), F.fall?.o, ...s.game.sites.live.get('icefield').root.children.slice(0, 3)].filter((o) => o?.visible), each: (t) => each?.(t, h) };
 };
 /** Look around x, z for the place where something is on offer, and take it. */
+/** In a window seat between two stations, with the glass fogged up and a game on it. */
+async function atWindow(s) {
+  const G = s.game, T = G.trains, P = s.player, F = T.fleet, l = T.lines[2], h = l.halts.findIndex((q) => q.id === 'belmont'), st = T.stations.find((q) => q.plan.id === 'belmont'), q = {}, k = s.store.data.counts;
+  await fresh(s, ...st.world(...st.plan.door)); Object.assign(s.conditions, { snow: 0.3, snowCover: 0.9 }); for (const n of Object.keys(k)) if (n.startsWith('window:')) delete k[n];
+  F.late.clear(); F.known.clear(); F.clock = l.phase + 3 * T.HEADWAY + l.halts[h].from + 3; l.car(l.halts[h].s, q); P.x = q.x; P.z = q.z; s.stage.camera.position.set(P.x, 12, P.z); F.update(0);
+  const tr = F.list.find((e) => e.line === l && e.halt === h); T.ride.board(tr, 3, 0, 0); for (const j of [2, 3]) T.crowd.vacate(tr, 3, j); T.ride.trip.x = -0.8; T.ride.trip.z = 0.9; s.tap('Space'); s.run(0.2);
+  F.clock += l.halts[h].to + 6 - tr.t; s.run(12, null, 1 / 30);
+}
 /** Scenes in which the player stays free to go. */
 export const FREE = new Set(['parade', 'parademark', 'paradetalk', 'paradelake', 'paradehome']);
 /** In front of the band at its corner, and off with it. */
@@ -215,6 +230,14 @@ const aboard = (sits) => async (s) => {
   s.run(0.2); if (sits) s.tap('Space'); s.run(45); s.player.pitch = -0.75; if (!sits) { const q = tr.line.car(T.fleet.constructor.carAt(tr, 3), {}); s.player.yaw = q.a + Math.PI / 2; keys(s, ['KeyW']); s.run(0.4); }
   return { length: sits ? 2 : 1.6 };
 };
+/** On the flatcar of a month, some seconds before a stop: E gets off there. `seat` is the one to take. */
+const onFlatcar = (time, { stop = 'armitage', before = 9, seat = -1, x = 0, z = 0.9, length = 4, prep } = {}) => async (s) => {
+  const T = s.game.trains, st = T.stations.find((q) => q.plan.id === stop), l = T.lines[1], n = l.halts.findIndex((k) => k.id === stop), a = l.halts[n - 1], q = {};
+  s.conditions.time = new Date(time); await fresh(s, ...st.world(...st.plan.door)); for (let i = 0; i < 300 && !s.game.sites.live.has(`station:${stop}:near`); i++) { s.frame(); await pause(); } /* or the train waits outside */ const run = 4 * Math.ceil(Math.random() * 1e4), at = (t) => { T.fleet.clock = l.phase + run * T.HEADWAY + t; };
+  at(a.from + 4); T.fleet.update(0); T.flat.update(0); const tr = T.fleet.list.find((k) => k.line === l && k.run === run); T.ride.board(tr, 2, x, z);
+  at(l.halts[n].from - before); /* at once: on the way there the platform would be taken down again */ s.run(0.1); if (seat >= 0) T.ride.take(seat); prep?.(s, T); s.run(0.5);
+  return { length, at: () => { l.car(T.fleet.constructor.carAt(tr, 2), q); return { x: s.player.x, y: s.player.y, z: s.player.z, yaw: q.a - Math.PI / 2 }; }, with: () => [s.game.avatar.root, T.flat.now.rig?.month.world].filter(Boolean) };
+};
 /** Both ends of a flight of stairs at a station: a step before it, looking along it. */
 async function flight(s) {
   const st = s.game.trains.stations.find((q) => q.plan.stairs.some((f) => f.up.length === 1 && !f.moving)) ?? s.game.trains.stations[0], f = st.plan.stairs.find((q) => q.up.length === 1 && !q.moving).up[0], G = st.plan.floor ?? 0;
@@ -278,6 +301,11 @@ const over = (h, d, run = 1.1) => async (s) => {
 /** Swimming at an edge or a ladder until the hands are on it. */
 const grab = (s) => { keys(s, ['KeyW']); for (let k = 0; !s.player.climb && k < 400; k++) s.frame(); };
 export const SCENES = {
+  /** Not in service: the sleigh in December, the rod in January, the air mattress in July, the triangle in October, dinner in November, the lawn in May, a wedding in June. */
+  flatcar: onFlatcar('2026-12-10T19:00:00-06:00', { seat: 0 }), flatcarrod: onFlatcar('2026-01-20T19:00:00-06:00', { seat: 0 }), flatcarpool: onFlatcar('2026-07-01T21:00:00-05:00', { seat: 0 }),
+  flatcarwedding: onFlatcar('2026-06-12T21:00:00-05:00', { seat: 0 }),
+  flatcardinner: onFlatcar('2026-11-26T19:00:00-06:00', { seat: 0 }),
+  flatcarnote: onFlatcar('2026-10-20T19:00:00-05:00', { seat: 0 }), flatcarlawn: onFlatcar('2026-05-04T21:00:00-05:00', { x: 0, z: 0 }),
   // double Dutch in Stanton Park, and somebody on the 14th floor
   async ropewait(s) { await atRopes(s); return { length: 2.5, with: cords }; },
   async ropein(s) { await rope(s); return { length: 1.3, with: cords, each: jumping(s) }; },
@@ -290,8 +318,16 @@ export const SCENES = {
   async riderhold(s) { return rider(s, (w, p) => p.led && !w); }, async ridersit(s) { return rider(s, (w, p) => p.mode === 'sit' && !w); }, async riderup(s) { return rider(s, (w) => w?.state === 'ride' && w.act === 'up' && w.at < 0.1, 5); }, async riderdown(s) { return rider(s, (w) => w?.state === 'ride' && w.seat >= 0 && !w.act && w.via.length > 1, 7); },
   async zoochat(s) { return guest(s, (o) => o.wait && !o.boss && o.act && o.mate?.act && o.long > 8, 9); }, async zoowalk(s) { return guest(s, (o) => !o.wait && !o.boss && o.mate && !o.mate.kid, 9); }, async zookid(s) { return guest(s, (o) => o.wait > 6 && o.mate?.kid && o.q.speed === 0, 9); }, async zoorain(s) { return guest(s, (o) => o.q.prop === 'paper' && !o.wait, 3, { rain: 0.8 }); },
   async waitchat(s) { return rider(s, (w) => w?.state === 'wait' && w.mate && w.over, 14, false); }, async waitbench(s) { return rider(s, (w) => w?.act === 'down', 3, false); }, async waitup(s) { return rider(s, (w) => w?.bench && w.act === 'up' && w.at < 0.1, 6, false); },
+  /** On benches with a brass plate, in the middle of what comes by. */
+  async benchgeese(s) { return onPlate(s, 'geese', 26); }, async benchrace(s) { return onPlate(s, 'race', 15); }, async benchbus(s) { return onPlate(s, 'bus', 12); }, async benchtrain(s) { return onPlate(s, 'train', 15); }, async benchtub(s) { return onPlate(s, 'moving', 30); },
+  async benchhat(s) { return onPlate(s, 'hat', 6); }, async benchleash(s) { return onPlate(s, 'leash', 15); }, async benchbasket(s) { return onPlate(s, 'basket', 9.5); }, async benchmartha(s) { return onPlate(s, 'martha', 45); },
   /** In front of dryer No. 7, in the middle of the second turn of the film. */
   async dryer(s) { const [x, y, z] = laundry().world(SHELL.x - 0.7, 0, SHELLS[3]); await take(s, 'Sit down', x, z, { r: 1, y }); s.run(16, null, 1 / 30); return { length: 3 }; },
+  /** At Leopold's table: he deals. Then he waits under his napkin; the note under another table; and the pack in the air on its way to the wall. */
+  async cards(s, more = 0) { delete s.store.data.quests.cards; s.store.data.counts['cards:met'] = 1; const c = BENTWOOD[0], [x, y, z] = corner().world(c.x + 0.7, 0, c.z); await take(s, 'Sit down', x, z, { r: 1, y }); const K = evenings.at(-1).hands.trick; for (let i = 0; i < 2400 && K.shot !== 'table'; i++) s.frame(1 / 30); s.run(1.4 + more, null, 1 / 30); return { length: 3 }; },
+  async cardscount(s) { await SCENES.cards(s); const K = evenings.at(-1).hands.trick; for (let i = 0; i < 2400 && K.state !== 'count'; i++) s.frame(1 / 30); return { length: 3 }; },
+  async cardsnote(s) { s.store.data.quests.cards = 1; delete s.store.data.counts['cards:note']; const c = BENTWOOD.find((q) => q.table === 5), [x, y, z] = corner().world(c.x, 0, c.z + 0.6); await take(s, 'Sit down', x, z, { r: 1, y }); s.run(1.2); return { length: 2 }; },
+  async cardsthrow(s) { s.store.data.quests.cards = 1; s.store.data.counts['cards:note'] = 1; const [x, y, z] = corner().world(MARK.x, 0, MARK.z); await take(s, 'Throw the pack', x, z, { r: 1, y }); s.run(0.4); return { length: 2.4, each(t) { s.input.set('Space', t > 0.2 && t < 0.85); } }; },
   /** Hired on the lot at Byron and Western: in the middle of the second scene. */
   async extra(s) { await hired(s); s.run(38, null, 1 / 30); return { length: 3 }; },
   /** In the Music Box, when the lights come on after one's own film. */
@@ -419,6 +455,10 @@ export const SCENES = {
   async bottle(s) { await s.go(2146, 601); s.run(4.5); await take(s, 'Pick up the bottle', 2151, 601, { r: 2 }); return { length: 2.5 }; },
   /** The last night at the water, three times with the flashlight. Only for the suites: a strip has nothing to show here. */
   async bottleblink(s) { const c = s.conditions; Object.assign(c, { time: new Date('2026-07-10T23:10:00-05:00'), cloud: 0.1, visibility: 16000, rain: 0, wet: 0, wind: [2, 0] }); Object.assign(s.store.data.counts, { 'bottle:n': 6, 'bottle:read': 6, 'bottle:hat': 1 }); await s.go(2146, 601); s.run(4.5); await fresh(s, 2151.4, 601, -Math.PI / 2); s.run(0.4); const l = s.game.prompts.current?.label; if (l !== 'Blink three times') throw new Error(`no light at the water, only: ${l}`); s.tap('KeyE'); s.run(3.6); return { length: 2 }; },
+  /** At the fogged window of the L: the finger draws a ring, then a line of its own. And reading the snowman's postcard. */
+  async windowseat(s) { await atWindow(s); const W = s.game.trains.seat; s.tap('Digit1'); return { rail: true, length: 2.2, each(t) { if (t > 1.1) { W.fx = 0.9 + 0.2 * Math.cos(t * 6); W.fy = 0.35 + 0.1 * Math.sin(t * 6); } s.input.set('Mouse0', t > 1.2 && t < 2); } }; },
+  async windowdraw(s) { await atWindow(s); const W = s.game.trains.seat; s.tap('Digit1'); s.run(5); s.tap('KeyF'); s.run(0.6); s.input.set('Mouse0', true); s.run(0.2, () => { W.fx += 0.01; }); return { rail: true, length: 1 }; },
+  async snowcard(s) { const N = s.game.snowman, c = s.conditions, k = s.store.data.counts; c.snowCover = 0.9; k['snowman:stage'] = 2; k['snowman:looks'] = 2; await s.go(1560, 640); s.run(12); for (let i = 0; i < 9 && !(N.here && N.stage === 2); i++) s.run(1); await fresh(s, N.here.x + 1.2, N.here.z + 0.6); s.run(0.2); if (s.game.prompts.current?.label !== 'Take the postcard') throw new Error(`no postcard, only: ${s.game.prompts.current?.label}`); s.tap('KeyE'); s.run(0.4); return { length: 1.5 }; },
   /** In the cab at the Cortland Street bridge: getting in, in the air over the river, and in the river. */
   gap: driving(), gapair: driving(12, () => (D) => D.leap?.part === 'air' && D.leap.air > 0.2), gapwet: driving(18.5, () => (D) => D.phase === 'wet'),
   async bottlethrow(s) { await s.go(2146, 601); s.run(4.5); await take(s, 'Pick up the bottle', 2151, 601, { r: 2 }); s.run(4.7); s.tap('Digit1'); await pause(5); s.run(3.4); return { length: 2.4, each(t) { s.input.set('Space', t > 0.2 && t < 1.05); } }; },

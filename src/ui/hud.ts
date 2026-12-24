@@ -158,7 +158,7 @@ export class Hud {
   /** On phones the prompt itself is the button. */
   tappable(input: Input) {
     let code = '';
-    this.prompt.addEventListener('pointerdown', (e) => { e.preventDefault(); this.prompt.setPointerCapture(e.pointerId); code = this.promptCode; input.set(code, true); });
+    this.prompt.addEventListener('pointerdown', (e) => { e.preventDefault(); code = this.promptCode; input.set(code, true); try { this.prompt.setPointerCapture(e.pointerId); } catch { /* a finger while the mouse is caught: a laptop with both */ } });
     const off = () => { if (code) input.set(code, false); code = ''; };
     this.prompt.addEventListener('pointerup', off); this.prompt.addEventListener('pointercancel', off);
     this.prompt.addEventListener('contextmenu', (e) => e.preventDefault());
