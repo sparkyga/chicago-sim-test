@@ -368,7 +368,7 @@ export function crossings(g: Game) {
   // The road over each is a site of its own, so that no frame has to build it all.
   g.world.clearing([[-668, 1838], [-662, 1838], [-662, 1841.5], [-668, 1841.5]], { trees: false, furniture: false, cars: false, raised: -1, beside: true }); // a scrap of curb in the crosswalk on Division
   for (const [n, w] of Object.entries(WAY)) if (w.ends) { const [x, z] = spot(w, long(w) / 2, 0); group(g, `${n}road`, x, z, 'chunk', (k) => pave(k, w, n === 'damen' ? parapet(0xc6bda9, 0.85, RED) : n === 'fullerton' || n === 'diversey' ? parapet(0xcabd9f, 0.8, 0x8a9396, 1.05) : undefined)); }
-  for (const [n, S, O] of LIGHT) for (const s of S) for (const o of O) g.world.shine(...spot(WAY[n], s, o), n === 'east' ? 0.6 : 1);
+  for (const [n, S, O] of LIGHT) for (const s of S) for (const o of O) g.world.lamp(...spot(WAY[n], s, o), 22, n === 'east' ? 120 : 200);
   // The tender's houses are drawn whole, so the mapped ones go.
   for (const [x, z] of [[-1546, -276], [-1527.5, -193.4], [-1516.3, -186], [-1451.9, -165.8], [-642.1, 1821.9], [-586.8, 1842.8], [-1167.2, 320.1], [-1111.6, 474.4]]) clear(g, x, z, 4.5, { trees: true, furniture: false, buildings: true });
   // Nothing grows out of the water under a bridge or through its slab.

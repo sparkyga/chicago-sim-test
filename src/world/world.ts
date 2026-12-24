@@ -453,13 +453,6 @@ export class World {
   /** 0 in harbors, lagoons and on land, 1 on the open lake. */
   open(x: number, z: number) { return this.auxAt(x, z, 2) / 255; }
 
-  /** A street lamp that a module draws lights the ground around it like the mapped ones. Once for each, while the module registers. */
-  shine(x: number, z: number, k = 1) {
-    const n = this.man.nx * 64, u = (x - this.man.x0) / 4 - 0.5, v = (z - this.man.z0) / 4 - 0.5;
-    for (let j = Math.max(0, Math.round(v) - 6); j <= Math.min(n - 1, Math.round(v) + 6); j++) for (let i = Math.max(0, Math.round(u) - 6); i <= Math.min(n - 1, Math.round(u) + 6); i++) { const o = (j * n + i) * 4; this.aux[o] = Math.min(255, this.aux[o] + 200 * k * Math.exp((-16 * ((i - u) ** 2 + (j - v) ** 2)) / 78)); }
-    if (U.uAux.value) U.uAux.value.needsUpdate = true;
-  }
-
   private auxAt(x: number, z: number, c: number) {
     const S = this.man.nx * this.man.chunk;
     if (x < this.man.x0 || z < this.man.z0 || x > this.man.x0 + S || z > this.man.z0 + S) return c && this.afar(x, z) === C.LAKE ? (c === 1 ? 240 : 255) : 0; // open water, as the shader has it
