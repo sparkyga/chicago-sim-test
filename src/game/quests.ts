@@ -85,9 +85,8 @@ export class Quests {
     audio.play('fanfare');
     this.progress.gain(q.xp);
     // Whatever it unlocks, in every slot of the Look tab and on the wheel.
-    const got = SLOTS.flatMap(([, , items]) => items).filter((i) => i.need?.quest === id), moves = EMOTES.filter((e) => e.need?.quest === id), names = (l: { name: string }[]) => l.map((i) => i.name).join(', ');
-    if (got.length) this.hud.say(`New in Look: ${names(got)}.${this.hud.how(' Press L.', '')}`, 7);
-    if (moves.length) this.hud.say(`New gesture: ${names(moves)}.${this.hud.how(' Hold T.', '')}`, 7);
+    const got = SLOTS.flatMap(([, , items]) => items).filter((i) => i.need?.quest === id), moves = EMOTES.filter((e) => e.need?.quest === id);
+    this.hud.news('look', got.map((i) => i.name)); this.hud.news('move', moves.map((e) => e.name));
   }
 
   /** Quests that follow from the visited lists. */

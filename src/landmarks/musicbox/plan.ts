@@ -28,3 +28,5 @@ export const CONSOLE = { x: 31.4, z: 29.75 };
 export const BOOTH = { x: 0.62, z: 4.1 };
 /** Way from the lobby into the hall, in the back corner. */
 export const PASS: [number, number] = [1.0, 3.2];
+/** As far back as the lens goes behind somebody in a seat: just in front of that way. */
+export const AISLE = 3.4;
