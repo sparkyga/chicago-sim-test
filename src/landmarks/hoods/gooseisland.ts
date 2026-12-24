@@ -9,6 +9,7 @@ import { theatre } from './gooseisland-theatre';
 export function gooseisland(g: Game) {
   // The Theatre School is drawn whole, because its upper floors reach out over the lower ones.
   g.world.clearing([[-748, -569], [-746, -486], [-710, -487], [-712, -573]], { trees: false, furniture: false, cars: false, buildings: true });
+  clear(g, -718, -580, 7, { furniture: false, cars: false });
   group(g, 'theatreschool', -729, -530, 'chunk', theatre);
   // Walls of the parish that are drawn anew: the rules leave them bare.
   const bare = { trees: false, furniture: false, cars: false, bare: true };

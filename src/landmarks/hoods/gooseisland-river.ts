@@ -20,7 +20,7 @@ export function wrigleyLantern(k: Kit) {
     pane(0.4, 3.9, w(1), w(3.5), 3, 2, 0x7b4a34); pane(3.9, 5.3, w(3.5), w(4) * 0.62, 3, 1, 0x7b4a34); // the lower openings have cut corners
     pane(7.2, 16.6, w(7), w(16.6), 3, 5, 0x5e6e70);
   }
-  stage(D, 0, 0, H, H + 0.4, 6.8, 6.8, n, 0xd9c196, CUT, { turn, cap: true }); stage(D, 0, 0, H + 0.4, H + 2.7, 5.2, 5.2, n, 0x6d8d94, M.GLASS, { turn });
+  stage(D, 0, 0, H, H + 0.4, 6.8, 6.8, n, 0xd9c196, CUT, { turn, cap: true }); stage(D, 0, 0, H + 0.4, H + 2.7, 5.2, 5.2, n, 0x6d8d94, M.WINDOW, { turn });
   for (let i = 0; i < n; i++) { const a = turn + (i / n) * Math.PI * 2, b = turn + ((i + 1) / n) * Math.PI * 2, P = (t: number, y: number, e = 5.24) => [Math.cos(t) * e, y, Math.sin(t) * e]; D.beam(P(a, H + 0.4), P(a, H + 2.7), 0.34, BUFF, CUT); for (const f of [0.33, 0.67]) { const A = P(a, H + 0.4), B = P(b, H + 0.4), x = A[0] + (B[0] - A[0]) * f, z = A[2] + (B[2] - A[2]) * f; D.beam([x, H + 0.4, z], [x, H + 2.7, z], 0.1, 0x4a4a48); } }
   stage(D, 0, 0, H + 2.7, H + 3, 6.5, 6.7, n, 0x4a4846, 0, { turn }); stage(D, 0, 0, H + 3, H + 4, 6.7, 2.2, n, 0x565350, 0, { turn, cap: true });
 }
