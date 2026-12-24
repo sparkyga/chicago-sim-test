@@ -23,8 +23,8 @@ const calm = () => { const l = []; s.run(4); if (G.act) l.push('still busy'); if
   const d = [1, 2].map((i) => Math.abs((STARS[i].x - STARS[0].x) * V[0] + (STARS[i].z - STARS[0].z) * V[1])); t.ok(Math.max(...d) < 60, `the stars are in one row, ${Math.max(...d).toFixed(0)} m off it at most`);
   const bad = []; for (let i = 0; i < 4; i++) { const S = STARS[i]; await box(i); P.x = S.x + 7.2; P.z = S.z; s.face(S.x, S.z); s.hold(['KeyW'], 4, () => Math.hypot(P.x - S.x, P.z - S.z) < 0.5); const d = Math.hypot(P.x - S.x, P.z - S.z); if (d > 0.6 || Math.abs(P.y - F.y[i] - WALK) > 0.06) bad.push(`${i + 1}: ${d.toFixed(1)} m from the middle at ${(P.y - F.y[i]).toFixed(2)}`); s.face(S.x + 9, S.z); s.hold(['KeyW'], 5, () => P.x > S.x + 7.5); if (P.x < S.x + 7) bad.push(`${i + 1}: no way back`); }
   t.ok(!bad.length, `one walks to the middle and back${some(bad)}`);
-  // Whoever comes down between the points of a star gets out again.
-  const shut = []; for (let k = 0; k < 6; k++) { const S = STARS[0], a = (k * Math.PI) / 3; await s.put(S.x + Math.sin(a) * 3.6, S.z - Math.cos(a) * 3.6, 0, 40); P.y = F.y[0]; s.face(S.x, S.z); s.hold(['KeyW'], 4, () => Math.hypot(P.x - S.x, P.z - S.z) < 0.25); s.face(S.x + 9, S.z); s.hold(['KeyW'], 6, () => P.x > S.x + 7); if (P.x < S.x + 6.5) shut.push(`from the point at ${k * 60} degrees one ends at ${(P.x - S.x).toFixed(1)}, ${(P.z - S.z).toFixed(1)}`); }
+  // Whoever comes down between the points of a star, or of the empty frame, gets out again.
+  const shut = []; for (const q of [0, 4]) for (let k = 0; k < 6; k++) { const S = STARS[q], a = (k * Math.PI) / 3; await s.put(S.x + Math.sin(a) * 3.6, S.z - Math.cos(a) * 3.6, 0, 40); s.run(0.2); s.face(S.x, S.z); s.hold(['KeyW'], 4, () => Math.hypot(P.x - S.x, P.z - S.z) < 0.25); s.face(S.x + 9, S.z); s.hold(['KeyW'], 6, () => P.x > S.x + 7); if (P.x < S.x + 6.5) shut.push(`${q + 1}: from the point at ${k * 60} degrees one ends at ${(P.x - S.x).toFixed(1)}, ${(P.z - S.z).toFixed(1)}`); }
   t.ok(!shut.length, `from inside every point there is a way out${some(shut)}`);
 }
 

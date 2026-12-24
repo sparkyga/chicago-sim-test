@@ -6,6 +6,7 @@ import { U } from '../../render/materials';
 import { Shape } from '../../world/build/shape';
 import type { World } from '../../world/world';
 import { HAND } from '../dryer/row';
+import { SWEPT } from '../lawn/kit';
 import type { Star } from './map';
 
 /** Half the width of a star, how high its frame stands, and the level of the walkway to its middle. */
@@ -41,7 +42,7 @@ function tubes(g: Glow) {
     fragmentShader: `uniform float uNight; varying vec3 vN, vV; varying vec2 vP; ${WAVE}
       void main() { float f = abs(dot(normalize(vN), normalize(vV))), b = uLevel * wave(vP);
         vec3 c = mix(vec3(0.95, 0.02, 0.015), vec3(1.0, 0.50, 0.38), pow(f, 3.0) * min(1.0, b)) * (0.10 + b * mix(0.85, 1.2, uNight));
-        gl_FragColor = vec4(mix(c + vec3(0.10, 0.09, 0.08) * (1.0 - uNight), c, uNight), 1.0);
+        gl_FragColor = vec4(c + vec3(0.40, 0.030, 0.030) * (1.0 - uNight) * (1.0 - 0.6 * min(1.0, uLevel)), 1.0);
         #include <colorspace_fragment>
       }`,
   });
@@ -72,8 +73,9 @@ export class Halos {
       name: 'flag-halos', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: this.u as never,
       vertexShader: `attribute float level; uniform float uScale, uNight; uniform vec2 uFog; varying float a;
         void main() { vec4 p = viewMatrix * vec4(position, 1.0); float d = length(p.xyz);
-          a = level * uNight * mix(1.0, exp(-pow(max(d - uFog.x, 0.0) * uFog.y, 1.2)), 0.7) * smoothstep(6.0, 40.0, d) * mix(0.30, 0.8, smoothstep(200.0, 1500.0, d)) * mix(1.0, 0.35, smoothstep(0.75, 0.97, (cameraPosition.y - position.y) / d) * smoothstep(1500.0, 300.0, d)); // from above one sees the star itself
-          gl_Position = projectionMatrix * p; gl_PointSize = level < 0.01 ? 0.0 : clamp(uScale * projectionMatrix[1][1] * 34.0 / max(d, 1.0), 5.0, 300.0); }`,
+          a = level * uNight * mix(1.0, exp(-pow(max(d - uFog.x, 0.0) * uFog.y, 1.2)), 0.7) * smoothstep(6.0, 40.0, d) * mix(0.36, 0.8, smoothstep(200.0, 1500.0, d)) * mix(1.0, 0.35, smoothstep(0.75, 0.97, (cameraPosition.y - position.y) / d) * smoothstep(1500.0, 300.0, d)); // from above one sees the star itself
+          p.xyz *= 1.0 - min(13.0, 0.4 * d) / max(d, 1.0) * (1.0 - smoothstep(300.0, 900.0, d)); // it stands in the crowns beside the roof too
+          gl_Position = projectionMatrix * p; gl_PointSize = level < 0.01 ? 0.0 : clamp(uScale * projectionMatrix[1][1] * 34.0 / max(d, 1.0), 5.0, 511.0); }`,
       fragmentShader: `varying float a; void main() { float g = 1.0 - length(gl_PointCoord - 0.5) * 2.0; if (g <= 0.0) discard; gl_FragColor = vec4(vec3(1.0, 0.05, 0.03) * a * (g * g * 0.8 + pow(g, 6.0)), 1.0);
         #include <colorspace_fragment>
       }`,
@@ -85,7 +87,7 @@ export class Halos {
 }
 const BUFFER = new THREE.Vector2();
 
-const STEEL = 0x4b4f52, RED = 0xc3232c, GRAY = 0x8d9294;
+const STEEL = 0x4b4f52, RED = 0xcf1f2b, FACE = 0xc01b27, GRAY = 0x8d9294;
 /** What the applicants for the fifth star were. */
 const ASKED = ['The atom.', 'The 2016 Olympics.', 'The 2016 Olympics.', 'Deep dish.', 'My brother-in-law.'];
 
@@ -106,6 +108,9 @@ const sheet = () => paint(360, 512, (c, w, h) => {
   });
 });
 
+/** The painted sheet, in twelve pieces from the middle: that is what one sees by day, from far off. */
+export function face(S: Shape, h: number, x = 0, z = 0) { const p = outline(SIZE); p.forEach(([a, b], i) => { const [c, d] = p[(i + 1) % 12]; S.quad([x + a, h, z + b], [x, h, z], [x + c, h, z + d], [x + c, h, z + d], FACE); }); }
+
 /** What one star is made of, for whoever moves it. */
 export interface Roof extends Built { lever: THREE.Object3D }
 
@@ -117,14 +122,13 @@ export function roof(w: World, s: Star, y: number, light: Glow, o: { bare: boole
     const [u, v] = out[(i + 1) % 12], [a, b] = mid[i], q = i % 2 ? 1 : 0.97;
     D.box(x * q, 0.02, z * q, 0.3, 0.04, 0.3, 0x3b3d3f); D.beam([x * q, 0, z * q], [x * q, HIGH - 0.1, z * q], 0.07, STEEL); D.beam([x * 0.985, HIGH - 0.12, z * 0.985], [u * 0.985, HIGH - 0.12, v * 0.985], 0.07, STEEL); D.beam([x, HIGH - 0.12, z], [a, HIGH - 0.12, b], 0.05, STEEL);
     if (i % 2) D.beam([x, HIGH - 0.13, z], [0, HIGH - 0.13, 0], 0.06, STEEL);
-    // Too low to be seen and too high to be stepped over: one goes round, over the walkway or swings across.
-    if (i === 2) B.fence(x, z, x + (u - x) * 0.82, z + (v - z) * 0.82, -0.2, 0.75); else if (i === 3) B.fence(x + (u - x) * 0.18, z + (v - z) * 0.18, u, v, -0.2, 0.75); else B.fence(x, z, u, v, -0.2, 0.75);
   });
-  if (!o.bare) out.forEach(([x, z], i) => {
+  if (!o.bare) { const R = new Shape(); face(R, HIGH - 0.09); out.forEach(([x, z], i) => {
     const j = (i + 1) % 12, [u, v] = out[j], [a, b] = mid[i], [c, d] = mid[j], h = HIGH - 0.07, lip = HIGH - 0.01;
-    D.quad([x, h, z], [a, h, b], [c, h, d], [u, h, v], RED, M.SHOW); D.quad([x, h - 0.03, z], [u, h - 0.03, v], [c, h - 0.03, d], [a, h - 0.03, b], STEEL); // a tray, open at the top
-    D.quad([x, h - 0.03, z], [x, lip, z], [u, lip, v], [u, h - 0.03, v], RED, M.SHOW, true); D.quad([a, h - 0.03, b], [c, h - 0.03, d], [c, lip, d], [a, lip, b], RED, M.SHOW, true);
-  });
+    R.quad([x, h, z], [a, h, b], [c, h, d], [u, h, v], RED, M.SHOW); D.quad([x, h - 0.03, z], [u, h - 0.03, v], [c, h - 0.03, d], [a, h - 0.03, b], STEEL); // a tray, open at the top
+    R.quad([x, h - 0.03, z], [x, lip, z], [u, lip, v], [u, h - 0.03, v], RED, M.SHOW, true); R.quad([a, h - 0.03, b], [c, h - 0.03, d], [c, lip, d], [a, lip, b], RED, M.SHOW, true);
+    D.quad([a, h - 0.05, b], [c, h - 0.05, d], [0, h - 0.05, 0], [0, h - 0.05, 0], STEEL);
+  }); const m = solid(R); m.material = SWEPT; extra.push(m); } // snow does not stay on it
   if (!o.bare) for (const k of [0.17, 0.45]) { // two tubes side by side, bent at every corner
     const p = outline(SIZE - k), l = p.map(([x, z]) => [x, HIGH - 0.015, z]), n: number[][] = [];
     l.forEach((q, i) => { const a = l[(i + 11) % 12], b = l[(i + 1) % 12], e = (r: number[]) => { const g = Math.hypot(r[0] - q[0], r[2] - q[2]), m = 0.09 / g; return [q[0] + (r[0] - q[0]) * m, q[1], q[2] + (r[2] - q[2]) * m]; }; n.push(e(a), e(b)); });

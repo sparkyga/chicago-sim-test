@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { star as draw } from '../game/art';
+import { solid, star as draw } from '../game/art';
 import { tee } from '../anim/wardrobe';
 import { audio } from '../core/audio';
 import { QUESTS } from '../game/quests';
@@ -7,9 +7,11 @@ import type { Game } from '../game/game';
 import { lampPoints } from '../render/beyond';
 import { U } from '../render/materials';
 import type { Mark } from '../ui/map';
+import { Shape } from '../world/build/shape';
 import { flagMap, STARS, type FlagMap } from './flag/map';
 import { deep, Ride, type Lights } from './flag/ride';
-import { BEAT, glow, Halos, outline, REACH, roof } from './flag/roofs';
+import { BEAT, face, glow, Halos, outline, REACH, roof } from './flag/roofs';
+import { SWEPT } from './lawn/kit';
 
 /** Other secrets that have to be found before there is a fifth. */
 export const OTHERS = 10;
@@ -95,6 +97,7 @@ class Flag {
     let near = -1, d = Infinity;
     for (let i = 0; i < 5; i++) { this.burn(i, dt); const e = Math.hypot(P.x - STARS[i].x, P.z - STARS[i].z); if (e < d) { d = e; near = i; } H.set(i, this.glows[i].level.value * (this.glows[i].way.value.z ? 0.8 + 0.2 * Math.cos((this.glows[i].at.value - 0.5) * 6.283) : 1)); }
     H.points.visible = U.uNight.value > 0.02 && (this.count > 0 || this.five);
+    if (g.settled) this.distant();
     const S = STARS[near], y = this.y[near], dy = P.y - y;
     if (!this.ride && this.lit(near) && d < 45) audio.loop('hum', 0.22 * this.glows[near].level.value * Math.max(0, 1 - Math.hypot(d, dy) / 45) ** 1.5, 1);
     if (this.count === 4 && d < 400 || this.count === 3 && d < 300 || this.ride) this.paint(dt);
@@ -107,6 +110,15 @@ class Flag {
     if (d > 1.15 || this.count < 4 || this.since[near] >= 0 && this.since[near] < 4.7) return;
     if (deep(g)) g.prompts.offer({ label: g.quests.has('flag') ? 'Look from above' : 'Stand in the middle', dist: d, act: () => this.go(near) });
     else if (!this.told) { this.told = true; g.hud.say('It hums. It is waiting for the dark.', 5); }
+  }
+
+  /** The red of the stars from farther off than streets are loaded, a hand's breadth under the real ones. */
+  private paintwork: THREE.Mesh | null = null; private painted = 0;
+  private distant() {
+    const n = this.five ? 5 : 4, S = new Shape(); if (n === this.painted) return; this.painted = n;
+    for (let i = 0; i < n; i++) face(S, this.y[i] + 0.3, STARS[i].x, STARS[i].z);
+    if (this.paintwork) { this.g.stage.scene.remove(this.paintwork); this.paintwork.geometry.dispose(); }
+    const m = (this.paintwork = solid(S)); m.material = SWEPT; m.castShadow = false; m.name = 'flag-far'; this.g.stage.scene.add(m);
   }
 
   private raise() { const h = new Halos(STARS.map((s, i) => [s.x, this.y[i] + 1.1, s.z] as const)); this.g.stage.scene.add(h.points); return h; }
