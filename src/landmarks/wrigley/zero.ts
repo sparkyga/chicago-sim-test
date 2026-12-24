@@ -64,7 +64,7 @@ export function zero(g: Game, house: House): Zero {
     if (!(await later(g, 'A tag on the chair', 'After dark.', { night: true })) || g.act || !free() || !g.claims.take('wrigley', ID)) return;
     hush(); rewind(); document.body.classList.add('story'); cold = U.uSnow.value > 0.05 || U.uLeaf.value < 0.3 ? 1 : 0; t = 0; closing = null; reply = -1; hit = -9; plates.rest();
     touch('board', (c) => { plates.keep(c.canvas); return false; }); repaint('left'); repaint('right'); lamps(false);
-    let last = 0; const y = g.world.surface(CHAIR.x, CHAIR.z).y, touchy = g.hud.touch, step = touchy ? 1 / 31 : 0; let due = 0, tipped = 0;
+    let last = 0; const y = g.world.surface(CHAIR.x, CHAIR.z).y, touchy = g.hud.touch, step = touchy ? 1 / 31 : 0; let due = 0, tipped = 0, turned = 0;
     // Whoever gets up stands in front of the chair, not on it.
     { const dx = -Math.sin(CHAIR.yaw), dz = -Math.cos(CHAIR.yaw); P.x = CHAIR.x + dx * 0.75; P.z = CHAIR.z + dz * 0.75; P.y = g.world.surface(P.x, P.z).y; }
     /** How much of the look goes up to the flag. */
@@ -81,8 +81,9 @@ export function zero(g: Game, house: House): Zero {
       view: (_dt, cam, s) => {
         const e = ease(s, 0.5, 3.4), q = high(s), top = MAST.y1 + 1.4, h = HIGH + (top - BOARD.y0 - HIGH) * q, my = BOARD.y0 - 0.25 + h / 2;
         if (g.first) {
-          const more = Math.atan2(my - eye, far) - up; P.pitch += more - tipped; tipped = more; // the eyes go up with the flag, and one may still look elsewhere
-          lean(g, cam, [MID[0], my, MID[2]], WIDE, h, e); return false;
+          // The eyes go up with the flag, and one may still look elsewhere. On a phone held sideways the board moves up and to the left, away from the thumbs.
+          const thumbs = touchy && cam.aspect > 1.3 ? e : 0, ax = 1.15 * thumbs, ay = my - 1.3 * thumbs * (1 - q), more = Math.atan2(ay - eye, far) - up, turn = -Math.atan2(ax, far); P.pitch += more - tipped; P.yaw += turn - turned; tipped = more; turned = turn;
+          lean(g, cam, [MID[0] + BOARD.nz * ax, ay, MID[2] - BOARD.nx * ax], WIDE * (1 + 0.21 * thumbs), h, e); return false;
         }
         // From the pitcher's side: somebody small on a chair in front of a board. The view still turns a little.
         const side = Math.atan2(Math.sin(P.yaw - CHAIR.yaw), Math.cos(P.yaw - CHAIR.yaw)) * 0.35, w = CHAIR.yaw + side, back = 16.5, off = 2.6, cx = CHAIR.x + Math.sin(w) * back - Math.cos(w) * off, cz = CHAIR.z + Math.cos(w) * back + Math.sin(w) * off, cy = y + 1.15;

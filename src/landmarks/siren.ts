@@ -142,6 +142,7 @@ export function siren(g: Game) {
     if (dt <= 0) return;
     const d = Math.hypot(P.x - LEVER.x, P.z - LEVER.z);
     if (busy() && d > 260) { stop(); return; }
+    if (busy() && !g.input.active) { howl.set(60, 0); return; } // a menu is open: nobody should miss a line
     if (site) {
       const want = busy() && (t ?? again)! < 2.2 ? 1 : 0; pull += Math.max(-dt * 0.5, Math.min(dt * 6, want - pull)); site.arm.rotation.z = -2.15 * ease(pull, 0, 1); // it creeps back up
       if (!busy() && signed !== g.quests.has(ID) && !seen(g, LEVER.x, 9.8, LEVER.z, 0.3)) { draw((site.sign.image as HTMLCanvasElement).getContext('2d')!, 256, 200); site.sign.needsUpdate = true; }
