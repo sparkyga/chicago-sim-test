@@ -44,9 +44,16 @@ const IN: Plan = {
   hold: { a: 0.25, b: 0.95 }, reach: { a: 0.3, b: 0.9 }, bow: [[0.3, 0.3, 0.2, 0.4], [0.7, 0.25, 0.05, 0.1], [1, 0, 0, 0]], down: 1,
 };
 
+/** Out of the water: hands on the rim, up with a pull, the belly over it, then the legs. */
+const PULL: Plan = {
+  time: 0.84, beside: [0.0, 1.5, 0.5],
+  hip: { a: 0, b: 0.97, via: [[0, 0.24, 1.44], [0.02, 0.86, 1.2], [0.05, 1.0, 0.82]] }, near: { a: 0, b: 0.95, via: [[0.1, -0.35, 1.55], [0.12, 0.28, 1.5], [0.24, 0.86, 1.06], [0.42, 0.55, 0.74]] }, far: { a: 0.06, b: 0.99, via: [[-0.1, -0.4, 1.6], [-0.12, 0.1, 1.6], [0, 0.84, 1.12], [0.36, 0.55, 0.7]] },
+  hold: { a: 0, b: 0.97, via: [[0.24, 0.76, 1.08], [0.24, 0.78, 1.06], [0.3, 0.84, 0.98]] }, reach: { a: 0, b: 0.95, via: [[-0.2, 0.76, 1.08], [-0.2, 0.78, 1.06], [0.0, 0.88, 0.86]] }, bow: [[0.3, 0.5, 0.1, 1.2], [0.56, 0.85, 0.1, 1.0], [0.82, 0.35, 0, 0.3], [1, 0, 0, 0]],
+};
+
 /** One hand on the wheel, the other on the throttle. At speed whoever drives stands up and lets the knees take the waves. */
 export class Boat extends Craft {
-  plan = IN; gaze = -0.12; wet = true;
+  plan = IN; swim = PULL; gaze = -0.12; wet = true;
   private readonly hands = new Hands(WHEEL_AT, [0.35, PI - 0.45], 1.2); private turn2 = 0; private throw = 0; private stands = 0; private readonly knees = new Spring(); private readonly fore = new Spring(); private readonly side = new Spring(); private hit = 0;
   constructor(m: Model, private o: { helm: THREE.Object3D; lever: THREE.Object3D; motor: THREE.Object3D; flag: THREE.Object3D }) { super(m); this.hands.off[0] = 1; }
   reset(_f: Feel) { this.hands.reset(); this.turn2 = this.throw = this.stands = 0; for (const s of [this.knees, this.fore, this.side]) s.set(0); }
