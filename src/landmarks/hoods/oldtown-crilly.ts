@@ -7,7 +7,7 @@ import { box, write, type Kit } from '../exteriors/kit';
  *  the houses between them have plain windows and a black rail along the roof. All woodwork is black. At the south end a stone post says that the street is private. */
 const CUT = M.CONCRETE, WALL = 0xc4b18c, TRIM = 0xd3c29d, ROUGH = 0xb09c78, BLACK = 0x26262a, HOLE = 0x6f6250;
 /** Where one house ends and the next begins on Crilly Court, from Eugenie Street north, and what is on top: an arch on the right, plain, or an arch on the left. */
-const Z = [783.2, 777.7, 772.7, 766.7, 761.7, 756.7, 751.4, 745.6, 740.9, 735.2, 730, 724.7, 719.1], TOPS = 'rprlplrprlpl', DOOR = [0.22, 0.5, 0.22, 0.78, 0.5, 0.78];
+const Z = [783.2, 777.7, 772.7, 766.7, 761.7, 756.7, 751.4, 745.6, 740.9, 735.2, 730, 724.7, 719.1], TOPS = 'rprlplrprlpl', DOOR = [0.22, 0.16, 0.22, 0.16, 0.16, 0.16, 0.22, 0.16, 0.84, 0.78, 0.84, 0.78]; // the paper round counts on these doors
 const FLOOR = 5, H = 9.05;
 
 /** A ring of rough stones over an opening, from its middle at (y, z). */
@@ -27,7 +27,7 @@ function gable(S: Shape, z: number, half: number, y: number, h: number) {
 export function crilly(k: Kit) {
   k.cast = 90;
   for (let i = 0; i < 12; i++) {
-    const zs = Z[i], zn = Z[i + 1], X = (z: number) => 1169.31 + (z - 719.14) * 0.0172, p = k.wall(X(zs), zs, X(zn), zn), S = p.draw, L = zs - zn, d = L / 2 - Math.min(Math.max(L * DOOR[i % 6], 1.15), L - 1.15), t = TOPS[i], sheet = (a: number, b: number, y0: number, y1: number, c = WALL) => S.quad([0.05, y0, b], [0.05, y0, a], [0.05, y1, a], [0.05, y1, b], c, CUT);
+    const zs = Z[i], zn = Z[i + 1], X = (z: number) => 1169.31 + (z - 719.14) * 0.0172, p = k.wall(X(zs), zs, X(zn), zn), S = p.draw, L = zs - zn, d = L / 2 - Math.min(Math.max(L * DOOR[i], 1.15), L - 1.15), t = TOPS[i], sheet = (a: number, b: number, y0: number, y1: number, c = WALL) => S.quad([0.05, y0, b], [0.05, y0, a], [0.05, y1, a], [0.05, y1, b], c, CUT);
     // The door stays the one of the house. Beside it the wide window of the parlor.
     const [a, b] = d > 0.4 ? [-L / 2, d - 0.78] : d < -0.4 ? [d + 0.78, L / 2] : [-L / 2, d - 0.78];
     sheet(a, b, 1.25, FLOOR); if (Math.abs(d) <= 0.4) { sheet(d + 0.78, L / 2, 1.25, FLOOR); win(S, 0.05, 1.9, (d + 0.78 + L / 2) / 2, 1, 2.1, { cols: 1, rows: 2, frame: BLACK, trim: TRIM }); } else if (L / 2 - Math.abs(d) > 0.8) d > 0 ? sheet(d + 0.78, L / 2, 1.25, FLOOR) : sheet(-L / 2, d - 0.78, 1.25, FLOOR);
@@ -46,7 +46,8 @@ export function crilly(k: Kit) {
       if (s < 0) { S.box(0.42, H + 0.6, -L / 2, 0.3, 1.5, 0.34, TRIM, CUT); S.cyl(0.42, -L / 2, H + 1.35, H + 1.65, 0.2, 0.05, 6, TRIM, CUT); } // between the two gables
     }
   }
-  // The post at the corner of Eugenie Street.
-  const q = k.at(1175.4, 785.6, -Math.PI / 2), S = q.draw; S.box(0, 0.15, 0, 1, 0.5, 1, TRIM, CUT); S.box(0, 1.1, 0, 0.78, 1.5, 0.78, WALL, CUT); S.box(0, 1.95, 0, 0.98, 0.18, 0.98, TRIM, CUT); S.box(0, 2.12, 0, 1.12, 0.16, 1.12, ROUGH, CUT); q.block([[-0.42, -0.42], [0.42, -0.42], [0.42, 0.42], [-0.42, 0.42]], -0.3, 2.2);
+  // A post on each side where the court leaves Eugenie Street.
+  for (const x of [1175.4, 1185.6]) { const q = k.at(x, 785.6, -Math.PI / 2), S = q.draw; S.box(0, 0.15, 0, 1, 0.5, 1, TRIM, CUT); S.box(0, 1.1, 0, 0.78, 1.5, 0.78, WALL, CUT); S.box(0, 1.95, 0, 0.98, 0.18, 0.98, TRIM, CUT); S.box(0, 2.12, 0, 1.12, 0.16, 1.12, ROUGH, CUT); q.block([[-0.42, -0.42], [0.42, -0.42], [0.42, 0.42], [-0.42, 0.42]], -0.3, 2.2);
   for (const a of [0, Math.PI]) q.board(0.68, 0.42, (c, w, h) => { box(c, 0, 0, w, h, '#c4b18c'); write(c, 'CRILLY COURT', w / 2, h * 0.32, w * 0.9, h * 0.24, '#8a7858'); write(c, 'PRIVATE', w / 2, h * 0.7, w * 0.62, h * 0.24, '#8a7858'); }, a ? -0.4 : 0.4, 1.5, 0, { a, key: 'crilly' });
+  }
 }
