@@ -32,7 +32,7 @@ export function crowd(o, put) {
     for (let t = 0; t < I.count; t += 3) {
       const v = [I.getX(t), I.getX(t + 1), I.getX(t + 2)], z = R.getW(v[0]);
       if (z && !((on >> (z - 1)) & 1)) continue;
-      const m = Math.round(K.getW(v[0]) * 255), n = m < HEAD ? null : m === 205 && on & 8 ? 'cTop' : m === 206 && on & 256 ? 'cSkin' : NAMES[m - HEAD];
+      const m = Math.round(K.getW(v[0]) * 255), n = m < HEAD ? null : m === 205 && on & 8 ? 'cTop' : m === 206 && on & 1280 ? 'cSkin' : m === 207 ? (on & 2048 ? 'cSkin' : null) : NAMES[m - HEAD];
       put(v.flatMap((i) => [(P[i * 3] * c + P[i * 3 + 2] * s) * k + X, P[i * 3 + 1] * k + Y, (P[i * 3 + 2] * c - P[i * 3] * s) * k + Z]), v.flatMap((i) => [N[i * 3] * c + N[i * 3 + 2] * s, N[i * 3 + 1], N[i * 3 + 2] * c - N[i * 3] * s]), n ? [A[n].getX(q), A[n].getY(q), A[n].getZ(q)].map(srgb) : [K.getX(v[0]) * 255, K.getY(v[0]) * 255, K.getZ(v[0]) * 255]);
     }
   }
