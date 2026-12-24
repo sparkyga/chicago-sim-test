@@ -46,7 +46,7 @@ export class Sites {
   /** Everything near the point has been built, or cannot be built yet because its ground is out of reach. */
   ready(x: number, z: number) {
     return !this.warming.size && this.list.every((s) => {
-      const b = this.live.get(s.id), d = Math.hypot(s.x - x, s.z - z);
+      const b = this.live.get(s.id), u = s.x - x, v = s.z - z, d = Math.sqrt(u * u + v * v);
       return b ? d > NEAR || !b.waits?.() : this.broken.has(s.id) || (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : d >= s.r || !this.world.isReady(s.x, s.z, 30));
     });
   }
@@ -54,12 +54,14 @@ export class Sites {
   add(...s: Site[]) { this.list.push(...s); }
 
   update(dt: number, x: number, z: number) {
-    const t0 = performance.now();
+    // One at least is built in every frame, more as long as it takes under 12 ms. The clock is only asked when there is something to build: there are hundreds of places.
+    let t0 = 0;
     for (const s of this.list) {
-      const d = Math.hypot(s.x - x, s.z - z), b = this.live.get(s.id);
+      const u = s.x - x, v = s.z - z, d = Math.sqrt(u * u + v * v), b = this.live.get(s.id);
       if (b) {
         if (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : d > s.r + 90) this.drop(s.id); else try { b.update?.(dt, d); } catch (e) { this.fail(s.id, e); }
-      } else if (this.broken.has(s.id) || performance.now() - t0 > 12) continue; else if (s.r === 'chunk' ? this.world.chunkAt(s.x, s.z) : d < s.r && this.world.isReady(s.x, s.z, 30)) {
+      } else if (this.broken.has(s.id) || !(s.r === 'chunk' ? this.world.chunkAt(s.x, s.z) : d < s.r && this.world.isReady(s.x, s.z, 30))) continue; else if (!t0 || performance.now() - t0 < 12) {
+        t0 ||= performance.now();
         let n: Built;
         try { n = s.build(); } catch (e) { this.fail(s.id, e); continue; }
         this.live.set(s.id, n);
