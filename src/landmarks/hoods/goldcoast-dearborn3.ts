@@ -1,6 +1,6 @@
 import { M } from '../../game/art';
 import type { Kit } from '../exteriors/kit';
-import { front, type W } from './goldcoast-kit';
+import { bow, front, type W } from './goldcoast-kit';
 
 const B = M.BRICK, CUT = M.CONCRETE, DK = 0x25282a, SL = 0x5c6a7c;
 
@@ -33,4 +33,24 @@ export function waller(k: Kit) {
   // Small windows under the roof between pairs of long scrolled brackets.
   for (const [w, us, at] of [[q, [0.3, 4.6, L - 0.45], [2.6, u]], [P[1], [0.2, P[1].l - 0.2], [P[1].l / 2]], [P[2], [0.15, P[2].l - 0.15], [P[2].l / 2]], [P[3], [0.2, P[3].l - 0.2], [P[3].l / 2]]] as const) { for (const v of us) for (const e of w === q ? [-0.16, 0.16] : [0]) { w.box(v + e, 10.3, 0.17, 0.8, 0.5, br); w.box(v + e, 9.7, 0.17, 0.65, 0.24, br); } for (const v of at) w.win(v, 10.25, Math.min(0.9, w.l * 0.42), 0.55, { rows: [], trim: br, frame: br, sill: false }); }
   f.done();
+}
+/** 1448 North State Parkway, a town house of tan brick: a folded bay with a round corner, narrow glass over the door, a glass cylinder with the stairs in it. After a photo. */
+export function state1448(k: Kit) {
+  const br = 0xa38468, bl = 0x3a3d40, gl = 0x5c7488, f = front(k, [[1737.9, 1202.35], [1738.75, 1200.0], [1738.62, 1199.55], [1737.62, 1197.75]], 11.3, [[11.3, br, B]], 6.2), [a, , b] = f.panels, o: W = { frame: bl, cols: 2, rows: [], sill: false, trim: 0x8d6f56 };
+  a.grid([a.l / 2 - 0.1], [[1.9, 2.2], [5.1, 2.0], [8.3, 1.9]], 1.75, o); b.grid([b.l / 2 + 0.05], [[1.9, 2.2], [5.1, 2.0], [8.3, 1.9]], 1.35, o); f.done();
+  const d = front(k, [[1737.62, 1197.75], [1737.62, 1196.05]], 11.3, [[11.3, br, B]], 6.2), q = d.panels[0], n: W = { frame: bl, rows: [], sill: false, glass: 0x8a9296 };
+  q.door(q.l / 2, 1.6, 1.0, 2.35, 0x4a5054).win(q.l / 2, 4.6, 1.0, 2.5, n).win(q.l / 2, 7.7, 1.0, 2.2, n); q.stoop(q.l / 2 - 0.1, 1.5, 1.6, { color: 0x9c958a }); q.box(0.2, 3.1, 0.14, 0.45, 0.14, bl); d.done();
+  const c = front(k, bow([1737.62, 1196.05], [1738.62, 1195.03], [1737.62, 1194.0], 8), 11.2, [[1.0, br, B], [11.2, gl, M.GLASS]], 6.2); for (const y of [1.0, 4.35, 7.6, 10.9]) c.course(y, y + 0.2, 0.06, bl); for (const w of c.panels) w.box(0, 1.0, 0.05, 10.0, 0.05, bl); c.done(); c.panels[4].go(0, -0.98).cyl(0, 0, 11.1, 11.95, 1.04, 1.04, 20, 0x8d7460, B);
+  const S = a.go(a.l - 0.1, -0.35); S.cyl(0, 0, 10.8, 13.0, 0.42, 0.42, 12, 0x8d7460, B); S.cyl(0, 0, 13.0, 13.4, 0.28, 0.28, 10, 0x2c2f31);
+}
+/** 1117 North Dearborn Street, the Dearborn apartments of 1931: grey tan brick, stone round the ground floor, wide windows at either side of a plain middle. After one photo of the lower floors. */
+export function dearborn1117(k: Kit) {
+  const br = 0x978874, st = 0xc3bba9, bl = 0x2b2f31, gr = 0x2f7a62, f = front(k, [[1676.1, 1936.8], [1676.4, 1955.8]], 32.0, [[3.2, st, CUT], [32.0, br, B]], 5.3), q = f.panels[0], L = q.l, o: W = { frame: bl, trim: st }, y = Array.from({ length: 8 }, (_, i) => 7.6 + i * 3.05);
+  q.door(L / 2, 0.15, 1.9, 2.5, 0x4a3426, { leaves: 2, ring: 0.2, trim: st });
+  for (const u of [L / 2 - 1.15, L / 2 + 1.15]) { q.win(u, 3.9, 1.15, 2.1, { ...o, ring: 0.26 }); for (const h of y) q.win(u, h, 1.0, 1.5, o); }
+  for (const u of [1.75, 4.95, L - 4.95, L - 1.75]) { q.win(u, 0.9, 1.7, 1.4, { ...o, cols: 2 }).win(u, 3.8, 2.0, 2.2, { ...o, cols: 3, ring: 0.26 }); for (const h of y) q.win(u, h, 2.4, 1.75, { ...o, cols: 3 }); }
+  for (const u of [0.18, 6.7, L - 6.7, L - 0.18]) q.pilaster(u, 6.9, 30.9, 0.36, st, 0.14); f.course(3.0, 3.3, 0.12, st); f.course(6.6, 7.1, 0.14, st); f.course(30.9, 31.2, 0.18, st); f.course(31.6, 32.0, 0.12, st); for (const u of [3.3, L / 2, L - 3.3]) q.box(u, 6.5, 0.5, 0.75, 0.2, st);
+  f.done();
+  // The round awning of green cloth over the door.
+  const S = q.go(), P = (i: number, j: number) => { const a = (Math.PI * i) / 10, b = (Math.PI * j) / 8; return [Math.sin(a) * Math.cos(b) * 1.7, 2.75 + Math.sin(b) * 1.1, Math.cos(a) * Math.cos(b) * 1.9]; }; for (let i = 0; i < 10; i++) { for (let j = 0; j < 4; j++) S.quad(P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1), gr, M.FABRIC, true); const [a, b] = [P(i, 0), P(i + 1, 0)]; S.quad([a[0], 2.5, a[2]], [b[0], 2.5, b[2]], b, a, gr, M.FABRIC, true); }
 }
