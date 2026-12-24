@@ -22,6 +22,9 @@ import { U } from '../../src/render/materials';
 import { Frame, YARDS } from '../../src/landmarks/strikeout/places';
 import { PLACES as NETS } from '../../src/landmarks/volley/court';
 import { dice, pause, THREE } from './boot.mjs';
+import { seat as fourteen } from '../../src/landmarks/arcade/fourteen';
+import { ropes } from '../../src/landmarks/arcade/rope';
+import { SLAPS } from '../../src/landmarks/arcade/rope/rules';
 import { Hand, PLAYERS, random } from './volleybot.mjs';
 
 /** Beside the plate of a ball field in a park. */
@@ -190,7 +193,27 @@ async function flight(s) {
 }
 /** A full swing from a bay of the range, tapped in time. */
 const teeing = (label, up) => async (s) => { const [x, z] = RANGE.out(RANGE.bays[up ? 12 : 4], RANGE.tee - 0.4, -0.35); await take(s, label, x, z, { r: 2, y: (up ? RANGE.deck : RANGE.floor) + 0.2 }); s.run(1.4); const on = (t, a, b) => t > a && t < b; return { length: 3, each(t) { s.input.set('Space', on(t, 0.2, 1.15) || on(t, 1.485, 1.52)); } }; };
+/** Two ropes in Stanton Park: waiting in front of them. */
+const atRopes = async (s, x = 402, z = 1584) => { await take(s, 'Jump in', x, z, { r: 2.5 }); const R = ropes.it; for (let i = 0; i < 900 && R.stage !== 'wait'; i++) s.frame(); s.run(1); R.button.fake = 0; return R; };
+const press = (s) => { ropes.it.button.fake = 0; s.input.set('Space', true); s.frame(); s.input.set('Space', false); };
+/** In with the near rope, and up to that number: every press this many seconds off. */
+export async function rope(s, to = 0, off = 0) {
+  const R = await atRopes(s); for (let i = 0; i < 400 && R.stage === 'wait'; i++) { const q = R.turn() / 2; if (Math.abs(q - Math.round(q)) < 0.012) press(s); else s.frame(); }
+  if (to) hops(s, to, off); return R;
+}
+const hops = (s, to, off = 0, most = 9000) => { const R = ropes.it; for (let i = 0; i < most && (R.stage === 'in' || R.stage === 'jump'); i++) { const K = R.skip; if (K && K.address >= to) break; if (K && R.stage === 'jump' && !K.over && R.t + 1 / 60 >= SLAPS[K.i].t + off + 0.03) press(s); else s.frame(); if (i % 90 === 0) void 0; } };
+const jumping = (s, off = 0) => () => { const R = ropes.it, K = R.skip; if (K && !K.over && R.stage === 'jump' && R.t + 1 / 60 >= SLAPS[K.i].t + off + 0.03) { R.button.fake = 0; s.input.set('Space', true); } else s.input.set('Space', false); };
+const cords = () => { const R = ropes.it; return R.cords ? [R.cords.root] : []; };
+
 export const SCENES = {
+  // double Dutch in Stanton Park, and somebody on the 14th floor
+  async ropewait(s) { await atRopes(s); return { length: 2.5, with: cords }; },
+  async ropein(s) { await rope(s); return { length: 1.3, with: cords, each: jumping(s) }; },
+  async rope(s) { await rope(s, 1300); return { length: 1.3, with: cords, each: jumping(s) }; },
+  async ropelate(s) { await rope(s, 1300, 0.09); return { length: 1.3, with: cords, each: jumping(s, 0.09) }; },
+  async ropefast(s) { await rope(s, 4600); return { length: 0.8, with: cords, each: jumping(s) }; },
+  async ropetrip(s) { await rope(s, 1500); s.run(0.45); return { length: 2.4, with: cords }; },
+  async fourteen(s) { s.conditions.time = new Date('2026-06-21T23:30:00-05:00'); s.game.claims.answer('fourteen'); fourteen.it.rest = 0; await take(s, 'Blink back', 2067, 655, { r: 2 }).catch(() => {}); s.player.yaw = 2.72; s.player.pitch = 0.1; for (let i = 0; i < 900 && !s.game.act; i++) { if (s.game.prompts.current?.label === 'Blink back') s.tap('KeyE'); s.frame(); } return { length: 1.8 }; },
   /** The gesture of dryer No. 7: a sock on one hand that has a mind of its own. */
   async sock(s) { await fresh(s, 1246, -1500, 0.4); s.store.data.quests.dryer = 1; s.game.gesture(EMOTES.findIndex((e) => e.id === 'sock')); s.run(1 / 60); return { length: 8.2 }; },
   /** Carrying the lawn chair, seen from inside. */
