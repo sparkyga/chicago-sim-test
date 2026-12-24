@@ -1,5 +1,6 @@
 import type { Game } from '../../game/game';
 import { clearWall, group } from '../exteriors/kit';
+import { burtonrow, gardenGate, wings } from './oldtown-burton';
 import { grounds } from './oldtown-grounds';
 import { crilly } from './oldtown-crilly';
 import { corner172, goldgarden, stjames, studio309, wacker } from './oldtown-triangle';
@@ -16,6 +17,13 @@ export function oldtown(g: Game) {
   group(g, 'stjames', 1059, 717, 260, stjames);
   group(g, 'mbtemple', 837, 612, 260, temple);
   group(g, 'burton', 1352, 1214, 180, burton);
+  group(g, 'burtonrow', 1350, 1214, 180, burtonrow);
+  group(g, 'gardenapts0', 943, 1255, 240, wings(true, 1200, 1300), gardenGate);
+  group(g, 'gardenapts1', 945, 1350, 240, wings(true, 1300, 1400));
+  group(g, 'gardenapts2', 947, 1450, 240, wings(true, 1400, 1500));
+  group(g, 'gardenapts3', 862, 1255, 240, wings(false, 1200, 1300));
+  group(g, 'gardenapts4', 865, 1350, 240, wings(false, 1300, 1400));
+  group(g, 'gardenapts5', 867, 1440, 240, wings(false, 1400, 1500));
   group(g, 'glunz', 1275, 1768, 170, glunz);
   group(g, 'emmel', 1290, 1401, 170, emmel);
   group(g, 'hotellincoln', 1285, 520, 900, hotel);
