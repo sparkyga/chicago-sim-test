@@ -20,6 +20,8 @@ export interface Grown {
 
 /** What a clearing says of a pen (`world.enclose`): only yards and small plants stay out. */
 export const PEN = 4096;
+/** Mark of a clearing without the walls and slabs that the map has in the banks beside streets. */
+export const BANKS = 16384;
 
 /** Gardens and hedges of the whole map, read once. The file also says where on the world the first chunk begins. */
 let greens: Promise<Pack | null> | null = null;
