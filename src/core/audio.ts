@@ -43,6 +43,8 @@ class Audio {
   get waits() { return this.ctx?.state === 'suspended' && !document.hidden; }
   /** Is anybody listening? */
   get on() { return !!this.ctx && !this.hushed && this.vol > 0; }
+  /** The sound engine and the way to the loudspeaker, for whoever builds a longer sound of their own; null before the first click. */
+  get desk() { return this.ctx ? { c: this.ctx, out: this.out as AudioNode } : null; }
   /** Side of the next notes, -1 left to 1 right. Set it back to 0 afterwards. */
   pan = 0;
 
