@@ -1,7 +1,7 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import type { Shape } from '../../world/build/shape';
-import { fill, planks, ring } from '../exteriors/arches';
+import { fill, path, planks, ring } from '../exteriors/arches';
 import { group, SERIF, box, write, type Draw, type Kit, type Place } from '../exteriors/kit';
 import { flat, skirt, type XZ } from '../exteriors/roofs';
 import { arc, course, CUT, ledge, mass, pole, Q, sashes, sheet } from './northcenter-parts';
@@ -61,7 +61,7 @@ function bell(k: Kit) {
   }, { low: 0.3, roof: 0xa9a399 });
   // Walls of the wing beside the towers, the chimney, steps.
   const q = k.at(-3042, -3290, 0, y0); q.draw.cyl(0, 0, 13, 24, 1.15, 0.95, 10, RED, B); for (const y of [22.6, 24]) q.draw.cyl(0, 0, y, y + 0.35, 1.15, 1.15, 10, STONE, CUT);
-  const s = k.wall(-3002.62, -3269.09, -3002.85, -3284.96, y0); for (let i = 0; i < 2; i++) s.floor(0, -3.6 - 0.4 * (1 - i), 2.4 - i * 0.8, 3.6 + 0.4 * (1 - i), 0.17 * (i + 1), 0xbfb6a5, CUT, 0.5); const f = k.at(-2990.5, -3262, 0); pole(f, 0, 0, 10.5);
+  const s = k.wall(-3002.62, -3269.09, -3002.85, -3284.96, y0); for (let i = 0; i < 2; i++) s.floor(0, -3.6 - 0.4 * (1 - i), 2.4 - i * 0.8, 3.6 + 0.4 * (1 - i), 0.17 * (i + 1), 0xbfb6a5, CUT, 0.5); path(s, 2.3, 16, -1.9, 1.9, 0xc9c1b1); const f = k.at(-2990.5, -3262, 0); pole(f, 0, 0, 10.5);
 }
 function wing(k: Kit, y0: number) {
   const H = 11.2, metal = 0xb4b9bb, brick = 0x6e413b, bar = 0x4b5256;
