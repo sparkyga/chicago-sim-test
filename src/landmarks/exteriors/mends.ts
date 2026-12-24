@@ -5,9 +5,9 @@ import { paving } from './crossings';
 import { group, type Kit } from './kit';
 import type { XZ } from './roofs';
 
-/** Places where the survey or the map is wrong about a street: houses that hang over it, trenches and tunnels that eat into it. The check for all of them is
- *  the suite `ways-clear`, which drives every lane of the traffic. */
-const CUT = M.CONCRETE, { abs, max, min } = Math;
+/** Places where the survey or the map is wrong about a street: houses that hang over it or stand in it, a tunnel that eats into it. The check for all of them
+ *  is the suite `lanes`, which drives every lane of the traffic. Holes in the ground alone are mended in the data (pipeline/grade_streets.py). */
+const CUT = M.CONCRETE, { abs, max } = Math;
 
 /** Walkways between two houses: outline, underside, roof. */
 const HANGING: { at: XZ; ring: XZ[]; under: number; top: number }[] = [
@@ -46,17 +46,15 @@ function tunnel(k: Kit) {
 /** Legs under the walkway over Division Street, on both sidewalks. */
 function legs(k: Kit) { const p = k.at(-3012.6, 1888, 0, 0), y = 11.4; for (const [o, d] of [[-16.6, 1.4], [16.6, 1.4]]) for (const s of [-3.6, 3.6]) { const g = p.under(s, o); p.box(s, (g - 0.4 + y) / 2, o, 0.9, y - g + 0.4, d, 0xb0a594, CUT); } }
 
-const flat = (x: number, z: number, line: XZ[]) => { let best = 1e9; for (let i = 0; i + 1 < line.length; i++) { const [a, b] = [line[i], line[i + 1]], ux = b[0] - a[0], uz = b[1] - a[1], f = max(0, min(1, ((x - a[0]) * ux + (z - a[1]) * uz) / (ux * ux + uz * uz))); best = min(best, Math.hypot(a[0] + ux * f - x, a[1] + uz * f - z)); } return best; };
-/** Where the slope of a bank lies on the lanes of an expressway: the line of the lanes, how far to both sides, and the height of the road. */
-const TRENCH: { line: XZ[]; half: number; y: number }[] = [{ line: [[-867.5, 2256], [-861.3, 2275], [-855.5, 2292]], half: 5, y: -0.12 }, { line: [[-824, 2244], [-829, 2230], [-835, 2214]], half: 3.6, y: 0.05 }];
-/** Where a ramp in a trench beside the Drive takes the outer lane down with it: the edge of the pavement, and the height along it by z. */
-const LANE: XZ[] = [[2199, 1968], [2189.6, 1955.3], [2183.6, 1946.3], [2177.6, 1936.2], [2170.6, 1922.5], [2163, 1905]];
+
+/** Beyond the line the slope of a bank lies on the lanes of the Kennedy: two points on the middle of them, how far to both sides, and the height of the road. */
+const MOUND = { a: [-867.5, 2256], b: [-855.5, 2292], half: 5, y: -0.12 };
 
 export function mends(g: Game) {
   const W = g.world;
   for (const { at, ring, under, top } of HANGING) { W.hang(at[0], at[1], under, top); W.clearing(ring, { trees: false, furniture: false, cars: false, doors: true }); }
   group(g, 'walkway', -3012.6, 1888, 'chunk', legs);
-  W.cut(-1475.3, 352.3); // the lift to the platform at Clybourn stands on the map in the middle of Ashland Avenue
+  W.cut(-1475.3, 352.3); W.cut(-2125, 1259.7); // the lift to the platform at Clybourn stands on the map in the middle of Ashland Avenue, the signal box over the tracks at Damen on Honore Street
   const { x, z, road: [r0, r1], half, floor } = TUNNEL;
   W.lower([x - 34, z - 34, x + 34, z + 34], (a, b) => { const [s, t] = into(a, b); const under = s > r0 - 0.9 && s < r1 + 0.9; return abs(t) < half + (under ? 7.6 : 1.4) && s > r0 - 9 && s < r1 + 9 ? floor : 1e3; }); // the ground is drawn in pieces of some metres, so it is cut wider than the tunnel where the road hides it
   W.raise([x - 34, z - 34, x + 34, z + 34], (a, b) => { const [s, t] = into(a, b); return abs(t) > half + 8 && abs(t) < 28 && s > r0 - 0.8 && s < r1 + 0.8 ? 6.1 - max(0, abs(t) - 14) * 0.008 : -99; });
@@ -65,6 +63,5 @@ export function mends(g: Game) {
   W.level([back(r0 - 1.5, -28), back(r1 + 1.5, -28), back(r1 + 1.5, 28), back(r0 - 1.5, 28)], [...back(0, -28), ...back(0, 28)], [[0, 6], [14, 6.1], [42, 6.1], [56, 6]]);
   W.lamp(x, z, 9, 90);
   group(g, 'harbortunnel', x, z, 'chunk', tunnel);
-  for (const { line, half: h, y } of TRENCH) { const X = line.map((q) => q[0]), Z = line.map((q) => q[1]); W.lower([min(...X) - 8, min(...Z), max(...X) + 8, max(...Z)], (a, b) => (flat(a, b, line) < h ? y : 1e3)); }
-  W.raise([2150, 1905, 2204, 1968], (a, b) => { let i = 0; while (i < LANE.length - 2 && LANE[i + 1][1] > b) i++; const [p, q] = [LANE[i], LANE[i + 1]], e = p[0] + ((q[0] - p[0]) * (p[1] - b)) / (p[1] - q[1]); return a < e + 1 && a > e - 9 ? 3.79 + (b - 1905) * 0.0042 : -99; });
+  { const { a: [x0, z0], b: [x1, z1], half: h, y } = MOUND, l = Math.hypot(x1 - x0, z1 - z0); W.lower([x0 - 8, z0, x1 + 8, z1], (a, b) => (abs((a - x0) * (z1 - z0) - (b - z0) * (x1 - x0)) / l < h ? y : 1e3)); }
 }
