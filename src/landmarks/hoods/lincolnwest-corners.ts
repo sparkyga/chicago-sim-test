@@ -61,7 +61,7 @@ export function bissell(k: Kit) {
   turret(k, -189.3, 197.6, 5.4, { r: 1.95, y0: 4.7, y1: 14.9, sills: [5.4, 8.5, 11.8], h: 1.95, body: 0x8e9197, trim: 0xa3a6ab, panel: 0x858890, frame: 0xdad8d0, to: Q / 2, bowl: 0.7, roof: 0x777a80 });
   pediment(k, [-196.2, 198], [-190.8, 197.8], 5.4 + 14.3, 2.6, 4.6, 1.7, 0x75322d, 0x2f2d2c);
   bays(k, [-168.4, 198.5], [-164.4, 198.4], 5.47, { w: 4.3, d: 0.6, square: true, y0: 4.7, y1: 12.9, sills: [5.4, 8.9], h: 2, body: 0x37383a, trim: 0x4b4d50, panel: 0x2f3032, frame: 0x6c6e70, pair: true, hat: 'tall', roof: 0x4a4b4e }, [2]);
-  bays(k, [-237.3, 198.7], [-229.4, 198.6], 5.41, { w: 2.9, d: 1.25, square: true, y0: 4.7, y1: 16.9, sills: [5.5, 8.9, 12.2], h: 2.05, body: 0xb7af9e, trim: 0xcbc3b1, frame: 0xdedacd, code: M.STONE }, [6.3]);
+  turret(k, -231.6, 198, 5.41, { r: 2.35, n: 8, y0: 4.7, y1: 12.9, sills: [5.4, 8.9], h: 2, body: 0x4a4b4a, trim: 0x5d5e5c, panel: 0x414241, frame: 0x8d8c86, to: Q / 2, span: 1.8, bowl: 0.6, crown: 'cone', top: 3.6, roof: 0x47494c });
 }
 /** The row south-east of Bissell: green, red, blue, mint. Nothing else in the city is as colourful. */
 export function lindau(k: Kit) {
@@ -229,4 +229,29 @@ export function row2149(k: Kit) {
   const a: XZ = [-479.9, -179], b: XZ = [-479, -141.2], p = k.wall(...a, ...b, 5.65), D = p.draw, l = long(a, b), n = 6, wh = 0xe8e5dc;
   for (let i = 0; i < n; i++) { const z = -l / 2 + (l * (i + 0.5)) / n + (i % 2 ? 1.5 : -1.5), x = 0.75; D.box(x - 0.35, 2.55, z, 0.7, 3.3, 2.3, wh, 0, 'b'); D.box(x - 0.3, 4.35, z, 0.95, 0.3, 2.6, wh); for (const s of [1, -1]) { D.box(x + 0.03, 2.3, z + s * 0.48, 0.06, 2.5, 0.8, 0x26241f); win(D, x + 0.05, 1.6, z + s * 0.48, 0.55, 1.7, { cols: 1, rows: 1, frame: 0x26241f, sill: false, lit: i % 2 === 0 }); } for (const u of [-0.98, 0, 0.98]) D.box(x + 0.08, 2.4, z + u, 0.12, 2.9, 0.16, wh, 0, 'k');
     D.box(0.5, 0.35, z, 1, 1.3, 2.2, 0x4a4743, M.CONCRETE, 'b'); for (let j = 0; j < 5; j++) D.box(1.15 + j * 0.28, (0.82 - j * 0.17) / 2 - 0.1, z, 0.3, 0.82 - j * 0.17 + 0.2, 1.9, 0x4a4743, M.CONCRETE, 'kb'); p.bump(0, 1, z - 1.1, z + 1.1, -0.3, 1); for (const s of [1, -1]) D.beam([0.95, 1.9, z + s * 0.95], [2.4, 0.95, z + s * 0.95], 0.05, DARK); }
+}
+
+/** 939 W Armitage: pale stone, four storeys high and hardly six metres wide, with a stepped tower of bays right beside the platform of the L. */
+export function n939(k: Kit) {
+  const a: XZ = [-203.7, 218.1], b: XZ = [-208.9, 218], o = { body: 0xb9bdbe, trim: 0xd3d6d4, panel: 0xc6c9c8, frame: 0x6a6d6e, code: M.CONCRETE, square: true }, p = bays(k, a, b, 5.46, { ...o, w: 2.5, d: 1.5, y0: 4.7, y1: 15.6, sills: [5.5, 8.9, 12.4], h: 2 }, [3.95]), D = p.frame().draw, z = 2.6 - 3.95;
+  D.box(0.4, 16.4, z, 1.9, 1.5, 2.1, o.body, M.CONCRETE, 'b'); cornice(D, 1.35, 16.7, z, 2.1, 0.45, 0.6, o.trim, { step: 0.4, ends: 0.3 }); D.box(1.37, 16.3, z, 0.06, 0.5, 1.4, o.trim); for (const y of [5.2, 8.6, 12.1]) for (const s of [1, -1]) D.cyl(1.5, z + s * 1.12, y, y + 2.6, 0.11, 0.09, 8, o.trim);
+  cornice(D, 0, 14.6, 1.2, 2.9, 0.5, 0.7, o.trim, { step: 0.4, ends: 0.1 }); D.box(0.06, 15.6, 1.2, 0.14, 0.7, 2.9, o.body);
+}
+/** Willow and Bissell: a small brick house alone on its corner, a black turret, black bays. */
+export function willow(k: Kit) {
+  const o = { body: 0x2f2f31, trim: 0x434447, panel: 0x28282a, frame: 0xc9c7bf, h: 2 }; turret(k, -157.7, 716.1, 5.1, { ...o, r: 2, n: 8, y0: 4.6, y1: 12.7, sills: [5.4, 8.8], to: 0, span: 1.8, bowl: 0.5, roof: 0x2b2b2d });
+  bays(k, [-165.2, 724.6], [-156.9, 716.1], 5.1, { ...o, w: 2.6, y0: 4.6, y1: 11.7, sills: [5.4, 8.8] }, [2.2]);
+}
+/** Clybourn and Wisconsin: the two towers of the long brick block, cream piers and a small curved gable on every side. */
+export function clybourn(k: Kit) {
+  const cr = 0xcfc3a7, br = 0x874a3f;
+  for (const [a, b] of [[[-417.1, 583.6], [-421.9, 578.9]], [[-395, 604.9], [-400.2, 599.7]]] as [XZ, XZ][]) {
+    const p = k.wall(...a, ...b, 4.86), D = p.draw, l = long(a, b), w = l + 0.5, H = 22.8, d = 6.6; D.box(-d / 2 + 0.35, H / 2, 0, d, H, w, br, M.BRICK, 'b'); p.bump(-d + 0.35, 0.35, -w / 2, w / 2, 0, H);
+    for (const [x, z, t, u] of [[0.35, 0, 0, w], [0.35 - d, 0, Math.PI, w], [0.35 - d / 2, w / 2, -Q, d], [0.35 - d / 2, -w / 2, Q, d]]) {
+      p.frame(x, 0, z, t); for (const s of [1, -1]) D.box(0.06, H / 2, s * (u / 2 - 0.5), 0.3, H, 1, cr, M.CONCRETE, 'kb'); D.box(0.12, 17.6, 0, 0.5, 0.5, u + 0.5, cr, M.CONCRETE); D.box(0.2, H, 0, 0.8, 0.5, u + 0.9, cr, M.CONCRETE); win(D, 0.03, 18.7, 0, u - 2.8, 2.8, { cols: 6, rows: 3, frame: DARK, trim: cr, surround: 0.16, lit: true });
+      const n = 8; for (let i = 0; i < n; i++) { const e = (j: number): [number, number] => { const v = 1 - (2 * j) / n; return [v * (u / 2 + 0.3), 0.35 + 1.15 * Math.sqrt(Math.max(0, 1 - v * v * 0.95))]; }, [za, ya] = e(i), [zb, yb] = e(i + 1); D.quad([0.2, H, za], [0.2, H, zb], [0.2, H + yb, zb], [0.2, H + ya, za], br, M.BRICK, true); bar(D, [0.12, H + ya, za], [0.12, H + yb, zb], 0.32, cr); } D.disc(0.24, H + 0.95, 0, 0.24, 4, cr);
+      if (t === 0) { for (const y of [6.6, 10.2, 13.8]) win(D, 0.03, y, 0, 1.7, 2.1, { cols: 2, rows: 3, frame: DARK, trim: cr, sill: true, head: 0.2 }); D.box(0.2, 2.9, 0, 0.5, 6, 4.6, cr, M.CONCRETE, 'b'); D.box(0.47, 1.6, 0, 0.06, 3.2, 2.2, 0x2a3034, M.WINDOW); for (let i = 0; i < 5; i++) D.box(0.46, 4.6 + (2 - Math.abs(i - 2)) * 0.16, (i - 2) * 0.55, 0.05, 0.75, 0.26, 0xa89c82); }
+    }
+    p.frame(); flat(D, [[0.3, w / 2], [0.3, -w / 2], [0.3 - d, -w / 2], [0.3 - d, w / 2]], H + 0.1, 0x77736a);
+  }
 }
