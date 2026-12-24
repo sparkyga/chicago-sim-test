@@ -156,7 +156,7 @@ module.exports = [
       for (let f = 30; f <= 80; f += 2) for (let i = 0; i < 41; i++) { const s = f / 81, dir = d0 + (i / 20 - 1) * 0.12, c = { ...putt.ball(q.x, q.z), y: q.y }; putt.hit(c, dir, s); putt.play(h, c, now + f / 60 + golfer.Golfer.fall(s)); tries.push([f, i, dir, c.state === 'in']); }
       const hits = (f, i) => tries.filter((k) => k[3] && Math.abs(k[0] - f) <= 2 && Math.abs(k[1] - i) <= 2).length; for (const [f, i, dir, ok] of tries) if (ok) { const v = -hits(f, i); if (!best || v < best[0]) best = [v, dir, f]; }
       this.note(best, h.name); P.yaw = h.a - best[1] - Math.PI / 2; this.hold('Space'); await this.run((best[2] - 0.5) / 60 - 1e-3); this.hold('Space', false);
-      await this.till(() => this.peek().state === 'roll' || Math.hypot(this.peek().x - q.x, this.peek().z - q.z) > 0.02, null, 3); this.ball = sim.stage.scene.children.find((o) => o.name === 'lawn-ball'); const b = this.ball.position; this.v = [-Math.sin(P.yaw - Math.PI / 2), -Math.cos(P.yaw - Math.PI / 2)]; /* the way it rolls takes over from here at once */
+      await this.till(() => this.peek().state === 'roll' || Math.hypot(this.peek().x - q.x, this.peek().z - q.z) > 0.02, null, 3); this.ball = sim.stage.scene.children.find((o) => o.name === 'lawn-ball'); const b = this.ball.position; this.v = [-Math.sin(P.yaw), -Math.cos(P.yaw)];
       const left = () => course.ahead(h, this.peek().x, this.peek().z).left; let tick = 0; await this.till(() => { if (tick++ % 12 === 0) this.note(left(), this.peek().state); return left() < this.LEFT; }, () => this.lens(), 9); this.note(left());
     },
     LEFT: 2.6, // metres to the cup when the shot begins: the ball drops at 1.4 s
