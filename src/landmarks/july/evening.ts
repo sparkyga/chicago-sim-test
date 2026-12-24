@@ -72,7 +72,7 @@ export class Evening {
   /** The show waits for an answer, but not for ever. */
   private async menu() {
     const { g, act } = this, here = () => g.act === act && !this.ended; this.cast.stare(true, [this.cast.eddie]); this.said = 30;
-    const wait = (p: Promise<number | null>, or: number) => { this.asking = 14; return Promise.race([p, new Promise<number>((r) => { this.tired = () => r(or); })]).then((v) => { this.asking = 0; return v ?? or; }); };
+    const wait = (p: Promise<number | null>, or: number) => { this.asking = 14; return Promise.race([p, new Promise<number>((r) => { this.tired = () => { r(or); g.unask(); }; })]).then((v) => { this.asking = 0; return v ?? or; }); };
     const dish = await wait(g.ask('Eddie', 'Burger or hot dog?', ['Burger', 'Hot dog'], 'You choose'), 0); if (!here()) return;
     const red = await wait(g.ask('Eddie', 'Ketchup?', ['Yes', 'No'], 'You choose'), 1); if (!here()) return;
     this.said = 0; const what = dish === 1 ? 'hotdog' : 'burger', e = this.cast.eddie;
@@ -146,7 +146,7 @@ export class Evening {
   private powder(q: Member) { this.g.fx.burst(q.p.x, q.y + 0.8, q.p.z, 12, 1.5, { color: [0xf2f6fc, 0xe2eaf4], size: 0.22, life: 0.9, up: 0.3, fall: 1.4, alpha: 0.5, grow: 0.3 }); }
 
   private done(full: boolean) {
-    if (this.ended) return; this.ended = true; this.next(null); this.g.ambience.hush = 0; this.asking = 0; this.tired = null; this.jobs.length = 0; for (const q of this.cast.all) q.h.stop(false);
+    if (this.ended) return; this.ended = true; if (this.asking > 0) this.g.unask(); this.next(null); this.g.ambience.hush = 0; this.asking = 0; this.tired = null; this.jobs.length = 0; for (const q of this.cast.all) q.h.stop(false);
     if (full) this.mine.carry(118); else this.mine.clear();
     const r = this.ring.r; this.leaving = { from: r, t: 0, seconds: full || r < 1 ? 0.05 : 4 }; if (!full) this.ring.morning(4);
     this.finish(full);

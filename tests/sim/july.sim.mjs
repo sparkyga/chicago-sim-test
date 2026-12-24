@@ -55,6 +55,12 @@ async function sit(each = () => {}, pick = ['Digit1', 'Digit1']) {
   const at = [P.x, P.z]; s.hold(['KeyW'], 2.5); t.ok(Math.hypot(P.x - at[0], P.z - at[1]) > 2, 'one can walk'); s.run(131, null, 1 / 12); t.ok(!live.steps.on && !G.avatar.carrying && !find('july-steps'), 'two minutes later both are gone');
   await street(); s.run(1); t.ok(G.spell.on === null && Math.abs(G.patch.r - R.still) < 1e-6 && kids() === 'july-square', `nothing is left but the square (${kids()})`); t.ok(!BARS.length, 'no bar across the street');
 }
+// ---------------------------------------------------------------- no answer --
+{
+  store.data.counts.july = 0; await street(); s.run(0.4); s.tap('KeyE'); const e = live.evening; let open = 0; for (let i = 0; i < 180 && e.t < 57; i++) { s.run(0.5, null, 1 / 16); if (G.asking) open += 0.5; await pause(); }
+  t.ok(open > 26 && open < 30 && !G.asking && e.t >= 57 && e.mine.what === 'burger', `whoever says nothing gets a burger, and no question stays on the screen (asked for ${open} s, ${e.mine.what})`);
+  s.tap('KeyE'); s.run(5, null, 1 / 16); await street(); s.run(0.4); s.tap('KeyE'); const f = live.evening; f.act.cues.skip(46.5); for (let i = 0; i < 20 && !G.asking; i++) { s.run(0.2); await pause(); } const was = !!G.asking; G.leaveAct(); s.run(5, null, 1 / 16); t.ok(was && !G.asking && !G.act, 'nor when somebody leaves in the middle of one');
+}
 // ------------------------------------------------------------------- again --
 {
   const heard = new Set(), odd = []; const lines = [];
