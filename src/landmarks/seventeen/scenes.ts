@@ -241,14 +241,17 @@ export const SCENES: Record<number, Scene> = {
   // ------------------------------------------------------------ 15: the pool on the roof of the garage, four floors up under seventeen more
   15: {
     call: 'There is a pool on a roof on Stone Street, and somebody in it.',
-    posture: 'peer', asleep: 'back', line: 'It says it will take the elevator.',
+    posture: 'peer', asleep: 'back', line: 'It says it will take the elevator.', posts: [[-2.9, -9.6, 0.12, 2.5], [-2.9, -8.8, 0.3, 2.5], [-0.9, -9.6, 0.12, 2.5], [-0.9, -8.8, 0.3, 2.5], [-1.9, -10.5, 0.9, 2.5]],
     y: (o) => o.g.world.floor(1981, 1757, 30).y,
     reach: (o) => (o.g.player.y > o.y - 3 ? o.near < 16 : o.near < 30 && lookingAt(o)),
     props: (S, _T, o) => {
       // Frame of the scene: x is east, over the edge; the pool lies behind it.
       for (const [x, z, w, d] of [[-7.6, 5.4, 8.6, 0.35], [-7.6, -7.2, 8.6, 0.35], [-3.4, -0.9, 0.35, 12.8], [-11.8, -0.9, 0.35, 12.8]]) S.box(x, 0.13, z, w, 0.3, d, 0xd9d3c4, M.STONE); S.box(-7.6, 0.16, -0.9, 8.2, 0.08, 12.3, 0x49b8d0, M.POOL);
       S.cyl(-0.9, 1.3, 0, 2.3, 0.03, 0.03, 6, 0xe9e2cf); for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU, b = ((i + 1) / 12) * TAU, e = (t: number) => [-0.9 + cos(t) * 1.35, 1.95, 1.3 + sin(t) * 1.35]; S.quad(e(b), e(a), [-0.9, 2.42, 1.3], [-0.9, 2.42, 1.3], i % 2 ? 0xd8443a : 0xf4f1e8, 0, true); }
-      S.box(-2.4, 0.28, 1.2, 1.9, 0.08, 0.6, 0xe0a63a); void o;
+      S.box(-1.95, 0.28, 2.6, 1.5, 0.08, 0.6, 0xe0a63a);
+      // The top of the elevator, at the end of the deck, with its doors toward the pool.
+      const c = 0xc9c2b4, X = -1.9, Z = -9.6; S.box(X, 1.25, Z - 0.95, 2.1, 2.5, 0.12, c); for (const s of [-1, 1]) { S.box(X + s * 1.0, 1.25, Z, 0.12, 2.5, 1.9, c); S.box(X + s * 0.84, 1.05, Z + 0.9, 0.42, 2.1, 0.12, c); } S.box(X, 2.3, Z + 0.9, 2.1, 0.44, 0.12, c); S.box(X, 2.54, Z, 2.25, 0.1, 2.05, 0x8f897c); S.box(X, 0.03, Z, 1.9, 0.05, 1.8, 0x5a4a3c); S.box(X, 2.4, Z, 1.2, 0.03, 1.2, 0xfff1cf, M.LIT); board(o, 0.9, 0.2, X, 2.28, Z + 0.97, -PI / 2, (q, w, h) => { q.fillStyle = '#2a2f31'; q.fillRect(0, 0, w, h); text(q, 'ELEVATOR', w / 2, h * 0.55, h * 0.7, '#f3d48a'); }, 0.5);
+      for (const s of [-1, 1]) thing(o, `door${s}`, (D) => D.box(X + s * 0.315, 1.04, Z + 0.88, 0.63, 2.08, 0.05, 0xaeb4b6, M.METAL));
     },
     ready: (o) => {
       thing(o, 'mat', (S) => { for (let i = 0; i < 6; i++) S.tube([[-0.95, 0.07, -0.36 + i * 0.145], [0.8, 0.07, -0.36 + i * 0.145]], [0.075, 0.075], 7, i % 2 ? 0xf4d35e : 0xee964b, M.GLOSS); S.tube([[0.88, 0.12, -0.4], [0.88, 0.12, 0.42]], [0.12, 0.12], 8, 0xf4d35e, M.GLOSS); }, { loose: true });
@@ -261,8 +264,12 @@ export const SCENES: Record<number, Scene> = {
       if (up !== !!c.up) { c.up = up ? 1 : 0; L.body.settle(); } wear(o, o.parts.shades); return true;
     },
     pause: 1.2,
-    down: (o) => { o.L.body.free = false; o.L.hold('stand', 5); const [x, z] = spot(o, -5, 2); if (o.mind.up) splash(o, o.L.x, o.y + 0.2, o.L.z, 30); o.L.leap([x, o.y, z], 0.6, 1, () => { if (o.g.player.y > o.y - 3) { o.s.way.length || o.s.way.push(spot(o, -10, 6), spot(o, -14, 12)); o.walk(); } else o.phase = 'home'; }); },
-    off: (o) => wear(o, o.parts.shades),
+    down: (o) => { o.L.body.free = false; o.L.hold('stand', 5); const [x, z] = spot(o, -1.8, -1.5); if (o.mind.up) splash(o, o.L.x, o.y + 0.2, o.L.z, 30); o.L.leap([x, o.y, z], 0.6, 1, () => { if (o.g.player.y > o.y - 3) { o.s.way.length = 0; o.s.way.push(spot(o, -1.9, -6.2), spot(o, -1.9, -9.5)); o.walk(); } else o.phase = 'home'; }); },
+    // It does take the elevator: the doors open for it, and shut.
+    off: (o, dt) => {
+      wear(o, o.parts.shades); const m = o.mind, L = o.L, near = audio.near(L.x, L.z, 25); m.door ??= 0; const inside = o.way.i > 1; if (inside && !m.in) { m.in = o.t; } if (o.way.i > 0 && !m.ding) { m.ding = 1; audio.tone(988, 0.12 * near, 0.9, 'sine'); audio.tone(784, 0.1 * near, 1.1, 'sine', 0.35); }
+      const open = o.way.i > 0 && !(m.in && o.t > m.in + 0.9) ? 1 : 0; m.door += max(-dt * 1.3, min(dt * 1.6, open - m.door)); for (const s of [-1, 1]) o.parts[`door${s}`].position.x = s * 0.62 * m.door; if (m.in && o.t > m.in + 0.9 && m.door < 0.02) { L.shown = false; o.phase = 'home'; }
+    },
   },
   // ------------------------------------------------------------ 16: Dog Beach
   16: {

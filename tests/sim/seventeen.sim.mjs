@@ -4,6 +4,8 @@ import { boot, pause, suite } from './boot.mjs';
 import { heard } from '../../src/landmarks/seventeen/lion';
 import { OUT } from '../../src/landmarks/seventeen/outing';
 import { STRAYS } from '../../src/landmarks/seventeen/plan';
+import { POSTURES, Sealion } from '../../src/anim/sealion';
+import { sealion } from '../../src/landmarks/seventeen/body';
 import { U } from '../../src/render/materials';
 import { HELD, TAKEN } from '../../src/landmarks/musicbox/show';
 
@@ -16,6 +18,15 @@ const { hypot, atan2, PI, cos, sin } = Math, some = (l) => (l.length ? `: ${l.sl
   t.ok(hoods.length === 17 && new Set(hoods).size === 17 && all.every((h) => h === 'Lincoln Park' || hoods.includes(h)), `one in each of the ${hoods.length} neighborhoods that are not the zoo's`);
   t.ok(!wrong.length, `each in the neighborhood that the journal names${some(wrong)}`);
   t.ok(STRAYS.map((q) => q.midi).join() === '60,72,69,67,64,67,62,60,72,69,67,64,67,69,68,69,64' && STRAYS.every((q, i) => q.on === STRAYS.slice(0, i).reduce((a, b) => a + b.beats, 0)), 'their notes are the first seventeen of the song, one after the other');
+}
+// ---------------------------------------------------------------- the animal
+{
+  const dt = 1 / 60, bad = [], { bones } = sealion({ size: 1, hex: 0 }); let slide = 0, deep = 0, steps = 0;
+  for (const [name, v, spin] of [['gallop', 1.6, 0], ['stroll', 0.7, 0], ['curve', 1.6, 0.7], ['turn', 0, 1.4]]) {
+    const S = new Sealion(bones, 0.85); let x = 0, z = 0, a = 0, was = null; S.eye = 0; for (let i = 0; i < 600; i++) { a += spin * dt; x += cos(a) * v * dt; z -= sin(a) * v * dt; S.update(dt, x, z, a, v); if (i > 60) { S.spots.forEach((p, k) => { if (was && S.down[k] && was[k][3]) slide = Math.max(slide, hypot(p[0] - was[k][0], p[2] - was[k][2])); if (was && S.down[k] && !was[k][3]) steps++; deep = Math.min(deep, p[1]); }); if (!S.P.m.every(Number.isFinite)) bad.push(name); } was = S.spots.map((p, k) => [p[0], p[1], p[2], S.down[k]]); }
+  }
+  for (const [id, P] of Object.entries(POSTURES)) { const S = new Sealion(bones, 1); S.want = P; S.free = P.roll > 0 || id === 'swim' || id === 'bob'; S.eye = 0; for (let i = 0; i < 200; i++) S.update(dt, 0, 0, 0, 0); if (!S.P.m.every(Number.isFinite)) bad.push(id); if (!S.free) for (const [b, bx] of [['head', 1.0], ['belly', 0], ['hip', -0.5], ['tail', -0.7]]) { S.P.at(bones.id[b], bx, 0, 0); if (S.P.y < 0.03) bad.push(`${id}: ${b} at ${S.P.y.toFixed(2)}`); } }
+  t.ok(slide < 0.002 && deep > -0.001 && steps > 60 && !bad.length, `flippers stay where they land, also on curves and turning on the spot (${(slide * 1000).toFixed(1)} mm, ${steps} steps), and no posture sinks into the ground${some(bad)}`);
 }
 /** Stand beside it on side k of three, as far as the ground allows, or below it for those that are high up. */
 const beside = async (q, o, k) => {

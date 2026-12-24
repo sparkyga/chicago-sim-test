@@ -61,7 +61,7 @@ export class Sealion {
   private readonly lids = new Lids();
   private readonly s = new Float64Array(12); private readonly up = new Float64Array(9);
   private t = Math.random() * 50; private w = 0; private go = 0; private barks = 9; private long = 0.3; private hard = 1; private ny = 0; private nu = 0; private nt = 0; private bend = 0; private a = NaN; private first = true; private wag = 0;
-  private x0 = NaN; private z0 = NaN; private readonly from: number[][] = [[0, 0], [0, 0], [0, 0], [0, 0]]; private wasDown = [true, true, true, true];
+  private x0 = NaN; private z0 = NaN; private readonly from: number[][] = [[0, 0], [0, 0], [0, 0], [0, 0]]; private wasDown = [true, true, true, true]; private readonly hop = [-1, -1, -1, -1]; private dt = 0;
 
   constructor(readonly k: LionBones, readonly size = 1) {
     this.P = new Puppet(k.joints); this.P.size = size;
@@ -76,7 +76,7 @@ export class Sealion {
   /** `v` is the speed over ground or through water, `a` the heading as in Shape.at. `floor` is the height of the ground against the animal's own place. */
   update(dt: number, x: number, z: number, a: number, v = 0, floor?: (x: number, z: number) => number) {
     if (!(dt >= 0)) return; if (dt > 0.12) dt = 0.12;
-    const { P: B, k: { id }, s, size: S, want: W } = this, first = this.first, near = (r: number) => (first ? 1 : gain(r, dt)); this.first = false; this.t += dt;
+    const { P: B, k: { id }, s, size: S, want: W } = this, first = this.first, near = (r: number) => (first ? 1 : gain(r, dt)); this.first = false; this.t += dt; this.dt = dt;
     if (Number.isNaN(this.a) || first) this.a = a;
     const turn = dt > 0 ? clamp((((a - this.a + PI) % TAU) + TAU) % TAU - PI, -0.3, 0.3) / dt : 0; this.a = a; this.bend += (clamp(turn * 0.16, -0.3, 0.3) - this.bend) * near(5);
     const swims = this.free, walk = swims ? 0 : clamp(v / 0.5, 0, 1); this.go += (walk - this.go) * near(7);
@@ -118,7 +118,12 @@ export class Sealion {
     // Half of the way of one stand lies ahead of where it carries.
     const lead = g * L * stand[1] * 0.5, nx = tx + cos(a) * lead, nz = tz - sin(a) * lead;
     if (this.first || Number.isNaN(this.x0) || hyp(p[0] - tx, 0, p[2] - tz) > 1.6 * L + 0.9 * this.size) { p[0] = nx; p[2] = nz; }
-    if (g < 0.05) { const d = hyp(p[0] - tx, 0, p[2] - tz); this.down[i] = true; if (d > 0.1 * this.size) { const k = 0.16; p[0] += (tx - p[0]) * k; p[2] += (tz - p[2]) * k; } p[1] = 0; }
+    if (g < 0.05) {
+      // On the spot a flipper stays where it stands until the body has turned too far for it; then it takes a step, and never both of a pair at once.
+      const d = hyp(p[0] - tx, 0, p[2] - tz), h = this.hop;
+      if (h[i] < 0 && d > (i < 2 ? 0.13 : 0.1) * this.size && h[i ^ 1] < 0) { h[i] = 0; f[0] = p[0]; f[1] = p[2]; }
+      if (h[i] >= 0) { h[i] = min(1, h[i] + this.dt / 0.17); const c = h[i] * h[i] * (3 - 2 * h[i]); p[0] = f[0] + (tx - f[0]) * c; p[2] = f[1] + (tz - f[1]) * c; p[1] = sin(h[i] * PI) * 0.07 * this.size; this.down[i] = false; if (h[i] >= 1) { h[i] = -1; p[1] = 0; } } else { this.down[i] = true; p[1] = 0; }
+    }
     else if (on) { this.down[i] = true; if (!this.wasDown[i]) { p[0] = nx; p[2] = nz; } p[1] = 0; } else { if (this.wasDown[i]) { f[0] = p[0]; f[1] = p[2]; } this.down[i] = false; const k = (ph - stand[1]) / (1 - stand[1]), c = k * k * (3 - 2 * k); p[0] = f[0] + (nx - f[0]) * c; p[2] = f[1] + (nz - f[1]) * c; p[1] = sin(k * PI) * 0.13 * this.size; }
     this.wasDown[i] = this.down[i];
   }

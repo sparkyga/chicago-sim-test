@@ -109,7 +109,7 @@ export class Choir {
     else if (near < 2.6) g.prompts.offer({ label: this.lions.size > 1 ? 'Ask them to sing' : 'Ask for a song', dist: near * 0.4 + 0.3, act: () => { this.wait = 70; this.sing(); } });
   }
   private on(dt: number) {
-    const t0 = this.t!, t = (this.t = t0 + dt), B = this.beat, lead = this.full ? 6 : 0, near = this.full ? 1 : audio.near(C[0], C[1] - 11, 80);
+    const t0 = this.t!, t = (this.t = t0 + dt), B = this.beat, lead = this.full ? 6 : 0, near = this.full ? 1 : audio.near(C[0], C[1] - 11, 80); if (near > 0.15) audio.own(); // no other music while they sing
     // The concert has two bars of waltz in front, and the others keep it going underneath.
     if (this.full) while (this.bar < (lead + 28) && t >= this.bar * B) { const k = this.bar++, bar = floor((k - lead) / 3), c = CHORDS[max(0, bar)] ?? CHORDS[0]; if (k % 3 === 0) { audio.hiss(210, 0.9, 0.34, 0.1, 0, 0.003, 'lowpass'); audio.tone(98, 0.1, 0.12, 'sine', 0, 0.003, 70); } else if (k < lead + 27) for (const n of c.slice(0, 2)) { const l = this.lions.get(n); if (l && !SONG.some(([on, m]) => m === n && Math.abs(on + lead - k) < 3)) { l.body.bark(0.1, 0.45); ork(l.midi, 0.24, { long: 0.07, size: l.look.size, clean: 0.8, side: (l.x - C[0]) / -9 }); } } }
     while (this.i < SONG.length && t >= (SONG[this.i][0] + lead) * B) { const [, n] = SONG[this.i++], l = this.lions.get(n), s = STRAYS[n - 1]; if (l) l.bark({ long: min(1.5, s.beats * B * 0.82), clean: this.full ? 0.7 : 0.6, level: this.full ? 1 : 0.8, reach: 80, side: ((l.x - C[0]) / -9) * 0.7 }); }
