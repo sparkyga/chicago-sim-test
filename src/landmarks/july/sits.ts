@@ -1,15 +1,14 @@
 /** What the twelve neighbors do with themselves: one quiet loop for each, and on top of it what all of them have in common now and then.
  *  Look at them: node tests/tools/strip.mjs out.png --sides quarter,front --n 10 --to 20 --with src/landmarks/july/sits.ts move:GRILLS */
 import type { Motion } from '../../anim/clips';
-import { alive, bell, clamp, drift, hand, ramp, span, tip } from '../../anim/cut';
-import { Flow, flow as flows, type Stage } from '../../anim/flow';
-import { drawn } from '../../anim/gestures';
+import { alive, bell, clamp, hand, ramp, span, tip } from '../../anim/cut';
+import { flow as flows, type Stage } from '../../anim/flow';
 import { seated, type Fill } from '../../anim/habits';
 import { B, Body, type V3 } from '../../anim/rig';
 import { ANKLE, nudge } from '../../anim/solve';
 import { speech, type Speech } from '../../anim/speech';
 
-const { sin, cos, min, max, abs, PI } = Math;
+const { sin, max, PI } = Math;
 const loop = (stages: readonly Stage[], top?: (t: number, b: Body) => void, k = 0.9, seed = 0.3, sits = true) => { let at = 0; return flows(stages.map((s) => ({ ...s, t: (at += s.t) })), { back: 0, loose: true, top: (t, b) => { alive(b, t, k, seed, sits); top?.(t, b); } }); };
 const on = (...f: Fill[]): Fill => (s) => { for (const g of f) g(s); };
 const gaze = (look: number, face = 0, tilt = 0): Fill => (s) => { s.p.look = look; s.p.face = face; s.p.tilt = tilt; };
@@ -120,6 +119,9 @@ export class Habit implements Motion {
   up(on: boolean) { this.skyTo = on && !this.asleep ? 1 : 0; }
   /** Stops in the middle of whatever it is, or goes on. */
   stop(on: boolean) { this.stillTo = on && !this.asleep ? 1 : 0; }
+  /** Holds out what is in the free hand to somebody at `at`, in their own frame, or takes it back. */
+  give(at: V3 | null) { if (at) this.gift = at; this.giveTo = at ? 1 : 0; }
+  private gift: V3 = [0.5, 0.9, 0]; private giveTo = 0; private gives = 0;
   say(line: string) { this.said = { s: speech(line, this.busy === 0 ? 'left' : this.busy === 1 ? 'right' : 'both'), t: 0 }; }
   sample(t: number, o: Pick<Body, 'hips' | 'q'>) {
     const b = TOP, dt = clamp(t - this.last, 0, 0.2), n = this.since; this.last = t;
@@ -145,6 +147,8 @@ export class Habit implements Motion {
       const u = (n.wave += dt), k = span(u, 0, 0.4, WAVE - 0.55, WAVE), w = sin(u * 9.5) * span(u, 0.3, 0.5, 1.7, 2);
       hand(b, free, { at: [HEAD[0] + 0.2, HEAD[1] + 0.06, HEAD[2] + z * (0.25 + 0.05 * w)], palm: [1, 0.05, 0], tips: [0, 1, z * 0.28 * w], bend: [0, -1, z * 0.7], k }); this.grips[free] += (0.06 - this.grips[free]) * k; if (u > WAVE) n.wave = -1;
     }
+    this.gives += clamp(this.giveTo - this.gives, -dt * 2, dt * 1.6);
+    if (this.gives > 0.001) { const k = ramp(this.gives, 0, 1); hand(b, free, { at: this.gift, palm: [0, 0.4, -z], tips: [1, 0.1, 0], bend: [-0.2, -1, z * 0.6], k }); this.grips[free] += (0.6 - this.grips[free]) * k; }
     if (n.laugh >= 0) { const u = (n.laugh += dt), k = span(u, 0, 0.25, 1.1, LAUGH); nudge(b, B.chest, 0.06 * k + 0.045 * k * sin(u * 24), 0, 0); down -= 0.16 * k; side += 0.05 * k; b.solve(B.chest); if (u > LAUGH) n.laugh = -1; }
     if (this.sky > 0.005) { down -= 0.62 * this.sky; nudge(b, B.chest, 0.05 * this.sky, 0, 0); b.solve(B.chest); }
     if (left || down || side) tip(b, left, down, side); else b.solve();
@@ -180,4 +184,3 @@ const show = (w: Sits, f?: (m: Habit, t: number) => void): Motion => { const m =
 export const EDDIES = show('eddie'), CARDSL = show('cardsL'), CARDSR = show('cardsR'), SLEEPS = show('asleep'), HOLDSB = show('holds'), FANSH = show('fans'), EATSL = show('eatsL'), EATSR = show('eatsR'), KITCHEN = show('straddles'), PIANO = show('spins'), BAR = show('tends'), GRILLS = show('cooks');
 const from = (at: number, f: (m: Habit) => void) => { let on = false; return (m: Habit, t: number) => { if (t < at) on = false; else if (!on) { on = true; f(m); } }; };
 export const SWATS = show('eatsR', from(0.1, (m) => m.swat())), WAVES = show('cardsL', from(0.1, (m) => m.wave())), LAUGHS = show('fans', from(0.1, (m) => m.laugh())), SKY = show('holds', from(0.1, (m) => m.up(true))), SAYS = show('eddie', from(0.1, (m) => m.say('Under the snow was ice. Under the ice was the street.')));
-void Flow; void drawn; void drift; void cos; void min; void abs;
