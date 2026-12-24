@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { audio } from '../../core/audio';
 import type { Game } from '../../game/game';
 import type { Room } from '../../render/rooms';
+import { lean } from '../shows/cues';
 import { ease, sit, type Tune } from '../shows/kit';
 import { CUES, type Film, LENGTH } from './film';
 import { CONSOLE, floorAt, HOUSE, builder, MID, PER_ROW, PITCH, ROW0, ROWS, seatAt, STAGE } from './plan';
@@ -37,7 +38,6 @@ export class Show {
   private curtain = 0;
   private cue = 0;
   private clap = 0; private clapT = 0;
-  private fov = 0;
   private spotlight = 0;
   private music: Tune; private piano: Tune;
   private B = builder();
@@ -77,24 +77,22 @@ export class Show {
   }
 
   start(row: number, k: number) {
-    const { g, B } = this, s = seatAt(row, k), [x, , z] = B.world(s.x, 0, s.z - 0.02), y = HOUSE.y + floorAt(s.z), P = g.player, i = row * PER_ROW + k, d = STAGE.screen - s.z, eye = floorAt(s.z) + 1.19, up = Math.atan2(STAGE.low + STAGE.high / 2 - eye, d), yaw = B.yaw((MID - s.x) / d, 1);
+    if (!this.g.claims.take('musicbox', 'film')) return; // something else is on in the house
+    const { g, B } = this, s = seatAt(row, k), [x, , z] = B.world(s.x, 0, s.z - 0.02), y = HOUSE.y + floorAt(s.z), P = g.player, i = row * PER_ROW + k, d = STAGE.screen - s.z, eye = floorAt(s.z) + 1.19, up = Math.atan2(STAGE.low + STAGE.high / 2 - eye, d), yaw = B.yaw((MID - s.x) / d, 1), screen = B.world(MID, STAGE.low + STAGE.high / 2, STAGE.screen);
     this.fold(i, true);
     this.t = 0; this.cue = 0; this.music.rewind(); this.piano.rewind(); this.hands?.film.blank();
     const act = sit(g, {
       x, y, z, yaw, h: 0.45, title: 'Music Box Theatre', leave: 'Leave',
       update: (dt) => { this.run(dt); act.note = this.t! < ORGAN ? 'The lights go down' : this.t! < CURTAIN ? 'At the organ' : this.t! < END ? 'The goat at the gate' : 'The end'; },
-      view: (dt, cam) => {
-        if (!g.first) { if (this.fov) { this.fov = 0; g.stage.lens(); } return false; }
+      view: (_dt, cam) => {
+        if (!g.first) return false;
+        g.rig.first(P.x, P.eyeY, P.z, P.yaw, P.pitch);
         // Lean in a little for the picture, so that it fills the view on any screen.
-        const T = Math.tan, w = (STAGE.high * 4) / 3 / 2, on = this.t !== null && this.t > CURTAIN + 1 && this.t < END + 1, off = Math.abs(Math.atan2(Math.sin(P.yaw - yaw), Math.cos(P.yaw - yaw))) + Math.abs(P.pitch - up) * 0.8;
-        const fit = (Math.max(2 * Math.atan((STAGE.high / 2) * 1.16 / d), 2 * Math.atan(T(Math.atan((w * 1.1) / d)) / cam.aspect)) * 180) / Math.PI, want = on && off < 0.5 ? Math.min(g.settings.fov, fit) : g.settings.fov;
-        if (!this.fov) this.fov = g.settings.fov;
-        this.fov += (want - this.fov) * (1 - Math.exp(-1.7 * dt));
-        cam.position.set(P.x, P.eyeY, P.z); cam.rotation.set(P.pitch, P.yaw, 0);
-        if (Math.abs(cam.fov - this.fov) > 0.01) { cam.fov = this.fov; cam.updateProjectionMatrix(); }
+        const t = this.t;
+        if (t !== null) lean(g, cam, screen, (STAGE.high * 4) / 3, STAGE.high, ease(t, CURTAIN + 0.8, CURTAIN + 3.4) * (1 - ease(t, END + 0.4, END + 1.8)));
         return true;
       },
-      done: () => { this.t = null; this.fold(i, false); if (this.fov) { this.fov = 0; g.stage.lens(); } },
+      done: () => { this.t = null; this.fold(i, false); g.claims.give('musicbox', 'film'); },
     });
     const pose = act.pose!;
     act.pose = (dt) => { pose(dt); g.avatar.root.visible = !g.first; };
