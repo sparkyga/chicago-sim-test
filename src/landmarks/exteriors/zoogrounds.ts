@@ -2,7 +2,7 @@ import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import { inRing } from '../../world/collision';
 import { C } from '../../world/classes';
-import { flood, repave } from '../ground';
+import { flood, repave, thaw } from '../ground';
 import { dice } from '../shows/kit';
 import { BOWLS as STEPS, hall } from '../zoo/lionhouse';
 import { PENS, WATER } from '../zoo/pens';
@@ -120,6 +120,7 @@ export function zooGrounds(g: Game) {
   repave(g, PENS.giraffe.ring as XZ[], to(C.LAWN), true); repave(g, worn(PENS.giraffe.ring as XZ[], 9, 0.2, 2.4), to(C.INFIELD), true); repave(g, worn(PENS.dog.ring as XZ[], 12, 1.5, 6), to(C.DIRT), true);
   // Grey slabs of the map in the seal pool, and the lawn in the beds.
   flood(g, Array.from({ length: 24 }, (_, i): XZ => [1294.5 + Math.cos(i * 0.2618) * 13.4, -166.6 + Math.sin(i * 0.2618) * 13.4]), [C.ROCK], C.POND, 5.26, true);
+  thaw(g, Array.from({ length: 24 }, (_, i): XZ => [1294.5 + Math.cos(i * 0.2618) * 16, -166.6 + Math.sin(i * 0.2618) * 16])); // the seals keep it open
   repave(g, BASIN, { [C.LAWN]: C.PAVED, [C.GRASS]: C.PAVED }, true);
   for (const r of [...MALL, ...BEDS]) { repave(g, shift(r, 1.1), { [C.LAWN]: C.PLAZA, [C.GRASS]: C.PLAZA }, true); repave(g, r, { [C.LAWN]: C.TIES, [C.GRASS]: C.TIES, [C.FLOWERS]: C.TIES, [C.PLAZA]: C.TIES }, true); }
   // The beds and bowls in three parts, with a plainer version of the plants from further away.

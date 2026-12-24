@@ -41,6 +41,19 @@ export function flood(g: Game, ring: XZ[], from: number[], water: number = C.LAK
   });
 }
 
+/** Water inside an outline is drawn as another class: C.RIVER never gets ice. Swimmers, animals and routes go on as before. */
+export function thaw(g: Game, ring: XZ[], as: number = C.RIVER) {
+  const R = new Float32Array(ring.flat()), X = ring.map((q) => q[0]), Z = ring.map((q) => q[1]), box = [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)];
+  g.world.onChunk.push((c, on) => {
+    if (!on || c.x0 > box[1] || c.x0 + 256 < box[0] || c.z0 > box[3] || c.z0 + 256 < box[2]) return;
+    for (const o of c.group.children) if (o instanceof THREE.Mesh && o.geometry.getAttribute('cls') && !o.geometry.getAttribute('normal')) {
+      const P = o.geometry.getAttribute('position'), K = o.geometry.getAttribute('cls') as THREE.BufferAttribute;
+      for (let i = 0; i < K.count; i++) if (inRing(R, P.getX(i) + c.x0, P.getZ(i) + c.z0)) K.setX(i, as);
+      K.needsUpdate = true;
+    }
+  });
+}
+
 /** Class of the ground in a chunk, as it is now. */
 const ground = (c: Chunk, x: number, z: number) => { const u = Math.floor((x - c.x0) * 2), v = Math.floor((z - c.z0) * 2); return c.cls && u >= 0 && v >= 0 && u < 512 && v < 512 ? c.cls[v * 512 + u] : C.LAKE; };
 /** Earth along the edges where new water meets ground that stays. */
