@@ -15,7 +15,7 @@ export interface Need {
 /** Has the player got there? */
 export const earned = (n: Need | undefined, d: Save) => !n || (n.hunt ? d.door : n.fish ? !!d.fish.got[n.fish] : n.quest ? !!d.quests[n.quest] : n.best ? (n.low ? (d.best[n.best] ?? 1e9) <= (n.at ?? 0) : (d.best[n.best] ?? 0) >= (n.at ?? 0)) : (n.xp ?? 0) <= d.xp);
 
-export interface Item { id: string; name: string; color: number; need?: Need; art?: 'flag' | 'ketchup' | 'dibs' | '606' | 'goat' | 'stripe' | 'goby' | 'golden' | 'bags' | /** Brought by a module, see anim/wardrobe.ts. */ 'own'; sleeves?: 'long' }
+export interface Item { id: string; name: string; color: number; need?: Need; art?: 'flag' | 'ketchup' | 'dibs' | '606' | 'goat' | 'stripe' | 'goby' | 'golden' | 'bags' | /** Brought by a module, see anim/wardrobe.ts. */ 'own'; sleeves?: 'long'; /** For ways to walk: metres a second. */ pace?: number }
 
 export const SKIN: Item[] = [
   { id: 'porcelain', name: 'Skin tone 1', color: 0xf3cfb3 }, { id: 'light', name: 'Skin tone 2', color: 0xe3ad88 }, { id: 'tan', name: 'Skin tone 3', color: 0xc78a5f },
@@ -59,7 +59,14 @@ export const HATS: Item[] = [
 ];
 export const GLASSES: Item[] = [{ id: 'none', name: 'No glasses', color: 0 }, { id: 'round', name: 'Round glasses', color: 0x2c2c2e }, { id: 'shades', name: 'Sunglasses', color: 0x111214 }];
 
+/** Ways to walk. Every one has the pace at which it looks like somebody who walks that way; running is the same for all. The ids are those of STYLES in anim/gait.ts. */
+export const WALKS: Item[] = [
+  { id: 'plain', name: 'Normal', color: 0, pace: 3.6 }, { id: 'stroll', name: 'Relaxed', color: 0, pace: 1.9 }, { id: 'jaunty', name: 'Jaunty', color: 0, pace: 2.2 }, { id: 'heavy', name: 'Heavy', color: 0, pace: 1.7 }, { id: 'sneak', name: 'Sneaky', color: 0, pace: 1.2 },
+  { id: 'march', name: 'High knees', color: 0, pace: 1.8, need: { xp: 500, text: '500 XP' } }, { id: 'swagger', name: 'Swagger', color: 0, pace: 1.8, need: { xp: 1200, text: '1,200 XP' } },
+  { id: 'zombie', name: 'Zombie', color: 0, pace: 1.4, need: { quest: 'movie', text: 'Stay for a film at the Music Box' } }, { id: 'kicks', name: 'Silly', color: 0, pace: 1.7, need: { xp: 3500, text: '3,500 XP' } },
+];
+
 export const SLOTS: [keyof Look, string, Item[]][] = [
-  ['skin', 'Skin', SKIN], ['hair', 'Hair', HAIR], ['hairColor', 'Hair color', HAIR_COLOR], ['top', 'Top', TOPS], ['bottom', 'Bottom', BOTTOMS], ['hat', 'Hat', HATS], ['glasses', 'Glasses', GLASSES],
+  ['skin', 'Skin', SKIN], ['hair', 'Hair', HAIR], ['hairColor', 'Hair color', HAIR_COLOR], ['top', 'Top', TOPS], ['bottom', 'Bottom', BOTTOMS], ['hat', 'Hat', HATS], ['glasses', 'Glasses', GLASSES], ['walk', 'Walk', WALKS],
 ];
 export const pick = (list: Item[], id: string) => list.find((i) => i.id === id) ?? list[0];
