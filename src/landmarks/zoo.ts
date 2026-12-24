@@ -219,7 +219,7 @@ class Zoo {
 function staff(g: Game) {
   const t = () => g.stage.conditions, cold = () => { const m = t().time.getUTCMonth(); return t().snowCover > 0.25 || m === 11 || m < 2; };
   g.locals.add({
-    id: 'zoo-keeper', name: 'Inez', job: 'zookeeper', x: 1354.2, z: -190.9, yaw: Math.PI, hours: [9, 18],
+    id: 'zoo-keeper', name: 'Inez', job: 'zookeeper', x: 1354.2, z: -190.9, yaw: Math.PI, does: 'sweep', hours: [9, 18],
     folk: { skin: 0xc78a5f, hair: 0x2c1f18, top: 0x5f7350, low: 0x7d745f, accent: 0x5f7350, wear: WEAR.cap | WEAR.longHair },
     lines: [
       'The lions sleep twenty hours a day. Nobody calls them lazy to their face.',
@@ -229,7 +229,7 @@ function staff(g: Game) {
       'If one roars, that is the lion. If two roar, that is still mostly the lion.',
     ],
   }, {
-    id: 'zoo-farmer', name: 'Otto', job: 'farmhand', x: 1352.6, z: 266.2, yaw: 2.7, hours: [8, 18],
+    id: 'zoo-farmer', name: 'Otto', job: 'farmhand', x: 1352.6, z: 266.2, yaw: 2.7, does: 'lean', hours: [8, 18],
     folk: { skin: 0xe3ad88, hair: 0xa9a7a3, top: 0x4f6f9a, low: 0x55606a, accent: 0x9c3b2e, wear: WEAR.vest | WEAR.cap },
     lines: [
       'The gates are open, walk in. The goats will check your pockets.',

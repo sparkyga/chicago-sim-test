@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import * as H from '../anim/habits';
 import type { Motion } from '../anim/clips';
+import { B, Body } from '../anim/rig';
 import type { Hands } from '../anim/speech';
 import { audio } from '../core/audio';
 import type { People, Person } from '../render/people';
@@ -49,8 +50,8 @@ const broom = () => pole((S, y, z) => { S.tube([[0.12, y, z], [1.38, y, z]], [0.
 const fork = () => pole((S, y, z) => { S.tube([[0.3, y, z], [1.36, y, z]], [0.0135, 0.0125], 8, 0xa97f4a); S.tube([[0.24, y, z], [0.34, y, z]], [0.012, 0.018], 7, 0x5b6167); for (const o of [-0.075, 0, 0.075]) S.tube([[0.25, y, z], [0.2, y - 0.012, z + o], [0.0, y - 0.03, z + o * 1.05]], [0.007, 0.0065, 0.003], 5, 0x6d7479, M.GLOSS); });
 /** The same word on both sides, which saves turning it. */
 function paddle() {
-  const g = pole((S, y, z) => { S.tube([[0, y, z], [1.95, y, z]], [0.014, 0.014], 8, 0xd9d4c6); S.tube([[1.78, y - 0.006, z], [1.78, y + 0.006, z]], [0.27, 0.27], 8, 0xe8641f); }), pole0 = g.children[0], [y, z] = FIST(0);
-  for (const k of [1, -1]) { const p = panel(paint(256, 128, (c, w, h) => { c.fillStyle = '#e8641f'; c.fillRect(0, 0, w, h); c.fillStyle = '#1d1f21'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 104px ${DISPLAY}`; c.fillText('SLOW', w / 2, h * 0.55); }), 0.4, 0.2, 0.15); p.position.set(1.78, y - 0.0075 * k, z); p.rotation.set(0, 0, (-Math.PI / 2) * k); if (k < 0) p.scale.y = -1; p.castShadow = false; pole0.add(p); }
+  const g = pole((S, y, z) => { S.tube([[0, y, z], [2.3, y, z]], [0.014, 0.014], 8, 0xd9d4c6); S.tube([[2.13, y - 0.006, z], [2.13, y + 0.006, z]], [0.25, 0.25], 8, 0xe8641f); }), pole0 = g.children[0], [y, z] = FIST(0);
+  for (const k of [1, -1]) { const p = panel(paint(256, 128, (c, w, h) => { c.fillStyle = '#e8641f'; c.fillRect(0, 0, w, h); c.fillStyle = '#1d1f21'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 104px ${DISPLAY}`; c.fillText('SLOW', w / 2, h * 0.55); }), 0.38, 0.19, 0.15); p.position.set(2.13, y - 0.0075 * k, z); p.rotation.set(0, 0, (-Math.PI / 2) * k); if (k < 0) p.scale.y = -1; p.castShadow = false; pole0.add(p); }
   return g;
 }
 const watch = () => made((S) => { S.tube([[0.012, -0.082, -0.028], [0.012, -0.082, -0.042]], [0.027, 0.027], 16, 0xc9cdd0, M.GLOSS); S.tube([[0.012, -0.082, -0.0422], [0.012, -0.082, -0.0432]], [0.022, 0.022], 16, 0xfaf6ea); S.beam([0.012, -0.082, -0.044], [0.02, -0.068, -0.044], 0.003, 0xc0392f); S.tube([[0.038, -0.07, -0.035], [0.05, -0.063, -0.035]], [0.006, 0.006], 7, 0x8b9296, M.GLOSS); S.tube([[-0.012, -0.095, -0.035], [-0.05, -0.08, -0.03], [-0.07, -0.02, -0.03], [-0.06, 0.05, -0.02]], [0.003, 0.003, 0.003, 0.002], 4, 0xb5342c); });
@@ -62,6 +63,45 @@ const rag = () => made((S) => { const P = [[-0.05, -0.05, -0.035], [0.07, -0.06,
 const bottle = () => made((S) => { const [y, z] = FIST(0); S.tube([[-0.2, y, z], [-0.07, y, z], [-0.045, y, z], [0.03, y, z]], [0.038, 0.038, 0.016, 0.014], 12, 0x7fb48c, M.GLOSS); S.box(0.045, y - 0.02, z, 0.028, 0.075, 0.026, 0xf1efe8); S.box(0.014, y - 0.042, z, 0.055, 0.012, 0.014, 0xd8432f); });
 /** Iron plates of the scoreboard, dark green with a white number. */
 function plate() { const g = new THREE.Group(); g.add(made((S) => S.box(0, -0.09, -0.17, 0.34, 0.012, 0.3, 0x24483a))); for (const k of [1, -1]) { const p = sign('7', 0.26, 0.3, '#f4f1ea', '#24483a'); p.position.set(0, -0.09 - 0.008 * k, -0.17); p.rotation.set(0, 0, (-Math.PI / 2) * k); if (k < 0) p.scale.y = -1; p.castShadow = false; g.add(p); } return g; }
+
+/** Something that has a certain place at one moment of a movement: `at` in the frame of the figure, lying the way it was built. From there on it goes with that hand. */
+const SPOT = new Body(), HAND = new THREE.Matrix4(), ONE = new THREE.Vector3(1, 1, 1), QH = new THREE.Quaternion();
+function placed(o: THREE.Object3D, m: Motion, t: number, side: 0 | 1, at: [number, number, number]) {
+  const g = new THREE.Group(), j = side ? B.handL : B.handR; m.sample(t, SPOT); SPOT.solve();
+  HAND.compose(V.fromArray(SPOT.p, j * 3), QH.fromArray(SPOT.w, j * 4), ONE).invert(); HAND.multiply(new THREE.Matrix4().makeTranslation(...at)).decompose(o.position, o.quaternion, V); g.add(o); return g;
+}
+/** Turn something in a hand up or down until a point of it lies on the ground, wherever the ground is: sand has hills. */
+const TIP = new THREE.Vector3(), SIDE = new THREE.Vector3();
+function skim(g: Game, o: THREE.Object3D, at: THREE.Vector3, scale: number) {
+  const c = o.children[0], p = TIP.copy(at).applyQuaternion(c.quaternion).add(c.position).multiplyScalar(scale).applyQuaternion(o.quaternion).add(o.position), dx = p.x - o.position.x, dz = p.z - o.position.z, l = Math.hypot(dx, dz), s = g.world?.surface(p.x, p.z);
+  if (!s || l < 0.2 || s.water) return;
+  const was = Math.atan2(p.y - o.position.y, l), want = Math.atan2(s.y + 0.03 - o.position.y, Math.hypot(l, p.y - o.position.y)), a = Math.max(-0.35, Math.min(0.35, want - was));
+  o.quaternion.premultiply(QH.setFromAxisAngle(SIDE.set(-dz / l, 0, dx / l), a));
+}
+const binoculars = () => placed(made((S) => { const C = 0x25292b; for (const s of [1, -1]) { S.tube([[-0.045, 0, s * 0.036], [0.02, 0, s * 0.038], [0.095, 0, s * 0.043]], [0.021, 0.024, 0.034], 9, C); S.disc(0.098, 0, s * 0.043, 0.027, 9, 0x5a6f8a, M.GLASS); } S.box(0.012, 0.006, 0, 0.055, 0.024, 0.045, C); }), H.BIRDS, 0, 0, [0.172, 1.59, 0]);
+/** A stick with a box and a ring, 0.9 m ahead of the figure and flat over the sand. `COIL` is the middle of the ring. */
+const COIL = new THREE.Vector3(0.98, 0.015, 0);
+const detector = () => placed(made((S) => {
+  const grey = 0x3a4045, z = 0, x0 = -0.2, k = -0.77 / 0.64, y = (x: number) => 0.985 + (x - 0.17) * k - 0.03, e = 0.92;
+  S.tube([[x0 + 0.13, y(x0 + 0.13), z], [0.3, y(0.3), z], [e, y(e), z]], [0.013, 0.013, 0.011], 7, grey); S.tube([[0.2, y(0.2) + 0.02, z], [0.215, y(0.215) + 0.1, z]], [0.014, 0.014], 6, 0x1d2023);
+  S.box(0.31, y(0.31) + 0.05, z, 0.12, 0.05, 0.075, 0xd9a33a); S.box(0.31, y(0.31) + 0.077, z, 0.07, 0.006, 0.05, 0x2f4a3c, M.LIT);
+  const h = y(e) - 0.015; S.tube(Array.from({ length: 17 }, (_, i) => [e + 0.06 + Math.cos(i * 0.3927) * 0.15, h, z + Math.sin(i * 0.3927) * 0.13]), Array(17).fill(0.017), 6, 0x24282b, 0, false); S.tube([[e - 0.07, h, z], [e + 0.19, h, z]], [0.012, 0.012], 5, 0x24282b); S.tube([[e + 0.06, h, z - 0.11], [e + 0.06, h, z + 0.11]], [0.012, 0.012], 5, 0x24282b);
+}), H.DETECT_STILL, 0, 1, [0, 0, -0.21]);
+/** Racket along the fingers, strings where the palm looks, and a ball. */
+function racket() {
+  const g = made((S) => { S.tube([[0, 0.12, -0.034], [0, -0.13, -0.034], [0, -0.2, -0.034]], [0.0165, 0.0165, 0.012], 8, 0x2b2f33); for (const s of [1, -1]) S.tube([[0, -0.19, -0.034], [s * 0.05, -0.29, -0.034], [s * 0.085, -0.33, -0.034]], [0.0085, 0.0085, 0.0095], 6, 0x3f6f9a); S.tube(Array.from({ length: 21 }, (_, i) => [Math.sin(i * Math.PI / 10) * 0.127, -0.45 - Math.cos(i * Math.PI / 10) * 0.158, -0.034]), Array(21).fill(0.0095), 6, 0x3f6f9a, 0, false); for (let i = -4; i <= 4; i++) { const a = i * 0.026, l = 0.152 * Math.sqrt(1 - (a / 0.13) ** 2), c = i * 0.033, d = 0.122 * Math.sqrt(1 - (c / 0.16) ** 2); S.beam([a, -0.45 - l, -0.034], [a, -0.45 + l, -0.034], 0.0022, 0xe9ecec); S.beam([-d, -0.45 + c, -0.034], [d, -0.45 + c, -0.034], 0.0022, 0xe9ecec); } }), o = new THREE.Group(), ball = made((S) => S.ball(0, 0, 0, 0.033, 0.033, 0.033, 10, 0xd3e04a));
+  ball.name = 'ball'; o.add(g, ball); return o;
+}
+const juggled = (q: Person, people: People, t: number) => {
+  const o = q.holds?.[0], ball = o?.children.find((c) => c.name === 'ball');
+  if (!o || !ball) return;
+  const u = t < 0 ? 1e3 : t % H.JUGGLE_ROUND, last = H.BOUNCE * H.BOUNCES, w = (u / H.BOUNCE) % 1, up = QH.copy(o.quaternion).invert();
+  ball.visible = t >= 0;
+  if (u < last || u > H.JUGGLE_ROUND) { ball.position.set(0.012 * Math.sin(Math.floor(u / H.BOUNCE) * 1.7), -0.45, -0.034).add(V.set(0, 0.04 + 4 * 0.46 * w * (1 - w), 0).applyQuaternion(up)); return; } // Galileo: up and down in 0.62 s is 46 cm
+  people.hand(q, 1, V); o.worldToLocal(V); ball.position.copy(V);
+};
+const tickets = () => made((S) => { const y = -0.1, z = 0.05; S.tube([[-0.013, y, z], [0.013, y, z]], [0.042, 0.042], 16, 0xd6a441); S.tube([[-0.0135, y, z], [0.0135, y, z]], [0.012, 0.012], 10, 0x6b4a2e); S.quad([-0.012, y - 0.04, z + 0.01], [0.012, y - 0.04, z + 0.01], [0.012, y - 0.075, z + 0.045], [-0.012, y - 0.075, z + 0.045], 0xe8c06a); }, true);
+const ticket = () => made((S) => { S.quad([-0.014, -0.1, -0.03], [0.014, -0.1, -0.03], [0.014, -0.165, -0.034], [-0.014, -0.165, -0.034], 0xe8c06a); }, true);
 
 // ------------------------------------------------------------------ trades --
 const once = (list: readonly number[], round: number, t: number, dt: number) => list.some((k) => { const u = ((t % round) - k + round) % round; return u < dt; });
@@ -81,6 +121,9 @@ export const TRADES = {
   leaves: { work: H.LEAVES, still: H.CUP_STILL, free: 'left', holds: () => [bottle(), null], live: (g, q, p, t, dt) => { if (t >= 0 && once(H.SPRAYS, H.SPRAY_ROUND, t, dt)) { p.hand(q, 0, V); const f = -Math.sin(q.yaw), k = -Math.cos(q.yaw); g.fx.burst(V.x + f * 0.14, V.y + 0.05, V.z + k * 0.14, 6, 0.5, { color: 0xe6f4f8, size: 0.03, life: 0.45, up: 0.1, fall: 0.6, alpha: 0.4 }); audio.hiss(5200, 0.7, 0.05 * audio.near(q.x, q.z, 9), 0.09); } } },
   plates: { work: H.PLATES, whole: true, free: 'both', holds: () => [plate(), null], live: (_g, q, _p, t) => { const o = q.holds?.[0]; if (o) o.visible = t >= 0 && H.PLATE_THERE(t); } },
   chess: { work: H.chess(0.45, 0.8), whole: true, free: 'right' }, minding: { work: H.minding(0.41), whole: true, free: 'right', holds: () => [phone(), null], live: (_g, q, _p, t) => { const o = q.holds?.[0], u = t % 26.3; if (o) o.visible = t >= 0 && u > 5.9 && u < 15.4; } },
+  birds: { work: H.BIRDS, still: H.BIRDS_STILL, free: 'left', holds: () => [binoculars(), null] }, leash: { work: H.LEASH, still: H.LEASH_STILL, free: 'right' }, detect: { work: H.DETECT, still: H.DETECT_STILL, free: 'right', holds: () => [null, detector()], live: (g, q) => { const o = q.holds?.[1]; if (o) skim(g, o, COIL, q.scale); } },
+  juggle: { work: H.JUGGLE, still: H.RACKET_STILL, free: 'left', holds: () => [racket(), null], live: (_g, q, p, t) => juggled(q, p, t) },
+  tickets: { work: H.TICKETS, still: H.ROLL_STILL, free: 'right', holds: () => [ticket(), tickets()], live: (_g, q, _p, t) => { const o = q.holds?.[0], u = t % 18.2; if (o) o.visible = t >= 0 && u > H.TICKET_AT - 0.5 && u < H.TICKET_DOWN; } },
 } satisfies Record<string, Trade>;
 export type TradeName = keyof typeof TRADES;
 export const tradeOf = (n: TradeName): Trade => TRADES[n];

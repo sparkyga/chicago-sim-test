@@ -6,6 +6,8 @@
 //   path:leap               the player's figure led along a way, with starts, stops, turns, jumps, stairs: names in tests/sim/walker.mjs
 //   mode:walk@1.4           someone drawn by People (src/render/people.ts), with speed, or progress where the mode has one
 //   clip:walk               a recorded movement (src/anim/clips.ts)
+//   trade:coffee            somebody at work, with what they hold (src/game/trades.ts); trade:coffee!A line. says it with their hands; trade:-!A line. with nothing in them
+//   meet:coffee             the same person, and the player who comes along, hears a line and goes on (src/game/manners.ts); meet:coffee!Another line. or meet:coffee!!wave
 //   seat:bike               the rider of a vehicle (src/game/vehicles.ts)
 //   scene:bat               a moment from the game with the player in it, or scene:lorna, somebody who lives there: names in tests/sim/scenes.mjs
 //   pose:{ hip: ... }       a Pose, or a function of the time that gives one: "pose:(t) => ({ ...stand(), lean: 0.1 * t })"

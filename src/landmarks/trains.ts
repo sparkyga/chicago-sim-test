@@ -29,7 +29,7 @@ export function trains(g: Game) {
   }
   const belmont = byId.get('belmont')!, [ax, az] = belmont.world(9.3, -1.6);
   g.locals.add({
-    id: 'belmont-attendant', name: 'Denise', job: 'station attendant', x: ax, z: az, y: belmont.plan.floor, yaw: belmont.yaw(1, 0.25), mode: 'stand', scale: 0.98,
+    id: 'belmont-attendant', name: 'Denise', job: 'station attendant', x: ax, z: az, y: belmont.plan.floor, yaw: belmont.yaw(1, 0.25), does: 'radio', scale: 0.98,
     folk: { skin: 0x9a6038, hair: 0x1f1a19, top: 0x38465a, low: 0x38465a, accent: 0xc9d455, wear: WEAR.vest | WEAR.longHair },
     lines: [
       'Up the stairs, in through any open door, off wherever you like. That is the whole training.',

@@ -42,7 +42,7 @@ export function elks(g: Game) {
 
   const [gx, gz] = at(7.1, 5.0);
   g.locals.add({
-    id: 'elks-guide', name: 'Merle', job: 'guide', x: gx, y: Y.floor, z: gz, yaw: -Math.PI / 2 - 0.35, mode: 'stand', scale: 1.02,
+    id: 'elks-guide', name: 'Merle', job: 'guide', x: gx, y: Y.floor, z: gz, yaw: -Math.PI / 2 - 0.35, does: 'dome', scale: 1.02,
     folk: { skin: 0xc78a5f, hair: 0xa9a7a3, top: 0x4a5160, low: 0x3a3d42, accent: 0x6d4a50, wear: WEAR.vest },
     lines: [
       'Good to see you. Keep your voice down and the dome will not repeat it.',

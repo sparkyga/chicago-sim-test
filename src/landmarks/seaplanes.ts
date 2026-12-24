@@ -33,7 +33,7 @@ export function seaplanes(g: Game) {
     if (n === 0) lesson(g); else if (n === 1) landing(g); else if (n === 2) stunts(g); else if (n === 3) await races();
   };
   g.locals.add({
-    id: 'seaplane-mechanic', name: TEACHER, job: 'seaplane mechanic', x: HUT.x + 0.4, z: HUT.z - 2.6, yaw: -0.5, mode: 'stand',
+    id: 'seaplane-mechanic', name: TEACHER, job: 'seaplane mechanic', x: HUT.x + 0.4, z: HUT.z - 2.6, yaw: -0.5, does: 'rag',
     folk: { skin: 0xb98560, hair: 0x8b8781, top: 0x3f6a86, low: 0x4a4f55, accent: 0xc4403a, wear: WEAR.cap },
     lines: [
       'Two seats, two floats, one propeller. Fewer parts than a bicycle, if you do not count.',

@@ -155,14 +155,14 @@ export const PLATES = flow([
   { t: 3.3, p: (s) => { s.hip(-0.12, 0.66, 0.06).hand(0, 0.34, 0.56, 0.3).hand(1, 0.36, 0.56, 0.0).palm(0, 0, 0.1, -1).palm(1, 0, 0.1, 1).tips(0, 1, 0.12, 0).tips(1, 1, 0.12, 0).foot(0, 0.03, A + 0.012, 0.17).foot(1, 0, A + 0.012, -0.12); s.p.lean = 0.72; s.p.twist = -0.3; gaze(s, 0.3, -0.2); s.p.grip[0] = s.p.grip[1] = 0.55; }, hold: 0.5 }, { t: 4.2, p: (s) => { s.hip(0.02, 0.9, 0).hand(0, 0.26, 1.08, 0.17).hand(1, 0.26, 1.08, -0.17).palm(0, 0, 0.1, -1).palm(1, 0, 0.1, 1).tips(0, 1, 0.12, 0).tips(1, 1, 0.12, 0); gaze(s, 0.45); s.p.lean = 0.05; s.p.grip[0] = s.p.grip[1] = 0.5; } },
 ], { back: 0, top: live(0.7, 0.3, (t, b) => { const u = t % 10.7, p = bell(u, 3.4, 0.22) + bell(u, 3.75, 0.22), h = B.handR * 3; if (p) hand(b, 0, { at: [b.p[h] - 0.05 * p, b.p[h + 1], b.p[h + 2]] }); }) });
 /** In which part of a round there is a plate in the hands. */
-export const PLATE_THERE = (t: number) => { const u = t % 10.7; return u < 2.5 || u > 7.8; };
+export const PLATE_THERE = (t: number) => { const u = t % 10.7; return u < 2.5 || u > 8.45; };
 
 // -------------------------------------------------------------------------------- sitting: WHOLE --
 /** On a chair or a bench whose seat is `h` metres above the floor; `f` fills in what the hands and the head do. */
 const seated = (h: number, f: Fill): Fill => (s) => { s.p.seat = true; s.hip(-0.02, h + 0.095, 0).foot(0, 0.4, A, 0.13, 0, 0.1).foot(1, 0.41, A, -0.13, 0, 0.1).hand(0, 0.27, h + 0.22, 0.135).hand(1, 0.28, h + 0.22, -0.13).palm(0, 0, -1, 0).palm(1, 0, -1, 0).tips(0, 1, -0.05, -0.25).tips(1, 1, -0.05, 0.25); s.p.lean = -0.05; s.p.hips[1] = -0.05; s.p.grip[0] = s.p.grip[1] = 0.22; f(s); };
 /** Against oneself: chin on a fist, a hand that hovers, a move, and then the whole thing from the other side. The board is in front, `top` metres high. */
 export function chess(h: number, top: number) {
-  const think: Fill = (s) => { s.p.lean = 0.3; s.hand(0, 0.24, h + 0.665, 0.06).palm(0, -0.8, 0.5, 0).tips(0, -0.15, 0.6, -0.8).bend(0, 0.4, -1, 0.35); s.p.grip[0] = 0.8; s.hand(1, 0.42, top + 0.03, -0.16).palm(1, 0, -1, 0).tips(1, 0.6, -0.05, 0.8); gaze(s, 0.55, 0.05, 0.08); };
+  const think: Fill = (s) => { s.p.lean = 0.32; s.hand(0, 0.25, h + 0.525, 0.045).palm(0, -0.9, -0.3, -0.3).tips(0, -0.35, 0.9, -0.25).bend(0, 0.3, -1, 0.5); s.p.grip[0] = 0.95; s.hand(1, 0.42, top + 0.03, -0.16).palm(1, 0, -1, 0).tips(1, 0.6, -0.05, 0.8); gaze(s, 0.4, 0.05, 0.07); };
   const over: Fill = (s) => { s.p.lean = 0.34; s.hand(0, 0.62, top + 0.16, 0.08).palm(0, 0, -1, -0.1).tips(0, 0.75, -0.65, 0).bend(0, -0.3, -0.9, 0.8); s.p.grip[0] = 0.5; s.hand(1, 0.42, top + 0.03, -0.16).palm(1, 0, -1, 0).tips(1, 0.6, -0.05, 0.8); gaze(s, 0.62); };
   return flow([
     { t: 0, p: seated(h, think), hold: 6 }, { t: 0.8, p: seated(h, over), hold: 1.2 }, { t: 1.1, p: seated(h, on(over, (s) => s.hand(0, 0.62, top + 0.085, 0.08))), hold: 0.25 }, { t: 1.45, p: seated(h, on(over, (s) => s.hand(0, 0.7, top + 0.17, -0.02))) }, { t: 1.8, p: seated(h, on(over, (s) => s.hand(0, 0.74, top + 0.09, -0.06))), hold: 0.3 },
@@ -177,3 +177,71 @@ export function minding(h: number) {
     { t: 2.3, p: seated(h, (s) => { s.p.lean = 0.12; s.hand(1, 0.16, h + 0.95, -0.3).palm(1, 1, 0, 0.1).tips(1, 0, 1, -0.1).bend(1, 0, -1, -0.6); s.p.grip[1] = 0.05; gaze(s, -0.02, 0.15); }), hold: 1.5 }, { t: 3.1, p: seated(h, (s) => { s.p.lean = -0.1; s.foot(0, 0.5, 0.17, -0.1, 0.25, -0.1).foot(1, 0.36, A, -0.1); s.p.knee[0] = -0.35; s.hand(0, 0.29, h + 0.27, 0.06).hand(1, 0.25, h + 0.28, -0.02).tips(0, 0.8, 0, -0.6).tips(1, 0.6, 0, 0.8); gaze(s, 0.02, 0.25, 0.06); }), hold: 6 }, { t: 4.1, p: seated(h, (s) => { gaze(s, 0.05, 0.4); }) },
   ], { back: 0, top: live(0.9, 0.7, (t, b) => { const u = t % 26.3, w = span(u, 17, 17.2, 18.3, 18.5), h2 = B.handL * 3; if (w) hand(b, 1, { at: [b.p[h2], b.p[h2 + 1], b.p[h2 + 2] + 0.06 * sin(t * 11) * w], palm: [1, 0, 0.1], tips: [0, 1, -0.3 * sin(t * 11) * w] }); }) });
 }
+
+// ------------------------------------------------------------------- one person's own: OVER --
+/** Binoculars: a slow look along the branches, down, a look without them, and up again in a hurry. The tubes run through the right fist, the thumb toward the eyes. */
+const lens: Fill = (s) => { for (const i of [0, 1] as const) { const z = i ? -1 : 1; s.hand(i, 0.205, 1.525, z * 0.085).bend(i, 0.05, -1, z * 0.75).palm(i, 0, 0, -z).tips(i, 0.12, 1, 0); s.p.grip[i] = 0.6; } gaze(s, -0.05); s.p.lean = -0.01; };
+const chest: Fill = (s) => { s.hand(0, 0.2, 1.13, 0.1).palm(0, 0.15, 0.25, -1).tips(0, 1, -0.15, 0.1).bend(0, -0.35, -1, 0.5); s.p.grip[0] = 0.6; };
+export const BIRDS = loop([
+  { t: 0, p: lens, hold: 6.4 }, { t: 0.7, p: on(chest, (s) => { gaze(s, -0.18, 0.55, 0.05); s.p.twist = 0.1; }), hold: 2.4 }, { t: 1.2, p: on(chest, (s) => { gaze(s, -0.3, -0.45, -0.1); s.p.twist = -0.14; s.p.lean = 0.05; }), hold: 1.1 },
+  { t: 1.62, p: on(lens, (s) => { s.p.twist = -0.12; s.p.face = -0.12; s.p.lean = 0.05; }), hold: 4.6 }, { t: 2.4, p: on(chest, (s) => { gaze(s, 0.22, 0.1); }), hold: 2.2 }, { t: 3.2, p: lens },
+], live(0.5, 0.4, (t, b) => { const u = t % 19.9, w = span(u, 0.6, 1.8, 5.2, 6.4), no = span(u, 16.6, 16.9, 17.7, 18.1); if (w) { const a = 0.2 * sin((u - 0.6) * 1.05) * w; nudge(b, B.spine, 0, a * 0.5); nudge(b, B.chest, 0, a * 0.5); } if (no) tip(b, 0.13 * sin(u * 9.5) * no, 0); }));
+export const BIRDS_STILL = loop([{ t: 0, p: chest, hold: 5 }, { t: 1, p: on(chest, (s) => { s.hand(0, 0.21, 1.115, 0.1); }), hold: 3 }, { t: 2, p: chest }]);
+/** A leash in the left hand, and somebody small at the other end, one step to the left. */
+const leash: Fill = (s) => { s.hand(1, 0.13, 0.93, -0.25); s.p.grip[1] = 0.95; };
+export const LEASH = loop([
+  { t: 0, p: on(leash, (s) => gaze(s, 0.02, -0.25)), hold: 4.5 }, { t: 0.7, p: on(leash, (s) => { gaze(s, 0.62, 0.95, 0.08); s.p.twist = 0.12; }), hold: 2.6 }, { t: 1.3, p: on(leash, (s) => gaze(s, -0.04, 0.2)), hold: 3.4 },
+  { t: 1.48, p: on(leash, (s) => { s.hand(1, 0.15, 0.84, -0.47); s.p.lean = 0.06; s.p.chest[2] = -0.1; s.p.shrug[1][0] = -0.1; gaze(s, 0.3, 0.5); }), hold: 0.25 }, { t: 1.95, p: on(leash, (s) => { s.hand(1, 0.05, 0.98, -0.23); gaze(s, 0.62, 1.0, 0.12); s.p.twist = 0.15; }), hold: 0.6 },
+  { t: 2.4, p: on(leash, (s) => { s.p.lean = 0.2; s.hand(0, 0.24, 0.74, 0.15).palm(0, -0.8, -0.3, -0.5).tips(0, 0.35, -0.9, 0); gaze(s, 0.6, 1.0, 0.1); s.p.twist = 0.2; }), hold: 1.7 }, { t: 3.2, p: on(leash, (s) => gaze(s, 0.02, -0.25)) },
+], live(0.8, 0.6, (t, b) => { const u = t % 16.25, p = bell(u, 14.2, 0.26) + bell(u, 14.55, 0.26) + bell(u, 14.95, 0.26), h = B.handR * 3; if (p) hand(b, 0, { at: [b.p[h] + 0.05 * p, b.p[h + 1] + 0.035 * p, b.p[h + 2] + 0.04 * p] }); })); // two pats on the knee
+export const LEASH_STILL = loop([{ t: 0, p: leash, hold: 4 }, { t: 0.9, p: on(leash, (s) => { s.hand(1, 0.14, 0.92, -0.27); }), hold: 3 }, { t: 1.8, p: leash }]);
+/** A metal detector in the left hand: slow arcs over the sand, and now and then a place that is worth a second look. */
+const over = (z: number): Fill => (s) => { s.hand(1, 0.17, 0.985, -0.21 + z * 0.12).tips(1, 0.64, -0.77, z * 0.34).palm(1, 0, 0, 1).bend(1, -0.9, -0.3, -0.3); s.p.grip[1] = 0.85; s.p.lean = 0.13; s.p.twist = -z * 0.12; gaze(s, 0.55, 0.12 - z * 0.22); };
+export const DETECT = drawn((s, t) => {
+  const L = 22, u = t % L, a = ((u * 2 * PI) / 3.1), find = span(u, 10.6, 11.2, 14.6, 15.2), up = span(u, 15.6, 16.3, 19.6, 20.4), z = sin(a) * 0.85 * (1 - find) + find * (0.3 + 0.16 * sin(u * 7.2)), k = 1 - up;
+  over(z * k)(s); s.p.lean += 0.13 * find - 0.12 * up; s.p.look += 0.16 * find - 0.5 * up; s.p.face += up * 0.35 * drift(u * 0.8, 0.2); s.p.tilt = 0.12 * find;
+  if (up) { s.p.hands[1][1] += 0.12 * up; s.hand(0, -0.13 * up + 0.05 * (1 - up), 0.87 + 0.15 * up, 0.265 - 0.12 * up).bend(0, -0.7, 0, 1); s.p.hips[1] = -0.06 * up; } else if (find) s.hand(0, 0.05 + 0.11 * find, 0.87 - 0.02 * find, 0.265 - 0.02 * find);
+}, { top: live(0.5, 0.8) });
+export const DETECT_STILL = loop([{ t: 0, p: on(over(0), (s) => { s.p.lean = 0.02; gaze(s, 0); }), hold: 5 }, { t: 1, p: on(over(0.1), (s) => { s.p.lean = 0.02; gaze(s, 0); }), hold: 4 }, { t: 2, p: on(over(0), (s) => { s.p.lean = 0.02; gaze(s, 0); }) }]);
+/** A ball on the strings, up and down, until it is boring; then into the other hand and a look at the court. */
+export const BOUNCE = 0.62, BOUNCES = 17, JUGGLE_ROUND = BOUNCE * BOUNCES + 6.2;
+export const JUGGLE = drawn((s, t) => {
+  const u = t % JUGGLE_ROUND, on = 1 - span(u, BOUNCE * BOUNCES + 0.1, BOUNCE * BOUNCES + 0.6, JUGGLE_ROUND - 0.9, JUGGLE_ROUND - 0.3), w = (u / BOUNCE) % 1, hit = bell(w, 0.02, 0.42) + bell(w, 1.02, 0.42), n = Math.floor(u / BOUNCE), side = 0.05 * sin(n * 2.4) * on, off = 1 - on;
+  s.hand(0, 0.33 - 0.16 * off, 1.045 + 0.055 * hit * on - 0.12 * off, 0.2 + side + 0.06 * off).palm(0, 0, 1 - 0.8 * off, 0.05 - 0.9 * off).tips(0, 0.95, 0.03 - 0.75 * off, -0.25).bend(0, -0.7, -1, 0.5); s.p.grip[0] = 0.9;
+  const get = span(u, BOUNCE * BOUNCES - 0.35, BOUNCE * BOUNCES - 0.02, JUGGLE_ROUND - 1.0, JUGGLE_ROUND - 0.35);
+  s.hand(1, 0.06 + 0.33 * get * (1 - 0.35 * off), 0.88 + (0.3 - 0.12 * off) * get, -0.26 + 0.28 * get * (1 - 0.55 * off)).palm(1, 0, get, 1 - get).tips(1, 0.9 * get, -(1 - get), 0.2 * get); s.p.grip[1] = 0.25 + 0.4 * get;
+  s.p.look = 0.42 * on - 0.12 * hit * on + 0.02; s.p.face = 0.12 * on * -1 + off * (0.45 * drift(t * 0.7, 0.4) - 0.25); s.p.lean = 0.05 * on; s.p.twist = -0.05 * on;
+}, { top: live(0.5, 0.2) });
+export const RACKET_STILL = loop([{ t: 0, p: (s) => { s.hand(0, 0.08, 0.9, 0.27).tips(0, 0.35, -0.93, 0.1).palm(0, -0.2, 0, -1); s.p.grip[0] = 0.9; }, hold: 4 }, { t: 0.9, p: (s) => { s.hand(0, 0.1, 0.9, 0.27).tips(0, 0.45, -0.88, 0.1).palm(0, -0.2, 0, -1); s.p.grip[0] = 0.9; }, hold: 3 }, { t: 1.8, p: (s) => { s.hand(0, 0.08, 0.9, 0.27).tips(0, 0.35, -0.93, 0.1).palm(0, -0.2, 0, -1); s.p.grip[0] = 0.9; } }]);
+/** A roll of tickets in the left hand. One comes off, is held against the light, and goes on the pile. Then nobody comes for a while. */
+const roll: Fill = (s) => { s.hand(1, 0.25, 1.1, -0.09).palm(1, 0, 0.5, 0.9).tips(1, 0.75, 0.1, 0.65).bend(1, -0.5, -0.9, -0.6); s.p.grip[1] = 0.6; gaze(s, 0.5, 0.05); s.p.lean = 0.05; };
+const pull: Fill = on(roll, (s) => { s.hand(0, 0.29, 1.12, 0.02).palm(0, 0, -0.4, -1).tips(0, 0.7, 0.1, -0.7).bend(0, -0.5, -0.8, 0.7); s.p.grip[0] = 0.75; });
+export const TICKET_AT = 1.3, TICKET_DOWN = 5.05;
+export const TICKETS = loop([
+  { t: 0, p: pull, hold: 0.7 }, { t: 0.4, p: on(roll, (s) => { s.hand(0, 0.3, 1.14, 0.17).palm(0, 0, -0.4, -1).tips(0, 0.8, 0.2, -0.4).bend(0, -0.5, -0.8, 0.7); s.p.grip[0] = 0.75; }), hold: 0.4 },
+  { t: 1.0, p: on(roll, (s) => { s.hand(0, 0.27, 1.45, 0.14).palm(0, -0.8, 0, -0.6).tips(0, 0.15, 0.95, -0.25).bend(0, -0.1, -1, 0.6); s.p.grip[0] = 0.75; gaze(s, -0.16, -0.12, 0.08); s.p.lean = -0.02; }), hold: 1.3 },
+  { t: 1.7, p: on(roll, (s) => { s.hand(0, 0.36, 1.03, 0.24).palm(0, 0, -1, 0).tips(0, 0.95, -0.1, -0.1).bend(0, -0.6, -0.4, 1); s.p.grip[0] = 0.6; gaze(s, 0.55, -0.3); s.p.lean = 0.08; }), hold: 0.6 },
+  { t: 2.5, p: on(roll, (s) => { gaze(s, 0.02, 0.35); s.p.lean = 0; }), hold: 3.2 }, { t: 3.3, p: on(roll, (s) => { s.hand(0, 0.12, 1.6, 0.115).palm(0, -0.6, 0.1, -0.8).tips(0, 0.1, 0.9, -0.4).bend(0, 0.1, -0.7, 0.8); s.p.grip[0] = 0.6; s.p.point[0] = 0.5; gaze(s, 0.02, -0.1); }), hold: 0.35 }, { t: 4.1, p: on(roll, (s) => { gaze(s, -0.02, -0.4, 0.06); }), hold: 3.6 }, { t: 4.9, p: pull },
+], live(0.7, 0.9));
+export const ROLL_STILL = loop([{ t: 0, p: (s) => { roll(s); gaze(s, 0); s.p.lean = 0; }, hold: 4 }, { t: 0.9, p: (s) => { roll(s); s.hand(1, 0.24, 1.08, -0.1); gaze(s, 0); s.p.lean = 0; }, hold: 3 }, { t: 1.8, p: (s) => { roll(s); gaze(s, 0); s.p.lean = 0; } }]);
+
+// ---------------------------------------------------- once in a while, with the arms and the head: OVER --
+const lax: Fill = (s) => { s.hand(0, 0.05, 0.87, 0.265).hand(1, 0.05, 0.87, -0.265); };
+const once = (keys: { t: number; p: Fill; hold?: number }[], top?: (t: number, b: Body) => void) => flow([{ t: 0, p: lax }, ...keys, { t: keys[keys.length - 1].t + 0.65, p: lax }], { top: top ? (t, b) => { top(t, b); b.solve(); } : undefined });
+/** The sun is behind whoever they talk to: a flat hand over the eyes. */
+export const SHADE = once([{ t: 0.42, p: (s) => { s.hand(0, 0.135, 1.675, 0.075).palm(0, 0.05, -1, 0).tips(0, 0.4, 0.12, -1).bend(0, 0.25, -0.45, 1); s.p.grip[0] = 0.02; gaze(s, -0.05, 0, 0.05); s.p.lean = 0.04; }, hold: 2.6 }], (t, b) => tip(b, 0.05 * sin(t * 1.7), 0));
+/** The same with the head in the neck, for somebody in the air. */
+export const SHADE_UP = once([{ t: 0.55, p: (s) => { s.hand(0, 0.075, 1.73, 0.085).palm(0, 0.65, -0.75, 0).tips(0, 0.3, 0.3, -0.9).bend(0, 0.35, -0.2, 1); s.p.grip[0] = 0.02; gaze(s, -0.62); s.p.lean = -0.09; }, hold: 3.6 }]);
+/** Cold hands: rubbed, blown into, and back into the sleeves. */
+export const RUB = once([
+  { t: 0.4, p: (s) => { s.hand(0, 0.27, 1.13, 0.02).hand(1, 0.27, 1.13, -0.02).palm(0, 0, 0, -1).palm(1, 0, 0, 1).tips(0, 0.9, 0.45, 0).tips(1, 0.9, 0.45, 0); s.p.grip[0] = s.p.grip[1] = 0.12; s.p.shrug[0][0] = s.p.shrug[1][0] = 0.22; s.p.lean = 0.05; gaze(s, 0.25); }, hold: 1.7 },
+  { t: 0.85, p: (s) => { s.hand(0, 0.215, 1.36, 0.045).hand(1, 0.215, 1.36, -0.045).palm(0, -0.55, 0, -0.85).palm(1, -0.55, 0, 0.85).tips(0, -0.1, 1, -0.1).tips(1, -0.1, 1, 0.1); s.p.grip[0] = s.p.grip[1] = 0.45; s.p.shrug[0][0] = s.p.shrug[1][0] = 0.26; s.p.lean = 0.1; gaze(s, 0.2); }, hold: 1.1 },
+], (t, b) => { const w = span(t, 0.35, 0.5, 2, 2.2), q = 0.045 * sin(t * 24) * w; if (w) for (const i of [0, 1] as const) { const h = (i ? B.handL : B.handR) * 3, z = i ? -1 : 1; hand(b, i, { at: [b.p[h] + z * q * 0.6, b.p[h + 1] + z * q * 0.75, b.p[h + 2]] }); } const c = span(t, 0.3, 0.6, 3.4, 3.8); nudge(b, B.spine, 0, 0.012 * sin(t * 31) * c); });
+/** Arms around oneself, from one foot to the other. */
+export const HUG = once([{ t: 0.5, p: (s) => { s.hand(0, 0.17, 1.2, -0.13).hand(1, 0.2, 1.14, 0.13).palm(0, -0.8, 0, -0.5).palm(1, -0.8, 0, 0.5).tips(0, -0.2, 0.35, -1).tips(1, -0.2, 0.35, 1).bend(0, 0.1, -1, 0.5).bend(1, 0.1, -1, -0.5); s.p.grip[0] = s.p.grip[1] = 0.3; s.p.shrug[0][0] = s.p.shrug[1][0] = 0.26; s.p.lean = 0.07; gaze(s, 0.12); }, hold: 3.2 }],
+  (t, b) => { const w = span(t, 0.5, 0.9, 3.5, 3.9); nudge(b, B.spine, 0, 0.014 * sin(t * 33) * w, 0.05 * sin(t * 4.4) * w); nudge(b, B.head, 0, 0, -0.04 * sin(t * 4.4) * w); });
+/** Is that rain? A hand out, and a look up. */
+export const DROPS = once([{ t: 0.5, p: (s) => { s.hand(0, 0.36, 1.12, 0.3).palm(0, 0, 1, 0).tips(0, 0.9, 0, 0.35).bend(0, -0.4, -1, 0.5); s.p.grip[0] = 0.06; gaze(s, 0.3, -0.2); }, hold: 0.7 }, { t: 0.95, p: (s) => { s.hand(0, 0.35, 1.13, 0.3).palm(0, 0, 1, 0).tips(0, 0.9, 0, 0.35).bend(0, -0.4, -1, 0.5); s.p.grip[0] = 0.06; gaze(s, -0.5); s.p.lean = -0.05; }, hold: 1.1 }]);
+/** Something shoots past: back, shoulders up, hands before the chest, and a breath when it is over. */
+export const FLINCH = flow([{ t: 0, p: lax }, { t: 0.13, p: (s) => { s.hand(0, 0.27, 1.3, 0.2).hand(1, 0.29, 1.25, -0.17).palm(0, 1, 0.1, -0.2).palm(1, 1, 0.1, 0.2).tips(0, 0.1, 1, -0.1).tips(1, 0.1, 1, 0.1).bend(0, -0.3, -0.8, 0.8).bend(1, -0.3, -0.8, -0.8); s.p.lean = -0.24; s.p.shrug[0][0] = s.p.shrug[1][0] = 0.3; gaze(s, 0.3, -0.25, 0.12); s.p.grip[0] = s.p.grip[1] = 0.05; }, hold: 0.45 },
+  { t: 0.6, p: (s) => { s.hand(0, 0.19, 1.17, 0.06).palm(0, -1, 0, -0.1).tips(0, 0.05, 0.3, -1).bend(0, 0, -0.9, 0.7).hand(1, 0.1, 0.9, -0.27); s.p.lean = 0.05; s.p.shrug[0][0] = s.p.shrug[1][0] = 0.08; gaze(s, 0.15); }, hold: 0.8 }, { t: 1.25, p: lax }], { back: undefined });
