@@ -345,6 +345,7 @@ void surface(inout vec3 c, inout vec3 glow, int k, vec3 p, vec3 m, vec3 n, vec3 
     c = mix(bare, g, smoothstep(0.25, 0.6, l + (a - 0.5) * 0.8));
   } else if (k == 26) { c *= 0.92 + 0.08 * n2 + near * 0.16 * (h21(floor(q * 90.0)) - 0.5); } // fabric
   else if (k == 27 || k == 41 || k == 46) { // chain link, square mesh, welded wire
+    bool link = k == 27;
     vec2 f = abs(fract(k == 27 ? vec2(q.x + q.y, q.x - q.y) / 0.075 : q / (k == 41 ? 0.055 : 0.075)) - 0.5);
     // Close up the wires, a little thicker with every metre so that they stay whole. Before they are as fine as the pixels, which would make
     // plaid, the fence turns into an even veil, one pixel in four; the change goes by blocks of pixels, not by chance, which would sparkle.
