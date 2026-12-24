@@ -247,7 +247,7 @@ export class Tennis {
   private start(y: Yard, court: Court, mode: 'hit' | 'points', lesson = 0) {
     const { g } = this, P = g.player, [u] = court.local(P.x, P.z), end = u > 0 ? -1 : 1, f = new Frame(court, end, g), K = this.kind(court, y.kind, y.place), r = (this.rally = new Rally(Math.random, mode, K)), m = y.mate, C = g.stage.camera;
     g.garage.makeRoom((x, z) => court.off(x, z)); // what stands on the paving
-    this.yard = y; this.frame = f; this.learn(lesson); this.down = ''; this.inrow = 0; this.caught = false; r.hints = !g.store.data.counts['tennis:stands'];
+    this.leaving = false; this.yard = y; this.frame = f; this.learn(lesson); this.down = ''; this.inrow = 0; this.caught = false; r.hints = !g.store.data.counts['tennis:stands'];
     this.borrow(y); y.mate.who.keen = true; y.cast.hide(MATE + 1);
     [r.near.x, r.near.z] = f.local(P.x, P.z);
     [r.far.x, r.far.z] = f.local(m.x, m.z);
@@ -322,7 +322,9 @@ export class Tennis {
   private update(dt: number) {
     const { g } = this, input = g.input, r = this.rally, f = this.frame!, y = this.yard!, P = g.player;
     this.t += dt;
-    if (input.hit('KeyE')) { input.eat('KeyE'); if (this.quit(y)) return; }
+    // Pressed right after a rally it counts a moment later: a tap that does nothing looks broken.
+    if (input.hit('KeyE')) { input.eat('KeyE'); this.leaving = true; }
+    if (this.leaving && this.quit(y)) return;
     let [mx, mz] = input.move();
     mz = max(-1, min(1, mz + (input.held('ArrowRight') ? 1 : 0) - (input.held('ArrowLeft') ? 1 : 0)));
     const K = r.K;
@@ -385,9 +387,11 @@ export class Tennis {
     return (C['tennis:hits'] ?? 0) < 3 && r.phase === 'live' ? this.how : '';
   }
   /** Stop. Not in the moment after a point, when the finger was meant for something else; and before a run of wins is lost there is a question. Gives whether it is over. */
+  private leaving = false;
   private quit(y: Yard) {
     const { g } = this, r = this.rally, n = this.row(y);
     if (r.phase === 'over' && r.t - r.since < (r.done ? 0.8 : 0.6)) return false;
+    this.leaving = false;
     if (r.mode === 'points' && !r.done && n && r.pts[0] < r.pts[1]) { void this.sure(y, n); return false; }
     g.act = null; this.end(); return true;
   }
