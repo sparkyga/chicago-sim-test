@@ -119,7 +119,8 @@ export class Avatar {
     } else { // on the way
       this.track(dt, extra);
       const kind = gait === 'air' ? 'stand' : gait, landed = kind === 'stand' && this.doing === 'fly';
-      if (this.turnTo(kind)) { if (kind === 'stand') this.mover.reset(); else this.float.reset(); }
+      // The engine takes over the body in whatever pose it is; into the water and into the air it is faded.
+      if (kind !== this.doing) { if (kind === 'stand') { if (this.doing) this.mover.adopt(b); else this.mover.reset(); this.doing = kind; this.fade = 1; } else { this.turnTo(kind); this.float.reset(); } }
       this.free(); void speed;
       if (kind === 'stand') this.walk(dt, gait === 'air', extra, landed);
       else {

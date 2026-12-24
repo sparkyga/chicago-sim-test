@@ -157,7 +157,7 @@ class Actor {
     const dx = x - this.x, dz = z - this.z, far = Math.hypot(dx, dz), turn = wrap(yaw - this.yaw);
     if (!first && !!o !== this.on) { // from firm ground onto something that moves, or back
       this.on = !!o; this.x = x; this.y = y; this.z = z; this.yaw = yaw;
-      if (this.roams) { const M = this.mover!, ph = M.phase; this.was.copy(b); this.fade = 0; this.over = 0.15; M.reset(); M.phase = ph; }
+      if (this.roams) this.mover!.adopt(b);
       this.update(p, dt, t, close); return;
     }
     if (!first && (far > 1.3 + 12 * dt || Math.abs(y - this.y) > 1.6)) { this.take(p, this.slot); this.update(p, dt, t, close); return; } // put somewhere else
@@ -167,11 +167,12 @@ class Actor {
     if (first) this.y = y;
     if (does !== this.does) {
       if (!first) {
-        this.was.copy(b); this.fade = 0; this.over = does === 'sit' || this.does === 'sit' ? 0.6 : roams ? 0.24 : 0.42;
+        this.was.copy(b); this.fade = roams ? 1 : 0; this.over = does === 'sit' || this.does === 'sit' ? 0.6 : 0.42;
         if (this.does === 'pitch') { this.was.hips[0] -= (dx * -Math.sin(yaw) - dz * Math.cos(yaw)) / p.scale; this.was.hips[2] -= (dx * Math.cos(yaw) - dz * Math.sin(yaw)) / p.scale; this.was.solve(); } // the last step is kept
       }
       this.does = does; this.time = 0;
-      if (roams) { const M = (this.mover ??= new Mover(Math.floor(p.phase * 1e6) + 1)); M.reset(); M.phase = (p.phase + p.stride) % 1; this.acts = ''; }
+      // The engine takes them over in whatever pose they are; whoever comes near walking goes on at the same part of the stride.
+      if (roams) { const M = (this.mover ??= new Mover(Math.floor(p.phase * 1e6) + 1)); if (first) { M.reset(); M.phase = (p.phase + p.stride) % 1; } else M.adopt(this.was); this.acts = ''; }
     }
     this.time += dt; this.roams = roams;
     // Whoever comes near walking goes on walking.
