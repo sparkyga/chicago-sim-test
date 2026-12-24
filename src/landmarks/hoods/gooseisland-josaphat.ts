@@ -15,7 +15,7 @@ function hoop(D: Shape, x: number, y: number, z: number, r: number, w: number, d
   ring(n, 1, (c0, s0, c1, s1) => { const P = (c: number, s: number, e: number, h: number) => [x + h, y + s * e, z + c * e]; D.quad(P(c0, s0, r, d), P(c0, s0, r + w, d), P(c1, s1, r + w, d), P(c1, s1, r, d), color, CUT); D.quad(P(c0, s0, r + w, d), P(c0, s0, r + w, 0), P(c1, s1, r + w, 0), P(c1, s1, r + w, d), color, CUT); D.quad(P(c0, s0, r, 0), P(c0, s0, r, d), P(c1, s1, r, d), P(c1, s1, r, 0), color, CUT); });
 }
 /** Dark opening with a round top. */
-function hole(D: Shape, x: number, y: number, z: number, w: number, h: number, color = DARK, code = 0) { const r = w / 2, f = h - r; D.quad([x, y, z + r], [x, y, z - r], [x, y + f, z - r], [x, y + f, z + r], color, code); ring(8, r, (a, b, c, d) => D.quad([x, y + f, z], [x, y + f, z], [x, y + f + d, z + c], [x, y + f + b, z + a], color, code)); }
+function hole(D: Shape, x: number, y: number, z: number, w: number, h: number, color = DARK, code = 0) { const r = w / 2, f = h - r; D.quad([x, y, z + r], [x, y, z - r], [x, y + f, z - r], [x, y + f, z + r], color, code); ring(r < 0.6 ? 4 : 8, r, (a, b, c, d) => D.tri([x, y + f, z], [x, y + f + d, z + c], [x, y + f + b, z + a], color, code)); }
 
 const HALF = 3.95, LOW = 28, UP = 31.3;
 function tower(p: Place, z: number) {
@@ -26,15 +26,16 @@ function tower(p: Place, z: number) {
   for (const i of [1, -1]) for (const j of [1, -1]) { // piers on the corners up to the bells, turrets over them
     D.box(x + i * (h - 0.62), 12.6, z + j * (h - 0.62), 1.5, 26, 1.5, CREAM, B, 'tb'); D.box(x + i * (h - 0.62), 25.7, z + j * (h - 0.62), 1.6, 0.3, 1.6, STONE, CUT);
     const u = x + i * (h - 0.45), v = z + j * (h - 0.45), t = Math.PI / 8; stage(D, u, v, UP + 0.1, UP + 1.2, 0.72, 0.86, 8, CREAM, CUT, { turn: t }); stage(D, u, v, UP + 1.2, UP + 2.5, 0.7, 0.7, 8, STONE, CUT, { turn: t }); stage(D, u, v, UP + 2.5, UP + 2.72, 0.95, 0.95, 8, LINE, CUT, { turn: t, cap: true }); stage(D, u, v, UP + 2.7, UP + 5, 0.8, 0.1, 8, WARM, CUT, { turn: t }); D.ball(u, UP + 5.1, v, 0.17, 0.2, 0.17, 5, WARM);
-    for (let q = 0; q < 8; q++) { const a = q * (Math.PI / 4), c = Math.cos(a) * 0.68, s = Math.sin(a) * 0.68; D.box(u + c, UP + 1.85, v + s, 0.24, 0.8, 0.24, DARK, 0, 'tb'); }
+    for (let q = 0; q < 8; q += i > 0 ? 1 : 2) { const a = q * (Math.PI / 4), c = Math.cos(a) * 0.68, s = Math.sin(a) * 0.68; D.box(u + c, UP + 1.85, v + s, 0.24, 0.8, 0.24, DARK, 0, 'tb'); }
   }
-  around(p, x, z, h, (E) => {
+  around(p, x, z, h, (E, i) => {
+    const full = !i || i === (z > 0 ? 3 : 1); // the front and the side to the street get the small things
     // The window of the bells: two openings with a column under one arch.
     hoop(E, 0, 24.4, 0, 1.5, 0.45, 0.16, STONE); for (const s of [1, -1]) { hole(E, 0.03, 21.2, s * 0.72, 1.16, 4.1, 0x2b2c2b, M.LOUVER); E.box(0.1, 22.8, s * 1.62, 0.2, 3.4, 0.24, STONE, CUT, 'k'); } E.cyl(0.16, 0, 21.2, 24.3, 0.14, 0.13, 8, STONE); hole(E, 0.02, 24.1, 0, 2.9, 1.75, WARM);
-    for (let j = 0; j < 9; j++) E.box(0.06, 20.2, -2.0 + j * 0.5, 0.1, 0.95, 0.22, WARM, 0, 'k'); for (let j = 0; j < 15; j++) E.box(0.08, 19.1, -2.8 + j * 0.4, 0.14, 0.3, 0.2, STONE, 0, 'k');
+    if (full) { for (let j = 0; j < 7; j++) E.box(0.06, 20.2, -1.95 + j * 0.65, 0.1, 0.95, 0.3, WARM, 0, 'ktb'); for (let j = 0; j < 9; j++) E.box(0.08, 19.1, -2.8 + j * 0.7, 0.14, 0.3, 0.32, STONE, 0, 'kt'); }
     for (const s of [1, -1]) E.box(0.02, 17, s * 0.62, 0.06, 2.1, 0.42, DARK, 0, 'k'); E.box(0.02, 9.6, 0, 0.06, 1.5, 0.4, DARK, 0, 'k'); E.box(0.06, 8.75, 0, 0.12, 0.16, 0.8, STONE, CUT); hole(E, 0.17, 2.1, 0, 0.62, 1.6);
     // Balcony on brackets before three arches between short columns.
-    for (const s of [-1.5, -0.5, 0.5, 1.5]) E.box(0.35, LOW - 0.55, s, 0.7, 0.75, 0.24, WARM, CUT, 'k'); E.box(0.42, LOW + 0.05, 0, 0.9, 0.24, 4.1, STONE, CUT); E.box(0.78, LOW + 0.62, 0, 0.16, 1, 4.1, STONE, CUT); for (const s of [1, -1]) E.box(0.4, LOW + 0.62, s * 1.98, 0.7, 1, 0.14, STONE, CUT); E.box(0.78, LOW + 1.18, 0, 0.3, 0.16, 4.3, LINE, CUT); for (let j = 0; j < 7; j++) hole(E, 0.87, LOW + 0.28, -1.68 + j * 0.56, 0.34, 0.66, 0x5d5140);
+    for (const s of [-1.5, -0.5, 0.5, 1.5]) E.box(0.35, LOW - 0.55, s, 0.7, 0.75, 0.24, WARM, CUT, 'k'); E.box(0.42, LOW + 0.05, 0, 0.9, 0.24, 4.1, STONE, CUT); E.box(0.78, LOW + 0.62, 0, 0.16, 1, 4.1, STONE, CUT); for (const s of [1, -1]) E.box(0.4, LOW + 0.62, s * 1.98, 0.7, 1, 0.14, STONE, CUT); E.box(0.78, LOW + 1.18, 0, 0.3, 0.16, 4.3, LINE, CUT); if (full) for (let j = 0; j < 5; j++) hole(E, 0.87, LOW + 0.28, -1.6 + j * 0.8, 0.42, 0.66, 0x5d5140);
     for (const s of [-1.15, 0, 1.15]) hole(E, -0.21, LOW + 0.9, s, 0.92, 2.5); for (const s of [-0.58, 0.58]) { E.cyl(-0.08, s, LOW + 0.9, LOW + 2.7, 0.16, 0.14, 8, WARM); E.box(-0.08, LOW + 2.85, s, 0.4, 0.26, 0.42, WARM, CUT); }
   });
   for (let i = 0; i < 4; i++) { // a gable on every side, a round eye in it
@@ -76,7 +77,7 @@ export function josaphat(k: Kit) {
   for (const c of [[-1089.47, -390.22, -1042.07, -391.67], [-1047.78, -420.37, -1090.76, -419.04]]) {
     const q = k.wall(c[0], c[1], c[2], c[3]), G = q.draw, l = Math.hypot(c[2] - c[0], c[3] - c[1]), to = c[0] < -1080 ? 1 : -1, n = 7, step = (l - 8) / n; // the tower takes the first eight metres
     G.quad([0.05, 7, l / 2], [0.05, 7, -l / 2], [0.05, E, -l / 2], [0.05, E, l / 2], CREAM, B); G.quad([0.12, -1, l / 2], [0.12, -1, -l / 2], [0.12, 7, -l / 2], [0.12, 7, l / 2], 0x98948a, M.STONE); G.box(0.1, 7.05, 0, 0.4, 0.24, l, STONE, CUT, 'k'); G.box(0.25, 15.35, 0, 0.6, 0.4, l, 0x5b7a6d, 0, 'k'); G.box(0.14, 14.85, 0, 0.28, 0.24, l, WARM, CUT, 'k');
-    for (let i = 0; i < n; i++) { const z = to * (l / 2 - 8 - (i + 0.5) * step), f = (y: number, u: number, w: number, h: number, c0: number, x = 0.09, m = 0) => hole(G, x, y, u, w, h, c0, m); for (let j = 0; j < 7; j++) f(13.7, z - step / 2 + 0.95 + (j * (step - 1.1)) / 7 + 0.3, 0.44, 0.95, WARM); hoop(G, 0.05, 11.5, z, 1.05, 0.34, 0.12, WARM); f(7.4, z, 2.1, 5.15, WARM); for (const s of [1, -1]) f(7.7, z + s * 0.5, 0.84, 3.9, 0x39424a, 0.12, M.WINDOW); G.disc(0.12, 11.85, z, 0.34, 10, 0x4b4256, M.WINDOW, 1); G.box(0.16, 10.8, z + (to * step) / 2, 0.24, 7.6, 0.8, CREAM, B, 'k'); }
+    for (let i = 0; i < n; i++) { const z = to * (l / 2 - 8 - (i + 0.5) * step), f = (y: number, u: number, w: number, h: number, c0: number, x = 0.09, m = 0) => hole(G, x, y, u, w, h, c0, m); for (let j = 0; j < 5; j++) f(13.7, z - step / 2 + 0.95 + (j * (step - 1.1)) / 5 + 0.4, 0.56, 0.95, WARM); hoop(G, 0.05, 11.5, z, 1.05, 0.34, 0.12, WARM); f(7.4, z, 2.1, 5.15, WARM); for (const s of [1, -1]) f(7.7, z + s * 0.5, 0.84, 3.9, 0x39424a, 0.12, M.WINDOW); G.disc(0.12, 11.85, z, 0.34, 10, 0x4b4256, M.WINDOW, 1); G.box(0.16, 10.8, z + (to * step) / 2, 0.24, 7.6, 0.8, CREAM, B, 'k'); }
   }
   // The board with the hours at the corner.
   const q = k.at(-1092.4, -388.9, Q * 1.5 + Math.PI); q.box(0, 0.8, 0, 0.14, 1.5, 1.3, 0x22262a, 0, 'b'); words(q, 'SAINT JOSAPHAT', 0.09, 1.0, 0, 1.1, 0.5, '#f3f0e4', '#24486e');

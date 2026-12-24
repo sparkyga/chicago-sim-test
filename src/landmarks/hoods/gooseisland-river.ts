@@ -48,7 +48,7 @@ function belt(k: Kit, a: XZ, b: XZ, y0: number, y1: number, c = 0x5a4136, w = 0.
 }
 /** A wall of concrete blocks, as such yards stack them. */
 function blocks(k: Kit, L: number[], h = 2.4) {
-  for (let i = 0; i + 3 < L.length; i += 2) { const a = [L[i], L[i + 1]], b = [L[i + 2], L[i + 3]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), p = k.at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(a[1] - b[1], b[0] - a[0])), D = p.draw, rows = Math.round(h / 0.8), n = Math.max(1, Math.round(l / 1.6)); for (let r = 0; r < rows; r++) for (let j = 0; j < n; j++) D.box(-l / 2 + ((j + 0.5) * l) / n, r * 0.8 + 0.3, 0, l / n - 0.04, 0.78, 0.8, (r + j) % 3 ? 0xb4aea1 : 0xa29d92, CUT, r < rows - 1 ? 'b' : ''); D.box(0, -0.6, 0, l, 1.1, 0.78, 0xa29d92, CUT, 'tb'); p.block([[-l / 2, -0.4], [l / 2, -0.4], [l / 2, 0.4], [-l / 2, 0.4]], -1, rows * 0.8 - 0.1); }
+  for (let i = 0; i + 3 < L.length; i += 2) { const a = [L[i], L[i + 1]], b = [L[i + 2], L[i + 3]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), p = k.at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(a[1] - b[1], b[0] - a[0])), D = p.draw, rows = Math.round(h / 0.8), n = Math.max(1, Math.round(l / 2.4)); for (let r = 0; r < rows; r++) for (let j = 0; j < n; j++) D.box(-l / 2 + ((j + 0.5) * l) / n, r * 0.8 + 0.3, 0, l / n - 0.04, 0.78, 0.8, (r + j) % 3 ? 0xb4aea1 : 0xa29d92, CUT, `b${r < rows - 1 ? 't' : ''}${j ? 'k' : ''}${j < n - 1 ? 'f' : ''}`); D.box(0, -0.6, 0, l, 1.1, 0.78, 0xa29d92, CUT, 'tb'); p.block([[-l / 2, -0.4], [l / 2, -0.4], [l / 2, 0.4], [-l / 2, 0.4]], -1, rows * 0.8 - 0.1); }
 }
 
 /** Loose stone as it falls from a belt: a round top, slopes of one angle, a soft foot. One can walk up it. Few and wide faces, because narrow ones go from afar and leave holes. */
