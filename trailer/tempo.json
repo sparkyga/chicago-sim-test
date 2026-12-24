@@ -1797,10 +1797,10 @@
    "what": "the clock stops"
   },
   {
-   "at": 133.0,
-   "frame": 3990,
+   "at": 132.9,
+   "frame": 3987,
    "bar": 66,
-   "beat": 3.0,
+   "beat": 2.8000000000000114,
    "strength": 2,
    "what": "the medal lands"
   },
