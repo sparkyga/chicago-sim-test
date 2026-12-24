@@ -1,4 +1,4 @@
-import { abs, cos, type Fabric, folds, hypot, INK, lerp, max, min, type Pen, PI, type Q, round, sin, SIZE, sqrt, THREAD } from './cloth';
+import { abs, cos, type Fabric, folds, hypot, INK, lerp, max, min, type Pen, PI, type Q, sin, SIZE, sqrt, THREAD } from './cloth';
 
 /** The sun is a button too. */
 export function cloud(p: Pen, x: number, y: number, s: number) {
@@ -120,4 +120,8 @@ export function thread(p: Pen, x0: number, y0: number, x1: number, y1: number, s
   const { c } = p, mx = (x0 + x1) / 2, my = (y0 + y1) / 2 + sag, go = (dx: number, dy: number, color: string, w: number) => { c.strokeStyle = color; c.lineWidth = w; c.beginPath(); c.moveTo(x0 + dx, y0 + dy); c.quadraticCurveTo(mx + dx, my + dy, x1 + dx, y1 + dy); c.stroke(); };
   go(2, 3, 'rgba(8,6,36,0.4)', w); go(0, 0, color, w);
 }
-export { round };
+/** Thread in the air: from the seam down and up again to the eye of the needle. */
+export function loop(p: Pen, x0: number, y0: number, x1: number, y1: number, low: number, w = 5.5, color = THREAD) {
+  const { c } = p, dx = (x1 - x0) * 0.2, go = (d: number, color: string, w: number) => { c.strokeStyle = color; c.lineWidth = w; c.beginPath(); c.moveTo(x0 + d, y0 + d); c.bezierCurveTo(x0 + dx * 0.4 + d, y0 + low + d, x1 - dx + d, y1 + low * 1.15 + d, x1 + d, y1 + d); c.stroke(); };
+  go(2.4, 'rgba(8,6,36,0.4)', w); go(0, color, w);
+}

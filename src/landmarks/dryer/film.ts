@@ -33,12 +33,12 @@ function blade(p: Pen, a: number) {
 /** Rim of the drum behind the glass: steel with holes. It turns all the time. */
 function rim(p: Pen, turns: number) {
   const { c } = p, a = turns * PI * 2;
-  c.save(); c.translate(MID, MID);
-  c.strokeStyle = 'rgba(12,8,36,0.30)'; c.lineWidth = 20; c.beginPath(); c.arc(0, 0, 232, 0, 7); c.stroke();
-  const g = c.createLinearGradient(-180, -180, 180, 180); g.addColorStop(0, '#e8edf7'); g.addColorStop(0.45, '#9aa5bf'); g.addColorStop(1, '#5b6480');
-  c.strokeStyle = INK; c.lineWidth = 34; c.beginPath(); c.arc(0, 0, 251, 0, 7); c.stroke(); c.strokeStyle = g; c.lineWidth = 27; c.beginPath(); c.arc(0, 0, 252, 0, 7); c.stroke();
-  c.fillStyle = '#2b2743'; for (let i = 0; i < 30; i++) { const q = a + (i / 30) * PI * 2; c.beginPath(); c.arc(cos(q) * 249, sin(q) * 249, i % 10 ? 5.2 : 7.4, 0, 7); c.fill(); }
-  c.restore();
+  p.put(p.kept('rim', ({ c }) => {
+    c.translate(MID, MID); const d = c.createRadialGradient(0, 0, 196, 0, 0, 240); d.addColorStop(0, 'rgba(12,8,36,0)'); d.addColorStop(1, 'rgba(12,8,36,0.42)'); c.fillStyle = d; c.beginPath(); c.arc(0, 0, 240, 0, 7); c.fill();
+    const g = c.createLinearGradient(-180, -180, 180, 180); g.addColorStop(0, '#e8edf7'); g.addColorStop(0.45, '#9aa5bf'); g.addColorStop(1, '#5b6480');
+    c.strokeStyle = INK; c.lineWidth = 34; c.beginPath(); c.arc(0, 0, 251, 0, 7); c.stroke(); c.strokeStyle = g; c.lineWidth = 27; c.beginPath(); c.arc(0, 0, 252, 0, 7); c.stroke();
+  }));
+  c.fillStyle = '#2b2743'; c.beginPath(); for (let i = 0; i < 30; i++) { const q = a + (i / 30) * PI * 2, r = i % 10 ? 5.2 : 7.4, x = MID + cos(q) * 249, y = MID + sin(q) * 249; c.moveTo(x + r, y); c.arc(x, y, r, 0, 7); } c.fill();
 }
 
 /** Draws the film at any place of it. */

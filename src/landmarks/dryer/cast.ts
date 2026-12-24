@@ -132,7 +132,8 @@ export function sock(p: Pen, o: Sock, kind: Kind = PAIR, line = 7): { x: number;
   }
   // Two buttons. The one in front hangs on a longer thread.
   const hung = o.hung > 0.5;
-  let [ax, ay] = hung ? side(at(A + H + F * 0.16), -1, 0.66) : side(at(A + H * 0.72), 1, 0.62), [bx, by] = hung ? side(at(A + H + F * 0.56), -1, 0.74) : side(at(A + H + F * 0.3), 1, 0.74);
+  const steep = hung ? max(0, min(1, (o.nod - 0.3) / 0.4)) : 0; // a foot bent up to the leg has its face farther out
+  let [ax, ay] = hung ? side(at(A + H + F * lerp(0.16, -0.14, steep)), -1, lerp(0.66, -0.12, steep)) : side(at(A + H * 0.72), 1, 0.62), [bx, by] = hung ? side(at(A + H + F * lerp(0.56, 0.24, steep)), -1, lerp(0.74, 0.12, steep)) : side(at(A + H + F * 0.3), 1, 0.74);
   if (us) { ax = nose[0] - 15 * f; bx = nose[0] + 15 * f; ay = by = nose[1] + (hung ? 35 : -35) * f; }
   const R = 13.6, hang: [number, number] = [bx + 1 + o.ex, by + (hung ? -2.5 : 2.5) + o.ey], ink = kind.eye ?? '#2b2350';
   if (hypot(hang[0] - bx, hang[1] - by) > 7) { c.strokeStyle = kind.thread ?? RED; c.lineWidth = 2.6; c.beginPath(); c.moveTo(bx, by); c.lineTo(hang[0], hang[1]); c.stroke(); }
@@ -142,4 +143,16 @@ export function sock(p: Pen, o: Sock, kind: Kind = PAIR, line = 7): { x: number;
   c.restore();
   const g = out((ax + bx) / 2, (ay + by) / 2), e = us ? { x: nose[0], y: nose[1], dx: 0, dy: 1, i: 27 * f } : K[n];
   return { x: g[0], y: g[1], toe: out(e.x + e.dx * e.i, e.y + e.dy * e.i) };
+}
+
+/** Two who are glad. Their feet cross in the middle, `x`, on a line that leans as they do, and what is red beyond it is half a heart each. */
+export function heart(p: Pen, left: Sock, right: Sock, x: number, lean = 0, kind: Kind = PAIR, line = 7) {
+  const { c } = p; sock(p, right, kind, line); sock(p, left, kind, line);
+  for (const [o, s] of [[left, 1], [right, -1]] as const) {
+    c.save(); { const y0 = (left.y + right.y) / 2, X = (y: number) => x - (y - y0) * Math.tan(lean); c.beginPath(); c.moveTo(X(-90), -90); c.lineTo(X(650), 650); c.lineTo(x + s * 700, 650); c.lineTo(x + s * 700, -90); c.closePath(); c.clip(); }
+    c.translate(o.x, o.y); c.rotate(o.turn); c.scale(o.dir * o.s, o.s);
+    // Only the foot: the legs are far from the middle, but the clip lies in the picture and not in the sock.
+    const path = p.path(outline(spine(o, false).slice(A + H - 1)).all, true, 0.5); c.strokeStyle = INK; c.lineWidth = line * 2 - 2; c.stroke(path); c.fillStyle = p.of(kind.tip ?? 'red'); c.fill(path);
+    c.restore();
+  }
 }
