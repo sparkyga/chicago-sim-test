@@ -3,6 +3,7 @@ const { open, suite } = require('./lib.cjs');
 (async () => {
   const { b, p, errs } = await open({ w: 480, h: 270, settings: { viewRadius: 320, shadows: false } }), t = suite('sound');
   const r = await p.evaluate(async () => {
+    sim.audio.onStart.splice(0); // the songs are files: they cannot be played into memory, and nothing here is about them
     const { audio } = sim, out = {};
     /** Play `f` into a buffer of some seconds and measure it: loudest sample, and the average loudness in dB. */
     const hear = async (name, sec, f) => {

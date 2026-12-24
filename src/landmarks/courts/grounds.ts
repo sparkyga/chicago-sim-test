@@ -30,6 +30,8 @@ export function grounds(g: Game, groups: Group[]) {
   /** Built again when the balls change their colour, and once more when part of the ground was not there yet. */
   const site = (id: string, q: Group, r: number | 'chunk', build: () => Built & { seats: Seat[] }) => g.sites.add({ id: `grounds:${id}`, x: q.x, z: q.z, r, build() {
     const was = cold(), sure = W.isReady(q.x, q.z, 60), b = build(), { update, dispose } = b;
+    // Two of them are roofs. There the railing holds, whoever pushes against it with Space: a game is no place to swing over it by accident.
+    if (id === 'clark' || id === 'ballpark') for (const q of b.solids?.segs ?? []) q.shut = true;
     let t = 0;
     seats.set(id, b.seats);
     b.update = (dt, d) => { update?.(dt, d); if ((t += dt) < 1) return; t = 0; if ((cold() !== was && !g.act) || (!sure && W.isReady(q.x, q.z, 60))) g.sites.drop(`grounds:${id}`); };

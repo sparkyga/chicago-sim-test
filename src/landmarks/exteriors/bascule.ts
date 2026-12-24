@@ -105,7 +105,7 @@ const WALL = 10;
 /** Register the bridge: the thin legs that the map puts under its tracks go, and the slopes of the embankment around it become walls. */
 export function bascules(g: Game) {
   const c = Math.cos(HEEL.a), n = Math.sin(HEEL.a), w = (x: number, z: number): XZ => [HEEL.x + c * x + n * z, HEEL.z - n * x + c * z], ring = (x0: number, x1: number, z: number) => [w(x0, -z), w(x1, -z), w(x1, z), w(x0, z)];
-  g.world.clearing(ring(-37, 71, 9.4)); g.world.clearing(ring(-46, -29, 9.4), { furniture: false, cars: false });
+  g.world.clearing(ring(-37, 72, 9.4), { posts: true }); g.world.clearing(ring(-46, -29, 9.4), { furniture: false, cars: false });
   const lower = (x0: number, x1: number, z0: number, z1: number, top: number) => { const B = [w(x0, z0), w(x1, z0), w(x1, z1), w(x0, z1)], X = B.map((q) => q[0]), Y = B.map((q) => q[1]); g.world.lower([Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)], (a, b) => { const x = c * (a - HEEL.x) - n * (b - HEEL.z), z = n * (a - HEEL.x) + c * (b - HEEL.z); return x > x0 && x < x1 && z > z0 && z < z1 ? top : 1e4; }); };
   lower(-36, -10, -9, 9, 3.2); lower(72, 121, -14, -7.2, 5.1); lower(72, 115, 7.2, 14, 4.5);
   { const [hx, hz] = w(-44.5, 11.2); clear(g, hx, hz, 5, { trees: true, furniture: false, buildings: true }); }

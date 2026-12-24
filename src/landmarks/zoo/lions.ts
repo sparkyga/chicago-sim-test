@@ -28,6 +28,9 @@ export function lions(z: Zone) {
   k.log(1357.6, -171.4, 1361, -172.4, 0.24); west.avoid.push({ x: 1359.3, z: -171.9, r: 1.9 });
   k.log(1404.6, -171.6, 1408, -171, 0.24); east.avoid.push({ x: 1406.3, z: -171.3, r: 1.8 });
 
+  // Sandstone-coloured rocks against the corners of the house.
+  for (const [x, w, a, b, h] of [[-33, 10.3, 1.8, 2.5, 3.1], [-34.6, 11.6, 1.2, 1.4, 1.7], [-32.5, 13.3, 1.5, 1.2, 1.1], [33.9, 10.3, 1.8, 2.5, 3], [35.5, 11.4, 1.2, 1.5, 1.6], [33.4, 13.3, 1.5, 1.2, 1.2], [-31.2, -8.9, 1.5, 0.9, 2.4], [31.4, -8.9, 1.5, 0.9, 2.5]]) k.rock(...hall(x, w), a, b, h, { color: 0xb89f78 });
+
   k.board(hall(-24, -38.2)[0], hall(-24, -38.2)[1], 0, -1, 'lion').board(hall(16, -38.2)[0], hall(16, -38.2)[1], 0, -1, 'lion').board(1337.2, -166.6, -1, -0.1, 'lion').board(1428.9, -169, 1, 0, 'lion');
   fingers(k, 1345.5, -190.5, [['giraffes', 1342.6, -219.2], ['macaques', 1334.5, -229.8], ['carousel', 1419.9, -202], ['flamingos', 1330, -175], ['farm', 1330, -175], ['seals', 1325.5, -189.4]]);
   const see = (a: number, b: number, n = -7.3): P2[] => [hall(a, n), hall(b, n)], wl: P2[][] = [wn, ws, [[1342.6, -171.7], [1349.7, -180.2]], LOOP.slice(0, 9).map(([a, b]) => hall(a, b)), see(-31, -12.2)], el: P2[][] = [en, es, [[1409.5, -183.5], [1419.3, -179]], LOOP.slice(9, 18).map(([a, b]) => hall(a, b)), see(12.2, 31)];

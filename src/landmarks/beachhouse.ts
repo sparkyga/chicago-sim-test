@@ -4,15 +4,18 @@ import type { Game } from '../game/game';
 import { geometry } from '../render/models';
 import { U } from '../render/materials';
 import { Shape } from '../world/build/shape';
+import { C } from '../world/classes';
 import { Helm, pedestal, wheel } from './beachhouse/helm';
-import { decks, funnels, plating } from './beachhouse/hull';
-import { builder, CEIL, loop, SHIP } from './beachhouse/plan';
+import { decks, front, funnels, litWall } from './beachhouse/hull';
+import { builder, CEIL, half, loop, SHIP } from './beachhouse/plan';
 import { rooms } from './beachhouse/rooms';
 import { CHAIRS, LADDER, sand, TOWELS } from './beachhouse/sand';
 import { flags, type Spot, summer, winter } from './beachhouse/season';
 import { topside } from './beachhouse/topside';
-import { GLAZE, Prints, roomy, seated, sit, warm } from './shows/kit';
+import { repave } from './ground';
+import { Prints, roomy, seated, sit, warm } from './shows/kit';
 
+const WALLS = litWall();
 /** Sitting on the ground with the legs out. */
 const ground = (): Pose => ({ hip: [-0.12, 0.155, 0], lean: -0.16, look: 0.1, twist: 0, hands: [[-0.3, 0.06, 0.3], [-0.3, 0.06, -0.3]], feet: [[0.46, ANKLE, 0.13], [0.58, ANKLE - 0.02, -0.11]], toe: [0.35, 0.4], bend: [[-1, 0.2, 0.6], [-1, 0.2, -0.6]] });
 const lounging = (h: number): Pose => ({ hip: [-0.1, h + 0.13, 0], lean: -0.62, look: 0.5, twist: 0, hands: [[0.02, h + 0.3, 0.27], [0.02, h + 0.3, -0.27]], feet: [[0.66, h + 0.14, 0.09], [0.7, h + 0.13, -0.08]], toe: [0.5, 0.45], bend: [[-0.7, -0.6, 0.9], [-0.7, -0.6, -0.9]] });
@@ -22,21 +25,28 @@ export function beachhouse(g: Game) {
   const B0 = builder(), helm = new Helm(g, B0);
   // Mapped trees that would grow through the hull.
   g.world.clearing(loop().filter((_, i) => i % 3 === 0).map((e) => { const [x, , z] = B0.world(e.x + e.nx * 4.5, 0, e.z + e.nz * 4.5); return [x, z] as [number, number]; }), { trees: true, furniture: false, cars: false });
+  // The map has lawn right up to the walls. There it is sand toward the lake and pavement toward the park.
+  const round = (s: number, w: (x: number) => number, x0: number, x1: number) => { const X = Array.from({ length: 25 }, (_, i) => x0 + ((x1 - x0) * i) / 24); return [...X.map((x) => [x, 0]), ...X.reverse().map((x) => [x, s * w(x)])].map(([x, z]) => { const [a, , b] = B0.world(x, 0, z); return [a, b] as [number, number]; }); };
+  repave(g, round(1, (x) => half(x) + 13.5 + Math.sin(x * 0.11) * 1.2, -78, 60), { [C.GRASS]: C.SAND, [C.PLAZA]: C.SAND }); repave(g, round(-1, (x) => 2 + (half(x) + 6.5) * Math.sqrt(Math.max(0, 1 - (x / 57.5) ** 4)), -57, 57), { [C.GRASS]: C.PLAZA }); repave(g, round(-1, (x) => 13 + Math.sin(x * 0.17) * 2, -78, -44), { [C.GRASS]: C.SAND });
   let turning: THREE.Object3D | null = null, spots: Spot[] = [];
 
   // In two parts, so that no single frame has to build all of it.
+  // The walk around the house is lit from under the deck, and the bar from above.
+  { const c = Math.cos(SHIP.a), q = Math.sin(SHIP.a), at = (x: number, z: number): [number, number] => [SHIP.x + x * c + z * q, SHIP.z - x * q + z * c]; g.world.lamps([-42, -30, -18, -6, 6, 18, 30, 40].flatMap((x) => [at(x, -9), at(x, 9)]), 0.42); }
   g.sites.add({ id: 'beachhouse', x: SHIP.x, z: SHIP.z, r: 'chunk', build() {
-    const B = builder(), glass = new Shape(), art = new Prints(1300, 480);
-    roomy(B.draw, 42000);
-    plating(B, glass, art); decks(B); funnels(B, art);
-    return B.built({ extra: [new THREE.Mesh(geometry(glass.done()), GLAZE), art.mesh()] });
+    const B = builder(), lit = new Shape(), art = new Prints(512, 300);
+    roomy(B.draw, 60000); roomy(lit, 24000);
+    front(B, lit, art, (x, z) => { const [X, , Z] = B.world(x, 0, z); return g.world.surface(X, Z).y - SHIP.y; }); decks(B); funnels(B);
+    const walls = new THREE.Mesh(geometry(lit.done()), WALLS);
+    walls.castShadow = walls.receiveShadow = true;
+    return B.built({ extra: [walls, art.mesh()] });
   } }, { id: 'beachhouse-top', x: SHIP.x, z: SHIP.z, r: 'chunk', build() {
-    const B = builder(), glass = new Shape(), art = new Prints(1100, 340);
+    const B = builder(), art = new Prints(1100, 340);
     roomy(B.draw, 30000);
-    topside(B, glass, art); pedestal(B);
+    topside(B, art); pedestal(B);
     const w = (turning = wheel()), [x, , z] = B.world(-7.6, 0, 0);
     const bar = { x, z, a: SHIP.a, hx: 12.3, hz: 4.62, y0: SHIP.y + 3.5, y1: SHIP.y + 7.9, color: 0xffe2ae, level: 0.3, keep: 0.62 };
-    return B.built({ extra: [new THREE.Mesh(geometry(glass.done()), GLAZE), art.mesh(), w], rooms: [bar], update: (dt) => { helm.update(dt, w); bar.level = 0.12 + 0.4 * U.uNight.value; }, dispose: () => { turning = null; } });
+    return B.built({ extra: [art.mesh(), w], rooms: [bar], update: (dt) => { helm.update(dt, w); bar.level = 0.12 + 0.4 * U.uNight.value; }, dispose: () => { turning = null; } });
   } });
 
   // Ground floor, with or without its stock.
@@ -47,7 +57,7 @@ export function beachhouse(g: Game) {
     open = warm(g);
     rooms(B, art, open);
     const at = (x: number, z: number) => { const [X, , Z] = B.world(x, 0, z); return { x: X, z: Z, a: SHIP.a }; }, y = { y0: SHIP.y - 0.02, y1: SHIP.y + CEIL + 0.1 };
-    return B.built({ extra: [art.mesh()], rooms: [{ ...at(3.1, 0), hx: 9.05, hz: 12.55, ...y, color: 0xfff6ea, level: 0.58, keep: 0.44 }, { ...at(16.95, 0), hx: 4.72, hz: 11.5, ...y, color: 0xfff6ea, level: 0.8, keep: 0.14 }, { ...at(-14.4, 4.9), hx: 5.98, hz: 8.3, ...y, color: 0xfff6ea, level: 0.58, keep: 0.44 }], update: () => { if (warm(g) !== open) g.sites.drop('beachhouse-rooms'); } });
+    return B.built({ extra: [art.mesh()], rooms: [{ ...at(3.1, 0), hx: 9.05, hz: 10.55, ...y, color: 0xfff6ea, level: 0.58, keep: 0.44 }, { ...at(16.95, 0), hx: 4.72, hz: 9.75, ...y, color: 0xfff6ea, level: 0.8, keep: 0.14 }, { ...at(-14.4, 3.8), hx: 5.98, hz: 7.2, ...y, color: 0xfff6ea, level: 0.58, keep: 0.44 }], update: () => { if (warm(g) !== open) g.sites.drop('beachhouse-rooms'); } });
   } });
   let dressed = false;
   g.sites.add({ id: 'beachhouse-deck', x: SHIP.x, z: SHIP.z, r: 420, build() {
@@ -55,7 +65,7 @@ export function beachhouse(g: Game) {
     roomy(B.draw, 24000);
     dressed = warm(g);
     if (dressed) spots = summer(B); else { spots = []; winter(B, art); }
-    const f = flags(dressed, SHIP.a);
+    const f = flags(SHIP.a);
     return B.built({ extra: dressed ? [f] : [f, art.mesh()], update: () => { if (warm(g) !== dressed) g.sites.drop('beachhouse-deck'); }, dispose: () => { spots = []; } });
   } });
 
