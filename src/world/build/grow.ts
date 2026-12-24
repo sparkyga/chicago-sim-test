@@ -16,6 +16,8 @@ export const WANT = { BASE: 1, GREEN: 2, SNOW: 4, ALL: 7 } as const;
 
 /** What grows on a chunk, what people put into their yards, and the snow on it. */
 export interface Grown {
+  /** Balls around ground, water, walls, street furniture and snow: middle and radius, see mesh.ts. */
+  balls?: (number[] | null)[];
   cover: Uint8Array | null; drift: DriftGeo | null; sprigs: SprigGeo | null;
   /** `segs`: fences one cannot walk through, two ends, bottom, top. */
   yards: { geo: PlotGeo | null; segs: Float32Array };

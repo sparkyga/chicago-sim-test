@@ -462,8 +462,8 @@ export class World {
     if (this.dist(i, j) > this.radius + KEEP) return;
     const x0 = this.man.x0 + i * s, z0 = this.man.z0 + j * s, group = new THREE.Group();
     group.position.set(x0, 0, z0);
-    const own = (g: THREE.BufferGeometry, m: THREE.Material | THREE.Material[], cast: boolean) => {
-      g.computeBoundingSphere();
+    const own = (g: THREE.BufferGeometry, m: THREE.Material | THREE.Material[], cast: boolean, ball?: number[] | null) => {
+      if (ball) g.boundingSphere = new THREE.Sphere(new THREE.Vector3(ball[0], ball[1], ball[2]), ball[3]); else g.computeBoundingSphere();
       const mesh = new THREE.Mesh(g, m);
       mesh.receiveShadow = true;
       mesh.castShadow = cast;
@@ -480,14 +480,14 @@ export class World {
       g.setAttribute('normal', new THREE.BufferAttribute(G.nrm, 4, true));
       g.setAttribute('cls', new THREE.BufferAttribute(G.cls, 1));
       g.setIndex(new THREE.BufferAttribute(G.idx, 1));
-      lap(own(g, this.mat.ground, !!r.decks));
+      lap(own(g, this.mat.ground, !!r.decks, r.balls?.[0]));
     }
     if (G.widx.length) {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(G.wpos, 3));
       g.setAttribute('cls', new THREE.BufferAttribute(G.wkind, 1));
       g.setIndex(new THREE.BufferAttribute(G.widx, 1));
-      lap(own(g, this.mat.water, false));
+      lap(own(g, this.mat.water, false, r.balls?.[1]));
     }
     if (F && F.idx.length) {
       const g = new THREE.BufferGeometry();
@@ -500,12 +500,12 @@ export class World {
       g.setIndex(new THREE.BufferAttribute(F.idx, 1));
       if (F.big) g.addGroup(0, F.big, 1);
       if (F.idx.length > F.big) g.addGroup(F.big, F.idx.length - F.big, 0);
-      const mesh = own(g, [this.mat.facade, this.mat.big], true);
+      const mesh = own(g, [this.mat.facade, this.mat.big], true, r.balls?.[2]);
       mesh.position.set(s / 2, 0, s / 2);
       mesh.visible = this.walled === 2; this.split.add(mesh);
       walls = { g, mesh, shell: F.shell, all: F.idx.length };
     }
-    const props = r.props.idx.length ? own(geometry(r.props), this.mat.prop, true) : null;
+    const props = r.props.idx.length ? own(geometry(r.props), this.mat.prop, true, r.balls?.[3]) : null;
     if (props) props.customDepthMaterial = this.bars;
     this.green.add(k, r, x0, z0, group);
     this.cars.add(k, r.cars.set, x0, z0);

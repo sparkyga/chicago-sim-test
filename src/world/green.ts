@@ -57,7 +57,7 @@ export class Green {
       g.setAttribute('normal', new THREE.BufferAttribute(D.nrm, 4, true));
       g.setAttribute('sn', new THREE.BufferAttribute(D.sn, 4, true));
       g.setIndex(new THREE.BufferAttribute(D.idx, 1));
-      g.computeBoundingSphere();
+      const b = r.balls?.[4]; if (b) g.boundingSphere = new THREE.Sphere(new THREE.Vector3(b[0], b[1], b[2]), b[3]); else g.computeBoundingSphere();
       const mesh = new THREE.Mesh(g, this.snow); mesh.receiveShadow = true; mesh.visible = false;
       mesh.scale.x = mesh.scale.z = 1 + 0.04 / s; mesh.position.x = mesh.position.z = -0.02; // two centimetres over the next chunk, like the ground
       group.add(mesh); this.drifts.set(k, { mesh, x: x0 + s / 2, z: z0 + s / 2 });

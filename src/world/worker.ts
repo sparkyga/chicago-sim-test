@@ -4,6 +4,7 @@ import { HeightGrid, buildGround, docked, type Level } from './build/ground';
 import { buildBlocks, buildPlan, type BlockJob, type PlanJob } from './build/beyond';
 import { C, isWater, RAISE } from './classes';
 import { buildFar } from './build/buildings';
+import { ballOf } from './build/mesh';
 import { buildModel } from './build/model';
 import { PLAIN, buildFacades } from './build/facades';
 import { cutCorners, dress, settle } from './build/look';
@@ -216,7 +217,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       const bare = (j.clear ?? []).filter((c) => c.what & 1), trees = buildTrees(p, j.size, H, posts, steps, (x, z) => bare.some((c) => inRing(c.ring, x, z))); let had = posts.length;
       const green = await grow(p, j, H, ground, trees, posts, steps, doors, pads, decks?.tri); // before the posts are packed: sheds and grills are solid
       if (!base) { // the rest is there already
-        (self as unknown as Worker).postMessage({ id: j.id, res: res = { ...green, posts: new Float32Array(posts.slice(had)), ms: performance.now() - t0 } }, [...buffers(res, new Set())]);
+        (self as unknown as Worker).postMessage({ id: j.id, res: res = { ...green, balls: [null, null, null, null, green.drift && ballOf(green.drift.pos)], posts: new Float32Array(posts.slice(had)), ms: performance.now() - t0 } }, [...buffers(res, new Set())]);
         return;
       }
       const keep: Record<string, unknown> = {};
@@ -226,7 +227,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       if (sk) for (let o = 0; o < sk.length; o += 6) if (isWater(sk[o + 5])) banks.push(sk[o] * k, sk[o + 1] * k, sk[o + 2] * k, sk[o + 3] * k);
       if (banks.length) keep.banks = new Float32Array(banks);
       res = { ground, facades, props, trees, cars: buildCars(p, j.size, H), decks, keep, posts: new Float32Array(posts), steps: new Float32Array(steps), doors: new Float32Array(doors), pads: new Float32Array(pads), ms: performance.now() - t0 };
-      Object.assign(res, green);
+      Object.assign(res, green, { balls: [ground.pos, ground.wpos, facades?.pos, props.pos, green.drift?.pos].map((q) => (q?.length ? ballOf(q) : null)) });
     } else if (j.type === 'model') res = { ...buildModel(p, j.coarse), m: p.m };
     else {
       const t: Record<string, unknown> = {};

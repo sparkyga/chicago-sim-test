@@ -32,4 +32,13 @@ export const i8 = (cap = 4096): Buf<Int8Array> => new I8(new Int8Array(cap));
 export const i16 = (cap = 4096): Buf<Int16Array> => new I16(new Int16Array(cap));
 export const u32 = (cap = 4096): Buf<Uint32Array> => new U32(new Uint32Array(cap));
 
+/** Middle and radius of a ball around all corners, as three.js works it out. Done here because it goes over every corner twice, and the main thread has a picture to draw. */
+export function ballOf(p: Float32Array): number[] {
+  let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity, r = 0;
+  for (let i = 0; i < p.length; i += 3) { const x = p[i], y = p[i + 1], z = p[i + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, cz = (z0 + z1) / 2;
+  for (let i = 0; i < p.length; i += 3) { const x = p[i] - cx, y = p[i + 1] - cy, z = p[i + 2] - cz, d = x * x + y * y + z * z; if (d > r) r = d; }
+  return [cx, cy, cz, Math.sqrt(r)];
+}
+
 export const packIndex = (a: Uint32Array, verts: number) => (verts < 65536 ? new Uint16Array(a) : a);
