@@ -19,3 +19,8 @@ One table, version 1 (`origin/main`, in a second worktree) against the common br
 Others work at the same time: `light` in the shaders, `switches` in `patch.ts` and the clock, `join` at bridges and stations, `landmarks-west` in `river.ts`, `crossings.ts`, `banks.ts`. Stay out of `src/landmarks/**` except for what is drawn needlessly.
 
 Push to `claude/v2-speed` after every step that is an improvement by itself, with the common branch merged, and tell the conductor in three lines. The last push by 13:00 UTC. Report: `.v2/reports/speed.md` with the table before and after.
+
+## From the builder of the streets and the surroundings
+
+In the widest view (about 255 calls) the far side of the map and the surroundings take about 63 calls for trees, 50 for rows of houses, 32 for single houses, 18 for land, 14 for tall buildings and 8 for bridges. Only trees and rows are worth merging: one buffer sorted by tile, with the visible tiles copied together whenever the eye has moved some metres.
+Estimate, not tried: about 100 calls less, for a few megabytes copied each time. At "Far" it is 163 calls on average now (version 1: 79), on phone settings 109 (63).

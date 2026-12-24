@@ -36,11 +36,11 @@ const { bot, reload } = require('../tools/bot.cjs');
   t.ok(r.held && !r.now[1] && r.now[2] === null && r.back === 'Pick up the lawn chair' && r.chairs === 1, 'teleporting with it sends it back to where the wind left it');
   r = await run(async () => {
     lookAt(BLOWN.x, BLOWN.z); tap('KeyE'); sim.advance(0.2);
-    const w = [walkTo(-1000, -2697.4, 1, 20), walkTo(-1031, -2697.6, 1, 20), walkTo(SPOT.x + 3.5, -2698.2, 0.6, 12), walkTo(SPOT.x + 3.5, -2703.8, 0.8, 12), walkTo(SPOT.x + 1, SPOT.z + 1.7, 0.6, 8)]; sim.advance(0.1);
+    const w = [walkTo(-1000, -2697.4, 1, 20), walkTo(-1031, -2697.6, 1, 20), walkTo(SPOT.x - 2, -2698.2, 0.6, 12), walkTo(SPOT.x - 2, -2703.8, 0.8, 12), walkTo(SPOT.x + 1, SPOT.z + 1.7, 0.6, 8)]; sim.advance(0.1);
     const o = prompt_(), xp = sim.store.data.xp; said(); tap('KeyE'); sim.advance(0.3);
-    return { w, o, done: sim.game.quests.has('dibs'), gain: sim.store.data.xp - xp, s: said(), job: job(), next: prompt_(), hands: !!sim.game.avatar.carrying };
+    return { w, o, at: [sim.player.x, sim.player.z].map((v) => v.toFixed(1)).join(' '), done: sim.game.quests.has('dibs'), gain: sim.store.data.xp - xp, s: said(), job: job(), next: prompt_(), hands: !!sim.game.avatar.carrying };
   });
-  t.ok(r.w.every(Boolean) && r.o === 'Put the chair down' && r.done && r.gain >= 150 && r.job === null && !r.hands, `carried back on foot and put between the cars (${r.s.split(' | ')[0]})`);
+  t.ok(r.w.every(Boolean) && r.o === 'Put the chair down' && r.done && r.gain >= 150 && r.job === null && !r.hands, `carried back on foot and put between the cars (${r.s.split(' | ')[0]}; ways ${r.w.map(Number).join('')}, ${r.at}, offered: ${r.o})`);
 
   // ---- Slalom. Out from the pier, once with a buoy on the wrong side, once clean.
   r = await run(async () => {
