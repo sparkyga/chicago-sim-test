@@ -21,7 +21,7 @@ const READER = 0.86, OPEN = 0.95, SHUT = 0.45;
 
 export function echo(g: Game) {
   const W = g.world;
-  let glass: Window | null = null, shape: THREE.Mesh | null = null, sheet: Sheet | null = null, shown = '';
+  let glass: Window | null = null, shape: THREE.Mesh | null = null, sheet: Sheet | null = null, shown = '', boxes = 0;
   /** The window of all boxes shows today's headline. Drawn when somebody comes near, and again when there is news. */
   const glaze = (b: Box) => { const w = (glass ??= new Window()), p = today(g, b), k = `${day()}|${p.main.key}`; if (k === shown) return; shown = k; w.paint(draw(p, 'window', ART.w, 1, ART.page)); };
 
@@ -33,8 +33,8 @@ export function echo(g: Game) {
       if (!shape) { shape = solid(tin()); shape.geometry.userData.shared = true; w.faces.userData.shared = true; w.map.userData.shared = true; }
       const body = new THREE.Mesh(shape.geometry, shape.material), art = new THREE.Mesh(w.faces, w.material); body.castShadow = body.receiveShadow = art.receiveShadow = true;
       root.add(body, art); root.position.set(b.x, y - 0.01, b.z); root.rotation.y = b.a;
-      let look = 0;
-      return { root, solids: { posts: [{ x: b.x, z: b.z, r: 0.27, y0: y - 0.2, y1: y + 1.3 }] }, update(dt, dist) {
+      let look = 0; boxes++;
+      return { root, dispose() { if (--boxes) return; shape!.geometry.dispose(); w.faces.dispose(); w.map.dispose(); }, /* the last one around: the graphics card may forget them until the next */ solids: { posts: [{ x: b.x, z: b.z, r: 0.27, y0: y - 0.2, y1: y + 1.3 }] }, update(dt, dist) {
         if (dist > 20) { look = 0; return; }
         if ((look -= dt) <= 0) { look = 1; glaze(b); }
         const P = g.player, d = hypot(P.x - fx, P.z - fz);

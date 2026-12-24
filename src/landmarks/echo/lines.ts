@@ -135,7 +135,7 @@ const RACE: Record<string, { head: (name: string, t: string) => string; story: s
 const RACE_AD: Record<string, string> = { water: 'SEVERAL BOATS would like to know which one is faster. So would we.', air: 'GATES in the air, wide open, all of them. Somebody should go through.' };
 
 /** From about here on one is somewhere near a secret: the ad gets into the boxes close by. Only the paper knows, and it says nothing. */
-export const NEAR: Record<string, readonly [number, number]> = { snowball: [-477, -3104], heave: [-2300, 300], shaken: [-1000, 900], sender: [-455, -3230], smallball: [-477, -3104], fourteen: [2067, 655], gapbus: [-1173, 321], perpetual: [1157, -612], haircut: [1500, 1796], eighteen: [1295, -184], wedding: [-2700, -2563], booth: [-2288, 1100], double: [-700, -3700], window: [-307, -2233], snowman: [828, -2669], walk: [-1161, -3008], thirteen: [711, -3533], siren: [-541, -3235], flag: [1348, 994] };
+export const NEAR: Record<string, readonly [number, number]> = { snowball: [-477, -3104], heave: [-2300, 300], shaken: [-1000, 900], sender: [-455, -3230], smallball: [-477, -3104], fourteen: [2067, 655], gapbus: [-1173, 321], perpetual: [1157, -612], haircut: [1500, 1796], eighteen: [1295, -184], wedding: [-2700, -2563], booth: [-2288, 1100], double: [-700, -3700], window: [-307, -2233], snowman: [828, -2669], walk: [-1161, -3008], thirteen: [711, -3533], siren: [-541, -3235], flag: [611, 641] };
 
 const upper = (t: string) => t.toUpperCase();
 /** A headline of another module, with its own full stop and no surprises in it. */
