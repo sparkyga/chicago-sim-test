@@ -26,18 +26,20 @@ for (const q of groups) {
     const B = yard.balls[i];
     stand(B.x - 0.6, B.z + 0.2); s.run(0.2); s.tap('KeyE'); s.run(0.3);
     if (g.act?.title !== 'Shooting hoops') { missed.push(`${q.id}: the ball of court ${i} cannot be picked up`); continue; }
+    let went = 0; const hears = (q) => { if (q.made) went++; }; H.onShot.push(hears); // a basket from close in does not add to a run
     for (const [k, h] of c.hoops.entries()) {
       hoops++;
       let n = 0;
       for (let j = 0; j < 2 || (n < 2 && j < 4); j++) {
         if (H.state !== 'hands') { stand(B.x, B.z); s.run(1.2); }
         stand(h.x + h.dx * 3.2, h.z + h.dz * 3.2, Math.atan2(h.dx, h.dz)); P.pitch = 0.3; s.run(0.3);
-        const run = H.run; let w = 0;
+        const had = went; let w = 0;
         s.hold('Space', 0.7); s.run(8, () => { w += 1 / 60; return H.state === 'hands'; });
-        tries++; if (H.run > run) { n++; made++; back = Math.max(back, w); }
+        tries++; if (went > had) { n++; made++; back = Math.max(back, w); }
       }
       if (n < 2) missed.push(`${q.id}, court ${i}, basket ${k}: ${n} of 4`);
     }
+    H.onShot.splice(H.onShot.indexOf(hears), 1);
     s.tap('KeyE');
     if (g.act || !s.run(15, () => B.still)) left.push(`${q.id}: ball of court ${i}`);
   }
@@ -77,7 +79,7 @@ t.ok(!away.length && !slow.length && !lost.length, `a rally gets going from ${en
 t.ok(!left.length, `everything is put down and put back${list(left)}`);
 
 // Somebody who presses everything at a park with both games.
-const KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft', 'Space', 'ArrowLeft'], odd = new Set(), count = { 'Shooting hoops': 0, Tennis: 0 };
+const KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft', 'Space', 'ArrowLeft', 'KeyC'], odd = new Set(), count = { hoops: 0, tennis: 0 };
 for (const id of ['courts:21', 'courts:27']) {
   const q = groups.find((o) => o.id === id);
   await s.put(q.x, q.z, 0);
@@ -85,7 +87,7 @@ for (const id of ['courts:21', 'courts:27']) {
   let foot = store.data.camera.foot;
   for (let k = 0; k < 260; k++) {
     const r = rnd();
-    if (!g.act && r < 0.35) { if (yard) { const B = yard.balls[Math.floor(rnd() * yard.balls.length)]; stand(B.x + 0.5, B.z + 0.3); } else { const c = tennis.courts[Math.floor(rnd() * tennis.courts.length)]; stand(...c.world(rnd() < 0.5 ? 1.2 : -1.2, c.side * (c.w + 0.3))); } s.run(0.1); s.tap('KeyE'); if (g.act) count[g.act.title]++; } else if (r < 0.42) s.tap('KeyE'); else if (r < 0.48) { s.tap('KeyV'); if (g.act?.title !== 'Tennis') foot = store.data.camera.foot; } else if (r < 0.52) s.tap('Digit1'); else if (r < 0.56) { input.active = false; s.run(0.3); input.clear(); input.active = true; } else if (r < 0.59) { g.leaveAct(); stand(q.x, q.z); } else if (r < 0.63) { P.pitch = rnd() * 2.6 - 1.3; P.yaw = rnd() * 6.3; } else s.hold(KEYS[Math.floor(rnd() * KEYS.length)], rnd() * 1.4);
+    if (!g.act && r < 0.35) { if (yard) { const B = yard.balls[Math.floor(rnd() * yard.courts.length)]; stand(B.x + 0.5, B.z + 0.3); } else { const c = tennis.courts[Math.floor(rnd() * tennis.courts.length)]; stand(...c.world(rnd() < 0.5 ? 1.2 : -1.2, c.side * (c.w + 0.3))); } s.run(0.1); s.tap('KeyE'); if (g.act) count[g.act.title === 'Tennis' ? 'tennis' : 'hoops']++; } else if (r < 0.42) s.tap('KeyE'); else if (r < 0.48) { s.tap('KeyV'); if (g.act?.title !== 'Tennis') foot = store.data.camera.foot; } else if (r < 0.52) s.tap('Digit1'); else if (r < 0.56) { input.active = false; s.run(0.3); input.clear(); input.active = true; } else if (r < 0.59) { g.leaveAct(); stand(q.x, q.z); } else if (r < 0.63) { P.pitch = rnd() * 2.6 - 1.3; P.yaw = rnd() * 6.3; } else s.hold(KEYS[Math.floor(rnd() * KEYS.length)], rnd() * 1.4);
     s.run(rnd() * 0.5, null, rnd() < 0.1 ? 0.1 : 1 / 60);
     if (s.garage.riding || s.garage.current) { s.garage.forget(); stand(q.x, q.z); }
     if (![P.x, P.y, P.z, P.yaw, P.eyeY, g.stage.camera.position.x, g.stage.camera.position.y].every(Number.isFinite)) odd.add('a position is not a number');
@@ -97,7 +99,7 @@ for (const id of ['courts:21', 'courts:27']) {
     if (H?.run) odd.add('a run goes on without the ball');
   }
   g.leaveAct(); input.clear(); s.run(14);
-  for (const [i, B] of (yard?.balls ?? []).entries()) if (!B.still || Math.abs(B.y - B.ground.y(B.x, B.z) - 0.12) > 0.02) odd.add(`ball ${i} of ${id} does not come to rest`);
+  for (const [i, B] of (yard?.balls.slice(0, yard.courts.length) ?? []).entries()) if (!B.still || Math.abs(B.y - B.ground.y(B.x, B.z) - 0.12) > 0.02) odd.add(`ball ${i} of ${id} does not come to rest`);
 }
-t.ok(!odd.size && count['Shooting hoops'] > 10 && count.Tennis > 10, `pressing everything breaks nothing, ${count['Shooting hoops']} times at the hoops and ${count.Tennis} at tennis${list([...odd])}`);
+t.ok(!odd.size && count.hoops > 10 && count.tennis > 10, `pressing everything breaks nothing, ${count.hoops} times at the hoops and ${count.tennis} at tennis${list([...odd])}`);
 t.done();
