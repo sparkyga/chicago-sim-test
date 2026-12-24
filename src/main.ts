@@ -1,7 +1,8 @@
 import { type Object3D, Vector3 } from 'three';
 import './ui/style.css';
 import { audio } from './core/audio';
-import { Input } from './core/input';
+import { Input, typing } from './core/input';
+import { readLayout } from './core/keys';
 import { Live } from './core/live';
 import { Store } from './core/save';
 import { loadSettings, saveSettings, type Settings } from './core/settings';
@@ -35,16 +36,20 @@ async function boot() {
     let stage: Stage;
     try { stage = new Stage(host, settings); } catch (e) { console.error(e); throw new Error('This browser gives no 3D graphics (WebGL 2). Switch on graphics acceleration in its settings, or use another browser.'); }
     const input = new Input(stage.renderer.domElement);
+    void readLayout();
     document.body.classList.toggle('is-touch', input.touch);
     const [man, atlas] = await Promise.all([loadManifest(BASE), Atlas.load(BASE)]);
     const world = new World(man, BASE, settings.viewRadius), live = new Live();
     stage.scene.add(world.root);
+    stage.before.push((cam, reach) => world.view(cam, stage.air.yearday, reach, stage.renderer.domElement.height));
     const game = new Game(world, atlas, live, stage, input, hud, settings, store), player = game.player;
     // Hand-built places wait for their programs only where the browser can say when it is done. Asking the others (Firefox) would mean waiting for them.
     // The walls of the houses are begun early everywhere, while the map is still on its way.
     const warm = (o: Object3D) => stage.renderer.compileAsync(o, stage.camera, stage.scene);
     if (stage.renderer.getContext().getExtension('KHR_parallel_shader_compile')) game.sites.warm = warm;
     world.warm = warm;
+    world.onLoad = (share) => hud.loading(share);
+    addEventListener('offline', () => hud.loading(null));
     await world.init();
 
     // Interface around the game.
@@ -92,8 +97,12 @@ async function boot() {
     [player.x, player.z] = [first.x, first.z];
     player.yaw = first.yaw;
 
-    let unseen = 0, started = false, last = performance.now(), fps = 0, frames = 0, fpsAt = last, slow = 0;
-    const play = () => { started = true; input.active = true; hud.showStart(false); input.lock(); audio.start(); audio.hush(false); };
+    let unseen = 0, started = false, told = false, last = performance.now(), fps = 0, frames = 0, fpsAt = last, slow = 0;
+    const play = () => {
+      started = true; input.active = true; hud.showStart(false); input.lock(); audio.start(); audio.hush(false);
+      // A press on a controller does not count for browsers when it comes to sound.
+      if (input.padded) setTimeout(() => { if (audio.waits && input.padded && !told) { told = true; hud.say('No sound yet: this browser wants a click or a key first', 6); } }, 1500);
+    };
     /** Controller buttons that belong to the interface: closing menus, answering questions. */
     const pads = new PadMenu(menu, hud, input), pad = (dt: number) => {
       const down = input.pressed, Q = game.question, any = (...b: number[]) => b.some((i) => down.has(i));
@@ -102,7 +111,7 @@ async function boot() {
       if (any(9)) { menu.open('help'); return; }
       // B stops a timed run or turns a question down. In the air it comes down, and in the tutorial it would skip too easily.
       if (any(1) && (!Q.root.hidden || !(game.tutorial.running || ['pack', 'air', 'plane'].includes(game.garage.def?.kind ?? '')))) hud.skip();
-      if (Q.root.hidden) return;
+      if (Q.root.hidden) { if (any(0) && game.wheel.on) { game.pickGesture(); input.clear(); } return; } // not a jump
       if (any(12, 14)) Q.step(-1); else if (any(13, 15)) Q.step(1); else if (any(0)) Q.take(); else return;
       input.clear(); // not the garage, the journal or a jump
     };
@@ -111,14 +120,14 @@ async function boot() {
       pad(dt);
       game.frame(dt);
       if (!game.settled && !started && world.isReady(player.x, player.z) && game.sites.ready(player.x, player.z)) {
-        const wet = world.surface(player.x, player.z).water, ride = back && !(store.data.ride === 'plane' && !wet) ? store.data.ride : '', spot = back && !(ride && wet) ? game.openSpot(player.x, player.z) : null;
+        const wet = world.surface(player.x, player.z).water, ride = back && !(store.data.ride === 'plane' && !wet) ? store.data.ride : '', up = back ? game.perch(player.x, player.z, was!.y) : null, spot = back && up === null && !(ride && wet) ? game.openSpot(player.x, player.z) : null;
         game.settled = true;
-        game.arrive(spot?.[0] ?? player.x, spot?.[1] ?? player.z, player.yaw, back ? 0 : -0.04);
-        if (ride || (back && !spot && wet)) game.garage.summon(ride || 'boat'); // on the lake nobody should come back swimming
+        game.arrive(spot?.[0] ?? player.x, spot?.[1] ?? player.z, player.yaw, back ? 0 : -0.04, up);
+        if (ride || (back && up === null && !spot && wet)) game.garage.summon(ride || 'boat'); // on the lake nobody should come back swimming
         hud.ready(back ? `Continue in ${game.explore.areaAt(player.x, player.z).replace(/^The /, 'the ')}`.replace('in Lake Michigan', 'at Lake Michigan').replace('in the lakefront', 'at the lakefront') : 'Start', back);
       }
       hud.setPad(input.padded && !input.touch);
-      hud.message(started && (!game.settled || !world.isReady(player.x, player.z, 20)) ? 'Loading this block' : null);
+      hud.message(stage.gone && performance.now() - stage.gone > 2500 ? 'The picture is gone: the browser needed the graphics memory. If it does not come back, reload the page. Your progress is kept.' : started && (!game.settled || !world.isReady(player.x, player.z, 20)) ? !world.missing(player.x, player.z) ? 'Loading this block' : navigator.onLine === false ? 'No connection. This block comes as soon as there is one.' : `This block does not arrive. I keep trying. ${hud.how('M opens the map.', 'You can go elsewhere with Map.')}` : null);
       if (game.question.root.hidden && !game.races.on) hud.tick(dt); // place names wait until a question is answered or a race is over
       store.tick(dt);
       if (started && settings.minimap) mini.update(dt, Math.hypot(player.vx, player.vz));
@@ -175,6 +184,7 @@ async function boot() {
     menu.onOpen = () => { input.active = false; input.clear(); input.unlock(); audio.hush(true); show(true); };
     menu.onClose = () => { game.studio = null; stage.lens(); show(false); input.clear(); if (started) play(); }; // the key that closed it must not open it again
     const show = (on: boolean) => { hud.root.classList.toggle('under', on); if (on && menu.tab === 'map') game.mapOpened = true; };
+    store.onLost = () => hud.say('This browser does not keep your progress: its storage is full or switched off. A code under Settings, Move to another device, saves it.', 9);
     input.onRefused = () => hud.say('Click to look around', 5);
     // Losing the mouse, as with Escape, opens the menu. Notices can come late, so look again a moment later.
     input.onLockChange = (on) => { if (!on) setTimeout(() => { if (!input.locked && started && input.active && !menu.isOpen) menu.open('help'); }, 90); };
@@ -192,6 +202,20 @@ async function boot() {
       addEventListener('popstate', () => { if (!started) return; guard(); if (menu.isOpen) menu.close(); else menu.open('help'); });
       hud.onStart = ((start) => (fresh: boolean) => { if (!started) guard(); start(fresh); })(hud.onStart);
     }
+    // A phone switches its screen off after half a minute without a touch, in the middle of a train ride or a film, and a laptop while somebody
+    // plays with a controller. Not while somebody plays, or has until a few minutes ago.
+    let awake: { release(): Promise<void>; released: boolean } | null = null, asked = false, touched = 0;
+    for (const t of ['pointerdown', 'keydown'] as const) addEventListener(t, () => { touched = performance.now(); }, { capture: true, passive: true });
+    const lamp = () => {
+      const want = started && !document.hidden && performance.now() - Math.max(touched, input.padAt) < 6 * 60000, lock = (navigator as unknown as { wakeLock?: { request(t: 'screen'): Promise<NonNullable<typeof awake>> } }).wakeLock;
+      if (!want) { if (awake) { void awake.release().catch(() => {}); awake = null; } return; }
+      if (!lock || asked || (awake && !awake.released)) return;
+      asked = true;
+      lock.request('screen').then((w) => { awake = w; }, () => {}).finally(() => { asked = false; });
+    };
+    setInterval(lamp, 5000);
+    // The keyboard of an iPhone can leave the page shifted when it goes.
+    addEventListener('focusout', () => setTimeout(() => { if (!typing(document.activeElement)) scrollTo(0, 0); }, 60));
     // Phones: no page zoom, no long-press menus over the picture.
     for (const t of ['gesturestart', 'gesturechange']) addEventListener(t, (e) => e.preventDefault(), { passive: false });
     stage.renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -217,7 +241,7 @@ async function boot() {
     requestAnimationFrame(loop);
   } catch (e) {
     console.error(e);
-    hud.fail(`${e instanceof Error ? e.message : e}`);
+    hud.fail(e instanceof Error && e.cause ? 'The map did not arrive. Check the connection.' : `${e instanceof Error ? e.message : e}`);
   }
 }
 

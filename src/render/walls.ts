@@ -8,11 +8,11 @@ const table = (name: string, c: number[]) => `const vec3 ${name}[${c.length}] = 
  *  view, so that one sees the side of the opening, and the sun throws the shadow of its edge on it.
  *
  *  There are two programs, or it would take some computers many seconds to get ready: without BIG for homes, garages, roofs and everything that is
- *  set on walls, with BIG for buildings with shops and for the big ones. LITE leaves out what one would not miss on a phone, FEST puts in what
- *  people hang up in the weeks around Halloween and Christmas. */
+ *  set on walls, with BIG for buildings with shops and for the big ones. LITE leaves out what one would not miss on a phone, DECO puts in what
+ *  people hang up in the weeks around Christmas. */
 export const FACADE = /* glsl */ `
 uniform sampler2D uSigns, uNoise;
-uniform float uLeaf, uFest;
+uniform float uLeaf, uDeco;
 #ifdef LITE
 #define FINE 0.22
 #else
@@ -749,17 +749,8 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     c = mix(c, mix(c * mix(1.0, 0.72, step(0.55, l2)), leaf, smoothstep(0.2, 0.7, uLeaf + (l - 0.5) * 0.6)), m * (1.0 - 0.45 * (1.0 - smoothstep(0.0, 0.5, uLeaf))));
   }
   #endif
-  #ifdef FEST
-  if (uFest > 0.5 && uFest < 1.5 && door && !big && h11(sd * 2.3 + 6.0) < 0.42) { // before Halloween: a pumpkin or two beside the door, with a light in it at night
-    for (int i = 0; i < 2; i++) {
-      if (i == 1 && h11(sd * 1.1) < 0.5) break;
-      float s = i == 0 ? 0.17 : 0.12; vec2 z = vec2(du - (h11(sd) < 0.5 ? 1.0 : -1.0) * (i == 0 ? 0.76 : -0.80), v - b0 - s * 0.92) / s; float d = length(z * vec2(0.88, 1.0)), k = upto(d, 1.0, g / s) * (1.0 - far);
-      float cut = max(step(abs(abs(z.x) - 0.36) * 1.5 + max(0.12 - z.y, (z.y - 0.12) * 0.9), 0.24), step(abs(z.y + 0.36 - 0.30 * z.x * z.x), 0.10 + 0.05 * step(0.5, fract(z.x * 2.6))) * step(abs(z.x), 0.55));
-      c = mix(c, mix(vec3(0.55, 0.17, 0.02) * (0.78 + 0.22 * cos(z.x * 11.0)) * (0.75 + 0.35 * z.y), vec3(0.06, 0.025, 0.01), cut), k); c = mix(c, vec3(0.06, 0.09, 0.02), upto(abs(z.x), 0.12, e / s) * from(z.y, 0.9, g / s) * (1.0 - far));
-      glow += k * cut * vec3(1.0, 0.55, 0.12) * uNight * 1.5; glow += (1.0 - k) * uNight * vec3(0.30, 0.13, 0.03) * exp(-d * d * 0.35) * 0.6;
-    }
-  }
-  if (uFest > 1.5 && st > 0.5 && st < 6.5 && !side && !shop) { // around Christmas: wreaths on doors, and on some houses strings of lights
+  #ifdef DECO
+  if (uDeco > 0.5 && st > 0.5 && st < 6.5 && !side && !shop) { // around Christmas: wreaths on doors, and on some houses strings of lights
     if (door && !big && h11(sd * 1.9 + 4.0) < 0.5) { vec2 z = vec2(du, v - b0 - 1.52); float d = length(z), k = band(d, 0.10, 0.215, g) * (1.0 - far); c = mix(c, vec3(0.02, 0.075, 0.025) * (0.6 + 0.8 * nz(z * 40.0)), k); c = mix(c, vec3(0.30, 0.015, 0.015), upto(abs(z.x), 0.07, e) * band(z.y, -0.20, -0.09, g) * (1.0 - far)); }
     #ifndef LITE
     float r = h11(sd * 2.7 + 1.0);

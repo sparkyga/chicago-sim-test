@@ -129,7 +129,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
         if (X < 0 || Z < 0 || X > size || Z > size) continue;
         const high = b0 > 0.4, wood = st === STYLE.FRAME && K.row % 5 < 3, col = st === STYLE.FRAME ? [0x8b7a66, 0x9a9284, 0x6d6f6c][K.row % 3] : K.row % 3 ? 0xa39c8d : 0x8f8a80, cheek = !wood && masonry && K.row % 4 < 2 ? face : col, skin = wood ? BOARDS : cheek === face && st !== STYLE.GREYSTONE ? BRICK : CONCRETE, T = STOOP.tread, w = STOOP.width / 2;
         // How far out it is to the sidewalk, or to the roadway if there is none.
-        let far = 0; for (let d = 0.5; d < 13 && !far; d += 0.25) { const k = kind(X + nx * d, Z + nz * d); if (k >= 1 && k <= 6 || k === 9 || k === 25 || k === 7) far = d; }
+        let far = 0; for (let d = 0.5; d < 30 && !far; d += 0.25) { const k = kind(X + nx * d, Z + nz * d); if (k >= 1 && k <= 6 || k === 9 || k === 25 || k === 7) far = d; }
         /** Is a point d out of the wall and z beside the door on the sidewalk, in the roadway or in another house? */
         const hits = (d: number, z: number) => { const x = X + nx * d - ux * z, q = Z + nz * d - uz * z, k = kind(x, q); return k >= 1 && k <= 6 || taken(x - c, q - c); };
         let room = 0; while (room < 7 && ![-w - 0.05, 0, w + 0.05].some((z) => hits(room + 0.25, z))) room += 0.25; // for the steps, over their whole width
@@ -197,10 +197,11 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
             for (const o of [1, -1]) { S.quad([0, yt - 0.5, o * 1.35], [len, yt - 0.5, o * 1.35], [len, yt - 0.25, o * 1.35], [0, yt - 0.25, o * 1.35], cl, CLOTH, true); S.cyl(len - 0.12, o * 1.28, -0.1, yt - 0.3, 0.045, 0.045, 5, 0xb4903e, 0, false); }
           }
         }
-        // The walk from the steps to the sidewalk.
-        if (far > end + 0.4 && !roadway(kind(X + nx * far, Z + nz * far))) {
+        // The walk from the steps to the sidewalk, or to the curb where there is none.
+        const stop = far + (roadway(kind(X + nx * far, Z + nz * far)) ? -0.3 : 0.1);
+        if (far && stop > end + 0.5) {
           S.at(0, 0, 0);
-          for (let d = end, m = Math.max(1, Math.round((far - end) / 2.4)), step = (far + 0.1 - end) / m, k = 0; k < m; k++, d += step) {
+          for (let d = end, m = Math.max(1, Math.round((stop - end) / 2.4)), step = (stop - end) / m, k = 0; k < m; k++, d += step) {
             const at = (d: number, o: number) => { const x = X + nx * d + ux * o, z = Z + nz * d + uz * o; return [x, H.at(x, z) + 0.17, z]; }, hw = big ? 1.1 : 0.68;
             S.quad(at(d, -hw), at(d, hw), at(d + step, hw), at(d + step, -hw), 0xc4bdb0, WALK);
           }

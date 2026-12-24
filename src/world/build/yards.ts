@@ -1,0 +1,426 @@
+import type { Pack } from '../format';
+import { C } from '../classes';
+import { STOOP, inRing } from '../collision';
+import { STYLE } from '../palette';
+import type { Clearing } from '../worker';
+import type { Clear } from './drift';
+import type { Laid } from './ground';
+import type { Instances } from './plants';
+import { HERB as P, K, Plot, dice, type PlotGeo } from './plot';
+import type { Posts } from './props';
+import { S as Q } from './sprigs';
+
+/** What people make of the bit of ground around their house. All by rule, from the depth of the yard, the kind of house and the neighborhood.
+ *  Nothing stands on a walk, in front of a door, against a trunk or in a place somebody made by hand. */
+export interface YardGeo {
+  geo: PlotGeo | null;
+  /** Fences one cannot walk through: two ends, bottom, top. */
+  segs: number[];
+  /** Front walks, which are shoveled. */
+  walks: Clear[];
+  /** Beds of dark soil: middle, turn, half length, half width. */
+  beds: number[];
+  /** Small plants for sprigs.ts. */
+  sown: number[];
+}
+
+const SOFT = new Set<number>([C.LAWN, C.GRASS, C.MEADOW, C.FLOWERS, C.DIRT]), WALK = new Set<number>([C.SIDEWALK, C.PLAZA, C.PAVED, C.PATH, C.CURB]);
+const KERB = new Set<number>([C.STREET, C.PAINT_WHITE, C.PAINT_YELLOW, C.PAINT_GREEN, C.CURB, C.ALLEY]);
+const HOMES = new Set<number>([STYLE.FRAME, STYLE.BRICK, STYLE.GREYSTONE, STYLE.COURTYARD, STYLE.MODERN]), LARGE = new Set<number>([STYLE.CIVIC, STYLE.CHURCH, STYLE.TOWER_OLD, STYLE.TOWER_CONCRETE, STYLE.TOWER_GLASS]);
+const IRON = 0x26282a, clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const hash = (a: number, b: number) => { let n = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+/** How much money and care goes into the gardens of a neighborhood, 0 to 1. World metres. */
+const CARE: [number, number, number, number][] = [[1850, 1500, 800, 0.95], [900, 150, 1500, 0.80], [600, -2300, 1100, 0.55], [-1100, -2700, 900, 0.50], [-1850, 200, 900, 0.55], [-2100, 1500, 700, 0.45], [-2300, -2300, 900, 0.40]];
+const careAt = (x: number, z: number) => CARE.reduce((m, [cx, cz, r, v]) => Math.max(m, v * clamp(1.5 - Math.hypot(x - cx, z - cz) / r)), 0.22);
+
+/** Gardens, hedges and single things of the map that touch a chunk, in chunk metres. See pipeline/build_green.py. */
+export interface Greens { gardens: { kind: number; turn: number; id: number; ring: Float32Array; box: [number, number, number, number] }[]; hedges: [number, number][][]; things: [number, number, number][] }
+export function greensOf(a: Record<string, ArrayLike<number>>, size: number, x0: number, z0: number): Greens {
+  const G: Greens = { gardens: [], hedges: [], things: [] }, q = (v: number, o: number) => v / 8 - o;
+  for (let i = 0; i < a.gk.length; i++) {
+    const ring = new Float32Array((a.go[i + 1] - a.go[i]) * 2), box: [number, number, number, number] = [1e9, -1e9, 1e9, -1e9];
+    for (let k = 0, c = a.go[i]; k < ring.length; k += 2, c++) { const x = (ring[k] = q(a.gxy[c * 2], x0)), z = (ring[k + 1] = q(a.gxy[c * 2 + 1], z0)); box[0] = Math.min(box[0], x); box[1] = Math.max(box[1], x); box[2] = Math.min(box[2], z); box[3] = Math.max(box[3], z); }
+    if (box[0] < size && box[1] > 0 && box[2] < size && box[3] > 0) G.gardens.push({ kind: a.gk[i], turn: (a.ga[i] / 256) * Math.PI, id: i, ring, box });
+  }
+  for (let i = 0; i + 1 < a.ho.length; i++) { const L: [number, number][] = []; for (let c = a.ho[i]; c < a.ho[i + 1]; c++) L.push([q(a.hxy[c * 2], x0), q(a.hxy[c * 2 + 1], z0)]); if (L.some(([x, z]) => x > 0 && z > 0 && x < size && z < size)) G.hedges.push(L); }
+  for (let i = 0; i < a.sk.length; i++) { const x = q(a.sxy[i * 2], x0), z = q(a.sxy[i * 2 + 1], z0); if (x > 0 && z > 0 && x < size && z < size) G.things.push([a.sk[i], x, z]); }
+  return G;
+}
+
+/** One front or back yard: a frame with x out from the house and z to the right, and what is known about it. */
+interface Lot { x: number; z: number; a: number; nx: number; nz: number; /** Sides, and how far the yard reaches in the middle. */ t0: number; t1: number; depth: number; rnd: () => number; care: number; style: number; seed: number }
+
+/** Where a garden is planted, and where it is lawn or a way through. World metres. */
+export function bloomy(x: number, z: number, kind: number) {
+  const n = (m: number, s: number) => { const u = x / m + s, v = z / m - s, i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, F = f * f * (3 - 2 * f), H = g * g * (3 - 2 * g); return (hash(i, j) * (1 - F) + hash(i + 1, j) * F) * (1 - H) + (hash(i, j + 1) * (1 - F) + hash(i + 1, j + 1) * F) * H; };
+  return kind === 1 ? n(9, 3) * 0.7 + n(4, 8) * 0.3 > 0.50 : n(6, 5) > 0.30;
+}
+
+/** `plan`: the ground with the houses and their porches drawn in, see plan.ts. `exits`: x, z, angle and way out of every front door, see houseTrim.ts. */
+export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: Laid, trees: Instances, posts: Posts, steps: number[], exits: number[], clear: Clearing[], greens: Greens | null, x0: number, z0: number): YardGeo {
+  const a = p.a, S = new Plot((x, z) => L.y(x, z), x0, z0), segs: number[] = [], walks: Clear[] = [], beds: number[] = [], none = { geo: null, segs, walks, beds, sown: [] };
+  if (!plan) return none;
+  const cls = plan, mid = size / 2, { bp0, pr0, rv0, vxy, vf, bstyle, bseed, bflag } = a;
+  const at = (x: number, z: number) => (x < 0 || z < 0 || x >= size || z >= size ? -1 : cls[Math.floor(z * 2) * 512 + Math.floor(x * 2)]);
+  const shut = (x: number, z: number) => clear.some((c) => inRing(c.ring, x, z)), planted = (x: number, z: number) => !!greens && greens.gardens.some((g) => x > g.box[0] && x < g.box[1] && z > g.box[2] && z < g.box[3] && inRing(g.ring, x, z));
+  const trunks = new Map<number, number[]>();
+  for (let i = 0; i < trees.n; i++) { const x = trees.m[i * 16 + 12], z = trees.m[i * 16 + 14], k = Math.floor(z / 4) * 64 + Math.floor(x / 4), c = trunks.get(k); if (c) c.push(x, z); else trunks.set(k, [x, z]); }
+  const trunk = (x: number, z: number, r: number) => { for (let j = Math.floor((z - r) / 4); j <= Math.floor((z + r) / 4); j++) for (let i = Math.floor((x - r) / 4); i <= Math.floor((x + r) / 4); i++) { const c = trunks.get(j * 64 + i); if (c) for (let k = 0; k < c.length; k += 2) if ((c[k] - x) ** 2 + (c[k + 1] - z) ** 2 < r * r) return true; } return false; };
+
+  /** Every flight of steps: where the door is, which way it looks, how far the steps reach, how high its landing is. Then the doors that lie level with the ground. */
+  const ways = Array.from({ length: steps.length / 6 }, (_, k) => [steps[k * 6], steps[k * 6 + 1], Math.cos(steps[k * 6 + 2]), Math.sin(steps[k * 6 + 2]), STOOP.landing + (steps[k * 6 + 5] - 1) * STOOP.tread, steps[k * 6 + 3] + steps[k * 6 + 4]]);
+  for (let k = 0; k < exits.length; k += 4) if (exits[k + 3] < 1) ways.push([exits[k], exits[k + 1], Math.cos(exits[k + 2]), Math.sin(exits[k + 2]), 0.3, 0]);
+  const nearWays = new Map<number, number[][]>();
+  for (const w of ways) for (let j = Math.floor((w[1] - 8) / 8); j <= Math.floor((w[1] + 8) / 8); j++) for (let i = Math.floor((w[0] - 8) / 8); i <= Math.floor((w[0] + 8) / 8); i++) { const k = j * 64 + i, c = nearWays.get(k); if (c) c.push(w); else nearWays.set(k, [w]); }
+
+  /** Board fences, which nobody can jump. They are put up last, see raise(). */
+  const tall: { A: [number, number]; B: [number, number]; h: number; code: number; color: number; tone: number }[] = [];
+
+  if (greens) gardens(greens);
+  for (let b = 0; b < (bstyle?.length ?? 0); b++) {
+    const big = LARGE.has(bstyle[b]);
+    if (bflag[b] & 4 || !(big || HOMES.has(bstyle[b]))) continue;
+    const r = pr0[bp0[b]], s = rv0[r], e = rv0[r + 1], V = (i: number): [number, number] => [mid + vxy[(s + ((i - s) % (e - s))) * 2] * 0.01, mid + vxy[(s + ((i - s) % (e - s))) * 2 + 1] * 0.01], st = bstyle[b], seed = bseed[b];
+    // The front: the wall with the door, or else the longest one that looks at the street. The back: the longest rear wall.
+    let front = -1, back = -1, fl = 2.8, bl = 3.4;
+    for (let i = s; i < e; i++) { const [ax, az] = V(i), [bx, bz] = V(i + 1), l = Math.hypot(bx - ax, bz - az), k = vf[i] & 3; if (k === 2 && l > 2.6 && (vf[i] & 4 ? 100 : 0) + l > fl) { fl = (vf[i] & 4 ? 100 : 0) + l; front = i; } if (k === 3 && l > bl) { bl = l; back = i; } }
+    const [cx, cz] = V(s), care = clamp(careAt(x0 + cx, z0 + cz) + (st === STYLE.GREYSTONE ? 0.12 : st === STYLE.FRAME ? -0.10 : 0)), own = hash(Math.round(x0 + cx), Math.round(z0 + cz)), rnd = dice(Math.floor(own * 1e9));
+    /** The yard in front of wall i, or null when there is none. */
+    const lot = (i: number, far: number): Lot | null => {
+      const [ax, az] = V(i), [bx, bz] = V(i + 1), l = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / l, nz = (bx - ax) / l, ox = (ax + bx) / 2, oz = (az + bz) / 2;
+      if (ox < 0 || oz < 0 || ox >= size || oz >= size || shut(ox + nx * 1.5, oz + nz * 1.5) || planted(ox + nx * 1.5, oz + nz * 1.5)) return null;
+      const q = (d: number, t: number) => at(ox + nx * d - nz * t, oz + nz * d + nx * t);
+      let t0 = 1e9, t1 = -1e9;
+      for (let k = s; k < e; k++) { const [x, z] = V(k), d = (x - ox) * nx + (z - oz) * nz, t = -(x - ox) * nz + (z - oz) * nx; if (d > -4) { t0 = Math.min(t0, t); t1 = Math.max(t1, t); } }
+      // Up to half of the gap to the neighbor's house, or to a walk or an alley beside it.
+      for (const w of [-1, 1]) { let g = 0.3; const edge = w < 0 ? t0 : t1; while (g < 5 && SOFT.has(q(0.9, edge + w * g)) && at(ox - nx * 1.2 - nz * (edge + w * g), oz - nz * 1.2 + nx * (edge + w * g)) !== C.BUILDING) g += 0.25; const next = q(0.9, edge + w * g), room = g >= 5 ? 1.6 : next === C.BUILDING || at(ox - nx * 1.2 - nz * (edge + w * g), oz - nz * 1.2 + nx * (edge + w * g)) === C.BUILDING ? (g - 0.25) / 2 : g - 0.5; if (w < 0) t0 -= Math.max(0, room); else t1 += Math.max(0, room); }
+      let depth = 0; while (depth < far && SOFT.has(q(depth + 0.5, 0))) depth += 0.25;
+      return { x: ox, z: oz, a: Math.atan2(-nz, nx), nx, nz, t0, t1, depth: depth + 0.25, rnd, care, style: st, seed };
+    };
+    if (big) { for (let i = s; i < e; i++) if ((vf[i] & 3) > 1) { const [ax, az] = V(i), [bx, bz] = V(i + 1); if (Math.hypot(bx - ax, bz - az) > 4) { const l = lot(i, 12); if (l && l.depth > 1.4) largeFront(l, Math.hypot(bx - ax, bz - az)); } } continue; }
+    if (front >= 0) { const l = lot(front, 26); if (l && l.depth > 0.9) frontYard(l); }
+    if (back >= 0) { const l = lot(back, 32); if (l && l.depth > 3.5) backYard(l); }
+  }
+  raise(); pits();
+  return { geo: S.done(), segs, walks, beds, sown: S.sown };
+
+  /** Class at a place of a lot: d metres out from the wall, t to the right. */
+  function on(l: Lot, d: number, t: number) { return at(l.x + l.nx * d - l.nz * t, l.z + l.nz * d + l.nx * t); }
+  function spot(l: Lot, d: number, t: number): [number, number] { return [l.x + l.nx * d - l.nz * t, l.z + l.nz * d + l.nx * t]; }
+  /** Depth of the yard at t, from in front of the house to where the lawn ends, and where the house wall is there. */
+  function reach(l: Lot, t: number, from: number, far: number): [number, number] { let d = from; while (d < far && on(l, d, t) === C.BUILDING) d += 0.25; const w = d; while (d < far && SOFT.has(on(l, d + 0.25, t))) d += 0.25; return [w, d + 0.25]; }
+  /** Does somebody's front door look at this spot from close by? */
+  function beforeDoor(x: number, z: number, r = 7) { for (const [X, Z, c, s] of ways) { const dx = x - X, dz = z - Z; if (Math.abs(dx) + Math.abs(dz) > r * 1.5) continue; const d = dx * c - dz * s, w = dx * s + dz * c; if (d > -0.5 && d < r && Math.abs(w) < 4) return true; } return false; }
+  /** Is a thing of radius r in the way of somebody who comes out of any front door? */
+  function doorway(x: number, z: number, r: number) {
+    for (const [X, Z, c, s, foot] of nearWays.get(Math.floor(z / 8) * 64 + Math.floor(x / 8)) ?? []) { const dx = x - X, dz = z - Z; if (dx > 8 || dx < -8 || dz > 8 || dz < -8) continue; const d = dx * c - dz * s, w = Math.abs(dx * s + dz * c); if (d > -0.4 - r && (d < 7 && w < 0.72 + r || d < foot + 0.25 + r * 0.6 && w < STOOP.width / 2 + 0.05 + r * 0.8)) return true; }
+    return false;
+  }
+  /** The parts of a line across the front, u to v, that lead past no door. `d`: how far out the line runs. */
+  function between(l: Lot, u: number, v: number, d: (t: number) => number, r: number) {
+    const out: [number, number][] = []; let from = NaN;
+    for (let t = u; ; t = Math.min(v, t + 0.2)) { const shut_ = doorway(...spot(l, d(t), t), r); if (!shut_ && from !== from) from = t; if ((shut_ || t >= v) && from === from) { if (t - from > 0.5) out.push([from, shut_ ? t - 0.2 : t]); from = NaN; } if (t >= v) return out; }
+  }
+  function solid(A: [number, number], B: [number, number], h: number) { const y = Math.min(L.y(...A), L.y(...B)); segs.push(A[0], A[1], B[0], B[1], y - 0.2, Math.max(L.y(...A), L.y(...B)) + h); }
+
+  function frontYard(l: Lot) {
+    const { rnd, care } = l, wide = l.t1 - l.t0, block = hash(Math.floor((x0 + l.x + (z0 + l.z) * 0.13) / 118) + 77, Math.floor((z0 + l.z - (x0 + l.x) * 0.13) / 104)), court = l.style === STYLE.COURTYARD;
+    // Where the doors are, and where their steps end. Two that are side by side share a walk.
+    interface Door { a: number; b: number; at: number; foot: number; top: number }
+    const doors: Door[] = [];
+    for (const [X, Z, c, e, reach_, top] of ways) { const dx = X - l.x, dz = Z - l.z, d = dx * l.nx + dz * l.nz, t = -dx * l.nz + dz * l.nx; if (c * l.nx - e * l.nz > 0.85 && d > -5 && d < 2.5 && t > l.t0 + 0.2 && t < l.t1 - 0.2) doors.push({ a: t, b: t, at: d, foot: d + reach_, top }); }
+    if (!doors.length && court) doors.push({ a: 0, b: 0, at: 0, foot: 0.1, top: 0 });
+    doors.sort((p, q) => p.a - q.a);
+    const single = doors.slice();
+    for (let i = 1; i < doors.length; i++) if (doors[i].a - doors[i - 1].b < 2.2) { doors[i - 1] = { a: doors[i - 1].a, b: doors[i].b, at: doors[i].at, foot: Math.max(doors[i - 1].foot, doors[i].foot), top: doors[i].top }; doors.splice(i--, 1); }
+    const has = doors.length > 0, door = has ? (doors[0].a + doors[0].b) / 2 : 0, foot = has ? doors[0].foot : 0.1;
+    // The line of the fence, just inside the lawn.
+    const D = (t: number) => reach(l, t, 0.4, l.depth + 3), T0 = l.t0 + 0.12, T1 = l.t1 - 0.12, e0 = D(T0 + 0.4)[1], e1 = D(T1 - 0.4)[1], em = has ? D(door)[1] : D((T0 + T1) / 2)[1];
+    const straight = Math.abs(e0 - e1) < 1.6 && Math.min(e0, e1) > 0.9, edge = (t: number) => (straight ? e0 + ((e1 - e0) * (t - T0)) / Math.max(0.1, T1 - T0) : em), end = on(l, em + 0.4, has ? door : 0), street = WALK.has(end);
+    const clearOf = (d: number, t: number, r: number) => { const [x, z] = spot(l, d, t); return SOFT.has(at(x, z)) && !shut(x, z) && !trunk(x, z, r + 0.35) && !doorway(x, z, r) && doors.every((q) => t < q.a - 0.75 - r || t > q.b + 0.75 + r || d < q.foot - 0.4); };
+    // The walk to each door.
+    const w0 = court ? 0.9 : 0.58, brick = !court && rnd() < 0.25 + 0.4 * care && rnd() < 0.7;
+    for (const q of doors) {
+      const m = (q.a + q.b) / 2, w = w0 + (q.b - q.a) / 2, e = D(m)[1]; if (e - q.foot < 0.6) continue;
+      if (brick) { S.fine = false; S.at(...spot(l, 0, m), l.a); S.slab(q.foot - 0.05, e + 0.03, -w, w, 0.07, 0x9c5a48, K.BRICK, own(l)); } // on the slabs that lie there already, see houseTrim.ts
+      walks.push([spot(l, q.foot - 0.1, m - w), spot(l, e + 0.4, m - w), spot(l, e + 0.4, m + w), spot(l, q.foot - 0.1, m + w)]);
+    }
+    const deep = em, small = deep < 1.7;
+    // Along the sidewalk: an iron fence, a hedge, a low wall, pickets, or nothing.
+    const r = (rnd() + block) / 2, fenced = street && straight && wide > 3 && deep > 1.25, pf = 0.22 + 0.55 * care, gap = 0.68;
+    let line = 'open';
+    if (fenced && !court) line = r < pf ? (rnd() < 0.10 ? 'wall' : l.style === STYLE.FRAME && rnd() < 0.25 ? 'picket' : 'iron') : r < pf + 0.17 ? 'hedge' : 'open'; else if (fenced && court) line = rnd() < 0.5 + 0.3 * care ? 'hedge' : 'iron';
+    /** What is left of the front beside the ways to the doors. */
+    const parts = (g: number) => { const out: [number, number][] = []; let from = T0; for (const q of doors) { out.push([from, q.a - g]); from = q.b + g; } out.push([from, T1]); return out; };
+    const runs = parts(gap).flatMap(([u, v]) => between(l, u, v, (t) => edge(t) - 0.35, 0)), h = line === 'iron' ? 0.95 + 0.2 * rnd() : line === 'picket' ? 0.95 : line === 'wall' ? 0.55 : 0.55 + 0.45 * rnd(), F = 0.32, tone = own(l);
+    S.fine = false;
+    for (const [u, v] of runs) {
+      if (v - u < 0.5 || line === 'open') continue;
+      const A = spot(l, edge(u) - F, u), B = spot(l, edge(v) - F, v), M = spot(l, edge((u + v) / 2) - F, (u + v) / 2);
+      if (shut(...M) || !SOFT.has(at(...M))) continue;
+      if (line === 'hedge') { const A2 = spot(l, edge(u) - 0.42, u + 0.1), B2 = spot(l, edge(v) - 0.42, v - 0.1), herb = rnd() < 0.62 ? P.BOX : P.SHRUB; S.hedge([A2, B2], 0.62, h, herb, tone); if (h > 0.62) solid(A2, B2, h - 0.05); bed(l, edge((u + v) / 2) - 0.42, (u + v) / 2, 0.30, (v - u) / 2); continue; }
+      if (line === 'wall') { const n = Math.max(1, Math.round((v - u) / 3)); for (let i = 0; i < n; i++) { const t = u + ((v - u) * (i + 0.5)) / n; S.at(...spot(l, edge(t) - F, t), l.a); S.box(0, -0.1, 0, 0.26, h + 0.02, (v - u) / n + 0.01, [0x9c5a48, 0xb0a998, 0x8f5444][l.seed % 3], K.WALL, 'b'); S.box(0, h - 0.08, 0, 0.36, 0.08, (v - u) / n + 0.02, 0xc4beb0, K.PAINT, 'b'); } }
+      else S.fence([A, B], h, line === 'picket' ? K.PICKET : K.IRON, line === 'picket' ? 0xeeebe2 : IRON, tone);
+      solid(A, B, h);
+    }
+    if (line === 'iron') for (const q of doors) { // posts, and the gate standing open
+      if (D((q.a + q.b) / 2)[1] - q.foot < 0.8) continue;
+      for (const w of [-1, 1]) { const t = (w < 0 ? q.a : q.b) + w * gap; if (t < T0 || t > T1 || !SOFT.has(at(...spot(l, edge(t) - F, t)))) continue; S.at(...spot(l, edge(t) - F, t), l.a); if (care > 0.6 && l.seed % 5 === 0) { S.box(0, -0.05, w * 0.16, 0.4, h + 0.28, 0.4, 0x9c5a48, K.WALL); S.box(0, h + 0.23, w * 0.16, 0.5, 0.08, 0.5, 0xc4beb0); pot(l, edge(t) - F, t + w * 0.16, h + 0.31, 0.24, rnd()); } else { S.box(0, 0, 0, 0.07, h + 0.10, 0.07, IRON); S.fine = true; S.box(0, h + 0.10, 0, 0.10, 0.09, 0.10, IRON, K.PAINT, 'b'); S.fine = false; } }
+      const g = q.b + gap; if (g < T1 - 0.4 && edge(g) - q.foot > 1.5) S.fence([spot(l, edge(g) - F - 0.05, g), spot(l, edge(g) - F - 1.05, g + 0.35)], h, K.IRON, IRON, tone);
+    }
+    // Between neighbors, from the street to the house, on one side only: the other belongs to them.
+    if ((line === 'iron' || line === 'picket') && T1 - l.t0 > 4 && rnd() < 0.55) { const t = T0, [w] = D(t + 0.3), A = spot(l, edge(t) - F, t), B = spot(l, Math.max(w, 0.2) + 1.1, t); if (edge(t) - w > 2 && SOFT.has(at(...spot(l, (edge(t) + w) / 2, t))) && [0.1, 0.5, 0.9].every((f) => !doorway(A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, 0.1))) { S.fence([A, B], h, line === 'picket' ? K.PICKET : K.IRON, line === 'picket' ? 0xeeebe2 : IRON, tone); solid(A, B, h); } }
+
+    // Two beds, left and right of the walk.
+    const inner = line === 'hedge' ? 0.85 : line === 'open' ? 0.35 : 0.32, half = parts(Math.max(0.75, single.some((q) => q.top > 0) ? STOOP.width / 2 + 0.1 : 0)).map(([u, v], i, L): [number, number] => [i ? u : u + 0.1, i < L.length - 1 ? v : v - 0.1]);
+    const way = pickWay(l, small, court);
+    for (const [u, v] of half) if (v - u > 0.7) plantBed(l, u, v, inner, way, D, edge, clearOf);
+    if (court) for (const w of [-1, 1]) { const A = spot(l, foot + 1, door + w * 1.35), B = spot(l, em - 1, door + w * 1.35); if (em - foot > 5) { S.hedge([A, B], 0.42, 0.45, P.BOX, tone); bed(l, (foot + em) / 2, door + w * 1.35, (em - foot) / 2 - 1, 0.25); } }
+    // Pots on the landing, and what the season puts on the steps.
+    for (const q of single) if (q.top > 0) { const n = rnd(), back = on(l, q.at + 0.32, q.a) === C.BUILDING ? 0.5 : 0; if (n < 0.30 + 0.5 * care) { const d = q.at + 0.32 + back; pot(l, d, q.a - 0.76, q.top - L.y(...spot(l, d, q.a - 0.76)), 0.17, rnd()); if (n < 0.5 * care + 0.12) pot(l, d, q.a + 0.76, q.top - L.y(...spot(l, d, q.a + 0.76)), 0.17, n); } S.fine = true; if (rnd() < 0.34) for (let i = 0, m = 1 + Math.floor(rnd() * 3); i < m; i++) { S.at(...spot(l, q.at + 0.75 + back * 0.1 - 0.22 * i, q.a + (rnd() < 0.5 ? -0.74 : 0.74)), l.a + rnd() * 6, q.top); S.bush(0, 0, 0.13 + 0.06 * rnd(), 0.24 + 0.08 * rnd(), 0, rnd()); recolor(K.PUMPKIN, 0xd8742c); } }
+    if (!small && !court) ornament(l, half, inner, clearOf, edge, D, line, door, foot);
+  }
+
+  /** The bush added last becomes something else. */
+  function recolor(kind: number, h: number) { const a = S.h.col.a, n = S.n; for (let i = n - 12; i < n; i++) { a[i * 4] = (h >> 16) & 255; a[i * 4 + 1] = (h >> 8) & 255; a[i * 4 + 2] = h & 255; a[i * 4 + 3] = kind; } }
+  function own(l: Lot) { return ((l.seed * 0.618) % 1 + 1) % 1; }
+  function bed(l: Lot, d: number, t: number, hd: number, ht: number) { const [x, z] = spot(l, d, t); beds.push(x, z, l.a, hd, ht); }
+  function pot(l: Lot, d: number, t: number, up: number, r: number, tone: number) {
+    const [x, z] = spot(l, d, t); S.fine = true; S.at(x, z, l.a + tone * 6, L.y(x, z) + up);
+    S.cyl(0, 0, 0, r * 1.7, r * 0.72, r, 6, [0xa8573a, 0x4c5356, 0xc9c2b2, 0x7a4a38][Math.floor(tone * 4) % 4], K.PAINT, false);
+    S.bush(0, 0, r * 1.25, r * 2.3, P.POT, tone, r * 1.3); S.sow(0, 0, Q.POTTED, r * 2.2, 40, tone, r * 1.3);
+  }
+
+  function pickWay(l: Lot, small: boolean, court: boolean) {
+    const q = l.rnd(), c = l.care;
+    if (small) return q < 0.25 ? 'ivy' : q < 0.6 ? 'hosta' : q < 0.6 + 0.3 * c ? 'box' : 'lawn';
+    if (court) return q < 0.6 ? 'lawn' : 'mixed';
+    if (l.style === STYLE.MODERN) return q < 0.35 ? 'grass' : q < 0.6 ? 'box' : q < 0.75 ? 'mixed' : 'lawn';
+    const list: [string, number][] = [['lawn', 1.25 - 0.8 * c], ['mixed', 0.5 + 0.7 * c], ['box', 0.1 + 0.9 * c], ['hosta', 0.45], ['roses', 0.2 + 0.3 * c], ['ivy', 0.15 + 0.35 * c], ['balls', 0.1 + 0.35 * c], ['patio', 0.12 + 0.22 * c], ['wild', 0.35 * (1 - c)]];
+    let h = q * list.reduce((s, v) => s + v[1], 0); for (const [k, w] of list) if ((h -= w) < 0) return k; return 'lawn';
+  }
+
+  function plantBed(l: Lot, u: number, v: number, inner: number, way: string, D: (t: number) => [number, number], edge: (t: number) => number, free: (d: number, t: number, r: number) => boolean) {
+    const { rnd } = l, w = v - u, m = (u + v) / 2, [wall, end] = D(m), out = Math.min(end, edge(m)) - inner, dep = out - wall;
+    if (dep < 0.5) return;
+    /** A row across the bed, `d` metres from the house, `gap` apart. */
+    const row = (from: 'wall' | 'edge', d: number, gap: number, r: number, f: (x: number, z: number, tone: number, i: number) => void) => { const n = Math.max(1, Math.floor(w / gap)); for (let i = 0; i < n; i++) { const t = u + ((i + 0.5 + (rnd() - 0.5) * 0.3) * w) / n, dd = from === 'wall' ? D(t)[0] + d : Math.min(D(t)[1], edge(t)) - inner - d; if (!free(dd, t, r)) continue; S.at(...spot(l, dd, t), l.a); f(0, 0, rnd(), i); } };
+    const shrub = (herb: number, r: number, h: number) => (x: number, z: number, k: number) => { S.fine = false; S.bush(x, z, r * (0.85 + 0.3 * k), h * (0.8 + 0.4 * k), herb, k); };
+    const hydrangea = (x: number, z: number, k: number) => { S.fine = false; hydra(x, z, 0.52, 0.78 + 0.2 * k, k); };
+    const hosta = (x: number, z: number, k: number) => S.sow(x, z, Q.HOSTA, 0.32 + 0.10 * k, 44, k);
+    const daisies = (x: number, z: number, k: number) => S.sow(x, z, Q.DAISY, 0.70 + 0.25 * k, 46, k);
+    const rose = (x: number, z: number, k: number) => { S.fine = false; roses(x, z, 0.36, 0.72, k); };
+    const plume = (x: number, z: number, k: number) => S.sow(x, z, Q.PLUME, 1.05 + 0.3 * k, 90, k);
+    const all = () => { if (dep > 3.4) { strip('wall', 2.7); strip('edge', 0.62); } else bed(l, (wall + out) / 2, m, dep / 2, w / 2 - 0.05); }, strip = (at: 'wall' | 'edge', d: number) => bed(l, at === 'wall' ? wall + d / 2 : out - d / 2, m, d / 2, w / 2 - 0.05);
+    switch (way) {
+      case 'lawn': strip('wall', 0.7); row('wall', 0.5, 1.5, 0.4, rnd() < 0.5 ? shrub(P.BOX, 0.46, 0.62) : rnd() < 0.5 ? hydrangea : shrub(P.SHRUB, 0.55, 0.95)); break;
+      case 'mixed': all(); row('wall', 0.55, 1.25, 0.45, rnd() < 0.6 ? hydrangea : shrub(P.SHRUB, 0.55, 1.0)); if (dep > 1.6) row('wall', 1.35, 0.75, 0.25, daisies); if (dep > 2.6) row('wall', 2.2, 0.9, 0.25, rnd() < 0.5 ? rose : daisies); row('edge', 0.25, 0.62, 0.2, hosta); break;
+      case 'box': { all(); const t0 = u + 0.05, t1 = v - 0.05, A = spot(l, Math.min(D(t0)[1], edge(t0)) - inner - 0.22, t0), B = spot(l, Math.min(D(t1)[1], edge(t1)) - inner - 0.22, t1); if (w > 1.1 && SOFT.has(at(...A)) && SOFT.has(at(...B)) && !trunk((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, 0.8) && [0, 0.25, 0.5, 0.75, 1].every((f) => !doorway(A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, 0.2))) { S.fine = false; S.hedge([A, B], 0.40, 0.38 + 0.12 * rnd(), P.BOX, rnd()); } if (dep > 1.3) row('wall', 0.55, 1.15, 0.45, rnd() < 0.75 ? hydrangea : rose); if (dep > 2.8) row('wall', 1.6, 0.8, 0.25, rnd() < 0.5 ? hosta : rose); break; }
+      case 'hosta': all(); for (let d = 0.35, i = 0; d < dep - 0.1 && i < 3; d += 0.72, i++) row('wall', d, 0.72, 0.25, i || rnd() < 0.5 ? hosta : hydrangea); break;
+      case 'roses': all(); row('wall', 0.5, 1.2, 0.4, shrub(P.BOX, 0.42, 0.6)); if (dep > 1.2) row('edge', 0.35, 0.85, 0.3, rose); break;
+      case 'ivy': all(); mat(l, u, v, wall, out, D, edge, inner); if (dep > 1.4) row('wall', 0.6, 1.6, 0.45, shrub(P.BOX, 0.5, 0.75)); break;
+      case 'balls': all(); row('edge', 0.35, 0.95, 0.35, shrub(P.BOX, 0.38, 0.62)); if (dep > 1.7) row('wall', 0.55, 1.5, 0.45, (x, z, k) => { S.fine = false; S.cone(x, z, 0.42, 1.5 + 0.5 * k, P.BOX, k); }); break;
+      case 'grass': all(); row('wall', 0.55, 1.05, 0.4, plume); if (dep > 1.8) row('edge', 0.4, 0.75, 0.25, daisies); break;
+      case 'patio': if (dep > 1.7 && w > 1.7) { const hd = Math.min(1.3, dep / 2 - 0.1), ht = Math.min(1.35, w / 2 - 0.1), d = wall + hd + 0.1; if (!trunk(...spot(l, d, m), 1.2)) { S.fine = false; S.at(...spot(l, 0, m), l.a); S.slab(d - hd, d + hd, -ht, ht, 0.03, 0x9a6250, K.BRICK, own(l)); walks.push([spot(l, d - hd, m - ht), spot(l, d + hd, m - ht), spot(l, d + hd, m + ht), spot(l, d - hd, m + ht)]); S.at(...spot(l, d, m), l.a + rnd() * 3); table(rnd()); if (dep - hd * 2 > 0.6) row('edge', 0.25, 0.7, 0.2, hosta); } break; } strip('wall', 0.6); row('wall', 0.5, 1.1, 0.4, hydrangea); break;
+      default: for (let i = 0, n = Math.min(9, Math.floor(w * dep * 0.9)); i < n; i++) { const t = u + rnd() * w, d = wall + 0.2 + rnd() * (dep - 0.2); if (!free(d, t, 0.2)) continue; S.at(...spot(l, d, t), l.a); S.sow(0, 0, Q.WEED, 0.40 + 0.4 * rnd(), 40, rnd()); }
+    }
+  }
+  /** Ground cover that fills a bed, in squares that follow the ground. */
+  function mat(l: Lot, u: number, v: number, wall: number, out: number, D: (t: number) => [number, number], edge: (t: number) => number, inner: number) {
+    S.fine = false;
+    const n = Math.max(1, Math.round((v - u) / 1.0)), m = Math.max(1, Math.round((out - wall) / 1.0)), code = K.PLANT + P.IVY * 4 + 3, tone = own(l);
+    const o = S.open(...spot(l, 1, (u + v) / 2));
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const t = u + ((v - u) * i) / n, lo = D(t)[0], hi = Math.min(D(t)[1], edge(t)) - inner, d = lo + ((hi - lo) * j) / m, [x, z] = spot(l, d, t), rim = i === 0 || i === n || j === m; S.put(x, L.y(x, z) + (rim ? -0.02 : 0.13 + 0.05 * hash(i + 31, j + l.seed)), z, [0, 1, 0], 0x688c48, code, tone, rim ? 0.6 : 1, 0, rim ? 0 : 0.13); }
+    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const q = o + i * (m + 1) + j, r = q + m + 1; S.tri(q, r + 1, q + 1, q, r, r + 1); }
+  }
+
+  /** A round table with two chairs, put away under a cover in winter. */
+  function table(k: number) {
+    S.fine = true; const c = [0x2f3a36, 0xb8b2a4, 0x3c4f63, 0x7a4a34][Math.floor(k * 4) % 4];
+    S.cyl(0, 0, 0.70, 0.73, 0.36, 0.36, 8, c, K.SUMMER); S.box(0, 0, 0, 0.05, 0.70, 0.05, c, K.SUMMER, 'tb');
+    for (const s of [-1, 1]) { const x = s * 0.68; S.box(x, 0.42, 0, 0.38, 0.04, 0.38, c, K.SUMMER, ''); S.box(x + s * 0.18, 0.46, 0, 0.03, 0.40, 0.38, c, K.SUMMER, 'b'); for (const [i, j] of [[-0.16, -0.16], [-0.16, 0.16], [0.16, -0.16], [0.16, 0.16]]) S.box(x + i, 0, j, 0.03, 0.42, 0.03, c, K.SUMMER, 'tb'); }
+  }
+
+  /** One thing or two that make a yard somebody's. */
+  function ornament(l: Lot, half: [number, number][], inner: number, free: (d: number, t: number, r: number) => boolean, edge: (t: number) => number, D: (t: number) => [number, number], line: string, door: number, foot: number) {
+    const { rnd } = l, place = (r: number, near = 0.5): [number, number] | null => { for (let k = 0; k < 5; k++) { const [u, v] = half[Math.floor(rnd() * half.length)]; if (v - u < 2 * r + 0.3) continue; const t = u + r + rnd() * (v - u - 2 * r), [w, e] = D(t), hi = Math.min(e, edge(t)) - inner - r, d = w + r + 0.8 + (hi - w - r - 0.8) * clamp(near + (rnd() - 0.5) * 0.6); if (hi - w > r + 1 && free(d, t, r)) return [d, t]; } return null; };
+    const q = rnd();
+    S.fine = true;
+    if (q < 0.10) { const s = place(0.45); if (s) { S.at(...spot(l, ...s), l.a + Math.PI + (rnd() - 0.5)); chair([0xf0ede4, 0xb0483c, 0x3f6f8c, 0x5f8a58][l.seed % 4]); } }
+    else if (q < 0.14) { const s = place(0.2, 0.8); if (s) { S.at(...spot(l, ...s), l.a + (rnd() - 0.5) * 0.8); gnome(l.seed); } }
+    else if (q < 0.20) { const s = place(0.35); if (s) { S.at(...spot(l, ...s), 0); S.cyl(0, 0, 0, 0.62, 0.14, 0.09, 7, 0xb9b4a8, K.PAINT, false); S.cyl(0, 0, 0.62, 0.72, 0.16, 0.30, 8, 0xc4bfb3, K.PAINT, false); S.cyl(0, 0, 0.69, 0.70, 0.27, 0.27, 8, 0x6f98a4, K.GLOSS); } }
+    else if (q < 0.26) { const s = place(0.3, 0.9); if (s) { S.at(...spot(l, ...s), l.a); S.box(0, 0, -0.24, 0.02, 1.0, 0.02, IRON, K.PAINT, 'tb'); S.box(0, 0.98, 0, 0.02, 0.02, 0.5, IRON); flagOn(0.03, 0.96, l.seed); } }
+    else if (q < 0.31) { const s = place(0.6, 0.3); if (s) { S.at(...spot(l, ...s), l.a + rnd() * 6); bike([0x9c3a34, 0x2f5f86, 0x3a4d42, 0xc9b23f][l.seed % 4]); } }
+    else if (q < 0.35 && line !== 'iron') { const s = place(0.2, 1); if (s) { S.at(...spot(l, ...s), l.a + 1.57); S.box(0, 0, 0, 0.02, 0.35, 0.02, 0x8a8f90); S.box(0, 0.3, 0, 0.02, 0.36, 0.54, [0x2f6f9c, 0xf0ede4, 0x3f7a4c, 0xb0483c][l.seed % 4], K.PAINT, ''); S.box(0.012, 0.40, 0, 0.01, 0.05, 0.40, 0xf4f1ea); S.box(0.012, 0.50, 0, 0.01, 0.07, 0.44, 0xf4f1ea); } }
+    // Winter has its own.
+    if (rnd() < 0.10) { const s = place(0.5, 0.6); if (s) { S.at(...spot(l, ...s), l.a + (rnd() - 0.5) * 0.9); snowman(rnd()); } }
+    if (rnd() < 0.18 && foot > 1 && SOFT.has(on(l, 0.6, door + 1.15))) { S.at(...spot(l, 0.12, door + 1.12), l.a); S.bar([0.05, 0, 0.1], [0.12, 1.25, 0.05], 0.035, 0x9a7754, K.WINTER); S.box(0.05, 0, 0.1, 0.05, 0.38, 0.34, [0x2f5f86, 0x9c3a34, 0x4c5356][l.seed % 3], K.WINTER, ''); }
+  }
+  function flagOn(x: number, top: number, k: number) { const f = [[0x2b4c86, 0xf4f1ea, 0xb23a3a], [0xf4f1ea, 0x6fb4dc, 0xf4f1ea], [0x3f7a4c, 0xf0c840, 0xb0483c], [0xd8742c, 0x4a3a30, 0xe8d8b0]][k % 4]; f.forEach((h, i) => { const y1 = top - i * 0.13; S.quad([x, y1 - 0.13, -0.20], [x, y1 - 0.13, 0.20], [x, y1, 0.20], [x, y1, -0.20], h, K.CLOTH, 0.3, 1, [0.6 + i * 0.13, 0.6 + i * 0.13, 0.4 + i * 0.13, 0.4 + i * 0.13].map((v) => v * 0.25) as [number, number, number, number]); }); }
+  function chair(h: number) { S.quad([0.42, 0.36, 0.28], [0.42, 0.36, -0.28], [-0.12, 0.28, -0.28], [-0.12, 0.28, 0.28], h); S.quad([-0.08, 0.28, 0.28], [-0.08, 0.28, -0.28], [-0.36, 0.98, -0.24], [-0.36, 0.98, 0.24], h); for (const s of [-0.33, 0.33]) { S.box(0.1, 0.52, s, 0.72, 0.03, 0.13, h, K.PAINT, ''); S.box(0.40, 0, s, 0.05, 0.52, 0.05, h, K.PAINT, 'tb'); S.bar([-0.42, 0, s * 0.85], [0.1, 0.52, s], 0.05, h); } }
+  function gnome(k: number) { S.cyl(0, 0, 0, 0.20, 0.085, 0.07, 7, [0x2f5f86, 0x3f7a4c, 0x7a4a86][k % 3], K.PAINT, false); S.cyl(0, 0, 0.20, 0.29, 0.06, 0.055, 7, 0xe0b090, K.PAINT, false); S.cyl(0, 0, 0.27, 0.48, 0.078, 0.004, 7, 0xb8342c, K.PAINT, false); S.quad([0.075, 0.13, -0.05], [0.075, 0.13, 0.05], [0.066, 0.24, 0.035], [0.066, 0.24, -0.035], 0xf4f1ea); }
+  function bike(h: number) { for (const x of [-0.5, 0.5]) S.hoop(x, 0.33, 0, 0.335); const f = (a: V3, b: V3, w = 0.035) => S.bar(a, b, w, h); f([-0.5, 0.33, 0], [-0.12, 0.72, 0]); f([-0.12, 0.72, 0], [0.38, 0.76, 0]); f([-0.12, 0.72, 0], [0.02, 0.32, 0]); f([0.02, 0.32, 0], [0.40, 0.72, 0]); f([-0.5, 0.33, 0], [0.02, 0.32, 0]); f([0.5, 0.33, 0], [0.36, 0.92, 0]); S.box(-0.15, 0.86, 0, 0.25, 0.05, 0.13, 0x26282a); S.box(0.35, 0.94, 0, 0.04, 0.04, 0.52, 0x26282a); }
+  type V3 = [number, number, number];
+  function snowman(k: number) { for (const [y, r] of [[0, 0.42], [0.60, 0.31], [1.04, 0.21]]) { S.bush(0, 0, r, r * 1.9, 0, k, y); recolor(K.SNOWMAN, 0xffffff); } for (const z of [-0.07, 0.07]) S.box(0.19, 1.30, z, 0.05, 0.05, 0.05, 0x26282a, K.SNOWMAN, ''); S.bar([0.18, 1.22, 0], [0.44, 1.20, 0], 0.06, 0xe07a28, K.SNOWMAN); for (const s of [-1, 1]) S.bar([0, 0.85, s * 0.24], [0.12, 1.15, s * 0.72], 0.03, 0x5a4634, K.SNOWMAN); if (k < 0.5) { S.cyl(0, 0, 1.42, 1.44, 0.27, 0.27, 8, 0x26282a, K.SNOWMAN); S.cyl(0, 0, 1.44, 1.68, 0.17, 0.16, 8, 0x26282a, K.SNOWMAN); } else { S.box(0, 0.98, 0, 0.44, 0.10, 0.44, [0xb0483c, 0x2f5f86, 0x3f7a4c][Math.floor(k * 30) % 3], K.SNOWMAN, 'b'); S.box(0.22, 0.70, 0.12, 0.05, 0.32, 0.12, [0xb0483c, 0x2f5f86, 0x3f7a4c][Math.floor(k * 30) % 3], K.SNOWMAN, 'b'); } }
+
+  /** Churches, schools, towers: a row of shrubs in a bed along the wall, with room at the doors. */
+  function largeFront(l: Lot, wide: number) {
+    const { rnd } = l, gap = 1.35, n = Math.floor((wide - 1) / gap), kind = Math.floor(rnd() * 4), free = (d: number, t: number) => { const [x, z] = spot(l, d, t); return SOFT.has(at(x, z)) && !shut(x, z) && !trunk(x, z, 0.8) && !doorway(x, z, 1.1); };
+    if (rnd() < 0.25) return;
+    for (let i = 0; i < n; i++) {
+      const t = -wide / 2 + 0.5 + (i + 0.5) * gap; if (Math.floor(i / 7 + l.seed) % 4 === 3 || !free(0.75, t)) continue;
+      bed(l, 0.6, t, 0.6, gap / 2); S.at(...spot(l, 0.75, t), l.a); S.fine = false; const k = rnd();
+      if (kind === 0) S.bush(0, 0, 0.52, 0.75 + 0.2 * k, P.BOX, k); else if (kind === 1) { if (i % 3) S.bush(0, 0, 0.5, 0.7, P.BOX, k); else S.cone(0, 0, 0.45, 1.8 + 0.5 * k, P.BOX, k); } else if (kind === 2) S.sow(0, 0, Q.PLUME, 1.0 + 0.3 * k, 85, k); else S.bush(0, 0, 0.6, 1.0 + 0.4 * k, P.SHRUB, k);
+      if (l.depth > 3 && free(1.75, t)) { bed(l, 1.6, t, 0.6, gap / 2); S.at(...spot(l, 1.75, t), l.a); S.sow(0, 0, kind % 2 ? Q.HOSTA : Q.DAISY, kind % 2 ? 0.36 : 0.78, 42, k); }
+    }
+  }
+
+  /** Behind the house: fences to the neighbors, and what people keep there. */
+  function backYard(l: Lot) {
+    const { rnd, care } = l, D = (t: number) => reach(l, t, 0.4, 30), T0 = l.t0 + 0.1, T1 = l.t1 - 0.1, wide = T1 - T0, tone = own(l), end = D((T0 + T1) / 2)[1], used: [number, number, number][] = [];
+    if (wide < 3.5) return;
+    const wood = [0x9a7a58, 0x8a6e52, 0xa98c6a, 0x7d6a58, 0xb0a08a][l.seed % 5], sort = rnd() < 0.62 ? 'boards' : rnd() < 0.7 ? 'link' : 'none', h = sort === 'boards' ? 1.75 : 1.2, code = sort === 'boards' ? K.BOARDS : K.LINK, color = sort === 'boards' ? wood : 0x8b9090;
+    const run = (A: [number, number], B: [number, number]) => { if (Math.hypot(A[0] - B[0], A[1] - B[1]) < 2.4) return; for (const f of [0.1, 0.5, 0.9]) { const x = A[0] + (B[0] - A[0]) * f, z = A[1] + (B[1] - A[1]) * f; if (!SOFT.has(at(x, z)) || shut(x, z) || beforeDoor(x, z)) return; } if (sort === 'boards') { tall.push({ A, B, h, code, color, tone }); return; } S.fine = false; S.fence([A, B], h, code, color, tone); solid(A, B, h); };
+    if (sort !== 'none') {
+      // Beside the house one can always get through. The other side is the neighbor's fence.
+      const [w0, e0] = D(T0 + 0.25); if (e0 - w0 > 4) { let from = Math.max(w0, 0) + 1.5; const to = e0 - 0.15; while (from < to && !SOFT.has(on(l, from, T0))) from += 0.5; run(spot(l, from, T0), spot(l, to, T0)); }
+      // Toward the alley, where no garage closes the yard: with a gate that stands open.
+      let a0 = NaN;
+      for (let t = T0; t <= T1 + 0.01; t += 0.5) { const e = D(Math.min(t, T1 - 0.1))[1], k = on(l, e + 0.4, Math.min(t, T1 - 0.1)), open = t < T1 - 0.2 && k !== C.BUILDING && k > 0 && !SOFT.has(k) && Math.abs(e - end) < 1.5; if (open && a0 !== a0) a0 = t; if (!open && a0 === a0) { if (t - a0 > 2.2) { const e1 = end - 0.3, g = a0 + 1.15; if (beforeDoor(...spot(l, e1, g)) || beforeDoor(...spot(l, e1 - 1, g))) continue; run(spot(l, e1, g), spot(l, e1, t - 0.4)); if (!doorway(...spot(l, e1 - 1.0, g + 0.4), 0.1)) S.fence([spot(l, e1 - 0.05, g), spot(l, e1 - 1.0, g + 0.4)], h, code, color, tone); } a0 = NaN; } }
+    }
+    const lie = (r: number, d0 = 3.1): [number, number] | null => { for (let k = 0; k < 7; k++) { const t = T0 + r + 0.3 + rnd() * (wide - 2 * r - 0.6), d = d0 + r + rnd() * Math.max(0, end - d0 - 2 * r - 0.4), [x, z] = spot(l, d, t); if (wide < 2 * r + 0.8 || d + r > end - 0.2 || trunk(x, z, r + 0.4) || shut(x, z) || beforeDoor(x, z, 5) || used.some((u) => Math.hypot(u[0] - d, u[1] - t) < u[2] + r + 0.35)) continue; if ([[0, 0], [r, r], [r, -r], [-r, r], [-r, -r]].every(([i, j]) => SOFT.has(on(l, d + i, t + j)))) { used.push([d, t, r]); return [d, t]; } } return null; };
+    const post = (d: number, t: number, r: number, top: number) => { const [x, z] = spot(l, d, t), y = L.y(x, z); posts.push(x, z, r, y - 0.1, y + top); };
+    const room = (end - 3) * wide; if (room < 12) return;
+    // A bed along the fence.
+    if (rnd() < 0.35 + 0.4 * care) { const n = Math.min(12, Math.floor((end - 3.4) / 1.0)); for (let i = 0; i < n; i++) { const d = 3.4 + i + rnd() * 0.3, t = T0 + 0.55, [x, z] = spot(l, d, t); if (!SOFT.has(at(x, z)) || trunk(x, z, 0.7) || shut(x, z) || doorway(x, z, 0.5)) continue; const k = rnd(); bed(l, d, t, 0.5, 0.45); S.at(x, z, l.a); S.fine = false; if (k < 0.3) S.bush(0, 0, 0.5, 0.95, P.SHRUB, k * 3); else if (k < 0.5) hydra(0, 0, 0.48, 0.8, k); else if (k < 0.75) S.sow(0, 0, Q.DAISY, 0.8, 42, k); else S.sow(0, 0, Q.HOSTA, 0.36, 40, k); used.push([d, t, 0.5]); } }
+    // Two or three things out of what one sees over a fence.
+    const want: [string, number][] = [['patio', 0.42], ['beds', 0.10 + 0.12 * care], ['trampoline', 0.09], ['swings', 0.08], ['shed', 0.11], ['kennel', 0.06], ['laundry', 0.08], ['pool', 0.06], ['fire', 0.10], ['chairs', 0.10], ['snowman', 0.07]];
+    for (const [what, share] of want) {
+      if (rnd() > share) continue;
+      S.fine = true;
+      if (what === 'patio') { const p = lie(1.4, 2.5); if (!p) continue; S.fine = false; S.at(...spot(l, 0, p[1]), l.a); S.slab(p[0] - 1.4, p[0] + 1.4, -1.4, 1.4, 0.03, rnd() < 0.5 ? 0x9a6650 : 0xc2bcaf, rnd() < 0.5 ? K.BRICK : K.SLAB, tone); S.at(...spot(l, ...p), l.a + rnd() * 3); const k = rnd(); table(k); if (rnd() < 0.55) umbrella(k); S.at(...spot(l, p[0] - 1.0, p[1] + 1.05), l.a); grill(); post(p[0] - 1.0, p[1] + 1.05, 0.28, 0.9); }
+      else if (what === 'beds') { const p = lie(1.5); if (!p) continue; for (const o of [-0.8, 0.8]) { S.fine = false; S.at(...spot(l, p[0], p[1] + o), l.a); S.box(0, -0.06, 0, 2.4, 0.34, 1.0, 0x8f6f4c, K.PAINT, 'bt'); S.quad([-1.16, 0.24, 0.46], [1.16, 0.24, 0.46], [1.16, 0.24, -0.46], [-1.16, 0.24, -0.46], 0x4a3524, K.GRAVEL); crops(1.1, 0.42, 0.24, rnd); } }
+      else if (what === 'trampoline') { const p = lie(1.55); if (!p) continue; S.fine = false; S.at(...spot(l, ...p), l.a); S.cyl(0, 0, 0.62, 0.72, 1.5, 1.5, 14, 0x2f6f9c, K.PAINT, true); S.cyl(0, 0, 0.72, 0.735, 1.22, 1.22, 14, 0x1f2224, K.PAINT, true); for (let i = 0; i < 5; i++) { const a = i * 1.2566; S.box(Math.cos(a) * 1.4, 0, Math.sin(a) * 1.4, 0.05, 0.64, 0.05, 0x8b9090, K.PAINT, 'tb'); } post(p[0], p[1], 1.45, 0.72); }
+      else if (what === 'swings') { const p = lie(1.6); if (!p) continue; S.fine = false; S.at(...spot(l, ...p), l.a); const c = [0xb0483c, 0x3f7a4c, 0xd0a83a][l.seed % 3]; for (const x of [-1.4, 1.4]) for (const z of [-0.8, 0.8]) S.bar([x, -0.05, z], [x, 2.1, 0], 0.07, c); S.bar([-1.45, 2.1, 0], [1.45, 2.1, 0], 0.08, c); for (const x of [-0.6, 0.55]) { for (const e of [-0.2, 0.2]) S.bar([x + e, 0.5, 0], [x + e, 2.08, 0], 0.02, 0x3a3d40); S.box(x, 0.46, 0, 0.46, 0.04, 0.2, 0x2f5f86, K.PAINT, ''); } }
+      else if (what === 'shed') { const p = lie(1.3, 4); if (!p) continue; S.fine = false; S.at(...spot(l, ...p), l.a); const c = [0xb0a894, 0x8f5444, 0x7f9484, 0x9a8468][l.seed % 4]; S.box(0, -0.1, 0, 2.0, 2.0, 1.7, c, K.BOARDS, 'bt'); for (const s of [-1, 1]) S.quad([-1.1, 1.82, s * 1.0], [1.1, 1.82, s * 1.0], [1.1, 2.45, 0], [-1.1, 2.45, 0], 0x5b5a5e); for (const x of [-1, 1]) S.quad([x, 1.9, -0.85], [x, 1.9, 0.85], [x, 2.4, 0.02], [x, 2.4, -0.02], c, K.BOARDS); S.box(1.01, 0, 0, 0.03, 1.75, 0.8, 0xe6e1d6, K.PAINT, 'bk'); for (const i of [-0.35, 0.35]) post(p[0] + i, p[1], 0.86, 2.1); }
+      else if (what === 'kennel') { const p = lie(0.7); if (!p) continue; S.at(...spot(l, ...p), l.a + rnd() * 6); S.box(0, 0, 0, 0.95, 0.55, 0.75, 0xa3543c, K.PAINT, 'bt'); for (const s of [-1, 1]) S.quad([-0.56, 0.48, s * 0.48], [0.56, 0.48, s * 0.48], [0.56, 0.92, 0], [-0.56, 0.92, 0], 0x5b5a5e); for (const x of [-0.475, 0.475]) S.quad([x, 0.55, -0.375], [x, 0.55, 0.375], [x, 0.88, 0.01], [x, 0.88, -0.01], 0xa3543c); S.box(0.478, 0, 0, 0.01, 0.45, 0.32, 0x1f1d1b, K.PAINT, 'bk'); post(p[0], p[1], 0.5, 0.8); }
+      else if (what === 'laundry') { const p = lie(1.7); if (!p) continue; S.at(...spot(l, ...p), l.a); for (const x of [-1.7, 1.7]) { S.box(x, 0, 0, 0.07, 1.95, 0.07, 0x9aa09f, K.PAINT, 'b'); S.box(x, 1.88, 0, 0.05, 0.05, 0.8, 0x9aa09f, K.PAINT, ''); } for (const z of [-0.33, 0.33]) S.bar([-1.7, 1.91, z], [1.7, 1.91, z], 0.012, 0xd8d6cc); let x = -1.45; for (let i = 0; x < 1.1; i++) { const w = 0.35 + 0.5 * rnd(), q = 0.5 + 0.6 * rnd(), z = i % 2 ? 0.33 : -0.33, c = [0xf0ede4, 0x6f98b8, 0xd8a0a0, 0xf0ede4, 0xb0483c, 0x8fae8a][Math.floor(rnd() * 6)]; S.quad([x, 1.9 - q, z], [x + w, 1.9 - q, z], [x + w, 1.9, z], [x, 1.9, z], c, K.LINEN, rnd(), 1, [0.35, 0.35, 0, 0]); x += w + 0.14; } }
+      else if (what === 'pool') { const p = lie(0.9); if (!p) continue; S.at(...spot(l, ...p), 0); S.cyl(0, 0, 0, 0.26, 0.82, 0.88, 12, [0x4f9ad0, 0xe07a90, 0x58b8a8][l.seed % 3], K.SUMMER, false); S.cyl(0, 0, 0.18, 0.2, 0.83, 0.83, 12, 0x8fd0e4, K.SUMMER); }
+      else if (what === 'fire') { const p = lie(1.7); if (!p) continue; S.at(...spot(l, ...p), 0); S.cyl(0, 0, 0, 0.30, 0.52, 0.48, 9, 0x8f897c, K.PAINT, false); S.cyl(0, 0, 0.12, 0.14, 0.44, 0.44, 9, 0x2a2725, K.GRAVEL); const c = [0x7a5a40, 0xf0ede4, 0x3f6f8c][l.seed % 3]; for (let i = 0; i < 3; i++) { const a = i * 2.09 + 0.5, [x, z] = spot(l, ...p); S.at(x + Math.cos(a) * 1.35, z - Math.sin(a) * 1.35, a + Math.PI); chair(c); } post(p[0], p[1], 0.5, 0.35); }
+      else if (what === 'chairs') { for (let i = 0; i < 2; i++) { const p = lie(0.5); if (!p) continue; S.at(...spot(l, ...p), l.a + (rnd() - 0.5) * 1.5); chair([0x3f7a4c, 0xf0ede4, 0xb0483c, 0x4f86a8][l.seed % 4]); } }
+      else if (what === 'snowman') { const p = lie(0.6); if (!p) continue; S.at(...spot(l, ...p), l.a + Math.PI + rnd()); snowman(rnd()); }
+    }
+  }
+  /** Puts up the board fences, but for those that would leave a yard without a way out: people a metre wide spread from every street, walk and
+   *  alley over the block, and where they come to a fence with a yard behind it that nobody has reached, that fence is left out. */
+  function raise() {
+    if (!tall.length) return;
+    const N = 512, been = new Uint8Array(N * N), fence = new Int16Array(N * N).fill(-1), todo = new Int32Array(N * N);
+    const lines = tall.map(({ A, B }, f) => { const n = Math.ceil(Math.hypot(A[0] - B[0], A[1] - B[1]) * 5), out: number[] = []; for (let k = 0; k <= n; k++) { const i = Math.floor((A[0] + ((B[0] - A[0]) * k) / n) * 2), j = Math.floor((A[1] + ((B[1] - A[1]) * k) / n) * 2), o = j * N + i; if (i > 2 && j > 2 && i < N - 3 && j < N - 3 && out[out.length - 1] !== o) { out.push(o); fence[o] = f; } } return out; });
+    /** Room for a person on the four cells from o on, half a metre each. */
+    const free = new Uint8Array(N * N), look = (o: number) => { free[o] = cls[o] !== C.BUILDING && cls[o + 1] !== C.BUILDING && cls[o + N] !== C.BUILDING && cls[o + N + 1] !== C.BUILDING && fence[o] < 0 && fence[o + 1] < 0 && fence[o + N] < 0 && fence[o + N + 1] < 0 ? 1 : 0; };
+    for (let j = 0; j < N - 1; j++) for (let o = j * N, e = o + N - 1; o < e; o++) look(o);
+    const room = (o: number) => o >= 0 && free[o] === 1;
+    let n = 0; const go = (o: number) => { if (!been[o] && free[o]) { been[o] = 1; todo[n++] = o; } };
+    // What lies beyond the border of the chunk nobody knows here, so a yard has to have its way out on this side.
+    const soft = new Uint8Array(256); for (const c of SOFT) soft[c] = 1;
+    for (let o = 0; o < N * N; o++) if (!soft[cls[o]]) go(o);
+    const spread = () => { for (let k = 0; k < n; k++) { const o = todo[k], i = o % N; if (i) go(o - 1); go(o + 1); if (o >= N) go(o - N); go(o + N); } n = 0; };
+    spread();
+    /** At least six square metres nobody has reached, from here on. */
+    const yard = (o: number) => { const seen = new Set([o]), Q = [o]; for (let k = 0; k < Q.length && Q.length < 24; k++) for (const d of [-1, 1, -N, N]) { const q = Q[k] + d; if (!seen.has(q) && !been[q] && room(q)) { seen.add(q); Q.push(q); } } return Q.length >= 24; };
+    const beside = [-2, 1, -N - 2, 1 - N, -2 * N, N, -2 * N - 1, N - 1], down = new Set<number>();
+    for (let again = true, round = 0; again && round < 6; round++) {
+      again = false;
+      lines.forEach((l, f) => {
+        if (down.has(f) || !l.some((o) => beside.some((d) => been[o + d])) || !l.some((o) => beside.some((d) => !been[o + d] && room(o + d) && yard(o + d)))) return;
+        down.add(f); again = true; for (const o of l) if (fence[o] === f) fence[o] = -1; for (const o of l) for (const d of [0, -1, -N, -N - 1]) look(o + d); for (const o of l) for (const d of beside) if (been[o + d]) { been[o + d] = 0; go(o + d); } spread();
+      });
+    }
+    // Yards that nobody has reached even so may have their way out beyond the border. No fence stands at them either.
+    lines.forEach((l, f) => { if (!down.has(f) && l.some((o) => beside.some((d) => !been[o + d] && room(o + d) && yard(o + d)))) down.add(f); });
+    S.fine = false;
+    tall.forEach(({ A, B, h, code, color, tone }, f) => { if (down.has(f)) return; S.fence([A, B], h, code, color, tone); solid(A, B, h); });
+  }
+  /** Two rows of vegetables on a bed whose soil is `y` high, some on stakes. */
+  function crops(hx: number, hz: number, y: number, rnd: () => number) { S.fine = true; const sort = rnd(); for (const z of [-hz * 0.5, hz * 0.5]) for (let x = -hx + 0.25; x < hx; x += 0.45) { S.sow(x, z, Q.CROP, sort < 0.4 ? 0.9 : 0.42, 38, rnd(), y); if (sort < 0.4) S.box(x, y, z, 0.025, 1.05, 0.025, 0xa98c6a, K.PAINT, 'b'); } }
+  /** Shrubs with their flowers: twelve heads each. */
+  function hydra(x: number, z: number, r: number, h: number, k: number) { S.bush(x, z, r, h, P.HYDRANGEA, k); S.sow(x, z, Q.MOPS, h * 1.04, 46, k, 0.001); S.sow(x, z, Q.MOPS, h * 0.97, 40, (k + 0.43) % 1, 0.001); }
+  function roses(x: number, z: number, r: number, h: number, k: number) { S.bush(x, z, r, h, P.ROSE, k); S.sow(x, z, Q.ROSES, h * 1.06, 38, k, 0.001); S.sow(x, z, Q.ROSES, h * 0.98, 30, (k + 0.37) % 1, 0.001); }
+  function grill() { S.cyl(0, 0, 0.62, 0.78, 0.16, 0.29, 8, 0x1f2224, K.PAINT, false); S.cyl(0, 0, 0.78, 0.97, 0.29, 0.10, 8, 0x26292b, K.GLOSS); for (const a of [0.5, 2.6, 4.7]) S.bar([Math.cos(a) * 0.12, 0.66, Math.sin(a) * 0.12], [Math.cos(a) * 0.3, 0, Math.sin(a) * 0.3], 0.03, 0x8b9090); S.box(0, 0.97, 0, 0.12, 0.04, 0.04, 0x9a7754, K.PAINT, ''); }
+  function umbrella(k: number) { const c = [0xc9b89a, 0x3f7a6a, 0xb0483c, 0x3a5f86][Math.floor(k * 4) % 4]; S.box(0, 0.7, 0, 0.045, 1.65, 0.045, 0xb8b2a4, K.SUMMER, 'tb'); S.cyl(0, 0, 1.98, 2.42, 1.35, 0.02, 8, c, K.SUMMER, false); }
+
+  /** Gardens the map knows. Whatever lies in this chunk is planted here, the rest by its neighbors. */
+  function gardens(G: Greens) {
+    const mine = (x: number, z: number) => x > 0 && z > 0 && x < size && z < size && SOFT.has(at(x, z)) && !shut(x, z) && !doorway(x, z, 0.6);
+    for (const { kind, turn, id, ring, box: [u0, u1, v0, v1] } of G.gardens) {
+      const c = Math.cos(turn), s = Math.sin(turn), mx = (u0 + u1) / 2, mz = (v0 + v1) / 2, R = Math.hypot(u1 - u0, v1 - v0) / 2, inside = (x: number, z: number, d = 0) => inRing(ring, x, z) && (!d || [[d, 0], [-d, 0], [0, d], [0, -d]].every(([a, b]) => inRing(ring, x + a, z + b)));
+      /** Spots on a grid turned with the garden: f(x, z, a number of the spot, its row and column). */
+      const grid = (du: number, dv: number, f: (x: number, z: number, k: number, i: number, j: number) => void) => { for (let i = -Math.ceil(R / du); i <= R / du; i++) for (let j = -Math.ceil(R / dv); j <= R / dv; j++) { const a = i * du, b = j * dv, x = mx + a * c + b * s, z = mz - a * s + b * c; if (x > 0 && z > 0 && x < size && z < size && inside(x, z) && mine(x, z)) f(x, z, hash(id * 977 + i, j * 31 + id), i, j); } };
+      if (kind === 2) { // plots: raised beds in rows with chips between them, a shed, a bench, a barrel
+        let shed = false;
+        const rnd = dice(id * 7919 + 1);
+        grid(3.5, 2.1, (x, z, k) => {
+          if (!inside(x, z, 0.9) || trunk(x, z, 1.5)) return;
+          S.at(x, z, turn);
+          if (!shed && k > 0.90) { shed = true; S.fine = false; S.box(0, -0.1, 0, 1.7, 2.0, 1.4, 0x7f9484, K.BOARDS, 'bt'); S.quad([-0.95, 1.8, 0.85], [0.95, 1.8, 0.85], [0.95, 2.25, -0.85], [-0.95, 2.25, -0.85], 0x5b5a5e); for (const q of [-0.85, 0.85]) S.quad([q, 1.85, -0.7], [q, 1.85, 0.7], [q, 1.95, 0.7], [q, 2.2, -0.7], 0x7f9484); S.box(0.86, 0, 0, 0.03, 1.7, 0.75, 0xe6e1d6, K.PAINT, 'bk'); for (const e of [-0.3, 0.3]) { const [X, Z] = S.world(e, 0), y = L.y(x, z); posts.push(X, Z, 0.75, y - 0.1, y + 2); } S.at(x, z, turn); S.fine = true; S.cyl(-0.4, 1.0, 0, 0.85, 0.28, 0.28, 8, 0x2f4f6a); return; }
+          if (k < 0.07) { S.fine = true; S.box(0, 0.42, 0, 1.4, 0.05, 0.36, 0x9a7754, K.PAINT, ''); for (const q of [-0.6, 0.6]) S.box(q, 0, 0, 0.06, 0.42, 0.30, 0x3f4645, K.PAINT, 'tb'); return; }
+          S.fine = false; const wood = [0x8f6f4c, 0xa3855c, 0x7d6850][Math.floor(k * 90) % 3], h = 0.26 + 0.14 * ((k * 17) % 1);
+          S.box(0, -0.06, 0, 2.4, h + 0.06, 1.05, wood, K.PAINT, 'bt'); S.quad([-1.15, h - 0.05, 0.47], [1.15, h - 0.05, 0.47], [1.15, h - 0.05, -0.47], [-1.15, h - 0.05, -0.47], 0x4a3524, K.GRAVEL);
+          if (k < 0.72) crops(1.1, 0.44, h - 0.05, rnd); else for (const q of [-0.7, 0, 0.7]) S.sow(q, 0, Q.DAISY, 0.75, 44, (k + q) % 1, h - 0.05);
+          if (k > 0.55 && k < 0.72) { S.fine = true; for (const q of [-0.8, 0.8]) { S.bar([q, h, -0.3], [q, 1.75, 0], 0.03, 0xa98c6a); S.bar([q, h, 0.3], [q, 1.75, 0], 0.03, 0xa98c6a); } S.bar([-0.85, 1.75, 0], [0.85, 1.75, 0], 0.03, 0xa98c6a); }
+          beds.push(x, z, turn, 1.7, 1.0);
+        });
+      } else if (kind === 4) { // a small farm: rows of one crop each
+        grid(0.55, 1.1, (x, z, k, _i, j) => { if (trunk(x, z, 1)) return; const row = hash(j, id); S.at(x, z, turn); S.sow(0, 0, Q.CROP, row < 0.4 ? 0.95 : 0.42, 52, k); beds.push(x, z, turn, 0.4, 0.30); });
+      } else { // drifts of shrubs between flowers; those are among the small plants, see sprigs.ts
+        const show = kind === 1, step = show ? 2.3 : 1.7;
+        grid(step, step, (x, z, k) => {
+          const X = x + (hash(Math.round(x0 + x) * 3, Math.round(z0 + z)) - 0.5) * step * 0.7, Z = z + (hash(Math.round(z0 + z) * 5, Math.round(x0 + x)) - 0.5) * step * 0.7;
+          if (!bloomy(x0 + X, z0 + Z, kind) || !mine(X, Z) || !inside(X, Z, 0.45) || trunk(X, Z, 0.9)) return;
+          beds.push(X, Z, 0, step * 0.55, step * 0.55); if (k > (show ? 0.62 : 0.55)) return;
+          const kin = hash(Math.floor((x0 + X) / 7), Math.floor((z0 + Z) / 7) + id); S.at(X, Z, k * 6); S.fine = false;
+          if (kin < 0.26) hydra(0, 0, 0.55, 0.85 + 0.3 * k, k); else if (kin < 0.46) roses(0, 0, 0.48, 0.8, k);
+          else if (kin < 0.62) S.bush(0, 0, 0.55, 0.65 + 0.3 * k, P.BOX, k); else if (kin < 0.80) S.sow(0, 0, Q.PLUME, 1.1 + 0.5 * k, 90, k); else S.bush(0, 0, 0.8, 1.3 + 0.6 * k, P.SHRUB, k);
+        });
+      }
+    }
+    for (const L of G.hedges) for (let i = 0; i + 1 < L.length; i++) { // cut at the border of the chunk
+      const [ax, az] = L[i], [bx, bz] = L[i + 1], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / 3)); S.fine = false;
+      for (let k = 0; k < n; k++) { const e = (t: number): [number, number] => [ax + ((bx - ax) * t) / n, az + ((bz - az) * t) / n], A = e(k), B = e(k + 1), x = (A[0] + B[0]) / 2, z = (A[1] + B[1]) / 2; if (mine(x, z) && !trunk(x, z, 1.2)) { S.hedge([A, B], 0.8, 0.95, P.BOX, hash(i, k)); solid(A, B, 0.9); } }
+    }
+    for (const [k, x, z] of G.things) {
+      if (shut(x, z) || trunk(x, z, 0.9)) continue;
+      const own = hash(Math.round(x0 + x), Math.round(z0 + z)); S.at(x, z, own * 3.14); S.fine = false;
+      if (k === 0) { S.box(0, 0.72, 0, 0.76, 0.05, 1.8, 0x9a7754, K.PAINT, ''); for (const q of [-0.68, 0.68]) S.box(q, 0.42, 0, 0.26, 0.05, 1.8, 0x9a7754, K.PAINT, ''); for (const q of [-0.6, 0.6]) { S.bar([-0.66, 0, q], [0.24, 0.72, q], 0.07, 0x8a6a48); S.bar([0.66, 0, q], [-0.24, 0.72, q], 0.07, 0x8a6a48); S.bar([-0.74, 0.38, q], [0.74, 0.38, q], 0.06, 0x8a6a48); } posts.push(x, z, 0.75, L.y(x, z) - 0.1, L.y(x, z) + 0.76); }
+      else if (k === 1) { S.box(0, 0, 0, 0.9, 0.55, 0.9, 0xb0a998, K.WALL, 'b'); S.bush(0, 0, 0.42, 0.7, P.POT, own, 0.5); S.sow(0, 0, Q.POTTED, 0.62, 45, own, 0.5); posts.push(x, z, 0.55, L.y(x, z) - 0.1, L.y(x, z) + 0.6); }
+      else S.bush(0, 0, 0.8, 1.2, P.SHRUB, own);
+    }
+  }
+
+  /** Around street trees: soil and a low fence where the walk is paved, sometimes flowers or stones on the strip along the curb. */
+  function pits() {
+    for (let i = 0; i < trees.n; i++) {
+      const x = trees.m[i * 16 + 12], z = trees.m[i * 16 + 14], h = trees.m[i * 16 + 5], k = at(x, z), r = Math.min(0.42, 0.1 + h * 0.018), own = hash(Math.round(x0 + x) + 5, Math.round(z0 + z) + 9), care = careAt(x0 + x, z0 + z);
+      if (k < 0 || shut(x, z) || h < 3) continue;
+      // Which way the street is, and how far.
+      let road = 3, turn = 0;
+      for (let q = 0; q < 16; q++) { const c = Math.cos(q * 0.3927), e = -Math.sin(q * 0.3927); for (let d = 0.3; d < road; d += 0.15) if (KERB.has(at(x + c * d, z + e * d))) { road = d; turn = q * 0.3927; break; } }
+      const paved = k === C.SIDEWALK || k === C.PLAZA || k === C.PAVED, w = paved ? 0.62 + r * 0.6 : 0.70 + r, front = Math.min(w, road - 0.22), fits = front > r + 0.12;
+      const low = (h: number) => { S.fine = false; S.at(x, z, turn); const q = [[front, w], [front, -w], [-w, -w], [-w, w], [front, w]].map(([u, v]) => S.world(u, v)); if (q.every(([u, v]) => { const c = at(u, v); return c > 0 && !KERB.has(c) && c !== C.BUILDING && !doorway(u, v, 0); })) S.fence(q, h, K.IRON, IRON, own); };
+      const grows = (u: number, v: number) => { const [X, Z] = S.world(u, v), c = at(X, Z); return paved ? Math.abs(v) < w && u < front && u > -w && c === k : SOFT.has(c); };
+      if (paved) {
+        if (!fits) continue;
+        S.fine = false; S.at(x, z, turn); S.slab(-w, front, -w, w, 0.025, 0x4a3626, K.GRAVEL);
+        if (own < 0.35 + 0.3 * care) low(0.40);
+        S.at(x, z, turn); S.fine = true;
+        if (own < 0.45 * care + 0.1) for (let q = 0; q < 6; q++) { const a = q * 1.047 + own * 9, d = r + 0.32, u = Math.cos(a) * d, v = Math.sin(a) * d; if (grows(u, v)) S.sow(u, v, q % 2 ? Q.HOSTA : Q.BED, q % 2 ? 0.22 : 0.30, 36, (own + q * 0.17) % 1); }
+      } else if (k === C.LAWN && road < 3) {
+        S.at(x, z, 0);
+        if (own < 0.05 + 0.12 * care) { S.fine = true; for (let q = 0; q < 14; q++) { const a = q * 0.449 + own * 9, d = r + 0.48, u = Math.cos(a) * d, v = Math.sin(a) * d; if (grows(u, v)) S.sow(u, v, q % 2 ? Q.BED : Q.HOSTA, q % 2 ? 0.28 : 0.24, 36, (own + q * 0.07) % 1); } }
+        else if (own < 0.10 + 0.22 * care) { if (fits) low(0.38); }
+        else if (own < 0.16 + 0.24 * care) { S.fine = true; for (let q = 0; q < 10; q++) { const a = q * 0.628; if (!grows(Math.cos(a) * (r + 0.72), Math.sin(a) * (r + 0.72))) continue; S.bush(Math.cos(a) * (r + 0.62), Math.sin(a) * (r + 0.62), 0.13, 0.15, 0, own + q * 0.1); recolor(K.PAINT, [0xb0a999, 0x9f988a, 0xc0b9aa][q % 3]); } }
+      }
+    }
+  }
+}

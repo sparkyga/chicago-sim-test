@@ -127,6 +127,35 @@ function lead(A, fps, seconds, drive) {
   t.ok(rows[0][0] < 0.2, `and flow from one into the other: at most ${(rows[0][0] * 100).toFixed(0)} cm in a frame, ${rows.slice(0, 3).map(([v, n]) => `${n} ${(v * 100).toFixed(0)}`).join(', ')}`);
 }
 {
+  // What is drawn, near and farther away where poses are made less often: a foot that carries stays in its place.
+  const rows = [], bad = [];
+  for (const far of [4, 10, 16]) {
+    const P = new People(1, 1e4, 1e4), me = P.add({ x: 0, y: 0, z: 0, yaw: -HALF, mode: 'walk', speed: 1.35, phase: 0.21, scale: 0.96 }), nail = [null, null]; let slip = 0;
+    P.update({ x: 3, y: 1.5, z: 0 }); // near once, so that they have a pose of their own at 16 m as well
+    for (let i = 0; i < 360; i++) {
+      U.uTime.value += 1 / FPS; me.x += 1.35 / FPS; P.update({ x: me.x + far, y: 1.5, z: 0 });
+      const A = [...P.acts.values()][0], q = P.near.mesh.geometry.attributes.at, a = q.getW(0) + HALF;
+      for (const k of [0, 1]) { const [x, , z] = at(A.body, k ? 'toeL' : 'toeR'), X = q.getX(0) + 0.96 * (x * Math.cos(a) + z * Math.sin(a)), Z = q.getZ(0) + 0.96 * (z * Math.cos(a) - x * Math.sin(a)); if (i < 60 || A.mover.weight[k] < 0.5) nail[k] = null; else if (!nail[k]) nail[k] = [X, Z]; else slip = Math.max(slip, Math.hypot(X - nail[k][0], Z - nail[k][1])); }
+    }
+    rows.push(`${far} m ${(slip * 100).toFixed(1)}`); if (slip > 0.035) bad.push([`${far} m away`, [`${(slip * 100).toFixed(1)} cm`]]);
+  }
+  const w = wrong(bad); t.ok(!w.size, `passers-by do not slide either, slips in cm at ${rows.join(', ')}${say(w)}`);
+}
+{
+  // Whoever comes near in the middle of a stride has a figure of their own from one picture to the next. Its soles are on the ground at once, wherever that lies.
+  const bad = [];
+  for (const y of [0, 8.4]) for (const scale of [0.92, 1.08]) for (let phase = 0.02; phase < 1; phase += 0.07) {
+    const P = new People(1, 1e4, 1e4), me = P.add({ x: 500, y, z: 300, yaw: 0, mode: 'walk', speed: 1.35, phase, scale }); let low = 9, high = -9;
+    for (let i = 0; i < 30; i++) {
+      U.uTime.value += 1 / FPS; me.z -= 1.35 / FPS; P.update({ x: 500, y: y + 1.5, z: me.z + 3 });
+      const { P: v } = P.near.mesh.userData.instance(0); let l = 9; for (let k = 1; k < v.length; k += 3) if (v[k] < l) l = v[k];
+      low = Math.min(low, l * scale); high = Math.max(high, l * scale);
+    }
+    if (low < -0.03 || high > 0.03) bad.push([`${y} m up, part ${phase.toFixed(2)} of the stride`, [`${(low * 100).toFixed(1)} to ${(high * 100).toFixed(1)} cm`]]);
+  }
+  const w = wrong(bad); t.ok(!w.size, `whoever comes near walking has the soles on the ground at once${say(w)}`);
+}
+{
   // In a train that starts, brakes and goes round a bend: feet go along with the floor.
   const P = new People(2, 1e4, 1e4), on = { x: 0, y: 0, z: 0, a: 0 }, me = P.add({ x: 0, y: 0, z: 0, mode: 'stand', on, phase: 0.1 }); let v = 0, slide = 0; const last = [null, null];
   for (let i = 0; i < 600; i++) {
@@ -166,15 +195,19 @@ function closest() {
 }
 {
   const bad = [], rows = []; s.store.data.camera.foot = s.store.data.camera.ride = 'first';
-  const look = async (name, prep, keys, seconds = 2.5) => {
-    await s.put(1246, -1500, 3.2); s.run(0.3); await prep?.(); let least = 9;
+  const look = async (name, prep, keys, seconds = 2.5, at0 = [1246, -1500, 3.2]) => {
+    await s.put(...at0); s.run(0.3); await prep?.(); let least = 9;
     for (const k of keys) s.input.set(k, true);
-    for (let i = 0; i < seconds * FPS; i++) { P.pitch = -0.75 + 0.8 * Math.sin(i * 0.045); if (name !== 'bike') P.yaw += 0.6 * Math.sin(i * 0.03) / FPS; s.frame(1 / FPS); if (i % 5 === 0) least = Math.min(least, closest()); }
+    for (let i = 0; i < seconds * FPS; i++) { P.pitch = -0.75 + 0.8 * Math.sin(i * 0.045); if (name !== 'bike' && !name.includes('stairs')) P.yaw += 0.6 * Math.sin(i * 0.03) / FPS; s.frame(1 / FPS); if (i % 5 === 0) least = Math.min(least, closest()); }
     for (const k of keys) s.input.set(k, false);
     rows.push(`${name} ${least > 1 ? 'nothing' : (least * 100).toFixed(0)}`); if (least < 0.125) bad.push([name, [`${(least * 100).toFixed(1)} cm`]]);
     if (game.garage.riding) game.garage.leave(true); s.run(0.5);
   };
   await look('standing', null, []); await look('walking', null, ['KeyW']); await look('running', null, ['KeyW', 'ShiftLeft']); await look('aside', null, ['KeyD']); await look('backward', null, ['KeyS']); await look('jumping', null, ['KeyW', 'Space']);
+  { // up and down the stairs of a station
+    const st = game.trains.stations.find((q) => q.plan.stairs.some((f) => f.up.length === 1 && !f.moving)), f = st.plan.stairs.find((q) => q.up.length === 1 && !q.moving).up[0], [ax, az] = st.world(f[0], f[1]), [bx, bz] = st.world(f[3], f[4]), l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, yaw = Math.atan2(-ux, -uz);
+    await look('upstairs', null, ['KeyW'], 4, [ax - ux, az - uz, yaw]); await look('downstairs', null, ['KeyW'], 4, [bx + ux * 0.8, bz + uz * 0.8, yaw + Math.PI, s.world.surface(ax, az).y + 8]);
+  }
   for (const id of ['bike', 'scooter', 'moped', 'hotdog', 'goat', 'jetpack']) await look(id, () => { game.garage.summon(id); s.run(0.6); }, id === 'jetpack' ? ['KeyW', 'Space'] : ['KeyW'], 3);
   const w = wrong(bad); t.ok(!w.size, `the camera stays out of the player's own body${say(w)}`); console.log(`     closest, in cm: ${rows.join(', ')}`);
 }
