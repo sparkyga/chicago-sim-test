@@ -1,9 +1,11 @@
 import { M } from '../../game/art';
 import { Shape } from '../../world/build/shape';
-import { person } from './figures';
 import { box, label, SERIF, write, type Kit, type Place } from './kit';
+import { path } from './arches';
 import { clocks, dial } from './clock';
+import { floods, type Pool } from './floods';
 import { band, bar, cross, flat, pitched, roofed, square, stage, walls, type XZ } from './roofs';
+import { michaelFront, michaelStages, michaelTower, brick as michaelBrick } from './stmichael';
 import { light, rose, sash } from './windows';
 
 const B = M.BRICK, ST = M.STONE, CUT = M.CONCRETE, G = M.GLOSS, ROOF = M.SHINGLE, SLATE = 0x59636b, COPPER = 0x6f9482, WOOD = 0x5a3420;
@@ -58,14 +60,7 @@ function around(p: Place, x: number, z: number, half: number, f: (D: Shape, i: n
 export function steeples() {
   const S = new Shape(), at = (n: Name) => { const [x, y, z, a] = AT[n]; S.at(x, y, z, a); };
 
-  at('michael');
-  { // 88 m to the top of the cross.
-    const b = 0xa0614c, st = 0xd8cdb6, x = -5.5, z = 18.2;
-    S.box(x, 20.5, z, 9.2, 25, 9.2, b, B, 'tb'); S.box(x, 33.4, z, 10.2, 1, 10.2, st, CUT); S.box(x, 40.2, z, 8.5, 13, 8.5, b, B, 'tb'); S.box(x, 47, z, 9.9, 0.9, 9.9, st, CUT);
-    for (const i of [1, -1]) for (const j of [1, -1]) { S.box(x + i * 4.1, 48.9, z + j * 4.1, 1.5, 3, 1.5, st, CUT, 'b'); square(S, x + i * 4.1, z + j * 4.1, 50.4, 55, 0.85, 0.04, st, CUT); }
-    for (const t of [0, 1, 2, 3]) { const c = Math.cos(t * Q), s = Math.sin(t * Q), f = 4.4; pitched(S, [x + c * f, z + s * f], [x + c * 1.4, z + s * 1.4], 2.6, 47.4, 53.4, st, CUT); }
-    stage(S, x, z, 47.4, 82, 4.7, 0.16, 8, COPPER, G, { turn: Math.PI / 8 }); S.ball(x, 82.1, z, 0.5, 0.5, 0.5, 10, 0xc9a24a, G); cross(S, x, z, 82.4, 5.6, 0xc9a24a, G, Q);
-  }
+  at('michael'); michaelTower(S);
   at('alphonsus');
   { // A spire over the middle of the front.
     const st = 0xccc2aa, x = -5;
@@ -132,33 +127,23 @@ export function steeples() {
 
 // ------------------------------------------------------------ up close ----
 export function stMichael(k: Kit) {
-  const p = site(k, 'michael'), D = p.draw, b = 0xa0614c, st = 0xd8cdb6;
+  const p = site(k, 'michael'), D = p.draw, b = michaelBrick, st = 0xddd6c6;
   p.box(-31.5, 9, 0, 63, 19.4, 26.6, b, B, 'tb');
-  roofed(p, [0, 0], [-63, 0], 13.3, 18.7, 30, SLATE, ROOF, { wall: b, wallCode: B }); core(D, -62.4, -0.6, 12.7, 18.3); core(D, -62.4, -0.6, 6, 24);
-  for (const s of [1, -1]) { D.box(-31.6, 18.55, s * 13.45, 63, 0.6, 0.6, st, CUT); bar(D, [0.15, 18.7, s * 13.6], [0.15, 30.35, 0], 0.8, st, CUT); }
-  cross(D, 0.1, 0, 30.4, 2.6, st, CUT, Q);
-  for (const [z, h] of [[-12.6, 21], [-6.6, 27], [6.6, 27]]) { D.box(0.25, h / 2, z, 1.5, h + 0.8, 1.5, b, B, 'b'); D.box(0.25, h + 0.2, z, 1.8, 0.4, 1.8, st, CUT); square(D, 0.25, z, h + 0.4, h + 3.8, 0.8, 0.03, st, CUT); }
-  // The entrance hall across the front, with three doors, and the archangel over the middle one.
-  p.box(1.55, 3.6, 0, 3.1, 8, 25.6, b, B, 'kb'); D.box(1.55, 7.75, 0, 3.4, 0.5, 26, st, CUT); D.box(1.75, 0.35, 0, 3, 1.3, 25.9, st, CUT, 'kb');
-  for (const z of [-8, 0, 8]) portal(p, 3.1, z, z ? 2.2 : 2.8, z ? 4.9 : 5.6, st, { gable: z ? 1.6 : 2.3 });
-  for (const z of [-4.2, 4.2]) light(D, 3.1, 2.3, z, 0.9, 2.8, { trim: st });
-  light(D, 0, 9.6, 0, 4.2, 9.6, { trim: st }); for (const z of [-9.6, -3.9, 3.9, 9.6]) light(D, 0, 9.6, z, 1.5, 7, { trim: st, tone: 2 }); rose(D, 0, 23.4, 0, 1.9, st);
-  D.box(2.4, 8.4, 0, 1.3, 1, 1.3, st, CUT, 'b');
-  p.frame(2.4, 8.9, 0); person(D, { k: 1.5, rh: [0.34, 2.02, 0.26], lh: [0.34, 0.96, -0.2], look: [0.05, 0.42], rf: [0.12, 0, 0.12], lf: [-0.06, 0, -0.1] }, { skin: 0xe6dfcf, cloth: 0xe6dfcf, code: CUT, hem: 0.5, flare: 1.1, bare: true, sleeve: 0 });
-  D.beam([0.5, 2.9, 0.38], [0.5, 4.7, 0.5], 0.07, 0xc9a24a, G); for (const s of [1, -1]) { D.quad([-0.2, 2.5, s * 0.12], [-0.3, 3.7, s * 0.9], [-0.35, 2.2, s * 1.45], [-0.25, 1.3, s * 0.4], 0xe6dfcf, CUT, true); }
-  p.frame();
-  foot(p, -63, 3.1, -13.3, 13.3); foot(p, -10.1, -0.9, 13.6, 22.8, 0.25);
+  // The roof slopes back behind the front, which stands up free.
+  roofed(p, [0, 0], [-63, 0], 13.3, 18.7, 30, SLATE, ROOF, { wall: b, wallCode: B, hipA: 7 }); core(D, -62.4, -1.5, 12.7, 18.3); core(D, -62.4, -7, 6, 24);
+  for (const s of [1, -1]) D.box(-31.6, 18.55, s * 13.45, 63, 0.6, 0.6, st, CUT);
+  bar(D, [-63.1, 18.7, 13.6], [-63.1, 30.35, 0], 0.7, st, CUT); bar(D, [-63.1, 18.7, -13.6], [-63.1, 30.35, 0], 0.7, st, CUT);
+  michaelFront(p); path(p, 2.7, 5, -13.4, 13.4, 0xc9c1b0, CUT, 0.09); path(p, -0.9, 5, 13.4, 23, 0xc9c1b0, CUT, 0.09); D.box(3.25, 0.05, 0, 1.0, 0.26, 25.9, 0xc3bcae, CUT, 'b');
+  // Lanterns over the doors, and floodlights that wash the front, the archangel and the tower.
+  floods(k, p, [...[0, 9.1, -9.1].flatMap((z): Pool[] => [{ x: 3.5, y: 2.6, z, w: z ? 4 : 5.4, h: 4.6, c: 0x7a5c34 }, { x: 3.3, y: z ? 6.6 : 7.6, z, w: z ? 6 : 8, h: 6, round: true, c: 0x3a2a1c }]), { x: 1.7, y: 16, z: 0, w: 17, h: 24, up: true, c: 0x5c4028 }, { x: 1.7, y: 14.5, z: 9.1, w: 8, h: 14, up: true, c: 0x4a3420 }, { x: 1.7, y: 14.5, z: -9.1, w: 8, h: 14, up: true, c: 0x4a3420 }, { x: 0.1, y: 21, z: 18.2, w: 8.8, h: 28, up: true, c: 0x5c4028 }, { x: -1.0, y: 41, z: 18.2, w: 6.6, h: 13, up: true, c: 0x6a4c30 }, { x: -5.5, y: 21, z: 23.9, w: 8.8, h: 28, a: -Q, up: true, c: 0x5c4028 }, { x: -5.5, y: 41, z: 22.9, w: 6.6, h: 13, a: -Q, up: true, c: 0x6a4c30 }]);
+  foot(p, -63, 2.75, -13.3, 13.3); foot(p, -10.1, -0.9, 13.6, 22.8, 0.25);
   // Seven bays down each side. The tower takes the first one on the east.
   const xs = span(-1.5, -62, 8);
   sides(p, 13.3, xs, (E, i, s) => { if (s > 0 && (i < 2 || i > 6)) return; light(E, 0, 5.6, 0, 2.5, 10, { trim: st, tone: i }); });
-  sides(p, 13.3, xs.slice(1).map((x) => x + 3.78), (_, i, s) => { if (s > 0 && (i < 1 || i > 5)) return; pier(p, 0, 0, 1.3, 1.7, 16.6, b, B, 0xa8806a); });
+  sides(p, 13.3, xs.slice(1).map((x) => x + 3.78), (_, i, s) => { if (s > 0 && (i < 1 || i > 5)) return; pier(p, 0, 0, 1.3, 1.7, 16.6, b, B, st); });
   // The tower's foot, and its openings and clocks, which are too fine for the view from afar.
-  p.box(-5.5, 4, 18.2, 9.2, 8.6, 9.2, b, B, 'tb'); D.box(-5.5, 0.4, 18.2, 9.7, 1.4, 9.7, st, CUT, 'b'); p.block(rect(-10.1, -0.9, 13.6, 22.8), 8, 55); p.block(rect(-7.6, -3.4, 16.1, 20.3), 55, 68); p.post(-5.5, 18.2, 0.9, 68, 88);
-  const face: Parameters<typeof clocks>[1] = [];
-  around(p, -5.5, 18.2, 4.6, (E, i) => { light(E, 0, 5.4, 0, 1.6, 5.2, { trim: st, plain: 0x2b343b }); for (const z of [-1.7, 1.7]) light(E, 0, 16, z, 1.5, 7, { trim: st, plain: 0x2b343b }); for (const z of [-1.8, 0, 1.8]) light(E, 0, 25.6, z, 1.2, 6, { trim: st, plain: 0x2b343b }); for (const s of [1, -1]) E.box(0.15, 21, s * 3.95, 0.4, 24, 1.3, b, B, 'k'); E.box(0.1, 15, 0, 0.3, 0.4, 9.4, st, CUT, 'k'); void i; });
-  for (let i = 0; i < 4; i++) { const a = i * Q, x = -5.5 + Math.cos(a) * 4.33, z = 18.2 - Math.sin(a) * 4.33; p.board(3.5, 3.5, dial(), x, 41.8, z, { a, key: 'dial', px: 110 }); const [X, Y, Z] = p.world(x, 41.8, z); face.push({ x: X, y: Y, z: Z, a: p.a + a, r: 1.75 }); }
-  around(p, -5.5, 18.2, 4.25, (E) => { for (const z of [-2.9, 2.9]) light(E, 0, 36, z, 0.8, 8.6, { trim: st, plain: 0x2b343b }); light(E, 0.2, 47.6, 0, 1.6, 4.2, { trim: st, plain: 0x20262b }); });
-  clocks(k, face);
+  p.box(-5.5, 4, 18.2, 9.2, 8.6, 9.2, b, B, 'tb'); D.box(-5.5, 0.4, 18.2, 9.7, 1.4, 9.7, st, CUT, 'b'); p.block(rect(-10.1, -0.9, 13.6, 22.8), 8, 47.5); p.block(rect(-7.6, -3.4, 16.1, 20.3), 50, 68); p.post(-5.5, 18.2, 0.9, 68, 88);
+  clocks(k, michaelStages(p));
   // The priests' house behind.
   const R: XZ[] = [[750.4, 868.6], [750.8, 888.8], [766.3, 888.5], [766, 872.9], [783.3, 872.6], [783.2, 865.6], [787, 865.5], [786.8, 855.7], [787.8, 855.7], [787.5, 841.5], [780, 841.6], [780.3, 859], [776.9, 859.1], [777, 868.6]];
   const L = R.map(([x, z]): XZ => { const [u, , v] = p.local(x, 0, z); return [u, v]; });

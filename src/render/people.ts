@@ -7,6 +7,7 @@ import { B, Body } from '../anim/rig';
 import { Bend, bends, bent, PLAIN, SKIN } from '../anim/skin';
 import { between, cloth, fingers, head, pose, type Pose } from '../anim/solve';
 import { bentDepth, lambert, U, type Bending } from './materials';
+import { hypot } from '../anim/quat';
 
 /** What a person is doing. The poses are in anim/modes.ts. */
 export const MODES = ['stand', 'walk', 'sit', 'cheer', 'wave', 'clap', 'point', 'shout', 'work', 'carry', 'phone', 'pitch', 'bat', 'lean', 'dance', 'crouch', 'toss'] as const;
@@ -148,6 +149,8 @@ class Actor {
   private mover: Mover | null = null; private roams = false; private calm = 9; private acts = '';
   /** Seconds since the last picture. */
   wait = 0;
+  /** On the way. The feet of these stay on the ground only if every picture has a pose of its own. */
+  get walks() { return this.roams; }
   /** Neither on the way anywhere nor changing from one thing to another. */
   get quiet() { return !this.roams && this.fade >= 1; }
 
@@ -162,7 +165,7 @@ class Actor {
     const o = p.on ?? null, b = this.body, first = this.does === null;
     let x = p.x, y = p.y, z = p.z, yaw = p.yaw;
     if (o) { const c = Math.cos(o.a), s = Math.sin(o.a), dx = x - o.x, dz = z - o.z; x = dx * c - dz * s; z = dx * s + dz * c; y -= o.y; yaw -= o.a; }
-    const dx = x - this.x, dz = z - this.z, far = Math.hypot(dx, dz), turn = wrap(yaw - this.yaw);
+    const dx = x - this.x, dz = z - this.z, far = hypot(dx, dz), turn = wrap(yaw - this.yaw);
     if (!first && !!o !== this.on) { // from firm ground onto something that moves, or back
       this.on = !!o; this.x = x; this.y = y; this.z = z; this.yaw = yaw;
       if (this.roams) this.mover!.adopt(b);
@@ -180,7 +183,7 @@ class Actor {
       }
       this.does = does; this.time = 0;
       // The engine takes them over in whatever pose they are; whoever comes near walking goes on at the same part of the stride.
-      if (roams) { const M = (this.mover ??= new Mover(Math.floor(p.phase * 1e6) + 1)); if (first) { M.reset(); M.phase = (p.phase + p.stride) % 1; } else M.adopt(this.was); this.acts = ''; this.way = styleOf(p); // chosen once, or it would change with every change of speed
+      if (roams) { const M = (this.mover ??= this.engine(p)); if (first) { M.reset(); M.phase = (p.phase + p.stride) % 1; } else M.adopt(this.was); this.acts = ''; this.way = styleOf(p); // chosen once, or it would change with every change of speed
         if (!first && Math.max(this.was.p[B.footR * 3 + 1], this.was.p[B.footL * 3 + 1]) > 0.13) { this.fade = 0; this.over = 0.32; } // legs that were crossed come down before they walk
       }
     }
@@ -212,6 +215,11 @@ class Actor {
     p.stride = (M.phase - p.phase + 2) % 1;
     for (const i of [0, 1] as const) this.grasp(i, i && p.folk.wear & WEAR.bag ? 0.9 : M.running ? 0.5 : 0.27, 0, dt);
   }
+  private engine(p: Person) {
+    const M = new Mover(Math.floor(p.phase * 1e6) + 1);
+    M.onstep = (_, k) => { const q = this.who; if (q && !q.on && People.onstep) People.onstep(q.x, q.z, q.y, k); };
+    return M;
+  }
   private now = 0; private way = 'plain'; private sight = { yaw: 0, pitch: 0 };
   private floor = (x: number, z: number) => { const p = this.who!, s = p.scale; return Math.abs(x * s - p.x) + Math.abs(z * s - p.z) < 5 ? People.ground!(x * s, z * s, p.y + 0.6, p) / s : null; };
   /** The mode as a movement for the upper body. It goes on while it fades, when they do something else already. */
@@ -224,7 +232,7 @@ class Actor {
   /** How far they would have to turn their eyes to the left and down. */
   private toL = 0; private toD = 0;
   private aim(p: Person) {
-    const b = this.body, h = B.head * 3, dx = p.look!.x - p.x, dz = p.look!.z - p.z, a = Math.atan2(-dx, -dz) - p.yaw, d = Math.hypot(dx, dz);
+    const b = this.body, h = B.head * 3, dx = p.look!.x - p.x, dz = p.look!.z - p.z, a = Math.atan2(-dx, -dz) - p.yaw, d = hypot(dx, dz);
     this.toL = wrap(a); this.toD = Math.atan2(p.y + (b.p[h + 1] + 0.1) * p.scale - p.look!.y, Math.max(0.3, d));
     if (Math.abs(this.toL) > 1.9) this.toL = this.toD = 0; // behind them: not worth it
     this.toL = Math.max(-1.15, Math.min(1.15, this.toL)); this.toD = Math.max(-0.7, Math.min(0.8, this.toD));
@@ -334,11 +342,21 @@ export class People {
   /** Height of the ground under a foot at a place of the world: see `World.footing`. The game sets it. */
   static ground: ((x: number, z: number, most: number, from: { x: number; y: number; z: number }) => number) | null = null;
 
+  /** All crowds that there are, and whoever is within `r` metres of a spot and about as high up: to see whether a place is taken. */
+  private static crowds = new Set<People>();
+  static at(x: number, y: number, z: number, r: number): Person | null {
+    for (const c of People.crowds) for (const p of c.all) if (!p.hidden && Math.abs(p.x - x) < r && Math.abs(p.z - z) < r && Math.abs(p.y - y) < 1 && Math.hypot(p.x - x, p.z - z) < r) return p;
+    return null;
+  }
+  /** A foot of somebody close by comes down: where, and how hard. */
+  static onstep: ((x: number, z: number, y: number, force: number) => void) | null = null;
+
   constructor(readonly max: number, private far = 170, private split = 26) {
     const p = parts();
     this.near = new Batch(Math.min(max, 60), p.near, p.mat, p.depth, true);
     this.plain = new Batch(max, p.far, p.mat, p.depth, true);
     this.root.add(this.near.mesh, this.plain.mesh);
+    People.crowds.add(this);
   }
 
   add(p: Partial<Person> & { x: number; y: number; z: number }): Person {
@@ -375,8 +393,8 @@ export class People {
       if (!close && a) { this.leave(p); a = undefined; }
       close = !!a;
       if (a) {
-        // Twenty steps away nobody can tell whether a figure moves sixty times a second or twenty, and closer up not with somebody who just sits there.
-        const every = p.keen || p.bones || p.move ? 1 : a.quiet && CALM.has(p.mode) && !p.motion && !p.pose ? (d < 9 ? 1 : d < 49 ? 2 : 4) : d < 64 ? 1 : d < 169 ? 2 : 3;
+        // Twenty steps away nobody can tell whether somebody claps sixty times a second or twenty, and closer up not with somebody who just sits there.
+        const every = p.keen || p.bones || p.move || a.walks ? 1 : a.quiet && CALM.has(p.mode) && !p.motion && !p.pose ? (d < 9 ? 1 : d < 49 ? 2 : 4) : d < 64 ? 1 : d < 169 ? 2 : 3;
         a.wait += dt;
         if (every === 1 || (this.frame + k) % every === 0 || a.wait >= 1) { a.update(p, Math.min(a.wait, 0.2), T, d < 81); a.wait = 0; }
         if (p.holds) for (const i of [0, 1] as const) { const o = p.holds[i]; if (!o) continue; if (o.parent !== this.root) this.root.add(o); o.visible = true; a.hold(p, i, o); }
@@ -396,7 +414,7 @@ export class People {
     return out.multiplyScalar(p.scale).applyAxisAngle(UP, p.yaw + Math.PI / 2).add(V.set(p.x, p.y, p.z));
   }
 
-  dispose() { for (const p of [...this.acts.keys()]) this.leave(p); for (const b of [this.near, this.plain]) b.mesh.geometry.dispose(); }
+  dispose() { People.crowds.delete(this); for (const p of [...this.acts.keys()]) this.leave(p); for (const b of [this.near, this.plain]) b.mesh.geometry.dispose(); }
 }
 
 const SKINS = [0xf3cfb3, 0xe3ad88, 0xc78a5f, 0x9a6038, 0x704327, 0x4b2c1c], HAIRS = [0x1f1a19, 0x2c1f18, 0x4e3020, 0x7a5232, 0xd8b36a, 0xa5482a, 0xa9a7a3];

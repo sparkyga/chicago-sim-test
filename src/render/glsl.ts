@@ -1,7 +1,7 @@
 /** Shader code shared by every material: hashes, sky colour, weather on
  *  surfaces, street-lamp light and fog. */
 export const LIB = /* glsl */ `
-uniform float uTime, uNight, uWet, uSnow, uLitP;
+uniform float uTime, uNight, uWet, uSnow, uIce, uLitP;
 uniform vec3 uSunDir, uSunCol, uSkyTop, uSkyMid, uSkyLow;
 uniform vec2 uFog;
 uniform sampler2D uAux;
@@ -45,7 +45,7 @@ vec3 weathered(vec3 c, vec3 n, vec2 w, float hold) {
   c *= 1.0 - uWet * (0.12 + 0.26 * up);
   if (uSnow > 0.0) {
     float k = vnoise(w * 0.22) * 0.55 + vnoise(w * 1.3) * 0.45;
-    c = mix(c, vec3(0.80, 0.85, 0.92), up * smoothstep(1.02 - uSnow * hold, 1.22 - uSnow * hold, k + 0.18));
+    c = mix(c, vec3(0.94, 0.97, 1.015), up * smoothstep(1.02 - uSnow * hold, 1.22 - uSnow * hold, k + 0.18));
   }
   return c;
 }
@@ -322,8 +322,8 @@ void surface(inout vec3 c, inout vec3 glow, int k, vec3 p, vec3 m, vec3 n, vec3 
     float r = floor(q.y / 0.42), u = q.x / 0.9 + r * 0.5;
     c *= 0.92 + 0.10 * n1 + mid * 0.12 * (h21(vec2(floor(u), r)) - 0.5) + near * 0.05 * vnoise(q * 14.0);
     c *= 1.0 - 0.28 * mid * max(1.0 - band(fract(q.y / 0.42), 0.035, 1.2, px / 0.42), 1.0 - band(fract(u), 0.018, 1.2, px / 0.9));
-  } else if (k == 22 || k == 39) { // boards, 39 for those that lie across
-    if (k == 39) q = q.yx;
+  } else if (k == 22 || k == 42) { // boards, 42 for those that lie across
+    if (k == 42) q = q.yx;
     float r = floor(q.y / 0.14), j = floor(q.x / 2.4 + r * 0.37);
     c *= 0.90 + 0.10 * n1 + mid * 0.20 * (h21(vec2(r, j)) - 0.5) + near * 0.08 * vnoise(vec2(q.x * 1.6, q.y * 40.0));
     c *= 1.0 - 0.4 * near * (1.0 - band(fract(q.y / 0.14), 0.05, 1.2, px / 0.14));
@@ -344,7 +344,7 @@ void surface(inout vec3 c, inout vec3 glow, int k, vec3 p, vec3 m, vec3 n, vec3 
     vec3 bare = vec3(0.24, 0.13, 0.09) * (0.8 + 0.3 * n2) * (1.0 - 0.45 * step(0.62, vnoise(q * vec2(5.0, 2.0))));
     c = mix(bare, g, smoothstep(0.25, 0.6, l + (a - 0.5) * 0.8));
   } else if (k == 26) { c *= 0.92 + 0.08 * n2 + near * 0.16 * (h21(floor(q * 90.0)) - 0.5); } // fabric
-  else if (k == 27 || k == 38) { // chain link, and square mesh
+  else if (k == 27 || k == 41) { // chain link, and square mesh
     bool link = k == 27;
     vec2 f = abs(fract(link ? vec2(q.x + q.y, q.x - q.y) / 0.075 : q / 0.055) - 0.5);
     // Close up the wires, a little thicker with every metre so that they stay whole. Before they are as fine as the pixels, which would make
@@ -369,6 +369,13 @@ void surface(inout vec3 c, inout vec3 glow, int k, vec3 p, vec3 m, vec3 n, vec3 
     c *= 0.62 + 0.45 * a + 0.28 * b + near * 0.12 * (vnoise3(p * 17.0) - 0.5);
   } else if (k == 37) { // mown stripes
     c *= 0.93 + 0.13 * step(0.5, fract((p.x + p.z) / 11.0)) + 0.05 * n2 + 0.10 * near * vnoise(q * 12.0);
+  } else if (k == 38) { // rock-faced blocks in courses: light on the upper half of each stone, a shadow under its belly
+    float h = 0.32, r = floor(q.y / h), w = 0.62 + 0.34 * h11(r * 3.1 + 1.0), u = q.x / w + h11(r + 5.0) * 7.0, v = fract(q.y / h), b = h21(vec2(floor(u), r)), e = vnoise(q * vec2(5.0, 9.0) + b * 40.0);
+    c *= 0.93 + 0.08 * n1 + mid * (0.20 * (b - 0.5) + 0.22 * (e - 0.5) + 0.16 * smoothstep(0.35, 0.8, v + 0.25 * (e - 0.5)) - 0.12);
+    c *= 1.0 - 0.34 * mid * max(1.0 - band(v, 0.09, 1.2, px / h), 0.7 * (1.0 - band(fract(u), 0.035, 1.2, px / w)));
+  } else if (k == 40) { glow = c * vec3(0.94, 0.98, 1.0) * 0.42 * (1.0 - uNight); // milky sheet with the day behind it
+  } else if (k == 39) { // sheet metal with rows of square holes
+    vec2 g = fract(q / vec2(0.1, 0.125)); c *= 0.84 + mid * (0.16 - 0.56 * band(g.x, 0.24, 0.76, px / 0.1) * band(g.y, 0.22, 0.78, px / 0.125));
   }
 }
 `;

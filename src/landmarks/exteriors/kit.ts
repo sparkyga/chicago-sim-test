@@ -145,6 +145,8 @@ export class Kit {
   private boards = new Boards();
   readonly each: ((dt: number, dist: number) => void)[] = [];
   readonly extra: THREE.Object3D[] = [];
+  /** Runs when the group goes: for what it put outside its own root. */
+  readonly ends: (() => void)[] = [];
 
   constructor(readonly g: Game, readonly x: number, readonly z: number) { this.y = g.world.surface(x, z).y; }
 
@@ -180,7 +182,7 @@ export class Kit {
       this.each.push((_dt, d) => { if (!busy) return; const end = d < 60 || !this.g.settled ? Infinity : performance.now() + 3; if (kept.has(j.key)) { busy = false; show(); return; } do if (j.work.next().done) { kept.set(j.key, j.S.done()); if (end === Infinity) { busy = false; show(); } return; } while (performance.now() < end); });
     }
     root.position.set(this.x, this.y, this.z);
-    return { root, solids: this.solids, floors: this.floors, update: this.each.length ? (dt, d) => { for (const f of this.each) f(dt, d); } : undefined };
+    return { root, solids: this.solids, floors: this.floors, update: this.each.length ? (dt, d) => { for (const f of this.each) f(dt, d); } : undefined, dispose: this.ends.length ? () => { for (const f of this.ends) f(); } : undefined };
   }
 }
 
@@ -195,12 +197,12 @@ export function group(g: Game, id: string, x: number, z: number, r: number | 'ch
     const k = new Kit(g, x, z);
     asked = false;
     for (const f of parts) f(k);
-    if (asked) { const w = warm(); k.each.push(() => { if (warm() !== w) g.sites.drop(name); }); }
+    if (asked) { const w = warm(); k.each.push(() => { if (warm() !== w) g.sites.renew(name); }); }
     // Built before all of its ground had arrived: it is built again as soon as the rest is there, or as much of it as can be loaded from here. A landing waits for
     // that, or the place would vanish for a moment in front of the player. No clock while landing: time stands still then.
     const ground = [...k.early.values()], here = () => ground.some(([a, c]) => g.world.chunkAt(a, c)), coming = () => ground.some(([a, c]) => g.world.awaits(a, c, 1)); let t = 0;
-    if (ground.length) k.each.push((dt) => { if (dt && g.settled && (t += dt) < 0.5) return; t = 0; if (here() && !coming()) g.sites.drop(name); });
-    const b = k.built(); if (ground.length) b.waits = () => here() || coming();
+    if (ground.length) k.each.push((dt) => { if (dt && g.settled && (t += dt) < 0.5) return; t = 0; if (here() && !coming()) g.sites.renew(name); });
+    const b = k.built(); b.root!.name = name; if (ground.length) b.waits = () => here() || coming();
     return b;
   } });
 }

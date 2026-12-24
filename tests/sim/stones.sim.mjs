@@ -117,4 +117,12 @@ if (only(7)) { // Moments that must not throw a stone, and what a tap or an open
   t.ok(none < 0.05 && full > 0.95 && late < 0.05, `the flick: none ${none.toFixed(2)}, on time ${full.toFixed(2)}, 0.3 s late ${late.toFixed(2)}`);
   t.ok(y1 < y0 && Math.abs(y2 - y1) < 1e-9, 'the aim stays where it was left');
 }
+if (only(8)) { // Another season is chosen in the settings in the middle: the rules of ice and water never get mixed up.
+  const C = s.conditions, was = C.time, WINTER = '2026-01-10T13:00:00-06:00', SUMMER = '2026-06-10T13:00:00-05:00', p = PILES.find((q) => q.id === 'north'), out = [];
+  for (const [a, b] of [[WINTER, SUMMER], [SUMMER, WINTER]]) {
+    C.time = new Date(a); await s.put(p.x, p.z, p.a - Math.PI / 2, p.top); s.run(1.5); await begin('north'); s.run(1); const on = g.act?.title;
+    C.time = new Date(b); s.run(1.5); out.push(`${on}, then ${g.act?.title ?? 'left'}`); g.leaveAct();
+  }
+  C.time = was; t.ok(out.join() === 'Stones on the ice, then left,Skipping stones, then left', `the game ends when the pond melts or freezes (${out.join('; ')})`);
+}
 t.done();

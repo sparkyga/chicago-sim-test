@@ -3,105 +3,13 @@ import { M, PROP } from '../../game/art';
 import { geometry } from '../../render/models';
 import { Shape } from '../../world/build/shape';
 import { clocks, dial } from './clock';
-import { awning, blade, box, front, label, lamplight, marquee, railing, SERIF, warm, windows, write, type Draw, type Kit, type Place } from './kit';
-import { fascia, ground } from './lakeview';
-import { bar, flat, inset, pitched, roofed, square, walls, type XZ } from './roofs';
+import { box, SERIF, warm, write, type Draw, type Kit } from './kit';
+import { fascia } from './lakeview';
+import { flat, inset, pitched, roofed, square, walls, type XZ } from './roofs';
 import { LIME } from './statues';
 import { light, sash } from './windows';
 
 const G = M.GLOSS;
-
-export function biograph(k: Kit) {
-  const p = k.wall(-12.6, -729.1, 20.9, -697), D = p.draw, brick = 0x9b5b48, cream = 0xe6dcc6, css = '#9b5b48', white = '#e6dcc6';
-  // The theatre is one of several fronts in the block: red brick, cream trim, a gable over the middle.
-  p.box(0.17, 6.3, 0, 0.36, 13, 16.4, brick, M.BRICK, 'bk');
-  p.board(15.2, 4.6, windows(5, { wall: css, trim: white, arch: true, lit: 0.6, bars: 2, w: 0.6 }), 0.365, 8.9, 0, { px: 64 });
-  for (const s of [1, -1]) for (let i = 0; i < 16; i++) D.box(0.38, 0.6 + i * 0.8, s * (7.9 - (i % 2 ? 0.1 : 0)), 0.1, 0.52, i % 2 ? 0.84 : 0.64, cream, M.CONCRETE, 'k');
-  D.box(0.3, 12.4, 0, 0.9, 0.42, 17, cream, M.CONCRETE); D.box(0.3, 12.75, 0, 1.15, 0.26, 17.3, 0xf0e8d6);
-  D.box(0.2, 13.5, 0, 0.4, 1.3, 6.4, cream, M.CONCRETE, 'b'); D.box(0.2, 14.2, 0, 0.62, 0.16, 6.8, 0xf0e8d6);
-  D.quad([0.42, 14.28, 3.3], [0.42, 14.28, -3.3], [0.42, 15.6, 0], [0.42, 15.6, 0], cream, M.CONCRETE); D.quad([-0.02, 14.28, -3.3], [-0.02, 14.28, 3.3], [-0.02, 15.6, 0], [-0.02, 15.6, 0], cream, M.CONCRETE);
-  for (const s of [1, -1]) bar(D, [0.2, 14.3, s * 3.45], [0.2, 15.72, 0], 0.3, 0xf0e8d6);
-  p.board(5.2, 0.8, (c, W, H) => { box(c, 0, 0, W, H, white); write(c, 'BIOGRAPH', W / 2, H / 2, W * 0.9, H * 0.84, '#7c2f25', { font: SERIF, weight: 700 }); }, 0.415, 13.5, 0, { px: 100 });
-  p.board(15.4, 3.6, front('pbddtddbp', { wall: white, frame: '#6b1f1c', base: '#7d7364', posters: ['#1f4f78', '#a63c2e', '#c79a35'] }), 0.365, 1.8, 0, { px: 64 });
-  marquee(p, { w: 11.4, d: 3.5, y: 3.7, h: 2.5, name: 'BIOGRAPH', lines: ['NOW SHOWING', 'MANHATTAN MELODRAMA'], body: 0xa8231d, css: '#a8231d', face: '#ffd977' });
-}
-
-export function lincolnHall(k: Kit) {
-  const p = k.wall(29.3, -661.1, 18.9, -671.1);
-  ground(p, 0, 13.6, 4.5, 'wpddddpw', { wall: '#3b3a3c', frame: '#141414', base: '#242326', solid: 0x3b3a3c, posters: ['#d6a63a', '#8c2f3c', '#3f7d7a'] });
-  marquee(p, { w: 8, d: 2.2, y: 3.6, h: 2, name: 'LINCOLN HALL', lines: ['TONIGHT  8 PM', 'ALL AGES'], body: 0x121212, css: '#121212', face: '#fdfaf0', gold: 0x8b8f91 });
-  blade(p, 'LINCOLN', { z: 5.4, y: 4.9, h: 5.2, d: 1.1, body: 0x121212, css: '#121212', color: '#fdfaf0', edge: 0x8b8f91 });
-}
-
-export function kingston(k: Kit) {
-  const p = k.wall(83.1, -956.7, 82.8, -971.2), D = p.draw, wood = 0x5a3f2c;
-  // Old planks across both fronts, and a shed roof over the doors.
-  D.box(0.05, 2.1, 0, 0.1, 4.6, 14.2, wood, M.BOARDS, 'kb');
-  p.board(13, 2.9, front('wddwpddw', { wall: '#5a3f2c', frame: '#2a1c13', base: '#3b2a1d', posters: ['#1d3f6e', '#a63c2e'] }), 0.115, 1.6, 0);
-  D.quad([0.05, 4.3, 7.1], [1.5, 3.45, 7.1], [1.5, 3.45, -7.1], [0.05, 4.3, -7.1], 0x6d5844, M.SHINGLE, true); D.box(1.5, 3.4, 0, 0.1, 0.16, 14.2, wood);
-  for (const z of [-7, -2.4, 2.4, 7]) D.beam([0.08, 2.75, z], [1.42, 3.45, z], 0.1, wood, M.BOARDS);
-  fascia(p, 'KINGSTON MINES', 0, 5.35, 12.4, 1.5, '#ffd23f', '#1b2347', { lit: true, out: 0.4, border: '#c0392b' });
-  fascia(p, 'CHICAGO BLUES', 0, 6.65, 6.4, 0.7, '#fff2cf', '#1b2347', { lit: true, out: 0.3 });
-  blade(p, 'BLUES', { z: -6.4, y: 4.7, h: 4, d: 1.05, body: 0x1b2347, css: '#1b2347', color: '#6fc3ff', edge: 0xc0392b });
-}
-
-export function steppenwolf(k: Kit) {
-  const p = k.wall(128.1, 837, 127.4, 803.6), D = p.draw, steel = 0x3a3f42;
-  ground(p, 0, 26, 4.6, 'wwwddddwww', { wall: '#54585a', frame: '#1f2224', base: '#3a3d3f', solid: 0x54585a });
-  // A wall of glass over the doors.
-  p.box(0.3, 10.4, 0, 0.6, 10.8, 12, steel, 0, 'k');
-  p.board(11.6, 10.4, (c, W, H) => { box(c, 0, 0, W, H, '#3a3f42'); for (let i = 0; i < 6; i++) for (let j = 0; j < 5; j++) lamplight(c, (W * (i + 0.05)) / 6, (H * (j + 0.05)) / 5, (W * 0.9) / 6, (H * 0.9) / 5, (i + j) % 3 ? '#3f525c' : '#4a606b'); }, 0.615, 10.4, 0, { px: 48 });
-  p.box(1.5, 4.35, 0, 3, 0.3, 14, 0x24282a); D.box(3.02, 4.35, 0, 0.08, 0.42, 14.1, 0xb9bcbd, G); for (const z of [-6, -2, 2, 6]) D.beam([0.1, 6.4, z], [2.7, 4.5, z], 0.07, steel);
-  for (let i = 0; i < 6; i++) D.box(1.6, 4.18, -5.5 + i * 2.2, 0.3, 0.05, 0.3, 0xfff1cf, M.LAMP);
-  p.board(12, 1.05, (c, W, H) => { c.clearRect(0, 0, W, H); write(c, 'STEPPENWOLF', W / 2, H / 2, W * 0.98, H * 0.92, '#f4f1e8', { lit: true }); }, 2.9, 5.05, 0);
-  D.box(2.86, 4.6, 0, 0.05, 0.1, 12, steel); D.box(2.84, 5.05, 0, 0.04, 1.2, 12.4, 0x24282a);
-  blade(p, 'STEPPENWOLF', { z: 10.2, y: 5.4, h: 13, d: 1.7, gap: 0.4, body: 0xb3271f, css: '#b3271f', color: '#fff6e2', edge: 0x24282a });
-}
-
-/** An acoustic guitar standing on end, 3.6 m tall, seen from both sides. In the frame of the caller: face along z. */
-function guitar(p: Place, x: number, y: number, z: number) {
-  const D = p.draw, top = 0xd69a4e, side = 0x7a4a26, neck = 0x3b271a, oval = (cy: number, rx: number, ry: number, t: number, c: number) => D.tube([[x, y + cy, z - t], [x, y + cy, z + t]], [[rx, ry], [rx, ry]], 22, c, G);
-  oval(0.62, 0.7, 0.6, 0.15, side); oval(1.5, 0.52, 0.46, 0.15, side); oval(1.06, 0.4, 0.5, 0.15, side);
-  oval(0.62, 0.64, 0.54, 0.17, top); oval(1.5, 0.46, 0.4, 0.17, top); oval(1.06, 0.34, 0.46, 0.172, top);
-  oval(1.22, 0.19, 0.19, 0.18, neck); D.box(x, y + 0.56, z, 0.44, 0.09, 0.4, neck);
-  D.box(x, y + 2.35, z, 0.17, 1.55, 0.24, neck); D.box(x, y + 3.35, z, 0.28, 0.5, 0.16, top); for (let i = 0; i < 3; i++) D.box(x, y + 3.2 + i * 0.15, z, 0.42, 0.05, 0.06, 0xd8d2c2, G);
-  for (let i = 0; i < 4; i++) for (const s of [1, -1]) D.box(x - 0.045 + i * 0.03, y + 1.9, z + s * 0.19, 0.008, 2.7, 0.008, 0xf4efe2, G);
-}
-export function oldTownSchool(k: Kit) {
-  const p = k.wall(-111.1, 216.7, -126, 217.1), D = p.draw;
-  // A round bay stands out from the middle of the front, so the name goes left of it, across it and right of it.
-  ground(p, 4.9, 4.9, 4, 'www', { wall: '#7a3a2c', frame: '#2b1a14', base: '#4a2a20', solid: 0x7a3a2c }); ground(p, -4.5, 5.7, 4, 'wdw', { wall: '#7a3a2c', frame: '#2b1a14', base: '#4a2a20', solid: 0x7a3a2c });
-  for (const [t, z, w, x] of [['OLD TOWN SCHOOL', 4.92, 5, 0], ['OF', 0.52, 2.5, 0.86], ['FOLK MUSIC', -4.52, 5.8, 0]] as [string, number, number, number][]) {
-    D.box(x + 0.14, 4.65, z, 0.3, 1.2, w, 0x1f4a3a); D.box(x + 0.16, 5.3, z, 0.44, 0.12, w + 0.1, 0xd8b65a);
-    p.board(w - 0.15, 1.05, label(t, '#fbf0cf', '#1f4a3a', { lit: true }), x + 0.305, 4.65, z, { px: 90 });
-  }
-  guitar(p, 1.15, 5.9, -5.6); D.beam([0, 6.5, -5.6], [0.6, 6.5, -5.6], 0.08, 0x24282a); D.beam([0, 8.3, -5.6], [1.1, 8.3, -5.6], 0.08, 0x24282a);
-}
-
-export function pequods(k: Kit) {
-  const p = k.wall(-1206.2, -204.9, -1200.9, -200);
-  ground(p, 0, 7, 3.6, 'wdw', { wall: '#1d1c1c', frame: '#0c0c0c', base: '#2c2a29', solid: 0x1d1c1c });
-  fascia(p, 'PEQUOD’S PIZZA', 0, 4.35, 6.6, 1.25, '#ffffff', '#161616', { lit: true, out: 0.35, border: '#b3271f' });
-  awning(p, 0, 6.4, 2.7, 1.2, 0x181818);
-  blade(p, 'PIZZA', { z: 2.9, y: 5.3, h: 3.2, d: 0.95, body: 0xb3271f, css: '#b3271f', color: '#fff6e2', edge: 0x161616 });
-  // The bar's other door, on the street behind.
-  const q = k.wall(-1175.7, -226.5, -1180.7, -231.4);
-  fascia(q, 'PEQUOD’S', 0, 3.7, 4.6, 0.8, '#ffffff', '#161616', { lit: true, out: 0.2 });
-}
-
-/** Low brick wall with the name of the campus. */
-export function depaul(k: Kit) {
-  const p = k.at(-83.5, -500, Math.PI), D = p.draw;
-  p.box(0, 0.6, 0, 0.5, 1.5, 6, 0x9b5b48, M.BRICK, 'b'); D.box(0, 1.4, 0, 0.66, 0.14, 6.2, 0xd8d0bd, M.CONCRETE);
-  for (const a of [0, Math.PI]) p.board(5.2, 0.86, label('DEPAUL UNIVERSITY', '#ffffff', '#1f4f9c', { border: '#d8d0bd' }), a ? -0.265 : 0.265, 0.78, 0, { a, key: 'dep', px: 96 });
-}
-
-/** The garage is gone. What is left is a lawn behind a fence. */
-export function massacre(k: Kit) {
-  const p = k.at(1009.6, -107.2, Math.atan2(0.41, 0.91)), D = p.draw;
-  railing(p, [[0, 19.5], [0, -17.5]], 1.4);
-  for (const z of [20, -18]) { p.box(0, 0.75, z, 0.7, 2, 0.7, 0x9b5b48, M.BRICK, 'b'); D.box(0, 1.8, z, 0.86, 0.14, 0.86, 0xcfc4ab, M.CONCRETE); }
-}
 
 /** White pedal boat in the shape of a swan. Bow towards +x. */
 function swan() {
