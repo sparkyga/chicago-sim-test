@@ -1,6 +1,6 @@
 # Lincoln Park south of Fullerton, west of Halsted
 
-527 pages in `src/world/book/lincolnwest.ts`; made by hand in `src/landmarks/hoods/lincolnwest-church.ts`, `-park.ts`, `-corners.ts` (turrets and bays of pressed metal in `-parts.ts`).
+529 pages in `src/world/book/lincolnwest.ts`; made by hand in `src/landmarks/hoods/lincolnwest-church.ts`, `-park.ts`, `-corners.ts` (turrets and bays of pressed metal in `-parts.ts`).
 Pictures: `hood-lincolnwest-1.jpg`, `hood-lincolnwest-2.jpg`, `hood-lincolnwest-3.jpg` (last round). Scores are mine, 0 to 10, against photographs.
 
 | Building | Seen in | What was done | Before | After |
@@ -40,7 +40,7 @@ Pictures: `hood-lincolnwest-1.jpg`, `hood-lincolnwest-2.jpg`, `hood-lincolnwest-
 | Clybourn, 1647 to 1965, and the hall on Marcey | photos of 2006, 2019 and 2022 | 12 pages. The hall has two rows of arched windows, the real one has one tall row over a low basement | 4 | 6 |
 | After 20:45 UTC: 50 houses on Magnolia, Maud, Clifton, Dayton, Fremont, Sheffield, Clybourn, Webster | one photo each, or a neighbor whose place in the row fits the map | pages, among them the church at Armitage and Dayton, Clybourn Galleria, North/Clybourn station | 4 | 6 to 7 |
 | After 20:45 UTC: 15 buildings, among them the former Mulligan School, 1855 N Sheffield, and four buildings on Fullerton | National Register nomination, city report, for the school also a photo | pages | 4 | 6 |
-| After 20:45 UTC: 67 houses, most of them built after 1990 | listing records: address, year, brick or limestone, nothing more | pages. Material and year are from the record, the storeys follow the measured height, windows and doors are a plain guess | 4 | 5 |
+| After 20:45 UTC: 69 houses, most of them built after 1990 | listing records: address, year, brick or limestone, nothing more | pages. Material and year are from the record, the storeys follow the measured height, windows and doors are a plain guess | 4 | 5 |
 
 Not done: Mount Olive Church on Willow (no photograph found; one listing even gives another address), the Container Store, CVS, Binny's, 1021 W Armitage and most of the south side of Armitage west of Kenmore: no usable photograph of the front. Houses whose photograph shows them being torn down have no page either: 2143 N Racine, 2143 N Clifton, 1942 N Sheffield, 1037 W Webster, 2120 to 2128 and 2145 N Dayton, 2141 N Fremont, 2242 N Seminary. They follow the rules.
 

@@ -554,4 +554,6 @@ export const lincolnwest: Page[] = [
   { at: [-505.5, 385.5], what: '1924 N Maud, about 1990: row houses of brick with stone (listing record)', ...home, floors: 3, base: 0.15, win: 'pair', head: 'stone', top: 'coping', edge: 'none', bay: 'square', porch: 'none', marks: ['belt'] },
   { at: [-515.2, -100], what: '2132 N Seminary, 1995: brick with limestone (listing record)', ...home, floors: undefined, base: 0.8, trim: 'limestone', frame: 'black', win: 'tall', head: 'full', top: 'stone', edge: 'band', bay: 'none', door: 0.2, porch: 'none', marks: ['belt'] },
   { at: [-512.5, -115.8], what: '2138 N Seminary, 2017: brick with limestone (listing record)', ...home, floors: 3, base: 0.8, trim: 'limestone', frame: 'black', win: 'tall', head: 'full', top: 'stone', edge: 'band', bay: 'none', door: 0.8, porch: 'none', marks: ['belt'] },
+  { at: [-68.1, -377], what: '855 W Belden, 1888: brick and stone, three storeys (listing record)', ...home, base: 0.8, win: 'pair', head: 'stone', top: 'metal', edge: 'frieze', porch: 'none', marks: ['belt', 'garden'] },
+  { at: [61.3, 786.4], what: '1705 N Dayton: brick with stone (listing record)', ...home, base: 0.8, win: 'pair', head: 'full', top: 'stone', edge: 'band', bay: 'none', porch: 'none', marks: ['belt'] },
 ];
