@@ -434,6 +434,7 @@ export class Rally {
     s.at = at; [s.x, s.y, s.z] = [q.x, q.y, q.z];
     const far = m.over ? 0.3 : K.beside, gap = abs(z) - far, step = sign(gap) * min(STEP, abs(gap)) * sign(z || 1), over = max(0, (m.over ? max(0, gap) : abs(gap)) - STEP);
     if (over > STRETCH || q.y > K.top + 0.45) return;
+    if (m.over && f * (q.x - p.x) - m.sx < -0.35) { this.tried = 'late'; return; } // it is behind his back already
     s.sx = m.sx * f; s.sz = step * f;
     s.perfect = abs(e) <= PERFECT * min(1, (win / WINDOW) * 1.4) && over < 0.1;
     s.q = (s.perfect ? 1 : 1 - abs(late) ** 1.5) * (1 - 0.5 * (over / STRETCH)) * (q.y < 0.22 ? 0.8 : 1);

@@ -116,7 +116,7 @@ export class Athlete {
       // The ball is coming: shoulders first, then the racket goes back, and all the way when the button is held.
       const left = m.t - t, soft = p.load?.soft ?? false, k = this.kind({ ...m, soft }), M = MOVES[k];
       this.turn(k);
-      const v = k === 'volley' || k === 'backvolley', back = p.load ? (v ? -0.2 : k === 'smash' ? -0.42 : k === 'forehand' || k === 'backhand' ? -0.31 : -0.27) : v ? -0.24 : k === 'smash' ? -0.5 : -0.52, want = left > 1.05 ? M.from : max(M.from, p.load ? back : min(back, max(-left, back - 0.2)));
+      const v = k === 'volley' || k === 'backvolley', soon = clamp(1 - left / 0.17, 0, 1), back = p.load ? (v ? -0.2 + 0.06 * soon : k === 'smash' ? -0.42 + 0.17 * soon : k === 'forehand' || k === 'backhand' ? -0.31 + 0.1 * soon : -0.27 + 0.07 * soon) /* no waiting like a statue until the last moment */ : v ? -0.24 : k === 'smash' ? -0.5 : -0.52, want = left > 1.05 ? M.from : max(M.from, p.load ? back : min(back, max(-left, back - 0.2)));
       const goal = p.meet && 'can' in p.meet ? clamp(-left, M.from, v ? -0.1 : -0.13) : want; // a computer player swings in time and needs no button
       this.at = this.jump ? clamp(goal, M.from, -0.1) : this.at + clamp(goal - this.at, -3 * dt, 2.6 * dt);
       M.at(this.at, w);
@@ -394,6 +394,7 @@ const GOAL = new Float64Array(12), PR = row(), PB = new Body(), PH = racket();
 function stretch(q: Row, x: number, y: number, z: number, LONG: number) {
   const b = PB, H = PH, s = B.upperR * 3, T = [x, y, z], G = [q[FI], q[FI + 1], q[FI + 2]], far = (e: number) => T[e] - H.g[e] - H.r[e] * LONG, solve = () => { for (let e = 0; e < 3; e++) b.hips[e] = q[HIP + e]; hips(b, q); bend(b, q, H, false); };
   solve();
+  let gone = 0;
   for (let n = 0; n < 4; n++) {
     if (hypot(far(0), far(1), far(2)) < 0.004) return;
     const S = [b.p[s], b.p[s + 1], b.p[s + 2]], R = hypot(H.g[0] - S[0], H.g[1] - S[1], H.g[2] - S[2]) - 0.002, D = hypot(T[0] - S[0], T[1] - S[1], T[2] - S[2]) || 1, d = [0, 1, 2].map((e) => (T[e] - S[e]) / D);
@@ -404,7 +405,7 @@ function stretch(q: Row, x: number, y: number, z: number, LONG: number) {
     solve();
     const u = [far(0), far(1), far(2)], w = hypot(u[0], u[1], u[2]);
     if (w < 0.004) return;
-    if (w > 0.012) { const c = min(1, 0.22 / w); q[HIP] += u[0] * c; q[HIP + 1] += max(-0.1, u[1] * c); q[HIP + 2] += u[2] * c; solve(); }
+    if (w > 0.012) { const c = min(1, max(0, 0.3 - gone) / w); gone += w * c; q[HIP] += u[0] * c; q[HIP + 1] += max(-0.1, u[1] * c); q[HIP + 2] += u[2] * c; solve(); }
   }
 }
 /** Hips as the row wants them. */
