@@ -30,7 +30,7 @@ const PAST = -2.5, WALL = -16;
 
 /** What became of a pitch. `dx`, `dy` are ball minus bat after the assist, `late` seconds. */
 export interface Outcome { kind: 'hit' | 'miss' | 'take'; late: number; dx: number; dy: number; hit: Hit | null; ball: Ball | null; word: string; pitch: Pitch }
-type Doing = 'in' | 'wait' | 'load' | 'swing' | 'stumble' | 'sit' | 'back' | 'reset' | 'watch' | 'trot' | 'cross';
+type Doing = 'in' | 'wait' | 'load' | 'swing' | 'stumble' | 'sit' | 'back' | 'reset' | 'watch' | 'trot' | 'cross' | 'run';
 
 export interface Options {
   make?: 'hard' | 'big';
@@ -202,10 +202,18 @@ export class Plate {
   admire() { if (this.doing === 'swing') { this.holds = true; this.go('watch', 0.18); } }
   /** Off to first base. */
   trot() { if (this.doing === 'watch') this.go('trot', 0); }
+  /** The batter runs, and the bat stays behind. The game says every frame where: metres ahead of the plate and to the right, the heading in radians clockwise from north. Call it from the act's `pose`. */
+  run(dt: number, f: number, r: number, heading: number, speed: number) {
+    const { g, d } = this, A = g.avatar, R = A.root, [x, z] = ahead(d, f, r);
+    if (this.doing !== 'run') { this.go('run', 0); this.holds = true; }
+    R.visible = true; R.position.set(x, d.y(x, z), z); R.rotation.set(0, PI / 2 - heading, 0);
+    A.update(dt, 'stand', speed); A.part('head').getWorldPosition(this.head);
+    this.hang(null, 1, dt);
+  }
   /** Ready for the next one. With `cut` nobody saw what happened in between. */
   again(cut = false) {
     this.holds = false; this.falls = null; this.pitch = null; this.asked = false; this.made = null; if (cut) this.stray = null; if (!this.stray) this.trail.clear();
-    if (cut) { this.go('wait', 0); this.bat.visible = true; if (this.bat.parent !== this.g.avatar.root) this.g.avatar.root.add(this.bat); } else if (this.doing === 'watch' || this.doing === 'trot') this.go('wait', 0.5, 0.05);
+    if (cut) { this.go('wait', 0); this.bat.visible = true; if (this.bat.parent !== this.g.avatar.root) this.g.avatar.root.add(this.bat); } else if (this.doing === 'watch' || this.doing === 'trot' || this.doing === 'run') this.go('wait', 0.5, 0.05);
   }
   /** To the other side of the plate. It is remembered. */
   flip() {
@@ -220,6 +228,7 @@ export class Plate {
     const { g, S, d, doing, age } = this, A = g.avatar, R = A.root;
     let s = this.side, f = BOX.f, r = -BOX.r * s, yaw = -d.aim + (s > 0 ? 0 : PI), b: Bat | null = null;
     if (doing === 'cross' || doing === 'trot') { this.walk(dt); return; }
+    if (doing === 'run') return;
     const how = { clock: this.clock, calm: 0, meet: null as null | { x: number; y: number; z: number } };
     let move: Move = 'swing', t = -0.95;
     if (doing === 'wait' || doing === 'in') how.calm = soft(0, 0.6, age); else if (doing === 'load') { t = this.param(); how.calm = 1 - soft(-0.95, -0.7, t); }

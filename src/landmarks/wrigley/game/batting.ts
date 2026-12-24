@@ -15,6 +15,7 @@ import { carry, FEET, halved, MPH, STEP, step, tamed, type Ball } from '../../ba
 import { DOTS, overhead } from '../../baseball/picture';
 import { BIGGER, Plate, type Outcome } from '../../baseball/plate';
 import { Radio } from '../../baseball/radio';
+import { crack } from '../../baseball/sounds';
 import { styleOf, type Kind, type Pitch } from '../../baseball/swing';
 import { AIM, FENCE, HOME, YAW_OUT, diamondY, fence, fieldY, fromHome, toHome } from '../plan';
 import type { Mark, Scores } from './board';
@@ -285,15 +286,11 @@ export class Batting {
     if (this.round!.mode !== 'derby') { this.go('play'); this.plate.holds = true; if (f.first && f.got!.who !== first) crew.cover(first, bag[0], bag[1]); }
     if (f.homer || (f.long && f.far > 100)) { audio.play('cheer', 0.12 * this.crowd.loud); this.stands.rise(0.45, 1.2); } // they see it coming
   }
-  /** Click, wood, thump, and twice back from the stands. A thin one only buzzes. */
+  /** The sound comes back twice from the stands. */
   private contact(v: number, b: Ball) {
     const q = clamp((v - 55) / 50), { g } = this;
     this.still = 0.03 + 0.04 * q; this.slow = 0.05 + 0.07 * q;
-    audio.hiss(3300, 0.9, 0.10 + 0.22 * q, 0.03, 0, 0.001);
-    audio.hiss(1900, 1.2, 0.20 + 0.52 * q, 0.07, 0, 0.001); audio.tone(430 + 330 * q, 0.14 + 0.18 * q, 0.07, 'triangle', 0, 0.001, 260 + 190 * q);
-    if (q > 0.3) audio.tone(150, 0.32 * q, 0.16, 'sine', 0, 0.001, 68);
-    else for (let i = 0; i < 5; i++) audio.tone(96 + (i % 2) * 9, 0.05 * (1 - q), 0.05, 'sawtooth', 0.02 + i * 0.035, 0.004); // it stings in the hands
-    for (const [at, l] of [[0.19, 0.20], [0.34, 0.11]] as const) audio.hiss(1250, 0.8, l * (0.25 + 0.75 * q), 0.09, at, 0.004);
+    crack(q, 'hard', [[0.19, 0.20], [0.34, 0.11]]);
     if (g.hud.touch) navigator.vibrate?.(q > 0.8 ? 35 : 12);
     rumble(q);
     g.fx.burst(b.x, b.y, b.z, q > 0.8 ? 9 : 4, 2.2, { size: 0.03, life: 0.35, color: 0xf3ead6, alpha: 0.8, fall: 5 });
