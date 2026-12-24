@@ -32,12 +32,12 @@ const GAPS: Record<Often, [number, number]> = { rare: [240, 600], often: [60, 30
 /** Nothing in the first minute or two. */
 const FIRST: Record<Often, [number, number]> = { rare: [120, 240], often: [70, 130], always: [3, 6] };
 const LAST = 8;
-/** Seconds to go on waiting when everything that fits is among the latest eight. Then the one from longest ago may come again, though never one of the last two. */
+/** Seconds to go on waiting when everything that fits is among the latest eight. Then the one from longest ago may come again. */
 const PATIENCE = 240;
 
 /** How well a song goes with a moment. 0 is not at all. Whatever a song does not name does not matter; whatever it names and is true makes it
- *  likelier, the more so the fewer things it names. `loose` forgives the wrong place. */
-export function fit(s: Song, at: Scene, minutes: number, loose = false): number {
+ *  likelier, the more so the fewer things it names. `loose` 1 forgives the wrong place, 2 also lets songs for fair weather be heard in any other. */
+export function fit(s: Song, at: Scene, minutes: number, loose: 0 | 1 | 2 = 0): number {
   const race = at.doing === 'race', d = s.doing;
   if (race ? !d?.race : d && !d[at.doing]) return 0;
   if ((s.after ?? 0) > minutes) return 0;
@@ -51,6 +51,7 @@ export function fit(s: Song, at: Scene, minutes: number, loose = false): number 
     for (const n in t) best = Math.max(best, t[n] * (at[k][n] ?? 0));
     if (best >= 0.12) w *= 1 + (2 * best) / Math.sqrt(Object.keys(t).length);
     else if (k === 'where' && (loose || race)) w *= 0.3; // a race is run wherever it is run
+    else if (k === 'sky' && (loose > 1 || race) && (t.clear || t.cloud)) w *= 0.3; // but one for the rain never in the sun
     else return 0;
   }
   return w;
@@ -60,7 +61,16 @@ export function fit(s: Song, at: Scene, minutes: number, loose = false): number 
 export const wrong = (s: Song, doing: Doing) => (doing === 'race' ? !s.doing?.race : !!s.doing?.race && !s.doing[doing]);
 
 /** What the songs come out of. */
-export interface Player { play(s: Song): void; stop(seconds: number): void; /** The song is over, or could not be loaded. */ readonly over: boolean; /** Seconds into the song. */ readonly at: number }
+export interface Player {
+  play(s: Song): void;
+  stop(seconds: number): void;
+  /** The song is over, or could not be loaded. */
+  readonly over: boolean;
+  /** Seconds into the song. */
+  readonly at: number;
+  /** It was noticed that the song is over: let go of it. */
+  rest?(): void;
+}
 
 export class Jukebox {
   now: Song | null = null;
@@ -74,10 +84,16 @@ export class Jukebox {
   recent: string[] = [];
   on = true;
   often: Often = 'often';
-  /** Once for each song that begins, and once when it has been heard for a while. */
+  /** The volume is at zero: nothing new begins, and after some seconds what plays is let go. Somebody may only be dragging the slider. */
+  mute = false;
+  /** When a song is asked for, when it is really heard, when it has been heard for a while, and when nothing plays any more. */
   onStart: (s: Song) => void = () => {};
+  onSound: (s: Song) => void = () => {};
   onHeard: (s: Song) => void = () => {};
-  private told = false;
+  onEnd: () => void = () => {};
+  private sounded = false; private told = false; private muted = 0;
+  /** Stopped by hand in the middle of a race: then it stays quiet until that race is over. */
+  private leave = false;
 
   constructor(readonly songs: Song[], private deck: Player, private has: (s: Song) => boolean, private rnd: () => number = Math.random) {}
 
@@ -87,9 +103,12 @@ export class Jukebox {
   update(dt: number, look: () => Scene, mine = false) {
     this.played += dt;
     if (this.wait < 0) this.wait = this.span(FIRST[this.often]);
+    if (this.now && !this.sounded && this.deck.at > 0.05) { this.sounded = true; this.onSound(this.now); }
     if (this.now && !this.told && this.deck.at > Math.min(20, this.now.seconds / 2)) { this.told = true; this.onHeard(this.now); }
-    if (this.now && this.deck.over) this.end(this.gap(look()));
+    if (this.now && this.deck.over) this.over(this.gap(look()));
+    this.muted = this.mute ? this.muted + dt : 0;
     if (!this.on && !this.chosen) { if (this.now) this.cut(1.5, this.wait); return; }
+    if (this.mute) { if (this.now && this.muted > 8) this.cut(0.1, 3); if (!this.now) return; }
     if (mine) { if (this.now) this.cut(2.5, 0); this.wait = Math.max(this.wait, 25); return; }
     this.wait -= dt;
     // Looking around costs a little: only when it matters.
@@ -97,7 +116,7 @@ export class Jukebox {
     this.tick = 0;
     const at = look();
     if (this.now) { if (wrong(this.now, at.doing)) this.cut(at.doing === 'race' ? 1.8 : 4, at.doing === 'race' ? 1.2 : 60); return; }
-    if (at.doing === 'race') this.wait = Math.min(this.wait, 1.2);
+    if (at.doing !== 'race') this.leave = false; else if (this.leave) return; else this.wait = Math.min(this.wait, 1.2);
     if (this.wait > 0) return;
     const s = this.pick(at, this.dry >= PATIENCE);
     if (s) this.start(s, false); else { this.wait = 30; this.dry += 30; }
@@ -110,24 +129,31 @@ export class Jukebox {
 
   /** By chance, but the fitting ones more often. `again`: rather one that was heard lately than nothing. */
   pick(at: Scene, again = false): Song | null {
-    const all = this.songs.filter((s) => this.has(s) || !s.disc), some = (loose: boolean, late: string[]) => all.map((s) => [s, late.includes(s.id) ? 0 : fit(s, at, this.played / 60, loose)] as const).filter(([, w]) => w > 0);
-    let l = some(false, this.recent);
-    if (!l.length) l = some(true, this.recent);
+    const all = this.songs.filter((s) => this.has(s) || !s.disc), some = (loose: 0 | 1 | 2, late: string[]) => all.map((s) => [s, late.includes(s.id) ? 0 : fit(s, at, this.played / 60, loose)] as const).filter(([, w]) => w > 0);
+    let l = some(0, this.recent);
+    for (const loose of [1, 2] as const) if (!l.length) l = some(loose, this.recent);
     // Whoever wants music all the time, or is racing, does not wait for it.
     const now = at.doing === 'race' || this.often === 'always';
-    if (!l.length && (again || now)) { l = some(true, now ? [] : this.recent.slice(-2)); const o = Math.min(...l.map(([s]) => this.recent.lastIndexOf(s.id))); l = l.filter(([s]) => this.recent.lastIndexOf(s.id) === o); }
+    if (!l.length && (again || now)) { l = some(2, []); const o = Math.min(...l.map(([s]) => this.recent.lastIndexOf(s.id))); l = l.filter(([s]) => this.recent.lastIndexOf(s.id) === o); }
     let r = this.rnd() * l.reduce((n, [, w]) => n + w, 0);
     for (const [s, w] of l) if ((r -= w) <= 0) return s;
     return l.at(-1)?.[0] ?? null;
   }
 
   private start(s: Song, chosen: boolean) {
-    this.now = s; this.chosen = chosen; this.told = false; this.tick = this.dry = 0;
+    this.now = s; this.chosen = chosen; this.told = this.sounded = false; this.tick = this.dry = 0;
     this.recent = [...this.recent.filter((q) => q !== s.id), s.id].slice(-LAST);
     this.deck.play(s);
     this.onStart(s);
   }
-  private end(wait: number) { this.now = null; this.chosen = false; this.wait = wait; }
+  private end(wait: number) { this.now = null; this.chosen = false; this.wait = wait; this.onEnd(); }
+  /** It came to its end by itself. If it was never heard, as without a network, it does not count, and the next try takes its time. */
+  private over(wait: number) {
+    const s = this.now!, heard = this.sounded;
+    this.deck.rest?.();
+    if (!heard) this.recent = this.recent.filter((q) => q !== s.id);
+    this.end(heard ? wait : Math.max(60, wait));
+  }
   private cut(seconds: number, wait: number) { this.deck.stop(seconds); this.end(wait); }
 
   /** Play one on purpose. */
@@ -140,16 +166,18 @@ export class Jukebox {
     return s ?? null;
   }
   /** Quiet, and quiet for a while. */
-  stop(at: Scene) { if (this.now) this.cut(1.2, 0); this.wait = Math.max(60, this.gap(at)); }
+  stop(at: Scene) { if (this.now) this.cut(1.2, 0); this.wait = Math.max(60, this.gap(at)); this.leave = at.doing === 'race'; }
 }
 
+/** One of the two players. `off` is the clock of its fade out, `src` the song it was given, `free` that the phone lets it play without a touch. */
+interface Slot { el: HTMLAudioElement; g: GainNode; off: number; src: string; free: boolean; busy: boolean }
 const SILENCE = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQIAAAAAAA==';
 
 /** Two players that can fade over each other. A song is streamed when it begins, and nothing is asked of the network before that.
  *  They have a way of their own to the loudspeaker, beside the other sounds, so they go on while the menu is open.
  *  Phones let a page play only what was first played inside a touch: `unlock` does that with a moment of silence. */
 export class Deck implements Player {
-  private slots: { el: HTMLAudioElement; g: GainNode; off: number; src: string; free: boolean }[] = [];
+  private slots: Slot[] = [];
   private i = 0;
   private wall!: BiquadFilterNode; private low!: GainNode; private out!: GainNode;
   private c: AudioContext | null = null;
@@ -157,6 +185,8 @@ export class Deck implements Player {
   private loud = 0; private until = 0; private dull = false;
   /** Where the song was last seen moving on, and when. */
   private seen = -1; private since = 0;
+  /** A song that waits a moment for its player to become quiet. */
+  private soon = 0;
   /** For tests: what is going on. */
   get state() { const s = this.slots[this.i]; return { ready: !!this.c, src: s?.src ?? '', playing: !!s && !s.el.paused, time: s?.el.currentTime ?? 0, fade: s?.g.gain.value ?? 0, duck: this.low?.gain.value ?? 1, wall: this.wall?.frequency.value ?? 0, out: this.out?.gain.value ?? 0 }; }
 
@@ -164,7 +194,7 @@ export class Deck implements Player {
   constructor(private base: string, private wanted: () => boolean) {
     if (typeof AudioContext === 'undefined' || typeof HTMLAudioElement === 'undefined') return;
     audio.onStart.push((c) => this.open(c)); // inside the click on Start, which phones insist on
-    document.addEventListener('visibilitychange', () => { const s = this.slots[this.i]; if (!s?.src) return; if (document.hidden) for (const q of this.slots) q.el.pause(); else if (!s.off) void s.el.play().catch(() => {}); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) for (const q of this.slots) q.el.pause(); else { const s = this.slots[this.i]; if (s?.src && !s.off) this.go(s); } });
   }
 
   private open(c: AudioContext) {
@@ -177,7 +207,7 @@ export class Deck implements Player {
     this.out.gain.value = this.loud;
     this.wall.connect(this.low).connect(this.out).connect(c.destination);
     for (let i = 0; i < 2; i++) {
-      const el = new Audio(), g = c.createGain(), s = { el, g, off: 0, src: '', free: false };
+      const el = new Audio(), g = c.createGain(), s: Slot = { el, g, off: 0, src: '', free: false, busy: false };
       el.preload = 'none';
       c.createMediaElementSource(el).connect(g).connect(this.wall);
       el.onerror = () => { if (s.src && this.slots[this.i] === s) this.failed = true; };
@@ -185,33 +215,59 @@ export class Deck implements Player {
       el.onpause = () => { if (s.src && !s.off && !el.ended && !document.hidden && this.slots[this.i] === s) this.failed = true; };
       this.slots.push(s);
     }
-    if (this.wanted()) this.unlock();
+    // Not every touch counts for a phone, and music may be switched on later: go on asking with each until both players are free.
+    const ask = () => { if (this.wanted()) this.unlock(); };
+    for (const n of ['click', 'touchend', 'keydown']) addEventListener(n, ask, { capture: true, passive: true });
+    ask();
   }
 
   /** Call from a click. */
-  unlock() { for (const q of this.slots) if (!q.free) { q.free = true; if (!q.src) { q.el.src = SILENCE; void q.el.play().catch(() => {}); } } }
+  unlock() {
+    for (const q of this.slots) {
+      if (q.free || q.busy || q.src) continue;
+      q.busy = true;
+      q.el.src = SILENCE;
+      void q.el.play().then(() => { q.free = true; }, () => {}).then(() => { q.busy = false; });
+    }
+  }
 
   play(s: Song) {
     this.failed = false;
     if (!this.c) { this.failed = true; return; }
-    this.stop(this.slots[this.i].src ? 1.2 : 0);
-    const q = this.slots[(this.i = 1 - this.i)], t = this.c.currentTime;
-    clearTimeout(q.off); q.off = 0;
-    q.g.gain.cancelScheduledValues(t); q.g.gain.setValueAtTime(1, t);
-    q.src = `${this.base}music/${s.id}.mp3`;
-    q.el.src = q.src;
-    this.seen = -1; this.since = t;
-    if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: s.title, artist: document.title });
-    q.el.play().catch((e: unknown) => { if ((e as Error)?.name !== 'AbortError' && this.slots[this.i] === q) this.failed = true; });
+    this.stop(1.2);
+    const c = this.c, q = this.slots[(this.i = 1 - this.i)], src = `${this.base}music/${s.id}.mp3`, begin = () => {
+      this.soon = 0;
+      q.g.gain.cancelScheduledValues(c.currentTime); q.g.gain.setValueAtTime(1, c.currentTime);
+      q.src = src; q.el.src = src;
+      this.seen = -1; this.since = c.currentTime;
+      if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: s.title, artist: document.title });
+      if (!document.hidden) this.go(q);
+    };
+    if (!q.off) { begin(); return; }
+    // The song before the last one still fades out of this player. A wave that is cut clicks: down quickly first.
+    clearTimeout(q.off); q.off = 0; q.src = '';
+    const g = q.g.gain, t = c.currentTime;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + 0.04);
+    this.soon = window.setTimeout(begin, 60);
   }
+  private go(q: Slot) { q.el.play().then(() => { q.free = true; }, (e: unknown) => { if ((e as Error)?.name !== 'AbortError' && this.slots[this.i] === q) this.failed = true; }); }
 
   stop(seconds: number) {
     const q = this.slots[this.i];
-    if (!this.c || !q?.src || q.off) return;
+    if (!this.c || !q) return;
+    if (this.soon) { clearTimeout(this.soon); this.soon = 0; this.drop(q); return; }
+    if (!q.src || q.off) return;
     const t = this.c.currentTime, g = q.g.gain;
     g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + Math.max(0.03, seconds));
-    // Taking the address away also ends the download.
-    q.off = window.setTimeout(() => { q.el.pause(); q.src = ''; q.off = 0; q.el.removeAttribute('src'); q.el.load(); }, seconds * 1000 + 60);
+    q.off = window.setTimeout(() => this.drop(q), seconds * 1000 + 60);
+  }
+  /** A song that is over must not stay in its player: whoever comes back to the page would hear it begin again. */
+  rest() { const q = this.slots[this.i]; if (q?.src && !q.off) this.drop(q); this.failed = false; }
+  /** Taking the address away also ends the download. */
+  private drop(q: Slot) {
+    clearTimeout(q.off); q.off = 0; q.src = '';
+    q.el.pause(); q.el.removeAttribute('src'); q.el.load();
+    if (this.slots[this.i] === q && 'mediaSession' in navigator) navigator.mediaSession.metadata = null;
   }
 
   get at() { return this.slots[this.i]?.src ? this.slots[this.i].el.currentTime : 0; }
@@ -223,15 +279,16 @@ export class Deck implements Player {
   /** Step back for a moment: somebody speaks, or something was won. */
   duck(seconds: number) { if (this.c) this.until = Math.max(this.until, this.c.currentTime + seconds); }
 
-  /** Every frame. `room`: behind a wall, as when one has gone indoors. */
-  update(room: boolean) {
+  /** Every frame. `room`: behind a wall, as when one has gone indoors. `noise`: beside an engine, where it comes up by 3 dB. */
+  update(room: boolean, noise = false) {
     const c = this.c, s = this.slots[this.i];
     if (!c) return;
     // A connection that is gone without saying so.
     if (s.src && !s.off && s.el.currentTime === this.seen) { if (c.currentTime - this.since > 25) this.failed = true; } else { this.seen = s.el.currentTime; this.since = c.currentTime; }
-    const want = (c.currentTime < this.until ? 0.56 : 1) * (room ? 0.63 : 1);
-    if (want !== this.want) { this.low.gain.setTargetAtTime(want, c.currentTime, want < this.want ? 0.12 : 0.7); this.want = want; }
+    const back = c.currentTime < this.until, want = (back ? 0.56 : 1) * (room ? 0.63 : 1) * (noise ? 1.41 : 1);
+    if (want !== this.want) { this.low.gain.setTargetAtTime(want, c.currentTime, back && !this.back ? 0.12 : 0.7); this.want = want; }
+    this.back = back;
     if (room !== this.dull) { this.dull = room; this.wall.frequency.setTargetAtTime(room ? 900 : 20000, c.currentTime, 0.35); }
   }
-  private want = 1;
+  private want = 1; private back = false;
 }

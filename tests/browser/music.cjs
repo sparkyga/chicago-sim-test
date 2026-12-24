@@ -14,7 +14,7 @@ const { open, suite } = require('./lib.cjs');
   await p.waitForFunction(() => sim.game.music.deck.state.time > 0.8, null, { timeout: 20000 });
   s = await state();
   t.ok(asked.length && asked.every((a) => a === `${first}.mp3`) && s.playing, `a song starts and only that one is fetched: ${first}`);
-  t.ok(await p.evaluate(() => /^♪ /.test(document.querySelector('.song').textContent) && !document.querySelector('.song').hidden), 'its title shows');
+  t.ok(await p.evaluate(() => { const e = document.querySelector('.song'), before = e.textContent; sim.advance(0.1); return !before && /^♪ /.test(e.textContent) && e.getBoundingClientRect().height > 8 && e.getAttribute('role') === 'status'; }), 'its title shows as soon as it is heard');
   // Is there really sound? Listen on the way to the loudspeaker.
   const heard = await p.evaluate(async () => { const D = sim.game.music.deck, a = D.c.createAnalyser(); a.fftSize = 32768; D.out.connect(a); const d = new Float32Array(32768); let top = 0; for (let i = 0; i < 12; i++) { await new Promise((r) => setTimeout(r, 250)); a.getFloatTimeDomainData(d); for (const v of d) top = Math.max(top, Math.abs(v)); } return top; });
   t.ok(heard > 0.004 && heard < 0.6, `it can be heard and is not loud (peak ${heard.toFixed(3)})`);
@@ -48,6 +48,14 @@ const { open, suite } = require('./lib.cjs');
   // Somebody presses pause on the headset or the lock screen.
   await p.evaluate((id) => { sim.game.music.box.play(id); }, first); await p.waitForFunction(() => sim.game.music.deck.state.time > 0.3, null, { timeout: 20000 });
   await p.evaluate(() => { const D = sim.game.music.deck; D.slots[D.i].el.pause(); }); await nap(300); await p.evaluate(() => sim.advance(0.2)); t.ok(await p.evaluate(() => sim.game.music.box.now === null), 'a pause from outside ends the song instead of holding everything up');
+  // A song that came to its end must not begin again when somebody comes back to the page.
+  await p.evaluate((id) => { sim.game.music.box.play(id); }, first); await p.waitForFunction(() => { const D = sim.game.music.deck, e = D.slots[D.i].el; return e.currentTime > 0.2 && e.duration > 10; }, null, { timeout: 20000 });
+  await p.evaluate(() => { const D = sim.game.music.deck, e = D.slots[D.i].el; sim.advance(0.1); e.currentTime = e.duration - 0.5; }); await p.waitForFunction(() => sim.game.music.deck.over, null, { timeout: 15000 }); await p.evaluate(() => sim.advance(0.1));
+  const done = await state(); await hide(true); await nap(200); await hide(false); await nap(500); const later = await state();
+  t.ok(!done.src && !later.playing && await p.evaluate(() => sim.game.music.box.now === null), 'a song that is over stays over when one leaves the page and comes back');
+  // Two quick presses on Next.
+  const last = await p.evaluate(async () => { const B = sim.game.music.box, at = sim.game.music.scene(); B.next(at); await new Promise((r) => setTimeout(r, 250)); B.next(at); await new Promise((r) => setTimeout(r, 120)); return B.next(at).id; }); await p.waitForFunction(() => sim.game.music.deck.state.time > 0.2, null, { timeout: 20000 }); await nap(1500);
+  t.ok(await p.evaluate((id) => { const D = sim.game.music.deck; return D.state.src.includes(id) && D.state.playing && D.state.fade > 0.95 && D.slots[1 - D.i].el.paused && !D.slots[1 - D.i].src; }, last), `three quick presses on Next leave one song playing: ${last}`);
   t.end(errs.filter((e) => !/requestfailed.*music.*ERR_ABORTED/.test(e))); await b.close();
 
   const n = asked.length, off = await open({ w: 480, h: 270, settings: { ...small, music: false }, before: watch });

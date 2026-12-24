@@ -2,6 +2,7 @@
 
     python music/check.py                  reads every score again (seconds; no sound)
     python music/check.py late-train       the score, and the file in public/music
+    python music/check.py late-train --at 89   who makes which tones at that second: for shrill, muddy or crowded moments
 
 A limit that is broken on purpose is excused in the score: t.excuse("silence", "the wait before the last verse is the point"), and
 notes that are meant to rub with t.allow(bar, to, "why").
@@ -272,13 +273,14 @@ def sound(t, x, r, facts=None):
     m = x.mean(0)[:x.shape[1] // k * k].reshape(-1, k) * np.hanning(k)
     P = np.abs(np.fft.rfft(m, axis=1)) ** 2
     f = np.arange(P.shape[1]) * SR / k
-    P = P[P.sum(1) > P.sum(1).max() * 1e-3]
+    on = np.where(P.sum(1) > P.sum(1).max() * 1e-3)[0]
+    P = P[on]
     tot = P[:, (f > 60) & (f < 12000)].sum(1)
     mud = 10 * np.log10(P[:, (f >= 200) & (f < 400)].sum(1) / tot + 1e-9)
     r.say("mud", np.mean(mud > -1.6) < 0.25, f"200 to 400 Hz: {np.median(mud):.1f} dB of the whole, nearly alone {np.mean(mud > -1.6):.0%} of the time")
     third = np.array([P[:, (f >= c / 2 ** (1 / 6)) & (f < c * 2 ** (1 / 6))].sum(1) for c in (2000, 2520, 3175, 4000, 5040)])
     harsh = 10 * np.log10(third.max(0) / tot + 1e-9)
-    r.say("harsh", np.percentile(harsh, 98) < (-6.5 if t.kind == "groove" else -9), f"loudest third of an octave from 2 to 5 kHz: {np.percentile(harsh, 98):.1f} dB of the whole in the worst moments")
+    r.say("harsh", np.percentile(harsh, 98) < (-6.5 if t.kind == "groove" else -9), f"loudest third of an octave from 2 to 5 kHz: {np.percentile(harsh, 98):.1f} dB of the whole in the worst moments, such as {on[harsh.argmax()] * k / SR:.0f} s (bar {bar_of(t, on[harsh.argmax()] * k / SR):.1f})")
     # A whistle: one narrow line that stands out of the average for the whole track.
     A = 10 * np.log10(P.mean(0) + 1e-12)
     i = np.where((f > 2000) & (f < 9000))[0]
@@ -310,6 +312,25 @@ def sound(t, x, r, facts=None):
         r.say("held", facts["held"] < (7 if t.kind == "groove" else 4), f"the limiter presses single peaks down by {facts['held']:.1f} dB at most: more is heard as a gulp")
         r.say("leaned", np.abs(d).max() < 2.95, f"the master moved the balance by {d.min():+.1f} to {d.max():+.1f} dB", soft=True)
     return s, o, oref, b, ref
+
+
+def moment(t, second):
+    """The strongest tones of every part at one moment, and how loud each part is there."""
+    from studio import desk
+    desk._track, t._src = t, desk._source()
+    print(f"{t.title}, {second:g} s, bar {bar_of(t, second):.1f}, {t.chord_at(bar_of(t, second) * t.meter).name}")
+    for p in t.parts.values():
+        f = desk._make(p.name)
+        x = np.load(f[1]).mean(0) * desk.db(-24 + p.level - f[2])
+        Path(f[1]).unlink()
+        m = x[max(0, int((second - 0.09) * SR)):int((second + 0.1) * SR)]
+        S, hz_, got = np.abs(np.fft.rfft(m * np.hanning(len(m)), 1 << 16)), np.arange((1 << 15) + 1) * SR / (1 << 16), []
+        for _ in range(5):
+            i = int(S.argmax())
+            got.append((hz_[i], 20 * np.log10(S[i] + 1e-9)))
+            S[(hz_ > hz_[i] - 25) & (hz_ < hz_[i] + 25)] = 0
+        if got[0][1] > -20:
+            print(f"  {p.name:12s}" + "   ".join(f"{a:5.0f} Hz {d:3.0f} dB" for a, d in sorted(got) if d > got[0][1] - 30))
 
 
 def tuning(x):
@@ -398,8 +419,12 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("names", nargs="*")
     p.add_argument("--picture", action="store_true")
+    p.add_argument("--at", type=float, help="a second of the track")
     o = p.parse_args()
     bad = 0
+    if o.at is not None:
+        moment(load(o.names[0]), o.at)
+        return
     for n in o.names or names():
         f = FILES / f"{n}.mp3"
         x = master.load(f) if o.names and f.exists() else None

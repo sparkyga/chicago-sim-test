@@ -1,7 +1,7 @@
 import { audio } from '../core/audio';
 import { chicagoHour, sunDay } from '../core/clock';
 import { Deck, Jukebox, SONGS, type Doing, type Player, type Scene, type Song, type Tags } from '../core/music';
-import { el, show, text } from '../ui/dom';
+import { el } from '../ui/dom';
 import { empty, part, rows, type Row } from '../ui/kit';
 import type { Game } from './game';
 
@@ -10,6 +10,8 @@ const LIVELY = /\b(Clark|Belmont|Milwaukee|Halsted|North|Division|Damen|Lincoln|
 const PLAYING = /hoops|tennis|batting|bags|stones|golf|milking|swing|locks|target/i;
 /** Seconds the music steps back for these sounds. */
 const LOUD: Record<string, number> = { fanfare: 2.4, level: 1.6, found: 1.2, organ: 1.8, cheer: 2.6, thunder: 2.5 };
+/** Vehicles one can hardly hear a song beside: a boat at full speed is at -29 LUFS. */
+const LOUDLY = new Set(['engine', 'jet', 'rotor', 'hover', 'hum']);
 const HOUR = 3600000, one = (v: number) => Math.max(0, Math.min(1, v));
 
 /** Hours as the light has them. Neighbours overlap. */
@@ -50,24 +52,35 @@ export class Soundtrack {
   readonly songs = SONGS;
   readonly box: Jukebox;
   readonly deck: Player & Partial<Deck>;
+  /** Always there and mostly empty, so that screen readers notice what is written into it. */
   private sign = el('div', 'song'); private signT = 0;
+  /** Asked before anything else what one is doing: whoever runs something that is not an act pushes a question here. */
+  readonly ask: (() => Doing | null | undefined)[] = [];
   /** The walls one was between when the song began. */
   private from = false;
 
   constructor(private g: Game, deck?: Player, rnd?: () => number) {
-    const real = deck ? null : new Deck(import.meta.env.BASE_URL, () => this.box.on);
+    const real = deck ? null : new Deck(import.meta.env.BASE_URL, () => this.box.on && !this.box.mute);
     this.deck = deck ?? real!;
     this.box = new Jukebox(SONGS, this.deck, (s) => this.found(s.id), rnd);
-    this.box.onStart = (s) => { this.from = this.indoors; if (g.settings.musicTitle) this.title(s); g.pages.refresh('music'); };
+    this.box.onStart = () => { this.from = this.indoors; this.signT = 0; this.sign.replaceChildren(); g.pages.refresh('music'); };
+    this.box.onSound = (s) => { if (g.settings.musicTitle) this.title(s); };
+    this.box.onEnd = () => g.pages.refresh('music');
     this.box.onHeard = (s) => { if (!this.found(s.id)) this.keep(s.id); g.pages.refresh('music'); };
-    show(this.sign, false);
     this.sign.setAttribute('role', 'status');
     g.hud.low.prepend(this.sign);
     audio.onPlay.push((n) => { if (LOUD[n]) this.deck.duck?.(LOUD[n]); });
     const line = g.hud.line.bind(g.hud);
     g.hud.line = (who: string, t: string, seconds = 4) => { this.deck.duck?.(Math.min(6, seconds)); line(who, t, seconds); };
     // At the usual settings a calm song lies about 7 dB above one's own footsteps and 12 above birds and far traffic (measured: -35, -42 and -47 LUFS).
-    const set = () => { const s = g.settings, B = this.box; B.on = s.music && s.musicVolume > 0 && s.volume > 0 && !this.thrifty; if (B.on) this.deck.unlock?.(); if (B.often !== s.musicOften) { B.often = s.musicOften; B.wait = B.now ? B.wait : -1; } this.deck.volume = s.musicVolume ** 2 * s.volume; };
+    const set = () => {
+      const s = g.settings, B = this.box;
+      if (B.on && !s.music) B.chosen = false; // off means off, also for one that was picked by hand
+      B.on = s.music && !this.thrifty; B.mute = !(s.musicVolume > 0 && s.volume > 0);
+      if (B.on && !B.mute) this.deck.unlock?.();
+      if (B.often !== s.musicOften) { B.often = s.musicOften; B.wait = B.now ? B.wait : -1; }
+      this.deck.volume = s.musicVolume ** 2 * s.volume;
+    };
     set(); g.onSettings.push(set);
     g.each.push((dt) => this.update(dt));
     this.pages();
@@ -90,12 +103,14 @@ export class Soundtrack {
     return true;
   }
 
-  private get indoors() { const r = this.g.inside; return !!r && r.keep < 0.5; }
+  private get train() { return this.g.act?.why === 'You are on a train'; }
+  /** Between walls. The car of an L train does not count: songs about it are heard in it. */
+  private get indoors() { const r = this.g.inside; return !!r && r.keep < 0.5 && !this.train; }
 
   /** Where one is, as the songs name it. */
   scene(): Scene {
     const g = this.g, P = g.player, q = g.stage.conditions, G = g.garage, W = g.world, a = g.ambience.around(P.x, P.z), where: Tags = {}, up = P.y - W.surface(P.x, P.z).y, act = g.act;
-    const train = act?.why === 'You are on a train', wet = !act && !G.flying && (G.def?.kind === 'water' && G.riding || P.swimming);
+    const train = this.train, wet = !act && !G.flying && (G.def?.kind === 'water' && G.riding || P.swimming);
     if (G.flying && up > 25) { where.air = 1; where.lake = 0.3 * a.lake; }
     else if (wet) { where.water = 1; where.river = a.river; where.lake = 0.6 * a.lake; }
     else if (train) where.rail = 1;
@@ -109,26 +124,28 @@ export class Soundtrack {
     const sky: Tags = q.rain > 0.12 ? { [q.thunder || q.rain > 0.75 ? 'storm' : 'rain']: 1, rain: q.thunder ? 0.7 : 1 } : q.snow > 0.1 ? { snow: 1 } : q.visibility < 2500 ? { fog: 1 } : q.cloud > 0.6 ? { cloud: 1 } : { clear: 1 };
     const month = q.time.getUTCMonth() + 1, hour = hourTags(q.time);
     if (sky.clear && month > 5 && month < 9 && hour.day && (g.live.data.weather?.temp ?? 0) >= 86) sky.heat = 1;
-    return { where, hour, sky, days: dayTags(q.time, q.snow > 0.1), doing: this.doing(train) };
+    return { where, hour, sky, days: dayTags(q.time, q.snow > 0.1), doing: this.doing() };
   }
 
   /** What one is busy with. An act may say so itself with `music`. */
-  private doing(train = false): Doing {
+  private doing(): Doing {
     const g = this.g, act = g.act, r = (g as { races?: { on?: { state?: string } | null } }).races?.on;
     if (r && r.state !== 'over') return 'race';
+    for (const f of this.ask) { const d = f(); if (d) return d; }
     if (act?.music && act.music !== 'none') return act.music;
-    if (act) return act.title === 'Fishing' ? 'fish' : train ? 'ride' : act.game || PLAYING.test(`${act.title} ${act.why}`) ? 'game' : 'walk';
-    return g.garage.riding && !g.garage.walking ? 'ride' : 'walk';
+    if (act) return act.title === 'Fishing' ? 'fish' : this.train ? 'ride' : act.game || PLAYING.test(`${act.title} ${act.why}`) ? 'game' : 'walk';
+    return g.garage.riding && !g.garage.walking && Math.hypot(g.player.vx, g.player.vz) > 3 ? 'ride' : 'walk';
   }
 
   private update(dt: number) {
-    if (this.signT > 0 && (this.signT -= dt) <= 0.4) { this.sign.classList.toggle('out', true); if (this.signT <= 0) show(this.sign, false); }
+    if (this.signT > 0 && (this.signT -= dt) <= 0.4) { this.sign.firstElementChild?.classList.add('out'); if (this.signT <= 0) this.sign.replaceChildren(); }
     if (!(dt > 0) || !(this.deck instanceof Deck ? audio.ready : true) || document.hidden) return;
     this.box.update(dt, () => this.scene(), audio.owned || this.g.act?.music === 'none');
-    this.deck.update?.(this.indoors && !this.from && !this.box.chosen);
+    const G = this.g.garage;
+    this.deck.update?.(this.indoors && !this.from && !this.box.chosen, G.riding && LOUDLY.has(G.def?.sound ?? ''));
   }
 
-  private title(s: Song) { text(this.sign, `♪ ${s.title}`); this.sign.classList.toggle('out', false); show(this.sign, true); this.signT = 6; }
+  private title(s: Song) { this.sign.replaceChildren(el('span', '', `♪ ${s.title}`)); this.signT = 6; }
 
   private pages() {
     const g = this.g, B = this.box;

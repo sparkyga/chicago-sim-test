@@ -68,9 +68,11 @@ Name two or three things at most. A track that wants dawn, fog, the lake and a f
 - It begins when nothing happens and it ends without a point. No introduction that promises something, no final cadence. The last chord is a question or simply the end of the sound. But the first second is music already: twelve seconds of only wheels or waves sound like a fault.
 - **One figure that comes back in the same shape.** Three to five notes, said at least three times in the first half: the same rhythm, another step, another chord under it. Change what is around it before you change it. A tune that wanders on and on is correct in every bar and nobody remembers it.
 - Short questions, long rests. The lead is silent for a third of the time or more. Rests are longer than one dares.
-- One place where the light changes: another lead, another key, a higher register. Once is enough. Both calm tracks give their question to another instrument there.
+- One place where the light changes: another lead, another key, a higher register. Once is enough. When it ends, let something hold on (two notes of the strings, fading): where everything stops at once there is a hole.
+- An idea that is more than a mood makes a piece out of a loop: a tune that only falls over a piano that only climbs, one drop that never changes while the chords wander, a bass that lies at anchor and then moves.
 - Look for the line that is hidden in the chords (sevenths and thirds that fall by steps) and give it to somebody low and quiet: `late-train.py`, the cello.
 - Warm and dark on top. Major sevenths, ninths, sus chords, modes. Few dominant sevenths that want to go home.
+- A lead lives between C4 and C6. Above that violin, celesta, music box and glass are all glare: let a warm instrument have the tune and gild it an octave higher.
 - Every register has one owner. Two or three layers at a time, that come and go. Two parts in the same octave are one part too many: move one, or take it out. If a part can go, it goes.
 - The game makes the sounds of the city itself: lake, rain, wind, crickets, trains. A track does not repeat them. Hiss, crackle and waves cost more than they give; use one for a few bars at most.
 - The game rings on top of it: the gates of a race are C D E G A, a find is C E G, a fanfare C major. Races therefore live in A minor, D dorian, C, F or G; elsewhere the music only steps back for a second.
@@ -92,7 +94,7 @@ Name two or three things at most. A track that wants dawn, fog, the lake and a f
 | line | For parts at level -3 or louder: range, steps against leaps, where the highest note is (once, after the middle), how much is silent, the longest phrase in beats |
 | again | Share of bars that are exact copies |
 | balance | Ten octaves against the reference: the middle between the trailer and 77 pieces by people. The limits are where nine out of ten of those stay: dark is fine, too much between 200 and 700 Hz is not. Mend it in the score: too many instruments between C3 and C4 |
-| mud, harsh, whistle | Moments when 200 to 400 Hz stands alone, when a third between 2 and 5 kHz jumps out, or one overtone does. A bell cut on that part helps: `fx=[tone(("bell", 2900, -5, 0.8))]` |
+| mud, harsh, whistle | Moments when 200 to 400 Hz stands alone, when a third between 2 and 5 kHz jumps out, or one overtone does. `check.py <id> --at 89` lists the strongest tones of every part at that second. Often the part simply plays too high; else a bell cut helps: `fx=[tone(("bell", 2900, -5, 0.8))]` |
 | held | The limiter presses single peaks down, usually crackle, a kick or a joint at too high a level |
 | covered | 0 to 1: how much of a part one can hear while it plays. Below 0.3 move it to another register before making it louder |
 | stereo, tuning, clicks, dc, end, start | As they say. A click names the part and the second |
@@ -110,9 +112,9 @@ They are no part of the game. They tell noise from Beethoven and a good clip fro
 | soundtracks, ambient, classical by people (the middle of each) | 6.8 to 7.2 | 7.3 to 7.5 |
 | the best tenth of them | 7.6 | 8.2 |
 | the first versions of First Light and Late Train | 6.1, 6.9 | 7.1, 7.0 |
-| as they are now, and Full Ahead | 6.8, 7.6, 7.7 | 7.9, 8.1, 8.4 |
+| the eight that are here now | 7.1 to 7.7 | 7.9 to 8.4 |
 
-Use: a calm solo track should reach about 6.8 and a full one 7.3, and no ten seconds before the end should fall more than one below the rest. Compare versions, not tracks: sparse music gets less than full music, and it should still be sparse. When it falls, find the reason in the score.
+Use: a sparse track should reach about 7.0 and a full one 7.4, and no ten seconds before the end should fall more than one below the rest. Compare versions, not tracks: sparse music gets less than full music, and it should still be sparse. When it falls, find the reason in the score.
 
 ## The studio
 
@@ -136,5 +138,10 @@ Known weak spots: a horn alone still sounds a little like an organ, the choir on
 | Track | Mood | Key, metre, tempo | Lead |
 | --- | --- | --- | --- |
 | First Light | lake at dawn | D lydian, 4, 60 | felt piano, then cello |
+| Side Street | houses, afternoon | G major, 4, 84 light swing | clarinet, nylon guitar |
+| Long Shadows | park, golden hour | F major, 4, 60 | the trailer's plucked line, electric piano, horn |
 | Late Train | L at night | E dorian, 4, 78 | muted guitar, far trumpet |
+| Rain Delay | rain | A flat major, 4, 54 | vibraphone, one drop of felt piano |
+| Lake Effect | snow | D flat major, 3, 72 | felt piano with celesta, violin and choir |
+| No Wake | on the water | B flat major, 6, 52 in twos | flute over kalimba |
 | Full Ahead | a race, on water first of all | A dorian, 4, 126 | plucked line, the trailer's band |
