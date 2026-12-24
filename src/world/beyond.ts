@@ -15,6 +15,8 @@ interface Own { houses: THREE.Mesh; trees: THREE.Mesh | null; n: number }
 /** Distances in metres to the nearest side of a tile, for an eye in the street and one high up: single houses and trees to the first, rows
  *  and clumps to the second, from there on only what is tall. From the street other houses hide what is far away. */
 const FULL = { one: [900, 2200], rows: [2800, 7600] }, LITE = { one: [560, 1050], rows: [1500, 3400] };
+/** From this height on nobody can tell a row from its houses. */
+export const HIGH = 2400;
 /** Tiles along each side of a piece of the city's tall and wide buildings and lights. */
 const BIG = 4;
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -162,16 +164,16 @@ export class Beyond {
     const dark = U.uNight.value > 0.1;
     if (Math.hypot(eye.x - this.eye.x, eye.z - this.eye.z) > 6 || Math.abs(up - this.up) > 3) {
       this.eye.copy(eye); this.up = up;
-      const D = this.reach(up), F = this.reach(up, 'rows');
+      const D = up > HIGH ? 0 : this.reach(up), F = this.reach(up, 'rows');
       for (const p of this.patches) {
-        const d = this.at(p), here = d < D + (p.single ? 90 : 0), own = p.own;
-        if (p.url && d < D + 250 && p.state === 'none' && p.failed < 3) void this.fetch(p); else if (own && d > D + 900) this.drop(p);
+        const d = this.at(p), r = up > HIGH ? Math.hypot(d, up) : d, here = d < D + (p.single ? 90 : 0), own = p.own;
+        if (p.url && d < D + 250 && p.state === 'none' && p.failed < 3) void this.fetch(p); else if (own && d > this.reach(up) + 900) this.drop(p);
         // Until its single houses are there a tile keeps its rows. But not where blocks of the map are loaded: the rows would stand in front of
         // their houses, and a clump of trees seen from inside looks like a pyramid.
         p.single = here && (p.url ? !!own || (p.mapped && d < this.world.radius) : p.mapped);
         if (own) { own.houses.visible = here; if (own.trees) { own.trees.visible = here; this.world.thin(own.trees.geometry as THREE.InstancedBufferGeometry, own.n * this.world.share(d + p.half), d + p.half); } }
-        if (p.rows) { p.rows.visible = !p.single && d < F; (p.rows.geometry as THREE.InstancedBufferGeometry).instanceCount = Math.ceil(p.nr * (1 - 0.55 * smooth(2500, 7000, d))); } // the largest come first
-        if (p.crowns) { p.crowns.visible = !p.single && d < F; this.world.thin(p.crowns.geometry as THREE.InstancedBufferGeometry, p.nc * (this.world.lite ? 0.6 : 1) * (1 - 0.7 * smooth(1800, 6000, d)), 1e9); } // the shader widens the rest
+        if (p.rows) { p.rows.visible = !p.single && d < F; (p.rows.geometry as THREE.InstancedBufferGeometry).instanceCount = Math.ceil(p.nr * (1 - 0.55 * smooth(2500, 7000, r))); } // the largest come first
+        if (p.crowns) { p.crowns.visible = !p.single && d < F; this.world.thin(p.crowns.geometry as THREE.InstancedBufferGeometry, p.nc * (this.world.lite ? 0.6 : 1) * (1 - 0.7 * smooth(1800, 6000, r)), 1e9); } // the shader widens the rest
       }
       const [near, far] = this.world.lite ? [F, F + 2500] : [9000, 13000]; // from there on only what is over 20 m and over 32 m high
       for (const b of this.blocks) { const d = this.at(b), n = b.upTo[d < F ? 3 : d < near ? 2 : d < far ? 1 : 0]; b.mesh.visible = n > 0; b.mesh.geometry.setDrawRange(0, n); }
