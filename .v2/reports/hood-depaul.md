@@ -38,7 +38,7 @@ Scores are my own, 1 to 10, ours beside the photo. "Whole" means that the mapped
 | Trebes Park | D | shelter over the round bed, fence, playground, sign | 4 | 7 |
 | Wiggly Field | D | asphalt, boxes of timber, tables, fence | 2 | 7 |
 | Apollo Theater | W | whole | 2 | 7 |
-| 2428 to 2442 N Lincoln | W | five pages | 4 | 6 |
+| 2428 N Lincoln | W | page (the rest of the row is in the file for the main streets) | 4 | 6 |
 | Sampson Apartments, two towers | the edge of a Park District photo | page | 4 | 6 |
 
 Left to the rules, because I found neither photo nor description: Holy Covenant Church, Seminary Avenue Community Church, the Zen temple, Engine Company 55, the Elevate tower, the Lakeview substation, The Porter, Try Lofts and the shops on Halsted and Diversey.
