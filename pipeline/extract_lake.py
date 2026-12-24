@@ -57,6 +57,10 @@ for _i, pts, _t in got:
     q = np.stack([(np.array(x) + OUTER_HALF), (OUTER_HALF - np.array(y))], 1) / (OUTER_RES / 2)
     cv2.polylines(im, [np.round(q).astype(np.int32)], False, 1, 1)
 cv2.floodFill(im, np.zeros((n + 2, n + 2), np.uint8), (int((OUTER_HALF + 9000) / (OUTER_RES / 2)), n // 2), 2)
+# Breakwaters and cribs out on the lake are far thinner than a cell and would become rows of square islands.
+rest = (im != 2).astype(np.uint8)
+_, lab = cv2.connectedComponents(rest, connectivity=8)
+im[(rest > 0) & ~np.isin(lab, np.unique(lab[cv2.erode(rest, np.ones((3, 3), np.uint8)) > 0]))] = 2
 lake = (im == 2).astype(np.uint8)
 out = (lake[::2, ::2] + lake[1::2, ::2] + lake[::2, 1::2] + lake[1::2, 1::2] >= 2).astype(np.uint8)
 np.save(WORK / "outer.npy", out)

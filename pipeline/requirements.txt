@@ -10,3 +10,4 @@ pillow
 opencv-python-headless
 scikit-image
 networkx
+h5py

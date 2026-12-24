@@ -16,4 +16,4 @@ LOW = (STREET, HIGHWAY, PAINT_WHITE, PAINT_YELLOW, PAINT_GREEN)  # 12 cm below t
 CURB = 0.12
 WALL = 41  # bare concrete, as on the sides of a bridge
 TIES, PLATFORM = 42, 43  # rail deck and station platform
-TACTILE = 44  # ribbed plate in the sidewalk at a crosswalk
+TACTILE = 45  # ribbed plate in the sidewalk at a crosswalk

@@ -64,6 +64,7 @@ export function kiosk(g: Game) {
 
 - Trees, street furniture and parked cars come from the map data and may stand in the way. `g.world.clearing(ring, { trees, furniture, cars })` leaves them out inside a ring of `[x, z]` corners. With `buildings` or `decks` set it also drops mapped buildings (you draw them then) or platforms and footbridges. `g.world.cut(x, z, top)` lowers a building with a wrong height. Call these when the module registers, not in `build()`.
 - `g.world.enclose(ring, [x, z, yaw])` marks a yard or a pond nobody is to be put into, and where people are let out of it. Teleports, R, vehicles that are called and getting off them keep to it. Only for places without a gate. Call it when the module registers.
+- `src/landmarks/ice.ts` freezes the harbor beside the old angler and North Pond from December 15 to March 5. The ice is a floor like any other (class `C.ICE`). `iceAt(x, z)` gives its height, or null where there is none now; `sweep(x, z, r)` keeps a round spot free of snow; `onIce` hears when a sheet forms or melts. Another sheet is one more outline in `SHEETS`.
 - Positions that two modules share are in `src/landmarks/spots.ts`.
 - A place on the map goes into `src/game/places.ts`. Where a jump to it ends, and what the player looks at from there, goes into `FRONTS` in `src/landmarks/exteriors/fronts.ts`. The suite `fronts` checks that nothing stands in the way. For the pin of a quest or a game, `look: [x, z]` is what the player faces on arrival; the suite `visit` checks it.
 
@@ -85,10 +86,29 @@ A closed interior needs a `Room`: `{ x, z, a, hx, hz, y0, y1, color, level, keep
 - Input: `g.input.hit('Space')`, `held`, `eat`, `move()` for the direction keys or thumb stick, `key(code, name, label)` for the list.
 - `g.quests.complete(id)`, `has(id)`; `g.progress.gain(n, 'why')`; `g.store.data.counts[k]` and `best[k]` for anything to remember, then `g.store.touch()`.
 - An act with `easy: true` ends by itself when the player calls a vehicle. In first person the figure is hidden; `landmarks/courts/hands.ts` draws a pair of arms for something held in the hands.
+- An act with `game: '<id>'` is a small game: unlock messages wait until it is over, and on a phone the small map, the street sign and the buttons at the top make room for it.
 - A small game with a best result: `g.games.add({ id, name, say, low?, x, z, look? })` when the module registers, `g.games.result(id, value)` at the end of a round. It handles records, XP (20 for the first round, 10 for a new best, three times a day at most) and the journal.
+- At the end of a round every small game shows the same card: `card(g).show({ title, big: '17', unit: 'of 30', ...judge(g, id, 17), dots, facts, who, says })` from `src/ui/card.ts`. `judge` hands the result to `g.games` and gives the medal, the difference to the best and what the next medal asks for. The card goes away after 8 seconds or with `close()`; its keys (Space "Again", E "Leave") belong into the `keys` of the act.
 - `g.fx.burst(...)`, `g.fx.add(...)` for particles. `audio.play(name, level)`, `audio.loop(name, level)`, `audio.tone(...)`, `audio.hiss(...)`; multiply by `audio.near(x, z, range)` for sounds that belong to a place.
 - Time and weather: `g.stage.conditions` (time, cloud, rain, snow, wind, wet), `U.uNight.value` from 0 to 1, `g.live.data.cubs`.
 - `g.each.push((dt) => …)` runs every frame, everywhere, also behind the start screen and while loading. Return early when the player is far away.
+
+## Journal, settings and maps
+
+A module brings its own section of the journal, its own block of settings and its own marks on the maps. None of that needs a change in `src/ui/`.
+
+```ts
+g.pages.add({ id: 'races', title: 'Races', count: () => `${won} of ${all}`, build: (d) => rows({ name: 'Harbor sprint', lead: medal(2), text: 'Best: 0:48.90', acts: [['Show', () => d.show(x, z, 'Harbor sprint')]] }) });
+g.options.add({ id: 'races', title: 'Races', build: (k) => el('div', '', k.toggle('raceGhost', 'Ghost', 'Your best run drives along'), k.slide('raceVolume', 'Countdown', 0, 1, 0.05, (v) => `${Math.round(v * 100)}%`)) });
+g.marks.push({ id: 'races', title: 'Races', pins: () => list, line: () => course });
+```
+
+- Only the open section is built, each time it is opened. The heading comes from `title` and `count`. `into: 'finds'` puts it into another section, `when` leaves it out, `now` opens the journal there, `leave` runs when the player goes on. An act with `game: '<id>'` opens the journal at the games.
+- `d.again()` builds the section again and keeps the place, `d.show()` opens the map at a spot, `d.close()` goes back to the street. `g.pages.open(id)` and `g.options.open(id)` open the menu there from the world, `g.pages.refresh(id)` builds it again if it is open.
+- `src/ui/kit.ts` has the parts that make pages look alike: `rows`, `row`, `part`, `medal`, `meter`, `stats`, `empty`, `far`. Buttons take the class `plain`, small ones `chip`.
+- A new setting needs a field in `Settings` and `DEFAULTS` (`src/core/settings.ts`). `k.pick`, `k.toggle` and `k.slide` read, change and save it. `g.onSettings.push((s) => …)` hears about every change.
+- `pins` and `line` are asked up to 20 times a second: return lists that are kept. A pin has `name`, `sub`, `what`, `icon: 'flag'` or a dot with `color`, `medal` and one button `act`. In a line, `dots` are gates, the next one first.
+- A secret quest shows ??? in the journal. `g.quests.hint(id)` shows its `hint` from then on: call it when the player has come close.
 
 ## People
 
@@ -147,6 +167,12 @@ node tests/sim/run.mjs pins people
 
 ```bash
 node tests/tools/sketch.mjs /tmp/out.png --holes --cols 3 look:-590,10,-3010,-545,16,-3075 me:2067,655,-2.95,0
+```
+
+`tests/tools/strip.mjs` draws film strips of people the same way, also in a few seconds: gestures, walking at any speed, the modes of `People`, riders, recorded movement, a `Pose` or bones turned by your own code, and moments from the game (`tests/sim/scenes.mjs`, add yours). Movement cannot be judged from one picture: look at a strip from the side and from three quarters, with `--trail` and `--curves`, before you call a move finished. Its first lines explain everything.
+
+```bash
+node tests/tools/strip.mjs /tmp/out.png --trail --curves knee,elbow gait:stand@1.4 emote:wave "pose:(t) => ({ ...stand(), lean: 0.2 * t })"
 ```
 
 ```bash

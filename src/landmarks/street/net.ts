@@ -357,6 +357,14 @@ export class Net {
   bridged(way: number) { const l = way >> 1; return this.lh[l + 1] > this.lh[l]; }
   get heightStep() { return this.dstep; }
 
+  /** The points of a walk as x, z pairs, without the work of making a path of it. */
+  trace(w: number, out: number[]) {
+    out.length = 0;
+    out.push(this.fx[this.wa[w]], this.fz[this.wa[w]]);
+    for (let v = this.wv[w]; v < this.wv[w + 1]; v++) out.push(this.wx[v], this.wz[v]);
+    out.push(this.fx[this.wb[w]], this.fz[this.wb[w]]);
+  }
+
   /** The line of a walk from its first corner to its second. */
   line(w: number): Path {
     const have = this.lineOf.get(w);
