@@ -74,3 +74,8 @@ export function bay(p: Place, a: XZ, b: XZ, t0: number, t1: number, d: number, y
   const { code = B, cap = LIME } = o, l = Math.hypot(b[0] - a[0], b[1] - a[1]), n: XZ = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], s = d / l, at = (t: number, e: number): XZ => [a[0] + (b[0] - a[0]) * t + n[0] * e, a[1] + (b[1] - a[1]) * t + n[1] * e], r = mine(p, [at(t0, 0), at(t0 + s * 0.8, d), at(t1 - s * 0.8, d), at(t1, 0)]);
   each(p, r, (S, w, i) => { if (i > 2) return; S.quad([0, y0, w / 2], [0, y0, -w / 2], [0, y1, -w / 2], [0, y1, w / 2], wall, code); front(S, w, i); S.box(0.08, y1, 0, 0.3, 0.2, w + 0.1, cap, CUT, 'k'); }); flat(p.frame().draw, r, y1 + 0.08, cap); flat(p.draw, r, y0, cap); p.block(r, y0, y1);
 }
+/** Paving in front of a wall from a to b (map corners), where the map has a strip of grass: from `from` to `to` metres out, following the ground. */
+export function pave(k: Kit, p: Place, a: XZ, b: XZ, from = -0.05, to = 1.7, color = 0xcfc8ba, code: number = CUT) {
+  const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n: XZ = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], m = Math.max(1, Math.round(l / 3)), S = p.frame().draw, q = (t: number, e: number) => { const x = a[0] + (b[0] - a[0]) * t + n[0] * e, z = a[1] + (b[1] - a[1]) * t + n[1] * e, [u, , v] = p.local(x, 0, z); return [u, k.ground(x, z) - p.y + 0.035, v]; };
+  for (let i = 0; i < m; i++) S.quad(q(i / m, to), q((i + 1) / m, to), q((i + 1) / m, from), q(i / m, from), color, code);
+}

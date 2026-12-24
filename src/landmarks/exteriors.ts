@@ -18,6 +18,7 @@ import * as S from './exteriors/statues';
 import { endWalls, UNDER } from './exteriors/trail';
 import * as W from './exteriors/west';
 import { corner, sheffield, waveland } from './exteriors/rooftops';
+import { school } from './exteriors/nettelhorst';
 import { southport } from './exteriors/southport';
 import { clarkAddison, clarkNorth } from './exteriors/taverns';
 import { lowerFar, offices, plazaSigns, sportsbook, zachary } from './exteriors/wrigleyville';
@@ -84,8 +85,8 @@ export function exteriors(g: Game) {
   group(g, 'briar', 74, -2099, 190, L.briar);
   group(g, 'schubas', -1120, -2184, 180, L.schubas);
   group(g, 'athenaeum', -1155, -1720, 200, L.athenaeum);
-  for (const [x, z] of O.PYLONS) clear(g, x, z, 2.2, { cars: true });
-  clearWall(g, 25.8, -3212, 25.6, -3222.4); clearWall(g, 27, -3047.8, 26.8, -3063.4, 5); clear(g, 446.5, -2365, 3); clear(g, 845, -3221, 6); clear(g, 789.4, -2803.5, 4); clear(g, -966, -3757, 8);
+  for (const [x, z] of O.PYLONS) { clear(g, x, z, 2.2, { cars: true }); clear(g, x, z, 5.4, { furniture: false }); } // no crown in front of the rainbow
+  clearWall(g, 25.8, -3212, 25.6, -3222.4); clearWall(g, 27, -3047.8, 26.8, -3063.4, 5); clear(g, 446.5, -2365, 3); clear(g, 845, -3221, 6); clear(g, 789.4, -2803.5, 4); clear(g, -960, -3746, 9);
   group(g, 'halsted1', 38, -3270, 210, O.pylons(-3420, -3150));
   clear(g, 3.4, -3160, 9, { trees: false, furniture: false, buildings: true }); clear(g, 4.5, -3053, 6, { trees: false, furniture: false, buildings: true });
   clearWall(g, 27.1, -3150.4, 26.6, -3176, 7); clearWall(g, 26, -3207, 25.7, -3222, 8); clearWall(g, 27, -3049, 26.8, -3062, 7);
@@ -94,14 +95,15 @@ export function exteriors(g: Game) {
   group(g, 'halsted2', 42, -3000, 210, O.pylons(-3150, -2850));
   group(g, 'halsted3', 52, -2620, 220, O.pylons(-2850, -2450));
   group(g, 'halsted4', 60, -2250, 220, O.pylons(-2450, -2050));
-  group(g, 'nettelhorst', 440, -2362, 150, O.fabric);
+  for (const [x, z] of [[436, -2397], [385, -2400]]) g.world.cut(x, z);
+  g.world.clearing([[416, -2380], [458, -2380], [458, -2351], [416, -2351]], { furniture: true, cars: false }); g.world.clearing([[449.5, -2412], [459, -2412], [459, -2378], [449.5, -2378]], { furniture: false, cars: false });
+  group(g, 'nettelhorst', 432, -2385, 'chunk', school);
   clearRow(g);
   group(g, 'altavista1', -540, -3500, 'chunk', altaVista(0, 10));
   group(g, 'altavista2', -541, -3575, 'chunk', altaVista(10, 20));
   group(g, 'altavista', -540, -3540, 190, altaLamps);
-  group(g, 'wunders1', -716, -3700, 190, O.wunders(0, 10));
-  group(g, 'wunders2', -664, -3700, 190, O.wunders(10, 26));
-  group(g, 'wundersgate', -966, -3757, 160, O.wundersGate);
+  for (let i = 0; i < 5; i++) group(g, `wunders${i + 1}`, -950 + i * 82, i > 2 ? -3710 : -3762, 150, O.wunders(-991 + i * 82, -909 + i * 82));
+  group(g, 'wundersgate', -960, -3746, 170, O.wundersGate);
   group(g, 'birds', 845, -3222, 160, O.birds);
   group(g, 'dogbeach', 793, -2805, 150, O.dogBeach);
   group(g, 'hamlin', -2358, -1783, 130, O.hamlinSign);

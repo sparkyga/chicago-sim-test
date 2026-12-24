@@ -1,7 +1,7 @@
 import { M } from '../../game/art';
-import { box, label, plinth, railing, SERIF, write, type Kit, type Place } from './kit';
+import { box, railing, SERIF, write, type Kit, type Place } from './kit';
 import { fascia } from './lakeview';
-import { band, bar } from './roofs';
+import { band, bar, type XZ } from './roofs';
 import { LIME } from './statues';
 
 const G = M.GLOSS, RAINBOW = [0xe23b3b, 0xf28a2e, 0xf4d13d, 0x3aa655, 0x3568c4, 0x7d3fa0];
@@ -11,11 +11,19 @@ export const PYLONS: [number, number][] = [[25.6, -3405.6], [28.4, -3271.4], [44
 export const pylons = (from: number, to: number) => (k: Kit) => {
   for (const [x, z] of PYLONS) {
     if (z < from || z >= to) continue;
-    const p = k.at(x, z, x < 57 + (z + 2365) * 0.0225 ? Math.PI : 0), D = p.draw, b = 0x8a6b3e;
-    D.cyl(0, 0, -0.2, 0.55, 0.52, 0.46, 12, 0xb5aea1, M.CONCRETE); D.cyl(0, 0, 0.55, 6.9, 0.23, 0.15, 12, b, G); D.cyl(0, 0, 6.9, 7.7, 0.15, 0.02, 10, b, G);
-    RAINBOW.forEach((c, i) => { const y = 5.9 - i * 0.42; D.cyl(0, 0, y, y + 0.26, 0.44, 0.44, 16, c, G); D.cyl(0, 0, y - 0.05, y, 0.2, 0.44, 16, c, G, false); });
-    D.box(0.3, 1.5, 0, 0.1, 0.9, 0.62, 0x5b4527, G); D.box(0.36, 1.68, 0, 0.03, 0.36, 0.3, b, G); for (let i = 0; i < 4; i++) D.box(0.36, 1.42 - i * 0.08, 0, 0.02, 0.025, 0.42 - (i % 2) * 0.08, b, G);
-    p.post(0, 0, 0.5, -0.2, 7);
+    const p = k.at(x, z, x < 57 + (z + 2365) * 0.0225 ? Math.PI : 0), D = p.draw, tan = 0xd6bd8c, side = 0xbfa576, metal = 0x9c8a68;
+    /** Tapered bar: at height y0 from u0 to v0 off the axis, at y1 from u1 to v1, `t` thick, on one of the four sides. */
+    const fin = (turn: number, y0: number, y1: number, u0: number, v0: number, u1: number, v1: number, t: number, c = tan) => { const s = Math.sin(turn), o = Math.cos(turn), q = (u: number, y: number, w: number) => [u * o - w * s, y, u * s + w * o], h = t / 2; D.quad(q(u0, y0, h), q(v0, y0, h), q(v1, y1, h), q(u1, y1, h), c, G); D.quad(q(v0, y0, -h), q(u0, y0, -h), q(u1, y1, -h), q(v1, y1, -h), c, G); D.quad(q(v0, y0, h), q(v0, y0, -h), q(v1, y1, -h), q(v1, y1, h), side, G); D.quad(q(u0, y0, -h), q(u0, y0, h), q(u1, y1, h), q(u1, y1, -h), side, G); };
+    D.box(0, 0.02, 0, 1.3, 0.2, 1.5, 0xb5aea1, M.CONCRETE, 'b');
+    // Foot: four broad ribs that lean together. Over it a drum with the name of the street, six bands of colour, and four fins that meet at a lamp.
+    for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2, w = i % 2 ? 0.64 : 0.5; fin(a, 0.1, 2.6, 0.02, w, 0.02, w - 0.12, 0.44); }
+    D.cyl(0, 0, 2.42, 2.6, 0.5, 0.62, 16, metal, G); D.cyl(0, 0, 2.6, 3.04, 0.66, 0.66, 8, metal, G); D.cyl(0, 0, 3.04, 3.2, 0.62, 0.5, 16, tan, G); for (let i = 0; i < 8; i++) { const a = (i + 0.5) * (Math.PI / 4), r = 0.66 * Math.cos(Math.PI / 8) + 0.012; p.board(0.48, 0.24, (c, W, H) => { box(c, 0, 0, W, H, '#9c8a68'); write(c, i % 2 ? 'HALSTED' : 'NORTH', W / 2, H / 2, W * 0.94, H * 0.8, '#2f2820', { weight: 700 }); }, Math.cos(a) * r, 2.82, -Math.sin(a) * r, { a, key: `nh${i % 2}`, px: 110 }); }
+    RAINBOW.forEach((c, i) => { const y = 4.78 - i * 0.29; D.cyl(0, 0, y, y + 0.24, 0.4, 0.4, 14, c, G); D.cyl(0, 0, y - 0.05, y, 0.36, 0.36, 10, 0xf0d9a0, M.LAMP, false); }); D.cyl(0, 0, 5.02, 5.1, 0.42, 0.42, 14, metal, G);
+    for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2; fin(a, 3.18, 5.1, 0.4, 0.52, 0.32, 0.43, 0.15); fin(a, 5.1, 7.15, 0.3, 0.43, 0.02, 0.07, 0.15); }
+    for (let i = 0; i < 6; i++) { const y = 5.3 + i * 0.27, r = 0.32 * (1 - (y - 5.1) / 2.05) + 0.03; D.box(0, y, 0, 0.07, 0.07, r * 2, side); D.box(0, y, 0, r * 2, 0.07, 0.07, side); } D.cyl(0, 0, 6.95, 7.45, 0.09, 0.05, 8, tan, G); D.ball(0, 7.55, 0, 0.1, 0.13, 0.1, 7, 0xfff3d6, M.LAMP);
+    // Bronze plaque of the walk, on the side of the sidewalk.
+    D.box(0.5, 1.45, 0, 0.12, 0.95, 0.66, 0x5b4527, G); D.box(0.57, 1.66, 0, 0.03, 0.34, 0.3, metal, G); for (let i = 0; i < 4; i++) D.box(0.57, 1.38 - i * 0.08, 0, 0.02, 0.025, 0.46 - (i % 2) * 0.08, metal, G);
+    p.post(0, 0, 0.62, -0.2, 7);
   }
 };
 
@@ -46,23 +54,6 @@ export function townHall(k: Kit) {
   s.board(9, 0.7, (c, W, H) => { box(c, 0, 0, W, H, '#cfc4ab'); write(c, 'TOWN HALL STATION', W / 2, H / 2, W * 0.9, H * 0.74, '#4a4336', { font: SERIF, weight: 700 }); }, 0.09, 4.4, -6); s.draw.box(0.035, 4.4, -6, 0.07, 0.8, 9.2, st, M.STONE, 'k');
 }
 
-/** Thousands of strips of cloth tied to the school fence. */
-export function fabric(k: Kit) {
-  const p = k.at(446.5, -2353.5), D = p.draw, pts: [number, number][] = [[0, -24], [0, 0], [-29.5, 0.6]], cols = ['#d8382f', '#f08a2c', '#f2c93a', '#4fa64b', '#2f86c5', '#6a4fa3', '#e0609a', '#f3efe4', '#2aa79b'];
-  for (let i = 0; i + 1 < pts.length; i++) {
-    const [ax, az] = pts[i], [bx, bz] = pts[i + 1], l = Math.hypot(bx - ax, bz - az), n = Math.round(l / 3), t = Math.atan2(bx - ax, bz - az);
-    for (let j = 0; j < n; j++) {
-      const f = (e: number): [number, number] => [ax + ((bx - ax) * e) / n, az + ((bz - az) * e) / n], [x0, z0] = f(j), [x1, z1] = f(j + 1), y0 = p.under(x0, z0), y1 = p.under(x1, z1);
-      D.beam([x0, y0, z0], [x0, y0 + 1.75, z0], 0.07, 0x8f9698); if (j === n - 1) D.beam([x1, y1, z1], [x1, y1 + 1.75, z1], 0.07, 0x8f9698); D.beam([x0, y0 + 1.72, z0], [x1, y1 + 1.72, z1], 0.05, 0x8f9698);
-      p.board(l / n, 1.6, (c, W, H) => { // the mesh, and rags in bands of colour
-        c.clearRect(0, 0, W, H); const r = (q: number) => { const v = Math.sin(q * 12.9898 + j * 7.7 + i) * 43758.5453; return v - Math.floor(v); };
-        for (let a = 0; a < 30; a++) for (let b = 0; b < 15; b++) { const q = a * 31 + b; if (r(q) < 0.1) continue; const x = (W * a) / 30, y = H * (0.03 + b * 0.062); c.fillStyle = cols[(Math.floor((a + b * 0.8 + j * 30) / 5) + (r(q + 5) < 0.25 ? 3 : 0)) % cols.length]; c.save(); c.translate(x + W / 60, y); c.rotate((r(q + 2) - 0.5) * 0.5); c.fillRect(-W * 0.013, 0, W * 0.026, H * (0.09 + 0.07 * r(q + 3))); c.restore(); }
-      }, (x0 + x1) / 2, (y0 + y1) / 2 + 0.9, (z0 + z1) / 2, { a: t, both: true, cut: true, key: `rag${j % 3}`, px: 100 });
-      p.fence(x0, z0, x1, z1, Math.min(y0, y1) - 0.2, Math.max(y0, y1) + 1.75);
-    }
-  }
-}
-
 /** Alta Vista Terrace: twenty houses on each side, and number one on the left is the twin of number twenty on the right. */
 export function altaVista(k: Kit) {
   const Z = [-3469.5, -3477, -3484, -3491.6, -3499.2, -3506.6, -3513.9, -3521.2, -3528.4, -3536, -3543.4, -3550.4, -3557.7, -3565.2, -3572.6, -3579.8, -3587, -3594.7, -3602, -3609.8];
@@ -91,31 +82,46 @@ export function altaVista(k: Kit) {
   for (const [x, z, a] of [[-533.8, -3463.6, -Math.PI / 2], [-537.6, -3617.6, Math.PI / 2]]) { const p = k.at(x, z, a), D = p.draw; for (const s of [1, -1]) D.beam([0, 0, s * 0.75], [0, 1.9, s * 0.75], 0.09, 0x23302b); D.box(0, 1.5, 0, 0.08, 0.95, 1.9, 0x23302b); for (const f of [0, Math.PI]) p.board(1.75, 0.82, (c, W, H) => { box(c, 0, 0, W, H, '#5a4a2c'); write(c, 'ALTA VISTA TERRACE', W / 2, H * 0.36, W * 0.88, H * 0.3, '#e9d9a8', { font: SERIF, weight: 700 }); write(c, 'CHICAGO LANDMARK', W / 2, H * 0.7, W * 0.7, H * 0.17, '#e9d9a8', { weight: 600 }); }, f ? -0.05 : 0.05, 1.5, 0, { a: f, px: 150, key: 'alta' }); p.block([[-0.06, -0.95], [0.06, -0.95], [0.06, 0.95], [-0.06, 0.95]], 0, 2); }
 }
 
-/** Wunder's Cemetery: rows of old stones under the trees, and a gate on Clark Street. In two halves, or building it would be felt. */
+/** Wunder's Cemetery, since 1859: stones of every size over the whole ground, in strips from west to east so that no strip is felt when it is built. */
+const YARD: XZ[] = [[-994, -3806], [-986, -3791], [-946, -3727], [-773, -3730], [-771, -3630], [-587, -3633], [-592, -3814]];
 export const wunders = (from: number, to: number) => (k: Kit) => {
-  const W = k.g.world, st = [0xb9b4a8, 0xa39e93, 0xc9c4b6, 0x8f8a80, 0x9b8074];
-  let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 26; i++) for (let j = 0; j < 40; j++) {
-    const x = -742 + i * 5 + (rnd() - 0.5) * 0.8, z = -3778 + j * 3.4 + (rnd() - 0.5) * 0.7, r = rnd(), h = rnd(), kind = rnd();
-    if (r < 0.52 || i < from || i >= to || Math.hypot(x + 690, z + 3700) > 82) continue;
+  const W = k.g.world, st = [0xb9b4a8, 0xa39e93, 0xd3cec2, 0x8f8a80, 0x9b8074, 0x5b5a5c, 0xc4bca8], inside = (x: number, z: number) => { let o = false; for (let i = 0, j = YARD.length - 1; i < YARD.length; j = i++) { const [a, b] = YARD[i], [e, f] = YARD[j]; if (b > z !== f > z && x < ((e - a) * (z - b)) / (f - b) + a) o = !o; } return o; };
+  let seed = 5 + Math.round(from + 2000); const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let x0 = from; x0 < to; x0 += 5.2) for (let z0 = -3812; z0 < -3630; z0 += 4.4) {
+    const x = x0 + (rnd() - 0.5) * 1.5, z = z0 + (rnd() - 0.5) * 1.1, r = rnd(), h = rnd(), kind = rnd(), tint = rnd();
+    if (r < 0.42 || !inside(x, z) || Math.hypot(x + 960, z + 3746) < 9) continue;
     k.look(x, z);
     const s = W.surface(x, z);
     if (s.cls < 11 || s.cls > 14) continue;
     const q = W.collision.resolve(x, z, s.y, s.y + 1.2, 0.9, 0.2);
     if (q.hx || q.hz) continue;
-    const p = k.at(x, z, (rnd() - 0.5) * 0.08, s.y), D = p.draw, c = st[Math.floor(rnd() * 5)];
-    if (kind < 0.05) { D.box(0, 0.35, 0, 1.0, 0.8, 1.0, c, M.STONE, 'b'); D.cyl(0, 0, 0.75, 3 + h, 0.36, 0.2, 4, c, M.CONCRETE); D.cyl(0, 0, 3 + h, 3.4 + h, 0.2, 0.01, 4, c); p.post(0, 0, 0.55, 0, 3); }
-    else if (kind < 0.13) { D.box(0, 0.2, 0, 0.5, 0.5, 0.8, c, M.STONE, 'b'); D.box(0, 1.15, 0, 0.17, 1.5, 0.2, c); D.box(0, 1.4, 0, 0.17, 0.2, 0.8, c); p.post(0, 0, 0.35, 0, 1.8); }
-    else if (kind < 0.55) { const w = 0.6 + h * 0.3, t = 0.55 + h * 0.4; D.box(0, t / 2 - 0.1, 0, 0.18, t + 0.2, w, c, 0, 'tb'); for (let e = 0; e < 4; e++) { const a = (Math.PI * e) / 4, b = (Math.PI * (e + 1)) / 4, v = (g: number, u: number) => [u, t + Math.sin(g) * w * 0.4, -Math.cos(g) * w / 2]; D.quad([0.09, t, 0], [0.09, t, 0], v(a, 0.09), v(b, 0.09), c); D.quad([-0.09, t, 0], [-0.09, t, 0], v(b, -0.09), v(a, -0.09), c); D.quad(v(a, 0.09), v(a, -0.09), v(b, -0.09), v(b, 0.09), c, 0, true); } p.post(0, 0, 0.3, 0, 0.9); }
-    else { const w = 0.7 + h * 0.6, t = 0.5 + h * 0.35; D.box(0, 0.08, 0, 0.5, 0.3, w + 0.25, c, 0, 'b'); D.box(0, 0.2 + t / 2, 0, 0.26, t, w, c, M.CONCRETE, 'b'); p.block([[-0.2, -w / 2], [0.2, -w / 2], [0.2, w / 2], [-0.2, w / 2]], 0, t + 0.2); }
+    const p = k.at(x, z, (rnd() - 0.5) * 0.1, s.y), D = p.draw, c = st[Math.floor(tint * 7)], pale = st[2];
+    if (kind < 0.1) { // obelisk on two steps
+      const t = 2.6 + h * 2.2; D.box(0, 0.12, 0, 1.25, 0.4, 1.25, c, M.CONCRETE, 'b'); D.box(0, 0.62, 0, 0.8, 0.6, 0.8, c, M.CONCRETE, 'b'); for (let e = 0; e < 4; e++) { const a = e * (Math.PI / 2) + Math.PI / 4, b = a + Math.PI / 2, v = (g: number, y: number, w: number) => [Math.cos(g) * w, y, Math.sin(g) * w]; D.quad(v(b, 0.92, 0.42), v(a, 0.92, 0.42), v(a, t, 0.27), v(b, t, 0.27), c, M.CONCRETE); D.quad(v(b, t, 0.27), v(a, t, 0.27), [0, t + 0.3, 0], [0, t + 0.3, 0], c, M.CONCRETE); } p.post(0, 0, 0.62, 0, 2.6);
+    } else if (kind < 0.19) { // pedestal with an urn or a ball
+      const t = 1.1 + h * 0.9; D.box(0, 0.12, 0, 1.05, 0.4, 1.05, c, M.CONCRETE, 'b'); D.box(0, 0.3 + t / 2, 0, 0.62, t, 0.62, c, M.CONCRETE, 'tb'); D.box(0, 0.36 + t, 0, 0.84, 0.14, 0.84, c, M.CONCRETE); if (h > 0.5) { D.cyl(0, 0, 0.42 + t, 0.62 + t, 0.1, 0.1, 6, c); D.ball(0, 0.82 + t, 0, 0.24, 0.26, 0.24, 7, c); } else { D.box(0, 0.42 + t + 0.65, 0, 0.44, 1.3, 0.44, c, M.CONCRETE, 'b'); D.box(0, 0.42 + t + 1.34, 0, 0.6, 0.12, 0.6, c); D.ball(0, 0.42 + t + 1.6, 0, 0.2, 0.26, 0.2, 7, c); } p.post(0, 0, 0.5, 0, t + 0.5);
+    } else if (kind < 0.24) { D.box(0, 0.2, 0, 0.5, 0.5, 0.8, c, M.STONE, 'b'); D.box(0, 1.15, 0, 0.17, 1.5, 0.2, c); D.box(0, 1.4, 0, 0.17, 0.2, 0.8, c); p.post(0, 0, 0.35, 0, 1.8); }
+    else if (kind < 0.5) { const w = 0.55 + h * 0.3, t = 0.55 + h * 0.45, m = tint > 0.5 ? pale : c, v = (g: number, u: number) => [u, t + Math.sin(g) * w * 0.4, -Math.cos(g) * w / 2]; D.box(0, t / 2 - 0.1, 0, 0.16, t + 0.2, w, m, 0, 'tb'); for (let e = 0; e < 3; e++) { const a = (Math.PI * e) / 3, b = (Math.PI * (e + 1)) / 3; D.quad([0.08, t, 0], [0.08, t, 0], v(a, 0.08), v(b, 0.08), m); D.quad([-0.08, t, 0], [-0.08, t, 0], v(b, -0.08), v(a, -0.08), m); D.quad(v(a, 0.08), v(a, -0.08), v(b, -0.08), v(b, 0.08), m); } p.block([[-0.15, -w / 2], [0.15, -w / 2], [0.15, w / 2], [-0.15, w / 2]], 0, t + 0.2); }
+    else if (kind < 0.76) { const w = 0.75 + h * 0.75, t = 0.5 + h * 0.4; D.box(0, 0.06, 0, 0.52, 0.28, w + 0.28, tone(c), 0, 'b'); D.box(0, 0.2 + t / 2, 0, 0.27, t, w, c, tint > 0.6 ? G : M.CONCRETE, 'b'); p.block([[-0.22, -w / 2], [0.22, -w / 2], [0.22, w / 2], [-0.22, w / 2]], 0, t + 0.2); }
+    else D.box(0, 0.05, 0, 0.42, 0.14, 0.7, c, M.CONCRETE, 'b'); // flat marker in the grass
+    if (h > 0.9 && kind > 0.24) for (let e = 0; e < 3; e++) D.ball(0.3, 0.12 + (e % 2) * 0.06, -0.12 + e * 0.12, 0.05, 0.06, 0.05, 4, [0xc8455a, 0xe9e4da, 0xe0b23b][e]);
   }
 };
+const tone = (c: number) => ((c >> 1) & 0x7f7f7f) + ((c >> 2) & 0x3f3f3f);
+
+/** The way in from Clark Street: a drive between two plain posts with the iron leaves standing open, a fence, and the white board with the rules. */
 export function wundersGate(k: Kit) {
-  const p = k.at(-964.4, -3757.9, Math.PI + 0.53), D = p.draw;
-  for (const s of [1, -1]) { plinth(p, 0, s * 3.4, 1.1, 1.1, 3.4, LIME); D.ball(0, 3.8, s * 3.4, 0.38, 0.38, 0.38, 12, LIME); }
-  for (let i = 0; i < 10; i++) { const a = (Math.PI * i) / 10, b = (Math.PI * (i + 1)) / 10; D.beam([0, 3.5 + Math.sin(a) * 1.5, -Math.cos(a) * 3.2], [0, 3.5 + Math.sin(b) * 1.5, -Math.cos(b) * 3.2], 0.09, 0x23282a); }
-  p.board(5.2, 0.7, label('WUNDER’S CEMETERY', '#e9e2cc', '#23282a', { font: SERIF, weight: 700 }), 0.06, 3.75, 0, { px: 110 }); D.box(0, 3.75, 0, 0.1, 0.76, 5.3, 0x23282a); p.board(5.2, 0.7, label('WUNDER’S CEMETERY', '#e9e2cc', '#23282a', { font: SERIF, weight: 700 }), -0.06, 3.75, 0, { a: Math.PI, px: 110 });
-  railing(p, [[0, 4], [0, 26]], 1.5); railing(p, [[0, -26], [0, -4]], 1.5);
+  const p = k.at(-960.4, -3746.4, Math.PI + 0.52), D = p.draw, iron = 0x23282a;
+  for (const s of [1, -1]) {
+    const y = p.under(0, s * 3.2); D.box(0, y + 1, s * 3.2, 0.62, 2.2, 0.62, LIME, M.STONE, 'b'); D.box(0, y + 2.16, s * 3.2, 0.8, 0.14, 0.8, LIME, M.CONCRETE); D.ball(0, y + 2.42, s * 3.2, 0.24, 0.24, 0.24, 10, LIME); p.bump(-0.31, 0.31, s * 3.2 - 0.31, s * 3.2 + 0.31, y - 0.2, y + 2.2);
+    // Leaf of the gate, folded back along the drive.
+    const q = (e: number, h: number) => { const x = -0.35 - e * 2.6, z = s * (2.95 + e * 0.25); return [x, p.under(x, z) + h, z]; }; for (const h of [0.18, 1.1, 1.72]) D.beam(q(0, h), q(1, h), 0.05, iron); for (let i = 0; i <= 13; i++) D.beam(q(i / 13, 0.1), q(i / 13, 1.72 + (i % 2 ? 0.16 : 0.04)), i % 13 ? 0.028 : 0.07, iron); const a = q(0, 0), b = q(1, 0); p.fence(a[0], a[2], b[0], b[2], a[1] - 0.2, a[1] + 1.8);
+  }
+  railing(p, [[0, 3.6], [0, 22]], 1.5); railing(p, [[0, -50], [0, -3.6]], 1.5);
+  // The board, white wood, readable from the sidewalk; asters round its feet.
+  const x = -1.7, z = -6.6, y = p.under(x, z), white = 0xf1efe8; for (const s of [1, -1]) { D.box(x, y + 1.25, z + s * 0.78, 0.13, 2.7, 0.13, white, 0, 'b'); D.box(x, y + 2.64, z + s * 0.78, 0.2, 0.08, 0.2, white); p.post(x, z + s * 0.78, 0.12, y, y + 2.6); } for (const h of [0.74, 2.36]) D.box(x, y + h, z, 0.1, 0.14, 1.6, white); D.box(x, y + 1.55, z, 0.07, 1.5, 1.44, white);
+  p.board(1.36, 1.44, (c, W, H) => { box(c, 0, 0, W, H, '#fbfaf5'); c.strokeStyle = '#4a4a48'; c.lineWidth = 2; c.strokeRect(6, 6, W - 12, H - 12); write(c, 'WELCOME TO', W / 2, H * 0.12, W * 0.4, H * 0.06, '#2b2b2a', { weight: 600 }); write(c, 'WUNDER’S CEMETERY', W / 2, H * 0.24, W * 0.84, H * 0.1, '#1d1d1c', { weight: 800 }); write(c, 'FOUNDED 1859', W / 2, H * 0.35, W * 0.36, H * 0.05, '#2b2b2a', { weight: 600 }); box(c, W * 0.14, H * 0.43, W * 0.72, H * 0.1, '#e9e6dc'); write(c, 'OPEN DAILY 8 TO 4:30', W / 2, H * 0.48, W * 0.64, H * 0.065, '#1d1d1c', { weight: 700 }); ['WALK SLOWLY. DRIVE SLOWER.', 'THE STONES ARE OLDER THAN THE STREET LAMPS.', 'PLEASE LEAN ON NEITHER.'].forEach((t, i) => write(c, t, W / 2, H * (0.64 + i * 0.1), W * 0.84, H * 0.05, '#4a4a48', { weight: 600 })); }, x + 0.045, y + 1.55, z, { px: 230 });
+  for (let i = 0; i < 9; i++) { const u = x + 0.35 + ((i * 0.37) % 0.6), v = z - 1.1 + i * 0.27, g = p.under(u, v); D.ball(u, g + 0.16, v, 0.24, 0.26, 0.24, 6, i % 2 ? 0x5f7f3c : 0x6f8a45, M.FOLIAGE, -0.1); if (i % 2) D.ball(u + 0.1, g + 0.42, v, 0.07, 0.06, 0.07, 4, 0x9a7ac0); }
 }
 
 /** Name board of a city park, two posts and a panel. */
