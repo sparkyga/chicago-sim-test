@@ -31,6 +31,16 @@ Look up real shapes with the map tool (Python in `.venv`, data in `data/work`, w
 
 `name REGEX` finds by name, `ground X Z` gives the bare ground height.
 
+## Past the edge
+
+The city goes on past the line, to be seen and not reached:
+
+- The first 370 m are the map itself, in full detail: streets, houses, trees, parked cars, traffic (`CONTENT_MARGIN` in `pipeline/common.py`).
+- Then comes `World.beyond` (`src/world/beyond.ts`, data in `public/data/beyond`, made by `pipeline/build_beyond.py`): single houses near the map, rows of houses and clumps of trees farther out, and in the distance only what is tall. How far each goes depends on the height of the eye, see `FULL` and `LITE` at the top of the file. It loads after the first picture and nothing in it is solid. The map draws its own far side with the same rows, clumps and lamps, so both sides of the line look alike.
+- Downtown towers are in `skyline.bin`. The ones with a shape of their own are listed in `HAND` (`pipeline/common.py`), so that nothing else draws them.
+- When the map grows, chunks and streets get other numbers and tracks begin elsewhere. Give places in world metres, or in metres from a station, never as a number of a chunk or a street or as metres from the start of a track.
+- The order of the steps is in `pipeline/build.sh`. After a change to ground, houses or trees near the edge: `beyond_houses.py`, `build_skyline.py`, `build_beyond.py`, `write_chunks.py`. For ground alone `build_beyond.py plan` and `write_chunks.py` will do.
+
 ## Custom buildings
 
 These eight have no drawn walls near the player, so a module has to draw them completely, roof included: `r17238872` Wrigley Field, `w209908896` Music Box, `r2826708` Elks Memorial, `w23986733` Conservatory, `w210686223` Kovler Lion House, `w417380833` North Avenue Beach House, `w210321765` The Wieners Circle, `w186667195` the Honeycomb. The list is `CUSTOM` in `pipeline/common.py`. All other buildings are drawn from data; give them signs and details on top, and keep additions at least 3 cm off the wall.
@@ -326,11 +336,16 @@ The suites `border` (what stands there, who gets past), `over-land`, `over-gates
 ## Animals and traffic
 
 - City animals place themselves by ground, hour, season and weather. An outline in `SHUT` (`src/landmarks/animals/land.ts`) keeps them out of a place. A spot in `HAUNTS` (`census.ts`) makes sure a kind is found there.
+- `pipeline/network.py` is the one place that knows the streets: how wide they are, how lanes divide them, which junction has lights or stop signs, and which light belongs to which program. Paint (`paint_streets.py`), signs, lamps and parked cars (`build_curbs.py`) and traffic (`build_streets.py`) all ask it, so they cannot disagree. Lights are one byte: program and start. `light()` in `src/landmarks/street/net.ts`, code 14 in `src/render/materials.ts` and `tests/tools/streets.mjs` read it with the same table.
+- After a change to ground, bridges or street furniture, run `build_curbs.py`, `build_streets.py` and `write_chunks.py` again, in this order. `grade_streets.py` lays streets anew that would climb a bank; it reads `dem0.npy`, the ground as surveyed, and writes `dem.npy`, which everything after it uses.
+- `node tests/tools/streets.mjs --max 20` looks for things that stand where they should not, over the whole map, in ten seconds: parked cars on ramps, crosswalks or in walls, signs in the roadway, streets without lamps, lights that give two streets green. `npm test` runs it too.
+- `node tests/tools/tour.cjs spots.json outdir` takes pictures from a list of places, on contact sheets, to compare before and after.
+- `SIM_SECS=600 SIM_SPOTS=20 node tests/sim/run.mjs traffic` watches the traffic for ten minutes at each of twenty places: nothing may touch, slide sideways, turn on the spot, vanish in view or stand still for ever.
+- Someone or something that stands in a street stops the traffic there. A vehicle that shall be driven around goes into `street.traffic.obstacles` as `left`.
 - Every animal moves on bones from `src/anim`. `Steps` puts the feet down and leaves them there, `Quad` (four legs), `Fowl` (birds) and `Seal` carry the body over them. Nothing is played back: you say where the animal is, what it does and what it looks at, and the body follows. A new kind needs a drawn `Model` with named joints (`zoo/furred.ts`, `hoofed.ts`, `feathered.ts`), a line in `zoo/kinds.ts` and, if it does not walk like a horse of its size, one in `zoo/manners.ts`. City animals have theirs in `animals/kinds.ts`.
 - What an animal holds is a `Stance` (four legs) or a `Bearing` (birds): a few named numbers, 0 is standing as drawn. Postures for the zoo are in `zoo/stances.ts`, for birds in `anim/poise.ts`.
 - Bones are worked out every frame close by, less often farther off, and now and then out of the picture (`src/anim/view.ts`). Keep it that way: a phone cannot pose forty animals sixty times a second.
 - A dog belongs to somebody who walks by (`animals/dogs.ts`). `Dogs.post()` gives one to a local who stands in a place.
-- Cars and pedestrians follow `public/data/streets.bin`. After a change to ground, bridges or street furniture, run `pipeline/build_streets.py` again, then `pipeline/write_chunks.py`.
 - `CLOSED.box = [x0, x1, z0, z1]` (`src/landmarks/street/closed.ts`) closes a piece of street for a game or a party. Cars and strollers in it are gone at once, so do it behind a cut of the camera; nobody turns into it until the box is `null` again.
 - Things that move and are solid go into `g.world.collision.moving`. Add and remove only your own.
 
@@ -382,6 +397,12 @@ node tests/sim/run.mjs pins people
 
 ```bash
 node tests/tools/sketch.mjs /tmp/out.png --holes --cols 3 look:-590,10,-3010,-545,16,-3075 me:2067,655,-2.95,0
+```
+
+`tests/tools/cost.mjs` counts what a view costs, also without a browser: triangles and draw calls, with `--by` for each material, with `--near 320` as on a phone. Compare a few views before and after a change to anything that is drawn everywhere.
+
+```bash
+node tests/tools/cost.mjs --by free:-566,-3230,1.7,1.57,0 cam:0,324,1033,3.14,-0.15
 ```
 
 `tests/tools/strip.mjs` draws film strips of people the same way, also in a few seconds: gestures, walking at any speed, the modes of `People`, riders, recorded movement, a `Pose` or bones turned by your own code, and moments from the game (`tests/sim/scenes.mjs`, add yours). Movement cannot be judged from one picture: look at a strip from the side and from three quarters, with `--trail` and `--curves`, before you call a move finished. Its first lines explain everything.

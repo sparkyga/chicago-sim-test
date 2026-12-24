@@ -65,11 +65,22 @@ function build(g: Game, st: Stretch, i: number, net: Net, loose: Loose, glow: Gl
   const W = g.world, S = st.side, k = new Kit(g, st.x, st.z), rnd = dice(977 + i * 7919), h: Haul = { bits: [], lamps: [], crew: [], rnd }, id = `edge:${i}`;
   // +x of a zone points into the city, and its +z is this way along the side:
   const a = Math.atan2(S.nz, -S.nx), dir = Math.sign(S.ux * S.nz - S.uz * S.nx) || 1;
+  /** A ramp between concrete walls is only as wide as they leave it. */
+  const between = (o: Opening): [number, number] => {
+    const walled = (s: number) => { const [x, z] = point(S, s), y = W.surface(x, z).y; if (W.classAt(x, z) !== C.HIGHWAY) return false; const q = W.collision.resolve(x, z, y, y + 1.7, 0.15, 0.3); return !!(q.hx || q.hz); };
+    let a = o.s0, b = o.s1;
+    for (let e = 0.1; e < 2; e += 0.2) { if (walled(o.s0 + e)) a = o.s0 + e + 0.2; if (walled(o.s1 - e)) b = o.s1 - e - 0.2; }
+    return [a, b];
+  };
   const zone = (s: number, skew = 0, up = false) => { const [x, z] = point(S, s); return new Zone(k, k.at(x, z, a), h, skew * dir, up); };
 
   for (const o of st.list) {
     if (o.steep && !o.open) continue;
-    const up = o.way === 'fast' || o.way === 'rail', Z = zone((o.s0 + o.s1) / 2, o.skew, up), half = (o.s1 - o.s0) / 2, m = o.i % 2 ? 1 : -1;
+    const up = o.way === 'fast' || o.way === 'rail', [s0, s1] = o.idle ? between(o) : [o.s0, o.s1], Z = zone((s0 + s1) / 2, o.skew, up), half = (s1 - s0) / 2;
+    // The way past is on alternate sides, but not where a bank begins at the edge of the street: a car would squeeze over its foot.
+    const lift = (e: number) => { const [x, z] = point(S, (s0 + s1) / 2 + dir * e * (half - 0.4)), [u, w] = point(S, (s0 + s1) / 2); return W.surface(x, z).y - W.surface(u, w).y; };
+    let m = o.i % 2 ? 1 : -1;
+    if (o.way === 'street' && !o.open && lift(m) > 0.6 && lift(-m) < 0.4) m = -m;
     if (o.way === 'street') { if (o.open) open(Z, o, half, m, lanes(net, o, a, dir)); else side(Z, o, half, m); } else if (o.way === 'alley') side(Z, o, half, m);
     else if (o.way === 'fast') { if (half > 6) fast(Z, o, half, m, lanes(net, o, a, dir), GANTRY[o.i % GANTRY.length]); } else if (o.way === 'rail') rail(Z, o, half, !aloft(g, o)); else if (o.way === 'river') river(Z, o, half, m); else trail(Z, o, half, m);
   }
