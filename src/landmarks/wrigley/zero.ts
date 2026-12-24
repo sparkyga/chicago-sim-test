@@ -100,12 +100,12 @@ export function zero(g: Game, house: House): Zero {
       },
       done: (full) => {
         const was = t; t = null; if (was === null) return;
-        body.remove('story', 'still'); real(true); DOWN.value = 0; GLOW.value = bright; lamps(true); cast?.pose(-1); if (props) { props.lap.visible = props.bib.visible = false; props.blanket.visible = true; }
+        body.remove('story', 'still'); real(true); if (!g.first) P.pitch = -0.1; DOWN.value = 0; GLOW.value = bright; lamps(true); cast?.pose(-1); if (props) { props.lap.visible = props.bib.visible = false; props.blanket.visible = true; }
         repaint('left'); repaint('right'); closing = touch('board', (c) => { plates.close(c.canvas, (q) => { plain(q, 1280, 480); }); return false; }) ? 0 : null;
         if (full) { thanks = g.quests.has(ID) ? 1.2 : 4.5; g.quests.complete(ID); }
       },
     });
-    act.game = ID; P.pitch = g.first ? up : 0;
+    act.game = ID; P.pitch = up; // also from behind the chair, or V would show the grass
   };
 
   g.each.push((dt) => {

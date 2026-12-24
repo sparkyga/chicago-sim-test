@@ -72,7 +72,7 @@ export function siren(g: Game) {
   let t: number | null = null, again: number | null = null, pull = 0, told = 0, people: (Person & { s?: Sleeper })[] = [], barks: [number, number, number, number][] = [], signed = false, gaze = 0;
   let site: { arm: THREE.Object3D; drum: THREE.Object3D; doors: THREE.Object3D[]; pane: THREE.Object3D; sign: THREE.CanvasTexture; brush: THREE.Object3D } | null = null;
   g.quests.add({ id: ID, name: 'It is only the South Side', secret: true, xp: 75, hint: 'There is a lever that says do not.', what: 'Woke up the North Side for a pennant.' });
-  g.news.add({ id: ID, ad: 'WHOEVER PULLED IT: we were asleep.', head: 'SIREN AT NIGHT. NOT THE END. WORSE.', when: (d) => !!d.quests[ID] });
+  g.news.add({ id: ID, ad: 'WHOEVER PULLED IT: we were asleep.', head: 'SIREN AT NIGHT. NOT THE END. WORSE.' });
 
   const draw = (c: CanvasRenderingContext2D, w: number, h: number) => {
     // Enamel, painted over so often that the letters are soft, and one line that is newer than the rest.

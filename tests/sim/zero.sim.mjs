@@ -86,6 +86,10 @@ const calm = () => {
   t.ok(away === 'away' && none !== 'Sit down' && offered() === 'Sit down', 'while somebody else has the park it is folded at the wall, and back afterwards');
 }
 {
+  // V in the middle: one looks at the board and not at the grass.
+  store.data.camera.foot = 'third'; await sit(); G.act.cues.skip(20); s.run(0.4); s.tap('KeyV'); s.run(0.5); const first = G.first, pitch = P.pitch; s.tap('KeyV'); s.run(0.3); s.tap('KeyE'); s.run(2.4); t.ok(first && pitch > 0.3 && pitch < 0.55 && P.pitch < 0.1, `V looks up at the board (${pitch.toFixed(2)}), and whoever gets up looks ahead again`);
+}
+{
   await chair(); G.claims.take('waveland', 'siren'); s.run(0.2); const n = s.said.length; s.tap('KeyE'); await pause(2); s.run(0.2); const no = !G.act && s.said.slice(n).some((l) => String(l).includes('Not now')); G.claims.give('waveland', 'siren');
   t.ok(no, 'while the siren howls next door a hand says not now');
 }
