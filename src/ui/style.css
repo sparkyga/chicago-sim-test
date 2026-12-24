@@ -458,6 +458,9 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .is-touch .card { padding: 22px 22px 18px; }
 .is-touch .card h1 { font-size: 46px; }
 
+/* A round of a small game, an act with `game`: the picture belongs to it. What it says moves up to where the map was. */
+.is-touch.playing :is(.mini, .xp, .topkeys, .tl) { display: none; }
+
 @media (orientation: portrait) {
   .is-touch .note { max-width: calc(100vw - 152px); } /* clear of the keys on the right, however many lines there are */
   /* Held upright it stands above the round buttons, which take two rows, or three from the fifth button on. */
@@ -470,6 +473,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
   .is-touch .hud:has(.ride:not([hidden])) .gains { margin-top: 62px; } /* XP lines go below the panel of a game or a vehicle */
   .is-touch .topkeys { flex-direction: column; }
   .is-touch .br { right: auto; left: calc(var(--edge) + env(safe-area-inset-left)); top: calc(var(--edge) + 150px + env(safe-area-inset-top)); justify-items: start; }
+  .is-touch.playing .br { top: calc(var(--edge) + env(safe-area-inset-top)); }
   /* Between the XP card and the buttons, and growing upward, away from the messages below it. */
   .is-touch .arrive { top: auto; bottom: calc(388px + env(safe-area-inset-bottom)); left: 54%; width: calc(100vw - 172px); }
   .is-touch .hud:has(.ride:not([hidden])) .arrive { bottom: calc(342px + env(safe-area-inset-bottom)); } /* below the panel of a game or a vehicle */
@@ -511,6 +515,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 @media (orientation: landscape) and (max-height: 480px) {
   .is-touch .topkeys { right: calc(var(--edge) + 108px + env(safe-area-inset-right)); top: calc(var(--edge) + env(safe-area-inset-top)); }
   .is-touch .br { top: calc(var(--edge) + 67px + env(safe-area-inset-top)); }
+  .is-touch.playing .br { right: auto; left: calc(var(--edge) + env(safe-area-inset-left)); top: calc(var(--edge) + env(safe-area-inset-top)); }
   .is-touch .ring { --r: 112px; width: 316px; height: 316px; }
   .is-touch .hub { width: 130px; font-size: 21px; }
   /* Below the sign and the keys, beside the XP card. */
