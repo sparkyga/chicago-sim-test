@@ -50,7 +50,7 @@ Not touched for lack of a photo that surely shows the building: Galilee Baptist 
 
 ## Checks
 
-- `tsc` clean. The state of the last hand-in passed `book` 4/4 and `free` 12/12; `fronts` 9/9 and `visit` 12/12 ran before its last small changes.
-- `houses` 3/4: after merging the common branch it names five spots, all of other parts: waller, nnskinner, archery, nnjoseph, grounds:clark. None of North Center.
+- `tsc` clean. The last state passed `book` 4/4 and `fronts` 9/9. `free` 12/12 ran just before the bay of the greystone on Roscoe was added, `visit` 12/12 a little earlier.
+- `houses` 3/4: it names spots of other parts, none of North Center.
 - On foot in steps of half a metre, from the sidewalk and back: both tennis courts, the key basket, pool deck, playgrounds, dog park, field house and all doors listed above are reached.
 - Triangles close by, in a picture 720 high: Bell 10,000, St. Benedict 8,600 and its tower 4,400, Alcott 6,500, Jahn 6,400, the others under 3,000. That is over the 6,000 of the brief for Bell and St. Benedict; everything around any one place stays under 25,000.
