@@ -1,7 +1,7 @@
 # Music: studio, player, songs
 
 Branch `claude/v2-music`. Composers read `.v2/reports/music-1.md` and `music/README.md`. Builders read "Music" in `docs/building.md`.
-On this branch are all 33 songs, 74 MB: eleven of mine (below), seven of composer A, seven of B, eight of C (their reports: `composer-a.md`, `composer-b.md`, `composer-c.md`).
+On this branch are all 33 songs, 70 MB: eleven of mine (below), seven of composer A, seven of B, eight of C (their reports: `composer-a.md`, `composer-b.md`, `composer-c.md`).
 
 ## What there is
 
@@ -14,15 +14,15 @@ On this branch are all 33 songs, 74 MB: eleven of mine (below), seven of compose
 | --- | --- | --- | --- | --- |
 | First Light | lake, dawn | a question: two short notes that fall, a leap, one that hangs, a late step down; a cello asks it in the sun | 7.20 | 7.86 |
 | Side Street | houses, afternoon | a nylon guitar walks, a clarinet hums a tune five bars long | 7.37 | 8.22 |
-| Long Shadows | park, golden hour | the trailer's tune at half speed: three notes, a line, all of it once, a cloud, forgotten again | 7.51 | 8.25 |
+| Long Shadows | park, golden hour | a tune one knew from somewhere, at half speed: three notes, a line, all of it once, a cloud, forgotten again | 7.54 | 8.24 |
 | Porch Light | houses, night | electric piano asks, guitar answers; somebody walks past and whistles both as one tune | 7.37 | 8.15 |
 | High Rise | lake and park, night | every chord is a tower of fifths, the tune sinks from floor to floor | 7.32 | 8.01 |
 | Late Train | the L, night | a muted guitar counts in sevens over wheels in fours, a far trumpet, a cello that falls by half steps | 7.53 | 8.10 |
-| Rain Delay | rain | one E flat drips from first to last bar while the chords under it wander to E major and back | 7.28 | 7.95 |
-| Lake Effect | snow | a tune that only falls over a piano that only climbs; choir and one violin in the middle | 7.05 | 7.84 |
+| Rain Delay | rain | one E flat drips from first to last bar while the chords under it wander to E major and back | 7.30 | 7.96 |
+| Lake Effect | snow | a tune that only falls over a piano that only climbs; choir and one violin in the middle | 7.08 | 7.86 |
 | No Wake | on the water | in six; at anchor the bass never moves, under way it goes down step by step | 7.37 | 7.90 |
-| Full Ahead | races, on water first | the trailer's band at 126, everybody from the first bar | 7.72 | 8.35 |
-| Right on Red | races | the bass goes down four steps while the tune goes up four, each time twice as fast; a complete stop, a tunnel, two speeds at once | 7.72 | 8.25 |
+| Full Ahead | races, on water first | the trailer's band at 126, everybody from the first bar | 7.70 | 8.34 |
+| Right on Red | races | the bass goes down four steps while the tune goes up four, each time twice as fast; a complete stop, a tunnel, two speeds at once | 7.72 | 8.24 |
 
 The marks are the ear's. Measured the same way: the trailer 7.7 and 8.4, the middle of ambient, soundtracks and classical by people 6.8 to 7.2 and 7.3 to 7.5, the best tenth of them 7.6 and 8.2. The first versions of First Light and Late Train had 6.1 and 7.1, 6.9 and 7.0; both are written again from the first bar.
 
@@ -40,7 +40,7 @@ Pictures: `music-late-train.jpg`, `music-high-rise.jpg` and `music-right-on-red.
 - **No radio in the vehicles.** It would take songs of its own, about four for each of three stations, and there is no room left for them (see size).
 - **One song is kept back as a record (`disc`)**: Side B, the last one of the job "Day jobs". The other seven records of that job are songs that also come by themselves, so nobody misses them who does not search.
 - **The ear stays outside the repository** (4 GB, `ear.py --install`). It compares versions; it stops nothing. What stops a file are limits taken from 77 pieces by people, measured and not kept.
-- **Size.** 33 songs are 74 MB, 4 more than the brief's 60 to 70 for about 24. Nobody loads more than the song that plays, 2.2 MB on average. The check in `music.sim.mjs` stopped at 72 MB for everything; I changed it to what matters for a player: 2.5 MB a song on average, 3.6 for the largest, and 80 for all. Encoding everything one step lower would give 67 MB, and add as much to a repository of 558 MB that every machine clones.
+- **Size.** 33 songs, 70 MB, as the brief asks. The job "tunes" wrote twelve of them with MP3 quality 6 instead of 5 (`t.quality = 6` in the score), about an eighth smaller; the ear hears no difference. The check stops at 72 MB for all, at 2.5 MB a song on average and at 3.6 for the largest.
 
 ## How it was tested
 
@@ -51,8 +51,8 @@ Pictures: `music-late-train.jpg`, `music-high-rise.jpg` and `music-right-on-red.
 - **What fails in the same words on the common branch without my work:** `benches`, `hall`, `hawk`, `tinker` (at 444f462), and in the browser `jobs`: "there is a real gap between two parked cars", "carried back on foot and put between the cars" (at e14062df).
 - `wrigley` in the browser is a matter of luck since e14062df, with and without my work: the page sometimes grows to 6 GB and is killed. It is the suite and not the game. While somebody plays, memory stays at 1.4 GB (two minutes measured), and with a pause after each check the suite passes with 3.5 GB: it runs thousands of frames in one go.
 - `tsc` and the data tests pass. Every song passes every check of the studio. All 33 songs, also those of the composers, rendered with the present studio from an empty folder gave the same files byte for byte (16 minutes for all).
-- **Borrowed tunes.** Composer A had compared the tunes of set A with known melodies and asked for the same with the others. A reader who had written none of them did it for the other 26, from memory and against some 47,000 transcribed tunes. 17 places were close to a known tune, nine of them so close that a listener could notice, first of all the question of First Light ("Je te veux", "Edelweiss"). One or two notes of the figure are changed in 15 songs, also in those of composers B and C. The new figures were compared again, four of them changed once more. The marks of the ear are the same as before (0.03 at most). The list is in `music/README.md`, so that nobody brings them back.
-  Left as they are: a blues formula in Late Train, a falling scale in Leaf by Leaf, five notes of the violin in Lake Effect, three notes in Above Freezing. The tune of the trailer, which Long Shadows remembers, has its first five notes in common with "Secunda" from Skyrim and with "Uptown Girl". I left it alone. Nobody could compare Home Opener with "Go Cubs Go".
+- **Borrowed tunes.** Two people who had written none of them read the first 26 songs for likenesses to known melodies, at the same time and without knowing of each other: the job "tunes" (`tunes.md`, 15,700 files) and a helper of mine (about 47,000 transcribed tunes, among them many newer ones). Each found places the other had missed; both had First Light at the top ("Edelweiss", "Je te veux") and arrived at the same new question for it, note for note. What is here now is the version of "tunes" with what only my helper found: changes in No Wake, Porch Light, Once a Year, Nearly Midnight, the violin of Lake Effect, the vibraphone of Whose Turn Is It and the flute and harp of Best of Three. The combined figures were compared once more. The list of figures that are taken is in `music/README.md`.
+  Left as they are: a blues formula in Late Train, a falling scale in Leaf by Leaf, three notes in Above Freezing. Nobody could compare Home Opener with "Go Cubs Go".
 - Two critics read along. One read the scores like a teacher of composition, in three rounds; what it found is corrected in the scores. In one point I did not follow: the fast version of the tune in Right on Red stays in even steps, because the exact halving stumbles. One read the player and found twelve faults; each is mended and has a check.
 
 ## Wrong or approximate (for LOG.md)
@@ -76,5 +76,5 @@ Pictures: `music-late-train.jpg`, `music-high-rise.jpg` and `music-right-on-red.
 ## What the lead should decide
 
 1. **Let a person listen**: Porch Light, Late Train, Side Street and Bucket Brigade, about eleven minutes. A change to an instrument reaches every song that uses it, but each of them then has to be rendered, checked and balanced again: cheap now, expensive later.
-2. **Size.** 74 MB instead of 60 to 70, see above. If it has to be less, leave out two songs rather than encode everything again.
+2. **The trailer** has the same phrase that Long Shadows had: five steps of the Pokémon Center theme, and the beginning of "Secunda" from Skyrim. See `tunes.md`. It needs another line and a new sound track, or a decision to leave it.
 3. What the soundtrack still lacks: a busy street by day, and the L by day.
