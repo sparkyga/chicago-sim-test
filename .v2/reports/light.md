@@ -33,3 +33,38 @@ Branch `claude/v2-light`, common branch merged. Pictures: `light-before-after.jp
 
 `.v2/tools/light/sheet.cjs` (places by moods, or `place:mood` pairs, on one sheet), `cost.cjs` (time per picture, two servers one after the other), `pair.py` (before beside after).
 
+## Cost
+
+Software drawing at 480x270, phone settings (`viewRadius` 320), old against new, each the quickest of many pictures. Shares count, not milliseconds. **Nothing was measured on a real phone or graphics card.**
+
+| View | Change |
+|---|---|
+| side street: noon, night, rainy night | -5.7 %, -2.9 %, -6.3 % |
+| Clark and Belmont: noon, night, rainy night | -7.1 %, -1.8 %, -3.6 % |
+| South Pond: noon, golden hour | +1.9 %, +0.9 % |
+| lake from a boat: noon, golden hour | +7.2 %, -1.8 % (one run each) |
+| North Avenue Beach: noon, golden hour | +5.7 %, +4.5 % (best of 8 series; single series lie between -0.3 % and +16 %) |
+
+- Streets got cheaper because the sky is drawn last and only where the city leaves it open. Where half of the picture is sky and there is little else, the limit of 5 % is just reached or slightly passed. The first things to cut there: the high streaks (`uHigh`), then the glitter.
+- The streets and the pond were measured before the last merges and before the phone version was made shorter once more. About 10,000 to 12,000 triangles and 3 calls more: clouds, car shade, halos. No extra pass.
+
+## Tests
+
+- New headless suite `light`, 17 checks. It found two mistakes: clouds that grew by 40 % within a minute at noon, and moonlight that came on at once (that one was there before).
+- After the last merge: `tsc`, data 15 of 15, `light` 17, browser `shaders` 3, `green` 14. Before it, with the same code of the light: `visit` 12, browser `stream` 4, `phone` 54 of 55: the card of the clock and its daylight fail on the common branch too.
+- All 132 headless suites once, on commit 8ad91943 (before the last merge, three at a time beside browsers): 126 passed. The other six: `city`, `guests`, `net`, `traffic` and `visit` pass when they run alone; `stations` misses its 25 ms (25 to 31 ms here, 32 ms without any of this work). The full set was not run again after the last merge.
+- Earlier today: `glasshouse` 19, `live` 13, `places` 5. Failing on the common branch as well: `terrain` (two railings and wading at the beach, already on bc298de9) and `photo` (the button on the page with the controls).
+- The browser suite `green` failed by one point: it wants more than 12 colored points between hedges with and without their lights in December, and there were 82 to 70. The halos of the lamps are fainter on clear nights now, and it is 83 to 70. That is still right at the limit, here and on the common branch: any change of the light at dusk can tip it.
+- Looked at: a season patch, a blackout with `g.lamps.dark`, third person, phone settings. The time-lapse (`turning`) was not watched.
+
+## Decisions, and what is not right
+
+- The low sun never stands lower than 15° for shadows and light on the ground, or evening streets would be black. The disc in the sky is where it belongs.
+- Clouds throw no shadow on the city. That would cost something in every pixel.
+- Only cars and the player have the soft patch below them. People and animals do not: one more draw call for every crowd.
+- What a wet street mirrors are lamps and the nearest shop window, blurred, from the lamp raster of 4 m. Signs, traffic lights and cars are not in it. The strokes on the lake at night are made up, not a picture of the real windows.
+- Trees in the ponds are made up as well, in the color of the season. From high above their edge can look like a line.
+- No drops on the camera, no shimmer over hot streets (both need another pass), and headlights are as they were.
+- The beam beside the Drake stood on the Palmolive Building from 1930. Its height and pace are guessed. The Hancock has no beam.
+- Breath is only seen in third person. Leaves are 260 at most and come from no tree in particular.
+- Lit drops and the strokes on the lake take no notice of painted or darkened lamps.

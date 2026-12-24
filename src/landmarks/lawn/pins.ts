@@ -150,7 +150,7 @@ const BALLS = 10, CUT = 1.5, BEFORE = 2, WAIT = 5.1, DEAF = 0.6;
 /** Ten balls, each at a flag that lights up. */
 export function pins(g: Game, kit: Kit, o: Stand) {
   const T = teeOf(g, kit), sw = T.swing, P = g.player, bag = (sw.bag = new Bag(o.drop)), wind = mild(g.stage.conditions.wind), F: Field = { ...o.field, wind }, [bx, by, bz] = o.tee;
-  const far = o.pins.map((q) => hypot(q.x - bx, q.z - bz)), HOW = ['Hold Space to swing back, let go at the gold mark, tap when the ring is closed', 'Hold Swing, let go at the gold mark, tap when the ring is closed'] as const;
+  const far = o.pins.map((q) => hypot(q.x - bx, q.z - bz)), HOW = ['Hold Space, let go at the gold, tap when the ring closes', 'Hold Swing, let go at the gold mark, tap when the ring is closed'] as const;
   let phase: 'aim' | 'fly' | 'told' | 'card' = 'aim', left = BALLS, sum = 0, now = -1, last = -1, clock = 0, wait = 0, cut = false, jump = true, tip = kit.how('swing', ...HOW), was = 0, best = 1e9, yaw = 0, word = '', mood: 'swing' | 'yes' | 'no' = 'swing';
   const got: [number, number][] = [], order = shuffle(o.pins.length);
   /** The next flag: each one twice, never the same one twice running. */
