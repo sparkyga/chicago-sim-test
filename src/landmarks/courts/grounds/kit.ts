@@ -9,6 +9,7 @@ import { Shape } from '../../../world/build/shape';
 import { turned, turnedRing } from '../../shows/furniture';
 import { Prints, tone, words, type Print } from '../../shows/kit';
 import type { Group } from '../data';
+import { needed, type Block } from '../shade';
 import type { Gate, P2, Yard } from './plan';
 
 const { min, max, hypot, ceil } = Math;
@@ -38,7 +39,7 @@ const WIRE = open(lambert({
   color: `float px = max(max(fwidth(vQ.x), fwidth(vQ.y)), 1e-4), a = mix(max(cord(vQ.x, 0.085, px), cord(vQ.y, 0.085, px)), 0.21, smoothstep(0.22, 0.6, px));
     if (a < 0.02) discard;
     diffuseColor = vec4(weathered(pow(vCol, vec3(2.2)), n, w, 0.0), a);`,
-}, { transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+}, { transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }));
 
 /** Worked out right before something is drawn. A picture that does not look at the player keeps everything. */
 const watch = (g: Game): THREE.Object3D['onBeforeRender'] => (_r, _s, cam) => {
@@ -52,34 +53,60 @@ export const WOOD = 0xa9794b, POLE = 0x26332e, STEEL = 0x9ba0a2, IRON = 0x2b2f31
 /** In the cold the balls are orange, as in tennis.ts. */
 export const cold = () => U.uSnow.value > 0.05 || U.uLeaf.value < 0.25;
 
+/** A place to sit, in the world: where the feet are, the way one looks and how high the seat is. */
+export interface Seat { x: number; y: number; z: number; yaw: number; h: number; title: string; /** What the prompt says. */ label?: string; leave?: string; /** Runs once somebody sits. */ then?: () => void }
+
 /** Colours of a fence. */
 export interface Dress { pole: number; wire: number; cloth: number }
 
-/** A piece of ground beside courts that is being built: a Builder in the frame of a court, u along it and v to the right, that also makes chain-link and signs. */
+/** Several shapes in one, one after the other. */
+function join(S: Shape[]) {
+  const G = S.map((q) => q.done()), sum = (f: (g: (typeof G)[number]) => number) => G.reduce((n, g) => n + f(g), 0), v = sum((g) => g.pos.length) / 3, pos = new Float32Array(v * 3), nrm = new Int8Array(v * 4), col = new Uint8Array(v * 4), n = sum((g) => g.idx.length), idx = v < 65536 ? new Uint16Array(n) : new Uint32Array(n);
+  let o = 0, k = 0;
+  for (const g of G) { pos.set(g.pos, o * 3); nrm.set(g.nrm, o * 4); col.set(g.col, o * 4); for (let i = 0; i < g.idx.length; i++) idx[k++] = g.idx[i] + o; o += g.pos.length / 3; }
+  return geometry({ pos, nrm, col, idx });
+}
+
+/** A piece of ground beside courts that is being built: a Builder in the frame of a court, u along it and v to the right, that also makes chain-link and signs. What is in `draw`
+ *  throws a shadow, what is in `bare` does not. */
 export class Plot extends Builder {
+  readonly bare = new Shape();
   readonly wire = new Shape();
   readonly art: Prints;
   /** Height over the builder's own, at u and v. */
   readonly h: (u: number, v: number) => number;
+  readonly seats: Seat[] = [];
+  private dark: Block[] = [];
 
-  constructor(readonly g: Game, f: { x: number; z: number; a: number }, y: number, h: (u: number, v: number) => number, sheet: [number, number]) { super(f.x, y, f.z, f.a); this.h = h; this.art = new Prints(...sheet); }
+  constructor(readonly g: Game, readonly title: string, f: { x: number; z: number; a: number }, y: number, h: (u: number, v: number) => number, sheet: [number, number]) { super(f.x, y, f.z, f.a); this.h = h; this.art = new Prints(...sheet); }
+
+  private done = 0;
+  /** What was drawn since the last mark stands within r metres of a place and is so high: only the shadow map that needs it gets it. */
+  mark(u: number, v: number, r: number, high: number) { const to = this.draw.idx.n, [x, y, z] = this.world(u, this.h(u, v), v); if (to > this.done) this.dark.push({ from: this.done, to, x, y, z, r, h: high }); this.done = to; }
 
   /** On the ground around courts: the height of their paving, or of the ground where there is none. */
-  static on(g: Game, q: Group, f: { x: number; z: number; a: number }, sheet: [number, number]) {
+  static on(g: Game, title: string, q: Group, f: { x: number; z: number; a: number }, sheet: [number, number]) {
     const near = q.courts.reduce((p, c) => (hypot(p.x - f.x, p.z - f.z) < hypot(c.x - f.x, c.z - f.z) ? p : c)), y = near.y(0, 0), c = Math.cos(f.a), s = Math.sin(f.a);
-    return new Plot(g, f, y, (u, v) => { const x = f.x + u * c + v * s, z = f.z - u * s + v * c, o = q.courts.find((k) => !k.off(x, z)); return (o ? o.at(x, z) : g.world.surface(x, z).y) - y; }, sheet);
+    return new Plot(g, title, f, y, (u, v) => { const x = f.x + u * c + v * s, z = f.z - u * s + v * c, o = q.courts.find((k) => !k.off(x, z)); return (o ? o.at(x, z) : g.world.surface(x, z).y) - y; }, sheet);
   }
 
   /** All that was made, as few things as possible: solid parts, chain-link, signs. */
-  finish(o: Omit<Built, 'root'> & { extra?: THREE.Object3D[] } = {}): Built {
+  finish(o: Omit<Built, 'root'> & { extra?: THREE.Object3D[] } = {}): Built & { seats: Seat[] } {
     const { extra = [], ...rest } = o, all: THREE.Mesh[] = [], before = watch(this.g);
-    if (this.draw.v) { const m = new THREE.Mesh(geometry(this.draw.done()), STUFF); m.castShadow = m.receiveShadow = true; all.push(m); }
+    this.mark(0, 0, 45, 6); // whatever has no mark of its own
+    { // Fences and furniture in one, those that throw a shadow last.
+      const n = this.bare.idx.n, m = new THREE.Mesh(join([this.bare, this.draw]), STUFF), G = m.geometry, dark = this.dark;
+      m.castShadow = m.receiveShadow = true;
+      m.onBeforeShadow = (_r, _o, eye, map) => { const [a, b] = needed(dark, eye, map); G.setDrawRange(n + a, b - a); };
+      m.onAfterShadow = () => { G.setDrawRange(0, Infinity); };
+      all.push(m);
+    }
     if (this.wire.v) { const m = new THREE.Mesh(geometry(this.wire.done()), WIRE); m.receiveShadow = true; m.renderOrder = 5; all.push(m); }
     const s = this.art.mesh(); if (s.geometry.index!.count) { open(s.material as THREE.Material); all.push(s); } else s.geometry.dispose();
     for (const m of all) m.onBeforeRender = before;
     const root = new THREE.Group();
     root.add(...all, ...extra); root.position.set(this.x, this.y, this.z); root.rotation.y = this.a;
-    return { root, solids: this.solids, floors: this.floors, ...rest };
+    return { root, solids: this.solids, floors: this.floors, seats: this.seats, ...rest };
   }
 
   // -------------------------------------------------------------------- fences --
@@ -89,12 +116,12 @@ export class Plot extends Builder {
     if (this.posts.some(([a, b]) => hypot(a - u, b - v) < 0.2)) return;
     this.posts.push([u, v]);
     const y = this.h(u, v);
-    this.draw.cyl(u, v, y - 0.12, y + high, r, r, 6, color);
+    this.bare.cyl(u, v, y - 0.12, y + high, r, r, 6, color);
   }
 
   /** The fence of a yard: chain-link with posts and a rail along the top, wind screens, gates that stand open. `masts` are lamps in its line: they do for posts. */
   enclose(y: Yard, look: Dress, masts: P2[] = []) {
-    const D = this.draw, H = y.high, rail = 0.05;
+    const D = this.bare, H = y.high, rail = 0.05;
     for (const r of y.runs) {
       const L = hypot(r.b[0] - r.a[0], r.b[1] - r.a[1]), du = (r.b[0] - r.a[0]) / L, dv = (r.b[1] - r.a[1]) / L, p = (d: number, off = 0): P2 => [r.a[0] + du * d - dv * off, r.a[1] + dv * d + du * off], gates = r.gates ?? [], lamps: number[] = [];
       for (const [u, v] of masts) { const d = (u - r.a[0]) * du + (v - r.a[1]) * dv, [a, b] = p(d); if (d > 0.5 && d < L - 0.5 && hypot(a - u, b - v) < 0.35) lamps.push(d); }
@@ -113,9 +140,12 @@ export class Plot extends Builder {
         // The screen hangs on the inner side, tied to the posts, and sags a little in between.
         const cloth = (r.cloth ?? []).map(([a, b]): P2 => [max(a, d), min(b, f)]).filter(([a, b]) => b - a > 0.3 && !gates.some((q) => q[0] < b && q[1] > a));
         if (!cloth.some(([a, b]) => b - a > f - d - 0.1)) D.beam([u, e + 0.08, v], [s, E + 0.08, t], 0.04, look.pole);
-        for (const [a, b] of cloth) for (const k of [0, 1]) {
-          const q = [a, (a + b) / 2, b], hang = (j: number, up: number) => { const [m, n] = p(q[j], 0.055 + (j === 1 ? 0.03 : 0)); return [m, e + ((E - e) * (q[j] - d)) / (f - d) + up - (j === 1 && up > 1 ? 0.035 : 0), n]; };
-          D.quad(hang(k, 0.1), hang(k + 1, 0.1), hang(k + 1, 1.96), hang(k, 1.96), look.cloth, M.FABRIC, true); D.quad(hang(k, 1.96), hang(k + 1, 1.96), hang(k + 1, 2.05), hang(k, 2.05), tone(look.cloth, 0.72), M.FABRIC, true);
+        for (const [a, b] of cloth) {
+          for (const k of [0, 1]) {
+            const q = [a, (a + b) / 2, b], hang = (j: number, up: number) => { const [m, n] = p(q[j], 0.055 + (j === 1 ? 0.03 : 0)); return [m, e + ((E - e) * (q[j] - d)) / (f - d) + up - (j === 1 && up > 1 ? 0.035 : 0), n]; };
+            this.draw.quad(hang(k, 0.1), hang(k + 1, 0.1), hang(k + 1, 1.96), hang(k, 1.96), look.cloth, M.FABRIC, true); this.draw.quad(hang(k, 1.96), hang(k + 1, 1.96), hang(k + 1, 2.05), hang(k, 2.05), tone(look.cloth, 0.72), M.FABRIC, true);
+          }
+          this.mark(...p((a + b) / 2), 2.2, 2.1);
         }
       });
       for (const q of gates) this.leaf(q, p, look);
@@ -126,7 +156,7 @@ export class Plot extends Builder {
   /** The wing of a gate, swung in and nearly back against the fence. */
   private leaf([f, t, s]: Gate, p: (d: number, off?: number) => P2, look: Dress) {
     const w = t - f - 0.14;
-    const [u, v] = p(s < 0 ? f : t, 0.08), [a, b] = p((s < 0 ? f : t) + s * w * 0.95, 0.08 + w * 0.3), y = this.h(u, v), Y = max(y, this.h(a, b)), D = this.draw, q = (k: number, up: number) => [u + (a - u) * k, Y + up, v + (b - v) * k];
+    const [u, v] = p(s < 0 ? f : t, 0.08), [a, b] = p((s < 0 ? f : t) + s * w * 0.95, 0.08 + w * 0.3), y = this.h(u, v), Y = max(y, this.h(a, b)), D = this.bare, q = (k: number, up: number) => [u + (a - u) * k, Y + up, v + (b - v) * k];
     for (const [m, n] of [[q(0, 0.12), q(0, 2.15)], [q(1, 0.12), q(1, 2.15)], [q(0, 0.12), q(1, 0.12)], [q(0, 2.13), q(1, 2.13)], [q(0, 0.14), q(1, 2.1)]]) D.beam(m, n, 0.042, look.pole);
     this.wire.quad(q(0, 0.12), q(1, 0.12), q(1, 2.13), q(0, 2.13), look.wire);
     this.fence(u, v, a, b, y - 0.3, Y + 2.15);
@@ -134,7 +164,7 @@ export class Plot extends Builder {
 
   /** A plate of wood or tin that carries a print, facing the way (nu, nv). Its middle is at a height over the ground. */
   plate(s: Print, u: number, v: number, up: number, w: number, high: number, nu: number, nv: number, back = 0xf4f1e6) {
-    const D = this.draw, y = this.h(u, v) + up, ru = nv, rv = -nu, c = (x: number, z: number, o: number) => [u + ru * x + nu * o, y + z, v + rv * x + nv * o], a = w / 2, b = high / 2;
+    const D = this.bare, y = this.h(u, v) + up, ru = nv, rv = -nu, c = (x: number, z: number, o: number) => [u + ru * x + nu * o, y + z, v + rv * x + nv * o], a = w / 2, b = high / 2;
     D.quad(c(-a, -b, 0.012), c(a, -b, 0.012), c(a, b, 0.012), c(-a, b, 0.012), back); D.quad(c(a, -b, -0.012), c(-a, -b, -0.012), c(-a, b, -0.012), c(a, b, -0.012), tone(back, 0.7));
     this.art.quad(s, c(-a, -b, 0.02), c(a, -b, 0.02), c(a, b, 0.02), c(-a, b, 0.02));
   }
@@ -144,14 +174,18 @@ export class Plot extends Builder {
   }
 
   // ----------------------------------------------------------------- furniture --
-  /** Park bench without a back, along the way `a` turns. */
+  /** Somebody can sit here with the feet at a height, looking the way (du, dv). */
+  seat(u: number, v: number, y: number, du: number, dv: number, h: number, more: Partial<Seat> = {}) { const [x, Y, z] = this.world(u, y, v); this.seats.push({ x, y: Y, z, yaw: this.yaw(du, dv), h, title: this.title, ...more }); }
+
+  /** Park bench without a back, along the way `a` turns. One sits on it looking to its right. */
   bench(u: number, v: number, a: number, len = 1.8, wood = WOOD) {
     const D = this.draw, y = this.h(u, v), e = len / 2 - 0.28;
     turned(D, u, y, v, a, () => {
       for (const k of [-0.13, 0, 0.13]) D.box(0, 0.44, k, len, 0.036, 0.115, wood, M.BOARDS);
       for (const s of [-e, e]) { D.box(s, 0.4, 0, 0.055, 0.045, 0.36, POLE); for (const k of [-0.14, 0.14]) D.box(s, 0.19, k, 0.05, 0.42, 0.05, POLE, 0, 'tb'); }
     });
-    this.block(turnedRing(u, v, a, len / 2, 0.2), y - 0.2, y + 0.46);
+    this.block(turnedRing(u, v, a, len / 2, 0.2), y - 0.2, y + 0.46); this.mark(u, v, 1.2, 0.5);
+    for (const k of [-0.42, 0.42]) this.seat(u + Math.cos(a) * k, v - Math.sin(a) * k, y, Math.sin(a), Math.cos(a), 0.44);
     return y + 0.458;
   }
 
@@ -162,11 +196,11 @@ export class Plot extends Builder {
       for (const h of [lo, hi]) for (const s of [1, -1]) { D.beam([-w, h, s * d], [w, h, s * d], 0.012, wire); D.beam([s * w, h, -d], [s * w, h, d], 0.012, wire); }
       for (let i = 0; i <= 4; i++) for (const s of [1, -1]) D.beam([-w + (w * i) / 2, lo, s * d], [-w + (w * i) / 2, hi, s * d], 0.007, wire);
       for (const k of [-0.05, 0.05]) for (const s of [1, -1]) D.beam([s * w, lo, k], [s * w, hi, k], 0.007, wire);
-      D.box(0, lo + 0.06, 0, w * 1.86, 0.1, d * 1.8, tone(ball, 0.45), 0, 'b');
+      D.box(0, lo, 0, w * 1.98, 0.012, d * 1.98, wire);
       for (const s of [1, -1]) D.tube([[-0.17, 0, s * 0.18], [-0.13, hi, s * (d + 0.012)], [-0.09, hi + 0.05, s * (d + 0.012)], [0.09, hi + 0.05, s * (d + 0.012)], [0.13, hi, s * (d + 0.012)], [0.17, 0, s * 0.18]], Array(6).fill(0.0085), 4, STEEL, M.GLOSS, false);
-      for (let i = 0; i < 24; i++) { const k = i % 12, l = i < 12 ? 0 : 1; D.ball(((k % 4) - 1.5) * 0.085 + (l ? 0.02 : 0), lo + 0.145 + l * 0.06, (Math.floor(k / 4) - 1) * 0.088 + (l ? 0.012 : 0), 0.035, 0.035, 0.035, 5, ball); }
+      for (let l = 0; l < 4; l++) for (let k = 0; k < 12; k++) { const i = k % 4, j = Math.floor(k / 4); if (l < 3 && j === 1 && (i === 1 || i === 2)) continue; D.ball((i - 1.5) * 0.09 + (l % 2) * 0.012, lo + 0.042 + l * 0.055, (j - 1) * 0.096 - (l % 2) * 0.01, 0.036, 0.036, 0.036, 5, ball); }
     });
-    this.post(u, v, 0.2, y - 0.3, y + 0.75);
+    this.post(u, v, 0.2, y - 0.3, y + 0.75); this.mark(u, v, 0.6, 0.8);
   }
 
   bottle(u: number, y: number, v: number, color: number) { const D = this.draw; D.cyl(u, v, y, y + 0.185, 0.035, 0.035, 8, color, M.GLOSS); D.cyl(u, v, y + 0.185, y + 0.225, 0.02, 0.018, 6, 0xf3f1ea); }

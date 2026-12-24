@@ -1,6 +1,5 @@
 import { M } from '../../../game/art';
 import type { Game } from '../../../game/game';
-import type { Built } from '../../../game/sites';
 import { tone } from '../../shows/kit';
 import type { Group } from '../data';
 import { paddle } from '../look';
@@ -12,27 +11,31 @@ const HALF = Math.PI / 2;
 const lamps = (B: Plot, q: Group): P2[] => q.masts.map(([x, z]) => { const [u, , v] = B.local(x, 0, z); return [u, v]; });
 
 /** Ten courts by the lake, a fence with a gate on every path, and the things of a retired judge. */
-export function waveland(g: Game, q: Group): Built {
-  const B = Plot.on(g, q, WAVELAND, [1024, 512]), D = B.draw, dress: Dress = { pole: POLE, wire: 0x3c4f48, cloth: 0x27463b };
+export function waveland(g: Game, q: Group) {
+  const B = Plot.on(g, 'Waveland courts', q, WAVELAND, [512, 360]), D = B.draw, dress: Dress = { pole: POLE, wire: 0x3c4f48, cloth: 0x27463b };
   B.enclose(WAVELAND, dress, lamps(B, q));
 
   // Numbers over the screens in the middle: 1 to 5 in the north row, 6 to 10 in the south.
   const mids = [-29.34, -14.41, 0, 14.46, 29.38];
-  mids.forEach((v, i) => { for (const s of [1, -1]) B.plate(B.text(96, 96, String(i + (s > 0 ? 1 : 6)), [], '#27463b', PAPER), -18.44 + s * 0.05, v, 2.46, 0.46, 0.46, s, 0, 0x27463b); });
-  const rules = B.text(480, 230, 'WAVELAND COURTS', ['One hour when others are waiting', 'No bikes, no dogs, no excuses']);
-  B.plate(rules, -12.6, -37.79, 1.62, 1.5, 0.72, 0, -1); B.plate(rules, -24.6, 38.14, 1.62, 1.5, 0.72, 0, 1); B.plate(rules, -54.64, -33.2, 1.62, 1.5, 0.72, -1, 0);
+  mids.forEach((v, i) => { for (const s of [1, -1]) B.plate(B.text(64, 64, String(i + (s > 0 ? 1 : 6)), [], '#27463b', PAPER), -18.44 + s * 0.05, v, 2.46, 0.46, 0.46, s, 0, 0x27463b); });
+  const rules = B.text(400, 192, 'WAVELAND COURTS', ['One hour when others are waiting', 'No bikes, no dogs, no excuses']);
+  B.plate(rules, -16.62, -37.79, 1.62, 1.5, 0.72, 0, -1); B.plate(rules, -24.6, 38.14, 1.62, 1.5, 0.72, 0, 1); B.plate(rules, -54.64, -31.6, 1.62, 1.5, 0.72, -1, 0);
 
   // Irene's bench between her court and the next one: balls, tea, a towel, and what is left of thirty years in court.
   const y = B.bench(-3.35, -7.2, 0);
   B.basket(-4.85, -7.2, 0.25); B.bottle(-2.72, y, -7.24, 0x4f7f8f); B.towel(-3.15, y, -7.18, 0.2, 0x8a93a0);
   D.tube([[-3.86, y + 0.034, -7.27], [-3.78, y + 0.034, -7.17]], [0.033, 0.033], 8, 0x6b3f26, M.GLOSS); D.beam([-3.82, y + 0.034, -7.22], [-3.64, y + 0.02, -7.36], 0.018, 0x6b3f26);
-  umpire(B, -1.98, 7.23, HALF);
+  umpire(B, -1.98, 7.23, HALF, () => {
+    const l = g.locals.list.find((p) => p.id === 'irene'), C = g.store.data.counts;
+    if (l && g.locals.figure(l)) g.hud.line(l.name, ['Sit, sit. From up there everything looks out.', 'Now say "quiet, please". Nobody will be, but it feels good.', 'Up there one is always right. I miss that.'][(C.umpire ?? 0) % 3], 5);
+    C.umpire = (C.umpire ?? 0) + 1; g.store.touch();
+  });
   for (const [u, v] of [[-3.3, 21.93], [-3.3, -21.86], [-39.9, -7.2], [-39.9, 21.93]]) B.bench(u, v, 0);
   return B.finish();
 }
 
 /** The high chair beside a net, looking along local +x. Nobody has sat in it for years, so somebody has pushed it aside. */
-function umpire(B: Plot, u: number, v: number, a: number) {
+function umpire(B: Plot, u: number, v: number, a: number, then: () => void) {
   const W = 0xe9e6dc, G = 0x35594a, y = B.h(u, v);
   at(B, u, v, a, (D) => {
     for (const s of [0.3, -0.3]) {
@@ -46,18 +49,19 @@ function umpire(B: Plot, u: number, v: number, a: number) {
     D.box(0.12, 1.815, -0.3, 0.3, 0.02, 0.22, W); // for the score card
   });
   const c = Math.cos(a), s = Math.sin(a), p = (x: number, z: number): P2 => [u + x * c + z * s, v - x * s + z * c];
-  B.block([p(-0.46, -0.34), p(0.44, -0.34), p(0.44, 0.34), p(-0.46, 0.34)], y - 0.2, y + 2.2);
+  B.block([p(-0.46, -0.34), p(0.44, -0.34), p(0.44, 0.34), p(-0.46, 0.34)], y - 0.2, y + 2.2); B.mark(u, v, 1.2, 2.2);
+  B.seat(...p(-0.02, 0), y + 1.12, c, -s, 0.43, { title: 'The umpire\'s chair', label: 'Climb the umpire\'s chair', leave: 'Climb down', then });
 }
 
 /** Green clay in three yards. It wants a broom after every match and water before it, and both are at the fence. */
-export function diversey(g: Game, q: Group): Built {
-  const B = Plot.on(g, q, DIVERSEY[0], [1024, 512]), dress: Dress = { pole: 0x23292c, wire: 0x3b4347, cloth: 0x2b4a5e };
+export function diversey(g: Game, q: Group) {
+  const B = Plot.on(g, 'Diversey clay courts', q, DIVERSEY[0], [512, 360]), dress: Dress = { pole: 0x23292c, wire: 0x3b4347, cloth: 0x2b4a5e };
   for (const y of DIVERSEY) B.enclose(y, dress, lamps(B, q));
 
-  const no = (s: number) => B.text(96, 96, String(s), [], '#2b4a5e', PAPER);
+  const no = (s: number) => B.text(64, 64, String(s), [], '#2b4a5e', PAPER);
   [[1.58, -21.2, 2], [-13.68, -21.2, 1], [14.58, 17.45, 3], [0, 17.45, 4], [-14.56, 17.45, 5], [-29.36, 17.45, 6], [14.28, 56.3, 7], [-0.24, 56.3, 8], [-14.63, 56.3, 9], [-29.49, 56.3, 10]].forEach(([v, u, n]) => B.plate(no(n), u, v, 2.46, 0.46, 0.46, -1, 0, 0x2b4a5e));
-  const rules = B.text(480, 230, 'CLAY COURTS', ['Flat soles only', 'Drag the court when you are done']);
-  B.plate(rules, 17.6, 9.25, 1.62, 1.5, 0.72, 1, 0); B.plate(rules, -17.75, -9.1, 1.62, 1.5, 0.72, -1, 0); B.plate(rules, 20.95, 5.05, 1.62, 1.5, 0.72, -1, 0); B.plate(rules, -40.6, 9.55, 1.62, 1.5, 0.72, 0, 1);
+  const rules = B.text(400, 192, 'CLAY COURTS', ['Flat soles only', 'Drag the court when you are done']);
+  B.plate(rules, 17.6, 5.35, 1.62, 1.5, 0.72, 1, 0); B.plate(rules, -17.75, -5.25, 1.62, 1.5, 0.72, -1, 0); B.plate(rules, 20.95, 8.95, 1.62, 1.5, 0.72, -1, 0); B.plate(rules, -36.2, 9.55, 1.62, 1.5, 0.72, 0, 1);
 
   // Oskar's bench, with a roll of tuning tools on it.
   const y = B.bench(4.9, -7.28, 0), D = B.draw;
@@ -88,11 +92,12 @@ function tools(B: Plot, u: number, v: number, s = 1) {
   D.beam([at2, y + 0.8, t + 0.42], [at2 + n * 0.14, y + 0.82, t + 0.42], 0.03, IRON);
   D.beam([at2, y, t + 0.42], [at2, y + 0.82, t + 0.42], 0.045, POLE);
   at(B, at2 + n * 0.32, t - 0.3, 0.6, () => { D.cyl(0, 0, 0, 0.27, 0.125, 0.115, 9, 0x4d7a63); D.beam([0.1, 0.08, 0], [0.36, 0.31, 0], 0.034, 0x4d7a63); D.cyl(0.37, 0, 0.29, 0.335, 0.05, 0.03, 7, tone(0x4d7a63, 0.8)); D.tube([[-0.09, 0.25, 0], [-0.13, 0.38, 0], [0.02, 0.44, 0], [0.09, 0.27, 0]], Array(4).fill(0.012), 4, 0x4d7a63, 0, false); });
+  B.mark(u, v + 1, 3, 1.8);
 }
 
 /** The many pickleball courts at Throop Street: a few benches, water, and a rack for the paddles of those who wait. */
-export function throop(g: Game, q: Group, spots: { x: number; z: number; a: number; rack?: boolean; jug?: boolean }[]): Built {
-  const B = Plot.on(g, q, { x: q.x, z: q.z, a: 0 }, [512, 128]), D = B.draw, note = B.text(440, 104, 'FOUR OFF, FOUR ON', ['Paddles up, left to right'], '#2f5f86', PAPER);
+export function throop(g: Game, q: Group, spots: { x: number; z: number; a: number; rack?: boolean; jug?: boolean }[]) {
+  const B = Plot.on(g, 'Pickleball courts', q, { x: q.x, z: q.z, a: 0 }, [512, 128]), D = B.draw, note = B.text(440, 104, 'FOUR OFF, FOUR ON', ['Paddles up, left to right'], '#2f5f86', PAPER);
   for (const s of spots) {
     const [u, , v] = B.local(s.x, 0, s.z), c = Math.cos(s.a), i = Math.sin(s.a), p = (x: number, z: number): P2 => [u + x * c + z * i, v - x * i + z * c], y = B.bench(u, v, s.a);
     B.bottle(p(-0.6, 0)[0], y, p(-0.6, 0)[1], 0x4aa5d8); B.towel(p(0.35, 0)[0], y, p(0.35, 0)[1], s.a + 0.2, 0xc9582f);
@@ -101,6 +106,7 @@ export function throop(g: Game, q: Group, spots: { x: number; z: number; a: numb
       D.box(a, h + 0.22, b, 0.42, 0.44, 0.42, 0x8d6f4a, M.BOARDS, 'b'); D.cyl(a, b, h + 0.44, h + 0.86, 0.17, 0.18, 12, 0xe07a22); D.cyl(a, b, h + 0.86, h + 0.93, 0.19, 0.17, 12, 0xf3f1ea); D.beam([p(1.35, 0.2)[0], h + 0.5, p(1.35, 0.2)[1]], [p(1.35, 0.25)[0], h + 0.5, p(1.35, 0.25)[1]], 0.035, 0xf3f1ea);
       B.block([p(1.14, -0.19), p(1.56, -0.19), p(1.56, 0.23), p(1.14, 0.23)], h - 0.2, h + 0.93);
     }
+    B.mark(u, v, 2, 1);
     if (!s.rack) continue;
     // Two posts, a board with slots, and the paddles of whoever is next.
     const [a, b] = p(-2.2, 0), h = B.h(a, b), q2 = (x: number, up: number, z = 0) => [p(x - 2.2, z)[0], h + up, p(x - 2.2, z)[1]];
@@ -109,7 +115,7 @@ export function throop(g: Game, q: Group, spots: { x: number; z: number; a: numb
     [0x2f6f9c, 0xc9582f, 0x3f7a4c, 0x6a5a9a, 0xd8a13a].forEach((color, k) => { const [x, , z] = q2(-0.6 + k * 0.24, 0); D.at(x, h + 0.86, z, s.a + HALF); paddle(D, color, true); D.at(0, 0, 0, 0); });
     const [m, n] = p(-2.2, 0.05);
     B.plate(note, m, n, 1.44, 1.4, 0.33, i, c, 0x2f5f86);
-    B.block([p(-3.04, -0.08), p(-1.36, -0.08), p(-1.36, 0.08), p(-3.04, 0.08)], h - 0.2, h + 1.62);
+    B.block([p(-3.04, -0.08), p(-1.36, -0.08), p(-1.36, 0.08), p(-3.04, 0.08)], h - 0.2, h + 1.62); B.mark(a, b, 1.2, 1.7);
   }
   return B.finish();
 }
