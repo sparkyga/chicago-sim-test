@@ -19,8 +19,8 @@ t.section("alone", 44)
 t.chords("| Ebadd9 | Bb69/D | Cm9 | Bb9sus4 | Ab69 | Dbmaj9 | Bb9sus4 | Bb9sus4 Dbmaj9 |")
 
 # The cylinder: eight bars, then nothing for two. Tune, filling and bass are pricked on the same brass, so they always come together.
-TUNE = line("g5:2 f5:1 bb5:3 | g5:2 f5:1 c5:3 | d5:2 eb5:1 g5:3 | f5:6 | ab5:2 f5:1 bb5:3 | ab5:2 f5:1 eb5:3 | eb6:2 bb5:1 ab5:3 | f5:3 eb5:3", meter=6)
-FILL = line("-:4 f5:1 bb4 | -:4 f5:1 bb4 | -:4 d5:1 c5 | -:3 bb4:1 c5 f5 | -:4 eb5:1 bb4 | -:4 ab5:1 f5 | -:4 eb5:1 bb4 | -:6", meter=6)
+TUNE = line("g5:2 f5:1 bb5:3 | g5:2 f5:1 bb4:3 | d5:2 eb5:1 g5:3 | f5:6 | ab5:2 f5:1 bb5:3 | ab5:2 f5:1 eb5:3 | eb6:2 bb5:1 ab5:3 | f5:3 eb5:3", meter=6)
+FILL = line("-:4 f5:1 bb4 | -:4 f5:1 c5 | -:4 d5:1 c5 | -:3 bb4:1 c5 f5 | -:4 eb5:1 bb4 | -:4 ab5:1 f5 | -:4 eb5:1 bb4 | -:6", meter=6)
 DEEP = line("eb4:6 | d4:6 | c4:6 | bb3:6 | ab3:6 | eb4:6 | ab3:6 | bb3:3 eb4:3", meter=6)
 for name_, l, level, v in (("box", TUNE, 0, .5), ("comb", FILL, -7, .42), ("deep", DEEP, -7, .42)):
     q = t.part(name_, "cylinder", level=level, room=-14, hall=-8, sky=-10, loose=2)
@@ -40,7 +40,7 @@ p.play(20, "b1:1 f#2 d#3 f#3:3 | b3:6 | e2:1 b2 d#3 f#3:3 | -:6 | g#1:1 d#2 b2 f
 p.play(34, "ab1+ab2:6 | bb1+bb2:6 | c2+c3:6 | d2+d3:6 | eb2+eb3:6 | f2+f3:6 | gb2:6 | ab2:6 | eb2+bb2:6", v=(.44, .6, .4))
 p.chord(51, "db2 ab2 f3 c4", 9, .36, roll=.13, beat=3)  # not the missing note, only something under the one that is left
 r = t.part("right", "felt", level=0, pedal=True, room=-14, hall=-8)
-r.play(10, "g4:2 f4:1 c4:3 | bb3:5 -:1", v=.46)  # it tries a few notes
+r.play(10, "g4:2 f4:1 bb3:3 | c4:5 -:1", v=.46)  # it tries a few notes
 r.play(19, "-:3 d#4:3 | d#4:4? c#4:2 | f#4:6 | d#4:4 c#4:2 | g#3:6 | a#3:4 b3:2 | d#4:6 | c#4:6 | -:2 b3:2 a3 | e4:4 c#4:2 | b3:6 | ab3:2 b3:1 eb4:3 | eb4:3? -:3", v=(.5, .6, .44))
 
 # The light: two strings that move by half steps, inward when the box stops, upward when it is wound again.
@@ -52,7 +52,7 @@ o.play(0, "eb3+bb3:36", v=.4).play(42, "eb3+bb3:24", v=.4)
 w = t.part("warm", "pad", level=-7, a=1.8, d=2.4, hall=-5, spread=0.3)  # while the piano is alone with it
 w.play(22, "g#4+b4:12 f#4+a#4:12 e4+g#4:12 g#4+b4:14", v=(.3, .42, .34))
 m = t.part("choir", level=-1, vowel="oh", a=0.3, d=1.0, hall=-5, spread=0.2)
-m.play(35, TUNE.cut(0, 14) + line("f5:1 g5:3 f5:6", meter=6) + TUNE.cut(24, 48), up=-24, v=(.5, .66, .42))  # one note is not quite remembered
+m.play(35, TUNE.cut(0, 9) + line("bb5:3", meter=6) + TUNE.cut(12, 14) + line("f5:1 g5:3 f5:6", meter=6) + TUNE.cut(24, 48), up=-24, v=(.5, .66, .42))  # one note is too low for them, one is not quite remembered
 h = t.part("horn", level=-3, far=0.6, hall=-5, pan=0.1)
 h.play(34, "g4:6 f4 eb4 d4 db4 c4 bb3 ab3 g3:12", v=(.5, .6, .36))
 b = t.part("sub", level=-9, a=0.3, d=0.8)

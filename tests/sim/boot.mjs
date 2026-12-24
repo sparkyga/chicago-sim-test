@@ -34,7 +34,7 @@ export async function boot({ radius = 200, time = '2026-06-21T15:40:00-05:00', s
   const input = new Input(canvas), game = new Game(world, atlas, live, stage, input, hud, settings, store), player = game.player;
   await world.init();
   if (beyond) await world.beyond.load();
-  game.outside = () => { stage.conditions = conditions; }; // the test sets time and weather
+  game.outside = (dt) => { game.real = conditions; stage.conditions = game.charm(dt); }; // the test sets time and weather
   landmarks(game);
   input.active = true;
 
