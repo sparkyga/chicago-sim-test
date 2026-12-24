@@ -93,6 +93,7 @@ export function church(k: Kit) {
   { p.floor(-4.7, front - 0.2, 4.7, front + 2.65, FLOOR, pale, CUT, 0.1); p.stairs(0, 0, front + 5.55, 0, FLOOR, front + 2.65, 9.4, pale, CUT); }
   { const q = k.at(X + 16.25, Z + tz, 0, p.y); q.floor(0.4, -1.8, 1.9, 1.8, 1, pale, CUT, 1.4); steps(q, 1.9, 3.5, 1, 0, 3.6, pale, [1.7, -1.7]); }
   { const q = k.at(X, Z + S0, -Q, p.y); path(q, 5.4, 13, -4.6, 4.6, 0xc9c1b0); }
+  p.frame();
   // A lantern of copper on the choir, and the stone with the cross on the lawn at the corner.
   D.cyl(-0.8, -24.6, low, low + 1.4, 3.6, 0.5, 8, copper, M.TILE); p.block([[-14, -23], [12, -23], [12, -13], [-14, -13]], low, low + 0.1);
   { const m = k.at(-307.6, -219.4, -0.6), S = m.draw; S.cyl(0, 0, -0.1, 0.06, 2, 2, 18, 0xb09a6a, M.ROCK); m.box(0, 0.35, 0, 1.0, 0.7, 1.9, 0xc4ab93, CUT, 'b'); S.box(0, 0.78, 0, 1.15, 0.18, 2.05, pale, CUT); m.box(0, 1.6, 0, 0.62, 1.7, 1.3, dim, CUT, 'b'); S.box(0, 2.5, 0, 0.8, 0.2, 1.5, pale, CUT); for (const a of [1, -1]) { S.box(a * 0.33, 1.62, 0, 0.05, 1.15, 0.9, 0x3f5560, G); S.box(a * 0.37, 1.62, 0, 0.04, 0.8, 0.13, 0x9fb0b4, G); S.box(a * 0.37, 1.72, 0, 0.04, 0.13, 0.5, 0x9fb0b4, G); } }

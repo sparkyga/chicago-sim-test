@@ -23,7 +23,7 @@ export function depaul(g: Game) {
   for (const [x, z] of [[-418.7, -460.8], [-417.2, -419.2]]) clear(g, x, z, 4, gone); group(g, 'levan', -417, -445, 'chunk', C.levan);
   group(g, 'holtschneider', 70, -500, 'chunk', O.music); group(g, 'welcome', -376, -628, 300, O.welcome); clear(g, -372, -628.5, 6); group(g, 'unihall', -587, -535.5, 260, O.university); group(g, 'ozanam', -615, -575, 'chunk', O.ozanam); group(g, 'mayerschool', -609, -330, 260, O.mayer); g.world.noPorch(-573, -500);
   clear(g, -604, -328.7, 6);
-  mccormick(g);
+  clear(g, -303.5, -244.8, 4.5); mccormick(g);
   clear(g, -232.8, -890.9, 3, gone); group(g, 'apollo', -226, -893, 'chunk', T.apollo);
   T.stadiumGround(g); group(g, 'cacciatore', -205, -445, 'chunk', T.stadium); group(g, 'vincentstatue', -453.4, -517.9, 200, T.vincent);
   // Signs, parks and the church on Sheffield.
