@@ -17,7 +17,7 @@ export type Event =
 export interface Car {
   x: number; z: number; /** Toward its nose. */ hx: number; hz: number; /** Half of its length and width. */ l: number; w: number;
   /** The street under it, the roof, and the hood, over which one jumps. */ y: number; top: number; hood: number;
-  /** Has it a trunk as low as its hood? */ tail: boolean; solid: Prism;
+  /** Has it a trunk as low as its hood? */ tail: boolean; solid: Prism; /** What stands on the body, if that is a solid of its own. */ cabin: Prism | null;
 }
 interface Crown { x: number; z: number; y: number; r: number; h: number }
 interface Cell { houses: Prism[]; posts: Post[]; crowns: Crown[]; hedges: Seg[] }
@@ -28,15 +28,18 @@ const TIN: Ground = { up: 0.5, along: 0.7, drag: 2 };
 export const CLEAR = 0.24;
 const { hypot, min, max, exp } = Math;
 
-/** A parked car of the map, told by its size. */
+/** A parked car, told by its size: those of the map have a body up to the windows, and the cabin on it is a solid of its own; those of a schoolyard are one box. */
 function asCar(p: Prism): Car | null {
   const r = p.rings[0];
   if (p.style !== -1 || r.length !== 8) return null;
-  const l = hypot(r[0] - r[6], r[1] - r[7]) / 2, w = hypot(r[0] - r[2], r[1] - r[3]) / 2, h = p.z1 - p.z0 - 0.3;
-  if (l < 2.25 || l > 2.55 || w < 0.88 || w > 1 || h < 1.3 || h > 2.2) return null;
-  const sedan = h < 1.55, van = h > 1.9;
-  return { x: (r[0] + r[4]) / 2, z: (r[1] + r[5]) / 2, hx: (r[0] - r[6]) / 2 / l, hz: (r[1] - r[7]) / 2 / l, l, w, y: p.z0 + 0.3, top: p.z1, hood: p.z0 + 0.3 + (sedan ? 0.92 : van ? 1.15 : 1.05), tail: sedan, solid: p };
+  const l = hypot(r[0] - r[6], r[1] - r[7]) / 2, w = hypot(r[0] - r[2], r[1] - r[3]) / 2, h = p.z1 - p.z0 - 0.3, y = p.z0 + 0.3;
+  const box = h > 1.3 && h < 2.2, kind = box ? (h < 1.55 ? 0 : h > 1.9 ? 2 : 1) : [0.88, 1, 1.1].findIndex((v) => Math.abs(v - h) < 0.03);
+  if (l < 2.25 || l > 2.55 || w < 0.88 || w > 1 || kind < 0) return null;
+  return { x: (r[0] + r[4]) / 2, z: (r[1] + r[5]) / 2, hx: (r[0] - r[6]) / 2 / l, hz: (r[1] - r[7]) / 2 / l, l, w, y, top: box ? p.z1 : y + [1.43, 1.72, 2.05][kind], hood: box ? y + [0.92, 1.05, 1.15][kind] : p.z1, tail: kind === 0, solid: p, cabin: null };
 }
+
+/** How high a car is at a place: its roof, or the hood or the trunk. */
+const high = (c: Car, x: number, z: number) => (c.cabin && !inPrism(c.cabin, x, z) ? c.hood : c.top);
 
 /** What a block needs to know: how far it reaches, and where one runs about. `yard` is the height of a schoolyard; without it Wrigley Field lies in front. */
 export interface Ground_ { shut: Place['shut']; field: Place['field']; yard?: number; /** The middle of the street. */ start?: Place['start'] }
@@ -63,7 +66,14 @@ export class Block implements Surroundings {
     const { shut: [x0, x1, z0, z1] } = place, x = (x0 + x1) / 2, z = (z0 + z1) / 2, r = hypot(x1 - x0, z1 - z0) / 2 + 6, K = world.collision, moving = new Set(K.moving);
     this.x0 = x - r; this.z0 = z - r; this.wide = Math.ceil((2 * r) / SQUARE) + 1;
     for (let i = 0; i < this.wide * this.wide; i++) this.cells.push({ houses: [], posts: [], crowns: [], hedges: [] });
-    for (const p of K.near(x, z, r, [])) { if (moving.has(p)) continue; const c = asCar(p); if (c) this.cars.push(c); else { this.tall = max(this.tall, p.z1 + 1); this.fill(p.minX, p.maxX, p.minZ, p.maxZ, (q) => q.houses.push(p)); } }
+    const solids = [...new Set(K.near(x, z, r, []))].filter((p) => !moving.has(p));
+    for (const p of solids) { const c = asCar(p); if (c) this.cars.push(c); }
+    for (const p of solids) {
+      if (this.cars.some((c) => c.solid === p)) continue;
+      const q = p.rings[0], own = p.style === -1 && q.length === 8 ? this.cars.find((c) => Math.abs(p.z0 - c.hood) < 0.02 && on(c, (q[0] + q[4]) / 2, (q[1] + q[5]) / 2)) : null;
+      if (own) { own.cabin = p; own.top = p.z1; continue; }
+      this.tall = max(this.tall, p.z1 + 1); this.fill(p.minX, p.maxX, p.minZ, p.maxZ, (q) => q.houses.push(p));
+    }
     for (const p of (this.posts = K.columns(x, z, r))) this.fill(p.x - p.r - 0.1, p.x + p.r + 0.1, p.z - p.r - 0.1, p.z + p.r + 0.1, (q) => q.posts.push(p));
     // Hedges and fences of the front yards; in a schoolyard nothing is lost behind them. Whoever runs into the end of one goes round it as if it were a post.
     if (place.yard === undefined) for (const f of new Set(K.fences(x, z, r))) {
@@ -106,7 +116,7 @@ export class Block implements Surroundings {
   private low(x: number, z: number, y: number) {
     let h = this.world.surface(x, z).y; this.asked++;
     for (const p of this.cell(x, z).houses) if (x > p.minX && x < p.maxX && z > p.minZ && z < p.maxZ) { const t = topAt(p, x, z); if (t <= y && t > h && inPrism(p, x, z)) h = t; }
-    for (const c of this.cars) if (c.top <= y && c.top > h && on(c, x, z)) h = c.top;
+    for (const c of this.cars) if (on(c, x, z)) { const t = high(c, x, z); if (t <= y && t > h) h = t; }
     return h;
   }
   private under: Ground = STREET; private ux = 1e9; private uz = 0; private uy = 0;
@@ -115,7 +125,7 @@ export class Block implements Surroundings {
     if (Math.abs(x - this.ux) + Math.abs(z - this.uz) < 0.4) return this.under;
     this.ux = x; this.uz = z;
     const k = this.world.surface(x, z).cls, car = this.carAt(x, z);
-    if (car && this.uy > car.top - 0.3) return (this.under = TIN);
+    if (car && this.uy > high(car, x, z) - 0.3) return (this.under = TIN);
     if (U.uSnow.value > 0.3) return (this.under = SNOW);
     return (this.under = k === C.LAWN || k === C.GRASS || k === C.PITCH ? GRASS : car ? { ...STREET, drag: 5.5 } : STREET);
   };
@@ -145,7 +155,7 @@ export class Block implements Surroundings {
       if (this.park.gone && within(this.place.shut, b.x, b.z)) { this.out = true; this.ux = 1e9; this.hops = b.hits; this.say('street', b); }
       return;
     }
-    if (b.hits > this.hops) { const c = this.carAt(b.x, b.z); this.say(c && b.y > c.top - 0.2 ? 'roof' : 'hop', b); }
+    if (b.hits > this.hops) { const c = this.carAt(b.x, b.z); this.say(c && b.y > high(c, b.x, b.z) - 0.2 ? 'roof' : 'hop', b); }
     if (b.y < this.tall) { this.asked++; this.beyond(b, x0, y0, z0); }
     this.hops = b.hits;
   };
@@ -168,9 +178,9 @@ export class Block implements Surroundings {
     this.leafy = leaves;
     for (const p of here.houses) if (b.x > p.minX && b.x < p.maxX && b.z > p.minZ && b.z < p.maxZ && p.z0 < hi && topAt(p, b.x, b.z) > lo && inPrism(p, b.x, b.z)) { this.back(b, p, x0, y0, z0, 0.42, 'wall'); return; }
     for (const c of this.cars) {
-      if (lo > c.top || !on(c, b.x, b.z)) continue;
+      if (lo > c.top || !on(c, b.x, b.z) || lo > high(c, b.x, b.z)) continue;
       if (hi < c.y + CLEAR) { if (!this.hid) { this.hid = true; this.say('under', b); } continue; }
-      this.back(b, c.solid, x0, y0, z0, 0.3, 'side'); return;
+      this.back(b, c.cabin && lo > c.hood ? c.cabin : c.solid, x0, y0, z0, 0.3, 'side'); return;
     }
     for (const p of here.posts) {
       const dx = b.x - p.x, dz = b.z - p.z, d = hypot(dx, dz);
