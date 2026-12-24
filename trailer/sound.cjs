@@ -56,8 +56,8 @@ function sounds(shot, start, seconds) {
 function fetch() {
   const git = (...a) => execFileSync('git', a, { cwd: __dirname, encoding: 'utf8', maxBuffer: 1 << 28 }); let n = 0;
   fs.mkdirSync(CLIPS, { recursive: true });
-  for (const c of 'abcd') { let names = []; try { git('fetch', '-q', 'origin', `claude/v2-film-${c}`); names = git('ls-tree', '--full-tree', '--name-only', 'FETCH_HEAD', 'trailer/clips/').split('\n').filter((f) => f.endsWith('.sound.json')); } catch { console.log(`nothing from camera ${c} yet`); }
-    for (const f of names) { fs.writeFileSync(path.join(CLIPS, path.basename(f)), git('show', `FETCH_HEAD:${f}`)); n++; } }
+  for (const c of 'abcd') { let names = []; try { git('fetch', '-q', 'origin', `+claude/v2-film-${c}:refs/remotes/origin/claude/v2-film-${c}`); names = git('ls-tree', '--full-tree', '--name-only', `origin/claude/v2-film-${c}`, 'trailer/clips/').split('\n').filter((f) => f.endsWith('.sound.json')); } catch { console.log(`nothing from camera ${c} yet`); }
+    for (const f of names) { fs.writeFileSync(path.join(CLIPS, path.basename(f)), git('show', `origin/claude/v2-film-${c}:${f}`)); n++; } }
   console.log(`${n} lists of sounds from the cameras`);
 }
 
