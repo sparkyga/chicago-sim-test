@@ -77,9 +77,9 @@ export class Clouds {
     ball.dispose();
   }
 
-  /** Draw no more than what is in the sky. Phones get half as many, each a little larger. */
+  /** Draw no more than what is in the sky. Phones get less than half as many, each a little larger. */
   show(amount: number, size: number, lite: boolean) {
-    const k = lite ? 0.55 : 1; this.u.uAmt.value = amount * k; this.u.uSize.value = size * (lite ? 1.2 : 1);
+    const k = lite ? 0.45 : 1; this.u.uAmt.value = amount * k; this.u.uSize.value = size * (lite ? 1.2 : 1);
     let n = 0; while (n < this.ranks.length && this.ranks[n] - 0.05 < this.u.uAmt.value) n++;
     this.g.instanceCount = n; this.mesh.visible = n > 0 && amount > 0.005 && this.u.uVeil.value < 0.98;
   }

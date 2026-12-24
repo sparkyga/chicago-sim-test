@@ -138,7 +138,12 @@ export class Atmosphere {
           vec2 at = v.xz / (h + 0.10);
           if (uHigh > 0.0 && v.y > 0.06) { // ice clouds, combed by the wind
             vec2 p = vec2(at.x * 0.94 + at.y * 0.34, at.y * 0.94 - at.x * 0.34) + uDrift * 0.4; vec4 a = soft4(p, 29.0); p.y += 0.4 * a.r;
-            float n = soft4(p * vec2(0.26, 1.0), 6.0).g * 0.5 + soft4(p * vec2(0.40, 2.7) + 3.0, 8.5).b * 0.5, k = smoothstep(0.55, 0.80, n + 0.45 * (a.g * 0.6 + a.r * 0.4 - 0.55));
+            #ifdef LITE
+              vec4 e = soft4(p * vec2(0.30, 1.6), 8.0); float n = e.g * 0.5 + e.b * 0.5;
+            #else
+              float n = soft4(p * vec2(0.26, 1.0), 6.0).g * 0.5 + soft4(p * vec2(0.40, 2.7) + 3.0, 8.5).b * 0.5;
+            #endif
+            float k = smoothstep(0.55, 0.80, n + 0.45 * (a.g * 0.6 + a.r * 0.4 - 0.55));
             c = mix(c, uCloudCol, k * uHigh * smoothstep(0.06, 0.35, v.y) * (1.0 - 0.6 * smoothstep(0.5, 0.95, v.y)));
           }
           if (uLid > 0.0 && v.y > 0.0) { // a grey lid: broad billows in three soft tones, lighter toward the horizon
@@ -212,6 +217,7 @@ export class Atmosphere {
 
   /** Sun, moon, stars and clouds. */
   private heavens(q: Conditions, el: number, night: number, s: [number, number, number], md: [number, number, number], m: { lit: number; waxing: boolean }, grey: THREE.Color, k: number, cam: THREE.Vector3, dt: number) {
+    { const m = this.sky.material as THREE.ShaderMaterial; if (this.lite !== !!m.defines?.LITE) { m.defines = this.lite ? { LITE: 1 } : {}; m.needsUpdate = true; } }
     const S = this.skyU, C = this.clouds, K = C.u, [, , low, , sunC, litC, shadeC] = this.col, { cloud } = q, d = Math.floor((q.turning?.to ?? q.time).getTime() / 86400000);
     // Summer afternoons pile them up, winter keeps them flat. High streaks on two days of three, when there is a sky to see them in.
     const summer = smooth(135, 175, this.yearday) * (1 - smooth(245, 275, this.yearday)), late = smooth(28, 45, el) * 0.4 + smooth(0.1, -0.3, s[0]) * (smooth(4, 14, el) * 0.6 + 0.4 * (1 - smooth(45, 60, el)));

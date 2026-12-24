@@ -299,7 +299,11 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
   vec2 wd = uWind / max(sp, 0.01), sd = vec2(-wd.y, wd.x);
   vec2 q = vec2(dot(w, wd), dot(w, sd));
   // Gusts run over the water: ruffled and darker where they are, smooth between them.
-  float ruffle = smoothstep(0.35, 0.72, vnoise(vec2(q.x * 0.013 - t * 0.10, q.y * 0.026)));
+  #ifdef LITE
+    float ruffle = 0.5 + 0.5 * sin(q.x * 0.024 - t * 0.18 + 1.7 * sin(q.y * 0.037 + 0.9 * sin(q.x * 0.011)));
+  #else
+    float ruffle = smoothstep(0.35, 0.72, vnoise(vec2(q.x * 0.013 - t * 0.10, q.y * 0.026)));
+  #endif
   amp *= mix(0.62, 1.25, ruffle);
   // Three wave trains; each fades out once it is finer than the pixels. The noise that bends one makes the crests of the next short, or they would be stripes from shore to shore.
   vec2 g = vec2(0.0);
@@ -322,7 +326,13 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
   if (k == 27) {
     float sh = ax.y, bed = gu.x > 0.995 || gu.x < 0.005 || gu.y < 0.005 || gu.y > 0.995 ? 63.0 : 63.75 * texture(uAux, gu).a;
     c *= 1.0 - 0.15 * ruffle * open; deep = mix(c, uShoal, max(1.0 - smoothstep(2.0, 40.0, bed), 0.3 * (1.0 - smoothstep(1.0, 9.0, sh)))); // pale means shallow, and a little the light along a wall
-    c = deep * (0.92 + 0.14 * vnoise(w * 0.011 + 3.0));
+    
+    #ifdef LITE
+      c = deep * (0.94 + 0.10 * ruffle);
+    #else
+      c = deep * (0.92 + 0.14 * vnoise(w * 0.011 + 3.0));
+    #endif
+
     float foam = 0.0;
     if (sh < 30.0) { // Lines of foam run up the beach, sharp in front and torn behind; the last one spreads and sinks into the sand. Less along a wall than on sand.
       float lace = vnoise(w * 1.4 + t * 0.2), edge = sh + 2.5 * vnoise(w * 0.12), sand = 1.0 - smoothstep(14.0, 34.0, bed);
