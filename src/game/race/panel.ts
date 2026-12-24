@@ -137,14 +137,14 @@ export class Panel {
   }
 
   result(r: Race, q: Result) {
-    const c = q.course, H = this.g.hud, d = q.was === null ? null : q.time - q.was, next = this.races.after(c), up = q.medal > q.had, goal = c.medals[q.medal];
+    const c = q.course, H = this.g.hud, d = q.was === null ? null : q.time - q.was, next = this.races.after(c), up = q.medal > q.had, have = Math.max(q.medal, q.had), goal = c.medals[have]; // the next medal one does not have yet
     show(this.lampRow, false); show(this.arrow, false);
     const bars = q.splits.map((s, i) => { const b = r.base(i), b0 = i ? r.base(i - 1) : 0; return b === undefined || b0 === undefined ? null : s - (i ? q.splits[i - 1] : 0) - (b - b0); }), most = Math.max(0.4, ...bars.map((v) => Math.abs(v ?? 0)));
     const lap = q.laps.length > 1 ? Math.min(...q.laps) : 0;
     this.card.classList.add('done');
     this.card.replaceChildren(
       el('div', 'racetime', q.medal ? medal(q.medal, 58) : null, el('div', '', el('small', '', c.name), el('strong', '', stamp(q.time))), d === null ? null : el('em', d <= 0 ? 'good' : 'bad', gap(d))),
-      el('p', '', [up ? `${MEDALS[q.medal]}.` : '', q.was === null ? 'First time round.' : q.record ? 'New best.' : `Your best is ${stamp(q.was)}.`, q.misses ? `${q.misses} missed.` : '', lap ? `Best lap ${stamp(lap)}.` : '', goal && q.medal < 3 ? `${MEDALS[q.medal + 1]} is ${(q.time - goal).toFixed(2)} s away.` : q.medal === 3 ? `There is one more, ${(q.time - c.medals[3]).toFixed(2)} s away.` : ''].filter(Boolean).join(' ')),
+      el('p', '', [up ? `${MEDALS[q.medal]}.` : '', q.was === null ? 'First time round.' : q.record ? 'New best.' : `Your best is ${stamp(q.was)}.`, q.misses ? `${q.misses} missed.` : '', lap ? `Best lap ${stamp(lap)}.` : '', !goal ? '' : have < 3 ? `${MEDALS[have + 1]} is ${(q.time - goal).toFixed(2)} s away.` : `There is one more, ${(q.time - goal).toFixed(2)} s away.`].filter(Boolean).join(' ')),
       bars.some((v) => v !== null) ? el('div', 'racebars', ...bars.map((v) => { const e = el('i', (v ?? 0) <= 0 ? 'good' : 'bad'); e.style.setProperty('--h', String(Math.min(1, Math.abs(v ?? 0) / most))); return e; })) : '',
       q.xp ? el('p', 'racexp', `+${q.xp} XP`) : '',
       el('div', 'answers', this.act(H.name('KeyR', 'R'), 'Again', () => r.again(), 'go2'), next ? this.act(H.name('KeyV', 'N'), `Next: ${next.name}`, () => { this.races.leave(); this.races.visit(next.id); }) : '', this.act(H.name('KeyE', 'E'), 'Leave', () => this.races.leave(), 'leave')));
