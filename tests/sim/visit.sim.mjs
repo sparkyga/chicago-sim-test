@@ -51,9 +51,17 @@ for (let z = 190; z > -100; z -= 12) for (const [side, yaw] of [[0, Math.PI / 2]
 }
 t.ok(tried > 25 && out > tried * 0.85, `${out} of ${tried} places on the banks of the south lagoon let a swimmer out`);
 
-// Locals hold one off.
-const through = []; for (const l of G.locals.list) { l.hours = undefined; if (l.when) continue; await s.put(l.x + 1.6, l.z, 0, l.y === undefined ? undefined : l.y + 0.6); s.run(1.3); if (!G.locals.figure(l)) continue; let near = 9; for (const a of [0, 1.57, 3.14, 4.71]) { const x = l.x + Math.sin(a) * 1.4, z = l.z + Math.cos(a) * 1.4, f = W.floor(x, z, G.locals.figure(l).y + 0.5); Object.assign(P, { x, z, y: f.y, vx: 0, vy: 0, vz: 0, grounded: true, yaw: a }); s.hold(['KeyW'], 1, () => { near = Math.min(near, Math.hypot(P.x - l.x, P.z - l.z)); }); } if (near < 0.4) through.push(`${l.name} ${near.toFixed(2)}`); }
+// Locals hold one off. Whoever is being pushed takes a step to the side if there is room, and stands where they belong again afterwards.
+const through = [], astray = []; let aside = 0; for (const l of G.locals.list) {
+  l.hours = undefined; if (l.when) continue;
+  await s.put(l.x + 1.6, l.z, 0, l.y === undefined ? undefined : l.y + 0.6); s.run(1.3); const q = G.locals.figure(l); if (!q) continue;
+  let near = 9, far = 0;
+  for (const a of [0, 1.57, 3.14, 4.71]) { const x = q.x + Math.sin(a) * 1.4, z = q.z + Math.cos(a) * 1.4, f = W.floor(x, z, q.y + 0.5); Object.assign(P, { x, z, y: f.y, vx: 0, vy: 0, vz: 0, grounded: true, yaw: a }); s.hold(['KeyW'], 1, () => { near = Math.min(near, Math.hypot(P.x - q.x, P.z - q.z)); far = Math.max(far, Math.hypot(l.x - q.x, l.z - q.z)); }); }
+  if (near < 0.4) through.push(`${l.name} ${near.toFixed(2)}`); if (far > 0.1) aside++;
+  Object.assign(P, { x: l.x + 5, z: l.z, vx: 0, vz: 0 }); s.run(2.5); const home = Math.hypot(l.x - q.x, l.z - q.z); if (home > 0.05 || far > 0.7) astray.push(`${l.name} ${home.toFixed(2)} ${far.toFixed(2)}`);
+}
 t.ok(!through.length, `nobody walks through a local${some(through)}`);
+t.ok(aside > 5 && !astray.length, `${aside} of them take a step to the side when pushed, and all stand in their place again afterwards${some(astray)}`);
 
 // During the tutorial.
 G.store.data.tutorial = false; G.tutorial.begin(); await s.put(1475.5, 270.6, 0); s.run(0.4); s.tap('KeyE'); s.run(0.3);

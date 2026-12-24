@@ -1,4 +1,5 @@
 import { M } from '../../game/art';
+import { T } from '../../render/species';
 import type { Shape } from '../../world/build/shape';
 import { arcade, fill, ring } from './arches';
 import { floods } from './floods';
@@ -6,6 +7,7 @@ import { awning, box, SERIF, write, type Draw, type Kit, type Place } from './ki
 import { plain } from './latin';
 import { bead, face, glazed, hole, pierced, type Face, type Hole } from './openings';
 import { flat, walls, type XZ } from './roofs';
+import { trees } from './trees';
 
 const B = M.BRICK, CUT = M.CONCRETE, HEWN = M.HEWN, G = M.GLOSS, LAMP = 0xffe3ad;
 
@@ -138,7 +140,7 @@ export function fifteenFifty(k: Kit) {
   // The old front, a low house behind it with a garden on its roof, slender trees at the curb.
   const a = q(1509.7, 1026.65), b = q(1509.35, S0), { f, U } = oldFront(k, p, a, b), lowR = [q(1509.0, 1026.6), q(1508.8, S0), q(IN, S0), q(IN, FAR)]; p.frame(); flat(D, lowR, low, 0xb3a996, CUT); { const R = [q(1505.6, 1024.4), q(1505.4, 1008.6), q(1489, 1008.6), q(1489, 1024.4)]; walls(D, R, low, low + 0.5, 0x9a8f7d); flat(D, R, low + 0.5, 0x6d8a4b, M.MOWN); for (let i = 0; i < 9; i++) { const [x, z] = [1491 + ((i * 5) % 9) * 1.65, 1010.4 + ((i * 7) % 9) * 1.55]; D.cyl(x - X, z - Z, low + 0.4, low + 1.6, 0.07, 0.05, 6, 0x5a4a3c); D.ball(x - X, low + 2.4, z - Z, 0.95, 1.15, 0.95, 8, i % 3 ? 0x5f8446 : 0x7a9450, M.FOLIAGE); } }
   { const g = face(p, q(1509.2, 1026.65), q(IN, 1026.65)), S = g.go(); S.quad([0.02, -0.6, g.h], [0.02, -0.6, -g.h], [0.02, low, -g.h], [0.02, low, g.h], 0xb08a72, B, true); p.frame(); }
-  for (const e of [1.0, 4.9, 15.4, 19.6]) { const [x, z] = f.to(3.0, U(e)), y = p.under(x, z); p.frame(); D.cyl(x, z, y, y + 1.0, 0.06, 0.05, 6, 0x6b5644); D.ball(x, y + 3.0, z, 0.52, 2.3, 0.52, 9, 0x668a48, M.FOLIAGE); D.ball(x, y + 4.9, z, 0.3, 1.1, 0.3, 7, 0x729652, M.FOLIAGE); D.box(x, y + 0.03, z, 1.0, 0.06, 1.6, 0x6a5542); p.post(x, z, 0.12, y, y + 4); } for (const z of [1003.4, 999.8]) { const x = 1512.8 - X, y = p.under(x, z - Z); D.cyl(x, z - Z, y, y + 1.0, 0.06, 0.05, 6, 0x6b5644); D.ball(x, y + 3.0, z - Z, 0.52, 2.3, 0.52, 9, 0x668a48, M.FOLIAGE); D.box(x, y + 0.03, z - Z, 1.0, 0.06, 1.6, 0x6a5542); p.post(x, z - Z, 0.12, y, y + 4); }
+  { const at = [...[1.0, 4.9, 15.4, 19.6].map((e) => f.to(3.0, U(e))), ...[1003.4, 999.8].map((z): XZ => [1512.8 - X, z - Z])]; p.frame(); for (const [x, z] of at) D.box(x, p.under(x, z) + 0.03, z, 1.0, 0.06, 1.6, 0x6a5542); trees(k, at.map(([x, z]) => [x + X, z + Z, 0.95, 5.8]), T.PEAR); p.frame(); }
   // What is solid: below the overhang, above it, the hat, the low house with its way in.
   p.block([q(E - B0, S0), en, ne, q(W, N + B0), q(W, S0)], -0.6, SOF); p.block([q(E, S0), q(E, N + r), ...Array.from({ length: 5 }, (_, i) => arc((Q * i) / 4)), q(W, N), q(W, S0)], SOF, TOP); p.block([q(IN, S0), q(W, S0), q(W, FAR), q(IN, FAR)], -0.6, TOP); p.block(hat, TOP, HAT); const inn = (e: number) => f.to(-1.0, U(e)); p.block([f.to(0, f.h), f.to(0, U(7.87)), inn(7.87), inn(12.74), f.to(0, U(12.74)), f.to(0, -f.h), q(IN, S0), q(IN, FAR)], -0.6, 3.4); p.block([f.to(0, f.h), f.to(0, -f.h), q(IN, S0), q(IN, FAR)], 3.4, low); f.block(-0.4, 0.3, -f.h, f.h, low, 9.0);
   floods(k, p, [...[3.7, 0.1, -3.5].map((m) => fe.pool(0.2, 1.9, m - 1.8, 1.5, 3.2, { c: 0x5a4a30 })), ...[15.8, 10.6, 5.4, 0.2, -5, -10.2, -15.4].map((m) => fn.pool(0.2, 1.9, m, 1.5, 3.2, { c: 0x5a4a30 }))]);
