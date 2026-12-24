@@ -37,7 +37,7 @@ Not done: Mount Olive Church on Willow (no photograph found; one listing even gi
 
 Checks: `book` 4/4, `fronts` 8/8. `houses` 3/4: Saint James School has two outlines and a page reaches one of them, so `src/world/hung.ts` needs the spot [-53.4, -24.1] (`HUNG=1 node tests/sim/run.mjs houses` writes it).
 Cost at the most crowded spot (Armitage and Clifton): 52,000 triangles and 12 draw calls of everything by hand in the picture, 21,000 of them from here.
-SWEEP
+The full sweep with this branch and the common branch of 19:24 UTC finds no place without a way out in this part. It finds four on the Gold Coast side that are not from here: (1855.25, 1619.25), (1802.75, 1281.25), (1189.75, 323.25), (1696.75, 1187.25).
 
 ## Lines for LOG.md
 
