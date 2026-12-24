@@ -2,6 +2,22 @@
 
 One section per round, the newest first. Faults that belong to a builder who is still at work stand under their name, with the place and a way to see them again. Fixed ones are listed so that nobody fixes them twice.
 
+## Round 3, common branch from 0da3ac7 to d0e0b037 (about thirty branches, a new map with new streets among them)
+
+### Fixed in the game
+
+- **Bridges over the river.** The new street data made most decks narrower. The tables in `exteriors/river.ts` had the old widths, so there was no floor under the walks of seven bridges and people fell into the river. Roadway, walks and approaches of eight bridges are measured again; Cortland keeps the width of its own leaves. Holes in a slab are closed by a strip. After the next rebuild of the streets: copy `.v2/tools/tester/crossings.sim.mjs` into `tests/sim/`, run it, and put its numbers into `WAY`.
+- The board of the race "Gold Coast slalom" stood on the lake bed, the stones on the North Avenue pier lay in the water, the chair of the dibs quest had no gap between parked cars, the viaduct over Leavitt Street stood beside its street. All four are moved to where the new map has them.
+- Tennis was played through a cab parked on the court.
+- With Space one swung over the railing of the two roofs with tennis courts. It holds now (`shut`).
+- A download that had gone on while the page was asleep was thrown away when it woke up (`core/get.ts`).
+
+### Suites
+
+- New: `shaders` (browser, half a minute alone): does every shader compile, is the city drawn. To be run after every merge that touches `src/render`. `meet-late`: the ninth, the upper deck, the night shift, the dryer. `both` also begins a race with something in the hands and parks a cab on twelve grounds.
+- `meet` does not count places that come and go with the ground around the street.
+- `.v2/tools/tester/twins.cjs`: the same places in version 1 and now, side by side.
+
 ## Round 2, common branch at e63b720, then 29bf27a (races, bags, stones, plane, volleyball, border, kit)
 
 ### Fixed

@@ -79,7 +79,7 @@ function paddler(g: Game) {
       const P = g.player;
       if (wait > 0) { wait -= dt; boat.visible = false; who.hidden = true; people.update(g.stage.camera.position); return; }
       boat.visible = true; who.hidden = false;
-      const x = ax + ((bx - ax) * u) / long, z = az + ((bz - az) * u) / long, near = hypot(P.x - x, P.z - z), t = performance.now() / 1000;
+      const x = ax + ((bx - ax) * u) / long, z = az + ((bz - az) * u) / long, near = hypot(P.x - x, P.z - z), t = U.uTime.value;
       // Out of the way of a boat or a swimmer, and slower past somebody with a line in the water.
       const free = near > 5 || P.y > 1; u += to * (free ? SPEED * (near < 24 ? 0.75 : 1) * (0.86 + 0.14 * sin((t / STROKE) * 4 * PI)) : 0) * dt;
       if (u < 0 || u > long) { to = -to as 1 | -1; u = min(long, max(0, u)); wait = 45 + 60 * random(); greeted = 0; }

@@ -99,7 +99,7 @@ export const PLACES: Place[] = [
   p('robey', 'The Robey', -2339, -1035, 24, 'An Art Deco office tower from 1929, now a hotel.', { alt: 'Northwest Tower Coyote hotel' }),
   p('wickerpark', 'Wicker Park', -2226, -1315, 55, 'The park the neighborhood is named after.', { alt: 'Gurgoyle fountain' }),
   p('myopic', 'Myopic Books', -2227, -1131, 14, 'Three floors of used books.', { alt: 'bookstore' }),
-  p('rainbo', 'Rainbo Club', -2274, -1908, 16, 'Nelson Algren drank here. Liz Phair took an album cover in the photo booth.', { alt: 'bar Exile in Guyville' }),
+  p('rainbo', 'Rainbo Club', -2274, -1908, 16, 'Nelson Algren drank here. There is a photo booth by the door.', { alt: 'bar' }),
   p('angels', 'St. Mary of the Angels', -1832, -474, 34, 'The dome is modeled on St. Peter’s in Rome.', { alt: 'church' }),
   p('cortland', 'Cortland Street Drawbridge', -1185, -337, 28, 'The first Chicago-type bascule bridge, 1902.', { alt: 'bridge' }),
   p('damenbridge', 'Damen Avenue Bridge', -2333, 895, 34, 'Two red steel arches carry the road. It opened in 1999.', { alt: 'bridge arch river' }),

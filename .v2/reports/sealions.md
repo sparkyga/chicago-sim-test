@@ -34,7 +34,16 @@ Pictures: `sealions-places.jpg`, `sealions-night-snow.jpg`, `sealions-concert.jp
 
 ## How it was tested
 
-NUMBERS
+On the last merged state unless another one is named:
+
+- `npx tsc --noEmit` clean, data tests 15 of 15.
+- New: `seventeen` 20/20 (the table, the animal's feet, all seventeen from two or three sides by key and by wave, nobody held, the way home against walls, gone in mid-gallop, seat eleven, a game at Wrigley Field, winter, night), `seventeen-song` 20/20 (ten random parties note by note, the concert whole and broken off, Inez, the eighteenth from a boat, beginning again), `tests/browser/sealions.cjs` 17/17. The concert is in `scenes.mjs` and in `meet-shows` (5/5).
+- Beside them on this state: `pages`, `zoo`, `zoogrounds`, `pins`, `people`, `saves`, all passed.
+- One full headless run, before the last merge: 119 suites, 15 with failures. **One was mine** (`pages`: an empty Finds section), corrected. One check of `hawk` failed by chance: 2 of 7 runs with this module, 0 of 4 without it, and nothing of it is loaded at that place. The others failed the same way with this module switched off or on the common branch: `benches`, `bloomingdale`, `finder`, `fronts`, `green`, `grounds`, `guests`, the rest of `hawk`, `music`, `plane`, `stations`, `stones`, `visit`, and `traffic`, whose spots change from run to run. Some may be mended by now.
+- Browser, before the last merge: `zoo-budget`, `zoo`, `shows`, `murmur`, `phone`, `animals`, `lawn` passed. `gestures` and `trains` fail one check each, also with this module switched off.
+- An earlier run found that the hello of the one on the fountain took the benches round it away. Corrected.
+- Cost: one sea lion 3,042 triangles with its shadow and 0.03 ms a frame, all seventeen 47,556 and 0.2 ms, the buoy 1,934. The first look at the full choir after a teleport takes 65 ms to build; on foot its skins are drawn on the way and it is 11.
+- Looked at: all places by day, several at night and in snow, strips of the gallop, the start, turning and barking, ten scenes as film, desktop and phone both ways.
 
 ## What is wrong or approximate (for `LOG.md`)
 

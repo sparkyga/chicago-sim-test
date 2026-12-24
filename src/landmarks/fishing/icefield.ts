@@ -77,7 +77,7 @@ export class IceField {
 
   private each(dt: number) {
     const { g } = this, P = g.player;
-    for (const l of this.lamps.values()) l.level = 0.5 * U.uNight.value * (1 + 0.04 * sin(performance.now() * 0.011 + l.x));
+    for (const l of this.lamps.values()) l.level = 0.5 * U.uNight.value * (1 + 0.04 * sin(U.uTime.value * 11 + l.x));
     const y = iceAt(P.x, P.z), on = y !== null && abs(P.y - y) < 0.4;
     // The ice talks: a boom from far away, and the chirp that runs along under it.
     if (on || (this.holes.length && hypot(P.x - 1302, P.z + 1071) < 60)) if ((this.boom -= dt) <= 0) { this.boom = 20 + 40 * random(); this.sing(); }
