@@ -123,6 +123,7 @@ const reach = (game, name) => {
 };
 const ways = {
   E: () => { free(); s.tap('KeyE'); s.run(0.7); }, teleport: () => { free(); g.goTo(P.x + 60, P.z - 40); s.run(0.5); }, bike: () => { s.tap('Digit1'); s.run(0.5); }, 'running away': () => { free(); put(C.x + 45, C.z + 10); s.run(0.6); },
+  'a phone call, then E': () => { const up = H.state === 'load', round = H.round; input.clear(); s.run(0.4); if (up && (H.state !== 'hands' || H.round !== round)) left.push(`a phone call in the middle of a shot: the ball is ${H.state}`); if (g.act) { s.tap('KeyE'); s.run(0.7); } if (g.act) { s.tap('KeyE'); s.run(0.7); } },
   'menu, then E': () => { input.active = false; s.run(0.4); input.clear(); input.active = true; s.run(0.2); if (g.act) { s.tap('KeyE'); s.run(0.7); } if (g.act) { s.tap('KeyE'); s.run(0.7); } },
 };
 for (const [game, names] of [['hoops', Object.keys(stages)], ['crates', crates], ['goat', goat]]) for (const name of names) for (const [how, stop] of Object.entries(ways)) {
