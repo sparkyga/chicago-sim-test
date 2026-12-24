@@ -12,6 +12,7 @@ import { CHAIRS, TOWELS } from '../../src/landmarks/beachhouse/sand';
 import { BLOWN, SPOT as CURB } from '../../src/landmarks/jobs/dibs';
 import { live as evening } from '../../src/landmarks/july';
 import { SHIP } from '../../src/landmarks/beachhouse/plan';
+import { STARS } from '../../src/landmarks/flag/map';
 import { CHAIR as SHELL, CHAIRS as SHELLS, builder as laundry } from '../../src/landmarks/dryer/plan';
 import { NOOKS } from '../../src/landmarks/plates/list';
 import { playing as plays } from '../../src/landmarks/plates';
@@ -474,6 +475,9 @@ export const SCENES = {
   async moo(s) { s.conditions.time = new Date('2026-07-10T23:00:00-05:00'); await s.go(1358.3, 266.5); s.run(2); const f = 5.8; await fresh(s, 1358.2, 263.9, 0, f + 0.3); s.run(0.4); if (s.game.prompts.current?.label === 'Slide the door open') { s.tap('KeyE'); s.run(1.6); } await take(s, 'Sit down', 1357.6, 257.2, { y: f + 0.3 }); s.input.set('Space', true); s.run(6); return { length: 2 }; },
 /** The concert of the seventeen sea lions, some seconds into the song; and the gesture that one gets for it. */
   /** On the step at Roscoe Street, in the middle of the dance, and when the cat comes. */
+  /** Over the red stars: on the way up, and when the line has come. */
+  async flagup(s, at = 8) { for (let i = 1; i <= 4; i++) s.store.data.counts[`flag:${i}`] = i; s.conditions.time = new Date('2026-06-22T00:30:00-05:00'); const { x, z } = STARS[3]; await take(s, s.store.data.quests.flag ? 'Look from above' : 'Stand in the middle', x, z, { r: 1, y: 40 }); s.run(at, null, 1 / 30); return { length: 4 }; },
+  async flagtop(s) { return SCENES.flagup(s, 26); },
   async wedding(s) { Object.assign(s.store.data.counts, { 'ext:coin': 1, 'wedding:due': 0, 'wedding:read': 1, 'wedding:at': 0 }); delete s.store.data.quests.wedding; s.conditions.time = new Date('2026-06-21T23:30:00-05:00'); await take(s, 'Sit down on the step', -2227.0, -2591.7, { r: 1 }); s.game.wedding.t = 80; s.run(1, null, 1 / 30); return { length: 4 }; },
   async weddingcat(s) { await SCENES.wedding(s); s.game.wedding.t = 101; s.run(1, null, 1 / 30); return { length: 4 }; },
   async weddingcard(s) { Object.assign(s.store.data.counts, { 'ext:coin': 1, 'wedding:due': 0 }); delete s.store.data.counts['wedding:read']; delete s.store.data.quests.wedding; s.conditions.time = new Date('2026-06-21T23:30:00-05:00'); await take(s, 'Open the tiny envelope', -2229, -2589.6, { r: 1 }); return { length: 2 }; },
