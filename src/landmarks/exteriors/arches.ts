@@ -1,0 +1,52 @@
+import { M } from '../../game/art';
+import type { Shape } from '../../world/build/shape';
+import type { XZ } from './roofs';
+
+export const Q = Math.PI / 2;
+/** Outline of a round-headed opening from its foot on the reader's left over the top to the right: [across, up]. `foot` is the height of the springing. */
+const outline = (r: number, foot: number, n: number, from = 0): XZ[] => { const o: XZ[] = foot > from ? [[r, from]] : []; for (let i = 0; i <= n; i++) { const a = (Math.PI * i) / n; o.push([r * Math.cos(a), foot + r * Math.sin(a)]); } if (foot > from) o.push([-r, from]); return o; };
+
+/** Band round an arch on a wall that faces +x: `r` is the opening, `w` the band, and it stands from x to x + d. Without jambs it is only the arch. */
+export function ring(D: Shape, x: number, y: number, z: number, r: number, w: number, foot: number, d: number, c: number, code = 0, o: { n?: number; jambs?: boolean } = {}) {
+  const { n = 12, jambs = true } = o, a = outline(r, foot, n, jambs ? 0 : foot), b = outline(r + w, foot, n, jambs ? 0 : foot), P = (e: number, [s, v]: XZ) => [x + e, y + v, z + s];
+  for (let i = 0; i + 1 < a.length; i++) {
+    D.quad(P(d, b[i]), P(d, a[i]), P(d, a[i + 1]), P(d, b[i + 1]), c, code);
+    D.quad(P(0, b[i]), P(d, b[i]), P(d, b[i + 1]), P(0, b[i + 1]), c, code); D.quad(P(d, a[i]), P(0, a[i]), P(0, a[i + 1]), P(d, a[i + 1]), c, code);
+  }
+}
+/** Filling of such an opening: glass, or a stone field. */
+export function fill(D: Shape, x: number, y: number, z: number, r: number, foot: number, c: number, code = 0, n = 10) {
+  if (foot > 0) D.quad([x, y, z + r], [x, y, z - r], [x, y + foot, z - r], [x, y + foot, z + r], c, code);
+  for (let i = 0; i < n; i++) { const a = (Math.PI * i) / n, b = (Math.PI * (i + 1)) / n, m = [x, y + foot, z]; D.quad(m, m, [x, y + foot + r * Math.sin(b), z + r * Math.cos(b)], [x, y + foot + r * Math.sin(a), z + r * Math.cos(a)], c, code); }
+}
+/** Round-headed window: glass with bars, in a band of stone. `h` is the whole height. */
+export function lancet(D: Shape, x: number, y: number, z: number, w: number, h: number, o: { trim?: number; band?: number; d?: number; glass?: number; code?: number; bars?: number; sill?: boolean; n?: number } = {}) {
+  const { trim = 0xddd6c6, band = 0.18, d = 0.12, glass = 0x39443f, code = M.GLASS, bars = Math.max(1, Math.round(h / 1.1)), sill = true, n = 8 } = o, r = w / 2, foot = h - r;
+  fill(D, x + 0.03, y, z, r, foot, glass, code, n); if (band) ring(D, x, y, z, r, band, foot, d, trim, 0, { n });
+  if (w > 0.8) D.box(x + 0.045, y + h / 2, z, 0.03, h, 0.05, 0x23292a, 0, 'ktb'); for (let i = 1; i <= bars; i++) D.box(x + 0.045, y + (foot * i) / bars, z, 0.03, 0.05, w, 0x23292a, 0, 'klr');
+  if (sill) D.box(x + 0.1, y - 0.09, z, 0.24, 0.18, w + band * 2 + 0.16, trim, 0, 'k');
+}
+/** Row of little arches or teeth hanging under a string course, along a wall that faces +x, from z0 to z1. */
+export function corbels(D: Shape, x: number, y: number, z0: number, z1: number, c: number, code = 0, o: { step?: number; h?: number; d?: number; course?: number } = {}) {
+  const { step = 0.75, h = 0.55, d = 0.18, course } = o, l = z1 - z0, n = Math.max(2, Math.round(l / step));
+  D.box(x + d / 2, y + 0.12, (z0 + z1) / 2, d, 0.24, l, c, code, 'k');
+  for (let i = 0; i < n; i++) D.box(x + d / 2, y - h / 2, z0 + (l * (i + 0.5)) / n, d, h, (l / n) * 0.46, c, code, 'kt');
+  if (course !== undefined) D.box(x + d / 2 + 0.05, y + 0.36, (z0 + z1) / 2, d + 0.1, 0.24, l + 0.1, course, 0, 'k');
+}
+/** Stones that alternate long and short up a corner or a door jamb, on a wall that faces +x. `s` says to which side they grow. */
+export function quoins(D: Shape, x: number, y: number, z: number, h: number, s: 1 | -1, c: number, o: { a?: number; b?: number; t?: number; d?: number } = {}) {
+  const { a = 0.62, b = 0.34, t = 0.42, d = 0.07 } = o, n = Math.max(1, Math.round(h / t));
+  for (let i = 0; i < n; i++) { const w = i % 2 ? b : a; D.box(x + d / 2, y + (h * (i + 0.5)) / n, z + (s * w) / 2, d, h / n - 0.02, w, c, 0, 'k'); }
+}
+/** Double plank door with iron straps, in a frame: `r` is half its width. */
+export function planks(D: Shape, x: number, y: number, z: number, r: number, h: number, wood: number, iron = 0x24282a) {
+  D.box(x + 0.02, y + h / 2, z, 0.04, h, r * 2, iron, 0, 'k');
+  for (const s of [1, -1]) {
+    D.box(x + 0.06, y + h / 2, z + (s * r) / 2, 0.06, h - 0.08, r - 0.05, wood, M.BOARDS, 'k'); D.box(x + 0.12, y + h * 0.46, z + s * 0.1, 0.06, 0.24, 0.05, 0xc9a24a, M.GLOSS);
+    for (const e of [0.16, 0.5, 0.84]) { const Y = y + h * e, w = r * 0.62, t = h * 0.055, Z = z + s * (r - 0.06), T = z + s * (r - w); D.quad([x + 0.1, Y, s > 0 ? Z : T], [x + 0.1, Y - t, (Z + T) / 2], [x + 0.1, Y, s > 0 ? T : Z], [x + 0.1, Y + t, (Z + T) / 2], iron); }
+  }
+}
+/** Lantern on a bracket, with its middle at y. */
+export function lantern(D: Shape, x: number, y: number, z: number, k = 1, c = 0x24282a) {
+  D.beam([x, y + 0.42 * k, z], [x + 0.36 * k, y + 0.42 * k, z], 0.05 * k, c); D.box(x + 0.36 * k, y, z, 0.2 * k, 0.4 * k, 0.2 * k, 0xffd999, M.LAMP); D.box(x + 0.36 * k, y + 0.23 * k, z, 0.3 * k, 0.06 * k, 0.3 * k, c); D.box(x + 0.36 * k, y - 0.23 * k, z, 0.24 * k, 0.06 * k, 0.24 * k, c); D.cyl(x + 0.36 * k, z, y + 0.26 * k, y + 0.46 * k, 0.12 * k, 0.02, 6, c);
+}
