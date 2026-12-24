@@ -81,3 +81,27 @@ export function josaphat(k: Kit) {
   // The board with the hours at the corner.
   const q = k.at(-1092.4, -388.9, Q * 1.5 + Math.PI); q.box(0, 0.8, 0, 0.14, 1.5, 1.3, 0x22262a, 0, 'b'); words(q, 'SAINT JOSAPHAT', 0.09, 1.0, 0, 1.1, 0.5, '#f3f0e4', '#24486e');
 }
+
+/** The parish school beside it, 1909: cream brick on a floor of darker brick, giant pilasters with gilded capitals, arched windows, a parapet that swells to an arch with
+ *  a cross on it; and the canopy that joins the newer wing. */
+export function josaphatSchool(k: Kit) {
+  const p = k.wall(-1089.48, -370.56, -1088.67, -350.89), D = p.draw, L = 19.7, BASE = 0xb48f5e, FRAME = 0x33302c, GOLD = 0xc9a05c, F = 4.3, T = 14.2;
+  D.quad([0.05, F, L / 2], [0.05, F, -L / 2], [0.05, T, -L / 2], [0.05, T, L / 2], CREAM, B); D.box(0.06, F / 2 - 0.3, 0, 0.24, F + 0.6, L, BASE, B, 'kb'); for (let y = 0.7; y < F - 0.3; y += 0.62) D.quad([0.19, y, L / 2], [0.19, y, -L / 2], [0.19, y + 0.07, -L / 2], [0.19, y + 0.07, L / 2], 0x8d6d45);
+  D.box(0.16, F + 0.1, 0, 0.4, 0.3, L + 0.2, STONE, CUT, 'k'); D.box(0.12, 9.1, 0, 0.2, 0.16, 11.6, STONE, CUT, 'k');
+  // Four pilasters carry the entablature over the middle bays.
+  for (const z of [5.6, 2.95, -2.95, -5.6]) { D.box(0.2, 8, z, 0.4, 7, 0.95, CREAM, B, 'kb'); D.box(0.24, 4.6, z, 0.5, 0.6, 1.15, STONE, CUT, 'k'); D.box(0.26, 11.6, z, 0.52, 0.75, 1.15, GOLD, CUT, 'k'); for (const e of [1, -1]) D.ball(0.5, 11.85, z + e * 0.45, 0.14, 0.16, 0.14, 5, GOLD); D.box(0.26, 12.05, z, 0.6, 0.18, 1.35, STONE, CUT, 'k'); }
+  D.box(0.2, 12.45, 0, 0.5, 0.6, L, CREAM, CUT, 'k'); D.box(0.34, 13, 0, 0.8, 0.26, L + 0.5, 0x8b8268, CUT, 'k'); for (let i = 0; i < 30; i++) D.box(0.32, 12.8, -L / 2 + (i + 0.5) * (L / 30), 0.5, 0.18, 0.28, STONE, 0, 'k');
+  // The parapet: level at the sides, an arch over the middle.
+  const N = 12, a = 6.3, top = (z: number) => (Math.abs(z) < a ? 15.1 + 1.7 * Math.sqrt(Math.max(0, 1 - (z / a) ** 2)) : 14.9);
+  for (let i = 0; i < N; i++) { const z0 = -a + (2 * a * i) / N, z1 = -a + (2 * a * (i + 1)) / N; D.quad([0.12, 13.1, z1], [0.12, 13.1, z0], [0.12, top(z0), z0], [0.12, top(z1), z1], CREAM, B); D.quad([-0.4, 13.1, z0], [-0.4, 13.1, z1], [-0.4, top(z1), z1], [-0.4, top(z0), z0], CREAM, B); D.quad([-0.45, top(z0) + 0.12, z0], [-0.45, top(z1) + 0.12, z1], [0.3, top(z1) + 0.12, z1], [0.3, top(z0) + 0.12, z0], STONE, CUT, true); D.quad([0.3, top(z1) - 0.12, z1], [0.3, top(z0) - 0.12, z0], [0.3, top(z0) + 0.12, z0], [0.3, top(z1) + 0.12, z1], STONE, CUT); }
+  for (const s of [1, -1]) { D.box(-0.14, 14, s * 8.1, 0.54, 1.8, 3.6, CREAM, B, 'b'); D.box(-0.08, 14.95, s * 8.1, 0.8, 0.2, 3.7, STONE, CUT); D.box(-0.1, 14.6, s * 6.4, 0.7, 1.9, 0.8, CREAM, CUT); D.box(0.13, 14, s * 8.1, 0.06, 0.9, 2.4, STONE, 0, 'k'); }
+  cross(D, -0.1, 0, 16.9, 1.5, 0x5e8f7a, 0, Q);
+  // Windows: arched on the second floor, plain ones above.
+  const pane = (y: number, z: number, w: number, h: number) => { D.box(0.08, y + h / 2, z, 0.1, h + 0.3, w + 0.3, STONE, CUT, 'k'); D.quad([0.14, y, z + w / 2], [0.14, y, z - w / 2], [0.14, y + h, z - w / 2], [0.14, y + h, z + w / 2], 0x39434a, M.GLASS); D.box(0.15, y + h * 0.52, z, 0.05, 0.08, w, FRAME, 0, 'k'); D.box(0.15, y + h / 2, z, 0.05, h, 0.07, FRAME, 0, 'k'); D.box(0.2, y - 0.1, z, 0.34, 0.16, w + 0.5, STONE, CUT, 'k'); };
+  for (const z of [-4.3, -0.85, 0.85, 4.3]) { hoop(D, 0.05, 7.6, z, 0.62, 0.26, 0.12, STONE, 10); hole(D, 0.12, 5.6, z, 1.24, 2.62, 0x39434a, M.GLASS); D.box(0.14, 6.6, z, 0.05, 0.08, 1.2, FRAME, 0, 'k'); D.box(0.2, 5.5, z, 0.3, 0.16, 1.6, STONE, CUT, 'k'); }
+  pane(9.5, 0.85, 1.25, 1.9); pane(9.5, -0.85, 1.25, 1.9); for (const z of [-4.3, 4.3]) pane(9.5, z, 1.2, 1.9); for (const s of [1, -1]) { pane(5.7, s * 7.9, 1.1, 2); pane(9.5, s * 7.9, 1.1, 1.9); D.box(0.24, 2.1, s * 7.9, 0.1, 1.7, 1, 0x39434a, M.GLASS, 'k'); D.box(0.24, 2.1, s * 4.4, 0.1, 1.7, 1, 0x39434a, M.GLASS, 'k'); }
+  // The door in stone, the name over it.
+  D.box(0.2, 1.9, 0, 0.36, 4.4, 3.8, STONE, CUT, 'kb'); D.box(0.4, 1.6, 0, 0.06, 3.3, 2.4, FRAME, M.BOARDS, 'kb'); for (const s of [1, -1]) D.box(0.44, 1.5, s * 0.58, 0.04, 1.6, 0.7, 0x5b6a70, M.GLASS, 'k'); words(p, 'SAINT JOSAPHAT SCHOOL', 0.4, 3.75, 0, 3.4, 0.4, '#5a4f3c', '#d3cab4'); D.box(0.7, 0.06, 0, 1.2, 0.24, 3.4, 0xbdb6a6, CUT, 'k'); D.disc(0.1, 11.1, 0, 0.42, 12, STONE, CUT, 1);
+  // Flat roof on brick piers before the way into the wing.
+  const q = k.wall(-1088.67, -351.2, -1088.4, -343), E = q.draw; q.box(1.1, 4.1, 0, 3.4, 0.45, 9.6, 0x4a4540, 0); for (const z of [3.6, -3.4]) q.box(2.2, 1.7, z, 0.6, 4.4, 0.6, 0xa87a4c, B, 'b'); E.box(0.06, 1.7, 0, 0.12, 3.4, 5.2, 0x35404a, M.GLASS, 'k'); for (const z of [-1.3, 0, 1.3]) E.box(0.13, 1.7, z, 0.06, 3.4, 0.09, FRAME, 0, 'k'); E.box(2.75, 4.1, 0, 0.04, 0.2, 9.6, 0x6b645c);
+}
