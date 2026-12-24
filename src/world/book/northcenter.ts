@@ -28,4 +28,11 @@ export const northcenter: Page[] = [
   { at: [-2855, -3607], what: 'St. Benedict library and day care, Bell and Byron, 2006', kind: 'civic', is: 'school', floors: 3, wall: 0xa9764c, round: true, trim: 'limestone', frame: 'black', win: 'pair', head: 'stone', top: 'stone', edge: 'none', marks: ['belt'], made: true },
   { at: [-2803.7, -3688.4], what: 'St. Benedict School between the grade school and the church, 3932 N Leavitt', kind: 'civic', is: 'school', made: true },
   { at: [-2165, -3763], what: 'Timber Lanes, 1851 W Irving Park', kind: 'modern', floors: 1, flat: true, wall: 0xd8d0b8, side: 0x8a6a56, top: 'coping', edge: 'none', shop: false, made: true },
+  { at: [-2373.5, -2602], what: 'Tavern with a turret, north-west corner of Damen and Roscoe', kind: 'frame', floors: 3, wall: 0xd9dad5, roof: 0x7b706a, made: true },
+  { at: [-2346.5, -2612], what: 'Tavern with two turrets, north-east corner of Damen and Roscoe', kind: 'frame', floors: 3, flat: true, wall: 0xb8ada0, made: true },
+  { at: [-2339, -2607], what: 'Gabled wooden house on Roscoe beside the corner of Damen', kind: 'frame', wall: 0xe6dcb4, roof: 0x7b706a, made: true },
+  { at: [-2331.4, -2600], what: 'Second gabled wooden house on Roscoe east of Damen', kind: 'frame', wall: 0xe9e8e2, roof: 0x7b706a, made: true },
+  { at: [-2380.7, -2600], what: 'Greystone with a bay on Roscoe west of Damen, on photos of the street festival', kind: 'greystone', floors: 3, flat: true, wall: 0xc2b190, trim: 'limestone', bay: 'slant', top: 'curve', edge: 'band', shop: true },
+  { at: [-2344, -2498], what: 'Tavern at Damen and Henderson', kind: 'frame', floors: 2, wall: 0xeceae2, roof: 0x8d6f52, made: true },
+  { at: [-3150, -3359], what: 'Corner house at Western and Grace with a tavern, tan brick', kind: 'store', floors: 3, flat: true, wall: 0xb49a72, side: 0xa88d68, trim: 'cream', frame: 'white', win: 'pair', head: 'none', bay: 'none', top: 'step', edge: 'none', marks: ['belt'], shop: true },
 ];
