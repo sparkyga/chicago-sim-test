@@ -10,6 +10,7 @@ import * as R from './goldcoast-rows';
 import { astor1210 } from './goldcoast-astor1210';
 import * as Q from './goldcoast-places';
 import * as X from './goldcoast-astor3';
+import * as Y from './goldcoast-dearborn3';
 
 /** Gold Coast: what is added by hand to schools, churches, parks and houses, see world/book/goldcoast.ts for the walls themselves. */
 export function goldcoast(g: Game) {
@@ -48,6 +49,8 @@ export function goldcoast(g: Game) {
     ['gc-dearborn1245', 1676, 1652, 230, W.gormully, W.dearborn1239],
     ['gc-dearborn1524', 1626, 1112, 230, W.dearborn1524, W.dearborn1522, W.dearborn1518, W.dearborn1510, W.dearborn1504],
     ['gc-dearborn1442', 1631, 1240, 230, W.dearborn1442, W.dearborn1440, W.dearborn1438, W.dearborn1434, W.dearborn1430],
+    ['gc-dearborn1312', 1636, 1522, 230, Y.dearborn1312],
+    ['gc-dearborn1320', 1636, 1502, 230, Y.dearborn1320],
     ['gc-dearborn1358', 1635, 1404, 230, W.dearborn1350, W.dearborn1358],
     ['gc-threearts', 1632, 1554, 230, W.threeArts],
     ['gc-dearborn1240', 1640, 1682, 230, W.dearborn1240, W.dearborn1236, W.dearborn1234, W.dearborn1230, W.dearborn1224, W.dearborn1216],

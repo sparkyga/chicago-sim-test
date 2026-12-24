@@ -200,4 +200,11 @@ export const goldcoast: Page[] = [
   // State Parkway: the flats at Schiller Street and the studios
   { at: [1782, 1329], what: '10 E Schiller, red brown flats with white stone and gables', kind: 'brick', floors: 4, high: 12.6, flat: true, wall: 0x866458, side: 0x85665a, door: 0.4, ...by },
   { at: [1801, 1745], what: '1207-1209 N State, the Fisher Studio Houses by Andrew Rebori and Edgar Miller, 1936', kind: 'modern', floors: 4, wall: 0xdcdad0, side: 0xdcdad0, door: 0.15, ...by },
+  // Dearborn Street, west side, north of the Three Arts Club
+  { at: [1617, 1533], what: '1312 N Dearborn, white stone in the French manner', kind: 'greystone', floors: 4, high: 13.8, flat: true, wall: 0xd6cebc, side: 0x97816d, door: 0.26, ...by },
+  { at: [1625, 1525], what: '1314 N Dearborn, cream stone with a green cornice and slate', kind: 'greystone', floors: 2, high: 10.4, flat: true, wall: 0xd0c39c, side: 0x97816d, door: 0.2, ...by },
+  { at: [1627, 1517], what: '1316 N Dearborn, grey white with a black cornice and a white mansard', kind: 'greystone', floors: 2, high: 10.4, flat: true, wall: 0xc9c5b6, side: 0x97816d, door: 0.25, ...by },
+  { at: [1627, 1509], what: '1320 N Dearborn, orange brick with a small stone bay', kind: 'brick', floors: 2, high: 9.2, flat: true, wall: 0xa06d5c, side: 0x8e685b, door: 0.2, ...by },
+  { at: [1629, 1502], what: '1322 N Dearborn, white with black windows', kind: 'greystone', floors: 3, high: 11.8, flat: true, wall: 0xdedbd2, side: 0x97816d, door: 0.7, ...by },
+  { at: [1625, 1495], what: '1324 N Dearborn, yellow painted brick with a bay', kind: 'brick', floors: 3, high: 11.2, flat: true, wall: 0xcfbd8d, side: 0xb5a67e, door: 0.17, ...by },
 ];
