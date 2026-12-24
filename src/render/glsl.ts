@@ -191,8 +191,10 @@ void surface(inout vec3 c, inout vec3 glow, int k, vec3 p, vec3 m, vec3 n, vec3 
   } else if (k == 26) { c *= 0.92 + 0.08 * n2 + near * 0.16 * (h21(floor(q * 90.0)) - 0.5); } // fabric
   else if (k == 27) { // chain link
     vec2 f = abs(fract(vec2(q.x + q.y, q.x - q.y) / 0.075) - 0.5);
-    float wire = max(f.x, f.y), fine = 1.0 - smoothstep(0.012, 0.035, px);
-    if (fine > 0.02 ? wire < 0.5 - 0.035 - px * 5.0 : h21(gl_FragCoord.xy + 0.5) > 0.22) discard;
+    // Close up the wires, a little thicker with every metre so that they stay whole. Before they are as fine as the pixels, which would make
+    // plaid, the fence turns into an even veil, one pixel in four; the change goes by blocks of pixels, not by chance, which would sparkle.
+    vec2 P = floor(gl_FragCoord.xy), B = mod(floor(P * 0.5), 2.0);
+    if (smoothstep(0.013, 0.027, px) > (B.x * 2.0 + abs(B.x - B.y)) * 0.25 + 0.125 ? mod(P.x, 2.0) + mod(P.y, 2.0) > 0.5 : max(f.x, f.y) < 0.5 - 0.035 - px * 5.0) discard;
   } else if (k == 40) { // thin upright bars
     // Further away fewer and thicker ones, or they would crumble to dots. At last only the rail is left.
     float gap = px < 0.02 ? 0.13 : 0.39;
