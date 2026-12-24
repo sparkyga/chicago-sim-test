@@ -35,4 +35,15 @@ local.pose = (t) => { S.rest(); DOING.stand(S, t, 0.02, 0); S.hand(1, 0.13, 0.93
 ## Looking at it
 
 `node tests/tools/strip.mjs $OUT/a.png --sides side,quarter --trail scene:bat` and so on: names in `tests/sim/scenes.mjs`; add your own moment there (a few lines: bring the player there with `take(s, 'Prompt', x, z)`, return the length). `clip:drink`, `mode:stand>wave>walk@1.4`,
-`emote:wave`, `"pose:(t) => ({ ...stand(), lean: 0.2 * t })"`, `--focus wristR --zoom 5` for a close look at a hand. Before and after strips of every pose of V1 are in the lead's machine.
+`emote:wave`, `"pose:(t) => ({ ...stand(), lean: 0.2 * t })"`, `--focus wristR --zoom 5` for a close look at a hand. Before and after strips of every pose of V1 are in `run/figure/before` and `run/figure/after`.
+
+## Part 3 of this note: running figures (since commit "Passers-by keep their way of walking until they stop")
+
+- `A.update(dt, 'stand', …)` is everything with ground under the feet. The figure takes its speed from how `A.root` moves, so **put `root` in its place first** and never move it afterwards in the same frame. `'air'` with `vy` is a jump or a fall; pass `P.grounded`, not a guess from `vy`.
+- New in `Extra`: `exact` (a pose worked out for every frame that goes with a bat, a club, a ball: no easing), `look` and `face` (where the eyes go), `style` (a way to walk from `anim/gait.ts`), `on` (a floor that moves, such as a train), `high` (metres down, for the jetpack).
+- `A.carrying` may name one hand only and say how it holds: `{ hands: [[0.33, 1.1, 0.2], null], bar: [[0, 1, 0], null] }`. The other one swings.
+- `A.adjust(p => …)` after `update` moves hands, trunk and hips on top of the walk; only what you change counts, it fades in and out by itself. `A.snap(p, dt)`: with `dt` hands that let go do so within a moment.
+- `A.joint('neck')`, `A.hand(i)`, `A.onstep = (foot, force, x, z)`.
+- First person: the player's own body without its head is drawn on foot and on vehicles. In an act whose camera stands at the eyes call `A.ghost('own')` after your `view`; keep the neck 13 cm behind and 17 cm below the camera and nothing gets cut open.
+- People: `bones: { body, grip }` for players of a game that run an engine of their own (a `Mover`, your `Keyed`), `move: { motion, t }`, `motion` (plays by itself), `style`, `on`. Moving is up to you, the steps follow from it.
+- Strips: `--near 1.2` draws what is around the figure too (club, bench, wheel), `--sides camera` is what the player sees, `path:leap` leads the figure along a way (names in tests/sim/walker.mjs).

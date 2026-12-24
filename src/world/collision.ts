@@ -1,3 +1,5 @@
+import type { Flight } from './walk';
+
 /** Solid prisms (building volumes) in a uniform grid, plus the queries the
  *  player needs: push out of walls and find the highest floor underfoot. */
 export interface RoofParams { cx: number; cz: number; ca: number; sa: number; off: number; slope: number; top: number; t0: number; hipk: number; min: number }
@@ -8,6 +10,8 @@ export interface Prism {
   /** Rings as flat [x, z, ...]; the first is the outline, the rest are holes. */
   rings: Float32Array[];
   roof?: RoofParams;
+  /** Steps drawn on its slope. */
+  steps?: Flight;
   style: number;
 }
 
@@ -53,10 +57,9 @@ export function stoop(x: number, z: number, a: number, g: number, h: number, n: 
     return { minX: Math.min(...X), maxX: Math.max(...X), minZ: Math.min(...Z), maxZ: Math.max(...Z), z0: g - 0.4, z1, rings: [r], roof, style: 16 /* like a building, so animals go round it */ };
   };
   const top = g + h - h / (2 * n); // through the middle of every step
-  return [
-    block(0, L, width / 2, g + h - 0.02),
-    block(L, L + (n - 1) * tread, width / 2 - 0.1, top, { cx: x + L * c, cz: z - L * s, ca: s, sa: -c, off: 0, slope: h / (n * tread), top, t0: 0, hipk: -1, min: g - 0.2 }),
-  ];
+  const steps = block(L, L + (n - 1) * tread, width / 2 - 0.1, top, { cx: x + L * c, cz: z - L * s, ca: s, sa: -c, off: 0, slope: h / (n * tread), top, t0: 0, hipk: -1, min: g - 0.2 });
+  steps.steps = { x: x + L * c, z: z - L * s, ux: c, uz: -s, run: (n - 1) * tread, half: width / 2, n: n - 1, y: g + h - h / n, rise: -h / n };
+  return [block(0, L, width / 2, g + h - 0.02), steps];
 }
 
 /** Thin wall such as a railing. */

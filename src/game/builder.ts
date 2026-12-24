@@ -78,7 +78,7 @@ export class Builder {
       D.quad(p(f0, 1, lo), p(f1, 1, lo), p(f1, 1, y), p(f0, 1, y), color, code); D.quad(p(f1, -1, lo), p(f0, -1, lo), p(f0, -1, y), p(f1, -1, y), color, code);
     }
     const [X0, Y0, Z0] = this.world(ax, ay, az), [X1, Y1, Z1] = this.world(bx, by, bz);
-    this.floors.ramp(X0, Y0, Z0, X1, Y1, Z1, width, 0.3, cls);
+    this.floors.ramp(X0, Y0, Z0, X1, Y1, Z1, width, 0.3, cls, n);
     return this;
   }
 
