@@ -85,7 +85,8 @@ vec3 handColor(out float shine) {
   if (vPad.z > 0.35) { float r = length(vPad.xy * vec2(0.8, 1.15) + vec2(0.0016, 0.0)) / 0.00115 + 0.35 * sin(vPad.y * 900.0), w = fwidth(r); c *= 1.0 - 0.20 * mix(smoothstep(0.35, 0.65, abs(fract(r) - 0.5) * 2.0), 0.5, smoothstep(0.35, 0.9, w)) * smoothstep(0.35, 0.7, vPad.z); }
   return c;
 }`;
-export const SKY_FADE = { value: new THREE.Vector2(430, 780) };
+/** A bare arm is gone before its short sleeve would show an open end. */
+export const SKY_FADE = { value: new THREE.Vector2(620, 1060) }, BARE = { value: new THREE.Vector2(430, 780) };
 
 /** Heights between which the arm gets lost in the sky. */
 /** The arm that reaches over the table, and the one that hangs over the city. */
@@ -98,10 +99,11 @@ export class Hand {
   /** Lamplight of its own on the big one, for a place where the city lies in the dark. */
   readonly lamp = { value: 0 };
   constructor(geo: THREE.BufferGeometry, l: Look, sleeve?: number) {
+    const fade = sleeve !== undefined || pick(TOPS, l.top).sleeves === 'long' ? SKY_FADE : BARE;
     this.uSkin.value.setHex(pick(SKIN, l.skin).color, THREE.SRGBColorSpace); this.uSleeve.value.setHex(sleeve ?? pick(TOPS, l.top).color, THREE.SRGBColorSpace);
     const uniforms = { uSkin: this.uSkin, uSleeve: this.uSleeve };
     this.small = new THREE.Mesh(geo, cosy('hand', { uniforms: { ...uniforms, uB: this.uB }, vHead: BEND, vertex: BENT('P', 'N'), fHead: LOOKS, color: 'c = handColor(gloss) * 1.22; float rim = pow(1.0 - max(dot(n, V), 0.0), 3.0); glow = c * rim * 0.12; gloss *= 0.6;' }));
-    const m = lambert({ name: 'bighand', uniforms: { ...uniforms, uB: this.uC, uSkyFade: SKY_FADE, uLamp: this.lamp }, vHead: BEND, vNormal: `vec3 pv, nv; ${BENT('pv', 'nv')}\nvec3 objectNormal = nv;`, vBegin: 'transformed = pv;', fHead: `${LOOKS}\nuniform vec2 uSkyFade; uniform float uLamp;`,
+    const m = lambert({ name: 'bighand', uniforms: { ...uniforms, uB: this.uC, uSkyFade: fade, uLamp: this.lamp }, vHead: BEND, vNormal: `vec3 pv, nv; ${BENT('pv', 'nv')}\nvec3 objectNormal = nv;`, vBegin: 'transformed = pv;', fHead: `${LOOKS}\nuniform vec2 uSkyFade; uniform float uLamp;`,
       // By night the lamps of the city light it from below.
       color: 'float shine; vec3 c = handColor(shine); diffuseColor.rgb = mix(c, vec3(dot(c, vec3(0.3, 0.6, 0.1))), 0.16); float under = max(0.0, 0.35 - n.y); glow = c * (vec3(1.0, 0.60, 0.30) * 0.085 * under + vec3(0.30, 0.42, 0.75) * 0.05 * (0.5 + 0.5 * n.y)) * uNight + shine * 0.10 * skyAt(reflect(-V, n)) + c * uLamp * (0.62 + 0.38 * n.y);', glow: '' }, { transparent: true });
     const was = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { was.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('gl_FragColor.rgb = fogged(gl_FragColor.rgb, vWP);', '{ vec3 f = fogged(gl_FragColor.rgb, vWP); gl_FragColor.rgb = mix(gl_FragColor.rgb, f, 0.42); gl_FragColor.a = 1.0 - smoothstep(uSkyFade.x, uSkyFade.y, vWP.y); }'); };

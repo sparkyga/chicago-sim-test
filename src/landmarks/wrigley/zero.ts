@@ -86,7 +86,7 @@ export function zero(g: Game, house: House): Zero {
         }
         // From the pitcher's side: somebody small on a chair in front of a board. The view still turns a little.
         const side = Math.atan2(Math.sin(P.yaw - CHAIR.yaw), Math.cos(P.yaw - CHAIR.yaw)) * 0.35, w = CHAIR.yaw + side, back = 16.5, off = 2.6, cx = CHAIR.x + Math.sin(w) * back - Math.cos(w) * off, cz = CHAIR.z + Math.cos(w) * back + Math.sin(w) * off, cy = y + 1.15;
-        const d = Math.hypot(BOARD.x - cx, BOARD.z - cz), lo = cy - d * 0.085, hi = BOARD.y1 + 3.6 + (MAST.y1 + 1.5 - BOARD.y1 - 3.6) * q, tall = hi - lo, m: [number, number, number] = [BOARD.x, (hi + lo) / 2, BOARD.z];
+        const d = Math.hypot(BOARD.x - cx, BOARD.z - cz), lo = cy - d * 0.1, hi = BOARD.y1 + 3.6 + (MAST.y1 + 1.5 - BOARD.y1 - 3.6) * q, tall = hi - lo, m: [number, number, number] = [BOARD.x, (hi + lo) / 2, BOARD.z];
         cam.position.set(cx, cy, cz); cam.rotation.set(Math.atan2(m[1] - cy, d), Math.atan2(cx - m[0], cz - m[2]) + side * 0.5 + 0.02, 0);
         lean(g, cam, m, WIDE + 3, tall * 0.9, 1); return true;
       },

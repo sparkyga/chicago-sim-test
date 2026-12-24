@@ -35,7 +35,7 @@ Side Street, High Rise, No Wake, Once a Year, Nearly Midnight, Leaf by Leaf, Abo
 
 ## For the lead
 
-1. **The trailer has the Pokémon Center phrase too.** `TUNE` in `trailer/music.py` is where Long Shadows had it from. I did not touch the trailer; it needs the same change and a new sound track.
+1. **The trailer** had the Pokémon Center phrase too (`TUNE` in `trailer/music.py`, and its echoes at 1, 40, 76 and 80 s). All of them have the new line now, close to that of Long Shadows, with the same beats and length. Its own check finds no rubs. I did not make the sound or the film again.
 2. **Size.** The job said 72 MB at most and 71.4 now; it was 74.0, since Right on Red came later. My twelve songs are therefore written with MP3 quality 6 instead of 5 (`t.quality = 6` in the score, read by `render.py`), about an eighth smaller, and all together are 70.4 MB. For the ten songs I measured both ways the ear gives the same marks within 0.02. Meanwhile the common branch allows 80 MB. If 74 is fine, take the line out of the twelve scores and render them again, about six minutes.
 
 ## How it was compared
