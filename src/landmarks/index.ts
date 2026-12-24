@@ -13,15 +13,17 @@ import { jobs } from './jobs';
 import { lawn } from './lawn';
 import { musicbox } from './musicbox';
 import { neighbors } from './neighbors';
+import { races } from './races';
 import { skyline } from './skyline';
 import { street } from './street';
 import { trains } from './trains';
+import { volley } from './volley';
 import { wieners } from './wieners';
 import { wrigley } from './wrigley';
 import { zoo } from './zoo';
 
 /** Hand-built places and things to do. Each module registers its own sites, people and per-frame work. */
-const ALL: ((g: Game) => void)[] = [wrigley, trains, zoo, conservatory, musicbox, elks, beachhouse, wieners, hunt, jobs, exteriors, skyline, street, border, animals, neighbors, ice, fishing, courts, lawn];
+const ALL: ((g: Game) => void)[] = [wrigley, trains, zoo, conservatory, musicbox, elks, beachhouse, wieners, hunt, jobs, exteriors, skyline, street, border, animals, neighbors, ice, fishing, courts, volley, lawn, races];
 
 /** One module failing must not take the rest of the city down with it. */
 export function landmarks(g: Game) { for (const f of ALL) try { f(g); } catch (e) { console.error(`landmark ${f.name}`, e); } }

@@ -55,7 +55,7 @@ class Zoo {
     for (const [ring, out] of CLOSED) g.world.enclose(ring, out);
     for (const p of HIDDEN) g.world.clearing(spot(p, 2.5), { trees: false, furniture: false, cars: false, buildings: true });
     // A place waits until all the ground it stands on has loaded, or its fences would be at the wrong height.
-    const once = (id: string, x: number, z: number, r: number, make: () => Built) => (): Built => (g.world.isReady(x, z, r) ? make() : { update: () => { if (g.world.isReady(x, z, r)) g.sites.drop(id); } });
+    const once = (id: string, x: number, z: number, r: number, make: () => Built) => (): Built => (g.world.isReady(x, z, r) ? make() : { update: () => { if (g.world.isReady(x, z, r)) g.sites.drop(id); }, waits: () => g.world.awaits(x, z, r) });
     for (const p of ZONES) g.sites.add({ id: `zoo-${p.id}`, x: p.x, z: p.z, r: p.r, build: once(`zoo-${p.id}`, p.x, p.z, p.r * 0.85, () => {
       const z = new Zone(g, p.x, p.z);
       p.make(z);

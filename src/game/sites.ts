@@ -16,6 +16,8 @@ export interface Built {
   /** Runs every frame while it exists. `dist` is the player's distance from the centre. */
   update?: (dt: number, dist: number) => void;
   dispose?: () => void;
+  /** Only a stand-in until more of the ground is there: a teleport waits for the real thing as long as this says so. */
+  waits?: () => boolean;
 }
 export interface Site {
   id: string; x: number; z: number;
@@ -39,7 +41,12 @@ export class Sites {
   constructor(private world: World, private scene: THREE.Object3D, private rooms: Rooms) {}
 
   /** Everything near the point has been built, or cannot be built yet because its ground is out of reach. */
-  ready(x: number, z: number) { return !this.warming.size && this.list.every((s) => this.live.has(s.id) || this.broken.has(s.id) || (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : Math.hypot(s.x - x, s.z - z) >= s.r || !this.world.isReady(s.x, s.z, 30))); }
+  ready(x: number, z: number) {
+    return !this.warming.size && this.list.every((s) => {
+      const b = this.live.get(s.id);
+      return b ? !b.waits?.() : this.broken.has(s.id) || (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : Math.hypot(s.x - x, s.z - z) >= s.r || !this.world.isReady(s.x, s.z, 30));
+    });
+  }
 
   add(...s: Site[]) { this.list.push(...s); }
 
