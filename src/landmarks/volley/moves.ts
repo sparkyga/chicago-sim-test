@@ -5,7 +5,7 @@ import { BASE, GO, KEYS, ROLLS, SPAN, TOUCH, type Key, type Move, type V } from 
 
 /** The moves of the game on a body: keys.ts worked out for any moment, bent so that the hands really meet the ball, and jumps as high as they are. */
 
-const { sin, cos, min, max, hypot, PI, abs } = Math, D = PI / 180;
+const { sin, cos, min, max, sqrt, PI, abs } = Math, hypot = (x: number, y: number, z: number) => sqrt(x * x + y * y + z * z), D = PI / 180;
 const clamp = (v: number, a = 0, b = 1) => min(b, max(a, v));
 export const ease = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 export const mix = (a: number, b: number, k: number) => a + (b - a) * k;

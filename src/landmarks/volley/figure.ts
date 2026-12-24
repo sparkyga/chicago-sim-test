@@ -4,7 +4,7 @@ import { Mover } from '../../anim/mover';
 import { B, Body } from '../../anim/rig';
 import { ANKLE, pose, read } from '../../anim/solve';
 import { SPAN, type V } from './keys';
-import { fwd, type Doing, type P3 } from './match';
+import { fwd, hypot, type Doing, type P3 } from './match';
 import { ease, mix, play, reads, sole } from './moves';
 
 /** A body on the sand between and during its touches. The match says where it stands, how fast it goes and what it does; here it gets legs that stay where they
@@ -13,7 +13,7 @@ import { ease, mix, play, reads, sole } from './moves';
  *  While the ball is in play the steps are made here: low, out of bent knees, with quick starts and stops, as sand wants them. Between the points, and for everybody
  *  who only walks and stands about, it is the walking engine (anim/mover.ts), and one goes over into the other. */
 
-const { sin, cos, min, max, hypot, exp, abs, atan2, PI } = Math;
+const { sin, cos, min, max, exp, abs, atan2, PI } = Math;
 const clamp = (v: number, a = 0, b = 1) => min(b, max(a, v)), wrap = (a: number) => atan2(sin(a), cos(a));
 
 /** What the body has to do in this moment. Places are in the frame of the court, headings as in match.ts. */
@@ -44,6 +44,8 @@ export class Athlete {
   private fresh = true; private side = 0; private phase = Math.random(); private clock = Math.random() * 40;
   /** Leaning and turning with a delay. */
   private lean = 0; private roll = 0; private ax = 0; private az = 0; private pvx = 0; private pvz = 0;
+  /** The feet in the frame of the body: ahead, right. */
+  private readonly seen: [[number, number], [number, number]] = [[0, 0], [0, 0]];
   private tw = 0; private fl = 0; private fd = 0; private crouch = 0.4; private bob = 0; private hug = 0;
   /** What keeps standing feet where they are: the difference between where a foot is and where the pose would have it, and time left of a small step that takes it away. */
   private keep = [0, 1].map(() => ({ x: 0, z: 0, X: 0, Z: 0, down: false, step: 0 }));
@@ -152,7 +154,9 @@ export class Athlete {
     this.roll += (clamp((rx * this.ax + rz * this.az) * 0.014 + aside * 0.02, -0.2, 0.2) - this.roll) * k;
     const c = this.crouch, still = 1 - clamp(v / 0.8), t = this.clock, sway = drift(t * 0.9, this.ph), breath = sin(t * 1.9 + this.ph * 6);
     // Which part of the step it is, for hips, shoulders and arms: 1 when the right foot is foremost.
-    const loc = (f: Foot): [number, number] => { const x = f.x - q.x, z = f.z - q.z; return [cos(q.face) * x - sin(q.face) * z, sin(q.face) * x + cos(q.face) * z]; }, [r, l] = [loc(this.feet[0]), loc(this.feet[1])], stride = clamp((r[0] - l[0]) / 0.75, -1, 1), fly = min(this.feet[0].k < 1 ? sin(this.feet[0].k * PI) : 0, this.feet[1].k < 1 ? sin(this.feet[1].k * PI) : 0);
+    const C = cos(q.face), N = sin(q.face), r = this.seen[0], l = this.seen[1];
+    for (const i of [0, 1] as const) { const f = this.feet[i], x = f.x - q.x, z = f.z - q.z; this.seen[i][0] = C * x - N * z; this.seen[i][1] = N * x + C * z; }
+    const stride = clamp((r[0] - l[0]) / 0.75, -1, 1), fly = min(this.feet[0].k < 1 ? sin(this.feet[0].k * PI) : 0, this.feet[1].k < 1 ? sin(this.feet[1].k * PI) : 0);
     // Weight from foot to foot while waiting.
     const between = (r[1] + l[1]) / 2, mid = (r[0] + l[0]) / 2;
     this.bob += ((0.045 * fly - 0.012 * run) - this.bob) * (1 - exp(-20 * dt));
@@ -162,8 +166,7 @@ export class Athlete {
     // Arms: ready in front, or swinging against the legs.
     for (const i of [0, 1] as const) {
       const s = i ? -1 : 1, sw = (i ? stride : -stride), sway2 = 0.012 * sin(t * 2.3 + i * 2 + this.ph * 9) * still;
-      const R = [mix(0.06, 0.36, c) + sway2, mix(0.87, 0.83, c) + 0.01 * breath, s * mix(0.265, 0.215, c)], N = [0.13 + 0.25 * sw, 1.03 + 0.1 * sw, s * (0.265 - 0.05 * max(0, sw))];
-      S.hand(i, mix(R[0], N[0], run), mix(R[1], N[1], run), mix(R[2], N[2], run)); S.bend(i, mix(mix(-0.5, -0.8, c), -0.9, run), mix(mix(-0.8, -0.35, c), -0.35, run), s * mix(mix(0.45, 0.6, c), 0.35, run)); p.grip[i] = mix(0.22, 0.55, run);
+      S.hand(i, mix(mix(0.06, 0.36, c) + sway2, 0.13 + 0.25 * sw, run), mix(mix(0.87, 0.83, c) + 0.01 * breath, 1.03 + 0.1 * sw, run), mix(s * mix(0.265, 0.215, c), s * (0.265 - 0.05 * max(0, sw)), run)); S.bend(i, mix(mix(-0.5, -0.8, c), -0.9, run), mix(mix(-0.8, -0.35, c), -0.35, run), s * mix(mix(0.45, 0.6, c), 0.35, run)); p.grip[i] = mix(0.22, 0.55, run);
     }
   }
   /** The ball before the belly, a hand on either side. */
@@ -294,7 +297,7 @@ function written(S: Sketch, b: Body) {
 /** Part of the way from one sketch to another, written into the first. Feet that move are lifted a little. `legs` is the share of the legs in it. */
 function mixIn(a: Sketch, b: Sketch, k: number, lift: number, legs: number) {
   if (k <= 0) return;
-  const p = a.p, q = b.p, l = k * legs, v = (x: number[], y: number[], w = k) => { for (let i = 0; i < x.length; i++) x[i] = mix(x[i], y[i], w); };
+  const p = a.p, q = b.p, l = k * legs, v = (x: number[], y: number[], w = k) => { for (let i = 0; i < x.length; i++) x[i] += (y[i] - x[i]) * w; };
   for (const i of [0, 1] as const) {
     const d = hypot(q.feet[i][0] - p.feet[i][0], q.feet[i][2] - p.feet[i][2]), y = p.feet[i][1];
     v(p.hands[i], q.hands[i]); v(p.feet[i], q.feet[i], l); v(p.shrug[i], q.shrug[i]);

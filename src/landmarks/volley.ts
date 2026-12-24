@@ -14,7 +14,7 @@ import { warm } from './shows/kit';
 import { dress, dye, PLACES, Score, TOWEL, volleyball, type Frame, type Place, type Yard } from './volley/court';
 import { Body, brush, dressed, fist, friend, how, joss, PAIRS, tired, type Pair } from './volley/crew';
 import { GESTURES } from './volley/figure';
-import { LEAD, Match, NET, R, RING, RUN, SNOW, WIDE, type Man, type News, type P3 } from './volley/match';
+import { hypot, LEAD, Match, NET, R, RING, RUN, SNOW, WIDE, type Man, type News, type P3 } from './volley/match';
 import { cradled } from './volley/moves';
 import { GOLD, GREY, PALE, Signs } from './volley/signs';
 import { sound } from './volley/sounds';
@@ -22,7 +22,7 @@ import { sound } from './volley/sounds';
 /** Beach volleyball, two against two: king of the beach. You and Joss stay on the court as long as you win; whoever loses walks off and the next pair comes on,
  *  a little better. Rules, ball and timing are in volley/match.ts, how bodies move in volley/figure.ts and volley/keys.ts, the courts in volley/court.ts. */
 
-const { min, max, abs, hypot, exp, tan, atan, sin, cos, PI, sign } = Math;
+const { min, max, abs, exp, tan, atan, sin, cos, PI, sign } = Math;
 const clamp = (v: number, a = 0, b = 1) => min(b, max(a, v)), smooth = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const HIT = key('Space', 'Space', 'Hit'), SOFT = key('KeyC', 'C', 'Soft'), VIEW = key('KeyV', 'V', 'View'), LEAVE = key('KeyE', 'E', 'Leave'), FIVE = key('KeyE', 'E', 'High five'), AGAIN = key('Space', 'Space', 'Again');
 const PLAY = [HIT, SOFT, VIEW, LEAVE], OVER = [AGAIN, LEAVE], HANDS = [FIVE];
@@ -36,7 +36,7 @@ const MINE = 'volley:row', TAUGHT = 'volley:taught', SERVED = 'volley:served';
 interface Live {
   p: Place; yard: Yard; f: Frame; people: People; ball: THREE.Mesh; score: Score; signs: Signs; trail: Trail; flame: THREE.Mesh | null;
   cold: boolean; m: Match;
-  joss: Body; friend: Body; them: [Body, Body]; next: [Body, Body] | null; pair: Pair; coming: Pair | null; rest: Body[]; watch: Body[]; busy: { m: Match; b: Body[]; ball: THREE.Mesh; at: [number, number]; seen: Seen }[];
+  joss: Body; friend: Body; them: [Body, Body]; next: [Body, Body] | null; pair: Pair; coming: Pair | null; rest: Body[]; watch: Body[]; busy: { m: Match; b: Body[]; ball: THREE.Mesh; at: [number, number]; seen: Seen; wait: number }[];
   /** The ball as it is drawn. */
   seen: Seen;
   /** What goes on while the player does not play: they play for fun, or have a break. */
@@ -69,7 +69,7 @@ export class Volley {
   private foot: 'first' | 'third' = 'first';
   private down = ''; private let = { t: 9, size: 0, q: 0, x: 0, y: 0, z: 0 };
   private stats = { kills: 0, saves: 0, best: 0, long: 0 };
-  private closed = 0;
+  private closed = 0; private frame = 0;
   /** When two hands meet. */
   private slaps = 0;
   private local: Local;
@@ -114,7 +114,7 @@ export class Volley {
     // Others play on the nets beside this one.
     if (!cold) for (const [x, z] of p.busy) {
       const m = new Match(Math.random, false, 8, [0.3, 0.45, 0.35, 0.4]), k = l.busy.length, b = [0, 1, 2, 3].map((i) => { const q = PAIRS[order[7 + ((k + (i >> 1)) % 3)]]; return body(dressed(q, (i % 2) as 0 | 1, false, i), q.size[i % 2]); }), o = volleyball(); m.start(); root.add(o);
-      l.busy.push({ m, b, ball: o, at: [x, z], seen: seen() });
+      l.busy.push({ m, b, ball: o, at: [x, z], seen: seen(), wait: 0 });
     }
     this.softly(l);
     score.lay(f, -2.2, WIDE + 2.4, 2.9, 2.9, PI / 2); score.mesh.visible = false;
@@ -182,7 +182,7 @@ export class Volley {
     const l = this.on!, m = this.match;
     this.go('game'); m.start(server); m.run = U.uSnow.value > 0.35 ? SNOW : RUN;
     this.note = this.row ? `${this.row} in a row` : 'First to five';
-    this.written(l); l.score.mesh.visible = true; l.score.write(0, 0, this.row, l.p.id === 'field');
+    this.written(l); l.score.write(0, 0, this.row, l.p.id === 'field');
     this.call(l);
   }
   /** The next pair turns up and waits by the bench. */
@@ -248,7 +248,9 @@ export class Volley {
       if (this.mode === 'five') { this.slap(l); return; }
       g.act = null; this.end(); return;
     }
-    if (input.hit('KeyV')) { this.flip = !this.flip; S.camera.foot = this.foot; this.cam.k = 0; this.cam.p.copy(g.stage.camera.position); this.cam.q.copy(g.stage.camera.quaternion); this.cam.side = this.sideways; this.written(l); }
+    if (input.hit('KeyV')) { this.flip = !this.flip; S.camera.foot = this.foot; }
+    if (this.sideways !== this.cam.side) { this.cam.k = 0; // after V, or when a phone was turned
+      this.cam.p.copy(g.stage.camera.position); this.cam.q.copy(g.stage.camera.quaternion); this.cam.side = this.sideways; this.written(l); }
     // The stick means what one sees.
     let [up, right] = input.move(); right = clamp(right + (input.held('ArrowRight') ? 1 : 0) - (input.held('ArrowLeft') ? 1 : 0), -1, 1);
     if (this.cam.side) { m.pad.x = right; m.pad.z = -up; } else { m.pad.x = up; m.pad.z = right; }
@@ -262,8 +264,8 @@ export class Volley {
     // The player is where the figure is, for the map and for what comes after.
     const me = m.men[0], P = g.player; [P.x, P.z] = l.f.world(me.x, me.z); P.y = l.f.y(me.x, me.z); P.vx = P.vy = P.vz = 0; P.grounded = true; P.eyeY = P.y + EYE; P.yaw = l.f.yaw(me.face);
   }
-  /** The score lies where the picture has room for it: in front of our half; from behind beside the court, or on a narrow screen behind our own line. */
-  private written(l: Live) { if (this.cam.side) l.score.lay(l.f, -2.2, WIDE + 2.4, 2.9, 2.9, PI / 2); else if (this.g.stage.camera.aspect > 1.2) l.score.lay(l.f, -2.6, WIDE + 2.3, 2.7, 3.2, 0); else l.score.lay(l.f, -l.p.half - 1.9, 0, 2.5, 2.1, 0); }
+  /** The score lies where the picture has room for it: in front of our half, or from behind beside the court. A narrow screen has none, there the panel says it. */
+  private written(l: Live) { if (this.cam.side) l.score.lay(l.f, -2.2, WIDE + 2.4, 2.9, 2.9, PI / 2); else l.score.lay(l.f, -2.6, WIDE + 2.3, 2.7, 3.2, 0); l.score.mesh.visible = this.cam.side || this.g.stage.camera.aspect > 1.2; }
   /** Space and C are the same button, but C makes it soft. */
   private button(input: Game['input']) {
     const m = this.match, now = input.held('Space') ? 'Space' : input.held('KeyC') ? 'KeyC' : '', lag = input.touch ? 0.045 : 0.015;
@@ -436,13 +438,21 @@ export class Volley {
     const m = playing ? this.match : l.m, b = m.where(B), t = m.t, ready = waits(m) ? 1 : 0.35, look = (q: Body) => (playing || l.idle === 'play' ? b : null) && q.rests !== 'gone' ? b : null;
     for (const q of playing ? [this.me, l.joss, ...l.them] : [l.friend, l.joss, ...l.them]) if (q.man) { q.holds = m.holds(q.man); q.calm = eases(m, q.man); } else q.holds = false;
     if (playing) this.me.update(dt, l.f, t, b, ready);
-    for (const q of [l.friend, l.joss, ...l.them, ...(l.next ?? []), ...l.rest, ...l.watch]) q.update(dt, l.f, t, look(q), ready);
+    // Those who play are worked out for every picture, the others now and then, and from afar nobody.
+    const eye = this.g.stage.camera.position, away = (x: number, z: number) => { const [X, Z] = l.f.world(x, z); return hypot(X - eye.x, Z - eye.z); }, far = away(0, 0) > 66;
+    for (const q of [l.friend, l.joss, ...l.them, ...(l.next ?? []), ...l.rest, ...l.watch]) { q.far = far; if (q.person) q.person.quick = !!q.man; q.update(dt, l.f, t, look(q), ready); }
     // Joss himself is there while he can be talked to.
     const real = this.g.locals.figure(this.local), here = hypot(this.local.x - l.f.world(...JOSS_AT(l.p))[0], this.local.z - l.f.world(...JOSS_AT(l.p))[1]) < 1;
     if (this.near === l && !here) { [this.local.x, this.local.z] = l.f.world(...JOSS_AT(l.p)); this.local.yaw = l.f.yaw(faceOf(l.p)); this.local.folk = joss(l.cold); }
     l.joss.hide(!!real && here && !l.joss.man && !l.joss.goal);
     for (let i = l.watch.length - 1; i >= 0; i--) if (l.watch[i].rests === 'gone') { l.watch[i].leave(); l.watch.splice(i, 1); }
-    for (const c of l.busy) { const e = c.m.where(E); c.b.forEach((q, i) => { const n = c.m.men[i]; Q.x = n.x; Q.z = n.z; q.man = n; q.holds = c.m.holds(n); q.calm = eases(c.m, n); q.update(dt, off(l.f, c.at), c.m.t, e, waits(c.m) ? 1 : 0.35); }); this.inHands(c.m, c.b, e); this.place(c.ball, off(l.f, c.at), this.follow(c.seen, e, c.m, dt), 1.3, null, dt); }
+    this.frame++;
+    for (const [k, c] of l.busy.entries()) {
+      const e = c.m.where(E), d = away(...c.at), due = d < 14 || (this.frame + k) % 2 === 0; c.wait += dt;
+      if (due) c.b.forEach((q, i) => { const n = c.m.men[i]; Q.x = n.x; Q.z = n.z; q.man = n; q.holds = c.m.holds(n); q.calm = eases(c.m, n); q.far = d > 66; q.person!.quick = d < 14; q.update(c.wait, off(l.f, c.at), c.m.t, e, waits(c.m) ? 1 : 0.35); });
+      if (due) c.wait = 0;
+      this.inHands(c.m, c.b, e); this.place(c.ball, off(l.f, c.at), this.follow(c.seen, e, c.m, dt), 1.3, null, dt);
+    }
     l.people.update(this.g.stage.camera.position);
   }
   private place(o: THREE.Mesh, f: { world(x: number, z: number): [number, number]; y(x: number, z: number): number; y0: number }, b: P3, big: number, spin: THREE.Vector3 | null, dt: number) {

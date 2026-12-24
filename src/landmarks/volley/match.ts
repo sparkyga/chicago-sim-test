@@ -20,7 +20,9 @@ const HOLD = [0.35, 0.75] as const, HIGH = [2.1, 2.45] as const;
 const LOW = TOUCH.bump[1], FINGERS = 1.78;
 /** The ball is in the air for so long between the left hand and the right one of whoever serves. */
 const POINTS = 5, TIRED = 12, TOSS = 0.62;
-const { min, max, abs, sqrt, hypot, exp, PI, atan2, cos, sin, sign } = Math;
+const { min, max, abs, sqrt, exp, PI, atan2, cos, sin, sign } = Math;
+/** Length of an arrow. The browser's own makes garbage with every call, and this is called some thousand times for a picture. */
+export const hypot = (x: number, y: number, z = 0) => sqrt(x * x + y * y + z * z);
 const clamp = (v: number, a = 0, b = 1) => min(b, max(a, v));
 
 export interface P3 { x: number; y: number; z: number }
