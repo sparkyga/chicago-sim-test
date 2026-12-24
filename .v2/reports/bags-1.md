@@ -24,8 +24,7 @@ SWING.ball; SWING.tool;                                 // after sampling: where
 
 ## Medals: `src/game/games.ts`
 
-`medals: [bronze, silver, gold]` now pay 30, 50 and 80 XP, once each, inside `games.result()`. New: `top`, a fourth, dark medal (120 XP) that no text mentions before it is reached, and `also: () => string` for one more number in the journal.
-Old records are paid with the next round. `card.ts` shows all four.
+Made by the golf builder at the same time; this branch has their version (30, 50, 80 XP once each, `top` 100). Added to it: `also: () => string` in a pastime, one more number for the journal, such as a record from before the rules changed.
 
 ## A round has the screen for itself
 
