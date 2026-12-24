@@ -95,3 +95,14 @@ export function lofts(k: Kit) {
     glaze(S, 0.07, 0.4, 3.7, -W / 2 + 0.4, W / 2 - 4, 9, 1, { glass: 0x4d5f68, bar: 0x2b2725, lit: 0.8, seed: 6, wide: 0.14 }); S.box(0.1, 1.5, W / 2 - 1.9, 0.12, 2.8, 1.8, 0x1f1b1a, 0, 'kb');
   });
 }
+
+/** 2044 N Damen, 2024: a narrow house of four floors in lilac brick over a storey of pale stone, one broad window a floor set to one side. */
+export const NARROW: XZ[] = [[-2326.8, 97.1], [-2326.6, 103], [-2305, 102.6], [-2305.1, 96.6]];
+export function narrow(k: Kit) {
+  const q = k.at(-2316, 100, 0, 5.05), R = mine(q, NARROW), H = 14.4; volume(q, R, -0.5, H, 0x8f8088, B, { roof: 0x9b978c, parapet: 0.7 });
+  each(q, R, (S, l, i) => {
+    if (i === 0) { for (let f = 1; f < 4; f++) for (const z of [1.4, -1.4]) S.box(0.04, 1.7 + f * 3.4, z, 0.08, 2, 1.7, 0x35434b, M.GLASS, 'k'); return; } if (i !== 2) return; // the front looks east
+    S.box(0.06, 1.95, 0, 0.12, 3.9, l, 0xcfc9bc, CUT, 'kb'); S.box(0.16, 1.7, -0.75, 0.1, 2.8, 3.7, 0x23272a, 0, 'kb'); S.box(0.22, 1.75, -0.75, 0.03, 2.5, 3.4, 0x3f515b, M.WINDOW, 'k'); S.box(0.16, 1.35, 2.05, 0.1, 2.7, 1.15, 0x2a2624, M.BOARDS, 'kb'); S.box(0.3, 4, 0, 0.6, 0.2, l, 0x23272a, 0, 'k');
+    for (let f = 0; f < 3; f++) { const y = 5.9 + f * 3.3, h = f < 2 ? 2.4 : 1.8; S.box(0.05, y, -0.7, 0.1, h + 0.2, 3.6, 0x23272a, 0, 'k'); S.box(0.11, y, -0.15, 0.03, h, 2.2, 0x5b7480, f === 1 ? M.WINDOW : M.GLASS, 'k'); S.box(0.11, y, -1.9, 0.03, h, 1, 0x5b7480, M.GLASS, 'k'); }
+  });
+}

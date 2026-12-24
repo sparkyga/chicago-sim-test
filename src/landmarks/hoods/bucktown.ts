@@ -1,7 +1,7 @@
 import type { Game } from '../../game/game';
 import { vacate } from '../exteriors/house';
 import { group, quarter } from '../exteriors/kit';
-import { CONDOS, cottage, dealer, lofts, lotties, TRIANGLE, triangle } from './bucktown-cortland';
+import { CONDOS, cottage, dealer, lofts, lotties, NARROW, narrow, TRIANGLE, triangle } from './bucktown-cortland';
 import { bouchon, cornerBar, dickens, irazu } from './bucktown-corners';
 import { angelsSchool, candies, covenant, engine35, midtown, pool, storage, webPub } from './bucktown-elston';
 import { HEDWIG, hedwig } from './bucktown-hedwig';
@@ -21,4 +21,5 @@ export function bucktown(g: Game) {
   strip(g, [[-2176.79, 460.37], [-2176.23, 485.82], [-2169.22, 485.57], [-2169.76, 457.83], [-2174.94, 457.94]]); group(g, 'lotties', -2177, 465, 200, lotties); vacate(g, TRIANGLE, [-1682, -46], 30); g.world.lowerFar([[-1700, -75], [-1635, -75], [-1635, 0], [-1700, 0]], 4.6); vacate(g, CONDOS, [-1693, -145], 12); g.world.lowerFar(CONDOS, 26.8, 0); group(g, 'trianglesquare', -1690, -60, 'chunk', triangle); group(g, 'dealer', -2524, -812, 420, dealer);
   g.world.clearing([[-2922, 499], [-2907, 513.5], [-2901.5, 513], [-2902, 485], [-2905, 485], [-2906, 508], [-2920, 497]], { cars: false }); g.world.clearing([[-2264, 50], [-2256, 50], [-2256, 57], [-2264, 57]], { cars: false, plants: true, trees: false }); group(g, 'irazu', -2908, 503, 200, irazu); group(g, 'dickens', -2260, 56, 140, dickens); group(g, 'cornerbar', -2720, -223, 180, cornerBar); group(g, 'bouchon', -2300, 269.5, 160, bouchon);
   g.world.clearing([[-2985, 506], [-2952, 533], [-2932, 511], [-2965, 485]], { cars: false }); group(g, 'lofts1880', -2959, 509, 'chunk', lofts);
+  vacate(g, NARROW, [-2316, 99.8], 2.5); group(g, 'damen2044', -2316, 100, 'chunk', narrow);
 }
