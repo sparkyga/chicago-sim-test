@@ -1,0 +1,52 @@
+# Wicker Park
+
+68 pages in `src/world/book/wickerpark.ts`, hand-made pieces in `src/landmarks/hoods/wickerpark*.ts`. Pictures: `hood-wickerpark-schools-churches-banks.jpg`, `hood-wickerpark-mansions.jpg`. Scores are my own, from comparing pictures with photos.
+
+| Building | Source | What was done | Before | After |
+|---|---|---|---|---|
+| José de Diego Academy, 1313 N Claremont | nine photos (chicagohistoricschools) and its history | drawn whole: assembly hall with five arches, two eight-sided towers, gables, the doorway of 1891, names, ventilator, sign | 3 | 8 |
+| Roberto Clemente Academy, 1147 N Western | one photo | drawn whole: steel grid, brick, blinds, open ground floor on columns, sign, flag; pages for the gym and the bridge | 3 | 8 |
+| Sabin School, 2216 W Hirsch | photo of about 1915 and one of today, school's history | temple front with six columns, key pattern, cresting; page | 3 | 8 |
+| Josephinum Academy, 1501 N Oakley | five photos | glass box on columns, buff walls, bands of glass, granite block with cross; page | 2 | 8 |
+| Burr School, 1621 W Wabansia | six photos | portal, flower boxes; page with green cornice | 4 | 7 |
+| Pritzker School, 2009 W Schiller | one photo of the yard side | glass bands, white edge, paintings along the yard; page | 2 | 6 |
+| School at 1530 N Damen | one photo from afar | hipped slate roof, gables, red doors; page | 3 | 6 |
+| Wicker Park Lutheran, 1502 N Hoyne | photos of 1913 and 2008 | drawn whole: open belfry, wheel window, second tower, aisle, steps, board | 2 | 9 |
+| St. Paul's, 2215 W North | three photos | drawn whole: two towers, great arch, stone porch, copper edges | 2 | 9 |
+| First Bethlehem Lutheran, 1649 W Le Moyne | one photo of the tower and the side | drawn whole: clock tower with working clocks, arches of brick and stone | 2 | 8 |
+| Old church at 1338 N Damen | two photos | drawn whole: pointed window, gabled door, copper points | 3 | 8 |
+| St. Aloysius, 2300 W Le Moyne | two photos of the west side | brown walls framed in stone, name, cross, shrine | 1 | 7 |
+| Synagogue of Tiperith Zion, 1243 N Wolcott | two photos | front with the great arch and curved gable; page | 2 | 8 |
+| Walsh Park | five photos, Park District text | the teal tower with its tube and the plate for the fireman; the quest at the old slide is untouched | 5 | 7 |
+| Dean Playground | map only | playground, fence along Dean Street with two gates, sign, benches | 2 | 6 |
+| Park No. 529 | map, Park District text | sign | 5 | 6 |
+| Noel State Bank, 1601 N Milwaukee | six photos | drawn whole: round corner, piers with capitals, cornice, tall windows | 3 | 8 |
+| Home Bank and Trust, 1200 N Ashland | four photos | drawn whole: five arches on Ashland, piers over three floors, cornice | 3 | 8 |
+| Bath house, 1914 W Division | one photo | stone front, arches, orange awnings; page | 2 | 8 |
+| St. Mary of Nazareth Hospital, 2233 W Division | seven photos | tower of rounded fins, hoods, round stair tower; page for the low part | 2 | 8 |
+| Library, 1701 N Milwaukee | five photos | round glass corner with the doors, name; page | 3 | 7 |
+| Clock Tower Lofts, 2300 W Wabansia | three photos | tower with a working clock, checkers, door; page | 3 | 8 |
+| 1564 N Damen (1889) | one photo | broken pediment, cornice; page | 4 | 7 |
+| 1444 N Milwaukee | one photo | blue oriel under a gable; page | 3 | 7 |
+| 1511 N Wood | one photo | green round turret; page | 3 | 7 |
+| Engine Company 35, 1625 N Damen | two photos | pointed top with a shield; page | 3 | 7 |
+| Phyllis' Musical Inn, 1459 N Milwaukee, 1531 N Damen, 1425 to 1431 N Milwaukee | one to three photos each | glass blocks, frieze, yellow band, pediments; pages | 3 | 6 |
+| Hoyne: Rapp 1407, Plautz 1558, Grusendorf 1520, Arneson at Le Moyne, 1336, 1417, 1559, 1311 | one to five photos each | each drawn whole | 3 | 8 |
+| Caton: Thorp 2156, Gehrke 2146, Nelson 2142, Kirkeby 2138 | one to three photos each | each drawn whole | 3 | 8 |
+| Pierce: Runge 2138, Weinhardt 2137, 2118, 2124, 2146, 2024 | one to six photos each | each drawn whole | 3 | 8 |
+| 2115 W Evergreen | four photos | drawn whole: round tower, stone porch, checkered dormer | 3 | 8 |
+| 1408, 1421, 1433, 1437, 1439, 1572 and 1574 N Milwaukee, 2046, 2119, 2156, 2200, 2201 and 2204 W North, 1414 N Damen, 2020 W Schiller, 1958 W Evergreen, 1250, 1259 and 1528 N Wood, 1238, 1240 and 1266 N Wolcott, 1430 and 1526 N Hoyne, 2123, 2127, 2131 and 2133 W Le Moyne | one photo each | pages only | 3 | 6 |
+
+Not touched for lack of a photo that surely shows the building: Annunciation School, Puerto Rican High School (moved away long ago), Miracle Healing Temple, Church of the Comforter, Rehoboth Christian Church, The Den Theatre, Comedy Clubhouse, Centrum Bucktown, The Cloisters, the clinics, and most shops of one floor.
+
+## For LOG.md: what is guessed
+
+- Every height that the survey does not give: belfries, spires and gables are measured in photos. The survey saw a crane at 1425 N Milwaukee, so its height comes from the neighbors.
+- Backs and most long sides of all churches and houses that are drawn whole. Kirkeby, Thorp, Gehrke and Nelson stand two metres farther back than on the map, or their steps would lie on the sidewalk.
+- St. Aloysius: the doors on Le Moyne and the walls on the other three sides.
+- De Diego: which stair tower carries the old doorway, how many gables there are south of the hall, the sign's place.
+- First Bethlehem: the front on Le Moyne east of the tower. Pritzker: the side on Schiller. Clemente: the ground floor behind the columns.
+- Library: which corner of the outline is the round one. Clock Tower Lofts: where along Wabansia the tower stands.
+- Lines on boards such as WELCOME, OPEN HOUSE and service hours are made up. The paintings at Pritzker are my own.
+- Dean Playground: kind and place of everything.
+- 1336 N Hoyne, 2115 W Evergreen, 2146 W Pierce, 2133 W Le Moyne and the pair 2123 and 2127 were matched with their photos by the position given for the picture and by outline, not by a number on the door.
