@@ -28,14 +28,23 @@ A lit room on top of The Robey, nobody in it, and on the table the whole city, s
 - The lamp has four places for the four times of day in the settings, not a free hour. It is offered only to whoever looks at it.
 - The big hand lags 0.3 s and is held a little higher than on the table. Its arm rises at 30 degrees at least and fades out between 430 and 780 m.
 - Things keep 6 m apart, 150 m from the tower, and do not stand on each other. A fourth one stays on the shelf. At sea only the duck stays.
-- Left out: pigeons that go up when somebody reaches. Card for a second player: there is none.
+- Left out: pigeons that go up when somebody reaches.
 
 ## Numbers
 
-- In the room 23 draw calls and about 105,000 triangles in all. Houses: about 40,000 on phones and 79,000 on desktops. **That is more than the 25,000 and 60,000 of the brief**, in one draw call and 12 bytes a corner. Below that the streets fell apart.
+- In the room 23 draw calls and about 95,000 triangles in all on phones, some 135,000 on desktops. Houses: 40,000 on phones, 79,000 on desktops. **That is more than the 25,000 and 60,000 of the brief**, in one draw call and 12 bytes a corner. Below that the streets fell apart.
 - The model is cut in the workers from the far tiles, no new data: about 0.1 to 0.3 s of worker time for the whole map. Everything else is made in slices of 4 ms while one is within 90 m. When one is 500 m away the graphics memory is given back.
 - The hand: 6,200 triangles on 16 bones. A thing: 1,500 to 8,900.
-@@TESTS@@
+
+## Tests
+
+- `table.sim.mjs`, 46 checks, about 25 s: the whole way from the street to the end, the hand at every edge, 200 places by chance, a fourth thing, standing on the duck's head, a race, a reload, an old save, the cards, the lamp, R and a teleport out of the room, twelve tries to get into the lantern without its door.
+- `table.cjs`, 9 checks: every shader of the room, the hand, the things and the visitor in a real renderer, and the buttons on a phone.
+- `meet-shows` with the four new scenes: teleport, menu, storm, bicycle, other keys, E. Nothing stays behind. I ran only those four, on their own; the whole suite ran in the full set.
+- Browser: `exteriors` 22, `rides` 10, `ui` 25, `phone` 47, all pass. `skyline` 6 of 8: too many triangles around the Goethe monument and too many draw calls around the Cortland bridge, nothing of this job is there. I did not run `skyline` on the common branch.
+- `tsc` clean, data tests 14 of 14.
+- The full headless set, 111 suites in two parts, because the first run hit a time limit after 70. The last changes to the look (night light, sleeve, view of the fingertip) came while it ran; `table` and `table.cjs` ran again after them. 13 suites fail: `benches`, `bloomingdale`, `green`, `grounds`, `guests`, `hall`, `hawk`, `music`, `plane`, `stations`, `stones`, `street`, `traffic`. **All 13 fail on the common branch (a8989164) as well.** `guests`, `street` and `traffic` fail in other places each time.
+
 ## Wrong or approximate (for `LOG.md`)
 
 - Heights on the table are 1.6 times too large, houses in a row have one height, sheds and lone cottages are missing, more of them on phones.
