@@ -554,22 +554,27 @@ def aim(q):
 moves, drop, back = [], Counter(), []
 for q in tracks:
     aim(q)
-# An exit begins where it lies beside the last lane, not in front of the one that goes on: cars that leave would sweep across that.
+# An exit begins where one can get to it in one bend to the right. Closer to the fast road the way there would first swing to the left,
+# across the lane beside it.
 later = []
 for f, arms in G.items():
     come = [q for L, e in arms if L["k"] == FAST for q in of[L["i"], 1 - e] if q["kind"] == "T"]
     on = [q for L, e in arms if L["k"] == FAST for q in of[L["i"], e] if q["kind"] == "T"]
     for L, e in arms if come and on else ():
         for q in of[L["i"], e] if L["k"] == RAMP else ():
-            last = min(come, key=lambda w: np.hypot(*(w["p1"] - q["p0"])))  # the lane it leaves from
-            u, (lo, hi) = last["u1"], q["s"]
+            u, (lo, hi) = min(come, key=lambda w: np.hypot(*(w["p1"] - q["p0"])))["u1"], q["s"]
             left = np.array([-u[1], u[0]])
-            if u @ q["u0"] < 0.7 or (q["u0"] @ left) > 0:  # exits on the right only
+            last = min((w for w in come if w["u1"] @ u > 0.7), key=lambda w: w["p1"] @ left)  # the lane it leaves from
+            if u @ q["u0"] < 0.7 or q["u0"] @ left > 0:  # exits on the right only
                 continue
             t = np.arange(0, min(90.0, (hi - lo) * 0.6), 1.0)
-            side = (place(q, lo + t if q["d"] == 0 else hi - t) - last["p1"]) @ left
-            if side[0] > 0.8 and (side <= 0.8).any():
-                extra = float(t[np.argmax(side <= 0.8)])
+            c = place(q, lo + t if q["d"] == 0 else hi - t)
+            v = np.gradient(c, axis=0)
+            v /= np.hypot(*v.T)[:, None]
+            half = np.tan(np.arctan2(-(v @ left), v @ u) / 2)
+            fine = -((c - last["p1"]) @ left) >= 0.55 * ((c - last["p1"]) @ u) * half
+            if len(t) > 2 and not fine[0] and fine.any():
+                extra = float(t[np.argmax(fine)])
                 q["s"] = (lo + extra, hi) if q["d"] == 0 else (lo, hi - extra)
                 aim(q)
                 later.append(round(extra))
@@ -583,7 +588,7 @@ for f, arms in G.items():
             if inner(L) or ctrl.get((L["i"], e)) == MERGE:
                 continue
             for q in of[L["i"], 1 - e]:
-                hw = 0.35 if q["kind"] == "B" else BUS_HW if q["bus"] else 1.0
+                hw = 0.35 if q["kind"] == "B" else BUS_HW if q["bus"] else 0.96
                 lines = [(m["c"], hw + (0.35 if m["i"]["kind"] == "B" else CAR_HW) + 0.2, m) for m in got if m["i"]["L"] is not L]
                 if not lines:
                     continue
@@ -596,7 +601,7 @@ for f, arms in G.items():
                 for extra in np.arange(0, far, 1.0):
                     t = np.linspace(hi - extra - 5, hi - extra, 4) if q["d"] == 0 else np.linspace(lo + extra, lo + extra + 5, 4)
                     me = shapely.LineString(place(q, np.clip(t, 0, L["len"])))
-                    if all(me.distance(shapely.LineString(c)) > w for c, w, _m in lines) and not shapely.dwithin(swept, me, hw + 0.12).any():
+                    if all(me.distance(shapely.LineString(c)) > w for c, w, _m in lines) and not shapely.dwithin(swept, me, hw + 0.05).any():
                         break
                 else:
                     extra = 0

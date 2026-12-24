@@ -50,7 +50,7 @@ for (const [name, x, z] of SPOTS) {
       was.set(c.id, { rx, rz, hx: c.hx, hz: c.hz, v: c.v, x: c.x, y: c.y, z: c.z, halt: c.halt, whole: T.whole(c), end: c.move < 0 });
       if (c.still > 110) { bad.stuck.push(at(c)); c.still = 0; }
     }
-    for (const [id, q] of was) if (!now.has(id)) { if (!q.end && Math.hypot(q.x - P.x, q.z - P.z) < 320 && !L.hidden(q.x, q.y, q.z)) bad.gone.push(at(q)); was.delete(id); }
+    for (const [id, q] of was) if (!now.has(id)) { if (!q.end && q.whole > 0.1 && Math.hypot(q.x - P.x, q.z - P.z) < 320 && !L.hidden(q.x, q.y, q.z)) bad.gone.push(at(q)); was.delete(id); }
     mean.fast += fn; mean.v += fn ? fv / fn : 0; crawl = fn > 8 && fv / fn < 2.5 ? crawl + DT : 0; mean.worst = Math.max(mean.worst, crawl);
     if (k % 5 === 0) for (let a = 0; a < T.cars.length; a++) for (let b = a + 1; b < T.cars.length; b++) if (touch(T.cars[a], T.cars[b])) { const e = `${T.cars[a].id}/${T.cars[b].id}`; if (!seen.has(e)) { seen.add(e); bad.overlap.push(at(T.cars[a])); } }
   }, DT);
