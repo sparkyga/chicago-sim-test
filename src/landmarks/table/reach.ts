@@ -57,7 +57,7 @@ export class Reach {
     this.n = Math.abs(u) / BX > Math.abs(v) / BZ ? [u > 0 ? -1 : 1, 0] : [0, v > 0 ? -1 : 1]; this.lat = this.n[0] ? max(-0.9, min(0.9, v)) : max(-0.9, min(0.9, u));
     this.x = this.n[0] ? -this.n[0] * (BX - 0.42) : this.lat; this.z = this.n[1] ? -this.n[1] * (BZ - 0.42) : this.lat; this.vx = this.vz = this.t = this.low = this.busy = 0; this.act = null; this.lift = 1; this.held = T.carry ? 1 : 0; this.open = 0; this.window = false; this.shown = 0; this.auto = 0; this.fresh = true; this.far = 1; this.on = true;
     P.vx = P.vz = 0; audio.play('step-wood', 0.4); this.place(0, true);
-    const end = () => { if (!this.on) return; this.on = false; if (this.hand) { this.hand.small.visible = this.hand.big.visible = false; } U.uOver.value.w = 0; L.uHand.value.w = 0; g.closer.k = 0; T.want = 0.55; T.dark = 0; };
+    const end = () => { if (!this.on) return; this.on = false; if (this.hand) { this.hand.small.visible = this.hand.big.visible = false; } U.uOver.value.w = 0; L.uHand.value.w = 0; g.closer.k = 0; T.want = 0.55; T.dark = T.tipped = 0; T.arm(null); };
     g.act = {
       title: 'The whole city', note: '', music: 'none', arms: true, keys: this.keys(),
       update: (dt) => { if (g.input.hit('KeyE') && !this.busy) { g.input.eat('KeyE'); g.act = null; end(); g.rig.cut(); return; } this.step(dt); if (g.act) { g.act.note = this.under(); g.act.keys = this.keys(); } },
@@ -139,7 +139,7 @@ export class Reach {
     const u = ease(this.shown, 0, 1);
     cam.position.lerpVectors(this.eye, this.win, u); cam.position.y += sin(u * PI) * 0.12;
     E.copy(this.aim).sub(this.eye).normalize(); const f = this.winAim.clone().sub(this.win).normalize(); E.lerp(f, u).normalize(); X.copy(cam.position).add(E); M.lookAt(cam.position, X, UP); cam.quaternion.setFromRotationMatrix(M); cam.position.add(o); if (T.shake > 0) { cam.position.y += sin(T.shake * 61) * 0.006 * T.shake; cam.rotation.z += sin(T.shake * 47) * 0.0035 * T.shake; }
-    g.closer.fov = 50 + (this.fov - 50) * u; g.closer.k = 1; return 'all';
+    const near = cam.aspect < 1 ? 70 : 50; g.closer.fov = near + (this.fov - near) * u; g.closer.k = 1; return 'all';
   }
   /** How far the lens has gone to the window, 0 to 1. */
   private shown = 0; private dimmed = false; private over1 = 0;

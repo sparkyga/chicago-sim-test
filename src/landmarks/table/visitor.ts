@@ -27,7 +27,8 @@ export class Visitor {
     if (!this.hand) { this.make ??= handmade(true); const t0 = performance.now(); let r = this.make.next(); while (!r.done && performance.now() - t0 < 3) r = this.make.next(); if (r.done) { this.hand = new Hand(r.value, { ...g.store.data.look, skin: 'tan' }, WOOL); this.hand.big.visible = false; T.sky.add(this.hand.big); } return; }
     if ((this.wait -= dt) > 0) return; this.wait = 0.25;
     // From below, close enough, and for a good second.
-    const P = g.player, near = T.out.list.find((p) => { const d = hypot(p.x - P.x, p.z - P.z), [x, y, z] = T.out.top(p); return p.mesh && d < 400 && P.y < p.y + thing(p.id).high * 0.5 && (seen(g, x, y - 3, z, 6) || seen(g, p.x, p.y + thing(p.id).high * 0.6, p.z, 8)); });
+    // What one sees of it is its near side: a point in front of it, at two heights. Its own walls would hide what lies behind them.
+    const P = g.player, near = T.out.list.find((p) => { const dx = P.x - p.x, dz = P.z - p.z, d = hypot(dx, dz), h = thing(p.id).high, r = Math.max(...thing(p.id).solid.map((l) => Math.abs(l[2]) + l[4])) + 5, k = min(1, r / (d || 1)); return p.mesh && d > 40 && d < 400 && P.y < p.y + h * 0.5 && [0.85, 0.5].some((q) => seen(g, p.x + dx * k, p.y + h * q, p.z + dz * k, 4)); });
     this.look = near && !g.act ? this.look + 0.25 : 0; if (near && this.look >= 1.5) this.begin(near);
   }
   begin(p: Placed) {

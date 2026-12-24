@@ -35,6 +35,12 @@ export async function fresh(s, x, z, yaw = 0, y) {
   s.store.data.camera.foot = s.store.data.camera.ride = 'third';
   await s.put(x, z, yaw, y); s.run(0.4);
 }
+/** In the lantern of The Robey, at the table, with something from the shelf in the hand or nothing. */
+const inLantern = async (s, carry = null) => {
+  await s.go(-2337.8, 1049.5); const T = s.game.table, P = s.player; for (let i = 0; i < 900 && !T.ready; i++) { s.frame(); await pause(2); } if (!T.ready) throw new Error('no room in the lantern');
+  s.game.act?.cancel?.(); s.game.act = null; T.swap(true); T.stand(P, -1.78, 0.1, 62.7, -Math.PI / 2); T.carry = carry; T.layout(); s.run(0.2); return T;
+};
+const over = async (s, carry) => { const T = await inLantern(s, carry); s.tap('KeyE'); if (s.game.act?.title !== 'The whole city') throw new Error(`no table: ${s.game.prompts.current?.label}`); s.run(1.4); return T; };
 /** A fish wears a picture, and strips draw none: the same shape in one color. */
 const plain = (o) => { if (!o?.visible) return null; const m = o.clone(); o.updateWorldMatrix(true, false); m.traverse((q) => { if (q.isMesh) { q.material = q.material.clone(); q.material.map = null; q.material.color.set(0x7f9ca8); q.material.side = 2; } }); m.matrixAutoUpdate = false; m.matrix.copy(o.matrixWorld); return m; };
 /** At the edge of a groyne with a rod in the hands. `prep` gets the angler and helpers; `each` runs before every frame. The strip is seen from where the feet were at its start. */
@@ -344,6 +350,11 @@ export const SCENES = {
   async guard(s) { const [x, z] = CHAIRS[0]; await take(s, 'Climb the lifeguard chair', x, z, { r: 2 }); s.run(0.6); return { length: 1.5 }; },
   async lounger(s) { await take(s, 'Lie back', SHIP.x, SHIP.z, { y: SHIP.y + 5.5, r: 30 }); s.run(0.6); return { length: 1.5 }; },
   async stool(s) { await take(s, 'Sit down', SHIP.x, SHIP.z, { y: SHIP.y + 5.5, r: 30 }); s.run(0.6); return { length: 1.5 }; },
+  /** The lift of The Robey, the little door of its lantern, a hand over the city, and something it puts down there. */
+  async tablelift(s) { await take(s, 'Elevator to the roof', -2337.8, 1048.4, { y: 6.2, r: 1.2 }); s.run(0.4); return { length: 1.2 }; },
+  async tabledoor(s) { const T = await inLantern(s); T.swap(false); T.stand(s.player, -1.45, -0.5, 61.35, -1.2); s.run(0.2); s.tap('KeyE'); if (!s.game.act) throw new Error('no way in'); s.run(1.6); return { length: 1.6 }; },
+  async tablereach(s) { await over(s, null); s.input.set('KeyW', true); s.run(1); s.input.set('KeyW', false); return { length: 3 }; },
+  async tableput(s) { await over(s, 'duck'); s.input.set('KeyW', true); s.run(1.2); s.input.set('KeyW', false); s.run(0.3); s.tap('Space'); s.run(0.9); return { length: 1.4 }; },
   async helm(s) { await take(s, 'Take the wheel', SHIP.x + 29.5 * Math.cos(SHIP.a), SHIP.z - 29.5 * Math.sin(SHIP.a), { y: SHIP.y + 6, r: 4 }); keys(s, ['KeyA']); s.run(0.5); return { length: 2 }; },
   async cinema(s) { await take(s, 'Buy a ticket', HOUSE.x + BOOTH.x, HOUSE.z + BOOTH.z, { y: HOUSE.y, r: 3 }).catch(() => { /* has one */ }); s.run(25); await pause(20); await take(s, 'Take a seat', HOUSE.x + MID, HOUSE.z + 18, { y: HOUSE.y, r: 2.5 }); s.run(1); return { length: 2 }; },
   async milk(s) { await fresh(s, 1358, 262); s.run(1); await take(s, 'Milk the cow', 1358.7, 252.6, { y: 6.1, r: 2.5 }); s.run(0.8); return { length: 1.6, each(t) { s.input.set('KeyA', t % 0.8 < 0.1); s.input.set('KeyD', t % 0.8 > 0.4 && t % 0.8 < 0.5); } }; },

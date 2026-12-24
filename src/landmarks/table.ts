@@ -61,6 +61,7 @@ export class Lantern {
     const B = this.walls, oct = (r: number): XZ[] => Array.from({ length: 8 }, (_, i) => [cos(TURN + (i * PI) / 4) * r, sin(TURN + (i * PI) / 4) * r]), o = oct(R - 0.02);
     B.floors.poly(oct(R + 0.6).map(([x, z]) => [AXIS[0] + x, AXIS[1] + z]), FLOOR, 0.4, C.BOARDWALK);
     for (let i = 0; i < 8; i++) { const p = o[i], q = o[(i + 1) % 8], out = (k: XZ): XZ => [k[0] * 1.16, k[1] * 1.16]; B.block([p, q, out(q), out(p)], -0.5, HIGH + 2.5); }
+    B.block(oct(R + 0.3), HIGH + 0.3, HIGH + 1.4);
     B.block([[-BX - RIM, -BZ - RIM], [BX + RIM, -BZ - RIM], [BX + RIM, BZ + RIM], [-BX - RIM, BZ + RIM]], 0, TABLE + 0.5);
     const box = (i: number, d: number, u: number, deep: number, w: number, h: number) => { const f = (a: number, b: number): XZ => { const p = pane(i, u + b * w / 2, 0, d + a * deep / 2); return [p[0], p[2]]; }; B.block([f(-1, -1), f(1, -1), f(1, 1), f(-1, 1)], 0, h); };
     box(DESK.i, DESK.d, 0, 0.62, 1.5, 1.3); box(SHELF.i, SHELF.d, 0, 0.36, SHELF.w, 1.4); B.post(CHAIR.x, CHAIR.z, 0.26, 0, 1.3);
@@ -112,12 +113,12 @@ export class Lantern {
     this.blocks.update();
     this.room.visible = this.inside || d < 90;
     if (!this.room.visible) return;
-    this.shine(dt);
+    this.shine(dt); if (!this.reach.on) this.travel(dt);
     if (this.carry && !this.reach.on) { const h = g.avatar.hand(0), m = this.held!; g.avatar.carrying = { hands: [[0.34, 1.12, 0.16], null] }; A.set(0.012, -0.10, -0.03).applyMatrix4(h.matrixWorld).sub(this.room.position); m.scale.setScalar(1 / SCALE); m.position.copy(A); m.rotation.y = g.player.yaw; }
     if (this.inside || d < 30) this.threads.update(dt);
     { const c = g.stage.conditions; this.falling2.update(c.snow, c.rain); const v = g.garage.riding ? null : g.garage.current; this.pin.visible = !!v; if (v) { const [x, z] = onTable(v.x, v.z); this.pin.position.set(max(-BX, min(BX, x)), TABLE, max(-BZ, min(BZ, z))); } }
     // Whoever has gone by map, by vehicle or through a wall is not in it any more.
-    if (this.inside && !g.act && (hypot(g.player.x - AXIS[0], g.player.z - AXIS[1]) > R + 0.6 || g.player.y < FLOOR - 1 || g.player.y > FLOOR + HIGH + 3)) { this.swap(false); return; }
+    if (this.inside && !g.act && (hypot(g.player.x - AXIS[0], g.player.z - AXIS[1]) > R + 0.6 || g.player.y < FLOOR - 1 || g.player.y > FLOOR + HIGH)) { this.swap(false); const P = g.player; if (P.y > FLOOR + HIGH) { P.y = g.world.floor(P.x, P.z, RY + 2).y; P.eyeY = P.y + 1.66; P.vy = 0; g.rig.cut(); } /* R puts one on top of what is not there any more */ return; }
     this.ajar += (this.want - this.ajar) * (1 - Math.exp(-4 * dt)); swing(this.things.door, this.ajar); this.things.steam.visible = this.inside;
     if ((this.clockT -= dt) < 0) { this.clockT = 5; setClock(this.things.face, chicagoHour(g.stage.conditions.time) - 1 / 6); }
   }
@@ -131,9 +132,17 @@ export class Lantern {
     L.uLamp.value.set(px + cos(a) * BULB[0], TABLE - 0.03 + BULB[1], pz - sin(a) * BULB[0], L.uLamp.value.w);
   }
 
-  private pace = 0;
+  private pace = 0; private tour: number | null = null;
+  /** Push the lamp on to the next side of the table: the sun outside goes with it. East is morning, south noon, west evening, and in the north it is night. */
+  push() {
+    const g = this.g, X = BX + RIM + 0.055, Z = BZ + RIM + 0.055, sum = 4 * (X + Z), at = [(2 * X + Z) / sum, X / sum, (4 * X + 3 * Z) / sum, (3 * X + 2 * Z) / sum], T = ['morning', 'noon', 'sunset', 'night'] as const, h = chicagoHour(g.stage.conditions.time);
+    const now = g.settings.time === 'live' ? (h < 4 || h > 20.5 ? 3 : h < 11 ? 0 : h < 16.5 ? 1 : 2) : T.indexOf(g.settings.time), i = (now + 1) % 4; let d = at[i] - this.spot; d -= Math.ceil(d); this.tour = this.spot + d;
+    g.outdoors({ time: T[i] }); g.store.data.counts['table.lamp'] = 1; g.store.touch(); audio.play('mount', 0.6); g.hud.say(`${['Morning', 'Noon', 'Evening', 'Night'][i]}, by the lamp. ${g.hud.how('N goes back to Chicago time.', 'Menu, then Settings goes back to Chicago time.')}`, 5);
+  }
+  private travel(dt: number) { if (this.tour === null) return; const d = this.tour - this.spot; this.pace += (max(-0.16, min(0.16, d * 2.2)) - this.pace) * (1 - Math.exp(-4 * dt)); this.place(this.spot + this.pace * dt); if (Math.abs(d) < 0.002) { this.tour = null; this.pace = 0; } }
   /** The lamp comes along on its rail to where somebody works. */
   follow(dt: number, x: number, z: number) {
+    this.tour = null;
     const X = BX + RIM + 0.055, Z = BZ + RIM + 0.055, sum = 4 * (X + Z), to = [[Z - z, x + X], [X - x, 2 * X + Z - z], [z + Z, 2 * X + 2 * Z + X - x], [x + X, 4 * X + 2 * Z + z + Z]].reduce((a, b) => (b[0] < a[0] ? b : a))[1] / sum; let d = to - this.spot; d -= Math.round(d);
     this.pace += (max(-0.11, min(0.11, d * 1.6)) - this.pace) * (1 - Math.exp(-3 * dt)); if (Math.abs(this.pace) > 1e-5) this.place(this.spot + this.pace * dt);
   }
@@ -184,6 +193,7 @@ export class Lantern {
       let best = -1, bd = 0.42; THINGS.forEach((t, i) => { const d = Math.abs((i - 2.5) * 0.3 - l); if (!this.out.has(t.id) && this.falling?.id !== t.id && d < bd) { bd = d; best = i; } });
       if (best >= 0) { const t = THINGS[best]; g.prompts.offer({ label: `Take ${t.a}`, dist: deep, act: () => { if (this.out.list.length >= MOST) { g.hud.say('Three are out already. Fetch one back first.', 3); audio.play('nope'); return; } this.carry = t.id; this.last = t.id; audio.play('pop', 0.4); } }); return; }
     }
+    const k = this.lamp.position; if (this.tour === null && !this.carry && hypot(u - k.x, v - k.z) < 0.62) { g.prompts.offer({ label: 'Push the lamp on', dist: 0.1, act: () => this.push() }); return; }
     const x = max(0, Math.abs(u) - BX - RIM), z = max(0, Math.abs(v) - BZ - RIM), d = hypot(x, z); if (d < 0.85) g.prompts.offer({ label: this.carry ? `Hold ${thing(this.carry).a} over the city` : 'Reach over the table', dist: d, act: () => { g.avatar.carrying = null; this.arm(this.carry); this.reach.start(); } });
   }
   /** Out of it at once, without a way: a teleport, or the ground was unloaded. */
