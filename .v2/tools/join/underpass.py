@@ -8,6 +8,8 @@ for u in (u for f in sys.argv[1:] for u in json.load(open(f))):
     if u["w"] not in USE:
         continue
     L = u["line"]
+    if u["w"] == 490 and L[0][2] > 4:  # goes on from walk 755, which ends lower
+        L = [[*q[:2], round(3.12 + 0.27 * k / (len(L) - 1), 2), *q[3:]] for k, q in enumerate(L)]
     if any(r[1][0][0] == L[0][0] and r[1][0][1] == L[0][1] for r in rows):
         continue
     pick = sorted({*range(0, len(L), 3), len(L) - 1})
