@@ -40,6 +40,11 @@ export const U = {
   uSkyTop: { value: color(0x5fa9dc) },
   uSkyMid: { value: color(0xa9d3ea) },
   uSkyLow: { value: color(0xe9efe9) },
+  /** The horizon on the side of the sun, and which side that is, also when it is below the horizon. */
+  uSkyWarm: { value: color(0xf2f0de) },
+  uDawn: { value: new THREE.Vector2(1, 0) },
+  /** Last touch on the colours of everything outdoors: added to the middle tones, black and white stay as they are. */
+  uTone: { value: new THREE.Vector3() },
   /** Fog start (m) and density (1/m). */
   uFog: { value: new THREE.Vector2(250, 0.00016) },
   /** 4 m raster: r street-lamp light, g distance from shore. */
@@ -135,7 +140,8 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         reflectedLight.directDiffuse *= rm.a;
         if (uOver.w > 0.0) { float o = overhead(vWP); reflectedLight.directDiffuse *= 1.0 - o; reflectedLight.indirectDiffuse *= 1.0 - 0.22 * o; }
-        reflectedLight.indirectDiffuse = reflectedLight.indirectDiffuse * rm.a + diffuseColor.rgb * rm.rgb * (0.76 + 0.20 * n.y + 0.07 * n.x);`)
+        reflectedLight.indirectDiffuse = reflectedLight.indirectDiffuse * rm.a + diffuseColor.rgb * rm.rgb * (0.76 + 0.20 * n.y + 0.07 * n.x);
+        reflectedLight.indirectDiffuse *= gSky; reflectedLight.directDiffuse *= 0.5 + 0.5 * gSky;`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += glow + beam(diffuseColor.rgb, n);\n${p.glow ?? 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, max(vWP.y - 9.0, 0.0));'}`)
       .replace('#include <fog_fragment>', 'gl_FragColor.rgb = fogged(gl_FragColor.rgb, vWP);');
   };
@@ -171,6 +177,7 @@ export function groundMaterial() {
         c = mix(c, vec3(0.27, 0.255, 0.23) * (0.75 + 0.5 * r.a), smoothstep(0.58, 0.66, q.g * 0.55 + 0.45 * q.b));
         c = mix(c, uPal[14] * (0.45 + 0.4 * r.b), smoothstep(0.42, 0.62, r.g) * (0.25 + 0.45 * uGreen));
       } else c *= 0.92 + 0.1 * vnoise(vec2(w.x + w.y, vWP.y) * 1.7);
+      gSky = skyOver(k, lies, wide);
       diffuseColor.rgb = groundSnow(c, k, n, w, px, lies, wide, nA, nB, nF, hold, bump);`,
   });
 }
@@ -188,7 +195,7 @@ export function driftMaterial() {
         c = mix(SNOW, vec3(0.36, 0.35, 0.35), clamp(grey * 0.75 + 0.25 * smoothstep(0.5, 0.7, nF.r), 0.0, 0.85)) * (0.90 + 0.16 * nF.g);
         bump = vec3(nF.g - 0.5, 0.0, nF.b - 0.5) * 0.5 * (1.0 - smoothstep(0.02, 0.1, px));
       } else if (vSide.x > 0.5) c = SNOW * (0.84 + 0.12 * vSide.y + 0.10 * (nF.b - 0.5)); // where a shovel cut it
-      else c = groundSnow(uPal[11], 11, n, w, px, lies, wide, nA, nB, nF, 1.0, bump);
+      else gSky = skyOver(11, lies, wide), c = groundSnow(uPal[11], 11, n, w, px, lies, wide, nA, nB, nF, 1.0, bump);
       diffuseColor.rgb = c;`,
   });
 }
@@ -321,6 +328,7 @@ export function facadeMaterial(big = false) {
     fHead: `varying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying vec4 vLk;\n${FACADE}`,
     color: `vec3 c = pow(diffuseColor.rgb, vec3(2.2));
       facade(c, glow, n, V, vInf, vLk, vec4(vF, vLH), vWP, max(fwidth(vF.x), 1e-4), max(fwidth(vF.y), 1e-4));
+      if (abs(n.y) < 0.5 && (int(vInf.y + 0.5) & 64) == 0) gSky = 1.0 - 0.34 * exp(-max(vF.y, 0.0) * 0.8);
       diffuseColor.rgb = weathered(c, n, w, 1.0);`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w + n.xz * 1.5, abs(n.y) > 0.5 ? max(vWP.y - 5.0, 0.0) : max(vF.y, 0.0));',
   }, { vertexColors: true });
