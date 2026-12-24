@@ -275,7 +275,7 @@ function hardware(k: Kit) {
 
 /** 3029 to 3037 North Lincoln: one green awning along the whole row and a round sign over it. */
 function rugs(k: Kit) {
-  const [q, w] = face(k, [-1224.3, -1891.4, -1207.8, -1875.7], 6.66), S = q.draw;
+  const [q, w] = face(k, [-1222.9, -1890, -1209.4, -1877.2], 6.66), S = q.draw;
   canopy(q, 0.05, 0, w - 0.4, 3.1, 1.1, 1.5, 0x24503f, 0.45); q.board(9, 0.42, (c, W, H) => { box(c, 0, 0, W, H, '#24503f'); write(c, 'IMPORTED RUGS  ·  EST. 1938', W / 2, H / 2, W * 0.95, H * 0.74, '#efe6cd', { font: SERIF, weight: 700 }); }, 1.57, 2.88, 0, { px: 56 });
   sheet(S, -w / 2, w / 2, 4.1, 7.5, 0x744236, M.BRICK); for (const [i, [z, b]] of bays(w, 6, 0.4).entries()) win(S, 0.07, 4.9, z, b - (i % 2 ? 2 : 1.1), 2, { cols: i % 2 ? 2 : 3, rows: 2, trim: 0xd8ccb0, frame: 0x24403a, head: 0.2, lit: lit(i) });
   S.quad([0.5, 7.5, w / 2], [0.5, 7.5, -w / 2], [0.06, 9.25, -w / 2], [0.06, 9.25, w / 2], 0x4b5f54, M.SHINGLE); S.box(0.26, 7.45, 0, 0.54, 0.14, w, 0xcfc4a8, CUT); for (const s of [1, -1]) S.quad([0.5, 7.5, (s * w) / 2], [0.06, 9.25, (s * w) / 2], [0.06, 9.25, (s * w) / 2], [0.04, 7.5, (s * w) / 2], 0x744236, 0, true);
