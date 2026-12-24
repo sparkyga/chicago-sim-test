@@ -27,6 +27,15 @@ Somebody comes back to version 2 with a save from version 1.
 - **Pins that end without anything being offered** after walking 4 s straight ahead: `gap`, `solo`, `loop`, `landing`, `stunts`, `moo`, `dryer`, both roof courts, "Beach house, for the stars", "Wrigley Field, upper deck". Most are at a stair, a door or in a boat's reach, so this is a list to look at, not a list of faults. I did not follow them up. The old ones among them (`lride`, `movie`, `trail606`, `drive`) I did look at: they end at the station, the front door, the ramp and the stairs.
 - The first visit to the ballpark took 20 to 45 s to land here, all of it shader compilation in software. That says nothing about a real graphics chip, but it is the heaviest jump I met.
 
+## Suites
+
+The full headless set did not run through in one go: my time limit stopped it after 86 of 132. I ran the other 46 one by one from the same build, and repeated the red ones after the last merge.
+
+- **Red: `falls`**, also on the common branch without my last commits. One of 36 falls ends 0.6 m above the roof at (-426, -3481). The same fall alone lands on the roof exactly, so something that happens earlier in the suite matters. Nobody falls through. Not mended.
+- `shores` needs more than 300 s here when others run beside it; with more time it is 14 of 14.
+- Red while three suites shared the machine, green alone or after the merge: `net`, `parade`, `stations`, `traffic`. `parade` was 62 of 64 once and 64 of 64 the second time. `city` and `river` turned green as well; for `river` the railings from the common branch did it.
+- `tests/browser/shaders.cjs`: 3 of 3. No other browser suite was run.
+
 ## Not tested
 
 - A real phone, Safari, or a save with 40 real hours in it.
