@@ -1,6 +1,6 @@
 # Lake View between Southport Avenue and Broadway
 
-Branch `claude/v2-hood-lakevieweast`. 212 pages, 35 groups made by hand. Pictures: `hood-lakevieweast-schools-churches.jpg`, `hood-lakevieweast-parks-houses.jpg`.
+Branch `claude/v2-hood-lakevieweast`. 212 pages, 27 groups made by hand. Pictures: `hood-lakevieweast-schools-churches.jpg`, `hood-lakevieweast-parks-houses.jpg`.
 Scores are my own, from 1 to 10, ours beside the photo. "Before" is what the rules had drawn.
 
 Two tools came out of it: `.v2/bin/street` (360-degree street photos of 2022, aimed at any point of the map) and `.v2/bin/flickr` (photos of single buildings; one photographer titles them with the address).
