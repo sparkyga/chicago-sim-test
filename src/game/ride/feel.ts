@@ -45,9 +45,11 @@ export class Feel {
   bump = 0; rough = 0;
   /** What was knocked up or down in this frame, in metres: a curb, a landing. The rest of the body takes it up on springs. */
   jolt = 0;
+  /** The same as a shove, in m/s: how much faster or slower it goes up than a moment ago, the other way round. For whatever stands on it with soft knees. */
+  kick = 0;
   /** Seconds since the horn was pressed. */
   horn = 9;
-  private y = NaN; private yaw = 0; private was = 0; private low = 0;
+  private y = NaN; private up = 0; private yaw = 0; private was = 0; private low = 0;
 
   /** Start again: it has been put somewhere. */
   reset() { this.y = NaN; this.a = this.w = this.c = this.air = this.jolt = 0; this.down = 9; this.still = 9; }
@@ -56,7 +58,8 @@ export class Feel {
     if (!(dt > 0)) return;
     this.t += dt; this.horn += dt;
     const s = v.speed, k = lag(dt, 0.07), fresh = Number.isNaN(this.y) || abs(v.y - this.y) > 2.5;
-    if (fresh) { this.was = s; this.yaw = v.yaw; this.y = v.y; }
+    if (fresh) { this.was = s; this.yaw = v.yaw; this.y = v.y; this.up = 0; }
+    { const u = this.up; this.up += ((v.y - this.y) / dt - u) * lag(dt, 0.025); this.kick = fresh ? 0 : clamp(u - this.up, -4, 4); }
     this.a += (clamp((s - this.was) / dt, -16, 16) - this.a) * k; this.w += (clamp(wrap(v.yaw - this.yaw) / dt, -4, 4) - this.w) * k; this.c = clamp(s * this.w, -14, 14);
     this.v = s; this.steer = v.steer; this.roll = v.roll; this.pitch = v.pitch; this.vy = v.vy; this.far += s * dt;
     this.live = v.live; this.on = v.live ? this.on + dt : 0;

@@ -109,6 +109,8 @@ export abstract class Craft {
   tilt = 0;
   /** How one gets on and off, what one does when it appears out of nothing, and half its length and width, if one has to walk around it. */
   plan?: Plan; hop?: Plan; half?: [number, number];
+  /** It floats: one jumps in from a dock or climbs in out of the water, and there is no ground beside it. */
+  wet = false;
   protected readonly nod = new Spring(); protected readonly turn = new Spring(); private wander = 0;
 
   constructor(readonly model: Model) { model.craft = this; }

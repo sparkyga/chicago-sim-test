@@ -52,7 +52,7 @@ export class Rider {
     void first;
   }
 
-  private floors(c: Craft) { return (x: number, z: number) => { const o = c.frame.from(x, 0, z, this.b), y = c.ground(o[0], o[2], c.frame.p.y + 0.5); return abs(y - c.frame.p.y) > 0.5 ? 0 : c.frame.into(o[0], y, o[2], this.b)[1]; }; }
+  private floors(c: Craft) { return (x: number, z: number) => { const o = c.frame.from(x, 0, z, this.b), y = c.ground(o[0], o[2], c.frame.p.y + 0.5); return abs(y - c.frame.p.y) > 0.5 ? (c.wet ? -9 : 0) : c.frame.into(o[0], y, o[2], this.b)[1]; }; }
 
   /** From wherever the figure is now. */
   private begin(v: Vehicle, c: Craft) {
@@ -70,6 +70,7 @@ export class Rider {
     this.way.push([bx, bz]); c.doorway(side, true);
     this.long = 0; for (let i = 1; i < this.way.length; i++) this.long += hypot(this.way[i][0] - this.way[i - 1][0], this.way[i][1] - this.way[i - 1][1]);
     this.yaw0 = yaw;
+    if (c.wet) { this.way = []; this.time = P.time + 0.07 * hypot(at[0] - bx, at[2] - bz); this.start(c); return; }
     if (this.long > 5.5) { this.phase = 'ride'; A.change(0.001); return; } // too far around: they are simply in
     if (this.long < 1) { this.time = P.time + 0.12 * this.long; this.start(c); return; }
     this.phase = 'run'; this.u = 0; this.time = min(LONG, 0.08 + this.long / RUN);
@@ -112,8 +113,8 @@ export class Rider {
       if (!c || !F || first || hypot(F.p.x - x, F.p.z - z) > 6 || this.phase === 'run') { this.slip(x, y, z, first ? 0.3 : 0.25); return false; }
       const at = F.into(x, y, z, this.a), P = (this.plan = v.leaving ? DROP : c.plan ?? DROP), s = (this.side = at[2] > 0 ? 1 : -1);
       this.phase = 'down'; this.u = this.climbing ? this.u : 1; this.time = P.time * (P.down ?? 0.85);
-      const L = P.land ?? P.beside, [bx, bo, turn] = v.leaving ? [at[0], abs(at[2]), 0] as const : L, low = this.floors(c), n = s > 0 ? 0 : 1;
-      this.from.at(F, bx, bo * s, s * turn, low(bx, bo * s)); c.doorway(s, true);
+      const L = P.land ?? P.beside, [bx, bo, turn] = v.leaving || c.wet ? [at[0], abs(at[2]), 0] as const : L, low = this.floors(c), n = s > 0 ? 0 : 1;
+      this.from.at(F, bx, bo * s, s * turn, c.wet ? at[1] : low(bx, bo * s)); c.doorway(s, true);
       c.sit(v.feel, KEEP, 0.0001);
       // The foot that is on the ground already stays there. Otherwise it comes down first, close to the vehicle.
       const f = KEEP.p.feet[n], q = P.land?.[3]; if (!v.leaving && abs(f[1] - low(f[0], f[2])) < 0.14) F.from(f[0], f[1], f[2], this.from.feet[n]); else if (q && !v.leaving) F.from(q[0], low(q[0], q[1] * s) + 0.075, q[1] * s, this.from.feet[n]);
