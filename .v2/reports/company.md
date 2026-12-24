@@ -14,7 +14,7 @@ Pictures: `company-window.jpg` (six stages on the glass), `company-belmont.jpg` 
 | `trains/window/friend.ts`, `umbrella.ts` | the figure at Belmont; the umbrella, open and folded, and the gesture |
 
 - A window seat is one that looks ahead (ten in a car). F breathes on the glass. One draws with the mouse, a finger, the right stick and A, or puts a ring with 1 to 9. A ring drawn by hand stays the way it was drawn.
-- One game has 14 to 18 stops: win, AGAIN?, draw and a straight face, NEW RULE with a line that bends through all four crosses. Then the player may draw past the edge too, the field fills the pane with a fish and a small house in it, and CALL IT A DRAW. Portrait, GETTING OFF AT BELMONT.
+- Somebody who plays well needs 16 stops, others 8 to 18: win, AGAIN?, draw and a straight face, NEW RULE with a line that bends through all four crosses. Then the player may draw past the edge too, the field fills the pane with a fish and a small house in it, and CALL IT A DRAW. Portrait, GETTING OFF AT BELMONT.
 - The figure stands on the platform on the side the player looks to and raises a hand for three seconds as the train pulls out. It only counts if the player has seen it; otherwise it is there again the next time. If the platform is on the other side, the glass says OTHER WINDOW.
 - The gesture "Yellow umbrella" is walked along with and put away by making it again. It turns inside out above 25 mph.
 
@@ -60,7 +60,13 @@ Window and snowman already leave a trip with a `deck` alone: no glass there, and
 
 ## Tests
 
-RESULTS
+- `window` (new, 40 checks): 500 games against somebody who plays anyhow, half-finished ones carried over to next week, mild weather and heat, mouse, digits and stick, several rides on different lines to the goodbye, Belmont on four routes, umbrella, gale, shower.
+- `snowman` (new, 36 checks): all seven parks, the whole story, 14 vehicles, the L, jump, menu, thaw, a week later, night, and random ways with a head that keeps turning: 14 by default, 40 tried with `SPOTS=40`. The 100 ways of the brief were not run in one go. It never moved in sight and never stood in a street, a wall or water.
+- `meet-shows` has three new scenes. 5 of 5 for `windowseat`, `windowdraw` and `snowcard`.
+- Browser, passed: `trains-ride`, `trains-phone`, `ride`, `gestures`.
+- Every headless suite ran once on the common branch as of 4b9d4ac7 merged with this work, in two parts, because the first run hit a time limit. After the later merge (12b27542) only the suites near this work were repeated.
+
+**What fails also fails on the common branch** (4b9d4ac7, run side by side): headless `green`, `benches`, `hawk`, `free` and `visit` (Maxine), with the same checks and for `free` and `visit` with the same seeds; browser `rides` (the sprint without Shift) and `trains-cost` (94k triangles at Belmont, the limit is 90k). `figure`, `net` and `street` failed once on the busy machine and passed when repeated.
 
 ## Wrong or approximate (for `LOG.md`)
 
