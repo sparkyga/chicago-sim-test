@@ -12,6 +12,7 @@ import * as O from './exteriors/northside';
 import * as F from './exteriors/facades';
 import * as T from './exteriors/oldtown';
 import * as P from './exteriors/parks';
+import * as Q from './exteriors/shore';
 import * as S from './exteriors/statues';
 import { endWalls, UNDER } from './exteriors/trail';
 import * as W from './exteriors/west';
@@ -65,12 +66,17 @@ export function exteriors(g: Game) {
   group(g, 'wunders1', -716, -3700, 190, O.wunders(0, 10));
   group(g, 'wunders2', -664, -3700, 190, O.wunders(10, 26));
   group(g, 'wundersgate', -966, -3757, 160, O.wundersGate);
-  group(g, 'birds', 845, -3222, 160, O.birds);
-  group(g, 'dogbeach', 793, -2805, 150, O.dogBeach);
+  group(g, 'birds', 845, -3222, 160, Q.birds);
+  group(g, 'dogbeach', 793, -2805, 150, Q.dogBeach);
   group(g, 'hamlin', -2358, -1783, 130, O.hamlinSign);
   clear(g, 949.5, -963.5, 3);
-  group(g, 'northpond', 949, -963, 130, O.northPond);
+  group(g, 'northpond', 949, -980, 170, Q.northPond, Q.shelter);
   group(g, 'lathrop', -2405, -1164, 230, D.lathrop);
+  g.world.cut(950.8, -1006.3); clear(g, 950.8, -1006.3, 6);
+  group(g, 'warminghouse', 1042, -1095, 170, Q.warmingHouse);
+  group(g, 'harborhouses', 1080, -2782, 260, Q.belmontClub);
+  group(g, 'comfort', 876, -2599, 180, Q.comfort);
+  group(g, 'diverseyclub', 1310, -917, 220, Q.diverseyClub);
   group(g, 'belmontharbor', 1005, -2715, 330, boats(BELMONT, 0.5));
   group(g, 'diverseyharbor', 1340, -1120, 340, boats(DIVERSEY, 0.5));
 

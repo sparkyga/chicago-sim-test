@@ -126,21 +126,4 @@ export function parkSign(p: Place, t: string, sub = 'CHICAGO PARK DISTRICT') {
   for (const f of [0, Math.PI]) p.board(2.3, 0.85, (c, W, H) => { box(c, 0, 0, W, H, '#2f4a35'); c.strokeStyle = '#e8dfc4'; c.lineWidth = H * 0.025; c.strokeRect(H * 0.05, H * 0.05, W - H * 0.1, H * 0.9); write(c, t, W / 2, H * 0.42, W * 0.88, H * 0.36, '#f2ead2', { weight: 700 }); write(c, sub, W / 2, H * 0.75, W * 0.7, H * 0.14, '#d9cfae', { weight: 600 }); }, f ? -0.065 : 0.065, 1.05, 0, { a: f, px: 130, key: `park:${t}` });
 }
 
-export function dogBeach(k: Kit) {
-  parkSign(k.at(789.4, -2803.5, 0.35), 'DOG BEACH', 'LEASHES ON AT THE GATE');
-  // A tap with a bowl.
-  const q = k.at(792.4, -2801.6); q.draw.cyl(0, 0, -0.1, 0.9, 0.06, 0.05, 8, 0x4c5a63, G); q.draw.tube([[0, 0.85, 0], [0.16, 0.86, 0], [0.2, 0.74, 0]], [0.03, 0.03, 0.025], 6, 0x9aa3a6, G); q.draw.cyl(0.26, 0, 0, 0.12, 0.16, 0.22, 12, 0x9aa3a6, G, false); q.draw.cyl(0.26, 0, 0.05, 0.08, 0.19, 0.19, 12, 0x9cc7d2, G); q.post(0, 0, 0.12, 0, 0.9);
-}
-
-/** Bird sanctuary: a timber platform at the edge of the woods, with a rail to lean on. */
-export function birds(k: Kit) {
-  const p = k.at(845, -3222, Math.PI - 0.1), D = p.draw, w = 0x8c7150;
-  p.floor(-1.8, -2.4, 2.6, 2.4, 0.62, w, M.BOARDS, 0.12); for (const x of [-1.6, 0.4, 2.4]) for (const z of [-2.2, 2.2]) D.box(x, 0.1, z, 0.18, 1.1, 0.18, 0x6f583c, 0, 'tb');
-  p.stairs(-3, -0.1, 0, -1.8, 0.62, 0, 1.8, w, M.BOARDS);
-  p.rail(2.55, 0.62, -2.35, 2.55, 0.62, 2.35, 1.07, 0x6f583c); p.rail(-1.75, 0.62, 2.35, 2.55, 0.62, 2.35, 1.07, 0x6f583c); p.rail(-1.75, 0.62, -2.35, 2.55, 0.62, -2.35, 1.07, 0x6f583c); p.rail(-1.75, 0.62, 0.95, -1.75, 0.62, 2.35, 1.07, 0x6f583c); p.rail(-1.75, 0.62, -2.35, -1.75, 0.62, -0.95, 1.07, 0x6f583c);
-  D.box(2.35, 1.6, 0, 0.55, 0.05, 1.7, 0x5b4a34); p.board(1.6, 0.5, (c, W, H) => { box(c, 0, 0, W, H, '#e9e1c8'); write(c, 'WHO IS PASSING THROUGH', W / 2, H * 0.2, W * 0.9, H * 0.2, '#33422f', { weight: 700 }); for (let i = 0; i < 6; i++) { const x = W * (0.12 + i * 0.152), y = H * 0.6; c.fillStyle = ['#8a4b2c', '#d8b13a', '#3c6fa8', '#5a5a55', '#b2382e', '#2f2f2f'][i]; c.beginPath(); c.ellipse(x, y, W * 0.045, H * 0.12, -0.4, 0, 7); c.fill(); c.beginPath(); c.arc(x + W * 0.035, y - H * 0.13, W * 0.02, 0, 7); c.fill(); c.beginPath(); c.moveTo(x - W * 0.03, y + H * 0.05); c.lineTo(x - W * 0.075, y + H * 0.2); c.lineTo(x - W * 0.01, y + H * 0.1); c.fill(); } }, 2.33, 1.635, 0, { a: Math.PI, lean: Math.PI / 2, px: 200 });
-  p.block([[2.05, -0.85], [2.6, -0.85], [2.6, 0.85], [2.05, 0.85]], 0.5, 1.7);
-  const s = k.at(847.4, -3216.5, -0.3); parkSign(s, 'BIRD SANCTUARY', 'BILL JARVIS');
-}
 export const hamlinSign = (k: Kit) => parkSign(k.at(-2358.5, -1783, -0.8), 'HAMLIN PARK');
-export const northPond = (k: Kit) => parkSign(k.at(949.5, -963.5, Math.PI), 'NORTH POND', 'NATURE SANCTUARY');

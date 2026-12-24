@@ -12,12 +12,12 @@ import { sash } from './windows';
 const G = M.GLOSS, CUT = M.CONCRETE, B = M.BRICK, DARK = 0x1c1f22, GLASS = 0x2b343b;
 
 /** Every wall of an outline in turn, as a place facing out of it: `f` gets the place, its length and its number. */
-function edges(k: Kit, ring: XZ[], y: number, f: (p: Place, l: number, i: number) => void) { ring.forEach((a, i) => { const b = ring[(i + 1) % ring.length]; f(k.wall(a[0], a[1], b[0], b[1], y), Math.hypot(b[0] - a[0], b[1] - a[1]), i); }); }
+export function edges(k: Kit, ring: XZ[], y: number, f: (p: Place, l: number, i: number) => void) { ring.forEach((a, i) => { const b = ring[(i + 1) % ring.length]; f(k.wall(a[0], a[1], b[0], b[1], y), Math.hypot(b[0] - a[0], b[1] - a[1]), i); }); }
 /** A place at the middle of an outline, turned like the world, and the outline in its frame. */
 function on(k: Kit, ring: XZ[], y: number): [Place, XZ[]] { const x = ring.reduce((s, q) => s + q[0], 0) / ring.length, z = ring.reduce((s, q) => s + q[1], 0) / ring.length; return [k.at(x, z, 0, y), ring.map(([a, b]): XZ => [a - x, b - z])]; }
 /** Closed block on an outline, with its roof. `foot` is how far the walls go into the ground. */
-function mass(k: Kit, ring: XZ[], y: number, y0: number, y1: number, roof: number, code = 0) { const [p, R] = on(k, ring, y); flat(p.draw, R, y1, roof, code); p.block(R, y0, y1); }
-const spread = (l: number, step: number, edge = 0) => { const n = Math.max(0, Math.round((l - edge) / step)); return Array.from({ length: n }, (_, i) => -(l - edge) / 2 + ((l - edge) * (i + 0.5)) / n); };
+export function mass(k: Kit, ring: XZ[], y: number, y0: number, y1: number, roof: number, code = 0) { const [p, R] = on(k, ring, y); flat(p.draw, R, y1, roof, code); p.block(R, y0, y1); }
+export const spread = (l: number, step: number, edge = 0) => { const n = Math.max(0, Math.round((l - edge) / step)); return Array.from({ length: n }, (_, i) => -(l - edge) / 2 + ((l - edge) * (i + 0.5)) / n); };
 
 // -------------------------------------------------------------- Brewster ----
 /** The Brewster: eight floors of rough brown granite, round turrets on the corners towards Pine Grove, and a black top floor set back from the edge. */

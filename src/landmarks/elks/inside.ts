@@ -9,8 +9,10 @@ import { H } from './stone';
 import { virtue, type Virtue } from './statues';
 
 const { sin, cos, asin, acos, PI } = Math;
-const CREAM = 0xe2d4b8, PALE = 0xefe6d2, GREEN = 0x2f6650, ROSSO = 0x8c4434, SIENA = 0xb98a4a, INK = 0x18231f, GOLD = 0xd6a248, NIGHT = 0x2a4a72, BRONZE = 0x7d5f38, NICHE = 0x23506a;
-const LOW: Order = { shaft: GREEN, shaftCode: H.MARBLE, stone: PALE, stoneCode: H.POLISH, cap: GOLD, capCode: H.GOLD, n: 16, leaf: true }, HIGH: Order = { ...LOW, shaft: ROSSO, n: 12 };
+const CREAM = 0xe3dccd, PALE = 0xefeae0, GREEN = 0x26352f, ROSSO = 0x7c5247, BLACK = 0x232a30, SIENA = 0xb98a4a, INK = 0x18231f, GOLD = 0xd6a248, BRONZE = 0x7d5f38, NICHE = 0xe0d3bd, OLIVE = 0x4a5138;
+const LOW: Order = { shaft: GREEN, shaftCode: H.MARBLE, stone: PALE, stoneCode: H.POLISH, cap: GOLD, capCode: H.GOLD, n: 16, leaf: true }, HIGH: Order = { ...LOW, n: 12 };
+/** The marbles of the upper columns, in turn. */
+const SHAFTS = [BLACK, ROSSO, GREEN];
 const BAY = TAU / 12, HALF = (R.hall * BAY) / 2, SPRING = 13.0;
 /** What stands in each bay of the lower wall, counted from the door. */
 const BAYS: ('way' | 'door' | 'panel' | Virtue)[] = ['way', 'panel', 'charity', 'door', 'justice', 'panel', 'door', 'panel', 'brothers', 'door', 'fidelity', 'panel'];
@@ -25,7 +27,7 @@ export const ROTUNDA = new Ahead(function* () {
   lathe(S, [[11.95, Y.floor], [4, Y.floor], [0.01, Y.floor]], CREAM, H.FLOOR, { n: 72 });
   passage(S); yield;
   for (let i = 0; i < 12; i++) { bay(S, BAYS[i], i * BAY); yield; }
-  for (let i = 0; i < 12; i++) { const t = (i + 0.5) * BAY, x = cos(t), z = sin(t); column(S, x * 10.45, z * 10.45, Y.floor, 15.9, 0.42, LOW, t); S.at(x * 10.6, 0, z * 10.6, -t); S.box(0, 18.2, 0, 1.0, 0.8, 1.0, PALE, H.POLISH, 'b'); S.at(0, 0, 0); column(S, x * 10.6, z * 10.6, 18.6, 26.2, 0.36, HIGH, t); if (i % 3 === 2) yield; }
+  for (let i = 0; i < 12; i++) { const t = (i + 0.5) * BAY, x = cos(t), z = sin(t); column(S, x * 10.45, z * 10.45, Y.floor, 15.9, 0.42, LOW, t); S.at(x * 10.6, 0, z * 10.6, -t); S.box(0, 18.2, 0, 1.0, 0.8, 1.0, PALE, H.POLISH, 'b'); S.at(0, 0, 0); column(S, x * 10.6, z * 10.6, 18.6, 26.2, 0.36, { ...HIGH, shaft: SHAFTS[i % 3] }, t); if (i % 3 === 2) yield; }
   entablatures(S); yield;
   yield* dome(S);
   lamps(S); yield;
@@ -73,12 +75,14 @@ function bay(S: Shape, kind: (typeof BAYS)[number], t: number) {
     bar(S, b, -1.1, 1.1, y0 + 0.36, y0 + 0.45, -0.02, 0.46, PALE, H.POLISH, 3); for (const s of [-0.8, 0.8]) bar(S, b, s - 0.12, s + 0.12, y0, y0 + 0.36, 0.05, 0.38, PALE, H.POLISH);
   } else {
     const a = 1.32, foot = 10.05, sp = 13.15;
-    archWall(S, f, -HALF, HALF, y0, y1, { a, y0: foot, spring: sp, deep: 0.12, trim, side: GOLD, sideCode: H.GOLD }, CREAM, H.MARBLE);
+    archWall(S, f, -HALF, HALF, y0, y1, { a, y0: foot, spring: sp, deep: 0.12, trim, side: PALE, sideCode: H.POLISH }, CREAM, H.MARBLE);
     niche(S, f, a, foot, sp, 0.12, NICHE, H.MATTE, NICHE, H.MATTE);
     const rim = [f(-a, foot, 0.02), ...Array.from({ length: 13 }, (_, k) => f(-cos((k / 12) * PI) * a, foot, -0.1 - sin((k / 12) * PI) * a * 0.86)), f(a, foot, 0.02)];
     for (let i = 1; i < rim.length; i++) face3(S, f(0, foot, 0.02), rim[i], rim[i - 1], PALE, H.POLISH);
-    // Gilded ribs in the half dome, a sill, and a tablet under it.
-    for (let i = 1; i < 6; i++) { const e = (i / 6) * PI; let p = f(-cos(e) * a * 0.985, sp, -0.12 - sin(e) * a * 0.86 * 0.985); for (let k = 1; k <= 5; k++) { const v = (k / 5) * (PI / 2) * 0.97, q = f(-cos(e) * a * cos(v) * 0.985, sp + sin(v) * a * 0.985, -0.12 - sin(e) * a * 0.86 * cos(v) * 0.985); S.beam(p, q, 0.045, GOLD, H.GOLD); p = q; } }
+    // A shell in the half dome, a pediment on two dark half columns, a sill, and a tablet under it.
+    for (let i = 1; i < 8; i++) { const e = (i / 8) * PI; let p = f(-cos(e) * a * 0.985, sp, -0.12 - sin(e) * a * 0.86 * 0.985); for (let k = 1; k <= 5; k++) { const v = (k / 5) * (PI / 2) * 0.97, q = f(-cos(e) * a * cos(v) * 0.985, sp + sin(v) * a * 0.985, -0.12 - sin(e) * a * 0.86 * cos(v) * 0.985); S.beam(p, q, 0.05, PALE, H.POLISH); p = q; } }
+    for (const s of [-1, 1]) { bar(S, f, s * 1.9 - 0.17, s * 1.9 + 0.17, foot, 14.55, 0, 0.2, BLACK, H.MARBLE); bar(S, f, s * 1.9 - 0.23, s * 1.9 + 0.23, 14.55, 14.72, 0, 0.26, GOLD, H.GOLD); bar(S, f, s * 1.9 - 0.23, s * 1.9 + 0.23, foot, foot + 0.12, 0, 0.26, PALE, H.POLISH); }
+    bar(S, f, -2.2, 2.2, 14.72, 14.95, 0, 0.3, PALE, H.POLISH, 3); S.quad(f(-2.2, 14.95, 0.24), f(2.2, 14.95, 0.24), f(0, 15.72, 0.24), f(0, 15.72, 0.24), PALE, H.POLISH, true); for (const s of [-1, 1]) S.beam(f(s * 2.24, 14.99, 0.26), f(0, 15.78, 0.26), 0.13, PALE, H.POLISH);
     bar(S, f, -a - 0.36, a + 0.36, foot - 0.2, foot, 0, 0.2, PALE, H.POLISH, 3);
     bar(S, f, -2.5, 2.5, y0, y0 + 0.34, 0, 0.08, GREEN, H.MARBLE, 4); bar(S, f, -1.1, 1.1, y0 + 0.5, foot - 0.32, 0, 0.05, GREEN, H.MARBLE, 2);
     const r = R.hall + 0.45, x = cos(t) * r, z = sin(t) * r;
@@ -115,17 +119,17 @@ function entablatures(S: Shape) {
   lathe(S, [[9.84, 17.38], [9.8, 17.5], [9.62, 17.56], [9.6, 17.62], [9.6, 17.72], [9.68, 17.8], [R.hall, 17.8]], PALE, H.POLISH, o);
   lathe(S, [[R.hall, 26.2], [10.2, 26.2]], PALE, H.POLISH, o);
   lathe(S, [[10.2, 26.2], [10.2, 26.55], [10.14, 26.58], [10.14, 26.7], [10.2, 26.72]], PALE, H.POLISH, o);
-  lathe(S, [[10.2, 26.72], [10.2, 27.35]], NIGHT, H.MATTE, o);
+  lathe(S, [[10.2, 26.72], [10.2, 27.35]], CREAM, H.POLISH, o);
   lathe(S, [[10.2, 27.35], [10.08, 27.4], [10.08, 27.48]], GOLD, H.GOLD, o);
   lathe(S, [[10.08, 27.48], [9.97, 27.6], [9.95, 27.78], [10.9, 27.95], [10.9, 28.2]], PALE, H.POLISH, o);
   for (let i = 0; i < 120; i++) { const t = (i * TAU) / 120; S.at(cos(t) * 9.79, 17.44, sin(t) * 9.79, -t); S.box(0, 0, 0, 0.16, 0.12, 0.26, GOLD, H.GOLD, 'tf'); }
   S.at(0, 0, 0);
-  // Stars on the dark band.
+  // Gilt roses on the band under the dome.
   for (let i = 0; i < 48; i++) { const t = ((i + 0.5) * TAU) / 48, f = innerFace(10.2, t), p = (k: number, r: number) => f(sin(k * TAU / 10) * r, 27.035 + cos(k * TAU / 10) * r, 0.03); for (let k = 0; k < 5; k++) S.quad(p(2 * k - 1, 0.075), f(0, 27.035, 0.05), p(2 * k + 1, 0.075), p(2 * k, 0.19), GOLD, H.GOLD); }
 }
 
 const DR = 10.9, DY = 28.2;
-/** Coffered dome: five rows of twenty-four, blue inside, gilded roses, and the ring round the skylight. */
+/** Coffered dome: five rows of twenty-four, olive inside, gilded roses, and the ring round the skylight. */
 function* dome(S: Shape) {
   const at = (t: number, e: number, d = 0) => [cos(t) * cos(e) * (DR + d), DY + sin(e) * (DR + d), sin(t) * cos(e) * (DR + d)], e0 = 0.13, de = 0.215, top = e0 + de * 5, eye = acos(R.eye / DR);
   const belt = (a: number, b: number, n: number, h: number, m: number) => { const p: [number, number][] = Array.from({ length: n + 1 }, (_, i) => { const e = a + ((b - a) * i) / n; return [cos(e) * DR, DY + sin(e) * DR]; }); lathe(S, p, h, m, { n: 72, flip: true, smooth: true }); };
@@ -133,7 +137,7 @@ function* dome(S: Shape) {
   lathe(S, [[R.eye, DY + sin(eye) * DR], [R.eye, 39.45]], GOLD, H.GOLD, { n: 48, flip: true });
   for (let r = 0; r < 5; r++) for (let i = 0; i < 24; i++) {
     if (!i) yield;
-    const t0 = (i * TAU) / 24, dt = TAU / 24, y0 = e0 + r * de, k = 0.6 + 0.1 * r, back = [NIGHT, 0x2f5580, 0x35608d, 0x3b6b99, 0x4377a5][r];
+    const t0 = (i * TAU) / 24, dt = TAU / 24, y0 = e0 + r * de, k = 0.6 + 0.1 * r, back = [OLIVE, 0x4c5440, 0x525b45, 0x59624a, 0x606a50][r];
     const rect = (inset: number, d: number) => [at(t0 + dt * inset, y0 + de * inset, d), at(t0 + dt * inset, y0 + de * (1 - inset), d), at(t0 + dt * (1 - inset), y0 + de * (1 - inset), d), at(t0 + dt * (1 - inset), y0 + de * inset, d)];
     const A = rect(0, 0), B = rect(0.13, 0), C = rect(0.17, 0.2 * k), D = rect(0.27, 0.2 * k), E = rect(0.3, 0.36 * k);
     for (const [p, q, h, m] of [[A, B, PALE, H.PLAIN], [B, C, 0xd3bd8f, H.MATTE], [C, D, GOLD, H.GOLD], [D, E, 0xbfa673, H.MATTE]] as const) for (let j = 0; j < 4; j++) { const u = (j + 1) % 4; S.quad(q[j], q[u], p[u], p[j], h, m); }

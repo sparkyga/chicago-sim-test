@@ -53,6 +53,8 @@ export interface Plan {
   walk: [number, number][][];
   /** Said on arrival. */
   say: string;
+  /** Colour of the warning strip along the tracks, where it is not the usual blue, and the street numbers under the name. */
+  strip?: number; grid?: string;
 }
 
 export const PLANS: Plan[] = [
@@ -118,7 +120,7 @@ export const PLANS: Plan[] = [
     gates: [{ a: [-1.56, 4.3], b: [7.36, 4.3], mid: 2.9, n: 4 }, { a: [-1.56, -4.9], b: [7.36, -4.9], mid: 2.9, n: 4 }],
     yard: [[-3.8, -1.7, 10, 12.4], [-3.8, -1.7, -12.9, -10.6]],
     door: [8.9, 16.5], look: [7.5, 2], walk: [[[9, 0.73], [6, 0.73], [3.53, 3], [3.53, 5.6], [0.6, 8.6], [0.6, 11.12], [-2.6, 11.15]], [[9, 0.73], [6, 0.4], [3.53, -3.6], [3.53, -6.2], [0.6, -9.2], [0.6, -11.74], [-2.6, -11.75]]],
-    say: 'Diversey.',
+    say: 'Diversey.', strip: 0x58b4d6, grid: '2800 N  930 W',
   },
   {
     id: 'wellington', name: 'Wellington', x: -271.4, z: -1825.5, a: 1.5908, deck: 'plank', floor: 7.23,
@@ -131,7 +133,7 @@ export const PLANS: Plan[] = [
     gates: [{ a: [-42.06, 5], b: [-29.74, 5], mid: -35, n: 4 }, { a: [-42.06, -5], b: [-29.74, -5], mid: -35, n: 4 }],
     yard: [[-36.8, -31.2, 9.2, 11.8], [-36.8, -31.2, -11.9, -9.2]],
     door: [-24.6, 12], look: [-29.6, 1], walk: [[[-26.5, 1.03], [-31.4, 1.03], [-34.38, 3.6], [-34.38, 6.4], [-34.4, 10.4], [-32.4, 10.4]], [[-26.5, 1.03], [-31.4, 0.6], [-34.38, -3.6], [-34.38, -6.4], [-34.4, -10.5], [-32.4, -10.5]]],
-    say: 'Wellington.',
+    say: 'Wellington.', strip: 0x58b4d6, grid: '3000 N  945 W',
   },
   {
     id: 'belmont', name: 'Belmont', x: -276.5, z: -2192, a: 1.6008, deck: 'concrete', floor: 7.81,

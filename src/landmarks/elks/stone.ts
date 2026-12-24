@@ -134,11 +134,11 @@ vec3 mirrored(vec3 p, vec3 d) {
     if (r < OR) return (uSkyMid + uSkyTop) * 1.1 + uLamp.rgb * 0.05;
     float e = asin(clamp((q.y - 28.2) / 10.9, 0.0, 1.0));
     vec2 g = abs(fract(vec2(atan(q.z, q.x) * 3.8197, (e - 0.13) / 0.215)) - 0.5);
-    return mix(vec3(0.03, 0.08, 0.17), vec3(0.62, 0.50, 0.33), step(0.30, max(g.x, g.y))) * (uLamp.rgb * (0.25 + 0.8 * exp(-(q.y - 27.7) / 6.0)) + uSkyMid * 0.1);
+    return mix(vec3(0.07, 0.08, 0.04), vec3(0.62, 0.50, 0.33), step(0.30, max(g.x, g.y))) * (uLamp.rgb * (0.25 + 0.8 * exp(-(q.y - 27.7) / 6.0)) + uSkyMid * 0.1);
   }
   float th = atan(q.z, q.x), k = abs(fract((th - 0.2617994) / 0.5235988 + 0.5) - 0.5) * 5.76;
   vec3 c = vec3(0.60, 0.50, 0.35), L = uLamp.rgb * 0.3 + uSkyMid * 0.08;
-  if (q.y < 15.9) { c = k < 0.42 ? vec3(0.05, 0.15, 0.11) : k > 1.35 ? vec3(0.16, 0.13, 0.10) : c; } else if (q.y < 18.6) c = vec3(0.62, 0.46, 0.22); else if (q.y < 26.2) { c = k < 0.4 ? vec3(0.30, 0.10, 0.07) : painting(th, q.y); L = uLamp.rgb * (0.2 + 0.5 * exp(-(q.y - 17.6) / 4.2)); } else c = vec3(0.62, 0.46, 0.22);
+  if (q.y < 15.9) { c = k < 0.42 ? vec3(0.02, 0.035, 0.03) : k > 1.35 ? vec3(0.16, 0.13, 0.10) : c; } else if (q.y < 18.6) c = vec3(0.62, 0.46, 0.22); else if (q.y < 26.2) { c = k < 0.4 ? vec3(0.30, 0.10, 0.07) : painting(th, q.y); L = uLamp.rgb * (0.2 + 0.5 * exp(-(q.y - 17.6) / 4.2)); } else c = vec3(0.62, 0.46, 0.22);
   return c * L;
 }
 `;

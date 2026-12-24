@@ -222,8 +222,8 @@ export class Station {
       A.forEach(([a0, a1], j) => {
         const [b0, b1] = E[j], first = j === 0, last = j === A.length - 1, lo = first && p.lo !== undefined, hi = last && p.hi !== undefined, S = 0.6;
         // Blue strip along the tracks, then the floor.
-        if (lo) B.slab(xa, xb, a0, a0 + S, b0, b0 + S, h, TH, BLUE, M.FABRIC, false);
-        if (hi) B.slab(xa, xb, a1 - S, a1, b1 - S, b1, h, TH, BLUE, M.FABRIC, false);
+        if (lo) B.slab(xa, xb, a0, a0 + S, b0, b0 + S, h, TH, this.plan.strip ?? BLUE, M.FABRIC, false);
+        if (hi) B.slab(xa, xb, a1 - S, a1, b1 - S, b1, h, TH, this.plan.strip ?? BLUE, M.FABRIC, false);
         B.slab(xa, xb, a0 + (lo ? S : 0), a1 - (hi ? S : 0), b0 + (lo ? S : 0), b1 - (hi ? S : 0), h, TH, col, code, false);
         this.under(B, xa, xb, a0, a1, b0, b1, h, TH);
         B.skirt(xb, h(xb, b0), b0, xa, h(xa, a0), a0, TH, lo ? 0xd6d2c6 : 0x8f8b80); B.skirt(xa, h(xa, a1), a1, xb, h(xb, b1), b1, TH, hi ? 0xd6d2c6 : 0x8f8b80);
@@ -357,7 +357,7 @@ export class Station {
   private draw(S: Sheet) {
     const { plan } = this, cols = this.colors;
     const bars = (c: CanvasRenderingContext2D, y: number, w: number, h: number) => cols.forEach((o, i) => { c.fillStyle = o.color; c.fillRect((w * i) / cols.length, y, w / cols.length, h); });
-    const name = S.cell(420, 88, (c, w, h) => { c.fillStyle = '#1b2023'; c.fillRect(0, 0, w, h); bars(c, h - 16, w, 16); fit(c, plan.name, w / 2, (h - 14) / 2 + 3, w - 30, 58, '#fff'); });
+    const name = S.cell(420, 88, (c, w, h) => { c.fillStyle = '#1b2023'; c.fillRect(0, 0, w, h); bars(c, h - 16, w, 16); if (plan.grid) { fit(c, plan.name, w * 0.38, (h - 14) / 2 + 3, w * 0.68, 54, '#fff'); plan.grid.split('  ').forEach((t, j) => fit(c, t, w * 0.86, h * (0.25 + j * 0.31), w * 0.22, 23, '#c9d2d6')); } else fit(c, plan.name, w / 2, (h - 14) / 2 + 3, w - 30, 58, '#fff'); });
     const front = S.cell(760, 112, (c, w, h) => { c.fillStyle = '#f4f2ea'; c.fillRect(0, 0, w, h); bars(c, h - 22, w, 22); fit(c, plan.name, w / 2, (h - 22) / 2 + 4, w - 60, 82, '#17252f', 800); });
     const blade = S.cell(170, 170, (c, w, h) => { c.fillStyle = '#17252f'; c.fillRect(0, 0, w, h); bars(c, h - 34, w, 34); c.fillStyle = '#fff'; c.beginPath(); c.roundRect(w / 2 - 34, 14, 68, 56, 14); c.fill(); c.fillStyle = '#17252f'; c.fillRect(w / 2 - 25, 24, 50, 22); c.fillStyle = '#17252f'; for (const e of [-1, 1]) { c.beginPath(); c.arc(w / 2 + e * 18, 58, 5.5, 0, 7); c.fill(); } fit(c, plan.name, w / 2, 103, w - 16, 36, '#fff', 800); });
     /** Pill with a destination in the line's colour. */
