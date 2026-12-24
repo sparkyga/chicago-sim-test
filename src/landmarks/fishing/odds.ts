@@ -14,6 +14,8 @@ export interface Env {
   wind: number;
   /** Snow falls or lies. */
   white: boolean;
+  /** A place that is known for something, see KNOWN. */
+  at?: string;
 }
 
 /** What the odds want to know about the player so far. */
@@ -32,6 +34,14 @@ function monthly(row: number[], m: number) {
   return row[i % 12] * (1 - f) + row[(i + 1) % 12] * f;
 }
 
+/** What some places are known for: how much more often these come there than elsewhere in the same water. `reef` is the buoy a mile out, `mile` the floating gardens in the
+ *  canal, `hook` the end of the North Avenue pier, `walk` the boardwalk over South Pond. */
+const KNOWN: Record<string, Record<string, number>> = {
+  reef: { laker: 3, burbot: 1.6, steelhead: 1.2, chinook: 1.2, goby: 0.8, alewife: 0.8, rockbass: 0.3, smallmouth: 0.5 },
+  mile: { walleye: 2.2, catfish: 1.5, shad: 0.8 },
+  hook: { coho: 1.5, chinook: 2, steelhead: 1.5, brown: 1.3 },
+  walk: { largemouth: 2.2, bluegill: 0.85 },
+};
 const BOTTOM = new Set(['catfish', 'bullhead', 'carp', 'sturgeon']), ROUGH = new Set(['salmon', 'bass']);
 
 /** How far out a bobber lies: 0 beside the shore, 1 over deep water. Small fish keep close in, big ones stay out. */
@@ -43,6 +53,7 @@ export function keen(q: Kind, e: Env, r?: Rod, sign = 0, far = 0.5): number {
   if (!w) return 0;
   w *= ((monthly(q.months, e.month) / 9) * (q.hours[HOURS.indexOf(e.hour)] / 9)) ** 0.8; // the bend keeps one kind from taking over
   if (!w) return 0;
+  if (e.at) w *= KNOWN[e.at]?.[q.id] ?? 1;
   if (e.rain > 0.1) w *= BOTTOM.has(q.id) ? 1.4 : q.turtle ? 0.2 : 1;
   if (q.turtle && e.cloud > 0.7) w *= 0.5;
   if (e.water === 'lake' && e.wind > 6 && ROUGH.has(q.fight)) w *= 1.25; // waves push bait fish against the rocks

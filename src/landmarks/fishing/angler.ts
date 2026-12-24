@@ -385,6 +385,7 @@ export class Angler {
     const { rnd } = this.o, q = what.kind, r = this.o.rod(), lb = what.lb * (q?.pull ?? 0.8);
     this.last = false;
     this.got = what;
+    if (what.junk?.id === 'duck') { this.show = 2.7; this.dip = 0; this.go('land'); this.cues.push('land'); return; } // nobody reels in a duck
     this.fish = {
       what, move: rest(0), left: q ? 0.35 : 99, e: 0.3, energy: q && q !== GOLDEN && what.lb > 3 && rnd() < 0.1 ? 0.25 : 1 /* one in ten big ones comes tired */, stamina: Math.max(2.6, 7.4 * lb ** 0.62) * stamina, power: 0.42 + 0.5 * Math.sqrt(lb / r.hold),
       side: this.side, dir: rnd() < 0.5 ? 1 : -1, turn: 1.2 + 1.5 * rnd(), woken: false, hook: late < 0.6 ? 1 : 0.72, slips: rnd() < (late < 0.6 ? T_.slip : T_.slip * 3.5) ? 0.8 + 5 * rnd() : 1e9, shook: false, scares: 0, age: 0,

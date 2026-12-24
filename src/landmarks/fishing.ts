@@ -22,6 +22,7 @@ import { cast, enter, known, tidy } from './fishing/log';
 import { LURE } from './fishing/lure';
 import { TOSSED } from './fishing/moves';
 import { passer, type Catch, type Env } from './fishing/odds';
+import { places, SHOAL, spotAt } from './fishing/places';
 import { Sounder } from './fishing/sounder';
 import { bobber, crate, flex, Line, makeRod, SIGN, Signs, spoon, thermos, type RodModel } from './fishing/tackle';
 import { brink, reach, rough, shade, Shoal, stands, street, waterAt, wet, type Spot } from './fishing/water';
@@ -47,8 +48,6 @@ const turnTo = (a: number, b: number) => { let d = (b - a) % (PI * 2); if (d > P
 /** How close to the edge one goes with the rod, how fast, after how many seconds without a bite one sits down, and how far a fish can lead one along the shore. */
 /** Moves that take the head down with them. */
 const LOW = new Set(['kneel', 'lift', 'letgo', 'pickup', 'sit', 'jig', 'seated', 'reachin', 'bring', 'lap', 'dropin', 'slip']);
-/** The floating gardens in the canal, and the buoy on the reef. */
-const MILE = [-150, 1484], REEF = [3000, -600];
 const EDGE = 0.7, PACE = 0.72, DULL = 15, FAR = 9;
 
 /** What decides who bites, read from the sky over the player. */
@@ -87,7 +86,7 @@ class Fishing {
   /** Top edge of the card, measured when it appears. */
   private cardTop = 1e4;
   /** A catch on its way back into the water, and seconds since one went down on a knee with it, or -1. */
-  private fall: { o: THREE.Mesh; v: THREE.Vector3; t: number; lb: number } | null = null; private release = -1; private freed = false;
+  private fall: { o: THREE.Mesh; v: THREE.Vector3; t: number; lb: number; /** On wings. */ fly?: boolean } | null = null; private release = -1; private freed = false;
   /** Metres still to walk to the edge, how fast one goes along the shore after a fish, and where that began. */
   private approach = 0; private along = 0; private home: [number, number] = [0, 0];
   private stick = 0;
@@ -213,12 +212,12 @@ class Fishing {
     this.loose = true; this.mouse = this.seen = this.freed = false; this.hop = this.leap = this.guest = this.fall = null; this.bounce.t = this.dull = this.along = this.held = this.stick = 0; this.seat = this.release = -1; this.home = [P.x, P.z];
     this.angler = new Angler({
       env: () => this.env, rod: () => rod(this.holding), past: L, rnd: Math.random, reach: () => this.span,
-      sign: (d, s) => { const [x, z] = this.place(d, s); return max(this.shoal.near(x, z), d > this.near + 5 ? 0.6 * rough(g.world, x, z) : 0); },
+      sign: (d, s) => { const [x, z] = this.place(d, s); return max(this.env.at === 'reef' ? 1 : 0, this.shoal.near(x, z), d > this.near + 5 ? 0.6 * rough(g.world, x, z) : 0); },
       seen: (d, s) => this.shoal.at(...this.place(d, s)),
       free: (d, s) => wet(g.world, ...this.place(d, s)),
       lure: () => this.metals, deep: h?.deep,
     });
-    if (h) { this.aim = h.yaw; this.sea = h.y - 0.1; this.water = h.water; this.span = [0, 1]; this.env = outside(g, h.water); cast(L, Date.now()); this.sounder.open(); } else this.survey(true);
+    if (h) { this.aim = h.yaw; this.sea = h.y - 0.1; this.water = h.water; this.span = [0, 1]; this.env = this.about(); cast(L, Date.now()); this.sounder.open(); } else this.survey(true);
     this.shoal.clear();
     this.actor.reset();
     this.take();
@@ -234,7 +233,7 @@ class Fishing {
   /** Round the hole to the bucket behind it, not through the water. */
   private toHole(h: Lair) {
     const P = this.g.player, f = [-sin(h.yaw), -cos(h.yaw)], r = [cos(h.yaw), -sin(h.yaw)], at = (u: number, v: number): [number, number] => [h.x + f[0] * u + r[0] * v, h.z + f[1] * u + r[1] * v], u = (P.x - h.x) * f[0] + (P.z - h.z) * f[1], v = (P.x - h.x) * r[0] + (P.z - h.z) * r[1], side = v < 0 ? -1 : 1;
-    this.way = u > -0.12 && abs(v) < 0.55 ? [at(max(u, 0), 0.6 * side), at(-0.24, 0.5 * side), at(-0.24, 0)] : [at(-0.24, 0)];
+    this.way = [...(u > -0.2 && abs(v) < 0.55 ? [at(max(u, 0), 0.62 * side)] : []), ...(u > -0.35 ? [at(-0.44, 0.55 * side)] : []), at(-0.44, 0)];
     this.down = -1;
   }
   /** On the way there, and down onto it. True once one sits. */
@@ -398,10 +397,13 @@ class Fishing {
   /** World position of a distance and angle from the angler. */
   private place(d: number, s: number): [number, number] { if (this.hole) return [this.hole.x, this.hole.z]; const [x, , z] = this.base(), a = this.aim - s; return [x - sin(a) * d, z - cos(a) * d]; }
 
+  /** The sky over the player, and whether this place is known for something. */
+  private about(): Env { const P = this.g.player; return { ...outside(this.g, this.water), at: spotAt(P.x, P.z) }; }
+
   /** Look at the water ahead and the sky, now and then or when the player has turned. */
   private survey(now = false) {
     const { g } = this, P = g.player, p = this.angler!.phase;
-    if (this.hole) { if (this.envT <= 0) { this.envT = 1; this.env = outside(g, this.water); } return; }
+    if (this.hole) { if (this.envT <= 0) { this.envT = 1; this.env = this.about(); } return; }
     if (p === 'ready' || p === 'load') {
       if (p === 'load' && this.dodge) { this.lead += this.dodge; this.dodge = 0; } // the view comes along
       const to = P.yaw + this.lead, far = rod(this.holding).cast;
@@ -417,7 +419,7 @@ class Fishing {
         if (w && s) { this.sea = g.world.surface(...this.place(s[0] + 1, 0)).y; if (w !== this.water) { this.water = w; this.envT = 0; this.keys(); } }
       }
     }
-    if (now || this.envT <= 0) { this.envT = 1; this.env = outside(g, this.water); }
+    if (now || this.envT <= 0) { this.envT = 1; this.env = this.about(); }
   }
 
   private update(dt: number) {
@@ -438,7 +440,7 @@ class Fishing {
     this.lean = clamp(r + (I.held('ArrowRight') ? 1 : 0) - (I.held('ArrowLeft') ? 1 : 0), -1, 1);
     if (!box && this.walksOff(dt, f, r, a)) { this.stop(); return; }
     const v = this.boat;
-    if (v) { v.update(dt, IDLE); P.x = v.x; P.y = v.y; P.z = v.z; P.vx = P.vy = P.vz = 0; P.eyeY = v.y + v.def.eye[1]; audio.loop('engine', 0); }
+    if (v) { v.update(dt, IDLE); this.drift(dt, v); P.x = v.x; P.y = v.y; P.z = v.z; P.vx = P.vy = P.vz = 0; P.eyeY = v.y + v.def.eye[1]; audio.loop('engine', 0); }
 
     if (this.hole) { if (!this.seated(dt)) { this.steer(dt, a); this.show(dt, a); return; } } else this.walk(dt);
     if (this.derby?.over) { this.after(dt, a); return; }
@@ -527,6 +529,14 @@ class Fishing {
     this.along = 0;
   }
 
+  /** Out on the open lake the wind takes a boat along while one fishes, slowly. Whoever came for the reef has to come back to it. */
+  private drift(dt: number, v: { x: number; z: number }) {
+    if (this.water !== 'lake' || this.g.world.surface(v.x, v.z).loaded) return; // near the shore it lies still
+    const [wx, wz] = this.g.stage.conditions.wind, k = 0.045 * min(1, this.age / 4) * dt, was = this.env.at === 'reef';
+    v.x += wx * k; v.z += wz * k;
+    if (was && hypot(v.x - 3000, v.z + 600) > SHOAL + 11.8 && hypot(v.x - 3000, v.z + 600) < SHOAL + 12) this.gauge.say('Drifting off the reef', 2.5);
+  }
+
   /** Pushing the stick or a walking key with no fish on means the player wants to go. */
   private walksOff(dt: number, f: number, r: number, a: Angler) {
     const m = hypot(f, r), idle = a.phase === 'ready' || a.phase === 'back';
@@ -548,7 +558,7 @@ class Fishing {
     }
     const [, y] = this.base(), down = (d: number) => clamp(-Math.atan2(y + (this.first ? 1.9 : 2.4) - this.sea, d + 3) + 0.07, -0.55, 0.05);
     if (a.phase === 'fight' && this.calm > 0.45) { const k = 1 - exp(-2.4 * dt); P.yaw += turnTo(P.yaw, this.aim - a.side * 0.75) * k; P.pitch += (down(a.dist) - P.pitch) * k * 0.7; }
-    else if ((a.phase === 'wait' || a.phase === 'swim' || a.phase === 'round') && this.calm > 0.5) { // between the tip of the rod and what floats out there
+    else if ((a.phase === 'wait' || a.phase === 'swim' || a.phase === 'round' || (a.phase === 'land' && !!this.what?.junk && this.met)) && this.calm > 0.5) { // between the tip of the rod and what floats out there
       const [x, z] = this.place(a.dist, a.side), t = this.tip, u = this.first ? 0.2 : 0.42, k = (1 - exp(-1.5 * dt)) * min(1, (this.calm - 0.5) * 2), w1 = Math.atan2(cam.x - x, cam.z - z), p1 = Math.atan2(this.sea - cam.y, hypot(cam.x - x, cam.z - z)), w2 = Math.atan2(cam.x - t.x, cam.z - t.z), p2 = Math.atan2(t.y - cam.y, hypot(cam.x - t.x, cam.z - t.z));
       P.yaw += turnTo(P.yaw, w1 + turnTo(w1, w2) * u) * k; P.pitch += (clamp(p1 + (p2 - p1) * u, -0.9, 0.2) - P.pitch) * k;
     } else if (a.phase === 'land' && this.calm > 0.3) P.pitch += ((this.first ? (this.release >= 0 || (!this.lone && a.t < 1) ? -0.85 : this.lone ? -0.34 : -0.5) : innerHeight > innerWidth ? -0.36 : -0.2) - P.pitch) * (1 - exp(-4 * dt)); else if (this.age < 1.4 && this.calm > 0.1) P.pitch += (down(11) - P.pitch) * (1 - exp(-3.5 * dt));
@@ -625,8 +635,7 @@ class Fishing {
     g.store.touch();
     this.owed = { xp: e.xp, marks: e.marks, fish: !!q };
     if (q) this.row.push(q.id); else this.row = [];
-    const { x: px, z: pz } = g.player;
-    this.deed({ fish: c, rod: this.holding, calm: this.worst <= 1, ice: !!this.hole, row: this.row, mile: hypot(px - MILE[0], pz - MILE[1]) < 70 && this.water === 'river', reef: hypot(px - REEF[0], pz - REEF[1]) < 45, ...this.late() });
+    this.deed({ fish: c, rod: this.holding, calm: this.worst <= 1, ice: !!this.hole, row: this.row, mile: this.env.at === 'mile' && this.water === 'river', reef: this.env.at === 'reef', ...this.late() });
     this.joy = !!q && (e.first || e.record || (this.derby ? rank === 1 : c.lb > 8));
     if (q) { const T = this.trip, worth = (k: Catch | null) => (k ? k.kind!.xp * k.len / k.kind!.len[1] : 0); T.n++; T.xp += e.xp; if (worth(c) > worth(T.best)) T.best = c; }
   }
@@ -739,7 +748,7 @@ class Fishing {
   private view(dt: number) {
     const { g, actor } = this, P = g.player, S = g.stage, a = this.angler!, [x, y, z] = this.base(), look = g.input.held('KeyZ'), fov = g.settings.fov, first = this.first;
     // Closer to a bobber or a fish far out, so that one sees it go under: a long lens while nothing happens, a wider one for the fight.
-    const far = a.dist - this.near, want = look ? 24 : a.phase === 'fight' && !this.hole ? fov - clamp((far - 3) * 1.8, 0, first ? 10 : 20) : a.phase === 'wait' || a.phase === 'swim' ? fov + ((first ? 42 : 34) - fov) * clamp((far - 1) / 5, 0, 1) : a.phase === 'round' ? fov * 0.75 : this.hole ? (first ? fov * 0.9 : fov * 0.72) : fov, zoom = want - fov;
+    const far = a.dist - this.near, want = look ? 24 : a.phase === 'fight' && !this.hole ? fov - clamp((far - 3) * 1.8, 0, first ? 10 : 20) : a.phase === 'wait' || a.phase === 'swim' ? fov + ((first ? 42 : 34) - fov) * clamp((far - 1) / 5, 0, 1) : a.phase === 'round' ? fov * 0.75 : a.phase === 'land' && this.met && this.what!.junk ? 34 : this.hole ? (first ? fov * 0.9 : fov * 0.72) : fov, zoom = want - fov;
     if (abs(S.zoom - zoom) > 0.05) { S.zoom += (zoom - S.zoom) * (1 - exp(-(look || S.zoom < 24 - fov + 4 ? 9 : zoom < S.zoom && a.phase !== 'fight' ? 1.6 : 3) * dt)); S.lens(); }
     this.behead(first);
     // Nobody lifts a snapping turtle. This one is met at eye level, from the water.
@@ -760,7 +769,7 @@ class Fishing {
       g.rig.third(dt, x + (h.x - x) * 0.3, y + 1.35 - 0.62 * k + 0.1 * this.held, z + (h.z - z) * 0.3, P.yaw, P.pitch, far - 0.35 * this.held, 0);
       return true;
     }
-    const tall = innerHeight > innerWidth, show = a.phase === 'land' && this.what?.kind?.id !== 'snapper', close = show ? (this.lone ? 2.05 : this.release >= 0 || a.t < 0.9 ? 3 : 2.5) : tall ? 3.7 : 3.3, side = this.boat ? -0.95 : tall ? 0.42 : 0.72; // the flag of the motorboat stands on the right
+    const tall = innerHeight > innerWidth, show = a.phase === 'land' && !this.met, close = show ? (this.lone ? 2.05 : this.release >= 0 || a.t < 0.9 ? 3 : 2.5) : tall ? 3.7 : 3.3, side = this.boat ? -0.95 : tall ? 0.42 : 0.72; // the flag of the motorboat stands on the right
     // Aim lower, just as far as it takes to keep what is held up above the card, whatever the screen.
     const held = this.held, L = this.long;
     let low = 0;
@@ -782,7 +791,7 @@ class Fishing {
     this.gear.visible = this.rod.mesh.visible = !dressing;
     if (dressing) { A.update(dt, 'stand', 0); return; }
     // Which way the body faces: out over the water, and toward the camera to show a catch.
-    const land = a.phase === 'land', met = this.what?.kind?.id === 'snapper', up = land && !met && this.release < 0 && a.t > (this.brisk ? 0.05 : this.lone ? 0.3 : 0.95) && a.remains > TOSS + 0.1, cam = g.stage.camera.position;
+    const land = a.phase === 'land', met = this.met, up = land && !met && this.release < 0 && a.t > (this.brisk ? 0.05 : this.lone ? 0.3 : 0.95) && a.remains > TOSS + 0.1, cam = g.stage.camera.position;
     if (!this.hole) this.held += ((up ? 1 : 0) - this.held) * (1 - exp(-7 * dt));
     const to = this.hole ? this.aim : up && !first && (this.lone || this.brisk || a.t > 1.4) ? Math.atan2(x - cam.x, z - cam.z) - 0.3 : a.phase === 'ready' || a.phase === 'load' || (land && first && this.lone) ? P.yaw + this.dodge : this.aim - (a.phase === 'fight' ? a.side * 0.6 : 0), turn = turnTo(this.face, to) * (1 - exp(-(land ? 7 : 11) * dt)), most = (a.phase === 'load' ? 6 : this.brisk ? 5.2 : 3.6) * dt;
     this.face += first ? turnTo(this.face, to) * (1 - exp(-14 * dt)) : clamp(turn, -most, most);
@@ -816,6 +825,12 @@ class Fishing {
     const f = this.fall;
     if (!f) return;
     const o = f.o, v = f.v;
+    if (f.fly) { // low over the water, then up and away
+      f.t += dt; v.multiplyScalar(1 + 0.35 * dt); o.position.addScaledVector(v, dt); this.turnBody(o, this.a.copy(v).normalize(), this.b.set(0, 1, 0)); o.scale.set(1, 1 + 0.35 * sin(f.t * 34), 1);
+      if (f.t < 1.4 && Math.floor(f.t * 9) !== Math.floor((f.t - dt) * 9)) audio.hiss(700, 0.8, 0.06 * (1 - f.t / 1.4), 0.05, 0, 0.01, 'bandpass', 350);
+      if (f.t > 3) { scrap(o); this.fall = null; }
+      return;
+    }
     f.t += dt; v.y -= 9.8 * dt; o.position.addScaledVector(v, dt);
     this.turnBody(o, this.a.copy(v).add(this.b.set(0, 1.2, 0)).normalize(), this.b.set(-v.x * 0.2, 1, -v.z * 0.2));
     WAG.value.x += dt * 16; WAG.value.y = 0.16;
@@ -829,6 +844,9 @@ class Fishing {
     this.fall = { o, t: 0, lb: c.lb, v: new THREE.Vector3((x - p.x) / T, (this.sea - 0.05 - p.y) / T + 4.9 * T, (z - p.z) / T) };
     this.fish = null; this.drawn = true;
   }
+
+  /** Nobody lifts this one out of the water. */
+  private get met() { const c = this.what; return c?.kind?.id === 'snapper' || c?.junk?.id === 'duck'; }
 
   /** Held up in one hand, or across both arms. */
   private get lone() { const c = this.what; return !!c && (c.kind ? !c.kind.turtle && c.len < 17 && c.lb < 2.6 : c.junk!.id !== 'chair'); }
@@ -871,6 +889,14 @@ class Fishing {
     }
     if (a.phase !== 'land' || this.drawn) return;
     o.visible = true;
+    if (met && c.junk) { // a duck: surprised, then indignant, then gone
+      const [x, z] = this.place(a.dist + 0.35, a.side), k = ease(a.t / 0.25), w = this.aim - a.side + PI / 2 + 0.5 * sin(a.t * 3) * exp(-a.t);
+      o.position.set(x, sea - 0.3 + 0.28 * k + 0.012 * sin(this.age * 3), z);
+      this.turnBody(o, this.a.set(sin(this.aim) * 0.8 + cos(w) * 0.3, 0.05, cos(this.aim) * 0.8 - sin(w) * 0.3).normalize(), this.b.set(0, 1, 0));
+      if (Math.floor(a.t / 0.42) !== Math.floor((a.t - dt) / 0.42) && a.t < 1.8) { for (const at of [0, 0.02]) audio.tone(330 + 40 * Math.random(), 0.09, 0.13, 'sawtooth', at, 0.01, 210, [1100, 3]); this.shoal.ring(x, z, 0.6, 0.8); }
+      if (a.remains < 0.75) { this.fall = { o, t: 0, lb: 2, fly: true, v: new THREE.Vector3(-sin(this.aim + 0.5) * 4.6, 1.5, -cos(this.aim + 0.5) * 4.6) }; this.fish = null; this.drawn = true; this.splash(x, z, 0.4); audio.play('splash', 0.25); }
+      return;
+    }
     if (met) { // nobody lifts this one: it comes up, has a look, and leaves
       const [x, z] = this.place(this.near + 0.9 + 1.2 * ease(1 - a.remains / 0.9), 0), k = ease(a.t / 0.7) * ease(a.remains / 0.8);
       o.position.set(x, sea - 0.5 * L + 0.37 * L * k + 0.015 * sin(this.age * 2), z);
@@ -1042,5 +1068,5 @@ class Fishing {
 
 export function fishing(g: Game) {
   Object.assign(g, { fishing: new Fishing(g) }); // within reach of the tests
-  oldAngler(g);
+  oldAngler(g); places(g);
 }
