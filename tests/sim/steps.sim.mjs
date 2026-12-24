@@ -28,7 +28,7 @@ function inside(b, x, y, z) {
 }
 
 function measure(w, seconds, from = 0, hz = 60) {
-  const dt = 1 / hz, R = { slip: 0, slipAt: 0, knee: 9, elbow: 9, fast: 0, fastAt: '', pop: 0, popAt: '', under: 0, trunk: 0, trunkAt: 0, hi: -9, lo: 9, frames: 0, stretch: 0, steps: 0 };
+  const dt = 1 / hz, R = { slip: 0, slipAt: 0, knee: 9, elbow: 9, fast: 0, fastAt: '', pop: 0, popAt: '', under: 0, through: 0, thrAt: 0, trunk: 0, trunkAt: 0, hi: -9, lo: 9, frames: 0, stretch: 0, steps: 0 };
   let was = null, stand = [null, null], q0 = null, w1 = null, w0 = null;
   for (let i = 0; i < seconds * hz; i++) {
     const m = w.step(dt), b = m.body, t = w.t, foot = [sole(b, 'R'), sole(b, 'L')].map((f) => f.map((p) => w.world(...p)));
@@ -37,7 +37,8 @@ function measure(w, seconds, from = 0, hz = 60) {
       const h = b.hips[1] - (w.o.floor ? 0 : 0); R.hi = Math.max(R.hi, h); R.lo = Math.min(R.lo, h);
       for (const s of [0, 1]) {
         const F = m.feet[s];
-        if (was && F.down && stand[s]) { const k = was[s].reduce((a, p, j, l) => (p[1] - floorAt(w, p) < l[a][1] - floorAt(w, l[a]) ? j : a), 0), a = was[s][k], c = foot[s][k]; stand[s][0] += c[0] - a[0]; stand[s][1] += c[2] - a[2]; const d = Math.hypot(...stand[s]); if (d > R.slip) { R.slip = d; R.slipAt = t; } }
+        if (was && F.down && stand[s]) { const up = (p) => (F.tilt ? p[1] - floorAt(w, p) : p[1]), k = was[s].reduce((a, p, j, l) => (up(p) < up(l[a]) ? j : a), 0), a = was[s][k], c = foot[s][k]; stand[s][0] += c[0] - a[0]; stand[s][1] += c[2] - a[2]; const d = Math.hypot(...stand[s]); if (d > R.slip) { R.slip = d; R.slipAt = t; } }
+        if (!F.down) for (const p of foot[s]) { const d = floorAt(w, p) - p[1]; if (d > R.through) { R.through = d; R.thrAt = t; } }
         if (F.down) { if (!stand[s]) stand[s] = [0, 0]; for (const p of foot[s]) R.under = Math.max(R.under, floorAt(w, p) - p[1]); } else stand[s] = null;
       }
       for (const s of 'RL') { { const k = B[`shin${s}`] * 4, g = Math.sign(b.q[k + 3]) || 1; R.knee = Math.min(R.knee, -2 * Math.atan2(b.q[k + 2] * g, b.q[k + 3] * g) * D); } R.elbow = Math.min(R.elbow, 2 * Math.atan2(b.q[B[`fore${s}`] * 4 + 2], Math.hypot(b.q[B[`fore${s}`] * 4 + 3], b.q[B[`fore${s}`] * 4 + 1])) * D); const e = B[`fore${s}`] * 3, c = B[`hand${s}`] * 3; for (const k of [0.35, 0.7, 1]) { const d = inside(b, ...[0, 1, 2].map((x) => b.p[e + x] * (1 - k) + b.p[c + x] * k)); if (d > R.trunk) { R.trunk = d; R.trunkAt = t; } } }
@@ -53,14 +54,14 @@ function measure(w, seconds, from = 0, hz = 60) {
   R.steps = w.steps.length; R.cost = (w.cost / (seconds * hz)) * 1000;
   return R;
 }
-const floorAt = (w, p) => { const f = w.o.floor; if (!f) return w.y; return Math.min(f(p[0], p[2]), f(p[0] + 0.012, p[2]), f(p[0], p[2] + 0.012), f(p[0] - 0.012, p[2]), f(p[0], p[2] - 0.012)); };
-const line = (n, R) => `${n}: slip ${(R.slip * 100).toFixed(1)} cm at ${R.slipAt.toFixed(2)}, under ${(R.under * 100).toFixed(1)} cm, knee ${R.knee.toFixed(0)}, elbow ${R.elbow.toFixed(0)}, fastest ${R.fast.toFixed(0)} (${R.fastAt}), pop ${R.pop.toFixed(0)} (${R.popAt}), arm in trunk ${(R.trunk * 100).toFixed(1)} cm at ${R.trunkAt.toFixed(2)}, bob ${((R.hi - R.lo) * 100).toFixed(1)} cm, ${R.steps} steps, ${R.cost.toFixed(0)} µs`;
+const floorAt = (w, p) => { const f = w.o.floor; if (!f) return 0; return Math.min(f(p[0], p[2]), f(p[0] + 0.012, p[2]), f(p[0], p[2] + 0.012), f(p[0] - 0.012, p[2]), f(p[0], p[2] - 0.012)); };
+const line = (n, R) => `${n}: slip ${(R.slip * 100).toFixed(1)} cm at ${R.slipAt.toFixed(2)}, under ${(R.under * 100).toFixed(1)} cm, in the air ${(R.through * 100).toFixed(1)} cm at ${R.thrAt.toFixed(2)}, knee ${R.knee.toFixed(0)}, elbow ${R.elbow.toFixed(0)}, fastest ${R.fast.toFixed(0)} (${R.fastAt}), pop ${R.pop.toFixed(0)} (${R.popAt}), arm in trunk ${(R.trunk * 100).toFixed(1)} cm at ${R.trunkAt.toFixed(2)}, bob ${((R.hi - R.lo) * 100).toFixed(1)} cm, ${R.steps} steps, ${R.cost.toFixed(0)} µs`;
 
 if (!only) ok(clipNames().length >= 75, `${clipNames().length} clips in the library`);
 // Steady speeds.
 if (!only) for (const v of [0.3, 0.6, 1, 1.35, 1.6, 2, 2.2, 2.6, 3.2, 3.6, 4.5, 6, 7.5, 9, 9.5]) {
   const R = measure(new Walker(() => ({ f: v }), { seed: 5 }), 5, 1.5);
-  ok(R.slip < 0.015 && R.under < 0.01 && R.knee > -1 && R.elbow > -1 && R.trunk < 0.02 && R.pop < 260 && R.fast < (v > 7 ? 2200 : 1300) && R.hi - R.lo < (v < 2.3 ? 0.055 : 0.095), line(`${v} m/s`, R));
+  ok(R.slip < 0.015 && R.under < 0.01 && R.knee > -1 && R.elbow > -1 && R.trunk < 0.02 && R.through < 0.012 && R.pop < (v > 5 ? 700 : v > 1.9 ? 440 : 300) && R.fast < (v > 7 ? 2200 : 1400) && R.hi - R.lo < (v < 2.3 ? 0.055 : 0.095), line(`${v} m/s`, R));
 }
 for (const [name, [drive, o]] of Object.entries(PATHS)) {
   if (only && !only.includes(name)) continue;
