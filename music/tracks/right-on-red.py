@@ -5,6 +5,7 @@ the speed, then runs at two speeds at once. At the end the light is red again, a
 from studio import *
 
 t = Track("Right on Red", bpm=168, key="E minor", seed=43, loud=-16, kind="groove", swing=0.06, doing="race", line="After a complete stop, officially")
+t.quality = 6
 
 STAIRS = "| {0} | . | . | . | {1} | . | . | . | {2} | . | . | . | {3} | . | . | . | {0} | . | {1} | . | {2} | . | {3} | . | {0} | {1} | {2} | {3} | {0} {1} | {2} {3} | {0} {1} {2} {3} | {4} |"
 t.section("green", 0)
@@ -16,9 +17,9 @@ t.section("out", 64)
 t.chords(STAIRS.format("Em9", "D69", "Cmaj9", "Bm7", "Am9"))
 t.chords("| . |")
 
-# The tune: always the same first note, and each time one step more to climb. It fits at every speed.
-TUNE = line("b4:.75 e5:.75 d5:1.5 -:1 | b4:.75 f#5:.75 e5:1.5 -:1 | b4:.75 g5:.75 f#5:1.5 -:1 | b4:.75 a5:.75 f#5:1 e5:.5 -:1")
-FAST = line("b4:.5 e5 d5 - b4 f#5 e5 - | b4 g5 f#5 - b4 a5 f#5 -")  # in even steps: halved exactly it stumbles at this speed
+# The tune: always the same note at the bottom, and each time it starts one step higher. It fits at every speed.
+TUNE = line("e5:.75 b4:.75 d5:1.5 -:1 | f#5:.75 b4:.75 e5:1.5 -:1 | g5:.75 b4:.75 f#5:1.5 -:1 | a5:.75 b4:.75 f#5:1 e5:.5 -:1")
+FAST = line("e5:.5 b4 d5 - f#5 b4 e5 - | g5 b4 f#5 - a5 b4 f#5 -")  # in even steps: halved exactly it stumbles at this speed
 TOP = line("e5:1 f#5 g5 a5 | b5:.8 -:3.2")
 
 # A broken beat, soft, with brushes between the strokes.
@@ -74,7 +75,7 @@ for a in (24, 88):
     pl.play(a, TUNE, v=(.64, .76)).play(a + 4, FAST, v=.76).play(a + 6, TOP, v=.8)
 for i in range(4):  # in the holes of the slow one the fast one
     pl.play(4 * i + 67, TUNE.cut(4 * i, 4 * i + 4), v=.56 + .03 * i)
-pl.play(80, (TUNE.cut(4, 16) + TUNE + TUNE.cut(0, 4)).up(-12), v=(.56, .7))
+pl.play(80, (TUNE.cut(4, 16) + TUNE.only(*[i for i in range(13) if i != 3]) + TUNE.cut(0, 4)).up(-12), v=(.56, .7))  # one stroke is left out: it would rub against the slow one
 vb.play(92, FAST.up(12), v=.46).play(94, TOP.up(12), v=.56)
 
 # A tenth above the bass, down the stairs with it.

@@ -111,7 +111,7 @@ export class Fleet {
     const { clock: T, list, known, near, mid, far, shade } = this, eye = this.g.stage.camera, cam = eye.position;
     eye.updateMatrixWorld();
     this.view.setFromProjectionMatrix(this.toView.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse));
-    if ((this.hourT -= dt) <= 0) { this.hourT = 2; this.hour = chicagoHour(this.g.stage.conditions.time); }
+    if ((this.hourT -= dt) <= 0) { this.hourT = 2; this.hour = chicagoHour(this.g.truth.time); }
     for (const [k, o] of this.late) { o.late += (1 - o.rate) * dt; if (o.late > 600) this.late.delete(k); }
     list.length = 0;
     near.n = mid.n = far.n = shade.n = 0;
