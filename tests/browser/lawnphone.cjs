@@ -103,6 +103,18 @@ const { open, suite } = require('./lib.cjs');
   });
   t.ok(r.label === 'Play hole 2' && /Hole 2/.test(r.act) && r.turn < -0.05 && r.n === 1 && r.left, `gamepad: starts a hole, aims with the stick, putts and leaves (${r.act})`);
 
+  // Ten balls at the flags with the pad: A swings back and taps, the left stick aims and changes the club, X leaves.
+  r = await run(async () => {
+    const pad = { mapping: 'standard', connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 16 }, () => ({ pressed: false })) }, set = (i, v) => { pad.buttons[i].pressed = v; }, stick = (x, y, s) => { pad.axes[0] = x; pad.axes[1] = y; sim.advance(s, 1 / 60); pad.axes[0] = pad.axes[1] = 0; sim.advance(1 / 60); }, out = {};
+    navigator.getGamepads = () => [pad];
+    const R = (await import(new URL('/src/landmarks/lawn/range.ts', location.href).href)).RANGE, b = R.bays[14], [x, z] = R.out(b, -1.6, -0.3);
+    await sim.teleport(x, z, 0); P.y = R.deck + 0.05; sim.advance(0.6); out.label = sim.game.prompts.current?.label; set(2, true); sim.advance(0.1); set(2, false); sim.advance(0.6); out.game = peek()?.game;
+    const c0 = peek().club; stick(0, -0.9, 0.1); out.club = [c0, peek().club]; const y = P.yaw; stick(0.8, 0, 0.5); out.turn = P.yaw - y; P.yaw = y;
+    set(0, true); sim.advance(0.7, 1 / 60); set(0, false); sim.advance(20 / 60, 1 / 60); set(0, true); sim.advance(1 / 60, 1 / 60); set(0, false); sim.advance(0.2); out.e = peek().e; out.phase = peek().phase; for (let i = 0; i < 400 && peek().phase !== 'aim'; i++) sim.advance(1 / 30, 1 / 60); out.left = peek().left;
+    set(2, true); sim.advance(0.1); set(2, false); sim.advance(0.3); out.gone = !sim.game.act; navigator.getGamepads = () => []; sim.advance(0.1); return out;
+  });
+  t.ok(r.game === 'pins' && r.club[0] !== r.club[1] && r.turn < -0.02 && r.phase === 'fly' && Math.abs(r.e) < 0.04 && r.left === 9 && r.gone, `gamepad: flags, the stick aims and changes ${r.club?.join(' to ')}, A swings and taps ${Math.round((r.e ?? 9) * 1000)} thousandths off, X leaves${r.gone && r.left === 9 ? '' : JSON.stringify(r)}`);
+
   // The same pad with bags and stones: A throws and flicks, B takes other bags or another stone, X leaves, Y is the view, the left stick aims and leans.
   r = await run(async () => {
     const pad = { mapping: 'standard', connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 16 }, () => ({ pressed: false })) }, set = (i, v) => { pad.buttons[i].pressed = v; }, hit = (i) => { set(i, true); sim.advance(1 / 60); set(i, false); sim.advance(1 / 60); }, stick = (x, y, s) => { pad.axes[0] = x; pad.axes[1] = y; sim.advance(s); pad.axes[0] = pad.axes[1] = 0; sim.advance(1 / 60); }, out = {}, wait = () => new Promise((q) => setTimeout(q, 20));

@@ -145,9 +145,9 @@ const bay = async (i, up) => { const b = RANGE.bays[i], y = up ? RANGE.deck : RA
 {
   const bad = [], K = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'ArrowLeft', 'ArrowUp'], once = ['KeyV', 'KeyX', 'KeyR', 'KeyC', 'Digit1', 'KeyT', 'Backspace', 'KeyE'], cam = stage.camera;
   let secs = 0, games = 0;
-  for (const up of [true, false]) {
+  for (const up of [true, false, 'ballpark']) {
     for (let clock = 0; clock < 60;) {
-      await bay(5 + games * 3, up); s.tap('KeyE'); if (!g.act) { bad.push('did not start'); break; }
+      if (up === 'ballpark') { await s.put(UPPER.tee[0], UPPER.tee[2], 0, 22.4); s.run(0.3); } else await bay(5 + (games % 9) * 3, up); s.tap('KeyE'); if (!g.act) { bad.push('did not start'); break; }
       games++; let phase = '', since = clock;
       const step = (n) => { for (let i = 0; i < n && g.act; i++) { s.frame(); clock += 1 / 60; if (![P.x, P.y, P.z, P.yaw, ...cam.position.toArray(), cam.rotation.x].every(Number.isFinite)) bad.push('not a number'); if (cam.position.y < W.surface(cam.position.x, cam.position.z).y) bad.push('the camera is under the ground'); } };
       while (g.act && clock < 60 && bad.length < 9) {
