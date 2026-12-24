@@ -166,3 +166,22 @@ export function police(k: Kit) {
   pole(q, 5.3, -14.4, 9); pole(q, 5.3, -16.8, 9, 'city');
   for (const z of [-7, -2, 3, 8, 13]) { const y = q.under(5.4, z); q.box(5.4, y + 0.42, z, 1.1, 1, 1.1, 0xcdbfa2, CUT, 'b'); S.ball(5.4, y + 0.95, z, 0.45, 0.35, 0.45, 6, 0x4f7a42, M.FOLIAGE); for (const e of [1.2, 2.4]) { const v = q.under(5.4, z + e); S.cyl(5.4, z + e, v - 0.1, v + 0.95, 0.09, 0.09, 7, 0xb4b8b8, M.GLOSS); q.post(5.4, z + e, 0.1, v, v + 0.95); } }
 }
+
+// ------------------------------------------------------------- Jenner School ----
+/** 1119 North Cleveland, opened in 2000, after a view from the air: yellow brick with bands of cream; a long bar of two floors of ribbon windows in front of a taller slab, a tower with
+ *  small square windows at each end, and a hall without windows at the north. What the doors look like is a guess. */
+export function jenner(k: Kit) {
+  const YEL = 0xd9c081, CRM = 0xe9dfc4, y = 5.2, north: XZ[] = [[744.9, 1935.8], [745.4, 1961.8], [774, 1961.8], [773.8, 1954.6], [786.2, 1953.7], [786, 1934.8]], main: XZ[] = [[745.9, 1961.8], [748.1, 2027.2], [749.2, 2034.1], [775.7, 2033.8], [774, 1961.8]];
+  const bands = (S: Shape, a: number, b: number, H: number) => { for (const v of [3.9, 7.7]) if (v < H) sheet(S, a, b, v - 0.35, v + 0.35, CRM, CUT, 0.025); S.box(0.06, H - 0.2, (a + b) / 2, 0.2, 0.42, b - a, CRM, CUT, 'k'); sheet(S, a, b, -1, 0.6, 0xb7ab90, CUT, 0.03); };
+  whole(k, { ring: north, y, h: 11.4, wall: YEL, coping: CRM, roof: 0xe2dfd6, parapet: 0.6 }, (S, l, i) => { const L = l / 2; sheet(S, -L, L, -1, 11.4, YEL, B); bands(S, -L, L, 11.4); if (i === 0) { strip(S, -L + 5, 0.05, 4.4, 2.8, 5, { frame: 0x3f5f8a, lit: 1 }); S.box(1.1, 3.25, -L + 5, 2.2, 0.24, 6, 0x3f5f8a, M.GLOSS); for (const z of parts(-2, L - 1, 4)) strip(S, z, 8.6, 2.2, 1.3, 2, { frame: 0x44505a, seed: z }); } if (i === 4 || i === 5) for (const z of parts(-L + 1, L - 1, Math.round(l / 6))) strip(S, z, 8.6, 3.4, 1.3, 3, { frame: 0x44505a, seed: z }); });
+  whole(k, { ring: main, y, h: 11.6, wall: YEL, coping: CRM, roof: 0xe2dfd6, parapet: 0.6 }, (S, l, i) => {
+    const L = l / 2; sheet(S, -L, L, -1, 11.6, YEL, B); bands(S, -L, L, 11.6); if (i === 0 || i === 3) { const a = -L + (i ? 7.2 : 1), b = L - 7; for (const [f, v] of [1.2, 5, 8.7].entries()) for (const z of parts(a, b, 9)) strip(S, z, v, (b - a) / 9 - 0.7, 1.75, 4, { frame: 0x44505a, seed: z + f, rail: 0.35 }); }
+    else for (const v of [1.2, 5, 8.7]) for (const z of parts(-L + 1.5, L - 1.5, Math.max(1, Math.round(l / 5)))) strip(S, z, v, 1.5, 1.5, 1, { frame: 0x44505a, seed: v + z });
+  });
+  // The taller slab behind, and the towers at its ends that come forward to the street.
+  const p = k.at(760, 1998, 0, y), slab: XZ[] = [[755.5, 1967.5], [757.3, 2027.6], [775.55, 2027.3], [774.1, 1967.3]], tall = (ring: XZ[], face: number) => block(p, ring, -1, 18.6, 0xe2dfd6, (S, l, i) => { const L = l / 2; sheet(S, -L, L, -1, 18.6, YEL, B); S.box(0.06, 18.5, 0, 0.24, 0.45, l + 0.1, CRM, CUT, 'k'); if (i === face || l < 8) for (const v of [1.4, 5.2, 8.9, 12.7, 15.6]) strip(S, 0, v, 1.3, 1.3, 1, { frame: 0x44505a, seed: v }); if (i !== face) for (const v of [12.6]) sheet(S, -L, L, v - 0.3, v + 0.3, CRM, CUT, 0.025); });
+  block(p, slab, 11, 18.2, 0xe2dfd6, (S, l, i) => { const L = l / 2; sheet(S, -L, L, 11, 18.2, YEL, B); S.box(0.06, 18.1, 0, 0.24, 0.4, l + 0.1, CRM, CUT, 'k'); if (i === 2) for (const z of parts(-L + 1, L - 1, 9)) strip(S, z, 13.1, 5, 1.8, 4, { frame: 0x44505a, seed: z }); else if (!i) { for (const z of parts(-L + 1, L - 1, 12)) strip(S, z, 15.5, 3.4, 0.9, 3, { frame: 0x44505a, seed: z }); } sheet(S, -L, L, 12.3, 12.9, CRM, CUT, 0.025); });
+  tall([[745.7, 1961.3], [745.95, 1967.8], [774.2, 1967.6], [774.1, 1961.3]], 0); tall([[747.9, 2027.2], [748.85, 2034.4], [775.95, 2034.1], [775.75, 2027]], 0);
+  { const q = k.at(744, 1948.2, Math.PI, y); q.board(7.6, 0.62, (c, W, h) => { c.clearRect(0, 0, W, h); write(c, 'OGDEN JENNER CAMPUS', W / 2, h / 2, W * 0.98, h * 0.86, '#31507a', { weight: 700 }); }, -0.95, 4.35, 0, { cut: true }); }
+  pole(k.at(745.2, 2011.5, 0), -0.6, 0, 8.5);
+}
