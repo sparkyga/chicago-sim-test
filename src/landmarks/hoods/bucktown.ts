@@ -23,5 +23,5 @@ export function bucktown(g: Game) {
   g.world.clearing([[-2985, 506], [-2952, 533], [-2932, 511], [-2965, 485]], { cars: false }); group(g, 'lofts1880', -2959, 509, 'chunk', lofts);
   vacate(g, NARROW, [-2316, 99.8], 2.5); group(g, 'damen2044', -2316, 100, 'chunk', narrow);
   group(g, 'delgados', -3082, 555, 150, delgados);
-  group(g, 'rooster', -3090, 134, 150, rooster);
+  g.world.clearing([[-3098, 129], [-3091, 129], [-3091, 140], [-3098, 140]], { furniture: false, cars: false }); group(g, 'rooster', -3090, 134, 150, rooster);
 }
