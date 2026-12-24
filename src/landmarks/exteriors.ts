@@ -14,6 +14,7 @@ import * as O from './exteriors/northside';
 import * as F from './exteriors/facades';
 import * as T from './exteriors/oldtown';
 import * as P from './exteriors/parks';
+import { notebaert, prairie } from './exteriors/notebaert';
 import { row } from './exteriors/row';
 import * as Q from './exteriors/shore';
 import { schubas, tiedHouse } from './exteriors/schubas';
@@ -85,7 +86,8 @@ export function exteriors(g: Game) {
   group(g, 'northpond', 949, -980, 170, Q.northPond, Q.shelter);
   g.world.clearing([[-2540, -1356], [-2350, -1356], [-2350, -970], [-2540, -970]], { trees: false, furniture: false, cars: false, earth: true }); // the map has the years when it was repaired
   group(g, 'lathrop', -2412, -1164, 'chunk', lathrop(-1235, -1095), arcades);
-  group(g, 'lathropnorth', -2430, -1290, 'chunk', lathrop(-1360, -1235));
+  group(g, 'lathropnorth', -2430, -1262, 'chunk', lathrop(-1290, -1235));
+  group(g, 'lathropfar', -2430, -1320, 'chunk', lathrop(-1360, -1290));
   group(g, 'lathropsouth', -2410, -1050, 'chunk', lathrop(-1095, -960));
   g.world.cut(950.8, -1006.3); g.world.cut(1042, -1095); clear(g, 950.8, -1006.3, 6);
   group(g, 'warminghouse', 1042, -1095, 'chunk', Q.warmingHouse);
@@ -101,7 +103,8 @@ export function exteriors(g: Game) {
   clear(g, -83.5, -500, 4); clear(g, 1385.7, -471.5, 7); clear(g, 1009.6, -107, 4);
   for (const [x, z, r] of [[697, -1462, 7], [702, -1153, 6]]) clear(g, x, z, r, { trees: false, furniture: false, buildings: true, doors: true }); // drawn in houses.ts
   for (const [x, z] of [[1235, -710], [1220, -760], [1262, -710], [1225, -704], [1200, -795], [1250, -730]]) g.world.cut(x, z);
-  clear(g, 704, -1172, 5, { furniture: false }); clear(g, 1241, -688, 9, { furniture: false });
+  clear(g, 704, -1172, 5, { furniture: false }); // The museum's ravine, terrace, birdwalk and forecourt, and the trees whose crowns the laser put on its roofs.
+  for (const q of [[[1236, -738], [1199, -716], [1197, -703], [1216, -690], [1254, -684], [1276, -688], [1285, -712], [1262, -722]], [[1246, -757], [1262, -724], [1290, -728], [1290, -746], [1268, -757]], [[1181, -809], [1198, -816], [1250, -746], [1236, -730], [1212, -722]]] as [number, number][][]) g.world.clearing(q, { furniture: false, cars: false }); clear(g, 1180.5, -783.6, 5, { furniture: false });
   for (const [x, z] of [[-486, -1727], [-486.4, -1721], [-509, -1726], [-504, -1731], [-505, -1684], [-505, -1670], [-506, -1688], [-515, -1675]]) g.world.cut(x, z);
   clear(g, -477.5, -1724, 7, { furniture: false }); g.world.clearing([[-520.5, -1719.5], [-520.5, -1711.2], [-473, -1711.2], [-473, -1719.5]], { cars: false }); g.world.clearing([[-522, -1693], [-522, -1684], [-500.5, -1684], [-500.5, -1693]], { cars: false });
   // The street trees right in front of them, so that the fronts can be seen; the ones between stay.
@@ -120,7 +123,8 @@ export function exteriors(g: Game) {
   group(g, 'depaul', -83, -500, 150, A.depaul);
   group(g, 'massacre', 1010, -107, 150, A.massacre);
   group(g, 'terracotta', -500, -1706, 'chunk', row);
-  group(g, 'notebaert', 1235, -725, 'chunk', D.notebaert);
+  group(g, 'notebaert', 1235, -725, 'chunk', notebaert);
+  group(g, 'prairie', 1232, -700, 170, prairie);
   g.world.cut(1605, -788); g.world.cut(1584, -773); g.world.clearing([[1610, -748], [1632, -732], [1652, -750], [1645, -770], [1600, -832], [1590, -826]], { furniture: false }); // the laser took edges of the roof for trees
   group(g, 'theateronthelake', 1605, -788, 'chunk', onTheLake);
   group(g, 'brauer', 1332, 97, 'chunk', A.brauer);

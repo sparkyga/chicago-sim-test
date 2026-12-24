@@ -2,7 +2,7 @@ import { M } from '../../game/art';
 import { Shape } from '../../world/build/shape';
 import { arch, dentils, pane } from './facades';
 import { person } from './figures';
-import { box, front, lamplight, plinth, SERIF, write, type Kit, type Place } from './kit';
+import { box, lamplight, plinth, type Kit, type Place } from './kit';
 import { flat, inset, skirt, type XZ } from './roofs';
 import { cut } from './statues';
 
@@ -119,46 +119,4 @@ export function dewes(k: Kit) {
   for (let i = 0; i < N; i++) { D.quad([0.1, 4.2, 0], [0.1, 4.2, 0], q(i, 1.03, 4.2), q(i + 1, 1.03, 4.2), pale, CUT); D.quad([0.1, 3.85, 0], [0.1, 3.85, 0], q(i + 1, 0.95, 3.85), q(i, 0.95, 3.85), pale); D.quad(q(i + 1, 0.95, 3.85), q(i, 0.95, 3.85), q(i, 1.03, 4.2), q(i + 1, 1.03, 4.2), pale, CUT, true); for (const h of [4.32, 5.1]) D.beam(q(i, h > 5 ? 0.98 : 0.94, h), q(i + 1, h > 5 ? 0.98 : 0.94, h), h > 5 ? 0.08 : 0.05, DARK); for (const e of [0, 0.5]) D.tube([q(i + e, 0.94, 4.2), q(i + e, 1.03, 4.5), q(i + e, 0.95, 4.85), q(i + e, 0.98, 5.1)], [0.025, 0.025, 0.025, 0.025], 4, DARK); }
   D.box(0.3, 5.55, 0, 0.2, 2.9, 1.5, 0x7f9a93, 0, 'k'); for (const s of [1, -1]) D.box(0.42, 5.6, s * 0.36, 0.04, 2.5, 0.56, GLASS, M.WINDOW, 'k'); arch(D, 0.08, 0.5, 6.9, 0, 0.75, 0.24, pale, 2.7, CUT, 10); pane(D, 0.38, 6.9, 0, 0.75, 0, GLASS, M.WINDOW, 10); tall(D, 7.9, 0, 1.25, 1.5, false, 0);
   for (const [e, h] of [[1.9, 0.12], [1.5, 0.26], [1.1, 0.4]]) D.box(e / 2 + 0.24, h / 2 - 0.15, 0, e, h + 0.3, 2.6, 0xb5afa0, CUT, 'kb');
-}
-
-// --------------------------------------------------------- Nature museum ----
-/** Peggy Notebaert Nature Museum: smooth pale walls and glass laid out like dunes, a stack of rough limestone at the corner towards the
- *  pond, grass on the roofs, and a leaning glasshouse for the butterflies. */
-export function notebaert(k: Kit) {
-  const y = k.ground(1240, -692), wall = 0xd9d2c0, H = 10.3, LOW = 6.0, white = 0xf1efe8, stone = 0xb0a48f;
-  const A: XZ[] = [[1240.15, -722.26], [1229.1, -715.33], [1219.12, -705.29], [1211.28, -694.2], [1258.78, -700.64], [1261.27, -697.75], [1270.94, -698.44], [1269.52, -702.09], [1274.34, -702.73], [1261, -723.67], [1251.3, -744.95], [1247.26, -742.76], [1232.86, -733.2]], N: XZ[] = [[1181.78, -806.47], [1214.9, -721.46], [1232.86, -733.2], [1247.26, -742.76], [1198.72, -813.61]];
-  const glass = (D: Shape, z: number, w: number, y0: number, h: number, nx: number, ny: number, x = 0.06, code: number = M.GLASS) => { D.box(x, y0 + h / 2, z, 0.05, h, w, 0x46606c, code, 'k'); for (let i = 0; i <= nx; i++) D.box(x + 0.05, y0 + h / 2, z - w / 2 + (w * i) / nx, 0.08, h, 0.09, white, 0, 'k'); for (let i = 0; i <= ny; i++) D.box(x + 0.05, y0 + (h * i) / ny, z, 0.08, 0.09, w, white, 0, 'k'); };
-  const skin = (R: XZ[], h: number, f: (p: Place, l: number, i: number) => void) => { edges(k, R, y, (p, l, i) => { p.draw.box(0, h / 2 - 0.6, 0, 0.1, h + 1.2, l + 0.04, wall, 0, 'kbt'); for (const e of spread(l, 4.6)) if (Math.abs(e) > 1) p.draw.box(0.055, h / 2, e + 2.3, 0.02, h, 0.035, 0xb9b2a1, 0, 'ktb'); p.draw.box(0.1, h + 0.1, 0, 0.44, 0.44, l + 0.3, white, 0); f(p, l, i); }); const [q, L] = on(k, R, y); q.block(L, -2, h); flat(q.draw, L, h + 0.12, 0x8fae63, M.MOWN); };
-  skin(A, H, (p, l, i) => {
-    const D = p.draw;
-    // Towards the pond: glass on two floors behind a terrace with white rails.
-    if (i < 3) { glass(D, 0, l - 1.4, 0.4, 3.6, Math.round(l / 1.8), 1); glass(D, 0, l - 2.6, 5.4, 3.4, Math.round(l / 2.2), 2); p.box(0.9, 4.55, 0, 1.8, 0.3, l, white); for (let e = 0; e < 5; e++) D.box(1.72, 4.9 + e * 0.2, 0, 0.04, 0.045, l, white); for (const z of spread(l, 1.8)) D.box(1.72, 5.2, z, 0.06, 1.05, 0.06, white); }
-    if (i === 8 || i === 9) { glass(D, 0, l - 4, 1.2, 2.2, Math.round(l / 2), 1); glass(D, 0, l - 6, 5.8, 2.2, Math.round(l / 2.4), 1); }
-    if (i === 5) glass(D, 0, 5.6, 0.6, 8, 3, 4);
-  });
-  skin(N, LOW, (p, l, i) => { if (i === 0 || i === 4) return; glass(p.draw, 0, l - 8, 1.6, 2.2, Math.round(l / 2.4), 1); });
-  // Fullerton Parkway: the hall of glass between a smooth wall and a pier of limestone, with a roof reaching over it.
-  const p = k.wall(1211.28, -694.2, 1258.78, -700.64, y), D = p.draw, z = -3, W = 9;
-  D.box(0.12, H / 2 + 0.1, z, 0.16, H, W, 0x33424a, 0, 'k'); glass(D, z, W, 3.7, H - 3.9, 4, 4, 0.22, M.WINDOW); p.box(0.8, 3.45, z, 1.6, 0.34, W + 0.4, white); D.box(0.24, 1.6, z, 0.1, 3.3, W, 0x23282b, 0, 'kb');
-  p.board(W - 0.6, 2.9, front('wdddw', { wall: '#23282b', frame: '#cfcabd', glass: '#5a666b', base: '#23282b' }), 0.31, 1.45, z, { px: 70 });
-  for (const [t, h, yy] of [['THE PEGGY NOTEBAERT', 0.62, 4.75], ['NATURE MUSEUM', 0.86, 4.02]] as [string, number, number][]) p.board(7.4, h, (c, w, q) => { c.clearRect(0, 0, w, q); write(c, t, w / 2, q / 2, w * 0.98, q * 0.92, '#2b57a8', { font: SERIF, weight: 700, outline: '#eef1ec' }); }, 1.62, yy, z, { cut: true, px: 110 });
-  D.box(1.55, 3.68, z, 0.06, 0.1, 7.4, 0x55606a); D.box(0.2, H / 2, z + W / 2 + 0.7, 0.1, H - 0.4, 0.5, 0x3f6f9c, M.GLASS, 'k');
-  const pier = (q: Place, x0: number, x1: number, a: number, b: number, h: number) => { const n = Math.round(h / 0.34); for (let i = 0; i < n; i++) { const o = (((i * 7) % 5) - 2) * 0.07, u = (((i * 5) % 4) - 1.5) * 0.09; q.draw.box((x0 + x1) / 2 + o / 2, (h * (i + 0.5)) / n - 0.3, (a + b) / 2, x1 - x0 + o + 0.1, h / n - 0.03, b - a + u, [stone, 0xc0b49d, 0x9c917e, 0xb8a98c][(i * 3) % 4], M.ROCK, i === n - 1 ? '' : 'b'); } q.block([[x0, a], [x1, a], [x1, b], [x0, b]], -0.5, h); };
-  pier(p, 0, 2.2, z - W / 2 - 1.7, z - W / 2 - 0.1, H - 1.9);
-  // The roof runs on past the pier on open beams.
-  p.box(1.7, H + 0.02, z - 2.2, 3.4, 0.3, W + 6, white); for (let i = 0; i < 6; i++) D.box(4.2, H + 0.02, z + W / 2 + 0.6 - i * 2.9, 1.8, 0.2, 0.24, white); D.box(5.1, H + 0.02, z - 2.2, 0.26, 0.34, W + 6, white); for (const s of [z + W / 2 + 0.6, z - W / 2 - 0.9]) D.box(3.1, (H * 1.8) / 2 - 0.1, s, 0.16, H * 0.2, 0.16, white);
-  // Vines on wires beside it.
-  for (let i = 0; i < 9; i++) { const e = z - W / 2 - 3 - i * 1.05, h = 3.4 + ((i * 5) % 4) * 0.7; D.box(0.1, h / 2, e, 0.2, h, 0.66, i % 2 ? 0x55793f : 0x64864a, M.IVY, 'kb'); D.box(0.09, h + 0.4, e + 0.1, 0.16, 0.9, 0.3, 0x64864a, M.IVY); }
-  // The stack of limestone on the corner.
-  pier(p, -4.5, 0.9, 17.6, 23.9, H + 0.35); pier(p, 0.6, 1.9, 16.4, 19.6, 3.2);
-  // The butterfly house leans out over the prairie.
-  const b = k.wall(1181.78, -806.47, 1214.9, -721.46, y), Q = b.draw, bz = -30, bw = 17, top = 10.2, foot = 2.4, lean = 1.9;
-  b.box(1.5, foot / 2 - 0.8, bz, 3, foot + 1.6, bw, 0xd8c4ab, CUT); const nz = 9, ny = 5, X = (t: number) => 3 + lean * t;
-  Q.quad([3, foot, bz + bw / 2], [3, foot, bz - bw / 2], [3 + lean, top, bz - bw / 2], [3 + lean, top, bz + bw / 2], 0x5a7f8a, M.GLASS); for (const s of [1, -1]) { const c = [[0, foot], [3, foot], [3 + lean, top], [0, top]].map(([u, v]) => [u, v, bz + (s * bw) / 2]); if (s > 0) Q.quad(c[0], c[1], c[2], c[3], 0x5a7f8a, M.GLASS); else Q.quad(c[1], c[0], c[3], c[2], 0x5a7f8a, M.GLASS); }
-  Q.quad([0, top, bz + bw / 2], [3 + lean, top, bz + bw / 2], [3 + lean, top, bz - bw / 2], [0, top, bz - bw / 2], 0x7f9ea6, M.GLASS); b.block([[0, bz - bw / 2], [3 + lean, bz - bw / 2], [3 + lean, bz + bw / 2], [0, bz + bw / 2]], foot + 1, top);
-  for (let i = 0; i <= nz; i++) { const e = bz - bw / 2 + (bw * i) / nz; Q.beam([3.02, foot, e], [3.02 + lean, top, e], 0.09, white); Q.beam([0, top + 0.03, e], [3 + lean, top + 0.03, e], 0.07, white); } for (let j = 0; j <= ny; j++) { const t = j / ny, h = foot + (top - foot) * t; Q.box(X(t) + 0.02, h, bz, 0.09, 0.09, bw, white); for (const s of [1, -1]) Q.box(X(t) / 2, h, bz + (s * bw) / 2, X(t), 0.07, 0.07, white); }
-  for (let i = 0; i < 6; i++) { const e = bz - bw / 2 + 1.6 + i * 2.8, f = 4.4 + ((i * 3) % 4) * 0.7, s = 0.42, c = [0xe8862c, 0x3f7fc4, 0xe6c13a][i % 3], x = X((f - foot) / (top - foot)) + 0.1; for (const m of [1, -1]) { Q.quad([x, f, e], [x + 0.16, f + 0.1, e - m * s], [x + 0.2, f + s * 0.95, e - m * s * 0.9], [x + 0.06, f + 0.16, e], c, 0, true); Q.quad([x, f, e], [x + 0.14, f - s * 0.6, e - m * s * 0.6], [x + 0.16, f - 0.02, e - m * s * 0.85], [x, f + 0.05, e], c, 0, true); } }
-  // Prairie flowers by the wall and three benches at the way in.
-  for (let i = 0; i < 60; i++) { const e = 22 - ((i * 7.3) % 15), x = 2.6 + ((i * 3.7) % 5), h = 0.5 + ((i * 11) % 7) * 0.09, g = p.under(x, e); D.cyl(x, e, g, g + h, 0.02, 0.015, 3, 0x7d9150, 0, false); D.ball(x, g + h, e, 0.13, 0.1, 0.13, 5, [0xe3bd3c, 0xd9a92f, 0x9f7fb4][i % 3]); }
-  for (let i = 0; i < 3; i++) { const e = z + W / 2 + 1.4, x = 3 + i * 2.1, g = p.under(x, e); D.box(x, g + 0.45, e, 1.9, 0.07, 0.5, 0xc79f6b, M.BOARDS); D.box(x, g + 0.78, e + 0.27, 1.9, 0.5, 0.06, 0xc79f6b, M.BOARDS); for (const s of [0.85, -0.85]) D.box(x + s, g + 0.22, e, 0.06, 0.46, 0.5, DARK); p.block([[x - 0.95, e - 0.25], [x + 0.95, e - 0.25], [x + 0.95, e + 0.3], [x - 0.95, e + 0.3]], g, g + 0.95); }
 }
