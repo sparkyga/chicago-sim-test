@@ -63,7 +63,7 @@ export class Booth {
     const y = this.g.world.surface(SPOT.x + 0.45, SPOT.z).y, B = (this.B = builder(y)), p = box(B), wall = new Frame(this.dark), [cx, , cz] = B.world(BOX.deep / 2, 0, (BOX.wall + BOX.half) / 2);
     this.parts = p; this.wall = wall; wall.mesh.position.set(BOX.deep + 0.018, FRAME.y, FRAME.z); this.shown = null;
     return B.built({
-      extra: [p.curtain, p.inside, p.strip, wall.mesh, ...p.signs], rooms: [{ x: cx, z: cz, a: SPOT.a, hx: BOX.deep / 2 + 0.03, hz: (BOX.half - BOX.wall) / 2 + 0.03, y0: y - 0.1, y1: y + BOX.high, color: 0xffe9c4, level: 0.95, keep: 0.1 }],
+      extra: [p.curtain, p.inside, p.strip, wall.mesh, ...p.signs], rooms: [{ x: cx, z: cz, a: SPOT.a, hx: BOX.deep / 2 - 0.004, hz: (BOX.half - BOX.wall) / 2 - 0.004, y0: y - 0.1, y1: y + BOX.high, color: 0xffe9c4, level: 0.95, keep: 0.1 }],
       update: (_dt: number, dist: number) => { if (dist < 20 && this.g.garage.walking) this.hang(); },
       dispose: () => { this.parts = null; this.wall = null; wall.map.dispose(); },
     });
