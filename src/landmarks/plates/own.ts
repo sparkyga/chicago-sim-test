@@ -2,7 +2,7 @@ import { audio } from '../../core/audio';
 import { key } from '../../core/input';
 import type { Mark } from '../../ui/map';
 import type { City } from './stage';
-import { OWN } from './list';
+import { OWN, SAYS } from './list';
 
 interface Tools {
   put(id: string, x: number, z: number, lines: () => readonly string[], far: () => number): void;
@@ -12,9 +12,6 @@ interface Tools {
   read(lines: readonly string[]): void;
 }
 const KEY = key('KeyF', 'F', 'Put up a plate'), SHEETS = [[0, 1, 2], [3, 4, 5], [6, 7]];
-/** What an answer looks like: capitals are for brass. */
-const say = (l: readonly string[]) => { const t = l.join('. ').toLowerCase(); return `${t[0].toUpperCase()}${t.slice(1).replace(/\. (.)/g, (_, c: string) => `. ${c.toUpperCase()}`)}.`; };
-
 /** A bench of one's own: after all nine, any other bench of the city takes one plate, once, and keeps it. */
 export function own(g: City, T: Tools) {
   const c = () => g.store.data.counts, n = () => c()['plate:n'] ?? 0, lines = () => (n() ? OWN[n() - 1] ?? null : null);
@@ -22,12 +19,12 @@ export function own(g: City, T: Tools) {
   const hang = () => { if (site || !n()) return; site = true; T.put('own', c()['plate:x'], c()['plate:z'], () => lines() ?? [], () => (lines() ? 30 : 0)); };
   hang();
   const pins: Mark[] = [];
-  g.marks.push({ id: 'plate', title: 'Your bench', pins: () => { const l = lines(); if (!l) pins.length = 0; else if (!pins.length) pins.push({ x: c()['plate:x'], z: c()['plate:z'], name: 'Your bench', sub: say(l), icon: 'dot', color: '#c08a2e' }); return pins; } });
+  g.marks.push({ id: 'plate', title: 'Your bench', pins: () => { const l = lines(); if (!l) pins.length = 0; else if (!pins.length) pins.push({ x: c()['plate:x'], z: c()['plate:z'], name: 'Your bench', sub: SAYS[n() - 1], icon: 'dot', color: '#c08a2e' }); return pins; } });
   const choose = async () => {
     asks = true;
     try {
       for (let i = 0; ; i = (i + 1) % SHEETS.length) {
-        const at = seat, l = SHEETS[i], a = await g.ask('A brass plate and four screws', 'What does it say?', [...l.map((k) => say(OWN[k])), 'Something else'], 'Not on this one');
+        const at = seat, l = SHEETS[i], a = await g.ask('A brass plate and four screws', 'What does it say?', [...l.map((k) => SAYS[k]), 'Something else'], 'Not on this one');
         if (a === null || !at || at !== seat || n()) return;
         if (a >= l.length) continue;
         Object.assign(c(), { 'plate:n': l[a] + 1, 'plate:x': Math.round(at.x * 100) / 100, 'plate:z': Math.round(at.z * 100) / 100 }); g.store.touch(); hang();

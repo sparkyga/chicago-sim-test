@@ -26,3 +26,7 @@ export const OWN: readonly (readonly string[])[] = [
   ['I WAS HERE', 'IT WAS FINE'], ['NOT DEAD', 'JUST SITTING'], ['FOR THE PIGEONS', 'WHO WERE HERE FIRST'], ['DONATED BY SOMEBODY', 'WITH SORE FEET'],
   ['BEST VIEW IN THE CITY', 'IF YOU TURN AROUND'], ['RESERVED FOR RAIN'], ['TAKEN', 'BACK SOON'], ['IT TOOK NINE BENCHES', 'TO FIND THIS ONE'],
 ];
+/** The same in a sentence. */
+export const SAYS: readonly string[] = [
+  'I was here. It was fine.', 'Not dead. Just sitting.', 'For the pigeons, who were here first.', 'Donated by somebody with sore feet.', 'Best view in the city if you turn around.', 'Reserved for rain.', 'Taken. Back soon.', 'It took nine benches to find this one.',
+];

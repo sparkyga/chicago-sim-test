@@ -51,18 +51,18 @@ export class Reader {
 }
 
 /** Paper laid over it and a soft pencil: dark where the letters stand out, strokes that follow one arm. */
-export function rubbing(lines: readonly string[], seed: number, w = 320, h = 104): HTMLCanvasElement {
+export function rubbing(lines: readonly string[], seed: number, w = 640, h = 200): HTMLCanvasElement {
   const e = document.createElement('canvas'); e.width = w; e.height = h; const c = e.getContext('2d'); if (!c) return e;
   const r = dice(seed * 77 + 5), layer = (dark: boolean) => {
     const q = document.createElement('canvas'); q.width = w; q.height = h; const k = q.getContext('2d')!;
     k.lineCap = 'round';
-    for (let i = 0; i < 230; i++) { const x = (i / 230) * (w + h) - h * 0.35 + (r() - 0.5) * 5, l = h * (0.72 + r() * 0.42), y = h * (0.5 + (r() - 0.5) * 0.12), a = 0.5 + (r() - 0.5) * 0.12; k.strokeStyle = `rgba(52,54,62,${dark ? 0.32 + r() * 0.4 : 0.05 + r() * 0.12})`; k.lineWidth = 1 + r() * 1.6; k.beginPath(); k.moveTo(x - sin(a) * l * 0.5, y + l * 0.5); k.quadraticCurveTo(x + (r() - 0.5) * 4, y, x + sin(a) * l * 0.5, y - l * 0.5); k.stroke(); }
+    const n = dark ? 520 : 300; for (let i = 0; i < n; i++) { const x = (i / n) * (w + h) - h * 0.35 + (r() - 0.5) * 9, l = h * (0.72 + r() * 0.42), y = h * (0.5 + (r() - 0.5) * 0.12), a = 0.5 + (r() - 0.5) * 0.12; k.strokeStyle = `rgba(52,54,62,${dark ? 0.35 + r() * 0.4 : 0.05 + r() * 0.13})`; k.lineWidth = 1.6 + r() * 2.6; k.beginPath(); k.moveTo(x - sin(a) * l * 0.5, y + l * 0.5); k.quadraticCurveTo(x + (r() - 0.5) * 4, y, x + sin(a) * l * 0.5, y - l * 0.5); k.stroke(); }
     return [q, k] as const;
   };
   c.fillStyle = '#f4efe2'; c.fillRect(0, 0, w, h); c.drawImage(layer(false)[0], 0, 0);
   const [q, k] = layer(true); k.globalCompositeOperation = 'destination-in';
-  const mask = document.createElement('canvas'); mask.width = w; mask.height = h; const m = mask.getContext('2d')!; m.fillStyle = m.strokeStyle = '#000'; m.lineWidth = 2; m.strokeRect(6, 6, w - 12, h - 12); m.beginPath(); m.arc(17, h / 2, 5, 0, 7); m.arc(w - 17, h / 2, 5, 0, 7); m.fill();
-  engrave(m, lines, 28, 12, w - 56, h - 24, (l, x, y) => m.fillText(l, x, y)); k.drawImage(mask, 0, 0); c.drawImage(q, 0, 0); c.drawImage(q, 0.6, 0.3);
+  const mask = document.createElement('canvas'); mask.width = w; mask.height = h; const m = mask.getContext('2d')!; m.fillStyle = m.strokeStyle = '#000'; m.lineWidth = 4; m.strokeRect(12, 12, w - 24, h - 24); m.beginPath(); m.arc(32, h / 2, 9, 0, 7); m.arc(w - 32, h / 2, 9, 0, 7); m.fill();
+  engrave(m, lines, 52, 24, w - 104, h - 48, (l, x, y) => m.fillText(l, x, y)); k.drawImage(mask, 0, 0); c.globalAlpha = 0.28; c.drawImage(mask, 0, 0); c.globalAlpha = 1; c.drawImage(q, 0, 0);
   return e;
 }
 
