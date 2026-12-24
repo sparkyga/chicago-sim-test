@@ -15,7 +15,7 @@ From beyond the detailed blocks one extra mesh stands in for everything made by 
 | 2800 N Lake Shore Drive | three photos | white fins | 2 | 8 |
 | Saint Joseph Hospital | one photo of 1997 | pale panels, folded edge of the roof | 2 | 6 |
 | 320 W Oakdale | one photo | slab around every floor, rails, columns | 2 | 8 |
-| The Hallmark | two photos, one from far, one a detail | bands, grey top | 3 | 6 |
+| The Hallmark | two photos, one from far, one a detail | the northern half that the survey tore open drawn whole, bands, grey top | 2 | 7 |
 | 3100, 3130, 3150, 3180 N Lake Shore Drive | harbor panorama, a photo each of 3130, 3150 and 3180 | 3150: dark glass, piers, waved roof; 3180: turquoise strips; 3130: brown panels; 3100: page | 2 | 7 to 8 |
 | 3150 N Sheridan, 441 W Oakdale, 4100 N Marine | one photo each | balconies, panels, brick ends | 3 | 7 |
 | The Belmont | two photos | stone frames on the top floors, bands | 4 | 7 |
@@ -44,5 +44,7 @@ From beyond the detailed blocks one extra mesh stands in for everything made by 
 ## Open
 
 - 3150 and 3180 N Lake Shore Drive are one outline with two towers. The check `known` in `houses.sim.mjs` compares the point of a page with the ring of each part, so one of the two stays on its list until `HUNG=1` is run.
+- The survey also tore holes in 2912 N Commonwealth, Hampden Tower and a little of 3101 N Sheridan. Without a photo I left them.
+- `fronts` fails at mercury, musicbox and terracotta, on the common branch (7ff4da64) in the same way.
 - 3470 N Lake Shore Drive has a thin blank slab behind it that the survey put there. A page can only cut a whole building.
 - `free` was not run. A short check of my own sent the player from 11 places in the court of 3550 (pool, posts, hall, corners) to the Drive, and all of them came out.

@@ -242,9 +242,12 @@ function wrightwood(H: High) {
   for (const i of [0, 1, 6]) { const e = H.edges(R)[i], { n, w } = High.cells(e.l, 2.5); for (let j = 0; j <= n; j++) { const s = Math.min(e.l - 0.2, Math.max(0.2, j * w)); H.bar(e, s - 0.2, s + 0.2, 13, 43.2, 0.3, C, M.BRICK, 0, 'tb'); } }
 }
 
-/** The Hallmark: bands of white and dark blue in the rose brick, a cap of stone. */
+/** The Hallmark: the half that the survey tore open, bands of white and dark blue in the rose brick, grey top floors. */
 function n2960(H: High) {
-  const R: P2[] = [[1023.8, -1768.7], [1024.2, -1750.2], [1025, -1748.5], [1031.5, -1747.4], [1039.3, -1747.5], [1047.1, -1747.7], [1054.7, -1747.8], [1062, -1747.9], [1067.7, -1749.1], [1069.3, -1750.9], [1068.7, -1789.6], [1062.7, -1789.4], [1040.7, -1788.9], [1038.7, -1768.9]];
+  const R: P2[] = [[1023.8, -1768.7], [1024.2, -1750.2], [1025, -1748.5], [1031.5, -1747.4], [1039.3, -1747.5], [1047.1, -1747.7], [1054.7, -1747.8], [1062, -1747.9], [1067.7, -1749.1], [1069.4, -1750.9], [1068.8, -1802.8], [1067.1, -1804.4], [1029.9, -1803.7], [1030.1, -1791.6], [1038.6, -1791.6], [1038.8, -1768.9]];
+  // The survey has holes in the northern half.
+  const N: P2[] = [[1039, -1768.4], [1069.4, -1768.4], [1068.8, -1802.8], [1067.1, -1804.4], [1029.9, -1803.7], [1030.1, -1791.6], [1038.6, -1791.6]];
+  H.tower(N, 17.4, 108.4, 33, { wall: 0xa8705e, m: M.BRICK, step: 3.4, w: 2.6, sill: 0.6, head: 0.4, lid: 0x9c8478 }); H.solid(N, 17.4, 108.4);
   for (const y of [20.4, 40.1, 62.6, 85.2]) { H.band(R, y, y + 0.9, 0.3, 0xe6e0d4); H.band(R, y + 5.6, y + 6.3, 0.2, 0x3d4c80, M.TILE); }
   H.band(R, 100.4, 109, 0.12, 0x8d918c, M.CONCRETE); H.band(R, 108, 109.4, 0.5, 0x7d827e, M.CONCRETE);
 }
