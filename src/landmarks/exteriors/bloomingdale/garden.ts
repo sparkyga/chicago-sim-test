@@ -54,14 +54,16 @@ export const garden = (x0: number, x1: number) => (k: Kit) => {
   // Without leaves a shrub is a bunch of twigs and the grasses are straw; only the junipers stay as they are.
   const shrub = (q: readonly number[], h: number, green = false) => { const [x, y, z] = q; if (green) bush(D, x, y, z, h, r, M.FOLIAGE, 0x3f5a38); else if (on) bush(D, x, y, z, h, r); else twigs(D, x, y, z, h, r); };
   const grass = (q: readonly number[], h: number, n?: number) => { const [x, y, z] = q; tuft(D, x, y, z, h, r, on ? undefined : STRAW[Math.floor(r() * 3)], n); };
+  /** Is there soil at x, on this side of the path? */
+  const soil = (side: 1 | -1, x: number) => { const { kind } = sideAt(side, x); return !(kind === 'deck' || kind === 'gate' || bridgeAt(x) || split(x) || BARE.some(([a, b, s]) => s === side && x > a && x < b)); };
   for (const side of [-1, 1] as const) for (let x = Math.max(WEST + 2, x0) + r(); x < Math.min(EAST - 1, x1); x += 0.7 + r() * 0.52) {
-    const run = sideAt(side, x); if (run.kind === 'deck' || run.kind === 'gate' || bridgeAt(x) || split(x) || BARE.some(([a, b, s]) => s === side && x > a && x < b)) continue;
+    if (!soil(side, x)) continue;
     const m = midZ(x), wide = Math.abs((side < 0 ? northZ(x) : southZ(x)) - m) - 0.62, room = wide - EDGE; if (room < 0.4) continue;
     const t = r(), o = EDGE + 0.3 + t * (room - 0.2), [u, w] = dirAt(x), X = x - w * side * o, Z = m + u * side * o, y = pathY(x) + 0.03 + 0.1 * t, L = [X - k.x, y - k.y, Z - k.z] as const, q = r();
     // Drifts: the same kind comes in groups of some metres.
     const drift = dice(Math.floor(x / 7) * 3 + (side > 0 ? 1 : 0) + (t < 0.45 ? 0 : 50))();
     // Low blades all along the lanes, so that the bed looks grown over.
-    { const e = EDGE + 0.16 + r() * Math.min(1.1, room), a = x + (r() - 0.5) * 0.8, [u2, w2] = dirAt(a), m2 = midZ(a); tuft(D, a - w2 * side * e - k.x, pathY(a) + 0.03 - k.y, m2 + u2 * side * e - k.z, 0.24 + r() * 0.26, r, on ? BLADE[Math.floor(r() * 4)] : STRAW[Math.floor(r() * 3)], 5); }
+    { const e = EDGE + 0.16 + r() * Math.min(1.1, room), a = x + (r() - 0.5) * 0.8, [u2, w2] = dirAt(a), m2 = midZ(a); if (soil(side, a - 0.2) && soil(side, a + 0.2)) tuft(D, a - w2 * side * e - k.x, pathY(a) + 0.03 - k.y, m2 + u2 * side * e - k.z, 0.24 + r() * 0.26, r, on ? BLADE[Math.floor(r() * 4)] : STRAW[Math.floor(r() * 3)], 5); }
     if (t < 0.45) { if (drift < 0.36) grass(L, 0.45 + q * 0.35); else if (drift < 0.8) flowers(D, ...L, 0.5 + q * 0.4, r, on); else shrub(L, 0.4 + q * 0.25); }
     else if (drift < 0.16) shrub(L, 0.7 + q * 0.5, true); else if (drift < 0.72) shrub(L, (0.65 + q * 0.6) * (t > 0.7 ? 1.25 : 0.85)); else grass(L, 0.9 + q * 0.5, 11);
   }
