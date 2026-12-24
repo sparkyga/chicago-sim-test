@@ -239,7 +239,7 @@ def score(t, r):
         v = VOICES[p.voice]
         if min(ms) < v["lo"] - 2 or max(ms) > v["hi"] + 2:
             r.say("compass", False, f"{p.name}: {theory.name(min(ms))} to {theory.name(max(ms))}, the {p.voice} goes from {theory.name(v['lo'])} to {theory.name(v['hi'])}")
-        if p.level >= -3 and p.voice not in SUSTAIN and not p.broken and (q := melody(t, p)):
+        if p.level >= -3 and not p.broken and (q := melody(t, p)):
             r.say("line", q["leap"] < 0.35 and q["onward"] < 4 and q["breath"] < (t.meter * 5 if t.kind == "calm" else 99),
                   f"{p.name}: {theory.name(q['low'])} to {theory.name(q['high'])}, highest in bar {q['peak']:.0f} of {t.bars:g}, {q['step']:.0%} steps, {q['leap']:.0%} wide leaps ({q['onward']} go on the same way), silent {q['rest']:.0%}, longest phrase {q['breath']:.0f} beats", soft=True)
             same, by = doubled(t, p.name, ns)

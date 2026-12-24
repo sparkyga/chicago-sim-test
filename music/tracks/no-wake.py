@@ -20,12 +20,12 @@ t.into("Eb major", 20, 22), t.into("Eb major", 36, 38)
 
 k = t.part("kalimba", level=-3, room=-12, hall=-8, pan=-0.2, spread=0.35, pedal=1.6)
 k.arp(0, 12, "0 1 2 3 2 1", 1, 4, 65, 84, v=(.34, .44))
-k.arp(12, 20, "0 2 1 3 2 1", 1, 4, 74, 91, v=(.40, .46)).arp(20, 28, "0 2 1 3 2 1", 1, 4, 55, 72, v=(.50, .46))  # above the flute, then below it
+k.arp(12, 20, "0 2 1 - 2 1", 1, 4, 74, 91, v=(.40, .46)).arp(20, 28, "0 2 1 3 2 1", 1, 4, 55, 72, v=(.50, .46))  # above the flute, then below it
 k.arp(28, 36, "0 1 3 - - -", 1, 4, 65, 84, v=.46).arp(36, 44, "0 1 3 2 - 1", 1, 4, 55, 72, v=(.52, .46))  # leaves the second half of the bar to the flute, then joins in
 k.arp(44, 58, "0 1 2 3 2 1", 1, 4, 65, 84, v=(.42, .3))
 k.arp(58, 63, "0 1 2 - - -", 1, 4, 65, 84, v=(.3, .24))
 m = t.part("marimba", level=-5, room=-14, hall=-12, pan=0.15)
-m.comp(4, 58, ((0, 3, 1), (3, 2, .66)), 2, 50, 64, v=(.42))
+m.comp(4, 58, ((0, 3, 1), (3, 2, .66)), 2, 50, 64, v=.42).rest(20, 28).rest(36, 44)  # not while the kalimba is down here too
 
 FL = "g4:2 d5:1 f5:3 | d5:3 -:3 | f4:2 c5:1 d5:3 | c5:3 -:3 | eb4:2 bb4:1 c5:3 | bb4:3 -:3 | d4:2 a4:1 c5:3 | a4:3 -:3 | c5:2 g5:1 bb5:3 | g5:3 -:3 | bb4:2 d5:1 f5:3 | g5:3 -:3 | eb5:2 f5:1 bb5:3 | g5:2 f5:1 eb5:3 | c5:6 | -:6"
 f = t.part("flute", level=0, room=-14, hall=-5, sky=-14, pan=0.12)

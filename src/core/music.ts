@@ -198,6 +198,7 @@ export class Deck implements Player {
   }
 
   private open(c: AudioContext) {
+    if (this.c || !('createMediaElementSource' in c)) return; // sound drawn into memory has no players
     this.c = c;
     // On an iPhone: play beside the music of other apps instead of stopping it, and keep to the switch that silences the phone.
     const phone = (navigator as { audioSession?: { type: string } }).audioSession;

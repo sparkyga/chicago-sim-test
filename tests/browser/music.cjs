@@ -56,7 +56,7 @@ const { open, suite } = require('./lib.cjs');
   // Two quick presses on Next.
   const last = await p.evaluate(async () => { const B = sim.game.music.box, at = sim.game.music.scene(); B.next(at); await new Promise((r) => setTimeout(r, 250)); B.next(at); await new Promise((r) => setTimeout(r, 120)); return B.next(at).id; }); await p.waitForFunction(() => sim.game.music.deck.state.time > 0.2, null, { timeout: 20000 }); await nap(1500);
   t.ok(await p.evaluate((id) => { const D = sim.game.music.deck; return D.state.src.includes(id) && D.state.playing && D.state.fade > 0.95 && D.slots[1 - D.i].el.paused && !D.slots[1 - D.i].src; }, last), `three quick presses on Next leave one song playing: ${last}`);
-  t.end(errs.filter((e) => !/requestfailed.*music.*ERR_ABORTED/.test(e))); await b.close();
+  t.end(errs); await b.close();
 
   const n = asked.length, off = await open({ w: 480, h: 270, settings: { ...small, music: false }, before: watch });
   await off.p.mouse.click(5, 5);

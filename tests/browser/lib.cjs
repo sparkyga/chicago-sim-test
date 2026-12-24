@@ -18,7 +18,8 @@ exports.open = async (o = {}) => {
   const noise = /GPU stall due to ReadPixels|GL Driver Message/;
   p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !noise.test(m.text()) && !/ERR_FAILED/.test(m.text())) errs.push(`${m.type()}: ${m.text().slice(0, 600)}`); });
   p.on('pageerror', (e) => errs.push('pageerror: ' + (e.stack || e.message).slice(0, 800)));
-  p.on('requestfailed', (r) => { if (r.url().startsWith(url)) errs.push(`requestfailed: ${r.url()} ${(r.failure() || {}).errorText}`); });
+  const cut = (r) => /\/music\/[^/]+\.mp3$/.test(r.url()) && /ERR_ABORTED/.test((r.failure() || {}).errorText); // a song that is stopped ends its download, as it should
+  p.on('requestfailed', (r) => { if (r.url().startsWith(url) && !cut(r)) errs.push(`requestfailed: ${r.url()} ${(r.failure() || {}).errorText}`); });
   if (!o.live) await ctx.route((u) => !['localhost', '127.0.0.1'].includes(u.hostname) && u.protocol.startsWith('http'), (r) => r.abort());
   if (o.before) await o.before(ctx, p);
   await p.addInitScript(([s, save]) => {
