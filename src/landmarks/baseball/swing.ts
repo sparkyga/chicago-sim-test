@@ -68,7 +68,7 @@ export type Kind = 'fastball' | 'sinker' | 'slider' | 'changeup' | 'curveball' |
 export interface Throw { name: string; time: number; fall: number; bend: number; speed: number; turn: [number, number, number]; tint: [number, number, number] }
 export const PITCH: Record<Kind, Throw> = {
   fastball: { name: 'Fastball', time: 0.66, fall: 5.5, bend: 0, speed: 1, turn: [-9, 0, 0], tint: [0.97, 0.96, 0.92] },
-  sinker: { name: 'Sinker', time: 0.70, fall: 8.5, bend: 0.12, speed: 0.98, turn: [-5, 6, 0], tint: [0.98, 0.66, 0.42] },
+  sinker: { name: 'Sinker', time: 0.70, fall: 8.5, bend: 0.12, speed: 0.98, turn: [-5, 6, 0], tint: [1, 0.46, 0.42] },
   slider: { name: 'Slider', time: 0.76, fall: 8, bend: -0.42, speed: 0.96, turn: [2, 0, 9], tint: [0.60, 0.90, 0.56] },
   changeup: { name: 'Change-up', time: 0.85, fall: 9.4, bend: 0.05, speed: 0.95, turn: [-4, 2, 0], tint: [0.55, 0.83, 1] },
   curveball: { name: 'Curveball', time: 0.97, fall: 13.4, bend: -0.24, speed: 0.93, turn: [8, 1, 0], tint: [1, 0.62, 0.74] },
@@ -107,9 +107,9 @@ export function lobbed(top: number, y: number, r: number, from: [number, number,
 
 /** Where a pitch is `t` seconds after it left the hand, written into `out` as f, y, r. It flies on past the plate. */
 export function along(p: Pitch, t: number, out: [number, number, number]) {
-  const q = styleOf(p), [F, Y, R] = p.from, u = t / p.time, up = (p.y - Y + 0.5 * q.fall * p.time * p.time) / p.time, c = 4 * u * (1 - u);
+  const q = styleOf(p), [F, Y, R] = p.from, u = t / p.time, up = (p.y - Y + 0.5 * q.fall * p.time * p.time) / p.time, c = u > 1 ? 4 * (1 - u) : 4 * u * (1 - u);
   out[0] = F + (MEET - F) * u;
-  out[1] = Y + up * t - 0.5 * q.fall * t * t;
+  out[1] = Y + up * t - 0.5 * q.fall * t * t; if (out[1] < 0.05) out[1] = 0.05 + (0.05 - out[1]) * 0.5; // behind the plate it may bounce
   out[2] = R + (p.r - R) * u + q.bend * c;
   if (p.kind === 'knuckler') { const s = p.seed ?? 0, w = 0.08 * min(1, c * 1.6); out[1] += w * (Math.sin(t * 9.1 + s) * 0.7 + Math.sin(t * 15.7 + s * 2.3) * 0.4); out[2] += w * (Math.sin(t * 7.3 + s * 1.7) * 0.8 + Math.sin(t * 13.1 + s * 0.6) * 0.4); }
   return out;

@@ -53,23 +53,27 @@ const { open, suite } = require('./lib.cjs');
   t.ok(l === 'Hit ten balls' && far > 190 && r?.left === 9 && club === 'wood', `range: a drive of ${far} yards with the thumb, Club changes the club (${k1})`);
   await tap('.pads button', 'Leave'); await adv(0.2);
 
-  // Bags.
-  await run(() => sim.teleport(1803.6, 283.2, -0.9)); await adv(0.5);
-  l = await thumbTo(1808.6, 279.4, 'Play bags'); await tap('.prompt'); await adv(0.1); await p.waitForTimeout(260); await look('question');
-  const q1 = await tap('.answers button', '1Play a game'); await adv(5); await look('bags');
-  const k2 = await pads();
-  await press('Throw', 46); await adv(0.3); r = await run(() => settle(200));
-  t.ok(l === 'Play bags' && q1 && r?.thrown?.some((x) => x.mine) && /Throw/.test(k2), `bags: asked, answered and thrown with one finger (${k2}); the bag is ${r?.thrown?.[0].at === 'in' ? 'in' : r?.thrown?.[0].on ? 'on the board' : 'on the grass'}`);
-  { const lo = await run(() => peek().loft); await down(1, 86, H - 92); await move(1, 86, H - 150); await adv(0.5); await up(1); await adv(0.1); const hi = await run(() => peek().loft); t.ok(hi > lo + 0.05, 'bags: the left thumb raises the arc'); }
+  // Bags: the board from above stands where the clock was and leaves the buttons free.
+  const lane = await run(async () => { const L = await import(new URL('/src/landmarks/lawn/lanes.ts', location.href).href), l = L.LANES[0]; await sim.teleport(...L.at(l, -5.6, 4), 0); return L.at(l, -5.6, 1.2); }); await adv(0.5);
+  l = await thumbTo(...lane, 'Play bags with Ray'); await tap('.prompt'); await adv(0.1); await p.waitForTimeout(260); await look('question');
+  const q1 = await tap('.answers button', '1Play a game'); await adv(0.3); await run(() => settle()); await look('bags');
+  const k2 = await pads(), over = await run(() => { const s = document.querySelector('.sight canvas').getBoundingClientRect(), hit = (e) => { const r = e.getBoundingClientRect(); return e.offsetParent !== null && r.width > 0 && r.left < s.right && s.left < r.right && r.top < s.bottom && s.top < r.bottom; }; return { on: s.width > 90 && s.right <= innerWidth && s.bottom < innerHeight, hits: [...document.querySelectorAll('.pads button, .live, .ride, .stick')].filter(hit).map((e) => e.className || e.textContent) }; });
+  await press('Throw', 56); r = await run(() => { for (let i = 0; i < 90 && !peek().thrown.length; i++) sim.advance(1 / 60); const w = peek().thrown.length; sim.advance(1.4); return { w, first: peek().thrown[0], shot: peek().shot }; });
+  t.ok(l === 'Play bags with Ray' && q1 && r.w >= 1 && r.first.mine && /Throw/.test(k2), `bags: asked, answered and thrown with one finger (${k2}); the bag is ${r.first?.at === 'in' ? 'in' : r.first?.on ? 'on the board' : 'on the grass'}`);
+  t.ok(over.on && !over.hits.length, `bags: the board from above covers nothing${over.hits.length ? `, but ${over.hits}` : ''}`);
+  await run(() => settle()); await down(1, 86, H - 92); await move(1, 86, H - 150); await adv(0.3); await up(1); await adv(0.1);
+  t.ok(r.shot === 'slide' && (await run(() => peek().shot)) === 'air', 'bags: the left thumb changes the shot');
   await tap('.pads button', 'Leave'); await adv(0.2);
 
   // Stones.
-  await run(() => sim.teleport(1585.4, -99.3, -1.45)); await adv(0.5);
-  const heap = await run(() => { const o = sim.game.sites.live.get('stones:lagoon').root.position; return [o.x, o.z]; });
-  l = await thumbTo(...heap, 'Skip a stone'); await tap('.prompt'); await adv(0.8); await look('stones');
-  await down(1, 86, H - 92); await move(1, 86, H - 36); await adv(0.35); await up(1);
-  await press('Throw', 62); r = await run(() => { for (let i = 0; i < 400 && peek().phase !== 'end'; i++) sim.advance(1 / 30); return peek(); });
-  t.ok(l === 'Skip a stone' && r?.hops >= 1 && r.lean < 0.6, `stones: ${r?.hops} skips with two thumbs`);
+  const heap = await run(async () => { const L = await import(new URL('/src/landmarks/lawn/piles.ts', location.href).href), q = L.PILES.find((e) => e.id === 'lagoon'); await sim.teleport(...L.at(q, -5, 1), q.a - Math.PI / 2); return L.heap(q); }); await adv(0.5);
+  l = await thumbTo(...heap, 'Skip a stone'); await tap('.prompt'); await adv(0.8); await look('stones'); await run(() => settle());
+  const k3 = await pads(); await tap('.pads button', 'Another stone'); await adv(0.1); const swaps = await run(() => peek().swaps); await run(() => settle());
+  await down(1, 86, H - 92); await move(1, 86, H - 36); await adv(0.29); await up(1); await adv(0.1);
+  const lean = await run(() => peek().lean); await press('Throw', 48); await adv(0.18); await press('Throw', 1);
+  r = await run(() => { for (let i = 0; i < 400 && peek().phase !== 'end'; i++) sim.advance(1 / 30); return peek(); }); await look('stones, the end');
+  t.ok(l === 'Skip a stone' && lean < 0.45 && lean > 0.3 && r?.hops >= 3 && r.spin > 0.4, `stones: ${r?.hops} skips with two thumbs and a tap for the flick (${k3})`);
+  t.ok(/Another stone/.test(k3) && swaps === 2, 'stones: a button of its own for another stone');
   await tap('.pads button', 'Leave'); await adv(0.2);
   t.ok(await run(() => !sim.game.act) && !probs.length, `buttons are big enough, on screen and apart in all four${probs.length ? `:\n     ${probs.join('\n     ')}` : ''}`);
 
@@ -85,6 +89,22 @@ const { open, suite } = require('./lib.cjs');
     return out;
   });
   t.ok(r.label === 'Play hole 2' && /Hole 2/.test(r.act) && r.turn < -0.05 && r.n === 1 && r.left, `gamepad: starts a hole, aims with the stick, putts and leaves (${r.act})`);
+
+  // The same pad with bags and stones: A throws and flicks, B takes other bags or another stone, X leaves, Y is the view, the left stick aims and leans.
+  r = await run(async () => {
+    const pad = { mapping: 'standard', connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 16 }, () => ({ pressed: false })) }, set = (i, v) => { pad.buttons[i].pressed = v; }, hit = (i) => { set(i, true); sim.advance(1 / 60); set(i, false); sim.advance(1 / 60); }, stick = (x, y, s) => { pad.axes[0] = x; pad.axes[1] = y; sim.advance(s); pad.axes[0] = pad.axes[1] = 0; sim.advance(1 / 60); }, out = {}, wait = () => new Promise((q) => setTimeout(q, 20));
+    navigator.getGamepads = () => [pad];
+    const L = await import(new URL('/src/landmarks/lawn/lanes.ts', location.href).href), Q = await import(new URL('/src/landmarks/lawn/piles.ts', location.href).href), lane = L.LANES[0], pile = Q.PILES.find((e) => e.id === 'lagoon');
+    S.counts[`bags:won:${lane.id}`] = 1; // somebody's bags to change to
+    await sim.teleport(...L.at(lane, -5.6, 1.2), 0); sim.advance(0.5); hit(2); await wait(); out.ask = !document.querySelector('.ask').hidden; hit(0); await wait(); if (!sim.game.act) { sim.tap?.('Digit1'); } if (!sim.game.act) { sim.input.set('Digit1', true); sim.advance(1 / 60); sim.input.set('Digit1', false); await wait(); }
+    settle(); const a0 = peek().aim; stick(0.9, 0, 0.6); out.aim = peek().aim - a0; stick(0, -0.9, 0.2); out.shot = peek().shot; stick(0, 0.9, 0.2); out.back = peek().shot; const set0 = S.counts['bags:set'] ?? 0; hit(1); out.bags = (S.counts['bags:set'] ?? 0) !== set0;
+    set(0, true); sim.advance(0.93); set(0, false); for (let i = 0; i < 60 && !peek().thrown.length; i++) sim.advance(1 / 60); out.thrown = peek().thrown.length; hit(2); sim.advance(0.2); out.left = !sim.game.act;
+    await sim.teleport(...Q.heap(pile), pile.a - Math.PI / 2); sim.advance(0.5); hit(2); sim.advance(0.2); out.stones = sim.game.act?.title; settle(); const y = P.yaw; stick(0.9, 0, 0.6); out.turn = P.yaw - y; P.yaw = y; const l0 = peek().lean; stick(0, 0.9, 0.25); out.lean = peek().lean - l0; hit(1); sim.advance(0.1); out.swaps = peek().swaps; settle();
+    set(0, true); sim.advance(0.8); set(0, false); sim.advance(0.2); hit(0); out.spin = peek().spin; const e0 = sim.stage.camera.position.y; for (let i = 0; i < 300 && peek().phase !== 'end'; i++) sim.advance(1 / 30); out.hops = peek().hops; settle(); hit(3); sim.advance(0.4); out.view = Math.abs(sim.stage.camera.position.y - e0) > 0.1; hit(2); sim.advance(0.2); out.gone = !sim.game.act;
+    navigator.getGamepads = () => []; sim.advance(0.1); return out;
+  });
+  t.ok(r.ask && r.aim > 0.03 && r.shot === 'air' && r.back === 'slide' && r.bags && r.thrown >= 1 && r.left, `gamepad: bags, the stick aims and changes the shot, B takes other bags, A throws, X leaves${r.left && r.bags ? '' : JSON.stringify(r)}`);
+  t.ok(r.stones === 'Skipping stones' && r.turn < -0.03 && r.lean < -0.05 && r.swaps === 2 && r.spin > 0.5 && r.hops > 2 && r.gone, `gamepad: stones, ${r.hops} skips with a flick of the A button${r.gone && r.spin > 0.5 ? '' : JSON.stringify(r)}`);
 
   t.end(errs);
   await b.close();

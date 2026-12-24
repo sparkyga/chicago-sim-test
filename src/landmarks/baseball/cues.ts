@@ -46,10 +46,10 @@ export function dye(m: THREE.Mesh, gold = false) {
 export function glove(): THREE.Object3D {
   const S = new Shape(), a = 0x8a5530, b = 0x6d3f22;
   S.at(0.004, -0.07, 0.03);
-  S.ball(0, -0.02, 0, 0.085, 0.105, 0.036, 9, a); // the heel and the back
-  for (const [x, l, w] of [[-0.062, 0.115, 0.023], [-0.024, 0.14, 0.024], [0.016, 0.135, 0.024]] as const) S.tube([[x * 0.8, -0.06, 0.004], [x, -0.06 - l * 0.55, -0.012], [x * 0.92, -0.06 - l, -0.04]], [w, w * 1.04, w * 0.72], 7, a);
-  S.tube([[0.055, 0.0, 0], [0.094, -0.05, -0.014], [0.092, -0.112, -0.036]], [0.026, 0.026, 0.017], 7, a);
-  S.tube([[0.032, -0.085, -0.006], [0.052, -0.13, -0.024], [0.07, -0.115, -0.03]], [0.012, 0.013, 0.012], 5, b); // the web
+  S.ball(0, -0.02, 0, 0.085, 0.105, 0.036, 7, a); // the heel and the back
+  for (const [x, l, w] of [[-0.062, 0.115, 0.023], [-0.024, 0.14, 0.024], [0.016, 0.135, 0.024]] as const) S.tube([[x * 0.8, -0.06, 0.004], [x, -0.06 - l * 0.55, -0.012], [x * 0.92, -0.06 - l, -0.04]], [w, w * 1.04, w * 0.72], 5, a);
+  S.tube([[0.055, 0.0, 0], [0.094, -0.05, -0.014], [0.092, -0.112, -0.036]], [0.026, 0.026, 0.017], 5, a);
+  S.tube([[0.032, -0.085, -0.006], [0.052, -0.13, -0.024], [0.07, -0.115, -0.03]], [0.012, 0.013, 0.012], 4, b); // the web
   S.at(0, 0, 0);
   const m = solid(S);
   m.name = 'glove';
@@ -61,17 +61,19 @@ export function glove(): THREE.Object3D {
 export class Trail {
   readonly mesh: THREE.Mesh;
   private pts: Float32Array; private n = 0;
-  private pos: Float32Array; private a: Float32Array;
+  private pos: Float32Array; private a: Float32Array; // strength, and which side
   readonly color = new THREE.Color(1, 1, 1);
   constructor(private readonly most = 160) {
     const N = most, g = new THREE.BufferGeometry(), idx: number[] = [];
-    this.pts = new Float32Array(N * 3); this.pos = new Float32Array(N * 6); this.a = new Float32Array(N * 2);
+    this.pts = new Float32Array(N * 3); this.pos = new Float32Array(N * 6); this.a = new Float32Array(N * 4);
+    for (let i = 0; i < N * 2; i++) this.a[i * 2 + 1] = i % 2 ? 1 : -1;
     for (let i = 1; i < N; i++) idx.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2, i * 2 - 1, i * 2 + 1);
-    g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('a', new THREE.BufferAttribute(this.a, 1).setUsage(THREE.DynamicDrawUsage)); g.setIndex(idx);
+    g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('a', new THREE.BufferAttribute(this.a, 2).setUsage(THREE.DynamicDrawUsage)); g.setIndex(idx);
     const m = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uColor: { value: this.color }, uNight: U.uNight },
-      vertexShader: 'attribute float a; varying float v; void main() { v = a; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform vec3 uColor; uniform float uNight; varying float v; void main() { if (v < 0.01) discard; gl_FragColor = vec4(uColor * (1.0 - 0.25 * uNight), v);\n#include <colorspace_fragment>\n}',
+      vertexShader: 'attribute vec2 a; varying vec2 v; void main() { v = a; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      // A dark edge, so that it can be seen against a bright sky as well as against the stands.
+      fragmentShader: 'uniform vec3 uColor; uniform float uNight; varying vec2 v; void main() { if (v.x < 0.01) discard; float e = abs(v.y), k = smoothstep(0.45, 0.75, e); gl_FragColor = vec4(mix(uColor * (1.0 - 0.25 * uNight), vec3(0.015, 0.045, 0.09), k), v.x * mix(1.0, 0.42, k) * (1.0 - smoothstep(0.85, 1.0, e)));\n#include <colorspace_fragment>\n}',
     });
     this.mesh = new THREE.Mesh(g, m);
     this.mesh.frustumCulled = false; this.mesh.renderOrder = 14; this.mesh.visible = false; this.mesh.name = 'trail';
@@ -99,7 +101,7 @@ export class Trail {
       const l = Math.hypot(sx, sy, sz) || 1, f = at / (n - 1), w = (Math.max(least, d * wide) * (0.15 + 0.35 * stays + (0.85 - 0.35 * stays) * f)) / 2 / l;
       sx *= w; sy *= w; sz *= w;
       pos[i * 6] = x + sx; pos[i * 6 + 1] = y + sy; pos[i * 6 + 2] = z + sz; pos[i * 6 + 3] = x - sx; pos[i * 6 + 4] = y - sy; pos[i * 6 + 5] = z - sz;
-      a[i * 2] = a[i * 2 + 1] = i >= n ? 0 : (stays * Math.min(1, f * 8) + (1 - stays) * f * f) * strength;
+      a[i * 4] = a[i * 4 + 2] = i >= n ? 0 : (stays * Math.min(1, f * 8) + (1 - stays) * f * f) * strength;
     }
     this.mesh.geometry.getAttribute('position').needsUpdate = true; this.mesh.geometry.getAttribute('a').needsUpdate = true;
   }

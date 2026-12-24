@@ -116,6 +116,8 @@ export class Move implements Motion {
   readonly from: number; readonly to: number;
   /** After `pose` or `sample`: how far the hands are closed, where the ball is and which way the tool points, in the frame of the figure. Null: not there. */
   readonly grips: [number, number] = [0.3, 0.3]; ball: V3 | null = null; tool: V3 | null = null;
+  /** For somebody who turns on the spot: how far the feet are from where the keys have them, right and left: ahead, to the right, turned to the left in degrees, up. Null: as in the keys. */
+  feet: readonly ArrayLike<number>[] | null = null;
   private readonly keepBall: V3 = [0, 0, 0]; private readonly keepTool: V3 = [0, 0, 0];
   /** Its keys as rows of numbers, their speeds, and how each is reached. */
   private readonly times: number[]; private readonly rows: Float64Array[]; private readonly m: Float64Array[]; private readonly how: number[];
@@ -256,6 +258,7 @@ export class Move implements Motion {
   /** Put it on a body at `t` in the clock of the keys. */
   pose(t: number, b: Body): Body {
     const w = this.wish(t);
+    if (this.feet) for (let i = 0; i < 2; i++) { const f = i ? w.lf : w.rf, e = this.feet[i]; f[0] += e[0]; f[1] += e[1]; f[2] += e[2]; f[4] += e[3]; }
     put(b, w);
     if (this.extra.length) { for (const e of this.extra) { const v = w.v; tilt(QA, 0, v[e.at], v[e.at + 1], v[e.at + 2]); mul(b.q, e.bone * 4, b.q, e.bone * 4, QA, 0); } b.solve(); }
     for (const i of [0, 1] as const) this.grips[i] = max(0, min(1, w.grip[i]));
