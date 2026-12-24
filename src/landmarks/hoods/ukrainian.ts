@@ -8,7 +8,7 @@ import { clemente, clementeBridge, clementeSign } from './ukrainian-clemente';
 import { dairy, haddon, tavern, tower } from './ukrainian-corners';
 import { ginsburg, ginsburgYard } from './ukrainian-ginsburg';
 import { helen, helenFar, helenSchool } from './ukrainian-helen';
-import { hospital, hospitalFar } from './ukrainian-hospital';
+import { chimney, healthCenter, hospital, hospitalFar, lowBrick } from './ukrainian-hospital';
 import { andersen, cone, lasalleYard, mosaic } from './ukrainian-lasalle';
 import { nicholasFar } from './ukrainian-nicholas';
 import { temple, templeFar } from './ukrainian-temple';
@@ -49,4 +49,5 @@ export function ukrainian(g: Game) {
   group(g, 'uv-division1611', -1482, 1882, 'chunk', tower); group(g, 'uv-dairy', -2186, 2242, 'chunk', dairy); group(g, 'uv-haddon', -2281, 1985, 'chunk', haddon); group(g, 'uv-tavern', -2038, 2078, 240, tavern);
   clearWall(g, -2976.8, 2300.5, -3009, 2300.8, 5); group(g, 'uv-helenschool', -2992, 2303, 300, helenSchool);
   g.world.clearing([[-1875.4, 1871.5], [-1864.6, 1871.5], [-1864.6, 1898.6], [-1875.4, 1898.6]], { buildings: true, doors: true, cars: false }); group(g, 'uv-tiedhouse', -1871, 1885, 'chunk', tiedHouse);
+  g.world.clearing([[-2858, 1993], [-2829, 1993], [-2826.8, 2017], [-2800, 2041], [-2800, 2073], [-2858, 2073]], { buildings: true, doors: true, cars: false, trees: false, furniture: false }); group(g, 'uv-center', -2829, 2033, 'chunk', healthCenter); group(g, 'uv-chimney', -2808.6, 1996.2, 700, chimney); group(g, 'uv-lowbrick', -2725, 2000, 'chunk', lowBrick);
 }
