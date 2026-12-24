@@ -654,3 +654,18 @@ def steel(m, v, s, r, bend=0.0, after=0.12, glide=0.16, swell=0.05, open_=1.0, s
     y = np.tanh(1.4 * y * foot * (0.5 + v)) / 1.4
     y = eq(band(y, 100, None), ("bell", 240, 2.0), ("bell", 520, -2.0, 1.0), ("bell", 1700, 2.5, 0.9), ("high", 4200, -5.0))
     return (y * gone(s, 0.7, 0.16)).astype(F) * (0.35 + 0.65 * v)
+
+
+@voice("line", 28, 98, 64)
+def rewind(notes, r, who="felt", far=0.5):
+    """A tape that runs backwards, with any struck or plucked instrument on it (`who`): a note swells out of nothing and stops at the moment at which it was struck. It is written as it
+    is heard, from the start of the swell to the beat on which it ends, so `line(...).back()` is the real thing. `far` is how long the far end of a note takes to come."""
+    n = int((max(t + s for t, m, v, s in notes) + 0.1) * SR)
+    out = np.zeros((2, n), F)
+    for t0, m, v, s in notes:
+        k = int(s * SR)
+        x = np.atleast_2d(VOICES[who]["f"](m, float(np.clip(v, 0.05, 1)), s, dice("rewind", who, m, round(s, 2))))[:, :k]
+        x = (x if len(x) == 2 else x[[0, 0]]) * soft(x.shape[1], 0.012, far * s)
+        i = int(max(0, t0) * SR)
+        out[:, i:i + x.shape[1]] += x[:, ::-1][:, :n - i]
+    return out
