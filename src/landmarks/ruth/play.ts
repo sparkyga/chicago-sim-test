@@ -78,7 +78,7 @@ export class Play {
   }
   /** Numbers that were still on their way are there now. */
   private settle() { this.shown.hers = this.hers; this.shown.theirs = this.theirs; this.roll = null; this.booth!.count(this.shown.hers, this.shown.theirs); }
-  private keys() { const a = this.act; if (a) a.keys = [key('Space', 'Space', this.phase === 'over' ? 'Again' : 'Set the lamp'), key('KeyE', 'E', 'Leave')]; }
+  private keys() { const a = this.act; if (a) a.keys = this.last >= 0 && this.last < 17.2 ? [key('KeyE', 'E', 'Leave')] : [key('Space', 'Space', this.phase === 'over' ? 'Again' : 'Set the lamp'), key('KeyE', 'E', 'Leave')]; }
   private play(t: Tuned, sick = false) { this.tune = { t, at: 0, sick }; }
 
   /** However it ends. */
@@ -177,12 +177,12 @@ export class Play {
   // --------------------------------------------------------------- it is over --
   private end() {
     const w = winner(this.b), { n, g } = this;
-    this.phase = 'over'; this.done = 0; this.keys();
+    this.phase = 'over'; this.done = 0;
     if (w === 'O') {
       n['ruth:lost'] = (n['ruth:lost'] ?? 0) + 1; n['ruth:row'] = this.row + 1; g.store.touch(); this.hen!.be('dread'); this.hen!.aim = this.at(...lampAt(BLIND), CASE.front);
-      this.last = g.quests.has(ID) ? 100 : 0; /* from the second time on there is no speech, and no egg */ this.tune = null; this.streak(); return;
+      this.last = g.quests.has(ID) ? 100 : 0; /* from the second time on there is no speech, and no egg */ this.tune = null; this.streak(); this.keys(); return;
     }
-    if (w === 'X') { const was = this.row; n['ruth:won'] = (n['ruth:won'] ?? 0) + 1; n['ruth:row'] = 0; g.store.touch(); this.booth!.say('BIRD WINS'); this.play(bird(this.near)); this.hen!.be('triumph'); this.send(HOME[0] + 0.12, 0, 0, 1, 1); if (was) this.tell(was, 'She ended it.'); else g.games.result(ID, 0); return; }
+    this.keys(); if (w === 'X') { const was = this.row; n['ruth:won'] = (n['ruth:won'] ?? 0) + 1; n['ruth:row'] = 0; g.store.touch(); this.booth!.say('BIRD WINS'); this.play(bird(this.near)); this.hen!.be('triumph'); this.send(HOME[0] + 0.12, 0, 0, 1, 1); if (was) this.tell(was, 'She ended it.'); else g.games.result(ID, 0); return; }
     n['ruth:row'] = this.row + 1; g.store.touch(); this.booth!.say('NOBODY WINS'); this.play(nobody(this.near)); this.hen!.be('look'); this.home(); this.streak();
   }
   /** A medal is told when it is reached. */
