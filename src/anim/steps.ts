@@ -19,7 +19,7 @@ export interface Style {
   /** From which speed it trots, and from which it gallops. */ trot: number; gallop: number;
   /** What a gallop looks like. gallop: horses and other hoofed ones; race: dogs and cats, with a long stretch as well as a gathering; bound: squirrel and
    *  rabbit, both forefeet almost at once and then both hind feet ahead of them. */ leap: 'gallop' | 'race' | 'bound' | 'hop';
-  /** Long steps or short ones: 1 is what most animals of this size do. */ stride: number;
+  /** Long steps or short ones: 1 is what most animals of this size do. */ stride: number; /** At a run it takes so many times as many of them. Animals that are light for their legs step quickly. */ quick: number;
   /** Time a foot is in the air: 1 is what is usual for the size. */ swing: number;
   /** How high the forefeet and the hind feet are lifted. */ lift: [number, number];
   /** How far a leg swings back and forth while it stands: 1 is about once the height of the hips. */ reach: number;
@@ -43,7 +43,7 @@ export class Steps {
   /** How far ahead of its usual place under the body it is, in metres, and how far to the right. */ readonly ahead: Float64Array; readonly aside: Float64Array;
   /** How far under the body a foot can go while it stands, in metres, if the legs say so. Whoever walks takes more steps rather than longer ones. */ most = 1e9;
   /** Where the feet belong: forward and to the right of the middle. Whoever sits down moves them. */ readonly home: Float64Array;
-  private readonly from: Float64Array; private readonly to: Float64Array; private readonly rnd: Float64Array; private readonly ready: Uint8Array;
+  private readonly from: Float64Array; /** Where a foot that is in the air will land: x, y, z. */ readonly to: Float64Array; private readonly rnd: Float64Array; private readonly ready: Uint8Array;
   /** When each foot lands in the stride, on its way from one gait to the next. */ readonly lands: Float64Array;
   private readonly want: Float64Array;
   /** Position within the stride. */ phase = Math.random();
@@ -88,8 +88,9 @@ export class Steps {
   /** How many strides a second, and how long the feet stand, at a speed `v`, a turn `w` and what they make together, `e`. */
   private tempo(v: number, w: number, e: number, low: number) {
     // Long legs take long steps, and all legs take longer ones at speed.
-    const { style: S, tall } = this, long = S.stride * 2.4 * tall * (1 - 0.4 * low) * Math.max(0.12, (e * e) / (9.81 * tall)) ** 0.34, air = 1.18 * S.swing * Math.sqrt(tall / 9.81), f = (this.rate = Math.max(e / long, w / S.turn, (v / (this.most * (1 - 0.35 * low) + v * air)) * (1 - this.run)));
+    const { style: S, tall } = this, long = (S.stride / mix(1, S.quick, this.run)) * 2.4 * tall * (1 - 0.4 * low) * Math.max(0.12, (e * e) / (9.81 * tall)) ** 0.34, air = 1.18 * S.swing * Math.sqrt(tall / 9.81), f = (this.rate = Math.max(e / long, w / S.turn, (v / (this.most * (1 - 0.35 * low) + v * air)) * (1 - this.run)));
     for (let g = 0; g < 2; g++) { const least = mix(0.52, mix(0.40, 0.23, sat((v / S.gallop - 0.9) * 1.1)), this.run) - (g && this.leap > 0.5 ? 0.02 : 0); this.duty[g] = clamp(1 - air * f, least, 0.86); if (v > 0.1) this.duty[g] = Math.max(0.12, Math.min(this.duty[g], (mix(0.92, 1.0, this.leap) * tall * (1 - 0.35 * low) * S.reach * f) / v)); } // no farther than the legs go
+    if (v > 0.1 && this.most < 1e8) for (let g = 0; g < 2; g++) this.duty[g] = Math.max(0.12, Math.min(this.duty[g], (this.most * (1 - 0.35 * low) * 1.12 * f) / v));
     return { air, f };
   }
 
@@ -126,7 +127,7 @@ export class Steps {
         this.ready.fill(0); this.ready[first] = 1;
       }
       this.phase = frac(this.phase + f * dt);
-      for (let i = 0; i < n; i++) { const d = clamp(frac(this.want[i] - this.lands[i] + 0.5) - 0.5, -1.1 * f * dt, 1.1 * f * dt); this.lands[i] = frac(this.lands[i] + d); }
+      for (let i = 0; i < n; i++) { const d = clamp(frac(this.want[i] - this.lands[i] + 0.5) - 0.5, -0.45 * f * dt, 0.45 * f * dt); this.lands[i] = frac(this.lands[i] + d); } // no faster, or a foot would never come to its end
     }
     let up = 0;
     for (let i = 0; i < n; i++) if (!this.down[i]) up++;
@@ -144,7 +145,8 @@ export class Steps {
         } else { const d = Math.hypot(ex + this.rnd[i * 2] * tall, ez + this.rnd[i * 2 + 1] * tall); if (d > bad) { bad = d; worst = i; } }
       } else {
         // On its way. The nearer the end, the surer the goal.
-        const T = this.moving ? (1 - D) / f : air * 0.9, q = Math.min(1, this.q[i] + dt / T), rest = (1 - q) * T, b = a + this.spin * rest, C = Math.cos(b), Q = Math.sin(b), stand = this.moving ? (0.5 * D) / f : 0, o = i * 3;
+        // On the way it lands on its beat, however early or late it left; if it left very late it hurries.
+        const was = this.q[i], T = (1 - D) / f, late = was > 0.5 && u < 0.25, left = this.moving ? (late ? 0 : Math.max((1 - u) / f, (1 - was) * 0.45 * T)) : (1 - was) * air * 0.9, q = left <= dt ? 1 : was + (1 - was) * (dt / left), rest = Math.max(0, left - dt), b = a + this.spin * rest, C = Math.cos(b), Q = Math.sin(b), stand = this.moving ? (0.5 * D) / f : 0, o = i * 3;
         const px = C * hf + Q * hr, pz = -Q * hf + C * hr, mx = this.vx + this.spin * pz, mz = this.vz - this.spin * px; // the place under the body moves on with it, and round with it
         this.to[o] = X + this.vx * rest + px + mx * stand - this.rnd[i * 2] * tall; this.to[o + 2] = Z + this.vz * rest + pz + mz * stand - this.rnd[i * 2 + 1] * tall;
         if (q > 0.55 && this.q[i] <= 0.55) this.to[o + 1] = ground(this.to[o], this.to[o + 2]);

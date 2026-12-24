@@ -103,8 +103,8 @@ export function legs(m: Model, F: Frame, hip: V2, knee: V2, ankle: V2, z: number
     m.loft(as === 'bird' ? [[j[0], 0.6], [j[1], 2.7], [j[1], e - 0.6], [j[2], e + 0.6], [j[2], e + 1.45], [j[4], e + 2]] : [[j[0], o.fore ? 1.6 : 0.6], [j[1], e - 1], [`${n}5`, e], [j[2], e + 1], ...(cannon ? [[`${n}6`, e + 2], [j[3], e + 3], [j[4], e + 4]] : [[j[4], e + 2]]) as [string, number][]], R, sides, o.hex, o.coat ?? COAT.FUR, { paint: o.paint, mark: o.mark });
     const h = o.footHex ?? 0x2b2622, zo = out * s;
     if (pastern) {
-      m.loft(j[4], [[ax + 0.5 * f, 1.0 * f, zo, f * 0.82, f * 0.88], [ax + 0.78 * f, 0, zo, f * 1.02, f * 1.2]], 8, h, COAT.PLAIN, { side: [0, 0, 1] });
-    } else if (o.foot === 'hoof') m.loft(j[4], [[ax - f * 0.12, ay + 0.45 * f, zo, f * 0.62, f * 0.66], [ax - f * 0.1, ay + 0.012, zo, f * 0.86, f * 0.92], [ax + f * 0.25, 0, zo, f, f * 1.18]], 8, h, COAT.PLAIN);
+      m.loft(j[4], [[ax + 0.5 * f, 1.0 * f, zo, f * 0.82, f * 0.88], [ax + 0.78 * f, 0, zo, f * 1.02, f * 1.2]], 8, h, COAT.PLAIN, { side: [0, 0, 1], flat: true });
+    } else if (o.foot === 'hoof') m.loft(j[4], [[ax + f * 0.08, ay + 0.45 * f, zo, f * 0.62, f * 0.66], [ax + f * 0.08, ay + 0.012, zo, f * 0.86, f * 0.92], [ax + f * 0.08, 0, zo, f, f * 1.18]], 8, h, COAT.PLAIN, { side: [0, 0, 1] });
     if (o.foot === 'paw') m.loft(j[4], [[ax - f * 0.85, ay * 0.62, zo, f * 0.5, f * 0.42], [ax - f * 0.2, ay * 0.62, zo, f * 0.86, ay * 0.62], [ax + f * 0.8, ay * 0.5, zo, f, ay * 0.5], [ax + f * 1.55, ay * 0.36, zo, f * 0.8, ay * 0.36], [ax + f * 1.9, ay * 0.3, zo, 0, 0]], sides, h, o.coat ?? COAT.FUR);
     const sole = ax + (o.toe ?? (pastern ? f * 1.2 : o.foot === 'hoof' ? f * 0.9 : f * 1.15)), tip = o.tip ?? (pastern ? 0.78 : o.foot === 'hoof' ? 0.5 : 0.62) * f, heel = o.heel ?? (pastern ? 1.6 : o.foot === 'hoof' ? 1.8 : 1.9) * f;
     F.legs.push({ side, fore: o.fore, p: P, sole: [sole, o.hand === undefined ? 0 : ay - o.hand, zo], tip, heel, knee: bend, cannon, fat: [w[2][1] * 0.95, w[4][1]] });

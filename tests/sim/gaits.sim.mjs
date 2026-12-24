@@ -1,0 +1,121 @@
+// How animals move: a foot that carries weight stays where it is, feet land in the order of their kind, joints bend the right way, and nothing goes through the ground.
+import { Billy } from '../../src/landmarks/hunt/billy';
+import { stride, isBird } from '../../src/landmarks/zoo/body';
+import * as Z from '../../src/landmarks/zoo/beasts';
+import { KINDS } from '../../src/landmarks/zoo/kinds';
+import { MANNERS } from '../../src/landmarks/zoo/manners';
+import { freeze, Herd } from '../../src/landmarks/zoo/rig';
+import { going } from '../../src/landmarks/zoo/stances';
+import { dice, suite } from './boot.mjs';
+import { animal, local, posture, quad } from './creatures.mjs';
+import { steps } from './strips.mjs';
+
+Math.random = dice(+(process.env.SEED ?? 1)); // the same steps every time; other seeds must do as well
+const t = suite('gaits'), G = 9.81, frac = (v) => ((v % 1) + 1) % 1, near = (a, b, e) => Math.abs(frac(a - b + 0.5) - 0.5) <= e;
+const zoo = Object.keys(KINDS).filter((k) => k !== 'seal' && k !== 'swan'), four = zoo.filter((k) => !isBird(k)), wrong = {}, note = (k, w) => { (wrong[k] ??= []).push(w); }, clear = () => { for (const k in wrong) delete wrong[k]; }, told = () => Object.entries(wrong).map(([k, l]) => `\n     ${k}: ${l.slice(0, 3).join('; ')}${l.length > 3 ? ` and ${l.length - 3} more` : ''}`).join('');
+const none = () => !Object.keys(wrong).length;
+
+/** When the feet land within a stride that begins with the left hind foot: right fore, left fore, right hind. Averaged over all whole strides. */
+function rhythm(lands, hop) {
+  const L = lands.filter((e) => e[1] === 3).map((e) => e[0]), sum = [[0, 0], [0, 0], [0, 0]]; let n = 0;
+  for (let i = 0; i + 1 < L.length; i++) { const T = L[i + 1] - L[i], at = [0, 1, 2].map((f) => lands.filter((e) => e[1] === f && e[0] >= L[i] - 0.25 * T && e[0] < L[i] + 0.75 * T).map((e) => (e[0] - L[i]) / T)); if (at.some((q, f) => q.length !== 1 && !(hop && f < 2))) continue; n++; at.forEach(([q = 0], f) => { sum[f][0] += Math.cos(q * 6.28319); sum[f][1] += Math.sin(q * 6.28319); }); }
+  return n ? sum.map(([c, s]) => frac(Math.atan2(s, c) / 6.28319)) : null;
+}
+/** Does that belong to the gait? */
+const GAITS = {
+  walk: ([rf, lf, rh], m) => near(rh, 0.5, 0.05) && near(lf, m.lag ?? 0.22, 0.06) && near(rf, lf + 0.5, 0.05),
+  trot: ([rf, lf, rh], m) => near(rh, 0.5, 0.05) && ((m.lag ?? 0.22) < 0.14 ? near(lf, 0, 0.07) && near(rf, 0.5, 0.07) : near(lf, 0.5, 0.07) && near(rf, 0, 0.07)), // whoever ambles goes on to pace
+  gallop: ([rf, lf, rh]) => rh > 0.05 && rh < 0.2 && lf > 0.35 && rf > 0.35 && lf < 0.7 && rf < 0.7 && !near(rf, lf, 0.06),
+  bound: ([rf, lf, rh]) => near(rh, 0, 0.06) && near(rf, lf, 0.14) && lf > 0.3 && lf < 0.6,
+  hop: ([, , rh]) => near(rh, 0, 0.04),
+};
+/** Elbow and hock point back, stifle and wrist forward, in every leg and at every moment. */
+function bends(P, k, T, who) {
+  for (const l of k.legs) {
+    const p = l.j.map((j, i) => { if (j < 0) return null; const q = P.at(j, ...l.p[i]); return [q.x, q.y]; }), off = (a, b, c) => { if (!a || !b || !c) return 0; const ex = c[0] - a[0], ey = c[1] - a[1], u = ((b[0] - a[0]) * ex + (b[1] - a[1]) * ey) / (ex * ex + ey * ey || 1); return ((b[0] - a[0] - ex * u) * -ey + (b[1] - a[1] - ey * u) * ex) / (Math.hypot(ex, ey) || 1) / T; }; // forward of the line that runs down
+    const knee = off(p[1], p[2], p[3] ?? p[4]), low = p[3] ? off(p[2], p[3], p[4]) : 0;
+    if (l.fore ? knee > 0.03 : knee < -0.03) note(who, `${l.fore ? 'elbow' : 'knee'} bent the wrong way (${knee.toFixed(2)})`);
+    if (l.fore ? low < -0.05 : low > 0.03) note(who, `${l.fore ? 'wrist' : 'hock'} bent the wrong way (${low.toFixed(2)})`);
+  }
+}
+/** Lowest point of the skin, or of the head alone. The beard of a goat gives way to the ground. */
+const lowest = (f, A, head) => { const { pos } = f.skin(); let y = 1e9; const m = A?.model, b = A?.bones; for (let i = 0; i * 3 < pos.length; i++) { const j = m?.rig[i * 3]; if (m && j === b.jaw && m.col[i * 4 + 3] === 7) continue; if (head && j !== b.head && j !== b.jaw) continue; y = Math.min(y, pos[i * 3 + 1]); } return y; };
+
+// ---------------------------------------------------------------- all gaits --
+const T0 = performance.now(); let runs = 0, worst = 0, whose = '', strain = 0, tight = '';
+/** One gait of one animal: slide, order, joints, and the lowest point of its skin. */
+function judge(who, gait, F, m, T, limits = {}) {
+  const s = steps(F); runs++;
+  if (s.worst === null || s.stances < 4) { note(who, `${gait}: no whole step`); return; }
+  if (s.worst > worst) { worst = s.worst; whose = `${who}, ${gait}`; }
+  if (s.worst > 0.005) note(who, `${gait}: a foot slides ${(s.worst * 100).toFixed(1)} cm`);
+  if (F[0].feet.length === 4) { const r = rhythm(s.lands, gait === 'hop'); if (!r || !GAITS[gait](r, m)) note(who, `${gait}: feet land at ${r?.map((v) => v.toFixed(2)).join(' ')}`); } else if (s.lands.some((e, i) => i && limits.turns !== false && e[1] === s.lands[i - 1][1])) note(who, `${gait}: twice the same foot`);
+  if (gait === 'walk' && s.share.some((v) => v < 0.48)) note(who, `walk: a foot is down only ${Math.round(Math.min(...s.share) * 100)} % of the time`);
+  if (gait === 'gallop' && s.share.some((v) => v > 0.45)) note(who, 'gallop: never leaves the ground');
+  for (let i = 0; i < F.length; i += Math.ceil(F.length / 7)) { const y = lowest(F[i]); if (y < -0.02 * T - 0.004) { note(who, `${gait}: ${(-y * 100).toFixed(1)} cm under the ground`); break; } }
+}
+for (const k of zoo) {
+  const A = animal(k), b = A.bones, T = b.hip[1], g = Math.sqrt(G * T), m = MANNERS[k] ?? {}, bird = isBird(k), roo = k === 'kangaroo', low = k === 'otter' || k === 'beaver';
+  const at = bird ? { walk: KINDS[k].speed } : roo ? { bound: 0.5, hop: 2.9 } : k === 'otter' ? { walk: 0.5, bound: 1.2 } : { walk: Math.min(KINDS[k].speed, 0.62 * g), ...(low || A.way === 'ape' ? {} : { trot: 1.05 * g, gallop: 2.1 * g }) };
+  for (const [gait, v] of Object.entries(at)) {
+    let n = 0; const F = quad(A, (_t, q) => { if (!bird && _t > 0 && n++ % 9 === 0) { bends(q.P, b, T, k); if (!roo && q.strain / T > strain) { strain = q.strain / T; tight = `${k}, ${gait}`; } } return { v, want: bird ? {} : going(A.way, v > 2) }; }, Math.max(1.6, 7 / Math.max(1, (2 * v) / (2.4 * T)))); judge(k, gait, F, m, T);
+  }
+}
+const TOWN = { pigeon: { walk: 0.45 }, gull: { walk: 0.38 }, goose: { walk: 0.42 }, mallard: { walk: 0.35 }, squirrel: { bound: 3.4 }, rabbit: { bound: 7 }, rat: { trot: 0.6, bound: 2.6 }, coyote: { walk: 1.2, trot: 2.6, gallop: 6 }, labrador: { walk: 1.2, trot: 2.4, gallop: 5.5 }, shepherd: { walk: 1.2, trot: 2.4, gallop: 5.5 }, beagle: { walk: 0.9, trot: 1.9, gallop: 4.5 }, terrier: { walk: 0.8, trot: 1.6, gallop: 4 } };
+for (const [k, at] of Object.entries(TOWN)) for (const [gait, v] of Object.entries(at)) { const F = local(k, (_t, c) => { c.pace = v; }, 2.2, { warm: 2 }); judge(k, gait, F, { lag: 0.18 }, 0.3); }
+t.ok(none() && runs > 70, `${zoo.length + Object.keys(TOWN).length} kinds in ${runs} gaits: feet land in the right order and stay where they are, joints bend the right way, nothing sinks in (worst slide ${(worst * 1000).toFixed(2)} mm: ${whose}; ${((performance.now() - T0) / 1000).toFixed(0)} s)${told()}`);
+t.ok(strain < 0.02, `no leg has to stretch to hold its foot (at most ${(strain * 100).toFixed(1)} % of the height of the hips: ${tight})`);
+clear();
+
+// ---------------------------------------------------- standing, resting, rising --
+{
+  let n = 0;
+  for (const k of [...zoo, 'swan']) {
+    const A = animal(k), b = A.bones, T = Math.max(0.12, b.hip[1]), acts = new Set([...KINDS[k].acts.map(([a]) => a), 'stand', 'sleep']);
+    for (const a of acts) for (const at of [0, 2.7]) {
+      const f = quad(A, posture(A, `${a}+${at}`), 0.02, { warm: 5 })[0], y = lowest(f, A); n++;
+      if (!f.marks.flat().every(Number.isFinite)) note(k, `${a}: nowhere`);
+      if (k !== 'swan' && y < -0.035 * T - 0.004) note(k, `${a}: ${(-y * 100).toFixed(1)} cm in the ground`);
+      if (a === 'graze' && KINDS[k].way === 'grazer') { const h = lowest(f, A, true); if (h > 0.05 * T + 0.01) note(k, `grazes ${(h * 100).toFixed(0)} cm above the grass`); }
+      if (a === 'graze' && KINDS[k].way === 'strider' && f.marks[0][1] > 0.16 * T) note(k, `pecks ${(f.marks[0][1] * 100).toFixed(0)} cm above the ground`);
+    }
+  }
+  t.ok(none(), `${n} postures: nobody lies in the ground, and whoever grazes reaches the grass${told()}`);
+  clear(); n = 0;
+  for (const k of four) for (const a of ['lie', 'sit', 'chew'].filter((q) => KINDS[k].acts.some(([e]) => e === q))) {
+    const A = animal(k), T = A.bones.hip[1], W = posture(A, a), F = quad(A, (s, q) => ((s > 0 && s < 5) ? W(s, q) : { want: {} }), 10, { warm: 1, dt: 1 / 60 }); n++;
+    for (let i = 0; i < F.length; i += 12) { const y = lowest(F[i], A); if (y < -0.05 * T - 0.004) { note(k, `${(-y * 100).toFixed(1)} cm in the ground ${(F[i].t).toFixed(1)} s after it began to ${a}`); break; } }
+    const e = F.at(-1).marks, h = e[1][1]; if (Math.abs(h - A.bones.hip[1]) > 0.06 * T) note(k, `is not up again after ${a}: hips at ${h.toFixed(2)} m of ${A.bones.hip[1].toFixed(2)}`);
+  }
+  t.ok(none(), `${n} times down and up again, never through the ground${told()}`);
+  clear();
+}
+
+// ------------------------------------------------------------------ the pigeon --
+{
+  const F = local('pigeon', (_t, c) => { c.pace = 0.45; }, 3, { warm: 2 }), v = []; for (let i = 1; i < F.length; i++) v.push((Math.hypot(F[i].marks[0][0] - F[i - 1].marks[0][0], F[i].marks[0][2] - F[i - 1].marks[0][2]) * 120) / 0.45);
+  const held = v.filter((q) => q < 0.2).length / v.length, most = Math.max(...v), s = steps(F); let thrusts = 0; for (let i = 1; i < v.length; i++) if (v[i] > 1 && v[i - 1] <= 1) thrusts++;
+  t.ok(held > 0.35 && most > 1.7 && Math.abs(thrusts - s.lands.length) <= 1, `a pigeon holds its head still for ${Math.round(held * 100)} % of its walk, thrusts it forward ${thrusts} times in ${s.lands.length} steps, up to ${most.toFixed(1)} times as fast as it goes`);
+}
+
+// ------------------------------------------------------------ goat and carousel --
+{
+  const b = new Billy(), q = b.quad, H = 1 / 60, long = (l) => { const d = (i, j) => Math.hypot(...[0, 1, 2].map((e) => l.p[i][e] - l.p[j][e])); return (d(1, 2) + d(2, 3) + d(3, 4)) * q.P.size; }; let x = 0, y = 0, vy = 0, far = 0, when = '', wild = false;
+  for (let i = 0; i < 420; i++) {
+    const s = i * H, v = Math.min(14, 4 + s * 4); if (i === 200 || i === 330) vy = 8; if (y > 0 || vy > 0) { y += vy * H; vy -= 14 * H; if (y <= 0) { y = 0; vy = 0; } }
+    x += v * H; q.aloft = y > 0; q.climb = vy; b.update(H, x, y, 0, 0, () => 0, {}, true);
+    if (i > 30) for (const l of q.k.legs) { const A = q.P.at(l.j[1], ...l.p[1]), a = [A.x, A.y, A.z], B = q.P.at(l.j[4], ...l.p[4]), e = Math.hypot(B.x - a[0], B.y - a[1], B.z - a[2]) / long(l); if (e > far) { far = e; when = `${s.toFixed(2)} s`; } }
+    if (!Object.values(b.seat()).every((e) => Math.abs(e) < 1)) wild = true;
+  }
+  t.ok(far < 1.03 && !wild, `the goat runs, jumps and lands without a leg longer than it is (${(far * 100).toFixed(0)} % at ${when}), and the saddle stays under its rider`);
+  const c = stride('zebra', Z.zebra(0.6), 8, 0.3), h = new Herd([freeze(c.beast, 1)], [0, 0, 0], 3), B = h.beasts[0]; B.x = 5; B.y = 1; B.a = Math.PI / 2; h.sync(); const D = h.data;
+  t.ok(Math.abs(D[3] - 5) < 1e-6 && Math.abs(D[7] - 1) < 1e-6 && Math.abs(D[2] - 1) < 1e-6 && Math.abs(D[5] - 1) < 1e-6, 'a carved animal of the carousel has a place and shows');
+}
+
+// ---------------------------------------------------------------------- cost --
+{
+  const all = four.map((k) => { const A = animal(k); return { q: A.body.move(1), want: posture(A, 'stand')(0).want, v: KINDS[k].speed, x: 0 }; }); for (const a of all) a.q.place(0, 0, 0, 0, () => 0);
+  const go = (n) => { for (let i = 0; i < n; i++) for (const a of all) { a.x += a.v / 60; a.q.want = a.want; a.q.update(1 / 60, a.x, 0, 0, 0, () => 0); } }; go(150); const c = process.cpuUsage(); go(600); const d = process.cpuUsage(c), us = (d.user + d.system) / 600 / all.length;
+  t.ok(us < 120, `one walking animal takes ${us.toFixed(0)} microseconds a frame`);
+}
+t.done();

@@ -13,11 +13,13 @@ export interface Skeleton {
   /** Right fore, left fore, right hind, left hind. */ legs: Leg[]; soles: V3[]; /** From the sole to the tip of the toes and to the heel, fore and hind. */ tips: [number, number]; heels: [number, number];
   /** Middle between the hips and between the shoulders. */ hip: V3; sho: V3;
   /** How high hips and shoulders lie when the belly is on the ground. */ lie: [number, number];
-  /** Outline of the hindquarters, seen from the hips: what an animal sits on. */ rump: [number, number][]; /** Which way a hand points, as it is drawn: the angle upward from straight ahead. */ palm: number; /** Half the thickness of the tail at its joints. */ tube: number[];
+  /** Outline of the hindquarters, seen from the hips: what an animal sits on. */ rump: [number, number][]; /** Which way a hand points, as it is drawn: the angle upward from straight ahead. */ palm: number; /** Lower outline of the tail piece by piece, seen from the joint each hangs on. What lies close around the next joint belongs to the piece before it. */ tube: [number, number][][];
   /** Lower outline of skull and jaw, seen from the joint of the skull: what must not go into the ground. */ under: [number, number][];
   /** Tip of the nose or bill, joints of the neck with the skull's last, and how long it is. */ mouth: V3; line: V3[]; long: number; trunk?: Trunk; thick?: number[];
   /** Everything else that only follows something: [joint, what it hangs on]. */ ties: [number, number][];
 }
+/** Coat of long hair, as in zoo/rig.ts. On a jaw it is a beard, and that gives way to the ground. */
+const SHAG = 7;
 /** Where the small of the back lies between hips and shoulders. */
 export const LOIN = 0.42;
 
@@ -94,23 +96,23 @@ export function skeleton(m: Model, legs: LegPlan[], o: { tail?: number; trunk?: 
     const k = Math.min(1, (u - i + soft / 2) / soft), up = i ? c[i - 1] : first;
     return k >= 1 ? [c[i], c[i], 0] : [up, c[i], k];
   };
-  let mouth: V3 = [-1e9, 0, 0]; const belly: [number, number][] = [];
+  let mouth: V3 = [-1e9, 0, 0]; const brow = id.eyes === undefined ? 1e9 : old[id.eyes].y, belly: [number, number][] = [];
   for (let i = 0; i < m.v; i++) {
     const w = m.rig[i * 3 + 2], a = m.rig[i * 3 + (w > 0.999 ? 1 : 0)], b = m.rig[i * 3 + (w < 0.001 ? 0 : 1)], x = m.pos[i * 3], y = m.pos[i * 3 + 1];
     let r: [number, number, number];
     if (a === B0 && b === B0) { r = back(x); belly.push([x, y]); } else if (tt && (a === t1 || a === t2 || b === t1 || b === t2)) r = chain(tail, body, tt.where(x, y), tt.L, 0.9); else r = [a === B0 ? chest : map.get(a)!, b === B0 ? chest : map.get(b)!, w];
     m.rig[i * 3] = r[0]; m.rig[i * 3 + 1] = r[1]; m.rig[i * 3 + 2] = r[2];
-    if (a === HD && b === HD && x > mouth[0]) mouth = [x, y, 0];
+    if (a === HD && b === HD && x > mouth[0] && y < brow) mouth = [x, y, 0]; // horns may reach farther ahead
   }
   /** Points that can be the lowest when a shape is tilted by anything from a to b. */
   const lowest = (pts: [number, number][], a: number, b: number) => { const out: [number, number][] = []; for (let w = a; w <= b + 1e-6; w += 0.25) { let best = pts[0] ?? [0, 0], l = 1e9; for (const q of pts) { const h = q[0] * Math.sin(w) + q[1] * Math.cos(w); if (h < l) { l = h; best = q; } } if (!out.includes(best)) out.push(best); } return out; };
-  const face: [number, number][] = [], hand: [number, number][] = [], F4 = names.fr4, tube = tail.map(() => 0); for (let i = 0; i < m.v; i++) { const j = m.rig[i * 3], x = m.pos[i * 3], y = m.pos[i * 3 + 1]; if ((j === head || j === jaw) && m.rig[i * 3 + 2] < 0.5) face.push([x - J[head].x, y - J[head].y]); if (j === F4) hand.push([x, y]);
-    const w = m.rig[i * 3 + 2], t = tail.indexOf(w > 0.5 ? m.rig[i * 3 + 1] : j); if (t >= 0) tube[t] = Math.max(tube[t], Math.abs(m.pos[i * 3 + 2])); }
+  const face: [number, number][] = [], hand: [number, number][] = [], F4 = names.fr4, wag: [number, number][][] = tail.map(() => []); for (let i = 0; i < m.v; i++) { const j = m.rig[i * 3], x = m.pos[i * 3], y = m.pos[i * 3 + 1]; if ((j === head || (j === jaw && m.col[i * 4 + 3] !== SHAG)) && m.rig[i * 3 + 2] < 0.5) face.push([x - J[head].x, y - J[head].y]); if (j === F4) hand.push([x, y]);
+    const w = m.rig[i * 3 + 2], t = tail.indexOf(w > 0.5 ? m.rig[i * 3 + 1] : j); if (t >= 0) { const e = Math.hypot(x - J[tail[t]].x, y - J[tail[t]].y) > (0.33 * tt!.L) / tail.length ? t : t - 1; if (e >= 0) wag[e].push([x - J[tail[e]].x, y - J[tail[e]].y]); } }
   m.joints.length = 0; m.joints.push(...J);
   for (const k of Object.keys(m.id)) delete m.id[k];
   Object.assign(m.id, names);
   // Lying down, the belly rests on the ground with its lowest edge under the middle of the back.
   const lies = rests(belly, (hip[0] + sho[0]) / 2), low0 = lies(hip[0]), low1 = Math.min(lies(sho[0]), low0 + 0.3);
   const line = [...neck, head].map((j): V3 => [J[j].x, J[j].y, 0]);
-  return { joints: J, body, loin, chest, neck, head, jaw, eyes, ears, tail, legs: L, soles, under: lowest(face, -2.4, 1.2), rump: lowest(belly.filter((q) => q[0] < hip[0] + 0.6 * wide).map(([x, y]) => [x - hip[0], y - hip[1]]), -0.5, 2), palm: along(hand), tube, tips: [F[0].tip, H[0].tip], heels: [F[0].heel, H[0].heel], hip, sho, lie: [hip[1] - low0, sho[1] - low1], mouth, line, long: line.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - line[i][0], q[1] - line[i][1]), 0), trunk: o.trunk, thick: o.thick, ties };
+  return { joints: J, body, loin, chest, neck, head, jaw, eyes, ears, tail, legs: L, soles, under: lowest(face, -2.4, 1.2), rump: lowest(belly.filter((q) => q[0] < hip[0] + 0.6 * wide).map(([x, y]) => [x - hip[0], y - hip[1]]), -0.5, 2), palm: along(hand), tube: wag.map((p) => (p.length ? lowest(p, -1.5, 1.5) : [])), tips: [F[0].tip, H[0].tip], heels: [F[0].heel, H[0].heel], hip, sho, lie: [hip[1] - low0, sho[1] - low1], mouth, line, long: line.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - line[i][0], q[1] - line[i][1]), 0), trunk: o.trunk, thick: o.thick, ties };
 }

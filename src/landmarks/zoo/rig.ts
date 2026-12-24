@@ -35,6 +35,7 @@ interface LoftOpts {
   mark?: (x: number, y: number, z: number, ring: number) => [number, number];
   /** Direction the width is measured in at the first ring. */
   side?: V3;
+  /** The last ring lies flat, as the sole of a hoof does. */ flat?: boolean;
 }
 
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -85,6 +86,7 @@ export class Model {
       const a = rings[Math.max(0, i - 1)], b = rings[Math.min(N - 1, i + 1)], d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(d[0], d[1], d[2]) || 1;
       dir.push(d.map((q) => q / l));
     }
+    if (o.flat) dir[N - 1] = [0, -1, 0];
     let s: number[] = o.side ?? (Math.hypot(dir[0][0], dir[0][1]) < 0.05 ? [1, 0, 0] : [0, 0, 1]);
     for (let i = 0; i < N; i++) {
       const u = dir[i], k = s[0] * u[0] + s[1] * u[1] + s[2] * u[2];

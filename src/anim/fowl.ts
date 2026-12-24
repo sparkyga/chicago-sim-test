@@ -58,7 +58,7 @@ export interface FowlManner extends Style {
   /** How much the hips sink when it walks, in hip heights, so that the legs have room to swing. */ crouch: number;
   /** Stiffness of the neck. */ neck?: number;
 }
-const base: FowlManner = { lag: 0.5, trot: 1e9, gallop: 1e9, leap: 'gallop', stride: 1.6, swing: 0.85, lift: [0.2, 0.2], turn: 0.8, reach: 1.5, narrow: 1, bob: 0.4, waddle: 0.05, level: 0.2, beat: 5, power: 0.8, stretch: 0.3, busy: 1, flick: 1, trail: 0.5, flare: 0.7, crouch: 0.05 };
+const base: FowlManner = { lag: 0.5, trot: 1e9, gallop: 1e9, leap: 'gallop', stride: 1.6, quick: 1, swing: 0.85, lift: [0.2, 0.2], turn: 0.8, reach: 1.5, narrow: 1, bob: 0.4, waddle: 0.05, level: 0.2, beat: 5, power: 0.8, stretch: 0.3, busy: 1, flick: 1, trail: 0.5, flare: 0.7, crouch: 0.05 };
 export const fowlManner = (o: Partial<FowlManner>): FowlManner => ({ ...base, ...o });
 
 /** What a bird holds. Lengths in lengths of its neck, seen from where the head is at rest unless something else is said. */

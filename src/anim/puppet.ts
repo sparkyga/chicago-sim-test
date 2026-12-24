@@ -141,6 +141,8 @@ export class Reach {
   x = 0; y = 0; z = 0;
 }
 
+/** Bend that is left in a hock at full stretch. */
+const STRAIGHT = 0.08;
 /** Works out how a leg bends to reach from H to F. Gives by how much it was too short, in metres.
  *  A hind leg folds like a pantograph: thigh and cannon stay side by side. In a foreleg the cannon follows the forearm, and the wrist gives way only when asked to. */
 export function limb(S: number, L: Leg, q: Reach) {
@@ -163,6 +165,9 @@ export function limb(S: number, L: Leg, q: Reach) {
     const w = Math.acos(clamp((m * m + d * d - l2 * l2) / (2 * m * d)));
     a1 = w - Math.atan2(v, u); a3 = a1 + e;
     a2 = Math.atan2(-m * Math.sin(w), d - m * Math.cos(w));
+    if (l3 && a3 - a2 < STRAIGHT) { // a hock stretches as far as a straight line and no farther; from there on the knee alone gives
+      const U = l2 + l3 * Math.cos(STRAIGHT), V = l3 * Math.sin(STRAIGHT), M = Math.hypot(U, V); d = Math.min(d, (l1 + M) * 0.9995); a1 = Math.acos(clamp((l1 * l1 + d * d - M * M) / (2 * l1 * d))); a2 = Math.atan2(-l1 * Math.sin(a1), d - l1 * Math.cos(a1)) - Math.atan2(V, U); a3 = a2 + STRAIGHT;
+    }
   } else {
     const e = l3 ? lean(C, D) - lean(B, C) - q.fold : 0, u = l2 + l3 * Math.cos(e), v = l3 * Math.sin(e), m = Math.hypot(u, v);
     d = Math.min((l1 + m) * 0.9995, Math.max(Math.abs(l1 - m) * 1.001 + 1e-6, d));
