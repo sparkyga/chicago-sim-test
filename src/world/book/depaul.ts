@@ -48,4 +48,16 @@ export const depaul: Page[] = [
   { at: [-349, -1288], what: 'Sampson Apartments, 2720 N Sheffield: the second tower, like the first', kind: 'modern', floors: 10, wall: 0x7b5f54, round: true, trim: 'grey', frame: 'white', win: 'pair', head: 'none', top: 'coping', edge: 'none', marks: [], bay: 'none', porch: 'canopy', flat: true },
   // Garages in the yard of the row houses on Fullerton, which touch them.
   { at: [-181, -566], what: 'Garages behind 923 W Fullerton', made: true }, { at: [-168, -567], what: 'Garages behind 919 W Fullerton', made: true },
+  { at: [-199, -845], what: 'Elevate, 2518 N Lincoln, 2017: ten storeys, a grid of red panels and glass round a court', kind: 'modern', floors: 10, high: 35.4, wall: 0x93493c, round: true, flat: true, made: true },
+  // Racine Avenue: offices of the university in old houses.
+  { at: [-676, -537], what: '2347 N Racine: orange brick with stone bands', kind: 'brick', floors: 2, wall: 0x8f5238, made: true },
+  { at: [-678, -531], what: '2343 N Racine: black brown brick, a white bay', kind: 'brick', floors: 2, wall: 0x43332f, made: true },
+  { at: [-676, -515], what: '2339 to 2341 N Racine: red brick for two families', kind: 'brick', floors: 2, wall: 0x893f34, made: true },
+  { at: [-676, -497], what: '2333 to 2335 N Racine: yellow brick', kind: 'brick', floors: 2, wall: 0x937a55, made: true },
+  // From the National Register: what they were built for and when. No pictures, so colours stay those of the rules.
+  { at: [-473, -632], what: 'Factory at 2401 N Seminary, about 1909', kind: 'industrial', floors: 2, round: true, flat: true },
+  { at: [-272, -735], what: 'Common Sense Novelty Company, 2435 N Sheffield, 1909, flats today', kind: 'industrial', flat: true },
+  // Lincoln Avenue around Elevate, seen in the pictures of its architects.
+  { at: [-153, -827], what: '2506 to 2516 N Lincoln: three storeys of yellow brown brick, shops under black awnings', kind: 'store', floors: 3, wall: 0x86684a, trim: 'limestone', frame: 'white', win: 'pair', head: 'none', top: 'coping', set: 1, bay: 'none', shop: true },
+  { at: [-144, -868], what: '2519 N Lincoln: tan plaster in steps with terraces over a floor of brick', kind: 'modern', floors: 4, wall: 0xbba98a, round: true, trim: 'brown', frame: 'brown', win: 'wide', head: 'none', top: 'coping', shop: true },
 ];
