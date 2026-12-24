@@ -20,7 +20,7 @@ const { min, max, abs, hypot, PI, exp } = Math, B0 = builder();
 const SEATS = MID - 5 * 0.54;
 /** What he has reached: 0 nobody has met him, 1 on the first wall, 2 at the long wall, 3 past the bar, 4 over Waveland Avenue, 5 with a daisy. */
 const STAGE = 'walk:at';
-const WHITE = [0.93, 0.97, 1] as const, NEON = [1, 0.13, 0.07] as const, ORANGE = [1, 0.21, 0.02] as const;
+const WHITE = [0.93, 0.97, 1] as const, ENAMEL = [0.7, 0.72, 0.72] as const, NEON = [1, 0.13, 0.07] as const, ORANGE = [1, 0.21, 0.02] as const;
 
 /** Somebody flat: a body or a hand, its sheet, and where that is. */
 class Actor {
@@ -68,7 +68,7 @@ export class Tale {
   private reach(n: number) { if (n > this.stage) { this.g.store.data.counts[STAGE] = n; this.g.store.touch(); } this.g.quests.step(ID, n >= 5 ? 3 : n >= 2 ? 2 : 1); }
   get done() { return this.g.quests.has(ID); }
 
-  reset() { this.tale = null; this.also.length = 0; this.M.show = this.H.show = this.N.show = this.ROW.show = false; this.edge = this.back = 0; this.A = 0; this.up = false; SET.bar = 0; this.count = 0; this.man.proud = 1; this.man.look.flower = 0; this.man.look.plain = false; this.man.look.reach = undefined; this.man.held = this.she.held = null; this.M.tint(WHITE); this.ride = { d: 0, on: false, busy: false, lean: 0, wave: 0, t: 0, S: 0 }; this.now = 'nothing'; this.g.claims.give('musicbox', ID); if (!this.done) this.rest(); }
+  reset() { this.tale = null; this.finishing = this.lit = false; this.perch = 0; this.also.length = 0; this.M.show = this.H.show = this.N.show = this.ROW.show = false; this.edge = this.back = 0; this.A = 0; this.up = false; SET.bar = 0; this.count = 0; this.man.proud = 1; this.man.look.flower = 0; this.man.look.plain = false; this.man.look.reach = undefined; this.man.held = this.she.held = null; this.M.tint(WHITE); this.ride = { d: 0, on: false, busy: false, lean: 0, wave: 0, t: 0, S: 0 }; this.now = 'nothing'; this.g.claims.give('musicbox', ID); if (!this.done) this.rest(); }
 
   frame(dt: number) {
     const { g } = this, P = g.player;
@@ -106,7 +106,7 @@ export class Tale {
     // The two on their doors.
     const [lx, , lz] = B0.local(P.x, P.y, P.z);
     if (lx > -14 && lx < 24 && lz > -2 && lz < 16) {
-      const busy = this.lit; if (busy) { this.he.update(dt); this.she.update(dt); }
+      const busy = this.lit; this.HE.tint(busy ? WHITE : ENAMEL); this.SHE.tint(busy ? WHITE : ENAMEL); if (busy) { this.he.update(dt); this.she.update(dt); }
       this.he.draw(this.HE.flat.ink.clear()); this.HE.lay(this.he.S);
       if (!this.done || this.finishing) { this.she.draw(this.SHE.flat.ink.clear()); this.SHE.flat.hole.set(AT.velvet - this.she.S - this.SHE.at.off, 9e3, 9e3, 9e3); this.SHE.lay(this.she.S); } else this.SHE.flat.hide();
     } else { this.HE.flat.hide(); this.SHE.flat.hide(); }

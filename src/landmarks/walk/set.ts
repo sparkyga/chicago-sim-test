@@ -62,11 +62,11 @@ export function doorSet(): Built {
   for (const [x, blue] of [[AT.him, 0x1f56a0], [AT.her, 0x1f56a0]] as const) {
     F.bar(x - 0.45, 0, x + 0.45, 2.22, 0, 0.06, 0xd6a441, M.GLOSS); F.bar(x - 0.4, 0.02, x + 0.4, 2.16, 0.06, 0.075, 0x4a2a1a); // frame, leaf
     F.bar(x - 0.37, 0.1, x + 0.37, 1.98, 0.075, 0.088, 0xd6a441, M.GLOSS); F.bar(x - 0.35, 0.12, x + 0.35, 1.96, 0.088, 0.094, blue); // a plate of enamel, as large as life
-    F.bar(x + (x < 15.4 ? -0.35 : 0.29), 2.02, x + (x < 15.4 ? -0.29 : 0.35), 2.1, 0.075, 0.1, 0xd6a441, M.GLOSS);
+{ const u = x < 15.4 ? x - 0.415 : x + 0.415; F.bar(u - 0.018, 1.0, u + 0.018, 1.2, 0.06, 0.13, 0xd6a441, M.GLOSS); } // handles, on the outer sides
   }
   const root = B.group();
-  const N = new Face(S, 0, BACK, AT.panel, 1, 0); art.on(N, art.paint(400, 300, (c, w, h) => { c.fillStyle = '#fbf4e0'; c.fillRect(-4, -4, w + 8, h + 8); c.fillStyle = '#23395d'; c.textAlign = 'center'; c.textBaseline = 'middle'; for (const [t, y, k] of [['Ladies:', 0.24, 0.19], ['she is out.', 0.47, 0.19], ['Same door.', 0.7, 0.19]] as const) { c.font = `italic 600 ${h * k}px Georgia, serif`; c.fillText(t, w / 2, h * y); } c.font = `italic 600 ${h * 0.1}px Georgia, serif`; c.fillText('Dot', w * 0.8, h * 0.89); }), AT.her - 0.2, 1.12, AT.her + 0.2, 1.42, 0.1);
-  const paper = art.mesh(); root.add(paper);
+  const N = new Face(S, 0, BACK, AT.panel, 1, 0); art.on(N, art.paint(400, 300, (c, w, h) => { c.fillStyle = '#fbf4e0'; c.fillRect(-4, -4, w + 8, h + 8); c.fillStyle = '#23395d'; c.textAlign = 'center'; c.textBaseline = 'middle'; for (const [t, y, k] of [['Ladies:', 0.24, 0.19], ['she is out.', 0.47, 0.19], ['Same door.', 0.7, 0.19]] as const) { c.font = `italic 600 ${h * k}px Georgia, serif`; c.fillText(t, w / 2, h * y); } c.font = `italic 600 ${h * 0.1}px Georgia, serif`; c.fillText('Dot', w * 0.8, h * 0.89); }), AT.her - 0.27, 1.1, AT.her + 0.27, 1.505, 0.1);
+  const paper = art.mesh(0.3); root.add(paper);
   return { root, update: () => { paper.visible = SET.out; } };
 }
 

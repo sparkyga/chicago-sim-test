@@ -31,6 +31,7 @@ const from = async (stage) => { await start(stage); await s.put(...begin[stage],
   let bad = ''; for (const [stage, now] of [[0, 'seen'], [0, 'in the light'], [0, 'ride'], [2, 'chase'], [2, 'letter'], [3, 'curb'], [5, 'doors'], [5, 'two']]) {
     await from(stage); const r = walk({ until: () => T.now === now }); s.run(0.4); await s.put(400, -2200, 0); s.run(1);
     if (T.now !== 'nothing' && T.now !== now || T.root.visible || g.claims.by('musicbox') === 'walk' || g.stage.scene.getObjectByName('walk')) bad += ` ${now}(${T.now}, ${T.root.visible}, ${g.claims.by('musicbox')})`;
+    if (T.finishing || T.lit || T.perch) bad += ` ${now} leaves a flag`;
     if (r.time > 400) bad += ` ${now} never came`;
   }
   t.ok(!bad, `a teleport out of eight moments leaves nothing behind${bad}`);
