@@ -29,5 +29,6 @@ export function westtown(g: Game) {
   gone(T.CORNER); group(g, 'whitecorner', -1373, 1874, 'chunk', T.whiteCorner); gone(T.GLAZED); group(g, 'glazedbank', -1363, 1817, 'chunk', T.glazed, T.bankFront);
   for (const r of [T.BROWNONE, T.GABLED, T.GLASSED, T.STRIPED]) gone(r); group(g, 'divisionrow', -1419, 1876, 'chunk', T.divisionRow); group(g, 'noblesquare', -1284, 1872, 'chunk', T.squareEnds);
   gone(N.LOFT); group(g, 'paintedloft', -1447, 707, 'chunk', N.paintedLoft); gone(N.SLATS); group(g, 'slats', -1325, 1065, 'chunk', N.slats); gone(N.SILVER, [-1351.5, 991.6]); group(g, 'silver', -1350, 970, 'chunk', N.silver);
+  gone(H.PRIORY); group(g, 'kostkapriory', -964, 1558, 'chunk', H.priory);
   gone(BATH); grounds(g);
 }
