@@ -86,13 +86,23 @@ export class Crowd {
   private taker: [number, number, number] | null = null;
   /** Over the shelf, or nobody behind the counter would see who gets it. A child has both arms up as far as they go. */
   private reach(o: One): [number, number, number] { const [x, z] = this.at(o), [a, y] = o.kid ? KID : HELD; return [x - a, y, z]; }
-  /** The one in front has it from second `t` on. If it is wrong, it comes back at `back`. Then they leave, and the rest moves up; a new one comes who is a child if `kid`. */
+  /** The one in front has it from second `t` on. If it is wrong, it comes back. Then they leave, and the rest moves up; a new one comes who is a child if `kid`. */
   take(t: number, beat: number, wrong: boolean, kid: boolean) {
-    const o = this.all.shift()!; this.all.push(o); this.taker = this.reach(o); this.later.push({ t: t + 0.05, f: () => { if (!wrong) this.taker = null; } }, { t: t + 1.3 * beat, f: () => { this.taker = null; } });
-    o.took = t; o.lead = min(0.55, max(0.12, t - this.T)); o.gives = wrong ? t + 0.95 * beat : Infinity; o.leaves = t + (wrong ? 1.45 : 1.25) * beat;
-    this.go(o, [...OFF], o.leaves, o.leaves + max(2.0, 4 * beat));
+    const o = this.next(); this.taker = this.reach(o); this.later.push({ t: t + 0.05, f: () => { if (!wrong) this.taker = null; } }, { t: t + 1.3 * beat, f: () => { this.taker = null; } });
+    o.took = t; o.lead = min(0.55, max(0.12, t - this.T)); o.gives = wrong ? t + 0.95 * beat : Infinity;
+    this.off(o, t + (wrong ? 1.45 : 1.25) * beat, t + 0.9 * beat, beat, kid);
+  }
+  /** Nothing for the one in front: they leave at second `t`. Everybody in the line belongs to one hot dog, so whoever's will not come any more has to go, or a child would be at the
+   *  window when somebody else's is on the counter. */
+  quit(t: number, beat: number, kid: boolean) { this.off(this.next(), t, t + 0.3 * beat, beat, kid); }
+  /** The same while nobody looks. */
+  skip(kid: boolean) { this.become(this.next(), kid); }
+  private next() { const o = this.all.shift()!; this.all.push(o); return o; }
+  /** Somebody leaves at `t`, the others follow one after the other from `then` on. */
+  private off(o: One, t: number, then: number, beat: number, kid: boolean) {
+    o.leaves = t; this.go(o, [...OFF], t, t + max(2.0, 4 * beat));
     this.later.push({ t: o.t1, f: () => { this.free(o); o.took = o.gives = o.leaves = Infinity; this.become(o, kid); this.put(o, IN); this.go(o, [this.line[5]], this.T, this.T + 1.6); } });
-    this.all.slice(0, 5).forEach((q, i) => { const s = i ? t + (0.9 + 0.35 * i) * beat : o.leaves + 0.12 * beat; this.go(q, [this.line[i]], s, s + (i ? 1.7 : 1.25) * beat); });
+    this.all.slice(0, 5).forEach((q, i) => { const s = i ? then + 0.35 * i * beat : t + 0.12 * beat; this.go(q, [this.line[i]], s, s + (i ? 1.7 : 1.25) * beat); });
   }
   private later: { t: number; f: () => void }[] = [];
   private forget() { this.later.length = 0; this.taker = null; }
