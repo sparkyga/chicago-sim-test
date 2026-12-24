@@ -1,6 +1,6 @@
 # Towers along the lake, Irving Park Road to Fullerton Avenue
 
-112 pages in `src/world/book/towersnorth.ts`: 100 of the 102 buildings on the worklist (the Brewster and the Century were made by others), and 12 more, mostly tall houses one row behind the Drive. Made by hand: `src/landmarks/hoods/towersnorth.ts`, `towersnorth-doors.ts` (court of 3550, canopies), `towersnorth-kit.ts` (piers, mansards, dormers, balconies, skins of glass on a mapped tower). Pictures: `hood-towersnorth-skyline.jpg`, `hood-towersnorth-near.jpg`. Scores are my own, from comparing with the photos.
+111 pages in `src/world/book/towersnorth.ts`: 100 of the 102 buildings on the worklist (the Brewster and the Century were made by others), and 11 more, mostly tall houses one row behind the Drive. Made by hand: `src/landmarks/hoods/towersnorth.ts`, `towersnorth-doors.ts` (court of 3550, canopies), `towersnorth-kit.ts` (piers, mansards, dormers, balconies, skins of glass on a mapped tower). Pictures: `hood-towersnorth-skyline.jpg`, `hood-towersnorth-near.jpg`. Scores are my own, from comparing with the photos.
 
 From beyond the detailed blocks one extra mesh stands in for everything made by hand (`Standins`), without small parts. So mansards, crowns and the tower of 2550 are there from the lake too.
 
@@ -32,12 +32,12 @@ From beyond the detailed blocks one extra mesh stands in for everything made by 
 
 ## Second round: pages without a sure photo
 
-46 pages at the end of the file. The page says itself what is not known.
+45 pages at the end of the file. The page says itself what is not known.
 
 | Kind of source | Buildings | Score |
 |---|---|---|
 | a photo, or surely recognised in one | 2950 N Sheridan, The Park Lincoln, Lake Park Plaza | 6 |
-| recognised in a roof panorama by bearing, so perhaps the neighbor | The Barry, 3000, 3101 and 2970 N Sheridan, 2756 and 2738 N Pine Grove, 426 W Belmont, 415 W Fullerton | 5 |
+| recognised in a roof panorama by bearing, so perhaps the neighbor | The Barry, 3000, 3101 and 2970 N Sheridan, 2756 and 2738 N Pine Grove, 426 W Belmont | 5 |
 | only the survey and the records: storeys, height, free on all sides; **colour guessed** | 18 pages with the word guessed, among them 420, 500 and 510 W Belmont, 3639 N Pine Grove, 533 W Barry, 2450 N Lakeview | 4 |
 | the same, brick left to the rules | 18 pages, among them The Eddystone, 2912 and 2920 N Commonwealth, 415 W Aldine | 4 |
 

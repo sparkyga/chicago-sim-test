@@ -112,7 +112,6 @@ export const towersnorth: Page[] = [
   { at: [661.7, -2622.8], what: '434 W Roscoe, 1931: 14 storeys, brick by the rules', kind: 'towerOld', floors: 14, round: true },
   { at: [752.2, -2056.5], what: '433 W Briar, 1930: 12 storeys, brick by the rules', kind: 'towerOld', floors: 12, round: true },
   { at: [878.8, -792.9], what: '2450 N Lakeview, 1924, by Howard Van Doren Shaw: twelve apartments, one to a floor; pale stone guessed', kind: 'towerOld', floors: 12, wall: 0xd6cbb6, roof: 0xa9a294, round: true, trim: 'limestone', win: 'tall' },
-  { at: [827.7, -600.4], what: 'Fullerton Parkway Towers, 415 W Fullerton: tall old house of buff brick, seen from a roof in 1997', kind: 'towerOld', floors: 18, wall: 0xc6ab88, roof: 0xa9a294, round: true, trim: 'limestone', win: 'tall' },
   { at: [117.4, -3987], what: '732 W Bittersweet, 1933: 13 storeys, brick by the rules', kind: 'towerOld', floors: 14, round: true },
   { at: [733.5, -2004.8], what: '440 W Barry, 1935: 11 storeys, brick by the rules', kind: 'towerOld', floors: 7, round: true },
   { at: [392.9, -834.9], what: '629 W Deming, 1930: 10 storeys, brick by the rules', kind: 'towerOld', floors: 7, round: true },
