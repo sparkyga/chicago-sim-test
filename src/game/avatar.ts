@@ -112,7 +112,7 @@ export class Avatar {
     if (gait === 'ride' && m) {
       this.turnTo(m.motion);
       m.motion.sample(m.t, b); b.solve();
-      const c = m.motion.grips; this.free(); p.grip = this.both; this.both[0] = m.grip ?? c?.[0] ?? 0.35; this.both[1] = m.grip ?? c?.[1] ?? 0.35;
+      const c = m.motion.grips; this.free(); p.grip = this.both; this.both[0] = m.grip ?? c?.[0] ?? 0.35; this.both[1] = m.grip ?? c?.[1] ?? 0.35; p.point = m.motion.points && this.aimed(m.motion.points);
     } else if (gait === 'ride') {
       const q = extra.pose!, other = this.turnTo(`ride${signature(q)}`), leap = extra.exact && !other && max(gap(p.hands[0], q.hands[0]), gap(p.hands[1], q.hands[1]), gap(p.hip, q.hip)) > 0.45;
       if (leap) this.change(0.2); // from one thing to another after all
@@ -134,6 +134,8 @@ export class Avatar {
     this.blended(dt); this.display(dt);
   }
   private both: [number, number] = [0.35, 0.35]; private step = 0;
+  private ends: [number, number] = [0, 0];
+  private aimed(p: readonly [number, number]) { this.ends[0] = p[0]; this.ends[1] = p[1]; return this.ends; }
   /** Nothing in the hands and nothing to point at, until somebody says so. */
   private free() { const p = this.now; for (const i of [0, 1] as const) { p.bend![i] = p.bar![i] = p.palm![i] = p.tips![i] = null; } p.grip = p.point = undefined; p.seat = false; }
 
@@ -177,6 +179,8 @@ export class Avatar {
     }
     this.grown = max(0, this.grown - dt / 0.12);
     if (m.running) { this.now.grip = this.both; this.both[0] = this.held ? 0.85 : 0.72; this.both[1] = 0.72; } // loose fists
+    const w = m.playing; // a gesture on the way has its own hands
+    if (w?.grips) { this.now.grip = this.both; for (const i of [0, 1] as const) this.both[i] = !i && this.held ? 0.85 : w.grips[i]; if (w.points) this.now.point = this.aimed(w.points); }
   }
   private sight = { yaw: 0, pitch: 0 };
 

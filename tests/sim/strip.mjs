@@ -47,7 +47,7 @@ Object.assign(globalThis, { THREE, X, stand: avatar.stand, HIP: avatar.HIP, ANKL
 
 let sim = null, SCENES = null;
 const kinds = {
-  async emote(s) { await ready; const [id, n = '0'] = s.split('#'), e = of(EMOTES, id, 'gesture'), m = e.motion?.(Number(n)); let q = 0; return solo(`emote:${s}`, (e.length ?? 3) + 0.3, (A, dt, t) => { if (!q++) for (let i = 0; i < 40; i++) A.update(1 / FPS, 'stand', 0); if (e.length && t > e.length) A.update(dt, 'stand', 0); else A.update(dt, 'ride', 0, m ? { motion: { motion: m.motion, t: t + (m.from ?? 0) } } : { pose: e.pose(t) }); }); },
+  async emote(s) { await ready; const [id, n = '0'] = s.split('#'), e = of(EMOTES, id, 'gesture'), m = e.motion?.(Number(n)); let q = 0, gear; return solo(`emote:${s}`, (e.length ?? 3) + 0.3, (A, dt, t) => { if (!q++) { for (let i = 0; i < 40; i++) A.update(1 / FPS, 'stand', 0); gear = e.gear?.(A); } e.aim?.(Number(opt.left ?? 0), Number(opt.up ?? 0)); if (e.length && t > e.length) A.update(dt, 'stand', 0); else A.update(dt, 'ride', 0, m ? { motion: { motion: m.motion, t: t + (m.from ?? 0) } } : { pose: e.pose(t) }); gear?.update(t, dt); }); },
   async gait(s) { await ready; const [g, v = '0', style] = s.split('@'), V = Number(v); const q = solo(`gait:${s}`, g === 'stand' && Math.abs(V) > 0.3 ? 1.2 : 2, (A, dt) => A.update(dt, g, g === 'air' ? 0 : V, { vy: g === 'air' ? V : 0, style }), g === 'air' ? 0 : V); for (let i = 0; i < 90; i++) q.step(1 / FPS); q.go = 0; return q; },
   seat(id) { const d = of(VEHICLES.filter((v) => v.seat), id, 'seat'); const q = solo(`seat:${id}`, 1, (A, dt) => A.update(dt, 'ride', 0, { pose: d.seat })); for (let i = 0; i < 60; i++) q.step(1 / FPS); return q; },
   pose(s) { const v = (0, eval)(`(${s})`), f = typeof v === 'function' ? v : () => v; return solo('pose', 2, (A, dt, t) => A.snap(f(t))); },
@@ -59,13 +59,14 @@ const kinds = {
     return { name: 'body', length: 2, get go() { return go; }, step(dt) { const r = f(b, t, dt, B, rig, X, F); b.solve(); if (typeof r === 'number') go = r; t += dt; }, shot() { if (D) D.place(b); else F.set(b); return { T: triangles((D ?? F).root), J: bones(b) }; } };
   },
   /** A move made of key poses that the module given with --with exports, such as THROW. Times are those of the keys. A dark ball shows `ball`, a stick `tool`. */
-  move(id) {
+  async move(id) {
+    await ready;
     const m = X[id]; if (!m?.sample) { console.log(`No move called ${id}. There are: ${Object.keys(X).filter((k) => X[k]?.sample).join(', ')}`); process.exit(1); }
     const b = new Body(), F = new Figure(), G = new THREE.Group(), mat = new THREE.MeshLambertMaterial({ color: 0x2b3034 }), ball = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), mat), rod = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.012, 0.9, 6).translate(0, 0.45, 0), mat), up = new THREE.Vector3(0, 1, 0), d = new THREE.Vector3();
     F.dress(look); G.add(ball, rod);
     let t = 0;
     return { name: `move:${id}, ${(m.from ?? 0).toFixed(2)} to ${(m.to ?? m.length).toFixed(2)} s`, length: m.length, go: 0, off: m.from ?? 0, step(dt) { t += dt; }, shot() {
-      m.sample(t, b); b.solve(); for (const i of [0, 1]) fingers(F.bend, i, m.grips?.[i] ?? 0.3); F.set(b);
+      m.sample(t, b); b.solve(); for (const i of [0, 1]) fingers(F.bend, i, m.grips?.[i] ?? 0.3, m.points?.[i] ?? 0); F.set(b);
       const T = triangles(F.root); ball.visible = !!m.ball; rod.visible = !!m.tool;
       if (m.ball) ball.position.fromArray(m.ball); if (m.tool) { rod.position.fromArray(b.p, B.handR * 3); rod.quaternion.setFromUnitVectors(up, d.fromArray(m.tool).normalize()); }
       G.updateMatrixWorld(true); for (const o of [ball, rod]) if (o.visible) triangles(o, undefined, T);

@@ -1,7 +1,7 @@
 // Film strips of people without a browser, in a few seconds: moments in a row, seen from the sides you ask for.
 //   node tests/tools/strip.mjs out.png [options] what [what ...]
 // What:
-//   emote:wave              a gesture of the player (src/game/emotes.ts)
+//   emote:wave              a gesture of the player (src/game/emotes.ts); emote:dance#2 the third time; --left 0.8 --up 0.3 where it points
 //   gait:stand@1.3          the player's figure walking or running at that speed; also stand@1.3@old (a style from anim/gait.ts), stand@-2, air@-4 (up or down), swim@2.4, fly@17, stand@0
 //   path:leap               the player's figure led along a way, with starts, stops, turns, jumps, stairs: names in tests/sim/walker.mjs
 //   mode:walk@1.4           someone drawn by People (src/render/people.ts), with speed, or progress where the mode has one
@@ -10,7 +10,7 @@
 //   scene:bat               a moment from the game with the player in it, or scene:lorna, somebody who lives there: names in tests/sim/scenes.mjs
 //   pose:{ hip: ... }       a Pose, or a function of the time that gives one: "pose:(t) => ({ ...stand(), lean: 0.1 * t })"
 //   body:code               code that turns the bones of a Body (src/anim/rig.ts); runs every frame with b, t, dt, B, rig, X
-//   move:THROW              a move made of key poses (src/anim/keys.ts) that the module given with --with exports, with whatever is in the hand; --from and --to count from its first key
+//   move:THROW              a movement (src/anim/keys.ts, moves.ts, cut.ts, flow.ts) that the module given with --with exports, with whatever is in the hand; --from and --to count from its first key
 //   js:code                 code that runs every frame with A (an Avatar), t, dt, X
 //   game:setup;;each        the whole game without drawing: `setup` runs once and gets s from tests/sim/boot.mjs, `each` before every frame gets t, dt, s
 // Options:

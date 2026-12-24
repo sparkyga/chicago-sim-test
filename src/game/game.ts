@@ -30,6 +30,7 @@ import { Beacon } from './beacon';
 import { Claims } from './claims';
 import { Edge } from './edge';
 import { EMOTES, type Emote } from './emotes';
+import type { Gear } from './gear';
 import { Explore } from './explore';
 import { far, Finder, minutes } from './finder';
 import { Games } from './games';
@@ -91,6 +92,9 @@ export interface Act {
   game?: string;
 }
 
+/** A gesture on its way: seconds since it began, its movement, and what it has in its hands. */
+interface Making { e: Emote; t: number; m?: ReturnType<NonNullable<Emote['motion']>>; gear?: Gear; walk?: boolean; playing?: boolean }
+
 /** Everything that happens in the world each frame. */
 export class Game {
   readonly player: Player;
@@ -134,9 +138,13 @@ export class Game {
   readonly onSettings: ((s: Settings) => void)[] = [];
   /** What modules draw on both maps: pins, and one line such as a race course. */
   readonly marks: Layer[] = [];
-  /** The gesture being made. */
-  emote: { e: Emote; t: number; m?: ReturnType<NonNullable<Emote['motion']>> } | null = null;
+  /** The gesture being made. With `walk` the player has walked off meanwhile, and trunk and arms finish it. */
+  get emote() { return this.making; }
+  set emote(m: Making | null) { const was = this.making; if (was && was !== m) { was.gear?.done(); if (was.playing) this.avatar.mover.stop(0.3); } this.making = m; }
+  private making: Making | null = null;
   private gestured = 0;
+  /** Where the figure turns to while it points at something, or null. */
+  private toward: number | null = null;
   /** Called when the player makes a gesture, so people and animals nearby can react. */
   readonly onEmote: ((id: string) => void)[] = [];
   private wheelT = 0;
@@ -241,7 +249,7 @@ export class Game {
 
   /** Walking and riding remember their own view. */
   private get cam(): 'foot' | 'ride' { return this.garage.walking ? 'foot' : 'ride'; }
-  get first() { return !this.emote && this.store.data.camera[this.cam] === 'first'; }
+  get first() { return (!this.emote || !!this.emote.walk) && this.store.data.camera[this.cam] === 'first'; }
 
   /** A reason the player cannot teleport now, or null. */
   get stuck(): string | null { return this.act?.why ?? null; }
@@ -322,7 +330,7 @@ export class Game {
   gesture(i: number) {
     const e = EMOTES[i], l = this.locked(i), no = l !== null ? (l === '???' ? 'Not yet' : `${e.name}: ${l}`) : this.garage.riding && !this.garage.walking ? 'Get off first' : this.player.swimming ? 'Not while swimming' : this.act ? this.act.why ?? 'Not right now' : null;
     if (no) { this.hud.say(no, 2.4); audio.play('nope'); return; }
-    this.emote = { e, t: 0, m: e.motion?.(this.gestured++) };
+    this.emote = { e, t: 0, m: e.motion?.(this.gestured++), gear: e.gear?.(this.avatar) };
     this.player.autoRun = false;
     for (const f of this.onEmote) f(e.id);
   }
@@ -347,10 +355,12 @@ export class Game {
     }
     const m = this.emote;
     if (!m) return;
-    const t0 = m.t;
+    const t0 = m.t, off = Math.hypot(...input.move()) > 0.15 || P.autoRun;
     m.t += dt;
-    for (const [n, at] of m.e.sound ?? []) if (t0 <= at && m.t > at) audio.play(n);
-    if (Math.hypot(...input.move()) > 0.15 || input.hit('Space') || P.autoRun || !this.garage.walking || this.act || P.swimming || (m.e.length && m.t > m.e.length)) this.emote = null;
+    for (const [n, at, level] of m.e.sound ?? []) { const again = m.e.every && t0 > at ? Math.ceil((t0 - at) / m.e.every) * m.e.every : 0; if (t0 <= at + again && m.t > at + again) audio.play(n, level); }
+    m.e.hear?.(t0, m.t);
+    if (off && m.e.goes) m.walk = true;
+    if ((off && !m.e.goes) || (input.hit('Space') && !m.walk) || !this.garage.walking || this.act || P.swimming || (m.e.length && m.t > m.e.length)) this.emote = null;
   }
 
   /** Put the player down somewhere. Nothing follows. */
@@ -604,10 +614,10 @@ export class Game {
       this.faceYaw = v.yaw;
       return;
     }
-    const sp = Math.hypot(P.vx, P.vz), aim = this.first || (pack && !v!.grounded) ? P.yaw : sp > 0.4 ? Math.atan2(-P.vx, -P.vz) : this.faceYaw;
+    const sp = Math.hypot(P.vx, P.vz), aim = this.first || (pack && !v!.grounded) ? P.yaw : sp > 0.4 ? Math.atan2(-P.vx, -P.vz) : this.aiming() ?? this.faceYaw;
     let d = (aim - this.faceYaw) % (Math.PI * 2);
     if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2;
-    this.faceYaw += d * (1 - Math.exp(-12 * dt));
+    this.faceYaw += d * (1 - Math.exp(-(this.toward === null ? 12 : 5) * dt));
     const gait = pack && !v!.grounded ? 'fly' : P.swimming ? 'swim' : P.grounded ? 'stand' : 'air';
     // Through one's own eyes: the neck stays behind the camera, however the body leans, and the eyes at their height.
     this.own = this.first && this.studio === null && gait !== 'swim';
@@ -617,10 +627,22 @@ export class Game {
       R.scale.setScalar(OWN); R.position.set(P.x + Math.sin(this.faceYaw) * this.back, P.y + this.lift, P.z + Math.cos(this.faceYaw) * this.back);
     } else { this.back = 0.13; this.lift = 0; R.position.set(P.x, P.y, P.z); }
     R.rotation.set(0, this.faceYaw + Math.PI / 2, 0);
-    if (this.emote) { const { e, t, m } = this.emote; A.update(dt, 'ride', 0, m ? { motion: { motion: m.motion, t: t + (m.from ?? 0) } } : { pose: e.pose(t) }); return; }
+    const m = this.emote, over = !!m && (!!m.walk || !!m.e.aim);
+    if (m && !over) { A.update(dt, 'ride', 0, m.m ? { motion: { motion: m.m.motion, t: m.t + (m.m.from ?? 0) } } : { pose: m.e.pose!(m.t) }); m.gear?.update(m.t, dt); return; }
     // The head turns to where the player looks, as far as a neck goes. After a while without the mouse the figure looks around by itself.
     const side = Math.atan2(Math.sin(P.yaw - this.faceYaw), Math.cos(P.yaw - this.faceYaw)), eyes = this.first ? { look: Math.max(-0.7, Math.min(0.9, -P.pitch)), face: side } : this.still < 4 && Math.abs(side) < 1.3 ? { look: Math.max(-0.5, Math.min(0.5, -(P.pitch + 0.17) * 0.7)), face: side } : {};
+    if (m && over && m.m && !m.playing) { m.playing = true; A.mover.play(m.m.motion, { upper: true, from: m.t + (m.m.from ?? 0), fade: m.e.aim ? 0.05 : 0.16, out: 0.35 }); }
     A.update(dt, gait, sp, { vy: P.vy, high: gait === 'fly' ? P.y - this.world.floor(P.x, P.z, P.y).y : undefined, ...eyes });
+    m?.gear?.update(m.t, dt);
+  }
+  /** Somebody who points turns round when they would have to point behind themselves. */
+  private aiming(): number | null {
+    const e = this.emote?.e, P = this.player;
+    if (!e?.aim) { this.toward = null; return null; }
+    const left = Math.atan2(Math.sin(P.yaw - this.faceYaw), Math.cos(P.yaw - this.faceYaw));
+    e.aim(left, P.pitch + 0.17);
+    if (left > 1.05 || left < -1.45) this.toward = P.yaw; else if (this.toward !== null && Math.abs(left) < 0.25) this.toward = null;
+    return (this.toward = this.toward === null ? null : P.yaw);
   }
 
   /** The figure is drawn as the player's own body, without its head. How far it stands behind the camera and how much higher. */
