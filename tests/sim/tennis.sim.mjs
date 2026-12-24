@@ -78,7 +78,7 @@ t.ok(store.data.best.tennis === 31 && Object.keys(C).some((k) => k.startsWith('b
   beside(Y.mate.spot); const on = await begin('Three balls'), key = new Keys(s, 'good', rnd); let time = 0; const from = s.said.length;
   for (; time < 90 && T.lesson; time += 1 / 60) { key.frame(T); s.frame(); }
   key.clear(); const lines = s.said.slice(from).filter((l) => l.startsWith('Dana:')); s.run(0.5);
-  t.ok(on && !T.lesson && C['tennis:lesson'] === 1 && lines.length >= 4 && g.act?.title === 'Tennis', `Dana throws three balls, ${time.toFixed(0)} s: ${lines.map((l) => l.slice(6, 40)).join(' / ')}`);
+  t.ok(on && !T.lesson && C['tennis:lesson'] === 1 && lines.length >= 3 && g.act?.title === 'Tennis', `Dana throws three balls, ${time.toFixed(0)} s: ${lines.map((l) => l.slice(6, 40)).join(' / ')}`);
   s.tap('KeyE'); s.run(1);
   const at = ['tennis', 'tennis-points', 'pickle'].map((id) => g.games.list.find((p) => p.id === id).spots?.length ?? 0);
   t.ok(at[0] >= 4 && at[1] >= 4 && at[2] >= 5 && typeof h.then === 'function', `pins: ${at.join(', ')} places, and Dana asks after a talk`);

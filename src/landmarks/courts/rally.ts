@@ -276,7 +276,7 @@ export class Rally {
     this.n = 0; this.eager = this.keeps = false; this.lost = ''; this.path = null; this.plan = this.own = null; this.fate = ''; this.sent = 0;
     for (const p of [this.near, this.far]) { p.stroke = null; p.meet = null; }
     this.turn = this.mode === 'points' ? (this.server === 1 ? -1 : 1) : -1;
-    this.pause = 1.1 + 0.7 * this.rnd();
+    this.pause = 1 + 0.6 * this.rnd();
     this.go('ready');
   }
   /** A new game. */
@@ -648,7 +648,7 @@ export class Rally {
     if (this.phase === 'toss' && this.server === -1) { const s = this.far.stroke!; if (this.t >= s.at) { s.gone = true; this.serve(this.far, s); } }
     // Nobody hit it: it is caught and thrown again.
     if (this.phase === 'toss' && this.server === 1 && p.stroke?.kind === 'serve' && !p.stroke.done && this.t > this.since + LIFT + TOSS + 0.42) { p.stroke = null; this.tell('catch', 1, p.x, 1, p.z); this.go('ready'); }
-    if (this.phase === 'over' && this.t - this.since > 2.3) this.next();
+    if (this.phase === 'over' && this.t - this.since > 2.1) this.next();
   }
 
   /** Where the ball is, or null while somebody holds it. A served ball goes up and comes down again; in pickleball it is dropped and bounces. */

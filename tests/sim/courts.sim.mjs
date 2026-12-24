@@ -1,24 +1,21 @@
-// Every basketball and tennis court in the city: nothing stands on them, a well-timed shot goes in at every basket and the ball
-// comes back, and a rally gets going from both ends of every net. Then somebody who presses everything.
-import { boot, dice, pause, suite } from './boot.mjs';
-import { Keys } from './rackets.mjs';
+// Every basketball and tennis court in the city: nothing stands on them, and a well-timed shot goes in at every basket and the ball
+// comes back. Then somebody who presses everything. The nets are tried in nets.sim.mjs.
+import { boot, dice, suite } from './boot.mjs';
 
 const t = suite('courts'), s = await boot({ radius: 220 }), { game: g, player: P, world: W, input, store } = s, rnd = dice(Number(process.env.SIM_SEED ?? 7));
 const groups = g.sites.list.filter((q) => q.id.startsWith('courts:')), part = (id, k) => { for (const m of g.sites.live.get(id)?.root.children ?? []) if (m.userData[k]) return m.userData[k]; return null; };
-const nets = { tennis: 0, pickle: 0 };
-let asked = null; { const ask = g.ask.bind(g); g.ask = (who, line, options, leave) => { asked = options; return ask(who, line, options, leave); }; }
 /** Some courts are on roofs, so everything happens at the height of the paving. */
 let high = 0;
 const stand = (x, z, yaw = P.yaw) => { P.x = x; P.z = z; P.y = W.floor(x, z, high + 1).y; P.eyeY = P.y + 1.66; P.vx = P.vy = P.vz = 0; P.yaw = yaw; };
 const free = (x, z) => { const y = W.floor(x, z, high + 1).y, r = W.collision.resolve(x, z, y, y + 1.8, 0.34, 0.5); return !r.hx && !r.hz; };
-const things = [], missed = [], away = [], lost = [], slow = [], left = [], gauss = () => Math.sqrt(-2 * Math.log(1 - rnd() * 0.999999)) * Math.cos(6.2832 * rnd());
-let hoops = 0, made = 0, tries = 0, ends = 0, back = 0;
+const things = [], missed = [], left = [], gauss = () => Math.sqrt(-2 * Math.log(1 - rnd() * 0.999999)) * Math.cos(6.2832 * rnd());
+let hoops = 0, made = 0, tries = 0, back = 0;
 
 groups.sort((a, b) => Math.floor(a.x / 700) - Math.floor(b.x / 700) || a.z - b.z);
 for (const q of groups) {
   if (!W.inPlay(q.x, q.z)) continue; // seen from inside the map, but out of reach
   await s.put(q.x, q.z, 0);
-  const yard = part(q.id, 'yard'), H = part(q.id, 'hoops'), tennis = part(q.id, 'court'), T = part(q.id, 'tennis');
+  const yard = part(q.id, 'yard'), H = part(q.id, 'hoops'), tennis = part(q.id, 'court');
   high = (yard ?? tennis)?.courts[0].y(0, 0) ?? 0;
   // Trees, lamps and cars that the map has in the wrong place.
   for (const c of [...(yard?.courts ?? []), ...(tennis?.courts ?? [])]) for (let u = 1 - c.l; u < c.l; u += 1.5) for (let v = 1 - c.w; v < c.w; v += 1.5) {
@@ -44,27 +41,10 @@ for (const q of groups) {
     s.tap('KeyE');
     if (g.act || !s.run(15, () => B.still)) left.push(`${q.id}: ball of court ${i}`);
   }
-  // Tennis and pickleball: whoever asks for a game at a net gets one, from both ends.
-  for (const m of g.sites.live.get(q.id)?.root.children ?? []) if (m.userData.tennis && m.userData.court) { const Y = m.userData.court; for (const p of Y.pairs) p.on = false; nets[Y.kind] += Y.courts.length; for (const c of Y.courts) for (const side of [1, -1]) { // the pairs that play here have gone home
-    ends++;
-    const name = `${q.id}, ${Y.kind} court ${c.id}, ${side > 0 ? 'one' : 'the other'} side`;
-    stand(...c.world(1.2 * side, c.side * (c.w + 0.3))); s.run(0.3); asked = null; s.tap('KeyE'); await pause(1); s.run(0.04);
-    if (asked) { s.tap(`Digit${asked.findIndex((o) => o === 'Just hitting') + 1}`); await pause(1); s.run(0.04); }
-    if (T.frame?.court !== c) { away.push(name); s.tap('Backspace'); continue; }
-    // Somebody with an ordinary eye, at the keys.
-    const key = new Keys(s, 'ordinary', rnd), r = T.rally; let best = 0, first = 0;
-    s.run(70, (time) => { if (!first && r.phase !== 'ready') first = time; best = Math.max(best, r.n); if (best >= 5) return true; key.frame(T, 1 / 30); return false; }, 1 / 30);
-    key.clear();
-    if (first > 6) slow.push(`${name}: ${first.toFixed(1)} s`);
-    if (best < 5) lost.push(`${name}: ${best}`);
-    s.tap('KeyE'); s.run(0.2);
-    if (g.act || !free(P.x, P.z)) left.push(`${name}: the player at (${P.x.toFixed(1)}, ${P.z.toFixed(1)})`);
-  } }
 }
 const list = (a) => (a.length ? `: ${a.slice(0, 12).join('; ')}${a.length > 12 ? ` and ${a.length - 12} more` : ''}` : '');
 t.ok(!things.length, `nothing stands on the courts${list(things)}`);
 t.ok(!missed.length && made > tries * 0.9, `${made} of ${tries} well-timed shots at ${hoops} baskets go in, and the ball is back within ${back.toFixed(1)} s${list(missed)}`);
-t.ok(!away.length && !slow.length && !lost.length && nets.pickle === 41, `a rally gets going from ${ends} ends of ${nets.tennis} tennis and ${nets.pickle} pickleball courts${list([...away, ...slow, ...lost])}`);
 t.ok(!left.length, `everything is put down and put back${list(left)}`);
 
 // Somebody who presses everything at a park with both games.

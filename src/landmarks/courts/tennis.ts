@@ -33,7 +33,7 @@ const OLD = 3, KITS = 3;
 const BALLS = 1, KIT = BALLS + OLD + 1, MATE = KIT + KITS * 2, PAIRS = MATE + 2;
 const RED = 0xc8432f;
 /** Where pickleball is played, by a point near the court that the pin leads to. */
-const PICKLES: [name: string, x: number, z: number][] = [['Throop Street', -802.6, 1287.6], ['Throop Street, south', -945.45, 764.46], ['Elston, beside the tennis hall', -2353.6, -741.2], ['Roof by the ballpark', -694.8, -3136.7], ['Oz Park', 467.2, -42.5], ['Wells Street', 1150.3, 2207.9]];
+const PICKLES: [name: string, x: number, z: number][] = [['Throop Street', -802.6, 1287.6], ['Throop Street, south', -945.45, 764.46], ['Elston, beside the tennis hall', -2353.6, -741.2], ['Roof by the ballpark', -694.8, -3136.7], ['Oz Park', 467.2, -42.5]];
 
 /** A court seen by the near player of a game: x toward the net, z to the right. `end` -1 mirrors it for someone on the other side. */
 class Frame implements Ground {
