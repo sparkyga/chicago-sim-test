@@ -6,6 +6,8 @@ uniform vec3 uSunDir, uSunCol, uSkyTop, uSkyMid, uSkyLow, uSkyWarm, uTone;
 uniform vec2 uFog, uDawn;
 uniform sampler2D uAux;
 uniform vec4 uGrid;
+uniform vec4 uPast;
+uniform float uAged;
 /** 1 inside a hand-built room: no rain, snow or street lamps there. */
 float gDry = 0.0;
 /** How much of the open sky reaches this spot: less at the foot of a wall, under a crown, a deck or a car. */
@@ -89,16 +91,25 @@ vec3 weathered(vec3 c, vec3 n, vec2 w, float hold) {
 }
 /** Share of haze in front of what is this many metres away. */
 float hazeTo(float r) { return 1.0 - exp(-pow(max(r - uFog.x, 0.0) * uFog.y, 1.2)); }
+/** The colours of an old photograph: brown to cream, with a breath of the real ones left, and a little grain. */
+vec3 aged(vec3 c, float k) {
+  if (k <= 0.0) return c;
+  float l = clamp(dot(c, vec3(0.34, 0.53, 0.13)), 0.0, 1.0); l = mix(l, l * l * (3.0 - 2.0 * l), 0.35) + 0.030 * (h21(gl_FragCoord.xy + floor(uTime * 12.0) * 17.0) - 0.5);
+  vec3 b = l < 0.5 ? mix(vec3(0.135, 0.085, 0.055), vec3(0.60, 0.465, 0.32), l * 2.0) : mix(vec3(0.60, 0.465, 0.32), vec3(0.985, 0.93, 0.80), l * 2.0 - 1.0);
+  return mix(c, mix(b, c * vec3(1.04, 0.97, 0.84), 0.13), k);
+}
 vec3 fogged(vec3 c, vec3 wp) {
   vec3 d = wp - cameraPosition;
   float r = length(d);
   float f = 1.0 - (1.0 - hazeTo(r)) * (1.0 - smoothstep(9000.0, 16000.0, r)); // nothing is left where the world ends
+  float old = uAged;
+  if (old > 0.0) f = 1.0 - (1.0 - f) * exp(-old * 0.0030 * max(r - 110.0, 0.0)); // a thousand chimneys
   d /= max(r, 0.001);
   d.y = max(d.y, 0.0) * 0.6;
   c += uTone * (c * (1.0 - min(c, 1.0))) * (1.0 - gDry);
   // The first veil over what is halfway off takes the blue of the sky, only the far end melts into the horizon.
   vec3 air = skyAt(normalize(d + vec3(0.0, 1e-4, 0.0)));
-  return mix(c, linearToOutputTexel(vec4(mix(air, uSkyMid * 0.94, 0.55 * (1.0 - f)), 1.0)).rgb, f);
+  return aged(mix(c, linearToOutputTexel(vec4(mix(air, uSkyMid * 0.94, 0.55 * (1.0 - f)), 1.0)).rgb, f), old);
 }
 `;
 
@@ -172,6 +183,11 @@ vec3 sprawl(vec2 w, float px) {
 
 /** Ground patterns by class. */
 export const GROUND = /* glsl */ `
+/** What lay there in 1909: brick streets without paint, dirt in alleys and yards, no parking lots. */
+int before(int k, vec2 w) {
+  if (distance(w, uPast.xy) > uPast.z) return k;
+  return k == 1 || k == 2 || k >= 30 && k <= 32 ? 46 : k == 3 || k == 4 ? 24 : k == 5 || k == 38 ? 12 : k == 45 || k == 25 ? 6 : k;
+}
 void groundDetail(inout vec3 c, int k, vec2 w, float px, inout float hold) {
   float n1 = vnoise(w * 0.08), n2 = vnoise(w * 0.6), fine = 1.0 - smoothstep(0.02, 0.10, px), mid = 1.0 - smoothstep(0.1, 0.45, px);
   hold = 1.0;

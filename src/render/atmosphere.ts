@@ -165,6 +165,7 @@ export class Atmosphere {
           }
           gl_FragColor = vec4(c, 1.0);
           #include <colorspace_fragment>
+          gl_FragColor.rgb = aged(gl_FragColor.rgb, uAged);
         }`,
     }));
     this.sky.frustumCulled = false;
