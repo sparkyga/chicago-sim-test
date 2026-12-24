@@ -61,7 +61,7 @@ export function shirt(S: Skin, color: number, c: Cloth, m = 0, cols = 20, half =
   const [r0, r1, r2] = c.sleeve, el = 0.27, wr = 0.5, side = cols / 4, n = 4 * half + 4, more = (c.puff - 1) * 0.12;
   const sleeveR = (s: number) => (c.long ? (s < el ? r0 + ((r1 - r0) * max(0, s)) / el : r1 + ((r2 - r1) * (s - el)) / (wr - el)) : r0 + ((r1 - r0) * s) / 0.15);
   const arms: Field[] = ([1, -1] as const).map((k) => chain([arm(k, -0.02), arm(k, 0.075), arm(k, el)], [r0 - 0.0145, r0, sleeveR(c.long ? el : 0.15)]));
-  const trunk = melt(0.035, loft(TRUNK, 1, more), chain([[-0.004, HIPS + 0.425, -0.165], [-0.004, HIPS + 0.437, 0], [-0.004, HIPS + 0.425, 0.165]], [0.051 + more, 0.064 + more, 0.051 + more])), field = melt(0.035, trunk, ...arms), slim = (y: number) => (c.tuck ? -0.02 * soft(0.13, 0.03, y) : 0);
+  const trunk = melt(0.035, loft(TRUNK, 1, more), chain([[-0.004, HIPS + 0.425, -0.165], [-0.004, HIPS + 0.437, 0], [-0.004, HIPS + 0.425, 0.165]], [0.051 + more, 0.064 + more, 0.051 + more])), field = melt(0.035, trunk, ...arms), slim = (y: number) => (c.tuck ? -0.034 * soft(0.13, 0.02, y) : 0);
   const W = trunkWeight(), T = curve(TRUNK), hem = c.hem ?? -0.058;
   // Heights of the rows. The arms leave the trunk between the third and the fifth.
   const low = [0.345, 0.287, 0.232, 0.18, 0.13, 0.08, 0.03, -0.018].filter((y) => y > hem + 0.02), P: V3[][] = [], ring = (f: (a: number, s: number, c: number) => V3) => P.push(Array.from({ length: cols }, (_, i) => { const a = (i / cols) * TAU; return f(a, sin(a), cos(a)); }));
@@ -206,7 +206,7 @@ function arms(S: Skin, skin: number, from: number) {
 
 /** A skirt: it hangs from the waist and lies on whichever thigh comes forward. */
 function skirt(S: Skin, color: number) {
-  const cols = 20, R: [number, number, number][] = [[0.045, 0.146, 0.108], [0.0, 0.158, 0.121], [-0.06, 0.176, 0.142], [-0.13, 0.194, 0.164], [-0.2, 0.21, 0.181], [-0.27, 0.224, 0.194], [-0.34, 0.236, 0.204], [-0.335, 0.224, 0.192], [-0.2, 0.196, 0.166], [-0.09, 0.172, 0.138], [-0.05, 0.13, 0.09]];
+  const cols = 20, R: [number, number, number][] = [[0.045, 0.144, 0.106], [0.0, 0.153, 0.115], [-0.052, 0.163, 0.126], [-0.12, 0.19, 0.159], [-0.2, 0.21, 0.181], [-0.27, 0.224, 0.194], [-0.34, 0.236, 0.204], [-0.335, 0.224, 0.192], [-0.2, 0.196, 0.166], [-0.09, 0.172, 0.138], [-0.05, 0.13, 0.09]];
   S.piece('torso', color, 0, () => { S.bands(R.map(([y, a, b], r) => S.ring(Array.from({ length: cols }, (_, i): V3 => { const t = (i / cols) * TAU, fold = 1 + (r < 7 ? 0.022 : 0.012) * cos(t * 10) * soft(-0.05, -0.3, y); return [b * cos(t) * fold, HIPS + y, a * sin(t) * fold]; }), ([x, Y, z]) => flap(x, z, soft(0.02, -0.1, Y - HIPS))))); });
 }
 

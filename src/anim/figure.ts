@@ -7,6 +7,7 @@ import { Bend, bends, bent, J, JOINTS, PARTS, SKIN, type Part } from './skin';
 
 /** Joints that carry something: their place and turn can be read, and things can be hung on them. V1 had a stiff part for each, hence the names. */
 const SOCKETS: [string, number][] = [['torso', B.hips], ['back', B.chest], ['head', B.head], ...(['R', 'L'] as const).flatMap((s): [string, number][] => [[`thigh${s}`, B[`thigh${s}`]], [`shin${s}`, B[`shin${s}`]], [`foot${s}`, B[`foot${s}`]], [`upper${s}`, B[`upper${s}`]], [`fore${s}`, B[`fore${s}`]], [`hand${s}`, B[`hand${s}`]]])];
+const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), M = new THREE.Matrix4();
 const bit = (p: Part) => 1 << PARTS.indexOf(p);
 
 /** The player's figure: one skin over the bones of a Body, the picture on the shirt, and sockets for whatever is held or worn. */
@@ -54,13 +55,16 @@ export class Figure {
   set(b: Body) {
     this.bend.set(b);
     this.tex.needsUpdate = true;
+    for (const [n, i] of SOCKETS) { const s = this.sockets[n]; s.position.fromArray(b.p, i * 3); s.quaternion.fromArray(b.w, i * 4); }
+    // The trunk as a whole, from the hips to the neck, for whoever draws it stiff.
+    Y.fromArray(b.p, B.neck * 3).sub(X.fromArray(b.p, 0)).normalize(); Z.set(0, 0, 1).applyQuaternion(this.sockets.back.quaternion); X.crossVectors(Y, Z).normalize(); Z.crossVectors(X, Y);
+    this.sockets.torso.quaternion.setFromRotationMatrix(M.makeBasis(X, Y, Z));
+    this.masks();
+  }
+  /** Which parts are drawn, and which of them throw a shadow. */
+  masks() {
     let gone = 0;
-    for (const [n, i] of SOCKETS) {
-      const s = this.sockets[n];
-      s.position.fromArray(b.p, i * 3); s.quaternion.fromArray(b.w, i * 4);
-      if (!s.visible) gone |= n === 'back' ? 0 : bit(n as Part);
-    }
-    if (gone & bit('head')) gone |= bit('eyes') | bit('lids');
+    for (const n of PARTS) if (this.sockets[n]?.visible === false) gone |= bit(n) | (n === 'head' ? bit('eyes') | bit('lids') : 0);
     this.uGone.value = gone | bit('lids');
     this.uHide.value = gone | this.ghost | bit(this.shut ? 'eyes' : 'lids');
   }

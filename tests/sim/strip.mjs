@@ -47,7 +47,7 @@ let sim = null, SCENES = null;
 const kinds = {
   emote(id) { const e = of(EMOTES, id, 'gesture'); let q = 0; return solo(`emote:${id}`, e.length ?? 3, (A, dt, t) => { if (!q++) A.snap(avatar.stand()); A.update(dt, 'ride', 0, { pose: e.pose(t) }); }); },
   gait(s) { const [g, v = '0'] = s.split('@'), V = Number(v); const q = solo(`gait:${s}`, g === 'stand' && V > 0.3 ? 1.2 : 2, (A, dt) => A.update(dt, g, g === 'air' ? 0 : V, { vy: g === 'air' ? V : 0 }), g === 'stand' ? V : 0); for (let i = 0; i < 90; i++) q.step(1 / FPS); q.go = 0; return q; },
-  seat(id) { const d = of(VEHICLES.filter((v) => v.seat), id, 'seat'); return solo(`seat:${id}`, 1, (A, dt) => A.update(dt, 'ride', 0, { pose: d.seat })); },
+  seat(id) { const d = of(VEHICLES.filter((v) => v.seat), id, 'seat'); const q = solo(`seat:${id}`, 1, (A, dt) => A.update(dt, 'ride', 0, { pose: d.seat })); for (let i = 0; i < 60; i++) q.step(1 / FPS); return q; },
   pose(s) { const v = (0, eval)(`(${s})`), f = typeof v === 'function' ? v : () => v; return solo('pose', 2, (A, dt, t) => A.snap(f(t))); },
   js(s) { const f = code('A, t, dt, X', s); return solo('js', 2, (A, dt, t) => f(A, t, dt, X)); },
   body(s) {
