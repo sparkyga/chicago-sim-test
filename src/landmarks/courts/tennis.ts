@@ -100,7 +100,7 @@ export class Tennis {
   /** The key that is down for a stroke. */
   private down = '';
   /** Camera: how far the move to the court's own view has come, and where it started. */
-  private cam = { k: 0, p: new THREE.Vector3(), q: new THREE.Quaternion(), z: 0, x: 0, side: 0 };
+  private cam = { k: 0, p: new THREE.Vector3(), q: new THREE.Quaternion(), z: 0, x: 0, side: 0, up: 0 };
   private view = 'first' as 'first' | 'third';
   private old: { path: Path; frame: Frame }[] = [];
   private said = false;
@@ -260,7 +260,7 @@ export class Tennis {
     for (const a of [me, m.body]) a.manners.onball = (what) => this.touched(y, a, what);
     this.old = []; this.coming = mode === 'hit'; this.t = this.away = 0; this.said = false; this.shown = ''; this.word.t = this.spot.t = this.flash = this.fresh = 9;
     this.view = g.store.data.camera.foot;
-    this.cam.k = this.cam.side = this.cam.x = 0; this.cam.p.copy(C.position); this.cam.q.copy(C.quaternion);
+    this.cam.k = this.cam.side = this.cam.x = this.cam.up = 0; this.cam.p.copy(C.position); this.cam.q.copy(C.quaternion);
     this.act.title = y.kind === 'tennis' ? 'Tennis' : 'Pickleball'; this.act.game = y.kind === 'pickle' ? 'pickle' : mode === 'points' ? 'tennis-points' : 'tennis';
     const best = g.games.best('tennis'), how = g.hud.how('Hold Space, let go when the rings meet', 'Hold Swing, let go when the rings meet');
     this.note = mode === 'points' ? (this.row(y) ? `${this.row(y)} in a row` : 'First to 7, two ahead') : best && best > 4 && y.kind === 'tennis' ? `Best rally ${best}` : how;
@@ -510,15 +510,18 @@ export class Tennis {
     const wish = r.near.z + sign(r.near.z || 1) * 1.6 * (r.phase === 'over' ? min(1, (r.t - r.since) / 0.8) * c.side : 0);
     c.z = first ? r.near.z * 0.4 : c.z + (wish - c.z) * (1 - Math.exp(-4 * dt));
     const out = r.near.x + K.L + 0.6; c.x = first ? 0 : c.x + (out - c.x) * (1 - Math.exp(-(out > c.x ? 2.2 : 4) * dt)); // in front of his usual place, or behind it: then the picture backs off with him
+    // A lob goes higher than the picture is: for as long as it is up there one sees more, and looks up a little.
+    const l = r.phase === 'live' && r.path && r.t < r.path.bounce(1) ? r.path.legs[0] : null, high = l && !tall ? smooth(2.9, 5.2, l.y + (max(0, l.vy) * l.vy) / 19.62) : 0;
+    c.up += (high - c.up) * (1 - Math.exp(-(high > c.up ? 4.5 : 2) * dt));
     c.k = min(1, c.k + dt / 0.9);
     const o = c.x, [x, z] = f.world(-K.L - back + o * (o > 0 ? 0.5 : 0.95), c.z * (tall ? 0.85 : 0.62)), [tx, tz] = f.world(1 + (o > 0 ? o * 0.3 : o * 0.8), c.z * (tall ? 0.35 : 0.22)), k = smooth(0, 1, c.k);
     to.set(x, ground + up, z);
-    aim.lookAt(to, target.set(tx, ground + (tall ? 0 : -1.5), tz), UP);
+    aim.lookAt(to, target.set(tx, ground + (tall ? 0 : -1.5) + 1.5 * c.up, tz), UP);
     turn.setFromRotationMatrix(aim);
     cam.position.lerpVectors(c.p, to, k); cam.quaternion.slerpQuaternions(c.q, turn, k);
     // A longer lens. The near plane comes out so that trees and lamps behind the baseline do not stand in the picture.
     // The stage widens or narrows the setting to the shape of the screen, so that is taken out again.
-    const fov = g.settings.fov, base = (cam.fov * fov) / (fov + st.zoom), high = tall ? (atan(0.325 / cam.aspect) * 360) / PI : 33 * min(1.25, max(1, 1.6 / cam.aspect)), want = (high * fov) / base - fov;
+    const fov = g.settings.fov, base = (cam.fov * fov) / (fov + st.zoom), wide = tall ? (atan(0.325 / cam.aspect) * 360) / PI : 33 * min(1.25, max(1, 1.6 / cam.aspect)) * (1 + 0.17 * c.up), want = (wide * fov) / base - fov;
     st.zoom += (want - st.zoom) * (1 - Math.exp(-5 * dt));
     cam.near = c.k < 0.6 ? 0.12 : max(1, 6.4 * (0.35 + 0.65 * s) - max(0, o) * 0.3);
     st.lens();
