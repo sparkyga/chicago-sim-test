@@ -8,6 +8,8 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 const away = (p, a, b) => { const d = sub(b, a), t = cap(dot(sub(p, a), d) / (dot(d, d) || 1), 0, 1); return len(sub(p, [a[0] + d[0] * t, a[1] + d[1] * t, a[2] + d[2] * t])); };
 const turned = (w, i, v) => { const x = w[i], y = w[i + 1], z = w[i + 2], q = w[i + 3], c = cross([x, y, z], v), e = cross([x, y, z], [c[0] + q * v[0], c[1] + q * v[1], c[2] + q * v[2]]); return [v[0] + 2 * e[0], v[1] + 2 * e[1], v[2] + 2 * e[2]]; };
 
+const LIMB = new Set(['upperR', 'foreR', 'upperL', 'foreL', 'thighR', 'shinR', 'thighL', 'shinL', 'handR', 'handL']);
+
 export class Faults {
   constructor(dt = 1 / 60) { this.dt = dt; this.t = 0; this.q = [null, null]; this.v = [null, null]; this.seen = new Map(); this.nail = [null, null]; this.still = 0; }
   note(kind, much, more = '') { const e = this.seen.get(kind); if (!e) this.seen.set(kind, { n: 1, much, t: this.t, more, from: this.t, to: this.t }); else { e.n++; e.to = this.t; if (much > e.much) { e.much = much; e.t = this.t; e.more = more; } } }
@@ -17,7 +19,8 @@ export class Faults {
     if (place) { const h = Math.atan2(place.s, place.c) / 2, y = Math.sin(h), w = Math.cos(h), [a, c, d, e] = q; q[0] = w * a + y * d; q[1] = w * c + y * e; q[2] = w * d - y * a; q[3] = w * e - y * c; } // the hips as they are in the world
     if (q.some((v) => !Number.isFinite(v))) { this.note('not a number', 1); return; }
     // One picture in which a bone turns much more than in those before and after.
-    if (this.q[0]) { const v = new Float32Array(N); for (let i = 0; i < N; i++) { const o = this.q[0], d = Math.abs(q[i * 4] * o[i * 4] + q[i * 4 + 1] * o[i * 4 + 1] + q[i * 4 + 2] * o[i * 4 + 2] + q[i * 4 + 3] * o[i * 4 + 3]); v[i] = 2 * Math.acos(Math.min(1, d)) * D; }
+    // Arms and legs by where they point: one that is straight may turn about itself without anybody seeing it.
+    if (this.q[0]) { const v = new Float32Array(N), DOWN = [0, -1, 0]; for (let i = 0; i < N; i++) { const o = this.q[0]; if (LIMB.has(BONES[i])) { v[i] = Math.acos(cap(dot(turned(q, i * 4, DOWN), turned(o, i * 4, DOWN)), -1, 1)) * D; continue; } const d = Math.abs(q[i * 4] * o[i * 4] + q[i * 4 + 1] * o[i * 4 + 1] + q[i * 4 + 2] * o[i * 4 + 2] + q[i * 4 + 3] * o[i * 4 + 3]); v[i] = 2 * Math.acos(Math.min(1, d)) * D; }
       const [a, o] = this.v; if (a && o) for (let i = 0; i < N; i++) { const p = a[i] - Math.max(o[i], v[i]); if (p > 14) this.note('pop', p, BONES[i]); }
       this.v = [v, a]; }
     this.q = [q, this.q[0]];
@@ -36,9 +39,9 @@ export class Faults {
       { const c = [head[0] + 0.01, head[1] + 0.1, head[2]], d = Math.min(away(c, E, W), len(sub(palm, c))); if (d < 0.085) this.note('arm in the head', (0.085 - d) * 100, s + ' cm'); }
       if (away(at('foreR'), H, K) < 0.04 || away(at('handR'), H, K) < 0.045 && s === 'R') this.note('arm in a thigh', 1, 'R'); if (away(at('foreL'), H, K) < 0.04 || away(at('handL'), H, K) < 0.045 && s === 'L') this.note('arm in a thigh', 1, 'L');
       if (place) {
-        const w = [place.x + place.c * T[0] + place.s * T[2], place.y + T[1], place.z - place.s * T[0] + place.c * T[2]], i = e > 0 ? 0 : 1, floor = place.floor?.(w[0], w[2]) ?? 0, down = T[1] + place.y - floor < 0.045 && A[1] + place.y - floor < 0.11, n = this.nail[i];
+        const g = place.k ?? 1, w = [place.x + (place.c * T[0] + place.s * T[2]) * g, place.y + T[1], place.z + (place.c * T[2] - place.s * T[0]) * g], i = e > 0 ? 0 : 1, floor = place.floor?.(w[0], w[2]) ?? 0, down = T[1] + place.y - floor < 0.045 && A[1] + place.y - floor < 0.11, n = this.nail[i], deep = floor - (T[1] - 0.03) * g - place.y; if (deep > 0.06) this.note('foot in the ground', deep * 100, `${s} cm, ${w[0].toFixed(1)},${w[2].toFixed(1)}`);
         // On the ground for the fifth picture in a row, and still on the way: how far in all.
-        if (down && n) { const g = Math.hypot(w[0] - n[0], w[2] - n[2]); n.n++; if (n.n > 4) { n.far = g / dt > 0.12 ? n.far + g : n.far * 0.9; if (n.far > 0.035) this.note('foot slides', n.far * 100, s + ' cm'); } w.n = n.n; w.far = n.far; } else { w.n = 0; w.far = 0; }
+        if (down && n) { const g = Math.hypot(w[0] - n[0], w[2] - n[2]); n.n++; if (n.n > 4) { n.far = g / dt > 0.12 ? n.far + g : n.far * 0.9; if (n.far > 0.035) this.note('foot slides', n.far * 100, `${s} cm, ${place.x.toFixed(1)},${place.z.toFixed(1)}`); } w.n = n.n; w.far = n.far; } else { w.n = 0; w.far = 0; }
         this.nail[i] = down ? w : null;
       }
     }
