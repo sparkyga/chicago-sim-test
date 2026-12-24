@@ -14,13 +14,14 @@ export interface Turret extends Metal {
   /** Which way it looks: only there it has windows. */ to: number; span?: number; n?: number;
   /** Diamonds in the panels between the windows. */ gems?: number;
   /** How deep the bowl under it is, 0 for none. */ bowl?: number; /** An iron column under the bowl. */ post?: number;
+  /** Surface of its wall, such as brick; `plain` leaves out the panels. `knob` is the colour of a tall finial. */ code?: number; plain?: boolean; knob?: number;
   crown?: 'flat' | 'dome' | 'cone' | 'rings' | 'rail'; top?: number; roof?: number;
 }
 /** A round corner turret, twelve-sided so that every pane is flat. (x, z) is its middle on the map, y the street. */
 export function turret(k: Kit, x: number, z: number, y: number, o: Turret) {
   const { r, y0, y1, n = 12, h = 1.9, body, trim, panel = body, frame = 0xd9d6cc, lines = 0, bowl = 1.1, crown = 'flat', roof = body, top = 2.4, span = 1.95 } = o, p = k.at(x, z, 0, y), D = p.draw, half = Math.PI / n, f = r * Math.cos(half), w = 2 * r * Math.sin(half), turn = o.to - half; // the middle of a side looks along `to`
   // Angles of stages run from east to south, those of frames from east to north.
-  stage(D, 0, 0, y0, y1, r, r, n, body, 0, { turn });
+  stage(D, 0, 0, y0, y1, r, r, n, body, o.code ?? 0, { turn });
   if (bowl) { stage(D, 0, 0, y0 - bowl, y0, r * 0.3, r * 1.02, n, body, 0, { turn }); band(D, 0, 0, y0 - 0.12, y0 + 0.16, r + 0.13, r + 0.13, 20, trim); D.ball(0, y0 - bowl - 0.05, 0, r * 0.22, 0.22, r * 0.22, 8, trim); }
   if (o.post) { D.cyl(0, 0, -0.1, y0 - bowl, 0.16, 0.13, 10, o.post); D.cyl(0, 0, -0.1, 0.5, 0.26, 0.22, 10, o.post); D.cyl(0, 0, y0 - bowl - 0.35, y0 - bowl, 0.14, 0.32, 10, o.post); p.post(0, 0, 0.2, -0.2, y0); }
   for (let i = 0; i < n; i++) {
@@ -28,23 +29,23 @@ export function turret(k: Kit, x: number, z: number, y: number, o: Turret) {
     p.frame(Math.cos(a) * f, 0, Math.sin(a) * f, -a);
     o.sills.forEach((s, j) => {
       if (i % 2 === 0) win(D, 0, s, 0, Math.min(1.15, w * 0.86), h, { cols: 1, rows: 2, trim, frame, surround: 0.09, lit: (i * 5 + j * 3) % 7 < 3 });
-      else { D.box(0.03, s + h / 2, 0, 0.06, h + 0.1, w * 0.62, panel, 0, 'k'); if (o.gems) { const q = (u: number, v: number) => [0.075, s + h / 2 + v, u]; D.quad(q(w * 0.24, 0), q(0, -h * 0.42), q(-w * 0.24, 0), q(0, h * 0.42), o.gems); } else D.box(0.075, s + h / 2, 0, 0.03, h * 0.72, w * 0.34, trim, 0, 'k'); }
+      else if (o.plain) return; else { D.box(0.03, s + h / 2, 0, 0.06, h + 0.1, w * 0.62, panel, 0, 'k'); if (o.gems) { const q = (u: number, v: number) => [0.075, s + h / 2 + v, u]; D.quad(q(w * 0.24, 0), q(0, -h * 0.42), q(-w * 0.24, 0), q(0, h * 0.42), o.gems); } else D.box(0.075, s + h / 2, 0, 0.03, h * 0.72, w * 0.34, trim, 0, 'k'); }
       for (const e of [w / 2 - 0.05, -w / 2 + 0.05]) D.box(0.05, s + h / 2, e, 0.1, h + 0.3, 0.12, trim, 0, 'ktb');
       if (lines) for (const v of [0.28, 0.5]) D.box(0.04, s - v, 0, 0.07, 0.09, w * 0.72, lines, 0, 'k');
     });
   }
   p.frame();
-  for (const s of o.sills) for (const v of [s - 0.2, s + h + 0.18]) band(D, 0, 0, v - 0.08, v + 0.08, r + 0.1, r + 0.1, 20, trim);
+  if (!o.plain) for (const s of o.sills) for (const v of [s - 0.2, s + h + 0.18]) band(D, 0, 0, v - 0.08, v + 0.08, r + 0.1, r + 0.1, 20, trim);
   // Cornice with small blocks under it.
   band(D, 0, 0, y1 - 0.55, y1 - 0.4, r + 0.1, r + 0.1, 20, trim); for (let i = 0; i < 20; i++) { const a = (i / 20) * Math.PI * 2; p.frame(Math.cos(a) * r, 0, Math.sin(a) * r, -a); D.box(0.14, y1 - 0.24, 0, 0.28, 0.26, 0.16, trim, 0, 'k'); } p.frame();
   band(D, 0, 0, y1 - 0.1, y1 + 0.2, r + 0.34, r + 0.42, 20, trim); D.cyl(0, 0, y1 + 0.14, y1 + 0.22, r + 0.42, r + 0.42, 20, roof);
   p.block(Array.from({ length: n }, (_, i): XZ => [Math.cos(turn + i * 2 * half) * r, Math.sin(turn + i * 2 * half) * r]), y0 - bowl * 0.4, y1 + 0.2);
   const u = y1 + 0.2;
-  if (crown === 'cone') { stage(D, 0, 0, u, u + top, r + 0.3, 0.06, n, roof, M.SHINGLE, { turn }); D.cyl(0, 0, u + top - 0.3, u + top + 0.6, 0.06, 0.02, 6, trim); D.ball(0, u + top + 0.1, 0, 0.13, 0.13, 0.13, 6, trim); }
+  if (crown === 'cone') { stage(D, 0, 0, u, u + top, r + 0.3, 0.06, n, roof, M.SHINGLE, { turn }); D.cyl(0, 0, u + top - 0.3, u + top + 0.6, 0.06, 0.02, 6, trim); D.ball(0, u + top + 0.1, 0, 0.13, 0.13, 0.13, 6, trim); if (o.knob !== undefined) { const v = u + top - 0.45; for (const [a, b, c, d] of [[0, 0.25, 0.34, 0.3], [0.25, 0.95, 0.2, 0.3], [0.95, 1.1, 0.36, 0.36], [1.1, 1.7, 0.26, 0.05]]) D.cyl(0, 0, v + a, v + b, c, d, 10, o.knob); } }
   if (crown === 'dome') { // a drum, a ribbed dome, a knob
     const R = r * 0.86; stage(D, 0, 0, u, u + 0.95, R + 0.1, R, n, body, 0, { turn }); band(D, 0, 0, u + 0.9, u + 1.12, R + 0.16, R + 0.2, 20, trim);
-    const N = 5, q = (t: number): [number, number] => [R * Math.cos(t * Q), u + 1.12 + R * 0.95 * Math.sin(t * Q)]; for (let i = 0; i < N; i++) { const [ra, ya] = q(i / N), [rb, yb] = q((i + 1) / N); stage(D, 0, 0, ya, yb, ra, Math.max(rb, 0.12), 16, roof, 0); }
-    const t = u + 1.12 + R * 0.95; D.cyl(0, 0, t - 0.08, t + 0.18, 0.34, 0.2, 10, trim); D.cyl(0, 0, t + 0.18, t + 0.55, 0.2, 0.28, 10, trim); D.cyl(0, 0, t + 0.55, t + 0.85, 0.28, 0.05, 10, trim);
+    const N = 5, q = (t: number): [number, number] => [R * Math.cos(t * Q), u + 1.12 + R * 1.2 * Math.sin(t * Q)]; for (let i = 0; i < N; i++) { const [ra, ya] = q(i / N), [rb, yb] = q((i + 1) / N); stage(D, 0, 0, ya, yb, ra, Math.max(rb, 0.12), 16, roof, 0); }
+    const t = u + 1.12 + R * 1.2; D.cyl(0, 0, t - 0.08, t + 0.18, 0.34, 0.2, 10, trim); D.cyl(0, 0, t + 0.18, t + 0.55, 0.2, 0.28, 10, trim); D.cyl(0, 0, t + 0.55, t + 0.85, 0.28, 0.05, 10, trim);
   }
   if (crown === 'rings') { let yy = u; for (const [e, hh] of [[0.84, 0.75], [0.66, 0.7], [0.5, 0.6]]) { D.cyl(0, 0, yy, yy + hh, r * e, r * e * 0.94, 16, body); band(D, 0, 0, yy + hh, yy + hh + 0.2, r * e + 0.14, r * e + 0.18, 18, trim); yy += hh + 0.2; } D.cyl(0, 0, yy, yy + 0.35, r * 0.4, 0.1, 14, trim); }
   if (crown === 'rail') for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2, b = ((i + 1) / 14) * Math.PI * 2, R = r + 0.1, c = (t: number, v: number) => [Math.cos(t) * R, v, Math.sin(t) * R]; D.beam(c(a, u), c(a, u + 0.95), 0.05, DARK); for (const v of [0.5, 0.95]) D.beam(c(a, u + v), c(b, u + v), 0.045, DARK); }

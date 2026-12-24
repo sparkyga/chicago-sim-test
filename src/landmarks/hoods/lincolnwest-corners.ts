@@ -1,7 +1,7 @@
 import { M } from '../../game/art';
 import { cornice, shellTop, win } from '../exteriors/facade';
-import type { Kit } from '../exteriors/kit';
-import { bar, skirt, flat, type XZ } from '../exteriors/roofs';
+import { write, type Kit } from '../exteriors/kit';
+import { bar, flat, roofed, skirt, type XZ } from '../exteriors/roofs';
 import { mine } from '../exteriors/facade';
 import { doorway } from './lincolnwest-church';
 import { DARK, long, oriel, Q, turret, type Oriel } from './lincolnwest-parts';
@@ -18,11 +18,14 @@ function pediment(k: Kit, a: XZ, b: XZ, y: number, u: number, w: number, h: numb
   for (let i = 0; i < n; i++) { const [za, ya] = P(i), [zb, yb] = P(i + 1); bar(D, [x - 0.12, ya + 0.04, za], [x - 0.12, yb + 0.04, zb], 0.26, trim); }
 }
 
+/** A metal cornice along a mapped wall, for houses whose turret would be cut by the one of the rules. */
+const eaves = (k: Kit, a: XZ, b: XZ, y: number, h: number, color: number, d = 0.55) => { const p = k.wall(...a, ...b, y); cornice(p.draw, 0, h - 0.55, 0, long(a, b), d, 0.75, color, { step: 0.55, ends: 0.1 }); };
 /** Armitage and Kenmore: grey-green metal, two bays down the side, a dome that one sees from the L. */
 export function n1024(k: Kit) {
   const y = 5.14, body = 0x98997f, trim = 0xb4b39b, frame = 0xe4e2d8;
   turret(k, -370.4, 200.9, y, { r: 2.5, y0: 5, y1: 16.7, sills: [5.6, 8.9, 12.6], h: 2, body, trim, panel: 0xa6a68d, frame, to: Q * 1.5, bowl: 1.35, crown: 'dome', roof: 0xb9b9a6 });
   bays(k, [-372, 173.9], [-370.9, 199.5], y, { w: 3.3, y0: 5, y1: 11.7, sills: [5.7, 8.9], body, trim, frame }, [17.5, 8.5]);
+  eaves(k, [-368.7, 201.9], [-363, 201.7], y, 15.3, trim); eaves(k, [-372, 173.9], [-370.9, 199.5], y, 15.3, trim);
   const p = k.wall(-368.7, 201.9, -363, 201.7, y), D = p.draw; for (const z of [1, -1.6]) { D.box(0.12, 7.95, z, 0.26, 0.16, 2, LIME); for (const s of [1, -1]) D.beam([0.2, 8.02, z + s], [0.2, 8.55, z], 0.13, LIME); D.quad([0.1, 8, z + 1], [0.1, 8, z - 1], [0.1, 8.5, z], [0.1, 8.5, z], LIME); }
 }
 /** Armitage and Racine: cream, dark green and red, diamonds between the windows. */
@@ -34,8 +37,11 @@ export function n1170(k: Kit) {
 export function n1920(k: Kit) { turret(k, -455.2, 395.6, 5.08, { r: 2.5, y0: 4.7, y1: 12.1, sills: [5.5, 8.9], h: 2, body: 0x58483e, trim: 0x6a574a, panel: 0x4d3f36, frame: 0x3a3330, to: 1.17, bowl: 1, crown: 'rail', roof: 0x4a4440 }); }
 /** Clifton and Armitage: white bays, stone arches over the doors, a turret with a slate cone at each end. */
 export function n2000(k: Kit) {
-  const y = 5.14, body = 0xe0dbcd, trim = 0xefebdf, o = { r: 2.25, y0: 4.6, y1: 13, sills: [5.4, 8.9], h: 2, body, trim, frame: DARK, bowl: 0.8, crown: 'cone' as const, top: 3.6, roof: SLATE };
+  const y = 5.14, body = 0xe0dbcd, trim = 0xefebdf, o = { r: 2.25, y0: 4.6, y1: 15.2, sills: [5.4, 8.9], h: 2, knob: 0xf0ede2, body, trim, frame: DARK, bowl: 0.8, crown: 'cone' as const, top: 3.6, roof: SLATE };
   turret(k, -593, 204.5, y, { ...o, to: Q / 2 }); turret(k, -593.8, 165.6, y, { ...o, to: -Q / 2 });
+  for (const [x, z] of [[-593, 204.5], [-593.8, 165.6]]) { const q = k.at(x, z, 0, y), S = q.draw; for (const yy of [12.6, 13.5, 14.3]) S.cyl(0, 0, yy, yy + 0.16, 2.36, 2.36, 20, trim); for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; q.frame(Math.cos(a) * 2.2, 0, Math.sin(a) * 2.2, -a); S.disc(0.08, 13.9, 0, 0.24, 8, 0xcfc9b8); } q.frame(); }
+  { const q = k.at(-592.8, 204.4, 0, y), S = q.draw; S.cyl(0, 0, -0.3, 4, 2.15, 2.15, 14, body, M.CONCRETE); q.frame(Math.SQRT1_2 * 2.1, 0, Math.SQRT1_2 * 2.1, -Q / 2); doorway(S, 0.02, 0, 1.1, 2.3, { trim, wood: 0x3c3431, round: true, rings: 1, deep: 0.08 }); S.cyl(0.75, 0, -0.1, 4.2, 0.13, 0.13, 10, trim); q.frame(); }
+  eaves(k, [-592.4, 202.5], [-593, 167], y, 12.2, 0xd2cab6, 0.45); eaves(k, [-614.3, 206], [-594.7, 205.7], y, 12.2, 0xd2cab6, 0.45);
   const p = bays(k, [-592.4, 202.5], [-593, 167], y, { w: 3.4, d: 1, y0: 4.6, y1: 11.9, sills: [5.4, 8.9], h: 2, body, trim, frame: DARK }, [10, 25.5]), D = p.frame().draw;
   for (const z of [12.5, 0, -12.5]) { // a rough arch, a dark porch behind it
     const r = 1.35, s = 2.3, N = 9, P = (i: number, e: number, x: number) => { const a = (Math.PI * i) / N; return [x, s + Math.sin(a) * e, z + Math.cos(a) * e]; };
@@ -184,4 +190,27 @@ export function store(k: Kit) {
   // The glass hall.
   const R = mine(p, [[-17.2, 1002], [-17.1, 998.4], [0.8, 997.9], [-2.6, 988.5], [-4.8, 984.4], [-10.4, 977], [-18.2, 969.5], [-23.7, 965.8], [-30.5, 962], [-36.5, 961.6], [-39.5, 975.5], [-39.5, 986]]), H = 9.6; for (let i = 1; i < R.length - 2; i++) glass(R[i], R[i + 1], 0.1, H, 2, 1.6); side(R[10], R[11], w, 0, H); const top: XZ[] = [...R.slice(1), [x1, z0]]; flat(D, top, H + 0.35, 0xb7b5ad, M.CONCRETE); p.block(top, -0.4, H + 0.35); for (let i = 1; i < R.length - 1; i++) { const a = R[i], b = R[i + 1]; bar(D, [a[0], H + 0.15, a[1]], [b[0], H + 0.15, b[1]], 0.55, 0xebe8df); }
   { const C = mine(p, [[-36.5, 961.6], [-39.4, 962.4], [-42.9, 965], [-44.5, 968.9], [-44.6, 970.9], [-43.8, 974.3], [-42.1, 975.6], [-39.5, 975.5]]), h = [12.6, 12.2, 11.4, 10.6, 10, 9.6, 9.6, 9.6]; for (let i = 0; i < C.length; i++) { const j = (i + 1) % C.length; D.quad([C[i][0], -0.4, C[i][1]], [C[j][0], -0.4, C[j][1]], [C[j][0], h[j], C[j][1]], [C[i][0], h[i], C[i][1]], 0xa5977f, M.STONE, true); } for (let i = 1; i + 1 < C.length; i++) D.quad([C[0][0], h[0], C[0][1]], [C[0][0], h[0], C[0][1]], [C[i + 1][0], h[i + 1], C[i + 1][1]], [C[i][0], h[i], C[i][1]], 0x8d816d, M.CONCRETE, true); p.block(C, -0.4, 10); }
+}
+
+/** Seminary and Armitage: the restaurant corner with its eight-sided tower, today the colour of oxblood, and across from it the long house of tan brick under a green cone. */
+export function seminary(k: Kit) {
+  const o = { body: 0x6f3932, trim: 0x82483e, panel: 0x7a4138, frame: 0x3a2622, h: 2 }, y = 5.29; turret(k, -491.6, 203.8, y, { ...o, r: 2.15, n: 8, y0: 4.7, y1: 15.2, sills: [5.5, 8.7, 11.9], to: Q / 2, span: 1.8, bowl: 0.5, roof: 0x4b2a25 });
+  bays(k, [-491, 202.1], [-491.6, 187], y, { ...o, w: 2.9, y0: 4.7, y1: 11.3, sills: [5.4, 8.4] }, [7]);
+  turret(k, -458.3, 224.7, 5.06, { body: 0xb98d5f, trim: 0xcdbf9f, frame: 0x4a4038, r: 2.9, y0: -0.4, y1: 12.9, sills: [1.9, 5.5, 9.1], h: 2, to: -Q / 2, span: 2, bowl: 0, code: M.BRICK, plain: true, crown: 'cone', top: 5.2, roof: 0x7f8c82, knob: 0xe9e6da });
+}
+/** 901 at Fremont: two bays in blue-grey metal. */
+export function n901(k: Kit) { const o = { body: 0x7e93a4, trim: 0x9aacb9, panel: 0x6f8495, frame: 0xdfe2e0, h: 2, y0: 4.7, y1: 12.5, sills: [5.4, 8.8] }; turret(k, -89.3, 216.5, 5.47, { ...o, r: 2.15, n: 8, to: -Q / 2, bowl: 0.6, roof: 0x5c6b77 }); bays(k, [-90.5, 216], [-96.3, 215.9], 5.47, { ...o, w: 2.7, y1: 11.8 }, [4.3]); }
+/** The Schnitzius cottage, 1925 N Fremont, 1891, a landmark by itself: orange brick with dark red terra cotta, a steep gable with blocks along its eaves, a wide arched window
+ *  in a flat-topped bay, the door under a roof of its own. */
+export function cottage(k: Kit) {
+  const a: XZ = [-60.6, 355.2], b: XZ = [-60.3, 361.9], p = k.wall(...a, ...b, 5.36), D = p.draw, l = long(a, b), br = 0xba7756, red = 0x7f3b34, tc = 0x9c5444, E = 5.5, T = 9.6, h = l / 2, B = M.BRICK;
+  roofed(p, [0.3, 0], [-19, 0], h, E, T, 0x5a5550, M.SHINGLE, { wall: br, wallCode: B, over: 0.4 }); D.box(0.05, E / 2 - 0.2, 0, 0.1, E + 0.5, l, br, B, 'kb'); D.quad([0.31, E, h], [0.31, E, -h], [0.31, T, 0], [0.31, T, 0], br, B); D.box(0.15, E - 0.1, 0, 0.32, 0.3, l, br, B);
+  for (const s of [1, -1]) { bar(D, [0.55, E - 0.25, s * (h + 0.35)], [0.55, T + 0.15, 0], 0.34, red); for (let i = 1; i < 9; i++) { const t = i / 9; D.box(0.45, E - 0.25 + (T - E) * t - 0.28, s * (h + 0.35) * (1 - t), 0.3, 0.26, 0.2, red); } }
+  win(D, 0.32, 6.35, 0, 0.85, 1.75, { arch: true, cols: 1, rows: 2, frame: red, trim: red, surround: 0.12, lit: true });
+  // The bay with the arched window, to the right.
+  const m = -h / 2 + 0.1, w = 3.3; D.box(0.6, 2.1, m, 1.1, 5, w, br, B, 'b'); p.bump(0, 1.15, m - w / 2, m + w / 2, -0.3, 4.8); D.box(0.66, 4.75, m, 1.4, 0.34, w + 0.35, red); D.box(0.6, 4.95, m, 1.2, 0.12, w + 0.15, red); for (let i = 0; i < 9; i++) D.box(1.22, 4.5, m - w / 2 + 0.2 + i * 0.36, 0.14, 0.2, 0.16, red); D.box(1.18, 1.35, m, 0.1, 0.5, w - 0.3, tc); D.box(1.17, 1.02, m, 0.14, 0.12, w + 0.06, red);
+  win(D, 1.15, 1.7, m, 2.3, 2.45, { arch: true, cols: 3, rows: 2, frame: red, trim: tc, surround: 0.2, lit: true }); win(D, 1.15, 0.12, m, 1.4, 0.7, { cols: 2, rows: 1, frame: red, sill: false }); for (const s of [1, -1]) D.box(1.17, 4.15, m + s * 1.38, 0.06, 0.5, 0.42, tc);
+  // The door under its small gable, a flight of red steps.
+  const d = h / 2 + 0.1; D.quad([0.1, 5.1, d + 1.75], [1.35, 3.9, d + 1.75], [1.35, 3.9, d - 1.5], [0.1, 5.1, d - 1.5], 0x545a58, M.SHINGLE, true); for (const s of [1, -1]) bar(D, [1.4, 3.85, d + s * 1.15], [1.4, 4.95, d], 0.16, red); D.quad([1.38, 3.85, d + 1.1], [1.38, 3.85, d - 1.1], [1.38, 4.9, d], [1.38, 4.9, d], tc); p.board(0.8, 0.34, (c, W, H) => write(c, '1925', W / 2, H / 2, W * 0.9, H * 0.8, '#efd9b8'), 1.4, 4.15, d, { on: true, cut: true, px: 64 });
+  D.box(0.7, 0.55, d, 1.4, 1.5, 2.6, red, 0, 'b'); D.box(0.12, 2.6, d, 0.1, 2.6, 1.8, 0x2f211d); for (const s of [1, -1]) { D.box(0.18, 2.4, d + s * 0.45, 0.06, 2.1, 0.8, 0x41291f, M.BOARDS, 'k'); D.beam([1.35, 1.3, d + s * 1.2], [1.35, 3.95, d + s * 1.2], 0.12, red); } for (let i = 0; i < 6; i++) D.box(1.55 + i * 0.3, (1.12 - i * 0.2) / 2 - 0.1, d, 0.32, 1.12 - i * 0.2 + 0.2, 1.7, red, 0, 'kb'); p.bump(0, 1.4, d - 1.3, d + 1.3, -0.3, 1.3);
 }
