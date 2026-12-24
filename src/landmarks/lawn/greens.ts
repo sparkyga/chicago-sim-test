@@ -399,6 +399,7 @@ function hut(BB: Builder, g: Game, signs: Boards, rnd: () => number) {
   for (const s of [-1, 1]) box(1.05, 1.65, s * 1.3, 0.09, 1.2, 0.24, CREAM, M.BOARDS, true);
   box(1.05, 2.34, 0, 0.09, 0.3, 2.84, CREAM, M.BOARDS);
   H.block([[0.98, -1.4], [1.1, -1.4], [1.1, 1.4], [0.98, 1.4]], 1, 2.5);
+  H.block([[-1.35, -1.78], [1.45, -1.78], [1.45, 1.78], [-1.35, 1.78]], 2.44, 2.8); // the roof: whoever comes down on it with the jetpack must not fall in behind the counter
   S.at(HUT.x - MID.x, y, HUT.z - MID.z, PI);
   // Gable roof with its ridge front to back.
   { const e = 1.78, r = 0.72, x0 = -1.35, x1 = 1.45, y0 = 2.42; for (const s of [1, -1]) { const p = (x: number, k: number, o = 0): V3 => [x, y0 + r * (1 - k) + o, s * e * k]; const t = [p(x0, 1, 0.06), p(x1, 1, 0.06), p(x1, 0, 0.06), p(x0, 0, 0.06)], u = [p(x0, 1), p(x1, 1), p(x1, 0), p(x0, 0)]; if (s > 0) { S.quad(t[0], t[1], t[2], t[3], 0x4b5a52, M.SHINGLE); S.quad(u[1], u[0], u[3], u[2], CREAM); S.quad(u[0], u[1], t[1], t[0], GREEN); } else { S.quad(t[1], t[0], t[3], t[2], 0x4b5a52, M.SHINGLE); S.quad(u[0], u[1], u[2], u[3], CREAM); S.quad(u[1], u[0], t[0], t[1], GREEN); }
