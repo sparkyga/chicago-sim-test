@@ -40,15 +40,15 @@ Pictures: `music-late-train.jpg` and `music-high-rise.jpg` (notes, spectrum, lou
 ## How it was tested
 
 - All 38 headless suites pass on the merged state (6:20), `music` with 44 checks of its own: a simulated day in many places (music 44 % of the time at "Often", 26 % "Now and then", 96 % "Always"), six hours in one place without running dry, races, halls, records, offline, Stop, Next, volume through zero.
-- Browser suites: `music` 15 and 3 (a song really sounds, ducks, fades, pauses with the page hidden, nothing is loaded when music is off), `sound` 8, `start` 15, `ui` 25, `jobs` 15, `golf` 12, `range` 10, `lawn` 12, `murmur` 7, all passed. `wrigley` 22 of 23: "a bike rides in through the service gate onto the field (x -382)" fails in the same way on the common branch at 3baba82, so it is not from here.
-- `tsc` and the data tests pass. Every song passes every check of the studio. Late Train rendered from an empty folder gave the same file byte for byte.
+- Browser suites: `music` 15 and 3 (a song really sounds, ducks, fades, pauses with the page hidden, nothing is loaded when music is off), `sound` 8, `start` 15, `ui` 25, `jobs` 15, `golf` 12, `range` 10, `lawn` 12, `murmur` 7, all passed. `wrigley` 22 of 23: "a bike rides in through the service gate onto the field (x -382)" fails in the same way on the common branch at 3baba82. The gate is fine. The suite calls the bike one frame after a journey, when the camera is still at the old place and the game thinks one is indoors, so it refuses the bike. With `sim.advance(0.3, 1 / 30);` in front of that `tap('Digit1')` it passes (tried in a copy; the suite itself is not changed here).
+- `tsc` and the data tests pass. Every song passes every check of the studio. All ten rendered from an empty folder gave the same files byte for byte (4:40 for all, two at a time).
 - Two critics read along. One read the scores like a teacher of composition, in two rounds; what it found is corrected in the scores. One read the player and found twelve faults; each is mended and has a check.
 
 ## Wrong or approximate (for LOG.md)
 
 - **Nobody has listened to anything.** The music was judged by its scores, by measurement and by networks.
 - The instruments are computed. Weakest: a horn alone sounds a little like an organ, the choir on "oo" is nearly a pad.
-- Few songs for some moments. By day fog, the boat, the L, high in the air and fishing have two, houses and busy streets three. Whoever stays there hears the first one again after about twenty minutes.
+- Few songs for some moments. By day fog, the boat, the L, high in the air and fishing have two, houses and busy streets three. Whoever stays there hears the first one again after twenty to thirty minutes.
 - Tested only in Chromium. Safari, iPhone and Firefox are written by the book and not tried: whether the first touch frees both players on an iPhone, and that other apps' music plays on.
 - On the loudspeaker of a phone the songs lose 2.5 to 4.8 LU, mostly bass. The trailer loses 5.0.
 - "The first snow" is any snow in November and December. Streets count as busy by a list of names.
@@ -64,6 +64,6 @@ Pictures: `music-late-train.jpg` and `music-high-rise.jpg` (notes, spectrum, lou
 
 ## What the lead should decide
 
-1. **Let a person listen before twenty more songs are made**, best of all the owner: Porch Light, Late Train and Side Street, about eight minutes. A change to an instrument reaches every song that uses it, but each of them then has to be rendered, checked and balanced again. That is cheap now and expensive with thirty songs.
+1. **Let a person listen before the next fifteen songs are made**: Porch Light, Late Train and Side Street, about eight minutes. A change to an instrument reaches every song that uses it, but each of them then has to be rendered, checked and balanced again. That is cheap now and expensive with thirty songs.
 2. **Records.** The job "Day jobs" needs eight songs with `disc`. Let the composers mark eight of theirs and start that job after them.
 3. Composers: the three sets in `music-1.md`. Most missing are houses and busy streets by day, clear nights, fog, fishing and the L by day.

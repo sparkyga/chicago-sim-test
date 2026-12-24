@@ -35,4 +35,4 @@ Titles and keys are yours; no two of a set should share a lead instrument, a key
 
 ## How sure this is
 Nobody has listened to anything. Two independent things agree: every check passes, and networks that learned from people's marks give the ten tracks 7.1 to 7.7 for liking (the trailer 7.7, the middle of ambient and soundtracks by people 6.8 to 7.0) and 7.8 to 8.4 for making (trailer 8.4, people 7.3 to 7.5).
-Late Train rendered from an empty folder gave the same MP3 byte for byte. One listen by a person before twenty more are made would still be worth more than all of this.
+All ten rendered from an empty folder gave the same MP3 byte for byte. One listen by a person before more are made would still be worth more than all of this.
