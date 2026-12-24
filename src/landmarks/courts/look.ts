@@ -13,7 +13,7 @@ const lin = (h: number) => { const c = new THREE.Color().setHex(h, THREE.SRGBCol
 /** Alpha codes of this material, on top of 0 plain, 1 lamp and 10 gloss. */
 const EDGE = 199, PAVE = 200;
 
-/** Marks that a ball and shoes leave in the snow: a small picture laid over one court. */
+/** Marks that a ball and shoes leave in the snow or on clay: a small picture laid over one court. */
 export class Marks {
   static readonly N = 256;
   private data = new Uint8Array(Marks.N * Marks.N);
@@ -22,22 +22,24 @@ export class Marks {
   private half: [number, number] = [1, 1]; private mid: [number, number] = [0, 0];
   constructor() { this.map.minFilter = this.map.magFilter = THREE.LinearFilter; this.map.unpackAlignment = 1; this.map.needsUpdate = true; }
 
+  /** Clay takes marks without snow. */
+  private clay = false;
   /** Lay a clean picture over a court. */
-  over(c: Court | null) {
+  over(c: Court | null, clay = false) {
     if (c === this.court) return;
-    this.court = c;
+    this.court = c; this.clay = clay;
     PAINT.uMarkOn.value.z = c ? 1 : 0;
     if (!c) return;
     this.data.fill(0); this.map.needsUpdate = true;
     const [a, b, d, e] = c.ends;
     this.half = [(b - a) / 2, (e - d) / 2]; this.mid = [(a + b) / 2, (d + e) / 2];
     const [x, z] = c.world(...this.mid);
-    PAINT.uMarkAt.value.set(x, z, Math.cos(c.a), Math.sin(c.a)); PAINT.uMarkOn.value.set(...this.half, 1, 0);
+    PAINT.uMarkAt.value.set(x, z, Math.cos(c.a), Math.sin(c.a)); PAINT.uMarkOn.value.set(...this.half, 1, clay ? 1 : 0);
   }
   /** Press a round mark into the snow at a world position. */
   add(x: number, z: number, r: number, deep = 1) {
     const c = this.court, N = Marks.N;
-    if (!c || U.uSnow.value < 0.15) return;
+    if (!c || (U.uSnow.value < 0.15 && !this.clay)) return;
     const [u, v] = c.local(x, z), i0 = ((u - this.mid[0]) / this.half[0] * 0.5 + 0.5) * N, j0 = ((v - this.mid[1]) / this.half[1] * 0.5 + 0.5) * N, ri = (r / this.half[0]) * N * 0.5, rj = (r / this.half[1]) * N * 0.5;
     for (let j = Math.floor(j0 - rj * 1.6); j <= j0 + rj * 1.6 + 1; j++) for (let i = Math.floor(i0 - ri * 1.6); i <= i0 + ri * 1.6 + 1; i++) {
       if (i < 0 || j < 0 || i >= N || j >= N) continue;
@@ -91,7 +93,8 @@ vec3 paving(int k, int look, vec4 c, vec2 w, inout float hold) {
   vec2 g = court(k, false, q, c.zw, p);
   int s = look & 3;
   vec3 out_, in_, key, line = ${lin(0xf4f1ea)};
-  if (k == 2) {
+  if (k == 2 && (look & 4) != 0) { out_ = ${lin(0x71907c)}; in_ = ${lin(0x7d9c86)}; key = in_; line = ${lin(0xf0eee4)}; }
+  else if (k == 2) {
     out_ = s == 1 ? ${lin(0x7d5a4a)} : s == 2 ? ${lin(0x6a93ab)} : ${lin(0x567f63)}; in_ = s == 1 ? ${lin(0x4f8468)} : ${lin(0x4d86a8)}; key = in_;
   } else if (k == 3) { out_ = s == 1 ? ${lin(0x6a93ab)} : ${lin(0x567f63)}; in_ = ${lin(0x4a88a6)}; key = ${lin(0x3a6f8f)}; }
   else if (rough) { out_ = in_ = ${lin(0x74757a)}; key = ${lin(0x6b6c72)}; line = ${lin(0xe6e2d6)}; }
@@ -101,11 +104,14 @@ vec3 paving(int k, int look, vec4 c, vec2 w, inout float hold) {
   // Worn lines, grain, and on old asphalt the cracks.
   b = mix(b, line, g.x * (rough ? 0.62 + 0.30 * m : 0.94));
   b *= 0.93 + 0.08 * n + 0.04 * m + fine * (rough ? 0.14 : 0.06) * (h21(floor(w * 34.0)) - 0.5);
+  if (k == 2 && (look & 4) != 0) { // crushed stone, dragged with a broom along the court
+    b *= 0.96 + fine * 0.10 * (h21(floor(w * 60.0)) - 0.5) + 0.05 * mid * (vnoise(vec2(q.y * 5.0, q.x * 0.35)) - 0.5) + 0.06 * (vnoise(w * 0.21 + 9.0) - 0.5);
+  }
   if (rough) b *= 1.0 - 0.30 * mid * (1.0 - smoothstep(0.0, 0.010 + px * 0.2, abs(vnoise(w * 0.33 + 40.0) - 0.5)));
   hold = 0.66;
-  if (uMarkOn.z > 0.5 && uSnow > 0.1) {
+  if (uMarkOn.z > 0.5 && (uSnow > 0.1 || uMarkOn.w > 0.5)) {
     vec2 e = w - uMarkAt.xy; e = vec2(e.x * uMarkAt.z - e.y * uMarkAt.w, e.x * uMarkAt.w + e.y * uMarkAt.z) / uMarkOn.xy;
-    if (max(abs(e.x), abs(e.y)) < 1.0) hold *= 1.0 - 0.8 * texture(uMarks, e * 0.5 + 0.5).r;
+    if (max(abs(e.x), abs(e.y)) < 1.0) { float m = texture(uMarks, e * 0.5 + 0.5).r; hold *= 1.0 - 0.8 * m; if (uMarkOn.w > 0.5) b *= 1.0 - 0.26 * m; }
   }
   return b;
 }
@@ -263,19 +269,33 @@ export function plain(S: Shape, frame: number, n = 10) {
   for (const y of [-0.07, 0, 0.07]) { const q = 0.115 * Math.sqrt(1 - (y / 0.165) ** 2); S.quad([0, 0.516 + y, q], [0, 0.516 + y, -q], [0, 0.524 + y, -q], [0, 0.524 + y, q], 0xefece0, 0, true); }
 }
 
+/** The shadow of a racket. */
+export function blade(S: Shape) { S.tube([[0, 0, 0], [0, 0.38, 0]], [0.018, 0.016], 3, 0, 0, false); for (const d of [1, -1]) S.disc(d * 0.008, 0.52, 0, 0.145, 6, 0, 0, d); }
+
+/** A pickleball paddle, 0.40 m long, standing on its handle like the racket. Its middle is where the middle of the strings would be for a hand that holds it higher up. */
+export function paddle(S: Shape, color: number, far = false) {
+  const n = far ? 8 : 14, h = 0.125, w = 0.098, y = 0.265, at = (i: number, d: number, k = 1) => { const a = (i / n) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), e = 0.42; return [d, y + Math.sign(s) * Math.abs(s) ** e * h * k, Math.sign(c) * Math.abs(c) ** e * w * k]; };
+  for (let i = 0; i < n; i++) {
+    const [a, b, c, d] = [at(i, 0.0075), at(i + 1, 0.0075), at(i + 1, -0.0075), at(i, -0.0075)];
+    S.quad(d, c, b, a, 0xe9e6dc); // the edge
+    for (const f of [1, -1]) { const m = [0.0075 * f, y, 0], p = at(i, 0.0075 * f), q = at(i + 1, 0.0075 * f); if (f > 0) S.quad(m, q, p, m, color); else S.quad(m, p, q, m, color); }
+  }
+  S.tube([[0, 0, 0], [0, 0.12, 0], [0, 0.15, 0]], [0.0165, 0.0155, 0.013], far ? 4 : 6, 0x27292b);
+}
+
 /** Where the racket leans, in the court's frame: just outside the net post. */
 export const postAt = (c: Court) => c.w + Math.min(0.914, Math.max(0.12, Math.min(c.m[2], c.m[3]) - 0.15));
 
 export interface Look { near: THREE.Mesh; far: THREE.Mesh; nets: THREE.Mesh | null; solids: Solids; floors: Floors }
 
 /** Everything of a group of courts that stands still. */
-export function furnish(g: Group): Look {
+export function furnish(g: Group, clay = false): Look {
   const ox = g.x, oz = g.z, pos: number[] = [], nrm: number[] = [], col: number[] = [], cuv: number[] = [], idx: number[] = [], floors = new Floors(), solids: Solids = { prisms: [], segs: [], posts: [] }, webs = new Webs();
   const scheme = (g.id * 7 + 3) % 5; // blue on green most often
   let v = 0;
   const vert = (x: number, y: number, z: number, nx: number, ny: number, nz: number, code: number, c: number[], q: number[]) => { pos.push(x - ox, y, z - oz); nrm.push(nx * 127, ny * 127, nz * 127, 0); col.push(c[0], c[1], c[2], code); cuv.push(...q); return v++; };
   for (const c of g.courts) {
-    const [a, b, d, e] = c.ends, look = (c.flags & ASPHALT && c.kind <= HALF ? 8 : 0) + (scheme === 1 ? 1 : scheme === 4 ? 2 : 0), grid: number[][] = [], P: [number, number, number][][] = [];
+    const [a, b, d, e] = c.ends, look = (c.flags & ASPHALT && c.kind <= HALF ? 8 : 0) + (scheme === 1 ? 1 : scheme === 4 ? 2 : 0) + (clay && c.kind === TENNIS ? 4 : 0), grid: number[][] = [], P: [number, number, number][][] = [];
     for (let i = 0; i <= c.nu; i++) {
       grid.push([]); P.push([]);
       for (let j = 0; j <= c.nv; j++) {
