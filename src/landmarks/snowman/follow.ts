@@ -25,6 +25,9 @@ export const shows = (g: Game, p: Spot) => { const c = g.stage.camera.position; 
 /** Has one noticed it? Its middle has to be in the picture and not too far off. */
 export const plain = (g: Game, p: Spot, far = 30) => { const c = g.stage.camera.position; return hypot(p.x - c.x, p.z - c.z) < far && seen(g, p.x, p.y + 0.9, p.z, 0.16); };
 
+/** Seen from behind the player it stands to one side, or their own back would hide it. */
+const CLOSE = [2.4, -2.4, 2, -2, 3, -3], ASIDE = [3.8, -3.8, 3.2, -3.2, 4.8, -4.8, 6, -6, 8, -8];
+
 /** Where the player has walked: a crumb every 80 cm, so that whoever comes after them comes the way they came. */
 export class Crumbs {
   private l: Spot[] = [];
@@ -40,7 +43,7 @@ export class Crumbs {
       if (way < d) continue; if (way > most) return null;
       const far = hypot(q.x - P.x, q.z - P.z); if (far < d * 0.82 || hypot(q.x - c.x, q.z - c.z) < 1.9) continue;
       const n = l[Math.min(l.length - 1, i + 1)], k = hypot(n.x - q.x, n.z - q.z) || 1, sx = -(n.z - q.z) / k, sz = (n.x - q.x) / k;
-      for (const o of d < 6 ? [0, 0.6, -0.6, 1.6, -1.6] : [1.1, -1.1, 0.6, -0.6, 0, 2.6, -2.6, 4.2, -4.2, 6, -6, 8, -8]) { // whoever walks in the street has it beside them
+      for (const o of !g.first ? (d < 6 ? CLOSE : ASIDE) : d < 6 ? [0, 0.6, -0.6, 1.6, -1.6] : [1.1, -1.1, 0.6, -0.6, 0, 2.6, -2.6, 4.2, -4.2, 6, -6, 8, -8]) { // whoever walks in the street has it beside them
         const X = q.x + sx * o, Z = q.z + sz * o, y = stands(g, X, Z, q.y); if (y === null) continue;
         const s = { x: X, y, z: Z }; if (hypot(X - P.x, Z - P.z) < d * 0.8 || shows(g, s) || W.hidden(P.x, P.eyeY, P.z, X, y + 0.9, Z)) continue; // never behind a corner
         return s;

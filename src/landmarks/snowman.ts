@@ -14,7 +14,7 @@ import type { Trip } from './trains/ride';
 import type { Crowd } from './trains/crowd';
 import type { Fleet } from './trains/fleet';
 
-const { sin, cos, atan2, hypot, min, max, abs, exp, PI, random } = Math;
+const { sin, atan2, hypot, min, max, abs, exp, PI, random } = Math;
 /** Two lawns beside one path each. At whichever end somebody first walks past, there is a snowman, and a little later there is one at the other end. */
 const PAIRS: [[number, number], [number, number]][] = [
   [[1265, 117], [1239, 31]], [[399, -128], [447, -198]], [[828, -2669], [866, -2600]], [[1115, -1708], [1122, -1798]], [[2035, 1105], [2069, 1023]], [[-2579, 654], [-2667, 663]], [[-2884, -159], [-2888, -247]],
@@ -56,7 +56,7 @@ export function snowman(g: Game) {
   };
   const hide = () => { here = null; on = perch = null; seat = -1; if (body) body.root.visible = false; trail?.hide(); };
 
-  let look = 0, unseen = 9, fresh = false, stood = 0, tick = 0, lost = 0, search = 0, moved = 0, last = [0, 0], shuffle = 0, going = 0, gazed = 0, passing = -1, said = 0, done = 0, melt = 0;
+  let look = 0, unseen = 9, fresh = false, stood = 0, tick = 0, lost = 0, search = 0, moved = 0, last = [0, 0], shuffle = 0, going = 0, gazed = 0, passing = -1, still = 0, said = 0, done = 0, melt = 0;
   const hello = (first: boolean) => { g.hud.line('', first ? 'It says nothing. It is a snowman.' : 'It says nothing. It looks familiar.', 3.4); audio.play('step-snow', 0.25); };
   /** The noise it makes: something heavy and round, pushed through snow in short goes. */
   const krrsh = (level: number) => { const L = level * (0.85 + random() * 0.3); audio.hiss(520 + random() * 120, 0.7, 0.42 * L, 0.24, 0, 0.09, 'bandpass', 900); audio.hiss(1500 + random() * 300, 1.1, 0.17 * L, 0.22, 0.03, 0.10, 'bandpass', 2300); audio.hiss(170, 0.8, 0.3 * L, 0.10, 0.24, 0.02, 'lowpass'); };
@@ -145,6 +145,7 @@ export function snowman(g: Game) {
     return false;
   };
   const ride = () => {
+    if (g.races.on) { if (on) hide(); return true; }
     const G = g.garage, v = G.current, T = (g as unknown as { trains?: Rails }).trains, t = T?.ride.trip ?? null;
     if (on) {
       if (on !== v || on.leaving) { on = null; down(); return false; }
@@ -152,7 +153,7 @@ export function snowman(g: Game) {
       if (!G.riding && free() && moved > 6) return false; // parked: it gets off when nobody looks
       return true;
     }
-    if (v && G.riding && !G.walking && fits(v)) {
+    if (v && G.riding && !G.walking && !g.act && fits(v)) {
       // On something that has just come out of nothing it may sit from the beginning. Otherwise it gets on while nobody looks.
       if (here && shows(g, here)) return true;
       if (v.age > 0.4 && wait()) return true;
@@ -177,7 +178,7 @@ export function snowman(g: Game) {
   const quiet = () => { if (P.z < 215 || P.z > 520 || W.classAt(P.x, P.z) !== C.SAND) return false; for (let x = P.x; x < P.x + 26; x += 1) if (W.surface(x, P.z).water) return true; return false; };
   const beach = (dt: number, visible: boolean) => {
     if (passing >= 0) { // the noise comes from behind, goes past, and stops ahead
-      const was = passing; passing += dt; const step = 0.42; g.ambience.hush = min(0.6, g.ambience.hush + dt * 0.5);
+      const was = passing; passing += dt; const step = 0.42; still = min(0.6, still + dt * 0.5); g.ambience.hush = max(still, g.ambience.hush);
       if (Math.floor(was / step) !== Math.floor(passing / step) && passing < 3.4) krrsh(0.25 + 0.85 * exp(-(((passing - 1.6) / 0.8) ** 2)));
       if (passing > 3.8 && (tick -= dt) <= 0) { tick = 0.12; const s = !here || !shows(g, here) ? shore(g, true) : null; if (s && (!here || !shows(g, here))) { goes(s, { yaw: s.yaw, trail: true }); passing = -1; gazed = 0; unseen = 0; } }
       return;
@@ -216,9 +217,14 @@ export function snowman(g: Game) {
     const s = stage(), snow = snowy(), d = hypot(P.x - last[0], P.z - last[1]); last = [P.x, P.z];
     cut -= dt; if (d > 25) { cut = 0.7; crumbs.clear(); if (here && !on && s >= COMES && s < TOWEL && hypot(here.x - P.x, here.z - P.z) > FAR) hide(); passing = -1; } else if (d < 3) moved += d; if (d < 25) rode += d;
     if (free() && P.grounded) crumbs.add(P.x, P.y, P.z);
+    if (still > 0 && s !== BEACH) { still = max(0, still - dt); g.ambience.hush = still; }
     if (s === HERE && !snow) { if (here && !shows(g, here)) hide(); return; }
     const visible = !!here && !!body?.root.visible && shows(g, here);
-    if (passing < 0 && g.ambience.hush > 0 && s === BEACH) g.ambience.hush = max(0, g.ambience.hush - dt * 0.4);
+    if (passing < 0 && still > 0) { still = max(0, still - dt * 0.4); g.ambience.hush = still; }
+    // Gone from the beach in the middle of it: another time.
+    if (s === BEACH && !(here && passing < 0) && (P.x < 1780 || P.z < 180 || P.z > 560 || g.act)) { passing = -1; put('stage', ALONG); return; }
+    // Nobody walks through it.
+    if (here && !on && !perch && seat < 0 && s < TOWEL && g.garage.walking && !P.climb && body?.root.visible && abs(P.y - here.y) < 1.2) { const e = hypot(P.x - here.x, P.z - here.z); if (e < 0.62 && e > 0.01) { P.x = here.x + ((P.x - here.x) / e) * 0.62; P.z = here.z + ((P.z - here.z) / e) * 0.62; } }
     if (s === TOWEL) { holiday(dt, visible); return; }
     if (s <= THERE) { if (!snow) { if (here && !shows(g, here)) hide(); if (there && !shows(g, there)) { there = null; twin!.root.visible = false; } return; } if (s === THERE || (tick -= dt) <= 0) { if (s === HERE) tick = 0.05; first(s === HERE ? 0.05 + dt : dt); } greet(); return; }
     if (!snow) { thaw(visible, dt); back(); return; }
@@ -239,7 +245,6 @@ export function snowman(g: Game) {
     else if (stage() === COMES && num('looks') < 2 && d < 2.2 && said < 2) g.prompts.offer({ label: 'Say hello', dist: d, act: () => { said++; hello(false); } });
   };
   Object.assign(g, { snowman: { get here() { return here; }, get there() { return there; }, get on() { return on; }, get perch() { return perch; }, get seat() { return seat; }, get body() { return body; }, get stage() { return stage(); }, get passing() { return passing; }, get heap() { return heap; }, PAIRS, crumbs, set: put } });
-  void abs; void sin; void cos;
 }
 
 /** The groove it has left: from where it was to where it stands, for as long as somebody looks at it. */
