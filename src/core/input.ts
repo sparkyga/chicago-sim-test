@@ -117,7 +117,8 @@ export class Input {
     document.addEventListener('pointerlockchange', () => {
       // The browser can grant the mouse late, when a menu is already open again.
       if (this.locked && (!this.active || this.loose)) { this.unlock(); return; }
-      const own = this.freed && !this.locked;
+      // On a busy computer the notice that a menu has let go of the mouse comes seconds later, when the menu is closed again and the mouse asked for anew.
+      const own = (this.freed || this.asking > 0) && !this.locked;
       this.freed = false;
       if (!own) this.onLockChange(this.locked);
     });
@@ -135,15 +136,18 @@ export class Input {
     this.ask();
   }
   private ask() {
+    const n = ++this.asking, done = () => setTimeout(() => { if (n === this.asking) this.asking = 0; }, 400);
     try {
       const p = this.el.requestPointerLock() as unknown as Promise<void> | undefined;
-      p?.catch?.(() => {});
-    } catch { /* drag to look still works */ }
+      if (p?.then) p.then(done, done); else setTimeout(done, 600);
+    } catch { done(); /* drag to look still works */ }
   }
 
   unlock() { if (this.locked) { this.freed = true; document.exitPointerLock(); } }
   /** The game itself let go of the mouse, so the coming notice is no surprise. */
   private freed = false;
+  /** Not 0 while the browser has not answered whether it gives the mouse, and for a moment after. */
+  private asking = 0;
 
   held(...codes: string[]) { return this.active && codes.some((c) => this.down.has(c) || this.pad.has(c)); }
 

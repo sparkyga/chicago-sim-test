@@ -2,6 +2,7 @@ import { TRY } from './game/tryout';
 import { type Object3D, Vector3 } from 'three';
 import './ui/style.css';
 import { audio } from './core/audio';
+import { present } from './core/clock';
 import { Input, typing } from './core/input';
 import { readLayout } from './core/keys';
 import { Live } from './core/live';
@@ -19,7 +20,7 @@ import { Stage } from './render/stage';
 import { sunAt, moonAt } from './core/sun';
 import { LAT, LON } from './render/atmosphere';
 import { Compass, type Bearing } from './ui/compass';
-import { el } from './ui/dom';
+import { press, el } from './ui/dom';
 import { Hud } from './ui/hud';
 import { LiveWidget } from './ui/live';
 import { MapBase, MiniMap, type MapModel } from './ui/map';
@@ -47,6 +48,7 @@ async function boot() {
     document.body.classList.toggle('is-touch', input.touch);
     const [man, atlas] = await Promise.all([loadManifest(BASE), Atlas.load(BASE)]);
     const world = new World(man, BASE, settings.viewRadius), live = new Live();
+    world.split = stage.split;
     stage.scene.add(world.root);
     stage.before.push((cam, reach) => { const q = stage.conditions; world.halos.update(Math.min(1, Math.max(q.rain * 0.55, q.snow * 0.7, Math.min(1, 700 / q.visibility)))); world.view(cam, stage.air.yearday, reach, stage.renderer.domElement.height); });
     const game = new Game(world, atlas, live, stage, input, hud, settings, store), player = game.player;
@@ -110,8 +112,10 @@ async function boot() {
     };
     const aim = (dt: number) => compass.update(stage.camera.rotation.y, bearings(dt), world.classAt(player.x, player.z) !== C.LAKE, screen.scale(), screen.side ? 176 : 300);
     game.studioBox = () => menu.free();
-    hud.right.append(widget.el);
+    hud.right.append(widget.el); widget.onLight = () => game.daylight();
     hud.low.insertBefore(mini.el, hud.low.lastElementChild);
+    // A finger on the small map opens the large one, wherever there is the button for it.
+    press(mini.el, () => { if (input.touch && game.question.root.hidden && document.querySelector<HTMLElement>('.topkeys button')?.offsetParent) menu.open('map'); });
     hud.mid.insertBefore(game.question.root, hud.mid.querySelector('.ask') ?? hud.mid.lastElementChild); // before the card of a race, which looks the same
     hud.root.append(game.wheel.root);
     const touch = new Touch(input, stage.renderer.domElement, (t) => { if (t === 'gestures') game.gestures(); else menu.open(t); });
@@ -158,7 +162,7 @@ async function boot() {
       input.poll(dt);
       if (booth.on) { pads.shoot(dt); booth.frame(dt); if (render) stage.render(0, stage.camera.position.y - world.surface(player.x, player.z).y); input.endFrame(); return; }
       pad(dt);
-      game.frame(dt);
+      game.frame(dt); touch.tick(dt);
       if (booth.asked) booth.open();
       if (link && !game.settled && !started && !linkT && world.isReady(player.x, player.z) && game.sites.ready(player.x, player.z)) {
         // Arrive as after a teleport. Whoever only looks at the link and goes away again has not moved.
@@ -182,7 +186,7 @@ async function boot() {
       mini.el.hidden = !settings.minimap;
       if (started && settings.showCompass && !menu.isOpen) aim(dt);
       mini.dim(U.uNight.value > 0.55);
-      widget.update(new Date(), stage.conditions.time, live, settings);
+      widget.update(present(), stage.conditions.time, live, settings);
       // Behind the veil, or before the start, a picture now and then is enough. The time goes into loading.
       if (render && (game.settled || ++unseen % 4 === 0)) stage.render(dt, stage.camera.position.y - world.surface(player.x, player.z).y);
       if (hud.debugOpen) {
@@ -240,8 +244,8 @@ async function boot() {
     const show = (on: boolean) => { hud.root.classList.toggle('under', on); if (on && menu.tab === 'map') game.mapOpened = true; };
     store.onLost = () => hud.say('This browser does not keep your progress: its storage is full or switched off. A code under Settings, Move to another device, saves it.', 9);
     input.onRefused = () => hud.say('Click to look around', 5);
-    // Losing the mouse, as with Escape, opens the menu. Notices can come late, so look again a moment later.
-    input.onLockChange = (on) => { if (!on) setTimeout(() => { if (!input.locked && started && input.active && !menu.isOpen && !booth.on) menu.open('help'); }, 90); };
+    // Losing the mouse, as with Escape, opens the menu. Notices can come late, so look again a moment later. Whoever plays with a controller has Start for that.
+    input.onLockChange = (on) => { if (!on && !input.padded) setTimeout(() => { if (!input.locked && started && input.active && !menu.isOpen && !booth.on) menu.open('help'); }, 90); };
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.repeat && started && input.active && !menu.isOpen) { e.stopImmediatePropagation(); if (booth.on) booth.close(); else menu.open('help'); } }, true);
     // Turn the avatar in the Look tab.
     let turning = -1, turnX = 0;

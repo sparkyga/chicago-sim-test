@@ -22,6 +22,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
 button { touch-action: manipulation; }
 .glyph { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 #app, #app > canvas { position: fixed; inset: 0; display: block; }
+/* Until the ground is there the camera stands below it, with the grass of the dunes in the sky. */
+#app > canvas { transition: opacity .5s; }
+body:has(.start .go:disabled) #app > canvas { opacity: 0; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--flag-red); outline-offset: 2px; }
 
@@ -136,6 +139,9 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .arrive.soft strong { font-size: clamp(28px, calc(3.6vw / var(--ui)), 46px); }
 .bare .corner, .bare .mid, .bare .dot, .bare .touch, .bare .arrive { visibility: hidden; }
 .bare .always { visibility: visible; }
+/* A show that needs the whole picture: only its keys stay. */
+.corner { transition: opacity .8s; }
+.story .corner:not(.br), .story.still .br { opacity: 0; }
 .no-showSign .sign, .no-showGrid .coord, .no-showArea :is(.area, .placeline), .no-showWay .way, .no-showCompass .strip, .no-showClock .live, .no-minimap .mini, .no-showXp :is(.xp, .gains), .no-showTitles .arrive, .no-showNotes .note:not(.speech, .always), .no-showTalk .speech, .no-showPrompt .prompt, .no-showRide .ride, .no-hints .hintline, .no-showDot .dot { display: none !important; }
 
 /* ---- live corner ---- */
@@ -539,7 +545,7 @@ body:not(.is-touch) .w1360.aloft:not(:has(.ask:not([hidden]))) .mid { bottom: au
 .is-touch .way b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .is-touch .way div i { display: none; }
 .is-touch .bl { left: calc(var(--edge) + env(safe-area-inset-left)); top: calc(var(--edge) + env(safe-area-inset-top)); bottom: auto; gap: 6px; transform-origin: 0 0; }
-.is-touch .mini { width: calc(86px * var(--k)); height: calc(86px * var(--k)); }
+.is-touch .mini { width: calc(86px * var(--k)); height: calc(86px * var(--k)); pointer-events: auto; }
 .is-touch .xp { width: 86px; padding: 5px 7px 6px; gap: 4px; }
 .is-touch .xprow { flex-wrap: wrap; gap: 3px 6px; }
 .is-touch .xprow b { font-size: 15px; }
@@ -558,6 +564,8 @@ body:not(.is-touch) .w1360.aloft:not(:has(.ask:not([hidden]))) .mid { bottom: au
 .is-touch .live:not(.open) .clock { font-size: 22px; }
 .is-touch .live:not(.open) .temp { font-size: 21px; }
 .is-touch .live.open { width: 224px; }
+.live .daylit { display: none; }
+.is-touch .live.open .daylit { display: block; pointer-events: auto; appearance: none; width: 100%; margin-top: 9px; min-height: 42px; border: 0; border-radius: 5px; background: #f7f5ee24; color: inherit; font: inherit; font-weight: 700; }
 .is-touch .more { flex-wrap: wrap; gap: 3px 12px; }
 .is-touch .br { right: calc(var(--edge) + env(safe-area-inset-right)); top: calc(var(--edge) + 122px * var(--ui) + env(safe-area-inset-top)); bottom: auto; transform-origin: 100% 0; }
 .is-touch .ride { padding: 6px 11px 4px; gap: 2px; }

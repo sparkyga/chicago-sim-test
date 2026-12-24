@@ -5,7 +5,7 @@ import { Sketch } from '../../anim/modes';
 import { stand } from '../../game/avatar';
 import type { Game } from '../../game/game';
 import { EYE } from '../../player/player';
-import { ball as ballShape, bat as batShape, dye, GOLD, PALE, Signs, Trail, type Sign } from './cues';
+import { ball as ballShape, bat as batShape, dye, GOLD, INK, PALE, Signs, snowy, Trail, type Sign } from './cues';
 import { STUFF, type Ball } from './flight';
 import { BAT_DROP, blend, copy, mirror, play, span, type Bat, type Move } from './moves';
 import { along, breaks, contact, MARK, MEET, off, say, styleOf, SPEED, SWING, TIMING, verdict, type Hit, type Pitch, type Side } from './swing';
@@ -84,7 +84,7 @@ export class Plate {
   enter() {
     const { g } = this;
     this.side = g.store.data.counts['bat:left'] ? -1 : 1;
-    this.pitch = this.stray = null; this.falls = null; this.made = null; this.since = 0; this.moved = 0; this.free = false; this.want.x = this.mark.x = MARK.x; this.want.y = this.mark.y = MARK.y;
+    this.airs = this.told = 0; this.pitch = this.stray = null; this.falls = null; this.made = null; this.since = 0; this.moved = 0; this.free = false; this.want.x = this.mark.x = MARK.x; this.want.y = this.mark.y = MARK.y;
     g.avatar.root.add(this.bat); this.bat.visible = false; this.group.visible = true;
     copy(this.S, standing());
     { const [x, z] = ahead(this.d, BOX.f, -BOX.r * this.side); this.head.set(x, this.d.y(x, z) + 1.45, z); }
@@ -103,7 +103,7 @@ export class Plate {
   // -------------------------------------------------------------- the pitch --
   /** A pitch leaves the hand now. `t` is how long ago that was. */
   throw(p: Pitch, t = 0) {
-    this.pitch = p; this.t = t; this.asked = this.gone = false; this.made = null; this.stray = null;
+    this.pitch = p; this.t = t; this.airs = 0; this.asked = this.gone = false; this.made = null; this.stray = null;
     this.trail.clear(); dye(this.white, !!p.gold);
     if (this.doing === 'wait' || this.doing === 'load') this.go('load', 0.12);
   }
@@ -126,7 +126,7 @@ export class Plate {
   /** The button went down `ago` seconds before this picture. Call it after `update`. Without a pitch it is a swing at the air. */
   press(ago: number) {
     const p = this.pitch;
-    if (!p || this.gone) { if (this.doing !== 'swing' && this.doing !== 'cross' && this.doing !== 'trot') { this.from = this.param(); this.base = this.began = 0; this.due = SWING; this.aimed = false; this.asked = true; this.reels = null; this.go('swing', 0.07); this.whoosh(0.7); } return; }
+    if (!p || this.gone) { if (this.doing !== 'swing' && this.doing !== 'cross' && this.doing !== 'trot') { if (this.early()) return; this.from = this.param(); this.base = this.began = 0; this.due = SWING; this.aimed = false; this.asked = true; this.reels = null; this.go('swing', 0.07); this.whoosh(0.7); } return; }
     if (this.asked) return; // one swing for each
     this.asked = true;
     const { mark, side, make } = this, at = max(0, this.t - ago), late = at + SWING - p.time, A = this.assist, dx = (p.r - mark.x) * (1 - A), dy = (p.y - mark.y) * (1 - A);
@@ -143,6 +143,13 @@ export class Plate {
     this.go('swing', this.doing === 'load' ? 0 : 0.06);
     this.whoosh(1);
   }
+  /** One swing at the air between two pitches. Nobody pitches to somebody who is still swinging, so more of them would hold up the game for as long as the button is tapped. */
+  private early() {
+    if (!this.airs++) return false;
+    if (this.airs === 2 && this.told++ < 2) this.g.hud.say('Wait for the pitch, then swing once', 3);
+    return true;
+  }
+  private airs = 0; private told = 0;
   private whoosh(n: number) { audio.hiss(500, 0.7, 0.10 * n, 0.15, 0.03, 0.05, 'bandpass', 1500); }
   private way: V3 = [0, 0, 0];
   /** Where a pitch is. One that is met late comes in slower at the very end, or the bat would never get to it. */
@@ -318,7 +325,7 @@ export class Plate {
     if (quiet || this.first || this.doing === 'cross') return;
     // The mark: clear while one moves it, faint while one waits. With a pitch on its way it goes along as far as the assist takes it.
     const X = this.mark.x + (p ? (p.r - this.mark.x) * pull : 0), Y = this.mark.y + (p ? (p.y - this.mark.y) * pull : 0), [x, z] = ahead(d, MEET, X), a = (this.asked ? 0.7 * (1 - soft(0, 0.3, this.age)) : max(on ? 0.62 : 0.34, 0.95 * (1 - soft(0.7, 1.5, this.moved)))) * soft(0.4, 1, this.since);
-    S.put(O + 1, x, d.y(x, z) + Y, z, 0.19, a, PALE, this.side > 0 ? -0.10 : PI + 0.10, 0.75, 0.20);
+    S.put(O + 1, x, d.y(x, z) + Y, z, 0.19, a, snowy() ? INK : PALE, this.side > 0 ? -0.10 : PI + 0.10, 0.75, 0.20);
   }
   /** Seams that turn the way this pitch does. */
   private spinning(p: Pitch, [a, b, c]: readonly [number, number, number]) {

@@ -66,3 +66,7 @@ The full set ran on 008fe8f, with the common branch of 10:10 UTC merged. After t
 - In first person one cannot see the sparrow on one's own head. A line says so.
 - Between the find and the next visit the pothole stays open.
 - A record is drawn with its real size, 30 cm. From far away the gleam is all one sees.
+
+## After the hand-in: the record in the street
+
+`records` failed once with "no record in the hands for 3: nothing". The offer goes when a car comes, and a key pressed in that very frame did nothing. The record stayed in the hole and was offered again after the car, so nobody could end without it, but the key was lost. Now a press within 0.4 s after the offer went still counts. `records` has a check that makes a car come in the same frame: it fails without the change and passes with it.

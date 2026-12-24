@@ -173,11 +173,12 @@ export class Volley {
     for (const b of l.them) if (b.x < 0.5) { b.man!.x = 1; }
     this.strong(l);
     g.act = this.act;
-    if (!S.counts[TAUGHT]) { this.go('lesson'); this.note = 'Let go when the rings meet'; g.hud.line('Joss', 'Hold to get ready. Let go when the rings meet.', 5); m.teach(() => { S.counts[TAUGHT] = 1; g.store.touch(); this.begin(0); }); } else this.begin(this.row ? 1 : 0);
+    if (!S.counts[TAUGHT]) { this.go('lesson'); this.note = this.how(); g.hud.line('Joss', 'Hold to get ready. Let go when the rings meet.', 5); m.teach(() => { S.counts[TAUGHT] = 1; g.store.touch(); this.begin(0); }); } else this.begin(this.row ? 1 : 0);
     if (l.seen.y >= 0) m.from(l.seen); // the same ball
   }
   /** The pair on the court gets its strength from how many were beaten before it, and its ways from who they are. */
   private strong(l: Live) { const n = strength(this.row), m = this.match, q = l.pair; m.setLevel(1, n); for (const k of m.mates(1)) { k.skill.run += q.run ?? 0; k.skill.dig += q.dig ?? 0; k.skill.hit += q.hit ?? 0; } }
+  private how() { return this.g.hud.how('Hold Space, let go when the rings meet', 'Hold Hit, let go when the rings meet'); }
   private go(m: Mode) { this.mode = m; this.modeT = 0; }
   private begin(server: 0 | 1) {
     const l = this.on!, m = this.match;
@@ -302,7 +303,7 @@ export class Volley {
       case 'jump': this.dust(l, n.man.x + at[0], n.man.z + at[1], 4, 0.9); break;
       case 'dive': sound.dive(near(n.man.x, n.man.z)); this.dust(l, n.man.x + at[0], n.man.z + at[1], 14, 1.7); break;
       case 'point': this.after(l, m, n, mine, loud); break;
-      case 'lesson': if (mine && this.mode === 'lesson') { if (n.good) { sound.claps(1, 0.5, 0.6); l.joss.act(GESTURES.clap(0.9)); } this.note = n.step === 0 ? (n.good ? 'Again' : 'Let go when the rings meet') : n.step === 1 && n.good ? 'Now over the net' : 'Let go when the rings meet'; if (n.good && n.step === 1) this.g.hud.line('Joss', 'Now one at the net. Hold, you jump by yourself. Let go at the top.', 5); } break;
+      case 'lesson': if (mine && this.mode === 'lesson') { if (n.good) { sound.claps(1, 0.5, 0.6); l.joss.act(GESTURES.clap(0.9)); } this.note = n.step === 0 ? (n.good ? 'Again' : this.how()) : n.step === 1 && n.good ? 'Now over the net' : this.how(); if (n.good && n.step === 1) this.g.hud.line('Joss', 'Now one at the net. Hold, you jump by yourself. Let go at the top.', 5); } break;
     }
   }
   /** Faces after a point. */

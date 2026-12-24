@@ -1,0 +1,15 @@
+// Pedestrians sent past a station's front, many of them: where does one stop, and beside whom?   node .v2/tools/go.mjs .v2/tools/join/past.mjs diversey 8.6 12
+import { boot, pause } from '../../../tests/sim/boot.mjs';
+const [id, sd, times] = process.argv.slice(2), side = +sd, s = await boot({ settings: { life: 1 } }), g = s.game, W = s.world, C = W.collision, L = g.street; for (let i = 0; i < 400 && !g.trains?.stations?.length; i++) await pause(10);
+const T = g.trains, st = T.stations.find((k) => k.plan.id === id); await s.put(...st.world(side, 34), 0); for (let i = 0; i < 800 && !L.ready; i++) { s.frame(); await pause(5); }
+const N = L.net, at = (l, u) => { let i = 0, a = 0; for (;;) { const d = Math.hypot(l.x[i + 1] - l.x[i], l.z[i + 1] - l.z[i]) || 1e-6; if (a + d >= u || i + 2 >= l.n) { const k = Math.min(1, (u - a) / d); return st.local(l.x[i] + (l.x[i + 1] - l.x[i]) * k, l.z[i] + (l.z[i + 1] - l.z[i]) * k); } a += d; i++; } };
+let ok = 0, gone = 0;
+for (let w = 0; w < N.walks; w++) {
+  const l = N.line(w), [u0] = st.world(side, 0); if (Math.abs(l.x[0] - u0) > 260) continue; let mid = -1; for (let u = 0; u < l.len; u += 0.5) { const [a, b] = at(l, u); if (Math.abs(b) < 0.5 && Math.abs(a - side) < 1.6) { mid = u; break; } } if (mid < 21 || mid > l.len - 21) continue;
+  for (let q = 0; q < +times * 2; q++) { const k = L.walkers.add(w, mid + (q % 2 ? 20 : -20), !(q % 2)); if (!k) { s.run(3, undefined, 1 / 30); continue; } const z0 = st.local(k.p.x, k.p.z)[1]; let far = 0, still = 0, x = k.p.x, z = k.p.z;
+    let dir = k.forth, seen = '';
+    s.run(45, () => { if (k.stuck > 0.8 && !seen) { const r = C.resolve(k.p.x, k.p.z, k.p.y + 0.5, k.p.y + 1.8, 0.3); seen = `stuck at ${k.p.x.toFixed(2)}, ${k.p.z.toFixed(2)} dodge ${k.dodge.toFixed(2)} solid ${r.hx.toFixed(1)},${r.hz.toFixed(1)} near ${L.walkers.all.filter((o) => o !== k && Math.hypot(o.p.x - k.p.x, o.p.z - k.p.z) < 2.5).map((o) => `${(o.p.x - k.p.x).toFixed(1)},${(o.p.z - k.p.z).toFixed(1)}${o.wait > 0 ? 'w' : ''}`).join(' ')} moving ${C.moving.map((m) => [m.x, m.z, m.r].some((v) => v === undefined) ? '?' : [m.x - k.p.x, m.z - k.p.z, m.r].map((v) => v.toFixed(1)).join(',')).filter((v) => Math.abs(parseFloat(v)) < 2).slice(0, 5).join(' ')}`; } if (k.forth !== dir) { console.log(`turns at ${st.local(k.p.x, k.p.z).map((v) => v.toFixed(1))}; ${seen}`); dir = k.forth; } far = Math.max(far, Math.abs(st.local(k.p.x, k.p.z)[1] - z0)); if (Math.hypot(k.p.x - x, k.p.z - z) > 0.3) { x = k.p.x; z = k.p.z; still = 0; } else still += 1 / 30; return far > 38 || !L.walkers.all.includes(k); }, 1 / 30);
+    if (far > 38) ok++; else if (!L.walkers.all.includes(k)) gone++; else { const { p } = k, near = L.walkers.all.filter((o) => o !== k && Math.hypot(o.p.x - k.p.x, o.p.z - k.p.z) < 2.5).map((o) => `${Math.hypot(o.p.x - k.p.x, o.p.z - k.p.z).toFixed(1)}m`); console.log(`walk ${w} ${q % 2 ? 'back' : 'forth'}: ${far.toFixed(1)} m, still ${still.toFixed(0)} s, local ${st.local(p.x, p.z).map((v) => v.toFixed(1))}, near ${near}`); }
+    if (L.walkers.all.includes(k)) L.walkers.remove(k); }
+}
+console.log(`${ok} past, ${gone} taken away by the street`); process.exit(0);
