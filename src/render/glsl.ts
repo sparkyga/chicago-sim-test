@@ -121,6 +121,16 @@ float overhead(vec3 p) {
   float palm = length(q / vec2(250.0, 125.0)), arm = abs(q.y) / 105.0 + smoothstep(-60.0, 120.0, q.x) * 9.0 + smoothstep(-500.0, -1100.0, q.x) * 2.0;
   return uOver.w * step(0.0, h - 1.0) * (1.0 - smoothstep(0.55, 1.15, min(palm, arm)));
 }
+uniform vec2 uFlock;
+/** Shadows of thousands of birds that run westward over everything: thick and thin like a cloud, and in it the single ones. */
+float flocked(vec3 p) {
+  vec2 q = p.xz + uSunDir.xz * p.y + vec2(uFlock.y, 0.0);
+  float cloud = vnoise(q * vec2(0.03, 0.05)), thick = smoothstep(0.12, 0.75, cloud), near = 1.0 - smoothstep(28.0, 75.0, distance(p, cameraPosition));
+  // Single birds: small specks that change shape as wings beat.
+  vec2 c = q * vec2(1.05, 1.2), i = floor(c), f = fract(c) - 0.5; float h = h21(i), g = h21(i + 71.3), r = 0.30 + 0.10 * sin(uTime * 30.0 * (0.8 + 0.4 * g) + h * 40.0);
+  f -= (vec2(h, g) - 0.5) * 0.45; float speck = step(0.30, fract(h * 7.31 + g)) * (1.0 - smoothstep(0.5, 1.0, length(f * vec2(2.4, 1.0)) / r));
+  return min(0.9, uFlock.x * (0.40 + 0.38 * thick + 0.55 * near * speck * (0.4 + 0.6 * thick)));
+}
 `;
 
 /** Needs the vWP varying, so only surface materials include it. */

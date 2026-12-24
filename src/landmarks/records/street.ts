@@ -37,7 +37,7 @@ export const CAPLIES = world(LAST.u, LAST.v);
 
 export function pothole(g: Game & { street?: StreetLife }, book: Book, glint: Glint) {
   const P = g.player, W = g.world;
-  let scene: { rec: THREE.Mesh; cap: THREE.Mesh; open: THREE.Mesh; y: number } | null = null, over = new WeakMap<Car, number>(), roll = -1, wait = 0, late = 0, mine: Car | null = null;
+  let scene: { rec: THREE.Mesh; cap: THREE.Mesh; open: THREE.Mesh; y: number } | null = null, over = new WeakMap<Car, number>(), roll = -1, wait = 0, late = 0, warm = 0, mine: Car | null = null;
   const lies = () => book.get('cap') === 1 && !book.get('hubcap');
   glint.add(3, () => (scene && !book.has(3) ? [H.x, scene.y + 0.04, H.z] : null));
   glint.add(9, () => (scene && lies() ? [CAPLIES[0], scene.cap.position.y + scene.y + 0.05, CAPLIES[1]] : null));
@@ -113,7 +113,9 @@ export function pothole(g: Game & { street?: StreetLife }, book: Book, glint: Gl
     }
     if (!free(g)) return;
     const a = hypot(P.x - H.x, P.z - H.z);
-    if (!book.has(3) && a < 1.7 && !coming && abs(P.y - s.y) < 1) g.prompts.offer({ label: 'Take the record', dist: a, act: () => { s.rec.visible = true; takeRecord(g, book, { n: 3, lies: flat(H.x, s.y + 0.016, H.z, 0.7), from: { x: H.x, z: H.z - 0.55 }, dust: 0.9, color: 0x6e675e, grab: () => { s.rec.visible = false; }, done: () => { late = 0; wait = 0.5; } }); } });
+    // A car comes, and the offer goes. Whoever pressed the key just then was in time: the car is still a second and a half away.
+    warm = coming ? warm - dt : 0.4;
+    if (!book.has(3) && a < 1.7 && (!coming || (warm > 0 && g.input.hit('KeyE'))) && abs(P.y - s.y) < 1) g.prompts.offer({ label: 'Take the record', dist: a, act: () => { s.rec.visible = true; takeRecord(g, book, { n: 3, lies: flat(H.x, s.y + 0.016, H.z, 0.7), from: { x: H.x, z: H.z - 0.55 }, dust: 0.9, color: 0x6e675e, grab: () => { s.rec.visible = false; }, done: () => { late = 0; wait = 0.5; } }); } });
     if (lies()) { const c = hypot(P.x - LASTAT[0], P.z - LASTAT[1]); if (c < 1.6) g.prompts.offer({ label: 'Take the hubcap', dist: c, act: () => { book.set('hubcap'); s.cap.visible = false; ring(1, 1); g.hud.say('A hubcap. It has a good ring to it.', 4); g.pages.refresh('records'); } }); }
   };
 }

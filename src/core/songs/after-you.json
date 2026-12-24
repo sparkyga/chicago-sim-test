@@ -1,0 +1,1 @@
+{"title": "After You", "seconds": 180, "line": "Both step left. Both step right", "where": {"busy": 1.0, "home": 0.3, "river": 0.3}, "hour": {"day": 1.0, "gold": 0.6, "dawn": 0.4}, "sky": {"clear": 1.0, "cloud": 1.0}, "doing": {"walk": 1.0, "ride": 0.6, "game": 0.4}, "early": true}

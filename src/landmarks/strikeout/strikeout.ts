@@ -102,7 +102,7 @@ export class Strikeout {
   private leave() { if (this.g.act === this.act) this.g.act = null; this.clean(); }
   private clean() {
     if (!this.on) return;
-    const { g, live } = this, P = g.player, st = g.stage; this.on = false; card(g).close(); document.body.classList.remove('pitching'); this.group.visible = false; this.trail.clear(); this.signs.clear(); this.low.clear(); this.words.clear();
+    const { g, live } = this, P = g.player, st = g.stage; if (this.D) g.games.keep('strikeout', this.D.ks.length); this.on = false; card(g).close(); document.body.classList.remove('pitching'); this.group.visible = false; this.trail.clear(); this.signs.clear(); this.low.clear(); this.words.clear();
     if (live) for (const b of this.batters) live.people.remove(b); this.batters = []; this.D = null; this.ball = null;
     g.avatar.change(0.2); st.zoom = 0; st.lens(); g.rig.cut(); g.store.data.camera.foot = this.foot;
     P.vx = P.vy = P.vz = 0; P.pitch = 0; P.autoRun = false; P.eyeY = P.y + EYE;

@@ -331,6 +331,7 @@ class Fishing {
   private clean() {
     if (!this.angler) return;
     const { g } = this;
+    if (this.derby && !this.derby.over) g.games.keep('fishderby', this.derby.inches);
     this.angler = null;
     this.pay();
     this.drop();
@@ -484,7 +485,7 @@ class Fishing {
     if (!D.on && (a.phase === 'load' || (this.hole && a.phase === 'jig' && a.hole!.t > 0 && this.g.input.held('Space')))) D.on = true;
     if (D.on) D.left = max(0, D.left - dt);
     if (Math.ceil(was) !== Math.ceil(D.left) && D.left < 10 && D.left > 0) audio.tone(880, 0.05, 0.06, 'square', 0, 0.002);
-    this.tally.draw(D); this.act.note = !D.on ? (this.hole ? 'The clock starts with the first tap' : 'The clock starts with your first cast') : D.left > 0 ? `${clock(D.left)} left, ${D.inches} in` : 'The last one counts';
+    this.tally.draw(D); this.act.note = !D.on ? (this.g.hud.touch ? (this.hole ? 'Tap to begin' : 'Cast to begin') /* the clock hangs beside it */ : this.hole ? 'The clock starts with the first tap' : 'The clock starts with your first cast') : D.left > 0 ? `${clock(D.left)} left, ${D.inches} in` : 'The last one counts';
     if (was > 0 && D.left <= 0) { audio.tone(330, 0.16, 0.5, 'triangle', 0, 0.01); audio.tone(247, 0.16, 0.8, 'triangle', 0.22, 0.01); if (a.phase === 'fight') this.gauge.say('Last one', 1.6); }
     if (D.left <= 0 && a.phase !== 'fight' && a.phase !== 'land') this.finish(a);
   }
