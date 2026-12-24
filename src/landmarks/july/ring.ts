@@ -33,17 +33,20 @@ export class Veil {
   private u = { uTime: U.uTime, uNight: U.uNight, uR: { value: 1 }, uK: { value: 0 }, uH: { value: 1 } };
   constructor() {
     const g = new THREE.BufferGeometry(), pos: number[] = [], idx: number[] = [], L = 3;
-    for (let l = 0; l < L; l++) for (let i = 0; i <= SIDES; i++) for (const y of [0, 1]) { const a = (i / SIDES) * Math.PI * 2, n = pos.length / 3; pos.push(Math.cos(a), y, Math.sin(a) + l * 10); if (i && y) idx.push(n - 3, n - 1, n, n - 3, n, n - 2); }
+    for (let l = 0; l < L; l++) for (let i = 0; i <= SIDES; i++) for (const y of [0, 1]) { const n = pos.length / 3; pos.push((i / SIDES - 0.25) * Math.PI * 2, y, l); // angle, height and layer; it closes behind the chair
+      if (i && y) idx.push(n - 3, n - 1, n, n - 3, n, n - 2); }
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
     const m = new THREE.ShaderMaterial({ name: 'july-veil', transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: this.u,
-      vertexShader: `uniform float uR, uH, uTime; varying vec3 q; varying float layer; void main() {
-        layer = floor((position.z + 2.0) / 10.0); vec2 c = vec2(position.x, position.z - layer * 10.0); float a = atan(c.y, c.x), r = uR + (layer - 1.0) * min(0.9, uR * 0.12) + 0.3 * sin(a * 7.0 + layer * 2.0) * min(1.0, uR * 0.2);
-        q = vec3(a, position.y, r); gl_Position = projectionMatrix * modelViewMatrix * vec4(c.x * r, position.y * uH * (0.75 + 0.35 * sin(a * 11.0 + layer * 4.0 + uTime)) - 0.12, c.y * r, 1.0); }`,
-      fragmentShader: `uniform float uK, uNight, uTime; varying vec3 q; varying float layer;
+      vertexShader: `uniform float uR, uH, uTime; varying vec3 q; varying float layer, facing; void main() {
+        layer = position.z; float a = position.x, r = uR + (layer - 1.0) * min(0.9, uR * 0.1) + 0.3 * sin(a * 7.0 + layer * 2.0) * smoothstep(3.0, 9.0, uR); vec2 c = vec2(cos(a), sin(a));
+        q = vec3(a, position.y, r); vec4 p = modelMatrix * vec4(c.x * r, position.y * uH * (0.75 + 0.35 * sin(a * 11.0 + layer * 4.0 + uTime)) - 0.12, c.y * r, 1.0);
+        facing = smoothstep(0.08, 0.6, abs(dot(normalize((cameraPosition - p.xyz).xz), c))); // seen along its side a sheet of powder would look like glass
+        gl_Position = projectionMatrix * viewMatrix * p; }`,
+      fragmentShader: `uniform float uK, uNight, uTime; varying vec3 q; varying float layer, facing;
         float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + 1.0), f.x), f.y); }
         void main() { vec2 p = vec2(q.x * q.z * 1.1 + layer * 17.0 + uTime * (1.6 + layer * 0.5), q.y * 2.4 - uTime * 0.9); float s = 0.62 * n(p) + 0.38 * n(p * 2.7 + 5.0), up = 1.0 - q.y;
-          float a = uK * smoothstep(0.30 + 0.45 * q.y, 0.95, s + 0.35 * up) * up * (0.8 - 0.15 * layer); if (a < 0.004) discard;
+          float a = uK * smoothstep(0.30 + 0.45 * q.y, 0.95, s + 0.35 * up) * up * (0.8 - 0.15 * layer) * facing; if (a < 0.004) discard;
           gl_FragColor = vec4(mix(vec3(0.93, 0.96, 1.0), vec3(0.30, 0.36, 0.48), uNight), a);
           #include <colorspace_fragment>
         }`,
