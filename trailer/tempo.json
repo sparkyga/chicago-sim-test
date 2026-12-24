@@ -1781,6 +1781,22 @@
    "what": "seaplane"
   },
   {
+   "at": 127.4,
+   "frame": 3822,
+   "bar": 63,
+   "beat": 3.8000000000000114,
+   "strength": 1,
+   "what": "a ring"
+  },
+  {
+   "at": 129.9,
+   "frame": 3897,
+   "bar": 64,
+   "beat": 4.800000000000011,
+   "strength": 1,
+   "what": "and the next"
+  },
+  {
    "at": 130.0,
    "frame": 3900,
    "bar": 65,

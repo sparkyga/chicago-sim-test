@@ -129,6 +129,8 @@ Driving, darker, sixteenths. Cuts sit well every 2 s.
 | 2:04.5 | 124.5 | 3735 | 62.2 | 3 | waves |
 | 2:06.0 | 126 | 3780 | 63.1 | 1 | two swans: the same clarinet |
 | 2:07.0 | 127 | 3810 | 63.3 | 3 | seaplane |
+| 2:07.4 | 127.4 | 3822 | 63.3.8 | 1 | a ring |
+| 2:09.9 | 129.9 | 3897 | 64.4.8 | 1 | and the next |
 | 2:10.0 | 130 | 3900 | 65.1 | 2 | around the pylon |
 | 2:12.0 | 132 | 3960 | 66.1 | 2 | the clock stops |
 | 2:12.9 | 132.9 | 3987 | 66.2.8 | 2 | the medal lands |

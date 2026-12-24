@@ -75,7 +75,7 @@ HITS = [
     (118.0, 2, "first light"), (118.5, 2, "second light"), (119.0, 2, "third light"), (119.5, 3, "GO"),
     (120.0, 2, "beside one's own ghost"), (122.5, 2, "under the bridge: no drums"), (124.5, 3, "waves"),
     (126.0, 1, "two swans: the same clarinet"),
-    (127.0, 3, "seaplane"), (130.0, 2, "around the pylon"), (132.0, 2, "the clock stops"), (132.9, 2, "the medal lands"),
+    (127.0, 3, "seaplane"), (127.4, 1, "a ring"), (129.9, 1, "and the next"), (130.0, 2, "around the pylon"), (132.0, 2, "the clock stops"), (132.9, 2, "the medal lands"),
     (134.0, 1, "a cinema organ in the street"),
     (138.0, 0, "the lights go out: silence, until 140.5"),
     (140.5, 1, "the projector is the only drum"),
