@@ -10,10 +10,12 @@ export const RIB = 0x8db3a4;
 /** Glass walls and roofs, with the steel that carries them. */
 export class Skin {
   private pos: number[] = []; private nrm: number[] = []; private pane: number[] = []; private edge: number[] = []; private idx: number[] = [];
+  /** Partitions between rooms: drawn after all other panes, or they would hide the roofs behind them. */
+  private late: number[] = [];
   readonly steel: Shape;
   /** The same ribs, thinner in triangles, for the shadow map. */
   readonly cast = new Shape();
-  constructor(/** Any point inside, to tell out from in. */ public core: V3, /** Add to the steel and glass of another. */ to?: Skin) { this.steel = to?.steel ?? new Shape(); if (to) { this.pos = to.pos; this.nrm = to.nrm; this.pane = to.pane; this.edge = to.edge; this.idx = to.idx; } }
+  constructor(/** Any point inside, to tell out from in. */ public core: V3, /** Add to the steel and glass of another. */ to?: Skin) { this.steel = to?.steel ?? new Shape(); if (to) { this.pos = to.pos; this.nrm = to.nrm; this.pane = to.pane; this.edge = to.edge; this.idx = to.idx; this.late = to.late; } }
 
   rib(a: V3, b: V3, w = 0.1, shadow = true, tone = RIB) {
     this.steel.beam(a, b, w, tone, G.PAINT);
@@ -53,13 +55,13 @@ export class Skin {
     const k = this.pos.length / 3;
     P.forEach((p, i) => { this.pos.push(p[0], p[1], p[2]); this.nrm.push(n[0], n[1], n[2]); this.pane.push(uv[i * 2], uv[i * 2 + 1], milk); });
     this.edge.push(0, w0, 0, h, w0, 0, 0, h, w1, 0, h, 0, 0, w1, h, 0);
-    if (g) this.idx.push(k, k + 2, k + 1, k, k + 3, k + 2); else this.idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
+    (milk < 0 ? this.late : this.idx).push(...(g ? [k, k + 2, k + 1, k, k + 3, k + 2] : [k, k + 1, k + 2, k, k + 2, k + 3]));
   }
 
   /** The panes as one geometry that stays for the visit. */
   panes() {
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nrm, 3)); g.setAttribute('pane', new THREE.Float32BufferAttribute(this.pane, 3)); g.setAttribute('edge', new THREE.Float32BufferAttribute(this.edge, 4)); g.setIndex(this.idx);
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nrm, 3)); g.setAttribute('pane', new THREE.Float32BufferAttribute(this.pane, 3)); g.setAttribute('edge', new THREE.Float32BufferAttribute(this.edge, 4)); g.setIndex([...this.idx, ...this.late]);
     g.userData.shared = true; g.computeBoundingSphere();
     return g;
   }

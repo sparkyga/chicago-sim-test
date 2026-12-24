@@ -129,8 +129,8 @@ export const GLASS = lambert({
   color: `vec2 g = vG.xy;
     // Not the light of the room boxes: the panes lie in their very sides.
     rm = vec4(uUnder.rgb * 0.85, 0.94);
-    // \`pane.z\`: 0 aged glass, 1 whitewashed, 2 the white tent over the door, whose bars are its cells.
-    float milk = min(vG.z, 1.0), tent = step(1.5, vG.z), px = max(max(fwidth(g.x), fwidth(g.y)), 1e-4), far = smoothstep(0.12, 0.5, px), f = pow(max(0.0, 1.0 - abs(dot(n, V))), 3.0);
+    // \`pane.z\`: 0 aged glass, 1 whitewashed, 2 the white tent over the door, whose bars are its cells, -1 a clean partition between two rooms.
+    float milk = clamp(vG.z, 0.0, 1.0), inside = step(vG.z, -0.5), tent = step(1.5, vG.z), px = max(max(fwidth(g.x), fwidth(g.y)), 1e-4), far = smoothstep(0.12, 0.5, px), f = pow(max(0.0, 1.0 - abs(dot(n, V))), 3.0);
     float bar = max(1.0 - smoothstep(0.017, 0.017 + px, abs(fract(g.x / 0.61 + 0.5) - 0.5) * 0.61), (1.0 - smoothstep(0.007, 0.007 + px, abs(fract(g.y / 0.72 + 0.5) - 0.5) * 0.72)) * 0.45) * (1.0 - tent);
     vec2 e = min(vE.xz, vE.yw);
     float frame = 1.0 - smoothstep(0.034, 0.034 + px, min(e.x, e.y));
@@ -144,16 +144,17 @@ export const GLASS = lambert({
     float a = mix(outer ? 0.56 + 0.26 * old : 0.40 + 0.38 * old, outer ? 0.86 : 0.84, white) + 0.34 * f;
     // Dusty glass throws back a grey sky.
     r = mix(r, vec3(dot(r, vec3(0.3, 0.6, 0.1))) * vec3(0.94, 1.02, 0.97), 0.6); glow = r * (0.05 + 0.50 * f) * (outer ? 1.0 : 0.22);
+    if (inside > 0.5) { a = 0.10 + 0.08 * old + 0.30 * f; glow *= 0.5; }
     // Rain runs down the panes.
-    if (uWet > 0.01) { float q = floor(g.x * 11.0), s = vnoise(vec2(q * 7.3, g.y * 1.1 + uTime * (0.8 + 1.4 * h11(q)))), k = smoothstep(0.55, 0.85, s) * uWet * (1.0 - far); a += 0.20 * k; glow += r * 0.20 * k; }
+    if (uWet > 0.01 && inside < 0.5) { float q = floor(g.x * 11.0), s = vnoise(vec2(q * 7.3, g.y * 1.1 + uTime * (0.8 + 1.4 * h11(q)))), k = smoothstep(0.55, 0.85, s) * uWet * (1.0 - far); a += 0.20 * k; glow += r * 0.20 * k; }
     vec3 c = mix(mix(vec3(0.095, 0.130, 0.112), vec3(0.30, 0.355, 0.315), old * old), vec3(0.70, 0.74, 0.71), white), rib = mix(vec3(0.33, 0.49, 0.41), vec3(0.74, 0.80, 0.77), tent);
     // From inside, clouded glass is bright with the sky behind it.
-    if (!outer) { vec3 sky = mix(uSkyMid, vec3(dot(uSkyMid, vec3(0.3, 0.6, 0.1))), 0.55); glow += sky * vec3(1.0, 1.02, 0.97) * (0.50 + 0.36 * old + 0.30 * white) * (1.0 - 0.9 * uNight); c *= 0.6; rib *= 0.42; }
+    if (inside < 0.5 && !outer) { vec3 sky = mix(uSkyMid, vec3(dot(uSkyMid, vec3(0.3, 0.6, 0.1))), 0.55); glow += sky * vec3(1.0, 1.02, 0.97) * (0.50 + 0.36 * old + 0.30 * white) * (1.0 - 0.9 * uNight); c *= 0.6; rib *= 0.42; }
     // Warm glass keeps little snow: patches on the flatter parts.
     if (uSnow > 0.0) { float up = abs(n.y), k = uSnow * smoothstep(0.62, 0.85, up) * smoothstep(0.42, 0.72, vnoise(w * 0.55) * 0.6 + vnoise(w * 2.1) * 0.4); c = mix(c, vec3(0.80, 0.85, 0.92), k); a += 0.45 * k; }
     // After dark the house glows from inside.
-    glow += (outer ? vec3(1.0, 0.76, 0.46) * (0.16 + 0.24 * old + 0.16 * white) : vec3(0.012, 0.016, 0.03)) * uNight;
+    glow += (outer && inside < 0.5 ? vec3(1.0, 0.76, 0.46) * (0.16 + 0.24 * old + 0.16 * white) : vec3(0.012, 0.016, 0.03)) * uNight;
     diffuseColor.rgb = mix(c, rib, bar);
     diffuseColor.a = clamp(mix(a, 0.97, bar), 0.0, 1.0);`,
   glow: '',
-}, { transparent: true, depthWrite: false, side: THREE.DoubleSide });
+}, { transparent: true, side: THREE.DoubleSide }); // They write depth: panes further off that come later in the mesh must not be painted over the near ones.

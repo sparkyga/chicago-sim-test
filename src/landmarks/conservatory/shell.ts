@@ -88,8 +88,8 @@ function frontEnd(S: Skin) {
 /** Glass wall between two rooms, straight along x at z, with doorways. */
 function divide(S: Skin, z: number, xs: number[], doors: number[], top: number) {
   // Doors stand open against their frames.
-  for (const j of doors) for (const x of [xs[j], xs[j + 1]]) S.field([F + 0.05, F + 2.42].map((y) => [z - 0.06, z - 0.98].map((q): V3 => [x, y, q])), { dir: [0, 0, 1], w: 0.06, shadow: false });
-  S.field([F + 0.02, F + 2.5, top].map((y) => xs.map((x): V3 => [x, y, z])), { dir: [1, 0, 0], w: 0.09, rails: (i) => [0, 0.1, 0.12][i], glass: (i, j) => i > 0 || !doors.includes(j), shadow: false });
+  for (const j of doors) for (const x of [xs[j], xs[j + 1]]) S.field([F + 0.05, F + 2.42].map((y) => [z - 0.06, z - 0.98].map((q): V3 => [x, y, q])), { dir: [0, 0, 1], w: 0.06, shadow: false, milk: -1 });
+  S.field([F + 0.02, F + 2.5, top].map((y) => xs.map((x): V3 => [x, y, z])), { dir: [1, 0, 0], w: 0.09, rails: (i) => [0, 0.1, 0.12][i], glass: (i, j) => i > 0 || !doors.includes(j), shadow: false, milk: -1 });
 }
 
 /** The three houses behind: ferns, orchids and the show house. */
