@@ -1,10 +1,10 @@
 import { M } from '../../game/art';
 import { C } from '../../world/classes';
-import { edges, mass, spread } from './houses';
+import { edges, spread } from './houses';
 import { SERIF, warm, type Kit, type Place } from './kit';
 import { fascia } from './lakeview';
 import { parkSign } from './northside';
-import { inset, pitched, skirt, type XZ } from './roofs';
+import { inset, skirt, type XZ } from './roofs';
 import { sash } from './windows';
 
 // The small things along the harbors and ponds of the park: fences, reeds, club houses, a shelter.
@@ -89,10 +89,4 @@ export function comfort(k: Kit) {
   const R: XZ[] = [[870.84, -2599.56], [874.3, -2593.63], [882.11, -2598.16], [878.64, -2604.09]], y = k.ground(873, -2603), H = 3.6;
   edges(k, R, y, (p, l, i) => { const D = p.draw; D.box(0.04, H / 2 - 0.3, 0, 0.14, H + 0.6, l + 0.12, 0xb08672, M.BRICK, 'kb'); D.box(0.08, 0.3, 0, 0.18, 0.9, l + 0.2, 0xb7ab93, M.STONE, 'kb'); if (i % 2) for (const z of [-l / 4, l / 4]) { D.box(0.14, 1.15, z, 0.1, 2.3, 1.1, 0x3f5f54, 0, 'kb'); D.box(0.16, 2.45, z, 0.16, 0.2, 1.4, 0xd6cbb2, 0, 'k'); } else for (const z of spread(l, 1.8)) D.box(0.14, 2.7, z, 0.06, 0.5, 1.0, 0x2b343b, M.GLASS, 'k'); });
   const x = 876.5, z = -2598.9, p = k.at(x, z, 0, y), L = R.map(([a, b]): XZ => [a - x, b - z]); skirt(p.draw, inset(L, -0.7), H - 0.1, H + 2.0, 3.4, 0x8a5f4e, M.TILE, 0x8a5f4e);
-}
-/** North Pond's restaurant was a warming shelter for skaters: low, of brick and wood, with a band of windows on the water. */
-export function warmingHouse(k: Kit) {
-  const R: XZ[] = [[1030.88, -1096.3], [1032.95, -1099.34], [1027.66, -1102.88], [1031.89, -1109.13], [1037.04, -1105.66], [1038.35, -1107.6], [1042.56, -1104.77], [1044.09, -1107.04], [1053.65, -1100.63], [1050.77, -1096.38], [1056.38, -1092.61], [1053.46, -1088.3], [1049.52, -1090.95], [1046.31, -1086.2], [1044.66, -1087.31], [1040.21, -1080.74], [1028.4, -1088.67], [1032.72, -1095.05]].reverse() as XZ[], y = k.ground(1042, -1079), H = 3.2;
-  edges(k, R, y, (p, l, i) => { const D = p.draw; D.box(0.03, H / 2 - 0.3, 0, 0.14, H + 0.6, l + 0.12, 0xa67d68, M.BRICK, 'kb'); D.box(0.1, H - 0.1, 0, 0.3, 0.24, l + 0.3, 0x5d4a35, W, 'k'); if (l < 2.6) return; for (const z of spread(l, 1.7, 0.5)) { D.box(0.12, 1.75, z, 0.08, 1.8, 1.45, 0x5d4a35, W, 'k'); D.box(0.18, 1.75, z, 0.04, 1.55, 1.2, 0x2b343b, M.WINDOW, 'k'); D.box(0.21, 2.2, z, 0.04, 0.07, 1.2, 0x5d4a35, 0, 'k'); } if (i % 3 === 0) D.box(0.24, 2.75, 0, 0.2, 0.3, 0.2, 0xffe2a6, M.LAMP); });
-  mass(k, R, y, -1, H, 0x7a7468); const x = 1042, z = -1095, p = k.at(x, z, 0, y), D = p.draw; pitched(D, [-8.2, 5.5], [6.6, -4.6], 6.2, H + 0.02, H + 2.4, 0x6a5b48, M.SHINGLE, { hipA: 4, hipB: 4, over: 0.5 }); D.box(1.5, H + 2.4, -2.2, 0.9, 2.2, 0.9, 0xa67d68, M.BRICK, 'b');
 }

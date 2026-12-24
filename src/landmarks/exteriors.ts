@@ -19,6 +19,7 @@ import * as T from './exteriors/oldtown';
 import * as P from './exteriors/parks';
 import { notebaert, prairie } from './exteriors/notebaert';
 import { row } from './exteriors/row';
+import { oglesby, restaurant } from './exteriors/northpond';
 import * as Q from './exteriors/shore';
 import { schubas, tiedHouse } from './exteriors/schubas';
 import * as S from './exteriors/statues';
@@ -97,7 +98,9 @@ export function exteriors(g: Game) {
   group(g, 'lathropfar', -2430, -1320, 'chunk', lathrop(-1360, -1290));
   group(g, 'lathropsouth', -2410, -1050, 'chunk', lathrop(-1095, -960));
   g.world.cut(950.8, -1006.3); g.world.cut(1042, -1095); clear(g, 950.8, -1006.3, 6);
-  group(g, 'warminghouse', 1042, -1095, 'chunk', Q.warmingHouse);
+  g.world.clearing([[1005.7, -1072.6], [1033.9, -1053.6], [1056.2, -1086.9], [1034.6, -1101.3], [1025.7, -1095.3]], { cars: false }); g.world.clearing([[1046.3, -1100.8], [1055.4, -1094.6], [1080.5, -1128.4], [1068.9, -1136.2]], { furniture: false, cars: false }); // the front on the water, and the governor above it
+  group(g, 'warminghouse', 1042, -1095, 'chunk', restaurant);
+  group(g, 'oglesby', 1071.5, -1127.3, 260, oglesby);
   group(g, 'harborhouses', 1080, -2782, 260, Q.belmontClub);
   group(g, 'comfort', 876, -2599, 180, Q.comfort);
   group(g, 'diverseyclub', 1310, -917, 220, Q.diverseyClub);

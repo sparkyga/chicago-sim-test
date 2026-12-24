@@ -1,7 +1,7 @@
 // The stations of the L: what they draw stays out of the trains, off the half metre along the edge of a platform and off the way in; people walk up and back
 // down again; pedestrians get past the fronts at Diversey and Wellington; the legs of the elevated track still stand there; and a station is
 // built within a frame.
-import { boot, suite } from './boot.mjs';
+import { boot, suite, work } from './boot.mjs';
 
 const t = suite('stations'), s = await boot({ settings: { life: 0 } }), { player: P, world: W, game: g, input } = s, T = g.trains, C = W.collision, f = (v) => +v.toFixed(2);
 const drawn = [], stuck = [], slow = [], q = {};
@@ -52,7 +52,7 @@ for (const st of T.stations) {
   const legs = plan.walk.flatMap((w) => w.slice(1).map((b, i) => [w[i], b])), way = (u, v, y) => y > G + 0.15 && y < G + 1.9 && legs.some(([a, b]) => { const dx = b[0] - a[0], dz = b[1] - a[1], k = Math.max(0, Math.min(1, ((u - a[0]) * dx + (v - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(u - a[0] - dx * k, v - a[1] - dz * k) < 0.36; });
   const ms = [], found = new Set();
   st.shell(); // the copy that was built ahead on the way here
-  for (let i = 0; i < 9; i++) { const t0 = performance.now(); st.shell(); ms.push(performance.now() - t0); }
+  for (let i = 0; i < 9; i++) { ms.push(work(() => st.shell())); }
   slow.push([Math.min(...ms), plan.id]); // the least of them: other programs disturb the rest
   const near = st.detail(g, () => 0);
   for (const root of [st.shell().root, near.root]) each(root, (x, y, z) => { const [u, v] = st.local(x, z), what = inCar(x, y, z) ? 'a car' : lane(u, v, y) ? 'the edge' : way(u, v, y) ? 'the way in' : null; if (what && !found.has(`${what} ${Math.round(u / 2)}`)) { found.add(`${what} ${Math.round(u / 2)}`); drawn.push(`${plan.id}: ${what} at ${f(u)}, ${f(v)}, ${f(y - G)} up`); } });

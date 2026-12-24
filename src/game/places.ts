@@ -50,7 +50,7 @@ export const PLACES: Place[] = [
   p('hamilton', 'Alexander Hamilton', 959, 1301, 20, 'The gilded statue, set up in 1952.', { alt: 'statue gold' }),
   p('dewes', 'Dewes Mansion', 702, 1160, 28, 'Built for brewer Francis Dewes in 1896. Two people of stone have held up the balcony ever since.'),
   p('brewster', 'The Brewster', 698, 1466, 22, 'Stone apartments from 1893, seen in Child’s Play.', { alt: 'Chucky apartments' }),
-  p('northpond', 'North Pond', 1052, 950, 112, 'A nature preserve that used to be a dump.'),
+  p('northpond', 'North Pond', 1052, 950, 135, 'A nature preserve that used to be a dump. The restaurant began as a place for skaters to get warm.'),
   p('notebaert', 'Peggy Notebaert Nature Museum', 1240, 738, 46, 'Known for its butterfly house. Outside stairs lead up to a birdwalk over the pond.', { alt: 'butterfly birdwalk' }),
   p('totl', 'Theater on the Lake', 1598, 798, 34, 'Plays by the water at Fullerton.'),
   p('conservatory', 'Lincoln Park Conservatory', 1223.7, 425.6, 65, 'A glasshouse from the 1890s. Palms, ferns and orchids.', { big: true, alt: 'greenhouse garden plants' }),
