@@ -4,6 +4,8 @@
  *  Every bone has a matrix that takes the points of the resting skin to where they are now, seen from the animal's own place in the world: three rows of
  *  four numbers. Bones are set in two ways: `turn` bends one against its parent, `aim` lays one along a line, which is what legs and necks need that have
  *  to reach a certain spot. */
+import { hyp } from './steps';
+
 export interface Joint { up: number; x: number; y: number; z: number }
 
 export class Puppet {
@@ -23,10 +25,10 @@ export class Puppet {
 
   /** Say along which line a bone runs in rest. */
   axis(j: number, x: number, y: number, z: number) {
-    const l = Math.hypot(x, y, z) || 1, R = this.rest, o = j * 9;
+    const l = hyp(x, y, z) || 1, R = this.rest, o = j * 9;
     x /= l; y /= l; z /= l;
     let cx = -z * x, cy = -z * y, cz = 1 - z * z;
-    const k = Math.hypot(cx, cy, cz) || 1;
+    const k = hyp(cx, cy, cz) || 1;
     cx /= k; cy /= k; cz /= k;
     R[o] = x; R[o + 1] = y; R[o + 2] = z;
     R[o + 3] = cy * z - cz * y; R[o + 4] = cz * x - cx * z; R[o + 5] = cx * y - cy * x;
@@ -56,7 +58,7 @@ export class Puppet {
   aim(j: number, X: number, Y: number, Z: number, ux: number, uy: number, uz: number, sx: number, sy: number, sz: number) {
     const q = this.joints[j], M = this.m, R = this.rest, o = j * 12, r = j * 9, S = this.size, d = sx * ux + sy * uy + sz * uz;
     sx -= d * ux; sy -= d * uy; sz -= d * uz;
-    const l = S / (Math.hypot(sx, sy, sz) || 1);
+    const l = S / (hyp(sx, sy, sz) || 1);
     sx *= l; sy *= l; sz *= l;
     const vx = sy * uz - sz * uy, vy = sz * ux - sx * uz, vz = sx * uy - sy * ux; // side x line, already of the right size
     ux *= S; uy *= S; uz *= S;
@@ -90,9 +92,8 @@ export class Puppet {
   }
 
   /** Copy all matrices into a texture, `per` joints to a row, beginning with number `first`, moved to a place in the world. */
-  write(T: Float32Array, first: number, per: number, X: number, Y: number, Z: number) {
-    const M = this.m, n = this.joints.length;
-    for (let j = 0; j < n; j++) { const k = first + j, o = (Math.floor(k / per) * per + (k % per)) * 12, i = j * 12; for (let e = 0; e < 12; e++) T[o + e] = M[i + e]; T[o + 3] += X; T[o + 7] += Y; T[o + 11] += Z; }
+  write(T: Float32Array, first: number, X: number, Y: number, Z: number) {
+    T.set(this.m, first * 12); for (let o = first * 12, e = o + this.m.length; o < e; o += 12) { T[o + 3] += X; T[o + 7] += Y; T[o + 11] += Z; }
   }
   /** Turn everything about a point, as when a squirrel sits on a trunk: roll about its long axis, then pitch, then yaw. The point goes to (X, Y, Z). */
   tip(x: number, y: number, z: number, pitch: number, yaw: number, roll: number, X: number, Y: number, Z: number) {
@@ -147,29 +148,29 @@ const STRAIGHT = 0.08;
  *  A hind leg folds like a pantograph: thigh and cannon stay side by side. In a foreleg the cannon follows the forearm, and the wrist gives way only when asked to. */
 export function limb(S: number, L: Leg, q: Reach) {
   const [, A, B, C, D] = L.p, O = q.d;
-  let dx = q.fx - q.hx, dy = q.fy - q.hy, dz = q.fz - q.hz, d = Math.hypot(dx, dy, dz) || 1e-6;
+  let dx = q.fx - q.hx, dy = q.fy - q.hy, dz = q.fz - q.hz, d = hyp(dx, dy, dz) || 1e-6;
   const far = d;
   dx /= d; dy /= d; dz /= d;
   // The plane of the leg holds the line to the foot and stands square to the side of the body.
   let { sx, sy, sz } = q;
   const k = sx * dx + sy * dy + sz * dz;
   sx -= k * dx; sy -= k * dy; sz -= k * dz;
-  const l = Math.hypot(sx, sy, sz) || 1;
+  const l = hyp(sx, sy, sz) || 1;
   sx /= l; sy /= l; sz /= l;
   const ex = dz * sy - dy * sz, ey = dx * sz - dz * sx, ez = dy * sx - dx * sy; // forward in that plane
   const l1 = len(A, B) * S, l2 = len(B, C) * S, l3 = L.j[3] < 0 ? 0 : len(C, D) * S;
   let a1: number, a2: number, a3: number;
   if (L.knee > 0) {
-    const e = l3 ? lean(C, D) - lean(A, B) - q.fold : 0, u = l1 + l3 * Math.cos(e), v = l3 * Math.sin(e), m = Math.hypot(u, v);
+    const e = l3 ? lean(C, D) - lean(A, B) - q.fold : 0, u = l1 + l3 * Math.cos(e), v = l3 * Math.sin(e), m = hyp(u, v);
     d = Math.min((m + l2) * 0.9995, Math.max(Math.abs(m - l2) * 1.001 + 1e-6, d));
     const w = Math.acos(clamp((m * m + d * d - l2 * l2) / (2 * m * d)));
     a1 = w - Math.atan2(v, u); a3 = a1 + e;
     a2 = Math.atan2(-m * Math.sin(w), d - m * Math.cos(w));
     if (l3 && a3 - a2 < STRAIGHT) { // a hock stretches as far as a straight line and no farther; from there on the knee alone gives
-      const U = l2 + l3 * Math.cos(STRAIGHT), V = l3 * Math.sin(STRAIGHT), M = Math.hypot(U, V); d = Math.min(d, (l1 + M) * 0.9995); a1 = Math.acos(clamp((l1 * l1 + d * d - M * M) / (2 * l1 * d))); a2 = Math.atan2(-l1 * Math.sin(a1), d - l1 * Math.cos(a1)) - Math.atan2(V, U); a3 = a2 + STRAIGHT;
+      const U = l2 + l3 * Math.cos(STRAIGHT), V = l3 * Math.sin(STRAIGHT), M = hyp(U, V); d = Math.min(d, (l1 + M) * 0.9995); a1 = Math.acos(clamp((l1 * l1 + d * d - M * M) / (2 * l1 * d))); a2 = Math.atan2(-l1 * Math.sin(a1), d - l1 * Math.cos(a1)) - Math.atan2(V, U); a3 = a2 + STRAIGHT;
     }
   } else {
-    const e = l3 ? lean(C, D) - lean(B, C) - q.fold : 0, u = l2 + l3 * Math.cos(e), v = l3 * Math.sin(e), m = Math.hypot(u, v);
+    const e = l3 ? lean(C, D) - lean(B, C) - q.fold : 0, u = l2 + l3 * Math.cos(e), v = l3 * Math.sin(e), m = hyp(u, v);
     d = Math.min((l1 + m) * 0.9995, Math.max(Math.abs(l1 - m) * 1.001 + 1e-6, d));
     a1 = -Math.acos(clamp((l1 * l1 + d * d - m * m) / (2 * l1 * d)));
     a2 = Math.atan2(-l1 * Math.sin(a1), d - l1 * Math.cos(a1)) - Math.atan2(v, u); a3 = a2 + e;
@@ -180,7 +181,7 @@ export function limb(S: number, L: Leg, q: Reach) {
   return Math.max(0, far - d);
 }
 /** Longest and shortest a leg can be with its cannon folded as in rest. */
-export const longest = (L: Leg, S: number) => { const [, A, B, C, D] = L.p, l1 = len(A, B), l2 = len(B, C), l3 = L.j[3] < 0 ? 0 : len(C, D); if (!l3) return (l1 + l2) * S; const e = L.knee > 0 ? lean(C, D) - lean(A, B) : lean(C, D) - lean(B, C); return ((L.knee > 0 ? Math.hypot(l1 + l3 * Math.cos(e), l3 * Math.sin(e)) + l2 : l1 + Math.hypot(l2 + l3 * Math.cos(e), l3 * Math.sin(e)))) * S; };
+export const longest = (L: Leg, S: number) => { const [, A, B, C, D] = L.p, l1 = len(A, B), l2 = len(B, C), l3 = L.j[3] < 0 ? 0 : len(C, D); if (!l3) return (l1 + l2) * S; const e = L.knee > 0 ? lean(C, D) - lean(A, B) : lean(C, D) - lean(B, C); return ((L.knee > 0 ? hyp(l1 + l3 * Math.cos(e), l3 * Math.sin(e)) + l2 : l1 + hyp(l2 + l3 * Math.cos(e), l3 * Math.sin(e)))) * S; };
 /** Lays the bones of a leg along the lines in q.d. With `hold` its end goes to F even if the bones are a little too short: the joints give by the rest between them. */
 export function lay(P: Puppet, L: Leg, q: Reach, hold = 0) {
   const S = P.size, O = q.d, { sx, sy, sz } = q;
@@ -195,13 +196,13 @@ export function lay(P: Puppet, L: Leg, q: Reach, hold = 0) {
     const l = len(L.p[i + 1], L.p[i + 2]) * S, ux = O[i * 3], uy = O[i * 3 + 1], uz = O[i * 3 + 2];
     P.aim(j, X, Y, Z, ux, uy, uz, sx, sy, sz);
     // The skin over a bent joint faces halfway between its two bones.
-    const h = L.half && i ? L.half[i - 1] : -1; if (h >= 0) { const e = i * 3 - 3, vx = O[e] + ux, vy = O[e + 1] + uy, vz = O[e + 2] + uz, d = Math.hypot(vx, vy, vz); if (d > 0.08) P.aim(h, X, Y, Z, vx / d, vy / d, vz / d, sx, sy, sz); else P.aim(h, X, Y, Z, ux, uy, uz, sx, sy, sz); if (d < 1.6) P.shrink(h, 0.58 + 0.2625 * d); }
+    const h = L.half && i ? L.half[i - 1] : -1; if (h >= 0) { const e = i * 3 - 3, vx = O[e] + ux, vy = O[e + 1] + uy, vz = O[e + 2] + uz, d = hyp(vx, vy, vz); if (d > 0.08) P.aim(h, X, Y, Z, vx / d, vy / d, vz / d, sx, sy, sz); else P.aim(h, X, Y, Z, ux, uy, uz, sx, sy, sz); if (d < 1.6) P.shrink(h, 0.58 + 0.2625 * d); }
     X += ux * l + ex; Y += uy * l + ey; Z += uz * l + ez;
   }
   q.x = X; q.y = Y; q.z = Z;
 }
 type P3 = readonly [number, number, number];
 const clamp = (v: number) => (v < -1 ? -1 : v > 1 ? 1 : v);
-export const len = (a: P3, b: P3) => Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+export const len = (a: P3, b: P3) => hyp(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
 /** How far a line leans forward on its way down. */
 export const lean = (a: P3, b: P3) => Math.atan2(b[0] - a[0], a[1] - b[1]);

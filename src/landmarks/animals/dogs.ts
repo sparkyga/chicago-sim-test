@@ -25,6 +25,7 @@ export interface Dog {
   /** Belongs to somebody who always stands in the same place: their name, when they were last seen, and their hand. */ post?: { id: string; at: number; palm: (out: THREE.Vector3) => void };
 }
 
+const level0 = (a: number, b: number) => Math.abs(a - b) < 1;
 /** Dogs on a leash. Each belongs to one of the people on the sidewalk and is there as long as they are. */
 export class Dogs {
   readonly all: Dog[] = [];
@@ -102,6 +103,7 @@ export class Dogs {
     let x = c.x - Math.sin(c.yaw) * d.v * dt, z = c.z - Math.cos(c.yaw) * d.v * dt;
     // The leash is as long as it is.
     const lx = x - p.x, lz = z - p.z, l = Math.hypot(lx, lz) || 1e-3; if (l > d.long) { x = p.x + (lx / l) * d.long; z = p.z + (lz / l) * d.long; }
+    if (l < 0.36 && level0(c.y, p.y)) { const k = ((0.36 - l) * gain(16, dt)) / l, ax = lx + Math.cos(p.yaw) * d.side * 0.1, az = lz - Math.sin(p.yaw) * d.side * 0.1; x += ax * k; z += az * k; } // out of the way of somebody who turns round
     const y0 = this.land.ground(x, z, c.y), q = this.land.g.world.collision.resolve(x, z, y0 + 0.05, y0 + T, 0.15, 0.12); x = q.x; z = q.z; if ((q.hx || q.hz) && d.mind === 'heel' && l > 0.9) { d.side = d.side < 0 ? 1 : -1; }
     const y = this.land.ground(x, z, c.y), mx = (x - c.x) / dt, mz = (z - c.z) / dt; d.vx += (mx - d.vx) * gain(8, dt); d.vz += (mz - d.vz) * gain(8, dt);
     c.put(x, Math.abs(y - c.y) > 1 ? y : c.y + (y - c.y) * gain(18, dt), z); c.pace = Math.hypot(d.vx, d.vz) > 0.08 ? Math.hypot(d.vx, d.vz) : 0;

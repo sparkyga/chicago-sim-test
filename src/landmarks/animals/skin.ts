@@ -117,7 +117,7 @@ export class Troupe {
   begin() { this.near.n = this.far.n = this.n = 0; }
   put(p: Float32Array, P: Puppet, fine: boolean, size: number) {
     const s = fine && this.near.n < this.near.max ? this.near : this.far; if (s.n >= s.max) return;
-    P.write(this.data, this.n * this.per, this.per, 0, 0, 0); s.put(p, this.n++, size);
+    P.write(this.data, this.n * this.per, 0, 0, 0); s.put(p, this.n++, size);
   }
   end() { this.near.end(); this.far.end(); if (this.n) this.bones.needsUpdate = true; }
 }

@@ -2,6 +2,8 @@
  *  be needed next: under the body as it will be by then, and ahead of it by half of the way the body goes while the foot stands. So stride and pace follow
  *  from the speed, turns are stepped around, and nobody slides. Works for two feet and for four. */
 export const TAU = Math.PI * 2;
+/** Length of a line. Math.hypot does the same many times slower. */
+export const hyp = (x: number, y: number, z = 0) => Math.sqrt(x * x + y * y + z * z);
 export const gain = (rate: number, dt: number) => 1 - Math.exp(-rate * dt);
 export const sat = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 export const smooth = (a: number, b: number, v: number) => { const t = sat((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -96,7 +98,7 @@ export class Steps {
 
   /** Come down out of the air at a run: every foot is where it would be at the moment the first forefoot lands. */
   land(X: number, Z: number, a: number, vx: number, vz: number, ground: Ground) {
-    this.settle(X, Z, a, ground); const v = Math.hypot(vx, vz), { home: H, style: S, n } = this; if (v < 0.3) return;
+    this.settle(X, Z, a, ground); const v = hyp(vx, vz), { home: H, style: S, n } = this; if (v < 0.3) return;
     this.vx = vx; this.vz = vz; this.speed = v; this.moving = true; this.gait(v, 9); this.lands.set(this.want); const { f } = this.tempo(v, 0, v, 0), c = Math.cos(a), s = Math.sin(a), tight = mix(1, S.narrow, this.run);
     const first = n === 4 && this.leap > 0.5 ? (frac(this.lands[0] - this.lands[1]) < 0.5 ? 1 : 0) : 0; this.phase = this.lands[first];
     for (let i = 0; i < n; i++) {
@@ -109,12 +111,12 @@ export class Steps {
   /** One moment on. The middle of the body is at (X, Z), looking along `a`. `low` is how much of its height it has given up: crouching animals take short steps. */
   update(dt: number, X: number, Z: number, a: number, ground: Ground, low = 0) {
     if (!(dt > 0)) return;
-    if (!(Math.hypot(X - this.lx, Z - this.lz) < 1.5 + 40 * dt)) { this.settle(X, Z, a, ground); return; }
+    if (!(hyp(X - this.lx, Z - this.lz) < 1.5 + 40 * dt)) { this.settle(X, Z, a, ground); return; }
     const { n, home: H, style: S, tall } = this, k = gain(16, dt);
     this.vx += ((X - this.lx) / dt - this.vx) * k; this.vz += ((Z - this.lz) / dt - this.vz) * k; this.spin += (turnBy(this.la, a) / dt - this.spin) * k;
     this.lx = X; this.lz = Z; this.la = a;
-    let arm = 0; for (let i = 0; i < n; i++) arm = Math.max(arm, Math.hypot(H[i * 2], H[i * 2 + 1]));
-    const v = (this.speed = Math.hypot(this.vx, this.vz)), w = Math.abs(this.spin), e = Math.max(v, w * arm * 0.9), was = this.moving;
+    let arm = 0; for (let i = 0; i < n; i++) arm = Math.max(arm, hyp(H[i * 2], H[i * 2 + 1]));
+    const v = (this.speed = hyp(this.vx, this.vz)), w = Math.abs(this.spin), e = Math.max(v, w * arm * 0.9), was = this.moving;
     this.moving = e > 0.075 * Math.sqrt(tall) * (was ? 0.7 : 1);
     this.gait(v, dt);
     const { air, f } = this.tempo(v, w, e, low);
@@ -141,8 +143,8 @@ export class Steps {
           if (u < D * 0.86) this.ready[i] = 1;
           this.q[i] = u < D ? u / D : 1;
           // Its time is over, or it is so far behind that the leg would be pulled straight.
-          if (this.ready[i] && (u >= D || Math.hypot(ex, ez) > Math.max(0.62 * tall, (0.72 * D * e) / f))) this.lift(i);
-        } else { const d = Math.hypot(ex + this.rnd[i * 2] * tall, ez + this.rnd[i * 2 + 1] * tall); if (d > bad) { bad = d; worst = i; } }
+          if ((this.ready[i] && u >= D) || hyp(ex, ez) > Math.max(0.62 * tall, (0.72 * D * e) / f)) this.lift(i);
+        } else { const d = hyp(ex + this.rnd[i * 2] * tall, ez + this.rnd[i * 2 + 1] * tall); if (d > bad) { bad = d; worst = i; } }
       } else {
         // On its way. The nearer the end, the surer the goal.
         // On the way it lands on its beat, however early or late it left; if it left very late it hurries.
@@ -153,6 +155,8 @@ export class Steps {
         this.q[i] = q;
         const w = q * q * (3 - 2 * q), y0 = this.from[o + 1], y1 = this.to[o + 1], rise = Math.max(0, y1 - y0), high = S.lift[g] * tall * (this.moving ? mix(0.75, 1, sat(v / S.trot)) : 0.55) + rise * 0.55;
         this.x[i] = mix(this.from[o], this.to[o], w); this.z[i] = mix(this.from[o + 2], this.to[o + 2], w);
+        // A foot that has to wait for its beat waits under the body, not where it left the ground.
+        if (this.moving && v > 0.1) { const back = ((hx - this.x[i]) * this.vx + (hz - this.z[i]) * this.vz) / v, most = ((0.5 * D + 0.08) * v) / f + 0.05 * tall; if (back > most) { this.x[i] += ((back - most) * this.vx) / v; this.z[i] += ((back - most) * this.vz) / v; } }
         this.y[i] = mix(y0, y1, smooth(0, rise > 0.02 ? 0.55 : 1, q)) + high * Math.sin(Math.PI * q ** 0.82) * (1 - 0.25 * q);
         this.yaw[i] += turnBy(this.yaw[i], b) * gain(12, dt);
         if (q >= 1) { this.x[i] = this.to[o]; this.z[i] = this.to[o + 2]; this.y[i] = ground(this.x[i], this.z[i]); this.yaw[i] = b; this.down[i] = 1; this.q[i] = 0; this.ready[i] = this.moving && u > D ? 0 : 1; this.step?.(i); }

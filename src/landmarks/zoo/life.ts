@@ -4,6 +4,7 @@ import { bearing } from '../../anim/poise';
 import { Quad, type Stance } from '../../anim/quad';
 import { Seal } from '../../anim/seal';
 import type { Skeleton } from '../../anim/skeleton';
+import type { View } from '../../anim/view';
 import type { Body } from './body';
 import type { Beast } from './rig';
 import { birdAct, going, perch, stance, type Act, type Way } from './stances';
@@ -85,7 +86,7 @@ export interface Habits {
 export type Hello = 'roar' | 'bow' | 'toss' | 'bark' | 'beat' | 'hoot' | 'flap' | 'hop' | 'rear' | 'howl' | 'call' | 'slap' | 'nod' | 'spread' | 'look';
 
 /** What the animals can know about the player and the hour. */
-export interface Env { x: number; y: number; z: number; /** Seconds the player has been standing about. */ still: number; night: boolean; near: (x: number, z: number, range: number) => number }
+export interface Env { x: number; y: number; z: number; /** Seconds the player has been standing about. */ still: number; night: boolean; near: (x: number, z: number, range: number) => number; /** What the camera sees, and whether to go easy on a phone. */ view: View; few: boolean }
 
 /** Posture of a greeting, k running from 0 to 1. Angles of neck and head are against the ground, not against each other. */
 export function greet(h: Hello, k: number, t: number): Partial<Stance> {
@@ -209,10 +210,14 @@ export class Animal {
     VOICES[this.h.voice](Math.min(1, e.near(this.x, this.z, this.h.range) * 1.25 + 0.12) * (this.asleep ? 0.3 : 1));
   }
 
+  /** Time that has gone by since it last moved, and whose turn it is. */
+  private due = 0; private turn = Math.floor(Math.random() * 8);
+
   update(dt: number, e: Env) {
     const { h, beast: b, rig: R } = this;
     if (this.away) return;
-    this.t += dt;
+    this.due += dt; if (++this.turn % e.view.every(b.x, b.y, b.z, this.body.half * this.size, this.fast || this.fright > 0, e.few)) return;
+    dt = Math.min(0.15, this.due); this.due = 0; this.t += dt;
     const d = Math.hypot(e.x - this.x, e.z - this.z), t = this.t;
     if (h.laps) this.swim(dt); else this.walk(dt, e);
     R.rests = this.asleep && this.hello < 0;
@@ -229,7 +234,7 @@ export class Animal {
     }
     if (!this.goal) { if (!this.turned) this.spin -= this.spin * Math.min(1, dt * 5); b.a += this.spin * dt; } this.turned = false;
     if (R instanceof Quad) {
-      if ((this.odd = !this.odd)) this.pose(); const w = this.mix; for (const n in w) delete w[n as keyof Stance]; Object.assign(w, this.v > 0.05 ? going(h.way, this.fast) : null, this.want);
+      if ((this.odd = !this.odd) || dt > 0.03) this.pose(); const w = this.mix; for (const n in w) delete w[n as keyof Stance]; Object.assign(w, this.v > 0.05 ? going(h.way, this.fast) : null, this.want);
       if (this.v > 0.05 && h.way === 'hopper') Object.assign(w, going('hopper', this.fast));
       if (R.afloat) { w.neck = (w.neck ?? 0) + 0.25; w.head = 0.12; w.dip = 0; }
       if (k >= 0) { // a greeting goes on top of whatever it was doing

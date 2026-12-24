@@ -91,6 +91,15 @@ clear();
   clear();
 }
 
+// ------------------------------------------------------- from a stand to a run and back --
+{
+  let far = 0, at = '', slip = 0;
+  for (const [k, top] of [['labrador', 4.5], ['terrier', 3.6], ['coyote', 6]]) for (let r = 0; r < 4; r++) {
+    let v = 0, was = null; const F = local(k, (s, c) => { const S = c.body.S, to = s < 0 ? 0 : s < 1.2 ? 1.2 : s < 2.4 ? top : s < 3.2 ? 1.5 : 0; v += Math.max(-9 / 120, Math.min(6 / 120, to - v)); c.pace = v; for (let i = 0; i < 4; i++) { const b = -S.ahead[i] / c.body.tall; if (s > 0 && b > far) { far = b; at = `${k} at ${v.toFixed(1)} m/s`; } if (s > -1 && was && was.d[i] && S.down[i]) slip = Math.max(slip, Math.hypot(S.x[i] - was.x[i], S.z[i] - was.z[i])); } was = { x: [...S.x], z: [...S.z], d: [...S.down] }; }, 4.5); if (F.at(-1).feet.some((f) => !f[3])) note(k, 'has a foot in the air a second after it stopped');
+  }
+  t.ok(far < 0.95 && slip < 1e-6 && none(), `walk, sprint and stop: no foot stays farther behind than ${far.toFixed(2)} of the height of the hips (${at}), and none slips${told()}`); clear();
+}
+
 // ------------------------------------------------------------------ the pigeon --
 {
   const F = local('pigeon', (_t, c) => { c.pace = 0.45; }, 3, { warm: 2 }), v = []; for (let i = 1; i < F.length; i++) v.push((Math.hypot(F[i].marks[0][0] - F[i - 1].marks[0][0], F[i].marks[0][2] - F[i - 1].marks[0][2]) * 120) / 0.45);

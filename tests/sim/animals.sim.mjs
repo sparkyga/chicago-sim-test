@@ -69,7 +69,7 @@ t.ok(tris.max < 25000, `at most ${tris.max} triangles (${tris.where})`);
 {
   // Lawns are drawn as large flat triangles. Feet belong on those, not on the finer heights of the map.
   const ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0); let n = 0, off = 0, worst = '';
-  for (const [x, z] of [[1575, 335], [959, -1275], [-1430, 1816]]) {
+  for (const [x, z] of [[1575, 335], [959, -1275], [-1430, 1816], [1575, 335], [959, -1275], [-1430, 1816]]) { // twice, because who stands on a lawn is a matter of luck
     await go(x, z, NOON); s.run(1);
     const lawn = []; W.root.updateMatrixWorld(true); W.root.traverse((o) => { if (o.isMesh && o.material.name === 'ground') lawn.push(o); });
     for (const b of F.bands) if (Math.hypot(b.x - P.x, b.z - P.z) < 40) for (const { q, m } of birds(b)) {

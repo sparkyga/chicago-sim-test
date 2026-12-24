@@ -3,7 +3,7 @@
 import type { Model } from '../landmarks/zoo/rig';
 import { lay, Lids, limb, longest, Puppet, Reach, type Joint, type Leg } from './puppet';
 import { Rope, type Trunk } from './rope';
-import { clamp, gain, mix, sat, smooth, Steps, TAU, turnBy, type Ground, type Style } from './steps';
+import { clamp, gain, hyp, mix, sat, smooth, Steps, TAU, turnBy, type Ground, type Style } from './steps';
 
 type V3 = [number, number, number];
 export interface FowlBones {
@@ -42,7 +42,7 @@ export function plumage(m: Model, legs: { p: V3[]; sole: V3; toe?: number; heel?
   }
   m.joints.length = 0; m.joints.push(...J); for (const k of Object.keys(m.id)) delete m.id[k]; Object.assign(m.id, names);
   const line = [...neck, head].map((j): V3 => [J[j].x, J[j].y, 0]);
-  return { joints: J, body, neck, head, jaw, eyes, tail, wings: W, legs: LG, soles: [sole, [sole[0], sole[1], -sole[2]]], hip, toe: legs?.toe ?? 0.3 * hip[1], heel: legs?.heel ?? 0.2 * hip[1], line, long: line.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - line[i][0], q[1] - line[i][1]), 0), trunk: o.trunk, thick: o.thick, mouth, belly: hip[1] - low, ties: [] };
+  return { joints: J, body, neck, head, jaw, eyes, tail, wings: W, legs: LG, soles: [sole, [sole[0], sole[1], -sole[2]]], hip, toe: legs?.toe ?? 0.3 * hip[1], heel: legs?.heel ?? 0.2 * hip[1], line, long: line.slice(1).reduce((s, q, i) => s + hyp(q[0] - line[i][0], q[1] - line[i][1]), 0), trunk: o.trunk, thick: o.thick, mouth, belly: hip[1] - low, ties: [] };
 }
 
 export interface FowlManner extends Style {
@@ -71,7 +71,7 @@ export interface Bearing {
   /** Right foot drawn up. */ one: number;
 }
 export const BEARING = ['lean', 'roll', 'sit', 'drop', 'hx', 'hy', 'hz', 'pitch', 'yaw', 'tilt', 'dip', 'mouth', 'pick', 'bx', 'by', 'bz', 'jaw', 'tail', 'wing', 'open', 'one'] as const;
-const QUICK = new Set<string>(['hx', 'hy', 'hz', 'pitch', 'yaw', 'mouth', 'tilt', 'jaw', 'dip', 'pick']);
+const QUICK = ['hx', 'hy', 'hz', 'pitch', 'yaw', 'mouth', 'tilt', 'jaw', 'dip', 'pick'] as const, CALM = ['lean', 'roll', 'drop', 'tail', 'wing', 'open', 'one'] as const;
 export const calm = (): Bearing => Object.fromEntries(BEARING.map((k) => [k, 0])) as unknown as Bearing;
 const FLAT: Ground = () => 0;
 /** A neck is folded in an S under the feathers and can get this much longer than it looks. */
@@ -104,7 +104,7 @@ export class Fowl {
     const stout = (this.stout = k.thick ? k.thick.reduce((s, t) => s + t, 0) / k.thick.length > 0.36 * k.long : false); // a penguin has no waist between breast and head
     this.rope = new Rope(k.line, { root: stout ? 0.9 : 0.4, skull: stout ? 0.5 : 0.25, stiff: stout ? 0.9 : m.neck ?? 0.5, stretch: STRETCH, trunk: stout ? undefined : k.trunk, thick: k.thick, held: stout ? [0.95, 0.8, 0.5, 0.2] : undefined, still: stout ? [0.5, 0.25, 0.1] : undefined });
     this.rope.axes().forEach((a, i) => P.axis(k.neck[i], ...a));
-    const a = k.line[n - 1], b = k.line[n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; this.into = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
+    const a = k.line[n - 1], b = k.line[n], l = hyp(b[0] - a[0], b[1] - a[1]) || 1; this.into = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
     this.far = longest(k.legs[0], size) * 0.985;
     // What a foot can do while it stands: as far as the leg reaches from the sunken hip, and what the hidden thigh and the toes add.
     const h = (k.hip[1] * (1 - m.crouch) - k.legs[0].p[4][1]) * size; this.S.most = 2 * (Math.sqrt(Math.max(0.05 * h * h, this.far ** 2 - h * h)) + 0.12 * this.tall) + 0.5 * k.toe * size;
@@ -114,7 +114,8 @@ export class Fowl {
   private ease(dt: number) {
     // A place to preen counts from the moment the head sets out for it.
     if (this.want.pick && this.q.pick < 0.02) { this.q.bx = this.want.bx!; this.q.by = this.want.by!; this.q.bz = this.want.bz!; }
-    for (const k of BEARING) if (!(k[0] === 'b' && !this.want.pick)) this.q[k] += ((this.want[k] ?? 0) - this.q[k]) * gain(QUICK.has(k) ? this.quick : k === 'sit' ? 2.6 : this.rate, dt);
+    const { q, want: w } = this, A = gain(this.quick, dt), B = gain(this.rate, dt), go = (k: keyof Bearing, g: number) => { const to = w[k] ?? 0, v = q[k]; if (to !== v) q[k] = Math.abs(to - v) < 1e-6 ? to : v + (to - v) * g; };
+    for (const k of QUICK) go(k, A); for (const k of CALM) go(k, B); go('sit', gain(2.6, dt)); if (w.pick) { go('bx', B); go('by', B); go('bz', B); }
   }
 
   /** On foot or afloat. The middle of the body is at (X, Z) looking along `a`; Y is the ground, or where the feet would be when it swims. */
@@ -137,7 +138,7 @@ export class Fowl {
     const rise = go * (hop ? -Math.min(0.5 * T, 9.81 * (per / TAU) ** 2) * wave(S.lands[0] + S.duty[1] / 2, 1) : 0.018 * T * wave(S.lands[0] + S.duty[1] / 2, 2)), sit = q.sit * (1 - this.wet);
     this.rise = hop ? Math.max(0, rise) : 0; let hy = this.gy + k.hip[1] * s * (1 - 0.24 * this.crouch - (hop ? 0 : m.crouch * go) - q.drop * (1 - this.wet)) - sit * (k.hip[1] - k.belly) * s * 0.97 + rise;
     // No higher than the legs that stand will go.
-    let low = 0; if (!this.afloat && sit < 0.4) for (let i = 0; i < 2; i++) if (S.down[i]) { const l = k.legs[i], h = Math.max(0, Math.hypot(S.ahead[i], S.aside[i] * 0.5) - 0.13 * T - (S.ahead[i] < 0 ? 0.5 * k.toe * s : 0)), o = l.p[4]; low = Math.min(low, S.y[i] + o[1] * s + Math.sqrt(Math.max(0.02 * T * T, this.far ** 2 - h * h)) + (1 - smooth(0.1, 0.7, S.load[i])) * 0.3 * T - hy); }
+    let low = 0; if (!this.afloat && sit < 0.4) for (let i = 0; i < 2; i++) if (S.down[i]) { const l = k.legs[i], h = Math.max(0, hyp(S.ahead[i], S.aside[i] * 0.5) - 0.13 * T - (S.ahead[i] < 0 ? 0.5 * k.toe * s : 0)), o = l.p[4]; low = Math.min(low, S.y[i] + o[1] * s + Math.sqrt(Math.max(0.02 * T * T, this.far ** 2 - h * h)) + (1 - smooth(0.1, 0.7, S.load[i])) * 0.3 * T - hy); }
     this.sag += (low - this.sag) * gain(30, dt); hy += this.sag;
     // Swimming it rocks a little, and every stroke pushes.
     let surge = 0, bobF = 0;
@@ -185,12 +186,12 @@ export class Fowl {
     // It turns about the tip of the toes when the heel goes up, and about the heel when the toes do.
     const set = () => { const e = f < 0 ? tip : -heel, C = Math.cos(f), N = Math.sin(f), a = e + (dx - e) * C - dy * N; R.fx = X + cy * a + sy * dz; R.fy = Y + (dx - e) * N + dy * C; R.fz = Z - sy * a + cy * dz; };
     set();
-    if (down && u > 0.3) for (let e = 0; e < 6 && Math.hypot(R.fx - R.hx, R.fy - R.hy, R.fz - R.hz) > this.far; e++) { f -= 0.14; set(); }
+    if (down && u > 0.3) for (let e = 0; e < 6 && hyp(R.fx - R.hx, R.fy - R.hy, R.fz - R.hz) > this.far; e++) { f -= 0.14; set(); }
     let hold = down ? 1 : 0, fy = yw;
     const to = (x: number, y: number, w: number) => { R.fx = mix(R.fx, R.hx + (c * x + n * z * 0.02 * T), w); R.fy = mix(R.fy, R.hy + y, w); R.fz = mix(R.fz, R.hz + (-n * x + c * z * 0.02 * T), w); hold *= 1 - w; };
     if (q.one > 0.001 && !i) { to(0.16 * T, -0.28 * T, q.one); f = mix(f, -1.3, q.one); fy = mix(fy, this.a, q.one); }
     if (q.sit > 0.01) { // the shank lies flat on the ground under the belly
-      const l1 = Math.hypot(l.p[2][0] - l.p[1][0], l.p[2][1] - l.p[1][1]) * s, l2 = Math.hypot(o[0] - l.p[2][0], o[1] - l.p[2][1]) * s, h = R.hy - (S.y[i] - this.Y) - o[1] * s * 1.4, w = sat(q.sit * 1.1); to(l2 * 0.98 - Math.sqrt(Math.max(0, l1 * l1 - h * h)), -h, w); f = mix(f, 0, w);
+      const l1 = hyp(l.p[2][0] - l.p[1][0], l.p[2][1] - l.p[1][1]) * s, l2 = hyp(o[0] - l.p[2][0], o[1] - l.p[2][1]) * s, h = R.hy - (S.y[i] - this.Y) - o[1] * s * 1.4, w = sat(q.sit * 1.1); to(l2 * 0.98 - Math.sqrt(Math.max(0, l1 * l1 - h * h)), -h, w); f = mix(f, 0, w);
     }
     if (wet > 0.01) { // stroke back with spread webs, forward with closed ones; up on its tail it treads the air
       const p = (this.paddle + (i ? 0.5 : 0)) % 1, back = p < 0.45, w = back ? p / 0.45 : (p - 0.45) / 0.55, x = back ? mix(0.35, -0.5, w) : mix(-0.5, 0.35, w * w * (3 - 2 * w)), up = back ? 0 : 0.22 * Math.sin(w * Math.PI);
@@ -246,7 +247,7 @@ export class Fowl {
       const l = k.legs[i], z = i ? -1 : 1; P.at(k.body, ...l.p[1]); R.hx = P.x; R.hy = P.y; R.hz = P.z; P.way(k.body, 0, 0, 1); R.sx = P.x; R.sy = P.y; R.sz = P.z; R.fold = 0;
       const back = mix(0.35, 0.92, m.trail), r = this.far; P.way(k.body, mix(-back, 0.66, br) * r, mix(mix(-0.12, 0.02, m.trail), -0.66, br) * r, 0.04 * r * z); let fx = R.hx + P.x, fy = R.hy + P.y, fz = R.hz + P.z, f = mix(-1.35 + q.lean, 0.5, br);
       if (S.down[i]) {
-        const o = l.p[4], tip = k.toe * s, n = -1.1 * smooth(0, 0.08, this.off), dx = (o[0] - k.soles[i][0]) * s - tip, A2 = tip + dx * Math.cos(n) - o[1] * s * Math.sin(n), gx = S.x[i] - X + Math.cos(a) * A2, gy = S.y[i] - Y + dx * Math.sin(n) + o[1] * s * Math.cos(n), gz = S.z[i] - Z - Math.sin(a) * A2, d = Math.hypot(gx - R.hx, gy - R.hy, gz - R.hz);
+        const o = l.p[4], tip = k.toe * s, n = -1.1 * smooth(0, 0.08, this.off), dx = (o[0] - k.soles[i][0]) * s - tip, A2 = tip + dx * Math.cos(n) - o[1] * s * Math.sin(n), gx = S.x[i] - X + Math.cos(a) * A2, gy = S.y[i] - Y + dx * Math.sin(n) + o[1] * s * Math.cos(n), gz = S.z[i] - Z - Math.sin(a) * A2, d = hyp(gx - R.hx, gy - R.hy, gz - R.hz);
         if (d > this.far * 1.02) S.down[i] = 0; else { fx = gx; fy = gy; fz = gz; f = n; }
       }
       if (!S.down[i] && g < 0.99 && br < 0.5) { const w = (1 - g) * (1 - g * 0.5); fx = mix(fx, R.hx - Math.cos(a) * r * 0.38, w); fy = mix(fy, R.hy - r * 0.92, w); fz = mix(fz, R.hz + Math.sin(a) * r * 0.38, w); f = mix(f, -1.2, w); }
