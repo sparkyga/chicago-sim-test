@@ -3,6 +3,7 @@ import { audio } from '../core/audio';
 import type { Input } from '../core/input';
 import type { Prompts } from '../core/prompts';
 import type { Fx } from '../render/fx';
+import { Wake } from '../render/wake';
 import { U } from '../render/materials';
 import { HEIGHT, RADIUS, type Player } from '../player/player';
 import { C } from '../world/classes';
@@ -41,8 +42,9 @@ export class Garage {
   private edgeSaid = 0;
   private spray = 0;
   private stepT = 0;
+  private wake = new Wake(); private had = 0; private stir = 0;
 
-  constructor(private world: World, private scene: THREE.Object3D, private player: Player, private avatar: Avatar, private fx: Fx, private hooks: Hooks) {}
+  constructor(private world: World, private scene: THREE.Object3D, private player: Player, private avatar: Avatar, private fx: Fx, private hooks: Hooks) { scene.add(this.wake.mesh); }
 
   get def(): Def | null { return this.riding ? this.current!.def : null; }
   /** Wearing the jetpack but standing on something. */
@@ -255,6 +257,7 @@ export class Garage {
         }
       } else this.drive(dt, input, v);
     }
+    this.wash(dt);
     this.light();
     this.sounds();
   }
@@ -301,6 +304,22 @@ export class Garage {
     this.trail(dt, v);
   }
 
+  /** What a boat does to the water and what that sounds like, apart from the spray. */
+  private wash(dt: number) {
+    const v = this.riding ? this.current : null, H = v?.hull;
+    if (!v || !H) { this.wake.update(dt); this.had = 0; return; }
+    const d = v.def, s = Math.abs(v.speed), y = this.world.surface(v.x, v.z).y + 0.045, k = (this.stir += ((v.grounded ? Math.max(0, Math.min(1, (s - 1) / 13)) * (d.id === 'swan' ? 0.7 : 1) : 0.15) - this.stir) * (1 - Math.exp(-7 * dt))), [bx, bz] = v.forward((Math.min(...d.off) - d.r * 0.6) * (s > 0 && v.speed < 0 ? -1 : 1));
+    this.wake.update(dt, bx, y, bz, Math.atan2(-v.vx, -v.vz) * (s > 2 ? 1 : 0) + (s > 2 ? 0 : v.yaw), d.r * (0.55 + 0.25 * k), s > 1 ? 0.12 + 0.88 * k : 0);
+    if (H.slap > 0.08) {
+      audio.play('splash', Math.min(0.5, 0.1 + H.slap * 0.6));
+      for (let i = 0; i < 4 + H.slap * 16; i++) { const q = i % 2 ? 1 : -1, [px, pz] = v.forward(Math.max(...d.off) * (0.9 - Math.random()), q * d.r); this.fx.add(px, y + 0.1, pz, Math.cos(v.yaw) * q * (2 + 3 * H.slap) + v.vx * 0.6, 1 + Math.random() * 3.5 * H.slap, -Math.sin(v.yaw) * q * (2 + 3 * H.slap) + v.vz * 0.6, 0.5, 0.1 + 0.12 * Math.random(), 0xf6fbfd, 0.6, 0.3, 8); }
+    }
+    H.slap = 0;
+    // The whip: a breath of air and a kick from behind.
+    if (H.whip > this.had + 0.05) { audio.hiss(620, 0.12 + 0.16 * H.whip, 0.5 + 0.3 * H.whip, 0.6, 0, 0.03, 'bandpass', 1900); for (let i = 0; i < 14 * H.whip; i++) { const [px, pz] = v.forward(Math.min(...d.off) - 0.6, (Math.random() - 0.5) * d.r); this.fx.add(px, y + 0.15, pz, v.vx * 0.3 + (Math.random() - 0.5) * 3, 2 + Math.random() * 3, v.vz * 0.3 + (Math.random() - 0.5) * 3, 0.7, 0.2, 0xffffff, 0.4, 1.2, 6); } }
+    this.had = H.whip;
+  }
+
   /** Spray, dust and smoke. */
   private trail(dt: number, v: Vehicle) {
     this.spray += dt;
@@ -308,14 +327,22 @@ export class Garage {
     if (this.spray < 0.03) return;
     this.spray = 0;
     const r = () => Math.random() - 0.5;
-    if (d.kind === 'water' && v.grounded && s > 1.5) {
-      const y = this.world.surface(v.x, v.z).y + 0.05, stern = Math.min(...d.off) - d.r * 0.8, [bx, bz] = v.forward(stern), big = Math.min(1, s / 14);
-      fx.foam.add(bx + r() * d.r * 0.8, y, bz + r() * d.r * 0.8, d.r * (0.5 + 0.3 * big), 2.2 + 2.6 * big, 0.35 + 0.35 * big, 0.12 + 0.62 * big);
+    if (v.hull) {
+      const H = v.hull, y = this.world.surface(v.x, v.z).y + 0.05, big = Math.min(1, s / 15), lean = Math.min(1, Math.abs(H.w) / H.feel.turn) * Math.min(1, s / 9), out = H.w > 0 ? 1 : -1;
+      if (!v.grounded || s < 1.5) return;
       for (const k of [1, -1]) {
-        const [px, pz] = v.forward(Math.max(...d.off) * 0.5, k * d.r * 0.95);
-        fx.foam.add(px, y, pz, 0.28 + 0.3 * big, 1.3 + big, 0.7 + 0.9 * big, 0.12 + 0.55 * big);
-        if (s > 6) fx.add(px, y + 0.15, pz, Math.cos(v.yaw) * k * 2.6 + r() + v.vx * 0.4, 1.9 * big + r() * 0.6, -Math.sin(v.yaw) * k * 2.6 + r() + v.vz * 0.4, 0.55, 0.10 + 0.08 * big, 0xf4fafc, 0.75, 0.1, 9);
+        // The side that leans into the water throws up more of it, and most of all when the hull is loaded.
+        const f = big * (0.45 + (k === out ? 1.1 * lean + 0.7 * H.load : -0.3 * lean)), n = f > 0.9 ? 3 : f > 0.4 ? 2 : 1, cx = Math.cos(v.yaw) * k, cz = -Math.sin(v.yaw) * k;
+        if (s < 4 || f < 0.12) continue;
+        for (let i = 0; i < n; i++) {
+          const [px, pz] = v.forward(Math.max(...d.off) * (0.55 - Math.random() * 1.1), k * d.r * 0.85), o = 1.6 + 3.4 * f * Math.random();
+          fx.add(px, y + 0.1, pz, cx * o + v.vx * 0.5, 0.8 + 2.4 * f * Math.random(), cz * o + v.vz * 0.5, 0.35 + 0.35 * f, 0.07 + 0.09 * Math.random() * f, 0xf6fbfd, 0.7, 0.05, 8);
+        }
+        fx.add(...v.forward(r() * 1.2, k * d.r * 0.9).reduce((q, p, i) => (i ? [q[0], y + 0.12, p] : [p, 0, 0]), [0, 0, 0]) as [number, number, number], cx * 1.6 + v.vx * 0.55, 0.5 + 0.9 * f, cz * 1.6 + v.vz * 0.55, 0.5 + 0.3 * f, 0.22 + 0.3 * f, 0xf4fafc, 0.1 + 0.16 * f, 1.5, 2.5);
       }
+      // Behind a jet or an outboard at speed: a low plume, higher while it whips out of a turn.
+      const p = big * (d.id === 'jetski' ? 1 : 0.45) + H.whip * 0.9;
+      if (s > 7 && p > 0.3) { const [bx, bz] = v.forward(Math.min(...d.off) - d.r * 0.7, r() * d.r * 0.5); fx.add(bx, y + 0.1, bz, v.vx * 0.35 + r() * 1.4, 1.6 + 2.2 * p, v.vz * 0.35 + r() * 1.4, 0.45, 0.08 + 0.1 * p, 0xf6fbfd, 0.2 + 0.2 * p, 0.7, 8); }
     } else if (d.kind === 'hover' && s + v.throttle * 3 > 2) {
       const wet = this.world.surface(v.x, v.z).water, [px, pz] = v.forward(r() * 3.4, (Math.random() < 0.5 ? 1 : -1) * 1.3);
       if (wet) fx.foam.add(px, this.world.surface(px, pz).y + 0.05, pz, 0.6, 1.8, 0.8, 0.6);
@@ -353,13 +380,14 @@ export class Garage {
 
   private sounds() {
     const v = this.riding ? this.current : null, kind = v?.def.sound ?? 'none', s = v ? Math.min(1, Math.abs(v.speed) / v.def.fast) : 0, t = v?.throttle ?? 0;
-    audio.loop('engine', kind === 'engine' ? 0.10 + 0.10 * t : 0, 0.8 + s * 2.4 - Math.floor(s * 3.2) * 0.45 + t * 0.2);
+    const H = v?.hull; // boats have no gears
+    audio.loop('engine', kind === 'engine' ? 0.10 + 0.10 * t : 0, H ? (v!.def.id === 'jetski' ? 1.05 : 0.75) + H.rev * 1.25 : 0.8 + s * 2.4 - Math.floor(s * 3.2) * 0.45 + t * 0.2);
     audio.loop('motor', kind === 'motor' ? 0.02 + 0.10 * Math.max(t * 0.6, s) : 0, 0.5 + s * 2.2);
     audio.loop('jet', kind === 'jet' && !v!.grounded ? 0.07 + 0.15 * t : 0, 0.75 + 0.5 * t);
     audio.loop('rotor', kind === 'rotor' ? 0.20 + 0.10 * t : 0, 0.9 + 0.2 * t);
     audio.loop('hover', kind === 'hover' ? 0.10 + 0.14 * t : 0, 0.75 + 0.5 * t);
     audio.loop('hum', kind === 'hum' ? 0.35 + 0.35 * t : 0, 0.8 + 0.7 * s);
-    audio.loop('water', v?.def.kind === 'water' ? 0.03 + 0.2 * s : this.player.swimming ? 0.03 : 0, 0.8 + 0.4 * s);
+    audio.loop('water', v?.def.kind === 'water' ? (v.grounded ? 0.03 + 0.2 * s + 0.14 * (H?.load ?? 0) : 0.03) : this.player.swimming ? 0.03 : 0, 0.8 + 0.4 * s);
     audio.loop('wind', Math.min(0.22, Math.max(0, Math.hypot(this.player.vx, this.player.vz, this.player.vy) - 9) * 0.006), 0.8 + s * 0.5);
   }
 

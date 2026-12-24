@@ -5,6 +5,7 @@ import type { Act, Game } from './game';
 import type { Pastime } from './games';
 import { Replay, Shade, Shelf, spot, Tape, type Run, type Spot } from './race/ghost';
 import { Marks } from './race/marks';
+import { build, type Bumps } from './race/bumps';
 import { Panel } from './race/panel';
 import { byId, type Vehicle } from './vehicles';
 import './race.css';
@@ -62,6 +63,8 @@ export interface Course {
   after?: string;
   /** Where it is told about: a pin on the map, and where "Go there" ends. */
   at: { x: number; z: number; look?: [number, number] };
+  /** Floating ramps and steep waves, for boats. */
+  over?: Bumps;
   scene?: (g: Game, r: Race) => Scene;
   /** Where its best time is kept, if not under `race:<id>`. For runs that are older than this system. */
   key?: string;
@@ -253,7 +256,7 @@ export class Race {
   rival: Replay | null;
   /** The best run as it was before this one. */
   private record: Run | null = null;
-  private marks: Marks; private scene: Scene | null = null; private shade: Shade | null = null;
+  private marks: Marks; private scenes: Scene[] = []; private shade: Shade | null = null;
   private tape = new Tape(); private now = spot(); private was = spot();
   private act: Act;
   private held = 0; private holding = ''; private gas = 0; private clean = false; private bad = 0; private hint = { t: 0, text: '', hot: false }; private touched = 0; private rise = 0;
@@ -282,8 +285,9 @@ export class Race {
     g.act = this.act;
     g.stage.scene.add(this.marks.root);
     this.ghost();
-    this.scene = c.scene?.(g, this) ?? null;
-    if (this.scene?.root) g.stage.scene.add(this.scene.root);
+    if (c.scene) this.scenes.push(c.scene(g, this));
+    if (c.over) { this.scenes.push(build(c.over, g.world.surface(c.over.ramps?.[0]?.x ?? s.x, c.over.ramps?.[0]?.z ?? s.z).y, () => this.v?.hull?.t ?? this.clock)); if (this.v?.hull) this.v.hull.over = c.over; }
+    for (const q of this.scenes) if (q.root) g.stage.scene.add(q.root);
     document.body.classList.add('racing');
     if (c.hour !== undefined) g.relight();
     this.grid();
@@ -318,7 +322,8 @@ export class Race {
   private here(p: Spot) { const { v } = this, P = this.g.player; if (v) { p.x = v.x; p.y = v.y; p.z = v.z; p.yaw = v.yaw; p.pitch = v.pitch; p.roll = v.roll; } else { p.x = P.x; p.y = P.y; p.z = P.z; p.yaw = P.yaw; p.pitch = p.roll = 0; } }
   /** The time that counts so far. */
   get time() { return this.t + this.extra; }
-  private say(text: string, s = 2.4, hot = false) { this.hint = { t: s, text, hot }; }
+  /** A line below the clock. */
+  say(text: string, s = 2.4, hot = false) { this.hint = { t: s, text, hot }; }
 
   /** After the vehicle has moved. */
   private step(dt: number) {
@@ -330,7 +335,7 @@ export class Race {
     if (this.state === 'fly' && this.clock > FLY) this.lights();
     else if (this.state === 'lights') this.wait();
     else if (this.state === 'run') this.run(dt);
-    this.scene?.update?.(dt, this);
+    for (const q of this.scenes) q.update?.(dt, this);
     const n = this.plan.length, go = this.state !== 'over', i = go && this.next < this.total ? this.next % n : -1, j = go && this.next + 1 < this.total ? (this.next + 1) % n : -1;
     this.marks.update(dt, i, j, this.rise, wind, g.stage.renderer.domElement.height, g.stage.camera.position);
     this.follow();
@@ -347,7 +352,7 @@ export class Race {
     if (n < 4) return;
     this.lit = 0;
     this.state = 'run';
-    if (v) { v.hold = false; v.sync(); if (this.course.start.v) v.push(this.course.start.v); }
+    if (v) { v.hold = false; v.sync(); if (v.hull) v.hull.t = 0; if (this.course.start.v) v.push(this.course.start.v); }
     audio.tone(880, 0.17, 0.55, 'triangle'); audio.tone(1320, 0.07, 0.5, 'sine');
     if (this.gas && this.clock - this.gas <= CLEAN[0]) this.launch();
     this.clock = 0;
@@ -489,9 +494,9 @@ export class Race {
     if (R.on !== this) return;
     R.on = null;
     if (g.act === this.act) g.act = null;
-    if (v) { v.hold = false; v.auto = null; }
+    if (v) { v.hold = false; v.auto = null; if (v.hull) v.hull.over = null; }
     this.marks.dispose(); this.shade?.dispose();
-    if (this.scene) { this.scene.dispose?.(); this.scene.root?.removeFromParent(); }
+    for (const q of this.scenes) { q.dispose?.(); q.root?.removeFromParent(); }
     document.body.classList.remove('racing', 'raced');
     if (this.course.hour !== undefined) g.relight();
     R.panel.end();
