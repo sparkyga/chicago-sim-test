@@ -3,18 +3,19 @@ import type { LegPlan, Skeleton } from '../../anim/skeleton';
 import { boned, type Frame } from '../zoo/parts';
 import { Model, shade, type Ring, type Skin, type V3 } from '../zoo/rig';
 import { weld, type Weld } from '../zoo/trunk';
-import { eyes, hose, mid, sat, step, type Paint, type R } from './mesh';
+import { BREEDS } from './breeds';
+import { coated, eyes, hose, mid, sat, step, type Paint, type R } from './mesh';
 import type { Look } from './skin';
 
 type P2 = [number, number];
 type Dress = [Paint | number, number];
 /** Hip, thigh, knee, shin and ankle of the right leg, half depth and half width at each, and the foot: length, half width, height. */
-interface Leg { p: V3[]; w: P2[]; foot: V3 }
+export interface Leg { p: V3[]; w: P2[]; foot: V3 }
 /** On its toes, with wrist and hock off the ground, or on the whole foot. */
 type Tread = 'toes' | 'soles';
 
 /** Something on four legs, in metres. +x forward, y = 0 is the ground. Lists run from the rump to the chest and from the neck to the nose. */
-interface Beast {
+export interface Beast {
   tread: Tread;
   torso: R[]; head: R[]; tail: R[];
   /** Turning points: hips, skull, tail at its root and halfway. */
@@ -70,9 +71,6 @@ const plans = (f: Beast): LegPlan[] => ([['f', f.fore], ['h', f.hind]] as const)
   return { side, fore, p: f.tread === 'soles' ? [fore ? top : p[0], p[0], p[2], a, a] : fore ? [top, p[0], p[2], p[3], a] : [p[0], p[0], p[1], p[2], a], sole: [a[0] + len * 0.72, 0, a[2]], tip: len * 0.28, heel: len * 0.72 + l.w[4][0], knee: fore ? -1 : 1, cannon: f.tread === 'toes', fat: [l.w[f.tread === 'toes' && !fore ? 1 : 2][0] * 0.9, l.w[3][0]] };
 }));
 const look = (f: Beast): Look & { bones: Skeleton } => { const [n, l] = [false, true].map((far) => { const { m, F } = model(f, far); return { m, k: boned({ model: m, frame: F }) }; }); return { near: [n.m, n.m], far: [l.m, l.m], bones: n.k }; };
-
-/** Back, sides and belly, with a soft edge between them. */
-const coated = (back: number, side: number, belly: number, line = -0.25): Paint => (_x, _y, _z, _nx, ny) => shade(shade(belly, side, step(line - 0.22, line + 0.22, ny)), back, step(0.35, 0.85, ny));
 
 /** Grey squirrel, or the rusty fox squirrel. */
 function squirrel(fox: boolean): Beast {
@@ -135,4 +133,4 @@ const coyote = (): Beast => ({
 });
 
 /** Every look of every beast. The order gives each its number. */
-export const BEASTS = { squirrel: [() => look(squirrel(false)), () => look(squirrel(true))], rabbit: [() => look(rabbit())], rat: [() => look(rat())], coyote: [() => look(coyote())] } satisfies Record<string, (() => Look & { bones: Skeleton })[]>;
+export const BEASTS = { squirrel: [() => look(squirrel(false)), () => look(squirrel(true))], rabbit: [() => look(rabbit())], rat: [() => look(rat())], coyote: [() => look(coyote())], labrador: BREEDS.labrador.map((b) => () => look(b())), shepherd: BREEDS.shepherd.map((b) => () => look(b())), beagle: BREEDS.beagle.map((b) => () => look(b())), terrier: BREEDS.terrier.map((b) => () => look(b())) } satisfies Record<string, (() => Look & { bones: Skeleton })[]>;

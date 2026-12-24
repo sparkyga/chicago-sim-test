@@ -40,10 +40,11 @@ export interface Stance {
   /** The left hand is this much farther ahead, higher and closer to the middle than the right one. */ lx: number; ly: number; lz: number; /** Right and left hand are at the mouth instead. */ mr: number; ml: number;
   /** Feet ahead of their usual places, forefeet and hind feet, forefeet wide apart. */ ff: number; fh: number; wide: number;
   /** One hind foot rests on its tip: the right one (1) or the left one (-1). */ cock: number;
+  /** One hind foot at the neck, scratching in time with `beat`: the right one (1) or the left one (-1). */ kick: number;
   /** Body forward, in hip heights. */ bx: number;
   /** Ears forward, or laid back below zero. */ ears: number; rise: number;
 }
-export const KEYS = ['hip', 'sho', 'pitch', 'roll', 'arch', 'neck', 'head', 'nyaw', 'hyaw', 'jaw', 'mouth', 'dip', 'tail', 'curl', 'ess', 'tyaw', 'tf', 'th', 'up', 'seat', 'hr', 'hl', 'hx', 'hy', 'hz', 'beat', 'lx', 'ly', 'lz', 'mr', 'ml', 'ff', 'fh', 'wide', 'cock', 'bx', 'ears', 'rise'] as const;
+export const KEYS = ['hip', 'sho', 'pitch', 'roll', 'arch', 'neck', 'head', 'nyaw', 'hyaw', 'jaw', 'mouth', 'dip', 'tail', 'curl', 'ess', 'tyaw', 'tf', 'th', 'up', 'seat', 'hr', 'hl', 'hx', 'hy', 'hz', 'beat', 'lx', 'ly', 'lz', 'mr', 'ml', 'ff', 'fh', 'wide', 'cock', 'kick', 'bx', 'ears', 'rise'] as const;
 const SLOW = new Set<string>(['hip', 'sho', 'tf', 'th', 'up', 'seat', 'bx', 'pitch']);
 export const upright = (): Stance => Object.fromEntries(KEYS.map((k) => [k, 0])) as unknown as Stance;
 
@@ -225,7 +226,8 @@ export class Quad {
   }
 
   private leg(i: number, tuck: number) {
-    const { P, S, k, m, q, size: s, R, tall: T } = this, l = k.legs[i], fore = i < 2, o = l.p[4], so = k.soles[i], down = S.down[i], u = S.q[i], go = this.go, B = fore ? k.chest : k.body, side = fore ? 0 : 1, wet = this.wet;
+    const { P, S, k, m, q, size: s, R, tall: T } = this, kick = i < 2 ? 0 : sat(i === 2 ? q.kick : -q.kick); tuck *= 1 - kick;
+    const l = k.legs[i], fore = i < 2, o = l.p[4], so = k.soles[i], down = S.down[i], u = S.q[i], go = this.go, B = fore ? k.chest : k.body, side = fore ? 0 : 1, wet = this.wet;
     if (l.j[0] >= 0) P.turn(l.j[0], this.swing(i) * (1 - tuck), 0, 0, B);
     P.at(l.j[0] >= 0 ? l.j[0] : B, ...l.p[1]); R.hx = P.x; R.hy = P.y; R.hz = P.z;
     P.way(B, 0, 0, 1); R.sx = P.x; R.sy = P.y; R.sz = P.z;
@@ -253,10 +255,14 @@ export class Quad {
       const p = (this.paddle + (i % 2 ? 0.5 : 0) + (fore ? 0 : 0.3)) % 1, A = p * TAU, r = far, x = (fore ? 0.42 : 0.22) * Math.cos(A) + (fore ? 0.18 : -0.35), y = -0.66 + 0.2 * Math.max(0, -Math.sin(A)); P.way(B, x, y, 0.06 * (i % 2 ? -1 : 1));
       R.fx = mix(R.fx, R.hx + P.x * r, wet); R.fy = mix(R.fy, R.hy + P.y * r, wet); R.fz = mix(R.fz, R.hz + P.z * r, wet); f = mix(f, -0.7 - 0.5 * Math.sin(A), wet);
     }
+    if (kick > 0.001) { // behind the ear, back and forth
+      const n = Math.min(1, k.neck.length - 1), j = k.joints[k.neck[n]], z = (i === 2 ? 1 : -1) * ((k.thick?.[n] ?? 0.2 * T) * 1.05 + 0.02 * T); P.at(k.neck[n], j.x, j.y - 0.05 * T / s, z); const c = Math.cos(this.a), d = Math.sin(this.a), v = q.beat * T;
+      R.fx = mix(R.fx, P.x - c * v, kick); R.fy = mix(R.fy, P.y + v * 0.8, kick); R.fz = mix(R.fz, P.z + d * v, kick); f = mix(f, 0.7, kick);
+    }
     const short = limb(s, l, R);
-    if (down && tuck < 0.01 && !hand && !wet) this.strain = Math.max(this.strain, short);
+    if (down && tuck < 0.01 && !hand && !wet && !kick) this.strain = Math.max(this.strain, short);
     if (fore && tuck > 0.001 && !hand) this.brace(len(l.p[1], l.p[2]) * s);
-    if (!fore && !down && tuck < 0.5) this.flank(l.j, len(l.p[1], l.p[2]) * s, len(l.p[2], l.p[3]) * s, l.j[3] < 0 ? 0 : len(l.p[3], l.p[4]) * s);
+    if (!fore && !down && tuck < 0.5 && !kick) this.flank(l.j, len(l.p[1], l.p[2]) * s, len(l.p[2], l.p[3]) * s, l.j[3] < 0 ? 0 : len(l.p[3], l.p[4]) * s);
     let fp = f, fy = yw;
     if (tuck > 0.001) {
       // Folded: worked out from how high the hip or shoulder is, so that knees and feet lie on the ground whatever happens above. Angles run from straight down, forward.
@@ -276,7 +282,7 @@ export class Quad {
       fp = mix(f, a4, w); fy = yw + turnBy(yw, this.a) * w;
       { const L = [l1, l2, sole ? 0 : l3]; let X = R.hx, Z = R.hz; L.forEach((v, e) => { X += D[e * 3] * v; Z += D[e * 3 + 2] * v; }); this.folded[i * 2] = c * X - n * Z + (sole || paws ? (so[0] - o[0]) * s : 0); this.folded[i * 2 + 1] = n * X + c * Z; }
     }
-    lay(P, l, R, down ? (1 - tuck) * (1 - wet) * (1 - hand) : 0);
+    lay(P, l, R, down ? (1 - tuck) * (1 - wet) * (1 - hand) * (1 - kick) : 0);
     if (hand > 0.001) { const D = R.d, e = l.j[3] < 0 ? 3 : 6, p = Math.atan2(D[e + 1], Math.hypot(D[e], D[e + 2])); fp = mix(fp, p - k.palm - 0.25, hand); fy = this.a; }
     P.set(l.j[4], R.x, R.y, R.z, fp, fy, 0);
   }

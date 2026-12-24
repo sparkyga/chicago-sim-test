@@ -1,4 +1,4 @@
-import { Model, type Ring, type Skin, type V3 } from '../zoo/rig';
+import { Model, shade, type Ring, type Skin, type V3 } from '../zoo/rig';
 
 /** x, y, half width, half height above the middle and, if it differs, below it. */
 export type R = [number, number, number, number, number?];
@@ -10,6 +10,9 @@ export const mid = (r: R[]) => r.map(([x, y, w, h, d]) => [x, y, 0, w, h, d ?? h
 export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 export const sat = (v: number) => Math.min(1, Math.max(0, v));
 export const step = (a: number, b: number, v: number) => { const t = sat((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+
+/** Back, sides and belly, with a soft edge between them. */
+export const coated = (back: number, side: number, belly: number, line = -0.25): Paint => (_x, _y, _z, _nx, ny) => shade(shade(belly, side, step(line - 0.22, line + 0.22, ny)), back, step(0.35, 0.85, ny));
 
 /** A row of rings without the lids nobody sees: `lids` says which ends stay open to the eye. */
 export function hose(m: Model, skin: Skin, rings: Ring[], sides: number, hex: number, coat: number, o: { paint?: Paint; mark?: Mark; side?: V3; lids?: '' | 'first' | 'last' | 'both'; only?: [number, number] } = {}) {

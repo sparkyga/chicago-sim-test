@@ -62,30 +62,31 @@ export function local(kind, plan, seconds, { dt = 1 / 120, warm = 1.5, look = 0 
   }
   return F;
 }
-const CITY = { pigeon: [0.44, 0.72], gull: [0.62, 0.62], goose: [1.35, 0.78], mallard: [0.7, 0.6], sparrow: [0.2, 0.68], cardinal: [0.3, 0.68], squirrel: [0.62, 0.45], rabbit: [0.72, 0.45], rat: [0.55, 0.35], coyote: [1.7, 0.56] };
-function town(kind, what, n) {
+const CITY = { pigeon: [0.44, 0.72], gull: [0.62, 0.62], goose: [1.35, 0.78], mallard: [0.7, 0.6], sparrow: [0.2, 0.68], cardinal: [0.3, 0.68], squirrel: [0.62, 0.45], rabbit: [0.72, 0.45], rat: [0.55, 0.35], coyote: [1.7, 0.56], labrador: [1.65, 0.56], shepherd: [1.75, 0.58], beagle: [1.1, 0.58], terrier: [1.0, 0.62] };
+function town(name0, what, n) {
+  const [kind, nth = 0] = name0.split('#'), one = (plan, seconds, o) => local(kind, plan, seconds, { look: +nth, ...o });
   const [R, h] = CITY[kind], R0 = R, bird = kind in BUILDS, reach = R, cell = { n, reach, high: R * h, low: R * 0.07, names: bird ? ['R', 'L'] : undefined }, [name, num] = what.split('@'), v = +num, still = { trail: false, bars: false, dots: false };
-  if (what[0] === '=') { const acts = what.slice(1).split(','), F = acts.map((a, i) => { const [act, at = 0] = a.split('+'); return { ...local(kind, (t, c) => { if (bird) { c.afloat = a.includes('~'); c.act = act.replace('~', ''); c.t = 40 + +at + t; } else c.mood = act; }, 0.01, { warm: 4 })[0], t: i, say: a }; }); return { ...cell, title: `${kind} postures`, frames: F, n: Math.max(4, F.length), ...still }; }
-  if (what[0] === '~') { const act = what.slice(1).split('@')[0], T = +(what.split('@')[1] ?? 2), F = local(kind, (t, c) => { if (bird) c.act = t < 0 ? 'stand' : act; else c.mood = t < 0 ? 'stand' : act; }, T); return { ...cell, title: `${kind} ${act}, ${T} s`, frames: F, ...still }; }
+  if (what[0] === '=') { const acts = what.slice(1).split(','), F = acts.map((a, i) => { const [act, at = 0] = a.split('+'); return { ...one((t, c) => { if (bird) { c.afloat = a.includes('~'); c.act = act.replace('~', ''); c.t = 40 + +at + t; } else c.mood = act; }, 0.01, { warm: 4 })[0], t: i, say: a }; }); return { ...cell, title: `${kind} postures`, frames: F, n: Math.max(4, F.length), ...still }; }
+  if (what[0] === '~') { const act = what.slice(1).split('@')[0], T = +(what.split('@')[1] ?? 2), F = one((t, c) => { if (bird) c.act = t < 0 ? 'stand' : act; else c.mood = t < 0 ? 'stand' : act; }, T); return { ...cell, title: `${kind} ${act}, ${T} s`, frames: F, ...still }; }
   const air = { air: true, hang: true, reach: R * 1.9, high: R * 0.95, low: R * 0.6, ...still };
-  if (name === 'fly') { const T = 1 / (BUILDS[kind].how.beat * 0.98); return { ...cell, ...air, title: `${kind}: one wing beat at ${v} m/s`, frames: local(kind, () => ({ fly: { v, effort: 0.6 } }), T, { dt: 1 / 240 }), loop: true }; }
-  if (name === 'glide') return { ...cell, ...air, title: `${kind} gliding`, frames: local(kind, (t) => ({ fly: { v, effort: 0, bank: t, climb: -0.5 } }), 0.6) };
+  if (name === 'fly') { const T = 1 / (BUILDS[kind].how.beat * 0.98); return { ...cell, ...air, title: `${kind}: one wing beat at ${v} m/s`, frames: one(() => ({ fly: { v, effort: 0.6 } }), T, { dt: 1 / 240 }), loop: true }; }
+  if (name === 'glide') return { ...cell, ...air, title: `${kind} gliding`, frames: one((t) => ({ fly: { v, effort: 0, bank: t, climb: -0.5 } }), 0.6) };
   if (name === 'start' || name === 'land') { // a short hop as in the game, its first or its last moments
     const sky = { sky: () => true, solid: () => false, ground: () => 0, foot: () => 0 }, far = name === 'start' ? 14 : 9, from = { x: 0, y: 0, z: 0 }, to = { x: far, y: 0, z: 0 }, R = kind === 'gull' || kind === 'goose' ? new Route([[0, 0, 0], [1.5, 0.8, 0], [far * 0.4, 1.9, 0], [far * 0.75, 1.3, 0], [far * 0.93, 0.35, 0], [far, 0, 0]], 7, true, 0.45) : flutter(sky, from, to, BUILDS[kind].fly * 0.8, 0), T0 = name === 'start' ? 0.16 : R.time - 0.62;
-    let trip = null, done = false; const F = local(kind, (t, c, dt) => { trip ??= new Trip(R, 0.16, [0, 0, 0], from, to, c).thread(sky); if (!done) { trip.step(c, dt, 0); if (trip.t < 0) { c.act = 'alert'; c.ground(dt, null); } done = trip.done; if (done) c.act = 'stand'; return { own: true, air: trip.t >= 0 && !done }; } c.ground(dt, null); return { own: true }; }, name === 'start' ? 0.62 : 0.95, { warm: name === 'start' ? 0.02 : T0, dt: 1 / 120 });
+    let trip = null, done = false; const F = one((t, c, dt) => { trip ??= new Trip(R, 0.16, [0, 0, 0], from, to, c).thread(sky); if (!done) { trip.step(c, dt, 0); if (trip.t < 0) { c.act = 'alert'; c.ground(dt, null); } done = trip.done; if (done) c.act = 'stand'; return { own: true, air: trip.t >= 0 && !done }; } c.ground(dt, null); return { own: true }; }, name === 'start' ? 0.62 : 0.95, { warm: name === 'start' ? 0.02 : T0, dt: 1 / 120 });
     const [t0, t1] = num ? num.split('-').map((e) => Math.round(+e * 120)) : [0, F.length - 1];
     return { ...cell, ...air, hang: false, from: t0, to: Math.min(t1, F.length - 1), title: `${kind} ${name === 'start' ? 'takes off' : 'lands'}`, reach: R0 * (name === 'start' ? 2.6 : 2.0), high: R0 * (name === 'start' ? 2.2 : 1.5), low: R0 * 0.12, air: false, frames: F };
   }
-  if (name === 'swim') return { ...cell, title: `${kind} swims ${v} m/s`, frames: local(kind, (t, c) => { c.afloat = true; c.pace = v; }, 1.2), ...still, low: R * 0.2 };
-  if (name === 'turn') { const F = local(kind, (t, c, dt) => { c.turn(c.yaw + 1, v, dt); }, 1.5); return { ...cell, title: `${kind} turns ${v} rad/s`, note: report(F), frames: F, trail: false }; }
-  const F = local(kind, (t, c) => { c.pace = v; }, bird ? 2 : 1.6), T = 1 / F[0].rate;
+  if (name === 'swim') return { ...cell, title: `${kind} swims ${v} m/s`, frames: one((t, c) => { c.afloat = true; c.pace = v; }, 1.2), ...still, low: R * 0.2 };
+  if (name === 'turn') { const F = one((t, c, dt) => { c.turn(c.yaw + 1, v, dt); }, 1.5); return { ...cell, title: `${kind} turns ${v} rad/s`, note: report(F), frames: F, trail: false }; }
+  const F = one((t, c) => { c.pace = v; }, bird ? 2 : 1.6), T = 1 / F[0].rate;
   return { ...cell, title: `${kind} ${name} ${v} m/s`, note: report(F), frames: F, to: Math.min(F.length - 1, Math.round(T * 120)), loop: true, beat: 0.1 };
 }
 const REACH = { giraffe: 5.2, camel: 3.4, rhino: 3.9, ostrich: 2.9, grevy: 3.5, zebra: 3.1, deer: 3.2, lion: 3.4, polar: 2.9, cow: 3.3, bear: 2.3, kangaroo: 2.6, gorilla: 2, pony: 2.5, chimp: 1.4, wolf: 2, dog: 2, goat: 1.7, flamingo: 1.6, pig: 1.7, macaque: 0.95, otter: 1.8, beaver: 1.3, penguin: 0.85, chicken: 0.7, swan: 1.8, seal: 2.4 };
 const HIGH = { giraffe: 0.95, camel: 0.72, ostrich: 0.88, flamingo: 0.9, penguin: 0.86, chicken: 0.72, grevy: 0.76, zebra: 0.78, deer: 0.9, pony: 0.8, gorilla: 0.9, chimp: 0.85, macaque: 0.85, rhino: 0.5, lion: 0.55, kangaroo: 0.68 };
 const posture = (A, a) => { const [act, at = 0] = a.split('+'); return (t, q) => ({ ...(q ? ((q.rests = act === 'sleep'), {}) : {}), want: isBird(A.name) ? bearing(birdAct(A.way, act, A.name), 40 + +at + t, A.bones, 1, A.name !== 'chicken', A.name === 'swan', A.name === 'flamingo') : stance(A.way, act, A.bones, 40 + +at + t, A.sits) }); };
 export function rows(spec, n) {
-  const [kind, what] = spec.split(':'); if (kind in CITY) return town(kind, what, n);
+  const [kind, what] = spec.split(':'); if (kind.split('#')[0] in CITY) return town(kind, what, n);
   const A = animal(kind), reach = REACH[kind], high = reach * (HIGH[kind] ?? 0.62), low = reach * 0.06, cell = { n, reach, high, low, names: isBird(kind) ? ['R', 'L'] : undefined };
   const [name, num] = what.split('@'), v = +num;
   if (kind === 'seal') { const dry = name === 'dry' || name === 'rests', still = { trail: false, bars: false, dots: false }; return { ...cell, ...still, title: `seal ${name} ${num ?? ''}`, high: reach * 0.3, low: reach * 0.3, air: !dry, frames: quad(A, (t) => ({ v: dry ? 0 : v || 1.7, dry, rests: name === 'rests', spin: name === 'turn' ? 1 : 0 }), dry ? 3 : 1.1) }; }
