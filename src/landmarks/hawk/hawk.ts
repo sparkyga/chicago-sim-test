@@ -461,6 +461,7 @@ export function ballhawk(g: Game) {
     { id: 'sender', name: 'Return to sender', what: 'You threw a home run of the visitors back over the wall. That is how it is done here.', xp: 200, secret: true });
   const hawk = new Hawk(g);
   for (const q of PLACES) for (const [x, z] of q.felled ?? []) g.world.clearing([[x - 1.2, z - 1.2], [x + 1.2, z - 1.2], [x + 1.2, z + 1.2], [x - 1.2, z + 1.2]], { furniture: false, cars: false });
+  for (const q of PLACES) for (const [x, z] of q.signs ?? []) g.world.clearing([[x - 1.5, z - 1.5], [x + 1.5, z - 1.5], [x + 1.5, z + 1.5], [x - 1.5, z + 1.5]], { trees: false, cars: false });
   for (const q of PLACES) g.sites.add({ id: `hawk:${q.id}`, x: q.chair[0], z: q.chair[1], r: 120, build: () => hawk.build(q) });
   g.each.push((dt) => hawk.each(dt));
   return hawk;

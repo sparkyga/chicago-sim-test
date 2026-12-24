@@ -97,7 +97,8 @@ export class Eye {
       const d = min(this.room, this.dist);
       const near = 1 - d / this.dist, X = hx - fx * d, Z = hz - fz * d, Y = mix(hy, this.lift + this.up, d / this.dist) + near * 0.9;
       // Out of the gap between two houses: a step to the side, a small one on an upright screen, or the figure would be gone.
-      let side = 0; if (this.block.narrow(X, Y, Z)) for (const s of tall ? [0.5, -0.5] : [0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.4, -2.4]) if (!this.block.narrow(X + cos(yaw) * s, Y, Z - sin(yaw) * s)) { side = s; break; }
+      const bad = (s: number) => this.block.narrow(X + cos(yaw) * s, Y, Z - sin(yaw) * s);
+      let side = 0; if (bad(0)) for (const s of tall ? [0.5, -0.5] : [0.6, -0.6, 1.2, -1.2, 1.8, -1.8]) if (Math.abs(s) < 0.55 * d && !bad(s)) { side = s; break; } // no wider than the picture is at the figure
       this.shift = this.fresh ? side : this.shift + (side - this.shift) * (1 - exp(-7 * dt));
       at.set(X + cos(yaw) * this.shift, Y, Z - sin(yaw) * this.shift);
       // Over the roof of a car it rises, as it does everything, at a speed.

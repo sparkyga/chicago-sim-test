@@ -1,5 +1,9 @@
 // Ballhawk: where the balls come down, what made-up players of different skill get, that nobody gets stuck, that the street opens again, and a round played with keys.
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { boot, dice, pause, suite } from './boot.mjs';
+import { P as P_ } from '../../src/world/build/props';
+import { parsePack } from '../../src/world/format';
 import { follow } from '../../src/landmarks/baseball/catch';
 import { STEP, step } from '../../src/landmarks/baseball/flight';
 import { following, through } from '../../src/landmarks/hawk/ahead';
@@ -71,6 +75,16 @@ for (const p of PLACES) {
   const own = { prisms: [], segs: [seg(-356.05, -3117.96, -356.6, -3146.3), seg(-357.1, -3143.74, -357.12, -3151.94)], posts: [] }; W.collision.add(own); const R = new Round(W, p, [0, 0], rnd), m = R.me, near = R.block.hedges.filter((f) => own.segs.includes(f));
   for (const [x, z, dz] of [[-356.75, -3147.5, 1], [-356.9, -3142.9, -1]]) { m.stand(); m.x = x; m.z = z; m.y = W.surface(x, z).y; for (let i = 0; i < 150; i++) m.step(1 / 60, 0, dz); out.push((m.z - z) * dz); }
   W.collision.remove(own); t.ok(near.length === 2 && min(...out) > 4, `between two hedges nobody is wedged: ${out.map(f1).join(' and ')} m on after 2.5 s`);
+}
+
+// A stop sign is drawn and nothing else: no camera can know that it looks at the back of one. So none may stand where balls come down but those that are taken down.
+{
+  const D = `${process.env.SIM_ROOT ?? process.cwd()}/public/data/`, { x0, z0, chunk } = JSON.parse(readFileSync(`${D}manifest.json`, 'utf8')), left = []; let all = 0;
+  for (const p of PLACES) for (let i = floor((p.zone[0] - x0) / chunk); i <= floor((p.zone[1] - x0) / chunk); i++) for (let j = floor((p.zone[2] - z0) / chunk); j <= floor((p.zone[3] - z0) / chunk); j++) {
+    const f = readFileSync(`${D}c/${i}_${j}.bin`), a = parsePack(new Uint8Array(f[0] === 0x1f ? gunzipSync(f) : f).buffer).a;
+    for (let k = 0; k < (a.px?.length ?? 0); k++) { const x = x0 + i * chunk + (a.px[k] / 65535) * chunk, z = z0 + j * chunk + (a.py[k] / 65535) * chunk; if (a.pt[k] !== P_.STOP || !within(p.zone, x, z, 5)) continue; all++; if (!(p.signs ?? []).some(([u, v]) => abs(u - x) < 1.4 && abs(v - z) < 1.4)) left.push(`${p.id} ${f1(x)} ${f1(z)}`); }
+  }
+  t.ok(!left.length, `${all} stop sign where balls come down, and it is taken down${left.length ? `; not: ${left.join(', ')}` : ''}`);
 }
 
 // The street, with cars and people in it that would like to go on.

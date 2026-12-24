@@ -36,6 +36,8 @@ export interface Place {
   park?: { turn: number };
   /** Trees that would hide the whole sky from where one waits. */
   felled?: readonly (readonly [x: number, z: number])[];
+  /** Stop signs that are taken down: they are drawn only, so no camera can know that it looks at the back of one. */
+  signs?: readonly (readonly [x: number, z: number])[];
 }
 
 export const WAVELAND: Place = {
@@ -46,6 +48,7 @@ export const WAVELAND: Place = {
   bars: [[-513, -3228.4, -513, -3221], [-431, -3228.6, -431, -3221.4], [-468.9, -3275.6, -459.6, -3275.6]],
   shut: [-545, -415, -3292, -3219.4],
   bat: [HOME.x + 0.5, 6.85, HOME.z - 0.6],
+  signs: [[-469.1, -3238.1]],
   mph: [104, 118], up: [24, 36], air: [5.2, 6.7],
   rail: [[-497.4, 12.95, -3220.6], [-487.6, 12.95, -3220.7], [-478.2, 12.95, -3220.6], [-468.9, 12.95, -3220.7], [-459.8, 12.95, -3220.6], [-450.6, 12.95, -3220.7]],
   mates: [[-472.4, -3229.6], [-464.2, -3250.5]],
