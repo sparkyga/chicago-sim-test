@@ -36,5 +36,6 @@ export function westtown(g: Game) {
   gone(R.HALL); gone(R.RECTORY); group(g, 'trinityparish', -1063, 2007, 'chunk', R.parishHall, R.rectory); gone(R.ALLIANCE); group(g, 'alliance', -1317, 1814, 'chunk', R.alliance); gone(R.TAVERN); gone(R.TWIN); group(g, 'greenviewcorner', -1265, 1820, 'chunk', R.tavern);
   gone(R.CLAY); gone(C.LIME); group(g, 'clayfront', -1197, 2020, 'chunk', R.clayFront, C.limeFront); gone(R.ANGLE); group(g, 'augustacorner', -1415, 2232, 'chunk', R.augustaCorner); gone(R.DECO); group(g, 'decofront', -1373, 1806, 'chunk', R.deco);
   gone(C.POINT); group(g, 'noblepoint', -1024, 2163, 'chunk', C.noblePoint); gone(C.POTOMAC); group(g, 'potomac', -1174, 1654, 'chunk', C.potomac); gone(C.GABLE); group(g, 'gablehouse', -1169, 1462, 'chunk', C.gableHouse); gone(C.DRIVEIN); group(g, 'drivein', -970, 1056, 'chunk', C.driveIn);
+  gone(C.STAND); group(g, 'hamburger', -1431, 1911, 'chunk', C.stand); gone(C.CHECKS); group(g, 'checks', -1451, 856, 'chunk', C.checks);
   gone(BATH); gone(SHELTER); grounds(g);
 }

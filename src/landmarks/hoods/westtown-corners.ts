@@ -1,7 +1,7 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { cornice, win, type Win } from '../exteriors/facade';
-import type { Kit } from '../exteriors/kit';
+import { SERIF, write, type Kit } from '../exteriors/kit';
 import { roofed, type XZ } from '../exteriors/roofs';
 import { house, rnd } from '../exteriors/townhouses';
 
@@ -66,5 +66,26 @@ export const DRIVEIN: XZ[] = [[-976.98, 1060.18], [-975.01, 1062.97], [-962, 105
 export function driveIn(k: Kit) {
   const CREAM = 0xe6d9b4, RED = 0xb5342c, H = 4.5, ring: XZ[] = [[-979.6, 1056.2], [-975.01, 1062.97], [-962, 1056.04], [-965.76, 1048.99]]; house(k, { ring, y: 5, h: H, wall: CREAM, side: CREAM, code: 0, to: [[-0.8, 0.6], [0.5, 0.85], [0.88, -0.47], [-0.46, -0.89]], parapet: 0.5, coping: RED }, (S, l, i) => {
     wall(S, l, -1, H, CREAM, 0); for (const s of [1, -1]) S.box(0.06, 2, s * (l / 2 - 0.25), 0.12, 5, 0.5, RED, 0, 'k'); band(S, l, H - 0.2, 0.24, 0.12, RED, 0); band(S, l, -0.1, 0.4, 0.1, 0xb9b1a0); if (i === 0) return; S.box(0.06, 1.7, l / 6, 0.12, 3.2, 0.4, RED, 0, 'k'); const a = l / 2 - 0.6, m = l / 6; win(S, 0.02, 0.9, (a + m) / 2 + 0.1, a - m - 0.4, 1.8, { cols: 2, rows: 1, frame: RED, trim: RED, lit: true }); win(S, 0.02, 0.9, (m - l / 2) / 2 + 0.5, m + l / 2 - 2.2, 1.8, { cols: 3, rows: 1, frame: RED, trim: RED, lit: true }); win(S, 0.02, 0.05, -l / 2 + 1.15, 0.95, 2.6, { cols: 1, rows: 2, frame: 0x6a6f70, sill: false, lit: true }); S.box(0.3, 3.05, 0, 0.6, 0.12, l - 0.8, RED);
+  });
+}
+
+/** Hamburger stand of 1937 at 1141 N Ashland: white glazed tile on a black foot, a round top that still names the price, two globes. */
+export const STAND: XZ[] = [[-1434.98, 1907.86], [-1434.85, 1914.52], [-1428.85, 1914.41], [-1428.89, 1912.04], [-1427.86, 1912.03], [-1427.95, 1907.73]];
+export function stand(k: Kit) {
+  const W = 0xe9e6de, SEAM = 0xc9c5ba, K = 0x24282a; house(k, { ring: STAND, y: 5.35, h: 4.2, wall: W, side: W, code: 0, to: [[-1, 0], [0, 1], [0, -1], [1, 0]], parapet: 0.5, coping: W }, (S, l, i, p) => {
+    wall(S, l, -1, 4.2, W, 0); wall(S, l, -1, 0.45, K, M.GLOSS, 0.03); for (let y = 0.75; y < 4.2; y += 0.42) S.quad([0.012, y - 0.01, l / 2], [0.012, y - 0.01, -l / 2], [0.012, y + 0.01, -l / 2], [0.012, y + 0.01, l / 2], SEAM); if (i) { if (l > 4) win(S, 0.02, 1.1, 0, 1.8, 1.3, { cols: 2, rows: 1, frame: K, trim: W, lit: true }); return; }
+    win(S, 0.02, 0.05, 2.2, 1, 2.2, { cols: 1, rows: 1, frame: K, sill: false, lit: true }); win(S, 0.02, 0.85, 0, 1.9, 1.4, { cols: 1, rows: 1, frame: K, trim: W, lit: true }); win(S, 0.02, 1.5, -2.3, 0.9, 0.7, { cols: 1, rows: 1, frame: K, trim: W, lit: true });
+    p.board(3.8, 0.8, (c, w, h) => { c.fillStyle = '#e9e6de'; c.fillRect(0, 0, w, h); c.fillStyle = '#24282a'; c.fillRect(0, 0, w, h * 0.12); c.fillRect(0, h * 0.88, w, h * 0.12); write(c, 'HAMBURGER', w / 2, h / 2, w * 0.92, h * 0.6, '#24382f', { weight: 800 }); }, 0.05, 3.15, 0, { on: true, px: 60 });
+    const N = 12, r = 1, y0 = 4.15, P = (t: number, x: number) => [x, y0 + 0.35 + Math.sin(t) * r, Math.cos(t) * r]; S.box(-0.1, y0 + 0.18, 0, 0.3, 0.4, r * 2, W, 0); for (let j = 0; j < N; j++) { const a = (Math.PI * j) / N, b = a + Math.PI / N; for (const x of [0.05, -0.25]) S.quad([x, y0 + 0.35, 0], [x, y0 + 0.35, 0], P(b, x), P(a, x), W, 0, true); S.quad(P(a, 0.05), P(a, -0.25), P(b, -0.25), P(b, 0.05), SEAM, 0, true); } p.board(1.1, 1.1, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, '5¢', w / 2, h / 2, w * 0.8, h * 0.8, '#c0392f', { weight: 700, font: SERIF }); }, 0.08, y0 + 0.72, 0, { on: true, cut: true, px: 60 });
+    for (const z of [3, -3]) { S.box(-0.1, 4.45, z, 0.36, 0.5, 0.5, W, 0, 'b'); S.ball(-0.1, 4.95, z, 0.25, 0.25, 0.25, 9, 0xfff3d6, M.LAMP); } for (const z of [1.9, -1.9]) { S.beam([0, 3.9, z], [0.5, 4.05, z], 0.04, K); S.cyl(0.5, z, 3.75, 4, 0.16, 0.06, 8, K); }
+  });
+}
+/** Corner of Ashland and Wabansia: cream tile with a row of red checks, a blue band under the roof that says what there is. */
+export const CHECKS: XZ[] = [[-1455.66, 848.04], [-1455.33, 864.04], [-1446.18, 863.81], [-1446.51, 847.81]];
+export function checks(k: Kit) {
+  const C = 0xe3d3a4, RED = 0xb0342f, BLUE = 0x27345c; house(k, { ring: CHECKS, y: 5, h: 3.7, wall: C, side: C, code: 0, to: [[-1, 0], [0, 1], [0, -1]], parapet: 0.4, coping: BLUE }, (S, l, i, p) => {
+    wall(S, l, -1, 3.7, C, 0); wall(S, l, -1, 0.25, BLUE, 0, 0.03); const n = Math.round(l / 0.24); for (let j = 0; j < n; j++) { const z = -l / 2 + (l * (j + 0.5)) / n, y = 0.95 + (j % 2) * 0.2; S.quad([0.015, y, z + 0.12], [0.015, y, z - 0.12], [0.015, y + 0.2, z - 0.12], [0.015, y + 0.2, z + 0.12], RED); }
+    S.box(0.08, 3.4, 0, 0.16, 0.6, l + 0.1, BLUE, 0, 'k'); const t = ['HOT DOGS · FISH · CHILI · POLISH', 'BURGERS · FRIES'][i ? 1 : 0]; p.board(Math.min(l - 0.6, 8.4), 0.46, (c, w, h) => { c.fillStyle = '#27345c'; c.fillRect(0, 0, w, h); write(c, t, w / 2, h / 2, w * 0.97, h * 0.8, '#e8c95a', { lit: true, weight: 800 }); }, 0.18, 3.4, 0, { on: true, px: 56 });
+    if (i === 0) { for (const z of [6, 2.6, -1.2]) win(S, 0.02, 1.4, z, 2, 1.4, { cols: 2, rows: 1, frame: BLUE, trim: C, lit: true }); win(S, 0.02, 0.05, -4.4, 1.1, 2.3, { cols: 1, rows: 1, frame: BLUE, sill: false, lit: true }); } else { S.box(0.04, 1.1, l / 2 - 1.6, 0.08, 2.2, 1, RED, 0, 'k'); win(S, 0.02, 1.4, -l / 2 + 2, 1.6, 1.4, { cols: 2, rows: 1, frame: BLUE, trim: C, lit: true }); }
   });
 }
