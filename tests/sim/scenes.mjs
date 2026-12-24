@@ -9,6 +9,7 @@ import { AT as STAND } from '../../src/landmarks/wieners/stand';
 import { CHAIRS, TOWELS } from '../../src/landmarks/beachhouse/sand';
 import { BLOWN } from '../../src/landmarks/jobs/dibs';
 import { SHIP } from '../../src/landmarks/beachhouse/plan';
+import { EMOTES } from '../../src/game/emotes';
 import { at, DECK_Y, fromHome, TIERS } from '../../src/landmarks/wrigley/plan';
 import { boardAt } from '../../src/landmarks/wrigley/outfield';
 import { ahead } from '../../src/landmarks/baseball/plate';
@@ -190,6 +191,8 @@ async function flight(s) {
 /** A full swing from a bay of the range, tapped in time. */
 const teeing = (label, up) => async (s) => { const [x, z] = RANGE.out(RANGE.bays[up ? 12 : 4], RANGE.tee - 0.4, -0.35); await take(s, label, x, z, { r: 2, y: (up ? RANGE.deck : RANGE.floor) + 0.2 }); s.run(1.4); const on = (t, a, b) => t > a && t < b; return { length: 3, each(t) { s.input.set('Space', on(t, 0.2, 1.15) || on(t, 1.485, 1.52)); } }; };
 export const SCENES = {
+  /** The gesture of dryer No. 7: a sock on one hand that has a mind of its own. */
+  async sock(s) { await fresh(s, 1246, -1500, 0.4); s.store.data.quests.dryer = 1; s.game.gesture(EMOTES.findIndex((e) => e.id === 'sock')); s.run(1 / 60); return { length: 8.2 }; },
   /** Carrying the lawn chair, seen from inside. */
   async eyescarry(s) { await take(s, 'Pick up the lawn chair', BLOWN.x, BLOWN.z); s.store.data.camera.foot = 'first'; s.player.pitch = -0.35; keys(s, ['KeyW']); s.run(0.5); return { length: 1 }; },
   async eyeswieners(s) { await SCENES.wieners(s); s.store.data.camera.foot = 'first'; s.player.pitch = -0.2; s.run(0.8); return { length: 1.5 }; },

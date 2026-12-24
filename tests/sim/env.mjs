@@ -1,7 +1,7 @@
 // A pretend browser, just enough of one to run the whole game in Node without drawing. Import it before anything else.
 import { readFileSync } from 'node:fs';
 
-const G = globalThis, none = () => {}, data = new URL('public/data/', `file://${process.env.SIM_ROOT}/`);
+const G = globalThis, none = () => {}, NONE = new Proxy({}, { get: () => none }), data = new URL('public/data/', `file://${process.env.SIM_ROOT}/`);
 class ClassList {
   s = new Set();
   add(...c) { for (const q of c) this.s.add(q); }
@@ -34,7 +34,7 @@ export function element(tag = 'div') {
   };
 }
 G.document = { createElement: element, createElementNS: (_, t) => element(t), createTextNode: (t) => ({ textContent: t }), body: element('body'), documentElement: element('html'), addEventListener: none, removeEventListener: none, hidden: false, pointerLockElement: null, exitPointerLock: none, getElementById: () => element(), querySelector: () => null, querySelectorAll: () => [], fonts: { load: async () => [], ready: Promise.resolve(), check: () => true, add: none } };
-Object.assign(G, { window: G, addEventListener: none, removeEventListener: none, location: { href: 'http://localhost/', origin: 'http://localhost', reload: none }, innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1, screen: { width: 1280, height: 720 }, matchMedia: () => ({ matches: false, addEventListener: none }), requestAnimationFrame: () => 0, cancelAnimationFrame: none, AudioContext: undefined });
+Object.assign(G, { window: G, addEventListener: none, removeEventListener: none, location: { href: 'http://localhost/', origin: 'http://localhost', reload: none }, innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1, screen: { width: 1280, height: 720 }, matchMedia: () => ({ matches: false, addEventListener: none }), requestAnimationFrame: () => 0, cancelAnimationFrame: none, AudioContext: undefined, Path2D: class { constructor() { return NONE; } } });
 for (const n of ['HTMLElement', 'HTMLInputElement', 'HTMLTextAreaElement', 'HTMLSelectElement', 'HTMLCanvasElement', 'ImageBitmap', 'Node']) G[n] ??= class {};
 const kept = new Map();
 Object.defineProperty(G, 'localStorage', { configurable: true, value: { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => { kept.set(k, String(v)); }, removeItem: (k) => { kept.delete(k); } } });
