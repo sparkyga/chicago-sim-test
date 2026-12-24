@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { U } from '../../render/materials';
 import { Avatar } from '../avatar';
 import type { Look } from '../../core/save';
+import { MID } from '../flight';
 import { RIDERS } from '../riders';
 import { byId, type Vehicle } from '../vehicles';
 
@@ -135,6 +136,8 @@ export class Shade {
   readonly root = new THREE.Group();
   private mat: THREE.ShaderMaterial;
   private geo: THREE.BufferGeometry;
+  /** Height of the middle it rolls about. */
+  private mid = 0;
 
   constructor(ride: string | null, look: Look, color: number) {
     const all = { p: [] as number[], i: [] as number[] };
@@ -146,6 +149,7 @@ export class Shade {
     } else this.rider(look, null, all);
     const g = (this.geo = new THREE.BufferGeometry());
     g.setAttribute('position', new THREE.Float32BufferAttribute(all.p, 3)); g.setIndex(all.i); g.computeVertexNormals();
+    if (ride && byId(ride).kind === 'plane') g.translate(0, -(this.mid = MID), 0);
     this.mat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, uniforms: { uCol: { value: new THREE.Color(color) }, uA: { value: 0 }, uNight: U.uNight },
       vertexShader: 'varying vec3 n, v; void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); n = normalMatrix * normal; v = -p.xyz; gl_Position = projectionMatrix * p; }',
@@ -172,7 +176,7 @@ export class Shade {
     const a = alpha * Math.max(0, Math.min(1, (away - 5) / 9)), R = this.root;
     R.visible = a > 0.01;
     this.mat.uniforms.uA.value = a;
-    R.position.set(p.x, p.y, p.z);
+    R.position.set(p.x, p.y + this.mid, p.z);
     R.rotation.set(p.roll, p.yaw + Math.PI / 2, p.pitch);
   }
   dispose() { this.root.removeFromParent(); this.geo.dispose(); this.mat.dispose(); }

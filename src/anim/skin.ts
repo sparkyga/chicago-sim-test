@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Shape } from '../world/build/shape';
 import { ARM, B, Body, BONES, N, PARENT, REST, TALL, type V3 } from './rig';
+import { hypot } from './quat';
 
 /** Skins that bend over the skeleton of rig.ts, and the tools to model them.
  *
@@ -80,7 +81,7 @@ export function bent(g: THREE.BufferGeometry, D: Float32Array, from = 0, hide = 
   for (let i = 0; i < n; i++) {
     const j = R.getX(i), a = from + j * 8, b = from + R.getY(i) * 8, w = R.getZ(i) / 255, s = D[a + 4] * D[b + 4] + D[a + 5] * D[b + 5] + D[a + 6] * D[b + 6] + D[a + 7] * D[b + 7] < 0 ? w - 1 : 1 - w;
     let x = D[a + 4] * w + D[b + 4] * s, y = D[a + 5] * w + D[b + 5] * s, z = D[a + 6] * w + D[b + 6] * s, q = D[a + 7] * w + D[b + 7] * s;
-    const l = Math.hypot(x, y, z, q); x /= l; y /= l; z /= l; q /= l;
+    const l = hypot(x, y, z, q); x /= l; y /= l; z /= l; q /= l;
     const turn = (vx: number, vy: number, vz: number, out: Float32Array, ox: number, oy: number, oz: number) => { const tx = 2 * (y * vz - z * vy), ty = 2 * (z * vx - x * vz), tz = 2 * (x * vy - y * vx); out[i * 3] = ox + vx + q * tx + y * tz - z * ty; out[i * 3 + 1] = oy + vy + q * ty + z * tx - x * tz; out[i * 3 + 2] = oz + vz + q * tz + x * ty - y * tx; };
     turn(P.getX(i) - BIND[j][0], P.getY(i) - BIND[j][1], P.getZ(i) - BIND[j][2], pos, D[a], D[a + 1], D[a + 2]); turn(M.getX(i), M.getY(i), M.getZ(i), nrm, 0, 0, 0);
     if ((hide >> R.getW(i)) & 1) pos[i * 3] = NaN;
@@ -129,7 +130,7 @@ export type Field = (x: number, y: number, z: number) => number;
 /** A cone with round ends. */
 export function cone(a: V3, b: V3, ra: number, rb: number): Field {
   const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = dx * dx + dy * dy + dz * dz || 1;
-  return (x, y, z) => { const px = x - a[0], py = y - a[1], pz = z - a[2], t = Math.min(1, Math.max(0, (px * dx + py * dy + pz * dz) / l)); return Math.hypot(px - dx * t, py - dy * t, pz - dz * t) - ra - (rb - ra) * t; };
+  return (x, y, z) => { const px = x - a[0], py = y - a[1], pz = z - a[2], t = Math.min(1, Math.max(0, (px * dx + py * dy + pz * dz) / l)); return hypot(px - dx * t, py - dy * t, pz - dz * t) - ra - (rb - ra) * t; };
 }
 /** Several cones in a row. */
 export const chain = (P: V3[], r: number[]): Field => { const c = P.slice(1).map((p, i) => cone(P[i], p, r[i], r[i + 1])); return (x, y, z) => { let d = 1e9; for (const f of c) d = Math.min(d, f(x, y, z)); return d; }; };
@@ -169,7 +170,7 @@ export class Skin {
   tri(a: number, b: number, c: number) { if (a !== b && b !== c && a !== c) { if (this.flip) this.idx.push(a, c, b); else this.idx.push(a, b, c); } }
   /** Four corners, counter-clockwise from outside. */
   quad(a: number, b: number, c: number, d: number) { // along the shorter diagonal, which folds better
-    const l = (i: number, k: number) => Math.hypot(this.pos[i * 3] - this.pos[k * 3], this.pos[i * 3 + 1] - this.pos[k * 3 + 1], this.pos[i * 3 + 2] - this.pos[k * 3 + 2]);
+    const l = (i: number, k: number) => hypot(this.pos[i * 3] - this.pos[k * 3], this.pos[i * 3 + 1] - this.pos[k * 3 + 1], this.pos[i * 3 + 2] - this.pos[k * 3 + 2]);
     if (l(a, c) <= l(b, d)) { this.tri(a, b, c); this.tri(a, c, d); } else { this.tri(b, c, d); this.tri(b, d, a); }
   }
   /** Skin between two rings with the same number of corners. Seen from outside with `a` below, the corners of both run to the right. */
@@ -186,7 +187,7 @@ export class Skin {
       const [a, b, c] = [idx[i] * 3, idx[i + 1] * 3, idx[i + 2] * 3], ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2], vx = pos[c] - pos[a], vy = pos[c + 1] - pos[a + 1], vz = pos[c + 2] - pos[a + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
       for (const k of [a, b, c]) { nrm[k] += x; nrm[k + 1] += y; nrm[k + 2] += z; }
     }
-    for (let i = from * 3; i < nrm.length; i += 3) { const l = Math.hypot(nrm[i], nrm[i + 1], nrm[i + 2]) || 1; nrm[i] /= l; nrm[i + 1] /= l; nrm[i + 2] /= l; }
+    for (let i = from * 3; i < nrm.length; i += 3) { const l = hypot(nrm[i], nrm[i + 1], nrm[i + 2]) || 1; nrm[i] /= l; nrm[i + 1] /= l; nrm[i + 2] /= l; }
   }
   /** Model something of one piece: everything `f` adds gets smooth normals together. */
   piece(part: Part, color: number, m: number, f: () => void) { this.part = part; this.color = color; this.m = m; const v = this.n, i = this.idx.length; f(); this.smooth(v, i); }

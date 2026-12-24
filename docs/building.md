@@ -70,7 +70,7 @@ export function kiosk(g: Game) {
 
 ### Surfaces
 
-`M` in `src/game/art.ts` is the last argument of drawing calls: BRICK, STONE, BOARDS, CONCRETE, TILE, IVY (follows the season), FABRIC, CHAINLINK (use `solid(S, true)`), CORRUGATED, LOUVER, CHECKER, POOL, FOLIAGE, SHINGLE, ROCK, MOWN; LAMP and SIGN glow at night, LIT is bright at any hour, GLASS is dark reflecting glass, GLOSS is shiny. `PANE` is the shared see-through glass material. `sign()`, `paint()` and `panel()` make lettering and artwork.
+`M` in `src/game/art.ts` is the last argument of drawing calls: BRICK, STONE, BOARDS, CONCRETE, TILE, IVY (follows the season), FABRIC, CHAINLINK (use `solid(S, true)`), CORRUGATED, LOUVER, CHECKER, POOL, FOLIAGE, SHINGLE, ROCK, MOWN; LAMP and SIGN glow at night, LIT is bright at any hour, GLASS is dark reflecting glass, GLOSS is shiny, SHOW is shiny too and stays readable at night, for what has to be seen from far away. `PANE` is the shared see-through glass material. `sign()`, `paint()` and `panel()` make lettering and artwork.
 
 ### Light indoors
 
@@ -144,6 +144,14 @@ stand(g, 'oval', { x: 2318, z: 789, a: -Math.PI / 2, jetty: 9.5 }); // src/game/
 - Boats: `src/game/boats.ts`. The table `FEEL` says how each one answers. `node tests/tools/race.mjs feel` puts that into numbers.
 - After a change to a boat or a course the recorded runs and the medals are wrong. In this order: `node tests/tools/race.mjs tune 60 <ids>` searches fast lines for the bot, `people 6 <ids>` sends a beginner, someone with practice and a good driver round, the medals go into the course, `ghosts <ids>` records the runs that ship with the game, and the suites `races` and `courses` check all of it. Medals: the fourth just above the bot's best line, gold for a good run without mistakes, silver for some practice, bronze for whoever gets round.
 - `g.races.gold[id]` takes a fast run that ships with the game. It drives at the pace of the next medal, and as it was recorded once gold is won. A ghost has a colour of its own and draws its line behind it, 1.6 seconds long (`race/ghost.ts`, `race/ribbon.ts`). `tests/browser/races.cjs` checks that one can see it, and races by touch and by controller.
+- In the air (`src/landmarks/races/air.ts`): `y: [lowest, highest]` above the water or ground under a gate; `pylons`, `left`, `right` and the finish are as tall as the highest one may fly. `line: [right of the middle, height]` is where the dotted line goes through: near the inner pylon, over a bridge. It must be clear of everything, the suite `airraces` flies along it. A `rule` with its own `tint` asks for something on the way through, such as flying on edge.
+- After a change to an air course or to `src/game/flight.ts`: `.v2/tools/plane/bot.mjs` searches the best line, `ghosts.mjs` records the fast run from it, `people.mjs` lets simulated people with mouse, keys and thumb fly the course and says who misses which gate. Then set the medals.
+
+## Flights
+
+`new Sortie(g, title, from, { update, board, again, news, view, end, game })` in `src/landmarks/seaplanes/sortie.ts` puts the player into a lent seaplane, on the water or in the air, and brings them back to the jetty. `board` is a clock or a score at the top, `news` hears what happens to the plane (`loop`, `roll`, `down`, `splash` and so on), `over = true` ends a round and leaves only the keys that are still needed. `controls()` in `src/game/pilot.ts` gives the keys of the plane for keyboard, phone and controller.
+
+Spray, wakes and smoke can be used by anything: `Spray` (whole sheets of water, up to as many as asked for), `Wake` (a ribbon behind something that floats), `Smoke` (a trail that hangs in the air), all in `src/render/`.
 
 ## People
 
