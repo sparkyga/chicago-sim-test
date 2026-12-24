@@ -4,8 +4,8 @@ import { bethlehem, damenChurch, lutheran, stPaul } from './wickerpark-churches'
 import { burr, clemente, josephinum, pritzker, sabin } from './wickerpark-modern';
 import { dean, park529, walshTower } from './wickerpark-parks';
 import { deDiego } from './wickerpark-schools';
-import { aloysius, baths, homeBank, noel, phyllis } from './wickerpark-streets';
-import { brownstone, cottage, gehrke, greenhouse, grusendorf, kirkeby, lookout, mustard, nelson, rapp, runge, thorp, weinhardt } from './wickerpark-villas';
+import { aloysius, baths, blueBay, damen1889, homeBank, kling, noel, phyllis } from './wickerpark-streets';
+import { arneson, brownstone, cottage, gehrke, greenhouse, greystone, grusendorf, kirkeby, lookout, mustard, nelson, rapp, runge, thorp, weinhardt } from './wickerpark-villas';
 
 /** Wicker Park: what is added by hand to schools, churches, parks and houses, see world/book/wickerpark.ts for the walls themselves. */
 export function wickerpark(g: Game) {
@@ -21,7 +21,7 @@ export function wickerpark(g: Game) {
   clear(g, -1646, 1236, 6, whole); clearWall(g, -1637.7, 1221.9, -1655.9, 1222.3, 5); clear(g, -1659.5, 1232, 2.5); group(g, 'bethlehem', -1646, 1238, 'chunk', bethlehem);
   clear(g, -2295.8, 1533.8, 4, whole); clearWall(g, -2281.4, 1542, -2281.6, 1525.3, 6); group(g, 'damenchurch', -2295, 1534, 'chunk', damenChurch);
   // The mansions. Each takes the place of the mapped house, whose outline is about the same.
-  for (const [id, x, z, r, f] of [['rapp', -2443, 1401, 8, rapp], ['thorp', -2662, 881, 5, thorp], ['gehrke', -2632.5, 881, 5, gehrke], ['nelson', -2618, 880, 5, nelson], ['kirkeby', -2602.5, 881, 5, (k) => kirkeby(k, -2602.2, 886)], ['runge', -2604, 1155, 7, runge], ['weinhardt', -2599.4, 1214, 6, weinhardt], ['brownstone', -2363.8, 1151, 5, brownstone], ['mustard', -2503, 1121.4, 6, mustard], ['lookout', -2565, 1156, 5, lookout], ['grusendorf', -2502, 1239.5, 5, grusendorf], ['greenhouse', -2453.5, 1120.3, 5, greenhouse], ['cottage', -2447.2, 1622.8, 4, cottage]] as [string, number, number, number, (k: Kit) => void][]) {
+  for (const [id, x, z, r, f] of [['rapp', -2443, 1401, 8, rapp], ['thorp', -2662, 881, 5, thorp], ['gehrke', -2632.5, 881, 5, gehrke], ['nelson', -2618, 880, 5, nelson], ['kirkeby', -2602.5, 881, 5, (k) => kirkeby(k, -2602.2, 886)], ['runge', -2604, 1155, 7, runge], ['weinhardt', -2599.4, 1214, 6, weinhardt], ['brownstone', -2363.8, 1151, 5, brownstone], ['mustard', -2503, 1121.4, 6, mustard], ['lookout', -2565, 1156, 5, lookout], ['grusendorf', -2502, 1239.5, 5, grusendorf], ['greenhouse', -2453.5, 1120.3, 5, greenhouse], ['cottage', -2447.2, 1622.8, 4, cottage], ['greystone', -2548, 1156, 5, greystone], ['arneson', -2450.3, 1338.9, 5, arneson]] as [string, number, number, number, (k: Kit) => void][]) {
     clear(g, x, z, r, whole); clear(g, x, z, 13.5, { furniture: false, doors: true, trees: false }); group(g, `villa:${id}`, x, z, 'chunk', f);
   }
   clear(g, -1544.6, 658.5, 4); group(g, 'walshtower', -1544.6, 660, 160, walshTower);
@@ -31,4 +31,5 @@ export function wickerpark(g: Game) {
   clear(g, -1489, 1817, 8, whole); clearWall(g, -1471, 1833.8, -1470.9, 1806.4, 3, { furniture: false }); group(g, 'homebank', -1488, 1820, 'chunk', homeBank);
   clearWall(g, -2123.5, 1848.1, -2108.9, 1847.8, 3, { furniture: false }); group(g, 'baths', -2116, 1846, 'chunk', baths); clearWall(g, -1875.1, 1843.3, -1867.9, 1843.2, 2, { furniture: false, trees: false }); group(g, 'phyllis', -1871, 1843, 150, phyllis);
   clearWall(g, -2961.7, 1238, -2961.5, 1260.5, 11); group(g, 'aloysius', -2932, 1246, 'chunk', aloysius);
+  clearWall(g, -2890, 809.9, -2870, 809.4, 4); group(g, 'kling', -2880, 806, 'chunk', kling); group(g, 'damen1889', -2289, 1086, 200, damen1889); group(g, 'bluebay', -2000, 1321, 160, blueBay);
 }
