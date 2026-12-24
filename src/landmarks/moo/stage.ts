@@ -25,7 +25,7 @@ export type Sight = 'cards' | 'ace' | 'paper' | 'window' | 'phone' | 'empty' | '
 export const SIGHTS: Sight[] = ['cards', 'ace', 'paper', 'window', 'phone', 'empty'];
 /** Where to look: middle of the picture, how much of it has to be seen, and seconds until they are in their row again. */
 export const VIEW: Record<Sight | 'row', { to: [number, number, number]; w: number; h: number; s: number }> = {
-  row: { to: [-1.25, 0.82, -2.4], w: 4.6, h: 2.1, s: 0 }, cards: { to: [-1.2, 0.72, -1.7], w: 3.6, h: 1.9, s: 1.15 }, ace: { to: [-1.72, 0.80, -2.0], w: 1.5, h: 1.0, s: 2.1 }, paper: { to: [-1.25, 0.86, -2.0], w: 1.8, h: 1.2, s: 2.0 },
+  row: { to: [-1.25, 0.82, -2.4], w: 4.6, h: 2.1, s: 0 }, cards: { to: [-1.2, 0.72, -1.7], w: 3.6, h: 1.9, s: 1.15 }, ace: { to: [-1.72, 0.80, -2.0], w: 1.5, h: 1.0, s: 2.1 }, paper: { to: [-1.42, 0.86, -2.0], w: 1.8, h: 1.2, s: 2.0 },
   window: { to: [-2.5, 1.25, -0.5], w: 2.4, h: 2.7, s: 4.6 }, phone: { to: [-0.85, 0.72, -1.1], w: 1.8, h: 1.25, s: 2.3 }, empty: { to: [-1.3, 0.82, -2.4], w: 4.3, h: 2.1, s: 99 }, friends: { to: [-1.2, 0.80, -1.9], w: 3.8, h: 2.0, s: 2.8 },
 };
 
@@ -80,10 +80,10 @@ export class Stage {
     this.ace = own(new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.215), decalMaterial(paint(128, 184, (c, w, h) => { c.fillStyle = '#fbf8ec'; c.fillRect(0, 0, w, h); c.strokeStyle = '#d6cfba'; c.lineWidth = 4; c.strokeRect(2, 2, w - 4, h - 4); c.fillStyle = '#c62c2c'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 44px ${DISPLAY}`; c.fillText('A', 22, 28); const heart = (x: number, y: number, s: number) => { c.beginPath(); c.moveTo(x, y + s); c.bezierCurveTo(x - s * 1.7, y - s * 0.2, x - s * 0.8, y - s * 1.3, x, y - s * 0.4); c.bezierCurveTo(x + s * 0.8, y - s * 1.3, x + s * 1.7, y - s * 0.2, x, y + s); c.fill(); }; heart(w / 2, h / 2, 34); }), 0.25, true)));
     this.ace.userData.at = [mouth[0] + 0.02, mouth[1] - 0.055, 0.0]; this.ace.matrixAutoUpdate = false;
     // Reading glasses, on the pony's nose.
-    const G = new Shape(), pe = body('pony', 0), j = pe.breed.model.joints[pe.breed.model.id.eyes ?? pe.breed.model.id.head], ex = j.x + 0.10, ey = j.y - 0.075; for (const s of [-1, 1]) { const n = 14, r = 0.062; G.tube(Array.from({ length: n + 1 }, (_, i) => [ex + 0.02 * Math.cos((i / n) * 2 * PI) * 0.2, ey + sin((i / n) * 2 * PI) * r, s * 0.088 + Math.cos((i / n) * 2 * PI) * r]), Array(n + 1).fill(0.0075), 5, 0xc9a45a, M.GLOSS, false); G.beam([ex, ey + 0.02, s * 0.145], [j.x - 0.02, j.y + 0.015, s * 0.118], 0.011, 0xc9a45a, M.GLOSS); } G.beam([ex, ey + 0.03, -0.03], [ex, ey + 0.03, 0.03], 0.012, 0xc9a45a, M.GLOSS); this.glasses = solid(G, true); this.glasses.matrixAutoUpdate = false;
+    const G = new Shape(), pe = body('pony', 0), j = pe.breed.model.joints[pe.breed.model.id.eyes ?? pe.breed.model.id.head], ex = j.x + 0.10, ey = j.y - 0.075; for (const s of [-1, 1]) { const n = 14, r = 0.062; G.tube(Array.from({ length: n + 1 }, (_, i) => [ex + 0.02 * Math.cos((i / n) * 2 * PI) * 0.2, ey + sin((i / n) * 2 * PI) * r, s * 0.088 + Math.cos((i / n) * 2 * PI) * r]), Array(n + 1).fill(0.0075), 5, 0xc9a45a, M.GLOSS, false); G.beam([ex, ey + 0.02, s * 0.132], [j.x + 0.01, j.y - 0.005, s * 0.09], 0.011, 0xc9a45a, M.GLOSS); } G.beam([ex, ey + 0.03, -0.03], [ex, ey + 0.03, 0.03], 0.012, 0xc9a45a, M.GLOSS); this.glasses = solid(G, true); this.glasses.matrixAutoUpdate = false;
     // The North Side Echo, the wrong way up.
     this.paper = new THREE.Group(); const page = own(new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.54), decalMaterial(paint(780, 540, (c, w, h) => { c.fillStyle = '#ebe5d3'; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(90,80,60,0.25)'; c.fillRect(w / 2 - 2, 0, 4, h); c.fillStyle = '#2b2723'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 66px ${DISPLAY}`; c.fillText('THE NORTH SIDE ECHO', w * 0.5, 48); c.fillRect(24, 88, w - 48, 5); c.font = `800 52px ${DISPLAY}`; c.fillText('BARN DENIES', w * 0.745, 134); c.fillText('EVERYTHING', w * 0.745, 186); c.fillText('HEN WINS', w * 0.25, 134); c.fillStyle = '#8d8778'; for (let i = 0; i < 17; i++) for (const x of [0.04, 0.275, 0.53, 0.765]) if (!(x > 0.5 && i < 3) && !(x < 0.27 && i > 4 && i < 12)) c.fillRect(w * x, 176 + i * 20 + (x > 0.5 ? 40 : 0), w * 0.2 * (i % 5 === 4 ? 0.6 : 1), 7); c.fillStyle = '#b9b2a0'; c.fillRect(w * 0.04, 270, w * 0.2, 140); }), 0.2, true)));
-    page.rotation.set(0.10, 0, PI); this.paper.add(page); this.paper.position.set(CRATE.x + 0.13, CRATE.h + 0.30, CRATE.z - 0.32);
+    page.rotation.set(0.10, 0, PI); this.paper.add(page); this.paper.position.set(CRATE.x - 0.08, CRATE.h + 0.32, CRATE.z - 0.32);
     // There is no telephone in this barn.
     const T = new Shape(), tx = CRATE.x - 0.10, tz = CRATE.z + 0.05, ty = CRATE.h; T.box(tx, ty + 0.045, tz, 0.19, 0.09, 0.17, 0x1c1b1d, M.GLOSS); T.box(tx, ty + 0.105, tz, 0.12, 0.035, 0.09, 0x1c1b1d, M.GLOSS); for (const s of [-0.05, 0.05]) T.box(tx + s, ty + 0.135, tz, 0.016, 0.035, 0.05, 0x1c1b1d, M.GLOSS); T.disc(tx, ty + 0.055, tz + 0.09, 0.045, 14, 0xd9d3c2, M.GLOSS); this.phone = solid(T);
     const H = new Shape(); H.beam([-0.09, 0.012, 0], [0.09, 0.012, 0], 0.028, 0x1c1b1d, M.GLOSS); for (const s of [-0.095, 0.095]) H.cyl(s, 0, -0.022, 0.016, 0.034, 0.028, 10, 0x1c1b1d, M.GLOSS); this.receiver = solid(H, true); this.cradle = [tx, ty + 0.175, tz];
@@ -102,7 +102,7 @@ export class Stage {
     if (s === 'window') F.cow.put(-2.42, -0.34, PI, { pitch: 0.92, hr: 1, hl: 1, hx: 0.44, hy: -0.33, neck: -0.42, head: 0.05 });
     if (s === 'phone') F.pig.put(-0.40, -1.10, PI, { ...UP, hx: 0.30, hy: -0.18, neck: -0.36, head: 0.05 });
     if (s === 'ace') F.goat.put(-1.95, -2.35, SOUTH + 0.35, { ...DOG, neck: 0.02 });
-    if (s === 'paper') F.pony.put(-1.28, -2.78, SOUTH, { ...DOG, neck: -0.02, head: -0.25 });
+    if (s === 'paper') F.pony.put(-1.50, -2.78, SOUTH, { ...DOG, neck: -0.02, head: -0.25 });
     this.fans.visible = s === 'cards' || s === 'ace' || s === 'table' || s === 'friends'; this.ace.visible = s === 'ace'; this.glasses.visible = this.paper.visible = s === 'paper'; this.phone.visible = this.receiver.visible = s === 'phone'; this.henA = s === 'row' || s === 'empty' ? SOUTH + 0.15 : SOUTH + 0.75;
     for (let i = 0; i < 3; i++) this.move(1 / 30); // settled before anybody looks
     this.t = 0;
@@ -121,7 +121,7 @@ export class Stage {
       case 'cards': stare(); return;
       case 'friends': stare(); if (t > 0.9) F.cow.want = { neck: -0.38 + 0.0, head: -0.1 - 0.30 * sin(PI * ease(t, 1.0, 1.9)), bx: 0 }; return;
       case 'ace': { stare(); const q = t < 0.9 ? 5 : 21; F.goat.want.jaw = 0.05 + 0.16 * max(0, sin(t * q)); if (was(0.9)) noise('chew'); if (was(1.75)) noise('gulp'); const m = this.ace; m.userData.k = 1 - ease(t, 0.9, 1.8); return; }
-      case 'paper': stare(); F.pony.look(t > 0.55 ? E : [CRATE.x + 0.13, CRATE.h + 0.3, CRATE.z - 0.3]); return;
+      case 'paper': stare(); F.pony.look(t > 0.55 ? E : [CRATE.x - 0.08, CRATE.h + 0.3, CRATE.z - 0.3]); return;
       case 'window': { // up there for as long as nobody knows what to do; then one hoof, and the other one
         for (const k of KIND) if (k !== 'cow') F[k].look(t < 1.2 ? E : [-2.9, 1.5, -0.4]); const c = F.cow, a = ease(t, 1.25, 1.75), b = ease(t, 2.05, 2.55), d = ease(t, 2.3, 3.2); c.eye = t < 1.0 ? turnTo(c, E) : t < 3.3 ? turnTo(c, E) * 0.9 : -0.4; c.up = 0.05;
         c.want = { pitch: 0.92 * (1 - 0.45 * a - 0.55 * d), hr: 1 - b, hl: 1 - a, hx: 0.44, hy: -0.33, neck: -0.42 * (1 - d), head: 0.05 }; if (was(1.72)) hoof(1.1); if (was(2.6)) hoof(1.2); return;
