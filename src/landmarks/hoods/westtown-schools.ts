@@ -14,6 +14,8 @@ const band = (S: Shape, l: number, y: number, h: number, d: number, c: number, c
 /** `n` windows side by side as one group with a sill and a lintel of stone. */
 function group(S: Shape, z: number, y: number, n: number, w: number, h: number, o: Win & { gap?: number; x?: number; seed?: number } = {}) {
   const { gap = 0.22, x = 0, seed = z + y, trim = 0xcdbf9f } = o, step = w + gap, all = n * step - gap; for (let i = 0; i < n; i++) win(S, x + 0.01, y, z - all / 2 + w / 2 + i * step, w, h, { cols: 1, rows: 2, sill: false, frame: 0x2a2a2c, ...o, lit: rnd(seed * 3 + i) > 0.5 });
+  // Shades, pulled down more or less, as in every school.
+  for (let i = 0; i < n; i++) { const q = z - all / 2 + w / 2 + i * step, v = rnd(seed * 5 + i * 3); if (v < 0.42 || o.lit === false) continue; const lo = y + h * (v > 0.8 ? 0.3 : 0.55); S.quad([x + 0.035, lo, q + w / 2 - 0.06], [x + 0.035, lo, q - w / 2 + 0.06], [x + 0.035, y + h - 0.05, q - w / 2 + 0.06], [x + 0.035, y + h - 0.05, q + w / 2 - 0.06], v > 0.6 ? 0xd9d3bd : 0xc3c2b6); }
   S.box(x + 0.07, y - 0.11, z, 0.16, 0.22, all + 0.3, trim, CUT, 'k'); S.box(x + 0.05, y + h + 0.15, z, 0.12, 0.3, all + 0.3, trim, CUT, 'k');
 }
 /** Letters without a board, on stone or brick. `px` stays small, long names are drawn wide. */
@@ -23,7 +25,7 @@ const letters = (p: Place, t: string, x: number, y: number, z: number, w: number
 export const TRINITY: XZ[] = [[-1208.56, 1859.67], [-1208.19, 1871.72], [-1206.52, 1871.58], [-1205.96, 1905.33], [-1198.18, 1911.64], [-1192.48, 1910.96], [-1192.49, 1907.22], [-1183.68, 1906.92], [-1183.78, 1870.58], [-1176.42, 1870.7], [-1174.89, 1917.86], [-1156.77, 1917.23], [-1157.49, 1858.87]];
 /** Red brick of the twenties with stone lines, four storeys; in the middle a bay of pale stone with three pointed doors, three rows of tall windows and a crown of pinnacles round a cross. */
 export function trinityHigh(k: Kit) {
-  const RED = 0xa65a44, STONE = 0xcfc3ab, FRAME = 0x35383a, H = 15.9, F = [4.35, 8.05, 11.75];
+  const RED = 0xa5604b, STONE = 0xcfc3ab, FRAME = 0x35383a, H = 15.9, F = [4.35, 8.05, 11.75];
   house(k, { ring: TRINITY, y: 5.05, h: H, wall: RED, side: RED, to: ALL, parapet: 0.9, coping: STONE }, (S, l, i, p) => {
     wall(S, l, -1, H, RED); band(S, l, 3.35, 0.32, 0.12, STONE); band(S, l, 14.75, 0.24, 0.1, STONE); band(S, l, H - 0.12, 0.2, 0.14, STONE); band(S, l, -0.3, 0.75, 0.1, STONE);
     const front = i === 12, bay = 4.1, n = Math.floor((l - 0.8) / bay), w = Math.min(1.12, (bay - 0.9) / 3);
@@ -39,7 +41,7 @@ function tower(S: Shape, p: Place, STONE: number, RED: number, FRAME: number, F:
   S.quad([d, 3.6, h], [d, 3.6, -h], [d, 4.4, -h], [d, 4.4, h], STONE, CUT); for (const z of [-h + 0.35, -1.35, 1.35, h - 0.35]) S.box(d - 0.2, 1.3, z, 0.5, 4.7, 0.7, STONE, CUT, 'k');
   for (const z of [-2.62, 0, 2.62]) { S.quad([d - 0.36, -0.6, z + 1.2], [d - 0.36, -0.6, z - 1.2], [d - 0.36, 3.7, z - 1.2], [d - 0.36, 3.7, z + 1.2], 0x2a211c); win(S, d - 0.34, 0.1, z, 1.7, 2.1, { cols: 2, rows: 2, frame: 0x5e4130, sill: false, lit: true }); S.box(d - 0.3, 2.42, z, 0.12, 0.2, 1.9, 0x5e4130); win(S, d - 0.34, 2.52, z, 1.6, 0.7, { cols: 4, rows: 1, frame: 0x5e4130, sill: false, lit: true });
     for (const s of [1, -1]) { S.quad([d + 0.01, 2.2, z + s * 1.05], [d + 0.01, 2.9, z + s * 0.62], [d + 0.01, 3.65, z + s * 0.62], [d + 0.01, 3.65, z + s * 1.05], STONE, CUT, true); S.quad([d + 0.01, 2.9, z + s * 0.62], [d + 0.01, 3.35, z], [d + 0.01, 3.65, z], [d + 0.01, 3.65, z + s * 0.62], STONE, CUT, true); } }
-  letters(p, 'HOLY TRINITY HIGH SCHOOL', d + 0.03, 4.0, 0, 7.4, 0.5, '#6b6250'); S.box(d + 0.12, 4.42, 0, 0.3, 0.16, h * 2 + 0.3, STONE, CUT, 'k');
+  letters(p, 'HOLY TRINITY HIGH SCHOOL', d + 0.08, 4.0, 0, 7.4, 0.5, '#6b6250'); S.box(d + 0.12, 4.42, 0, 0.3, 0.16, h * 2 + 0.3, STONE, CUT, 'k');
   // Ribs run up between three rows of three windows, and end in pinnacles.
   F.forEach((y, f) => { for (const z of [-2.55, 0, 2.55]) win(S, d + 0.01, y + 0.25, z, 1.75, 2.4, { cols: 2, rows: 2, frame: FRAME, trim: DARK, lit: (f + z) % 2 === 0 }); for (const z of [-2.55, 0, 2.55]) S.box(d + 0.03, y - 0.35, z, 0.08, 0.6, 1.5, DARK, CUT, 'k'); });
   for (const z of [-h + 0.25, -1.28, 1.28, h - 0.25]) { S.box(d + 0.16, 10, z, 0.36, 11.4, 0.42, STONE, CUT, 'kb'); S.box(d + 0.1, 17.6, z, 0.3, 5, 0.34, STONE, CUT, 'kb'); }
@@ -52,12 +54,11 @@ function tower(S: Shape, p: Place, STONE: number, RED: number, FRAME: number, F:
 export const PEABODY: XZ[] = [[-1208.2, 2218.76], [-1208.04, 2224.23], [-1204.3, 2224.11], [-1203.99, 2234.56], [-1175.02, 2233.7], [-1175.22, 2227.14], [-1171.64, 2227.03], [-1172.69, 2208.03], [-1173.72, 2208.06], [-1173.96, 2200.19], [-1207.06, 2200.86], [-1206.79, 2209.9], [-1207.59, 2209.92], [-1207.32, 2218.73]];
 /** 1894, by August Fiedler: dark red brick on a floor of pale stone, a white cornice under a tall parapet of moulded clay, and in the middle a bay with a round stone doorway. */
 export function peabody(k: Kit) {
-  const RED = 0x93402f, CLAY = 0x7f3529, STONE = 0xd3c5a4, WHITE = 0xeceae2, BLIND = 0xdcd4b8, H = 18.2, G = 4.3, F = [5.05, 9.1, 13.05], h = 2.35;
+  const RED = 0x93402f, CLAY = 0x7f3529, STONE = 0xd3c5a4, WHITE = 0xeceae2, H = 18.2, G = 4.3, F = [5.05, 9.1, 13.05], h = 2.35;
   house(k, { ring: PEABODY, y: 5.4, h: H, wall: CLAY, side: CLAY, to: ALL, parapet: 1.2, coping: CLAY }, (S, l, i, p) => {
     wall(S, l, G, 15.9, RED); wall(S, l, -1, G, STONE, M.STONE, 0.1); band(S, l, G - 0.1, 0.24, 0.2, STONE); band(S, l, -0.4, 0.9, 0.24, 0xc4b591, M.ROCK); wall(S, l, 16.4, H, CLAY, B, 0.12); band(S, l, 15.85, 0.3, 0.2, WHITE); band(S, l, 16.15, 0.3, 0.42, WHITE); band(S, l, H - 0.22, 0.24, 0.24, CLAY, 0);
     const m = Math.round(l / 0.9); for (let j = 0; j < m; j++) S.box(0.17, 17.2, -l / 2 + (l * (j + 0.5)) / m, 0.1, 0.62, 0.5, 0x8e3f30, 0, 'k');
-    /** A sash with the shade half down, as in most of the photographs. */
-    const one = (z: number, n: number, o: { w?: number; low?: boolean } = {}) => { const w = o.w ?? 1.25; F.forEach((y, f) => { group(S, z, y, n, w, h, { trim: STONE, gap: 0.34, seed: z + f * 3 + i }); for (let j = 0; j < n; j++) if (rnd(z + j * 5 + f) > 0.25) { const q = z + (j - (n - 1) / 2) * (w + 0.34); S.quad([0.035, y + h * 0.55, q + w / 2 - 0.07], [0.035, y + h * 0.55, q - w / 2 + 0.07], [0.035, y + h - 0.05, q - w / 2 + 0.07], [0.035, y + h - 0.05, q + w / 2 - 0.07], BLIND); } }); if (o.low !== false) group(S, z, 1.25, n, w * 0.92, 1.9, { trim: STONE, x: 0.1, gap: 0.44, seed: z }); };
+    const one = (z: number, n: number, o: { w?: number } = {}) => { const w = o.w ?? 1.25; F.forEach((y, f) => group(S, z, y, n, w, h, { trim: STONE, gap: 0.34, seed: z + f * 3 + i })); group(S, z, 1.25, n, w * 0.92, 1.9, { trim: STONE, x: 0.1, gap: 0.44, seed: z }); };
     if (i === 3) { for (const z of [12.2, 8.6, 5.2]) one(z, 1); one(-9.4, 4); portal(S, p, RED, CLAY, STONE, F, h); return; }
     if (l < 3) return; if (l < 8) { one(l / 4.2, 1, { w: 1.05 }); one(-l / 4.2, 1, { w: 1.05 }); return; } const n = Math.max(1, Math.round(l / 8)); for (let j = 0; j < n; j++) one(-l / 2 + (l * (j + 0.5)) / n, 3 + (l / n > 8.4 ? 1 : 0));
     // The side entrance: a stone porch with a round door at the foot of the middle bay.
@@ -80,7 +81,7 @@ function portal(S: Shape, p: Place, RED: number, CLAY: number, STONE: number, F:
 export const MONTESSORI: XZ[] = [[-1201.67, 1798.75], [-1200.84, 1827.34], [-1158.49, 1826.59], [-1159.66, 1773.5], [-1186.84, 1774.19], [-1186.89, 1772.26], [-1197.65, 1772.55], [-1197.59, 1775.15], [-1194.58, 1775.07], [-1193.97, 1798.55]];
 export const GYM: XZ[] = [[-1237.77, 1790.04], [-1237.12, 1815.25], [-1230.95, 1815.09], [-1230.24, 1827.59], [-1200.84, 1827.34], [-1201.67, 1798.75], [-1193.97, 1798.55], [-1194.07, 1795.15], [-1201.04, 1795.33], [-1201.2, 1789.11]];
 export function montessori(k: Kit) {
-  const GOLD = 0xc3915a, TAN = 0xb9a27c, STONE = 0xd8cdb2, H = 19, cut = 3.2;
+  const GOLD = 0xc2965f, TAN = 0xb9a27c, STONE = 0xd8cdb2, H = 19, cut = 3.2;
   house(k, { ring: MONTESSORI, y: 5.05, h: H, wall: TAN, side: GOLD, to: ALL, parapet: 0.9, coping: STONE }, (S, l, i, p) => {
     if (i === 1) { const a = l / 2 - cut, b = l / 2 + cut; wall(S, a, -1, H, GOLD, B, 0, l / 2 - a / 2); academy(S, p, l / 2 - a / 2, a, GOLD, STONE, H); wall(S, b, -1, H, TAN, B, 0, -l / 2 + b / 2); corner(S, p, -l / 2 + b / 2, b, 4, STONE, H, false); S.box(0.1, 9, cut + 0.1, 0.2, 20.4, 0.7, TAN, B, 'kb'); return; }
     if (i === 2) { wall(S, l, -1, H, TAN); corner(S, p, 0, l, 9, STONE, H, true); return; }
@@ -110,10 +111,10 @@ function corner(S: Shape, p: Place, z0: number, w: number, n: number, STONE: num
 }
 /** The plain hall beside it: tan brick, hardly a window. */
 export function montessoriGym(k: Kit) {
-  house(k, { ring: GYM, y: 5.1, h: 12.6, wall: 0xc79b69, side: 0xc79b69, to: ALL, parapet: 0.8, coping: 0xd8cdb2 }, (S, l, i, p) => {
-    wall(S, l, -1, 12.6, 0xc79b69); band(S, l, 12.2, 0.2, 0.08, 0xae7f4c, 0); band(S, l, -0.3, 0.9, 0.08, 0xb9ad95); if (l < 10) return;
+  house(k, { ring: GYM, y: 5.1, h: 12.6, wall: 0xc59f70, side: 0xc59f70, to: ALL, parapet: 0.8, coping: 0xd8cdb2 }, (S, l, i, p) => {
+    wall(S, l, -1, 12.6, 0xc59f70); band(S, l, 12.2, 0.2, 0.08, 0xae7f4c, 0); band(S, l, -0.3, 0.9, 0.08, 0xb9ad95); if (l < 10) return;
     const n = Math.floor(l / 6); for (let j = 0; j < n; j++) { const z = -l / 2 + (l * (j + 0.5)) / n; if (i !== 3 || j < 1) group(S, z, 8.6, 3, 1.1, 2, { trim: 0xd8cdb2, seed: j + i }); if (i !== 3) group(S, z, 1.6, 3, 1.1, 2, { trim: 0xd8cdb2, seed: j }); }
-    if (i === 3) { S.box(0.08, 4.4, 0, 0.12, 0.9, 12, 0x3d5a63, 0, 'k'); p.board(11.6, 0.8, (c, W, H) => { c.clearRect(0, 0, W, H); write(c, 'NEAR NORTH MONTESSORI SCHOOL', W / 2, H / 2, W * 0.95, H * 0.72, '#f2eee2', { lit: true, weight: 700 }); }, 0.17, 4.4, 0, { on: true, cut: true, px: 48 }); }
+    if (i === 3) { S.box(0.08, 4.4, 0, 0.12, 0.9, 12, 0x3d5a63, 0, 'k'); p.board(11.6, 0.8, (c, W, H) => { c.clearRect(0, 0, W, H); write(c, 'NEAR NORTH MONTESSORI SCHOOL', W / 2, H / 2, W * 0.95, H * 0.72, '#f2eee2', { weight: 700 }); }, 0.17, 4.4, 0, { on: true, cut: true, px: 48 }); }
   });
 }
 
@@ -122,7 +123,7 @@ export const ROWE: XZ[] = [[-1160.63, 2215.52], [-1160.23, 2233.93], [-1093.43, 
 /** 2015 to 2017, by Wheeler Kearns: a long low schoolhouse of brown brick with dark metal over it, a hall two storeys high behind a screen of black slats, and a wing with
  *  tall windows and panels of dark metal set side by side at random. */
 export function roweMiddle(k: Kit) {
-  const BROWN = 0x8a5444, METAL = 0x3b3a3a, SLAT = 0x2b2b2d, H = 8.5, low = 4.3, m = -1116.4; // where the high part begins, in world metres
+  const BROWN = 0x7b5549, METAL = 0x3b3a3a, SLAT = 0x2b2b2d, H = 8.5, low = 4.3, m = -1116.4; // where the high part begins, in world metres
   const LOW: XZ[] = [ROWE[0], ROWE[1], [m, 2232.99], [m, 2205.13], ROWE[6], ROWE[7]], HIGH: XZ[] = [[m, 2205.13], [m, 2232.99], ROWE[2], ROWE[3], ROWE[4], ROWE[5]];
   house(k, { ring: LOW, y: 5.3, h: low, wall: METAL, side: METAL, code: 0, to: ALL, parapet: 0.5, coping: METAL }, (S, l, i) => { if (i === 2) return; wall(S, l, -1, 2.9, BROWN); S.box(0.04, 3.6, 0, 0.08, 1.4, l, METAL, 0, 'k'); if (l < 6) return; const n = Math.floor(l / 5.4); for (let j = 0; j < n; j++) { const z = -l / 2 + (l * (j + 0.5)) / n; group(S, z, 0.75, 3, 1.1, 2.1, { trim: METAL, frame: SLAT, seed: j }); S.box(0.05, 1.8, z + 2.15, 0.1, 2.2, 0.7, METAL, 0, 'k'); } });
   house(k, { ring: HIGH, y: 5.3, h: H, wall: BROWN, side: BROWN, to: ALL, parapet: 0.6, coping: METAL }, (S, l, i, p) => {
@@ -132,7 +133,7 @@ export function roweMiddle(k: Kit) {
     const a = L - w, b = L - 2.2, X = 1.25, T = 9.6; for (let j = 0; j <= 6; j++) S.box(0.06, 4.7, a + ((b - a) * j) / 6, 0.1, 9.4, 0.08, SLAT, 0, 'ktb'); S.box(0.06, 3.2, (a + b) / 2, 0.14, 0.18, b - a, SLAT, 0, 'k');
     for (let y = 3.1; y < 8.1; y += 0.24) S.box(X, y, (a + b) / 2, 0.1, 0.09, b - a, SLAT, 0, 'lr'); for (let j = 0; j <= 7; j++) S.box(X + 0.02, 6.35, a + ((b - a) * j) / 7, 0.08, 6.5, 0.07, SLAT, 0, 'tb'); S.box(X + 0.01, T, (a + b) / 2, 0.14, 0.14, b - a, SLAT); S.box(X + 0.01, 3, (a + b) / 2, 0.16, 0.16, b - a, SLAT); for (const y of [3, T]) for (const q of [a, (a + b) / 2, b]) S.box(X / 2, y, q, X, 0.1, 0.1, SLAT, 0, 'k');
     S.beam([0.5, 0, a + 1.4], [X, 3, (a + b) / 2], 0.16, SLAT); S.beam([0.5, 0, b - 1], [X, 3, (a + b) / 2], 0.16, SLAT); S.box(0.35, 1.6, a + 0.35, 0.7, 5, 0.8, BROWN, B, 'kb'); win(S, 0.05, 0.05, a + 1.75, 1.5, 2.5, { cols: 2, rows: 1, frame: 0x1f2022, sill: false, lit: true });
-    p.board(3.4, 1.25, (c, W, h) => { c.clearRect(0, 0, W, h); write(c, 'ROWE', W * 0.5, h * 0.33, W * 0.6, h * 0.56, '#ffffff', { lit: true, weight: 800 }); write(c, 'MIDDLE SCHOOL', W * 0.5, h * 0.8, W, h * 0.32, '#ffffff', { lit: true, weight: 800 }); }, X + 0.14, 4.15, a + 1.75, { on: true, cut: true, px: 60 });
+    p.board(3.4, 1.25, (c, W, h) => { c.clearRect(0, 0, W, h); write(c, 'ROWE', W * 0.5, h * 0.33, W * 0.6, h * 0.56, '#ffffff', { weight: 800 }); write(c, 'MIDDLE SCHOOL', W * 0.5, h * 0.8, W, h * 0.32, '#ffffff', { weight: 800 }); }, X + 0.14, 4.15, a + 1.75, { on: true, cut: true, px: 60 });
     // Wing: narrow windows, panes and metal over one another, no two rows alike.
     let q = a - 0.7; const cols: [number, number][] = [[1.15, 1], [1.9, 2], [1.15, 0], [1.6, 2], [0.9, 1], [1.9, 2]]; for (const [cw, kind] of cols) { if (q - cw < -L + 0.4) break; const c = q - cw / 2, g = kind === 1; for (const [y, h, open] of [[0.35, 1.9, true], [2.3, 1.35, false], [4.7, 2.5, kind !== 0], [7.2, 1.1, false]] as const) if (open) win(S, 0.02, y, c, cw, h, { cols: cw > 1.4 ? 2 : 1, rows: 1, frame: SLAT, trim: METAL, sill: false, lit: g }); else S.box(0.05, y + h / 2, c, 0.1, h, cw, METAL, 0, 'k'); if (kind === 0) S.box(0.05, 5.95, c, 0.1, 2.5, cw, METAL, 0, 'k'); q -= cw + 0.75; }
   });

@@ -1,7 +1,8 @@
 import type { Game } from '../../game/game';
 import { vacate } from '../exteriors/house';
-import { group } from '../exteriors/kit';
+import { clearWall, group } from '../exteriors/kit';
 import type { XZ } from '../exteriors/roofs';
+import * as H from './westtown-houses';
 import * as S from './westtown-schools';
 import { PULASKI, pulaskiHouse } from './westtown-pulaski';
 
@@ -15,4 +16,9 @@ export function westtown(g: Game) {
   gone(S.MONTESSORI); gone(S.GYM); group(g, 'montessori', -1190, 1808, 'chunk', S.montessori, S.montessoriGym);
   gone(S.ROWE); group(g, 'rowemiddle', -1127, 2220, 'chunk', S.roweMiddle);
   gone(S.KOSTKA); group(g, 'kostkaschool', -1005, 1650, 'chunk', S.kostkaSchool);
+  gone(H.SETTLEMENT); group(g, 'settlement', -1068, 2215, 'chunk', H.settlement);
+  gone(H.PLACE); gone(H.RED); gone(H.LEWIS); group(g, 'lewistowers', -1330, 1916, 'chunk', H.wickerPlace, H.redHouse, H.lewis);
+  gone(H.HADDON); group(g, 'haddon1521', -1341, 1977, 'chunk', H.haddon);
+  // In the photographs nothing stands before these doors.
+  for (const [a, b, c, d, deep] of [[-1110, 1449.6, -1128, 1450, 7], [-1049, 2227.7, -1072, 2228.2, 7], [-1169, 1859.3, -1197, 1859.8, 6], [-1203, 2234.6, -1176, 2233.8, 7], [-1196, 1827.2, -1159, 1826.6, 5]]) clearWall(g, a, b, c, d, deep, { furniture: false });
 }
