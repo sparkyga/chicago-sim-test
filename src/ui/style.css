@@ -542,7 +542,7 @@ body:not(.is-touch) .w1360.aloft:not(:has(.ask:not([hidden]))) .mid { bottom: au
 .is-touch .way b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .is-touch .way div i { display: none; }
 .is-touch .bl { left: calc(var(--edge) + env(safe-area-inset-left)); top: calc(var(--edge) + env(safe-area-inset-top)); bottom: auto; gap: 6px; transform-origin: 0 0; }
-.is-touch .mini { width: calc(86px * var(--k)); height: calc(86px * var(--k)); }
+.is-touch .mini { width: calc(86px * var(--k)); height: calc(86px * var(--k)); pointer-events: auto; }
 .is-touch .xp { width: 86px; padding: 5px 7px 6px; gap: 4px; }
 .is-touch .xprow { flex-wrap: wrap; gap: 3px 6px; }
 .is-touch .xprow b { font-size: 15px; }
