@@ -34,14 +34,22 @@ function measure(W: World) {
   const soft = r.map((_, i) => (r[(i + RAYS - 1) % RAYS] + 2 * r[i] + r[(i + 1) % RAYS]) / 4); edge = soft;
 }
 const rim = (a: number) => { const q = ((((a / (PI * 2)) % 1) + 1) % 1) * RAYS, i = q | 0; return mix(edge![i % RAYS], edge![(i + 1) % RAYS], q - i); };
+/** The tee is a mown square, so many metres before the ball, behind it and to each side. */
+const BOX = [1.4, -1.9, 2.55] as const;
+/** Whether a place is mown, and swept when it snows: the tee and the green. */
+const mown = (x: number, z: number) => { const u = x - FROM[0], v = z - FROM[1], d = u * DIR[0] + v * DIR[1], a = x - PIN[0], b = z - PIN[1], l = hypot(a, b); return (d < BOX[0] && d > BOX[1] && Math.abs(v * DIR[0] - u * DIR[1]) < BOX[2]) || (!!edge && l < 19 && l < rim(Math.atan2(b, a)) + 0.1); };
+/** How deep the snow lies. What is swept lies on top of it, like a carpet: a hole in the blanket is not to be had. */
+const deep = () => (U.uDeep.value > 0.012 ? U.uDeep.value : 0);
+/** Where a ball lies and shoes stand: on the grass, or on the snow. */
+const top = (W: World, x: number, z: number) => bed(W, x, z) + (deep() ? (mown(x, z) ? deep() : W.snow(x, z)) : 0);
 /** Height of the grass. The green is mown over the mapped ground. */
-function top(W: World, x: number, z: number) { const y = W.surface(x, z).y; if (!edge) return y; const dx = x - PIN[0], dz = z - PIN[1], d = hypot(dx, dz); if (d > 19) return y; return y + LIFT * clamp((rim(Math.atan2(dz, dx)) - d) / 0.5); }
+function bed(W: World, x: number, z: number) { const y = W.surface(x, z).y; if (!edge) return y; const dx = x - PIN[0], dz = z - PIN[1], d = hypot(dx, dz); if (d > 19) return y; return y + LIFT * clamp((rim(Math.atan2(dz, dx)) - d) / 0.5); }
 const LIES: Record<string, Lie> = { fairway: { name: 'Fairway', keep: 1, hard: 1 }, green: { name: 'Green', keep: 1, hard: 1 }, bunker: { name: 'Bunker', keep: 0.75, hard: 2 }, path: { name: 'Path', keep: 0.95, hard: 1.3 }, rough: { name: 'Rough', keep: 0.88, hard: 1.6 } };
 const lieAt = (W: World, x: number, z: number): Lie => { const c = W.surface(x, z).cls; if (hypot(x - PIN[0], z - PIN[1]) < 19 && edge && hypot(x - PIN[0], z - PIN[1]) < rim(Math.atan2(z - PIN[1], x - PIN[0]))) return LIES.green; return c === C.LAWN ? LIES.fairway : c === C.PITCH ? LIES.green : c === C.SAND ? LIES.bunker : c === C.PATH || c === C.TRAIL ? LIES.path : LIES.rough; };
 /** The ground for a ball in the air: sand swallows it. */
 const ground = (W: World): Field => ({ ground: (x, z) => top(W, x, z), wind: [0, 0], soft: (x, z) => (W.surface(x, z).cls === C.SAND ? 0 : 1) });
 /** The same for a putt. */
-const green = (W: World): Hole => ({ id: 0, name: 'The ninth', par: 4, hw: 9, tee: [0, 0], cup: PIN, h: (x: number, z: number) => top(W, x, z), walls: [], patches: [], kerbs: [], path: [[0, 0], PIN], x: 0, z: 0, a: 0 });
+const green = (W: World, h = top): Hole => ({ id: 0, name: 'The ninth', par: 4, hw: 9, tee: [0, 0], cup: PIN, h: (x: number, z: number) => h(W, x, z), walls: [], patches: [], kerbs: [], path: [[0, 0], PIN], x: 0, z: 0, a: 0 });
 /** With the putter: on the green, and from the short grass right beside it. */
 const near = (d: number, lie: Lie) => lie === LIES.green || (d < 8.5 && lie !== LIES.bunker);
 /** Which clubs one may take here: up to the wood, in sand only the wedge. The driver stays in the bag, the trail along the lake is too close; with it this hole would be a birdie for everybody. */
@@ -54,6 +62,8 @@ export function ninth(g: Game, kit: Kit) {
   const W = g.world, P = g.player, SITE = 'ninth', at0 = along(-5.5, -1.5);
   let flag: Flags | null = null, slopes: THREE.Object3D | null = null, line: Line | null = null, putter: THREE.Mesh | null = null;
   g.games.add({ id: 'ninth', name: 'The ninth', low: true, say: (n) => `323 yards in ${n}`, medals: [6, 5, 4], top: 3, x: at0[0], z: at0[1], look: FROM, spots: [{ name: 'Lakefront golf course', x: at0[0], z: at0[1], look: FROM }] });
+  // A course is mown and raked: no beach grass in its bunkers, no prairie before a ball in the rough. The trees stay.
+  W.clearing([along(-20, -55), along(LONG_ + 35, -55), along(LONG_ + 35, 55), along(-20, 55)], { trees: false, furniture: false, cars: false, plants: true });
   g.sites.add({ id: SITE, x: MID.x, z: MID.z, r: 235, build });
   g.each.push(() => {
     if (g.act || !g.input.active || !g.garage.walking || Math.abs(P.x - FROM[0]) > 4 || Math.abs(P.z - FROM[1]) > 4 || !g.sites.live.has(SITE)) return;
@@ -115,7 +125,7 @@ export function ninth(g: Game, kit: Kit) {
         else if (phase === 'aim' || phase === 'fly' || phase === 'told') swingOn(dt);
         else puttOn(dt);
         if (phase === 'aim' || phase === 'fly' || phase === 'told' || phase === 'look') {
-          const [fx, fz] = sw.stance(at[0], at[2], P.yaw); kit.feet(fx, fz, W.surface(fx, fz).y);
+          const [fx, fz] = sw.stance(at[0], at[2], P.yaw); kit.feet(fx, fz, top(W, fx, fz));
           if (phase !== 'look') sw.signs(dt, at[0], at[1] + 0.02, at[2], P.yaw, phase === 'aim' && left / YARD < sw.full * 1.1 ? left / YARD : 0);
           if (phase === 'aim') T.words.at(1, `${Math.floor(left / YARD)}`, PIN[0], top(W, ...PIN) + 6, PIN[1], 0.4, 30);
           T.draw(at, phase === 'aim' || phase === 'look' ? null : sw.shot, true);
@@ -132,7 +142,7 @@ export function ninth(g: Game, kit: Kit) {
       },
       pose: (dt) => {
         g.avatar.root.visible = phase !== 'look' || clock > LOOK * 0.55;
-        if (phase === 'look' || phase === 'aim' || phase === 'fly' || phase === 'told') { const [fx, fz] = sw.stance(at0_[0], at0_[2], P.yaw), q = sw.shot; if (phase === 'look') return; sw.body(dt, fx, W.surface(fx, fz).y, fz, P.yaw, at0_, q ? [PI / 2 + turnTo(P.yaw, yawTo(at0_[0], at0_[2], q.x, q.z)), -clamp(Math.atan2(q.y - at0_[1] - 1.4, hypot(q.x - at0_[0], q.z - at0_[2])), -0.2, 0.6)] : [PI / 2, 0]); return; }
+        if (phase === 'look' || phase === 'aim' || phase === 'fly' || phase === 'told') { const [fx, fz] = sw.stance(at0_[0], at0_[2], P.yaw), q = sw.shot; if (phase === 'look') return; sw.body(dt, fx, top(W, fx, fz), fz, P.yaw, at0_, q ? [PI / 2 + turnTo(P.yaw, yawTo(at0_[0], at0_[2], q.x, q.z)), -clamp(Math.atan2(q.y - at0_[1] - 1.4, hypot(q.x - at0_[0], q.z - at0_[2])), -0.2, 0.6)] : [PI / 2, 0]); return; }
         const C_ = g.stage.camera.position, f = P.yaw - PI / 2, [x, z] = you, y = P.y, aim = phase === 'putt' || phase === 'stroke', dx = b.x - x, dz = b.z - z, face = aim ? f : you[2], rolling = phase === 'roll' && swing - fall < 1.25;
         g.avatar.root.visible = hypot(C_.x - x, C_.z - z) > 1; you[2] = aim ? f : rolling ? you[2] : you[2] + turnTo(you[2], yawTo(x, z, b.x, b.z)) * lag(3, dt);
         if (aim) { me.ball[0] = -sin(f) * dx - cos(f) * dz; me.ball[1] = b.y + R - y; me.ball[2] = cos(f) * dx - sin(f) * dz; }
@@ -193,8 +203,7 @@ export function ninth(g: Game, kit: Kit) {
     const BB = new Builder(MID.x, 0, MID.z, 0), S = BB.draw, art = new Boards(1024, 260), a = Math.atan2(-DIR[1], DIR[0]), q = (d: number, o: number): P2 => { const [x, z] = along(d, o); return [x - MID.x, z - MID.z]; }, y = (d: number, o: number) => W.surface(...along(d, o)).y;
     const here = (d: number, o: number) => { const [x, z] = q(d, o); S.at(x, y(d, o), z, a); };
     // ---- the tee: two markers, a bag, a bench, a board with the hole on it ----
-    for (const s of [-1, 1]) { here(0.25, s * 2.1); S.ball(0, 0.06, 0, 0.075, 0.07, 0.075, 10, 0x24478f, M.GLOSS); }
-    here(0, 0); S.cyl(0, 0, 0, 0.022, 0.005, 0.011, 6, 0xe8d9b0); here(-1.7, -2.3); clubbag(S); { const [x, z] = q(-1.8, -2.3); BB.post(x, z, 0.25, y(-1.8, -2.3), y(-1.8, -2.3) + 0.9); }
+    here(0, 0); here(-1.7, -2.3); clubbag(S); { const [x, z] = q(-1.8, -2.3); BB.post(x, z, 0.25, y(-1.8, -2.3), y(-1.8, -2.3) + 0.9); }
     here(-4.2, 3.4); for (const e of [-0.16, 0, 0.16]) S.box(e, 0.45, 0, 0.13, 0.045, 1.6, 0x9a7347, M.PLANKS); for (const s of [-0.62, 0.62]) S.box(0, 0.21, s, 0.42, 0.44, 0.07, 0x4b5358); { const c = [[-0.25, -0.8], [0.25, -0.8], [0.25, 0.8], [-0.25, 0.8]].map(([u, v]) => q(-4.2 + u, 3.4 + v)); BB.block(c, y(-4.2, 3.4), y(-4.2, 3.4) + 0.48); }
     {
       const plan = art.draw(1.5, 1.05, (c, w, h) => {
@@ -209,20 +218,25 @@ export function ninth(g: Game, kit: Kit) {
     // ---- masts along the hole ----
     for (const d of [18, 105, 190, 278]) { const o = 27; here(d, o); S.cyl(0, 0, -0.3, 9.4, 0.11, 0.07, 8, 0x4b5358); S.box(-0.1, 9.45, 0, 0.12, 0.12, 1.7, 0x4b5358); for (const s of [-0.6, 0, 0.6]) { S.box(-0.24, 9.4, s, 0.22, 0.3, 0.46, 0x3a4044); S.box(-0.36, 9.36, s, 0.02, 0.24, 0.4, 0xfff4d8, M.LAMP); } const [x, z] = q(d, o); BB.post(x, z, 0.14, y(d, o) - 0.3, y(d, o) + 9); }
     // ---- the green: mown in stripes, swept when it snows, with its cup and the slopes that one only sees with the putter in the hand ----
-    const G = new Shape(), rings = 26, k0 = G.v, lay = (x: number, z: number, e = 0): V3 => [x - MID.x, top(W, x, z) + e, z - MID.z];
+    const G = new Shape(), rings = 26, k0 = G.v, lay = (x: number, z: number, e = 0): V3 => [x - MID.x, bed(W, x, z) + e, z - MID.z];
     for (let i = 0; i <= rings; i++) for (let j = 0; j < RAYS; j++) {
-      const t = (j / RAYS) * PI * 2, r = (i / rings) * edge![j], x = PIN[0] + cos(t) * r, z = PIN[1] + sin(t) * r, e = 0.4, nx = -(top(W, x + e, z) - top(W, x - e, z)) / (2 * e), nz = -(top(W, x, z + e) - top(W, x, z - e)) / (2 * e), l = hypot(nx, 1, nz), v = 0.5 + 0.5 * clamp(sin(((x * DIR[0] + z * DIR[1]) * PI) / 1.5) * 4, -1, 1), last = i === rings, mixed = (p: number, q_: number) => mix(p, q_, v);
+      const t = (j / RAYS) * PI * 2, r = (i / rings) * edge![j], x = PIN[0] + cos(t) * r, z = PIN[1] + sin(t) * r, e = 0.4, nx = -(bed(W, x + e, z) - bed(W, x - e, z)) / (2 * e), nz = -(bed(W, x, z + e) - bed(W, x, z - e)) / (2 * e), l = hypot(nx, 1, nz), v = 0.5 + 0.5 * clamp(sin(((x * DIR[0] + z * DIR[1]) * PI) / 1.5) * 4, -1, 1), last = i === rings, mixed = (p: number, q_: number) => mix(p, q_, v);
       G.at0(lay(x, z, last ? -0.03 : 0), [nx / l, 1 / l, nz / l], (Math.round(mixed(0x5e, 0x6b)) << 16) | (Math.round(mixed(0xa0, 0xb0)) << 8) | Math.round(mixed(0x46, 0x4e)), M.MOWN);
     }
     for (let i = 0; i < rings; i++) for (let j = 0; j < RAYS; j++) { const u = k0 + i * RAYS + j, v = k0 + i * RAYS + ((j + 1) % RAYS), w = u + RAYS, x = v + RAYS; G.idx.push(u, x, w, u, v, x); }
-    G.at(-MID.x, 0, -MID.z, 0); cup(G, green(W));
+    { // The tee, with its markers and the peg: it is swept and rises with the snow like the green.
+      const nu = 11, nv = 16, k1 = G.v; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const [x, z] = along(mix(BOX[1], BOX[0], i / nu), mix(-BOX[2], BOX[2], j / nv)), out = !i || !j || i === nu || j === nv; G.at0(lay(x, z, out ? -0.03 : 0.012), [0, 1, 0], (j >> 1) % 2 ? 0x6bb04e : 0x5ea046, M.MOWN); }
+      for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const u = k1 + i * (nv + 1) + j, v = u + nv + 1; G.idx.push(u, v + 1, v, u, u + 1, v + 1); }
+      for (const s of [-1, 1]) { const [x, z] = q(0.25, s * 2.1); G.at(x, y(0.25, s * 2.1), z, a); G.ball(0, 0.07, 0, 0.075, 0.07, 0.075, 10, 0x24478f, M.GLOSS); } const [x, z] = q(0, 0); G.at(x, y(0, 0), z, a); G.cyl(0, 0, 0, 0.034, 0.005, 0.011, 6, 0xe8d9b0);
+    }
+    G.at(-MID.x, 0, -MID.z, 0); cup(G, green(W, bed));
     const A = new Shape(); A.at(0, 0, 0); for (let i = -14; i <= 14; i++) for (let j = -14; j <= 14; j++) {
-      const x = PIN[0] + (i + (j % 2) / 2) * 1.05, z = PIN[1] + j * 0.92, r = hypot(x - PIN[0], z - PIN[1]); if (r < 0.7 || r > rim(Math.atan2(z - PIN[1], x - PIN[0])) - 0.7) continue; const e = 0.5, gx = (top(W, x + e, z) - top(W, x - e, z)) / (2 * e), gz = (top(W, x, z + e) - top(W, x, z - e)) / (2 * e), s = hypot(gx, gz); if (s < 0.015) continue;
+      const x = PIN[0] + (i + (j % 2) / 2) * 1.05, z = PIN[1] + j * 0.92, r = hypot(x - PIN[0], z - PIN[1]); if (r < 0.7 || r > rim(Math.atan2(z - PIN[1], x - PIN[0])) - 0.7) continue; const e = 0.5, gx = (bed(W, x + e, z) - bed(W, x - e, z)) / (2 * e), gz = (bed(W, x, z + e) - bed(W, x, z - e)) / (2 * e), s = hypot(gx, gz); if (s < 0.015) continue;
       const ux = -gx / s, uz = -gz / s, l = 0.1 + min(0.16, s * 1.1), w = 0.1, p = (u: number, v: number) => lay(x + ux * u - uz * v, z + uz * u + ux * v, 0.012), t = 0.045; for (const m of [-1, 1]) { const c = [p(l, 0), p(l - t * 1.5, 0), p(-l * 0.3 - t * 1.5, m * w), p(-l * 0.3, m * w)]; if (m > 0) A.quad(c[0], c[1], c[2], c[3], 0xd9efc4, M.FABRIC); else A.quad(c[3], c[2], c[1], c[0], 0xd9efc4, M.FABRIC); }
     }
-    const turf = new THREE.Mesh(geometry(G.done()), SWEPT), marks = new THREE.Mesh(geometry(A.done()), SWEPT), pole = new Flags([{ x: PIN[0], y: top(W, ...PIN), z: PIN[1], color: 0xe4002b, size: 1 }], MID.x, MID.z, false); turf.receiveShadow = marks.receiveShadow = true; marks.visible = false; slopes = marks; flag = pole;
+    const turf = new THREE.Mesh(geometry(G.done()), SWEPT), marks = new THREE.Mesh(geometry(A.done()), SWEPT), pole = new Flags([{ x: PIN[0], y: bed(W, ...PIN), z: PIN[1], color: 0xe4002b, size: 1 }], MID.x, MID.z, false); turf.receiveShadow = marks.receiveShadow = true; marks.visible = false; slopes = marks; flag = pole;
     // Evening light over the whole hole, from the masts.
     const light: Room = { x: MID.x, z: MID.z, a, hx: LONG_ / 2 + 22, hz: 36, y0: 1, y1: 40, level: 0, keep: 1, soft: 15, color: 0xeef3ff };
-    return BB.built({ extra: [turf, marks, pole.mesh, art.mesh(0.4)], rooms: [light], update: (dt) => { light.level = 0.32 * U.uNight.value; pole.update(dt, mild(g.stage.conditions.wind)); }, dispose: () => { if (flag === pole) flag = null; if (slopes === marks) slopes = null; } });
+    return BB.built({ extra: [turf, marks, pole.mesh, art.mesh(0.4)], rooms: [light], update: (dt) => { light.level = 0.32 * U.uNight.value; turf.position.y = marks.position.y = pole.mesh.position.y = deep(); pole.update(dt, mild(g.stage.conditions.wind)); }, dispose: () => { if (flag === pole) flag = null; if (slopes === marks) slopes = null; } });
   }
 }

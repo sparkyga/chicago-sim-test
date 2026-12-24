@@ -79,7 +79,7 @@ export function range(g: Game, kit: Kit) {
 
   const ringNet = new Float32Array(NET.flat());
   const field = (): Field => ({
-    ground: (x, z) => W.surface(x, z).y, wind: [0, 0], touch: bump,
+    ground: (x, z) => W.surface(x, z).y + W.snow(x, z), wind: [0, 0], touch: bump, // balls lie on the snow
     net: (x0, z0, x1, z1, y) => inRing(ringNet, x0, z0) && !inRing(ringNet, x1, z1) && z1 < -1572 && y < W.surface(x1, z1).y + HIGH,
   });
 

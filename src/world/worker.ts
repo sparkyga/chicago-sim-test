@@ -10,7 +10,7 @@ import { grow } from './build/grow';
 import { buildDecks, DeckGrid } from './decks';
 import { flush, land } from './landings';
 
-/** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 the look of railings on bridges, 128 painted lines and slivers of raised ground in a roadway, 256 what is drawn of slivers beside it (these two only above `y` metres), 512 posts under canopies. */
+/** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 the look of railings on bridges, 128 painted lines and slivers of raised ground in a roadway, 256 what is drawn of slivers beside it (these two only above `y` metres), 512 posts under canopies, 1024 the blanket of snow, in a convex ring, 4096 yards and small plants (`PEN`). */
 export interface Clearing { ring: Float32Array; what: number; y?: number }
 export interface NearJob { id: number; type: 'near'; url: string; size: number; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[]; /** Bridges to straighten: a ring, a line and the heights along it. */ level?: Level[]; /** Greatest height of the ground at each point of its grid, in centimetres. */ cap?: Int16Array; /** Benches to turn: x, z, yaw. */ face?: number[][]; /** Ends of bridges to put right, in chunk metres. */ land?: number[][] }
 export interface Level { ring: Float32Array; line: number[]; y: number[][] }

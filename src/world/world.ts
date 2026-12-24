@@ -254,16 +254,16 @@ export class World {
     return Math.hypot(Math.max(x0 - this.fx, 0, this.fx - x0 - s), Math.max(z0 - this.fz, 0, this.fz - z0 - s));
   }
 
-  private clearings: { ring: [number, number][]; box: number[]; what: number; y?: number }[] = [];
+  private clearings: { ring: [number, number][]; box: number[]; what: number; y?: number; flat?: Float32Array }[] = [];
   /** Leave out mapped things inside a ring of world [x, z] corners. Call it while the module registers, before any chunk
    *  loads. `buildings` leaves out those whose middle is inside: the module then draws them itself, floor included, from
    *  a site with r: 'chunk'. `decks` leaves out platforms, footbridges and raised stairs, `doors` front doors and their steps. `rails` hides the
    *  railings of bridges, which still hold people: the module draws others. `raised` takes painted lines and slivers of sidewalk and
    *  lawn out of a road the module paves, above that many metres; with `beside` only what is drawn of slivers, where the module has a sidewalk.
-   *  `posts` leaves out the posts under a canopy. */
-  clearing(ring: [number, number][], o: { trees?: boolean; furniture?: boolean; cars?: boolean; buildings?: boolean; decks?: boolean; doors?: boolean; rails?: boolean; raised?: number; beside?: boolean; posts?: boolean } = {}) {
-    const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), { trees = true, furniture = true, cars = true, buildings = false, decks = false, doors = false, rails = false, raised, beside = false, posts = false } = o;
-    this.clearings.push({ ring, box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], what: (trees ? 1 : 0) | (furniture ? 2 : 0) | (cars ? 4 : 0) | (buildings ? 8 : 0) | (decks ? 16 : 0) | (doors ? 32 : 0) | (rails ? 64 : 0) | (raised === undefined ? 0 : beside ? 256 : 128) | (posts ? 512 : 0), y: raised });
+   *  `posts` leaves out the posts under a canopy. `swept` keeps the blanket of snow off a convex ring, `plants` yards and small plants off any. */
+  clearing(ring: [number, number][], o: { trees?: boolean; furniture?: boolean; cars?: boolean; buildings?: boolean; decks?: boolean; doors?: boolean; rails?: boolean; raised?: number; beside?: boolean; posts?: boolean; swept?: boolean; plants?: boolean } = {}) {
+    const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), { trees = true, furniture = true, cars = true, buildings = false, decks = false, doors = false, rails = false, raised, beside = false, posts = false, swept = false, plants = false } = o;
+    this.clearings.push({ ring, box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], what: (trees ? 1 : 0) | (furniture ? 2 : 0) | (cars ? 4 : 0) | (buildings ? 8 : 0) | (decks ? 16 : 0) | (doors ? 32 : 0) | (rails ? 64 : 0) | (raised === undefined ? 0 : beside ? 256 : 128) | (posts ? 512 : 0) | (swept ? 1024 : 0) | (plants ? PEN : 0), y: raised });
   }
   /** Whether a module paves the road at a point itself, on a ring of `raised` clearing. */
   paved(x: number, z: number) { return this.clearings.some((c) => c.what & 128 && inRing(new Float32Array(c.ring.flat()), x, z)); }
@@ -521,7 +521,10 @@ export class World {
   }
 
   /** How high the snow lies on soft ground at a spot, as it is drawn close by. People sink into it, birds stand on it. */
-  snow(x: number, z: number) { return this.green.depth(x, z, this.classAt(x, z)); }
+  snow(x: number, z: number) {
+    const d = this.green.depth(x, z, this.classAt(x, z));
+    return d && this.clearings.some((c) => c.what & 1024 && x > c.box[0] && x < c.box[1] && z > c.box[2] && z < c.box[3] && inRing((c.flat ??= new Float32Array(c.ring.flat())), x, z)) ? 0 : d;
+  }
 
   waterLevel(x: number, z: number, cls: number) {
     if (cls !== C.POND) return 0;

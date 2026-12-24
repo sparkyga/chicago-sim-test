@@ -54,12 +54,24 @@ export const course: Course = { base: [], clock: Array(24).fill(0), star: new Ma
 
 export const outline = (h: Hole): P2[] => h.patches.flatMap((p) => Array.from({ length: 13 }, (_, i) => [0, 0.5, 1].map((v) => p.at(i / 12, v))).flat());
 
+/** A lane in convex pieces, a hand's breadth wider than its felt: that far somebody sweeps the snow. */
+function pieces(h: Hole): P2[][] {
+  return h.patches.flatMap(({ nu, at }) => {
+    const gap = (a: P2, b: P2) => hypot(a[0] - b[0], a[1] - b[1]), wide = 0.1 / (gap(at(0, 0), at(0, 1)) || 1), mid = at(0.5, 0), a = at(0, 0), b = at(1, 0), bent = hypot(mid[0] - (a[0] + b[0]) / 2, mid[1] - (a[1] + b[1]) / 2) > 0.02;
+    if (gap(at(0, 1), at(1, 1)) < 0.01) return [Array.from({ length: 20 }, (_, i) => at(i / 20, 1 + wide))]; // all the way round
+    const n = bent ? max(3, Math.ceil(nu / 3)) : 1, long = 0.1 / (gap(at(0, 0.5), at(1, 0.5)) || 1), low = gap(at(0, -wide), at(0, 1)) > gap(at(0, 0), at(0, 1)) ? -wide : 0;
+    return Array.from({ length: n }, (_, i) => { const u = i ? i / n : -long, v = i === n - 1 ? 1 + long : (i + 1) / n; return [at(u, low), at(v, low), at(v, 1 + wide), at(u, 1 + wide)]; });
+  });
+}
+
 /** Trees whose trunks stand on or right beside a lane go; the others stay. Registered before the map loads. */
 export function clearCourse(g: Game) {
   for (const h of HOLES) {
     const q = outline(h), x = q.map((p) => p[0]), z = q.map((p) => p[1]), e = 1.15, X0 = min(...x) - e, X1 = max(...x) + e, Z0 = min(...z) - e, Z1 = max(...z) + e;
     g.world.clearing(([[X0, Z0], [X1, Z0], [X1, Z1], [X0, Z1]] as P2[]).map(([a, b]) => toWorld(h, a, b)), { furniture: false, cars: false });
+    for (const r of pieces(h)) g.world.clearing(r.map(([a, b]) => toWorld(h, a, b)), { trees: false, furniture: false, cars: false, swept: true });
   }
+  g.world.clearing([[1246.6, -1538.95], [1250.1, -1538.95], [1250.1, -1535.65], [1246.6, -1535.65]], { trees: false, furniture: false, cars: false, swept: true }); // no snow on the floor of the hut
   // Around the hut, and two small ones that hang into the first tee and the last lane.
   g.world.clearing([[1245.4, -1539.9], [1251.6, -1539.9], [1251.6, -1530.2], [1244.6, -1530.2]], { furniture: false, cars: false });
   g.world.clearing([[1244.8, -1549.2], [1252.8, -1549.2], [1252.8, -1546], [1244.8, -1546]], { furniture: false, cars: false });
