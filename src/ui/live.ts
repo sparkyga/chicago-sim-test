@@ -11,7 +11,7 @@ const DIRS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW'
 const CLOUD = 'M6.2 17.5h10.6a4 4 0 0 0 .6-7.95 5.6 5.6 0 0 0-10.8-1.2A4.6 4.6 0 0 0 6.2 17.5z';
 
 /** Sky condition as a small line icon. */
-function icon(kind: Weather['kind'], night: boolean) {
+export function icon(kind: Weather['kind'], night: boolean) {
   const g = svg('svg', { viewBox: '0 0 24 24', width: 24, height: 24, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' });
   const p = (d: string, o = {}) => g.append(svg('path', { d, ...o }));
   if (kind === 'clear') { if (night) p('M19.5 14.3A8 8 0 1 1 9.7 4.5a6.4 6.4 0 0 0 9.8 9.8z'); else { g.append(svg('circle', { cx: 12, cy: 12, r: 4.2 })); p('M12 2.6v2M12 19.4v2M2.6 12h2M19.4 12h2M5.4 5.4l1.4 1.4M17.2 17.2l1.4 1.4M5.4 18.6l1.4-1.4M17.2 6.8l1.4-1.4'); } return g; }

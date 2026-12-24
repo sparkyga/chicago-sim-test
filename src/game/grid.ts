@@ -49,8 +49,8 @@ export function gridAt(x: number, z: number): Address {
 /** The point of an address: `fromGrid(3600, 'N', 1060, 'W')` is the corner of Clark and Addison. */
 export const fromGrid = (ns: number, side: string, ew: number, dir: string): [number, number] => point(/^e/i.test(dir) ? -ew : ew, /^s/i.test(side) ? -ns : ns);
 
-/** Short code of a spot, for a link: "2436N-912W". */
-export const code = (x: number, z: number) => { const a = gridAt(x, z); return `${a.ns}${a.side}-${a.ew}${a.dir}`; };
+/** Short code of a spot, for a link: "2436N-912W". Exact, so it may use the numbers above 66 that no door has. */
+export const code = (x: number, z: number) => { const { w, n } = numbers(x, z), a = Math.round(n), b = Math.round(w); return `${Math.abs(a)}${a < 0 ? 'S' : 'N'}-${Math.abs(b)}${b < 0 ? 'E' : 'W'}`; };
 /** A pair of numbers as people write it: "2436N-912W", "2400 N 800 W", "800 w, 2400 n". Null if it is something else. */
 export function pair(t: string): [number, number] | null {
   const m = /^#?\s*(\d{1,4})\s*([nsew])[a-z]*[\s,/-]*(?:(?:and|at|&)\s+)?(\d{1,4})\s*([nsew])[a-z]*\s*$/i.exec(t.trim());
