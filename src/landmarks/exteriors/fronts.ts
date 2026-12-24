@@ -1,7 +1,7 @@
 /** Where the map puts someone who jumps to a place, and what they look at from there: [x, z, front x, front z]. Across the
  *  street from the front, on the sidewalk where there is one. Without an entry it is the open ground nearest to the pin. */
 export const FRONTS: Record<string, readonly [number, number, number, number]> = {
-  wrigley: [-553, -3012, -533.6, -3044.2], musicbox: [-1176.7, -3317.6, -1157.5, -3317], wieners: [525.7, -1124.4, 517.4, -1134.6], northbeach: [2067, 655, 2105, 706],
+  wrigley: [-553, -3012, -533.6, -3044.2], musicbox: [-1176.7, -3321, -1157.5, -3318], wieners: [525.7, -1124.4, 517.4, -1134.6], northbeach: [2067, 655, 2105, 706],
   murphys: [-371, -3223, -345, -3214], sluggers: [-496, -2963.5, -513, -2956], metro: [-712, -3325, -730, -3317], mercury: [-1179, -3358, -1157, -3360],
   clocktower: [696.1, -3525.8, 730, -3547], totem: [640, -3225, 627, -3219], aidsgarden: [1290, -2108.5, 1312, -2115.4], nettelhorst: [454.5, -2354.5, 441, -2362],
   alta: [-541, -3530, -542.5, -3585], hamlin: [-2353.5, -1776, -2358.5, -1783], birds: [857.5, -3216, 846.5, -3221.5], dogbeach: [792.4, -2808, 806, -2812.6], belmontharbor: [990, -2600, 900, -2640], diverseyharbor: [1354, -1056, 1250, -1090], legacywalk: [46, -2549, 50, -2600],
