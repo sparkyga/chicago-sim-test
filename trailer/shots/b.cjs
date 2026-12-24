@@ -222,7 +222,7 @@ module.exports = [
       if (t >= 0.03 && !this.on) { this.on = true; R.tap('Digit2'); } if (!t) this.camera(0);
       R.keys(...(t > 0.3 ? ['Space', 'ShiftLeft'] : [])); const v = sim.garage.current, P = sim.player; if (v && t > 0.3) { v.y = Math.max(v.y, this.y + (t < 1.5 ? 44 * ((t - 0.3) / 1.2) ** 2.1 : 44 + 34 * (t - 1.5))); P.y = v.y; } this.note = [P.y, sim.stage.camera.position.y]; },
     camera(t) {
-      const P = sim.player, y0 = this.y, top = y0 + 44, u = Math.max(0, (t - 1.35) / 1.98), up = u * u * (800 * u + 40);
+      const P = sim.player, y0 = this.y, top = y0 + 44, u = Math.max(0, (t - 1.35) / 1.8), up = u * u * (800 * u + 40);
       const [b, s, h, p, f] = this.way([[0, 2.9, 0.9, 1.0, 0.06, 60], [0.8, 2.7, 0.8, 1.8, -0.25, 64], [1.4, 2.2, 0.4, 3.2, -0.86, 68], [1.7, 1.5, 0.2, 3.6, -1.36, 71], [2.0, 0.6, 0, 3.6, -1.54, 73], [3.33, 0, 0, 3.6, -1.555, 74]], t), a = -2.9 + 0.1 * t + 0.42 * R.ease(u) * u;
       const x = P.x + Math.sin(a) * b + Math.cos(a) * s + 800 * u ** 5, z = P.z + Math.cos(a) * b - Math.sin(a) * s, y = P.y + h + up; R.look([x, y, z], [x - Math.sin(a) * Math.cos(p) * 10, y + Math.sin(p) * 10, z - Math.cos(a) * Math.cos(p) * 10], f); } },
 
