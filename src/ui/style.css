@@ -473,7 +473,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .w820 .hintline { display: none; }
 /* No room between the corners: a title stands below them. */
 body:not(.is-touch) .w820 .arrive { top: calc(18px + (max(var(--tl), var(--tr)) + 12px) * var(--ui)); }
-.h560 .note:nth-last-child(n+3), .h480 .note:nth-last-child(n+2) { display: none; }
+.h560 .notes .note:nth-last-child(n+3), .h480 .notes .note:nth-last-child(n+2) { display: none; }
 .w1360 .mid { bottom: calc(74px * var(--ui)); }
 /* The panel of a vehicle or a game needs the corner, so messages move above it. */
 /* The box with the keys ends where the messages begin. In a narrower window they stand above it. */
