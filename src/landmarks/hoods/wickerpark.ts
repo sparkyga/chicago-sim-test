@@ -2,6 +2,7 @@ import type { Game } from '../../game/game';
 import { clear, clearWall, group, type Kit } from '../exteriors/kit';
 import { bethlehem, damenChurch, lutheran, stPaul } from './wickerpark-churches';
 import { burr, clemente, josephinum, pritzker, sabin } from './wickerpark-modern';
+import { dean, park529, walshTower } from './wickerpark-parks';
 import { deDiego } from './wickerpark-schools';
 import { brownstone, gehrke, kirkeby, lookout, mustard, nelson, rapp, runge, thorp, weinhardt } from './wickerpark-villas';
 
@@ -22,4 +23,6 @@ export function wickerpark(g: Game) {
   for (const [id, x, z, r, f] of [['rapp', -2443, 1401, 8, rapp], ['thorp', -2662, 881, 5, thorp], ['gehrke', -2632.5, 881, 5, gehrke], ['nelson', -2618, 880, 5, nelson], ['kirkeby', -2602.5, 881, 5, (k) => kirkeby(k, -2602.2, 886)], ['runge', -2604, 1155, 7, runge], ['weinhardt', -2599.4, 1214, 6, weinhardt], ['brownstone', -2363.8, 1151, 5, brownstone], ['mustard', -2503, 1121.4, 6, mustard], ['lookout', -2565, 1156, 5, lookout]] as [string, number, number, number, (k: Kit) => void][]) {
     clear(g, x, z, r, whole); clear(g, x, z, 13.5, { furniture: false, doors: true, trees: false }); group(g, `villa:${id}`, x, z, 'chunk', f);
   }
+  clear(g, -1544.6, 658.5, 4); group(g, 'walshtower', -1544.6, 660, 160, walshTower);
+  clear(g, -1717.4, 1465.6, 9); clear(g, -1744.6, 1429.6, 2.5); group(g, 'dean', -1722, 1450, 150, dean); clear(g, -2674.6, 851.6, 2.5); group(g, 'park529', -2674.6, 851.6, 120, park529);
 }

@@ -4,11 +4,10 @@ import { win } from '../exteriors/facade';
 import { box, write, type Kit, type Place } from '../exteriors/kit';
 import { bar } from '../exteriors/roofs';
 import { rnd, words } from '../exteriors/townhouses';
+import { flagpole } from './parts';
 
 const B = M.BRICK, ST = M.STONE, CUT = M.CONCRETE, G = M.GLOSS, Q = Math.PI / 2;
 const sheet = (S: Shape, x: number, a: number, b: number, lo: number, hi: number, c: number, m = 0) => S.quad([x, lo, b], [x, lo, a], [x, hi, a], [x, hi, b], c, m);
-/** A bare flagpole. */
-const pole = (p: Place, x: number, z: number, h: number) => { const D = p.draw; D.cyl(x, z, p.under(x, z), h, 0.09, 0.05, 8, 0xb9bcbc, G); D.ball(x, h + 0.08, z, 0.14, 0.14, 0.14, 8, 0xc9a24a, G); p.post(x, z, 0.12, 0, h); };
 
 /** Roberto Clemente, 1974, after a photo of 2006: seven floors of windows over brick in a grey steel grid, five bays by eight, on columns over an open ground floor. */
 export function clemente(k: Kit) {
@@ -26,7 +25,7 @@ export function clemente(k: Kit) {
     const m = l - 12; D.box(-5.45, 2.2, 0, 0.1, 4.5, m, 0x2b3238, M.GLASS, 'k'); for (let i = 0; i <= m / 2.2; i++) sheet(D, -5.38, -m / 2 + i * 2.2 - 0.05, -m / 2 + i * 2.2 + 0.05, 0, 4.6, STEEL); p.frame();
   }
   for (let i = 0; i <= 8; i++) for (let j = 0; j <= 5; j++) { if (i % 8 && j % 5) continue; const z = -W / 2 + (W * i) / 8, x = -(L * j) / 5, u = x + (j === 0 ? -0.35 : j === 5 ? 0.35 : 0), v = z + (i === 0 ? 0.35 : i === 8 ? -0.35 : 0); D.box(u, Y / 2 - 0.2, v, 0.7, Y + 0.5, 0.7, STEEL, 0, 'tb'); D.box(u, 0.9, v, 0.76, 2, 0.76, 0x9f9686, CUT, 'b'); p.block([[u - 0.35, v - 0.35], [u + 0.35, v - 0.35], [u + 0.35, v + 0.35], [u - 0.35, v + 0.35]], -0.3, Y); }
-  pole(p, 7, -W / 2 + 12, 16);
+  flagpole(p, { x: 7, z: -W / 2 + 12, h: 15, flag: 'us' });
   { const q = k.at(-3042.5, 1903, Math.PI + 0.5), E = q.draw; E.cyl(0, 0, -0.3, 3.2, 0.16, 0.16, 8, 0x2c3f9a); q.post(0, 0, 0.2, 0, 3); E.box(0, 4.3, 0, 0.5, 2.3, 4, 0x2743a3); q.board(3.6, 2.1, (c, w, h) => { box(c, 0, 0, w, h, '#2743a3'); box(c, w * 0.02, h * 0.04, w * 0.96, h * 0.5, '#f4f4f0'); write(c, 'ROBERTO CLEMENTE', w / 2, h * 0.17, w * 0.84, h * 0.16, '#26356f'); write(c, 'HIGH SCHOOL', w / 2, h * 0.4, w * 0.84, h * 0.2, '#26356f'); box(c, w * 0.02, h * 0.6, w * 0.96, h * 0.35, '#15161c'); write(c, 'GO WILDCATS', w / 2, h * 0.78, w * 0.86, h * 0.2, '#ffb03a', { lit: true }); }, 0.27, 4.3, 0, { both: false, px: 60, key: 'clem' }); q.board(3.6, 2.1, (c, w, h) => { box(c, 0, 0, w, h, '#2743a3'); write(c, 'CLEMENTE', w / 2, h / 2, w * 0.86, h * 0.34, '#f4f4f0'); }, -0.27, 4.3, 0, { a: Math.PI, px: 50, key: 'clemb' }); }
 }
 
@@ -88,5 +87,5 @@ export function sabin(k: Kit) {
   words(p, 'ALBERT · R · SABIN · SCHOOL', X + 0.03, 12.35, 0, 17, 0.95, '#7d735c', '#d9cfba', { weight: 700 });
   sheet(D, 0.1, -w / 2, w / 2, -0.4, 11.2, 0xb9ae96, CUT); const n = 7, s = w / n; for (let i = 0; i < n; i++) { const z = -w / 2 + s * (i + 0.5); if (i > 0 && i < n - 1) { D.box(0.18, 1.25, z, 0.1, 2.9, 1.9, 0x2f6a5c, M.BOARDS, 'kb'); D.box(0.2, 2.8, z, 0.2, 0.24, 2.3, L, CUT, 'k'); } else win(D, 0.12, 1, z, 1.7, 1.9, { cols: 2, rows: 2, trim: L, frame: 0x5a5344 }); win(D, 0.12, 3.6, z, 2, 3.2, { cols: 3, rows: 3, trim: L, frame: 0x5a5344, lit: i % 2 > 0, bar: 0.08 }); D.box(0.16, 7.2, z, 0.14, 0.6, 2.2, 0x9c927c, CUT, 'k'); win(D, 0.12, 7.8, z, 2, 2.8, { cols: 3, rows: 2, trim: L, frame: 0x5a5344, lit: i % 3 > 0, bar: 0.08 }); }
   for (let i = 1; i < n; i++) { const z = -w / 2 + s * i, x = X - 0.75; D.box(x, 0.1, z, 1.45, 0.7, 1.45, L, CUT, 'b'); D.cyl(x, z, 0.45, 0.7, 0.7, 0.62, 14, L, CUT); D.cyl(x, z, 0.7, 10.3, 0.58, 0.49, 14, 0xe0d7c3, CUT, false); for (const u of [-0.52, 0.52]) { D.cyl(x, z + u, 9.95, 10.5, 0.02, 0.02, 3, L); D.box(x, 10.35, z + u, 1.15, 0.5, 0.42, L, CUT); D.disc(x + 0.59, 10.32, z + u, 0.27, 10, 0xbdb29a, CUT); } D.box(x, 10.82, z, 1.3, 0.44, 1.35, L, CUT); p.bump(x - 0.6, x + 0.6, z - 0.6, z + 0.6, -0.3, 11); }
-  D.box(X / 2 + 0.6, -0.1, 0, X + 1.4, 0.34, W + 0.4, 0xb9b09c, CUT, 'b'); p.frame(); pole(p, 14, 9, 12);
+  D.box(X / 2 + 0.6, -0.1, 0, X + 1.4, 0.34, W + 0.4, 0xb9b09c, CUT, 'b'); p.frame(); flagpole(p, { x: 14, z: 9, h: 11, flag: 'both' });
 }
