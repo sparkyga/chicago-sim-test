@@ -195,7 +195,7 @@ export class Vehicle {
   /** Move a boat past the shore, docks and walls. It slides along them, turns with them, and is never left where it cannot float. */
   private glide(h: number, q: Drive) {
     const W = this.world, ox = this.x, oz = this.z;
-    if (this.drift) this.ease(h); else {
+    if (this.drift) this.ease(h, q); else {
       this.x += this.vx * h; this.z += this.vz * h;
       // The way the rudder turns the hull. What it lies against shoves it off then, and does not turn it back.
       this.helm = Math.abs(q.side) > 0.3 ? Math.sign(q.side) * (this.speed < -0.3 ? -1 : 1) : 0;
@@ -218,7 +218,7 @@ export class Vehicle {
   private helm = 0;
   private idle = 0;
   private mark: [number, number, number] = [0, 0, 0];
-  private drift: { to: [number, number, number]; t: number } | null = null;
+  private drift: { to: [number, number, number]; t: number; way: number } | null = null;
 
   /** Is there water under the whole hull, and room for it? */
   private floats(x: number, z: number, yaw: number) { const s = Math.sin(yaw), c = Math.cos(yaw); return this.def.off.every((o) => this.afloat(x - s * o, z - c * o)); }
@@ -260,7 +260,7 @@ export class Vehicle {
     if (this.idle < 2) return;
     this.idle = 0;
     const to = this.wayOff(boat ? 14 : 8, Math.sign(q.fwd) || 1, Math.abs(q.fwd) > 0.3 ? 0 : this.helm);
-    if (to) this.drift = { to, t: 0 };
+    if (to) this.drift = { to, t: 0, way: Math.sign(q.fwd) };
   }
   /** Nearest pose with a clear run the way one wants to go, preferring little turning. Land vehicles may also back out. With `turn`, for a boat that only wants to turn (1 left, -1 right), the nearest one that far round. */
   private wayOff(far: number, way: number, turn = 0): [number, number, number] | null {
@@ -277,8 +277,9 @@ export class Vehicle {
     }
     return best;
   }
-  /** Drift to such a place, slowly, whatever is in between. */
-  private ease(h: number) {
+  /** Drift to such a place, slowly, whatever is in between. Whoever wants the other way now gets it, as soon as the hull has room. */
+  private ease(h: number, q: Drive) {
+    if (Math.abs(q.fwd) > 0.3 && Math.sign(q.fwd) !== this.drift!.way && this.drift!.t > 0.2 && (this.def.kind === 'water' ? this.floats(this.x, this.z, this.yaw) : this.fits(this.x, this.z, this.yaw, this.y) !== null)) { this.drift = null; this.idle = 0; return; }
     const D = this.drift!, [x, z, a] = D.to, dx = x - this.x, dz = z - this.z, l = Math.hypot(dx, dz), da = Math.atan2(Math.sin(a - this.yaw), Math.cos(a - this.yaw)), v = Math.min(l / h, 1.6);
     this.vx = l > 1e-3 ? (dx / l) * v * 0.2 : 0; this.vz = l > 1e-3 ? (dz / l) * v * 0.2 : 0;
     if (l > 1e-3) { this.x += (dx / l) * v * h; this.z += (dz / l) * v * h; }
@@ -292,7 +293,7 @@ export class Vehicle {
 
   private step(h: number, q: Drive) {
     const k = this.def.kind;
-    if (this.drift) { this.ease(h); const f = this.world.floor(this.x, this.z, this.y + 1.2); if (f.kind !== 'water') this.y += (f.y - this.y) * (1 - Math.exp(-10 * h)); this.vy = 0; return; }
+    if (this.drift) { this.ease(h, q); const f = this.world.floor(this.x, this.z, this.y + 1.2); if (f.kind !== 'water') this.y += (f.y - this.y) * (1 - Math.exp(-10 * h)); this.vy = 0; return; }
     if (k === 'ground' || k === 'hover') { const { x, z } = this; if (k === 'ground') this.stepGround(h, q); else this.stepSlide(h, q); if (this.live) this.wedged(h, q, Math.hypot(this.x - x, this.z - z) / h); return; }
     this.stepAir(h, q);
   }

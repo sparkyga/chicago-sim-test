@@ -613,7 +613,7 @@ export class Game {
     if (P.climb && !pack) {
       this.faceYaw = Math.atan2(-P.climb.dir[0], -P.climb.dir[1]);
       R.position.set(P.x, P.y, P.z); R.rotation.set(0, this.faceYaw + Math.PI / 2, 0);
-      A.update(dt, 'ride', 0, { pose: climbPose(P.climb, P.x, P.y, P.z) });
+      A.update(dt, 'ride', 0, { pose: climbPose(P.climb, P.x, P.y, P.z), exact: true });
       return;
     }
     const sp = Math.hypot(P.vx, P.vz), aim = this.first || (pack && !v!.grounded) ? P.yaw : sp > 0.4 ? Math.atan2(-P.vx, -P.vz) : this.faceYaw;

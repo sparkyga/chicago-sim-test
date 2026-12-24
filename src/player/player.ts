@@ -21,6 +21,7 @@ export class Player {
   /** Where one stood in the last few metres on foot, to step back to out of a gap that has no way out. */
   private trail: [number, number, number][] = [];
   private pushing = 0;
+  private urged = 0;
   /** Wedged in with no place to step back to. Whoever says so on the screen takes it down again. */
   stuck = false;
   private was = { x: 0, y: 0, z: 0 };
@@ -114,7 +115,7 @@ export class Player {
   }
 
   private start(c: Climb, pace: number) {
-    if (c.kind === 'vault') { c.speed = Math.max(1.5, pace * 0.92); c.time = Math.max(0.3, Math.min(0.55, Math.hypot(c.to[0] - c.from[0], c.to[2] - c.from[2]) / Math.max(3.4, pace))); } else c.speed = 1;
+    if (c.kind === 'vault') { c.speed = Math.max(1.5, pace * 0.92); c.time = Math.max(0.3, Math.min(0.55, Math.hypot(c.to[0] - c.from[0], c.to[2] - c.from[2]) / Math.max(3.4, pace))); } else c.speed = c.kind === 'step' ? Math.max(1.2, Math.min(2.4, pace * 0.6)) : 1.2;
     if (c.ladder) c.speed = 0;
     this.climb = c;
     this.ahead = false;
@@ -177,13 +178,12 @@ export class Player {
   /** Keep the last places in mind, and step back to one if there is no way on, back or up from here. */
   private remember(dt: number, pushes: boolean) {
     const T = this.trail, l = T[T.length - 1];
-    if (!l || Math.hypot(this.x - l[0], this.z - l[1]) > 0.5) { this.pushing = 0; if (this.grounded) { T.push([this.x, this.z, this.y]); if (T.length > 16) T.shift(); } return; }
+    if (!l || Math.hypot(this.x - l[0], this.z - l[1]) > 0.5) { this.pushing = this.urged = 0; if (this.grounded) { T.push([this.x, this.z, this.y]); if (T.length > 16) T.shift(); } return; }
     if (!pushes || this.swimming || (this.pushing += dt) < 1.2) return;
     this.pushing = 0.4;
     for (const jump of [false, true]) for (let k = 0; k < 8; k++) if (this.leads(Math.cos((k * Math.PI) / 4), Math.sin((k * Math.PI) / 4), jump)) return;
-    // Held by something one can climb: then Space is the way on.
-    const W = this.world, s = W.surface(this.x, this.z);
-    for (let k = 0; k < 8; k++) if (scout(W, this.x, this.y, this.z, Math.cos((k * Math.PI) / 4), Math.sin((k * Math.PI) / 4), 0.5, REACH, s.water && this.y < s.y - 0.9)) { this.ahead = true; return; }
+    // Held by something one can climb: then Space is the way on, and for whoever does not see that, a step back a little later.
+    if (this.ahead && (this.urged += 0.8) < 2.5) return;
     const { x, y, z } = this;
     while (T.length) {
       const [u, w, v] = T.pop()!;
@@ -192,6 +192,9 @@ export class Player {
       if ([0, 2, 4, 6].some((k) => this.leads(Math.cos((k * Math.PI) / 4), Math.sin((k * Math.PI) / 4), false))) return;
     }
     Object.assign(this, { x, y, z });
+    // No way back either: up, wherever that goes.
+    const W = this.world, s = W.surface(x, z);
+    for (let k = 0; k < 8; k++) { const c = scout(W, x, y, z, Math.cos((k * Math.PI) / 4), Math.sin((k * Math.PI) / 4), 0.5, REACH, s.water && y < s.y - 0.9); if (c) { this.start(c, 0); return; } }
     this.pushing = -8;
     this.stuck = true;
   }
