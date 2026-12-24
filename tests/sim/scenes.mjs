@@ -81,7 +81,7 @@ export const SCENES = {
   async eyeswieners(s) { await SCENES.wieners(s); s.store.data.camera.foot = 'first'; s.player.pitch = -0.2; s.run(0.8); return { length: 1.5 }; },
   async putter(s) { await take(s, 'Take a putter', 1246.2, -1537.2, { r: 2 }); keys(s, ['KeyS']); s.run(0.8); return { length: 1 }; },
   /** The same things as below, in first person. */
-  ...Object.fromEntries(['fish', 'bat', 'hoops', 'putt', 'seat', 'carousel', 'swing'].map((id) => [`eyes${id}`, async (s) => { const r = await SCENES[id](s); s.store.data.camera.foot = s.store.data.camera.ride = 'first'; s.player.pitch = -0.8; s.run(0.1); return r; }])),
+  ...Object.fromEntries(['fish', 'bat', 'hoops', 'tennis', 'bags', 'putt', 'drive', 'skip', 'seat', 'loft', 'carousel', 'swing', 'slide', 'towel', 'guard', 'lounger', 'stool', 'helm', 'milk', 'hang'].map((id) => [`eyes${id}`, async (s) => { const r = await SCENES[id](s); s.store.data.camera.foot = s.store.data.camera.ride = 'first'; s.player.pitch = -0.8; s.run(0.1); return r; }])),
   eyestrain: aboard(true), eyestrainwalk: aboard(false),
   eyestand: eyes([], -0.95), eyeswalk: eyes(['KeyW'], -0.75), eyesrun: eyes(['KeyW', 'ShiftLeft'], -0.5), eyesdown: eyes(['KeyW'], -1.5), eyesaside: eyes(['KeyD'], -1.1), eyeslevel: eyes(['KeyW', 'ShiftLeft'], -0.05),
   eyesfly: eyes(['KeyW'], -0.9, async (s) => { s.garage.summon('jetpack'); s.run(0.4); keys(s, ['Space']); s.run(1.2); keys(s, ['Space'], false); }),

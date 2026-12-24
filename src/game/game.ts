@@ -65,6 +65,8 @@ export interface Act {
   update: (dt: number) => void;
   /** Place the camera. Return false to use the normal walking camera. */
   view?: (dt: number, cam: THREE.PerspectiveCamera) => boolean | 'own';
+  /** In first person the player sees their own body if it is about where the camera is. Not in an act that draws arms of its own: there the figure only throws its shadow. */
+  arms?: boolean;
   /** Avatar pose while it runs. Null hides the avatar. */
   pose?: (dt: number) => void;
   /** Called when a teleport or a restart ends it. */
@@ -549,7 +551,7 @@ export class Game {
     if (this.act && this.studio !== null) { R.position.set(P.x, P.y, P.z); R.rotation.set(0, P.yaw + Math.PI / 2, 0); A.update(dt, 'stand', 0); return; } // to change clothes one stands up
     this.own = false;
     if (this.act) { if (this.act.pose) this.act.pose(dt); else R.visible = false; return; }
-    this.shift.on = false;
+    this.shift.on = false; { const e = this.peer; e.a = e.b = e.y = e.x = e.z = 0; }
     if (v && !pack) {
       const seat = v.riderPose();
       A.root.visible = !!seat && v.age > 0.1;
@@ -587,20 +589,26 @@ export class Game {
     A.update(dt, gait, sp, { vy: P.vy, high: gait === 'fly' ? P.y - this.world.floor(P.x, P.z, P.y).y : undefined, over: this.emote?.over ?? null, ...eyes });
   }
 
-  /** For an act that looks through the player's eyes: the figure, posed already, goes under them. Call it in `view` and return what it gives, then all of the body is drawn but the
-   *  head. An act that leaves the camera where it always is, such as a seat, gets this by itself. `eye` is where the camera is; `walks` is for somebody who takes steps, whose feet
-   *  must not follow every move of the neck. */
-  under(dt = 0, eye: { x: number; y: number; z: number } | null = null, walks = false): 'own' | true {
-    const { player: P, avatar: A, shift: s } = this, R = A.root, n = A.joint('neck', this.neck), v = this.eye.set(1, 0, 0).applyQuaternion(R.quaternion), l = Math.hypot(v.x, v.z) || 1, ax = v.x / l, az = v.z / l;
+  /** Puts the figure, posed already, under the camera, for an act that looks through the player's eyes: `return g.under(dt, cam.position)` at the end of its `view`. Then all of the
+   *  body is drawn but the head. `walks` is for somebody who takes steps, whose feet must not follow every move of the neck. An act that leaves the camera where it always is, such
+   *  as a seat, gets all this by itself. Its hands and feet are on something, so there the eyes go to where the head is, and the body only makes up for what is left of the way. */
+  under(dt: number, eye: { x: number; y: number; z: number } | null = null, walks = false): 'own' | true {
+    const { player: P, avatar: A, shift: s, peer: e } = this, R = A.root, n = A.joint('neck', this.neck), o = R.scale.x, v = this.eye.set(1, 0, 0).applyQuaternion(R.quaternion), l = Math.hypot(v.x, v.z) || 1, ax = v.x / l, az = v.z / l;
     // The eyes are in front of the neck and above it, also on a swing that tips.
-    const o = R.scale.x; v.set(n[0] * o + 0.13, n[1] * o + 0.18, n[2] * o).applyQuaternion(R.quaternion).add(R.position);
-    const x = (eye?.x ?? P.x) - v.x, y = (eye?.y ?? P.eyeY) - v.y, z = (eye?.z ?? P.z) - v.z, a = x * ax + z * az, b = z * ax - x * az, k = walks && s.on ? 1 - Math.exp(-2.5 * dt) : 1;
-    if (!R.visible || Math.hypot(a, b) > 0.45 || Math.abs(y) > 0.35) { R.visible = s.on = false; return true; } // it is somewhere else
-    s.a += (a - s.a) * k; s.b += (b - s.b) * k; s.y += (y - s.y) * k; s.on = true;
+    v.set(n[0] * o + 0.13, n[1] * o + 0.18, n[2] * o).applyQuaternion(R.quaternion).add(R.position);
+    const x = (eye?.x ?? P.x) - v.x, y = (eye?.y ?? P.eyeY) - v.y, z = (eye?.z ?? P.z) - v.z, a = x * ax + z * az, b = z * ax - x * az;
+    if (!R.visible || Math.hypot(a, b) > 0.5 || Math.abs(y) > 0.35) { R.visible = s.on = false; e.a = e.b = e.y = e.x = e.z = 0; return true; } // it is somewhere else
+    if (eye) { const k = walks && s.on ? 1 - Math.exp(-2.5 * dt) : 1; s.a += (a - s.a) * k; s.b += (b - s.b) * k; s.y += (y - s.y) * k; } else {
+      const k = 1 - Math.exp(-3.5 * dt);
+      e.a -= (a + e.a) * k; e.b -= (b + e.b) * k; e.y -= (y + e.y) * k; e.x = ax * e.a - az * e.b; e.z = az * e.a + ax * e.b;
+      s.a = a + e.a; s.b = b + e.b; s.y = y + e.y;
+    }
+    s.on = true;
     R.position.x += ax * s.a - az * s.b; R.position.y += s.y; R.position.z += az * s.a + ax * s.b;
     return 'own';
   }
-  private readonly shift = { a: 0, b: 0, y: 0, on: false };
+  /** How far the figure is moved for that: ahead, to the right, up. And how far the eyes have gone to meet it: the same, and in the world. */
+  private readonly shift = { a: 0, b: 0, y: 0, on: false }; private readonly peer = { a: 0, b: 0, y: 0, x: 0, z: 0 };
   /** The figure is drawn as the player's own body, without its head. How far it stands behind the camera and how much higher. */
   private own = false; private back = 0.13; private lift = 0; private neck: [number, number, number] = [0, 0, 0];
   /** The eyes of a rider in the frame of the vehicle, and where their neck is on average from side to side. */
@@ -631,7 +639,7 @@ export class Game {
     }
     const fast = Math.min(1, Math.hypot(P.vx, P.vz) / 45) * (v ? 14 : 4), want = zoom ? 24 - this.settings.fov : fast;
     if (first && near.k && !zoom) this.lean(dt); else if (this.leant = false, Math.abs(stage.zoom - want) > 0.05) { stage.zoom += (want - stage.zoom) * (1 - Math.exp(-9 * dt)); stage.lens(); }
-    if (first && this.act?.pose) this.own = this.under() === 'own';
+    if (first && this.act?.pose && !this.act.arms) this.own = this.under(dt) === 'own';
     this.avatar.ghost(first ? (v && !pack || this.own ? 'own' : 'all') : rig.dist && rig.dist < 0.9 ? 'all' : 'none');
     this.hud.dot(first || (pack && !v!.grounded) || zoom);
     if (first) {
@@ -648,8 +656,8 @@ export class Game {
         rig.first(this.eye.x, this.eye.y, this.eye.z, P.yaw, P.pitch, v.def.kind === 'ground' ? -v.roll * 0.35 : -v.roll * 0.6);
       } else {
         // Whoever looks down bends the neck: the eyes come forward and a little lower.
-        const s = this.swaying(dt), t = Math.min(1, Math.max(0, (-P.pitch - 0.3) / 1.1)), d = this.own ? t * t * (3 - 2 * t) : 0, sin = Math.sin(P.yaw), cos = Math.cos(P.yaw);
-        rig.first(P.x - sin * 0.1 * d + cos * s.x, P.eyeY - 0.05 * d + s.y, P.z - cos * 0.1 * d - sin * s.x, P.yaw, P.pitch);
+        const s = this.swaying(dt), t = Math.min(1, Math.max(0, (-P.pitch - 0.3) / 1.1)), d = this.own ? t * t * (3 - 2 * t) : 0, sin = Math.sin(P.yaw), cos = Math.cos(P.yaw), e = this.peer;
+        rig.first(P.x - sin * 0.1 * d + cos * s.x + e.x, P.eyeY - 0.05 * d + s.y + e.y, P.z - cos * 0.1 * d - sin * s.x + e.z, P.yaw, P.pitch);
       }
     } else if (v && !pack) rig.third(dt, v.x, v.y + v.def.cam[1], v.z, P.yaw, P.pitch, v.def.cam[0]);
     else rig.third(dt, P.x, P.eyeY - EYE + 1.55, P.z, P.yaw, P.pitch, pack ? 4.8 : 3.4, 0.32);
