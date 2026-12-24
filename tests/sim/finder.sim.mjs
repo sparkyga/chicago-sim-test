@@ -63,21 +63,21 @@ t.ok(existsSync('public/data/ways.bin') && F.router.surveyed && F.router.worst <
 { const N = G.street.net, R = F.router, S = R.scout, w = S.w, B = W.play, fresh = S.bits.slice(); S.bits.fill(0); // only what the survey says, not what was felt out on the walks above
   const inside = (x, z) => { let c = false; for (let a = 0, b = B.length - 2; a < B.length; b = a, a += 2) if (B[a + 1] > z !== B[b + 1] > z && x < B[a] + ((z - B[a + 1]) * (B[b] - B[a])) / (B[b + 1] - B[a + 1])) c = !c; return c; };
   R.now('foot', [0, 0], [30, 30]); const M = [...R.maps].find(([k]) => k.startsWith('foot'))[1], flat = [];
-  /** Is there a way beside this line, at most three squares off, from its first point to its last? */
+  /** Is there a way beside this line, at most three squares off, from its first point to its last? Below a bridge it may go by a link, as routes do. */
   const follow = (p) => {
     const line = []; for (let a = 0; a + 3 < p.length; a += 2) { const dx = p[a + 2] - p[a], dz = p[a + 3] - p[a + 1], m = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 2)); for (let e = 0; e <= m; e++) { const x = p[a] + (dx * e) / m, z = p[a + 1] + (dz * e) / m; if (inside(x, z) && W.past(x, z)[0] < -12) line.push([x, z]); } }
     if (line.length < 8) return null;
     const zone = new Set(), [from, to] = [line[0], line[line.length - 1]].map(([x, z]) => S.at(x, z)), near = (k, t) => Math.max(Math.abs((k % w) - (t % w)), Math.abs(((k / w) | 0) - ((t / w) | 0))) <= 2;
     for (const [x, z] of line) { const k = S.at(x, z); if (k >= 0) for (let u = -3; u <= 3; u++) for (let v = -3; v <= 3; v++) zone.add(k + u + v * w); }
     const stack = [...zone].filter((k) => M[k] && near(k, from)), seen = new Set(stack);
-    while (stack.length) { const k = stack.pop(); if (near(k, to)) return ''; for (let d = 0; d < 8; d++) { const t = k + DX[d] + DZ[d] * w; if (zone.has(t) && !seen.has(t) && M[t] && S.open(k, d)) { seen.add(t); stack.push(t); } } }
+    while (stack.length) { const k = stack.pop(); if (near(k, to)) return ''; for (let d = 0; d < 8; d++) { const t = k + DX[d] + DZ[d] * w; if (zone.has(t) && !seen.has(t) && M[t] && S.open(k, d)) { seen.add(t); stack.push(t); } } for (const [t] of S.links.get(k) ?? []) if (zone.has(t) && !seen.has(t) && M[t]) { seen.add(t); stack.push(t); } }
     return gridAt(...line[line.length >> 1]).text;
   };
   const all = (n, take) => { const l = []; for (let q = 0; q < n; q++) if (take(q)) { const e = follow(flat); if (e !== null) l.push(e); } return [l.length, l.filter(Boolean)]; };
   const [streets, shut] = all(N.links, (q) => N.kind[q] > RAMP && (N.street(q, flat), true)), [walks, gone] = all(N.walks, (q) => (N.trace(q, flat), true));
-  // Three streets have a building across them in this city: a passage through a terrace, and two skywalks that the map draws down to the ground.
-  const known = [['2725 N, 1511 W', 'Greenview Passage'], ['2823 N, 310 W', 'Commonwealth at the hospital'], ['1200 N, 2331 W', 'Division at the school']], odd = [...shut, ...gone].filter((e) => !known.some(([q]) => q === e));
-  t.ok(streets > 2000 && walks > 7000 && !odd.length, `${streets - shut.length} of ${streets} streets and ${walks - gone.length} of ${walks} sidewalks can be followed from end to end, ${shut.length - odd.length} have a building across them${odd.length ? `; not explained: ${odd.slice(0, 12).join('; ')}` : ''}`);
+  // A passage through a terrace, and two skywalks that the map draws down to the ground. And one path below a bridge that has a bend, so it is no link: 220 m round it instead of 87.
+  const known = [['2725 N, 1511 W', 'Greenview Passage'], ['2823 N, 310 W', 'Commonwealth at the hospital'], ['1200 N, 2331 W', 'Division at the school'], ['2743 N, 100 W', 'the path below the bridge at the mouth of Diversey Harbor']], odd = [...shut, ...gone].filter((e) => !known.some(([q]) => q === e));
+  t.ok(streets > 2000 && walks > 7000 && !odd.length, `${streets - shut.length} of ${streets} streets and ${walks - gone.length} of ${walks} sidewalks can be followed from end to end, the others are known: ${known.filter(([q]) => [...shut, ...gone].includes(q)).map(([, n]) => n).join(', ')}${odd.length ? `; not explained: ${odd.slice(0, 12).join('; ')}` : ''}`);
   // Two levels: a trail beside the expressway bridge, a path below a street bridge, a trail on a deck over a street.
   const two = [['the trail over the mouth of Diversey Harbor', [1514, -1425], [1514, -1350], 130], ['the path below the Damen Avenue Bridge', [-2353, -943], [-2317, -919], 80], ['the 606 over a street', [-2467, 635], [-2515, 650], 80]].map(([n, a, b, most]) => { const l = R.now('foot', a, b), m = l ? Math.round(span(l)) : 9999; return [`${n} ${m} m`, m <= most]; });
   t.ok(two.every(([, ok]) => ok), `where two levels cross: ${two.map(([n]) => n).join(', ')}`);

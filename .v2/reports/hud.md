@@ -56,7 +56,7 @@ TESTS
 
 ## What others must know
 
-- **After the last merge of anything that changes ground, buildings, bridges, fences or hand-built places: `node tests/tools/ways.mjs`** (LAST minutes, four processes), then `node tests/sim/run.mjs finder`, and commit `public/data/ways.bin`. The suite follows every street and sidewalk from end to end and names those with a wall across them. Without a new survey routes may lead against new walls until the player is near.
+- **After the last merge of anything that changes ground, buildings, bridges, fences or hand-built places: `node tests/tools/ways.mjs`** (LAST minutes, four processes), then `node tests/sim/run.mjs finder`, and commit `public/data/ways.bin`. For a single place `node tests/tools/ways.mjs --near x z 200` does it in one or two minutes. The suite follows every street and sidewalk from end to end and names those with a wall across them. Without a new survey routes may lead against new walls until the player is near; if the size of the map changes, the old file is not used at all.
 - A new box over the picture: see "On the screen" in `docs/building.md`. In short: `rgb(23 37 47 / calc(.9 * var(--back, 1)))`, `scale: var(--ui, 1)`, its class in `ORDER` of `screen.ts` and in `tests/browser/screens.cjs`. `position: fixed` inside `.mid` no longer works, because `.mid` is scaled; `hawk.css` shows what to do.
 - `game.photo()` opens photo mode. While it is on, `game.frame` does not run; `game.hold` keeps lamps and rooms right.
 - New settings need a line in `RANGE` or `ONE_OF` (`src/core/settings.ts`).
