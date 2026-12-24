@@ -51,7 +51,11 @@ vec2 rainRings(vec2 w, float cell) {
   }
   return o;
 }
-const vec3 LAMP = vec3(1.0, 0.72, 0.42);
+/** The light of all lamps together on walls far away: it stays as it is. */
+const vec3 AMBER = vec3(1.0, 0.72, 0.42);
+const vec3 LAMP = vec3(1.0, 0.72, 0.42); // patch.ts makes a variable of it, for lamps of another color
+/** Share of light blue lamps here. */
+float blue_ = 0.0;
 vec3 lampLight(vec3 albedo, vec2 w, float above) {
   if (uNight <= 0.0) return vec3(0.0);
   float l = auxAt(w).x; l *= mix(0.62, 1.5, smoothstep(0.25, 0.95, l)); // pools, and dusk between them

@@ -2,7 +2,7 @@
 // on foot, on the ground, free to walk, the same view, nothing left on the screen, in the hands or in the scene. Used by the suites meet, flights and seats.
 //   SIM_ONLY=bat,fish node tests/sim/run.mjs meet      only some of them; SIM_LOG=1 tells more
 import { boot, pause, suite } from './boot.mjs';
-import { SCENES } from './scenes.mjs';
+import { FREE, SCENES } from './scenes.mjs';
 
 export async function meet(title, all, radius = 200) {
   const part = process.env.SIM_ONLY ? process.env.SIM_ONLY.split(',') : all, t = suite(title);
@@ -29,7 +29,7 @@ export async function meet(title, all, radius = 200) {
       const n = s.said.length;
       s.tap('Digit1'); s.run(1);
       if (G.act && G.garage.def?.id === 'bike') return 'busy and on a bike at once';
-      if (G.act === a && s.said.length === n) return 'no word why the bike does not come';
+      if (a && G.act === a && s.said.length === n) return 'no word why the bike does not come';
       if (!G.act && !G.garage.riding) return 'neither busy nor on the bike';
       if (!G.act && G.garage.riding) { G.garage.leave(true); s.run(0.3); }
       return null;
@@ -49,6 +49,7 @@ export async function meet(title, all, radius = 200) {
     if (G.act) l.push('still busy');
     if (body.contains('playing')) l.push('the screen of a small game');
     if (G.garage.riding) l.push('on a vehicle');
+    if (P.keeps || G.beat || G.rig.back) l.push('still in front of a band');
     if (!P.swimming && Math.abs(P.y - f.y) > 0.4) l.push(`${(P.y - f.y).toFixed(1)} m off the floor`);
     if (store.data.camera.foot !== 'third') l.push(`the view is ${store.data.camera.foot} person`);
     if (Math.abs(s.stage.zoom) > 0.5) l.push(`zoomed by ${s.stage.zoom.toFixed(1)}`);
@@ -69,7 +70,7 @@ export async function meet(title, all, radius = 200) {
       const t0 = Date.now(); let step = 'begin';
       try {
         store.data.camera.foot = 'third'; await SCENES[name](s); const a = G.act;
-        if (!a) { fails.push(`${name} does not take the player over`); break; }
+        if (!a && !FREE.has(name)) { fails.push(`${name} does not take the player over`); break; }
         step = way;
         if (way === 'leave') { for (let i = 0; i < 8 && G.act; i++) { s.hold(['KeyE'], 1.2); /* a race wants it held */ s.run(0.8); } if (G.act) again.push(`${name} cannot be left with E`); await pause(); s.run(1); } else { const no = await WAYS[way](a); if (no) wrong.push(`${name}, ${way}: ${no}`); }
         step = 'after'; await home();

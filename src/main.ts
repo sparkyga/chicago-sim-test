@@ -1,3 +1,4 @@
+import { TRY } from './game/tryout';
 import { type Object3D, Vector3 } from 'three';
 import './ui/style.css';
 import { audio } from './core/audio';
@@ -190,6 +191,7 @@ async function boot() {
           `${fps.toFixed(0)} fps, ${r.calls} draw calls, ${(r.triangles / 1e6).toFixed(2)} M triangles`,
           `x ${player.x.toFixed(1)}  z ${player.z.toFixed(1)}  y ${player.y.toFixed(2)}`,
           `chunks ${world.chunks.size} loaded, ${world.pending} pending, ${world.collision.count} solids`,
+          TRY,
         ].join('\n'));
       }
       input.endFrame();
