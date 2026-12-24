@@ -13,8 +13,9 @@ export const reach = (beat: number) => Math.min(0.36 * beat, 0.18 * (beat / 0.53
 export const BOTTLE = 3.5;
 /** So many dogs come back, and it is over. */
 export const BACK = 3;
-/** The first presses of a session show how late this machine is, and how late this player. The judge moves with them, so far and not farther. */
-const FIRST = 8, MOST = 0.08;
+/** The first presses of a session show how late this machine is, and how late this player. The judge moves with them, so far and not farther. After that it follows slowly,
+ *  because eight presses of a beginner can be off themselves, and because somebody may put down the keyboard and take the phone. */
+const FIRST = 8, MOST = 0.08, AFTER = 0.04;
 /** With so many dogs served somebody else joins in, and takes half a bar to do it. */
 export const JOIN = [10, 20, 30];
 
@@ -54,8 +55,9 @@ export class Ear {
   late = 0;
   private seen: number[] = [];
   get learning() { return this.seen.length < FIRST; }
+  /** `off` is how far a press was from its tub, before any correction. */
   hear(off: number) {
-    if (!this.learning) return;
+    if (!this.learning) { this.late = Math.max(-MOST, Math.min(MOST, this.late + (off - this.late) * AFTER)); return; }
     this.seen.push(off);
     if (this.learning) return;
     const s = [...this.seen].sort((a, b) => a - b);

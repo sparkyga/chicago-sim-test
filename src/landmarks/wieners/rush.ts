@@ -23,8 +23,6 @@ import { BACK, BEATS, type Bar, Ear, type News, Shift } from './rush/shift';
 /** The two o'clock rush: a night shift behind the counter of The Wieners Circle. Hot dogs go past seven tubs on the beat, and one button puts something on them. */
 const VOICE: Voice = { hz: 178, quick: 1.55, rough: 0.25 };
 const ID = 'rush';
-/** What is known about this machine; it lasts as long as the page is open. */
-const EAR = new Ear();
 const NEVER = Infinity;
 /** Light that falls out of the open window onto those who wait. */
 const GLOW: Room = (() => { const [x, , z] = HUT.world(2.0, 0, MID); return { x, z, a: HUT.a, hx: 2.6, hz: 3.4, y0: HUT.y - 1, y1: HUT.y + 3.4, color: 0xffe3b8, level: 0.82, keep: 1, soft: 1.7 }; })();
@@ -37,6 +35,8 @@ export class Rush {
   shift: Shift | null = null;
   scene: Scene | null = null;
   readonly band = new Band();
+  /** What is known about this machine and whoever sits at it; it lasts as long as the page is open. */
+  ear = new Ear();
   private button: Button; private words: Words;
   private says = el('div', 'rocalls'); private sayWho = el('b', '', 'Ro'); private sayText = el('span'); private sayRed = el('em', '', 'And ketchup.');
   private tip = el('div', 'rushtip'); private cap = el('div', 'rushkey'); private veil = el('div', 'rushveil');
@@ -71,9 +71,9 @@ export class Rush {
   }
   /** A new shift; the first call comes in `lead` seconds. */
   private round(lead: number) {
-    const { g, T } = this, s = this.scene!, n = this.shift = new Shift(new Chart(this.rnd, this.first), EAR, T + lead, this.first);
+    const { g, T } = this, s = this.scene!, n = this.shift = new Shift(new Chart(this.rnd, this.first), this.ear, T + lead, this.first);
     card(g).close(); this.ended = NEVER; this.carded = false; this.heard = null; this.knocked = T; this.rights = 0; this.marks = []; this.until = 0; this.silent = 0;
-    s.tall = g.stage.camera.aspect < 1; s.crowd.tall = s.tall; s.begin(g.store.data.look); s.sign(); s.crowd.begin((i) => n.look(i).red === 'kid');
+    s.tall = g.stage.camera.aspect < 1; s.crowd.tall = s.tall; s.begin(g.store.data.look); s.sign(!s.tall && !g.hud.touch); s.crowd.begin((i) => n.look(i).red === 'kid');
     this.place(); this.band.stop(); this.button.clear(); this.keys();
   }
   /** Ro stands outside with those who order, and calls through the window. */
@@ -183,7 +183,7 @@ export class Rush {
   private quiet = -1;
   private call(t: string, red: boolean, until: number) { this.line(t, red, false); this.until = until; }
   private say(t: string, seconds: number, keep: boolean) { this.line(t, false, true); this.until = this.T + Math.max(seconds, keep ? Math.min(2.6, reading(t)) : 0); if (keep) this.quiet = this.until; murmur(t, VOICE, 0.9); }
-  private line(t: string, red: boolean, plain: boolean) { text(this.sayText, t); this.sayRed.hidden = !red; const c = this.says.classList; c.toggle('plain', plain); c.remove('in'); void this.says.offsetWidth; c.add('in'); show(this.says, true); }
+  private line(t: string, red: boolean, plain: boolean) { text(this.sayText, t); this.sayRed.hidden = !red; const c = this.says.classList; c.toggle('plain', plain); c.toggle('much', t.length + (red ? 13 : 0) > 27); c.remove('in'); void this.says.offsetWidth; c.add('in'); show(this.says, true); }
 
   private sheRo(T: number) {
     let ago = 9, until = 9, slap = false;
@@ -211,8 +211,7 @@ export class Rush {
   private finish() {
     const s = this.shift!, { g, T } = this;
     if (!s.over || this.carded || T < this.ended + 1.7) return;
-    if (T < this.ended + 1.75) { /* the last packet has landed by now */ }
-    this.carded = true; this.band.close(); show(this.says, false);
+    this.carded = true; this.band.close(); show(this.says, false); if (s.served >= MEDALS[2]) this.scene!.gift(T);
     const r = this.count(s), n = s.served, who = n >= MEDALS[2] ? undefined : 'Ro', says = n >= MEDALS[2] ? undefined : n >= MEDALS[1] ? 'Do not smile. You are on the clock.' : n >= MEDALS[0] ? 'I have seen worse. He owns a restaurant now.' : 'You dress a hot dog like it owes you money.';
     const facts: [string, string][] = [['Longest row', `${s.best}`]]; if (s.ear) facts.push(['By ear', `${s.ear}`]); facts.push(['Ketchup touched', s.ketchup ? `${s.ketchup}` : 'No']);
     card(g).show({ title: 'Hot dogs served', big: `${n}`, ...r, facts, who, says }, 60);
@@ -227,7 +226,7 @@ export class Rush {
 
   private view(cam: THREE.PerspectiveCamera) {
     const S = this.scene; if (!S || !this.shift) return false;
-    const tall = cam.aspect < 1; if (tall !== S.tall) { S.tall = S.crowd.tall = tall; S.sign(); this.place(); S.crowd.drop(); S.kitchen.home(tall); }
+    const tall = cam.aspect < 1; if (tall !== S.tall) { S.tall = S.crowd.tall = tall; S.sign(!tall && !this.g.hud.touch); this.place(); S.crowd.drop(); S.kitchen.home(tall); }
     const l = S.lens(cam.aspect, this.T, this.bars), [X, Y, Z] = HUT.world(l.x, l.y, l.z);
     cam.position.set(X, Y, Z); cam.rotation.set(l.pitch, HUT.yaw(1, 0), 0); if (Math.abs(cam.fov - l.fov) > 0.01) { cam.fov = l.fov; cam.updateProjectionMatrix(); }
     return true;

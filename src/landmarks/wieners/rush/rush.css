@@ -24,7 +24,10 @@ body.rush .stick { display: none; }
   .rocalls { white-space: normal; text-wrap: balance; }
   .is-touch .rocalls { top: calc(78px + env(safe-area-inset-top)); left: 12px; right: 12px; transform: none; justify-content: center; flex-wrap: wrap; text-align: center; }
   .is-touch .rocalls.in { animation-name: rocallsup; }
+  .is-touch .rocalls.much { font-size: 18.5px; gap: 0 7px; padding: 8px 8px 6px; } /* one line, or it stands in front of faces */
+  .is-touch .rocalls.much b { font-size: 13px; }
   .is-touch .rushtip { top: calc(124px + env(safe-area-inset-top)); bottom: auto; left: 24px; right: 24px; transform: none; }
 }
 @keyframes rocallsup { from { opacity: .2; transform: translateY(-7px); } }
-@media (orientation: landscape) and (max-height: 480px) { .is-touch .rocalls { top: calc(9px + env(safe-area-inset-top)); font-size: 22px; } .is-touch .rocalls.plain { font-size: 17px; } .is-touch .rushtip { bottom: 9px; font-size: 14px; } .rushkey { font-size: 16px; padding: 6px 10px 5px; } }
+/* On a phone held sideways the buttons stand one above the other beside the counter, or they would lie on the last tubs. */
+@media (orientation: landscape) and (max-height: 480px) { body.rush.is-touch .pads { width: 84px; right: calc(8px + env(safe-area-inset-right)); bottom: calc(92px + env(safe-area-inset-bottom)); } .is-touch .rocalls { top: calc(7px + env(safe-area-inset-top)); font-size: 21px; padding: 5px 11px 3px; } .is-touch .rocalls.plain { font-size: 17px; } .is-touch .rushtip { bottom: 9px; font-size: 14px; } .rushkey { font-size: 16px; padding: 6px 10px 5px; } }

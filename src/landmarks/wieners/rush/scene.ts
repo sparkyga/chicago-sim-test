@@ -117,7 +117,7 @@ export class Scene {
   // ------------------------------------------------------------- on and off --
   /** As it stands there when nobody works: all pictures to the front, no dog. */
   rest() {
-    this.playing = false; this.face.fill(0); this.want.fill(0); this.face.forEach((f, i) => this.kitchen.turn(i, f));
+    this.playing = false; this.given = -1; this.face.fill(0); this.want.fill(0); this.face.forEach((f, i) => this.kitchen.turn(i, f));
     for (const s of this.served) { s.bar = null; s.dog.group.visible = false; }
     for (const m of [...this.sill, ...this.pack, ...this.held, ...this.spill, this.squeeze, this.shake, this.flakes, this.led.mesh]) m.visible = false;
     this.stand.visible = this.salt.visible = true; this.flying = []; this.spilt.fill(-9);
@@ -127,7 +127,7 @@ export class Scene {
     LIGHT.uGlow.value.set(1, 1, 0); for (let i = 0; i < 5; i++) pill(i, 0, 0, 0, 0, 0, 0, 0);
   }
   begin(look: Look) {
-    this.rest(); this.playing = true; this.jump = true; this.want.fill(1); this.face.fill(1); this.pressed = this.flash = this.grab = -9; this.pulse.fill(-9); this.body = MID;
+    this.rest(); this.playing = true; this.given = -1; this.jump = true; this.want.fill(1); this.face.fill(1); this.pressed = this.flash = this.grab = -9; this.pulse.fill(-9); this.body = MID;
     if (!this.arms) { this.arms = new Arms(look); this.root.add(this.arms.root); } else this.arms.wear(look);
     this.arms.root.visible = true; this.hat.visible = false; this.count(0);
   }
@@ -143,6 +143,10 @@ export class Scene {
 
   /** Pack number `j` of those that were sent back flies over the sill and stays there. */
   returned(j: number, from: P3, t0: number, t1: number, then: () => void) { const m = this.sill[j]; if (!m) return; m.visible = true; const to: P3 = this.tall ? [-0.12, SILL + 0.045, MID - 0.36 + j * 0.27] : [-0.12, SILL + 0.045, along(-0.05 + j * 1.05)]; this.flying.push({ mesh: m, from, to, t0, t1, high: 0.17, turn: 0.35 * (j - 1), then }); }
+
+  /** For whoever has served forty: Ro puts one with everything in front of them. */
+  private given = -1;
+  gift(T: number) { this.given = T; }
 
   // --------------------------------------------------------------- every frame --
   /** `bars` that matter now, in order; T is the time of the game. */
@@ -160,6 +164,7 @@ export class Scene {
       K.rail.forEach((t, i) => { const s = ((((i - roll + 4) % 8) + 8) % 8) - 4; t.position.z = MID + s * GAP; t.visible = abs(s) < 3.6; });
     }
     this.dogs(T, tall);
+    if (this.given >= 0) { const { dog: d } = this.served[0], k = clamp((T - this.given) / 0.55), z = (tall ? MID : along(3.1)) - 0.9 * (1 - k) ** 3; d.group.visible = true; d.plain.visible = true; d.paper.fold(0); d.group.position.set(TRACK, TOP, z); d.group.rotation.set(0, 0, 0); d.group.scale.setScalar(BIG); d.tops.forEach((m) => { m.visible = true; m.position.set(0, 0.002, 0); m.scale.setScalar(1); m.geometry.setDrawRange(0, Infinity); }); pill(0, TRACK, TOP + 0.035, z - 0.14, TRACK, TOP + 0.035, z + 0.14, 0.036); }
     this.cards(dt, T, bars);
     this.bottleOf(dt, T, bars, tall);
     this.hands(dt, T, bars, main, tall);
@@ -261,7 +266,7 @@ export class Scene {
     P[0] += (rx - P[0]) * e; P[1] += (ry - P[1]) * e; P[2] += (rz - P[2]) * e; Q[0] += (lx - Q[0]) * e; Q[1] += (ly - Q[1]) * e; Q[2] += (lz - Q[2]) * e;
     this.body += ((tall ? MID : clamp(Q[2] + 0.222, along(-1), along(6))) + 0.215 - this.body) * (1 - exp(-dt * 13));
     R.at[0] = P[0]; R.at[1] = P[1] - lift; R.at[2] = P[2]; R.grip = grip; L.at[0] = Q[0]; L.at[1] = Q[1]; L.at[2] = Q[2];
-    A.pose(-1.385, tall ? 0.94 : 0.95, this.body, 0, R, L); const H = A.spot(0, HOLD);
+    A.pose(-1.385, tall ? 0.90 : 0.95, this.body, 0, R, L); const H = A.spot(0, HOLD);
     // What is in the hand.
     this.held.forEach((m, i) => { m.visible = have === i && !gave && i > 0 && i < 6; if (m.visible) { m.position.set(H[0] + 0.01, H[1] - 0.125, H[2] - 0.01); m.scale.set(BIG, BIG, BIG * (i === 4 ? 0.92 : 0.34)); m.rotation.x = 0; } });
     const sq = this.squeeze, sh = this.shake; sq.visible = have === 0; sh.visible = have === 6; this.stand.visible = have !== 0; this.salt.visible = have !== 6;
@@ -283,11 +288,11 @@ export class Scene {
   lens(aspect: number, T: number, bars: (Bar | null)[]): { x: number; y: number; z: number; pitch: number; fov: number } {
     void T; void bars;
     if (this.tall) { const w = 0.363 + max(0, aspect - 0.46) * 0.7, fov = (2 * atan(w / (1.542 * aspect)) * 180) / PI; return { x: -2.1, y: 2.05, z: MID + 0.03, pitch: -(54.5 - fov / 2) * (PI / 180), fov }; }
-    const fov = clamp((2 * atan(0.775 / aspect) * 180) / PI, 33, 62), low = aspect > 1.95 ? 46.4 : 49.2;
+    const wide = aspect > 1.95, fov = clamp((2 * atan(0.775 / aspect) * 180) / PI, 33, 62) + (wide ? 2.6 : 0), low = wide ? 46.6 : 49.2;
     return { x: -2.15, y: 2.02, z: MID + 0.10 + 0.05 * (this.body - 0.215 - MID), pitch: -(low - fov / 2) * (PI / 180), fov };
   }
-  /** Where the sign with the number hangs. An upright phone has no room for it. */
-  sign() { const m = this.led.mesh; m.visible = !this.tall; if (!this.tall) { m.position.set(-0.3, 1.74, along(-0.15)); m.scale.setScalar(0.9); m.rotation.set(0, -PI / 2 + 0.49, 0); } }
+  /** The sign with the number, if there is room for it: a phone has the panel in that corner. */
+  sign(room: boolean) { const m = this.led.mesh; m.visible = room; if (room) { m.position.set(-0.3, 1.74, along(-0.15)); m.scale.setScalar(0.82); m.rotation.set(0, -PI / 2 + 0.49, 0); } }
 
   dispose() { this.arms?.dispose(); this.crowd.dispose(); this.kitchen.dispose(); this.flakes.geometry.dispose(); }
 }
