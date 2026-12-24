@@ -1,7 +1,7 @@
 # Records: Day jobs
 
 Branch `claude/v2-records`. A record shop on Belmont, eight records that found other work, and the song Side B at the end. All eight scenes are in; none was left out.
-Pictures: `records-eight.jpg` (each place by day, at night, in snow), `records-ending.jpg`, `records-scenes.jpg`, `records-phone.jpg`.
+Pictures: `records-eight.jpg` (each place by day, at night, in snow), `records-ending.jpg`, `records-scenes.jpg` (some of them from before the new house fronts), `records-phone.jpg`.
 
 ## What there is
 
@@ -29,7 +29,7 @@ Pictures: `records-eight.jpg` (each place by day, at night, in snow), `records-e
 
 - **Songs.** Only Side B is kept back (`disc`). Locking seven more would have left rain, fog or the river without their only song. The other seven are songs that one hears late or only in their season, so that a record brings something new: spring in December, opening day in the fall.
 - **Places.** All in one table, `spots.ts`. Five of the brief's points were moved, because they were in the oncoming lane, inside a house, on the roof of the subway stairs, behind a fence or far out in the water. After a change to the streets the hole has to lie where right wheels roll: 0.8 m to the right of the middle of the westbound lane. It moved by 30 cm with the last street data.
-- **The ball in the cup** became a meatball. The restaurant at that address is Swedish.
+- **The ball in the cup** became a meatball. The real restaurant at that address is Swedish; the sign over it in the game says something else.
 - **Maxine's hints** are not in the brief. Seven clues without a place are a treasure hunt, and this was to be easier than that one.
 - The songs table in `music/README.md` and Nearly Midnight at 23:58:43 were done by the music branch at the same time. I kept theirs and took mine out.
 
@@ -37,12 +37,20 @@ Pictures: `records-eight.jpg` (each place by day, at night, in snow), `records-e
 
 - `g.music.unlock(id, false)`: found, but do not play it, something in the world does. `new Deck(base, wanted, through)`: filters on the way out. `Speaker` is a loudspeaker anywhere.
 - `g.animals.guests`: animals of a quest, drawn at every setting of life. `critter.also`: a posture on top of its mood.
+- The Lily Pool (`exteriors/lilypool.ts`) leaves the way of the raft free of lilies. Its water lies 6 cm over that of the map, and `LEVEL` in `pool.ts` has to follow if that changes.
 - `plays(g, local, busy)` in `records/things.ts`: a local who acts a part and does not get the new manners.
 - The speech marks over people are gone during an act with `music: 'none'`.
 
 ## Tests
 
-@@TESTS@@
+On the last code, with the common branch as of this morning (20 commits after the green pond and the new house fronts) merged:
+
+- `npx tsc --noEmit` clean, data tests 15 of 15.
+- All 124 headless suites were run once on this state: 120 pass. Of the other four, `odds` passed when repeated. `benches` (benches on The 606 and at South Pond), `green` (corners of gardens on alleys) and `traffic` (one car that stops too hard, at another place each time) also failed on a copy of the common branch without my work, at an earlier commit (a8989164).
+- Mine: `records` 20 checks (all of it with the keys of a player, in three orders, by a simulated person who sees 0.28 s late), `recordsback` 11 (a winter night with no traffic, no animals and no music; 24 scenes left in the middle; two sessions; an old save; ten minutes of every scene with nobody there).
+  Seven moments in `tests/sim/scenes.mjs` and `meet-shows`. In the browser `records` 8. Also passed there, one merge earlier: `music`, `wardrobe`, `neighbors`, `animals`, `sound`.
+- A scene has 4,200 triangles and 6 meshes at most, the shop is under 16,000 and 12.
+- In `meet-shows` only the count of things left in the scene changed, and that change came from the common branch.
 
 ## Wrong or approximate (for `LOG.md`)
 
@@ -50,6 +58,7 @@ Pictures: `records-eight.jpg` (each place by day, at night, in snow), `records-e
 - The shop is invented. The house behind it is real, and has no storefront.
 - The hubcap is small and rolls about nine meters. Somebody who stands behind the parked cars does not see where it lies; the gleam marks it.
 - With no traffic (setting "life" off, or 26 seconds without a car) the hubcap comes rolling by itself.
+- The table is the scene I trust least. In a model somebody who only stands there loses the meatball in 59 of 60 tries, somebody with 0.3 s to react keeps it, and a slow one drops it once or twice, which costs two seconds each time. No person has tried it.
 - The sparrows eat at any hour, also at night and in the rain. Real ones sleep.
 - In first person one cannot see the sparrow on one's own head. A line says so.
 - Between the find and the next visit the pothole stays open.
