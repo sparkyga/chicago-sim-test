@@ -1,186 +1,300 @@
 import * as THREE from 'three';
 import { key } from '../../core/input';
-import { ANKLE, HIP, type Pose } from '../../game/avatar';
-import { Builder } from '../../game/builder';
 import type { Game } from '../../game/game';
-import type { Built } from '../../game/sites';
 import { U } from '../../render/materials';
+import { card, judge } from '../../ui/card';
+import { Shape } from '../../world/build/shape';
 import { C } from '../../world/classes';
-import { audio, clamp, cos, D, Hold, hypot, type Kit, type Play, lag, max, min, mix, PI, seeded, sin, SWEPT, turnTo, type V3, yawTo } from './kit';
-import { fling, pick, riseOf, STEP, step, type Shore, type Stone } from './skip';
+import { iceAt } from '../ice';
+import { audio, clamp, cos, D, ease, Hold, hypot, type Kit, lag, Many, max, min, mix, PI, type Play, sin, turnTo, type V3, yawTo } from './kit';
+import { Marks } from './marks';
+import { onBank } from './moves';
+import { at, buildPile, HAND, heap, PILES, stand, survey, type Bank, type Pile } from './piles';
+import { fling, pick, spinOf, STEP, step, strength, tiltOf, touch, WHIP, type Event, type Stone } from './skip';
+import { Skipper } from './skipper';
+import { Rings, Swell, swell, Trail, type Ducks } from './water';
 
-/** A pile of flat stones. The player stands at x, z and throws toward `a` (0 east, a quarter turn north). */
-interface Pile { id: string; x: number; z: number; a: number; /** Which side the pile lies on. */ side: 1 | -1; /** How far behind the thrower it lies, on a steep bank high enough to be seen. */ back?: number; /** A little cairn beside the pile that can be seen from the path: toward the water, to the right, size. */ cairn: [number, number, number]; log?: boolean }
-export const PILES: Pile[] = [
-  { id: 'beach', x: 1855.4, z: 158.7, a: 38 * D, side: 1, cairn: [0.1, 1.1, 1], log: true },
-  { id: 'rocks', x: 1363.2, z: -2150.9, a: 16 * D, side: -1, cairn: [-1.2, -0.3, 1] },
-  { id: 'lagoon', x: 1588.7, z: -100.1, a: 8 * D, side: 1, cairn: [-1.2, 0.3, 1] },
-  { id: 'river', x: -2788.5, z: -1533.3, a: 238 * D, side: -1, back: 1.4, cairn: [-0.9, 0.2, 1.4] },
-];
-const PERIOD = 1.1, COLORS = [0x8f9498, 0x7b7f84, 0xa39a8c, 0x6c7278, 0x9a8f83];
-const strength = (t: number) => 0.5 - 0.5 * cos((PI * t) / PERIOD);
+/** Stones in a round, and how many of them may be exchanged. */
+const TEN = 10, SWAPS = 3;
+/** Where the gold lies: strengths from and to, at the best lean. The model says so for every pile, see the suite. */
+export const GOLD = { lean: 0.38, from: 0.82, to: 0.94 };
+/** A tap counts until this long after the stone has left the hand. */
+const LATE = 0.15;
+const COLORS = [0xb4b9bd, 0x9a9fa4, 0xc4baa9, 0x8a9198, 0xbdb0a0];
+/** What one sees when one looks at a stone. */
+const LOOKS: [number, string][] = [[1.35, 'A really flat one'], [1.13, 'A flat one'], [0.88, 'An ordinary stone'], [0.74, 'A thick one'], [0, 'More of a potato']];
+const say = (n: number) => `${n} ${n === 1 ? 'skip' : 'skips'}`;
 
-const N = 24;
-/** Thin rings that widen on the water. */
-class Rings {
-  readonly mesh: THREE.Mesh;
-  private at = new Float32Array(N * 4); private age = new Float32Array(N * 3); private next = 0; private live = 0;
-  constructor() {
-    const g = new THREE.InstancedBufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, 1]), 3)); g.setIndex([0, 2, 1, 0, 3, 2]);
-    g.setAttribute('at', new THREE.InstancedBufferAttribute(this.at, 4)); g.setAttribute('age', new THREE.InstancedBufferAttribute(this.age, 3));
-    this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, uniforms: { uNight: U.uNight },
-      vertexShader: 'attribute vec4 at; attribute vec3 age; varying vec2 q; varying vec2 k; void main() { float f = clamp(age.x / age.y, 0.0, 1.0); q = position.xz; k = vec2(f, age.z); gl_Position = projectionMatrix * viewMatrix * vec4(at.xyz + vec3(position.x, 0.0, position.z) * at.w * (0.12 + 0.88 * sqrt(f)), 1.0); if (age.y <= 0.0 || age.x >= age.y) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }',
-      fragmentShader: `uniform float uNight; varying vec2 q; varying vec2 k; void main() { float d = length(q), w = 0.05 + fwidth(d) * 1.5, r = smoothstep(w, 0.0, abs(d - 0.9)) + 0.7 * smoothstep(w, 0.0, abs(d - 0.62)) * step(0.12, k.x) + 0.45 * smoothstep(w, 0.0, abs(d - 0.36)) * step(0.3, k.x); float a = r * (1.0 - k.x) * k.y; if (a < 0.01) discard; gl_FragColor = vec4(vec3(0.93, 0.97, 0.98) * (1.0 - 0.7 * uNight), min(1.0, a));
-        #include <colorspace_fragment>
-      }`,
-    }));
-    this.mesh.frustumCulled = false; this.mesh.renderOrder = 6; this.mesh.visible = false;
-  }
-  add(x: number, y: number, z: number, size: number, life: number, alpha = 0.9) { const i = this.next; this.next = (i + 1) % N; this.at.set([x, y, z, size], i * 4); this.age.set([0, life, alpha], i * 3); this.live = max(this.live, life); this.mesh.visible = true; this.send(); }
-  update(dt: number) { if (this.live <= 0) { this.mesh.visible = false; return; } this.live -= dt; for (let i = 0; i < N; i++) this.age[i * 3] += dt; this.send(); }
-  private send() { for (const n of ['at', 'age']) (this.mesh.geometry.getAttribute(n) as THREE.BufferAttribute).needsUpdate = true; }
-}
+/** One stone with a paler vein, so that one sees it spin. It glows a little after dark. */
+function pebble() { const S = new Shape(); S.ball(0, 0, 0, 1, 0.34, 0.86, 11, 0xd6d6d6, 128); S.ball(0.12, 0, 0, 0.15, 0.35, 0.862, 8, 0xffffff, 128); return S; }
 
-/** Side-arm throw. `back` 0..1 draws the arm back, `go` 0..1 brings it through. */
-function throwPose(back: number, go: number): { pose: Pose; hand: V3 } {
-  const k = back * (1 - go), hand: V3 = [mix(mix(0.24, -0.34, k), 0.42, go), mix(mix(0.98, 1.02, k), 0.92, go), mix(mix(0.3, 0.6, k), -0.05, go)];
-  return { hand, pose: { hip: [0.06 * go - 0.05 * k, HIP - 0.06 - 0.08 * k - 0.04 * go, 0], lean: 0.16 + 0.12 * k + 0.12 * go, twist: -0.75 * k + 0.7 * go, look: 0.02, hands: [hand, [0.24 * k - 0.1 * go + 0.05, 1.0 + 0.1 * k, -0.33]], bend: [[-0.4, -0.7, 0.7], [-0.8, -0.6, -0.5]], feet: [[-0.14 - 0.1 * k, ANKLE + 0.05 * go, 0.14], [0.2 + 0.06 * k, ANKLE, -0.12]], toe: [-0.5 * go, 0] } };
-}
-
-/** Flat stones at the water, to throw one after the other. */
+/** Flat stones at the water, ten a round. */
 export function stones(g: Game, kit: Kit) {
-  const W = g.world, P = g.player, rings = new Rings();
-  g.stage.scene.add(rings.mesh);
-  g.games.add({ id: 'skips', name: 'Skipping stones', say: (n) => `${n} ${n === 1 ? 'skip' : 'skips'}`, x: PILES[2].x, z: PILES[2].z, look: [PILES[2].x + 9.9, PILES[2].z - 1.4] });
-  for (const p of PILES) g.sites.add({ id: `stones:${p.id}`, x: p.x, z: p.z, r: 90, build: () => build(p) });
-  /** Middle of the pile: beside the thrower and a step back from the water. */
-  const heap = (p: Pile): [number, number] => { const c = cos(p.a), s = sin(p.a), f = -(p.back ?? 0.55), r = 0.95 * p.side; return [p.x + f * c + r * s, p.z - f * s + r * c]; };
+  const W = g.world, P = g.player, scene = g.stage.scene, rings = new Rings(), trail = new Trail(), waves = new Swell(), ducks = new Map<string, Ducks>();
+  let shown: Many | null = null;
+  scene.add(rings.mesh);
+  const spots = PILES.map((p) => { const [x, z] = at(p, -0.6, 0.35), [lx, lz] = at(p, 9, 0); return { name: p.name, x, z, look: [lx, lz] as [number, number] }; }), first = spots[PILES.findIndex((p) => p.id === 'lagoon')];
+  g.games.add({ id: 'skips', name: 'Skipping stones', say, x: first.x, z: first.z, look: first.look, spots, medals: [12, 20, 28], top: 34 });
+  for (const p of PILES) g.sites.add({ id: `stones:${p.id}`, x: p.x, z: p.z, r: 100, build: () => { const b = buildPile(g, p); if (b.ducks) ducks.set(p.id, b.ducks); return { ...b, dispose: () => { ducks.delete(p.id); b.ducks?.dispose(); b.dispose?.(); } }; } });
+  const frozen = (p: Pile) => { const [x, z] = at(p, 7, 0); return iceAt(x, z) !== null; };
 
   g.each.push((dt) => {
     rings.update(dt);
     if (g.act || !g.input.active || !g.garage.walking || P.swimming) return;
     for (const p of PILES) {
+      if (Math.abs(p.x - P.x) + Math.abs(p.z - P.z) > 7 || !g.sites.live.has(`stones:${p.id}`)) continue;
       const [x, z] = heap(p), d = hypot(P.x - x, P.z - z);
-      if (d < 1.8 && g.sites.live.has(`stones:${p.id}`)) g.prompts.offer({ label: 'Skip a stone', dist: d, act: () => play(p) });
+      if (d < 3 && Math.abs(P.y - stand(g, p)) < 1.6) g.prompts.offer({ label: frozen(p) ? 'Throw stones on the ice' : 'Skip a stone', dist: d, act: () => play(p) });
     }
   });
 
-  function build(p: Pile): Built {
-    const [x, z] = heap(p), y = W.surface(x, z).y, B = new Builder(x, y, z, p.a), G = B.draw, rnd = seeded(Math.abs(Math.round(p.x * 3)) + 5);
-    const ground = (u: number, v: number) => { const [X, , Z] = B.world(u, 0, v); return W.surface(X, Z).y - y; };
-    for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.34 * Math.sqrt(i / 26), u = cos(a) * r, v = sin(a) * r, s = 0.05 + rnd() * 0.045, h = max(0, 0.13 - r * 0.42) * (0.6 + rnd() * 0.5); G.at(u, ground(u, v) + h, v, rnd() * 6); G.ball(0, 0.014, 0, s, 0.017 + rnd() * 0.01, s * (0.75 + rnd() * 0.2), 7, COLORS[i % 5]); }
-    for (let i = 0; i < 9; i++) { const a = rnd() * 6.28, r = 0.45 + rnd() * 0.5, u = cos(a) * r, v = sin(a) * r, s = 0.035 + rnd() * 0.04; G.at(u, ground(u, v), v, rnd() * 6); G.ball(0, 0.01, 0, s, 0.015, s * 0.8, 6, COLORS[(i * 2) % 5]); }
-    { const [u, v, k] = p.cairn, w = 0.15 * k; let h = -0.01; G.at(u, min(...[[w, 0], [-w, 0], [0, w], [0, -w]].map(([a, b]) => ground(u + a, v + b))), v, 0.7); for (const [r, t] of [[0.17, 0.05], [0.145, 0.045], [0.125, 0.05], [0.095, 0.035], [0.08, 0.04], [0.045, 0.035]]) { G.ball((rnd() - 0.5) * 0.035, h + t * k, (rnd() - 0.5) * 0.035, r * k, t * k, r * k * (0.78 + rnd() * 0.2), 8, COLORS[Math.floor(rnd() * 5)]); h += t * k * 1.8; } }
-    if (p.log) { G.at(0, 0, 0, 0); const q = (u: number, v: number, r: number): V3 => [u, ground(u, v) + r * 0.7, v]; G.tube([q(-1.1, -0.9, 0.16), q(-1.05, 0, 0.18), q(-1.2, 0.95, 0.13)], [0.15, 0.17, 0.11], 9, 0xb7aa94); G.tube([q(-1.05, 0.2, 0.2), [-0.8, ground(-0.8, 0.3) + 0.42, 0.42]], [0.05, 0.02], 6, 0xa89b85); B.block([[-1.28, -0.95], [-0.92, -0.95], [-0.98, 1], [-1.34, 1]], -0.2, 0.28); }
-    const q = B.built();
-    q.root!.traverse((o) => { if (o instanceof THREE.Mesh) o.material = SWEPT; }); // with snow on them only their rims would show
-    return q;
-  }
-
   function play(p: Pile) {
-    const hold = new Hold(kit), mid = p.a - PI / 2, HOW = ['Hold Space to draw back, let go to throw', 'Hold Throw, let go. The stick sets the angle'] as const;
-    let phase: 'aim' | 'swing' | 'fly' | 'end' = 'aim', lean = 0.52, power = 0, mark = -1, swing = 0, wait = 0, acc = 0, best = 0, thrown = 0, called = false, stone: Stone | null = null, shore: Shore = { hand: 1, rough: 0, reach: 0 }, dir = mid, eyes = true, watch = 0, look = COLORS[0], from: V3 = [0, 0, 0], sank: V3 | null = null, last = '', tip = kit.how('skips', ...HOW);
-    let thrownAt = 0, flat = 1;
-    /** The stone in the hand and in the air: a flat one is wider and thinner. */
-    const show = (x: number, y: number, z: number, r = 0.042) => kit.dots.put(14, x, y, z, { s: r * Math.sqrt(flat), sy: 0.42 / flat, color: look });
-    P.yaw = mid; P.pitch = -0.06;
-    kit.room((x, z) => hypot(x - p.x, z - p.z) - 1.2);
-    const y = () => W.surface(p.x, p.z).y, wet = (x: number, z: number) => { const s = W.surface(x, z); return s.water && W.floor(x, z, s.y + 1.6).kind === 'water'; };
-    /** The hand wavers while the arm is back, so the moment decides the angle as well. */
-    const tilt = () => clamp(lean + (hold.on ? 0.11 * sin((hold.t * 2 * PI) / 1.7) * min(1, hold.t * 1.6) : 0));
-    const survey = (yaw: number): Shore => {
-      const fx = -sin(yaw), fz = -cos(yaw), Y = y();
-      let d = 0.5;
-      while (d < 9 && !wet(p.x + fx * d, p.z + fz * d)) d += 0.25;
-      if (d >= 9) return { hand: 0.8, rough: 0, reach: 0 };
-      const start = d, s = W.surface(p.x + fx * d, p.z + fz * d);
-      while (d < 130 && wet(p.x + fx * d, p.z + fz * d)) d += 0.5;
-      const m = min(d, start + 16), ox = p.x + fx * m, oz = p.z + fz * m, sp = hypot(...g.stage.conditions.wind), waves = U.uWaves.value;
-      // The same measure of the waves that the water is drawn with.
-      const amp = s.cls === C.LAKE ? (waves < 0 ? clamp(0.25 + sp * 0.09, 0.25, 1.1) : clamp(0.28 + waves * 0.16, 0.28, 1.15)) * mix(0.42, 1, W.open(ox, oz)) : 0.16 + sp * 0.02;
-      return { hand: Y - s.y + 0.92, rough: clamp((amp - 0.1) * 0.95), reach: d - 0.6 };
-    };
-    const where = (s: Stone): V3 => [from[0] - sin(dir) * s.x, from[1] - shore.hand + s.y, from[2] - cos(dir) * s.x];
-    const hand = (k: number, go: number): V3 => kit.near(p.x, y(), p.z, P.yaw, throwPose(k, go).hand);
-    /** What to change next time, if anything. */
-    const advice = (n: number, l: number, v: number) => (n > 5 ? '' : v < 0.45 ? 'More speed' : l > 0.47 ? 'Flatter goes farther' : l < 0.26 ? 'Too flat, the edge dug in' : v < 0.62 ? 'More speed' : v > 0.95 ? 'All out, it wobbles' : shore.rough > 0.25 ? 'The waves took it' : '');
-    const record = () => { if (best > (g.games.best('skips') ?? 0) || !called) { called = true; g.games.result('skips', best); } };
-    const drop = (what: 'hop' | 'plop') => {
-      const s = stone!, [x, h, z] = where(s), L = 0.25 + 0.75 * audio.near(x, z, 90), k = 1.075 ** min(s.hops, 16);
-      if (what === 'hop') {
-        rings.add(x, h + 0.02, z, 0.55 + s.vx * 0.045, 1.9);
-        audio.tone(250 * k, 0.15 * L, 0.08, 'sine', 0, 0.002, 470 * k); audio.hiss(2100, 0.8, 0.10 * L, 0.05, 0, 0.001);
-        for (let i = 0; i < 5; i++) g.fx.add(x, h + 0.04, z, -sin(dir) * s.vx * 0.12 + (Math.random() - 0.5), 0.9 + Math.random() * 0.8, -cos(dir) * s.vx * 0.12 + (Math.random() - 0.5), 0.35, 0.05, 0xf2fafc, 0.7, 0, 8);
-        kit.word(String(s.hops), x, h + 0.35 + s.x * 0.012, z, 0.9, 'skips');
-      } else {
-        rings.add(x, h + 0.02, z, 1.1, 2.4); rings.add(x, h + 0.02, z, 0.6, 1.5, 0.7);
-        audio.tone(330, 0.16 * L, 0.16, 'sine', 0.02, 0.004, 120); audio.hiss(900, 0.6, 0.16 * L, 0.16);
-        g.fx.burst(x, h + 0.05, z, 8, 0.6, { color: 0xf2fafc, size: 0.07, life: 0.45, up: 1.8 });
-        sank = [x, h, z];
-      }
-    };
-    const a: Play = {
-      title: 'Skipping stones', keys: [], why: g.hud.how('Leave the stones first with E', 'Leave the stones first'),
-      peek: () => ({ phase, best, thrown, hops: stone?.hops ?? 0, x: stone?.x ?? 0, lean, shore }),
-      update: (dt) => {
-        const I = g.input;
-        a.note = tip || (phase === 'aim' && (flat > 1.3 ? 'A really flat one' : flat < 0.72 ? 'A lumpy one' : '')) || last || 'Flat and fast';
-        a.keys = [key('Space', 'Space', 'Throw'), key('KeyE', 'E', 'Leave'), key('KeyV', 'V', 'View'), ...(g.hud.touch ? [] : [key('KeyA', 'A D', 'Aim'), key('KeyW', 'W S', 'Angle')])];
-        if (kit.viewKey()) eyes = !eyes;
-        if (I.hit('KeyE')) { I.eat('KeyE'); if (best) record(); kit.stop(); return; }
-        kit.aim(dt, mid, 38 * D, 0.7); P.pitch = clamp(P.pitch, -0.45, 0.4);
-        if (phase === 'aim' && !hold.on) lean = clamp(lean + kit.lean() * 0.55 * dt);
-        if (phase === 'aim') {
-          const e = hold.step(dt);
-          power = hold.on ? strength(hold.t) : 0;
-          if (e === 'tap') tip = g.hud.how(...HOW);
-          if (e === 'up') { const l = tilt(); thrownAt = l; power = strength(hold.take()); mark = power; phase = 'swing'; swing = 0; tip = ''; dir = P.yaw; shore = survey(dir); stone = fling(power, l, shore, Math.random, flat); }
-        } else if (phase === 'swing') {
-          swing += dt;
-          if (swing > 0.12) { phase = 'fly'; from = hand(power, 0.8); shore.hand = max(0.5, from[1] - (y() + 0.92 - shore.hand)); stone!.y = shore.hand; acc = 0; thrown++; audio.hiss(1500, 0.7, 0.08 + 0.12 * power, 0.13, 0, 0.02, 'bandpass', 600); }
-        } else if (phase === 'fly') {
-          swing += dt; acc += dt;
-          while (acc >= STEP && !stone!.done) { acc -= STEP; const w = step(stone!, shore); if (w) drop(w); }
-          if (stone!.done) {
-            phase = 'end'; wait = 0;
-            const n = stone!.hops, was = g.games.best('skips') ?? 0;
-            best = max(best, n);
-            const tell = advice(n, thrownAt, power);
-            last = `${n} ${n === 1 ? 'skip' : 'skips'}${best > n ? `, best ${best}` : ''}${tell ? `. ${tell}` : ''}`;
-            if (n) kit.word(`${n} ${n === 1 ? 'skip' : 'skips'}`, sank![0], sank![1] + 0.5 + stone!.x * 0.03, sank![2], 1.8, 'skips');
-            if (n > was) { record(); if (was) audio.play('ching', 0.6); }
-          }
-        } else if ((wait += dt) > 1.25 || (wait > 0.5 && I.hit('Space'))) { phase = 'aim'; flat = pick(); look = COLORS[Math.floor(Math.random() * 5)]; audio.play('click', 0.7); hold.take(); hold.step(dt); }
+    const mid = p.a - PI / 2, Y = stand(g, p), hold = new Hold(kit), me = new Skipper(), marks = new Marks(4), show = card(g), flock = ducks.get(p.id) ?? null, many = (shown ??= new Many(pebble(), 2 + TEN, false)); many.mesh.name = 'lawn-stones';
+    const bank = survey(g, p, mid), ice = !!bank.ice, [left, right] = p.room ?? [38, 38];
+    const HOW: readonly [string, string] = ice ? ['Hold Space, let go, and listen', 'Hold Throw, let go, and listen'] : ['Hold Space, let go on the gold, tap as the arm comes through', 'Hold Throw, let go on the gold, tap as the arm comes through'];
+    let tip = kit.how(ice ? 'icestones' : 'stones', ...HOW), eyes = true;
+    /** pick: until the next stone is ready to be thrown. aim: and while the arm goes back. swing: let go, the stone is not gone yet. */
+    let st: 'pick' | 'aim' | 'swing' | 'fly' | 'end' | 'last' | 'over' = 'pick', lean = 0.46, power = 0, dir = mid, flat = 1, color = COLORS[0], swaps = SWAPS, rows: number[] = [], best = 0, done = false, rang = false, last = '';
+    let stone: Stone | null = null, shore: Bank = bank, calm = 1, off: number | null = null, spun = 0, since = 9, wait = 0, acc = 0, clock = 0, sea = Math.random() * 9, quack = false, flash = 0, sunk: V3 | null = null, gap: V3 = [0, 0, 0], cut = true, lens = 45, drawn = 0;
+    let tossed: { p: V3; v: V3; t: number; lies: boolean } | null = null;
 
-        kit.feet(p.x, p.z);
-        const cam = g.stage.camera;
-        if (phase === 'aim') {
-          const [x, h, z] = hand(power, 0), v = 11, up = riseOf(tilt());
-          kit.line((k) => { const t = k * 0.24, l = v * cos(up) * t; return [x - sin(P.yaw) * l, h + v * sin(up) * t - 4.9 * t * t, z - cos(P.yaw) * l]; }, 11, power, mark, 0.022);
-          show(x, h, z);
-        } else kit.noLine();
-        if (phase === 'swing') show(...hand(power, clamp(swing / 0.12) * 0.8));
-        if (phase === 'fly' && stone) { const [x, h, z] = where(stone), r = max(0.042, (hypot(x - cam.position.x, h - cam.position.y, z - cam.position.z) * 1.9 * Math.tan((cam.fov * D) / 2) * 2) / innerHeight); show(x, h + 0.012, z, r); }
-        if (phase === 'end') kit.noBall();
-      },
-      view: (dt, cam) => {
-        const on = stone && (phase === 'fly' || (phase === 'end' && wait < 0.9)) && swing > 0.2 ? 1 : 0;
-        watch += (on - watch) * lag(on ? 3.4 : 5, dt);
-        const s = stone ? where(stone) : [p.x, y(), p.z];
-        g.stage.zoom = -g.settings.fov * watch * min(0.5, (stone?.x ?? 0) / 70); g.stage.lens();
-        kit.behind(dt, cam, [p.x, y(), p.z], P.yaw, P.pitch, eyes ? mix(2.9, 0.55, watch) : 0.02, eyes ? mix(0.62, 0.4, watch) : 0, eyes ? mix(1.5, 1.62, watch) : 1.62, 9);
-        if (stone && watch > 0.01) { const c = cam.position; cam.rotation.set(mix(P.pitch, Math.atan2(s[1] - c.y, hypot(s[0] - c.x, s[2] - c.z)) + 0.03, watch * 0.9), P.yaw + turnTo(P.yaw, yawTo(c.x, c.z, s[0], s[2])) * watch * 0.9, 0); }
-        return true;
-      },
-      pose: (dt) => {
-        // Out of the picture while the view moves past.
-        g.avatar.root.visible = eyes && hypot(g.stage.camera.position.x - p.x, g.stage.camera.position.z - p.z) > 1.1;
-        const go = phase === 'swing' ? clamp(swing / 0.12) : phase === 'fly' ? 1 - clamp((swing - 0.8) / 0.7) : 0;
-        kit.figure(dt, p.x, y(), p.z, P.yaw, throwPose(phase === 'fly' ? 0 : power, go).pose);
-      },
+    /** The feet find the ground, which falls toward the water at some places. Worked out again when the direction has changed. */
+    let footed = 99;
+    const foot = () => {
+      if (Math.abs(turnTo(footed, P.yaw)) < 0.06) return;
+      footed = P.yaw; const c = -sin(P.yaw), s = -cos(P.yaw), h = (x: number, z: number) => W.floor(p.x + c * x - s * z, p.z + s * x + c * z, Y + 0.5).y - Y;
+      if ([[0.6, -0.11], [0.13, -0.11], [-0.02, 0.13]].some(([x, z]) => Math.abs(h(x, z)) > 0.012)) me.moves = onBank(h);
     };
-    kit.start(a, () => { P.pitch = 0; });
+    /** Stones that have come to rest on the ice. */
+    const lying: { x: number; y: number; z: number; turn: number; flat: number; color: number }[] = [];
+
+    /** A point at some distance from the hand along the throw, and to the right of it. */
+    const from = (d: number, w: number, yaw = P.yaw): [number, number] => { const [x, , z] = kit.near(p.x, Y, p.z, yaw, HAND); return [x - sin(yaw) * d + cos(yaw) * w, z - cos(yaw) * d - sin(yaw) * w]; };
+    const where = (s: Stone): V3 => { const [x, z] = from(s.x, 0, dir), e = max(0, 1 - s.x / 1.8) ** 2; return [x + gap[0] * e, shore.y + s.y + gap[1] * e, z + gap[2] * e]; };
+    const lie = (d: number, w: number): V3 => { const [x, z] = from(d, w); return [x, bank.y + 0.03, z]; };
+    const lull = () => (bank.lake ? swell(sea, touch(GOLD.to, GOLD.lean, bank.hand)) : 1), good = (l: number) => Math.exp(-(((l - GOLD.lean) / 0.13) ** 2));
+    const chord = () => [392, 494, 587].forEach((q, i) => audio.tone(q, 0.05, 1.6, 'triangle', i * 0.03, 0.05));
+    const word = (t: string, x: number, y: number, z: number, s: number) => kit.word(t, x, y, z, s, 'skips');
+
+    // ---- the throw ----
+    const release = () => { power = strength(hold.take()); dir = P.yaw; shore = survey(g, p, dir); calm = lull(); shore.rough = clamp(shore.rough * calm); me.go(); st = 'swing'; since = g.input.late('Space'); off = null; spun = 0; stone = null; audio.hiss(700, 0.7, 0.05 + 0.1 * power, WHIP + 0.06, 0, WHIP * 0.8, 'bandpass', 1900); };
+    const tapped = () => {
+      off = since - g.input.late('Space') - WHIP; spun = spinOf(off); if (stone) stone.spin = spun; flash = 1;
+      if (spun > 0.7) { audio.hiss(3400, 1.6, 0.13, 0.035, 0, 0.001); audio.tone(1240, 0.05, 0.06, 'triangle', 0, 0.001, 1700); tip = ''; } else audio.hiss(1300, 0.9, 0.1, 0.05, 0, 0.002);
+    };
+    const launch = () => {
+      const h = held(), [x, z] = from(0, 0, dir);
+      gap = [h.x - x, h.y - shore.y - shore.hand, h.z - z]; if (hypot(...gap) > 0.7) gap = [0, 0, 0];
+      stone = fling(power, lean, shore, Math.random, flat, spinOf(off)); st = 'fly'; acc = 0; quack = false; trail.clear(); sunk = null;
+    };
+    const drop = (what: Event) => {
+      const s = stone!, [x, y, z] = where(s), L = 0.3 + 0.7 * audio.near(x, z, 95), k = 1.06 ** min(s.hops, 20);
+      if (ice) { chirp(what, s, x, y, z); return; }
+      // On the beach in front of the water a stone just lies there.
+      if (s.x + HAND[0] < shore.from - 0.1 && what !== 'wall') { s.done = true; s.hops = 0; sunk = [x, W.surface(x, z).y, z]; audio.hiss(420, 0.7, 0.25, 0.09); return; }
+      if (what === 'hop' || what === 'tick') {
+        const big = what === 'hop';
+        rings.add(x, y + 0.02, z, big ? 0.62 + s.vx * 0.045 : 0.34, big ? 4 : 2.6, big ? 0.95 : 0.8);
+        audio.tone((big ? 250 : 330) * k, (big ? 0.15 : 0.07) * L, big ? 0.08 : 0.035, 'sine', 0, 0.002, (big ? 470 : 640) * k); audio.hiss(big ? 2100 : 3000, 0.8, (big ? 0.1 : 0.05) * L, big ? 0.05 : 0.025, 0, 0.001);
+        for (let i = 0; i < (big ? 5 : 2); i++) g.fx.add(x, y + 0.04, z, -sin(dir) * s.vx * 0.12 + (Math.random() - 0.5), 0.6 + Math.random() * (big ? 1.1 : 0.4), -cos(dir) * s.vx * 0.12 + (Math.random() - 0.5), 0.35, big ? 0.05 : 0.03, 0xf2fafc, 0.7, 0, 8);
+        word(String(s.hops), x, y + 0.32 + s.x * 0.004, z, 1);
+      } else if (what === 'wall') {
+        audio.tone(1900, 0.2 * L, 0.05, 'triangle', 0, 0.001, 900); audio.hiss(2600, 1.4, 0.3 * L, 0.03, 0, 0.001); g.fx.burst(x, y + 0.25, z, 5, 0.5, { color: 0xc9c4ba, size: 0.05, life: 0.4, up: 0.8 });
+        word(`${s.hops}, off the wall`, x, y + 0.5, z, 1.4);
+      } else if (what === 'bank') audio.hiss(380, 0.8, 0.2 * L, 0.08);
+      if (what === 'plop') { rings.add(x, y + 0.02, z, 1.15, 4); rings.add(x, y + 0.02, z, 0.6, 2.2, 0.7); audio.tone(330, 0.16 * L, 0.16, 'sine', 0.02, 0.004, 120); audio.hiss(900, 0.6, 0.16 * L, 0.16); g.fx.burst(x, y + 0.05, z, 8, 0.6, { color: 0xf2fafc, size: 0.07, life: 0.45, up: 1.8 }); }
+      if (flock?.hit(x, z)) { s.done = quack = true; [0, 0.17, 0.4].forEach((t, i) => audio.tone(620 - i * 40, 0.13 * L, 0.11, 'sawtooth', t, 0.012, 430, [900, 3.5])); }
+      if (s.done) sunk = [x, y, z];
+    };
+    /** Ice answers every hop: a high note that falls, and the farther away the longer it takes to fall and to arrive. */
+    const chirp = (what: Event, s: Stone, x: number, y: number, z: number) => {
+      const k = clamp(s.x / 70), L = 0.35 + 0.65 * (1 - k), late = s.x / 340;
+      if (what === 'hop') { const v = clamp(Math.abs(s.vy) / 1.6, 0.25, 1); audio.tone(3000, 0.17 * L * v, mix(0.09, 0.25, k), 'sine', late, 0.002, 500); audio.tone(2300, 0.05 * L * v, mix(0.2, 0.6, k), 'sine', late + 0.03, 0.01, 420); audio.hiss(5200, 1.2, 0.05 * L * v, 0.02, late, 0.001); g.fx.burst(x, y + 0.03, z, 4, 0.5, { color: 0xeef6fb, size: 0.04, life: 0.35, up: 0.8, alpha: 0.7 }); if (s.left < 0) audio.hiss(900, 1.1, 0.05 * L, 1.6, late, 0.1, 'bandpass', 420); }
+      if (what === 'bank') audio.hiss(420, 0.7, 0.16 * L, 0.09, late);
+      if (s.done) sunk = [x, y, z];
+    };
+    /** What cost the most, if anything did. */
+    const advice = () => {
+      const t = tiltOf(lean), rough = bank.rough * calm, list: [number, string][] = [
+        [(1 - spun) * 13 - 1.5, off === null ? 'Tap as the arm comes through' : off < 0 ? 'The flick came too early' : 'The flick came too late'],
+        [power < GOLD.from ? (GOLD.from - power) * 30 : (power - GOLD.to) * 75, power < GOLD.from ? 'More speed' : 'All out, it wobbled'],
+        [Math.max(0, Math.abs(lean - GOLD.lean) - 0.03) * 62, t > 0.3 ? g.hud.how('Flatter, with S', 'Flatter, stick down') : g.hud.how('Too flat, lean it up with W', 'Too flat, stick up')],
+        [bank.lake && calm > 1.05 ? rough * 26 * (calm - 0.6) : 0, 'The waves took it. Wait for a lull'],
+        [(1 - flat) * 12, 'A flatter stone goes farther']];
+      const [n, s] = list.reduce((a, b) => (b[0] > a[0] ? b : a)); return n > 2.6 ? s : '';
+    };
+    const ended = () => {
+      const n = stone!.hops, was = g.games.best('skips') ?? 0, [x, y, z] = sunk ?? where(stone!);
+      st = 'end'; wait = 0; if (ice) { tip = ''; if (lying.length === TEN) lying.shift(); lying.push({ x, y, z, turn: clock * 7, flat, color }); lying.forEach((q, i) => many.put(2 + i, q.x, q.y + 0.014, q.z, { s: 0.067 * Math.sqrt(q.flat), sy: 1 / q.flat ** 1.2, ry: q.turn, color: q.color })); return; }
+      rows.push(n);
+      word(quack ? `${say(n)}, and a duck` : say(n), x, y + 0.42 + stone!.x * 0.006, z, 2);
+      const hint = quack ? 'The ducks have seen it' : advice(); last = `${say(n)}${hint ? `. ${hint}` : ''}`;
+      if (n > best) { best = n; if (n > was && was && !rang) { rang = true; chord(); } }
+    };
+    /** Back to whoever threw it. */
+    const back = () => { const n = stone?.hops ?? 0, top = !ice && n === best && n > 7; cut = true; me.more = ice || rows.length < TEN; me.rest(ice || quack ? 0 : top ? 1 : n < 2 && Math.random() < 0.5 ? -1 : 0); stone = null; st = me.more ? 'pick' : 'last'; wait = 0; };
+    const finish = () => {
+      st = 'over'; wait = 0; done = true; marks.clear();
+      const j = judge(g, 'skips', best);
+      show.show({ title: 'Ten stones', big: String(best), unit: best === 1 ? 'skip' : 'skips', ...j, dots: rows.map((n) => (n ? Array<number>(n).fill(n === best ? 1 : 0) : [-1])) }, Infinity);
+      if (j.good && !rang) chord();
+    };
+    const again = () => { show.close(); rows = []; best = 0; swaps = SWAPS; done = rang = false; last = ''; st = 'pick'; me.more = true; me.mode = 'home'; };
+
+    const title = ice ? 'Stones on the ice' : 'Skipping stones';
+    const a: Play = {
+      title, game: 'skips', keys: [], why: g.hud.how('Leave the stones first with E', 'Leave the stones first'),
+      peek: () => ({ phase: st === 'aim' && hold.on ? 'hold' : st, n: rows.length, rows: [...rows], best, hops: stone?.hops ?? 0, x: stone?.x ?? 0, lean, power, flat, swaps, since, off, spin: spun, clock, calm: lull(), shore: { ...shore }, bank: { ...bank }, pile: p.id, wall: !!stone?.wall, quack, ducks: flock?.all.map((d) => ({ x: d.x, z: d.z, a: d.a, cross: d.cross })) }),
+      update: (dt) => {
+        const I = g.input; clock += dt; sea += dt; wait += dt; since += dt; flash = max(0, flash - dt * 3);
+        const picked = me.loaded && (st === 'aim' || me.time > 0.95);
+        a.note = st === 'over' ? '' : tip || (ice ? 'Nobody counts here' : st === 'fly' || st === 'swing' ? '' : st === 'end' || st === 'last' || (st === 'pick' && !picked && last) ? last : `Stone ${min(TEN, rows.length + 1)} of ${TEN}${best ? `, best ${best}` : ''}. ${picked ? LOOKS.find((q) => flat >= q[0])![1] : ''}`);
+        a.keys = st === 'over' ? [key('Space', 'Space', 'Again'), key('KeyE', 'E', 'Leave')] : [key('Space', 'Space', 'Throw'), key('KeyE', 'E', 'Leave'), key('KeyV', 'V', 'View'), ...(swaps && !ice ? [key('KeyC', 'C', 'Another stone')] : []), ...(g.hud.touch ? [] : [key('KeyA', 'A D', 'Aim'), key('KeyW', 'W S', 'Lean')])];
+        if (kit.viewKey()) { eyes = !eyes; cut = true; }
+        if (I.hit('KeyE') && (st !== 'over' || wait > 0.6)) { I.eat('KeyE'); kit.stop(); return; }
+        if (frozen(p) !== ice) { kit.stop(); g.hud.say(ice ? 'The ice has gone, and the game with it.' : 'The water has frozen over. Stones sound different now.', 5); return; } // another season was chosen in the settings
+        kit.feet(p.x, p.z, Y);
+        if (st === 'over') { me.update(dt); P.yaw = dir; P.pitch = 0; if (I.hit('Space')) { I.eat('Space'); if (wait > 0.6) again(); } return; }
+
+        // Aim and lean stay where they were left. While a stone is on its way nothing moves.
+        if (st === 'pick' || st === 'aim') { kit.aim(dt, mid, PI, 0.7); P.yaw = mid + clamp(turnTo(mid, P.yaw), -right * D, left * D); me.stance.turned(turnTo(dir, P.yaw)); dir = P.yaw; lean = clamp(lean + kit.lean() * 0.5 * dt, 0.05, 0.85); } else P.yaw = dir;
+        P.pitch = clamp(P.pitch, -0.3, 0.25);
+
+        if (st === 'pick') {
+          if (I.hit('Space')) { I.eat('Space'); me.hurry = true; }
+          if (me.ready) { st = 'aim'; if (me.hurry && I.held('Space')) { hold.t = 0; kit.broken = false; } me.hurry = false; }
+        } else if (st === 'aim') {
+          const e = hold.step(dt, 0.15);
+          if (e === 'tap') { tip = g.hud.how(...HOW); me.drop(); }
+          if (e === 'off') me.drop();
+          if (e === 'up') { foot(); release(); }
+          else if (hold.on) { power = strength(hold.t); me.back(hold.t, dt); } else {
+            power = 0;
+            if (I.hit('KeyC') && swaps && !ice) { I.eat('KeyC'); swaps--; me.away(); st = 'pick'; last = ''; }
+          }
+        } else if (st === 'swing' || st === 'fly') {
+          if (I.hit('Space')) { I.eat('Space'); if (off === null && since > 0.04 && since < WHIP + LATE) tapped(); else if (since > 1 && stone) { for (let i = 0; i < 90 / STEP && !stone.done; i++) { const w = step(stone, shore); if (w) drop(w); } } }
+        } else if (st === 'end') {
+          if (I.hit('Space')) { I.eat('Space'); wait = 9; }
+          if (wait > (stone && stone.hops > 1 ? 1.25 : 0.8)) back();
+        } else if (st === 'last') { if (I.hit('Space')) { I.eat('Space'); me.hurry = true; } if (me.mode === 'stand' || wait > 2.4) finish(); }
+
+        me.update(me.mode === 'go' && off === null && since < dt ? since : dt); // the arm begins to come through when the button is let go
+        if (me.took) { flat = pick(); color = COLORS[Math.floor(Math.random() * COLORS.length)]; audio.tone(900 + Math.random() * 400, 0.04, 0.03, 'triangle', 0, 0.001, 700); audio.hiss(1700, 1.2, 0.07, 0.05); }
+        if (me.gone) launch();
+        if (me.tossed) { const h = held(), c = -sin(P.yaw), s = -cos(P.yaw); tossed = { p: [h.x, h.y, h.z], v: [-c * 3.4 - s * 0.9, 2.7, -s * 3.4 + c * 0.9], t: 0, lies: false }; }
+        if (st === 'fly' && stone) {
+          acc += dt;
+          while (acc >= STEP && !stone.done) { acc -= STEP; const w = step(stone, shore); if (w) drop(w); }
+          if (stone.x - drawn > 0.3 || stone.x < drawn) { drawn = stone.x; const [x, y, z] = where(stone); trail.add(x, y, z); }
+          if (stone.done) ended();
+        }
+        if (tossed) fall(dt);
+        signs(dt);
+      },
+      view: (dt, cam) => look(dt, cam),
+      pose: (dt) => body(dt),
+    };
+    /** The one that went over the shoulder. */
+    const fall = (dt: number) => {
+      const q = tossed!; q.t += dt;
+      if (q.lies) { if (q.t > 5) tossed = null; return; }
+      q.v[1] -= 9.81 * dt; for (let i = 0; i < 3; i++) q.p[i] += q.v[i] * dt;
+      const [x, , z] = q.p, s = W.surface(x, z), f = W.floor(x, z, Y + 0.7), y = max(s.y, f.y) + 0.02;
+      if (q.p[1] > y) return;
+      if (s.water && f.kind === 'water') { rings.add(x, y, z, 0.8, 2.4); audio.tone(300, 0.1, 0.14, 'sine', 0, 0.004, 130); tossed = null; } else { q.p[1] = y; q.lies = true; audio.hiss(500, 0.8, 0.16, 0.07); }
+    };
+
+    /** Ring, gold and glow on the water, and the waves that come in. */
+    const signs = (dt: number) => {
+      void dt;
+      const night = U.uNight.value, on = hold.on || (st === 'swing') || (st === 'fly' && since < WHIP + LATE), d = touch(on ? power : GOLD.from, lean, bank.hand), r = 0.34 + 0.014 * d, wet = !ice;
+      if (on) {
+        const [x, y, z] = lie(d, 0), hit = wet && power >= GOLD.from && power <= GOLD.to && good(lean) > 0.5, snap = spun > 0.7;
+        marks.flat(0, Marks.RING, x, y, z, r * (1 + 0.35 * flash * (off === null ? 0 : 1)), { gold: off !== null ? (snap ? 1 : 0) : hit ? 1 : 0, line: 0.17 });
+        // After the button is let go a wide ring closes around it: when they meet, the arm comes through.
+        if (!hold.on && off === null) { const k = clamp(1 - since / WHIP, -0.35, 1); marks.flat(1, Marks.RING, x, y + 0.004, z, r * (1 + 2.6 * k), { gold: Math.abs(since - WHIP) < 0.04 ? 1 : 0, line: 0.09, alpha: k < 0 ? 1 + k * 2.4 : 1 }); } else marks.hide(1);
+      } else { marks.hide(0); marks.hide(1); }
+      const a0 = touch(GOLD.from, lean, bank.hand), a1 = touch(GOLD.to, lean, bank.hand), q = wet && (st === 'aim' || st === 'swing' || (st === 'pick' && me.time > 0.9 && me.loaded)) ? max(0.24, good(lean) * clamp(1.62 - 0.72 * lull(), 0.3, 1)) : 0;
+      marks.gold(Array.from({ length: 13 }, (_, i): [number, number, number] => { const w = (i / 6 - 1) * 0.62, e = 0.3 * (1 - Math.sqrt(max(0, 1 - (w / 0.66) ** 2))); return [w, a0 + e * (a1 - a0), a1 - e * (a1 - a0)]; }), lie, q * (on ? 0.85 : 0.75), 1);
+      const s = st === 'fly' ? stone : null;
+      if (s && !s.done) { const [x, , z] = where(s); marks.flat(2, Marks.SHADE, x, shore.y + 0.012, z, 0.12 + 0.05 * s.y, { alpha: (ice ? 1 : 0.7) * clamp(1.1 - s.y / 2) * (1 - 0.6 * night) }); if (night > 0.3) marks.flat(3, Marks.GLOW, x, shore.y + 0.014, z, 0.6, { alpha: 0.34 * night * clamp(1.2 - s.y / 1.4), gold: 0.25 }); else marks.hide(3); } else { marks.hide(2); marks.hide(3); }
+      if (bank.lake) waves.show(sea, bank.rough);
+    };
+
+    // ---- the picture ----
+    const V = new THREE.Vector3(), X = new THREE.Vector3(), N = new THREE.Vector3(), Z = new THREE.Vector3(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), E = new THREE.Euler(), M4 = new THREE.Matrix4();
+    /** Middle of the stone between thumb and fingers; `Q` is how it is turned. */
+    const held = () => {
+      const o = g.avatar.hand(0); g.avatar.root.updateMatrixWorld(true); o.getWorldPosition(V); o.getWorldQuaternion(Q2);
+      X.set(0, -1, 0).applyQuaternion(Q2); N.set(0, 0, -1).applyQuaternion(Q2); Z.crossVectors(X, N); Q.setFromRotationMatrix(M4.makeBasis(X, N, Z));
+      return V.addScaledVector(X, 0.092).addScaledVector(N, 0.031);
+    };
+    const size = (r: number) => ({ s: 0.042 * Math.sqrt(flat) * r, sy: 1 / flat ** 1.2, color });
+    const body = (dt: number) => {
+      const A = g.avatar; A.root.visible = true; A.root.position.set(p.x, Y, p.z); A.root.rotation.set(0, dir + PI / 2, 0);
+      if (me.jump) { A.change(me.jump); me.jump = 0; }
+      A.update(dt, 'ride', 0, { motion: me.play });
+      const s = st === 'fly' ? stone : null;
+      if (me.loaded) { const h = held(); many.put(0, h.x, h.y, h.z, { ...size(eyes ? 1.3 : 1.05), quat: Q }); } else if (s && !s.done) {
+        // It lies flat in the air with its front edge up, and spins.
+        const [x, y, z] = where(s), c = g.stage.camera, far = hypot(x - c.position.x, y - c.position.y, z - c.position.z), px = (far * 2 * Math.tan((c.fov * D) / 2)) / innerHeight, k = max(mix(1.3, 1.6, clamp(s.x / 2)), (px * 4) / 0.042);
+        Q.setFromEuler(E.set(0, dir + PI / 2, s.tilt * 0.8, 'YXZ')).multiply(Q2.setFromEuler(E.set(0, s.t * (18 + 50 * s.spin), 0, 'YXZ')));
+        many.put(0, x, y + 0.014, z, { ...size(k), quat: Q });
+      } else many.hide(0);
+      if (tossed) many.put(1, ...tossed.p, { ...size(1.3), color: COLORS[1], ry: tossed.lies ? 0 : tossed.t * 9, rx: tossed.lies ? 0 : tossed.t * 7 }); else many.hide(1);
+      trail.update(dt, g.stage.camera.position, !!s && !s.done);
+    };
+
+    // ---- the camera ----
+    const O = new THREE.Vector3(), T = new THREE.Vector3(), now = new THREE.Vector3(), seen = new THREE.Vector3(), V2 = new THREE.Vector3();
+    const look = (dt: number, cam: THREE.PerspectiveCamera): true | 'own' => {
+      const tall = cam.aspect < 1, eye = !eyes && st !== 'over', away = !!stone && ((st === 'fly' && since > WHIP + LATE * 0.7) || st === 'end'), y0 = Y;
+      const spot = (v: THREE.Vector3, u: number, w: number, y: number) => v.set(p.x - sin(dir) * u + cos(dir) * w, y, p.z - cos(dir) * u - sin(dir) * w);
+      let want = 45, soft = 9, turn = 9;
+      if (eye) {
+        // Through one's own eyes: the head goes down for a stone, and turns after the one that is gone.
+        const A = g.avatar, n = A.joint('neck'); A.root.updateMatrixWorld(true); O.set(n[0] + 0.13, n[1] + 0.17, n[2]).applyMatrix4(A.root.matrixWorld); soft = 26;
+        if (away) { const [x, y, z] = stone!.done && sunk ? sunk : where(stone!); T.set(x, y + 0.2, z); want = mix(46, 22, clamp((stone!.x - 4) / 38)); } else {
+          // Ahead, and in between down to the heap and at the stone in the hand.
+          const t = me.mode === 'pick' ? me.time : 9, heapward = ease((t - 0.1) / 0.3) * ease((1.0 - t) / 0.25), handward = ease((t - 0.8) / 0.25) * ease((1.75 - t) / 0.3), e = max(heapward, handward);
+          T.set(-sin(P.yaw), Math.tan(P.pitch - 0.14), -cos(P.yaw)).normalize();
+          if (e > 0.001) { const [hx, hy, hz] = kit.near(p.x, Y, p.z, P.yaw, [0.12, 0.1, 0.6]), h = held(); V2.set(mix(hx, h.x, handward), mix(hy, h.y, handward), mix(hz, h.z, handward)).sub(O).normalize(); T.lerp(V2, e * 0.86).normalize(); }
+          T.multiplyScalar(10).add(O); want = mix(46, 40, handward);
+        }
+      } else if (away) {
+        // Low over the water behind the stone, closer to it the longer it takes.
+        const s = stone!, x = s.x, u = HAND[0] + x - (3.6 + 0.07 * x), shoreward = clamp((u + 1.5 - shore.from) / 3);
+        spot(O, u, HAND[2] + 0.75, mix(y0 + 1.75, shore.y + 1.1, shoreward)); spot(T, HAND[0] + x + 0.4, HAND[2] - 0.1, shore.y + 0.28 + 0.4 * s.y); want = mix(45, 22, clamp((x - 2) / 32)); soft = 7; turn = 9;
+      } else if (st === 'over') {
+        // Whoever has thrown stands beside the card: left of it, above it on a phone held upright, right of it on one held sideways.
+        const w = tall ? 0.35 : g.hud.touch ? -0.62 : 1.35; spot(O, tall ? -4.6 : -3.9, w, y0 + 1.7); spot(T, 6, w + (tall ? -0.4 : 0.25), y0 + (tall ? -0.9 : 0.75)); want = tall ? 52 : 42;
+      } else {
+        const down = Math.atan2(y0 + 1.95 - bank.y, touch(0.88, GOLD.lean, bank.hand) + 4) * 0.62;
+        spot(O, tall ? -4.3 : -3.5, tall ? 0.62 : 0.98, y0 + (tall ? 2.15 : 1.95)); T.set(O.x - sin(P.yaw) * 10, O.y - Math.tan(down - P.pitch) * 10, O.z - cos(P.yaw) * 10); want = tall ? 56 : 45;
+      }
+      if (!eye) {
+        if (!away) { let far = 1; for (let k = 0.2; k <= 1.04; k += 0.08) if (W.collision.blocked(mix(p.x, O.x, k), mix(p.z, O.z, k), O.y - 0.12, O.y + 0.12)) { far = max(0.2, k - 0.14); break; } if (far < 1) { O.x = mix(p.x, O.x, far); O.z = mix(p.z, O.z, far); } }
+        O.y = max(O.y, W.surface(O.x, O.z).y + 0.35);
+      }
+      if (cut) { now.copy(O); seen.copy(T); lens = want; cut = false; } else { now.lerp(O, lag(soft, dt)); seen.lerp(T, lag(away ? turn : eye ? 14 : 24, dt)); lens += (want - lens) * lag(4, dt); }
+      cam.position.copy(now); cam.rotation.set(Math.atan2(seen.y - now.y, hypot(seen.x - now.x, seen.z - now.z)), yawTo(now.x, now.z, seen.x, seen.z), 0);
+      const sg = g.stage, across = 2 * Math.atan(Math.tan((lens * D) / 2) * cam.aspect), v = across < 24 * D ? (2 * Math.atan(Math.tan(12 * D) / cam.aspect)) / D : lens;
+      sg.zoom = 0; sg.lens(); sg.zoom = g.settings.fov * (v / cam.fov - 1); sg.lens();
+      return eye ? 'own' : true;
+    };
+
+    P.yaw = mid; P.pitch = 0;
+    kit.room((x, z) => hypot(x - p.x, z - p.z) - 1.4);
+    foot(); scene.add(marks.root, trail.mesh, waves.mesh, many.mesh); marks.root.visible = true;
+    if (bank.lake) waves.lay(p.x, bank.y, p.z, p.a, (x, z) => { const s = W.surface(x, z); return s.water && s.cls === C.LAKE; });
+    kit.start(a, () => {
+      // One result for a round that was left in the middle.
+      if (!done && best) { done = true; g.games.result('skips', best); }
+      show.close(); marks.dispose(); trail.clear(); for (const m of [trail.mesh, waves.mesh, many.mesh]) m.removeFromParent();
+      waves.mesh.visible = false; for (let i = 0; i < many.n; i++) many.hide(i); P.pitch = 0;
+    });
   }
 }
+
+export { PILES };

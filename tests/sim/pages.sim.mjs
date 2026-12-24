@@ -50,5 +50,5 @@ const q = (id) => QUESTS.find((e) => e.id === id), cold = G.quests.hinted(q('pag
 t.ok(!cold && G.quests.text(q('pageSecret')) === '???' && G.quests.hinted(q('pageSecret')) && !G.quests.hinted(q('pageMute')) && D.counts['hint:pageSecret'] === 1, 'a secret keeps its name to itself; its hint shows once the player has come close');
 const b0 = G.quests.begun(q('pageSteps')); G.quests.step('pageSteps'); G.quests.step('pageSteps'); G.quests.step('pageSteps', 1);
 t.ok(!b0 && G.quests.begun(q('pageSteps')) && G.quests.text(q('pageSteps')) === 'Two.' && !G.quests.begun(q('hotdog')), 'a quest with steps has begun with the first one and never goes back');
-t.ok(share('3 of 10') === 0.3 && share('1,200 of 2,400 found') === 0.5 && share('soon') === null, 'numbers in words become a bar');
+t.ok(share('3 of 10') === 0.3 && share('1,200 of 2,400 found') === 0.5 && share('soon') === null && share('Step 2 of 4') === 0.5 && share('Bronze at 50 of 100') === null, 'numbers in words become a bar, a goal does not');
 t.done();

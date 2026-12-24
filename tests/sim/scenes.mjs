@@ -1,6 +1,6 @@
 // Moments from the game with the player's figure in them, for film strips: strip.mjs scene:name.
 // Each gets s from boot.mjs, brings the player into the moment, and may return { length: seconds, each(t, dt): runs before every frame, with(): more objects to draw }.
-import { LANES } from '../../src/landmarks/lawn/bags';
+import { at as onLane, LANES } from '../../src/landmarks/lawn/lanes';
 import { HOLES, toWorld } from '../../src/landmarks/lawn/course';
 import { RANGE } from '../../src/landmarks/lawn/range';
 import { PILES } from '../../src/landmarks/lawn/stones';
@@ -11,6 +11,7 @@ import { BLOWN } from '../../src/landmarks/jobs/dibs';
 import { SHIP } from '../../src/landmarks/beachhouse/plan';
 import { at, DECK_Y, fromHome, TIERS } from '../../src/landmarks/wrigley/plan';
 import { boardAt } from '../../src/landmarks/wrigley/outfield';
+import { BOOTH, HOUSE, MID } from '../../src/landmarks/musicbox/plan';
 import { rowS, rowY } from '../../src/landmarks/wrigley/seats';
 import { PLACES as NETS } from '../../src/landmarks/volley/court';
 import { pause } from './boot.mjs';
@@ -18,7 +19,7 @@ import { Hand, PLAYERS, random } from './volleybot.mjs';
 
 const OPEN = [1246, -1500, 3.2], keys = (s, list, on = true) => { for (const k of list) s.input.set(k, on); };
 /** Third person, everything let go, nothing going on. */
-async function fresh(s, x, z, yaw = 0, y) {
+export async function fresh(s, x, z, yaw = 0, y) {
   s.input.clear?.();
   if (s.game.act) s.tap('KeyE');
   s.game.act?.cancel?.(); s.game.act = null; s.game.emote = null; s.garage.forget(); s.player.autoRun = false;
@@ -26,7 +27,7 @@ async function fresh(s, x, z, yaw = 0, y) {
   await s.put(x, z, yaw, y); s.run(0.4);
 }
 /** Look around x, z for the place where something is on offer, and take it. */
-async function take(s, label, x, z, { r = 3, y, answer } = {}) {
+export async function take(s, label, x, z, { r = 3, y, answer } = {}) {
   await fresh(s, x, z, 0, y);
   const P = s.player, offered = () => s.game.prompts.current?.label ?? '', seen = new Set();
   for (let q = 0; q <= r; q += 0.4) for (let i = 0; i < (q ? 12 : 1); i++) {
@@ -47,6 +48,29 @@ const ride = (id, press, secs = 1.5, x, z) => async (s) => {
 };
 const LAKE = [2300, 300];
 const seat = (row = 6) => { const T = TIERS[0]; return [...at(27.3, rowS(T, row) + 0.25), rowY(T, row, 27.3)]; };
+
+/** Skipping stones at a pile. */
+const skipping = (id, how) => async (s) => {
+  const p = PILES.find((q) => q.id === id), peek = () => s.game.act.peek(), toss = (t) => s.input.set('Space', (t > 0.1 && t < 0.92) || (t > 1.11 && t < 1.15)), stones = { with: () => { const m = s.stage.scene.children.find((o) => o.name === 'lawn-stones'); if (!m) return []; m.userData.tints = Array(m.count).fill([176, 184, 192]); return [m]; } };
+  await take(s, 'Skip a stone', p.x, p.z, { r: 3 });
+  if (how === 'pick') return { ...stones, length: 1.8 };
+  s.run(6, () => peek().phase === 'aim'); s.hold('KeyS', 0.28); s.run(0.3);
+  if (how === 'turn') return { ...stones, length: 2.4, each(t) { s.input.set('KeyA', t < 1.1); s.input.set('KeyD', t > 1.3); } };
+  if (how === 'away') { s.tap('KeyC'); return { ...stones, length: 1.4 }; }
+  if (how === 'glad') { for (let t = 0; t < 1.3; t += 1 / 60) { toss(t); s.frame(); } s.run(9, () => peek().phase === 'end'); return { ...stones, length: 3.4 }; }
+  return { ...stones, length: 3, each: toss };
+};
+/** A throw at the boards of a lane, by the player or by the regular, with all the bags. */
+const tossing = (id, { air = false, them = false, answer = 1, more = 1.7 } = {}) => async (s) => {
+  const l = LANES.find((q) => q.id === id), peek = () => s.game.act?.peek?.(), all = () => { const o = []; s.stage.scene.traverse((m) => { if (m.isInstancedMesh && m.geometry.attributes.tile) { m.userData.tints = Array.from({ length: 8 }, (_, i) => (i < 4 ? [207, 34, 57] : [63, 147, 198])); o.push(m); } }); return o; };
+  for (const q of LANES) if (l.last && !q.last) s.store.data.counts[`bags:won:${q.id}`] = 1;
+  await take(s, l.who ? 'Play bags' : 'Throw', ...onLane(l, -5.2, 0.8), { r: 2, answer }); s.run(0.5);
+  if (air) { s.tap('KeyW'); s.run(0.1); }
+  let folk = null; s.stage.scene.traverse((o) => { if (o.userData.people) folk = o; });
+  const person = () => folk.userData.people.all.find((p) => Math.hypot(p.x - l.x, p.z - l.z) < 9);
+  if (them) { s.hold(['Space'], 0.9); s.run(20, () => peek().phase === 'them' && !peek().thrown.some((b) => b.at === 'air' || b.at === 'board' || b.at === 'grass')); s.run(0.25); return { length: 2.6, at: person, with: () => [folk, ...all()] }; }
+  return { length: 1.2 + more, each(t) { s.input.set('Space', t > 0.15 && t < 1.1); }, with: all };
+};
 
 /** Somebody who can be talked to, with what they hold: seen from their own place, a few steps away. */
 const local = (id, seconds = 3) => async (s) => {
@@ -69,6 +93,15 @@ const eyes = (press, pitch, before) => async (s) => {
   if (before) await before(s);
   keys(s, press); s.run(1); return { length: 1.1 };
 };
+/** On the L in first person, looking down: in a seat, or on the way through the car. */
+const aboard = (sits) => async (s) => {
+  const T = s.game.trains, st = T.stations.find((q) => q.plan.id === 'belmont'), l = T.lines[2], h = l.halts.findIndex((k) => k.id === 'belmont');
+  await fresh(s, ...st.world(...st.plan.door)); s.run(0.5); s.store.data.camera.foot = 'first';
+  T.fleet.clock = l.phase + 3 * T.HEADWAY + l.halts[h].from + 3; const [x, z] = st.world(0, 0); Object.assign(s.player, { x, z }); T.fleet.update(0);
+  const tr = T.fleet.list.find((k) => k.line === l && k.halt === h); T.ride.board(tr, 3, sits ? 3.4 : 5, 0.2);
+  s.run(0.2); if (sits) s.tap('Space'); s.run(45); s.player.pitch = -0.75; if (!sits) { const q = tr.line.car(T.fleet.constructor.carAt(tr, 3), {}); s.player.yaw = q.a + Math.PI / 2; keys(s, ['KeyW']); s.run(0.4); }
+  return { length: sits ? 2 : 1.6 };
+};
 /** Both ends of a flight of stairs at a station: a step before it, looking along it. */
 async function flight(s) {
   const st = s.game.trains.stations.find((q) => q.plan.stairs.some((f) => f.up.length === 1 && !f.moving)) ?? s.game.trains.stations[0], f = st.plan.stairs.find((q) => q.up.length === 1 && !q.moving).up[0], G = st.plan.floor ?? 0;
@@ -81,6 +114,9 @@ export const SCENES = {
   async eyescarry(s) { await take(s, 'Pick up the lawn chair', BLOWN.x, BLOWN.z); s.store.data.camera.foot = 'first'; s.player.pitch = -0.35; keys(s, ['KeyW']); s.run(0.5); return { length: 1 }; },
   async eyeswieners(s) { await SCENES.wieners(s); s.store.data.camera.foot = 'first'; s.player.pitch = -0.2; s.run(0.8); return { length: 1.5 }; },
   async putter(s) { await take(s, 'Take a putter', 1246.2, -1537.2, { r: 2 }); keys(s, ['KeyS']); s.run(0.8); return { length: 1 }; },
+  /** The same things as below, in first person. */
+  ...Object.fromEntries(['fish', 'bat', 'hoops', 'tennis', 'bags', 'putt', 'drive', 'skip', 'seat', 'loft', 'carousel', 'swing', 'slide', 'towel', 'guard', 'lounger', 'stool', 'helm', 'milk', 'hang', 'cinema'].map((id) => [`eyes${id}`, async (s) => { const r = await SCENES[id](s); if (id === 'fish') s.tap('KeyV'); s.store.data.camera.foot = s.store.data.camera.ride = 'first'; s.player.pitch = -0.8; s.run(0.1); return r; }])),
+  eyestrain: aboard(true), eyestrainwalk: aboard(false),
   eyestand: eyes([], -0.95), eyeswalk: eyes(['KeyW'], -0.75), eyesrun: eyes(['KeyW', 'ShiftLeft'], -0.5), eyesdown: eyes(['KeyW'], -1.5), eyesaside: eyes(['KeyD'], -1.1), eyeslevel: eyes(['KeyW', 'ShiftLeft'], -0.05),
   eyesfly: eyes(['KeyW'], -0.9, async (s) => { s.garage.summon('jetpack'); s.run(0.4); keys(s, ['Space']); s.run(1.2); keys(s, ['Space'], false); }),
   ...Object.fromEntries(['bike', 'scooter', 'moped', 'jetski', 'boat', 'swan', 'hotdog', 'hover', 'goat'].map((id) => [`eyes${id}`, async (s) => { const wet = ['jetski', 'boat', 'swan'].includes(id); await fresh(s, ...(wet ? [...LAKE, 0.4] : OPEN)); s.store.data.camera.ride = 'first'; s.garage.summon(id); s.run(0.6); s.player.pitch = -0.45; keys(s, ['KeyW']); s.run(1); return { length: 1, with: () => [s.garage.current.model.root] }; }])),
@@ -88,6 +124,9 @@ export const SCENES = {
   async idle(s) { await fresh(s, ...OPEN); s.run(1); return { length: 4 }; },
   async walk(s) { await fresh(s, ...OPEN); keys(s, ['KeyW']); s.run(1); return { length: 1 }; },
   async run(s) { await fresh(s, ...OPEN); keys(s, ['KeyW', 'ShiftLeft']); s.run(1); return { length: 0.8 }; },
+  /** Gestures that go on while one walks. */
+  async wavewalk(s) { await fresh(s, ...OPEN); keys(s, ['KeyW']); s.run(0.8); s.game.gesture(0); return { length: 3 }; },
+  async cheerwalk(s) { await fresh(s, ...OPEN); s.game.gesture(3); s.run(0.8); keys(s, ['KeyW']); return { length: 3 }; },
   async start(s) { await fresh(s, ...OPEN); keys(s, ['KeyW']); return { length: 0.8 }; },
   async stop(s) { await fresh(s, ...OPEN); keys(s, ['KeyW']); s.run(1); keys(s, ['KeyW'], false); return { length: 0.8 }; },
   async sprintstop(s) { await fresh(s, ...OPEN); keys(s, ['KeyW', 'ShiftLeft']); s.run(1); keys(s, ['KeyW', 'ShiftLeft'], false); return { length: 0.9 }; },
@@ -112,15 +151,24 @@ export const SCENES = {
   jetpack: ride('jetpack', ['Space', 'KeyW'], 1.6), async hang(s) { await ride('jetpack', ['Space'], 1.2)(s); keys(s, ['Space'], false); s.run(0.8); return { length: 2 }; },
   // games
   async bat(s) { await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2 }); const G = s.stage.scene.children.find((o) => o.name === 'ballgame').userData.batting; s.run(20, () => G.phase === 'pitch' && G.t > 0.12); return { length: 0.9, each(t) { s.input.set('Space', t > 0.18 && t < 0.3); } }; },
+  /** The two longer games at the plate. They are only on offer after a first round of practice. */
+  async derby(s) { s.store.data.counts['rounds:homer'] ??= 1; await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2, answer: 2 }); s.run(6); return { length: 2.4 }; },
+  async nine(s) { s.store.data.counts['rounds:homer'] ??= 1; await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2, answer: 3 }); s.run(6); return { length: 2.4 }; },
   async batwait(s) { await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2 }); s.run(1); return { length: 2.4 }; },
   async hoops(s) { await take(s, 'Pick up the ball', 224.7, -167.2, { r: 9 }); s.run(1); let on = false; return { length: 2.4, each(t) { if (!on && t > 0.7) { s.input.set('Space', true); on = true; } if (t > 1.4) s.input.set('Space', false); } }; },
   async dribble(s) { await fresh(s, 224.7, -167.2); s.run(12); await take(s, 'Pick up the ball', 224.7, -167.2, { r: 9 }); s.player.yaw = 0; keys(s, ['KeyW']); s.run(0.4); return { length: 1.2 }; },
   async tennis(s) { await take(s, 'Take the racket', 588.8, -3379, { r: 9 }); s.run(1.2); let on = 0; return { length: 1.6, each(t) { s.input.set('Space', t > 0.3 && !on++); } }; },
-  async bags(s) { const l = LANES[4], c = Math.cos(l.a), n = Math.sin(l.a); await take(s, 'Play bags', l.x - 4.6 * c, l.z + 4.6 * n, { r: 2, answer: 1 }); s.run(12, () => s.game.act?.peek?.()?.phase === 'aim'); s.run(0.4); return { length: 2.2, each(t) { s.input.set('Space', t > 0.2 && t < 0.98); } }; },
+  // `bags`, `airmail`: the player's throw and what follows; `ray` to `mavis`: a regular's, seen from their own place
+  bags: tossing('gallagher'), airmail: tossing('gallagher', { air: true }), bagsalone: tossing('beach', { answer: 2, more: 3 }), ...Object.fromEntries(LANES.map((l) => [l.who.name.toLowerCase(), tossing(l.id, { them: true })])),
   async putt(s) { await take(s, 'Take a putter', 1246.2, -1537.2, { r: 2 }); await take(s, 'Play hole 1', ...toWorld(HOLES[0], -0.75, 0), { r: 2 }); s.run(2); return { length: 2, each(t) { s.input.set('Space', t > 0.2 && t < 0.8); } }; },
   async drive(s) { { const b = RANGE.bays[4]; await take(s, 'Hit ten balls', ...RANGE.out(b, RANGE.tee - 0.4, -0.35), { r: 3 }); } s.run(2); return { length: 2.4, each(t) { s.input.set('Space', t > 0.2 && t < 1.1); } }; },
-  async skip(s) { await take(s, 'Skip a stone', PILES[2].x, PILES[2].z, { r: 3 }); s.run(1.5); return { length: 2, each(t) { s.input.set('Space', t > 0.2 && t < 1.0); } }; },
+// `skip`: the throw and what follows; `skippick`: down for a stone; `skipaway`: over the shoulder with it; `skipglad`: a good one, from the last hop on; `skipturn`: aiming to the left and to the right
+  skip: skipping('lagoon'), skippick: skipping('lagoon', 'pick'), skipaway: skipping('lagoon', 'away'), skipglad: skipping('lagoon', 'glad'), skipturn: skipping('lagoon', 'turn'),
   async fish(s) { await fresh(s, 1640, 120, -Math.PI / 2); const P = s.player; for (let i = 0; i < 60 && !s.world.surface(P.x + 1.8, P.z).water; i++) s.hold(['KeyW'], 0.1); s.run(3, () => s.game.prompts.current?.label === 'Fish here'); if (s.game.prompts.current?.label !== 'Fish here') throw new Error(`no fishing at ${P.x.toFixed(1)}, ${P.z.toFixed(1)}: ${s.game.prompts.current?.label}`); s.tap('KeyE'); s.run(1.5); return { length: 3, each(t) { s.input.set('Space', t > 0.3 && t < 1.2); } }; },
+  /** A few seconds into the first laps, in a borrowed motorboat. */
+  async race(s) { await fresh(s, 1500, 520); s.game.races.begin('oval', false); for (let i = 0; i < 4000 && s.game.races.on?.state !== 'run'; i++) { s.frame(1 / 30); if (i % 10 === 0) await pause(); } keys(s, ['KeyW']); s.run(2.5); return { length: 2 }; },
+  /** In a lent seaplane, from the mechanic at the jetty: the first flight, down on the star, sixty seconds of tricks. */
+  ...Object.fromEntries(['lesson', 'star', 'stunts'].map((id, i) => [id, async (s) => { const l = s.game.locals.list.find((q) => q.name === 'Lucille'); l.hours = undefined; await take(s, 'Talk to Lucille', l.x, l.z, { r: 3 }); for (let k = 0; k < 60 && !s.game.asking; k++) { s.run(0.2); await pause(2); } s.tap(`Digit${i + 1}`); for (let k = 0; k < 3000 && !s.game.act; k++) { s.frame(); if (k % 5 === 0) await pause(1); } keys(s, ['KeyW']); s.run(4); return { length: 2, with: () => [s.garage.current.model.root] }; }])),
   // people one can talk to
   lorna: local('lorna', 9), bruno: local('bruno'), paula: local('paula'), walt: local('walt'), casimir: local('casimir'), marta: local('marta'), vern: local('vern'),
   // seats and the like
@@ -141,6 +189,7 @@ export const SCENES = {
   async lounger(s) { await take(s, 'Lie back', SHIP.x, SHIP.z, { y: SHIP.y + 5.5, r: 30 }); s.run(0.6); return { length: 1.5 }; },
   async stool(s) { await take(s, 'Sit down', SHIP.x, SHIP.z, { y: SHIP.y + 5.5, r: 30 }); s.run(0.6); return { length: 1.5 }; },
   async helm(s) { await take(s, 'Take the wheel', SHIP.x + 29.5 * Math.cos(SHIP.a), SHIP.z - 29.5 * Math.sin(SHIP.a), { y: SHIP.y + 6, r: 4 }); keys(s, ['KeyA']); s.run(0.5); return { length: 2 }; },
+  async cinema(s) { await take(s, 'Buy a ticket', HOUSE.x + BOOTH.x, HOUSE.z + BOOTH.z, { y: HOUSE.y, r: 3 }).catch(() => { /* has one */ }); s.run(25); await pause(20); await take(s, 'Take a seat', HOUSE.x + MID, HOUSE.z + 18, { y: HOUSE.y, r: 2.5 }); s.run(1); return { length: 2 }; },
   async milk(s) { await fresh(s, 1358, 262); s.run(1); await take(s, 'Milk the cow', 1358.7, 252.6, { y: 6.1, r: 2.5 }); s.run(0.8); return { length: 1.6, each(t) { s.input.set('KeyA', t % 0.8 < 0.1); s.input.set('KeyD', t % 0.8 > 0.4 && t % 0.8 < 0.5); } }; },
   async carousel(s) { await take(s, 'Ride the', CAROUSEL.x, CAROUSEL.z, { y: CAROUSEL.y + 0.5, r: 8.5 }); s.run(2); return { length: 1.5 }; },
 };

@@ -1,0 +1,6 @@
+#!/bin/bash
+# simlive seconds suite [numbers]   Builds one headless suite and runs it with a time limit; what it says is seen even if it hangs. Numbers pick blocks of the lawn suites: simlive 60 bags 1,3
+[ -n "$SIM_OUT" ] || { echo "first: . .v2/setup"; exit 2; }
+R=$(git rev-parse --show-toplevel); cd $R; O=$SIM_OUT/live-$2-${3//,/_}
+node -e "import('vite').then(({ build }) => build({ root: '$R', configFile: false, logLevel: 'error', publicDir: false, ssr: { noExternal: true }, build: { ssr: true, outDir: '$O', emptyOutDir: true, minify: false, target: 'es2023', rollupOptions: { input: { s: '$R/tests/sim/$2.sim.mjs' }, output: { entryFileNames: '[name].mjs' } } } }))" || exit 1
+SIM_ROOT=$R SIM_ONLY=$3 timeout $1 node $O/s.mjs 2>&1 | cut -c1-900; c=${PIPESTATUS[0]}; [ $c = 124 ] && echo "stopped after $1 s"; exit $c

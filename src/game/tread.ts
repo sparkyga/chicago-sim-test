@@ -3,7 +3,7 @@ import { audio } from '../core/audio';
 import type { Fx } from '../render/fx';
 import { U } from '../render/materials';
 import { C, PALETTE } from '../world/classes';
-import type { World } from '../world/world';
+import type { Floor, World } from '../world/world';
 
 /** What a step sounds like and leaves behind, by the ground: dust, spray, snow, prints of shoes. It comes with the feet of the figure, not by the clock. */
 
@@ -56,38 +56,40 @@ export class Tread {
   private wet = 0;
   constructor(private world: World, private fx: Fx, scene: THREE.Object3D, private indoors: () => boolean) { scene.add(this.prints.mesh); }
 
+  /** What a step sounds like on a floor. */
+  private sound(f: Floor, snow: boolean) {
+    const c = f.cls;
+    return f.kind === 'water' ? 'step-water' : c === C.ICE ? 'step-ice' : snow ? 'step-snow' : c === C.SAND && f.kind === 'ground' ? 'step-sand' : LOOSE.has(c) ? (c === C.BALLAST ? 'step-gravel' : 'step-soft') : LAWN.has(c) && f.kind === 'ground' ? 'step-soft'
+      : WOOD.has(c) ? 'step-wood' : (f.kind === 'deck' && c !== C.PAVED) || c === C.PLATFORM ? 'step-metal' : c === C.PATH ? 'step-gravel' : 'step';
+  }
+  private white(f: Floor) { return !this.indoors() && U.uSnow.value > 0.3 && f.kind !== 'roof' && f.cls !== C.PLATFORM && f.cls !== C.ICE; }
+  /** Somebody else's step close by. */
+  hear(x: number, z: number, most: number, level: number) { const f = this.world.floor(x, z, most); audio.play(this.sound(f, this.white(f)), level); }
+
   /** A foot comes down at x, z, on ground not higher than `most`. 0 is the right one; the force is 0.4 for a stroll, 1 for a sprint, more after a jump. */
   step(foot: 0 | 1, force: number, x: number, z: number, most: number, yaw: number) {
     if (!this.on) return;
     this.prints.flush();
     const W = this.world, f = W.floor(x, z, most), s = W.surface(x, z), c = f.cls, y = W.footing(x, z, most), out = !this.indoors(), F = this.fx, L = 0.4 + 0.6 * min(1.5, force), ax = -sin(yaw), az = -cos(yaw), X = x + ax * 0.054, Z = z + az * 0.054, side = foot ? -1 : 1;
+    const snow = this.white(f), soaked = out && U.uWet.value > 0.45, slope = (W.footing(X + ax * 0.1, Z + az * 0.1, most) - W.footing(X - ax * 0.1, Z - az * 0.1, most)) / 0.2, sound = this.sound(f, snow), print = (deep: number) => { if (Math.abs(slope) < 0.5) this.prints.add(X, y, Z, yaw - side * 0.1, slope, side, deep); };
     if (f.kind === 'water') {
-      const deep = s.y - f.y;
-      audio.play('step-water', L * min(1, 0.6 + deep));
+      audio.play(sound, L * min(1, 0.6 + s.y - f.y));
       F.burst(x, s.y + 0.02, z, 5 + Math.round(5 * force), 0.7 + 1.1 * force, { life: 0.5, size: 0.055, color: 0xe6f4f8, alpha: 0.65, fall: 9, up: 1.2 + 1.2 * force });
       F.foam.add(x, s.y + 0.02, z, 0.12 + 0.1 * force, 0.7, 0.4, 0.5);
       this.wet = 16; return;
     }
-    const snow = out && U.uSnow.value > 0.3 && f.kind !== 'roof' && c !== C.PLATFORM && c !== C.ICE, soaked = out && U.uWet.value > 0.45, slope = (W.footing(X + ax * 0.1, Z + az * 0.1, most) - W.footing(X - ax * 0.1, Z - az * 0.1, most)) / 0.2, flat = Math.abs(slope) < 0.5;
+    audio.play(sound, L);
     if (snow) {
-      audio.play('step-snow', L);
       if (force > 0.5) F.burst(X, y + 0.03, Z, 3 + Math.round(3 * force), 0.5 + 0.6 * force, { life: 0.55, size: 0.07, color: 0xf6fafc, alpha: 0.6, fall: 4, up: 0.8 * force });
-      if (flat) this.prints.add(X, y, Z, yaw - side * 0.1, slope, side, 0.3);
-    } else if (c === C.SAND && f.kind === 'ground') {
-      audio.play('step-sand', L);
+      print(0.3);
+    } else if (sound === 'step-sand') {
       if (!soaked && force > 0.45) this.dust(X, y, Z, ax, az, force, 0xe9d9ae);
-      if (flat) this.prints.add(X, y, Z, yaw - side * 0.1, slope, side, 0.24);
+      print(0.24);
     } else if (LOOSE.has(c)) {
-      audio.play(c === C.BALLAST ? 'step-gravel' : 'step-soft', L);
       if (!soaked && force > 0.6) this.dust(X, y, Z, ax, az, force, PALETTE[c]);
-      if (flat && c === C.INFIELD) this.prints.add(X, y, Z, yaw - side * 0.1, slope, side, 0.12);
-    } else if (c === C.ICE) audio.play('step-ice', L);
-    else if (LAWN.has(c) && f.kind === 'ground') audio.play('step-soft', L);
-    else {
-      const metal = (f.kind === 'deck' && c !== C.PAVED && !WOOD.has(c)) || c === C.PLATFORM;
-      audio.play(WOOD.has(c) ? 'step-wood' : metal ? 'step-metal' : c === C.PATH ? 'step-gravel' : 'step', L);
-      if (soaked && !metal) { audio.play('step-water', 0.25 * L); if (force > 0.55) F.burst(x, y + 0.01, z, 3 + Math.round(3 * force), 0.6 + 0.8 * force, { life: 0.35, size: 0.035, color: 0xd9e6ec, alpha: 0.5, fall: 9, up: 0.9 * force }); }
-      if (this.wet > 0 && flat && !soaked) this.prints.add(X, y, Z, yaw - side * 0.1, slope, side, 0.3 * min(1, this.wet / 10));
+      if (c === C.INFIELD) print(0.12);
+    } else if (sound === 'step' || sound === 'step-gravel' || sound === 'step-wood') {
+      if (soaked) { audio.play('step-water', 0.25 * L); if (force > 0.55) F.burst(x, y + 0.01, z, 3 + Math.round(3 * force), 0.6 + 0.8 * force, { life: 0.35, size: 0.035, color: 0xd9e6ec, alpha: 0.5, fall: 9, up: 0.9 * force }); } else if (this.wet > 0) print(0.3 * min(1, this.wet / 10));
     }
     if (this.wet > 0) this.wet--;
   }

@@ -119,7 +119,7 @@ exports.bot = (p) => p.evaluate(() => {
 
 /** Save now, put `save` in its place if given, and load the page again as a player would. */
 exports.reload = async (p, save) => {
-  await p.evaluate((s) => { sim.store.touch(); sim.store.flush(); if (s) localStorage.setItem('chicago-sim.save', JSON.stringify(s)); }, save ?? null);
+  await p.evaluate((s) => { sim.store.touch(); sim.store.flush(); if (s) { localStorage.setItem('chicago-sim.save', JSON.stringify(s)); sim.store.over = true; } }, save ?? null); // the game writes once more when its page goes away
   await p.reload();
   await p.waitForFunction(() => window.sim && !document.querySelector('.go').disabled, null, { timeout: 150000 }); // slow only when the machine is busy
   await p.evaluate(() => {
