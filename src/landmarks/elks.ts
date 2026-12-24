@@ -8,11 +8,12 @@ import { WEAR } from '../render/people';
 import { Shape } from '../world/build/shape';
 import { put } from './halls/ahead';
 import { ring } from './halls/post';
-import { hallRooms, ROTUNDA, seen } from './elks/inside';
+import { hall as seen, Watched, where } from './elks/eye';
+import { hallRooms, ROTUNDA } from './elks/inside';
 import { SHEET } from './elks/paint';
 import { RELIEF } from './elks/frieze';
-import { AIRY, BODY, BRONZES, details, MASS, outside, Watched } from './elks/outside';
-import { ELK, HALL, IN, R, Y } from './elks/plan';
+import { AIRY, BODY, BRONZES, details, MASS, outside } from './elks/outside';
+import { ARCHES, ELK, HALL, IN, R, Y } from './elks/plan';
 import { HALL_LIGHT, INSIDE } from './elks/stone';
 
 const C = Math.cos(HALL.a), S0 = Math.sin(HALL.a);
@@ -117,7 +118,7 @@ function steps(g: Game, within: () => boolean) {
 function hall(hidden: () => boolean) {
   let core: THREE.Mesh | null = null, dome: THREE.Mesh, sectors: THREE.Mesh[];
   // Only what can be seen from where the eye is.
-  const G = new Watched((x, y, z) => { if (!core) return; const v = seen(x, y, z, hidden()); core.visible = v.core; dome.visible = v.dome; sectors.forEach((o, i) => { o.visible = v.sector(i); }); }), rooms = hallRooms(), S = new Shape();
+  const G = new Watched((e) => { if (!core) return; const h = hidden(), v = seen(e, where(e, h, true), h); core.visible = v.core; dome.visible = v.dome; sectors.forEach((o, i) => { o.visible = v.sector(ARCHES[i], ARCHES[i + 1] ?? 360); }); }), rooms = hallRooms(), S = new Shape();
   // One tiny triangle in the hall's material: the graphics chip gets ready for it in the background, long before the hall itself is there.
   S.quad([0, 9, 0], [0.001, 9, 0], [0.001, 9.001, 0], [0, 9.001, 0], 0); const seed = new THREE.Mesh(geometry(S.done()), INSIDE);
   G.add(seed);

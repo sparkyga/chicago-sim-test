@@ -37,7 +37,7 @@ const jamb = (t: number, d: number, v: number, u0: number, u1: number): Face => 
 /** The round hall, drawn: floor and ledge, eight sectors from arch to arch, the dome. Its walls and floor are solid from outside.ts on. */
 export const ROTUNDA = new Ahead(function* () {
   const C = new Shape(), D = new Shape(), sectors: THREE.BufferGeometry[] = [];
-  lathe(C, [[16.0, Y.floor], [10.5, Y.floor], [5, Y.floor], [0.01, Y.floor]], PALE, H.FLOOR, { n: 72 }); belt(C); yield;
+  lathe(C, [[16.0, Y.floor], [10.5, Y.floor], [5, Y.floor], [0.01, Y.floor]], PALE, H.FLOOR, { n: 72 }); belt(C); shell(C); yield;
   for (let i = 0; i < 8; i++) {
     const S = new Shape(), a = ARCHES[i], b = i < 7 ? ARCHES[i + 1] : 360; pier(S, a * DEG, b * DEG, i); yield; arch(S, a * DEG, i); yield; behind(S, a * DEG, i); yield;
     for (const k of Object.keys(NICHES) as Virtue[]) if (NICHES[k] > a && NICHES[k] < b) { shrine(S, NICHES[k] * DEG, k); yield; }
@@ -47,15 +47,6 @@ export const ROTUNDA = new Ahead(function* () {
   yield* ringed(D); yield* dome(D);
   return { core: kept(C), sectors, dome: kept(D) };
 });
-/** Which parts of the hall an eye at (x, y, z) in the building's frame can see: all of it from inside and from the way in; from the steps what lies in line with the open door; nothing from anywhere else. */
-export function seen(x: number, y: number, z: number, within: boolean) {
-  if (within || (x > 0 && x < GATE.x + 0.1 && Math.abs(z) < 1.8 && y > 8 && y < 14.7)) return { core: true, dome: true, sector: () => true };
-  if (x < GATE.x + 0.1) return { core: false, dome: false, sector: () => false };
-  /** Where the line past a door post meets the far wall, 0 to 360 degrees. */
-  const far = (v: number) => { const dx = GATE.x - x, dz = v - z, a = dx * dx + dz * dz, b = x * dx + z * dz, t = (-b + sqrt(max(0, b * b - a * (x * x + z * z - 121)))) / a; return ((Math.atan2(z + dz * t, x + dx * t) / DEG) + 360) % 360; }, a = far(1.2) - 9, b = far(-1.2) + 9;
-  return { core: true, dome: (12.0 - y) / max(0.1, x - GATE.x) > 0.42, sector: (i: number) => i === 0 || i === 7 || (ARCHES[i] < b && ARCHES[i + 1] > a) };
-}
-
 /** Smooth column between two heights: plinth, round foot, shaft, plain capital. */
 function post(S: Shape, x: number, z: number, y0: number, y1: number, r: number, shaft: number, code: number, t: number, o: { base?: number; cap?: number; n?: number; plinth?: number } = {}) {
   const { base = 0.26, cap = 0.24, n = 12, plinth = 0.13 } = o, T = { n, cx: x, cz: z }, lo = y0 + base, hi = y1 - cap, w = r * 2.5, q = r * 0.86;
@@ -88,6 +79,8 @@ function pier(S: Shape, t0: number, t1: number, i: number) {
     order(S, f, a, a + 0.6, 0.09, 1, 0.4); order(S, g, 0, l, 0, 1, d > 0 ? 1 : 0.2, d > 0 ? 0.2 : 1);
     pic(S, [f(a + 0.17, 12.23, 0.1), f(a + 0.43, 12.23, 0.1), f(a + 0.43, 12.49, 0.1), f(a + 0.17, 12.49, 0.1)], 'wreath'); for (const s of [0.36, l - 0.36]) pic(S, [g(s - 0.13, 12.23, 0.012), g(s + 0.13, 12.23, 0.012), g(s + 0.13, 12.49, 0.012), g(s - 0.13, 12.49, 0.012)], 'wreath');
     { const u = (v: number) => sqrt((F + 0.01) ** 2 - v * v), q = [p(u(1.36), 11.98, -d * 1.36), p(IN.back + 0.1, 11.98, -d * 1.36), p(IN.back + 0.1, 11.98, -d * 1.99), p(u(1.99), 11.98, -d * 1.99)]; if (d > 0) S.quad(q[3], q[2], q[1], q[0], PALE, H.WHITE); else S.quad(q[0], q[1], q[2], q[3], PALE, H.WHITE); }
+    // The back of that block, as seen on the way out.
+    { const b: Face = (s, y, o) => p(IN.back + 0.1 + o, y, -s), u: [number, number] = d > 0 ? [1.37, 2.05] : [-2.05, -1.37]; plate(S, b, ...u, 11.98, 12.22, 0, PALE, H.WHITE); plate(S, b, ...u, 12.22, 12.5, 0, RED, H.ROSSO); plate(S, b, ...u, 12.5, 12.82, 0, PALE, H.WHITE); }
     // End of the wall behind the columns.
     const e0 = 1.91 / F, k = jamb(ta, -d, F * sin(e0), F * cos(e0), IN.back + 0.02), m = IN.back + 0.02 - F * cos(e0); plate(S, k, 0, m, Y.floor, 9.0, 0.02, PALE, H.WHITE); plate(S, k, 0, m, 9.0, 9.42, 0.01, GREY, H.CIPOLLINO); plate(S, k, 0, m, 9.42, 12.0, 0, PALE, H.WALL);
     const kind = [H.CIPOLLINO, H.BRECCIA, H.BRECCIA, H.CIPOLLINO, H.BRECCIA, H.CIPOLLINO, H.BRECCIA, H.BRECCIA][d > 0 ? (i + 1) % 8 : i];
@@ -249,6 +242,11 @@ function chair(S: Shape, f: Face, s: number) {
   bar(S, (a, y, o) => q(a, y, o), -0.25, 0.25, 0.42, 0.48, 0.02, 0.48, LEATHER, H.CLOTH); for (const a of [-0.25, 0.25]) stick(S, q(a, 0.64, 0.02), q(a, 0.64, 0.5), 0.05, WOOD, H.PLAIN); bar(S, (a, y, o) => q(a, y, o), -0.24, 0.24, 0.56, 0.90, 0.0, 0.05, LEATHER, H.CLOTH); stick(S, q(-0.27, 0.91, 0.02), q(0.27, 0.91, 0.02), 0.06, WOOD, H.PLAIN); stick(S, q(-0.24, 0.16, 0.24), q(0.24, 0.16, 0.24), 0.03, WOOD, H.PLAIN);
 }
 
+/** Plain stone round everything, seen from inside only: behind the hairlines between two pieces there is never the sky. */
+function shell(S: Shape) {
+  const o = { n: 36, flip: true }, e = Math.asin(1.78 / 16.1); lathe(S, [[16.1, 8.6], [16.1, 15.2]], PALE, H.PLAIN, { ...o, t0: e, t1: TAU - e });
+  lathe(S, [[16.1, 15.2], [16.1, 16.5], [12.9, 16.9], [12.9, 23.5], [11.4, 25.5], [11.0, 28], [10, 33], [7, 36.2], [4.9, 37.6], [0.02, 37.9]], PALE, H.PLAIN, o);
+}
 /** Garlands all round, the ledge over them. */
 function belt(S: Shape) {
   const o = { n: 72, flip: true }; for (let i = 0; i < 72; i++) { const f = innerFace(F, (i + 0.5) * (TAU / 72)), h = (PI * F) / 72; pics(S, f, -h, h, 15.31, 15.95, 0.02, 'swag', H.ART, 1); }
