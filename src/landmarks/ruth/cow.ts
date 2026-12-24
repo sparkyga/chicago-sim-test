@@ -20,7 +20,7 @@ export class Cow {
   private all = Math.random() * 40; private mooed = false; private puff = 0; private turn = 0;
   asleep = false;
   constructor(private g: Game, readonly beast: Beast, readonly x: number, readonly z: number, readonly a: number, private ground: (x: number, z: number) => number, private rnd: () => number = Math.random) {
-    const b = body('cow', 0); this.rig = b.move(this.size) as Quad; this.k = b.bones as Skeleton; beast.puppet = this.rig.P; beast.size = this.size; beast.x = x; beast.z = z; beast.a = a; beast.y = ground(x, z);
+    const b = body('cow', 0); this.rig = b.move(this.size) as Quad; this.k = b.bones as Skeleton; beast.puppet = this.rig.P; beast.size = this.size; beast.x = x; beast.z = z; beast.a = a; beast.y = ground(x, z); [beast.x, , beast.z] = this.mid(b.mid);
     this.rig.want = this.now(); this.rig.place(...this.mid(b.mid), a, ground);
   }
   private mid(m: number): [number, number, number] { return [this.x + Math.cos(this.a) * m, this.beast.y, this.z - Math.sin(this.a) * m]; }
@@ -51,5 +51,5 @@ export class Cow {
     const R = this.rig; R.want = this.now(); R.rests = this.asleep; R.rate = this.t >= 0 ? 7 : 3; R.eye = this.t >= 0 ? 0 : null; R.eyeUp = 0; R.update(few && this.t < 0 ? dt * 2 : dt, ...this.mid(body('cow', 0).mid), this.a, this.ground);
   }
   /** Where her breath comes out. */
-  nose(): [number, number, number] { const { k, rig: R, beast: b } = this, p = R.P.at(k.head, k.mouth[0], k.mouth[1], 0); return [p.x + b.x + Math.cos(this.a) * 0, p.y + b.y, p.z + b.z]; }
+  nose(): [number, number, number] { const { k, rig: R, beast: b } = this, p = R.P.at(k.head, k.mouth[0], k.mouth[1], 0); return [p.x + b.x, p.y + b.y, p.z + b.z]; }
 }

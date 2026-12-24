@@ -258,7 +258,7 @@ export class Play {
   private view(_dt: number, cam: THREE.PerspectiveCamera) {
     const B = this.booth; if (!B) return false; const tall = cam.aspect < 1, t = this.last, wide = t >= 7.6 && t < 100, close = t >= 12.0 && t < 14.9;
     const fov = tall ? 60 : 44, v = Math.tan((fov * PI) / 360), h = v * cam.aspect, [w, y0, y1] = close ? [0.62, CASE.floor - 0.06, CASE.top] : [2.12, 0.95, 2.72], d = max(w / 2 / h, (y1 - y0) / 2 / v), k = wide && !close ? 1 : 0;
-    const u = close ? 0.32 : k ? -0.62 : 0, y = k ? 1.42 : (y0 + y1) / 2 - (tall && !close ? 0.15 : 0), dist = CASE.front + (k ? max(3.0, 1.75 / h) : d), side = k ? 0.35 : 0;
+    const u = close ? 0.32 : k ? (tall ? -0.55 : -0.30) : 0, y = k ? 1.42 : (y0 + y1) / 2 - (tall ? (close ? 0.10 : 0.15) : 0), dist = CASE.front + (k ? max(3.0, 1.75 / h) : d), side = k ? 0.35 : 0;
     const low = close ? y + 0.05 : k ? y : 1.47, by = k || close ? 0 : tall ? 0 : 0.09, [X, Y, Z] = B.B.world(dist, low, -(u + side + by)), [tx, ty, tz] = B.B.world(0, y, -(u + by)); cam.position.set(X, Y, Z); cam.lookAt(tx, ty, tz); if (Math.abs(cam.fov - fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); }
     return 'all' as const;
   }
