@@ -22,10 +22,11 @@ Older wishes that still hold: people in the city are few, clearly not player cha
 
 ```
 cd <the clone>; git fetch -q origin claude/happy-hawking-wbnfga && git merge -q --no-edit FETCH_HEAD   # the common branch, if your clone is older
-. .v2/setup            # in EVERY new shell command (the first time it installs packages and map data, about a minute): PORT, URL, OUT, SIM_OUT, PATH
-serve                  # starts the game server on $URL (no reload when files change; reload the page). `unserve` stops it.
+. .v2/setup            # in EVERY new shell command (the first time it installs packages and map data, about a minute): PORT, URL, OUT, SIM_OUT, PATH. Not behind a pipe: `. .v2/setup | tail` sets nothing
+game-up                # starts the game server on $URL (no reload when files change; reload the page). `game-down` stops it.
 ```
 
+- Older notes say `serve` and `unserve`; these are called `game-up` and `game-down` now, because a program named `serve` is already on these machines.
 - Work on the branch you were given (`claude/v2-…`), commit often, **push it often** (`git push -u origin <branch>`): this machine disappears some time after you stop, and only what is pushed is kept. Push to no other branch. Never touch `main` or the common branch. No pull requests.
 - Commit messages in the style of `git log`: plain sentences about what changed. No mention of a model except the co-author line that your own instructions ask for.
 - Scratch files, pictures and films go to `$OUT` (`/tmp/v2out`), not into the repository.

@@ -56,7 +56,7 @@ export function options(g: Game) {
       el('div', 'row', button('Run the tutorial', () => { k.close(); g.tutorial.begin(); }, 'plain'), button('Move to another device', () => { moving = !moving; k.again(); }, 'plain'), erase),
       moving ? move(g) : null,
       el('p', 'fine', `Saved in this browser only.${/iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? ' Safari can forget a page after a week without a visit. An icon on the Home Screen keeps its progress.' : ''}`),
-      el('p', 'fine', 'Map data © OpenStreetMap contributors (ODbL). Buildings and neighborhoods from the City of Chicago data portal, heights from USGS LiDAR. Weather and waves by Open-Meteo.com (CC BY 4.0) or the National Weather Service.'));
+      el('p', 'fine', 'Map data © OpenStreetMap contributors (ODbL). Buildings and neighborhoods from the City of Chicago data portal, heights from USGS LiDAR. Weather and waves by Open-Meteo.com (CC BY 4.0) or the National Weather Service. Motion capture data from mocap.cs.cmu.edu, created with funding from NSF EIA-0196217.'));
   } });
 }
 
