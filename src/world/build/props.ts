@@ -62,9 +62,9 @@ function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: P
         }
         S.at(x + 0.1 * cs + 0.1 * sn, y + 2.45, z - 0.1 * sn + 0.1 * cs, f);
         S.box(0, 0, 0, 0.2, 0.42, 0.42, 0x20211f);
-        S.quad([0.106, -0.15, 0.15], [0.106, -0.15, -0.15], [0.106, 0.15, -0.15], [0.106, 0.15, 0.15], 0x0d0e0d);
-        for (const [k, bars] of [[3, [[0, 0.105, 0.03, 0.03], [0, 0.035, 0.04, 0.045], [-0.035, -0.075, 0.018, 0.065], [0.035, -0.075, 0.018, 0.065], [0.06, 0.03, 0.03, 0.014]]], [4, [[0, -0.06, 0.065, 0.055], [-0.05, 0.045, 0.012, 0.055], [-0.017, 0.055, 0.012, 0.06], [0.017, 0.055, 0.012, 0.06], [0.05, 0.04, 0.012, 0.05], [0.085, -0.03, 0.016, 0.035]]]] as const)
-          for (const [w, u, hw, hh] of bars) S.quad([0.112, u - hh, w + hw], [0.112, u - hh, w - hw], [0.112, u + hh, w - hw], [0.112, u + hh, w + hw], lamp(k), 14);
+        S.quad([0.106, -0.18, 0.18], [0.106, -0.18, -0.18], [0.106, 0.18, -0.18], [0.106, 0.18, 0.18], 0x0d0e0d);
+        // The whole face is one sheet; the shader draws who is on it. Green says how high (100 to 200), blue how far to the right.
+        { const k = S.v, c = (up: number, right: number) => S.put(0.113, up ? 0.165 : -0.165, right ? -0.165 : 0.165, 1, 0, 0, (v << 16) | ((up ? 200 : 100) << 8) | (right ? 255 : 0), 14); c(0, 0); c(0, 1); c(1, 1); c(1, 0); S.idx.push(k, k + 1, k + 2, k, k + 2, k + 3); }
         posts.push(x, z, 0.15, y, y + 6);
         break;
       }
