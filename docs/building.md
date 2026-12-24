@@ -266,7 +266,9 @@ From every place a player can get to, on foot, swimming or with a vehicle, there
 - **Climbing** (`src/player/climb.ts`) needs no marks. With Space, pushed against something: over railings and walls up to 1.2 m in one swing, up onto edges up to 2.4 m above the feet if a body fits there, and across thin walls of that height. Out of the water it goes by itself against any edge up to 2.7 m above it. On phones the button for jumping does it. It looks at what is solid (`solids`, buildings, the ground, floors), so anything built with `Builder` works at once.
 - What must not be climbed: a wall higher than 2.4 m, an enclosure (`enclose`: nobody climbs into one or onto its wall), or a barrier with `shut: true` in its `Seg`. An invisible barrier should be `shut`, or people climb thin air.
 - `player.climb` is what a figure needs: `kind`, `t` from 0 to 1, `from`, `to`, `edge`, `dir`, the places of `hands` and `feet` and how firmly each holds. `src/player/pose.ts` makes the pose. Look at it with `strip.mjs scene:vault`, `step`, `pull`, `over`, `out` and `ladder`.
-- **Ladders and doors** (`src/world/ladders.ts`). Along the river, the canal and the harbors ladders stand by rule wherever the wall is too high, 40 m apart. Courts and light wells whose walls nobody gets over have theirs in `public/data/ladders.bin`, and where a wall is higher than 16 m a door to the stairs, which leads to the street. A tool finds them and a player has climbed every one. A ladder whose wall is gone is left out by itself.
+- **Ladders and doors** (`src/world/ladders.ts`). Along the river, the canal and the harbors ladders stand by rule wherever the wall is too high, 40 m apart. Courts and light wells whose walls nobody gets over have theirs in `public/data/ladders.bin`, and where a wall is higher than 16 m a door to the stairs, which leads to the street. A tool finds them and a player has climbed every one. A ladder whose wall is gone is left out by itself, and so is one on a bank when a quay is built in front of it: then the quay has to bring its own way up, at least every 40 m.
+- **Gaps.** Nobody falls into a crack narrower than they are, as there are between many houses: the edges on both sides carry them. A trunk or post that closes a gap or the corner of a yard is not solid, one squeezes past it (`closes` in `src/world/collision.ts`); this needs nothing from whoever puts up the post.
+- **Edges at the water.** If a line stops swimmers in front of a wall or a bank (`fence`), the floor on top has to reach a little beyond that line. Otherwise whoever steps off slowly comes down between the two and is under the pavement.
 - **Water.** `g.world.float(line, r, y)` lifts a mapped pier to one level (the docks lie at 0.55 m), `g.world.abut(line, r, y)` gives a path level ground up to the wall. Call both when the module registers.
 - **Enclosures** let people out: a keeper does it after four seconds. Boats, cars and aircraft that are wedged look for room by themselves after two seconds of throttle.
 
@@ -276,11 +278,13 @@ After a change to buildings, ground, fences or a hand-built place:
 node tests/sim/run.mjs free
 ```
 
-It sends walkers, swimmers, boats, cars and aircraft to random places, others each time; `SIM_SEED=5` repeats a run. The whole map takes four minutes and has to end with 0 places outside enclosures. It writes a list and a map picture:
+It sends walkers, swimmers, boats, cars and aircraft to random places, others each time; `SIM_SEED=5` repeats a run. The whole map takes about 16 minutes on four cores and has to end with 0 places outside enclosures. It writes a list and a map picture:
 
 ```bash
-node tests/tools/sweep.mjs /tmp/sweep/a --phases scan,flood,try,sum
+node tests/tools/sweep.mjs /tmp/sweep/a --phases scan,flood,try,gaps,sum
 ```
+
+It looks at every level one can stand on in cells of half a metre, and then (`gaps`) at the spots between the middles of the cells, such as a gap that is hardly wider than a person. A second run with `--shift 0.25,0.25` moves the cells and has to come to the same result.
 
 If places are left that a ladder can solve, the first line adds them to the list, then run the sweep again:
 
