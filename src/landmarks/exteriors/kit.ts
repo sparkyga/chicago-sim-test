@@ -177,7 +177,7 @@ export class Kit {
     if (this.extra.length) root.add(...this.extra);
     for (const j of this.jobs) {
       const show = () => { const m = new THREE.Mesh(geometry(kept.get(j.key)!), BOTH); m.castShadow = m.receiveShadow = true; root.add(m); }; let busy = !kept.has(j.key); if (!busy) { show(); continue; }
-      this.each.push((_dt, d) => { if (!busy) return; const end = d < 60 || !this.g.settled ? Infinity : performance.now() + 3; do if (j.work.next().done) { busy = false; kept.set(j.key, j.S.done()); show(); return; } while (performance.now() < end); });
+      this.each.push((_dt, d) => { if (!busy) return; const end = d < 60 || !this.g.settled ? Infinity : performance.now() + 3; if (kept.has(j.key)) { busy = false; show(); return; } do if (j.work.next().done) { kept.set(j.key, j.S.done()); if (end === Infinity) { busy = false; show(); } return; } while (performance.now() < end); });
     }
     root.position.set(this.x, this.y, this.z);
     return { root, solids: this.solids, floors: this.floors, update: this.each.length ? (dt, d) => { for (const f of this.each) f(dt, d); } : undefined };

@@ -55,7 +55,7 @@ export class Clay {
     for (const { d, b, k, cut } of P) {
       yield;
       const r = [0, 1, 2].map((e) => [Math.max(0, Math.floor((b[e] - lo[e]) / h)), Math.min([nx, ny, nz][e] - 1, Math.ceil((b[e + 3] - lo[e]) / h))]);
-      for (let z = r[2][0]; z <= r[2][1]; z++) for (let y = r[1][0]; y <= r[1][1]; y++) { let i = z * sz + y * sy + r[0][0]; const Y = lo[1] + y * h, Z = lo[2] + z * h; for (let x = r[0][0]; x <= r[0][1]; x++, i++) { const v = d(lo[0] + x * h, Y, Z), w = g[i]; if (cut) { const a = -v, q = Math.max(0, 1 - Math.abs(a - w) / k); g[i] = Math.max(a, w) + (q * q * k) / 4; } else { const q = Math.max(0, 1 - Math.abs(v - w) / k); g[i] = Math.min(v, w) - (q * q * k) / 4; } } }
+      for (let z = r[2][0]; z <= r[2][1]; z++) { if ((z - r[2][0]) % 2 === 1) yield; for (let y = r[1][0]; y <= r[1][1]; y++) { let i = z * sz + y * sy + r[0][0]; const Y = lo[1] + y * h, Z = lo[2] + z * h; for (let x = r[0][0]; x <= r[0][1]; x++, i++) { const v = d(lo[0] + x * h, Y, Z), w = g[i]; if (cut) { const a = -v, q = Math.max(0, 1 - Math.abs(a - w) / k); g[i] = Math.max(a, w) + (q * q * k) / 4; } else { const q = Math.max(0, 1 - Math.abs(v - w) / k); g[i] = Math.min(v, w) - (q * q * k) / 4; } } } }
     }
     // One point in every cell the surface runs through, at the middle of where it crosses the edges.
     const id = new Int32Array(sz * nz).fill(-1), pos: number[] = [], nrm: number[] = [], col: number[] = [], idx: number[] = [], C = [0, 1, sy, sy + 1, sz, sz + 1, sz + sy, sz + sy + 1], E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
@@ -67,7 +67,7 @@ export class Clay {
     const at = (x: number, y: number, z: number) => { const X = Math.min(nx - 1.001, Math.max(0, (x - lo[0]) / h)), Y = Math.min(ny - 1.001, Math.max(0, (y - lo[1]) / h)), Z = Math.min(nz - 1.001, Math.max(0, (z - lo[2]) / h)), i = Math.floor(X), j = Math.floor(Y), k = Math.floor(Z), a = X - i, b = Y - j, c = Z - k, o = k * sz + j * sy + i, l = (p: number) => g[p] + (g[p + 1] - g[p]) * a, m = (p: number) => { const q = l(p); return q + (l(p + sy) - q) * b; }, q = m(o); return q + (m(o + sz) - q) * c; };
     const deep = o.deep ?? 0.5, e = h * 0.75;
     for (let i = 0; i < pos.length; i += 3) {
-      if (i % 1500 === 0) yield;
+      if (i % 900 === 0) yield;
       const [x, y, z] = [pos[i], pos[i + 1], pos[i + 2]], n = unit([at(x + e, y, z) - at(x - e, y, z), at(x, y + e, z) - at(x, y - e, z), at(x, y, z + e) - at(x, y, z - e)]); nrm.push(n[0], n[1], n[2]);
       const f = (r: number) => Math.min(1, Math.max(0, at(x + n[0] * r, y + n[1] * r, z + n[2] * r) / r)), open = f(h * 1.2) * 0.5 + f(h * 2.6) * 0.5, w = (1 - deep * (1 - open)) * (0.94 + 0.1 * n[1]), c = o.tint ? o.tint(x, y, z, open) : color; for (const s of [16, 8, 0]) col.push(Math.min(255, Math.round(((c >> s) & 255) * w)));
     }
@@ -75,7 +75,7 @@ export class Clay {
     for (let z = 1; z + 1 < nz; z++) { if (z % 8 === 0) yield; for (let y = 1; y + 1 < ny; y++) for (let x = 1, i = z * sz + y * sy + 1; x + 1 < nx; x++, i++) {
       const s = g[i] < 0; for (const [a, b, c] of [[1, sy, sz], [sy, sz, 1], [sz, 1, sy]]) { if (s === g[i + a] < 0) continue; const [p, q, r, t] = [id[i], id[i - b], id[i - b - c], id[i - c]]; if (p < 0 || q < 0 || r < 0 || t < 0) continue; if (s) idx.push(p, q, r, p, r, t); else idx.push(p, r, q, p, t, r); }
     } }
-    yield; S.skin(pos, nrm, col, idx, code);
+    const base = S.v, n = pos.length / 3, m = idx.length / 3; for (let i = 0; i < n; i += 900) { yield; S.points(pos, nrm, col, code, i, Math.min(n, i + 900)); } for (let i = 0; i < m; i += 3000) { yield; S.faces(idx, base, i, Math.min(m, i + 3000)); }
   }
 }
 function sub(a: V, b: V): V { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
