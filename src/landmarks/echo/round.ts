@@ -118,7 +118,7 @@ export class Round {
     // `judge` counts in cents.
     if (was !== undefined && better > 0) j.note = `New best, ${money(better)} more than before`;
     const mail = (g.games.medal(ID) >= 2) && !g.store.data.counts['echo:mail'];
-    card(g).show({ title: 'The paper round', big: money(till.cents), ...j, facts: [['On the mat', `${n('mat')} of ${HOUSES}`], ...(n('hall') ? [['Down the hall', String(n('hall'))] as [string, string]] : []), ['Windows', String(till.windows)], ['Coffee', till.bonus ? `hot, ${money(till.bonus)}` : 'cold']], says: j.record && was !== undefined ? '“A record,” says nobody.' : till.cents ? 'Old Town reads.' : 'Old Town looks out of the window.' });
+    card(g).show({ title: 'The paper round', big: money(till.cents), ...j, facts: [['On the mat', `${n('mat')} of ${HOUSES}`], ...(n('hall') ? [['Down the hall', String(n('hall'))] as [string, string]] : []), ['Windows', String(till.windows)], ['Coffee', till.bonus ? `hot, ${money(till.bonus)}` : 'cold']], says: j.record && was !== undefined ? '“A record,” says nobody.' : till.cents ? 'Old Town reads.' : 'Old Town looks out the window.' });
     if (mail) { g.store.data.counts['echo:mail'] = 1; g.store.touch(); }
     if (first && till.served) g.quests.complete(QUEST);
     this.count = min(14, Math.ceil(till.cents / 50)); this.ping = 0.5; if (mail) g.hud.say('There is mail at the bundle.', 5);
@@ -139,7 +139,7 @@ export class Round {
     if (runs(g).current?.id === ID) runs(g).stop();
     g.garage.hands = false; document.body.classList.remove('delivering'); if (CLOSED.box === BOX) CLOSED.box = null;
     this.rack.removeFromParent(); (this.rack.children[0] as THREE.Mesh | undefined)?.geometry.dispose(); this.street.dispose(); this.words.clear(); card(g).close();
-    if (say && !was) g.hud.say(`The paper round stopped. ${money(this.till.cents)} in the pocket.`, 4);
+    if (say && !was) g.hud.say(`The paper round stopped. ${money(this.till.cents)} in your pocket.`, 4);
   }
   /** Arms for the figure: back with the paper, out, and to the bar again. In the frame of the body. */
   arm(p: { hands: [number[], number[]]; twist?: number }) {

@@ -38,7 +38,7 @@ Branch `claude/v2-hud`. All five points of the brief are built. How modules add 
 
 ## Tested
 
-On the state handed in, with the common branch merged up to `ede657b1`. The survey was made at `034b2e9c`; no block of the map has changed since, some hand-built places have.
+On the state handed in, with the common branch merged up to `211b3035`. The survey was made at `034b2e9c`; no block of the map has changed since, some hand-built places have.
 
 - `npx tsc --noEmit` clean, data tests 15 of 15.
 - Headless: `finder` 30 of 30, `grid` 8, `fronts` 8, `bugs` 10. `finder` follows every street and sidewalk of the map through the survey: 2,561 of 2,562 streets and 8,350 of 8,351 sidewalks from end to end, the other two are named in the suite with the reason. Twenty random ways across the river are at most 1.5 times the straight line.

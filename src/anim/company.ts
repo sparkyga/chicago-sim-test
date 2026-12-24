@@ -89,9 +89,9 @@ export const HOLDS = new Map<Motion, Prop>();
 // ----------------------------------------------------------------- talking --
 /** What they talk about is nobody's business; the hands only need the words. */
 const TALKS: readonly (readonly string[])[] = [
-  ['And then it stood there, this big, right in the middle of the street.', 'No.', 'I am telling you. Nobody moved. Not one car.', 'How long, do you think?', 'Two trains, maybe three.', 'You always see things like that. I never do.'],
-  ['We could walk down there, along the water, and then across.', 'It is a long way.', 'It is not. Ten minutes, and there is coffee at the corner.', 'You said that the last time.', 'The last time it was closed.'],
-  ['She keeps all of them. Every single one, in a box, by year.', 'What for?', 'Who knows. I asked, and she looked at me like you do now.', 'I would keep one or two, the small ones.', 'That is how it begins.'],
+  ['And then it stood there, this big, right in the middle of the street.', 'No.', 'I’m telling you. Nobody moved. Not one car.', 'How long, do you think?', 'Two trains, maybe three.', 'You always see things like that. I never do.'],
+  ['We could walk down there, along the water, and then across.', 'It’s a long way.', 'It’s not. Ten minutes, and there’s coffee at the corner.', 'You said that the last time.', 'The last time it was closed.'],
+  ['She keeps all of them. Every single one, in a box, by year.', 'What for?', 'Who knows. I asked, and she looked at me like you do now.', 'I would keep one or two, the small ones.', 'That’s how it begins.'],
 ];
 /** One sentence while walking along, with one hand or two: number `n` of a few dozen. */
 export function remark(n: number): { motion: Motion; length: number } { const all = TALKS.flat(), s = speech(all[n % all.length], n % 3 ? 'right' : 'left'); return { motion: s.motion!, length: s.length }; }
@@ -186,7 +186,8 @@ const there = (z: 1 | -1) => once(`there${z}`, () => {
 /** Hands behind the back, a slow lean forward: what does it say on that sign? */
 const study = () => once('study', () => {
   const back: Fill = (s) => { s.hand(0, -0.165, 0.94, 0.05).hand(1, -0.18, 0.92, -0.05).bend(0, -0.9, 0, 0.7).bend(1, -0.9, 0, -0.7).tips(0, -0.1, -0.5, -0.85).tips(1, -0.1, -0.5, 0.85); };
-  return waits([{ t: 0, p: back, hold: 4 }, { t: 1, p: on(back, (s) => { s.p.spine[1] = 0.2; s.p.chest[1] = 0.18; s.p.look = -0.1; }), hold: 3.4 }, { t: 0.9, p: on(back, (s) => { s.p.tilt = 0.16; }), hold: 2.6 }, { t: 0.9, p: on(folded, (s) => { s.hand(0, 0.19, 1.42, 0.02).palm(0, -1, 0.1, -0.2).tips(0, -0.2, 0.8, -0.4); s.p.grip[0] = 0.75; s.p.look = 0.06; }), hold: 4 }, { t: 1, p: back }]);
+  const beside: Fill = (s) => { s.hand(0, -0.02, 0.93, 0.3).hand(1, -0.02, 0.93, -0.3).bend(0, -0.8, 0, 0.8).bend(1, -0.8, 0, -0.8); }; // round the hips, not through them
+  return waits([{ t: 0, p: back, hold: 4 }, { t: 1, p: on(back, (s) => { s.p.spine[1] = 0.2; s.p.chest[1] = 0.18; s.p.look = -0.1; }), hold: 3.4 }, { t: 0.9, p: on(back, (s) => { s.p.tilt = 0.16; }), hold: 2.6 }, { t: 0.5, p: beside }, { t: 0.6, p: on(folded, (s) => { s.hand(0, 0.19, 1.42, 0.02).palm(0, -1, 0.1, -0.2).tips(0, -0.2, 0.8, -0.4); s.p.grip[0] = 0.75; s.p.look = 0.06; }), hold: 4 }, { t: 0.6, p: beside }, { t: 0.5, p: back }]);
 });
 export const STANDS = { peerRight: () => peer(1), peerLeft: () => peer(-1), wrist, cold, paper, picture, thereRight: () => there(1), thereLeft: () => there(-1), study } as const;
 export type Stand = keyof typeof STANDS;

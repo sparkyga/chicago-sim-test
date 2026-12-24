@@ -28,7 +28,7 @@ export const KNOWN: Step[] = [l('pig', 'It is you again.'), rest(1.2), n('card')
 export const TALKS: { id: string; steps: (g: Guest) => Step[] }[] = [
   { id: 'moo', steps: () => [l('cow', 'All day they come and say moo to me. To my face.'), l('pig', 'What do you say?'), l('cow', 'I say moo. What would you say?'), l('pony', 'Do they know what it means?'), rest(0.7), l('cow', 'No.')] },
   { id: 'list', steps: (g) => [l('goat', `The one in the ${g.shirt} said hello to ten of us and wrote it down.`), l('pig', 'Like a policeman.'), l('pony', 'It called the camel a funny horse.'), rest(0.6), l('cow', 'The camel heard that.')] },
-  { id: 'ballgame', steps: () => [l('goat', 'One of us went to a ball game once.'), l('pony', 'Here we go.'), l('goat', 'They did not let her in.'), rest(1.2), l('goat', 'That is the whole story.')] },
+  { id: 'ballgame', steps: () => [l('goat', 'One of us went to a ball game once.'), l('pony', 'Here we go.'), l('goat', 'They did not let him in.'), rest(1.2), l('goat', 'That is the whole story.')] },
   { id: 'lion', steps: () => [n('lion'), rest(3.4), l('pig', 'Did you hear that?'), l('pony', 'The lion. Every night at this time.'), l('pig', 'What does he say?'), l('cow', 'He says he is here.'), l('goat', 'We know he is here.'), rest(0.6), l('cow', 'He likes to be sure.')] },
   { id: 'sign', steps: () => [l('pig', 'What does my sign say?'), l('pony', '"Barely sweats. Hence the mud."'), l('pig', 'They wrote that down?'), l('pony', 'In metal.'), l('cow', 'Mine says one stomach, four parts.'), rest(0.5), l('pig', 'That is personal.')] },
   { id: 'move', steps: () => [l('pig', 'Whose move is it?'), l('pony', `The hen's.`), l('cow', `It is always the hen's.`), rest(2.2), l('hen', 'I am thinking.')] },
@@ -47,7 +47,7 @@ export const BETWEEN: Step[][] = [
   [n('paper'), rest(1.2), l('pig', 'Anything in the paper?'), n('paper'), rest(1.0), l('pony', 'It is hard to say.'), rest(1.6)],
   [n('hooves'), n('creak'), rest(1.8), l('pig', 'What can you see from up there?'), l('cow', 'A car.'), l('pig', 'What is it doing?'), rest(0.6), l('cow', 'Nothing. It is very good at it.'), rest(1.4)],
   [n('ring'), rest(2.6), l('goat', 'It is for you.'), n('ring'), rest(2.4), n('pick'), rest(0.6), l('pig', 'Hello?'), rest(1.8), l('pig', 'No. This is a barn.'), rest(1.6)],
-  [l('cow', 'Everybody out. Quietly.'), n('steps'), rest(2.6), n('door'), rest(7), l('pig', 'Is it still sitting there?', 0.3), rest(1.4), l('pony', 'Do not turn round.', 0.3), rest(2.5)],
+  [l('cow', 'Everybody out. Quietly.'), n('steps'), rest(2.6), n('door'), rest(7), l('pig', 'Is it still sitting there?', 0.3), rest(1.4), l('pony', 'Do not turn around.', 0.3), rest(2.5)],
 ];
 
 /** The end. Then they hum. */

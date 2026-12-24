@@ -46,7 +46,7 @@ export function extra(g: Game) {
   };
   /** The new film goes to the theatre, unless the old one was better. */
   const keep = async (p: Print) => {
-    if (film()) { const a = await g.ask('Cleo', 'The theatre takes one. Which is it?', ['Use the new one', 'Keep the old one'], 'Keep the old one'); if (a !== 0) return; }
+    if (film()) { const a = await g.ask('Cleo', 'The theater takes one. Which is it?', ['Use the new one', 'Keep the old one'], 'Keep the old one'); if (a !== 0) return; }
     g.store.data.film = pack(p); C['extra:new'] = 1; g.quests.step('extra', 1); g.store.touch(); L.mend(); reel(null); letters();
     g.hud.announce(title(p), 'opens at the Music Box tonight');
   };
@@ -61,7 +61,7 @@ export function extra(g: Game) {
     on: () => !!g.store.data.film,
     ask: async () => {
       const p = film(), dot = (t: string) => { talk(g, 'Dot', t, DOT); };
-      if (!p) { dot('The print is at the laboratory. It has been there for a while.'); return 'goat'; }
+      if (!p) { dot('The print is at the lab. It has been there for a while.'); return 'goat'; }
       if (C['extra:new']) { dot('No ticket for you. You look taller on the poster.'); reel(p); return 'guest'; }
       const t = title(p), a = await g.ask('Dot', 'The goat, or you?', ['The goat', `${t[0]}${t.slice(1).toLowerCase()}`]); if (a === null) return null; if (a === 1) reel(p); return a === 1 ? 'guest' : 'goat';
     },
@@ -74,6 +74,6 @@ export function extra(g: Game) {
   const B = builder(), spot = B.world(4.47, 2.15, 0.372); let sheet: THREE.CanvasTexture | null = null, painted = '';
   g.sites.add({ id: 'extra-poster', x: spot[0], z: spot[2], r: 34, build() {
     sheet ??= paint(480, 700, () => {}); const m = new THREE.Mesh(new THREE.PlaneGeometry(1.06, 1.52), decalMaterial(sheet, 0.55)); m.material.userData.own = true; m.position.set(spot[0], spot[1], spot[2]); m.rotation.y = B.a; m.visible = false; const root = new THREE.Group(); root.add(m);
-    return { root, update: () => { const p = g.quests.has('extra') ? film() : null; if (p && painted !== g.store.data.film) { painted = g.store.data.film; void poster(g, p, sheet!); } m.visible = !!p && painted === g.store.data.film; } };
+    return { root, update: () => { const p = g.quests.has('extra') ? film() : null; if (p && painted !== g.store.data.film && (house.show?.t ?? null) === null /* the stage is in use */) { painted = g.store.data.film; void poster(g, p, sheet!, ready?.p === painted ? ready.b.cinema : undefined); } m.visible = !!p && painted === g.store.data.film; } };
   } });
 }

@@ -8,7 +8,7 @@ export interface Part { key: Flag; name: string; note?: string; el: string; keys
 /** Everything over the picture that is there to inform. What one needs to go on, such as a question, a race clock or the buttons on a phone, always stays. */
 export const SHOWN: Part[] = [
   { key: 'showSign', name: 'Street sign', el: '.sign' },
-  { key: 'showGrid', name: 'Coordinates', note: 'Where one is on the address grid', el: '.coord' },
+  { key: 'showGrid', name: 'Coordinates', note: 'Where you are on the address grid', el: '.coord' },
   { key: 'showArea', name: 'Neighborhood and place', el: '.area, .placeline' },
   { key: 'showWay', name: 'Waypoint', note: 'Distance, time and direction', el: '.way' },
   { key: 'showCompass', name: 'Compass', note: 'With the lake, the sun, the waypoint and saved pins', el: '.strip' },

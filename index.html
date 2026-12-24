@@ -35,13 +35,13 @@
         else if (l && l.rel) { if (l.rel === 'stylesheet') setTimeout(function () { var n = l.cloneNode(); n.href = l.href.replace(/[?].*/, '') + '?' + Date.now(); document.head.appendChild(n); }, 2000); } // an icon or a preload that is missing does no harm
         else boot('This browser cannot run it. Use a current Chrome, Edge, Firefox or Safari.');
       }, true);
-      setTimeout(function () { boot('This takes longer than usual. It goes on loading. If nothing happens, try again.'); }, 40000);
+      setTimeout(function () { boot('This takes longer than usual. It is still loading. If nothing happens, try again.'); }, 40000);
     </script>
   </head>
   <body>
     <div id="app"></div>
-    <div id="boot"><div><h1>Chicago walk sim</h1><p>Western Avenue to the lake, Irving Park Road to Oak Street. Built from OpenStreetMap, city footprints and LiDAR.</p><button type="button" disabled>Loading</button><noscript><p>JavaScript is switched off in this browser. It needs that.</p></noscript></div></div>
-    <script nomodule>boot('This browser is too old for it. Use a current Chrome, Edge, Firefox or Safari.');</script>
+    <div id="boot"><div><h1>Chicago walk sim</h1><p>Western Avenue to the lake, Irving Park Road to Oak Street. Built from OpenStreetMap, city footprints and LiDAR.</p><button type="button" disabled>Loading</button><noscript><p>JavaScript is turned off in this browser. The sim needs it.</p></noscript></div></div>
+    <script nomodule>boot('This browser is too old for the sim. Use a current Chrome, Edge, Firefox or Safari.');</script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

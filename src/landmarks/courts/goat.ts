@@ -301,6 +301,7 @@ export class Goat implements Round {
   thrown(s: Shot) { this.shot = s; }
   over() { /* the script looks for itself */ }
   /** E ends it, but not by accident: it asks once, unless nothing has happened yet. */
-  quit() { if (this.phase === 'card' || !this.calls || this.sure > 0) this.H.leave(); else { this.sure = 2.6; audio.play('click'); } }
+  quit() { if (this.sure > 0 || !this.asks()) this.H.leave(); }
+  asks() { if (this.phase === 'card' || !this.calls) return false; this.sure = 2.6; audio.play('click'); return true; }
   stop() { this.off?.(); this.off = null; this.script = null; this.watch.wants = null; this.watch.yields = false; card(this.H.g).close(); this.wipe(); this.watch.begin(); }
 }

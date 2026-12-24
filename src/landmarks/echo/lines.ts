@@ -28,7 +28,7 @@ export const QUEST: Record<string, Piece> = {
   lride: { head: 'PASSENGER GETS ON, GETS OFF. SYSTEM WORKS.', story: 'The train arrived, and then it left. Officials called it a coincidence.', print: 'train', ad: 'SEAT by the window, one stop or more. Upstairs, any L station.' },
   zoo: { head: 'TEN ANIMALS GREETED. TWO GREETED BACK.', story: 'The rest are considering it. The zoo is free and so, says the gorilla, is the opinion.', print: 'lion', ad: 'COMPANY sought by several animals. Free admission. Say hello, mean it.', w: 3 },
   hotdog: { head: 'CUSTOMER ORDERS CORRECTLY. STAFF SHAKEN.', story: 'Seven toppings, none of them red. The window on Clark Street went quiet for almost a second.', print: 'dog', ad: 'HOT DOGS, Clark Street, late. Think before you speak.' },
-  trail606: { head: 'TRAIL HAS TWO ENDS, LOCAL CONFIRMS', story: 'The old railroad was crossed from one end to the other. It is just as long the other way.', print: 'bike', ad: 'FOUND: 1.7 miles of railroad without a train. Start at either end.' },
+  trail606: { head: 'TRAIL HAS TWO ENDS, LOCAL CONFIRMS', story: 'The old railroad was crossed from one end to the other. It is just as long the other way.', print: 'bike', ad: 'FOUND: one mile of railroad without a train. Start at either end.' },
   movie: { head: 'CURTAIN OPENS. AUDIENCE OF ONE STAYS.', story: 'The film on Southport was seen by somebody who had not brought a telephone. The organ was moved.', print: 'film', ad: 'ONE SEAT, red, folds. Southport Avenue. Curtain goes up if you wait.' },
   dibs: { head: 'LAWN CHAIR RETURNED. NEWPORT AVENUE SLEEPS AGAIN.', story: 'It had been gone for the length of one gust. Nobody parked there. Nobody would have dared.', print: 'chair', ad: 'LOST: lawn chair, folding. Knows its parking space. Newport Avenue.' },
   buoys: { head: 'TEN BUOYS PASSED ON PROPER SIDE', story: 'Red on the right, green on the left. The harbor has asked for the method in writing.', print: 'boat', ad: 'TEN BUOYS off Belmont Harbor would like to be passed correctly for once.' },
@@ -44,7 +44,7 @@ export const QUEST: Record<string, Piece> = {
   shaken: { head: 'TRAIN SHAKES RIM. BALL GOES IN ANYWAY.', story: 'The shooter says it was planned. The train says it was on time. We believe neither.', print: 'hoop', ad: 'STEADY HAND wanted for something that does not hold still.' },
   kings: { head: 'FIVE PAIRS SENT HOME WITH SAND IN SHOES', story: 'The net at North Avenue Beach has not changed sides once. Joss calls it a good start.', print: 'volley', ad: 'PARTNER for beach volleyball. Joss will do the talking. North Avenue Beach.' },
   'bags-all': { head: 'NINE SETS OF BAGS CHANGE HANDS', story: 'The regulars had never lost, all nine say. They would like their corn back.', print: 'bags', ad: 'BAGS, nine sets, not for sale. Can be won. Ask at any two boards.', w: 3 },
-  aces: { head: 'EVERY HOLE FINISHED IN ONE. WINDMILL RESIGNS.', story: 'There is a star on every sign now. The course is considering a tenth hole, further away.', print: 'golf', ad: 'SIGNS at mini golf would look better with a star. One stroke each.', w: 3 },
+  aces: { head: 'EVERY HOLE FINISHED IN ONE. WINDMILL RESIGNS.', story: 'There is a star on every sign now. The course is considering a tenth hole, farther away.', print: 'golf', ad: 'SIGNS at mini golf would look better with a star. One stroke each.', w: 3 },
   solo: { head: 'SEAPLANE COMES BACK IN ONE PIECE', story: 'Once around and down again, on the wet side of the shore. Lucille opened her eyes at the end.', print: 'plane', ad: 'PILOT wanted. The plane knows the way. Jetty north of North Avenue Beach. L.' },
   glovework: { head: 'FIVE BALLS CAUGHT BY SAME GLOVE. GLOVE TIRED.', story: 'They all came over the wall without looking. Not one of them touched the street.', print: 'glove', ad: 'BASEBALLS, used once, falling. Outside the ballpark. Bring a glove.' },
   sender: { head: 'HOME RUN RETURNED TO SENDER. NO POSTAGE.', story: 'It belonged to the visitors, and now it does again. The block applauded from its folding chairs.', print: 'ball', ad: 'WE DO NOT KEEP THEIRS. The block.' },
@@ -56,10 +56,10 @@ export const QUEST: Record<string, Piece> = {
   rush: { story: 'The line reached Clark Street and then it did not. Most of them said please.', print: 'dog' },
   gap: { story: 'The bridge was up at the time. The meter was running all the way across.', print: 'jump', w: 3 },
   booth: { story: 'Four pictures for a quarter, and one person too many in the last. Somebody was glad to be seen.', print: 'booth' },
-  bottle: { story: 'Every night there is a dark shore over there. For once it was not. It is forty miles.', print: 'bottle', w: 3 },
+  bottle: { story: 'Every night there is a dark shore over there. For once it was not. It is 54 miles.', print: 'bottle', w: 3 },
   table: { story: 'The office on top of The Robey says everything is where it belongs. It did not say whose office.', print: 'skyline', w: 3 },
   moo: { story: 'Four stools, three players, one very long pause. The cards were still warm.', print: 'cards' },
-  derby: { story: 'Ten outs is all one gets. The neighbors say it was enough for the afternoon.', print: 'ball' },
+  derby: { story: 'Ten outs is all you get. The neighbors say it was enough for the afternoon.', print: 'ball' },
   nine: { story: 'They came one after the other and went the same way. The batter stayed.', print: 'ball' },
   haircut: { story: 'The chair on Division Street went up and down again. The machine in the back was in good voice.', print: 'pinball' },
   dryer: { story: 'They had not seen each other since a Tuesday in a warm place. They are doing well.', print: 'sock' },
@@ -86,14 +86,15 @@ export const QUEST: Record<string, Piece> = {
   zero: { story: 'They met on a scoreboard, late. It had taken 108 years to introduce them.', print: 'board' },
   siren: { story: 'People stood in the street in slippers. Somebody mentioned the South Side, and they went back to bed.', print: 'siren' },
   postcards: { story: 'All of them had the right number on them. The street had moved on.', print: 'post' },
-  flag: { story: 'Four stars in a row, two blue lines, and one had only to stand high enough.', print: 'flag', w: 3 },
+  flag: { story: 'Four stars in a row, two blue lines, and you only had to stand high enough.', print: 'flag', w: 3 },
+  five: { head: 'NUMBER FIVE ANNOUNCED. OTHER FOUR MAKE ROOM.', story: 'The frame had been empty for years. Somebody had only to keep looking.', print: 'flag', ad: 'VACANCY, one, fifth of its kind. All applicants so far were crossed out.', w: 3 },
 };
 
 /** Best results, by id. `head` and `story` get the number. */
 interface Record_ { head: (n: number) => string; story: string; print: Print; ad: string }
 export const BEST: Record<string, Record_> = {
   homer: { head: (n) => `${n0(n)} FEET. BALL STILL MISSING.`, story: '“It came through here quite fast,” says a neighbor. The window on the third floor was open, luckily.', print: 'ball', ad: 'PITCHER, tireless, throws to anybody. Home plate, any afternoon.' },
-  derby: { head: (n) => `${s(n, 'HOME RUN')} IN ONE DERBY`, story: 'Ten outs is all one gets.', print: 'ball', ad: 'TEN OUTS, use them well. The ballpark.' },
+  derby: { head: (n) => `${s(n, 'HOME RUN')} IN ONE DERBY`, story: 'Ten outs is all you get.', print: 'ball', ad: 'TEN OUTS, use them well. The ballpark.' },
   nine: { head: (n) => `NINE PITCHERS, ONE BATTER, ${s(n, 'BASE')}`, story: 'They came one after the other and went the same way.', print: 'ball', ad: 'NINE PITCHERS seek one batter.' },
   fishderby: { head: (n) => `${s(n, 'INCH', 'INCHES')} OF FISH IN FOUR MINUTES`, story: 'They were measured, thanked and let go. One of them asked for a second opinion.', print: 'fish', ad: 'FOUR MINUTES, one ruler, any fish. See the boards at the water.' },
   tennis: { head: (n) => `BALL CROSSES NET ${s(n, 'TIME')}, THEN HAS ENOUGH`, story: 'Both players say they could have gone on. The ball has asked for a week off.', print: 'racket', ad: 'TENNIS, somebody to hit with. No talking about the wind.' },
@@ -104,10 +105,10 @@ export const BEST: Record<string, Record_> = {
   goat: { head: (n) => `${s(n, 'REGULAR')} BEATEN AT OWN GAME`, story: 'They had said they would let anybody play. They have not repeated it.', print: 'hoop', ad: 'GOAT. Not the animal. Whatever I shoot, you shoot.' },
   volley: { head: (n) => (n === 1 ? 'PAIR DEFEATED ON BEACH. SAND BLAMED.' : `${n0(n)} PAIRS LOSE TO SAME TWO PEOPLE`), story: 'The winners stayed on, which is the rule. The line for the shower was long.', print: 'volley', ad: 'WINNERS STAY ON. Net at North Avenue Beach.' },
   bags5: { head: (n) => `${n0(n)} POINTS IN FIVE TURNS. CORN SURVIVES.`, story: 'Four bags a turn, one hole, no luck, says the thrower. A little luck, says the board.', print: 'bags', ad: 'THROW SMALL BAGS at a hole. That is all it is. That is a lot.' },
-  minigolf: { head: (n) => `NINE HOLES IN ${n0(n)}. PUTTER INNOCENT.`, story: 'The ball went round everything it was meant to go round, and then one thing more.', print: 'golf', ad: 'NINE HOLES, all small. Hut near Diversey Harbor.' },
+  minigolf: { head: (n) => `NINE HOLES IN ${n0(n)}. PUTTER INNOCENT.`, story: 'The ball went around everything it was meant to go around, and then one thing more.', print: 'golf', ad: 'NINE HOLES, all small. Hut near Diversey Harbor.' },
   drive: { head: (n) => `BALL HIT ${n0(n)} YARDS. NOBODY WENT AFTER IT.`, story: 'There is a cart for that. It has a cage around it and a driver who hums.', print: 'golf', ad: 'HIT IT AS FAR AS YOU LIKE. We pick it up. Driving range, Diversey.' },
   pins: { head: (n) => `TEN BALLS, ${n0(n)} POINTS, SEVERAL FLAGS NERVOUS`, story: 'The flags are there to be aimed at. They were told so when they took the job.', print: 'golf', ad: 'FLAGS, colorful, standing far apart. Ten balls to say hello.' },
-  ninth: { head: (n) => `323 YARDS IN ${n0(n)}. LAKE ON THE LEFT, DRY.`, story: 'The last hole by the lake is the one that everybody tells about at home. Now it is true.', print: 'golf', ad: 'ONE HOLE, long, with a view of the lake. Do not visit the lake.' },
+  ninth: { head: (n) => `323 YARDS IN ${n0(n)}. LAKE ON THE LEFT, DRY.`, story: 'The last hole by the lake is the one everybody talks about at home. Now it is true.', print: 'golf', ad: 'ONE HOLE, long, with a view of the lake. Do not visit the lake.' },
   skips: { head: (n) => (n > 1 ? `STONE SKIPS ${n0(n)} TIMES, SINKS. SERVICE SATURDAY.` : 'STONE SKIPS ONCE, SINKS. IT TRIED.'), story: 'It was flat and it was gray and it had never seen the water from above.', print: 'stone', ad: 'STONES, flat, by the pile. Throw low. The ducks have been told.' },
   sixteen: { head: (n) => `${s(n, 'RUN')} IN SIXTEEN-INCH SOFTBALL. FINGERS COUNTED.`, story: 'No gloves are worn, as every bent finger in the city can explain.', print: 'ball', ad: 'SIXTEEN INCHES around, softer than it looks, not by much. Four parks.' },
   landing: { head: (n) => `SEAPLANE LANDS, ${n0(n)} POINTS OF 100. LAKE SCORES REST.`, story: 'There is a star on the water, and the aim is to come down on it. In that order.', print: 'plane', ad: 'STAR, on the water, good for landing on. Bring floats.' },
@@ -121,7 +122,7 @@ export const BEST: Record<string, Record_> = {
   rush: { head: (n) => `${s(n, 'DOG')} IN ONE SHIFT. NOBODY SENT TO HOSPITAL.`, story: 'The line reached Clark Street and then it did not.', print: 'dog', ad: 'NIGHT HELP wanted.' },
   rope: { head: (n) => `JUMPER REACHES ${n0(n)} NORTH WITHOUT LEAVING PARK`, story: 'Two ropes, one pair of shoes, and a street number for every jump.', print: 'rope', ad: 'THIRD for double Dutch.' },
   gap: { head: (n) => `CAB CROSSES ${n0(n)} FT OF RIVER. BRIDGE NOT INVOLVED.`, story: 'The meter was running all the way across.', print: 'jump', ad: 'CAB, orange, free to whoever can stop it.' },
-  ruth: { head: (n) => (n > 0 ? `${s(n, 'GAME')} AGAINST HEN, NONE LOST` : 'HEN WINS'), story: 'She takes her time, which is easy when it is all one has.', print: 'hen', ad: 'HEN seeks challenger.' },
+  ruth: { head: (n) => (n > 0 ? `${s(n, 'GAME')} AGAINST HEN, NONE LOST` : 'HEN WINS'), story: 'She takes her time, which is easy when it is all you have.', print: 'hen', ad: 'HEN seeks challenger.' },
 };
 
 /** Races, by what one races in. */
@@ -135,7 +136,7 @@ const RACE: Record<string, { head: (name: string, t: string) => string; story: s
 const RACE_AD: Record<string, string> = { water: 'SEVERAL BOATS would like to know which one is faster. So would we.', air: 'GATES in the air, wide open, all of them. Somebody should go through.' };
 
 /** From about here on one is somewhere near a secret: the ad gets into the boxes close by. Only the paper knows, and it says nothing. */
-export const NEAR: Record<string, readonly [number, number]> = { snowball: [-477, -3104], heave: [-2300, 300], shaken: [-1000, 900], sender: [-455, -3230], smallball: [-477, -3104], fourteen: [2067, 655], gapbus: [-1173, 321], perpetual: [1157, -612], haircut: [1500, 1796], eighteen: [1295, -184], wedding: [-2700, -2563], booth: [-2288, 1100], double: [-700, -3700], window: [-307, -2233], snowman: [828, -2669], walk: [-1161, -3008], thirteen: [711, -3533], siren: [-541, -3235], flag: [611, 641] };
+export const NEAR: Record<string, readonly [number, number]> = { snowball: [-477, -3104], heave: [-2300, 300], shaken: [-1000, 900], sender: [-455, -3230], smallball: [-477, -3104], fourteen: [2067, 655], gapbus: [-1173, 321], perpetual: [1157, -612], haircut: [1500, 1796], eighteen: [1295, -184], wedding: [-2700, -2563], booth: [-2288, 1100], double: [-700, -3700], window: [-307, -2233], snowman: [828, -2669], walk: [-1161, -3008], thirteen: [711, -3533], siren: [-541, -3235], flag: [611, 641], five: [-1547, -3219] };
 
 const upper = (t: string) => t.toUpperCase();
 /** A headline of another module, with its own full stop and no surprises in it. */
@@ -197,7 +198,7 @@ export const FILLER: readonly Omit<Fact, 'at' | 'w'>[] = [
   { id: 'b', key: 'x:wind', head: 'WIND BLAMED FOR HAIR', story: 'It had no comment and then a great deal.', print: 'chair' },
   { id: 'c', key: 'x:pigeon', head: 'PIGEON WALKS TO WORK', story: 'It could have flown. It wanted to think.', print: 'hen' },
   { id: 'd', key: 'x:train', head: 'TRAIN ARRIVES, DOORS OPEN', story: 'People got off. Others got on. It balanced.', print: 'train' },
-  { id: 'e', key: 'x:park', head: 'PARKING SPACE SEEN', story: 'It was gone when our reporter had turned round.', print: 'chair' },
+  { id: 'e', key: 'x:park', head: 'PARKING SPACE SEEN', story: 'It was gone when our reporter had turned around.', print: 'chair' },
 ];
 
 export interface Ad { id: string; text: string; x?: number; z?: number; secret: boolean }
@@ -222,17 +223,17 @@ export const NO_ADS = ['NOTHING left to look for. Look anyway.', 'FOR SALE: this
 
 /** One line that is always true. */
 export const TRUE: readonly string[] = [
-  'The river flows the other way since 1900.', 'Lake Michigan is not a sea. It has asked us to say so, with waves.', 'The numbers on the houses begin at State and Madison. We do not.', 'Eight blocks are a mile here. Not all of them are short.',
+  'The river has flowed the other way since 1900.', 'Lake Michigan is not a sea. It has asked us to say so, with waves.', 'The numbers on the houses begin at State and Madison. We do not.', 'Eight blocks make a mile here. Not all of them are short.',
   'There is an L in Chicago. It is short for “elevated.” Some of it is not.', 'The 606 is named for the first three digits of a zip code. It is a trail.', 'North is where the numbers get larger. The lake is on the right.', 'Ketchup is a sauce. That is all we will say.',
-  'The North Pole is at 90 degrees. North Avenue is at 1600.', 'Belmont is 3200 North. It has been so since 1909.', 'Tides on Lake Michigan are smaller than two inches. We had blamed them for a sandwich.', 'A mile along the lake is as long as any other mile. It only looks shorter.',
-  'The flag of this city has four stars. What looks like a fifth is coffee.', 'Sunrise is in the east, over the lake. Readers in bars may have it the other way round.',
+  'The North Pole is at 90 degrees. North Avenue is at 1600.', 'Belmont is 3200 North. It has been so since 1909.', 'Tides on Lake Michigan are less than two inches. We had blamed them for a sandwich.', 'A mile along the lake is as long as any other mile. It only looks shorter.',
+  'The flag of this city has four stars. What looks like a fifth is coffee.', 'Sunrise is in the east, over the lake. Readers in bars may have it the other way around.',
 ];
 /** After the goat was in the paper. */
 export const GOAT = 'Yesterday we wrote that the goat was let in. The goat was let out.';
 
 /** On its real date, month and day. */
 export const PAST: Record<string, readonly [year: number, line: string]> = {
-  '1-2': [1900, 'RIVER TURNED ROUND. ST. LOUIS NOT AMUSED.'], '1-26': [1967, 'SNOW, 23 INCHES. CARS WILL BE BACK IN MARCH.'], '3-4': [1837, 'TOWN IS CITY NOW. MUD UNCHANGED.'], '4-23': [1914, 'FIRST GAME AT CLARK AND ADDISON. IVY LATER.'],
+  '1-2': [1900, 'RIVER TURNED AROUND. ST. LOUIS NOT AMUSED.'], '1-26': [1967, 'SNOW, 23 INCHES. CARS WILL BE BACK IN MARCH.'], '3-4': [1837, 'TOWN IS CITY NOW. MUD UNCHANGED.'], '4-23': [1914, 'FIRST GAME AT CLARK AND ADDISON. IVY LATER.'],
   '5-1': [1893, 'WORLD’S FAIR OPENS. WHEEL NOT READY.'], '6-6': [1892, 'TRAIN RUNS ON STILTS. PASSENGERS LOOK INTO WINDOWS.'], '6-21': [1893, 'WHEEL TURNS AT FAIR, 264 FEET HIGH. SOME LOOK DOWN.'],
   '8-8': [1988, 'LIGHTS ON AT THE BALLPARK. THEN RAIN.'], '10-6': [1945, 'GOAT TURNED AWAY AT BALLPARK. HAD TICKET.'], '10-8': [1871, 'FIRE. MORE WHEN WE HAVE A BUILDING.'], '11-2': [2016, 'TENTH INNING. RAIN. THEN IT HAPPENED.'],
 };

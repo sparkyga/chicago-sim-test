@@ -119,7 +119,7 @@ export class Fourteen {
     if (!this.shut && off < 0.5 && (this.seen += dt) > REST * 1.4) g.quests.hint('fourteen');
     const I = g.input;
     if (!this.shut && off < 0.9 && I.active && ((I.hit('KeyF')) || (I.hit('KeyH') && g.garage.riding))) this.answer();
-    if (this.gaze > 2 && g.garage.walking && P.grounded && !g.emote) g.prompts.offer({ label: 'Blink back', dist: 1.2, act: () => this.begin(true) });
+    if (this.gaze > 2 && g.garage.walking && P.grounded && !g.emote) g.prompts.offer({ label: 'Blink back', dist: 1.2, act: () => { g.quests.hint('fourteen'); this.begin(true); } });
   }
   /** One flash or one honk. Two of them, not too far apart, are an answer. */
   private answer() {

@@ -23,9 +23,9 @@ import { pothole } from './records/street';
 export interface Records { book: Book; shop: Shop; speaker: Speaker; glint: Glint; finale: Finale }
 export const made: Records[] = [];
 
-const COUNT = ['None yet.', 'That makes one.', 'That makes two.', 'Three.', 'Four. That is a side.', 'Five.', 'Six.', 'Seven.', 'Eight.'];
+const COUNT = ['None yet.', 'That makes one.', 'That makes two.', 'Three.', 'Four. That’s a side.', 'Five.', 'Six.', 'Seven.', 'Eight.'];
 /** What Maxine says about each one that has come back, the next time somebody comes by. */
-const BACK = ['', 'There is a seed in the groove. It ticks. I am leaving it in.', 'Eleven years under a table. It is the only flat one I have.', 'You can hear the cars. Very faintly, on the left.', 'It smells of smoke. So did that evening.', 'Toothmarks, but only on side B. That dog has taste.', 'There is water in the quiet parts. It suits them.', 'On a stick? With a hole that size? Well. It fits.'];
+const BACK = ['', 'There’s a seed in the groove. It ticks. I’m leaving it in.', 'Eleven years under a table. It’s the only flat one I have.', 'You can hear the cars. Very faintly, on the left.', 'It smells of smoke. So did that evening.', 'Toothmarks, but only on side B. That dog has taste.', 'There’s water in the quiet parts. It suits them.', 'On a stick? With a hole that size? Well. It fits.'];
 
 /** Day jobs: Maxine lent out eight records for one evening in 1986, and they have found other work. */
 export function records(g: Game) {
@@ -51,17 +51,17 @@ export function records(g: Game) {
   });
   g.pages.add({
     id: 'records', title: 'Day jobs', into: 'finds', when: () => book.many > 0 || !!book.get('met'), count: () => `${book.many} of 8`,
-    build: () => el('div', '', rows(...JOBS.map((j) => (book.has(j.n) ? { name: title(j.n), text: j.now, done: true, acts: [['Play', () => { g.music.deck.unlock?.(); g.music.box.play(j.song); g.pages.refresh('records'); }]] as [string, () => void][] } : { name: '???', text: j.n === 8 && book.many < 7 ? 'One has not been missed yet.' : `${j.job}${book.get(`heard:${j.n}`) ? ` ${j.where}, says Maxine.` : ''}${j.n === 7 && book.get('hubcap') ? ' You have a hubcap.' : ''}` })))),
+    build: () => el('div', '', rows(...JOBS.map((j) => (book.has(j.n) ? { name: title(j.n), text: j.now, done: true, acts: [['Play', () => { g.music.deck.unlock?.(); g.music.box.play(j.song); g.pages.refresh('records'); }]] as [string, () => void][] } : { name: '???', text: j.n === 8 && book.many < 7 ? 'One hasn’t been missed yet.' : `${j.job}${book.get(`heard:${j.n}`) ? ` ${j.where}, says Maxine.` : ''}${j.n === 7 && book.get('hubcap') ? ' You have a hubcap.' : ''}` })))),
   });
 
   const say = (line: string) => talk(g, 'Maxine', line, VOICE, [S.x, S.z + 1]);
   const lines = [() => { book.set('met'); const n = book.many; return n ? `${COUNT[n]} I lent them out for one evening. In 1986.` : 'I lent them out for one evening. In 1986.'; }, () => {
     const fresh = book.list.find((j) => j.n < 8 && !book.get(`told:${j.n}`));
     if (fresh) { book.set(`told:${fresh.n}`); return `${COUNT[book.many]} ${BACK[fresh.n]}`; }
-    if (all()) return ['What time is it? I took the clock down.', 'They all came back. Nobody ever brings back a book.', 'I am thinking of lending them out again. For one evening.'][Math.floor(g.stage.conditions.time.getTime() / 60000) % 3];
+    if (all()) return ['What time is it? I took the clock down.', 'They all came back. Nobody ever brings back a book.', 'I’m thinking of lending them out again. For one evening.'][Math.floor(g.stage.conditions.time.getTime() / 60000) % 3];
     // People tell her things: the place of one more with every visit.
     const l = book.left.filter((j) => j.n < 8), j = l.find((q) => !book.get(`heard:${q.n}`)) ?? l[Math.floor(g.stage.conditions.time.getTime() / 47000) % Math.max(1, l.length)];
-    if (!j) return 'Eight records. They did not come back, so they must have found work.';
+    if (!j) return 'Eight records. They didn’t come back, so they must have found work.';
     book.set(`heard:${j.n}`); g.pages.refresh('records'); return `${j.job} ${j.where}, I hear.`;
   }];
   const m = maxine(g, lines, () => { if (!g.act && all()) void request(); }, () => finale.dancing, () => finale.on);
@@ -72,7 +72,7 @@ export function records(g: Game) {
     if (i === null) { page = 0; return; }
     if (i >= some.length) { page = (page + 1) % Math.ceil(l.length / 3); void request(); return; }
     page = 0;
-    if (!g.settings.music) { g.hud.say('Music is off. It is in the settings.'); return; }
+    if (!g.settings.music) { g.hud.say('Music is off. It’s in the settings.'); return; }
     speaker.play(some[i].song);
   };
   finale = new Finale(g, book, shop, speaker, m, say);
@@ -94,7 +94,7 @@ export function records(g: Game) {
     if (g.act || !g.garage.walking) return;
     const [x, , z] = B.local(P.x, P.y, P.z), u = S.w / 2 - z, q = Math.hypot(x - S.deep - 0.5, u - MAX.u);
     if (book.many >= 7 && !book.has(8) && x > S.deep && q < 2.7) g.prompts.offer({ label: 'Count them with Maxine', dist: 0.1 + q * 0.3, act: () => finale.start() });
-    else if (x > S.deep && Math.hypot(x - S.deep - 0.4, u - (DOOR.u0 + DOOR.u1) / 2) < 0.8) g.prompts.offer({ label: 'Knock', dist: 1.6, act: () => { for (const t of [0, 0.17, 0.34]) { audio.tone(210, 0.10, 0.05, 'sine', t, 0.002, 150); audio.hiss(900, 1, 0.12, 0.03, t, 0.001); } say('There is room for one in here. That is me.'); } });
+    else if (x > S.deep && Math.hypot(x - S.deep - 0.4, u - (DOOR.u0 + DOOR.u1) / 2) < 0.8) g.prompts.offer({ label: 'Knock', dist: 1.6, act: () => { for (const t of [0, 0.17, 0.34]) { audio.tone(210, 0.10, 0.05, 'sine', t, 0.002, 150); audio.hiss(900, 1, 0.12, 0.03, t, 0.001); } say('There’s room for one in here. That’s me.'); } });
   });
   const mine: Records = { book, shop, speaker, glint, finale }; made.push(mine); Object.assign(g, { records: mine }); // for tests and the console
 }

@@ -44,19 +44,19 @@ export const BOOK_STILL = loop([{ t: 0, p: (s) => { s.hand(1, 0.19, 1.12, -0.09)
 // -------------------------------------------------------------------- a broom: WHOLE --
 /** Where the stick runs in the right fist: from the bristles up to the other end. */
 function stick(s: Sketch, x: number, z: number, lean: number, side: number) { // the foot of the broom at x, z; the stick leans back by `lean` and to the right by `side`
-  const y = 1.05, ux = -lean, uz = side, l = Math.hypot(ux, 1, uz), p = (h: number) => [x + (ux / l) * h, 0.03 + h / l, z + (uz / l) * h] as const, lo = p(y - 0.28), hi = p(y + 0.12);
+  const y = 1.2, ux = -lean, uz = side, l = Math.hypot(ux, 1, uz), p = (h: number) => [x + (ux / l) * h, 0.03 + h / l, z + (uz / l) * h] as const, lo = p(y - 0.25), hi = p(y + 0.11);
   s.hand(0, ...lo).bar(0, ux, 1, uz).hand(1, ...hi).bar(1, ux, 1, uz); s.p.grip[0] = s.p.grip[1] = 0.95;
 }
 /** Eight or nine strokes, then a look at how much is left, chin on the hands. */
 export const SWEEP = drawn((s, t) => {
   const L = 21, u = t % L, p = s.p, work = span(u, 0.2, 0.9, 11.6, 12.3) + span(u, 16.2, 16.9, 20.4, 20.9), a = u * (2 * PI / 1.35), w = cos(a), far = 0.5 + 0.5 * w, rest = 1 - work, step = Math.floor(u / 2.7) % 2 ? 1 : -1;
   // A stroke goes from the right across to the left, quick there and slow back; the weight goes along.
-  const q = sin(a) + 0.25 * sin(2 * a), z = (0.02 - 0.3 * q) * work + 0.1 * rest, x = 0.62 * work + 0.36 * rest + 0.05 * w * work;
+  const q = sin(a) + 0.25 * sin(2 * a), z = (0.02 - 0.3 * q) * work + 0.1 * rest, x = 0.67 * work + 0.36 * rest + 0.05 * w * work;
   s.hip(0.01 * w * work, 0.9 - 0.028 * work - 0.01 * far * work, -0.05 * q * work + 0.03 * rest); p.lean = 0.2 * work + 0.07 * rest; p.twist = 0.3 * q * work - 0.05 * rest; p.hips[0] = 0.12 * q * work; p.hips[2] = 0.05 * q * work - 0.05 * rest;
   p.look = 0.62 * work + 0.1 * rest; p.face = 0.2 * q * work + 0.5 * drift(t * 0.9, 0.3) * rest;
   s.foot(0, 0.06 + 0.06 * step * work, A, 0.15, 0, 0.15).foot(1, -0.04 - 0.05 * step * work, A, -0.14, 0, 0.12);
   // Lifted a little on the way back.
-  stick(s, x, z, 0.42 * work + 0.1 * rest, 0.2 * work + (0.24 * q - 0.1) * work + 0.02 * rest);
+  stick(s, x, z, 0.3 * work + 0.1 * rest, 0.2 * work + (0.24 * q - 0.1) * work + 0.02 * rest);
   const up = 0.05 * max(0, -cos(a)) * work + 0.02 * rest; p.hands[0][1] += up; p.hands[1][1] += up;
 }, { top: live(0.8, 0.6, (t, b) => { const u = t % 21, wipe = span(u, 13.2, 13.7, 14.9, 15.3); if (wipe) { const h = B.head * 3; hand(b, 1, { at: [b.p[h] + 0.12, b.p[h + 1] + 0.15, b.p[h + 2] - 0.02 + 0.05 * sin(t * 6)], palm: [-1, 0, 0], tips: [0, 0.35, 1], bend: [0, -0.3, -1], k: wipe }); } }) });
 /** Upright beside the foot, one hand on it. */
@@ -115,10 +115,12 @@ export const RADIO = loop([
 
 // ------------------------------------------------------------------------- waiting for guests --
 const folded: Fill = (s) => { s.hand(0, 0.19, 0.95, 0.035).hand(1, 0.175, 0.935, -0.035).tips(0, 0.15, -0.55, -0.8).tips(1, 0.2, -0.6, 0.8).palm(0, -1, 0, 0).palm(1, -1, 0, 0); };
+/** Half way between the back and the front: round the hips, not through them. */
+const beside: Fill = (s) => { s.hand(0, -0.02, 0.93, 0.3).hand(1, -0.02, 0.93, -0.3).bend(0, -0.8, 0, 0.8).bend(1, -0.8, 0, -0.8); };
 const behind: Fill = (s) => { s.hand(0, -0.165, 0.94, 0.05).hand(1, -0.18, 0.92, -0.05).bend(0, -0.9, 0, 0.7).bend(1, -0.9, 0, -0.7).tips(0, -0.1, -0.5, -0.85).tips(1, -0.1, -0.5, 0.85); s.p.chest[1] = -0.04; };
 /** Hands behind the back and the head far back: somebody who has looked up here every day for years and still does. */
 export const DOME = loop([
-  { t: 0, p: on(behind, (s) => gaze(s, 0, 0.3)), hold: 5 }, { t: 1.2, p: on(behind, (s) => { gaze(s, -1.15, 0.2, 0.05); s.p.lean = -0.1; }), hold: 4.5 }, { t: 2.2, p: on(behind, (s) => { gaze(s, -1.05, -0.35, -0.05); s.p.lean = -0.1; }), hold: 3 }, { t: 3.2, p: on(behind, (s) => gaze(s, 0.05, -0.3)), hold: 4 }, { t: 4.0, p: on(folded, (s) => gaze(s, 0.25, 0.05)), hold: 4.5 }, { t: 5.0, p: on(behind, (s) => gaze(s, 0, 0.3)) },
+  { t: 0, p: on(behind, (s) => gaze(s, 0, 0.3)), hold: 5 }, { t: 1.2, p: on(behind, (s) => { gaze(s, -1.15, 0.2, 0.05); s.p.lean = -0.1; }), hold: 4.5 }, { t: 2.2, p: on(behind, (s) => { gaze(s, -1.05, -0.35, -0.05); s.p.lean = -0.1; }), hold: 3 }, { t: 3.2, p: on(behind, (s) => gaze(s, 0.05, -0.3)), hold: 4 }, { t: 3.75, p: on(beside, (s) => gaze(s, 0.15, -0.1)) }, { t: 4.3, p: on(folded, (s) => gaze(s, 0.25, 0.05)), hold: 4.5 }, { t: 4.85, p: on(beside, (s) => gaze(s, 0.12, 0.2)) }, { t: 5.4, p: on(behind, (s) => gaze(s, 0, 0.3)) },
 ], live(1, 0.55));
 /** This way, up the stairs; and a vest that has to sit right. */
 export const WELCOME = loop([

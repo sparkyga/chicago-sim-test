@@ -236,21 +236,21 @@ function staff(g: Game) {
     lines: [
       'The lions sleep twenty hours a day. Nobody calls them lazy to their face.',
       'It began in 1868 with a gift of swans from New York. The swans still think they run the place.',
-      'There is a window under the seal pool. Doors on both sides, then follow the cold.',
+      'There’s a window under the seal pool. Doors on both sides, then follow the cold.',
       () => (cold() ? 'Some of them spend the winter inside. The polar bear thinks this is spring.' : 'The gorilla knows when you wave. He just has standards.'),
-      'If one roars, that is the lion. If two roar, that is still mostly the lion.',
+      'If one roars, that’s the lion. If two roar, that’s still mostly the lion.',
     ],
   }, {
     id: 'zoo-farmer', name: 'Otto', job: 'farmhand', x: 1352.6, z: 266.2, yaw: 2.7, does: 'lean', hours: [8, 18],
     folk: { skin: 0xe3ad88, hair: 0xa9a7a3, top: 0x4f6f9a, low: 0x55606a, accent: 0x9c3b2e, wear: WEAR.vest | WEAR.cap },
     lines: [
       'The gates are open, walk in. The goats will check your pockets.',
-      () => (g.quests.has('ruth') ? 'She had not lost since 1994. We do not bring it up.' : 'Ruth? She has not lost since 1994.'),
+      () => (g.quests.has('ruth') ? 'She hadn’t lost since 1994. We don’t bring it up.' : 'Ruth? She hasn’t lost since 1994.'),
       'Want to milk her? Left, right, left, right. She keeps count.',
       'She practices at night. I hear the lamps.',
       'The pig has a plan for that mud. I stay out of it.',
       () => line(g),
-      () => (cold() ? 'Cold morning. The cow is the warmest thing on this farm.' : 'Ponies are not small horses, they tell me. They are, though.'),
+      () => (cold() ? 'Cold morning. The cow is the warmest thing on this farm.' : 'Ponies aren’t small horses, they tell me. They are, though.'),
     ].map((q) => (h: Game) => ((h.store.data.counts['ruth:won'] ?? 0) >= LOSSES && !h.store.data.counts['ruth:hint'] && !h.quests.has('ruth') ? line(h) : typeof q === 'function' ? q() : q)),
   });
 }

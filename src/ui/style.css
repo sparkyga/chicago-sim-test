@@ -247,6 +247,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .osm { position: absolute; right: 18px; bottom: 16px; background: #f7f5eed9; border-radius: 4px; padding: 5px 9px 4px; font-size: 12px; font-weight: 600; color: #4b5a64; text-decoration: none; }
 .osm:hover { text-decoration: underline; }
 /* Too narrow for the legend and the source side by side: the source moves up a line. */
+.legend { white-space: nowrap; }
 @media (max-width: 640px) { .osm { bottom: 52px; } .here { bottom: 84px; } .spot:not([hidden]) ~ .legend { display: none; } .spot:not([hidden]) ~ .osm { bottom: 16px; } .spot:not([hidden]) ~ .here { bottom: 48px; } }
 .sw { display: inline-block; width: 14px; height: 14px; flex: none; }
 .sw.star { background: var(--ink); clip-path: polygon(50% 0, 63% 27%, 93% 25%, 76% 50%, 93% 75%, 63% 73%, 50% 100%, 37% 73%, 7% 75%, 24% 50%, 7% 25%, 37% 27%); position: relative; }
@@ -576,6 +577,7 @@ body:not(.is-touch) .w1360.aloft:not(:has(.ask:not([hidden]))) .mid { bottom: au
 .is-touch .ride { padding: 6px 11px 4px; gap: 2px; }
 .is-touch .ride .row { gap: 10px; }
 .is-touch .ride b { font-size: 16px; }
+.is-touch .ride:has(> .row > b:empty):not(:has(> .ridenote:not([hidden]))) { visibility: hidden; } /* no title, no note, and the keys are buttons: nothing to show */
 .is-touch .num { font-size: 16px; min-width: 3.6em; }
 .is-touch .num.alt { min-width: 4.2em; }
 .is-touch .ridenote { font-size: 13.5px; }

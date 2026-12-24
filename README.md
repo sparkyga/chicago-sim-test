@@ -76,7 +76,7 @@ directory to `dist`.
 | N | Daylight on or off |
 | O | Settings |
 | H, F | Horn, light |
-| X | Walk by itself |
+| X | Auto-walk |
 | Z | Zoom in |
 | R | Get unstuck |
 | K, P | Photo mode, hide the interface |
@@ -91,7 +91,7 @@ can do at the moment.
 
 - **Addresses:** Chicago numbers its streets from State and Madison, 800 to a mile. The numbers under the
   street sign, such as 2436 N, 912 W, say where you are on that grid, on the lake too.
-- **The map** (M) understands places, corners such as "Clark and Belmont", addresses, and pairs of numbers.
+- **The map** (M) understands places, corners such as "Clark and Belmont," addresses, and pairs of numbers.
   Set a waypoint and a route follows streets and paths, or the water if you are in a boat. Save pins with
   names and colors of your own; the ribbon beside the search lists them, with the last places you
   went to and the next train nearby. The ruler measures, the layers choose what both maps show.
@@ -101,6 +101,19 @@ can do at the moment.
   then press K again.
 - **On screen**, in the settings, has five ready-made sets from everything to nothing, a switch for every
   part, the size, and how solid the boxes are.
+
+## New in version 2
+
+- **People** have bodies with joints and walk from recorded movement. Animals have joints too.
+- **The city:** houses dressed one by one, trees by kind, yards, streets at their real width, landmarks after photos,
+  bridges and underpasses you can use. Past the edge of the map it goes on to the horizon.
+- **Light and weather:** clouds that drift with the real wind, a lake that changes with season and sky, wet streets, lamps, snow on the move.
+- **More to play:** races on the water and in the air, more courts and fields, pickleball, beach volleyball, softball, fielding.
+- **More to find:** about forty new quests and secrets. The journal lists those that are not secret.
+- **Finding your way:** coordinates like the street signs, addresses, routes, pins, links to a spot, photo mode.
+- **On screen:** choose what is shown, how large and how solid.
+- **Music:** 35 songs with a journal of their own, and settings for how often they play.
+- **Nobody gets stuck:** ladders, docks and climbing along the river and the harbors.
 
 ## What there is to do
 
@@ -118,10 +131,11 @@ games give XP. XP unlocks more vehicles and some clothes. The journal (J) keeps 
 - **Mini golf** with nine holes, and a driving range.
 - **Skipping stones and fishing:** stand at the edge of any water, or in a boat. What bites depends
   on the water, the hour, the weather and the season. In winter there are holes in the ice of Diversey
-  Harbor, and boards along the water invite to a four-minute derby.
+  Harbor, and boards along the water invite you to a four-minute derby.
 - **People:** the ones with a speech mark over their heads have something to say.
 - **Animals:** the journal says where to look for those that live in the city, not counting the zoo.
 - **Benches:** sit down. At some of them it is worth staying.
+- **The North Side Echo:** a newspaper in coin boxes. It prints what you did, and now and then what you have not found.
 - **Music:** 35 songs that come now and then, by place, hour and weather, and leave the city alone in between.
   The journal keeps the ones you have heard and says where the others wait. Settings has the rest: how loud, how often, or never.
 - **Three empty slots** beside the XP bar want keys. That is all this file will tell you.
