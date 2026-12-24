@@ -322,7 +322,8 @@ void surface(inout vec3 c, inout vec3 glow, int k, vec3 p, vec3 m, vec3 n, vec3 
     float r = floor(q.y / 0.42), u = q.x / 0.9 + r * 0.5;
     c *= 0.92 + 0.10 * n1 + mid * 0.12 * (h21(vec2(floor(u), r)) - 0.5) + near * 0.05 * vnoise(q * 14.0);
     c *= 1.0 - 0.28 * mid * max(1.0 - band(fract(q.y / 0.42), 0.035, 1.2, px / 0.42), 1.0 - band(fract(u), 0.018, 1.2, px / 0.9));
-  } else if (k == 22) { // boards
+  } else if (k == 22 || k == 47) { // boards
+    if (k == 47) q = q.yx;
     float r = floor(q.y / 0.14), j = floor(q.x / 2.4 + r * 0.37);
     c *= 0.90 + 0.10 * n1 + mid * 0.20 * (h21(vec2(r, j)) - 0.5) + near * 0.08 * vnoise(vec2(q.x * 1.6, q.y * 40.0));
     c *= 1.0 - 0.4 * near * (1.0 - band(fract(q.y / 0.14), 0.05, 1.2, px / 0.14));

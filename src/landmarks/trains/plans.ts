@@ -55,6 +55,8 @@ export interface Plan {
   walk: [number, number][][];
   /** Said on arrival. */
   say: string;
+  /** Drawn after its own photographs, see dress.ts. */
+  dress?: 'damen' | 'western';
 }
 
 export const PLANS: Plan[] = [
@@ -232,7 +234,7 @@ export const PLANS: Plan[] = [
     say: 'Sheridan. Last stop on this map. Everyone off, please.',
   },
   {
-    id: 'damen', name: 'Damen', x: -2287.5, z: 1128, a: 2.4, deck: 'plank', paint: [0xd9d8cf, 0xcfcfc6], floor: 6.78,
+    id: 'damen', name: 'Damen', x: -2287.5, z: 1128, a: 2.4, deck: 'plank', dress: 'damen', paint: [0xe2d6ba, 0xddcfae], floor: 6.78,
     plats: [
       { lo: 4, from: -67.4, to: 52.4, back: [[-67.4, 5.2], [-36.9, 4], [-36.9, 6.1], [8, 4.45], [8, 2.75], [14.2, 2.65], [14.2, 4.15], [35.7, 3.4], [35.7, 1.9], [52.4, 1.56]], roofs: [[-3.7, 23]], shelter: -20, stop: -7 },
       { hi: 5, from: -91, to: 34.9, back: [[-91, -4.35], [-33.7, -6], [-33.7, -7.6], [-4, -8.6], [9.5, -8.95], [9.5, -7.5], [16, -7.65], [16, -9.2], [34.9, -9.9]], roofs: [[-4, 22.7]], shelter: -20 },
@@ -248,10 +250,10 @@ export const PLANS: Plan[] = [
     say: 'Damen. Last stop on this map. Everyone off, please.',
   },
   {
-    id: 'western', name: 'Western', x: -3061.7, z: 450.6, a: 2.43, deck: 'plank', paint: [0xd9d8cf, 0xcfcfc6], floor: 6.91,
+    id: 'western', name: 'Western', x: -3061.7, z: 450.6, a: 2.43, deck: 'plank', dress: 'western', paint: [0xe2e3dd, 0xe2e3dd], floor: 6.91,
     plats: [
-      { lo: 4, from: -68.2, to: 63.3, back: [[-68.2, 5.3], [63.3, 6.1]], holes: [[12, 19.4, 4.15, 5.75]], roofs: [[-46, 46]], shelter: -14 },
-      { hi: 5, from: -68.3, to: 63.3, back: [[-68.3, -8.9], [9.2, -8.7], [9.2, -10.9], [12, -10.9], [12, -8.65], [63.3, -8.4]], roofs: [[-46, 46]], shelter: -14 },
+      { lo: 4, from: -68.2, to: 63.3, back: [[-68.2, 5.3], [63.3, 6.1]], holes: [[12, 19.4, 4.15, 5.75]], roofs: [[-67.6, 60.4]], shelter: -14 },
+      { hi: 5, from: -68.3, to: 63.3, back: [[-68.3, -8.9], [9.2, -8.7], [9.2, -10.9], [12, -10.9], [12, -8.65], [63.3, -8.4]], roofs: [[-67.6, 60.4]], shelter: -14 },
     ],
     stairs: [{ up: [[26, 4.95, 0, 12, 4.95, 1, 1.4]], to: 0 }, { up: [[26, -9.8, 0, 12, -9.8, 1, 1.8]], to: 1, cover: true }],
     house: { box: [13.6, 26.6, -7.8, 3.4], face: 1, look: 'glass' },

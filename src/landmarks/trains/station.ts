@@ -6,6 +6,7 @@ import type { Game } from '../../game/game';
 import type { Built } from '../../game/sites';
 import { U } from '../../render/materials';
 import type { Room } from '../../render/rooms';
+import { around, canopy, crook, ways } from './dress';
 import { Boards, booth, fareGates, fareMachine, furnish, heatMesh, mapSpot, shelterAt, Warm } from './furnish';
 import { BLUE, CONCRETE, fit, Kit, PLANK, Sheet, type Box } from './kit';
 import { EDGE, FLOOR, PITCH, type Line } from './line';
@@ -146,9 +147,11 @@ export class Station {
     });
     yield false;
     for (const [i, p] of plan.plats.entries()) { this.platform(B, p); yield false; this.canopy(B, p); yield false; this.names(B, S, p, i); yield false; }
+    if (plan.dress) ways(B, this);
     B.guard();
     yield true;
     this.house(B, S, G);
+    if (plan.dress) around(B, S, this, G);
     yield false;
     this.hard = { solids: B.solids, floors: B.floors };
     // Light on the platforms at night.
@@ -206,7 +209,7 @@ export class Station {
   }
 
   private platform(B: Kit, p: Plat) {
-    const plank = this.plan.deck === 'plank', col = plank ? PLANK : CONCRETE, code = plank ? M.BOARDS : M.CONCRETE, TH = 0.4, h = (x: number, z: number) => this.height(p, x, z), holes = p.holes ?? [];
+    const plank = this.plan.deck === 'plank', col = plank ? PLANK : CONCRETE, code = plank ? (this.plan.dress ? M.PLANKS : M.BOARDS) : M.CONCRETE, TH = 0.4, h = (x: number, z: number) => this.height(p, x, z), holes = p.holes ?? [];
     const cuts = new Set<number>([p.from, p.to]);
     for (let x = Math.ceil(p.from / 2) * 2; x < p.to; x += 2) if (x % 6 === 0 || [p.lo, p.hi].some((r) => r !== undefined && this.tracks.get(r)!.bent(x))) cuts.add(x);
     for (const q of holes) { cuts.add(q[0]); cuts.add(q[1]); }
@@ -266,6 +269,7 @@ export class Station {
   }
 
   private canopy(B: Kit, p: Plat) {
+    if (this.plan.dress) { canopy(B, this, p); return; }
     const D = B.draw, island = p.lo !== undefined && p.hi !== undefined, free = (x: number, z: number) => !B.mouths.some((m) => x > m[0] - 0.3 && x < m[1] + 0.3 && z > m[2] - 0.2 && z < m[3] + 0.2);
     for (const [x0, x1] of p.roofs) {
       const n = Math.max(1, Math.round((x1 - x0) / 6)), step = (x1 - x0) / n;
@@ -319,6 +323,7 @@ export class Station {
       if (under(x) || p.roofs.some(([a, b]) => x > a - 2 && x < b + 2) || Math.abs(x - box) < 2.6) continue;
       const [a, b] = this.span(p, x), z = island ? (a + b) / 2 : p.lo !== undefined ? Math.min(b - 0.3, a + 4) : Math.max(a + 0.3, b - 4), y = this.height(p, x, z);
       if (p.holes?.some((h) => x > h[0] - 0.5 && x < h[1] + 0.5 && z > h[2] - 0.4 && z < h[3] + 0.4) || B.mouths.some((m) => x > m[0] - 0.4 && x < m[1] + 0.4 && z > m[2] - 0.4 && z < m[3] + 0.4)) continue;
+      if (this.plan.dress === 'damen') { crook(B, x, y, z, island ? [1, -1] : [p.lo !== undefined ? -1 : 1]); continue; }
       D.cyl(x, z, y, y + 3.7, 0.07, 0.05, 6, B.iron, 0, false); B.post(x, z, 0.08, y, y + 3.7);
       for (const e of island ? [1, -1] : [p.lo !== undefined ? -1 : 1]) { D.beam([x, y + 3.6, z], [x, y + 3.75, z + e * 0.8], 0.05, B.iron); D.box(x, y + 3.74, z + e * 1.0, 0.24, 0.07, 0.6, 0xf6efdd, M.LAMP); }
     }
@@ -435,8 +440,10 @@ export class Station {
     }
     // Name over the doors, blade signs that can be read along the pavement, line maps inside.
     const nw = Math.min(W - 0.4, 6.1);
+    if (!plan.dress) {
     D.box(fx + f * (T / 2 + 0.07), G + h - 0.52, zc, 0.16, nw * 0.147 + 0.08, nw + 0.08, trim);
     S.hang(art.front, fx + f * (T / 2 + 0.165), G + h - 0.52, zc, f, 0, nw, nw * 0.147);
+    }
     this.stoop(B, fx, f, zc, dw + gap / 2 + 0.6, G);
     if (H.hall) for (let x = x0 + 3.2; x < x1 - 1.5; x += 5.4) for (const z of [zc - 3.4, zc + 3.4]) if (!plan.stairs.some((s) => s.up.some((q) => x > Math.min(q[0], q[3]) - 1.2 && x < Math.max(q[0], q[3]) + 1.2 && Math.abs(z - q[1]) < 1.8))) { D.box(x, G + 3.32, z, 1.7, 0.07, 0.2, 0xfff4de, M.LIT); for (const e of [-0.6, 0.6]) D.beam([x + e, G + 3.35, z], [x + e, G + 5.6, z], 0.025, B.iron); }
     for (const e of [1, -1]) { const z = zc + e * (W / 2 - 0.1), x = fx + f * 0.85; D.beam([fx, G + 3.1, z], [x + f * 0.5, G + 3.1, z], 0.06, B.beam); S.hang(art.blade, x, G + 2.64, z, 0, 1, 0.86, 0.86, true); }
@@ -465,6 +472,8 @@ export function clearStation(g: Game, st: Station) {
   W.clearing(ground(st, [from - 2, to + 2, -13, 13.5]), { furniture: false, cars: false });
   const boxes: Box[] = [plan.house.box, ...plan.yard];
   for (const s of plan.stairs) for (const f of s.up) boxes.push([Math.min(f[0], f[3]) - 0.5, Math.max(f[0], f[3]) + 0.5, Math.min(f[1], f[4]) - 1.3, Math.max(f[1], f[4]) + 1.3]);
+  if (plan.dress === 'western') boxes.push([63.3, 77, 2.4, 6.4], [74, 88, 4, 18.5]);
+  if (plan.dress === 'damen') W.clearing(ground(st, [38, 41, -10.5, -7.5]), { trees: false, furniture: false, cars: false, buildings: true });
   for (const b of boxes) W.clearing(ground(st, [b[0] - 0.6, b[1] + 0.6, b[2] - 0.6, b[3] + 0.6]), { trees: true, furniture: plan.house.hall ? false : true, cars: true });
 }
 

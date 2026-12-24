@@ -80,6 +80,8 @@ export class Kit extends Builder {
   /** Paint of the railings and of the posts and roof frames. */
   iron = IRON; beam = BEAM;
   readonly glass = new Shape();
+  /** Another make of railing. Gives false for pieces that stay as usual. */
+  dress: ((a: number[], b: number[], h: number) => boolean) | null = null;
   /** Places where a stair meets a floor: no railing there. */
   readonly mouths: Box[] = [];
   private edges: [number[], number[]][] = [];
@@ -137,6 +139,7 @@ export class Kit extends Builder {
 
   /** Posts and four rails. Level or sloped; the barrier follows the slope. `last` is false when another piece follows on. */
   railing(ax: number, ay: number, az: number, bx: number, by: number, bz: number, h = 1.07, step = 1.9, last = true) {
+    if (this.dress?.([ax, ay, az], [bx, by, bz], h)) return;
     const l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / step)), D = this.draw, p = (f: number, y: number) => [ax + (bx - ax) * f, ay + (by - ay) * f + y, az + (bz - az) * f];
     for (let i = 0; i < n + (last ? 1 : 0); i++) D.beam(p(i / n, 0), p(i / n, h), 0.05, this.iron);
     D.beam(p(0, h), p(1, h), 0.06, this.iron);
