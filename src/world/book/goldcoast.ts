@@ -314,6 +314,8 @@ export const goldcoast: Page[] = [
   // After photos from the street
   { at: [1723, 1001], what: '1550 N State, by Benjamin Marshall, 1912: cream white stone with round corners', kind: 'towerOld', floors: 12, wall: 0xeae4d3, side: 0xeae4d3, round: true, trim: 'cream' },
   { at: [1502, 1717], what: 'The Sinclair, 1201 N LaSalle: pale blue glass', kind: 'towerGlass', wall: 0xa9bccb, side: 0xa9bccb, round: true, frame: 'grey', win: 'wide' },
+  // Scott Street, after the aerial photo of 2004
+  { at: [1834, 1652], what: '20 E Scott: cream flats', kind: 'greystone', floors: 4, wall: 0xc9c2ac, side: 0xc9c2ac, round: true, trim: 'cream' },
   // Beside the synagogue on Elm Street: the map takes these two for churches
   { at: [1966, 1836], what: '64 E Elm, an ordinary house of brick beside the synagogue', kind: 'brick', floors: 4, flat: true, wall: 0x8c6a5a, side: 0x8c6a5a },
   { at: [1993, 1835], what: '72 E Elm, flats of brick beside the synagogue', kind: 'brick', floors: 5, flat: true, wall: 0x9a8069, side: 0x8f7766 },
