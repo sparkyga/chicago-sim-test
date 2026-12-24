@@ -5,7 +5,7 @@ import { U } from '../../render/materials';
 import type { Prism } from '../../world/collision';
 import { CARS, PAINT } from '../../world/palette';
 import { Fleet, RIDER } from './cars';
-import { CLOSED, shutIn, type Shut } from './closed';
+import { BARS, CLOSED, shutIn, type Shut } from './closed';
 import { cold, report } from './cold';
 import { BIKE, FAST, Net, THROUGH, WALK, at, type BusStop } from './net';
 import { pave } from './plates';
@@ -368,6 +368,7 @@ export class StreetLife {
       for (const f of v.def.off) { const [x, z] = v.forward(f); put(x, v.y, z, v.def.r, v.vx, v.vz, true, left, left ? 0 : 3.4); } // room to swing out, should the player get off here
     }
     if (G.walking || v?.def.kind === 'pack') put(P.x, P.y, P.z, 0.36, P.vx, P.vz, true);
+    for (const [x, y, z, r] of BARS) put(x, y, z, r, 0, 0, false);
     for (const w of this.walkers!.all) if (this.walkers!.crossing(w)) put(w.p.x, w.p.y, w.p.z, 0.3, w.vx, w.vz, false);
   }
 

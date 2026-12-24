@@ -11,7 +11,7 @@ t.chords("| Fmaj9 | . | Dm9 | . | Bbmaj9 | . | C9sus4 | . |")
 t.section("a line", 8)
 t.chords("| Fmaj9 | Dm9 | Bbmaj9 | Gm9 C9sus4 | Fmaj9 | Dm9 | Bbmaj9 | C9sus4 |")
 t.section("the tune", 16)
-t.chords("| Fmaj9 | Dm9 | Bbmaj9 | Gm9 C9sus4 | Fmaj9/A | Dm9 | Bbmaj9 | C9sus4 |")
+t.chords("| Fmaj9 | Dm9 | F/Bb | Gm9 C9sus4 | Fmaj9/A | Am7/D | F/Bb | C9sus4 |")
 t.section("a cloud", 24)
 t.chords("| Bbmaj9 | Bbm6 | Am7 | Dm9 | Gm9 | C9sus4 | Bbmaj9 | C9sus4 |")
 t.section("three notes", 32)
@@ -33,7 +33,7 @@ k = t.part("keys", "tines", level=-4, room=-14, hall=-9, fx=[wander(0.32), tremo
 k.comp(0, 8, ((0, 5.5, 1),), 4, 52, 72, v=(.46), roll=.035, every=2)
 k.comp(8, 16, ((0, 2.6, 1), (2.75, 1.2, .72)), 4, 52, 70, v=.46, roll=.02)
 k.comp(16, 20, ((0, 1.6, 1), (1.75, .8, .6), (2.75, 1.2, .8)), 3, 60, 71, v=.5, roll=.012)
-k.comp(20, 22, ((0, 1.6, 1), (2.75, 1.2, .8)), 3, 64, 81, v=.44, roll=.012)  # out of the way: here the horn answers
+k.comp(20, 22, ((0, 1.6, 1), (2.75, 1.2, .8)), 3, 70, 88, v=.44, roll=.012)  # out of the way: here the horn answers
 k.comp(22, 24, ((0, 1.6, 1), (1.75, .8, .6), (2.75, 1.2, .8)), 3, 60, 71, v=.5, roll=.012)
 k.comp(24, 32, ((0, 3.4, 1),), 4, 67, 86, v=.40, roll=.05)  # up where the tune was: the horn is alone
 k.comp(32, 42, ((0, 5.5, 1),), 4, 52, 72, v=.42, roll=.045, every=2)

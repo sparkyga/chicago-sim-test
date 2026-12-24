@@ -4,6 +4,9 @@ import type { Shape } from '../../world/build/shape';
 import { aim, barrier, barRail, bent, claim, davit, drum, edges, fascia, gate, girder, joists, laced, long, nameplate, over, parapet, pave, piles, pipeRail, plate, pony, portal, rackLeaf, skin, spot, strut, sweep, top, trace, turn, wallPier, weeds, type Leaf, type Way } from './crossings';
 import { box, clear, group, SERIF, write, type Kit, type Place } from './kit';
 import { bar, stage, type XZ } from './roofs';
+import { hollow, leaves } from '../gap/leaves';
+import { EAST, MID, WEST } from '../gap/model';
+import { span } from '../gap/span';
 import { BELL, BRIDGE } from './west';
 
 /** The crossings of the North Branch and the canal behind Goose Island, drawn after photographs. Lines, heights and the places of tender's
@@ -15,11 +18,11 @@ export const WAY: Record<string, Way> = {
     ends: [[[-4.2, -10, -6.9, 6.8, 9.6]], [[104.6, -11.8, -8.6, 8.6, 11.1], [113, -11.2, -8, 5.5, 8.1]]],
     lines: [{ kind: 'double', at: [[-4.6, 0], [26, -0.3], [78, -0.7], [98, -0.95], [113.4, -1.1]] }, { kind: 'solid', at: [[8, -6], [98, -6.2]] }, { kind: 'solid', at: [[8, -7], [98, -7.2]] }, { kind: 'solid', at: [[8, 6.7], [98, 6.3]] }, { kind: 'solid', at: [[8, 7.7], [98, 7.3]] }] },
   north: { a: [-636.4, 1023.55], b: [-494.7, 1021.7], y: [[0, 5.37], [10, 5.83], [20, 6.25], [30, 6.6], [40, 6.88], [50, 7.04], [60, 7.11], [71, 7.13], [81, 7.12], [91, 7.05], [101, 6.92], [111, 6.67], [121, 6.34], [131, 5.9], [142, 5.29]], road: [-10.6, 9.4], edge: [-12.6, 12.8], deck: [1, 136], was: [[2.6, -11.51, -6.46, 9.04, 12.88], [134.1, -12.32, -6.83, 8.52, 12.46]],
-    ends: [[[-5.2, -11, -8.4, 9.4, 11.8], [-14, -10.1, -6.6, 9.3, 11.6]], [[147, -10.3, -7.2, 7.5, 10.2]]],
+    ends: [[[-5.2, -11, -8.4, 9.4, 11.8], [-14, -10.1, -6.6, 9.3, 11.6]], [[139.5, -11.6, -8.8, 8.9, 11], [147, -10.3, -7.2, 7.5, 10]]],
     lines: [{ kind: 'double', at: [[-14.4, 1.3], [8, 1.2], [71, 1.05], [130, 0.8], [141, 0.3], [147.4, 0.25]] }, { kind: 'dash', at: [[-13, -2], [8, -2.1], [130, -2.4], [147, -2.9]] }, { kind: 'dash', at: [[-13, 4.5], [8, 4.4], [130, 4.1], [141, 3.4], [147, 3.35]] }, { kind: 'solid', at: [[4, -5.5], [134, -5.7]] }, { kind: 'solid', at: [[4, 7.7], [134, 7.3]] }] },
   halsted: { a: [165.6, 1968.8], b: [166.5, 2032.2], y: [[0, 5.9], [6, 6.02], [13, 6.1], [19, 6.16], [25, 6.2], [32, 6.21], [38, 6.2], [44, 6.17], [51, 6.1], [57, 6.02], [63.4, 5.88]], road: [-8.2, 7.4], edge: [-11.9, 11.8], deck: [0.5, 56], was: [[2.1, -11.4, -7.2, 8.07, 12.29], [53.9, -12.11, -8.08, 7.17, 11.48]],
     ends: [[[-6, -11.1, -8, 8, 11.6], [-17.3, -10.8, -7.8, 8.4, 11.8]], [[70, -11.5, -7.6, 6.6, 10.1]]],
-    lines: [{ kind: 'double', at: [[-17.7, 0.4], [0, -0.1], [10, -0.28], [57, -0.63], [70.3, -1]] }, ...[[-5.5, -5.3, -5.8, -6.4], [-4.05, -3.9, -4.4, -4.9], [4.9, 3.6, 3.1, 3], [6.4, 5, 4.5, 4.5]].map(([a, b, c, d]) => ({ kind: 'solid' as const, at: [[-17.6, a], [6, b], [57, c], [70.3, d]] as XZ[] }))] },
+    lines: [{ kind: 'double', at: [[-17.7, 0.35], [0, 0], [15, 0.15], [54, -0.35], [70.3, -0.55]] }, ...[[-5.6, -5.3, -5.8, -5.55], [-4.15, -3.9, -4.4, -4.05], [4.8, 4.2, 3.2, 2.95], [6.3, 5.7, 4.7, 4.45]].map(([a, b, c, d]) => ({ kind: 'solid' as const, at: [[-17.6, a], [6, b], [57, c], [70.3, d]] as XZ[] }))] },
   ashland: { a: [-1526.8, -295.6], b: [-1543.8, -196.9], y: [[-36, 8.96], [-30, 9.0], [-24, 9.2], [-18, 9.32], [-12, 9.39], [-6, 9.42], [0, 9.42], [8, 9.38], [17, 9.28], [25, 9.18], [34, 9.16], [42, 9.11], [50, 9.03], [59, 8.93], [67, 8.77], [76, 8.55], [84, 8.33], [92, 8.09], [101, 7.84]], road: [-10.95, 10.95], edge: [-13.4, 13], deck: [29, 95], span: [-36, 102], was: [[30.9, -13.12, -10.75, 7.75, 12.5], [93.4, -13.73, -10.75, 7.75, 12.5]],
     ends: [[[-39, -12.7, -9.6, 9.9, 13.8]], [[106, -14.6, -11.3, 7.2, 12.2]]],
     lines: [{ kind: 'turn', gap: -0.28, at: [[-35, 0.95], [0, 0.6], [50, 0], [95, -0.2], [106.4, -0.6]] }, { kind: 'turn', at: [[-35, -2.15], [0, -2.5], [50, -3.1], [95, -3.3], [106.4, -3.7]] }, { kind: 'dash', at: [[-35, -5.4], [50, -6.3], [106, -6.9]] }, { kind: 'dash', at: [[-35, 4.1], [50, 3.2], [106, 2.6]] }] },
@@ -38,10 +41,10 @@ export const WAY: Record<string, Way> = {
     lines: [{ kind: 'double', at: [[-6.7, -0.55], [48, -0.35], [105.9, -0.15]] }, { kind: 'dash', at: [[-6, -3.6], [48, -3.4], [102, -3.2]] }, { kind: 'dash', at: [[-6, 2.3], [48, 2.5], [102, 2.6]] }] },
   cortland: { a: [-1209.4, 344.8], b: [-1160.3, 329.8], y: [[0, 6.55], [5, 6.76], [10, 6.98], [15, 7.1], [20, 7.15], [24, 7.18], [29, 7.18], [34, 7.14], [39, 7.07], [44, 6.92], [51.5, 6.65]], road: [-11.35, 11.25], edge: [-13.35, 13.25], deck: [5.8, 44], was: [[7.9, -10.8, -9, 6.5, 9.25], [41.9, -10.8, -9, 6.5, 9.25]],
     ends: [[[-4, -12.4, -9.6, 11, 13.6], [-16, -11.6, -7.8, 8.6, 12], [-26, -10.4, -6.2, 7.2, 10.5]], [[55, -13.4, -10.6, 10, 12.4], [62, -11.8, -8.9, 8, 11], [68.5, -10.6, -6.9, 8.7, 11.2]]],
-    lines: [{ kind: 'double', at: [[-28.4, 1], [-16, 0.4]] }, { kind: 'double', at: [[70, 2.75], [71, 2.8]] }, { kind: 'solid', at: [[-28, -4.6], [-12, -5.6], [62, -5.8]] }, { kind: 'solid', at: [[-28, 6.2], [-12, 6], [62, 6.2]] }] },
+    lines: [{ kind: 'double', at: [[-26.4, 0.85], [-16, 0.4]] }, { kind: 'double', at: [[70, 2.75], [71, 2.8]] }, { kind: 'solid', at: [[-25, -4.4], [-12, -5.6], [WEST, -5.7]] }, { kind: 'solid', at: [[EAST, -5.7], [62, -5.8]] }, { kind: 'solid', at: [[-25, 5.8], [-12, 6], [WEST, 6.1]] }, { kind: 'solid', at: [[EAST, 6.1], [62, 6.2]] }] }, // on the leaves they are painted in gap/leaves.ts
   swing: { a: [-458.6, 1050], b: [-457.6, 1108], y: [[0, 4.38], [7, 4.47], [50, 4.46], [58, 4.32]], road: [-1.05, 1.6], edge: [-3.65, 3.5] },
 };
-const RED = 0xcb3d50, BLUE = 0x5580ab, MAROON = 0x71404a, MAUVE = 0x80595a, PALE = 0xb7b19c, BROWN = 0x7a4a43, STONE = 0xc9bda2, GALV = 0x9aa3a4, CORTEN = 0x7a434b;
+const RED = 0xcb3d50, BLUE = 0x5580ab, MAROON = 0x71404a, MAUVE = 0x80595a, PALE = 0xb7b19c, STONE = 0xc9bda2, GALV = 0x9aa3a4, CORTEN = 0x7a434b;
 
 // --------------------------------------------------------- Damen Avenue ----
 /** Two red tubes, 64 m from foot to foot, which carry the road on rods. */
@@ -204,21 +207,17 @@ const curb = (p: Place, f: Leaf, z: number) => { const e = f.tail, g = gate(f), 
 /** The first bridge of its kind, opened in 1902. Three trusses, two roadways, a walk on either side. The survey's slab is wider than the real bridge, and
  *  the trusses keep to its curbs. */
 function cortland(k: Kit) {
-  const w = WAY.cortland, p = over(k, w), D = p.draw, y = (s: number) => top(w, s), light = 0x9b6c62, dark = 0x3d2927, Z = [-10.95, 0, 10.85], M0 = 26.3, yellow = 0xc79a2e;
-  const leaf = (h: 1 | -1): Leaf => ({ tip: M0 + h * 0.2, crest: M0 + h * 10.7, tail: M0 + h * 18.1, n: 4, high: 6.9, low: 1.35, y, paint: BROWN, light, dark });
+  const w = WAY.cortland, p = over(k, w), D = p.draw, y = (s: number) => top(w, s), yellow = 0xc79a2e;
+  span(k.g).works(k, leaves(k, p, w));
   for (const h of [1, -1] as const) {
-    const f = leaf(h), g = gate(f); for (const z of Z) { rackLeaf(D, f, z, !!z); curb(p, f, z); }
-    for (let i = 0; i < 2; i++) { portal(p, g, Z[i] + 0.28, Z[i + 1] - 0.28, y(g) + 4.15, y(g) + 5.7, BROWN, light, dark, i === (h > 0 ? 1 : 0) ? ['1902', 'CORTLAND STREET', 'DRAWBRIDGE'] : ['1997', 'RESTORED', 'STILL HERE']); sweep(D, f.crest - h * 0.75, Z[i] + 0.3, Z[i + 1] - 0.3, y(f.crest) + f.high - 0.1, BROWN, light); for (const e of [0.34, -0.34]) p.board(0.42, 0.62, (q, W, H) => { box(q, 0, 0, W, H, '#e9dfc4'); q.strokeStyle = '#9a7a3c'; q.lineWidth = W * 0.06; q.strokeRect(W * 0.05, H * 0.04, W * 0.9, H * 0.92); for (let j = 0; j < 6; j++) box(q, W * 0.18, H * (0.14 + j * 0.13), W * (j % 2 ? 0.5 : 0.64), H * 0.05, '#6a4a28'); }, g + e * 1.3, y(g) + 3.7, Z[i] + (i ? 0.02 : 0.02), { a: e > 0 ? 0 : Math.PI, px: 60, key: 'maker' }); }
     // Yellow curbs with weeds between them divide the two roadways, a block with the boat signal stands at the truss.
-    const e = M0 + h * 18.3, at = (s: number) => k.g.world.floor(...ground(p, s, 0), y(s) + 1).y, bend = (s: number) => (h > 0 ? Math.max(0, (s - 60) * 0.21) : 0), n = 8, L = h > 0 ? 24.7 : 21;
+    const e = MID + h * 21.6, at = (s: number) => k.g.world.floor(...ground(p, s, 0), y(s) + 1).y, bend = (s: number) => (h > 0 ? Math.max(0, (s - 60) * 0.21) : 0), n = 7, L = h > 0 ? 21.4 : 17.7;
     for (let i = 0; i < n; i++) { const a = e + h * ((L * i) / n), b = e + h * ((L * (i + 1)) / n), m = (a + b) / 2, o = bend(m), t = Math.atan2(bend(a) - bend(b), b - a), H = i ? 0.62 : 1.02, u = at(m); p.frame(m, 0, o, t); D.box(0, u + H / 2 - 0.15, 0, L / n + 0.03, H + 0.3, 1.36, yellow, CUT, 'b'); if (i) { D.box(0, u + H + 0.002, 0, L / n + 0.03, 0.02, 0.9, 0x7a6a4c, 0, 'b'); weeds(D, -L / n / 2, L / n / 2, -0.4, 0.4, u + H, 18, i + 3); } p.bump(-L / n / 2, L / n / 2, -0.68, 0.68, u - 0.5, u + H); }
     p.frame(); { const s = e + h * 0.9, u = at(s) + 1.02; D.beam([s, u, 0], [s, u + 0.55, 0], 0.1, yellow); D.box(s, u + 0.95, 0, 0.3, 0.86, 0.36, yellow); for (const q of [0.74, 1.14]) D.tube([[s + h * 0.13, u + q, 0], [s + h * 0.2, u + q, 0]], [0.13, 0.13], 12, 0xf2a531, M.LAMP); }
     // The gate that stops the road for boats, arm up, and the speed limit on a dark pole.
-    const gs = h > 0 ? 55.6 : -4, go = h > 0 ? -12.6 : 13, gy = at2(k, p, gs, go, y(gs)); D.box(gs, gy + 0.65, go, 0.9, 1.3, 0.75, yellow, 0, 'b'); D.box(gs, gy + 1.5, go, 0.5, 0.5, 0.5, yellow); D.tube([[gs, gy + 0.35, go + 0.38], [gs, gy + 0.35, go + 0.6]], [0.3, 0.3], 12, yellow); for (let i = 0; i < 8; i++) D.box(gs + 0.06 * i, gy + 1.7 + i * 0.52, go, 0.08, 0.53, 0.2, i % 2 ? 0xf0eee6 : 0xc8372f); p.post(gs, go, 0.55, gy - 0.5, gy + 1.8);
+    const gs = h > 0 ? 55.6 : -4, go = h > 0 ? -12.6 : 13, gy = at2(k, p, gs, go, y(gs)); D.box(gs, gy + 0.65, go, 0.9, 1.3, 0.75, yellow, 0, 'b'); D.box(gs, gy + 1.5, go, 0.5, 0.5, 0.5, yellow); D.tube([[gs, gy + 0.35, go + 0.38], [gs, gy + 0.35, go + 0.6]], [0.3, 0.3], 12, yellow); p.post(gs, go, 0.55, gy - 0.5, gy + 1.8);
     const ps = gs + h * 3, po = h > 0 ? -12.9 : 13.2, py = at2(k, p, ps, po, y(ps)); D.cyl(ps, po, py, py + 0.9, 0.24, 0.18, 10, 0x1f2426, G); D.cyl(ps, po, py + 0.9, py + 6.6, 0.15, 0.11, 10, 0x1f2426, G); D.cyl(ps, po, py + 6.4, py + 6.8, 0.12, 0.3, 10, 0x1f2426, G); p.board(0.62, 0.78, (q, W, H) => { box(q, 0, 0, W, H, '#f6f4ec'); q.strokeStyle = '#1d2022'; q.lineWidth = W * 0.03; q.strokeRect(W * 0.05, H * 0.04, W * 0.9, H * 0.92); write(q, '15', W / 2, H * 0.42, W * 0.7, H * 0.5, '#1d2022', { weight: 700 }); write(q, 'M.P.H.', W / 2, H * 0.78, W * 0.6, H * 0.18, '#1d2022', { weight: 700 }); }, ps + h * 0.17, py + 3.1, po, { a: h > 0 ? 0 : Math.PI, px: 110, key: 'mph15' }); p.post(ps, po, 0.2, py - 0.5, py + 5);
   }
-  const [L, R] = edges(k, p, w), bars = barRail(BROWN, 1.1, 0.21); trace(D, w, L, -1, 2.3, bars); trace(D, w, R, 1, 2.3, bars); for (const side of [0, 1] as const) { fascia(D, w, 0, 51, side, 0.08, -0.7, BROWN, { ribs: 3.2, lip: light }); nameplate(p, M0, y(M0) + 0.72, w.edge[side] + (side ? 0.14 : -0.14), side ? 1 : -1, 'CORTLAND ST.'); }
-  joists(D, w, 13, 40, 3.3, 0x4c3431, 0.8);
   // Limestone piers from the old days, with timber in front of them.
   for (const [s, t] of [[6, 1], [46, -1]]) { p.box(s, 2, 0, 12, 6.8, 27, 0x9d9482, M.STONE, 'b'); D.box(s, 5.3, 0, 12.3, 0.36, 27.3, 0xb5ab95, CUT); for (let i = 0; i < 15; i++) D.beam([s + t * 6.2, -1.4, -12.6 + i * 1.8], [s + t * 6.2, 1.7, -12.6 + i * 1.8], 0.26, i % 3 ? 0x6f6354 : 0x82755f, M.BOARDS); for (const v of [0.5, 1.4]) D.box(s + t * 6.38, v, 0, 0.16, 0.26, 26, 0x5d5346, M.BOARDS); }
   for (const [s, o] of [[13.6, -15.4], [13.6, 15.4], [38.4, -15.4], [38.4, 15.4]]) { const [x, , z] = p.world(s, 0, o); piles(k, x, z, 0.8, 2.2, Math.round(s * 3 + o)); } p.frame();
@@ -364,6 +363,7 @@ export function riverMarks(S: Shape) { damenArches(S); northCables(S); halstedAr
 const LIGHT: [string, number[], number[]][] = [['damen', [6, 52, 98], [-6.4]], ['damen', [29, 75], [6.8]], ['north', [14, 59.2, 104.4], [-8]], ['north', [36.6, 81.8, 127], [7]], ['ashland', [24.4, 99.4], [-9.4, -14, 9.4, 14]], ['fullerton', [16, 60], [-6.6]], ['fullerton', [38, 82], [7.8]], ['diversey', [14, 54], [-4.9]], ['diversey', [34, 72], [4.3]], ['swing', [56.6], [3]], ['east', [22, 66], [-6, 4.8]]];
 /** Register the crossings. */
 export function crossings(g: Game) {
+  hollow(g, WAY.cortland); span(g).way = WAY.cortland;
   for (const n of Object.keys(WAY)) claim(g, WAY[n], n === 'diversey' ? { to: 78 } : {}); // a footbridge joins Diversey at its east end
   // The road over each is a site of its own, so that no frame has to build it all.
   g.world.clearing([[-668, 1838], [-662, 1838], [-662, 1841.5], [-668, 1841.5]], { trees: false, furniture: false, cars: false, raised: -1, beside: true }); // a scrap of curb in the crosswalk on Division

@@ -172,6 +172,8 @@ export function folds(p: Pen, o: readonly (readonly [x0: number, y0: number, x1:
 
 /** A button with four holes and the thread that holds it. */
 export function button(p: Pen, x: number, y: number, r: number, color: string, turn = 0, o: { thread?: string; ink?: number; flat?: number; holes?: 2 | 4 } = {}) {
+  // It rains hundreds of them. The small ones come from the box.
+  if (r <= 16 && o.flat === undefined) { const e = p.kept(`button ${color} ${o.holes ?? 4} ${o.thread ?? ''}`, (q) => button(q, 22, 22, 17, color, 0, { ...o, ink: 3.7 }), 44, 44); p.at(x, y, turn, r / 17, r / 17, () => p.put(e, -22, -22)); return; }
   const { c } = p, ink = o.ink ?? min(5, max(1.6, r * 0.2)), h = r * 0.27, hole = r * 0.13;
   p.at(x, y, turn, 1, o.flat ?? 1, () => {
     p.oval(0, 0, r, r); c.fillStyle = color; c.fill(); c.strokeStyle = INK; c.lineWidth = ink; c.stroke();
