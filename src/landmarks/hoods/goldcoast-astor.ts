@@ -55,7 +55,7 @@ export function astor1347(k: Kit) {
 }
 export function astor1345(k: Kit) {
   // Red and yellow sandstone in rough blocks: two low round arches, a wide window over them, a gable with three small ones.
-  const st = 0xa67048, trim = 0x8a5638, f = front(k, [[1869.75, 1420.74], [1870.34, 1427.45]], 9.2, [[9.2, st, H]]), q = f.panels[0]; q.door(1.75, 1.0, 1.9, 2.9, 0x6a3a22, { arch: 'round', ring: 0.45, trim }).win(4.9, 1.2, 2.1, 2.7, { arch: 'round', ring: 0.45, trim, frame: 0x4a4a44, cols: 2 }); q.win(3.35, 5.3, 1.75, 1.95, { arch: 'seg', cols: 3, rows: [0.75], frame: 0x4a4a44, ring: 0.14, trim, on: true }); for (const u of [1.2, 5.5]) q.win(u, 5.7, 0.75, 1.25, { arch: 'round', ring: 0.12, trim });
+  const st = 0xb98a56, trim = 0x9c6c46, f = front(k, [[1869.75, 1420.74], [1870.34, 1427.45]], 9.2, [[9.2, st, H]]), q = f.panels[0]; q.door(1.75, 1.0, 1.9, 2.9, 0x6a3a22, { arch: 'round', ring: 0.45, trim }).win(4.9, 1.2, 2.1, 2.7, { arch: 'round', ring: 0.45, trim, frame: 0x4a4a44, cols: 2 }); q.win(3.35, 5.3, 1.75, 1.95, { arch: 'seg', cols: 3, rows: [0.75], frame: 0x4a4a44, ring: 0.14, trim, on: true }); for (const u of [1.2, 5.5]) q.win(u, 5.7, 0.75, 1.25, { arch: 'round', ring: 0.12, trim });
   f.course(4.75, 4.9, 0.06, trim); q.gable(0, q.l, 9.2, 13.4, st, H, { trim: 0x4a5a50, roof: 0x6a4a42, back: 10, over: 0.3 }); for (const u of [2.3, 3.36, 4.42]) q.win(u, 9.0, 0.72, 1.3, { on_: true, frame: 0xd8d2c2, trim }); q.stoop(1.75, 1.9, 1.0, { color: 0xb08a68 }); f.done();
 }
 export function astorCourt(k: Kit) {
