@@ -1,16 +1,18 @@
 import type { Game } from '../game/game';
 import { acts } from './exteriors/acts';
-import { angels, angelsFront, angelsTop } from './exteriors/angels';
+import { angels, angelsFar, angelsFront, angelsTop } from './exteriors/angels';
 import * as H from './exteriors/churches';
 import { BELMONT, boats, DIVERSEY } from './exteriors/harbors';
 import { TRAIL } from './jobs/trail';
 import { honeycomb } from './exteriors/honeycomb';
-import { clear, clearWall, group, shell } from './exteriors/kit';
+import { clear, clearWall, group } from './exteriors/kit';
+import { Standins } from './exteriors/standins';
 import * as L from './exteriors/lakeview';
 import * as A from './exteriors/lincolnpark';
 import * as N from './exteriors/monuments';
-import { kostka, kostkaFront, kostkaTop } from './exteriors/kostka';
+import { kostka, kostkaFar, kostkaFront, kostkaTop } from './exteriors/kostka';
 import * as K from './exteriors/polish';
+import { trinity, trinityFar, trinityFront, trinityTop } from './exteriors/trinity';
 import * as O from './exteriors/northside';
 import * as T from './exteriors/oldtown';
 import * as W6 from './exteriors/sixcorners';
@@ -161,15 +163,15 @@ export function exteriors(g: Game) {
   group(g, 'stmichael', 765, 842, 'chunk', H.stMichael);
   group(g, 'alphonsus', -1192, -1763, 'chunk', H.alphonsus);
   group(g, 'kostka', -1009, 1559, 'chunk', kostka);
-  group(g, 'kostkafront', -1036, 1559, 'chunk', kostkaFront);
-  group(g, 'trinity', -1084, 1964, 'chunk', K.trinity);
+  group(g, 'trinity', -1084, 1964, 'chunk', trinity);
   group(g, 'orthodox', -2638, 1996, 'chunk', K.orthodox);
   group(g, 'angels', -1832, 472, 'chunk', angels);
-  group(g, 'angelsfront', -1804, 472, 'chunk', angelsFront);
   // Spires and domes show from much further away than that.
-  const far = H.steeples(); K.polishSteeples(far); angelsTop(far); kostkaTop(far); W6.crown(far);
-  const s = shell(far);
-  s.castShadow = false; s.name = 'steeples';
-  g.stage.scene.add(s);
+  const S0 = H.steeples(); K.polishSteeples(S0); W6.crown(S0);
+  const far = new Standins(g, S0);
+  far.add('angelsfront', -1804, 472, angelsFar, angelsFront, angelsTop);
+  far.add('kostkafront', -1036, 1559, kostkaFar, kostkaFront, kostkaTop);
+  far.add('trinityfront', -1057, 1963, trinityFar, trinityFront, trinityTop);
+  g.stage.scene.add(far.mesh());
   acts(g);
 }

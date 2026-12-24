@@ -2,9 +2,8 @@ import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { around, core, foot, pier, rect } from './churches';
 import { clocks, dial } from './clock';
-import { person } from './figures';
 import type { Kit } from './kit';
-import { arc, holed, lancet, lantern, pane, PANE, pave, run, teeth, TONES, tracery, urn } from './masonry';
+import { arc, holed, lancet, lantern, pane, PANE, pave, run, saint, teeth, tier, TONES, tracery, urn } from './masonry';
 import { bar, cross, roofed, stage } from './roofs';
 
 /** St. Stanislaus Kostka, measured in a photograph of today and in two of 1913, their cameras fitted to the mapped outline. The
@@ -18,9 +17,15 @@ const TX = -3.03, TZ = 9.78, HT = 2.78, WALL = -0.7, HALF = 12.6, BACK = -48.4, 
 /** Porch: front, half width, floor. */
 const PX = 3, PW = 6.7, F = 1.1;
 
-/** What shows from everywhere: both belfries and the cupola on the north one. The south one was lost to lightning. */
-export function kostkaTop(S: Shape) {
-  const [X, Y, Z, A] = AT, c = Math.cos(A), s = Math.sin(A), home = () => S.at(X, Y, Z, A), turned = (x: number, z: number, a: number) => S.at(X + x * c + z * s, Y, Z - x * s + z * c, A + a);
+/** Belfries and cupola from far away: only their outlines. */
+export function kostkaFar(S: Shape) {
+  const [X, Y, Z, A] = AT, t = Math.PI / 8; S.at(X, Y, Z, A);
+  for (const e of [1, -1]) { const z = e * TZ, W = HT * 2; S.box(TX, 25.7, z, W, 6.5, W, BRICK, B, 'tb'); S.box(TX, 28.3, z, W + 0.4, 1.8, W + 0.4, STONE, CUT, 'b'); S.box(TX, 29.4, z, W + 0.9, 0.5, W + 0.9, STONE); for (let i = 0; i < 4; i++) { const c = Math.cos(i * Q), s = Math.sin(i * Q); S.box(TX + c * HT, 25.1, z + s * HT, c ? 0.1 : 2.4, 4.3, c ? 2.4 : 0.1, NIGHT); S.box(TX + c * HT, 28, z + s * HT, c ? 0.44 : 2.4, 1.3, c ? 2.4 : 0.44, BRICK, B); if (e > 0) S.box(TX + c * 2.8, 31.1, z + s * 2.8, c ? 0.1 : 2.3, 2.3, c ? 2.3 : 0.1, 0xe9e4d6); } }
+  const ring = (r0: number, r1: number, y0: number, y1: number, col = BRONZE) => stage(S, TX, TZ, y0, y1, r0, r1, 8, col, 0, { turn: t }); S.box(TX, 31, TZ, 5.5, 2.8, 5.5, BRONZE, 0, 'b'); ring(3.4, 2.4, 32.2, 34.2); ring(1.6, 1.6, 34.2, 38, NIGHT); for (let i = 0; i < 8; i++) { const a = t + (i / 8) * TAU; S.box(TX + Math.cos(a) * 2, 36, TZ + Math.sin(a) * 2, 0.5, 4, 0.5, BRONZE, 0, 'tb'); } ring(2.2, 2.3, 37.6, 40.3); ring(2.2, 2, 40.3, 41.7); ring(2, 0.8, 41.7, 43.2); ring(0.7, 0.7, 43.2, 45); ring(0.7, 0.1, 45, 45.7); S.box(TX, 46.2, TZ, 0.12, 1.1, 0.12, BRONZE); S.box(TX, 46.35, TZ, 0.12, 0.12, 0.6, BRONZE);
+}
+/** Belfries and cupola from near by. Lightning took the south one. */
+export function kostkaTop(k: Kit) {
+  const S = k.S, X = AT[0] - k.x, Y = AT[1] - k.y, Z = AT[2] - k.z, A = AT[3], c = Math.cos(A), s = Math.sin(A), home = () => S.at(X, Y, Z, A), turned = (x: number, z: number, a: number) => S.at(X + x * c + z * s, Y, Z - x * s + z * c, A + a);
   for (const t of [1, -1]) {
     const z = t * TZ;
     for (let i = 0; i < 4; i++) {
@@ -37,7 +42,7 @@ export function kostkaTop(S: Shape) {
     home(); S.box(TX, 29.5, z, HT * 2, 0.3, HT * 2, ROOF, 0, 'b');
   }
   // The cupola, all of dark sheet metal: drum with four clocks, open octagon, a steep cap, a lantern.
-  const z = TZ, t = Math.PI / 8, ring = (r0: number, r1: number, y0: number, y1: number, col = BRONZE, code = 0) => stage(S, TX, z, y0, y1, r0, r1, 8, col, code, { turn: t, cap: true });
+  const z = TZ, t = Math.PI / 8, ring = (r0: number, r1: number, y0: number, y1: number, col = BRONZE, code = 0) => tier(S, TX, z, y0, y1, r0, r1, 8, col, code, { turn: t, cap: true, foot: true });
   S.box(TX, 30.9, z, 5.4, 2.7, 5.4, BRONZE, 0, 'b'); for (const i of [1, -1]) for (const j of [1, -1]) { S.box(TX + i * 2.35, 30.5, z + j * 2.35, 1.05, 1.9, 1.05, BRONZE, 0, 'b'); S.box(TX + i * 2.35, 31.5, z + j * 2.35, 1.25, 0.18, 1.25, 0x5a5148); } ring(3.35, 2.35, 32.2, 34, 0x544b43); ring(2.5, 2.45, 33.9, 34.25, 0x5a5148);
   ring(1.35, 1.35, 34.2, 39, NIGHT); for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU, r = 2.12 * Math.cos(t); turned(TX + Math.cos(a) * r, z - Math.sin(a) * r, a); holed(S, 0, -0.81, 0.81, 34.2, 39.2, 0, 1.02, 34.5, 37.7, 0.3, BRONZE, 0, 0x37312c, 6); } home();
   ring(2.32, 2.36, 38.95, 39.2, 0x5a5148); ring(2.2, 2.2, 39.2, 40.1); ring(2.42, 2.46, 40.1, 40.3, 0x5a5148); ring(2.2, 2.02, 40.3, 41.7); ring(2.02, 1.4, 41.7, 42.8); ring(1.4, 0.8, 42.8, 43.2);
@@ -62,8 +67,8 @@ function obelisk(D: Shape, x: number, z: number, y: number, h: number, w: number
 }
 /** White scroll that fills the step between two ledges: from the wall at z0 down to z1. */
 function volute(D: Shape, x: number, z0: number, z1: number, y0: number, y1: number, d: number) {
-  const n = 7, P = (i: number, u: number) => { const a = (i / n) * Q; return [x + u, y0 + (y1 - y0) * (1 - Math.sin(a)) ** 0.9, z0 + (z1 - z0) * (1 - Math.cos(a)) ** 0.8]; };
-  for (let i = 0; i < n; i++) { const a = P(i, 0), b = P(i + 1, 0); for (const u of [0, -d]) D.quad([x + u, y0, a[2]], [x + u, y0, b[2]], P(i + 1, u), P(i, u), STONE); D.quad(P(i, 0), P(i + 1, 0), P(i + 1, -d), P(i, -d), STONE); }
+  const n = 7, P = (i: number, u: number) => { const a = (i / n) * Q; return [x + u, y0 + (y1 - y0) * (1 - Math.sin(a)) ** 0.9, z0 + (z1 - z0) * (1 - Math.cos(a)) ** 0.8]; }, up = z1 > z0;
+  for (let i = 0; i < n; i++) { const [j, l] = up ? [i + 1, i] : [i, i + 1], a = P(j, 0), b = P(l, 0); D.quad([x, y0, a[2]], [x, y0, b[2]], b, a, STONE); D.quad([x - d, y0, b[2]], [x - d, y0, a[2]], P(j, -d), P(l, -d), STONE); D.quad(P(j, -d), a, b, P(l, -d), STONE); }
   arc(D, x - d - 0.04, y0 + 0.3, z1 - Math.sign(z1 - z0) * 0.22, 0.08, 0.24, d + 0.12, STONE, 0, 0, TAU, 8);
 }
 
@@ -136,7 +141,7 @@ export function kostkaFront(k: Kit) {
   for (const e of [1, -1]) { D.box(-0.25, 24.1, e * 1.5, 1, 3.4, 0.7, STONE, CUT, 'b'); for (const y of [23.95, 25.1]) D.box(-0.2, y, e * 1.5, 1.35, 0.26, 1.05, STONE); D.box(-0.3, 25.5, e * 1.55, 0.7, 0.9, 0.5, STONE, CUT, 'b'); obelisk(D, -0.25, e * 1.6, 25.8, 2.35, 0.42); }
   D.box(-0.75, 24.1, 0, 0.2, 3.4, 2.4, SHADY, CUT, 'b'); arc(D, -0.75, 25.25, 0, 0.92, 1.32, 1.1, STONE, CUT, 0, Math.PI, 12); arc(D, -0.75, 25.25, 0, 0, 0.95, 0.14, SHADY, 0, 0, Math.PI, 10); for (let i = 1; i < 8; i++) { const a = (i / 8) * Math.PI; D.beam([-0.45, 25.25, 0], [-0.45, 25.25 + Math.sin(a) * 0.86, Math.cos(a) * 0.86], 0.07, STONE); } D.box(-0.3, 26.72, 0, 0.9, 0.5, 1.5, STONE, CUT, 'b'); D.box(-0.3, 27.05, 0, 0.6, 0.36, 0.8, STONE, 0, 'b'); for (const e of [1, -1]) arc(D, -0.7, 26.75, e * 0.95, 0.1, 0.28, 0.8, STONE, 0, 0, TAU, 8);
   bar(D, [-0.3, 27.1, 0], [-0.3, 29.5, 0], 0.34, COPPER); bar(D, [-0.3, 28.6, -0.75], [-0.3, 28.6, 0.75], 0.34, COPPER); D.box(-0.3, 27.25, 0, 0.7, 0.2, 0.7, COPPER);
-  p.frame(WALL + 0.1, 23, 0); person(D, { k: 1.4, look: [0.15, 0.12], rh: [0.26, 1.16, 0.14], lh: [0.24, 1.26, -0.16], rf: [0.06, 0, 0.1] }, { skin: COPPER, cloth: COPPER, hem: 0.12, flare: 1.12 }); D.tube([[0.34, 1.62, -0.24], [0.33, 1.85, -0.25], [0.32, 2.02, -0.26]], [0.11, 0.13, 0.06], 7, COPPER); D.ball(0.33, 2.12, -0.26, 0.09, 0.11, 0.09, 7, COPPER); p.frame(); p.block(rect(WALL - 0.9, WALL + 0.3, -1.95, 1.95), 22, 26.9);
+  D.box(-0.05, 23.1, 0, 0.9, 0.2, 1, COPPER, 0, 'b'); saint(D, -0.05, 23.2, 0, 2.55, COPPER, false); p.frame(); p.block(rect(WALL - 0.9, WALL + 0.3, -1.95, 1.95), 22, 26.9);
 
   // -------------------------------------------------------- the porch ----
   // Three old portals in the brick, seen through the arches in front.
@@ -163,5 +168,5 @@ export function kostkaFront(k: Kit) {
   { const n = 5, x0 = PX + 0.35, y1 = 0.27, t = 0.52, h = (F - y1) / (n + 1); for (let i = 0; i < n; i++) { const o = t * (i + 1), y = F - h * (i + 1); D.box((WALL + x0 + o) / 2, (y - 0.5) / 2, 0, x0 + o - WALL, y + 0.5, (PW + o) * 2, 0xcac2b2, CUT, 'kb'); }
     const o = t * n, a = p.world(x0, F, -PW), b = p.world(x0, F, PW), c = p.world(x0 + o, y1, PW + o), e = p.world(x0 + o, y1, -PW - o); p.floors.quad(a, e, c, b, 0.5); for (const s of [1, -1]) p.floors.quad(p.world(WALL + 0.5, F, s * PW), p.world(x0, F, s * PW), p.world(x0 + o, y1, s * (PW + o)), p.world(WALL + 0.5, y1, s * (PW + o)), 0.5);
     for (const z of [-6.1, -2.15, 2.15, 6.1]) { const P = (x: number, u: number) => [x, F + ((y1 - F) * Math.max(0, x - x0)) / o + u, z]; for (const x of [x0 + 0.05, x0 + o - 0.1]) D.beam(P(x, -0.1), P(x, 0.92), 0.06, 0x24201f, G); D.beam(P(x0 - 0.3, 0.92), P(x0 + 0.05, 0.92), 0.05, 0x24201f, G); for (const u of [0.5, 0.92]) D.beam(P(x0 + 0.05, u), P(x0 + o - 0.1, u), 0.05, 0x24201f, G); p.fence(x0, z, x0 + o - 0.1, z, 0, F + 0.9); }
-    pave(p, -0.3, 5.75, -HALF - 0.6, HALF + 0.6, 0xc3bcae, CUT, 0.8, 0.06); }
+    pave(p, -0.3, 6.05, -HALF - 0.6, HALF + 0.6, 0xc3bcae, CUT, 0.8, 0.06); }
 }
