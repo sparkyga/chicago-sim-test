@@ -29,11 +29,17 @@ Scores are my own, 0 to 10, for the likeness with the photo from the street. "Be
 | 30 single houses and flats on Burling, Orchard, Howe, Mohawk, Cleveland, Clark, Belden, Lincoln Park West | one photo each, in listings | pages | 3 to 5 | 6 to 7 |
 | The Shakespeare, 2230-2258, and the Brighton, 2322-2330 N Lincoln Park West | photos on brokers' pages | pages, wide flat eaves and a brown frieze; balustrade with urns and lamps before the court | 4 | 7 |
 | About 105 townhouses between Larrabee and Lincoln, 1970s | photos of two of them | pages | 2 | 6 |
+| Second round: about 280 houses and small flats on Burling, Orchard, Howe, Mohawk, Cleveland, Hudson, Sedgwick, Geneva Terrace, Belden, Grant, Dickens, Webster, Willow, Kemper, Clark, Lincoln, Halsted | one photo each, on brokers' pages; neighbors that stand in the same photo | pages, two to three minutes each; about one in six was looked at in the game | 3 to 5 | 6 to 7 |
+| Larrabee Court, 1860-1938 N Larrabee, and the townhouses at 1604-1648 and 1607-1637 N Larrabee | photos of one to three units | pages for the whole rows | 2 | 6 |
+| 1920, 1922 N Howe, 1875, 1964 N Burling | black and white photos in the National Register file | pages; the color of the brick is a guess | 4 | 6 |
 
 ## Not done, and why
 
 - The north and west wings of the high school, the parish house of St. Paul's, the St. Vincent center, Park West, the Kingdom Hall on Halsted Street, Webster Square's older part: no usable photo found. They keep the look of the rules.
-- Many houses on Cleveland, Mohawk, Howe and Orchard have no page: the sites with photos of them refuse automatic readers.
+- About 1,200 buildings with an address and 90 m² or more still have no page. For the houses, no broker's page with a front photo turned up, or the site refuses automatic readers.
+- New houses of which only a drawing was found (1837 N Howe, 1917 N Orchard, 1935 N Mohawk, 1935 and 2334 N Cleveland, 1863 N Howe, 545-551 W Grant) were left out.
+- 2026 N Mohawk, 1820 N Howe, 1646 and 2207 N Orchard: photos exist, but the survey has no building there, or only a low one.
+- 442 W Dickens: the photo does not fit the shops that the survey has on that corner.
 - 2345 N Lincoln belongs to `towerssouth`. It should get the look of its twin at 2335.
 
 ## Lines for LOG.md
@@ -44,6 +50,11 @@ Scores are my own, 0 to 10, for the likeness with the photo from the street. "Be
 - The townhouses between Larrabee Street and Lincoln Avenue all look like the two of which there are photos.
 - Lincoln Elementary: the place and form of the portal are a guess after a small drawing.
 - The playgrounds of Lincoln School, Lincoln Common and Park No. 535 are of ready-made pieces, not after photos.
+
+- Second round, houses that got a page because they stand in a row with one in a photo, and are taken to look the same: 500-510 W Armitage, 341-359 and 546-558 W Belden, 501-511 W Grant, 1604-1648 N Larrabee, 1607-1637 N Larrabee (odd), 2235-2243 N Cleveland, 2013-2019 and 2151-2159 N Sedgwick, 1600-1630 N Mohawk, 625-659 W Willow.
+- Second round, houses known only from the edge of a neighbor's photo: 544 and 638 W Belden, 1728, 1732, 1836, 1921, 1930 and 2214 N Cleveland, 1637 and 1641 N Hudson, 1822, 1840, 1923 and 1927 N Hudson, 1867, 1873, 1875, 1925, 1934 and 2031 N Howe, 1714 and 1720 N Burling, 1925 and 1929 N Sedgwick, 2242 N Orchard, 347 W Dickens.
+- New houses on lots where the survey still has the lower old one keep the old height: 1854 N Howe, 1913 N Burling, 1830 N Mohawk, 1942 N Orchard, 648 W Webster, 622 W Willow.
+- Years in the pages come from the brokers' pages. "1870s", "1880s" and so on without a year are by the look of the house.
 
 ## Checks
 
