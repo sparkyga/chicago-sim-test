@@ -1,7 +1,9 @@
 // The full swing without a browser: ten balls at the flags, five long drives, made-up players of different skill, slow and fast screens, interruptions, and somebody who presses everything.
-import { boot, dice, suite } from './boot.mjs';
+import { boot, dice, pause, suite } from './boot.mjs';
 import { Bag, CLUBS, fly, holdFor, mild, points, power, TEE, YARD } from '../../src/landmarks/lawn/drive';
 import { RANGE } from '../../src/landmarks/lawn/range';
+import { UPPER } from '../../src/landmarks/lawn/upperdeck';
+import { at, locate, PLATFORM } from '../../src/landmarks/wrigley/plan';
 import { card } from '../../src/ui/card';
 
 const t = suite('swing'), s = await boot({ radius: 260, save: { xp: 5000, best: { drive: 257 } }, settings: { life: 0 } }), { game: g, player: P, world: W, input: I, store, stage } = s, S = store.data, rnd = dice(Number(process.env.SIM_SEED ?? 5));
@@ -21,7 +23,7 @@ const think = (q = peek()) => {
   return { p, yaw };
 };
 /** To a bay from the back of the deck, on foot. */
-const bay = async (i, up) => { const b = RANGE.bays[i], y = up ? RANGE.deck : RANGE.floor; if (g.act) { g.act.cancel?.(); g.act = null; } await s.put(...RANGE.out(b, -3.6, -0.3), 0, y + 0.3); s.run(0.2); const left = walk(...RANGE.out(b, -1.4, -0.3), 0.3, up ? /flags/ : /drive/); return { b, left, label: label() }; };
+const bay = async (i, up) => { const b = RANGE.bays[i], y = up ? RANGE.deck : RANGE.floor; if (g.act) { g.act.cancel?.(); g.act = null; } await s.put(...RANGE.out(b, -3.6, -0.3), 0, y + 0.3); for (let n = 0; n < 400 && !g.sites.live.has('range'); n++) { s.frame(); await pause(); } s.run(0.2); const left = walk(...RANGE.out(b, -1.4, -0.3), 0.3, up ? /flags/ : /drive/); return { b, left, label: label() }; };
 
 // ------------------------------------------------------------- ten balls at the flags --
 {
@@ -52,11 +54,36 @@ const bay = async (i, up) => { const b = RANGE.bays[i], y = up ? RANGE.deck : RA
   s.tap('KeyE'); s.run(1); t.ok(!traces(), `E in the middle ends it ${traces()}`);
 }
 
+// ------------------------------------------------------------- the upper deck of the ballpark --
+{
+  const miss = [], got = [], waits = [], words = {}, [tx, , tz] = UPPER.tee, team = () => stage.scene.getObjectByName('ballgame').userData.team, greens = () => { let v = null; stage.scene.traverse((o) => { if (o.name === 'golf-greens') v = o.visible; }); return v; };
+  await s.put(...at(24.5, 19), 0, 16.2); s.run(0.4); const below = greens();
+  for (const [k, o] of [[24.5, 16], [24.5, 11], [24.5, 6], [24.5, 3.2], [25.2, 3.2], [25.8, 3]]) walk(...at(k, o), 0.5);
+  walk(tx, tz, 0.5, /flags/); const up = label();
+  s.tap('KeyE'); s.run(0.2); const aside = team().field.every((f) => D(f.p.x - f.home[0], f.p.z - f.home[1]) > 25);
+  for (let n = 0; n < 10 && peek(); n++) { until(() => peek().phase === 'aim', 9); s.run(0.1); const k = think(); P.yaw = k.yaw; s.run(0.1); swing(k.p); s.run(0.04); waits.push(until(() => !/fly|told/.test(peek()?.phase), 12, 1 / 60)); }
+  got.push(peek()?.points); const shown = greens(); s.run(0.7); s.tap('KeyE'); s.run(1.2); if (traces()) miss.push(`leaves ${traces()}`);
+  t.ok(up === 'Ten balls at the flags' && peek() === null && got[0] >= 75 && Math.max(...waits) <= 6.05 && aside && shown && !below && team().field.every((f) => D(f.p.x - f.home[0], f.p.z - f.home[1]) < 1) && !miss.length, `from the gallery up the stairs to the upper deck, "${up}": ${got[0]} of 100, at most ${Math.max(...waits).toFixed(1)} s from ball to ball; the outfielders make room and come back, greens only show from up there${miss.length ? `; ${miss}` : ''}`);
+  // Too long: into the ivy, over the wall. Every ball ends somewhere.
+  for (let r = 0; r < 3; r++) { P.place(tx, tz, 0); P.y = PLATFORM.y; s.run(0.3); s.tap('KeyE'); for (let n = 0; n < 10 && peek()?.game === 'pins'; n++) { until(() => peek().phase === 'aim', 9); for (let i = 0; i < 5 && peek().club !== ['hybrid', 'wood', 'driver'][(n + r) % 3]; i++) { s.hold('KeyW', 0.08); s.run(0.08); } P.yaw = peek().yaw + (rnd() - 0.5) * 0.5; swing(0.8 + rnd() * 0.3, (rnd() - 0.5) * 0.06); if (!until(() => peek().phase === 'told', 9)) miss.push('a ball that never ends'); const q = peek(); words[q.word.replace(/\d+ /, 'n ')] = (words[q.word.replace(/\d+ /, 'n ')] ?? 0) + 1; if (![q.x, q.y, q.z].every(Number.isFinite) || q.y < 4 || q.y > 60) miss.push(`a ball at ${q.y}`); } s.run(0.7); if (peek()?.phase === 'card') s.tap('KeyE'); s.run(0.5); if (g.act) { g.act.cancel?.(); g.act = null; } }
+  t.ok(!miss.length && words['Ground rule double'] > 0 && words['A souvenir'] > 0, `thirty balls hit too far end as ${Object.entries(words).map(([k, n]) => `${k} (${n})`).join(', ')}${miss.length ? `; ${miss.slice(0, 3)}` : ''}`);
+  // Nobody gets down from there the short way.
+  let fell = 0; for (let i = 0; i < 24; i++) { const [x, z] = at(26.5 + ((i % 4) - 1.5) * 0.2, 0.3 + (i % 3) * 0.7); P.x = x; P.z = z; P.y = PLATFORM.y + 0.05; P.vx = P.vy = P.vz = 0; P.grounded = true; P.yaw = i * 0.55; s.run(0.05); I.set('KeyW', true); I.set('ShiftLeft', true); s.run(0.25); if (i % 2) I.set('Space', true); s.run(1.2); for (const k of ['Space', 'KeyW', 'ShiftLeft']) I.set(k, false); s.run(0.7); if (P.y < PLATFORM.y - 0.2 && locate(P.x, P.z).s < 2.6) fell++; }
+  t.ok(!fell, `running and jumping at the ropes in all directions, ${fell || 'nobody'} falls off the platform`);
+}
+
+{ // Behind every flag the camera stands on the grass and sees ball and flag.
+  const bad = [], seen = new Set(), cam = stage.camera;
+  const watch = (name) => { for (let n = 0; n < 10 && peek()?.game === 'pins'; n++) { until(() => peek().phase === 'aim', 9); const q = peek(); swing(Math.min(1.05, q.yards / q.full)); until(() => peek().cut, 4); s.run(0.3); const c = cam.position, f = q.to; if (seen.has(`${name}${q.pin}`)) { s.tap('Space'); s.run(0.3); s.tap('Space'); continue; } seen.add(`${name}${q.pin}`); let clear = !W.collision.blocked(c.x, c.z, c.y - 0.3, c.y + 0.3); for (let k = 0.1; k < 0.95 && clear; k += 0.05) clear = !W.collision.blocked(c.x + (f.x - c.x) * k, c.z + (f.z - c.z) * k, c.y + (f.y + 1.5 - c.y) * k - 0.1, c.y + (f.y + 1.5 - c.y) * k + 0.1); if (!clear || c.y < W.surface(c.x, c.z).y + 1 || D(c.x - f.x, c.z - f.z) > 16) bad.push(`${name} ${Math.round(q.yards)} yards`); } if (g.act) { g.act.cancel?.(); g.act = null; } s.run(0.2); };
+  await s.put(UPPER.tee[0], UPPER.tee[2], 0, 22.4); s.run(0.4); s.tap('KeyE'); watch('ballpark'); await bay(12, true); s.tap('KeyE'); watch('range');
+  t.ok(!bad.length && seen.size === 10, `behind all ${seen.size} flags the camera stands free and sees the flag${bad.length ? `; not at ${bad.join(', ')}` : ''}`);
+}
+
 // ------------------------------------------------------------------------- long drive --
 {
   const miss = [], all = {}, old = S.best.drive;
   for (const [i, wind, p] of [[2, [0, 0], 1], [10, [11, 4], 1], [18, [0, 13], 1], [30, [-6, -9], 1], [14, [0, 0], 1.1]]) {
-    s.conditions.wind = wind; const r = await bay(i, false); if (r.label !== 'Long drive, five balls') { miss.push(`bay ${i}: "${r.label}"`); continue; }
+    s.conditions.wind = wind; const r = await bay(i, false); if (r.label !== 'Long drive, five balls') { miss.push(`bay ${i}: "${r.label}", ${r.left.toFixed(1)} m left at height ${P.y.toFixed(1)}`); continue; }
     s.tap('KeyE'); const l = [], waits = [];
     for (let n = 0; n < 5; n++) { until(() => peek().phase === 'aim', 9); s.run(0.1); swing(p); until(() => peek().phase === 'told', 9); l.push(peek().yards); waits.push(until(() => peek().phase !== 'told', 3)); }
     if (peek()?.phase !== 'card' || peek().longest !== Math.max(...l) || C.on?.big !== String(Math.max(...l))) miss.push(`bay ${i}: ${JSON.stringify(peek())?.slice(0, 150)}`);

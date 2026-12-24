@@ -10,6 +10,7 @@ import type { Room } from '../../render/rooms';
 import { Shape } from '../../world/build/shape';
 import { inRing } from '../../world/collision';
 import { card, judge } from '../../ui/card';
+import { at as at_, GATES } from '../wrigley/plan';
 import { Bag, CLUBS, fly, mild, YARD, type Field, type Shot } from './drive';
 import { golf as sound } from './golfsounds';
 import { audio, Boards, clamp, cos, D, hypot, type Kit, type Play, lag, letters, Many, max, min, mix, PI, seeded, sin, SWEPT, turnTo, type V3, yawTo } from './kit';
@@ -73,7 +74,7 @@ export function range(g: Game, kit: Kit) {
   // The front of the deck stands on the slim posts between the bays, not on a column every few metres that would be in front of somebody's ball.
   W.clearing([...FRONT.map(([x, z]): P2 => [x, z - 1.2]), ...[...FRONT].reverse().map(([x, z]): P2 => [x, z + 1.6])], { trees: false, furniture: false, cars: false, posts: true });
   const at = { x: 1239.4, z: -1553, look: [1217, -1567.5] as [number, number] };
-  g.games.add({ id: 'drive', name: 'Long drive', say: (n) => `${n} yards`, medals: [215, 240, 252], top: 258, ...at }, { id: 'pins', name: 'Ten balls at the flags', say: (n) => `${n} of 100`, medals: [40, 65, 85], top: 95, ...at, spots: [{ name: 'Diversey, upper tier', ...at }] });
+  g.games.add({ id: 'drive', name: 'Long drive', say: (n) => `${n} yards`, medals: [215, 240, 252], top: 258, ...at }, { id: 'pins', name: 'Ten balls at the flags', say: (n) => `${n} of 100`, medals: [40, 65, 85], top: 95, ...at, spots: [{ name: 'Diversey, upper tier', ...at }, { name: 'Wrigley Field, upper deck', x: GATES.main.x, z: GATES.main.z, look: at_(26.5, 0) }] });
   g.sites.add({ id: 'range', x: 1262, z: -1598, r: 260, build });
 
   const ringNet = new Float32Array(NET.flat());

@@ -77,6 +77,7 @@ export function step(s: Shot, f: Field, dt = STEP) {
     s.vx += -rx * d + ox * l; s.vy += -ry * d + oy * l - G * dt; s.vz += -rz * d + oz * l;
     s.spin *= 1 - 0.05 * dt;
     s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt;
+    if (caught(s, f, x0, z0)) s.vy *= 0.3;
     const g = f.ground(s.x, s.z);
     if (s.y <= g + R && s.vy < 0) {
       if (!s.land) { s.land = [s.x, s.z]; s.down = s.t; }
@@ -90,10 +91,11 @@ export function step(s: Shot, f: Field, dt = STEP) {
     const v = Math.hypot(s.vx, s.vz), e = 0.4, gx = (f.ground(s.x + e, s.z) - f.ground(s.x - e, s.z)) / (2 * e), gz = (f.ground(s.x, s.z + e) - f.ground(s.x, s.z - e)) / (2 * e), cut = (1.55 + 0.06 * v) * dt;
     if (v <= cut || f.soft?.(s.x, s.z) === 0) { s.vx = s.vz = 0; s.state = 'rest'; return; }
     s.vx -= (s.vx / v) * cut + gx * 7 * dt; s.vz -= (s.vz / v) * cut + gz * 7 * dt;
-    s.x += s.vx * dt; s.z += s.vz * dt; s.y = f.ground(s.x, s.z) + R;
+    s.x += s.vx * dt; s.z += s.vz * dt; caught(s, f, x0, z0); s.y = f.ground(s.x, s.z) + R;
   }
-  if (!s.net && f.net?.(x0, z0, s.x, s.z, s.y)) { s.net = true; s.x = x0; s.z = z0; s.vx *= -0.06; s.vz *= -0.06; s.vy *= 0.3; s.spin = 0; }
 }
+/** A net in the way takes the ball. Asked before the ground is: behind a net it may be higher. */
+function caught(s: Shot, f: Field, x0: number, z0: number) { if (s.net || !f.net?.(x0, z0, s.x, s.z, s.y)) return false; s.net = true; s.x = x0; s.z = z0; s.vx *= -0.06; s.vz *= -0.06; s.spin = 0; return true; }
 
 export function fly(s: Shot, f: Field, limit = 25) { for (let k = 0; k * STEP < limit && s.state !== 'rest'; k++) step(s, f); return s; }
 

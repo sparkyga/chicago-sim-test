@@ -4,6 +4,7 @@ import { minigolf } from './lawn/golf';
 import { Kit } from './lawn/kit';
 import { range } from './lawn/range';
 import { stones } from './lawn/stones';
+import { upperdeck } from './lawn/upperdeck';
 
 /** Bags, mini golf, a driving range and stones to skip. */
 export function lawn(g: Game) {
@@ -11,5 +12,6 @@ export function lawn(g: Game) {
   bags(g, kit);
   minigolf(g, kit);
   range(g, kit);
+  upperdeck(g, kit);
   stones(g, kit);
 }

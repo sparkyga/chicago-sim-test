@@ -91,7 +91,8 @@ export class Tee {
   /** From the other side of a place, looking back at the one who hit it. `far` metres behind it, seen from `from`. */
   beyond(dt: number, cam: THREE.PerspectiveCamera, x: number, y: number, z: number, from: V3, shot: Shot, far: number, cut: boolean) {
     const W = this.g.world, l = hypot(x - from[0], z - from[2]) || 1, ux = (x - from[0]) / l, uz = (z - from[2]) / l;
-    let d = far; while (d > 4 && W.collision.blocked(x + ux * d, z + uz * d, y + 1.4, y + 2.6)) d -= 1;
+    // As far behind it as the first wall allows.
+    let d = far; for (let e = 2; e <= far + 1; e += 0.5) if (W.collision.blocked(x + ux * e - uz * 2.2, z + uz * e + ux * 2.2, y + 1.2, y + 2.6)) { d = max(2, e - 1.6); break; }
     const cx = x + ux * d - uz * 2.2, cz = z + uz * d + ux * 2.2, cy = max(y, W.surface(cx, cz).y) + 2.3;
     // Between flag and ball, nearer to the ball while it is high.
     const k = clamp((shot.y - y) / 14) * 0.75 + 0.2, tx = mix(x, shot.x, k), ty = mix(y + 0.6, shot.y, k), tz = mix(z, shot.z, k);
@@ -133,7 +134,7 @@ export interface Stand {
   pins: { x: number; y: number; z: number }[];
   flags: Flags | null;
   field: Field;
-  /** Said about a ball that ends somewhere special, instead of the distance. */
+  /** Said about a ball that ends somewhere special, instead of the distance. A place with such words also counts a ball where it was caught, not only one that lies free. */
   odd?: (s: Shot) => string;
   /** Clears up after the round. */
   end?: () => void;
@@ -155,7 +156,7 @@ export function pins(g: Game, kit: Kit, o: Stand) {
   const shotNow = () => sw.shot;
   /** The ball lies: what was it worth? */
   function count() {
-    const s = fly(shotNow()!, F), q = o.pins[now], off = hypot(s.x - q.x, s.z - q.z), n = s.net ? 0 : points(off, far[now]), odd = o.odd?.(s) ?? '';
+    const s = fly(shotNow()!, F), q = o.pins[now], off = hypot(s.x - q.x, s.z - q.z), n = s.net && !o.odd ? 0 : points(off, far[now]), odd = o.odd?.(s) ?? '';
     phase = 'told'; wait = 0; left--; sum += n; last = n; got.push([now, n]); if (!s.net) best = min(best, off);
     word = odd || (s.net ? 'Net' : feet(off)); mood = n >= 9 ? 'yes' : 'swing';
     T.words.at(0, n ? `${word}, +${n}` : word, s.x, s.y + 0.8, s.z, 1.2, 34); T.words.clear(1);
@@ -168,7 +169,7 @@ export function pins(g: Game, kit: Kit, o: Stand) {
   }
   const a: Play = {
     title: '', keys: [], game: 'pins', why: g.hud.how('Finish the ten balls first, or leave with E', 'Finish the ten balls first, or tap Leave'),
-    peek: () => ({ game: 'pins', phase, left, points: sum, last, pin: now, yards: now < 0 ? 0 : far[now] / YARD, club: CLUBS[sw.club].id, full: sw.full, swing: sw.phase, e: sw.e, clock, cut, x: sw.shot?.x, y: sw.shot?.y, z: sw.shot?.z, state: sw.shot?.state ?? 'tee', yaw, tee: o.tee, drop: o.drop, to: o.pins[max(0, now)], wind }),
+    peek: () => ({ game: 'pins', phase, left, points: sum, last, pin: now, yards: now < 0 ? 0 : far[now] / YARD, club: CLUBS[sw.club].id, full: sw.full, swing: sw.phase, e: sw.e, clock, cut, x: sw.shot?.x, y: sw.shot?.y, z: sw.shot?.z, state: sw.shot?.state ?? 'tee', yaw, word, tee: o.tee, drop: o.drop, to: o.pins[max(0, now)], wind }),
     update: (dt) => {
       const I = g.input;
       a.title = phase === 'card' ? o.name : `${Math.round(far[now] / YARD)} yards`;

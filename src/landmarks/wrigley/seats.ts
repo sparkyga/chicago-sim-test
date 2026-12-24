@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { lambert } from '../../render/materials';
 import { FLOOD, FLOOD_GLSL } from './flood';
 import type { Kit } from './kit';
-import { AISLES, BREAKS, DUGOUTS, FRAMES, OX, OZ, S_COL, TIERS, TUNNELS, UPSTAIRS, at, lift, locate, wallAt, yawIn, type P2, type Tier } from './plan';
+import { AISLES, BREAKS, DUGOUTS, FRAMES, OX, OZ, PLATFORM, S_COL, TIERS, TUNNELS, UPSTAIRS, at, lift, locate, wallAt, yawIn, type P2, type Tier } from './plan';
 
 /** Lower deck beyond the last frames: a little past frame 0, and in right field up to the wall at this x. */
 export const K_LEFT = -0.6, X_RIGHT = -373.4;
@@ -40,6 +40,7 @@ function stretches(t: Tier, i: number): P2[] {
       const well = (t.id === 'B' && TUNNELS.includes(a) && i <= wellRows(a)) || (t.id === 'E' && UPSTAIRS.includes(a) && i <= WELL_ROWS.E);
       if (well) hole(a, wellHalf(a) + WELL_SIDE); else hole(a, AISLE);
     }
+    if (t.id === 'D') hole(PLATFORM.k, PLATFORM.half + 0.3);
     if (S_COL > s - 0.1 && S_COL < s + t.tread + 0.1) for (let k = Math.ceil(b); k <= end; k++) hole(k, 0.34);
     if (t.id === 'A') for (const d of DUG) if (s < d.s) cut.push([d.k0, d.k1]);
     let free: P2[] = [[b, end]];
