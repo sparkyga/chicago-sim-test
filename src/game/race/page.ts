@@ -25,7 +25,7 @@ export function pages(g: Game, R: Races) {
   };
   g.pages.add({
     id: 'races', title: 'Races', when: () => R.list.length > 0, now: () => !!R.on || !!R.card,
-    count: () => `${R.list.filter((c) => R.best(c.id) !== null).length} of ${R.list.length} driven`,
+    count: () => `${R.list.filter((c) => R.best(c.id) !== null).length} of ${R.list.length} finished`,
     build(desk) {
       const have = R.list.map((c) => R.medal(c.id)), seen = have.some((m) => m === 4) ? [4, 3, 2, 1] : [3, 2, 1];
       return el('div', '',

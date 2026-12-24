@@ -168,7 +168,7 @@ export function december(g: Game): Month {
     if (!s.halt && s.until > 16) say(s, 'early', 'Nobody here. Wait until you see a platform.');
   };
   const good = async (s: Scene) => {
-    const n = await g.ask('Santa', 'Have you been good?', ['Mostly', 'Yes', 'No'], 'Say nothing'); if (n === null || !s.trip) { if (s.trip) talk(g, 'Santa', 'I will write down "thinking about it".', NICK); return; }
+    const n = await g.ask('Santa', 'Have you been good?', ['Mostly', 'Yes', 'No'], 'Say nothing'); if (n === null || !s.trip) { if (s.trip) talk(g, 'Santa', 'I will write down "thinking about it."', NICK); return; }
     told.good = ['mostly', 'yes', 'no'][n]; talk(g, 'Santa', ['That is what Armitage said.', 'All year? I will have somebody look into that.', 'Good. The honest ones save me an hour.'][n], NICK);
   };
   /** A candy cane for the collar, at every stop, thrown from the sleigh. */

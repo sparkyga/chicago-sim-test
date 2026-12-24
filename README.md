@@ -91,7 +91,7 @@ can do at the moment.
 
 - **Addresses:** Chicago numbers its streets from State and Madison, 800 to a mile. The numbers under the
   street sign, such as 2436 N, 912 W, say where you are on that grid, on the lake too.
-- **The map** (M) understands places, corners such as "Clark and Belmont", addresses, and pairs of numbers.
+- **The map** (M) understands places, corners such as "Clark and Belmont," addresses, and pairs of numbers.
   Set a waypoint and a route follows streets and paths, or the water if you are in a boat. Save pins with
   names and colors of your own; the ribbon beside the search lists them, with the last places you
   went to and the next train nearby. The ruler measures, the layers choose what both maps show.
