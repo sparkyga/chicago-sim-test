@@ -60,7 +60,7 @@ export function juno(g: Game & { animals?: Fauna }, book: Book, glint: Glint) {
   };
   const face = (x: number, z: number, dt: number) => { const c = on!.c; c.pace = max(0, c.pace - 9 * dt); if (abs(turnBy(c.yaw, heading(x - c.x, z - c.z))) > 0.2) c.turn(heading(x - c.x, z - c.z), 3.4, dt); };
   /** Down on the grass at a place. */
-  const drop = (x: number, z: number) => { pos.set(x, ground(x, z) + 0.035, z); at = 'grass'; audio.hiss(900, 0.8, 0.07 * audio.near(x, z, 20), 0.05); };
+  const drop = (x: number, z: number) => { pos.set(x, ground(x, z) + W.snow(x, z) + 0.035, z); at = 'grass'; audio.hiss(900, 0.8, 0.07 * audio.near(x, z, 20), 0.05); };
 
   const step = (dt: number) => {
     const s = on!, c = s.c; if (!(dt > 0)) return; t += dt; left -= dt; wuff -= dt; bow += (0 - bow) * min(1, dt * 2.5); leap = max(0, leap - dt);
@@ -93,7 +93,7 @@ export function juno(g: Game & { animals?: Fauna }, book: Book, glint: Glint) {
       const [tx, tz] = D.tree, a = Math.atan2(tz - P.z, tx - P.x), r = go(tx + cos(a) * 1.05, tz + sin(a) * 1.05, 6, dt, 0.4); if (r < 0.5 || left < 0) { mind = 'behind'; left = 1.7; }
     } else if (mind === 'behind') { c.mood = 'dig'; c.pace = 0; if (audio.on && Math.random() < dt * 9) audio.hiss(700, 0.7, 0.10 * audio.near(c.x, c.z, 40), 0.06); if (left < 0) { what = 'frisbee'; on!.toy.visible = true; at = 'mouth'; mind = 'bring'; bark(1); } }
     // The air: a disc that carries, slows down, and falls off to the left in the end.
-    if (at === 'air') { const v = hypot(vel.x, vel.z), l = min(1, (v / 10.5) ** 2); vel.y += (-9.8 + 9.4 * l) * dt; const dr = exp(-0.42 * dt); vel.x *= dr; vel.z *= dr; vel.y *= exp(-1.1 * dt); const turn = 0.32 * (1 - l) * dt, x = vel.x; vel.x = x * cos(turn) + vel.z * sin(turn); vel.z = vel.z * cos(turn) - x * sin(turn); pos.addScaledVector(vel, dt); [pos.x, pos.z] = inside(pos.x, pos.z, 0.6); bank += (0.28 * (1 - l) - bank) * min(1, dt * 2); spin -= dt * 26; const y = ground(pos.x, pos.z) + 0.03; if (pos.y < y) { pos.y = y; at = 'grass'; audio.hiss(800, 0.8, 0.10 * audio.near(pos.x, pos.z, 40), 0.08); } }
+    if (at === 'air') { const v = hypot(vel.x, vel.z), l = min(1, (v / 10.5) ** 2); vel.y += (-9.8 + 9.4 * l) * dt; const dr = exp(-0.42 * dt); vel.x *= dr; vel.z *= dr; vel.y *= exp(-1.1 * dt); const turn = 0.32 * (1 - l) * dt, x = vel.x; vel.x = x * cos(turn) + vel.z * sin(turn); vel.z = vel.z * cos(turn) - x * sin(turn); pos.addScaledVector(vel, dt); [pos.x, pos.z] = inside(pos.x, pos.z, 0.6); bank += (0.28 * (1 - l) - bank) * min(1, dt * 2); spin -= dt * 26; const y = ground(pos.x, pos.z) + W.snow(pos.x, pos.z) + 0.03; if (pos.y < y) { pos.y = y; at = 'grass'; audio.hiss(800, 0.8, 0.10 * audio.near(pos.x, pos.z, 40), 0.08); } }
     const j = leap > 0 ? sin((1 - leap / 0.45) * PI) * 0.62 : 0; if (j) c.put(c.x, c.y + j, c.z);
     c.also = { tail: 0.45 + 0.2 * bow, tyaw: 0.5 * wag * sin(t * (6 + 6 * (d < 5 ? 1 : 0))), ...(bow > 0.05 && mind === 'wait' ? { sho: 0.62 * bow, hip: 0, pitch: -0.42 * bow, neck: 0.5 * bow, head: 0.35 * bow, ff: 0.35 * bow } : {}), ...(at === 'mouth' ? { jaw: 0.16, neck: 0.12 } : {}), ...(j ? { pitch: 0.5, neck: 0.5 } : {}) };
     c.live(dt, 0); show();

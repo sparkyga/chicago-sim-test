@@ -106,7 +106,7 @@ export function chimney(g: Game, book: Book, glint: Glint) {
   const grab = () => {
     const h = max(lift(t), lift(t - 0.09), misses > 2 ? lift(t + 0.12) : 0, misses > 2 ? lift(t - 0.2) : 0);
     if (h < LOOSE || !rec) { misses++; tack(1, true); if (misses === 1 || misses % 3 === 0) g.hud.say(misses === 1 ? 'It sits tight between two puffs. Wait for a big one.' : 'Tack, tack, tack, and then a big one.', 4); return; }
-    const m = rec; takeRecord(g, book, { n: 4, lies: flat(Q.x, Q.roof + RIM + max(0.15, m.position.y - RIM), Q.z, t * 0.4), dust: 1, color: 0x57534e, grab: () => { m.visible = false; seed = t + 2.2; was = t; }, done: () => { seed = min(seed, t); } });
+    const m = rec, a = Math.atan2(P.x - Q.x, P.z - Q.z); takeRecord(g, book, { n: 4, from: { x: Q.x + sin(a) * 0.84, z: Q.z + cos(a) * 0.84 }, lies: flat(Q.x, Q.roof + RIM + max(0.15, m.position.y - RIM), Q.z, t * 0.4), dust: 1, color: 0x57534e, grab: () => { m.visible = false; seed = t + 2.2; was = t; }, done: () => { seed = min(seed, t); } });
   };
   void was;
 }

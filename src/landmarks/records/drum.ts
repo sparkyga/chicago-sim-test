@@ -9,6 +9,7 @@ import type { Local } from '../../game/locals';
 import { WEAR } from '../../render/people';
 import { Shape } from '../../world/build/shape';
 import { ease, E } from '../shows/kit';
+import { cold } from '../street/cold';
 import type { Book } from './book';
 import { record } from './disc';
 import type { Glint } from './glint';
@@ -80,11 +81,11 @@ export function drummer(g: Game, book: Book, glint: Glint) {
       'The train comes in under us every six minutes. I leave a rest for it.',
     ],
   };
-  Object.defineProperty(dez, 'y', { get: y0 }); plays(g, dez, () => show >= 0); g.locals.add(dez);
+  Object.defineProperty(dez, 'y', { get: y0 }); const summer = { ...dez.folk }; plays(g, dez, () => show >= 0); g.locals.add(dez);
   glint.add(7, () => { if (!bits || traded()) return null; const v = here(...POLE); return [v.x, v.y + 0.04, v.z]; });
 
   g.sites.add({ id: 'records-drum', x: D.x, z: D.z, r: 120, build() {
-    const y = y0(), Q = new Builder(D.x, y, D.z, D.yaw + PI / 2), S = Q.draw; given = false;
+    const y = y0(), Q = new Builder(D.x, y, D.z, D.yaw + PI / 2), S = Q.draw; Object.assign(dez.folk, summer, cold(g) ? { top: 0x3d5243, accent: 0xc98a3a, wear: WEAR.coat | WEAR.beanie } : {}); given = false;
     // A milk crate, three pails upside down, a hat for coins, and the pole in a tin of cement.
     for (const [a, b] of [[-0.22, 0], [0.10, 0]] as const) S.box(a, 0.19, b, 0.03, 0.38, 0.34, 0x2f5f86); for (const s of [1, -1]) for (const h of [0.05, 0.16, 0.27, 0.37]) S.box(-0.06, h, s * 0.16, 0.32, 0.03, 0.025, 0x2f5f86); S.box(-0.06, 0.4, 0, 0.35, 0.025, 0.35, 0x3a709b); S.box(-0.06, 0.425, 0, 0.3, 0.03, 0.3, 0x7a4a3a, M.FABRIC);
     for (const [k, r, c] of [['l', 0.155, 0xf1eee6], ['m', 0.14, 0xe0772e], ['h', 0.125, 0x4f8a5a]] as const) { const [x, h, z] = PLACE[k]; S.cyl(x, z, 0.004, h - 0.012, r, r * 0.86, 20, c, 0, true); S.tube([[x + r, 0.03, z], [x, 0.03, z + r], [x - r, 0.03, z], [x, 0.03, z - r], [x + r, 0.03, z]], [0.009, 0.009, 0.009, 0.009, 0.009], 4, c); S.disc(x, h - 0.011, z, 0.001, 3, c); }

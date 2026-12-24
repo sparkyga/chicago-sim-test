@@ -203,7 +203,8 @@ g.marks.push({ id: 'races', title: 'Races', pins: () => list, line: () => course
 
 - An act says what kind of moment it is with `music: 'fish' | 'game' | 'race' | 'ride' | 'walk'`, or `'none'` for silence. Without it the title of the act decides. A race of `g.races` is noticed by itself: it cuts in with a song that has a beat.
 - A place with music of its own calls `audio.own()` every frame while that music can be heard. The song that plays fades out, and the next one waits.
-- A record lying around: `g.music.discs` lists the songs that have to be found, `g.music.unlock(id)` puts one into the journal and plays it. It gives false if it was known already.
+- A record lying around: `g.music.discs` lists the songs that have to be found, `g.music.unlock(id)` puts one into the journal and plays it. It gives false if it was known already. With `false` as a second argument it does not play: something in the world does.
+- A loudspeaker in the world that plays songs: `Speaker` in `src/landmarks/records/speaker.ts`. `new Deck(base, wanted, through)` takes filters for the way out.
 - `g.hud.line` and the sounds `fanfare`, `level`, `found`, `organ`, `cheer` and `thunder` make the music step back by themselves.
 - In the tests `sim.game.music.box` is the chooser (`now`, `wait`, `play(id)`, `next`, `stop`) and `deck.state` says what is heard. Without a browser nothing is played: `new Soundtrack(game, deck, random)` takes a stand-in.
 
@@ -345,6 +346,7 @@ The suites `border` (what stands there, who gets past), `over-land`, `over-gates
 - Every animal moves on bones from `src/anim`. `Steps` puts the feet down and leaves them there, `Quad` (four legs), `Fowl` (birds) and `Seal` carry the body over them. Nothing is played back: you say where the animal is, what it does and what it looks at, and the body follows. A new kind needs a drawn `Model` with named joints (`zoo/furred.ts`, `hoofed.ts`, `feathered.ts`), a line in `zoo/kinds.ts` and, if it does not walk like a horse of its size, one in `zoo/manners.ts`. City animals have theirs in `animals/kinds.ts`.
 - What an animal holds is a `Stance` (four legs) or a `Bearing` (birds): a few named numbers, 0 is standing as drawn. Postures for the zoo are in `zoo/stances.ts`, for birds in `anim/poise.ts`.
 - Bones are worked out every frame close by, less often farther off, and now and then out of the picture (`src/anim/view.ts`). Keep it that way: a phone cannot pose forty animals sixty times a second.
+- An animal that belongs to a quest goes into `g.animals.guests`: `{ draw: (d, land) => d.bird(bird, 'sparrow', ground, 0.8) }`. Whoever puts it there moves it, and takes it away in `dispose`. Guests are drawn at every setting of life. `critter.also` adds a posture to its mood, such as a bow (`src/landmarks/records/dog.ts`).
 - A dog belongs to somebody who walks by (`animals/dogs.ts`). `Dogs.post()` gives one to a local who stands in a place.
 - `CLOSED.box = [x0, x1, z0, z1]` (`src/landmarks/street/closed.ts`) closes a piece of street for a game or a party. Cars and strollers in it are gone at once, so do it behind a cut of the camera; nobody turns into it until the box is `null` again.
 - Things that move and are solid go into `g.world.collision.moving`. Add and remove only your own.

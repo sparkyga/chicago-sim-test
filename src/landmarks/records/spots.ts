@@ -19,18 +19,18 @@ export const SPOTS = {
   drum: { x: 1526.35, z: 1774.9, yaw: -Math.PI / 2 },
 } as const;
 
-/** One of the eight: its song, what the journal says it does, and who does that now. Songs are those that somebody hears late or only in their season, so that a record brings something new: spring in December, opening day
+/** One of the eight: its song, what the journal says it does, who does that now, and where Maxine hears it is, one place a visit. Songs are those that somebody hears late or only in their season, so that a record brings something new: spring in December, opening day
  *  in the fall. Only the last one is kept back altogether (`disc` in its score). */
 export interface Job { n: number; song: string; job: string; now: string; where: string }
 export const JOBS: readonly Job[] = [
-  { n: 1, song: 'above-freezing', job: 'One sets the table for twelve.', now: 'A flat stone sets the table for the sparrows now.', where: 'the bird sanctuary' },
-  { n: 2, song: 'whose-turn-is-it', job: 'One holds up a table.', now: 'A parking ticket holds up the table on Division.', where: 'Division Street' },
-  { n: 3, song: 'four-right-turns', job: 'One is a piece of street.', now: 'Roscoe Street has a patch made of street.', where: 'Roscoe Street' },
-  { n: 4, song: 'one-sailboat', job: 'One keeps the rain out of a chimney.', now: 'The chimney on Goose Island blows rings.', where: 'Goose Island' },
-  { n: 5, song: 'home-opener', job: 'One is thrown away every day and always comes back.', now: 'Juno has a real frisbee.', where: 'the dog park on Sheffield' },
-  { n: 6, song: 'nothing-biting', job: 'One went into shipping. One passenger, no schedule.', now: 'The turtle has moved to a lily pad.', where: 'the Lily Pool' },
-  { n: 7, song: 'bucket-brigade', job: 'One plays in a band. It says tsk.', now: 'Dez plays a hubcap in F sharp.', where: 'Clark and Division' },
-  { n: 8, song: 'side-b', job: 'One has never been late in its life.', now: 'Maxine wears a watch.', where: 'the shop itself' },
+  { n: 1, song: 'above-freezing', job: 'One sets the table for twelve.', now: 'A flat stone sets the table for the sparrows now.', where: 'In the bird sanctuary by the lake' },
+  { n: 2, song: 'whose-turn-is-it', job: 'One holds up a table.', now: 'A parking ticket holds up the table on Division.', where: 'Outside a café on Division, near Honore' },
+  { n: 3, song: 'four-right-turns', job: 'One is a piece of street.', now: 'Roscoe Street has a patch made of street.', where: 'On Roscoe, a little west of Hoyne' },
+  { n: 4, song: 'one-sailboat', job: 'One keeps the rain out of a chimney.', now: 'The chimney on Goose Island blows rings.', where: 'On a factory roof on Goose Island' },
+  { n: 5, song: 'home-opener', job: 'One is thrown away every day and always comes back.', now: 'Juno has a real frisbee.', where: 'In the dog park on Sheffield' },
+  { n: 6, song: 'nothing-biting', job: 'One went into shipping. One passenger, no schedule.', now: 'The turtle has moved to a lily pad.', where: 'At the Lily Pool, north of the zoo' },
+  { n: 7, song: 'bucket-brigade', job: 'One plays in a band. It says tsk.', now: 'Dez plays a hubcap in F sharp.', where: 'At Clark and Division' },
+  { n: 8, song: 'side-b', job: 'One has never been late in its life.', now: 'Maxine wears a watch.', where: 'In the shop' },
 ];
 /** Metres from which a record catches the light. */
 export const GLINT = 22;
