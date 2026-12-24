@@ -5,6 +5,7 @@ import { BELMONT, boats, DIVERSEY } from './exteriors/harbors';
 import { honeycomb } from './exteriors/honeycomb';
 import { vacate } from './exteriors/house';
 import { clear, clearWall, group, shell } from './exteriors/kit';
+import { hook } from './exteriors/hook';
 import { lakefront } from './exteriors/lakefront';
 import * as L from './exteriors/lakeview';
 import * as A from './exteriors/lincolnpark';
@@ -103,7 +104,7 @@ export function exteriors(g: Game) {
   zooHouses(g);
   clearPasserelle(g);
   group(g, 'passerelle', PASSERELLE.x, PASSERELLE.z, 'chunk', passerelle);
-  lakefront(g);
+  lakefront(g); hook(g);
   clear(g, PAVILION[0], PAVILION[1], 7); clear(g, COUNCIL[0], COUNCIL[1], 5.5); clear(g, 1306, -601, 3);
   group(g, 'lilypool', 1326, -548, 190, lilyPool);
 

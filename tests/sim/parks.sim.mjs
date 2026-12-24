@@ -1,5 +1,6 @@
 // Lincoln Park and the beaches: what one can walk on, through and over there, step by step with the keys.
 import { boot, suite } from './boot.mjs';
+import { edgeAt, LIGHT, pierAt, PIER_LENGTH } from '../../src/landmarks/exteriors/hook';
 import { trailAt } from '../../src/landmarks/exteriors/lakefront';
 import { oakAt } from '../../src/landmarks/exteriors/oakbeach';
 import { PASSERELLE as B, deck } from '../../src/landmarks/exteriors/passerelle';
@@ -58,6 +59,20 @@ const jolt = (way) => way.reduce((m, q, i) => (i ? Math.max(m, Math.abs(q[1] - w
   for (const z of [1120, 1300, 1500, 1700]) { let o = 12; while (W.classAt(...trailAt(z, o)) !== C.LAKE) o++; await s.put(...trailAt(z, o + 6), 0); const r = walk([trailAt(z, 12)], ['KeyW'], 25); if (r.bad) wet.push(r.bad); }
   t.ok(!wet.length, `and out of the lake again${wet.join(';')}`);
 }
+{ // The pier: from the slab at the water's edge up on the walk, past the light and round to the tip, down the steps to the bay and up again.
+  await s.put(...edgeAt(800, 0.2), 0);
+  const S = Array.from({ length: Math.floor((PIER_LENGTH - 8) / 9) }, (_, i) => 6 + i * 9), on = walk([edgeAt(829, 0.2), pierAt(6, 0.4)]), a = walk([...S.slice(1).map((q) => pierAt(q, 0.4)), pierAt(PIER_LENGTH - 3, 0.4)], ['KeyW', 'ShiftLeft'], 25);
+  t.ok(!on.bad && !a.bad && P.y > 2.7 && jolt(a.way) < 0.1, `the pier can be walked from the promenade to its tip, past the light, no bump over ${jolt(a.way).toFixed(2)} m${on.bad}${a.bad}`);
+  await s.put(...pierAt(520, 1), 0, 6); const top = P.y, down = walk([pierAt(520, 6.4)]); s.run(0.4); const low = P.y, up = walk([pierAt(520, 1)]);
+  t.ok(!down.bad && !up.bad && top - low > 1.8 && Math.abs(P.y - top) < 0.05, `steps lead ${(top - low).toFixed(1)} m down to the bay and up again${down.bad}${up.bad}`);
+  const [lx, lz] = LIGHT; t.ok(!W.chunkAt(lx, lz).buildings?.some?.((b) => Math.hypot(b.cx - lx, b.cz - lz) < 3) && W.floor(lx, lz, 4).y > 3, 'the light stands on its block, and no house does');
+  // The old breakwater is piles in open water: a swimmer gets through between them, but not through one.
+  const A = [1849.2, -151.6], E = [1877.6, 22.2], l = Math.hypot(E[0] - A[0], E[1] - A[1]), u = [(E[0] - A[0]) / l, (E[1] - A[1]) / l], pile = (q, o) => [A[0] + u[0] * q - u[1] * o, A[1] + u[1] * q + u[0] * o];
+  await s.put(...pile(60, 5), 0); const wet = [...Array(60)].filter((_, i) => W.classAt(...pile(20 + i, 0)) !== C.LAKE).length; let hit = 0; for (let q = 40; q < 47; q += 0.2) if (W.floor(...pile(q, 0), 3).y > 0.9) hit++;
+  let gap = 40; while (gap < 47 && [-0.6, -0.3, 0, 0.3, 0.6].some((e) => W.floor(...pile(gap + e, 0), 3).y > 0.3)) gap += 0.1; await s.put(...pile(gap, 5), 0); const swim = walk([pile(gap, -5)], ['KeyW'], 15);
+  t.ok(!wet && hit > 1 && hit < 9 && !swim.bad, `the breakwater is a row of piles in open water, and one can swim between them${wet ? `, ${wet} points dry` : ''}, ${hit} hits${swim.bad}`);
+  await s.put(1800, 275, 0); const j = walk([[1838, 252], [1880, 225], [1918, 194.5]]); t.ok(!j.bad && Math.abs(P.y - 2.34) < 0.1, `a jetty leads from the sand out to it${j.bad}`);
+}
 { // The café at Oak Street: in by the gate from the sand, up on the octagon, along the bar, and out by the trail.
   await s.put(...oakAt(11, -24), 0);
   const a = walk([oakAt(11, -19), oakAt(8.2, -12.6), oakAt(3.4, -10.2), oakAt(0.3, -10.2)]), up = P.y - W.surface(P.x, P.z).y;
@@ -69,6 +84,6 @@ const jolt = (way) => way.reduce((m, q, i) => (i ? Math.max(m, Math.abs(q[1] - w
 }
 { // What the new places weigh.
   const weigh = (re) => { let tris = 0, calls = 0; for (const [id, b] of s.game.sites.live) if (re.test(id)) b.root?.traverse((o) => { if (!o.isMesh) return; calls++; const g = o.geometry; tris += ((g.index ? g.index.count : g.attributes.position.count) / 3) * (o.isInstancedMesh ? o.count : 1); }); return [tris, calls]; };
-  for (const [name, x, z, re] of [['Oak Street Beach', 2330, 2005, /^ext:oak/], ['the passerelle', 1861, 516, /^ext:passerelle/], ['the promenade', 2052, 1290, /^ext:(promenade|slabs|seawall|share|trail)/]]) { await s.put(x, z, 0, 12); const [n, c] = weigh(re); t.ok(n > 500 && n < 9e4 && c <= 24, `${name}: ${Math.round(n / 100) / 10} thousand triangles in ${c} draw calls`); }
+  for (const [name, x, z, re] of [['Oak Street Beach', 2330, 2005, /^ext:oak/], ['the passerelle', 1861, 516, /^ext:passerelle/], ['the promenade', 2052, 1290, /^ext:(promenade|slabs|seawall|share|trail|quay)/], ['the pier', 2440, 690, /^ext:(pier|piles|jetty)/]]) { await s.put(x, z, 0, 12); const [n, c] = weigh(re); t.ok(n > 500 && n < 9e4 && c <= 24, `${name}: ${Math.round(n / 100) / 10} thousand triangles in ${c} draw calls`); }
 }
 t.done();

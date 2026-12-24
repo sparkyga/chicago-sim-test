@@ -25,7 +25,7 @@ const WALLS: XZ[][] = [
 const WHITE = 0xf1ede3, YELLOW = 0xf0bd3c, ASPHALT = 0x827d79, CONCRETE = 0xcfc6b6, LIP = 0xd9d1c2;
 
 /** A line by the metre. `n` points to its left when one looks along it on the map: here, going south, that is the lake. */
-class Way {
+export class Way {
   readonly at: number[] = [0];
   constructor(readonly p: XZ[]) { for (let i = 1; i < p.length; i++) this.at.push(this.at[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); }
   get length() { return this.at[this.at.length - 1]; }
@@ -112,27 +112,28 @@ export function share(p: Place, x: number, z: number, a: number) {
   }, x + 0.02 * Math.cos(a), g + 1.85, z - 0.02 * Math.sin(a), { a, px: 150, key: 'share' });
 }
 
-/** How far out from the trail the concrete reaches: to its flat edge, and to the water. */
-function reach(k: Kit, s: number): [number, number] { const W = k.g.world, is = (o: number) => { const c = W.classAt(...WM.off(s, o)); return c === C.PAVED || c === C.STEPS; }; let a = 8; while (a < 44 && is(a)) a += 0.5; let flat = a; while (flat > 9 && k.ground(...WM.off(s, flat)) < k.ground(...WM.off(s, flat - 2.5)) - 0.3) flat -= 0.5; return [flat - 0.4, a]; }
+/** How far out from the trail the flat concrete reaches. */
+function reach(k: Kit, s: number) { const W = k.g.world, is = (o: number) => { const c = W.classAt(...WM.off(s, o)); return c === C.PAVED || c === C.STEPS; }; let a = 8; while (a < 44 && is(a)) a += 0.5; let flat = a; while (flat > 9 && k.ground(...WM.off(s, flat)) < k.ground(...WM.off(s, flat - 2.5)) - 0.3) flat -= 0.5; return flat - 0.4; }
 
-/** The slabs between the curb and the water, no two of quite the same grey, orange ladders for whoever fell in, and boards against diving. */
+/** A ladder: two loops of orange pipe over the edge, for whoever fell in. +x points at the water. */
+export function ladder(p: Place, x: number, y: number, z: number, a: number) {
+  const D = p.draw, c = 0xd8502c;
+  p.frame(x, y, z, a); for (const e of [0.27, -0.27]) D.tube([[-0.5, -0.1, e], [-0.5, 0.75, e], [-0.36, 0.92, e], [0.1, 0.92, e], [0.32, 0.75, e], [0.42, -0.4, e], [0.9, -1.7, e]], Array(7).fill(0.032), 6, c, M.GLOSS); for (let q = 0; q < 6; q++) D.beam([0.4 + q * 0.09, -0.3 - q * 0.26, -0.27], [0.4 + q * 0.09, -0.3 - q * 0.26, 0.27], 0.04, c, M.GLOSS); p.frame(); p.post(x, z, 0.3, y - 0.2, y + 0.9);
+}
+/** Board against diving, facing +x. */
+export function shallow(p: Place, x: number, y: number, z: number, a: number) {
+  const D = p.draw;
+  p.frame(x, y, z, a); D.box(0, 0.85, 0, 0.08, 2.1, 0.08, YELLOW); D.box(0.05, 1.62, 0, 0.03, 0.66, 0.86, 0xdfe2dd); p.frame(); p.post(x, z, 0.1, y - 0.2, y + 1.9);
+  p.board(0.82, 0.62, (c, w, h) => { box(c, 0, 0, w, h, '#b3322b'); box(c, w * 0.03, h * 0.04, w * 0.94, h * 0.92, '#f6f4ec'); write(c, 'NO DIVING', w / 2, h * 0.32, w * 0.84, h * 0.26, '#b3322b', { weight: 800 }); write(c, 'Shallow water, hard rocks', w / 2, h * 0.7, w * 0.84, h * 0.13, '#26292b', { weight: 700 }); }, x + 0.075 * Math.cos(a), y + 1.62, z - 0.075 * Math.sin(a), { a, px: 170, key: 'dive' });
+}
+
+/** The slabs between the curb and the water, no two of quite the same grey. The last one, with the wall, belongs to the pier: see hook.ts. */
 function slabs(k: Kit, s0: number, s1: number) {
-  const p = k.at(k.x, k.z, 0, 0), D = p.draw, L = (q: XZ): XZ => [q[0] - k.x, q[1] - k.z], a0 = Math.ceil(s0 / 6) * 6;
-  for (let s = a0; s < Math.min(s1, SANDY - 4); s += 6) {
-    const [flat, water] = reach(k, s + 3); if (flat < 12) continue;
+  for (let s = Math.ceil(s0 / 6) * 6; s < Math.min(s1, SANDY - 4); s += 6) {
+    const flat = reach(k, s + 3); if (flat < 12) continue;
     const rows = [CURB + 0.1, ...(flat > 21 ? [10.6, 16.4, 22.4] : [10.8, 16.8]).filter((o) => o < flat - 1.5), flat];
     for (let j = 0; j + 1 < rows.length; j++) { const n = Math.round(s / 6) * 7 + j * 13, t = [0xd2cabb, 0xc6bdad, 0xd9d1c3, 0xbfb6a5, 0xcdc3b0][n % 5]; daub(k, [WM.off(s + 0.06, rows[j]), WM.off(s + 5.94, rows[j]), WM.off(s + 5.94, rows[j + 1] - 0.1), WM.off(s + 0.06, rows[j + 1] - 0.1)], t, M.FABRIC, 0.03); }
     for (const o of rows.slice(1, -1)) daub(k, [WM.off(s, o - 0.1), WM.off(s + 6, o - 0.1), WM.off(s + 6, o), WM.off(s, o)], 0x988e7e, 0, 0.022); daub(k, [WM.off(s - 0.06, rows[0]), WM.off(s + 0.06, rows[0]), WM.off(s + 0.06, flat), WM.off(s - 0.06, flat)], 0x988e7e, 0, 0.022);
-    const i = Math.round(s / 6);
-    if (i % 24 === 7) { // a ladder: two loops of pipe over the edge
-      const o = flat + 0.3, [x, z] = L(WM.off(s, o)), [u, v] = L(WM.off(s, o + 1)), a = Math.atan2(-(v - z), u - x), g = p.under(x, z);
-      p.frame(x, g, z, a); for (const e of [0.27, -0.27]) D.tube([[-0.5, -0.1, e], [-0.5, 0.75, e], [-0.36, 0.92, e], [0.1, 0.92, e], [0.32, 0.75, e], [0.42, -0.4, e], [0.9, -1.7, e]], Array(7).fill(0.032), 6, 0xd8502c, M.GLOSS); for (let q = 0; q < 6; q++) D.beam([0.4 + q * 0.09, -0.3 - q * 0.26, -0.27], [0.4 + q * 0.09, -0.3 - q * 0.26, 0.27], 0.04, 0xd8502c, M.GLOSS); p.frame(); p.post(x, z, 0.3, g - 0.2, g + 0.9);
-    }
-    if (i % 24 === 17) {
-      const [x, z] = L(WM.off(s, flat - 1.2)), g = p.under(x, z), [u, v] = L(WM.off(s, 0)), a = Math.atan2(-(v - z), u - x); void water;
-      p.frame(x, g, z, a); D.box(0, 0.85, 0, 0.08, 2.1, 0.08, YELLOW); D.box(0.05, 1.62, 0, 0.03, 0.66, 0.86, 0xdfe2dd); p.frame(); p.post(x, z, 0.1, g - 0.2, g + 1.9);
-      p.board(0.82, 0.62, (c, w, h) => { box(c, 0, 0, w, h, '#b3322b'); box(c, w * 0.03, h * 0.04, w * 0.94, h * 0.92, '#f6f4ec'); write(c, 'NO DIVING', w / 2, h * 0.32, w * 0.84, h * 0.26, '#b3322b', { weight: 800 }); write(c, 'Shallow water, hard rocks', w / 2, h * 0.7, w * 0.84, h * 0.13, '#26292b', { weight: 700 }); }, x + 0.075 * Math.cos(a), g + 1.62, z - 0.075 * Math.sin(a), { a, px: 170, key: 'dive' });
-    }
   }
 }
 
@@ -146,7 +147,7 @@ function piling(k: Kit) {
 /** Everything along the trail, in pieces that come and go with the player. */
 export function lakefront(g: Game) {
   // The concrete is in the map as a pier of planks, and the way on foot beside it as sand.
-  repave(g, QUAY, { [C.PIER]: C.PAVED, [C.ROCK]: C.STEPS });
+  repave(g, QUAY, { [C.PIER]: C.PAVED, [C.ROCK]: C.PAVED });
   repave(g, strip(WM, P0 - 14, SANDY, 5, 7.4), { [C.PATH]: C.PAVED, [C.GRASS]: C.PAVED, [C.LAWN]: C.PAVED, [C.ROCK]: C.PAVED, [C.STEPS]: C.PAVED });
   repave(g, strip(WM, P0, P1, EDGE[0] + 0.05, 5), Object.fromEntries([C.PATH, C.GRASS, C.LAWN, C.ROCK, C.SAND, C.PAVED, C.PIER, C.STEPS].map((c) => [c, C.TRAIL])));
   const along = (id: string, w: Way, a: number, b: number, make: (k: Kit, s0: number, s1: number) => void) => { const n = Math.max(1, Math.round((b - a) / 170)); for (let i = 0; i < n; i++) { const s0 = a + ((b - a) * i) / n, s1 = a + ((b - a) * (i + 1)) / n, [x, z] = w.off((s0 + s1) / 2, 0); group(g, `${id}${i}`, x, z, 250, (k) => { for (let s = s0; s <= s1; s += 40) k.look(...w.off(s, 0)); make(k, s0, s1); }); } };
