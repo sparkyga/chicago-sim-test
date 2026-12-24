@@ -64,6 +64,8 @@ export class Rush {
     if (g.act || !this.scene) return;
     this.on = true; this.T = 0; this.eyes = [g.player.yaw, g.player.pitch]; this.first = !g.games.rounds(ID); this.away = false;
     g.player.autoRun = false;
+    // A car in front of the window goes away: people stand there.
+    g.garage.makeRoom((x, z) => { const [a, , b] = HUT.local(x, HUT.y, z); return Math.max(Math.abs(a - 2.2) - 2.2, Math.abs(b + 7.6) - 3.8); });
     this.act = g.act = { title: 'Night shift', keys: [], note: '', game: ID, music: 'none', update: (dt) => this.update(dt), view: (_dt, cam) => this.view(cam), cancel: () => this.leave() };
     document.body.classList.add('rush'); this.veil.classList.add('on'); setTimeout(() => this.veil.classList.remove('on'), 230);
     this.hatch(true); g.rooms.add(GLOW);
@@ -203,7 +205,7 @@ export class Rush {
   private hint(T: number) {
     const { g } = this, s = this.shift!, on = this.first && this.rights < 8 && !s.over;
     show(this.tip, on && !s.now.job && T < s.now.at + s.now.beats * s.now.beat - s.now.beat); if (!on) { show(this.cap, false); return; }
-    const name = g.hud.touch ? 'Tap' : g.hud.name('Space', 'Space'), line = `${name} when the hot dog lands at a tub that was ordered.`; text(this.tip, line); text(this.cap, name);
+    text(this.tip, g.hud.how('Space when the hot dog lands at a tub that was ordered.', 'Tap when the hot dog lands at a tub that was ordered.')); text(this.cap, g.hud.how('Space', 'Tap'));
     const b = s.now.job ? s.now : s.then!, u = (T - b.at) / b.beat, i = Math.min(N - 1, Math.max(0, Math.ceil(u - 0.32))), want = b.job!.order.line[i] === 'x' && b.put[i] === null && u > -1, S = this.scene!;
     show(this.cap, want); if (!want) return;
     // It comes down with the dog and is down when it lands.

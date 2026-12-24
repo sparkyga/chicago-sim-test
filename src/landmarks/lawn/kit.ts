@@ -28,7 +28,7 @@ export const seeded = (seed: number) => () => (seed = (seed * 16807) % 214748364
 
 /** Small things that come in several colours. Vertices with full alpha take the colour of the instance;
  *  half alpha also glows a little at night, for the aiming dots. */
-const TINT = lambert({
+export const TINT = lambert({
   name: 'lawn-tint',
   vHead: 'attribute vec4 pcol;\nvarying vec4 vCol;', vBegin: 'vCol = pcol;', fHead: 'varying vec4 vCol;',
   color: `vec3 c = pow(vCol.rgb, vec3(2.2)) * mix(vec3(1.0), diffuseColor.rgb, step(0.25, vCol.a));
