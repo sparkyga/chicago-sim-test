@@ -93,8 +93,8 @@ const look = () => (material ??= lambert({
         float d = vnoise(q * vec2(0.075, 0.30)) * 0.58 + vnoise(q * vec2(0.31, 1.15) + 7.0) * 0.30 + vnoise(q * vec2(1.3, 3.1) + 3.0) * 0.12, t = mix(0.60, 0.34, uSnow);
         snow = smoothstep(t, t + 0.09, d);
         float foot = 0.0, wet = 0.0;
-        for (int i = 0; i < ${SPOTS}; i++) { vec4 s = uSwept[i]; if (s.z <= 0.0) continue; float o = distance(w, s.xy) + 0.35 * (b - 0.5); snow *= smoothstep(s.z * 0.78, s.z * 1.02, o); foot = max(foot, smoothstep(s.z * 0.80, s.z * 0.98, o) * smoothstep(s.z * 1.38, s.z * 1.08, o)); if (s.w > 0.0) wet = max(wet, smoothstep(s.w * 3.4, s.w * 1.2, distance(w, s.xy))); }
-        snow = max(snow, foot); // what was swept away lies around it
+        for (int i = 0; i < ${SPOTS}; i++) { vec4 s = uSwept[i]; if (s.z <= 0.0) continue; float o0 = distance(w, s.xy), lump = vnoise(w * 2.6 + 31.0), o = o0 + 0.35 * (b - 0.5) + 0.42 * (lump - 0.5); snow *= smoothstep(s.z * 0.78, s.z * 1.02, o); float side = smoothstep(-0.25, 0.75, dot(w - s.xy, vec2(0.83, 0.56)) / max(o0, 0.05) + 1.3 * (vnoise(w * 0.9 + 5.0) - 0.5)); foot = max(foot, smoothstep(s.z * 0.80, s.z * 0.98, o) * smoothstep(s.z * (1.12 + 0.34 * side), s.z * 1.04, o) * side * smoothstep(0.18, 0.46, lump + 0.35 * side)); if (s.w > 0.0) wet = max(wet, smoothstep(s.w * 3.4, s.w * 1.2, distance(w, s.xy))); }
+        snow = max(snow, foot); // what was shoveled away lies on one side, in lumps
         c = mix(c, vec3(0.30, 0.38, 0.42), 0.5 * wet);
         bare = 1.0 - snow;
         c = mix(c, vec3(0.80, 0.85, 0.92) * (0.88 + 0.12 * smoothstep(t, t + 0.35, d) + 0.05 * (fine - 0.5)), snow * 0.96);

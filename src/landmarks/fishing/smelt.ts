@@ -83,7 +83,7 @@ export function smelt(g: Game) {
     for (const x of [STAND + 0.5, OUT]) D.cylZ(x, DECK + (x > 2 ? 2.52 : 2.24), 0, 0.055, 0.03, 12, 0x59626a, M.GLOSS);
     D.tube([[STAND + 0.5, DECK + 2.29, 0], [OUT, DECK + 2.57, 0]], [0.007, 0.007], 4, 0xd9c79a);
     // Lantern on the post, a bucket for the silver, one for the radio.
-    D.tube([[2.05, DECK + 1.75, 0.42], [2.3, DECK + 1.82, 0.42]], [0.012, 0.01], 5, 0x3a4045); D.cyl(2.3, 0.42, DECK + 1.4, DECK + 1.44, 0.062, 0.058, 12, 0x3a4045, M.GLOSS); D.cyl(2.3, 0.42, DECK + 1.44, DECK + 1.6, 0.046, 0.046, 12, 0xffc77a, M.LAMP); D.cyl(2.3, 0.42, DECK + 1.6, DECK + 1.68, 0.064, 0.02, 12, 0x3a4045, M.GLOSS); D.tube([[2.3, DECK + 1.68, 0.42], [2.3, DECK + 1.82, 0.42]], [0.004, 0.004], 4, 0x9aa0a4);
+    D.tube([[2.05, DECK + 1.75, 0.42], [2.3, DECK + 1.82, 0.42]], [0.012, 0.01], 5, 0x3a4045); D.cyl(2.3, 0.42, DECK + 1.4, DECK + 1.44, 0.062, 0.058, 12, 0x3a4045, M.GLOSS); D.cyl(2.3, 0.42, DECK + 1.44, DECK + 1.6, 0.046, 0.046, 12, 0xf5ae52, M.SIGN); D.cyl(2.3, 0.42, DECK + 1.6, DECK + 1.68, 0.064, 0.02, 12, 0x3a4045, M.GLOSS); D.tube([[2.3, DECK + 1.68, 0.42], [2.3, DECK + 1.82, 0.42]], [0.004, 0.004], 4, 0x9aa0a4);
     const by = DECK, bx = 0.72, bz = -0.72; for (let i = 0; i < 14; i++) { const a = i * PI / 7, b = (i + 1) * PI / 7, p = (q: number, r: number, h: number) => [bx + cos(q) * r, h, bz + sin(q) * r]; D.quad(p(a, 0.125, by), p(b, 0.125, by), p(b, 0.155, by + 0.36), p(a, 0.155, by + 0.36), 0xf1efe8, 0, true); }
     // Three folding chairs up on the path, and whoever sits in them.
     const root = new THREE.Group(), people = new People(3, 90, 30), seats: [number, number, number][] = [[-2.9, -2.5, 0.12], [-3.05, -1.05, 0], [-2.85, 0.75, -0.15]], one0 = chair();

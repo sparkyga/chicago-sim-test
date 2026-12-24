@@ -100,6 +100,12 @@ const sit = async (i = 0) => { if (!F.ice.holes.length) { await s.put(1306, -107
   t.ok(made.every((l) => l === 'Drill a hole') && own.length === 3 && L().holes.length === 3 && Math.hypot(own[0].x - spots[0][0], own[0].z - spots[0][1]) > 5, `four holes drilled, the last three stay open (${made.filter((l) => /failed/.test(l)).length} failed)`);
   const h = own[2]; await s.put(h.x + 1.5, h.z + 1.2, 0, 0.18); s.run(1); const beside = label(); await s.put(1296.5, -1070.5, 0, 0.18); s.run(1);
   t.ok(beside !== 'Drill a hole' && label() !== 'Drill a hole', 'nobody drills right beside another hole');
+  { // hands on the crank, measured from the wrists, all the way down
+    const AV = g.avatar, v = AV.root.position.clone(), w = v.clone(), off = { R: 0, L: 0 }; await s.put(...spots[0]); s.run(1.2); s.tap('KeyE'); const bit = AV.root.children.at(-1), drilling = g.act?.title === 'A hole of your own'; input.set('Space', true); let n = 0;
+    for (let i = 0; i < 190 && g.act?.title === 'A hole of your own'; i++) { s.frame(); if (i < 45) continue; n++; AV.root.updateMatrixWorld(true); for (const [k, o] of [['R', [0.15, 0.89, 0]], ['L', [0, 1.035, 0]]]) { AV.figure.sockets[`hand${k}`].getWorldPosition(v); w.set(...o).applyMatrix4(bit.matrixWorld); off[k] = Math.max(off[k], v.distanceTo(w)); } }
+    release(); s.tap('KeyE'); s.run(0.4); if (A()) s.tap('KeyE'); s.run(0.4);
+    t.ok(drilling && n > 60 && off.R < 0.15 && off.L < 0.1, `whoever drills has both hands on the auger: wrists at most ${(off.R * 100).toFixed(0)} cm from the crank and ${(off.L * 100).toFixed(0)} cm from the knob`);
+  }
   await s.put(1010, -960, 0); s.run(1.2); const pond = label(), y = iceAt(1010, -960); s.tap('KeyE'); input.set('Space', true); until(() => !!A(), 7); release(); t.ok(y !== null && pond === 'Drill a hole' && A() && F.water === 'pond' && F.hole.deep < 4, 'North Pond takes a hole as well, and has the fish of a pond'); if (A()) s.tap('KeyE');
 }
 { // a thaw while one sits there

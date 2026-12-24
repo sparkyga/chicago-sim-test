@@ -26,6 +26,10 @@ export function behead(A: Avatar, on: boolean) {
   A.part('head').traverse((o) => { if (o instanceof THREE.Mesh) { o.userData.mat ??= o.material; o.material = on ? GHOST : o.userData.mat; } });
 }
 
+const HEAD = new THREE.Quaternion();
+/** Where the eyes of a posed body are, in the figure's own frame. */
+export function eyes(b: Body, out: THREE.Vector3) { const e = B.head; HEAD.set(b.w[e * 4], b.w[e * 4 + 1], b.w[e * 4 + 2], b.w[e * 4 + 3]); out.set(0.09, 0.09, 0).applyQuaternion(HEAD); out.x += b.p[e * 3]; out.y += b.p[e * 3 + 1]; out.z += b.p[e * 3 + 2]; return out; }
+
 /** What the actor has to know besides the rules. */
 export interface Now {
   a: Angler;
@@ -206,8 +210,7 @@ export class Actor {
     H.set(b.w[h * 4], b.w[h * 4 + 1], b.w[h * 4 + 2], b.w[h * 4 + 3]);
     this.left.set(0.004, -0.075, 0.03).applyQuaternion(H); this.left.x += b.p[h * 3]; this.left.y += b.p[h * 3 + 1]; this.left.z += b.p[h * 3 + 2];
     this.both.set(r[AT.ball], r[AT.ball + 1], r[AT.ball + 2]);
-    const e = B.head; H.set(b.w[e * 4], b.w[e * 4 + 1], b.w[e * 4 + 2], b.w[e * 4 + 3]);
-    this.eye.set(0.09, 0.09, 0).applyQuaternion(H); this.eye.x += b.p[e * 3]; this.eye.y += b.p[e * 3 + 1]; this.eye.z += b.p[e * 3 + 2];
+    eyes(b, this.eye);
   }
 }
 

@@ -3,7 +3,7 @@ import { audio } from '../../core/audio';
 import { key } from '../../core/input';
 import type { Motion } from '../../anim/clips';
 import { Body } from '../../anim/rig';
-import { M, sign, solid } from '../../game/art';
+import { DISPLAY, M, paint, panel, solid } from '../../game/art';
 import { Builder } from '../../game/builder';
 import type { Game } from '../../game/game';
 import type { Built } from '../../game/sites';
@@ -13,7 +13,7 @@ import { Shape } from '../../world/build/shape';
 import { C } from '../../world/classes';
 import { inRing } from '../../world/collision';
 import { iceAt, onIce, OVER, SHEETS, sweep } from '../ice';
-import { behead } from './acting';
+import { behead, eyes } from './acting';
 import { act, AT, row } from './keys';
 import type { Water } from './kinds';
 import { auger } from './moves';
@@ -47,7 +47,7 @@ function furnish(own: boolean) {
   S.box(0, 0.085, 0, 0.13, 0.17, 0.19, 0x20292f); S.box(-0.01, 0.185, 0, 0.09, 0.03, 0.16, 0x2f3b43); S.tube([[-0.066, 0.1, 0], [-0.074, 0.1, 0]], [0.066, 0.062], 18, 0xcfe3ea, M.GLOSS); S.tube([[-0.0745, 0.1, 0], [-0.076, 0.1, 0]], [0.05, 0.05], 18, 0xff9a3a, M.LAMP);
   S.tube([[0, 0.17, 0.04], [-0.06, 0.12, -0.12], [-0.16, 0.02, -0.3]], [0.005, 0.005, 0.005], 4, 0x101418);
   S.at(LAMP[0], 0, LAMP[1], 0); // a lantern
-  S.cyl(0, 0, 0, 0.035, 0.062, 0.058, 12, 0x3a4045, M.GLOSS); S.cyl(0, 0, 0.035, 0.165, 0.044, 0.044, 12, 0xffc77a, M.LAMP); S.cyl(0, 0, 0.165, 0.225, 0.062, 0.022, 12, 0x3a4045, M.GLOSS);
+  S.cyl(0, 0, 0, 0.035, 0.062, 0.058, 12, 0x3a4045, M.GLOSS); S.cyl(0, 0, 0.035, 0.165, 0.044, 0.044, 12, 0xf5ae52, M.SIGN); S.cyl(0, 0, 0.165, 0.225, 0.062, 0.022, 12, 0x3a4045, M.GLOSS);
   for (let i = 0; i < 4; i++) S.tube([[cos(i * PI / 2) * 0.054, 0.03, sin(i * PI / 2) * 0.054], [cos(i * PI / 2) * 0.054, 0.17, sin(i * PI / 2) * 0.054]], [0.004, 0.004], 4, 0x3a4045); S.tube([[0, 0.22, -0.045], [0, 0.29, -0.03], [0, 0.29, 0.03], [0, 0.22, 0.045]], Array(4).fill(0.004), 4, 0x9aa0a4);
   S.at(0, 0, 0, 0);
   return S;
@@ -131,13 +131,14 @@ export class IceField {
     S.tube([[0, 0.46, 0], [0, 0.8, 0]], [0.012, 0.012], 8, 0x59626a, M.GLOSS); S.tube([[0, 0.8, 0], [0.15, 0.8, 0], [0.15, 0.98, 0], [0, 0.98, 0], [0, 1.02, 0]], Array(5).fill(0.0115), 8, 0x59626a, M.GLOSS); S.ball(0, 1.035, 0, 0.035, 0.025, 0.035, 10, 0x1d2124); S.tube([[0.15, 0.83, 0], [0.15, 0.95, 0]], [0.019, 0.019], 9, 0x1d2124);
     S.tube([[0, 0, 0], [0, 0.46, 0]], [0.02, 0.02], 8, 0xd3372c); { const n = 46; for (let i = 0; i < n; i++) { const p = (k: number, q: number): number[] => { const a = (k / n) * 3.4 * 2 * PI; return [cos(a) * q, 0.01 + (k / n) * 0.44, sin(a) * q]; }; S.quad(p(i, 0.018), p(i + 1, 0.018), p(i + 1, 0.118), p(i, 0.118), 0xe0483a, M.GLOSS, true); } }
     const bit = solid(S), at = 0.4;
-    let k = 0, turn = 0, speed = 0, sink = 0, noise = 0, seen = false, done = -1;
+    let k = 0, turn = 0, speed = 0, sink = 0, noise = 0, seen = 0 /* 1 through the eyes, 2 from outside */, done = -1;
     const motion: Motion & { grips: [number, number] } = { length: 1, loop: false, grips: [0.95, 0.7], sample(_t, o) { o.hips.set(b.hips); o.q.set(b.q); } };
     P.vx = P.vz = 0; P.autoRun = false; A.ghost('none');
     A.root.add(bit);
     const hole = new THREE.Mesh(new THREE.CircleGeometry(0.15, 20).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0x0a151b, transparent: true, opacity: 0 })); hole.position.set(h.x, h.y + 0.012, h.z); g.stage.scene.add(hole);
     const clean = () => { behead(A, false); bit.removeFromParent(); bit.geometry.dispose(); hole.removeFromParent(); hole.geometry.dispose(); hole.material.dispose(); };
-    const face = h.yaw;
+    const face = h.yaw, eye = new THREE.Vector3(), now = new THREE.Vector3(), cf = cos(face + PI / 2), sf = sin(face + PI / 2);
+    auger.at(auger.from, r); act(b, r); eyes(b, eye);
     g.act = {
       title: 'A hole of your own', note: 'Hold it down', why: 'The hole is not finished', easy: true, keys: [key('Space', 'Space', 'Drill'), key('KeyE', 'E', 'Leave it'), key('KeyV', 'V', 'View')],
       update: (dt) => {
@@ -153,21 +154,20 @@ export class IceField {
       },
       view: (dt) => { // from the side, low enough to see the bit go in
         const first = g.store.data.camera.foot === 'first'; behead(A, first);
-        if (first) { if (!seen) { seen = true; P.pitch = -0.7; P.yaw = face; } g.rig.first(P.x, P.eyeY, P.z, P.yaw, P.pitch); return true; }
-        if (!seen) { seen = true; P.pitch = -0.3; P.yaw = face + 0.85; g.rig.cut(); }
+        if (seen !== (first ? 1 : 2)) { seen = first ? 1 : 2; P.pitch = first ? -1.12 : -0.3; P.yaw = first ? face : face + 0.85; g.rig.cut(); }
+        if (first) { eye.lerp(eyes(b, now), 1 - Math.exp(-6 * dt)); g.rig.first(P.x + eye.x * cf + eye.z * sf, P.y + eye.y, P.z - eye.x * sf + eye.z * cf, P.yaw, P.pitch); return true; }
         g.rig.third(dt, P.x, P.y + 0.95, P.z, P.yaw, P.pitch, 2.9, 0); return true;
       },
       pose: (dt) => {
+        const near = 1 - Math.exp(-9 * dt); P.x += (h.x + sin(face) * at - P.x) * near; P.z += (h.z + cos(face) * at - P.z) * near; // up to where the hands reach the crank
         const up = done < 0 ? 0 : clamp(done / 0.6); sink = 0.45 * k * (1 - up);
         auger.at(auger.from + (turn / (2 * PI)) * 0.88, r);
         for (const i of [AT.R, AT.L]) r[i + 1] -= sink;
         r[AT.hip + 1] -= sink * 0.42; r[AT.hl] += sink * 0.35; r[AT.cl] += sink * 0.55;
         act(b, r);
-        const back = g.store.data.camera.foot === 'first' ? 0.17 : 0; // the eyes are ahead of the neck
-        A.root.visible = true; A.root.position.set(P.x + sin(face) * back, P.y, P.z + cos(face) * back); A.root.rotation.set(0, face + PI / 2, 0);
+        A.root.visible = true; A.root.position.set(P.x, P.y, P.z); A.root.rotation.set(0, face + PI / 2, 0);
         A.update(dt, 'ride', 0, { motion: { motion, t: 0 } });
-        bit.position.set(at + 0.15, -sink + 0.02, 0); bit.rotation.y = -turn + PI; hole.material.opacity = clamp(k * 5) * 0.9;
-        bit.position.x = hypot(h.x - P.x, h.z - P.z) + back;
+        bit.position.set(hypot(h.x - P.x, h.z - P.z), -sink + 0.02, 0); bit.rotation.y = -turn; hole.material.opacity = clamp(k * 5) * 0.9;
       },
       cancel: clean,
     };
@@ -197,7 +197,7 @@ export class IceField {
     D.tube([[0.5, top + 0.9, 0.72], [1.5, (top * 3 + y) / 4 + 0.74, 0.72], [2.45, (top + y) / 2 + 0.9, 0.72], [3.45, (top + y * 3) / 4 + 0.74, 0.72], [4.4, y + 0.9, 0.72]], Array(5).fill(0.016), 6, 0xd9c79a, M.FABRIC);
     for (const u of [2.45]) for (const q of [-0.62, 0.62]) D.box(u, (y + (top + y) / 2) / 2 - 0.1, q, 0.1, (top - y) / 2 + 0.1, 0.1, W2);
     D.box(-0.05, top + 0.6, -0.98, 0.07, 1.4, 0.07, W2); D.box(-0.05, top + 1.12, -0.98, 0.04, 0.46, 0.86, 0xf4f1e6); T.post(-0.05, -0.98, 0.07, top, top + 1.3);
-    const word = sign('ICE: 7 INCHES. WALK, DO NOT STOMP', 0.78, 0.36, '#17252f', '#f4f1e6'); word.position.set(-0.08, top + 1.12, -0.98); word.rotation.y = PI;
+    const word = panel(paint(512, 256, (c, w, h) => { c.fillStyle = '#f4f1e6'; c.fillRect(0, 0, w, h); c.fillStyle = '#17252f'; c.textAlign = 'center'; c.font = `800 92px ${DISPLAY}`; c.fillText('ICE: 7 INCHES', w / 2, 112); c.font = `650 58px ${DISPLAY}`; c.fillText('Walk, do not stomp', w / 2, 198); }), 0.8, 0.4); word.position.set(-0.08, top + 1.12, -0.98); word.rotation.y = PI;
     root.add(T.group(word)); join(T);
 
     // The shelter: red canvas over poles, a lit window, and somebody in it.
@@ -213,7 +213,7 @@ export class IceField {
     B.block([[-r, -r], [r, -r], [r, r], [-r, r]], 0, hi);
     // A lantern on a hook beside the door, a sled, a flag on a line somebody has set.
     B.draw.tube([[-1.25, 0, -1.3], [-1.25, 1.5, -1.3], [-1.12, 1.62, -1.36], [-1.0, 1.56, -1.4]], [0.014, 0.014, 0.011, 0.009], 6, 0x2b3034, M.GLOSS); B.post(-1.25, -1.3, 0.05, 0, 1.5);
-    B.draw.cyl(-1, -1.4, 1.26, 1.29, 0.06, 0.055, 10, 0x3a4045); B.draw.cyl(-1, -1.4, 1.29, 1.43, 0.045, 0.045, 10, 0xffd28a, M.LAMP); B.draw.cyl(-1, -1.4, 1.43, 1.5, 0.06, 0.02, 10, 0x3a4045); B.draw.tube([[-1, 1.5, -1.4], [-1, 1.56, -1.4]], [0.005, 0.005], 4, 0x3a4045);
+    B.draw.cyl(-1, -1.4, 1.26, 1.29, 0.06, 0.055, 10, 0x3a4045); B.draw.cyl(-1, -1.4, 1.29, 1.43, 0.045, 0.045, 10, 0xf5ae52, M.SIGN); B.draw.cyl(-1, -1.4, 1.43, 1.5, 0.06, 0.02, 10, 0x3a4045); B.draw.tube([[-1, 1.5, -1.4], [-1, 1.56, -1.4]], [0.005, 0.005], 4, 0x3a4045);
     { const s = B.draw; s.at(1.9, 0, -0.7, 0.5); for (const z of [-0.24, 0.24]) s.tube([[-0.7, 0.03, z], [0.55, 0.03, z], [0.72, 0.1, z], [0.8, 0.22, z]], Array(4).fill(0.018), 5, 0x8a5c30); for (let i = 0; i < 4; i++) s.box(-0.02, 0.14, -0.2 + i * 0.133, 1.15, 0.02, 0.1, 0xb98a50); for (const x of [-0.45, 0.35]) s.box(x, 0.08, 0, 0.05, 0.1, 0.5, 0x8a5c30); s.box(-0.2, 0.27, 0, 0.42, 0.24, 0.34, 0x3f6b52); s.cyl(0.25, 0.05, 0.15, 0.42, 0.11, 0.13, 12, 0xf26b21); s.at(0, 0, 0, 0); }
     for (const [x, z] of [[3.6, 1.6], [-3.1, 2.6]]) { B.draw.box(x, 0.03, z, 0.52, 0.03, 0.07, 0xb98a50); B.draw.box(x, 0.03, z, 0.07, 0.03, 0.42, 0xb98a50); B.draw.tube([[x, 0.03, z], [x + 0.02, 0.62, z]], [0.006, 0.005], 5, 0xd9dcde, M.GLOSS); H.quad([x + 0.02, 0.61, z], [x + 0.02, 0.46, z], [x + 0.17, 0.48, z + 0.03], [x + 0.17, 0.6, z + 0.03], 0xff6a1a, M.FABRIC, true); }
     root.add(B.group()); join(B);
@@ -239,7 +239,7 @@ export class IceField {
 /** The door of the shelter: a zip, a flap, and a window with light behind it and somebody's back. */
 function D2(B: Builder, mx: number, mz: number, e: number) {
   const H = B.thin, z = mz - e - 0.012, at = (x: number, y: number) => [mx + x, y, z + 0.1 * abs(x) * abs(x) + (y > 0.95 ? (y - 0.95) * 0.15 : (0.95 - y) * 0.15)];
-  H.quad(at(-0.34, 1.12), at(0.02, 1.12), at(0.02, 1.52), at(-0.34, 1.52), 0xffc878, M.LAMP, true);
+  H.quad(at(-0.34, 1.12), at(0.02, 1.12), at(0.02, 1.52), at(-0.34, 1.52), 0x8fa6b0, M.WINDOW, true);
   for (const [a, b, c, d] of [[-0.36, 1.1, 0.04, 1.13], [-0.36, 1.51, 0.04, 1.54], [-0.36, 1.1, -0.33, 1.54], [0.01, 1.1, 0.04, 1.54]]) H.quad([at(a, b)[0], b, at(a, b)[2] - 0.006], [at(c, b)[0], b, at(c, b)[2] - 0.006], [at(c, d)[0], d, at(c, d)[2] - 0.006], [at(a, d)[0], d, at(a, d)[2] - 0.006], 0x2b3034, M.FABRIC, true);
   const s = [[-0.27, 1.13], [-0.25, 1.26], [-0.2, 1.3], [-0.2, 1.4], [-0.12, 1.43], [-0.07, 1.39], [-0.08, 1.3], [-0.02, 1.25], [0, 1.13]].map(([x, y]) => { const p = at(x, y); p[2] -= 0.008; return p; }), c = at(-0.14, 1.2); c[2] -= 0.008;
   for (let i = 0; i + 1 < s.length; i++) H.quad(c, s[i], s[i + 1], s[i + 1], 0x4a2a16, 0, true);
