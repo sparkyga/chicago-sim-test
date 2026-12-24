@@ -121,6 +121,8 @@ export abstract class Craft {
   reset(_f: Feel) {}
   /** Somebody has begun to get on, from the right (1) or from the left (-1). */
   mounted(_side: 1 | -1) {}
+  /** The door on that side, for somebody who comes or goes. */
+  doorway(_side: 1 | -1, _open: boolean) {}
   /** The frame after `move`. */
   place(root: THREE.Object3D) { this.frame.take(root); }
 

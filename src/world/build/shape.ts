@@ -155,6 +155,13 @@ export class Shape {
     this.cylZ(cx, cy, cz, 0.03, 0.12, 6, rim);
   }
 
+  /** A grid of points with a normal for each: rows run to the right seen from outside, the next one above. `dir` -1 draws the back of it. */
+  patch(G: number[][][], N: number[][][], h: number, m = 0, dir = 1) {
+    const k = this.v, C = G[0].length;
+    G.forEach((r, i) => r.forEach((p, j) => { const n = N[i][j]; this.put(p[0], p[1], p[2], n[0] * dir, n[1] * dir, n[2] * dir, h, m); }));
+    for (let i = 1; i < G.length; i++) for (let j = 1; j < C; j++) { const a = k + (i - 1) * C + j - 1, b = a + 1, d = a + C, c = d + 1; if (dir > 0) this.idx.push(a, b, c, a, c, d); else this.idx.push(a, c, b, a, d, c); }
+  }
+
   /** Short cylinder with its axis along local z. */
   cylZ(cx: number, cy: number, cz: number, r: number, w: number, n: number, h: number, m = 0) { this.tube([[cx, cy, cz - w / 2], [cx, cy, cz + w / 2]], [r, r], n, h, m); }
 

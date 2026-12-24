@@ -43,6 +43,7 @@ export class Rider {
     if (this.phase === 'up') {
       this.u = min(1, this.u + dt / this.time);
       between(this.s, this.from, F, this.plan, this.side, this.u, this.floors(c));
+      if (this.u > 0.86) c.doorway(this.side, false);
       if (this.u >= 1) this.phase = 'ride';
     }
     R.visible = true; R.scale.setScalar(1); R.position.copy(F.p); R.quaternion.copy(F.q);
@@ -66,9 +67,10 @@ export class Rider {
     // Round the corners of whatever is wide.
     this.way = [[at[0], at[2]]];
     if (w && abs(at[2]) < w[1] + 0.25 && abs(at[0]) > w[0] * 0.8) this.way.push([Math.sign(at[0]) * (w[0] + 0.35), side * (w[1] + 0.35)]); else if (w && at[2] * side < 0) this.way.push([(at[0] > 0 ? 1 : -1) * (w[0] + 0.45), at[2]], [(at[0] > 0 ? 1 : -1) * (w[0] + 0.45), side * (w[1] + 0.35)]);
-    this.way.push([bx, bz]);
+    this.way.push([bx, bz]); c.doorway(side, true);
     this.long = 0; for (let i = 1; i < this.way.length; i++) this.long += hypot(this.way[i][0] - this.way[i - 1][0], this.way[i][1] - this.way[i - 1][1]);
     this.yaw0 = yaw;
+    if (this.long > 5.5) { this.phase = 'ride'; A.change(0.001); return; } // too far around: they are simply in
     if (this.long < 1) { this.time = P.time + 0.12 * this.long; this.start(c); return; }
     this.phase = 'run'; this.u = 0; this.time = min(LONG, 0.08 + this.long / RUN);
   }
@@ -111,7 +113,7 @@ export class Rider {
       const at = F.into(x, y, z, this.a), P = (this.plan = v.leaving ? DROP : c.plan ?? DROP), s = (this.side = at[2] > 0 ? 1 : -1);
       this.phase = 'down'; this.u = this.climbing ? this.u : 1; this.time = P.time * (P.down ?? 0.85);
       const L = P.land ?? P.beside, [bx, bo, turn] = v.leaving ? [at[0], abs(at[2]), 0] as const : L, low = this.floors(c), n = s > 0 ? 0 : 1;
-      this.from.at(F, bx, bo * s, s * turn, low(bx, bo * s));
+      this.from.at(F, bx, bo * s, s * turn, low(bx, bo * s)); c.doorway(s, true);
       c.sit(v.feel, KEEP, 0.0001);
       // The foot that is on the ground already stays there. Otherwise it comes down first, close to the vehicle.
       const f = KEEP.p.feet[n], q = P.land?.[3]; if (!v.leaving && abs(f[1] - low(f[0], f[2])) < 0.14) F.from(f[0], f[1], f[2], this.from.feet[n]); else if (q && !v.leaving) F.from(q[0], low(q[0], q[1] * s) + 0.075, q[1] * s, this.from.feet[n]);
@@ -123,6 +125,7 @@ export class Rider {
     A.update(dt, 'ride', 0, { pose: s.p, exact: true, steady: true });
     if (this.u > (moving ? 0.12 : 0)) return true;
     // On its own feet: from here it walks to where the player is.
+    c!.doorway(this.side, false);
     const h = A.body.hips, V = POINT.set(h[0], 0, h[2]).applyQuaternion(F.q).add(F.p), a = yawOf(F) + (this.from.yaw || 0);
     A.rebase(FEET.set(V.x, y, V.z), TURN.setFromAxisAngle(UP, a));
     this.slip(x, y, z, moving ? 0.34 : 0);

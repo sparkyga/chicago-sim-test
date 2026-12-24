@@ -2,7 +2,7 @@
 window.G = sim.game; window.P = sim.game.player;
 const cam0 = sim.stage.camera, WET = ['boat', 'jetski', 'swan', 'plane'];
 /** Lake Shore Drive's trail, the lake, a street. x, z, yaw. */
-window.SPOTS = { lawn: [1246, -1500, 3.2], lake: [2300, 300, 0.4], street: [560, -2330, 0], trail: [1330, -900, 0.2] };
+window.SPOTS = { lawn: [1246, -1500, 3.2], lake: [2300, 300, 0.4], street: [-242, -2262, 0], trail: [-242, -2262, 0] };
 window.view = null;
 /** Go somewhere and get on. */
 window.on = async (id, where, first = false) => {
@@ -12,6 +12,7 @@ window.on = async (id, where, first = false) => {
   if (G.garage.riding) G.garage.retire(true); else G.garage.forget?.();
   sim.store.data.camera.foot = sim.store.data.camera.ride = first ? 'first' : 'third';
   await sim.teleport(s[0], s[1], s[2] ?? 0, -0.12);
+  { const g = sim.world.surface(s[0], s[1]); if (!g.water) { P.y = sim.world.floor(s[0], s[1], g.y + 0.3).y; P.eyeY = P.y + 1.66; } }
   if (id) { G.garage.summon(id); sim.advance(0.6); }
   return G.garage.current;
 };

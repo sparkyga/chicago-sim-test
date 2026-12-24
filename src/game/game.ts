@@ -572,10 +572,10 @@ export class Game {
     if (this.studio !== null) A.whole();
     if (this.act && this.studio !== null) { R.position.set(P.x, P.y, P.z); R.rotation.set(0, P.yaw + Math.PI / 2, 0); A.update(dt, 'stand', 0); return; } // to change clothes one stands up
     if (this.act && !this.act.drives) { this.aboard.cut(); if (this.act.pose) this.act.pose(dt); else A.root.visible = false; return; }
-    if (v && !pack && v.model.craft && this.studio === null) { this.eyes(v.yaw); this.aboard.ride(dt, v, this.first); this.faceYaw = v.yaw; return; }
+    if (v && !pack && v.model.craft && !(v.def.closed && this.studio !== null)) { this.eyes(v.yaw); this.aboard.ride(dt, v, this.first); this.faceYaw = v.yaw; return; }
     if (this.studio === null && !this.emote && this.aboard.foot(dt, P.x, P.y, P.z, Math.hypot(P.vx, P.vz) > 0.5, this.first)) { this.faceYaw = R.rotation.y - Math.PI / 2; return; }
     if (v && !pack) {
-      const seat = v.riderPose();
+      const seat = v.def.closed ? null : v.riderPose();
       A.root.visible = !!seat && v.age > 0.1;
       if (!seat) {
         R.rotation.set(0, v.yaw + Math.PI / 2, 0);

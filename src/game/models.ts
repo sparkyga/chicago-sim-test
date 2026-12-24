@@ -5,8 +5,8 @@ import type { Air } from './seaplane';
 import { drawFlag, PANE, paint, panel, sign, solid } from './art';
 
 /** Alpha codes understood by the prop material. */
-const LAMP = 1, LIT = 8, GLASS = 9, GLOSS = 10, TAIL = 11, GLOW = 12;
-const TYRE = 0x1c1c1e, STEEL = 0xb9bec2, DARK = 0x2c3135, BLACK = 0x17191b, WHITE = 0xf5f4ee, RED = 0xd31f36;
+const LAMP = 1, GLASS = 9, GLOSS = 10, TAIL = 11, GLOW = 12;
+const STEEL = 0xb9bec2, DARK = 0x2c3135, BLACK = 0x17191b, WHITE = 0xf5f4ee, RED = 0xd31f36;
 
 export interface Model {
   root: THREE.Group;
@@ -38,7 +38,6 @@ export function part(parent: THREE.Object3D, S: Shape, x = 0, y = 0, z = 0) {
 }
 const put = (parent: THREE.Object3D, m: THREE.Object3D, x: number, y: number, z: number, ry = 0) => { m.position.set(x, y, z); m.rotation.y = ry; parent.add(m); return m; };
 
-const wheel = (r: number, w: number, hub = 0xc9ccce, n = 18) => { const S = new Shape(); S.wheel(0, 0, 0, r, w, n, TYRE, hub); S.cylZ(0, 0, 0, r * 0.2, w + 0.05, 8, hub); return S; };
 
 /** Lower body from a side outline, extruded across z with the top edge pulled in. */
 function shell(S: Shape, prof: [number, number][], hw: number, h: number, code = GLOSS, tuck = 0) {
@@ -61,82 +60,10 @@ export { scooter } from './ride/scooter';
 
 export { moped } from './ride/moped';
 
-function axles(m: Model, r: number, w: number, front: number, rear: number, hw: number, hub?: number) {
-  for (const z of [hw, -hw]) {
-    const p = new THREE.Group(); p.position.set(front, r, z); m.root.add(p); m.steer.push(p);
-    m.wheels.push({ o: part(p, wheel(r, w, hub)), r }, { o: part(m.root, wheel(r, w, hub), rear, r, z), r });
-  }
-}
+export { cab } from './ride/cab';
 
-export function cab(): Model {
-  const m = blank(), S = new Shape(), Y = 0xf6b81a, hw = 0.93;
-  shell(S, [[-2.45, 0.38], [2.42, 0.38], [2.5, 0.62], [2.42, 0.92], [1.25, 1.0], [-1.7, 1.0], [-2.38, 0.95], [-2.52, 0.62]], hw, Y, GLOSS, 0.07);
-  shell(S, [[-1.72, 0.98], [1.22, 0.98], [0.62, 1.52], [0.35, 1.6], [-1.2, 1.6], [-1.42, 1.52]], hw - 0.09, Y, GLOSS, 0.12);
-  for (const s of [1, -1]) {
-    S.ball(1.62, 0.58, s * 0.8, 0.72, 0.36, 0.2, 14, Y, GLOSS); S.ball(-1.65, 0.58, s * 0.8, 0.74, 0.34, 0.2, 14, Y, GLOSS);
-    const g = (x0: number, x1: number, x2: number, x3: number) => { const a = [x0, 1.04, s * 0.845], b = [x1, 1.04, s * 0.845], c = [x2, 1.5, s * 0.745], d = [x3, 1.5, s * 0.745]; if (s > 0) S.quad(a, b, c, d, 0x1b2328, GLASS); else S.quad(b, a, d, c, 0x1b2328, GLASS); };
-    g(-0.32, 1.0, 0.56, -0.3); g(-1.5, -0.42, -0.4, -1.22);
-    for (let i = 0; i < 22; i++) for (let r = 0; r < 2; r++) { const x = -1.9 + i * 0.17, y = 0.8 + r * 0.08, z = s * (hw + 0.004 - 0.012 * r - 0.04), q = [[x, y, z], [x + 0.17, y, z], [x + 0.17, y + 0.08, z - s * 0.01], [x, y + 0.08, z - s * 0.01]]; if (s < 0) q.reverse(); S.quad(q[0], q[1], q[2], q[3], (i + r) % 2 ? 0xf7f5ee : 0x16181a); }
-    S.disc(2.5, 0.68, s * 0.62, 0.13, 14, 0xfff5dc, LAMP); S.box(-2.5, 0.7, s * 0.68, 0.05, 0.2, 0.14, 0xc31818, TAIL); S.box(0.05, 0.92, s * 0.95, 0.16, 0.025, 0.04, STEEL, GLOSS);
-  }
-  S.quad([1.17, 1.03, 0.78], [1.17, 1.03, -0.78], [0.65, 1.5, -0.7], [0.65, 1.5, 0.7], 0x1b2328, GLASS); S.quad([-1.7, 1.03, -0.78], [-1.7, 1.03, 0.78], [-1.44, 1.5, 0.7], [-1.44, 1.5, -0.7], 0x1b2328, GLASS);
-  S.box(2.5, 0.62, 0, 0.06, 0.24, 0.86, 0x33383b); for (let i = 0; i < 6; i++) S.box(2.54, 0.53 + i * 0.038, 0, 0.03, 0.014, 0.84, STEEL, GLOSS);
-  for (const x of [2.62, -2.62]) S.tube([[x - Math.sign(x) * 0.12, 0.42, 0.92], [x, 0.42, 0.7], [x, 0.42, -0.7], [x - Math.sign(x) * 0.12, 0.42, -0.92]], [0.06, 0.06, 0.06, 0.06], 8, STEEL, GLOSS);
-  S.box(-0.35, 1.68, 0, 0.2, 0.17, 0.62, 0xfff2cf, LIT);
-  m.root.add(solid(S));
-  for (const s of [1, -1]) put(m.root, sign('TAXI', 0.56, 0.14, '#16181a', '#fff2cf', 0.9), -0.35 + s * 0.105, 1.68, 0, s > 0 ? 0 : Math.PI);
-  axles(m, 0.34, 0.2, 1.55, -1.55, 0.78, 0xd7dadb);
-  return m;
-}
-
-export function hotdog(): Model {
-  const m = blank(), S = new Shape();
-  /** Long round-ended roll along x that curves up at the ends. */
-  const roll = (r: number, L: number, y: number, z: number, h: number, code = 0, k = 1) => {
-    const p: number[][] = [], q: number[] = [], add = (x: number, e: number) => { p.push([x, y + 0.1 * ((2 * x) / L) ** 2 * k, z]); q.push(r * Math.max(0.03, e)); };
-    for (let i = 0; i <= 6; i++) { const a = (i / 6) * (Math.PI / 2); add(-L / 2 + r * (1 - Math.sin(a)), Math.sin(a)); }
-    for (let i = 1; i < 12; i++) add(-L / 2 + r + ((L - 2 * r) * i) / 12, 1);
-    for (let i = 6; i >= 0; i--) { const a = (i / 6) * (Math.PI / 2); add(L / 2 - r * (1 - Math.sin(a)), Math.sin(a)); }
-    S.tube(p, q, 14, h, code);
-  };
-  for (const s of [0.42, -0.42]) roll(0.5, 4.7, 0.98, s, 0xd99f57, GLOSS);
-  S.tube([[-2.2, 0.62, 0], [2.2, 0.62, 0]], [[0.6, 0.25], [0.6, 0.25]], 12, 0xc98a45);
-  roll(0.4, 6.1, 1.42, 0, 0xa93c20, GLOSS, 2.4);
-  const mus: number[][] = []; for (let i = 0; i <= 40; i++) { const x = -2.5 + i * 0.125; if (Math.abs(x + 0.1) < 0.62) continue; mus.push([x, 1.83 + 0.06 * (x / 2.5) ** 2, Math.sin(i * 1.25) * 0.17]); }
-  S.tube(mus.filter((p) => p[0] < 0), mus.filter((p) => p[0] < 0).map(() => 0.055), 7, 0xf6c711, GLOSS); S.tube(mus.filter((p) => p[0] > 0), mus.filter((p) => p[0] > 0).map(() => 0.055), 7, 0xf6c711, GLOSS);
-  for (let i = 0; i < 26; i++) { const x = -2 + i * 0.16, s = i % 2 ? 1 : -1; S.ball(x, 1.42 + 0.03 * (i % 3), s * (0.44 + 0.03 * (i % 4)), 0.07, 0.05, 0.06, 6, 0x3fae49, GLOSS); }
-  for (let i = 0; i < 4; i++) S.ball(-1.5 + i * 1.05, 1.36, 0.56, 0.24, 0.17, 0.05, 10, 0xd8301f, GLOSS);
-  S.tube([[-1.9, 1.3, -0.62], [0, 1.27, -0.66], [1.9, 1.3, -0.62]], [0.05, 0.12, 0.05], 8, 0x6b9a2f, GLOSS);
-  for (let i = 0; i < 40; i++) { const x = -2.1 + ((i * 37) % 42) * 0.1, a = 0.3 + ((i * 53) % 10) * 0.12, s = i % 2 ? 1 : -1; S.ball(x, 0.98 + Math.sin(a) * 0.5, s * (0.42 + Math.cos(a) * 0.5), 0.022, 0.016, 0.016, 4, 0x2f2a26); }
-  // Cockpit cut into the top.
-  S.ball(-0.12, 1.79, 0, 0.62, 0.07, 0.34, 14, 0x2a2320); S.quad([0.42, 1.8, 0.33], [0.42, 1.8, -0.33], [0.24, 2.12, -0.27], [0.24, 2.12, 0.27], 0x9cc6d6, GLASS, true);
-  S.tube([[0.2, 1.86, 0.13], [0.24, 1.95, 0], [0.2, 1.86, -0.13]], [0.015, 0.015, 0.015], 6, BLACK);
-  for (const s of [0.4, -0.4]) { S.disc(2.28, 0.98, s, 0.12, 12, 0xfff5dc, LAMP); S.disc(-2.28, 0.98, s, 0.09, 10, 0xd01818, TAIL, -1); }
-  m.root.add(solid(S));
-  for (const s of [1, -1]) put(m.root, sign('NO KETCHUP', 2.1, 0.3, '#fff6d8', '#a3271b', 0.3, 800), 0, 0.74, s * 0.93, s > 0 ? -Math.PI / 2 : Math.PI / 2);
-  axles(m, 0.36, 0.22, 1.5, -1.5, 0.74, 0xf3c10f);
-  return m;
-}
-
-export function bus(): Model {
-  const m = blank(), S = new Shape(), L = 6, hw = 1.27;
-  shell(S, [[-L, 0.35], [L - 0.05, 0.35], [L + 0.08, 0.7], [L, 2.7], [L - 0.35, 2.98], [-L + 0.15, 2.98], [-L, 2.8]], hw, 0xf2f3f1, GLOSS, 0.05);
-  for (const s of [1, -1]) {
-    const q = (x0: number, x1: number, y0: number, y1: number, h: number, c: number, o = 0.012) => { const z = (y: number) => s * (hw + o - (0.05 * (y - 0.35)) / 2.63), p = [[x0, y0, z(y0)], [x1, y0, z(y0)], [x1, y1, z(y1)], [x0, y1, z(y1)]]; if (s < 0) p.reverse(); S.quad(p[0], p[1], p[2], p[3], h, c); };
-    q(-5.8, 5.75, 0.62, 0.86, 0x1f62a8, GLOSS); q(-5.8, 5.75, 0.88, 0.95, 0xc8102e, GLOSS);
-    for (let i = 0; i < 7; i++) if (!(s > 0 && (i === 6 || i === 3))) q(-5.6 + i * 1.6, -4.12 + i * 1.6, 1.25, 2.35, 0x1d2529, GLASS);
-    if (s > 0) for (const x of [4.05, -0.75]) { q(x, x + 1.25, 0.42, 2.45, 0x1d2529, GLASS, 0.016); q(x + 0.6, x + 0.65, 0.42, 2.45, 0x55606a, 0, 0.02); }
-    S.box(L + 0.05, 0.62, s * 0.9, 0.06, 0.2, 0.34, 0xfff5dc, LAMP); S.box(-L - 0.01, 0.9, s * 1.05, 0.05, 0.3, 0.16, 0xc31818, TAIL);
-    S.box(L + 0.12, 2.1, s * 1.36, 0.1, 0.4, 0.18, BLACK);
-  }
-  S.quad([L + 0.075, 1.15, 1.13], [L + 0.075, 1.15, -1.13], [L + 0.03, 2.35, -1.12], [L + 0.03, 2.35, 1.12], 0x1d2529, GLASS); S.box(-1.5, 3.08, 0, 3.4, 0.24, 1.8, 0xe5e6e3);
-  S.box(L + 0.05, 0.45, 0, 0.16, 0.24, 2.4, 0x3a4045);
-  m.root.add(solid(S));
-  put(m.root, sign('151  LAKEFRONT', 1.9, 0.27, '#ffb52e', '#101214', 1.3), L + 0.045, 2.55, 0);
-  for (const s of [1, -1]) put(m.root, sign('151', 0.6, 0.24, '#ffb52e', '#101214', 1.3), 3.55, 2.55, s * 1.245, s > 0 ? -Math.PI / 2 : Math.PI / 2);
-  axles(m, 0.48, 0.3, 3.35, -3.1, 1.08, 0xc2c7ca);
-  return m;
-}
+export { hotdog } from './ride/hotdog';
+export { bus } from './ride/bus';
 
 /** Hull from cross-sections: x, keel y, chine (z, y), rail (z, y). */
 function hull(S: Shape, sec: number[][], top: number, bottom: number, inner: number, floor: number) {

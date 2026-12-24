@@ -198,7 +198,7 @@ export class Garage {
     };
     let water: [number, number, number] | null = null;
     const seat = d.seat?.hip[0] ?? d.eye[0], side = d.r + RADIUS + 0.25, end = Math.max(...d.off) + d.r + 0.6;
-    const spots: [number, number][] = [[seat, -side], [seat, side], [0, -side], [0, side], [-end, 0], [end, 0], [-end, -side], [-end, side], [end, -side], [end, side]];
+    const spots: [number, number][] = [...(d.door ? [[d.door[0], d.door[1] * side] as [number, number]] : []), [seat, -side], [seat, side], [0, -side], [0, side], [-end, 0], [end, 0], [-end, -side], [-end, side], [end, -side], [end, side]];
     if (wet) for (let r = 1; r < 4; r++) for (let i = 0; i < 16; i++) spots.push([Math.cos(i * 0.3927) * (end + r), Math.sin(i * 0.3927) * (side + r)]);
     for (const [f, s] of spots) {
       const [x, z] = v.forward(f, s), q = free(x, z);
