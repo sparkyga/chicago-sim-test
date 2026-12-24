@@ -157,11 +157,11 @@ module.exports = [
   // The window of The Wieners Circle, and the one word.
   { ...mine, id: '502-order', date: '2026-06-20T17:30:00-05:00', save: { xp: 2235, places: ['wieners'], camera: third }, weather: { temp: 78, feels: 78, wind: 7 },
     async setup() {
-      const { builder } = await import('/src/landmarks/wieners/stand.ts'), B = (this.B = builder()), [x, , z] = B.world(1.5, 0, -6.2); await R.go(x, z, B.yaw(-1, 0)); await this.luck(52); await this.run(1.2);
+      const { builder } = await import('/src/landmarks/wieners/stand.ts'), B = (this.B = builder()), [x, , z] = B.world(1.35, 0, -7.0); await R.go(x, z, B.yaw(-1, 0)); await this.luck(52); await this.run(1.2);
       R.tap('KeyE'); await this.run(0.4); R.tap('Digit1'); await this.run(0.4); this.tidy();
     },
     frame(t) { this.first(t); this.at(t, 0.55, () => sim.game.question?.step(1)); this.at(t, 0.8, () => R.tap('Digit1')); },
-    camera(t) { const [x, y, z, a, b, c] = this.way([[0, -2.9, 1.62, -8.6, 1.4, 1.4, -5.6], [2.4, -2.4, 1.6, -8.95, 1.4, 1.42, -5.9]], t); R.look(this.B.world(x, y, z), this.B.world(a, b, c), 52); } },
+    camera(t) { const [x, y, z, a, b, c] = this.way([[0, -2.75, 1.58, -6.25, 0.05, 1.12, -7.8], [2.4, -2.45, 1.56, -6.05, 0.2, 1.12, -7.65]], t); R.look(this.B.world(x, y, z), this.B.world(a, b, c), 52); } },
 
   // Along the lake, somebody comes the other way.
   { ...mine, id: '503-wheel', date: '2026-06-20T17:40:00-05:00', save: { xp: 2240, camera: third }, weather: { temp: 78, feels: 78, wind: 7 }, settings: { fov: 60 },
@@ -178,7 +178,7 @@ module.exports = [
     ...meet,
     async setup() { await R.go(...this.spot, 2.9); await this.luck(53); await this.guest(6.4); await this.run(1, () => this.come(1 / 30)); this.tidy(); this.y = sim.player.y; },
     frame(t, dt) { this.first(t); this.come(dt); this.at(t, 0.05, () => { this.q.over = this.wave; }); },
-    camera(t) { const q = this.q, { f, r } = this, [x, z] = this.spot, b = -1.35 + 0.1 * t, c = 0.62 - 0.16 * t; R.look([x + f[0] * b + r[0] * c, this.y + 1.55, z + f[1] * b + r[1] * c], [q.x - r[0] * 0.25, this.y + 1.32, q.z - r[1] * 0.25], 30); } },
+    camera(t) { const q = this.q, { f, r } = this, [x, z] = this.spot, b = -1.5 + 0.1 * t, c = 0.4 - 0.1 * t; R.look([x + f[0] * b + r[0] * c, this.y + 1.55, z + f[1] * b + r[1] * c], [q.x - r[0] * 0.62, this.y + 1.36, q.z - r[1] * 0.62], 31); } },
 
   // ---- quests ----
   // Across Southport toward the lights.
@@ -249,15 +249,15 @@ module.exports = [
       // Along the street and to its right, from beside the cab.
       const a = Math.atan2(q.look[1] - q.z, q.look[0] - q.x) - Math.atan2(2.6, along), e = [Math.cos(a), Math.sin(a)]; this.on = (u, v) => [q.x + e[0] * u - e[1] * (2.6 + v), q.z + e[1] * u + e[0] * (2.6 + v)];
       await R.go(q.x, q.z, Math.atan2(-e[0], -e[1])); await this.luck(86); await this.run(2.5); R.tap('KeyE'); await this.run(1.2); if (!sim.game.act) throw new Error('not in the cab');
-      R.tap('Space'); await this.run(3.2); this.y = sim.world.surface(...this.on(-7, 1)).y;
+      R.tap('Space'); await this.run(0.5); for (let i = 0; i < 210; i++) sim.advance(1 / 15, 1 / 15); await this.run(0.3); this.y = sim.world.surface(...this.on(-7, 1)).y;
     },
     frame(t) { this.first(t); },
-    camera(t) { const [u, v, h, a, b, k] = this.way([[0, -9.4, 2.7, 0.62, 5, -0.6, 2.3], [1.9, -7.6, 1.7, 0.8, 5, -0.6, 3.0]], t), p = this.on(u, v), q = this.on(a, b); R.look([p[0], this.y + h, p[1]], [q[0], this.y + k, q[1]], 46); } },
+    camera(t) { const [u, v, h, a, b, k] = this.way([[0, -9.8, 0.2, 0.6, 6, 0.5, 3.6], [1.9, -8.2, -0.5, 0.75, 6, 0.4, 4.6]], t), p = this.on(u, v), q = this.on(a, b); R.look([p[0], this.y + h, p[1]], [q[0], this.y + k, q[1]], 46); } },
 
   // The paper knows.
   { ...mine, id: '807-echo', date: '2026-06-20T07:00:00-05:00', save: { xp: 5200, camera: third, quests: { homerun: 1781900000000, lride: 1781800000000 }, best: { homer: 7 }, counts: { 'rounds:homer': 4 } }, weather: { temp: 66, feels: 66, wind: 6 },
     async setup() { const x = 113.6, z = 194.9; const { BOXES } = await import('/src/landmarks/echo/box.ts'), b = BOXES.find((q) => q.name === 'Armitage and Halsted'), n = [Math.cos(b.a), -Math.sin(b.a)]; await R.go(b.x + n[0] * 1.0, b.z + n[1] * 1.0, Math.atan2(n[0], n[1])); await this.luck(87); await this.run(1.5); this.tidy(); },
-    frame(t) { this.at(t, 0.2, () => R.tap('KeyE')); } },
+    frame(t) { this.at(t, 0.04, () => R.tap('KeyE')); } },
 
   // The journal, a page on every beat.
   { ...mine, ...book, id: '808-journal', date: '2026-06-20T21:30:00-05:00', save: PAST, pages: ['places', 'wildlife', 'postcards', 'games', 'quests'],
@@ -273,8 +273,10 @@ module.exports = [
     async setup() {
       await R.go(2110, 640, -0.4); await this.luck(88); this.learn(); await this.run(0.5); this.tidy(); R.tap('KeyJ'); await this.run(0.2); sim.game.pages.open('quests'); await this.run(0.2);
       const l = document.querySelector('ul.secrets'); l.scrollIntoView({ block: 'center' }); const li = [...l.children]; if (li.some((e) => e.textContent.trim() !== '???')) throw new Error('a hint can be read'); this.li = li;
+      // The first three of them and nothing else of the page.
+      li.slice(0, 3).forEach((e) => e.classList.add('mine')); this.style('.menu * { visibility: hidden; } .menu li.mine, .menu li.mine * { visibility: visible; }'); const p = li[0].getBoundingClientRect(), q = li[2].getBoundingClientRect(); this.box = { x: (p.left + q.right) / 2, y: (p.top + p.bottom) / 2, w: q.right - p.left };
     },
-    frame(t) { this.li.forEach((e, i) => { e.style.opacity = i < 3 ? R.ease((t - 0.5 * i + 0.04) / 0.1) : 0; }); const l = this.li[0].parentElement, k = 2.3 + 0.12 * t, b = this.box ??= l.getBoundingClientRect(); sim.menu.root.style.transformOrigin = `${b.left + b.width / 2}px ${b.top + 40}px`; sim.menu.root.style.transform = `translate(${innerWidth / 2 - b.left - b.width / 2}px, ${innerHeight / 2 - b.top - 40}px) scale(${k})`; } },
+    frame(t) { this.li.forEach((e, i) => { e.style.opacity = i < 3 ? R.ease((t - 0.5 * i + 0.04) / 0.1) : 0; }); const e = sim.menu.root, m = this.box; if (!m) return; const k = (0.7 * innerWidth) / m.w * (1 + 0.02 * t); e.style.transformOrigin = `${m.x}px ${m.y}px`; e.style.transform = `translate(${innerWidth / 2 - m.x}px, ${innerHeight * 0.52 - m.y}px) scale(${k})`; } },
 
   // ---- one's own ----
   // Something else to wear on every beat. The one with the lock opens.
@@ -287,34 +289,40 @@ module.exports = [
       sim.game.studio = 3.0 + 0.22 * t;
     } },
 
-  // Pigeons go up, and the world stands still. Then the hour moves.
-  { ...mine, id: '1002-photo', date: '2026-06-20T18:10:00-05:00', save: { xp: 2700, camera: third }, weather: { temp: 77, feels: 77, wind: 7 },
+  // Off the wall into the lake, and in the middle of it the world stands still. Then the hour moves.
+  { ...mine, id: '1002-photo', date: '2026-06-20T18:10:00-05:00', save: { xp: 2700, camera: third }, weather: { temp: 77, feels: 77, wind: 7 }, settings: { fov: 62 }, yaw: 2.86,
     async setup() {
-      await R.go(1378, 968, 0.4); await this.luck(92); await this.run(2.5); const P = sim.player, A = sim.game.animals, near = A.bands.filter((b) => b.kind === 'pigeon').sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0]; this.flock = near; if (!near) throw new Error('no pigeons');
-      const a = 0.9; P.place(near.x + Math.sin(a) * 4.6, near.z + Math.cos(a) * 4.6, a); this.yaw = a; await this.run(0.6); this.tidy(); near.startle(sim.game.animals.scene, P.x, P.z); await this.run(0.7, () => { R.keys('KeyW', 'ShiftLeft'); this.aim(this.yaw, 0.02); });
+      const W = sim.world, P = sim.player, x0 = 2096, z0 = 985, e = [0.93, 0.37]; await R.go(x0, z0, this.yaw); await this.luck(92);
+      let d = 0; while (d < 60 && !W.surface(x0 + e[0] * d, z0 + e[1] * d).water) d += 0.1; if (d >= 60) throw new Error('no water');
+      const at = (k) => [x0 + e[0] * k, z0 + e[1] * k], [x, z] = at(d - 6.5); P.place(x, z, this.yaw); await this.run(0.8); this.tidy(); this.style('.booth button[hidden] { display: none; }');
+      // The stick to the left and ahead, as somebody does who looks at the city and wants into the water.
+      const a = Math.atan2(-e[0], -e[1]) - this.yaw, go = () => { R.keys('ShiftLeft'); sim.input.stick = [-Math.sin(a), Math.cos(a)]; this.aim(this.yaw, -0.02); }; let off = -1;
+      for (let i = 0; i < 90 && off < 0.4; i++) { go(); const [ex, ez] = at(d), far = (ex - P.x) * e[0] + (ez - P.z) * e[1]; if (off < 0 && far < 0.7) { R.tap('Space'); off = 0; } else if (off >= 0) off += 1 / 30; sim.advance(1 / 30, 1 / 30); for (const k of R.up ?? []) sim.input.set(k, false); R.up = []; }
     },
     frame(t) {
-      R.keys(...(t > 0.12 ? ['KeyD'] : []));
-      this.at(t, 0, () => R.tap('KeyK'));
-      const h = document.querySelector('.dial.hour input'), k = R.ease((t - 0.5) / 1.5);
-      if (t > 0.1) sim.input.turn(5.5, 0);
-      if (t > 0.5) { h.value = String(18.25 + 2.5 * k); h.dispatchEvent(new Event('input')); }
-      if (t > 0.15) { const b = h.getBoundingClientRect(), x = b.left + 8 + (b.width - 16) * (Number(h.value) / 23.75); this.mouse(x, b.top + b.height / 2, t > 0.45); }
+      R.keys(...(t > 0.1 ? ['KeyA'] : [])); this.at(t, 0, () => { sim.input.stick = [0, 0]; R.tap('KeyK'); }); if (t > 0.1) sim.input.turn(6.5, 0);
+      const h = document.querySelector('.dial.hour input'), k = R.ease((t - 0.5) / 1.5); if (t > 0.5) { h.value = String(18.25 + 2.75 * k); h.dispatchEvent(new Event('input')); }
+      if (t > 0.15) { const b = h.getBoundingClientRect(); this.mouse(b.left + 8 + (b.width - 16) * (Number(h.value) / 23.75), b.top + b.height / 2, t > 0.45); }
     } },
 
-  // A song begins, and where they all are.
-  { ...mine, id: '1003-song', date: '2026-06-20T19:50:00-05:00', save: { xp: 2720, camera: third }, weather: { temp: 76, feels: 76, wind: 6 }, line: [[1290, -2240], [1262, -2330]],
-    async setup() { await R.go(1289, -2215, 0.5); await this.luck(93); const M = sim.game.music; M.box.songs.forEach((s, i) => { if (i % 3) sim.store.data.counts[`song:${s.id}`] = 1; }); await this.run(1.6, () => { sim.input.stick = [0, 0.62]; this.aim(0.35, -0.05); }); this.tidy(); },
+  // On the way back along the hook of the pier, low sun: a song begins, and where they all are.
+  { ...mine, id: '1003-song', date: '2026-06-20T19:50:00-05:00', save: { xp: 2720, camera: third }, weather: { temp: 76, feels: 76, wind: 6 }, settings: { fov: 62 },
+    async setup() {
+      await R.go(2312, 790, 2.1); await this.luck(93); const M = sim.game.music; M.box.songs.forEach((s, i) => { if (i % 3) sim.store.data.counts[`song:${s.id}`] = 1; }); this.song = M.box.songs.find((s) => sim.store.data.counts[`song:${s.id}`] && /lake|light|walk/i.test(s.title)) ?? M.box.songs[1];
+      await this.run(1.6, () => this.go(0)); this.tidy();
+    },
+    go(t) { sim.input.stick = [0, 0.62]; this.aim(2.1 + 0.16 * t, -0.03); },
     frame(t) {
-      if (t < 0.85) { sim.input.stick = [0, 0.62]; this.aim(0.35 - 0.05 * t, -0.05); } else sim.input.stick = [0, 0];
-      this.at(t, 0, () => { const M = sim.game.music; M.title(M.box.songs.find((s) => sim.store.data.counts[`song:${s.id}`])); }); this.at(t, 0.85, () => sim.game.pages.open('music'));
+      if (t < 0.85) this.go(t); else sim.input.stick = [0, 0];
+      this.at(t, 0, () => sim.game.music.title(this.song)); this.at(t, 0.85, () => { sim.game.music.box.now = this.song; sim.game.pages.open('music'); });
     } },
 
   // Part after part goes, until only the city is left.
-  { ...mine, id: '1004-screen', date: '2026-06-20T20:00:00-05:00', save: { xp: 2720, camera: third }, weather: { temp: 76, feels: 76, wind: 6 },
-    async setup() { await R.go(1262, -2300, -2.4); await this.luck(94); await this.run(1.5); this.tidy(); this.n = 0; },
-    parts: [['showClock'], ['showSign', 'showGrid', 'showArea'], ['showXp'], ['minimap']],
-    frame(t) { const n = Math.floor((t - 0.2) / 0.25 + 1.02); if (n > this.n && this.parts[n - 1]) { this.n = n; for (const k of this.parts[n - 1]) sim.settings[k] = false; sim.game.applySettings(); } this.aim(-2.4 - 0.05 * t, -0.03); } },
+  { ...mine, id: '1004-screen', date: '2026-06-20T20:00:00-05:00', save: { xp: 2720, camera: third }, weather: { temp: 76, feels: 76, wind: 6 }, settings: { fov: 62 },
+    async setup() { await R.go(2312, 790, 2.24); await this.luck(94); await this.run(1.6, () => this.go(0)); this.tidy(); this.n = 0; },
+    go(t) { sim.input.stick = [0, 0.62]; this.aim(2.24 + 0.1 * t, -0.03); },
+    parts: [['showClock'], ['showSign', 'showGrid'], ['showArea'], ['showXp'], ['minimap']],
+    frame(t) { this.go(t); const n = Math.floor(t / 0.25 + 0.02); if (n > this.n && this.parts[n - 1]) { this.n = n; for (const k of this.parts[n - 1]) sim.settings[k] = false; sim.game.applySettings(); } } },
 
   // The same city on a phone.
   { ...mine, id: '1005-phone', date: '2026-06-20T20:05:00-05:00', save: { xp: 2740, camera: third }, weather: { temp: 75, feels: 75, wind: 6 }, line: [[2041.44, 1190.54], [2047.67, 1260.45], [2052.76, 1299.91], [2069.44, 1392.22], [2100.81, 1541.99]],
