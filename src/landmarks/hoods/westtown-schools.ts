@@ -11,12 +11,15 @@ const B = M.BRICK, CUT = M.CONCRETE, ALL: XZ[] = [[0, 1], [0, -1], [1, 0], [-1, 
 /** Wall of one edge from y0 to y1, and a band of stone along it. */
 const wall = (S: Shape, l: number, y0: number, y1: number, c: number, code: number = B, x = 0, z = 0) => S.quad([x, y0, z + l / 2], [x, y0, z - l / 2], [x, y1, z - l / 2], [x, y1, z + l / 2], c, code);
 const band = (S: Shape, l: number, y: number, h: number, d: number, c: number, code: number = CUT, z = 0) => S.box(d / 2, y + h / 2, z, d, h, l + d * 2, c, code, 'k');
-/** `n` windows side by side as one group with a sill and a lintel of stone. */
-function group(S: Shape, z: number, y: number, n: number, w: number, h: number, o: Win & { gap?: number; x?: number; seed?: number } = {}) {
-  const { gap = 0.22, x = 0, seed = z + y, trim = 0xcdbf9f } = o, step = w + gap, all = n * step - gap; for (let i = 0; i < n; i++) win(S, x + 0.01, y, z - all / 2 + w / 2 + i * step, w, h, { cols: 1, rows: 2, sill: false, frame: 0x2a2a2c, ...o, lit: rnd(seed * 3 + i) > 0.5 });
-  // Shades, pulled down more or less, as in every school.
-  for (let i = 0; i < n; i++) { const q = z - all / 2 + w / 2 + i * step, v = rnd(seed * 5 + i * 3); if (v < 0.42 || o.lit === false) continue; const lo = y + h * (v > 0.8 ? 0.3 : 0.55); S.quad([x + 0.035, lo, q + w / 2 - 0.06], [x + 0.035, lo, q - w / 2 + 0.06], [x + 0.035, y + h - 0.05, q - w / 2 + 0.06], [x + 0.035, y + h - 0.05, q + w / 2 - 0.06], v > 0.6 ? 0xd9d3bd : 0xc3c2b6); }
-  S.box(x + 0.07, y - 0.11, z, 0.16, 0.22, all + 0.3, trim, CUT, 'k'); S.box(x + 0.05, y + h + 0.15, z, 0.12, 0.3, all + 0.3, trim, CUT, 'k');
+/** `n` windows side by side as one group with a sill and a lintel of stone: one sheet of glass, posts between them, a rail across, and shades that are pulled
+ *  down more or less, as in every school. `mull` is the colour of what stands between two of them. */
+function group(S: Shape, z: number, y: number, n: number, w: number, h: number, o: Win & { gap?: number; x?: number; seed?: number; mull?: number; /** On a side toward yards: flat stone, no depth. */ flat?: boolean } = {}) {
+  const { gap = 0.22, x = 0, seed = z + y, trim = 0xcdbf9f, frame = 0x2a2a2c, glass = 0x2c353b, mull = frame, rows = 2 } = o, step = w + gap, all = n * step - gap, a = z - all / 2, sheet = (z0: number, z1: number, y0: number, y1: number, e: number, c: number, m = 0) => S.quad([x + e, y0, z1], [x + e, y0, z0], [x + e, y1, z0], [x + e, y1, z1], c, m);
+  sheet(a, a + all, y, y + h, 0.02, glass, rnd(seed * 3) > 0.45 ? M.WINDOW : M.GLASS);
+  for (let i = 0; i < n; i++) { const v = rnd(seed * 5 + i * 3); if (v < 0.42) continue; const lo = y + h * (v > 0.8 ? 0.3 : 0.55); sheet(a + i * step, a + i * step + w, lo, y + h, 0.03, v > 0.6 ? 0xd9d3bd : 0xc3c2b6); }
+  for (let i = 1; i < n; i++) sheet(a + i * step - gap, a + i * step, y, y + h, 0.06, mull, mull === frame ? 0 : B); for (const e of [a, a + all]) sheet(e - 0.05, e + 0.05, y, y + h, 0.055, frame); for (let i = 1; i < rows; i++) sheet(a, a + all, y + (h * i) / rows - 0.035, y + (h * i) / rows + 0.035, 0.05, frame);
+  if (o.flat) { sheet(a - 0.15, a + all + 0.15, y - 0.22, y, 0.04, trim, CUT); sheet(a - 0.15, a + all + 0.15, y + h, y + h + 0.3, 0.04, trim, CUT); return; }
+  S.box(x + 0.07, y - 0.11, z, 0.16, 0.22, all + 0.3, trim, CUT, 'klr'); S.box(x + 0.05, y + h + 0.15, z, 0.12, 0.3, all + 0.3, trim, CUT, 'klr');
 }
 /** Letters without a board, on stone or brick. `px` stays small, long names are drawn wide. */
 const letters = (p: Place, t: string, x: number, y: number, z: number, w: number, h: number, c: string, o: { font?: string; weight?: number; lit?: boolean } = {}) => p.board(w, h, (q, W, H) => { q.clearRect(0, 0, W, H); write(q, t, W / 2, H / 2, W * 0.98, H * 0.9, c, { font: SERIF, weight: 700, ...o }); }, x, y, z, { on: true, cut: true, px: 60 });
@@ -28,9 +31,9 @@ export function trinityHigh(k: Kit) {
   const RED = 0xa5604b, STONE = 0xcfc3ab, FRAME = 0x35383a, H = 15.9, F = [4.35, 8.05, 11.75];
   house(k, { ring: TRINITY, y: 5.05, h: H, wall: RED, side: RED, to: ALL, parapet: 0.9, coping: STONE }, (S, l, i, p) => {
     wall(S, l, -1, H, RED); band(S, l, 3.35, 0.32, 0.12, STONE); band(S, l, 14.75, 0.24, 0.1, STONE); band(S, l, H - 0.12, 0.2, 0.14, STONE); band(S, l, -0.3, 0.75, 0.1, STONE);
-    const front = i === 12, bay = 4.1, n = Math.floor((l - 0.8) / bay), w = Math.min(1.12, (bay - 0.9) / 3);
+    const front = i === 12, yard = i > 0 && i < 11, bay = 4.1, n = Math.floor((l - 0.8) / bay), w = Math.min(1.12, (bay - 0.9) / 3);
     if (l < 3.4) return;
-    for (let j = 0; j < n; j++) { const z = -l / 2 + (l * (j + 0.5)) / n; if (front && Math.abs(z) < 5.6) continue; F.forEach((y, f) => group(S, z, y, 3, w, 2.35, { trim: STONE, frame: FRAME, seed: i * 7 + j + f * 5 })); group(S, z, 0.95, 3, w, 1.65, { trim: STONE, frame: FRAME, glass: 0x23282b, seed: i + j }); S.box(0.14, 9.2, z - l / n / 2, 0.28, 11.4, 0.5, RED, B, 'kb'); S.box(0.16, 15, z - l / n / 2, 0.34, 0.5, 0.6, STONE, CUT, 'k'); }
+    for (let j = 0; j < n; j++) { const z = -l / 2 + (l * (j + 0.5)) / n; if (front && Math.abs(z) < 5.6) continue; F.forEach((y, f) => group(S, z, y, 3, w, 2.35, { trim: STONE, frame: FRAME, flat: yard, seed: i * 7 + j + f * 5 })); group(S, z, 0.95, 3, w, 1.65, { trim: STONE, frame: FRAME, flat: yard, glass: 0x23282b, seed: i + j }); S.box(0.14, 9.2, z - l / n / 2, 0.28, 11.4, 0.5, RED, B, 'kb'); S.box(0.16, 15, z - l / n / 2, 0.34, 0.5, 0.6, STONE, CUT, 'k'); }
     if (front) tower(S, p, STONE, RED, FRAME, F);
   });
 }
@@ -58,7 +61,7 @@ export function peabody(k: Kit) {
   house(k, { ring: PEABODY, y: 5.4, h: H, wall: CLAY, side: CLAY, to: ALL, parapet: 1.2, coping: CLAY }, (S, l, i, p) => {
     wall(S, l, G, 15.9, RED); wall(S, l, -1, G, STONE, M.STONE, 0.1); band(S, l, G - 0.1, 0.24, 0.2, STONE); band(S, l, -0.4, 0.9, 0.24, 0xc4b591, M.ROCK); wall(S, l, 16.4, H, CLAY, B, 0.12); band(S, l, 15.85, 0.3, 0.2, WHITE); band(S, l, 16.15, 0.3, 0.42, WHITE); band(S, l, H - 0.22, 0.24, 0.24, CLAY, 0);
     const m = Math.round(l / 0.9); for (let j = 0; j < m; j++) S.box(0.17, 17.2, -l / 2 + (l * (j + 0.5)) / m, 0.1, 0.62, 0.5, 0x8e3f30, 0, 'k');
-    const one = (z: number, n: number, o: { w?: number } = {}) => { const w = o.w ?? 1.25; F.forEach((y, f) => group(S, z, y, n, w, h, { trim: STONE, gap: 0.34, seed: z + f * 3 + i })); group(S, z, 1.25, n, w * 0.92, 1.9, { trim: STONE, x: 0.1, gap: 0.44, seed: z }); };
+    const one = (z: number, n: number, o: { w?: number } = {}) => { const w = o.w ?? 1.25; F.forEach((y, f) => group(S, z, y, n, w, h, { trim: STONE, gap: 0.34, mull: RED, seed: z + f * 3 + i })); group(S, z, 1.25, n, w * 0.92, 1.9, { trim: STONE, x: 0.1, gap: 0.44, mull: STONE, seed: z }); };
     if (i === 3) { for (const z of [12.2, 8.6, 5.2]) one(z, 1); one(-9.4, 4); portal(S, p, RED, CLAY, STONE, F, h); return; }
     if (l < 3) return; if (l < 8) { one(l / 4.2, 1, { w: 1.05 }); one(-l / 4.2, 1, { w: 1.05 }); return; } const n = Math.max(1, Math.round(l / 8)); for (let j = 0; j < n; j++) one(-l / 2 + (l * (j + 0.5)) / n, 3 + (l / n > 8.4 ? 1 : 0));
     // The side entrance: a stone porch with a round door at the foot of the middle bay.
@@ -69,7 +72,7 @@ function portal(S: Shape, p: Place, RED: number, CLAY: number, STONE: number, F:
   const d = 0.55, w = 3.75, X = d; p.bump(0, d + 0.25, -w, w, -1, 9); S.box(d / 2, 13.2, 0, d, 9.4, w * 2, RED, B, 'k'); S.box(d / 2 + 0.05, 4, 0, d + 0.1, 10, w * 2 + 0.2, STONE, M.STONE, 'k'); S.box(d / 2 + 0.1, 8.75, 0, d + 0.3, 0.26, w * 2 + 0.5, STONE, CUT, 'k');
   // The parapet steps up over it, with a row of little arches.
   S.box(d / 2 - 0.3, 18, 0, d + 0.8, 2.6, w * 2, CLAY, B, 'k'); for (const s of [1, -1]) { S.box(d / 2, 10.5, s * (w - 0.1), d + 0.36, 15.5, 0.5, RED, B, 'kb'); S.box(d / 2, 19, s * (w - 0.1), d + 0.7, 1.4, 0.8, CLAY, B); } for (let j = 0; j < 9; j++) S.box(X + 0.06, 18.1, -2.8 + j * 0.7, 0.14, 1.3, 0.24, 0x9a4a38, 0, 'k'); S.box(X + 0.1, 19.2, 0, 0.3, 0.2, w * 2, 0x9a4a38, 0, 'k'); S.box(X + 0.02, 15.95, 0, 0.3, 0.55, w * 2 + 0.3, 0xeceae2, CUT, 'k');
-  F.forEach((y, f) => group(S, 0, y + (f ? 0 : 0.35), 3, 1.25, h, { trim: STONE, gap: f ? 0.42 : 0.6, x: X + (f ? 0 : 0.1), seed: f * 3 }));
+  F.forEach((y, f) => group(S, 0, y + (f ? 0 : 0.35), 3, 1.25, h, { trim: STONE, gap: f ? 0.42 : 0.6, mull: f ? RED : STONE, x: X + (f ? 0 : 0.1), seed: f * 3 }));
   S.box(X + 0.05, 12.05, 0, 0.12, 0.85, 5.6, 0x9a4a38, 0, 'k'); letters(p, 'ELIZABETH PEABODY', X + 0.13, 12.05, 0, 5, 0.55, '#5c241b');
   // Round doorway: rings of stone, a pair of brown doors with a fan of panels over them.
   const R = 1.65, sp = 1.7, N = 14, x = X + 0.12, P = (t: number, r: number, u: number) => [u, sp + Math.sin(t) * r, Math.cos(t) * r]; S.quad([x, -0.5, R], [x, -0.5, -R], [x, sp, -R], [x, sp, R], 0x6a3b26, M.BOARDS); S.box(x + 0.02, 1.1, 0, 0.06, 3, 0.08, 0x3a2016); for (const z of [-0.8, 0.8]) S.quad([x + 0.02, 1.35, z + 0.32], [x + 0.02, 1.35, z - 0.32], [x + 0.02, 1.95, z - 0.32], [x + 0.02, 1.95, z + 0.32], 0x2b3136, M.GLASS);
@@ -173,14 +176,14 @@ export function roweOld(k: Kit) {
     wall(S, l, -1, H, BROWN); band(S, l, 3.45, 0.2, 0.1, STONE); band(S, l, -0.3, 0.55, 0.08, STONE); if (l < 3) return;
     const front = i === 10, half = l / 2, door = front ? 3.4 : 0, spans: [number, number][] = front ? [[door, half], [-half, -door]] : [[-half, half]];
     for (const [a, b] of spans) {
-      const n = Math.max(1, Math.round((b - a) / 7.6)), s = (b - a) / n; for (let j = 0; j < n; j++) bay(S, a + s * (j + 0.5), s, i * 5 + j);
+      const n = Math.max(1, Math.round((b - a) / 7.6)), s = (b - a) / n; for (let j = 0; j < n; j++) bay(S, a + s * (j + 0.5), s, i * 5 + j, i < 6 || i > 14);
       for (let j = 0; j <= n; j++) { const z = a + s * j; S.box(0.24, 6, z, 0.48, 13.4, 0.95, BROWN, B, 'kb'); S.box(0.27, 12.75, z, 0.6, 0.35, 1.1, STONE, CUT, 'k'); S.box(0.15, 14.4, z, 0.3, 3.2, 0.95, BROWN, B, 'kb'); S.box(0.17, 16.05, z, 0.42, 0.32, 1.1, STONE, CUT, 'k'); S.box(-0.05, H + 0.35, z, 0.5, 0.8, 1.5, BROWN, B, 'b'); S.box(-0.05, H + 0.8, z, 0.62, 0.18, 1.7, STONE, CUT); }
     }
     if (front) porch(S, p, BROWN, STONE);
   });
   /** One bay: two pairs of sashes on every floor, small windows of the basement under them. */
-  function bay(S: Shape, z: number, s: number, seed: number) {
-    const w = Math.min(3, (s - 1.5) / 2), off = w / 2 + 0.14; for (const e of [off, -off]) { S.box(0.03, 7.6, z + e, 0.06, 1.15, w, PANEL, 0, 'k'); for (const [f, y] of [4.15, 8.2, 12.05].entries()) group(S, z + e, y, 2, w / 2 - 0.11, 2.75, { trim: f === 1 ? PANEL : STONE, frame: FRAME, seed: seed + f * 3 + e }); for (const q of [-0.25, 0.25]) win(S, 0.02, 0.9, z + e + q * w, 1, 1.6, { cols: 1, rows: 2, frame: FRAME, trim: STONE, lit: rnd(seed + e + q) > 0.6 }); }
+  function bay(S: Shape, z: number, s: number, seed: number, flat: boolean) {
+    const w = Math.min(3, (s - 1.5) / 2), off = w / 2 + 0.14; for (const e of [off, -off]) { S.box(0.03, 7.6, z + e, 0.06, 1.15, w, PANEL, 0, 'k'); for (const [f, y] of [4.15, 8.2, 12.05].entries()) group(S, z + e, y, 2, w / 2 - 0.11, 2.75, { trim: f === 1 ? PANEL : STONE, frame: FRAME, flat, seed: seed + f * 3 + e }); group(S, z + e, 0.9, 2, 1, 1.6, { gap: w * 0.5 - 1, mull: BROWN, frame: FRAME, trim: BROWN, flat: true, seed: seed + e }); }
     S.box(0.08, 14.95, z, 0.18, 0.28, s - 0.9, STONE, CUT, 'k'); S.box(0.08, 11.2, z, 0.18, 0.24, s - 0.9, STONE, CUT, 'k');
   }
 }
