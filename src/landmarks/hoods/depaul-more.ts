@@ -99,3 +99,35 @@ export function corcoran(k: Kit) {
   });
   const q = k.at(-167, -527.4, -Math.PI / 2, k.ground(-166, -524)), S = q.draw; q.box(2.1, 3.15, 0, 4.2, 0.45, 11, blk, 0); S.box(2.1, 3.42, 0, 4.5, 0.1, 11.3, 0x8d8678); for (let i = 0; i < 6; i++) { const z = -5.2 + i * 2.08; q.box(4.0, 1.5, z, 0.16, 3.1, 0.16, blk, 0, 'b'); if (i < 5) S.box(3.4, 2.6, z + 1.04, 0.28, 0.6, 0.28, 0xffc98a, M.LAMP); } light(S, 0.05, 1, 5, 2.7, { cols: 5, rows: 1, frame: blk, glass: 0x5a4a38, lit: 1, sill: false, x: 0.06 });
 }
+
+/** A parking house: brick piers with sloped caps over a foot of concrete, dark openings behind bars, small ones under the roof. */
+function parking(k: Kit, R: XZ[], y: number, H: number, levels: number, way: (i: number, z: number) => boolean) {
+  const br = 0x6f4238, con = 0xbcb7aa, dk = 0x1d2022, step = (H - 2.4) / levels;
+  body(k, { ring: R, y, h: H, wall: br, parapet: 0.9, coping: con }, (S, l, i) => {
+    brick(S, l, H, br); const n = Math.round(l / 6.2), u = l / n; course(S, H - 0.1, l, 0.3, con, 0.12);
+    spots(l, n).forEach((z) => {
+      const w = u - 1.0, open = way(i, z); if (!open) S.box(0.1, 0.4, z, 0.2, 2.2, u, con, CUT, 'klrb'); face(S, 0.03, z - w / 2, z + w / 2, open ? -0.4 : 1.5, 3.4, dk); if (open) { S.box(0.12, 3.6, z, 0.3, 0.6, u - 0.4, con, CUT, 'k'); S.box(0.2, 3.1, z, 0.1, 0.3, 2.6, 0xe0b83a, 0, 'k'); }
+      for (let f = 0; f < levels; f++) { const a = 3.9 + f * step, top = f === levels - 1; if (top) { for (const e of [-w / 4, w / 4]) { face(S, 0.03, z + e - w * 0.2, z + e + w * 0.2, a + 0.5, a + step * 0.62, dk); S.box(0.05, a + step * 0.62 + 0.15, z + e, 0.12, 0.3, w * 0.42, con, CUT, 'klrt'); } } else { face(S, 0.03, z - w / 2, z + w / 2, a, a + step * 0.62, dk); S.box(0.05, a - 0.12, z, 0.14, 0.24, w + 0.2, con, CUT, 'klrb'); for (let b = 1; b < 4; b++) face(S, 0.06, z - w / 2, z + w / 2, a + b * step * 0.155 - 0.04, a + b * step * 0.155 + 0.04, 0x3f3a38); } for (const e of [-w / 4, 0, w / 4]) if (!top) face(S, 0.05, z + e - 0.06, z + e + 0.06, a, a + step * 0.62, 0x3f3a38); }
+      for (const e of [-w / 4, 0, w / 4]) if (!open) face(S, 0.05, z + e - 0.05, z + e + 0.05, 1.5, 3.4, 0x3f3a38);
+    });
+    for (let j = 0; j <= n; j++) { const z = -l / 2 + u * j, t = H - step * 0.72; S.box(0.17, 0.9, z, 0.34, 3.0, 1.0, con, CUT, 'kb'); S.box(0.14, (2.4 + t) / 2, z, 0.28, t - 2.4, 0.8, br, B, 'kb'); S.quad([0.3, t - 0.1, z + 0.42], [0.3, t - 0.1, z - 0.42], [0, t + 0.7, z - 0.42], [0, t + 0.7, z + 0.42], con, CUT); }
+  });
+}
+export const garage = (k: Kit) => parking(k, [[-288.31, -551.6], [-286.85, -480.1], [-248.6, -480.8], [-250, -552.3]], k.ground(-291, -516), 9.8, 2, (i, z) => i === 0 && z < -26 && z > -33);
+export function clifton(k: Kit) { parking(k, [[-647.63, -547.36], [-645.73, -469.99], [-607.77, -470.48], [-610.95, -548.33]], k.ground(-606, -510), 16.2, 4, (i, z) => i === 2 && z > 8 && z < 21); deck(k); }
+
+/** The older half of the School of Music: upright strips of brick and dark glass between fins of concrete, a dark band under the roof. */
+export function strips(k: Kit) {
+  const R: XZ[] = [[12.45, -585.69], [13.05, -564.37], [60.29, -565.4], [60.64, -548.75], [74.85, -549.16], [74.01, -587.15]], H = 11.6, con = 0xb5ab98, br = 0x835044, dk = 0x20262a;
+  body(k, { ring: R, y: k.ground(44, -590), h: H, wall: con, code: CUT, parapet: 0.4, coping: 0x4a4642 }, (S, l, i) => {
+    brick(S, l, H, con, CUT); course(S, H - 0.15, l, 0.35, 0x4a4642, 0.4); course(S, 3.5, l, 0.8, con, 0.2); course(S, 0, l, 0.9, con, 0.24); if (l < 3) return; const n = Math.round(l / 1.55), u = l / n;
+    for (let j = 0; j < n; j++) { const a = -l / 2 + u * j + 0.2, b = a + u - 0.4, g = j % 2 > 0; face(S, 0.03, a, b, 4.0, H - 1.9, g ? dk : br, g ? M.GLASS : B); face(S, 0.03, a, b, H - 1.5, H - 0.5, dk, M.GLASS); face(S, 0.03, a, b, 0.6, 3.0, g ? dk : br, g ? M.GLASS : B); if (g) face(S, 0.05, a, b, 7.1, 7.4, 0x3a3f42); }
+    for (let j = 0; j <= n; j++) S.box(0.2, H / 2 - 0.1, -l / 2 + u * j, 0.4, H - 0.4, 0.34, con, CUT, 'kbt'); if (i === 4) { S.box(1.2, 3.3, 0, 2.6, 0.3, 7, con, CUT); light(S, 0.05, 0, 5.6, 2.9, { cols: 6, rows: 1, frame: dk, glass: 0x565040, lit: 1, sill: false, x: 0.42 }); }
+  });
+}
+
+/** Mayer School on Clifton: the way in under a flat roof of concrete, the name, a sign and a flag in the yard before it. */
+export function mayer(k: Kit) {
+  const p = k.wall(-608.72, -288.81, -610.14, -368.68), S = p.draw, z = -1.5; S.box(0.1, 1.9, z, 0.2, 4.2, 8.6, 0xcfc6b2, CUT, 'kb'); light(S, 0.12, z, 5.6, 2.8, { cols: 6, rows: 1, frame: 0x8f9698, glass: 0x4f5a5e, lit: 1, sill: false, x: 0.2 }); p.box(1.6, 3.5, z, 3.2, 0.32, 9.4, 0xd6cfbf, CUT); for (const s of [1, -1]) { p.box(2.8, 1.6, z + s * 4.2, 0.22, 3.6, 0.22, 0x5b6468, 0, 'b'); }
+  letters(p, 'OSCAR MAYER SCHOOL', 0.23, 4.5, z, 6.6, 0.55, '#4a4438');
+}

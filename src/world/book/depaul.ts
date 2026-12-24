@@ -40,4 +40,5 @@ export const depaul: Page[] = [
   { at: [-370, -231], what: 'Byrne Hall, 2219 N Kenmore, 1907: grey stone, curved gables', kind: 'civic', is: 'college', floors: 5, base: 1.2, high: 21.2, wall: 0xaca696, round: true, made: true },
   { at: [-324, -245], what: 'St. Vincent de Paul Church, 1010 W Webster, 1897: grey stone, two towers', kind: 'church', arch: 'round', wall: 0xaca696, made: true },
   { at: [-286, -1236], what: 'St. George, 2701 N Sheffield: dark brick, a steep roof of slate, gables with round windows', kind: 'church', arch: 'round', high: 14, wall: 0x6f4a3e, round: true, made: true },
+  { at: [-619, -324], what: 'Oscar Mayer School, 2250 N Clifton, 1959: two storeys of brick and wide aluminium windows, after the survey of the school board; the colour of the brick is a guess', kind: 'civic', is: 'school', floors: 2, base: 0.4, wall: 0x8d5a40, round: true, trim: 'limestone', frame: 'grey', win: 'class', head: 'none', top: 'stone', edge: 'none', marks: ['belt'], made: true, flat: true },
 ];
