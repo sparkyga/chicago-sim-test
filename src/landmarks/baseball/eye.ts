@@ -47,3 +47,12 @@ export class Eye {
   /** Give the lens back. */
   release() { const st = this.g.stage; st.zoom = 0; st.lens(); this.g.rig.cut(); }
 }
+const { abs, atan, atan2, cos, hypot, max, min, PI, sin, tan } = Math, D = PI / 180;
+/** The ball and the place where it comes down in one picture, as far as a lens of `most` degrees allows; the ball before all. So one sees the park below it, and whether it will do. */
+export function both(eye: V, b: V, to: V, aspect: number, least: number, most: number): { at: V; fov: number } {
+  const way = (p: V) => [atan2(p.x - eye.x, eye.z - p.z), atan2(p.y - eye.y, hypot(p.x - eye.x, p.z - eye.z))], [ba, be] = way(b), [ta, te] = way(to), turn = atan2(sin(ba - ta), cos(ba - ta));
+  // The lowest quarter of the picture belongs to the panels; on an upright phone they leave only the middle.
+  const [q, p] = aspect < 0.9 ? [0.31, 0.64] : [0.26, 0.90], lo = min(be, te), hi = max(be, te), v = min(most * D, max(least * D, (hi - lo) / (p - q), 2 * atan(tan(min(1.2, abs(turn) / 2 + 7 * D)) / aspect))), h = 2 * atan(tan(v / 2) * aspect);
+  const el = max(be - (p - 0.5) * v, min(lo + (0.5 - q) * v, (lo + hi) / 2 + (0.5 - (p + q) / 2) * v)), off = h / 2 - 6 * D, az = ta + min(turn + off, max(turn - off, turn / 2));
+  return { at: { x: eye.x + 50 * sin(az) * cos(el), y: eye.y + 50 * sin(el), z: eye.z - 50 * cos(az) * cos(el) }, fov: v / D };
+}

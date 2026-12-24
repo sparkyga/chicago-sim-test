@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { lambert } from '../../render/materials';
+import type { Puppet } from '../../anim/puppet';
 import { split } from './cast';
 
 export type V3 = [number, number, number];
@@ -30,9 +31,11 @@ export type Ring = [number, number, number, number, number, number?];
 interface LoftOpts {
   /** Colour by position and normal, instead of one colour. */
   paint?: (x: number, y: number, z: number, nx: number, ny: number, nz: number) => number;
+  /** Draw only from this ring to that one. The others still count for the way the surface looks, so that two pieces of one row meet without an edge. */ only?: [number, number];
   mark?: (x: number, y: number, z: number, ring: number) => [number, number];
   /** Direction the width is measured in at the first ring. */
   side?: V3;
+  /** The last ring lies flat, as the sole of a hoof does. */ flat?: boolean;
 }
 
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -83,6 +86,7 @@ export class Model {
       const a = rings[Math.max(0, i - 1)], b = rings[Math.min(N - 1, i + 1)], d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(d[0], d[1], d[2]) || 1;
       dir.push(d.map((q) => q / l));
     }
+    if (o.flat) dir[N - 1] = [0, -1, 0];
     let s: number[] = o.side ?? (Math.hypot(dir[0][0], dir[0][1]) < 0.05 ? [1, 0, 0] : [0, 0, 1]);
     for (let i = 0; i < N; i++) {
       const u = dir[i], k = s[0] * u[0] + s[1] * u[1] + s[2] * u[2];
@@ -93,8 +97,8 @@ export class Model {
       for (let e = 0; e < n; e++) { const a = (e / n) * Math.PI * 2, c = Math.cos(a) * w, q = Math.sin(a), h = q * (q > 0 ? hu : hd); row.push([x + s[0] * c + t[0] * h, y + s[1] * c + t[1] * h, z + s[2] * c + t[2] * h]); }
       P.push(row);
     }
-    const base = this.v;
-    for (let i = 0; i < N; i++) {
+    const base = this.v, [i0, i1] = o.only ?? [0, N - 1];
+    for (let i = i0; i <= i1; i++) {
       const h = this.hang(skin, i), tip = rings[i][3] < 1e-4;
       for (let e = 0; e <= n; e++) {
         const p = P[i][e % n];
@@ -108,12 +112,12 @@ export class Model {
           if (nn[0] * (p[0] - c[0]) + nn[1] * (p[1] - c[1]) + nn[2] * (p[2] - c[2]) < 0) nn = nn.map((v) => -v);
         }
         this.vert(p, nn, o.paint ? o.paint(p[0], p[1], p[2], nn[0], nn[1], nn[2]) : hex, coat, h, o.mark ? o.mark(p[0], p[1], p[2], i) : [0, 0]);
-        if (i && e) { const q = base + i * (n + 1) + e, b = q - n - 1; this.idx.push(b - 1, q - 1, q, b - 1, q, b); }
+        if (i > i0 && e) { const q = base + (i - i0) * (n + 1) + e, b = q - n - 1; this.idx.push(b - 1, q - 1, q, b - 1, q, b); }
       }
     }
     // Flat ends where the row does not close by itself.
     for (const i of [0, N - 1]) {
-      if (rings[i][3] < 1e-4) continue;
+      if (rings[i][3] < 1e-4 || i < i0 || i > i1) continue;
       const g = i ? 1 : -1, b = this.v, h = this.hang(skin, i), nn = dir[i].map((q) => q * g);
       for (let e = 0; e < n; e++) { const p = P[i][e]; this.vert(p, nn, o.paint ? o.paint(p[0], p[1], p[2], nn[0], nn[1], nn[2]) : hex, coat, h, o.mark ? o.mark(p[0], p[1], p[2], i) : [0, 0]); }
       for (let e = 1; e + 1 < n; e++) if (g > 0) this.idx.push(b, b + e + 1, b + e); else this.idx.push(b, b + e, b + e + 1);
@@ -153,7 +157,8 @@ export class Model {
     return this;
   }
 
-  eyes(joint: string, x: number, y: number, z: number, r: number, hex = 0x17110d) { return this.pair((s) => this.ball(joint, x, y, z * s, r, r, r * 0.8, 6, hex, COAT.EYE)); }
+  /** Both eyes, on a joint of their own, so that they can shut. */
+  eyes(joint: string, x: number, y: number, z: number, r: number, hex = 0x17110d) { return this.joint('eyes', joint, x, y).pair((s) => this.ball('eyes', x, y, z * s, r, r, r * 0.8, 6, hex, COAT.EYE)); }
 }
 
 const PER = 64; // joints per row of the texture
@@ -173,44 +178,20 @@ export function freeze(b: Beast, size: number, code = CARVED) {
   return o;
 }
 
-/** One animal in the world: a place, and the turn of every joint. */
+/** One animal in the world: a place, and its bones as they are now, seen from there. Size 0 is not there at all. */
 export class Beast {
   x = 0; y = 0; z = 0;
   /** Turn as in Shape.at: 0 points east, a quarter turn north. */
   a = 0;
   pitch = 0; roll = 0; size = 1;
-  /** Three turns per joint: pitch (front up), yaw (to the left), roll. */
-  readonly turn: Float32Array;
-  /** Shift of the whole body before it is turned: forward, up, right. */
-  readonly shift: V3 = [0, 0, 0];
-  constructor(readonly model: Model, readonly first: number) { this.turn = new Float32Array(model.joints.length * 3); }
-
-  /** Turn a joint. Missing joints are ignored, so one motion fits many animals. */
-  set(name: string, pitch: number, yaw = 0, roll = 0) { const i = this.model.id[name]; if (i === undefined) return; const t = this.turn; t[i * 3] = pitch; t[i * 3 + 1] = yaw; t[i * 3 + 2] = roll; }
-
+  puppet: Puppet | null = null;
+  constructor(readonly model: Model, readonly first: number) {}
   /** Write the matrix of every joint into the texture. */
   write(T: Float32Array) {
-    const J = this.model.joints, t = this.turn;
-    for (let i = 0; i < J.length; i++) {
-      const j = J[i], root = i === 0, p = root ? this.pitch : t[i * 3], w = root ? this.a : t[i * 3 + 1], r = root ? this.roll : t[i * 3 + 2];
-      const cp = Math.cos(p), sp = Math.sin(p), cw = Math.cos(w), sw = Math.sin(w), cr = Math.cos(r), sr = Math.sin(r);
-      // Yaw about y, then pitch about z, then roll about x.
-      let a0 = cw * cp, a1 = -cw * sp * cr + sw * sr, a2 = cw * sp * sr + sw * cr, b0 = sp, b1 = cp * cr, b2 = -cp * sr, c0 = -sw * cp, c1 = sw * sp * cr + cw * sr, c2 = -sw * sp * sr + cw * cr;
-      const o = at(this.first + i);
-      let tx: number, ty: number, tz: number;
-      if (root) {
-        const s = this.size, [f, u, g] = this.shift;
-        a0 *= s; a1 *= s; a2 *= s; b0 *= s; b1 *= s; b2 *= s; c0 *= s; c1 *= s; c2 *= s;
-        tx = this.x + a0 * f + a1 * u + a2 * g; ty = this.y + b0 * f + b1 * u + b2 * g; tz = this.z + c0 * f + c1 * u + c2 * g;
-      } else {
-        const lx = j.x - (a0 * j.x + a1 * j.y + a2 * j.z), ly = j.y - (b0 * j.x + b1 * j.y + b2 * j.z), lz = j.z - (c0 * j.x + c1 * j.y + c2 * j.z), q = at(this.first + j.up);
-        const A0 = T[q], A1 = T[q + 1], A2 = T[q + 2], B0 = T[q + 4], B1 = T[q + 5], B2 = T[q + 6], C0 = T[q + 8], C1 = T[q + 9], C2 = T[q + 10];
-        tx = A0 * lx + A1 * ly + A2 * lz + T[q + 3]; ty = B0 * lx + B1 * ly + B2 * lz + T[q + 7]; tz = C0 * lx + C1 * ly + C2 * lz + T[q + 11];
-        const [n0, n1, n2, m0, m1, m2, k0, k1, k2] = [A0 * a0 + A1 * b0 + A2 * c0, A0 * a1 + A1 * b1 + A2 * c1, A0 * a2 + A1 * b2 + A2 * c2, B0 * a0 + B1 * b0 + B2 * c0, B0 * a1 + B1 * b1 + B2 * c1, B0 * a2 + B1 * b2 + B2 * c2, C0 * a0 + C1 * b0 + C2 * c0, C0 * a1 + C1 * b1 + C2 * c1, C0 * a2 + C1 * b2 + C2 * c2];
-        a0 = n0; a1 = n1; a2 = n2; b0 = m0; b1 = m1; b2 = m2; c0 = k0; c1 = k1; c2 = k2;
-      }
-      T[o] = a0; T[o + 1] = a1; T[o + 2] = a2; T[o + 3] = tx; T[o + 4] = b0; T[o + 5] = b1; T[o + 6] = b2; T[o + 7] = ty; T[o + 8] = c0; T[o + 9] = c1; T[o + 10] = c2; T[o + 11] = tz;
-    }
+    if (this.puppet) { if (this.size) this.puppet.write(T, this.first, this.x, this.y, this.z); return; }
+    // Carved from one piece: every joint goes the same way.
+    const k = this.size, cp = Math.cos(this.pitch) * k, sp = Math.sin(this.pitch) * k, c = Math.cos(this.a), s = Math.sin(this.a), cr = Math.cos(this.roll), sr = Math.sin(this.roll);
+    for (let j = 0; j < this.model.joints.length; j++) { const o = at(this.first + j); T[o] = c * cp; T[o + 1] = s * sr * k - c * sp * cr; T[o + 2] = c * sp * sr + s * cr * k; T[o + 3] = this.x; T[o + 4] = sp; T[o + 5] = cp * cr; T[o + 6] = -cp * sr; T[o + 7] = this.y; T[o + 8] = -s * cp; T[o + 9] = s * sp * cr + c * sr * k; T[o + 10] = c * cr * k - s * sp * sr; T[o + 11] = this.z; }
   }
 }
 /** Offset of a joint's matrix: three texels side by side. */

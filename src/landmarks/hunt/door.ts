@@ -149,7 +149,7 @@ export function door(g: Game) {
     const keys = LOCKS.map(() => { const k = solid(keyShape()); k.visible = false; k.rotation.order = 'YXZ'; wing.add(k); return k; });
     B.block([[-0.05, -HW - 0.24], [face, -HW - 0.24], [face, HW + 0.24], [-0.05, HW + 0.24]], -0.3, top + H1 + 0.25);
 
-    const goat = new GoatActor(), rest: [number, number] = [0.92, 1.95];
+    const goat = new GoatActor((u, v) => (u > 0.35 ? h(u, v) : Math.max(h(u, v), top - 0.02))), rest: [number, number] = [0.92, 1.95];
     B.post(rest[0], rest[1], 0.32, -0.3, 1.2);
     const body = B.solids.posts[B.solids.posts.length - 1], solidGoat = (on: boolean) => { body.y1 = on ? y + 1.2 : -1e3; };
 
@@ -185,7 +185,7 @@ export function door(g: Game) {
       const n = keysHeld(g);
       if (n < 3) g.prompts.offer({ label: 'Try the door', dist: d, act: () => { audio.play('step-metal'); audio.play('nope', 0.5); g.hud.say(`Three locks. You have ${n === 1 ? '1 key' : n ? `${n} keys` : 'no keys'}.`, 4); } });
       else g.prompts.offer({ label: 'Turn the three keys', dist: d, act: begin });
-    }, dispose() { scene = null; } });
+    }, dispose() { scene = null; goat.dispose(); } });
 
     /** Put everything where it will stay. */
     function settle() { setDoor(1, stall.uGlow.value); inLocks(); if (!here || goat.x < 0.6) place(true); else home = false; goat.duck = 0; hold = 60; scene = null; }

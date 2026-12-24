@@ -7,13 +7,15 @@ export interface Need {
   fish?: string;
   /** A best result in a small game: at least `at`, or at most `at` where fewer is better. */
   best?: string; at?: number; low?: boolean;
+  /** Something kept in `counts` of the save, for what is given before its quest is over. */
+  count?: string;
   /** Shown while it is locked. `???`, or nothing at all, hides the name as well, for what belongs to a secret. */
   text?: string;
   /** For gestures: not on the wheel at all until it is earned. */
   hush?: boolean;
 }
 /** Has the player got there? */
-export const earned = (n: Need | undefined, d: Save) => !n || (n.hunt ? d.door : n.fish ? !!d.fish.got[n.fish] : n.quest ? !!d.quests[n.quest] : n.best ? (n.low ? (d.best[n.best] ?? 1e9) <= (n.at ?? 0) : (d.best[n.best] ?? 0) >= (n.at ?? 0)) : (n.xp ?? 0) <= d.xp);
+export const earned = (n: Need | undefined, d: Save) => !n || (n.hunt ? d.door : n.fish ? !!d.fish.got[n.fish] : n.quest ? !!d.quests[n.quest] : n.count ? !!d.counts[n.count] : n.best ? (n.low ? (d.best[n.best] ?? 1e9) <= (n.at ?? 0) : (d.best[n.best] ?? 0) >= (n.at ?? 0)) : (n.xp ?? 0) <= d.xp);
 
 export interface Item { id: string; name: string; color: number; need?: Need; art?: 'flag' | 'ketchup' | 'dibs' | '606' | 'goat' | 'stripe' | 'goby' | 'golden' | 'bags' | /** Brought by a module, see anim/wardrobe.ts. */ 'own'; sleeves?: 'long' }
 

@@ -3,17 +3,11 @@ import type { World } from '../../../world/world';
 import { inCut, inField, isDirt } from '../ground';
 import { BASKET } from '../outfield';
 import { FENCE, FOUL, POLES, diamondY, fieldY, toHome, type P3 } from '../plan';
-import { DIRT, GRASS, R, SEATS, SNOW, STREET, deflect, type Ball, type Ground, type Surroundings } from '../../baseball/flight';
+import { DIRT, GRASS, R, SEATS, SNOW, STREET, deflect, type Ball, type Ground } from '../../baseball/flight';
+import type { Event, Rules } from '../../baseball/venue';
 
 /** The ballpark as a ball meets it: ivy, basket, brick, seats, and the streets beyond.
  *  On the field everything comes from the plan, so a forecast costs little and always agrees with the ball. */
-export type Event =
-  /** Off the ivy, or down into the basket. */ 'ivy' | 'basket'
-  /** Over the wall between the poles, and off one of them. */ | 'over' | 'pole'
-  /** First touch of the ground: in play, or not. */ | 'fair' | 'foul'
-  /** Past the outer edge of the building. */ | 'street'
-  /** Something hard: the brick in foul ground, a seat, a board, a house. */ | 'thud';
-
 interface Edge { ax: number; az: number; bx: number; bz: number; ha: number; hb: number; /** Points to the field. */ nx: number; nz: number; l: number }
 const edges = (line: P3[], flip: number): Edge[] => line.slice(1).map(([bx, bz, hb], i) => { const [ax, az, ha] = line[i], l = Math.hypot(bx - ax, bz - az); return { ax, az, bx, bz, ha: fieldY(ax, az) + ha, hb: fieldY(bx, bz) + hb, nx: (-(bz - az) / l) * flip, nz: ((bx - ax) / l) * flip, l }; });
 /** Both run so that the field lies on the right-hand side of the outfield wall and on the left of the foul wall. */
@@ -30,7 +24,7 @@ function cross(e: Edge, out: number, x0: number, z0: number, x1: number, z1: num
 export const fair = (x: number, z: number) => { const [f, r] = toHome(x, z); return f > 0 && Math.abs(r) <= f; };
 
 /** A ball in the park. `say` hears what happens to it. Without a world it only knows the field, for forecasts. */
-export class Park implements Surroundings {
+export class Park implements Rules {
   wind: [number, number] = [0, 0];
   /** Set when the ball has left the field over a wall. */
   gone = false;
