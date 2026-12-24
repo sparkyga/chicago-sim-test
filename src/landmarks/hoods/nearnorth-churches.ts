@@ -84,19 +84,19 @@ export function annunciation(k: Kit) {
 
 // ------------------------------------------------------------ St. Joseph ----
 /** 1107 North Orleans, 1878 and changed since: brown-yellow brick under a wide hipped roof, a round choir toward the trains. The old spire is gone; the bell hangs in a plain tower
- *  of concrete with a grid of openings. The west front is a guess, no photo shows it. */
+ *  of concrete with a grid of openings, in the middle of a smooth front. */
 export function joseph(k: Kit) {
   const p = k.wall(1061.4, 1958, 1061.9, 1979.9, 5.1), D = p.draw, br = 0xb39869, tr = 0xcfc4a8, W = 10.6, L = 44, EA = 10.6, RI = 18.6, roof = 0x5d4a42;
   p.box(-L / 2, EA / 2 - 0.5, 0, L, EA + 1, W * 2, br, B, 'tb'); pitched(D, [0, 0], [-L, 0], W, EA, RI, roof, M.SHINGLE, { wall: br, wallCode: B, hipB: 8, over: 0.5 }); p.slopes([0, 0], [-L, 0], W, EA, RI, 0); core(D, -L + 0.5, -0.4, W - 0.4, EA - 0.05);
   stage(D, -L, 0, -0.6, EA, 7.4, 7.4, 12, br, B); stage(D, -L, 0, EA - 0.2, 17.6, 7.9, 0.4, 12, roof, M.SHINGLE); p.block(Array.from({ length: 12 }, (_, i): XZ => [-L + Math.cos((i / 12) * Math.PI * 2) * 7.4, Math.sin((i / 12) * Math.PI * 2) * 7.4]), -0.5, EA);
   for (const e of [-2, -1, 0, 1, 2]) { const a = Math.PI + (e * Math.PI) / 6 + Math.PI / 12, r = 7.4 * Math.cos(Math.PI / 12); p.frame(-L + Math.cos(a) * r, 0, -Math.sin(a) * r, a); light(D, 0.02, 4, 0, 1.4, 5, { trim: tr, tone: e + 2 }); } p.frame();
   sides(p, W, parts(-3, -L + 2, 7), (E, i) => { light(E, 0.02, 3.4, 0, 1.9, 5.6, { trim: tr, tone: i }); E.box(0.25, 4.2, 2.9, 0.6, 9.4, 0.8, br, B, 'kb'); E.quad([0.55, 8.9, 3.3], [0.55, 8.9, 2.5], [0, 9.8, 2.5], [0, 9.8, 3.3], tr); E.box(0.12, EA - 0.3, 0, 0.3, 0.4, 5.9, tr, CUT, 'k'); });
-  // West front: gable with a round window, a doorway of stone.
-  for (const s of [1, -1]) bar(D, [0.05, EA, s * (W + 0.1)], [0.05, RI + 0.3, 0], 0.5, tr, CUT); D.box(0.06, 0.4, 0, 0.24, 1.6, W * 2, tr, CUT, 'kb'); light(D, 0.02, 7.4, 0, 3.2, 6.4, { trim: tr }); for (const z of [-5, 5]) light(D, 0.02, 3.6, z, 1.4, 4.6, { trim: tr, tone: 3 });
-  p.box(1.4, 2.6, 0, 2.8, 6, 5.8, br, B, 'tb'); D.box(1.4, 5.7, 0, 3.2, 0.4, 6.2, tr, CUT); for (const z of [-1.05, 1.05]) { D.box(2.84, 1.35, z, 0.08, 2.7, 1.7, 0x5a3420, M.BOARDS, 'kb'); D.box(2.89, 1.6, z, 0.04, 1.4, 0.5, 0x2f3940, M.WINDOW, 'k'); } D.box(2.9, 2.95, 0, 0.3, 0.3, 4.4, tr, CUT, 'k'); cross(D, 2.95, 0, 3.6, 1.6, 0xc9a24a, G, Q);
-  // The bell tower at the north-west corner.
-  const X = -3.2, Z = W - 1.4, h = 3, st = 0xc6bca4, T = 25; p.box(X, T / 2 - 0.5, Z, h * 2, T + 1, h * 2, st, CUT, 'b');
-  around(p, X, Z, h, (E) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) sheet(E, -1.95 + i * 1.05, -1.95 + i * 1.05 + 0.72, 19 + j * 1.05, 19 + j * 1.05 + 0.74, 0x3a3732, 0, 0.02); for (const z of [-h + 0.15, h - 0.15]) E.box(0.05, T / 2, z, 0.16, T, 0.32, 0xd2c9b2, CUT, 'kb'); E.box(0.06, T - 0.1, 0, 0.2, 0.3, h * 2 + 0.2, 0xd2c9b2, CUT, 'k'); }); cross(D, X, Z, T, 1.8, 0x8d8c82, G, Q);
+  // West front, from two views from the air: a smooth cream gable, a dark strip of glass from the ground to the roof, and beside it the plain bell tower with a round-arched doorway at its foot.
+  const FR = 0xe2d9c0; for (const [x, t] of [[0.03, 1], [-0.45, -1]] as const) { D.quad([x, -0.8, W * t], [x, -0.8, -W * t], [x, EA, -W * t], [x, EA, W * t], FR, CUT); D.tri([x, EA, W * t], [x, EA, -W * t], [x, RI + 0.5, 0], FR, CUT); } for (const s of [1, -1]) bar(D, [-0.2, EA + 0.05, s * (W + 0.05)], [-0.2, RI + 0.7, 0], 0.5, 0xd2c9b2, CUT);
+  const X = 1.35, Z = -0.55, h = 1.75, w = 2.95, st = 0xd6ccb2, T = 25, box = (y: number, n: number) => D.box(X, y + n / 2, Z, h * 2, n, w * 2, st, CUT, 'b'); box(-0.8, T + 0.8); p.block(rect(-0.3, X + h, Z - w, Z + w), -0.5, T);
+  sheet(D, Z + w + 0.15, Z + w + 1.5, 0.3, 14.6, 0x27313a, M.WINDOW, 0.06); for (let i = 1; i < 9; i++) sheet(D, Z + w + 0.15, Z + w + 1.5, 0.3 + i * 1.6, 0.4 + i * 1.6, 0x4a4d50, 0, 0.08);
+  for (const [a, e, m] of [[0, X + h, w], [Math.PI, h - X, w], [Q, w, h], [-Q, w, h]] as const) { const side = Math.abs(a) === Q; if (side) p.frame(X, 0, Z - Math.sign(a) * w, a); else p.frame(a ? X - h : e, 0, Z, a); const n = side ? 3 : 4, g = side ? 0.95 : 1.12; for (let i = 0; i < n; i++) for (let j = 0; j < 5; j++) sheet(D, (i - (n - 1) / 2) * g - 0.34, (i - (n - 1) / 2) * g + 0.34, 19 + j * 1.05, 19.74 + j * 1.05, 0x3a3732, 0, 0.02); D.box(0.06, T - 0.1, 0, 0.2, 0.3, m * 2 + 0.2, 0xe2d9c0, CUT, 'k'); } p.frame();
+  cross(D, X, Z, T, 1.8, 0x8d8c82, G, Q); p.frame(X + h, 0, Z, 0); light(D, 0.02, 0.1, 0, 2.6, 5.4, { trim: 0xe9e2cf, plain: 0x22262a }); for (const z of [-0.6, 0.6]) D.box(0.1, 1.3, z, 0.06, 2.5, 1.1, 0x5a3420, M.BOARDS, 'kb'); D.box(0.6, 0, 0, 1.2, 0.3, 4.2, tr, CUT, 'b'); p.frame();
 }
 
 // ------------------------------------------------- Church of the Ascension ----
