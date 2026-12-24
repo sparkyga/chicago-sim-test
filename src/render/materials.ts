@@ -68,6 +68,8 @@ export const U = {
   /** Something as large as a block that hangs over the city, a hand (landmarks/table): its middle, x, height and z, and how dark its shadow is; which way it points, cosine and sine. */
   uOver: { value: new THREE.Vector4(0, 0, 0, 0) },
   uOverD: { value: new THREE.Vector2(1, 0) },
+  /** A flock that covers the sky, going west: how much of the sun it takes, and the metres it has flown. See landmarks/plates/flock.ts. */
+  uFlock: { value: new THREE.Vector2(0, 0) },
 };
 
 interface Patch {
@@ -131,6 +133,7 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         reflectedLight.directDiffuse *= rm.a;
         if (uOver.w > 0.0) { float o = overhead(vWP); reflectedLight.directDiffuse *= 1.0 - o; reflectedLight.indirectDiffuse *= 1.0 - 0.22 * o; }
+        if (uFlock.x > 0.0) { float o = flocked(vWP); reflectedLight.directDiffuse *= 1.0 - o; reflectedLight.indirectDiffuse *= 1.0 - 0.3 * uFlock.x; }
         reflectedLight.indirectDiffuse = reflectedLight.indirectDiffuse * rm.a + diffuseColor.rgb * rm.rgb * (0.76 + 0.20 * n.y + 0.07 * n.x);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += glow + beam(diffuseColor.rgb, n);\n${p.glow ?? 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, max(vWP.y - 9.0, 0.0));'}`)
       .replace('#include <fog_fragment>', 'gl_FragColor.rgb = fogged(gl_FragColor.rgb, vWP);');

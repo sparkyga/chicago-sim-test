@@ -1,0 +1,24 @@
+/* A brass plate on a bench, read by whoever has just sat down: src/landmarks/plates/plate.ts. */
+.brassplate { position: fixed; left: 50%; bottom: max(15vh, calc(env(safe-area-inset-bottom) + 84px)); width: min(660px, 90vw); transform: translateX(-50%); z-index: 5; pointer-events: none; animation: brassin .7s .15s cubic-bezier(.2,.7,.3,1) backwards; transition: opacity .7s, transform .7s; }
+.brassplate canvas { display: block; width: 100%; height: auto; border-radius: 5px; box-shadow: 0 1px 0 #ffe9ae88 inset, 0 2px 3px #0008, 0 14px 30px #0006; }
+.brassplate::after { content: ''; position: absolute; inset: 0; border-radius: 5px; background: linear-gradient(105deg, transparent 42%, #fff4cf66 49%, #fff9e499 51%, transparent 58%) no-repeat -60% 0 / 260% 100%; animation: brassshine 2.4s .9s ease-in-out both; }
+.brassplate.gone { opacity: 0; transform: translateX(-50%) translateY(10px); }
+@keyframes brassin { from { opacity: 0; transform: translateX(-50%) translateY(26px) rotateX(35deg); } }
+@keyframes brassshine { from { background-position: 135% 0; } to { background-position: -45% 0; } }
+@media (max-height: 460px) { .brassplate { width: min(460px, 52vw); bottom: 12px; } }
+@media (max-width: 520px) { .brassplate { bottom: max(30vh, 220px); } }
+@media (prefers-reduced-motion: reduce) { .brassplate, .brassplate::after { animation: none; } .brassplate::after { display: none; } }
+
+.rubbings { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin: 8px 0 14px; }
+.rubbings figure { margin: 0; }
+.rubbings canvas { display: block; width: 100%; height: auto; border-radius: 3px; box-shadow: 0 1px 4px #0003; }
+.rubbings figcaption { margin-top: 5px; font-size: .86em; opacity: .8; }
+
+/* A note out of a basket: src/landmarks/plates/basket.ts. */
+.motherslip { position: fixed; left: 50%; bottom: max(16vh, calc(env(safe-area-inset-bottom) + 90px)); width: min(380px, 74vw); transform: translateX(-50%) rotate(-2.4deg); z-index: 5; pointer-events: none; animation: slipin .55s cubic-bezier(.2,.8,.3,1) backwards; transition: opacity .6s, transform .6s; }
+.motherslip canvas { display: block; width: 100%; height: auto; filter: drop-shadow(0 2px 2px #0005) drop-shadow(0 12px 18px #0006); }
+.motherslip.gone { opacity: 0; transform: translateX(-50%) translateY(14px) rotate(-1deg); }
+@keyframes slipin { from { opacity: 0; transform: translateX(-50%) translateY(40px) rotate(7deg); } }
+@media (max-height: 460px) { .motherslip { width: min(250px, 34vw); bottom: 14px; } }
+@media (max-width: 520px) { .motherslip { bottom: max(30vh, 220px); } }
+@media (prefers-reduced-motion: reduce) { .motherslip { animation: none; } }

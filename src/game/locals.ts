@@ -89,6 +89,8 @@ export class Locals {
   figure(l: Local): Person | undefined { return this.shown.get(l); }
   /** Somebody who does not talk, drawn along with the locals: no mark, not in the journal. Whoever adds them moves them, and takes them away with `dismiss`. */
   extra(p: Partial<Person> & { x: number; y: number; z: number }) { return this.people.add(p); }
+  /** Put something into the frame of a bone (`B` in anim/rig.ts) of one of those, for what they wear. False while they are too far away to have bones. */
+  wear(q: Person, bone: number, o: THREE.Object3D) { return this.people.onBone(q, bone, o); }
   dismiss(q: Person) { this.people.remove(q); }
 
   private around(l: Local) {

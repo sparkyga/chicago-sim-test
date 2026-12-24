@@ -4,7 +4,7 @@ import type { World } from '../../world/world';
 import { P as PROP } from '../../world/build/props';
 import { at, CROSS, CROSS_LIT, redLeft, WALK, type BusStop, type Net, type Path } from './net';
 import type { Car, Traffic } from './traffic';
-import { shutIn, type Shut } from './closed';
+import { KEPT, shutIn, type Shut } from './closed';
 
 /** People on foot live within FAR metres and shrink out of sight over the last few. */
 export const FAR = 158;
@@ -150,7 +150,7 @@ export class Walkers {
       if (a.px) for (let i = 0; i < a.px.length; i++) {
         if (a.pt[i] !== PROP.BENCH) continue;
         const X = c.x0 + a.px[i] * k, Z = c.z0 + a.py[i] * k, g = (a.pa[i] / 256) * Math.PI * 2, cs = Math.cos(g), sn = Math.sin(g);
-        if (Math.hypot(X - x, Z - z) > FAR - 8) continue;
+        if (Math.hypot(X - x, Z - z) > FAR - 8 || KEPT.some((k) => Math.hypot(k[0] - X, k[1] - Z) < 1)) continue;
         for (const o of [-0.45, 0.45]) { const sx = X + 0.06 * cs + o * sn, sz = Z - 0.06 * sn + o * cs; this.seats.push(old.find((s) => Math.hypot(s.x - sx, s.z - sz) < 0.05) ?? { x: sx, z: sz, y: 0, yaw: g - Math.PI / 2, who: null }); }
       }
     }
