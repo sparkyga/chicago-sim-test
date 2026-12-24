@@ -43,6 +43,7 @@ const BUILD: Build[] = [
  *  of the band (where the next, simpler shape takes over) and its thickness, and picture coordinates, kind and how easily
  *  the wind moves it. Leaves have no thickness: there these numbers are the way out from the middle of their clump. */
 export interface Shape { v: number[]; n: number }
+/** Kinds of corner. Needles have the number of their tier behind the point, two hundredths each. */
 export const WOOD = 0, LEAF = 1, TWIG = 2, NEEDLE = 3;
 
 /** One detail level: how many clumps (and whether they are round), limbs and twigs. Every species fills the same places, so that they share one index list. */
@@ -179,7 +180,7 @@ export function broadleaf(k: number, variant: number, level: number): Shape {
     if (L.plain) mine.forEach((t) => OCT.forEach((d, j) => { const a = Math.atan2(d[2], d[0]), s: [number, number, boolean] = j === 2 ? [0, 0, false] : j === 3 ? [0, 0, true] : [1, a, false], p = onTier(t, s); put(p, 0, s[2] ? [0, -1, 0] : unit([Math.cos(a + t.turn) * (0.3 + s[0]), 0.55, Math.sin(a + t.turn) * (0.3 + s[0])]), s[2] ? 0.15 : 0.18 + 0.82 * s[0], p, 0, (a + t.turn) / 6.2832, s[2] ? 2 : 1 - s[0], NEEDLE, p[1] * p[1] * 0.5); }));
     else    mine.forEach((t, i) => { for (let j = 0; j < (L.fine ? 42 : 12); j++) {
       const s = tierAt(j), p = onTier(t, s), a = s[1] + t.turn, to = level === 1 ? onTier(next[i >> 1], s) : j < 12 ? p : mix(onTier(t, tierAt(MID[j - 12][0])), onTier(t, tierAt(MID[j - 12][1])), 0.5);
-      put(p, 0, s[2] ? [0, -1, 0] : unit([Math.cos(a) * (0.3 + s[0]), 0.55, Math.sin(a) * (0.3 + s[0])]), s[2] ? 0.15 : 0.18 + 0.82 * Math.max(0, (s[0] - 0.45) / 0.55) ** 0.8, to, 0, a / 6.2832, s[2] ? 2 : 1 - s[0], NEEDLE, p[1] * p[1] * 0.5);
+      put(p, 0, s[2] ? [0, -1, 0] : unit([Math.cos(a) * (0.3 + s[0]), 0.55, Math.sin(a) * (0.3 + s[0])]), s[2] ? 0.15 : 0.18 + 0.82 * Math.max(0, (s[0] - 0.45) / 0.55) ** 0.8, to, 0, a / 6.2832, s[2] ? 2 : 1 - s[0], NEEDLE + i * 0.02, p[1] * p[1] * 0.5);
     } });
   } else if (L.plain) lobes.forEach((l, i) => OCT.forEach((d, j) => { const p = corner(l, j); leaf(l, turned(d, l.s), p, i, p); }));
   else lobes.forEach((l, i) => {

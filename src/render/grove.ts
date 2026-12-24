@@ -60,7 +60,7 @@ function material(uniforms: Record<string, { value: unknown }>) {
     name: 'grove', uniforms: { ...G, ...NOISE, ...uniforms, uBark: { value: bark } },
     vHead: `${READ}\n${YEAR}\nvarying vec2 vP;\nflat varying float vKind, vTone, vFull, vMuch, vSort;\nflat varying vec3 vLeaf, vBit;\nvarying float vShade, vAway, vThin;\nvarying vec3 vOut;`,
     vNormal: 'vec3 gp, gn, gf; vec4 gm, gw; float gs, gd, gt; vec3 go; grow(gp, gn, gm, gw, gs, gf, gd, go, gt); vec3 objectNormal = gn;',
-    vBegin: `transformed = gp; vP = gm.xy; vKind = gm.z; vTone = gw.y; vSort = gw.x; vShade = gs; vAway = gd; vOut = go; vThin = gt;
+    vBegin: `transformed = gp; vP = gm.xy; vKind = gm.z; vTone = gw.y; vSort = gw.x; vShade = gs; vAway = gd; vOut = gm.z > 2.5 ? gp - gf : go; vThin = gt;
       { vec4 l = wear(gw.x, gw.y, 0), b = wear(gw.x, gw.y, 1); vLeaf = l.rgb; vFull = l.a; vBit = b.rgb; vMuch = b.a; }
       bool gone = gm.z > 0.5 && gm.z < 1.5 && vFull < 0.02;
       #ifdef HAZE
@@ -103,9 +103,19 @@ function material(uniforms: Record<string, { value: unknown }>) {
         // Leaves break up the outline.
         if (vKind < 1.5) {
           float edge = abs(dot(normalize(vOut), V)), near = 1.0 - smoothstep(36.0, 70.0, vAway), fine = 1.0 - smoothstep(14.0, 38.0, vAway), k = vnoise3(vWP * 7.0) * 0.6 + 0.4 * vnoise3(vWP * 15.0);
-          vec3 tilt; vec4 s = leafage(vWP, facet, vSort > 6.5 && vSort < 7.5 ? 1.5 : 2.3, tilt); // single leaves
+          vec3 tilt; vec4 s = leafage(vWP, facet, vSort > 10.5 ? 1.0 : vSort > 6.5 && vSort < 7.5 ? 1.5 : 2.3, tilt); // single leaves, or tufts of needles
           if (s.g < 0.5 || edge + 0.30 * s.r * fine < (0.08 + 0.85 * k * k) * near + 0.30 * k * (1.0 - near) + 0.12 * fine || k > 0.70 + 0.012 * vAway && n.y < 0.3) discard;
           g = mix(mix(g, smoothstep(0.25, 0.75, k), 0.55 * near), s.r * 1.25 - 0.15, 0.62 * fine); lean = mix(lean, lean * 0.7 + tilt * 0.8, fine);
+        }
+        float fir = 1.0;
+        if (vKind > 2.5) { // a spruce close by: every tier ends in the tips of its branches, and those are full of needles
+          float near = 1.0 - smoothstep(26.0, 56.0, vAway), tier = floor((vKind - 3.0) * 50.0 + 0.5), way = atan(vOut.z, vOut.x) / 6.2832, u = way * 23.0 + tier * 0.37 + vTone * 9.0, f = abs(fract(u) - 0.5) * 2.0, id = h21(vec2(mod(floor(u), 23.0), tier)), in_ = vP.y;
+          if (in_ < 1.5) {
+            float cut = (0.03 + (0.12 + 0.16 * id) * pow(f, 1.4) + 0.05 * vnoise(vec2(way * 170.0, tier + in_ * 9.0))) * near;
+            if (in_ < cut) discard;
+            float comb = vnoise(vec2(way * 250.0 + in_ * 14.0 * sign(fract(u) - 0.5), in_ * 11.0 + tier * 3.0));
+            fir = mix(1.0, (0.72 + 0.34 * (1.0 - f)) * (0.66 + 0.62 * comb), near); lean += near * vec3(comb - 0.5, 0.2 * (0.5 - f), id - 0.5) * 0.7;
+          }
         }
         #endif
         #ifdef FRAY
@@ -122,9 +132,13 @@ function material(uniforms: Record<string, { value: unknown }>) {
         if (vKind < 1.5) glow += vLeaf * uSunCol * (0.16 * pow(max(dot(-V, uSunDir), 0.0), 3.0) + 0.05) * (0.4 + g) * vShade * (1.0 - uSnow * 0.5);
         if (vSort > 9.5) { // evergreens: needles, snow on the boughs, and on some of them lights
           if (vKind > 2.5) {
-            c *= 0.80 + 0.34 * vnoise(vec2(vP.x * 60.0, vWP.y * 2.0));
+            float way = atan(vOut.z, vOut.x) / 6.2832;
+            c *= 0.80 + 0.34 * vnoise(vec2(way * 60.0, vWP.y * 2.0));
+            #ifdef RAG
+            c *= fir;
+            #endif
             n.y += 0.22 * step(0.0, n.y); // the boughs carry snow although they slope
-            hold = vP.y > 1.5 ? 0.0 : 0.56 + 0.34 * smoothstep(0.75, 0.05, vP.y) * 0.8 - 0.35 * vnoise(vec2(vP.x * 40.0, vWP.y * 1.5));
+            hold = vP.y > 1.5 ? 0.0 : 0.56 + 0.34 * smoothstep(0.75, 0.05, vP.y) * 0.8 - 0.35 * vnoise(vec2(way * 40.0, vWP.y * 1.5));
           } else hold = 0.78;
           if (uFest > 0.0 && fract(vTone * 7.31) < 0.42 && vP.y < 1.5) {
             vec3 q = vWP * 2.6, i = floor(q), f = fract(q) - 0.5; float r = h31(i);
