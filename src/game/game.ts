@@ -527,7 +527,7 @@ export class Game {
 
   /** Count distance by way of travel, with a little XP for it. */
   private travel() {
-    const P = this.player, d = Math.hypot(P.x - this.lastAt[0], P.z - this.lastAt[1]), on = this.garage.def?.id ?? '';
+    const P = this.player, d = Math.hypot(P.x - this.lastAt[0], P.z - this.lastAt[1]), own = this.garage.def, on = own && this.unlocked(own) ? own.id : ''; // a borrowed one stays at the race
     if (on !== this.store.data.ride) { this.store.data.ride = on; this.store.touch(); }
     if (d < 8) return;
     this.lastAt = [P.x, P.z];

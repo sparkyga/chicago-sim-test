@@ -58,6 +58,9 @@ for (const [one, f] of Object.entries(FIRST)) for (const [two, g] of Object.entr
 // Out of a building by the map, and at once on a bike.
 { const [x, z] = plan.at(39.5, 24); let no = 0; for (let k = 0; k < 6; k++) { await s.put(x, z, 0, 6); s.run(0.3 + k * 0.023); const was = !!G.inside; G.arrive(-364.4, -3120, Math.PI / 2); s.tap('Digit1'); if (!was || !G.garage.riding) no++; G.garage.forget(); }
   t.ok(!no, `whoever comes out of the ballpark by the map gets a bike at once${no ? `, but not ${no} of 6 times` : ''}`); }
+// The page can be closed in the middle of a race on a jet ski that was only lent. Whoever comes back must not be refused it and swim.
+{ const xp = store.data.xp; store.data.xp = 0; G.races.begin('waves', false); for (let i = 0; i < 3000 && G.races.on?.state !== 'run'; i++) { s.frame(1 / 30); if (i % 10 === 0) await pause(); } s.hold(['KeyW'], 4);
+  t.ok(G.garage.def?.id === 'jetski' && !G.unlocked(G.garage.def) && store.data.ride === '', `a borrowed vehicle is not kept in the save (on the ${G.garage.def?.id}, kept "${store.data.ride}")`); store.data.xp = xp; await home(); }
 t.ok(!fails.length, `${Object.keys(FIRST).length} things to carry or to time, each with ${Object.keys(SECOND).length} others${some(fails)}`);
 t.ok(!wrong.length, `nothing stays in the hands where hands are needed${some(wrong)}`);
 t.ok(!left.length, `a teleport ends all of it${some(left)}`);
