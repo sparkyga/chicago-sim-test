@@ -183,9 +183,9 @@ module.exports = [
       const a = think((b) => (b.state === 'rest' && b.x > 6.3 ? Math.abs(b.x - 6.75) + 0.6 * Math.abs(b.z) : 99), 0); this.first = a;
       press(a[1], a[2] + 1); for (let i = 0; i < 600; i++) { sim.advance(1 / 30, 1 / 30); const q = G.act?.peek(); if (!q || (q.phase === 'aim' && q.state === 'rest')) break; }
       sim.advance(1.2, 1 / 30);
-      const b = think((q, s) => (q.state === 'in' ? Math.abs(s - 1.15) : 99), 0); this.second = b; this.n = b[2];
+      const b = think((q, s) => (q.state === 'in' ? Math.abs(s - 0.75) : 99), 0); this.second = b; this.n = b[2];
       this.yaw = h.a - b[1] - Math.PI / 2; P.yaw = this.yaw; sim.advance(0.5, 1 / 30); P.yaw = this.yaw;
-      if (this.n > 6) { R.keys('Space'); sim.advance((this.n - 7) / 30, 1 / 30); } this.wait = 6 - Math.min(6, this.n); this.left = 7; // the ball drops at a second and a half
+      if (this.n > 6) { R.keys('Space'); sim.advance((this.n - 7) / 30, 1 / 30); } this.wait = 6 - Math.min(6, this.n); this.left = 7; // the ball drops at a second and a half: time runs slower beside the cup
     },
     frame(t) { if (!t) this.camera(0); if (this.left > -2) sim.player.yaw = this.yaw; if (this.wait-- <= 0) R.keys('Space'); if (--this.left <= 0) { R.keys(); this.wait = 99; } },
     camera(t) { const y = this.K.base[3], [a, b, h, c, d, e] = this.way([[0, 10.05, -0.66, 0.42, 6.4, 0.1, 0.71], [2, 9.9, -0.54, 0.38, 6.4, 0.14, 0.68]], t), p = this.C.toWorld(this.h, a, b), q = this.C.toWorld(this.h, c, d); const o = sim.stage.scene.getObjectByName('lawn-dots')?.instanceMatrix; if (o) { o.array.fill(0, 0, 14 * 16); o.needsUpdate = true; } R.look([p[0], y + h, p[1]], [q[0], y + e, q[1]], 54); }, // the ball, without the aiming dots
