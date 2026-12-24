@@ -45,19 +45,22 @@ Object.assign(window, {
   },
   /** Somebody at the controls for `s` seconds: walks to the X, looks at the ring, shoots in the gold. For films of a game. */
   hands(s) {
-    const G = K.goat, h = (H.round ?? { hoop: C.hoops[0] }).hoop;
+    const G = K.goat, h = (H.round ?? { hoop: C.hoops[0] }).hoop, set = (k, on) => { if (on !== sim.input.held(k)) sim.input.set(k, on); };
     for (let t = 0; t < s; t += 1 / 60) {
-      const c = G.called, act = H.round === G && (G.phase === 'answer' || G.phase === 'call'), d = (a) => Math.atan2(Math.sin(a), Math.cos(a)); let go = false;
-      if (H.round === G) {
-        const runs = /layup|dunk/.test(G.style ?? ''), to = G.phase === 'answer' && !runs && c && !G.on(c) ? [c.x, c.z] : null, far = Math.hypot(P.x - h.x, P.z - h.z);
-        const want = to ? Math.atan2(P.x - to[0], P.z - to[1]) : runs && act && far < 5 && !window.back ? Math.atan2(h.x - P.x, h.z - P.z) : Math.atan2(P.x - h.x, P.z - h.z);
-        P.yaw += Math.max(-0.07, Math.min(0.07, d(want - P.yaw))); go = !!to || (runs && act && H.state !== 'load');
+      const c = G.called, act = H.round === G && (G.phase === 'answer' || G.phase === 'call'), d = (a) => Math.atan2(Math.sin(a), Math.cos(a)), far = Math.hypot(P.x - h.x, P.z - h.z), runs = act && /layup|dunk/.test(G.style ?? ''), v = Math.hypot(P.vx, P.vz); let go = false, fast = false;
+      if (H.round === G && H.state !== 'load') {
+        // For a run: out to six metres first, then at the ring. For a call of one's own: two steps out.
+        const call = G.phase === 'call' && H.state === 'hands';
+        if (!runs && !call) window.out = false; else if (call ? far < 2.2 : far < 3 && v < 2) window.out = true; else if (far > (call ? 4 : 6)) window.out = false;
+        const to = G.phase === 'answer' && !runs && c && !G.on(c) ? [c.x, c.z] : null, want = to ? Math.atan2(P.x - to[0], P.z - to[1]) : window.out ? Math.atan2(h.x - P.x, h.z - P.z) : Math.atan2(P.x - h.x, P.z - h.z);
+        P.yaw += Math.max(-0.07, Math.min(0.07, d(want - P.yaw))); go = !!to || window.out || (runs && H.state === 'hands'); fast = runs && !window.out;
       }
-      sim.input.set('KeyW', go);
-      if (H.state === 'load') { if (H.move.t > H.move.rise - 0.005) sim.input.set('Space', false); } else sim.input.set('Space', act && H.state === 'hands' && G.ready && Math.abs(d(Math.atan2(P.x - h.x, P.z - h.z) - P.yaw)) < 0.05);
+      set('KeyW', go); set('ShiftLeft', fast);
+      const facing = Math.abs(d(Math.atan2(P.x - h.x, P.z - h.z) - P.yaw)) < 0.05;
+      if (H.state === 'load') { if (H.move.t > H.move.rise - 0.005) set('Space', false); } else set('Space', act && H.state === 'hands' && G.ready && facing && !window.out && (!runs || (!window.out && far < 3.1 && v > (G.style === 'dunk' ? 4 : 2.6))));
       sim.advance(1 / 60, 1 / 60);
     }
-    sim.input.set('Space', false); sim.input.set('KeyW', false);
+    set('Space', false); set('KeyW', false); set('ShiftLeft', false);
   },
   look(yaw, pitch) { P.yaw = yaw; if (pitch !== undefined) P.pitch = pitch; sim.game.rig.cut(); run(0.1); },
 });

@@ -146,6 +146,11 @@ t.ok(g.games.best('hoops') === 48, 'and the old best still stands');
     }
   }
   t.ok(!no.length, `E in the middle of a game asks first${list(no)}`);
+  // A call counts from the court, and from two steps out at least.
+  G.begin(); play(() => G.phase === 'call' && H.state === 'hands', { most: 90 });
+  const tries = [['right under the hoop', G.hoop.x + G.hoop.dx * 1.2, G.hoop.z + G.hoop.dz * 1.2], ['from the grass', ...C.world(C.ends[0] - 2.5, 0)], ['from the grass on the other side', ...C.world(0, C.ends[3] + 2.5)], ['from the court', G.hoop.x + G.hoop.dx * 3, G.hoop.z + G.hoop.dz * 3]].map(([w, x, z]) => { put(x, z, atan2(x - G.hoop.x, z - G.hoop.z)); s.run(0.3); input.set('Space', true); s.run(0.1); const on = H.state === 'load', n = G.turn; input.set('Space', false); s.run(0.6); return [w, on, n]; });
+  H.leave();
+  t.ok(tries.map(([, on]) => on).join() === 'false,false,false,true' && /6 feet/.test(tries[0][2]) && /the court/.test(tries[1][2]), `a call counts from the court only: ${tries.map(([w, on, n]) => `${w} ${on ? 'yes' : `no ("${n}")`}`).join(', ')}`);
 }
 
 // Somebody stops at every possible moment, in every possible way.

@@ -16,6 +16,8 @@ const { sin, cos, atan2, hypot, max, min, abs } = Math;
 const WORD = 'GOAT', space = (label: string) => key('Space', 'Space', label), SHOOT = space('Shoot'), SKIP = space('Skip'), THERE = space('To the X'), WAIT = space('Wait'), STOP = key('KeyE', 'E', 'Stop'), VIEW = key('KeyV', 'V', 'View'), OVER: Key[] = [space('Again'), key('KeyE', 'E', 'Leave'), VIEW];
 /** How close to the X one has to stand. A call has to come from farther out than CLOSE. And the X lies in front of the feet. */
 const REACH = 0.8, CLOSE = 1.8, AHEAD = 0.34;
+/** Metres off the paving from which one may still call: the other one has to get there too. */
+const EDGE = 0.4;
 /** Chalk beside the free throw line, metres out from the hoop: the names, and the letters below them. */
 const NAMES = 2.9, LETTERS = 4.25;
 /** How somebody stands so far: "G-O". */
@@ -80,10 +82,10 @@ export class Goat implements Round {
     if (H.round !== this) return;
     // Where the player may shoot from.
     const c = this.called, d = hypot(P.x - this.hoop.x, P.z - this.hoop.z), held = H.state === 'hands' || H.state === 'load';
-    this.ready = this.phase === 'answer' ? !!c && (runs(c.kind) || this.on(c)) : this.phase === 'call' && (d >= CLOSE || hypot(P.vx, P.vz) > 2.5);
+    this.ready = this.phase === 'answer' ? !!c && (runs(c.kind) || this.on(c)) : this.phase === 'call' && this.court.off(P.x, P.z) < EDGE && (d >= CLOSE || hypot(P.vx, P.vz) > 2.5);
     this.watch.yields = this.phase === 'answer' || this.phase === 'call';
     if (this.phase === 'answer' && c && !runs(c.kind)) this.mark(c, 1, this.on(c) && held ? 1 : 0);
-    if (this.phase === 'call' && H.g.input.hit('Space') && !this.ready && H.state === 'hands') this.turn = 'Your call, but from 6 feet at least';
+    if (this.phase === 'call' && H.g.input.hit('Space') && !this.ready && H.state === 'hands') this.turn = d < CLOSE ? 'Your call, but from 6 feet at least' : 'Your call, but from the court';
     // Their ball comes back by itself, so that the game goes on.
     if (H.state === 'loose' && H.t > 1.4 && H.shots.every((s) => s.by || s.done)) H.back(0.9);
     if (this.phase === 'card') { this.keys = OVER; return; }
@@ -93,7 +95,7 @@ export class Goat implements Round {
     this.note = this.turn; this.title = this.sure > 0 ? H.g.hud.how('E again ends the game', 'Stop again ends the game') : this.stand;
   }
   /** The view goes aside while the regular is on, or one sees nothing but one's own back: to the side where they shoot from. Less on a narrow picture. */
-  get aside() { return this.phase === 'theirs' ? this.lean * min(1.25, 0.45 + 0.5 * this.H.g.stage.camera.aspect) : false; }
+  get aside() { return this.phase === 'theirs' || (this.phase === 'wait' && this.next) ? this.lean * min(1.25, 0.45 + 0.5 * this.H.g.stage.camera.aspect) : false; }
   private lean = -1;
   private turned([x, z]: [number, number]) { const P = this.H.g.player, right = (x - P.x) * cos(P.yaw) - (z - P.z) * sin(P.yaw); if (abs(right) > 0.2) this.lean = right > 0 ? 1 : -1; }
   /** The letters so far: "You G-O, Curtis G". */
