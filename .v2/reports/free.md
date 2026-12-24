@@ -4,17 +4,17 @@ From every place of the map one can stand or swim at, a way leads back to the st
 
 ## Before and after
 
-The same tool for all three (`tests/tools/sweep.mjs`): every level to stand on in half-metre cells, and the real `Player` sent to look for a way out of everything that is not certain. "Now" is the merged map with the new houses, with 60 m beyond the line of the map.
+The same tool for all three (`tests/tools/sweep.mjs`): every level to stand on in half-metre cells, and the real `Player` sent to look for a way out of everything that is not certain. "Now" is the common branch as merged at the very end, with the new houses, with 60 m beyond the line of the map.
 
 | | places without a way out | area | in animal pens |
 |---|---|---|---|
 | V1 | 1,497 | 46,034 m² | 31 |
 | the state I took over | 1,322 | 41,001 m² | 21 |
-| now | **0** | 0 | 18, a keeper lets one out after 4 s |
+| now | **0** | 0 | 16, a keeper lets one out after 4 s |
 
-142,712,099 places are in play. All but 456,209 lead home for certain; the rest hangs together in 8,842 pieces, and the real player got out of every one of them: 8,999 times on foot, 1,323 by a ladder, 1,173 pulling up, 494 over a wall, 484 out of the water, 105 by a step, 62 by a vault, 62 by a door.
+142,716,765 places are in play. All but 455,859 lead home for certain; the rest hangs together in 8,829 pieces, and the real player got out of every one of them: 8,972 times on foot, 1,321 by a ladder, 1,150 pulling up, 494 over a wall, 487 out of the water, 101 by a step, 75 by a vault, 62 by a door.
 
-**The cells miss something, and that is found now too.** A gap between two houses that is hardly wider than a person can lie between two rows of cells. A run with the cells moved by a quarter of a metre found 35 more places. So the sweep has a further part (`gaps`): wherever the middle of a cell has no room for the body, it is pushed out of the walls as the game does it, and the real player starts from there. On the final map that were 78,509 spots and 48,098 searches. 95 gaps had no way out when I first looked, now none. The run with moved cells afterwards found none that this part had not found. The numbers for V1 and for the state I took over are without `gaps`; with it they would be higher.
+**The cells miss something, and that is found now too.** A gap between two houses that is hardly wider than a person can lie between two rows of cells. A run with the cells moved by a quarter of a metre found 35 more places. So the sweep has a further part (`gaps`): wherever the middle of a cell has no room for the body, it is pushed out of the walls as the game does it, and the real player starts from there. On the final map that were 78,498 spots and 48,091 searches. 95 gaps had no way out when I first looked, now none. The run with moved cells afterwards found none that this part had not found. The numbers for V1 and for the state I took over are without `gaps`; with it they would be higher.
 
 | | V1 | now |
 |---|---|---|
@@ -52,7 +52,8 @@ The same tool for all three (`tests/tools/sweep.mjs`): every level to stand on i
 
 - `free` (new, 12 checks, one to two minutes): random blocks, cracks between roofs, banks, docks, boats, vehicles, pens, ladders and doors, others every run; `SIM_SEED` repeats one. It has run with more than 50 seeds, and what that found is fixed. The last eight passed.
 - `tests/tools/sweep.mjs`: the full sweep, 17 minutes on four cores. `walk`, `boats` and `drive` are its phases for people and vehicles.
-- All 132 headless suites on the merged state: 126 passed at once. `falls` had found a mistake of mine (fixed, 12/12), `net`, `odds` and `street-player` failed under load and pass alone, `guests` has runs without a child now and then, and `visit` (somebody walks 1 to 2 cm into a local) fails on the common branch as well. After the last changes `falls`, `seams`, `slips`, `ballpark`, `zoo-walls`, `over-gates` and `street-player` again: all passed. Browser: `walk`, `walls`, `exteriors`, `stream`, `phone`, `ui`, `places`, `zoo`, `races` passed; `street` counts 15 draw calls instead of 12 for cars and people, on the common branch too.
+- On the final state (`f485660e` and the merge before it): the full sweep, `free`, `falls`, `seams`, `slips`, `zoo-walls`, `ballpark`, the data test, types, and in the browser `walk`, `walls`, `phone`, `stream`. All passed.
+- One merge earlier, before the last small changes to climbing, landing and ladders: all 132 headless suites once, and the walkers, boats and vehicles above. 126 suites passed at once. `falls` had found a mistake of mine (fixed), `net`, `odds` and `street-player` failed under load and passed alone, `guests` has runs without a child now and then, and `visit` (somebody walks 1 to 2 cm into a local) failed on the common branch as well. Browser suites from then: `exteriors`, `ui`, `places`, `zoo`, `races` passed; `street` counts 15 draw calls instead of 12 for cars and people, on the common branch too. **The full headless set has not run again since the last merge.**
 - Changed checks, each because it asked for the wrong thing: `exteriors` (browser) counted everything repeated in the harbor as boats, now it asks for boats, 0 in winter, and for cleats and ladders, which stay. `soak` called somebody who climbs out at the drawn edge of a bank "under the ground"; it now compares with the lowest ground within 0.6 m while one climbs.
 
 ## Wrong or approximate, for `LOG.md`
@@ -63,6 +64,7 @@ The same tool for all three (`tests/tools/sweep.mjs`): every level to stand on i
 - Cars in traffic are still plain boxes.
 - A boat that lies in a slot between a dock and a moored boat needs up to 7 seconds of throttle to come out.
 - Phones were only emulated.
+- The full sweep ran on a summer day only. On a winter day with ice I tried 60 places on the harbor slip and all of North Pond, some merges ago: everybody got off.
 
 ## For others
 
