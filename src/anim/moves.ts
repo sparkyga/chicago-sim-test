@@ -16,7 +16,7 @@
  *  Places are metres in the frame of the figure (`rig.ts`): x ahead, y up, z to its right, the ground at 0. Angles are DEGREES. What a key does not say:
  *    hip, R, L, rf, lf    stay as they were. So a foot that is not mentioned stands where it stands.
  *    angles, look         are 0
- *    eR eL, fR fL, pR pL  as a person would do it by itself
+ *    eR eL, fR fL, pR pL  are as they would be by themselves: elbows hang, hands go on from the arm
  *
  *  Feet are given by the BALL of the foot, because that is what a foot turns on: `rf: [x, z, turned to the left, heel up, height off the ground]`. Everything after x and z may be
  *  left out. As long as x and z are the same in two keys the foot is nailed down between them and can only turn on its ball and lift its heel: a golfer's back foot, a batter's pivot.
@@ -177,7 +177,7 @@ export class Move implements Motion {
       const x = new Float64Array(size), put = (at: number, v: readonly (number | undefined)[] | undefined, d: readonly number[], n = d.length) => { for (let e = 0; e < n; e++) x[at + e] = v?.[e] ?? (v ? 0 : was ? was[at + e] : d[e]); };
       put(HIP, k.hip, [0, 0.92, 0]); put(HR, k.R, [0.05, 0.885, 0.265]); put(HL, k.L, [0.05, 0.885, -0.265]); put(RF, k.rf, [0.11, 0.105, -6, 0, 0]); put(LF, k.lf, [0.09, -0.105, 6, 0, 0]); put(AT, k.at, [0, 0, 0]);
       [k.hy, k.hl, k.hs, k.cy, k.cl, k.cs, ...(k.look ?? [])].forEach((v, e) => { x[HA + e] = v ?? 0; });
-      x.set(k.eR ?? [-0.5, -0.8, 0.45], ER); x.set(k.eL ?? [-0.5, -0.8, -0.45], EL);
+      x.set(k.eR ?? [0, 0, 0], ER); x.set(k.eL ?? [0, 0, 0], EL); // nothing: where they hang by themselves
       x[GRIP] = k.gR ?? (k.barR || k.tool ? 0.9 : 0.27); x[GRIP + 1] = k.gL ?? (k.barL ? 0.9 : 0.27);
       for (const [g, at] of GROUPS) { const v = k[g]; if (v) { x.set(v, at); x[at + 3] = 1; } }
       for (const e of this.extra) x.set(k.turn?.[Object.keys(B)[e.bone] as Bone] ?? [0, 0, 0], e.at);
