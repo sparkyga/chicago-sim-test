@@ -4,7 +4,7 @@ While the signs go on, the bass goes down with the sun, step by step. Late (bar 
 one hears what the word was. Then it is out again, and at closing time the letters go the way they came."""
 from studio import *
 
-t = Track("Open Late", bpm=91, key="F# major", seed=92, loud=-18.5, kind="groove", where="busy home:.3", hour="gold night:.7", doing="walk ride", early=True, line="The first letter of the sign has been out for years")
+t = Track("Open Late", bpm=91, key="F# major", seed=92, loud=-18.5, kind="groove", where="busy home:.3", hour="gold night:.7", sky="clear cloud rain:.6 snow:.5 heat:.5", doing="walk ride", early=True, line="The first letter of the sign has been out for years")
 t.tempo((0, 91), (64, 91), (70, 82))
 
 DOWN = "| Bmaj9 | A#m7 | G#m9 | . | Emaj9 | D#m7 | C#9sus4 | . |"
