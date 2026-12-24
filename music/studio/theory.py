@@ -4,7 +4,7 @@
     chord("Gmaj7#11/D")                its notes, its root and its bass
     voicing("Em9", 4, 52, 76, near=v)  four notes in that range that move as little as possible from the last ones
     line("g3 b3:1.5 e4 | d4:3 -")      a melody: name:beats, - is a rest, | must fall on a bar line
-    line("5, 7, 3:2 2", "C major", 4)  the same with steps of a scale. , is an octave lower and ' one higher
+    line("5, 7, 3:2 2", "C major", 4)  the same with steps of a scale. , is an octave lower and ' one higher, 7b and 4# are beside it
 """
 import re
 from dataclasses import dataclass, field, replace
@@ -221,7 +221,7 @@ class Line:
 
 def line(s, key=None, octave=4, meter=4):
     """Read a melody. Tokens: `g#4:1.5` a note and its beats (the beats stay until changed), `-:2` a rest, `d4+a4` together, `!` louder and
-    `?` softer (twice for more), `~` lets it ring, `|` checks that a bar is full. With a key, `5` `b7,` `3'` are steps of its scale."""
+    `?` softer (twice for more), `~` lets it ring, `|` checks that a bar is full. With a key, `5` `7b,` `3'` are steps of its scale (`b4` is always the note b)."""
     tones, at, long = [], 0.0, 1.0
     for tok in s.split():
         if tok == "|":
@@ -237,11 +237,11 @@ def line(s, key=None, octave=4, meter=4):
         body = body.strip("!?~")
         if body not in ("-", "r"):
             for b in body.split("+"):
-                q = re.fullmatch(r"([#b]?)(\d+)([,']*)", b)
+                q = re.fullmatch(r"(\d+)([#b]?)([,']*)", b)
                 if q:
                     if not key:
                         raise ValueError(f"{b!r} is a step of a scale, but no key is given")
-                    m = step(key, int(q[2]), octave) + SIGN[q[1]] + 12 * (q[3].count("'") - q[3].count(","))
+                    m = step(key, int(q[1]), octave) + SIGN[q[2]] + 12 * (q[3].count("'") - q[3].count(","))
                 else:
                     m = pitch(b)
                 tones.append(Tone(at, long, m, v, ring))

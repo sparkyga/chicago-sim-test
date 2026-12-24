@@ -10,7 +10,8 @@ import numpy as np
 from scipy.ndimage import minimum_filter1d
 from scipy.signal import fftconvolve, resample_poly, sosfilt
 
-from .dsp import F, SR, band, db
+from .dsp import F, SR, band, db, soft
+from .rooms import squash
 
 BANDS = 1000 * 2 ** (np.arange(-15, 13) / 3)  # 31 Hz to 16 kHz in thirds of an octave
 _oct = np.array([31.5, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000])
@@ -129,13 +130,22 @@ def finish(x, lufs=-20.0, kind="calm", top=-2.0, say=print):
     mid = 0.5 * (x[0] + x[1])
     x = np.array([mid + side, mid - side], F)
     x, moved = lean(x, kind)
+    x = x * F(db(lufs - loudness(x)))
+    x, eased = squash(x, lufs + 1, 1.6 if kind == "calm" else 1.4, 0.06, 0.9, 8.0)  # so that quiet bars are still heard beside a street
     held = np.ones(1)
     for _ in range(3):
         x = x * F(db(lufs - loudness(x)))
         x, g = limit(x, float(db(top)))
         held = g if g.min() < held.min() else held
-    say(f"master: leaned {moved.min():+.1f} to {moved.max():+.1f} dB towards the reference, peaks held back by {-20 * np.log10(held.min()):.1f} dB at most")
-    return x, moved
+    say(f"master: leaned {moved.min():+.1f} to {moved.max():+.1f} dB towards the reference, loud bars eased by {-eased.min():.1f} dB, peaks held back by {-20 * np.log10(held.min()) + 0.0:.1f} dB at most")
+    return x, moved, float(-20 * np.log10(held.min()))
+
+
+def trim(x, floor=-66.0, more=0.4):
+    """Cut the end where nothing is heard any more."""
+    e = np.abs(x).max(0) > db(floor)
+    n = min(x.shape[1], x.shape[1] - int(e[::-1].argmax()) + int(more * SR))
+    return x[:, :n] * soft(n, 0.001, more)
 
 
 def mp3(x, path, title="", quality=5):

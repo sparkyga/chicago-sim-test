@@ -212,7 +212,7 @@ def crackle(s, r, dust=6.0, hiss=1.0):
     def pop(r):
         k = int(r.uniform(20, 90))
         return np.r_[0, np.hanning(k) * r.choice((-1, 1)) * np.r_[np.ones(k // 2), -0.5 * np.ones(k - k // 2)], 0].astype(F)
-    x = _drops(n, r, dust, pop, 0.8) * 0.35
+    x = 0.09 * np.tanh(_drops(n, r, dust, pop, 0.8) * 0.35 / 0.09)
     turn = 1 + 0.25 * np.sin(TAU * np.arange(n) / SR / 1.8)  # 33 turns a minute
     return band(x, 500, 6000, 1) + hiss * 0.018 * band(noise(n, r, 200, 7000, 1, 2), None, 3000, 1) * turn.astype(F)
 

@@ -449,7 +449,7 @@ def phrase(notes, r, a=0.07, d=0.12, glide=0.035, dip=0.3, vib=(5.0, 12, 0.35), 
         g = np.maximum(g, e * v * (1 - swell + swell * np.sin(np.pi * np.minimum(1, 0.18 + 0.72 * u))))
         wob[i0:i1 + int(d * SR)] = (np.clip((t - t0 - vib[2]) / 0.6, 0, 1) * min(1, s / 0.9))[i0:i1 + int(d * SR)]
     w = np.hanning(int(glide * SR) * 2 + 1)
-    smooth = lambda y, w: np.convolve(np.pad(y, len(w) // 2, "edge"), w / w.sum(), "valid") if len(y) * len(w) < 2e7 else _smooth(y, w)
+    smooth = lambda y, w: np.convolve(np.pad(y, len(w) // 2, "edge"), w / w.sum(), "valid") if len(y) * len(w) < 5e5 else _smooth(y, w)
     p, wob = smooth(p, w), smooth(wob, np.hanning(int(0.09 * SR) * 2 + 1))
     turns = np.cumsum(vib[0] * (1 + 0.06 * drift(n, 0.5, r))) / SR
     v = np.sin(TAU * turns + r.uniform(0, 6)) * wob

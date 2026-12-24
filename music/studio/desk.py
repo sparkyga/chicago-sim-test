@@ -4,8 +4,11 @@ Positions are bars, counted from 0, and may have fractions (2.5 is the middle of
 `level` is how loud a part is when it plays, against the others: 0 is the lead, -8 lies behind it. The desk measures and sets it, so numbers mean the
 same for a thin glass and a thick pad. Everything that is chance has a name and a seed.
 """
+import hashlib
+import multiprocessing as mp
 import time as _time
 from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 
@@ -21,6 +24,62 @@ HOURS = "dawn day gold night late".split()
 SKIES = "clear cloud rain snow storm fog heat".split()
 DAYS = "spring summer autumn winter holidays firstsnow opening".split()
 DOING = "walk ride fish game race".split()
+
+
+KEPT = Path(__file__).resolve().parents[1] / "out" / "kept"  # sounds of parts that did not change since the last time
+_track = None  # what the helpers of render() work on
+
+
+def _source():
+    h = hashlib.sha1()
+    for f in ("dsp", "voices", "drums", "theory", "desk"):
+        h.update((Path(__file__).parent / f"{f}.py").read_bytes())
+    return h.hexdigest()
+
+
+def _make(who):
+    """One part up to its fader, in a process of its own. Gives numbers, and leaves the sound in a file."""
+    t, p, t0 = _track, _track.parts[who], _time.time()
+    key = hashlib.sha1(repr((t._src, t.samples, t.seed, p.name, p.voice, p.spread, p.takes, sorted(p.how.items()), p.events(), [(t.time(a * t.meter), t.time(b * t.meter), f, sorted(h.items())) for a, b, f, h in p.beds])).encode()).hexdigest()[:20]
+    f = KEPT / f"{key}.npy"
+    if f.exists():
+        x = np.load(f)
+        f.touch()
+    else:
+        x = p.sound()
+        KEPT.mkdir(parents=True, exist_ok=True)
+        np.save(KEPT / f"{key}.{who}.tmp.npy", x)
+        (KEPT / f"{key}.{who}.tmp.npy").rename(f)
+    if p.pedal and p.voice in ("felt", "piano"):
+        x = x + through(x, halo()) * F(db(-19))
+    x = band(x, p.low, p.high) if p.high else band(x, p.low)
+    for g in p.fx:
+        x = np.asarray(g(x, p), F)[:, :t.samples]
+    if p.pan:
+        x = pan(x, p.pan)
+    if p.rides:
+        x = x * db(curve(t.samples, [(t.time(b * t.meter), d) for b, d in p.rides])).astype(F)
+    now = master.loudness(x)
+    out = KEPT / f"{key}.{who}.mix.npy"
+    np.save(out, x)
+    return who, str(out), now, clicks(x, [e[0] for e in p.events()]) if p.voice not in ("rain", "crackle", "radiator", "joint", "train") else [], _time.time() - t0
+
+
+def clicks(x, starts, over=13.0):
+    """Moments at which the top of the spectrum jumps for a millisecond though nobody struck anything: a cut wave, a loop that does not close."""
+    y = (band(np.atleast_2d(x).mean(0), 5000, None, 4) ** 2)
+    k = len(y) // 44
+    e = 10 * np.log10(y[:k * 44].reshape(k, 44).mean(1) + 1e-14)
+    if k < 200:
+        return []
+    from scipy.ndimage import percentile_filter
+    top = e.max()
+    around = np.maximum(percentile_filter(e, 94, 81), top - 50)  # the pulses of a bowed string come every few milliseconds and are no clicks
+    at = np.where((e > around + over) & (e > top - 30) & (e > -75))[0] * 44 / SR
+    s = np.sort(np.array(starts)) if len(starts) else np.array([-9.0])
+    i = np.clip(np.searchsorted(s, at + 0.004) - 1, 0, len(s) - 1)
+    at = at[(at - s[i] > 0.05) | (at < s[i] - 0.004)]
+    return [float(a) for j, a in enumerate(at) if not j or a - at[j - 1] > 0.02]
 
 
 def tags(s, known, what):
@@ -68,7 +127,7 @@ class Part:
         self.track, self.name, self.voice, self.level, self.pan = track, name, voice, level, pan
         self.low, self.high, self.loose, self.late, self.pedal, self.spread, self.takes = LOW.get(voice, 140) if low is None else low, high, loose, late, pedal, spread, takes
         self.fx, self.sends, self.how, self.kind, self.why = list(fx), sends or {}, how, VOICES[voice]["kind"], why
-        self.notes, self.rides, self.beds, self._last = [], [], [], {}
+        self.notes, self.rides, self.beds, self._last, self.broken = [], [], [], {}, False
 
     # -------------------------------------------------------------- writing --
     def note(self, bar, m, long=1.0, v=0.5, beat=0.0, **how):
@@ -79,16 +138,15 @@ class Part:
     def play(self, bar, what, v=0.5, key=None, octave=4, up=0, long=1.0, shape=0.006, **how):
         """A melody: text or a Line. `v` may be a curve over the whole line, such as (0.4, 0.6, 0.45). High notes come a little louder, the last a little softer."""
         t = self.track
-        l = line(what, t.key if key is None and any(c.isdigit() and (i == 0 or what[i - 1] in " #b+") for i, c in enumerate(what)) else key, octave, t.meter) if isinstance(what, str) else what
+        l = line(what, t.key if key is None and any(w[0].isdigit() for w in what.replace("+", " ").split()) else key, octave, t.meter) if isinstance(what, str) else what
         if not l.tones:
             return self
         mid = np.mean([e.m for e in l.tones])
         for i, e in enumerate(l.tones):
             g = float(np.interp(e.at / max(l.long, 1e-9), np.linspace(0, 1, len(v)), v)) if np.ndim(v) else v
             g += e.v + shape * (e.m - mid) + (0.025 if e.at % t.meter == 0 else 0) - (0.04 if i == len(l.tones) - 1 and i else 0)
-            self.notes.append((bar * t.meter + e.at, e.m + up, e.long * long, float(np.clip(g, 0.06, 1)), {**how, **({"ring": True} if e.ring and self.kind == "note" and "ring" not in how and self.voice not in ("nylon", "guitar", "harp", "pluck", "upright") else {})}))
-            if e.ring:
-                self.notes[-1] = (*self.notes[-1][:2], max(e.long, 5.0), *self.notes[-1][3:4], {k: q for k, q in self.notes[-1][4].items() if k != "ring"})
+            n = e.long * long
+            self.notes.append((bar * t.meter + e.at, e.m + up, max(n, 5.0) if e.ring and self.kind == "note" else n, float(np.clip(g, 0.06, 1)), how))
         return self
 
     def chord(self, bar, notes, long=2.0, v=0.5, roll=0.02, beat=0.0, top=1.12, **how):
@@ -144,6 +202,7 @@ class Part:
     def arp(self, a, b, pattern, step=0.5, n=4, lo=52, hi=76, v=0.5, long=None, **how):
         """A broken chord. The pattern counts the notes of the voicing from below, 0 first; - is a rest, + a note an octave up (`0 2 1+ 3 - 2`). It starts anew in every bar
         if it fills whole bars, and runs on otherwise."""
+        self.broken = True
         m, toks, k = self.track.meter, pattern.split(), {q: how.pop(q) for q in ("rub", "top") if q in how}
         spans, i, at = self._inside(a, b, n=n, lo=lo, hi=hi, **k), 0, a * m
         while at < b * m - 1e-6:
@@ -287,6 +346,7 @@ class Track:
         self.fits = dict(where=tags(where, WHERE, "where"), hour=tags(hour, HOURS, "hour"), sky=tags(sky, SKIES, "sky"), days=tags(days, DAYS, "days"), doing=tags(doing, DOING, "doing"), after=after, rare=rare, disc=disc)
         self.parts, self.harmony, self.form, self._tempo, self._breath, self._clock = {}, [], [], [(0, bpm)], None, None
         self.bars, self.tail, self.spaces, self.echo, self.free = 0, 6.0, {}, dict(beats=0.75, keep=0.42, times=6, low=260, high=3600), []
+        self.excused = {}
 
     # ----------------------------------------------------------------- time --
     def tempo(self, *points):
@@ -306,7 +366,7 @@ class Track:
             v = np.interp(g, *np.array(self._tempo, float).T)
             if self._breath:
                 v = v * (1 - self._breath[1] * np.cos(2 * np.pi * g / self._breath[0]))
-            self._clock = g, np.r_[0, np.cumsum(2.5 / (0.5 * (v[1:] + v[:-1])))]
+            self._clock = g, 0.3 + np.r_[0, np.cumsum(2.5 / (0.5 * (v[1:] + v[:-1])))]
         g, s = self._clock
         return float(np.interp(beat, g, s)) if np.ndim(beat) == 0 else np.interp(beat, g, s)
 
@@ -367,6 +427,10 @@ class Track:
         """Says that notes which rub between these bars are meant."""
         self.free.append((bar * self.meter, to * self.meter, why))
 
+    def excuse(self, check, why):
+        """Says that a limit of check.py does not hold for this track, and why: excuse("silence", "the wait before the last verse is the point")."""
+        self.excused[check] = why
+
     def hits(self, who):
         return [(t, v) for t, m, v, s, h in self.parts[who].events()] if who in self.parts else []
 
@@ -379,37 +443,28 @@ class Track:
         return int(self.seconds * SR)
 
     # ------------------------------------------------------------------- mix --
-    def render(self, only=None, stems=None, say=print):
+    def render(self, only=None, stems=None, say=print, jobs=4):
         """Play everything and mix it. Gives the master, and what the desk learnt about every part."""
         t0, n = _time.time(), self.samples
         dry, sent, facts = np.zeros((2, n), F), {}, {}
-        for p in self.parts.values():
-            if only and p.name not in only:
-                continue
-            t1 = _time.time()
-            x = p.sound()
-            if p.pedal and p.voice in ("felt", "piano"):
-                x += through(x, halo()) * F(db(-19))
-            x = band(x, p.low, p.high) if p.high else band(x, p.low)
-            for f in p.fx:
-                x = np.asarray(f(x, p), F)[:, :n]
-            if p.pan:
-                x = pan(x, p.pan)
-            if p.rides:
-                x *= db(curve(n, [(self.time(b * self.meter), d) for b, d in p.rides])).astype(F)
-            now = master.loudness(x)
-            if now < -100:
-                say(f"  {p.name}: silent")
-                continue
-            x *= F(db(-24 + p.level - now))
-            dry += x
-            for s, g in p.sends.items():
-                sent.setdefault(s, np.zeros((2, n), F))
-                sent[s] += x * F(db(g))
-            facts[p.name] = dict(voice=p.voice, level=p.level, notes=len(p.notes), third=_third(x))
-            if stems:
-                master.wav(stems / f"{p.name}.wav", x)
-            facts[p.name]["took"] = _time.time() - t1
+        global _track
+        _track, self._src = self, _source()
+        some = [p.name for p in self.parts.values() if not only or p.name in only]
+        with mp.get_context("fork").Pool(min(jobs, len(some))) as pool:
+            for who, f, now, bad, took in pool.imap(_make, some):
+                p, x = self.parts[who], np.load(f)
+                Path(f).unlink()
+                if now < -100:
+                    say(f"  {who}: silent")
+                    continue
+                x *= F(db(-24 + p.level - now))
+                dry += x
+                for s, g in p.sends.items():
+                    sent.setdefault(s, np.zeros((2, n), F))
+                    sent[s] += x * F(db(g))
+                facts[who] = dict(voice=p.voice, level=p.level, notes=len(p.notes), third=_third(x), clicks=bad, took=took)
+                if stems:
+                    master.wav(stems / f"{who}.wav", x)
         if "echo" in sent:
             e = self.echo
             y = repeats_of(self, sent.pop("echo"), e)
@@ -424,9 +479,13 @@ class Track:
             facts[f"({s})"] = dict(voice="", third=_third(y), notes=0, level=None)
             dry += y
         dry *= soft(n, 0.02, min(self.tail * 0.8, 5.0))
-        x, leaned = master.finish(dry, self.loud, self.kind, say=say)
-        facts["heard"] = _heard(facts)
-        say(f"{self.title}: {self.seconds:.0f} s of music in {_time.time() - t0:.0f} s")
+        x, leaned, held = master.finish(dry, self.loud, self.kind, say=say)
+        x = master.trim(x)
+        facts["heard"], facts["leaned"], facts["held"] = _heard(facts), leaned, held
+        old = sorted(KEPT.glob("*.npy"), key=lambda f: -f.stat().st_mtime)
+        for f in old[90:]:  # about 5 GB at most
+            f.unlink(missing_ok=True)
+        say(f"{self.title}: {self.seconds:.0f} s of music in {_time.time() - t0:.0f} s (" + ", ".join(f"{k} {f['took']:.0f}" for k, f in facts.items() if isinstance(f, dict) and "took" in f) + ")")
         return x, facts
 
 

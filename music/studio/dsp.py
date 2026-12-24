@@ -55,6 +55,13 @@ def curve(n, points, bend=1.0):
 
 def drift(n, rate, r):
     """A slow aimless line around 0 with a spread of 1, about `rate` turns a second. For everything a hand or an old machine does."""
+    if rate < 20 and n > 4000:  # slow enough to know it every 64 samples
+        few = _drift(n // 64 + 2, rate * 64, r)
+        return np.interp(np.arange(n) / 64, np.arange(len(few)), few)
+    return _drift(n, rate, r)
+
+
+def _drift(n, rate, r):
     k = max(4, int(n / SR * rate * 2) + 4)
     p = r.standard_normal(k + 3)
     at = np.arange(n) * (rate * 2 / SR) + 1
