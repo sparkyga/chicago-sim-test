@@ -5,8 +5,8 @@ import PLANS from './airplans.json';
 import { AIR } from '../../src/landmarks/races/air';
 import { layout } from '../../src/game/race';
 import { way } from '../../src/game/race/trail';
-import { grade, MARK } from '../../src/landmarks/seaplanes/landing';
-import { Judge } from '../../src/landmarks/seaplanes/stunts';
+import { ENTRY, grade, MARK } from '../../src/landmarks/seaplanes/landing';
+import { Judge, PROGRAM } from '../../src/landmarks/seaplanes/stunts';
 import { showtime } from '../../src/landmarks/seaplanes/show';
 import { AFLOAT, ASHORE, JETTY } from '../../src/landmarks/seaplanes/sortie';
 
@@ -49,22 +49,23 @@ s.settings.flyByMouse = false; const v = () => G.current, keys = (k, sec, ok) =>
 s.run(1); keys('KeyW', 12, () => v().y > 12); s.run(1); keys('KeyA', 6); keys('Space', 8, () => v().y > 80); s.run(1); s.tap('KeyQ'); s.run(2.2); keys('KeyC', 40, () => v().grounded && Math.abs(v().flight.v) < 3); s.run(1);
 t.ok(game.quests.has('solo'), `five steps later the first solo is done (${s.said.slice(-2).join(' / ')})`); await settle(() => { return !game.act && game.settled; }); s.run(1); t.ok(!G.riding && Math.hypot(P.x - ASHORE.x, P.z - ASHORE.z) < 6, 'and one is back at the jetty'); s.settings.flyByMouse = true;
 
-// Landing on the mark: down and stopped in the lane, by a pilot who throttles back at the right moment.
-t.ok(grade(0, 0, 0.7, 0, 28).all === 100 && grade(0, 0, 0.7, 0, 37).all < 80 && grade(40, 0, 2.5, 1, 30).all < 60 && grade(120, 0, 0.5, 0, 28).place === 0, 'points for the place and for softness');
-who.then(game); await new Promise((r) => setImmediate(r)); await pick(2); await settle(() => !!game.act); t.ok(game.act?.title === 'Down on the mark' && !v().grounded, 'the landing begins in the air');
-const land = (at) => { let k = 0; const f = v().flight; s.run(60, () => { const d = MARK.z - v().z; I.set('KeyC', d < at); I.set('KeyS', d < at); f.aimYaw = Math.PI + Math.max(-0.3, Math.min(0.3, (v().x - MARK.x) * -0.012)); k++; return v().grounded && Math.abs(f.v) < 0.4; }); I.set('KeyC', false); I.set('KeyS', false); s.run(0.5); return game.store.data.best.landing ?? 0; };
-let best = 0, tries = []; for (const at of [420, 360, 300, 260, 230]) { best = land(at); tries.push(`${at} m: ${game.act?.note}`); I.set('KeyR', true); s.run(0.6); I.set('KeyR', false); s.run(0.2); }
-console.log(`     ${tries.join('\n     ')}`); t.ok(best >= 50, `a plain approach gets ${best} of 100`);
+// Landing on the star: touch down in the orange, stop on the star, by a pilot who starts down at the blue gate and brakes at the right moment. The engine and bounces cost.
+const g0 = (...a) => grade(...a).all; t.ok(g0(0, 0, 80, 0, 0) === 100 && g0(0, 0, 160, 0, 0) < 80 && g0(12, 0, 80, 0, 0) < 82 && g0(0, 0, 80, 0, 2) === 88 && g0(0, 0, 80, 0, 0, 3) < 90 && g0(80, 0, 200, 14, 0) === 0, 'points for the stop, the orange water and the middle, none for the engine');
+who.then(game); await new Promise((r) => setImmediate(r)); await pick(2); await settle(() => !!game.act); t.ok(game.act?.title === 'Down on the star' && !v().grounded, 'the landing begins in the air');
+const land = (at, smart) => { const f = v().flight, n = game.store.data.counts['rounds:landing'] ?? 0; game.store.data.best.landing = 0; s.run(60, () => { const d = MARK.z - v().z, stop = (f.v * f.v) / 11.2; I.set('KeyC', !v().grounded && d < at); I.set('KeyS', v().grounded ? !smart || stop > d - 1 || d < 1 : d < at); if (!v().grounded) f.aimYaw = Math.PI + Math.max(-0.3, Math.min(0.3, (v().x - MARK.x) * -0.012)); return (game.store.data.counts['rounds:landing'] ?? 0) > n; }); I.set('KeyC', false); I.set('KeyS', false); s.run(1.6); return game.store.data.best.landing ?? 0; };
+const again = () => { I.set('KeyR', true); s.run(0.6); I.set('KeyR', false); s.run(0.2); }, tries = []; for (const [at, smart] of [[ENTRY, true], [ENTRY, false], [ENTRY + 90, true], [ENTRY - 110, true]]) { tries.push(land(at, smart)); again(); }
+t.ok(tries[0] >= 92 && tries[0] > tries[1] + 15 && tries[1] > 40 && tries[2] < 75 && tries[3] < 75, `from the blue gate with a feeling for the brake ${tries[0]} of 100, braking all the time ${tries[1]}, far too early ${tries[2]}, far too late ${tries[3]}`);
 I.set('KeyE', true); s.run(0.8); I.set('KeyE', false); await settle(() => !game.act && game.settled); t.ok(!G.riding, 'E held leaves');
 
-// Tricks: variety pays, repetition does not, the beach has to see it.
-const at = { x: 2300, z: 500, flight: {} }, sum = (list, p = at) => { const j = new Judge(() => {}); for (const w of list) j.news({ what: w, n: 1 }, p); return j.score; };
-t.ok(sum(['loop', 'roll', 'half', 'roll']) > sum(['roll', 'roll', 'roll', 'roll']) * 1.8 && sum(['loop'], { x: 3300, z: 300 }) < sum(['loop']) * 0.4, `a mixed minute beats rolling on (${sum(['loop', 'roll', 'half', 'roll'])} against ${sum(['roll', 'roll', 'roll', 'roll'])})`);
+// Tricks: variety pays, repetition does not, a series is worth more than single ones, the beach has to see it, and whoever shows everything gets a reward.
+const near0 = { x: 2275, z: 540, flight: { over: 40, v: 45 } }, judge = (list, p = near0, gap = 1) => { const j = new Judge(() => {}); for (const w of list) { j.hold(gap, p); j.news({ what: w, n: 1 }, p); } return j; }, sum = (...a) => judge(...a).score;
+t.ok(sum(['loop', 'roll', 'half', 'roll']) > sum(['roll', 'roll', 'roll', 'roll']) * 1.8 && sum(['loop'], { ...near0, x: 3300, z: 300 }) < sum(['loop']) * 0.4 && sum(['loop', 'roll', 'half'], near0, 1) > sum(['loop', 'roll', 'half'], near0, 9), `a mixed minute beats rolling on (${sum(['loop', 'roll', 'half', 'roll'])} against ${sum(['roll', 'roll', 'roll', 'roll'])}), and a quick one a slow one`);
+{ const j = judge(['loop', 'half', 'roll']), hold = (kind, sec, p = {}) => { const q = { ...near0, roll: 0, grounded: false, flight: { over: 40, v: 45, wet: true, trick: kind ? { kind, there: true } : null, ...p } }; for (let i = 0; i < sec * 60; i++) j.hold(1 / 60, q); }; hold('edge', 2); hold(null, 0.1); hold('over', 2); hold(null, 0.1); const before = j.score; hold(null, 2, { over: 2 }); hold(null, 0.1); t.ok(PROGRAM.every((k) => j.done.has(k)) && j.score - before > 250, `the last of six kinds brings the reward (${before} to ${j.score})`); }
 await s.put(who.x + 0.6, who.z - 1.4); who.then(game); await new Promise((r) => setImmediate(r)); await pick(3); await settle(() => !!game.act);
-t.ok(game.act?.title === 'Sixty seconds' && !v().grounded, 'the minute begins in the air'); let turn = 0;
-s.run(90, (q) => { const f = v().flight, phase = Math.floor(q / 6) % 3, d = Math.hypot(v().x - 2450, v().z - 380); if (!f.trick) { f.aimYaw = d > 220 ? Math.atan2(v().x - 2450, v().z - 380) : null; } const k = q % 6; I.set('Space', k > 1 && k < 1.3 && phase === 0); I.set('KeyQ', phase === 2 ? k > 1 && k < 3 : k > 1.05 && k < 1.2); I.set('KeyW', true); return /points/.test(game.act?.note ?? ''); });
-for (const k of ['Space', 'KeyQ', 'KeyW']) I.set(k, false); t.ok(game.store.data.best.stunts > 300, `loops, rolls and edges in turn make ${game.store.data.best.stunts} points`);
-I.set('KeyE', true); s.run(0.8); I.set('KeyE', false); await settle(() => !game.act && game.settled);
+t.ok(game.act?.title === 'Sixty seconds' && !v().grounded && Math.cos(v().yaw - Math.atan2(v().x - 2200, v().z - 640)) > 0.95, 'the minute begins in the air, nose to the beach'); const rounds = game.store.data.counts['rounds:stunts'] ?? 0;
+s.run(90, (q) => { const f = v().flight, phase = Math.floor(q / 6) % 3, d = Math.hypot(v().x - 2300, v().z - 500); if (!f.trick) { f.aimYaw = d > 200 ? Math.atan2(v().x - 2300, v().z - 500) : null; } const k = q % 6; I.set('Space', k > 1 && k < 1.3 && phase === 0); I.set('KeyQ', phase === 2 ? k > 1 && k < 3 : k > 1.05 && k < 1.2); I.set('KeyW', true); return (game.store.data.counts['rounds:stunts'] ?? 0) > rounds; });
+for (const k of ['Space', 'KeyQ', 'KeyW']) I.set(k, false); t.ok(game.store.data.best.stunts > 400, `loops, rolls and edges in turn make ${game.store.data.best.stunts} points`);
+I.set('KeyE', true); s.run(0.8); I.set('KeyE', false); await settle(() => !game.act && game.settled); t.ok(!document.body.classList.contains('sortie') && !W.collision.blocked(2178, 667, W.surface(2178, 667).y + 0.2, W.surface(2178, 667).y + 0.6), 'afterwards stage and crowd are gone');
 
 // Getting off at the jetty.
 game.store.data.xp = 5000; await s.go(ASHORE.x, ASHORE.z); s.run(0.5); t.ok(G.summon('plane') && v().grounded && v().flight.wet, `called from the jetty it waits on the water, ${Math.hypot(v().x - P.x, v().z - P.z).toFixed(0)} m away`);

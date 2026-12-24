@@ -57,7 +57,7 @@ export function base(g: Game) {
     // What there is to do, painted by hand beside the counter.
     const menu = panel(paint(300, 420, (c, a, b) => {
       c.fillStyle = '#24312f'; c.fillRect(0, 0, a, b); c.strokeStyle = '#caa56a'; c.lineWidth = 12; c.strokeRect(6, 6, a - 12, b - 12); c.textAlign = 'center'; c.fillStyle = '#ffdf8f'; c.font = `800 50px ${DISPLAY}`; c.fillText('TODAY', a / 2, 72);
-      c.fillStyle = '#f2efe4'; c.font = `600 32px ${DISPLAY}`; ['First flight', 'Down on the mark', 'Sixty seconds', 'Races'].forEach((t, i) => c.fillText(t, a / 2, 138 + i * 52)); c.fillStyle = '#9fb8b0'; c.font = `500 25px ${DISPLAY}`; c.fillText('No parachutes.', a / 2, 358); c.fillText('It floats.', a / 2, 388);
+      c.fillStyle = '#f2efe4'; c.font = `600 32px ${DISPLAY}`; ['First flight', 'Down on the star', 'Sixty seconds', 'Races'].forEach((t, i) => c.fillText(t, a / 2, 138 + i * 52)); c.fillStyle = '#9fb8b0'; c.font = `500 25px ${DISPLAY}`; c.fillText('No parachutes.', a / 2, 358); c.fillText('It floats.', a / 2, 388);
     }), 0.62, 0.87, 0.1); menu.position.set(hx + 1.45, hy + 1.5, hz - d - 0.09); menu.rotation.y = Math.PI / 2; extra.push(menu);
 
     // The sock on its pole, by the gangway.

@@ -26,7 +26,7 @@ function cone() {
   return S;
 }
 /** For the air: striped cones on a float, as high as one has to fly. */
-function pylon(h: number, color: number) {
+export function pylon(h: number, color: number) {
   const S = new Shape(), n = 7, r = (k: number) => 1.9 * (1 - k) + 0.25;
   S.cyl(0, 0, -0.5, 0.5, 2.6, 2.4, 16, 0x2b3236);
   for (let i = 0; i < n; i++) S.tube([[0, 0.5 + ((h - 0.5) * i) / n, 0], [0, 0.5 + ((h - 0.5) * (i + 1)) / n, 0]], [r(i / n), r((i + 1) / n)], 14, i % 2 ? WHITE : color, M.SHOW, i === n - 1);
@@ -98,7 +98,7 @@ function chevrons() {
 }
 
 /** Up to six upright beams of light in one draw, turned toward the eye. */
-class Beams {
+export class Beams {
   readonly mesh: THREE.Mesh;
   private at = new THREE.InstancedBufferAttribute(new Float32Array(24), 4); private col = new THREE.InstancedBufferAttribute(new Float32Array(24), 4);
   private g = new THREE.InstancedBufferGeometry(); private n = 0;

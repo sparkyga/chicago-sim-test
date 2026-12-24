@@ -15,8 +15,8 @@ export function seaplanes(g: Game) {
   base(g); show(g);
   const [x, z] = [ASHORE.x, ASHORE.z], look = ASHORE.look;
   g.games.add(
-    { id: LANDING, name: 'Down on the mark', say: (n) => `${n} of 100`, x, z, look, medals: [50, 72, 90] },
-    { id: STUNTS, name: 'Sixty seconds', say: (n) => `${n.toLocaleString('en-US')} points`, x, z, look, medals: [350, 800, 1300] },
+    { id: LANDING, name: 'Down on the star', say: (n) => `${n} of 100`, x, z, look, medals: [50, 78, 95] },
+    { id: STUNTS, name: 'Sixty seconds', say: (n) => `${n.toLocaleString('en-US')} points`, x, z, look, medals: [500, 1100, 1700] },
   );
   g.quests.add({ id: SOLO, name: 'First solo', what: `Fly the seaplane once around with ${TEACHER} at the jetty north of North Avenue Beach.`, xp: 150, x, z, look });
 
@@ -29,7 +29,7 @@ export function seaplanes(g: Game) {
     }
   };
   const ask = async () => {
-    const first = !g.quests.has(SOLO), n = await g.ask(TEACHER, first ? 'You want to go up. Everybody who walks this far does.' : 'She is fueled and dry. What will it be?', [first ? 'A first flight' : 'The first flight again', 'Down on the mark', 'Sixty seconds of tricks', 'The air races']);
+    const first = !g.quests.has(SOLO), n = await g.ask(TEACHER, first ? 'You want to go up. Everybody who walks this far does.' : 'She is fueled and dry. What will it be?', [first ? 'A first flight' : 'The first flight again', 'Down on the star', 'Sixty seconds of tricks', 'The air races']);
     if (n === 0) lesson(g); else if (n === 1) landing(g); else if (n === 2) stunts(g); else if (n === 3) await races();
   };
   g.locals.add({

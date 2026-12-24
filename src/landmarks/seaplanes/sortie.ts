@@ -1,7 +1,10 @@
+import type * as THREE from 'three';
 import type { Key } from '../../core/input';
 import { key } from '../../core/input';
+import type { News } from '../../game/flight';
 import type { Act, Game } from '../../game/game';
 import type { Vehicle } from '../../game/vehicles';
+import { Board } from './board';
 
 /** The jetty: its shore end, the deck of the float, and where the plane is tied up behind it. */
 export const JETTY = { x: 1737.5, z: -612, gang: 19.5, float: 9 };
@@ -10,40 +13,71 @@ export const ASHORE = { x: 1729.5, z: -611, look: [1760, -612] as [number, numbe
 /** Open water off the jetty, nose to the lake. */
 export const AFLOAT = { x: 1812, z: -628, yaw: -Math.PI / 2 };
 
+export interface From { x: number; y?: number; z: number; yaw: number; v?: number }
+interface Plan {
+  update: (dt: number) => void;
+  /** R flies it again. */
+  again?: () => void;
+  /** Backspace, or a tap on the task: leave out this step. */
+  skip?: () => void;
+  end?: () => void;
+  /** What happens to the plane, for whoever counts. */
+  news?: (n: News, v: Vehicle) => void;
+  /** Puts the camera somewhere else for a moment. */
+  view?: (dt: number, cam: THREE.PerspectiveCamera) => boolean;
+  /** A clock or a score at the top, with a list of what there is to do. */
+  board?: string[];
+}
+
 /** A short flight in a plane that is lent, whether it is unlocked or not: a lesson, a landing, a minute of tricks. */
 export class Sortie {
-  readonly v: Vehicle; private act: Act; private held = 0; private fresh = '';
+  readonly v: Vehicle; readonly board: Board | null = null; private act: Act; private held = 0; private fresh = '';
   over = false;
-  constructor(private g: Game, title: string, at: { x: number; y?: number; z: number; yaw: number; v?: number }, private o: { update: (dt: number) => void; again?: () => void; end?: () => void }) {
+  constructor(private g: Game, title: string, at: From, private o: Plan) {
     const G = g.garage, W = g.world, y = W.surface(at.x, at.z).y;
     this.v = G.board('plane', at.x, at.z, at.yaw);
     this.put(at, y);
     const keys: Key[] = g.hud.touch ? [key('KeyQ', 'Q', 'Trick'), key('KeyS', 'S', 'Slower')] : [key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down, land'), key('KeyQ', 'Q', 'Trick')];
     if (o.again) keys.push(key('KeyR', 'R', 'Again'));
     keys.push(key('KeyH', 'H', 'Smoke'), key('KeyE', 'E', 'Leave'), key('KeyV', 'V', 'View'));
-    this.act = { title, keys, drives: true, run: 'Faster', note: '', why: 'You are flying', update: (dt) => this.update(dt), cancel: () => this.stop() };
+    this.act = { title, keys, drives: true, run: 'Faster', why: 'You are flying', update: (dt) => this.update(dt), view: (dt, cam) => this.o.view?.(dt, cam) ?? false, cancel: () => this.stop() };
+    if (o.board) this.board = new Board(g.hud.root, o.board);
+    if (o.news) G.pilot.onNews.push(o.news);
+    document.body.classList.add('sortie');
     g.act = this.act;
   }
-  put(at: { x: number; y?: number; z: number; yaw: number; v?: number }, y = this.g.world.surface(at.x, at.z).y) {
+  put(at: From, y = this.g.world.surface(at.x, at.z).y) {
     const v = this.v, P = this.g.player;
     v.place(at.x, y + (at.y ?? 0), at.z, at.yaw);
     if (at.y) v.flight!.launch(at.v ?? 42);
     [P.x, P.y, P.z] = [v.x, v.y, v.z]; P.yaw = at.yaw; P.vx = P.vy = P.vz = 0; P.autoRun = false;
     this.g.explore.reset(); this.g.rig.cut();
   }
-  set note(t: string) { this.act.note = t; }
   get on() { return this.g.act === this.act && this.g.garage.current === this.v; }
+  /** How to do something, for the way the player is playing. */
+  how(keys: string, touch: string, pad: string) { return this.g.hud.touch ? touch : this.g.input.padded ? pad : keys; }
+  /** The mouse steers. */
+  get mouse() { return !this.g.hud.touch && !this.g.input.padded && this.g.settings.flyByMouse; }
 
   private update(dt: number) {
     if (this.g.garage.current !== this.v) { this.stop(); return; }
     const I = this.g.input;
+    if (this.o.skip && I.hit('Backspace')) { I.eat('Backspace'); this.o.skip(); }
     // Held for a moment, as in a race, so that a slip of the finger ends nothing.
     for (const k of ['KeyR', 'KeyE']) if (I.hit(k)) { this.fresh = k; I.eat(k); }
     if (this.fresh && I.held(this.fresh)) { if ((this.held += dt) > (this.over ? 0.02 : 0.4)) { const k = this.fresh; this.fresh = ''; this.held = 0; if (k === 'KeyE') { this.home(); return; } if (this.o.again) { this.o.again(); return; } } } else this.held = 0;
     this.o.update(dt);
+    this.board?.update(dt);
   }
   /** Taken away by something else, such as a jump on the map. */
-  private stop() { if (this.g.act === this.act) this.g.act = null; const f = this.o.end; this.o.end = undefined; f?.(); }
+  private stop() {
+    const { g, o } = this, l = g.garage.pilot.onNews, k = o.news ? l.indexOf(o.news) : -1;
+    if (g.act === this.act) g.act = null;
+    if (k >= 0) l.splice(k, 1);
+    this.board?.dispose(); g.hud.setTask(null);
+    document.body.classList.remove('sortie');
+    const f = o.end; o.end = undefined; f?.();
+  }
   /** Back to the jetty, without the plane if it was only lent. */
   home() {
     const { g, v } = this, keep = g.unlocked(v.def) && v.grounded && v.flight!.wet && Math.hypot(v.x - AFLOAT.x, v.z - AFLOAT.z) < 260;

@@ -1,26 +1,28 @@
 import * as THREE from 'three';
 import { U } from './materials';
 
-const N = 640;
+const N = 1400, GAP = 0.75; // enough for fifteen seconds at full speed, the puffs closer together than they are wide
 /** A line of smoke that hangs in the air: every puff is written once and grows and fades in the shader, so a long loop costs nothing. */
 export class Smoke {
   readonly points: THREE.Points;
   private at = new Float32Array(N * 3); private born = new Float32Array(N * 2).fill(-1e3);
   private next = 0; private from = 0; private now = 0; private last = -1e3; private away: [number, number, number] = [NaN, 0, 0];
-  private u = { uNight: U.uNight, uH: { value: 800 }, uNow: { value: 0 }, uLife: { value: 15 }, uWind: { value: new THREE.Vector2() }, uTint: { value: new THREE.Color(1, 1, 1) } };
+  private u = { uNight: U.uNight, uH: { value: 800 }, uNow: { value: 0 }, uLife: { value: 15 }, uWind: { value: new THREE.Vector2() }, uTint: { value: new THREE.Color(1, 1, 1) }, uFat: { value: 1 } };
 
-  constructor() {
+  /** `fat` makes the puffs bigger, for smoke that is seen from far away. */
+  constructor(fat = 1) {
+    this.u.uFat.value = fat;
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(this.at, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('born', new THREE.BufferAttribute(this.born, 2).setUsage(THREE.DynamicDrawUsage));
     this.points = new THREE.Points(g, new THREE.ShaderMaterial({
       name: 'smoke', transparent: true, depthWrite: false, uniforms: this.u,
-      vertexShader: `attribute vec2 born; uniform float uH, uNow, uLife; uniform vec2 uWind; varying float a; varying float k;
+      vertexShader: `attribute vec2 born; uniform float uH, uNow, uLife, uFat; uniform vec2 uWind; varying float a; varying float k;
         void main() {
-          float t = uNow - born.x, f = t / uLife, r = 0.55 + 1.5 * sqrt(max(t, 0.0)); k = born.y;
+          float t = uNow - born.x, f = t / uLife, w = (1.15 + 1.6 * sqrt(max(t, 0.0))) * (0.85 + 0.3 * born.y) * uFat; k = born.y;
           vec3 q = position; q.xz += uWind * t * 0.35 + vec2(sin(k * 40.0 + t * 0.3), cos(k * 27.0 + t * 0.25)) * 0.12 * t; q.y += sin(k * 63.0) * 0.06 * t;
           vec4 p = viewMatrix * vec4(q, 1.0);
-          gl_Position = projectionMatrix * p; gl_PointSize = min(220.0, r * uH * projectionMatrix[1][1] * 0.5 / max(0.1, -p.z));
-          a = (1.0 - f) * min(1.0, t * 14.0) * 0.62 / (0.75 + 0.25 * r) * smoothstep(1.5, 9.0, -p.z);
+          gl_Position = projectionMatrix * p; gl_PointSize = min(uH * 0.3, w * uH * projectionMatrix[1][1] * 0.5 / max(0.1, -p.z));
+          a = (1.0 - f) * min(1.0, t * 14.0) * 0.4 / (0.7 + 0.3 * w / uFat) * smoothstep(5.0, 15.0, -p.z);
           if (f >= 1.0 || t < 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
         }`,
       fragmentShader: `uniform float uNight; uniform vec3 uTint; varying float a; varying float k; void main() { vec2 q = gl_PointCoord - 0.5; float d = length(q) * 2.0, b = a * smoothstep(1.0, 0.25, d); if (b < 0.01) discard; gl_FragColor = vec4(uTint * (1.0 - 0.7 * uNight) * (0.9 - 0.12 * q.y * 2.0), b);
@@ -35,9 +37,9 @@ export class Smoke {
     const p = this.away;
     if (!on) { p[0] = NaN; return; }
     if (Number.isNaN(p[0]) || Math.hypot(x - p[0], y - p[1], z - p[2]) > 30) { this.away = [x, y, z]; return; }
-    const d = Math.hypot(x - p[0], y - p[1], z - p[2]), n = Math.floor(d / 1.7);
-    for (let i = 1; i <= n; i++) { const k = (i * 1.7) / d; this.puff(p[0] + (x - p[0]) * k, p[1] + (y - p[1]) * k, p[2] + (z - p[2]) * k); }
-    if (n) { const k = (n * 1.7) / d; p[0] += (x - p[0]) * k; p[1] += (y - p[1]) * k; p[2] += (z - p[2]) * k; }
+    const d = Math.hypot(x - p[0], y - p[1], z - p[2]), n = Math.floor(d / GAP);
+    for (let i = 1; i <= n; i++) { const k = (i * GAP) / d; this.puff(p[0] + (x - p[0]) * k, p[1] + (y - p[1]) * k, p[2] + (z - p[2]) * k); }
+    if (n) { const k = (n * GAP) / d; p[0] += (x - p[0]) * k; p[1] += (y - p[1]) * k; p[2] += (z - p[2]) * k; }
   }
   private puff(x: number, y: number, z: number) {
     const i = this.next; this.next = (i + 1) % N; this.last = this.now;
@@ -48,7 +50,8 @@ export class Smoke {
     this.now += dt; this.u.uNow.value = this.now; this.u.uH.value = h; this.u.uWind.value.set(...wind);
     this.points.visible = this.now - this.last < this.u.uLife.value;
     if (this.next === this.from) return;
-    for (const [n, s] of [['position', 3], ['born', 2]] as const) { const a = this.points.geometry.getAttribute(n) as THREE.BufferAttribute; a.clearUpdateRanges(); if (this.next > this.from) a.addUpdateRange(this.from * s, (this.next - this.from) * s); a.needsUpdate = true; }
+    // All of it, 28 KB: sending only what is new would lose the puffs of every frame that is not drawn.
+    for (const n of ['position', 'born']) this.points.geometry.getAttribute(n).needsUpdate = true;
     this.from = this.next;
   }
   get alive() { return this.points.visible; }
