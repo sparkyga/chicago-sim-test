@@ -20,7 +20,7 @@ const ROOMS: XZ[] = [[-2966.76, 1520.9], [-2966.09, 1570.43], [-2967.17, 1570.45
 /** Three floors of classroom windows over a stone basement. */
 function rooms(S: Shape, l: number, seed: number, h: number, plain = false) {
   sheet(S, 0, -l / 2, l / 2, 1.7, h, RED, B); S.box(0.07, 0.75, 0, 0.18, 2.1, l, PALE, ST, 'kb'); const n = Math.max(1, Math.round(l / 4.3)), s = l / n, w = Math.min(3, s - 1);
-  for (let i = 0; i < n; i++) { const z = -l / 2 + s * (i + 0.5); for (let f = 0; f < 3; f++) { const y = 2.7 + f * 4.25, r = rnd(seed + i * 3 + f * 7); win(S, 0, y, z, w, 2.65, { cols: 2, rows: 2, frame: 0x4a433c, trim: PALE, head: 0.34, bar: 0.13, lit: r > 0.6 }); if (r < 0.75) sheet(S, 0.03, z - w / 2 + 0.05, z + w / 2 - 0.05, y + 0.1 + r * 0.9, y + 1.3, 0xcfc6ac, M.FABRIC); } if (!plain) sheet(S, 0.18, z - w * 0.4, z + w * 0.4, 0.5, 1.4, 0x2b343b, M.GLASS); }
+  for (let i = 0; i < n; i++) { const z = -l / 2 + s * (i + 0.5); for (let f = 0; f < 3; f++) if (plain) { const y = 2.7 + f * 4.25; sheet(S, 0.03, z - w / 2, z + w / 2, y, y + 2.65, 0x2c353b, rnd(seed + i + f * 5) > 0.6 ? M.WINDOW : M.GLASS); for (const [a, b] of [[-w / 2, -w / 2 + 0.14], [-0.07, 0.07], [w / 2 - 0.14, w / 2]]) sheet(S, 0.05, z + a, z + b, y, y + 2.65, 0x4a433c, 0); sheet(S, 0.05, z - w / 2, z + w / 2, y + 1.25, y + 1.4, 0x4a433c, 0); sheet(S, 0.05, z - w / 2 - 0.15, z + w / 2 + 0.15, y - 0.3, y, PALE, CUT); } else { const y = 2.7 + f * 4.25, r = rnd(seed + i * 3 + f * 7); win(S, 0, y, z, w, 2.65, { cols: 2, rows: 2, frame: 0x4a433c, trim: PALE, head: 0.34, bar: 0.13, lit: r > 0.6 }); if (r < 0.75) sheet(S, 0.03, z - w / 2 + 0.05, z + w / 2 - 0.05, y + 0.1 + r * 0.9, y + 1.3, 0xcfc6ac, M.FABRIC); } if (!plain) sheet(S, 0.18, z - w * 0.4, z + w * 0.4, 0.5, 1.4, 0x2b343b, M.GLASS); }
   if (!plain) { band(S, 10.55, l, PALE, 0.7, 0.16); S.box(0.16, 11.02, 0, 0.36, 0.24, l, IRON, 0, 'k'); } band(S, h - 0.9, l, PALE, 0.2, 0.12); S.box(0.16, h - 0.1, 0, 0.42, 0.3, l + 0.1, IRON, 0, 'k');
 }
 /** A steep brick gable that stands up over the edge of the roof, with shoulders of iron and a small window. */
@@ -64,7 +64,7 @@ export function deDiego(k: Kit) {
     p.frame(...at(p, 0.1, a - t / 2)); shaft(S, t, true); p.frame();
   });
   { const p = k.at(-2966.2, 1518, 0, y); turret(p, 0, 0, 2.7, 12); }
-  house(k, { ring: ROOMS, y, h: 15.2, wall: RED, parapet: 0.9, to: [[-1, 0], [0, 1]], ...back }, (S, l, i, p) => {
+  house(k, { ring: ROOMS, y, h: 15.2, wall: RED, parapet: 0.9, to: [[-1, 0], [0, 1], [1, 0]], ...back }, (S, l, i, p) => {
     if (l < 4) { sheet(S, 0, -l / 2, l / 2, -0.8, 15.2, RED, B); return; }
     if (i === 2 || i === 6) { doorway(S, p, l, i === 6); return; }
     rooms(S, l, i * 11, 15.2, i > 7);

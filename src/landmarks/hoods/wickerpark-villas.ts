@@ -3,7 +3,7 @@ import type { Shape } from '../../world/build/shape';
 import { win } from '../exteriors/facade';
 import { railing, type Kit, type Place } from '../exteriors/kit';
 import { bar, pitched, roofed, skirt, stage, type XZ } from '../exteriors/roofs';
-import { shrub } from '../exteriors/townhouses';
+import { plain, shrub } from '../exteriors/townhouses';
 
 /** The houses of the brewers and merchants on Hoyne, Pierce and Caton, 1877 to 1892, after photographs. Each stands in a frame of its own: +x out of the front, z to the reader's left. */
 const B = M.BRICK, ST = M.STONE, CUT = M.CONCRETE, G = M.GLOSS, ROOF = M.SHINGLE, WOOD = M.BOARDS, Q = Math.PI / 2, SKEW = 0.024;
@@ -11,8 +11,9 @@ export const TURN = { east: SKEW, north: Q + SKEW, west: Math.PI + SKEW, south: 
 const IRON = 0x23262a;
 
 const rect = (x0: number, x1: number, z0: number, z1: number): XZ[] => [[x0, z0], [x0, z1], [x1, z1], [x1, z0]];
-/** A block of the house: walls, a foot of stone, solid. */
-function block(p: Place, x0: number, x1: number, z0: number, z1: number, h: number, c: number, code: number, foot = 0, stone = 0) {
+/** A block of the house: walls, a foot of stone, solid. A long one has simple windows toward the alley. */
+function block(p: Place, x0: number, x1: number, z0: number, z1: number, h: number, c: number, code: number, foot = 0, stone = 0, back = x1 - x0 > 10) {
+  if (back) { p.frame(x0, 0, (z0 + z1) / 2, Math.PI); const w = z1 - z0, n = Math.max(2, Math.round(w / 3)); for (let i = 0; i < n; i++) for (const y of h > 7.5 ? [2.2, 5.8] : [2.2]) plain(p.draw, y, -w / 2 + (w * (i + 0.5)) / n, 1, 1.8, (i + y) % 2 > 1); p.frame(); }
   p.box((x0 + x1) / 2, h / 2 - 0.4, (z0 + z1) / 2, x1 - x0, h + 0.8, z1 - z0, c, code, 'b'); if (foot) p.draw.box((x0 + x1) / 2, foot / 2 - 0.3, (z0 + z1) / 2, x1 - x0 + 0.16, foot + 0.6, z1 - z0 + 0.16, stone, ST, 'b');
 }
 /** A band all round a block. */
@@ -47,7 +48,7 @@ const bushes = (p: Place, at: [number, number, number][], c = 0x4d6b3c) => at.fo
 /** The Rapp house, 1880: Second Empire, red brick, an eight-sided tower with a dome on the corner. Its long side with the porch looks south over the lawn. Here +x is east and z south. */
 export function rapp(k: Kit) {
   const p = k.at(-2442.2, 1400.7, SKEW), D = p.draw, R = 0xb8644f, S = 0xd6d0be, C = 0xc4bd9e, SL = 0x7d8594, TX = -9.1, TZ = 2.2, r = 2.75;
-  const A: [number, number, number, number] = [-9.6, 10.6, -4.3, 3.1], W: [number, number, number, number] = [1.7, 8.9, 3, 5.6]; block(p, ...A, 9.1, R, B, 1.3, S); block(p, ...W, 9.1, R, B, 1.3, S);
+  const A: [number, number, number, number] = [-9.6, 10.6, -4.3, 3.1], W: [number, number, number, number] = [1.7, 8.9, 3, 5.6]; block(p, ...A, 9.1, R, B, 1.3, S, false); block(p, ...W, 9.1, R, B, 1.3, S);
   for (const b of [A, W]) { belt(p, ...b, 1.45, 0.24, 0.12, S); belt(p, ...b, 5.35, 0.22, 0.08, S); belt(p, ...b, 8.55, 0.5, 0.06, S); belt(p, ...b, 9.3, 0.3, 0.55, C, G); skirt(D, rect(b[0] - 0.1, b[1] + 0.1, b[2] - 0.1, b[3] + 0.1), 9.45, 12.1, 0.95, SL, ROOF, 0x6b6a66); belt(p, b[0] + 0.85, b[1] - 0.85, b[2] + 0.85, b[3] - 0.85, 12.15, 0.18, 0.05, C, G); } p.block(rect(-8.7, 9.7, -3.4, 2.2).reverse(), 9, 12.1);
   p.frame(0.4, 0, 3.1, -Q); brackets(D, 0, 8.95, 20, 0.62, C); p.frame(5.3, 0, 5.6, -Q); brackets(D, 0, 8.95, 7.2, 0.62, C); p.frame(0.5, 0, -4.3, Q); brackets(D, 0, 8.95, 20, 0.7, C); p.frame(-9.6, 0, -0.6, Math.PI); brackets(D, 0, 8.95, 7.4, 0.62, C); p.frame();
   // Tall windows under white hoods with ears.

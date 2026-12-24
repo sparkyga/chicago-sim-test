@@ -4,7 +4,7 @@ import { clocks, dial } from '../exteriors/clock';
 import { win } from '../exteriors/facade';
 import { box, write, type Kit, type Place } from '../exteriors/kit';
 import { cross, roofed, type XZ } from '../exteriors/roofs';
-import { house, rnd, words } from '../exteriors/townhouses';
+import { house, plain, rnd, words } from '../exteriors/townhouses';
 
 /** Banks, the bath house and others on the streets around the park, after photographs. */
 const B = M.BRICK, CUT = M.CONCRETE, G = M.GLOSS, ROOF = M.SHINGLE;
@@ -33,7 +33,8 @@ export function noel(k: Kit) {
 /** Home Bank and Trust, 1926, Karl Vitzthum: limestone, five arches on Ashland with a tall one in the middle, piers three storeys high under a deep cornice. */
 export function homeBank(k: Kit) {
   const S0 = 0xbdb5a5, ring: XZ[] = [[-1508.7, 1804.7], [-1508.5, 1835], [-1471, 1833.8], [-1470.9, 1806.4], [-1489.4, 1804.6]];
-  const { p } = house(k, { ring, y: k.ground(-1467, 1820), h: 25.6, wall: S0, side: 0xa8967e, to: [[1, 0], [0, 1]], parapet: 1.2, coping: 0xcac2b2 }, (S, l, i, p) => {
+  const { p } = house(k, { ring, y: k.ground(-1467, 1820), h: 25.6, wall: S0, side: 0xa8967e, to: [[1, 0], [0, 1], [-1, 0], [0, -1]], parapet: 1.2, coping: 0xcac2b2 }, (S, l, i, p) => {
+    if (i === 0 || i > 2) { sheet(S, 0, -l / 2, l / 2, -0.8, 25.6, 0xa8967e, B); const m = Math.floor(l / 4.2); for (let f = 0; f < 6; f++) for (let j = 0; j < m; j++) plain(S, 2 + f * 3.8, -l / 2 + (l * (j + 0.5)) / m, 1.7, 2.1, rnd(j * 3 + f) > 0.6); return; }
     sheet(S, 0, -l / 2, l / 2, -0.8, 25.6, S0, M.STONE); S.box(0.1, 0.4, 0, 0.3, 1.6, l + 0.2, 0x9c9486, CUT, 'k'); const ash = i === 2, n = 11, s = (l - 3) / n;
     if (ash) { arched(S, 0.04, 0.6, 8.2, 0, 2.5, 0xcac2b2, 0.6, true); S.box(0.3, 11.2, 0, 0.7, 0.8, 1.6, 0xcac2b2, CUT); S.disc(0.12, 8.7, 0, 0.8, 16, 0xe9e4d4, M.LAMP); for (const z of [-10.8, -6, 6, 10.8]) { arched(S, 0.04, 0.6, 4.6, z, 1.55, 0xcac2b2, 0.4, z > 0); S.box(0.06, 7.1, z, 0.12, 0.8, 3.4, 0xa79f8f, CUT, 'k'); for (const u of [-0.9, 0.9]) S.ball(0.1, 7.1, z + u, 0.18, 0.4, 0.62, 6, 0xc9c1b0, CUT); } S.box(0.6, 3, 0, 1.3, 0.2, 4.4, 0x2a2c2e); }
     else for (let j = 0; j < 6; j++) arched(S, 0.04, 0.6, 4.6, -l / 2 + 4 + (j * (l - 8)) / 5, 1.55, 0xcac2b2, 0.4, j % 2 > 0);
