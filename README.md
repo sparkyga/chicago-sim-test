@@ -156,3 +156,4 @@ coordinates.
 - Weather, air quality and waves: [Open-Meteo.com](https://open-meteo.com), CC BY 4.0, with the
   National Weather Service as a fallback
 - Scores: MLB Stats API
+- Movement of people: Motion capture data from mocap.cs.cmu.edu, created with funding from NSF EIA-0196217.

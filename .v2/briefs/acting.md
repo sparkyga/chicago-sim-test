@@ -1,0 +1,11 @@
+# Builder "acting": everybody else lives
+
+After the new body and walking engine are in (`src/anim/*`, `.v2/reports/figure.md`, `.v2/reports/moves.md`: read them and use their tools). Movement is the weakest part of V1. You go through every person who is not the player and through the player's gestures.
+
+- **Gestures** of the player (`src/game/emotes.ts`, wheel on T): every one redone as a small performance with a beginning, a middle and an end, from clips where there are good ones, by hand elsewhere; loops that do not look like loops; expression in the head and shoulders. Add six to eight new ones that people will want to use (from the clip library: several real dances, stretch, sit on the ground and lean back, look at the phone, facepalm, bow, push-ups,
+  jumping jacks, air guitar, zombie), some unlocked by XP or quests. A choice of walking styles in the Look tab ("Walk": normal, relaxed, jaunty, heavy, sneaky …), some unlocked.
+- **Locals** (`src/game/locals.ts`, `grep -rn "locals.add" src`): each has an activity that fits (sweeps, smokes no cigarette but blows on coffee, checks a watch, feeds pigeons, reads, leans, carries), turns head first and then body when the player comes, talks with hands while the line shows, listens, nods, goes back. They stay plain and quiet.
+- **Passers-by, L passengers, zoo visitors, fans at Wrigley Field, ushers, the pitcher and fielders, staff at the Wieners Circle, Music Box audience**: natural idling, sitting in different ways, standing up and sitting down, talking in pairs with turns, taking pictures, cheering that starts here and spreads there (a wave through the bleachers), clapping with different rhythm, holding on in a moving train and swaying with it, looking out of the window, hurrying in the rain with a hood or a
+  newspaper overhead, shivering in the cold, shading the eyes in the sun.
+- Reactions to the player: waves back, steps aside, looks up at a jetpack, ducks when a goat comes; seldom and small.
+Few and in the background, as the owner wants. Budgets as in `.v2/reports/figure.md`. Strips of everything before and after, contact sheets in the scenes, suites near you (`locals`, `people`, `ballpark`, `trains*`, `zoo*`, `musicbox`, `wieners`).
