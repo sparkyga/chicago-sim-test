@@ -32,7 +32,8 @@ export interface Pose {
   shrug?: [[number, number], [number, number]];
   /** What a hand holds runs this way, from the little finger to the thumb: the grip of a bat, a handlebar, a rope. It closes the fist. */
   bar?: [V3 | null, V3 | null];
-  /** Or: where the palm faces, and where the fingers point. One of them is enough. */
+  /** Or: where the palm faces, and where the fingers point. One of them is enough. With a `bar`, `tips` says which way the fingers lie around it: wrists that roll need that, because
+   *  otherwise they follow the forearm and turn over at once when the bar passes its line. */
   palm?: [V3 | null, V3 | null]; tips?: [V3 | null, V3 | null];
   /** 0 flat hand, 0.25 relaxed, 1 fist. And 1 for a finger that points. */
   grip?: [number, number]; point?: [number, number];
@@ -162,7 +163,8 @@ function hand(o: Q4, f: Q4, side: 0 | 1, r: Reach, b: Body) {
     XC[0] = r.bar[0]; XC[1] = r.bar[1]; XC[2] = r.bar[2]; unit(XC);
     let d = dot(XD, XC);
     if (abs(d) > 0.78) { const q = d - Math.sign(d) * 0.78; for (let i = 0; i < 3; i++) XC[i] -= XD[i] * q * 1.3; unit(XC); d = dot(XD, XC); } // a wrist only bends so far
-    for (let i = 0; i < 3; i++) XA[i] = -(XD[i] - XC[i] * d);
+    const w = r.tips ?? XD, e = r.tips ? dot(w, XC) : d;
+    for (let i = 0; i < 3; i++) XA[i] = -(w[i] - XC[i] * e);
     if (unit(XA) < 0.05) spin(XA, f, 0, 0, 1, 0);
     cross(XB, XC, XA); unit(XB);
     return basis(o, XC, XA, XB);
