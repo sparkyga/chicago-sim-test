@@ -77,7 +77,7 @@ export class MapView {
     this.ruleBtn = icon(RULER, 'Measure a distance', () => this.measure(), 'plain');
     this.panelBtn = icon(LAYERS, 'What the maps show', () => { this.panel.hidden = !this.panel.hidden; this.layers(); }, 'plain');
     const zoom = el('div', 'zoom', Z('+', 'Zoom in', () => this.zoom(1.6)), Z('−', 'Zoom out', () => this.zoom(1 / 1.6)), Z('Me', 'Center on me', () => this.center()), this.ruleBtn, this.panelBtn);
-    this.legend = el('div', 'legend', swatch('star on'), 'Visited', swatch('star'), 'Not yet', swatch('q'), 'Quest', swatch('l'), 'L station');
+    this.legend = el('div', 'legend', swatch('star on'), 'Visited', swatch('star'), 'Not yet', swatch('q'), 'Quest', swatch('flagged'), 'Race', swatch('l'), 'L station');
     const osm = el('a', 'osm', '© OpenStreetMap contributors');
     osm.href = 'https://www.openstreetmap.org/copyright'; osm.target = '_blank'; osm.rel = 'noopener noreferrer';
     this.el.append(this.cv, this.mid, this.top, zoom, this.card, this.rule, this.legend, this.here, osm, this.panel, el('div', 'find', this.find, this.mineBtn, this.list));

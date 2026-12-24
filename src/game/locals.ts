@@ -89,6 +89,8 @@ export class Locals {
   figure(l: Local): Person | undefined { return this.shown.get(l); }
   /** Somebody who does not talk, drawn along with the locals: no mark, not in the journal. Whoever adds them moves them, and takes them away with `dismiss`. */
   extra(p: Partial<Person> & { x: number; y: number; z: number }) { return this.people.add(p); }
+  /** Put something into the frame of a bone (`B` in anim/rig.ts) of one of those, for what they wear. False while they are too far away to have bones. */
+  wear(q: Person, bone: number, o: THREE.Object3D) { return this.people.onBone(q, bone, o); }
   dismiss(q: Person) { this.people.remove(q); }
 
   private around(l: Local) {
@@ -122,7 +124,7 @@ export class Locals {
     if (y === null) { if (was) { W.remove(all(was)); this.bodies.delete(l); } return; }
     if (was && Math.abs(was.x - x) + Math.abs(was.z - z) < 0.02) { was.y0 = y - 0.1; was.y1 = y + 1.7; return; }
     if (was) W.remove(all(was));
-    const p = { x, z, r: 0.24, y0: y - 0.1, y1: y + 1.7 };
+    const p: Post = { x, z, r: 0.24, y0: y - 0.1, y1: y + 1.7, soft: false }; // nobody squeezes through a person, they step aside
     this.bodies.set(l, p); W.add(all(p));
   }
   /** They take up what they do. */

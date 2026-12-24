@@ -141,6 +141,7 @@ export class Fourteen {
     this.aimYaw = atan2(-(M14[0] - P.x), -(M14[2] - P.z)); this.bodyYaw = P.yaw; this.yaw = P.yaw; this.pitch = P.pitch; this.stage = 'answer';
     this.plan = this.evening(lamp); this.wait = 0; this.skips = false;
     if (lamp) { this.torch = new Torch(); g.stage.scene.add(this.torch.root); }
+    known(this.g);
     const act: Act = { title: 'Act like a building', keys: [], music: 'none', game: 'loop', why: 'Not while somebody is writing to you', update: (dt) => this.run(dt), pose: (dt) => this.pose(dt), view: (dt, cam) => this.view(dt, cam), cancel: () => this.stop() };
     this.act = act; g.act = act;
   }
@@ -338,12 +339,14 @@ export class Fourteen {
 }
 const A = new THREE.Vector3(), B = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), MAT = new THREE.Matrix4(), TURN = new THREE.Quaternion();
 
+/** Its line in the journal and on the map. It has the name of a secret, so it is not there before somebody has played. */
+const known = (g: Game) => { if (!g.games.list.some((q) => q.id === 'loop')) g.games.add({ id: 'loop', name: 'Act like a building', say: (n) => `${n} ${n === 1 ? 'car' : 'cars'}`, x: 2067, z: 655, look: [M14[0], M14[2]], medals: [10, 19, 30] }); };
 /** For the suites. */
 export const seat: { it: Fourteen | null } = { it: null };
 export function fourteen(g: Game) {
   const F = (seat.it = new Fourteen(g));
   g.quests.add({ id: 'fourteen', name: 'Act like a building', secret: true, xp: 300, hint: 'Five blinks. Two are missing.', what: 'Played trains with somebody on the 14th floor.' });
-  g.games.add({ id: 'loop', name: 'Act like a building', say: (n) => `${n} ${n === 1 ? 'car' : 'cars'}`, x: 2067, z: 655, look: [M14[0], M14[2]], medals: [10, 19, 30] });
+  if (g.quests.has('fourteen') || g.games.best('loop') !== undefined) known(g);
   g.news.add({ id: 'fourteen', ad: 'TO WHOEVER BLINKS BACK: same time tomorrow.', head: 'TOWER DARK FOR THREE MINUTES. "NOTHING," SAYS FLOOR 14.' });
   // One made-up tree beside the path stood exactly between the start of a new game and the window.
   g.world.clearing([[2045, 690], [2055, 690], [2055, 701], [2045, 701]], { trees: true, furniture: false, cars: false });

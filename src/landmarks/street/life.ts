@@ -5,7 +5,7 @@ import { U } from '../../render/materials';
 import type { Prism } from '../../world/collision';
 import { CARS, PAINT } from '../../world/palette';
 import { Fleet, RIDER } from './cars';
-import { BARS, CLOSED, shutIn, type Shut } from './closed';
+import { BARS, CLOSED, HALTS, shutIn, type Shut } from './closed';
 import { cold, report } from './cold';
 import { BIKE, FAST, Net, THROUGH, WALK, at, type BusStop } from './net';
 import { pave } from './plates';
@@ -31,6 +31,8 @@ export class StreetLife {
   /** Called with the lanes once they are loaded, before the first car. */
   readonly onNet: ((n: Net) => void)[] = [];
   traffic: Traffic | null = null;
+  /** Vehicles that somebody else drives, such as a bus in a show: drawn with all others, and nothing more. Their `track` is -1. */
+  readonly visitors: Car[] = [];
   walkers: Walkers | null = null;
   private fleet: Fleet | null = null;
   private names: NameSigns | null = null;
@@ -97,7 +99,7 @@ export class StreetLife {
     const t0 = performance.now(), P = g.player, life = g.settings.life;
     this.names?.update();
     fleet.root.visible = F.people.root.visible = life > 0;
-    if (!life) { if (this.level) { T.clear(); F.clear(); this.boxes.clear(); this.solids(); } this.level = 0; return; }
+    if (!life) { if (this.level) { T.clear(); F.clear(); this.boxes.clear(); this.solids(); } this.level = 0; if (this.visitors.length) { fleet.root.visible = true; fleet.draw(this.visitors, g.stage.camera, () => 1); } return; }
     if (!g.settled) { this.last = [1e9, 1e9]; return; }
     const jump = Math.hypot(P.x - this.last[0], P.z - this.last[1]) > 70, changed = life !== this.level || jump;
     this.last = [P.x, P.z];
@@ -123,7 +125,7 @@ export class StreetLife {
     this.solids();
     F.draw(g.stage.camera.position, you);
     const R = this.reach + EDGE, F1 = this.wide + EDGE, x = P.x, z = P.z;
-    fleet.draw(T.cars, g.stage.camera, (c) => Math.max(0.01, Math.min(T.whole(c), ((c.far ? F1 : R) - Math.hypot(c.x - x, c.z - z)) / 34)));
+    fleet.draw(this.visitors.length ? [...T.cars, ...this.visitors] : T.cars, g.stage.camera, (c) => c.track < 0 ? 1 : Math.max(0.01, Math.min(T.whole(c), ((c.far ? F1 : R) - Math.hypot(c.x - x, c.z - z)) / 34)));
     this.ms = performance.now() - t0;
   }
 
@@ -371,7 +373,7 @@ export class StreetLife {
       for (const f of v.def.off) { const [x, z] = v.forward(f); put(x, v.y, z, v.def.r, v.vx, v.vz, true, left, left ? 0 : 3.4); } // room to swing out, should the player get off here
     }
     if (G.walking || v?.def.kind === 'pack') put(P.x, P.y, P.z, 0.36, P.vx, P.vz, true);
-    for (const [x, y, z, r] of BARS) put(x, y, z, r, 0, 0, false);
+    for (const l of [BARS, HALTS]) for (const [x, y, z, r] of l) put(x, y, z, r, 0, 0, false);
     for (const l of this.guests) for (const q of l) put(q.x, q.y, q.z, q.r, q.vx, q.vz, false);
     for (const o of IN_THE_WAY) if (o.v && o.v > 0.2 && Math.abs(o.x - P.x) < 120 && Math.abs(o.z - P.z) < 120) put(o.x, o.y ?? P.y, o.z, 0.5, Math.cos(o.a ?? 0) * o.v, -Math.sin(o.a ?? 0) * o.v, false);
     for (const w of this.walkers!.all) if (this.walkers!.crossing(w)) put(w.p.x, w.p.y, w.p.z, 0.3, w.vx, w.vz, false);
@@ -390,7 +392,7 @@ export class StreetLife {
   private solids() {
     const M = this.g.world.collision.moving, P = this.g.player;
     this.soften(this.solid);
-    for (const c of this.traffic!.cars) {
+    for (const c of this.visitors.length ? [...this.traffic!.cars, ...this.visitors] : this.traffic!.cars) {
       if (Math.abs(c.x - P.x) > 26 || Math.abs(c.z - P.z) > 26) continue;
       let b = this.boxes.get(c);
       if (!b) { if (this.boxes.size > 80) this.boxes.clear(); this.boxes.set(c, (b = box())); }

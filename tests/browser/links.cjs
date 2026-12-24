@@ -21,7 +21,7 @@ async function known() {
   t.ok(c[0] === 'Start at 2436 N, 912 W' && /^Continue in /.test(c[1]) && Math.hypot(kept.x - at.x, kept.z - at.z) < 1, `somebody who has played: "${c.join('", "')}", and the place in the save is still the old one`);
   await p.click('.card .plain'); let q = await land(p); t.ok(Math.hypot(q[0] - at.x, q[1] - at.z) < 12, `"${c[1]}" goes on where one was`);
   // While the game runs, in the same tab.
-  await p.evaluate(() => { said(); location.hash = '#3750N-450W'; }); await p.waitForTimeout(120); await land(p); const d = await off(p, '3750 N 450 W'), r = await p.evaluate(() => ({ said: said(), hash: location.hash, menu: sim.menu.isOpen })); q = [await p.evaluate(() => sim.player.x), await p.evaluate(() => sim.player.z)];
+  await p.evaluate(() => { said(); location.hash = '#3750N-450W'; }); await p.waitForTimeout(120); await land(p); const d = await off(p, '3750 N 450 W'), r = await p.evaluate(() => ({ said: sim.hud.told.map((q) => q.text).filter((t) => /^This is/.test(t)).pop() ?? said(), hash: location.hash, menu: sim.menu.isOpen })); q = [await p.evaluate(() => sim.player.x), await p.evaluate(() => sim.player.z)];
   t.ok(d < 40 && /This is 3750 N, 450 W/.test(r.said) && r.hash === '' && !r.menu, `a link in the same tab: ${d.toFixed(0)} m from the address (${r.said.slice(0, 60)})`);
   await p.evaluate(() => { location.hash = '#nowhere'; }); await p.waitForTimeout(120); await p.evaluate(() => sim.advance(0.5));
   t.ok(await p.evaluate(([x, z]) => Math.hypot(sim.player.x - x, sim.player.z - z) < 2 && location.hash === '', q), 'one that says nothing changes nothing');

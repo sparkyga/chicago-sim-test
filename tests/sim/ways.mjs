@@ -433,3 +433,15 @@ export function enters(F, w, [x, y, z]) {
   }
   return false;
 }
+
+/** And for a small spot under the open sky: does somebody who comes down right there, standing or walking on, end up in it? The edges around may carry them. */
+export function fallsIn(w, x, y, z) {
+  const { P, W } = w; let top = y; for (let a = 0; a < 16; a++) for (const r of [0, 0.3, 0.6]) top = Math.max(top, W.floor(x + Math.cos(a * 0.3927) * r, z + Math.sin(a * 0.3927) * r, 1e4).y);
+  if (top < y + 0.6) return true; // no edge around it: one just walks in
+  for (const u of [0, 0.12, -0.12, 0.24, -0.24]) for (const v of [0, 0.12, -0.12, 0.24, -0.24]) for (const way of [null, 0, 1, 2, 3]) {
+    w.put(x + u, top + 0.4, z + v); P.grounded = false; P.swimming = false; P.vy = -0.5; w.fwd = way === null ? 0 : 0.5; let t = 0, hit = false;
+    for (; t < 2.6 && !hit; t += 1 / 60) { if (way !== null) P.yaw = (way * Math.PI) / 2; P.update(1 / 60, w.input); hit = Math.abs(P.y - y) < 0.8 && Math.hypot(P.x - x, P.z - z) < 0.8; }
+    w.fwd = 1; if (hit) return true;
+  }
+  return false;
+}
