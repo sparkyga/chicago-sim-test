@@ -2,7 +2,6 @@ import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { box, SANS, SERIF, write, type Draw, type Kit } from '../exteriors/kit';
 import { arc, lancet, saint, steps } from '../exteriors/masonry';
-import { cornice } from '../exteriors/facade';
 import { flat, inset, pitched, skirt, type XZ } from '../exteriors/roofs';
 import { rnd } from '../exteriors/townhouses';
 import { flag, fronts, pole, railing } from './bucktown-walls';
@@ -66,13 +65,14 @@ export function annex(k: Kit) {
   });
 }
 
-/** Drummond School. No free photograph shows it whole; the survey of the school board tells of brick on a stone foot, brick arches, stone sills, a cornice of cast stone on
- *  the street side, steps at every door, a pole and letters on the wall. */
+/** Drummond School, after a photograph from the yard: dark red brick, single windows in groups of four with cream frames, lintels and sills that run through, a basement painted red with
+ *  round windows on a low foot of rough stone, and under the edge of the roof a band of stone and one of rose terra cotta. Every side is made after the one in the picture. */
 export function drummond(k: Kit) {
-  const BR = 0x8f5a48, STONE = 0xc9bfa9, top = 16.6, y = 5.26;
-  fronts(k, DRUMMOND, y, { walls: ['ddtddd', 's.', 'dd', 'dd..t..dd', 'ddd', 'd.', 'ddd', undefined, 'ddd', 'dtd.s.dtd'], sill: 3.1, storey: 4.5, floors: 3, win: 2.65, brick: BR, trim: STONE, frame: 0xe8e4d8, top, base: 2.1, low: true, stone: STONE, head: 'brick', bands: [11.55, 7.05], sash: 1.12, gap: 0.22, pier: [0.55, 0.14, -0.9], not: [[9, 0, 0, 4], [9, -1, 0, 4.4]] }, (S, l, i) => {
-    for (let j = 0, n = Math.round(l / 0.62); j < n; j++) S.box(0.1, top - 0.75, -l / 2 + (l * (j + 0.5)) / n, 0.2, 0.42, 0.26, BR, B, 'k'); S.box(0.11, top - 0.42, 0, 0.22, 0.26, l + 0.2, BR, B, 'k');
-    if (i === 9) cornice(S, 0, top - 0.35, 0, l, 0.95, 1.05, STONE, { step: 1.1, code: CUT });
+  const BR = 0x84473a, STONE = 0xc9bfa9, ROSE = 0xb5695a, top = 17, y = 5.26;
+  fronts(k, DRUMMOND, y, { walls: ['q.d.qs', 's', 'q', 'q.q.q', 'q.s', 'q', 'qq', undefined, 'q.s', 'qq.d.qq'], sill: 3.5, storey: 4.3, floors: 3, win: 2.55, brick: BR, trim: STONE, frame: 0xe9dfc0, top, base: 1.25, low: true, vaults: true, stone: 0xbdb39c, bands: [3.15, 15.1], sash: 1.08, gap: 0.62, ears: true, not: [[9, 0, 0, 4], [9, -1, 0, 6]] }, (S, l, i) => {
+    S.quad([0.015, 1.3, l / 2 + 0.015], [0.015, 1.3, -l / 2 - 0.015], [0.015, 3.05, -l / 2 - 0.015], [0.015, 3.05, l / 2 + 0.015], 0xa04334, B); S.box(0.04, 15.55, 0, 0.08, 0.5, l + 0.08, ROSE, CUT, 'k');
+    // Over the pair of windows in the stair a flat arch filled with terra cotta.
+    if (i === 9 || i === 0) { const z = i ? 0 : l / 2 - (l * 10.4) / 21; arc(S, 0, 14.8, z, 0, 1.45, 0.06, ROSE, CUT, 0, Math.PI, 8); S.box(0.05, 14.7, z, 0.1, 0.24, 3.4, STONE, CUT, 'k'); }
   });
   {
     const p = at(k, DRUMMOND, 9, y), S = p.draw;
@@ -82,7 +82,7 @@ export function drummond(k: Kit) {
     p.board(3.8, 0.5, cut(['DRUMMOND SCHOOL'], '#c9bfa9', '#5f5644'), 0.63, F + 4.72, 0, { on: true, px: 64 });
   }
   // The chimney of the boiler house, the ladder of the fire stairs on the south side.
-  { const p = k.at(-2024, 485, 0, y); p.box(0, 17.6, 0, 1.7, 5.6, 1.7, BR, B, 'b'); p.draw.box(0, 20.45, 0, 1.95, 0.26, 1.95, STONE, CUT); }
+  { const p = k.at(-2024, 485, 0, y); p.box(0, 18, 0, 1.7, 5.6, 1.7, BR, B, 'b'); p.draw.box(0, 20.45, 0, 1.95, 0.26, 1.95, STONE, CUT); }
   { const p = k.wall(-2046.28, 492.65, -2018.08, 491.96, y), S = p.draw, iron = 0x33383a; for (const h of [6.4, 10.9]) { p.box(0.75, h, 3, 1.3, 0.08, 4.6, iron, M.MESH); for (const u of [0.55, 1.05]) S.beam([1.38, h + u, 0.7], [1.38, h + u, 5.3], 0.05, iron); for (const z of [0.7, 1.85, 3, 4.15, 5.3]) S.beam([1.38, h, z], [1.38, h + 1.05, z], 0.05, iron); for (const z of [0.9, 5.1]) S.beam([0.02, h - 1.1, z], [1.3, h, z], 0.07, iron); } for (const u of [0.45, 1.2]) { S.beam([u, 6.4, 0.9], [u, 10.9, 5.1], 0.09, iron); S.beam([u, 2.4, 5.1], [u, 6.4, 0.9], 0.09, iron); } }
   pole(k, -2074.5, 456.9, 9); board(k, -2046.5, 450.6, Math.PI / 2, ['DRUMMOND', 'MONTESSORI SCHOOL'], '#2f5a48');
   railing(k, [[-2075, 454.2], [-2055, 453.7]], [[8, 11]]); railing(k, [[-2010.5, 452.8], [-1996.5, 452.5], [-1995.6, 512]], [[4, 7], [50, 54]]);

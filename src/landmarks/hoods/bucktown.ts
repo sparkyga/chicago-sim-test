@@ -1,6 +1,7 @@
 import type { Game } from '../../game/game';
 import { vacate } from '../exteriors/house';
 import { group, quarter } from '../exteriors/kit';
+import { cottage, dealer, lotties, TRIANGLE, triangle } from './bucktown-cortland';
 import { angelsSchool, candies, covenant, engine35, midtown, storage, webPub } from './bucktown-elston';
 import { HEDWIG, hedwig } from './bucktown-hedwig';
 import { ANNEX, annex, CICS, churchyard, cics, DRUMMOND, drummond, hedwigSchool, PULASKI, pulaski, RECTORY, rectory, SCHOOL } from './bucktown-schools';
@@ -15,4 +16,6 @@ export function bucktown(g: Game) {
   quarter(g, 'hedwigs', -2550, -260, [['hedwigschool', -2540, -280, 'chunk', hedwigSchool], ['cics', -2578, -280, 'chunk', cics], ['rectory', -2544, -250, 'chunk', rectory], ['churchyard', -2535, -200, 'chunk', churchyard]]);
   churchillGround(g); ehrlerGround(g); group(g, 'churchill', -2235, 615, 260, churchill); group(g, 'seniors', -2953, -338, 240, seniors); group(g, 'ehrler', -2795, 407, 240, ehrler); group(g, 'dontfret', -2744, 621, 160, boards); group(g, 'park512', -1563, 589, 160, boards512);
   group(g, 'midtown', -2420, -615, 'chunk', midtown); group(g, 'storage', -1417, 199, 600, storage); group(g, 'candies', -3121, 312, 260, candies); g.world.clearing([[-2282, 405], [-2273.5, 405], [-2273, 432], [-2282, 432]], { cars: false }); strip(g, [[-2273.27, 404.74], [-2272.58, 432.33], [-2272.4, 432.33], [-2273.1, 404.74]]); group(g, 'engine35', -2270, 420, 220, engine35); group(g, 'covenant', -2356, 10, 420, covenant); group(g, 'webpub', -2394, -164, 140, webPub); group(g, 'angelsschool', -1792, 594, 260, angelsSchool);
+  strip(g, [[-1656.82, 445.62], [-1656.6, 446.4], [-1650.9, 446.3], [-1650.88, 445.51]]); g.world.clearing([[-1657, 441.5], [-1650.6, 441.5], [-1650.6, 445.6], [-1657, 445.6]], { cars: false, plants: true }); group(g, 'cottage', -1653.8, 446, 160, cottage);
+  strip(g, [[-2176.79, 460.37], [-2176.23, 485.82], [-2169.22, 485.57], [-2169.76, 457.83], [-2174.94, 457.94]]); group(g, 'lotties', -2177, 465, 200, lotties); vacate(g, TRIANGLE, [-1668, -38], 14); g.world.lowerFar([[-1700, -75], [-1635, -75], [-1635, 0], [-1700, 0]], 4.6); group(g, 'triangle', -1690, -60, 'chunk', triangle); group(g, 'dealer', -2524, -812, 420, dealer);
 }
