@@ -1,6 +1,5 @@
 # Builder "postcards": The day the numbers changed
 
-**Owner's wish, in our words:** more fun things to do, spread across the map, like the treasure hunt but easier.
 
 Eight picture postcards from 1909 were never delivered, because overnight every house in the city got another number. Hold a card up where it was taken, and for twenty seconds the street is the street on the card. Start after `.v2/briefs/w3-kit.md`, `.v2/briefs/w3-switches.md` (patch, spell), `houses`, `street`, `green` and all landmark branches: the cards are photographs of the finished game.
 Read `.v2/README.md`, `docs/building.md`, those two briefs, `src/world/build/look.ts` (`lookOf(…).year`), `src/landmarks/exteriors/` for the eight places, `src/ui/photo.ts`, `src/render/people.ts`.
