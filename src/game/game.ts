@@ -25,9 +25,10 @@ import type { World } from '../world/world';
 import { Ambience } from './ambience';
 import type { Atlas } from './atlas';
 import { WATER } from '../anim/afloat';
+import type { Motion } from '../anim/clips';
 import { Avatar } from './avatar';
 import { Beacon } from './beacon';
-import { EMOTES, type Emote } from './emotes';
+import { EMOTES, onTheWay, type Emote } from './emotes';
 import { Explore } from './explore';
 import { far, Finder, minutes } from './finder';
 import { Games } from './games';
@@ -110,7 +111,7 @@ export class Game {
   /** What modules draw on both maps: pins, and one line such as a race course. */
   readonly marks: Layer[] = [];
   /** The gesture being made. */
-  emote: { e: Emote; t: number; m?: ReturnType<NonNullable<Emote['motion']>> } | null = null;
+  emote: { e: Emote; t: number; m?: ReturnType<NonNullable<Emote['motion']>>; /** The same for the upper body only, once the player walks on. */ over?: { motion: Motion; t: number } } | null = null;
   private gestured = 0;
   /** Called when the player makes a gesture, so people and animals nearby can react. */
   readonly onEmote: ((id: string) => void)[] = [];
@@ -156,6 +157,7 @@ export class Game {
     this.avatar = new Avatar(store.data.look);
     this.avatar.terrain = (x, z) => { const P = this.player; return Math.abs(x - P.x) + Math.abs(z - P.z) < 5 ? world.footing(x, z, P.y + 0.6, P) : null; };
     People.ground = (x, z, most, from) => world.footing(x, z, most, from);
+    People.onstep = (x, z, y, k) => { if (Math.abs(y - this.player.y) < 3) { const n = audio.near(x, z, 9); if (n > 0.05) this.garage.tread.hear(x, z, y + 0.4, 0.4 * n * (0.6 + k)); } };
     this.avatar.onstroke = (x, z) => { const y = this.player.y + WATER; this.fx.burst(x, y, z, 4, 0.7, { life: 0.45, size: 0.05, color: 0xe6f4f8, alpha: 0.6, fall: 9, up: 1.5 }); this.fx.foam.add(x, y + 0.01, z, 0.14, 0.9, 0.35, 0.5); audio.play('step-water', 0.3); };
     this.avatar.onstep = (f, k, x, z) => this.garage.tread.step(f, k, x, z, this.player.y + 0.6, this.avatar.root.rotation.y - Math.PI / 2);
     this.rig = new Rig(stage.camera, world);
@@ -200,7 +202,7 @@ export class Game {
 
   /** Walking and riding remember their own view. */
   private get cam(): 'foot' | 'ride' { return this.garage.walking ? 'foot' : 'ride'; }
-  get first() { return !this.emote && this.store.data.camera[this.cam] === 'first'; }
+  get first() { return (!this.emote || !!this.emote.over) && this.store.data.camera[this.cam] === 'first'; }
 
   /** A reason the player cannot teleport now, or null. */
   get stuck(): string | null { return this.act?.why ?? null; }
@@ -299,7 +301,10 @@ export class Game {
     const t0 = m.t;
     m.t += dt;
     for (const [n, at] of m.e.sound ?? []) if (t0 <= at && m.t > at) audio.play(n);
-    if (Math.hypot(...input.move()) > 0.15 || input.hit('Space') || P.autoRun || !this.garage.walking || this.act || P.swimming || (m.e.length && m.t > m.e.length)) this.emote = null;
+    // Whoever waves can walk on meanwhile. Other gestures end with the first step.
+    const goes = Math.hypot(...input.move()) > 0.15 || P.autoRun;
+    if (goes && m.e.walks && !m.over) m.over = { motion: m.m?.motion ?? onTheWay(m.e), t: t0 + (m.m?.from ?? 0) };
+    if ((goes && !m.over) || (input.hit('Space') && !m.over) || !this.garage.walking || this.act || P.swimming || (m.e.length && m.t > m.e.length)) this.emote = null;
   }
 
   /** Put the player down somewhere. Nothing follows. */
@@ -545,10 +550,10 @@ export class Game {
       R.scale.setScalar(OWN); R.position.set(P.x + Math.sin(this.faceYaw) * this.back, P.y + this.lift, P.z + Math.cos(this.faceYaw) * this.back);
     } else { this.back = 0.13; this.lift = 0; R.position.set(P.x, P.y, P.z); }
     R.rotation.set(0, this.faceYaw + Math.PI / 2, 0);
-    if (this.emote) { const { e, t, m } = this.emote; A.update(dt, 'ride', 0, m ? { motion: { motion: m.motion, t: t + (m.from ?? 0) } } : { pose: e.pose(t) }); return; }
+    if (this.emote && !this.emote.over) { const { e, t, m } = this.emote; A.update(dt, 'ride', 0, m ? { motion: { motion: m.motion, t: t + (m.from ?? 0) } } : { pose: e.pose(t) }); return; }
     // The head turns to where the player looks, as far as a neck goes. After a while without the mouse the figure looks around by itself.
     const side = Math.atan2(Math.sin(P.yaw - this.faceYaw), Math.cos(P.yaw - this.faceYaw)), eyes = this.first ? { look: Math.max(-0.7, Math.min(0.9, -P.pitch)), face: side } : this.still < 4 && Math.abs(side) < 1.3 ? { look: Math.max(-0.5, Math.min(0.5, -(P.pitch + 0.17) * 0.7)), face: side } : {};
-    A.update(dt, gait, sp, { vy: P.vy, high: gait === 'fly' ? P.y - this.world.floor(P.x, P.z, P.y).y : undefined, ...eyes });
+    A.update(dt, gait, sp, { vy: P.vy, high: gait === 'fly' ? P.y - this.world.floor(P.x, P.z, P.y).y : undefined, over: this.emote?.over ?? null, ...eyes });
   }
 
   /** The figure is drawn as the player's own body, without its head. How far it stands behind the camera and how much higher. */

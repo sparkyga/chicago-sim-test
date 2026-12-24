@@ -78,6 +78,9 @@ export const SCENES = {
   async idle(s) { await fresh(s, ...OPEN); s.run(1); return { length: 4 }; },
   async walk(s) { await fresh(s, ...OPEN); keys(s, ['KeyW']); s.run(1); return { length: 1 }; },
   async run(s) { await fresh(s, ...OPEN); keys(s, ['KeyW', 'ShiftLeft']); s.run(1); return { length: 0.8 }; },
+  /** Gestures that go on while one walks. */
+  async wavewalk(s) { await fresh(s, ...OPEN); keys(s, ['KeyW']); s.run(0.8); s.game.gesture(0); return { length: 3 }; },
+  async cheerwalk(s) { await fresh(s, ...OPEN); s.game.gesture(3); s.run(0.8); keys(s, ['KeyW']); return { length: 3 }; },
   async start(s) { await fresh(s, ...OPEN); keys(s, ['KeyW']); return { length: 0.8 }; },
   async stop(s) { await fresh(s, ...OPEN); keys(s, ['KeyW']); s.run(1); keys(s, ['KeyW'], false); return { length: 0.8 }; },
   async sprintstop(s) { await fresh(s, ...OPEN); keys(s, ['KeyW', 'ShiftLeft']); s.run(1); keys(s, ['KeyW', 'ShiftLeft'], false); return { length: 0.9 }; },

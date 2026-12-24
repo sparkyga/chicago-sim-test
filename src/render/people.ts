@@ -176,7 +176,7 @@ class Actor {
       }
       this.does = does; this.time = 0;
       // The engine takes them over in whatever pose they are; whoever comes near walking goes on at the same part of the stride.
-      if (roams) { const M = (this.mover ??= new Mover(Math.floor(p.phase * 1e6) + 1)); if (first) { M.reset(); M.phase = (p.phase + p.stride) % 1; } else M.adopt(this.was); this.acts = ''; this.way = styleOf(p); // chosen once, or it would change with every change of speed
+      if (roams) { const M = (this.mover ??= this.engine(p)); if (first) { M.reset(); M.phase = (p.phase + p.stride) % 1; } else M.adopt(this.was); this.acts = ''; this.way = styleOf(p); // chosen once, or it would change with every change of speed
         if (!first && Math.max(this.was.p[B.footR * 3 + 1], this.was.p[B.footL * 3 + 1]) > 0.13) { this.fade = 0; this.over = 0.32; } // legs that were crossed come down before they walk
       }
     }
@@ -207,6 +207,11 @@ class Actor {
     b.copy(M.body);
     p.stride = (M.phase - p.phase + 2) % 1;
     for (const i of [0, 1] as const) this.grasp(i, i && p.folk.wear & WEAR.bag ? 0.9 : M.running ? 0.5 : 0.27, 0, dt);
+  }
+  private engine(p: Person) {
+    const M = new Mover(Math.floor(p.phase * 1e6) + 1);
+    M.onstep = (_, k) => { const q = this.who; if (q && !q.on && People.onstep) People.onstep(q.x, q.z, q.y, k); };
+    return M;
   }
   private now = 0; private way = 'plain'; private sight = { yaw: 0, pitch: 0 };
   private floor = (x: number, z: number) => { const p = this.who!, s = p.scale; return Math.abs(x * s - p.x) + Math.abs(z * s - p.z) < 5 ? People.ground!(x * s, z * s, p.y + 0.6, p) / s : null; };
@@ -329,6 +334,9 @@ export class People {
 
   /** Height of the ground under a foot at a place of the world: see `World.footing`. The game sets it. */
   static ground: ((x: number, z: number, most: number, from: { x: number; y: number; z: number }) => number) | null = null;
+
+  /** A foot of somebody close by comes down: where, and how hard. */
+  static onstep: ((x: number, z: number, y: number, force: number) => void) | null = null;
 
   constructor(readonly max: number, private far = 170, private split = 26) {
     const p = parts();

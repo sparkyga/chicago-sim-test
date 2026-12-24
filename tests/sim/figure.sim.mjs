@@ -166,15 +166,19 @@ function closest() {
 }
 {
   const bad = [], rows = []; s.store.data.camera.foot = s.store.data.camera.ride = 'first';
-  const look = async (name, prep, keys, seconds = 2.5) => {
-    await s.put(1246, -1500, 3.2); s.run(0.3); await prep?.(); let least = 9;
+  const look = async (name, prep, keys, seconds = 2.5, at0 = [1246, -1500, 3.2]) => {
+    await s.put(...at0); s.run(0.3); await prep?.(); let least = 9;
     for (const k of keys) s.input.set(k, true);
-    for (let i = 0; i < seconds * FPS; i++) { P.pitch = -0.75 + 0.8 * Math.sin(i * 0.045); if (name !== 'bike') P.yaw += 0.6 * Math.sin(i * 0.03) / FPS; s.frame(1 / FPS); if (i % 5 === 0) least = Math.min(least, closest()); }
+    for (let i = 0; i < seconds * FPS; i++) { P.pitch = -0.75 + 0.8 * Math.sin(i * 0.045); if (name !== 'bike' && !name.includes('stairs')) P.yaw += 0.6 * Math.sin(i * 0.03) / FPS; s.frame(1 / FPS); if (i % 5 === 0) least = Math.min(least, closest()); }
     for (const k of keys) s.input.set(k, false);
     rows.push(`${name} ${least > 1 ? 'nothing' : (least * 100).toFixed(0)}`); if (least < 0.125) bad.push([name, [`${(least * 100).toFixed(1)} cm`]]);
     if (game.garage.riding) game.garage.leave(true); s.run(0.5);
   };
   await look('standing', null, []); await look('walking', null, ['KeyW']); await look('running', null, ['KeyW', 'ShiftLeft']); await look('aside', null, ['KeyD']); await look('backward', null, ['KeyS']); await look('jumping', null, ['KeyW', 'Space']);
+  { // up and down the stairs of a station
+    const st = game.trains.stations.find((q) => q.plan.stairs.some((f) => f.up.length === 1 && !f.moving)), f = st.plan.stairs.find((q) => q.up.length === 1 && !q.moving).up[0], [ax, az] = st.world(f[0], f[1]), [bx, bz] = st.world(f[3], f[4]), l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, yaw = Math.atan2(-ux, -uz);
+    await look('upstairs', null, ['KeyW'], 4, [ax - ux, az - uz, yaw]); await look('downstairs', null, ['KeyW'], 4, [bx + ux * 0.8, bz + uz * 0.8, yaw + Math.PI, s.world.surface(ax, az).y + 8]);
+  }
   for (const id of ['bike', 'scooter', 'moped', 'hotdog', 'goat', 'jetpack']) await look(id, () => { game.garage.summon(id); s.run(0.6); }, id === 'jetpack' ? ['KeyW', 'Space'] : ['KeyW'], 3);
   const w = wrong(bad); t.ok(!w.size, `the camera stays out of the player's own body${say(w)}`); console.log(`     closest, in cm: ${rows.join(', ')}`);
 }
