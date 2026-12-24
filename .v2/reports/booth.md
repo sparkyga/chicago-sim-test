@@ -35,7 +35,11 @@ Pictures: `booth-strips.jpg` (all strips of one way through the story), `booth-g
 
 ## Tested
 
-RESULTS
+- New headless suites: `booth` 45 checks (all 36 ways through the answers, out at every flash, other clothes and saves between strips, damaged lists), `double` 28 checks (10,000 random steps, the hours, both meetings, broken off at 14 moments). Seven new moments in `scenes.mjs` and `meet-shows`. New browser suite `booth`, 8 checks, reads the developed paper.
+- Browser: `booth` 8/8, `exteriors` 23/23, `fishing` 34/34, `phone` 49/49. `npx tsc --noEmit` clean, data tests 15/15.
+- The full headless set once, 121 suites, before the last two small commits (stronger faces, shaders made ready): 11 suites fail: `benches`, `bugs`, `green`, `hawk`, `music`, `pages`, `plane`, `stations`, `street`, `traffic`, `visit`. The same 11 fail on 17e170c4 of the common branch without my work. The findings are the same in nine of them. `street` and `traffic` try random places and found different things in each run, so for those two I can only say that they fail either way. `double` was run again after the last commit.
+- The browser suite `gestures` stops with an error (`m.e.pose is not a function`), on the common branch as well. It adds gestures of its own and counts on places in the wheel; the likely cause is the gesture that came with the sea lions.
+- Looked at: all strips, day, night, snow and fog, first and third person, a phone upright and sideways in the browser's emulation.
 
 ## Wrong or approximate (for `LOG.md`)
 
