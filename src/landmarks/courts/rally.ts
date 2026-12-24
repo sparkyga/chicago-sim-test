@@ -13,8 +13,8 @@ export const WINDOW = 0.17, PERFECT = 0.035, TAP = 0.2, BRIEF = 0.78;
 export const LOAD = 0.45;
 /** The first throw of a serve: the ball leaves the hand after LIFT, the rings meet TOSS later, the strings meet it after another SWING. */
 export const LIFT = 0.32, TOSS = 0.65;
-/** How far a player steps for a ball by himself, and how much farther he can stretch, which costs quality. */
-const STEP = 0.6, STRETCH = 0.55;
+/** How far a player steps for a ball by himself. */
+const STEP = 0.6;
 /** Share of the running speed that is left with the racket back, and how many seconds before the ball the feet are set for it. Whoever holds the button earlier than that can still run. */
 const SET = 0.35, FEET = 0.6, EARLY = 0.85;
 /** How hard feet can push off and brake, m/s². */
@@ -54,8 +54,10 @@ export interface Kind {
   net: number; post: number; posts: number;
   /** The ball, and the share of its upward and of its forward speed that a bounce leaves. */
   r: number; up: number; on: number;
-  /** Where strings and ball meet, from the middle of the body: ahead, and to the side. */
-  ahead: number; beside: number;
+  /** Where strings and ball meet, from the middle of the body: ahead, and to the side, on the backhand side as well. */
+  ahead: number; beside: number; across: number;
+  /** How much farther than his step he can stretch, which costs quality. */
+  stretch: number;
   /** Seconds in the air after a gentle stroke, and what a full swing takes off. */
   slow: number; fast: number;
   /** Where shots land: this far to a side, and beyond the net without the stick, with it forward, with it back. */
@@ -71,8 +73,8 @@ export interface Kind {
   serve: [slow: number, fast: number, x: number, y: number];
   odds: Odds;
 }
-export const TENNIS: Kind = { id: 'tennis', L, W, S: 6.4, net: NET, post: POST, posts: POSTS, r: 0.033, up: 0.69, on: 0.74, ahead: 0.42, beside: 0.78, slow: 1.42, fast: 0.47, side: 3.0, deep: 9.3, deeper: 10.7, short: 6.2, lob: [5.5, 10.5], drop: [1.7, 2.6], run: 5.2, close: 1.5, brisk: 0.5, punch: [0.9, 1.2], high: 1.9, top: 2.45, serve: [1.02, 0.32, 5.6, 2.56], odds: ODDS };
-export const PICKLE: Kind = { id: 'pickle', L: 6.705, W: 3.05, S: 2.13, net: 0.86, post: 0.914, posts: 3.36, r: 0.037, up: 0.62, on: 0.70, ahead: 0.42, beside: 0.62, slow: 1.0, fast: 0.35, side: 2.1, deep: 5.1, deeper: 5.9, short: 3.1, lob: [3.6, 5.8], drop: [1.25, 1.35], run: 4.3, close: 0.9, brisk: 0.85, punch: [1.25, 1.8], high: 1.75, top: 2.2, serve: [1.05, 0.2, 5.0, 0.75], odds: { ...ODDS, nerve: 0.046, wild: 0.7, v1: 2, aim0: 0.27, aim1: 0.55, err1: 0.29, floor: 0.09, wide: 1.9, hurry: 2.35, press: 1.2, net0: 0.1, net1: 0.15, start: 0.06 } };
+export const TENNIS: Kind = { id: 'tennis', L, W, S: 6.4, net: NET, post: POST, posts: POSTS, r: 0.033, up: 0.69, on: 0.74, ahead: 0.42, beside: 0.78, across: 0.74, stretch: 0.55, slow: 1.42, fast: 0.47, side: 3.0, deep: 9.3, deeper: 10.7, short: 6.2, lob: [5.5, 10.5], drop: [1.7, 2.6], run: 5.2, close: 1.5, brisk: 0.5, punch: [0.9, 1.2], high: 1.9, top: 2.45, serve: [1.02, 0.32, 5.6, 2.56], odds: ODDS };
+export const PICKLE: Kind = { id: 'pickle', L: 6.705, W: 3.05, S: 2.13, net: 0.86, post: 0.914, posts: 3.36, r: 0.037, up: 0.62, on: 0.70, ahead: 0.42, beside: 0.62, across: 0.52, stretch: 0.4, slow: 1.0, fast: 0.35, side: 2.1, deep: 5.1, deeper: 5.9, short: 3.1, lob: [3.6, 5.8], drop: [1.25, 1.35], run: 4.3, close: 0.9, brisk: 0.85, punch: [1.25, 1.8], high: 1.75, top: 2.2, serve: [1.05, 0.2, 5.0, 0.75], odds: { ...ODDS, nerve: 0.046, wild: 0.7, v1: 2, aim0: 0.27, aim1: 0.55, err1: 0.29, floor: 0.09, wide: 1.9, hurry: 2.35, press: 1.2, net0: 0.1, net1: 0.15, start: 0.06 } };
 
 /** What is around a court: the wind, as an acceleration; a fence that throws the ball back, with its height; a roof's edge, behind which the ball is gone. */
 export interface Around { wx?: number; wz?: number; fence?: [x0: number, x1: number, z0: number, z1: number, high: number] | null; edge?: [x0: number, x1: number, z0: number, z1: number] | null }
@@ -454,12 +456,12 @@ export class Rally {
     // Early swings meet the ball farther in front, late ones farther back.
     const at = max(this.t + 0.06, m.over ? m.t + e * 0.5 : P.when(p.x + (K.ahead - late * (late < 0 ? 0.5 : 0.42)) * f, this.must ? P.bounce(1) : -Infinity) ?? m.t), q = P.at(at), z = f * (q.z - p.z);
     s.at = at; [s.x, s.y, s.z] = [q.x, q.y, q.z];
-    const far = m.over ? 0.3 : K.beside, gap = abs(z) - far, step = sign(gap) * min(STEP, abs(gap)) * sign(z || 1), over = max(0, (m.over ? max(0, gap) : abs(gap)) - STEP);
-    if (over > STRETCH || q.y > K.top + 0.45) return;
+    const far = m.over ? 0.3 : m.back ? K.across : K.beside, gap = abs(z) - far, step = sign(gap) * min(STEP, abs(gap)) * sign(z || 1), over = max(0, (m.over ? max(0, gap) : abs(gap)) - STEP);
+    if (over > K.stretch || q.y > K.top + 0.45) return;
     if (m.over && f * (q.x - p.x) - m.sx < -0.35) { this.tried = 'late'; return; } // it is behind his back already
     s.sx = m.sx * f; s.sz = step * f;
     s.perfect = abs(e) <= PERFECT * min(1, (win / WINDOW) * 1.4) && over < 0.1;
-    s.q = (s.perfect ? 1 : 1 - abs(late) ** 1.5) * (1 - 0.5 * (over / STRETCH)) * (q.y < 0.22 ? 0.8 : 1);
+    s.q = (s.perfect ? 1 : 1 - abs(late) ** 1.5) * (1 - 0.5 * (over / K.stretch)) * (q.y < 0.22 ? 0.8 : 1);
     s.aim = s.soft || held > 0.12 ? this.aim(s.soft) : null;
     s.hit = true;
   }
@@ -514,7 +516,7 @@ export class Rally {
       P.at(t, q);
       if (q.x * f > -0.7 || q.x * f < -K.L - 5.5 || (volley && (q.y < 0.45 || q.y > 2.3))) return;
       for (const back of [false, true]) {
-        const over = q.y > K.high, side = over ? 0.3 : K.beside, x = q.x - K.ahead * f, z = q.z - (back ? -1 : 1) * side * f, d = max(0, hypot(x - p.x, z - p.z) - K.odds.reach), v = d / max(0.05, t - from - K.odds.start), s = v + abs(q.y - (K.id === 'pickle' ? 0.8 : 1)) * 1.4 + (back ? 0.35 : 0) + (volley ? 0.5 : 0) + (over && back ? 9 : 0);
+        const over = q.y > K.high, side = over ? 0.3 : back ? K.across : K.beside, x = q.x - K.ahead * f, z = q.z - (back ? -1 : 1) * side * f, d = max(0, hypot(x - p.x, z - p.z) - K.odds.reach), v = d / max(0.05, t - from - K.odds.start), s = v + abs(q.y - (K.id === 'pickle' ? 0.8 : 1)) * 1.4 + (back ? 0.35 : 0) + (volley ? 0.5 : 0) + (over && back ? 9 : 0);
         if (s < score) { score = s; best = { t, x: q.x, y: q.y, z: q.z, px: x, pz: z, back, volley, over, sx: 0, need: v, can: true, from, soft: '' }; }
       }
     };
@@ -575,8 +577,8 @@ export class Rally {
     if (!m?.hit || this.t < m.at) return;
     m.hit = false;
     // Not there in time after all.
-    const gap = max(0, abs(m.x - p.x - K.ahead * p.face) - 0.5) + max(0, abs(abs(m.z - p.z) - K.beside) - STEP);
-    if (gap > STRETCH) { plan.can = false; p.meet = null; return; }
+    const gap = max(0, abs(m.x - p.x - K.ahead * p.face) - 0.5) + max(0, abs(abs(m.z - p.z) - (m.kind === 'back' ? K.across : K.beside)) - STEP);
+    if (gap > K.stretch) { plan.can = false; p.meet = null; return; }
     m.gone = true;
     if (this.mode === 'points') this.answer(p, m, plan, k); else this.feed(p, m, plan, k);
   }
@@ -652,12 +654,14 @@ export class Rally {
   /** The near player's feet: the stick, slower with the racket back, and the last step to the ball by themselves. */
   private walk(p: Player, mx: number, mz: number, dt: number) {
     const K = this.K, s = p.stroke, busy = s && this.t < s.at + 0.16, serves = s?.kind === 'serve' && (this.phase === 'toss' || busy), l = max(1, hypot(mx, mz)), idle = hypot(mx, mz) < 0.2;
-    let v = K.run * (busy ? (s.kind === 'feed' ? 0 : 0.3) : 1) * (this.phase === 'ready' ? this.rush : 1), dx = mx / l, dz = mz / l;
+    let v = K.run * (busy ? (s.kind === 'feed' ? 0 : 0.3) : 1) * (this.phase === 'ready' ? this.rush : 1), dx = mx / l, dz = mz / l, shuffle = 0;
     if (p.load && !busy) {
       // Feet set. The stick aims now, so it only moves them where that helps to reach the ball.
-      const m = p.meet, goal = m ? m.z - (m.back ? -1 : 1) * (m.over ? 0.3 : K.beside) * p.face - p.z : 0;
+      const m = p.meet, goal = m ? m.z - (m.back ? -1 : 1) * (m.over ? 0.3 : m.back ? K.across : K.beside) * p.face - p.z : 0;
       const set = !m || m.t - this.t < FEET;
-      v *= set ? SET : EARLY; if (m && set) { if (dz * goal < 0) dz *= 0.3; dx *= 0.5; }
+      v *= set ? SET : EARLY;
+      // Small steps to the right distance come by themselves, so that not everything is left to the last one.
+      if (m && set) { if (dz * goal < 0) dz *= 0.3; dx *= 0.5; if (abs(goal) > 0.04 && abs(goal) < STEP + K.stretch) shuffle = clamp(goal * 4, -1.5, 1.5); }
     }
     if (serves) v = 0;
     if (this.landing(p, dt)) { this.keep(p); return; }
@@ -667,7 +671,8 @@ export class Rally {
       const [x, z] = this.phase === 'over' ? this.spot(p) : this.place(p), d = hypot(x - p.x, z - p.z), time = this.phase === 'over' ? 2.1 - (this.t - this.since) + 1.2 : max(0.5, 1.2 - (this.t - this.since));
       this.step1(p, x, z, (this.rush > 1 || this.eager ? 3.4 : clamp(d / time, 1.4, 3.4)) * this.rush, dt); this.keep(p); return;
     }
-    this.push(p, dx * v, dz * v, 1 - exp(-this.grip * dt), dt);
+    dz *= v; if (shuffle) dz = dz * shuffle > 0 ? sign(shuffle) * max(abs(dz), abs(shuffle)) : dz + shuffle;
+    this.push(p, dx * v, dz, 1 - exp(-this.grip * dt), dt);
     p.x += p.vx * dt; p.z += p.vz * dt;
     if (s && !serves && (s.sx || s.sz) && s.at > s.from) { // the last step to the ball
       const w = clamp((this.t - s.from) / (s.at - s.from), 0, 1), d = w - s.done;

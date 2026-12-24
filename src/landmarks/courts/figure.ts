@@ -1,10 +1,10 @@
 import type { Motion } from '../../anim/clips';
 import { Mover } from '../../anim/mover';
-import { before, spin, toward } from '../../anim/quat';
+import { before, mulInv, spin, toward } from '../../anim/quat';
 import { B, Body, LEG } from '../../anim/rig';
 import type { Player, Rally, Stroke } from './rally';
 import { Manners, type Mood } from './manners';
-import { AX, bend, CT, FI, foot, HIP, HT, LF, LH, LK, LONG, MOVES, ON, racket, RF, row, SIZE, UP, type Racket, type Row, type Stroked } from './strokes';
+import { AX, bend, CT, EL, ER, FI, fist, foot, HIP, HT, LF, LH, LK, LONG, MOVES, ON, PA, racket, RF, row, SIZE, UP, type Racket, type Row, type Stroked } from './strokes';
 
 /** Somebody who plays: feet that stand where they stand, a racket that is where the ball is, and in between a body that has seen the ball coming.
  *
@@ -12,7 +12,7 @@ import { AX, bend, CT, FI, foot, HIP, HT, LF, LH, LK, LONG, MOVES, ON, racket, R
  *  and the side of this ball. The feet are apart from it. Slowly they step, one after the other, to where the row wants them, and stay nailed to the court in between;
  *  fast it is the walking engine (anim/mover.ts) that runs, with the shoulders still turned to the ball. */
 
-const { sin, cos, min, max, abs, exp, hypot, atan2, PI } = Math;
+const { sin, cos, min, max, abs, exp, hypot, atan2, sign, PI } = Math;
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v), ease = (v: number, a: number, b: number) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, wrap = (a: number) => { a %= 2 * PI; return a > PI ? a - 2 * PI : a < -PI ? a + 2 * PI : a; };
 
 /** The ground a match is played on, in the frame of the court. */
@@ -63,10 +63,16 @@ export class Athlete {
   /** Turned away from the net, to the left. */
   private head = 0;
   private fresh = true; private clock = 0;
-  /** The stroke bent to this ball: fist (3), racket (3), how much lower, leaning and to the side, and the hips by themselves (3). */
-  private bent = new Float64Array(12); private hit: Stroke | null = null; private late = 0;
+  /** The stroke bent to this ball: fist (3), racket (3), how much lower, leaning and to the side, the hips by themselves (3), and the trunk by itself to the side. */
+  private bent = new Float64Array(13); private hit: Stroke | null = null; private late = 0;
   private hop = 9; private fast = 0; private gone = 0; private px = 0; private pz = 0;
   private from = 0; private struck = 0; private anchor = 0; private sink = 0; private tall = 0.9;
+  /** Speed of the last frame and how it is changing: a body leans into its start and back when it brakes. */
+  private vx = 0; private vz = 0; private ax = 0; private az = 0; private tip = [0, 0];
+  /** Where the eyes are, to the left and up, and how much they are on the ball. */
+  private gaze = [0, 0]; private sees = 0;
+  /** The four directions of the arms as they were shown last. */
+  private arrows = new Float64Array(12);
 
   constructor(readonly seed = 1) { this.mover = new Mover(seed); this.own = (seed * 0.618) % 1; this.mover.onstep = (_f, force, x, z) => this.onstep?.(x, z, force, 0); }
 
@@ -116,10 +122,13 @@ export class Athlete {
       // The ball is coming: shoulders first, then the racket goes back, and all the way when the button is held.
       const left = m.t - t, soft = p.load?.soft ?? false, k = this.kind({ ...m, soft }), M = MOVES[k];
       this.turn(k);
-      const v = k === 'volley' || k === 'backvolley', soon = clamp(1 - left / 0.17, 0, 1), back = p.load ? (v ? -0.2 + 0.06 * soon : k === 'smash' ? -0.42 + 0.17 * soon : k === 'forehand' || k === 'backhand' ? -0.31 + 0.1 * soon : -0.27 + 0.07 * soon) /* no waiting like a statue until the last moment */ : v ? -0.24 : k === 'smash' ? -0.5 : -0.52, want = left > 1.05 ? M.from : max(M.from, p.load ? back : min(back, max(-left, back - 0.2)));
+      // The button answers at once: the shoulders turn, and while it is held the racket creeps back until the arm is loaded.
+      const v = k === 'volley' || k === 'backvolley', soon = clamp(1 - left / 0.17, 0, 1), full = p.load ? ease(t - p.load.from, 0, 0.5) : 0, back = p.load ? (v ? -0.25 + 0.05 * full + 0.06 * soon : k === 'smash' ? -0.52 + 0.1 * full + 0.17 * soon : k === 'forehand' || k === 'backhand' ? -0.5 + 0.19 * full + 0.1 * soon : -0.42 + 0.15 * full + 0.07 * soon) : v ? -0.24 : k === 'smash' ? -0.5 : -0.52, want = left > 1.05 && !p.load ? M.from : max(M.from, p.load ? back : min(back, max(-left, back - 0.2)));
+      if (this.at > 0.02) this.jump = true; // a swing that came too early: no stroke is played backwards
       const goal = p.meet && 'can' in p.meet ? clamp(-left, M.from, v ? -0.1 : -0.13) : want; // a computer player swings in time and needs no button
       this.at = this.jump ? clamp(goal, M.from, -0.1) : this.at + clamp(goal - this.at, -3 * dt, 2.6 * dt);
       M.at(this.at, w);
+      if (left > 0.2) this.sway(w, 0.45 * ease(left, 0.2, 0.45));
       return;
     }
     // Waiting: a small hop as the other one hits.
@@ -135,7 +144,7 @@ export class Athlete {
   }
 
   /** On the toes, a little from side to side. */
-  private sway(w: Row) { const c = this.clock * 6.6 + this.own * 6, a = sin(c / 2), b = sin(c); w[HIP + 2] += 0.045 * a; w[HIP + 1] += 0.016 * b; w[HT + 2] -= 0.05 * a; w[CT + 2] += 0.02 * a; w[FI + 2] += 0.03 * a; w[FI + 1] += 0.012 * b; for (const [i, s] of [[RF, 1], [LF, -1]] as const) w[i + 3] += 0.12 * b - 0.16 * s * a; }
+  private sway(w: Row, k = 1) { const c = this.clock * 6.6 + this.own * 6, a = sin(c / 2) * k, b = sin(c) * k; w[HIP + 2] += 0.045 * a; w[HIP + 1] += 0.016 * b; w[HT + 2] -= 0.05 * a; w[CT + 2] += 0.02 * a; w[FI + 2] += 0.03 * a; w[FI + 1] += 0.012 * b; for (const [i, s] of [[RF, 1], [LF, -1]] as const) w[i + 3] += 0.12 * b - 0.16 * s * a; }
 
   /** Bend the stroke to this ball: the whole swing goes to its height and side, and at the moment itself the strings are where the ball is. */
   private aim(dt: number, r: Rally, p: Player, w: Row) {
@@ -148,22 +157,29 @@ export class Athlete {
       let cx = f * (src.x - p.x - p.vx * run - sx), cz = f * (src.z - p.z - p.vz * run - sz);
       const cy = src.y;
       M.at(0, this.tmp);
-      const q = this.tmp, over = k === 'smash' || k === 'serve' || k === 'under';
+      const q = this.tmp, over = k === 'smash' || k === 'serve' || k === 'under', paddle = LONG < 0.4, floor = paddle ? 0.61 + 0.06 * ease(cy, 0.15, 0.4) : 0.55 + 0.05 * ease(cy, 0.15, 0.4);
       if (src !== s) { cz = clamp(cz, q[FI + 2] + q[AX + 2] * LONG - 0.35, q[FI + 2] + q[AX + 2] * LONG + 0.35); cx = clamp(cx, 0, 1); }
       let rx = q[AX], ry = q[AX + 1], rz = q[AX + 2];
-      if (!over) { const tilt = clamp((cy - (k === 'volley' || k === 'backvolley' ? 0.9 : 1.0)) * 1.05, -0.8, 0.85); ry = (k === 'volley' || k === 'backvolley' ? 0.25 : k === 'soft' || k === 'backsoft' ? 0.18 : 0) + tilt; const l = hypot(rx, ry, rz); rx /= l; ry /= l; rz /= l; }
+      if (!over) {
+        // For a low ball the racket hangs down, a paddle nearly straight, but it does not scrape along the ground.
+        const v = k === 'volley' || k === 'backvolley', d = cy - (v ? 0.9 : paddle ? 0.86 : 1.0), tilt = clamp(d * (d < 0 ? (paddle ? 2.8 : 1.3) : 1.05), -1.6, 0.85); ry = (v ? 0.25 : k === 'soft' || k === 'backsoft' ? 0.18 : 0) + tilt;
+        let l = hypot(rx, ry, rz); rx /= l; ry /= l; rz /= l;
+        const least = -max(0.05, cy - 0.03) / (paddle ? 0.11 : 0.17); if (ry < least) { ry = least; l = Math.sqrt((1 - ry * ry) / max(1e-6, rx * rx + rz * rz)); rx *= l; rz *= l; }
+      }
       // The pose at that moment, with knees and back for a ball of this height; then what the arm is still short of.
       const G = GOAL, g = PR; g.set(q);
-      G[6] = k === 'under' ? clamp((cy - 0.75) * 0.5, -0.15, 0.05) : over ? clamp((cy - 2.56) * 0.9, -0.3, 0.2) : clamp((cy - ry * LONG - 0.95) * 0.55, -0.27, 0.05); G[7] = over ? 0 : clamp((0.98 - cy) * 0.5, -0.1, 0.42); G[8] = clamp((cz - rz * LONG - q[FI + 2]) * 0.45, -0.18, 0.18);
+      G[6] = k === 'under' ? clamp((cy - 0.75) * 0.5, -0.15, 0.05) : over ? clamp((cy - 2.56) * 0.9, -0.3, 0.2) : clamp((cy - ry * LONG - q[FI + 1]) * 0.6, floor - q[HIP + 1], 0.05); G[7] = over ? 0 : clamp((q[FI + 1] - cy + ry * LONG) * 0.75, -0.1, 0.42); G[8] = clamp((cz - rz * LONG - q[FI + 2]) * 0.45, -0.18, 0.18);
       G[6] = max(G[6], min(0, this.tall - 2.2 * left - q[HIP + 1])); // no lower than knees bend until then
-      this.crouch(g, G[6], G[7], G[8], 1);
+      crouch(g, G[6], G[7], G[8], 1);
       g[FI] = cx - rx * LONG; g[FI + 1] = cy - ry * LONG; g[FI + 2] = cz - rz * LONG; g[AX] = rx; g[AX + 1] = ry; g[AX + 2] = rz;
       const hx = g[HIP], hy = g[HIP + 1], hz = g[HIP + 2];
-      stretch(g, cx, cy, cz, LONG);
+      const lean = g[CT + 2], bow = stretch(g, cx, cy, cz, LONG, floor); G[7] += bow; G[12] = g[CT + 2] - lean;
       for (let e = 0; e < 3; e++) { G[e] = g[FI + e] - q[FI + e]; G[3 + e] = g[AX + e] - q[AX + e]; }
-      G[9] = g[HIP] - hx; G[10] = g[HIP + 1] - hy; G[11] = g[HIP + 2] - hz;
-      const sm = this.jump || left <= 0.02 ? 1 : 1 - exp(-26 * dt), D = this.bent;
-      for (let i = 0; i < 12; i++) D[i] += (G[i] - D[i]) * sm;
+      G[9] = g[HIP] - hx + 0.12 * bow; G[10] = g[HIP + 1] - hy; G[11] = g[HIP + 2] - hz;
+      // The hand is there on the dot. The rest of the body is heavier: it goes along as fast as it can.
+      const sm = this.jump || left <= 0.02 ? 1 : 1 - exp(-26 * dt), slow = this.jump ? 1 : 1 - exp(-22 * dt), D = this.bent;
+      for (let i = 0; i < 6; i++) D[i] += (G[i] - D[i]) * sm;
+      for (let i = 6; i < 13; i++) { const d = (G[i] - D[i]) * slow, most = this.jump ? 9 : (i === 7 || i === 12 ? 6 : i > 8 ? 1.5 : 2.2) * dt; D[i] += clamp(d, -most, most); }
       this.late = s && r.t >= s.at ? 1 : 0;
     }
     const near = t < 0 ? ease(t, -0.46, -0.06) : 1 - ease(t, 0.04, 0.34), wide = t < 0 ? ease(t, -0.5, -0.12) : 1 - ease(t, 0.1, 0.5);
@@ -171,12 +187,31 @@ export class Athlete {
     for (let e = 0; e < 3; e++) { w[FI + e] += D[e] * near; w[AX + e] += D[3 + e] * near; w[HIP + e] += D[9 + e] * wide; }
     // Both hands on a backhand are one: the left one is worked out from the racket. A free left hand goes along a little.
     if (w[ON] < 0.5) { w[LH + 1] += D[1] * 0.35 * wide; w[LH + 2] += D[2] * 0.3 * wide; }
-    this.crouch(w, D[6], D[7], D[8], wide);
+    crouch(w, D[6], D[7], D[8], wide); w[CT + 2] += D[12] * wide; w[HT + 2] += 0.35 * D[12] * wide;
     w[LK + 1] += clamp((min(2.4, (w[FI + 1] + w[AX + 1] * this.long)) - 1.05) * 0.25, -0.2, 0.2) * near;
   }
 
-  /** Lower, leaning farther and to the side. */
-  private crouch(w: Row, dip: number, lean: number, side: number, k: number) { w[HIP + 1] += dip * k; w[CT + 1] += lean * k; w[HT + 1] += lean * 0.45 * k; w[HIP + 2] += side * k; w[CT + 2] += side * 0.9 * k; w[HIP] -= lean * 0.12 * k; }
+  /** The head follows the ball, as far as a neck turns. For a moment after the hit it stays where the ball was. */
+  private eyes(dt: number, r: Rally, p: Player, w: Row) {
+    const q = r.phase === 'live' && r.path ? r.ball(BALL) : null, s = p.stroke, held = !!s && (s.gone || s.hit) && s.kind !== 'serve' && r.t > s.at - 0.02 && r.t < s.at + 0.12;
+    if (q && !held) {
+      const th = this.look(p), c = cos(th), n = sin(th), dx = q.x - p.x, dz = q.z - p.z, x = dx * c - dz * n - w[HIP] - 0.1, z = dx * n + dz * c - w[HIP + 2], y = q.y - w[HIP + 1] - 0.68, G = this.gaze;
+      let a = atan2(-z, x); if (abs(a) > 2.2) a = abs(a) * (sign(G[0]) || 1); // behind him: over the same shoulder
+      const k = 1 - exp(-20 * dt); G[0] += clamp((clamp(a, w[CT] - 1.3, w[CT] + 1.3) - G[0]) * k, -11 * dt, 11 * dt); G[1] += clamp((clamp(atan2(y, hypot(x, z)), -1, 1) - G[1]) * k, -9 * dt, 9 * dt);
+    }
+    this.sees += ((q ? 0.92 : 0) - this.sees) * (1 - exp(-(q ? 12 : 5) * dt));
+    if (this.sees < 0.02 && !q) { this.gaze[0] = w[LK]; this.gaze[1] = w[LK + 1]; }
+    for (let e = 0; e < 2; e++) w[LK + e] += (this.gaze[e] - w[LK + e]) * this.sees;
+  }
+
+  /** Into the start with the trunk, and back against it when braking. */
+  private weight(dt: number, p: Player) {
+    const k = 1 - exp(-11 * dt), th = this.look(p), c = cos(th), n = sin(th), fresh = this.fresh;
+    this.ax = fresh ? 0 : this.ax + (clamp((p.vx - this.vx) / dt, -24, 24) - this.ax) * k; this.az = fresh ? 0 : this.az + (clamp((p.vz - this.vz) / dt, -24, 24) - this.az) * k;
+    this.vx = p.vx; this.vz = p.vz;
+    const s = p.stroke, free = s && s.kind !== 'feed' ? (s.kind === 'serve' ? 0 : 0.25) : 1, a = clamp((this.ax * c - this.az * n) * 0.019, -0.3, 0.27) * free, b = clamp((this.ax * n + this.az * c) * 0.017, -0.26, 0.26) * free, T = this.tip;
+    T[0] += (a - T[0]) * (1 - exp(-16 * dt)); T[1] += (b - T[1]) * (1 - exp(-16 * dt));
+  }
 
   // ----------------------------------------------------------------------- feet --
   /** Which way the figure looks in the frame of the court. */
@@ -197,12 +232,12 @@ export class Athlete {
       if (f.air) { f.air = false; f.lift = 0; f.since = 0; this.down(f, p, g, 0.5); }
       if (f.sx || f.sz) { f.x += f.sx * dt; f.z += f.sz * dt; const k = exp(-6 * dt); f.sx *= k; f.sz *= k; if (hypot(f.sx, f.sz) < 0.12) f.sx = f.sz = 0; }
       if (!f.T) {
-        const e = hypot(X - f.x, Z - f.z), a = abs(wrap(Y - f.yaw)), strike = this.hit && (this.hit.hit || this.hit.gone) && this.at > -0.13 && this.at < 0.16, tol = strike ? 0.3 : calm ? 0.13 : 0.075, busy = other.T > 0 && other.t < other.T * (v > 1.8 ? 0.62 : 0.85);
+        const e = hypot(X - f.x, Z - f.z), a = abs(wrap(Y - f.yaw)), strike = p.stroke && (p.stroke.hit || p.stroke.gone) && this.move !== 'ready' && !calm && this.at > -0.13 && this.at < 0.16, tol = strike ? 0.3 : calm ? 0.1 : 0.075, busy = other.T > 0 && other.t < other.T * (v > 1.8 ? 0.62 : 0.85);
         f.lift = 0;
         // The heel comes up and the foot turns on its ball, without leaving its place.
         f.heel += clamp(w[o + 3] - f.heel, -9 * dt, 9 * dt); if (a > 0.02) f.yaw += clamp(wrap(Y - f.yaw), -(f.heel > 0.15 ? 7 : 1.2) * dt, (f.heel > 0.15 ? 7 : 1.2) * dt);
         const lead = (p.vx * (X - other.x) + p.vz * (Z - other.z)) * 0.02; // the one ahead goes first
-        if ((e + lead > tol || a > (calm ? 0.7 : 0.85)) && (!busy || e > 0.5) && f.since > 0.03) { f.T = clamp(0.25 - 0.03 * v + 0.12 * min(0.4, e), 0.13, calm ? 0.34 : 0.24); f.t = 0; f.x0 = f.x; f.z0 = f.z; f.yaw0 = f.yaw; f.heel0 = f.heel; f.lift0 = f.lift; f.sx = f.sz = 0; } else continue;
+        if ((e + lead > tol || a > (calm ? 0.55 : 0.85)) && (!busy || e > 0.5) && f.since > 0.03) { f.T = clamp(0.25 - 0.03 * v + 0.12 * min(0.4, e), 0.13, calm ? 0.34 : 0.24); f.t = 0; f.x0 = f.x; f.z0 = f.z; f.yaw0 = f.yaw; f.heel0 = f.heel; f.lift0 = f.lift; f.sx = f.sz = 0; } else continue;
       }
       f.t += dt;
       const u = min(1, f.t / f.T), k = u * u * (3 - 2 * u), ahead = max(0, f.T - f.t) + 0.35 * f.T, tx = X + p.vx * ahead, tz = Z + p.vz * ahead, far = hypot(tx - f.x0, tz - f.z0);
@@ -276,7 +311,8 @@ export class Athlete {
 
     if (r) this.choose(dt, r, p, w); else { this.turn('stand'); this.manners.pose(dt, this.clock, this.own, w); }
     if (this.fresh) this.jump = false;
-    if (r) this.aim(dt, r, p, w);
+    if (r) { this.aim(dt, r, p, w); this.eyes(dt, r, p, w); }
+    this.weight(dt, p);
     // What the body showed goes on into what it is to show now.
     if (this.fresh) { sh.set(w); this.off.fill(0); } else {
       if (this.jump) { for (let i = 0; i < SIZE; i++) this.off[i] = sh[i] - w[i]; this.jump = false; }
@@ -284,7 +320,7 @@ export class Athlete {
       for (let i = 0; i < SIZE; i++) { this.off[i] *= k; sh[i] = w[i] + this.off[i]; }
       if (p.stroke?.hit) { const e = 1 - ease(this.at, -0.07, -0.005); for (let i = FI; i < FI + 3; i++) sh[i] = w[i] + this.off[i] * e; for (let i = AX; i < AX + 3; i++) sh[i] = w[i] + this.off[i] * e; }
       // Hips sink and rise as fast as knees let them, however low the ball is.
-      sh[HIP + 1] = clamp(sh[HIP + 1], this.tall - 2.3 * dt, this.tall + 2.3 * dt);
+      sh[HIP + 1] = clamp(sh[HIP + 1], this.tall - 2.3 * dt, this.tall + (this.move === 'stand' && !this.run ? 0.55 : 2.3) * dt); // after a point the feet come together before he stands up straight
     }
     this.tall = sh[HIP + 1];
     const ox = this.x, oz = this.z, oy = this.yaw;
@@ -302,7 +338,9 @@ export class Athlete {
     } else {
       if (this.run) { this.run = false; this.taken(p, w); }
       this.steps(dt, p, sh, g);
+      sh[HT + 1] += 0.45 * this.tip[0]; sh[HT + 2] += 0.45 * this.tip[1];
       this.stand(dt, p, sh);
+      sh[HT + 1] -= 0.45 * this.tip[0]; sh[HT + 2] -= 0.45 * this.tip[1];
     }
     this.gone += ((go ? 1 : 0) - this.gone) * (1 - exp(-12 * dt));
 
@@ -314,8 +352,12 @@ export class Athlete {
       spin(V, 0, E.w, B.chest * 4, 0, 1, 0);
       const k = this.gone * 0.85; u[CT + 1] = u[CT + 1] * (1 - 0.55 * k) + V[0] * 0.8 * k; u[CT + 2] += V[2] * 0.6 * k;
     }
+    u[CT + 1] += this.tip[0]; u[CT + 2] += this.tip[1];
     const swing = p.meet ? ease(p.meet.t - now, 0.65, 0.95) : 1, arms = go && v > (stroll ? 0.5 : 3) && !p.load && !striking && (r?.turn !== p.face || !playing || swing > 0.5) ? 1 : 0;
     this.fast += ((arms ? 1 : 0) - this.fast) * (1 - exp(-(arms ? 7 : 12) * dt));
+    // Out of one move into another nothing whirls round: what has to turn takes its time.
+    const turns = p.stroke && this.at > -0.27 && this.at < 0.5 ? 99 : 17 * dt, A = this.arrows;
+    ARROWS.forEach((i, k) => { if (!this.fresh) follow(u, i, A, k * 3, turns); for (let e = 0; e < 3; e++) A[k * 3 + e] = u[i + e]; });
     bend(b, u, this.hold, false);
     if (this.fast > 0.01) this.arms(this.fast);
     const calm = this.move === 'stand' && !this.run;
@@ -365,13 +407,17 @@ export class Athlete {
   private arms(k: number) {
     const b = this.body, E = this.mover.body;
     for (let i = B.collarR; i <= B.handL; i++) toward(b.q, i * 4, E.q, i * 4, k);
-    // The racket is carried a little ahead, not down at the leg.
-    before(b.q, B.foreR * 4, 2, 0.35 * k); before(b.q, B.upperR * 4, 0, -0.12 * k);
+    before(b.q, B.foreR * 4, 2, 0.3 * k); before(b.q, B.upperR * 4, 0, -0.1 * k);
     b.solve();
-    const h = B.handR; spin(V, 0, b.w, h * 4, 0.003, -0.066, -0.031);
-    const H = this.hold;
+    // The racket is carried in front of the chest, its head ahead and a little up, and it goes along with the arm.
+    const h = B.handR, H = this.hold, f = B.foreR * 4;
+    spin(V, 0, b.w, f, 0, -1, 0);
+    for (let e = 0; e < 3; e++) { H.r[e] = H.r[e] * (1 - k) + (CARRY[e] + V[e] * 0.35) * k; H.n[e] = H.n[e] * (1 - k) + FACE[e] * k; }
+    unit(H.r); const d = H.n[0] * H.r[0] + H.n[1] * H.r[1] + H.n[2] * H.r[2]; for (let e = 0; e < 3; e++) H.n[e] -= H.r[e] * d; unit(H.n);
+    fist(HAND, H.r, 0, H.n, 0, 1, V, 1, H.hands[0], 0.3);
+    mulInv(b.q, h * 4, b.w, f, HAND, 0); b.solve();
+    spin(V, 0, b.w, h * 4, 0.003, -0.066, -0.031);
     for (let e = 0; e < 3; e++) H.g[e] = b.p[h * 3 + e] + V[e];
-    spin(H.r, 0, b.w, h * 4, 0.814, -0.581, 0); spin(H.n, 0, b.w, h * 4, 0, 0, -1);
   }
 
   private engine(p: Player, g: Ground) {
@@ -388,15 +434,35 @@ export class Athlete {
   private place(p: Player, g: Ground) { [this.x, this.z] = g.world(p.x, p.z); this.y = g.y(p.x, p.z); this.yaw = wrap(g.yaw(1) + this.look(p)); }
 }
 const V = [0, 0, 0], SOLES = [new Float64Array(5), new Float64Array(5)];
-const GOAL = new Float64Array(12), PR = row(), PB = new Body(), PH = racket();
+const GOAL = new Float64Array(13), PR = row(), PB = new Body(), PH = racket(), BALL = { x: 0, y: 0, z: 0 }, HAND = new Float64Array(4);
+/** How a runner carries the racket, and which way its strings look then. */
+const CARRY = [0.62, 0.5, -0.38], FACE = [0.35, 0.1, -0.93];
+/** What has a direction in a row: racket, its face, both elbows. */
+const ARROWS = [AX, PA, ER, EL];
+const unit = (v: number[]) => { const l = hypot(v[0], v[1], v[2]) || 1; v[0] /= l; v[1] /= l; v[2] /= l; };
+/** Turn the direction at w[i] back so that it is at most `most` away from the one at a[k]. */
+function follow(w: Row, i: number, a: Float64Array, k: number, most: number) {
+  const x = a[k], y = a[k + 1], z = a[k + 2], l = hypot(x, y, z), m = hypot(w[i], w[i + 1], w[i + 2]);
+  if (l < 1e-6 || m < 1e-6) { w[i] = x; w[i + 1] = y; w[i + 2] = z; return; }
+  const c = clamp((x * w[i] + y * w[i + 1] + z * w[i + 2]) / (l * m), -1, 1), t = Math.acos(c);
+  if (t <= most) return;
+  // Along the great circle; for what lies exactly opposite any way will do.
+  let px = w[i] / m - (x / l) * c, py = w[i + 1] / m - (y / l) * c, pz = w[i + 2] / m - (z / l) * c, s = hypot(px, py, pz);
+  if (s < 1e-4) { px = -y; py = x; pz = 0; s = hypot(px, py) || 1; }
+  const C = cos(most), S = sin(most) / s;
+  w[i] = ((x / l) * C + px * S) * m; w[i + 1] = ((y / l) * C + py * S) * m; w[i + 2] = ((z / l) * C + pz * S) * m;
+}
+/** Lower, leaning farther and to the side. */
+function crouch(w: Row, dip: number, lean: number, side: number, k: number) { w[HIP + 1] += dip * k; w[CT + 1] += lean * k; w[HT + 1] += lean * 0.45 * k; w[HIP + 2] += side * k; w[CT + 2] += side * 0.9 * k; w[HIP] -= lean * 0.12 * k; }
 /** The pose at the moment of the hit, with the ball at x, y, z. Is it farther away than the arm is long? Then the racket turns toward it, as it does in every hand that has to stretch,
- *  and what is still missing the hips do. */
-function stretch(q: Row, x: number, y: number, z: number, LONG: number) {
+ *  he bends farther over a low ball, and what is still missing the hips do, no lower than `floor`. Gives how much farther he has bent. */
+function stretch(q: Row, x: number, y: number, z: number, LONG: number, floor: number): number {
   const b = PB, H = PH, s = B.upperR * 3, T = [x, y, z], G = [q[FI], q[FI + 1], q[FI + 2]], far = (e: number) => T[e] - H.g[e] - H.r[e] * LONG, solve = () => { for (let e = 0; e < 3; e++) b.hips[e] = q[HIP + e]; hips(b, q); bend(b, q, H, false); };
+  for (const h of H.hands) h.fill(0); for (const h of H.elbows) h.fill(0);
   solve();
-  let gone = 0;
-  for (let n = 0; n < 4; n++) {
-    if (hypot(far(0), far(1), far(2)) < 0.004) return;
+  let gone = 0, bow = 0;
+  for (let n = 0; n < 6; n++) {
+    if (hypot(far(0), far(1), far(2)) < 0.004) return bow;
     const S = [b.p[s], b.p[s + 1], b.p[s + 2]], R = hypot(H.g[0] - S[0], H.g[1] - S[1], H.g[2] - S[2]) - 0.002, D = hypot(T[0] - S[0], T[1] - S[1], T[2] - S[2]) || 1, d = [0, 1, 2].map((e) => (T[e] - S[e]) / D);
     // The fist is on two spheres, around the shoulder and around the ball: there it goes nearest to where it was meant to be.
     const a = min(R, (D * D + R * R - LONG * LONG) / (2 * D)), h = Math.sqrt(max(0, R * R - a * a)), m = [0, 1, 2].map((e) => G[e] - S[e]), t = m[0] * d[0] + m[1] * d[1] + m[2] * d[2], o = m.map((v, e) => v - t * d[e]), l = hypot(o[0], o[1], o[2]) || 1;
@@ -404,9 +470,13 @@ function stretch(q: Row, x: number, y: number, z: number, LONG: number) {
     const k = hypot(q[AX], q[AX + 1], q[AX + 2]) || 1; for (let e = 0; e < 3; e++) q[AX + e] /= k;
     solve();
     const u = [far(0), far(1), far(2)], w = hypot(u[0], u[1], u[2]);
-    if (w < 0.004) return;
-    if (w > 0.012) { const c = min(1, max(0, 0.3 - gone) / w); gone += w * c; q[HIP] += u[0] * c; q[HIP + 1] += max(-0.1, u[1] * c); q[HIP + 2] += u[2] * c; solve(); }
+    if (w < 0.004) return bow;
+    if (w > 0.012) {
+      if (y < q[HIP + 1] + 0.15 && bow < 0.45) { const a = min(0.45 - bow, 0.04 + w * 1.5); bow += a; crouch(q, 0, a, 0, 1); const s = a * 0.9 * sign(z) * (z > 0 ? 1 : 0.5); q[CT + 2] += s; q[HT + 2] += 0.35 * s; }
+      const c = 0.75 * min(1, max(0, 0.24 - gone) / w); gone += w * c; q[HIP] += u[0] * c; q[HIP + 1] = max(min(q[HIP + 1], floor), q[HIP + 1] + max(-0.1, u[1] * c)); q[HIP + 2] += u[2] * c; solve();
+    }
   }
+  return bow;
 }
 /** Hips as the row wants them. */
 function hips(b: Body, w: Row) {
