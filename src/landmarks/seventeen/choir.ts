@@ -20,6 +20,9 @@ const INEZ: Voice = { hz: 178, quick: 0.95 };
 /** The place behind number n: east to west, which is left to right from the rail; eight in front, nine behind. */
 export function place(n: number) { const back = n > 8 ? 1 : 0, i = back ? n - 9 - 4 : n - 1 - 3.5, r = R[back], t = (-i * STEP) / r; return { x: C[0] + r * sin(t), z: C[1] - r * cos(t), a: PI / 2 - t, t, r, back }; }
 
+/** A number between 0 and 1 that is always the same, and how far one of the rocks reaches out under its brass plate. */
+const rnd = (i: number) => { const v = sin(i * 127.1) * 43758.5; return v - floor(v); }, front = (i: number, back: number) => R[back] + 0.9 + (rnd(i * 7 + 1 + back * 90) - 0.5) * 0.16;
+
 /** The song as they sing it: [beat, number]. */
 const SONG = STRAYS.map((s) => [s.on, s.n] as const);
 /** What the others hum on two and three, by bars of three beats: who has a note of the chord. */
@@ -47,7 +50,7 @@ export class Choir {
     this.y = UP.map((u) => L + u); this.rocks(S, L);
     // Brass numbers, one for each.
     const plate = new THREE.PlaneGeometry(0.3, 0.2).rotateY(PI / 2), sheet = paint(17 * 96, 64, (c, w, h) => { c.fillStyle = '#c39a45'; c.fillRect(0, 0, w, h); c.font = `700 52px ${DISPLAY}`; c.textAlign = 'center'; c.textBaseline = 'middle'; for (let i = 0; i < 17; i++) { c.strokeStyle = '#8b6a2a'; c.lineWidth = 3; c.strokeRect(i * 96 + 5, 5, 86, h - 10); c.fillStyle = '#3a2a10'; c.fillText(String(i + 1), i * 96 + 48, h * 0.55); } }), all: number[] = [], uvs: number[] = [], nrm: number[] = [], idx: number[] = [];
-    for (let n = 1; n <= 17; n++) { const p = place(n), r = p.r + 0.93, y = this.y[p.back] - 0.13, base = all.length / 3, m = new THREE.Matrix4().makeRotationY(p.a).setPosition(sin(p.t) * r, y, -cos(p.t) * r), v = new THREE.Vector3(); for (let i = 0; i < 4; i++) { v.fromBufferAttribute(plate.attributes.position, i).applyMatrix4(m); all.push(v.x, v.y, v.z); uvs.push((n - 1 + plate.attributes.uv.getX(i)) / 17, plate.attributes.uv.getY(i)); nrm.push(cos(p.a), 0, -sin(p.a)); } idx.push(...[0, 2, 1, 2, 3, 1].map((i) => base + i)); }
+    for (let n = 1; n <= 17; n++) { const p = place(n), r = front(p.back ? n - 9 : n - 1, p.back) + (p.back ? 0.065 : 0.15), y = this.y[p.back] - 0.14, base = all.length / 3, m = new THREE.Matrix4().makeRotationY(p.a).multiply(new THREE.Matrix4().makeRotationZ(p.back ? 0.2 : 0.75)).setPosition(sin(p.t) * r, y, -cos(p.t) * r), v = new THREE.Vector3(); for (let i = 0; i < 4; i++) { v.fromBufferAttribute(plate.attributes.position, i).applyMatrix4(m); all.push(v.x, v.y, v.z); uvs.push((n - 1 + plate.attributes.uv.getX(i)) / 17, plate.attributes.uv.getY(i)); nrm.push(cos(p.a), 0, -sin(p.a)); } idx.push(...[0, 2, 1, 2, 3, 1].map((i) => base + i)); }
     plate.dispose(); const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(all, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); G.setIndex(idx); const brass: THREE.Mesh = panel(sheet, 1, 1, 0.12); brass.geometry.dispose(); brass.geometry = G; at.add(brass, solid(S)); this.board(at);
     this.lions.clear(); this.pack = home.length ? new Pack(g, home.map((n) => ({ look: { ...STRAYS[n - 1].look, wet: false }, midi: STRAYS[n - 1].midi })), C[0], L, C[1] - 10, 30) : null;
     if (this.pack) { root.add(this.pack.herd.mesh); home.forEach((n, i) => { const p = place(n), l = this.pack!.all[i]; l.put(p.x, this.y[p.back], p.z, p.a); l.hold(n % 3 ? 'proud' : 'stand', 3); l.pose(0.01); this.lions.set(n, l); }); }
@@ -56,11 +59,11 @@ export class Choir {
   }
   /** Two steps of sandstone, broken along the edges, wet where the water reaches. */
   private rocks(S: Shape, L: number) {
-    const rnd = (i: number) => { const v = sin(i * 127.1) * 43758.5; return v - floor(v); }, tone = [0xb7a688, 0xab9a7e, 0xc0b092, 0xa6957a];
+    const tone = [0xc9a47c, 0xbf976f, 0xd1ad85, 0xc49d74];
     for (const back of [0, 1]) {
-      const n = back ? 9 : 8, r = R[back], r0 = back ? r - 1.25 : r - 0.72, r1 = r + 0.9, top = L + UP[back], w = STEP / r;
+      const n = back ? 9 : 8, r = R[back], r0 = back ? r - 1.25 : r - 0.72, top = L + UP[back], w = STEP / r;
       for (let i = 0; i < n; i++) {
-        const m = -(i - (n - 1) / 2) * w, h = w * (0.5 + 0.02 * rnd(i + back * 20)), edge = (t: number, q: number, y: number) => [sin(t) * q, y, -cos(t) * q], a = m + h, b = m - h, j = (k: number) => (rnd(i * 7 + k + back * 90) - 0.5) * 0.16, y = top - 0.03 * rnd(i + 5), out = r1 + j(1), c = tone[(i * 3 + back) % 4], wet = 0x7d7058;
+        const m = -(i - (n - 1) / 2) * w, h = w * (0.5 + 0.02 * rnd(i + back * 20)), edge = (t: number, q: number, y: number) => [sin(t) * q, y, -cos(t) * q], a = m + h, b = m - h, j = (k: number) => (rnd(i * 7 + k + back * 90) - 0.5) * 0.16, y = top - 0.03 * rnd(i + 5), out = front(i, back), c = tone[(i * 3 + back) % 4], wet = 0x7d7058;
         const A = edge(a, r0 + j(3), y), B = edge(b, r0 + j(4), y), D = edge(b + 0.01 * j(6), out, y - 0.02), F = edge(a, out + j(5) * 0.4, y - 0.02), low = (p: number[], k: number, yy: number) => [p[0] * k, yy, p[2] * k];
         S.quad(A, B, D, F, c, M.ROCK, true); const D1 = low(D, 1.02, L + 0.14), F1 = low(F, 1.022, L + 0.14), D2 = low(D, 1.04, L - 0.6), F2 = low(F, 1.045, L - 0.6); S.quad(F1, D1, D, F, tone[(i + 1) % 4], M.ROCK, true); S.quad(F2, D2, D1, F1, wet, M.ROCK, true);
         const A2 = low(A, 0.98, L - 0.6), B2 = low(B, 0.98, L - 0.6); S.quad(A2, B2, B, A, c, M.ROCK, true); for (const [p, q, p2, q2] of i === 0 ? [[A, F, A2, F2]] : i === n - 1 ? [[B, D, B2, D2]] : []) S.quad(p2, q2, q, p, c, M.ROCK, true);

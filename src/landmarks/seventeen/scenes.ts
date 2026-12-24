@@ -112,7 +112,7 @@ export const SCENES: Record<number, Scene> = {
       if (o.mind.wet) { o.L.body.free = true; for (const s of [-1.25, 1.25]) thing(o, `rope${s}`, (S) => { for (let i = -34; i < 13; i++) S.box(i * 0.5, 0.02, s, 0.42, 0.07, 0.07, Math.floor((i + 40) / 3) % 2 ? 0xd8443a : 0xf4f1e8, M.GLOSS); }); } else o.L.y = o.y;
     },
     idle: (o, dt) => {
-      const L = o.L, b = L.body; if (!o.mind.wet) { if (!o.asleep) L.hold('proud'); else L.hold('lie'); return; }
+      wear(o, o.parts.cap); const L = o.L, b = L.body; if (!o.mind.wet) { if (!o.asleep) L.hold('proud'); else L.hold('lie'); return; }
       // Up one side of the lane and down the other, with a turn at the wall.
       if (o.asleep) { L.y = o.y + 0.02 + 0.02 * sin(o.age); L.v = 0; b.eye = 0; b.eyeUp = 0; return true; }
       const len = 21, u = ((o.mind.lap = (o.mind.lap ?? 4) + dt * 1.5) % (2 * len + 5)), back = u > len + 2.5, turning = (u > len && u < len + 2.5) || u > 2 * len + 2.5, k = u < len ? u : u < len + 2.5 ? len : u < 2 * len + 2.5 ? 2 * len + 2.5 - u : 0, q = u < len + 2.5 ? (u - len) / 2.5 : (u - 2 * len - 2.5) / 2.5, side = turning ? cos(q * PI) * (back ? -1 : 1) : back ? -1 : 1, bow = turning ? sin(q * PI) * 0.8 * (back ? -1 : 1) : 0;
@@ -167,11 +167,11 @@ export const SCENES: Record<number, Scene> = {
   // ------------------------------------------------------------ 10: at the violin maker's window
   10: {
     call: 'The violin maker on Roscoe reports nose prints on the window.',
-    posts: [[1.15, -0.8, 0.38, 2.6], [1.15, 0, 0.38, 2.6], [1.15, 0.8, 0.38, 2.6]],
+    posts: [[0.95, -0.8, 0.3, 2.6], [0.95, 0, 0.3, 2.6], [0.95, 0.8, 0.3, 2.6]],
     posture: 'proud', line: 'The violin in the window is tuned to it.',
     props: (S, _T, o) => {
       // A shallow bay with a lamp in it, and four violins on a rail.
-      const w = 0x5a3a26, x = 1.02; S.box(x + 0.12, 0.42, 0, 0.36, 0.84, 2.3, w, M.PLANKS); S.box(x + 0.12, 2.42, 0, 0.42, 0.14, 2.4, w); for (const s of [-1.12, 1.12]) S.box(x + 0.12, 1.62, s, 0.36, 1.5, 0.08, w); S.box(x + 0.27, 1.62, 0, 0.03, 1.5, 2.2, 0xe8cf9a, M.LIT); S.beam([x + 0.12, 2.26, -1.08], [x + 0.12, 2.26, 1.08], 0.025, 0xb08a4a, M.METAL);
+      const w = 0x5a3a26, x = 0.74; S.box(x + 0.12, 0.42, 0, 0.36, 0.84, 2.3, w, M.PLANKS); S.box(x + 0.12, 2.42, 0, 0.42, 0.14, 2.4, w); for (const s of [-1.12, 1.12]) S.box(x + 0.12, 1.62, s, 0.36, 1.5, 0.08, w); S.box(x + 0.27, 1.62, 0, 0.03, 1.5, 2.2, 0xe8cf9a, M.LIT); S.beam([x + 0.12, 2.26, -1.08], [x + 0.12, 2.26, 1.08], 0.025, 0xb08a4a, M.METAL);
       board(o, 2.2, 0.26, x - 0.1, 2.68, 0, PI, (c, W, H) => { c.fillStyle = '#23170f'; c.fillRect(0, 0, W, H); text(c, 'VIOLINS MADE AND MENDED', W / 2, H * 0.55, H * 0.6, '#e6c98f'); });
       const S2 = new Shape(); S2.quad([x - 0.05, 0.86, 1.08], [x - 0.05, 0.86, -1.08], [x - 0.05, 2.34, -1.08], [x - 0.05, 2.34, 1.08], 0xffffff); const pane = new THREE.Mesh(geometry(S2.done()), PANE); pane.renderOrder = 6; o.at.add(pane);
       for (let i = 0; i < 4; i++) { const v = violin(i ? [0x8a4a22, 0xa35a26, 0x6f3a1c][i - 1] : 0xb5672a, i === 3 ? 1.12 : 1); v.position.set(x + 0.12, 2.24, -0.78 + i * 0.52); o.at.add(v); o.parts[`v${i}`] = v; }
@@ -289,7 +289,10 @@ export const SCENES: Record<number, Scene> = {
   // ------------------------------------------------------------ 17: the Salt Shed
   17: {
     call: 'The Salt Shed on Elston says somebody is eating the building.',
-    posture: 'lick', line: 'The building tastes like home.',
+    posture: 'lick',
+    // Where it has been at work the bricks are as good as new.
+    props: (S) => { for (const [x, y, w, h, c] of [[0.862, 1.0, 0.33, 0.44, 0xb87a62], [0.858, 1.02, 0.27, 0.37, 0xcf9a82], [0.854, 1.04, 0.2, 0.29, 0xe2bba4]]) for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU, b = ((i + 1) / 16) * TAU, r = (t: number) => 1 + 0.07 * sin(t * 3 + 1) + 0.05 * sin(t * 5), p = (t: number) => [x, y + sin(t) * h * r(t), cos(t) * w * r(t)]; S.quad(p(b), p(a), [x, y, 0], [x, y, 0], c, M.BRICK, true); } },
+    line: 'The building tastes like home.',
     idle: (o) => { if (o.asleep) return; const b = o.L.body, k = o.age % 6.5; if (k < 4.8) { const u = (k % 1.2) / 1.2; b.eye = 0.12 * sin(o.age * 0.5); b.eyeUp = -0.3 + 0.85 * u; b.tongue = u < 0.82 ? min(1, u * 6) : 0; o.L.body.haste = 5; if (u < 0.1 && !o.mind.s) { o.mind.s = 1; audio.hiss(1700, 0.8, 0.07 * audio.near(o.L.x, o.L.z, 14), 0.5, 0, 0.12, 'bandpass', 900); } else if (u > 0.5) o.mind.s = 0; } else { b.tongue = 0; if (o.near < 7) o.L.watchPlayer(); else { b.eye = 0.9; b.eyeUp = 0.1; } } return true; },
     hello: (o) => { o.L.body.tongue = 0.9; }, off: (o) => { o.L.body.tongue = 0; },
   },
