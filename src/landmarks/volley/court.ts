@@ -44,6 +44,12 @@ export const PLACES: Place[] = [
 /** Along the far side on our half: where the friend sits down. */
 export const TOWEL = -4.6;
 
+/** Is this place of the world on one of the courts, close beside it, or where the picture of the game is taken from? For whoever puts things onto a beach: they stay `more` metres away. */
+export const onCourt = (x: number, z: number, more = 1.5) => PLACES.some((p) => {
+  const c = Math.cos(p.a), s = Math.sin(p.a), dx = x - p.x, dz = z - p.z, u = dx * c - dz * s, v = dx * s + dz * c, over = (a: number, b: number, far: number) => Math.abs(u - a) < p.half + 3.5 + more && v - b > -6.5 - more && v - b < far + more;
+  return over(0, 0, 17) || p.nets.some(([a, b]) => over(a, b, 6.5));
+});
+
 /** From the frame of a court into the world and back. */
 export class Frame {
   readonly c: number; readonly s: number; readonly y0: number;
