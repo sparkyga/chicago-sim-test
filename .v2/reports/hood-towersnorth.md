@@ -1,6 +1,6 @@
 # Towers along the lake, Irving Park Road to Fullerton Avenue
 
-111 pages in `src/world/book/towersnorth.ts`: 100 of the 102 buildings on the worklist (the Brewster and the Century were made by others), and 11 more, mostly tall houses one row behind the Drive. Made by hand: `src/landmarks/hoods/towersnorth.ts`, `towersnorth-doors.ts` (court of 3550, canopies), `towersnorth-kit.ts` (piers, mansards, dormers, balconies, skins of glass on a mapped tower). Pictures: `hood-towersnorth-skyline.jpg`, `hood-towersnorth-near.jpg`. Scores are my own, from comparing with the photos.
+95 pages in `src/world/book/towersnorth.ts`. I wrote 111 for this part and five more south of Fullerton; 21 of them were taken out again in fe3d9a3d, where another file had the same house. All 102 buildings of the worklist have a page here, a page in another file, or were made by hand. Made by hand: `src/landmarks/hoods/towersnorth.ts`, `towersnorth-doors.ts` (court of 3550, canopies), `towersnorth-kit.ts` (piers, mansards, dormers, balconies, skins of glass on a mapped tower). Pictures: `hood-towersnorth-skyline.jpg`, `hood-towersnorth-near.jpg`. Scores are my own, from comparing with the photos.
 
 From beyond the detailed blocks one extra mesh stands in for everything made by hand (`Standins`), without small parts. So mansards, crowns and the tower of 2550 are there from the lake too.
 
@@ -32,7 +32,7 @@ From beyond the detailed blocks one extra mesh stands in for everything made by 
 
 ## Second round: pages without a sure photo
 
-45 pages at the end of the file. The page says itself what is not known.
+24 pages near the end of the file are left of 45. The table is about all 45, also those that now stand in another file with other values. The page says itself what is not known.
 
 | Kind of source | Buildings | Score |
 |---|---|---|
@@ -40,6 +40,8 @@ From beyond the detailed blocks one extra mesh stands in for everything made by 
 | recognised in a roof panorama by bearing, so perhaps the neighbor | The Barry, 3000, 3101 and 2970 N Sheridan, 2756 and 2738 N Pine Grove, 426 W Belmont | 5 |
 | only the survey and the records: storeys, height, free on all sides; **colour guessed** | 18 pages with the word guessed, among them 420, 500 and 510 W Belmont, 3639 N Pine Grove, 533 W Barry, 2450 N Lakeview | 4 |
 | the same, brick left to the rules | 18 pages, among them The Eddystone, 2912 and 2920 N Commonwealth, 415 W Aldine | 4 |
+
+South of Fullerton, asked for later: Lincoln Common, the northern tower (two photos, 20 storeys; 76 m like its twin that `lincolneast` made, though the Skyscraper Center says 65 m; 6), 2300 N Commonwealth (one photo, 6), The Pierre (brick by the rules, 4), 300 W North and 550 W Webster (colour guessed, 4). `towerssouth` had the rest of its list.
 
 What these pages surely improve: the number of storeys, and windows on all sides of towers that stand free, where the rules had blank walls.
 
