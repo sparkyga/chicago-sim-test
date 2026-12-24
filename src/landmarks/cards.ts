@@ -58,12 +58,12 @@ export function cards(g: Game) {
     const B = builder(), fine = !g.hud.touch, map = faces(fine), art = new Prints(1024, 512), people = new People(6, 60, 40), F = room(B, art, map, fine), look = g.store.data.look, top = pick(TOPS, look.top), K = new Trick(people, map, me.env, pick(SKIN, look.skin).color, top.color), guests = new Guests(people), extra = new THREE.Group(), eye = new THREE.Vector3(), cam = new THREE.Vector3();
     up = new THREE.Group(); up.position.copy(K.top); { const n = new THREE.Vector3(0, -1, 0), y = new THREE.Vector3(-1, 0, 0.12).normalize(); up.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(n, y, new THREE.Vector3().crossVectors(n, y))); } const own = up; hang();
     const lit = at((ROOM.x0 + HOUSE.long) / 2, 0, HOUSE.deep / 2), room0 = { x: lit.x, z: lit.z, a: HOUSE.a, hx: (HOUSE.long - ROOM.x0) / 2 - 0.02, hz: HOUSE.deep / 2 - 0.12, y0: HOUSE.y - 0.03, y1: HOUSE.y + ROOM.top + 0.03, color: 0xffdcae, level: 0.62, keep: 0.06 };
-    const H = { trick: K, extra, up: (s: number) => { guests.up = s; }, old: F.old }; me.hands = H; let ajar = 0, fork = 1.5;
+    const H = { trick: K, extra, up: (s: number) => { guests.up = s; }, old: F.old }; me.hands = H; let ajar = 0, fork = 1.5, slow = 0;
     return B.built({
       extra: [F.still, F.leaf, F.ceiling, F.old.mesh, art.mesh(), K.root, people.root, extra, up], rooms: [room0],
       update: (dt, dist) => {
         K.root.visible = people.root.visible = dist < 45; if (dist > 45 && !me.act) return;
-        const day = 1 - U.uNight.value; room0.keep = 0.05 + 0.1 * day; me.eyes(eye); K.update(dt, eye); guests.update(dt); const c = g.stage.camera.position, l = B0.local(c.x, c.y, c.z); people.update(cam.set(l[0], l[1], l[2])); hang();
+        const day = 1 - U.uNight.value; room0.keep = 0.05 + 0.1 * day; me.eyes(eye); slow += dt; if (me.act || dist < 9 || slow > 0.045) { K.update(Math.min(0.1, slow), eye); slow = 0; } guests.update(dt); const c = g.stage.camera.position, l = B0.local(c.x, c.y, c.z); people.update(cam.set(l[0], l[1], l[2])); hang();
         const [px, py, pz] = B0.local(g.player.x, g.player.y, g.player.z), close = Math.abs(py) < 1.2 && Math.hypot(px - DOOR.x, pz - HOUSE.deep + 0.1) < 1.6, was = ajar; ajar += Math.max(-dt * 1.5, Math.min(dt * 3, (close ? 1 : 0) - ajar)); F.leaf.rotation.y = 1.45 * ajar * ajar * (3 - 2 * ajar); if (was === 0 && ajar > 0 && dt > 0) noise('door', audio.near(g.player.x, g.player.z, 9));
         if (dt > 0 && (fork -= dt) < 0) { fork = 0.7 + Math.random() * 3.4; const w = g.inside === room0 ? 1 : 0.15 * audio.near(hall.x, hall.z, 14); if (w > 0.03) noise(Math.random() < 0.75 ? 'fork' : 'glass', w * (0.4 + 0.6 * Math.random())); }
       },

@@ -98,8 +98,8 @@ export class Evening {
       title: 'Think of a card', at: [c.x - 0.02, c.z, 0, yaw], pose: seated(0.45), game: 'cards',
       keys: () => (K.state === 'count' ? [GOT, TURN, LEAVE] : K.state === 'ask' ? [] : [E('Leave'), TURN]),
       update: (dt) => {
-        const I = g.input;
-        if (K.state === 'count') { if (I.hit('KeyE') || I.hit('Space')) { I.eat('KeyE'); I.eat('Space'); this.side = false; K.got(); return; } if (I.hit('KeyX')) { I.eat('KeyX'); this.stand(); return; } } else if (I.hit('KeyE')) { I.eat('KeyE'); this.stand(); return; }
+        const I = g.input; if (I.hit('KeyX')) { I.eat('KeyX'); this.stand(); return; }
+        if (K.state === 'count') { if (I.hit('KeyE') || I.hit('Space')) { I.eat('KeyE'); I.eat('Space'); this.side = false; K.got(); return; } } else if (I.hit('KeyE')) { I.eat('KeyE'); this.stand(); return; }
         if (K.order !== order) this.next(order = K.order);
         if (this.kissed) { after = after < 0 ? 0 : after + dt; if (after > 4.6) this.stand(); }
       },
@@ -225,9 +225,9 @@ export class Evening {
   /** Every frame while the room is there: what can be done here. */
   offers(dt: number) {
     const { g } = this, H = this.hands; if (this.visor > 0 && !g.act && (this.visor -= dt) <= 0) g.hud.say(`New in Look: Dealer visor.${g.hud.how(' Press L.', '')}`, 7);
-    if (!H) return; const [x, y, z] = this.B.local(g.player.x, g.player.y, g.player.z), inside = Math.abs(y) < 1.2 && x > ROOM.x0 && x < ROOM.x1 + 0.3 && z > ROOM.z0 && z < ROOM.z1;
+    const [x, y, z] = this.B.local(g.player.x, g.player.y, g.player.z), inside = Math.abs(y) < 1.2 && x > ROOM.x0 && x < ROOM.x1 + 0.3 && z > ROOM.z0 && z < ROOM.z1;
     if (hypot(x - 21, z - 5) > 24) { this.fresh = this.noted = this.greeted = false; for (const [, q] of this.notes) q.mesh.removeFromParent(); this.notes.clear(); }
-    if (!inside || g.act || !g.garage.walking || g.asks) return;
+    if (!H || !inside || g.act || !g.garage.walking || g.asks) return;
     const v = this.visit, seat = (c: (typeof CHAIRS)[number]) => hypot(x - c.x, z - c.z);
     if (!this.greeted) { this.greeted = true; if (v === 'note') H.trick.remark('Sit wherever you like.'); else if (v === 'any' && this.lends) H.trick.remark(g.store.data.counts[COUNT.pack] ? HELLO[day() % HELLO.length] : 'You again. Here. The wall is over there.'); }
     if (this.notes.size && !this.fresh) { // the other tables

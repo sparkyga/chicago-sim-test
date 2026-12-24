@@ -56,7 +56,7 @@ export class Napkin {
   private step() {
     const { p, was, links, pins } = this, fall = 9.8 * STEP * STEP;
     for (let i = 0; i < p.length; i++) { const x = p[i], d = (x - was[i]) * 0.985; was[i] = x; p[i] = x + Math.max(-0.05, Math.min(0.05, d)) - (i % 3 === 1 ? fall : 0); }
-    for (let k = 0; k < 7; k++) {
+    for (let k = 0; k < 5; k++) {
       for (const [a, b, l] of links) { const i = a * 3, j = b * 3, x = p[j] - p[i], y = p[j + 1] - p[i + 1], z = p[j + 2] - p[i + 2], d = Math.sqrt(x * x + y * y + z * z) || 1e-6, f = ((d - l) / d) * (l > 1.9 * GAP ? 0.09 : 0.48); p[i] += x * f; p[i + 1] += y * f; p[i + 2] += z * f; p[j] -= x * f; p[j + 1] -= y * f; p[j + 2] -= z * f; }
       for (const q of pins) { const o = q.i * 3; p[o] = q.at.x; p[o + 1] = q.at.y; p[o + 2] = q.at.z; }
       if (k % 2 === 0) this.out();

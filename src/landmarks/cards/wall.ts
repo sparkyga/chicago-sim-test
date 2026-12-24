@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 /** A pack thrown at a wall, in numbers: 52 cards fly apart, each wobbles in its own way, and one that arrives flat at the right speed stays. Nothing here knows about pictures. */
 export const RULE = { /** Degrees off flat. */ flat: 12, /** Metres per second at the wall. */ slow: 7, fast: 9 };
-const DRAG = 0.1, FALL = 7.4, /** How much a card wobbles, in degrees, and how much more for every degree by which the whole pack does not come straight at the wall. */ WOBBLE = 34, ASKEW = 0.85, SPREAD = 0.06, DEG = 180 / Math.PI;
+const DRAG = 0.1, FALL = 7.4, /** How much a card wobbles, in degrees, and how much more for every degree by which the whole pack does not come straight at the wall. */ WOBBLE = 38, ASKEW = 0.85, SPREAD = 0.06, DEG = 180 / Math.PI;
 
 /** A throw: speed out of the hand, upward angle and to the left, radians. */
 export interface Throw { v: number; up: number; left: number }

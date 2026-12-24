@@ -10,6 +10,9 @@ import { CHAIRS, TOWELS } from '../../src/landmarks/beachhouse/sand';
 import { BLOWN } from '../../src/landmarks/jobs/dibs';
 import { SHIP } from '../../src/landmarks/beachhouse/plan';
 import { CHAIR as SHELL, CHAIRS as SHELLS, builder as laundry } from '../../src/landmarks/dryer/plan';
+import { evenings } from '../../src/landmarks/cards';
+import { builder as corner, MARK } from '../../src/landmarks/cards/plan';
+import { CHAIRS as BENTWOOD } from '../../src/landmarks/cards/room';
 import { EMOTES } from '../../src/game/emotes';
 import { at, DECK_Y, fromHome, TIERS } from '../../src/landmarks/wrigley/plan';
 import { boardAt } from '../../src/landmarks/wrigley/outfield';
@@ -234,6 +237,11 @@ export const SCENES = {
   async waitchat(s) { return rider(s, (w) => w?.state === 'wait' && w.mate && w.over, 14, false); }, async waitbench(s) { return rider(s, (w) => w?.act === 'down', 3, false); }, async waitup(s) { return rider(s, (w) => w?.bench && w.act === 'up' && w.at < 0.1, 6, false); },
   /** In front of dryer No. 7, in the middle of the second turn of the film. */
   async dryer(s) { const [x, y, z] = laundry().world(SHELL.x - 0.7, 0, SHELLS[3]); await take(s, 'Sit down', x, z, { r: 1, y }); s.run(16, null, 1 / 30); return { length: 3 }; },
+  /** At Leopold's table: he deals. Then he waits under his napkin; the note under another table; and the pack in the air on its way to the wall. */
+  async cards(s, more = 0) { delete s.store.data.quests.cards; s.store.data.counts['cards:met'] = 1; const c = BENTWOOD[0], [x, y, z] = corner().world(c.x + 0.7, 0, c.z); await take(s, 'Sit down', x, z, { r: 1, y }); const K = evenings.at(-1).hands.trick; for (let i = 0; i < 2400 && K.shot !== 'table'; i++) s.frame(1 / 30); s.run(1.4 + more, null, 1 / 30); return { length: 3 }; },
+  async cardscount(s) { await SCENES.cards(s); const K = evenings.at(-1).hands.trick; for (let i = 0; i < 2400 && K.state !== 'count'; i++) s.frame(1 / 30); return { length: 3 }; },
+  async cardsnote(s) { s.store.data.quests.cards = 1; delete s.store.data.counts['cards:note']; const c = BENTWOOD.find((q) => q.table === 5), [x, y, z] = corner().world(c.x, 0, c.z + 0.6); await take(s, 'Sit down', x, z, { r: 1, y }); s.run(1.2); return { length: 2 }; },
+  async cardsthrow(s) { s.store.data.quests.cards = 1; s.store.data.counts['cards:note'] = 1; const [x, y, z] = corner().world(MARK.x, 0, MARK.z); await take(s, 'Throw the pack', x, z, { r: 1, y }); s.run(0.4); return { length: 2.4, each(t) { s.input.set('Space', t > 0.2 && t < 0.85); } }; },
   /** The gesture of dryer No. 7: a sock on one hand that has a mind of its own. */
   async sock(s) { await fresh(s, 1246, -1500, 0.4); s.store.data.quests.dryer = 1; s.game.gesture(EMOTES.findIndex((e) => e.id === 'sock')); s.run(1 / 60); return { length: 8.2 }; },
   // Over a railing, up a step, up onto a wall, across a fence, out of the harbor onto a dock, up a ladder out of the river.
