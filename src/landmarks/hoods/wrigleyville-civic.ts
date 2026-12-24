@@ -5,7 +5,7 @@ import { pitched, square, type XZ } from '../exteriors/roofs';
 import { light } from '../exteriors/windows';
 import { notice, railing, steps } from './wrigleyville-churches';
 
-const B = M.BRICK, ST = M.STONE, CUT = M.CONCRETE, Q = Math.PI / 2, IRON = 0x1f2326;
+const B = M.BRICK, ST = M.STONE, CUT = M.CONCRETE, Q = Math.PI / 2;
 const rect = (x0: number, x1: number, z0: number, z1: number): XZ[] => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 
 /** Flagpole with the flags of the country and the city. */
@@ -58,4 +58,21 @@ export function garden(k: Kit) {
   const p = k.at(281, -2234.2, 0, 4.8); // the lawn along Belmont, between church and library
   railing(p, -23.5, 0.6, -13.2, 0.6, 1.15); railing(p, -9.6, 0.6, 22.5, 0.6, 1.15); notice(p, -15.5, -1.1, -Q, ['PARISH', 'GARDEN'], '#234a32', '#efe9d0');
 }
-void IRON;
+
+/** Hawthorne Terrace, 3434 N Broadway: the paved court before the hotel, with striped awnings, tables under plum-coloured parasols, tubs of flowers and ivy up the brick. */
+export function terrace(k: Kit) {
+  const p = k.wall(364.67, -2673.67, 364.47, -2687.54), D = p.draw, dark = 0x26282a;
+  for (const [z, w, solid] of [[4.4, 3.2, false], [0, 2.6, true], [-4.4, 3.2, false]] as const) {
+    win(D, 0.03, solid ? 0.1 : 0.35, z, w - 0.5, solid ? 2.5 : 2.2, { cols: solid ? 2 : 4, rows: 3, frame: 0xefeae0, trim: 0xd9cdb0, surround: 0.12, sill: false, lit: true });
+    const n = solid ? 1 : 8, q = w / n; for (let i = 0; i < n; i++) { const a = z - w / 2 + i * q, b = a + q, c = solid ? dark : i % 2 ? 0xf0ece2 : dark; D.quad([1.2, 2.75, b], [1.2, 2.75, a], [0.05, 3.5, a], [0.05, 3.5, b], c, M.FABRIC, true); D.quad([1.2, 2.5, b], [1.2, 2.5, a], [1.2, 2.75, a], [1.2, 2.75, b], c, M.FABRIC, true); }
+  }
+  p.board(2.3, 0.3, (c, w, h) => { box(c, 0, 0, w, h, '#26282a'); write(c, 'HAWTHORNE TERRACE', w / 2, h / 2, w * 0.94, h * 0.7, '#efe6cf', { font: SERIF, weight: 700 }); }, 1.23, 2.68, 0, { px: 70 });
+  // Ivy between and over the windows upstairs.
+  for (const [z, y0, y1, w] of [[6.4, 0.2, 9.6, 0.9], [2.2, 3.6, 10.4, 1.2], [-2.3, 3.6, 8.6, 1.1], [-6.5, 0.2, 10.6, 0.8]]) for (let y = y0; y < y1; y += 1.1) { const e = Math.sin(y * 7 + z) * 0.18; D.box(0.12, y + 0.55, z + e, 0.2, 1.16, w * (0.8 + Math.sin(y * 3 + z) * 0.25), 0x4f7a3a, M.IVY, 'k'); }
+  // Court: a low planted wall toward the sidewalk with a gap in the middle, tubs, tables.
+  const X = 9, HUE = [0xc8342f, 0xe8b530, 0xd9762a, 0x8a3f8f];
+  for (const s of [1, -1]) { const z = s * 4.5, y = p.under(X, z); p.box(X, y + 0.22, z, 0.7, 0.75, 4.6, 0xb0a084, M.STONE, 'b'); D.box(X, y + 0.62, z, 0.5, 0.06, 4.4, 0x4a3a2c); for (let i = 0; i < 17; i++) D.ball(X + (i % 2 ? 0.12 : -0.12), y + 0.72, z - 2 + i * 0.25, 0.15, 0.14, 0.15, 5, HUE[(i + (s > 0 ? 0 : 1)) % 3], M.FOLIAGE); }
+  for (const [x, z, c] of [[1.9, 2.3, 0], [1.9, -2.2, 1], [6.2, 0.9, 0], [6.8, -1.9, 1]] as const) { const y = p.under(x, z); D.cyl(x, z, y - 0.05, y + 0.12, 0.22, 0.16, 8, 0xc9c0ac); D.cyl(x, z, y + 0.12, y + 0.55, 0.16, 0.38, 10, 0xc9c0ac); D.ball(x, y + 0.72, z, 0.42, 0.3, 0.42, 8, HUE[c], M.FOLIAGE); p.post(x, z, 0.34, y, y + 0.6); }
+  for (const [x, z] of [[4, 4.4], [4.2, -4.6]]) { const y = p.under(x, z); D.cyl(x, z, y, y + 2.5, 0.035, 0.035, 6, 0x5a4a3a); D.cyl(x, z, y + 2.15, y + 2.65, 1.35, 0.04, 8, 0x5a3a63, M.FABRIC); D.cyl(x, z, y + 0.7, y + 0.74, 0.5, 0.5, 10, dark); p.post(x, z, 0.45, y, y + 0.74);
+    for (let i = 0; i < 4; i++) { const a = i * Q + 0.5, u = x + Math.cos(a) * 0.95, v = z + Math.sin(a) * 0.95; D.box(u, y + 0.45, v, 0.4, 0.05, 0.4, dark); D.box(u + Math.cos(a) * 0.2, y + 0.7, v + Math.sin(a) * 0.2, 0.36 * Math.abs(Math.sin(a)) + 0.05, 0.5, 0.36 * Math.abs(Math.cos(a)) + 0.05, dark); for (const e of [0.17, -0.17]) D.box(u + e, y + 0.2, v + e, 0.03, 0.45, 0.03, dark, 0, 'b'); } }
+}

@@ -154,7 +154,7 @@ function porch(p: Place, [x, z]: XZ, d: number, r: number, e: number, t: number,
 // ------------------------------------------------------ Holy Trinity Lutheran ----
 /** Addison and Magnolia, 1923, by William C. Jones: red brick that rises in steps to a cross, one great window, two pointed doors in a porch of light stone. */
 export function trinity(k: Kit) {
-  const p = k.at(-841.05, -3027.2, -Q - 0.015, 7.42), D = p.draw, br = 0x9a4c3e, st = 0xd3c3a4, cap = 0x4f3f3a, slate = 0x59605f, Y = 0.75;
+  const p = k.at(-841.05, -3027.2, -Q - 0.015, 7.42), D = p.draw, br = 0x96584a, st = 0xd3c3a4, cap = 0x4f3f3a, slate = 0x59605f, Y = 0.75;
   volume(p, rect(-25.8, -1.8, -6.75, 6.75), -0.6, 6.3, br, B, { parapet: 0.2 }); volume(p, rect(-36.4, -18.1, -14.2, 9.7), -0.6, 6.6, br, B);
   roofed(p, [-1, 0], [-36, 0], 5.6, 6.2, 10.6, slate, TILE, { wall: br, wallCode: B });
   // The front goes up in steps, each with a dark coping.
