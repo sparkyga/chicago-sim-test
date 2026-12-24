@@ -36,7 +36,7 @@ export class Stage {
     this.sun.shadow.camera.near = 1;
     this.sun.shadow.normalBias = 0.12;
     this.sun.shadow.bias = -0.0002;
-    this.scene.add(this.sun, this.air.hemi, this.air.sky, this.air.drops);
+    this.scene.add(this.sun, this.air.hemi, this.air.sky, this.air.clouds.mesh, this.air.drops);
     addEventListener('resize', () => this.resize());
     this.apply();
   }
@@ -73,6 +73,7 @@ export class Stage {
     let r = near;
     while (r < near + height * 2.6 && r < 1700) r *= 1.35; // steps, so shadows do not crawl
     if (r !== this.reach) { this.reach = r; this.sun.shadow.camera.far = r; this.sun.shadow.normalBias = 0.12 * Math.min(3, r / 340); }
+    this.air.lite = this.settings.viewRadius < 400;
     this.air.apply(this.conditions, this.camera.position, dt);
     this.camera.updateMatrixWorld();
     for (const f of this.before) f(this.camera, r);
