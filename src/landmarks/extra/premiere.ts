@@ -5,6 +5,7 @@ import type { Pose } from '../../anim/solve';
 import { audio } from '../../core/audio';
 import { key } from '../../core/input';
 import type { Act, Game } from '../../game/game';
+import { frame } from '../baseball/frame';
 import type { Bill, Show } from '../musicbox/show';
 import { lean } from '../shows/cues';
 import { E, seated, type Tune } from '../shows/kit';
@@ -13,7 +14,7 @@ import { effect, pit } from './score';
 import type { Print } from './takes';
 
 /** Deep down in the seat, until nothing is left but a hat. */
-const slid = (k: number): Pose => { const p = seated(0.45, 0.1 + 0.86 * k); p.hip = [0.02 + 0.3 * k, 0.55 - 0.12 * k, 0]; p.look = -0.1 + 1.0 * k; p.feet = [[0.44 + 0.2 * k, 0.075, 0.13], [0.42 + 0.2 * k, 0.075, -0.13]]; p.hands = [[0.2 + 0.2 * k, 0.7 - 0.02 * k, 0.17], [0.2 + 0.2 * k, 0.7 - 0.02 * k, -0.17]]; return p; };
+const slid = (k: number): Pose => { const p = seated(0.45, 0.1 + 0.86 * k); p.hip = [0.02 + 0.36 * k, 0.55 - 0.27 * k, 0]; p.look = -0.1 + 1.0 * k; p.feet = [[0.44 + 0.2 * k, 0.075, 0.13], [0.42 + 0.2 * k, 0.075, -0.13]]; p.hands = [[0.2 + 0.2 * k, 0.7 - 0.02 * k, 0.17], [0.2 + 0.2 * k, 0.7 - 0.02 * k, -0.17]]; return p; };
 
 /** The player's own film at the Music Box, and what happens when the lights come on: everybody turns around. */
 export class Premiere implements Bill {
@@ -33,7 +34,7 @@ export class Premiere implements Bill {
   play(t: number, a: number) { this.music.play(t); for (const [s, what, n] of this.cinema.cut.noises) if (s > a && s <= t) effect(what, n, 0.8); if (Math.floor(t * 16) !== Math.floor(a * 16)) audio.hiss(3400, 2.5, 0.01, 0.03); }
 
   sat(act: Act, seat: { x: number; y: number; z: number; yaw: number }) {
-    const { g } = this; this.act = act; this.seat = seat; act.game = 'extra'; act.music = 'none';
+    const { g } = this; this.act = act; this.seat = seat; act.game = 'extra'; act.music = 'none'; frame(true);
     g.avatar.dress({ ...g.store.data.look, hat: 'boater' }); // from the production, for the evening
     const pose = act.pose!; act.pose = (dt) => { if (this.doing === 'sits' && !this.low) { pose(dt); return; } this.pose(dt); };
   }
@@ -59,8 +60,8 @@ export class Premiere implements Bill {
   /** From the stage, where one sees what the star sees: rows of heads that turn around. */
   view(_dt: number, cam: THREE.PerspectiveCamera, t: number) {
     if (t < 1.0) return false; const s = this.seat, f = [-Math.sin(s.yaw), -Math.cos(s.yaw)], r = [Math.cos(s.yaw), -Math.sin(s.yaw)], d = 6.2 - Math.min(0.9, (t - 1) * 0.12), up = 1.25;
-    cam.position.set(s.x + f[0] * d + r[0] * 0.9, s.y + 1.75, s.z + f[1] * d + r[1] * 0.9); cam.up.set(0, 1, 0); cam.lookAt(s.x, s.y + up, s.z); lean(this.g, cam, [s.x, s.y + up, s.z], 5.2, 3.3, 1); return true;
+    cam.position.set(s.x + f[0] * d + r[0] * 1.9, s.y + 1.9, s.z + f[1] * d + r[1] * 1.9); cam.up.set(0, 1, 0); cam.lookAt(s.x, s.y + up, s.z); lean(this.g, cam, [s.x, s.y + up, s.z], 4.6, 3.0, 1); return true;
   }
-  done() { this.act = null; const { g } = this; g.avatar.dress(g.store.data.look); }
+  done() { this.act = null; frame(false); const { g } = this; g.avatar.dress(g.store.data.look); }
   dispose() { this.cinema.dispose(); }
 }

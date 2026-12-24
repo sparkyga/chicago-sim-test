@@ -49,7 +49,7 @@ export class Shoot {
   }
   private get scene() { return SCENES[ORDER[this.n]]; }
   private keys() { return [...this.scene.keys.map(([code, name, label]) => key(code, name, label)), E('Leave')]; }
-  private slate() { const s = this.scene; this.at = 'slate'; this.t = 0; this.act.keys = this.keys(); this.act.note = s.slate; this.studio.title([s.slate], 54, [s.does, this.g.hud.how(...s.tells())]); this.say('Cleo', this.n ? 'Next one. Places!' : 'Lem, turn. You, stand there.'); }
+  private slate() { const s = this.scene; this.at = 'slate'; this.t = 0; this.act.keys = this.keys(); this.act.note = s.slate; this.studio.title([s.slate], 54, [s.does, this.g.hud.how(...s.tells())]); if (this.n) this.say('Cleo', 'Next one. Places!'); }
   private say(who: 'Cleo' | 'Lem', line: string) { talk(this.g, who, line, who === 'Cleo' ? CLEO : LEM); }
 
   /** The keys as an actor understands them. */

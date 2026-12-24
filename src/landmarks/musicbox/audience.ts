@@ -54,7 +54,7 @@ export class Audience {
 /** Turned around in the seat to have a look at somebody: hips a little, back and neck as far as they go, one arm over the back of the seat. */
 function turned(to: { row: number; k: number }, [row, k]: readonly [number, number], seed: number): Motion {
   // Rows go toward the screen, which they face; seats with a higher number are to their left.
-  const a = Math.atan2(to.k * 0.54 - k * 0.54, (to.row - row) * 0.9), side = a < 0 ? -1 : 1, far = Math.abs(a), trunk = Math.min(1.15, far * 0.55), neck = Math.min(1.2, far - trunk), begin = 0.7 + 0.3 * seed; let t0 = -1;
+  const a = Math.atan2(to.k * 0.54 - k * 0.54, (to.row - row) * 0.9), side = a < 0 ? -1 : 1, far = Math.abs(a), trunk = Math.min(1.45, far * 0.55), neck = Math.min(1.3, far - trunk), begin = 0.7 + 0.3 * seed; let t0 = -1;
   return drawn((s, t) => {
     if (t0 < 0) t0 = t; const u = Math.min(1, (t - t0) / begin), e = u * u * (3 - 2 * u), nod = Math.max(0, Math.sin((t - t0) * 0.9 + seed * 9)) ** 8 * 0.12;
     s.p.seat = true; s.hip(-0.02, SEAT + 0.095, -0.03 * side * e); s.p.hips[0] = side * 0.3 * trunk * e; s.p.twist = side * trunk * 0.75 * e; s.p.lean = -0.02 + 0.05 * e; s.p.face = side * neck * e; s.p.look = 0.03 + nod - (row > to.row ? 0 : 0.02); s.p.tilt = 0.09 * Math.sin((t - t0) * 0.5 + seed * 6) * e;
