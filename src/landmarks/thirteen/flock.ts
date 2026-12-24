@@ -9,12 +9,14 @@ import { Floors } from '../../world/walk';
 import { BUILDS, LOOKS } from '../animals/kinds';
 import { lookOf } from '../animals/looks';
 import { FAN, LOOK, NUMS, OPEN, SIZE, Troupe, WHO, X, Y, Z } from '../animals/skin';
-import { along, back, END, GEESE, HALF, HEADING, NEXT, RISE, spot, TEN, TOWER } from './plan';
+import { along, back, END, GEESE, HALF, HEADING, LIFT, NEXT, RISE, spot, TEN, TOWER } from './plan';
 import { clack } from './sound';
 
 const { sin, cos, min, max, PI, hypot, atan2, exp, random, floor } = Math, TAU = PI * 2;
 /** Top of a back above the place of a goose in the air, and the eye of the gull above its own. */
 const LOIN = 0.405, SEES = 0.20, /** It looks at you with one eye. */ ASIDE = 0.62;
+/** Seconds until they have seen enough. */
+export const CROWD = 6.6;
 const wrap = (a: number) => atan2(sin(a), cos(a)), ease = (u: number) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
 
 /** `lawn`: asleep, grazing. `up`: on their way into the line. `still`: in it. `look`: round, and what was that. `off`: away. */
@@ -26,6 +28,7 @@ interface Goose {
   /** Its place in the line, and how many seconds it needs to get there. */ x1: number; y1: number; z1: number; long: number;
   /** Where in the beat it is caught. */ beat: number;
   x: number; y: number; z: number; a: number; v: number; bank: number; wait: number; prints: boolean;
+  /** Where it stops in the air in front of the tower and looks round, and how long it takes to get there. */ x2: number; y2: number; z2: number; far: number;
 }
 
 /** The key of a tower clock: a hollow square at one end, two wings at the other. Its middle is at the origin, the wings towards +x. */
@@ -56,12 +59,14 @@ export class Flock {
     this.base = y(...spot(0));
     let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     for (let i = 0; i < GEESE; i++) {
-      const s = -5 - 13 * ((i * 0.618) % 1), o = (((i * 7) % GEESE) / (GEESE - 1) - 0.5) * 11 + rnd() - 0.5, [x0, z0] = spot(s, o), [x1, z1] = spot(along(i)), y0 = y(x0, z0), a0 = rnd() * TAU;
+      const s = -4 - 14 * ((i + rnd()) / GEESE), o = (((i * 7) % GEESE) / (GEESE - 1) - 0.5) * 10 + rnd() * 3 - 1.5, [x0, z0] = spot(s, o), [x1, z1] = spot(along(i)), y0 = y(x0, z0), a0 = rnd() * TAU;
       this.all.push({ f: new Fowl(k.bones as never, fowlManner(BUILDS.goose.how), 1), p: new Float32Array(NUMS), act: i % 4 ? 'sleep' : 'stand', t: rnd() * 9, left: 2 + rnd() * 6, side: i % 2 ? 1 : -1, x0, z0, y0, a0, x1, z1, y1: this.base + back(i) - LOIN, long: 2.5 + 0.23 * i,
         // Never with the wings straight up: somebody has to get past them.
-        beat: [2.2, 3.6, 1.5, 4.6, 2.9, 1.75, 4.2, 3.2, 1.6, 2.5, 4.75, 3.9, 1.9, 3.0, 4.4, 2.35, 1.55, 3.4][i], x: x0, y: y0, z: z0, a: a0, v: 0, bank: 0, wait: rnd() * 0.4, prints: false });
+        beat: [2.2, 3.6, 1.5, 4.6, 2.9, 1.75, 4.2, 3.2, 1.6, 2.5, 4.75, 3.9, 1.9, 3.0, 4.4, 2.35, 1.55, 3.4][i], x: x0, y: y0, z: z0, a: a0, v: 0, bank: 0, wait: rnd() * 0.4, prints: false, x2: 0, y2: 0, z2: 0, far: 0 });
     }
-    { const [x1, z1] = spot(END + 0.40, -0.10), [x0, z0] = spot(END + 24, 7), y1 = this.base + back(GEESE - 1) + 1.66 - SEES; this.gull = { f: new Fowl(q.bones as never, fowlManner(BUILDS.gull.how), 1), p: new Float32Array(NUMS), act: 'stand', t: 0, left: 0, side: 1, x0, z0, y0: y1 + 5, a0: HEADING + PI, x1, z1, y1, long: 3.4, beat: 5.45, x: x0, y: y1 + 5, z: z0, a: HEADING + PI, v: 0, bank: 0, wait: 0.1, prints: false }; }
+    { const [x1, z1] = spot(END + 0.40, -0.10), [x0, z0] = spot(END + 24, 7), y1 = this.base + back(GEESE - 1) + 1.66 - SEES; this.gull = { f: new Fowl(q.bones as never, fowlManner(BUILDS.gull.how), 1), p: new Float32Array(NUMS), act: 'stand', t: 0, left: 0, side: 1, x0, z0, y0: y1 + 5, a0: HEADING + PI, x1, z1, y1, long: 3.4, beat: 5.45, x: x0, y: y1 + 5, z: z0, a: HEADING + PI, v: 0, bank: 0, wait: 0.1, prints: false, x2: 0, y2: 0, z2: 0, far: 0 }; }
+    // A loose crowd between the benches and the tower, the gull before all the others.
+    for (const [i, b] of [...this.all, this.gull].entries()) { const u = i === GEESE ? 0 : ((i * 0.618) % 1) * 11 - 5.5, v = i === GEESE ? -3.2 : (i % 3) * 1.7 - 1; b.x2 = 719.6 + 0.72 * v + 0.69 * u; b.z2 = -3539.4 - 0.69 * v + 0.72 * u; b.y2 = this.base + (i === GEESE ? 4.4 : 4.6 + ((i * 0.382) % 1) * 4.4); b.far = hypot(b.x2 - b.x1, b.z2 - b.z1) / 12.5 + 0.7; }
     for (const [i, b] of [...this.all, this.gull].entries()) { b.p[LOOK] = i < GEESE ? 0 : 1; b.p[SIZE] = 1; b.p[WHO] = (i * 0.37) % 1; b.f.place(0, 0, 0, b.a); }
     // Two soft webbed prints on a back.
     const F = new Shape(); for (const [x, z] of [[-0.05, 0.05], [0.06, -0.045]]) { F.disc(0, 0, 0, 0.01, 3, 0); const c = [x, 0, z]; for (let e = 0; e < 12; e++) { const r = (h: number) => { const a = (h / 12) * TAU; return [x + cos(a) * 0.062, 0, z + sin(a) * 0.026]; }; F.tri(c, r(e + 1), r(e), 0xe9edf2); } }
@@ -69,7 +74,7 @@ export class Flock {
     this.birds.near.mesh.castShadow = this.birds.far.mesh.castShadow = false;
     this.root.add(this.birds.root, this.prints, this.key); this.key.visible = false;
     // One walks on a slope, and the feet find the backs.
-    const ramp = (a: number, n: number) => { const s0 = along(a) - NEXT / 2, s1 = s0 + n * NEXT, [ax, az] = spot(s0), [bx, bz] = spot(s1), y0 = this.base + RISE * a; this.floors.ramp(ax, y0, az, bx, y0 + RISE * n, bz, HALF * 2, 0.12, undefined, n); };
+    const ramp = (a: number, n: number) => { const s0 = along(a) - NEXT / 2, s1 = s0 + n * NEXT, [ax, az] = spot(s0), [bx, bz] = spot(s1), y0 = this.base + RISE * a + LIFT; this.floors.ramp(ax, y0, az, bx, y0 + RISE * n, bz, HALF * 2, 0.12, undefined, n); this.floors.flights.at(-1)!.y -= LIFT; };
     ramp(0, TEN); ramp(TEN, GEESE - TEN);
   }
 
@@ -124,20 +129,23 @@ export class Flock {
     b.f.fly(dt, 0, 0, 0, b.a, 1, 0, 1, 0, 1, 0.02); b.v = 5; b.bank = 0;
   }
 
-  /** The world goes on. They turn round in the air, all beating hard, and look at whoever it was. */
+  /** The world goes on. They fly on over the bench, and then it occurs to them: they stop, turn round in the air and look at whoever it was. */
   private wonder(b: Goose, dt: number, P: { x: number; y: number; z: number }, gull: boolean) {
-    const t = this.t - b.wait, to = atan2(-(P.z - b.z), P.x - b.x), d = wrap(to - b.a), k = ease((t - 0.25) / 0.5), w = d * (1 - exp(-6 * k * dt));
-    b.a += w; b.bank += ((dt > 0 ? max(-0.8, min(0.8, -w / dt * 0.22)) : 0) - b.bank) * (1 - exp(-9 * dt)); b.v *= exp(-2.6 * dt);
-    b.x += cos(HEADING + (gull ? PI : 0)) * b.v * dt * (1 - k); b.z -= sin(HEADING + (gull ? PI : 0)) * b.v * dt * (1 - k); b.y += 0.10 * dt * sin(t * 3 + b.wait * 20);
-    b.f.eye = wrap(to - b.a); if (gull) { b.f.want = { jaw: t > 0.12 || !this.held ? 0 : 0.16 }; b.f.quick = 30; }
-    b.f.fly(dt, 0, 0, 0, b.a, 0.4, b.bank, 0.9, 0.42 * k, 1, 0);
-    if (this.t > 3.1) { this.go('off'); }
+    const u = min(1, this.t / b.far), e = u < 1 ? 1 - (1 - u) ** 1.7 : 1, x = b.x, z = b.z, t = this.t - b.far - b.wait;
+    b.x = b.x1 + (b.x2 - b.x1) * e; b.z = b.z1 + (b.z2 - b.z1) * e; b.y = b.y1 + (b.y2 - b.y1) * ease(u) + 0.09 * sin(this.t * 2.6 + b.wait * 20) * ease(u);
+    const to = t > 0 ? atan2(b.z - P.z, P.x - b.x) : u < 0.85 ? atan2(z - b.z, b.x - x) : b.a, d = wrap(to - b.a), w = d * (1 - exp(-(t > 0 ? 6.5 : 4) * dt)), brake = ease((u - 0.62) / 0.38);
+    b.a += w; b.bank += ((dt > 0 ? max(-0.8, min(0.8, (-w / dt) * 0.2)) : 0) - b.bank) * (1 - exp(-9 * dt)); b.v = 1.5;
+    b.f.eye = t > -0.2 ? wrap(atan2(b.z - P.z, P.x - b.x) - b.a) : null; if (gull) { b.f.want = { jaw: this.shutAt >= 0 && this.t > this.shutAt ? 0 : 0.16 }; b.f.quick = 34; }
+    b.f.fly(dt, 0, 0, 0, b.a, 0, b.bank, 0.95, 0.5 * brake, 1, 0);
+    if (this.t > CROWD) this.go('off');
   }
+  /** When the gull closes its beak. */
+  shutAt = 3.3;
 
-  /** Away, each a moment after the other, over the lawn and off to the south. */
+  /** Away, each a moment after the other, over the roofs and the golf course. */
   private leave(b: Goose, dt: number, gull: boolean) {
     const t = this.t - b.wait * 2.2; if (t < 0) { b.f.fly(dt, 0, 0, 0, b.a, 0.3, 0, 0.9, 0.3, 1, 0); return; }
-    const to = gull ? 0.35 : -2.35 + (b.wait - 0.2) * 0.5, d = wrap(to - b.a), w = max(-1.9 * dt, min(1.9 * dt, d)); b.a += w; b.v += (11 - b.v) * (1 - exp(-0.8 * dt)); b.bank += (max(-0.7, min(0.7, -d * 0.8)) - b.bank) * (1 - exp(-4 * dt));
+    const to = gull ? 0.35 : 2.2 + (b.wait - 0.2) * 0.6, d = wrap(to - b.a), w = max(-1.9 * dt, min(1.9 * dt, d)); b.a += w; b.v += (11 - b.v) * (1 - exp(-0.8 * dt)); b.bank += (max(-0.7, min(0.7, -d * 0.8)) - b.bank) * (1 - exp(-4 * dt));
     b.x += cos(b.a) * b.v * dt; b.z -= sin(b.a) * b.v * dt; b.y += (1.1 + 0.8 * b.wait) * dt * ease(t); b.f.eye = null; b.f.want = {};
     b.f.fly(dt, 0, 0, 0, b.a, 1.2, b.bank, 0.85, 0.3 * (1 - ease(t)), 1, 0.06);
     if (this.t > 17) this.go('gone');

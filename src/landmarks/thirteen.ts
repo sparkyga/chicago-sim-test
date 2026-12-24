@@ -13,7 +13,7 @@ import { leaf } from './thirteen/door';
 import { Flock, key } from './thirteen/flock';
 import { Hang } from './thirteen/hang';
 import { Minute } from './thirteen/minute';
-import { along, at, BENCHES, DOOR, END, EVERY, GAP, GEESE, HALF, HEADING, ID, LAST, line, NEXT, RISE, SIT, spot, STROKES, TEN, THROAT, TOWER, WAY } from './thirteen/plan';
+import { along, at, BENCHES, DOOR, END, EVERY, GAP, GEESE, HALF, HEADING, ID, LAST, LIFT, line, NEXT, RISE, SIT, spot, STROKES, TEN, THROAT, TOWER, WAY } from './thirteen/plan';
 import { hinge, honk, stroke, throat, tick, wake, wind } from './thirteen/sound';
 import { go, stands, stop } from './thirteen/still';
 
@@ -57,7 +57,7 @@ export function thirteen(g: Game) {
     clock = -1; count = 0; g.ambience.hush = minute.left > 0 ? 1 : 0;
     if (show) {
       const done = show.s === 'after'; show = null;
-      drop(); ansel?.dispose(); ansel = null; leaf.set(0); light(0); hang.end(); if (minute.left <= 0 && stands(g)) go(g);
+      drop(); ansel?.dispose(); ansel = null; leaf.set(0); light(0); if (g.settled) hang.end(); else hang.dispose(); if (minute.left <= 0 && stands(g)) go(g);
       if (done) finish(); else if (flock) { flock.settle(); flock.root.visible = false; }
     }
   };
@@ -96,8 +96,9 @@ export function thirteen(g: Game) {
     switch (q.s) {
       case 'out':
         if (q.open > 0.75 && A.he.hidden) { A.he.hidden = false; A.walk(OUTSIDE); }
+        glance(dt, DOOR.x - 4, DOOR.z + 3.6, q.t > 1.9 && q.t < 5);
         // He sees somebody who moves, wherever on his way that is.
-        if (!A.he.hidden && d < 13 && (!A.busy || d < 3.6) && q.t > 4) { A.walk([]); A.look(P); next('met'); }
+        if (!A.he.hidden && d < 13 && (!A.busy || d < 9) && q.t > 4) { A.walk([]); A.look(P); next('met'); }
         if (!A.he.hidden && !A.busy) A.drip(dt);
         break;
       case 'met':
@@ -126,15 +127,22 @@ export function thirteen(g: Game) {
         break;
       }
       case 'after':
-        if (q.said === 0 && q.t > 0.15) { q.said = 1; flock!.snap(P.x, P.z); }
-        if (q.said === 1 && q.t > 0.75) { q.said = 2; g.hud.line('Geese', 'Honk?'); for (let i = 0; i < 5; i++) { const b = flock!.all[(i * 5) % GEESE]; late.push([0.13 * i, () => audio.play('honk', 0.32 * audio.near(b.x, b.z, 90))]); } }
-        if (q.said === 2 && q.t > 4.6) { q.said = 3; A.do(TIP); }
-        if (q.said === 3 && q.t > 6.0) { q.said = 4; A.say('That was a minute. You may have one of your own.'); }
-        if (q.said === 4 && q.t > 9.2) { q.said = 5; A.walk([at(0.05, -0.5)], () => { A.he.hidden = true; }); q.shut = true; }
-        if (q.said === 5 && q.t > 12) { stamp(g.store, 'thirteen:struck'); finish(); show = null; drop(); A.dispose(); ansel = null; leaf.set(0); light(0); }
+        glance(dt, 720, -3540, q.t < 3 && q.t > 0.4);
+        if (q.said === 0 && q.t > 3.35) { q.said = 1; flock?.snap(flock.gull.x, flock.gull.z); }
+        if (q.said === 1 && q.t > 4.4) { q.said = 2; g.hud.line('Geese', 'Honk?'); for (let i = 0; i < 5; i++) { const b = flock?.all[(i * 5) % GEESE]; if (b) late.push([0.13 * i, () => audio.play('honk', 0.3 * audio.near(b.x, b.z, 90))]); } }
+        if (q.said === 2 && q.t > 8.2) { q.said = 3; A.do(TIP); }
+        if (q.said === 3 && q.t > 9.7) { q.said = 4; A.say('That was a minute. You may have one of your own.'); }
+        if (q.said === 4 && q.t > 13) { q.said = 5; A.walk([at(0.05, -0.5)], () => { A.he.hidden = true; }); q.shut = true; }
+        if (q.said === 5 && q.t > 15.6) { stamp(g.store, 'thirteen:struck'); finish(); show = null; drop(); A.dispose(); ansel = null; leaf.set(0); light(0); }
         break;
     }
   };
+  /** Whoever sits there and does not look anywhere in particular looks where something happens. */
+  const glance = (dt: number, x: number, z: number, now: boolean) => {
+    if (abs(P.yaw - yaw) > 1e-4) calm = 0; else calm += dt; yaw = P.yaw;
+    if (!now || calm < 1.2 || !bench()) return; const d = Math.atan2(P.x - x, P.z - z) - P.yaw, w = Math.atan2(Math.sin(d), Math.cos(d)); P.yaw += max(-0.9 * dt, min(0.9 * dt, w * (1 - Math.exp(-2.4 * dt)))); yaw = P.yaw;
+  };
+  let calm = 9, yaw = 0;
   const late: [number, () => void][] = [];
   const spotKey = () => { const [x, z] = spot(END + 0.3); return { x, z }; };
   // The key: in the beak, in the player's hand, in his, in the shaft.
@@ -144,7 +152,7 @@ export function thirteen(g: Game) {
   const turnKey = (t: number) => { ansel?.turn(t); };
 
   // --------------------------------------------------- the way over the backs --
-  const height = (s: number) => flock!.base + RISE * (s + NEXT / 2 - (s > along(TEN) - NEXT / 2 - 0.01 ? GAP : 0)) / NEXT;
+  const height = (s: number) => flock!.base + LIFT + RISE * (s + NEXT / 2 - (s > along(TEN) - NEXT / 2 - 0.01 ? GAP : 0)) / NEXT;
   const EDGE = along(TEN - 1) + NEXT / 2;
   /** Holds whoever walks there on the backs, unless they really want to get off. */
   const rails = (dt: number) => {

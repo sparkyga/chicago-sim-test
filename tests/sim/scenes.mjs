@@ -27,6 +27,8 @@ import { PLACES as NETS } from '../../src/landmarks/volley/court';
 import { HUT } from '../../src/landmarks/wieners/rush/place';
 import { PLATFORM } from '../../src/landmarks/wrigley/plan';
 import { dice, pause, THREE } from './boot.mjs';
+import { peek as clock13 } from '../../src/landmarks/thirteen';
+import { HEADING as UPWARD, spot as onBacks } from '../../src/landmarks/thirteen/plan';
 import { seat as fourteen } from '../../src/landmarks/arcade/fourteen';
 import { ropes } from '../../src/landmarks/arcade/rope';
 import { SLAPS } from '../../src/landmarks/arcade/rope/rules';
@@ -43,6 +45,14 @@ export async function fresh(s, x, z, yaw = 0, y) {
   s.store.data.camera.foot = s.store.data.camera.ride = 'third';
   await s.put(x, z, yaw, y); s.run(0.4);
 }
+/** Eighteen boxes where the backs are: a strip draws no birds. */
+const geese13 = () => { const g = new THREE.Group(), m = new THREE.MeshLambertMaterial({ color: 0x8a7258 }); for (const b of clock13.flock.all) { const o = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.2, 0.28), m); o.position.set(b.x, b.y + 0.305, b.z); o.rotation.y = b.a; g.add(o); } g.updateMatrixWorld(true); return g; };
+/** On the bench at the clock tower after dark, until `until` says so. */
+export const at13 = async (s, until) => {
+  Object.assign(s.conditions, { time: new Date('2026-12-24T22:30:00-06:00') }); delete s.store.data.quests.thirteen; delete s.store.data.counts['thirteen:struck'];
+  await s.go(709.6, -3533.2); await fresh(s, 710.3, -3533.1, 1.2); s.run(0.6); if (s.game.prompts.current?.label !== 'Sit down') throw new Error(`no bench: ${s.game.prompts.current?.label}`);
+  s.tap('KeyE'); s.run(55, () => until(clock13)); if (!until(clock13)) throw new Error('the clock does not strike'); return clock13;
+};
 /** In the lantern of The Robey, at the table, with something from the shelf in the hand or nothing. */
 const inLantern = async (s, carry = null) => {
   await s.go(-2337.8, 1049.5); const T = s.game.table, P = s.player; for (let i = 0; i < 900 && !T.ready; i++) { s.frame(); await pause(2); } if (!T.ready) throw new Error('no room in the lantern');
@@ -384,6 +394,11 @@ export const SCENES = {
   async sealions(s) { for (let i = 1; i <= 17; i++) s.store.data.counts[`lion:${i}`] = 1; delete s.store.data.quests.seventeen; await s.go(1700, 1300); s.run(0.4); await s.go(1294.5, -184.2, Math.PI); s.run(0.4); if (s.game.prompts.current?.label !== 'Listen') throw new Error(`no concert: ${s.game.prompts.current?.label}`); s.tap('KeyE'); s.run(5); return { length: 4 }; },
   async ork(s) { await fresh(s, 1246, -1500, 0.4); s.store.data.quests.seventeen = 1; s.game.gesture(EMOTES.findIndex((e) => e.id === 'ork')); s.run(1 / 60); return { length: 2.4 }; },
   async bottle(s) { await s.go(2146, 601); s.run(4.5); await take(s, 'Pick up the bottle', 2151, 601, { r: 2 }); return { length: 2.5 }; },
+  /** The tower strikes, the geese are on their way; and the moment after the last stroke. */
+  async thirteen(s) { await at13(s, (k) => k.clock > 25); return { length: 3 }; },
+  async thirteenstill(s) { await at13(s, (k) => k.stage === 'met'); return { length: 3 }; },
+  /** Up over the backs, and the winder at work. */
+  async thirteengeese(s) { await at13(s, (k) => k.stage === 'out'); s.tap('KeyE'); s.run(1.4); const [x, z] = onBacks(1); s.player.place(x, z, UPWARD - Math.PI / 2); s.player.y = clock13.flock.base + 1.2; s.run(0.6); s.input.set('KeyW', true); s.run(0.35); return { length: 1.6, with: () => [s.game.avatar.root, clock13.flock.floors && geese13()] }; },
   /** The last night at the water, three times with the flashlight. Only for the suites: a strip has nothing to show here. */
   async bottleblink(s) { const c = s.conditions; Object.assign(c, { time: new Date('2026-07-10T23:10:00-05:00'), cloud: 0.1, visibility: 16000, rain: 0, wet: 0, wind: [2, 0] }); Object.assign(s.store.data.counts, { 'bottle:n': 6, 'bottle:read': 6, 'bottle:hat': 1 }); await s.go(2146, 601); s.run(4.5); await fresh(s, 2151.4, 601, -Math.PI / 2); s.run(0.4); const l = s.game.prompts.current?.label; if (l !== 'Blink three times') throw new Error(`no light at the water, only: ${l}`); s.tap('KeyE'); s.run(3.6); return { length: 2 }; },
   /** In the cab at the Cortland Street bridge: getting in, in the air over the river, and in the river. */

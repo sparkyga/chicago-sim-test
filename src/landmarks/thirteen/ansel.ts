@@ -100,7 +100,7 @@ export class Ansel {
   /** Oil, now and then, when nobody asks him for anything. */
   drip(dt: number) { if ((this.oils -= dt) < 0) { this.oils = 7 + 5 * Math.random(); oil(this.he.x, this.he.z); } }
 
-  update(dt: number, walking = 1.15) {
+  update(dt: number, walking = 1.3) {
     const p = this.he, P = this.g.player; this.clock += dt;
     let want = p.yaw, goes = 0;
     if (this.way.length) {

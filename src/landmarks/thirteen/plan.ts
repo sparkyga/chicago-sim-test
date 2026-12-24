@@ -16,6 +16,8 @@ const FROM = [684, -3507], L = Math.hypot(19, 14);
 /** The way they fly: up towards the tower. */
 export const WAY = [19 / L, -14 / L] as const;
 export const HEADING = Math.atan2(-WAY[1], WAY[0]);
+/** The steps are high, so the slope one walks on lies at the middle of them and not at their foot. */
+export const LIFT = 0.21;
 /** Metres along the line to the middle of a goose. */
 export const along = (i: number) => i * NEXT + (i >= TEN ? GAP : 0);
 /** A point `s` metres along the line and `o` to the right of it. */
