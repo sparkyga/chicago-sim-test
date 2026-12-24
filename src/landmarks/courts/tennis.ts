@@ -16,6 +16,7 @@ import { blade, marks, NETS, paddle, plain, postAt, racket } from './look';
 import { L, PICKLE, Rally, skill, TENNIS, type Around, type Event, type Kind, type Path } from './rally';
 import { CROSS, FLASH, LAND, MARK, RING, SHADE, Signs, WORDS } from './signs';
 import { strings } from './strings';
+import { LONG, PADDLE } from './strokes';
 
 const { sin, tan, PI, min, max, hypot, atan, atan2, abs, sign } = Math;
 const smooth = (a: number, b: number, x: number) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -27,8 +28,8 @@ const STOP = key('KeyE', 'E', 'Stop'), SERVE = [key('Space', 'Space', 'Serve'), 
 const S = { shade: 0, land: 1, aim: 2, count: 3, word: 4, spot: 5, goal: 6, ring: 7, flash: 8 }, KINDS: (number | [number, number])[] = [SHADE, LAND, CROSS, [WORDS, 0], [WORDS, 1], MARK, RING, RING, FLASH];
 /** Old balls that stay lying about, and rackets that lean on net posts around the player. */
 const OLD = 3, KITS = 3;
-/** Parts of a cast: the player's racket and the balls, what leans on the posts, the partner's racket, then two rackets and a ball for every pair. */
-const BALLS = 1, KIT = BALLS + OLD + 1, MATE = KIT + KITS * 2, PAIRS = MATE + 1;
+/** Parts of a cast: the player's racket and the balls, what leans on the posts, the partner's racket and the ball he plays with while he waits, then two rackets and a ball for every pair. */
+const BALLS = 1, KIT = BALLS + OLD + 1, MATE = KIT + KITS * 2, PAIRS = MATE + 2;
 const RED = 0xc8432f;
 
 /** A court seen by the near player of a game: x toward the net, z to the right. `end` -1 mirrors it for someone on the other side. */
@@ -65,6 +66,8 @@ interface Mate {
   who: Person; lent: boolean;
   x: number; z: number; yaw: number; vx: number; vz: number; home: V; spot: Court;
   waved: boolean;
+  /** Waiting: has he picked his ball up, what comes next, and seconds until then. */
+  has: boolean; next: number; idle: number;
 }
 interface Pair { court: Court; rally: Rally; frame: Frame; bodies: [Athlete, Athlete]; who: [Person, Person]; on: boolean; fresh: boolean; from: number }
 /** The tennis or the pickleball courts of one group while the map around them is loaded. */
@@ -138,17 +141,17 @@ export class Tennis {
     const rest = courts.filter((c) => c !== spot && hypot(c.x - spot.x, c.z - spot.z) > (tennis ? 20 : 9)), pairs: Pair[] = [], day = Math.floor(Date.now() / 86400000), many = !rest.length || (tennis && courts.length < 4) ? 0 : tennis ? 1 : courts.length > 9 ? 3 : 1;
     for (let i = 0; i < many && rest.length; i++) {
       const c = rest.splice((group.id * 3 + day + i * 5) % rest.length, 1)[0], f = new Frame(c, 1, g), r = new Rally(Math.random, 'both', this.kind(c, kind, place));
-      pairs.push({ court: c, rally: r, frame: f, bodies: [new Athlete(group.id + i * 2 + 31), new Athlete(group.id + i * 2 + 32)], who: [this.somebody(group.id * 5 + i * 14 + 7, cold), this.somebody(group.id * 5 + i * 14 + 14, cold)], on: false, fresh: true, from: 0 });
+      pairs.push({ court: c, rally: r, frame: f, bodies: [this.player(group.id + i * 2 + 31, kind), this.player(group.id + i * 2 + 32, kind)], who: [this.somebody(group.id * 5 + i * 14 + 7, cold), this.somebody(group.id * 5 + i * 14 + 14, cold)], on: false, fresh: true, from: 0 });
     }
     const ball = (S: Shape, n: number) => S.ball(0, 0, 0, tennis ? 0.034 : 0.038, tennis ? 0.034 : 0.038, tennis ? 0.034 : 0.038, n, tennis ? (cold ? 0xf07a2a : 0xd6e64a) : cold ? 0xf07a2a : 0xe9e13c, FELT), bat = tennis ? (S: Shape) => racket(S, RED) : (S: Shape) => paddle(S, 0x2f6f9c), other = (c: number, far = false) => tennis ? (S: Shape) => plain(S, c, far ? 7 : 12) : (S: Shape) => paddle(S, c, true);
-    const parts = [bat, ...Array.from({ length: OLD + 1 }, () => (S: Shape) => ball(S, 8)), ...Array.from({ length: KITS * 2 }, (_, i) => (S: Shape) => { if (i % 2) for (const [u, v] of [[0.32, 0.13], [0.4, 0.25]]) { S.ball(u, 0.034, v, 0.034, 0.034, 0.034, 5, cold ? 0xf07a2a : 0xd4e157, FELT); } else other(tennis ? RED : 0x2f6f9c)(S); }), other([0x3f6f8f, 0x6a5a9a, 0x2f7a5a][group.id % 3]), ...pairs.flatMap((_, i) => [other(0x5a6470, true), other(i % 2 ? 0x7a5a4a : 0x4a6a5a, true), (S: Shape) => ball(S, 6)])];
+    const parts = [bat, ...Array.from({ length: OLD + 1 }, () => (S: Shape) => ball(S, 8)), ...Array.from({ length: KITS * 2 }, (_, i) => (S: Shape) => { if (i % 2) for (const [u, v] of [[0.32, 0.13], [0.4, 0.25]]) { S.ball(u, 0.034, v, 0.034, 0.034, 0.034, 5, cold ? 0xf07a2a : 0xd4e157, FELT); } else other(tennis ? RED : 0x2f6f9c)(S); }), other([0x3f6f8f, 0x6a5a9a, 0x2f7a5a][group.id % 3]), (S: Shape) => ball(S, 6), ...pairs.flatMap((_, i) => [other(0x5a6470, true), other(i % 2 ? 0x7a5a4a : 0x4a6a5a, true), (S: Shape) => ball(S, 6)])];
     const shadow = tennis ? blade : (S: Shape) => { S.box(0, 0.25, 0, 0.012, 0.28, 0.2, 0, 0, ''); }, cast = new Cast(parts, group.x, group.z, [[0, shadow], [MATE, shadow], ...pairs.flatMap((_, i): [number, (S: Shape) => void][] => [[PAIRS + i * 3, shadow], [PAIRS + i * 3 + 1, shadow]])]), n = cast.ends;
     const own = this.somebody(group.id * 5 + (tennis ? 0 : 3), cold), signs = new Signs(KINDS), [hx, hy, hz] = home;
-    Object.assign(own, { x: hx, y: hy, z: hz, yaw: spot.yaw(1) });
+    Object.assign(own, { x: hx, y: hy, z: hz, yaw: spot.yaw(1) + 0.9 });
     const y: Yard = {
       group, courts, kind, place, cast, signs, pairs,
-      mate: { body: new Athlete(group.id + 3), own, host: local ? host : null, local, who: own, lent: false, x: hx, z: hz, yaw: spot.yaw(1), vx: 0, vz: 0, home, spot, waved: false },
-      count: { mine: n[KIT - 1], mate: n[MATE], pairs: n[n.length - 1] }, dealt: { x: 1e9, z: 0, taken: null, pairs: -1 },
+      mate: { body: this.player(group.id + 3, kind), own, host: local ? host : null, local, who: own, lent: false, x: hx, z: hz, yaw: spot.yaw(1) + 0.9, vx: 0, vz: 0, home, spot, waved: false, has: !tennis, next: 0, idle: 0.5 },
+      count: { mine: n[KIT - 1], mate: n[MATE + 1], pairs: n[n.length - 1] }, dealt: { x: 1e9, z: 0, taken: null, pairs: -1 },
     };
     own.drive = y.mate.body.drive;
     for (const p of pairs) p.who.forEach((w, i) => { w.drive = p.bodies[i].drive; w.hidden = true; });
@@ -164,6 +167,7 @@ export class Tennis {
     y.cast.dispose(); y.signs.dispose();
   }
 
+  private player(seed: number, kind: 'tennis' | 'pickle') { const a = new Athlete(seed); a.long = kind === 'tennis' ? LONG : PADDLE; return a; }
   /** Somebody in plain clothes, always the same one for the same number. */
   private somebody(n: number, cold: boolean) {
     const f: Folk = { skin: [0xc78a5f, 0xe3ad88, 0x704327, 0x9a6038, 0xf3cfb3][n % 5], hair: [0x2c1f18, 0x1f1a19, 0x7a5232, 0xa9a7a3][(n >> 1) % 4], top: [0xb9bdb4, 0xbfb49c, 0x9fb0bd, 0xb8aaa2, 0x8fa08c][(n * 3) % 5], low: [0x5b6168, 0x6d675c, 0x4f5a66][n % 3], accent: [0x7f8478, 0x6f7a86, 0x8a6f5f][n % 3], wear: (cold ? 8 | 16 : n % 2 ? 1 : 0) | (n % 5 === 2 ? 2 : 0) };
@@ -214,7 +218,7 @@ export class Tennis {
   private start(y: Yard, court: Court, mode: 'hit' | 'points', lesson = 0) {
     const { g } = this, P = g.player, [u] = court.local(P.x, P.z), end = u > 0 ? -1 : 1, f = new Frame(court, end, g), K = this.kind(court, y.kind, y.place), r = (this.rally = new Rally(Math.random, mode, K)), m = y.mate, C = g.stage.camera;
     this.yard = y; this.frame = f; this.lesson = lesson; this.down = '';
-    this.borrow(y);
+    this.borrow(y); y.cast.hide(MATE + 1);
     [r.near.x, r.near.z] = f.local(P.x, P.z);
     [r.far.x, r.far.z] = f.local(m.x, m.z);
     // Whoever plays with him jogs over from the side when he was farther off, and around the post when he is on this side of the net.
@@ -223,8 +227,9 @@ export class Tennis {
     r.wide = court.w + min(2.2, max(0.4, min(court.m[2], court.m[3]) - 0.35)); r.back = min(K.id === 'pickle' ? 2.1 : 4.2, max(1, court.m[end > 0 ? 1 : 0] - 0.5));
     if (mode === 'points') r.begin(this.rounds++ % 2 ? -1 : 1);
     this.level(y, r);
-    const me = this.me; me.reset(); me.clay = m.body.clay = y.place.floor === 'clay';
+    const me = this.me; me.reset(); me.feel(''); m.body.feel(''); me.long = m.body.long; me.clay = m.body.clay = y.place.floor === 'clay';
     me.onstep = (x, z, n, slide) => this.stepped(y, x, z, n, slide, 1); m.body.onstep = (x, z, n, slide) => this.stepped(y, x, z, n, slide, 0.7);
+    for (const a of [me, m.body]) a.manners.onball = (what) => this.touched(y, a, what);
     this.old = []; this.coming = mode === 'hit'; this.t = this.away = 0; this.said = false; this.shown = ''; this.word.t = this.spot.t = this.flash = this.fresh = 9;
     this.view = g.store.data.camera.foot;
     this.cam.k = this.cam.side = this.cam.x = 0; this.cam.p.copy(C.position); this.cam.q.copy(C.quaternion);
@@ -263,7 +268,7 @@ export class Tennis {
     if (r.mode === 'points' && !r.done && r.pts[0] < r.pts[1] && this.row(y)) this.setRow(y, 0);
     [m.x, m.z] = f.world(r.far.x, r.far.z);
     if (!m.lent) { m.spot = c; m.home = this.home(c, f.end); } // by the net again, on his side
-    this.yard = this.frame = null; this.old = []; this.down = '';
+    this.yard = this.frame = null; this.old = []; this.down = ''; m.body.feel(''); m.has = true; m.next = 0; m.idle = 3;
     for (let i = 0; i < KIT; i++) y.cast.hide(i);
     y.signs.hideAll();
     marks.over(null); strings.room(0); card(g).close();
@@ -323,7 +328,9 @@ export class Tennis {
     }
   }
   /** The ball of a rally that is over stays where it is. */
-  private keep() { const p = this.rally.path; if (!p || p.gone || this.old.some((o) => o.path === p)) return; this.old.push({ path: p, frame: this.frame! }); if (this.old.length > OLD) this.old.shift(); }
+  private keep(p = this.rally.path) { if (!p || p.gone || this.old.some((o) => o.path === p)) return; this.old.push({ path: p, frame: this.frame! }); if (this.old.length > OLD) this.old.shift(); }
+  /** The way of the ball that decided the last point. */
+  private last: Path | null = null;
   private again(y: Yard) {
     const r = this.rally;
     card(this.g).close();
@@ -372,11 +379,17 @@ export class Tennis {
     } else if (e.k === 'fault') { this.note = 'Fault, second serve'; if (r.server === -1) this.note = 'Fault. A softer one comes'; } else if (e.k === 'point') {
       const won = e.who === 1, long = e.v >= 12;
       this.fresh = 0; strings.point(won);
-      (won ? this.me : far).feel(long || max(...r.pts) >= 6 ? 'fist' : r.lost === 'wide' ? 'fist' : ''); (won ? far : this.me).feel(won && r.lost === 'wide' ? 'clap' : long ? 'low' : (r.pts[0] + r.pts[1]) % 3 ? 'low' : 'strings');
+      (won ? this.me : far).feel(long || max(...r.pts) >= 6 ? 'fist' : r.lost === 'wide' ? 'fist' : ''); (won ? far : this.me).feel(won && r.lost === 'wide' ? 'clap' : (['low', 'shrug', 'strings'] as const)[(r.pts[0] * 2 + r.pts[1]) % 3]);
       if (long && this.regular(y)) strings.clap(0.5);
       this.cam.side = 1;
     }
     if (e.k === 'game') this.finish(y);
+  }
+  /** Somebody plays with the ball between the points: it touches the ground or the strings. */
+  private touched(y: Yard, a: Athlete, what: 'floor' | 'strings' | 'hand') {
+    const n = audio.near(a.x, a.z, 26);
+    if (n < 0.02) return;
+    if (what === 'floor') strings.bounce(3.4, n * 0.7, y.kind === 'pickle' ? 'hollow' : y.place.floor === 'clay' ? 'clay' : 'hard'); else if (what === 'strings') strings.tap(n);
   }
   private dust(x: number, y: number, z: number, n: number) { this.g.fx.burst(x, y + 0.02, z, n, 0.7, { size: 0.09, life: 0.5, color: 0x8fa08a, alpha: 0.35, grow: 0.25, fall: 2, up: 0.5 }); }
   /** A word in chalk where it happened. `side` is which half of the court. */
@@ -394,6 +407,7 @@ export class Tennis {
     this.fresh += dt; this.word.t += dt; this.spot.t += dt; this.flash += dt;
     if (!points && r.n && r.phase === 'live') { this.record = y.kind === 'tennis' && r.n > (g.games.best('tennis') ?? 1e9); this.note = this.lesson ? '' : `Rally ${r.n}`; }
     if (r.phase === 'toss' || r.phase === 'live') this.said = false;
+    if (r.phase === 'over') this.last = r.path; else if (this.last && r.phase === 'ready') { if (points && !r.second) this.keep(this.last); this.last = null; }
     if (r.phase === 'over' && !this.said) {
       this.said = true;
       const n = r.n, long = n === 1 ? 'one stroke' : `${n} strokes`, near = r.turn === 1, why = this.why(r);
@@ -524,12 +538,12 @@ export class Tennis {
     if (this.word.t < 1.9) { const o = this.word, [a, b] = f.world(o.x, o.z); c.show(S.word, a, f.y(o.x, o.z) + 0.025, b, 0.22 * (o.x > 0 ? 1.5 : 1), 0.75 * smooth(0, 0.1, o.t) * smooth(1.9, 1.3, o.t), snow ? -1 : 0, 0, f.yaw(1)); } else c.hide(S.word);
     if (this.spot.t < 3.2) { const o = this.spot, [a, b] = f.world(o.x, o.z); c.show(S.spot, a, f.y(o.x, o.z) + 0.024, b, 0.1, 0.8 * smooth(3.2, 2.4, o.t), -1); } else c.hide(S.spot);
   }
+  /** The ball that somebody holds in the left hand, bounces or keeps up: into H, in the world. */
+  private hand(a: Athlete) { const [x, y, z] = a.ball ?? a.palm(HELD); H.set(x, y, z).applyAxisAngle(UP, a.yaw + PI / 2); H.x += a.x; H.y += a.y; H.z += a.z; }
   /** The ball in somebody's left hand, in the frame of the court. */
   private palm(a: Athlete, q: { x: number; y: number; z: number }, f: Frame) {
-    const b = a.body, i = 12; // the left hand of rig.ts
-    H.set(0, -0.09, 0.03).applyQuaternion(spin.fromArray(b.w, i * 4)); H.x += b.p[i * 3]; H.y += b.p[i * 3 + 1]; H.z += b.p[i * 3 + 2];
-    H.applyAxisAngle(UP, a.yaw + PI / 2);
-    [q.x, q.z] = f.local(a.x + H.x, a.z + H.z); q.y = a.y + H.y - f.y(q.x, q.z);
+    this.hand(a);
+    [q.x, q.z] = f.local(H.x, H.z); q.y = H.y - f.y(q.x, q.z);
   }
 
   // ------------------------------------------------------------------------ always --
@@ -608,9 +622,9 @@ export class Tennis {
     // The regular is moved by the locals while he only stands there: he talks and turns to people. After a game he walks back first.
     if (host && !m.lent) { const q = g.locals.figure(m.local!)!; if (m.who !== q) { m.who = q; q.drive = m.body.drive; } m.x = q.x; m.z = q.z; m.yaw = q.yaw; m.vx = m.vz = 0; m.home = [m.local!.x, q.y, m.local!.z]; if (q.mode === 'wave') m.body.feel('wave'); } else if (!m.lent && m.who !== m.own) { m.who = m.own; }
     const w = m.who, dx = m.home[0] - m.x, dz = m.home[2] - m.z, d = hypot(dx, dz), away = hypot(P.x - m.x, P.z - m.z), close = away < 7 && abs(P.y - w.y) < 3;
-    if (close && !m.waved && !g.act && away > 2.5) { m.waved = true; m.body.feel('wave'); } else if (away > 25) m.waved = false;
+    if (close && !m.waved && !g.act && away > 2.5 && !m.body.manners.busy) { m.waved = true; m.body.feel('wave'); } else if (away > 25) m.waved = false;
     if (host && !m.lent) this.stroll(m, w.y, dt); else {
-      const v = d > 0.25 ? min(1.35, d * 2) : 0, to = v ? atan2(-dx, -dz) : close ? atan2(m.x - P.x, m.z - P.z) : m.spot.yaw(1) + 0.9;
+      const v = d > 0.25 ? min(1.35, d * 2) : 0, to = v ? atan2(-dx, -dz) : close && m.has ? atan2(m.x - P.x, m.z - P.z) : m.spot.yaw(1) + 0.9;
       m.yaw += turnTo(m.yaw, to) * (1 - Math.exp(-5 * dt));
       m.vx = d > 0.05 ? (dx / d) * v : 0; m.vz = d > 0.05 ? (dz / d) * v : 0;
       m.x += m.vx * dt; m.z += m.vz * dt;
@@ -622,6 +636,21 @@ export class Tennis {
       if (m.lent && (d < 0.3 || away > 60)) this.release(y);
     }
     bat(y.cast, MATE, m.body, m.who.scale);
+    this.pastime(y, m, dt, away, d < 0.35);
+  }
+  /** What one does with a racket and a ball while nobody comes: lifts it with racket and foot, keeps it up, bounces it. Not in the snow. */
+  private pastime(y: Yard, m: Mate, dt: number, away: number, home: boolean) {
+    const b = m.body, M = b.manners, C = this.g.stage.conditions, dry = (y.place.hall || (U.uSnow.value < 0.15 && C.rain < 0.05 && C.snow < 0.05)) && away < 40;
+    if (!home || !dry) { if (M.busy || M.mood === 'bounce') b.feel(''); if (dry && m.has) { this.hand(b); y.cast.put(MATE + 1, H.x, H.y, H.z, spin.identity(), 1); } else y.cast.hide(MATE + 1); return; }
+    M.onball ??= (what) => this.touched(y, b, what);
+    if (M.mood === 'bounce' && M.t > 4) b.feel('');
+    // Whoever comes up to him gets his attention.
+    if (!M.mood && away > 2.6 && (m.idle -= dt) < 0) {
+      if (!m.has) { if (away < 16) { b.feel('pick'); m.has = true; m.idle = 0.9; } else m.idle = 0.5; } else { b.feel((['juggle', 'bounce', 'strings'] as const)[m.next++ % 3]); m.idle = 1.5 + 3 * Math.random(); }
+    }
+    // It lies at his foot until he picks it up.
+    if (M.ball || m.has) this.hand(b); else { H.set(0.13, 0.034, 0.235).applyAxisAngle(UP, b.yaw + PI / 2); H.x += b.x; H.y += b.y; H.z += b.z; }
+    y.cast.put(MATE + 1, H.x, H.y, H.z, spin.setFromAxisAngle(UP, this.t), 1);
   }
   private stroll(m: Mate, y: number, dt: number) { WALK.x = m.x; WALK.y = y; WALK.z = m.z; WALK.yaw = m.yaw; WALK.vx = m.vx; WALK.vz = m.vz; m.body.stroll(dt, WALK); const w = m.who; if (m.lent || w === m.own) { w.x = m.x; w.y = y; w.z = m.z; w.yaw = m.yaw; } }
 }
@@ -641,5 +670,5 @@ const pixels = (x: number, y: number, z: number, cam: THREE.PerspectiveCamera) =
 const seen = (x: number, y: number, z: number, cam: THREE.PerspectiveCamera) => min(3.4, max(1.25, 7 / (0.068 * pixels(x, y, z, cam))));
 /** A racket against a post: tilted toward it, and turned a little. */
 const LEAN = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.2, 0, 0)).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.5, 0)));
-const Q = { x: 0, y: 0, z: 0 }, WALK = { x: 0, y: 0, z: 0, yaw: 0, vx: 0, vz: 0 };
+const HELD: V = [0, 0, 0], Q = { x: 0, y: 0, z: 0 }, WALK = { x: 0, y: 0, z: 0, yaw: 0, vx: 0, vz: 0 };
 const to = new THREE.Vector3(), target = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), aim = new THREE.Matrix4(), turn = new THREE.Quaternion(), spin = new THREE.Quaternion(), H = new THREE.Vector3(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3();

@@ -7,7 +7,7 @@ const { min, max, abs, sign, hypot, sqrt, exp, cos, log } = Math;
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 /** Seconds from letting go of the button to the strings meeting the ball. */
 export const SWING = 0.15;
-/** Seconds by which one may be early or late, and up to which it is perfect. A press shorter than TAP is a tap: it counts from the moment the finger came down. */
+/** Seconds by which one may be early or late, and up to which it is perfect. A press shorter than TAP is a tap: with it coming down counts as much as going up. */
 export const WINDOW = 0.17, PERFECT = 0.035, TAP = 0.2;
 /** Seconds of holding for a full swing. */
 export const LOAD = 0.45;
@@ -33,7 +33,7 @@ export interface Odds {
   /** How far from the right place they still get by, and how long it takes them to be at full speed. */
   reach: number; start: number;
 }
-const ODDS: Odds = { calm: 4, nerve: 0.02, low: 0.52, tired: 0.08, wild: 1.1, v0: 2.5, v1: 2.1, pace: 0.95, aim0: 0.08, aim1: 0.69, err0: 0.4, err1: 0.27, floor: 0.143, deep: 8.6, wide: 2.0, hurry: 2.5, reach: 0.35, start: 0.11 };
+const ODDS: Odds = { calm: 5.188, nerve: 0.038, low: 0.531, tired: 0.053, wild: 1.389, v0: 2.555, v1: 1.711, pace: 0.913, aim0: 0.296, aim1: 0.698, err0: 0.326, err1: 0.283, floor: 0.138, deep: 8.4, wide: 2.203, hurry: 3.157, reach: 0.26, start: 0.05 };
 
 /** What differs between the two games, and between the grounds they are played on. */
 export interface Kind {
@@ -413,8 +413,9 @@ export class Rally {
   private swing(l: { from: number; soft: boolean }, lag: number) {
     const p = this.near, f = p.face, K = this.K, m = this.look(), held = max(0, this.t - lag - l.from), P = this.path;
     if (this.t < this.free || this.turn !== 1) return;
-    // A tap counts from the moment the finger came down.
-    const e = m ? this.t - lag - held * max(0, 1 - held / TAP) + SWING - m.t : 0;
+    // Of a short press either end may have been the one that was meant: what is nearer to the right moment counts.
+    let e = m ? this.t - lag + SWING - m.t : 0;
+    if (held < TAP && abs(e - held) < abs(e)) e -= held;
     if (m && e < -0.4) return; // long before the ball: the racket is lowered again, and nothing is lost
     const s = (p.stroke = this.blank(p, 'fore', this.t + SWING));
     s.soft = l.soft; s.load = min(1, held / LOAD); s.q = 0; s.late = e;

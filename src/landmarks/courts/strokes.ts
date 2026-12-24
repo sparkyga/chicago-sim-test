@@ -8,7 +8,7 @@ import { fromAxes, mul, mulInv, spin, toward, type Nums } from '../../anim/quat'
 import { ARM, B, type Body, PARENT, REST, type V3 } from '../../anim/rig';
 import { step } from '../../anim/solve';
 
-const { sin, cos, min, max, asin, hypot, PI } = Math, D = PI / 180;
+const { sin, cos, min, max, abs, asin, hypot, PI } = Math, D = PI / 180;
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v), ramp = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
 /** Foot: ball of the foot ahead and to the side, turned to the left, heel up (degrees), height off the ground. */
@@ -22,7 +22,7 @@ export interface Key {
   /** Which way the elbows point. */
   er?: V3; el?: V3;
   rf: Sole; lf: Sole;
-  /** The left palm looks up, with a ball on the fingers. */
+  /** The left palm looks up, with a ball on the fingers; -1 is down. */
   up?: number;
 }
 /** Where things are in a row. */
@@ -30,8 +30,8 @@ export const HIP = 0, HT = 3, CT = 6, LK = 9, FI = 11, LH = 14, ER = 17, EL = 20
 export type Row = Float64Array;
 export const row = (): Row => new Float64Array(SIZE);
 
-/** From the middle of the fist to the middle of the strings. */
-export const LONG = 0.46;
+/** From the middle of the fist to the middle of the strings, and to the middle of a paddle. */
+export const LONG = 0.46, PADDLE = 0.205;
 
 function fill(k: Key): Row {
   const o = row(), at = (i: number, a: ArrayLike<number>, s = 1) => { for (let e = 0; e < a.length; e++) o[i + e] = (a[e] ?? 0) * s; };
@@ -89,7 +89,7 @@ function place(b: Body, i: number) { const P = PARENT[i], r = REST[i]; spin(V, 0
 /** Diagonally across the palm: how far the racket leans from the thumb toward the fingers. And from the wrist to the middle of the fist: down the hand, out of the palm. */
 const LEAN = 0.62, SL = sin(LEAN), CL = cos(LEAN), PALM = 0.066, HOLD = 0.031;
 /** How far a wrist bends. */
-const WRIST = 1.15;
+const WRIST = 1.15, TRIES = 7;
 /** The hand around a racket that runs along `r` with the palm facing `n`; `f` is the forearm. s is 1 for the right hand. */
 function fist(o: Nums, r: Nums, ri: number, n: Nums, ni: number, sgn: number, f: Nums, s: number) {
   // z of the hand is its back, the palm looks the other way (on the left hand it is the other way round).
@@ -147,9 +147,9 @@ function open(o: Nums, f: Nums, up: number, s: number) {
   xx /= l; xy /= l; xz /= l;
   const yx = -f[0], yy = -f[1], yz = -f[2];
   fromAxes(o, 0, xx, xy, xz, yx, yy, yz, xy * yz - xz * yy, xz * yx - xx * yz, xx * yy - xy * yx);
-  if (up > 0.01) { // palm up: z of the left hand is its palm
-    const k = f[1]; let zx = -f[0] * k, zy = 1 - f[1] * k, zz = -f[2] * k; l = hypot(zx, zy, zz);
-    if (l > 0.05) { zx *= s < 0 ? 1 / l : -1 / l; zy *= s < 0 ? 1 / l : -1 / l; zz *= s < 0 ? 1 / l : -1 / l; const ax = yy * zz - yz * zy, ay = yz * zx - yx * zz, az = yx * zy - yy * zx; fromAxes(T4, 0, ax, ay, az, yx, yy, yz, zx, zy, zz); toward(o, 0, T4, 0, min(1, up)); }
+  if (abs(up) > 0.01) { // palm up, or down: z of the left hand is its palm
+    const k = f[1], g = (s < 0) === up > 0 ? 1 : -1; let zx = -f[0] * k, zy = 1 - f[1] * k, zz = -f[2] * k; l = hypot(zx, zy, zz) * g;
+    if (abs(l) > 0.05) { zx /= l; zy /= l; zz /= l; const ax = yy * zz - yz * zy, ay = yz * zx - yx * zz, az = yx * zy - yy * zx; fromAxes(T4, 0, ax, ay, az, yx, yy, yz, zx, zy, zz); toward(o, 0, T4, 0, min(1, abs(up))); }
   }
 }
 
@@ -171,12 +171,13 @@ export function bend(b: Body, r: Row, hold: Racket, legs = true) {
   for (let e = 0; e < 3; e++) hold.r[e] = r[AX + e] / l;
   shoulder(b, 0, r[FI], r[FI + 1], r[FI + 2]);
   for (let e = 0; e < 3; e++) W[e] = r[FI + e];
-  for (let k = 0; k < 4; k++) {
+  for (let k = 0; k < TRIES; k++) {
     arm(HQ, 0, 4, S[0], S[1], S[2], W[0], W[1], W[2], r[ER], r[ER + 1], r[ER + 2]);
     spin(F, 0, HQ, 4, 0, -1, 0);
     fist(HAND, hold.r, 0, r, PA, 1, F, 1);
     spin(OFF, 0, HAND, 0, 0.003, -PALM, -HOLD);
-    if (k < 3) for (let e = 0; e < 3; e++) W[e] = r[FI + e] - OFF[e];
+    // Forearm and grip depend on each other, and near the end of what a wrist can do they would swing to and fro: from the third time on it goes half the way.
+    if (k < TRIES - 1) for (let e = 0; e < 3; e++) { const want = r[FI + e] - OFF[e]; W[e] = k < 2 ? want : (W[e] + want) / 2; }
   }
   limb(b, 0, HAND);
   // Where the hand has really come to: the racket goes with it.
@@ -305,5 +306,35 @@ const drop: Key[] = [
   { ...forehand[9] },
 ];
 
-export const MOVES = Object.fromEntries(Object.entries({ ready, forehand, backhand, serve, volley, backvolley, soft, backsoft, smash, drop }).map(([n, k]) => [n, new Move(k)])) as Record<'ready' | 'forehand' | 'backhand' | 'serve' | 'volley' | 'backvolley' | 'soft' | 'backsoft' | 'smash' | 'drop', Move>;
+// With a paddle: the ball hardly bounces, so everything is shorter, lower and in front of the body.
+const chop: Key[] = [
+  { ...EASY, t: -0.6 },
+  { t: -0.26, hip: [-0.05, 0.8, 0.06], h: [-32, 8, 0], c: [-50, 13, 0], look: [-4, 0], g: [-0.02, 0.95, 0.5], r: [-0.5, 0.6, 0.6], n: [0.75, 0.1, 0.6], l: [0.36, 1.12, 0.14], er: [-0.7, -0.4, 0.6], rf: [-0.06, 0.34, -55, 0], lf: [0.14, -0.18, -20, 28] },
+  { t: -0.1, hip: [0.02, 0.79, 0.05], h: [-22, 9, 0], c: [-36, 15, 0], look: [-10, -6], g: [0.08, 0.82, 0.5], r: [-0.4, -0.25, 0.86], n: [0.92, 0.15, 0.35], l: [0.34, 1.08, 0.0], er: [-0.6, -0.4, 0.6], rf: [-0.06, 0.34, -52, 14], lf: [0.32, -0.14, -10, 0] },
+  { t: 0, hip: [0.07, 0.81, 0.03], h: [-4, 8, 0], c: [-12, 13, 0], look: [-12, -8], g: [0.39, 0.89, 0.42], r: [0.15, 0.05, 0.98], n: [1, 0.12, -0.15], l: [0.24, 1.08, -0.2], er: [-0.4, -0.8, 0.5], rf: [-0.06, 0.34, -46, 34], lf: [0.32, -0.14, -4, 0] },
+  { t: 0.14, hip: [0.1, 0.84, 0.01], h: [8, 6, 0], c: [12, 9, 0], look: [-4, 0], g: [0.58, 1.18, 0.18], r: [0.5, 0.58, 0.55], n: [0.75, -0.2, -0.6], l: [0.2, 1.1, -0.28], er: [-0.2, -0.9, 0.4], rf: [-0.06, 0.34, -40, 42], lf: [0.32, -0.14, 0, 0] },
+  { ...EASY, t: 0.5, hip: [0.09, 0.84, 0], g: [0.48, 1.04, 0.06], rf: [0.1, 0.28, -14, 10], lf: [0.16, -0.28, 14, 10] },
+];
+const backchop: Key[] = [
+  { ...EASY, t: -0.6 },
+  { t: -0.26, hip: [-0.05, 0.8, -0.05], h: [34, 8, 0], c: [56, 13, 0], look: [4, 0], g: [0.12, 1.0, -0.3], r: [-0.45, 0.6, -0.5], n: [-0.7, 0, 0.6], l: 0.12, er: [0.1, -0.9, 0.4], el: [-0.7, -0.5, -0.6], lf: [-0.06, -0.34, 55, 0], rf: [0.14, 0.18, 20, 28] },
+  { t: -0.1, hip: [0.02, 0.79, -0.04], h: [28, 9, 0], c: [44, 15, 0], look: [10, -6], g: [0.2, 0.84, -0.4], r: [-0.4, -0.2, -0.85], n: [-0.92, -0.1, 0.35], l: 0.12, er: [0.1, -0.9, 0.4], el: [-0.7, -0.5, -0.6], lf: [-0.06, -0.34, 52, 14], rf: [0.34, 0.1, 18, 0] },
+  { t: 0, hip: [0.07, 0.81, -0.03], h: [16, 8, 0], c: [22, 12, 0], look: [12, -8], g: [0.45, 0.9, -0.38], r: [0.15, 0.08, -0.98], n: [-1, -0.12, -0.15], l: [0.08, 1.06, -0.42], er: [0, -0.9, 0.5], el: [-0.8, -0.4, -0.5], lf: [-0.06, -0.34, 46, 34], rf: [0.34, 0.1, 10, 0] },
+  { t: 0.14, hip: [0.1, 0.84, -0.01], h: [4, 6, 0], c: [2, 9, 0], look: [4, 0], g: [0.66, 1.14, -0.08], r: [0.62, 0.55, -0.45], n: [-0.6, 0.1, -0.8], l: [0.0, 1.08, -0.44], er: [0, -0.9, 0.5], el: [-0.8, -0.3, -0.5], lf: [-0.06, -0.34, 40, 42], rf: [0.34, 0.1, 4, 0] },
+  { ...EASY, t: 0.5, hip: [0.09, 0.84, 0], g: [0.48, 1.04, 0.06], rf: [0.16, 0.28, -14, 10], lf: [0.1, -0.28, 14, 10] },
+];
+/** Pickleball is served from below: the ball falls, comes up again, and the paddle swings through under it like a pendulum. */
+const under: Key[] = [
+  { t: -1.12, hip: [-0.03, 0.89, 0], h: [-56, 4, 0], c: [-58, 14, 0], look: [-16, -20], g: [0.14, 0.92, 0.42], r: [0.5, -0.5, 0.5], n: [0.3, -0.2, -0.9], l: [0.34, 1.0, 0.36], er: [-0.8, -0.3, 0.5], el: [0, -0.9, -0.5], rf: [-0.24, 0.12, -85, 0], lf: [0.2, -0.05, -45, 0], up: 1 },
+  { t: -0.78, hip: [-0.05, 0.86, 0.02], h: [-58, 5, 0], c: [-66, 17, 0], look: [-22, -34], g: [-0.16, 0.86, 0.5], r: [-0.45, -0.6, 0.4], n: [0.5, -0.4, 0.7], l: [0.34, 1.08, 0.4], er: [-0.8, -0.2, 0.5], el: [0, -0.9, -0.5], rf: [-0.24, 0.12, -84, 0], lf: [0.2, -0.05, -44, 0], up: 0.8 },
+  { t: -0.24, hip: [-0.02, 0.81, 0.02], h: [-50, 7, 0], c: [-66, 20, 0], look: [-24, -36], g: [-0.32, 0.82, 0.46], r: [-0.8, -0.5, 0.15], n: [0.4, -0.7, 0.5], l: [0.42, 1.1, 0.2], er: [-0.8, -0.1, 0.5], el: [0.1, -0.9, -0.4], rf: [-0.23, 0.12, -80, 8], lf: [0.2, -0.05, -42, 0] },
+  { t: -0.09, hip: [0.04, 0.8, 0.01], h: [-32, 8, 0], c: [-44, 20, 0], look: [-22, -32], g: [0.08, 0.72, 0.52], r: [-0.35, -0.9, 0.2], n: [0.9, -0.3, 0.2], l: [0.4, 1.08, 0.02], er: [-0.7, -0.2, 0.6], rf: [-0.22, 0.12, -72, 26], lf: [0.2, -0.05, -36, 0] },
+  { t: 0, hip: [0.09, 0.82, 0], h: [-14, 7, 0], c: [-20, 17, 0], look: [-18, -26], g: [0.4, 0.91, 0.46], r: [0.22, -0.78, 0.18], n: [0.96, 0.25, -0.1], l: [0.32, 1.06, -0.14], er: [-0.5, -0.7, 0.5], rf: [-0.21, 0.12, -62, 42], lf: [0.2, -0.05, -30, 0] },
+  { t: 0.16, hip: [0.13, 0.87, -0.01], h: [6, 3, 0], c: [10, 6, 0], look: [-6, 4], g: [0.62, 1.42, 0.24], r: [0.62, 0.75, 0.1], n: [-0.2, 0.3, -0.9], l: [0.16, 1.02, -0.26], er: [0, -0.9, 0.4], rf: [-0.19, 0.12, -48, 56], lf: [0.2, -0.05, -20, 0] },
+  { t: 0.34, hip: [0.14, 0.87, -0.01], h: [10, 3, 0], c: [16, 6, 0], look: [0, 5], g: [0.5, 1.4, 0.12], r: [0.35, 0.9, -0.2], n: [-0.4, 0.2, -0.9], l: [0.2, 1.06, -0.24], er: [-0.1, -0.9, 0.4], rf: [0.0, 0.2, -26, 40, 0.05], lf: [0.2, -0.07, -10, 0] },
+  { ...EASY, t: 0.65, hip: [0.12, 0.85, 0], g: [0.51, 1.04, 0.06], rf: [0.15, 0.29, -16, 10], lf: [0.17, -0.27, 14, 10] },
+];
+
+const LIST = { ready, forehand, backhand, serve, volley, backvolley, soft, backsoft, smash, drop, chop, backchop, under };
+export const MOVES = Object.fromEntries(Object.entries(LIST).map(([n, k]) => [n, new Move(k)])) as Record<keyof typeof LIST, Move>;
 export type Stroked = keyof typeof MOVES;

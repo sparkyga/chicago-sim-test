@@ -3,7 +3,8 @@
 import { LOAD, PICKLE, Rally, skill, SWING, TENNIS } from '../../src/landmarks/courts/rally';
 
 export { PICKLE, skill, TENNIS };
-/** react: seconds until they run; sd: spread of the timing in seconds; bias: always that much late; aim: how often they pick a corner; load: how much of the swing they use. */
+/** react: seconds until they run; sd: spread of the timing in seconds; bias: always that much late; aim: how often they pick a corner; load: how much of the swing they use.
+ *  And for special people: soft: how often they play from below, drop: how many of those are drop shots; net: how often they come forward behind their own stroke. */
 export const PEOPLE = {
   'first time': { react: 0.48, sd: 0.11, bias: 0.01, aim: 0, load: 0 },
   newcomer: { react: 0.42, sd: 0.085, bias: 0, aim: 0.25, load: 0.3 },
@@ -25,6 +26,8 @@ export class Hand {
     const q = { x: 0, y: 0, z: 0 }, look = (t, extra) => { P.at(t, q); if (q.x > -K.close - K.ahead || q.x < -K.L - r.back) return; for (const s of [1, -1]) { const x = q.x - K.ahead, z = q.z - s * K.beside, d = Math.max(0, Math.hypot(x - m.x, z - m.z) - 0.35), need = d / Math.max(0.05, t - from), c = need + Math.abs(q.y - 1) * 1.4 + (s < 0 ? 0.35 : 0) + extra; if (c < score) { score = c; best = { x, z, need }; } } };
     for (let t = Math.max(r.t + 0.3, t1 + 0.06); t < t2 - 0.03; t += 0.03) look(t, 0);
     if (!must && m.x > -K.L * 0.6) for (let t = r.t + 0.3; t < t1 - 0.02; t += 0.03) if (P.at(t).y > 0.4 && P.at(t).y < 1.8) look(t, 0.3);
+    const high = must ? null : P.falls(K.top);
+    if (high !== null) { P.at(high, q); const x = q.x - 0.32, z = q.z - 0.3; if (x > -K.L - 1 && x < -K.close) { const need = Math.max(0, Math.hypot(x - m.x, z - m.z) - 0.35) / Math.max(0.05, high - from); if (need < K.run * 0.9) best = { x, z, need }; } }
     if (!best) return null;
     const strain = Math.min(1, best.need / K.run), me = this.me, incoming = Math.hypot(P.legs[0].vx, P.legs[0].vz) / 26;
     best.from = from; best.err = me.bias + this.gauss() * me.sd * (1 + 0.5 * strain + 0.35 * Math.max(0, incoming - 0.6));
@@ -51,7 +54,10 @@ export class Hand {
       }
       return [0, 0];
     }
-    if (r.turn !== 1) { this.plan = null; const [x, z] = [-K.L - 0.5, 0], d = Math.hypot(x - m.x, z - m.z); return d > 0.3 ? [((x - m.x) / d) * 0.65, ((z - m.z) / d) * 0.65] : [0, 0]; }
+    if (r.turn !== 1) {
+      if (this.plan) this.near = this.rnd() < (this.me.net ?? 0); // forward behind this one?
+      this.plan = null; const net = this.near || (this.me.net && m.x > -K.L * 0.6), [x, z] = net ? [-K.L * 0.27, (r.path?.at(r.path.bounce(1)).z ?? 0) * 0.35] : [-K.L - 0.5, 0], d = Math.hypot(x - m.x, z - m.z); const k = net ? 1 : 0.65; return d > 0.3 ? [((x - m.x) / d) * k, ((z - m.z) / d) * k] : [0, 0];
+    }
     if (r.path !== this.seen) { this.seen = r.path; this.plan = this.read(r); this.done = false; }
     const p = this.plan;
     if (!p || r.t < p.from) return [0, 0];

@@ -171,14 +171,6 @@ export class Mover {
   }
   /** End what was played, within `fade` seconds. */
   stop(fade?: number) { const a = this.act; if (a && !a.out) { a.out = true; if (fade !== undefined) a.o = { ...a.o, out: fade }; } }
-  /** Take over from somebody who has moved the body by himself: the figure is where `go` says, looks as in `b`, and stands on feet that are down at these places of the world.
-   *  Each is [east, south, turned to the left, heel up]: where the ankle would be if the foot lay level, right one first. What the body showed goes on into the first steps. */
-  adopt(b: Body, feet: readonly (readonly [number, number, number, number])[]) {
-    this.begin();
-    this.mode = 'stand'; this.still = 1; this.act = null;
-    this.last.set(b.q.subarray(0, TOP * 4)); this.before2.set(this.last); this.lastHips.set(b.hips);
-    feet.forEach(([X, Z, yaw, heel], i) => { const F = this.feet[i], n = F.now; spin(V3, 0, b.w, (i ? B.thighL : B.thighR) * 4, 0, 0, 1); n[9] = atan2(V3[0], V3[2]); n[3] = -max(0, heel); n[8] = toes(n[3]); F.X = X; F.Z = Z; F.yaw = yaw; F.Y = this.go.floor?.(X, Z) ?? this.go.y; F.tilt = 0; F.down = true; F.T = 0; F.since = 1; F.calm = -1; this.hold(F, null, 0); });
-  }
   /** Is a move being played? */
   get playing(): Motion | null { return this.act && !this.act.own ? this.act.m : null; }
 
@@ -264,6 +256,7 @@ export class Mover {
     this.X = g.x; this.Y = g.y; this.Z = g.z;
     this.mode = !g.ground && abs(g.vy) > 1 ? 'air' : hypot(g.vx, g.vz) > 0.34 ? 'move' : 'stand';
     this.running = hypot(g.vx, g.vz) > 2.2; this.vy0 = 6;
+    if (this.mode === 'move') this.gaits(max(0.5, this.quick), STYLES[g.style] ?? STYLES.plain); // it may let go of a foot before the first stride is asked for
     for (let i = 0; i < 2; i++) { const F = this.feet[i], z = (i ? -0.1 : 0.1) * this.wide; F.now.fill(0); F.now[7] = 1; F.since = 1; F.T = 0; F.known = 0; F.torn = false; F.e.fill(0); this.nail(F, 0, z, i ? 0.13 : -0.13); if (this.mode !== 'stand') F.down = false; }
     if (this.taken && this.given) this.inherit(this.given);
   }
@@ -282,7 +275,7 @@ export class Mover {
       for (let e = 0; e < FOOT; e++) n[e] = f[i * FOOT + e];
       const low = n[1] + g.y - this.ground(this.wx(n[0], n[2]), this.wz(n[0], n[2]));
       F.down = false; F.torn = false; F.known = 0; F.calm = -1; F.since = 1; F.T = 0; F.from = 0; F.tilt = 0;
-      if (this.mode === 'stand' && low < 0.045 && abs(n[3]) < 0.5) { const r = n[3], t = n[8]; this.nail(F, n[0], n[2], this.turnOf(F)); n[3] = r; n[8] = t; }
+      if (this.mode === 'stand' && low < 0.045 && abs(n[3]) < 0.5) { const r = n[3], t = n[8]; this.nail(F, n[0], n[2], this.turnOf(F)); n[3] = r; n[8] = t; } else if (this.mode === 'stand') this.stepTo(F, 0.22); // in the air: it goes on from there, also into a walk that begins at once
       const J = i * 3, o = (i ? B.thighL : B.thighR) * 3; for (let e = 0; e < 3; e++) this.joint[J + e] = b.p[o + e];
     }
   }
