@@ -268,8 +268,9 @@ const over = (h, d, run = 1.1) => async (s) => {
 /** Swimming at an edge or a ladder until the hands are on it. */
 const grab = (s) => { keys(s, ['KeyW']); for (let k = 0; !s.player.climb && k < 400; k++) s.frame(); };
 export const SCENES = {
-  /** Not in service: the sleigh in December, the rod in January, the air mattress in July, the triangle in October, dinner in November, the lawn in May. */
+  /** Not in service: the sleigh in December, the rod in January, the air mattress in July, the triangle in October, dinner in November, the lawn in May, a wedding in June. */
   flatcar: onFlatcar('2026-12-10T19:00:00-06:00', { seat: 0 }), flatcarrod: onFlatcar('2026-01-20T19:00:00-06:00', { seat: 0 }), flatcarpool: onFlatcar('2026-07-01T21:00:00-05:00', { seat: 0 }),
+  flatcarwedding: onFlatcar('2026-06-12T21:00:00-05:00', { seat: 0 }),
   flatcardinner: onFlatcar('2026-11-26T19:00:00-06:00', { seat: 0 }),
   flatcarnote: onFlatcar('2026-10-20T19:00:00-05:00', { seat: 0 }), flatcarlawn: onFlatcar('2026-05-04T21:00:00-05:00', { x: 0, z: 0 }),
   // double Dutch in Stanton Park, and somebody on the 14th floor

@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { hat } from '../../anim/wardrobe';
 import { audio } from '../../core/audio';
 import { chicagoHour } from '../../core/clock';
-import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import { U } from '../../render/materials';
 import { geometry } from '../../render/models';
@@ -11,8 +10,10 @@ import { Shape } from '../../world/build/shape';
 import type { Crowd } from './crowd';
 import { Bulbs, deck, EDGE_X, EDGE_Z, Gates, RAIL, rides, RIDES, strings, type Bulb } from './flat/deck';
 import { december, listen } from './flat/december';
+import { cap } from './flat/cap';
 import { january } from './flat/january';
 import { july } from './flat/july';
+import { june } from './flat/june';
 import { may } from './flat/may';
 import { november } from './flat/november';
 import { october } from './flat/october';
@@ -27,7 +28,7 @@ import type { Station } from './station';
 const ROUTE = 1, EVERY = 4, CAR = 2, FROM = 17, TILL = 23, DIVERSEY = { x: -259.4, z: -1388 };
 /** Metres from the camera within which the car is built, up to which it is drawn whole, and seconds the lamps need to go out at the last stop. */
 const BUILT = 420, NEAR = 330, DARK = 10;
-export const MONTHS: Record<number, (g: Game) => Month> = { 12: december, 1: january, 7: july, 10: october, 5: may, 11: november };
+export const MONTHS: Record<number, (g: Game) => Month> = { 12: december, 1: january, 7: july, 10: october, 5: may, 11: november, 6: june };
 const MONTH = new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: 'America/Chicago' });
 /** The month whose scene is shown: this one, or the nearest before it that has one. */
 export function monthOf(time: Date) { let m = Number(MONTH.format(time)); while (!MONTHS[m]) m = ((m + 10) % 12) + 1; return m; }
@@ -227,13 +228,4 @@ function slab(g: Game) {
   const m = new THREE.Mesh(geometry(S.done()), RIDES); m.frustumCulled = false;
   root.matrixAutoUpdate = false; root.add(m, bulbs.points); root.name = 'flatcar-far'; g.stage.scene.add(root);
   return { root, bulbs };
-}
-
-/** Dark red with a black peak, and a brass badge with nothing on it. */
-function cap(S: Shape) {
-  const X = -0.008, R = 0x7a1f2b;
-  S.tube([[X, 0.15, 0], [X, 0.205, 0]], [[0.142, 0.133], [0.146, 0.137]], 18, 0x5a141f, M.FABRIC, false);
-  S.tube([[X, 0.203, 0], [X + 0.01, 0.248, 0], [X + 0.012, 0.262, 0]], [[0.146, 0.137], [0.176, 0.166], [0.165, 0.155]], 18, R, M.FABRIC); S.tube([[X, 0.158, 0], [X, 0.166, 0]], [[0.1455, 0.1365], [0.146, 0.137]], 18, 0xc9a24a, M.METAL, false);
-  for (let i = 0; i < 8; i++) { const p = (k: number, r: number, y: number) => { const a = -1.05 + (k / 8) * 2.1; return [X + Math.cos(a) * r * 1.04, y - 0.03 * (r > 0.17 ? Math.cos(a) : 0), Math.sin(a) * r * 0.94]; }; S.quad(p(i, 0.139, 0.157), p(i, 0.205, 0.15), p(i + 1, 0.205, 0.15), p(i + 1, 0.139, 0.157), 0x17181a, M.GLOSS, true); }
-  S.ball(0.142, 0.212, 0, 0.012, 0.024, 0.02, 10, 0xe0b650, M.METAL);
 }
