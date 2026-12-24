@@ -17,6 +17,8 @@ export interface FacadeGeo {
   idx: Uint16Array | Uint32Array;
   /** How much of the index is walls and roofs. Cornices, crests and awnings come after that, and are left out far away. */
   shell: number;
+  /** How much of it, at its beginning, is walls of shops and big buildings. They have a shader of their own. */
+  big: number;
 }
 
 /** Height that flat roofs' outer walls rise above the roof surface. */
@@ -55,7 +57,7 @@ export function buildFacades(p: Pack): FacadeGeo {
   const a = p.a;
   const { bp0, pr0, rv0, vxy, vf, pz0, pz1, bstyle, bseed, bflag, bfl, bgmed, bbase } = a, cls = a.cls as Uint8Array | undefined;
   const nb = bstyle.length;
-  const pos = f32(nb * 700), nrm = i8(nb * 900), col = u8(nb * 900), uv = f32(nb * 900), inf = u8(nb * 900), lk = u8(nb * 900), idx = u32(nb * 300), fine = u32(nb * 200);
+  const pos = f32(nb * 700), nrm = i8(nb * 900), col = u8(nb * 900), uv = f32(nb * 900), inf = u8(nb * 900), lk = u8(nb * 900), idx = u32(nb * 300), bigs = u32(nb * 100), fine = u32(nb * 200);
   let v = 0;
   /** What the building at hand says about itself: style byte and look bytes of every vertex. */
   let sb = 0, l0 = 0, l1 = 0, l2 = 0;
@@ -103,7 +105,7 @@ export function buildFacades(p: Pack): FacadeGeo {
     if (bflag[b] & 4) continue; // drawn by a landmark module
     const st = bstyle[b], sd = bseed[b], s8 = sd & 255, g = bgmed[b] * 0.01, base = Math.min(bbase[b] * 0.01, g) - 0.5, K = lookOf(a, b), shop = K.open;
     const front = buildingColor(st, a.btone?.[b] ?? sd, K.row, sd), side = sideColor(st, sd, front), back = side.map((v) => v * 0.8);
-    const trim = rgb(TRIMS[K.trim]), metal = rgb(METALS[K.metal]);
+    const large = shop || st === STYLE.STORE || st >= STYLE.INDUSTRIAL && st !== STYLE.CANOPY, trim = rgb(TRIMS[K.trim]), metal = rgb(METALS[K.metal]);
     sb = st + 16 * Math.round(K.b0 / 0.15); l0 = K.win + K.head * 8 + K.orn * 64; l1 = K.trim + K.frame * 8 + K.metal * 64; l2 = K.mark;
     let storey = 3.3; // of the part on the ground; the parts on top of it go on like that
     for (let q = bp0[b]; q < bp0[b + 1]; q++) {
@@ -123,7 +125,7 @@ export function buildFacades(p: Pack): FacadeGeo {
         vert(bx, yb, bz, nx, 0, nz, c, u1, yb - o, L, H, f, lv, s8, w8);
         vert(bx, hb, bz, nx, 0, nz, c, u1, hb - o, L, H, f, lv, s8, w8);
         vert(ax, ha, az, nx, 0, nz, c, u0, ha - o, L, H, f, lv, s8, w8);
-        to.push(w, w + 1, w + 2, w, w + 2, w + 3);
+        ((large || w8 && !(f & 3) && st !== STYLE.GARAGE) && !(f & TRIM) ? bigs : to).push(w, w + 1, w + 2, w, w + 2, w + 3); // also pictures and what is on plain sides
       };
       /** A piece of trim: four corners counter-clockwise from outside, with coordinates from 0 to its own width and height. */
       const piece = (A: number[], B: number[], C: number[], D: number[], c: number[], stuff = 0, w8 = 0, W = 1, H = 1, s = s8) => {
@@ -403,9 +405,9 @@ export function buildFacades(p: Pack): FacadeGeo {
       }
     }
   }
-  const F = uv.done(), I = new Int16Array(F.length), shell = idx.n;
+  const F = uv.done(), I = new Int16Array(F.length), big = bigs.n, shell = big + idx.n;
   for (let i = 0; i < I.length; i++) I[i] = Math.max(-32767, Math.min(32767, Math.round(F[i] * 100)));
   const all = new Uint32Array(shell + fine.n);
-  all.set(idx.done() as Uint32Array); all.set(fine.done() as Uint32Array, shell);
-  return { pos: pos.done() as Float32Array, nrm: nrm.done() as Int8Array, col: col.done() as Uint8Array, uv: I, inf: inf.done() as Uint8Array, lk: lk.done() as Uint8Array, idx: packIndex(all, v), shell };
+  all.set(bigs.done() as Uint32Array); all.set(idx.done() as Uint32Array, big); all.set(fine.done() as Uint32Array, shell);
+  return { pos: pos.done() as Float32Array, nrm: nrm.done() as Int8Array, col: col.done() as Uint8Array, uv: I, inf: inf.done() as Uint8Array, lk: lk.done() as Uint8Array, idx: packIndex(all, v), shell, big };
 }

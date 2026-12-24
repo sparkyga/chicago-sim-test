@@ -30,7 +30,7 @@ export interface Chunk {
   /** Street furniture, rails and railings: hidden far away, and without shadows at a middle distance. */
   props: THREE.Mesh | null;
   /** Walls and roofs, and how much of their index is left once cornices, crests and awnings are too far away to see. */
-  walls: { g: THREE.BufferGeometry; shell: number; all: number } | null;
+  walls: { g: THREE.BufferGeometry; mesh: THREE.Mesh; shell: number; all: number } | null;
   /** One matrix per tree, column-major, in chunk metres. `onChunk` callbacks may still change them. */
   trees: Float32Array;
 }
@@ -64,9 +64,14 @@ export class World {
   readonly play: Float32Array;
   /** How far the playable area reaches: least x, greatest x, least z, greatest z. */
   readonly span: [number, number, number, number];
-  private mat = { ground: groundMaterial(), water: waterMaterial(), facade: facadeMaterial(), prop: propMaterial(true), tree: treeMaterial(), trunk: treeMaterial(), car: carMaterial(), far: farMaterial(), farTree: treeMaterial(true), farDeck: farDeckMaterial() };
+  private mat = { ground: groundMaterial(), water: waterMaterial(), facade: facadeMaterial(), big: facadeMaterial(true), prop: propMaterial(true), tree: treeMaterial(), trunk: treeMaterial(), car: carMaterial(), far: farMaterial(), farTree: treeMaterial(true), farDeck: farDeckMaterial() };
   /** Railings throw no shadow: solid sheets would, for the sun. */
   private bars = thinDepth();
+  /** Gets the graphics chip ready for something in the background, see main.ts. The programs for walls are the longest ones, so they are asked for
+   *  before the first chunk is there, and walls are only shown once they are done. Otherwise the page would stand still for as long. */
+  warm: ((o: THREE.Object3D) => Promise<unknown>) | null = null;
+  /** 0 not asked for, 1 under way, 2 there. */
+  private walled = 0;
   private farTree = farTreeGeometry();
   private trees = new Spread([
     { lod: [treeGeometry(1), treeGeometry(0), treeGeometry(0)], mat: this.mat.tree, show: () => U.uLeaf.value > 0.03 },
@@ -205,8 +210,10 @@ export class World {
     if (done) this.attach(done.k, done.r);
     const out = this.radius + KEEP, thin = U.uLeaf.value < 0.97;
     if (this.mat.farTree.alphaToCoverage !== thin) { this.mat.farTree.alphaToCoverage = thin; this.mat.farTree.needsUpdate = true; }
-    const F = this.mat.facade; // walls with less behind their windows for phones
-    if (this.lite !== !!F.defines?.LITE) { F.defines = this.lite ? { LITE: 1 } : {}; F.needsUpdate = true; }
+    // Walls: less behind the windows for phones, and lights and pumpkins only in their weeks.
+    const fest = U.uFest.value > 0;
+    for (const F of [this.mat.facade, this.mat.big]) if (this.lite !== !!F.defines?.LITE || fest !== !!F.defines?.FEST && F === this.mat.facade) { F.defines = { ...(F === this.mat.big ? { BIG: 1 } : fest ? { FEST: 1 } : {}), ...(this.lite ? { LITE: 1 } : {}) }; F.needsUpdate = true; }
+    if (!this.walled && (!this.warm || U.uFest.value >= 0)) this.prepare();
     const part = thin && U.uLeaf.value > 0.03, T = this.mat.tree; // holes in the crowns cost time, so only in the weeks they are for
     if (part !== !!T.defines?.THIN) { T.defines = part ? { ...T.defines, THIN: 1 } : (({ THIN: _, ...d }) => d)(T.defines ?? {}); T.needsUpdate = true; }
     for (const [k, c] of this.chunks) {
@@ -238,6 +245,17 @@ export class World {
       want.sort((a, b) => a[0] - b[0]);
       for (const [, i, j] of want.slice(0, this.pool.free)) this.request(i, j);
     }
+  }
+
+  private prepare() {
+    const go = () => { if (this.walled === 2) return; this.walled = 2; for (const c of this.chunks.values()) if (c.walls) c.walls.mesh.visible = true; };
+    if (!this.warm) { go(); return; }
+    this.walled = 1;
+    const g = new THREE.BufferGeometry(), o = new THREE.Group();
+    for (const [k, n] of [['position', 3], ['normal', 3], ['color', 4], ['wuv', 4], ['inf', 4], ['lk', 4]] as const) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(n * 3), n));
+    for (const m of [this.mat.facade, this.mat.big]) { const q = new THREE.Mesh(g, m); q.receiveShadow = q.castShadow = true; o.add(q); }
+    this.warm(o).then(go, go);
+    setTimeout(go, 20000);
   }
 
   private dist(i: number, j: number) {
@@ -296,7 +314,7 @@ export class World {
     if (this.dist(i, j) > this.radius + KEEP) return;
     const x0 = this.man.x0 + i * s, z0 = this.man.z0 + j * s, group = new THREE.Group();
     group.position.set(x0, 0, z0);
-    const own = (g: THREE.BufferGeometry, m: THREE.Material, cast: boolean) => {
+    const own = (g: THREE.BufferGeometry, m: THREE.Material | THREE.Material[], cast: boolean) => {
       g.computeBoundingSphere();
       const mesh = new THREE.Mesh(g, m);
       mesh.receiveShadow = true;
@@ -332,8 +350,12 @@ export class World {
       g.setAttribute('inf', new THREE.BufferAttribute(F.inf, 4));
       g.setAttribute('lk', new THREE.BufferAttribute(F.lk, 4));
       g.setIndex(new THREE.BufferAttribute(F.idx, 1));
-      own(g, this.mat.facade, true).position.set(s / 2, 0, s / 2);
-      walls = { g, shell: F.shell, all: F.idx.length };
+      if (F.big) g.addGroup(0, F.big, 1);
+      if (F.idx.length > F.big) g.addGroup(F.big, F.idx.length - F.big, 0);
+      const mesh = own(g, [this.mat.facade, this.mat.big], true);
+      mesh.position.set(s / 2, 0, s / 2);
+      mesh.visible = this.walled === 2;
+      walls = { g, mesh, shell: F.shell, all: F.idx.length };
     }
     const props = r.props.idx.length ? own(geometry(r.props), this.mat.prop, true) : null;
     if (props) props.customDepthMaterial = this.bars;
@@ -384,6 +406,7 @@ export class World {
 
   /** True when every chunk within r of the point is on screen. */
   isReady(x: number, z: number, r = 60) {
+    if (this.walled === 1) return false;
     const s = this.man.chunk;
     const [i0, j0] = this.cell(x - r, z - r), [i1, j1] = this.cell(x + r, z + r);
     for (let j = j0; j <= j1; j++)

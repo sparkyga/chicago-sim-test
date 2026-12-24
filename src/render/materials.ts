@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { PALETTE } from '../world/classes';
 import { signs } from './signs';
-import { BEAM, FACADE, GROUND, LIB, SPRAWL, SURFACE } from './glsl';
+import { BEAM, GROUND, LIB, SPRAWL, SURFACE } from './glsl';
+import { FACADE } from './walls';
 
 const color = (h: number) => new THREE.Color().setHex(h, THREE.SRGBColorSpace);
 const v3 = (c: THREE.Color) => new THREE.Vector3(c.r, c.g, c.b);
@@ -15,8 +16,8 @@ export const U = {
   uLitP: { value: 0.4 },
   uWet: { value: 0 },
   uSnow: { value: 0 },
-  /** What people have put up: 0 nothing, 1 in the days before Halloween, 2 around Christmas. */
-  uFest: { value: 0 },
+  /** What people have put up: 0 nothing, 1 in the days before Halloween, 2 around Christmas. -1 as long as nobody knows what day it is. */
+  uFest: { value: -1 },
   /** 1 full summer leaf, 0 bare. */
   uLeaf: { value: 1 },
   uLeafTint: { value: new THREE.Color(1, 1, 1) },
@@ -177,11 +178,22 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
 }
 `;
 
-/** Buildings close up. */
-export function facadeMaterial() {
-  return lambert({
-    name: 'facade',
-    uniforms: { uSigns: { value: signs() } },
+let dots: THREE.DataTexture | null = null;
+/** Random numbers, 256 by 256, for soft noise. */
+function noise() {
+  if (dots) return dots;
+  const n = 256, a = new Uint8Array(n * n); let s = 20011;
+  for (let i = 0; i < a.length; i++) a[i] = (s = (s * 48271) % 2147483647) >> 11;
+  dots = new THREE.DataTexture(a, n, n, THREE.RedFormat);
+  dots.wrapS = dots.wrapT = THREE.RepeatWrapping; dots.minFilter = dots.magFilter = THREE.LinearFilter; dots.unpackAlignment = 1; dots.needsUpdate = true;
+  return dots;
+}
+
+/** Buildings close up: homes, roofs and trim, or, when `big`, shops and big buildings. */
+export function facadeMaterial(big = false) {
+  const m = lambert({
+    name: big ? 'facade-big' : 'facade',
+    uniforms: { uSigns: { value: signs() }, uNoise: { value: noise() } },
     vHead: 'attribute vec4 wuv;\nattribute vec4 inf;\nattribute vec4 lk;\nvarying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying vec4 vLk;',
     vBegin: 'vF = wuv.xy * 0.01;\nvLH = wuv.zw * 0.01;\nvInf = inf;\nvLk = lk;',
     fHead: `varying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying vec4 vLk;\n${FACADE}`,
@@ -190,6 +202,8 @@ export function facadeMaterial() {
       diffuseColor.rgb = weathered(c, n, w, 1.0);`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w + n.xz * 1.5, abs(n.y) > 0.5 ? max(vWP.y - 5.0, 0.0) : max(vF.y, 0.0));',
   }, { vertexColors: true });
+  if (big) m.defines = { ...m.defines, BIG: 1 };
+  return m;
 }
 
 /** Buildings in the distance: a plain window rhythm, lit at night. */
