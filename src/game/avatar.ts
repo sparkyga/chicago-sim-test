@@ -120,7 +120,7 @@ export class Avatar {
       this.track(dt, extra);
       const kind = gait === 'air' ? 'stand' : gait, landed = kind === 'stand' && this.doing === 'fly';
       // The engine takes over the body in whatever pose it is; into the water and into the air it is faded.
-      if (kind !== this.doing) { if (kind === 'stand') { if (this.doing) this.mover.adopt(b); else this.mover.reset(); this.doing = kind; this.fade = 1; } else { this.turnTo(kind); this.float.reset(); } }
+      if (kind !== this.doing) { if (kind === 'stand') { if (this.doing && this.doing !== 'swim') { this.mover.adopt(b); this.fade = 1; } else { this.mover.reset(); if (this.doing) this.change(0.4); } this.doing = kind; } else { this.turnTo(kind); this.float.reset(); } }
       this.free(); void speed;
       if (kind === 'stand') this.walk(dt, gait === 'air', extra, landed);
       else {
@@ -244,17 +244,18 @@ export class Avatar {
     o.lean = p.lean; o.twist = p.twist!; o.look = p.look!; o.face = p.face!;
     for (let i = 0; i < 3; i++) { o.hip[i] = p.hip[i]; for (const k of [0, 1]) { o.hands[k][i] = p.hands[k][i]; o.feet[k][i] = p.feet[k][i]; } }
     f(p);
-    const bow = p.lean - o.lean, turn = p.twist! - o.twist, down = p.look! - o.look, left = p.face! - o.face, off = (a: V3, c: V3) => abs(a[0] - c[0]) + abs(a[1] - c[1]) + abs(a[2] - c[2]) > 1e-4, moved = off(p.hip, o.hip), feet = off(p.feet[0], o.feet[0]) || off(p.feet[1], o.feet[1]);
+    this.grown = min(1, this.grown + (2 * this.step) / 0.12); // some of it has just been taken away in `walk`
+    const on = this.grown * this.grown * (3 - 2 * this.grown);
+    const bow = (p.lean - o.lean) * on, turn = (p.twist! - o.twist) * on, down = (p.look! - o.look) * on, left = (p.face! - o.face) * on, off = (a: V3, c: V3) => abs(a[0] - c[0]) + abs(a[1] - c[1]) + abs(a[2] - c[2]) > 1e-4, moved = off(p.hip, o.hip), feet = off(p.feet[0], o.feet[0]) || off(p.feet[1], o.feet[1]);
     if (moved || feet || abs(bow) + abs(turn) + abs(down) + abs(left) > 1e-4) {
       for (const i of [0, 1]) FEET[i].set(b.w.subarray((i ? B.footL : B.footR) * 4, (i ? B.footL : B.footR) * 4 + 4));
-      for (let i = 0; i < 3; i++) b.hips[i] += p.hip[i] - o.hip[i];
+      for (let i = 0; i < 3; i++) b.hips[i] += (p.hip[i] - o.hip[i]) * on;
       // The back takes the turn and the lean, and the head keeps looking where it did.
       nudge(b, B.spine, -bow * 0.55, turn * 0.42); nudge(b, B.chest, -bow * 0.45, turn * 0.58); nudge(b, B.neck, (bow - down * 0.6) * 0.45, (left - turn) * 0.45); nudge(b, B.head, (bow - down * 0.6) * 0.55, (left - turn) * 0.55);
       b.solve();
       if (moved || feet) for (const i of [0, 1] as const) plant(b, i, p.feet[i], FEET[i]);
     }
-    this.grown = min(1, this.grown + (2 * this.step) / 0.12); // it has just been taken away in `walk`
-    for (const i of [0, 1] as const) if (off(p.hands[i], o.hands[i]) || p.bend![i] || p.bar![i] || p.palm![i] || p.tips![i]) { grab(REACH, p, i); REACH.k = this.grown * this.grown * (3 - 2 * this.grown); reach(b, i, REACH); }
+    for (const i of [0, 1] as const) if (off(p.hands[i], o.hands[i]) || p.bend![i] || p.bar![i] || p.palm![i] || p.tips![i]) { grab(REACH, p, i); REACH.k = on; reach(b, i, REACH); }
     this.last.copy(b); this.kept = 1;
     this.display(0);
   }

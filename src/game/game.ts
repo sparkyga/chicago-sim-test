@@ -539,7 +539,7 @@ export class Game {
     // Through one's own eyes: the neck stays behind the camera, however the body leans, and the eyes at their height.
     this.own = this.first && this.studio === null && gait !== 'swim';
     if (this.own) {
-      const n = A.joint('neck', this.neck), k = 1 - Math.exp(-(gait === 'fly' ? 12 : 2.5) * dt);
+      const n = A.joint('neck', this.neck), k = 1 - Math.exp(-(gait === 'fly' ? 12 : gait === 'air' ? 9 : 2.5) * dt);
       this.back += (n[0] * OWN + 0.13 - this.back) * k; this.lift += ((gait === 'fly' ? EYE - 0.19 - n[1] * OWN : 0) - this.lift) * k;
       R.scale.setScalar(OWN); R.position.set(P.x + Math.sin(this.faceYaw) * this.back, P.y + this.lift, P.z + Math.cos(this.faceYaw) * this.back);
     } else { this.back = 0.13; this.lift = 0; R.position.set(P.x, P.y, P.z); }

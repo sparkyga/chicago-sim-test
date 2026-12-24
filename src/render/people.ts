@@ -36,6 +36,8 @@ export interface Person {
   pose?: Pose | ((t: number) => Pose) | null;
   /** A recorded or keyed movement instead, from when it is set: `clip('bow')`. One that does not loop is taken away again when it is over. */
   motion?: Motion | null;
+  /** Or a body that somebody else works out for every frame, solved, in their own frame: a player of a game with an engine of its own. `grip` is how far the hands are closed. */
+  bones?: { body: Body; grip?: [number, number] } | null;
   /** How they walk: a name from STYLES in anim/gait.ts. Left out, everybody gets a way of their own. */
   style?: string;
   /** What they stand on, if that moves as a whole, such as a train: its place and turn. */
@@ -161,9 +163,9 @@ class Actor {
       this.update(p, dt, t, close); return;
     }
     if (!first && (far > 1.3 + 12 * dt || Math.abs(y - this.y) > 1.6)) { this.take(p, this.slot); this.update(p, dt, t, close); return; } // put somewhere else
-    const m = p.motion ?? null, legs = !m && !p.pose && UPRIGHT.has(p.mode), goes = legs && (p.mode === 'walk' || (!first && (far > 0.12 * dt || Math.abs(turn) > 0.4 * dt)));
+    const m = p.bones ? null : p.motion ?? null, legs = !m && !p.pose && !p.bones && UPRIGHT.has(p.mode), goes = legs && (p.mode === 'walk' || (!first && (far > 0.12 * dt || Math.abs(turn) > 0.4 * dt)));
     this.calm = goes ? 0 : this.calm + dt;
-    const roams = legs && (goes || (this.roams && this.calm < 1.1)), does = roams ? 'walk' : m ?? (p.pose ? 'pose' : p.mode);
+    const roams = legs && (goes || (this.roams && this.calm < 1.1)), does = roams ? 'walk' : p.bones ? 'bones' : m ?? (p.pose ? 'pose' : p.mode);
     if (first) this.y = y;
     if (does !== this.does) {
       if (!first) {
@@ -178,6 +180,7 @@ class Actor {
     // Whoever comes near walking goes on walking.
     const v0 = first && p.mode === 'walk' ? p.speed * dt : 0;
     if (roams) this.walk(p, dt, t, close, first ? -Math.sin(yaw) * v0 : dx, first ? -Math.cos(yaw) * v0 : dz, x, y, z, yaw);
+    else if (p.bones) { b.copy(p.bones.body); for (const i of [0, 1] as const) this.grasp(i, p.bones.grip?.[i] ?? 0.27, 0, dt); }
     else if (m) { m.sample(this.time, b); b.solve(); for (const i of [0, 1] as const) this.grasp(i, 0.35, 0, dt); if (!m.loop && this.time >= m.length) p.motion = null; }
     else if (p.pose) { const q = typeof p.pose === 'function' ? p.pose(t) : p.pose; pose(b, q); this.close(q, dt); } else { sketch(p.mode, t + p.phase * 60, p.phase, p.speed, p.seat); pose(b, S.p); this.close(S.p, dt); }
     this.x = x; this.y = y; this.z = z; this.yaw = yaw; this.on = !!o;
@@ -194,7 +197,7 @@ class Actor {
     g.x = x * k; g.y = y * k; g.z = z * k; g.yaw = yaw; g.vx = dx * v; g.vz = dz * v; g.vy = 0; g.ground = true; g.floor = close && !p.on && People.ground ? this.floor : null; g.style = styleOf(p);
     g.hands[1] = p.folk.wear & WEAR.bag || p.holds?.[1] ? 0.6 : 0; g.hands[0] = p.holds?.[0] ? 0.6 : 0;
     if (p.look) { this.aim(p); g.look = this.sight; this.sight.yaw = this.toL; this.sight.pitch = -this.toD; } else g.look = null;
-    if (p.mode !== this.acts) { const was = this.acts; this.acts = p.mode; if (p.mode !== 'walk' && p.mode !== 'stand') M.play(this.gesture, { upper: true, fade: 0.25, out: 0.3 }); else if (was) M.stop(0.3); }
+    if (p.mode !== this.acts) { const was = this.acts; this.acts = p.mode; if (p.mode !== 'walk' && p.mode !== 'stand') { this.last = p.mode; M.play(this.gesture, { upper: true, fade: 0.25, out: 0.3 }); } else if (was) M.stop(0.3); }
     this.now = t + p.phase * 60;
     M.update(dt);
     b.copy(M.body);
@@ -203,8 +206,9 @@ class Actor {
   }
   private now = 0; private sight = { yaw: 0, pitch: 0 };
   private floor = (x: number, z: number) => { const s = this.who!.scale; return People.ground!(x * s, z * s, this.y + 0.62) / s; };
-  /** The mode as a movement for the upper body. */
-  private gesture: Motion = { length: 1, loop: true, sample: (_, o) => { const p = this.who!; sketch(p.mode, this.now, p.phase, p.speed); pose(W2, S.p); o.hips.set(W2.hips); o.q.set(W2.q); } };
+  /** The mode as a movement for the upper body. It goes on while it fades, when they do something else already. */
+  private last: Mode = 'wave';
+  private gesture: Motion = { length: 1, loop: true, sample: (_, o) => { const p = this.who!; sketch(this.last, this.now, p.phase, p.speed); pose(W2, S.p); o.hips.set(W2.hips); o.q.set(W2.q); } };
 
   private close(q: Pose, dt: number) { for (const i of [0, 1] as const) this.grasp(i, q.grip?.[i] ?? (q.bar?.[i] ? 0.92 : q.palm?.[i] ? 0.1 : 0.27), q.point?.[i] ?? 0, dt); }
   private grasp(i: 0 | 1, g: number, point: number, dt: number) { this.grips[i] += (g - this.grips[i]) * (1 - Math.exp(-14 * dt)); fingers(this.bend, i, this.grips[i], point); }
@@ -358,13 +362,13 @@ export class People {
       const p = all[k];
       const d = (p.x - cam.x) ** 2 + (p.y - cam.y) ** 2 + (p.z - cam.z) ** 2;
       if (p.hidden || d > this.far * this.far) { this.leave(p); continue; }
-      let a = acts.get(p), close = d < (a ? OUT * OUT : IN * IN) || ((!!p.pose || !!p.motion || !!p.holds) && d < this.split * this.split);
+      let a = acts.get(p), close = d < (a ? OUT * OUT : IN * IN) || ((!!p.pose || !!p.motion || !!p.bones || !!p.holds) && d < this.split * this.split);
       if (close && !a && POOL.free.length) { a = this.idle.pop() ?? new Actor(); a.take(p, POOL.free.pop()!); acts.set(p, a); a.wait = 1; }
       if (!close && a) { this.leave(p); a = undefined; }
       close = !!a;
       if (a) {
         // Twenty steps away nobody can tell whether a figure moves sixty times a second or twenty, and closer up not with somebody who just sits there.
-        const every = a.quiet && CALM.has(p.mode) && !p.motion && !p.pose ? (d < 9 ? 1 : d < 49 ? 2 : 4) : d < 64 ? 1 : d < 169 ? 2 : 3;
+        const every = p.bones ? 1 : a.quiet && CALM.has(p.mode) && !p.motion && !p.pose ? (d < 9 ? 1 : d < 49 ? 2 : 4) : d < 64 ? 1 : d < 169 ? 2 : 3;
         a.wait += dt;
         if (every === 1 || (this.frame + k) % every === 0 || a.wait >= 1) { a.update(p, Math.min(a.wait, 0.2), T, d < 81); a.wait = 0; }
         if (p.holds) for (const i of [0, 1] as const) { const o = p.holds[i]; if (!o) continue; if (o.parent !== this.root) this.root.add(o); o.visible = true; a.hold(p, i, o); }
