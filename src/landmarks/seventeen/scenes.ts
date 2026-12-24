@@ -119,7 +119,7 @@ export const SCENES: Record<number, Scene> = {
   },
   // ------------------------------------------------------------ 7: on top of the fountain in Wicker Park
   7: {
-    posture: 'statue', asleep: 'statue', line: 'Nobody had noticed. Not even the pigeon.', reach: (o) => o.near < 11 && o.g.garage.walking,
+    posture: 'statue', asleep: 'statue', line: 'Nobody had noticed. Not even the pigeon.', first: true, reach: (o) => o.near < 10.5 && o.g.garage.walking,
     y: (o) => o.g.world.surface(o.s.at[0] + 7, o.s.at[1]).y + 3.35,
     ready: (o) => {
       o.L.body.still = true;
@@ -136,7 +136,7 @@ export const SCENES: Record<number, Scene> = {
     posture: 'proud', line: 'Always the right note. Always late.', turn: -1.35,
     props: (S) => { const x = -0.1, z = 0.95; S.cyl(x, z, 0, 0.16, 0.085, 0.085, 12, 0xb9b3a4, M.METAL, false); S.disc(x, 0.03, z, 0.08, 10, 0x6d6a62); for (let i = 0; i < 7; i++) S.box(x + cos(i * 2.4) * 0.045, 0.045 + i * 0.004, z + sin(i * 2.4) * 0.045, 0.024, 0.004, 0.024, i % 2 ? 0xb87a3a : 0xc9ccc8, M.METAL); S.tube([[x - 0.05, 0.09, z], [x + 0.02, 0.17, z + 0.01], [x + 0.08, 0.26, z + 0.03]], [0.02, 0.032, 0.012], 6, 0x8fa3ad, M.GLOSS); S.box(x + 0.095, 0.285, z + 0.035, 0.015, 0.05, 0.065, 0x7f939d, M.GLOSS); },
     idle: (o, dt) => {
-      if (o.asleep) return; const b = o.L.body, t = (o.mind.bar = (o.mind.bar ?? 5) + dt); b.eye = 0.55 + 0.1 * sin(t * 5.2); b.eyeUp = 0.12 * sin(t * 5.2); b.tilt = 0.12 * sin(t * 2.6);
+      if (o.asleep) return; o.next = 9; const b = o.L.body, t = (o.mind.bar = (o.mind.bar ?? 5) + dt); b.eye = 0.55 + 0.1 * sin(t * 5.2); b.eyeUp = 0.12 * sin(t * 5.2); b.tilt = 0.12 * sin(t * 2.6);
       // Through the wall: a guitar asks, the band stops, and somebody outside answers.
       if (t > 7.2) { o.mind.bar = 0; o.mind.due = 0; const l = audio.near(o.L.x, o.L.z, 34); [[0, 67], [0.23, 70], [0.46, 72], [0.8, 75], [0.98, 74], [1.15, 72], [1.38, 70], [1.72, 67], [1.95, 63]].forEach(([at, m]) => { const f = 440 * 2 ** ((m - 12 - 69) / 12); audio.tone(f, 0.2 * l, 0.42, 'sawtooth', at, 0.012, f, [520, 1.1]); }); for (const at of [0, 0.69, 1.38, 2.07]) { audio.tone(65.4, 0.22 * l, 0.3, 'sine', at, 0.01, 62); audio.hiss(330, 0.7, 0.1 * l, 0.09, at + 0.345, 0.004, 'lowpass'); } audio.tone(130.8, 0.13 * l, 0.8, 'sawtooth', 2.3, 0.02, 130.8, [420, 1]); audio.tone(196, 0.1 * l, 0.8, 'sawtooth', 2.3, 0.02, 196, [420, 1]); }
       if (!o.mind.due && t > 3.05 && t < 5) { o.mind.due = 1; if (o.near < 45) o.L.bark({ long: 0.5, clean: 0.45, level: 0.85 }); } return true;

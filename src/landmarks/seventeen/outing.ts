@@ -46,7 +46,7 @@ export class Outing {
   readonly pack: Pack; readonly L: Lion; phase: Phase = 'waits';
   /** Seconds in this phase, and since it was there. */ t = 0; age = 0; y = 0;
   /** Distance to the player. */ near = 1e9; asleep = false;
-  way: { i: number } = { i: 0 }; private next = 2 + random() * 2; private out = 0; private told = false; private said = 0;
+  way: { i: number } = { i: 0 }; /** Seconds until its next bark. */ next = 2 + random() * 2; private out = 0; private told = false; private said = 0;
   /** Anything a scene wants to remember. */ readonly mind: Record<string, number> = {}; readonly parts: Record<string, THREE.Object3D> = {};
 
   constructor(readonly g: Game, readonly s: Stray, readonly scene: Scene, private done: (n: number) => void) {
@@ -105,7 +105,7 @@ export class Outing {
     const { g, L, s, scene: C } = this, there = L.follow(s.way, this.way, PACE, dt); L.y += (this.ground(L.x, L.z) - L.y) * min(1, dt * 9); C.off?.(this, dt);
     // It is home as soon as nobody sees it any more, and it never goes up in smoke before somebody's eyes.
     // Behind the player's back does not count: they may turn round.
-    const c = g.stage.camera.position, eye = [0.3, 0.9].some((h) => !g.world.hidden(c.x, c.y, c.z, L.x, L.y + h * L.look.size, L.z)); this.out = (eye && L.far < 45) || seen(g, L.x, L.y + 0.5, L.z, 0.7 * L.look.size) ? 0 : this.out + dt;
+    const c = g.stage.camera.position, eye = [0.3, 0.9].some((h) => !g.world.hidden(c.x, c.y, c.z, L.x, L.y + h * L.look.size, L.z)); this.out = (eye && L.far < 45) || (L.far < 75 && seen(g, L.x, L.y + 0.5, L.z, 0.7 * L.look.size)) ? 0 : this.out + dt;
     if ((this.out > 0.6 && this.t > 1) || this.near > 110) { this.phase = 'home'; C.dispose?.(this); L.shown = false; }
     else if (there) { L.watchPlayer(); L.hold('proud'); if (!this.mind.shy && this.t > 12) { this.mind.shy = 1; g.hud.say('It knows the way. It will not show you.', 4); } }
   }

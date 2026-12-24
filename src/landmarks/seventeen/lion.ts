@@ -75,7 +75,7 @@ export class Lion {
   follow(way: (readonly [number, number])[], at: { i: number }, speed: number, dt: number) {
     const p = way[at.i]; if (!p) { this.v += (0 - this.v) * min(1, dt * 6); return true; }
     const dx = p[0] - this.x, dz = p[1] - this.z, d = hypot(dx, dz), ok = this.turnTo(atan2(-dz, dx), dt), to = ok ? speed : speed * 0.45; this.v += (to - this.v) * min(1, dt * 3);
-    this.x += cos(this.a) * this.v * dt; this.z -= sin(this.a) * this.v * dt; if (d < 0.7 + this.v * 0.2) at.i++; return false;
+    this.x += cos(this.a) * this.v * dt; this.z -= sin(this.a) * this.v * dt; if (d < 0.4 + this.v * 0.16) at.i++; return false;
   }
   /** Nobody walks through a sea lion, and nobody is held by one: it only pushes. */
   shove() {

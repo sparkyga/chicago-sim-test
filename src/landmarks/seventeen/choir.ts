@@ -113,7 +113,7 @@ export class Choir {
   private listen() {
     const { g } = this, P = g.player, y = g.world.surface(RAIL[0], RAIL[1]).y; let heard = false; this.show = 0; this.cue = 0; P.place(RAIL[0], RAIL[1] - 0.6, PI); P.pitch = 0;
     const cues: [number, () => void][] = [[0.6, () => { talk(g, 'Inez', 'All seventeen. Give them a second.', INEZ, ASIDE); }], [3.6, () => this.sing(true)], [3.6 + 34 * 0.45 + 4, () => { talk(g, 'Inez', 'They always stop there. I have had people in to look at it.', INEZ, ASIDE); heard = true; }]], end = 3.6 + 34 * 0.45 + 9;
-    const over = () => { if (this.act === null) return; this.act = null; this.show = null; this.t = null; this.gaze = min(this.gaze, 1); g.closer.k = 0; if (heard) this.done(); };
+    const over = () => { if (this.act === null) return; this.act = null; this.show = null; this.t = null; this.gaze = min(this.gaze, 1); this.wait = 60; if (heard) this.done(); };
     const eye = new THREE.Vector3(), to = new THREE.Vector3(C[0], this.level + 1.35, C[1] - 11);
     this.act = g.act = {
       title: 'Party of seventeen', keys: [key('KeyE', 'E', 'Leave')], music: 'none',
