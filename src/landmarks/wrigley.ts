@@ -64,7 +64,7 @@ export function wrigley(g: Game) {
   site('wall', () => { const S = new Signs(), K = outfieldWall(S); return lightByTowers(K.built({ extra: S.meshes() })); });
   site('bleachers', () => { const S = new Signs(), K = bleachers(S); return lightByTowers(K.built({ extra: S.meshes() })); });
   site('yards', () => { const S = new Signs(), K = yards(S); return lightByTowers(K.built({ extra: S.meshes() })); });
-  site('boards', () => { const K = boards(), F = faceMeshes(K), flag = pennant(SHELL.map(([x, z]): [number, number] => [x - K.x, z - K.z])); let minute = -1; return lightByTowers(K.built({ extra: [...F.list, flag], dispose: F.dispose, update: () => { const t = g.stage.conditions.time, m = Math.floor(t.getTime() / 60000); if (m !== minute) { minute = m; F.setClock(chicagoHour(t)); } } })); });
+  site('boards', () => { const S = new Signs(), K = boards(S), F = faceMeshes(K), flag = pennant(SHELL.map(([x, z]): [number, number] => [x - K.x, z - K.z])); let minute = -1; return lightByTowers(K.built({ extra: [...F.list, flag, ...S.meshes()], dispose: F.dispose, update: () => { const t = g.stage.conditions.time, m = Math.floor(t.getTime() / 60000); if (m !== minute) { minute = m; F.setClock(chicagoHour(t)); } } })); });
   site('roof', () => { return lightByTowers(roofs().built({ extra: [flags()] })); });
   ROOF_GROUPS.forEach((r, i) => g.sites.add({ id: `wrigley:roofs${i}`, x: r.x, z: r.z, r: 'chunk', build: () => rooftops(g.world, r.list).built() }));
   g.sites.add({ id: 'wrigley:plaza', x: -575, z: -3134, r: 230, build() { const S = new Signs(), K = plaza(g.world, S); return outside(K.built({ extra: S.meshes() })); } });

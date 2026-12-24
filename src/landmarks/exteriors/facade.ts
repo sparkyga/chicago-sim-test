@@ -90,6 +90,13 @@ export function curtain(D: Shape, x: number, y0: number, y1: number, z0: number,
   for (let j = 0; j <= rows; j++) D.box(x + 0.055, y0 + h * j, (z0 + z1) / 2, 0.13, j % rows ? 0.07 : 0.16, z1 - z0, bar, 0, 'k');
 }
 
+/** The same for places nobody gets close to: panes with flat bars, a third of the triangles. */
+export function glaze(D: Shape, x: number, y0: number, y1: number, z0: number, z1: number, cols: number, rows: number, o: { glass?: number; bar?: number; lit?: number; seed?: number; wide?: number } = {}) {
+  const { glass = 0x6c8893, bar = 0xc9cfd0, lit = 0.4, seed = 1, wide = 0.09 } = o, w = (z1 - z0) / cols, h = (y1 - y0) / rows, r = (n: number) => { const v = Math.sin(n * 12.9898 + seed * 78.233) * 43758.5453; return v - Math.floor(v); }, flat = (a: number, b: number, c: number, d: number, e: number, color: number, m = 0) => D.quad([e, c, b], [e, c, a], [e, d, a], [e, d, b], color, m);
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols;) { const q = r(i * 31 + j), on = q < lit; let k = i + 1; while (k < cols && k - i < 3 && r(k * 31 + j) < lit === on) k++; flat(z0 + w * i, z0 + w * k, y0 + h * j, y0 + h * (j + 1), x, q > 0.6 ? glass : glass - 0x0a0a08, on ? M.WINDOW : G); i = k; }
+  for (let i = 0; i <= cols; i++) flat(z0 + w * i - wide / 2, z0 + w * i + wide / 2, y0, y1, x + 0.05, bar); for (let j = 0; j <= rows; j++) flat(z0, z1, y0 + h * j - wide / 2, y0 + h * j + wide / 2, x + 0.055, bar);
+}
+
 /** Lamp with a round globe on a wall or a parapet. */
 export function globe(D: Shape, x: number, y: number, z: number, h: number, r = 0.2, post = 0xd9d2c0) { D.cyl(x, z, y, y + h, 0.1, 0.055, 8, post); D.ball(x, y + h + r * 0.85, z, r, r, r, 10, 0xfff3d6, M.LAMP); }
 export { Q };

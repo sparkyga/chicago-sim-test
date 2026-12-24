@@ -17,6 +17,7 @@ import * as P from './exteriors/parks';
 import * as S from './exteriors/statues';
 import { endWalls, UNDER } from './exteriors/trail';
 import * as W from './exteriors/west';
+import { lowerFar, offices, plazaSigns, sportsbook, zachary } from './exteriors/wrigleyville';
 
 /** Signs, statues and small structures that make the places on the map recognisable from the street.
  *  Each group is one site of 150 to 250 m with two draw calls, plus one or two where something moves. */
@@ -51,6 +52,13 @@ export function exteriors(g: Game) {
   g.world.cut(-742, -3311, 24.4); g.world.cut(-525, -2945, 17); // to the cornices the fronts below stop at
   group(g, 'metro', -730, -3317, 210, R.metro);
   clear(g, -333, -3208, 10, { trees: false, furniture: false, buildings: true });
+  // Around the ballpark. The survey is from 2017, when these were building sites, so its heights are those of cranes.
+  for (const [x, z] of [[-601, -3082], [-590, -3200], [-385, -3050]]) g.world.cut(x, z);
+  lowerFar(g.world, [[-652, -3114], [-606, -3036], [-564, -3030], [-564, -3044], [-619, -3133]], 36); lowerFar(g.world, [[-438.5, -3041], [-438.5, -3036.5], [-376.5, -3036.5], [-376.5, -3064]], 17.4);
+  group(g, 'zachary', -600, -3080, 'chunk', zachary);
+  group(g, 'offices', -590, -3190, 'chunk', offices);
+  group(g, 'sportsbook', -400, -3045, 'chunk', sportsbook);
+  group(g, 'gallagherway', -580, -3125, 200, plazaSigns);
   group(g, 'murphys', -340, -3211, 'chunk', R.murphys);
   group(g, 'sluggers', -513, -2956, 200, R.sluggers);
   group(g, 'southport', -1157, -3360, 180, L.mercury);

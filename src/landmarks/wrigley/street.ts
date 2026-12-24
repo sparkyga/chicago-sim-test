@@ -1,7 +1,7 @@
 import { M } from '../../game/art';
 import { Bay } from './bay';
 import { Kit, PAINT, Signs, UP, shade } from './kit';
-import { FRAMES, GALLERY_Y, RAMPS, S_WALL, at, out, street, type P2 } from './plan';
+import { FRAMES, GALLERY_Y, RAMPS, S_WALL, at, street, type P2 } from './plan';
 
 /** The street front of the grandstand as it looks since its restoration: stucco with pairs of small dark windows under a band of brick, a green
  *  steel frame before it with the open gallery on top, clay tiles over the gates, and tall iron fences where the ramps climb behind. */
@@ -22,70 +22,88 @@ const LINE = COLS.map((k): P2 => at(k, S_WALL + PROUD));
 export const bayAt = (K: Kit, i: number) => Bay.chain(K, LINE.map(([x, z]): P2 => [x - K.x, z - K.z]), i);
 
 const isRamp = (k: number) => RAMPS.some((r) => k >= Math.min(r.a, r.b) - 0.01 && k < Math.max(r.a, r.b) - 0.01);
-type Kind = 'gate' | 'covered' | 'iron' | 'wall' | 'store' | 'tickets';
-const kindOf = (k: number): Kind => (k >= 23.99 && k < 27.99 ? 'gate' : k >= 10 && k < 16 ? 'covered' : k > 20.5 && k < 21.99 ? 'tickets' : k > 27.99 && k < 29.99 ? 'store' : isRamp(k) || (k >= 16 && k < 20.5) || (k >= 44 && k < 47) ? 'iron' : 'wall');
+export type Kind = 'gate' | 'covered' | 'iron' | 'wall' | 'store' | 'tickets';
+const covers = (k: number) => (k >= 10 && k < 16) || (k >= 41 && k < 49); // behind the gate house on the plaza, and behind the glass hall on Addison Street
+const kindOf = (k: number): Kind => ((k >= 23.99 && k < 27.99) || k === 12 || k === 13 ? 'gate' : covers(k) ? 'covered' : k > 20.5 && k < 21.99 ? 'tickets' : k > 27.99 && k < 29.99 ? 'store' : isRamp(k) || (k >= 16 && k < 20.5) || (k >= 44 && k < 47) ? 'iron' : 'wall');
+
+/** What a bay is made of up to the rail of the gallery: `kind` of ground floor and of the floor above, ground height, a number to vary it by, whether a ramp climbs behind it,
+ *  whether its tiles reach far out, and a door from the gallery onto the terrace. */
+export interface Spec { kind: Kind; g: number; i: number; ramp?: boolean; deep?: boolean; door?: boolean; /** Another building stands in front: nothing shows but the way in. */ covered?: boolean; /** Ends that show: 'l' and 'r' where the neighbour has no piers, 'L' and 'R' where the wall ends altogether. */ ends?: string }
+/** Everything of a bay below the open gallery. `B` belongs to the model of the street, `V` to that of the gallery. */
+export function lower(B: Bay, V: Bay, signs: Signs, { kind, g, i, ramp = false, deep = false, door = false, covered = kind === 'covered', ends = '' }: Spec) {
+  const K = B.K, w = B.w, m = w / 2, lo = g - 0.6, dim = shade(STUCCO, 0.72), sides: P2[] = door ? [[0, m - 1.2], [m + 1.2, w]] : [[0, w]];
+  // ---- street level
+  if (kind === 'gate') {
+    const p = 0.55;
+    for (const [u0, u1, s] of [[0, p, 'klb'], [w - p, w, 'krb']] as const) { B.box(u0, u1, lo, Y_TILE, IN, 0, STUCCO, M.CONCRETE, s + 't').back(u0, u1, lo, 12, IN, dim, M.CONCRETE).box(u0, u1, lo, g + 0.42, 0, 0.07, PAINT.stone, M.CONCRETE, s); B.solid(u0, u1, g - 1, 21.6, IN, 0.06); }
+    B.rect(p, w - p, GATE_TOP, Y_TILE, 0, STUCCO, M.CONCRETE).back(p, w - p, GATE_TOP, 12, IN, dim, M.CONCRETE).level(p, w - p, IN, 0, GATE_TOP, dim, M.CONCRETE, true).solid(p, w - p, GATE_TOP, 21.6, IN, 0);
+    // Leaves of cast iron, folded back against the piers: a dense lattice with a plate at the foot.
+    for (const [u, e] of [[p + 0.05, 1], [w - p - 0.05, -1]]) { const q = (d: number, y: number, o = 0) => B.p(u + e * o, g + y, d), T = K.thin; K.fence(q(-0.55, 0)[0], q(-0.55, 0)[2], q(-1.95, 0)[0], q(-1.95, 0)[2], g - 0.5, g + 2.9); for (let j = 0; j <= 4; j++) K.bar(q(-0.55 - j * 0.35, 0.06), q(-0.55 - j * 0.35, 2.85), j % 4 ? 0.035 : 0.07, STEEL); for (const y of [0.1, 0.62, 1.5, 2.36, 2.85]) K.bar(q(-0.55, y), q(-1.95, y), 0.055, STEEL); T.quad(q(-0.55, 0.1), q(-1.95, 0.1), q(-1.95, 0.62), q(-0.55, 0.62), shade(STEEL, 0.85)); for (let j = 0; j < 4; j++) for (const [a, b] of [[1.5, 2.36], [2.36, 1.5]]) K.rod(q(-0.55 - j * 0.35, a), q(-0.9 - j * 0.35, b), 0.04, STEEL); }
+  } else if (kind !== 'covered') {
+    const slots = kind === 'iron' || kind === 'wall', leaf = kind === 'wall' && i % 3 === 1 && w > 5, holes: [number, number, number, number][] = [];
+    if (leaf) holes.push([m - 1.15, m + 1.15, lo, g + 2.45]); else if (slots) for (const e of [-1.35, 0, 1.35]) holes.push([m + e - 0.24, m + e + 0.24, g + 1.2, g + 2.35]);
+    if (kind === 'store') holes.push([0.75, w - 0.75, g + 0.5, g + 2.75]);
+    if (kind === 'tickets') for (const e of [-1.3, 0, 1.3]) holes.push([m + e - 0.45, m + e + 0.45, g + 0.95, g + 2.15]);
+    if (ramp) B.wall(0, w, lo, Y_TILE, IN, 0, STUCCO, M.CONCRETE, holes, dim); else B.skin(0, w, lo, Y_TILE, 0, 0.28, STUCCO, M.CONCRETE, holes);
+    if (leaf) { const [u0, u1, , y1] = holes[0]; B.rect(u0, u1, lo, y1, -0.26, STEEL).box(u0 - 0.1, u1 + 0.1, y1, y1 + 0.16, 0, 0.05, SILL, 0); B.rect(m - 0.02, m + 0.02, g, y1, -0.25, shade(STEEL, 0.5)); for (const e of [-0.6, 0.6]) B.rect(m + e - 0.22, m + e + 0.22, g + 1.35, g + 2.05, -0.245, GLASS, M.GLASS); }
+    else if (slots && !ramp) for (const [u0, u1, y0, y1] of holes) B.rect(u0, u1, y0, y1, -0.26, shade(STUCCO, 0.42));
+    if (kind === 'store') store(B, signs, holes[0], i, g);
+    if (kind === 'tickets') { for (const [u0, u1, y0, y1] of holes) { B.rect(u0, u1, y0, y1, -0.2, GLASS, M.WINDOW).box(u0 - 0.06, u1 + 0.06, y0 - 0.08, y0, 0, 0.26, STEEL); B.strip((u0 + u1) / 2, y0, (u0 + u1) / 2, y1, -0.18, 0.04, SASH).strip(u0, y0 + 0.3, u1, y0 + 0.3, -0.18, 0.05, SASH); } signs.put(signs.text('TICKETS', 6, '#5a4f36', '#cdc6b4', 72, { size: 0.9, weight: 800 }), B.p(m, g + 2.72, 0.02), B.right, UP, 3, 0.5); }
+    // Plinth, and piers that lean against the wall under caps of tile.
+    B.box(0, w, lo, g + 0.35, 0, 0.06, PAINT.stone, M.CONCRETE, 'klrb'); B.solid(0, w, g - 1, door ? 15.6 : 21.6, IN, 0);
+    if (!deep) for (const [u0, u1, e] of [[0, 0.42, 1], [w - 0.42, w, 0]]) { const D = K.draw, a = 0.42, b = 0.2, q = (u: number, y: number, d: number) => B.p(u, y, d), u = e ? u1 : u0; D.quad(q(u0, lo, a), q(u1, lo, a), q(u1, Y_EAVE, b), q(u0, Y_EAVE, b), STUCCO, M.CONCRETE); const s = [q(u, lo, 0), q(u, lo, a), q(u, Y_EAVE, b), q(u, Y_EAVE, 0)]; if (e) s.reverse(); D.quad(s[0], s[1], s[2], s[3], STUCCO, M.CONCRETE); if (ends.toLowerCase().includes(e ? 'l' : 'r')) { const v = e ? u0 : u1, t = [q(v, lo, 0), q(v, lo, a), q(v, Y_EAVE, b), q(v, Y_EAVE, 0)]; if (!e) t.reverse(); D.quad(t[0], t[1], t[2], t[3], STUCCO, M.CONCRETE); } B.solid(u0, u1, g - 1, Y_EAVE, 0, a - 0.05); }
+  } else B.solid(0, w, g - 1, door ? 15.6 : 21.6, IN, 0);
+  // ---- tiles
+  if (!covered) tiles(B, deep ? (i % 2 ? 1.5 : 1.3) : 0.55, deep, i, ends.toLowerCase());
+  for (const [t, u] of [['L', 0], ['R', w]] as const) if (ends.includes(t)) { if (!covered) B.side(u, lo, Y_BRICK, IN, 0, STUCCO, M.CONCRETE, u > 0).side(u, Y_BRICK, Y_BEAM, IN, 0, PAINT.brick, M.BRICK, u > 0).side(u, Y_TILE - 0.35, Y_BEAM, 0, 0.42, STEEL, 0, u > 0); V.side(u, Y_BEAM, Y_RAIL, IN, 0.36, STEEL, 0, u > 0); }
+  // ---- the floor above: windows, or iron
+  if (covered) {
+    const sill: [number, number, number, number][] = door ? [[m - 1.2, m + 1.2, GALLERY_Y - 0.02, Y_BEAM + 0.6]] : [];
+    B.skin(0, w, Y_EAVE, Y_BEAM + 0.3, 0, 0, STUCCO, M.CONCRETE, sill); if (ramp) B.back(0, w, lo, Y_BEAM, IN, dim, M.CONCRETE);
+  } else if (kind === 'iron') iron(B, ramp);
+  else {
+    const hs = (w > 8 ? [-3.1, -1.05, 1.05, 3.1] : [-1.02, 1.02]).map((e): [number, number, number, number] => [m + e - 0.47, m + e + 0.47, 12.92, 14.55]);
+    B.skin(0, w, Y_TILE, Y_BRICK, 0, 0.16, STUCCO, M.CONCRETE, hs).rect(0, w, Y_BRICK, Y_BEAM, 0, PAINT.brick, M.BRICK);
+    for (const [n, [u0, u1, y0, y1]] of hs.entries()) { const c = (u0 + u1) / 2; B.rect(u0, u1, y0, y1, -0.15, GLASS, (i * 3 + n) % 4 ? M.GLASS : M.WINDOW); for (const u of [u0 + 0.04, u1 - 0.04]) B.rect(u - 0.04, u + 0.04, y0, y1, -0.12, SASH); for (const y of [y0 + 0.04, (y0 + y1) / 2, y1 - 0.05]) B.rect(u0, u1, y - 0.045, y + 0.045, -0.115, SASH); B.box(c - 0.62, c + 0.62, y0 - 0.12, y0, 0, 0.12, SILL, 0); }
+  }
+  // ---- steel: a column at each end, the beam with its flanges, the rail on it with wire mesh
+  if (!covered) columns(B, Y_TILE - 0.35, Y_BEAM, false);
+  for (const [u0, u1] of sides) {
+    const f = shade(STEEL, 1.08), l = u0 ? '' : 'l', r = u1 < w ? '' : 'r';
+    V.box(u0, u1, Y_BEAM, Y_BEAM + 0.09, 0, 0.36, f, 0, `kt${l}${r}`).rect(u0, u1, Y_BEAM + 0.09, Y_RAIL - 0.09, 0.2, STEEL).box(u0, u1, Y_RAIL - 0.09, Y_RAIL, 0.2, 0.36, f, 0, `kt${l}${r}`).level(u0, u1, IN, 0.36, Y_RAIL, f).back(u0, u1, 15.68, Y_RAIL, IN, shade(STEEL, 0.85));
+    if (ramp) V.level(u0, u1, IN, 0.1, 15.68, dim, M.CONCRETE, true);
+    if (door) V.side(u0 ? u0 : u1, 15.6, Y_RAIL, IN, 0.36, STEEL, 0, !u0);
+    const n = Math.max(1, Math.round((u1 - u0) / 1.45)), d = -0.12;
+    V.K.bar(V.p(u0, Y_HAND, d), V.p(u1, Y_HAND, d), 0.075, STEEL, 0, door ? 3 : 0); V.strip(u0, Y_RAIL + 0.12, u1, Y_RAIL + 0.12, d, 0.05, STEEL);
+    for (let j = u0 ? 0 : 1; j < n + (u1 < w ? 1 : 0); j++) { const u = u0 + ((u1 - u0) * j) / n; V.strip(u, Y_RAIL, u, Y_HAND, d, 0.06, STEEL); }
+    V.K.thin.quad(V.p(u0, Y_RAIL + 0.12, d), V.p(u1, Y_RAIL + 0.12, d), V.p(u1, Y_HAND, d), V.p(u0, Y_HAND, d), shade(STEEL, 0.9), M.CHAINLINK);
+  }
+}
+/** Halves of the two columns at the ends of a bay: a wide plate in front, the web behind it. `free` ones stand in the open and are seen from behind too. */
+function columns(B: Bay, y0: number, y1: number, free: boolean) {
+  const w = B.w;
+  for (const [u0, u1, e] of [[0, 0.21, 1], [w - 0.21, w, 0]]) {
+    const web = e ? 0.09 : w - 0.09, edge = e ? u1 : u0;
+    B.rect(u0, u1, y0, y1, 0.42, STEEL).side(edge, y0, y1, 0.36, 0.42, STEEL, 0, !!e).side(web, y0, y1, free ? IN : 0, 0.36, shade(STEEL, 0.9), 0, !!e);
+    if (free) B.back(u0, u1, y0, y1, 0.36, shade(STEEL, 0.8)).back(u0, u1, Y_RAIL, y1, IN, STEEL).rect(u0, u1, Y_RAIL, y1, IN + 0.05, STEEL).side(edge, Y_RAIL, y1, IN, IN + 0.05, STEEL, 0, !!e);
+  }
+}
 
 /** Two models: `street` is everything below the gallery, `upper` the open gallery itself. */
 export function facade(signs: Signs): { street: Kit; upper: Kit } {
-  const K = new Kit(), U = new Kit(), dim = shade(STUCCO, 0.72), chainK = LINE.map(([x, z]): P2 => [x - K.x, z - K.z]);
-  for (let i = 0; i + 1 < COLS.length; i++) {
-    const k = COLS[i], kind = kindOf(k), B = Bay.chain(K, chainK, i), V = Bay.chain(U, chainK, i), w = B.w, m = w / 2, g = Math.min(street(k), street(COLS[i + 1])), lo = g - 0.6, ramp = isRamp(k), door = TERRACE_BAYS.includes(k), deep = kind === 'gate' || kind === 'store' || kind === 'tickets' || (k > 21 && k < 31.9);
-    const sides: P2[] = door ? [[0, m - 1.2], [m + 1.2, w]] : [[0, w]];
-    // ---- street level
-    if (kind === 'gate') {
-      const p = 0.55;
-      for (const [u0, u1, s] of [[0, p, 'klb'], [w - p, w, 'krb']] as const) { B.box(u0, u1, lo, Y_TILE, IN, 0, STUCCO, M.CONCRETE, s + 't').back(u0, u1, lo, 12, IN, dim, M.CONCRETE).box(u0, u1, lo, g + 0.42, 0, 0.07, PAINT.stone, M.CONCRETE, s); B.solid(u0, u1, g - 1, 21.6, IN, 0.06); }
-      B.rect(p, w - p, GATE_TOP, Y_TILE, 0, STUCCO, M.CONCRETE).back(p, w - p, GATE_TOP, 12, IN, dim, M.CONCRETE).level(p, w - p, IN, 0, GATE_TOP, dim, M.CONCRETE, true).solid(p, w - p, GATE_TOP, 21.6, IN, 0);
-      // Leaves of cast iron, folded back against the piers: a dense lattice with a plate at the foot.
-      for (const [u, e] of [[p + 0.05, 1], [w - p - 0.05, -1]]) { const q = (d: number, y: number, o = 0) => B.p(u + e * o, g + y, d), T = K.thin; K.fence(q(-0.55, 0)[0], q(-0.55, 0)[2], q(-1.95, 0)[0], q(-1.95, 0)[2], g - 0.5, g + 2.9); for (let j = 0; j <= 4; j++) K.bar(q(-0.55 - j * 0.35, 0.06), q(-0.55 - j * 0.35, 2.85), j % 4 ? 0.035 : 0.07, STEEL); for (const y of [0.1, 0.62, 1.5, 2.36, 2.85]) K.bar(q(-0.55, y), q(-1.95, y), 0.055, STEEL); T.quad(q(-0.55, 0.1), q(-1.95, 0.1), q(-1.95, 0.62), q(-0.55, 0.62), shade(STEEL, 0.85)); for (let j = 0; j < 4; j++) for (const [a, b] of [[1.5, 2.36], [2.36, 1.5]]) K.rod(q(-0.55 - j * 0.35, a), q(-0.9 - j * 0.35, b), 0.04, STEEL); }
-    } else if (kind !== 'covered') {
-      const slots = kind === 'iron' || kind === 'wall', leaf = kind === 'wall' && i % 3 === 1 && w > 5, holes: [number, number, number, number][] = [];
-      if (leaf) holes.push([m - 1.15, m + 1.15, lo, g + 2.45]); else if (slots) for (const e of [-1.35, 0, 1.35]) holes.push([m + e - 0.24, m + e + 0.24, g + 1.2, g + 2.35]);
-      if (kind === 'store') holes.push([0.75, w - 0.75, g + 0.5, g + 2.75]);
-      if (kind === 'tickets') for (const e of [-1.3, 0, 1.3]) holes.push([m + e - 0.45, m + e + 0.45, g + 0.95, g + 2.15]);
-      if (ramp) B.wall(0, w, lo, Y_TILE, IN, 0, STUCCO, M.CONCRETE, holes, dim); else B.skin(0, w, lo, Y_TILE, 0, 0.28, STUCCO, M.CONCRETE, holes);
-      if (leaf) { const [u0, u1, , y1] = holes[0]; B.rect(u0, u1, lo, y1, -0.26, STEEL).box(u0 - 0.1, u1 + 0.1, y1, y1 + 0.16, 0, 0.05, SILL, 0); B.rect(m - 0.02, m + 0.02, g, y1, -0.25, shade(STEEL, 0.5)); for (const e of [-0.6, 0.6]) B.rect(m + e - 0.22, m + e + 0.22, g + 1.35, g + 2.05, -0.245, GLASS, M.GLASS); }
-      else if (slots && !ramp) for (const [u0, u1, y0, y1] of holes) B.rect(u0, u1, y0, y1, -0.26, shade(STUCCO, 0.42));
-      if (kind === 'store') store(B, signs, holes[0], i, g);
-      if (kind === 'tickets') { for (const [u0, u1, y0, y1] of holes) { B.rect(u0, u1, y0, y1, -0.2, GLASS, M.WINDOW).box(u0 - 0.06, u1 + 0.06, y0 - 0.08, y0, 0, 0.26, STEEL); B.strip((u0 + u1) / 2, y0, (u0 + u1) / 2, y1, -0.18, 0.04, SASH).strip(u0, y0 + 0.3, u1, y0 + 0.3, -0.18, 0.05, SASH); } signs.put(signs.text('TICKETS', 6, '#e8d9a8', '#cdc6b4', 72, { size: 0.9, weight: 800 }), B.p(m, g + 2.72, 0.02), B.right, UP, 3, 0.5); }
-      // Plinth, and piers that lean against the wall under caps of tile.
-      B.box(0, w, lo, g + 0.35, 0, 0.06, PAINT.stone, M.CONCRETE, 'klrb'); B.solid(0, w, g - 1, door ? 15.6 : 21.6, IN, 0);
-      if (!deep) for (const [u0, u1, e] of [[0, 0.42, 1], [w - 0.42, w, 0]]) { const D = K.draw, a = 0.42, b = 0.2, q = (u: number, y: number, d: number) => B.p(u, y, d), u = e ? u1 : u0; D.quad(q(u0, lo, a), q(u1, lo, a), q(u1, Y_EAVE, b), q(u0, Y_EAVE, b), STUCCO, M.CONCRETE); const s = [q(u, lo, 0), q(u, lo, a), q(u, Y_EAVE, b), q(u, Y_EAVE, 0)]; if (e) s.reverse(); D.quad(s[0], s[1], s[2], s[3], STUCCO, M.CONCRETE); B.solid(u0, u1, g - 1, Y_EAVE, 0, a - 0.05); }
-    } else B.solid(0, w, g - 1, door ? 15.6 : 21.6, IN, 0);
-    // ---- tiles
-    if (kind !== 'covered') tiles(B, deep ? (i % 2 ? 1.5 : 1.3) : 0.55, deep, i);
-    // ---- the floor above: windows, or iron
-    if (kind === 'covered') {
-      const sill: [number, number, number, number][] = door ? [[m - 1.2, m + 1.2, GALLERY_Y - 0.02, Y_BEAM + 0.6]] : [];
-      B.skin(0, w, Y_EAVE, Y_BEAM + 0.3, 0, 0, STUCCO, M.CONCRETE, sill); if (ramp) B.back(0, w, lo, Y_BEAM, IN, dim, M.CONCRETE);
-    } else if (kind === 'iron') iron(B, ramp);
-    else {
-      const hs = [-1, 1].map((e): [number, number, number, number] => [m + e * 1.02 - 0.47, m + e * 1.02 + 0.47, 12.92, 14.55]);
-      B.skin(0, w, Y_TILE, Y_BRICK, 0, 0.16, STUCCO, M.CONCRETE, hs).rect(0, w, Y_BRICK, Y_BEAM, 0, PAINT.brick, M.BRICK);
-      for (const [n, [u0, u1, y0, y1]] of hs.entries()) { const c = (u0 + u1) / 2; B.rect(u0, u1, y0, y1, -0.15, GLASS, (i * 3 + n) % 4 ? M.GLASS : M.WINDOW); for (const u of [u0 + 0.04, u1 - 0.04]) B.rect(u - 0.04, u + 0.04, y0, y1, -0.12, SASH); for (const y of [y0 + 0.04, (y0 + y1) / 2, y1 - 0.05]) B.rect(u0, u1, y - 0.045, y + 0.045, -0.115, SASH); B.box(c - 0.62, c + 0.62, y0 - 0.12, y0, 0, 0.12, SILL, 0); }
-    }
-    // ---- steel: a column at each end, the beam with its flanges, the gallery over it
-    for (const [u0, u1, e] of [[0, 0.21, 1], [w - 0.21, w, 0]]) for (const [T, y0, y1] of [[B, kind === 'covered' ? 99 : Y_TILE - 0.35, Y_BEAM], [V, Y_BEAM, Y_BAND + 0.1]] as const) {
-      if (y0 > y1) continue;
-      const web = e ? 0.09 : w - 0.09, edge = e ? u1 : u0;
-      T.rect(u0, u1, y0, y1, 0.42, STEEL).side(edge, y0, y1, 0.36, 0.42, STEEL, 0, !!e).side(web, y0, y1, T === B ? 0 : IN, 0.36, shade(STEEL, 0.9), 0, !!e);
-      if (T === V) T.back(u0, u1, Y_BEAM, y1, 0.36, shade(STEEL, 0.8)).back(u0, u1, Y_RAIL, y1, IN, STEEL).rect(u0, u1, Y_RAIL, y1, IN + 0.05, STEEL).side(edge, Y_RAIL, y1, IN, IN + 0.05, STEEL, 0, !!e);
-    }
-    for (const [u0, u1] of sides) {
-      const f = shade(STEEL, 1.08), l = u0 ? '' : 'l', r = u1 < w ? '' : 'r';
-      V.box(u0, u1, Y_BEAM, Y_BEAM + 0.09, 0, 0.36, f, 0, `kt${l}${r}`).rect(u0, u1, Y_BEAM + 0.09, Y_RAIL - 0.09, 0.2, STEEL).box(u0, u1, Y_RAIL - 0.09, Y_RAIL, 0.2, 0.36, f, 0, `kt${l}${r}`).level(u0, u1, IN, 0.36, Y_RAIL, f).back(u0, u1, 15.68, Y_RAIL, IN, shade(STEEL, 0.85));
-      if (ramp) V.level(u0, u1, IN, 0.1, 15.68, dim, M.CONCRETE, true);
-      if (door) V.side(u0 ? u0 : u1, 15.6, Y_RAIL, IN, 0.36, STEEL, 0, !u0);
-      // Rail with wire mesh.
-      const n = Math.max(1, Math.round((u1 - u0) / 1.45)), d = -0.12;
-      U.bar(V.p(u0, Y_HAND, d), V.p(u1, Y_HAND, d), 0.075, STEEL, 0, door ? 3 : 0); V.strip(u0, Y_RAIL + 0.12, u1, Y_RAIL + 0.12, d, 0.05, STEEL);
-      for (let j = u0 ? 0 : 1; j < n + (u1 < w ? 1 : 0); j++) { const u = u0 + ((u1 - u0) * j) / n; V.strip(u, Y_RAIL, u, Y_HAND, d, 0.06, STEEL); }
-      U.thin.quad(V.p(u0, Y_RAIL + 0.12, d), V.p(u1, Y_RAIL + 0.12, d), V.p(u1, Y_HAND, d), V.p(u0, Y_HAND, d), shade(STEEL, 0.9), M.CHAINLINK);
-    }
+  const K = new Kit(), U = new Kit(), chain = LINE.map(([x, z]): P2 => [x - K.x, z - K.z]);
+  const reach = (k: number) => { const q = kindOf(k); return q === 'gate' || q === 'store' || q === 'tickets' || (k > 21 && k < 31.9); }, n = COLS.length - 1;
+  for (let i = 0; i < n; i++) {
+    const k = COLS[i], kind = kindOf(k), deep = reach(k), ends = `${i ? (reach(COLS[i - 1]) !== deep || covers(COLS[i - 1]) ? 'l' : '') : 'L'}${i < n - 1 ? (reach(COLS[i + 1]) !== deep || covers(COLS[i + 1]) ? 'r' : '') : 'R'}`, B = Bay.chain(K, chain, i), V = Bay.chain(U, chain, i), w = B.w, m = w / 2, door = TERRACE_BAYS.includes(k);
+    lower(B, V, signs, { kind, g: Math.min(street(k), street(COLS[i + 1])), i, ramp: isRamp(k), door, covered: covers(k), deep, ends });
+    columns(V, Y_BEAM, Y_BAND + 0.1, true);
     V.strip(0, 20.3, w, 20.3, -0.2, 0.16, STEEL).strip(0, 20.35, w * 0.16, Y_BAND - 1.4, -0.2, 0.09, STEEL).strip(w, 20.35, w * 0.84, Y_BAND - 1.4, -0.2, 0.09, STEEL);
-    // Pale panels between green flanges, right under the edge of the roof.
-    V.box(0, w, Y_BAND, Y_BAND + 0.17, 0.26, 0.52, STEEL, 0, 'klr').back(0, w, Y_BAND, 21.75, 0.26, shade(STEEL, 0.7)).rect(0, w, Y_BAND + 0.17, 21.75, 0.45, BAND);
+    // Right under the edge of the roof: pale panels between green flanges at the corner, a pale lattice girder along both sides.
+    V.box(0, w, Y_BAND, Y_BAND + 0.17, 0.26, 0.52, STEEL, 0, 'klr');
+    if (k > 20.5 && k < 31.9) V.rect(0, w, Y_BAND + 0.17, 21.75, 0.45, BAND).back(0, w, Y_BAND, 21.75, 0.26, shade(STEEL, 0.7));
+    else { const n = Math.max(3, Math.round(w / 1.12)), y0 = Y_BAND + 0.2, y1 = 21.66, g = shade(BAND, 0.92); V.back(0, w, Y_BAND + 0.17, 21.75, 0.25, 0x3a4640).rect(0, w, Y_BAND + 0.17, 21.75, 0.27, 0x35403b); for (let j = 0; j < n; j++) { const a = (w * j) / n, b = (w * (j + 1)) / n; V.strip(a, y0, b, y1, 0.42, 0.1, g).strip(a, y1, b, y0, 0.43, 0.1, g); } V.strip(0, y0, w, y0, 0.44, 0.1, g).strip(0, y1, w, y1, 0.44, 0.1, g); }
     for (const [u0, u1, e] of [[0, 0.16, 1], [w - 0.16, w, 0]]) V.rect(u0, u1, Y_BAND + 0.17, 21.75, 0.51, STEEL).side(e ? u1 : u0, Y_BAND + 0.17, 21.75, 0.45, 0.51, STEEL, 0, !!e);
+    for (const [t, u] of [['L', 0], ['R', w]] as const) if (ends.includes(t)) V.side(u, Y_BEAM, Y_BAND + 0.17, 0, 0.42, STEEL, 0, u > 0).side(u, Y_BAND, 21.75, 0.26, 0.52, STEEL, 0, u > 0);
     if (door) V.solid(0, m - 1.2, 15, 21.6, IN, 0).solid(m + 1.2, w, 15, 21.6, IN, 0).solid(m - 1.2, m + 1.2, 18.5, 21.6, IN, 0);
     if (door) V.box(m - 1.2, m + 1.2, 18.42, 18.6, -0.24, -0.04, STEEL, 0, '').rect(m - 1.28, m - 1.2, GALLERY_Y, 18.6, -0.06, STEEL).rect(m + 1.2, m + 1.28, GALLERY_Y, 18.6, -0.06, STEEL);
   }
@@ -95,7 +113,7 @@ export function facade(signs: Signs): { street: Kit; upper: Kit } {
 }
 
 /** Clay tiles over a bay: over the gates a low roof that reaches far out, elsewhere a steep skirt with a cap on every pier. */
-function tiles(B: Bay, d: number, deep: boolean, i: number) {
+function tiles(B: Bay, d: number, deep: boolean, i: number, ends: string) {
   const D = B.K.draw, w = B.w, y0 = Y_EAVE, y1 = Y_TILE - (deep && i % 2 ? 0 : 0.06), q = (u: number, y: number, e: number) => B.p(u, y, e), n = 3, over = deep && i % 2 ? 0.16 : 0;
   // Three courses, each a little proud of the one below, so that the edge of every row throws a shadow.
   for (let j = 0; j < n; j++) { const a = j / n, b = (j + 1) / n, e = (f: number) => d * (1 - f), y = (f: number) => y0 + 0.1 + (y1 - y0 - 0.1) * f, up = j ? 0.045 : 0; D.quad(q(-over, y(a) + up, e(a) + 0.02), q(w + over, y(a) + up, e(a) + 0.02), q(w + over, y(b), e(b)), q(-over, y(b), e(b)), TILE, M.SHINGLE); D.quad(q(-over, j ? y(a) : y0, e(a) + 0.02), q(w + over, j ? y(a) : y0, e(a) + 0.02), q(w + over, y(a) + up, e(a) + 0.02), q(-over, y(a) + up, e(a) + 0.02), shade(TILE, 0.8)); }
@@ -106,7 +124,8 @@ function tiles(B: Bay, d: number, deep: boolean, i: number) {
     if (over) for (const [u, r] of [[-over, 0], [w + over, 1]]) { const s = [q(u, y0 - 0.02, 0), q(u, y0 - 0.02, d), q(u, y0 + 0.12, d), q(u, y1, 0)]; if (r) s.reverse(); D.quad(s[0], s[1], s[2], s[3], shade(TILE, 0.85)); B.K.bar(q(u, y0 + 0.13, d), q(u, y1 + 0.04, 0.02), 0.15, TILE, 0, 1); }
   } else {
     B.level(0, w, 0, d, y0, shade(TILE, 0.55), 0, true);
-    for (const [u0, u1, r] of [[0, 0.52, 1], [w - 0.52, w, 0]]) { const u = r ? u1 : u0, e = d + 0.2, a = q(u, y0 - 0.12, 0), b = q(u, y0 - 0.12, e), c = q(u, y1 - 0.05, 0.22), f = q(u, y1 + 0.16, 0.22), g = q(u, y1 + 0.16, 0); D.quad(q(u0, y0 - 0.12, e), q(u1, y0 - 0.12, e), q(u1, y1 + 0.02, 0.22), q(u0, y1 + 0.02, 0.22), TILE, M.SHINGLE); D.quad(q(u0, y1 + 0.02, 0.22), q(u1, y1 + 0.02, 0.22), q(u1, y1 + 0.18, 0), q(u0, y1 + 0.18, 0), TILE); B.level(u0, u1, 0, e, y0 - 0.12, shade(TILE, 0.55), 0, true); for (const s of [[a, b, c, c], [a, c, f, g]]) { if (r) s.reverse(); D.quad(s[0], s[1], s[2], s[3], shade(TILE, 0.85)); } }
+    for (const [u0, u1, r] of [[0, 0.52, 1], [w - 0.52, w, 0]]) { const u = r ? u1 : u0, e = d + 0.2, a = q(u, y0 - 0.12, 0), b = q(u, y0 - 0.12, e), c = q(u, y1 - 0.05, 0.22), f = q(u, y1 + 0.16, 0.22), g = q(u, y1 + 0.16, 0); D.quad(q(u0, y0 - 0.12, e), q(u1, y0 - 0.12, e), q(u1, y1 + 0.02, 0.22), q(u0, y1 + 0.02, 0.22), TILE, M.SHINGLE); D.quad(q(u0, y1 + 0.02, 0.22), q(u1, y1 + 0.02, 0.22), q(u1, y1 + 0.18, 0), q(u0, y1 + 0.18, 0), TILE); B.level(u0, u1, 0, e, y0 - 0.12, shade(TILE, 0.55), 0, true); for (const s of [[a, b, c, c], [a, c, f, g]]) { if (r) s.reverse(); D.quad(s[0], s[1], s[2], s[3], shade(TILE, 0.85)); }
+      if (ends.includes(r ? 'l' : 'r')) { const v = r ? 0 : w, h = [q(v, y0 - 0.12, 0), q(v, y0 - 0.12, e), q(v, y1 - 0.05, 0.22), q(v, y1 + 0.16, 0.22), q(v, y1 + 0.16, 0)]; for (const s of [[h[0], h[1], h[2], h[2]], [h[0], h[2], h[3], h[4]]]) { if (!r) s.reverse(); D.quad(s[0], s[1], s[2], s[3], shade(TILE, 0.85)); } } }
   }
   // Something to land on.
   const c = [[0, y1, 0], [w, y1, 0], [w, y0 + 0.1, d], [0, y0 + 0.1, d]].map(([u, y, e]) => { const v = q(u, y, e); return [v[0] + B.K.x, v[1], v[2] + B.K.z]; }); B.K.floors.quad(c[0], c[1], c[2], c[3], 0.2);
@@ -164,7 +183,7 @@ function ends(K: Kit) {
     const g = right ? 5.2 : 6.9, e = k + (right ? 0.005 : -0.005), top = 21.9;
     K.end(e, 18, S, g, Y_BRICK, STUCCO, M.CONCRETE, right).end(e, 18, S, Y_BRICK, Y_BEAM, PAINT.brick, M.BRICK, right).end(e, 18, S + 0.3, Y_BEAM, Y_RAIL, STEEL, 0, right).end(e, 18, S, Y_RAIL, top, shade(STEEL, 1.1), M.LOUVER, right).end(k + (right ? -0.025 : 0.025), 18, S, GALLERY_Y, top, shade(STUCCO, 0.6), M.CONCRETE, !right);
     { const [a, b] = right ? [k - 0.025, e] : [e, k + 0.025]; K.face(a, b, 18, GALLERY_Y - 0.2, top, shade(STEEL, 1.1)).face(a, b, S + 0.005, Y_RAIL - 0.05, top, shade(STEEL, 1.1), 0, true); }
+    { const [a, b] = right ? [k - 0.012, e] : [e, k + 0.012]; K.face(a, b, S + 0.005, g, Y_RAIL, STUCCO, M.CONCRETE, true); } // round the corner to the street front
     K.mass(right ? k - 0.05 : k, right ? k : k + 0.05, 18, S_WALL, g - 1, 23);
   }
 }
-void out;

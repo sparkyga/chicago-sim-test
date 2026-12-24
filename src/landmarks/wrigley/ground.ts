@@ -158,18 +158,20 @@ function carve(g: THREE.BufferGeometry, ring: P2[]) {
   g.setIndex(new THREE.BufferAttribute(n0 + cls.length < 65536 ? new Uint16Array(idx) : new Uint32Array(idx), 1));
 }
 
-/** The whole block of the ballpark is paved with brick, from the walls to the curbs and across the plaza. The map has it as sidewalk, plaza and gravel path. */
-const BLOCK: P2[] = [[-543.5, -3026.3], [-358.6, -3021.7], [-361.5, -3227], [-663.5, -3227]], [BX0, BX1, BZ0, BZ1] = xs(BLOCK), BRICK = new Set<number>([C.PATH, C.PLAZA, C.SIDEWALK, C.PAVED]);
+/** The whole block of the ballpark is paved with brick, from the walls to the curbs and across the plaza. The map has it as sidewalk, plaza, gravel path and strips of grass. */
+const BLOCK: P2[] = [[-543.5, -3026.3], [-358.6, -3021.7], [-361.5, -3227], [-663.5, -3227]], [BX0, BX1, BZ0, BZ1] = xs(BLOCK), PAVING = new Set<number>([C.PATH, C.PLAZA, C.SIDEWALK, C.PAVED]), SOFT = new Set<number>([C.LAWN, C.GRASS, C.FLOWERS]);
+/** The one lawn that stays. */
+const LAWN: P2[] = [[-601.6, -3152], [-589.6, -3132.6], [-581.5, -3131.4], [-571, -3134.4], [-567.8, -3138.6], [-564.6, -3139.6], [-564.6, -3157.2], [-568.6, -3162.6], [-577.4, -3162.8], [-595.8, -3158.9], [-601.4, -3156.6]];
 function repave(c: Chunk) {
   if (c.x0 > BX1 || c.x0 + 256 < BX0 || c.z0 > BZ1 || c.z0 + 256 < BZ0) return;
-  const here = (x: number, z: number) => x > BX0 && x < BX1 && z > BZ0 && z < BZ1 && inside(BLOCK, x, z);
+  const here = (x: number, z: number) => x > BX0 && x < BX1 && z > BZ0 && z < BZ1 && inside(BLOCK, x, z), turns = (k: number, x: number, z: number) => PAVING.has(k) || (SOFT.has(k) && !inside(LAWN, x, z));
   for (const o of c.group.children) if (o instanceof THREE.Mesh && !(o instanceof THREE.InstancedMesh) && o.geometry.getAttribute('cls') && o.geometry.getAttribute('normal')) {
     const P = o.geometry.getAttribute('position'), K = o.geometry.getAttribute('cls') as THREE.BufferAttribute, I = o.geometry.index!;
     // By triangle: a corner may be shared with a piece that stays as it is.
-    for (let t = 0; t < I.count; t += 3) { const v = [I.getX(t), I.getX(t + 1), I.getX(t + 2)]; if (BRICK.has(K.getX(v[0])) && here((P.getX(v[0]) + P.getX(v[1]) + P.getX(v[2])) / 3 + c.x0, (P.getZ(v[0]) + P.getZ(v[1]) + P.getZ(v[2])) / 3 + c.z0)) for (const i of v) K.setX(i, C.BRICKS); }
+    for (let t = 0; t < I.count; t += 3) { const v = [I.getX(t), I.getX(t + 1), I.getX(t + 2)]; const x = (P.getX(v[0]) + P.getX(v[1]) + P.getX(v[2])) / 3 + c.x0, z = (P.getZ(v[0]) + P.getZ(v[1]) + P.getZ(v[2])) / 3 + c.z0; if (here(x, z)) for (const i of v) if (turns(K.getX(i), x, z)) K.setX(i, C.BRICKS); }
     K.needsUpdate = true;
   }
-  if (c.cls) for (let i = 0; i < c.cls.length; i++) if (BRICK.has(c.cls[i]) && here(c.x0 + ((i % 512) + 0.5) / 2, c.z0 + (Math.floor(i / 512) + 0.5) / 2)) c.cls[i] = C.BRICKS;
+  if (c.cls) for (let i = 0; i < c.cls.length; i++) { const x = c.x0 + ((i % 512) + 0.5) / 2, z = c.z0 + (Math.floor(i / 512) + 0.5) / 2; if (here(x, z) && turns(c.cls[i], x, z)) c.cls[i] = C.BRICKS; }
 }
 
 function regrade(c: Chunk) {

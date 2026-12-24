@@ -66,18 +66,20 @@ function lights(K: Kit, a: number[], b: number[], sag = 0.7, gap = 0.75) {
   for (let i = 1; i < n; i++) { const p = at(i / n); D.ball(p[0], p[1] - 0.06, p[2], 0.055, 0.075, 0.055, 4, 0xffe9bd, M.LAMP); }
 }
 
+const METAL = 0x3b3936;
 const STAGE = { x: -568.9, z: -3107.9, e: [0.9375, -0.348] as P2 };
 export function plaza(w: World, signs: Signs): Kit {
-  const K = new Kit(), D = K.draw, G = (x: number, z: number) => w.surface(x, z).y, cream = PAINT.cream;
+  const K = new Kit(), D = K.draw, G = (x: number, z: number) => w.surface(x, z).y;
   // Bandstand: a low stage under a roof, open toward the lawn.
   { const P = turned(STAGE.x, STAGE.z, STAGE.e), y = Math.max(G(STAGE.x, STAGE.z), G(...P(-3, 1.6)), G(...P(3, -1.6))), a = Math.atan2(-STAGE.e[1], STAGE.e[0]), T = y + 0.62, W = 3.5, d0 = -1.9, d1 = 1.9, L = (u: number, d: number, h: number) => { const p = P(u, d); return K.w(p[0], h, p[1]); };
     // d is positive to the back, which is the south.
     D.at(STAGE.x - K.x, 0, STAGE.z - K.z, a); D.box(0, (T + y - 0.5) / 2, 0, 2 * W, T - y + 0.5, d1 - d0, PAINT.stone, M.STONE, 'tb'); D.box(0, T - 0.03, 0, 2 * W + 0.1, 0.08, d1 - d0 + 0.1, PAINT.wood, M.BOARDS);
-    for (const u of [-W + 0.25, W - 0.25]) for (const d of [d0 + 0.25, d1 - 0.25]) D.box(u, T + 1.55, d, 0.22, 3.1, 0.22, PAINT.steel, 0, 'tb');
-    D.box(0, T + 1.15, d1 - 0.1, 2 * W - 0.6, 2.3, 0.08, shade(cream, 0.94), M.BOARDS); D.box(0, T + 3.12, 0, 2 * W + 0.3, 0.28, d1 - d0 + 0.3, cream, 0, 't');
+    for (const u of [-W + 0.25, W - 0.25]) for (const d of [d0 + 0.25, d1 - 0.25]) D.box(u, T + 1.55, d, 0.22, 3.1, 0.22, METAL, 0, 'tb');
+    for (let i = 0; i < 9; i++) D.box(0, T + 0.18 + i * 0.27, d1 - 0.1, 2 * W - 0.6, 0.2, 0.08, i % 2 ? 0x7a5638 : 0x6b4a32, M.BOARDS); D.box(0, T + 3.12, 0, 2 * W + 0.3, 0.28, d1 - d0 + 0.3, METAL, 0, 't');
+    signs.put(signs.text('SUMMER STAGE', 7, '#f6ead0', '#3b3936', 80, { weight: 800 }), L(0, d0 - 0.17, T + 3.12), [Math.cos(a), 0, -Math.sin(a)].map((v) => -v), UP, 1.9, 0.27, true);
     for (const u of [-2, 0, 2]) D.quad([u - 0.2, T + 2.97, 0.2], [u - 0.2, T + 2.97, -0.2], [u + 0.2, T + 2.97, -0.2], [u + 0.2, T + 2.97, 0.2], 0xfff2d8, M.LAMP, true);
     D.at(0, 0, 0, 0);
-    { const h = T + 3.26, r = T + 4.35, o = 0.5, q = [L(-W - o, d0 - o, h), L(W + o, d0 - o, h), L(W + o, d1 + o, h), L(-W - o, d1 + o, h)], t0 = L(-W + 1.5, 0, r), t1 = L(W - 1.5, 0, r); D.quad(q[1], q[0], t0, t1, PAINT.tile, M.SHINGLE, true); D.quad(q[3], q[2], t1, t0, PAINT.tile, M.SHINGLE, true); D.quad(q[0], q[3], t0, t0, PAINT.tile, M.SHINGLE, true); D.quad(q[2], q[1], t1, t1, PAINT.tile, M.SHINGLE, true); for (let i = 0; i < 4; i++) K.bar(q[i], q[(i + 1) % 4], 0.14, PAINT.steel, 0, 3); }
+    { const h = T + 3.26, r = T + 3.75, o = 0.5, q = [L(-W - o, d0 - o, h), L(W + o, d0 - o, h), L(W + o, d1 + o, h), L(-W - o, d1 + o, h)], t0 = L(-W + 1.5, 0, r), t1 = L(W - 1.5, 0, r); D.quad(q[1], q[0], t0, t1, METAL, M.CORRUGATED, true); D.quad(q[3], q[2], t1, t0, METAL, M.CORRUGATED, true); D.quad(q[0], q[3], t0, t0, METAL, M.CORRUGATED, true); D.quad(q[2], q[1], t1, t1, METAL, M.CORRUGATED, true); for (let i = 0; i < 4; i++) K.bar(q[i], q[(i + 1) % 4], 0.14, METAL, 0, 3); }
     K.floors.quad([...at3(P(-W, d0), T)], [...at3(P(-W, d1), T)], [...at3(P(W, d1), T)], [...at3(P(W, d0), T)], 0.3, C.BOARDWALK);
     K.block([P(-W, d0), P(W, d0), P(W, d1), P(-W, d1)].map((p): [number, number] => [p[0] - K.x, p[1] - K.z]), y - 1, T - 0.01); // the stage itself, or one stands with half the body in its sides
     K.block([P(-W + 0.3, d1 - 0.15), P(W - 0.3, d1 - 0.15), P(W - 0.3, d1 - 0.05), P(-W + 0.3, d1 - 0.05)].map((p): [number, number] => [p[0] - K.x, p[1] - K.z]), T - 0.2, T + 2.3);
@@ -93,8 +95,6 @@ export function plaza(w: World, signs: Signs): Kit {
   const poles: P2[] = [[-588.6, -3129.2], [-580, -3112.8], [-575.4, -3129.6], [-572.4, -3113], [-560.6, -3129.5], [-560.6, -3113.4]], hgt = 5.2;
   const tops = poles.map(([x, z]) => { const y = G(x, z); D.cyl(x - K.x, z - K.z, y - 0.2, y + hgt, 0.08, 0.06, 8, PAINT.steel); D.cyl(x - K.x, z - K.z, y - 0.1, y + 0.35, 0.17, 0.13, 8, PAINT.steel); K.post(x - K.x, z - K.z, 0.14, y - 0.5, y + hgt); return K.w(x, y + hgt - 0.05, z); });
   for (const [i, j] of [[0, 1], [0, 3], [2, 1], [2, 3], [2, 5], [4, 3], [4, 5]]) lights(K, tops[i], tops[j]);
-  signs.put(signs.text('GALLAGHER WAY', 6.5, '#f4efe0', '#234a39', 72, { edge: '#5d8c75' }), K.w(-591.35, G(-591, -3131) + 2.75, -3130.95), [0.514, 0, 0.858], UP, 3.4, 0.52, true);
-  { const e: P2 = [0.514, 0.858], y = G(-591, -3131); for (const u of [-1.8, 1.8]) { const p: P2 = [-591.3 + e[0] * u, -3131 + e[1] * u]; D.box(p[0] - K.x, y + 1.5, p[1] - K.z, 0.16, 3.4, 0.16, PAINT.steel, 0, 'b'); K.post(p[0] - K.x, p[1] - K.z, 0.13, y - 0.5, y + 3); } D.at(-591.3 - K.x, y + 2.75, -3131 - K.z, Math.atan2(-e[1], e[0])); D.box(0, 0, 0, 3.6, 0.66, 0.07, PAINT.steel); D.at(0, 0, 0, 0); }
   return K;
 }
 const at3 = (p: P2, y: number) => [p[0], y, p[1]];

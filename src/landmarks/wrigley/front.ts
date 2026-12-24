@@ -6,7 +6,7 @@ import { Bay } from './bay';
 import { face } from './faces';
 import { Kit, PAINT, Signs, UP, readK, shade } from './kit';
 import { GALLERY_Y, S_WALL, at, out, type P2 } from './plan';
-import { MARQUEE_K, TERRACE_BAYS } from './street';
+import { MARQUEE_K, TERRACE_BAYS, lower } from './street';
 import { bayWidth } from './seats';
 
 /** The red marquee over the main gate and the building at the Gallagher Way gate. */
@@ -61,23 +61,10 @@ export function marquee(): { K: Kit; extra: THREE.Object3D[]; night: (on: boolea
 
 /** Two storeys in front of the stands at the Gallagher Way gate, with a terrace on top that belongs to the gallery. */
 export function annex(signs: Signs): Kit {
-  const K = new Kit(), D = K.draw, cream = shade(PAINT.cream, 0.97), lo = 7.6, Y0 = 11.45, T = GALLERY_Y, P1 = 17.1, onWall = (z: number): P2 => { let a = 8, b = 18; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (at(m, S_WALL)[1] < z) a = m; else b = m; } return [at(a, S_WALL)[0] + 0.05, z]; }, W: P2[] = [onWall(-3151.4), [-556.95, -3151.6], [-557.18, -3138.2], [-557.32, -3129.3], [-556.6, -3116.2], onWall(-3116.25)], kinds = ['side', 'wall', 'gate', 'wall', 'side'];
-  for (let i = 0; i < 5; i++) {
-    const B = Bay.world(K, W[i], W[i + 1]), w = B.w, m = w / 2, gate = kinds[i] === 'gate', hw = 3.6, n = kinds[i] === 'side' ? 1 : 2, g = 8.2;
-    if (gate) { B.wall(0, w, lo, Y0, -0.35, 0, PAINT.brick, M.BRICK, [[m - hw, m + hw, lo, 11.2]]); B.solid(0, m - hw, 7, P1, -0.35, 0.1).solid(m + hw, w, 7, P1, -0.35, 0.1).solid(m - hw, m + hw, 11.2, P1, -0.35, 0); } else {
-      const cells: [number, number, number, number][] = Array.from({ length: n }, (_, j) => { const c = (w * (j + 0.5)) / n, h = Math.min(2, w / n / 2 - 0.7); return [c - h, c + h, g + 0.9, g + 2.75]; });
-      B.skin(0, w, lo, Y0, 0, 0.2, PAINT.brick, M.BRICK, cells); for (const [a, b, y0, y1] of cells) { B.rect(a, b, y0, y1, -0.18, 0x2a3a3c, M.GLASS); for (let j = 0; j <= 4; j++) B.strip(a + ((b - a) * j) / 4, y0, a + ((b - a) * j) / 4, y1, -0.15, 0.07, PAINT.steel); B.strip(a, y0 + 1.2, b, y0 + 1.2, -0.145, 0.07, PAINT.steel); B.box(a - 0.1, b + 0.1, y0 - 0.15, y0, 0, 0.12, cream, M.CONCRETE); }
-      B.solid(0, w, 7, P1, -0.35, 0.1);
-    }
-    for (const [u0, u1] of [[i ? -0.012 : 0, 0.5], [w - 0.5, i < 4 ? w + 0.012 : w]]) B.box(u0, u1, lo, T, 0, 0.18, cream, M.CONCRETE, 'kbt'); // the two halves overlap at the corners
-    // Canopy, windows with grilles, parapet.
-    { const d = 1.2, bend = 0.045, a = i === 1 || i === 4 ? -d : i === 3 ? -bend : 0, b = i === 0 || i === 3 ? w + d : i === 2 ? w + bend : w; // round the corners, and across the slight bend beside the gate
-       D.quad(B.p(a, Y0 + 0.12, d), B.p(b, Y0 + 0.12, d), B.p(w, 12.2, 0), B.p(0, 12.2, 0), PAINT.tile, M.SHINGLE); B.rect(a, b, Y0 - 0.03, Y0 + 0.12, d, PAINT.steel); D.quad(B.p(0, Y0 - 0.03, 0), B.p(w, Y0 - 0.03, 0), B.p(b, Y0 - 0.03, d), B.p(a, Y0 - 0.03, d), cream, M.BOARDS); }
-    const nn = Math.max(1, Math.round(w / 4.6)), holes: [number, number, number, number][] = Array.from({ length: nn }, (_, j) => { const c = (w * (j + 0.5)) / nn, h = w / nn / 2 - 0.65; return [c - h, c + h, 12.7, 15.3]; });
-    B.rect(0, w, Y0, 12.2, 0, cream, M.CONCRETE).skin(0, w, 12.2, T - 0.3, 0, 0.3, cream, M.CONCRETE, holes); for (const [a, b, y0, y1] of holes) { B.rect(a, b, y0, y1, -0.28, 0x273636, M.GLASS).sunburst(a, b, y0, y1, 0.03, PAINT.grille); }
-    B.box(-0.02, w + 0.02, T - 0.3, T + 0.05, 0, 0.26, cream, M.CONCRETE).wall(0, w, T + 0.05, P1, -0.24, 0, cream, M.CONCRETE).box(-0.05, w + 0.05, P1, P1 + 0.1, -0.3, 0.06, PAINT.steel, 0, '').back(0, w, T, T + 0.05, -0.24, cream);
-    if (gate) { const wide = 7; B.box(m - wide / 2 - 0.1, m + wide / 2 + 0.1, T + 0.12, T + 1.32, 0.06, 0.2, PAINT.steel, 0, ''); signs.put(signs.text('GALLAGHER WAY', wide / 1.02, '#f4efe0', '#234a39', 100, { edge: '#5d8c75' }), B.p(m, T + 0.72, 0.23), B.right, UP, wide, 1.02, true); for (const u of [m - 2.2, m, m + 2.2]) B.level(u - 0.2, u + 0.2, 0.4, 0.8, Y0 - 0.05, 0xfff2d8, M.LAMP, true); }
-  }
+  const K = new Kit(), D = K.draw, lo = 7.6, T = GALLERY_Y, onWall = (z: number): P2 => { let a = 8, b = 18; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (at(m, S_WALL)[1] < z) a = m; else b = m; } return [at(a, S_WALL)[0] + 0.05, z]; }, W: P2[] = [onWall(-3151.4), [-556.95, -3151.6], [-557.18, -3138.2], [-557.32, -3129.3], [-556.6, -3116.2], onWall(-3116.25)];
+  // The same bays as in the wall behind it, two on each side of the gate and one at each end.
+  const half = (a: P2, b: P2): P2 => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], line = [W[0], W[1], half(W[1], W[2]), W[2], W[3], half(W[3], W[4]), W[4], W[5]].map(([x, z]): P2 => [x - K.x, z - K.z]);
+  for (let i = 0; i + 1 < line.length; i++) { const B = Bay.chain(K, line, i), gate = i === 3; lower(B, B, signs, { kind: gate ? 'gate' : 'wall', g: 8.42, i: i + (i > 3 ? 1 : 0), deep: gate, ends: i === 2 ? 'r' : i === 4 ? 'l' : '' }); if (gate) { const wide = 6.4; B.box(B.w / 2 - wide / 2 - 0.08, B.w / 2 + wide / 2 + 0.08, 16.6, 17.62, 0.02, 0.14, PAINT.steel, 0, ''); signs.put(signs.text('GALLAGHER WAY', wide / 0.94, '#f4f1e6', '#2f5b45', 96, { weight: 800 }), B.p(B.w / 2, 17.11, 0.16), B.right, UP, wide, 0.94, true); for (const u of [0.28, 0.72]) B.level(B.w * u - 0.2, B.w * u + 0.2, 0.4, 0.8, 11.34, 0xfff2d8, M.LAMP, true); } }
   // Passage: both walls and the ceiling. The floor is the pavement of the plaza.
   const wall = shade(PAINT.cream, 0.85);
   for (const [z, s] of [[-3140.7, 1], [-3127.8, -1]] as const) { const a: P2 = [-556.9, z], b: P2 = [-548.9, z], B = s > 0 ? Bay.world(K, a, b) : Bay.world(K, b, a); B.rect(0, B.w, lo, 11.3, 0, wall, M.BRICK).solid(0, B.w, 7, 11.4, -0.3, 0); }
