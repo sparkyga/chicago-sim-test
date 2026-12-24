@@ -4,11 +4,11 @@ import type { Built } from '../../game/sites';
 import { WEAR } from '../../render/people';
 import { inRing } from '../../world/collision';
 import type { Chunk } from '../../world/world';
+import { sit } from '../shows/kit';
 import type { Court, Group } from './data';
-import { cold } from './grounds/kit';
+import { cold, type Seat } from './grounds/kit';
 import { diversey, throop, waveland } from './grounds/park';
-import type { Yard } from './grounds/plan';
-import { BALLPARK, CLARK } from './grounds/plan';
+import { BALLPARK, CLARK, type Yard } from './grounds/plan';
 import { ballpark, clark } from './grounds/roofs';
 
 /** Corners of a roof in the world. */
@@ -25,13 +25,24 @@ function sweep(c: Chunk, r: Float32Array, box: number[], top: number) {
 /** What stands around the courts: fences, gates, benches and brooms, and the ways up to the two roofs. */
 export function grounds(g: Game, groups: Group[]) {
   const W = g.world, find = (x: number, z: number) => groups.find((q) => Math.hypot(q.x - x, q.z - z) < 20), nearest = (q: Group, y: Yard): Court => q.courts.reduce((a, b) => (Math.hypot(a.x - y.x, a.z - y.z) < Math.hypot(b.x - y.x, b.z - y.z) ? a : b));
+  /** Where one can sit down, by the place that is there now. */
+  const seats = new Map<string, Seat[]>();
   /** Built again when the balls change their colour, and once more when part of the ground was not there yet. */
-  const site = (id: string, q: Group, r: number | 'chunk', build: () => Built) => g.sites.add({ id: `grounds:${id}`, x: q.x, z: q.z, r, build() {
-    const was = cold(), sure = W.isReady(q.x, q.z, 60), b = build(), own = b.update;
+  const site = (id: string, q: Group, r: number | 'chunk', build: () => Built & { seats: Seat[] }) => g.sites.add({ id: `grounds:${id}`, x: q.x, z: q.z, r, build() {
+    const was = cold(), sure = W.isReady(q.x, q.z, 60), b = build(), { update, dispose } = b;
     let t = 0;
-    b.update = (dt, d) => { own?.(dt, d); if ((t += dt) < 1) return; t = 0; if ((cold() !== was && !g.act) || (!sure && W.isReady(q.x, q.z, 60))) g.sites.drop(`grounds:${id}`); };
+    seats.set(id, b.seats);
+    b.update = (dt, d) => { update?.(dt, d); if ((t += dt) < 1) return; t = 0; if ((cold() !== was && !g.act) || (!sure && W.isReady(q.x, q.z, 60))) g.sites.drop(`grounds:${id}`); };
+    b.dispose = () => { seats.delete(id); dispose?.(); };
     return b;
   } });
+  g.each.push(() => {
+    if (!seats.size || g.act || !g.garage.walking || !g.question.root.hidden) return;
+    const P = g.player;
+    let s: Seat | null = null, far = 1.15;
+    for (const l of seats.values()) for (const q of l) { const d = Math.hypot(q.x - P.x, q.z - P.z); if (d < far && Math.abs(q.y - P.y) < 1.3) { far = d; s = q; } }
+    if (s) { const q = s; g.prompts.offer({ label: q.label ?? 'Sit down', dist: far + 0.5, act: () => { sit(g, q); q.then?.(); } }); }
+  });
 
   const way = find(600.3, -3361.8), div = find(1410.7, -1563.1), roof = find(1558.2, 1092.5), park = find(-694.8, -3136.7), t12 = find(-824.9, 1252.1), t13 = find(-941, 759);
   if (way) site('waveland', way, 175, () => waveland(g, way));
@@ -57,8 +68,8 @@ export function grounds(g: Game, groups: Group[]) {
     folk: { skin: 0x9a6038, hair: 0x2c1f18, top: 0x5f7f92, low: 0x3b4450, accent: 0xb5652f, wear: WEAR.cap },
     lines: [
       'All day I look in through other people\'s windows. Up here there are none, so I play.',
-      (q) => { const [a, b] = q.stage.conditions.wind, v = Math.hypot(a, b); return v < 2 ? 'No wind today. Suspicious.' : v > 8 ? 'Aim for Wells Street. It comes down on Clark.' : 'The flag is honest. The weather report is an opinion.'; },
-      (q) => (q.stage.conditions.snowCover > 0.25 ? 'Nobody wants clean windows in January. So I have time, and you have snow in your shoes.' : 'That jacket has hung there since May. It sees more of the game than I do.'),
+      (q) => { const [a, b] = q.stage.conditions.wind, v = Math.hypot(a, b); return v < 1.5 ? 'No wind today. Suspicious.' : v < 5 ? 'The flag is honest. The weather report is an opinion.' : a > 0 ? 'Aim for Wells Street. It comes down on Clark.' : 'Aim for the lake. It comes down on Dearborn.'; },
+      (q) => (q.stage.conditions.snowCover > 0.25 ? 'Nobody wants clean windows in the snow. So I have time, and you have wet shoes.' : 'That jacket has hung there since May. It sees more of the game than I do.'),
       'I drop the squeegee about once a year. People look up for a week after that.',
     ],
   });

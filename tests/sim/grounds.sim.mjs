@@ -5,7 +5,7 @@ import { withCourts } from '../../src/landmarks/courts/data';
 import { BALLPARK, CLARK, DIVERSEY, UP, WAVELAND } from '../../src/landmarks/courts/grounds/plan';
 import { HOSTS } from '../../src/landmarks/courts/hosts';
 import { postAt } from '../../src/landmarks/courts/look';
-import { placeOf } from '../../src/landmarks/courts/places';
+import { ARRIVE, placeOf } from '../../src/landmarks/courts/places';
 import { Path } from '../../src/landmarks/courts/rally';
 
 const t = suite('grounds'), s = await boot({ radius: 220, settings: { life: 0 } }), { game: g, player: P, world: W, input } = s, rnd = dice(Number(process.env.SIM_SEED ?? 11));
@@ -177,16 +177,38 @@ for (const [name, y, side] of [['Clark', CLARK, UP.clark], ['ballpark', BALLPARK
 }
 t.ok(!fell.length, `pressing, running and jumping against the railings never leads over the edge (${held.join(', ')}, then ten minutes anywhere)${list(fell)}`);
 
+// ----------------------------------------------------------------- sitting down --
+const hard = [];
+let seats = 0;
+for (const id of ['waveland', 'diversey', 'clark', 'ballpark', 'throop', 'throop-south']) {
+  const q = g.sites.list.find((k) => k.id === `grounds:${id}`); await s.put(q.x, q.z, 0); s.run(1.2);
+  for (const k of g.sites.live.get(q.id)?.seats ?? []) {
+    seats++;
+    let ok = '';
+    for (let i = 0; i < 12 && ok !== 'yes'; i++) {
+      const x = k.x + 0.85 * Math.cos(i * 0.5236), z = k.z + 0.85 * Math.sin(i * 0.5236); stand(x, z, k.y - 0.4);
+      if (Math.abs(P.y - k.y) > 1.3 || !free(P.x, P.z, P.y, 0.34)) continue;
+      s.run(0.1); if (label() !== (k.label ?? 'Sit down')) { ok ||= `"${label()}"`; continue; }
+      const [a, b] = [P.x, P.z]; s.tap('KeyE'); s.run(0.4); const up = P.eyeY - P.y, on = g.act?.title === k.title && Math.hypot(P.x - k.x, P.z - k.z) < 0.01; s.tap('KeyE'); s.run(0.2);
+      ok = on && up > 0.9 && !g.act && Math.hypot(P.x - a, P.z - b) < 0.3 ? 'yes' : `${on} ${up.toFixed(2)} ${g.act?.title}`;
+    }
+    if (ok !== 'yes') hard.push(`${id} at (${k.x.toFixed(1)}, ${k.z.toFixed(1)}): ${ok || 'cannot be reached'}`);
+  }
+}
+t.ok(!hard.length && seats > 30, `one can sit down in ${seats} places and get up again${list(hard)}`);
+
 // ------------------------------------------------------------------------- jumps --
 const lands = [];
-for (const h of HOSTS) {
-  const q = G.find((k) => k.courts.some((c) => Math.hypot(c.x - h.x, c.z - h.z) < 12)); if (!q) continue;
-  const c = q.courts.find((k) => Math.hypot(k.x - h.x, k.z - h.z) < 12), [x, z] = c.world(-0.9, -c.side * (postAt(c) + 0.4));
-  if (!(await s.go(x, z, { face: [h.x, h.z] }))) { lands.push(`${h.id}: no landing`); continue; }
-  s.run(0.4);
-  const d = Math.hypot(P.x - x, P.z - z), home = [P.x, P.z, P.y]; let best = 0;
-  for (let i = 0; i < 8 && best < 6; i++) { [P.x, P.z, P.y] = home; P.vx = P.vy = P.vz = 0; P.yaw = (i * Math.PI) / 4; s.hold('KeyW', 2.2); best = Math.max(best, Math.hypot(P.x - home[0], P.z - home[1])); }
-  if (d > (h.id === 'etta' ? 13 : 1.5) || best < 6) lands.push(`${h.id}: ${d.toFixed(1)} m off, then ${best.toFixed(1)} m of way`);
+for (const [id, [x, z, look]] of Object.entries(ARRIVE)) {
+  const roof = id === 'etta' || id === 'ballpark';
+  if (!(await s.go(x, z, { face: look }))) { lands.push(`${id}: no landing`); continue; }
+  s.run(1.2);
+  const d = Math.hypot(P.x - x, P.z - z), y = P.y, l = label();
+  if (d > 0.6) lands.push(`${id}: ${d.toFixed(1)} m off`);
+  if (!roof && !/^(Play with|Look through)/.test(l)) lands.push(`${id}: "${l}" on arrival`);
+  if (!roof) continue;
+  // Straight ahead goes up.
+  s.hold('KeyW', 3.2); if (P.y < y + 1) lands.push(`${id}: straight ahead leads to (${P.x.toFixed(1)}, ${P.y.toFixed(1)}, ${P.z.toFixed(1)})`);
 }
-t.ok(!lands.length, `a jump to a net ends there, or at the foot of the stair${list(lands)}`);
+t.ok(!lands.length, `a jump ends face to face with a regular, or where straight ahead leads up the stair${list(lands)}`);
 t.done();
