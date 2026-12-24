@@ -36,14 +36,16 @@ function light(x: number, y: number, z: number, nx: number, ny: number, nz: numb
 /** Bulbs of the machine: 1 is on, 0 is out. */
 export const POWER = { value: 1 };
 const shared = { uPower: POWER };
+/** The light in the room, which falls on whatever does not shine by itself. */
+export const LAMP = { value: 1 };
 
 /** Moving parts of the table and where they stand: x, y, z and a turn about the upright axis. 0 is everything that does not move. */
 const PART = { left: 1, right: 2, star: 3, gate: 7, flap: 8, stile: 9, ring: 10, sling: 13, rod: 15 } as const, PARTS = 16;
 
 /** Solid things: colours in the corners, light worked out once. The fourth number of a colour says what it is: 10 lacquer and steel, 12 glows with the bulbs, 13 with the tank it is on. */
-function solidMaterial(moves: THREE.Vector4[], tanks: { value: THREE.Vector3 }) {
+function solidMaterial(moves: THREE.Vector4[], tanks: { value: THREE.Vector3 }, power = POWER) {
   const m = lambert({
-    name: 'pinball-solid', uniforms: { ...shared, uMove: { value: moves }, uTanks: tanks },
+    name: 'pinball-solid', uniforms: { uPower: power, uMove: { value: moves }, uTanks: tanks },
     vHead: `attribute vec4 pcol;\nattribute vec3 bake;\nattribute float part;\nvarying vec4 vCol;\nvarying vec3 vBake;\nvarying vec3 vFN;\nvarying vec3 vFP;\nuniform vec4 uMove[${PARTS}];`,
     vNormal: 'vec4 mv = uMove[int(part + 0.5)]; float mc = cos(mv.w), ms = sin(mv.w); vec3 objectNormal = vec3(normal.x * mc + normal.z * ms, normal.y, -normal.x * ms + normal.z * mc);',
     vBegin: 'vCol = pcol; vBake = bake; transformed = vec3(position.x * mc + position.z * ms, position.y, -position.x * ms + position.z * mc) + mv.xyz; vFN = objectNormal; vFP = transformed;',
@@ -236,6 +238,8 @@ export class Machine {
   private m4 = new THREE.Matrix4(); private v3 = new THREE.Vector3();
   /** How far each tank and kicker has just moved, and stars on their way: 1 up. */
   private kick = new Float32Array(5); private up = new Float32Array(4).fill(1);
+  /** The top turned over: 0 the table, 1 the other side of it, with a cloth and a game of checkers. */
+  over = 0; private under: THREE.Mesh; private blind: THREE.Mesh;
   private shut = 1; private t = 0; private jolt = { x: 0, y: 0, vx: 0, vy: 0 };
   /** Points on the drums, which run after the real ones. */
   shown = 0; private due = 0;
@@ -278,7 +282,9 @@ export class Machine {
     const R = new Sheet();
     for (let i = 0; i < 6; i++) { const [u, v, dw, dh] = GLASS.drums(i), z = (u - GLASS.w / 2) * mm, y = y0 + v * mm, a = (dw / 2) * mm, b = (dh / 2) * mm; R.quad(back(z - a, y - b, 0.001), back(z + a, y - b, 0.001), back(z + a, y + b, 0.001), back(z - a, y + b, 0.001), [-1, 0, 0], [0, 0, 1, 1], [1, 1, 1], 5 - i); }
     const drums = new THREE.Mesh(R.done('drum'), drumMaterial(canvas(64, 1024, (c) => reelArt(c)), this.drums));
-    this.root.add(this.tilt, glass, drums, body(low));
+    this.under = checkers(low); this.table.add(this.under);
+    { const a = 0.002, m = printMaterial(canvas(512, 320, blind)); const q = new Sheet(); q.quad([gx - 0.03, -h - 0.012, -w - a], [gx - 0.03, -h - 0.012, w + a], [gx - 0.03, 0, w + a], [gx - 0.03, 0, -w - a], [-1, 0, 0], [0, 0, 1, 1], [0.5, 0.45, 0.36]); this.blind = new THREE.Mesh(q.done(), m); this.blind.position.y = y0 + h; this.blind.visible = false; }
+    this.root.add(this.tilt, glass, drums, this.blind, body(low));
     for (const m of [solid, wood, cover, lights, glass, drums, this.balls, this.shades]) { m.castShadow = m.receiveShadow = false; m.frustumCulled = false; }
   }
 
@@ -306,7 +312,7 @@ export class Machine {
     for (let i = 0; i < 5; i++) { this.kick[i] = Math.max(0, this.kick[i] - dt * 11); const k = Math.sin(Math.min(1, this.kick[i]) * Math.PI); if (i < 3) M[PART.ring + i].y = (24 - 15 * k) * mm; else M[PART.sling + i - 3].z = (i === 3 ? 1 : -1) * 0.004 * k; }
     M[PART.rod].x = -WAY * mm * (r && r.pull >= 0 ? Math.min(1, r.pull / PULL.time) : 0);
     // The whole cabinet gives a little when it is pushed.
-    const J = this.jolt; J.vx += (-J.x * 900 - J.vx * 26) * dt; J.vy += (-J.y * 900 - J.vy * 26) * dt; J.x += J.vx * dt; J.y += J.vy * dt; this.root.children[0].position.set(J.y * 0.6, HIGH, J.x * 0.6);
+    const J = this.jolt; J.vx += (-J.x * 900 - J.vx * 26) * dt; J.vy += (-J.y * 900 - J.vy * 26) * dt; J.x += J.vx * dt; J.y += J.vy * dt; const o = this.over, e = o * o * (3 - 2 * o), up = Math.min(1, o * 5); this.tilt.position.set(J.y * 0.6, HIGH + 0.1 * e + 0.12 * Math.sin(e * Math.PI), J.x * 0.6); this.tilt.rotation.z = TILT * (1 - Math.min(1, o * 1.6)); this.table.rotation.x = Math.PI * e; this.under.visible = o > 0; this.blind.visible = o > 0; this.blind.scale.y = Math.max(0.01, up);
     this.lamps(dt, r);
     this.count(dt, r);
     let n = 0;
@@ -358,6 +364,27 @@ export class Machine {
   }
 
   dispose() { this.balls.dispose(); this.shades.dispose(); }
+}
+
+/** What hangs down over the lit glass in a raid. */
+function blind(c: CanvasRenderingContext2D) {
+  c.fillStyle = '#d9cba4'; c.fillRect(0, 0, 512, 320); c.strokeStyle = '#7a2520'; c.lineWidth = 5; c.strokeRect(16, 16, 480, 288); c.fillStyle = '#7a2520'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const [t, y, s] of [['HOT', 82, 88], ['TOWELS', 170, 88], ['AND NOTHING ELSE', 254, 38]] as const) { c.font = `800 ${s}px 'Big Shoulders Variable', Impact, sans-serif`; c.fillText(t, 256, y); }
+}
+/** The other side of the table: a checkered cloth, a board, a game half played, two cups. It hangs upside down below the wood. */
+function checkers(low: boolean) {
+  const S = new Shape(), y = -0.078, x0 = -0.075, x1 = 1.09, z = 0.3, n = 26, k = 14, c = (i: number, j: number) => (((i & 1) + (j & 1)) === 0 ? 0xc23a30 : (i + j) & 1 ? 0xe08d80 : 0xf3ead8);
+  for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const a = x0 + ((x1 - x0) * i) / n, b = x0 + ((x1 - x0) * (i + 1)) / n, p = -z + (2 * z * j) / k, q = -z + (2 * z * (j + 1)) / k; S.quad([a, y, p], [b, y, p], [b, y, q], [a, y, q], c(i, j)); }
+  // Its edges hang down on all four sides, once it lies on top.
+  for (let i = 0; i < n; i++) for (const m of [-1, 1]) { const a = x0 + ((x1 - x0) * i) / n, b = x0 + ((x1 - x0) * (i + 1)) / n; for (let h = 0; h < 3; h++) S.quad([a, y + h * 0.045, m * (z + h * 0.004)], [b, y + h * 0.045, m * (z + h * 0.004)], [b, y + h * 0.045 + 0.045, m * (z + h * 0.004 + 0.004)], [a, y + h * 0.045 + 0.045, m * (z + h * 0.004 + 0.004)], c(i, h), 0, true); }
+  for (let j = 0; j < k; j++) for (const x of [x0, x1]) { const p = -z + (2 * z * j) / k, q = -z + (2 * z * (j + 1)) / k; for (let h = 0; h < 3; h++) S.quad([x, y + h * 0.045, p], [x, y + h * 0.045, q], [x, y + h * 0.045 + 0.045, q], [x, y + h * 0.045 + 0.045, p], c(j, h + 1), 0, true); }
+  const s = 0.044, bx = 0.5 - 4 * s, bz = -4 * s, top = y - 0.012; S.box(0.5, y - 0.006, 0, 8 * s + 0.03, 0.012, 8 * s + 0.03, 0x5a3a22);
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) S.quad([bx + i * s, top - 0.0008, bz + j * s], [bx + i * s + s, top - 0.0008, bz + j * s], [bx + i * s + s, top - 0.0008, bz + j * s + s], [bx + i * s, top - 0.0008, bz + j * s + s], (i + j) & 1 ? 0x2a2320 : 0xd9b98a);
+  for (const [i, j, red] of [[0, 1, 1], [0, 5, 1], [1, 2, 1], [1, 6, 1], [2, 3, 1], [3, 4, 1], [2, 7, 1], [7, 0, 0], [7, 4, 0], [6, 1, 0], [6, 5, 0], [5, 6, 0], [4, 1, 0], [5, 2, 0]]) { const x = bx + (i + 0.5) * s, q = bz + (j + 0.5) * s; S.cyl(x, q, top - 0.009, top, 0.0165, 0.0165, 16, red ? 0xc5332b : 0x1c1a1a, 10); }
+  for (const [x, q] of [[0.17, 0.17], [0.86, -0.18]]) { S.cyl(x, q, y - 0.008, y, 0.05, 0.042, 16, 0xf0ebdf, 10); S.cyl(x, q, y - 0.075, y - 0.008, 0.036, 0.026, 16, 0xf0ebdf, 10, true); S.cyl(x, q, y - 0.0705, y - 0.0702, 0.032, 0.032, 14, 0x3a2416); }
+  const g = geometry(S.done()), N = g.getAttribute('normal').array, m = g.getAttribute('position').count, bake = new Float32Array(m * 3); for (let i = 0; i < m; i++) { const v = 0.15 + 0.32 * Math.max(0, -N[i * 4 + 1] / 127) + 0.07 * Math.abs(N[i * 4] / 127); bake.set([v, v * 0.95, v * 0.84], i * 3); }
+  g.setAttribute('bake', new THREE.BufferAttribute(bake, 3)); g.setAttribute('part', new THREE.Float32BufferAttribute(new Float32Array(m), 1)); void low;
+  const mat = solidMaterial(Array.from({ length: PARTS }, () => new THREE.Vector4()), { value: new THREE.Vector3() }, LAMP), o = new THREE.Mesh(g, mat); o.visible = false; o.castShadow = o.receiveShadow = false; return o;
 }
 
 /** Legs, sides, the front with the plunger and the slot for coins, and the box at the back. In the frame of the machine. */
