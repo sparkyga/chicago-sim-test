@@ -41,7 +41,7 @@ The paper round looks up 24 front doors in these streets. My first hand-in (172a
 
 ## Tests
 
-`book` 4/4, `papers` 33/33, `skyline` 8/8 (before the last few pieces). `fronts` 7/8: jumps to mercury, musicbox and terracotta miss, and they do so on the common branch without this work too. `houses` 3/4: unknown hand-made things are listed at places of other parts, none of Old Town. The sweep for places without a way out (`free`) was not run.
+`book` 4/4, `papers` 33/33, `skyline` 8/8 (before the last few pieces). `fronts` 7/8: jumps to mercury, musicbox and terracotta miss, and they do so on the common branch without this work too. `houses` 3/4: unknown hand-made things are listed at places of other parts, none of Old Town. The full `free` was not run. Its check on foot was run around every hand-made place of Old Town (18 blocks of 200 m): everybody gets back to the street. Vehicles were not tried.
 
 ## Lines for LOG.md
 
