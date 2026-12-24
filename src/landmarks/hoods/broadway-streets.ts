@@ -1,7 +1,8 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
-import type { Kit } from '../exteriors/kit';
-import { win } from '../exteriors/facade';
+import { write, type Kit } from '../exteriors/kit';
+import { mine, win } from '../exteriors/facade';
+import { flat, walls } from '../exteriors/roofs';
 import { chimney, dormer, hipped, porch } from './broadway-houses';
 import { ogive, plainArch } from './broadway-worship';
 import * as P from './parts';
@@ -53,3 +54,15 @@ export function doorways(k: Kit) {
 }
 /** 649 W Wellington, 1912: red brick, four rooms to a floor, a navy dormer in a broad roof, the porch across the front. */
 export function wellington649(k: Kit) { const p = k.wall(325.52, -1815.19, 314.23, -1814.82), r = 0x8a4338; hipped(p, 11.3, 15.8, 7.3, 11.2, 0.95, 0x7a6a62, 0x2c3340); dormer(p.draw, -1.9, 0, 3, 8.3, 9.9, 3.2, { wall: 0x2f3a55, roof: 0x7a6a62, trim: 0x2c3340, n: 2, hip: true }); porch(p, { w: 11, d: 2.6, post: r, brick: r, roof: 0x7a6a62, trim: 0x2c3340, n: 4, at: 1.2, step: 2.8 }); chimney(p, -6, 5.1, 7, 12.6, r, 1.2, 0.8); }
+
+/** 3160 N Broadway, finished in 2025: dark brick with frames and bands of white glazed brick, the terra cotta cornice and the plate MARTIN of the store that stood there before.
+ *  The map still has that store, two storeys high; the new house is built round and over it. */
+export function martin(k: Kit) {
+  const br = 0x5a4138, wh = 0xdfdcd0, sh = 0xc9c5b7, H = 15.4, ring = mine(k.at(437, -2163, 0, 4.96), RING), q = k.at(437, -2163, 0, 4.96); walls(q.draw, ring, 4.4, H - 0.6, br, B); walls(q.draw, [...ring].reverse(), H - 1.4, H - 0.6, br, B); flat(q.draw, ring, H - 1.3, 0x8d8a83, CUT); q.block(ring, 4.4, H - 0.8);
+  const top = ring.map(([x, z]): [number, number] => [x * 0.86 - 2.6, z * 0.8]); walls(q.draw, top, H - 1.3, H + 2.6, 0x6d6f70, G); flat(q.draw, top, H + 2.6, 0x8d8a83, CUT); q.block(top, H - 1.3, H + 2.6);
+  const p = k.wall(456.1, -2155.4, 455.6, -2170.9, 4.96), D = p.draw, w = 15.4; D.box(0.1, (H + 4.3) / 2, 0, 0.3, H - 4.3, w, br, B, 'k'); for (const y of [4.45, 11.2, 13.9]) D.box(0.2, y, 0, 0.26, 0.3, w + 0.05, wh, CUT, 'k');
+  for (const [z, b] of [[5.7, 2.5], [2.75, 0.95], [0, 1.9], [-2.75, 0.95], [-5.7, 2.5]]) { const n = b > 1 ? (b > 2 ? 3 : 2) : 1; D.box(0.24, 7.5, z, 0.14, 5.9, b + 0.7, wh, CUT, 'k'); win(D, 0.32, 4.75, z, b, 1.7, { cols: n, rows: 3, frame: INK, trim: wh, sill: false }); D.box(0.34, 7.2, z, 0.08, 1.1, b, sh, CUT, 'k'); win(D, 0.32, 7.95, z, b, 2.2, { cols: n, rows: 4, frame: INK, trim: wh, sill: false }); D.box(0.24, 12.55, z, 0.14, 2.5, b + 0.7, wh, CUT, 'k'); win(D, 0.32, 11.6, z, b, 1.95, { cols: n, rows: 4, frame: INK, trim: wh, sill: false }); }
+  D.box(0.34, 14.45, 0, 0.5, 0.24, w + 0.2, wh, CUT, 'k'); for (let i = 0; i < 11; i++) D.box(0.44, 14.25, -w / 2 + (w * (i + 0.5)) / 11, 0.34, 0.36, 0.26, sh, CUT, 'k'); for (const [a, b, h] of [[7.7, 5.4, 15.5], [5.4, 3.3, 15.15], [3.3, 2.3, 15.55], [-2.3, -3.3, 15.55], [-3.3, -5.4, 15.15], [-5.4, -7.7, 15.5]]) { D.box(0, (14.4 + h) / 2, (a + b) / 2, 0.5, h - 14.4, a - b, br, B, 'b'); D.box(0, h + 0.06, (a + b) / 2, 0.66, 0.16, a - b + 0.1, wh, CUT); } D.box(0, 14.95, 0, 0.5, 1.2, 4.6, br, B, 'b'); crest(D, 15.5, 0, 4.7, 0.6, br, wh, false, 0.25); D.box(0.32, 15.1, 0, 0.12, 0.5, 2.2, wh, CUT, 'k');
+  p.board(1.9, 0.42, (c, W, h) => { c.fillStyle = '#d9d5c8'; c.fillRect(0, 0, W, h); write(c, 'MARTIN', W / 2, h / 2, W * 0.86, h * 0.66, '#3a3a38', { weight: 700 }); }, 0.27, 10.75, 0, { px: 64 });
+}
+const RING: [number, number][] = [[418.41, -2170.27], [418.7, -2154.96], [456.1, -2155.4], [455.6, -2170.9]];
