@@ -2,7 +2,7 @@ import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import type { Shape } from '../../world/build/shape';
 import { canopy, each, mine } from '../exteriors/facade';
-import { box, quarter, write, type Draw, type Kit } from '../exteriors/kit';
+import { box, group, quarter, write, type Draw, type Kit } from '../exteriors/kit';
 import { flat, stage, type XZ } from '../exteriors/roofs';
 import { rectangle, to } from './southport-play';
 import { light, oriel, sides, type Look } from './southport-tied';
@@ -139,11 +139,27 @@ const addison = (k: Kit) => {
 };
 const TOLA: [XZ, XZ, XZ] = [[-1175.5, -3057.65], [-1175.62, -3061.32], [-1182.51, -3057.41]];
 
+/** 3811, at Grace: orange brick with bays in black boards over a low ice cream parlor, a ribbon of windows under a rounded white cloth, a tall sign like a long spoon. */
+const BOARDS: Look = { body: 0x2a2b2d, line: 0x3a3b3e, sash: 0xe6e3da, panel: 0x303234 };
+const icecream = (k: Kit) => {
+  const y = k.ground(-1158, -3448), brick = 0xb5744f, steel = 0xb9bcbc;
+  const p = k.at(-1153, -3452, 0, y), r = mine(p, [[-1158.6, -3454], [-1158.5, -3449.5], [-1148, -3449.7], [-1148.1, -3454.2]]), H = 3.9; each(p, r, (S, l, i) => { if (i === 3) return; const w = l + 0.1; sheet(S, 0, -w / 2, w / 2, -0.6, 1.15, brick, B); sheet(S, 0, -w / 2, w / 2, 1.15, H, 0x24272a); S.box(0.06, 1.18, 0, 0.2, 0.08, w, steel, M.GLOSS); const n = Math.max(2, Math.round(l / 1.6)); for (let j = 0; j < n; j++) { const z = -l / 2 + (l * (j + 0.5)) / n; if (i === 0 && j === 0) glass(S, 0.03, z, 1.1, 0.05, 2.5, 1, 1, 0x2f5fa8, 6); else glass(S, 0.03, z, l / n - 0.14, 1.25, 2.5, 1, 1, steel, j + i * 4 + 1); }
+      // The cloth is round like a barrel.
+      const N = 5, P = (t: number, z: number) => { const a = (t / N) * (Math.PI / 2); return [0.04 + Math.sin(a) * 1.15, 2.6 + Math.cos(a) * 0.95, z]; }; if (i < 2) { for (let t = 0; t < N; t++) p.thin.quad(P(t + 1, w / 2 + 0.4), P(t + 1, -w / 2 - 0.4), P(t, -w / 2 - 0.4), P(t, w / 2 + 0.4), t % 2 ? 0xe4e3de : 0xeeede8, M.FABRIC); } S.box(0.02, H - 0.12, 0, 0.16, 0.5, w, brick, B); S.box(0.04, H + 0.16, 0, 0.3, 0.1, w, 0xcfc7b6, CUT); });
+  flat(p.draw, r, H + 0.1, 0x9b968c, CUT); p.block(r, -1, H);
+  { const q = k.at(-1159.6, -3449.1, 0, y), S = q.draw, red = 0xc9434a, ice = 0x9fd0ea; S.box(0, 6.6, 0, 0.3, 6, 1.15, red); S.tube([[-0.16, 4.1, 0], [0.16, 4.1, 0]], [1.05, 1.05], 18, red); S.tube([[-0.13, 4.1, 0], [0.13, 4.1, 0]], [1.17, 1.17], 18, ice); S.box(0, 6.6, 0, 0.24, 6.2, 1.36, ice); S.beam([0, 6, 0], [1.2, 6, -4.4], 0.08, INK); S.beam([0, 9, 0], [1.2, 8.4, -4.4], 0.08, INK); for (const s of [1, -1]) { const a = s > 0 ? 0 : Math.PI; q.board(1, 4.9, (c, w, h) => { box(c, 0, 0, w, h, '#c9434a'); [...'ICE CREAM'].forEach((t, i) => { if (t !== ' ') write(c, t, w / 2, h * (0.06 + i * 0.11), w * 0.6, h * 0.085, '#f6f2ea', { lit: true, font: 'Overpass, Arial, sans-serif' }); }); }, s * 0.17, 7.05, 0, { a, px: 48, key: 'icecream' }); q.board(1.5, 1.1, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#f6f2ea'; c.beginPath(); c.moveTo(w * 0.38, h * 0.55); c.lineTo(w * 0.62, h * 0.55); c.lineTo(w * 0.5, h * 0.98); c.closePath(); c.fill(); for (const [x, v, e] of [[0.5, 0.44, 0.2], [0.5, 0.26, 0.15], [0.5, 0.12, 0.09]]) { c.beginPath(); c.ellipse(w * x, h * v, w * e, h * 0.13, 0, 0, 7); c.fill(); } }, s * 0.18, 4.1, 0, { a, px: 48, cut: true, key: 'cone' }); } }
+  // A blue picnic table and a blue fence on the walk along Grace.
+  { const q = k.at(-1153, -3446.6), S = q.draw, blue = 0x2f5fa8; S.box(0, 0.74, 0, 1.8, 0.06, 0.8, blue, M.BOARDS); for (const s of [1, -1]) { S.box(0, 0.45, s * 0.75, 1.8, 0.05, 0.28, blue, M.BOARDS); S.beam([s * 0.6, 0, 0.75], [s * 0.6, 0.74, -0.2], 0.07, blue); S.beam([s * 0.6, 0, -0.75], [s * 0.6, 0.74, 0.2], 0.07, blue); } q.block([[-0.9, -0.9], [0.9, -0.9], [0.9, 0.9], [-0.9, 0.9]], 0, 0.5); }
+  // The two bays of the house behind it: the map has them in its outline, here they get their black boards.
+  for (const ring of [[[-1161.3, -3453.8], [-1160.2, -3452.7], [-1158.8, -3453.3], [-1158.7, -3454.1]], [[-1155.3, -3454.5], [-1154.3, -3453], [-1152.4, -3453], [-1151.5, -3454.2]]] as XZ[][]) for (let i = 0; i < 3; i++) { const [a, b] = [ring[i], ring[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), q = k.wall(a[0], a[1], b[0], b[1], y), S = q.draw, w = l + 0.12; sheet(S, 0.08, -w / 2, w / 2, 4.15, 11.35, BOARDS.body, M.BOARDS); S.box(0.1, 11.35, 0, 0.26, 0.16, w + 0.1, BOARDS.line); S.box(0.1, 4.2, 0, 0.26, 0.16, w + 0.1, 0x8a3a3a); for (const v of [4.9, 8.1]) if (l > 1.2) sheet(S, 0.09, -Math.min(1.2, l - 0.35) / 2, Math.min(1.2, l - 0.35) / 2, v, v + 2, 0xe6e3da), sheet(S, 0.1, -Math.min(1.2, l - 0.35) / 2 + 0.07, Math.min(1.2, l - 0.35) / 2 - 0.07, v + 0.07, v + 0.96, 0x2f3b42, M.GLASS), sheet(S, 0.1, -Math.min(1.2, l - 0.35) / 2 + 0.07, Math.min(1.2, l - 0.35) / 2 - 0.07, v + 1.04, v + 1.93, 0x2f3b42, M.WINDOW); }
+};
+
 export function shops(g: Game) {
   g.world.clearing(rectangle(-1143.5, -2640.7, -1107.5, -2612.4), { trees: false, furniture: false, cars: false, buildings: true, doors: true }); g.world.clearing(rectangle(-1144.9, -2595.5, -1139.5, -2589.5), { cars: false }); g.world.clearing(rectangle(-1168, -2594.6, -1162.8, -2589), { cars: false });
   g.world.clearing(rectangle(-1175, -2935.2, -1172.6, -2911.8), { trees: false, furniture: false, cars: false, bare: true });
   quarter(g, 'southportsouth', -1155, -2580, [['spcoffee', -1158, -2450, 'chunk', coffee], ['spcorner', -1160, -2590, 'chunk', corner, shoes], ['spcharcoal', -1140, -2626, 'chunk', charcoal, cones]]);
   quarter(g, 'southportmid', -1157, -2725, [['spmid', -1168, -2725, 'chunk', mid], ['speast', -1145, -2725, 'chunk', east]]);
   quarter(g, 'southportaddison', -1160, -3120, [['spaddison', -1160, -3090, 'chunk', addison]]);
+  g.world.clearing(rectangle(-1158.9, -3454, -1147.8, -3449.3), { cars: false, buildings: true, doors: true }); g.world.clearing(rectangle(-1162.5, -3454, -1148, -3444.6), { cars: false }); group(g, 'spicecream', -1154, -3452, 'chunk', icecream);
   quarter(g, 'southportnorth', -1160, -2920, [['spnorth', -1160, -2920, 'chunk', north]]);
 }
