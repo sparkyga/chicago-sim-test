@@ -17,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np
 import shapely
-from common import CUSTOM, LAKE_Z, RAW, WORK, Grid, content_polygon, footprint, is_canopy, ll_to_local, log
+from common import CUSTOM, HAND, LAKE_Z, RAW, WORK, Grid, content_polygon, footprint, is_canopy, ll_to_local, log
 from scipy import ndimage as ndi
 
 G = {}
@@ -287,12 +287,15 @@ def main():
         cid[str(f["properties"]["bldg_id"]).split(".")[0]] = f
     B = []
     parts_osm = []
-    skip = Counter()
+    skip, skyline = Counter(), set()
     for wid, g, t in osm["areas"]:
         if "building:part" in t and "building" not in t:
             parts_osm.append((one_poly(g), t))
             continue
         b = t.get("building")
+        if wid in HAND:  # stands in the skyline
+            skyline.add(str(t.get("chicago:building_id", "")).split(";")[0])
+            continue
         if b in (None, "no", "bridge", "construction") or t.get("location") == "underground":
             skip[str(b)] += b is not None
             continue
@@ -304,7 +307,7 @@ def main():
             continue
         B.append(dict(src="osm", id=wid, poly=p, tags=t, cid=str(t.get("chicago:building_id", "")).split(";")[0]))
     n_osm = len(B)
-    have = {b["cid"] for b in B if b["cid"]}
+    have = {b["cid"] for b in B if b["cid"]} | skyline
     tree = shapely.STRtree([b["poly"] for b in B])
     joined = 0
     for b in B:

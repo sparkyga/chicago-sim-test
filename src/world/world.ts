@@ -139,8 +139,8 @@ export class World {
   }
 
   private async loadFarDecks() {
-    const { a } = await loadPack(`${this.base}/far/decks.bin`), pos = new Float32Array(a.pos.length);
-    for (let i = 0; i < pos.length; i += 3) { pos[i] = a.pos[i] / 8; pos[i + 1] = a.pos[i + 1] / 32; pos[i + 2] = a.pos[i + 2] / 8; }
+    const { a, m } = await loadPack(`${this.base}/far/decks.bin`), pos = new Float32Array(a.pos.length), { cx = 0, cz = 0 } = m;
+    for (let i = 0; i < pos.length; i += 3) { pos[i] = a.pos[i] / 8 + cx; pos[i + 1] = a.pos[i + 1] / 32; pos[i + 2] = a.pos[i + 2] / 8 + cz; }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('cls', new THREE.BufferAttribute(a.k, 1));

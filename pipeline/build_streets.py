@@ -1052,7 +1052,7 @@ GOOD[[K.SIDEWALK, K.PLAZA, K.PATH, K.TRAIL, K.PIER, K.PAVED, K.BOARDWALK, K.DECK
 GOOD[[K.ALLEY, K.SERVICE, K.PARKING]] = 0.3
 GOOD[ROAD] = 6
 GOOD[[K.NONE, *K.WATER, K.POOL]] = 60
-zone = play.buffer(30)
+zone = content.buffer(-30)  # people walk on past the line, so that the streets behind it are not dead
 park = shapely.union_all([g for _i, g, t in osm["areas"] if t.get("leisure") in ("park", "nature_reserve") or t.get("natural") == "beach"])
 zoo = shapely.union_all([g for _i, g, t in osm["areas"] if t.get("tourism") == "zoo"]).buffer(3)
 shapely.prepare(park)
@@ -1242,7 +1242,7 @@ for k, t in (("px", "i4"), ("pz", "i4"), ("py", "i2"), ("pn", "u1")):
 
 ids = {}
 fx, fz, W = [], [], {k: [] for k in ("wa", "wb", "wk", "ww", "wx", "wz")}
-OX, OZ = 0.0, 800.0  # keeps decimetres within 16 bits
+OX, OZ = 0.0, 800.0
 wv = []
 for na, nb, c, k, busy in walks:
     for n, q in ((na, c[0]), (nb, c[-1])):
@@ -1258,7 +1258,7 @@ for na, nb, c, k, busy in walks:
     W["wx"].append(np.diff(q[:, 0]))
     W["wz"].append(np.diff(q[:, 1]))
     wv.append(len(c) - 2)
-arrays.update(fx=np.array(fx).astype(np.int16), fz=np.array(fz).astype(np.int16), wv=np.array(wv, np.uint8), wa=np.array(W["wa"], np.uint16), wb=np.array(W["wb"], np.uint16),
+arrays.update(fx=np.array(fx).astype(np.int32), fz=np.array(fz).astype(np.int32), wv=np.array(wv, np.uint8), wa=np.array(W["wa"], np.uint16), wb=np.array(W["wb"], np.uint16),
               wk=np.array(W["wk"], np.uint8), ww=np.array(W["ww"], np.uint8), wx=np.concatenate(W["wx"]).astype(np.int16), wz=np.concatenate(W["wz"]).astype(np.int16))
 blob = pack(arrays, {"links": len(used_links), "tracks": len(tracks), "joints": len(joint), "walks": len(walks), "ox": OX, "oz": OZ, "dstep": DSTEP})
 (OUT / "streets.bin").write_bytes(blob)

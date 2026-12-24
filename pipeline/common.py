@@ -31,8 +31,8 @@ PROJ_LOCAL = (
 WGS84 = "EPSG:4326"
 
 # Download window (lon/lat): the requested area plus a margin.
-FETCH_W, FETCH_E = -87.6925, -87.5950
-FETCH_S, FETCH_N = 41.8965, 41.9590
+FETCH_W, FETCH_E = -87.6960, -87.5950
+FETCH_S, FETCH_N = 41.8940, 41.9605
 
 _to_local = pyproj.Transformer.from_crs(WGS84, PROJ_LOCAL, always_xy=True)
 _to_wgs = pyproj.Transformer.from_crs(PROJ_LOCAL, WGS84, always_xy=True)
@@ -71,7 +71,7 @@ PLAY = [
     (-250.0, -2242.0),
     (-3076.0, -2304.0),  # Western & Augusta (1000 N)
 ]
-CONTENT_MARGIN = 125.0  # scenery kept beyond the playable edge
+CONTENT_MARGIN = 368.0  # the city goes on in full detail this far past the playable edge; build_beyond.py takes over there
 
 # Buildings drawn by hand in the app, by OSM id. The ground under them is kept
 # and paved, and the client leaves out its own walls for them.
@@ -86,14 +86,27 @@ CUSTOM = {
     "w186667195": "South Pond pavilion",
 }
 
+# Downtown towers with a shape of their own in src/landmarks/skyline/towers.ts, over the same outlines. Nothing else draws them.
+HAND = {
+    "w31064573": "875 North Michigan", "w380868216": "Willis Tower", "w64594680": "Trump Tower", "w64388609": "Aon Center",
+    "w464802811": "St. Regis", "w64388666": "Two Prudential", "w64627674": "Water Tower Place", "r19385699": "Lake Point Tower",
+    "w150408224": "Lake Point Tower", "w284822929": "Marina City", "w1177923716": "Marina City", "w230613007": "Chase Tower",
+    "w210671717": "150 North Michigan", "w64398410": "Franklin Center", "w686996484": "Centennial Wheel",
+}
+
 CHUNK = 256.0
-CX0, CY1 = -3328.0, 4096.0  # west edge, north edge of chunk (0, 0)
-NCX, NCY = 26, 26           # columns (east), rows (south)
+CX0, CY1 = -3584.0, 4352.0  # west edge, north edge of chunk (0, 0)
+NCX, NCY = 28, 28           # columns (east), rows (south)
 
 # Extent of the working rasters (heights, LiDAR): the grid plus a margin.
-RX0, RX1, RY0, RY1 = -3520.0, 3400.0, -2620.0, 4160.0
+RX0, RX1, RY0, RY1 = -3712.0, 3584.0, -2816.0, 4416.0
 
 OUTER_HALF, OUTER_RES = 14000.0, 40.0  # coarse lake / land map around the city
+
+# The city around the map (build_beyond.py): simple houses and blocks, seen but never reached. Local metres (W, S, E, N).
+BEYOND = (-10240.0, -11264.0, 6144.0, 11264.0)
+BEYOND_NEAR = 2500.0  # this far past the detailed map every house stands by itself; farther out a row is one block
+NEAR_BOX = (-6272.0, -6272.0, 4352.0, 6912.0)  # bounds of that belt and of downtown
 
 
 def play_polygon():

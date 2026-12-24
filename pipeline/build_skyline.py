@@ -18,7 +18,7 @@ import cv2
 import numpy as np
 import shapely
 from binfmt import pack
-from common import LAKE_Z, OUT, RAW, WORK, Grid, content_polygon, ll_to_local, log
+from common import HAND, LAKE_Z, OUT, RAW, WORK, Grid, content_polygon, ll_to_local, log
 
 # Cut-out in lon / lat, and the ground map in app metres (x east, z south).
 W, E, S, N = -87.6960, -87.5800, 41.8600, 41.9025
@@ -28,13 +28,6 @@ STREET_Y = 5.2  # the land lies flat at this height
 TALL = 45
 WEST = 3350  # west of the river the carpet of blocks goes this far
 CELL, FLAT = 128, 3012  # the land is cut into cells of this size, larger ones south of FLAT where it is level
-
-HAND = {
-    "w31064573": "875 North Michigan", "w380868216": "Willis Tower", "w64594680": "Trump Tower", "w64388609": "Aon Center",
-    "w464802811": "St. Regis", "w64388666": "Two Prudential", "w64627674": "Water Tower Place", "r19385699": "Lake Point Tower",
-    "w150408224": "Lake Point Tower", "w284822929": "Marina City", "w1177923716": "Marina City", "w230613007": "Chase Tower",
-    "w210671717": "150 North Michigan", "w64398410": "Franklin Center", "w686996484": "Centennial Wheel",
-}
 
 # Wall types, as in src/landmarks/skyline/material.ts.
 PLAIN, PUNCHED, FRAME, GLASS, PIERS, RIBBON, STEEL, SLAB, LANTERN, METAL = 0, 1, 2, 3, 4, 5, 6, 7, 8, 11
