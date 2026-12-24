@@ -4,31 +4,13 @@ import { C } from '../../world/classes';
 import { parkSign } from '../exteriors/northside';
 import { group, type Kit, type Place } from '../exteriors/kit';
 import { repave } from '../ground';
+import { ironFence } from './parts';
 
 type XZ = [number, number];
 const { cos, hypot, max, min, PI, sin, round } = Math;
 const STEEL = 0x9aa2a4, IRON = 0x2c3134, WOOD = 0xa58359, SEAT = 0x24282b, ROPE = 0x2f5f9a;
 
 /** The playgrounds of the park. What stands in them comes from the map (swings, slides, gates, fences) and from the lists of the Park District; the exact shape of the towers is ours. */
-
-/** Low iron fence along world points, with openings of 2.4 m where the gates are. Solid. */
-export function pickets(k: Kit, ring: XZ[], gates: XZ[], o: { h?: number; color?: number; wide?: number; closed?: boolean } = {}) {
-  const h = o.h ?? 1.15, col = o.color ?? IRON, half = (o.wide ?? 2.4) / 2, p = k.at(ring[0][0], ring[0][1]), D = p.draw, n = o.closed === false ? ring.length - 1 : ring.length;
-  for (let i = 0; i < n; i++) {
-    const a = ring[i], b = ring[(i + 1) % ring.length], l = hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l;
-    // Openings on this side, as distances along it.
-    const cuts = gates.map((g) => ({ s: (g[0] - a[0]) * ux + (g[1] - a[1]) * uz, d: Math.abs(-(g[0] - a[0]) * uz + (g[1] - a[1]) * ux) })).filter((q) => q.d < 3 && q.s > -0.5 && q.s < l + 0.5).map((q) => max(half + 0.1, min(l - half - 0.1, q.s))).sort((x, y) => x - y); let s0 = 0;
-    for (const c of [...cuts, null]) {
-      const s1 = c === null ? l : c - half; if (s1 - s0 > 0.3) run(s0, s1); if (c !== null) s0 = c + half;
-    }
-    function run(s0: number, s1: number) {
-      const m = max(1, round((s1 - s0) / 2.4)), at = (s: number) => { const x = a[0] + ux * s - p.x, z = a[1] + uz * s - p.z; return [x, p.under(x, z), z]; }, A = Math.atan2(-uz, ux);
-      for (let j = 0; j < m; j++) { const q = at(s0 + ((s1 - s0) * j) / m), r = at(s0 + ((s1 - s0) * (j + 1)) / m); for (const v of j ? [r] : [q, r]) { D.at(p.x - k.x + v[0], p.y - k.y + v[1], p.z - k.z + v[2], A); D.box(0, h / 2, 0, 0.07, h + 0.12, 0.07, col); }
-        D.at(p.x - k.x, p.y - k.y, p.z - k.z, 0); for (const e of [0.15, h - 0.08]) D.beam([q[0], q[1] + e, q[2]], [r[0], r[1] + e, r[2]], 0.04, col); const w = hypot(r[0] - q[0], r[2] - q[2]), c = round(w / 0.16); for (let i = 1; i < c; i++) { const t = i / c, x = q[0] + (r[0] - q[0]) * t, y = q[1] + (r[1] - q[1]) * t, z = q[2] + (r[2] - q[2]) * t; p.thin.quad([x - ux * 0.011, y + 0.15, z - uz * 0.011], [x + ux * 0.011, y + 0.15, z + uz * 0.011], [x + ux * 0.011, y + h - 0.02, z + uz * 0.011], [x - ux * 0.011, y + h - 0.02, z - uz * 0.011], col); }
-        p.fence(q[0], q[2], r[0], r[2], min(q[1], r[1]) - 0.3, max(q[1], r[1]) + h); }
-    }
-  }
-}
 
 /** Swings: a beam on slanted legs along z, `n` seats, the first `cups` of them for small children. */
 export function swings(p: Place, x: number, z: number, a: number, n: number, color: number, cups = 0) {
@@ -98,7 +80,7 @@ const FENCE: Record<string, { ring: XZ[]; gates: XZ[] }> = {
 const RED = 0xc23b2e, BLUE = 0x2f6fb0, GREEN = 0x3e8a57, YELLOW = 0xe0ab2b, TEAL = 0x2c8c8c, TAN = 0xc9a874;
 
 export function playgrounds(g: Game) {
-  const add = (id: string, x: number, z: number, f: (k: Kit) => void) => { const F = FENCE[id]; if (F) g.world.clearing(F.ring, { trees: false, cars: false, plants: true }); group(g, `play${id}`, x, z, 200, (k) => { if (F) pickets(k, F.ring, F.gates, { h: 1.1 }); f(k); }); };
+  const add = (id: string, x: number, z: number, f: (k: Kit) => void) => { const F = FENCE[id]; if (F) g.world.clearing(F.ring, { trees: false, cars: false, plants: true }); group(g, `play${id}`, x, z, 200, (k) => { k.cast = 70; if (F) ironFence(k, F.ring, { h: 1.1, gates: F.gates, closed: true }); f(k); }); };
   for (const id of ['mages', 'sunshine', 'cummings']) repave(g, FENCE[id].ring, { [C.PLAYGROUND]: C.DIRT }, true); // wood chips
   add('mages', 520, -3700, (k) => {
     castle(k, 521, -3708, 1.15, { post: GREEN, roofs: [RED, YELLOW], slide: YELLOW, tube: RED }); little(k, 497, -3698, 0.2, { post: GREEN, roof: BLUE, slide: YELLOW }); const p = k.at(525, -3690, 0.3); swings(p, 0, 0, 0, 6, GREEN); const q = k.at(494, -3682, 0.3); swings(q, 0, 0, 0, 4, GREEN, 4); web(k.at(533, -3714), 0, 0, 2.6, 3.8, RED); const s = k.at(503, -3692); spring(s, 0, 0, 0.6, YELLOW); spring(s, 2.2, 1.5, 2.2, BLUE); spinner(k.at(541, -3693), 0, 0, YELLOW); monkey(k.at(513, -3728, 1.1), -2, 0, 2.4, 0, BLUE);
@@ -117,6 +99,7 @@ export function playgrounds(g: Game) {
   });
   // Bars and benches to train on beside the trail.
   for (const [i, x, z, a] of [[0, 1138.8, -2009, 0.83], [1, 1122.6, -1830, 1.6], [2, 1152.8, -1557, 1.83]] as const) group(g, `gym${i}`, x, z, 140, (k) => {
+    k.cast = 40;
     const p = k.at(x, z, a), D = p.draw, c = 0x4d6b57; for (const [u, h] of [[-5, 2.3], [-3.4, 2.0], [-1.8, 1.6]]) for (const s of [0.8, -0.8]) { p.column(u, s, p.under(u, s) - 0.1, p.under(u, s) + h, 0.05, c, M.GLOSS, 7); D.beam([u, p.under(u, 0) + h - 0.06, -0.8], [u, p.under(u, 0) + h - 0.06, 0.8], 0.04, STEEL, M.GLOSS); }
     for (const s of [0.3, -0.3]) { D.beam([0.4, p.under(0.4, s) + 1.2, s], [2.8, p.under(0.4, s) + 1.2, s], 0.05, STEEL, M.GLOSS); for (const u of [0.5, 2.7]) p.column(u, s, p.under(u, s) - 0.1, p.under(u, s) + 1.2, 0.045, c, M.GLOSS, 7); } const y = p.under(4.6, 0); D.quad([3.8, y + 0.35, 0.35], [5.4, y + 0.75, 0.35], [5.4, y + 0.75, -0.35], [3.8, y + 0.35, -0.35], WOOD, M.BOARDS, true); for (const [u, h] of [[3.95, 0.36], [5.25, 0.7]]) D.beam([u, y, 0], [u, y + h, 0], 0.09, c); p.block([[3.8, -0.36], [5.4, -0.36], [5.4, 0.36], [3.8, 0.36]], y, y + 0.55);
   });

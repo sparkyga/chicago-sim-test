@@ -18,7 +18,7 @@ export const DIAMONDS: { at: XZ; turn: number; back: number; sand?: XZ[] }[] = [
 
 /** Tall panels of wire in three sides behind the plate, the outer ones lower, with a hood that leans in; benches along the lines, chalk and bags. */
 const diamond = (i: number) => (k: Kit) => {
-  const { at: [x, z], turn, back } = DIAMONDS[i], up = DIAMONDS[i].sand ? 0 : 0.07, p = k.at(x, z, PI / 2 - turn * D2), D = p.draw, T = p.thin, B = 18.29, h = B * SQRT1_2, w = (f: number, r: number): XZ => { const [X, , Z] = p.world(f, 0, r); return [X, Z]; }, g = (f: number, r: number) => p.under(f, r);
+  k.cast = 60; const { at: [x, z], turn, back } = DIAMONDS[i], up = DIAMONDS[i].sand ? 0 : 0.07, p = k.at(x, z, PI / 2 - turn * D2), D = p.draw, T = p.thin, B = 18.29, h = B * SQRT1_2, w = (f: number, r: number): XZ => { const [X, , Z] = p.world(f, 0, r); return [X, Z]; }, g = (f: number, r: number) => p.under(f, r);
   // Chalk to where the grass begins, and the boxes of the batters.
   const line = (f0: number, r0: number, f1: number, r1: number) => { const l = hypot(f1 - f0, r1 - r0), n = Math.ceil(l / 6), u = (-(r1 - r0) / l) * 0.05, v = ((f1 - f0) / l) * 0.05; for (let j = 0; j < n; j++) { const a = j / n, b = (j + 1) / n, q = (t: number, s: number) => w(f0 + (f1 - f0) * t + u * s, r0 + (r1 - r0) * t + v * s); daub(k, [q(a, 1), q(b, 1), q(b, -1), q(a, -1)], CHALK, 0, 0.07 + up); } };
   for (const s of [1, -1]) { line(1.1, 1.1 * s, 25, 25 * s); line(-0.7, 0.4 * s, 1.4, 0.4 * s); line(-0.7, 1.5 * s, 1.4, 1.5 * s); line(-0.7, 0.4 * s, -0.7, 1.5 * s); line(1.4, 0.4 * s, 1.4, 1.5 * s); }
@@ -72,6 +72,7 @@ function butt(p: Place, x: number, z: number, r: number) {
 }
 /** The archery range between the harbor and the bird sanctuary: a line to stand on in the south, targets at 20 to 60 yards, ropes along both sides. Distances and the side one shoots from are guessed. */
 function archery(k: Kit) {
+  k.cast = 60;
   const S0: XZ = [895.9, -2995.2], N0: XZ = [917.6, -3111.1], a = toward(S0, N0), p = k.at(S0[0], S0[1], a), D = p.draw;
   const ROW = [[18.3, -15], [18.3, -11], [27.4, -6], [27.4, -1.5], [36.6, 3.2], [45.7, 8], [54.9, 12.5], [54.9, 16.5]]; for (const [d, r] of ROW) { p.frame(); const [x, , z] = p.world(d + 6, 0, r), q = k.at(x, z, a + PI); butt(q, 0, 0, 1.06); }
   const w = (f: number, r: number): XZ => { const [x, , z] = p.world(f, 0, r); return [x, z]; }; for (let r = -18; r < 18; r += 6) { daub(k, [w(6.05, r), w(6.05, r + 6), w(5.95, r + 6), w(5.95, r)], WHITE, 0, 0.05); } p.frame();
@@ -98,6 +99,6 @@ export function playingFields(g: Game) {
   for (const [[x, z]] of SOUTH) clear(g, x, z, 1.5);
   g.world.clearing([[869, -2988], [922, -2980], [943, -3111], [894, -3121]], { cars: false });
   group(g, 'archery', 906, -3053, 210, archery);
-  group(g, 'mastssouth', 1740, 480, 380, (k) => { for (const [q, to] of SOUTH.slice(0, 4)) mast(k.at(...q, toward(q, to)), 19); });
-  group(g, 'mastsfar', 1765, 690, 380, (k) => { for (const [q, to] of SOUTH.slice(4)) mast(k.at(...q, toward(q, to)), 19); });
+  group(g, 'mastssouth', 1740, 480, 380, (k) => { k.cast = 60; for (const [q, to] of SOUTH.slice(0, 4)) mast(k.at(...q, toward(q, to)), 19); });
+  group(g, 'mastsfar', 1765, 690, 380, (k) => { k.cast = 60; for (const [q, to] of SOUTH.slice(4)) mast(k.at(...q, toward(q, to)), 19); });
 }
