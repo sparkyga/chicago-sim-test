@@ -44,22 +44,6 @@ export function zanies(k: Kit) {
   marquee(p, { w: 4.6, d: 1.5, y: 2.75, h: 0.85, name: '', lines: ['TWO SHOWS TONIGHT'], body: 0x141416, css: '#141416', gold: 0xc0392b, rods: false });
 }
 
-/** The old front on the park side has a portico, the new one on Clark Street a glass hall in a white frame. */
-export function history(k: Kit) {
-  const p = k.wall(1573.9, 902.1, 1563.4, 879.5), D = p.draw, st = 0xe8dfca, X = 4.6;
-  p.floor(0, -7.4, X + 0.6, 7.4, 1.02, st, CUT, 1.2); p.stairs(X + 2.6, 0, 0, X + 0.6, 1.02, 0, 14.4, st, CUT);
-  for (const z of [-6.6, -4, -1.4, 1.4, 4, 6.6]) { p.column(X, z, 1, 9.6, 0.46, st, CUT, 16); D.box(X, 1.12, z, 1.15, 0.3, 1.15, st); D.box(X, 9.7, z, 1.15, 0.3, 1.15, st); } for (const s of [1, -1]) D.box(0.12, 5.4, s * 6.6, 0.3, 8.8, 0.9, st, CUT, 'kb');
-  p.box(X / 2 + 0.2, 10.5, 0, X + 1.2, 1.4, 14.8, st, CUT); pitched(D, [X + 0.8, 0], [-0.4, 0], 7.6, 11.2, 14.2, 0x6c7468, ROOF, { wall: st, wallCode: CUT, over: 0.3 }); D.disc(X + 0.84, 12.3, 0, 0.7, 18, 0xcdbf9f);
-  p.frame(0, 1.02, 0); portal(p, 0, 0, 2.4, 5.2, st, { d: 0.35 }); for (const z of [-4.6, 4.6]) light(D, 0, 1.6, z, 1.9, 4.6, { trim: st, plain: 0x2b343b }); p.frame();
-  const c = k.wall(1487.7, 864.2, 1521.3, 936.9), E = c.draw; c.block([[0, -40], [0.2, -40], [0.2, 40], [0, 40]], -0.4, 3.6);
-  c.box(0.35, 5.2, -6, 0.7, 11, 17, 0xf0eee6, 0, 'kb'); c.board(16, 9.4, (q, W, H) => { box(q, 0, 0, W, H, '#f0eee6'); for (let i = 0; i < 8; i++) for (let j = 0; j < 5; j++) lamplight(q, (W * (i + 0.05)) / 8, (H * (j + 0.05)) / 5, (W * 0.9) / 8, (H * 0.9) / 5, '#4a606b'); box(q, W * 0.375, H * 0.72, W * 0.25, H * 0.28, '#2a2d2f'); for (const i of [0, 1]) lamplight(q, W * (0.385 + i * 0.122), H * 0.74, W * 0.108, H * 0.25, '#3a4146'); }, 0.715, 4.8, -6, { px: 44 });
-  fascia(c, 'CHICAGO HISTORY MUSEUM', 18, 10.4, 30, 2, '#ffffff', '#7a3a2c', { lit: true, out: 0.15 }); E.box(1.7, 3.4, -6, 2.2, 0.22, 9, 0xf0eee6);
-  // Plain brick with tall windows along the sidewalk, where the map has shops.
-  for (const [z, w] of [[21.4, 37], [-27.23, 25.3]]) { E.box(0.06, 2, z, 0.12, 4.9, w, 0x966a58, M.BRICK, 'kb'); E.box(0.1, 4.5, z, 0.24, 0.2, w + 0.04, 0xe8dfca, CUT, 'k'); E.box(0.09, 0.2, z, 0.18, 1, w + 0.04, 0xb9ae99, CUT, 'kb'); for (let i = 0, n = Math.round(w / 4.2); i < n; i++) { const u = z - w / 2 + (w * (i + 0.5)) / n; E.box(0.14, 2.5, u, 0.06, 2.9, 1.9, 0xe8dfca, 0, 'k'); E.box(0.18, 2.5, u, 0.05, 2.6, 1.6, i % 3 ? 0x2b343b : 0x8a7446, i % 3 ? M.GLASS : M.SIGN, 'k'); E.box(0.21, 2.5, u, 0.03, 2.6, 0.08, 0xe8dfca, 0, 'ktb'); } }
-  // Glass in the rounded south corner.
-  for (const [ax, az, bx, bz] of [[1521.3, 936.9, 1525.6, 940.7], [1525.6, 940.7, 1530.3, 941.2], [1530.3, 941.2, 1532.7, 940.1], [1532.7, 940.1, 1536.1, 935.9]]) { const g = k.wall(ax, az, bx, bz, c.y), l = Math.hypot(bx - ax, bz - az); g.draw.box(0.05, 6, 0, 0.1, 12.6, l, 0xf0eee6, 0, 'kb'); g.board(l, 12, (q, W, H) => { box(q, 0, 0, W, H, '#f0eee6'); const n = Math.max(2, Math.round(l / 1.6)); for (let i = 0; i < n; i++) for (let j = 0; j < 6; j++) lamplight(q, (W * (i + 0.05)) / n, (H * (j + 0.04)) / 6, (W * 0.9) / n, (H * 0.92) / 6, '#4a606b'); }, 0.115, 6, 0, { px: 30 }); }
-}
-
 /** Brick and limestone, a slate mansard with dormers, and an iron fence. */
 export function playboy(k: Kit) {
   const p = k.wall(1744.8, 1443.4, 1744.4, 1418.9), D = p.draw, st = 0xddd3bd, css = '#ddd3bd', H = 17.8;

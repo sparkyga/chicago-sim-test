@@ -1,14 +1,11 @@
-import * as THREE from 'three';
-import { M, PROP } from '../../game/art';
-import { geometry } from '../../render/models';
+import { M } from '../../game/art';
 import { Shape } from '../../world/build/shape';
 import { clocks, dial } from './clock';
 import { person } from './figures';
-import { awning, blade, box, front, label, lamplight, marquee, plinth, railing, SERIF, warm, windows, write, type Draw, type Kit, type Place } from './kit';
+import { awning, blade, box, front, label, lamplight, marquee, plinth, railing, SERIF, windows, write, type Draw, type Kit, type Place } from './kit';
 import { fascia, ground } from './lakeview';
-import { bar, flat, inset, pitched, roofed, skirt, square, walls, type XZ } from './roofs';
+import { bar, inset, pitched, roofed, skirt, square, type XZ } from './roofs';
 import { cut, LIME } from './statues';
-import { light, sash } from './windows';
 
 const G = M.GLOSS;
 
@@ -211,47 +208,6 @@ export function onTheLake(k: Kit) {
   const v = k.wall(1576.9, -778.9, 1587.8, -763.8);
   v.draw.box(0.05, 1.8, 0, 0.1, 4.2, 18.4, 0x7d4c3b, M.BRICK, 'kb'); v.board(13, 3.3, windows(7, { wall: '#7d4c3b', trim: '#e9e1cd', lit: 0.8, bars: 2, w: 0.72, top: 0.06, foot: 0.97 }), 0.115, 1.75, 0, { key: 'terrace', px: 44 });
   fascia(v, 'THEATER ON THE LAKE', 0, 4.1, 14, 0.9, '#f6f0dc', '#3a5a6a', { lit: true, out: 1.32, back: 1.22 });
-}
-
-/** White pedal boat in the shape of a swan. Bow towards +x. */
-function swan() {
-  const S = new Shape(), w = 0xf6f4ee;
-  S.tube([[-1.25, 0.1, 0], [-0.9, 0.12, 0], [0, 0.1, 0], [0.8, 0.14, 0], [1.25, 0.22, 0]], [[0.35, 0.2], [0.66, 0.32], [0.78, 0.36], [0.6, 0.32], [0.2, 0.16]], 14, w, G);
-  for (const s of [1, -1]) S.tube([[-1.35, 0.72, s * 0.52], [-0.8, 0.62, s * 0.78], [0, 0.45, s * 0.8], [0.65, 0.3, s * 0.6]], [[0.03, 0.08], [0.09, 0.26], [0.1, 0.24], [0.03, 0.08]], 8, w, G);
-  S.tube([[0.95, 0.25, 0], [1.25, 0.65, 0], [1.2, 1.15, 0], [1.02, 1.5, 0], [1.12, 1.78, 0], [1.34, 1.8, 0]], [0.2, 0.14, 0.11, 0.1, 0.13, 0.1], 10, w, G);
-  S.tube([[1.4, 1.79, 0], [1.68, 1.7, 0]], [0.08, 0.02], 8, 0xe08a2c); S.ball(1.36, 1.83, 0, 0.07, 0.06, 0.12, 8, 0x1c1c1c);
-  S.box(-0.35, 0.52, 0, 0.5, 0.1, 1.0, 0x9a7a52, M.BOARDS); S.box(-0.62, 0.78, 0, 0.08, 0.5, 1.0, 0x9a7a52, M.BOARDS);
-  return S;
-}
-/** The refectory by the pond: a great hall under a green tile roof, with a lower wing and a pavilion on either side. */
-export function brauer(k: Kit) {
-  const y = k.ground(1318, 95), p = k.at(1331.6, 97.4, Math.atan2(-0.244, 0.97), y), D = p.draw, tile = 0x55745f, brick = 0x9b6a55, st = 0xcfc4ab, B = M.BRICK, low = 7.8, high = 10.8, e = high + 0.05;
-  const own = (R: XZ[]) => R.map(([x, z]): XZ => { const [u, , v] = p.local(x, 0, z); return [u, v]; });
-  const all = own([[1314.7, 104.2], [1323.7, 106.5], [1322.9, 110.7], [1328.8, 112.3], [1329.1, 118.5], [1330.8, 123.4], [1328.2, 125.1], [1333.9, 134.5], [1346, 127.3], [1340.5, 118.4], [1337.5, 119.5], [1336.7, 114.6], [1343.8, 110.4], [1348.1, 92.4], [1344.2, 84.6], [1347, 80.4], [1349.1, 83.5], [1358.1, 78.7], [1351.4, 65.9], [1341.9, 71], [1343.2, 74.4], [1339.2, 77.2], [1336.1, 82.7], [1330.4, 81.5], [1329.1, 85.7], [1319.9, 83.5]]);
-  const hall = own([[1314.7, 104.2], [1323.7, 106.5], [1322.9, 110.7], [1328.8, 112.3], [1336.7, 114.6], [1343.8, 110.4], [1348.1, 92.4], [1344.2, 84.6], [1336.1, 82.7], [1330.4, 81.5], [1329.1, 85.7], [1319.9, 83.5]]);
-  walls(D, all, -1.2, low, brick, B); flat(D, all, low, 0x77766f); walls(D, hall, low - 0.1, high, brick, B); p.block(all, -1, low); p.block(hall, low - 0.2, high); p.block(inset(all, -0.15), -1, 1.6);
-  const along = (R: XZ[], f: (l: number) => void) => { R.forEach((a, i) => { const b = R[(i + 1) % R.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); p.frame((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, Math.atan2(-(b[0] - a[0]), -(b[1] - a[1]))); f(l); }); p.frame(); };
-  along(all, (l) => {
-    D.box(0.07, 0.1, 0, 0.14, 2, l + 0.1, st, M.STONE, 'kb'); D.box(0.12, low - 0.15, 0, 0.34, 0.4, l + 0.2, st, M.CONCRETE); D.box(0.06, 5.6, 0, 0.12, 0.3, l, tile, M.TILE, 'k');
-    if (l > 3.4) for (let i = 0, n = Math.round(l / 3.3); i < n; i++) light(D, 0, 1.3, -l / 2 + (l * (i + 0.5)) / n, Math.min(2.2, l / n - 0.8), 4, { trim: st, plain: 0x2b343b });
-  });
-  along(hall, (l) => { D.box(0.1, high - 0.2, 0, 0.3, 0.4, l + 0.2, st, M.CONCRETE); if (l > 3.4) for (let i = 0, n = Math.round(l / 2.2); i < n; i++) sash(D, 0, 8.4, -l / 2 + (l * (i + 0.5)) / n, 1.2, 1.5, st, i % 3 === 0); });
-  // Where the walls step back under the eaves they go on up to the roof.
-  const roof = ([x, z]: XZ) => Math.max(high, e - 0.04 + 5 * Math.min(1, 1 - Math.abs(x) / 14.9, (15.1 - Math.abs(z)) / 10.5));
-  hall.forEach((a, i) => { const b = hall[(i + 1) % hall.length], at = (t: number): XZ => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; for (let j = 0; j < 6; j++) { const q = at(j / 6), r = at((j + 1) / 6), h = roof(q), g = roof(r); if (h + g > high * 2) D.quad([q[0], high, q[1]], [r[0], high, r[1]], [r[0], g, r[1]], [q[0], h, q[1]], brick, B); } });
-  // Hipped roofs, a lantern along the ridge of the hall, and two chimneys.
-  roofed(p, [0, -15.1], [0, 15.1], 14.9, e, e + 5, tile, M.TILE, { hipA: 10.5, hipB: 10.5, over: 1 });
-  D.box(0, e + 5, 0, 3, 0.9, 7.6, 0x98654c, B, 'b'); pitched(D, [0, -4], [0, 4], 1.7, e + 5.45, e + 6.4, tile, M.TILE, { hipA: 1.3, hipB: 1.3, over: 0.35 });
-  for (const [a, b, h] of [[[1331.05, 129.8], [1343.25, 122.85], 5.6], [[1353.6, 81.1], [1346.65, 68.45], 5.3]] as [XZ, XZ, number][]) { const [A, C] = own([a, b]); roofed(p, A, C, h, low, low + 3, tile, M.TILE, { hipA: 4.4, hipB: 4.4, over: 0.8 }); }
-  for (const s of [1, -1]) { D.box(-6.8, e + 3.1, s * 8.4, 1.1, 5.6, 1.6, 0x98654c, B, 'b'); D.box(-6.8, e + 5.95, s * 8.4, 1.4, 0.18, 1.9, st, M.CONCRETE); }
-  fascia(k.wall(1319.9, 83.5, 1314.7, 104.2), 'CAFE BRAUER', 0, 6.6, 8, 0.8, '#f1e6c4', '#3d5a48', { font: SERIF, weight: 700, lit: true, out: 0.15 });
-  if (!warm()) return;
-  // Swan boats tied up at the terrace, May to October.
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), W = k.g.world, put: THREE.Matrix4[] = [];
-  for (let i = 0; i < 40 && put.length < 7; i++) { const t = 72 + i * 1.9; for (let x = 1352; x < 1378; x += 0.5) if (W.classAt(x, t) === W.classAt(1400, 160) && W.classAt(x + 1.2, t) === W.classAt(1400, 160)) { const X = x + 2.1, a = 0.25 + ((i * 37) % 7) * 0.05; put.push(m.compose(new THREE.Vector3(X - k.x, W.surface(X, t).y - k.y, t - k.z), q.setFromAxisAngle(up, a), new THREE.Vector3(1, 1, 1)).clone()); k.solids.posts.push({ x: X, z: t, r: 0.85, y0: 0, y1: W.surface(X, t).y + 1 }); break; } }
-  if (!put.length) return;
-  const o = new THREE.InstancedMesh(geometry(swan().done()), PROP, put.length);
-  put.forEach((e2, i) => o.setMatrixAt(i, e2)); o.castShadow = o.receiveShadow = true; o.computeBoundingSphere(); k.extra.push(o);
 }
 
 /** Way into the lily pool: layered stone, and a low wooden roof with wide eaves. */

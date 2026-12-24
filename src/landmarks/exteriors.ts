@@ -3,6 +3,7 @@ import { acts } from './exteriors/acts';
 import * as H from './exteriors/churches';
 import { BELMONT, boats, DIVERSEY } from './exteriors/harbors';
 import { honeycomb } from './exteriors/honeycomb';
+import { vacate } from './exteriors/house';
 import { clear, clearWall, group, shell } from './exteriors/kit';
 import * as L from './exteriors/lakeview';
 import * as A from './exteriors/lincolnpark';
@@ -10,6 +11,7 @@ import * as I from './exteriors/lincolnmonuments';
 import * as N from './exteriors/monuments';
 import * as O from './exteriors/northside';
 import * as T from './exteriors/oldtown';
+import * as Y from './exteriors/parkhouses';
 import * as P from './exteriors/parks';
 import * as S from './exteriors/statues';
 import { endWalls, UNDER } from './exteriors/trail';
@@ -89,7 +91,7 @@ export function exteriors(g: Game) {
   group(g, 'terracotta', -500, -1726, 'chunk', A.terracotta);
   group(g, 'notebaert', 1235, -697, 200, A.notebaert);
   group(g, 'theateronthelake', 1605, -788, 'chunk', A.onTheLake);
-  group(g, 'brauer', 1332, 97, 'chunk', A.brauer);
+  group(g, 'brauer', 1332, 97, 'chunk', Y.brauer);
   group(g, 'lilygate', 1386, -471, 150, A.lilyGate);
   group(g, 'clocktower', 730, -3547, 'chunk', A.clockTower);
 
@@ -98,7 +100,8 @@ export function exteriors(g: Game) {
   clear(g, 1957.5, 1076.4, 4);
   for (const [x, z, r] of [[1795.1, 1012.1, 7], [1863.5, 1370, 5], [1438, 893, 14]]) clear(g, x, z, r, { trees: false, furniture: false, buildings: true });
   group(g, 'wells', 1255, 990, 210, T.secondCity, T.zanies);
-  group(g, 'history', 1534, 890, 220, T.history);
+  vacate(g, Y.MUSEUM, [1543.5, 901.2], 14);
+  group(g, 'history', 1534, 890, 'chunk', Y.history);
   group(g, 'playboy', 1744, 1431, 170, T.playboy);
   group(g, 'archbishop', 1794, 1012, 'chunk', T.archbishop);
   group(g, 'surgical', 1949, 1076, 190, T.surgical);
