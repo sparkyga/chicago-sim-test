@@ -13,7 +13,7 @@ function bench(p: Place, x: number, z: number, w: number) { const y = p.under(x,
 /** Engine Company 112, 3801 N Damen, after a photo: low, dark brown brick under a broad ribbed band, three red doors, a dark recess with the entrance. */
 function engine112(k: Kit) {
   const p = k.wall(-2362.12, -3431.22, -2361.94, -3403.78), S = p.draw, dark = 0x5b4137; S.box(0.35, 5.15, 0, 0.9, 1.0, 27.6, 0xb7a488, M.BOARDS, 'k'); S.box(0.4, 5.7, 0, 1.05, 0.14, 27.9, 0x8f8069, CUT, 'k');
-  for (let i = 0; i < 3; i++) { gate(S, -1.6 - i * 4.4, 3.6, 3.9); } S.box(0.03, 4.35, -6.6, 0.06, 0.9, 14.4, dark, M.BRICK, 'k'); for (let i = 0; i < 4; i++) S.box(0.3, 2.3, 0.6 - i * 4.4, 0.6, 4.8, 0.75, dark, M.BRICK, 'kb');
+  for (let i = 0; i < 3; i++) { gate(S, -1.75 - i * 4.75, 4.0, 4.1); } S.box(0.03, 4.35, -6.6, 0.06, 0.9, 14.4, dark, M.BRICK, 'k'); for (let i = 0; i < 4; i++) S.box(0.3, 2.3, 0.62 - i * 4.75, 0.6, 4.8, 0.75, dark, M.BRICK, 'kb');
   S.box(0.03, 2.4, 9.8, 0.06, 4.9, 8.2, dark, M.BRICK, 'k'); S.box(0.03, 2.3, 3.4, 0.06, 4.6, 4.6, 0x24201e, 0, 'k'); S.box(0.08, 1.3, 2.4, 0.06, 2.5, 1.9, 0x3a4348, GLASS, 'k'); S.box(0.08, 1.3, 4.6, 0.06, 2.5, 1.9, 0x3a4348, GLASS, 'k'); p.board(5.4, 0.62, letters, 0.08, 3.75, 9.6, { px: 110, key: 'fd', cut: true }); bench(p, 0.7, 2.6, 2.2); pole(p, 3.2, 4.4, 8.5, 'us'); pole(p, 3.2, 7.4, 8.5, 'city');
 }
 /** Engine Company 56, 2214 W Barry, 1936, after a photo: a narrow house of brown brick with one door framed in red, a broad white window over the red letters, and a stone ball on the roof. */
