@@ -1,5 +1,7 @@
 import * as THREE from 'three';
+import { M } from '../../game/art';
 import { lambert, U } from '../../render/materials';
+import type { Shape } from '../../world/build/shape';
 import type { V3 } from './kit';
 
 const { min, max, hypot } = Math;
@@ -88,4 +90,10 @@ export class Ball3 {
     o.position.set(x, y, z); o.scale.setScalar(r); o.visible = true;
   }
   hide() { this.mesh.visible = false; this.fresh = true; }
+}
+
+/** A bag of clubs that leans on its two legs. `S` stands where it stands. */
+export function clubbag(S: Shape) {
+  S.tube([[0, 0.03, 0], [-0.2, 0.86, 0]], [0.125, 0.14], 10, 0x7a2b2b, M.FABRIC); S.tube([[-0.19, 0.84, 0], [-0.205, 0.9, 0]], [0.146, 0.146], 10, 0xefece2); for (const z of [-0.22, 0.22]) S.beam([-0.14, 0.6, 0], [-0.52, 0.01, z], 0.018, 0x26292b); S.box(0.1, 0.42, 0, 0.1, 0.4, 0.2, 0x8a3535, M.FABRIC);
+  for (const [z, h, wood] of [[-0.06, 0.3, 1], [0.05, 0.26, 1], [0, 0.14, 0], [-0.02, 0.2, 0], [0.07, 0.16, 0]] as const) { S.beam([-0.19, 0.84, z], [-0.21 - h * 0.24, 0.88 + h, z * 1.4], 0.012, 0xb9bec2); if (wood) S.ball(-0.24 - h * 0.24, 0.89 + h, z * 1.4, 0.055, 0.035, 0.05, 6, 0x1d2733); else S.box(-0.23 - h * 0.24, 0.89 + h, z * 1.4, 0.07, 0.035, 0.02, 0xb9bec2); }
 }

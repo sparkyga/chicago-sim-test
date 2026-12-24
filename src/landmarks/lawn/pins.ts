@@ -20,9 +20,9 @@ export class Flags {
   private want: Float32Array;
   private wind = { value: new THREE.Vector2(1, 0) };
   /** `x`, `z` is what the numbers are counted from; heights are those of the world. `size` 1 is a flag on a green, 2.9 m high. */
-  constructor(readonly at: { x: number; y: number; z: number; color: number; size?: number }[], x: number, z: number) {
+  constructor(readonly at: { x: number; y: number; z: number; color: number; size?: number }[], private x: number, private z: number, plate = true) {
     const S = new Shape(), n = 9, cloth: number[] = [];
-    S.cyl(0, 0, 0, 2.9, 0.035, 0.022, 6, 0xf3f1ea); S.cyl(0, 0, 0.01, 0.03, 0.55, 0.55, 18, 0xf3f1ea); for (let i = 0; i < S.v; i++) cloth.push(-1);
+    S.cyl(0, 0, 0, 2.9, 0.035, 0.022, 6, 0xf3f1ea); if (plate) S.cyl(0, 0, 0.01, 0.03, 0.55, 0.55, 18, 0xf3f1ea); for (let i = 0; i < S.v; i++) cloth.push(-1);
     for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n, h = (f: number) => 0.36 * (1 - 0.55 * f), v = S.v; S.quad([a, 2.5 - h(a), 0], [b, 2.5 - h(b), 0], [b, 2.5 + h(b), 0], [a, 2.5 + h(a), 0], 0xffffff, 255); const pos = [a, b, b, a]; for (let k = 0; k < S.v - v; k++) cloth.push(pos[k % 4]); }
     const g = geometry(S.done()); g.setAttribute('cloth', new THREE.Float32BufferAttribute(cloth, 1));
     this.lit = new THREE.InstancedBufferAttribute(new Float32Array(at.length), 1); this.want = new Float32Array(at.length); g.setAttribute('lit', this.lit);
@@ -49,6 +49,8 @@ export class Flags {
     at.forEach((f, i) => { const s = f.size ?? 1; this.mesh.setMatrixAt(i, M.makeScale(s, s, s).setPosition(f.x - x, f.y, f.z - z)); this.mesh.setColorAt(i, c.setHex(f.color, THREE.SRGBColorSpace)); });
     this.mesh.frustumCulled = false; this.mesh.name = 'golf-flags'; // no shadows: the cloth is bent in the shader, a shadow would be that of a stiff board
   }
+  /** Take one out of its hole: 0 it stands, 1 it is gone. */
+  pull(i: number, out: number) { const f = this.at[i], k = out * out * (3 - 2 * out), s = (f.size ?? 1) * (1 - k * k); this.mesh.setMatrixAt(i, new THREE.Matrix4().makeScale(s, s, s).setPosition(f.x - this.x, f.y + k * 1.6, f.z - this.z)); this.mesh.instanceMatrix.needsUpdate = true; }
   /** Light this one, or none with -1. */
   light(i: number) { this.want.fill(0); if (i >= 0) this.want[i] = 1; }
   update(dt: number, wind: readonly [number, number]) {
@@ -172,8 +174,8 @@ export function pins(g: Game, kit: Kit, o: Stand) {
     peek: () => ({ game: 'pins', phase, left, points: sum, last, pin: now, yards: now < 0 ? 0 : far[now] / YARD, club: CLUBS[sw.club].id, full: sw.full, swing: sw.phase, e: sw.e, clock, cut, x: sw.shot?.x, y: sw.shot?.y, z: sw.shot?.z, state: sw.shot?.state ?? 'tee', yaw, word, tee: o.tee, drop: o.drop, to: o.pins[max(0, now)], wind }),
     update: (dt) => {
       const I = g.input;
-      a.title = phase === 'card' ? o.name : `${Math.round(far[now] / YARD)} yards`;
-      a.note = phase === 'card' ? '' : tip || (phase === 'aim' ? `Ball ${BALLS - left + 1} of ${BALLS}${got.length ? `, ${sum} ${sum === 1 ? 'point' : 'points'}` : ''}. ${windFor(wind, yaw)}` : phase === 'told' ? `${sw.word}. ${sum} ${sum === 1 ? 'point' : 'points'} after ${got.length}` : sw.word);
+      a.title = phase === 'card' ? o.name : `${Math.round(far[now] / YARD)} yards, ball ${BALLS - left + (phase === 'told' ? 0 : 1)} of ${BALLS}`;
+      a.note = phase === 'card' ? '' : tip || (phase === 'aim' ? windFor(wind, yaw) : phase === 'told' ? `${sw.word}. ${sum} ${sum === 1 ? 'point' : 'points'} after ${got.length}` : sw.word);
       a.keys = phase === 'card' ? [key('Space', 'Space', 'Again'), key('KeyE', 'E', 'Leave')] : [key('Space', 'Space', phase === 'aim' ? 'Swing' : 'Next'), key('KeyE', 'E', 'Leave'), ...(g.hud.touch ? [key('KeyC', 'C', CLUBS[sw.club].name)] : [key('KeyA', 'A D', 'Aim'), key('KeyW', 'W S', CLUBS[sw.club].name)])];
       kit.viewKey();
       if (I.hit('KeyE') && (phase !== 'card' || wait > 0.25)) { I.eat('KeyE'); kit.stop(phase === 'card'); return; }

@@ -3,6 +3,7 @@ import { bags } from './lawn/bags';
 import { flatiron } from './lawn/flatiron';
 import { minigolf } from './lawn/golf';
 import { Kit } from './lawn/kit';
+import { ninth } from './lawn/ninth';
 import { range } from './lawn/range';
 import { stones } from './lawn/stones';
 import { upperdeck } from './lawn/upperdeck';
@@ -15,5 +16,6 @@ export function lawn(g: Game) {
   flatiron(g, kit);
   range(g, kit);
   upperdeck(g, kit);
+  ninth(g, kit);
   stones(g, kit);
 }

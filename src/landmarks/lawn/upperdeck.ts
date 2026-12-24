@@ -12,6 +12,7 @@ import { bayWidth } from '../wrigley/seats';
 import { mild, type Field, type Shot } from './drive';
 import { folding } from './greens';
 import { atan2, audio, Boards, cos, D, hypot, type Kit, letters, sin, SWEPT, type V3 } from './kit';
+import { clubbag } from './golfmarks';
 import { Flags, pins } from './pins';
 
 /** Ten balls from the upper deck of the ballpark, over home plate, at five greens laid out on the outfield. The greens and their flags
@@ -84,8 +85,7 @@ export function upperdeck(g: Game, kit: Kit) {
     here(); S.box(-0.15, 0.02, -0.25, 1.5, 0.04, 2.3, 0x2f7a50, M.FABRIC, 'b'); S.box(0, 0.042, 0.02, 0.06, 0.02, 0.5, 0x1f2724, 0, 'b'); S.cyl(0, 0, 0.04, 0.072, 0.008, 0.012, 5, 0xe88a3a);
     here(-0.35, 1.3); S.cyl(0, 0, 0, 0.24, 0.13, 0.16, 8, 0x24478f); S.ball(0, 0.235, 0, 0.145, 0.045, 0.145, 6, 0xe9e9e2, 0, 0, 1); for (const q of [0.6, 3.4]) S.ball(cos(q) * 0.065, 0.268, sin(q) * 0.065, 0.04, 0.04, 0.04, 4, 0xfbfbf6);
     // A bag of clubs that leans on its two legs.
-    here(-1.55, -2); S.tube([[0, 0.03, 0], [-0.2, 0.86, 0]], [0.125, 0.14], 10, 0x7a2b2b, M.FABRIC); S.tube([[-0.19, 0.84, 0], [-0.205, 0.9, 0]], [0.146, 0.146], 10, 0xefece2); for (const z of [-0.22, 0.22]) S.beam([-0.14, 0.6, 0], [-0.52, 0.01, z], 0.018, 0x26292b); S.box(0.1, 0.42, 0, 0.1, 0.4, 0.2, 0x8a3535, M.FABRIC);
-    for (const [z, h, wood] of [[-0.06, 0.3, 1], [0.05, 0.26, 1], [0, 0.14, 0], [-0.02, 0.2, 0], [0.07, 0.16, 0]] as const) { S.beam([-0.19, 0.84, z], [-0.21 - h * 0.24, 0.88 + h, z * 1.4], 0.012, 0xb9bec2); if (wood) S.ball(-0.24 - h * 0.24, 0.89 + h, z * 1.4, 0.055, 0.035, 0.05, 6, 0x1d2733); else S.box(-0.23 - h * 0.24, 0.89 + h, z * 1.4, 0.07, 0.035, 0.02, 0xb9bec2); }
+    here(-1.55, -2); clubbag(S);
     // Two boards that say where it is: one up here, one at the main gate.
     const plate = art.draw(0.62, 0.86, (c, u, v) => { c.fillStyle = '#17452f'; c.fillRect(0, 0, u, v); c.strokeStyle = '#efece2'; c.lineWidth = 4; c.strokeRect(7, 7, u - 14, v - 14); letters(c, 'TEN BALLS', u / 2, v * 0.17, u * 0.8, v * 0.17, '#f0c33c', 800); ['Five greens on', 'the outfield. The', 'scoreboard is not', 'one of them.'].forEach((l, i) => letters(c, l, u / 2, v * (0.4 + i * 0.145), u * 0.82, v * 0.1, '#efece2', 650)); });
     const gate = art.draw(0.62, 0.86, (c, u, v) => { c.fillStyle = '#17452f'; c.fillRect(0, 0, u, v); c.strokeStyle = '#efece2'; c.lineWidth = 4; c.strokeRect(7, 7, u - 14, v - 14); letters(c, 'GOLF', u / 2, v * 0.2, u * 0.7, v * 0.24, '#f0c33c', 800); ['Upper deck,', 'behind the plate.', 'Up the ramps, then', 'the stairs.'].forEach((l, i) => letters(c, l, u / 2, v * (0.43 + i * 0.14), u * 0.82, v * 0.1, '#efece2', 650)); });

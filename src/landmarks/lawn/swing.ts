@@ -100,15 +100,17 @@ export class Swing {
 
   constructor(readonly g: Game, readonly kit: Kit, public bag: Bag) { this.me = golferOf(g); g.stage.scene.add(this.meter.mesh, this.meter.numbers.mesh); }
 
+  /** Share of its yards a club has where the ball lies. */
+  keep = 1;
   /** Choose a club. */
   take(i: number) {
-    this.club = i; this.meter.set(this.bag.full(i));
+    this.club = i; this.meter.set(this.full);
     const id = CLUBS[i].id;
     if (id !== this.kind) { this.mesh?.geometry.dispose(); this.mesh = solid(clubShape(id === 'wedge' || id === 'iron' ? 'iron' : 'wood', LONG[id])); this.mesh.name = 'lawn-club'; this.kind = id; this.me.take(id, this.mesh); } else if (this.me.holding !== this.mesh) this.me.take(id, this.mesh);
   }
   /** Back to the ball. */
   ready() { this.phase = 'ready'; this.t = 0; this.hold = -1; this.e = null; this.shot = null; this.open = false; this.p = 0; }
-  get full() { return this.bag.full(this.club); }
+  get full() { return this.bag.full(this.club) * this.keep; }
   /** Yards it would go now. */
   get yards() { return this.p * this.full; }
   /** One word for the last hit. */
@@ -177,6 +179,6 @@ export class Swing {
   }
   /** Where the feet belong for a ball at x, z. */
   stance(x: number, z: number, yaw: number): [number, number] { const [rx, rz] = this.me.reach(true), f = yaw - PI / 2; return [x + sin(f) * rx - cos(f) * rz, z + cos(f) * rx + sin(f) * rz]; }
-  end() { this.ready(); this.meter.hide(); this.me.take('putter', null); this.kind = ''; this.mesh?.geometry.dispose(); this.mesh = null; }
+  end() { this.ready(); this.keep = 1; this.meter.hide(); this.me.take('putter', null); this.kind = ''; this.mesh?.geometry.dispose(); this.mesh = null; }
 }
 void hypot;

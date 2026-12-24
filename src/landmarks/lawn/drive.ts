@@ -26,7 +26,7 @@ export const holdFor = (p: number) => (p <= 1 ? p * FULL : FULL + ((p - 1) / (OV
 /** A tap this near to the moment is a pure hit, in seconds. After the moment one is still heard for `LATE` seconds. No tap at all counts like one that is `NONE` off. */
 export const PURE = 0.02, LATE = 0.13, NONE = 0.17;
 
-/** What the ball lies on: share of the length that is left, and how much smaller the moment is and larger the spread. */
+/** What the ball lies on: share of the yards that is left, and how much smaller the moment is and larger the spread. */
 export interface Lie { name: string; keep: number; hard: number }
 export const TEE: Lie = { name: 'Tee', keep: 1, hard: 1 };
 
@@ -58,7 +58,7 @@ export class Bag {
   /** Hit a ball: share of a full swing, the tap (null: none), and a heading as the player uses it, 0 north, positive to the left. */
   strike(i: number, p: number, e: number | null, at: [number, number, number], yaw: number, lie: Lie = TEE, rnd: () => number = Math.random): Shot {
     const g = () => (rnd() + rnd() + rnd() + rnd() - 2) * 1.732, q = tapped(e ?? (rnd() < 0.5 ? -NONE : NONE), lie.hard, p);
-    return launch(CLUBS[i], at, this.speed(i, this.full(i) * p) * lie.keep * q.keep * (1 + g() * 0.006 * lie.hard), yaw - q.bend * 0.1 + g() * 0.004 * lie.hard, q.bend);
+    return launch(CLUBS[i], at, this.speed(i, this.full(i) * p * lie.keep) * q.keep * (1 + g() * 0.006 * lie.hard), yaw - q.bend * 0.1 + g() * 0.004 * lie.hard, q.bend);
   }
 }
 
