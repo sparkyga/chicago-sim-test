@@ -15,8 +15,8 @@ export function seaplanes(g: Game) {
   base(g); show(g);
   const [x, z] = [ASHORE.x, ASHORE.z], look = ASHORE.look;
   g.games.add(
-    { id: LANDING, name: 'Down on the star', say: (n) => `${n} of 100`, x, z, look, medals: [50, 78, 95] },
-    { id: STUNTS, name: 'Sixty seconds', say: (n) => `${n.toLocaleString('en-US')} points`, x, z, look, medals: [500, 1100, 1700] },
+    { id: LANDING, name: 'Down on the star', say: (n) => `${n} of 100`, x, z, look, medals: [50, 78, 95], top: 100 },
+    { id: STUNTS, name: 'Sixty seconds', say: (n) => `${n.toLocaleString('en-US')} points`, x, z, look, medals: [500, 1100, 1700], top: 2100 },
   );
   g.quests.add({ id: SOLO, name: 'First solo', what: `Fly the seaplane once around with ${TEACHER} at the jetty north of North Avenue Beach.`, xp: 150, x, z, look });
 

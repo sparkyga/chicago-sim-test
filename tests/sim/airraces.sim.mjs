@@ -7,6 +7,8 @@ import { layout } from '../../src/game/race';
 import { way } from '../../src/game/race/way';
 import { ENTRY, grade, MARK } from '../../src/landmarks/seaplanes/landing';
 import { Judge, PROGRAM } from '../../src/landmarks/seaplanes/stunts';
+import { card } from '../../src/ui/card';
+import { controls } from '../../src/game/pilot';
 import { showtime } from '../../src/landmarks/seaplanes/show';
 import { AFLOAT, ASHORE, JETTY } from '../../src/landmarks/seaplanes/sortie';
 
@@ -55,6 +57,8 @@ who.then(game); await new Promise((r) => setImmediate(r)); await pick(2); await 
 const land = (at, smart) => { const f = v().flight, n = game.store.data.counts['rounds:landing'] ?? 0; game.store.data.best.landing = 0; s.run(60, () => { const d = MARK.z - v().z, stop = (f.v * f.v) / 11.2; I.set('KeyC', !v().grounded && d < at); I.set('KeyS', v().grounded ? !smart || stop > d - 1 || d < 1 : d < at); if (!v().grounded) f.aimYaw = Math.PI + Math.max(-0.3, Math.min(0.3, (v().x - MARK.x) * -0.012)); return (game.store.data.counts['rounds:landing'] ?? 0) > n; }); I.set('KeyC', false); I.set('KeyS', false); s.run(1.6); return game.store.data.best.landing ?? 0; };
 const again = () => { I.set('KeyR', true); s.run(0.6); I.set('KeyR', false); s.run(0.2); }, tries = []; for (const [at, smart] of [[ENTRY, true], [ENTRY, false], [ENTRY + 90, true], [ENTRY - 110, true]]) { tries.push(land(at, smart)); again(); }
 t.ok(tries[0] >= 92 && tries[0] > tries[1] + 15 && tries[1] > 40 && tries[2] < 75 && tries[3] < 75, `from the blue gate with a feeling for the brake ${tries[0]} of 100, braking all the time ${tries[1]}, far too early ${tries[2]}, far too late ${tries[3]}`);
+{ const n0 = game.act.keys.length, open = !!card(game).on; land(ENTRY, true); const at = card(game).on?.title, few = game.act.keys.map((k) => k.code).join(); again(); t.ok(!open && at === 'Down on the star' && few === 'KeyR,KeyE,KeyV' && !card(game).on && game.act.keys.length === n0 && n0 > 3, `a round ends with the card and three keys (${few}), and the next one begins without the card`); }
+t.ok(controls(false, true).map((k) => k.name).join() === 'A,B,RT,LT' && controls(true, false).map((k) => k.code).join() === 'KeyQ,KeyS' && controls(false, false).some((k) => k.code === 'Space'), 'keyboard, phone and controller each get the names of their own buttons');
 I.set('KeyE', true); s.run(0.8); I.set('KeyE', false); await settle(() => !game.act && game.settled); t.ok(!G.riding, 'E held leaves');
 
 // Tricks: variety pays, repetition does not, a series is worth more than single ones, the beach has to see it, and whoever shows everything gets a reward.
