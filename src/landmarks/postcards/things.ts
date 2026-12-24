@@ -36,7 +36,7 @@ function hull(S: Shape, color: number) {
     if (s > 0) S.quad([X[i], K[i] + 0.055, W[i] * 0.5], [X[i + 1], K[i + 1] + 0.055, W[i + 1] * 0.5], [X[i + 1], K[i + 1] + 0.055, -W[i + 1] * 0.5], [X[i], K[i] + 0.055, -W[i] * 0.5], 0x9a7b55, M.BOARDS);
   }
   S.quad([X[0], K[0], -W[0] * 0.52], [X[0], K[0], W[0] * 0.52], [X[0], G[0], W[0]], [X[0], G[0], -W[0]], color, M.GLOSS, true);
-  for (const x of [-1.45, 0.05, 1.15]) S.box(x, 0.27, 0, 0.27, 0.035, x > 1 ? 1.02 : 1.24, 0xb08d60, M.PLANKS);
+  for (const [x, w] of [[-1.45, 0.98], [0.05, 1.18], [1.15, 0.90]]) S.box(x, 0.27, 0, 0.27, 0.035, w, 0xb08d60, M.PLANKS);
   for (const s of [1, -1]) S.box(-0.42, 0.44, s * 0.68, 0.07, 0.07, 0.03, IRON);
 }
 const SEAT = 0.29;
