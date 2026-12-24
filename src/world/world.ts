@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { C, RAISE, isWater } from './classes';
-import { CollisionWorld, inRing, stoop, type Post, type Prism, type Seg, type Solids } from './collision';
+import { CollisionWorld, inRing, slab, stoop, type Post, type Prism, type Seg, type Solids } from './collision';
 import { loadPack, type Arr } from './format';
 import type { Manifest } from './manifest';
 import { Pool } from './pool';
 import { Beyond, pieces } from './beyond';
 import { DeckGrid, type DeckPack } from './decks';
+import { HUNG } from './hung';
 import { LANDINGS } from './landings';
 import { treadAt, Walks } from './walk';
 import { Green } from './green';
@@ -20,7 +21,7 @@ import { bodies, CABINS, parkedDepth, parkedMaterial } from '../render/bodies';
 import { FAR_TREE, farTreeGeometry, geometry } from '../render/models';
 import { CARS } from './palette';
 import { Spread } from '../render/spread';
-import { U, facadeMaterial, farDeckMaterial, farGroundMaterial, farMaterial, farTreeMaterial, groundMaterial, propMaterial, waterMaterial } from '../render/materials';
+import { U, facadeMaterial, farDeckMaterial, farGroundMaterial, farMaterial, farTreeMaterial, groundMaterial, propMaterial, thinDepth, waterMaterial } from '../render/materials';
 
 export interface Chunk {
   i: number; j: number; x0: number; z0: number;
@@ -33,11 +34,13 @@ export interface Chunk {
   level: Level | null;
   decks: DeckGrid | null;
   buildings: number;
+  /** Front doors, four numbers each: x, z in chunk metres, the angle out, and how far one walks straight on. */
+  doors: Float32Array;
   raw: Record<string, Arr>;
   /** Street furniture, rails and railings: hidden far away, and without shadows at a middle distance. */
   props: THREE.Mesh | null;
-  /** Front doors, four numbers each: x, z in chunk metres, the angle out, and how far one walks straight on. */
-  doors: Float32Array;
+  /** Walls and roofs, and how much of their index is left once cornices, crests and awnings are too far away to see. */
+  walls: { g: THREE.BufferGeometry; mesh: THREE.Mesh; shell: number; all: number } | null;
   /** One matrix per tree, column-major, in chunk metres. `onChunk` callbacks may still change them. Species: `world.grove.kinds(world.key(i, j))`. */
   trees: Float32Array;
 }
@@ -47,7 +50,7 @@ export interface Floor { y: number; cls: number; kind: 'ground' | 'water' | 'roo
 
 interface NearResult {
   ground: GroundGeo; facades: FacadeGeo | null; props: ShapeGeo; trees: Instances; cars: { set: Instances; box: Float32Array };
-  decks: DeckPack | null; keep: Record<string, Arr>; posts: Float32Array; steps: Float32Array; doors: Float32Array; ms: number;
+  decks: DeckPack | null; keep: Record<string, Arr>; posts: Float32Array; steps: Float32Array; doors: Float32Array; pads: Float32Array; ms: number;
 }
 interface NearResult extends Grown {}
 
@@ -77,7 +80,14 @@ export class World {
   readonly play: Float32Array;
   /** How far the playable area reaches: least x, greatest x, least z, greatest z. */
   readonly span: [number, number, number, number];
-  private mat = { ground: groundMaterial(), water: waterMaterial(), facade: facadeMaterial(), prop: propMaterial(), car: parkedMaterial(), far: farMaterial(), farTree: farTreeMaterial(), farDeck: farDeckMaterial() };
+  private mat = { ground: groundMaterial(), water: waterMaterial(), facade: facadeMaterial(), big: facadeMaterial(true), prop: propMaterial(true), car: parkedMaterial(), far: farMaterial(), farTree: farTreeMaterial(), farDeck: farDeckMaterial() };
+  /** Railings throw no shadow: solid sheets would, for the sun. */
+  private bars = thinDepth();
+  /** Gets the graphics chip ready for something in the background, see main.ts. The programs for walls are the longest ones, so they are asked for
+   *  before the first chunk is there, and walls are only shown once they are done. Otherwise the page would stand still for as long. */
+  warm: ((o: THREE.Object3D) => Promise<unknown>) | null = null;
+  /** 0 not asked for, 1 under way, 2 there. */
+  private walled = 0;
   private farTree = farTreeGeometry();
   /** The city around the map. Loads by itself once `beyond.load()` was called. */
   readonly beyond = new Beyond(this);
@@ -195,7 +205,7 @@ export class World {
     let n = 0;
     const one = async () => {
       for (let f = todo.shift(); f; f = todo.shift()) {
-        const r = await this.pool.run<{ boxes: BoxGeo; trees: { pos?: Float32Array; dat?: Float32Array }; m: Record<string, number> }>({ type: 'far', url: this.abs(`far/${f[0]}_${f[1]}.bin`) }).catch((e) => { console.error(`far ${f[0]},${f[1]}:`, e); return null; });
+        const r = await this.pool.run<{ boxes: BoxGeo; trees: { pos?: Float32Array; dat?: Float32Array }; m: Record<string, number> }>({ type: 'far', url: this.abs(`far/${f[0]}_${f[1]}.bin`), looks: this.abs('houses.bin') }).catch((e) => { console.error(`far ${f[0]},${f[1]}:`, e); return null; });
         this.onLoad(OVER + ((1 - OVER) * ++n) / all);
         if (!r) continue; // a gap on the horizon is better than no game
         const mesh = this.farHouses(r.boxes);
@@ -263,9 +273,15 @@ export class World {
     if (done) this.attach(done.k, done.r);
     const out = this.radius + KEEP, thin = U.uLeaf.value < 0.97;
     if (this.mat.farTree.alphaToCoverage !== thin) { this.mat.farTree.alphaToCoverage = thin; this.mat.farTree.needsUpdate = true; }
+    // Walls: less behind the windows for phones, and wreaths and lights only in their weeks.
+    const deco = U.uDeco.value > 0;
+    for (const F of [this.mat.facade, this.mat.big]) if (this.lite !== !!F.defines?.LITE || deco !== !!F.defines?.DECO && F === this.mat.facade) { F.defines = { ...(F === this.mat.big ? { BIG: 1 } : deco ? { DECO: 1 } : {}), ...(this.lite ? { LITE: 1 } : {}) }; F.needsUpdate = true; }
+    if (!this.walled && (!this.warm || U.uDeco.value >= 0)) this.prepare();
     for (const [k, c] of this.chunks) {
       const d = this.dist(c.i, c.j);
-      if (d > out) this.detach(k); else if (c.props) { c.props.visible = d < (this.lite ? 260 : 520); c.props.castShadow = d < (this.lite ? 30 : 90); }
+      if (d > out) { this.detach(k); continue; }
+      if (c.walls) c.walls.g.setDrawRange(0, d < (this.lite ? 90 : 240) ? c.walls.all : c.walls.shell);
+      if (c.props) { c.props.visible = d < (this.lite ? 260 : 520); c.props.castShadow = d < (this.lite ? 30 : 90); }
     }
     U.uThin.value = this.lite ? 1.25 : 1;
     this.cars.set(this.lite ? LITE.cars : FULL.cars, 1); this.cars.update(x, z);
@@ -284,6 +300,17 @@ export class World {
       want.sort((a, b) => a[0] - b[0]);
       for (const [, i, j] of want.slice(0, this.pool.free)) this.request(i, j);
     }
+  }
+
+  private prepare() {
+    const go = () => { if (this.walled === 2) return; this.walled = 2; for (const c of this.chunks.values()) if (c.walls) c.walls.mesh.visible = true; };
+    if (!this.warm) { go(); return; }
+    this.walled = 1;
+    const g = new THREE.BufferGeometry(), o = new THREE.Group();
+    for (const [k, n] of [['position', 3], ['normal', 3], ['color', 4], ['wuv', 4], ['inf', 4], ['lk', 4]] as const) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(n * 3), n));
+    for (const m of [this.mat.facade, this.mat.big]) { const q = new THREE.Mesh(g, m); q.receiveShadow = q.castShadow = true; o.add(q); }
+    this.warm(o).then(go, go);
+    setTimeout(go, 20000);
   }
 
   /** What depends on the camera: trees, yards, small plants and snow. Once before every picture. */
@@ -313,6 +340,8 @@ export class World {
   /** Lower the mapped building that stands on a spot to `top` metres above the lake, or leave it out when `top` is 0.
    *  For wrong heights and for buildings that are gone. Call it while the module registers. */
   cut(x: number, z: number, top = 0) { this.cuts.push([x, z, top]); }
+  /** The mapped building at a spot is a walkway between two houses: it hangs over the street, from `under` to `top`. The map builds everything from the ground. */
+  hang(x: number, z: number, under: number, top: number) { this.cuts.push([x, z, top, under]); }
   private pens: { ring: Float32Array; box: number[]; out: [number, number, number] }[] = [];
   /** An enclosure nobody is put into, such as a yard of animals: its outline as world [x, z] corners, and where people are let out
    *  of it (x, z, yaw). Teleports, R and vehicles that are called stay out. Call it while the module registers. */
@@ -345,10 +374,15 @@ export class World {
   /** Cut the ground down to `top(x, z)` metres wherever it is higher inside a box of world x0, z0, x1, z1, before streets, trees, cars and lamps
    *  are put on it. The survey knows a height every two metres, which turns upright walls into slopes and bridges into hills. Call it while the module registers. */
   lower(box: [number, number, number, number], top: (x: number, z: number) => number) { this.caps.push({ box, top }); }
-  private levels: { ring: [number, number][]; line: [number, number, number, number]; y: [number, number][] }[] = [];
+  private lifts: { box: [number, number, number, number]; low: (x: number, z: number) => number }[] = [];
+  /** The opposite of `lower`: fill the ground up to `low(x, z)` metres where it is deeper inside a box of world x0, z0, x1, z1. For streets that the survey let sink into a trench or a
+   *  tunnel beside them. After `lower`, so that both may be asked for at one place. */
+  raise(box: [number, number, number, number], low: (x: number, z: number) => number) { this.lifts.push({ box, low }); }
+  private levels: { ring: [number, number][]; line: [number, number, number, number]; y: [number, number][]; was?: number[][]; to?: number[] }[] = [];
   /** Straighten the mapped bridge deck inside a ring: its height follows a profile, given as [metres, height] along a line from
-   *  (x0, z0) to (x1, z1). Where the survey took a truss or an arch for the road. Call it while the module registers. */
-  level(ring: [number, number][], line: [number, number, number, number], y: [number, number][]) { this.levels.push({ ring, line, y }); }
+   *  (x0, z0) to (x1, z1). Where the survey took a truss or an arch for the road. `was` is what the slab measures on the map, two cross-sections of
+   *  [along, outer left, left curb, right curb, outer right], and `to` where these four lines belong. Call it while the module registers. */
+  level(ring: [number, number][], line: [number, number, number, number], y: [number, number][], was?: number[][], to?: number[]) { this.levels.push({ ring, line, y, was, to }); }
   private saplings: number[][] = [];
   /** A tree of a module's own, with its height and the radius of its crown. Its species follows from place and measures like that of a mapped one (`speciesAt` in
    *  render/species.ts): most broad ones under 6.5 m are crab apples. `clearing` does not touch it. Call it while the module registers. */
@@ -369,7 +403,8 @@ export class World {
     const s = this.man.chunk, x0 = this.man.x0 + i * s, z0 = this.man.z0 + j * s;
     const clear = this.clearings.filter((c) => c.box[0] < x0 + s && c.box[1] > x0 && c.box[2] < z0 + s && c.box[3] > z0).map((c) => ({ what: c.what, y: c.y, ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
     for (const p of this.pens) if (p.box[0] < x0 + s && p.box[1] > x0 && p.box[2] < z0 + s && p.box[3] > z0) clear.push({ what: PEN, y: undefined, ring: p.ring.map((v, i) => v - (i % 2 ? z0 : x0)) }); // pens have a ground of their own
-    const cut = this.cuts.filter((c) => c[0] > x0 - 90 && c[0] < x0 + s + 90 && c[1] > z0 - 90 && c[1] < z0 + s + 90).map((c) => [c[0] - x0, c[1] - z0, c[2]]);
+    const cut = this.cuts.filter((c) => c[0] > x0 - 90 && c[0] < x0 + s + 90 && c[1] > z0 - 90 && c[1] < z0 + s + 90).map((c) => [c[0] - x0, c[1] - z0, c[2], c[3] ?? -1]);
+    const hung = HUNG.filter((c) => c[0] > x0 - 90 && c[0] < x0 + s + 90 && c[1] > z0 - 90 && c[1] < z0 + s + 90).map((c) => [c[0] - x0, c[1] - z0, c[2] ?? 0]);
     const grade = this.grades.map((g) => ({ under: g.under, path: g.path.filter((q) => q[0] > x0 - 5 && q[0] < x0 + s + 5 && q[1] > z0 - 5 && q[1] < z0 + s + 5).map((q) => [q[0] - x0, q[1] - z0, ...q.slice(2)]) })).filter((g) => g.path.length);
     const float = this.afloat(x0, z0), plant = this.saplings.filter(([x, z]) => x >= x0 && x < x0 + s && z >= z0 && z < z0 + s).map(([x, z, h, r]) => [x - x0, z - z0, h, r]);
     const face = this.faces.filter((c) => c[0] > x0 - 2 && c[0] < x0 + s + 2 && c[1] > z0 - 2 && c[1] < z0 + s + 2).map((c) => [c[0] - x0, c[1] - z0, c[2]]);
@@ -379,8 +414,13 @@ export class World {
       cap ??= new Int16Array(129 * 129).fill(32767);
       for (let v = Math.max(0, Math.ceil((b[1] - z0) / 2)); v <= Math.min(128, (b[3] - z0) / 2); v++) for (let u = Math.max(0, Math.ceil((b[0] - x0) / 2)); u <= Math.min(128, (b[2] - x0) / 2); u++) cap[v * 129 + u] = Math.min(cap[v * 129 + u], top(x0 + u * 2, z0 + v * 2) * 100);
     }
-    const level = this.levels.filter((c) => c.ring.some(([x, z]) => x > x0 - 90 && x < x0 + s + 90 && z > z0 - 90 && z < z0 + s + 90)).map((c) => ({ y: c.y, line: c.line.map((v, n) => v - (n % 2 ? z0 : x0)), ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
-    this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), size: s, clear, cut, grade, level, cap, face, land, float, plant })
+    let lift: Int16Array | undefined;
+    for (const { box: b, low } of this.lifts) if (b[0] < x0 + s && b[2] > x0 && b[1] < z0 + s && b[3] > z0) {
+      lift ??= new Int16Array(129 * 129).fill(-32768);
+      for (let v = Math.max(0, Math.ceil((b[1] - z0) / 2)); v <= Math.min(128, (b[3] - z0) / 2); v++) for (let u = Math.max(0, Math.ceil((b[0] - x0) / 2)); u <= Math.min(128, (b[2] - x0) / 2); u++) lift[v * 129 + u] = Math.max(lift[v * 129 + u], low(x0 + u * 2, z0 + v * 2) * 100);
+    }
+    const level = this.levels.filter((c) => c.ring.some(([x, z]) => x > x0 - 90 && x < x0 + s + 90 && z > z0 - 90 && z < z0 + s + 90)).map((c) => ({ y: c.y, was: c.was, to: c.to, line: c.line.map((v, n) => v - (n % 2 ? z0 : x0)), ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
+    this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), chunk: k, looks: this.abs('houses.bin'), size: s, clear, cut, hung, grade, level, cap, lift, face, land, float, plant })
       .then((r) => this.ready.push({ k, r }))
       .catch((e) => {
         this.loading.delete(k);
@@ -398,7 +438,7 @@ export class World {
     if (this.dist(i, j) > this.radius + KEEP) return;
     const x0 = this.man.x0 + i * s, z0 = this.man.z0 + j * s, group = new THREE.Group();
     group.position.set(x0, 0, z0);
-    const own = (g: THREE.BufferGeometry, m: THREE.Material, cast: boolean) => {
+    const own = (g: THREE.BufferGeometry, m: THREE.Material | THREE.Material[], cast: boolean) => {
       g.computeBoundingSphere();
       const mesh = new THREE.Mesh(g, m);
       mesh.receiveShadow = true;
@@ -409,6 +449,7 @@ export class World {
     // Ground and water reach two centimetres over the next block. Edge to edge the sky would shine through the seam.
     const lap = (m: THREE.Mesh) => { m.scale.x = m.scale.z = 1 + 0.04 / s; m.position.x = m.position.z = -0.02; };
     const G = r.ground, F = r.facades;
+    let walls: Chunk['walls'] = null;
     if (G.idx.length) {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(G.pos, 3));
@@ -431,10 +472,17 @@ export class World {
       g.setAttribute('color', new THREE.BufferAttribute(F.col, 4, true));
       g.setAttribute('wuv', new THREE.BufferAttribute(F.uv, 4));
       g.setAttribute('inf', new THREE.BufferAttribute(F.inf, 4));
+      g.setAttribute('lk', new THREE.BufferAttribute(F.lk, 4));
       g.setIndex(new THREE.BufferAttribute(F.idx, 1));
-      own(g, this.mat.facade, true).position.set(s / 2, 0, s / 2);
+      if (F.big) g.addGroup(0, F.big, 1);
+      if (F.idx.length > F.big) g.addGroup(F.big, F.idx.length - F.big, 0);
+      const mesh = own(g, [this.mat.facade, this.mat.big], true);
+      mesh.position.set(s / 2, 0, s / 2);
+      mesh.visible = this.walled === 2;
+      walls = { g, mesh, shell: F.shell, all: F.idx.length };
     }
     const props = r.props.idx.length ? own(geometry(r.props), this.mat.prop, true) : null;
+    if (props) props.customDepthMaterial = this.bars;
     this.green.add(k, r, x0, z0, group);
     this.cars.add(k, r.cars.set, x0, z0);
     this.root.add(group);
@@ -443,6 +491,7 @@ export class World {
     const B = r.cars.box;
     for (let q = 0; q < B.length; q += 5) solids.prisms.push(...carPrisms(x0 + B[q], z0 + B[q + 1], B[q + 2], B[q + 3], B[q + 4]));
     for (let q = 0; q < r.steps.length; q += 6) solids.prisms.push(...stoop(x0 + r.steps[q], z0 + r.steps[q + 1], r.steps[q + 2], r.steps[q + 3], r.steps[q + 4], r.steps[q + 5]));
+    for (let q = 0, g = r.pads; q < g.length; q += 9) solids.prisms.push(slab(x0 + g[q], z0 + g[q + 1], g[q + 2], g[q + 3], g[q + 4], g[q + 5], g[q + 6], g[q + 7], g[q + 8]));
     for (let q = 0; q < r.posts.length; q += 5) solids.posts.push({ x: x0 + r.posts[q], z: z0 + r.posts[q + 1], r: r.posts[q + 2], y0: r.posts[q + 3], y1: r.posts[q + 4] } as Post);
     if (r.decks) for (let q = 0, g = r.decks.segs; q < g.length; q += 6) {
       const ax = x0 + g[q], az = z0 + g[q + 1], bx = x0 + g[q + 2], bz = z0 + g[q + 3];
@@ -452,7 +501,7 @@ export class World {
     this.collision.add(solids);
     const float = this.afloat(x0, z0);
     const c: Chunk = {
-      i, j, x0, z0, group, solids, props, trees: r.trees.m, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
+      i, j, x0, z0, group, solids, props, walls, trees: r.trees.m, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
       cls: (r.keep.cls as Uint8Array) ?? null, pl: (r.keep.pl as Int16Array) ?? null,
       doors: r.doors, H: new HeightGrid(r.keep.hgt as Int16Array), level: float.length ? docked(float) : null, decks: r.decks && new DeckGrid(r.decks, x0, z0),
     };
@@ -483,6 +532,7 @@ export class World {
 
   /** True when every chunk within r of the point is on screen. */
   isReady(x: number, z: number, r = 60) {
+    if (this.walled === 1) return false;
     const s = this.man.chunk;
     const [i0, j0] = this.cell(x - r, z - r), [i1, j1] = this.cell(x + r, z + r);
     for (let j = j0; j <= j1; j++)
@@ -737,7 +787,7 @@ function byteTexture(a: Uint8Array, w: number, h: number) {
 }
 
 /** A parked car as it is drawn (render/bodies.ts): its body up to the windows, and the cabin on top of it. One can stand on either. */
-function carPrisms(x: number, z: number, a: number, y: number, type: number): Prism[] {
+export function carPrisms(x: number, z: number, a: number, y: number, type: number): Prism[] {
   const c = Math.cos(a), s = Math.sin(a), { x: X, belt, roof, half } = CABINS[type], l = CARS[type][0] / 2, box = (x0: number, x1: number, w: number, z0: number, z1: number): Prism => {
     const r = new Float32Array(8);
     [[x1, w], [x1, -w], [x0, -w], [x0, w]].forEach(([p, q], i) => { r[i * 2] = x + p * c + q * s; r[i * 2 + 1] = z - p * s + q * c; });
@@ -767,7 +817,7 @@ function makePrisms(a: Record<string, Arr>, cx: number, cz: number): Prism[] {
         rings.push(f);
       }
       // On a slope the wall goes down to the lowest ground, as it is drawn.
-      const z1 = pz1[q] * 0.01, canopy = bstyle[b] === 15, foot = q === bp0[b] || pz0[q] <= bgmed[b] + 40 ? Math.min(bbase[b], bgmed[b]) * 0.01 - 0.5 : pz0[q] * 0.01;
+      const z1 = pz1[q] * 0.01, canopy = bstyle[b] === 15, foot = pz0[q] <= bgmed[b] + (q === bp0[b] ? 200 : 40) ? Math.min(bbase[b], bgmed[b]) * 0.01 - 0.5 : pz0[q] * 0.01;
       out.push({ minX, minZ, maxX, maxZ, z0: canopy ? z1 - 0.5 : foot, z1, rings, roof: roofParams(a as never, q, cx, cz), style: bstyle[b] });
     }
   }

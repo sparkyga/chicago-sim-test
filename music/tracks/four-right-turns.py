@@ -6,6 +6,7 @@ two meet in the middle and change places. At home one stops, and whoever was beh
 from studio import *
 
 t = Track("Four Right Turns", bpm=88, key="C lydian", meter=7, seed=4, loud=-20.5, where="home busy park:.7 lake:.6 river:.7", hour="night late gold:.5 day:.3", after=60, line="And back where you started, more or less")
+t.quality = 6
 
 WAY = ["Cmaj13", "D69/C", "Cmaj13", "G5", "Ebmaj13", "Bb5", "F#maj13", "G#69/F#", "F#maj13", "Db5", "Amaj13", "E5"]
 MORE = [{"G5": "G6sus2", "Bb5": "Bb6sus2", "Db5": "Db69", "E5": "E6sus2"}.get(c, c) for c in WAY]  # with somebody else on the sidewalk
@@ -80,7 +81,7 @@ b.roots(TWO, STOP, 33, .5, long=.7).note(STOP, "e2", 12, .4).roots(BACK, BOTH, 3
 
 # A window on the far side: somebody plays an old record, in a time of its own.
 r = t.part("window", "cello", level=-11, mute=0.3, hall=-8, pan=0.5, fx=[width(0), tone(("low", 420, -16), ("high", 2300, -16)), tape(wow=0.7, age=0.5)])
-SONG = line("a#3:2/3 b3:1/3 g#3:2/3 a#3:1/3 f#4:2 | g#3:2/3 a#3:1/3 g3:2/3 g#3:1/3 e#4:2 | f#3:2/3 g#3:1/3 e#3:2/3 f#3:1/3 d#4:2").slow(66 / 88 * 1.78)
+SONG = line("a#3:2/3 a3:1/3 a#3:2/3 b3:1/3 f#4:2 | g#3:2/3 g3:1/3 g#3:2/3 a#3:1/3 e#4:2 | f#3:2/3 e#3:1/3 f#3:2/3 g#3:1/3 d#4:2").slow(66 / 88 * 1.78)
 r.play(TWO + 6.6, SONG, v=(.4, .5, .36), up=12)
 t.allow(TWO + 6, TWO + 10, "the record in the window does not know what we play")
 

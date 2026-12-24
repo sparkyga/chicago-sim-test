@@ -3,6 +3,7 @@ off-beats and answers itself. Twice the drums let go (bars 24 and 56) as when a 
 from studio import *
 
 t = Track("Full Ahead", bpm=126, key="A dorian", seed=126, loud=-16, kind="groove", where="water lake:.6", doing="race", line="For when somebody drops a flag")
+t.quality = 6
 
 A = "| Am9 | . | Fmaj9 | G6 |"
 B = "| Dm9 | Em7 | Fmaj9 | G6 |"
@@ -54,8 +55,8 @@ for a, b in ((0, 24), (28, 56)):
         keys.comp(i, i + 1, CHOP[i % 2], 4, 53, 72, v=.86)
 keys.hold(24, 28, 4, 53, 72, v=.6).hold(56, 60, 4, 53, 72, v=.6).hold(76, 78, 4, 53, 72, v=.7)
 
-HOOK = line("e5:.75 g5 a5:1 -:.5 g5:.5 c5 | -:.25 e5:.75 d5 g5:1.25 -:.5 e5:.5 | a5:.75 g5 e5:1 -:.5 c5:.5 d5 | -:.25 b4:.75 d5 g5:1.25 -:1")
-TURN = line("a5:.75 f5 d5:1 -:.5 e5:.5 f5 | -:.25 g5:.75 e5 b4:1.25 -:.5 d5:.5 | e5:.75 g5 a5:1 -:.5 c6:.5 a5 | -:.25 b5:.75 g5 d5:1.25 -:1")
+HOOK = line("a5:.75 e5 g5:1 -:.5 c5:.5 e5 | -:.25 c5:.75 d5 g5:1.25 -:.5 e5:.5 | a5:.75 g5 e5:1 -:.5 c5:.5 d5 | -:.25 b4:.75 d5 g5:1.25 -:1")
+TURN = line("a5:.75 f5 d5:1 -:.5 e5:.5 f5 | -:.25 g5:.75 e5 b4:1.25 -:.5 d5:.5 | e5:.75 a5 g5:1 -:.5 c6:.5 a5 | -:.25 b5:.75 g5 d5:1.25 -:1")
 pl = t.part("pluck", level=0, hall=-9, echo=-9, fx=[ducks(0.15)])
 pl.play(4, HOOK, v=.62).play(8, HOOK, v=.7).play(12, HOOK.cut(0, 8) + TURN.cut(8, 16), v=.72)
 pl.play(16, TURN, v=.74).play(20, TURN, v=.78)

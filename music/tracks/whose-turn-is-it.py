@@ -5,6 +5,7 @@ end nobody takes the last turn."""
 from studio import *
 
 t = Track("Whose Turn Is It", bpm=138, key="G dorian", meter=3, seed=6, loud=-18, kind="groove", swing=0.6, hour="night gold:.8 late:.7 day:.3 dawn:.3", doing="game", line="After you. No, after you")
+t.quality = 6
 
 VERSE = "| Gm9 | . | Am7 | . | Bbmaj9 | . | Fmaj9/A | . | Gm9 | . | Am7 | . | Ebmaj9 | . | Dm7 | . |"
 ONE, TWO, TALK, HUSH, BASS, FIT, LAST = 4, 20, 36, 48, 56, 72, 88
@@ -30,12 +31,12 @@ g = t.part("guitar", level=-1, room=-13, hall=-11, pan=-0.24, spread=0.15, tone=
 
 # Turns: four bars each. Twos go across the bar lines, threes sit on them.
 V1, V2 = "d5:2 f5 e5 c5:4 -:2", "d5:2 f5 g5 e5:4 -:2"
-G1, G2 = "bb4:1 c5 d5 | f5:3 | c5:1 e5 d5 | a4:3", "g5:1 f5 eb5 | d5:3 | c5:1 a4 g4 | f4:3"
+G1, G2 = "bb4:1 d5 c5 | f5:3 | e5:1 c5 d5 | a4:3", "g5:1 f5 eb5 | d5:3 | c5:1 a4 g4 | f4:3"
 v.play(ONE, V1, v=(.46, .52, .44)).play(ONE + 8, V2, v=(.48, .56, .46))
 g.play(ONE + 4, G1, v=(.48, .54, .44)).play(ONE + 12, G2, v=(.52, .5, .42))
 # Too early, each time.
 v.play(TWO, "d5:2 f5 e5 c5 a4 -", v=(.5, .54, .46)).play(TWO + 7, "g4:1 a4 c5 d5:2 f5 g5 e5:4 -:2", v=(.46, .56, .48))
-g.play(TWO + 3, "c5:1 bb4 a4 | bb4:1 c5 d5 | f5:3 | c5:1 e5 d5 | a4:3", v=(.48, .56, .46)).play(TWO + 11, "e4:1 g4 a4 | g5:1 f5 eb5 | d5:3 | c5:1 a4 c5 | d5:3", v=(.48, .56, .5))
+g.play(TWO + 3, "c5:1 bb4 a4 | bb4:1 d5 c5 | f5:3 | e5:1 c5 d5 | a4:3", v=(.48, .56, .46)).play(TWO + 11, "e4:1 g4 a4 | g5:1 f5 eb5 | d5:3 | c5:1 a4 c5 | d5:3", v=(.48, .56, .5))
 # Both at once, up and up.
 v.play(TALK, "g5:2 d5 bb4 a4 c5 d5 bb4 d5 f5 c5 e5 g5 d5 f5 a5 g5 bb5:4", v=(.48, .66))
 g.play(TALK, "g4:1 f4 eb4 | d4:3 | a4:1 g4 f4 | d4:3 | bb4:1 a4 g4 | f4:3 | c5:1 a4 g4 | e4:3 | d5:1 c5 bb4 | a4:3 | f5:1 d5 c5 | bb4:2.4 -:.6", v=(.48, .66))
@@ -61,12 +62,12 @@ for i, (a, c) in enumerate((("g4", "d5"), ("f4", "c5"), ("eb4", "bb4"), ("e4", "
 
 # Each as the other did, and then both as they are.
 v.play(FIT, V1, v=(.52, .58, .48)), g.play(FIT, "bb4:2 d5 c5 e4:4 -:2", v=(.48, .54, .44))
-g.play(FIT + 4, G1, v=(.52, .58, .46)), v.play(FIT + 4, "d5:1 e5 f5 | a5:3 | e5:1 g5 f5 | c5:3", v=(.52, .6, .48))
+g.play(FIT + 4, G1, v=(.52, .58, .46)), v.play(FIT + 4, "d5:1 f5 e5 | a5:3 | g5:1 e5 f5 | c5:3", v=(.52, .6, .48))
 v.play(FIT + 8, "d5:2 f5 g5 e5:4 -:2 g5:2 d5 bb4 a4 c5 f5", v=(.56, .62, .5))
 g.play(FIT + 8, "bb4:1 a4 g4 | d4:3 | c5:1 a4 g4 | e4:3 | g4:1 f4 eb4 | d4:3 | f4:1 e4 c4 | a3:3", v=(.52, .56, .46))
 # Nobody.
 v.play(LAST, "d5:2 f5 e5 -:6", v=(.46, .42)).play(LAST + 8, "d5:2 f5 e5:5", v=(.38, .3))
-g.play(LAST + 4, "bb4:1 c5 d5 | -:3", v=(.42, .38))
+g.play(LAST + 4, "bb4:1 d5 c5 | -:3", v=(.42, .38))
 
 # Behind them.
 p = t.part("piano", level=-8, felt=0.5, room=-13, hall=-12, pan=0.06, spread=0.2)

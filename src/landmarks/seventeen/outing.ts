@@ -91,7 +91,7 @@ export class Outing {
   private offer() {
     const { g, scene: C, s } = this; if (this.phase !== 'waits' || g.act || (!g.garage.walking && !C.reach) || !this.free) return;
     const d = hypot(P(g).x - s.stand[0], P(g).z - s.stand[1]), ok = C.reach ? C.reach(this) : (this.near < s.reach || d < 2) && Math.abs(P(g).y - this.y) < 3.2;
-    if (ok) g.prompts.offer({ label: this.asleep ? 'Say hello, quietly' : 'Say hello', dist: C.first ? 0.02 : C.reach ? 2.4 : min(2.4, this.near * 0.35), act: () => this.hello() });
+    if (ok) g.prompts.offer({ label: this.asleep ? 'Say hello, quietly' : 'Say hello', dist: C.first ? 0.02 : C.reach ? 2.4 : min(2.4, this.near * 0.35), act: () => this.hello(), ...(g.garage.walking ? {} : { key: 'KeyC', keyName: 'C' }) });
   }
   /** Scenes may hold back: a game is on, a film is running. */ free = true;
   /** Close enough for a wave of the hand. */

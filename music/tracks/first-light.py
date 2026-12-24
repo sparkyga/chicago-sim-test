@@ -1,9 +1,10 @@
-"""First Light. The lake before anybody is up. A felt piano asks one question: two short notes that fall, a leap, a long one that hangs, and a step down that comes late.
+"""First Light. The lake before anybody is up. A felt piano asks one question: two short notes that fall, a long one far above them that hangs, and a step down that comes late.
 It is asked three times, each time a step higher, and answered by falling. When the sun is up (bar 16) a cello asks it over light on the
 water, and once at the very top (bar 28). At the end the question loses its answer, then its last note."""
 from studio import *
 
 t = Track("First Light", bpm=60, key="D lydian", seed=11, where="lake water:.6 park:.4", hour="dawn day:.35", sky="clear cloud fog", doing="walk fish", line="The lake, before anybody is up")
+t.quality = 6
 t.breathe(4, 0.05)
 t.tempo((0, 57), (15, 59), (17, 64), (30, 62), (33, 57), (42, 48))
 
@@ -17,8 +18,8 @@ t.section("question", 32)
 t.chords("| Dmaj9 | . | E/D | . | Bm11 | . | Dmaj7#11 | . | Dmaj9 | . |")
 
 p = t.part("felt", level=0, pedal=True, room=-15, hall=-8)
-p.play(0, "b4:1 f#4 e5:3 d5:2 -:1 | c#5:1 g#4:1.5 f#5:2.5 e5:2 -:1 | c#5:1 a4 g#5:4 f#5:2 | -:1 e5:1 c#5 b4:2 a4:2 -:1", v=(.4, .56, .4))
-p.play(8, "b4:1 f#4 e5:1.5 f#5:.5 e5:2 d5:1 -:1 | c#5:1 g#4 f#5:3 e5:1.5 b4:.5 -:1 | c#5:1 a4 g#5:2 a5:1 g#5:.5 f#5:1.5 -:1 | -:1 e5:1 f#5 d5:1.5 c#5:.5 b4:2 -:1", v=(.42, .62, .44))
+p.play(0, "b4:1 f#4 e5:3 d5:2 -:1 | c#5:1 g#4:1.5 f#5:2.5 e5:2 -:1 | d5:1 a4 g#5:4 f#5:2 | -:1 e5:1 c#5 b4:2 a4:2 -:1", v=(.4, .56, .4))
+p.play(8, "b4:1 f#4 e5:1.5 f#5:.5 e5:2 d5:1 -:1 | c#5:1 g#4 f#5:3 e5:1.5 b4:.5 -:1 | d5:1 a4 g#5:2 a5:1 g#5:.5 f#5:1.5 -:1 | -:1 e5:1 f#5 d5:1.5 c#5:.5 b4:2 -:1", v=(.42, .62, .44))
 # Light on the water: six notes that go round in bars of eight, so they never fall the same way twice.
 w = t.part("water", "felt", level=-8, pedal=True, room=-16, hall=-6, spread=0.5)
 w.arp(16, 24, "0 2 1 3 - 1", 0.5, 4, 69, 86, v=(.26, .4))
@@ -36,8 +37,8 @@ for bar, what, v in (
     l.play(bar, what, v=v)
 
 c = t.part("cello", level=0, room=-16, hall=-6, pan=0.05)
-c.play(16, "f#4:1 c#4 b4:3 a4:2 -:1 | f#4:2 e4:1 c#4:3 -:2 | -:4 | c#4:1 a3 g#4:2 | f#4:4 | -:1 b3 d4 f#4", v=(.4, .55, .5))
-c.play(24, "e4:1 a4 c#5:3 b4:2 -:1 | a4:1.5 g#4:.5 f#4:3 e4:2 -:1 | g#4:1 e4 d#5:2 | c#5:3 -:1 | a3:2 d4 b3:3 -:1", v=(.56, .58, .66, .5, .36))  # the question once more, on top, with the only d sharp there is
+c.play(16, "f#4:1 c#4 b4:3 a4:2 -:1 | f#4:2 e4:1 c#4:3 -:2 | -:4 | e4:1 b3 g#4:2 | f#4:4 | -:1 b3 d4 f#4", v=(.4, .55, .5))
+c.play(24, "a4:1 e4 c#5:3 b4:2 -:1 | a4:1.5 g#4:.5 f#4:3 e4:2 -:1 | b4:1 f#4 d#5:2 | c#5:3 -:1 | a3:2 d4 b3:3 -:1", v=(.56, .58, .66, .5, .36))  # the question once more, on top, with the only d sharp there is
 # Violas under the cello, two notes that hardly move, and one high violin note above it all while it is brightest.
 s = t.part("strings", level=-8, a=2.2, d=3.0, hall=-4, spread=0.4, pan=0.1)
 s.play(16, "e3+b3:8 f#3+a3:8 e3+b3:8 f#3+a3:4 f#3+b3:4 e3+b3:8 f#3+a3:8 g#3+b3:4 a3+c#4:4 f#3:8", v=(.35, .5, .6, .6, .4))

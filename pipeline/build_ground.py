@@ -26,6 +26,18 @@ CELL, MARGIN, GRIDS = 8.0, 24.0, 0.02
 G = {}
 
 
+def smooth_shore(ras):
+    """A single cell of lake with land on three sides is a slip of the raster: the quay as it is drawn has no such notch, and one would swim in it."""
+    land = (ras != K.LAKE) & (ras != K.NONE)
+    p = np.pad(ras, 1)
+    side = np.stack([p[:-2, 1:-1], p[2:, 1:-1], p[1:-1, :-2], p[1:-1, 2:]])
+    firm = np.pad(land, 1)
+    firm = np.stack([firm[:-2, 1:-1], firm[2:, 1:-1], firm[1:-1, :-2], firm[1:-1, 2:]]) & ~np.isin(side, K.WATER)
+    r, c = np.nonzero((ras == K.LAKE) & (firm.sum(0) >= 3))
+    ras[r, c] = side[firm.argmax(0)[r, c], r, c]
+    return ras
+
+
 def strips():
     """A house right at the roadway still has a sidewalk: the two metres in front of it, where that leaves the street
     wide enough. Not for what spans a street, such as a station on a viaduct."""
@@ -284,7 +296,7 @@ def chunk(job):
         res[name + "xy"] = np.stack([(uq >> np.uint64(24)) & np.uint64(65535), (uq >> np.uint64(8)) & np.uint64(65535)], 1).astype(np.uint16)
         res[name + "k"] = (uq & np.uint64(255)).astype(np.uint8)
         res[name + "i"] = inv.reshape(-1, 3).astype(np.uint32)
-    np.savez_compressed(OUT / f"{i}_{j}.npz", skirts=skirts, ras=ras, **res)
+    np.savez_compressed(OUT / f"{i}_{j}.npz", skirts=skirts, ras=smooth_shore(ras), **res)
     return i, j, (len(res["gxy"]), len(res["gi"]), len(res["wi"]), len(skirts), round(time.time() - t0, 1))
 
 

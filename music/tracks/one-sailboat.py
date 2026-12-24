@@ -6,6 +6,7 @@ from studio import *
 from studio.dsp import curve, pan
 
 t = Track("One Sailboat", bpm=98, key="F# minor", meter=5, seed=1902, where="river water:.3", line="Forty cars wait")
+t.quality = 6
 t.section("traffic", 0)
 t.chords("| F#m11 | . | . | . | Dmaj9 | . | . | . | F#m11 | . | . | . | Bm11 | . | Dmaj9 | . |")
 t.section("signal", 16)
@@ -81,7 +82,7 @@ for i in range(18):
     d.note(17, "e6", 1.0, .5 - .018 * i, i)
 
 s = t.part("boat", "cello", level=1, mute=0.75, hall=-6, room=-14, fx=[tone(("bell", 2700, -5, 0.7)), lambda x, p: pan(x, curve(x.shape[1], [(t.time(28 * 5), -0.7), (t.time(44 * 5), 0.7)]))])
-s.play(28, "c#4:4 c#4:.9 -:.1 | e4:4 f#4:1 | a4:5 | -:5 | c#4:4 f#4:1 | e4:4 a4:1 | b4:5 | -:5 | c#5:4 b4:1 | a4:4 f#4:1 | e4:5 | -:5 | a4:4 f#4:1 | c#4:5 | -:5", v=(.4, .6, .36))
+s.play(28, "c#4:4 c#4:.9 -:.1 | f#4:4 e4:1 | a4:5 | -:5 | c#4:4 e4:1 | a4:4 f#4:1 | b4:5 | -:5 | c#5:4 b4:1 | a4:4 f#4:1 | e4:5 | -:5 | a4:4 f#4:1 | c#4:5 | -:5", v=(.4, .6, .36))
 w = t.part("light", "pad", level=-7, top=2000, a=2.5, d=3.0, hall=-5, spread=0.4)
 w.play(21, "e4+a4:15 c#4+b4:10 a3+e5:30 a3+e5:10 a3+f#5:10 a3+e5:10 b3+f#5:10 a3+e5:30 b3+e5:10 b3+b4:5 e4+a4:5", v=(.2, .5, .5, .24))  # it opens with the bridge: a frame for whoever goes through
 t.excuse("line", "gears do not breathe")

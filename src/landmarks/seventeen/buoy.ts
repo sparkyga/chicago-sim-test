@@ -65,9 +65,9 @@ export class Buoy {
   }
   /** It looks at you for a long time. Then it says its note, once, and the shore answers with the rest. */
   private meeting(dt: number) {
-    const t0 = this.t!, t = (this.t = t0 + dt), l = this.pack?.all[0], P = this.g.player, at = (s: number) => t0 < s && t >= s, S = 8.2, B = BEAT * 1.12;
-    if (!l || this.near > 60) { if (this.met) this.finish(); this.t = null; return; } l.hold('proud', 1.2); l.body.sleeps = false; if (t < S - 1) l.watchPlayer(); else { l.watch(1300, 4, -170); } void P;
-    if (at(4.2)) l.bark({ long: 0.9, reach: 140, clean: 0.45 });
+    const t0 = this.t!, t = (this.t = t0 + dt), l = this.pack?.all[0], at = (s: number) => t0 < s && t >= s, S = 8.2, B = BEAT * 1.12;
+    if (!l || this.near > 60) { if (this.met) this.finish(); this.t = null; return; } l.hold('proud', 1.2); l.body.sleeps = false; if (t < S - 1) l.watchPlayer(); else { l.watch(1300, 4, -170); }
+    audio.own(); if (at(4.2)) l.bark({ long: 0.9, reach: 140, clean: 0.45 });
     while (this.i < STRAYS.length && t >= S + STRAYS[this.i].on * B) { const s = STRAYS[this.i++]; ork(s.midi, 0.17, { long: min(1.2, s.beats * B * 0.8), size: s.look.size, clean: 0.55, far: 650, side: aside(this.g, 1300, -170) + ((this.i % 5) - 2) * 0.05 }); }
     if (at(S + LAST.on * B)) { this.met = true; l.bark({ long: 1.3, reach: 140, clean: 0.6 }); }
     if (t > S + LAST.on * B + 3) { this.finish(); this.t = null; }

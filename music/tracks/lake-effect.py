@@ -3,6 +3,7 @@ after every line a music box remembers how it began. In the middle (bar 24) the 
 from studio import *
 
 t = Track("Lake Effect", bpm=72, meter=3, key="Db major", seed=31, where="", hour="", sky="snow", days="firstsnow winter:.6 holidays:.6", doing="walk ride:.5 fish game:.4", line="Nobody has walked here yet")
+t.quality = 6
 t.breathe(8, 0.06)
 t.tempo((0, 68), (8, 72), (24, 66), (40, 72), (56, 66), (66, 50))
 
@@ -26,7 +27,7 @@ p.arp(56, 66, "0 1 2 - - -", 1, 4, 53, 72, v=(.34, .24))
 l = t.part("low", "felt", level=-6, pedal=True, room=-15, hall=-9)
 l.roots(0, 66, 34, v=.36, long=.98)
 
-TUNE = line("f5:2 eb5:1 | c5:3 | db5:2 bb4:1 | ab4:2 -:1 | bb4:2 db5:1 | f5:3 | eb5:2 db5:1 | bb4:2 -:1 | f5:2 eb5:1 | c5:2 eb5:1 | db5:2 bb4:1 | ab4:2 -:1 | bb4:1 db5 eb5 | ab5:3 | gb5:1 eb5 db5 | bb4:2 -:1", meter=3)
+TUNE = line("f5:2 eb5:1 | c5:3 | db5:2 bb4:1 | ab4:2 -:1 | bb4:2 db5:1 | f5:3 | eb5:2 db5:1 | bb4:2 -:1 | f5:2 eb5:1 | c5:2 bb4:1 | db5:2 ab4:1 | f4:2 -:1 | bb4:1 db5 eb5 | ab5:3 | gb5:1 eb5 db5 | bb4:2 -:1", meter=3)
 c = t.part("celesta", level=-4.5, pedal=True, room=-14, hall=-6, pan=0.12, spread=0.15)
 c.play(8, TUNE, v=(.36, .46, .4), up=12).play(41, TUNE, v=(.40, .50, .36), up=12)  # the second time a bar late: a canon, flakes of two sizes
 d = t.part("tune", "felt", level=0, pedal=True, room=-15, hall=-7, pan=0.05)

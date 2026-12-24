@@ -204,6 +204,8 @@ export class Atmosphere {
     U.uLeaf.value = se.leaf;
     U.uLeafTint.value.setRGB(se.tint[0], se.tint[1], se.tint[2]);
     { const d = this.yearday; U.uFallen.value = Math.max(smooth(272, 312, d) * (1 - 0.8 * smooth(322, 350, d)), 0.2 * (1 - smooth(60, 100, d))); U.uBloom.value = smooth(108, 124, d) * (1 - 0.75 * smooth(148, 175, d)) * (1 - smooth(250, 280, d)); }
+    // On the houses: pumpkins are gone from the walls, they stand on the steps now (yards.ts). Wreaths and lights hang as long as those in the gardens.
+    U.uDeco.value = this.yearday > 324 || this.yearday < 5.5 ? 1 : 0;
     // Strings of lights from the end of November until the first days of January, switched on at dusk.
     G.uFest.value = this.yearday > 324 || this.yearday < 5.5 ? 0.10 + 0.90 * smooth(0.15, 0.6, U.uNight.value) : 0;
     U.uGreen.value = se.green;

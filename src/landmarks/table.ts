@@ -41,7 +41,7 @@ export class Lantern {
   readonly map = { value: null as THREE.Texture | null };
   inside = false;
   things!: Furnished; lamp!: THREE.Mesh; blocks!: Blocks; threads!: Threads; private falling2!: Falling; private pin!: THREE.Mesh;
-  private slow: Generator<void> | null = null; private built = false; private ajar = 0.55; want = 0.55; private clockT = 0; readonly crown: THREE.Mesh;
+  private slow: Generator<void> | null = null; private built = false; private stored = false; private ajar = 0.55; want = 0.55; private clockT = 0; readonly crown: THREE.Mesh;
   readonly card: THREE.CanvasTexture;
   /** What hangs over the city: hands. */
   readonly sky = new THREE.Group();
@@ -112,6 +112,8 @@ export class Lantern {
     if (!this.built) return;
     this.blocks.update();
     this.room.visible = this.inside || d < 90;
+    // Far away the graphics chip gets its memory back. three.js loads it again when the room is next in sight.
+    if (this.room.visible) this.stored = true; else if (this.stored && d > 500) { this.stored = false; this.map.value?.dispose(); this.room.traverse((o) => { if (o instanceof THREE.Mesh || o instanceof THREE.Points) o.geometry.dispose(); }); }
     if (!this.room.visible) return;
     this.shine(dt); if (!this.reach.on) this.travel(dt);
     if (this.carry && !this.reach.on) { const h = g.avatar.hand(0), m = this.held!; g.avatar.carrying = { hands: [[0.34, 1.12, 0.16], null] }; A.set(0.012, -0.10, -0.03).applyMatrix4(h.matrixWorld).sub(this.room.position); m.scale.setScalar(1 / SCALE); m.position.copy(A); m.rotation.y = g.player.yaw; }

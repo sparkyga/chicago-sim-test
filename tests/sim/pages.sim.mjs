@@ -9,6 +9,7 @@ const t = suite('pages'), s = await boot({ radius: 160 }), G = s.game, D = s.sto
 
 // Order, replacing, leaving out, putting into another section.
 journal(G); options(G);
+G.pages.all = G.pages.all.filter((p) => p.into !== 'finds'); // the finds of the game itself: here one sees what happens with none, and with the first
 const usual = G.pages.list.map((p) => p.id);
 G.pages.add({ id: 'races', title: 'Races', build: el('a'), count: () => '1 of 8' }, { id: 'music', title: 'Music', build: el('b') }, { id: 'odd', title: 'Odd one', build: el('c') });
 const l = G.pages.list.map((p) => p.id);
