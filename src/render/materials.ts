@@ -82,6 +82,10 @@ export const U = {
   /** Something as large as a block that hangs over the city, a hand (landmarks/table): its middle, x, height and z, and how dark its shadow is; which way it points, cosine and sine. */
   uOver: { value: new THREE.Vector4(0, 0, 0, 0) },
   uOverD: { value: new THREE.Vector2(1, 0) },
+  /** A round piece of 1909 (landmarks/postcards): x and z of its middle, radius, 0 for none, and how large the trees in it are. */
+  uPast: { value: new THREE.Vector4(0, 0, 0, 1) },
+  /** How much of an old photograph the whole picture is, 0 to 1. */
+  uAged: { value: 0 },
   /** A flock that covers the sky, going west: how much of the sun it takes, and the metres it has flown. See landmarks/plates/flock.ts. */
   uFlock: { value: new THREE.Vector2(0, 0) },
   /** A patch of another season, see patch.ts. */
@@ -170,6 +174,8 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
   return m;
 }
 
+/** While a piece of the city is in 1909 no tower stands behind it: outside of the circle nothing of the map is higher than an old roof. */
+const LOWER = `if (uPast.z > 0.0) { vec3 tw = (modelMatrix * vec4(transformed, 1.0)).xyz; if (tw.y > 21.0 && distance(tw.xz, uPast.xy) > uPast.z) transformed.y -= (tw.y - 21.0) * 0.985; }`;
 /** Hide geometry whose chunk is present in full detail. */
 const HIDE = `{ int c = int(ch + 0.5), n = int(uGrid.w); if (texelFetch(uMask, ivec2(c % n, c / n), 0).r > 0.5) transformed = vec3(0.0, -99999.0, 0.0); }`;
 
@@ -189,6 +195,7 @@ export function groundMaterial() {
     vBegin: 'vCls = cls;',
     fHead: `flat varying float vCls;\nuniform vec3 uPal[49];\n${GROUND}\n${TURF_GLSL}`,
     color: `int k = int(vCls + 0.5);
+      if (uPast.z > 0.0) k = before(k, w);
       vec3 c = uPal[k];
       float hold = 1.0;
       ${LOOK}
@@ -299,7 +306,11 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
   vec2 wd = uWind / max(sp, 0.01), sd = vec2(-wd.y, wd.x);
   vec2 q = vec2(dot(w, wd), dot(w, sd));
   // Gusts run over the water: ruffled and darker where they are, smooth between them.
-  float ruffle = smoothstep(0.35, 0.72, vnoise(vec2(q.x * 0.013 - t * 0.10, q.y * 0.026)));
+  #ifdef LITE
+    float ruffle = 0.5 + 0.5 * sin(q.x * 0.024 - t * 0.18 + 1.7 * sin(q.y * 0.037 + 0.9 * sin(q.x * 0.011)));
+  #else
+    float ruffle = smoothstep(0.35, 0.72, vnoise(vec2(q.x * 0.013 - t * 0.10, q.y * 0.026)));
+  #endif
   amp *= mix(0.62, 1.25, ruffle);
   // Three wave trains; each fades out once it is finer than the pixels. The noise that bends one makes the crests of the next short, or they would be stripes from shore to shore.
   vec2 g = vec2(0.0);
@@ -322,7 +333,13 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
   if (k == 27) {
     float sh = ax.y, bed = gu.x > 0.995 || gu.x < 0.005 || gu.y < 0.005 || gu.y > 0.995 ? 63.0 : 63.75 * texture(uAux, gu).a;
     c *= 1.0 - 0.15 * ruffle * open; deep = mix(c, uShoal, max(1.0 - smoothstep(2.0, 40.0, bed), 0.3 * (1.0 - smoothstep(1.0, 9.0, sh)))); // pale means shallow, and a little the light along a wall
-    c = deep * (0.92 + 0.14 * vnoise(w * 0.011 + 3.0));
+    
+    #ifdef LITE
+      c = deep * (0.94 + 0.10 * ruffle);
+    #else
+      c = deep * (0.92 + 0.14 * vnoise(w * 0.011 + 3.0));
+    #endif
+
     float foam = 0.0;
     if (sh < 30.0) { // Lines of foam run up the beach, sharp in front and torn behind; the last one spreads and sinks into the sand. Less along a wall than on sand.
       float lace = vnoise(w * 1.4 + t * 0.2), edge = sh + 2.5 * vnoise(w * 0.12), sand = 1.0 - smoothstep(14.0, 34.0, bed);
@@ -394,8 +411,8 @@ export function facadeMaterial(big = false) {
   const m = lambert({
     name: big ? 'facade-big' : 'facade',
     uniforms: { uSigns: { value: signs() }, uNoise: { value: noise() } },
-    vHead: 'attribute vec4 wuv;\nattribute vec4 inf;\nattribute vec4 lk;\nvarying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying vec4 vLk;',
-    vBegin: 'vF = wuv.xy * 0.01;\nvLH = wuv.zw * 0.01;\nvInf = inf;\nvLk = lk;',
+    vHead: 'attribute vec4 wuv;\nattribute vec4 inf;\nattribute vec4 lk;\nuniform vec4 uPast;\nvarying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying vec4 vLk;',
+    vBegin: 'vF = wuv.xy * 0.01;\nvLH = wuv.zw * 0.01;\nvInf = inf;\nvLk = lk;\n' + LOWER,
     fHead: `varying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying vec4 vLk;\n${FACADE}`,
     color: `vec3 c = pow(diffuseColor.rgb, vec3(2.2));
       facade(c, glow, n, V, vInf, vLk, vec4(vF, vLH), vWP, max(fwidth(vF.x), 1e-4), max(fwidth(vF.y), 1e-4));
@@ -440,8 +457,8 @@ export function switchboardMaterial(cells: { value: THREE.DataTexture }, out: { 
 export function farMaterial() {
   return lambert({
     name: 'far',
-    vHead: 'attribute float ch;\nattribute vec2 fst;\nflat varying vec2 vSt;',
-    vBegin: `vSt = fst;\n${HIDE}`,
+    vHead: 'attribute float ch;\nattribute vec2 fst;\nuniform vec4 uPast;\nflat varying vec2 vSt;',
+    vBegin: `vSt = fst;\n${LOWER}\n${HIDE}`,
     fHead: 'flat varying vec2 vSt;',
     color: `vec3 c = pow(diffuseColor.rgb, vec3(2.2));
       if (n.y < 0.5) {
@@ -484,12 +501,12 @@ float handS(vec2 p) {
 }`;
 
 /** Street furniture, rails and railings: vertex colours, with lights keyed by alpha. Snow settles on it, but not on a figure, which bends: in first person one would look at arms covered in snow. */
-export function propMaterial(double = false, bend?: Bending) {
+export function propMaterial(double = false, bend?: Bending, /** For what stands on the roofs of the map: it comes down with them, see LOWER. */ mapped = false) {
   return lambert({
     name: `${double ? 'prop2' : 'prop'}${bend ? `-${bend.name}` : ''}`,
-    ...bent(bend),
-    vHead: `${bend?.head ?? ''}\nattribute vec4 pcol;\nvarying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;`,
-    vBegin: `${bend ? 'transformed = pv;\n' : ''}vCol = pcol;\nvOP = position;\nvON = normal;`,
+    ...bent(bend), uniforms: { ...bend?.uniforms, uMapped: { value: mapped ? 1 : 0 } },
+    vHead: `${bend?.head ?? ''}\nattribute vec4 pcol;\nuniform vec4 uPast;\nuniform float uMapped;\nvarying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;`,
+    vBegin: `${bend ? 'transformed = pv;\n' : ''}vCol = pcol;\nvOP = position;\nvON = normal;\nif (uMapped > 0.5) { ${LOWER} }`,
     fHead: `varying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;\nuniform float uLeaf, uStill;\nuniform vec3 uLeafTint;\nuniform vec4 uWalk;\n${SURFACE}${WALKER}`,
     color: `int k = int(vCol.a * 255.0 + 0.5);
       float hold = ${bend ? '0.0' : '0.9'};

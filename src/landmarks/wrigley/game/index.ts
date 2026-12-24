@@ -25,7 +25,7 @@ const NEAR = 235;
 /** What there is to do in the ballpark. The building itself is next door, in the files around this folder. */
 export function ballgame(g: Game) {
   const spot = { x: -478, z: -3104, look: [-482.5, -3100.3] as [number, number] };
-  g.quests.add({ id: 'snowball', name: 'Frozen rope', what: 'Hit a home run at Wrigley Field while there is snow.', xp: 300, secret: true, hint: 'Nobody bats in winter. The ballpark is open anyway.' });
+  g.quests.add({ id: 'snowball', name: 'Frozen rope', what: 'Hit a home run at Wrigley Field while there was snow.', xp: 300, secret: true, hint: 'Nobody bats in winter. The ballpark is open anyway.' });
   g.games.add({ id: 'homer', name: 'Batting practice', say: (n) => `${n} ft`, medals: [380, 420, 445], ...spot });
   g.games.add({ id: 'derby', name: 'Home run derby', say: (n) => `${n} ${n === 1 ? 'home run' : 'home runs'}`, medals: [4, 9, 18], ...spot });
   g.games.add({ id: 'nine', name: 'Nine at-bats', say: (n) => `${n} ${n === 1 ? 'base' : 'bases'}`, medals: [6, 13, 20], ...spot });

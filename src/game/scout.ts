@@ -54,11 +54,24 @@ export class Scout {
 
   /** Begin somewhere: one stands there. */
   begin(s: Stand) { const k = this.at(s[0], s[2]); if (k >= 0 && !this.spots.has(k)) { this.spots.set(k, s); this.queue.push(k); } }
+  /** The player stands there. A wall can cut a square in two, and only one spot is known in each. If that lies on the other side, everything found
+   *  out from there says nothing about this one: then it begins anew from here. */
+  private stand(s: Stand) {
+    const k = this.at(s[0], s[2]), was = this.spots.get(k);
+    if (k < 0 || (was && this.here === k)) return;
+    this.here = k;
+    if (was) { if (this.walk(s, was[0], was[2], 0.6) || this.walk(was, s[0], s[2], 0.6)) return; this.forget(k); }
+    this.spots.set(k, s); this.queue.push(k);
+  }
+  /** The square whose spot has been looked over last. */
+  private here = -1;
+  /** Nothing is known any more about the ways out of a square. */
+  private forget(k: number) { for (let d = 0; d < 8; d++) { const q = k + DX[d] + DZ[d] * this.w; this.bits[d < 4 ? k : q] &= ~(17 << (d & 3)); this.bends.delete(k * 8 + d); this.bends.delete(q * 8 + ((d + 4) & 7)); } }
   /** Go on for some milliseconds, around the player or wherever `near` says. `stands`: the player is on firm ground. Gives true while there is something left to try. */
   work(ms: number, P: { x: number; y: number; z: number }, stands: boolean, dt: number, near = (k: number) => Math.hypot(this.x(k) - P.x, this.z(k) - P.z) < (this.base ? SURE : REACH)) {
     const t0 = performance.now();
-    if (stands) this.begin([P.x, P.y, P.z]);
-    if ((this.lookT -= dt) < 0) { this.lookT = 0.4; const r = this.rim; this.rim = []; for (const k of r) (near(k) ? this.queue : this.rim).push(k); }
+    if (stands) this.stand([P.x, P.y, P.z]);
+    if ((this.lookT -= dt) < 0) { this.lookT = 0.4; this.here = -1; const r = this.rim; this.rim = []; for (const k of r) (near(k) ? this.queue : this.rim).push(k); }
     if (!this.busy && this.next >= this.queue.length) { this.queue.length = this.next = 0; if (!this.base) return false; }
     const M = this.W.collision.moving, cars = M.splice(0); // traffic does not close a street
     while (performance.now() - t0 < ms) {

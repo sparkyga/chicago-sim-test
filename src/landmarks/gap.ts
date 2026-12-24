@@ -33,9 +33,9 @@ export function gap(g: Game) {
   const known = () => g.quests.at(ID) > 0 || g.quests.has(ID);
 
   // -------------------------------------------------------------- journal --
-  { const [x, z] = at(41.8, -11.9), bell = at(42.9, -12.6) as [number, number];
-    g.quests.add({ id: ID, name: 'The gap', xp: 150, x, z, look: bell, what: 'There is a bell on the Cortland Street bridge. It means open.', steps: ['The bridge opens again. There is a cab at the line on the west side.'] });
-    g.quests.add({ id: 'gapbus', name: 'That was a bus', secret: true, xp: 50, what: 'Jump the Cortland Street bridge in a city bus.', hint: 'Stosh has seen a cab do it.' });
+  { const [x, z] = at(45, -8) /* on the sidewalk itself the girders keep a jump away; from here one sees the bell between them */, bell = at(42.9, -12.6) as [number, number];
+    g.quests.add({ id: ID, name: 'The gap', xp: 150, x, z, look: bell, what: 'There is a bell on the Cortland Street bridge. It means open.', steps: ['The bridge opens again. There is a cab at the line on the west side.'], done: 'The bridge on Cortland Street opens again. The cab waits at the line on the west side.' });
+    g.quests.add({ id: 'gapbus', name: 'That was a bus', secret: true, xp: 50, what: 'Jumped the Cortland Street bridge in a city bus.', hint: 'Stosh has seen a cab do it.' });
     const [cx, cz] = at(LINE + 0.4, LANE - 2.6); g.games.add({ id: ID, name: 'The gap', say: (n) => `${n} ft`, medals: MEDALS, top: TOP, x: cx, z: cz, look: at(MID, LANE) as [number, number] });
     g.news.add({ id: ID, ad: 'CAB, orange, free to whoever can stop it.', head: (d) => `CAB CROSSES ${d.best.gap ?? ''} FT OF RIVER. BRIDGE NOT INVOLVED.`.replace('  ', ' ') }); cabbie(); }
 

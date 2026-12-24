@@ -6,8 +6,8 @@ import type { Game } from '../../game/game';
 import { best, clock, crossed, finish, Line, round, runs, wrap, type Status } from './run';
 import { chalkboard, gate, ICONS } from './signs';
 
-/** Along the Lakefront Trail from Oak Street Beach past the Chess Pavilion to the beach house: 1,126 m. */
-export const ROUTE = new Line([[2188, 1883.3], [2163.62, 1773.44], [2103.92, 1560.17], [2100.81, 1541.99], [2069.44, 1392.22], [2052.76, 1299.91], [2047.67, 1260.45], [2041.44, 1190.54], [2039.55, 1139.46], [2039.26, 1117.16], [2040.1, 1100.37], [2041.41, 1085.1], [2045.45, 1067.76], [2048.83, 1059.88], [2060.13, 1038.54], [2070, 1016], [2078.5, 1000], [2081, 976], [2078.49, 926.12], [2081.32, 921.56], [2094.66, 907.14], [2106.35, 891.06], [2119.25, 866.12], [2129.92, 834.63], [2133.55, 815.61], [2135.59, 797.62]]);
+/** Along the Lakefront Trail from Oak Street Beach past the Chess Pavilion to the beach house: 1,127 m. */
+export const ROUTE = new Line([[2188, 1883.3], [2163.62, 1773.44], [2103.92, 1560.17], [2100.81, 1541.99], [2069.44, 1392.22], [2052.76, 1299.91], [2047.67, 1260.45], [2041.44, 1190.54], [2039.55, 1139.46], [2039.26, 1117.16], [2040.1, 1100.37], [2041.41, 1085.1], [2045.45, 1067.76], [2048.83, 1059.88], [2060.13, 1038.54], [2070, 1016], [2078.5, 1000], [2082.2, 988], [2083.7, 977], [2082.6, 966], [2082.4, 952], [2080.6, 940], [2078.49, 926.12], [2081.32, 921.56], [2094.66, 907.14], [2106.35, 891.06], [2119.25, 866.12], [2129.92, 834.63], [2133.55, 815.61], [2135.59, 797.62]]);
 /** Seconds that count as fast. The first bike does it in about 93 with Shift held all the way, and in 143 without. */
 export const LIMIT = 120;
 const ID = 'sprint', NAME = 'Lakefront sprint', HALF = 1.75, MILE = 1609.34;
