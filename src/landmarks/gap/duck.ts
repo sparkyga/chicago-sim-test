@@ -14,6 +14,9 @@ export class Ducks {
   /** Seconds until the last one is through. */
   static long = (n: number) => 18.5 + n * 0.8;
   get on() { return this.t >= 0; }
+  /** Where the first one is, or null. */
+  get lead() { return this.all[0]?.position ?? null; }
+  get time() { return this.t; }
   start(n: number) { this.stop(); for (let i = 0; i < n; i++) { const m = solid(duck(i === 0)); m.scale.setScalar(i ? 0.8 : 1.35); this.all.push(m); this.S.g.stage.scene.add(m); } this.t = 0; this.said = 0; this.update(0); }
   stop() { for (const m of this.all) { m.removeFromParent(); m.geometry.dispose(); } this.all = []; this.t = -1; }
   update(dt: number) {

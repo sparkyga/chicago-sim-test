@@ -5,7 +5,7 @@ import type { Prism, Solids } from '../../world/collision';
 import { C, CURB_H } from '../../world/classes';
 import { Shape } from '../../world/build/shape';
 import type { Floors } from '../../world/walk';
-import { barRail, edges, fascia, gate, joists, long, nameplate, paving, portal, rackLeaf, spot, sweep, top, trace, turn, type Leaf, type Way } from '../exteriors/crossings';
+import { barRail, fascia, gate, joists, nameplate, paving, portal, rackLeaf, spot, sweep, top, trace, turn, type Leaf, type Way } from '../exteriors/crossings';
 import { box, type Kit, type Place } from '../exteriors/kit';
 import type { XZ } from '../exteriors/roofs';
 import { ARM, EAST, MID, SLIT, WEST } from './model';
@@ -16,8 +16,8 @@ const G = M.STEEL, { cos, sin, abs, min, max, PI } = Math;
 const BROWN = 0x7a4a43, LIGHT = 0x9b6c62, DARK = 0x3d2927, GRATE = 0x64666b, TAIL = 6.6, HIGH = 6.9;
 /** Lines of the three trusses across the bridge, and the panes of the roadway between them. */
 export const TRUSS = [-10.95, 0, 10.85];
-/** How far along the bridge the street of the map is gone. */
-const FROM = 7, TO = 45.6;
+/** How far along the bridge the slab of the map is gone, and where the approaches of `pave` have begun. It is narrower than the bridge, with curbs and railings of its own. */
+const GONE = [-6, 58], FROM = 7, TO = 45.6;
 
 /** What moves, in the world. Made with the bridge, gone with it. */
 export interface Works {
@@ -31,7 +31,7 @@ export interface Works {
 export const leafOf = (w: Way, h: 1 | -1): Leaf => ({ tip: MID + h * SLIT, crest: h > 0 ? EAST : WEST, tail: (h > 0 ? EAST : WEST) + h * TAIL, n: 5, high: HIGH, low: 1.35, y: (s) => top(w, s), paint: BROWN, light: LIGHT, dark: DARK });
 
 /** Leave out the map's deck over the river. Call it when the module registers. */
-export function hollow(g: Game, w: Way) { g.world.clearing([spot(w, FROM, w.edge[0] - 1.5), spot(w, TO, w.edge[0] - 1.5), spot(w, TO, w.edge[1] + 1.5), spot(w, FROM, w.edge[1] + 1.5)], { trees: false, furniture: false, cars: false, decks: true });
+export function hollow(g: Game, w: Way) { g.world.clearing([spot(w, GONE[0], w.edge[0] - 1.5), spot(w, GONE[1], w.edge[0] - 1.5), spot(w, GONE[1], w.edge[1] + 1.5), spot(w, GONE[0], w.edge[1] + 1.5)], { trees: false, furniture: false, cars: false, decks: true });
   g.world.clearing([spot(w, -47, 9), spot(w, -12, 9.5), spot(w, -12, 19), spot(w, -47, 19)], { cars: true, furniture: false }); g.world.clearing([spot(w, -52, 1), spot(w, 2, 1), spot(w, 2, 13), spot(w, -52, 13)], { furniture: false }); } // the cab stands there, and one wants to see the bridge from it
 
 const plaque = (q: CanvasRenderingContext2D, W: number, H: number) => { box(q, 0, 0, W, H, '#e9dfc4'); q.strokeStyle = '#9a7a3c'; q.lineWidth = W * 0.06; q.strokeRect(W * 0.05, H * 0.04, W * 0.9, H * 0.92); for (let j = 0; j < 6; j++) box(q, W * 0.18, H * (0.14 + j * 0.13), W * (j % 2 ? 0.5 : 0.64), H * 0.05, '#6a4a28'); };
@@ -80,11 +80,10 @@ export function leaves(k: Kit, p: Place, w: Way): Works {
     const e = s0 < MID ? s1 : s0, dn = (z: number, up: number) => P(e, z, up); A.quad(dn(L0, -1.6), dn(L1, -1.6), dn(L1, 0.018), dn(L0, 0.018), C.WALL, true); // what one sees when the leaf is up
   }
   A.done();
-  const [E0, E1] = edges(k, p, w), bars = barRail(BROWN, 1.1, 0.21), l = long(w);
-  for (const [E, o, t] of [[E0, L0, -1], [E1, L1, 1]] as const) for (const [s0, s1] of [[0, WEST], [EAST, l]]) {
-    // Where the map still has a railing, along it; the rest straight on.
-    const far = E.filter(([s]) => (s0 < MID ? s < FROM - 1.5 : s > TO + 1.5)), mine: XZ[] = []; for (let s = s0 < MID ? FROM - 1.5 : EAST; s <= (s0 < MID ? WEST : TO + 1.5) + 0.01; s += 0.5) mine.push([s, o]);
-    trace(still, w, s0 < MID ? [...far, ...mine] : [...mine, ...far], t, 2.3, bars); fascia(still, w, s0, s1, t < 0 ? 0 : 1, 0.08, -0.7, BROWN, { ribs: 3.2, lip: LIGHT }); const [a, b] = [mine[0][0], mine[mine.length - 1][0]]; p.fence(a, o, b, o, y(a) - 0.6, max(y(a), y(b)) + 1.17);
+  const bars = barRail(BROWN, 1.1, 0.21); const [d0, d1] = w.deck!;
+  for (const [o, t] of [[L0, -1], [L1, 1]] as const) for (const [s0, s1] of [[d0, WEST], [EAST, d1]]) {
+    const mine: XZ[] = []; for (let s = s0; s <= s1 + 0.01; s += 0.5) mine.push([s, o]);
+    trace(still, w, mine, t, 2.3, bars); fascia(still, w, s0, s1, t < 0 ? 0 : 1, 0.08, -0.7, BROWN, { ribs: 3.2, lip: LIGHT }); const [a, b] = [mine[0][0], mine[mine.length - 1][0]]; p.fence(a, o, b, o, y(a) - 0.6, max(y(a), y(b)) + 1.17);
   }
   return { leaves: both, arms: arms(k, p, w), alarm: alarm(k, p, w), shut, open, hulls: hulls() };
 }

@@ -31,7 +31,7 @@ s.said.length = 0; s.tap('KeyE'); const xp = s.store.data.counts['ext:bell']; t.
 G.races.open('bridges'); t.ok(s.said.some((l) => /came first/.test(l)) && !G.races.card, 'no race begins under it now');
 t.ok(until(() => X().S.a > 0.3, 40), 'after the lamps and the gates it opens'); { const [x, z] = at(26.3, 5); t.ok(W.floor(x, z, 9).kind === 'water', 'there is a river where the street was'); }
 { const [x, z] = at(41.6, -12); P.x = x; P.z = z; s.face(...at(20, -12)); s.hold(['KeyW', 'ShiftLeft'], 2.5); t.ok(P.y > 6 && X().S.at(P.x, P.z)[0] > 40.4, 'one cannot walk over the edge'); }
-t.ok(until(() => X().ducks.on, 40), 'and a duck swims through'); t.ok(until(() => !X().act, 60) && X().S.a === 0 && whole() && X().S.gate[0] === 0, 'then it is shut again, gates up');
+t.ok(until(() => X().ducks.on, 40), 'and a duck swims through'); { s.run(0.3); const on = !!G.act, x = P.x; s.run(3); s.tap('KeyE'); s.run(0.3); t.ok(on && !G.act && P.x === x && X().ducks.on, 'the first one is looked at from the river, until one looks away'); } t.ok(until(() => !X().act, 60) && X().S.a === 0 && whole() && X().S.gate[0] === 0, 'then it is shut again, gates up');
 t.ok(G.quests.at('gap') === 1 && !G.quests.has('gap') && G.claims.free('cortland', 'x'), 'the journal knows about the cab, the place is free');
 // Somebody on the deck.
 { s.run(0.2); s.tap('KeyE'); const ok = X().act; await stand(20, 5); s.said.length = 0; s.run(8); t.ok(ok && X().S.a === 0 && s.said.some((l) => W2(l)), `with somebody on it nothing moves (${s.said.join(' / ')})`); await stand(-6, 5); t.ok(until(() => X().S.a > 0.2, 20), 'and once they are off, it does');
