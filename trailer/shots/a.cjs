@@ -164,16 +164,19 @@ module.exports = [
   { ...kit, id: '1102-title', alone: true, date: '2026-06-20T22:40:00-05:00', weather: { cloud: 0.15, ...calm },
     async setup() { await R.go(2330, 1500); await this.dice(52); },
     camera(t) { const [x, y, z] = this.way([[0, 3180, 9, 980], [1.9, 3145, 10.5, 1040], [3.85, 3105, 12.5, 1105]], t); R.look([x, y, z], [x - 469.5, y + 215, z + 882.9], 42); } },
-  // Here the city ends.
-  { ...kit, id: '1103-edge', date: '2026-06-20T22:50:00-05:00', weather: calm, save: { camera: { foot: 'third', ride: 'third' } },
+  // Here the map ends: a board on a buoy, a swan boat in front of it, and a fish.
+  { ...kit, id: '1103-edge', date: '2026-06-20T22:50:00-05:00', weather: { cloud: 0.15, temp: 66, feels: 66, wind: 4, gust: 5 }, save: { xp: 2400, camera: { foot: 'third', ride: 'third' } },
     async setup() {
-      await R.go(2125.2, 2146.6, Math.PI); await this.dice(53); sim.advance(3, 1 / 15); this.yaw = -2.82; await this.run(0.7, () => { R.keys('KeyW'); this.aim(this.yaw, 0); });
-      let near = 9; sim.stage.scene.traverse((o) => { if (o.name !== 'pole') return; const d = Math.hypot(o.matrixWorld.elements[12] - 2127.3, o.matrixWorld.elements[14] - 2153.3); if (d < near) { near = d; this.pole = o.parent; } });
+      const [{ body }, { kind }] = await Promise.all(['body', 'kinds'].map((n) => import(`/src/landmarks/fishing/${n}.ts`)));
+      await R.go(3798, 676, -1.7); await this.dice(53); sim.garage.summon('swan');
+      await this.run(1.2, (t) => this.pedal(t - 1.2)); const F = (this.fish = body(kind('chinook'), null)); F.scale.setScalar(1.05); F.visible = false; sim.stage.scene.add(F);
     },
-    frame(t) { if (!t) this.camera(0); if (t < 0.35) { R.keys('KeyW'); this.aim(this.yaw, 0); } else R.keys(); },
-    camera(t) {
-      const y = sim.world.surface(2124, 2146).y, p = this.pole; R.look([2128.5, y + 1.4, 2147.5 + 0.03 * t], [2125.7, y + 2.05, 2156], 42);
-      for (const m of sim.game.locals.marks) m.visible = false;
-      if (p) { const a = Math.PI * R.ease((t - 0.95) / 0.45), m = p.children[0].geometry.boundingBox ?? (p.children[0].geometry.computeBoundingBox(), p.children[0].geometry.boundingBox), b = (m.min.y + m.max.y) / 2, c = (m.min.z + m.max.z) / 2; p.rotation.x = a; p.position.y = b - (b * Math.cos(a) - c * Math.sin(a)); p.position.z = c - (b * Math.sin(a) + c * Math.cos(a)); } // the other side says the same
-    } },
+    /** It glides up to the rope and comes to rest. */
+    pedal(t) { const v = sim.garage.current, u = Math.min(1, (t + 1.2) / 2.1), k = 1 - (1 - u) ** 2; if (t < 0.3) R.keys('KeyW'); else R.keys(); v.x = 3799.4 + 3.3 * k; v.z = 674.6 + 1.3 * k; v.yaw = -1.95 + 0.25 * k; v.speed = 3 * (1 - u); this.aim(-1.7, -0.02); },
+    frame(t) {
+      if (!t) this.camera(0); this.pedal(t);
+      const f = this.fish, u = (t - 1.2) / 0.64, x = 3803.2 + 5.2 * u, y = -0.3 + 7.8 * u * (1 - u), z = 677.2 + 1.5 * u; f.visible = u > 0 && u < 1; f.position.set(x, y, z); f.rotation.set(0.5 * Math.sin(u * 9), -0.28, Math.atan2(7.8 * (1 - 2 * u), 5.4), 'YZX');
+      for (const [k, at] of [['a', 1.24], ['b', 1.83]]) if (t >= at && !this[k]) { this[k] = true; const px = k === 'a' ? 3803.4 : 3808.2, pz = k === 'a' ? 677.3 : 678.6; for (let i = 0; i < 34; i++) { const a = i * 2.4, w = 0.4 + 0.9 * Math.random(); sim.game.fx.add(px, 0.06, pz, Math.cos(a) * w, 1 + 2.2 * Math.random(), Math.sin(a) * w, 0.8, 0.03 + 0.05 * Math.random(), 0xdfeaf2, 0.85, 0, 9); } sim.game.fx.foam.add(px, 0.05, pz, 0.18, 1.6, 0.45, 0.6); }
+    },
+    camera(t) { R.look([3798.1 + 0.05 * t, 1.25, 678.6], [3806, 1.62, 678.3], 42); } },
 ];
