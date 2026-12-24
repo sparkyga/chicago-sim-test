@@ -59,7 +59,7 @@ const COLOR = /* glsl */ `
   vec3 c = pow(vCol.rgb, vec3(2.2)), P = vec3(0.0), N = hut(n), E = hut(V), sum = vec3(0.0), shine = vec3(0.0);
   { vec3 q = vWP - vec3(uHut.x, uFloor, uHut.y); P = hut(q); }
   float gloss = 0.0, hard = 40.0, soft = 0.0, room = 0.40;
-  if (k == 10) { gloss = 0.22; hard = 60.0; } else if (k == ${S.WET}) { gloss = 0.75; hard = 110.0; soft = 0.12; } else if (k == ${S.NEON}) { gloss = 0.6; hard = 90.0; soft = 0.35; }
+  if (k == 10) { gloss = 0.22; hard = 60.0; } else if (k == ${S.WET}) { gloss = 0.75; hard = 110.0; soft = 0.22; room = 0.52; } else if (k == ${S.NEON}) { gloss = 0.6; hard = 90.0; soft = 0.35; }
   else if (k == ${S.BREAD}) { soft = 0.30; gloss = 0.06; hard = 14.0; } else if (k == ${S.PAPER}) soft = 0.25; else if (k == ${S.SKIN}) { soft = 0.22; gloss = 0.05; hard = 18.0; } else if (k == ${S.PLASTIC}) { gloss = 0.9; hard = 160.0; soft = 0.2; }
   vec3 T = vec3(0.0, 0.0, 1.0); // scratches run along the counter
   if (k == ${S.STEEL}) {

@@ -22,10 +22,10 @@ function steel(): Model {
   s.box(front - 0.01, TOP - 0.02, (z0 + z1) / 2, 0.02, 0.04, z1 - z0, 0xa8aeb0, S.PAN); s.box(front + 0.02, TOP / 2 - 0.02, (z0 + z1) / 2, 0.03, TOP - 0.04, z1 - z0, 0x8f9598, S.PAN);
   // Splash back up to the sill.
   s.box(back - 0.004, TOP + 0.075, (z0 + z1) / 2, 0.008, 0.15, z1 - z0, 0x9aa0a3, S.PAN);
-  // Flat covers where there is no pan.
-  for (const k of [-1, 7]) s.box(TUB, TOP - 0.006, along(k), PAN.x, 0.02, PAN.z, 0x8f9598, S.STEEL, 'b');
   return new Model().shape(s);
 }
+/** A flat cover where there is no pan. On the one that goes along with the tubs lies the paper. */
+function cover(): Model { const s = new Shape(); s.box(0, -0.006, 0, PAN.x, 0.02, PAN.z + 0.004, 0x9aa0a3, S.STEEL, 'b'); for (let i = 0; i < 5; i++) { s.at(0.005 * (i % 3) - 0.004, 0, 0.004 * (i % 2), 0.04 * (i % 3) - 0.04); s.box(0, 0.006 + i * 0.0032, 0, 0.21, 0.003, 0.20, i & 1 ? 0xf3e9d2 : 0xfbf6ea, S.PAPER, 'b'); } s.at(0, 0, 0); for (let i = -3; i < 4; i++) for (const e of [-1, 1]) s.box(i * 0.029, 0.0212, e * 0.092, 0.0145, 0.001, 0.0145, 0xd2402f, S.PAPER, 'b'); return new Model().shape(s); }
 /** One pan with its rim. */
 function pan(): Model {
   const s = new Shape(), x = PAN.x / 2, z = PAN.z / 2, r = PAN.rim, y = 0.006, d = -PAN.deep, c = 0xb9bfc2, q = 0x8d9396;
@@ -47,7 +47,7 @@ const heap = (m: Model, r: () => number, bumps: number, high: number, a: number,
 };
 /** What is in the pans, in the frame of the pan. */
 const FILL: readonly (() => Model)[] = [
-  () => { const m = new Model(), r = dice(2); m.sheet(16, 14, (u, v) => { const x = (u * 2 - 1) * HX, z = (1 - v * 2) * HZ, d = Math.hypot(x, z), a = Math.atan2(z, x); return [x, -0.017 + 0.0045 * sin(d * 95 - a * 2) * Math.exp(-d * 6), z]; }, 0xf6bd10, S.WET); const s = new Shape(); bottle(s, 0.05, -0.03, 0.055, 0xf7c412, 0.9); void r; return m.shape(s); },
+  () => { const m = new Model(), r = dice(2); m.sheet(16, 14, (u, v) => { const x = (u * 2 - 1) * HX, z = (1 - v * 2) * HZ, d = Math.hypot(x, z), a = Math.atan2(z, x); return [x, -0.017 + 0.0045 * sin(d * 95 - a * 2) * Math.exp(-d * 6), z]; }, 0xf6bd10, S.WET); void r; return m; },
   () => { const m = new Model(), r = dice(6), y = heap(m, r, 26, 0.012, 0x0f8f35, 0x22c553, S.NEON), s = new Shape(); for (let i = 0; i < 46; i++) { const x = (r() * 2 - 1) * HX * 0.92, z = (r() * 2 - 1) * HZ * 0.92, a = 0.0055 + r() * 0.0045; s.ball(x, y(x, z) + a * 0.3, z, a * 1.2, a * 0.75, a, 5, r() < 0.4 ? 0x46ee72 : 0x1ccc4e, S.NEON); } return m.shape(s); },
   () => { const m = new Model(), r = dice(9), y = heap(m, r, 22, 0.012, 0xd9dcc6, 0xf4f2e4, S.WET, 0.8), s = new Shape(); for (let i = 0; i < 120; i++) { const x = (r() * 2 - 1) * HX * 0.93, z = (r() * 2 - 1) * HZ * 0.93, a = 0.0085 + r() * 0.005; s.at(x, y(x, z) + a * 0.25 * r(), z, r() * 3); s.box(0, 0, 0, a * 1.2, a, a, r() < 0.3 ? 0xe6edd2 : 0xfffdf4, S.WET, 'b'); } s.at(0, 0, 0); return m.shape(s); },
   () => {
@@ -71,7 +71,7 @@ const FILL: readonly (() => Model)[] = [
     for (let i = 0; i < 44; i++) { const x = (r() * 2 - 1) * HX * 0.8, z = (r() * 2 - 1) * HZ * 0.78, a = r() * 6.3, c = cos(a), q = sin(a), L = 0.022 + r() * 0.006, w = 0.0088 + r() * 0.002, b = 0.004 + r() * 0.004, h = y(x, z) + 0.006 + r() * 0.006; m.sheet(6, 6, (u, v) => { const t = (u * 2 - 1) * L, k = w * Math.sqrt(Math.max(0, sin(Math.min(1, u * 0.92 + 0.08) * PI))), e = v * 2 * PI, o = cos(e) * k + b * (u * 2 - 1) ** 2; return [x + t * c - o * q, h + sin(e) * k, z + t * q + o * c]; }, mixed(0xbdd243, 0x86a92c, r()), S.WET, true); }
     return m;
   },
-  () => { const m = new Model(), r = dice(15); heap(m, r, 18, 0.010, 0xcfc9a4, 0xf3eed6, S.BREAD); const s = new Shape(); shaker(s, 0.045, -0.03, 0.05); for (let i = 0; i < 40; i++) { const x = (r() * 2 - 1) * HX * 0.8, z = (r() * 2 - 1) * HZ * 0.8; s.box(x, -0.004, z, 0.003, 0.002, 0.003, r() < 0.5 ? 0x8d8a4e : 0xfffbe8, 0, 'b'); } return m.shape(s); },
+  () => { const m = new Model(), r = dice(15); heap(m, r, 18, 0.010, 0xcfc9a4, 0xf3eed6, S.BREAD); const s = new Shape(); for (let i = 0; i < 40; i++) { const x = (r() * 2 - 1) * HX * 0.8, z = (r() * 2 - 1) * HZ * 0.8; s.box(x, -0.004, z, 0.003, 0.002, 0.003, r() < 0.5 ? 0x8d8a4e : 0xfffbe8, 0, 'b'); } return m.shape(s); },
 ];
 const abs2 = (v: number) => Math.abs(v - 0.25) * 6;
 
@@ -87,6 +87,8 @@ export interface Tub { group: THREE.Group; fill: THREE.Mesh; card: THREE.Mesh }
 export class Kitchen {
   readonly root = new THREE.Group();
   readonly tubs: Tub[] = [];
+  /** The seven tubs and the cover after them, for a rail that runs in a circle; and the cover at the other end of a counter that stands still. */
+  readonly rail: THREE.Object3D[] = []; private spare: THREE.Mesh;
   readonly wet = food('food'); readonly steel = food('steel');
   private sheet = cards();
   readonly faces = decalMaterial(this.sheet, 0.42);
@@ -102,10 +104,15 @@ export class Kitchen {
       g.add(new THREE.Mesh(P, this.steel), fill, card); root.add(g);
       this.tubs.push({ group: g, fill, card });
     }
+    const c = cover().geometry(), last = new THREE.Mesh(c, this.steel); this.spare = new THREE.Mesh(c, this.steel);
+    for (const m of [last, this.spare]) { m.position.set(TUB, TOP, 0); root.add(m); }
+    this.rail = [...this.tubs.map((t) => t.group), last]; this.home(false);
     root.name = 'kitchen';
   }
   /** Turn a card: 0 shows its picture, 1 that nobody ordered it, 2 the back. In between it turns. */
   turn(i: number, face: number) { this.tubs[i].card.rotation.z = -0.42 + (face * PI * 2) / 3; }
+  /** Everything on its place in a row; for a rail that runs, only what is not on it goes away. */
+  home(tall: boolean) { this.rail.forEach((o, i) => { o.position.z = along(i); o.visible = true; }); this.spare.position.z = along(-1); this.spare.visible = !tall; }
   dispose() { this.sheet.dispose(); }
 }
 /** A bar with three sides, turned about its length. The first side looks at whoever works here. */

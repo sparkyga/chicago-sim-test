@@ -36,6 +36,8 @@ export interface Bar {
   bad: number;
   /** Wrapped: was it right? */
   ok: boolean | null;
+  /** It was broken off at this time. */
+  stop?: number;
 }
 export type News =
   | { what: 'put'; i: number; off: number; right: boolean; bar: Bar }
@@ -116,7 +118,7 @@ export class Shift {
 
   /** Everything stops. Then Ro calls the next one. */
   private scratch(b: Bar, j: number) {
-    b.ok = false; if (b.bad < 0) b.bad = 3;
+    b.ok = false; b.stop = j; if (b.bad < 0) b.bad = 3;
     this.ketchup++; this.row = 0; this.back += 2;
     if (this.back >= BACK) { this.end(); return; }
     this.was = b;
@@ -130,6 +132,7 @@ export class Shift {
   resume(at: number) {
     if (this.over) return;
     const b = this.now;
+    b.stop = this.t; this.was = null;
     if (b.job && b.ok === null) {
       if (b.bad >= 0) { b.ok = false; this.row = 0; if (++this.back >= BACK) { this.end(); return; } this.start(b.n + 1, at); return; }
       this.jobs[b.n] = this.chart.other(b.job);

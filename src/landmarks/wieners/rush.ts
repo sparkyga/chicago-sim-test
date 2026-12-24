@@ -3,15 +3,18 @@ import { audio } from '../../core/audio';
 import { key } from '../../core/input';
 import { murmur, reading, type Voice } from '../../core/murmur';
 import { Sketch } from '../../anim/modes';
+import { solid } from '../../game/art';
 import type { Act, Game } from '../../game/game';
 import type { Person } from '../../render/people';
+import type { Room } from '../../render/rooms';
 import { card, judge } from '../../ui/card';
 import { el, show, text } from '../../ui/dom';
 import { Button, SLOW } from '../baseball/button';
 import { Words } from '../baseball/cues';
 import './rush/rush.css';
 import { Band } from './rush/band';
-import { calls, RO } from './rush/crowd';
+import { calls, CRATE, RO, tongs } from './rush/crowd';
+import { MEDALS } from './rush/leaves';
 import { Chart, EVERYTHING, N, TUBS } from './rush/orders';
 import { along, HUT, MID, STREET, TOP, TRACK } from './rush/place';
 import { called, leaves, Scene } from './rush/scene';
@@ -20,11 +23,11 @@ import { BACK, BEATS, type Bar, Ear, type News, Shift } from './rush/shift';
 /** The two o'clock rush: a night shift behind the counter of The Wieners Circle. Hot dogs go past seven tubs on the beat, and one button puts something on them. */
 const VOICE: Voice = { hz: 178, quick: 1.55, rough: 0.25 };
 const ID = 'rush';
-/** Results for bronze, silver and gold. */
-export const MEDALS: [number, number, number] = [12, 24, 40];
 /** What is known about this machine; it lasts as long as the page is open. */
 const EAR = new Ear();
 const NEVER = Infinity;
+/** Light that falls out of the open window onto those who wait. */
+const GLOW: Room = (() => { const [x, , z] = HUT.world(2.0, 0, MID); return { x, z, a: HUT.a, hx: 2.6, hz: 3.4, y0: HUT.y - 1, y1: HUT.y + 3.4, color: 0xffe3b8, level: 0.82, keep: 1, soft: 1.7 }; })();
 
 export class Rush {
   /** Somebody stands behind the counter. */
@@ -62,7 +65,7 @@ export class Rush {
     g.player.autoRun = false;
     this.act = g.act = { title: 'Night shift', keys: [], note: '', game: ID, music: 'none', update: (dt) => this.update(dt), view: (_dt, cam) => this.view(cam), cancel: () => this.leave() };
     document.body.classList.add('rush'); this.veil.classList.add('on'); setTimeout(() => this.veil.classList.remove('on'), 230);
-    this.hatch(true);
+    this.hatch(true); g.rooms.add(GLOW);
     this.round(this.first ? 2.6 : 1.7);
     this.say('Finally. Wash your hands.', this.first ? 2.3 : 1.5, false);
   }
@@ -74,7 +77,8 @@ export class Rush {
     this.place(); this.band.stop(); this.button.clear(); this.keys();
   }
   /** Ro stands outside with those who order, and calls through the window. */
-  private place() { const [x, z] = RO(this.scene!.tall), [X, , Z] = HUT.world(x, 0, z), r = this.ro; r.x = X; r.y = HUT.y + STREET; r.z = Z; r.yaw = HUT.yaw(-1, 0.12); r.mode = 'stand'; }
+  private place() { const [x, z] = RO(this.scene!.tall), [X, , Z] = HUT.world(x, 0, z), r = this.ro; r.x = X; r.y = HUT.y + STREET + CRATE; r.z = Z; r.yaw = HUT.yaw(-1, 0.12); r.mode = 'stand'; r.holds = [(this.tongs ??= solid(tongs())), null]; this.tongs.visible = true; }
+  private tongs: THREE.Mesh | null = null;
   private keys() { const a = this.act; if (!a) return; a.keys = [key('Space', 'Space', this.shift!.over ? 'Again' : 'Drop it'), key('KeyE', 'E', 'Leave')]; }
 
   /** However it ends: a teleport, the menu, another act, E. What was served counts. */
@@ -85,8 +89,8 @@ export class Rush {
     this.on = false; this.act = null; this.shift = null;
     this.band.stop(); this.words.clear(); card(g).close();
     for (const e of [this.says, this.tip, this.cap]) show(e, false);
-    document.body.classList.remove('rush'); this.scene?.rest(); this.scene?.crowd.end(); this.hatch(false);
-    this.ro.pose = null; this.ro.look = null; this.home();
+    document.body.classList.remove('rush'); this.scene?.rest(); this.scene?.crowd.end(); this.hatch(false); g.rooms.remove(GLOW);
+    this.ro.pose = null; this.ro.look = null; this.ro.holds = undefined; if (this.tongs) this.tongs.visible = false; this.home();
     g.stage.lens(); g.rig.cut();
   }
   /** Ro goes back to where she was. Set by the hut. */
@@ -194,13 +198,13 @@ export class Rush {
   /** The first dogs of the first shift: which key, and when. */
   private hint(T: number) {
     const { g } = this, s = this.shift!, on = this.first && this.rights < 8 && !s.over;
-    show(this.tip, on); if (!on) { show(this.cap, false); return; }
+    show(this.tip, on && !s.now.job && T < s.now.at + s.now.beats * s.now.beat - s.now.beat); if (!on) { show(this.cap, false); return; }
     const name = g.hud.touch ? 'Tap' : g.hud.name('Space', 'Space'), line = `${name} when the hot dog lands at a tub that was ordered.`; text(this.tip, line); text(this.cap, name);
     const b = s.now.job ? s.now : s.then!, u = (T - b.at) / b.beat, i = Math.min(N - 1, Math.max(0, Math.ceil(u - 0.32))), want = b.job!.order.line[i] === 'x' && b.put[i] === null && u > -1, S = this.scene!;
     show(this.cap, want); if (!want) return;
     // It comes down with the dog and is down when it lands.
-    const [X, Y, Z] = HUT.world(TRACK - 0.05, TOP + 0.02, S.tall ? MID : along(i)), v = this.v.set(X, Y, Z).project(g.stage.camera), up = Math.min(1, Math.abs(u - i) * 2);
-    this.cap.style.transform = `translate(${(((v.x + 1) * innerWidth) / 2).toFixed(1)}px, ${(((1 - v.y) * innerHeight) / 2 + 74 - 22 * up).toFixed(1)}px) translate(-50%, 0) scale(${(up < 0.3 ? 1.12 : 1).toFixed(2)})`; this.cap.style.opacity = up < 0.35 ? '1' : '.72';
+    const [X, Y, Z] = HUT.world(TRACK - 0.19, TOP, S.tall ? MID : along(i)), v = this.v.set(X, Y, Z).project(g.stage.camera), up = Math.min(1, Math.abs(u - i) * 2);
+    this.cap.style.transform = `translate(${(((v.x + 1) * innerWidth) / 2).toFixed(1)}px, ${(((1 - v.y) * innerHeight) / 2 + 6 - 20 * up).toFixed(1)}px) translate(-50%, 0) scale(${(up < 0.3 ? 1.12 : 1).toFixed(2)})`; this.cap.style.opacity = up < 0.35 ? '1' : '.72';
   }
 
   // --------------------------------------------------------------------- the end --
@@ -216,15 +220,14 @@ export class Rush {
   /** Hand in the result. The quest, the sign on the street and the hat follow from it. */
   private count(s: Shift) {
     const { g } = this, d = g.store.data, was = d.best[ID] ?? 0; this.carded = true;
-    const r = judge(g, ID, s.served); if (s.served > was) { d.counts['rush:ketchup'] = s.ketchup; g.store.touch(); this.record(); }
+    const r = judge(g, ID, s.served); if (s.served > was) { d.counts['rush:ketchup'] = s.ketchup; g.store.touch(); this.scene?.record(); }
     if (s.served >= MEDALS[0]) g.quests.complete(ID);
     return r;
   }
-  record: () => void = () => {};
 
   private view(cam: THREE.PerspectiveCamera) {
     const S = this.scene; if (!S || !this.shift) return false;
-    const tall = cam.aspect < 1; if (tall !== S.tall) { S.tall = S.crowd.tall = tall; S.sign(); this.place(); S.crowd.drop(); if (!tall) S.kitchen.tubs.forEach((t, i) => { t.group.position.z = along(i); t.group.visible = true; }); }
+    const tall = cam.aspect < 1; if (tall !== S.tall) { S.tall = S.crowd.tall = tall; S.sign(); this.place(); S.crowd.drop(); S.kitchen.home(tall); }
     const l = S.lens(cam.aspect, this.T, this.bars), [X, Y, Z] = HUT.world(l.x, l.y, l.z);
     cam.position.set(X, Y, Z); cam.rotation.set(l.pitch, HUT.yaw(1, 0), 0); if (Math.abs(cam.fov - l.fov) > 0.01) { cam.fov = l.fov; cam.updateProjectionMatrix(); }
     return true;

@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { DOING, Sketch } from '../../../anim/modes';
 import type { Game } from '../../../game/game';
 import { type Folk, folk, People, type Person, WEAR } from '../../../render/people';
+import { M } from '../../../game/art';
+import { Shape } from '../../../world/build/shape';
 import { ease, warm } from '../../shows/kit';
 import { HUT, SILL, STREET } from './place';
 
@@ -14,7 +16,9 @@ const OFF: readonly Spot[] = [[1.45, -6.5], [1.5, -3.4]], IN: Spot = [4.2, -10.6
 /** A phone held upright shows only the middle of the window: everybody moves closer together there. */
 const TALL: readonly Spot[] = [[0.72, -8.22], [1.35, -8.72], [1.9, -8.12], [2.5, -8.6], [3.1, -8.05], [3.4, -8.75]];
 /** Where Ro stands while somebody works, and what she knocks on. */
-export const RO = (tall: boolean): Spot => (tall ? [0.70, -7.66] : [0.68, -6.93]);
+export const RO = (tall: boolean): Spot => (tall ? [0.98, -7.62] : [0.98, -6.95]);
+/** She stands on a milk crate, to see over their heads. */
+export const CRATE = 0.24;
 
 interface One {
   p: Person; ph: number; S: Sketch; kid: boolean; packet: THREE.Mesh;
@@ -25,6 +29,9 @@ interface One {
 }
 /** What everybody does at once: how much they move with the beat, clap on two and four, and gasp, each from 0 to 1. */
 export interface Mood { bob: number; clap: number; gasp: number; beat: number }
+
+/** Winter coats and wool hats, plain and one colour each, but not all of them the colour of the night. */
+const COATS = [0x8a4a3c, 0x3d6d82, 0xb8955a, 0x587a55, 0x6b5a8e, 0x9c6a44, 0x4a608f, 0x9b9a8f, 0x7f3f55, 0xc9b38c], CAPS = [0xc25a45, 0x5b7fa3, 0xd0a24a, 0x6f8f63, 0x8d7aa8, 0xb9b3a4];
 
 export class Crowd {
   readonly people: People;
@@ -50,7 +57,8 @@ export class Crowd {
   private get cold() { return !warm(this.g) || this.g.stage.conditions.snowCover > 0.05; }
   private dress(kid: boolean): Folk {
     const f = folk(this.rnd, { cold: this.cold || kid }); f.wear &= ~(WEAR.backpack | WEAR.bag);
-    if (!kid) return this.cold ? { ...f, wear: f.wear | WEAR.coat } : f;
+    if (!kid && this.cold) { f.top = COATS[Math.floor(this.rnd() * COATS.length)]; f.accent = CAPS[Math.floor(this.rnd() * CAPS.length)]; f.wear |= WEAR.coat; if (this.rnd() < 0.3) f.wear |= WEAR.beanie; }
+    if (!kid) return f;
     return { skin: f.skin, hair: f.hair, top: 0x2f6fa8, low: 0x39424c, accent: 0xf0b429, wear: WEAR.coat | WEAR.beanie };
   }
   private put(o: One, [x, z]: Spot) { const [X, , Z] = HUT.world(x, 0, z), y = this.g.world.surface(X, Z).y; o.p.x = X; o.p.y = Math.abs(y - HUT.y - STREET) < 0.6 ? y : HUT.y + STREET; o.p.z = Z; }
@@ -64,14 +72,16 @@ export class Crowd {
   /** Somebody has put on the hat. `kid` tells for the next six whether it is a child. */
   begin(kid: (n: number) => boolean) { this.working = true; if (!this.on) this.show(true); this.all.forEach((o, i) => { this.become(o, kid(i)); }); this.lay(this.line); this.mood.bob = this.mood.clap = this.mood.gasp = 0; }
   end() { this.working = false; this.mood.bob = this.mood.clap = this.mood.gasp = 0; if (this.on) this.lay(WAIT); }
-  private become(o: One, kid: boolean) { o.kid = kid; o.p.scale = kid ? 0.775 : 0.95 + 0.1 * this.rnd(); o.p.folk = this.dress(kid); }
+  private become(o: One, kid: boolean) { o.kid = kid; o.p.scale = kid ? 0.745 : 0.95 + 0.1 * this.rnd(); o.p.folk = this.dress(kid); }
 
   get front() { return this.all[0]; }
   /** Where a packet has to fly to, in the frame of the hut. */
-  hands(): [number, number, number] { const o = this.all[0], [x, z] = this.at(o); return [x - 0.30, o.kid ? 1.16 : 1.10, z]; }
+  hands(): [number, number, number] { return this.taker ?? this.reach(this.all[0]); }
+  private taker: [number, number, number] | null = null;
+  private reach(o: One): [number, number, number] { const [x, z] = this.at(o); return [x - 0.30, o.kid ? 1.16 : 1.12, z]; }
   /** The one in front has it from second `t` on. If it is wrong, it comes back at `back`. Then they leave, and the rest moves up; a new one comes who is a child if `kid`. */
   take(t: number, beat: number, wrong: boolean, kid: boolean) {
-    const o = this.all.shift()!; this.all.push(o);
+    const o = this.all.shift()!; this.all.push(o); this.taker = this.reach(o); this.later.push({ t: t + 0.05, f: () => { if (!wrong) this.taker = null; } }, { t: t + 1.3 * beat, f: () => { this.taker = null; } });
     o.took = t; o.gives = wrong ? t + 0.95 * beat : Infinity; o.leaves = t + (wrong ? 1.45 : 1.25) * beat;
     this.go(o, [...OFF], o.leaves, o.leaves + max(2.0, 4 * beat));
     this.later.push({ t: o.t1, f: () => { this.free(o); this.become(o, kid); this.put(o, IN); this.go(o, [this.line[5]], this.T, this.T + 1.6); } });
@@ -79,7 +89,7 @@ export class Crowd {
   }
   private later: { t: number; f: () => void }[] = [];
   /** Times that were planned mean nothing any more: a break. */
-  drop() { for (const l of this.later.splice(0)) l.f(); this.lay(this.line); }
+  drop() { for (const l of this.later.splice(0)) l.f(); this.taker = null; this.lay(this.line); }
 
   update(dt: number, T: number) {
     const { g, people: P, mood: m } = this; this.T = T;
@@ -141,13 +151,20 @@ export class Crowd {
   dispose() { this.people.root.removeFromParent(); this.people.dispose(); }
 }
 
-/** Ro at the window: she calls with her whole arm. `knock` is the time to the next stroke and since the last one. */
+/** Tongs, in the frame of a hand that holds them: they stick out on the side of the thumb. */
+export function tongs(): Shape {
+  const s = new Shape(), y = -0.075, z = -0.03;
+  for (const e of [1, -1]) { s.beam([-0.05, y, z], [0.10, y + e * 0.013, z], 0.012, 0xc4261a); s.beam([0.10, y + e * 0.013, z], [0.25, y + e * 0.017, z], 0.009, 0xc3cacd, M.GLOSS); s.beam([0.25, y + e * 0.017, z], [0.285, y + e * 0.006, z], 0.013, 0xc3cacd, M.GLOSS); }
+  return s;
+}
+
+/** Ro at the window: she calls with her whole arm. `until` is the time to the next stroke, `ago` since the last one. */
 export function calls(S: Sketch, t: number, ago: number, until: number, slap: boolean) {
   S.rest(); DOING.stand(S, t, 0.2, 0);
-  const p = S.p, up = min(1, max(0, 1 - until / 0.24)) * (until < 0.24 ? 1 : 0), lift = until < 0.24 ? sin(min(1, (0.24 - until) / 0.24) * PI) : 0, rest = ease(ago, 0.02, 0.3), y = 1.44 + 0.10 * rest * (until < 0.24 ? 1 - up : 1) * 0.5 + lift * (slap ? 0.2 : 0.11);
-  // Tongs in the right hand over the sill, the other hand on the hip.
-  S.hand(0, 0.42, y - 0.02, 0.10).bar(0, 0.92, -0.30, -0.1).bend(0, -0.3, -0.7, 0.8); p.grip[0] = 0.95;
+  const p = S.p, W = 0.26, k = until < W ? 1 - until / W : 0, lift = k > 0 ? sin(k ** 0.75 * PI) * (slap ? 0.24 : 0.13) : 0, hit = ago < 0.1 ? 1 - ago / 0.1 : 0;
+  // Tongs in the right hand over the shelf, the other hand on the hip.
+  S.hand(0, 0.50, 1.20 + lift - 0.02 * hit, 0.13).bar(0, 0.80, -0.58, -0.12).bend(0, -0.35, -1, 0.55); p.grip[0] = 0.95; p.shrug[0][1] = 0.2;
   S.hand(1, 0.015, 0.995, -0.225).bend(1, -0.35, 0, -1).tips(1, 0.75, -0.45, 0.5).palm(1, 0, 0, 1); p.grip[1] = 0.12;
-  p.lean = 0.06 + 0.02 * lift; p.look = 0.05 + (ago < 0.12 ? 0.05 : 0);
+  p.lean = 0.10 + 0.05 * lift; p.look = 0.10 + 0.05 * hit; p.twist = 0.10; p.tilt = 0.05 * sin(t * 0.7);
   return p;
 }

@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 import type { Look } from '../../../core/save';
-import { M } from '../../../game/art';
+import { DISPLAY, M, solid } from '../../../game/art';
 import type { Game } from '../../../game/game';
 import { decalMaterial, U } from '../../../render/materials';
-import { DISPLAY } from '../../../game/art';
 import { Shape } from '../../../world/build/shape';
 import { ease } from '../../shows/kit';
 import { Arms, type Hand } from './arms';
 import { Crowd } from './crowd';
 import { bun, TOPPING } from './fare';
 import { bottle, Dog, Kitchen, Paper, shaker } from './kitchen';
+import { Board, lying, paperHat } from './leaves';
 import { food, LIGHT, pill, S } from './light';
 import { Model, type P3 } from './model';
 import { N } from './orders';
@@ -25,6 +25,8 @@ const BIG = 1.3;
 const REST = 0.26, HOP = 0.052, FALL = 0.085;
 /** Beats after the last tub: the paper closes, flies, is caught. */
 const SHUT = 7.36, CAUGHT = 8.06;
+/** Where the bottle hangs as long as nobody mentions it. */
+const HIGH = (tall: boolean) => (tall ? 2.29 : 2.09);
 
 /** Where a dog is, in tubs from the first one, and how high, at `u` beats after its first tub. */
 export function hop(u: number): [s: number, y: number] {
@@ -52,7 +54,7 @@ export class Scene {
   private spill: THREE.Mesh[] = []; private spilt: number[] = Array(N).fill(-9);
   private packet: THREE.BufferGeometry; private flying: Flight[] = []; readonly sill: THREE.Mesh[] = []; private pack: THREE.Mesh[] = [];
   private face: number[] = Array(N).fill(0); private want: number[] = Array(N).fill(0); private pulse: number[] = Array(N).fill(-9);
-  private flakes: THREE.Points;
+  private flakes: THREE.Points; private steam: ReturnType<typeof steam>; private hat: THREE.Mesh; readonly best = new Board();
   private led: { mesh: THREE.Mesh; map: THREE.CanvasTexture; n: number };
   /** The picture is higher than wide: then the tubs go by behind the dog, instead of the dog along the tubs. */
   tall = false;
@@ -64,7 +66,7 @@ export class Scene {
     const { root, kitchen: K, paper, skin } = this;
     root.add(K.root);
     const first = new Dog(skin, paper), red = TOPPING[0]();
-    { const q = red.geometry(), c = q.getAttribute('pcol') as THREE.BufferAttribute; for (let i = 0; i < c.count; i++) c.setXYZ(i, 0.78, 0.07, 0.04); for (const [i, d] of [first, new Dog(skin, paper, first)].entries()) { const m = new THREE.Mesh(q, skin); m.position.set(0.004, 0.0065, 0.006); m.visible = false; d.group.add(m); d.group.scale.setScalar(BIG); d.group.visible = false; root.add(d.group); this.served.push({ bar: null, dog: d, drop: Array(N).fill(-9), red: -9, red_: m }); void i; } }
+    { const q = red.geometry(), c = q.getAttribute('pcol') as THREE.BufferAttribute; for (let i = 0; i < c.count; i++) c.setXYZ(i, 0.93, 0.08, 0.05); for (const [i, d] of [first, new Dog(skin, paper, first)].entries()) { const m = new THREE.Mesh(q, skin); m.position.set(0.001, 0.0035, 0.004); m.scale.set(1.25, 1.06, 1.03); m.visible = false; d.group.add(m); d.group.scale.setScalar(BIG); d.group.visible = false; root.add(d.group); this.served.push({ bar: null, dog: d, drop: Array(N).fill(-9), red: -9, red_: m }); void i; } }
     for (let i = 0; i < N; i++) {
       const h = new THREE.Mesh(first.tops[i].geometry, skin); h.visible = false; root.add(h); this.held.push(h);
       const s = new Shape(), k = [0xf6bd10, 0x1fd052, 0xfffdf4, 0xe2452e, 0x86a03c, 0xbdd243, 0xf3eed6][i]; for (const [x, z, a] of [[0, 0, 0.021], [0.016, 0.018, 0.012], [-0.014, 0.02, 0.010], [0.012, -0.022, 0.011], [-0.02, -0.012, 0.008]]) s.ball(x, 0.001, z, a, 0.0045, a * 0.9, 9, k, i === 1 ? S.NEON : S.WET, 0);
@@ -82,7 +84,9 @@ export class Scene {
     const pom = tool((s) => s.ball(0, 0, 0, 0.058, 0.055, 0.058, 9, 0xf7f1df), K.wet);
     this.crowd = new Crowd(g, () => { const m = this.closed(); m.position.set(0, 0, 0); const h = new THREE.Mesh(this.packet, this.paper); h.scale.setScalar(0.95); return h; }, pom);
     this.flakes = snow(); root.add(this.flakes);
-    this.led = this.board(); root.add(this.led.mesh);
+    this.led = this.board(); this.steam = steam();
+    { const s = new Shape(); paperHat(s, lying); this.hat = solid(s, true); this.hat.position.set(0.24, 1.03, -8.92); this.hat.rotation.y = 0.95; this.hat.scale.setScalar(1.15); this.hat.visible = false; }
+    root.add(this.led.mesh, this.steam.points, this.hat, this.best.mesh); this.record();
     root.name = 'rush';
     this.rest();
   }
@@ -102,6 +106,11 @@ export class Scene {
     const s = String(n).padStart(2, '0'); [...s].forEach((d, i) => seg(128 - s.length * 31 + i * 62 + 8, Number(d))); L.map.needsUpdate = true;
   }
 
+  /** Write the best shift on the pole sign. */
+  record() { const d = this.g.store.data; this.best.write(d.best.rush ?? 0, d.counts['rush:ketchup'] ?? 0); }
+  /** Nobody works: does the hat lie there, and is it late enough for a line and for steam in the window? */
+  idle(hat: boolean, late: boolean) { this.hat.visible = hat; this.crowd.show(late); this.steam.set(late ? 1 : 0, -0.1, 1.35, -8.1, 1); }
+
   // ------------------------------------------------------------- on and off --
   /** As it stands there when nobody works: all pictures to the front, no dog. */
   rest() {
@@ -109,15 +118,15 @@ export class Scene {
     for (const s of this.served) { s.bar = null; s.dog.group.visible = false; }
     for (const m of [...this.sill, ...this.pack, ...this.held, ...this.spill, this.squeeze, this.shake, this.flakes, this.led.mesh]) m.visible = false;
     this.stand.visible = this.salt.visible = true; this.flying = []; this.spilt.fill(-9);
-    this.kitchen.tubs.forEach((t, i) => { t.group.position.z = along(i); t.group.visible = true; t.fill.position.y = 0; t.card.scale.setScalar(1); });
+    this.kitchen.home(this.tall); this.kitchen.tubs.forEach((t) => { t.fill.position.y = 0; t.card.scale.setScalar(1); });
     if (this.arms) this.arms.root.visible = false;
-    this.red.position.set(TRACK, 1.92, along(BOTTLE)); this.red.rotation.set(0, 0, 0); this.red.visible = true;
+    this.red.position.set(TRACK, HIGH(this.tall), along(BOTTLE)); this.red.rotation.set(0, 0, 0); this.red.visible = true;
     LIGHT.uGlow.value.set(1, 1, 0); for (let i = 0; i < 5; i++) pill(i, 0, 0, 0, 0, 0, 0, 0);
   }
   begin(look: Look) {
     this.rest(); this.playing = true; this.jump = true; this.want.fill(1); this.face.fill(1); this.pressed = this.flash = this.grab = -9; this.pulse.fill(-9); this.body = MID;
     if (!this.arms) { this.arms = new Arms(look); this.root.add(this.arms.root); } else this.arms.wear(look);
-    this.arms.root.visible = true; this.led.mesh.visible = true; this.count(0);
+    this.arms.root.visible = true; this.hat.visible = false; this.count(0);
   }
 
   // ---------------------------------------------------------------- it happens --
@@ -143,9 +152,9 @@ export class Scene {
     // The belt, for upright pictures.
     let roll = -1;
     if (tall) {
-      for (const b of bars) if (b) { const u = (T - b.at) / b.beat; if (b.job && u >= -1 + REST) roll = u < 7 ? hop(u)[0] : 7; else if (!b.job && u >= 0) { const v = min(1, u / b.beats) * BEATS, i = floor(v), f = v - i; roll = min(7, i + smooth(f * 1.6 - 0.6)); } }
+      for (const b of bars) if (b) { const u = (T - b.at) / b.beat; if (b.job && u >= -1 + REST) roll = u < 7 ? hop(b.stop === undefined ? u : min(u, (b.stop - b.at) / b.beat))[0] : 7; else if (!b.job && u >= 0) { const v = min(1, u / b.beats) * BEATS, i = floor(v), f = v - i; roll = min(7, i + smooth(f * 1.6 - 0.6)); } }
       this.slide = roll;
-      K.tubs.forEach((t, i) => { const s = ((((i - roll + 4) % 8) + 8) % 8) - 4; t.group.position.z = MID + s * GAP; t.group.visible = abs(s) < 3.6; });
+      K.rail.forEach((t, i) => { const s = ((((i - roll + 4) % 8) + 8) % 8) - 4; t.position.z = MID + s * GAP; t.visible = abs(s) < 3.6; });
     }
     this.dogs(T, tall);
     this.cards(dt, T, bars);
@@ -155,7 +164,7 @@ export class Scene {
     this.spilt.forEach((t, i) => { const m = this.spill[i]; if (!m.visible) return; const k = T - t; m.scale.setScalar(k < 0.05 ? 0.5 + k * 10 : 1 - smooth((k - 2.6) / 0.4)); if (k > 3) m.visible = false; if (tall) m.position.z = MID + 0.02; });
     const f = T - this.flash; LIGHT.uGlow.value.z = f > 0 && f < 0.4 ? 1 - f / 0.4 : 0;
     this.flakes.visible = this.playing && this.g.stage.conditions.snow > 0.05;
-    void U;
+    { const d = this.served.find((v) => v.dog.group.visible && v.dog.plain.visible)?.dog.group.position; this.steam.set(1, d?.x ?? 0, d ? d.y + 0.06 : -9, d?.z ?? 0, 0); }
   }
 
   private z(s: number) { return this.tall ? MID : along(s); }
@@ -165,17 +174,18 @@ export class Scene {
     this.served.forEach((v) => {
       const { dog: d, bar: b } = v, G = d.group;
       if (!b) { G.visible = false; return; }
-      const u = (T - b.at) / b.beat;
-      if (u < -1.75 || u > CAUGHT || (b.red && b.job!.red === 'and' && u > 6.9)) { G.visible = false; return; }
+      const cut = b.stop === undefined ? -1 : T - b.stop, u = ((cut > 0 ? b.stop! : T) - b.at) / b.beat;
+      if (u < -1.75 || u > CAUGHT || cut > 0.78) { G.visible = false; return; }
       let [s, y] = hop(u), z = this.z(s), x = TRACK, turn = 0;
       if (tall && u < 0) { const k = clamp((u + 1 - REST) / (1 - REST)); z = MID - 0.75 * (1 - (k * 0.65 + smooth(k) * 0.35)); y = HOP * 4 * k * (1 - k); }
       // The paper closes and the packet goes out through the window.
-      const shut = ease(u, BEATS - 1, SHUT), fly = clamp((u - SHUT) / (CAUGHT - SHUT));
+      if (cut > 0) y *= max(0, 1 - cut * 9);
+      const shut = cut > 0 ? ease(cut, 0.45, 0.72) : ease(u, BEATS - 1, SHUT), fly = clamp((u - SHUT) / (CAUGHT - SHUT));
       d.paper.fold(shut);
       let k = 1;
       if (fly > 0) { const to = this.crowd.hands(), e = fly; x = mix(TRACK, to[0], e); z = mix(z, to[2], e); y = mix(0, to[1] - TOP, e) + 0.36 * 4 * e * (1 - e) * 0.9; turn = -0.5 * sin(e * PI); k = mix(1, 0.8, e); }
       // It lands with a little weight, and so does everything that falls on it.
-      const f = u - floor(u), land = u > -0.98 && u < 7 ? exp(-f * 16) * 0.10 : 0; let hit = 0;
+      const f = u - floor(u), land = cut < 0 && u > -0.98 && u < 7 ? exp(-f * 16) * 0.10 : 0; let hit = 0;
       for (let i = 0; i < N; i++) { const q = T - v.drop[i] - FALL; if (q > 0 && q < 0.2) hit = max(hit, (i === 3 ? 0.13 : 0.075) * sin(min(1, q / 0.2) * PI)); }
       G.visible = true; G.position.set(x, TOP + y, z); G.rotation.set(0, 0, turn); G.scale.set(BIG * k * (1 + 0.4 * (land + hit)), BIG * k * (1 - land - hit), BIG * k);
       const open = shut < 0.86; d.plain.visible = open;
@@ -197,8 +207,8 @@ export class Scene {
       // Whatever happened last to this card counts.
       let last = -1e9, to = this.want[i];
       for (const b of bars) if (b) {
-        if (b.job && b.blind) { const t = leaves(b) + i * 0.018; if (t <= T && t > last) { last = t; to = 2; } }
-        if (b.next) { const t = called(b, i); if (t <= T && t > last) { last = t; to = b.next.order.line[i] === 'x' ? 0 : 1; } }
+        if (b.job && b.blind) { const t = leaves(b) + i * 0.018; if (t <= min(T, b.stop ?? T) && t > last) { last = t; to = 2; } }
+        if (b.next) { const t = called(b, i); if (t <= min(T, b.stop ?? T) && t > last) { last = t; to = b.next.order.line[i] === 'x' ? 0 : 1; } }
       }
       if (to !== this.want[i] || last > T - dt - 1e-6) this.want[i] = to;
       // It only turns forward, a third at a time.
@@ -212,19 +222,19 @@ export class Scene {
   /** The bottle hangs high until somebody says it. Then it comes down and swings through the middle on the half beat. */
   private bottleOf(dt: number, T: number, bars: (Bar | null)[], tall: boolean) {
     let down = 0, a = 0.03 * sin(T * 1.3), push = 0;
-    for (const b of bars) if (b?.job?.red) { const u = (T - b.at) / b.beat, k = ease(u, -1.1, -0.1) * (1 - ease(u, b.red ? 3.7 : 4.0, b.red ? 4.7 : 5.0)); if (k > down) { down = k; a = 0.30 * k * sin((u - BOTTLE) * PI) * (u > BOTTLE ? 1 - 0.5 * clamp(u - BOTTLE) : 1); } }
+    for (const b of bars) if (b?.job?.red) { const cut = b.stop === undefined ? 0 : max(0, T - b.stop), u = (min(T, b.stop ?? T) - b.at) / b.beat + cut * 1.6, k = ease(u, -1.1, -0.1) * (1 - ease(u, b.red ? 3.7 : 4.0, b.red ? 4.7 : 5.0)); if (k > down) { down = k; a = 0.30 * k * sin((u - BOTTLE) * PI) * (u > BOTTLE ? 1 - 0.5 * clamp(u - BOTTLE) : 1); } }
     const q = T - this.grab; if (q > 0 && q < 0.5) push = sin(clamp(q / 0.16) * PI) * 0.035;
-    const y = 1.92 - 0.55 * down - push, z = tall ? MID + 0.0 : along(BOTTLE); this.red.position.set(TRACK, y, z); this.red.rotation.x = -a; void dt;
+    const y = HIGH(tall) - (HIGH(tall) - 1.37) * down - push, z = tall ? MID + 0.0 : along(BOTTLE); this.red.position.set(TRACK, y, z); this.red.rotation.x = -a; void dt;
   }
 
   private hands(dt: number, T: number, bars: (Bar | null)[], main: Bar | null, tall: boolean) {
     const A = this.arms; if (!A) return;
-    const R: Hand = RIGHT, L: Hand = LEFT, mid = tall ? MID : this.body; let rx: number, ry: number, rz: number, lx: number, ly: number, lz: number, grip = 0.62, lift = 0, have = -1;
+    const R: Hand = RIGHT, L: Hand = LEFT, mid = tall ? MID : along(1.6); let rx: number, ry: number, rz: number, lx: number, ly: number, lz: number, grip = 0.62, lift = 0, have = -1;
     // The next dog, if its time has come, or this one.
-    let b = main, u = b ? (T - b.at) / b.beat : -9;
-    for (const q of bars) if (q?.job && q !== b) { const v = (T - q.at) / q.beat; if (v > -1.75 && v < 6.3 && (u >= 6.3 || u < -2)) { b = q; u = v; } }
+    let b = main && (main.stop === undefined || T - main.stop < 0.42) ? main : null, u = b ? (T - b.at) / b.beat : -9;
+    for (const q of bars) if (q?.job && q !== b && q.stop === undefined) { const v = (T - q.at) / q.beat; if (v > -1.75 && v < 6.3 && (u >= 6.3 || u < -2)) { b = q; u = v; } }
     const tub = (i: number) => (tall ? MID + (((((i - this.slide + 4) % 8) + 8) % 8) - 4) * GAP : along(i)), over = (i: number): P3 => [TRACK + 0.012, i === 0 ? 1.245 : i === 6 ? 1.205 : 1.125, this.z(i) + 0.035], dip = (i: number): P3 => [TUB - 0.035, i === 0 || i === 6 ? 1.07 : 1.012, tub(i) + 0.012];
-    if (!b || u < -1.75) { // nothing to do: hands on the edge, fingers keep the time
+    if (!b || u < -1.75) { // nothing to do: hands on the edge at the first tub, fingers keep the time
       const c = bars.find((q) => q && T >= q.at - 0.1 && T < q.at + q.beats * q.beat), v = c ? (T - c.at) / c.beat : T * 1.6, tap = 0.010 * abs(sin(v * PI)); rx = -1.13; ry = 0.935 + tap; rz = mid + 0.24; lx = -1.13; ly = 0.935; lz = mid - 0.22; grip = 0.25;
       R.palm[0] = 0.1; R.palm[1] = -1; R.palm[2] = 0; R.tips[0] = 1; R.tips[1] = -0.08; R.tips[2] = -0.25;
     } else {
@@ -246,9 +256,9 @@ export class Scene {
     const g = T - this.grab; if (g >= 0 && g < 0.42) { const k = g < 0.07 ? g / 0.07 : 1 - smooth((g - 0.2) / 0.22); rx = mix(rx, TRACK - 0.01, k); ry = mix(ry, 1.42, k); rz = mix(rz, (tall ? MID : along(BOTTLE)) + 0.03, k); grip = mix(grip, 0.9, k); lift *= 1 - k; have = k > 0.5 ? -1 : have; }
     const e = this.jump ? 1 : 1 - exp(-dt * 40), P = this.r, Q = this.l; this.jump = false;
     P[0] += (rx - P[0]) * e; P[1] += (ry - P[1]) * e; P[2] += (rz - P[2]) * e; Q[0] += (lx - Q[0]) * e; Q[1] += (ly - Q[1]) * e; Q[2] += (lz - Q[2]) * e;
-    this.body += ((tall ? MID : (P[2] + Q[2]) / 2) + 0.07 - this.body) * (1 - exp(-dt * 11));
+    this.body += ((tall ? MID : (P[2] + Q[2]) / 2 + 0.09) + 0.27 - this.body) * (1 - exp(-dt * 11));
     R.at[0] = P[0]; R.at[1] = P[1] - lift; R.at[2] = P[2]; R.grip = grip; L.at[0] = Q[0]; L.at[1] = Q[1]; L.at[2] = Q[2];
-    A.pose(-1.5, tall ? 1.0 : 1.10, this.body, 0, R, L);
+    A.pose(-1.46, tall ? 0.94 : 1.0, this.body, 0, R, L);
     // What is in the hand.
     this.held.forEach((m, i) => { m.visible = have === i && !gave && i > 0 && i < 6; if (m.visible) { m.position.set(P[0] - 0.005, P[1] - 0.150, P[2] - 0.02); m.scale.set(BIG, BIG, BIG * (i === 4 ? 0.92 : 0.34)); m.rotation.x = 0; } });
     const sq = this.squeeze, sh = this.shake; sq.visible = have === 0; sh.visible = have === 6; this.stand.visible = have !== 0; this.salt.visible = have !== 6;
@@ -269,17 +279,33 @@ export class Scene {
   /** The camera, in the frame of the hut: place, how far down it looks, height of the picture in degrees. */
   lens(aspect: number, T: number, bars: (Bar | null)[]): { x: number; y: number; z: number; pitch: number; fov: number } {
     void T; void bars;
-    if (this.tall) { const w = 0.363 + max(0, aspect - 0.46) * 0.7, fov = (2 * atan(w / (1.542 * aspect)) * 180) / PI; return { x: -2.1, y: 2.05, z: MID + 0.03, pitch: -(49.9 - fov / 2) * (PI / 180), fov }; }
-    const fov = clamp((2 * atan(tan(0.655) / aspect) * 180) / PI, 34, 62), low = aspect > 1.95 ? 45.6 : 47.4;
-    return { x: -2.15, y: 2.02, z: MID + 0.08 + 0.055 * (this.body - MID), pitch: -(low - fov / 2) * (PI / 180), fov };
+    if (this.tall) { const w = 0.363 + max(0, aspect - 0.46) * 0.7, fov = (2 * atan(w / (1.542 * aspect)) * 180) / PI; return { x: -2.1, y: 2.05, z: MID + 0.03, pitch: -(54.5 - fov / 2) * (PI / 180), fov }; }
+    const fov = clamp((2 * atan(tan(0.675) / aspect) * 180) / PI, 34, 62), low = aspect > 1.95 ? 46.6 : 49.6;
+    return { x: -2.15, y: 2.02, z: MID + 0.07 + 0.055 * (this.body - 0.27 - MID), pitch: -(low - fov / 2) * (PI / 180), fov };
   }
-  /** Where the sign with the number hangs. */
-  sign() { const m = this.led.mesh; if (this.tall) { m.position.set(-0.3, 2.0, MID - 0.27); m.scale.setScalar(0.62); m.rotation.set(0, -PI / 2, 0); } else { m.position.set(-0.3, 1.74, along(-0.15)); m.scale.setScalar(0.9); m.rotation.set(0, -PI / 2 - 0.25, 0); } }
+  /** Where the sign with the number hangs. An upright phone has no room for it. */
+  sign() { const m = this.led.mesh; m.visible = !this.tall; if (!this.tall) { m.position.set(-0.3, 1.74, along(-0.15)); m.scale.setScalar(0.9); m.rotation.set(0, -PI / 2 + 0.49, 0); } }
 
   dispose() { this.arms?.dispose(); this.crowd.dispose(); this.kitchen.dispose(); this.flakes.geometry.dispose(); }
 }
 const RIGHT: Hand = { at: [0, 0, 0], palm: [0.15, -1, -0.1], tips: [0.75, -0.65, -0.15], grip: 0.5 }, LEFT: Hand = { at: [0, 0, 0], palm: [0.3, -0.5, 1], tips: [0.75, -0.35, 0.4], grip: 0.25 };
 void bun; void HUT;
+
+/** Steam that curls into the light: over the bun warmer in the corner, over the dog on the counter, and out of the window while nobody works. */
+function steam() {
+  const n = 34, g = new THREE.BufferGeometry(), p = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) p[i] = Math.random();
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.4, -8), 4);
+  const u = { uTime: U.uTime, uAt: { value: new THREE.Vector4() }, uH: { value: 800 }, uOut: { value: 0 } };
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: u, vertexShader: `uniform float uTime, uH, uOut; uniform vec4 uAt; varying float a; varying float r; void main() { vec3 s = position; float k = fract(uTime * (0.34 + 0.16 * s.y) + s.x); bool dog = s.z < 0.42; vec3 b = dog || uOut > 0.5 ? uAt.xyz : vec3(-0.42, 0.93, -9.36);
+    float w = 0.05 + 0.16 * k; vec3 p = b + vec3(0.10 * (s.x - 0.5), k * (dog ? 0.30 : 0.75), dog ? 0.30 * (s.y - 0.5) : 0.10 * (s.y - 0.5)); p.x += sin(uTime * 1.3 + s.x * 30.0 + k * 5.0) * w * 0.5; p.z += cos(uTime * 1.1 + s.y * 30.0 + k * 6.0) * w * 0.6;
+    if (uOut > 0.5) p = b + vec3(0.15 + 0.85 * k, 0.25 * s.y + 0.65 * k * k, 2.1 * (s.x - 0.5) + 0.12 * sin(uTime + s.y * 20.0));
+    vec4 q = modelViewMatrix * vec4(p, 1.0); gl_Position = uAt.w > 0.0 ? projectionMatrix * q : vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = min(200.0, (0.06 + (uOut > 0.5 ? 0.34 : dog ? 0.10 : 0.20) * k) * uH * projectionMatrix[1][1] * 0.5 / max(0.2, -q.z)); a = smoothstep(0.0, 0.18, k) * (1.0 - k) * (uOut > 0.5 ? 0.20 : dog ? 0.11 : 0.17); r = s.y * 6.3; }`,
+    fragmentShader: `varying float a, r; void main() { vec2 q = gl_PointCoord - 0.5; q = mat2(cos(r), sin(r), -sin(r), cos(r)) * q; float d = length(q * vec2(1.0, 1.35)) * 2.0; gl_FragColor = vec4(vec3(1.0, 0.95, 0.88), a * smoothstep(1.0, 0.1, d));
+      #include <colorspace_fragment>
+    }` });
+  const o = new THREE.Points(g, m); o.renderOrder = 6; o.onBeforeRender = (r) => { u.uH.value = r.domElement.height; };
+  return { points: o, set(on: number, x: number, y: number, z: number, out: number) { u.uAt.value.set(x, y, z, on); u.uOut.value = out; o.visible = on > 0; } };
+}
 
 /** Snow behind the window: the weather of the city stays away from whoever is under a roof. */
 function snow() {
