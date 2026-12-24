@@ -19,21 +19,6 @@ function tavern(S: Shape, l: number, h: number, wall: number, band: number, seed
 }
 const upstairs = (S: Shape, l: number, ys: number[], step: number, frame: number, seed: number) => { const n = Math.max(1, Math.round(l / step)), c = l / n; for (let j = 0; j < n; j++) for (const y of ys) sashes(S, y, -l / 2 + c * (j + 0.5), 0.95, 1.65, 1, frame, seed + j * 3 + y); };
 
-/** North-west corner: pale boards, a gable toward Roscoe with timber in it, small dormers along Damen, wood below. */
-function west(k: Kit) {
-  const ring: XZ[] = [[-2376.9, -2629.23], [-2376.3, -2591.42], [-2369.54, -2591.15], [-2369.79, -2610.73], [-2368.27, -2610.72], [-2368.39, -2614.22], [-2369.77, -2614.08], [-2370.1, -2629.32]], wall = 0xd9dad5, wood = 0x9a6a42, green = 0x3f6b57;
-  const { p } = mass(k, ring, 5.85, 7.1, wall, (S, l, i) => { S.box(0.06, 7, 0, 0.3, 0.24, l + 0.2, green, 0, 'k'); if (l < 1.8) return; if (i === 0) { upstairs(S, l, [4.4], 4.5, white, 2); return; } tavern(S, l, 3.7, wood, 0x6d4a30, i); upstairs(S, l, [4.4], i === 1 ? 2.8 : 3, 0x3f4a48, i * 5); }, { code: H, low: 0 });
-  const a = p.local(-2372.95, 0, -2591.35), b = p.local(-2373.5, 0, -2629.2), A: XZ = [a[0], a[2]], Z: XZ = [b[0], b[2]]; pitched(p.draw, A, Z, 3.45, 7.05, 11.2, slate, ROOF, { wall, wallCode: H, over: 0.15 }); p.slopes(A, Z, 3.45, 7.05, 11.2);
-  { const S = p.frame(A[0], 0, A[1], -Q).draw; sashes(S, 7.7, 0, 1.6, 1.4, 2, white, 4, 0.05); for (const s of [1, -1]) { S.beam([0.08, 7.1, s * 3.4], [0.08, 11.1, 0], 0.22, green); S.beam([0.08, 9.3, s * 1.5], [0.08, 7.2, s * 2.6], 0.14, green); } }
-  for (const z of [-2597, -2602.5, -2608, -2618.5, -2624]) { const [u, , v] = p.local(-2370.6, 0, z), S = p.frame(u, 0, v, 0).draw; S.box(-0.9, 8.3, 0, 1.8, 1.5, 1.5, wall, H, 'b'); sashes(S, 7.75, 0, 0.9, 1.15, 1, white, z); S.box(-0.8, 9.12, 0, 2.2, 0.14, 1.8, slate, ROOF); }
-  p.frame(); turret(k.at(-2369.9, -2591.6, -Math.PI / 4, 5.85), 3.9, 8.5, 1.75, wall, green, 5.2, 0x86746c);
-}
-/** The greystone next to it: a bay with slanted sides over two floors, and a stone crest in the middle of the roof. */
-function greystone(k: Kit) {
-  const p = k.wall(-2384.2, -2589.95, -2377.0, -2589.9, 5.91), st = 0xc9b999, dark = 0xa8987a, D = p.frame(0, 0, 0.9).draw, r = 1.75, x = r * Math.cos(T8);
-  stage(D, 0, 0, 3.8, 11.1, r, r, 8, st, M.CONCRETE, { turn: T8 }); for (const [y, h, e] of [[3.6, 0.35, 0.1], [7.2, 0.25, 0.08], [10.8, 0.4, 0.18]]) stage(D, 0, 0, y, y + h, r + e, r + e, 8, dark, M.CONCRETE, { turn: T8, cap: true });
-  const at = p.world(0, 0, 0.9), q = k.at(at[0], at[2], p.a, 5.91); for (const i of [-1, 0, 1]) { const S = q.frame(0, 0, 0, (i * Math.PI) / 4).draw; for (const y of [4.7, 8.1]) sashes(S, y, 0, 0.95, 1.9, 1, 0x3a3632, i + y, x + 0.02); } q.frame();
-}
 /** North-east corner: three floors of warm grey boards with a flat white cornice, black below, a turret on the corner and a smaller one at the far end of the Damen side. */
 function east(k: Kit) {
   const ring: XZ[] = [[-2350.3, -2626.12], [-2349.6, -2589.9], [-2342.98, -2589.64], [-2343.61, -2626.22]], wall = 0xb8ada0, black = 0x24262a;
@@ -57,6 +42,6 @@ function henderson(k: Kit) {
 }
 export function roscoe(g: Game) {
   const drop = (ring: XZ[]) => g.world.clearing(ring, { cars: false, buildings: true, doors: true });
-  drop([[-2378, -2630], [-2378, -2588], [-2365, -2588], [-2365, -2630]]); drop([[-2353, -2627], [-2353, -2587], [-2342.8, -2587], [-2342.8, -2627]]); drop([[-2342.8, -2627], [-2342.8, -2587], [-2335.1, -2587], [-2335.1, -2627]]); drop([[-2335, -2611], [-2335, -2587], [-2327.7, -2587], [-2327.7, -2611]]); drop([[-2351, -2510], [-2351, -2485], [-2339.8, -2485], [-2339.8, -2510]]);
-  group(g, 'nc-roscoewest', -2372, -2606, 'chunk', west, greystone); group(g, 'nc-roscoeeast', -2346, -2604, 'chunk', east); group(g, 'nc-roscoegables', -2336, -2600, 'chunk', gables); group(g, 'nc-henderson', -2344, -2497, 'chunk', henderson);
+  drop([[-2353, -2627], [-2353, -2587], [-2342.8, -2587], [-2342.8, -2627]]); drop([[-2342.8, -2627], [-2342.8, -2587], [-2335.1, -2587], [-2335.1, -2627]]); drop([[-2335, -2611], [-2335, -2587], [-2327.7, -2587], [-2327.7, -2611]]); drop([[-2351, -2510], [-2351, -2485], [-2339.8, -2485], [-2339.8, -2510]]);
+  group(g, 'nc-roscoeeast', -2346, -2604, 'chunk', east); group(g, 'nc-roscoegables', -2336, -2600, 'chunk', gables); group(g, 'nc-henderson', -2344, -2497, 'chunk', henderson);
 }
