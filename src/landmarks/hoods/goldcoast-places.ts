@@ -88,6 +88,6 @@ export const heads = HEADS.map(([x, z, yaw, roof, top, w, d]) => (k: Kit) => {
 });
 /** Half a metre of nothing between 15 East Burton Place and the flats behind it, walled up to the lower roof: whoever fell in could not get out again. */
 export function slit(k: Kit) {
-  const p = k.wall(1694.9, 1187.75, 1697.8, 1187.7, 6.1); p.draw.box(-0.62, 4.45, 0, 1.24, 9.6, 2.9, 0x7a5a4c, M.BRICK); p.block([[0, 1.45], [0, -1.45], [-1.24, -1.45], [-1.24, 1.45]], -0.4, 9.25);
+  const p = k.wall(1694.9, 1187.75, 1697.8, 1187.7, 6.1); p.draw.quad([0, 9.25, 1.45], [0, 9.25, -1.45], [-1.24, 9.25, -1.45], [-1.24, 9.25, 1.45], 0x5f6468, M.CONCRETE, true); p.block([[0, 1.45], [0, -1.45], [-1.24, -1.45], [-1.24, 1.45]], -0.4, 9.25);
   const v = [[0, 1.45], [0, -1.45], [-1.24, -1.45], [-1.24, 1.45]].map(([a, b]) => p.world(a, 9.25, b)); p.floors.quad(v[0], v[1], v[2], v[3], 0.2, 6);
 }
