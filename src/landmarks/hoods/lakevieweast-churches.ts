@@ -4,12 +4,15 @@ import { box, write, type Kit, type Place } from '../exteriors/kit';
 import { arc, balusters, lancet, oculus, strip } from '../exteriors/masonry';
 import { own } from '../exteriors/house';
 import { bar, roofed, square, stage, walls, type XZ } from '../exteriors/roofs';
+import { light } from '../exteriors/windows';
+import { buttresses, portal, steeple } from './parts';
 import { B, CUT, G, carved, ionic, leaves, tip, verge, wall } from './lakevieweast-kit';
 
 /** Outlines of the churches that are drawn here from the ground up. */
-export const RINGS: Record<'resurrection' | 'unitarian' | 'baptist', XZ[]> = {
+export const RINGS: Record<'resurrection' | 'unitarian' | 'baptist' | 'trinity', XZ[]> = {
   resurrection: [[-535.01, -2437.9], [-534.53, -2422.21], [-531.63, -2422.33], [-531.63, -2422.94], [-511.36, -2423.4], [-511.37, -2421.41], [-498.72, -2421.62], [-499.31, -2443.57], [-513.94, -2443.22], [-513.83, -2438.8], [-532.42, -2438.35], [-532.43, -2438.04]],
   unitarian: [[280.03, -2035.78], [280.38, -2021.9], [283.12, -2021.88], [283.57, -2002.22], [286.01, -2002.34], [286.15, -1999.6], [292.7, -1999.86], [292.57, -2003.05], [297.3, -2003.18], [296.83, -2021.77], [300.04, -2021.89], [299.69, -2036.22]],
+  trinity: [[-527.53, -2018.9], [-527.42, -2014.93], [-521.19, -2015.06], [-521.23, -2018.02], [-500.48, -2018.31], [-500.74, -2036.97], [-522.84, -2036.67], [-522.85, -2037.27], [-525.32, -2037.23], [-525.11, -2020.58], [-526.45, -2020.56]],
   baptist: [[-627.95, -1982.34], [-627.82, -1978.26], [-609.2, -1979.07], [-609.96, -1993.66], [-627.55, -1993.01], [-627.21, -1982.36]],
 };
 /** Brick walls round an outline up to the eaves, solid. */
@@ -38,7 +41,7 @@ export function resurrection(k: Kit) {
   p.box(X + d / 2, 0.2, 0, d, 1.1, W * 2, 0xbdb3a0, CUT, 'b'); for (let i = 0; i < 4; i++) p.box(X + d + 0.17 + i * 0.33, (0.6 - i * 0.15) / 2 - 0.2, 0, 0.34, 1 - i * 0.15, W * 2, 0xc9c1b0, CUT, 'b');
   // Long sides: round windows between piers. The cross wing toward School Street has three tall lancets over a row of small ones, and the everyday doors.
   for (const s of [1, -1]) { p.frame(-12.5, 0, s * 7.85, -s * Math.PI / 2); for (let i = 0; i < 4; i++) { const z = (i - 1.5) * 5; lancet(D, 0.05, 2.7, z, 1.9, 3.7, { trim: STONE, ring: 0.18, glass: 0x5a7288, ears: STONE, n: 8, lead: 0xb9b2a2 }); } for (let i = 0; i < 5; i++) { const z = (i - 2) * 5; D.box(0.35, 2.4, z, 0.7, 5.6, 0.8, RED, B, 'kb'); D.quad([0.7, 5.2, z + 0.4], [0.7, 5.2, z - 0.4], [0, 6.1, z - 0.4], [0, 6.1, z + 0.4], STONE, CUT); } D.box(0.1, 1, 0, 0.2, 0.3, 23, STONE, CUT, 'k'); D.box(0.12, E - 0.1, 0, 0.36, 0.3, 24, STONE, CUT, 'k'); }
-  p.frame(-30.1, 0, -9.05, Math.PI / 2); { const x = 0.08; wall(D, x, -6.4, 6.4, 0, E, RED); tip(D, x, 0, 6.4, E, 14.3, RED, B); verge(D, 0, 0, 6.6, E - 0.1, 14.6, 0.5, STONE, CUT); for (const [z, h, y] of [[0, 4.4, 6.9], [-1.9, 3.2, 7], [1.9, 3.2, 7]]) lancet(D, x + 0.02, y, z, 1.05, h, { trim: STONE, ring: 0.2, glass: 0x5a7288, ears: STONE }); D.box(x + 0.1, 6.6, 0, 0.2, 0.26, 6, STONE, CUT, 'k'); for (const z of [-1.7, 0, 1.7]) for (const e of [0.42, -0.42]) lancet(D, x + 0.02, 2.9, z + e, 0.62, 1.9, { trim: STONE, ring: 0.1 }); for (const z of [-4, -1.5, 1.5, 4]) strip(D, x + 0.03, z - 0.6, z + 0.6, 0.3, 1, 0xb9cbd0, M.TILE); oculus(D, x + 0.02, 12.4, 0, 0.34, STONE); for (const z of [5.3]) { D.box(x + 0.1, 1.5, z, 0.2, 3.4, 1.9, STONE, CUT, 'k'); leaves(D, x + 0.22, 0.2, z, 1.3, 2.2, 1, WOOD, 0.4); } }
+  { const D = k.wall(-511.37, -2421.41, -498.72, -2421.62).draw, x = 0.1; wall(D, x, -6.4, 6.4, 0, E, RED); tip(D, x, 0, 6.4, E, 14.3, RED, B); verge(D, 0, 0, 6.6, E - 0.1, 14.6, 0.5, STONE, CUT); for (const [z, h, y] of [[0, 4.4, 6.9], [-1.9, 3.2, 7], [1.9, 3.2, 7]]) lancet(D, x + 0.02, y, z, 1.05, h, { trim: STONE, ring: 0.2, glass: 0x5a7288, ears: STONE }); D.box(x + 0.1, 6.6, 0, 0.2, 0.26, 6, STONE, CUT, 'k'); for (const z of [-1.7, 0, 1.7]) for (const e of [0.42, -0.42]) lancet(D, x + 0.02, 2.9, z + e, 0.62, 1.9, { trim: STONE, ring: 0.1 }); for (const z of [-4, -1.5, 1.5, 4]) strip(D, x + 0.03, z - 0.6, z + 0.6, 0.3, 1, 0xb9cbd0, M.TILE); oculus(D, x + 0.02, 12.4, 0, 0.34, STONE); for (const z of [5.3]) { D.box(x + 0.1, 1.5, z, 0.2, 3.4, 1.9, STONE, CUT, 'k'); leaves(D, x + 0.22, 0.2, z, 1.3, 2.2, 1, WOOD, 0.4); } }
   p.frame(); // the notice board on the corner, white and Gothic
   const q = k.at(-538.4, -2420.4, -2.35), T = q.draw; for (const s of [1, -1]) q.box(0, 1.6, s * 0.72, 0.16, 3.2, 0.16, 0xece7da, 0, 'b'); q.board(1.3, 1.9, (c, W, h) => { box(c, 0, 0, W, h, '#ece7da'); box(c, W * 0.06, h * 0.04, W * 0.88, h * 0.92, '#23282c'); write(c, 'RESURRECTION', W / 2, h * 0.16, W * 0.78, h * 0.1, '#f4f1e8'); write(c, 'LUTHERAN CHURCH', W / 2, h * 0.3, W * 0.78, h * 0.09, '#f4f1e8'); for (let i = 0; i < 3; i++) write(c, ['SUNDAY 9:30', 'ALL ARE WELCOME', '3309 N SEMINARY'][i], W / 2, h * (0.5 + i * 0.14), W * 0.7, h * 0.07, '#d9d2c0'); }, 0.05, 1.9, 0, { px: 64, both: true }); tip(T, 0.03, 0, 0.86, 2.95, 3.9, 0xece7da); tip(T, -0.03, 0, -0.86, 2.95, 3.9, 0xece7da);
 }
@@ -91,4 +94,23 @@ export function swedishBaptist(k: Kit) {
     D.box(-0.75, 12.35, 0, 0.9, 1.5, 2.5, GREEN, 0, 'kb'); for (const e of [-0.8, 0, 0.8]) D.box(-0.29, 12.4, e, 0.04, 1.1, 0.5, 0x24302c, G, 'k'); D.quad([-0.1, 13.1, 1.45], [-0.1, 13.1, -1.45], [-1.6, 14.4, 0], [-1.6, 14.4, 0], SL, ROOF); for (const s of [1, -1]) D.quad([-0.1, 13.1, s * 1.45], [-1.6, 14.4, 0], [-2.1, 13.1, s * 1.45], [-2.1, 13.1, s * 1.45], SL, ROOF, true);
     p.frame(x, 0, z, a + Math.PI / 4); D.cyl(h * 1.18, 0, 11.4, 13.1, 0.42, 0.42, 8, GREEN); D.cyl(h * 1.18, 0, 13.1, 13.9, 0.55, 0.04, 8, GREEN); }
   p.frame();
+}
+
+/** Trinity, the Swedish Lutheran church of 1896 at Seminary and Barry, later Church of the Valley, now homes, after photos: a tall corner tower with four
+ *  gables and a spire of green copper, a small slate turret at the other end of the front, pointed windows in stone hoods. */
+export function trinity(k: Kit) {
+  const RED = 0xa04a37, GR = 0x86b09c, SL = 0x6a6d6c, p = k.wall(-525.32, -2037.23, -525.11, -2020.58), D = p.draw, E = 8.8, R = 16.2, m = -0.6, h = 8.6, TRIM = 0xd9cfb8; shell(p, RINGS.trinity, E, RED);
+  roofed(p, [-0.3, m], [-24.7, m], h, E - 0.1, R - 0.3, SL, ROOF, { wall: RED, wallCode: B }); roofed(p, [-18.2, -10.6], [-18.2, m], 5.2, E - 0.1, 14.2, SL, ROOF, { wall: RED, wallCode: B });
+  // The front: gable with a green copper coping, one great window, small square ones beside it.
+  D.box(0.2, 4.2, m, 0.5, 10, h * 2 - 0.6, RED, B, 'kt'); tip(D, 0.45, m, h, E, R, RED, B); tip(D, -0.35, m, -h, E, R, RED, B); verge(D, 0.05, m, h + 0.1, E, R + 0.25, 0.7, RED, B); verge(D, 0.05, m, h + 0.1, E + 0.38, R + 0.65, 0.3, GR);
+  light(D, 0.46, 6.6, m, 3.6, 6.2, { pointed: true, trim: TRIM, plain: 0x4c5d68 }); for (const u of [-0.6, 0.6]) D.box(0.54, 8.2, m + u, 0.06, 3.2, 0.1, TRIM, 0, 'ktb'); D.box(0.54, 8.3, m, 0.06, 0.1, 3.6, TRIM, 0, 'k'); for (const u of [3.6, 4.8, -3.6, -4.8]) win(D, 0.46, 8.4, m + u, 0.75, 1.3, { cols: 1, rows: 1, trim: TRIM, head: 0.16, frame: 0x2a2c2e }); D.box(0.55, 5.9, m, 0.2, 0.26, h * 2 - 0.6, TRIM, CUT, 'k'); D.box(0.55, 1.5, m, 0.24, 0.3, h * 2 - 0.6, TRIM, CUT, 'k'); D.box(0.5, 0.5, m, 0.2, 1.9, h * 2 - 0.6, 0xb9ad96, M.STONE, 'k');
+  light(D, 0.46, 2.4, m + 3.7, 2.4, 3.3, { pointed: true, trim: TRIM, plain: 0x4c5d68 }); portal(p, { x: 0.45, z: m - 2.2, w: 2, h: 3.6, arch: 'pointed', gable: 2.2, steps: 0.7, lamps: true, trim: TRIM, door: 0x2b2d30, d: 0.8 });
+  // Tower on the corner of the two streets, and the turret.
+  const [tx, , tz] = p.local(-524.35, 0, -2018), w = 6.2; steeple(p, { x: tx, z: tz, w, h: 16, top: 'gables', rise: 14.5, copper: true, roof: GR, wall: RED, trim: TRIM, arch: 'pointed', bells: 2, open: 3.1, bands: [1.5, 8.2, 10.2], piers: true, tip: 1.6 });
+  for (const a of [0, Math.PI / 2]) { p.frame(tx + (Math.cos(a) * w) / 2, 0, tz - (Math.sin(a) * w) / 2, a); light(D, 0.04, 2.3, 0, 2.3, 5.2, { pointed: true, trim: TRIM, plain: 0x4c5d68 }); for (const u of [-0.62, 0.62]) win(D, 0.04, 8.7, u, 0.8, 1.15, { cols: 1, rows: 1, trim: TRIM, sill: false, frame: 0x2a2c2e }); for (const s of [1, -1]) { D.box(0.35, 1.2, s * 2.72, 0.7, 3.6, 0.8, RED, B, 'kb'); D.quad([0.7, 3, s * 2.72 + 0.4], [0.7, 3, s * 2.72 - 0.4], [0.2, 4, s * 2.72 - 0.4], [0.2, 4, s * 2.72 + 0.4], TRIM, CUT); } }
+  p.frame(); steeple(p, { x: -0.8, z: 7.3, w: 2.6, h: 11.2, top: 'gables', rise: 5.6, roof: SL, wall: RED, trim: TRIM, arch: 'pointed', bells: 1, open: 1.9, bands: [5.9], tip: 0.7 });
+  // Barry Avenue: the cross gable with steps of stone on its shoulders, windows and piers.
+  const q = k.wall(-521.23, -2018.02, -500.48, -2018.31), F = q.draw, c = q.local(...p.world(-18.2, 0, 0))[2]; wall(F, 0.12, c - 5.3, c + 5.3, 0, E, RED); tip(F, 0.12, c, 5.3, E, 14.6, RED, B); verge(F, 0, c, 5.5, E + 0.1, 15, 0.5, RED, B); verge(F, 0.02, c, 5.5, E + 0.4, 15.35, 0.22, GR);
+  light(F, 0.14, 5, c, 2.8, 6, { pointed: true, trim: TRIM, plain: 0x4c5d68 }); for (const u of [-3.4, 3.4]) light(F, 0.14, 2.4, c + u, 1.3, 3.6, { pointed: true, trim: TRIM, plain: 0x4c5d68 }); F.box(0.2, 1.4, 0, 0.3, 0.3, 20.6, TRIM, CUT, 'k'); for (const u of [c + 7.6, c + 10.6, c - 7.2]) if (Math.abs(u) < 9.4) light(F, 0.03, 2.4, u, 1.6, 4.4, { pointed: true, trim: TRIM, plain: 0x4c5d68 });
+  buttresses(q, { at: [c + 5.3, c - 5.3, c + 9.1], h: 7.4, d: 0.8, t: 0.7, wall: RED, trim: TRIM }); const n = k.wall(-500.74, -2036.97, -522.84, -2036.67), N = n.draw; for (let i = 0; i < 4; i++) light(N, 0.03, 2.6, -8 + i * 5.2, 1.7, 4.4, { pointed: true, trim: TRIM, plain: 0x4c5d68 });
 }
