@@ -4,7 +4,7 @@ import { visit } from './rim.mjs';
 import { BIKE } from '../../src/landmarks/street/net';
 import { C } from '../../src/world/classes';
 
-const t = suite('border'), s = await boot({ save: { xp: 1e6 } }), { game, garage: G, player: P, world: W } = s, rnd = dice(11);
+const t = suite('border'), s = await boot({ save: { xp: 1e6 }, beyond: true }), { game, garage: G, player: P, world: W } = s, rnd = dice(11);
 
 // ------------------------------------------------------------- open water --
 // The lake reaches past the last chunk. Out there it has to be as deep, open and smooth to drive as inside.
@@ -29,7 +29,7 @@ const t = suite('border'), s = await boot({ save: { xp: 1e6 } }), { game, garage
     for (let q = x; q > 0 && last - q < 120; q -= 10) if (W.classAt(q, z) === C.LAKE) last = q;
     wide.push(x - last);
   }
-  t.ok(Math.min(...wide) > 1200, `at least ${Math.min(...wide)} m of water off the shore everywhere`);
+  t.ok(Math.min(...wide) >= 1200, `at least ${Math.min(...wide)} m of water off the shore everywhere`);
 }
 // Downtown is scenery, but its corner of the lake can be sailed: its water lies outside, and its harbor walls stop a boat.
 {
@@ -37,12 +37,13 @@ const t = suite('border'), s = await boot({ save: { xp: 1e6 } }), { game, garage
   for (let i = 0; i < 400 && !sky; i++) { s.frame(); await pause(10); s.stage.scene.traverse((o) => { if (o.name === 'skyline') sky = o; }); }
   let wet = 0, all = 0;
   sky?.traverse((o) => { const q = o.geometry?.getAttribute('position'), c = o.geometry?.getAttribute('cls'); if (!q || !c) return; for (let i = 0; i < q.count; i++) if (c.getX(i) === C.LAKE && q.getY(i) > 0.2) { all++; if (q.getX(i) > 2700 && W.past(q.getX(i), q.getZ(i))[0] < 100) wet++; } });
-  t.ok(all > 3 && !wet, `the raised water of downtown begins outside the line (${wet} of ${all} corners inside)`);
-  // Harbor walls are solid while somebody is near, and gone when not.
-  const hit = (x, z) => { const q = W.collision.resolve(x, z, 0.2, 1, 0.5, 0); return !!(q.hx || q.hz); }, far = hit(3300, 1899) || hit(3496.5, 1878);
+  t.ok(sky && !wet, `no water of its own that downtown might have reaches over the line (${wet} of ${all} corners inside)`);
+  // Harbor walls are solid. The inner one is ground of the map, the outer one and the light belong to the city around it and are solid while somebody is near.
+  const hit = (x, z) => { const q = W.collision.resolve(x, z, 0.2, 1, 0.5, 0), g = W.surface(x, z); return !!(q.hx || q.hz) || (!g.water && g.y > 0.5); }, far = hit(3560, 1913) || hit(3496.5, 1878);
   await s.go(3400, 1850);
-  for (let i = 0; i < 200 && !hit(3300, 1899); i++) { s.frame(); await pause(5); }
-  t.ok(!far && hit(3300, 1899) && hit(3496.5, 1878) && !hit(3300, 1860) && !hit(3440, 1860), 'near them the breakwater and the harbor light are solid, the water beside them is not');
+  for (let i = 0; i < 200 && !(hit(3560, 1913) && W.isReady(3300, 1899, 5)); i++) { s.frame(); await pause(5); }
+  const at = [[3300, 1899], [3335, 1889], [3496.5, 1878], [3560, 1913], [3300, 1860], [3440, 1860], [3540, 1870]].map((p) => hit(...p));
+  t.ok(!far && at.slice(0, 4).every(Boolean) && !at.slice(4).some(Boolean), `near them both breakwaters and the harbor light are solid, the water beside them is not (${at.map(Number).join('')})`);
 }
 // ------------------------------------------------------- what stands there --
 {

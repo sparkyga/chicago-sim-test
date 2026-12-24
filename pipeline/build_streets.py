@@ -30,10 +30,11 @@ import networkx as nx
 import numpy as np
 import shapely
 from binfmt import pack
-from common import CHUNK, CX0, CY1, NCX, NCY, OUT, WORK, Grid, content_polygon, log, play_polygon
+from common import CHUNK, CX0, CY1, NCX, NCY, OUT, WORK, Grid, content_polygon, inner_polygon, log, play_polygon
 
 T0 = time.time()
-content, play = content_polygon(), play_polygon()
+# Cars go 125 m past the line. Farther out there would be loops behind it, and twice as many streets for which road works would have to stay open.
+content, play = inner_polygon(), play_polygon()
 shapely.prepare(content)
 load = lambda n: pickle.loads((WORK / n).read_bytes())  # noqa: E731
 osm, props, all_roads = load("osm.pkl"), load("props.pkl"), load("roads2.pkl")
@@ -1052,7 +1053,7 @@ GOOD[[K.SIDEWALK, K.PLAZA, K.PATH, K.TRAIL, K.PIER, K.PAVED, K.BOARDWALK, K.DECK
 GOOD[[K.ALLEY, K.SERVICE, K.PARKING]] = 0.3
 GOOD[ROAD] = 6
 GOOD[[K.NONE, *K.WATER, K.POOL]] = 60
-zone = content.buffer(-30)  # people walk on past the line, so that the streets behind it are not dead
+zone = content_polygon().buffer(-30)  # people walk on past the line, so that the streets behind it are not dead
 park = shapely.union_all([g for _i, g, t in osm["areas"] if t.get("leisure") in ("park", "nature_reserve") or t.get("natural") == "beach"])
 zoo = shapely.union_all([g for _i, g, t in osm["areas"] if t.get("tourism") == "zoo"]).buffer(3)
 shapely.prepare(park)

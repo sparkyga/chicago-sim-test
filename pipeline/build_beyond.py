@@ -368,6 +368,10 @@ def plan():
     frame, lake = shoreline()
     lake = shapely.union_all([lake, *[g.buffer(3) for g in L["harbor"]]]).intersection(frame)
     thin, wide = breakwaters(osm, lake)
+    # The shoreline goes around the breakwaters as well, a little wider: small islands of lawn. They are part of the wall.
+    rim = [g for g in polys(frame.difference(lake)) if g.area < 60000 and g.intersection(thin).area > 0.25 * g.area]
+    thin, lake = shapely.union_all([thin, *rim]).buffer(0.3).buffer(-0.3), shapely.union_all([lake, *[g.buffer(0.5) for g in rim]])
+    log("walls in the lake", len(polys(thin)), "with a shore of their own", len(rim))
     L["stone"].append(thin)
     river = shapely.union_all([g for g in L["river"] if g.area > 900]).difference(lake)
     land = frame.difference(lake).union(wide)
