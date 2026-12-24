@@ -14,7 +14,7 @@ export class Ask {
     text(this.who, who); text(this.line, line); show(this.line, !!line);
     const make = (i: number | null, cls = '') => { const b = button('', () => {}, cls); b.onclick = null; press(b, () => this.onPick(i)); return b; };
     const out = make(null, 'leave');
-    out.textContent = leave;
+    out.append(el('kbd', '', 'Backspace'), el('span', '', leave));
     this.list.replaceChildren(...options.map((o, i) => { const b = make(i); b.append(el('kbd', '', String(i + 1)), el('span', '', o)); return b; }), out);
     this.at = -1;
     show(this.root, true);

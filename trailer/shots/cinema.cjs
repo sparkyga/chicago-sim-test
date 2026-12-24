@@ -261,6 +261,6 @@ module.exports = [
       sim.advance(4.77, 1 / 30); G.fx.life.fill(1e-3); sim.advance(1 / 30, 1 / 30); // without the confetti
     },
     frame(t, dt) { if (!t) this.camera(0); sim.advance(dt * this.pace, dt * this.pace); const b = R.log.find((e) => e[2][0] === 'bleat'); if (b && !this.bleated) { this.bleated = true; b[0] += 5; } }, // on top of the step every shot makes, so 1.55 times as fast as in the game: the bleat is over before the last note. It is heard with the head up.
-    camera(t) { const y = sim.world.surface(-366.1, -3110).y, [a, h, b, c, k, d] = this.way([[0, -363.5, 0.74, -3112.8, -366.25, 0.54, -3109.95], [1.8, -363.8, 0.75, -3112.5, -366.0, 0.64, -3110.0], [3, -364.62, 0.77, -3112.35, -365.8, 0.72, -3110.0]], Math.min(3, 0.35 + t * (1 + this.pace))); R.look([a, y + h, b], [c, y + k, d], 38); }, // round to where it looks
+    camera(t) { const y = sim.world.surface(-366.1, -3110).y, [a, h, b, c, k, d] = this.way([[0, -363.5, 0.74, -3112.8, -366.25, 0.54, -3109.95], [1.8, -363.8, 0.75, -3112.5, -366.0, 0.64, -3110.0], [3, -364.62, 0.77, -3112.35, -365.8, 0.72, -3110.0], [5, -364.85, 0.78, -3112.4, -365.78, 0.74, -3110.0]], 0.35 + t * (1 + this.pace)); R.look([a, y + h, b], [c, y + k, d], 38); }, // round to where it looks
   },
 ];
