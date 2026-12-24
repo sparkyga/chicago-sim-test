@@ -10,8 +10,8 @@ const { devices } = require('playwright');
       const { tales } = await import('/src/landmarks/walk.ts'), { follow } = await import('/tests/sim/walkbot.mjs'), G = sim.game, T = tales[0]; sim.store.data.camera.foot = 'first'; await sim.teleport(x, z, 0, 0);
       const us = { player: G.player, garage: G.garage, world: sim.world, quests: G.quests, frame: (dt) => sim.advance(dt, dt) };
       Object.assign(window, { G, T, bot: (now, more = 0, o = {}) => { const r = follow(us, T, { until: () => T.now === now, ...o }); if (more) follow(us, T, { most: more, ...o }); return r.time; } });
-      /** Triangles and calls of what this quest adds to the picture. */
-      window.cost = () => { const R = sim.stage.renderer.info.render, own = [T.root, ...['walk-street', 'walk-doors'].map((id) => G.sites.live.get(id)?.root).filter(Boolean)], was = own.map((e) => e.visible); sim.draw(); const a = [R.triangles, R.calls]; for (const e of own) e.visible = false; sim.draw(); const b = [R.triangles, R.calls]; own.forEach((e, i) => { e.visible = was[i]; }); return [a[0] - b[0], a[1] - b[1]]; };
+      /** Triangles and calls of what this quest adds to the picture, all of it, seen or not. */
+      window.cost = () => { let tri = 0, calls = 0; for (const e of [T.root, ...['walk-street', 'walk-doors'].map((id) => G.sites.live.get(id)?.root)]) e?.traverseVisible((m) => { if (!m.isMesh) return; const g = m.geometry; tri += (g.index ? g.index.count : g.getAttribute('position').count) / 3; calls++; }); return [Math.round(tri), calls]; };
       /** The brightest and the reddest pixel near a place of his picture. */
       window.pixel = (A, s, v) => { sim.draw(); const c = sim.stage.camera, o = [0, 0, 0]; A.at.put(s, 0, v, o); const p = c.position.clone().set(...o).project(c), gl = sim.stage.renderer.getContext(), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, n = 9, b = new Uint8Array(n * n * 4); gl.readPixels(Math.round((p.x / 2 + 0.5) * W) - 4, Math.round((p.y / 2 + 0.5) * H) - 4, n, n, gl.RGBA, gl.UNSIGNED_BYTE, b); let best = [0, 0, 0]; for (let i = 0; i < b.length; i += 4) if (b[i] + b[i + 1] + b[i + 2] > best[0] + best[1] + best[2]) best = [b[i], b[i + 1], b[i + 2]]; return best; };
     }, at);
@@ -43,7 +43,8 @@ const { devices } = require('playwright');
   };
   const phone = (name, d) => async () => {
     const q = await begin([-1157, -3003], 0, { device: d }), { b, p } = q, run = (f, a) => p.evaluate(f, a);
-    const r = await run(async () => { bot('edge', 4, { lamp: () => false }); sim.hud.tick(0.02); sim.draw(); const e = [...document.querySelectorAll('.hud *')].filter((q) => q.textContent.trim() === 'Light' && q.offsetParent).at(-1), k = e?.getBoundingClientRect(), before = G.garage.lit; if (e) { const c = document.elementFromPoint(k.x + k.width / 2, k.y + k.height / 2); for (const n of ['pointerdown', 'pointerup', 'click']) c.dispatchEvent(new PointerEvent(n, { bubbles: true, pointerId: 5, pointerType: 'touch', clientX: k.x + 5, clientY: k.y + 5 })); } sim.advance(0.1); return { label: !!e, before, after: G.garage.lit, k: k && [k.width, k.height] }; });
+    const before = await run(() => { bot('edge', 4, { lamp: () => false }); sim.advance(0.1); const e = document.querySelector('.hud .prompt'); return { text: e.hidden ? '' : e.textContent, lit: G.garage.lit }; });
+    if (before.text) await p.tap('.hud .prompt'); const lit = await run(() => { sim.advance(0.3); return G.garage.lit; }), r = { label: /Light/.test(before.text), before: before.lit, after: lit };
     t.ok(r.label && !r.before && r.after, `phone ${name}: a finger on "Light" gives him light (${JSON.stringify(r)})`); t.ok(q.errs.length === 0, `no console errors${q.errs.join('\n')}`); await b.close();
   };
   // Two pages at a time: each draws in software and takes a core or more.

@@ -1,7 +1,7 @@
 // Walk, with bad manners: the lamp goes out at the worst moments, one walks away, day breaks, one is gone in the middle of it.
 import { boot, suite } from './boot.mjs';
 import { tales } from '../../src/landmarks/walk';
-import { follow } from './walkbot.mjs';
+import { follow, keyed } from './walkbot.mjs';
 
 const t = suite('walkaway'), s = await boot({ radius: 200, time: '2026-06-21T22:40:00-05:00' }), { game: g, player: P } = s, T = tales[0], n = s.store.data.counts;
 const TALK = process.env.WALK_TALK;
@@ -12,6 +12,9 @@ const { max } = Math;
 const DAY = new Date('2026-06-21T13:00:00-05:00'), NIGHT = new Date('2026-06-21T22:40:00-05:00'), OPEN = () => T.on && T.M.show;
 const begin = { 0: [-1157, -3003], 2: [-1156, -3100], 3: [-1157, -3146], 4: [-1158.5, -3218], 5: [-1158.5, -3280] };
 const from = async (stage) => { await start(stage); await s.put(...begin[stage], 0); s.run(1); };
+{ // With the keys, round trunks and people, E where it says Light: as somebody plays it.
+  await start(); await s.put(-1153, -3003, 0); s.run(1); const r = keyed(s, T, { tell: TALK ? (l) => console.log(...l) : undefined }); t.ok(r.done, `with W, the mouse and one E from the crossing to the seventh row in ${r.time.toFixed(0)} s (${r.log.at(-1)})`);
+}
 { // Off at the worst moments: 50 times on open ground. He is back at the wall, and the walk goes on.
   let off = 0, back = 0, ok = true; await from(0); let until_ = -1; const r = walk({ most: 900, lamp: (time) => { if (off < 50 && T.M.at.mode === 'free' && T.now === 'in the light' && time > until_ + 1.6 + (off % 7) * 0.4) { off++; until_ = time + (off % 3 ? 1.8 : 0.5); } return time > until_; }, until: () => { if (T.now === 'gone') back++; if (!(T.M.fade >= 0 && T.M.fade <= 1) || !Number.isFinite(T.man.S + T.M.at.x + T.M.at.z)) ok = false; return off >= 50 && T.stage >= 2; } });
   t.ok(off >= 50 && back > 0 && ok && T.stage >= 2, `the lamp goes out ${off} times, and he gets over the lot all the same after ${r.time.toFixed(0)} s`);
