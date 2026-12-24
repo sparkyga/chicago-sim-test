@@ -39,6 +39,7 @@ async function boot() {
     const [man, atlas] = await Promise.all([loadManifest(BASE), Atlas.load(BASE)]);
     const world = new World(man, BASE, settings.viewRadius), live = new Live();
     stage.scene.add(world.root);
+    stage.before.push((cam, reach) => world.grove.update(cam, stage.air.yearday, world.lite, reach, stage.renderer.domElement.height));
     const game = new Game(world, atlas, live, stage, input, hud, settings, store), player = game.player;
     // Only where the browser can say when it is done. Asking the others would mean waiting for them.
     if (stage.renderer.getContext().getExtension('KHR_parallel_shader_compile')) game.sites.warm = (o) => stage.renderer.compileAsync(o, stage.camera, stage.scene);

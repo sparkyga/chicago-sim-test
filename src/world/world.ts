@@ -12,9 +12,11 @@ import type { FacadeGeo } from './build/facades';
 import type { Instances } from './build/plants';
 import type { ShapeGeo } from './build/shape';
 import { roofParams } from './build/roofs';
-import { bareTreeGeometry, carGeometry, farTreeGeometry, geometry, treeGeometry } from '../render/models';
+import { carGeometry, farTreeGeometry, geometry } from '../render/models';
 import { Spread } from '../render/spread';
-import { U, carMaterial, facadeMaterial, farDeckMaterial, farGroundMaterial, farMaterial, groundMaterial, propMaterial, treeMaterial, waterMaterial } from '../render/materials';
+import { Grove } from '../render/grove';
+import { speciesAt } from '../render/species';
+import { U, carMaterial, facadeMaterial, farDeckMaterial, farGroundMaterial, farMaterial, farTreeMaterial, groundMaterial, propMaterial, waterMaterial } from '../render/materials';
 
 export interface Chunk {
   i: number; j: number; x0: number; z0: number;
@@ -28,7 +30,7 @@ export interface Chunk {
   raw: Record<string, Arr>;
   /** Street furniture, rails and railings: hidden far away, and without shadows at a middle distance. */
   props: THREE.Mesh | null;
-  /** One matrix per tree, column-major, in chunk metres. `onChunk` callbacks may still change them. */
+  /** One matrix per tree, column-major, in chunk metres. `onChunk` callbacks may still change them. Species: `world.grove.kinds(world.key(i, j))`. */
   trees: Float32Array;
 }
 
@@ -43,7 +45,7 @@ interface NearResult {
 const RAS = 512; // class raster cells per chunk side
 const KEEP = 110; // chunks linger this far past the load radius
 /** Outer edges of the detail bands in metres. */
-const FULL = { trees: [70, 190, 1e6], cars: [70, 400] }, LITE = { trees: [38, 110, 1e6], cars: [40, 260] };
+const FULL = { cars: [70, 400] }, LITE = { cars: [40, 260] };
 
 export class World {
   readonly root = new THREE.Group();
@@ -61,12 +63,10 @@ export class World {
   readonly play: Float32Array;
   /** How far the playable area reaches: least x, greatest x, least z, greatest z. */
   readonly span: [number, number, number, number];
-  private mat = { ground: groundMaterial(), water: waterMaterial(), facade: facadeMaterial(), prop: propMaterial(), tree: treeMaterial(), trunk: treeMaterial(), car: carMaterial(), far: farMaterial(), farTree: treeMaterial(true), farDeck: farDeckMaterial() };
+  private mat = { ground: groundMaterial(), water: waterMaterial(), facade: facadeMaterial(), prop: propMaterial(), car: carMaterial(), far: farMaterial(), farTree: farTreeMaterial(), farDeck: farDeckMaterial() };
   private farTree = farTreeGeometry();
-  private trees = new Spread([
-    { lod: [treeGeometry(1), treeGeometry(0), treeGeometry(0)], mat: this.mat.tree, show: () => U.uLeaf.value > 0.03 },
-    { lod: [bareTreeGeometry(1), bareTreeGeometry(0), bareTreeGeometry(2)], mat: this.mat.trunk, show: () => U.uLeaf.value < 0.95 },
-  ], false, [70, 190, 1e6], 3);
+  /** Trees near the player, by species. */
+  readonly grove = new Grove();
   private cars = [0, 1, 2].map((t) => new Spread([{ lod: [carGeometry(t, true), carGeometry(t, false)], mat: this.mat.car }], true, [70, 400], 1));
   /** Trees of the distant layer, thinned out with distance. */
   private farTrees: { g: THREE.InstancedBufferGeometry; n: number; x: number; z: number }[] = [];
@@ -89,7 +89,7 @@ export class World {
     this.play = new Float32Array(man.play.flat());
     { const X = man.play.map((p) => p[0]), Z = man.play.map((p) => p[1]); this.span = [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)]; }
     addEventListener('online', () => this.failed.clear());
-    this.root.add(this.trees.root, ...this.cars.map((c) => c.root));
+    this.root.add(this.grove.root, ...this.cars.map((c) => c.root));
     U.uMask.value = byteTexture(new Uint8Array(man.nx * man.nz), man.nx, man.nz);
     U.uGrid.value.set(man.x0, man.z0, man.chunk, man.nx);
   }
@@ -173,7 +173,8 @@ export class World {
         this.root.add(mesh);
         this.fars.push({ g, tall: b.tall, all: b.idx.length, x: r.m.cx, z: r.m.cz });
         if (r.trees.pos) {
-          const t = new THREE.InstancedBufferGeometry();
+          const t = new THREE.InstancedBufferGeometry(), P = r.trees.pos, D = r.trees.dat!, look = (x: number, z: number) => this.mapped(x, z);
+          for (let i = 0; i * 4 < P.length; i++) D[i * 3 + 2] = speciesAt(P[i * 4] + r.m.cx, P[i * 4 + 2] + r.m.cz, D[i * 3], D[i * 3 + 1], look);
           for (const k of ['position', 'normal']) t.setAttribute(k, this.farTree.getAttribute(k));
           t.setIndex(this.farTree.getIndex());
           t.setAttribute('tpos', new THREE.InstancedBufferAttribute(r.trees.pos, 4));
@@ -200,15 +201,11 @@ export class World {
     if (done) this.attach(done.k, done.r);
     const out = this.radius + KEEP, thin = U.uLeaf.value < 0.97;
     if (this.mat.farTree.alphaToCoverage !== thin) { this.mat.farTree.alphaToCoverage = thin; this.mat.farTree.needsUpdate = true; }
-    const part = thin && U.uLeaf.value > 0.03, T = this.mat.tree; // holes in the crowns cost time, so only in the weeks they are for
-    if (part !== !!T.defines?.THIN) { T.defines = part ? { ...T.defines, THIN: 1 } : (({ THIN: _, ...d }) => d)(T.defines ?? {}); T.needsUpdate = true; }
     for (const [k, c] of this.chunks) {
       const d = this.dist(c.i, c.j);
       if (d > out) this.detach(k); else if (c.props) { c.props.visible = d < (this.lite ? 260 : 520); c.props.castShadow = d < (this.lite ? 30 : 90); }
     }
     U.uThin.value = this.lite ? 1.25 : 1;
-    this.trees.set(this.lite ? LITE.trees : FULL.trees, this.lite ? 2 : 3);
-    this.trees.update(x, z);
     for (const c of this.cars) { c.set(this.lite ? LITE.cars : FULL.cars, 1); c.update(x, z); }
     // Houses far away are left out, sooner on phones: from the street other buildings hide them, from the air the painted ground stands in for them.
     for (const t of this.fars) t.g.setDrawRange(0, Math.hypot(t.x - x, t.z - z) > (this.lite ? 1500 : 3400) ? t.tall : t.all);
@@ -323,7 +320,9 @@ export class World {
       own(g, this.mat.facade, true).position.set(s / 2, 0, s / 2);
     }
     const props = r.props.idx.length ? own(geometry(r.props), this.mat.prop, true) : null;
-    this.trees.add(k, r.trees, x0, z0);
+    const M = r.trees.m, look = (x: number, z: number) => this.mapped(x, z), kinds = new Uint8Array(r.trees.n);
+    for (let q = 0; q < r.trees.n; q++) kinds[q] = speciesAt(x0 + M[q * 16 + 12], z0 + M[q * 16 + 14], M[q * 16 + 5], Math.hypot(M[q * 16], M[q * 16 + 2]), look);
+    this.grove.add(k, M, kinds, x0, z0);
     r.cars.sets.forEach((t, q) => this.cars[q].add(k, t, x0, z0));
     this.root.add(group);
 
@@ -354,7 +353,7 @@ export class World {
     for (const f of this.onChunk) f(c, false);
     this.root.remove(c.group);
     c.group.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
-    this.trees.remove(k);
+    this.grove.remove(k);
     for (const s of this.cars) s.remove(k);
     this.collision.remove(c.solids);
     this.chunks.delete(k);

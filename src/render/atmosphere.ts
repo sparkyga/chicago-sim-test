@@ -57,6 +57,8 @@ export class Atmosphere {
   private bolt = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.2 : 1;
   /** Fixed day of the year for plants, or null to follow the date. */
   day: number | null = null;
+  /** The day of the year that plants go by. */
+  yearday = 180;
   private skyU = { uCloudAmt: { value: 0 }, uCloudCol: { value: new THREE.Color() }, uCloudDark: { value: new THREE.Color() }, uMoonDir: { value: new THREE.Vector3() }, uMoonLit: { value: 1 }, uMoonSide: { value: 1 }, uStars: { value: 0 }, uDrift: { value: new THREE.Vector2() }, uDisc: { value: new THREE.Color() } };
   private dropU = { uKind: { value: 0 }, uAmt: { value: 0 }, uCam: { value: new THREE.Vector3() }, uCover: { value: 0 }, uTint: { value: new THREE.Color() } };
   private col = [new THREE.Color(), new THREE.Color(), new THREE.Color(), new THREE.Color()];
@@ -189,7 +191,7 @@ export class Atmosphere {
     S.uDisc.value.copy(sunC).multiplyScalar(sunUp * (1 - smooth(0.2, 0.8, cloud)) * 2);
     S.uDrift.value.x += q.wind[0] * dt * 0.0016; S.uDrift.value.y += q.wind[1] * dt * 0.0016;
 
-    const y = q.time.getUTCFullYear(), se = season(this.day ?? (q.time.getTime() - Date.UTC(y, 0, 1)) / 86400000);
+    const y = q.time.getUTCFullYear(), se = season((this.yearday = this.day ?? (q.time.getTime() - Date.UTC(y, 0, 1)) / 86400000));
     U.uLeaf.value = se.leaf;
     U.uLeafTint.value.setRGB(se.tint[0], se.tint[1], se.tint[2]);
     U.uGrassTint.value.setRGB(se.grass[0], se.grass[1], se.grass[2]);

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PALETTE } from '../world/classes';
+import { G, YEAR } from './leaves';
 import { BEAM, FACADE, GROUND, LIB, SPRAWL, SURFACE } from './glsl';
 
 const color = (h: number) => new THREE.Color().setHex(h, THREE.SRGBColorSpace);
@@ -276,43 +277,29 @@ export function glassMaterial(tint = 0xbfd8d8, opacity = 0.16) {
   }, { color: tint, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
 }
 
-/** Trees: leaf density and colour follow the season. With THIN defined, crowns have holes for the weeks in between. */
-export function treeMaterial(far = false) {
+/** Trees beyond the detailed chunks: ten triangles each, in the colours of their species. */
+export function farTreeMaterial() {
   return lambert({
-    name: far ? 'fartree' : 'tree',
-    vHead: far
-      ? 'attribute vec4 tpos;\nattribute vec3 tdat;\nattribute float ch;\nuniform float uThin;\nvarying vec4 vT;'
-      : 'attribute float crown;\nattribute vec3 hub;\nuniform float uLeaf;\nvarying vec4 vT;',
-    vBegin: far
-      ? `float sd = fract(tpos.x * 0.37 + tpos.z * 0.71);
+    name: 'fartree',
+    uniforms: G,
+    vHead: `attribute vec4 tpos;\nattribute vec3 tdat;\nuniform float uThin;\nvarying vec4 vT;\nflat varying vec4 vWear;\n${YEAR}`,
+    vBegin: `float sd = fract(abs(floor((tpos.x + modelMatrix[3].x) * 2.0 + 0.5) * 0.3713 + floor((tpos.z + modelMatrix[3].z) * 2.0 + 0.5) * 0.7177));
          float away = distance(cameraPosition.xz, tpos.xz + modelMatrix[3].xz), wide = tdat.y * uThin * (1.0 + 0.5 * smoothstep(900.0, 2300.0, away));
-         transformed = vec3(tpos.x + position.x * wide, tpos.y + position.y * tdat.x, tpos.z + position.z * wide);
-         vT = vec4(1.0, sd, position.y, 0.0);
-         { int c = int(tpos.w + 0.5), n = int(uGrid.w); if (texelFetch(uMask, ivec2(c % n, c / n), 0).r > 0.5) transformed = vec3(0.0, -99999.0, 0.0); }`
-      : `float sd = fract(dot(instanceMatrix[3].xz, vec2(0.37, 0.71)));
-         if (crown > 0.5) transformed = mix(hub, transformed, 0.84 + 0.16 * uLeaf);
-         { float s = crown * position.y * position.y, a = uTime * (1.1 + sd) + instanceMatrix[3].x * 0.2; transformed.xz += (uWind * 0.006 + vec2(sin(a), cos(a * 0.8)) * 0.012 * (0.4 + length(uWind) * 0.12)) * s; }
-         vT = vec4(crown, sd, position.y, 0.0);`,
-    fHead: 'varying vec4 vT;\nuniform float uLeaf;\nuniform vec3 uLeafTint;',
-    color: `vec3 c = vec3(0.17, 0.125, 0.09);
-      if (vT.x > 0.5) {
-        #ifdef THIN
-        // Half in leaf: what is there of the crown, in clumps, and some trees later than others.
-        { float k = clamp(uLeaf + 1.1 * (vT.y - 0.5) * uLeaf * (1.0 - uLeaf), 0.0, 1.0); if (0.62 * vnoise3(vWP * 2.3) + 0.38 * vnoise3(vWP * 6.1) > mix(0.24, 0.82, k)) discard; }
-        #endif
-        ${far ? 'float g = vnoise(vWP.xz * 0.6);' : 'float g = vnoise3(vWP * vec3(1.1, 1.5, 1.1)) * 0.65 + 0.35 * vnoise3(vWP * 3.4);'}
-        vec3 leaf = mix(vec3(0.115, 0.255, 0.07), vec3(0.29, 0.40, 0.10), vT.y * 0.55 + 0.35 * g) * uLeafTint;
-        c = leaf * (0.50 + 0.85 * g);
-        ${far ? `// Bare trees far away are a see-through haze of twigs (alpha to coverage).
-        float full = smoothstep(0.1, 0.8, uLeaf);
-        diffuseColor.a = mix(0.42, 1.0, full);
-        c = mix(vec3(0.105, 0.088, 0.075), c, full);` : ''}
-        c *= 0.62 + 0.5 * smoothstep(0.25, 1.0, vT.z);
-      }
-      diffuseColor.rgb = weathered(c, n, w, ${far ? '0.8 * uLeaf' : '0.8'});`,
+         float fir = step(9.5, tdat.z), hi = step(0.5, position.y);
+         wide *= mix(tdat.z < 0.5 ? mix(0.72, 1.18, hi) : tdat.z > 3.5 && tdat.z < 5.5 ? mix(1.0, 0.7, hi) : 1.0, mix(1.0, tdat.z > 10.5 ? 0.6 : 0.12, hi), fir);
+         transformed = vec3(tpos.x + position.x * wide, tpos.y + (position.y - (tdat.z > 9.5 && tdat.z < 10.5 ? 0.24 * (1.0 - hi) : 0.0)) * tdat.x, tpos.z + position.z * wide);
+         vWear = wear(tdat.z, sd, 0); { vec4 b = wear(tdat.z, sd, 1); vWear.rgb = mix(mix(vec3(0.105, 0.088, 0.075), b.rgb, b.a * 0.5), vWear.rgb, vWear.a); }
+         vT = vec4(fir, sd, position.y, 0.0);
+         { int c = int(tpos.w + 0.5), n = int(uGrid.w); if (texelFetch(uMask, ivec2(c % n, c / n), 0).r > 0.5) transformed = vec3(0.0, -99999.0, 0.0); }`,
+    fHead: 'varying vec4 vT;\nflat varying vec4 vWear;',
+    // Bare trees far away are a see-through haze of twigs (alpha to coverage).
+    color: `float g = vnoise(vWP.xz * 0.6);
+      vec3 c = vWear.rgb * mix(1.0, 0.62 + 0.62 * g, vWear.a) * mix(vec3(0.94, 0.96, 1.05), vec3(1.10, 1.05, 0.86), vT.y) * (0.55 + 0.5 * smoothstep(0.25, 1.0, vT.z));
+      diffuseColor.a = mix(0.42, 1.0, vWear.a);
+      diffuseColor.rgb = weathered(c, n + vec3(0.0, 0.2 * vT.x, 0.0), w, mix(0.45, 0.8, vWear.a));`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, 5.0) * 0.55;',
   // Alpha only decides how many samples a far tree covers. It must not reach the canvas, or the page would show through.
-  }, far ? { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor } : { side: THREE.FrontSide });
+  }, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
 }
 
 /** Cars and other instanced props with per-instance paint. */
