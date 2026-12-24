@@ -17,6 +17,7 @@ import * as S from './exteriors/statues';
 import * as E from './exteriors/westside';
 import { damenSigns, stretch, trailClear, walshClear, walshSigns } from './exteriors/bloomingdale';
 import { endWalls, UNDER } from './exteriors/trail';
+import { crossings, riverMarks } from './exteriors/river';
 import * as W from './exteriors/west';
 
 /** Signs, statues and small structures that make the places on the map recognisable from the street.
@@ -162,8 +163,10 @@ export function exteriors(g: Game) {
   group(g, 'trinity', -1084, 1964, 'chunk', K.trinity);
   group(g, 'orthodox', -2638, 1996, 'chunk', K.orthodox);
   group(g, 'angels', -1832, 472, 'chunk', K.angels);
+  // The river: its bridges and banks.
+  crossings(g);
   // Spires and domes show from much further away than that.
-  const far = H.steeples(); K.polishSteeples(far); W6.crown(far);
+  const far = H.steeples(); K.polishSteeples(far); W6.crown(far); riverMarks(far);
   const s = shell(far);
   s.castShadow = false; s.name = 'steeples';
   g.stage.scene.add(s);
