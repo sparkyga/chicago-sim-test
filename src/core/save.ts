@@ -108,7 +108,7 @@ function check(q: any): Save | null {
   }
   const d = fresh as unknown as Save;
   if (!Number.isFinite(d.xp) || d.xp < 0) d.xp = 0;
-  if (q.pins === undefined) d.counts[GROWN] = 1; // from version 1, which had no saved spots: see Progress.welcome
+  if (q.pins === undefined && q.fish) d.counts[GROWN] = 1; // a whole save of version 1, which had no saved spots: see Progress.welcome
   if (d.at && ![d.at.x, d.at.z, d.at.yaw].every(Number.isFinite)) d.at = null;
   if (d.at && !Number.isFinite(d.at.y)) delete d.at.y;
   if (d.pin && !([d.pin.x, d.pin.z].every(Number.isFinite) && typeof d.pin.label === 'string')) d.pin = null;

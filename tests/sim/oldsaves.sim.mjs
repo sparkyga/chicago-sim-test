@@ -51,6 +51,10 @@ for (const [name, old] of all.filter(([n]) => !only || only.includes(n))) {
     if (/^Talk to/.test(G.prompts.current?.label ?? '')) s.tap('KeyE');
     t.ok(G.quests.has('talk'), `quest: the tenth local finishes "Small talk" (${l.name})`);
     await s.put(BLOWN.x - 1.2, BLOWN.z); s.run(1); const chair = G.prompts.current?.label ?? ''; t.ok(!G.quests.has('dibs') && chair === 'Pick up the lawn chair', `quest: the lawn chair that was in hand is back where the wind left it (${chair})`);
+    const o = QUESTS.find((e) => e.id === 'dibs'); await s.go(o.x, o.z, { face: o.look }); s.hold('KeyW', 1); s.run(0.2);
+    t.ok(G.prompts.current?.label === 'Read the note', `quest: the map leads to the parking spot where it belongs (${G.prompts.current?.label})`);
+    d.keys = ['beach']; const c = G.games.list.find((e) => e.id === 'tennis').spots.find((e) => /Hamlin/.test(e.name)); await s.go(c.x, c.z, { face: c.look }); s.run(1);
+    t.ok(/Dana|racket/.test(G.prompts.current?.label ?? ''), `quest: who comes to Hamlin Park for tennis is not handed the old key (${G.prompts.current?.label})`);
   }
 }
 t.done();
