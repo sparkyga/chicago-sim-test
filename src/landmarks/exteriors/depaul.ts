@@ -120,14 +120,14 @@ function parked(k: Kit, type: number, x: number, z: number, a: number, paint: nu
   p.bump(-half, half, -0.94, 0.94, 0, 1.5);
 }
 
-const LEAVES = treeMaterial(), WOOD = treeMaterial();
+const LEAVES = treeMaterial(), WOOD = treeMaterial(); let models: THREE.BufferGeometry[] | null = null;
 /** Trees the map does not have: world x and z, radius of the crown, height. They look like the mapped ones and turn with the season as those do. */
 export function trees(k: Kit, spots: [number, number, number, number][]) {
   const T = new THREE.Matrix4(), make = (g: THREE.BufferGeometry, m: THREE.Material) => {
     const t = new THREE.InstancedMesh(g, m, spots.length); t.castShadow = t.receiveShadow = true; k.extra.push(t);
     spots.forEach(([x, z, r, h], i) => { const a = x * 1.3 + z * 0.7, c = Math.cos(a) * r, s = Math.sin(a) * r; t.setMatrixAt(i, T.set(c, 0, s, x - k.x, 0, h, 0, k.ground(x, z) - k.y, -s, 0, c, z - k.z, 0, 0, 0, 1)); }); return t;
   };
-  const crown = make(treeGeometry(1), LEAVES), bare = make(bareTreeGeometry(1), WOOD);
+  models ??= [treeGeometry(1), bareTreeGeometry(1)]; const crown = make(models[0], LEAVES), bare = make(models[1], WOOD);
   for (const [x, z, , h] of spots) { const p = k.at(x, z); p.post(0, 0, Math.min(0.42, 0.1 + h * 0.018), 0, h * 0.5); }
   // Holes in the crowns in the weeks between bare and full, as in the world's own trees.
   k.each.push(() => { const l = U.uLeaf.value, half = l > 0.03 && l < 0.97, D = (LEAVES.defines ??= {}); crown.visible = l > 0.03; bare.visible = l < 0.95; if (half !== 'THIN' in D) { if (half) D.THIN = 1; else delete D.THIN; LEAVES.needsUpdate = true; } });
