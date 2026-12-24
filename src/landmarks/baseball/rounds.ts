@@ -9,7 +9,7 @@ export type Mark = 'homer' | 'hit' | 'out' | 'foul' | 'miss' | 'take';
 export type View =
   | { mode: 'practice'; marks: Mark[]; hits: number; homers: number; longest: number; last: string }
   | { mode: 'derby'; homers: number; outs: number; longest: number; best: number; last: string }
-  | { mode: 'nine'; /** Bases by inning, for those that are over. */ innings: number[]; inning: number; balls: number; strikes: number; bases: number; pitcher: string; last: string };
+  | { mode: 'nine'; /** Bases by inning, for those that are over. */ innings: number[]; inning: number; /** This inning has just ended, and `last` says how. */ ended: boolean; balls: number; strikes: number; bases: number; pitcher: string; last: string };
 
 /** Three ways to bat. A round says which pitch comes next, counts, and knows when it is over; everything one sees and hears is in batting.ts. */
 export type Mode = 'practice' | 'derby' | 'nine';
@@ -140,8 +140,12 @@ export class Nine extends Round {
   }
   protected ball(q: Result) { this.t.swings++; if (q.mark === 'foul') { if (this.strikes < 2) this.strikes++; return; } if (!q.bases) this.outs++; this.end(q.bases ? 'hit' : 'out', q.bases); }
   private end(what: NonNullable<Nine['done']>, bases: number) { this.done = what; this.bases += bases; this.innings.push(bases); this.inning++; this.balls = this.strikes = 0; if (this.inning > 8) this.over = true; }
-  view(): View { return { mode: 'nine', innings: this.innings, inning: this.inning, balls: this.balls, strikes: this.strikes, bases: this.bases, pitcher: this.arm.name, last: this.last }; }
-  note(touch: boolean) { const c = `${this.balls}-${this.strikes}`; return touch ? `Inning ${Math.min(9, this.inning + 1)}, ${c}, ${plural(this.bases, 'base')}` : `Inning ${Math.min(9, this.inning + 1)}, count ${c}, ${plural(this.bases, 'base')}`; }
+  /** What has just happened belongs to the pitcher it happened to, until the next one is announced. */
+  view(): View { const ended = !!this.done && !this.over, inning = this.inning - (ended ? 1 : 0); return { mode: 'nine', innings: this.innings, inning, ended, balls: this.balls, strikes: this.strikes, bases: this.bases, pitcher: ARMS[Math.min(8, inning)].name, last: this.last }; }
+  note(touch: boolean) {
+    const ended = !!this.done && !this.over, n = Math.min(9, this.inning + (ended ? 0 : 1)), c = `${this.balls}-${this.strikes}`, b = plural(this.bases, 'base');
+    return ended ? `Inning ${n}, ${b}` : touch ? `Inning ${n}, ${c}, ${b}` : `Inning ${n}, count ${c}, ${b}`;
+  }
   get score() { return this.bases; }
   big() { const { t } = this; return { big: String(this.bases), unit: this.bases === 1 ? 'base' : 'bases', facts: [['Hits', String(t.hits)], ['Home runs', String(t.homers)], ['Walks', String(this.walks)], ['Strikeouts', String(this.strikeouts)], ['Hardest', t.hardest ? `${Math.round(t.hardest)} mph` : 'none']] as [string, string][], line: this.bases ? '' : 'Nine up, nine down. The other side sends flowers.' }; }
 }

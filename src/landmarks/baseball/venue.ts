@@ -17,6 +17,8 @@ export interface Rules extends Surroundings {
   wind: [number, number]; gone: boolean; homer: boolean; street: boolean; ruling: 'fair' | 'foul' | null;
   say: (e: Event, b: Ball) => void; reset: () => void;
 }
+/** Where a ball is every `EVERY` seconds, until it lands. */
+export type Places = readonly { x: number; y: number; z: number }[];
 type XZ = readonly { x: number; z: number }[];
 export interface Venue {
   d: Diamond;
@@ -31,8 +33,8 @@ export interface Venue {
   rules: (W: World | null) => Rules;
   /** Where a fielder can stand for a ball at x, z. */
   short: (x: number, z: number) => [number, number];
-  /** A camera on the street for a ball that comes down there, and the name of that street. */
-  corner?: (W: World, x: number, z: number) => Shot | null; street?: (b: Ball) => string;
+  /** A camera on the street for a ball on its way there, or null if there is no good place; and the name of that street. */
+  corner?: (W: World, way: Places) => Shot | null; street?: (b: Ball) => string;
   /** Seconds and strength of what comes back when bat meets ball. */
   echo: readonly (readonly [number, number])[];
   /** What the radio says instead of its usual lines. */
