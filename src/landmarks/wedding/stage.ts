@@ -40,7 +40,7 @@ export class Stage {
 
   constructor(private g: Game & { animals?: Fauna }) {
     const y = g.world.surface(RAT[0], RAT[1]).y; this.at = [RAT[0], y, RAT[1]]; this.root.position.set(RAT[0], y, RAT[1]); this.root.name = 'wedding';
-    this.level = (x, z) => g.world.surface(RAT[0] + x, RAT[1] + z).y - y + 0.026 + g.world.snow(RAT[0] + x, RAT[1] + z);
+    this.level = (x, z) => g.world.surface(RAT[0] + x, RAT[1] + z).y - y + 0.026 + 0.032 * ease(x, 0.35, 0.55) * ease(-z, 1.0, 1.2) + g.world.snow(RAT[0] + x, RAT[1] + z); // the walk to the door is a little higher
   }
   /** Bit by bit, on the way there. */
   *making(): Generator<void, void> {
@@ -49,7 +49,7 @@ export class Stage {
     this.skin = new Skin(S, ALL); for (let i = 0; i < CAST; i++) this.bodies.push(new Body(this.skin.table, i * BONES, SIZE[i]));
     this.skin.thing(BONE.one, [1, 0, 0, 0, 1, 0, 0, 0, 1], 0, 0, 0); this.cloths = new Cloths(this.skin); yield; this.patch = slab(this.level, [-1.5, -1.72, 2.0, 0.92]); yield;
     this.root.add(this.patch.mesh, this.shades.mesh, this.skin.mesh, this.cloths.mesh, this.flames.mesh);
-    this.triangles = S.triangles + 22 * 20 * 2 + 30 * 3 * 2 + 14 * 6 * 4 + 80;
+    this.triangles = S.triangles + 15 * 13 * 2 + 30 * 3 * 2 + 14 * 6 * 4 + 80;
   }
   get seat() { return this.skin; }
 
@@ -76,17 +76,17 @@ export class Stage {
       if (k > 0.5) D.put(x, g + 0.001, z, 0.013, 0.5, 1);
     });
     sum.forEach((q, i) => { const n = q[3] || 1; GLOW.uCand.value[i].set(q[0] / n, q[1] / n + 0.02, q[2] / n, q[3] * 0.0072); });
-    GLOW.uCand.value[4].set(-0.46, 0.17 + 0.01 * sin(clock * 5), 0.18, 0.035 * flick(20) * (1 - dark) * (this.frozen > 0.25 ? 0 : 1)); GLOW.uDim.value = 1 - 0.35 * dark; GLOW.uCold.value = 0.10 + 0.22 * dark; if (t > TRIP - 1 && t < TRIP + 2.4) { const b = P[BRIDE]; GLOW.uCand.value[4].set(b.x + 0.16, 0.17, b.z - 0.02, 0.03); } if (t > T.shoe - 0.5) { const [x, z] = at(SHOE.s - 0.25, SHOE.q - 0.25); GLOW.uCand.value[4].set(x, 0.30, z, 0.07); GLOW.uCold.value = 0.3; }
+    GLOW.uCand.value[4].set(-0.46, 0.17 + 0.01 * sin(clock * 5), 0.18, 0.035 * flick(20) * (1 - dark) * (this.frozen > 0.25 ? 0 : 1)); { const used = ease(t, T.eyes + 1.6, T.cat + 2.5); GLOW.uDim.value = 1 - dark * lerp(0.75, 0.35, used); GLOW.uCold.value = 0.10 + dark * lerp(-0.04, 0.22, used); } if (t > 16 && t < T.groom - 0.2) { const [x, z] = at(HARP.s + 0.2, HARP.q + 0.24); GLOW.uCand.value[4].set(x, 0.20, z, 0.022 * flick(20)); } if (t > TRIP - 1 && t < TRIP + 2.4) { const b = P[BRIDE]; GLOW.uCand.value[4].set(b.x + 0.16, 0.17, b.z - 0.02, 0.03); } if (t > T.shoe - 0.5) { const [x, z] = at(SHOE.s - 0.25, SHOE.q - 0.25); GLOW.uCand.value[4].set(x, 0.30, z, 0.07); GLOW.uCold.value = 0.3; }
 
     const left = (1 - dark) * (this.frozen > 0.25 ? 0 : 1); LEFT.forEach(([x, z, h], i) => { const [a, b] = [x * cos(0.3) + z * sin(0.3), -x * sin(0.3) + z * cos(0.3)]; F.put(a, h + 0.012, b, 0.085, 0, left, 30 + i, clock); });
 
     // The harmonica, the ribbon and its roll, bottle caps.
-    { const [x, z] = at(HARP.s, HARP.q), y = flat(x, z); K.thing(BONE.harp, ry(UPWARD), x, y, z); D.put(...this.put(at(HARP.s + HARP.long / 2, HARP.q), 0.001), HARP.long * 0.56, 0.7, 0.2, UPWARD); }
-    const R = N.ribbon, cx = -AISLE.gz, cz = AISLE.gx; { const lay: V3[] = []; for (let i = 0; i <= 30; i++) { const s = lerp(R.from, R.to, i / 30), [x, z] = at(s, 0); lay.push([x, flat(x, z) + 0.0015, z]); } this.cloths.ribbon(lay, [cx, cz]); }
+    { const [x, z] = at(HARP.s, HARP.q), y = flat(x, z); K.thing(BONE.harp, ry(UPWARD), x, y - 0.0035, z); D.put(...this.put(at(HARP.s + HARP.long / 2, HARP.q), 0.001), HARP.long * 0.56, 0.85, 0.22, UPWARD); }
+    const R = N.ribbon, cx = -AISLE.gz, cz = AISLE.gx; { const lay: V3[] = []; for (let i = 0; i <= 30; i++) { const s = lerp(R.from, R.to, i / 30), [x, z] = at(s, 0); lay.push([x, flat(x, z) + 0.0025, z]); } this.cloths.ribbon(lay, [cx, cz]); }
     if (t > T.there && t < T.flat + 0.15) { const [x, z] = at(R.to, 0), r = 0.7 + 1.9 * Math.sqrt(R.roll), spin = R.spin; K.thing(BONE.roll, mul(ry(DOWNWARD), rz(-spin)), x, flat(x, z) + r * 0.01, z, 0.01); this.scale(BONE.roll, r); } else K.gone(BONE.roll);
     N.caps.forEach((c, i) => { const j = GUEST + 12 + i, h = bodies[j].skull, a = c[3], top = turn(h.r, [-0.35, 5.0, 0]), up = flat(c[0], c[2]); if (t > T.leave + 14) { K.gone(BONE.cap + i); return; } const k = SIZE[12 + GUEST] * 0.01, x = lerp(h.at[0] + top[0] * k, c[0], a), y = lerp(h.at[1] + top[1] * k, up, a) + sin(a * PI) * 0.01, z = lerp(h.at[2] + top[2] * k, c[2], a); K.thing(BONE.cap + i, a < 1 ? mul(h.r, [1, 0, 0, 0, 1, 0, 0, 0, 1]) : [1, 0, 0, 0, 1, 0, 0, 0, 1], x, y, z); });
     // The coin: on its edge it rolls, then it lies and turns.
-    if (N.coin.on) { const c = N.coin; K.thing(BONE.coin, mul(ry(DOWNWARD), mul(rx((c.up * PI) / 2), ry(c.roll * -1 + c.turn))), c.x, flat(c.x, c.z) + c.y, c.z); D.put(c.x, flat(c.x, c.z) + 0.001, c.z, 0.034, 0.6, lerp(1, 0.4, c.up), DOWNWARD); } else K.gone(BONE.coin);
+    if (N.coin.on) { const c = N.coin; K.thing(BONE.coin, mul(ry(DOWNWARD + (c.show * PI) / 2 * (t < T.dance - 1 ? 1 : 0)), mul(rx((c.up * PI) / 2), ry(c.roll * -1 + c.turn))), c.x, flat(c.x, c.z) + c.y, c.z); D.put(c.x, flat(c.x, c.z) + 0.001, c.z, 0.034, 0.6, lerp(1, 0.4, c.up), DOWNWARD); } else K.gone(BONE.coin);
     this.veil(t, clock);
     N.rice.forEach((r, j) => { if (!r.on) { K.gone(BONE.rice + j); return; } K.thing(BONE.rice + j, mul(ry(j * 1.3), rz(r.y > 0.004 ? r.spin : 0)), r.x, flat(r.x, r.z) + r.y, r.z); });
     if (N.cap.on) { K.thing(BONE.gift, ry(0.4), N.cap.x, flat(N.cap.x, N.cap.z) + N.cap.y, N.cap.z); } else K.gone(BONE.gift);
@@ -122,8 +122,8 @@ export class Stage {
       const q = c.body, k = q.k, [mx, my] = k.mouth; q.P.at(k.head, mx + 0.004, my - 0.004, 0); const m: V3 = [x + q.P.x - ox, y + q.P.y - oy, z + q.P.z - oz];
       if (N.gift.held) { N.gift.y = m[1] - 0.056 * (1 - ease(t, T.gift - 0.35, T.gift)); this.parcel(N, m[0], 0, m[2], max(this.level(m[0], m[2]), m[1] - 0.058)); }
       // From far off its eyes are all one sees of it.
-      q.P.at(k.head, k.joints[k.eyes].x + 0.012, k.joints[k.eyes].y, 0); const e: V3 = [x + q.P.x - ox, y + q.P.y - oy, z + q.P.z - oz], C = g.stage.camera.position, far = hypot(C.x - ox - e[0], C.y - oy - e[1], C.z - oz - e[2]), lit = ease(t, T.eyes + 0.35, T.eyes + 0.8) * ease(far, 1.3, 2.6), blink = 1 - during(t, T.eyes + 1.35, T.eyes + 1.6, 0.08), cs = cos(w.yaw + PI / 2), sn = -sin(w.yaw + PI / 2);
-      for (const s of [1, -1]) F.put(e[0] - sn * s * 0.032 + cs * 0.01, e[1], e[2] + cs * s * 0.032 + sn * 0.01, 0.026, 1, lit * blink);
+      q.P.at(k.head, k.joints[k.eyes].x + 0.021, k.joints[k.eyes].y - 0.002, 0); const e: V3 = [x + q.P.x - ox, y + q.P.y - oy, z + q.P.z - oz], C = g.stage.camera.position, far = hypot(C.x - ox - e[0], C.y - oy - e[1], C.z - oz - e[2]), lit = ease(t, T.eyes + 0.35, T.eyes + 0.8), near = 1 - ease(far, 1.0, 2.4), blink = 1 - max(during(t, T.eyes + 1.35, T.eyes + 1.6, 0.08), during(t, T.nod + 0.35, T.nod + 1.15, 0.3)), cs = cos(w.yaw + PI / 2), sn = -sin(w.yaw + PI / 2), front = ease(((C.x - ox - e[0]) * cs + (C.z - oz - e[2]) * sn) / max(0.01, far), 0.25, 0.7);
+      for (const s of [1, -1]) F.put(e[0] - sn * s * 0.0265, e[1], e[2] + cs * s * 0.0265, lerp(0.026, 0.017, near), 1, lit * blink * front * lerp(1, 0.62, near));
       this.shades.put(w.x, this.level(w.x, w.z) + 0.001, w.z, 0.24, 0.5, 0.45, w.yaw + PI / 2);
     }
     this.last = t;

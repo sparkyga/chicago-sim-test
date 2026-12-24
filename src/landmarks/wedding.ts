@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { audio } from '../core/audio';
+import { day } from '../core/days';
 import { sunAt } from '../core/sun';
+import { U } from '../render/materials';
 import { hat } from '../anim/wardrobe';
 import { M } from '../game/art';
 import type { Game } from '../game/game';
@@ -15,10 +17,12 @@ import { CLOSED } from './street/closed';
 import { film, lens } from './wedding/camera';
 import { invitation } from './wedding/card';
 import { envelope } from './wedding/envelope';
+import { Pram } from './wedding/pram';
+import { path, scratches, shoveled } from './wedding/path';
 import { SCENES, sceneOf, T } from './wedding/plot';
 import { squeak, Sound } from './wedding/sound';
 import { Stage } from './wedding/stage';
-import { during } from './wedding/walk';
+import { at as plan, during } from './wedding/walk';
 
 const { hypot, max, PI, sin } = Math, D = 180 / PI;
 /** The step in front of the brown house: where one sits, looking at the print. */
@@ -39,10 +43,16 @@ export function wedding(g: Game & { animals?: Fauna }) {
   // The lamp has to reach the print, and nothing grows on the way to it.
   const [cx, cz] = RAT; W.clearing([[cx - 6, cz + 1.4], [cx + 6, cz + 1.4], [cx + 6, cz + 8], [cx - 6, cz + 8]], { trees: false, furniture: false, cars: true }); W.clearing([[cx - 1.25, cz - 4.2], [cx + 0.7, cz - 4.2], [cx + 0.9, cz + 0.6], [cx - 1.25, cz + 0.6]], { trees: false, furniture: false, cars: false, plants: true });
 
+  // Somebody shovels here, ten centimetres wide. That is true every winter, whoever has noticed.
+  W.clearing(path.map(([s, q]) => { const [x, z] = plan(s, q); return [cx + x, cz + z] as [number, number]; }), { trees: false, furniture: false, cars: false, swept: true });
+
   const sun = () => sunAt(g.stage.conditions.time, LAT, LON).elevation * D, night = () => sun() < -6;
   const made = new Slow<Stage>(function* () { const s = new Stage(g); yield* s.making(); return s; });
-  let stage: Stage | null = null, t = -1, seated = false, scared = -1, mail: THREE.Object3D | null = null, sound = new Sound(), home: THREE.Group | null = null, room: Room | null = null, tick = 0;
+  let stage: Stage | null = null, t = -1, seated = false, scared = -1, mail: THREE.Object3D | null = null, sound = new Sound(), home: THREE.Group | null = null, room: Room | null = null, tick = 0, pram: Pram | null = null;
   const invited = () => !!C()[READ] && !g.quests.has('wedding'), posted = () => !!C()['ext:coin'] && (C()[DUE] ?? 0) <= 0 && !C()[READ] && !g.quests.has('wedding');
+
+  /** One night in five the two of them are out with the pram, but not on the night itself. */
+  const strolls = () => (day() * 7 + 3) % 5 === 0 && C()['wedding:day'] !== day() || C()['wedding:pram'] === -1;
 
   /** Everything of the show away, and the street as it was. */
   const clear = () => { t = -1; scared = -1; if (stage) { stage.dispose(); stage.root.removeFromParent(); stage.root.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose(); }); stage = null; } if (CLOSED.box === BOX) CLOSED.box = null; if (HUSHED.at === QUIET) HUSHED.at = null; SHRINE.dark = 0; SHRINE.busy = false; g.ambience.hush = 0; if (room) room.level = 0; };
@@ -71,19 +81,27 @@ export function wedding(g: Game & { animals?: Fauna }) {
     });
     act.game = 'wedding'; act.keys = act.keys?.filter((k) => k.code !== 'KeyV'); void act;
   };
-  const full = () => { C()[LEFT] = 0; g.store.touch(); g.quests.complete('wedding'); };
+  const full = () => { C()[LEFT] = 0; C()['wedding:day'] = day(); g.store.touch(); g.quests.complete('wedding'); };
 
   g.sites.add({ id: 'wedding', x: cx, z: cz, r: 60, build() {
-    const y = W.surface(cx, cz).y, root = new THREE.Group(); home = root; mail = envelope(); mail.position.set(cx + 0.03, y + 0.022, cz - 0.02); mail.rotation.y = 0.9; mail.visible = false; root.add(mail);
+    const y = W.surface(cx, cz).y, root = new THREE.Group(); home = root; mail = envelope(); mail.position.set(cx + 0.03, y + 0.022, cz - 0.02); mail.rotation.y = 0.9; mail.visible = false; root.add(mail); const dug = shoveled((x, z) => W.surface(cx + x, cz + z).y - y); dug.position.set(cx, y, cz); dug.visible = false; const worn = scratches(); { const q = SHRINE.coin; worn.position.set(q[0], q[1] + 0.0104, q[2]); } root.add(dug, worn); pram = new Pram(g); root.add(pram.root);
     room = { x: cx - 0.3, z: cz - 1.7, hx: 1.9, hz: 4.4, y0: y - 0.4, y1: y + 3.6, color: 0xffb36a, level: 0, keep: 1, soft: 0.9 } as Room;
     return { root, rooms: [room], update: (dt: number, dist: number) => {
-      if (mail) mail.visible = night() && posted(); if (invited() && dist < 45 && t < 0 && dt > 0 && night()) made.step(3);
+      if (mail) mail.visible = night() && posted(); dug.visible = U.uSnow.value > 0.25 && !stage; worn.visible = g.quests.has('wedding');
+      pram?.update(dt, dist, g.quests.has('wedding') && !stage && night() && strolls()); if (invited() && dist < 45 && t < 0 && dt > 0 && night()) made.step(3);
       if (stage && t >= 0) {
         if (scared >= 0) { scared += dt; stage.frozen = scared; if (scared > 3) { clear(); return; } }
         tick += dt; stage.set(t, seated ? dt : 0, tick); if (seated) sound.play(t, false); const lit = scared >= 0 ? 1 - ease(scared, 0.2, 0.4) : 1 - during(t, T.eyes, T.light + 0.9, 0.05, 1.2), all = lit * ease(t, 1, 6) * (1 - ease(t, T.leave + 5, T.shoe));
-        if (room) room.level = 0.11 * all * (1 + 0.05 * sin(tick * 7)); SHRINE.dark = scared >= 0 ? 0 : 1;
+        // One box for the light: small and warm around the candles, as large as the street in front of the lens while they are out, and at last beside a shoe.
+        if (room) {
+          const out = scared >= 0 ? 0 : 1 - lit;
+          if (out > 0.05) Object.assign(room, { x: cx, z: cz - 13, hx: 12, hz: 15.6, soft: undefined, keep: 1 - out * (0.92 - 0.26 * ease(t, T.eyes + 1.6, T.cat + 2.5)), level: 0.012 * out, color: 0x8fa6d8, y1: y + 16 });
+          else if (t > T.shoe - 0.45 && scared < 0) Object.assign(room, { x: STEP.x - 0.35, z: STEP.z + 0.35, hx: 1.5, hz: 1.5, soft: 0.8, keep: 1, level: 0.20, color: 0xffc48a, y1: y + 3.6 });
+          else Object.assign(room, { x: cx - 0.3, z: cz - 1.7, hx: 1.9, hz: 4.4, soft: 0.9, keep: 1, level: 0.11 * all * (1 + 0.05 * sin(tick * 7)), color: 0xffb36a, y1: y + 3.6 });
+        }
+        SHRINE.dark = scared >= 0 ? 0 : 1;
       }
-    }, dispose: () => { if (t >= 0) clear(); made.drop(); mail = null; home = null; room = null; } };
+    }, dispose: () => { if (t >= 0) clear(); made.drop(); pram?.dispose(); pram = null; mail = null; home = null; room = null; } };
   } });
 
   // The mail takes ten minutes of play. Saves from before the mail came have it at once.

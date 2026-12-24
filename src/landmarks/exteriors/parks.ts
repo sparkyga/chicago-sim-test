@@ -89,7 +89,7 @@ export function wicker(k: Kit) {
 /** The print in the sidewalk on Roscoe Street, lying in front of number 1918, and what people leave beside it. */
 export const RAT: [number, number] = [-2229, -2590.4];
 /** For one night the candles there go out with the others, and the coin is needed elsewhere (landmarks/wedding). */
-export const SHRINE = { dark: 0, busy: false };
+export const SHRINE = { dark: 0, busy: false, /** Where the player's coin lies, in the world. */ coin: [0, 0, 0] };
 export function rat(k: Kit) {
   const p = k.at(RAT[0], RAT[1], 0.3), y = p.under(0, 0), D = p.draw;
   p.board(0.42, 0.308, (c, W, H) => { // a rat with its legs spread, seen from above, pressed into the cement
@@ -103,7 +103,7 @@ export function rat(k: Kit) {
     draw('#efe7d5', 1.05, W * 0.01); draw('#3f392f', 1.01, 0); draw('#847b6c', 0.9, W * 0.016); // the far rim in the light, the wall toward the sun in shadow, a floor darker than the pavement
   }, 0, y + 0.02, 0, { lean: Math.PI / 2, px: 600, cut: true });
   // The coin the player leaves, and what others left: more coins, two candles, a plastic flower.
-  const own = new Shape(); own.cyl(0, 0, 0, 0.009, 0.024, 0.024, 12, 0xe2b84f, G); const coin = solid(own), [cx, cy, cz] = p.world(-0.05, y + 0.03, 0.02); coin.position.set(cx - k.x, cy - k.y, cz - k.z); k.extra.push(coin); k.each.push(() => { coin.visible = !!k.g.store.data.counts['ext:coin'] && !SHRINE.busy; });
+  const own = new Shape(); own.cyl(0, 0, 0, 0.009, 0.024, 0.024, 12, 0xe2b84f, G); const coin = solid(own), [cx, cy, cz] = p.world(-0.05, y + 0.03, 0.02); coin.position.set(cx - k.x, cy - k.y, cz - k.z); SHRINE.coin = [cx, cy, cz]; k.extra.push(coin); k.each.push(() => { coin.visible = !!k.g.store.data.counts['ext:coin'] && !SHRINE.busy; });
   for (let i = 0; i < 11; i++) { const a = i * 2.1, r = 0.27 + 0.1 * ((i * 3) % 4) / 4; D.cyl(Math.cos(a) * r * 1.25, Math.sin(a) * r, y + 0.005, y + 0.014, 0.021, 0.021, 9, i % 3 ? 0xb9bcbd : 0xb87333, G); }
   const fire = new Shape(); for (const [x, z, h, c] of [[-0.62, -0.36, 0.16, 0xb53a3a], [-0.74, -0.2, 0.11, 0xb53a3a], [-0.86, 0.3, 0.2, 0xe9e2d0], [-0.98, 0.16, 0.2, 0x3a6fb0], [-0.5, -0.56, 0.12, 0xe9e2d0]]) { D.cyl(x, z, y, y + h, 0.037, 0.037, 9, c, G); const [fx, fy, fz] = p.world(x, y + h + 0.03, z); fire.ball(fx - k.x, fy - k.y, fz - k.z, 0.012, 0.024, 0.012, 6, 0xffc45a, M.LAMP); }
   const flames = solid(fire); k.extra.push(flames); k.each.push(() => { flames.visible = SHRINE.dark < 0.5; });

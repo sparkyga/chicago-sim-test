@@ -39,7 +39,7 @@ export function props(S: Flesh) {
     const q = only(BONE.rind), A: V3[] = []; for (let k = 0; k <= 10; k++) { const a = -1.2 + (k / 10) * 2.4; A.push([cos(a), sin(a), k]); } for (let k = 0; k < 10; k++) { const [a, c] = [A[k], A[k + 1]], P = (u: V3, r: number, y: number): V3 => [u[0] * r - 2.6, y, u[1] * r]; S.flat([P(a, 4.2, 0), P(a, 4.2, 1.5), P(c, 4.2, 1.5), P(c, 4.2, 0)], 0xc4392c, WAX, q, false); S.flat([P(a, 3.2, 1.5), P(c, 3.2, 1.5), P(c, 4.2, 1.5), P(a, 4.2, 1.5)], 0xf3cf6a, WAX, q); S.flat([P(a, 3.2, 0), P(c, 3.2, 0), P(c, 3.2, 1.5), P(a, 3.2, 1.5)], k % 3 === 1 ? 0xd9a83c : 0xf0c659, WAX, q); }
   }
   { const b = only(BONE.bundle); S.loft([[-8.4, 1.5], [-8.2, 2.3], [-5, 3.1], [-1.5, 3.2], [1.2, 2.9], [2.0, 2.3]].map(([x, w], i) => ({ at: [x, 0, 0] as V3, w: w * (1 + 0.05 * (i % 2)), d: w, on: b })), 12, (_p, _m, i, a) => (Math.floor(a * 12 + i * 2.3) % 5 ? 0xfbf7ef : 0xe9e2d6), PAPER, { along: 'x', both: true }); }
-  for (let j = 0; j < GUESTS; j++) S.ball([0, 0, 0], [0.36, 0.1, 0.1], 5, 3, 0xfaf6ea, WAX, only(BONE.rice + j));
+  for (let j = 0; j < GUESTS; j++) S.ball([0, 0, 0], [0.42, 0.13, 0.13], 5, 3, 0xfffdf4, WAX, only(BONE.rice + j));
   { const b = only(BONE.roll); S.loft([{ at: [0, 0, -4.8], w: 0, d: 0, on: b }, ...[-4.8, 4.8].map((z) => ({ at: [0, 0, z] as V3, w: 0, d: 0, u: [1, 0, 0] as V3, v: [0, 1, 0] as V3, on: b })), { at: [0, 0, 4.8], w: 0, d: 0, on: b }], 14, (_p, m, _i, a) => (abs(m[2]) > 0.6 && Math.floor(a * 28) % 2 ? 0x9a1c26 : 0xc8202e), CLOTH, { along: 'free' }); }
 }
 
@@ -56,7 +56,7 @@ export class Cloths {
     this.mesh = new THREE.Mesh(g, skin.mesh.material as THREE.Material); this.mesh.frustumCulled = false;
   }
   /** The strip on the ground: its middle line, and which way is across. */
-  ribbon(line: V3[], across: [number, number]) { const { R } = Cloths; for (let i = 0; i <= R; i++) { const p = line[min(line.length - 1, i)], w = [-4.6, -4.2, 4.2, 4.6]; for (let e = 0; e < 4; e++) { const o = (i * 4 + e) * 3; this.pos[o] = p[0] * 100 + across[0] * w[e]; this.pos[o + 1] = p[1] * 100 + 0.12 * sin(i * 1.7 + e); this.pos[o + 2] = p[2] * 100 + across[1] * w[e]; } } }
+  ribbon(line: V3[], across: [number, number]) { const { R } = Cloths; for (let i = 0; i <= R; i++) { const p = line[min(line.length - 1, i)], w = [-4.6, -4.2, 4.2, 4.6]; for (let e = 0; e < 4; e++) { const o = (i * 4 + e) * 3; this.pos[o] = p[0] * 100 + across[0] * w[e]; this.pos[o + 1] = p[1] * 100 + 0.06 * sin(i * 1.7 + e); this.pos[o + 2] = p[2] * 100 + across[1] * w[e]; } } }
   /** From the bride's back to the paws that carry it, sagging in between. `line` goes along the middle, `wide` is half its width there. Metres. */
   train(line: V3[], wide: number[], side: [number, number][], t: number, on: boolean) {
     const { R, L, W } = Cloths, a = (R + 1) * 4, m = (L + 1) * (W + 1), P = this.pos, N = this.nrm;
@@ -68,7 +68,7 @@ export class Cloths {
 
 /** The print from very near: how deep it is, painted as a height. Everything in centimetres around the middle, the nose at +x. */
 function dent() {
-  const c = document.createElement('canvas'), N = 512, U = N / 44; c.width = c.height = N; const x = c.getContext('2d')!; x.fillStyle = '#000'; x.fillRect(0, 0, N, N); x.translate(N / 2, N / 2); x.scale(U * 0.9, U); x.lineCap = x.lineJoin = 'round';
+  const c = document.createElement('canvas'), N = 512, U = N / 44; c.width = c.height = N; const x = c.getContext('2d')!; x.fillStyle = '#000'; x.fillRect(0, 0, N, N); x.translate(N / 2 - 3.4 * U, N / 2); x.scale(U * 0.92, U); x.lineCap = x.lineJoin = 'round';
   const k = SIZE[0], shape = (more: number, col: string) => {
     x.strokeStyle = x.fillStyle = col; const oval = (a: number, b: number, w: number, h: number) => { x.beginPath(); x.ellipse(a, b, w + more, h + more, 0, 0, 7); x.fill(); }, line = (w: number, ...p: number[]) => { x.lineWidth = (w + more) * 2; x.beginPath(); x.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.stroke(); };
     oval(-1.2 * k, 0, 5.4 * k, 3.1 * k); oval(3.6 * k, 0, 3.6 * k, 2.3 * k); oval(8.6 * k, 0, 2.7 * k, 2.0 * k); x.beginPath(); x.moveTo(9 * k, -1.8 * k - more); x.quadraticCurveTo(13.0 * k, -0.7 * k, 13.2 * k + more, 0); x.quadraticCurveTo(13.0 * k, 0.7 * k, 9 * k, 1.8 * k + more); x.fill();
@@ -81,7 +81,7 @@ function dent() {
 
 /** The piece of sidewalk in front of the lens: sand, pebbles, hairline cracks, a joint, and the print as a real hollow. It lies a hair above the drawn sidewalk and fades into it. Only there during the show. */
 export function slab(level: (x: number, z: number) => number, [x0, z0, x1, z1]: number[]) {
-  const nx = 22, nz = 20, pos: number[] = [], idx: number[] = [], edge: number[] = [], g = new THREE.BufferGeometry();
+  const nx = 15, nz = 13, pos: number[] = [], idx: number[] = [], edge: number[] = [], g = new THREE.BufferGeometry();
   for (let i = 0; i <= nz; i++) for (let j = 0; j <= nx; j++) { const x = x0 + ((x1 - x0) * j) / nx, z = z0 + ((z1 - z0) * i) / nz, m = min(x - x0, x1 - x, z - z0, z1 - z); pos.push(x, level(x, z), z); edge.push(min(1, m / 0.28)); }
   for (let i = 0; i < nz; i++) for (let j = 0; j < nx; j++) { const a = i * (nx + 1) + j, b = a + nx + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('edge', new THREE.Float32BufferAttribute(edge, 1)); g.setIndex(idx); g.computeVertexNormals();
@@ -97,8 +97,8 @@ export function slab(level: (x: number, z: number) => number, [x0, z0, x1, z1]: 
       vec3 c = vec3(0.40, 0.385, 0.355) * (0.80 + 0.34 * vnoise(p * 3.1) + 0.30 * (g0 - 0.5)); c = mix(c, mix(vec3(0.25, 0.22, 0.20), vec3(0.58, 0.54, 0.48), h21(pc + 11.0)), step(0.80, peb) * (1.0 - smoothstep(0.24, 0.32 + px * 60.0, pd)) * 0.55 * fine);
       c *= 1.0 - 0.6 * line; c *= 1.0 - h * (0.34 + 0.2 * vnoise(p * 60.0));
       vec3 lit = vec3(0.0); for (int i = 0; i < 5; i++) if (uCand[i].w > 0.0) lit += candle(uCand[i], vec3(p.x, vAt.y - h * 0.007, p.y), n, 0.10, 0.022) * (1.0 - 0.45 * h * (1.0 - h) * 2.0);
-      glow += c * lit * 0.9 + c * vec3(0.55, 0.68, 1.0) * uCold * 0.16; diffuseColor.rgb = weathered(c, n, w, 1.0) * uDim; diffuseColor.a = smoothstep(0.0, 1.0, vEdge);`,
-  }, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+      glow += c * lit * 0.9 + c * vec3(0.55, 0.68, 1.0) * uCold * 0.16; diffuseColor.rgb = mix(weathered(c, n, w, 1.0), c, smoothstep(0.1, 0.7, h)) * uDim; /* somebody has swept it */ diffuseColor.a = smoothstep(0.0, 1.0, vEdge);`,
+  }, { transparent: true, depthWrite: false });
   m.userData.own = true; const o = new THREE.Mesh(g, m); o.receiveShadow = true; o.renderOrder = 1; o.frustumCulled = false; const free = () => { map.dispose(); }; return { mesh: o, free };
 }
 
