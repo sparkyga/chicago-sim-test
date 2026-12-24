@@ -36,7 +36,7 @@ export class Marks {
       #include <colorspace_fragment>
       }` }));
     this.patch.frustumCulled = false; this.patch.renderOrder = 5;
-    this.root.add(this.patch, this.mesh); this.clear();
+    this.root.name = 'lawn-marks'; this.root.add(this.patch, this.mesh); this.clear();
   }
   /** Lay sign `i` flat with its middle at a point: half its size along two directions of the world. */
   put(i: number, kind: number, at: V3, x: V3, z: V3, o: { gold?: number; alpha?: number; line?: number } = {}) {

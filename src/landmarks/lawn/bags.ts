@@ -18,7 +18,7 @@ import { against, APART, bag, BOARD, deck, HAND, hangs, inGold, K, LADDER, movin
 const TURNS = 8, GOAL = 21, MOST = 12, SPREAD = 0.42;
 /** Seconds a whole run of the ring takes; after that it starts again. */
 const ROUND = RING.t0 + (2 * (RING.to - RING.from)) / RING.v + RING.rest;
-/** Their arm moves this long after the last bag has come to rest, and the arm stays back this long. */
+/** The other arm goes back as soon as a bag has landed, and comes through this long after it has come to rest. It takes at least DRAW to go back. */
 const PAUSE = 0.35, DRAW = 0.4;
 /** Where the feet of a thrower are in the frame of the toss, and how far they turn toward the board: so that the bag leaves the hand of the figure where the toss begins. */
 const STAND = (mine: boolean) => { const [u, w] = HAND(mine), turn = Math.atan2(w * 0.86, -u), c = cos(turn), s = sin(turn); return { u: u - 0.86 * c - 0.175 * s, w: w - 0.175 * c + 0.86 * s, turn }; };
@@ -121,8 +121,8 @@ export function bags(g: Game, kit: Kit) {
     const place = (b: { u: number; w: number; y: number }): V3 => { const [x, z] = spot(b.u, b.w); return [x, base() + b.y, z]; }, onDeck = (u: number, w: number) => u > 0 && u < BOARD.len && Math.abs(w) < BOARD.half;
     /** A point of the board or the ground beside it, a hair above it. */
     const lie = (u: number, w: number): V3 => { const [x, z] = spot(u, w); return [x, onDeck(u, w) ? base() + deck(u) + 0.008 : W.surface(x, z).y + 0.012, z]; };
-    const from = (mine: boolean): [number, number, number] => { const [u, w, y] = HAND(mine), o = mine ? ME : THEY; return [u, w, y + ground(o.u, o.w) - base()]; };
-    const mineLeft = () => 4 - thrown.filter((b) => b.mine).length, theirLeft = () => (versus ? 4 - thrown.filter((b) => !b.mine).length : 0);
+    /** Four bags each, and when it is a tie after the last turn one each, until somebody is ahead. */
+    const each = () => (turn > TURNS ? 1 : 4), mineLeft = () => each() - thrown.filter((b) => b.mine).length, theirLeft = () => (versus ? each() - thrown.filter((b) => !b.mine).length : 0);
     /** Whose bag it is: one after the other, whoever won the last turn begins. */
     const next = (): 'me' | 'them' | '' => (!mineLeft() && !theirLeft() ? '' : !versus ? 'me' : (thrown.length % 2 === 0) === first ? 'me' : 'them');
 
@@ -167,7 +167,7 @@ export function bags(g: Game, kit: Kit) {
     const stand = () => { const [x, z] = spot(ME.u, ME.w); kit.feet(x, z); P.yaw = lane(); P.pitch = 0; if (mate && versus) { const [X, Z] = spot(THEY.u, THEY.w); Object.assign(mate, { x: X, z: Z, y: W.surface(X, Z).y, yaw: lane() + THEY.turn }); } };
     const swayAt = (t: number) => 0.035 * sin(sway[0] + (t * 2 * PI) / 1.9) * min(1, t / 0.25) + (t > 1.3 ? min(0.05, (t - 1.3) * 0.045) * sin(sway[1] + t * 5.1) : 0);
     const launch = (mine: boolean, q: { u: number; w: number; shot: Shot }) => {
-      const b = set[(mine ? 0 : 4) + thrown.filter((e) => e.mine === mine).length], f = from(mine);
+      const b = set[(mine ? 0 : 4) + thrown.filter((e) => e.mine === mine).length], f = HAND(mine); // the same height over the board everywhere, or every lane would play differently
       thrown.push(b); throwTo(b, f, q.u, q.w, q.shot); cur = b; still = 0; acc = 0;
       // From the hand of the figure into the arc, without a jump.
       const h = mine ? inHand(0) : palm(here, 0), p = place(b); off[thrown.length - 1] = [h.at.x - p[0], h.at.y - p[1], h.at.z - p[2]];
@@ -176,10 +176,10 @@ export function bags(g: Game, kit: Kit) {
       if (mine) flown = 0;
     };
     /** What the regular tries, and how it comes out. */
-    const think = () => { const [e, u] = plan(thrown, false, Math.random() < rung[2]), f = from(false), w = l.wind ? wind() : ([0, 0] as [number, number]), [U, V] = l.wind ? against(u, 0, e, f, [w[0] * 0.85, w[1] * 0.85]) : [u, 0]; return { shot: e, u: U + ((gauss() * rung[0]) / 1000) * RING.v, w: V + (gauss() * rung[1]) / 100 }; };
+    const think = () => { const [e, u] = plan(thrown, false, Math.random() < rung[2]), f = HAND(false), w = l.wind ? wind() : ([0, 0] as [number, number]), [U, V] = l.wind ? against(u, 0, e, f, [w[0] * 0.85, w[1] * 0.85]) : [u, 0]; return { shot: e, u: U + ((gauss() * rung[0]) / 1000) * RING.v, w: V + (gauss() * rung[1]) / 100 }; };
     const tally = () => {
       const a = points(thrown, true), b = points(thrown, false), d = a - b, p = place({ u: 0.62, w: -0.1, y: 0.42 });
-      turns.push(a); stage = 'count'; wait = 0; cut = true;
+      if (turn <= TURNS) turns.push(a); stage = 'count'; wait = 0; cut = true;
       if (versus) { if (d > 0) you += d; else them -= d; if (d) first = d > 0; note = d > 0 ? `+${d} for you` : d < 0 ? `+${-d} for ${who.name}` : a ? `${a} each, no points` : 'No points'; } else note = `${a} ${a === 1 ? 'point' : 'points'}`;
       kit.word(note, ...p, 1.6, 'bags');
       const best = S().best;
@@ -218,7 +218,7 @@ export function bags(g: Game, kit: Kit) {
       update: (dt) => {
         const I = g.input; clock += dt; wait += dt; flown += dt;
         const n = points(thrown, true), k = thrown.filter((b) => b.mine).length, own = mineNow(), sets = LANES.filter(won).length, sum = turns.reduce((p, q) => p + q, 0) + (stage === 'play' ? n : 0);
-        a.note = tip ? tip : stage === 'over' ? '' : versus ? `You ${you}, ${who.name} ${them}. ${turn > TURNS ? 'Tied, so one more' : `Turn ${turn} of ${TURNS}`}` : `${sum === 1 ? '1 point' : `${sum} points`}. Turn ${turn} of 5${k < 4 ? `, ${4 - k} ${k === 3 ? 'bag' : 'bags'} left` : ''}`;
+        a.note = tip ? tip : stage === 'over' ? '' : versus ? `You ${you}, ${who.name} ${them}. ${turn > TURNS ? 'Tied, one bag each' : `Turn ${turn} of ${TURNS}`}` : `${sum === 1 ? '1 point' : `${sum} points`}. Turn ${turn} of 5${k < 4 ? `, ${4 - k} ${k === 3 ? 'bag' : 'bags'} left` : ''}`;
         a.keys = stage === 'over' ? [key('Space', 'Space', 'Again'), key('KeyE', 'E', 'Leave')] : [key('Space', 'Space', 'Throw'), key('KeyE', 'E', 'Leave'), key('KeyV', 'V', 'View'), ...(sets ? [key('KeyC', 'C', PATTERNS[own].name)] : []), ...(g.hud.touch ? [] : [key('KeyA', 'A D', 'Aim'), key('KeyW', 'W S', 'Shot')])];
         if (kit.viewKey()) eyes = !eyes;
         if (I.hit('KeyE') && (stage !== 'over' || wait > 0.6)) { I.eat('KeyE'); kit.stop(); return; }
@@ -258,8 +258,10 @@ export function bags(g: Game, kit: Kit) {
         const rolling = thrown.some(moving); still = rolling || aimed ? 0 : still + dt;
         if (versus && him && stage === 'play') {
           him.more = theirLeft() > 0;
-          if (next() === 'them' && !aimed && still > PAUSE && !theirs && him.mode !== 'go') { theirs = 1e-6; plot = think(); him.shot = plot.shot; }
-          if (theirs && him.mode !== 'go') { theirs += dt; if (theirs < DRAW + 0.35) him.back(theirs * 2.1, dt); if (theirs > DRAW) { him.go(); } }
+          if (next() === 'them' && !aimed && !thrown.some((b) => b.at === 'air')) {
+            if (him.mode !== 'go') { theirs += dt; him.back(min(0.8, theirs * 2.1), dt); }
+            if (him.mode === 'back' && still > PAUSE && theirs > DRAW) { plot = think(); him.shot = plot.shot; him.go(); }
+          }
           him.update(dt);
           if (him.gone && plot) { launch(false, plot); plot = null; theirs = 0; }
         }
@@ -284,7 +286,7 @@ export function bags(g: Game, kit: Kit) {
     };
     const gaze = { x: 0, y: 0, z: 0 }, pattern = (i: number) => { const own = mineNow(), t = patternOf(l.id); return i < 4 ? own : t === own ? 1 : t; };
     /** May the player throw? As soon as the other bag has left the hand; one does not have to wait until it lies. */
-    const free = () => next() === 'me' && !aimed && !theirs && !thrown.some((b) => b.mine && b.at === 'air') && (!versus || !thrown.some((b) => b.mine && moving(b)));
+    const free = () => next() === 'me' && !aimed && !thrown.some((b) => b.mine && b.at === 'air') && (!versus || !thrown.some((b) => b.mine && moving(b)));
     const started = () => { sway = [Math.random() * 6.28, Math.random() * 6.28]; me.shot = shot; me.jump = 0; };
     /** The last bag has come to rest. */
     const landed = () => {
@@ -322,9 +324,9 @@ export function bags(g: Game, kit: Kit) {
       });
       for (const mine of [true, false]) {
         if (!mine && !versus) { for (let i = 4; i < 8; i++) pile(here, i, true); continue; }
-        const t = mine ? me : him!, gone = thrown.filter((b) => b.mine === mine).length, left = stage === 'over' ? 0 : 4 - gone, first = (mine ? 0 : 4) + gone, right = left > 0 && t.loaded ? 1 : 0;
+        const t = mine ? me : him!, gone = thrown.filter((b) => b.mine === mine).length, left = stage === 'over' ? 0 : each() - gone, first = (mine ? 0 : 4) + gone, right = left > 0 && t.loaded ? 1 : 0;
         for (let k = 0; k < left; k++) { const h = k < right ? (mine ? inHand(0) : palm(here, 0)) : mine ? inHand(1, left - 1 - k) : palm(here, 1, left - 1 - k); many.put(first + k, h.at.x, h.at.y, h.at.z, h.turn, 1.12); }
-        if (stage === 'over') for (let i = gone; i < 4; i++) many.hide((mine ? 0 : 4) + i);
+        for (let i = gone + left; i < 4; i++) many.hide((mine ? 0 : 4) + i);
       }
     };
     let ways = 0;
