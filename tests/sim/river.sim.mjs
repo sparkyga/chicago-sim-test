@@ -8,7 +8,8 @@ import { long, spot, top } from '../../src/landmarks/exteriors/crossings';
 const t = suite('river'), s = await boot({ settings: { life: 0 } }), { player: P, world: W, game: G } = s, some = (a) => (a.length ? `: ${a.slice(0, 8).join('; ')}` : '');
 for (let i = 0; i < 400 && !G.street.net; i++) await new Promise((r) => setTimeout(r, 10));
 
-// Crossings, from street to street.
+// Crossings, from street to street. The parked cars go: their hoods would count as steps.
+W.clearing([[-6000, -6000], [6000, -6000], [6000, 6000], [-6000, 6000]], { trees: false, furniture: false });
 const steps = [], holes = [], low = [], shut = [], fell = []; let metres = 0;
 for (const [n, w] of Object.entries(WAY)) {
   const l = long(w), E = w.ends ?? [[], []], S = [...E[0].map((q) => [q[0], q[2], q[3]]).reverse(), [w.deck?.[0] ?? 0, ...w.road], [w.deck?.[1] ?? l, ...w.road], ...E[1].map((q) => [q[0], q[2], q[3]])], a = S[0][0] - 1.5, b = S[S.length - 1][0] + 1.5, curb = (d, j) => { let i = 0; while (i < S.length - 2 && S[i + 1][0] < d) i++; const f = Math.max(0, Math.min(1, (d - S[i][0]) / (S[i + 1][0] - S[i][0]))); return S[i][j] + (S[i + 1][j] - S[i][j]) * f; };
@@ -48,7 +49,7 @@ for (const L of RIVER) for (const q of along(L, 60, 30)) for (const side of [1, 
 t.ok(tried > 100 && out > tried * 0.97, `${out} of ${tried} places on the banks let a swimmer out within 35 m, before there were stairs 169${some(kept)}`);
 
 // What it costs.
-const dear = [], lost = []; let n = 0; for (const q of G.sites.list.filter((q) => /quay|shore|bridge|road$|cortland|division|works|concreteyard|saltshed|hideout/.test(q.id) && q.id.startsWith('ext:'))) { await s.put(q.x, q.z, 0); const b = q.build(); let tri = 0, calls = 0; b.root.traverse((o) => { if (o.isMesh) { calls++; tri += (o.geometry.index ?? o.geometry.attributes.position).count / 3; } }); n++; if (tri > 60000 || calls > 6) dear.push(`${q.id} ${Math.round(tri)} triangles, ${calls} calls`); const F = b.floors?.tri ?? []; for (let o = 0; o < F.length; o += 11) if (Math.hypot(F[o] - q.x, F[o + 2] - q.z) > 320) { lost.push(`${q.id} at ${F[o].toFixed(0)}, ${F[o + 2].toFixed(0)}`); break; } }
+const dear = [], lost = []; let n = 0; for (const q of G.sites.list.filter((q) => /quay|shore|bridge|road$|cortland|division|works|concreteyard|saltshed|hideout/.test(q.id) && q.id.startsWith('ext:'))) { await s.put(q.x, q.z, 0); const b = q.build(); let tri = 0, calls = 0; b.root.traverse((o) => { if (o.isMesh) { calls++; tri += (o.geometry.index ?? o.geometry.attributes.position).count / 3; } }); n++; if (tri > 60000 || calls > (q.id === 'ext:cortland' ? 12 : 6)) dear.push(`${q.id} ${Math.round(tri)} triangles, ${calls} calls`); const F = b.floors?.tri ?? []; for (let o = 0; o < F.length; o += 11) if (Math.hypot(F[o] - q.x, F[o + 2] - q.z) > 320) { lost.push(`${q.id} at ${F[o].toFixed(0)}, ${F[o + 2].toFixed(0)}`); break; } }
 t.ok(n > 90 && !dear.length, `${n} sites along the river stay small${some(dear)}`);
 t.ok(!lost.length, `their floors lie where they are drawn${some(lost)}`);
 

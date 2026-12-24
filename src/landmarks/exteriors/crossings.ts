@@ -84,7 +84,8 @@ export function plate(D: Shape, c: XZ[], z: number, t: number, color: number) {
 export interface Leaf { tip: number; crest: number; tail: number; high: number; low: number; y: (s: number) => number; paint: number; light: number; dark: number; n?: number; wall?: number }
 /** Where the frame between the trusses stands: the first post beyond the crest. */
 export const gate = (f: Leaf) => f.crest - Math.sign(f.crest - f.tip) * 2.5;
-export function rackLeaf(D: Shape, f: Leaf, z: number, under = true) {
+/** `still` is for a leaf that opens: the steel plate behind the crest is drawn there, since it stays where it is. */
+export function rackLeaf(D: Shape, f: Leaf, z: number, under = true, still?: Shape) {
   const { tip, crest, tail, high, low, y, paint: c, light, dark, n = 5, wall = 0.95 } = f, h = Math.sign(crest - tip), L = Math.abs(crest - tip), B = Math.abs(tail - crest), base = y(crest);
   const up = (s: number) => { const u = Math.abs(s - tip) / L; return y(s) + (u <= 1 ? low + (high - low) * u ** 1.15 : high); };
   const flip = <T>(v: T[]) => (h < 0 ? v.reverse() : v);
@@ -103,7 +104,7 @@ export function rackLeaf(D: Shape, f: Leaf, z: number, under = true) {
   strut(D, q(-0.02, 0.4), W(g - h * 0.1), 0.34, 0.26, c); strut(D, [crest + h * 0.2, base + high * 0.42, z], [g, y(g) + high * 0.42, z], 0.3, 0.16, c);
   for (let i = 1; i <= n; i++) { const s = X(i); laced(D, V(s), W(s), 0.5, 0.26, c, light); strut(D, V(X(i - 1)), W(s), 0.36, 0.26, c); if (i < n) strut(D, [X(i - 1), y(X(i - 1)) + 0.3, z], [s, up(s) - 0.4, z], 0.14, 0.14, c); const t = up(s); plate(D, [[s - 0.55, up(s - 0.55) - 0.16], [s + 0.55, up(s + 0.55) - 0.16], [s + 0.3, t - 0.95], [s - 0.3, t - 0.95]], z, 0.6, c); }
   // A wall of steel plate along the road under the rack, the edge of the roadway, and the lower chord in the shade, deepest at the bank.
-  if (wall) { const e = tail + h * 0.35, a = Math.min(e, g), b = Math.max(e, g), m = (a + b) / 2, l = b - a; D.box(m, y(m) + wall / 2 - 0.1, z, l, wall, 0.8, c, G, 'bt'); D.box(m, y(m) + wall - 0.08, z, l + 0.1, 0.07, 0.96, light, G); D.box(m, y(m) + 0.1, z, l + 0.06, 0.08, 0.92, light, G); for (let i = 1; i < 6; i++) for (const o of [0.42, -0.42]) D.box(a + (l * i) / 6, y(m) + wall / 2 - 0.08, z + o, 0.09, wall - 0.1, 0.05, light, G); }
+  if (wall) for (const [W, u, v] of still ? [[still, tail + h * 0.35, crest], [D, crest, g]] as const : [[D, tail + h * 0.35, g]] as const) { const a = Math.min(u, v), b = Math.max(u, v), m = (a + b) / 2, l = b - a, n = still ? Math.max(2, Math.round(l / 1.7)) : 6; W.box(m, y(m) + wall / 2 - 0.1, z, l, wall, 0.8, c, G, 'bt'); W.box(m, y(m) + wall - 0.08, z, l + 0.1, 0.07, 0.96, light, G); W.box(m, y(m) + 0.1, z, l + 0.06, 0.08, 0.92, light, G); for (let i = 1; i < n; i++) for (const o of [0.42, -0.42]) W.box(a + (l * i) / n, y(m) + wall / 2 - 0.08, z + o, 0.09, wall - 0.1, 0.05, light, G); }
   const e0 = Math.min(tip, g), e1 = Math.max(tip, g); for (let i = 0; i < 6; i++) { const a = e0 + ((e1 - e0) * i) / 6, b = e0 + ((e1 - e0) * (i + 1)) / 6; strut(D, [a, y(a) + 0.13, z], [b, y(b) + 0.13, z], 0.66, 0.5, c); }
   if (!under) return;
   const dn = (s: number) => { const u = Math.min(1, Math.abs(s - tip) / L); return y(s) - 1.5 - 2.3 * u ** 1.7; }; girder(D, flip(Array.from({ length: 9 }, (_, i): XZ => { const s = tip + (h * L * i) / 8; return [s, dn(s)]; })), z, 0.5, 0.42, c);

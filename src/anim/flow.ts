@@ -18,7 +18,7 @@ export interface Stage {
   hold?: number;
 }
 interface Pin { on: boolean; at: V3; q: Float32Array }
-interface Still { t: number; hips: Float32Array; q: Float32Array; grip: [number, number]; point: [number, number]; rest: boolean; limbs: { at: V3; q: Float32Array }[] }
+interface Still { t: number; of: number; hips: Float32Array; q: Float32Array; grip: [number, number]; point: [number, number]; rest: boolean; limbs: { at: V3; q: Float32Array }[] }
 const LIMBS = [B.handR, B.handL, B.footR, B.footL], W = new Body();
 
 export class Flow implements Motion {
@@ -41,8 +41,8 @@ export class Flow implements Motion {
       s.p(S.rest()); pose(b, S.p);
       return { hips: new Float32Array(b.hips), q: new Float32Array(b.q), grip: [...S.p.grip] as [number, number], point: [...S.p.point] as [number, number], limbs: LIMBS.map((l) => ({ at: [b.p[l * 3], b.p[l * 3 + 1], b.p[l * 3 + 2]] as V3, q: new Float32Array(b.w.subarray(l * 4, l * 4 + 4)) })) };
     });
-    const K = this.times.map((k) => ({ t: k.t, rest: k.rest, ...made[k.of] }));
-    this.pins = K.map((k, i) => { const n = K[i + 1]; return LIMBS.map((_, l) => { const a = k.limbs[l], c = n?.limbs[l], d = c ? Math.hypot(a.at[0] - c.at[0], a.at[1] - c.at[1], a.at[2] - c.at[2]) : 1; return { on: d < 0.012, at: a.at, q: a.q }; }); });
+    const K = this.times.map((k) => ({ t: k.t, rest: k.rest, of: k.of, ...made[k.of] }));
+    this.pins = K.map((k, i) => { const n = K[i + 1]; return LIMBS.map((_, l) => { const a = k.limbs[l], c = n?.limbs[l], d = c ? Math.hypot(a.at[0] - c.at[0], a.at[1] - c.at[1], a.at[2] - c.at[2]) : 1; return { on: d < 0.012 && !(this.o.loose && l < 2 && n?.of === k.of), at: a.at, q: a.q }; }); }); // a pose that is only held needs no help, and a hand brought there again would lose the shoulders
     return (this.keys = K);
   }
 

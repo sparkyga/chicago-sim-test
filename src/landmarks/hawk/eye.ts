@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Block } from './block';
+import { on, type Block } from './block';
 import { spotAt, within } from './places';
 import type { Round } from './round';
 import { wrap } from './legs';
@@ -85,18 +85,19 @@ export class Eye {
     if (phase === 'throw') far = 3.9;
     [this.dist, this.vd] = this.fresh ? [far, 0] : this.glide(this.dist, this.vd, far, 5, dt);
     const y0 = me.y; this.lift = this.fresh ? y0 : this.lift + (y0 - this.lift) * (1 - exp(-9 * dt));
-    const high = 1.95 + 0.28 * max(0, this.dist - near_), wantUp = phase === 'throw' ? 1.6 : mix(high, 1.2, steep * soft(0.25, 0.7, left));
+    const high = 1.95 + 0.28 * max(0, this.dist - near_), behind = this.block.cars.some((c) => [0.6, 1.3, 2, 2.7].some((q) => on(c, me.x - fx * q, me.z - fz * q, 0.1))), wantUp = (phase === 'throw' ? 1.6 : mix(high, 1.2, steep * soft(0.25, 0.7, left))) + (behind ? 0.9 : 0); // over a car one looks
     [this.up, this.vu] = this.fresh ? [wantUp, 0] : this.glide(this.up, this.vu, wantUp, 5, dt);
     const at = this.at;
     {
-      // Never inside a house or a car; a wall right behind lets it rise over the head instead.
+      // Never inside one of our own houses, and over a car; a wall right behind lets it rise over the head instead.
       const hx = me.x + cos(yaw) * 0.25, hz = me.z - sin(yaw) * 0.25, hy = this.lift + 1.5; let d = this.dist;
-      for (let q = 0.6; q <= this.dist + 0.25; q += 0.15) { const k = q / this.dist; if (!this.clear(hx - fx * q, hy + (this.lift + this.up - hy) * k, hz - fz * q)) { d = max(0.9, q - 0.45); break; } }
+      for (let q = 0.6; q <= this.dist + 0.25; q += 0.15) { const k = q / this.dist; if (this.block.shuts(hx - fx * q, hy + (this.lift + this.up - hy) * k, hz - fz * q, false)) { d = max(0.9, q - 0.45); break; } }
       const near = 1 - d / this.dist, X = hx - fx * d, Z = hz - fz * d, Y = mix(hy, this.lift + this.up, d / this.dist) + near * 0.9;
-      // Out of the gap between two houses: a step to the side.
-      let side = 0; if (this.block.narrow(X, Y, Z)) for (const s of [0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.4, -2.4]) if (!this.block.narrow(X + cos(yaw) * s, Y, Z - sin(yaw) * s)) { side = s; break; }
+      // Out of the gap between two houses: a step to the side, a small one on an upright screen, or the figure would be gone.
+      let side = 0; if (this.block.narrow(X, Y, Z)) for (const s of tall ? [0.5, -0.5] : [0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.4, -2.4]) if (!this.block.narrow(X + cos(yaw) * s, Y, Z - sin(yaw) * s)) { side = s; break; }
       this.shift = this.fresh ? side : this.shift + (side - this.shift) * (1 - exp(-7 * dt));
       at.set(X + cos(yaw) * this.shift, Y, Z - sin(yaw) * this.shift);
+      for (const c of this.block.cars) if (on(c, at.x, at.z, 0.3)) at.y = max(at.y, c.top + 0.4);
     }
 
     // ---- how high, and how wide ----

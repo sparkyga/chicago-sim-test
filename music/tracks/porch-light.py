@@ -20,18 +20,18 @@ t.chords("| Ebmaj9 | Gm7/D | Cm7 | . | Abmaj9 | . | . | . |")
 
 ASK = line("bb4:1.5 g4:.5 ab4:1 bb4 | d5:3 -:1"), line("c5:1.5 ab4:.5 bb4:1 c5 | d5:1 bb4:2 -:1")
 SAY = line("-:1 c5:1.5 bb4:.5 g4:1 | f4:3 -:1"), line("-:1 ab4:1.5 g4:.5 eb4:1 | f4:3 -:1")
-k = t.part("left", "rhodes", level=0, pan=-0.32, spread=0.1, room=-10, hall=-10, bark=0.75, fx=[tremolo(3.2, 0.18, False)])
-g = t.part("right", "guitar", level=0, pan=0.38, spread=0.1, room=-9, hall=-9, ring=1.2, fx=[tone(("bell", 2150, -5, 0.7)), chorus(0.2)])
+k = t.part("left", "rhodes", level=0, pan=-0.28, spread=0.1, room=-10, hall=-10, bark=0.75, fx=[tremolo(3.2, 0.18, False)])
+g = t.part("right", "guitar", level=0, pan=0.38, spread=0.1, room=-9, hall=-9, ring=1.2, fx=[tone(("bell", 2095, -8, 1.0)), chorus(0.2)])  # C5 and F5 share an overtone at 2095 Hz
 k.play(0, ASK[0], v=.44).play(4, ASK[1], v=.48).play(8, ASK[0], v=.5).play(12, "c5:1.5 ab4:.5 bb4:1 eb5 | d5:1.5 bb4:.5 g4:1 -:1", v=.54)
 g.play(2, SAY[0], v=.48).play(6, SAY[1], v=.46).play(10, "-:1 c5:1 d5:.5 eb5 bb4:1 | f5:3 -:1", v=.54).play(14, SAY[1], v=.46)
-# Together: each brings what it said before, and finds a second voice for what the other says.
-k.play(24, ASK[0], v=.56).play(26, "-:1 eb5:1.5 d5:.5 bb4:1 | ab4:3 -:1", v=.48).play(28, ASK[1], v=.6).play(30, "-:1 c5:1.5 bb4:.5 g4:1 | ab4:3 -:1", v=.48)
-g.play(24, "g4:1.5 eb4:.5 f4:1 g4 | bb4:3 -:1", v=.5).play(26, SAY[0], v=.54).play(28, "ab4:1.5 eb4:.5 g4:1 ab4 | bb4:1 g4:2 -:1", v=.54).play(30, SAY[1], v=.5)
+# Together: the right porch answers while the last note of the question still hangs there, and the left one says it after them, first a third higher, then in the same words.
+k.play(24, ASK[0], v=.56).play(26, "-:1 eb5:1.5 d5:.5 bb4:1 | ab4:3 -:1", v=.48).play(28, "c5:1.5 ab4:.5 bb4:1 c5 | d5:3 -:1", v=.6).play(30, "-:1 c5:1.5 bb4:.5 g4:1 | ab4:3 -:1", v=.48)
+g.play(25, SAY[0], v=.54).play(29, SAY[0], v=.54)
 k.play(32, ASK[0], v=.44).play(36, "c5:1.5 ab4:.5 bb4:1 c5 | -:4", v=(.38, .3))
 g.play(34, "-:1 c5:1.5 bb4:.5 g4:1 | g4:3 -:1", v=.38)
 
 # Whoever plays has a few soft notes under the other hand, an octave below.
-u = t.part("left hand", "rhodes", level=-8, pan=-0.28, spread=0.1, room=-10, hall=-10, bark=0.6, fx=[tremolo(3.2, 0.18, False)])
+u = t.part("left hand", "rhodes", level=-8, pan=-0.24, spread=0.1, room=-10, hall=-10, bark=0.6, fx=[tremolo(3.2, 0.18, False)])
 def under(bar, *chords, v=.4):
     for i, c in enumerate(chords):
         u.chord(bar + i, c, 2.2, v, .025).chord(bar + i, c, 1.2, .75 * v, .02, beat=2.5)
@@ -47,7 +47,7 @@ for a in (2, 6, 10, 14, 26, 30, 34):
 w = t.part("whistle", "lead", level=-4, bright=0.12, warble=14, glide=0.05, room=-12, hall=-4, low=300, fx=[walks(16, 24)])
 w.play(16, "db6:1.5 bb5:.5 cb6:1 db6 | f6:3 -:1 | -:1 eb6:1.5 db6:.5 bb5:1 | ab5:3 -:1 | eb6:1.5 cb6:.5 db6:1 eb6 | f6:1 db6:2 -:1 | -:1 cb6:1.5 bb5:.5 gb5:1 | ab5:3 -:1", v=(.4, .6, .4))
 p = t.part("pad", level=-8, top=1000, a=1.8, d=3.0, hall=-6, spread=0.5)
-p.play(16, "bb3+f4:4 ab3+db4:4 bb3+f4 ab3+eb4 bb3+eb4 ab3+db4 bb3+eb4 ab3+eb4", v=(.44, .56, .4))
+p.play(16, "bb3+f4:4 ab3+db4:4 db4+gb4 cb4+eb4 bb3+eb4 ab3+db4 bb3+eb4 ab3+eb4", v=(.44, .56, .4))
 p.play(32, "bb3+f4:8 bb3+eb4 bb3+eb4:16", v=(.3, .24))
 b = t.part("upright", level=-4, room=-15)
 b.roots(8, 16, 29, v=.5, rhythm=((0, 2.6, 1), (3, .9, .6)))

@@ -53,7 +53,7 @@ export function trains(g: Game) {
     const t = ride.trip;
     fleet.clock += d;
     crowd.mine = t;
-    crowd.begin();
+    crowd.begin(d);
     fleet.update(d);
     crowd.end(d);
     ride.update(d);

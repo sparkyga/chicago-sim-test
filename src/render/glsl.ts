@@ -49,10 +49,12 @@ vec3 weathered(vec3 c, vec3 n, vec2 w, float hold) {
   }
   return c;
 }
+/** Share of haze in front of what is this many metres away. */
+float hazeTo(float r) { return 1.0 - exp(-pow(max(r - uFog.x, 0.0) * uFog.y, 1.2)); }
 vec3 fogged(vec3 c, vec3 wp) {
   vec3 d = wp - cameraPosition;
   float r = length(d);
-  float f = 1.0 - exp(-pow(max(r - uFog.x, 0.0) * uFog.y, 1.2));
+  float f = 1.0 - (1.0 - hazeTo(r)) * (1.0 - smoothstep(9000.0, 16000.0, r)); // nothing is left where the world ends
   d /= max(r, 0.001);
   d.y = max(d.y, 0.0) * 0.6;
   return mix(c, linearToOutputTexel(vec4(skyAt(normalize(d + vec3(0.0, 1e-4, 0.0))), 1.0)).rgb, f);
@@ -226,6 +228,13 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 F, v
     inside = mix(inside, pick(h21(gd * 1.7 + q), vec3(0.36, 0.12, 0.08), vec3(0.10, 0.22, 0.28), vec3(0.42, 0.34, 0.16), vec3(0.30, 0.30, 0.28)) * 0.7, sh);
     c = mix(pier, vec3(0.10, 0.10, 0.10), inb * band(v, 0.0, 3.05, pv));
     c = mix(c, mix(inside, refl, fres * 0.85), gl);
+    if (sw > 3.4) { // the door, at the right end; buildProps in world/build/props.ts knows where
+      float dx = us - sw + 1.1;
+      c = mix(c, mix(pier, sign, 0.6) * 0.5, band(dx, -0.6, 0.6, pu) * band(v, 0.0, 3.05, pv));
+      c = mix(c, mix(vec3(0.085, 0.08, 0.072), refl, fres * 0.8), band(dx, -0.45, 0.45, pu) * (band(v, 0.3, 2.14, pv) + band(v, 2.3, 2.94, pv)));
+      c = mix(c, vec3(0.62, 0.60, 0.54), band(dx, -0.4, -0.35, pu) * band(v, 0.85, 1.4, pv));
+      gl *= 1.0 - band(dx, -0.6, 0.6, pu) * 0.6;
+    }
     float sg = inb * band(v, 3.15, 3.85, pv);
     c = mix(c, sign, sg);
     c = mix(c, vec3(0.86, 0.83, 0.75), sg * band(v, 3.36, 3.64, pv) * band(us, sw * 0.5 - 1.5, sw * 0.5 + 1.5, pu) * step(0.42, fract(us * 2.6 + h21(q) * 3.0)) * 0.9);
@@ -303,6 +312,7 @@ void groundDetail(inout vec3 c, int k, vec2 w, float px, inout float hold) {
   }
   else if (k == 30 || k == 31 || k == 38) { c *= 0.92 + 0.10 * n2 - 0.12 * mid * step(0.8, vnoise(w * 5.0)); hold = 0.72; }
   else if (k == 21) { c *= 0.95 + 0.06 * n2; }
+  else if (k == 45) { vec2 f = fract(w / 0.07) - 0.5; c *= 0.9 + 0.1 * n2 + (1.0 - smoothstep(0.01, 0.03, px)) * 0.3 * (0.4 - smoothstep(0.02, 0.09, dot(f, f))); } // ribbed plate at a crosswalk
 }
 `;
 
@@ -345,6 +355,7 @@ void surface(inout vec3 c, inout vec3 glow, int k, vec3 p, vec3 m, vec3 n, vec3 
     c = mix(bare, g, smoothstep(0.25, 0.6, l + (a - 0.5) * 0.8));
   } else if (k == 26) { c *= 0.92 + 0.08 * n2 + near * 0.16 * (h21(floor(q * 90.0)) - 0.5); } // fabric
   else if (k == 27 || k == 41 || k == 46) { // chain link, square mesh, welded wire
+    bool link = k == 27;
     vec2 f = abs(fract(k == 27 ? vec2(q.x + q.y, q.x - q.y) / 0.075 : q / (k == 41 ? 0.055 : 0.075)) - 0.5);
     // Close up the wires, a little thicker with every metre so that they stay whole. Before they are as fine as the pixels, which would make
     // plaid, the fence turns into an even veil, one pixel in four; the change goes by blocks of pixels, not by chance, which would sparkle.

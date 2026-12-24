@@ -33,6 +33,7 @@ for (const [name, x, z, secs] of spots) {
     }
     if (n % 5 === 0) for (let a = 0; a < T.cars.length; a++) for (let b = a + 1; b < T.cars.length; b++) if (touch(T.cars[a], T.cars[b])) { const k = `${T.cars[a].id}/${T.cars[b].id}`; if (!seen.has(k)) { seen.add(k); bad.overlap.push(at(T.cars[a])); } }
     if (n % 5 === 0) for (const w of F.all) {
+      if (w.ghost || w.spot) continue; // through a door, or on a bench
       const q = w.p, own = C.moving.splice(0), r = C.resolve(q.x, q.z, q.y, q.y + 1.7, 0.12, 0.35); C.moving.push(...own);
       if (Math.hypot(r.x - q.x, r.z - q.z) > 0.03) bad.wall.push(at(q));
       for (const k of T.cars) { const fx = q.x - k.x, fz = q.z - k.z; if (Math.abs(fx * k.hx + fz * k.hz) < k.len / 2 && Math.abs(fz * k.hx - fx * k.hz) < k.hw && Math.abs(k.y - q.y) < 2) bad.hit.push(at(q)); }

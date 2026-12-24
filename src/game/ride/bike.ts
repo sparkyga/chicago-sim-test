@@ -51,7 +51,7 @@ export function bike(): Model {
   const C = new Shape(); C.cylZ(0, 0, 0.058, 0.088, 0.01, 18, 0x8f9497); C.cylZ(0, 0, 0.066, 0.05, 0.008, 12, DARK); C.cylZ(0, 0, 0, 0.018, 0.19, 8, STEEL);
   for (const s of [1, -1]) C.tube([[0, 0, s * 0.084], [HUB.r * s, 0, s * 0.092]], [[0.016, 0.009], [0.012, 0.008]], 6, STEEL, GLOSS);
   const crank = part(m.root, C, HUB.x, HUB.y), pedals = [1, -1].map((s) => { const P = new Shape(); P.box(0, 0, 0, 0.095, 0.018, 0.085, BLACK); P.cylZ(0, 0, -s * 0.045, 0.007, 0.09, 6, STEEL); for (const x of [0.046, -0.046]) P.box(x, 0, 0, 0.006, 0.014, 0.06, 0xf2a33a); return part(crank, P, HUB.r * s, 0, s * HUB.z); });
-  const K = new Shape(); K.tube([[0, 0, 0], [0, -0.285, -0.045], [0.03, -0.293, -0.055]], [0.01, 0.009, 0.007], 6, DARK);
+  const K = new Shape(); K.tube([[0, 0, 0], [0, -0.245, -0.045], [0.03, -0.253, -0.055]], [0.01, 0.009, 0.007], 6, DARK);
   const stand = part(m.root, K, -0.235, 0.27, -0.055);
   new Bike(m, { fork, crank, pedals, stand, lever, wheels: [w1, w2] });
   return m;

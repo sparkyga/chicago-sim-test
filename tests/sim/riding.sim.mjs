@@ -93,6 +93,17 @@ t.ok(!broken.length, `knees and elbows bend the way they do${broken.length ? `: 
   t.ok(!late.length, `the vehicle does not wait for whoever gets on${late.length ? `: ${late.join('; ')}` : ''}`);
   t.ok(!lost.length, `after it the figure is where the player is${lost.length ? `: ${lost.join('; ')}` : ''}`);
 }
+{ // out of the water: hands on the edge, then a pull, not a leap
+  const bad = [], rows = [];
+  for (const id of IDS.filter((id) => ['boat', 'jetski', 'swan', 'plane'].includes(id))) {
+    await aboard(s, id); const v = G.current; s.run(0.4); keys('KeyE'); s.frame(1 / 60); keys(); s.run(2); keys('KeyE'); s.frame(1 / 60); keys();
+    if (!G.riding || R.plan !== v.model.craft.swim) { bad.push(`${id} ${G.riding ? 'did not come swimming' : 'could not be mounted'}`); continue; }
+    let was = at('hips', 0, 0, 0).y, fast = 0, held = 0, secs = 0; const from = was;
+    for (; R.phase !== 'ride' && secs < 2; secs += 1 / 60) { s.frame(1 / 60); const y = at('hips', 0, 0, 0).y; fast = Math.max(fast, (y - was) * 60); was = y; if (R.u > 0.12 && R.u < 0.5 && Math.min(gap(fist(0), v.model.root), gap(fist(1), v.model.root)) < 0.12) held++; }
+    rows.push(`${id} ${secs.toFixed(2)} s, ${fast.toFixed(1)} m/s, ${held}`); if (secs > 1.05 || fast > (id === 'plane' ? 7.5 : 6.5) || held < 6) bad.push(rows.at(-1));
+  }
+  if (rows.length || bad.length) { t.ok(!bad.length, `out of the water one pulls oneself up with the hands on the edge${bad.length ? `: ${bad.join('; ')}` : ''}`); console.log(`     time, fastest rise of the hips, frames with a hand on it: ${rows.join(', ')}`); }
+}
 { // somebody who cannot make up their mind
   const bad = [];
   for (const id of IDS) {
@@ -110,6 +121,7 @@ if (!only || only.includes('bike')) {
   await aboard(s, 'bike'); const v = G.current, c = v.model.craft, pace = [];
   for (const on of [['KeyW'], ['KeyW', 'ShiftLeft']]) { keys(...on); s.run(2); for (let i = 0; i < 40; i++) { s.frame(1 / 60); if (c.push > 0.95) pace.push(Math.abs(c.spin) / (2 * Math.PI) * 60); } }
   t.ok(pace.length > 40 && Math.min(...pace) > 48 && Math.max(...pace) < 118, `pedals turn as fast as legs do: ${Math.min(...pace).toFixed(0)} to ${Math.max(...pace).toFixed(0)} a minute`);
+  { await aboard(s, 'bike'); const u = G.current, o = u.model.craft.o.stand; s.run(0.4); keys('KeyE'); s.frame(1 / 60); keys(); s.run(1.5); o.updateWorldMatrix(true, true); const L = triangles(o, I4).V; let low = 9; for (let n = 1; n < L.length; n += 3) low = Math.min(low, L[n] - W.footing(L[n - 1], L[n + 1], u.y + 0.5)); t.ok(Math.abs(low) < 0.015, `parked it rests on its kick stand (${(low * 100).toFixed(1)} cm from the ground)`); }
   await aboard(s, 'bike'); const w = G.current, k = w.model.wheels, r0 = k.map((q) => q.o.rotation.z), x0 = [w.x, w.z]; keys('KeyW'); s.run(1.5); const way = Math.hypot(w.x - x0[0], w.z - x0[1]), slips = k.map((q, i) => Math.abs((r0[i] - q.o.rotation.z) * q.r / way - 1));
   t.ok(Math.max(...slips) < 0.02, `wheels roll as far as the bike goes (off by ${(Math.max(...slips) * 100).toFixed(1)} %)`);
   // A foot that has come down stays.
