@@ -224,13 +224,14 @@ module.exports = [
       await R.go(x, z, Math.PI); await this.luck(83);
       const M = (this.M = (await import('/src/landmarks/musicbox.ts')).house); M.show.start(...this.seat);
       const { folk } = await import('/src/render/people.ts'), r = this.dice(9);
-      for (const [row, k] of [[18, 13], [18, 9], [19, 7], [17, 10], [17, 15], [17, 12], [16, 8]]) { const q = seatAt(row, k), [a, , b] = this.W(q.x, 0, q.z - 0.02); sim.game.locals.extra({ x: a, y: HOUSE.y + floorAt(q.z), z: b, yaw: Math.PI + HOUSE.a, mode: 'sit', seat: 0.45, folk: folk(r, {}) }); }
+      this.rows = []; for (const [row, k] of [[18, 13], [18, 9], [19, 7], [17, 10], [17, 15], [17, 12], [16, 8]]) { const q = seatAt(row, k), [a, , b] = this.W(q.x, 0, q.z - 0.02); this.rows.push(sim.game.locals.extra({ x: a, y: HOUSE.y + floorAt(q.z), z: b, yaw: Math.PI + HOUSE.a, mode: 'sit', seat: 0.45, folk: folk(r, {}) })); }
       // The light of the picture on heads and shoulders, which the hall itself is too large for.
       const [cx, , cz] = this.W(s.x, 0, s.z - 1.2), y = HOUSE.y + floorAt(s.z); this.glow = { x: cx, z: cz, a: HOUSE.a, hx: 7, hz: 3.4, y0: y + 0.78, y1: y + 1.75, color: 0xd6e2ff, level: 0.05, keep: 0 }; sim.game.rooms.add(this.glow);
       sim.advance(1 / 30); for (let i = 0; i < 900 && M.show.t < 25.17; i++) sim.advance(M.show.t < 24 ? 0.1 : 1 / 30, M.show.t < 24 ? 0.1 : 1 / 30);
       this.tidy();
     },
-    frame(t) { this.first(t); },
+    // Somebody finds it funny, and the neighbor turns to see who.
+    frame(t) { this.first(t); const [b, a] = this.rows, on = R.ease((t - 0.7) / 0.25); a.nod = [0.1 * on, on * (0.1 + 0.11 * Math.abs(Math.sin(t * 11))), 0.05 * on]; b.nod = [-0.75 * R.ease((t - 1.15) / 0.35), 0, 0]; },
     camera(t) {
       const s = this.s, [x, y, z, a, b, c] = this.way([[0, s.x + 1.05, 1.62, s.z + 3.35, s.x + 0.1, 1.98, s.z - 2], [2.4, s.x + 0.45, 1.66, s.z + 2.95, s.x + 0.05, 2.0, s.z - 2]], t); R.look(this.W(x, y, z), this.W(a, b, c), 36);
       const h = this.M.show.hands, n = 0.5 + 0.5 * Math.sin(t * 61) * Math.sin(t * 37 + 1), on = R.ease((t + 0.02) / 0.12); if (h) { h.room.level = 0.05 + on * (0.05 + 0.03 * n); h.room.color = 0xb9c8f0; this.glow.level = 0.05 + on * (0.34 + 0.2 * n); sim.game.rooms.update(sim.stage.camera.position); }
@@ -282,9 +283,9 @@ module.exports = [
       await R.go(2110, 640, -0.4); await this.luck(88); this.learn(); await this.run(0.5); this.tidy(); R.tap('KeyJ'); await this.run(0.2); sim.game.pages.open('quests'); await this.run(0.2);
       const l = document.querySelector('ul.secrets'); l.scrollIntoView({ block: 'center' }); const li = [...l.children]; if (li.some((e) => e.textContent.trim() !== '???')) throw new Error('a hint can be read'); this.li = li; this.covered();
       // The first three of them and nothing else of the page.
-      li.slice(0, 3).forEach((e) => e.classList.add('film-q')); this.style('.menu { box-shadow: 0 0 0 3000px var(--paper); } .menu ul.secrets { width: 250px; grid-template-columns: 1fr; } .menu * { visibility: hidden; } .menu li.film-q, .menu li.film-q * { visibility: visible; }'); const p = li[0].getBoundingClientRect(), q = li[2].getBoundingClientRect(); this.box = { x: (p.left + q.right) / 2, y: (p.top + q.bottom) / 2, h: q.bottom - p.top };
+      li.slice(0, 3).forEach((e) => e.classList.add('film-q')); this.style('.menu { box-shadow: 0 0 0 3000px var(--paper); } .menu ul.secrets { width: 128px; grid-template-columns: 1fr; } .menu ul.secrets b { color: var(--ink); } .menu * { visibility: hidden; } .menu li.film-q, .menu li.film-q * { visibility: visible; }'); const p = li[0].getBoundingClientRect(), q = li[2].getBoundingClientRect(); this.box = { x: (p.left + q.right) / 2, y: (p.top + q.bottom) / 2, h: q.bottom - p.top };
     },
-    frame(t) { this.li.forEach((e, i) => { e.style.opacity = i < 3 ? R.ease((t - 0.5 * i + 0.04) / 0.1) : 0; }); const e = sim.menu.root, m = this.box; if (!m) return; const k = (0.5 * innerHeight) / m.h * (1 + 0.02 * t); e.style.transformOrigin = `${m.x}px ${m.y}px`; e.style.transform = `translate(${innerWidth / 2 - m.x}px, ${innerHeight * 0.52 - m.y}px) scale(${k})`; } },
+    frame(t) { this.li.forEach((e, i) => { e.style.opacity = i < 3 ? R.ease((t - 0.5 * i + 0.04) / 0.1) : 0; }); const e = sim.menu.root, m = this.box; if (!m) return; const k = (0.6 * innerHeight) / m.h * (1 + 0.02 * t); e.style.transformOrigin = `${m.x}px ${m.y}px`; e.style.transform = `translate(${innerWidth / 2 - m.x}px, ${innerHeight * 0.57 - m.y}px) scale(${k})`; } },
 
   // ---- one's own ----
   // Something else to wear on every beat. The one with the lock opens.
