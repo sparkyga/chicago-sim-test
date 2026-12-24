@@ -216,7 +216,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       const bare = (j.clear ?? []).filter((c) => c.what & 1), trees = buildTrees(p, j.size, H, posts, steps, (x, z) => bare.some((c) => inRing(c.ring, x, z))), cars = buildCars(p, j.size, H);
       const green = await grow(p, j, H, ground, trees, posts, steps, doors, pads); // before the posts are packed: sheds and grills are solid
       const keep: Record<string, unknown> = {};
-      for (const k of ['cls', 'hgt', 'pl', 'vxy', 'rv0', 'pr0', 'pz0', 'pz1', 'proof', 'roof', 'bp0', 'bstyle', 'bflag', 'bbase', 'bgmed', 'px', 'py', 'pt', 'pa', 'pv', 't0', 'txy', 'tz', 'tf']) if (a[k]) keep[k] = a[k];
+      for (const k of ['cls', 'hgt', 'pl', 'vxy', 'rv0', 'pr0', 'pz0', 'pz1', 'proof', 'roof', 'bp0', 'bstyle', 'bflag', 'byear', 'bbase', 'bgmed', 'px', 'py', 'pt', 'pa', 'pv', 't0', 'txy', 'tz', 'tf']) if (a[k]) keep[k] = a[k];
       // Edges of land over water, for ladders: ends in chunk metres, the water to the left of the way from one to the other.
       const banks: number[] = [], sk = a.sk, k = j.size / 65535;
       if (sk) for (let o = 0; o < sk.length; o += 6) if (isWater(sk[o + 5])) banks.push(sk[o] * k, sk[o + 1] * k, sk[o + 2] * k, sk[o + 3] * k);

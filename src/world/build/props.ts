@@ -6,20 +6,23 @@ import { Shape, type ShapeGeo } from './shape';
 export const P = { LAMP: 0, SIGNAL: 1, STOP: 2, BENCH: 3, BUS: 4, HYDRANT: 5, DIVVY: 6, BIKERACK: 7, BIN: 8, COLUMN: 9, SHELTER: 10, FLAG: 11, BUOY: 12, PIER: 13, MAILBOX: 14 } as const;
 const STEEL = 0x77716a, DARK = 0x3f4645, WOOD = 0x9a7754, TIE = 0x6a5a4c, RAIL = 0x9c9791, GIRDER = 0x857a69;
 
+/** With where the corners of every piece of street furniture and of what belongs to every house begin, and where the last one ends. */
+export interface PropGeo extends ShapeGeo { items: Uint32Array; houses: Uint32Array }
+
 /** Things near the ground that stop a walker: x, z, radius, bottom, top. */
 export type Posts = number[];
 
 /** `steps` gets x, z, angle, ground, height of the landing and number of risers of every flight up to a front door; `doors` gets x, z, angle and
  *  the metres one walks straight out of every door, of houses and of shops; `pads` the floors of porches: x, z, angle, from and to along it, from
  *  and to beside it, bottom and top. */
-export function buildProps(p: Pack, size: number, H: HeightGrid, posts: Posts, steps: number[], doors: number[] = [], pads: number[] = []): ShapeGeo {
-  const a = p.a, S = new Shape();
+export function buildProps(p: Pack, size: number, H: HeightGrid, posts: Posts, steps: number[], doors: number[] = [], pads: number[] = []): PropGeo {
+  const a = p.a, S = new Shape(), items = new Uint32Array((a.px?.length ?? 0) + 1), houses = new Uint32Array((a.bstyle?.length ?? 0) + 1);
   S.twoSided = true;
-  if (a.px) furniture(a, size, H, S, posts);
+  if (a.px) furniture(a, size, H, S, posts, items);
   if (a.txy) tracks(a, size, S);
   if (a.dek) railings(a, size, S);
-  if (a.bstyle) houseTrim(a, size, S, H, posts, steps, doors, pads);
-  return S.done();
+  if (a.bstyle) houseTrim(a, size, S, H, posts, steps, doors, pads, houses);
+  return { ...S.done(), items, houses };
 }
 
 /** The four letters on a stop sign as bars: middle to the right and up, half width and half height. */
@@ -28,9 +31,10 @@ const STOP_BARS: number[][] = [[0, [[0, 0.1, 0.055, 0.018], [0, 0, 0.055, 0.018]
 /** Variants of lamps: a short and a tall one, an arm on top of a signal mast, and the tall one with two arms in the middle of an expressway. */
 const LAMPS: [number, number, number][] = [[0, 7.4, 1.6], [0, 9.2, 2.4], [6.2, 8.9, 2.2], [0.8, 12.5, 3]];
 
-function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: Posts) {
+function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: Posts, items: Uint32Array) {
   const q = size / 65535, cls = a.cls as Uint8Array | undefined, low = (x: number, z: number) => { const c = cls?.[Math.min(511, Math.floor(z * 2)) * 512 + Math.min(511, Math.floor(x * 2))] ?? 0; return c === 1 || c === 2; };
   for (let i = 0; i < a.px.length; i++) {
+    items[i] = S.v;
     const x = a.px[i] * q, z = a.py[i] * q, ang = (a.pa[i] / 256) * Math.PI * 2, v = a.pv[i], t = a.pt[i], h0 = a.ph ? a.ph[i] : -32768, y = h0 > -32768 ? h0 * 0.01 : H.at(x, z) + (low(x, z) ? 0 : 0.12), cs = Math.cos(ang), sn = Math.sin(ang);
     /** Something solid at a spot of the thing's own frame. */
     const solid = (u: number, w: number, r: number, h: number) => posts.push(x + u * cs + w * sn, z - u * sn + w * cs, r, y, y + h);
@@ -126,15 +130,7 @@ function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: P
         break;
       case P.BIN: S.cyl(0, 0, 0, 0.95, 0.28, 0.32, 8, 0x37423d); S.cyl(0, 0, 0.9, 1.0, 0.33, 0.33, 8, 0x2a332f); solid(0, 0, 0.32, 1); break;
       case P.MAILBOX: {
-        const c = 0x24508f, d = 0x1b3f73;
-        for (const u of [-0.2, 0.2]) for (const w of [-0.2, 0.2]) S.box(u, 0.08, w, 0.06, 0.16, 0.06, d, 0, 'tb');
-        S.box(0, 0.6, 0, 0.52, 0.9, 0.5, c, 0, 't');
-        for (let k = 0; k < 5; k++) { // the round top
-          const e = (j: number, w: number) => [Math.cos((j / 5) * Math.PI) * 0.26, 1.05 + Math.sin((j / 5) * Math.PI) * 0.24, w], m = [0, 1.05, 0.25], o = [0, 1.05, -0.25];
-          S.quad(e(k, 0.25), e(k, -0.25), e(k + 1, -0.25), e(k + 1, 0.25), c); S.quad(m, e(k, 0.25), e(k + 1, 0.25), m, c); S.quad(o, e(k + 1, -0.25), e(k, -0.25), o, c);
-        }
-        S.box(0.262, 1.0, 0, 0.02, 0.2, 0.4, d, 0, 'k'); S.box(0.28, 1.08, 0, 0.03, 0.03, 0.24, 0xb9bdc0);
-        S.box(0.262, 0.62, 0, 0.012, 0.14, 0.3, 0xe9e6de, 0, 'k');
+        drawMailbox(S);
         solid(0, 0, 0.3, 1.25);
         break;
       }
@@ -149,6 +145,20 @@ function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: P
         break;
     }
   }
+  items[a.px.length] = S.v;
+}
+
+/** A blue mailbox, its flap toward local x. */
+export function drawMailbox(S: Shape) {
+  const c = 0x24508f, d = 0x1b3f73;
+  for (const u of [-0.2, 0.2]) for (const w of [-0.2, 0.2]) S.box(u, 0.08, w, 0.06, 0.16, 0.06, d, 0, 'tb');
+  S.box(0, 0.6, 0, 0.52, 0.9, 0.5, c, 0, 't');
+  for (let k = 0; k < 5; k++) { // the round top
+    const e = (j: number, w: number) => [Math.cos((j / 5) * Math.PI) * 0.26, 1.05 + Math.sin((j / 5) * Math.PI) * 0.24, w], m = [0, 1.05, 0.25], o = [0, 1.05, -0.25];
+    S.quad(e(k, 0.25), e(k, -0.25), e(k + 1, -0.25), e(k + 1, 0.25), c); S.quad(m, e(k, 0.25), e(k + 1, 0.25), m, c); S.quad(o, e(k + 1, -0.25), e(k, -0.25), o, c);
+  }
+  S.box(0.262, 1.0, 0, 0.02, 0.2, 0.4, d, 0, 'k'); S.box(0.28, 1.08, 0, 0.03, 0.03, 0.24, 0xb9bdc0);
+  S.box(0.262, 0.62, 0, 0.012, 0.14, 0.3, 0xe9e6de, 0, 'k');
 }
 
 /** A bench with its seat 0.48 m high, looking along local x. */

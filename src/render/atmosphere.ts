@@ -120,6 +120,7 @@ export class Atmosphere {
           if (bad > 0.0) c = mix(c, skyAt(normalize(vec3(v.x, max(v.y, 0.0) * 0.6 + 1e-4, v.z))), bad * hazeTo(500.0 / max(v.y, 0.01)));
           gl_FragColor = vec4(c, 1.0);
           #include <colorspace_fragment>
+          gl_FragColor.rgb = aged(gl_FragColor.rgb, uAged);
         }`,
     }));
     this.sky.frustumCulled = false;

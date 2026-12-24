@@ -96,6 +96,8 @@ export interface Act {
   halves?: readonly [string, string];
   /** Walking and driving go on as usual, and `update` runs after them: a race. */
   drives?: boolean;
+  /** False: no speed is shown beside its title. */
+  speed?: false;
   /** On phones: the button that goes faster, if there is one. */
   run?: string;
   /** What the soundtrack should know: a small game, fishing, a race, or `none` for silence. */
@@ -945,7 +947,7 @@ export class Game {
     hud.aloft(G.riding && !!G.current!.flight && !G.current!.grounded);
     if (!!act?.game !== this.playing) { this.playing = !!act?.game; document.body.classList.toggle('playing', this.playing); hud.hold(this.playing); if (!this.playing) this.progress.check(); }
     this.input.halves = act?.halves ?? null;
-    if (act) { hud.setRide(act.title || act.keys ? { name: act.title ?? '', note: act.note, keys: act.keys ?? [], ...(act.drives ? { speed: Math.hypot(P.vx, P.vz) * MPH } : {}) } : null); this.onKeys(act.keys ?? [], act.run ?? ''); return; }
+    if (act) { hud.setRide(act.title || act.keys ? { name: act.title ?? '', note: act.note, keys: act.keys ?? [], ...(act.drives && act.speed !== false ? { speed: Math.hypot(P.vx, P.vz) * MPH } : {}) } : null); this.onKeys(act.keys ?? [], act.run ?? ''); return; }
     if (!v) { hud.setRide(P.climb?.ladder && !hud.touch ? { name: 'Ladder', keys: [key('KeyW', 'W', 'Up'), key('KeyS', 'S', 'Down'), key('Space', 'Space', 'Let go')] } : null); this.onKeys(P.climb?.ladder ? [key('Space', 'Space', 'Let go'), VIEW] : P.swimming ? [key('Space', 'Space', 'Climb out'), VIEW] : [key('Space', 'Space', P.ahead ? 'Climb' : 'Jump'), VIEW], P.swimming ? 'Faster' : 'Run'); return; }
     const d = v.def, air = d.kind === 'air' || d.kind === 'pack', keys: Key[] = [];
     if (v.flight) {

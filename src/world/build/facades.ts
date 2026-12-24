@@ -19,6 +19,8 @@ export interface FacadeGeo {
   shell: number;
   /** How much of it, at its beginning, is walls of shops and big buildings. They have a shader of their own. */
   big: number;
+  /** Where the corners of every building begin, and where the last one ends: for whoever takes a single house away (landmarks/postcards). */
+  own: Uint32Array;
 }
 
 /** Height that flat roofs' outer walls rise above the roof surface. */
@@ -59,6 +61,7 @@ export function buildFacades(p: Pack): FacadeGeo {
   const nb = bstyle.length;
   const pos = f32(nb * 700), nrm = i8(nb * 900), col = u8(nb * 900), uv = i16(nb * 900), inf = u8(nb * 900), lk = u8(nb * 900), idx = u32(nb * 300), bigs = u32(nb * 100), fine = u32(nb * 200);
   let v = 0;
+  const own = new Uint32Array(nb + 1);
   const cm = (m: number) => (m > 327.67 ? 32767 : m < -327.67 ? -32767 : Math.round(m * 100));
   /** What the building at hand says about itself: style byte and look bytes of every vertex. */
   let sb = 0, l0 = 0, l1 = 0, l2 = 0;
@@ -103,6 +106,7 @@ export function buildFacades(p: Pack): FacadeGeo {
     return R;
   };
   for (let b = 0; b < nb; b++) {
+    own[b] = v;
     if (bflag[b] & 4) continue; // drawn by a landmark module
     const st = bstyle[b], sd = bseed[b], s8 = sd & 255, g = bgmed[b] * 0.01, base = Math.min(bbase[b] * 0.01, g) - 0.5, K = lookOf(a, b), shop = K.open;
     const front = buildingColor(st, a.btone?.[b] ?? sd, K.row, sd), side = sideColor(st, sd, front), back = side.map((v) => v * 0.8);
@@ -423,5 +427,5 @@ export function buildFacades(p: Pack): FacadeGeo {
   const big = bigs.n, shell = big + idx.n;
   const all = new Uint32Array(shell + fine.n);
   all.set(bigs.done() as Uint32Array); all.set(idx.done() as Uint32Array, big); all.set(fine.done() as Uint32Array, shell);
-  return { pos: pos.done() as Float32Array, nrm: nrm.done() as Int8Array, col: col.done() as Uint8Array, uv: uv.done() as Int16Array, inf: inf.done() as Uint8Array, lk: lk.done() as Uint8Array, idx: packIndex(all, v), shell, big };
+  return { pos: pos.done() as Float32Array, nrm: nrm.done() as Int8Array, col: col.done() as Uint8Array, uv: uv.done() as Int16Array, inf: inf.done() as Uint8Array, lk: lk.done() as Uint8Array, idx: packIndex(all, v), shell, big, own: (own[nb] = v, own) };
 }

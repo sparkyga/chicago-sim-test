@@ -13,6 +13,8 @@ export interface Prism {
   /** Steps drawn on its slope. */
   steps?: Flight;
   style: number;
+  /** Number of the mapped building in its chunk. */
+  b?: number;
 }
 
 export function roofY(r: RoofParams, x: number, z: number): number {
