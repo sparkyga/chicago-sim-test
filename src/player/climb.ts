@@ -116,12 +116,16 @@ function cross(W: World, x: number, y: number, z: number, cx: number, cz: number
     for (const k of [0, 0.6, 1.2, 1.8]) { const shut = W.enclosed(u + ex * k, v + ez * k); if (shut && shut !== pen) return null; }
     if (!W.within(u, v, 95)) return null;
     const kind: ClimbKind = wet ? 'water' : over ? (rise <= 1.2 ? 'vault' : 'over') : rise <= 1.2 ? 'step' : 'pull';
-    const lx = -ez, lz = ex, [mx, mz] = at(R - 0.04), side = (k: number, d: number, up: number): V3 => [mx + lx * SIDE * k + ex * d, top + up, mz + lz * SIDE * k + ez * d];
+    // Hands go to the edge that is seen: of a wall or a railing at the body, of a bank or a dock where it is drawn.
+    const seen = solid(W, cx, cz, ex, ez, top) ? null : W.brink(cx, cz, ex, ez), lx = -ez, lz = ex, [mx, mz] = at(seen ?? R - 0.04), side = (k: number, d: number, up: number): V3 => [mx + lx * SIDE * k + ex * d, top + up, mz + lz * SIDE * k + ez * d];
     const time = kind === 'vault' ? 0.5 : kind === 'step' ? 0.34 + 0.2 * rise : kind === 'over' ? 0.55 + 0.24 * rise : wet ? 0.55 + 0.2 * Math.max(0.3, rise) : 0.42 + 0.22 * rise;
     return { kind, t: 0, time, from: [x, y, z], to: [u, h, v], edge: [mx, top, mz], dir: [ex, ez], rise, hands: [side(1, 0.05, 0.02), side(-1, 0.05, 0.02)], feet: [side(0.6, -0.06, -0.9), side(-0.6, -0.06, -1.15)], hold: [0, 0, 0, 0], speed: 0, side: 1 };
   }
   return null;
 }
+
+/** Is it something built that ends at this height, and not the ground? */
+const solid = (W: World, x: number, z: number, ex: number, ez: number, top: number) => { const u = x + ex * 0.45, v = z + ez * 0.45, s = W.surface(u, v); return s.water || Math.abs(s.y - top) > 0.2; };
 
 /** Where one ends up behind or on an edge: x, z, height of the feet, and whether that is on the far side of it. */
 type Spot = [number, number, number, boolean];

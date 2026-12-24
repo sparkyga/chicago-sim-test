@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { M, PROP } from '../game/art';
-import { facing, type Ladder } from '../player/climb';
+import type { Ladder } from '../player/climb';
 import { geometry } from '../render/models';
 import { Shape } from './build/shape';
 import { loadPack } from './format';
@@ -101,6 +101,7 @@ export class Ladders {
     if (!b) return out;
     for (let o = 0; o < b.length; o += 4) {
       const l = Math.hypot(b[o + 2] - b[o], b[o + 3] - b[o + 1]);
+      if (l < 0.7) continue; // the teeth of a curve
       for (let t = Math.min(l / 2, 1); t < l; t += 3) {
         const x = c.x0 + b[o] + ((b[o + 2] - b[o]) * t) / l, z = c.z0 + b[o + 1] + ((b[o + 3] - b[o + 1]) * t) / l;
         if (x < c.x0 + 2 || z < c.z0 + 2 || x > c.x0 + 254 || z > c.z0 + 254) continue;
@@ -115,15 +116,13 @@ export class Ladders {
   private fits(x: number, z: number, nx: number, nz: number): Ladder | null {
     const W = this.W, sea = W.surface(x + nx * 0.6, z + nz * 0.6);
     if (!sea.water || !W.inPlay(x, z) || W.enclosed(x, z)) return null;
-    [nx, nz] = facing(W, x + nx * 0.6, z + nz * 0.6, sea.y + 0.3, -nx, -nz);
-    // The edge itself: from the water in small steps.
-    let e = 0.9; while (e > -0.6 && W.surface(x + nx * e, z + nz * e).water) e -= 0.08;
-    const ex = x + nx * (e + 0.05), ez = z + nz * (e + 0.05), at = (d: number): [number, number] => [ex - nx * d, ez - nz * d], top = W.surface(...at(0.5)), y1 = Math.max(W.surface(...at(0.15)).y, top.y);
+    // On the line that is drawn, where the wall is seen. The raster one walks on may begin half a metre before or behind it.
+    const at = (d: number): [number, number] => [x - nx * d, z - nz * d], top = W.surface(...at(0.5)), y1 = Math.max(W.surface(...at(0.4)).y, top.y);
     if (top.water || y1 - sea.y < LOW || y1 - sea.y > 9 || Math.abs(W.surface(...at(1)).y - y1) > 0.5) return null;
     for (const d of [-0.42, 0.5]) { const [u, v] = at(d); if (W.ceiling(u, v, sea.y + 0.2) < y1 + 2.4 || W.slab(u, v, sea.y - 1, y1 + 2.2)) return null; const p = W.collision.resolve(u, v, d < 0 ? sea.y + 0.3 : y1, y1 + 1.8, 0.36, 0.5); if (p.hx || p.hz) return null; }
     // Wall on both sides of it, and water to swim in before it.
-    for (const s of [0.4, -0.4]) if (W.surface(ex + nz * s - nx * 0.45, ez - nx * s - nz * 0.45).water || !W.surface(ex + nz * s + nx * 0.6, ez - nx * s + nz * 0.6).water) return null;
-    return { x: ex, z: ez, y0: sea.y - 0.9, y1, yaw: Math.atan2(nx, nz) };
+    for (const s of [0.4, -0.4]) if (W.surface(x + nz * s - nx * 0.45, z - nx * s - nz * 0.45).water || !W.surface(x + nz * s + nx * 0.6, z - nx * s + nz * 0.6).water) return null;
+    return { x, z, y0: sea.y - 0.9, y1, yaw: Math.atan2(nx, nz) };
   }
 }
 

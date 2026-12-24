@@ -452,6 +452,21 @@ export class World {
     if (U.uAux.value) U.uAux.value.needsUpdate = true;
   }
 
+  /** How far away along (dx, dz) the edge of a bank or a dock is drawn, from `back` metres behind the point to `far` before it, or null. The raster one walks on follows that
+   *  line only by half a metre, so whatever is seen at the edge, such as hands or a ladder, has to ask here. */
+  brink(x: number, z: number, dx: number, dz: number, back = 0.6, far = 1): number | null {
+    const c = this.chunkAt(x, z), b = c?.raw.banks;
+    if (!c || !b) return null;
+    const px = x - c.x0, pz = z - c.z0; let best: number | null = null;
+    for (let o = 0; o < b.length; o += 4) {
+      const ax = b[o] - px, az = b[o + 1] - pz, bx = b[o + 2] - px, bz = b[o + 3] - pz, u = ax * dz - az * dx, v = bx * dz - bz * dx;
+      if (u * v > 0 || u === v) continue;
+      const k = u / (u - v), s = (ax + (bx - ax) * k) * dx + (az + (bz - az) * k) * dz;
+      if (s > -back && s < far && (best === null || Math.abs(s) < Math.abs(best))) best = s;
+    }
+    return best;
+  }
+
   /** Bare ground or water surface at a point, ignoring buildings and decks. */
   surface(x: number, z: number): Surface {
     const c = this.chunkAt(x, z), cls = this.classAt(x, z);
