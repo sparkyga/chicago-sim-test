@@ -7,8 +7,8 @@ import type { People } from '../../render/people';
 import { Shape } from '../../world/build/shape';
 import type { Card } from './cards';
 import { Crowd, sits, takes, type Soul } from './crowd';
-import { Past } from './past';
-import { carline, gaslights, photographer, rowboat, wagon, type Boat, type Thing } from './things';
+import { doorsOf, Past } from './past';
+import { carline, gaslights, ladder, photographer, rowboat, wagon, type Boat, type Thing } from './things';
 
 const { sin, cos, PI, hypot, atan2, min, max } = Math;
 const ease = (k: number) => { const q = min(1, max(0, k)); return q * q * (3 - 2 * q); };
@@ -28,6 +28,7 @@ export class Afternoon {
   t = 0;
   /** What happens with the card: on the way to each other, handed over, read, looked up, said. */
   stage: 'way' | 'hand' | 'read' | 'said' | 'over' = 'way'; private at = 0; private path: [number, number][] = [];
+  private caller: ReturnType<typeof ladder> | null = null; private calls = 2.4; private called = 0;
   private paper = paper(); private from = new THREE.Vector3(); private to = new THREE.Vector3(); private wait = 0;
   shown = false;
 
@@ -53,9 +54,13 @@ export class Afternoon {
       ([[1352.0, 103, 'lady', 5], [1351.2, 103.9, 'gent', 3], [1350.6, 110.5, 'lady', 2], [1350.4, 111.6, 'child', 1], [1351.0, 119.0, 'gent', 6], [1351.6, 120.1, 'gent', 9], [1352.6, 126.4, 'lady', 8], [1353.6, 127.5, 'gent', 11]] as const).forEach(([x, z, k, n], i) => { C.add(k, n, x, y(x, z), z, -PI / 2 + (i % 2 ? 0.7 : -0.8)); });
       yield;
     }
-    if (card.car) { const [ax, az, bx, bz] = card.car, L = hypot(bx - ax, bz - az), stop = ((card.x - ax) * (bx - ax) + (card.z - az) * (bz - az)) / L; put(carline(g, C, card.car, card.stop ?? stop, card.begins ?? max(6, stop - 38))); yield; }
-    if (card.wagon) { put(wagon(g, C, card.wagon, 9)); yield; }
-    card.walks.forEach((w, i) => { const l = hypot(w[2] - w[0], w[3] - w[1]), n = max(2, min(6, Math.round(l / 13))); for (let k = 0; k < n; k++) { const j = i * 5 + k, kind = (['lady', 'gent', 'worker', 'lady', 'gent', 'boy'] as const)[j % 6]; C.stroll(kind, j * 3 + card.id.length, w, ((k + 0.35 + 0.3 * ((j * 0.37) % 1)) / n) % 1, kind === 'boy' ? 1.45 : 0.95 + 0.12 * (j % 3), { side: k % 2 ? 0.55 : -0.55, back: k % 2 === 1 }); } });
+    if (card.id !== 'cafe') { // the second old door in the picture, the first is that of the number that stays
+      const c = cos(card.yaw), s = sin(card.yaw), seen = doorsOf(g, card, 48).filter((q) => { const f = -(q.x - card.x) * s - (q.z - card.z) * c, r = (q.x - card.x) * c - (q.z - card.z) * s; return f > 7 && Math.abs(r) < f * 0.9 && Math.abs((card.x - q.x) * cos(q.a) - (card.z - q.z) * sin(q.a)) > 2; }), at = seen[1] ?? seen[0];
+      if (at) { const l = ladder(g, C, at, card.id.length); put(l); this.caller = l; } yield;
+    }
+    if (card.car) { const [ax, az, bx, bz] = card.car, L = hypot(bx - ax, bz - az), stop = ((card.x - ax) * (bx - ax) + (card.z - az) * (bz - az)) / L; put(carline(g, C, card.car, card.stop ?? stop, card.begins ?? max(6, stop - 38), card.poles ?? 8)); yield; }
+    if (card.wagon) { put(wagon(g, C, card.wagon, card.drives ?? 9)); yield; }
+    card.walks.forEach((w, i) => { const l = hypot(w[2] - w[0], w[3] - w[1]), n = max(2, min(6, Math.round(l / 13))); for (let k = 0; k < n; k++) { const j = i * 5 + k, kind = (['lady', 'gent', 'worker', 'lady', 'gent', 'boy'] as const)[j % 6]; C.stroll(kind, j * 3 + card.id.length, w, ((k + 0.35 + 0.3 * ((j * 0.37) % 1)) / n) % 1, kind === 'boy' ? 1.45 : 0.95 + 0.12 * (j % 3), { side: k % 2 ? 0.42 : -0.42, back: k % 2 === 1 }); } });
     yield;
     if (!this.she) { const [x, z, yaw] = who.at; this.she = C.add(who.wears, 1, x, g.world.floor(x, z, 60).y, z, yaw); }
     this.still();
@@ -70,8 +75,16 @@ export class Afternoon {
     if (!this.shown) return;
     this.t += dt; this.past.update(dt);
     for (const t of this.things) t.update(dt);
-    if (dt > 0) this.meet(dt);
+    if (dt > 0) { this.meet(dt); this.call(dt); }
     this.crowd.update(dt, this.g.stage.camera.position);
+  }
+
+  /** New numbers, out loud, for whoever wants to know. */
+  private call(dt: number) {
+    const q = this.caller, P = this.g.player; if (!q || (this.calls -= dt) > 0 || this.stage === 'said' || this.called > 2) return;
+    if (hypot(P.x - q.x, P.z - q.z) > 34) { this.calls = 1; return; }
+    const n = 800 + (this.card.id.length * 137 + this.card.id.charCodeAt(1) * 7) % 1700, name = ['nine', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'], say = String(n + this.called * 2).split('').map((d) => (d === '0' ? 'oh' : name[+d])).join(' ');
+    this.calls = 5.5; this.called++; talk(this.g, 'Man with a list', `${say[0].toUpperCase()}${say.slice(1)}.`, { hz: 132, quick: 1 }, [q.x, q.z]);
   }
 
   /** The one the card was for: comes, takes it, reads, looks up. */

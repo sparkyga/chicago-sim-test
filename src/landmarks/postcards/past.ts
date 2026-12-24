@@ -30,6 +30,25 @@ export function young(style: number, year: number, seed: number): boolean {
   return true;
 }
 
+/** The same for a mapped house. Those that somebody has looked up by hand come first. */
+export function ageless(card: Card, c: Chunk, b: number, ring: Float32Array) {
+  const at = (l?: [number, number][]) => !!l?.some(([x, z]) => inRing(ring, x, z)), R = c.raw;
+  return !at(card.old) && (at(card.young) || young(R.bstyle[b], R.byear?.[b] ?? 0, floor(ring[0] * 7 + ring[1] * 13)));
+}
+/** Front doors of old houses around a card, the nearest first: x, z on the wall, and the way out. */
+export function doorsOf(g: Game, card: Card, reach = 70): { x: number; z: number; a: number; d: number }[] {
+  const out: { x: number; z: number; a: number; d: number }[] = [];
+  for (const c of g.world.chunks.values()) {
+    const D = c.doors; if (!D || hypot(max(c.x0 - card.x, 0, card.x - c.x0 - 256), max(c.z0 - card.z, 0, card.z - c.z0 - 256)) > reach) continue;
+    for (let i = 0; i < D.length; i += 4) {
+      const x = c.x0 + D[i], z = c.z0 + D[i + 1], a = D[i + 2], d = hypot(x - card.x, z - card.z); if (d > reach) continue;
+      const ix = x - 0.6 * Math.cos(a), iz = z + 0.6 * Math.sin(a), p = c.solids.prisms.find((q) => q.b !== undefined && inPrism(q, ix, iz)); if (!p || ageless(card, c, p.b!, p.rings[0]) || c.raw.bstyle[p.b!] === STYLE.GARAGE) continue;
+      out.push({ x, z, a, d });
+    }
+  }
+  return out.sort((p, q) => p.d - q.d || p.x - q.x);
+}
+
 /** A young house by itself: it goes down as one piece. */
 interface House { root: THREE.Group; h: number; x: number; z: number; wait: number; long: number; dust: number; base: number }
 /** One chunk in both states. */
@@ -97,12 +116,7 @@ export class Past {
   private wake(m: THREE.Mesh) { m.visible = true; m.frustumCulled = false; m.castShadow = false; m.userData.y = m.position.y; m.position.y -= 900; m.geometry.setDrawRange(0, 3); this.root.add(m); this.warmed.push(m); }
   private asleep(m: THREE.Mesh) { m.visible = false; m.frustumCulled = true; m.castShadow = true; m.position.y = m.userData.y; m.geometry.setDrawRange(0, Infinity); }
 
-  /** Is a building of today? Those that somebody has looked up by hand come first. */
-  private isYoung(c: Chunk, b: number, ring: Float32Array) {
-    const at = (l?: [number, number][]) => !!l?.some(([x, z]) => inRing(ring, x, z)), R = c.raw;
-    if (at(this.card.old)) return false;
-    return at(this.card.young) || young(R.bstyle[b], R.byear?.[b] ?? 0, floor(ring[0] * 7 + ring[1] * 13));
-  }
+  private isYoung(c: Chunk, b: number, ring: Float32Array) { return ageless(this.card, c, b, ring); }
 
   private *make(): Generator<void> {
     const { g, card } = this, [mx, mz] = card.mid, W = g.world, lots = { pos: [] as number[], nrm: [] as number[], cls: [] as number[], idx: [] as number[] }, yard = new Shape();

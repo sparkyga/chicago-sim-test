@@ -10,7 +10,7 @@ import { Shape } from '../world/build/shape';
 import { Glint, spark } from './bottle/glass';
 import { AFTERNOON, CARDS, EYES, FIELD, NEAR, type Card } from './postcards/cards';
 import { Afternoon, enamel } from './postcards/day';
-import { THEN } from './postcards/past';
+import { doorsOf, THEN } from './postcards/past';
 import { CardView, pictureOf, Still } from './postcards/view';
 
 const { sin, cos, abs, hypot, min, max, atan2, PI } = Math;
@@ -75,10 +75,11 @@ export class Postcards {
   /** The numbers that stay. */
   private plates() {
     const { g } = this;
-    for (const c of CARDS) g.sites.add({ id: `postcard-plate-${c.id}`, x: c.plate[0], z: c.plate[2], r: 90, build: () => {
-      const [x, h, z, a] = c.plate, root = enamel(c.number); root.position.set(x, g.world.floor(x + 1.2 * cos(a), z - 1.2 * sin(a), 60).y + h, z); root.rotation.set(0.03, a, 0); root.visible = this.given(c);
+    for (const c of CARDS) { const [px, pz] = c.plate ? [c.plate[0], c.plate[2]] : [c.x, c.z]; g.sites.add({ id: `postcard-plate-${c.id}`, x: px, z: pz, r: 90, build: () => {
+      const root = enamel(c.number), d = c.plate ? null : doorsOf(g, c)[0], [x, h, z, a] = c.plate ?? (d ? [d.x - 0.78 * sin(d.a) + 0.03 * cos(d.a), 1.95, d.z - 0.78 * cos(d.a) - 0.03 * sin(d.a), d.a] : [c.x, -9, c.z, 0]);
+      root.position.set(x, g.world.floor(x + 0.5 * cos(a), z - 0.5 * sin(a), g.world.surface(x + 0.5 * cos(a), z - 0.5 * sin(a)).y + 2.2).y + h, z); root.rotation.set(0.05, a, 0); root.visible = this.given(c);
       return { root, update: () => { root.visible = this.given(c); } };
-    } });
+    } }); }
   }
 
   // ------------------------------------------------------------ in the hand --
@@ -145,7 +146,7 @@ export class Postcards {
     const n = this.now!, c = n.card, v = n.view, d = this.day!; this.stand(c.x, c.z, c.yaw, c.up);
     g_quiet(this.g);
     // The brown runs out of the card over the street, and what does not belong there goes down.
-    const S = n.still; if (S) { const r = ease(n.t / 1.7) * 1.55 * max(1, innerWidth / innerHeight * 0.75) + 0.16; S.hole(0.5, 0.5 + 0.5 * FIELD.low / Math.tan((this.g.stage.camera.fov * PI) / 360), r); if (n.t > 1.75) { S.dispose(); n.still = null; } }
+    const S = n.still; if (S) { const r = ease(n.t / 2.2) * 1.55 * max(1, innerWidth / innerHeight * 0.75) + 0.16; S.hole(0.5, 0.5 + 0.5 * FIELD.low / Math.tan((this.g.stage.camera.fov * PI) / 360), r); if (n.t > 2.25) { S.dispose(); n.still = null; } }
     if (n.t > 0.55 && n.t - dt <= 0.55) d.past.fall();
     d.past.update(dt);
     const gone = 0.55 + max(0.9, d.past.long) + 0.25; v.solid = 1 - ease((n.t - gone) / 0.7);
@@ -201,7 +202,7 @@ export class Postcards {
   // ------------------------------------------------------------- for the tool --
   /** For tests/tools/cards.cjs, which takes the pictures: the street as it is in the first moment of the afternoon, and back. */
   readonly cards = CARDS; readonly field = FIELD;
-  pose(c: Card, on: boolean) { this.settle(); if (!on) { this.today(); return; } this.day = new Afternoon(this.g, c); this.day.finish(); this.then(this.day); this.day.past.fall(); this.day.past.update(60); this.day.update(0); this.g.stage.conditions = this.g.spell.over(this.g.truth); }
+  pose(c: Card, on: boolean) { this.g.world.cars.without(null); this.settle(); if (!on) { this.today(); return; } this.day = new Afternoon(this.g, c); this.day.finish(); this.then(this.day); this.day.past.fall(); this.day.past.update(60); this.day.update(0); this.g.world.cars.update(c.x + 9, c.z); this.g.stage.conditions = this.g.spell.over(this.g.truth); }
   tone(k: number) { U.uAged.value = k; }
 
   // ---------------------------------------------------------------- journal --

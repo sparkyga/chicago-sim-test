@@ -6,7 +6,7 @@ import type { Game } from '../../game/game';
 import { Shape } from '../../world/build/shape';
 import { body, far } from '../zoo/kinds';
 import { Herd } from '../zoo/rig';
-import { oar, rows, sits, type Crowd, type Soul } from './crowd';
+import { oar, rows, screws, sits, type Crowd, type Soul } from './crowd';
 
 const { sin, cos, PI, hypot, atan2, max, min, floor, abs } = Math;
 const IRON = 0x23292a, OAK = 0x7a5a3c, CREAM = 0xe8dcc0, RED = 0x6d2a22, BRASS = 0xc9a24c;
@@ -95,6 +95,19 @@ export function photographer(g: Game, C: Crowd, x: number, z: number, yaw: numbe
   return { root, update() {}, dispose: () => drop(root) };
 }
 
+// -------------------------------------------------------------- number man --
+/** Somebody on a ladder at a front door, who takes off the old number and puts on the new one, and somebody beside him who says it out loud. */
+export function ladder(g: Game, C: Crowd, at: { x: number; z: number; a: number }, n: number): Thing & { x: number; z: number; caller: Soul } {
+  const root = new THREE.Group(), S = new Shape(), c = cos(at.a), s = sin(at.a), w = 0.95, X = at.x + s * w, Z = at.z + c * w, y = g.world.floor(X + 0.95 * c, Z - 0.95 * s, g.world.surface(X, Z).y + 0.8).y; // beside the door
+  root.position.set(X, y, Z); root.rotation.y = at.a;
+  for (const e of [0.2, -0.2]) S.beam([1.0, 0, e * 1.15], [0.06, 3.1, e * 0.8], 0.045, 0xa8845a); for (let i = 1; i < 10; i++) { const k = i / 10.4; S.beam([1.0 - 0.94 * k, 3.1 * k, 0.2 * (1.15 - 0.35 * k)], [1.0 - 0.94 * k, 3.1 * k, -0.2 * (1.15 - 0.35 * k)], 0.032, 0x9a764e); }
+  S.box(1.35, 0.13, 0.75, 0.26, 0.26, 0.42, 0x6a4a30, M.BOARDS); S.beam([1.35, 0.36, 0.56], [1.35, 0.36, 0.94], 0.03, 0x6a4a30);
+  root.add(solid(S)); const plate = sign('17', 0.36, 0.18, '#f3efe2', '#22407c'); plate.position.set(0.035, 2.52, -0.03); root.add(plate);
+  const up = 0.94, m = C.add('worker', n * 3 + 4, X + 0.66 * c, y + up, Z - 0.66 * s, at.a + PI / 2), t0 = n; m.p.lives = false; m.p.pose = (t) => screws(t + t0);
+  const caller = C.add('agent', n + 3, X + 1.75 * c - 0.75 * s, y, Z - 1.75 * s - 0.75 * c, at.a + PI / 2 - 0.35); caller.p.y = g.world.floor(caller.p.x, caller.p.z, y + 0.8).y; caller.p.look = { x: X, y: y + 2.4, z: Z }; caller.p.prop = 'paper'; caller.p.over = null;
+  return { root, x: X, z: Z, caller, update() {}, dispose: () => drop(root) };
+}
+
 // --------------------------------------------------------------- streetcar --
 /** Wooden streetcar with open platforms, a roof with a raised middle and a trolley pole. Front toward +x. */
 function streetcar(): THREE.Group {
@@ -130,14 +143,14 @@ const WIRE = 5.55;
 const GAUGE = 0.72;
 
 /** Rails in the brick, a wire on poles, and the streetcar that comes along, stops by the player, and goes on. */
-export function carline(g: Game, C: Crowd, [ax, az, bx, bz]: [number, number, number, number], stop: number, start: number): Thing {
+export function carline(g: Game, C: Crowd, [ax, az, bx, bz]: [number, number, number, number], stop: number, start: number, poles = 8): Thing {
   const root = new THREE.Group(), S = new Shape(), W = g.world, L = hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, a = atan2(-uz, ux), n = floor(L / 4), y = (s: number) => { const x = ax + ux * s, z = az + uz * s; return W.surface(x, z).y; };
   const Y: number[] = []; for (let i = 0; i <= n; i++) Y.push(y((i / n) * L)); for (let k = 0; k < 2; k++) for (let i = 1; i < n; i++) Y[i] = (Y[i - 1] + 2 * Y[i] + Y[i + 1]) / 4;
   const at = (i: number, o: number, h: number) => { const s = (i / n) * L; return [ux * s - uz * o, Y[i] - Y[0] + h, uz * s + ux * o]; }, high = (s: number) => { const q = min(n - 1e-6, max(0, (s / L) * n)), i = floor(q); return Y[i] + (Y[i + 1] - Y[i]) * (q - i); };
-  for (let i = 0; i < n; i++) { for (const o of [-GAUGE, GAUGE]) { S.quad(at(i, o + 0.075, 0.035), at(i + 1, o + 0.075, 0.035), at(i + 1, o - 0.075, 0.035), at(i, o - 0.075, 0.035), 0x6d6860, M.STEEL, true); S.quad(at(i, o + 0.03, 0.042), at(i + 1, o + 0.03, 0.042), at(i + 1, o - 0.02, 0.042), at(i, o - 0.02, 0.042), 0xb9b4a8, M.GLOSS, true); } S.beam(at(i, 0, WIRE), at(i + 1, 0, WIRE), 0.022, 0x1c1a18); }
+  for (let i = 0; i < n; i++) { for (const o of [-GAUGE, GAUGE]) { S.quad(at(i, o + 0.075, 0.035), at(i + 1, o + 0.075, 0.035), at(i + 1, o - 0.075, 0.035), at(i, o - 0.075, 0.035), 0x6d6860, M.STEEL, true); S.quad(at(i, o + 0.03, 0.042), at(i + 1, o + 0.03, 0.042), at(i + 1, o - 0.02, 0.042), at(i, o - 0.02, 0.042), 0x9d978a, M.STEEL, true); } S.beam(at(i, 0, WIRE), at(i + 1, 0, WIRE), 0.022, 0x1c1a18); }
   // Poles beside the street, with an arm for the wire, and six wires more for the telegraph.
   const G = 32; let last: number[][] | null = null;
-  for (let s = 8; s < L; s += G) {
+  for (let s = poles; s < L; s += G) {
     let o = 5; for (; o < 14; o += 0.4) { const q = W.surface(ax + ux * s - uz * o, az + uz * s + ux * o); if (q.cls === 6 || q.cls === 45) break; } o += 0.5; const x = ax + ux * s - uz * o, z = az + uz * s + ux * o, h = W.surface(x, z).y - Y[0], X = x - ax, Z = z - az;
     S.at(X, h, Z, a); S.cyl(0, 0, 0, 8.6, 0.15, 0.10, 7, 0x6a5442); S.beam([0, WIRE + 0.55, 0], [0, WIRE + 0.28, -o], 0.05, IRON); const now: number[][] = [];
     for (const [k, w] of [[8.2, 1.1], [7.7, 0.9]]) { S.box(0, k, 0, 0.09, 0.1, w * 2, 0x6a5442); for (const e of [-1, -0.45, 0.45, 1]) { S.cyl(0, e * w * 0.95, k + 0.05, k + 0.17, 0.03, 0.022, 5, 0x9fb4a8); now.push([X + e * w * 0.95 * sin(a), h + k + 0.17, Z + e * w * 0.95 * cos(a)]); } }

@@ -51,7 +51,7 @@ export function suit(kind: Kind, n: number): Suit {
   const p = <T,>(a: T[], k = 1) => a[(n * k) % a.length], f = (o: Partial<Folk>): Folk => ({ skin: p(SKIN, 3), hair: p(HAIR, 7), top: p(WOOL), low: p(WOOL, 2), accent: 0x2a2622, wear: 0, ...o });
   switch (kind) {
     case 'gent': return { folk: f({ top: p(WOOL), low: p(WOOL, 3), wear: WEAR.coat }), hat: n % 3 === 1 ? ['boater', 0xdcc48e] : ['bowler', n % 2 ? 0x2a2420 : 0x4a3a2c], tall: 1.0 + (n % 4) * 0.015 };
-    case 'lady': return { folk: f({ top: p(LIGHT, 3), low: p(SKIRTS, 5) }), hat: n % 2 ? ['small', 0x5c4038] : ['wide', p([0xe7dcc6, 0x3a302c, 0xcbb38a])], skirt: p(SKIRTS, 5), tall: 0.94 + (n % 3) * 0.015 };
+    case 'lady': return { folk: f({ top: p(LIGHT, 3), low: p(SKIRTS, 5), wear: WEAR.coat }), hat: n % 2 ? ['small', 0x5c4038] : ['wide', p([0xe7dcc6, 0x3a302c, 0xcbb38a])], skirt: p(SKIRTS, 5), tall: 0.94 + (n % 3) * 0.015 };
     case 'worker': return { folk: f({ top: p(LIGHT, 2), accent: p(WOOL, 3), wear: WEAR.vest }), hat: ['cap', p([0x5a5044, 0x3d3a38, 0x6e5f4a])], tall: 0.99 + (n % 3) * 0.015 };
     case 'cook': return { folk: f({ top: 0xf1ebdf, low: 0x3c4148 }), hat: ['toque', 0xf4efe4], skirt: 0x3c4148, apron: 0xf4efe4, tall: 0.95 };
     case 'agent': return { folk: f({ top: 0x2b3040, low: 0x2b3040, wear: WEAR.coat }), hat: ['peak', 0x2b3040], tall: 1.0 };

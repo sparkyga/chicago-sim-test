@@ -9,7 +9,7 @@ const a = process.argv.slice(2); let out = `${__dirname}/../../public/cards`, ra
 if (a[0] === '--out') { a.shift(); out = a.shift(); raw = true; }
 
 (async () => {
-  const { b, p, errs } = await open({ w: 640, h: 400, settings: { viewRadius: 620 }, save: { tutorial: true } });
+  const { b, p, errs } = await open({ w: 640, h: 400, settings: { viewRadius: 480 }, save: { tutorial: true } });
   mkdirSync(out, { recursive: true });
   const ids = await p.evaluate(() => sim.game.postcards.cards.map((c) => c.id));
   for (const id of a.length ? a : ids) {
@@ -24,7 +24,7 @@ if (a[0] === '--out') { a.shift(); out = a.shift(); raw = true; }
       const place = () => { cam.position.set(c.x, P.height(c), c.z); cam.rotation.set(c.up, c.yaw, 0); cam.setViewOffset(2 * Q * k, 2 * T * k, (Q - F.w) * k, (T + F.low - F.h) * k, 1536, 1024); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); };
       place(); const eye = S.resize; S.resize = () => {}; g.world.see(cam.position);
       const shot = (old) => { P.tone(old); place(); g.world.view(cam, S.air.yearday, 340, 2); S.render(0, 2); const e = document.createElement('canvas'); e.width = 768; e.height = 512; const q = e.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(R.domElement, 0, 0, 768, 512); return e; };
-      for (let i = 0; i < 6; i++) { shot(1); await wait(60); }
+      for (let i = 0; i < 3; i++) { shot(1); await wait(60); }
       const old = shot(1), now = shot(0), o = old.getContext('2d'), A = o.getImageData(0, 0, 768, 512), B = now.getContext('2d').getImageData(0, 0, 768, 512).data, D = A.data, W = 768, H = 512;
       // Four flat colours, laid on with a brush: where the colour of the real thing says so, and never quite to the edge.
       const M = [0, 1, 2, 3].map(() => new Float32Array(W * H)), PAINT = [[150, 186, 196], [128, 142, 84], [176, 92, 66], [226, 190, 116]];
