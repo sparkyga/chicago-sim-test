@@ -40,7 +40,7 @@ Pictures: `echo-pages.jpg` (eight front pages), `echo-boxes.jpg` (day, corner, n
 
 ## Which jobs are in the paper
 
-In, with a line of their own in `g.news`, a story and a picture: flatcar, cards, benches, window and snowman (company), walk, july, thirteen, zero and siren (wrigley), postcards. **Not in yet: flag.** Its story and picture wait in `lines.ts` and show up by themselves once it is merged.
+In, with a line of their own in `g.news`, a story and a picture: flatcar, cards, benches, window and snowman (company), walk, july, thirteen, zero and siren (wrigley), postcards. Since the last merge flag as well, and the fifth star, whose ad and headline are in `lines.ts`.
 
 ## Weak spots, for `LOG.md`
 
