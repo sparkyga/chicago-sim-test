@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import { FRESH } from '../../core/save';
-import { Avatar, FORE, HIP, SHIN, THIGH, UPPER, type Pose } from '../../game/avatar';
+import { ARM as LIMB, LEG } from '../../anim/rig';
+import { Avatar, HIP, type Pose } from '../../game/avatar';
 import type { Shape } from '../../world/build/shape';
 import type { Cast } from './cast';
 import { plain } from './look';
 
 type V = [number, number, number];
+const THIGH = LEG.thigh, SHIN = LEG.shin, UPPER = LIMB.upper, FORE = LIMB.fore;
 const { sin, cos, PI, min, max, hypot } = Math;
 
 const JOINTS = ['thighR', 'shinR', 'footR', 'upperR', 'foreR', 'handR', 'thighL', 'shinL', 'footL', 'upperL', 'foreL', 'handL', 'torso', 'head'] as const;
@@ -67,14 +69,10 @@ export function blade(S: Shape) { S.tube([[0, 0, 0], [0, 0.38, 0]], [0.018, 0.01
 /** Runs the player's own pose system without its body, and moves the parts of a cast instead. */
 export class Puppet extends Avatar {
   constructor() { super(FRESH.look); }
-  override dress() {
-    const parts: Record<string, THREE.Object3D> = {};
-    for (const n of JOINTS) this.root.add((parts[n] = new THREE.Group()));
-    (this as unknown as { parts: typeof parts }).parts = parts;
-  }
+  override dress() {}
   /** Copy every joint into the cast, starting at part `from`. The racket is up to the caller. */
   show(c: Cast, from: number) {
-    const P = (this as unknown as { parts: Record<string, THREE.Object3D> }).parts, R = this.root;
+    const P = this.figure.sockets, R = this.root;
     JOINTS.forEach((n, i) => { v.copy(P[n].position).applyQuaternion(R.quaternion).add(R.position); c.put(from + i, v.x, v.y, v.z, q.copy(R.quaternion).multiply(P[n].quaternion)); });
   }
 }

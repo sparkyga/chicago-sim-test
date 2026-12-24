@@ -4,8 +4,8 @@ import type { Menu, Tab } from './menu';
 
 const ORDER: Tab[] = ['map', 'garage', 'journal', 'look', 'settings', 'help'];
 
-/** The start card and the menu with a controller: cross or left stick moves, A presses, the shoulder buttons turn the page, B closes.
- *  On the map the stick moves the map, the triggers zoom and A drops a pin in the middle. */
+/** The start card and the menu with a controller: cross or left stick moves, A presses, the shoulder buttons turn the page, the triggers
+ *  go through the sections of the journal and the settings, B closes. On the map the stick moves the map, the triggers zoom and A drops a pin in the middle. */
 export class PadMenu {
   /** Seconds until a held stick moves on again. */
   private rest = 0;
@@ -49,7 +49,7 @@ export class PadMenu {
     const all = this.items();
     if (!this.menu.isOpen) return all[0];
     if (this.menu.tab === 'map') return all.find((e) => e instanceof HTMLCanvasElement);
-    return all.find((e) => !e.closest('.tabs')) ?? all[0];
+    return all.find((e) => e.matches('.sections .on')) ?? all.find((e) => !e.closest('.tabs')) ?? all[0];
   }
 
   /** One frame. Returns true if the controller belongs to the menu or the start card right now. */
@@ -61,6 +61,7 @@ export class PadMenu {
     const on = (...b: number[]) => b.some((i) => down.has(i)), [sx, sy] = I.sticks, map = open && M.tab === 'map' && this.at instanceof HTMLCanvasElement;
     if (open && on(1, 8, 9)) { M.close(); return true; }
     if (open && on(4, 5)) { const i = (ORDER.indexOf(M.tab) + (on(5) ? 1 : ORDER.length - 1)) % ORDER.length; M.open(ORDER[i]); this.focus(this.first()); return true; }
+    if (open && M.binder && on(6, 7)) { M.binder.step(on(7) ? 1 : -1); this.focus(this.first()); return true; }
     if (map) { M.map.steer(sx, -sy, (I.trigger(7) - I.trigger(6)) * dt, dt); if (on(12, 13, 14, 15)) { this.focus(this.items().find((e) => e.closest('.spot')) ?? this.items().find((e) => e.closest('.zoom'))); return true; } }
     else {
       const x = on(15) ? 1 : on(14) ? -1 : 0, y = on(13) ? 1 : on(12) ? -1 : 0;

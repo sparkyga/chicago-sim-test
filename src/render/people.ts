@@ -1,9 +1,13 @@
 import * as THREE from 'three';
-import { Shape } from '../world/build/shape';
-import { geometry } from './models';
-import { lambert, U } from './materials';
+import type { Motion } from '../anim/clips';
+import { CODE, closeUp, distant } from '../anim/folk';
+import { amble, DOING, Sketch } from '../anim/modes';
+import { B, Body } from '../anim/rig';
+import { Bend, bends, bent, PLAIN, SKIN } from '../anim/skin';
+import { between, cloth, fingers, head, pose, type Pose } from '../anim/solve';
+import { bentDepth, lambert, U, type Bending } from './materials';
 
-/** What a person is doing. The order matters: the shader uses the index. */
+/** What a person is doing. The poses are in anim/modes.ts. */
 export const MODES = ['stand', 'walk', 'sit', 'cheer', 'wave', 'clap', 'point', 'shout', 'work', 'carry', 'phone', 'pitch', 'bat', 'lean', 'dance', 'crouch', 'toss'] as const;
 export type Mode = (typeof MODES)[number];
 /** Things a person may wear or carry. */
@@ -15,164 +19,198 @@ export interface Person {
   /** 0 faces north, like the player. */
   yaw: number;
   mode: Mode;
-  /** Metres per second, for the walking animation. Moving is up to the caller. */
+  /** Metres per second, for the walking animation. Moving is up to the caller. For `pitch`, `bat` and `toss` it is the progress from 0 to 1. */
   speed: number;
   /** 1 is an adult of average height. */
   scale: number;
   folk: Folk;
-  /** Keeps people out of step with each other. */
+  /** Keeps people out of step with each other, and gives each a way of their own to stand and sit. */
   phase: number;
   /** Steps taken so far, as a part of a full stride. People counts it while they walk. */
   stride: number;
   hidden?: boolean;
+  /** Height of the seat above y, for `sit`. */
+  seat?: number;
+  /** A pose of their own in place of what the mode does: one that stays, or one for the time in seconds. In their own frame, as if they were of average height. */
+  pose?: Pose | ((t: number) => Pose) | null;
+  /** Or a recorded or keyed movement and the time in it, which is up to the caller. It comes before pose and mode. */
+  move?: { motion: Motion; t: number } | null;
+  /** A point in the world they look at, as far as a neck turns. */
+  look?: { x: number; y: number; z: number } | null;
+  /** Something in the right and the left hand. It gets the frame of the hand, which hangs along -y with the thumb toward +x, and is only seen close up. */
+  holds?: [THREE.Object3D | null, THREE.Object3D | null];
 }
 
-const SKIN = 200, TOP = 201, LOW = 202, HAIR = 203, ACC = 204;
-const SHOE = 0x2a2a2c;
+// ------------------------------------------------------------------- bends --
+/** All bends of all people are in one texture, WIDE of them side by side. At its beginning are reels: loops of a mode, worked out once, for everybody who is
+ *  too far away for a pose of their own. After them comes room for those who are near. */
+const WIDE = 17, REELS = WIDE * 26, OWN = WIDE * 20, SIZE = PLAIN * 8;
+const POOL = {
+  tex: bends(REELS + OWN, PLAIN, WIDE), next: 0, free: Array.from({ length: OWN }, (_, i) => REELS + OWN - 1 - i), dirty: new Set<number>(),
+  /** This one has changed and has to go to the graphics card. */
+  touch(slot: number) { this.dirty.add(Math.floor(slot / WIDE)); },
+  /** Only rows with something new are sent. */
+  send() {
+    if (!this.dirty.size) return;
+    const t = this.tex, w = SIZE * WIDE;
+    t.clearUpdateRanges();
+    for (const r of this.dirty) t.addUpdateRange(r * w, w);
+    t.needsUpdate = true;
+  },
+};
+POOL.tex.onUpdate = () => POOL.dirty.clear();
+const DATA = POOL.tex.image.data as unknown as Float32Array;
 
-/** One figure, 1.75 m tall. +x forward, +z right. Limb ids: 0 body, 1 head, 2/3 upper arm, 4/5 lower arm, 6/7 thigh, 8/9 shin (right, left). */
-function figure(near: boolean) {
-  const limb: number[] = [], opt: number[] = [], S = new Shape(), n = near ? 8 : 4;
-  const part = (l: number, o: number, f: () => void) => { const a = S.v; f(); for (let i = a; i < S.v; i++) { limb.push(l); opt.push(o); } };
-  const W = 0xffffff;
-  if (near) {
-    part(0, 0, () => { S.tube([[0, 0.84, 0], [0, 0.95, 0], [0, 1.12, 0], [0, 1.32, 0], [0, 1.42, 0], [0, 1.46, 0]], [[0.172, 0.128], [0.158, 0.116], [0.15, 0.105], [0.185, 0.118], [0.14, 0.085], [0.07, 0.06]], 10, W, TOP); S.tube([[0, 0.8, 0], [0, 0.9, 0]], [[0.14, 0.1], [0.152, 0.108]], 10, W, LOW); S.tube([[0, 1.44, 0], [0.01, 1.54, 0]], [0.05, 0.047], 6, W, SKIN); });
-    part(1, 0, () => { S.ball(0, 1.635, 0, 0.1, 0.125, 0.09, 10, W, SKIN); S.ball(0.1, 1.62, 0, 0.018, 0.022, 0.014, 5, W, SKIN); S.ball(-0.012, 1.65, 0, 0.108, 0.128, 0.098, 10, W, HAIR, 0.18, 1); S.ball(-0.045, 1.625, 0, 0.075, 0.085, 0.092, 8, W, HAIR, -0.7, 0.7); for (const s of [1, -1]) S.box(0.09, 1.645, s * 0.036, 0.012, 0.018, 0.014, 0x1f1a19); });
-    for (const [i, s] of [[0, 1], [1, -1]]) {
-      part(2 + i, 0, () => S.tube([[0, 1.385, s * 0.2], [0, 1.25, s * 0.215], [0, 1.12, s * 0.22]], [0.055, 0.05, 0.043], 7, W, TOP));
-      part(4 + i, 0, () => { S.tube([[0, 1.12, s * 0.22], [0, 0.88, s * 0.22]], [0.038, 0.028], 6, W, SKIN); S.ball(0, 0.845, s * 0.22, 0.032, 0.05, 0.024, 6, W, SKIN); });
-      part(4 + i, 8, () => S.tube([[0, 1.13, s * 0.22], [0, 0.89, s * 0.22]], [0.05, 0.042], 7, W, TOP));
-      part(6 + i, 0, () => S.tube([[0, 0.88, s * 0.073], [0, 0.78, s * 0.076], [0, 0.47, s * 0.08]], [0.074, 0.08, 0.06], 7, W, LOW));
-      part(8 + i, 0, () => { S.tube([[0, 0.48, s * 0.08], [0, 0.09, s * 0.08]], [0.06, 0.045], 7, W, LOW); S.box(0.05, 0.045, s * 0.08, 0.26, 0.09, 0.095, SHOE); });
-    }
-  } else {
-    part(0, 0, () => { S.box(0, 1.15, 0, 0.21, 0.62, 0.36, W, TOP, 'b'); });
-    part(1, 0, () => { S.box(0.005, 1.61, 0, 0.18, 0.22, 0.17, W, SKIN); S.box(-0.012, 1.72, 0, 0.2, 0.09, 0.19, W, HAIR, 'b'); });
-    for (const [i, s] of [[0, 1], [1, -1]]) {
-      part(2 + i, 0, () => S.box(0, 1.26, s * 0.215, 0.09, 0.3, 0.09, W, TOP));
-      part(4 + i, 0, () => S.box(0, 0.98, s * 0.215, 0.075, 0.3, 0.07, W, SKIN));
-      part(6 + i, 0, () => S.box(0, 0.67, s * 0.08, 0.14, 0.42, 0.135, W, LOW, 'tb'));
-      part(8 + i, 0, () => S.box(0.01, 0.24, s * 0.08, 0.13, 0.48, 0.12, W, LOW, 't'));
-    }
+interface Reel { base: number; n: number; seconds: number }
+const reels = new Map<string, Reel>(), S = new Sketch(), W1 = new Body(), W2 = new Body(), SOFT = new Float32Array(6);
+/** How many pictures a reel has, how long it runs, and in how many ways different people do it. */
+const FILM: Record<string, [n: number, seconds: number, ways: number]> = { stand: [6, 21, 4], sit: [4, 26, 5], cheer: [14, 2.2, 3], wave: [10, 0.827, 1], clap: [8, 0.72, 2], point: [2, 9, 1], shout: [6, 2.1, 1], work: [14, 2.73, 1], carry: [2, 15, 1], phone: [4, 24, 2], pitch: [20, 1, 1], bat: [10, 1, 1], lean: [2, 17, 1], dance: [14, 2.33, 2], crouch: [2, 9, 1], toss: [12, 1, 1], slow: [18, 1, 1], walk: [18, 1, 1], jog: [18, 1, 1], run: [18, 1, 1] };
+const ONCE = new Set(['pitch', 'bat', 'toss']), PACE: Record<string, number> = { slow: 0.85, walk: 1.35, jog: 2.9, run: 5 };
+const seatOf = (h = 0.355) => h + 0.095;
+
+/** Fill the sketch: what somebody in this mode looks like at a moment. */
+function sketch(mode: string, t: number, ph: number, v: number, seat?: number) {
+  S.rest();
+  if (PACE[mode]) amble(S, t, PACE[mode]); else DOING[mode](S, t, ph, v);
+  if (mode === 'sit' && seat !== undefined) { const d = seatOf(seat) - S.p.hip[1]; S.p.hip[1] += d; S.p.hands[0][1] += d; S.p.hands[1][1] += d; }
+}
+function reel(mode: string, way: number): Reel {
+  const [n, seconds, ways] = FILM[mode], k = `${mode}${way % ways}`;
+  let r = reels.get(k);
+  if (r) return r;
+  if (POOL.next + n > REELS) return reels.values().next().value!; // never happens, but nobody should vanish for it
+  r = { base: POOL.next, n, seconds }; POOL.next += n; reels.set(k, r);
+  const ph = 0.021 + (way % ways) * 0.1371, b = new Bend(PLAIN, DATA), once = ONCE.has(mode), walks = !!PACE[mode];
+  const shot = (o: Body, t: number) => { if (once) sketch(mode, 0, ph, t); else sketch(mode, walks ? t : t * seconds, ph, 0); pose(o, S.p); };
+  for (let i = 0; i < n; i++) {
+    const t = once ? i / (n - 1) : i / n;
+    shot(W1, t);
+    if (!once && !walks && t > 0.7) { shot(W2, t - 1); between(W1, W2, W1, (t - 0.7) / 0.3); } // the end runs into the beginning
+    for (const s of [0, 1] as const) fingers(b, s, S.p.grip[s], S.p.point[s]);
+    cloth(b, W1, SOFT, 0);
+    b.at((r.base + i) * SIZE).set(W1);
+    POOL.touch(r.base + i);
   }
-  // Extras. Unwanted ones are folded away in the shader.
-  part(1, 1, () => { S.ball(-0.012, 1.655, 0, 0.124, 0.14, 0.114, near ? 10 : n, W, ACC, 0.1, 1); S.box(0.135, 1.675, 0, 0.12, 0.014, 0.15, W, ACC); });
-  part(1, 2, () => S.tube([[-0.05, 1.68, 0], [-0.075, 1.5, 0], [-0.08, 1.36, 0]], [[0.1, 0.075], [0.105, 0.05], [0.085, 0.03]], n, W, HAIR));
-  part(0, 4, () => { S.box(-0.19, 1.2, 0, 0.16, 0.42, 0.28, W, ACC); });
-  part(0, 8, () => S.tube([[0, 0.66, 0], [0, 0.95, 0], [0, 1.34, 0], [0, 1.45, 0]], [[0.19, 0.15], [0.175, 0.135], [0.2, 0.14], [0.12, 0.095]], n, W, TOP));
-  part(1, 16, () => { S.ball(-0.012, 1.655, 0, 0.126, 0.147, 0.116, near ? 10 : n, W, ACC, 0.05, 1); S.ball(-0.012, 1.81, 0, 0.03, 0.03, 0.03, 5, W, ACC); });
-  part(0, 32, () => { S.box(0.125, 0.98, 0, 0.02, 0.62, 0.27, W, ACC); });
-  part(4, 64, () => { S.box(0.17, 0.83, -0.2, 0.42, 0.04, 0.62, 0xb9bcbf); for (let i = 0; i < 6; i++) S.box(0.06 + (i % 2) * 0.2, 0.9, -0.4 + Math.floor(i / 2) * 0.2, 0.09, 0.11, 0.09, i % 3 ? 0xf3e3b0 : 0xd8432f); });
-  part(5, 128, () => { S.box(0.02, 0.62, -0.23, 0.26, 0.32, 0.1, W, ACC); });
-  part(0, 256, () => S.tube([[0, 0.9, 0], [0, 0.835, 0], [0, 0.7, 0], [0, 0.52, 0]], [[0.13, 0.09], [0.158, 0.116], [0.19, 0.16], [0.225, 0.2]], near ? 10 : 4, W, LOW));
-  part(0, 512, () => S.tube([[0, 0.86, 0], [0, 0.95, 0], [0, 1.12, 0], [0, 1.32, 0], [0, 1.43, 0]], [[0.182, 0.138], [0.169, 0.127], [0.161, 0.116], [0.196, 0.129], [0.144, 0.094]], near ? 10 : n, W, ACC));
-  const g = geometry(S.done()), I = new THREE.InstancedBufferGeometry();
-  for (const k of ['position', 'normal', 'pcol']) I.setAttribute(k, g.getAttribute(k));
-  I.setIndex(g.getIndex());
-  I.setAttribute('limb', new THREE.BufferAttribute(new Float32Array(limb), 1));
-  I.setAttribute('opt', new THREE.BufferAttribute(new Float32Array(opt), 1));
-  return I;
+  return r;
 }
 
-const HEAD = /* glsl */ `
-attribute float limb, opt;
-attribute vec4 at;   // x, y, z, yaw
-attribute vec4 doing; // mode, phase, speed, scale
-attribute vec3 cSkin, cTop, cLow, cHair;
-attribute vec4 cAcc; // colour, wear bits
-vec3 pv, nv;
-void rotF(vec3 o, float a) { float c = cos(a), s = sin(a); vec3 d = pv - o; pv = o + vec3(d.x * c - d.y * s, d.x * s + d.y * c, d.z); nv = vec3(nv.x * c - nv.y * s, nv.x * s + nv.y * c, nv.z); }
-void rotS(vec3 o, float a) { float c = cos(a), s = sin(a); vec3 d = pv - o; pv = o + vec3(d.x, d.y * c + d.z * s, -d.y * s + d.z * c); nv = vec3(nv.x, nv.y * c + nv.z * s, -nv.y * s + nv.z * c); }
-/** Bend the figure. Angles: positive swings a limb forward; the second arm angle lifts it sideways. */
-void person(float t) {
-  int m = int(doing.x + 0.5), L = int(limb + 0.5);
-  float ph = doing.y * 6.2832, w = t + doing.y * 9.0, sd = (L & 1) == 0 ? 1.0 : -1.0; // right, left
-  float hip = 0.0, knee = 0.0, sh = 0.05, up = 0.06, el = 0.12, over = 0.0, lean = 0.0, bob = 0.0, nod = 0.0, turn = 0.0;
-  if (m == 1) { // walk, run
-    float run = smoothstep(2.2, 3.4, doing.z), a = ph, s = sin(a) * sd; // the steps are counted outside, so a change of pace does not make the legs spin
-    hip = s * mix(0.52, 0.85, run); knee = -max(0.0, -cos(a) * sd) * mix(0.75, 1.5, run) - 0.05; sh = -s * mix(0.5, 0.9, run); el = mix(0.22, 1.35, run); lean = mix(0.03, 0.16, run); bob = -0.02 + 0.035 * abs(cos(a));
-  } else if (m == 2) { hip = 1.5; knee = -1.5; sh = 0.55; el = 0.75; bob = -0.44; nod = 0.05 * sin(w * 0.6); }
-  else if (m == 3) { float j = abs(sin(w * 5.0)); sh = 2.75 + 0.25 * sin(w * 9.0 + sd); up = 0.35; el = 0.35 * j; bob = 0.10 * j; knee = -0.25 * (1.0 - j); hip = 0.13 * (1.0 - j); }
-  else if (m == 4) { if (sd > 0.0) { sh = 0.35; up = 2.45 + 0.28 * sin(w * 7.0); el = 0.35; } }
-  else if (m == 5) { sh = 0.95; up = -0.12 + 0.20 * abs(sin(w * 8.0)); el = 1.25; }
-  else if (m == 6) { if (sd > 0.0) { sh = 1.45; el = 0.05; } }
-  else if (m == 7) { sh = 1.25; up = -0.10; el = 1.75; lean = 0.08 + 0.05 * sin(w * 3.0); }
-  else if (m == 8) { sh = 0.75 + 0.22 * sin(w * 4.0 + sd * 1.4); el = 0.95 + 0.2 * sin(w * 3.1); lean = 0.10; nod = -0.25; }
-  else if (m == 9) { sh = 0.45; el = 1.25; }
-  else if (m == 10) { if (sd > 0.0) { sh = 0.55; el = 1.75; } nod = -0.38; }
-  else if (m == 11) { // pitch: wind up, stride, release
-    float c = clamp(doing.z, 0.0, 1.0), k = smoothstep(0.0, 0.45, c), r = smoothstep(0.55, 0.78, c);
-    if (sd > 0.0) { sh = mix(0.6, -1.0, k) + r * 3.6; up = mix(0.1, 1.2, k) - 0.7 * r; el = mix(1.4, 1.2, k) - r; hip = -0.45 * r; knee = -0.3 * r; } else { sh = mix(0.6, 1.5, k) - 1.0 * r; el = 1.2 - 0.9 * k; hip = 1.35 * k * (1.0 - r) + 0.55 * r; knee = -1.5 * k * (1.0 - r) - 0.35 * r; }
-    lean = -0.16 * k + 0.6 * r; bob = -0.10 * r; turn = -0.7 * k + 0.9 * r;
-  } else if (m == 12) { // bat: load, swing
-    float c = clamp(doing.z, 0.0, 1.0); turn = 1.35 - 2.5 * smoothstep(0.0, 1.0, c); sh = 1.15; up = sd > 0.0 ? 0.1 : -0.25; el = sd > 0.0 ? 1.1 - c * 0.8 : 0.55; hip = 0.22 * sd; knee = -0.35; bob = -0.05;
-  } else if (m == 13) { lean = -0.05; sh = 0.30 + 0.02 * sin(w * 1.1); up = 0.02; el = 1.32 + 0.14 * sd; over = 1.2; hip = sd > 0.0 ? 0.2 : 0.0; nod = 0.05 * sin(w * 0.37); } // arms crossed
-  else if (m == 14) { float b = sin(w * 6.0); sh = 0.9 + 0.7 * sin(w * 6.0 + sd * 1.57); el = 1.2; up = 0.25; hip = 0.12 * b * sd; knee = -0.25 - 0.2 * b * sd; bob = -0.05 + 0.04 * abs(b); turn = 0.25 * sin(w * 3.0); }
-  else if (m == 15) { hip = 1.75; knee = -2.2; bob = -0.38; lean = 0.35; sh = 0.95; el = 0.6; }
-  else if (m == ${MODES.indexOf('toss')}) { // underhand throw: draw back, swing through low, settle. Speed is the progress from 0 to 1.
-    float c = clamp(doing.z, 0.0, 1.0), k = smoothstep(0.0, 0.48, c), r = smoothstep(0.50, 0.70, c), e = smoothstep(0.82, 1.0, c);
-    if (sd > 0.0) { sh = mix(mix(mix(0.55, -0.95, k), 1.45, r), 0.15, e); el = mix(0.75, 0.05, k); hip = -0.22 * r * (1.0 - e); } else { sh = 0.12 - 0.3 * r * (1.0 - e); hip = 0.36 * r * (1.0 - e); knee = -0.22 * r * (1.0 - e); }
-    lean = 0.06 + 0.20 * r * (1.0 - e); nod = -0.08;
+// ------------------------------------------------------------------ actors --
+/** Somebody near enough for a pose of their own. */
+class Actor {
+  readonly body = new Body();
+  slot = -1; who: Person | null = null;
+  private was = new Body(); private fade = 1; private over = 0.3;
+  private bend = new Bend(PLAIN, DATA);
+  private flaps = new Float32Array(6); private grips = new Float32Array(2);
+  private mode = ''; private own: unknown = null;
+  private x = 0; private y = 0; private z = 0;
+  private left = 0; private down = 0;
+  /** Seconds since the last picture. */
+  wait = 0;
+
+  /** Begin with somebody else. */
+  take(p: Person, slot: number) { this.who = p; this.slot = slot; this.fade = 1; this.mode = ''; this.own = null; this.left = this.down = 0; this.wait = 0; this.x = p.x; this.y = p.y; this.z = p.z; this.grips.fill(0.27); }
+
+  update(p: Person, dt: number, t: number) {
+    const own = p.move?.motion ?? (p.pose ? 1 : 0), dx = p.x - this.x, dz = p.z - this.z, moved = Math.hypot(dx, p.y - this.y, dz), first = this.mode === '';
+    if (moved > 1.3 && !first) { this.take(p, this.slot); this.update(p, dt, t); return; } // put somewhere else
+    if (!first && (p.mode !== this.mode || own !== this.own)) {
+      this.was.copy(this.body); this.fade = 0; this.over = p.mode === 'sit' || this.mode === 'sit' ? 0.55 : 0.32;
+      if (this.mode === 'pitch') { const a = p.yaw + Math.PI / 2, c = Math.cos(a), s = Math.sin(a); this.was.hips[0] -= (dx * c - dz * s) / p.scale; this.was.hips[2] -= (dx * s + dz * c) / p.scale; this.was.solve(); } // the last step is kept
+    }
+    this.mode = p.mode; this.own = own; this.x = p.x; this.y = p.y; this.z = p.z;
+    const b = this.body;
+    if (p.move) { const m = p.move.motion; m.sample(p.move.t, b); b.solve(); HOLD.grip = m.grips as [number, number] | undefined; this.close(HOLD, dt); } else if (p.pose) { const q = typeof p.pose === 'function' ? p.pose(t) : p.pose; pose(b, q); this.close(q, dt); } else {
+      if (p.mode === 'walk') { S.rest(); amble(S, p.phase + p.stride, p.speed); } else sketch(p.mode, t + p.phase * 60, p.phase, p.speed, p.seat);
+      pose(b, S.p); this.close(S.p, dt);
+    }
+    if (p.look || Math.abs(this.left) + Math.abs(this.down) > 0.01) this.watch(p, dt);
+    if (this.fade < 1) { this.fade = Math.min(1, this.fade + dt / this.over); const k = this.fade * this.fade * (3 - 2 * this.fade); if (k < 1) between(this.was, b, b, k); }
+    cloth(this.bend, b, this.flaps, first ? 0 : dt);
+    this.bend.at(this.slot * SIZE).set(b);
+    POOL.touch(this.slot);
   }
-  else { sh += 0.03 * sin(w * 1.1); lean = 0.012 * sin(w * 0.7); nod = 0.06 * sin(w * 0.37 + 2.0); turn = 0.10 * sin(w * 0.23); }
-  if (L == 8 || L == 9) rotF(vec3(0.0, 0.48, pv.z), knee);
-  if (L >= 6) rotF(vec3(0.0, 0.88, 0.075 * sd), hip);
-  if (L == 4 || L == 5) {
-    vec3 e = vec3(0.0, 1.12, 0.22 * sd);
-    rotF(e, el);
-    if (over > 0.0) { float c = cos(over), s = sin(over) * sd; vec3 d = pv - e; pv = e + vec3(d.x * c + d.z * s, d.y, d.z * c - d.x * s); nv = vec3(nv.x * c + nv.z * s, nv.y, nv.z * c - nv.x * s); } // the forearm across the chest
+  private close(q: Pick<Pose, 'grip' | 'bar' | 'palm' | 'point'>, dt: number) { const k = 1 - Math.exp(-14 * dt); for (const i of [0, 1] as const) { const g = q.grip?.[i] ?? (q.bar?.[i] ? 0.92 : q.palm?.[i] ? 0.1 : 0.27); this.grips[i] += (g - this.grips[i]) * k; fingers(this.bend, i, this.grips[i], q.point?.[i] ?? 0); } }
+
+  /** Turn head and shoulders toward what they look at, and back. */
+  private watch(p: Person, dt: number) {
+    const b = this.body, h = B.head * 3, k = 1 - Math.exp(-7 * dt);
+    let left = 0, down = 0;
+    if (p.look) {
+      const dx = p.look.x - p.x, dz = p.look.z - p.z, a = Math.atan2(-dx, -dz) - p.yaw, d = Math.hypot(dx, dz);
+      left = Math.atan2(Math.sin(a), Math.cos(a)); down = Math.atan2(p.y + (b.p[h + 1] + 0.1) * p.scale - p.look.y, Math.max(0.3, d));
+      if (Math.abs(left) > 1.9) left = down = 0; // behind them: not worth it
+      left = Math.max(-1.15, Math.min(1.15, left)); down = Math.max(-0.7, Math.min(0.8, down));
+    }
+    this.left += (left - this.left) * k; this.down += (down - this.down) * k;
+    if (Math.abs(this.left) + Math.abs(this.down) < 0.01) return;
+    // The head as it would be, and most of the way to where it should be.
+    const w = b.w, o = B.head * 4, fx = 1 - 2 * (w[o + 1] ** 2 + w[o + 2] ** 2), fz = 2 * (w[o] * w[o + 2] - w[o + 1] * w[o + 3]), face = Math.atan2(-fz, fx), on = p.look ? 1 : Math.min(1, Math.abs(this.left) * 3);
+    head(b, face * (1 - on) + this.left, this.down + 0.05, 0);
   }
-  if (L >= 2 && L <= 5) { rotF(vec3(0.0, 1.385, 0.2 * sd), sh); rotS(vec3(0.0, 1.385, 0.2 * sd), -up * sd); }
-  if (L == 1) rotF(vec3(0.0, 1.5, 0.0), nod);
-  if (L < 6) { rotF(vec3(0.0, 0.88, 0.0), -lean); float c = cos(turn), s = sin(turn); pv = vec3(pv.x * c + pv.z * s, pv.y, -pv.x * s + pv.z * c); nv = vec3(nv.x * c + nv.z * s, nv.y, -nv.x * s + nv.z * c); }
-  pv.y += bob;
-  int o = int(opt + 0.5), b = int(cAcc.w + 0.5);
-  if (o != 0 && (o & b) == 0) pv = vec3(0.0, 1.0, 0.0);
-  pv *= doing.w;
-  float yw = at.w + 1.5707963, c = cos(yw), s = sin(yw);
-  pv = vec3(pv.x * c + pv.z * s, pv.y, -pv.x * s + pv.z * c) + at.xyz; nv = vec3(nv.x * c + nv.z * s, nv.y, -nv.x * s + nv.z * c);
+
+  /** Put things into the hands: a matrix in the frame of the group. */
+  hold(p: Person, i: 0 | 1, o: THREE.Object3D) {
+    const j = i ? B.handL : B.handR, b = this.body;
+    M.compose(V.set(p.x, p.y, p.z), Q.setFromAxisAngle(UP, p.yaw + Math.PI / 2), V2.setScalar(p.scale));
+    o.position.fromArray(b.p, j * 3).applyMatrix4(M); o.quaternion.copy(Q.multiply(Q2.fromArray(b.w, j * 4))); o.scale.setScalar(p.scale);
+  }
+}
+const HOLD: Pick<Pose, 'grip'> = {}, M = new THREE.Matrix4(), V = new THREE.Vector3(), V2 = new THREE.Vector3(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
+
+// ----------------------------------------------------------------- drawing --
+const HEAD = /* glsl */ `${SKIN}
+attribute vec4 at;    // x, y, z, yaw
+attribute vec4 doing; // place of the bend, scale, what they wear
+attribute vec3 cSkin, cTop, cLow, cHair, cAcc;
+void person() {
+  int s = int(doing.x + 0.5), o = int(rig.w + 0.5);
+  skin(ivec2((s % ${WIDE}) * ${PLAIN * 2}, s / ${WIDE}));
+  if (o != 0 && ((int(doing.z + 0.5) >> (o - 1)) & 1) == 0) pv = vec3(0.0);
+  float yw = at.w + 1.5707963, c = cos(yw), n = sin(yw);
+  pv *= doing.y;
+  pv = vec3(pv.x * c + pv.z * n, pv.y, -pv.x * n + pv.z * c) + at.xyz; nv = vec3(nv.x * c + nv.z * n, nv.y, -nv.x * n + nv.z * c);
 }
 `;
-
-let shared: { near: THREE.InstancedBufferGeometry; far: THREE.InstancedBufferGeometry; mat: THREE.Material; depth: THREE.Material } | null = null;
+let shared: { near: THREE.BufferGeometry; far: THREE.BufferGeometry; mat: THREE.Material; depth: THREE.Material } | null = null;
 function parts() {
   if (shared) return shared;
+  const b: Bending = { name: 'people', head: HEAD, call: 'person();', uniforms: { uBend: { value: POOL.tex } } };
   const mat = lambert({
-    name: 'people',
+    name: 'people', uniforms: b.uniforms,
     vHead: `attribute vec4 pcol;\nvarying vec3 vCol;\n${HEAD}`,
-    vNormal: 'pv = position; nv = normal; person(uTime);\nvec3 objectNormal = nv;',
+    vNormal: 'person();\nvec3 objectNormal = nv;',
     vBegin: `transformed = pv;
-      int k = int(pcol.a * 255.0 + 0.5);
-      vCol = k == ${SKIN} ? cSkin : k == ${TOP} ? cTop : k == ${LOW} ? cLow : k == ${HAIR} ? cHair : k == ${ACC} ? cAcc.rgb : pow(pcol.rgb, vec3(2.2));`,
+      int k = int(pcol.a * 255.0 + 0.5), on = int(doing.z + 0.5);
+      vCol = k == ${CODE.SKIN} ? cSkin : k == ${CODE.TOP} ? cTop : k == ${CODE.LOW} ? cLow : k == ${CODE.HAIR} ? cHair : k == ${CODE.ACC} ? cAcc : k == ${CODE.FORE} ? ((on & ${WEAR.coat}) != 0 ? cTop : cSkin) : k == ${CODE.SHIN} ? ((on & ${WEAR.skirt}) != 0 ? cSkin : cLow) : pow(pcol.rgb, vec3(2.2));`,
     fHead: 'varying vec3 vCol;',
     color: 'diffuseColor.rgb = weathered(vCol, n, w, 0.25);',
   });
-  const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
-  depth.customProgramCacheKey = () => 'people-depth';
-  depth.onBeforeCompile = (s) => { s.uniforms.uTime = U.uTime; s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime;\n${HEAD}`).replace('#include <begin_vertex>', 'pv = position; nv = vec3(0.0, 1.0, 0.0); person(uTime);\nvec3 transformed = pv;'); };
-  return (shared = { near: figure(true), far: figure(false), mat, depth });
+  return (shared = { near: closeUp(), far: distant(), mat, depth: bentDepth(b) });
 }
 
-const FIELDS: [string, number][] = [['at', 4], ['doing', 4], ['cSkin', 3], ['cTop', 3], ['cLow', 3], ['cHair', 3], ['cAcc', 4]];
+const FIELDS: [string, number][] = [['at', 4], ['doing', 4], ['cSkin', 3], ['cTop', 3], ['cLow', 3], ['cHair', 3], ['cAcc', 3]];
 class Batch {
   readonly mesh: THREE.Mesh;
   private a: Record<string, THREE.InstancedBufferAttribute> = {};
   n = 0;
-  constructor(max: number, src: THREE.InstancedBufferGeometry, mat: THREE.Material, depth: THREE.Material, shadow: boolean) {
+  constructor(max: number, src: THREE.BufferGeometry, mat: THREE.Material, depth: THREE.Material, shadow: boolean) {
     const g = new THREE.InstancedBufferGeometry();
-    for (const k of ['position', 'normal', 'pcol', 'limb', 'opt']) g.setAttribute(k, src.getAttribute(k));
+    for (const k of ['position', 'normal', 'pcol', 'rig']) g.setAttribute(k, src.getAttribute(k));
     g.setIndex(src.getIndex());
     for (const [k, s] of FIELDS) { const b = (this.a[k] = new THREE.InstancedBufferAttribute(new Float32Array(max * s), s)); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, b); }
     this.mesh = new THREE.Mesh(g, mat);
     this.mesh.customDepthMaterial = depth;
     this.mesh.castShadow = shadow; this.mesh.receiveShadow = true;
     this.mesh.frustumCulled = false;
+    g.instanceCount = 0; this.mesh.visible = false; // until the first update, or it would count as infinitely many
+    /** One of them as the shader draws them, for pictures without a browser. */
+    this.mesh.userData.instance = (i: number) => bent(src, DATA, Math.round(this.a.doing.getX(i)) * SIZE);
   }
-  put(p: Person) {
+  put(p: Person, slot: number) {
     const i = this.n++, f = p.folk, A = this.a;
-    A.at.setXYZW(i, p.x, p.y, p.z, p.yaw); A.doing.setXYZW(i, MODES.indexOf(p.mode), p.mode === 'walk' ? p.phase + p.stride : p.phase, p.speed, p.scale);
-    for (const [k, h] of [['cSkin', f.skin], ['cTop', f.top], ['cLow', f.low], ['cHair', f.hair]] as const) { tint.setHex(h, THREE.SRGBColorSpace); A[k].setXYZ(i, tint.r, tint.g, tint.b); }
-    tint.setHex(f.accent, THREE.SRGBColorSpace); A.cAcc.setXYZW(i, tint.r, tint.g, tint.b, f.wear);
+    A.at.setXYZW(i, p.x, p.y, p.z, p.yaw); A.doing.setXYZW(i, slot, p.scale, f.wear, 0);
+    for (const [k, h] of [['cSkin', f.skin], ['cTop', f.top], ['cLow', f.low], ['cHair', f.hair], ['cAcc', f.accent]] as const) { tint.setHex(h, THREE.SRGBColorSpace); A[k].setXYZ(i, tint.r, tint.g, tint.b); }
   }
   end() {
     (this.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = this.n;
@@ -182,12 +220,16 @@ class Batch {
 }
 const tint = new THREE.Color();
 
+/** Closer than this somebody gets a pose of their own; farther away than the second they go back to a reel. */
+const IN = 15, OUT = 18;
+
 /** A group of simple people drawn together. Detailed ones near the camera, plain ones farther out, none beyond `far`. */
 export class People {
   readonly root = new THREE.Group();
   readonly all: Person[] = [];
   private near: Batch; private plain: Batch;
-  private then = 0;
+  private then = 0; private frame = 0;
+  private acts = new Map<Person, Actor>(); private idle: Actor[] = [];
 
   constructor(readonly max: number, private far = 170, private split = 26) {
     const p = parts();
@@ -201,24 +243,56 @@ export class People {
     this.all.push(q);
     return q;
   }
-  remove(p: Person) { const i = this.all.indexOf(p); if (i >= 0) this.all.splice(i, 1); }
+  remove(p: Person) { const i = this.all.indexOf(p); if (i >= 0) this.all.splice(i, 1); this.leave(p); }
+
+  private leave(p: Person) {
+    const a = this.acts.get(p);
+    if (!a) return;
+    this.acts.delete(p); a.who = null; POOL.free.push(a.slot); this.idle.push(a);
+    for (const o of p.holds ?? []) if (o) o.visible = false;
+  }
+  /** Someone far away: a picture out of a reel. */
+  private seen(p: Person) {
+    const walks = p.mode === 'walk', m = walks ? (p.speed < 1.05 ? 'slow' : p.speed < 2.2 ? 'walk' : p.speed < 3.9 ? 'jog' : 'run') : p.mode, r = reel(m, Math.floor(p.phase * 97)), t = walks ? p.phase + p.stride : ONCE.has(m) ? Math.min(0.999, p.speed) : U.uTime.value / r.seconds + p.phase * 7;
+    return r.base + Math.floor((((t % 1) + 1) % 1) * r.n);
+  }
 
   /** Send everyone to the graphics card. Call once per frame with the camera position. */
   update(cam: { x: number; y: number; z: number }) {
-    const { near, plain, all } = this, dt = Math.min(0.2, Math.max(0, U.uTime.value - this.then));
-    this.then = U.uTime.value;
+    const { near, plain, all, acts } = this, T = U.uTime.value, dt = Math.min(0.2, Math.max(0, T - this.then));
+    this.then = T; this.frame++;
     near.n = plain.n = 0;
-    for (const p of all) {
-      if (p.mode === 'walk') p.stride = (p.stride + (dt * p.speed * (4 - 1.1 * THREE.MathUtils.smoothstep(p.speed, 2.2, 3.4))) / 6.2832) % 1;
-      if (p.hidden) continue;
+    for (let k = 0; k < all.length; k++) {
+      const p = all[k];
+      if (p.mode === 'walk') p.stride = (p.stride + (dt * p.speed) / (2 * (0.62 + p.speed * 0.19))) % 1;
       const d = (p.x - cam.x) ** 2 + (p.y - cam.y) ** 2 + (p.z - cam.z) ** 2;
-      if (d > this.far * this.far) continue;
-      if (d < this.split * this.split && near.n < 60 && near.n < this.max) near.put(p); else if (plain.n < this.max) plain.put(p);
+      if (p.hidden || d > this.far * this.far) { this.leave(p); continue; }
+      let a = acts.get(p), close = d < (a ? OUT * OUT : IN * IN) || ((!!p.pose || !!p.move || !!p.holds) && d < this.split * this.split);
+      if (close && !a && POOL.free.length) { a = this.idle.pop() ?? new Actor(); a.take(p, POOL.free.pop()!); acts.set(p, a); a.wait = 1; }
+      if (!close && a) { this.leave(p); a = undefined; }
+      close = !!a;
+      if (a) {
+        // Twenty steps away nobody can tell whether a figure moves sixty times a second or twenty.
+        const every = d < 64 ? 1 : d < 169 ? 2 : 3;
+        a.wait += dt;
+        if (every === 1 || (this.frame + k) % every === 0 || a.wait >= 1) { a.update(p, Math.min(a.wait, 0.2), T); a.wait = 0; }
+        if (p.holds) for (const i of [0, 1] as const) { const o = p.holds[i]; if (!o) continue; if (o.parent !== this.root) this.root.add(o); o.visible = true; a.hold(p, i, o); }
+      }
+      const slot = a ? a.slot : this.seen(p);
+      if (d < this.split * this.split && near.n < 60 && near.n < this.max) near.put(p, slot); else if (plain.n < this.max) plain.put(p, slot);
     }
     near.end(); plain.end();
+    POOL.send();
   }
 
-  dispose() { for (const b of [this.near, this.plain]) b.mesh.geometry.dispose(); }
+  /** Where somebody's palm is, in the world. */
+  hand(p: Person, i: 0 | 1, out = new THREE.Vector3()) {
+    const a = this.acts.get(p);
+    if (a) { const b = a.body, j = i ? B.handL : B.handR; out.set(0, -0.064, i ? 0.017 : -0.017).applyQuaternion(Q.fromArray(b.w, j * 4)).add(V.fromArray(b.p, j * 3)); } else out.set(0.05, 0.8, i ? -0.26 : 0.26);
+    return out.multiplyScalar(p.scale).applyAxisAngle(UP, p.yaw + Math.PI / 2).add(V.set(p.x, p.y, p.z));
+  }
+
+  dispose() { for (const p of [...this.acts.keys()]) this.leave(p); for (const b of [this.near, this.plain]) b.mesh.geometry.dispose(); }
 }
 
 const SKINS = [0xf3cfb3, 0xe3ad88, 0xc78a5f, 0x9a6038, 0x704327, 0x4b2c1c], HAIRS = [0x1f1a19, 0x2c1f18, 0x4e3020, 0x7a5232, 0xd8b36a, 0xa5482a, 0xa9a7a3];
