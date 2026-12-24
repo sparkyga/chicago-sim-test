@@ -2,6 +2,48 @@
 
 One section per round, the newest first. Faults that belong to a builder who is still at work stand under their name, with the place and a way to see them again. Fixed ones are listed so that nobody fixes them twice.
 
+## Round 2, common branch at e63b720, then 29bf27a (races, bags, stones, plane, volleyball, border, kit)
+
+### Fixed
+
+- My own zoo fix of round 1 also waited for the barns 440 m away. Until they stood no animal appeared around the player, and teleports there took longer. Only places within 160 m are waited for now.
+- Whoever closed the page in the middle of a race on a lent jet ski came back swimming in the lake: the save kept a vehicle that is not unlocked. A lent one is not kept any more, and one comes back in the motorboat.
+- `docs/building.md` had the marks of an unfinished merge in it, on the common branch and on nine others. Taken out, and `tests/data.test.mjs` looks for such marks in every file.
+- The journal drew a half full bar beside "Down on the star, not played yet", because it read "Bronze at 50 of 100" as progress.
+- The list of places (now about 300) asked the clock and made garbage for every one of them in every frame. On a machine where the updates alone take 12 ms no place was ever built; now one is in every frame.
+
+### Suites
+
+- `meet` also breaks off races, the three flights from the jetty, the derby, the nine at-bats and volleyball.
+- `both` also closes the page in a lent vehicle.
+
+### What a frame costs, against version 1
+
+Sixteen busy places, noon in summer, desktop settings, drawn in software. Version 1 in brackets.
+
+| Place | Draw calls | Thousand triangles |
+| --- | --- | --- |
+| Start at the beach | 179 (207) | 1,153 (1,199) |
+| Clark and Addison | 301 (329) | 3,020 (3,026) |
+| Belmont and Clark | 185 (217) | 2,666 (2,694) |
+| Zoo, sea pool | 195 (218) | 1,794 (1,766) |
+| Oak Street Beach | 135 (148) | 1,063 (1,027) |
+| Mini golf | 209 (235) | 2,032 (2,008) |
+
+A step of the game takes 0.5 to 1.6 ms (0.5 to 2.5), makes 6 to 118 KB of garbage (5 to 127), and memory after all sixteen is 193 MB (180). Most of the garbage of a quiet street comes from cars (`traffic.ts` `drive`, `pose`), animals (`band.ts` `potter`, `moves.ts` `ground`) and `collision.near`, a third of it from `Math.hypot`, which makes an object with every call.
+
+### Played
+
+- Start as it is right now in Chicago: midnight in December, volleyball under bulbs. Good.
+- The night race begun at noon: dark for the race, and after leaving, a teleport or another hour chosen in the settings the right light comes back.
+- A home run derby on a phone, turned sideways and back in the middle, the journal opened, then a teleport: nothing stays.
+- All 298 hand-made places built one after another: nothing solid of one stands in another where it should not.
+
+### Open
+
+- animals: about once in fifty arrivals a squirrel sits at the edge of a road (-2246, 1258) or a pigeon stands in a wall of a station (-316, -2204). That is why `animals` fails now and then. I look again once your branch is merged.
+- vehicles: the picture of the jetpack in the garage and the figure in the air have flat yellow flames.
+
 ## Round 1, common branch at 3baba82, then 012e0fd
 
 Type check, data tests (7) and all 32 headless suites pass (3 min 46 s); on 012e0fd with my changes 39 of 40, all but `animals` (see below). Browser, on 3baba82: 53 of 60 suites pass. The built site is 55 MB, its script 2.9 MB (1.08 MB packed).
