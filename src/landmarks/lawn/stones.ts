@@ -49,7 +49,7 @@ export function stones(g: Game, kit: Kit) {
   });
 
   function play(p: Pile) {
-    const mid = p.a - PI / 2, Y = stand(g, p), hold = new Hold(kit), him = new Skipper(), marks = new Marks(4), show = card(g), flock = ducks.get(p.id) ?? null, many = (shown ??= new Many(pebble(), 2 + TEN)); many.mesh.name = 'lawn-stones';
+    const mid = p.a - PI / 2, Y = stand(g, p), hold = new Hold(kit), him = new Skipper(), marks = new Marks(4), show = card(g), flock = ducks.get(p.id) ?? null, many = (shown ??= new Many(pebble(), 2 + TEN, false)); many.mesh.name = 'lawn-stones';
     const bank = survey(g, p, mid), ice = !!bank.ice, [left, right] = p.room ?? [38, 38];
     const HOW: readonly [string, string] = ice ? ['Hold Space, let go, and listen', 'Hold Throw, let go, and listen'] : ['Hold Space, let go on the gold, tap as the arm comes through', 'Hold Throw, let go on the gold, tap as the arm comes through'];
     let tip = kit.how(ice ? 'icestones' : 'stones', ...HOW), eyes = true;

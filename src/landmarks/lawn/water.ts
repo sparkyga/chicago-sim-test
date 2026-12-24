@@ -22,7 +22,7 @@ export class Rings {
         #include <colorspace_fragment>
       }`,
     }));
-    this.mesh.frustumCulled = false; this.mesh.renderOrder = 6; this.mesh.visible = false;
+    this.mesh.frustumCulled = false; this.mesh.renderOrder = 6; this.mesh.visible = false; this.mesh.name = 'lawn-rings';
   }
   add(x: number, y: number, z: number, size: number, life: number, alpha = 0.9) { const i = this.next; this.next = (i + 1) % N; this.at.set([x, y, z, size], i * 4); this.age.set([0, life, alpha], i * 3); this.live = max(this.live, life); this.mesh.visible = true; this.send(); }
   update(dt: number) { if (this.live <= 0) { this.mesh.visible = false; return; } this.live -= dt; for (let i = 0; i < N; i++) this.age[i * 3] += dt; this.send(); }
@@ -41,7 +41,7 @@ export class Trail {
     this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uNight: U.uNight }, vertexShader: 'attribute float fade; varying float f; void main() { f = fade; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }', fragmentShader: `uniform float uNight; varying float f; void main() { gl_FragColor = vec4(0.90, 0.95, 1.0, f * f * (0.22 + 0.45 * uNight));
       #include <colorspace_fragment>
       }` }));
-    this.mesh.frustumCulled = false; this.mesh.renderOrder = 7; this.mesh.visible = false;
+    this.mesh.frustumCulled = false; this.mesh.renderOrder = 7; this.mesh.visible = false; this.mesh.name = 'lawn-trail';
   }
   clear() { this.n = 0; this.left = 0; this.mesh.visible = false; }
   add(x: number, y: number, z: number) { if (this.n === T) this.p.push(this.p.shift()!); else this.n++; const q = this.p[this.n - 1]; q[0] = x; q[1] = y; q[2] = z; this.left = 1; }
@@ -97,7 +97,7 @@ export class Swell {
           #include <colorspace_fragment>
         }`,
     }));
-    this.mesh.frustumCulled = false; this.mesh.renderOrder = 4; this.mesh.visible = false;
+    this.mesh.frustumCulled = false; this.mesh.renderOrder = 4; this.mesh.visible = false; this.mesh.name = 'lawn-waves';
   }
   /** In front of somebody at x, z who looks out along the heading `a` (as in Shape.at), over water of height `y`. `wet` says whether there is water at a point: the rollers keep away from the land. */
   lay(x: number, y: number, z: number, a: number, wet: (x: number, z: number) => boolean) {
@@ -124,7 +124,7 @@ export class Ducks {
   constructor(spots: [number, number, number][], readonly y: number) {
     const r = seeded(77);
     spots.forEach(([cx, cz, roam], i) => this.all.push({ x: cx, z: cz, a: 0, cx, cz, r: roam, w: (0.1 + 0.07 * r()) * (i % 2 ? 1 : -1), t: r() * 60, cross: 0, hen: i % 2 === 1 }));
-    this.kinds = [false, true].map((hen) => { const o = new THREE.InstancedMesh(geometry(duck(hen).done()), FEATHERS, this.all.filter((d) => d.hen === hen).length); o.castShadow = true; o.frustumCulled = false; this.root.add(o); return o; });
+    this.kinds = [false, true].map((hen) => { const o = new THREE.InstancedMesh(geometry(duck(hen).done()), FEATHERS, this.all.filter((d) => d.hen === hen).length); o.frustumCulled = false; this.root.add(o); return o; }); // nobody misses their shadow on the water
   }
   /** Closer to one of them than this many metres? They all stop and look. */
   hit(x: number, z: number, near = 1.5) { const d = this.all.find((q) => hypot(q.x - x, q.z - z) < near); if (d) for (const q of this.all) q.cross = 3.4 + (q === d ? 0.8 : 0); return !!d; }
