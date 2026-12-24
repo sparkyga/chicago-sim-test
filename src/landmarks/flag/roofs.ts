@@ -161,11 +161,13 @@ export function roof(w: World, s: Star, y: number, light: Glow, o: { bare: boole
     lit = new THREE.Mesh(solid(T).geometry, own(tubes(light))); lit.name = 'flag-tubes'; extra.push(lit);
     const prism = w.floor(s.x, s.z, y + 0.3).prism, f = prism?.rings[0];
     if (f) { // red on the roof: a fan that fades just before the parapet, or it would pass for something on the walls (`tests/sim/houses.sim.mjs`)
+      const wall = (x: number, z: number) => { let m = 1e9; for (let e = f.length - 2, h = 0; h < f.length; e = h, h += 2) { const ax = f[e] - s.x, az = f[e + 1] - s.z, ux = f[h] - f[e], uz = f[h + 1] - f[e + 1], t = Math.min(1, Math.max(0, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); m = Math.min(m, Math.hypot(x - ax - ux * t, z - az - uz * t)); } return m; };
       const N = 72, p: number[] = [0, 0, 0], k: number[] = [1], idx: number[] = [];
       for (let i = 0; i < N; i++) {
-        const a = (i / N) * Math.PI * 2, c = Math.cos(a), q = Math.sin(a); let d = LIGHT + 0.72;
+        const a = (i / N) * Math.PI * 2, c = Math.cos(a), q = Math.sin(a); let d = LIGHT + 0.7;
         for (let e = f.length - 2, h = 0; h < f.length; e = h, h += 2) { const ax = f[e] - s.x, az = f[e + 1] - s.z, ux = f[h] - f[e], uz = f[h + 1] - f[e + 1], w = c * uz - q * ux; if (Math.abs(w) < 1e-9) continue; const t = (ax * uz - az * ux) / w, v = (ax * q - az * c) / w; if (t > 0 && t < d && v >= 0 && v <= 1) d = t; }
-        p.push(c * (d - 1.7), 0, q * (d - 1.7), c * (d - 0.72), 0, q * (d - 0.72)); k.push(1, 0); const A = 1 + i * 2, Z = 1 + ((i + 1) % N) * 2; idx.push(0, Z, A, A, Z, A + 1, Z, Z + 1, A + 1);
+        for (d -= 0.7; d > 1.5 && wall(c * d, q * d) < 0.8;) d -= 0.1; // so far from every wall, not only along the ray
+        p.push(c * (d - 1), 0, q * (d - 1), c * d, 0, q * d); k.push(1, 0); const A = 1 + i * 2, Z = 1 + ((i + 1) % N) * 2; idx.push(0, Z, A, A, Z, A + 1, Z, Z + 1, A + 1);
       }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('rim', new THREE.Float32BufferAttribute(k, 1)); g.setIndex(idx); const m = new THREE.Mesh(g, own(shine(light)));
       m.position.y = 0.035; m.renderOrder = 3; m.name = 'flag-shine'; extra.push(m);

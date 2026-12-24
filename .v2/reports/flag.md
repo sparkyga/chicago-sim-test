@@ -18,6 +18,7 @@ Four red stars on four roofs, a ride of 46 s over them at night, and a fifth. Pi
 - The turning beam by the Drake is not drawn for an eye above 900 to 2,400 m: it cut across the lake.
 - **All other lamps get 60 % darker** and the haze closes in from the corners.
 - The breakwaters do not count as shore, and bays are rounded off, or the stripe in the lake had holes.
+- Star I lies 1 m east of the brief's spot: the roof has a lower part, and one point hung over its edge.
 - **The stars are painted sheet**, not only tubes. Tubes alone could not be seen by day from 150 m. One can walk on them; a walkway leads to the middle. The empty frame is fenced off at knee height.
 - The ride takes 46 s and not 40: the brief's own times add up to that.
 - The ride clears the sky by a spell and leaves snow on the ground alone. Clouds are not drawn on the way up.

@@ -22,19 +22,23 @@ const NEW_YEAR = new Intl.DateTimeFormat('en-US', { year: 'numeric', timeZone: '
 /** For the suites. */
 export const flags: Flag[] = [];
 
+/** Heights of the roofs, from the map: whoever is far away still sees a glow there. */
+const TOPS = [18.63, 19.53, 19.11, 21.81, 20.74];
+
 /** Four red neon stars on four roofs in a row. Whoever lights them is lifted up at night and sees that the North Side is the flag of the city. */
 class Flag {
   readonly glows = STARS.map(() => glow());
   readonly y: number[] = [];
   /** Seconds since each was switched on in this session, or -1. */
   private since = STARS.map(() => -1);
-  private halos: Halos | null = null;
+  private readonly halos: Halos;
   private map: FlagMap | null = null; private work: Generator<void, FlagMap> | null = null; private made = 0;
   lights: Lights | null = null;
   ride: Ride | null = null;
   private told = false;
 
-  constructor(readonly g: Game) {}
+  /** Everything that is always in the scene is made here, before the game begins. */
+  constructor(readonly g: Game) { this.y.push(...TOPS); this.halos = this.raise(); this.distant(); }
   private get n() { return this.g.store.data.counts; }
   /** In which order it was lit, or 0. */
   lit(i: number) { return i === 4 ? (this.five ? 5 : 0) : this.n[`flag:${i + 1}`] ?? 0; }
@@ -93,11 +97,11 @@ class Flag {
   }
 
   update(dt: number) {
-    const { g } = this, P = g.player, H = (this.halos ??= this.raise());
+    const { g } = this, P = g.player, H = this.halos;
     let near = -1, d = Infinity;
     for (let i = 0; i < 5; i++) { this.burn(i, dt); const e = Math.hypot(P.x - STARS[i].x, P.z - STARS[i].z); if (e < d) { d = e; near = i; } H.set(i, this.glows[i].level.value * (this.glows[i].way.value.z ? 0.8 + 0.2 * Math.cos((this.glows[i].at.value - 0.5) * 6.283) : 1)); }
     H.points.visible = U.uNight.value > 0.02 && (this.count > 0 || this.five);
-    if (g.settled) this.distant();
+    if (this.five !== this.painted > 4) this.distant();
     const S = STARS[near], y = this.y[near], dy = P.y - y;
     if (!this.ride && this.lit(near) && d < 45) audio.loop('hum', 0.22 * this.glows[near].level.value * Math.max(0, 1 - Math.hypot(d, dy) / 45) ** 1.5, 1);
     if (this.count === 4 && d < 400 || this.count === 3 && d < 300 || this.ride) this.paint(dt);
@@ -127,8 +131,6 @@ class Flag {
 }
 const SCREEN = new THREE.Vector2();
 
-/** Heights of the roofs, from the map: whoever is far away still sees a glow there. */
-const TOPS = [18.64, 19.5, 19.12, 21.85, 20.77];
 
 export function flag(g: Game) {
   const F = new Flag(g), W = g.world; flags.push(F);
@@ -144,7 +146,6 @@ export function flag(g: Game) {
   g.marks.push({ id: 'flag', title: 'Red stars', pins: () => (g.quests.has('flag') ? pins[F.five ? 1 : 0] : NONE) });
 
   STARS.forEach((s, i) => {
-    F.y[i] = TOPS[i];
     W.clearing(outline(8 / 0.97).filter((_, k) => k % 2 === 0).map(([x, z]) => [s.x + x * 1.12, s.z + z * 1.12]), { trees: false, furniture: false, cars: false, roofs: true });
     const id = `flag-${i + 1}`; let bare = false;
     g.sites.add({ id, x: s.x, z: s.z, r: 'chunk', build() {

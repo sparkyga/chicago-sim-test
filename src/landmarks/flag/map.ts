@@ -5,7 +5,7 @@ import type { World } from '../../world/world';
 export interface Star { x: number; z: number; corner: string; plate: readonly string[] }
 /** The four roofs with a star, all in one line, 1.4 km apart, halfway between river and lake, and what stands on each switch box. The fifth is the empty one. */
 export const STARS: readonly Star[] = [
-  { x: -766, z: -1917, corner: 'Nelson and Racine', plate: ['1812.', 'THE FORT.', 'BURNED DOWN.'] },
+  { x: -765, z: -1917, corner: 'Nelson and Racine', plate: ['1812.', 'THE FORT.', 'BURNED DOWN.'] },
   { x: -121, z: -626, corner: 'Fullerton and Fremont', plate: ['1871.', 'THE FIRE.', 'BURNED DOWN.'] },
   { x: 611, z: 641, corner: 'Menomonee and Mohawk', plate: ['1893.', 'THE FAIR.', 'BURNED DOWN.'] },
   { x: 1318, z: 1875, corner: 'Elm and Wells', plate: ['1933.', 'THE OTHER FAIR.', 'MADE MONEY.'] },
