@@ -1,5 +1,6 @@
 import type { Game } from '../../game/game';
 import { clear, clearWall, group, quarter } from '../exteriors/kit';
+import { burlingPlace, palace } from './lincolneast-burling';
 import { bellinger, canopy, orchard, southTower } from './lincolneast-common';
 import { stPauls } from './lincolneast-church';
 import { greenhouse } from './lincolneast-greenhouse';
@@ -22,6 +23,7 @@ export function lincolneast(g: Game) {
   g.world.cut(271, -480); g.world.cut(284, -557); group(g, 'commontower', 258, -490, 2400, southTower); group(g, 'orchardhouse', 284, -557, 1200, orchard);
   clear(g, 240, -522, 9); clear(g, 235.6, -517.3, 8); clear(g, 244.4, -526.7, 8); group(g, 'steeltrees', 240, -522, 260, canopy);
   g.world.cut(848, -90.7); clear(g, 836, -91.5, 5.5); group(g, 'bellinger', 846, -91, 'chunk', bellinger);
+  g.world.cut(199.6, 327); clear(g, 216, 323, 8); group(g, 'burlingpalace', 200, 327, 'chunk', palace); group(g, 'burlingplace', 253, 703, 200, burlingPlace);
   // Oz Park: room for the castle, the swings and the signs.
   ground(g); clear(g, 369.5, -176.5, 10); clear(g, 374, -173, 9); clear(g, 350, -180.5, 6.5); for (const [x, z] of [[481, -196.6], [405, -190.6], [508.4, -70], [316, -193.6], [376.2, -189.8]]) clear(g, x, z, 2.4);
   quarter(g, 'ozpark', 420, -150, [['ozplay', 366, -177, 180, playground], ['ozsigns', 440, -140, 200, signs]]);
