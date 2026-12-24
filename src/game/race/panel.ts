@@ -64,6 +64,8 @@ export class Panel {
     if (r.rival) { const p = r.rival.at(r.time); let k = 0; while (k < r.total && (r.rival.split(k) ?? 1e9) <= r.time) k++; at(this.other, r.along(p.x, p.z, k)); }
     show(this.hint, !!hint); if (hint) { text(this.hint, hint.text); this.hint.classList.toggle('hot', hint.hot); }
     if (!hint && r.state === 'lights' && !this.races.runs(r.course.id)) { show(this.hint, true); this.hint.classList.remove('hot'); text(this.hint, H.how(`${H.name('KeyW', 'W')} just as they turn green gives a clean start`, 'Push the stick just as they turn green for a clean start')); }
+    // Nobody has to take the lesson first. Whoever did not is told how a plane is steered, while it still runs along the water.
+    if (!hint && r.state === 'run' && r.course.kind === 'air' && r.time > 0.8 && r.time < 7 && !this.races.runs(r.course.id) && !this.g.quests.has('solo')) { show(this.hint, true); this.hint.classList.remove('hot'); text(this.hint, H.how(this.g.settings.flyByMouse ? 'It takes off by itself. The mouse steers.' : 'It takes off by itself. A and D steer.', 'It takes off by itself. Your left thumb steers.', 'It takes off by itself. The left stick steers.')); }
     // Who only tapped the button reads what it wants, too.
     if (held > 0.02) this.told = r.clock + 1.4;
     const tell = held > 0.02 || (this.told > r.clock && this.told < r.clock + 1.5);

@@ -13,7 +13,7 @@ import { STUNTS, stunts } from './seaplanes/stunts';
 /** The seaplane jetty on the point north of North Avenue Beach: first flights, two games, the air races, and in August a show. */
 export function seaplanes(g: Game) {
   base(g); show(g);
-  const [x, z] = [ASHORE.x, ASHORE.z], look = ASHORE.look;
+  const [x, z] = [ASHORE.x, ASHORE.z], look: [number, number] = [HUT.x + 0.4, HUT.z - 2.6]; // whoever comes for a game has to see who gives it out
   g.games.add(
     { id: LANDING, name: 'Down on the star', say: (n) => `${n} of 100`, x, z, look, medals: [50, 78, 95], top: 100 },
     { id: STUNTS, name: 'Sixty seconds', say: (n) => `${n.toLocaleString('en-US')} points`, x, z, look, medals: [500, 1100, 1700], top: 2100 },

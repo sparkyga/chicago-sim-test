@@ -209,7 +209,7 @@ export function pins(g: Game, kit: Kit, o: Stand) {
   let landed = false;
   kit.room((x, z, y) => (Math.abs(y - o.floor) > 2 ? 9 : hypot(x - bx, z - bz) - 1.3));
   call();
-  kit.start(a, () => { T.end(); o.flags?.light(-1); card(g).close(); P.pitch = 0; o.end?.(); });
+  kit.start(a, () => { T.end(); o.flags?.light(-1); card(g).close(); P.pitch = 0; g.games.keep('pins', sum); o.end?.(); });
 }
 /** W and S, the stick, or one button on a phone choose the club. */
 export function clubs(g: Game, kit: Kit, sw: Swing, open: boolean, keep: (v: number) => void, was: number, most = CLUBS.length - 1) {

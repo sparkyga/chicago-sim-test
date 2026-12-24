@@ -53,4 +53,8 @@ t.ok(B.phase === 'ready' && B.round.marks.length === 0, 'a menu during a pitch: 
 s.tap('Digit1'); t.ok(!s.garage.riding && game.act?.title === 'Batting practice', 'no bicycle in the batter\'s box');
 swing(s, B, {}); s.run(0.1); await s.go(-620, -3060);
 t.ok(!gone(s).length && !game.act, 'a teleport in the middle of a swing leaves nothing behind');
+{ // Walking out of a good round does not cost the best result, and does not count it twice.
+  const D = s.store.data, had = D.best.derby ?? 0; await step(s, 'derby', 5); B.round.t.homers = had + 3; const n = D.counts['rounds:derby'] ?? 0; s.tap('KeyE'); s.run(0.2); const one = D.best.derby;
+  await step(s, 'derby', 5); B.round.t.homers = 1; s.tap('KeyE'); s.run(0.2);
+  t.ok(one === had + 3 && D.best.derby === one && D.counts['rounds:derby'] === n + 1, `a derby left with ${had + 3} home runs keeps them, one left with 1 changes nothing (${D.best.derby})`); }
 t.done();
