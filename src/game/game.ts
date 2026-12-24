@@ -695,7 +695,7 @@ export class Game {
       rig.third(dt, v.x, v.y * 0.4 + W.surface(v.x, v.z).y * 0.6 + D.cam[1], v.z, P.yaw - this.sway, P.pitch, D.cam[0] * (0.92 + 0.3 * Math.min(1.1, Math.abs(v.speed) / D.fast)), 0, this.heel);
       if (H.over) { const c = stage.camera.position, up = W.surface(c.x, c.z).y + ramp(H.over, c.x, c.z)[0] + 1.1 - c.y; this.hoist = Math.max(up, this.hoist * Math.exp(-3 * dt), 0); c.y += this.hoist; } // over a ramp, not through it
     } else if (v && !pack) rig.third(dt, v.x, v.y + v.def.cam[1], v.z, P.yaw, P.pitch, v.def.cam[0]);
-    else rig.third(dt, P.x, P.eyeY - EYE + 1.55, P.z, P.yaw, P.pitch, pack ? 4.8 : 3.4, 0.32);
+    else rig.third(dt, P.x, P.eyeY + P.late - EYE + 1.55, P.z, P.yaw, P.pitch, pack ? 4.8 : 3.4, 0.32);
   }
 
   /** Bring the lens to where `closer` wants it, or back. */
