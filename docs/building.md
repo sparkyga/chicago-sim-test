@@ -121,7 +121,7 @@ A closed interior needs a `Room`: `{ x, z, a, hx, hz, y0, y1, color, level, keep
 ## Doing things
 
 - `g.prompts.offer({ label, dist, act, hold? })` every frame while something can be used. The nearest offer wins and shows as "E  Label". `hold` is seconds. Offer only within about 2.5 m, and only when `!g.act`.
-- `g.ask(who, line, ['One', 'Two'])` shows a small choice and gives the index, or null if the player walks away. Keep it to four answers.
+- `g.ask(who, line, ['One', 'Two'])` shows a small choice and gives the index, or null if the player walks away. Keep it to four answers. `g.unask()` takes it back.
 - `g.hud.line(who, text)` for speech, `g.hud.say(text)` for a short notice, `g.hud.announce(big, small, xp)` for a title card (rare). Title cards wait while a small game is played; `g.hud.entitle(big, small)` is one that belongs to the game itself, such as the name of a hole.
 - `g.act = { title, keys, note, why, update, view, pose, cancel }` takes over the player: a seat, a batter's box, a train. `update` replaces walking. `keys` lists the controls; **on phones each key in it becomes a button**, so everything an act needs must be in that list and nothing may depend on a mouse click alone. Always give a way out with E, and clean up in `cancel`, which also runs on teleport.
 - On a phone the button for getting off a vehicle has its own code, `Leave`, so that it never triggers what a prompt offers. A key that was taken away (a locked phone, a call, a menu) is not a key that was let go: ask `g.input.slipped(code)` before acting on a release.
@@ -183,6 +183,8 @@ Parts that shows, quests and small games share. The program says who builds what
 - `benchAt(x, z)` from `landmarks/benches.ts` is the bench at a spot with its height, `manner.upright` makes whoever sits there sit up straight. `KEPT` in `street/closed.ts` keeps passers-by off a bench, `HALTS` stops cars at a spot until it is taken out of the list, and `street.visitors` draws a `Car` that somebody else drives (`track` -1), such as a bus.
 - `U.uFlock` is the shadow of a great flock over everything that is lit: how much of the sun it takes, and the metres it has flown. `body.benched` lets the interface stand aside for as long as something is to be seen.
 - A secret has `secret: true`, no pin, and a `hint` that the journal shows after `g.quests.hint(id)`, once somebody has come close.
+- Many small things that move, come and go: `Things` in `landmarks/july/things.ts` is one mesh and one draw call for all of them. `put(k, x, y, z, a)`, `set(k, matrix)` and `hide(k)` as often as you like, `flush()` once a frame; only what has moved is worked out and sent. `people.bone(p, 'handR', m)` gives the matrix for what somebody holds.
+- `Habit` in `landmarks/july/sits.ts` is somebody's own quiet loop for `person.motion`, with what a group does together on top: `swat`, `wave`, `laugh`, `up` (eyes to the sky), `stop` (in the middle of whatever it is), `give` and `say` for hands while talking. The twelve ways to sit there are flows of `anim/flow.ts`; `strip.mjs --with src/landmarks/july/sits.ts move:FANSH` films them.
 - A film on a canvas: every scene is a function of the beat that draws one picture and remembers nothing. So a slow phone leaves out pictures and not sound, and a tool can draw any of them. `landmarks/dryer/film.ts` has 17 of them and a pen for cloth, thread and buttons (`cloth.ts`); what stays the same is drawn once (`kept`) or three times (`stamp`) and then laid down. Set `act.game` for as long as it runs: a phone then has its screen for the picture, and news waits.
 
 - A train with a car of its own: `line.flat(run, t)` says which car of a run is a flatcar (`trains/flatcar.ts`), `ride.deck` what one can do on it: where feet can be, seats, what E does between stops, a pose. What rides on it is a `Month` (`trains/flat/month.ts`), one file for each; put it into `MONTHS`. Everything in it is in the frame of the car: x ahead, z to the right, y up from the rails, planks at `FLOOR`. A `Scene` tells it in every frame how hard the curve throws (`curve`), the stops, the seconds since and until, and where the player is. What has to be the same when the train comes back into sight follows from `tr.t`, not from memory. `rides(S)` is the material for things on it, `Worn` puts clothes and instruments on bones and `Loose` moves small things, each in one draw call. `flatcar-months.sim.mjs` plays them.
@@ -247,6 +249,15 @@ export function lantern(g: Game) {
 - **Something as large as a block.** `U.uOver` and `U.uOverD` lay the soft shadow of a hand on every surface. Whoever sets them sets `w` back to 0.
 - `Hand` (`table/hand.ts`) is a hand on sixteen bones that looks right at 9 cm and at 225 m. `Out` keeps what stands in the city: on roofs, solid from 20 m above the street, away while a race runs, in the save.
 - `g.ladders.put(l)` puts up a ladder that the module draws itself. An act that lists the key V with another label than `View` has it for itself.
+
+### The man from the walk light
+
+`src/landmarks/walk.ts` and `walk/` are a figure without thickness that walks along real walls. What others can use:
+
+- **Flat figures.** `figure(ink, body, turn)` in `walk/ink.ts` presses any body of the skeleton flat into about twenty strokes, with a dark line where one limb lies over another, so a hand in front of the chest can be read. `Flat` (`walk/flat.ts`) is the sheet on which a shader draws them, sharp from any distance; `lay` puts it on a wall, over the ground or anywhere. `Man` (`walk/man.ts`) walks with the engine of everybody else and has a head on a spring: `peek` moves it to where he looks. `node tests/tools/flat.mjs out.png walk hush offer` draws strips in two seconds.
+- **The walk lights.** The lamp under every traffic light is one sheet whose man and hand the shader draws. `U.uWalk` is how many figures there are, and x, z and radius of a corner where the lamp is lit and empty. The times of the lights are the ones in `street/net.ts`, as before.
+- **A story without an act.** `walk/tale.ts` is written as generators, one step a frame: `yield* this.along(S)`, `yield* this.play(COME())`. The player keeps every key; the figure waits, sits down or hurries. What has been reached is one number in `counts`.
+- The way along the fronts is a table (`FRONTS` in `walk/route.ts`). After a change to the houses between 3600 and 3740 N on the east side of Southport Avenue run the suite `walk`: it holds the table against the solid walls. No car parks and no tree stands where he needs the wall.
 
 ## Journal, settings and maps
 
