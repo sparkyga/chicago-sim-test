@@ -2,6 +2,7 @@ import { Shape } from '../world/build/shape';
 import { arm, shirt, shoes, surface, trousers, trunkWeight, type Cloth } from './body';
 import type { V3 } from './rig';
 import { around, BIND, type Field, HIPS, J, melt, onto, put, Skin, soft, SPREAD, stiff, type Weigh, type Weight } from './skin';
+import { hypot } from './quat';
 
 /** The body of everybody but the player: the same skeleton and the same shapes with fewer corners, in plain cloth. Colours are numbers that stand for skin, top,
  *  trousers, hair and one more; what only some of them wear carries the number of its place in WEAR and is folded away on the others. */
@@ -9,7 +10,7 @@ import { around, BIND, type Field, HIPS, J, melt, onto, put, Skin, soft, SPREAD,
 /** What a colour code stands for. The forearm is skin or, under a coat, sleeve; the shin is trouser leg or, with a skirt or shorts, skin. Shoes keep their own
  *  colour unless somebody goes barefoot. */
 export const CODE = { SKIN: 200, TOP: 201, LOW: 202, HAIR: 203, ACC: 204, FORE: 205, SHIN: 206, SHOE: 207 } as const;
-const W = 0xffffff, SHOE = 0x2a2a2c, { sin, cos, PI, min, max, hypot } = Math, TAU = PI * 2;
+const W = 0xffffff, SHOE = 0x2a2a2c, { sin, cos, PI, min, max } = Math, TAU = PI * 2;
 const { SKIN, TOP, LOW, HAIR, ACC, FORE, SHIN } = CODE;
 /** Places in WEAR, counted from 1. */
 const ON = { cap: 1, longHair: 2, backpack: 3, coat: 4, beanie: 5, apron: 6, tray: 7, bag: 8, skirt: 9, vest: 10 };

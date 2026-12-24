@@ -7,6 +7,7 @@ import { B, Body } from '../anim/rig';
 import { Bend, bends, bent, PLAIN, SKIN } from '../anim/skin';
 import { between, cloth, fingers, head, pose, type Pose } from '../anim/solve';
 import { bentDepth, lambert, U, type Bending } from './materials';
+import { hypot } from '../anim/quat';
 
 /** What a person is doing. The poses are in anim/modes.ts. */
 export const MODES = ['stand', 'walk', 'sit', 'cheer', 'wave', 'clap', 'point', 'shout', 'work', 'carry', 'phone', 'pitch', 'bat', 'lean', 'dance', 'crouch', 'toss'] as const;
@@ -164,7 +165,7 @@ class Actor {
     const o = p.on ?? null, b = this.body, first = this.does === null;
     let x = p.x, y = p.y, z = p.z, yaw = p.yaw;
     if (o) { const c = Math.cos(o.a), s = Math.sin(o.a), dx = x - o.x, dz = z - o.z; x = dx * c - dz * s; z = dx * s + dz * c; y -= o.y; yaw -= o.a; }
-    const dx = x - this.x, dz = z - this.z, far = Math.hypot(dx, dz), turn = wrap(yaw - this.yaw);
+    const dx = x - this.x, dz = z - this.z, far = hypot(dx, dz), turn = wrap(yaw - this.yaw);
     if (!first && !!o !== this.on) { // from firm ground onto something that moves, or back
       this.on = !!o; this.x = x; this.y = y; this.z = z; this.yaw = yaw;
       if (this.roams) this.mover!.adopt(b);
@@ -231,7 +232,7 @@ class Actor {
   /** How far they would have to turn their eyes to the left and down. */
   private toL = 0; private toD = 0;
   private aim(p: Person) {
-    const b = this.body, h = B.head * 3, dx = p.look!.x - p.x, dz = p.look!.z - p.z, a = Math.atan2(-dx, -dz) - p.yaw, d = Math.hypot(dx, dz);
+    const b = this.body, h = B.head * 3, dx = p.look!.x - p.x, dz = p.look!.z - p.z, a = Math.atan2(-dx, -dz) - p.yaw, d = hypot(dx, dz);
     this.toL = wrap(a); this.toD = Math.atan2(p.y + (b.p[h + 1] + 0.1) * p.scale - p.look!.y, Math.max(0.3, d));
     if (Math.abs(this.toL) > 1.9) this.toL = this.toD = 0; // behind them: not worth it
     this.toL = Math.max(-1.15, Math.min(1.15, this.toL)); this.toD = Math.max(-0.7, Math.min(0.8, this.toD));

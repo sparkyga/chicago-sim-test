@@ -7,6 +7,7 @@ import { B, Body, type Bone, type V3 } from '../anim/rig';
 import { type Part, PARTS } from '../anim/skin';
 import { ANKLE, between, cloth, fingers, grab, HIP, nudge, plant, pose as solve, reach, read, stand, toward, type Pose, type Reach } from '../anim/solve';
 import type { Look } from '../core/save';
+import { hypot } from '../anim/quat';
 
 export { ANKLE, HIP, stand, type Pose };
 /** `stand` is everything with ground under the feet: it stands, walks or runs, as fast as `root` moves. `air` is a jump or a fall. */
@@ -39,7 +40,7 @@ const GHOST = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false
 const OWN: Part[] = PARTS.filter((p) => p !== 'head' && p !== 'eyes' && p !== 'lids');
 /** What the player sees of the figure while riding in first person. */
 const LIMBS: Part[] = ['foreR', 'handR', 'foreL', 'handL', 'thighR', 'shinR', 'footR', 'thighL', 'shinL', 'footL'];
-const { sin, cos, min, max, abs, exp, hypot, atan2, PI } = Math;
+const { sin, cos, min, max, abs, exp, atan2, PI } = Math;
 const ZERO: V3 = [0, 0, 0], wrap = (a: number) => atan2(sin(a), cos(a));
 
 /** The player's figure: takes a pose, or walks by itself, and shows it on the body of anim/figure.ts. */
