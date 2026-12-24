@@ -10,7 +10,7 @@ import { cutCorners, dress, settle } from './build/look';
 import { buildProps, P } from './build/props';
 import { buildCars, buildTrees } from './build/plants';
 import { buildDecks, DeckGrid } from './decks';
-import { grow } from './build/grow';
+import { BANKS, grow } from './build/grow';
 import { flush, land } from './landings';
 
 /** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 everything on a wall, 128 the look of railings on bridges, 256 painted lines and slivers of raised ground in a roadway, 512 what is drawn of slivers beside it. The last two only above `y` metres. 1024 makes lawn of bare earth, 2048 posts under canopies, 4096 yards and small plants (`PEN`), 8192 the blanket of snow, in a convex ring. */
@@ -116,20 +116,23 @@ function keepFlat(a: Record<string, any>, spots: number[][], size: number) {
   }
 }
 
+/** What lies on a bank: slabs of these are the top of a wall beside a street, not a bridge. */
+const SOIL = new Set<number>([C.PAVED, C.LAWN, C.GRASS, C.MEADOW, C.WOODS, C.FLOWERS, C.ROCK, C.BALLAST, C.DIRT, C.PARKING, C.ALLEY, C.SERVICE]);
 /** Drop platforms, footbridges and raised stairs, with their edges and railings. */
 function clearDecks(a: Record<string, any>, rings: Clearing[], size: number) {
   const q = size / 65535, R = rings.filter((c) => c.what & 16), hit = (x: number, z: number) => R.some((c) => inRing(c.ring, x * q, z * q)), own = rings.filter((c) => c.what & 128);
   if (own.length && a.dek) { a.dek = a.dek.slice(); for (let i = 0; i < a.dek.length; i++) if (a.dek[i] === 1 && own.some((c) => inRing(c.ring, ((a.dex[i * 4] + a.dex[i * 4 + 2]) / 2) * q, ((a.dex[i * 4 + 1] + a.dex[i * 4 + 3]) / 2) * q))) a.dek[i] = 7; }
   // Where a module paves right down to the bed, raised scraps of a bridge that lie wholly inside go too, with their curbs and end faces.
   const W = rings.filter((c) => c.what & 512 && c.y! < 0), loose = (...p: number[]) => { for (let i = 0; i < p.length; i += 2) if (!W.some((c) => inRing(c.ring, p[i] * q, p[i + 1] * q))) return false; return W.length > 0; };
-  if ((!R.length && !W.length) || !a.di) return;
+  const Q = rings.filter((c) => c.what & BANKS), bank = (x: number, z: number) => Q.some((c) => inRing(c.ring, x * q, z * q));
+  if ((!R.length && !W.length && !Q.length) || !a.di) return;
   const tri: number[] = [], xy = a.dxy;
-  for (let i = 0; i < a.di.length; i += 3) { const [m, n, o] = [a.di[i], a.di[i + 1], a.di[i + 2]]; if (!hit((xy[m * 2] + xy[n * 2] + xy[o * 2]) / 3, (xy[m * 2 + 1] + xy[n * 2 + 1] + xy[o * 2 + 1]) / 3) && !(RAISE[a.dk[m]] > 0 && loose(xy[m * 2], xy[m * 2 + 1], xy[n * 2], xy[n * 2 + 1], xy[o * 2], xy[o * 2 + 1]))) tri.push(m, n, o); }
+  for (let i = 0; i < a.di.length; i += 3) { const [m, n, o] = [a.di[i], a.di[i + 1], a.di[i + 2]]; if (Q.length && SOIL.has(a.dk[m]) && bank((xy[m * 2] + xy[n * 2] + xy[o * 2]) / 3, (xy[m * 2 + 1] + xy[n * 2 + 1] + xy[o * 2 + 1]) / 3)) continue; if (!hit((xy[m * 2] + xy[n * 2] + xy[o * 2]) / 3, (xy[m * 2 + 1] + xy[n * 2 + 1] + xy[o * 2 + 1]) / 3) && !(RAISE[a.dk[m]] > 0 && loose(xy[m * 2], xy[m * 2 + 1], xy[n * 2], xy[n * 2 + 1], xy[o * 2], xy[o * 2 + 1]))) tri.push(m, n, o); }
   a.di = a.di.constructor.from(tri);
   for (const [X, per] of [['dkbx', { dkbx: 4, dkbz: 2 }], ['dex', { dex: 4, dez: 2, dek: 1, det: 1 }]] as const) {
     if (!a[X]) continue;
     const keep: number[] = [];
-    for (let i = 0; i * 4 < a[X].length; i++) if (!hit((a[X][i * 4] + a[X][i * 4 + 2]) / 2, (a[X][i * 4 + 1] + a[X][i * 4 + 3]) / 2) && !((X === 'dkbx' || !a.dek[i]) && loose(a[X][i * 4], a[X][i * 4 + 1], a[X][i * 4 + 2], a[X][i * 4 + 3]))) keep.push(i);
+    for (let i = 0; i * 4 < a[X].length; i++) if (!(Q.length && X === 'dex' && (a.dek[i] === 5 || a.dek[i] === 6) && bank((a.dex[i * 4] + a.dex[i * 4 + 2]) / 2, (a.dex[i * 4 + 1] + a.dex[i * 4 + 3]) / 2)) && !hit((a[X][i * 4] + a[X][i * 4 + 2]) / 2, (a[X][i * 4 + 1] + a[X][i * 4 + 3]) / 2) && !((X === 'dkbx' || !a.dek[i]) && loose(a[X][i * 4], a[X][i * 4 + 1], a[X][i * 4 + 2], a[X][i * 4 + 3]))) keep.push(i);
     for (const [n, k] of Object.entries(per)) a[n] = a[n].constructor.from(keep.flatMap((i) => Array.from({ length: k }, (_, e) => a[n][i * k + e])));
   }
 }
@@ -214,7 +217,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       const t0 = performance.now(), H = docks ? new Stand(a.hgt as Int16Array, a.cls as Uint8Array, docks) : new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [], doors: number[] = [], pads: number[] = [];
       const decks = buildDecks(p, j.size), ground = buildGround(p, j.size, decks && new DeckGrid(decks, 0, 0), docks), facades = a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps, doors, pads);
       const bare = (j.clear ?? []).filter((c) => c.what & 1), trees = buildTrees(p, j.size, H, posts, steps, (x, z) => bare.some((c) => inRing(c.ring, x, z))), cars = buildCars(p, j.size, H);
-      const green = await grow(p, j, H, ground, trees, posts, steps, doors, pads, decks?.tri); // before the posts are packed: sheds and grills are solid
+      const green = await grow(p, j, H, ground, trees, posts, steps, doors, pads, decks?.tri, facades); // before the posts are packed: sheds and grills are solid
       const keep: Record<string, unknown> = {};
       for (const k of ['cls', 'hgt', 'pl', 'vxy', 'rv0', 'pr0', 'pz0', 'pz1', 'proof', 'roof', 'bp0', 'bstyle', 'bflag', 'bbase', 'bgmed', 'px', 'py', 'pt', 'pa', 'pv', 't0', 'txy', 'tz', 'tf']) if (a[k]) keep[k] = a[k];
       // Edges of land over water, for ladders: ends in chunk metres, the water to the left of the way from one to the other.

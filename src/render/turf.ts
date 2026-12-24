@@ -65,6 +65,7 @@ export const TURF_GLSL = /* glsl */ `
 uniform mediump sampler2DArray uCover;
 uniform sampler2D uLayer;
 uniform float uFallen, uBloom, uFall, uGreen, uDeep;
+uniform vec2 uWind;
 ${NOISE_GLSL}
 void coverAt(vec2 w, out vec4 m, out vec4 o) {
   vec2 g = (w - uGrid.xy) / uGrid.z;
@@ -199,6 +200,12 @@ vec3 groundSnow(vec3 c, int k, vec3 n, vec2 w, float px, vec4 m, vec4 o, vec3 A,
   float mid = 1.0 - smoothstep(0.06, 0.4, px), fine = 1.0 - smoothstep(0.008, 0.035, px), much = smoothstep(0.0, 0.4, uSnow);
   vec2 q = snowOn(k, w, m, o, A, B, hold);
   if (!deep) c *= mix(1.0, roadway(k) ? 0.80 : 0.88, much * (1.0 - uFall * 0.5)); // damp
+  float gale = length(uWind);
+  if (!deep && gale > 4.0 && uSnow > 0.3 && uWet < 0.5) { // dry snow snakes over the street with the wind
+    vec2 d = uWind / gale, s = vec2(dot(w, d), dot(w, vec2(-d.y, d.x))); s.y += 0.8 * sin(s.x * 0.21 + uTime * 0.7);
+    float v = noise4(vec2(s.x * 0.16 - uTime * gale * 0.13, s.y), 14.0).b * 0.6 + noise4(vec2(s.x * 0.10 - uTime * gale * 0.09, s.y * 1.3 + 5.0), 25.0).b * 0.4;
+    c = mix(c, SNOW * 0.94, smoothstep(0.52, 0.76, v) * smoothstep(4.0, 9.0, gale) * (0.35 + 0.45 * uFall));
+  }
   if (roadway(k)) c = mix(c, vec3(0.40, 0.41, 0.43), 0.30 * much * (1.0 - uFall) * smoothstep(0.40, 0.66, B.g * 0.6 + A.b * 0.4)); // salt
   if (k == 8) c = mix(c, vec3(dot(c, vec3(0.4))) * vec3(1.0, 0.93, 0.82), 0.6 * much);
   float grain = deep ? (B.b - 0.5) * 0.50 + (B.a - 0.5) * 0.30 + ((F.b - 0.5) * 0.55 + (F.a - 0.5) * 0.55) * fine + (A.b - 0.5) * 0.45 : (B.b - 0.5) * 0.34 + (B.a - 0.5) * 0.16 * mid;

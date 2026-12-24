@@ -37,8 +37,9 @@ export const PAGES = 2, WIDE = 16;
 const LEE = 14;
 
 /** `over`: x and z of the corners of what hangs over the ground, such as the tracks of the L: three corners each. It is as dim there as right behind a house.
+ *  `shops`: both ends of every shop window at the ground and the way it faces. Hard ground before it has the light of the window in the place of the woods, which only soft ground has.
  *  `beds`: middle, turn, half length and half width of patches of soil, which count as if a trunk stood there. */
-export function buildCover(cls: Uint8Array, trees: Instances, size: number, beds: number[] = [], over: number[] = []): Uint8Array {
+export function buildCover(cls: Uint8Array, trees: Instances, size: number, beds: number[] = [], over: number[] = [], shops: number[] = []): Uint8Array {
   const N = Math.round(Math.sqrt(cls.length)), M = COVER, k = N / M, per = (size / N) / 5, P = M * M * 4, out = new Uint8Array(P * PAGES), edge = new Uint16Array(N * N).fill(9999), wall = new Uint16Array(N * N).fill(9999);
   const kin = new Uint8Array(N * N); let wild = false; // any prairie or wood here?
   for (let o = 0; o < N * N; o++) { const c = cls[o]; kin[o] = GROUP[c]; if (c === C.BUILDING || isWater(c)) wall[o] = 0; else if (c === C.MEADOW || c === C.WOODS) wild = true; }
@@ -69,6 +70,17 @@ export function buildCover(cls: Uint8Array, trees: Instances, size: number, beds
     if (wild) { const a = Math.max(0, i * k - 1), b = Math.min(N, i * k + k + 1), c = Math.max(0, j * k - 1), d = Math.min(N, j * k + k + 1); n = (b - a) * (d - c); for (let v = c; v < d; v++) for (let u = a; u < b; u++) { const t = cls[v * N + u]; if (t === C.MEADOW) meadow++; else if (t === C.WOODS) woods++; } }
     lee[i] = cls[mid] === C.BUILDING ? 1 : Math.max(0, lee[i] - 1 / LEE);
     out[q] = Math.min(255, ((W[j * M + i] || E[j * M + i]) / WIDE) * 255); out[q + 1] = (meadow / n) * 255; out[q + 2] = (woods / n) * 255; out[q + 3] = lee[i] * 255;
+  }
+  const soft = (i: number, j: number) => G[Math.min(M - 1, Math.max(0, j)) * M + Math.min(M - 1, Math.max(0, i))] === 3;
+  for (let t = 0; t < shops.length; t += 6) {
+    const [ax, az, bx, bz, nx, nz] = shops.slice(t, t + 6), L = Math.hypot(bx - ax, bz - az); if (L < 0.8) continue;
+    const ux = (bx - ax) / L, uz = (bz - az) / L, F = 6.5, X = [ax, bx, ax + nx * F, bx + nx * F], Z = [az, bz, az + nz * F, bz + nz * F];
+    for (let j = Math.max(0, Math.floor(Math.min(...Z)) - 1); j <= Math.min(M - 1, Math.max(...Z) + 1); j++) for (let i = Math.max(0, Math.floor(Math.min(...X)) - 1); i <= Math.min(M - 1, Math.max(...X) + 1); i++) {
+      const x = i + 0.5 - ax, z = j + 0.5 - az, u = x * ux + z * uz, v = x * nx + z * nz; if (v < -1 || v > F) continue;
+      const side = Math.max(0, -u, u - L), lit = (1 - Math.max(0, v) / F) ** 1.6 * Math.max(0, 1 - side / 2.5); if (lit <= 0.02) continue;
+      let near = false; for (let b = -1; b <= 1 && !near; b++) for (let a = -1; a <= 1; a++) if (soft(i + a, j + b)) { near = true; break; }
+      if (!near) { const o = P + (j * M + i) * 4 + 2; out[o] = Math.max(out[o], lit * 255); }
+    }
   }
   for (let t = 0; t < over.length; t += 6) {
     const [ax, az, bx, bz, cx, cz] = over.slice(t, t + 6), D = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (Math.abs(D) < 1e-6) continue;
