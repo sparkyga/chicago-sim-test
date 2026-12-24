@@ -3,7 +3,7 @@ import type { Floor, World } from '../world/world';
 import { follow, OUT, REACH, scout, type Climb, type Ladder } from './climb';
 
 export const RADIUS = 0.34, HEIGHT = 1.8, EYE = 1.66;
-const WALK = 3.6, RUN = 9, SWIM = 2.6, CRAWL = 4.6, GRAVITY = 20, JUMP = 6.6, STEP = 0.55, CLIMB_OUT = 2.6, RUNGS = 1.9;
+const WALK = 3.6, RUN = 9, SWIM = 2.6, CRAWL = 4.6, GRAVITY = 20, JUMP = 6.6, STEP = 0.55, CLIMB_OUT = 2.6, RUNGS = 1.7;
 
 /** A walking person: vertical cylinder against walls, floors underfoot. */
 export class Player {

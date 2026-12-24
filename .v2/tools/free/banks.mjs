@@ -17,7 +17,7 @@ for (const [x0, z0] of wet) {
     got.push([x, z]); n++;
     P.climb = null; P.x = x; P.y = a.y - 1.3; P.z = z; P.vx = P.vy = P.vz = 0; P.grounded = false; P.swimming = true; P.yaw = Math.atan2(-dir[0], -dir[1]); P.held = 0; P.off = 0; input.set('KeyW', true);
     const ok = s.run(6, () => P.grounded && P.y > a.y + 0.1, 1 / 30); input.set('KeyW', false); if (!ok) { P.climb = null; }
-    const L = s.game.ladders.around(x, z).reduce((m, l) => Math.min(m, Math.hypot(l.x - x, l.z - z)), 999);
+    const L = (s.game.ladders?.around(x, z) ?? []).reduce((m, l) => Math.min(m, Math.hypot(l.x - x, l.z - z)), 999);
     spots.push([x, z, ok, L, W.surface(x + dir[0] * 3, z + dir[1] * 3).y - a.y, a.cls]);
   }
 }
