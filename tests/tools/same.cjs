@@ -18,8 +18,8 @@ const shoot = async (url) => {
       Object.assign(sim.settings, { time, season, weather }); await sim.teleport(x, z, yaw, pitch); sim.game.clock = 0; sim.advance(1.5, 1 / 10);
       for (const e of document.querySelectorAll('body > *:not(#app)')) e.style.visibility = 'hidden';
       const c = sim.stage.camera, y = sim.world.surface(x, z).y + up; c.position.set(x, y, z); c.rotation.set(pitch, yaw, 0);
-      for (let i = 0; i < 400; i++) { sim.world.see(c.position); sim.world.update(x, z); if (sim.world.beyond.settled() && i > 60) break; await new Promise((r) => setTimeout(r, 10)); }
-      sim.game.avatar.root.visible = false; sim.stage.air.drops.visible = false; sim.stage.air.sheltered = true; U.uTime.value = 100; U.uWet.value = sim.stage.conditions.wet; for (const s of ['uCloudAmt']) void s;
+      for (let i = 0; i < 400; i++) { sim.world.see(c.position); sim.world.update(x, z); if (sim.world.beyond.settled() && !sim.world.pending && i > 60) break; await new Promise((r) => setTimeout(r, 10)); }
+      sim.game.avatar.root.visible = false; sim.stage.air.drops.visible = false; sim.stage.air.sheltered = true; U.uTime.value = 100; U.uWet.value = sim.stage.conditions.wet;
       sim.stage.air.skyU?.uDrift.value.set(0, 0); sim.stage.render(0, up); U.uTime.value = 100; sim.stage.render(0, up);
     }, [time, season, weather, x, up, z, yaw, pitch]);
     L.push(await p.screenshot());

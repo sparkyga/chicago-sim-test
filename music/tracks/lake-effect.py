@@ -43,7 +43,7 @@ h = t.part("choir", level=-7, a=1.4, d=2.4, hall=-3, sky=-10, spread=0.4)
 h.play(24, "db3+bb3:6 gb3+bb3 db3+ab3 eb3+gb3 db3+bb3 eb3+a3 eb3+ab3 eb3+gb3", v=(.4, .56, .44))  # low voices: the violin has the middle to itself
 h.play(40, "ab3+f4:6 ab3+f4 bb3+f4 bb3+eb4 ab3+f4 ab3+f4 bb3+gb4 bb3+eb4", v=(.4, .46, .34))
 v = t.part("violin", level=-1, mute=0.6, press=0.25, hall=-2, sky=-10, pan=0.22)
-v.play(24, "db5:2 f5:1 | bb5:3 | -:1 ab5:1 gb5 | db5:2 -:1 | c5:2 f5:1 | ab5:3 | -:1 gb5:1 eb5 | bb4:2 -:1 | db5:2 f5:1 | bb5:2 db6:1 | eb6:3 | db6:1 a5 -:1 | ab5:3 | f5:2 eb5:1 | bb4:2 db5:1 | eb5:3", v=(.4, .62, .4), up=-12)
+v.play(24, "db5:2 f5:1 | bb5:3 | -:1 ab5:1 gb5 | db5:2 -:1 | c5:2 f5:1 | ab5:3 | -:1 gb5:1 eb5 | bb4:2 -:1 | db5:2 f5:1 | bb5:2 db6:1 | eb6:3 | db6:1 a5 -:1 | ab5:3 | f5:2 eb5:1 | ab4:2 db5:1 | eb5:3", v=(.4, .62, .4), up=-12)
 g = t.part("glass", level=-11, rub=0.01, hall=-4, sky=-8, pan=0.4, spread=0.5)
 g.drops(2, 8, each=5, lo=77, hi=90, v=.3, long=4, grid=1).drops(57, 65, each=6, lo=77, hi=90, v=.28, long=4, grid=1)
 t.tail = 9

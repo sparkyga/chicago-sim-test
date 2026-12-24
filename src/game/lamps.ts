@@ -5,6 +5,9 @@ import { U } from '../render/materials';
 /** Points of the picture that `paint` takes, along each side: 8 m each, over the whole map. */
 export const POINTS = 832;
 
+/** Share of windows with a light behind the ring. Close by 1 is every one of them; houses far away draw fewer and larger lights, which need more to look the same. */
+const WOKEN = 1.9;
+
 /** What a show does to street lamps and windows. Nothing of it changes the day, and a teleport takes all of it away. */
 export class Lamps {
   private tex: Uint8Array | null = null;
@@ -31,7 +34,7 @@ export class Lamps {
   }
 
   /** From here a ring runs outward at so many metres a second. Behind it there is a light in every window. */
-  wake(x: number, z: number, speed = 90) { L.uWake.value.set(x, z, 0.01, 1); this.speed = speed; this.sleepy = null; this.touch(); }
+  wake(x: number, z: number, speed = 90) { L.uWake.value.set(x, z, 0.01, WOKEN); this.speed = speed; this.sleepy = null; this.touch(); }
   /** The lights go out again one by one within so many seconds, each when it likes, until as many are left as the hour wants. */
   sleep(seconds = 12) { if (L.uWake.value.w > 0) this.sleepy = [seconds, 0]; }
   /** How far the ring has come, in metres; 0 without one. */
@@ -50,7 +53,7 @@ export class Lamps {
     if (!this.sleepy) return;
     const s = this.sleepy, k = Math.min(1, (s[1] += dt) / Math.max(0.01, s[0]));
     // A window has a light while its dice show less than the share: at the share of the hour nothing is left to go out.
-    W.w = k >= 1 ? 0 : 1 + (U.uLitP.value - 1) * k;
+    W.w = k >= 1 ? 0 : k < 0.2 ? WOKEN + (1 - WOKEN) * k * 5 : 1 + (U.uLitP.value - 1) * (k - 0.2) * 1.25;
     if (k >= 1) { this.sleepy = null; this.speed = 0; W.z = 0; this.touch(); }
   }
   private touch() { L.uTouched.value = L.uPaintE.value.x > 0 || L.uWake.value.w > 0 || L.uDark.value.w > 0 ? 1 : 0; }

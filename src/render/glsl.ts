@@ -2,12 +2,14 @@
  *  surfaces, street-lamp light and fog. */
 export const LIB = /* glsl */ `
 uniform float uTime, uNight, uWet, uSnow, uIce, uLitP;
-uniform vec3 uSunDir, uSunCol, uSkyTop, uSkyMid, uSkyLow;
-uniform vec2 uFog;
+uniform vec3 uSunDir, uSunCol, uSkyTop, uSkyMid, uSkyLow, uSkyWarm, uTone;
+uniform vec2 uFog, uDawn;
 uniform sampler2D uAux;
 uniform vec4 uGrid;
 /** 1 inside a hand-built room: no rain, snow or street lamps there. */
 float gDry = 0.0;
+/** How much of the open sky reaches this spot: less at the foot of a wall, under a crown, a deck or a car. */
+float gSky = 1.0;
 float h11(float p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
 float h21(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float vnoise(vec2 p) {
@@ -26,8 +28,9 @@ float vnoise3(vec3 p) {
 }
 vec3 skyAt(vec3 d) {
   float h = max(d.y, 0.0);
-  vec3 c = mix(uSkyLow, uSkyMid, smoothstep(0.0, 0.2, h));
-  c = mix(c, uSkyTop, smoothstep(0.12, 0.8, h));
+  float w = 0.5 + 0.5 * dot(d.xz, uDawn); // warm on the side of the sun, cool across from it
+  vec3 c = mix(mix(uSkyLow, uSkyWarm, w * w), uSkyMid, smoothstep(0.0, 0.16 + 0.16 * w, h));
+  c = mix(c, uSkyTop, smoothstep(0.10, 0.75, h));
   float s = max(dot(d, uSunDir), 0.0);
   return c + uSunCol * (0.05 * pow(s, 6.0) + 0.10 * pow(s, 48.0));
 }
@@ -63,6 +66,7 @@ vec3 fogged(vec3 c, vec3 wp) {
   float f = 1.0 - (1.0 - hazeTo(r)) * (1.0 - smoothstep(9000.0, 16000.0, r)); // nothing is left where the world ends
   d /= max(r, 0.001);
   d.y = max(d.y, 0.0) * 0.6;
+  c += uTone * (c * (1.0 - min(c, 1.0))) * (1.0 - gDry);
   return mix(c, linearToOutputTexel(vec4(skyAt(normalize(d + vec3(0.0, 1e-4, 0.0))), 1.0)).rgb, f);
 }
 `;
