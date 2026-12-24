@@ -2,11 +2,12 @@ import * as THREE from 'three';
 import { DISPLAY, M, paint, solid } from '../../game/art';
 import { Builder } from '../../game/builder';
 import { decalMaterial, U } from '../../render/materials';
-import { bodies, parkedDepth, parkedMaterial } from '../../render/bodies';
+import { bodies, CABINS, parkedDepth, parkedMaterial } from '../../render/bodies';
 import type { Room } from '../../render/rooms';
 import { Shape } from '../../world/build/shape';
 import type { World } from '../../world/world';
 import { C } from '../../world/classes';
+import { CARS } from '../../world/palette';
 import { BOX, LINE, type Frame, type Yard } from './places';
 
 /** The yard as one finds it: a bay whose windows were bricked up long ago, a box painted on it more than once, chalk on the asphalt, and somebody's cars. */
@@ -71,7 +72,9 @@ export function draw(w: World, y: Yard, F: Frame): Drawn {
   const cars = new THREE.InstancedMesh(bodies(new THREE.BufferGeometry(), 0), parkedMaterial(), Math.max(1, y.cars.length)), m4 = new THREE.Matrix4(), col = new THREE.Color();
   y.cars.forEach(([u, v, turn], i) => {
     const e = Math.PI / 2 + turn, h = g(u, v); m4.makeRotationY(e).setPosition(u, h, -v); cars.setMatrixAt(i, m4); cars.setColorAt(i, col.set([0x7d1f22, 0xc4c8cb, 0x2f5f86][i % 3]));
-    const c = Math.cos(e), s = Math.sin(e); B.block(([[2.3, 0.91], [2.3, -0.91], [-2.3, -0.91], [-2.3, 0.91]] as const).map(([p, q]): [number, number] => [u + p * c + q * s, -v - p * s + q * c]), h - 0.3, h + 1.43);
+    // Solid as those of the map are: the body, and the cabin on it.
+    const c = Math.cos(e), s = Math.sin(e), { x: X, belt, roof, half } = CABINS[0], L = CARS[0][0] / 2, box = (x0: number, x1: number, w: number, y0: number, y1: number) => B.block([[x1, w], [x1, -w], [x0, -w], [x0, w]].map(([p, q]): [number, number] => [u + p * c + q * s, -v - p * s + q * c]), y0, y1);
+    box(-L, L, half, h - 0.3, h + belt); box((X[0] + X[1]) / 2, (X[2] + X[3]) / 2, half - 0.1, h + belt, h + roof);
   });
   cars.count = y.cars.length; cars.castShadow = cars.receiveShadow = true; cars.customDepthMaterial = parkedDepth(); cars.frustumCulled = false; // its corners are numbers, not places
   // A milk crate beside the line.

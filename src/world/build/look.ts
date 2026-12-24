@@ -41,7 +41,8 @@ export const TOP = { COPING: 0, METAL: 1, STONE: 2, STEP: 3, CURVE: 4, GABLE: 5,
 export const PORCH = { NONE: 0, HOOD: 1, POSTS: 2, PIERS: 3, WIDE: 4, STACK: 5, AWNING: 6, CANOPY: 7, SLAB: 8 } as const;
 /** Bits 0 and 1: 0 nothing, 1 stone band, 2 painted frieze with brackets, 3 corbelled brick under the edge of the roof. Then: bands between the floors,
  *  corners of cut stone, windows of a basement flat, a base of rough stone, a painted advertisement on the side, small air conditioners. */
-export const MARK = { BAND: 1, FRIEZE: 2, CORBEL: 3, BELT: 4, QUOINS: 8, GARDEN: 16, ROUGH: 32, AD: 64, OLD: 128 } as const;
+/** OPEN is for high-rises, which have no garden floor: open balconies, one over the other. */
+export const MARK = { BAND: 1, FRIEZE: 2, CORBEL: 3, BELT: 4, QUOINS: 8, GARDEN: 16, OPEN: 16, ROUGH: 32, AD: 64, OLD: 128 } as const;
 
 /** Limestone, grey stone, cream terra cotta, brownstone, white paint, dark paint, green paint, red sandstone. */
 export const TRIMS = [0xbdb29b, 0xa39f94, 0xcdc2a3, 0x74503f, 0xd9d5ca, 0x35373a, 0x3c5247, 0x8a5242];
@@ -193,6 +194,7 @@ export function lookOf(a: Pack['a'], b: number): Look {
   } else if (st === STYLE.INDUSTRIAL) { L.win = WIN.STEEL; L.head = r(4) < 0.4 ? HEAD.ARCH : HEAD.BRICK; L.trim = 1; L.frame = of(5, 2, 5, 0, 3); L.mark = MARK.CORBEL; L.top = r(6) < 0.3 ? TOP.STEP : TOP.COPING; }
   else if (st === STYLE.CIVIC) { L.win = L.trade === PUBLIC.FIRE ? WIN.SMALL : WIN.TRIPLE; L.head = HEAD.FULL; L.frame = of(5, 1, 4, 0); L.top = TOP.STONE; L.mark = MARK.BAND | MARK.BELT | MARK.QUOINS | MARK.ROUGH; }
   else if (st === STYLE.TOWER_OLD) { L.win = of(4, WIN.TALL, WIN.PAIR); L.trim = of(5, 0, 2, 0); L.frame = of(6, 0, 1, 2); L.top = TOP.STONE; L.mark = MARK.BAND | MARK.ROUGH | (r(9) < 0.5 ? MARK.QUOINS : 0); }
+  else if (st === STYLE.TOWER_CONCRETE || st === STYLE.TOWER_GLASS) { if (st === STYLE.TOWER_GLASS || ((seed & 255) * 0.37) % 1 < 0.6) L.mark = MARK.OPEN; }
   else if (st === STYLE.CHURCH) { L.door = 0.5; L.trim = of(5, 0, 0, 1); L.head = HEAD.ROUND; L.mark = MARK.CORBEL | MARK.ROUGH; if (!pitched) L.top = TOP.GABLE; }
   else if (st === STYLE.GARAGE) { L.win = Math.floor(r(4) * 3); L.frame = Math.floor(dice(seed, 5) * 8); }
   if (era < 1960 && st <= STYLE.STORE) L.mark |= MARK.OLD;
@@ -229,7 +231,7 @@ export function floors(L: Look, shop: boolean, rec: number, H: number, flat = tr
   const st = L.style, top = st === STYLE.FRAME ? 0.4 : 0.8, tall = st === STYLE.INDUSTRIAL || st === STYLE.CIVIC || st === STYLE.BIGBOX ? 5.4 : 4.3;
   if (st === STYLE.CHURCH) return { n: 1, h: Math.max(4, H - L.b0 - 1.4), x: 0 };
   const h = shop ? H - SHOP_H - top : Math.max(2, H - L.b0 - top), n = Math.max(1, rec) - (shop ? 1 : 0);
-  let u = h / Math.max(1, n) > tall ? Math.max(1, Math.round(h / (st === STYLE.TOWER_CONCRETE ? 2.62 : tall - 0.9))) : h / Math.max(1, n) < 2.45 ? Math.max(1, Math.floor(h / 2.7)) : Math.max(1, n);
+  let u = h / Math.max(1, n) > tall ? Math.max(1, Math.round(h / (tall - 0.9))) : h / Math.max(1, n) < 2.45 ? Math.max(1, Math.floor(h / 2.7)) : Math.max(1, n);
   if (shop && h < 2.3) u = 0;
   u = Math.min(u, 60);
   if (!u) return { n: 1, h: Math.max(2.2, h), x: 0 };

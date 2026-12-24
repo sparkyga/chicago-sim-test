@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Sheet } from '../world/build/beyond';
 import { C, PALETTE } from '../world/classes';
 import { lambert, U, WATER } from './materials';
+import { LIGHTS, LIGHTS_AT } from './patch';
 
 /** Materials of the city around the map: its ground, its houses and rows of houses, and the street lamps of the whole city from afar. */
 
@@ -70,7 +71,7 @@ void panes(inout vec3 c, inout vec3 glow, vec3 n, vec3 V, vec2 w, float y, float
   // Too small to draw one by one, they turn into fewer, brighter points.
   float sc = max(1.0, exp2(ceil(log2(max(px, 0.02) * 1.4)))), lit = step(1.0 - uLitP, h21(floor(vec2(u, v)) + sd));
   float far = step(1.0 - uLitP * 0.42, h21(floor(vec2(u, v) / sc) + sd * 1.7)) * smoothstep(0.60, 0.15, length(fract(vec2(u, v) / sc) - 0.5)) * 1.7;
-  glow += vec3(1.0, 0.74, 0.44) * uNight * on * mix(b * lit, mix(0.16 * uLitP, 0.62 * far, 0.8), k) * 0.8 + c * LAMP * uNight * 0.22; // the last: light of the street on the walls
+  glow += vec3(1.0, 0.74, 0.44) * uNight * on * mix(b * lit, mix(0.16 * uLitP, 0.62 * far, 0.8), k) * 0.8 + c * AMBER * uNight * 0.22; // the last: light of the street on the walls
 }
 `;
 
@@ -131,7 +132,8 @@ export function spanMaterial() {
 /** What lights far away share: how big a point is, and how much of it haze and distance leave. Down a straight street many lamps fall into
  *  one spot of the picture. From the air they may add up to a bright line, but seen from the street they would end in a white blot. */
 const LIGHT = /* glsl */ `
-uniform float uNight, uScale, uFrom, uTime, uUp; uniform vec2 uFog; varying vec3 vC;
+uniform float uNight, uScale, uFrom, uTime, uUp; uniform vec2 uFog; uniform vec4 uGrid; varying vec3 vC;
+${LIGHTS_AT}
 void light(vec3 at, vec3 c, float size) {
   vec4 p = viewMatrix * vec4(at, 1.0);
   float r = length(p.xyz), f = 1.0 - exp(-pow(max(r - uFog.x, 0.0) * uFog.y, 1.2)) * (1.0 - smoothstep(9000.0, 16000.0, r)), px = uScale * size / r, least = 1.7 * pow(max(uScale / 370.0, 0.6), 0.8);
@@ -146,7 +148,7 @@ void light(vec3 at, vec3 c, float size) {
 const DOT = 'varying vec3 vC; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(vC * smoothstep(1.0, 0.3, d), 1.0); }';
 const points = (name: string, vertexShader: string) => new THREE.ShaderMaterial({
   name, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: LIGHT + vertexShader, fragmentShader: DOT,
-  uniforms: { uNight: U.uNight, uFog: U.uFog, uTime: U.uTime, uScale: { value: 370 }, uFrom: { value: 70 }, uUp: { value: 0 } },
+  uniforms: { ...LIGHTS, uGrid: U.uGrid, uNight: U.uNight, uFog: U.uFog, uTime: U.uTime, uScale: { value: 370 }, uFrom: { value: 70 }, uUp: { value: 0 } },
 });
 
 /** The street lamps of the whole city as points of light, and red lamps on tall roofs. On the map they sit in the heads of the real ones, which are too small to see from afar. */
@@ -154,7 +156,9 @@ export const lampPoints = () => points('beyond-lamps', `attribute float kind;
   void main() {
     vec4 w = modelMatrix * vec4(position, 1.0);
     float h = fract(sin(dot(w.xz, vec2(12.9898, 78.233))) * 43758.5);
-    light(w.xyz, kind > 0.5 ? vec3(1.0, 0.06, 0.03) * (h < 0.5 ? 1.3 : 0.25 + 1.6 * pow(max(0.0, sin(uTime * 2.1 + h * 40.0)), 3.0)) : h < 0.72 ? vec3(1.0, 0.62, 0.30) : vec3(1.0, 0.84, 0.62), kind > 0.5 ? 2.6 : 1.5);
+    vec3 c = h < 0.72 ? vec3(1.0, 0.62, 0.30) : vec3(1.0, 0.84, 0.62);
+    if (uTouched > 0.0 && kind < 0.5) c = lampAt(c, paintAt(w.xz)) * (1.0 - darkAt(w.xz));
+    light(w.xyz, kind > 0.5 ? vec3(1.0, 0.06, 0.03) * (h < 0.5 ? 1.3 : 0.25 + 1.6 * pow(max(0.0, sin(uTime * 2.1 + h * 40.0)), 3.0)) : c, kind > 0.5 ? 2.6 : 1.5);
   }`);
 
 /** Cars on the expressways and main streets at night: white where they come towards the eye, red where they go away. They move along their stretch of road by themselves. */

@@ -10,8 +10,8 @@ import type { Post } from '../../world/collision';
 import { sweptMesh } from '../hunt/keys';
 import { runs, wrap, type Status } from './run';
 
-/** The space on Newport Avenue, 8 m between two parked cars, and where the wind left the chair. */
-export const SPOT = { x: -1040.85, z: -2708.48, a: 0.02 }, BLOWN = { x: -979.6, z: -2699.3 };
+/** The space on Newport Avenue, 7.5 m between two parked cars, and where the wind left the chair. */
+export const SPOT = { x: -1044.35, z: -2708.35, a: 0.02 }, BLOWN = { x: -979.6, z: -2699.3 };
 /** The heaps of shoveled snow around the space: gone while it is July there (see july.ts). */
 export const HEAPS = { away: false };
 const ID = 'dibs', NAME = 'Dibs', FT = 3.28084;
