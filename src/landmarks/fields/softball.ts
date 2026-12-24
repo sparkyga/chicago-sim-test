@@ -11,8 +11,9 @@ import { follow, type Met } from '../baseball/catch';
 import { Crew, type Fielder, type Post } from '../baseball/crew';
 import { ball as ballShape, dye, GOLD, snowy, Trail, Words } from '../baseball/cues';
 import { both, Eye, type Shot } from '../baseball/eye';
+import { glance } from '../baseball/shots';
 import { FEET, halved, STEP, step, STUFF, tamed, type Ball } from '../baseball/flight';
-import { frame } from '../baseball/frame';
+import { frame, own } from '../baseball/frame';
 import { DOTS, overhead } from '../baseball/picture';
 import { ahead, back, BIGGER, Plate, type Diamond, type Outcome } from '../baseball/plate';
 import { Radio } from '../baseball/radio';
@@ -303,16 +304,24 @@ export class Softball {
     while (this.ghosts.length < want.length) this.ghosts.push({ p: this.people.add({ x: 0, y: 0, z: 0, folk: GHOST, scale: 0.98, phase: 0.3 * this.ghosts.length }), at: 1, to: 1, gone: 0 });
     this.ghosts.forEach((q, i) => { q.at = q.to = want[i]; q.gone = 0; q.p.hidden = false; this.put(q, 0); });
   }
+  /** The way from base `i` to the next one, `u` from 0 to 1. The last one bends round whoever is still standing in the box, and goes on past the plate. */
+  private lane(i: number, u: number): [number, number] {
+    const B = [[0, 0] as [number, number], ...bags(this.field)], [a, b] = [B[i], B[i + 1]], s = this.plate.side, k = min(1, u), past = max(0, u - 1) * this.field.base, bend = i === 3 ? soft(0.6, 0.88, u) * (1 - soft(0.92, 1, u)) : 0;
+    return [mix(a[0], b[0], k) + 1.25 * bend - 0.5 * past, mix(a[1], b[1], k) + (i === 3 ? 0.25 * s * soft(0.9, 1, u) : 0) + 0.8 * s * past];
+  }
   private put(q: Ghost, v: number) {
-    const B = [[0, 0] as [number, number], ...bags(this.field)], i = min(3, Math.floor(q.at)), k = q.at - i, [a, b] = [B[i], B[i + 1]], lead = v || i > 3 ? 0 : 0.9, e = Math.sqrt(1 / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2)), u = k + (k ? 0 : lead * e), [x, z] = ahead(this.d, mix(a[0], b[0], u), mix(a[1], b[1], u)), p = q.p;
+    const i = min(3, Math.floor(q.at)), k = q.at - i, u = k || (v || i > 3 ? 0 : 0.9 / this.field.base), [f, r] = this.lane(i, u), [x, z] = ahead(this.d, f, r), p = q.p;
     p.x = x; p.z = z; p.y = this.d.y(x, z); p.mode = v ? 'walk' : 'stand'; p.speed = v;
-    if (v) { const [tx, tz] = ahead(this.d, ...b); p.yaw = atan2(p.x - tx, p.z - tz); } else p.yaw = atan2(p.x - this.d.x, p.z - this.d.z);
+    if (v) { const [tx, tz] = ahead(this.d, ...this.lane(i, u + 0.02)); p.yaw = atan2(p.x - tx, p.z - tz); } else p.yaw = atan2(p.x - this.d.x, p.z - this.d.z);
     p.look = v ? null : this.ball;
   }
   private haunting(dt: number) {
     for (const q of this.ghosts) {
-      if (q.at < q.to) { q.at = min(q.to, q.at + dt / 2.7); this.put(q, q.at < q.to ? this.field.base / 2.7 : 0); }
-      if (q.at >= 4 && !q.p.hidden && (q.gone += dt) > 0.5) q.p.hidden = true; // through the plate, and gone
+      if (q.at < q.to) { q.at = min(q.to, q.at + dt / 2.7); this.put(q, q.at < q.to || q.at >= 4 ? this.field.base / 2.7 : 0); }
+      if (q.at < 4 || q.p.hidden) continue;
+      // Through the plate, a few steps, and gone.
+      q.gone += dt; q.at = 4 + q.gone / 2.7; this.put(q, this.field.base / 2.7);
+      if (q.gone > 0.5) { q.p.hidden = true; this.g.fx.burst(q.p.x, q.p.y + 1, q.p.z, 9, 0.9, { size: 0.12, life: 0.5, color: 0xe4ebf2, alpha: 0.55 }); }
     }
   }
 
@@ -347,7 +356,10 @@ export class Softball {
   }
   private pose(dt: number) {
     const k = this.still > 0 ? 0 : this.slow > 0 ? dt * 0.3 : dt, f = this.what, { plate } = this;
-    plate.first = this.first && (this.phase === 'ready' || this.phase === 'windup' || this.phase === 'pitch');
+    // Through one's own eyes until the ball is away. The bases are seen from above, or nobody would know when to run.
+    const eyes = this.first && this.phase !== 'hero' && this.phase !== 'over' && (this.phase !== 'play' || this.since < 0.45);
+    if (plate.first && !eyes) this.eye.cut();
+    plate.first = eyes; own(eyes && (this.phase === 'pitch' || this.phase === 'play'));
     if ((this.phase !== 'play' && this.phase !== 'call') || !f || f.call === 'foul' || f.call === 'homer' || f.call === 'windows' || this.since < 0.32) { plate.pose(k); return; }
     // Off to first, and on round the bases as far as it is safe.
     const L = this.legs, T = this.since, was = [L.f, L.r], stop = f.call === 'caught' ? 1 : this.goal, u = this.ran(T, stop), [F, R] = this.path(u, stop), first = L.v === 0 && u < 0.2;
@@ -378,16 +390,19 @@ export class Softball {
   private spot(f: number, r: number, up: number) { const [x, z] = ahead(this.d, f, r); return { x, y: this.d.y(this.d.x, this.d.z) + up, z }; }
   private shot(cam: THREE.PerspectiveCamera): Shot {
     const { plate, d, ball: b } = this, a = cam.aspect, s = plate.side, tall = a < 0.9, w = min(1.35, max(1, 1.6 / a)), small = this.g.hud.touch || innerHeight < 500, spot = (f: number, r: number, up: number) => this.spot(f, r, up), T = this.since;
-    if (this.phase === 'hero') return tall ? { eye: spot(6.4, -2.6 * s, 1.15), at: spot(0.5, -0.9 * s, 1.05), fov: 44, rate: 3 } : { eye: spot(5.5, -2.6 * s, 1.1), at: spot(0.4, -0.75 * s, 1.35), fov: 34 * w, rate: 3 };
+    // Not on the way from third base, where the ghosts come in.
+    if (this.phase === 'hero') return tall ? { eye: spot(6.6, -0.6 * s, 1.15), at: spot(0.5, -0.9 * s, 1.05), fov: 44, rate: 3 } : { eye: spot(5.8, -0.5 * s, 1.1), at: spot(0.4, -0.8 * s, 1.35), fov: 34 * w, rate: 3 };
     if (this.phase === 'over') return tall ? { eye: spot(5.4, 0.4 * s, 1.3), at: spot(0, -1.1 * s, 0.1), fov: 46, rate: 2 } : { eye: spot(5.2, -0.1, 1.25), at: spot(0.2, -1.05 * s - (small ? 2.6 : 1.5), 1.05), fov: 36 * w, rate: 2 };
-    if (plate.first) { const e = plate.eyes(); return { eye: { x: e.x, y: e.y, z: e.z }, at: spot(11.6, 0.4 * s, 1.0), fov: tall ? 72 : 60, rate: 16, turn: 12 }; }
+    if (plate.first) { const e = plate.eyes(), look = plate.gaze(), rest = glance(e, spot(11.6, 0.4 * s, 1.0), look); return { eye: { x: e.x, y: e.y, z: e.z }, at: b && this.phase === 'play' ? this.mid(rest, { x: b.x, y: max(b.y, d.y(b.x, b.z) + 0.5), z: b.z }, soft(0.12, 0.4, T)) : rest, fov: tall ? 72 : 60, rate: 16, turn: look ? 22 : 12 }; }
     const bat: Shot = tall ? { eye: spot(-7.7, 0.3 * s, 2.3), at: spot(11.6, -0.4 * s, small ? 0.2 : 0.6), fov: 40, rate: 5, turn: 8 } : { eye: spot(-7.6, 0.5 * s, 2.0), at: spot(11.6, -0.3 * s, small ? 1.0 : 1.35), fov: 33 * w, rate: 5, turn: 8 };
     if (this.phase !== 'play' || !b || !this.what) return this.phase === 'call' ? { ...bat, eye: this.eye.pos.clone(), at: spot(11.6, 0, 1.2) } : bat;
     // Fly balls against the sky, everything else from high up behind the plate, where one sees runner, ball and bases.
-    const [, R] = back(d, this.lands.x, this.lands.z), over = tall ? { eye: spot(-15, 0, 17), at: spot(13.5, 0, 0) } : { eye: spot(-10.5, 0, 10.5), at: spot(13.2, 0, 0) }, k = this.long ? soft(this.lands.t - 0.5, this.lands.t + 0.3, T) : soft(0.35, 1.1, T);
-    if (this.what.call === 'homer' || this.what.call === 'windows' || (this.long && k < 0.02)) { const eye = this.mid(bat.eye, spot(-6, R > 0 ? -9 : 9, 6.2), soft(0, 1, T)), q = both(eye, b, { x: this.lands.x, y: d.y(this.lands.x, this.lands.z) + (this.yard.homer ? 1.5 : 1), z: this.lands.z }, a, tall ? 30 : 20 * w, tall ? 70 : 52); return { eye, at: q.at, fov: mix(bat.fov, q.fov, soft(0, 0.35, T)), rate: 6, turn: mix(6, 11, soft(0, 0.6, T)), lens: 7 }; }
+    const [, R] = back(d, this.lands.x, this.lands.z), side = spot(-6, R > 0 ? -9 : 9, 6.2), over = tall ? { eye: spot(-15, 0, 17), at: spot(13.5, 0, 0) } : { eye: spot(-10.5, 0, 10.5), at: spot(13.2, 0, 0) }, k = this.long ? soft(this.lands.t - 0.5, this.lands.t + 0.3, T) : soft(0.35, 1.1, T);
+    if (this.what.call === 'homer' || this.what.call === 'windows' || (this.long && k < 0.02)) { const eye = this.mid(bat.eye, side, soft(0, 1, T)), q = both(eye, b, { x: this.lands.x, y: d.y(this.lands.x, this.lands.z) + (this.yard.homer ? 1.5 : 1), z: this.lands.z }, a, tall ? 30 : 20 * w, tall ? 70 : 52); return { eye, at: q.at, fov: mix(bat.fov, q.fov, soft(0, 0.35, T)), rate: 6, turn: mix(6, 11, soft(0, 0.6, T)), lens: 7 }; }
     const fov = tall ? 64 : 41 * w, mine = this.ran(T, this.goal) > 0.2 ? 0.25 : 0, [lx, lz] = ahead(d, this.legs.f, this.legs.r);
-    return { eye: this.mid(bat.eye, over.eye, k), at: this.mid(this.mid(bat.at, over.at, k), { x: mix(b.x, lx, 0.5), y: over.at.y, z: mix(b.z, lz, 0.5) }, k * mine), fov: mix(bat.fov, fov, k), rate: 4, turn: 6, lens: 4 };
+    // From behind the plate it goes forward and up like a crane, round the hood of the backstop; from the side of a fly ball it is above that already.
+    const top = tall ? spot(-2.6, 0, 9) : spot(-2.6, 0, 6.8), up = this.long ? this.mid(side, over.eye, k) : this.mid(this.mid(bat.eye, top, k), this.mid(top, over.eye, k), k);
+    return { eye: up, at: this.mid(this.mid(bat.at, over.at, k), { x: mix(b.x, lx, 0.5), y: over.at.y, z: mix(b.z, lz, 0.5) }, k * mine), fov: mix(bat.fov, fov, k), rate: 4, turn: 6, lens: 4 };
   }
   private mid(a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }, k: number) { return { x: mix(a.x, b.x, k), y: mix(a.y, b.y, k), z: mix(a.z, b.z, k) }; }
 }

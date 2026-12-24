@@ -3,3 +3,5 @@ body.atbat .hud :is(.tl, .tr, .mini, .xp, .gains, .hintline, .dot) { display: no
 /* Held upright, a phone has room for messages over the stands: lower down are the batter and the plate. */
 @media (orientation: portrait) { body.atbat.is-touch .hud:not(:has(.ask:not([hidden]))):not(:has(.result:not([hidden]))) .mid { bottom: auto; top: calc(82px + env(safe-area-inset-top)); } }
 body.atbat:not(.is-touch) .hud:not(:has(.ask:not([hidden]))) .mid { left: 18px; bottom: 18px; transform: none; justify-items: start; width: min(420px, 40vw); }
+body.atbat .ride { transition: opacity .15s; }
+body.atbat.eyes:not(.is-touch) .ride { opacity: 0; }

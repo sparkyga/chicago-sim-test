@@ -11,7 +11,7 @@ import type { Crew, Fielder } from './crew';
 import { ball as ballShape, dye, GOLD, snowy, Trail, Words } from './cues';
 import { Eye, type Shot } from './eye';
 import { carry, FEET, halved, MPH, STEP, step, tamed, type Ball } from './flight';
-import { frame } from './frame';
+import { frame, own } from './frame';
 import { DOTS, overhead } from './picture';
 import { ahead, back, BIGGER, Plate, type Outcome } from './plate';
 import { Radio } from './radio';
@@ -492,7 +492,7 @@ export class Batting {
       if (f.long && !f.homer && !f.touched && f.t > 0.6) S.put(3 + i, f.x, V.flat(f.x, f.z) + 0.05, f.z, 1.3, 0.55 * soft(0.6, 1.1, f.t));
     });
   }
-  private pose(dt: number) { this.plate.first = this.first && this.phase !== 'over'; this.plate.pose(this.still > 0 ? 0 : this.slow > 0 ? dt * 0.3 : dt); }
+  private pose(dt: number) { this.plate.first = this.first && this.phase !== 'over'; own(this.first && (this.phase === 'pitch' || this.phase === 'play' || this.phase === 'run')); this.plate.pose(this.still > 0 ? 0 : this.slow > 0 ? dt * 0.3 : dt); }
   private view(dt: number, cam: THREE.PerspectiveCamera) {
     const { plate, phase, latest } = this, s: Scene = { phase, t: this.t, side: plate.side, first: this.first && phase !== 'over', eyes: plate.eyes(), gaze: this.first ? plate.gaze() : null, fly: latest?.on ? latest : null, cut: this.cutTo, small: this.g.hud.touch || innerHeight < 500 };
     this.eye.go(shot(this.V, s, cam.aspect), dt * (this.still > 0 ? 0.25 : this.slow > 0 ? 0.5 : 1), cam, this.cutTo ? undefined : this.V.flat);
