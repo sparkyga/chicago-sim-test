@@ -64,7 +64,7 @@ export class Show {
     this.from = Math.ceil((this.beat + BEFORE) / 2) * 2;
     this.score.rewind(-2);
     const T0 = (this.from - this.beat) / PER, eye = new THREE.Vector3(), k = (t: number) => ease(t, 0.6, 3.2) * (1 - ease(t, T0 + LENGTH + 0.7, T0 + LENGTH + 2.2));
-    show(g, {
+    const act = show(g, {
       x, y, z, yaw, h: 0.45, title: 'Dryer No. 7', leave: 'Leave', length: T0 + LENGTH + 3.6,
       pose: (t) => { const p = seated(0.45, -0.3 * k(t)); p.look = 0.12 - 0.1 * k(t); return p; },
       update: (dt, t) => { this.sat = t; this.beat += dt * PER; const n = this.turns!; if (n >= TURNS && this.after === null) this.end(); if (n > -0.1) this.score.play(Math.min(n, TURNS + 1)); if (n < 0) this.hands?.film.warm(); },
@@ -81,6 +81,7 @@ export class Show {
       },
       done: () => { this.sat = null; this.from = null; this.fallen = Math.floor(this.beat * 2 + 0.24); this.loud = 0; if (this.waiting && this.after === null) this.after = 0; }, // left in the middle of a second time: the pair is still in there
     });
+    act.game = 'dryer'; // as with a small game: news waits, and a phone has its screen for the picture
     this.loud = 1; P.pitch = up;
     // One's own outline for the dark glass, taken once the figure has sat down.
     const H = this.hands; if (H) { H.film.outline = null; setTimeout(() => { if (this.sat !== null && this.hands === H) void mirror(g, B.world(ROOM.x1 - 0.1, SEVEN.y - 0.1, SEVEN.z)).then((o) => { H.film.outline = o; }); }, 700); }

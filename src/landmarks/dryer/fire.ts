@@ -37,6 +37,8 @@ const sampler = (p: Pen) => p.kept('sampler', (q) => {
 /** Finished portraits of the guests, eyes open and eyes shut, facing right. */
 const SW = 150, SH = 170;
 const portrait = (p: Pen, kind: number, shut: boolean) => p.kept(`guest${kind}${shut}`, (q) => { const [body, tip] = WARDROBE[kind]; sock(q, { ...SOCK_AT_REST, x: 48, y: 160, s: 0.98, nod: 0.02 + 0.2 * (kind % 3) / 2, leg: 0.9 + 0.2 * ((kind * 5) % 4) / 3, curl: 0.12, shut: shut ? 1 : 0 }, { body, tip, eye: '#2b2350' }, 7); }, SW, SH);
+/** Portraits take their time. The film has them painted one by one before it begins. */
+export const SITTINGS = WARDROBE.flatMap((_, i) => [false, true].map((shut) => (p: Pen) => { portrait(p, i, shut); }));
 /** Draws them all. `mind` turns their heads: 1 to the fire, -1 to the one who came in from the left; `nods` shakes them. */
 function company(p: Pen, b: number, o: { from?: number; to?: number; shake?: number; hop?: number; stare?: boolean } = {}) {
   const { c } = p;

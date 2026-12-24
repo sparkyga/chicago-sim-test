@@ -73,8 +73,10 @@ export function dryer(g: Game) {
     show.meet({ room: lamps, walk, on, film, glass, doors: F.doors, drum, pair, pool, blinds: F.blinds, paper: F.paper });
     let ajar = 0;
     return B.built({
+      waits: () => F.later.length > 0,
       extra: [art.mesh(), F.stacks, F.doors, F.washers, F.tubes, F.blinds, F.paper, F.leaf, glass, drum, pair, pool, cork], rooms: [lamps, walk],
       update: (dt, dist) => {
+        if (F.later.length) { F.later.shift()!(); if (!F.later.length) art.map.needsUpdate = true; }
         show.update(dt, dist);
         if (show.waiting) fresh = true; if (fresh && dist > 45 && !show.waiting) fresh = false;
         if (dist > 12 || !fresh) { const k = cards().key; if (k !== key) { key = k; pinned((sheet.image as HTMLCanvasElement).getContext('2d')!, 560, 412); sheet.needsUpdate = true; } }

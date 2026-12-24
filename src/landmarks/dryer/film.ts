@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { cos, floor, INK, max, MID, min, Pen, PI, sin } from './cloth';
 import { mittens, passing, swallowed } from './deep';
-import { cards, match, trap } from './fire';
+import { cards, match, SITTINGS, trap } from './fire';
 import { below, gone, pair, title } from './line';
 import { manners, rain, umbrellas, waves } from './sea';
 import { apart, finish, together } from './snow';
@@ -14,6 +14,9 @@ export const TITLE = 'THE OTHER SOCK', TURNS = 17, BEATS = 8, BPM = 90, TURN = (
 const FIN = 3.4;
 type Scene = (p: Pen, b: number) => void;
 const SCENES: Scene[] = [title, pair, gone, below, waves, manners, umbrellas, rain, mittens, passing, swallowed, match, cards, trap, apart, together, finish];
+
+/** What `warm` does, a little at a time: the portraits, then every scene at four of its places. */
+const JOBS: ((p: Pen) => void)[] = [...SITTINGS, ...SCENES.flatMap((s) => [0.6, 3.3, 5.4, 7.4].map((b) => (p: Pen) => s(p, b)))];
 
 /** The fin: a steel blade that turns with the drum, far below the picture. `a` is its angle, 0 upright. */
 const HUB = 700;
@@ -65,7 +68,7 @@ export class Film {
   off() { const { pen: p } = this, { c } = p; this.last = -1e9; p.begin(0); const g = c.createRadialGradient(MID, MID + 60, 20, MID, MID, 262); g.addColorStop(0, '#39434c'); g.addColorStop(1, '#12171c'); c.fillStyle = g; c.fillRect(0, 0, 512, 512); c.strokeStyle = 'rgba(230,242,250,0.42)'; c.lineWidth = 16; c.beginPath(); c.arc(MID, MID, 200, 3.5, 4.3); c.stroke(); c.lineWidth = 10; c.beginPath(); c.arc(MID, MID, 200, 4.45, 4.6); c.stroke(); this.map.needsUpdate = true; }
   private ghost: Pen | null = null; private warmed = 0;
   /** Cut and sew what later pictures need, a little per call, so that none of them has to wait for it. True when all is ready. */
-  warm(): boolean { const n = SCENES.length * 4; if (this.warmed >= n) return true; const i = this.warmed++, p = (this.ghost ??= this.pen.shadow()); p.begin(0); SCENES[i >> 2](p, [0.6, 3.3, 5.4, 7.4][i % 4]); return false; }
+  warm(): boolean { const i = this.warmed; if (i >= JOBS.length) return true; this.warmed++; const p = (this.ghost ??= this.pen.shadow()); p.begin(0); JOBS[i](p); return false; }
 
   /** Picture number f. */
   picture(f: number) {

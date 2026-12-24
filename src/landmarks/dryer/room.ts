@@ -63,11 +63,11 @@ export function hanging(p: Pen, kind: Kind, i: number): HTMLCanvasElement { retu
 /** Lamps whose light can be switched. */
 export const tubes = (on: { value: number }) => { const m = lambert({ name: 'tube', uniforms: { uOn: on }, fHead: 'uniform float uOn;', color: 'diffuseColor.rgb = vec3(0.86, 0.90, 0.90);\nglow = vec3(0.90, 0.97, 1.0) * 1.45 * uOn;', glow: '' }); m.userData.own = true; return m; };
 
-export interface Fittings { stacks: THREE.InstancedMesh; doors: THREE.InstancedMesh; washers: THREE.InstancedMesh; tubes: THREE.Mesh; blinds: THREE.Mesh; paper: THREE.Mesh; leaf: THREE.Mesh }
+export interface Fittings { stacks: THREE.InstancedMesh; doors: THREE.InstancedMesh; washers: THREE.InstancedMesh; tubes: THREE.Mesh; blinds: THREE.Mesh; paper: THREE.Mesh; leaf: THREE.Mesh; /** Painting that can wait: one at a time, one for a frame. */ later: (() => void)[] }
 
 /** Everything in the laundry that stands still. */
 export function room(B: Builder, art: Prints, pen: Pen, on: { value: number }, striped: boolean): Fittings {
-  const S = B.draw, W = new Face(S, ROOM.x0, 0, S1, 0, -1), A = new Face(S, 0, 0, N, 1, 0), up = ROOM.top, x0 = ROOM.x0, x1 = ROOM.x1, r = dice(77);
+  const later: (() => void)[] = [], S = B.draw, W = new Face(S, ROOM.x0, 0, S1, 0, -1), A = new Face(S, 0, 0, N, 1, 0), up = ROOM.top, x0 = ROOM.x0, x1 = ROOM.x1, r = dice(77);
   // Floor, walls with tiles to the elbow, ceiling with its seams.
   B.floor(-0.1, Z0, x1 + 0.7, Z1, 0, 0xc9cfc0, M.TILE, 0.3);
   const walls: [Face, number, number][] = [[A, x0, x1], [new Face(S, 0, 0, S1, -1, 0), -x1, -x0]];
@@ -117,7 +117,7 @@ export function room(B: Builder, art: Prints, pen: Pen, on: { value: number }, s
 
   // The line of those who wait, over the washers on the north wall.
   { const a = WASH.x - 0.55, b = WASH.x + 4.35, v = (u: number) => 2.16 - 0.08 * Math.sin(((u - a) / (b - a)) * PI), pts: P3[] = Array.from({ length: 13 }, (_, i) => { const u = a + ((b - a) * i) / 12; return A.p(u, v(u), 0.22); }); rod(S, pts, 0.006, 0xf3e6c4, 0, 5); for (const u of [a, b]) A.bar(u - 0.03, 2.12, u + 0.03, 2.2, 0, 0.24, STEEL);
-    HUNG.forEach((k, i) => { const u = a + 0.24 + (i * (b - a - 0.48)) / (HUNG.length - 1), w = 0.33, h = 0.468, y = v(u); if (k && (i !== STRIPED || striped)) art.on(A, art.paint(120, 170, (c) => c.drawImage(hanging(pen, k, i), 0, 0, 120, 170)), u - w / 2, y - h + 0.03, u + w / 2, y + 0.03, 0.2 + (i % 2) * 0.012); for (const e of [-0.006, 0.012]) A.bar(u + e - 0.004 - (i % 2 ? 0.055 : -0.055) * 0.8, y - 0.035, u + e + 0.004 - (i % 2 ? 0.055 : -0.055) * 0.8, y + 0.035, 0.214, 0.238, 0xe3b26a); });
+    HUNG.forEach((k, i) => { const u = a + 0.24 + (i * (b - a - 0.48)) / (HUNG.length - 1), w = 0.33, h = 0.468, y = v(u); if (k && (i !== STRIPED || striped)) art.on(A, art.paint(120, 170, (c) => { const at = c.getTransform(); later.push(() => { c.save(); c.setTransform(at); c.drawImage(hanging(pen, k, i), 0, 0, 120, 170); c.restore(); }); }), u - w / 2, y - h + 0.03, u + w / 2, y + 0.03, 0.2 + (i % 2) * 0.012); for (const e of [-0.006, 0.012]) A.bar(u + e - 0.004 - (i % 2 ? 0.055 : -0.055) * 0.8, y - 0.035, u + e + 0.004 - (i % 2 ? 0.055 : -0.055) * 0.8, y + 0.035, 0.214, 0.238, 0xe3b26a); });
     A.bar(WASH.x + 0.55, 2.36, WASH.x + 3.2, 2.74, 0, 0.03, DARK); art.on(A, art.paint(390, 54, (c, w, h) => { c.fillStyle = '#fbf6e2'; c.fillRect(-4, -4, w + 8, h + 8); words(c, 'SOCKS WITHOUT A PARTNER. BE PATIENT.', w / 2, h / 2, w * 0.95, h * 0.62, '#1f3550', 800); }), WASH.x + 0.58, 2.38, WASH.x + 3.17, 2.72, 0.035); }
   // What it costs, over the washers on the other side.
   { const F = walls[1][0], u = -(WASH.x + 1.8); F.bar(u - 0.86, 1.62, u + 0.86, 2.62, 0, 0.03, DARK); art.on(F, art.paint(330, 190, (c, w, h) => { c.fillStyle = '#23304f'; c.fillRect(-4, -4, w + 8, h + 8); const L = [['WASH', '3.00'], ['DRY', '.25'], ['STARING', 'FREE']]; L.forEach(([l, p], i) => { const y = h * (0.2 + 0.3 * i); c.font = `800 ${h * 0.24}px ${DISPLAY}`; c.textBaseline = 'middle'; c.fillStyle = '#fbf6e2'; c.textAlign = 'left'; c.fillText(l, w * 0.06, y); c.fillStyle = i === 2 ? '#f2b63a' : '#8ad2ea'; c.textAlign = 'right'; c.fillText(p, w * 0.94, y); if (i < 2) { c.fillStyle = 'rgba(251,246,226,0.25)'; c.fillRect(w * 0.06, y + h * 0.145, w * 0.88, 2); } }); }), u - 0.83, 1.65, u + 0.83, 2.59, 0.035); }
@@ -133,7 +133,7 @@ export function room(B: Builder, art: Prints, pen: Pen, on: { value: number }, s
   const paper = panel(paint(330, 116, (c, w, h) => note(['SUN FADES COLORS'], '#fbf6e2', '#b3231c')(c, w, h)), 0.98, 0.34, 0, true); paper.rotation.y = PI; paper.position.set(0.2, 1.2, 34.0);
   const Q = new Shape(), D = new Face(Q, 0, 0, 0, 0, 1), dw = DOOR.w - 0.06; for (const [a, b, c, d] of [[0, 0.03, 0.08, 2.16], [dw - 0.08, 0.03, dw, 2.16], [0.08, 0.03, dw - 0.08, 0.2], [0.08, 2.06, dw - 0.08, 2.16], [0.08, 0.98, dw - 0.08, 1.06]]) { D.bar(a, b, c, d, -0.02, 0.02, 0xb9c0c4); D.back(a, b, c, d, -0.02, 0xb9c0c4); } D.bar(dw - 0.2, 0.86, dw - 0.05, 1.18, 0.02, 0.05, CHROME);
   const leaf = new THREE.Mesh(geometry(Q.done()), PROP); leaf.position.set(0.18, 0, DOOR.z - DOOR.w / 2 + 0.03);
-  return { stacks, doors, washers, tubes: lamps, blinds, paper, leaf };
+  return { stacks, doors, washers, tubes: lamps, blinds, paper, leaf, later };
 }
 /** Where the glass of the street front ends and the wall inside goes on. */
 const HEADS = 2.7;
