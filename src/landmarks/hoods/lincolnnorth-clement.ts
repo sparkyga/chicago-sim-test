@@ -3,14 +3,15 @@ import type { Shape } from '../../world/build/shape';
 import { corbels, path, planks, ring } from '../exteriors/arches';
 import { core, rect, span } from '../exteriors/churches';
 import { railing, type Kit, type Place } from '../exteriors/kit';
-import { arc, knob, lancet, steps } from '../exteriors/masonry';
+import { arc, knob, steps } from '../exteriors/masonry';
 import { bar, cross, pitched, roofed, stage } from '../exteriors/roofs';
+import { slim } from './lincolnnorth-schools';
 
 /** St. Clement, 1918, after photos from the front, the northwest and above: a cross of pale limestone with a green dome, two square belfries under black tiles, a rose of
  *  twelve petals in three of its gables, three doors under small gables of their own, and a round choir with a lower ring about it. The outline is the measured one; heights are
  *  read off the photos and fit the 27.9 m of the survey, which are the cross. The east side follows the west side. */
 const ST = M.STONE, CUT = M.CONCRETE, G = M.GLOSS, Q = Math.PI / 2, TAU = Math.PI * 2;
-const STONE = 0xcfc7b6, TRIM = 0xdcd5c5, TILE = 0x3d4348, COPPER = 0x86ab94, RIB = 0x6f9a87, DARK = 0x262c33, BLUE = 0x3c4a63, WOOD = 0x4a3026;
+const STONE = 0xcfc7b6, TRIM = 0xdcd5c5, TILE = 0x3d4348, COPPER = 0x86ab94, RIB = 0x6f9a87, DARK = 0x262c33, WOOD = 0x4a3026;
 /** Middle of the front, ground and turn: +x points out of the front, to the south. */
 export const AT: [number, number, number, number] = [319.98, 7.45, -894.97, -Q + 0.0417];
 /** Towers, nave, transept, crossing, choir. */
@@ -18,22 +19,22 @@ const TW = 4.4, TZ = 6.1, NAVE = 7.6, CX = -26.1, ARM = 13.2, HALF = 8.2, CUBE =
 
 /** Rose window: a deep moulded ring with twelve blocks on it, twelve petals on little columns round a hub. */
 function rose(D: Shape, x: number, y: number, z: number, r: number) {
-  D.disc(x + 0.02, y, z, r, 24, BLUE, M.TAIL); D.disc(x + 0.03, y, z, r * 0.97, 24, 0x4d5c70, M.WINDOW);
-  arc(D, x, y, z, r, r + 0.32, 0.16, TRIM, CUT, 0, TAU, 24); arc(D, x, y, z, r + 0.32, r + 0.62, 0.34, STONE, CUT, 0, TAU, 24); arc(D, x, y, z, r + 0.62, r + 0.74, 0.42, TRIM, CUT, 0, TAU, 24);
+  D.disc(x + 0.03, y, z, r, 20, 0x4d5c70, M.WINDOW);
+  arc(D, x, y, z, r, r + 0.32, 0.16, TRIM, CUT, 0, TAU, 24); arc(D, x, y, z, r + 0.32, r + 0.62, 0.34, STONE, CUT, 0, TAU, 24);
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * TAU, P = (e: number, t = a): number[] => [x + 0.14, y + Math.sin(t) * e, z + Math.cos(t) * e];
     D.beam(P(r * 0.2), P(r * 0.62), 0.13, TRIM); if (!(i % 3)) { const [bx, by, bz] = P(r + 0.47); D.box(bx + 0.22, by, bz, 0.2, 0.3, 0.3, TRIM); }
-    const m = a + TAU / 24, [, my, mz] = P(r * 0.68, m), k = r * 0.68 * Math.sin(TAU / 24) * 0.98; arc(D, x + 0.06, my, mz, k, k + 0.12, 0.1, TRIM, 0, m - Q - 0.25, m + Q + 0.25, 7);
+    const m = a + TAU / 24, [, my, mz] = P(r * 0.68, m), k = r * 0.68 * Math.sin(TAU / 24) * 0.98; arc(D, x + 0.15, my, mz, k, k + 0.13, 0, TRIM, 0, m - Q - 0.25, m + Q + 0.25, 5);
   }
-  arc(D, x, y, z, r * 0.13, r * 0.23, 0.18, TRIM, CUT, 0, TAU, 12); arc(D, x, y, z, r * 0.94, r, 0.12, TRIM, 0, 0, TAU, 24);
+  arc(D, x + 0.17, y, z, 0, r * 0.22, 0, TRIM, CUT, 0, TAU, 10);
 }
 /** Coping of a gable: a slab, with steps of little blocks hanging under it, and a stone cross in a ring on top. */
 function gable(D: Shape, x: number, half: number, y0: number, y1: number, top = true) {
-  for (const s of [1, -1]) { bar(D, [x, y0, s * half], [x, y1, 0], 0.5, TRIM, CUT); const n = Math.round(half / 0.62); for (let i = 0; i < n; i++) { const e = (i + 0.6) / n; D.box(x + 0.08, y0 + (y1 - y0) * (1 - e) - 0.72, s * half * e, 0.3, 0.5, 0.32, TRIM, 0, 'k'); } bar(D, [x - 0.02, y0 - 1, s * half], [x - 0.02, y1 - 1, 0], 0.2, TRIM); }
+  for (const s of [1, -1]) { bar(D, [x, y0, s * half], [x, y1, 0], 0.5, TRIM, CUT); const n = Math.round(half / 0.95); for (let i = 0; i < n; i++) { const e = (i + 0.6) / n; D.box(x + 0.08, y0 + (y1 - y0) * (1 - e) - 0.72, s * half * e, 0.3, 0.5, 0.42, TRIM, 0, 'kt'); } bar(D, [x - 0.02, y0 - 1, s * half], [x - 0.02, y1 - 1, 0], 0.2, TRIM); }
   if (top) { D.box(x, y1 + 0.4, 0, 0.4, 0.5, 0.45, TRIM, CUT); arc(D, x - 0.08, y1 + 1.05, 0, 0.24, 0.42, 0.16, TRIM, 0, 0, TAU, 10); for (const [h, w] of [[0.95, 0.16], [0.16, 0.95]]) D.box(x, y1 + 1.05, 0, 0.18, h, w, TRIM); }
 }
 /** Small windows with round heads in one wall. */
-const lights = (D: Shape, y: number, zs: number[], w: number, h: number, o: { ring?: number } = {}) => { for (const z of zs) lancet(D, 0, y, z, w, h, { trim: TRIM, glass: DARK, ring: 0.16, n: 6, ...o }); };
+const lights = (D: Shape, y: number, zs: number[], w: number, h: number, o: { ring?: number } = {}) => { for (const z of zs) slim(D, 0, y, z, w, h, TRIM, DARK, { band: o.ring ?? 0.16 }); };
 
 function belfry(p: Place, s: 1 | -1) {
   const D = p.draw, h = TW / 2, x = -h - 0.1, z = s * TZ, T = 17.2;
@@ -43,12 +44,12 @@ function belfry(p: Place, s: 1 | -1) {
   for (let i = 0; i < 4; i++) { const a = i * Q; p.frame(x + Math.cos(a) * h, 0, z - Math.sin(a) * h, a);
     const R = 0.5, at = [-1.12, 0, 1.12], sp = 14.85; for (const e of [1, -1]) D.box(-0.25, 14.5, e * 1.94, 0.5, 2.8, 0.52, STONE, CUT, 'tb');
     // Wall over the arches, cut along them.
-    for (const m of at) for (let j = 0; j < 8; j++) { const t = (Math.PI * j) / 8, u = (Math.PI * (j + 1)) / 8, c = (q: number): [number, number] => [sp + Math.sin(q) * R, m + Math.cos(q) * 0.56], [ya, za] = c(t), [yb, zb] = c(u); D.quad([0, ya, za], [0, yb, zb], [0, 15.95, zb], [0, 15.95, za], STONE, CUT); D.quad([0, ya, za], [-0.4, ya, za], [-0.4, yb, zb], [0, yb, zb], TRIM); }
-    for (const m of at) ring(D, -0.02, sp, m, R + 0.03, 0.13, 0, 0.1, TRIM, 0, { n: 8, jambs: false });
-    for (const m of [-0.56, 0.56]) { D.cyl(-0.12, m, 13.3, 14.6, 0.13, 0.11, 7, TRIM); D.cyl(-0.42, m, 13.3, 14.6, 0.13, 0.11, 6, TRIM); D.box(-0.25, 14.72, m, 0.6, 0.26, 0.34, TRIM); D.box(-0.25, 13.22, m, 0.56, 0.18, 0.34, TRIM); }
-    corbels(D, 0, 16.35, -h, h, TRIM, 0, { step: 0.55, h: 0.36, d: 0.22 }); D.box(0.12, 16.05, 0, 0.24, 0.14, TW + 0.3, TRIM, 0, 'k');
+    for (const m of at) for (let j = 0; j < 6; j++) { const t = (Math.PI * j) / 6, u = (Math.PI * (j + 1)) / 6, c = (q: number): [number, number] => [sp + Math.sin(q) * R, m + Math.cos(q) * 0.56], [ya, za] = c(t), [yb, zb] = c(u); D.quad([0, ya, za], [0, yb, zb], [0, 15.95, zb], [0, 15.95, za], STONE, CUT); D.quad([0, ya, za], [-0.4, ya, za], [-0.4, yb, zb], [0, yb, zb], TRIM); }
+    for (const m of at) arc(D, 0.04, sp, m, R + 0.05, R + 0.2, 0, TRIM, 0, 0, Math.PI, 6);
+    for (const m of [-0.56, 0.56]) { D.cyl(-0.12, m, 13.3, 14.6, 0.14, 0.12, 6, TRIM, 0, false); D.box(-0.25, 14.72, m, 0.6, 0.26, 0.34, TRIM); D.box(-0.25, 13.22, m, 0.56, 0.18, 0.34, TRIM); }
+    corbels(D, 0, 16.35, -h, h, TRIM, 0, { step: 1.1, h: 0.36, d: 0.22 }); D.box(0.12, 16.05, 0, 0.24, 0.14, TW + 0.3, TRIM, 0, 'k');
     if (i !== 1 && i !== 3 || (i === 1 ? s < 0 : s > 0)) { // the two sides that show
-      for (const q of [0.32, 0.18]) ring(D, 0, 11.15, 0, q + 0.28, 0.16, 0, 0.12 + (0.32 - q), TRIM, 0, { n: 8, jambs: false }); D.box(0.07, 8.6, 0.62, 0.14, 5.2, 0.16, TRIM, 0, 'k'); D.box(0.07, 8.6, -0.62, 0.14, 5.2, 0.16, TRIM, 0, 'k');
+      for (const q of [0.32, 0.18]) arc(D, 0.12 + (0.32 - q) / 2, 11.15, 0, q + 0.28, q + 0.44, 0, TRIM, 0, 0, Math.PI, 7); D.box(0.07, 8.6, 0.62, 0.14, 5.2, 0.16, TRIM, 0, 'k'); D.box(0.07, 8.6, -0.62, 0.14, 5.2, 0.16, TRIM, 0, 'k');
       D.box(0.03, 9.9, 0, 0.06, 2.4, 0.42, DARK, M.WINDOW, 'k'); D.box(0.03, 7, 0, 0.06, 1.9, 0.42, DARK, M.WINDOW, 'k'); D.box(0.12, 5.9, 0, 0.26, 0.24, 1.7, TRIM, 0, 'k'); D.box(0.05, 5.1, 0, 0.1, 0.8, 0.8, TRIM, CUT, 'k');
       lights(D, 2.3, [-0.95, 0, 0.95], 0.42, 1.25); D.box(0.17, 0.55, 0.6, 0.06, 0.9, 0.4, DARK, M.GLASS, 'k'); D.box(0.17, 0.55, -0.6, 0.06, 0.9, 0.4, DARK, M.GLASS, 'k');
     } p.frame(); }
@@ -62,7 +63,7 @@ function doors(p: Place) {
   for (const z of [-S, 0, S]) {
     planks(D, -0.02, F, z, R, 2.62, WOOD); D.disc(0.02, sp + 0.05, z, R, 14, 0x3a2a20, M.BOARDS);
     for (let i = 0; i < 10; i++) { const a = (Math.PI * i) / 10, b = (Math.PI * (i + 1)) / 10, c = (t: number): [number, number] => [sp + Math.sin(t) * R, z + Math.cos(t) * R], [ya, za] = c(a), [yb, zb] = c(b); D.quad([X, ya, za], [X, yb, zb], [X, top, zb], [X, top, za], STONE, CUT); D.quad([X, ya, za], [0, ya, za], [0, yb, zb], [X, yb, zb], TRIM, CUT); }
-    ring(D, X, sp, z, R, 0.2, 0, 0.1, TRIM, 0, { jambs: false }); ring(D, X, sp, z, R + 0.2, 0.16, 0, 0.2, STONE, 0, { jambs: false });
+    ring(D, X, sp, z, R, 0.34, 0, 0.14, TRIM, 0, { n: 9, jambs: false });
     pitched(D, [X, z], [0, z], 1.18, top, top + 0.95, 0xb9b2a2, CUT, { wall: STONE, wallCode: CUT }); p.frame(X + 0.05, 0, z); for (const s of [1, -1]) { bar(D, [0, top - 0.04, s * 1.24], [0, top + 1.05, 0], 0.22, TRIM); for (let i = 0; i < 3; i++) D.box(0.06, top + 0.78 - i * 0.29 - 0.25, s * (0.2 + i * 0.34), 0.14, 0.2, 0.16, TRIM, 0, 'k'); } knob(D, 0, top + 1.25, 0, 0.17, 0.26, TRIM, 6); p.frame();
   }
   for (let i = 0; i < 4; i++) { const z = -4.58 + i * S, w = S - R * 2; p.box(X / 2, (F + sp) / 2, z, X, sp - F, w, STONE, CUT, 'kb'); D.box(X / 2, (sp + top) / 2, z, X, top - sp, w, STONE, CUT, 'kb');
@@ -87,15 +88,15 @@ export function clement(k: Kit) {
   }
   // Crossing, drum and dome.
   D.box(CX, 15.4, 0, 15.4, 5.5, 15.4, STONE, ST, 'b'); D.box(CX, CUBE - 0.1, 0, 16, 0.36, 16, TRIM, CUT); D.box(CX, CUBE - 1, 0, 15.6, 0.16, 15.6, TRIM); p.block(rect(CX - 7.7, CX + 7.7, -7.7, 7.7), 12, CUBE);
-  const N = 24, r = 6.5, y0 = CUBE + 0.05, y1 = 20.75; D.cyl(CX, 0, y0, y1, r, r, N, STONE, CUT, false);
-  for (let i = 0; i < N; i++) { const a = ((i + 0.5) / N) * TAU, c = Math.cos(a), s = Math.sin(a); p.frame(CX + c * r * 0.992, 0, s * r * 0.992, -a); lights(D, 18.7, [0], 0.72, 1.55, { ring: 0.12 }); const b = (i / N) * TAU; p.frame(CX + Math.cos(b) * r, 0, Math.sin(b) * r, -b); D.box(0.3, 19.6, 0, 0.8, 3, 0.55, STONE, CUT, 'b'); D.box(0.32, 21.15, 0, 0.9, 0.16, 0.66, TRIM); stage(D, 0.3, 0, 21.2, 21.75, 0.36, 0.2, 4, TRIM, CUT, { turn: Math.PI / 4, cap: true }); }
+  const N = 20, r = 6.5, y0 = CUBE + 0.05, y1 = 20.75; D.cyl(CX, 0, y0, y1, r, r, N, STONE, CUT, false);
+  for (let i = 0; i < N; i++) { const a = ((i + 0.5) / N) * TAU, c = Math.cos(a), s = Math.sin(a); p.frame(CX + c * r * 0.992, 0, s * r * 0.992, -a); lights(D, 18.7, [0], 0.72, 1.55, { ring: 0.12 }); const b = (i / N) * TAU; p.frame(CX + Math.cos(b) * r, 0, Math.sin(b) * r, -b); D.box(0.3, 19.6, 0, 0.8, 3, 0.55, STONE, CUT, 'bkt'); D.box(0.32, 21.15, 0, 0.9, 0.16, 0.66, TRIM, 0, 'k'); stage(D, 0.3, 0, 21.2, 21.75, 0.36, 0.2, 4, TRIM, CUT, { turn: Math.PI / 4, cap: true }); }
   p.frame(); D.cyl(CX, 0, 20.6, 20.95, r + 0.3, r + 0.42, N, TRIM, CUT);
-  const H = 5.35, P = (i: number, j: number, m: number, e = 0) => { const a = (i / m) * TAU, t = (j / 9) * 1.5; return [CX + Math.cos(a) * (Math.cos(t) * 6.55 + e), 20.9 + Math.sin(t) * H + e * 0.4, Math.sin(a) * (Math.cos(t) * 6.55 + e)]; };
-  for (let i = 0; i < 48; i++) for (let j = 0; j < 9; j++) D.quad(P(i + 1, j, 48), P(i, j, 48), P(i, j + 1, 48), P(i + 1, j + 1, 48), i % 2 ? COPPER : 0x7da08b);
+  const H = 5.35, P = (i: number, j: number, m: number, e = 0) => { const a = (i / m) * TAU, t = (j / 7) * 1.5; return [CX + Math.cos(a) * (Math.cos(t) * 6.55 + e), 20.9 + Math.sin(t) * H + e * 0.4, Math.sin(a) * (Math.cos(t) * 6.55 + e)]; };
+  for (let i = 0; i < 40; i++) for (let j = 0; j < 7; j++) D.quad(P(i + 1, j, 40), P(i, j, 40), P(i, j + 1, 40), P(i + 1, j + 1, 40), i % 2 ? COPPER : 0x7da08b);
   p.block(Array.from({ length: 12 }, (_, i): [number, number] => [CX + Math.cos((i / 12) * TAU) * 6.4, Math.sin((i / 12) * TAU) * 6.4]), 17, 23.4); p.block(Array.from({ length: 10 }, (_, i): [number, number] => [CX + Math.cos((i / 10) * TAU) * 4, Math.sin((i / 10) * TAU) * 4]), 23, 25.6);
   D.cyl(CX, 0, 26.1, 26.45, 0.6, 0.45, 10, RIB, G); knob(D, CX, 26.65, 0, 0.3, 0.3, RIB, 8); cross(D, CX, 0, 26.7, 1.25, RIB, G, Q);
   // Choir: a low ring under a green roof, a round wall with a frieze of arches, a flat cone of copper.
-  const M2 = 28, low = 8.8, up = 6.9, wall = (rr: number, ya: number, yb: number) => { for (let i = 0; i < M2; i++) { const a = Q + (i / M2) * Math.PI, b = Q + ((i + 1) / M2) * Math.PI, c = (t: number, y: number, q = rr) => [APSE + Math.cos(t) * q, y, Math.sin(t) * q]; D.quad(c(b, ya), c(a, ya), c(a, yb), c(b, yb), STONE, ST); } };
+  const M2 = 20, low = 8.8, up = 6.9, wall = (rr: number, ya: number, yb: number) => { for (let i = 0; i < M2; i++) { const a = Q + (i / M2) * Math.PI, b = Q + ((i + 1) / M2) * Math.PI, c = (t: number, y: number, q = rr) => [APSE + Math.cos(t) * q, y, Math.sin(t) * q]; D.quad(c(b, ya), c(a, ya), c(a, yb), c(b, yb), STONE, ST); } };
   const band = (rr: number, y: number, h: number, d: number, c = TRIM) => { for (let i = 0; i < M2; i++) { const a = Q + (i / M2) * Math.PI, b = Q + ((i + 1) / M2) * Math.PI, q = (t: number, e: number, yy: number) => [APSE + Math.cos(t) * e, yy, Math.sin(t) * e]; D.quad(q(b, rr + d, y), q(a, rr + d, y), q(a, rr + d, y + h), q(b, rr + d, y + h), c); D.quad(q(b, rr + d, y + h), q(a, rr + d, y + h), q(a, rr, y + h), q(b, rr, y + h), c); D.quad(q(a, rr + d, y), q(b, rr + d, y), q(b, rr, y), q(a, rr, y), c); } };
   wall(low, -0.6, 6.3); wall(up, 6.3, 13.4); band(low, 6.2, 0.35, 0.25); band(low, 1.7, 0.18, 0.12); band(up, 13.1, 0.4, 0.4); band(up, 11.2, 0.16, 0.14);
   const cone = (r0: number, ya: number, r1: number, yb: number) => { for (let i = 0; i < M2; i++) { const a = Q + (i / M2) * Math.PI, b = Q + ((i + 1) / M2) * Math.PI, q = (t: number, e: number, y: number) => [APSE + Math.cos(t) * e, y, Math.sin(t) * e]; D.quad(q(b, r0, ya), q(a, r0, ya), q(a, r1, yb), q(b, r1, yb), i % 2 ? COPPER : 0x7da08b); } };
@@ -103,7 +104,7 @@ export function clement(k: Kit) {
   const half = (rr: number): [number, number][] => Array.from({ length: 11 }, (_, i) => { const a = Q + (i / 10) * Math.PI; return [APSE + Math.cos(a) * rr, Math.sin(a) * rr]; });
   p.block(half(low), -0.6, 6.6); p.block(half(up), 6, 13.6);
   span(Q + 0.12, Q + Math.PI - 0.12, 9).forEach((a) => { p.frame(APSE + Math.cos(a) * low * 0.996, 0, Math.sin(a) * low * 0.996, -a); lights(D, 3.4, [0], 0.7, 1.7); D.box(0.04, 0.9, 0, 0.08, 0.8, 0.6, DARK, M.GLASS, 'k'); p.frame(APSE + Math.cos(a) * up * 0.996, 0, Math.sin(a) * up * 0.996, -a); lights(D, 8.4, [0], 0.9, 2.1); });
-  for (let i = 0; i < 26; i++) { const a = Q + ((i + 0.5) / 26) * Math.PI; p.frame(APSE + Math.cos(a) * up, 0, Math.sin(a) * up, -a); D.box(0.12, 11.9, 0.4, 0.24, 1.3, 0.16, TRIM, 0, 'kt'); ring(D, 0, 12.55, 0, 0.3, 0.12, 0, 0.22, TRIM, 0, { n: 5, jambs: false }); }
+  for (let i = 0; i < 20; i++) { const a = Q + ((i + 0.5) / 20) * Math.PI; p.frame(APSE + Math.cos(a) * up, 0, Math.sin(a) * up, -a); D.box(0.12, 11.9, 0.52, 0.24, 1.3, 0.16, TRIM, 0, 'kt'); arc(D, 0.2, 12.55, 0, 0.34, 0.5, 0, TRIM, 0, 0, Math.PI, 5); }
   p.frame();
   loggia(p);
   // Forecourt from the steps to the sidewalk, and the low fence beside it.
@@ -112,7 +113,7 @@ export function clement(k: Kit) {
 /** The wing to the priests' house: round windows with a frieze below, an open gallery on short posts under a tiled roof above. */
 function loggia(p: Place) {
   const D = p.draw, z0 = -19.5, z1 = -8.3, m = (z0 + z1) / 2, l = z1 - z0, x = -0.6, d = 4.6, H = 4.9; p.box(x - d / 2, H / 2 - 0.3, m, d, H + 0.6, l, STONE, ST, 'b'); D.box(x - d + 0.9, 6.3, m, 1.6, 2.8, l, 0x5b5348, 0, 'b'); p.block(rect(x - d, x - d + 1.7, z0, z1), H, 7.8);
-  p.frame(x, 0, m); lights(D, 2.1, span(-l / 2 + 0.3, l / 2 - 0.3, 6), 1.05, 1.75); D.box(0.1, H, 0, 0.36, 0.26, l, TRIM, CUT, 'k'); D.box(0.06, 1.5, 0, 0.12, 0.16, l, TRIM, 0, 'k'); for (const z of span(-l / 2 + 1, l / 2 - 1, 4)) D.box(0.03, 0.6, z, 0.06, 0.7, 0.9, DARK, M.GLASS, 'k'); corbels(D, 0, 4.6, -l / 2, l / 2, TRIM, 0, { step: 0.6, h: 0.3 });
+  p.frame(x, 0, m); lights(D, 2.1, span(-l / 2 + 0.3, l / 2 - 0.3, 6), 1.05, 1.75); D.box(0.1, H, 0, 0.36, 0.26, l, TRIM, CUT, 'k'); D.box(0.06, 1.5, 0, 0.12, 0.16, l, TRIM, 0, 'k'); for (const z of span(-l / 2 + 1, l / 2 - 1, 4)) D.box(0.03, 0.6, z, 0.06, 0.7, 0.9, DARK, M.GLASS, 'k'); corbels(D, 0, 4.6, -l / 2, l / 2, TRIM, 0, { step: 1.2, h: 0.3 });
   for (let i = 0; i <= 6; i++) D.box(-0.25, 6.05, -l / 2 + 0.2 + ((l - 0.4) * i) / 6, 0.26, 2.2, 0.26, 0x4a3a2c, 0, 'tb'); D.box(-0.25, 5.65, 0, 0.1, 0.1, l, 0x4a3a2c); D.box(-0.25, 7.25, 0, 0.34, 0.24, l, 0x4a3a2c); p.frame();
   roofed(p, [x - d / 2, z1], [x - d / 2, z0], d / 2 + 0.35, 7.35, 8.7, TILE, M.SHINGLE, { wall: STONE, over: 0.1 });
 }
