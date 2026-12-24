@@ -2,7 +2,7 @@ import type { Game } from '../game/game';
 import { stand } from '../game/race/stand';
 import { WEAR } from '../render/people';
 import { stamp } from '../game/race';
-import { AIR } from './races/air';
+import { AIR, BOARDS } from './races/air';
 import { base, HUT } from './seaplanes/base';
 import { landing, LANDING } from './seaplanes/landing';
 import { lesson, SOLO, TEACHER } from './seaplanes/lesson';
@@ -45,11 +45,5 @@ export function seaplanes(g: Game) {
     ],
     then: () => { void ask(); },
   });
-  // Boards out where the other courses begin.
-  stand(g, 'edges', { x: 2262, z: 756, a: 2.4 });
-  stand(g, 'shore', { x: 1318, z: -2376, a: 0 });
-  stand(g, 'river', { x: -1700, z: -332, a: -1.4 });
-  stand(g, 'towers', { x: 2104, z: 1004, a: 0 });
-  stand(g, 'lamps', { x: 1744, z: -1530, a: 0 });
-  stand(g, 'pylons', { x: 1731, z: -621.5, a: 2.6 });
+  for (const [id, b] of Object.entries(BOARDS)) stand(g, id, b);
 }

@@ -7,6 +7,8 @@ import { gap, MEDALS, stamp, wrap, type Course, type Race, type Races, type Resu
 import { byId } from '../vehicles';
 
 const MILE = 1609.34, FT = 3.28084;
+/** What one has done with a course afterwards. */
+export const DONE = { water: 'driven', ground: 'driven', air: 'flown', foot: 'run' } as const;
 export const RIVALS: [Settings['raceAgainst'], string][] = [['best', 'My best'], ['gold', 'Gold'], ['off', 'Nobody']];
 /** Length of a course from gate to gate, all laps. */
 export function length(c: Course) {
@@ -109,7 +111,7 @@ export class Panel {
     this.card.replaceChildren(
       el('b', '', c.name), el('p', '', c.line), el('p', 'racefacts', facts(c)),
       medals(c, m),
-      el('p', 'racebest', b === null ? 'You have not driven it yet.' : `Your best: ${stamp(b)}${m ? `, ${MEDALS[m].toLowerCase()}` : ''}`),
+      el('p', 'racebest', b === null ? `You have not ${DONE[c.kind]} it yet.` : `Your best: ${stamp(b)}${m ? `, ${MEDALS[m].toLowerCase()}` : ''}`),
       can.best || can.gold ? row : '',
       el('div', 'answers', this.act(H.name('KeyE', 'E'), 'Start', () => R.begin(c.id), 'go2'), this.act(H.name('Backspace', 'Backspace'), 'Not now', () => R.close(), 'leave')));
     this.cardAge = 0;

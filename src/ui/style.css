@@ -40,6 +40,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .tr { right: 18px; top: 18px; justify-items: end; }
 .bl { left: 18px; bottom: 18px; justify-items: start; }
 .dot { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #17252f80; }
+.dot.path { width: 15px; height: 15px; margin: -7.5px; background: radial-gradient(circle, #fff 0 1.6px, transparent 2.3px); box-shadow: 0 0 0 1px #17252f8c, inset 0 0 0 2px #fff, inset 0 0 0 3px #17252f66; }
 .mid { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); display: grid; justify-items: center; gap: 8px; width: min(560px, 60vw); }
 .notes { display: grid; justify-items: center; gap: 6px; }
 .note { background: #17252fe6; color: var(--paper); border-radius: 4px; padding: 8px 14px 6px; font-weight: 600; text-align: center; text-wrap: balance; animation: rise .22s ease-out; transition: opacity .28s; }

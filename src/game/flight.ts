@@ -14,6 +14,8 @@ export const MID = 1.9, SPAN = 4.25;
  *  steepest climb and dive for keys and thumbs in rad, and how far ahead it looks when it levels out (s). To be tuned with simulated pilots. */
 export const FEEL = { press: 3.4, release: 9, soft: 0.42, into: 5.2, out: 9, climb: 0.62, dive: 0.75, lead: 0.3 };
 const STEP = 1 / 120;
+/** How quickly a pull begins to cost speed, 1/s. */
+const STRAIN = 2;
 const G = 9.81, PI = Math.PI, TAU = PI * 2;
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
@@ -59,6 +61,8 @@ export class Flight {
   /** Metres a second up or down. */
   get rise() { return this.m.vy; }
   readonly news: News[] = [];
+  /** The load as the airspeed feels it: averaged over about half a second. */
+  private strain = 0;
   private hand = 0; private lever2 = 0;
   private dazed = 0;
   /** Too slow: the nose is down until it flies again. */
@@ -74,8 +78,8 @@ export class Flight {
 
   /** Start over, on the water. */
   reset() {
-    this.v = this.lever = this.turn = this.climb = this.heave = this.sag = this.load = this.nose = this.slip = this.hand = this.lever2 = this.dazed = this.away = this.over = 0;
-    this.aimYaw = this.aimPitch = null; this.trick = null; this.hold = this.m.y; this.was = false; this.fresh = true; this.stuck = 0; this.t = 0; this.rest = 0; this.ahead = [0, 0, 0]; this.nod = false; this.free = [this.m.x, this.m.y, this.m.z]; this.news.length = 0;
+    this.v = this.lever = this.turn = this.climb = this.heave = this.sag = this.load = this.strain = this.nose = this.slip = this.hand = this.lever2 = this.dazed = this.away = this.over = 0;
+    this.aimYaw = this.aimPitch = null; this.trick = null; this.hold = this.m.y; this.was = false; this.fresh = true; this.stuck = 0; this.t = 0; this.rest = 0; this.ahead = [0, 0, 0]; this.nod = false; this.hop = null; this.free = [this.m.x, this.m.y, this.m.z]; this.news.length = 0;
     Object.assign(this.stick, { roll: 0, pull: 0, yaw: 0 });
   }
 
@@ -179,11 +183,12 @@ export class Flight {
     // Bank: as steep as the turn needs, a touch ahead of it.
     this.bank(h, T, ask);
 
-    // Speed: engine against drag, weight along the path, and what pulling costs.
+    // Speed: engine against drag, weight along the path, and what pulling costs. It is the long pull that costs: a tap on a key is nearly free,
+    // or keys and thumbs, which can only correct in jerks, would be a third slower than a mouse on the same way.
     const pull = (this.v * Math.hypot(this.turn * Math.cos(m.pitch), this.climb)) / PULL, near = this.over < 6 && this.wet ? 0.13 * (1 - this.over / 6) : 0;
-    this.load += (Math.min(1.2, pull) - this.load) * ease(9, h);
+    this.load += (Math.min(1.2, pull) - this.load) * ease(9, h); this.strain += (pull - this.strain) * ease(STRAIN, h);
     const push = this.lever * this.lever - this.v * this.v * (1 - near);
-    this.v += (DRAG * push * (push < 0 && (q.fwd < -0.2 || down) ? 2.2 : 1) - G * Math.sin(m.pitch) - 8.5 * pull * pull - (T && T.kind !== 'loop' ? 1.4 : 0)) * h;
+    this.v += (DRAG * push * (push < 0 && (q.fwd < -0.2 || down) ? 2.2 : 1) - G * Math.sin(m.pitch) - 8.5 * this.strain * this.strain - (T && T.kind !== 'loop' ? 1.4 : 0)) * h;
     this.v = Math.max(9, this.v);
 
     // Too slow: it sinks and drops its nose until it has its speed back.
@@ -310,8 +315,9 @@ export class Flight {
       const most = this.lid - MID - 0.96;
       if (ny > most && m.y <= most + 0.35 && most > this.below(nx, nz, m.y + 0.8).y) { ny = Math.min(ny, Math.max(most, m.y - 0.1)); if (m.pitch > 0) { m.pitch = 0; this.climb = 0; } this.heave = Math.min(0, this.heave); this.hold = most - 0.5; if (this.aimPitch !== null && this.aimPitch > 0) this.aimPitch = 0; }
     } else this.lid = Infinity;
+    if (this.hop) { this.vault(h); return; }
     const wall = this.touching(nx, ny, nz);
-    if (wall) { this.bounce(wall, nx, nz); return; }
+    if (wall) { if (!this.low(nx, nz)) this.bounce(wall, nx, nz); return; }
     const [cx, cz] = W.clampToPlay(nx, nz);
     if (cx !== nx || cz !== nz) m.edge = 1;
     m.x = cx; m.z = cz;
@@ -342,6 +348,30 @@ export class Flight {
       this.tell('skip', Math.min(1, sink / 7 + 0.15));
       if (!f.wet) m.bump = Math.max(m.bump, 0.25);
     }
+  }
+
+  /** On its way over something low: the height it goes to, and the speed it had. */
+  private hop: { to: number; v: number } | null = null;
+  /** Something not much higher than the plane, such as a bridge or a row of houses, is hopped over: being thrown back by it would only confuse. */
+  private low(x: number, z: number) {
+    const m = this.m, s = Math.sin(m.yaw), c = Math.cos(m.yaw);
+    if (this.trick?.kind === 'loop' || Math.cos(m.pitch) < 0.5) return false;
+    for (let y = m.y + 1; y < m.y + 13; y += 1) {
+      if (this.touching(m.x, y, m.z)) return false; // no way up from here
+      if (this.touching(x - s * 1.5, y, z - c * 1.5) || this.below(x, z, y + 0.8).y > y) continue;
+      this.hop = { to: y + 0.8, v: this.v };
+      m.bump = Math.max(m.bump, 0.5); this.tell('thump', 0.5);
+      this.trick = null; this.aimPitch = null; this.turn *= 0.3; this.climb = 0; this.heave = 0; m.roll = wrap(m.roll) * 0.5;
+      return true;
+    }
+    return false;
+  }
+  private vault(h: number) {
+    const m = this.m, to = this.hop!, y = m.y + Math.max(7, (to.to - m.y) * 5 + 4) * h;
+    this.v = 9; this.climb = 0; m.pitch += (0.42 - m.pitch) * ease(9, h);
+    if (!this.touching(m.x, y, m.z)) m.y = y; else { this.hop = null; this.v = Math.max(26, to.v * 0.5); return; }
+    if (y < to.to) return;
+    this.hop = null; this.v = Math.max(30, to.v * 0.72); m.pitch = 0.1; this.hold = m.y + 1; this.free = [m.x, m.y, m.z];
   }
 
   /** Bottom of the bridge above it, if there is one. */

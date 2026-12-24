@@ -1,9 +1,10 @@
 // What one does with the seaplane: the air courses, the first flight, the landing, the minute of tricks, the August show, and the jetty.
 import { boot, suite } from './boot.mjs';
-import { race } from './airbot.mjs';
+import { fly, HANDS, Person, race, snags } from './airbot.mjs';
 import PLANS from './airplans.json';
 import { AIR } from '../../src/landmarks/races/air';
 import { layout } from '../../src/game/race';
+import { way } from '../../src/game/race/trail';
 import { grade, MARK } from '../../src/landmarks/seaplanes/landing';
 import { Judge } from '../../src/landmarks/seaplanes/stunts';
 import { showtime } from '../../src/landmarks/seaplanes/show';
@@ -12,10 +13,12 @@ import { AFLOAT, ASHORE, JETTY } from '../../src/landmarks/seaplanes/sortie';
 const t = suite('airraces'), s = await boot({ save: { xp: 0 }, settings: { life: 0 } }), { game, garage: G, player: P, world: W, input: I } = s, R = game.races;
 const settle = async (ok = () => game.settled) => { for (let i = 0; i < 4000 && !ok(); i++) { s.frame(); await new Promise((r) => setImmediate(r)); } return ok(); };
 
-// Every course: laid out where it can be flown, finished by the bot, medals in order. Nobody here owns the plane yet.
-const list = AIR.filter((c) => c.rides[0] === 'plane'); t.ok(list.length >= 5 && list.every((c) => R.list.includes(c)), `${list.length} air courses`);
+// Every course: one gets to it, nothing stands in the way of its dotted line, the bot gets round in the time for the fourth medal, medals in order. Nobody here owns the plane yet.
+const list = AIR.filter((c) => c.rides[0] === 'plane'), med = (l) => [...l].sort((x, y) => x - y)[l.length >> 1]; t.ok(list.length >= 5 && list.every((c) => R.list.includes(c)), `${list.length} air courses`);
 for (const c of list) {
-  const r = await race(s, c, PLANS[c.id]), m = c.medals, dry = layout(c).filter((l) => l.mark === 'pylons' && [l.a, l.b].some((k) => !W.surface(l.x + l.rx * k, l.z + l.rz * k).water)).length;
+  R.visit(c.id); await settle(() => !!R.card); R.close(); s.run(0.4);
+  if (game.prompts.current?.label !== `Race: ${c.name}` || W.surface(P.x, P.z).water) t.ok(false, `${c.name}: "Go there" ends before its board (${P.x.toFixed(0)}, ${P.z.toFixed(0)}; ${game.prompts.current?.label ?? 'nothing offered'})`);
+  const r = await race(s, c, PLANS[c.id]), m = c.medals, dry = layout(c).filter((l) => l.mark !== 'ring' && [l.a, l.b].some((k) => Math.abs(k) < 40 && !W.surface(l.x + l.rx * k, l.z + l.rz * k).water)).length;
   t.ok(r && !r.misses && r.medal === 4, `${c.name}: the bot gets round in ${r?.time.toFixed(2)} s${r?.misses ? `, ${r.misses} missed` : ''}`);
   if (!(m[0] > m[1] && m[1] > m[2] && m[2] > m[3]) || dry) t.ok(false, `${c.name}: medals in order, pylons in the water (${dry} are not)`);
   if (!R.gold[c.id] || Math.abs(R.gold[c.id].t - (r?.time ?? 0)) > 0.5) t.ok(false, `${c.name}: its fast ghost fits the course (${R.gold[c.id]?.t} s). Run .v2/tools/plane/ghosts.mjs again`);
@@ -23,8 +26,16 @@ for (const c of list) {
 }
 t.ok(!G.riding && P.grounded !== undefined && !W.surface(P.x, P.z).water, 'afterwards one stands on dry land without the lent plane');
 
-// People are slower, but get there.
-const slow = await race(s, list[0], layout(list[0]).map((l) => ({ o: 0, y: 6, cut: 0 })), { late: 0.35, off: 0.15, gas: 'cruise', seed: 3 }); t.ok(slow && slow.medal >= 1, `a hesitant pilot gets round ${list[0].name} in ${slow?.time.toFixed(1)} s, for bronze or better`);
+// People: whoever is new gets round for bronze or better, whoever is good for gold, and it does not matter much what one steers with.
+const keep = W.detach; for (const c of list) {
+  W.detach = () => {}; const L = layout(c), path = way(W, L, c.start, (c.laps ?? 1) > 1), P0 = [[c.start.x, c.start.z], ...L.map((l) => [l.x, l.z])];
+  for (let i = 0; i < P0.length; i++) { const p = P0[i], q = P0[i + 1] ?? p, n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 170) || 1; for (let k = 0; k < n; k++) await s.put(p[0] + ((q[0] - p[0]) * k) / n, p[1] + ((q[1] - p[1]) * k) / n); }
+  const bad = snags(W, c), run = (hand, skill) => { const l = [1, 2, 3].map((k) => { const r = fly(W, c, new Person(W, c, path, hand, skill, k * 31)); return { t: r.time + r.extra, m: r.misses, b: r.bumps }; }); return { t: med(l.map((q) => q.t)), m: med(l.map((q) => q.m)), b: med(l.map((q) => q.b)) }; };
+  const fresh = HANDS.map((h) => run(h, 'new')), good = HANDS.map((h) => run(h, 'good')), T = good.map((q) => q.t), wide = Math.max(...T) / Math.min(...T);
+  t.ok(!bad.length, `${c.name}: nothing in the way of the dotted line${bad.length ? `: ${bad.slice(0, 3).join('; ')}` : ''}`);
+  t.ok(fresh.every((q) => q.t <= c.medals[0]) && good.every((q) => q.t <= c.medals[2] && !q.m) && wide < 1.2, `   new ones need ${fresh.map((q) => q.t.toFixed(0)).join(', ')} s with ${HANDS.join(', ')}, good ones ${T.map((q) => q.toFixed(0)).join(', ')} s; medals ${c.medals.join(', ')}`);
+  W.detach = keep; await s.go(ASHORE.x, ASHORE.z);
+}
 // The same key at 30 and at 144 frames a second gives the same time.
 const line = async (hz) => { R.leave(); await settle(); R.begin('pylons', false); await settle(() => R.on); for (let i = 0; i < 60 * hz && R.on.splits.length < 1; i++) { I.set('KeyW', R.on.state === 'run'); s.frame(1 / hz); } I.set('KeyW', false); return R.on.splits[0]; }, a = await line(30), b = await line(144);
 t.ok(Math.abs(a - b) < 0.02, `30 and 144 frames a second: ${a.toFixed(3)} and ${b.toFixed(3)} s to the first gate`); R.leave(); await settle();

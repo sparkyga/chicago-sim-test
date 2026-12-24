@@ -547,8 +547,12 @@ export class Game {
     const fast = v?.flight ? Math.max(0, Math.min(1, (Math.abs(v.flight.v) - 22) / 46)) * 16 : Math.min(1, Math.hypot(P.vx, P.vz) / 45) * (v ? 14 : 4) + (v?.hull ? v.hull.whip * 5 : 0), want = zoom ? 24 - this.settings.fov : fast;
     if (Math.abs(stage.zoom - want) > 0.05) { stage.zoom += (want - stage.zoom) * (1 - Math.exp(-9 * dt)); stage.lens(); }
     this.avatar.ghost(first ? (v && !pack ? 'limbs' : 'all') : rig.dist && rig.dist < 0.9 ? 'all' : 'none');
-    this.hud.dot((first && !v?.flight) || (pack && !v!.grounded) || zoom || (!!v?.flight && G.pilot.aiming(v)));
-    if (v?.flight) { if (first) G.pilot.first(dt, rig, stage.camera, v, P); else G.pilot.third(dt, rig, v, P, stage.camera.aspect); return; }
+    if (v?.flight) {
+      if (first) G.pilot.first(dt, rig, stage.camera, v, P); else G.pilot.third(dt, rig, v, P, stage.camera.aspect);
+      const m = G.pilot.mark(v, stage.camera); this.hud.dot(!!m, m);
+      return;
+    }
+    this.hud.dot(first || (pack && !v!.grounded) || zoom);
     if (first) {
       if (v && !pack) {
         this.eye.set(...v.def.eye).applyQuaternion(v.model.root.quaternion).add(v.model.root.position);

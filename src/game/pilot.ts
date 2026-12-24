@@ -15,6 +15,8 @@ const PI = Math.PI, clamp = (v: number, a: number, b: number) => (v < a ? a : v 
 const thumb = (v: number, dead: number) => (Math.abs(v) < dead ? 0 : Math.sign(v) * Math.min(1, ((Math.abs(v) - dead) / (1 - dead)) * 1.25));
 /** The view looks this far below the path, so that the plane does not hide what it flies to. */
 const TILT = -0.07;
+/** The mark for where it goes is this many metres ahead: right for the next gate, not for the horizon. */
+const FAR = 170;
 const OUCH = ['That building was here first.', 'The wall did not move.', 'Planes go around those.', 'Bent nothing. Somebody waved from a window.'];
 
 export interface Steering { /** The mouse steers. */ mouse: boolean; invert: boolean }
@@ -36,7 +38,19 @@ export class Pilot {
   constructor(private world: World, private scene: THREE.Object3D, private fx: Fx, private say: (t: string) => void) {}
 
   /** The mouse has the plane right now. */
-  aiming(v: Vehicle) { const f = v.flight!; return !v.grounded && (f.aimYaw !== null || f.aimPitch !== null); }
+  private aiming(v: Vehicle) { const f = v.flight!; return !v.grounded && (f.aimYaw !== null || f.aimPitch !== null); }
+
+  /** Where on the screen the plane is going, -1 to 1 from the middle to the edges, once the camera stands: where the mouse sent it, or where it flies to. */
+  mark(v: Vehicle, cam: THREE.PerspectiveCamera): [number, number] | null {
+    const f = v.flight!;
+    if (v.grounded || f.trick?.kind === 'loop' || Math.cos(v.pitch) < 0.2) return null;
+    const yaw = f.aimYaw ?? v.yaw + f.turn * 0.35, up = f.aimPitch ?? Math.atan2(v.vy, Math.hypot(v.vx, v.vz)), c = Math.cos(up), p = this.a.set(v.x - Math.sin(yaw) * c * FAR, v.y + MID + Math.sin(up) * FAR, v.z - Math.cos(yaw) * c * FAR);
+    cam.updateMatrixWorld();
+    p.applyMatrix4(cam.matrixWorldInverse);
+    if (p.z > -1) return null;
+    p.applyMatrix4(cam.projectionMatrix);
+    return Math.abs(p.x) < 0.98 && Math.abs(p.y) < 0.98 ? [p.x, p.y] : null;
+  }
 
   /** What the player wants, and the view turned by the mouse. */
   read(dt: number, I: Input, P: Player, v: Vehicle, o: Steering): Drive {
@@ -63,7 +77,7 @@ export class Pilot {
   follow(dt: number, P: Player, v: Vehicle, calm: boolean) {
     const f = v.flight!, T = f.trick, loop = T?.kind === 'loop';
     if (f.aimYaw !== null && !T) this.yaw += wrap(f.aimYaw - this.yaw) * ease(9, dt);
-    else if (!loop) { const d = wrap(v.yaw - this.yaw), k = d * ease(v.grounded ? 3 : 7, dt); this.yaw += clamp(k, -2.8 * dt, 2.8 * dt); }
+    else if (!loop) { const d = wrap(v.yaw - this.yaw), k = d * ease(v.grounded ? 3 : 9, dt); this.yaw += clamp(k, -3.2 * dt, 3.2 * dt); }
     // Coming out of a loop the other way round the path points backwards for a moment: look level until it is right.
     const path = Math.cos(v.pitch) > 0.2 && !loop ? clamp(v.pitch, -0.9, 0.7) : loop ? 0.16 * Math.sin(v.pitch) : 0;
     const to = f.aimPitch !== null && !T ? f.aimPitch + TILT : v.grounded ? -0.1 : path * 0.8 + TILT;

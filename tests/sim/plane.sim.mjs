@@ -84,6 +84,11 @@ let kept = 0, many = 0; for (let i = 0; i < 60; i++) { const yaw = -Math.PI / 2 
 t.ok(!many && !kept, `under a low bridge nobody gets caught (${many} bounced about, ${kept} still there)`);
 air(-1725, 1, -260, -Math.PI / 2, 46); news.length = 0; s.run(1.1); t.ok(!news.includes('wall') && v.x > -1690, `and with 3 m of air one fits under it (${v.x.toFixed(0)}, ${v.y.toFixed(1)} m)`);
 
+// Low things are hopped over: it does not turn round, and it goes on.
+{ await s.put(-560, 1500); for (let i = 0; i < 9 && G.def?.id !== 'plane'; i++) { if (!G.riding) G.summon('jetpack'); s.hold('Space', 2); G.summon('plane'); } v = G.current; f = v.flight; let over = 0, back = 0, all = 0;
+  for (let i = 0; i < 40; i++) { const yaw = (i / 40) * 6.283, x = -560 + Math.sin(yaw) * 90, z = 1500 + Math.cos(yaw) * 90, y = W.surface(x, z).y + 4; if (W.collision.resolve(x, z, y - 2, y + 5, 7, 0).hx) continue; news.length = 0; air(x, y, z, yaw, 50); s.run(2.5); if (!news.includes('thump')) continue; all++; if (Math.abs(wrap(v.yaw - yaw)) < 0.6 && f.v > 25) over++; else back++; }
+  t.ok(all > 4 && over >= all * 0.7, `over low roofs it hops and flies on (${over} of ${all})`); }
+
 // Down on land it can be left, and it can take off again from a street or a lawn.
 await s.put(1500, 900); G.summon('jetpack'); s.hold('Space', 2); G.summon('plane'); v = G.current; f = v.flight; s.hold('KeyC', 20, () => v.grounded && f.v < 1);
 t.ok(v.grounded, `comes down on land at (${v.x.toFixed(0)}, ${v.z.toFixed(0)})`); s.run(1); t.ok(G.leave(), 'one gets off there'); s.run(0.5); t.ok(P.grounded && !P.swimming, 'onto the ground');
