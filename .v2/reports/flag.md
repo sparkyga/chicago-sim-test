@@ -32,21 +32,8 @@ Four red stars on four roofs, a ride of 46 s over them at night, and a fifth. Pi
 - `tests/sim/flag.sim.mjs` 31/31, with 30 ways and moments to break off the ride. `tests/browser/flag.cjs` 7/7 looks for red, blue and white in the picture. `meet-shows` with the two ride scenes alone 5/5. `shaders` 3/3, `gpu` 3/3, data 15/15.
 - Twelve pictures without a switch: as before, but for the noise the tool also finds between two runs of the common branch (up to 220 pixels here, up to 133 there).
 - Somebody shown one frame without a word about it said "Chicago" while the field was dark, and "Chicago flag" once it was white. One look each, by a language model and not by a person.
-- The full headless set was cut off by a time limit; the rest ran afterwards, see below.
+- The full headless set was cut off by a time limit after 84 suites; the other 52 ran in a second go. What was red there and is not red without this branch was mended and run again (`hoops`, `houses`), `net` was red once and green when run again. The last changes, to the lamps of the ride, came after some of these runs; after them only `flag`, `tests/browser/flag.cjs` and the types were run again.
 
 ## Red in the common branch too
 
-Checked on c72c06b3 without this branch: `light` (2: the shop window and the deck), `falls` (1: the roof at -426, -3481), `memorials` (1: the lily pool is too heavy), `flatcar-months` (1: the pool), `hawk` (1), `parade` (7). `houses` (1) wants `cards-room` in `src/world/hung.ts`. None of them was touched here.
-
-## Not run
-
-NOTRUN
-
-## Weak spots (for `LOG.md`)
-
-- Frame rates on a real graphics card or phone were not measured; there is none here.
-- About 15,000 lamps between houses and along the river do not exist in the streets.
-- The northwest corner and everything south of about Chicago Avenue keep orange lamps: the painted map ends there.
-- The floodlit field and the lights of the zoo keep their own color.
-- Whoever asks the system for less movement still rises, but the picture turns at the start instead of all the way.
-- True: 1812, 1871, 1893 and 1933 stand for the four stars, and a fifth has been argued about for a long time, for the atom and for the Olympics of 2016 among others. Officially the upper stripe is the lake and the North Branch, the lower one the South Branch and the canal. The reading with our river is ours.
+Checked on c72c06b3 without this branch: `light` (2: the shop window and the deck), `falls` (1: the roof at -426, -3481), `memorials` (1: the lily pool is too heavy), `flatcar-months` (1: the pool), `hawk` (1), `parade` (7), `river` (1: Halsted and Diversey). `houses` (1) wants `cards-room` in `src/world/hung.ts`. None of them was touched here.
