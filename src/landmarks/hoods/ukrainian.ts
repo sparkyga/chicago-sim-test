@@ -7,6 +7,7 @@ import { Standins } from '../exteriors/standins';
 import { clemente, clementeBridge, clementeSign } from './ukrainian-clemente';
 import { dairy, haddon, tavern, tower } from './ukrainian-corners';
 import { ginsburg, ginsburgYard } from './ukrainian-ginsburg';
+import { helen, helenFar, helenSchool } from './ukrainian-helen';
 import { andersen, cone, lasalleYard, mosaic } from './ukrainian-lasalle';
 import { nicholasFar } from './ukrainian-nicholas';
 import { temple, templeFar } from './ukrainian-temple';
@@ -20,6 +21,8 @@ export function ukrainian(g: Game) {
   const far = new Standins(g, S); far.add('volodymyr', -2842.5, 2156, [-2842.7, 2154.2, 19, 2, 9], volodymyrFar, volodymyr);
   // So is the temple at Augusta and Hoyne.
   g.world.clearing([[-2490.6, 2251], [-2466.3, 2251], [-2466.3, 2270], [-2490.6, 2270]], { buildings: true, doors: true, cars: false }); far.add('temple', -2478, 2258.6, [-2478.3, 2258.7, 11.4, 2, 8.6], templeFar, temple);
+  // Saint Helen, on the far side of Augusta.
+  g.world.clearing([[-2927, 2296.5], [-2871, 2296.5], [-2871, 2342.5], [-2927, 2342.5]], { buildings: true, doors: true, cars: false, trees: false, furniture: false }); clear(g, -2880, 2300, 7, { furniture: false }); far.add('helen', -2895, 2315, [-2899, 2319, 27, 2, 9], helenFar, helen);
   const m = far.mesh(); m.name = 'spires:ukrainian'; g.stage.scene.add(m);
   // Clemente High School stands on columns, which no mapped box does.
   g.world.clearing([[-3036, 1905.8], [-2960, 1905.8], [-2960, 1955.2], [-3036, 1955.2]], { buildings: true, doors: true, cars: false }); g.world.clearing([[-3049, 1926], [-3056, 1926], [-3056, 1951], [-3049, 1951]], { cars: false });
@@ -37,4 +40,5 @@ export function ukrainian(g: Game) {
   g.world.clearing([[-1501, 1864], [-1466.4, 1864], [-1466.4, 1898.6], [-1501, 1898.6]], { buildings: true, doors: true, cars: false, trees: false }); g.world.clearing([[-2202, 2224.5], [-2169.8, 2224.5], [-2169.8, 2259], [-2202, 2259]], { buildings: true, doors: true, cars: false }); g.world.clearing([[-2289.4, 1979.4], [-2271, 1979.4], [-2271, 1990], [-2289.4, 1990]], { buildings: true, doors: true, cars: false });
   clearWall(g, -2044.33, 2074.3, -2044.2, 2082.5, 4); clearWall(g, -2030.3, 2074.08, -2044.33, 2074.3, 3);
   group(g, 'division1611', -1482, 1882, 'chunk', tower); group(g, 'dairy', -2186, 2242, 'chunk', dairy); group(g, 'haddon', -2281, 1985, 'chunk', haddon); group(g, 'tavern', -2038, 2078, 240, tavern);
+  clearWall(g, -2976.8, 2300.5, -3009, 2300.8, 5); group(g, 'helenschool', -2992, 2303, 300, helenSchool);
 }
