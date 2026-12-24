@@ -89,6 +89,17 @@ class Cells<T> {
     }
     return out;
   }
+  /** Asks everything in the cells along a line, some of it more than once, until one says yes. */
+  along(ax: number, az: number, bx: number, bz: number, f: (t: T) => boolean): boolean {
+    const dx = bx - ax, dz = bz - az, si = Math.sign(dx), sj = Math.sign(dz), ei = Math.floor(bx / CELL), ej = Math.floor(bz / CELL), wi = si ? CELL / Math.abs(dx) : Infinity, wj = sj ? CELL / Math.abs(dz) : Infinity;
+    let i = Math.floor(ax / CELL), j = Math.floor(az / CELL), ti = si ? ((i + (si > 0 ? 1 : 0)) * CELL - ax) / dx : Infinity, tj = sj ? ((j + (sj > 0 ? 1 : 0)) * CELL - az) / dz : Infinity;
+    for (let n = Math.abs(ei - i) + Math.abs(ej - j); n >= 0; n--) {
+      const c = this.grid.get(key(i, j));
+      if (c) for (const t of c) if (f(t)) return true;
+      if (ti < tj) { i += si; ti += wi; } else { j += sj; tj += wj; }
+    }
+    return false;
+  }
 }
 
 export interface Solids { prisms: Prism[]; segs: Seg[]; posts: Post[] }
@@ -134,6 +145,37 @@ export class CollisionWorld {
     for (const p of this.near(x, z, 0.01, this.tmp)) if (p.z0 < y1 && topAt(p, x, z) > y0 && inPrism(p, x, z)) return true;
     return false;
   }
+
+  /** Is a building, a wall or a roof between two points? What contains the second point does not count: that is the thing one looks at. */
+  between(ax: number, ay: number, az: number, bx: number, by: number, bz: number): boolean {
+    this.line[0] = ax; this.line[1] = ay; this.line[2] = az; this.line[3] = bx; this.line[4] = by; this.line[5] = bz;
+    return this.prisms.along(ax, az, bx, bz, this.cuts);
+  }
+  private line = [0, 0, 0, 0, 0, 0]; private at: number[] = [];
+  /** Does the line go through this one? */
+  private cuts = (p: Prism): boolean => {
+    const [ax, ay, az, bx, by, bz] = this.line, dx = bx - ax, dy = by - ay, dz = bz - az, high = p.roof ? Math.max(p.z1, p.roof.top) : p.z1;
+    if (Math.min(ay, by) >= high || Math.max(ay, by) <= p.z0 || Math.max(ax, bx) <= p.minX || Math.min(ax, bx) >= p.maxX || Math.max(az, bz) <= p.minZ || Math.min(az, bz) >= p.maxZ) return false;
+    // Where the line crosses the outline: it is inside between every other pair of crossings.
+    const T = this.at;
+    T.length = 0;
+    for (const r of p.rings) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+      const ex = r[i] - r[j], ez = r[i + 1] - r[j + 1], d = dx * ez - dz * ex;
+      if (!d) continue;
+      const u = r[j] - ax, v = r[j + 1] - az, t = (u * ez - v * ex) / d, e = (u * dz - v * dx) / d;
+      if (t > 0 && t < 1 && e >= 0 && e < 1) T.push(t);
+    }
+    if (inPrism(p, ax, az)) T.push(0);
+    if (T.length & 1) T.push(1);
+    T.sort((a, b) => a - b);
+    for (let i = 0; i + 1 < T.length; i += 2) {
+      const s = T[i], e = T[i + 1];
+      if (e === 1 && by > p.z0 && by < topAt(p, bx, bz)) continue;
+      if (!p.roof) { const y0 = ay + dy * s, y1 = ay + dy * e; if (Math.min(y0, y1) < p.z1 - 0.01 && Math.max(y0, y1) > p.z0 + 0.01) return true; continue; }
+      for (let k = 0; k <= 4; k++) { const t = s + ((e - s) * k) / 4, y = ay + dy * t; if (y > p.z0 + 0.01 && y < roofY(p.roof, ax + dx * t, az + dz * t) - 0.01) return true; }
+    }
+    return false;
+  };
 
   private hit: Prism[] = [];
   private hitS: Seg[] = [];

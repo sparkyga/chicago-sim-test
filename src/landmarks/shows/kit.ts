@@ -384,7 +384,7 @@ export function sit(g: Game, s: Seat) {
       P.x = s.x; P.y = s.y; P.z = s.z; P.vx = P.vy = P.vz = 0; P.grounded = true; P.eyeY = s.y + h + 0.74;
       P.yaw += ((g.input.held('ArrowLeft') ? 1 : 0) - (g.input.held('ArrowRight') ? 1 : 0)) * 1.9 * dt;
       if (g.input.hit('KeyE')) { g.input.eat('KeyE'); stand(); return; }
-      if (s.update?.(dt, t)) stand();
+      if (s.update?.(dt, t) && !over) stand(); // it may have teleported the player meanwhile
     },
     view: s.view,
     pose: (dt) => {

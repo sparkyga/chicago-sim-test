@@ -92,12 +92,13 @@ export class Batting {
   /** Is the player close enough to the plate, and free? */
   offer() {
     const { g } = this, P = g.player, d = hypot(P.x - HOME.x, P.z - HOME.z);
-    if (this.on || g.act || !g.garage.walking || d > 2.6 || abs(P.y - fieldY(P.x, P.z)) > 0.6) return;
+    if (this.on || g.act || !g.garage.walking || d > 2.6 || abs(P.y - fieldY(P.x, P.z)) > 0.6 || !g.claims.free('wrigley', 'batting')) return;
     g.prompts.offer({ label: 'Step up to the plate', dist: d * 0.6, act: () => this.start() });
   }
 
   // ------------------------------------------------------------------ round --
   start() {
+    if (!this.g.claims.take('wrigley', 'batting')) return; // the park is busy with something else
     const { g } = this, C = g.stage.camera, P = g.player, how = g.store.data.counts['how:bat'] ?? 0, v = g.garage.current, [mx, mz] = fromHome(9, 0);
     // No jetpack on the back, and no bicycle between the pitcher and the plate.
     if (v && (g.garage.riding || hypot(v.x - mx, v.z - mz) < 17)) g.garage.forget();
@@ -144,6 +145,7 @@ export class Batting {
     this.trail.clear(); this.signs.clear(); this.words.clear();
     this.ball = null; this.fore = null; this.swing = -1; this.phase = 'ready';
     this.team.rest(); this.team.home(); this.boards.idle();
+    g.claims.give('wrigley', 'batting');
     g.stage.zoom = 0; g.stage.lens(); g.rig.cut();
     g.store.data.camera.foot = this.foot;
     P.vx = P.vy = P.vz = 0; P.yaw = YAW_OUT; P.pitch = 0; P.eyeY = P.y + EYE; P.autoRun = false;
