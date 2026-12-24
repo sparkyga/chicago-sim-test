@@ -48,7 +48,7 @@ export function yardMaterial() {
           bool clipped = herb == 0 || herb == 8, back = !gl_FrontFacing;
           float near = 1.0 - smoothstep(14.0, 40.0, far), k = vnoise3(vWP * vec3(4.2, 5.0, 4.2)) * 0.5 + 0.5 * vnoise3(vWP * 12.0), rim = abs(dot(n, V));
           vec3 tilt; vec4 l = leafage(vWP, cross(dFdx(vWP), dFdy(vWP)), clipped ? 0.42 : herb == 1 ? 1.15 : 0.80, tilt);
-          if (l.g < 0.5 && far < 22.0 || rim + 0.35 * l.r < near * (clipped ? 0.40 : 0.62 * k + 0.16)) discard; // holes between the leaves, and a ragged outline
+          if (l.g < 0.5 && far < 22.0 || rim + 0.35 * l.r < near * (clipped ? 0.13 : 0.62 * k + 0.16)) discard; // holes between the leaves, and a ragged outline
           vec4 q = foliage2(vWP * (clipped ? 2.4 : 1.5) * mix(1.0, 0.5, smoothstep(12.0, 60.0, far)), n, lean);
           float g = mix(smoothstep(0.30, 0.70, dot(q, vec4(0.20, 0.30, 0.35, 0.15))), l.r * 1.25 - 0.15, 0.60);
           lean = lean * (clipped ? 0.5 : 0.9) + tilt * 0.9;

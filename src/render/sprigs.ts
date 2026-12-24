@@ -3,13 +3,14 @@ import { S, SQUARE, SQUARES, type SprigGeo } from '../world/build/sprigs';
 import { renumber } from './grove';
 import { G, YEAR, pictures } from './leaves';
 import { lambert } from './materials';
+import { LEAF_GLSL, NOISE, NOISE_GLSL } from './noise';
 import { HERB, KINDS } from './species';
 
 /** Small plants around the player, all in one draw call. Every one is twelve triangles read from a table of shapes, grows in with
  *  distance and lies in a ring sorted by direction, of which only the part in sight is drawn. */
-const CORNERS = 36, SHAPES = 19, VARIETIES = 3, W = 1024, BINS = 128;
+const CORNERS = 36, SHAPES = 20, VARIETIES = 3, W = 1024, BINS = 128;
 /** Which year each kind follows. */
-const YEARS: Record<number, number> = { [S.TUFT]: HERB.TUFT, [S.GRASS]: HERB.PRAIRIE, [S.BLOOM]: HERB.BLOOM, [S.REED]: HERB.REED, [S.PAD]: HERB.PAD, [S.MARRAM]: HERB.MARRAM, [S.WEED]: HERB.WEED, [S.BRUSH]: HERB.BRUSH, [S.BED]: HERB.BED, [S.CLUMP]: HERB.TUFT, [S.LEAF]: HERB.TUFT, [S.CLOVER]: HERB.CLOVER, [S.HOSTA]: HERB.HOSTA, [S.MOPS]: HERB.HYDRANGEA, [S.ROSES]: HERB.ROSE, [S.POTTED]: HERB.POT, [S.CROP]: HERB.CROP, [S.DAISY]: HERB.DAISY, [S.PLUME]: HERB.PLUME };
+const YEARS: Record<number, number> = { [S.TUFT]: HERB.TUFT, [S.GRASS]: HERB.PRAIRIE, [S.BLOOM]: HERB.BLOOM, [S.REED]: HERB.REED, [S.PAD]: HERB.PAD, [S.MARRAM]: HERB.MARRAM, [S.WEED]: HERB.WEED, [S.BRUSH]: HERB.BRUSH, [S.BED]: HERB.BED, [S.CLUMP]: HERB.TUFT, [S.LEAF]: HERB.TUFT, [S.CLOVER]: HERB.CLOVER, [S.HOSTA]: HERB.HOSTA, [S.MOPS]: HERB.HYDRANGEA, [S.ROSES]: HERB.ROSE, [S.POTTED]: HERB.POT, [S.CROP]: HERB.CROP, [S.DAISY]: HERB.DAISY, [S.PLUME]: HERB.PLUME, [S.PILE]: HERB.TUFT };
 /** Radius of a flower head in metres. */
 const HEADS: Record<number, number> = { [S.CLOVER]: 0.016, [S.WEED]: 0.022, [S.BED]: 0.045, [S.MOPS]: 0.115, [S.ROSES]: 0.055, [S.POTTED]: 0.072, [S.CROP]: 0.034, [S.DAISY]: 0.050 };
 /** What a corner belongs to. */
@@ -34,8 +35,13 @@ function shapes() {
     else if (k === S.WEED) { for (let i = 0; i < 8; i++) blade(i, 0.10, 0.55, 0.62, 0.06); for (let i = 0; i < 2; i++) { const [x, z] = ring(i, 2, 0.16); quad(x, 0.88 + 0.12 * rnd(), z, HEAD, 1, 1); } }
     else if (k === S.CLOVER) { for (let i = 0; i < 4; i++) { const [x, z] = ring(i, 4, 1.1); quad(x, 0.5, z, FLAT, 0.75 + 0.25 * rnd(), 0); } for (let i = 0; i < 2; i++) { const [x, z] = ring(i, 2, 0.9); quad(x, 1.1, z, HEAD, 1, 0.3); } }
     else if (k === S.BRUSH) for (let i = 0; i < 6; i++) { const a = i * 1.047 + v, c = Math.cos(a), s = Math.sin(a); for (const [p, q] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) put(c * (0.05 + 0.38 * q) - s * p * 0.55, q * (0.75 + 0.25 * ((i * 0.37) % 1)), s * (0.05 + 0.38 * q) + c * p * 0.55, 0.45 + 0.55 * q, q * 0.4, TWIG, p, q * 2 - 1); }
-    else if (k === S.CLUMP) for (let i = 0; i < 2; i++) { const [x, z] = ring(i, 2, 1.0), r = 1.0 - 0.35 * i, h = 0.42 + 0.22 * rnd(), a0 = rnd() * 6; for (let q = 0; q < 6; q++) { const a = a0 + q * 1.0472, b = a + 1.0472, ra = r * (0.8 + 0.3 * Math.sin(q * 2.6 + v)), rb = r * (0.8 + 0.3 * Math.sin(((q + 1) % 6) * 2.6 + v)); put(x + Math.cos(b) * rb, -0.10, z + Math.sin(b) * rb, 0.75, 0, LUMP, Math.cos(b), Math.sin(b)); put(x + Math.cos(a) * ra, -0.10, z + Math.sin(a) * ra, 0.75, 0, LUMP, Math.cos(a), Math.sin(a)); put(x, h, z, 1, 0, LUMP); } }
+    else if (k === S.CLUMP) for (let i = 0; i < 2; i++) { const [x, z] = ring(i, 2, 1.0), r = 1.0 - 0.35 * i, h = 0.42 + 0.22 * rnd(), a0 = rnd() * 6; for (let q = 0; q < 6; q++) { const a = a0 + q * 1.0472, b = a + 1.0472, ra = r * (0.8 + 0.3 * Math.sin(q * 2.6 + v)), rb = r * (0.8 + 0.3 * Math.sin(((q + 1) % 6) * 2.6 + v)); put(x + Math.cos(b) * rb, -0.7, z + Math.sin(b) * rb, 0.75, 0, LUMP, Math.cos(b), Math.sin(b)); put(x + Math.cos(a) * ra, -0.7, z + Math.sin(a) * ra, 0.75, 0, LUMP, Math.cos(a), Math.sin(a)); put(x, h, z, 1, 0, LUMP); } }
     else if (k === S.LEAF) for (let i = 0; i < 6; i++) { const [x, z] = ring(i, 6, 4.5), a = rnd() * 6, t = 0.25 + 0.5 * rnd(), c = Math.cos(a), s = Math.sin(a); for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) put(x + c * q - s * p * 0.62, 0.25 + t * (q > 0 ? 0.8 : 0) + 0.25 * Math.abs(p), z + s * q + c * p * 0.62, 0.7 + 0.3 * rnd(), 0, FLAT, p, q); }
+    if (k === S.PILE) { // a heap: six corners below, three above
+      const at = (i: number, up: boolean): [number, number, number, number, number, number, number, number] => { const a = i * 1.0472 + v, r = up ? 0.42 : 0.86 + 0.22 * Math.sin(i * 2.3 + v * 2), c = Math.cos(a), s = Math.sin(a); return [c * r, up ? 0.42 + 0.05 * Math.sin(i + v) : -0.05, s * r, up ? 1 : 0.62, 0, LUMP, c * (up ? 0.35 : 1), s * (up ? 0.35 : 1)]; };
+      for (let j = 0; j < 3; j++) { const m = j * 2, n = ((j + 1) % 3) * 2; for (const [a, b, c] of [[at(m + 5, false), at(m, true), at(m, false)], [at(m, false), at(m, true), at(m + 1, false)], [at(m + 1, false), at(m, true), at(n, true)]]) { put(...a); put(...b); put(...c); } }
+      put(...at(0, true)); put(...at(4, true)); put(...at(2, true));
+    }
     // A stalk to a head, which outlasts the leaves.
     const stalk = (x: number, y: number, z: number, w = 0.011) => { const a = Math.atan2(z, x), c = Math.sin(a) * w, q = -Math.cos(a) * w; put(x * 0.35 - c, 0, z * 0.35 - q, 0.5, 0, STALK); put(x * 0.35 + c, 0, z * 0.35 + q, 0.5, 0, STALK); put(x, y, z, 0.9, 0.8, STALK); };
     // A broad leaf: from its foot at (x, y, z) outward along a, \`l\` long, rising to h.
@@ -62,7 +68,7 @@ vec4 a = texelFetch(uForms, cellOf(at_), 0), b = texelFetch(uForms, cellOf(at_ +
 
 function material(uniforms: Record<string, { value: unknown }>) {
   return lambert({
-    name: 'sprigs', uniforms: { ...G, ...uniforms },
+    name: 'sprigs', uniforms: { ...G, ...NOISE, ...uniforms },
     vHead: `attribute float vi, ii;\nuniform highp sampler2D uForms, uSprigs;\nuniform vec4 uRing;\nuniform float uSnow, uDeep, uFallen, uGreen, uYears[${SHAPES}];\nuniform vec3 uPal[48];\n${YEAR}\nivec2 cellOf(int i) { return ivec2(i & ${W - 1}, i >> 10); }\nflat varying float vKind, vTone, vPart;\nflat varying vec4 vLeaf, vBit;\nvarying float vShade;\nvarying vec2 vSpot;\nconst float HEADS[${SHAPES}] = float[${SHAPES}](${Array.from({ length: SHAPES }, (_, k) => (HEADS[k] ?? 0.04).toFixed(3)).join(', ')});`,
     vNormal: 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);',
     vBegin: `${GROW}
@@ -70,12 +76,12 @@ function material(uniforms: Record<string, { value: unknown }>) {
       int part = int(b.y + 0.5);
       vLeaf = wear(herb, tone, 0); vBit = wear(herb, tone, 1);
       if (kind == ${S.TUFT}) vLeaf.rgb = mix(uPal[11], vLeaf.rgb, 0.45); // of the color of the lawn it stands in
-      vec3 p = a.xyz; float f = kind == ${S.CLUMP} || kind == ${S.LEAF} || kind == ${S.MOPS} || kind == ${S.ROSES} ? 1.0 : vLeaf.a, cs = cos(tone * 40.0), sn = sin(tone * 40.0);
-      bool gone = grow < 0.02 || f < 0.04 && part != ${TWIG} && part != ${STALK} || kind == ${S.CLUMP} && uDeep < 0.02 || kind == ${S.LEAF} && uFallen < 0.12 + tone * 0.6 || part == ${HEAD} && fract(tone * 7.7 + b.z * 0.0 + a.x * 3.1) > vBit.a || (part == ${SPIKE} || part == ${STALK}) && vBit.a < 0.2;
+      vec3 p = a.xyz; float f = kind == ${S.CLUMP} || kind == ${S.LEAF} || kind == ${S.PILE} || kind == ${S.MOPS} || kind == ${S.ROSES} ? 1.0 : vLeaf.a, cs = cos(tone * 40.0), sn = sin(tone * 40.0);
+      bool gone = grow < 0.02 || f < 0.04 && part != ${TWIG} && part != ${STALK} || kind == ${S.CLUMP} && uDeep < 0.02 || kind == ${S.LEAF} && uFallen < 0.12 + tone * 0.6 || kind == ${S.PILE} && (uFallen < 0.35 + tone * 0.35 || uDay < 280.0 || uDay > 336.0) || part == ${HEAD} && fract(tone * 7.7 + b.z * 0.0 + a.x * 3.1) > vBit.a || (part == ${SPIKE} || part == ${STALK}) && vBit.a < 0.2;
       if (kind == ${S.CLUMP}) size *= 0.5 + 7.0 * uDeep;
       if (kind == ${S.DAISY} && part != ${BLADE}) f = max(f, uGreen > 0.4 ? 0.0 : 0.94); // dry heads stay up
       p = vec3(p.x * cs + p.z * sn, p.y * f, p.z * cs - p.x * sn) * size * grow;
-      if (kind == ${S.CLUMP}) p.y += uDeep * 0.8;
+      if (kind == ${S.CLUMP}) p.y += uDeep * 0.6;
       if (kind == ${S.BRUSH}) p.y /= max(f, 0.01);
       float sp = length(uWind), ph = uTime * (1.2 + tone) + A.x * 0.7 + A.z * 0.5;
       p.xz += (uWind * 0.014 + vec2(sin(ph), cos(ph * 0.83)) * (0.012 + sp * 0.007)) * b.x * min(size, 1.5) * f * (kind == ${S.TUFT} ? 0.3 : 1.0);
@@ -88,7 +94,7 @@ function material(uniforms: Record<string, { value: unknown }>) {
       transformed = gone ? vec3(0.0, -99999.0, 0.0) : A.xyz + p;
       vKind = float(kind); vTone = tone; vPart = float(part); vShade = a.w; vSpot = b.zw;`,
     normal: 'normal = normalize(mat3(viewMatrix) * n);',
-    fHead: `flat varying float vKind, vTone, vPart;\nflat varying vec4 vLeaf, vBit;\nvarying float vShade;\nvarying vec2 vSpot;\nuniform sampler2D uFan;\nuniform float uDay, uGreen;`,
+    fHead: `flat varying float vKind, vTone, vPart;\nflat varying vec4 vLeaf, vBit;\nvarying float vShade;\nvarying vec2 vSpot;\nuniform sampler2D uFan;\nuniform float uDay, uGreen;\n${NOISE_GLSL}\n${LEAF_GLSL}`,
     color: `int kind = int(vKind + 0.5), part = int(vPart + 0.5);
       n = vec3(0.0, 1.0, 0.0);
       vec3 c = vLeaf.rgb * (0.36 + 0.68 * vShade) * (0.86 + 0.30 * vTone);
@@ -135,6 +141,9 @@ function material(uniforms: Record<string, { value: unknown }>) {
         a = max(mix(smoothstep(0.28, 0.6, q.r), min(1.0, q.r * 1.5), smoothstep(0.7, 2.0, px)), max(lf, body)); if (a < 0.06) discard;
         c = mix(vec3(0.150, 0.108, 0.082) * (0.7 + 0.5 * vShade), mix(vBit.rgb, vLeaf.rgb, f) * (0.40 + 0.55 * vShade) * (0.8 + 0.4 * vnoise(vSpot * 9.0 + vTone * 30.0)), clamp(max(lf, body) * 1.5, 0.0, 1.0));
         c = mix(c, vec3(0.94, 0.97, 1.015), clamp(uSnow - 0.2, 0.0, 1.0) * q.a * 0.7 * (1.0 - gDry)); hold = 0.0;
+      } else if (kind == ${S.PILE}) { // raked leaves
+        n = normalize(vec3(vSpot.x * 0.9, 0.8, vSpot.y * 0.9)); vec3 tilt; vec4 l = leafage(vWP, vec3(0.0, 1.0, 0.0), 1.55, tilt); float low = smoothstep(0.9, 0.62, vShade); if (l.g < 0.5 && low > 0.35 || low > 0.45 + 0.9 * l.r) discard;
+        float t = fract(l.b * 3.1 + vTone * 0.4); c = (t < 0.40 ? vec3(0.56, 0.34, 0.06) : t < 0.66 ? vec3(0.50, 0.19, 0.05) : t < 0.84 ? vec3(0.42, 0.09, 0.03) : vec3(0.28, 0.16, 0.07)) * (0.25 + 0.95 * l.r) * (l.g < 0.5 ? 0.4 : 1.0) * (0.55 + 0.45 * vShade); n = normalize(n + tilt * 0.7); hold = 0.9;
       } else if (part == ${LUMP}) { c = vec3(0.94, 0.97, 1.015) * (0.80 + 0.20 * vShade); n = normalize(vec3(vSpot.x * 0.8, 1.0, vSpot.y * 0.8)); hold = 0.0; }
       diffuseColor = vec4(weathered(c, n, w, hold), a);`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, 0.0);',

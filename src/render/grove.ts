@@ -184,7 +184,7 @@ class Stand {
   drawn = 0;
   edges = [60, 130, 230, 1e6];
   /** How far shadows reach, and where the near list ends. */
-  reach = 340; private split = 58;
+  reach = 340; split = 58;
 
   constructor() {
     pictures(); noise();
@@ -304,8 +304,8 @@ export class Grove {
 
   /** Once a frame, with the camera as it will be used. `reach`: how far shadows are drawn. */
   update(cam: THREE.PerspectiveCamera, day: number, lite: boolean, reach: number, height: number) {
-    const eye = G.uEye.value.copy(cam.position), S = this.stand, E = lite ? [30, 75, 150, 1e6] : [60, 130, 230, 1e6], far = lite ? 110 : reach;
-    if (E[0] !== S.edges[0] || far !== S.reach) { S.edges = E; S.reach = far; this.dirty = true; }
+    const eye = G.uEye.value.copy(cam.position), S = this.stand, E = lite ? [26, 62, 130, 1e6] : [60, 130, 230, 1e6], far = lite ? 110 : reach;
+    if (E[0] !== S.edges[0] || far !== S.reach) { S.edges = E; S.reach = far; S.split = lite ? 32 : 58; this.dirty = true; }
     if (this.dirty || eye.distanceTo(this.at) > 7) { this.dirty = false; this.at.copy(eye); S.sort(this.lots.values(), eye); }
     G.uPx.value = (2 * Math.tan((cam.fov * Math.PI) / 360)) / Math.max(1, height);
     if (Math.abs(day - this.day) > 0.2) {

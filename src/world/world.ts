@@ -231,7 +231,7 @@ export class World {
     if (this.mat.farTree.alphaToCoverage !== thin) { this.mat.farTree.alphaToCoverage = thin; this.mat.farTree.needsUpdate = true; }
     for (const [k, c] of this.chunks) {
       const d = this.dist(c.i, c.j);
-      if (d > out) this.detach(k); else { if (c.drift) c.drift.visible = U.uDeep.value > 0.012 && d < (this.lite ? 50 : 150); if (c.props) { c.props.visible = d < (this.lite ? 260 : 520); c.props.castShadow = d < (this.lite ? 30 : 90); } }
+      if (d > out) this.detach(k); else { if (c.drift) c.drift.visible = U.uDeep.value > 0.012 && d < (this.lite ? 40 : 95); if (c.props) { c.props.visible = d < (this.lite ? 260 : 520); c.props.castShadow = d < (this.lite ? 30 : 90); } }
     }
     U.uThin.value = this.lite ? 1.25 : 1;
     for (const c of this.cars) { c.set(this.lite ? LITE.cars : FULL.cars, 1); c.update(x, z); }

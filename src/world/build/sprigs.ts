@@ -18,7 +18,7 @@ export interface SprigGeo {
   /** Where the records of each square begin, row by row, and one more for the end. */
   cell: Uint32Array;
 }
-export const S = { TUFT: 0, GRASS: 1, BLOOM: 2, REED: 3, PAD: 4, MARRAM: 5, WEED: 6, BRUSH: 7, BED: 8, CLUMP: 9, LEAF: 10, CLOVER: 11, HOSTA: 12, MOPS: 13, ROSES: 14, POTTED: 15, CROP: 16, DAISY: 17, PLUME: 18 } as const;
+export const S = { TUFT: 0, GRASS: 1, BLOOM: 2, REED: 3, PAD: 4, MARRAM: 5, WEED: 6, BRUSH: 7, BED: 8, CLUMP: 9, LEAF: 10, CLOVER: 11, HOSTA: 12, MOPS: 13, ROSES: 14, POTTED: 15, CROP: 16, DAISY: 17, PLUME: 18, PILE: 19 } as const;
 export const SQUARE = 16, SQUARES = 16;
 
 const LAWN = new Set<number>([C.LAWN, C.GRASS]);
@@ -66,6 +66,7 @@ export function buildSprigs(p: Pack, size: number, L: Laid, cover: Uint8Array | 
       if (patch < 0.40) sow((0.40 - patch) * 1.0, S.WEED, 0.10, 0.20, 10, 24);
       if (crown > 0.25) sow(0.55 * crown, S.LEAF, 0.05, 0.09, 6, 16);
       if (E < 0.8) sow(0.30, S.CLUMP, 0.07, 0.17, 12, 32);
+      if (k === C.LAWN && crown > 0.05 && E > 1.1 && trunk > 1.2 && wall > 1.3 && hash(Math.floor((x0 + i) / 9) + 71, Math.floor((z0 + j) / 9) - 33) < 0.36) sow(0.020, S.PILE, 0.65, 1.20, 45, 85); // raked together, on some lawns
     } else if (k === C.MEADOW) {
       const thick = 0.55 + 0.9 * soft(i, j, 6, 1);
       sow(2.5 * thick * Math.min(1, E / 0.8 + 0.3), S.GRASS, 0.50, 1.25, 13, 84, 2.6); sow(0.75 * thick, S.BLOOM, 0.45, 1.05, 14, 62, 1.6); sow(0.35, S.TUFT, 0.2, 0.42, 12, 30);
