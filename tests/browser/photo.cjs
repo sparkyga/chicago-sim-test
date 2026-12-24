@@ -84,11 +84,11 @@ async function phone() {
     t.ok(r.on && !r.bad.length && !r.small && r.round.join() === 'Picture,Up,Down', `${side}: from the menu, with round buttons ${r.round.join(', ')}, nothing on top of anything${r.bad.length ? ` (${r.bad})` : ''}`);
     const c0 = await run(() => sim.stage.camera.position.toArray()), W = p.viewportSize().width, HH = p.viewportSize().height;
     await touch(W * 0.2, HH * 0.8, W * 0.2 + 50, HH * 0.8, 0.7); await touch(W * 0.6, HH * 0.62, W * 0.6 + 60, HH * 0.62); await run(() => sim.advance(0.05)); await touch(...(await on('.skies button[title=Storm]')));
-    r = await run((c0) => { const c = sim.stage.camera.position; return { far: Math.hypot(c.x - c0[0], c.z - c0[2]), rain: sim.stage.conditions.rain }; }, c0);
+    r = await run((c0) => { const c = sim.stage.camera.position; return { far: Math.hypot(c.x - c0[0], c.z - c0[2]), rain: sim.stage.conditions.rain, on: document.querySelector('.skies .on')?.title }; }, c0);
     const [dl] = await Promise.all([p.waitForEvent('download'), (async () => { await touch(...(await on('.pads button', 'Picture'))); await run(() => sim.advance(0.05)); })()]); const q = size(await dl.path()); await p.waitForFunction(() => !sim.booth.busy);
     await touch(...(await on('.booth button', 'DoneEsc'))); await p.waitForTimeout(60);
     const end = await run(() => { sim.advance(0.1); return [!sim.booth.on, shows('.topkeys'), [...document.querySelectorAll('.pads button')].some((e) => e.textContent === 'Jump')]; });
-    t.ok(r.far > 0.5 && r.rain === 1 && q[2] > 60000 && end.every(Boolean), `${side}: a thumb moves the camera ${r.far.toFixed(1)} m, a storm comes up, the shutter saves ${q[0]} by ${q[1]}, Done goes back${end.every(Boolean) ? '' : ` (${end})`}`);
+    t.ok(r.far > 0.5 && r.rain === 1 && q[2] > 60000 && end.every(Boolean), `${side}: a thumb moves the camera ${r.far.toFixed(1)} m, a storm comes up, the shutter saves ${q[0]} by ${q[1]}, Done goes back (${[r.on, r.rain, q[2], ...end]})`);
     all.push(...errs); await b.close();
   }
 }

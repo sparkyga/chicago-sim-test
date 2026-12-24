@@ -6,7 +6,7 @@ import { handheld, saveSettings, type Settings } from '../core/settings';
 import type { Conditions } from '../render/atmosphere';
 import type { Game } from '../game/game';
 import { gridAt } from '../game/grid';
-import { button, el, show, text } from './dom';
+import { el, press, show, text } from './dom';
 import { icon } from './live';
 import { DISPLAY, INK, PAPER, RED, star } from './map';
 
@@ -17,6 +17,9 @@ const SKIES: ['now' | Exclude<Settings['weather'], 'live'>, string, Weather['kin
 const ROUND = [key('KeyK', 'K', 'Picture'), key('KeyE', 'E', 'Up'), key('KeyQ', 'Q', 'Down')];
 const DATE = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Chicago' });
 const YMD = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'America/Chicago' });
+
+/** A button that also hears a second finger, while a thumb is on the stick. */
+const button = (label: string, act: () => void, cls = '') => { const b = el('button', cls, label); b.type = 'button'; press(b, act); return b; };
 
 /** Photo mode. The world stands still, the camera moves freely around the figure, and hour, weather and field of view are only for the picture. */
 export class Booth {
