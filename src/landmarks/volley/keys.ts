@@ -12,7 +12,7 @@
  *  Between keys a smooth curve by time. A foot that carries weight has the same x and z in neighbouring keys. */
 export type V = [number, number, number];
 export interface Key { t: number; hip: V; hy?: number; hl?: number; hs?: number; cy?: number; cl?: number; cs?: number; look?: [number, number]; R: V; L: V; eR?: V; eL?: V; rf: number[]; lf: number[]; fR?: V; fL?: V; pR?: V; pL?: V; ball?: V | null; grip?: number }
-export type Move = 'bump' | 'set' | 'spike' | 'tip' | 'block' | 'dig' | 'float' | 'highfive' | 'push';
+export type Move = 'bump' | 'set' | 'spike' | 'tip' | 'block' | 'dig' | 'float' | 'highfive' | 'push' | 'pick' | 'throw';
 
 /** Knees bent, arms open, never upright: how everybody waits between touches. */
 export const WAIT: Omit<Key, 't'> = { hip: [-0.08, 0.78, 0], hl: 22, cl: 30, look: [0, 6], R: [0.34, 0.8, 0.2], L: [0.34, 0.8, -0.2], eR: [-0.8, -0.2, 0.6], eL: [-0.8, -0.2, -0.6], rf: [0.02, 0.28, -10, 8], lf: [0.12, -0.28, 10, 8] };
@@ -93,17 +93,32 @@ const highfive: Key[] = [
   { t: 0.12, hip: [0.08, 0.92, 0], hl: 3, cl: 4, cy: 2, look: [0, 10], R: [0.36, 1.66, 0.16], L: [0.1, 0.98, -0.3], eR: [0, -0.7, 0.6], rf: [-0.08, 0.15, -6, 38], lf: [0.12, -0.14, 4, 4], fR: [0.1, 1, 0], pR: [1, 0, 0], grip: 0.1 },
   { t: 0.6, hip: [0.02, 0.91, 0], hl: 2, cl: 3, look: [0, 4], R: [0.1, 0.96, 0.27], L: [0.08, 0.96, -0.27], rf: [0.04, 0.14, -4, 0], lf: [0.1, -0.14, 6, 0] },
 ];
+/** The ball up from the sand, between two points: knees and back share it. */
+const pick: Key[] = [
+  { ...WAIT, t: -0.34 },
+  { t: 0, hip: [-0.17, 0.56, 0], hl: 40, cl: 58, look: [0, -8], R: [0.33, 0.24, 0.14], L: [0.33, 0.24, -0.14], eR: [-0.6, 0.2, 0.8], eL: [-0.6, 0.2, -0.8], rf: [-0.1, 0.24, -14, 38], lf: [0.24, -0.22, 12, 0], fR: [0.35, -0.93, -0.05], pR: [0.1, 0, -1], fL: [0.35, -0.93, 0.05], pL: [0.1, 0, 1], ball: [0.4, 0.12, 0], grip: 0.18 },
+  { t: 0.16, hip: [-0.1, 0.72, 0], hl: 26, cl: 38, look: [0, 0], R: [0.33, 0.62, 0.14], L: [0.33, 0.62, -0.14], eR: [-0.7, -0.2, 0.7], eL: [-0.7, -0.2, -0.7], rf: [-0.1, 0.24, -14, 30], lf: [0.24, -0.22, 12, 0], fR: [0.7, -0.7, -0.05], pR: [0.1, 0, -1], fL: [0.7, -0.7, 0.05], pL: [0.1, 0, 1], ball: [0.41, 0.54, 0], grip: 0.18 },
+  { t: 0.36, hip: [-0.03, 0.88, 0], hl: 6, cl: 9, look: [0, 6], R: [0.3, 0.99, 0.14], L: [0.3, 0.99, -0.14], eR: [-0.7, -0.5, 0.6], eL: [-0.7, -0.5, -0.6], rf: [-0.1, 0.22, -14, 22], lf: [0.2, -0.2, 12, 0], fR: [0.95, 0.25, -0.05], pR: [0, 0.1, -1], fL: [0.95, 0.25, 0.05], pL: [0, 0.1, 1], ball: [0.4, 1.04, 0], grip: 0.18 },
+];
+/** From below with both hands, past the right knee: over to whoever serves. */
+const toss: Key[] = [
+  { t: -0.42, hip: [-0.03, 0.88, 0], hl: 6, cl: 9, look: [0, 6], R: [0.3, 0.99, 0.14], L: [0.3, 0.99, -0.14], eR: [-0.7, -0.5, 0.6], eL: [-0.7, -0.5, -0.6], rf: [-0.18, 0.18, -20, 0], lf: [0.22, -0.16, 6, 0], fR: [0.95, 0.25, -0.05], pR: [0, 0.1, -1], fL: [0.95, 0.25, 0.05], pL: [0, 0.1, 1], ball: [0.4, 1.04, 0], grip: 0.18 },
+  { t: -0.17, hip: [-0.09, 0.74, 0.02], hy: -14, cy: -26, hl: 24, cl: 36, look: [0, 16], R: [0.02, 0.6, 0.34], L: [0.12, 0.6, 0.07], eR: [-0.8, 0.1, 0.6], eL: [-0.4, -0.3, -0.8], rf: [-0.18, 0.18, -20, 0], lf: [0.22, -0.16, 6, 0], fR: [0.4, -0.9, 0.1], pR: [0.3, 0.1, -0.95], fL: [0.4, -0.9, 0.1], pL: [-0.1, 0.1, 1], ball: [0.12, 0.5, 0.21], grip: 0.18 },
+  { t: 0, hip: [0.07, 0.89, 0], hy: 2, cy: 4, hl: 4, cl: 6, look: [0, 24], R: [0.5, 1.2, 0.14], L: [0.5, 1.2, -0.12], eR: [-0.2, -0.8, 0.6], eL: [-0.2, -0.8, -0.6], rf: [-0.18, 0.18, -14, 42], lf: [0.22, -0.16, 6, 0], fR: [0.75, 0.65, -0.05], pR: [0.2, 0.3, -0.93], fL: [0.75, 0.65, 0.05], pL: [0.2, 0.3, 0.93], ball: [0.6, 1.3, 0.01], grip: 0.12 },
+  { t: 0.16, hip: [0.1, 0.93, 0], hy: 4, cy: 8, hl: 0, cl: -2, look: [0, 26], R: [0.5, 1.6, 0.2], L: [0.5, 1.6, -0.18], eR: [0, -0.8, 0.6], eL: [0, -0.8, -0.6], rf: [-0.18, 0.18, -14, 52], lf: [0.22, -0.16, 6, 4], fR: [0.4, 0.9, 0], fL: [0.4, 0.9, 0], ball: null, grip: 0.12 },
+  { t: 0.5, hip: [0, 0.88, 0], hl: 6, cl: 9, look: [0, 8], R: [0.16, 0.95, 0.26], L: [0.16, 0.95, -0.26], rf: [-0.1, 0.18, -14, 10], lf: [0.2, -0.17, 6, 0], ball: null },
+];
 /** Both hands under the ball and up: a lob over the net when there was no time to jump. */
 const push: Key[] = bump.map((k) => ({ ...k }));
 
-export const KEYS: Record<Move, Key[]> = { bump, set, spike, tip, block, dig, float, highfive, push };
+export const KEYS: Record<Move, Key[]> = { bump, set, spike, tip, block, dig, float, highfive, push, pick, throw: toss };
 
 /** A way along x by time, as pairs of [t, x]; straight between them, still before the first and after the last. */
 const path = (P: [number, number][]) => (t: number) => { let i = 0; while (i < P.length - 1 && t > P[i + 1][0]) i++; const a = P[i], b = P[Math.min(i + 1, P.length - 1)]; return t <= a[0] || a === b ? a[1] : a[1] + ((b[1] - a[1]) * (t - a[0])) / (b[0] - a[0]); };
 /** How far the body has come since t = 0 of the touch, counted from where it stands then. In `spike` and `tip` the keys go along with it;
  *  in the others they say where the body is seen from where it began. */
 export const GO: Record<Move, (t: number) => number> = {
-  bump: () => 0, push: () => 0, set: () => 0, block: () => 0, highfive: () => 0,
+  bump: () => 0, push: () => 0, set: () => 0, block: () => 0, highfive: () => 0, pick: () => 0, throw: () => 0,
   spike: path([[-1.05, -1.24], [-0.74, -0.54], [-0.52, -0.12], [-0.34, -0.12], [0, 0], [0.36, 0.13]]),
   tip: path([[-1.05, -1.24], [-0.74, -0.54], [-0.52, -0.12], [-0.34, -0.12], [0, 0], [0.36, 0.13]]),
   dig: path([[-0.5, -0.52], [-0.2, -0.32], [0, 0], [0.16, 0.14], [0.42, 0.1], [0.72, 0.04], [1.05, 0]]),
@@ -112,11 +127,11 @@ export const GO: Record<Move, (t: number) => number> = {
 /** Do the keys already move with the body? If not, this is where the body is in them at t = 0. */
 export const ROLLS: Partial<Record<Move, boolean>> = { spike: true, tip: true }, BASE: Partial<Record<Move, number>> = { dig: 0.52, float: 0.18 };
 /** Where the ball is at the touch, seen from the body as it stands then: ahead, up, right. */
-export const TOUCH: Record<Move, V> = { bump: [0.5, 1.03, 0], push: [0.5, 1.03, 0], set: [0.27, 1.96, 0], spike: [0.42, 2.44, 0.08], tip: [0.42, 2.4, 0.08], block: [0.62, 2.42, 0], dig: [0.92, 0.52, 0.18], float: [0.38, 2.04, 0.1], highfive: [0.42, 1.85, 0.1] };
+export const TOUCH: Record<Move, V> = { bump: [0.5, 1.03, 0], push: [0.5, 1.03, 0], set: [0.27, 1.96, 0], spike: [0.42, 2.44, 0.08], tip: [0.42, 2.4, 0.08], block: [0.62, 2.42, 0], dig: [0.92, 0.52, 0.18], float: [0.38, 2.04, 0.1], highfive: [0.42, 1.85, 0.1], pick: [0.4, 0.12, 0], throw: [0.6, 1.3, 0.01] };
 /** When a move begins and ends, and from when to when its feet stay where they are. */
 export const SPAN: Record<Move, { from: number; to: number; plant: [number, number]; /** The body waits here until the ball is let go. */ wait: number }> = {
   bump: { from: -0.34, to: 0.5, plant: [-0.26, 0.3], wait: -0.24 }, push: { from: -0.34, to: 0.5, plant: [-0.26, 0.3], wait: -0.24 },
   set: { from: -0.36, to: 0.6, plant: [-0.3, 0.36], wait: -0.12 }, spike: { from: -1.05, to: 0.7, plant: [-0.52, 0.5], wait: -0.14 }, tip: { from: -1.05, to: 0.7, plant: [-0.52, 0.5], wait: -0.14 },
   block: { from: -0.5, to: 0.7, plant: [-0.5, 0.5], wait: -0.36 }, dig: { from: -0.45, to: 0.95, plant: [-0.45, 0.95], wait: -0.12 }, float: { from: -1.05, to: 0.45, plant: [-1.05, 0.45], wait: -1.05 },
-  highfive: { from: -0.6, to: 0.55, plant: [-0.6, 0.55], wait: -0.6 },
+  highfive: { from: -0.6, to: 0.55, plant: [-0.6, 0.55], wait: -0.6 }, pick: { from: -0.34, to: 0.36, plant: [-0.2, 0.36], wait: -0.34 }, throw: { from: -0.42, to: 0.5, plant: [-0.42, 0.5], wait: -0.42 },
 };

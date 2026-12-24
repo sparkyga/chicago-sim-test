@@ -121,7 +121,7 @@ export function play(S: Sketch, q: Moment): Sketch {
 function meet(V: Float64Array, q: Moment) {
   const T = TOUCH[q.move], z = q.left ? -1 : 1, k = q.t < 0 ? ease(-0.3, -0.03, q.t) : 1 - ease(0.05, 0.28, q.t);
   if (k <= 0) return;
-  const both = q.move === 'bump' || q.move === 'set' || q.move === 'block', lift = q.move === 'spike' || q.move === 'tip' || q.move === 'block' ? (1 - q.lift) * 0.42 : 0;
+  const both = q.move === 'bump' || q.move === 'set' || q.move === 'block' || q.move === 'pick' || q.move === 'throw', lift = q.move === 'spike' || q.move === 'tip' || q.move === 'block' ? (1 - q.lift) * 0.42 : 0;
   // How far the ball is from where the move expects it; nobody stretches endlessly.
   let dx = clamp(q.ball![0] - T[0], -0.5, 0.5), dy = clamp(q.ball![1] - (T[1] - lift), -0.6, 0.35), dz = clamp(q.ball![2] * z - T[2], -0.55, 0.55);
   dx *= k; dy *= k; dz *= k;

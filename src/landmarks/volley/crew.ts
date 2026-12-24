@@ -65,6 +65,8 @@ export class Body {
   goal: { x: number; z: number; face: number; v: number; then: 'stand' | 'bench' | 'sand' | 'gone' } | null = null;
   rests: 'stand' | 'bench' | 'sand' | 'gone' = 'stand';
   size = 1;
+  /** Has the ball in his hands, or gets it in a moment. */
+  holds = false;
   /** Seconds without anything new to do. */
   idle = 0;
   constructor(private people: People | null, folk: Folk | null, readonly ph = Math.random()) {
@@ -88,7 +90,7 @@ export class Body {
       if (d < 0.08) { this.x = g.x; this.z = g.z; this.vx = this.vz = 0; this.rests = g.then; this.face = g.face; this.goal = null; }
     } else { this.vx = this.vz = 0; this.idle += dt; }
     const sits = !m && (this.rests === 'bench' || this.rests === 'sand') && !this.goal;
-    if (!sits || !p) this.A.update(dt, { x: this.x, z: this.z, vx: this.vx, vz: this.vz, face: this.face, doing: m?.doing ?? null, t, look, ready: m ? ready : 0 });
+    if (!sits || !p) this.A.update(dt, { x: this.x, z: this.z, vx: this.vx, vz: this.vz, face: this.face, doing: m?.doing ?? null, t, look: this.holds && !m?.doing ? null : look, ready: m ? ready * (this.holds ? 0.3 : 1) : 0, holds: this.holds });
     if (!p) return;
     const [X, Z] = f.world(this.x, this.z); p.x = X; p.z = Z; p.scale = this.size; p.hidden = this.rests === 'gone' && !m;
     p.y = f.y(this.x, this.z) - 0.02 * (sits ? 0 : 1); p.yaw = f.yaw(this.face);

@@ -16,6 +16,8 @@ export interface Stage {
   doing: Doing | null; t: number;
   /** What the eyes are on, and how tense the body is: 0 stands about, 1 waits for the ball. */
   look: P3 | null; ready: number;
+  /** Has the ball in both hands, or gets it in a moment. */
+  holds?: boolean;
 }
 /** Something to do with the hands while nothing is played: a gesture of modes.ts. */
 export interface Act { f: Sketched; t: number; long: number; /** Also what the legs do. */ whole?: boolean }
@@ -32,7 +34,7 @@ export class Athlete {
   private fresh = true; private side = 0; private phase = Math.random(); private clock = Math.random() * 40;
   /** Leaning and turning with a delay. */
   private lean = 0; private roll = 0; private ax = 0; private az = 0; private pvx = 0; private pvz = 0;
-  private tw = 0; private fl = 0; private fd = 0; private crouch = 0.4; private bob = 0;
+  private tw = 0; private fl = 0; private fd = 0; private crouch = 0.4; private bob = 0; private hug = 0;
   /** What keeps standing feet where they are: the difference between where a foot is and where the pose would have it, and time left of a small step that takes it away. */
   private keep = [0, 1].map(() => ({ x: 0, z: 0, X: 0, Z: 0, down: false, step: 0 }));
   act: Act | null = null;
@@ -147,6 +149,12 @@ export class Athlete {
       const s = i ? -1 : 1, sw = (i ? stride : -stride), sway2 = 0.012 * sin(t * 2.3 + i * 2 + this.ph * 9) * still;
       const R = [mix(0.06, 0.36, c) + sway2, mix(0.87, 0.83, c) + 0.01 * breath, s * mix(0.265, 0.215, c)], N = [0.13 + 0.25 * sw, 1.03 + 0.1 * sw, s * (0.265 - 0.05 * max(0, sw))];
       S.hand(i, mix(R[0], N[0], run), mix(R[1], N[1], run), mix(R[2], N[2], run)); S.bend(i, mix(mix(-0.5, -0.8, c), -0.9, run), mix(mix(-0.8, -0.35, c), -0.35, run), s * mix(mix(0.45, 0.6, c), 0.35, run)); p.grip[i] = mix(0.22, 0.55, run);
+    }
+    // The ball before the belly, a hand on either side.
+    this.hug += ((q.holds ? 1 : 0) - this.hug) * (1 - exp(-13 * dt));
+    if (this.hug > 0.01) for (const i of [0, 1] as const) {
+      const s = i ? -1 : 1, h = p.hands[i], k = this.hug; S.hand(i, mix(h[0], 0.32, k), mix(h[1], 1.0, k), mix(h[2], s * 0.15, k)); p.grip[i] = mix(p.grip[i], 0.16, k);
+      if (k > 0.5) S.tips(i, 0.95, 0.25, -s * 0.05).palm(i, 0, 0.1, -s);
     }
   }
   /** One foot as the solver wants it: on the ground it rolls over its ball before it leaves, in the air the heel comes up behind. */

@@ -30,17 +30,22 @@ const PLAY = [HIT, SOFT, VIEW, LEAVE], OVER = [AGAIN, LEAVE], HANDS = [FIVE];
 export const FIRST = 0.05, MORE = 0.09, FRIENDS = 0.28;
 export const strength = (n: number) => min(1.3, FIRST + MORE * n);
 const SHADE = 0, LAND = 1, AIM = 2, LINE = 3, GOAL = 4, CLOSE = 5;
-const MINE = 'volley:row', TAUGHT = 'volley:taught';
+const MINE = 'volley:row', TAUGHT = 'volley:taught', SERVED = 'volley:served';
 
 /** One place while the player is near. */
 interface Live {
   p: Place; yard: Yard; f: Frame; people: People; ball: THREE.Mesh; score: Score; signs: Signs; trail: Trail; flame: THREE.Mesh | null;
   cold: boolean; m: Match;
-  joss: Body; friend: Body; them: [Body, Body]; next: [Body, Body] | null; pair: Pair; coming: Pair | null; rest: Body[]; watch: Body[]; busy: { m: Match; b: Body[]; ball: THREE.Mesh; at: [number, number] }[];
+  joss: Body; friend: Body; them: [Body, Body]; next: [Body, Body] | null; pair: Pair; coming: Pair | null; rest: Body[]; watch: Body[]; busy: { m: Match; b: Body[]; ball: THREE.Mesh; at: [number, number]; seen: Seen }[];
+  /** The ball as it is drawn. */
+  seen: Seen;
   /** What goes on while the player does not play: they play for fun, or have a break. */
   idle: 'play' | 'break'; since: number; order: number[]; turn: number;
   lit: boolean; spark: number;
 }
+/** Where a ball was drawn last, in the frame of the court. When it changes hands and the hands are not quite where the match has them, it is taken there quickly. */
+interface Seen { x: number; y: number; z: number; from: string; dx: number; dy: number; dz: number; k: number; long: number }
+const seen = (): Seen => ({ x: 0, y: -9, z: 0, from: '', dx: 0, dy: 0, dz: 0, k: 1, long: 1 });
 type Mode = 'enter' | 'lesson' | 'game' | 'change' | 'five' | 'card';
 
 /** Registers the courts and the game. */
@@ -98,7 +103,7 @@ export class Volley {
     const yard = dress(g, p, cold), people = new People(26, 150, 60), root = new THREE.Group(), signs = new Signs(['shade', 'land', 'aim', 'line', 'ring', 'ring']), score = new Score(), trail = new Trail(26), ball = volleyball(), order = shuffle(PAIRS.length), pair = PAIRS[order[0]];
     dye(ball, cold);
     const body = (folk: Parameters<People['add']>[0]['folk'], size = 1) => { const b = new Body(people, folk!); b.size = size; b.A.onstep = (x, z, k) => this.step(l, x, z, k); return b; }, f = yard.frame;
-    const l: Live = { p, yard, f, people, ball, score, signs, trail, flame: null, cold, m: new Match(Math.random, false, p.half, [0.42, 0.5, FRIENDS, FRIENDS]), joss: body(joss(cold)), friend: body(friend(cold)), them: [body(dressed(pair, 0, cold, 0), pair.size[0]), body(dressed(pair, 1, cold, 1), pair.size[1])], next: null, pair, coming: null, rest: [], watch: [], busy: [], idle: 'play', since: 0, order, turn: 0, lit: false, spark: 0 };
+    const l: Live = { p, yard, f, people, ball, score, signs, trail, flame: null, cold, m: new Match(Math.random, false, p.half, [0.42, 0.5, FRIENDS, FRIENDS]), joss: body(joss(cold)), friend: body(friend(cold)), them: [body(dressed(pair, 0, cold, 0), pair.size[0]), body(dressed(pair, 1, cold, 1), pair.size[1])], next: null, pair, coming: null, rest: [], watch: [], busy: [], idle: 'play', since: 0, order, turn: 0, lit: false, spark: 0, seen: seen() };
     l.them.forEach((b, i) => { b.A.left = pair.left === i; });
     const [bx, bz, ba] = p.bench, c = cos(ba), s = sin(ba), seat = (v: number): [number, number] => [bx + 0.02 * c + v * s, bz - 0.02 * s + v * c];
     for (let i = 0; i < p.watch; i++) { // a few who only watch, along the far side
@@ -109,7 +114,7 @@ export class Volley {
     // Others play on the nets beside this one.
     if (!cold) for (const [x, z] of p.busy) {
       const m = new Match(Math.random, false, 8, [0.3, 0.45, 0.35, 0.4]), k = l.busy.length, b = [0, 1, 2, 3].map((i) => { const q = PAIRS[order[7 + ((k + (i >> 1)) % 3)]]; return body(dressed(q, (i % 2) as 0 | 1, false, i), q.size[i % 2]); }), o = volleyball(); m.start(); root.add(o);
-      l.busy.push({ m, b, ball: o, at: [x, z] });
+      l.busy.push({ m, b, ball: o, at: [x, z], seen: seen() });
     }
     this.softly(l);
     score.lay(f, -2.2, WIDE + 2.4, 2.9, 2.9, PI / 2); score.mesh.visible = false;
@@ -133,7 +138,7 @@ export class Volley {
     const m = l.m, all = [l.friend, l.joss, ...l.them];
     l.idle = 'play'; l.since = 0;
     all.forEach((b, i) => { const q = m.men[i]; b.man = q; b.goal = null; if (!b.x && !b.z) b.put(q.x, q.z, q.face); else { q.x = b.x; q.z = b.z; q.face = b.face; } });
-    m.setLevel(0, 0.4); m.setLevel(1, FRIENDS); m.start();
+    m.setLevel(0, 0.4); m.setLevel(1, FRIENDS); m.start(); if (l.seen.y >= 0) m.from(l.seen);
   }
   /** A break: Joss has some water, the others sit down. */
   private pause(l: Live) {
@@ -166,6 +171,7 @@ export class Volley {
     this.strong(l);
     g.act = this.act;
     if (!S.counts[TAUGHT]) { this.go('lesson'); this.note = 'Let go when the rings meet'; g.hud.line('Joss', 'Hold to get ready. Let go when the rings meet.', 5); m.teach(() => { S.counts[TAUGHT] = 1; g.store.touch(); this.begin(0); }); } else this.begin(this.row ? 1 : 0);
+    if (l.seen.y >= 0) m.from(l.seen); // the same ball
   }
   /** The pair on the court gets its strength from how many were beaten before it, and its ways from who they are. */
   private strong(l: Live) { const n = strength(this.row), m = this.match, q = l.pair; m.setLevel(1, n); for (const k of m.mates(1)) { k.skill.run += q.run ?? 0; k.skill.dig += q.dig ?? 0; k.skill.hit += q.hit ?? 0; } }
@@ -174,7 +180,7 @@ export class Volley {
     const l = this.on!, m = this.match;
     this.go('game'); m.start(server); m.run = U.uSnow.value > 0.35 ? SNOW : RUN;
     this.note = this.row ? `${this.row} in a row` : 'First to five';
-    l.score.mesh.visible = true; l.score.write(0, 0, this.row);
+    l.score.mesh.visible = true; l.score.write(0, 0, this.row, l.p.id === 'field');
     this.call(l);
   }
   /** The next pair turns up and waits by the bench. */
@@ -247,7 +253,7 @@ export class Volley {
     if (this.mode === 'game' && m.phase === 'over' && this.modeT > 0.2) this.won(l);
     if (this.mode === 'change') this.between(l);
     if (this.mode === 'five' && this.modeT > 9) this.go('change');
-    this.act.keys = this.mode === 'card' ? OVER : this.mode === 'five' ? HANDS : PLAY; this.act.note = this.note;
+    this.act.keys = this.mode === 'card' ? OVER : this.mode === 'five' ? HANDS : PLAY; this.act.note = this.mode === 'game' && (m.phase === 'ready' || m.phase === 'toss') && m.serving.human ? 'Your serve' : this.note;
     // The player is where the figure is, for the map and for what comes after.
     const me = m.men[0], P = g.player; [P.x, P.z] = l.f.world(me.x, me.z); P.y = l.f.y(me.x, me.z); P.vx = P.vy = P.vz = 0; P.grounded = true; P.eyeY = P.y + EYE; P.yaw = l.f.yaw(me.face);
   }
@@ -275,16 +281,20 @@ export class Volley {
         if (ours) this.spinUp(m, n.kind);
         if (mine && n.man.human) { if (n.kind === 'pass' && n.hard > 0.45 && n.q > 0.12) this.stats.saves++; }
         if (mine) this.stats.long = max(this.stats.long, m.crossings);
+        if (mine && n.kind === 'serve' && n.man.human) this.g.store.data.counts[SERVED] = 1;
         break;
       }
       case 'bounce': { const b = n.ball; sound.sand(n.v, near(b.x, b.z), U.uSnow.value > 0.35); this.dust(l, b.x + at[0], b.z + at[1], 8, 1.5); break; }
       case 'net': sound.net(n.v, near(0, n.ball.z)); if (ours) l.yard.nets[0].hit(n.ball.z, n.ball.y, clamp(n.v / 16, 0.15, 0.6) * sign(m.last ? (m.last.side ? -1 : 1) : 1)); break;
       case 'block': sound.block(near(0, n.ball.z)); if (ours) l.yard.nets[0].hit(n.ball.z, NET, 0.12); break;
       case 'mine': if (ours) sound.mine(near(n.man.x, n.man.z, 30) * 0.8); break;
+      case 'throw': if (ours) this.spinUp(m, 'throw'); sound.tip(near(n.man.x, n.man.z, 30) * 0.5); break;
+      case 'catch': sound.pass(0, near(n.man.x, n.man.z, 34) * 0.32); if (mine && this.mode === 'game' && n.man.human && !this.g.store.data.counts[SERVED]) this.g.hud.line('Joss', 'Your serve. Once to throw it up, once more when the rings meet.', 6); break;
+      case 'pick': sound.step(0.7, near(n.man.x, n.man.z, 30), U.uSnow.value > 0.35); break;
       case 'jump': this.dust(l, n.man.x + at[0], n.man.z + at[1], 4, 0.9); break;
       case 'dive': sound.dive(near(n.man.x, n.man.z)); this.dust(l, n.man.x + at[0], n.man.z + at[1], 14, 1.7); break;
       case 'point': this.after(l, m, n, mine, loud); break;
-      case 'lesson': if (mine) { if (n.good) { sound.claps(1, 0.5, 0.6); l.joss.act(GESTURES.clap(0.9)); } this.note = n.step === 0 ? (n.good ? 'Again' : 'Let go when the rings meet') : n.step === 1 && n.good ? 'Now over the net' : 'Let go when the rings meet'; if (n.good && n.step === 1) this.g.hud.line('Joss', 'Now one at the net. Hold, you jump by yourself. Let go at the top.', 5); } break;
+      case 'lesson': if (mine && this.mode === 'lesson') { if (n.good) { sound.claps(1, 0.5, 0.6); l.joss.act(GESTURES.clap(0.9)); } this.note = n.step === 0 ? (n.good ? 'Again' : 'Let go when the rings meet') : n.step === 1 && n.good ? 'Now over the net' : 'Let go when the rings meet'; if (n.good && n.step === 1) this.g.hud.line('Joss', 'Now one at the net. Hold, you jump by yourself. Let go at the top.', 5); } break;
     }
   }
   /** Faces after a point. */
@@ -294,7 +304,7 @@ export class Volley {
     const argue = !mine ? false : n.side === 0 && l.pair.argue;
     lose.forEach((b, i) => { if (b === this.me) return; if (argue && i === 0) { b.act({ f: how, t: -0.5, long: 1.7 }); return; } if (b.man && b.man.busy > m.t) { b.act({ f: brush, t: -0.9, long: 2.4 }); return; } if (Math.random() < 0.4) b.act({ f: Math.random() < 0.5 ? how : tired, t: -0.3, long: 1.6 }); });
     if (!mine) return;
-    l.score.write(m.pts[0], m.pts[1], this.row); l.trail.clear();
+    l.score.write(m.pts[0], m.pts[1], this.row, l.p.id === 'field'); l.trail.clear();
     if (n.side === 0 && n.by.human && kill) this.stats.kills++;
     if (n.side === 0) sound.claps(min(5, 1 + l.watch.length + l.rest.length), 0.5 * loud, kill ? 1.4 : 0.8);
     for (const b of [...l.watch, ...l.rest, l.friend]) if (kill && !b.goal && b.rests === 'stand' && Math.random() < 0.6) b.act(GESTURES.clap(1.3));
@@ -306,7 +316,7 @@ export class Volley {
     const { g } = this, m = this.match, S = g.store.data;
     if (m.won === 0) {
       this.row++; S.counts[MINE] = this.row; g.store.touch(); this.stats.best = max(this.stats.best, this.row);
-      l.score.write(m.pts[0], m.pts[1], this.row);
+      l.score.write(m.pts[0], m.pts[1], this.row, l.p.id === 'field');
       this.note = this.row === 1 ? 'One pair beaten' : `${this.row} in a row`;
       sound.claps(min(5, 2 + l.watch.length + l.rest.length), 0.7, 2); l.joss.act(GESTURES.cheer(1.3));
       if (this.row >= 5 && !g.quests.has('kings')) g.quests.complete('kings');
@@ -326,7 +336,7 @@ export class Volley {
     if (this.closed === 1 && this.modeT > 1.2 && l.next !== null && l.pair) { this.closed = 2; this.note = `${this.row === 1 ? 'One beaten' : `${this.row} in a row`}. Next: ${l.pair.names.join(' and ')}`; for (const b of l.rest) b.act(GESTURES.clap(1.8)); this.begin(1); this.note = `${this.row === 1 ? 'One beaten' : `${this.row} in a row`}. Next: ${l.pair.names.join(' and ')}`; }
   }
   /** Space on the card: a new row. */
-  private again(l: Live) { this.stats = { kills: 0, saves: 0, best: 0, long: 0 }; this.row = 0; this.match.pts = [0, 0]; this.go('change'); this.closed = 0; l.score.write(0, 0, 0); }
+  private again(l: Live) { this.stats = { kills: 0, saves: 0, best: 0, long: 0 }; this.row = 0; this.match.pts = [0, 0]; this.go('change'); this.closed = 0; l.score.write(0, 0, 0, l.p.id === 'field'); }
 
   // ------------------------------------------------------------------- high five --
   private greet(l: Live) { const me = this.match.men[0], j = l.joss; this.note = `${this.row} in a row`; j.man = null; const a = Math.atan2(-(me.z - j.z), me.x - j.x); j.send(me.x - cos(a) * 0.95, me.z + sin(a) * 0.95, a, 'stand', 2.6); }
@@ -348,7 +358,8 @@ export class Volley {
     c.k = min(1, c.k + dt / 0.9);
     let high: number;
     if (side) {
-      const back = wide < 1.5 ? 16.2 : 15; to.set(...world(l.f, -2.5 + c.x * 0.2, back - 0.7 * c.push), y0 + 3.4); aimAt.set(...world(l.f, 0.4 + c.x * 0.2, 0), y0 + 1.6 + 0.15 * c.push); high = wide > 1.95 ? 40 : wide < 1.5 ? min(62, (atan(tan((74 * PI) / 360) / wide) * 360) / PI) : 46;
+      // A little to our side of the net, so that the near post stands before the net and before nobody.
+      const back = wide < 1.5 ? 16.2 : 15; to.set(...world(l.f, -1.2 + c.x * 0.09, back - 0.7 * c.push), y0 + 3.4); aimAt.set(...world(l.f, 0.1 + c.x * 0.16, 0), y0 + 1.6 + 0.15 * c.push); high = wide > 1.95 ? 40 : wide < 1.5 ? min(62, (atan(tan((74 * PI) / 360) / wide) * 360) / PI) : 46;
     } else { const H = l.p.half; to.set(...world(l.f, -H - 7 + clamp(me.x + H * 0.6, -3, 2) * 0.25, c.z * 0.5), y0 + 5); aimAt.set(...world(l.f, 0.6, c.z * 0.22), y0 + 0.9 + 0.3 * c.push); high = wide > 0.95 ? 44 : 55; }
     swap(to); swap(aimAt);
     aim.lookAt(to, aimAt, UP); turn.setFromRotationMatrix(aim);
@@ -369,7 +380,7 @@ export class Volley {
   /** A little sand, or snow, where a foot comes down hard. */
   private dust(l: Live, x: number, z: number, n: number, up: number) { const [X, Z] = l.f.world(x, z), P = this.g.player; if (hypot(X - P.x, Z - P.z) > 40) return; const snow = U.uSnow.value > 0.35; this.g.fx.burst(X, l.f.y(x, z) + 0.05, Z, n, 0.9, { color: snow ? 0xf2f6fb : [0xe3c88f, 0xd8bb80, 0xeed7a4], size: snow ? 0.12 : 0.09, life: 0.5, up, fall: 8, alpha: 0.6 }); }
   private step(l: Live, x: number, z: number, k: number) { const [X, Z] = l.f.world(x, z), n = audio.near(X, Z, 34); if (n > 0.01) sound.step(k, n, U.uSnow.value > 0.35); if (k > 0.6 && Math.random() < 0.6) this.dust(l, x, z, 2, 0.7); }
-  private spinUp(m: Match, kind: string) { const a = m.arc, f = this.on?.f ?? this.near?.f; if (!a || !f) return; const [u, v] = f.world(a.vx, a.vz), [o, p] = f.world(0, 0), dx = u - o, dz = v - p, l = hypot(dx, dz) || 1; this.roll.set(dz / l, kind === 'serve' ? 0.02 : 0.2, -dx / l).normalize().multiplyScalar(kind === 'hit' ? 26 : kind === 'serve' ? 0.6 : 5); }
+  private spinUp(m: Match, kind: string) { const a = m.heading, f = this.on?.f ?? this.near?.f; if (!f) return; const [u, v] = f.world(a[0], a[1]), [o, p] = f.world(0, 0), dx = u - o, dz = v - p, l = hypot(dx, dz) || 1; this.roll.set(dz / l, kind === 'serve' ? 0.02 : 0.2, -dx / l).normalize().multiplyScalar(kind === 'hit' ? 26 : kind === 'serve' ? 0.6 : 5); }
 
   // ------------------------------------------------------------------ every frame --
   private each(dt: number) {
@@ -413,6 +424,7 @@ export class Volley {
 
   private bodies(l: Live, dt: number, playing: boolean) {
     const m = playing ? this.match : l.m, b = m.where(B), t = m.t, live = m.phase === 'rally' || m.phase === 'toss' || m.phase === 'lesson', ready = live ? 1 : 0.35, look = (q: Body) => (playing || l.idle === 'play' ? b : null) && q.rests !== 'gone' ? b : null;
+    for (const q of playing ? [this.me, l.joss, ...l.them] : [l.friend, l.joss, ...l.them]) q.holds = !!q.man && m.holds(q.man);
     if (playing) this.me.update(dt, l.f, t, b, ready);
     for (const q of [l.friend, l.joss, ...l.them, ...(l.next ?? []), ...l.rest, ...l.watch]) q.update(dt, l.f, t, look(q), ready);
     // Joss himself is there while he can be talked to.
@@ -420,26 +432,39 @@ export class Volley {
     if (this.near === l && !here) { [this.local.x, this.local.z] = l.f.world(...JOSS_AT(l.p)); this.local.yaw = l.f.yaw(faceOf(l.p)); this.local.folk = joss(l.cold); }
     l.joss.hide(!!real && here && !l.joss.man && !l.joss.goal);
     for (let i = l.watch.length - 1; i >= 0; i--) if (l.watch[i].rests === 'gone') { l.watch[i].leave(); l.watch.splice(i, 1); }
-    for (const c of l.busy) { const e = c.m.where(E); c.b.forEach((q, i) => { const n = c.m.men[i]; Q.x = n.x; Q.z = n.z; q.man = n; q.update(dt, off(l.f, c.at), c.m.t, e, c.m.phase === 'rally' ? 1 : 0.4); }); this.place(c.ball, off(l.f, c.at), e, 1.3, null, dt); }
+    for (const c of l.busy) { const e = c.m.where(E); c.b.forEach((q, i) => { const n = c.m.men[i]; Q.x = n.x; Q.z = n.z; q.man = n; q.holds = c.m.holds(n); q.update(dt, off(l.f, c.at), c.m.t, e, c.m.phase === 'rally' ? 1 : 0.4); }); this.inHands(c.m, c.b, e); this.place(c.ball, off(l.f, c.at), this.follow(c.seen, e, c.m, dt), 1.3, null, dt); }
     l.people.update(this.g.stage.camera.position);
   }
   private place(o: THREE.Mesh, f: { world(x: number, z: number): [number, number]; y(x: number, z: number): number; y0: number }, b: P3, big: number, spin: THREE.Vector3 | null, dt: number) {
     const [X, Z] = f.world(b.x, b.z), low = clamp((1.2 - b.y) / 1.2); o.position.set(X, f.y0 + (f.y(b.x, b.z) - f.y0) * low + max(b.y, R * big), Z); o.scale.setScalar(R * big);
     if (spin) { const w = spin.length(); if (w > 0.01) { AX.copy(spin).divideScalar(w); this.spin.setFromAxisAngle(AX, w * dt); o.quaternion.premultiply(this.spin); } }
   }
+  /** While somebody has it, it is between his hands, wherever his body has them. */
+  private inHands(m: Match, bodies: Body[], o: P3) {
+    const who = m.inHand; if (!who) return;
+    const c = cos(who.face), s = sin(who.face), d = who.doing, g = d ? cradled(d.move, m.t - d.at, G3) : null, h = bodies[who.id].A.S.p.hands, x = g ? g[0] : (h[0][0] + h[1][0]) / 2 + 0.09, z = g ? g[2] : (h[0][2] + h[1][2]) / 2;
+    o.x = who.x + c * x + s * z; o.y = g ? g[1] : (h[0][1] + h[1][1]) / 2 + 0.05; o.z = who.z - s * x + c * z;
+  }
+  /** From hand to hand without a jump. */
+  private follow(q: Seen, b: P3, m: Match | null, dt: number): P3 {
+    const from = !m ? 'lies' : m.inHand ? `hands ${m.inHand.id}` : m.heading[0] || m.heading[1] ? 'flies' : 'free';
+    if (from !== q.from && q.y >= 0 && !(from === 'flies' && q.from === 'free')) { q.dx = q.x - b.x; q.dy = q.y - b.y; q.dz = q.z - b.z; const l = hypot(q.dx, q.dy, q.dz); q.k = 0; q.long = clamp(l / 9, 0.1, 0.9); }
+    q.from = from; q.k = min(1, q.k + dt / q.long);
+    if (q.k < 1) { const e = 1 - smooth(0, 1, q.k), up = q.long > 0.3 ? 2.4 * q.long * q.k * (1 - q.k) : 0; b.x += q.dx * e; b.y += q.dy * e + up; b.z += q.dz * e; }
+    q.x = b.x; q.y = b.y; q.z = b.z;
+    return b;
+  }
   private ball(l: Live, dt: number, playing: boolean) {
-    const m = playing ? this.match : l.m, b = m.where(B), who = m.inHand, small = this.g.input.touch ? 1.6 : 1.25;
-    if (l.idle === 'break' && !playing) { const [x, z] = JOSS_AT(l.p); b.x = x + 0.5; b.z = z + 0.4; b.y = R; } else if (who) { // in his hands, wherever the body has them
-      const body = playing && who.human ? this.me : [l.friend, l.joss, ...l.them][who.id], h = body.A.S.p.hands, x = (h[0][0] + h[1][0]) / 2 + 0.1, z = (h[0][2] + h[1][2]) / 2, y = (h[0][1] + h[1][1]) / 2 + 0.06, c = cos(who.face), s = sin(who.face), held = who.doing?.move === 'float' ? cradled('float', m.t - who.doing.at, G3) : null;
-      if (held) { b.x = who.x + c * held[0] + s * held[2]; b.y = held[1]; b.z = who.z - s * held[0] + c * held[2]; } else { b.x = who.x + c * x + s * z; b.y = y; b.z = who.z - s * x + c * z; }
-    }
-    this.place(l.ball, l.f, b, small, m.arc ? this.roll : null, dt);
+    const m = playing ? this.match : l.m, b = m.where(B), small = this.g.input.touch ? 1.7 : 1.4, rest = l.idle === 'break' && !playing;
+    if (rest) { const [x, z] = JOSS_AT(l.p); b.x = x + 0.5; b.z = z + 0.4; b.y = R; } else this.inHands(m, [playing ? this.me : l.friend, l.joss, ...l.them], b);
+    this.follow(l.seen, b, rest ? null : m, dt);
+    this.place(l.ball, l.f, b, small, m.heading[0] ? this.roll : null, dt);
     if (playing) { const a = m.arc, o = l.ball.position; if (a && m.phase === 'rally' && a.speed > 9.5) l.trail.add(o.x, o.y, o.z, 0.25); else if (l.trail.length) l.trail.clear(); l.trail.draw(this.g.stage.camera.position, 0.007, 0.05, 0.5); }
   }
 
   /** Rings, the shadow and the line of the ball, and where one aims. */
   private signs(l: Live) {
-    const m = this.match, S = l.signs, f = l.f, o = l.ball.position, cam = this.g.stage.camera, b = m.where(B), up = b.y, p = m.plan, touch = this.g.input.touch, px = pixels(o, cam);
+    const m = this.match, S = l.signs, f = l.f, o = l.ball.position, cam = this.g.stage.camera, b = l.seen, up = b.y, p = m.plan, touch = this.g.input.touch, px = pixels(o, cam);
     const flat = (i: number, x: number, z: number, size: number, a: number, c: readonly number[], t = 0.03, fill = 0) => { const [X, Z] = f.world(x, z); S.put(i, X, f.y(x, z) + 0.035, Z, size, a, c, t, fill); };
     flat(SHADE, b.x, b.z, 0.17 + 0.03 * up, 0.9 / (1 + 0.16 * up), PALE);
     if (up > 4 && m.arc) { const [X, Z] = f.world(b.x, b.z); S.put(LINE, X, o.y - 0.2, Z, 0.8 / px, 0.32 * smooth(4, 4.6, up), PALE, f.y(b.x, b.z)); } else S.hide(LINE);

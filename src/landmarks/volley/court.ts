@@ -80,7 +80,8 @@ const POLE = 0x3f6f9e, STRAP = 0x2f6fb5, WHITE = 0xf7f5ee;
 export function strung(g: Game, B: Builder, x: number, z: number, half: number): Net {
   const D = B.draw, y = (u: number, v: number, h = 0) => { const [X, , Z] = B.world(x + u, 0, z + v); return g.world.surface(X, Z).y + h - B.y; }, a = y(0, -POST), b = y(0, POST), top = Math.max(a, b);
   for (const [v, h] of [[-POST, a], [POST, b]] as const) {
-    D.cyl(x, z + v, h - 0.3, top + 2.55, 0.055, 0.05, 9, POLE); D.cyl(x, z + v, h - 0.02, h + 1.6, 0.085, 0.085, 9, 0x35618c, M.FABRIC); D.ball(x, top + 2.57, z + v, 0.055, 0.05, 0.055, 6, WHITE);
+    // The post toward the camera is a thin one without a pad: people play behind it.
+    const thin = v > 0; D.cyl(x, z + v, h - 0.3, top + 2.55, thin ? 0.036 : 0.055, thin ? 0.034 : 0.05, 9, POLE); if (!thin) D.cyl(x, z + v, h - 0.02, h + 1.6, 0.085, 0.085, 9, 0x35618c, M.FABRIC); D.ball(x, top + 2.57, z + v, thin ? 0.04 : 0.055, 0.045, thin ? 0.04 : 0.055, 6, WHITE);
     B.post(x, z + v, 0.09, h - 0.3, top + 2.5);
   }
   const net = new Net(a, b), e = POST - 0.12, at = (v: number, h: number): P3 => [x, a + (b - a) * ((v + POST) / (2 * POST)) + h, z + v];
@@ -132,7 +133,7 @@ export function dress(g: Game, p: Place, cold: boolean): Yard {
     const H = 3.25, E = p.half + 1.4, far = -POST - 0.35, P: [number, number][] = [[-E, POST], [-E, far], [-E / 2, far], [0, far], [E / 2, far], [E, far], [E, POST]];
     for (const [x, z] of P) { const q = y(x, z); D.cyl(x, z, q - 0.4, q + H + 0.1, 0.05, 0.04, 7, 0x6b5842); B.post(x, z, 0.09, q - 0.3, q + H); }
     for (let i = 0; i + 1 < P.length; i++) { const [a, b] = [P[i], P[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(l / 0.55), at = (t: number): P3 => { const x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t; return [x, y(a[0], a[1]) * (1 - t) + y(b[0], b[1]) * t + H - Math.sin(t * Math.PI) * l * 0.055, z]; }; for (let k = 0; k < n; k++) { D.beam(at(k / n), at((k + 1) / n), 0.016, 0x26292b); const c = at((k + 0.5) / n); D.ball(c[0], c[1] - 0.075, c[2], 0.045, 0.06, 0.045, 5, 0xffe0a0, M.LAMP); } }
-    rooms.push({ x: p.x, z: p.z, a: p.a, hx: E + 3.5, hz: POST + 4.5, y0: f.y0 - 2, y1: f.y0 + 7, ...warm, soft: 5 });
+    rooms.push({ x: p.x, z: p.z, a: p.a, hx: E + 9, hz: POST + 10, y0: f.y0 - 3, y1: f.y0 + 9, ...warm, soft: 10 });
     if (p.fire) drum(B, p.fire[0], y(...p.fire), p.fire[1]);
   } else if (p.flood) {
     for (const [x, z] of [[-p.half - 2.5, -6], [p.half + 2.5, -6]]) {
@@ -159,10 +160,10 @@ function drum(B: Builder, x: number, y: number, z: number) {
 }
 
 // -------------------------------------------------------------- the ball --
-/** Swirls of yellow, white and blue; orange in the snow. Radius 1. */
+/** Swirls of yellow and white with a little blue, bright enough to follow in front of trees and at night; orange in the snow. Radius 1. */
 export function volleyball(): THREE.Mesh {
   const S = new Shape(), N = 18, K = 12, p = (i: number, j: number) => { const a = (i / N) * Math.PI * 2, b = (j / K) * Math.PI - Math.PI / 2; return [Math.cos(a) * Math.cos(b), Math.sin(b), Math.sin(a) * Math.cos(b)]; };
-  for (let i = 0; i < N; i++) for (let j = 0; j < K; j++) { const t = (i + j * 0.9) / N * 6, k = Math.floor(t) % 3; S.quad(p(i, j), p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), [0xf6cf3c, 0xfbfaf4, 0x2f6fb8][k], M.GLOSS); }
+  for (let i = 0; i < N; i++) for (let j = 0; j < K; j++) { const t = (((i + j * 0.9) / N) * 3) % 1, k = t < 0.56 ? 0 : t < 0.86 ? 1 : 2; S.quad(p(i, j), p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), [0xffd22e, 0xffffff, 0x2f6fb8][k], M.SIGN); }
   const g = geometry(S.done()), P = g.getAttribute('position').array, q = new Int8Array((P.length / 3) * 4);
   for (let i = 0; i < P.length / 3; i++) for (let k = 0; k < 3; k++) q[i * 4 + k] = P[i * 3 + k] * 127;
   g.setAttribute('normal', new THREE.BufferAttribute(q, 4, true));
@@ -172,13 +173,13 @@ export function volleyball(): THREE.Mesh {
 export function dye(m: THREE.Mesh, on: boolean) {
   if (!!m.userData.orange === on) return; m.userData.orange = on;
   const c = m.geometry.getAttribute('pcol') as THREE.BufferAttribute, was = (m.userData.plain ??= (c.array as Uint8Array).slice()) as Uint8Array;
-  (c.array as Uint8Array).set(was); if (on) for (let i = 0; i < c.count; i++) { const l = was[i * 4 + 2] > 200 ? 1 : was[i * 4] > 200 ? 0.93 : 0.7; c.setXYZ(i, l, 0.42 * l, 0.1 * l); } c.needsUpdate = true;
+  (c.array as Uint8Array).set(was); if (on) for (let i = 0; i < c.count; i++) { const l = was[i * 4 + 2] > 200 && was[i * 4] > 200 ? 1 : was[i * 4] > 200 ? 0.96 : 0.62; c.setXYZ(i, l, 0.4 * l, 0.08 * l); } c.needsUpdate = true;
 }
 
 // ------------------------------------------------------- the score in the sand --
 /** Digits as a finger draws them: lines through points of a box one wide and two high. */
 const DIGIT: number[][][] = [
-  [[0.5, 0, 0.12, 0.35, 0.05, 1, 0.14, 1.65, 0.5, 2, 0.86, 1.65, 0.95, 1, 0.88, 0.35, 0.5, 0]], [[0.2, 0.45, 0.58, 0.02, 0.55, 2]], [[0.08, 0.5, 0.3, 0.06, 0.75, 0.1, 0.9, 0.55, 0.55, 1.15, 0.05, 1.96, 0.96, 1.92]], [[0.1, 0.2, 0.5, 0, 0.9, 0.35, 0.75, 0.82, 0.42, 0.95, 0.85, 1.12, 0.94, 1.6, 0.5, 2, 0.06, 1.75]],
+  [[0.5, 0, 0.12, 0.35, 0.05, 1, 0.14, 1.65, 0.5, 2, 0.86, 1.65, 0.95, 1, 0.88, 0.35, 0.5, 0]], [[0.36, 0.3, 0.56, 0.02, 0.52, 2]], [[0.08, 0.5, 0.3, 0.06, 0.75, 0.1, 0.9, 0.55, 0.55, 1.15, 0.05, 1.96, 0.96, 1.92]], [[0.1, 0.2, 0.5, 0, 0.9, 0.35, 0.75, 0.82, 0.42, 0.95, 0.85, 1.12, 0.94, 1.6, 0.5, 2, 0.06, 1.75]],
   [[0.68, 2, 0.7, 0, 0.04, 1.3, 1.0, 1.28]], [[0.88, 0.04, 0.2, 0.06, 0.12, 0.88, 0.6, 0.78, 0.94, 1.2, 0.8, 1.8, 0.35, 2, 0.06, 1.78]], [[0.8, 0.05, 0.3, 0.5, 0.08, 1.3, 0.3, 1.92, 0.75, 1.92, 0.92, 1.4, 0.6, 1.02, 0.15, 1.2]], [[0.05, 0.06, 0.95, 0.04, 0.5, 1, 0.32, 2]],
   [[0.5, 0.95, 0.12, 0.6, 0.3, 0.05, 0.7, 0.05, 0.88, 0.55, 0.5, 0.95, 0.06, 1.45, 0.3, 1.98, 0.72, 1.98, 0.95, 1.45, 0.5, 0.95]], [[0.9, 0.7, 0.5, 1.02, 0.12, 0.75, 0.22, 0.12, 0.7, 0.04, 0.9, 0.5, 0.88, 1.2, 0.6, 2]],
 ];
@@ -199,7 +200,7 @@ export class Score {
     for (let j = 0; j <= 6; j++) for (let i = 0; i <= 8; i++) { const a = (0.5 - j / 6) * deep, r = (i / 8 - 0.5) * wide, X = x + c * a + s * r, Z = z - s * a + c * r, [u, v] = f.world(X, Z); P.setXYZ(j * 9 + i, u, f.y(X, Z) + 0.022, v); }
     P.needsUpdate = true;
   }
-  write(us: number, them: number, row: number) {
+  write(us: number, them: number, row: number, grass = false) {
     const snow = U.uSnow.value > 0.35, said = `${us}:${them}/${row}/${snow}`;
     if (said === this.said) return; this.said = said;
     const C = (this.map.image as HTMLCanvasElement).getContext('2d')!; C.clearRect(0, 0, 512, 384); C.lineJoin = C.lineCap = 'round';
@@ -208,7 +209,7 @@ export class Score {
     // Strokes in fives.
     const five = Math.ceil(row / 5), x0 = 256 - (row + five * 0.8) * 15; for (let i = 0; i < Math.min(row, 25); i++) { const g = Math.floor(i / 5), x = x0 + i * 30 + g * 24, y = 262 + Math.sin(i * 7.3) * 4; if (i % 5 < 4) paths.push([[x, y], [x - 5 + Math.sin(i * 3.1) * 3, y + 78]]); else paths.push([[x - 132, y + 66], [x - 14, y + 8]]); }
     const trace = (dx: number, dy: number, w: number, color: string) => { C.strokeStyle = color; C.lineWidth = w; for (const p of paths) { C.beginPath(); C.moveTo(p[0][0] + dx, p[0][1] + dy); for (let i = 1; i < p.length - 1; i++) C.quadraticCurveTo(p[i][0] + dx, p[i][1] + dy, (p[i][0] + p[i + 1][0]) / 2 + dx, (p[i][1] + p[i + 1][1]) / 2 + dy); C.lineTo(p[p.length - 1][0] + dx, p[p.length - 1][1] + dy); C.stroke(); } };
-    if (snow) { trace(0, 0, 40, 'rgba(236,242,250,0.55)'); trace(0, 0, 27, 'rgba(120,140,170,0.85)'); trace(2, 4, 17, 'rgba(92,110,142,0.9)'); } else { trace(-3, -5, 40, 'rgba(255,243,212,0.45)'); trace(0, 0, 28, 'rgba(173,140,92,0.8)'); trace(2, 4, 17, 'rgba(138,106,64,0.85)'); }
+    if (snow) { trace(0, 0, 40, 'rgba(236,242,250,0.55)'); trace(0, 0, 27, 'rgba(120,140,170,0.85)'); trace(2, 4, 17, 'rgba(92,110,142,0.9)'); } else if (grass) { trace(0, 0, 26, 'rgba(244,243,230,0.35)'); trace(0, 0, 18, 'rgba(248,247,236,0.8)'); } else { trace(-3, -5, 40, 'rgba(255,243,212,0.45)'); trace(0, 0, 28, 'rgba(173,140,92,0.8)'); trace(2, 4, 17, 'rgba(138,106,64,0.85)'); }
     this.map.needsUpdate = true;
   }
 }

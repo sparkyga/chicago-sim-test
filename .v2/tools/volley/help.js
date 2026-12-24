@@ -17,3 +17,9 @@ Object.assign(window, {
   clean() { sim.hud.tick(20); sim.hud.tick(20); sim.hud.waiting.length = 0; document.querySelector('.notes').replaceChildren(); document.querySelector('.gains')?.replaceChildren(); },
 });
 window.hand = null;
+Object.assign(window, {
+  /** For this picture only: the camera at a place of the court's frame, looking at another. */
+  eye(x, y, z, u, v, w, fov = 40) { const f = L.f, c = sim.stage.camera, [X, Z] = f.world(x, z), [U, W] = f.world(u, w); c.position.set(X, f.y0 + y, Z); c.up.set(0, 1, 0); c.lookAt(U, f.y0 + v, W); c.fov = fov; c.near = 0.1; c.updateProjectionMatrix(); c.updateMatrixWorld(); window.EYE = true; },
+  /** Close to one of the four on the court, from the side of the camera. */
+  near(i, dist = 5, fov = 34, up = 1.5, side = 0) { const q = V.on === L ? V.match.men[i] : L.m.men[i]; eye(q.x + side, up, q.z + dist, q.x, 1.15, q.z, fov); },
+});

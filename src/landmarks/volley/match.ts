@@ -18,7 +18,8 @@ export const REACH = 0.9, DIVE = 1.9, UP = 0.9;
 const HOLD = [0.35, 0.75] as const, HIGH = [2.1, 2.45] as const;
 /** Heights at which a ball is taken: on the forearms, in the fingers. */
 const LOW = TOUCH.bump[1], FINGERS = 1.78;
-const POINTS = 5, TIRED = 12;
+/** The ball is in the air for so long between the left hand and the right one of whoever serves. */
+const POINTS = 5, TIRED = 12, TOSS = 0.62;
 const { min, max, abs, sqrt, hypot, exp, PI, atan2, cos, sin, sign } = Math;
 const clamp = (v: number, a = 0, b = 1) => min(b, max(a, v));
 
@@ -107,7 +108,7 @@ export type Why = 'ace' | 'kill' | 'tip' | 'block' | 'out' | 'net' | 'fault' | '
 export type News =
   | { what: 'touch'; kind: Kind; man: Man; q: number; /** Seconds off the moment, for the player. */ e: number | null; ball: P3; soft: boolean; dive: boolean; hard: number }
   | { what: 'bounce'; ball: P3; v: number; out: boolean } | { what: 'net'; ball: P3; v: number }
-  | { what: 'block'; man: Man; ball: P3; stuffed: boolean } | { what: 'mine' | 'jump' | 'dive' | 'throw'; man: Man }
+  | { what: 'block'; man: Man; ball: P3; stuffed: boolean } | { what: 'mine' | 'jump' | 'dive' | 'throw' | 'catch' | 'pick'; man: Man }
   | { what: 'point'; side: 0 | 1; why: Why; by: Man } | { what: 'over'; side: 0 | 1 } | { what: 'lesson'; step: number; good: boolean };
 
 export class Match {
@@ -145,6 +146,8 @@ export class Match {
   /** Held by somebody who will throw or serve it. */
   private keeper: Man | null = null;
   private rolling: { t: number; x: number; z: number; vx: number; vz: number } | null = null;
+  /** Thrown to somebody who will catch it, who is on the way to get it from the sand, and since when the server has it. */
+  private given: { a: P3; t0: number; t1: number; to: Man } | null = null; private getter: Man | null = null; private got = 0;
   private tossAt = 0; private jumped = false;
   private lesson: { step: number; tries: number; next: number; done: () => void } | null = null;
 
@@ -168,14 +171,22 @@ export class Match {
 
   /** Begin a game, or the next one with new people. */
   start(server: 0 | 1 = this.rnd() < 0.5 ? 0 : 1) {
-    this.pts = [0, 0]; this.won = null; this.server = server; this.lesson = null; this.corners = [];
-    for (const m of this.men) { m.doing = null; m.goal = null; m.busy = 0; }
+    this.pts = [0, 0]; this.won = null; this.server = server; this.lesson = null; this.corners = []; this.getter = null;
+    for (const m of this.men) { m.goal = null; if (m.busy <= this.t) m.doing = null; }
+    if (this.keeper && this.keeper !== this.serving && this.keeper.busy <= this.t) this.got = this.t;
     this.ready();
   }
+  /** The ball is there now, from what went on before: whoever needs it gets it in a gentle arc, or somebody picks it up. */
+  from(p: P3) {
+    this.keeper = this.rolling = this.arc = null;
+    if (p.y < 0.4) this.rolling = { t: this.t - 0.4, x: p.x, z: p.z, vx: 0, vz: 0 }; else this.given = { a: { ...p }, t0: this.t, t1: this.t + 1, to: this.wants };
+  }
+  /** Which way the ball goes: along x and z. */
+  get heading(): [number, number] { const a = this.arc, g = this.given; return a ? [a.vx, a.vz] : g ? [g.to.x - g.a.x, g.to.z - g.a.z] : [0, 0]; }
   /** Three throws from the mate before the first game. */
   teach(done: () => void) {
     this.pts = [0, 0]; this.won = null; this.lesson = { step: 0, tries: 0, next: this.t + 1.2, done };
-    this.go('lesson'); this.arc = this.plan = null; this.cradle = this.rolling = null; this.keeper = this.men[1];
+    this.go('lesson'); this.arc = this.plan = null; this.cradle = this.rolling = this.given = null; this.keeper = this.men[1];
   }
 
   // ------------------------------------------------------------------- the player --
@@ -209,7 +220,7 @@ export class Match {
     if (p && !p.man.human) { this.jump(this.men[0]); return; }
     this.off = clamp(e, -0.35, WINDOW); this.soft = soft; this.aim.x = this.pad.x; this.aim.z = this.pad.z;
     const d = this.men[0].doing;
-    if (d) { d.held = false; d.loose = this.t; }
+    if (d?.held) { d.held = false; d.loose = this.t; } // whoever serves swings at his own time
   }
 
   // --------------------------------------------------------------------- serving --
@@ -217,11 +228,60 @@ export class Match {
   private line(m: Man) { return at3(this.X(m.side, this.half + 0.3), 0, m.half * 1.3); }
   private ready() {
     this.go('ready');
-    this.arc = this.plan = null; this.cradle = null; this.n = 0; this.crossings = 0; this.last = null; this.off = null; this.eager = false;
-    this.keeper = this.serving;
+    this.plan = null; this.cradle = null; this.n = 0; this.crossings = 0; this.last = null; this.off = null; this.eager = false;
+  }
+
+  // ------------------------------------------------------- the ball comes back --
+  /** Who needs the ball while it is not in play. */
+  private get wants(): Man { return this.lesson ? this.men[1] : this.serving; }
+  /** After a point: whoever is nearest on that side picks the ball up and throws it to the server. The next thing that happens to it, and when. */
+  private back(): [number, () => void] | null {
+    const T = this.t, s = this.wants, g = this.given, k = this.keeper, a = this.arc;
+    if (a) return [max(T, a.down(R)), () => { const b = a.at(this.t); this.tell({ what: 'bounce', ball: b, v: 3, out: false }); this.lie(b, a.vx, a.vz); }]; // it still falls down from the net
+    if (g) return [g.t1, () => { this.given = null; this.keeper = g.to; this.got = this.t; this.tell({ what: 'catch', man: g.to }); }];
+    if (k) {
+      if (k === s) return null;
+      const d = k.doing;
+      if (d?.move === 'throw') return [max(T, d.at), () => this.give(k, s)];
+      return [max(T, this.got + 0.2), () => { const at = this.t - SPAN.throw.from; k.doing = this.still(k, 'throw', at, toward(k.x, k.z, s.x, s.z)); k.busy = at + 0.2; }];
+    }
+    const r = this.rolling;
+    if (!r) { this.keeper = s; this.got = T; return null; }
+    if (T - r.t > 7) { this.given = { a: { ...this.where(Q) }, t0: T, t1: T + 1.4, to: s }; this.rolling = null; return this.back(); } // nobody gets there: somebody else threw it
+    const m = this.getter;
+    if (m?.doing?.move === 'pick') return [max(T, m.doing.at), () => { this.rolling = null; this.getter = null; this.keeper = m; this.got = this.t; this.tell({ what: 'pick', man: m }); }];
+    if (T - r.t < 0.2) return null;
+    const b = this.where(Q), far = (q: Man) => hypot(q.x - b.x, q.z - b.z), stick = hypot(this.pad.x, this.pad.z) > 0.12;
+    if (!m || (m.human && stick)) {
+      // The player only if nobody else is about as near, and he does not want to be somewhere else.
+      let best: Man | null = null, d = 1e9;
+      for (const q of this.mates(b.x > 0 ? 1 : 0)) { const e = far(q) + (q.human ? (stick ? 99 : 2.5) : 0) - (q === s ? 1 : 0) + max(0, q.busy - T) * 3; if (e < d) { d = e; best = q; } }
+      this.getter = best;
+    }
+    for (const q of this.mates(b.x > 0 ? 1 : 0)) if (q.busy <= T && !q.doing && (q === this.getter ? far(q) < 0.95 : q.human && far(q) < 0.6)) return [T, () => {
+      const h = toward(q.x, q.z, b.x, b.z), at = this.t - SPAN.pick.from, [x, z] = fwd(h, TOUCH.pick[0]);
+      this.getter = q; q.doing = { ...this.still(q, 'pick', at, h), x: b.x - x, z: b.z - z, ball: { ...b } }; q.busy = at + 0.3;
+    }];
+    return null;
+  }
+  /** A move on the spot. */
+  private still(m: Man, move: Move, at: number, face: number): Doing { const T = TOUCH[move], [x, z] = fwd(face, T[0], T[2]); return { move, at, x: m.x, z: m.z, face, held: false, loose: null, lift: 1, ball: at3(m.x + x, T[1], m.z + z) }; }
+  /** Out of both hands in an arc over the net, or over whoever stands in between. */
+  private give(m: Man, to: Man) {
+    const a = { ...(m.doing?.ball ?? this.where()) }, d = hypot(to.x - a.x, to.z - a.z);
+    let long = 0.62 + 0.036 * d;
+    if (a.x * to.x < 0) { const u = clamp(a.x / (a.x - to.x), 0.02, 0.98), low = a.y + (1.06 - a.y) * u; long = max(long, sqrt((2 * (NET + 0.45 - low)) / (G * u * (1 - u)))); }
+    this.keeper = null; this.given = { a, t0: this.t, t1: this.t + min(2.2, long), to };
+    this.tell({ what: 'throw', man: m });
+  }
+  /** It lies where it came down, or rolls a little: never so far that nobody gets there. */
+  private lie(b: P3, vx: number, vz: number) {
+    const X = this.half + 2.7, Z = WIDE + 2.5;
+    this.rolling = { t: this.t, x: b.x, z: b.z, vx: (clamp(b.x + vx * 0.1, -X, X) - b.x) * 2.4, vz: (clamp(b.z + vz * 0.1, -Z, Z) - b.z) * 2.4 };
+    this.arc = null; this.getter = null;
   }
   private toss(m: Man) {
-    this.go('toss'); this.off = null; this.keeper = null; this.rolling = null;
+    this.go('toss'); this.off = null; this.keeper = this.rolling = null;
     this.tossAt = this.t + 1.0;
     m.face = m.side ? PI : 0; m.vx = m.vz = 0;
     const [x, z] = fwd(m.face, GO.float(0) - GO.float(-1.05));
@@ -246,7 +306,7 @@ export class Match {
   // --------------------------------------------------------------------- flights --
   /** The ball leaves somebody. `side` is where it goes, `n` how many touches that side has had. */
   private fly(arc: Arc, side: 0 | 1, n: number, by: Man, power = 0) {
-    this.arc = arc; this.side = side; this.n = n; this.last = by; this.power = power; this.cradle = null; this.keeper = null; this.rolling = null;
+    this.arc = arc; this.side = side; this.n = n; this.last = by; this.power = power; this.cradle = this.keeper = this.rolling = this.given = null;
     if (!n) this.crossings++;
     this.off = null; this.jumped = false;
     this.plan = this.lesson ? this.feed(arc, by) : !n ? this.receive(arc, side) : n === 1 ? this.second(arc) : this.third(arc);
@@ -416,7 +476,7 @@ export class Match {
     if (bad && this.rnd() < 0.45) { this.then = 'net'; this.fly(drive(this.t, b, at3(this.X(side, 0.1), NET - 0.3 - 0.6 * this.rnd(), b.z + (to.z - b.z) * 0.15), 0.12), side, 0, m); return; }
     if (bad) { if (this.rnd() < 0.55) to.x = this.X(side, L + 0.6 + 1.8 * this.rnd()); else to.z = sign(to.z || 1) * (WIDE + 0.5 + 1.3 * this.rnd()); }
     const arc = soft && !bad ? rise(this.t, b, at3(this.X(side, clamp(this.deep({ x: to.x, side }) > 5 ? 3.4 : 2.4, 1.6, 4.5) + this.gauss() * 0.3), R, clamp(to.z, -3.7, 3.7)), b.y + 0.35, 0.5) : smash(this.t, b, to, v);
-    if (!this.blocked(arc, m, side)) this.fly(arc, side, 0, m, soft ? 0.05 : clamp((v - 8) / 11) * (b.y > 2.3 ? 1 : 0.6));
+    if (!this.blocked(arc, m, side, q)) this.fly(arc, side, 0, m, soft ? 0.05 : clamp((v - 8) / 11) * (b.y > 2.3 ? 1 : 0.6));
   }
 
   /** Where the ball of the player would land if he let go now, for the sign in the sand. Null while there is nothing to aim. */
@@ -431,18 +491,22 @@ export class Match {
   }
 
   /** Somebody at the net with the hands up. */
-  private blocked(arc: Arc, by: Man, side: 0 | 1): boolean {
+  private blocked(arc: Arc, by: Man, side: 0 | 1, q: number): boolean {
     const t = arc.over, at = arc.at(t);
     if (at.y > 2.62) return false;
     for (const m of this.mates(side)) {
       const d = m.doing;
       if (d?.move !== 'block' || abs(at.z - m.z) > (m.human ? 0.55 : 0.5) || abs(t - d.at) > (m.human ? 0.12 : 0.17)) continue;
-      if (!m.human && this.rnd() > 0.35 + 0.35 * m.level) continue;
-      const stuffed = m.human || this.rnd() < 0.65;
-      this.tell({ what: 'block', man: m, ball: at, stuffed });
-      this.then = 'block';
-      if (stuffed) this.fly(drive(t, at, at3(this.X(by.side, 0.7 + 1.5 * this.rnd()), R, clamp(at.z + this.gauss() * 0.5, -3.7, 3.7)), 0.42), by.side, 0, m, 1);
-      else this.fly(lob(t, at, at3(this.X(side, 3 + 2 * this.rnd()), LOW, clamp(at.z + this.gauss() * 1.2, -4, 4)), 3.4), side, 0, m, 0.1);
+      if (!m.human && this.rnd() > 0.35 + 0.35 * m.level - (by.human ? 0.3 * clamp(2 * q - 1) : 0)) continue; // a hit at the very top goes past the hands more often
+      // It takes a moment from the one hand to the other.
+      const stuffed = m.human || this.rnd() < 0.65, a = arc.at(this.t);
+      this.arc = null; this.plan = null; this.last = by;
+      this.cradle = { a, b: at, t0: this.t, t1: t, go: () => {
+        this.tell({ what: 'block', man: m, ball: at, stuffed });
+        this.then = 'block';
+        if (stuffed) this.fly(drive(t, at, at3(this.X(by.side, 0.7 + 1.5 * this.rnd()), R, clamp(at.z + this.gauss() * 0.5, -3.7, 3.7)), 0.42), by.side, 0, m, 1);
+        else this.fly(lob(t, at, at3(this.X(side, 3 + 2 * this.rnd()), LOW, clamp(at.z + this.gauss() * 1.2, -4, 4)), 3.4), side, 0, m, 0.1);
+      } };
       return true;
     }
     return false;
@@ -485,10 +549,11 @@ export class Match {
     if (this.lesson) return this.lessonNext() ?? never;
     switch (this.phase) {
       case 'ready': {
-        const m = this.serving, l = this.line(m), there = hypot(m.x - l.x, m.z - l.z) < 0.3 && this.men.every((q) => q.busy <= T);
-        if (there && m.human) return this.eager ? [max(T, this.since + 0.5), () => { this.eager = false; this.toss(m); }] : never;
-        if (there) return [max(T, this.since + 0.9), () => this.toss(m)];
-        return T - this.since > 8 ? [T, () => { m.x = l.x; m.z = l.z; }] : never;
+        const b = this.back(); if (b) return b;
+        const m = this.serving, l = this.line(m), there = this.keeper === m && hypot(m.x - l.x, m.z - l.z) < 0.3 && this.men.every((q) => q.busy <= T);
+        if (there && m.human) return this.eager ? [max(T, this.got + 0.25), () => { this.eager = false; this.toss(m); }] : never;
+        if (there) return [max(T, this.got + 0.35, this.since + 0.4), () => this.toss(m)];
+        return T - this.since > 14 ? [T, () => { m.x = l.x; m.z = l.z; }] : never;
       }
       case 'toss': {
         const m = this.serving, wait = m.human && this.off === null && this.hold ? 0.04 : 0;
@@ -496,11 +561,15 @@ export class Match {
           if (!m.human) { this.serve(m, 0.45 + 0.55 * this.rnd() * (0.6 + 0.4 * m.level), null); return; }
           const e = this.off ?? (this.hold ? WINDOW * 0.93 : null);
           if (this.off === null) Object.assign(this.aim, this.pad);
-          if (e === null) { this.fault(m); return; } // nobody hit it: it comes down again
+          if (e === null) { this.go('ready'); this.given = { a: this.held(m), t0: this.t, t1: this.t + 0.36, to: m }; m.busy = this.t + 0.3; m.doing = null; return; } // nobody hit it: he catches it again
           this.serve(m, quality(e), e);
         }];
       }
-      case 'point': return [this.since + 1.7, () => { if (this.won === null) this.ready(); else this.go('over'); }];
+      case 'point': {
+        const b = this.won === null || this.arc ? this.back() : null, end = this.since + (this.won === null ? 1.4 : 1.7);
+        return b && b[0] < end ? b : [end, () => { if (this.won === null) this.ready(); else this.go('over'); }];
+      }
+      case 'over': return this.arc ? this.back() ?? never : never;
       case 'rally': break;
       default: return never;
     }
@@ -542,6 +611,7 @@ export class Match {
     const T = this.t, g = m.doing;
     if (g) {
       const S = SPAN[g.move], t = T - g.at;
+      if (g.move === 'pick' && t > 0 && this.wants !== m) { const s = this.wants; g.face += wrap(toward(m.x, m.z, s.x, s.z) - g.face) * (1 - exp(-9 * d)); } // comes up and turns to whoever serves
       if (t > S.to) m.doing = null;
       else if (t > S.from && !(g.held && t > S.wait)) { // the body goes along with its move
         const [x, z] = fwd(g.face, GO[g.move](t)), v = m.human ? this.run : m.skill.run;
@@ -554,7 +624,9 @@ export class Match {
     if (m.human) this.steer(m, d); else this.play(m, d);
     this.clampIn(m);
   }
-  private clampIn(m: Man) { const n = 0.4; m.x = m.side ? clamp(m.x, n, this.half + 4) : clamp(m.x, -this.half - 4, -n); m.z = clamp(m.z, -WIDE - 3.5, WIDE + 3.5); }
+  private clampIn(m: Man) { const n = 0.4, L = this.half + 2.4, W = WIDE + 2.2; m.x = m.side ? clamp(m.x, n, L) : clamp(m.x, -L, -n); m.z = clamp(m.z, -W, W); }
+  /** To the ball in the sand, so that it lies before the feet. */
+  private fetch(m: Man, d: number) { const b = this.where(P), l = hypot(b.x - m.x, b.z - m.z) || 1, k = 0.42 / l; this.to(m, b.x - (b.x - m.x) * k, b.z - (b.z - m.z) * k, 4.2, d); this.turn(m, null, d); }
   /** Where the body of a plan has to be now: on the way into its move. */
   private along(p: Plan): [number, number] { const [x, z] = fwd(p.face, GO[p.move](clamp(this.t - p.at, SPAN[p.move].from, 0))); return [p.x + x, p.z + z]; }
 
@@ -563,6 +635,7 @@ export class Match {
     const p = this.plan, T = this.t, v = m.skill.run;
     if (p?.man === m && (this.phase === 'rally' || this.phase === 'lesson')) { if (T < m.wakes) this.stop(m, d); else { const [x, z] = this.along(p); this.to(m, x, z, v, d); } this.turn(m, p, d); return; }
     if (m.goal) { this.to(m, m.goal.x, m.goal.z, m.goal.v, d); this.turn(m, null, d); return; }
+    if (m === this.getter && this.rolling) { this.fetch(m, d); return; }
     if (this.phase === 'over' || (this.phase === 'point' && T - this.since < 0.8)) { this.stop(m, d); return; }
     const [x, z, w] = this.place(m); this.to(m, x, z, min(w, v), d); this.turn(m, null, d);
   }
@@ -586,7 +659,9 @@ export class Match {
     return [X(rally ? 5.2 : 5.3), m.half * 2.05, rally ? 3.4 : 1.7];
   }
   private turn(m: Man, p: Plan | null, d: number) {
-    const v = hypot(m.vx, m.vz), run = v > 1.8 && p?.kind !== 'hit', ahead = m.side ? PI : 0, b = this.where(P), want = p && !run ? p.face : run ? toward(0, 0, m.vx, m.vz) : clamp2(toward(m.x, m.z, b.x, b.z) - ahead) * 0.6 + ahead;
+    const v = hypot(m.vx, m.vz), run = v > 1.8 && p?.kind !== 'hit', ahead = m.side ? PI : 0, g = this.given, k = this.keeper === m, b = this.where(P), at = toward(m.x, m.z, b.x, b.z);
+    // Who gets a ball thrown looks at it; who has one looks at whoever gets it, or over the net.
+    const want = g?.to === m && g.t1 - this.t < 1 ? at : p && !run ? p.face : run ? toward(0, 0, m.vx, m.vz) : k ? (m !== this.wants ? toward(m.x, m.z, this.wants.x, this.wants.z) : this.lesson ? toward(m.x, m.z, this.men[0].x, this.men[0].z) : ahead) : m === this.getter ? at : clamp2(at - ahead) * 0.6 + ahead;
     m.face += wrap(want - m.face) * (1 - exp(-10 * d));
   }
 
@@ -613,6 +688,7 @@ export class Match {
       this.turn(m, p, d); return;
     }
     if (p) { this.stop(m, d); this.turn(m, p, d); return; }
+    if (m === this.getter && this.rolling) { this.fetch(m, d); return; }
     // Hands off the stick: walk to where one is needed next.
     const [x, z, w] = this.place(m); this.to(m, x, z, min(w, this.phase === 'rally' ? 2.8 : 2.4), d); this.turn(m, null, d);
   }
@@ -627,11 +703,10 @@ export class Match {
   private bounce() {
     const a = this.arc!, b = a.at(this.t), out = this.outside(b), by = this.last!, far = (b.x > 0 ? 1 : 0) !== by.side;
     this.tell({ what: 'bounce', ball: b, v: hypot(a.vx, a.vy - G * (this.t - a.t), a.vz), out });
-    this.rolling = { t: this.t, x: b.x, z: b.z, vx: a.vx * 0.3, vz: a.vz * 0.3 }; this.arc = null;
+    this.lie(b, a.vx, a.vz);
     if (far && !out) this.award(by.side, this.then === 'fault' || this.then === 'out' || this.then === 'net' ? 'kill' : this.then, by);
     else this.award((1 - by.side) as 0 | 1, this.n && this.then !== 'shank' && !(this.then === 'fault') ? 'missed' : this.then === 'shank' ? 'shank' : this.then === 'fault' ? 'fault' : 'out', by);
   }
-  private fault(m: Man) { const b = this.held(m); this.arc = drive(this.t, b, at3(b.x + (m.side ? -0.3 : 0.3), R, b.z), 0.62); this.then = 'fault'; this.last = m; this.go('rally'); }
   private award(side: 0 | 1, why: Why, by: Man) {
     this.pts[side]++;
     if (this.server !== side) { this.server = side; this.order[side] = (1 - this.order[side]) as 0 | 1; }
@@ -643,20 +718,25 @@ export class Match {
 
   /** Where the ball is. */
   where(o: P3 = at3(0, 0, 0)): P3 {
-    const T = this.t, c = this.cradle, r = this.rolling, k = this.keeper;
+    const T = this.t, c = this.cradle, r = this.rolling, k = this.keeper, g = this.given;
     if (c) { const u = clamp((T - c.t0) / (c.t1 - c.t0)); o.x = c.a.x + (c.b.x - c.a.x) * u; o.y = c.a.y + (c.b.y - c.a.y) * u * u; o.z = c.a.z + (c.b.z - c.a.z) * u; return o; }
     if (this.phase === 'toss') { // up from the left hand, 0.62 s before it is hit
-      const m = this.serving, b = this.held(m), up = this.tossAt - 0.62, [x, z] = fwd(m.face, 0.5, 0.06);
-      if (T < up) { const u = clamp((T - this.since) / (up - this.since)); o.x = m.x + x; o.y = 1.14 + 0.6 * u * u; o.z = m.z + z; return o; }
-      const a = at3(m.x + x, 1.74, m.z + z), top = 2.75; return lob(up, a, b, top).at(T, o);
+      const m = this.serving, b = this.held(m), up = this.tossAt - TOSS, [x, z] = fwd(m.face, 0.48, 0.1), d = m.doing!, [u, v] = fwd(d.face, GO.float(-TOSS) - GO.float(0)), a = at3(d.x + u + x, 1.84, d.z + v + z);
+      if (T < up) { const u = clamp((T - this.since) / (up - this.since)); o.x = a.x; o.y = 1.14 + 0.7 * u * u; o.z = a.z; return o; }
+      return drive(up, a, b, TOSS).at(T, o);
+    }
+    if (g) { // it comes to his hands, wherever he goes
+      const L = g.t1 - g.t0, u = clamp((T - g.t0) / L), [x, z] = fwd(g.to.face, 0.4); o.x = g.a.x + (g.to.x + x - g.a.x) * u; o.z = g.a.z + (g.to.z + z - g.a.z) * u; o.y = g.a.y + (1.06 - g.a.y) * u + (G * L * L * u * (1 - u)) / 2; return o;
     }
     if (this.arc) { this.arc.at(T, o); if (o.y < R) o.y = R; return o; }
-    if (k) { const [x, z] = fwd(k.face, 0.33, 0.05); o.x = k.x + x; o.y = 1.05; o.z = k.z + z; return o; }
+    if (k) { const [x, z] = fwd(k.face, 0.4); o.x = k.x + x; o.y = 1.06; o.z = k.z + z; return o; }
     if (r) { const d = T - r.t, e = (1 - exp(-2.4 * d)) / 2.4; o.x = r.x + r.vx * e; o.z = r.z + r.vz * e; o.y = R + 0.32 * abs(sin(d * 7.5)) * exp(-4.5 * d); return o; }
     o.x = o.z = 0; o.y = R; return o;
   }
   /** Is the ball in somebody's hands? */
-  get inHand(): Man | null { return this.phase === 'toss' && this.t < this.tossAt - 0.62 ? this.serving : this.arc || this.cradle ? null : this.keeper; }
+  get inHand(): Man | null { return this.phase === 'toss' && this.t < this.tossAt - TOSS ? this.serving : this.arc || this.cradle || this.given ? null : this.keeper; }
+  /** Has it in his hands, or gets it in a moment. */
+  holds(m: Man) { return this.inHand === m || (this.given?.to === m && this.given.t1 - this.t < 0.3); }
 
   // ------------------------------------------------------------------ the lesson --
   /** Joss throws: two to pass back, one at the net to hit. Whatever goes wrong is thrown again, twice at most. */
@@ -666,15 +746,18 @@ export class Match {
     const a = this.arc;
     if (a) {
       const p = this.plan;
-      let out: [number, () => void] = [a.down(R), () => { this.rolling = { t: this.t, x: a.at(this.t).x, z: a.at(this.t).z, vx: a.vx * 0.3, vz: a.vz * 0.3 }; this.tell({ what: 'bounce', ball: a.at(this.t), v: 6, out: false }); this.arc = null; this.plan = null; this.after(l.step === 2 && this.last === this.men[0] && a.at(this.t).x > 0); }];
+      let out: [number, () => void] = [a.down(R), () => { const b = a.at(this.t); this.tell({ what: 'bounce', ball: b, v: 6, out: false }); this.lie(b, a.vx, a.vz); this.plan = null; this.after(l.step === 2 && this.last === this.men[0] && b.x > 0); }];
       if (p) { const t = p.at + (p.man.human && this.off === null && this.hold ? 0.04 : 0); if (t < out[0]) out = [t, () => this.resolve(p)]; }
       return out;
     }
-    return [max(this.t, l.next), () => {
+    const b = this.back(); if (b) return b;
+    if (this.keeper !== joss) return null;
+    if (joss.doing?.move !== 'throw') return [max(this.t, l.next + SPAN.throw.from, this.got + 0.3), () => { const me = this.men[0], at = this.t - SPAN.throw.from; joss.doing = this.still(joss, 'throw', at, toward(joss.x, joss.z, me.x, me.z)); joss.busy = at + 0.3; }];
+    return [max(this.t, joss.doing.at), () => {
       // From his hands: high and slow, to a place where the player can be.
-      const [x, z] = fwd(joss.face, 0.4), from = at3(joss.x + x, 1.3, joss.z + z), me = this.men[0];
-      this.keeper = null; this.passQ = this.setQ = 1; this.tell({ what: 'throw', man: joss });
-      if (l.step < 2) { const to = at3(clamp(me.x, -6.5, -3.5) + 0.5, LOW, clamp(me.z, -3, 3)); this.fly(lob(this.t, from, to, 3.9), 0, 0, joss); } else this.fly(lob(this.t, at3(joss.x + x, 1.9, joss.z + z), at3(-0.9, HIGH[1], clamp(me.z * 0.8, -2.5, 2.5)), 4.2), 0, 2, joss);
+      const from = { ...joss.doing!.ball }, me = this.men[0];
+      this.keeper = this.rolling = null; this.passQ = this.setQ = 1; this.tell({ what: 'throw', man: joss });
+      if (l.step < 2) { const to = at3(clamp(me.x, -6.5, -3.5) + 0.5, LOW, clamp(me.z, -3, 3)); this.fly(lob(this.t, from, to, 3.9), 0, 0, joss); } else this.fly(lob(this.t, from, at3(-0.9, HIGH[1], clamp(me.z * 0.8, -2.5, 2.5)), 4.2), 0, 2, joss);
     }];
   }
   /** The player takes what Joss throws, and Joss catches what comes back. */
@@ -685,15 +768,15 @@ export class Match {
   }
   private taught(p: Plan, q: number) {
     const l = this.lesson!, me = this.men[0];
-    if (p.man === this.men[1]) { this.arc = null; this.plan = null; this.keeper = p.man; this.after(true); return; } // caught
+    if (p.man === this.men[1]) { this.arc = null; this.plan = null; this.keeper = p.man; this.got = this.t; this.tell({ what: 'catch', man: p.man }); this.after(true); return; } // caught
     if (l.step === 2) { const b = p.ball, L = this.half; const to = at3(q > 0 ? L - 2 + 0.8 * this.aim.x : L + 1.2, R, clamp(b.z * 0.5 + 2.6 * this.aim.z, -3.6, 3.6)); this.fly(q > 0 ? smash(this.t, b, to, 16) : drive(this.t, b, at3(0.1, 1.9, b.z), 0.15), 1, 0, me); this.plan = null; return; }
     if (q < 0.12) { this.shank(me, p.ball, 1); this.plan = null; return; }
     const joss = this.men[1], r = 1.2 * (1 - q); this.fly(lob(this.t, p.ball, at3(joss.x + 0.3 + r * this.gauss() * 0.5, 1.3, joss.z + r * this.gauss() * 0.5), 4.1), 0, 1, me);
   }
   private after(good: boolean) {
     const l = this.lesson!;
-    if (!good && ++l.tries < 3) { this.tell({ what: 'lesson', step: l.step, good }); l.next = this.t + 1.3; this.keeper = this.men[1]; return; }
-    this.tell({ what: 'lesson', step: l.step, good }); l.tries = 0; l.step++; this.keeper = this.men[1]; l.next = this.t + 1.3;
+    if (!good && ++l.tries < 3) { this.tell({ what: 'lesson', step: l.step, good }); l.next = this.t + 1.3; return; }
+    this.tell({ what: 'lesson', step: l.step, good }); l.tries = 0; l.step++; l.next = this.t + 1.3;
     if (l.step > 2) { const done = l.done; this.lesson = null; this.go('wait'); done(); }
   }
 }
