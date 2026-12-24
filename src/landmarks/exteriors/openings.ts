@@ -25,14 +25,20 @@ export function pierced(D: Shape, x: number, z0: number, z1: number, y0: number,
   }
 }
 
-/** Glass in such a hole, with a frame `t` wide and bars. `cols` and `rows` say where the bars stand, as shares of the width from the reader's left and of the height from the sill. `blind` is how far a pale shade is drawn down. */
+/** Glass in such a hole, with a frame `t` wide and bars. More than six metres up, where nobody comes near, the bars are flat. `cols` and `rows` say where the bars stand, as shares of the width from the reader's left and of the height from the sill. `blind` is how far a pale shade is drawn down. */
 export function glazed(D: Shape, x: number, h: Hole, o: { frame?: number; glass?: number; on?: boolean; cols?: number[]; rows?: number[]; t?: number; blind?: number; shade?: number; hopper?: boolean } = {}) {
-  const { frame = 0x24272a, glass = 0x33424d, on = false, cols = [], rows = [], t = 0.07, blind = 0, shade = 0xd9ddd8, hopper = false } = o, X = x - (h.deep ?? 0.3), w = h.z1 - h.z0, H = h.y1 - h.y0, m = (h.z0 + h.z1) / 2, F = X + 0.04;
+  const { frame = 0x24272a, glass = 0x33424d, on = false, cols = [], rows = [], t = 0.07, blind = 0, shade = 0xd9ddd8, hopper = false } = o, X = x - (h.deep ?? 0.3), w = h.z1 - h.z0, H = h.y1 - h.y0, m = (h.z0 + h.z1) / 2, high = h.y0 > 6, F = X + (high ? 0.01 : 0.04), up = high ? 'ktblr' : 'ktb', across = high ? 'ktblr' : 'klr';
   D.quad([X, h.y0, h.z1], [X, h.y0, h.z0], [X, h.y1, h.z0], [X, h.y1, h.z1], glass, on ? M.WINDOW : M.GLASS);
   if (blind) D.quad([X + 0.012, h.y1 - H * blind, h.z1], [X + 0.012, h.y1 - H * blind, h.z0], [X + 0.012, h.y1, h.z0], [X + 0.012, h.y1, h.z1], shade, on ? M.WINDOW : 0);
-  for (const e of [1, -1]) D.box(F, h.y0 + H / 2, m + (e * (w - t)) / 2, 0.08, H, t, frame, 0, e > 0 ? 'ktbr' : 'ktbl'); for (const y of [h.y0 + t / 2, h.y1 - t / 2]) D.box(F, y, m, 0.08, t, w, frame, 0, y > m ? 'klr' : 'klr');
-  for (const q of cols) D.box(F, h.y0 + H / 2, h.z1 - w * q, 0.08, H, t, frame, 0, 'ktb'); for (const q of rows) D.box(F, h.y0 + H * q, m, 0.08, t, w, frame, 0, 'klr');
-  if (hopper && cols.length > 1) { const a = h.z1 - w * cols[0], b = h.z1 - w * cols[1]; D.box(F, h.y0 + H * 0.26, (a + b) / 2, 0.1, t * 1.3, a - b, frame, 0, 'klr'); for (const e of [a - t * 0.8, b + t * 0.8]) D.box(F + 0.01, h.y0 + H * 0.13, e, 0.09, H * 0.26, t * 0.8, frame, 0, 'ktb'); }
+  for (const e of [1, -1]) D.box(F, h.y0 + H / 2, m + (e * (w - t)) / 2, 0.08, H, t, frame, 0, high ? up : e > 0 ? 'ktbr' : 'ktbl'); for (const y of [h.y0 + t / 2, h.y1 - t / 2]) D.box(F, y, m, 0.08, t, w, frame, 0, across);
+  for (const q of cols) D.box(F, h.y0 + H / 2, h.z1 - w * q, 0.08, H, t, frame, 0, up); for (const q of rows) D.box(F, h.y0 + H * q, m, 0.08, t, w, frame, 0, across);
+  if (hopper && cols.length > 1) { const a = h.z1 - w * cols[0], b = h.z1 - w * cols[1]; D.box(F, h.y0 + H * 0.26, (a + b) / 2, 0.1, t * 1.3, a - b, frame, 0, across); for (const e of [a - t * 0.8, b + t * 0.8]) D.box(F + 0.01, h.y0 + H * 0.13, e, 0.09, H * 0.26, t * 0.8, frame, 0, up); }
+}
+
+/** A little ball of eight faces, for bulbs, buds, berries and eyes. */
+export function bead(D: Shape, x: number, y: number, z: number, rx: number, ry: number, rz: number, c: number, code = 0) {
+  const v = D.v; for (const [a, b, e] of [[0, 1, 0], [0, -1, 0], [1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1]]) D.put(x + a * rx, y + b * ry, z + e * rz, a, b, e, c, code);
+  for (let i = 0; i < 4; i++) { const p = v + 2 + i, q = v + 2 + ((i + 1) % 4); D.idx.push(v, q, p, v + 1, p, q); }
 }
 
 /** One wall of a place, from corner a to corner b the way a reader outside sees them from left to right. It has a frame of its own: +x out of the wall, z from its middle to the reader's left. */
