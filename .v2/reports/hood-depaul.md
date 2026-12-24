@@ -1,7 +1,7 @@
 # Sheffield and DePaul
 
 Branch `claude/v2-hood-depaul`. Pages: `src/world/book/depaul.ts`. By hand: `src/landmarks/hoods/depaul.ts` and `depaul-*.ts` (`parts` the window kit, `church`, `campus`, `halls`, `more`, `rows`, `stadium`, `grounds`).
-Pictures: `hood-depaul-1.jpg` (campus), `hood-depaul-2.jpg` (church, rows, stadium, parks).
+Pictures: `hood-depaul-1.jpg` (campus), `hood-depaul-2.jpg` (rows, stadium, Eagle Columns, the streets around the campus).
 
 Sources: M = the picture on the map page of the university, W = Wikimedia Commons, D = description on the page of the Park District, S = building survey of the school board, map = only the map.
 Scores are my own, 1 to 10, ours beside the photo. "Whole" means that the mapped house is left out and the building is drawn completely.
