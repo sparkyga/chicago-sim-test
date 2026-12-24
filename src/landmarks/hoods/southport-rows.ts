@@ -64,7 +64,7 @@ function market(k: Kit) {
   [...kinds].forEach((t, i) => { const z = -l / 2 + u * (i + 0.5), w = u - 2.2;
     if (t === 'g') pane(z, u - 1.6, 1.1, 8, 5, 5, 0x3a5058); else if (t === 'w') { pane(z, w, 1.1, 3.9, 4, 1); pane(z, w, 4.9, 7.6, 4, 2); q(z - w / 2, z + w / 2, 4.05, 4.75, red, B, X + 0.04); }
     else { pane(z, w, 1.1, 3.4, t === 'e' ? 6 : 4, 1); canopy(p, X, z, w + 0.4, 3.35, 1.1, 1.3, 0x24272a, 0.2); if (t === 'a') q(z - 1.6, z + 1.6, 5.2, 7.2, red, B, X + 0.03); }
-    if (t === 'e') { q(z - 1.5, z + 1.5, 0.02, 2.9, 0x23292c, M.WINDOW, X + 0.3); for (const e of [-1.5, 0, 1.5]) S.box(X + 0.33, 1.45, z + e, 0.08, 2.9, 0.08, 0xd9dcd6); S.box(0.3, 6.2, z, 0.3, 2.6, w + 0.6, red, B, 'k'); p.board(5.2, 1.3, (c, W, h) => { c.clearRect(0, 0, W, h); write(c, 'MARKET', W / 2, h / 2, W * 0.94, h * 0.84, '#f3ead4', { lit: true }); }, 0.48, 6.2, z, { cut: true, px: 48 }); } });
+    if (t === 'e') { q(z - 1.5, z + 1.5, 0.02, 2.9, 0x23292c, M.WINDOW, X + 0.3); for (const e of [-1.5, 0, 1.5]) S.box(X + 0.33, 1.45, z + e, 0.08, 2.9, 0.08, 0xd9dcd6); S.box(0.3, 6.2, z, 0.3, 2.6, w + 0.6, red, B, 'k'); p.board(5.2, 1.3, (c, W, h) => { c.clearRect(0, 0, W, h); write(c, 'MARKET', W / 2, h / 2, W * 0.94, h * 0.84, '#f3ead4'); }, 0.48, 6.2, z, { cut: true, px: 48 }); } });
 }
 /** 3341 N Western: a tavern with a front of mixed boards and stone, golden letters on a wooden sign, one small window with an anchor of neon in it. After a description. */
 function liberty(k: Kit) {

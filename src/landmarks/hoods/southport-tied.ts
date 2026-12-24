@@ -11,16 +11,16 @@ import { rectangle, to } from './southport-play';
 const B = M.BRICK, CUT = M.CONCRETE, Q = Math.PI / 8;
 const sheet = (S: Shape, x: number, z0: number, z1: number, y0: number, y1: number, c: number, m = 0) => S.quad([x, y0, z1], [x, y0, z0], [x, y1, z0], [x, y1, z1], c, m);
 /** Every side of an eight-sided tower stage: +x out of it, its width in `f`. */
-function sides(p: Place, x: number, z: number, r: number, f: (S: Shape, w: number, i: number) => void) { const a = r * Math.cos(Q), w = 2 * r * Math.sin(Q); for (let i = 0; i < 8; i++) { const t = Q + (i + 0.5) * 2 * Q; p.frame(x + Math.cos(t) * a, 0, z + Math.sin(t) * a, -t); f(p.draw, w, i); } p.frame(); }
-interface Look { body: number; line: number; sash: number; panel: number }
+export function sides(p: Place, x: number, z: number, r: number, f: (S: Shape, w: number, i: number) => void) { const a = r * Math.cos(Q), w = 2 * r * Math.sin(Q); for (let i = 0; i < 8; i++) { const t = Q + (i + 0.5) * 2 * Q; p.frame(x + Math.cos(t) * a, 0, z + Math.sin(t) * a, -t); f(p.draw, w, i); } p.frame(); }
+export interface Look { body: number; line: number; sash: number; panel: number }
 /** A window of a bay: a panel under it, the frame, a line of the second colour all round. */
-function light(S: Shape, w: number, y0: number, y1: number, k: Look, seed: number) {
+export function light(S: Shape, w: number, y0: number, y1: number, k: Look, seed: number) {
   const g = w - 0.42; win(S, 0.02, y0 + 0.95, 0, g, y1 - y0 - 1.15, { cols: 1, rows: 2, frame: k.sash, sill: false, lit: seed % 3 !== 1, bar: 0.09 });
   sheet(S, 0.03, -g / 2, g / 2, y0 + 0.2, y0 + 0.72, k.line); sheet(S, 0.045, -g / 2 + 0.07, g / 2 - 0.07, y0 + 0.27, y0 + 0.65, k.panel);
   for (const s of [1, -1]) S.box(0.03, (y0 + y1) / 2, s * (w / 2 - 0.06), 0.1, y1 - y0, 0.1, k.body, 0, 'kb'); S.box(0.05, y0 + 0.85, 0, 0.14, 0.07, w, k.line, 0, 'k');
 }
 /** An oriel upstairs on the wall of the drawing frame: three sides, corbel, cornice. `face` hangs something on its frieze. */
-function oriel(p: Place, at: [number, number, number], z: number, w: number, d: number, y0: number, y1: number, top: number, k: Look, frieze?: (w: number) => void) {
+export function oriel(p: Place, at: [number, number, number], z: number, w: number, d: number, y0: number, y1: number, top: number, k: Look, frieze?: (w: number) => void) {
   const [ox, oz, oa] = at, c = Math.cos(oa), s = Math.sin(oa), W = (x: number, v: number): XZ => [ox + c * x + s * v, oz - s * x + c * v], e = d * 0.85, r = [W(0, z + w / 2), W(d, z + w / 2 - e), W(d, z - w / 2 + e), W(0, z - w / 2)], low = [W(0, z + w / 2 - 0.7), W(d * 0.35, z + w / 2 - e - 0.2), W(d * 0.35, z - w / 2 + e + 0.2), W(0, z - w / 2 + 0.7)];
   each(p, r, (S, l, i) => { if (i > 2) return; sheet(S, 0, -l / 2, l / 2, y0, top, k.body); if (i === 1 && l > 1.9) { for (const q of [l / 4, -l / 4]) { const [fx, , fz, fa] = frameOf(p); p.frame(fx + Math.sin(fa) * q, 0, fz + Math.cos(fa) * q, fa); light(p.draw, l / 2, y0, y1, k, 2 + q); p.frame(fx, 0, fz, fa); } } else light(S, l, y0, y1, k, i); S.box(0.1, y1 + 0.02, 0, 0.26, 0.1, l + 0.12, k.line, 0, 'k'); S.box(0.16, top - 0.12, 0, 0.42, 0.24, l + 0.3, k.body, 0, 'k'); S.box(0.24, top + 0.03, 0, 0.56, 0.07, l + 0.42, k.line, 0, 'k'); S.box(0.06, y0, 0, 0.2, 0.16, l + 0.1, k.line, 0, 'k'); frieze?.(l); });
   const S = p.frame().draw; flat(S, r, top + 0.06, 0x3a3c3a); for (let i = 0; i < 3; i++) S.quad([low[i][0], y0 - 0.55, low[i][1]], [low[i + 1][0], y0 - 0.55, low[i + 1][1]], [r[i + 1][0], y0, r[i + 1][1]], [r[i][0], y0, r[i][1]], k.body); S.quad([low[0][0], y0 - 0.55, low[0][1]], [low[1][0], y0 - 0.55, low[1][1]], [low[2][0], y0 - 0.55, low[2][1]], [low[3][0], y0 - 0.55, low[3][1]], k.body, 0, true); p.block(r, y0 - 0.3, top);
@@ -28,7 +28,7 @@ function oriel(p: Place, at: [number, number, number], z: number, w: number, d: 
 }
 const frameOf = (p: Place) => (p as unknown as { turned: [number, number, number, number] }).turned;
 /** Go to a wall of an outline and draw there. */
-const wall = (p: Place, r: XZ[], i: number, f: (S: Shape, l: number, at: [number, number, number]) => void) => { const a = r[i], b = r[(i + 1) % r.length], at: [number, number, number] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(-(b[0] - a[0]), -(b[1] - a[1]))]; p.frame(at[0], 0, at[1], at[2]); f(p.draw, Math.hypot(b[0] - a[0], b[1] - a[1]), at); p.frame(); };
+export const wall = (p: Place, r: XZ[], i: number, f: (S: Shape, l: number, at: [number, number, number]) => void) => { const a = r[i], b = r[(i + 1) % r.length], at: [number, number, number] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(-(b[0] - a[0]), -(b[1] - a[1]))]; p.frame(at[0], 0, at[1], at[2]); f(p.draw, Math.hypot(b[0] - a[0], b[1] - a[1]), at); p.frame(); };
 /** Sash with a stone sill and lintel. */
 const sash = (S: Shape, z: number, y: number, w: number, h: number, frame: number, lit = false, trim = 0xc4b294) => win(S, 0.01, y, z, w, h, { cols: 1, rows: 2, frame, trim, head: 0.24, lit });
 
