@@ -1,3 +1,4 @@
+import { climbPose } from '../player/pose';
 import * as THREE from 'three';
 import { audio } from '../core/audio';
 import { key, type Input, type Key } from '../core/input';
@@ -273,7 +274,7 @@ export class Game {
     const t0 = m.t;
     m.t += dt;
     for (const [n, at] of m.e.sound ?? []) if (t0 <= at && m.t > at) audio.play(n);
-    if (Math.hypot(...input.move()) > 0.15 || input.hit('Space') || P.autoRun || !this.garage.walking || this.act || P.swimming || (m.e.length && m.t > m.e.length)) this.emote = null;
+    if (Math.hypot(...input.move()) > 0.15 || input.hit('Space') || P.autoRun || !this.garage.walking || this.act || P.swimming || P.climb || (m.e.length && m.t > m.e.length)) this.emote = null;
   }
 
   /** Put the player down somewhere. Nothing follows. */
@@ -388,6 +389,7 @@ export class Game {
       if (G.walking) P.update(dt, input);
       if (P.stuck) { P.stuck = false; hud.say(hud.how('Stuck? R takes you to open ground.', 'Stuck? Menu, then Get unstuck.'), 5); }
       G.steps(dt);
+      if (P.cue) { const wet = P.cue === 'out', n = P.cue; P.cue = null; audio.play(wet ? 'splash' : n === 'rung' ? 'step-metal' : 'mount', wet ? 0.35 : n === 'rung' ? 0.8 : 1.6); if (n === 'swing') audio.play('step-soft', 1); }
     }
     audio.listen(P.x, P.z);
     this.ambience.update(dt);
@@ -505,6 +507,12 @@ export class Game {
       this.faceYaw = v.yaw;
       return;
     }
+    if (P.climb && !pack) {
+      this.faceYaw = Math.atan2(-P.climb.dir[0], -P.climb.dir[1]);
+      R.position.set(P.x, P.y, P.z); R.rotation.set(0, this.faceYaw + Math.PI / 2, 0);
+      A.update(dt, 'ride', 0, { pose: climbPose(P.climb, P.x, P.y, P.z) });
+      return;
+    }
     const sp = Math.hypot(P.vx, P.vz), aim = this.first || (pack && !v!.grounded) ? P.yaw : sp > 0.4 ? Math.atan2(-P.vx, -P.vz) : this.faceYaw;
     let d = (aim - this.faceYaw) % (Math.PI * 2);
     if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2;
@@ -569,7 +577,7 @@ export class Game {
   private status() {
     const { garage: G, player: P, hud, act } = this, v = G.riding && !act ? G.current! : null;
     if (act) { hud.setRide(act.title || act.keys ? { name: act.title ?? '', note: act.note, keys: act.keys ?? [] } : null); this.onKeys(act.keys ?? [], ''); return; }
-    if (!v) { hud.setRide(null); this.onKeys(P.swimming ? [VIEW] : [key('Space', 'Space', 'Jump'), VIEW], P.swimming ? '' : 'Run'); return; }
+    if (!v) { hud.setRide(null); this.onKeys(P.climb?.ladder ? [key('Space', 'Space', 'Let go'), VIEW] : P.swimming ? [key('Space', 'Space', 'Climb out'), VIEW] : [key('Space', 'Space', P.ahead ? 'Climb' : 'Jump'), VIEW], P.swimming ? 'Faster' : 'Run'); return; }
     const d = v.def, air = d.kind === 'air' || d.kind === 'pack', keys: Key[] = [];
     if (air) keys.push(key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down')); else if (d.jump) keys.push(key('Space', 'Space', 'Hop')); else if (d.kind === 'ground') keys.push(key('Space', 'Space', 'Brake'));
     keys.push(key(hud.touch ? 'Leave' : 'KeyE', 'E', d.kind === 'pack' ? 'Put away' : 'Get off'), VIEW, key('KeyH', 'H', d.horn === 'bell' ? 'Bell' : d.horn === 'bleat' ? 'Bleat' : 'Horn'));

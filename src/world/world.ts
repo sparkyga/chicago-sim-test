@@ -262,6 +262,11 @@ export class World {
    *  steel, then optionally how far to move it in x and z. Rails higher than `under` stay as they are. The ground is cut back beside rails that lie on it. */
   regrade(path: number[][], under: number) { this.grades.push({ path, under }); }
 
+  private levels: { line: number[]; r: number; y: number }[] = [];
+  /** Put a mapped dock at a height over the lake: everything of class PIER within `r` metres of a line (ax, az, bx, bz).
+   *  Heights are only known every 2 m, so next to the shore it keeps the slope it has. Call it while the module registers. */
+  float(line: [number, number, number, number], r: number, y: number) { this.levels.push({ line, r, y }); }
+
   private request(i: number, j: number) {
     const k = this.key(i, j);
     this.loading.add(k);
@@ -269,7 +274,8 @@ export class World {
     const clear = this.clearings.filter((c) => c.box[0] < x0 + s && c.box[1] > x0 && c.box[2] < z0 + s && c.box[3] > z0).map((c) => ({ what: c.what, ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
     const cut = this.cuts.filter((c) => c[0] > x0 - 90 && c[0] < x0 + s + 90 && c[1] > z0 - 90 && c[1] < z0 + s + 90).map((c) => [c[0] - x0, c[1] - z0, c[2]]);
     const grade = this.grades.map((g) => ({ under: g.under, path: g.path.filter((q) => q[0] > x0 - 5 && q[0] < x0 + s + 5 && q[1] > z0 - 5 && q[1] < z0 + s + 5).map((q) => [q[0] - x0, q[1] - z0, ...q.slice(2)]) })).filter((g) => g.path.length);
-    this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), size: s, clear, cut, grade })
+    const float = this.levels.filter(({ line: l, r }) => Math.max(l[0], l[2]) + r > x0 && Math.min(l[0], l[2]) - r < x0 + s && Math.max(l[1], l[3]) + r > z0 && Math.min(l[1], l[3]) - r < z0 + s).map(({ line: l, r, y }) => [l[0] - x0, l[1] - z0, l[2] - x0, l[3] - z0, r, y]);
+    this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), size: s, clear, cut, grade, float })
       .then((r) => this.ready.push({ k, r }))
       .catch((e) => {
         this.loading.delete(k);

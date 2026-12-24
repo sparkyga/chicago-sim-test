@@ -1,7 +1,7 @@
 import type { Game } from '../game/game';
 import { acts } from './exteriors/acts';
 import * as H from './exteriors/churches';
-import { BELMONT, boats, DIVERSEY } from './exteriors/harbors';
+import { afloat, BELMONT, boats, DIVERSEY, docks } from './exteriors/harbors';
 import { honeycomb } from './exteriors/honeycomb';
 import { clear, clearWall, group, shell } from './exteriors/kit';
 import * as L from './exteriors/lakeview';
@@ -69,8 +69,9 @@ export function exteriors(g: Game) {
   clear(g, 949.5, -963.5, 3);
   group(g, 'northpond', 949, -963, 130, O.northPond);
   group(g, 'lathrop', -2405, -1164, 170, O.lathrop);
-  group(g, 'belmontharbor', 1005, -2715, 330, boats(BELMONT, 0.5));
-  group(g, 'diverseyharbor', 1340, -1120, 340, boats(DIVERSEY, 0.5));
+  afloat(g);
+  group(g, 'belmontharbor', 1005, -2715, 330, docks(BELMONT), boats(BELMONT, 0.5));
+  group(g, 'diverseyharbor', 1340, -1120, 340, docks(DIVERSEY), boats(DIVERSEY, 0.5));
 
   // Lincoln Park: theatres, taverns, mansions and the buildings in the park.
   for (const w of [[-2, -719, 10, -707.5], [29.3, -661.1, 18.9, -671.1], [83.1, -956.7, 82.8, -971.2], [128.1, 834, 127.4, 806], [-111.1, 216.7, -126, 217.1], [-1206.2, -204.9, -1200.9, -200], [-1175.7, -226.5, -1180.7, -231.4], [701, -1164.2, 691.2, -1160], [689.9, -1438.5, 704.4, -1439], [1639.6, -766.6, 1595.1, -827.9], [1319.9, 83.5, 1314.7, 104.2], [1211.3, -694.2, 1258.8, -700.6]]) clearWall(g, w[0], w[1], w[2], w[3], 6);

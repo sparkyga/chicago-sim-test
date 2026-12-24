@@ -1,6 +1,7 @@
 import { inRing } from './collision';
 import { loadPack } from './format';
 import { HeightGrid, buildGround } from './build/ground';
+import { C, isWater, RAISE } from './classes';
 import { buildFar } from './build/buildings';
 import { buildFacades } from './build/facades';
 import { buildProps, P } from './build/props';
@@ -9,7 +10,7 @@ import { buildDecks } from './decks';
 
 /** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors. */
 export interface Clearing { ring: Float32Array; what: number }
-export interface NearJob { id: number; type: 'near'; url: string; size: number; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[] }
+export interface NearJob { id: number; type: 'near'; url: string; size: number; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[]; /** Docks that lie on the water: a line in chunk metres, how far around it, and their height. */ float?: number[][] }
 export interface FarJob { id: number; type: 'far'; url: string }
 export type Job = NearJob | FarJob;
 
@@ -85,6 +86,22 @@ function regrade(a: Record<string, any>, grades: NonNullable<NearJob['grade']>, 
   for (let i = 0; i < (a.pt?.length ?? 0); i++) if (a.pt[i] === P.COLUMN) { const x = a.px[i] * k0, z = a.py[i] * k0; a.pv[i] = Math.min(255, a.pv[i] + Math.round((was.at(x, z) - now.at(x, z)) * 10)); } // legs still reach the girders
 }
 
+/** Bring docks down to the water. The heights between them and under the water do not show, so all go down; those beside land stay. */
+function lower(a: Record<string, any>, docks: number[][]) {
+  if (!a.cls || !a.hgt) return;
+  const at = (x: number, z: number) => a.cls[Math.max(0, Math.min(511, Math.floor(z * 2))) * 512 + Math.max(0, Math.min(511, Math.floor(x * 2)))];
+  for (const [ax, az, bx, bz, r, y] of docks) {
+    const ex = bx - ax, ez = bz - az, l = ex * ex + ez * ez || 1;
+    for (let k = 0; k < a.hgt.length; k++) {
+      const x = (k % 129) * 2, z = Math.floor(k / 129) * 2, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / l));
+      if (Math.hypot(x - ax - ex * t, z - az - ez * t) > r) continue;
+      let dry = false;
+      for (let v = -1.75; v < 2 && !dry; v += 0.5) for (let u = -1.75; u < 2 && !dry; u += 0.5) { const c = at(x + u, z + v); dry = c !== C.PIER && !!c && !isWater(c); }
+      if (!dry) a.hgt[k] = Math.round((y - RAISE[C.PIER]) * 100);
+    }
+  }
+}
+
 self.onmessage = async (e: MessageEvent<Job>) => {
   const j = e.data;
   try {
@@ -94,6 +111,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       if (j.clear?.length) { clear(a, j.clear, j.size); clearDecks(a, j.clear, j.size); }
       if (j.cut?.length) cutDown(a, j.cut, j.size);
       if (j.grade?.length) regrade(a, j.grade, j.size);
+      if (j.float?.length) lower(a, j.float);
       const t0 = performance.now(), H = new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [];
       const ground = buildGround(p, j.size), facades = a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps);
       const trees = buildTrees(p, j.size, H, posts, steps), cars = buildCars(p, j.size, H), decks = buildDecks(p, j.size);

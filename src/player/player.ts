@@ -1,8 +1,9 @@
 import type { Input } from '../core/input';
 import type { Floor, World } from '../world/world';
+import { follow, OUT, REACH, scout, type Climb, type Ladder } from './climb';
 
 export const RADIUS = 0.34, HEIGHT = 1.8, EYE = 1.66;
-const WALK = 3.6, RUN = 9, SWIM = 2.4, GRAVITY = 20, JUMP = 6.6, STEP = 0.55, CLIMB_OUT = 2.6;
+const WALK = 3.6, RUN = 9, SWIM = 2.6, CRAWL = 4.6, GRAVITY = 20, JUMP = 6.6, STEP = 0.55, CLIMB_OUT = 2.6, RUNGS = 1.9;
 
 /** A walking person: vertical cylinder against walls, floors underfoot. */
 export class Player {
@@ -23,6 +24,19 @@ export class Player {
   /** Wedged in with no place to step back to. Whoever says so on the screen takes it down again. */
   stuck = false;
   private was = { x: 0, y: 0, z: 0 };
+  /** Getting over, up or out of something. While it lasts, walking and falling rest. Whoever draws the figure poses it by this. */
+  climb: Climb | null = null;
+  /** Something to climb is right in front and one is pushing against it: Space would do it. */
+  ahead = false;
+  /** What there is to hear since last asked. */
+  cue: 'grab' | 'swing' | 'rung' | 'out' | null = null;
+  /** Ladders within reach of a point; set by whoever puts them up. */
+  ladders: (x: number, z: number) => readonly Ladder[] = () => [];
+  private look = 0;
+  /** Seconds of swimming against something without getting on. */
+  private held = 0;
+  /** A ladder one has just let go of is not grabbed again at once. */
+  private off = 0;
 
   constructor(private world: World) {}
 
@@ -31,6 +45,7 @@ export class Player {
     [this.x, this.z] = this.world.clampToPlay(x, z);
     this.yaw = yaw;
     this.vx = this.vy = this.vz = 0;
+    this.climb = null;
     const s = this.world.surface(this.x, this.z), up = this.world.floor(this.x, this.z, 1e4);
     this.y = up.kind === 'roof' || s.water ? up.y : this.world.floor(this.x, this.z, s.y + 0.6).y;
     if (s.water && up.kind === 'water') this.y = Math.max(this.y, s.y - 1.3);
@@ -44,17 +59,109 @@ export class Player {
     const turn = (input.held('ArrowLeft') ? 1 : 0) - (input.held('ArrowRight') ? 1 : 0);
     this.yaw += turn * 1.9 * dt;
     this.running = input.held('ShiftLeft', 'ShiftRight');
-    const speed = this.swimming ? SWIM : this.running ? RUN : WALK;
+    const speed = this.swimming ? (this.running ? CRAWL : SWIM) : this.running ? RUN : WALK;
     const l = Math.max(1, Math.hypot(f, r));
     const sin = Math.sin(this.yaw), cos = Math.cos(this.yaw);
     const wx = ((-sin * f + cos * r) / l) * speed, wz = ((-cos * f - sin * r) / l) * speed;
     const n = Math.max(1, Math.ceil(dt / (1 / 90)));
-    if (Math.hypot(this.x - this.was.x, this.y - this.was.y, this.z - this.was.z) > 0.01) this.trail.length = this.pushing = 0; // carried or put somewhere since
-    for (let i = 0; i < n; i++) this.step(dt / n, wx, wz, input);
-    this.remember(dt, !!(f || r));
+    if (Math.hypot(this.x - this.was.x, this.y - this.was.y, this.z - this.was.z) > 0.01) { this.trail.length = this.pushing = 0; this.climb = null; } // carried or put somewhere since
+    const sx = this.x, sz = this.z;
+    if (this.climb || this.reach(dt, wx, wz, Math.hypot(f, r) > 0.3, input)) this.climbing(dt, f, input);
+    else {
+      for (let i = 0; i < n; i++) this.step(dt / n, wx, wz, input);
+      const wants = Math.min(1, Math.hypot(f, r)) * speed * dt, got = (this.x - sx) * wx + (this.z - sz) * wz;
+      this.held = this.wet && wants > 0 && got < 0.35 * wants * speed ? this.held + dt : 0;
+      this.remember(dt, !!(f || r));
+    }
     this.was = { x: this.x, y: this.y, z: this.z };
     this.eyeY += (this.y + EYE - this.eyeY) * (1 - Math.exp(-18 * dt));
     if (Math.abs(this.eyeY - this.y - EYE) > 0.7) this.eyeY = this.y + EYE + Math.sign(this.eyeY - this.y - EYE) * 0.7;
+  }
+
+  /** In the water, swimming or up to the knees. */
+  private wet = false;
+
+  /** Is there something to get hold of in the direction one pushes? Out of the water it goes by itself, on land with Space. */
+  private reach(dt: number, wx: number, wz: number, pushes: boolean, input: Input): boolean {
+    this.look -= dt; this.off -= dt;
+    const W = this.world, s = W.surface(this.x, this.z), space = input.held('Space'), v = Math.hypot(wx, wz);
+    this.wet = s.water && this.y < s.y - 0.05;
+    if (!pushes || !v) { this.ahead = false; return false; }
+    const dx = wx / v, dz = wz / v;
+    if (this.off <= 0 && this.grab(dx, dz)) return true;
+    const now = space && (this.grounded || this.wet);
+    if (this.look > 0 && !now) return false;
+    this.look = 0.07;
+    const pace = Math.hypot(this.vx, this.vz), slow = pace < 0.5 * v;
+    if (!this.wet && !space && !(slow && this.grounded)) { this.ahead = false; return false; }
+    if (this.wet && !space && this.held < 0.1) return false;
+    const air = !this.wet && !this.grounded, far = space ? (this.wet ? 0.9 : 0.4 + pace * 0.11) : 0.3;
+    const c = scout(W, this.x, this.y, this.z, dx, dz, far, this.wet ? OUT + s.y - this.y : air ? 2.2 : REACH, this.wet);
+    this.ahead = !!c && !this.wet;
+    if (!c || (air && c.kind === 'over') || (!space && !this.wet) || (!space && c.dir[0] * dx + c.dir[1] * dz < 0.6)) return false;
+    this.start(c, pace);
+    return true;
+  }
+
+  private start(c: Climb, pace: number) {
+    if (c.kind === 'vault') { c.speed = Math.max(1.5, pace * 0.92); c.time = Math.max(0.3, Math.min(0.55, Math.hypot(c.to[0] - c.from[0], c.to[2] - c.from[2]) / Math.max(3.4, pace))); } else c.speed = 1;
+    if (c.ladder) c.speed = 0;
+    this.climb = c;
+    this.ahead = false;
+    this.held = this.pushing = 0;
+    this.trail.length = 0;
+    this.vx = this.vy = this.vz = 0;
+    this.grounded = this.swimming = false;
+    this.cue = c.kind === 'vault' ? 'swing' : 'grab';
+  }
+
+  /** Take hold of a ladder one walks or swims against, or steps back onto from its top. */
+  private grab(dx: number, dz: number): boolean {
+    for (const l of this.ladders(this.x, this.z)) {
+      const fx = -Math.sin(l.yaw), fz = -Math.cos(l.yaw), u = (l.x - this.x) * fx + (l.z - this.z) * fz, w = Math.abs((l.x - this.x) * -fz + (l.z - this.z) * fx);
+      if (w > 0.6) continue;
+      const up = u > 0 && u < 0.85 && this.y < l.y1 - 0.6 && this.y > l.y0 - 1.8 && dx * fx + dz * fz > 0.7, down = u < 0.1 && u > -0.75 && Math.abs(this.y - l.y1) < 0.3 && dx * fx + dz * fz < -0.7 && this.grounded;
+      if (!up && !down) continue;
+      const x = l.x - fx * 0.42, z = l.z - fz * 0.42;
+      this.start({ kind: 'ladder', t: Math.max(0, this.y - l.y0), time: 0, from: [this.x, this.y, this.z], to: [l.x + fx * 0.5, l.y1, l.z + fz * 0.5], edge: [l.x, l.y1, l.z], dir: [fx, fz], rise: l.y1 - l.y0, hands: [[0, 0, 0], [0, 0, 0]], feet: [[0, 0, 0], [0, 0, 0]], hold: [1, 1, 1, 1], speed: 0, side: 1, ladder: l }, 0);
+      this.climb!.from = [x, l.y0, z];
+      if (down) this.y = l.y1 - 0.9;
+      return true;
+    }
+    return false;
+  }
+
+  private climbing(dt: number, f: number, input: Input) {
+    const c = this.climb!;
+    if (c.ladder) return this.rungs(dt, f, input, c);
+    c.t = Math.min(1, c.t + dt / c.time);
+    [this.x, this.y, this.z] = follow(c);
+    if (c.t < 1) return;
+    [this.x, this.y, this.z] = c.to;
+    this.vx = c.dir[0] * c.speed; this.vz = c.dir[1] * c.speed; this.vy = 0;
+    const s = this.world.surface(this.x, this.z);
+    this.on = this.world.floor(this.x, this.z, this.y + 0.3);
+    this.grounded = this.y - this.on.y < 0.4 && !(s.water && this.y < s.y - 0.9);
+    if (c.kind === 'water') this.cue = 'out';
+    this.climb = null;
+  }
+
+  /** Up with forward, down with back, off with Space. */
+  private rungs(dt: number, f: number, input: Input, c: Climb) {
+    const l = c.ladder!, [fx, fz] = c.dir, k = 1 - Math.exp(-14 * dt), along = -Math.sin(this.yaw) * fx - Math.cos(this.yaw) * fz, way = Math.abs(along) > 0.3 ? Math.sign(along) * f : f, was = Math.floor(this.y / 0.6);
+    this.x += (c.from[0] - this.x) * k; this.z += (c.from[2] - this.z) * k;
+    c.speed += (way * RUNGS * (this.running ? 1.5 : 1) - c.speed) * k;
+    this.y += c.speed * dt;
+    c.t = this.y - l.y0;
+    if (Math.floor(this.y / 0.6) !== was) this.cue = 'rung';
+    if (this.y > l.y1 - 0.75 && way > 0) {
+      // Over the top, as over any edge.
+      const e: [number, number, number] = [l.x, l.y1, l.z], hand = (q: number): [number, number, number] => [l.x + fx * 0.05 - fz * 0.23 * q, l.y1 + 0.02, l.z + fz * 0.05 + fx * 0.23 * q];
+      this.climb = { ...c, ladder: undefined, kind: 'step', t: 0, time: 0.5, from: [this.x, this.y, this.z], edge: e, rise: l.y1 - this.y, hands: [hand(1), hand(-1)], speed: 1 };
+      return;
+    }
+    const s = this.world.surface(this.x, this.z), foot = s.water ? s.y - 1.2 : this.world.floor(this.x, this.z, this.y + 0.3).y;
+    if (input.held('Space') || (this.y <= foot + 0.02 && way < 0)) { this.y = Math.max(this.y, foot); this.climb = null; this.off = 0.7; if (input.held('Space')) { this.vx = -fx * 2.5; this.vz = -fz * 2.5; } }
   }
 
   /** Keep the last places in mind, and step back to one if there is no way on, back or up from here. */
@@ -64,6 +171,9 @@ export class Player {
     if (!pushes || this.swimming || (this.pushing += dt) < 1.2) return;
     this.pushing = 0.4;
     for (const jump of [false, true]) for (let k = 0; k < 8; k++) if (this.leads(Math.cos((k * Math.PI) / 4), Math.sin((k * Math.PI) / 4), jump)) return;
+    // Held by something one can climb: then Space is the way on.
+    const W = this.world, s = W.surface(this.x, this.z);
+    for (let k = 0; k < 8; k++) if (scout(W, this.x, this.y, this.z, Math.cos((k * Math.PI) / 4), Math.sin((k * Math.PI) / 4), 0.5, REACH, s.water && this.y < s.y - 0.9)) { this.ahead = true; return; }
     const { x, y, z } = this;
     while (T.length) {
       const [u, w, v] = T.pop()!;
@@ -97,8 +207,8 @@ export class Player {
     } else this.vy -= GRAVITY * h;
     if (this.grounded && input.held('Space') && !this.swimming) { this.vy = JUMP; this.grounded = false; }
 
-    // Near its edge the water is shallow enough to stand in, also at the foot of a harbor wall: out over that as well.
-    const step = this.swimming || (s0.water && this.y < s0.y - 0.05) ? CLIMB_OUT : this.grounded ? STEP : 0.25;
+    // Out onto whatever lies low over the water without a pause. Higher edges are climbed, and where that finds no hold for a while, one gets up anyway.
+    const wet = this.swimming || (s0.water && this.y < s0.y - 0.05), step = wet ? (this.held > 0.8 ? CLIMB_OUT : Math.max(STEP, s0.y + 0.4 - this.y)) : this.grounded ? STEP : 0.25;
     const move = Math.hypot(this.vx, this.vz) * h, parts = Math.max(1, Math.ceil(move / 0.16));
     for (let i = 0; i < parts; i++) {
       const { x, z } = this;
