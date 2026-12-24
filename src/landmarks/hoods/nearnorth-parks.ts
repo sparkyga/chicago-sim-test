@@ -3,7 +3,9 @@ import type { Shape } from '../../world/build/shape';
 import { each, mine, win } from '../exteriors/facade';
 import { clocks, dial } from '../exteriors/clock';
 import { railing, warm, write, type Kit, type Place } from '../exteriors/kit';
-import { bar, pitched, type XZ } from '../exteriors/roofs';
+import { Meadow } from '../exteriors/meadow';
+import { inRing } from '../../world/collision';
+import { bar, flat, pitched, type XZ } from '../exteriors/roofs';
 import { rnd, words } from '../exteriors/townhouses';
 import * as Y from './parts';
 import { B, board, CUT, parts, sheet, strip, whole } from './nearnorth-kit';
@@ -132,3 +134,22 @@ export const diamond = (x: number, z: number, a: number) => (k: Kit) => {
   for (const s of [1, -1]) { const e = 3.5, f = s * 8.5; Y.bench(k.at(...at2(p, e, f), a + s * 0.78), { w: 3.4, color: 0x9aa1a3 }); }
 };
 const at2 = (p: Place, e: number, f: number): [number, number] => { const [X, , Z] = p.world(e, 0, f); return [X, Z]; };
+
+// ---------------------------------------------------------------- Wild Mile ----
+/** The floating gardens on both sides of the boardwalk in the canal, after photos: rafts with an edge of timber, waist-high prairie, reeds along the water, goldenrod and mallow. */
+const RAFTS: XZ[][] = [
+  [[-182, 1433.3], [-181, 1440], [-177.6, 1445.4], [-172.5, 1449.5], [-170.9, 1448.6], [-171.6, 1444], [-175.2, 1437.2], [-180.9, 1432.7]],
+  [[-170.6, 1451], [-165.8, 1454.8], [-157, 1469.5], [-153.6, 1467.4], [-165.5, 1448]],
+  [[-156.7, 1470], [-155.6, 1471.9], [-154.4, 1478.9], [-152.4, 1482.2], [-149.6, 1477.8], [-154.9, 1468.9]], [[-149.6, 1491.6], [-146.8, 1496.2], [-142.1, 1493.5], [-130.5, 1512.2], [-129.3, 1511.5], [-141.8, 1490.6]],
+  [[-149.4, 1496.7], [-151.9, 1492.9], [-153.2, 1485.3], [-156.4, 1479.7], [-157.4, 1473.3], [-160.5, 1467.8], [-165.1, 1470.4], [-168.5, 1464.7], [-164.1, 1462.1], [-167.3, 1456.3], [-172.5, 1452.3], [-175.2, 1453.9], [-166.3, 1473.2], [-165.9, 1479.5], [-157.8, 1489.5]],
+  [[-142.8, 1507.3], [-134, 1516.6], [-131.7, 1514.8], [-138.1, 1504.3]], [[-190.7, 1415.9], [-187.2, 1428.6], [-180.8, 1424.7], [-186.6, 1414.2]], [[-186.2, 1430.4], [-186.1, 1435.5], [-184.4, 1440.3], [-179.4, 1449.2], [-177, 1451.9], [-174.6, 1450.5], [-179.7, 1446.6], [-183, 1440.8], [-183.9, 1434.3]],
+];
+export function wildmile(k: Kit) {
+  const W = k.g.world, y = W.surface(-172, 1470).y + 0.02, p = k.at(k.x, k.z, 0, y), S = p.draw, near = W.lite ? 38 : 62, wet = (x: number, z: number) => W.surface(x, z).water && W.floor(x, z, y + 1.5).kind === 'water';
+  for (const r of RAFTS) { const q = mine(p, r); flat(S, q, 0.1, 0x5d6b3a, M.FOLIAGE); q.forEach((a, i) => { const b = q[(i + 1) % q.length]; S.beam([a[0], 0.08, a[1]], [b[0], 0.08, b[1]], 0.2, 0x8a7a5e, M.BOARDS); }); }
+  for (const fine of [true, false]) {
+    const P = new Meadow(k.x, k.y, k.z, 64, !fine), st = fine ? (W.lite ? 1.35 : 1.05) : 2.1, big = fine ? 1.05 : 1.7;
+    for (const r of RAFTS) { const X = r.map((q) => q[0]), Z = r.map((q) => q[1]), R = new Float32Array(r.flat()); let n = 0; for (let x = Math.min(...X); x < Math.max(...X); x += st) for (let z = Math.min(...Z); z < Math.max(...Z); z += st) { n++; const a = x + rnd(x * 3 + z) * st * 0.8, b = z + rnd(z * 5 + x) * st * 0.8; if (!inRing(R, a, b) || !wet(a, b)) continue; const e = rnd(a * 1.7 + b * 2.3 + n), h = y + 0.08; if (e < 0.3) P.grass(a, h, b, big); else if (e < 0.48) P.reeds(a, h, b, big * 0.8); else if (e < 0.72) P.mound(a, h, b, 0.62 * big, 0.7, [0x4d7a38, 0x5f8f3f, 0x6f9a48], { green: true, flowers: e < 0.6 ? [0xe6b8c8, 0xf0ece0] : undefined }); else P.bloom(a, h, b, Math.floor(e * 40), big); } }
+    k.patch(P.mesh(), fine ? 0 : near, fine ? near : 260);
+  }
+}
