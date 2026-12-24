@@ -1,47 +1,56 @@
 # hud: handover
 
-Branch `wt/hud`, common branch merged up to `5a36bfc`. Brief: `.v2/briefs/hud.md` if it is there. Point 4 is built and described in `hud-1.md` beside this file; points 1, 2, 3, 5 are not begun.
+Branch `claude/v2-hud`, common branch merged up to `6be9790`. Brief: `.v2/briefs/hud.md`. Point 4 is done, seen and tested (`hud-1.md`; the lead was told). Point 1 is done except for the line on the screen. Point 2 has its engine, no interface. Points 3 and 5 are not begun.
 
-## First, before anything else (I never got a browser here)
-1. Look at the new pages: `node .v2/tools/bundle.mjs && node .v2/tools/site.mjs &`, then `look.cjs` (example at its top, `fake.js` adds pretend modules), 1280x720 and 1920x1080, `--phone --notch`, `--side --notch`.
-   Unseen so far: every page, all new CSS (`src/ui/style.css`, block "journal and settings"), the flag and the course line on the maps, `medal()`.
-2. Run `tests/browser/{ui,pad,phone,animals,fishing-gear,tennis,lawn,fit}.cjs`. I rewrote the journal checks in `ui`, `animals`, `fishing-gear`; the others should pass unchanged but were not run.
-   In `phone.cjs` add `.sections button` to the size check (skip the off-screen check for it, as for `.tabrow`).
+## Test results
+- Browser, on the part-1 commit: `ui` 25/25, `start` 15/15, `phone` 47/47 (now also checks the section buttons), `pad` 9/9, `animals` 12/12, `fishing-gear` 14/14. `ui` 25/25 again on the last state. Not run since the grid and the finder went in: `start`, `phone`, `pad`, `fit`, `trains*`. `fit`, `tennis` and `lawn` have not been run on this branch at all.
+- `animals` crashed once in five runs: the pigeon flock was in the air at that moment. The suite now waits up to 30 s for it to land.
+- Headless: `pages` 11/11, `grid` 8/8, `route` 12/12, `pins` 5/5, `npx tsc --noEmit` clean. The whole of `tests/sim/run.mjs` and `tests/data.test.mjs` have not been run since.
+- Journal and settings looked at with pretend modules at 1920x1080, 1280x720, 390x844 and 844x390 with a notch. Nothing newer has been looked at.
 
-## Built
-- `src/ui/pages.ts` registry without DOM (`g.pages`, `g.options`); `binder.ts` the component: names at the side or in a row above, one section open; `kit.ts` rows, medals, bars; `journal.ts` and `options.ts` the game's own sections (moved out of `menu.ts`).
-- `src/ui/map.ts`: `Mark`, `Trace`, `Layer`, drawn by `mark()`, `flag()`, `trace()` on both maps; card with a button of the module's own. The race builder asked for this shape and builds against it: do not change it.
-- `quests.ts`: `hint`, `hint(id)`, `hinted`, `begun`. `game.ts`: `onSettings`, `marks`, `Act.game`. `pad.ts`: LT and RT turn the sections.
-- `tests/sim/pages.sim.mjs` 11 of 11 and `npx tsc --noEmit` clean, both after the merge. `docs/building.md` has a new part.
+## Done
+- `src/game/grid.ts`: `gridAt(x, z)`, `fromGrid(ns, side, ew, dir)`, `numbers`, `point` (exact, both ways), `code` ("2436N-912W"), `pair(text)` reads codes and "2400 N 800 W". Tables from `pipeline/build_grid.py`, 37,000 mapped house numbers; half of them are off by less than about 3 units (6 m). House numbers only use about 00 to 60 of each hundred, so numbers above 66 are shown as the next hundred.
+  40 real addresses are within half a block: the middle one 4 units off, the worst 36. The addresses are from memory, not looked up.
+- `src/game/atlas.ts`: uses the grid; doors are even on the north and west sides; an address found by the search lies on its side of the street; `search(..., more)` takes further named things; grid pairs are found.
+- `src/game/route.ts`: `Router` (A* on a 6 m raster made from the 2 m overview, with streets and the walks of `Net` laid over it), ways `foot`, `bike`, `car`, `water`, `hover`, `air`; `Course` (progress along a line). Measured in Node: 30 to 100 ms a trip, 137 slices of 2 ms for the longest one including the maps, worst slice 5.5 ms. Not measured in a browser or on a phone.
+- `src/game/finder.ts`, as `g.finder`: keeps the route to the waypoint (new one when 40 m off, or on another way of travel), `line()` for the maps, `ahead()`, `tell()` ("2 blocks north, 3 west. 3 min on foot, 2 min by bike"), saved pins with names and colours, last places, `parked()`, `station()`, `due()` (next trains), `search()`, `link()`, and `Trail`, the dots on the ground.
+- Save: `pins` and `last`, both dictionaries, checked on loading. Setting: `route` = `maps` | `ground` | `off`; no switch for it in the settings yet.
+- The waypoint line on the screen now shows the metres and minutes along the route, and its arrow points along the route.
+- `.v2/tools/par.sh ui phone …` runs browser suites two at a time, logs in `$OUT/log`.
 
-## Found
-- `atlas.numbers()` (`src/game/atlas.ts:121`) is one linear formula from `names.json` (`addr`). Against 72 streets with a known number: median 4 address units off (8 m), worst 39 (Wells). `node .v2/tools/grid.mjs` prints it. My numbers for small side streets are from memory: check them before calibrating on them.
-- 800 units are a mile, so one unit is 2.01 m; block = 100 units = 201 m. State Street is x = about 1730; the lake side is E.
-- `Atlas.search` (`:187`) already knows places, corners ("a and b"), "1060 w addison", stations, hoods. Missing: "3733 N Southport" with the half block to the right side, "2400 N 800 W", games, marks, quests, locals.
-- The street sign is set in `Game.guide()` (`src/game/game.ts:482`), the waypoint ends within 14 m (`:491`), the panel for keys in `status()` (`:581`), `K` and `P` at `:385`.
-- `hud.setWhere/setWay/setXp` write DOM only through `text()` and `show()`, so they cost nothing when nothing changed. Keep that.
-- Routes: `src/landmarks/street/net.ts` `Net` has links with class and vertices, junctions at both ends (`:148`), and a separate walking network with corners (`:165`). It is loaded by the street module; the map must not load it twice.
-- Trains: `src/landmarks/trains/line.ts`: a train every `HEADWAY` = 150 s per line and direction, `halts[].from/to` seconds after departure, `phase` per line (`src/landmarks/trains.ts`), clock in `fleet.clock`. Next train at a stop = `(from + phase - clock) mod 150`; check the sign against `Fleet`.
-- Overlaps are handled by CSS alone (`style.css`, from "phones and tablets" on): the rules hide or move parts with `:has()`. `tests/browser/fit.cjs` checks eight phone sizes for overlaps.
-- The race block is `.hud .race`, top centre, at most 300 px, `body.racing` while a race is on.
+## Half done
+- `.v2/reports/hud-map.patch`: the beginning of the map work, taken out because it does not compile yet: new fields of `MapModel` (`finder`, `hidden`, `keep`), the list `PARTS` of what maps can leave out, a colour for `pin()`, and `route()` that draws the line. `main.ts` has to supply the fields. Apply with `git apply`, or write it anew. Delete the file afterwards.
+- `finder.went()` and `finder.search()` are not called by the interface: `model.go` in `main.ts` should call the first, the search box in `map.ts` the second (it still calls `atlas.search`).
+- No suite for `finder.ts` yet. A throwaway one passed: route found in play, pins, last places, trains at Addison, search for a pair, an address, a corner, a game and a quest, 44 dots. The dots have never been seen in a picture.
+
+## Known or suspected
+- The Bloomingdale Trail (The 606) counts as dear ground, so routes cross under it. A route that ends on it may climb the bank where there are no stairs.
+- Fences, one-way streets and stairs are unknown to the router.
+- `hover` and `air` have little testing. The way of travel is held while an act runs (a train, a game).
+- A card opened with `map.select()` can cover its pin on a phone on its side; `drop()` calls `uncover()`, `select()` does not.
+- Stations of the subway and the Blue Line may have no `due()`; not checked.
 
 ## Decided
-- One section at a time, not one long page: 40 quests, 78 places and 29 fish pictures would be slow and long on a phone. The journal opens at what one is doing (`now`), else at the last section.
-- Live preview for the screen options: a box at the top of "On screen" with a clone of the real HUD (`hud.root.cloneNode(true)`, minimap drawn over it) at full window size, scaled down, over a still of the world taken like in `src/ui/photo.ts` (render and read in the same task). So it is right for every window and phone. Parts that are hidden right now get sample text in the clone.
-- Presets only set the switches; changing a switch afterwards shows "Your own". Size through a CSS variable on `.hud` (`zoom` or font size; test which keeps the safe areas), strength of the background through one variable for all `#17252fd9` boxes.
-- Settings fields planned: `hud` preset as text, one boolean per part (`showSign`, `showGrid`, `showCompass`, `showClock`, `showXp`, `showWay`, `showNotes`, `showPrompt`, `showRide`, `showDot`, `showTalk`), `uiScale`, `uiBack`, `mapSize`, `mapZoom`, `mapTurn`, `mapRound`. `minimap` and `hints` exist and keep their names.
+- Raster and not `Net` for routes: the walks fall into three unconnected parts, and the zoo is missing from them.
+- Journal: one section at a time. The journal opens at what one is doing (`now`), else at the last section.
+- Presets: "Usual" (as today, with the coordinates) as the default, then Everything, Calm, Almost nothing, Off. A compass strip is a switch, off in "Usual"; the minimap gets letters. The strip shares the top centre with the race block (at most 300 px, `body.racing`) and the title cards, so it has to give way to them.
+- Presets only set the switches; changing a switch afterwards shows "Your own".
+- Live preview for "On screen": a clone of the real HUD at full window size, scaled down, over a still of the world taken as in `src/ui/photo.ts`. Hidden parts get sample text in the clone.
+- Settings planned: `hud`, `showSign`, `showGrid`, `showCompass`, `showClock`, `showXp`, `showWay`, `showNotes`, `showPrompt`, `showRide`, `showDot`, `showTalk`, `uiScale`, `uiBack`, `mapSize`, `mapZoom`, `mapTurn`, `mapRound`; what the maps hide as one text with commas, since only fields of the same type are loaded. `minimap` and `hints` keep their names.
 
 ## Plan
-1. Checks above, fix what looks wrong, commit, tell the lead that point 4 is seen and tested.
-2. `src/game/grid.ts`: `gridAt`, `fromGrid`; start from the linear formula, then a correction table along each axis made from the big streets, straight lines between them, monotone, inverse by the same table. Line under the street sign, live. Suite `tests/sim/grid.sim.mjs`: twenty landmarks within half a block (50 units), there and back within 1 m.
-3. Map: grid lines with numbers, search with addresses and grid pairs, several pins with names and colours (save: a new list field in `FRESH`; `check()` in `src/core/save.ts` keeps only strings in arrays, so use a dictionary or extend it), last places, parked bike, ruler, layer switches from `g.marks`.
-4. Route on `Net` (A*, in slices of at most 2 ms a frame, again when 40 m off the line), water by a coarse grid of `world.classAt`, straight for flyers; on both maps, dots on the ground as an option; "6 blocks north, 3 west, 4 min by bike".
-5. HUD parts and "On screen" as above, compass, next L train, sun times, lake to the east.
-6. Codes for a spot (`#2436N-912W`): read from `location.hash` in `main.ts` before the spawn is chosen, "Copy this spot" on the card and in the photo.
-7. Photo mode, list of recent messages, contrast, phone in both directions with a notch. Suites `ui`, `phone`, `pad`, `start`, `fit`; pictures at the four sizes of the brief.
+1. Map: route line on both maps, grid lines with numbers (each mile far out, each block close up), search through the finder, saved pins with name and colour, a list of parked vehicle, saved, last and nearest station, trains on a station's card, `tell()` and the grid address on every card, ruler, switches for what is shown, "Copy this spot".
+2. `main.ts`: read `location.hash` with `pair()` before the spawn is chosen, and on `hashchange`.
+3. Coordinates under the street sign, live. Sun and lake: on the compass strip, the clock card has sunrise and sunset already.
+4. "On screen" as above, size through a CSS variable, strength of the background through one variable for all `#17252fd9` boxes.
+5. Photo mode, list of recent messages, contrast in bright scenes, overlaps at any window size.
+6. Suite for the finder, browser checks for map and options, `ui`, `start`, `phone`, `pad`, `fit`, all headless suites, `tests/data.test.mjs`, pictures at the four sizes, `docs/building.md`, `.v2/reports/hud.md`.
 
 ## Traps
+- Source `.v2/setup` directly, not in a pipe: in a pipe PATH is not set, and `serve` starts another program that never returns.
 - `main.ts` replaces `menu.open` with a wrapper: pass new arguments through it.
 - `Menu` does not exist in the headless tests, `g.pages` does. The pretend DOM there has no `closest` or `matches`.
 - `.is-touch .pane` comes late in `style.css` and wins over `.pane.binder`; paddings for phones are set again there.
-- The browser suites need the dev server (`import('/src/...')` in the page); only `look.cjs` runs on the bundle.
+- Browser suites load the files from the dev server: do not edit `src/` while they run. `look.cjs` works on a bundle (`bundle.mjs`, `site.mjs`), so it can run meanwhile.
+- `hud.setWhere/setWay/setXp` touch the DOM only when something changed. Keep that.
+- `Net` arrives some time after the start; the router makes its maps again once it is there.

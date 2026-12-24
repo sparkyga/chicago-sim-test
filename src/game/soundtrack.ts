@@ -117,7 +117,7 @@ export class Soundtrack {
     const g = this.g, act = g.act, r = (g as { races?: { on?: { state?: string } | null } }).races?.on;
     if (r && r.state !== 'over') return 'race';
     if (act?.music && act.music !== 'none') return act.music;
-    if (act) return act.title === 'Fishing' ? 'fish' : train ? 'ride' : PLAYING.test(`${act.title} ${act.why}`) ? 'game' : 'walk';
+    if (act) return act.title === 'Fishing' ? 'fish' : train ? 'ride' : act.game || PLAYING.test(`${act.title} ${act.why}`) ? 'game' : 'walk';
     return g.garage.riding && !g.garage.walking ? 'ride' : 'walk';
   }
 
