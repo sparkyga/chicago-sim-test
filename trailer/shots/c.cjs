@@ -185,10 +185,10 @@ module.exports = [
       // Four more flocks of the same birds on the plaza, one behind the other: they go up in a wave as the runner comes. The lens lies in the last one.
       const { Flock } = await import('/src/landmarks/animals/flock.ts'), { HARD } = await import('/src/landmarks/animals/land.ts'), a = (this.a = best[1]), f = [-Math.sin(a), -Math.cos(a)], rnd = this.dice(5), on = new Set([...HARD, 11, 12, 20, 22]), at = (u, v) => [q.x + f[0] * u - f[1] * v, q.z + f[1] * u + f[0] * v];
       for (const [u, v, n] of [[-5, 0.4, 11], [-2.6, -1.2, 11], [-0.8, 1.3, 11], [0.9, -0.2, 10]]) { const [X1, Z1] = at(u, v), l = A.land.patch(X1, Z1, 2.6, n + 6, 0.34, on, rnd); if (l.length > 3) A.bands.push(new Flock('pigeon', A.land, l, n, rnd)); this.note('flock', u, l.length); }
-      const [x, z] = at(-17, 0); this.stand(x, z, a); this.y = W.surface(q.x, q.z).y; await this.run(0.4, () => this.stand(x, z, a)); R.keys('KeyW', 'ShiftLeft'); await this.run(0.1);
+      const [x, z] = at(-17, 0); this.stand(x, z, a); this.y = W.surface(q.x, q.z).y; await this.run(0.4, () => this.stand(x, z, a)); R.keys('KeyW', 'ShiftLeft'); await this.run(0.9, () => this.aim(a, 0)); // the first ones go up at 0.3 s
     },
     frame(t) { R.keys('KeyW', 'ShiftLeft'); this.aim(this.a, 0); },
-    camera(t) { const q = this.q, a = this.a, f = [-Math.sin(a), -Math.cos(a)], r = [-f[1], f[0]], p = (u, v, h) => [q.x + f[0] * u + r[0] * v, this.y + h, q.z + f[1] * u + r[1] * v]; this.see(p(2.6 + 0.3 * t, 0.35, 0.3 + 0.1 * t), p(-3, 0, 0.7 + 2.6 * R.ease((t - 0.5) / 1.1)), 66); } },
+    camera(t) { const q = this.q, a = this.a, f = [-Math.sin(a), -Math.cos(a)], r = [-f[1], f[0]], p = (u, v, h) => [q.x + f[0] * u + r[0] * v, this.y + h, q.z + f[1] * u + r[1] * v]; this.see(p(2.6 + 0.3 * t, 0.35, 0.3 + 0.1 * t), p(-3, 0, 0.7 + 3.0 * R.ease((t - 0.45) / 1.0)), 66); } },
 
   // The giraffes, not the lions: those were in the first film.
   { ...play, id: '507-lions', date: '2026-06-20T18:10:00-05:00', empty: true,
