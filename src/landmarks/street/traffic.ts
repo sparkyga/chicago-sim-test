@@ -72,6 +72,8 @@ export class Car {
 }
 
 const A = 1.9, B = 2.4, GAP = 2, HEAD = 1.25;
+/** Metres into a closed street, outside the map, after which a car is no more. */
+const GONE = 30;
 /** Intelligent driver model: acceleration toward speed v0 behind something `gap` metres ahead that moves at u. */
 function follow(v: number, v0: number, gap: number, u: number, s0 = GAP) {
   const free = 1 - (v / v0) ** 4, w = s0 + Math.max(0, v * HEAD + (v * (v - u)) / (2 * Math.sqrt(A * B))), g = Math.max(0.08, gap);
@@ -614,6 +616,7 @@ export class Traffic {
       c.brake = c.v < 0.2 || (c.a < -0.55 && was > c.v) ? 1 : 0;
       if (stop > 0 && stop - go <= 0) { if (this.net.ctrl[c.track] === SIGNAL && !c.slip && light(this.time - 0.6, this.net.sign[c.track]) === 2) this.faults.red++; }
       this.next(c);
+      if (!c.crossing && c.s > GONE && this.net.shut[this.net.way[c.track]]) c.live = false;
       this.pose(c, dt);
     }
     for (let k = this.cars.length - 1; k >= 0; k--) if (!this.cars[k].live) this.drop(k);
@@ -637,10 +640,12 @@ export class Traffic {
   plan(c: Car, through: number) {
     const N = this.net, w = N.way[through], base = N.base[through], bike = c.kind === CYCLE, a = N.first(w), b = a + N.count(w), here = N.kind[w >> 1];
     let sum = 0, track = through, move = -1;
-    for (let t = a; t < b; t++) {
+    // Past the edge of the map a big street may lead only into closed ones. Cars turn the corner there all the same, and are gone behind it: see `whole`.
+    for (let any = 0; any < (here <= MAIN ? 2 : 1) && move < 0; any++) for (let t = a; t < b; t++) {
       if ((N.sort[t] === BIKE) !== bike || N.base[t] !== base) continue;
       for (let m = N.m0[t]; m < N.m0[t + 1]; m++) {
         const o = N.out[m], k = N.kind[N.way[o] >> 1];
+        if (!any && (N.shut[N.way[o]] || N.dead[o])) continue; // road works
         let q = bike ? (N.painted[o] ? 6 : k === SIDE ? 0.6 : 1) * (N.turn[m] === AHEAD ? 3 : 0.7) : LURE[k] * (N.turn[m] === AHEAD ? (N.same[m] ? 7 : 3) : N.turn[m] === LEFT ? 0.8 : 1);
         if (c.kind === BUS) q = N.turn[m] === AHEAD ? (N.same[m] ? 1000 : 5) : 0.0001 * N.curve(m).len; // a bus keeps to its street
         if (here === FAST && k === RAMP) q = 0.5;
@@ -775,7 +780,7 @@ export class Traffic {
   /** Does a way come in from beyond the edge of the map? */
   gate(way: number) { return this.net.joint(way ^ 1) === 65535; }
   /** How much of a car there is to see near the edge of the map, where it comes from nowhere or goes there. */
-  whole(c: Car) { return c.crossing ? 1 : Math.min(1, c.move < 0 ? (c.path.len - c.s) / 30 : 1, this.gate(this.net.way[c.track]) ? c.s / 30 : 1); }
+  whole(c: Car) { const w = this.net.way[c.track]; return c.crossing ? 1 : Math.max(0, Math.min(1, c.move < 0 ? (c.path.len - c.s) / 30 : 1, this.gate(w) ? c.s / 30 : 1, this.net.shut[w] ? (GONE - c.s) / 18 : 1)); }
   /** A car on another street that merely runs next to this point. */
   private beside(o: Car, x: number, z: number) { return Math.abs((x - o.x) * -o.hz + (z - o.z) * o.hx) > o.hw + 1.2; }
 

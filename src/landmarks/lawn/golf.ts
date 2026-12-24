@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { key } from '../../core/input';
 import { solid } from '../../game/art';
-import { ANKLE, HIP, type Pose } from '../../game/avatar';
+import { ANKLE, HIP, type Load, type Pose } from '../../game/avatar';
 import type { Game } from '../../game/game';
 import { ahead, HOLES, MOST, PAR, toLocal, toWorld, type Hole } from './course';
 import { buildCourse, clearCourse, course, HUT, MID } from './greens';
@@ -14,7 +14,7 @@ const strength = (t: number) => { const k = (t / RISE) % 2; return k < 1 ? k : 2
 /** Golfer's place beside the ball. */
 const STANCE = 0.68, SHAFT = 0.92;
 /** Upright, the putter in the right hand like a walking stick. */
-const WATCH: Pose = { hip: [0, HIP, 0], lean: 0.05, twist: 0, look: 0.12, hands: [[0.20, 0.93, 0.28], [0.05, 0.86, -0.26]], feet: [[0.03, ANKLE, 0.11], [-0.02, ANKLE, -0.1]], toe: [0, 0] }, REST: V3 = [0.40, -0.91, 0.10];
+const WATCH: Pose = { hip: [0, HIP, 0], lean: 0.05, twist: 0, look: 0.12, hands: [[0.20, 0.93, 0.28], [0.05, 0.86, -0.26]], feet: [[0.03, ANKLE, 0.11], [-0.02, ANKLE, -0.1]], toe: [0, 0], bar: [[0.40, -0.91, 0.10], null] }, REST: V3 = [0.40, -0.91, 0.10];
 const LEAVE = 78;
 
 /** Nine holes behind the driving range on Diversey. */
@@ -33,14 +33,15 @@ export function minigolf(g: Game, kit: Kit) {
   const face = (h: Hole) => { const [x, z] = toWorld(h, h.tee[0], h.tee[1]); P.yaw = yawTo(P.x, P.z, x, z); P.pitch = -0.08; };
   const strokes = (n: number) => `${n} ${n === 1 ? 'stroke' : 'strokes'}`;
   /** Out of the hands and off the scene, wherever it was. */
-  const away = () => { if (putter?.parent) { putter.removeFromParent(); putter.material = (putter.userData.mat as THREE.Material | undefined) ?? putter.material; } };
+  const LOAD: Load = { hands: [[0.13, 0.93, 0.27], null], bar: [[0.9, -0.44, -0.05], null] };
+  const away = () => { if (g.avatar.carrying === LOAD) g.avatar.carrying = null; if (putter?.parent) { putter.removeFromParent(); putter.material = (putter.userData.mat as THREE.Material | undefined) ?? putter.material; } };
   const makePutter = () => { if (!putter) { putter = solid(clubShape('putter', SHAFT)); putter.name = 'lawn-putter'; } return putter; };
   /** On the way from hole to hole the putter hangs in the hand. */
   const carry = () => {
     const hand = card && !g.act && g.garage.walking && !P.swimming && !g.emote ? g.avatar.hand(0) : null;
     if (!hand) { if (putter?.parent && !playing) away(); return; }
     if (putter?.parent === hand) return;
-    away(); hand.add(makePutter()); putter!.position.set(0.02, -0.05, 0); putter!.rotation.set(0.12, 0, 0.62); putter!.visible = true;
+    away(); hand.add(makePutter()); putter!.position.set(-0.03, -0.064, -0.032); putter!.rotation.set(0, 0, Math.PI / 2); putter!.visible = true; g.avatar.carrying = LOAD;
   };
   /** All nine are done. */
   const total = () => {

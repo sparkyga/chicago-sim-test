@@ -82,7 +82,8 @@ export class Helm {
         R.visible = true;
         R.position.set(x, y, z); R.rotation.set(0, yaw + Math.PI / 2, 0);
         const hand = (s: number): [number, number, number] => { const q = s * 0.95 + a + hold * 0.35; return [0.72, HELM.hub + Math.cos(q) * 0.42, Math.sin(q) * 0.42]; };
-        const p: Pose = { hip: [0.12, HIP - 0.02, hold * 0.05], lean: 0.12, twist: -hold * 0.15, look: 0.05, hands: [hand(1), hand(-1)], feet: [[0.05, ANKLE, 0.17], [-0.05, ANKLE, -0.17]], toe: [0, 0], bend: [[-0.4, -1, 0.6], [-0.4, -1, -0.6]] };
+        const rim = (s: number): [number, number, number] => { const q = s * 0.95 + a + hold * 0.35; return [0, s * Math.sin(q), -s * Math.cos(q)]; };
+        const p: Pose = { bar: [rim(1), rim(-1)], hip: [0.12, HIP - 0.02, hold * 0.05], lean: 0.12, twist: -hold * 0.15, look: 0.05, hands: [hand(1), hand(-1)], feet: [[0.05, ANKLE, 0.17], [-0.05, ANKLE, -0.17]], toe: [0, 0], bend: [[-0.4, -1, 0.6], [-0.4, -1, -0.6]] };
         g.avatar.update(dt, 'ride', 0, { pose: p });
       },
     };

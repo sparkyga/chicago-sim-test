@@ -1,4 +1,5 @@
-// Simulated players for bags, mini golf, the driving range and skipping stones: a newcomer should enjoy it, a feel for it should pay.
+// Simulated players for mini golf and the driving range: a newcomer should enjoy it, a feel for it should pay. Those for bags and skipping stones play the
+// real game without a browser: tests/sim/bags, bagsladder and stones.
 // The physics run without graphics, so this only needs the page to load the modules.
 const { open, suite } = require('./lib.cjs');
 
@@ -6,7 +7,7 @@ const { open, suite } = require('./lib.cjs');
   const { b, p, errs } = await open({ start: false }), t = suite('lawnbots'), run = (f, a) => p.evaluate(f, a), pct = (v) => `${Math.round(v * 100)}%`;
   await run(async () => {
     const at = (n) => import(new URL(`/src/landmarks/lawn/${n}.ts`, location.href).href);
-    [window.putt, window.course, window.toss, window.skip, window.drive] = await Promise.all(['putt', 'course', 'toss', 'skip', 'drive'].map(at));
+    [window.putt, window.course, window.drive] = await Promise.all(['putt', 'course', 'drive'].map(at));
     let seed = 11;
     window.rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     window.gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(6.28318 * rnd());
@@ -57,44 +58,6 @@ const { open, suite } = require('./lib.cjs');
   t.ok(golf.first.mean > 25 && golf.first.mean < 31 && golf.first.worst < 48, `a first round of golf takes ${golf.first.mean.toFixed(1)} strokes (${golf.first.best} to ${golf.first.worst}), ${pct(golf.first.par)} reach par; by hole ${golf.first.holes.join(' ')}`);
   t.ok(golf.good.mean < golf.first.mean - 5 && golf.good.mean > 15, `with practice ${golf.good.mean.toFixed(1)} (${golf.good.best} to ${golf.good.worst}); by hole ${golf.good.holes.join(' ')}`);
   t.ok([golf.first, golf.good].every((g) => !g.stuck && !g.nan && !g.off), 'every ball comes to rest on the felt, in the cup or is given back');
-
-  // ------------------------------------------------------------------- bags --
-  const bag = await run(() => {
-    const T = toss, D = Math.PI / 180, R = 1.3, S = (x) => 0.5 - 0.5 * Math.cos((Math.PI * x) / R), Q = (s) => (Math.acos(1 - 2 * clamp(s)) * R) / Math.PI, F = [-(T.APART + 0.2), 1.055, 0.93], loft = 36 * D;
-    const one = (s, dir, from, w = [0, 0]) => { const q = T.bag(true); T.toss(q, from, s, dir, loft); T.settle([q], w); return q; }, line = (f) => Math.atan2(-f[1], T.BOARD.hole - f[0]);
-    let a = null, best = [0, 0]; for (let s = 0; s <= 1; s += 0.004) { const in_ = one(s, line(F), F).at === 'in'; if (in_) a ??= s; else if (a !== null) { if (s - a > best[1]) best = [(s + a) / 2, s - a]; a = null; } }
-    const throwBy = (k, bags, mine) => { const f = [F[0], mine ? F[1] : -0.585, F[2]], q = T.bag(mine); bags.push(q); T.toss(q, f, clamp(S(clamp(Q(best[0]) + gauss() * k.t + (k.b ?? 0), 0, 2 * R)) + gauss() * 0.006), line(f) + gauss() * k.d * D + gauss() * 0.12 * D, loft + gauss() * 0.6 * D); slow = Math.max(slow, T.settle(bags, [0, 0])); };
-    let slow = 0;
-    // How steady the hand is, and how many games were played before.
-    const kinds = { first: { t: 0.10, d: 1, games: 0 }, new: { t: 0.065, d: 0.65, games: 3 }, good: { t: 0.024, d: 0.3, games: 9 } }, out = { window: best };
-    for (const [n, k] of Object.entries(kinds)) {
-      let win = 0, tie = 0, turns = 0, sum = 0, in_ = 0, on = 0, perfect = 0, N = 60;
-      for (let g = 0; g < N; g++) { let x = 0, y = 0, c = 0; if (n === 'first') k.b = gauss() * 0.08; while (c < 8 && x < 21 && y < 21) { const bags = [], q = T.friend(y - x, k.games), f = { t: q.t, d: q.d / D }; for (let i = 0; i < 4; i++) { throwBy(k, bags, true); throwBy(f, bags, false); } const u = T.points(bags, true), v = T.points(bags, false); if (u === 12) perfect++; sum += u; in_ += bags.filter((q) => q.mine && q.at === 'in').length; on += bags.filter((q) => q.mine && q.on).length; if (u > v) x += u - v; else y += v - u; c++; } turns += c; if (x > y) win++; else if (x === y) tie++; }
-      out[n] = { win: win / N, tie: tie / N, turns: turns / N, turn: sum / turns, in: in_ / turns / 4, on: on / turns / 4, perfect };
-    }
-    // Wild throws in all sorts of wind, to see that every bag comes to rest.
-    for (let k = 0; k < 2500; k++) { const bags = [], w = [gauss() * 4, gauss() * 4]; for (let i = 0; i < 8; i++) { const q = T.bag(i % 2 === 0), f = [F[0], i % 2 ? -0.585 : 1.055, F[2]]; bags.push(q); T.toss(q, f, clamp(0.5 + gauss() * 0.12), line(f) + gauss() * D, loft + gauss() * 6 * D); slow = Math.max(slow, T.settle(bags, w)); } }
-    out.slow = slow;
-    // Wind from the side moves a bag, but not off the lane.
-    out.wind = one(best[0], line(F), F, [0, 6]).w - one(best[0], line(F), F).w;
-    return out;
-  });
-  const row = (k) => `${pct(k.in)} in, ${pct(k.on)} on the board, ${k.turn.toFixed(1)} points a turn, wins ${pct(k.win)}`;
-  t.ok(bag.first.on + bag.first.in > 0.3 && bag.first.turn > 1.2 && bag.first.win > 0.15 && bag.first.win < 0.7, `bags, first try: ${row(bag.first)}`);
-  t.ok(bag.new.win > 0.2 && bag.new.win < 0.7 && bag.new.in > 0.05, `bags, after a few: ${row(bag.new)}`);
-  t.ok(bag.good.win > 0.85 && bag.good.turn > bag.new.turn * 1.5 && bag.good.perfect > 0, `bags, with a feel for it: ${row(bag.good)}, ${bag.good.perfect} perfect turns`);
-  t.ok(bag.first.turns <= 8 && bag.good.turns > 5, `a game lasts ${bag.good.turns.toFixed(1)} to ${bag.first.turns.toFixed(1)} turns`);
-  t.ok(bag.slow < 4, `every bag comes to rest, the slowest after ${bag.slow.toFixed(1)} seconds`);
-  t.ok(bag.wind > 0.03 && bag.wind < 0.4, `a 6 m/s side wind moves a bag by ${(bag.wind * 100).toFixed(0)} cm`);
-
-  // ----------------------------------------------------------------- stones --
-  const st = await run(() => {
-    const K = skip, shores = { lagoon: { hand: 2.9, rough: 0.09, reach: 70 }, river: { hand: 1.3, rough: 0.1, reach: 48 }, beach: { hand: 1.05, rough: 0.22, reach: 400 }, rocks: { hand: 3, rough: 0.37, reach: 400 }, storm: { hand: 3, rough: 0.95, reach: 400 } }, kinds = { first: [0.55, 0.22, 0.52, 0.16], new: [0.72, 0.15, 0.48, 0.12], good: [0.9, 0.05, 0.36, 0.045] }, out = {};
-    for (const [n, sh] of Object.entries(shores)) { out[n] = {}; for (const [k, [s, e, l, f]] of Object.entries(kinds)) { let sum = 0, top = 0; for (let i = 0; i < 500; i++) { const q = K.throwIt(clamp(s + gauss() * e), clamp(l + gauss() * f), sh, rnd); sum += q.hops; top = Math.max(top, q.hops); if (!q.done) out.open = true; } out[n][k] = [+(sum / 500).toFixed(1), top]; } }
-    return out;
-  });
-  t.ok(!st.open && st.lagoon.first[0] >= 0.8 && st.lagoon.good[0] > st.lagoon.new[0] + 2 && st.lagoon.new[0] > st.lagoon.first[0], `stones on the lagoon: ${Object.entries(st.lagoon).map(([k, v]) => `${k} ${v[0]} (best ${v[1]})`).join(', ')}`);
-  t.ok(st.lagoon.good[0] > st.beach.good[0] && st.beach.good[0] > st.rocks.good[0] && st.rocks.good[0] > st.storm.good[0], `waves make it harder: lagoon ${st.lagoon.good[0]}, river ${st.river.good[0]}, beach ${st.beach.good[0]}, rocks ${st.rocks.good[0]}, storm ${st.storm.good[0]}`);
 
   // ------------------------------------------------------------------ range --
   const dr = await run(() => {

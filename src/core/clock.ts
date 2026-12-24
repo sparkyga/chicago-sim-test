@@ -52,3 +52,6 @@ export function worldTime(now: Date, s: Pick<Settings, 'time' | 'season'>): Date
   if (s.time === 'night') return chicago(p.year, p.month, p.day, 22, 15);
   return new Date((sun.rise + sun.set) / 2 - 0.8 * H);
 }
+
+/** The same Chicago day at another hour, such as 21.5. */
+export const atHour = (t: Date, hour: number) => { const p = parts(t); return chicago(p.year, p.month, p.day, Math.floor(hour), Math.round((hour % 1) * 60)); };

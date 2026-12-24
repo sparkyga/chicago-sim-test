@@ -29,6 +29,12 @@ G.games.result('pageTest', 21); D.hoods.push('Lake View'); D.places.push('wrigle
 bad = all();
 t.ok(!bad.length && G.games.medal('pageTest') === 2, `and later on, with a silver medal${bad.length ? `: ${bad.join('; ')}` : ''}`);
 
+// Medals are paid once each, whether one comes at a time or several at once, and the dark one is not talked about before.
+{ const low = { id: 'pageLow', name: 'Low game', low: true, say: (n) => `in ${n}`, medals: [24, 20, 16], top: 12 }, xp = (n) => { const a = D.xp; G.games.result('pageLow', n); return D.xp - a; }; G.games.add(low);
+  D.best.pageLow = 23; // from before there were medals
+  const paid = [30, 26, 19, 19, 11, 11].map(xp), text = () => { const e = G.pages.get('games').build(desk), all = (n) => (typeof n === 'string' ? [n] : [n.textContent ?? '', ...(n.children ?? []).flatMap(all)]); return all(e).join(' '); };
+  t.ok(paid.join() === '50,0,60,0,190,0' && G.games.medal('pageLow') === 4 && G.games.medal('pageLow', 14) === 3 && /1 skyline/.test(text()), `medals pay once: ${paid.join(', ')} XP, the dark one is counted when somebody has it`); }
+
 // A module whose questions fail loses its own section, not the journal. The errors go to the console, which is what this check wants.
 { const log = console.error; let n = 0; console.error = () => { n++; }; const was = G.pages.list.length; G.pages.add({ id: 'broken', title: 'Broken', build: el('g'), when: () => { throw new Error('when'); } }); const l = G.pages.list.length; G.pages.add({ id: 'broken', title: 'Broken', build: el('g'), now: () => { throw new Error('now'); } }); const busy = G.pages.asks(G.pages.get('broken'), 'now', false); G.pages.add({ id: 'broken', title: 'Broken', build: el('g'), when: () => false }); console.error = log;
   t.ok(l === was && busy === false && n >= 2, 'a section that fails when it is asked is left out, the others stay'); }

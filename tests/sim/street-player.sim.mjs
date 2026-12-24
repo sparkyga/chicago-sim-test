@@ -78,16 +78,17 @@ const some = set(1), off = set(0), more = set(2); set(1);
 input.touch = true; await s.put(-2190, 1160); await s.put(-51.5, -2226.8, 0.9); run(1); const phone = set(1); input.touch = false;
 t.ok(off.every((n) => n === 0) && more[0] > some[0] * 1.3 && phone[0] < some[0] * 0.65, `vehicles: ${some[0]}, off ${off[0]}, more ${more[0]}, phone ${phone[0]}`);
 
-// Plates.
-const steps = [];
+// Plates. What stands on one, such as a barrier of the road works at the edge of the map, is not a step in the road.
+const steps = []; let looks = 0, things = 0;
 for (const p of N.plates) {
   const n = p.y.length, mid = (i) => [(p.x[i * 2] + p.x[i * 2 + 1]) / 2, (p.z[i * 2] + p.z[i * 2 + 1]) / 2];
   await s.put(...mid(n >> 1), 0); run(0.2);
   for (const [i, j] of [[0, 1], [n - 1, n - 2]]) for (const f of [0.2, 0.35, 0.5, 0.65, 0.8]) {
-    const x = p.x[i * 2] + (p.x[i * 2 + 1] - p.x[i * 2]) * f, z = p.z[i * 2] + (p.z[i * 2 + 1] - p.z[i * 2]) * f, [a, b] = mid(i), [c, d] = mid(j), l = Math.hypot(a - c, b - d), h = [-0.6, 0.6].map((e) => W.floor(x + ((a - c) / l) * e, z + ((b - d) / l) * e, p.y[i] + 1.2).y);
+    const x = p.x[i * 2] + (p.x[i * 2 + 1] - p.x[i * 2]) * f, z = p.z[i * 2] + (p.z[i * 2 + 1] - p.z[i * 2]) * f, [a, b] = mid(i), [c, d] = mid(j), l = Math.hypot(a - c, b - d), q = [-0.6, 0.6].map((e) => W.floor(x + ((a - c) / l) * e, z + ((b - d) / l) * e, p.y[i] + 1.2)), h = q.map((f) => f.y);
+    looks++; if (q.some((f) => f.prism)) { things++; continue; }
     if (Math.abs(h[1] - h[0]) > 0.4) steps.push(`${x.toFixed(0)},${z.toFixed(0)} ${(h[1] - h[0]).toFixed(1)}`);
   }
 }
 // Once there were 36 of them. Since the pipeline lays steep streets anew (grade_streets.py), few holes are left to cover.
-t.ok(N.plates.length > 0 && !steps.length, `${N.plates.length} plates over holes meet the road without a step ${steps.join(' ')}`);
+t.ok(N.plates.length > 0 && !steps.length && things < looks * 0.03, `${N.plates.length} plates over holes meet the road without a step ${steps.join(' ')}(${looks} places, at ${things} something stands on it)`);
 t.done();

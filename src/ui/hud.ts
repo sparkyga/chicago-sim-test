@@ -86,8 +86,15 @@ export class Hud {
   touch = false;
   /** How to do something, for the way the player is playing. */
   how(keys: string, fingers: string) { return this.touch ? fingers : keys; }
-  /** The aiming dot only helps in first person. */
-  dot(on: boolean) { show(this.aim, on); }
+  /** In the seaplane messages stand at the top, or in a small window they would lie over the plane. */
+  aloft(on: boolean) { if (on !== this.up) { this.up = on; this.root.classList.toggle('aloft', on); } }
+  private up = false;
+  /** The aiming dot only helps in first person. With a place it is the ring that shows where an aircraft goes. */
+  dot(on: boolean, at: [number, number] | null = null) {
+    show(this.aim, on);
+    this.aim.classList.toggle('path', !!at);
+    this.aim.style.left = at ? `${(50 + at[0] * 50).toFixed(2)}%` : ''; this.aim.style.top = at ? `${(50 - at[1] * 50).toFixed(2)}%` : '';
+  }
   ready(label = 'Start', again = false) { this.go.disabled = false; text(this.go, label); show(this.again, again); this.go.focus(); }
   fail(t: string) { this.go.disabled = true; text(this.go, 'Could not load'); text(this.lead, t); }
   showStart(on: boolean) { show(this.start, on); show(this.root, !on); }
@@ -215,11 +222,16 @@ export class Hud {
    *  `here` marks a card about where the player is right now. */
   announce(big: string, small: string, xp = '', soft = false, here = false) { if (this.arriveQ.length < 4 && !(soft && (this.arriveQ.length || this.arriveT > 0))) this.arriveQ.push({ big, small, xp, soft, here }); }
 
+  /** Title cards wait while a small game is played. One that is on the screen goes. */
+  hold(on: boolean) { this.held = on; if (on && this.arriveT > 0) this.arriveT = Math.min(this.arriveT, 0.35); }
+  private held = false;
+
   /** The player is suddenly elsewhere: cards about the last place are out of date. */
   moved() { this.arriveQ = this.arriveQ.filter((q) => !q.here); if (this.arriveHere) this.arriveT = Math.min(this.arriveT, 0.35); }
 
   tick(dt: number) {
     if (this.arriveT > 0) { this.arriveT -= dt; if (this.arriveT < 0.35) this.arrive.classList.add('out'); if (this.arriveT <= 0) show(this.arrive, false); return; }
+    if (this.held) return;
     const q = this.arriveQ.shift();
     if (!q) return;
     this.arrive.replaceChildren(el('strong', '', q.big), el('span', '', q.small), q.xp ? el('em', '', q.xp) : '');
