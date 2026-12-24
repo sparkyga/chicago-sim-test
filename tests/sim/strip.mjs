@@ -12,7 +12,7 @@ import { clip, clipNames, ready } from '../../src/anim/clips';
 import { fingers } from '../../src/anim/solve';
 import { doll } from './doll.mjs';
 import { Canvas, nearby, seen, SIDES, through, triangles } from './draw.mjs';
-import { filmed, MODES } from './folk.mjs';
+import { filmed, MODES, working } from './folk.mjs';
 import { PATHS, Walker } from './walker.mjs';
 
 const { B, Body } = rig, { Avatar } = avatar, args = process.argv.slice(2), file = args.shift(), list = [], FPS = 60;
@@ -74,6 +74,8 @@ const kinds = {
     } };
   },
   mode: (s) => filmed(s, opt),
+  /** Somebody at work, with what they hold: names in src/game/trades.ts. `coffee!Some line.` says the line instead. */
+  trade: (s) => working(s, opt),
   /** The avatar led along a way, as the player leads it: names in walker.mjs. */
   async path(s) {
     await ready;
