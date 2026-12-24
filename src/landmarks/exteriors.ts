@@ -14,6 +14,7 @@ import * as W6 from './exteriors/sixcorners';
 import * as P from './exteriors/parks';
 import * as S from './exteriors/statues';
 import * as E from './exteriors/westside';
+import * as WF from './exteriors/fountains';
 import { bloomingdale } from './exteriors/bloomingdale';
 import { endWalls, UNDER } from './exteriors/trail';
 import * as W from './exteriors/west';
@@ -41,10 +42,11 @@ export function exteriors(g: Game) {
   group(g, 'lincoln', 1665, 840, 200, S.lincoln, S.fountainGirl);
   for (const [x, z, r] of [[489.6, -193.1, 4], [466.4, -160.3, 4], [505.7, -21.9, 4], [306.2, -189.3, 4], [-2251.4, 1330.8, 3.5], [-2217.6, 1366.2, 8], [-1425.2, 1824.5, 5], [-2043.6, 2252.7, 2.5], [-2229, -2590.4, 2]]) clear(g, x, z, r);
   group(g, 'oz', 440, -140, 230, P.tinMan, P.scarecrow, P.cowardlyLion, P.dorothy);
-  group(g, 'wickerpark', -2235, 1348, 180, P.wicker, P.gurgoyle, E.wickerHouse);
-  group(g, 'triangle', -1425, 1824, 170, P.algren, E.subway(-1437.7, 1821.8, -1), E.subway(-1468.2, 1790.5, 1));
+  group(g, 'wickerpark', -2235, 1348, 180, P.wicker, WF.gurgoyle, E.wickerHouse);
+  group(g, 'triangle', -1425, 1824, 170, E.triangle, WF.algren, E.subway(-1437.7, 1821.8, -1), E.subway(-1468.2, 1790.5, 1));
+  clear(g, -1421.8, 1834.7, 1.5, { trees: false, furniture: false, buildings: true }); // a bus shelter that the map takes for a house
   for (const [x, z] of [[-1437.7, 1821.8], [-1468.2, 1790.5]]) { clear(g, x, z, 1.5, { trees: false, furniture: false, buildings: true }); clear(g, x, z, 4.5); }
-  group(g, 'coil', -2043, 2252, 120, P.coil);
+  group(g, 'coil', -2043, 2252, 120, WF.coil);
   group(g, 'rat', -2229, -2590, 110, P.rat);
 
   // Lake View: theatres and taverns.

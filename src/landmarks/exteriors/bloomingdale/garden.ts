@@ -9,33 +9,33 @@ import { lampAt } from './places';
 /** The planting of the trail as the photographs show it: low flowers and grasses along the lanes, shrubs behind them, the tall ones
  *  at the railing. All of it is low-poly and follows the season; only the junipers stay green. */
 const Q = Math.PI / 2, LEAF = [0x6a7f3b, 0x57702f, 0x7f8d45, 0x4f6a34, 0x8a9150, 0x73803a], REED = [0xa39c5c, 0x8f9853, 0xb3a266, 0x7f8f4a], STRAW = [0xb59a68, 0xa38a5c, 0xc2a877], BLOOM = [0xc977a2, 0xe6b43a, 0x8878bd, 0xb5425a, 0xe9e4d3, 0xe08a3c];
-type Rnd = () => number;
-const dice = (seed: number): Rnd => { let r = (Math.abs(Math.round(seed)) * 7919 + 13) % 2147483647 || 7; return () => (r = (r * 16807) % 2147483647) / 2147483647; };
+export type Rnd = () => number;
+export const dice = (seed: number): Rnd => { let r = (Math.abs(Math.round(seed)) * 7919 + 13) % 2147483647 || 7; return () => (r = (r * 16807) % 2147483647) / 2147483647; };
 
 /** One faceted lump, uneven like the crowns of the trees: a point on top and two rings below it. */
-function lump(D: Shape, x: number, y: number, z: number, w: number, h: number, r: Rnd, c: number, code: number) {
+export function lump(D: Shape, x: number, y: number, z: number, w: number, h: number, r: Rnd, c: number, code: number) {
   const n = 6, a0 = r() * 6.3, ring = (t: number, q: number, y1: number) => Array.from({ length: n }, (_, i) => { const a = a0 + ((i + t) / n) * 6.2832, e = q * w * (0.86 + r() * 0.3); return [x + Math.cos(a) * e, y + y1 * h * (0.93 + r() * 0.14), z + Math.sin(a) * e]; }), A = ring(0, 0.72, 0.8), B = ring(0.5, 1, 0.34), C = ring(0, 0.7, 0), T = [x + (r() - 0.5) * w * 0.4, y + h, z + (r() - 0.5) * w * 0.4];
   for (let i = 0; i < n; i++) { const j = (i + 1) % n; D.quad(A[j], A[i], T, T, c, code); D.quad(B[i], A[i], A[j], A[j], c, code); D.quad(B[j], B[i], A[j], A[j], c, code); D.quad(C[j], C[i], B[i], B[i], c, code); D.quad(C[j], B[i], B[j], B[j], c, code); }
 }
 /** A bush of one to four lumps, about `h` high. */
-function bush(D: Shape, x: number, y: number, z: number, h: number, r: Rnd, code: number = M.IVY, tint?: number) {
+export function bush(D: Shape, x: number, y: number, z: number, h: number, r: Rnd, code: number = M.IVY, tint?: number) {
   const n = h > 1.2 ? 4 : h > 0.85 ? 3 : h > 0.6 ? 2 : 1, a = r() * 6.3, c = tint ?? LEAF[Math.floor(r() * LEAF.length)];
   for (let i = 0; i < n; i++) { const b = a + (i / n) * 6.3, q = n > 1 ? h * (0.2 + r() * 0.12) : 0, s = h * (n > 2 ? 0.3 : 0.38) * (0.9 + r() * 0.3); lump(D, x + Math.cos(b) * q, y - 0.05, z + Math.sin(b) * q, s, h * (i ? 0.6 + r() * 0.3 : 1), r, c + (i % 2 ? 0 : 0x080a04), code); }
 }
 /** The same bush without its leaves: twigs that fan out from the ground. */
-function twigs(D: Shape, x: number, y: number, z: number, h: number, r: Rnd) {
+export function twigs(D: Shape, x: number, y: number, z: number, h: number, r: Rnd) {
   const n = 7 + Math.round(h * 5), a0 = r() * 6.3, c = [0x6d5140, 0x7c5f49, 0x5d4a3e][Math.floor(r() * 3)];
   for (let i = 0; i < n; i++) { const a = a0 + i * 2.4, l = h * (0.1 + ((i * 7) % 6) * 0.075), t = h * (0.7 + ((i * 5) % 4) * 0.1), s = Math.sin(a) * 0.016, q = Math.cos(a) * 0.016, m = [x + Math.cos(a) * l * 0.35, y + t * 0.5, z + Math.sin(a) * l * 0.35]; D.quad([x + s, y - 0.05, z - q], [x - s, y - 0.05, z + q], [m[0] - s, m[1], m[2] + q], [m[0] + s, m[1], m[2] - q], c, M.FABRIC, true); for (const e of [0, 0.9, -0.8]) { const b = a + e; D.quad([m[0] + s, m[1], m[2] - q], [m[0] - s, m[1], m[2] + q], [x + Math.cos(b) * l * (e ? 1.15 : 1), y + t * (e ? 0.86 : 1), z + Math.sin(b) * l * (e ? 1.15 : 1)], [x + Math.cos(b) * l * (e ? 1.15 : 1), y + t * (e ? 0.86 : 1), z + Math.sin(b) * l * (e ? 1.15 : 1)], c, M.FABRIC, true); } }
 }
 /** A clump of grass, blades leaning out from the middle. */
-function tuft(D: Shape, x: number, y: number, z: number, h: number, r: Rnd, c = REED[Math.floor(r() * REED.length)], n = 9) {
+export function tuft(D: Shape, x: number, y: number, z: number, h: number, r: Rnd, c = REED[Math.floor(r() * REED.length)], n = 9) {
   const a0 = r() * 6.3; for (let i = 0; i < n; i++) { const a = a0 + i * 2.4, l = h * (0.12 + ((i * 7) % 5) * 0.09), t = h * (0.72 + ((i * 3) % 5) * 0.08), s = Math.sin(a) * 0.035, q = Math.cos(a) * 0.035; D.quad([x + s, y - 0.05, z - q], [x - s, y - 0.05, z + q], [x + Math.cos(a) * l, y + t, z + Math.sin(a) * l], [x + Math.cos(a) * l, y + t, z + Math.sin(a) * l], c, M.FABRIC, true); }
 }
 /** Flowers of one kind, a few heads on thin stems over leaves near the ground. */
-function flowers(D: Shape, x: number, y: number, z: number, h: number, r: Rnd, on: boolean) {
+export function flowers(D: Shape, x: number, y: number, z: number, h: number, r: Rnd, on: boolean) {
   if (!on) { twigs(D, x, y, z, h * 0.8, r); return; }
-  const c = BLOOM[Math.floor(r() * BLOOM.length)], n = 4 + Math.floor(r() * 3); lump(D, x, y - 0.03, z, 0.32, 0.3, r, 0x5f7a38, M.IVY);
-  for (let i = 0; i < n; i++) { const a = i * 2.4 + r(), d = 0.1 + r() * 0.24, u = x + Math.cos(a) * d, v = z + Math.sin(a) * d, t = y + h * (0.65 + r() * 0.35), s = 0.055 + r() * 0.03; D.quad([u - 0.008, y, v], [u + 0.008, y, v], [u + 0.008, t, v], [u - 0.008, t, v], 0x5f7a38, 0, true); D.quad([u - s, t, v], [u, t + 0.02, v + s], [u + s, t, v], [u, t + 0.02, v - s], c, 0, true); D.quad([u - s, t, v], [u, t - s * 0.7, v], [u + s, t, v], [u, t + s * 0.9, v], c, 0, true); D.quad([u, t, v - s], [u, t - s * 0.7, v], [u, t, v + s], [u, t + s * 0.9, v], c, 0, true); }
+  const c = BLOOM[Math.floor(r() * BLOOM.length)], n = 5 + Math.floor(r() * 4); lump(D, x, y - 0.03, z, 0.32, 0.3, r, 0x5f7a38, M.IVY);
+  for (let i = 0; i < n; i++) { const a = i * 2.4 + r(), d = 0.1 + r() * 0.24, u = x + Math.cos(a) * d, v = z + Math.sin(a) * d, t = y + h * (0.65 + r() * 0.35), s = 0.04 + r() * 0.022; D.quad([u - 0.008, y, v], [u + 0.008, y, v], [u + 0.008, t, v], [u - 0.008, t, v], 0x5f7a38, 0, true); D.quad([u - s, t, v], [u, t + 0.02, v + s], [u + s, t, v], [u, t + 0.02, v - s], c, 0, true); D.quad([u - s, t, v], [u, t - s * 0.7, v], [u + s, t, v], [u, t + s * 0.9, v], c, 0, true); D.quad([u, t, v - s], [u, t - s * 0.7, v], [u, t, v + s], [u, t + s * 0.9, v], c, 0, true); }
 }
 
 /** Lamps, all on one side of a stretch, so that they stand in a row like in the pictures. */

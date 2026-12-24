@@ -1,9 +1,9 @@
 import { M, solid } from '../../game/art';
 import { Shape } from '../../world/build/shape';
 import { dog, person } from './figures';
-import { box, warm, write, type Kit, type Place } from './kit';
+import type { Kit, Place } from './kit';
 import { band } from './roofs';
-import { BRONZE, GRANITE, LIME } from './statues';
+import { BRONZE, GRANITE } from './statues';
 
 const G = M.GLOSS;
 
@@ -72,63 +72,6 @@ export function wicker(k: Kit) {
   person(D, { k: 1.08, chest: [0.09, 1.44, 0], look: [0, 0.22], rh: [0.36, 1.12, 0.2], lh: [0.46, 0.84, 0.02], rf: [-0.12, 0, 0.12], lf: [0.26, 0, -0.1] }, { skin: BRONZE, cloth: BRONZE, code: G, hem: 0.5, flare: 1.12, beard: true, hat: (S, a) => { band(S, a[0], a[2], a[1], a[1] + 0.03, 0.18, 0.17, 14, BRONZE, G); S.cyl(a[0], a[2], a[1] + 0.02, a[1] + 0.24, 0.125, 0.13, 12, BRONZE, G); } });
   D.beam([0.32, 1.45, 0.27], [0.72, 0.18, -0.22], 0.04, BRONZE, G); D.tube([[0.7, 0.24, -0.2], [0.82, 0.02, -0.34]], [0.05, [0.17, 0.06]], 9, 0x8a6a3a, M.BOARDS);
   p.frame();
-}
-
-/** Round basin with a rim to sit on. Water while it is warm, a dry bowl in winter. */
-function basin(p: Place, r: number, h: number, stone: number, water = 0x79b4bf) {
-  const D = p.draw, N = 24, on = warm();
-  for (let i = 0; i < N; i++) {
-    const a = ((i + 0.5) / N) * Math.PI * 2, l = (Math.PI * 2 * r) / N + 0.07, c = Math.cos(a), s = Math.sin(a), q = (u: number, v: number): [number, number] => [c * (r + u) - s * v, s * (r + u) + c * v];
-    p.frame(c * r, 0, s * r, -a); D.box(0, h / 2 - 0.1, 0, 0.36, h + 0.2, l, stone, M.STONE, 'b'); D.box(0, h + 0.04, 0, 0.5, 0.1, l + 0.04, 0xcfc6b5, M.CONCRETE);
-    p.block([q(-0.22, -l / 2), q(-0.22, l / 2), q(0.22, l / 2), q(0.22, -l / 2)], -0.2, h + 0.09);
-  }
-  p.frame();
-  D.cyl(0, 0, -0.1, on ? h - 0.16 : 0.08, r - 0.12, r - 0.12, N, on ? water : 0x9a948a, on ? M.POOL : M.CONCRETE);
-}
-/** Water falling in an arc, seen from both sides. */
-const jet = (p: Place, x0: number, y0: number, x1: number, y1: number, rise: number, a: number, w = 0.03) => { const c = Math.cos(a), s = Math.sin(a), n = 7; p.thin.tube(Array.from({ length: n + 1 }, (_, i) => { const t = i / n, r = x0 + (x1 - x0) * t; return [c * r, y0 + (y1 - y0) * t + rise * 4 * t * (1 - t), s * r]; }), Array.from({ length: n + 1 }, (_, i) => w * (0.8 + i * 0.12)), 5, 0xe8f4f6, G, false); };
-
-/** The fountain of Wicker Park: a wide granite basin with a half round bay on four sides, an urn in each, and black cast iron
- *  in the middle, two scalloped bowls one over the other. */
-export function gurgoyle(k: Kit) {
-  const p = k.at(-2217.6, 1366.2), D = p.draw, iron = 0x25292a, on = warm(), R = 5.4;
-  basin(p, R, 0.5, 0xc3bbad);
-  for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * (Math.PI / 2), c = Math.cos(a) * (R + 0.25), s = Math.sin(a) * (R + 0.25); D.cyl(c, s, -0.2, 0.58, 1.02, 1, 16, 0xc3bbad, M.STONE); D.cyl(c, s, 0.56, 0.66, 1.1, 1.08, 16, 0xcfc6b5, M.CONCRETE); D.cyl(c, s, 0.66, 0.95, 0.42, 0.34, 10, 0xb4ab9b, M.STONE); D.tube([[c, 0.95, s], [c, 1.05, s], [c, 1.2, s], [c, 1.45, s], [c, 1.62, s], [c, 1.72, s]], [0.22, 0.12, 0.2, 0.36, 0.3, 0.42], 12, iron, G); D.ball(c, 1.78, s, 0.36, 0.2, 0.36, 8, on ? 0x5c7a45 : 0x4a3f33, M.FOLIAGE); p.post(c, s, 1.02, -0.2, 0.66); p.post(c, s, 0.4, 0.6, 1.9); }
-  p.post(0, 0, 1.5, 0, 4);
-  D.cyl(0, 0, 0, 0.45, 1, 0.85, 8, iron, G); D.tube([[0, 0.45, 0], [0, 0.7, 0], [0, 1, 0], [0, 1.3, 0], [0, 1.5, 0]], [0.6, 0.36, 0.44, 0.24, 0.3], 12, iron, G); for (let i = 0; i < 4; i++) { const a = i * (Math.PI / 2); D.ball(Math.cos(a) * 0.62, 0.75, Math.sin(a) * 0.62, 0.17, 0.32, 0.17, 7, iron, G); }
-  const bowl = (y: number, r: number) => { D.cyl(0, 0, y, y + 0.26, r * 0.3, r, 24, iron, G, false); D.cyl(0, 0, y + 0.26, y + 0.36, r, r * 1.05, 24, iron, G, false); D.cyl(0, 0, y + 0.1, y + 0.3, r * 0.96, r * 0.96, 24, on ? 0x79b4bf : 0x1b1e1f, on ? M.POOL : 0); for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; D.ball(Math.cos(a) * r * 1.03, y + 0.33, Math.sin(a) * r * 1.03, 0.09, 0.07, 0.09, 6, iron, G); } };
-  bowl(1.45, 1.5); D.tube([[0, 1.75, 0], [0, 2, 0], [0, 2.3, 0], [0, 2.6, 0]], [0.3, 0.2, 0.26, 0.16], 10, iron, G); bowl(2.55, 0.8); D.tube([[0, 2.85, 0], [0, 3.05, 0], [0, 3.3, 0], [0, 3.45, 0]], [0.12, 0.2, 0.1, 0.05], 9, iron, G);
-  if (on) { for (let i = 0; i < 12; i++) jet(p, 1.56, 1.78, 1.95, 0.4, 0.02, (i / 12) * Math.PI * 2, 0.014); for (let i = 0; i < 8; i++) jet(p, 0.83, 2.88, 1.15, 1.78, 0.02, (i / 8) * Math.PI * 2 + 0.3, 0.02); for (let i = 0; i < 5; i++) jet(p, 0.02, 3.4, 0.5, 2.9, 0.45, (i / 5) * Math.PI * 2, 0.016); }
-  // Benches in a ring, looking at the water.
-  for (let i = 0; i < 8; i++) { const a = Math.PI / 8 + i * (Math.PI / 4), x = Math.cos(a) * 9.2, z = Math.sin(a) * 9.2; if (Math.abs(Math.cos(a)) < 0.45) continue; bench(p, x, z, Math.PI - a); }
-}
-/** Park bench of black iron and wooden slats, facing along its +x. */
-export function bench(p: Place, x: number, z: number, a: number, w = 1.8) {
-  const y = p.under(x, z); p.frame(x, y, z, a); const D = p.draw;
-  for (const s of [1, -1]) { D.box(0.02, 0.2, s * (w / 2 - 0.1), 0.46, 0.44, 0.06, 0x24282a, G, 'b'); D.beam([-0.2, 0.4, s * (w / 2 - 0.1)], [-0.32, 0.9, s * (w / 2 - 0.1)], 0.055, 0x24282a, G); D.beam([-0.2, 0.62, s * (w / 2 - 0.1)], [0.24, 0.62, s * (w / 2 - 0.1)], 0.045, 0x24282a, G); }
-  for (let i = 0; i < 4; i++) D.box(-0.15 + i * 0.12, 0.45, 0, 0.1, 0.04, w, 0x7a5a3a, M.BOARDS); for (let i = 0; i < 3; i++) D.box(-0.24 - i * 0.03, 0.58 + i * 0.14, 0, 0.035, 0.11, w, 0x7a5a3a, M.BOARDS);
-  p.bump(-0.34, 0.26, -w / 2, w / 2, 0, 0.5); p.frame();
-}
-
-/** The Nelson Algren fountain at the Polish Triangle: one broad dark bowl that spills over all round into a basin lined with blue tiles. */
-export function algren(k: Kit) {
-  const p = k.at(-1425.2, 1824.5), D = p.draw, on = warm(), iron = 0x33322f;
-  D.cyl(0, 0, -0.3, 0.12, 3.6, 3.55, 28, 0xb3aa9a, M.CONCRETE); basin(p, 2.6, 0.5, 0xa39a8c, 0x6fa9c4);
-  for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2, b = ((i + 1) / 24) * Math.PI * 2, r = 2.41, P = (t: number, y: number) => [Math.cos(t) * r, y, Math.sin(t) * r]; D.quad(P(b, 0.05), P(a, 0.05), P(a, 0.52), P(b, 0.52), i % 2 ? 0x3a6f9a : 0x4f86ab, M.TILE, true); }
-  D.cyl(0, 0, 0, 0.3, 0.75, 0.62, 14, 0x8a8172, M.STONE); D.tube([[0, 0.3, 0], [0, 0.5, 0], [0, 0.72, 0], [0, 0.9, 0], [0, 1.3, 0], [0, 1.5, 0]], [0.3, 0.42, 0.42, 0.24, 0.24, 0.42], 12, iron, G); p.post(0, 0, 0.6, 0, 2);
-  D.cyl(0, 0, 1.45, 1.72, 0.45, 1.5, 26, iron, G, false); D.cyl(0, 0, 1.72, 1.86, 1.5, 1.56, 26, iron, G, false); D.cyl(0, 0, 1.6, 1.82, 1.5, 1.5, 26, on ? 0x79b4bf : 0x232220, on ? M.POOL : 0); for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2; D.ball(Math.cos(a) * 1.54, 1.79, Math.sin(a) * 1.54, 0.1, 0.08, 0.1, 6, iron, G); }
-  for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + 0.4; p.board(1.5, 0.2, (c, W, H) => { box(c, 0, 0, W, H, '#a39a8c'); write(c, 'NELSON ALGREN', W / 2, H / 2, W * 0.94, H * 0.74, '#35322e', { font: 'Georgia, serif', weight: 700 }); }, Math.cos(a) * 2.79, 0.27, Math.sin(a) * 2.79, { a: -a, key: 'algren' }); }
-  if (on) { for (let i = 0; i < 18; i++) jet(p, 1.58, 1.74, 1.78, 0.36, 0.01, ((i + 0.5) / 18) * Math.PI * 2, 0.011); p.thin.tube([[0, 1.8, 0], [0, 2.1, 0], [0.01, 2.3, 0]], [0.08, 0.09, 0.02], 7, 0xe8f4f6, G); }
-}
-
-/** The bronze on Augusta Boulevard, by a sculptor who had stepped in one too many. */
-export function coil(k: Kit) {
-  const p = k.at(-2043.6, 2252.7), D = p.draw, B = 0x6b4a2c;
-  D.cyl(0, 0, -0.2, 0.12, 0.62, 0.6, 18, 0xb0a99b, M.CONCRETE); D.cyl(0, 0, 0.1, 0.82, 0.34, 0.3, 14, LIME, M.STONE); D.cyl(0, 0, 0.8, 0.92, 0.3, 0.46, 16, LIME, M.CONCRETE, false); D.cyl(0, 0, 0.92, 0.95, 0.46, 0.46, 16, warm() ? 0x79b4bf : 0x9a948a, warm() ? M.POOL : 0);
-  p.post(0, 0, 0.48, -0.2, 1.7);
-  const pts: number[][] = [], r: number[] = [];
-  for (let i = 0; i <= 40; i++) { const t = i / 40, a = t * Math.PI * 5.4, q = 0.24 * (1 - t) ** 0.8; pts.push([Math.cos(a) * q, 1.02 + t * 0.52, Math.sin(a) * q]); r.push(0.085 * (1 - t) + 0.02); }
-  D.tube(pts, r, 9, B, G);
 }
 
 /** The print in the sidewalk on Roscoe Street, lying in front of number 1918, and what people leave beside it. */
