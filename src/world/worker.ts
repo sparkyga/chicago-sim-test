@@ -102,7 +102,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       flush(a, j.size);
       const t0 = performance.now(), H = new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [];
       const ground = buildGround(p, j.size), facades = a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps);
-      const trees = buildTrees(p, j.size, H, posts, steps), cars = buildCars(p, j.size, H), decks = buildDecks(p, j.size);
+      const bare = (j.clear ?? []).filter((c) => c.what & 1), trees = buildTrees(p, j.size, H, posts, steps, (x, z) => bare.some((c) => inRing(c.ring, x, z))), cars = buildCars(p, j.size, H), decks = buildDecks(p, j.size);
       const green = await grow(p, j, H, ground, trees, posts, steps); // before the posts are packed: sheds and grills are solid
       const keep: Record<string, unknown> = {};
       for (const k of ['cls', 'hgt', 'pl', 'vxy', 'rv0', 'pr0', 'pz0', 'pz1', 'proof', 'roof', 'bp0', 'bstyle', 'bflag', 'bbase', 'bgmed', 'px', 'py', 'pt', 'pa', 'pv', 't0', 'txy', 'tz', 'tf']) if (a[k]) keep[k] = a[k];

@@ -6,8 +6,8 @@ import type { Posts } from './props';
 
 export interface Instances { m: Float32Array; c?: Float32Array; n: number; /** Trees: where the map has them, x and z. Some step aside for a flight of steps. */ home?: Float32Array }
 
-/** Column-major matrices that place, turn and scale one tree each. `steps` as in buildProps: no trunk stands on the way to a door. */
-export function buildTrees(p: Pack, size: number, H: HeightGrid, posts: Posts, steps: number[]): Instances {
+/** Column-major matrices that place, turn and scale one tree each. `steps` as in buildProps: no trunk stands on the way to a door, nor where `taken` says a hand-built place wants no trees. */
+export function buildTrees(p: Pack, size: number, H: HeightGrid, posts: Posts, steps: number[], taken = (_x: number, _z: number) => false): Instances {
   /** The first flight of steps that a trunk of radius r stands on or before: which one, and how far to its left or right. */
   const on = (x: number, z: number, r: number): [number, number] | null => {
     for (let k = 0; k < steps.length; k += 6) {
@@ -25,7 +25,7 @@ export function buildTrees(p: Pack, size: number, H: HeightGrid, posts: Posts, s
     let x = tx[i] * q, z = ty[i] * q;
     const h = th[i] * 0.2, r = tr[i] * 0.05, a = ((tx[i] * 13 + ty[i] * 7) % 628) / 100, c = Math.cos(a) * r, s = Math.sin(a) * r, trunk = Math.min(0.42, 0.1 + h * 0.018), way = on(x, z, trunk);
     if (way) { // to one side of the steps, the nearer one first; between two flights side by side there is no room for a tree
-      const free = (way[1] < 0 ? [-1, 1] : [1, -1]).map((m) => { const g = m * (STOOP.width / 2 + trunk + 0.3) - way[1]; return [x + g * Math.sin(steps[way[0] + 2]), z + g * Math.cos(steps[way[0] + 2])]; }).find(([u, v]) => u > 0 && v > 0 && u < size && v < size && !on(u, v, trunk));
+      const free = (way[1] < 0 ? [-1, 1] : [1, -1]).map((m) => { const g = m * (STOOP.width / 2 + trunk + 0.3) - way[1]; return [x + g * Math.sin(steps[way[0] + 2]), z + g * Math.cos(steps[way[0] + 2])]; }).find(([u, v]) => u > 0 && v > 0 && u < size && v < size && !on(u, v, trunk) && !taken(u, v));
       if (!free) continue;
       [x, z] = free;
     }
