@@ -6,7 +6,7 @@ import type { V3 } from './kit';
 export class Marks {
   readonly root = new THREE.Group();
   private pos: THREE.BufferAttribute; private tone: THREE.BufferAttribute; private mesh: THREE.Mesh;
-  private patch: THREE.Mesh; private gpos: THREE.BufferAttribute; private uGold = { value: 0 };
+  private patch: THREE.Mesh; private gpos: THREE.BufferAttribute; private uGold = { value: 0 }; private uRim = { value: 0 }; private gedge: THREE.BufferAttribute;
   static readonly RING = 0; static readonly DENT = 1; static readonly GLOW = 2; static readonly SHADE = 3;
 
   constructor(readonly n: number, readonly rows = 48) {
@@ -30,9 +30,10 @@ export class Marks {
         }`,
     }));
     this.mesh.frustumCulled = false; this.mesh.renderOrder = 6;
-    const h = new THREE.BufferGeometry(), gi: number[] = []; this.gpos = new THREE.BufferAttribute(new Float32Array(rows * 6), 3); h.setAttribute('position', this.gpos);
+    const h = new THREE.BufferGeometry(), gi: number[] = []; this.gpos = new THREE.BufferAttribute(new Float32Array(rows * 6), 3); this.gedge = new THREE.BufferAttribute(new Float32Array(rows * 4), 2); h.setAttribute('position', this.gpos); h.setAttribute('e', this.gedge);
     for (let i = 0; i + 1 < rows; i++) { const k = i * 2; gi.push(k, k + 2, k + 3, k, k + 3, k + 1); } h.setIndex(gi); h.setDrawRange(0, 0);
-    this.patch = new THREE.Mesh(h, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -8, uniforms: { uGold: this.uGold }, vertexShader: 'void main() { gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }', fragmentShader: `uniform float uGold; void main() { gl_FragColor = vec4(1.0, 0.62, 0.10, uGold);
+    this.patch = new THREE.Mesh(h, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -8, uniforms: { uGold: this.uGold, uRim: this.uRim }, vertexShader: 'attribute vec2 e; varying vec2 q; void main() { q = e; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }', fragmentShader: `uniform float uGold, uRim; varying vec2 q;
+      void main() { vec2 d = min(q, 1.0 - q) / max(fwidth(q), vec2(1e-5)); float k = uRim * (1.0 - smoothstep(1.2, 2.4, min(d.x, d.y))); gl_FragColor = vec4(mix(vec3(1.0, 0.62, 0.10), vec3(0.42, 0.20, 0.0), 0.75 * k), mix(uGold, min(1.0, uGold * 1.5), k));
       #include <colorspace_fragment>
       }` }));
     this.patch.frustumCulled = false; this.patch.renderOrder = 5;
@@ -47,11 +48,11 @@ export class Marks {
   flat(i: number, kind: number, x: number, y: number, z: number, r: number, o: { gold?: number; alpha?: number; line?: number; turn?: number } = {}) { const c = Math.cos(o.turn ?? 0) * r, s = Math.sin(o.turn ?? 0) * r; this.put(i, kind, [x, y, z], [c, 0, -s], [s, 0, c], o); }
   hide(i: number) { for (let k = 0; k < 4; k++) this.tone.setZ(i * 4 + k, 0); this.tone.needsUpdate = true; }
   clear() { for (let i = 0; i < this.n; i++) this.hide(i); this.gold([], () => [0, 0, 0], 0); }
-  /** The gold: rows of [across, from, to], and where such a place is in the world. */
-  gold(rows: readonly (readonly [number, number, number])[], at: (u: number, w: number) => V3, alpha: number) {
+  /** The gold: rows of [across, from, to], and where such a place is in the world. With a dark rim where the ground is bright. */
+  gold(rows: readonly (readonly [number, number, number])[], at: (u: number, w: number) => V3, alpha: number, rim = 0) {
     const n = Math.min(this.rows, rows.length);
-    for (let i = 0; i < n; i++) { const [w, a, b] = rows[i]; this.gpos.setXYZ(i * 2, ...at(a, w)); this.gpos.setXYZ(i * 2 + 1, ...at(b, w)); }
-    this.gpos.needsUpdate = true; this.uGold.value = alpha; this.patch.geometry.setDrawRange(0, n > 1 ? (n - 1) * 6 : 0); this.patch.visible = n > 1 && alpha > 0;
+    for (let i = 0; i < n; i++) { const [w, a, b] = rows[i]; this.gpos.setXYZ(i * 2, ...at(a, w)); this.gpos.setXYZ(i * 2 + 1, ...at(b, w)); this.gedge.setXY(i * 2, i / (n - 1 || 1), 0); this.gedge.setXY(i * 2 + 1, i / (n - 1 || 1), 1); }
+    this.gpos.needsUpdate = this.gedge.needsUpdate = true; this.uGold.value = alpha; this.uRim.value = rim; this.patch.geometry.setDrawRange(0, n > 1 ? (n - 1) * 6 : 0); this.patch.visible = n > 1 && alpha > 0;
   }
   set glow(alpha: number) { this.uGold.value = alpha; }
   dispose() { this.root.removeFromParent(); for (const m of [this.mesh, this.patch]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } }

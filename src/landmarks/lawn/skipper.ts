@@ -1,0 +1,66 @@
+import type { Motion } from '../../anim/clips';
+import type { Keyed } from '../../anim/keys';
+import { clamp, cos, max, min, sin } from './kit';
+import { LEVEL, TOOK, type Skips } from './moves';
+import { FULL, WHIP } from './skip';
+
+/** Places in the moves: ready, the arm all the way back, watching with the hands on the knee, both feet back; ready again after picking a stone; over the shoulder, and after it. */
+const READY = -1.2, BACK = -0.5, WATCH = 1, FEET = 1.42, HOME = 1.78, PICKED = 1.8, TOSS = -0.42, TOSSED = 0.55;
+/** An arm that is only half back comes through from the place that is most like it. */
+const through = (T: number) => (T < -0.86 ? -0.16 - 0.14 * clamp((T - READY) / 0.34) : -0.3 - 0.2 * clamp((T + 0.86) / 0.36));
+
+/** The figure of somebody who skips stones: down for a stone, a look at it, the arm back for as long as it is told, the throw, and a while of watching. */
+export class Skipper {
+  mode: 'pick' | 'ready' | 'back' | 'go' | 'out' | 'mood' | 'home' | 'stand' | 'away' = 'pick';
+  /** What the figure plays, for Avatar. */
+  readonly play: { motion: Motion; t: number } = { motion: LEVEL.pick, t: 0 };
+  /** True in the one frame in which the stone leaves the hand, in which one goes over the shoulder, in which the hand closes around a new one. */
+  gone = false; tossed = false; took = false;
+  /** Seconds over which the body should find its way into what comes now, once. */
+  jump = 0.25;
+  /** Somebody is waiting. And whether there is another stone to take. */
+  hurry = false; more = true;
+  /** The moves, on level ground or on a bank. */
+  moves: Skips = LEVEL;
+  private T = 0; private rate = 1; private clock = 0; private feel: 'glad' | 'sad' | null = null;
+
+  /** Is there a stone in the hand? */
+  get loaded() { const m = this.mode; return m === 'ready' || m === 'back' || m === 'go' || (m === 'pick' && this.T >= TOOK) || (m === 'away' && this.T < 0); }
+  /** It has been looked at and may be thrown. */
+  get ready() { return this.mode === 'ready'; }
+  /** The time in the move. */
+  get time() { return this.T; }
+  /** The arm goes back; call it in every frame with the seconds it has been held. */
+  back(held: number, dt: number) {
+    if (this.mode !== 'back') this.mode = 'back';
+    const k = clamp(held / FULL), want = held < FULL ? READY + (BACK - READY) * k * (1.5 - 0.5 * k) : BACK - 0.012 * (1 - cos((held - FULL) * 3.4));
+    this.T += clamp(want - this.T, -2.6 * dt, 2.6 * dt);
+  }
+  /** Not after all. */
+  drop() { if (this.mode === 'back') { this.mode = 'ready'; this.jump = 0.25; } }
+  /** Let go: the arm comes through, and the stone leaves the hand WHIP later. */
+  go() { const T = through(this.T); if (Math.abs(T - this.T) > 0.02) this.jump = 0.09; this.T = T; this.rate = -T / WHIP; this.mode = 'go'; }
+  /** This one goes over the shoulder. */
+  away() { this.mode = 'away'; this.T = TOSS; }
+  /** The stone is gone for good. `how` it went: 1 good, -1 a pity, 0 nothing to say. */
+  rest(how = 0) { if (this.mode === 'out') { this.feel = how > 0 ? 'glad' : how < 0 ? 'sad' : null; this.mode = 'home'; } }
+
+  update(dt: number) {
+    this.gone = this.tossed = this.took = false; this.clock += dt;
+    const fast = this.hurry ? 2.3 : 1, was = this.T;
+    switch (this.mode) {
+      case 'pick': this.T += dt * (this.hurry ? 2.4 : 1.15); this.took = was < TOOK && this.T >= TOOK; if (this.T >= PICKED) { this.mode = 'ready'; this.T = READY; } break;
+      // The stone is weighed a little.
+      case 'ready': this.T += (READY + 0.045 * (0.5 - 0.5 * sin(this.clock * 1.9)) - this.T) * min(1, dt * 12); break;
+      case 'go': this.T += this.rate * dt; if (this.T >= -1e-6) { this.gone = true; this.T = max(0, this.T); this.mode = 'out'; } break;
+      case 'out': this.T = min(WATCH, this.T + dt); break;
+      case 'home':
+        this.T += dt * (this.T < WATCH ? 1 : 1.25) * fast;
+        if (this.feel && this.T >= WATCH) { this.mode = 'mood'; this.T = 0; } else if (this.T >= HOME) { if (this.more) { this.mode = 'pick'; this.T = 0; } else { this.mode = 'stand'; this.T = HOME; } }
+        break;
+      case 'mood': this.T += dt * fast; if (this.T >= this.moves[this.feel!].to) { this.feel = null; this.mode = 'home'; this.T = FEET; } break;
+      case 'away': this.T += dt * 1.15 * fast; this.tossed = was < 0 && this.T >= 0; if (this.T >= TOSSED) { this.mode = 'pick'; this.T = 0; } break;
+    }
+    const p = this.play, m = this.mode, k: Keyed = this.moves[m === 'pick' || m === 'away' ? m : m === 'mood' ? this.feel! : 'stone']; p.motion = k; p.t = k.at(this.T);
+  }
+}

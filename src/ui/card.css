@@ -21,6 +21,11 @@
 .dots { display: grid; gap: 5px; margin: 3px 0 4px; }
 .dots div { display: flex; gap: 8px; }
 .dots i { width: 15px; height: 15px; border-radius: 50%; box-shadow: inset 0 0 0 2px #f7f5ee59; animation: dot .18s ease-out backwards; animation-delay: calc(var(--n) * 24ms + .12s); }
+/* Eight rows and more, such as ten stones with every skip: small dots, up to forty in a row. */
+.dots:has(> div:nth-child(8)) { gap: 4px; }
+.dots:has(> div:nth-child(8)) div { gap: 2px; }
+.dots:has(> div:nth-child(8)) i { width: 5px; height: 5px; animation-delay: calc(var(--n) * 5ms + .12s); }
+.dots:has(> div:nth-child(8)) i:not([class]) { background: #f7f5eeb0; box-shadow: none; }
 .dots .one { background: #ef8a4a; box-shadow: none; }
 /* The colours of the city: worth two. */
 .dots .two { background: linear-gradient(#b3ddf2 0 32%, #fff 32% 68%, #b3ddf2 68%); box-shadow: 0 0 0 2px #e4002b; }
@@ -31,6 +36,8 @@
 .under .result, .bare .result { visibility: hidden; }
 @media (max-width: 900px) { .result { right: 18px; } }
 @media (max-height: 600px) { .result { top: 57%; padding: 10px 15px; gap: 5px; width: 290px; } .resulthead strong { font-size: 50px; } .dots { gap: 3px; } .dots i { width: 12px; height: 12px; } }
+.is-touch .dots:has(> div:nth-child(8)) { gap: 3px; }
+.is-touch .dots:has(> div:nth-child(8)) i { width: 4px; height: 4px; }
 
 .is-touch .result { width: 272px; padding: 11px 14px 10px; gap: 5px; }
 .is-touch .resulthead strong { font-size: 48px; }

@@ -46,6 +46,16 @@ const ride = (id, press, secs = 1.5, x, z) => async (s) => {
 const LAKE = [2300, 300];
 const seat = (row = 6) => { const T = TIERS[0]; return [...at(27.3, rowS(T, row) + 0.25), rowY(T, row, 27.3)]; };
 
+/** Skipping stones at a pile. */
+const skipping = (id, how) => async (s) => {
+  const p = PILES.find((q) => q.id === id), peek = () => s.game.act.peek(), toss = (t) => s.input.set('Space', (t > 0.1 && t < 0.92) || (t > 1.11 && t < 1.15));
+  await take(s, 'Skip a stone', p.x, p.z, { r: 3 });
+  if (how === 'pick') return { length: 1.8 };
+  s.run(6, () => peek().phase === 'aim'); s.hold('KeyS', 0.28); s.run(0.3);
+  if (how === 'away') { s.tap('KeyC'); return { length: 1.4 }; }
+  if (how === 'glad') { for (let t = 0; t < 1.3; t += 1 / 60) { toss(t); s.frame(); } s.run(9, () => peek().phase === 'end'); return { length: 3.4 }; }
+  return { length: 3, each: toss };
+};
 /** A throw at the boards of a lane, by the player or by the regular, with all the bags. */
 const tossing = (id, { air = false, them = false, answer = 1, more = 1.7 } = {}) => async (s) => {
   const l = LANES.find((q) => q.id === id), peek = () => s.game.act?.peek?.(), all = () => { const o = []; s.stage.scene.traverse((m) => { if (m.isInstancedMesh && m.geometry.attributes.tile) { m.userData.tints = Array.from({ length: 8 }, (_, i) => (i < 4 ? [207, 34, 57] : [63, 147, 198])); o.push(m); } }); return o; };
@@ -120,7 +130,8 @@ export const SCENES = {
   bags: tossing('gallagher'), airmail: tossing('gallagher', { air: true }), bagsalone: tossing('beach', { answer: 2, more: 3 }), ...Object.fromEntries(LANES.map((l) => [l.who.name.toLowerCase(), tossing(l.id, { them: true })])),
   async putt(s) { await take(s, 'Take a putter', 1246.2, -1537.2, { r: 2 }); await take(s, 'Play hole 1', ...toWorld(HOLES[0], -0.75, 0), { r: 2 }); s.run(2); return { length: 2, each(t) { s.input.set('Space', t > 0.2 && t < 0.8); } }; },
   async drive(s) { { const b = RANGE.bays[4]; await take(s, 'Hit ten balls', ...RANGE.out(b, RANGE.tee - 0.4, -0.35), { r: 3 }); } s.run(2); return { length: 2.4, each(t) { s.input.set('Space', t > 0.2 && t < 1.1); } }; },
-  async skip(s) { await take(s, 'Skip a stone', PILES[2].x, PILES[2].z, { r: 3 }); s.run(1.5); return { length: 2, each(t) { s.input.set('Space', t > 0.2 && t < 1.0); } }; },
+// `skip`: the throw and what follows; `skippick`: down for a stone; `skipaway`: over the shoulder with it; `skipglad`: a good one, from the last hop on
+  skip: skipping('lagoon'), skippick: skipping('lagoon', 'pick'), skipaway: skipping('lagoon', 'away'), skipglad: skipping('lagoon', 'glad'),
   async fish(s) { await fresh(s, 1640, 120, -Math.PI / 2); const P = s.player; for (let i = 0; i < 60 && !s.world.surface(P.x + 1.8, P.z).water; i++) s.hold(['KeyW'], 0.1); s.run(3, () => s.game.prompts.current?.label === 'Fish here'); if (s.game.prompts.current?.label !== 'Fish here') throw new Error(`no fishing at ${P.x.toFixed(1)}, ${P.z.toFixed(1)}: ${s.game.prompts.current?.label}`); s.tap('KeyE'); s.run(1.5); return { length: 3, each(t) { s.input.set('Space', t > 0.3 && t < 1.2); } }; },
   // people one can talk to
   lorna: local('lorna', 9), bruno: local('bruno'), paula: local('paula'), walt: local('walt'), casimir: local('casimir'), marta: local('marta'), vern: local('vern'),
