@@ -16,6 +16,12 @@ t.ok(!bad.length, `one gets away from each of them${bad.length ? `: not from ${b
 t.ok(new Set(g.sites.list.map((q) => q.id)).size === g.sites.list.length, 'no two places have the same name');
 if (process.env.OLD) for (const [id, x, z] of [['goethe', 944, -1400], ['hamilton', 959, -1301], ['signal', 1542, -1465], ['alarm', 1449, -1806], ['oglesby', 1071, -1127]]) { await s.go(x + 6, z + 6); s.run(0.4); console.log('     ', id, size(`ext:${id}`)); }
 heavy.sort((a, b) => b[0] - a[0]); t.ok(heavy[0][0] < 16000, `the largest have ${heavy.slice(0, 14).map(([n, id]) => `${(n / 1000).toFixed(1)}k ${id.slice(4)}`).join(', ')} triangles; all together ${Math.round(heavy.reduce((a, q) => a + q[0], 0) / 1000)}k`);
+// Everything of ours that is there at once, whether one looks at it or not. The budget is 150,000 for what is around one place.
+{
+  const mine = new RegExp(`^ext:(paths|trailn|trailsigns|play|diamond|archery|soccer|masts|gym|grove|mile|kiosk|parkname|hide|pin|tee|crane|bubbler|${['altgeld', 'schiller', 'shakespeare', 'franklin', 'lasalle', 'garibaldi', 'gvblack', 'dreamlady', 'andersen', 'swedenborg', 'sheridan', 'curve', 'chevron', 'lostbird', 'lemontree', 'starlight', 'parklions', 'firerelic', 'finial', 'kennison', 'southhouse'].join('|')})`), sum = [];
+  for (const [n, x, z] of [['south field', 1690, 560], ['franklin', 1575, 700], ['garden', 1210, -240], ['cummings', 1160, -80], ['mages', 530, -3672], ['telscer', 1070, -2040], ['sunshine', 1012, -1203], ['archery', 905, -3000]]) { await s.go(x, z); s.run(1.5); let k = 0; for (const [id] of g.sites.live) if (mine.test(id)) k += size(id); sum.push([k, n]); }
+  t.ok(sum.every(([k]) => k < 90000), `triangles of the park's own things loaded at once: ${sum.map(([k, n]) => `${n} ${Math.round(k / 1000)}k`).join(', ')}`);
+}
 // Nothing on streets or in water, asked while the ground was there.
 t.ok(!wet.length, `none of them stands on a street or in water${wet.length ? `: ${wet.join(', ')}` : ''}`);
 if (process.env.OLD) console.log('     ', ground.join('  '));
