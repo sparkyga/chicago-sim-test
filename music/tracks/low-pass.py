@@ -92,7 +92,7 @@ s.play(HIGH2, UP.slow(2) + DOWN.slow(2), v=(.42, .54, .44), up=-12)
 s.play(LOW3, HIGHER + BACK + UP + REST, v=(.6, .7, .6)).play(LOW3 + 8, PEAK, v=(.64, .76, .6))
 s.play(END, UP.slow(2), v=(.55, .4))
 # When it gets fast, a piano strikes what the strings hold.
-pi = t.part("piano", level=-3, felt=.1, room=-13, hall=-12, pan=0.12, spread=0.2, loose=5, fx=[ducks(0.15)])
+pi = t.part("piano", level=-0.5, felt=.1, room=-13, hall=-12, pan=0.12, spread=0.2, loose=5, fx=[ducks(0.15)])
 pi.play(LOW2 + 16, PEAK, v=(.6, .72, .6)).play(LOW3, HIGHER + BACK + UP + REST, v=(.62, .7, .62)).play(LOW3 + 8, PEAK, v=(.66, .78, .62)).play(LOW3, HIGHER + BACK + UP + REST, v=(.5, .6, .5), up=-12).play(LOW3 + 8, PEAK, v=(.54, .66, .5), up=-12)
 
 # Up there the ground is a few lights that pass slowly.
