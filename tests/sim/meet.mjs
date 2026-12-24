@@ -44,6 +44,8 @@ export async function meet(title, all, radius = 200) {
   /** What hangs in the scene and belongs to no place around: those come and go as one walks. */
   const things = () => { const own = new Set([...G.sites.live.values()].map((b) => b.root)); return scene.children.filter((o) => !own.has(o) && !o.name.startsWith('ext:')); };
   /** What is left over when nothing should be. */
+  /** Places come and go with the ground around the street, which is their own business. */
+  const things = () => { const own = new Set([...G.sites.live.values()].map((b) => b.root)); return scene.children.filter((o) => !own.has(o)).length; };
   const left = (kids) => {
     const l = [], f = W.floor(P.x, P.z, P.y + 0.6), q = [P.x, P.z, P.y];
     if (G.act) l.push('still busy');
