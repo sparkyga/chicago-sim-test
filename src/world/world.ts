@@ -432,6 +432,13 @@ export class World {
     return (g(i, j) * (1 - a) + g(i + 1, j) * a) * (1 - b) + (g(i, j + 1) * (1 - a) + g(i + 1, j + 1) * a) * b;
   }
 
+  /** One more lamp in the light that lies on the ground at night: `level` up to 255 in its middle, gone after `r` metres. Call it while the game starts, before the first picture. */
+  lamp(x: number, z: number, r: number, level: number) {
+    const n = this.man.nx * 64, u = (x - this.man.x0) / 4 - 0.5, v = (z - this.man.z0) / 4 - 0.5, k = r / 4;
+    for (let j = Math.max(0, Math.ceil(v - k)); j <= Math.min(n - 1, v + k); j++) for (let i = Math.max(0, Math.ceil(u - k)); i <= Math.min(n - 1, u + k); i++) { const o = (j * n + i) * 4, d = Math.hypot(i - u, j - v) / k; if (d < 1) this.aux[o] = Math.max(this.aux[o], level * (1 - d * d) ** 1.5); }
+    if (U.uAux.value) U.uAux.value.needsUpdate = true;
+  }
+
   /** Bare ground or water surface at a point, ignoring buildings and decks. */
   surface(x: number, z: number): Surface {
     const c = this.chunkAt(x, z), cls = this.classAt(x, z);

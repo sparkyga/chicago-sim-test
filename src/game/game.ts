@@ -121,7 +121,7 @@ export class Game {
   studio: number | null = null;
   /** Neighborhoods and places visited when the quests about them were last looked at. */
   private seen = -1;
-  private landing: { x: number; z: number; yaw: number | null; face: [number, number] | null; along: [number, number] | null; boat: boolean } | null = null;
+  private landing: { x: number; z: number; yaw: number | null; face: [number, number] | null; along: [number, number] | null; boat: boolean; ride?: string } | null = null;
   private clock = 0;
   private trip = 0;
   private lastAt: [number, number] = [0, 0];
@@ -184,14 +184,14 @@ export class Game {
   get stuck(): string | null { return this.act?.why ?? null; }
 
   /** Teleport. The world freezes behind a veil until the ground there has loaded. */
-  goTo(x: number, z: number, o: { yaw?: number; face?: [number, number]; /** Land on the sidewalk of a street that runs this way. */ along?: [number, number] } = {}) {
+  goTo(x: number, z: number, o: { yaw?: number; face?: [number, number]; /** Land on the sidewalk of a street that runs this way. */ along?: [number, number]; /** Bring this vehicle along. */ ride?: string } = {}) {
     this.leaveAct();
     if (!this.garage.parkedBy(x, z)) this.garage.forget();
     const P = this.player, W = this.world;
     [P.x, P.z] = W.clampToPlay(x, z);
     P.vx = P.vy = P.vz = 0;
     P.autoRun = false;
-    this.landing = { x: P.x, z: P.z, yaw: o.yaw ?? null, face: o.face ?? null, along: o.along ?? null, boat: false };
+    this.landing = { x: P.x, z: P.z, yaw: o.yaw ?? null, face: o.face ?? null, along: o.along ?? null, boat: false, ride: o.ride };
     this.settled = false;
     this.onVeil(true);
   }
@@ -222,7 +222,7 @@ export class Game {
     this.store.data.at = { x: Math.round(at[0]), z: Math.round(at[1]), yaw: Math.round(yaw * 100) / 100 };
     this.store.touch();
     audio.play('pop');
-    if (wet && W.surface(l.x, l.z).water && W.depth(l.x, l.z, W.surface(l.x, l.z).cls) > 1) this.garage.summon('boat');
+    if (wet && W.surface(l.x, l.z).water && W.depth(l.x, l.z, W.surface(l.x, l.z).cls) > 1) this.garage.summon('boat'); else if (l.ride) this.garage.summon(l.ride);
     this.onVeil(false);
   }
 

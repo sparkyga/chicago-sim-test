@@ -80,11 +80,38 @@ export const DIAMONDS: string[][] = [
   ['ROAD WORK', 'AHEAD', 'AND BEHIND'], ['BUMP', 'SORRY'], ['DIP', 'THEN BUMP'], ['UNEVEN', 'EVERYTHING'], ['ONE LANE', 'EVENTUALLY'], ['NO SHOULDER', 'TO CRY ON'], ['PAVEMENT', 'ENDS'], ['WORKERS', 'ABOVE', 'AVERAGE'],
   ['STEEL', 'PLATES', 'LOUD ONES'], ['BE PREPARED', 'TO WAIT'], ['ROAD WORK', 'NEXT', '14 YEARS'], ['FRESH TAR', 'WHITE SHOES', 'BEWARE'], ['PLEASE', 'MERGE', 'KINDLY'], ['FLAGGER', 'AHEAD', 'WAVE BACK'],
 ];
-export const CLOSED: string[][] = [
-  ['ROAD CLOSED'], ['ROAD CLOSED', 'to thru traffic', 'and to thoughts of it'], ['ROAD CLOSED', '500 ft ahead', 'also here'], ['ROAD CLOSED', 'local traffic only', 'there is none'], ['BRIDGE OUT', 'there never was one'], ['STREET CLOSED', 'please admire', 'the other streets'], ['ROAD CLOSED', '*still'], ['STREET CLOSED', 'for your convenience'],
+/** For streets that have no line of their own below. */
+const CLOSED: string[][] = [
+  ['ROAD CLOSED', 'to thru traffic', 'and to thoughts of it'], ['ROAD CLOSED', '500 ft ahead', 'also here'], ['ROAD CLOSED', 'local traffic only', 'there is none'], ['BRIDGE OUT', 'there never was one'], ['STREET CLOSED', 'please admire', 'the other streets'], ['ROAD CLOSED', '*still'], ['STREET CLOSED', 'for your convenience'],
+  ['ROAD CLOSED', 'the hole was here first'], ['ROAD CLOSED', 'it needed some time alone'], ['STREET CLOSED', 'opening ceremony postponed', '*to when?'], ['ROAD CLOSED', 'you knew that'], ['ROAD CLOSED', 'sign by same crew as road'],
 ];
-export const WALKS: string[][] = [['SIDEWALK CLOSED', 'use other side'], ['SIDEWALK CLOSED', 'use other side', '*it says the same there'], ['SIDEWALK CLOSED', 'use this side later'], ['NO SIDEWALK', 'walk elsewhere']];
+/** What the sign in a street says after its name and CLOSED. The second line is for its other end, on the far side of the map. */
+const LOCAL: Record<string, string[]> = {
+  'Augusta Blvd': ['back in Septembera'], 'Cortez St': ['no gold found so far'], 'Thomas St': ['doubtful'], 'Haddon Ave': ['we had one here somewhere'], 'Potomac Ave': ['wrong river'], 'Hirsch St': ['hush, it is resting'], 'Le Moyne St': ['le sigh'], 'Wabansia Ave': ['say it three times fast'],
+  'Bloomingdale Ave': ['blooms in spring, opens later'], 'Cortland St': ['court is in recess'], 'Homer St': ['the way home takes ten years'], 'Milwaukee Ave': ['being straightened'], 'Armitage Ave': ["kept at arm's length"], 'McLean Ave': ['not clean yet'], 'Charleston St': ['please dance elsewhere'], 'Palmer St': ['by hand'],
+  'Medill Ave': ['extra, extra, delays'], 'Fullerton Ave': ['full'], 'Altgeld St': ['old money, new pipes'], 'Jones St': ['we could not keep up'], 'Schubert Ave': ['unfinished'], 'George St': ['George has the key'], 'Barry Ave': ['Barry is looking into it'], 'Fletcher St': ['follow the arrows back'], 'Belmont Ave': ['wrong turn at Albany Park'],
+  'Roscoe St': ['please do not wake Roscoe'], 'Waveland Ave': ['please wave'], 'Grace St': ['the grace period is over'], 'Berenice Ave': ['Berenice sends regards'], 'Byron St': ['by poetic license'], 'Dakin St': ['taking a break'], 'Irving Park Rd': ['park it elsewhere'],
+  'Western Ave': ['try the other 23 miles'], 'Oakley Ave': ['the oaks were here first'], 'Oakley Blvd': ['the oaks won'], 'Bell Ave': ['please knock'], 'Leavitt St': ['just leave it', 'leave this end as well'], 'Ravenswood Ave': ['open nevermore', 'this one neither'], 'Hermitage Ave': ['please leave us alone', 'we did say please'],
+  'Paulina St': ['Paulina was not consulted', 'still not consulted'], 'Ashland Ave': ['we found the other excavator', 'mostly dust at this end'], 'Greenview Ave': ['brown view for now', 'no view at this end'], 'Southport Ave': ['this is its north end'], 'Clark St': ['there was an older one below', 'this end too'], 'Kenmore Ave': ['no more'], 'Clarendon Ave': ['duck'], 'Marine Dr': ['now with marina'],
+  'Lake Shore Dr': ['the lake is open'], 'Rush St': ['no rush'], 'Dearborn St': ['sorry, dear'], 'LaSalle Dr': ['money pit'], 'Wells St': ['well, well'], 'Orleans St': ['a new Orleans is coming'], 'Hudson Ave': ['Hudson is still missing'], 'Cleveland Ave': ['still Chicago'], 'Mohawk St': ['sides gone, middle stays'], 'Cambridge Ave': ['failed inspection, may retake'],
+  'Oak St': ['acorns only'], 'North Branch St': ['branch closed, see main office'], 'Elston Ave': ['Elston has left the building'], 'Willard Ct': ['court adjourned'], 'Noble St': ['for noble reasons'], 'Wood St': ['mostly concrete now'], 'Honore St': ['on your honor'], 'Winchester Ave': ['cathedral not included'],
+};
+/** Lines on the sign of a closed street. `end` counts the ends of the same street that came before, `i` the streets without a line. */
+export const closed = (name: string, end: number, i: number) => { const l = LOCAL[name]?.[end]; return l ? [`${name.toUpperCase()} CLOSED`, ...wrap(l)] : CLOSED[i % CLOSED.length]; };
+/** Break a long line at the space nearest to its middle, or nobody could read it from the curb. */
+const wrap = (t: string) => { if (t.length < 18) return [t]; const at = [...t].map((c, i) => (c === ' ' ? i : -1)).filter((i) => i > 0).sort((a, b) => Math.abs(a - t.length / 2) - Math.abs(b - t.length / 2))[0]; return at ? [t.slice(0, at), t.slice(at + 1)] : [t]; };
+/** Beside the works. Both sides of a street are always closed, and never with the same words. */
+export const WALKS: string[][] = [
+  ['SIDEWALK CLOSED', 'use other side'], ['SIDEWALK CLOSED', 'use other side', '*it says the same there'], ['SIDEWALK CLOSED', 'use this side later'], ['NO SIDEWALK', 'walk elsewhere'], ['SIDEWALK CLOSED', 'cross here', 'then cross back'], ['SIDEWALK RESTS', 'please tiptoe'], ['SIDEWALK CLOSED', 'as discussed'],
+  ['PEDESTRIANS', 'please hover'], ['SIDEWALK CLOSED', 'the street misses it already'], ['WALK CLOSED', 'don\'t walk still open'], ['SIDEWALK CLOSED', 'you are looking at it'], ['SIDEWALK ENDS', 'here, as it happens'], ['SIDEWALK CLOSED', 'it was only on the side'],
+];
 export const TAGS: Draw[] = [plate(['HARD HAT AREA', 'soft hats at own risk'], '#f3f1ea'), plate(['DANGER', 'paperwork'], '#f3f1ea', '#a8231f'), plate(['NO TRESPASSING', 'no rushing either']), plate(['SITE HOURS', '7 to 7:15']), plate(['CAUTION', 'progress'], '#f0c02c'), plate(['DAYS WITHOUT A DELAY', '0'], '#f3f1ea', '#1d6b47')];
 export const WHAT = ['A better street is coming', 'New street, same holes', 'Water main work', 'Sewer renewal, phase 2 of 9', 'Rebuilding for tomorrow', 'Resurfacing the resurfacing'];
 export const DATES: string[][] = [['~Spring 2019', '~Fall 2021', '~June 2024', 'Soon'], ['~2016', '~2020', '~Friday', '*a Friday'], ['~Before winter', '~After winter', 'Between winters'], ['~October', '~October', '~October', 'October'], ['~2022', '~2023', '~2025', '*ask again'], ['~In 90 days', '~In 90 days', 'In 90 days']];
-export const MESSAGES: string[][] = [['EXPECT', 'DELAYS'], ['DELAYS', 'EXPECT', 'YOU'], ['THIS SIGN', 'IS ALSO', 'LATE'], ['MAP ENDS', 'CITY GOES ON'], ['CONE COUNT', '4,116']];
+const MESSAGES: string[][] = [['EXPECT', 'DELAYS'], ['DELAYS', 'EXPECT', 'YOU'], ['THIS SIGN', 'IS ALSO', 'LATE'], ['MAP ENDS', 'CITY GOES ON'], ['CONE COUNT', '4,116'], ['SPEED LIMIT', 'WALKING'], ['WORK ZONE', 'NAP ZONE'], ['NO NEWS', 'SINCE SPRING']];
+/** What the board of lights in a street says. */
+const LIGHTS: Record<string, string[]> = {
+  'Division St': ['DIVISION ST', 'NO REMAINDER'], 'North Ave': ['NORTH AVE', 'GOES WEST'], 'Logan Blvd': ['LOGAN SQUARE', 'IS A CIRCLE'], 'Addison St': ['ADDISON ST', 'MINUS', 'ONE LANE'], 'Lincoln Ave': ['LINCOLN AVE', 'HONEST', 'DELAYS'], 'Sheridan Rd': ['SHERIDAN RD', 'TURNS AGAIN'], Broadway: ['BROADWAY', 'NO SHOW', 'TODAY'],
+  'Michigan Ave': ['MICHIGAN AVE', 'IS STILL', 'IN ILLINOIS'], 'State St': ['STATE ST', 'OF REPAIR'], 'Halsted St': ['BRIDGE DOWN', 'THAT IS', 'GOOD'], 'Milwaukee Ave': ['MILWAUKEE AVE', 'DOES NOT', 'GO THERE'], 'Damen Ave': ['SAY DAY-MEN', 'OR SAY', 'NOTHING'], 'Western Ave': ['WESTERN AVE', 'NEXT', '23 MILES'], 'Irving Park Rd': ['80 BUS', 'DELAYED', '4 M DOWN'],
+};
+export const lights = (name: string, i: number) => LIGHTS[name] ?? MESSAGES[i % MESSAGES.length];

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { audio } from '../core/audio';
+import { C } from '../world/classes';
 import type { Game } from './game';
 
 const ease = (a: number, b: number, v: number) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -9,7 +10,7 @@ type Way = 'land' | 'water' | 'air';
 /** Metres past the line at which people begin to turn around, and where nobody goes on. On the lake it begins at the buoys. */
 export const TURN = 55, END = 90;
 /** How fast a heading comes round on land, in radians a second. Long vehicles have no room for it: they back out. */
-const LAND = { foot: 2.6, narrow: 2.4, wide: 1.5 };
+const LAND = { foot: 3.8, narrow: 2.4, wide: 1.5 };
 const STREAKS = 26;
 
 /** One of these when somebody goes past the line, and one more when they are turned around. */
@@ -28,15 +29,19 @@ export class Edge {
   /** How hard the wind blows, 0 to 1. */
   wind = 0;
   private x = 0; private z = 0;
-  /** Where one came from: x, z and the heading of the vehicle, every two metres from just inside the line on. */
-  private trail: [number, number, number][] = [];
+  /** The way out: x, z, the heading of the vehicle and metres past the line, every two metres from just inside it on. What lies behind is forgotten again on the way home. */
+  private trail: [number, number, number, number][] = [];
   private said = 0;
   private turned = false;
+  /** Which way round there was more room, 1 for left. After the turn one is led home along the trail until `free`, which any steering of one's own sets. */
+  private side = 1; private free = false; private yaw = 0; private looked = 0;
+  /** Has been told about R on this trip. */
+  private told = false;
   private n = Math.floor(Math.random() * 12);
   /** Seconds of trying in vain to get anywhere out there. */
-  private lost = 0; private lx = 0; private lz = 0;
-  /** A bus on its way out backwards: metres to go to the next point of the trail. */
-  private backing = false; private beep = 0;
+  private lost = 0; private lx = 0; private lz = 0; private bx = 0; private bz = 0;
+  /** A bus on its way out backwards, the next beep, and seconds without getting anywhere. */
+  private backing = false; private beep = 0; private jam = 0;
   private streaks: THREE.LineSegments | null = null;
   private drops = new Float32Array(0);
 
@@ -49,10 +54,10 @@ export class Edge {
     if (!(dt > 0)) return;
     const px = this.x, pz = this.z, dx = P.x - px, dz = P.z - pz;
     this.x = P.x; this.z = P.z;
-    if (Math.hypot(dx, dz) > 12) { this.trail.length = 0; this.said = this.lost = 0; this.turned = this.backing = false; this.d = W.past(P.x, P.z)[0]; return; } // put somewhere else
+    if (Math.hypot(dx, dz) > 12) { this.trail.length = 0; this.said = this.lost = 0; this.turned = this.backing = this.told = this.free = false; this.d = W.past(P.x, P.z)[0]; return; } // put somewhere else
     const [d, nx, nz] = W.past(P.x, P.z), way: Way = v && G.flying ? 'air' : v ? (v.def.kind === 'water' || (v.def.kind === 'hover' && W.surface(P.x, P.z).water) ? 'water' : 'land') : P.swimming ? 'water' : 'land';
     this.d = d;
-    if (d < -170) { this.said = 0; this.turned = false; }
+    if (d < -170) { this.said = 0; this.turned = this.told = false; }
     if (d < -8 && way !== 'air') { this.said = Math.max(0, this.said - dt); this.turned = false; }
     if (way === 'air' ? d < -150 : d < -4) { this.trail.length = 0; this.lost = 0; this.backing = false; this.blow(dt, 0, nx, nz); return; }
 
@@ -81,9 +86,9 @@ export class Edge {
       if (ok) this.to(x, z);
     } else { const q = W.collision.resolve(x, z, P.y, P.y + 1.8, 0.36, 0.3); if (!q.hx && !q.hz && (W.surface(x, z).water || W.surface(x, z).y < P.y + 0.3)) this.to(x, z); }
   }
-  /** Bring the way one moves round toward a direction, by at most `most` radians. View and vehicle turn together. */
-  private steer(dx: number, dz: number, tx: number, tz: number, most: number) {
-    const { g } = this, v = g.garage.riding ? g.garage.current! : null, a = wrap(Math.atan2(-tx, -tz) - Math.atan2(-dx, -dz)), t = Math.max(-most, Math.min(most, a));
+  /** Bring the way one moves round toward a direction, by at most `most` radians, about face by way of `side`. View and vehicle turn together. */
+  private steer(dx: number, dz: number, tx: number, tz: number, most: number, side = 0) {
+    const { g } = this, v = g.garage.riding ? g.garage.current! : null, a = wrap(Math.atan2(-tx, -tz) - Math.atan2(-dx, -dz)), t = side && Math.abs(a) > 1.7 ? side * most : Math.max(-most, Math.min(most, a));
     g.player.yaw += t;
     if (v) v.yaw += t; else { const c = Math.cos(t), s = Math.sin(t), P = g.player, x = P.vx; P.vx = x * c + P.vz * s; P.vz = P.vz * c - x * s; }
     return Math.abs(a);
@@ -91,30 +96,65 @@ export class Edge {
 
   // --------------------------------------------------------------- on land --
   private land(dt: number, d: number, nx: number, nz: number, dx: number, dz: number) {
-    const { g } = this, P = g.player, G = g.garage, v = G.riding && G.current!.def.kind !== 'pack' ? G.current! : null, T = this.trail, l = T[T.length - 1];
+    const { g } = this, P = g.player, G = g.garage, v = G.riding && G.current!.def.kind !== 'pack' ? G.current! : null, T = this.trail;
     if (this.backing && v) { this.back(dt); return; }
     if (d > 18 && !this.said) { this.said = 60; this.say(LINES.land); }
-    if (!l || Math.hypot(P.x - l[0], P.z - l[1]) > 2) {
-      // Someone who comes back along their own way takes it up again.
-      const k = T.findIndex((q) => Math.hypot(q[0] - P.x, q[1] - P.z) < 1.6);
-      if (k >= 0) T.length = k + 1; else if (P.grounded || v?.grounded) T.push([P.x, P.z, v ? v.yaw : P.yaw]);
+    // Someone who comes back along their own way takes it up again.
+    const k = T.findIndex((q) => Math.hypot(q[0] - P.x, q[1] - P.z) < 2);
+    if (k >= 0) T.length = k + 1; else {
+      while (T.length > 1 && T[T.length - 1][3] > d + 2.5) T.pop();
+      if ((P.grounded || v?.grounded) && !(T.length && T[T.length - 1][3] > d + 1)) T.push([P.x, P.z, v ? v.yaw : P.yaw, d]);
       if (T.length > 400) T.splice(1, 1);
     }
-    if (d < TURN) { this.lost = 0; this.lx = P.x; this.lz = P.z; if (d < TURN - 12) this.turned = false; return; }
+    // Trying to get somewhere, and going nowhere: wedged in behind the houses, or in a yard without a gate.
+    if (Math.hypot(P.x - this.lx, P.z - this.lz) > 6) { this.lx = P.x; this.lz = P.z; this.lost = 0; }
+    if (d > 9 && (Math.hypot(...g.input.move()) > 0.2 || P.autoRun)) this.lost += dt;
     const out = dx * nx + dz * nz, sp = Math.hypot(dx, dz) / dt, long = v && v.def.off.length > 4;
+    if (this.turned) {
+      this.looked = this.looked * Math.exp(-dt) + (v ? 0 : Math.abs(wrap(P.yaw - this.yaw)));
+      if (d < 7 || this.looked > 0.5 || Math.abs(g.input.move()[1]) > 0.3) this.free = true;
+    }
+    if (d < TURN) {
+      if (d < 7) this.turned = false;
+      if (this.lost > 9 && this.turned && !this.free) { this.fetch(); return; } // on the way home, and wedged
+      if (this.lost > 9 && !this.told) { this.told = true; g.hud.say(g.hud.how('R takes you back to this side of the works', 'Menu, then Get unstuck, takes you back to this side')); }
+      if (this.turned && !this.free && !long && sp > 0.3) this.homeward(dx, dz, nx, nz, (v ? 1.1 : 0.9) * dt);
+      this.yaw = P.yaw;
+      return;
+    }
     this.hold(nx, nz, dx, dz, 1 - ease(TURN + 5, END, d));
-    if (sp > 0.3 && out / dt > -0.9 * sp) {
-      if (!this.turned) { this.turned = true; this.say(LINES.back); }
-      if (long) { this.backing = T.length > 3; v!.speed *= Math.exp(-4 * dt); } else {
-        const h = T[Math.max(0, T.length - 6)], hx = h ? h[0] - P.x : -nx, hz = h ? h[1] - P.z : -nz, ok = hx * nx + hz * nz < -2;
-        this.steer(dx, dz, ok ? hx : -nx, ok ? hz : -nz, (v ? (v.def.r < 0.5 ? LAND.narrow : LAND.wide) : LAND.foot) * ease(TURN - 6, TURN + 14, d) * dt);
+    if (sp > 0.3) {
+      if (!this.turned && out > 0) { this.turned = true; this.free = false; this.looked = 0; this.side = this.room(dx / (sp * dt), dz / (sp * dt)); this.say(LINES.back); }
+      if (long) { if (out / dt > -0.9 * sp) { this.backing = T.length > 3; this.jam = 0; v!.speed *= Math.exp(-4 * dt); } } else {
+        this.homeward(dx, dz, nx, nz, (v ? (v.def.r < 0.5 ? LAND.narrow : LAND.wide) : LAND.foot) * (0.25 + 0.75 * ease(TURN - 6, TURN + 14, d)) * dt);
         if (v) v.speed -= Math.sign(v.speed) * Math.max(0, Math.abs(v.speed) - 4.5) * (1 - Math.exp(-2.4 * dt));
       }
     }
-    // Trying to get somewhere, and going nowhere: wedged in behind the houses.
-    if (Math.hypot(P.x - this.lx, P.z - this.lz) > 6) { this.lx = P.x; this.lz = P.z; this.lost = 0; }
-    if (Math.hypot(...g.input.move()) > 0.2 || P.autoRun) this.lost += dt;
+    this.yaw = P.yaw;
     if (this.lost > 7) this.fetch();
+  }
+
+  /** Turn toward home by at most `most` radians: back along the trail, and in something wide a lane to the side of it, as traffic does. */
+  private homeward(dx: number, dz: number, nx: number, nz: number, most: number) {
+    const { g } = this, P = g.player, T = this.trail, v = g.garage.riding ? g.garage.current! : null, d = this.d;
+    let k = T.length - 1;
+    while (k > 0 && (T[k][3] > d - 3 || Math.hypot(T[k][0] - P.x, T[k][1] - P.z) < 9)) k--;
+    let hx = -nx, hz = -nz;
+    if (k >= 0 && T.length > 1) {
+      const a = T[k], b = T[Math.min(T.length - 1, k + 1)], c = b === a ? T[k - 1] : a, l = Math.hypot(b[0] - c[0], b[1] - c[1]) || 1, w = v ? (v.def.r < 0.5 ? 2.2 : 6) * this.side : 0;
+      const x = a[0] + ((b[1] - c[1]) / l) * w - P.x, z = a[1] - ((b[0] - c[0]) / l) * w - P.z;
+      if (x * nx + z * nz < -1) { hx = x; hz = z; }
+    }
+    this.steer(dx, dz, hx, hz, most, this.side);
+  }
+  /** Is there more room to the left, 1, or to the right, -1, of someone who moves this way? */
+  private room(fx: number, fz: number): number {
+    const { g } = this, W = g.world, P = g.player, see = (s: number) => {
+      let r = 1.5, road = 0;
+      for (; r < 10; r += 1) { const x = P.x + fz * s * r + fx * 2, z = P.z - fx * s * r + fz * 2, q = W.surface(x, z); if (q.water || Math.abs(q.y - P.y) > 0.8 || W.collision.blocked(x, z, P.y + 0.4, P.y + 1.4)) break; if (q.cls === C.STREET || q.cls === C.HIGHWAY || q.cls === C.ALLEY || q.cls === C.PARKING) road++; }
+      return Math.min(r, 7.5) + road * 0.5;
+    }, l = see(1), r = see(-1);
+    return r > l + 0.9 ? -1 : 1;
   }
 
   /** Too long to turn in a street: out again backwards, along the way it came, with the beeping that goes with it. */
@@ -122,6 +162,10 @@ export class Edge {
     const { g } = this, P = g.player, v = g.garage.current!, T = this.trail;
     let go = 7 * dt, x = P.x, z = P.z;
     if ((this.beep -= dt) < 0) { this.beep = 0.9; audio.tone(1180, 0.16, 0.42, 'square'); }
+    // Somebody stands behind it, and has all day. So does the bus: somebody else sees to it.
+    this.jam = Math.hypot(P.x - this.bx, P.z - this.bz) < 1.2 * dt ? this.jam + dt : Math.max(0, this.jam - 2 * dt);
+    this.bx = P.x; this.bz = P.z;
+    if (this.jam > 2.5) { this.backing = false; this.fetch(); return; }
     while (T.length && go > 0) {
       const [u, w, yaw] = T[T.length - 1], l = Math.hypot(u - x, w - z), t = l > go ? go / l : 1;
       x += (u - x) * t; z += (w - z) * t;
@@ -135,12 +179,12 @@ export class Edge {
     if (!T.length || this.d < 4) { this.backing = false; v.speed = 0; }
   }
 
-  /** Home by magic, when there is no other way: a moment of darkness, then the nearest open ground on this side. */
+  /** Home by magic, when there is no other way: a moment of darkness, then the nearest open ground on this side, vehicle and all. */
   private fetch() {
-    const { g } = this, P = g.player, T = this.trail, h = T.find((q) => g.world.inPlay(q[0], q[1])) ?? g.world.clampToPlay(P.x, P.z);
-    this.lost = 0; this.trail.length = 0;
-    g.goTo(h[0], h[1], { yaw: P.yaw + Math.PI });
-    g.hud.say('Somebody from the city walked you back', 4);
+    const { g } = this, P = g.player, T = this.trail, v = g.garage.riding && g.garage.current!.def.kind !== 'pack' ? g.garage.current! : null, h = T.find((q) => g.world.inPlay(q[0], q[1])) ?? g.world.clampToPlay(P.x, P.z), [, nx, nz] = g.world.past(P.x, P.z);
+    this.lost = this.jam = 0; this.backing = false; this.trail.length = 0;
+    g.goTo(h[0], h[1], { yaw: Math.atan2(nx, nz), ride: v?.def.id });
+    g.hud.say(v ? `Somebody from the city brought you back, ${v.def.name.toLowerCase()} and all` : 'Somebody from the city walked you back', 4);
   }
 
   // ------------------------------------------------------------ on the lake --
@@ -156,12 +200,12 @@ export class Edge {
 
   // ------------------------------------------------------------- in the air --
   private air(dt: number, d: number, nx: number, nz: number, dx: number, dz: number) {
-    const sp = Math.hypot(dx, dz) / dt, out = (dx * nx + dz * nz) / dt, push = ease(-150, 60, d);
+    const sp = Math.hypot(dx, dz) / dt, out = (dx * nx + dz * nz) / dt, push = ease(-150, 60, d), v = this.g.garage.current;
     if (d > -110 && out > 4 && !this.said) { this.said = 60; this.say(LINES.air); }
     this.trail.length = 0;
     this.hold(nx, nz, dx, dz, 1 - push);
     this.carry(nx, nz, (6 * ease(-40, 60, d) ** 2 + 14 * ease(50, 95, d)) * dt);
-    if (out > 1.5 && out > 0.05 * sp) {
+    if (out > 1.5 && out > 0.05 * sp && !v?.edge) { // one that already turns by itself only gets the wind
       // Ease round toward the city by whichever side is nearer, until the nose points a little inward.
       const s = Math.sign(dx * -nz + dz * nx) || 1, tx = -nz * s * 0.82 - nx * 0.57, tz = nx * s * 0.82 - nz * 0.57;
       this.steer(dx, dz, tx, tz, (0.25 + 1.15 * push) * push * dt);

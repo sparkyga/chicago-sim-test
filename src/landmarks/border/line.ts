@@ -2,6 +2,8 @@ import type { Atlas } from '../../game/atlas';
 import { C } from '../../world/classes';
 import type { World } from '../../world/world';
 import { MAIN, type Net } from '../street/net';
+import type { Front } from './fronts';
+import type { Zone } from './parts';
 
 /** Fences and barricades stand this many metres outside the line around the map: just past the far sidewalk of the last street. */
 export const OUT = 4;
@@ -22,7 +24,12 @@ export interface Opening {
   open: boolean;
   /** Counts openings of the same way, all around the map. */
   i: number;
+  /** Climbs the bank of a railroad, which closes it well enough: nothing is built in it, but cars keep out. */
+  steep: boolean;
+  /** What closes it, from `plan` in `zones.ts`. */
+  plan?: Plan;
 }
+export interface Plan { name: string; /** On the sign in front. */ text: string[]; front: Front | null; /** Where along the row the sign hangs, from 0 to 1. */ sign?: number; build: (Z: Zone, h: number, m: number) => void }
 /** A piece of the line that is built in one go. */
 export interface Stretch { side: Side; s0: number; s1: number; x: number; z: number; list: Opening[] }
 
@@ -40,10 +47,19 @@ export function sides(W: World): Side[] {
   return out;
 }
 
+/** The part of a street that does not climb the bank of the railroad beside it, from the coarse heights that are always there. */
+function level(W: World, S: Side, s0: number, s1: number): [number, number] {
+  const h = Array.from({ length: s1 - s0 }, (_, i) => W.roughHeight(...point(S, s0 + i + 0.5))), top = Math.min(...h) + 0.9;
+  let a = 0, b = h.length;
+  while (a < b && h[a] > top) a++;
+  while (b > a && h[b - 1] > top) b--;
+  return [s0 + a, s0 + b];
+}
+
 /** Walk along the line over land and note everything that leads out, from the map's own data: it stays right when the map is rebuilt. */
 export function survey(W: World, A: Atlas): { openings: Opening[]; stretches: Stretch[] } {
-  const openings: Opening[] = [], stretches: Stretch[] = [], count = new Map<Way, number>();
-  for (const S of sides(W)) {
+  const all = sides(W), openings: Opening[] = [], stretches: Stretch[] = [], count = new Map<Way, number>(), lists: Opening[][] = [], from = all.map(() => 0), ground: number[][] = [];
+  for (const S of all) {
     const n = Math.floor(S.l), at = (s: number, d = OUT) => { const [x, z] = point(S, s, d); return W.classAt(x, z); }, cls = Array.from({ length: n }, (_, s) => at(s + 0.5));
     // What the street looks like a little farther out counts too: a crosswalk or a strip of a median is no reason to split it.
     const way = cls.map((c, s) => wayOf(c) ?? (wayOf(at(s + 0.5, OUT + 2)) && wayOf(at(s + 0.5, OUT - 2)) ? wayOf(at(s + 0.5, OUT + 2)) : null)), list: Opening[] = [];
@@ -52,28 +68,42 @@ export function survey(W: World, A: Atlas): { openings: Opening[]; stretches: St
       if (!w) { s++; continue; }
       let e = s + 1;
       while (e < n && (way[e] === w || way[e + 1] === w || way[e + 2] === w || way[e + 3] === w || (w === 'street' && way[e + 4] === w))) e++;
-      const wide = e - s, [x, z] = point(S, (s + e) / 2);
+      const wide = e - s, [a, b] = w === 'street' && wide < 45 ? level(W, S, s, e) : [s, e], steep = b - a < wide && b - a < 5, [s0, s1] = steep ? [s, e] : [a, b], [x, z] = point(S, (s0 + s1) / 2);
       if (wide >= (w === 'street' ? 5 : w === 'river' ? 8 : 3) || w === 'trail') {
-        const o: Opening = { way: w, side: S, s0: s, s1: e, x, z, name: '', skew: 0, open: w === 'fast' || w === 'rail' || w === 'river', i: 0 };
+        const o: Opening = { way: w, side: S, s0, s1, x, z, name: '', skew: 0, open: w === 'fast' || w === 'rail' || w === 'river', i: 0, steep };
         name(o, A);
         if (w === 'trail' && !/Trail/.test(o.name)) { s = e; continue; } // a painted lane at the side of a street
-        // A piece of the last street itself, where the line touches its kerb, leads nowhere.
-        if (w !== 'street' || wide < 45) { o.i = count.get(w) ?? 0; count.set(w, o.i + 1); list.push(o); }
+        // A piece of the last street itself, where the line touches its kerb, leads nowhere, and neither does a strip of pavement in front of a house.
+        const on = [6, 10, 15].filter((e) => [0.25, 0.5, 0.75].some((f) => { const c = wayOf(at(s0 + (s1 - s0) * f + o.skew * e, OUT + e)); return c === 'street' || c === 'alley' || c === 'fast'; })).length;
+        if (w !== 'street' && w !== 'alley' ? true : wide < 45 && on > 1) list.push(o);
       }
       s = e;
     }
+    lists.push(list); ground.push(cls);
+  }
+  // A street that the outline meets at one of its faint corners is still one street.
+  all.forEach((S, i) => {
+    const j = (i + 1) % all.length, T = all[j], o = lists[i].at(-1), q = lists[j][0];
+    if (!o || !q || o.way !== q.way || o.name !== q.name || o.s1 < Math.floor(S.l) - 2 || q.s0 > 2 || S.ux * T.ux + S.uz * T.uz < 0.99) return;
+    from[j] = q.s1; o.s1 = Math.round(S.l) + q.s1; [o.x, o.z] = point(S, (o.s0 + o.s1) / 2);
+    lists[j].shift();
+    name(o, A);
+  });
+  all.forEach((S, k) => {
+    const list = lists[k], cls = ground[k], n = cls.length;
+    for (const o of list) { o.i = count.get(o.way) ?? 0; count.set(o.way, o.i + 1); }
     openings.push(...list);
     // Pieces of about 110 m, never cut through an opening, and none out on the lake.
-    for (let a = 0; a < n;) {
+    for (let a = from[k]; a < n;) {
       let b = Math.min(n, a + 110);
       for (const o of list) if (o.s0 - 4 < b && o.s1 + 4 > b) b = Math.min(n, Math.ceil(o.s1 + 5));
       if (n - b < 30) b = n;
       let wet = true;
       for (let s = a; s < b && wet; s += 3) wet = cls[s] === C.LAKE || cls[s] === C.NONE;
-      if (!wet) { const [x, z] = point(S, (a + b) / 2); stretches.push({ side: S, s0: a, s1: b, x, z, list: list.filter((o) => o.s0 >= a - 5 && o.s1 <= b + 5) }); }
+      if (!wet) { const [x, z] = point(S, (a + b) / 2); stretches.push({ side: S, s0: a, s1: Math.max(b, ...list.filter((o) => o.s0 < n && o.s1 > n && b === n).map((o) => o.s1)), x, z, list: list.filter((o) => o.s0 >= a - 5 && Math.min(o.s1, n) <= b + 5) }); }
       a = b;
     }
-  }
+  });
   return { openings, stretches };
 }
 

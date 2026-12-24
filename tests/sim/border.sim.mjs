@@ -1,6 +1,6 @@
-// The edge of the map: how much room there is, what holds the player back, and that everyone gets home again.
-import { boot, dice, suite } from './boot.mjs';
-import { byId, Vehicle } from '../../src/game/vehicles';
+// The edge of the map: how much room there is on the lake, and what closes the streets. Trips over the line are in over-land and over-wet.
+import { boot, dice, pause, suite } from './boot.mjs';
+import { visit } from './rim.mjs';
 import { C } from '../../src/world/classes';
 
 const t = suite('border'), s = await boot({ save: { xp: 1e6 } }), { game, garage: G, player: P, world: W } = s, rnd = dice(11);
@@ -25,44 +25,40 @@ const t = suite('border'), s = await boot({ save: { xp: 1e6 } }), { game, garage
   for (let z = -3700; z <= 2000; z += 200) { let x = x1; while (x > 0 && !W.inPlay(x, z)) x -= 10; const e = x; while (x > 0 && W.classAt(x, z) === C.LAKE) x -= 10; wide.push(e - x); }
   t.ok(Math.min(...wide) > 1200, `at least ${Math.min(...wide)} m of water off the shore everywhere`);
 }
-// ---------------------------------------------------------- over the line --
-// Three hundred spots all along the line: straight out, by every means, with the keys held down. Nobody passes the last fence, ends up in a
-// wall or stays out there: most turn around by themselves, and R takes the others home.
+// ------------------------------------------------------- what stands there --
 {
-  const p = W.play, sides = [], bad = [], tally = {};
-  let all = 0;
-  for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) { const l = Math.hypot(p[i] - p[j], p[i + 1] - p[j + 1]); sides.push([p[j], p[j + 1], (p[i] - p[j]) / l, (p[i + 1] - p[j + 1]) / l, l]); all += l; }
-  /** A point `d` metres outside the line, `f` of the way around. */
-  const at = (f, d) => { let r = f * all; for (const [x, z, ux, uz, l] of sides) { if (r < l) { const o = W.inPlay(x + ux * r + uz, z + uz * r - ux) ? -1 : 1; return [x + ux * r + uz * o * d, z + uz * r - ux * o * d, Math.atan2(-uz * o, ux * o)]; } r -= l; } return at(0, d); };
-  const free = () => P.swimming || G.riding || (() => { const q = W.collision.resolve(P.x, P.z, P.y, P.y + 1.8, 0.3, 0.55); return Math.hypot(q.x - P.x, q.z - P.z) < 0.12; })();
-  const N = Number(process.env.SPOTS ?? 300), KIND = ['foot', 'bike', 'cab', 'jetpack', 'foot', 'bus', 'lcar', 'heli'];
-  for (let k = 0; k < N; k++) {
-    const f = (k + rnd()) / N, [ix, iz, yaw] = at(f, -9), wet = W.surface(ix, iz).water, how = wet ? ['boat', 'swim', 'jetski', 'jetpack', 'hover'][k % 5] : KIND[k % KIND.length], T = (tally[how] ??= { n: 0, self: 0, magic: 0, far: -1e9 }), name = `${how} at ${ix.toFixed(0)}, ${iz.toFixed(0)}`;
-    T.n++;
-    if (how === 'jetpack' || how === 'lcar' || how === 'heli') {
-      const [ax, az] = at(f, -230);
-      await s.go(ax, az, { yaw }); G.retire(true); G.summon('jetpack'); if (G.riding) { G.current.y = P.y = 150 + rnd() * 60; G.current.grounded = false; } if (how !== 'jetpack') G.summon(how);
-      if (!G.riding || G.def.id !== how) { bad.push(`no ${name}`); continue; }
-      P.yaw = G.current.yaw = yaw;
-    } else {
-      await s.go(ix, iz, { yaw }); G.retire(true);
-      if (how === 'swim') await s.put(ix, iz, yaw); else if (how === 'hover') G.take(new Vehicle(byId(how), W), ix, 0.2, iz, yaw); else if (how !== 'foot') G.summon(how);
-      P.yaw = yaw; if (G.riding) G.current.yaw = yaw;
-    }
-    let most = -1e9, veil = false, home = false, was = null, jump = 0;
-    const watch = () => { const d = W.past(P.x, P.z)[0]; most = Math.max(most, d); if (!game.settled) { veil = true; return true; } if (was) jump = Math.max(jump, Math.hypot(P.x - was[0], P.z - was[1])); was = [P.x, P.z]; if (most > 12 && d < -2) return (home = true); };
-    s.hold(['KeyW', 'ShiftLeft'], 24, watch);
-    for (let i = 0; i < 4000 && !game.settled; i++) { s.frame(); await new Promise((r) => setImmediate(r)); }
-    T.far = Math.max(T.far, most);
-    const flying = G.flying;
-    if (most > 100.5) bad.push(`${name} got ${most.toFixed(0)} m out`);
-    if (jump > 3) bad.push(`${name} jumped ${jump.toFixed(1)} m`);
-    if (!free()) bad.push(`${name} in a wall at ${P.x.toFixed(1)}, ${P.z.toFixed(1)}`);
-    if (veil) T.magic++; else if (home) T.self++;
-    if (most > 3 && !home && !veil && process.env.WHY) console.log(`     ${name}: ${most.toFixed(0)} m out, now ${W.past(P.x, P.z)[0].toFixed(0)} at ${P.x.toFixed(0)}, ${P.z.toFixed(0)}`);
-    if (!flying && W.past(P.x, P.z)[0] > 0) { s.tap('KeyR'); if (!W.inPlay(P.x, P.z) && !(W.surface(P.x, P.z).water)) bad.push(`${name}: R leaves them out at ${P.x.toFixed(0)}, ${P.z.toFixed(0)}`); }
+  for (let i = 0; i < 400 && !game.border?.openings.some((o) => o.plan); i++) { s.frame(); await pause(10); }
+  const { openings, stretches } = game.border, N = game.street.net, streets = openings.filter((o) => o.way === 'street'), shut = streets.filter((o) => o.plan), near = [], text = [];
+  t.ok(streets.length > 85 && openings.filter((o) => o.way === 'alley').length > 25 && stretches.length > 120, `${openings.length} ways out of the map: ${streets.length} streets, ${streets.length - shut.length} of them open, in ${stretches.length} pieces`);
+  t.ok(streets.every((o) => o.open || o.steep || o.plan), 'every street that is closed to cars is closed for the eye as well');
+  shut.forEach((o, i) => { const q = shut[i + 1]; if (q && (q.plan.name === o.plan.name || (q.plan.front === o.plan.front && q.plan.front))) near.push(`${o.name} and ${q.name}`); for (const r of shut.slice(i + 1)) if (r.plan.name === o.plan.name && Math.hypot(r.x - o.x, r.z - o.z) < 800) text.push(`${o.plan.name} at ${o.name} and ${r.name}`); });
+  t.ok(!near.length, `no two neighbours look alike${near.length ? `, but ${near.join('; ')}` : ''}`);
+  t.ok(!text.length, `nothing comes back within 800 m${text.length ? `, but ${text.join('; ')}` : ''}`);
+  const says = shut.map((o) => o.plan.text.join(' ')), twice = says.filter((q, i) => says.indexOf(q) !== i);
+  t.ok(!twice.length && says.every((q) => !/!|undefined/.test(q)), `${says.length} signs, each with words of its own${twice.length ? `, but twice ${twice.join('; ')}` : ''}`);
+  // Nobody drives into the works: every lane that leads out through a closed street is shut, and some still lead out.
+  let open = 0, wrong = 0;
+  for (const o of streets) { const l = []; N.near(o.x + o.side.nx * 18, o.z + o.side.nz * 18, 40, l); for (const q of l) for (const w of [q * 2, q * 2 + 1]) { const a = N.first(w); if (a < 0) continue; const Q = N.path(a); let hit = false; for (let i = 1; i < Q.n; i++) { const d = (k) => (Q.x[k] - o.x) * o.side.nx + (Q.z[k] - o.z) * o.side.nz, u = (k) => (Q.x[k] - o.x) * o.side.ux + (Q.z[k] - o.z) * o.side.uz, a = d(i - 1) - 18, b = d(i) - 18; if (a * b > 0 || a === b) continue; if (Math.abs(u(i - 1) + ((u(i) - u(i - 1)) * a) / (a - b) - 18 * o.skew) < (o.s1 - o.s0) / 2 - 1) hit = true; } if (!hit) continue; if (o.open) open++; else if (!N.shut[w]) wrong++; } }
+  t.ok(!wrong && open > 14, `traffic keeps out of the works (${wrong} lanes lead in) and has ${open} lanes left through the open streets`);
+}
+// One gets past every closed street on foot, by the metre that is left open, and by no car.
+{
+  const { openings } = game.border, bad = [], wide = [];
+  for (const o of openings) {
+    if (!o.plan) continue;
+    const S = o.side, at = (u, d) => [S.x + S.ux * u + S.nx * (4 + d), S.z + S.uz * u + S.nz * (4 + d)];
+    if (!(await visit(s, o))) { bad.push(`${o.name} is not built`); continue; }
+    /** Does something `r` metres round get from 2 m before the row to 3 m behind it, stepping around whatever stands there? */
+    const passes = (r) => {
+      const n = Math.ceil((o.s1 - o.s0 + 1) / 0.2), m = 25, ok = (i, j) => { const [x, z] = at(o.s0 - 0.5 + i * 0.2, -2 + j * 0.2), y = W.surface(x, z).y, q = W.collision.resolve(x, z, y, y + 1.7, r, 0.3); return !q.hx && !q.hz; }, seen = new Set(), go = [];
+      for (let i = 0; i <= n; i++) if (ok(i, 0)) { seen.add(i); go.push([i, 0]); }
+      while (go.length) { const [i, j] = go.pop(); if (j === m) return true; for (const [a, b] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { const p = i + a, q = j + b, k = q * 1000 + p; if (p < 0 || p > n || q < 0 || seen.has(k)) continue; seen.add(k); if (ok(p, q)) go.push([p, q]); } }
+      return false;
+    };
+    if (!passes(0.36)) bad.push(`${o.name} (${o.plan.name}, ${o.plan.front})`);
+    if (passes(1.02)) wide.push(`${o.name} (${o.plan.front})`);
   }
-  console.log(Object.entries(tally).map(([k, v]) => `     ${k}: ${v.n} tries, ${v.self} came round, ${v.magic} walked back, at most ${v.far.toFixed(0)} m out`).join('\n'));
-  t.ok(!bad.length, `${N} times over the line, everybody gets home${bad.length ? `: ${bad.length} not. ${bad.slice(0, 12).join('; ')}` : ''}`);
+  t.ok(!bad.length, `on foot one gets past every closed street${bad.length ? `, but not at ${bad.join('; ')}` : ''}`);
+  t.ok(!wide.length, `and a car past none${wide.length ? `, but at ${wide.join('; ')}` : ''}`);
 }
 t.done();

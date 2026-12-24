@@ -330,12 +330,15 @@ export class Vehicle {
   }
   /** Where it stood when nothing was in the way: x, z and yaw. */
   private spot: [number, number, number] = [NaN, NaN, 0];
+  /** Set to 1 by a craft that turns back at the edge of the map by itself, and counts down: then `game/edge.ts` does not turn it as well. */
+  edge = 0;
 
   private hit(v: number, n: number) { this.bump = Math.max(this.bump, Math.min(1, (Math.abs(v) * n) / 14)); }
 
   /** Move the model to match. */
   pose(dt = 0) {
     const m = this.model, R = m.root, d = this.def;
+    this.edge = Math.max(0, this.edge - dt);
     for (const f of m.flames) { const p = 0.18 + this.throttle * 0.95; f.visible = this.live && !this.grounded; f.scale.set(1, p * (0.85 + Math.random() * 0.3), 1); }
     if (d.kind === 'pack') return; // worn: the avatar carries the model
     R.position.set(this.x, this.y, this.z);
