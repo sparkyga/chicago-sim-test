@@ -2,7 +2,7 @@ import { M } from '../../game/art';
 import type { Room } from '../../render/rooms';
 import { Warm } from './furnish';
 import type { Box, Sheet } from './kit';
-import { apron, board, BRICK, cage, ceiling, COPING, gable, GALV, girder, hooded, info, IRONY, LakeKit, liftDoor, LIME, line, litter, planter, rear, rim, screen, seat, sides, signs, WHITE, type Own } from './lakeview';
+import { apron, board, BRICK, cage, ceiling, COPING, gable, GALV, girder, hooded, info, IRONY, LakeKit, lamplit, liftDoor, LIME, line, litter, planter, rear, rim, screen, seat, sides, signs, WHITE, type Own } from './lakeview';
 import type { Station } from './station';
 
 // The station house under the tracks on the south side of Wellington Avenue: a glazed hall between two brick wings, with art glass
@@ -135,6 +135,8 @@ function pavement(B: LakeKit) {
   B.floor(-29.6, -11.4, -22.9, 13.1, y, 0xc6a799, M.STONE, 0.45); D.box(-22.83, y - 0.2, 0.85, 0.16, 0.42, 24.5, 0xc9c5ba, M.CONCRETE, 'b');
   B.tiny(() => { for (const z of [-9.8, -6.2, 6.2, 9.8]) D.box(-26.2, y + 0.002, z, 6.6, 0.01, 0.24, 0x7c6a62, 0, 'b'); });
   planter(B, [-23.72, -22.95, -1.2, 1.8], y, 0.56, 7);
+  // The same across the street, with hostas in it.
+  planter(B, [-9.55, -8.3, -2.9, 1.9], 7.03, 0.42, 6);
   litter(B, -23.3, y, 7.7); litter(B, -23.3, y, -7.8);
   for (const z of [10.0, 11.2, 12.4]) { const q = (d: number, h: number) => [-27.9 + d, y + h, z]; D.tube([q(-0.36, 0), q(-0.36, 0.62), q(-0.25, 0.8), q(0, 0.88), q(0.25, 0.8), q(0.36, 0.62), q(0.36, 0)], Array(7).fill(0.03), 6, 0x24282a, 0, false); B.block([[-28.28, z - 0.04], [-27.52, z - 0.04], [-27.52, z + 0.04], [-28.28, z + 0.04]], y, y + 0.88); }
 }
@@ -142,6 +144,7 @@ function pavement(B: LakeKit) {
 export const wellington: Own = {
   kit: (p) => new LakeKit(p, 'square'),
   deck: [0xa28d74, M.PLANKS, 0xbfbfb6, WHITE],
+  lane: 1.7,
   stairs(B, st) {
     for (const s of st.plan.stairs) {
       const p = st.plan.plats[s.to], [, b] = s.up, top = st.height(p, b[3], b[4]), G = st.plan.floor, h = G + (top - G) * 0.55, z = b[1];
@@ -164,7 +167,7 @@ export const wellington: Own = {
     { const r = rear(st, p, -34); info(B, S, art.map, -34, r.y, r.z - s * 0.34, -s); }
     // Posters on the railing by the stairs, and the signs that hang from the canopy.
     for (const [x, k] of [[-27.4, 0x5b7f3a], [-23.2, 0x274a63]]) { const r = rear(st, p, x), z = r.z - s * 0.14; D.box(x, r.y + 1.15, z, 1.35, 1.5, 0.05, 0x2f3436); B.tiny(() => { D.box(x, r.y + 1.15, z - s * 0.03, 1.2, 1.35, 0.02, k); D.box(x, r.y + 1.52, z - s * 0.045, 0.95, 0.2, 0.02, 0xf3ecd8); D.box(x, r.y + 0.96, z - s * 0.045, 0.7, 0.42, 0.02, k === 0x274a63 ? 0xc9d3d6 : 0xd97b35); D.box(x, r.y + 0.62, z - s * 0.045, 0.9, 0.07, 0.02, 0xf3ecd8); }); }
-    const q = rear(st, p, -20), e = q.e + s * 1.5; S.hang(c.out[s > 0 ? 0 : 1], -20.6, q.y + 2.42, e, 1, 0, 1.15, 0.34, true); for (const u of [-0.4, 0.4]) D.beam([-20.62, q.y + 2.58, e + u], [-20.62, q.y + 2.9, e + u], 0.03, GALV);
+    const q = rear(st, p, -20), e = q.e + s * 1.05; S.hang(c.out[s > 0 ? 0 : 1], -20.6, q.y + 2.42, e, 1, 0, 1.15, 0.34, true); for (const u of [-0.4, 0.4]) D.beam([-20.62, q.y + 2.58, e + u], [-20.62, q.y + 2.9, e + u], 0.03, GALV);
     S.hang(c.lift, -37.6, q.y + 2.42, e, 1, 0, 1.0, 0.26, true); for (const u of [-0.35, 0.35]) D.beam([-37.62, q.y + 2.54, e + u], [-37.62, q.y + 2.9, e + u], 0.03, GALV);
     const [bx, by, b2] = w.button; S.hang(art.heat!, bx - 0.05, by + 0.28, b2, -1, 0, 0.42, 0.1);
   },
@@ -181,10 +184,11 @@ export const wellington: Own = {
   rooms(st, G): Room[] {
     const { a } = st.plan, box = (x0: number, x1: number, z0: number, z1: number, keep: number, level: number): Room => { const [x, z] = st.world((x0 + x1) / 2, (z0 + z1) / 2); return { x, z, a, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, y0: G - 0.3, y1: G + 3.2, color: 0xfff0d8, level, keep }; };
     // The middle with its glass front, and everything. A passing train takes one of the three lit boxes there can be: then only the wings go dark.
-    return [box(-42.1, FRONT - 0.06, -6.08, 6.03, 0.5, 0.3), box(-42.1, -29.66, -11.45, 12.9, 0.5, 0.3)];
+    return [lamplit(st, 1.6), box(-42.1, FRONT - 0.06, -6.08, 6.03, 0.5, 0.3), box(-42.1, -29.66, -11.45, 12.9, 0.5, 0.3)];
   },
   clear(g, st) {
     const q = (b: Box): [number, number][] => [[b[0], b[2]], [b[1], b[2]], [b[1], b[3]], [b[0], b[3]]].map(([x, z]) => st.world(x, z));
+    g.world.clearing(q([-10, -7.4, -3.4, 2.4]), { furniture: false, cars: false }); // the legs of the elevated track count as furniture
     g.world.clearing(q([-31, -21.6, -24, 24]), { furniture: false, cars: false });
     g.world.clearing(q([-29, -18.6, -12, 13.4]), { trees: false, furniture: false }); // no parking; the legs of the elevated track stay
   },

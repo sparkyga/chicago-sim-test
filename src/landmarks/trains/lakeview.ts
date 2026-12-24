@@ -17,6 +17,8 @@ export interface Own {
   kit(p: Plan): LakeKit;
   /** Colour and pattern of the platform floor, colours of its underside and of the steel that carries it. */
   deck: [number, number, number, number];
+  /** Widest board that hangs free between the edge and the columns of the canopy. */
+  lane?: number;
   stairs(B: LakeKit, st: Station): void;
   canopy(B: LakeKit, st: Station, p: Plat): void;
   /** Name boards, lamps, signs: whatever hangs or stands along a platform and is seen from a distance. */
@@ -24,7 +26,7 @@ export interface Own {
   furnish(B: LakeKit, st: Station, p: Plat): void;
   warm(st: Station, p: Plat): Warm;
   house(B: LakeKit, S: Sheet, st: Station, G: number): void;
-  /** Lit boxes indoors, level by day. */
+  /** Lit boxes: first the platforms, then indoors. */
   rooms(st: Station, G: number): Room[];
   /** Mapped trees and street furniture that would hide or cross it. */
   clear(g: Game, st: Station): void;
@@ -38,9 +40,20 @@ export function rear(st: Station, p: Plat, x: number) { const s = p.lo !== undef
 /** Give what was drawn since vertex `from` in one colour another one. */
 function tint(D: Shape, from: number, was: number, now: number, code = 0) { const c = D.col.a; for (let i = from * 4; i < D.v * 4; i += 4) if (((c[i] << 16) | (c[i + 1] << 8) | c[i + 2]) === was) { c[i] = now >> 16; c[i + 1] = (now >> 8) & 255; c[i + 2] = now & 255; c[i + 3] = code; } }
 
+/** Metres over which the light of the platforms fades out. */
+const SPILL = 2.4;
+/** Light of the lamps on both platforms at night. It covers their widest parts and the lift shafts, and fades out past them, so that no line
+ *  runs across a floor or a wall. `low` is how far it reaches down below the floor. */
+export function lamplit(st: Station, low: number): Room {
+  const { plats, a } = st.plan, zs = plats.flatMap((p) => p.back!.map((q) => q[1])), x0 = Math.min(...plats.map((p) => p.from)), x1 = Math.max(...plats.map((p) => p.to)), z0 = Math.min(...zs), z1 = Math.max(...zs), y = st.height(plats[0], 0, 0), [x, z] = st.world((x0 + x1) / 2, (z0 + z1) / 2);
+  return { x, z, a, hx: (x1 - x0) / 2 + SPILL, hz: (z1 - z0) / 2 + SPILL, y0: y - low, y1: y + 4.8 + SPILL, color: 0xffe6bd, level: 0, keep: 1, soft: SPILL };
+}
+
 /** Railings of galvanised pipe. Diversey fills them with diamond mesh, Wellington with upright flats and square mesh. */
 export class LakeKit extends Kit {
-  constructor(p: Plan, readonly net: 'diamond' | 'square') { super(p.x, p.z, p.a); }
+  /** Height of the station house floor: there the railings are upright steel bars. */
+  private low: number;
+  constructor(p: Plan, readonly net: 'diamond' | 'square') { super(p.x, p.z, p.a); this.low = p.floor + 0.3; }
 
   /** Like `fine`, for what nobody can make out from a few streets away. */
   tiny(f: () => void) { const a = this.draw.idx.n; this.fine(f); this.specks.push([a, this.draw.idx.n]); }
@@ -80,6 +93,12 @@ export class LakeKit extends Kit {
 
   override railing(ax: number, ay: number, az: number, bx: number, by: number, bz: number, h = 1.07, _step = 0, last = true) {
     const { draw: D, net } = this, l = Math.hypot(bx - ax, bz - az), dia = net === 'diamond', n = Math.max(1, Math.round(l / (dia ? 1.78 : 2.2))), p = (f: number, y: number) => [ax + (bx - ax) * f, ay + (by - ay) * f + y, az + (bz - az) * f];
+    if (Math.max(ay, by) < this.low) {
+      const c = 0xa7aeb0, k = Math.max(2, Math.round(l / 0.13)), t = 1.16;
+      for (const f of [0, 1]) D.beam(p(f, 0), p(f, t), 0.06, c); for (const y of [0.12, t]) D.beam(p(0, y), p(1, y), 0.045, c);
+      this.fine(() => { for (let i = 1; i < k; i++) D.beam(p(i / k, 0.12), p(i / k, t), 0.022, c); });
+      this.fence(ax, az, bx, bz, ay - 0.12, ay + t); return;
+    }
     for (let i = 0; i < n + (last ? 1 : 0); i++) { const q = p(i / n, 0); this.stamp(`post ${h}`, (S) => { if (dia) S.beam([0, 0, 0], [0, h, 0], 0.07, GALV); else S.cyl(0, 0, 0, h + 0.05, 0.045, 0.045, 6, GALV); }, q[0], q[1], q[2]); }
     D.tube([p(0, h), p(1, h)], dia ? [0.05, 0.05] : [0.038, 0.038], 6, GALV);
     this.fine(() => D.quad(p(0, 0.15), p(1, 0.15), p(1, h - 0.06), p(0, h - 0.06), PALE, dia ? M.CHAINLINK : M.MESH, true));

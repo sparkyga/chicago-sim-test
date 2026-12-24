@@ -2,7 +2,7 @@ import { M } from '../../game/art';
 import type { Room } from '../../render/rooms';
 import { Warm } from './furnish';
 import type { Box, Sheet } from './kit';
-import { apron, board, BRICK, cage, ceiling, COPING, gable, GALV, girder, gooseneck, info, IRONY, LakeKit, liftDoor, LIME, line, litter, PALE, plate, planter, rear, rim, roof, screen, seat, sides, signs, WHITE, type Own } from './lakeview';
+import { apron, board, BRICK, cage, ceiling, COPING, gable, GALV, girder, gooseneck, info, IRONY, LakeKit, lamplit, liftDoor, LIME, line, litter, PALE, plate, planter, rear, rim, roof, screen, seat, sides, signs, WHITE, type Own } from './lakeview';
 import type { Station } from './station';
 
 // The station house on the south side of Diversey Parkway with a brick lift shaft at each corner, and the old one of 1900 across the
@@ -138,7 +138,7 @@ function pavement(B: LakeKit) {
 
 /** Bus stop west of the front: a dark shelter with a vaulted roof and a lit poster, and the sign at the kerb. */
 function busStop(B: LakeKit) {
-  const D = B.draw, y = 6.7, x0 = 9.28, x1 = 10.42, z0 = -18.6, z1 = -14.9, c = 0x24292c;
+  const D = B.draw, y = 6.7, x0 = 9.28, x1 = 10.42, z0 = -17.55, z1 = -13.85, c = 0x24292c;
   for (const z of [z0, (z0 + z1) / 2, z1]) for (const x of [x0, x1]) { if (x === x1 && z === (z0 + z1) / 2) continue; D.box(x, y + 1.18, z, 0.09, 2.4, 0.09, c, 0, 'tb'); B.post(x, z, 0.07, y - 0.2, y + 2.3); }
   B.pane(x0, z0, x0, z1, y + 0.18, y + 2.2); D.box(x0, y + 0.2, (z0 + z1) / 2, 0.06, 0.06, z1 - z0, c);
   const arc = [[-0.14, 2.32], [0.18, 2.58], [0.62, 2.66], [1.06, 2.58], [1.38, 2.32]].map(([d, h]) => [x0 + d - 0.05, y + h]);
@@ -146,7 +146,8 @@ function busStop(B: LakeKit) {
   for (const z of [z0 - 0.19, z1 + 0.19]) D.quad([arc[0][0], y + 2.28, z], [arc[4][0], y + 2.28, z], [arc[3][0], y + 2.58, z], [arc[1][0], y + 2.58, z], c, 0, true);
   D.box((x0 + x1) / 2, y + 1.2, z0, 1.05, 1.9, 0.16, c); for (const e of [0.09, -0.09]) D.box((x0 + x1) / 2, y + 1.2, z0 + e, 0.88, 1.66, 0.01, e > 0 ? 0xdfe6df : 0xe8d9a8, M.SIGN); D.box((x0 + x1) / 2, y + 1.36, z0 + 0.1, 0.6, 0.7, 0.01, 0x3f7f6a, M.SIGN); B.block([[x0, z0 - 0.1], [x1, z0 - 0.1], [x1, z0 + 0.1], [x0, z0 + 0.1]], y - 0.2, y + 2.2);
   D.box(x0 + 0.24, y + 0.48, (z0 + z1) / 2 + 0.3, 0.32, 0.05, 2.2, 0x7d8588); for (const e of [-0.8, 0.8]) D.box(x0 + 0.22, y + 0.24, (z0 + z1) / 2 + 0.3 + e, 0.05, 0.46, 0.05, c); B.block([[x0 + 0.05, z0 + 1.0], [x0 + 0.4, z0 + 1.0], [x0 + 0.4, z1 - 0.4], [x0 + 0.05, z1 - 0.4]], y, y + 0.5);
-  D.cyl(10.42, -13.75, y - 0.2, y + 2.95, 0.035, 0.035, 6, 0x9aa2a5); D.box(10.42, y + 2.6, -13.75, 0.04, 0.66, 0.42, 0x2f6fb0); D.box(10.42, y + 2.12, -13.75, 0.04, 0.26, 0.42, 0xf1f1ec); B.post(10.42, -13.75, 0.06, y - 0.2, y + 2.9);
+  // The sign stands between two planters.
+  const sx = 10.75, sz = -8.1; D.cyl(sx, sz, y - 0.2, y + 2.95, 0.035, 0.035, 6, 0x9aa2a5); D.box(sx + 0.05, y + 2.6, sz, 0.04, 0.66, 0.42, 0x2f6fb0); D.box(sx + 0.05, y + 2.12, sz, 0.04, 0.26, 0.42, 0xf1f1ec); B.post(sx, sz, 0.06, y - 0.2, y + 2.9);
 }
 
 /** The station house of 1900: dark brick and terra cotta under the tracks on the north side of the street, long out of use. */
@@ -218,7 +219,7 @@ export const diversey: Own = {
     for (const x of [-19.95]) { const r = rear(st, p, x); info(B, S, art.map, x, r.y, r.z - s * 0.34, -s); }
     // The way out, on the roof over the head of the stairs, and the lift.
     const r = rear(st, p, -23), z = s * (s > 0 ? 10.02 : 10.62); D.box(-22.75, r.y + 2.34, z, 1.2, 0.38, 0.05, 0x15181a); S.hang(c.out[s > 0 ? 0 : 1], -22.75, r.y + 2.34, z - s * 0.03, 0, -s, 1.15, 0.34);
-    D.box(-23.56, r.y + 2.28, s * 11.45, 0.04, 0.37, 0.82, 0xd8d6cf); S.hang(c.exit, -23.59, r.y + 2.28, s * 11.45, -1, 0, 0.8, 0.35); S.hang(c.exit, -23.53, r.y + 2.28, s * 11.45, 1, 0, 0.8, 0.35);
+    D.box(-23.56, r.y + 2.28, s * 11.45, 0.04, 0.37, 0.82, 0xd8d6cf); S.hang(c.exit, -23.59, r.y + 2.28, s * 11.45, -1, 0, 0.8, 0.35);
     const l = rear(st, p, 0.6); for (const x of [0.46, 3.84]) S.hang(c.lift, x, l.y + 2.62, s * 9.4, x < 2 ? -1 : 1, 0, 1.0, 0.26);
     const [bx, by, bz] = new Shelter(st, p).button; S.hang(art.heat!, bx - 0.05, by + 0.28, bz, -1, 0, 0.42, 0.1);
   },
@@ -232,12 +233,12 @@ export const diversey: Own = {
     B.floor(-1.72, -12.9, 7.5, 12.3, G, 0xb3b2a5, M.FABRIC, 0.55); for (const [a, b, c, d] of st.plan.yard) B.floor(a, c, b, d, G, 0xb0aca2, M.CONCRETE, 0.55);
     front(B, S, st, G); body(B, S, st, G); shaft(B, EAST, 'r'); shaft(B, WEST, 'l'); pavement(B); busStop(B); old(B); ring(B);
   },
-  rooms(st, G): Room[] { const { a } = st.plan, [x, z] = st.world(2.9, -0.3); return [{ x, z, a, hx: 4.4, hz: 12.4, y0: G - 0.3, y1: G + 3.5, color: 0xfff0d6, level: 0.3, keep: 0.42 }]; },
+  rooms(st, G): Room[] { const { a } = st.plan, [x, z] = st.world(2.9, -0.3); return [lamplit(st, 2.37 /* down to the pale strip round the shafts */), { x, z, a, hx: 4.4, hz: 12.4, y0: G - 0.3, y1: G + 3.5, color: 0xfff0d6, level: 0.3, keep: 0.42 }]; },
   clear(g, st) {
     const q = (b: Box): [number, number][] => [[b[0], b[2]], [b[1], b[2]], [b[1], b[3]], [b[0], b[3]]].map(([x, z]) => st.world(x, z));
     g.world.clearing(q([-3, 11.6, -26, 26]), { furniture: false, cars: false }); // trees that would hide the shafts
-    g.world.clearing(q([-6.9, 7, 12.5, 17.6]), {});
+    g.world.clearing(q([-6.9, 7, 12.5, 17.6]), { furniture: false });
     g.world.clearing(q([7, 13.2, -19.4, 13.6]), { trees: false });
-    g.world.clearing(q([27.4, 38, -7.5, 5.4]), {});
+    g.world.clearing(q([27.4, 38, -7.5, 5.4]), { furniture: false }); // not the furniture: the legs of the elevated track count as that
   },
 };

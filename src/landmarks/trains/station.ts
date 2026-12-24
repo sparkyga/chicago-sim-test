@@ -169,7 +169,7 @@ export class Station {
       // Just inside the glass: panes on the very edge would flicker between lit and dark.
       { x: hx, z: hz, a: plan.a, hx: (h[1] - h[0]) / 2 - 0.06, hz: (h[3] - h[2]) / 2 - 0.06, y0: G - 0.3, y1: G + 3.7, color: 0xffeed2, level: 0.3, keep: plan.house.hall ? 0.9 : 0.55 },
     ];
-    if (own) pads.splice(1, 1, ...own.rooms(this, G));
+    if (own) pads.splice(0, 2, ...own.rooms(this, G));
     const extra = B.meshes(S), root = B.group(...extra), lod = B.lod();
     return { root, rooms: pads, update: (_, d) => { lod?.(d); const n = U.uNight.value; pads.forEach((r, i) => { r.level = i ? 0.22 + 0.42 * n : 0.62 * n; }); for (const m of extra) m.visible = d < 260; } };
   }
@@ -185,8 +185,8 @@ export class Station {
     // Station house: gates, machines, and at Belmont a booth.
     for (const q of plan.gates ?? []) fareGates(B, q, G);
     const across = plan.gates?.length === 1 ? plan.gates[0].a[0] : null, m = plan.machines ?? (across !== null ? [[(fx + across) / 2, z0 + 0.42, 0, 1], [(fx + across) / 2, z1 - 0.42, 0, -1]] : [[bx + f * 0.42, zc - 1.2, f, 0], [bx + f * 0.42, zc + 1.2, f, 0]]);
-    for (const [x, z, dx, dz] of m) fareMachine(B, x, z, dx, dz, G, new THREE.Color(color).getHex());
-    if (plan.booth) booth(B, plan.booth, G, new THREE.Color(color).getHex());
+    for (const [x, z, dx, dz] of m) fareMachine(B, x, z, dx, dz, G, new THREE.Color(color).getHex(), !!own);
+    if (plan.booth) booth(B, plan.booth, G, new THREE.Color(color).getHex(), !!own);
     // Minutes to the next trains, hung by the stairs.
     plan.plats.forEach((p, i) => this.gantry(B, p, i, 6.4, (x, y, z, w) => { for (const e of [1, -1]) boards.sheet.hang(boards.cells[i], x + e * 0.06, y, z, e, 0, w, w * 0.189); B.draw.box(x, y, z, 0.1, w * 0.189 + 0.066, w + 0.1, 0x14181a); }));
     boards.mesh = boards.sheet.mesh(1);
@@ -350,7 +350,7 @@ export class Station {
       if (!roof && !island) x += d * ([0, 0.7, 1.4].find((e) => wide(x + d * e) < 3.2) ?? 0);
       if (seen.some((v) => Math.abs(v - x) < 9)) continue;
       seen.push(x);
-      const [a, b] = this.span(p, x), room = b - a - 0.3, w = island ? 2.3 : Math.min(2.3, room - 0.4), inset = Math.min(1.75, room - w / 2), z = island ? (a + b) / 2 : s > 0 ? a + inset : b - inset, y = this.height(p, x, z), D = B.draw;
+      const [a, b] = this.span(p, x), room = b - a - 0.3, lane = this.own?.lane, w = island ? 2.3 : Math.min(2.3, room - 0.4, lane ?? 9), inset = lane ? 0.2 + w / 2 : Math.min(1.75, room - w / 2), z = island ? (a + b) / 2 : s > 0 ? a + inset : b - inset, y = this.height(p, x, z), D = B.draw;
       put(x, y + 2.62, z, w);
       for (const e of [0.2 - w / 2, w / 2 - 0.2]) D.beam([x, y + 2.8, z + e], [x, y + (roof ? 3.2 : 2.85), z + e], 0.05, this.steel);
       if (roof) continue;
