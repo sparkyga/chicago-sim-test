@@ -44,6 +44,8 @@ export function lincoln(k: Kit) {
   const n = 8, a = 11, w = 4.7; face(S, x, a - n * w - 0.6, a + 0.6, 4.7, 14.2, 0x3a3f42, G); for (let j = 0; j <= n; j++) S.box(0.22, 9.4, a - j * w, 0.44, 9.6, 1.5, 0xbcb39f, CUT, 'k'); for (const y of [7.6, 10.8]) S.box(0.1, y, a - (n * w) / 2, 0.14, 0.5, n * w, 0x5b5247, 0, 'k');
   // New floors, set back.
   const at = (q: number[][]) => q.map(([X, Z]) => { const [u, , v] = p.local(X, 0, Z); return [u, v] as [number, number]; }); volume(p, at([[-1527, -2137], [-1525.6, -2093], [-1514, -2093.5], [-1499, -2108], [-1521, -2137]]), 14.6, 18.2, 0xc9c5b8, 0, { parapet: 0.2 }); volume(p, at([[-1526.7, -2136], [-1526.2, -2122], [-1512, -2122], [-1519, -2136]]), 18, 21.2, 0xc9c5b8, 0, { parapet: 0.2 });
+  // The map has a light shaft in the roof here, half under the new floors: a lid on it, or people fall in and stay there.
+  volume(p, at([[-1527, -2107.1], [-1524.9, -2108.7], [-1526.4, -2111.7], [-1528.7, -2110]]), 11.4, 15.42, 0xc9c5b8, 0, { parapet: 0 });
   const s = k.wall(-1488.6, -2113.58, -1526.11, -2149.38); blade(s, 'LOFTS', { z: 14, y: 5.6, h: 5.4, d: 1.9, body: 0x2a2724, css: '#efe9da', color: '#8c2420' });
 }
 
