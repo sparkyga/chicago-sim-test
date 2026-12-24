@@ -23,7 +23,6 @@ import { LINCOLN, WAVELAND } from '../../src/landmarks/hawk/places';
 import { U } from '../../src/render/materials';
 import { Frame, YARDS } from '../../src/landmarks/strikeout/places';
 import { PLACES as NETS } from '../../src/landmarks/volley/court';
-import { CHAIR, CHAIRS as ROW, builder as laundry } from '../../src/landmarks/dryer/plan';
 import { HUT } from '../../src/landmarks/wieners/rush/place';
 import { PLATFORM } from '../../src/landmarks/wrigley/plan';
 import { dice, pause, THREE } from './boot.mjs';
@@ -387,5 +386,4 @@ export const SCENES = {
   async ninth(s) { await take(s, 'The ninth', 536, -3847, { r: 2 }); s.run(3); return { length: 2 }; },
   async upperdeck(s) { const [x, z] = at(PLATFORM.k, 0.5); await take(s, 'Ten balls at the flags', x, z, { y: PLATFORM.y + 0.1, r: 2 }); s.run(3); return { length: 2 }; },
   async nightshift(s) { s.conditions.time = new Date('2026-06-21T01:00:00-05:00'); const [x, , z] = HUT.world(1.35, 0, -8.95); await fresh(s, x, z); s.run(1); await take(s, 'Put on the paper hat', x, z, { r: 1.2 }); s.run(5); return { length: 2 }; },
-  async dryer(s) { const [x, y, z] = laundry().world(CHAIR.x - 0.75, 0, ROW[3]); await take(s, 'Sit down', x, z, { y: y + 0.4, r: 1 }); s.run(6); return { length: 2 }; },
 };
