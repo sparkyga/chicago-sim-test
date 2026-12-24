@@ -47,7 +47,7 @@ Scores are mine, 0 to 10, from pictures of ours beside photos of the real place.
 
 ## How it was measured
 
-Fronts were not drawn by eye. Named lines of a photo go into a small solver that returns metres, and the survey heights of the map are the second witness. Typical error 1 to 2 pixels. The solver is `.v2/tools/elev.py`, with a guide at its top: it works for any crooked photo, for overhangs, and for corners with two fronts. For the massacre lawn the spot of the photographer was worked out from the houses behind it. It turned out to be the south fence, not Clark Street, and the parking lot had been six metres off.
+The fronts are measured, not drawn by eye. Named lines of a photo go into a small solver that returns metres, and the survey heights of the map are the second witness. Typical error 1 to 2 pixels. The solver is `.v2/tools/elev.py`, with a guide at its top: it works for any crooked photo, for overhangs, and for corners with two fronts. For the massacre lawn the spot of the photographer was worked out from the houses behind it. It turned out to be the south fence, not Clark Street, and the parking lot had been six metres off.
 
 ## Decisions
 
@@ -61,20 +61,20 @@ Fronts were not drawn by eye. Named lines of a photo go into a small solver that
 
 ## Tests
 
-Full run on `38cdd3a`, with the common branch of 07:00 UTC in it (trees, gardens, music):
+Full run on `696009d`, with the common branch of 07:00 UTC in it (trees, gardens, music); what was red there ran again on `38cdd3a`:
 
 - `tsc` clean, data test passed, headless suites 60 of 60, browser suites 61 of 69.
 - Seven of the eight red browser suites fail with the same message on the common branch without my work: `animals`, `murmur` and `sound` (the stand-in for audio had no `createMediaElementSource`), `beachhouse`, `hands`, `jobs` and `rides` (a song that is broken off counts as an error).
 - The eighth, `skyline`, is mine: see "Cost".
 - When everything ran at once on four cores, eight more suites failed or crashed: `batting`, `courts`, `continue`, `sidewalk`, `terrain`, `green`, `fishing` and `benches`. The first seven passed alone, on my state. `benches` was a real fault: a clearing at the student center had swallowed a mapped bench. It is back, 14 of 14.
 
-@@LAST@@
+After the last merges my tree is the common branch of 08:39 UTC plus this report, its pictures and a faster check, so whatever is red there is red on the common branch. Around my work: `exteriors` 22 of 22, `fit` 23 of 23, `places` 5 of 5, `trains-cost` 3 of 3, headless `stoops`, `fronts`, `city`, `visit`, `people`, `pins`, `grid`, `kit` and `halls` all passed. Red, and not from here: `skyline` (209,490 triangles round the Hamilton statue, 46 draw calls at the Cortland Street bridge), `trains` (a door gap of 13 cm), headless `benches` (26 benches where nobody gets) and `green` (yards that reach onto the new streets).
 
-New checks: light pools only after dark; houses stay in the picture while they are built again; the red maple on Dearborn is bare in winter; trees planted by a landmark come and go with it (`exteriors`, 22 of 22). Headless suite `stoops`, 5 of 5: steps and thresholds of nine doors, nobody walks through the walls, drawn paving carries, nineteen chimneys.
+New checks: light pools only after dark; houses stay in the picture while they are built again; the red maple on Dearborn is bare in winter; trees planted by a landmark come and go with it (all in `exteriors`). Headless suite `stoops`, 5 of 5: steps and thresholds of nine doors, nobody walks through the walls, drawn paving carries, nineteen chimneys.
 
 Changed check: the sign check of `exteriors` counted every hidden mesh as an unpainted sign. Now it counts signs, because neon and light pools are hidden by day on purpose.
 
-By eye: 32 fixed views after each merge, twelve places in deep snow, four in summer, October and snow, the night sheet, and one search for plants that grow through my paving (45 in the parking lot on Clark, now none).
+By eye: 32 fixed views after the last three merges, twelve places in deep snow, four in summer, October and snow, the night sheet, and one search for plants that grow through my paving (45 in the parking lot on Clark, now none).
 
 ## Cost
 
@@ -82,9 +82,9 @@ Quiet machine, one group each. Budget: 150,000 triangles, 40 draw calls, 25 ms t
 
 - Largest: St. Michael 31,956 triangles, Second City 25,870, Archbishop's House 20,640, Germania Club 20,218, Fifteen Fifty 19,294, Ambassador 19,050. The median of my 28 groups is 11,100. Two to five draw calls each.
 - Built in 0.3 to 12.7 ms, updated in at most 0.02 ms.
-- The seven groups round the Latin School were cut from 125,846 to 97,400 triangles, Second City from 33,052 to 25,870. In 24 pictures before and after, at most 1.2 % of the pixels changed, all of them edges of window bars and hedges.
+- The seven groups round the Latin School were cut from 125,846 to 97,400 triangles, Second City from 33,052 to 25,870. In 24 pictures before and after, at most 1.2 % of the pixels changed: edges of window bars and hedges, the shade of a curtain.
 
-**`skyline` adds up all groups within 300 metres.** Its limits were 40,000 triangles and 12 draw calls, from the time when exteriors were signs and statues. The corner of Clark and North Avenue has 138,690 and 32. I left the check alone. It passes now because landmarks-west has raised the limits to the budget of `docs/building.md` (150,000 and 40).
+**`skyline` adds up all groups within 300 metres.** Its limits were 40,000 triangles and 12 draw calls, from the time when exteriors were signs and statues. The corner of Clark and North Avenue has 138,690 and 32. I left the check alone. With landmarks-west its limits went up to the budget of `docs/building.md` (150,000 and 40), and this corner is inside them.
 
 landmarks-north solves the same problem at the root: its kit does not draw pieces narrower than a pixel and a half, and its version of the check keeps 40,000 and 12 but counts only what is drawn. I tried my work on it in a scratch merge: 60,421 triangles and 27 draw calls at the fullest place. So its kit is worth having, and its limits would be red here. 75,000 and 30 would hold.
 
@@ -107,7 +107,7 @@ What a whole picture costs at that corner, shadows included: 1.75 million triang
 
 - `exteriors/openings.ts`: `pierced` draws a wall with real holes and their sides, `glazed` fills one (bars, shades, lit windows), `face` gives any wall its own frame for drawing, boards, solids and light, `bead` is a ball of eight faces.
 - `exteriors/floods.ts`: `floods(k, p, pools)`, light on walls after dark, one draw call for each group, none by day.
-- `exteriors/trees.ts`: `trees(k, spots, kind)` plants real trees of the grove for as long as a landmark is there, without a draw call. `redMaple`, `potted`.
+- `exteriors/trees.ts`: `trees(k, spots, kind)` plants trees of a chosen kind for as long as a landmark is there, without a draw call (`g.world.plant` is for trees that always stand). `redMaple`, `potted`.
 - `pave`, `path` and `apron` in `exteriors/arches.ts` lay a floor as well: feet stand on it and no plant comes up through it.
 - `clearWall(..., { bare: true })` takes windows, doors and cornices off a mapped wall that is covered. `g.world.cut(x, z)` without a height removes a mapped building.
 - `k.gone.push(...)` in an exterior group: what to put away when the group goes.
