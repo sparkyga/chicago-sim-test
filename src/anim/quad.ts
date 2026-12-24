@@ -150,7 +150,7 @@ export class Quad {
     const amp = (go * (1 - leap)) / T, yh = clamp((S.ahead[2] - S.ahead[3]) * amp * m.sway * 1.6, -0.25, 0.25), yc = clamp((S.ahead[0] - S.ahead[1]) * amp * m.sway * 1.6, -0.25, 0.25);
     const rh = clamp((S.load[3] - S.load[2]) * m.roll * go * (1 - leap), -0.2, 0.2) + q.cock * 0.045, rc = clamp((S.load[1] - S.load[0]) * m.roll * go * (1 - leap), -0.2, 0.2);
     const wob = this.shake > 0 ? Math.sin(this.t * 44) * Math.min(1, this.shake * 3) * 0.16 : 0; this.shake = Math.max(0, this.shake - dt);
-    const aH = a - this.bend * 0.7 + yh, aC = a + this.bend * 0.7 + yc, breath = Math.sin(this.t * (1.5 + 2.4 * Math.min(1, 0.12 / T) + 3 * run)) * (0.010 + 0.012 * run);
+    const swim = wet * Math.sin(this.paddle * TAU), aH = a - this.bend * 0.7 + yh - 0.07 * swim, aC = a + this.bend * 0.7 + yc + 0.05 * swim, breath = Math.sin(this.t * (1.5 + 2.4 * Math.min(1, 0.12 / T) + 3 * run)) * (0.010 + 0.012 * run);
     const f0 = hipF + (D0 - D) / 2, f1 = hipF + (D0 + D) / 2;
     // Nobody can lift the hips farther than the legs that stand will go.
     let low = 1e9, lowC = 1e9;
@@ -166,7 +166,7 @@ export class Quad {
     if (q.seat > 0.001) { let y = hy; for (let e = 0; e < 4; e++) { const w = slope(y) - tilt0 + arch, c = Math.cos(w), n = Math.sin(w); let d = 0; for (const u of k.rump) d = Math.max(d, -(u[0] * n + u[1] * c)); y = this.gh + d * s; } hy = mix(hy, y, q.seat); }
     const tl = slope(hy), tr = tl - tilt0;
     const X0 = ca * f0 + sa * lat, Z0 = -sa * f0 + ca * lat, Y0 = hy - Y, fx = f0 + reach * Math.cos(tl), X1 = ca * fx + sa * lat, Y1 = Y0 + reach * Math.sin(tl), Z1 = -sa * fx + ca * lat;
-    const pH = tr + arch, pC = tr - arch * 0.85, rH = q.roll + rh + wob, rC = q.roll * 0.8 + rc - wob;
+    const pH = tr + arch, pC = tr - arch * 0.85, rH = q.roll + rh + wob - 0.05 * swim, rC = q.roll * 0.8 + rc - wob + 0.07 * swim;
     P.set(k.body, X0, Y0, Z0, pH, aH, rH); P.set(k.chest, X1, Y1, Z1, pC, aC, rC);
     { // The small of the back lies on a curve that leaves the hips and meets the ribs in their own directions.
       const u = LOIN, L = Math.hypot(D0, dy0), cx = Math.cos(tilt0), cyy = Math.sin(tilt0), h1 = (((u - 2) * u + 1) * u) * L, h2 = ((u - 1) * u * u) * L, w = u * u * (3 - 2 * u), d1 = ((3 * u - 4) * u + 1) * L, d2 = (3 * u - 2) * u * L, e1 = 6 * u * (1 - u);
@@ -253,7 +253,7 @@ export class Quad {
       R.fx = mix(R.fx, x, hand); R.fy = mix(R.fy, y, hand); R.fz = mix(R.fz, z, hand); R.fold *= 1 - hand;
     }
     if (wet > 0.01) { // hands reach ahead and pull back, hind legs follow more loosely
-      const p = (this.paddle + (i % 2 ? 0.5 : 0) + (fore ? 0 : 0.3)) % 1, A = p * TAU, r = far, x = (fore ? 0.42 : 0.22) * Math.cos(A) + (fore ? 0.18 : -0.35), y = -0.66 + 0.2 * Math.max(0, -Math.sin(A)); P.way(B, x, y, 0.06 * (i % 2 ? -1 : 1));
+      const p = (this.paddle + (i % 2 ? 0.5 : 0) + (fore ? 0 : 0.3)) % 1, A = p * TAU, r = far, x = (fore ? 0.42 : 0.13) * Math.cos(A) + (fore ? 0.18 : -0.50), y = (fore ? -0.66 : -0.54) + 0.2 * Math.max(0, -Math.sin(A)); P.way(B, x, y, 0.06 * (i % 2 ? -1 : 1));
       R.fx = mix(R.fx, R.hx + P.x * r, wet); R.fy = mix(R.fy, R.hy + P.y * r, wet); R.fz = mix(R.fz, R.hz + P.z * r, wet); f = mix(f, -0.7 - 0.5 * Math.sin(A), wet);
     }
     if (kick > 0.001) { // behind the ear, back and forth

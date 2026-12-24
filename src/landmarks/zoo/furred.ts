@@ -172,7 +172,7 @@ export function beaver(fine = 1): Breed {
 export function seal(hex = 0x85898b, fine = 1): Breed {
   const m = new Model(fine), F: Frame = { legs: [], tall: 0.2, mid: [0, 0] }, low = shade(hex, 0xe2ddd0, 0.6), fur = (_x: number, _y: number, _z: number, _nx: number, ny: number) => shade(hex, low, sat(-ny * 1.1));
   m.joint('body', 'root', 0, 0).joint('rear', 'body', -0.4, 0).joint('flip', 'rear', -0.76, 0).joint('neck', 'body', 0.4, 0.01).joint('head', 'neck', 0.6, 0.05);
-  m.loft([['flip', 0], ['rear', 2], ['rear', 3], ['body', 4], ['body', 5], ['neck', 6.5], ['head', 8]], row([[-0.86, 0, 0.03, 0.03], [-0.78, 0, 0.052, 0.05], [-0.62, 0, 0.095, 0.09], [-0.4, 0, 0.16, 0.15], [-0.1, 0, 0.22, 0.205], [0.18, 0, 0.22, 0.21], [0.4, 0.01, 0.17, 0.168], [0.55, 0.035, 0.12, 0.122], [0.64, 0.052, 0.1, 0.1]]), 12, hex, COAT.SPOT, { paint: fur });
+  m.loft([['flip', 0], ['rear', 2], ['rear', 3], ['body', 4], ['body', 5], ['neck', 6.5], ['head', 8]], row([[-0.86, 0, 0.03, 0.03], [-0.78, 0, 0.052, 0.05], [-0.62, 0, 0.095, 0.09], [-0.4, 0, 0.16, 0.15], [-0.1, 0, 0.22, 0.205], [0.18, 0, 0.22, 0.21], [0.4, 0.01, 0.168, 0.166], [0.55, 0.035, 0.118, 0.12], [0.655, 0.056, 0.088, 0.086]]), 12, hex, COAT.SPOT, { paint: fur });
   const skull = row([[0.56, 0.06, 0, 0], [0.585, 0.062, 0.07, 0.07], [0.66, 0.07, 0.1, 0.095], [0.74, 0.063, 0.09, 0.083], [0.81, 0.045, 0.066, 0.056], [0.86, 0.036, 0.045, 0.038], [0.878, 0.034, 0, 0]]);
   m.loft('head', skull, 11, hex, COAT.SPOT, { paint: (x, y) => (x > 0.8 && y < 0.055 ? low : hex) });
   m.ball('head', 0.868, 0.056, 0, 0.012, 0.014, 0.02, 6, 0x151313, COAT.EYE);

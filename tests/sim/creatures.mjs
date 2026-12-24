@@ -1,8 +1,7 @@
 // What tests/tools/creatures.mjs draws, and the numbers the suite `gaits` checks.
 import { KINDS } from '../../src/landmarks/zoo/kinds';
 import { bonesOf, Body, isBird } from '../../src/landmarks/zoo/body';
-import { bearing } from '../../src/anim/poise';
-import { birdAct, going, stance } from '../../src/landmarks/zoo/stances';
+import { birdAct, going, perch, stance } from '../../src/landmarks/zoo/stances';
 import { MANNERS } from '../../src/landmarks/zoo/manners';
 import { greet, LONG, salute } from '../../src/landmarks/zoo/life';
 import { Bird, Critter } from '../../src/landmarks/animals/moves';
@@ -84,7 +83,7 @@ function town(name0, what, n) {
 }
 const REACH = { giraffe: 5.2, camel: 3.4, rhino: 3.9, ostrich: 2.9, grevy: 3.5, zebra: 3.1, deer: 3.2, lion: 3.4, polar: 2.9, cow: 3.3, bear: 2.3, kangaroo: 2.6, gorilla: 2, pony: 2.5, chimp: 1.4, wolf: 2, dog: 2, goat: 1.7, flamingo: 1.6, pig: 1.7, macaque: 0.95, otter: 1.8, beaver: 1.3, penguin: 0.85, chicken: 0.7, swan: 1.8, seal: 2.4 };
 const HIGH = { giraffe: 0.95, camel: 0.72, ostrich: 0.88, flamingo: 0.9, penguin: 0.86, chicken: 0.72, grevy: 0.76, zebra: 0.78, deer: 0.9, pony: 0.8, gorilla: 0.9, chimp: 0.85, macaque: 0.85, rhino: 0.5, lion: 0.55, kangaroo: 0.68 };
-const posture = (A, a) => { const [act, at = 0] = a.split('+'); return (t, q) => ({ ...(q ? ((q.rests = act === 'sleep'), {}) : {}), want: isBird(A.name) ? bearing(birdAct(A.way, act, A.name), 40 + +at + t, A.bones, 1, A.name !== 'chicken', A.name === 'swan', A.name === 'flamingo') : stance(A.way, act, A.bones, 40 + +at + t, A.sits) }); };
+const posture = (A, a) => { const [act, at = 0] = a.split('+'); return (t, q) => ({ ...(q ? ((q.rests = act === 'sleep'), {}) : {}), want: isBird(A.name) ? perch(birdAct(A.way, act, A.name), A.name, 40 + +at + t, A.bones, 1, A.name === 'swan') : stance(A.way, act, A.bones, 40 + +at + t, A.sits) }); };
 export function rows(spec, n) {
   const [kind, what] = spec.split(':'); if (kind.split('#')[0] in CITY) return town(kind, what, n);
   const A = animal(kind), reach = REACH[kind], high = reach * (HIGH[kind] ?? 0.62), low = reach * 0.06, cell = { n, reach, high, low, names: isBird(kind) ? ['R', 'L'] : undefined };
@@ -97,6 +96,7 @@ export function rows(spec, n) {
   }
   if (what[0] === '~') { const act = what.slice(1).split('@')[0], T = +(what.split('@')[1] ?? 2), F = quad(A, posture(A, act), T, { warm: 5 }); return { ...cell, title: `${kind} ${act}, ${T} s`, frames: F, trail: false, bars: false, dots: false }; }
   if (what[0] === '>') { const back = what.endsWith('<'), act = what.slice(1).replace('<', ''), T = 3.2, W = posture(A, act), F = quad(A, (t, q) => ((back ? t < 0 : t > 0) ? W(t, q) : { want: {} }), T, { warm: 5 }); return { ...cell, title: `${kind} ${back ? 'gets up from' : 'goes to'} ${act}`, frames: F, trail: false, bars: false, dots: false }; }
+  if (name === 'swim' && KINDS[kind].float !== undefined) { const w = KINDS[kind].float, F = quad(A, (t, q) => { q.afloat = true; return { v, want: { neck: 0.25, head: 0.12, dip: 0 } }; }, 2.4); for (const f of F) { f.feet = []; f.water = w; } return { ...cell, title: `${kind} swims ${v} m/s, water ${w} m above its feet`, frames: F, trail: false, bars: false, dots: false, low: reach * 0.25, ground: w }; }
   if (name === 'turn') { const F = quad(A, () => ({ spin: v }), 3 / Math.max(1, v)); return { ...cell, title: `${kind} turns ${v} rad/s`, note: report(F), frames: F, trail: false }; }
   const F = quad(A, () => ({ v, want: isBird(A.name) ? {} : going(A.way, v > 2) }), 3), T = 1 / F[0].rate;
   return { ...cell, title: `${kind} ${name} ${v} m/s`, note: report(F), frames: F, to: Math.min(F.length - 1, Math.round(T * 120)), loop: true, beat: 0.1 };

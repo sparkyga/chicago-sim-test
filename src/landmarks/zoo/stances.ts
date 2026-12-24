@@ -1,4 +1,5 @@
-import type { FowlAct } from '../../anim/poise';
+import type { Bearing, FowlBones } from '../../anim/fowl';
+import { bearing, type FowlAct } from '../../anim/poise';
 import type { Manner, Stance } from '../../anim/quad';
 import type { Skeleton } from '../../anim/skeleton';
 import { sat, smooth } from '../../anim/steps';
@@ -52,4 +53,10 @@ export const going = (way: Way, fast: boolean): Partial<Stance> => (way !== 'hop
 export function birdAct(way: Way, act: Act, kind: string): FowlAct {
   if (act === 'graze') return way === 'swan' ? 'dabble' : kind === 'flamingo' ? 'filter' : 'peck';
   return act === 'preen' || act === 'sleep' || act === 'one' ? act : 'stand';
+}
+/** What a bird of the zoo holds at a moment of that. Two of them sleep in a way of their own: a penguin on its feet with the bill on its breast, an ostrich on the ground with its neck up. */
+export function perch(act: FowlAct, kind: string, t: number, k: FowlBones, side: number, afloat: boolean): Partial<Bearing> {
+  if (act === 'sleep' && kind === 'penguin') return { hx: 0.03, hy: -0.10 + 0.01 * Math.sin(t * 0.9), pitch: -0.42 };
+  if (act === 'sleep' && kind === 'ostrich') return { sit: 0.95, hx: 0.05, hy: -0.28 + 0.02 * Math.sin(t * 0.9), pitch: -0.2 };
+  return bearing(act, t + side, k, side, kind !== 'chicken', afloat, kind === 'flamingo');
 }

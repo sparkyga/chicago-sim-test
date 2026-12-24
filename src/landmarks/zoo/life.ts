@@ -6,7 +6,7 @@ import { Seal } from '../../anim/seal';
 import type { Skeleton } from '../../anim/skeleton';
 import type { Body } from './body';
 import type { Beast } from './rig';
-import { birdAct, going, stance, type Act, type Way } from './stances';
+import { birdAct, going, perch, stance, type Act, type Way } from './stances';
 import { VOICES, type Voice } from './voices';
 
 export type P2 = [number, number];
@@ -167,7 +167,8 @@ export class Animal {
   private mid(): [number, number, number] { const b = this.beast, m = this.body.mid * this.size; return [b.x + Math.cos(b.a) * m, b.y, b.z - Math.sin(b.a) * m]; }
   /** Ground under a foot. */
   private floor = (x: number, z: number) => this.foot(x, z);
-  private wade() { const b = this.beast, wet = this.h.float !== undefined && this.yard.water(b.x, b.z) !== null; if (!(this.rig instanceof Seal)) this.rig.afloat = this.h.way === 'swan' || wet; return wet; }
+  /** Swimming, or only walking through water that reaches its belly. */
+  private wade() { const b = this.beast, w = this.h.float === undefined ? null : this.yard.water(b.x, b.z), wet = w !== null && w - this.yard.ground(b.x, b.z) > this.h.float! * this.size * 0.92; if (!(this.rig instanceof Seal)) this.rig.afloat = this.h.way === 'swan' || wet; return wet; }
 
   /** Decide what to do next. */
   private next(e: Env) {
@@ -236,7 +237,7 @@ export class Animal {
       }
       R.want = w; R.rate = k >= 0 ? 9 : 4; R.eye = eye; R.eyeUp = up; R.update(dt, ...this.mid(), b.a, this.floor);
     } else if (R instanceof Fowl) {
-      const act = this.v > 0.04 && !R.afloat ? 'stand' : birdAct(h.way, this.act, this.kind), tall = this.kind === 'flamingo'; let w = bearing(act, t + this.side, R.k, this.side, this.kind !== 'chicken', R.afloat, tall); if (act === 'sleep' && this.kind === 'penguin') w = { hx: 0.1, hy: -0.3, pitch: -0.6 }; else if (act === 'sleep' && this.kind === 'ostrich') w = { sit: 0.95, hx: 0.05, hy: -0.28 + 0.02 * Math.sin(t * 0.9), pitch: -0.2 };
+      const act = this.v > 0.04 && !R.afloat ? 'stand' : birdAct(h.way, this.act, this.kind), w = perch(act, this.kind, t, R.k, this.side, R.afloat);
       if (k >= 0) { const q = salute(h.hello, k, t, this.kind); if (!this.asleep) { w.dip = 0; Object.assign(w, q); } }
       R.want = w; R.rate = k >= 0 ? 14 : act === 'dabble' ? 3 : 5; R.quick = act === 'peck' ? (this.kind === 'chicken' ? 24 : 5) : act === 'sleep' ? 2 : act === 'preen' ? 5 : act === 'filter' ? 5 : 8;
       R.eye = act === 'preen' || act === 'peck' || act === 'sleep' || act === 'filter' || act === 'dabble' ? null : eye; R.update(dt, ...this.mid(), b.a, this.floor);

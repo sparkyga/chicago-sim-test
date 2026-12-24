@@ -82,6 +82,7 @@ export class Fowl {
   readonly q = calm(); want: Partial<Bearing> = {};
   /** How fast postures change, and the head. */ rate = 5; quick = 14;
   /** Where to look, to the left of straight ahead, or null. */ eye: number | null = null;
+  private readonly stout: boolean;
   /** Fast asleep, eyes shut. */ rests = false; private readonly lids = new Lids();
   /** Seconds of ruffling its feathers. */ shake = 0;
   /** Folded wings 0, spread 1, for the shape; the tail likewise. */ open = 0; fan = 0;
@@ -100,7 +101,8 @@ export class Fowl {
     const P = (this.P = new Puppet(k.joints)), n = k.line.length - 1; P.size = size; this.tall = k.hip[1] * size;
     this.S = new Steps(k.soles.flatMap((s) => [s[0] * size, s[2] * size]), this.tall, m);
     for (const l of k.legs) { P.axis(l.j[1], l.p[2][0] - l.p[1][0], l.p[2][1] - l.p[1][1], l.p[2][2] - l.p[1][2]); P.axis(l.j[2], l.p[4][0] - l.p[2][0], l.p[4][1] - l.p[2][1], l.p[4][2] - l.p[2][2]); }
-    this.rope = new Rope(k.line, { root: 0.4, skull: 0.25, stiff: m.neck ?? 0.5, stretch: STRETCH, trunk: k.trunk, thick: k.thick });
+    const stout = (this.stout = k.thick ? k.thick.reduce((s, t) => s + t, 0) / k.thick.length > 0.36 * k.long : false); // a penguin has no waist between breast and head
+    this.rope = new Rope(k.line, { root: stout ? 0.9 : 0.4, skull: stout ? 0.5 : 0.25, stiff: stout ? 0.9 : m.neck ?? 0.5, stretch: STRETCH, trunk: stout ? undefined : k.trunk, thick: k.thick, held: stout ? [0.95, 0.8, 0.5, 0.2] : undefined, still: stout ? [0.5, 0.25, 0.1] : undefined });
     this.rope.axes().forEach((a, i) => P.axis(k.neck[i], ...a));
     const a = k.line[n - 1], b = k.line[n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; this.into = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
     this.far = longest(k.legs[0], size) * 0.985;
@@ -198,7 +200,7 @@ export class Fowl {
   }
 
   /** Bring the head to (x, y, z), seen from the animal's place, turned as told, and let the neck follow. */
-  private reach(x: number, y: number, z: number, pitch: number, yaw: number, roll: number, slack = 1.12, rounds = 6) {
+  private reach(x: number, y: number, z: number, pitch: number, yaw: number, roll: number, slack = this.stout ? 1.01 : 1.12, rounds = 6) {
     const { P, k, rope: r } = this, M = P.m, o = k.body * 12, e = 1 / P.size ** 2, n = r.n * 3, dx = x - M[o + 3], dy = y - M[o + 7], dz = z - M[o + 11];
     P.set(k.head, x, y, z, pitch, yaw, roll); P.way(k.head, this.into[0], this.into[1], 0); const ux = P.x, uy = P.y, uz = P.z, d = 1 / P.size;
     r.solve((M[o] * dx + M[o + 4] * dy + M[o + 8] * dz) * e, (M[o + 1] * dx + M[o + 5] * dy + M[o + 9] * dz) * e, (M[o + 2] * dx + M[o + 6] * dy + M[o + 10] * dz) * e, (M[o] * ux + M[o + 4] * uy + M[o + 8] * uz) * d, (M[o + 1] * ux + M[o + 5] * uy + M[o + 9] * uz) * d, (M[o + 2] * ux + M[o + 6] * uy + M[o + 10] * uz) * d, slack, rounds);
