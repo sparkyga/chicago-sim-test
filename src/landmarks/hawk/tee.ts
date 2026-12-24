@@ -30,7 +30,7 @@ export function smallball(g: Game) {
   function start() {
     if (!g.claims.take('wrigley', ID)) return;
     const K = (kit ??= new Kit(g)), hold = new Hold(K);
-    let phase: 'aim' | 'through' | 'fly' = 'aim', swing = 0, early = 0, wait = 0, acc = 0, look = 0, height = 0, blip = false, shot: Shot | null = null, trail: V3[] = [], note = '', told = false, tip = K.how('tee', 'Aim with A and D. Hold Space, let go at the blue dot', 'Aim with the stick. Hold Swing, let go at the blue dot');
+    let phase: 'aim' | 'through' | 'fly' = 'aim', swing = 0, early = 0, wait = 0, acc = 0, look = 0, since = 0, height = 0, blip = false, shot: Shot | null = null, trail: V3[] = [], note = '', told = false, tip = K.how('tee', 'Aim with A and D. Hold Space, let go at the blue dot', 'Drag to aim. Hold Swing, let go at the blue dot');
     const F: Field = { ground: (x, z) => W.floor(x, z, height + 0.4).y, wind: tamed(g.stage.conditions.wind), net: (x0, z0, x1, z1, y) => before(x0, z0) > 0 && before(x1, z1) <= 0 && onBoard(x1, y, z1) };
     const stand = (): [number, number] => { const a = P.yaw + PI / 2; return [TEE[0] - sin(a) * REACH, TEE[2] - cos(a) * REACH]; }, feel = () => (abs(early) < 0.03 ? 'Clean' : `${abs(early) > 0.15 ? 'Much too' : 'A little'} ${early < 0 ? 'early' : 'late'}`);
     if (!club) { club = solid(clubShape('wood', 0.985)); club.name = 'tee-club'; } g.stage.scene.add(club);
@@ -47,12 +47,13 @@ export function smallball(g: Game) {
           if (hold.on && hold.t > TOP + 0.75) hold.take();
           if (e === 'up') { early = hold.take() - TOP; if (early > -0.72) { phase = 'through'; swing = 0; tip = ''; } }
         } else if ((swing += dt) > 0.13 && phase === 'through') {
-          shot = hit(DRIVER, TEE, P.yaw, early); phase = 'fly'; acc = wait = 0; trail = []; told = false; note = feel(); const q = 1 - min(1, abs(early) / 0.3);
+          shot = hit(DRIVER, TEE, P.yaw, early); phase = 'fly'; acc = wait = since = 0; trail = []; told = false; note = feel(); const q = 1 - min(1, abs(early) / 0.3);
           audio.hiss(1500 + 1300 * q, 1.3, 0.55, 0.045, 0, 0.001); audio.tone(1480 * (0.7 + 0.3 * q), 0.10 + 0.08 * q, 0.09, 'triangle', 0, 0.001, 620); audio.hiss(900, 0.7, 0.14, 0.08, 0.7, 0.004); // and once more from the empty stands
         } else if (phase === 'fly') {
           const q = shot!; acc += dt;
           while (acc >= STEP) { acc -= STEP; const x = q.x, z = q.z; height = q.y; step(q, F); if (!told && before(x, z) > 0 && (q.net || before(q.x, q.z) <= 0)) { told = true; passed(q); } }
           if (!q.net && q.state === 'fly' && q.t > trail.length * 0.12 && trail.length < 60) trail.push([q.x, q.y, q.z]);
+          if (q.net && !g.quests.has(ID) && (since += dt) > 1.7) g.quests.complete(ID); // one sees it hit and fall before the title covers it
           if (q.state !== 'fly') { if (!told) { told = true; K.word('Short', q.x, q.y + 1.2, q.z, 2); } if ((wait += dt) > (q.net ? 2.6 : 1.2)) { shot = null; phase = 'aim'; hold.take(); } }
         }
         K.feet(...stand(), FLOOR);
@@ -66,7 +67,7 @@ export function smallball(g: Game) {
         const watch = phase === 'fly' && shot && swing > 0.3 ? 1 : 0; look += (watch - look) * lag(watch ? 2.4 : 5, dt); let yaw = P.yaw, pitch = P.pitch;
         if (shot && look > 0.01) { const c = cam.position, d = hypot(shot.x - c.x, shot.z - c.z); yaw += turnTo(yaw, yawTo(c.x, c.z, shot.x, shot.z)) * look * 0.8; pitch = mix(pitch, clamp(Math.atan2(shot.y - c.y, d), -0.3, 0.6), look * 0.8); }
         g.stage.zoom = -g.settings.fov * mix(0.30, 0.62, look); g.stage.lens();
-        K.behind(dt, cam, [TEE[0], FLOOR, TEE[2]], P.yaw, 0, mix(4.4, 1.2, look), mix(0.5, 0.1, look), 1.5, 9); cam.rotation.set(pitch, yaw, 0); return true;
+        K.behind(dt, cam, [TEE[0], FLOOR, TEE[2]], P.yaw, 0, mix(4.4, 2.6, look), mix(0.5, 1.2, look), 1.5, 9); cam.rotation.set(pitch, yaw, 0); return true;
       },
       pose: (dt) => {
         const yaw = P.yaw - PI / 2, k = clamp(hold.t / TOP, 0, 1.12), f = phase === 'aim' ? (hold.on ? 2.55 * (1 - (1 - k) ** 2) : 0) : phase === 'through' ? 2.55 * clamp((early + TOP) / TOP, 0, 1) * (1 - swing / 0.13) : -2.7 * sin(clamp((swing - 0.13) / 0.3) * (PI / 2)) * (1 - 0.25 * clamp((swing - 1.2) / 0.8));
@@ -80,9 +81,8 @@ export function smallball(g: Game) {
       if (!q.net) { K.word(q.y > BOARD.y1 ? 'Over it' : abs(e) > BOARD.half ? (e < 0 ? 'Left of it' : 'Right of it') : 'Under it', q.x, q.y + 1.5, q.z, 2.2); return; }
       // Steel plates, 143 m away: 0.42 seconds.
       for (const [f, l, d] of [[212, 0.34, 0.9], [318, 0.2, 0.7], [571, 0.13, 0.5], [1240, 0.07, 0.3]]) audio.tone(f, l, d, 'triangle', 0.42, 0.001, f * 0.985); audio.hiss(1700, 0.8, 0.3, 0.06, 0.42, 0.001); audio.hiss(620, 0.7, 0.12, 0.5, 0.5, 0.02);
-      K.word('Clang', q.x, q.y + 1.5, q.z, 2.6); note = '';
-      if (!g.quests.has(ID)) g.quests.complete(ID);
+      K.word('Clang', q.x, q.y + 1.5, q.z, 1.6); note = 'That makes two';
     }
-    K.start(a, () => { club?.removeFromParent(); P.pitch = 0; g.claims.give('wrigley', ID); });
+    K.start(a, () => { club?.removeFromParent(); P.pitch = 0; g.claims.give('wrigley', ID); if (shot?.net && !g.quests.has(ID)) g.quests.complete(ID); }); // whoever leaves in between has hit it all the same
   }
 }

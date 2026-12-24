@@ -108,7 +108,7 @@ export class Hawk {
         for (const m of live.mates) { m.look = d < 7 ? { x: P.x, y: P.y + 1.55, z: P.z } : null; const ax = m.x - P.x, az = m.z - P.z, l = hypot(ax, az); if (l < 0.62 && l > 0.01) { m.x += (ax / l) * (0.62 - l); m.z += (az / l) * (0.62 - l); } }
         near = max(near, audio.near(x, z, 14));
       }
-      if (dt > 0) live.people.update(g.stage.camera.position);
+      if (dt > 0) { const c = g.stage.camera.position; for (const m of live.mates) m.simple = hypot(m.x - c.x, m.z - c.z) > 22; live.people.update(c); }
     }
     if (!this.on && near) this.radio.update(dt, 0.5 * near);
   }
@@ -140,7 +140,7 @@ export class Hawk {
     // Six people at the rail over the street, their backs to it.
     for (const q of live!.rail) live!.people.remove(q);
     const rnd = Math.random, F = this.R.face, a = p.rail[0] ?? [0, 0, 0], b = p.rail[p.rail.length - 1] ?? a, l = hypot(b[0] - a[0], b[2] - a[2]) || 1; this.way = [a[0], a[2], (b[0] - a[0]) / l, (b[2] - a[2]) / l, l];
-    live!.rail = p.rail.map(([x, y, z], i) => { const o = 0.8 * (rnd() - 0.5); return live!.people.add({ x: x + this.way[2] * o + F.fx * 0.3, y, z: z + this.way[3] * o + F.fz * 0.3, yaw: p.start[2] + 0.5 * (rnd() - 0.5), mode: 'stand', scale: 0.95 + 0.1 * rnd(), phase: rnd(), folk: { ...folk(rnd, { fan: true, cold: this.cold }), ...(this.cold ? {} : { top: [0xe9e4d6, 0xc94a3f, 0xe9e4d6, 0xe3c46a, 0xc94a3f, 0xe9e4d6][i] }) } }); });
+    live!.rail = p.rail.map(([x, y, z], i) => { const o = 0.8 * (rnd() - 0.5); return live!.people.add({ x: x + this.way[2] * o + F.fx * 0.3, y, z: z + this.way[3] * o + F.fz * 0.3, yaw: p.start[2] + 0.5 * (rnd() - 0.5), mode: 'stand', simple: true, scale: 0.95 + 0.1 * rnd(), phase: rnd(), folk: { ...folk(rnd, { fan: true, cold: this.cold }), ...(this.cold ? {} : { top: [0xe9e4d6, 0xc94a3f, 0xe9e4d6, 0xe3c46a, 0xc94a3f, 0xe9e4d6][i] }) } }); });
     this.runs.fill(0); this.back.fill(0.3); this.errs = p.rail.map(() => { const a = rnd() * 2 * PI, r = 3.6 * Math.sqrt(rnd()); return [cos(a) * r, sin(a) * r]; });
   }
   /** The rail: where it begins, which way it runs, how long it is; and how far back from it each of them stands. */

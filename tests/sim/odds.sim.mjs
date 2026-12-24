@@ -74,8 +74,10 @@ function thinker(hold, spot, change) {
   while (S_.peek().duel?.phase !== 'over' && time < 900) { T(); s.frame(); time += 1 / 60; const d = S_.peek().duel; if (d.phase === 'wind' && d.t > 0.1) away = max(away, hypot(P.x - x, P.z - z)); }
   for (const k of [...K, 'Space']) I.set(k, false); const d = S_.peek().duel;
   t.ok(d.runs === RUNS && d.ks.length > 1 && store.data.best.strikeout === d.ks.length, `with keys: ${d.ks.length} strikeouts, ${d.n + 1} batters, ${d.thrown} pitches in ${time.toFixed(0)} s, and it is kept`);
-  t.ok(away < 0.15 && T.far.every((v) => v < 0.75), `the pitcher is back at the line for every pitch, and where the ball comes down for ${T.far.length} of them (${f1(max(0, ...T.far))} m off at most)`);
-  s.run(1.2); s.tap('Space'); s.run(0.3); t.ok(S_.peek().duel.phase !== 'over' && !S_.peek().duel.thrown, 'Space plays again'); s.tap('KeyE'); s.run(0.2); t.ok(!g.act && !S_.peek().duel, 'E ends it');
+  s.run(1.2); s.tap('Space'); s.run(0.3); t.ok(S_.peek().duel.phase !== 'over' && !S_.peek().duel.thrown, 'Space plays again');
+  // On, until enough balls came back to the pitcher.
+  for (let i = 0; T.far.length < 5 && i < 60 * 900; i++) { const e = S_.peek().duel; if (e.phase === 'set') e.runs = 0; T(); s.frame(); if (e.phase === 'wind' && e.t > 0.1) away = max(away, hypot(P.x - x, P.z - z)); }
+  for (const k of [...K, 'Space']) I.set(k, false); t.ok(away < 0.15 && T.far.length >= 5 && T.far.every((v) => v < 0.75), `the pitcher is back at the line for every pitch, and where the ball comes down for ${T.far.length} of them (${f1(max(0, ...T.far))} m off at most)`); s.tap('KeyE'); s.run(0.2); t.ok(!g.act && !S_.peek().duel, 'E ends it');
 }
 // With a controller: the left stick is the spot, A pitches, RB changes the pitch, X leaves. The mouse moves the spot, and it stays there.
 {
@@ -91,16 +93,17 @@ function thinker(hold, spot, change) {
 }
 // Wherever a ball is hit, one sees it: from over the windows, or from behind the pitcher when it comes right back.
 {
-  const C = s.stage.camera, was = C.aspect, lens = s.stage.lens, v = C.position.clone(), see = (x, y, z) => { C.updateMatrixWorld(); v.set(x, y, z).project(C); return v.z < 1 && abs(v.x) < 1 && abs(v.y) < 1; }, say = []; s.stage.lens = () => { C.fov = s.settings.fov + s.stage.zoom; C.updateProjectionMatrix(); };
+  const C = s.stage.camera, was = C.aspect, lens = s.stage.lens, v = C.position.clone(), see = (x, y, z) => { C.updateMatrixWorld(); v.set(x, y, z).project(C); return v.z < 1 && abs(v.x) < 1 && abs(v.y) < 1; }, say = [], felt = []; navigator.vibrate = (n) => felt.push(n); s.stage.lens = () => { C.fov = s.settings.fov + s.stage.zoom; C.updateProjectionMatrix(); };
   for (const [name, aspect] of [['wide', 1.78], ['upright', 0.46]]) {
-    C.aspect = aspect; await begin(); let hits = 0, on = 0, all = 0, me = 0, had = 0;
+    C.aspect = aspect; g.hud.touch = aspect < 1; await begin(); let hits = 0, on = 0, all = 0, me = 0, had = 0;
     for (let q = 0; hits < 36 && q < 60000; q++) {
       const d = S_.peek().duel; if (d.phase !== 'set') { d.runs = 0; d.on = [false, false, false]; d.n = min(d.n, 6); s.frame(); continue; }
       d.pitch = { kind: 'heater', ax: 0, ay: 0.8, x: 0, y: 0.8, t: 0.56, hang: 0, e: 0, go: true, late: 0, hit: { v: 30 + 45 * rnd(), up: -8 + 60 * rnd(), side: -44 + 88 * rnd() } }; d.phase = 'pitch'; d.t = d.due(d.pitch) - 0.01; d.done = false; s.frame(); if (d.phase !== 'play') continue; hits++;
       while (d.phase === 'play') { s.frame(); const b = S_.peek().ball; if (d.phase !== 'play' || d.t < 0.15) continue; all++; if (see(b.x, b.y, b.z)) on++; if (d.play.spot && d.coming > 0) { had++; if (see(P.x, P.y + 1, P.z)) me++; } }
     }
-    say.push([name, on / all, me / had]); s.tap('KeyE');
+    say.push([name, on / all, me / had, hits]); s.tap('KeyE');
   }
+  g.hud.touch = false; delete navigator.vibrate; const shook = felt.filter((n) => n === 14).length; t.ok(shook === say[1][3], `a phone gives a small knock at every hit, and nothing else does (${shook} of ${say[1][3]})`);
   C.aspect = was; s.stage.lens = lens; t.ok(say.every(([, a, b]) => a > 0.93 && b > 0.9), `after a hit the ball is in the picture ${say.map(([n, a, b]) => `${(100 * a).toFixed(0)}% of the time on ${n === 'wide' ? 'a wide' : 'an upright'} screen (the pitcher who can have it ${(100 * b).toFixed(0)}%)`).join(', ')}`);
 }
 // Leaving at any moment, by key or by a jump on the map.

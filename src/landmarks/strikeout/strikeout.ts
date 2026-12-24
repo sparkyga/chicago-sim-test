@@ -144,7 +144,7 @@ export class Strikeout {
       case 'wall': { audio.hiss(780, 1.4, 0.55, 0.05, 0, 0.001); audio.tone(210, 0.32, 0.07, 'triangle', 0, 0.001, 150); audio.hiss(700, 1.2, 0.13, 0.06, 0.21, 0.002); audio.hiss(620, 1, 0.06, 0.08, 0.4, 0.004); this.trail.clear(); const p = d.pitch!; if (abs(p.x) > 0.24 || p.y > 1.15) audio.hiss(2600, 2, 0.05, 0.3, 0.01, 0.002); break; }
       case 'bat': {
         const h = d.pitch!.hit!, v = clamp((h.v - 35) / 45); audio.hiss(1500, 1.2, 0.35 + 0.4 * v, 0.055, 0, 0.001); audio.tone(520, 0.24, 0.06, 'triangle', 0, 0.001, 330); this.trail.clear(); this.ball = { ...d.play!.ball }; this.acc = 0; d.block.reset();
-        const s = d.play!.spot; this.out = !(s && s.t < 1.05); this.fresh = this.out; // one that comes right back is seen from behind the pitcher if (g.hud.touch) navigator.vibrate?.(14);
+        const s = d.play!.spot; this.out = !(s && s.t < 1.05); this.fresh = this.out; if (g.hud.touch) navigator.vibrate?.(14); // one that comes right back is seen from behind the pitcher
         if (d.play!.worth && !this.hits++ && (g.store.data.counts['how:strikeout'] ?? 0) < 4) g.hud.say('They had seen that one. Slower, or somewhere else.', 5);
         d.block.say = (k, b) => { const n = audio.near(b.x, b.z, 90); if (k === 'hop') audio.hiss(380, 0.9, 0.4 * n, 0.05, 0, 0.001); else if (k === 'side' || k === 'roof') { audio.hiss(170, 0.9, 0.7 * n, 0.16, 0, 0.001); audio.tone(120, 0.3 * n, 0.3, 'triangle', 0, 0.001, 88); } else if (k === 'wall') audio.hiss(780, 1.3, 0.5 * n, 0.05, 0, 0.001); else if (k === 'leaves') audio.hiss(3000, 0.5, 0.3 * n, 0.5, 0, 0.03); };
         break;
