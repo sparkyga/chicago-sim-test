@@ -43,7 +43,7 @@ function solo(name, length, f, speed = 0) {
   return { name, length, go: 0, step(dt) { if (speed) A.root.position.x += speed * dt; f(A, dt, t); t += dt; this.go += speed * dt; }, shot: () => { A.root.updateMatrixWorld(true); return { T: triangles(A.root, new THREE.Matrix4().copy(A.root.matrixWorld).invert()), J: joints(A) }; } };
 }
 const code = (args, src) => (0, eval)(`(${args}) => { ${src} }`), of = (list, name, kind) => { const e = list.find((q) => (q.id ?? q) === name); if (!e) { console.log(`No ${kind} called ${name}. There are: ${list.map((q) => q.id ?? q).join(', ')}`); process.exit(1); } return e; };
-Object.assign(globalThis, { THREE, stand: avatar.stand, HIP: avatar.HIP, ANKLE: avatar.ANKLE });
+Object.assign(globalThis, { THREE, X, stand: avatar.stand, HIP: avatar.HIP, ANKLE: avatar.ANKLE });
 
 let sim = null, SCENES = null;
 const kinds = {

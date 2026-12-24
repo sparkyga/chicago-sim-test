@@ -140,6 +140,8 @@ class Actor {
   private mover: Mover | null = null; private roams = false; private calm = 9; private acts = '';
   /** Seconds since the last picture. */
   wait = 0;
+  /** Neither on the way anywhere nor changing from one thing to another. */
+  get quiet() { return !this.roams && this.fade >= 1; }
 
   /** Begin with somebody else. */
   take(p: Person, slot: number) {
@@ -291,7 +293,7 @@ class Batch {
   put(p: Person, slot: number) {
     const i = this.n++, f = p.folk, A = this.a;
     A.at.setXYZW(i, p.x, p.y, p.z, p.yaw); A.doing.setXYZW(i, slot, p.scale, f.wear, 0);
-    for (const [k, h] of [['cSkin', f.skin], ['cTop', f.top], ['cLow', f.low], ['cHair', f.hair], ['cAcc', f.accent]] as const) { tint.setHex(h, THREE.SRGBColorSpace); A[k].setXYZ(i, tint.r, tint.g, tint.b); }
+    dye(A.cSkin, i, f.skin); dye(A.cTop, i, f.top); dye(A.cLow, i, f.low); dye(A.cHair, i, f.hair); dye(A.cAcc, i, f.accent);
   }
   end() {
     (this.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = this.n;
@@ -299,7 +301,15 @@ class Batch {
     if (this.n) for (const [k, s] of FIELDS) { const b = this.a[k]; b.clearUpdateRanges(); b.addUpdateRange(0, this.n * s); b.needsUpdate = true; }
   }
 }
-const tint = new THREE.Color();
+/** Colours the way the shader counts them, worked out once. */
+const TINTS = new Map<number, THREE.Color>();
+function dye(a: THREE.InstancedBufferAttribute, i: number, h: number) {
+  let c = TINTS.get(h);
+  if (!c) { if (TINTS.size > 3000) TINTS.clear(); TINTS.set(h, (c = new THREE.Color().setHex(h, THREE.SRGBColorSpace))); }
+  const o = a.array as Float32Array; o[i * 3] = c.r; o[i * 3 + 1] = c.g; o[i * 3 + 2] = c.b;
+}
+/** Modes in which hardly anything moves. */
+const CALM = new Set<string>(['stand', 'sit', 'lean', 'crouch', 'phone', 'carry', 'point']);
 
 /** Closer than this somebody gets a pose of their own; farther away than the second they go back to a reel. */
 const IN = 15, OUT = 18;
@@ -356,8 +366,8 @@ export class People {
       if (!close && a) { this.leave(p); a = undefined; }
       close = !!a;
       if (a) {
-        // Twenty steps away nobody can tell whether a figure moves sixty times a second or twenty.
-        const every = d < 64 ? 1 : d < 169 ? 2 : 3;
+        // Twenty steps away nobody can tell whether a figure moves sixty times a second or twenty, and closer up not with somebody who just sits there.
+        const every = a.quiet && CALM.has(p.mode) && !p.motion && !p.pose ? (d < 9 ? 1 : d < 49 ? 2 : 4) : d < 64 ? 1 : d < 169 ? 2 : 3;
         a.wait += dt;
         if (every === 1 || (this.frame + k) % every === 0 || a.wait >= 1) { a.update(p, Math.min(a.wait, 0.2), T, d < 81); a.wait = 0; }
         if (p.holds) for (const i of [0, 1] as const) { const o = p.holds[i]; if (!o) continue; if (o.parent !== this.root) this.root.add(o); o.visible = true; a.hold(p, i, o); }
