@@ -82,6 +82,18 @@ export class High {
     const c = (s: number, d: number): P2 => [e.a[0] + e.u[0] * s - e.n[0] * d, e.a[1] + e.u[1] * s - e.n[1] * d];
     this.hat([c(s0, d0), c(s1, d0), c(s1, d1), c(s0, d1)], y0, y1, 0, h, m);
   }
+  /** Walls of a tower that the survey has wrong, from y0 to y1: windows in every cell of `step` metres on `n` floors, plain wall around them. `open`: every so many cells a loggia,
+   *  dark and with a rail in front. */
+  tower(r: P2[], y0: number, y1: number, n: number, o: { wall: number; m?: number; step: number; w: number; sill: number; head: number; open?: number; rail?: number; lid?: number }) {
+    const h = (y1 - y0) / n; this.hat(r, y0, y1, 0, o.wall, o.m ?? M.CONCRETE, o.lid ?? o.wall);
+    for (const e of this.edges(r)) {
+      const c = Math.floor((e.l - 0.35) / o.step), w = e.l / c;
+      for (let i = 0; i < c; i++) for (let f = 0; f < n; f++) {
+        const s = (i + 0.5) * w, y = y0 + f * h, open = o.open && c > 3 && i % o.open === 1;
+        if (open) { this.panel(e, s - w * 0.44, s + w * 0.44, y + 0.1, y + h - 0.35, 0.06, 0x2b2b2c); this.balcony(e, s - w * 0.46, s + w * 0.46, y + 0.05, 0.7, o.wall, o.rail ?? 0x3a3634); } else this.panel(e, s - o.w / 2, s + o.w / 2, y + o.sill, y + h - o.head, 0.06, 0x46545c, M.WINDOW);
+      }
+    }
+  }
   /** Lines between the windows of a tower: how wide each of them is on a wall `l` metres long, the way the walls are drawn. */
   static cells(l: number, step: number) { const n = Math.max(1, Math.floor((l - 0.35) / step)); return { n, w: l / n }; }
 }

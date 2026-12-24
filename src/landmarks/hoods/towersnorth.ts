@@ -20,11 +20,28 @@ function n3920(k: Kit) {
   for (const s of [m - 3.2, m, m + 3.2]) { H.panel(g, s - 1.05, s + 1.05, y0 + 1.6, y0 + 6.4, -1.12, CREAM, M.STONE); H.panel(g, s - 0.75, s + 0.75, y0 + 1.9, y0 + 6.0, -1.05, DARK, M.GLASS); }
 }
 
+/** 3900 N Lake Shore Drive: grey brick strips up the white bands, and the house on the roof. */
+function n3900(k: Kit) {
+  const H = new High(k), W = 0xf3f3f1, G = 0xa9adb0;
+  for (const [a, b, at] of [[[342.9, -3680.6], [396.4, -3684.6], [6, 21, 39]], [[394.8, -3701.3], [341.4, -3697], [8, 30, 47]]] as [P2, P2, number[]][]) { const e = H.edge(a, b); for (const s of at) for (const d of [-2.6, 2.6]) H.bar(e, s + d - 0.8, s + d + 0.8, 8, 74.4, 0.1, G, M.BRICK, 0, 'tb'); }
+  H.house(H.edge([342.9, -3680.6], [396.4, -3684.6]), 14, 40, 4.5, 12, 74, 80.5, W);
+}
+
 /** 3800 N Lake Shore Drive: a slate mansard around the bent slab. */
 function n3800(k: Kit) {
   const H = new High(k), R: P2[] = [[335.8, -3645.3], [336.3, -3631.1], [355.6, -3633], [363.9, -3628.9], [380.3, -3606.4], [381.7, -3602.3], [373.3, -3599.4], [375.7, -3592], [394.4, -3598.4], [391.8, -3612.6], [372.4, -3641.5], [358.3, -3647.7]];
   H.band(R, 57.6, 58.5, 0.55, LIME); H.hat(R, 59.2, 65.2, 2.2, SLATE, M.SHINGLE, 0x77787a);
   H.edges(R).forEach((e) => { if (e.l < 8.5) return; const n = Math.max(1, Math.round(e.l / 5.4)); for (let i = 0; i < n; i++) H.dormer(e, ((i + 0.5) * e.l) / n, 1.9, 59.2, 62, -0.15, 2.2, { stone: LIME, roof: SLATE }); });
+}
+
+/** 3750 N Lake Shore Drive: limestone piers and bands on the two sides that face the Drive. */
+function n3750(k: Kit) {
+  const H = new High(k);
+  for (const e of [H.edge([372.1, -3509.6], [400.9, -3522.1]), H.edge([401.7, -3522.1], [399.6, -3577.2])]) {
+    const n = Math.round(e.l / 5.5);
+    for (let i = 0; i <= n; i++) { const s = Math.min(e.l - 0.4, Math.max(0.4, (i * e.l) / n)); H.bar(e, s - 0.4, s + 0.4, 13, 61.2, 0.3, LIME, M.STONE, -1.6, 'b'); }
+    for (const y of [13, 20, 53.4, 60.2]) H.bar(e, 0, e.l, y, y + 0.8, 0.45, LIME, M.STONE, -1.6);
+  }
 }
 
 /** 3530 N Lake Shore Drive: urns and a balustrade on the edge of the roof, stone arches under it. */
@@ -109,12 +126,33 @@ function n2650(k: Kit) {
   H.band(R, 120.6, 127.6, 0.4, T, M.CONCRETE); H.band(R, 64, 65.2, 0.3, T, M.CONCRETE);
 }
 
-/** Lincoln Park 2550: the slate mansard with two rows of round dormers. */
+/** Lincoln Park 2550: the tower over the wings, and its slate mansard with two rows of round dormers. */
 function n2550(k: Kit) {
-  const H = new High(k), G = 0xe0c795, L = 0x6b7378, R: P2[] = [[857.9, -1008.8], [859.1, -988], [868.3, -985.5], [879.9, -988.2], [878.6, -1031.4], [864.8, -1033]];
-  H.band(R, 132.6, 134.2, 0.7, G); H.band(R, 121.6, 122.6, 0.45, G); H.band(R, 64.4, 65.2, 0.3, G);
+  const H = new High(k), G = 0xecd6ac, L = 0x6b7378, R: P2[] = [[857.9, -1008.8], [859.1, -988], [868.3, -985.5], [879.9, -988.2], [878.6, -1031.4], [864.8, -1033]], N: P2[] = [[856, -1008.6], [880, -1009], [878.4, -1041.3], [872.1, -1055.2], [840.7, -1041.3], [845.6, -1029.9], [855.8, -1030.3]], o = { wall: G, m: M.STONE, step: 3.3, w: 2.1, sill: 0.7, head: 0.45, open: 3, lid: 0xb9a888 };
+  H.tower(N, 60.4, 81.4, 6, o); H.tower(R, 60.4, 132.8, 21, o);
+  const at = (r: P2[]) => r.map(([x, z]) => [x - k.x, z - k.z] as P2), P = k.at(k.x, k.z, 0, 0); P.block(at(N), 58, 81.4); P.block(at(R), 58, 146);
+  H.band(N, 80.6, 82.4, 0.5, G); H.band(R, 132.6, 134.2, 0.7, G); H.band(R, 121.6, 122.6, 0.45, G);
   H.hat(R, 134.2, 147, 4, L, M.SHINGLE, 0x7c8286);
   for (const e of H.edges(R)) { if (e.l < 8) continue; const n = Math.max(2, Math.round(e.l / 4.3)); for (let i = 0; i < n; i++) { const s = ((i + 0.5) * e.l) / n; H.dormer(e, s, 2.5, 134.2, 138.4, -0.25, 2.2, { stone: L, roof: L, round: true }); if (s > 4.4 && s < e.l - 4.4) H.dormer(e, s, 2.1, 139.8, 143.2, -2, 2, { stone: L, roof: L, round: true }); } }
+}
+
+/** Commonwealth Plaza, the western one: a glass box with a mullion at every pane, a line at every floor and open ground under it. */
+function plaza(k: Kit) {
+  const H = new High(k), A = 0xa9aeb0, R: P2[] = [[904.2, -1498.8], [904.7, -1478.4], [938, -1479.1], [937.5, -1499.5]], y0 = 9.4, y1 = 88.6, n = 27, h = (y1 - y0) / n, I = H.inset(R, 3);
+  H.hat(R, y0, y1, 0, 0x343c42, M.GLASS, 0x7d8082); H.cap([...R].reverse(), y0, 0x8a8c8b); H.hat(I, 5.2, y0, 0, 0x343c42, M.GLASS);
+  for (const e of H.edges(R)) {
+    for (let f = 0; f <= n; f++) H.bar(e, 0, e.l, y0 + f * h - 0.3, y0 + f * h + 0.3, 0.12, A, M.STEEL, 0, 'lrtb');
+    const c = Math.round(e.l / 5.4); for (let i = 0; i <= c * 3; i++) { const s = Math.min(e.l - 0.12, Math.max(0.12, (i * e.l) / (c * 3))), w = i % 3 ? 0.07 : 0.24; H.bar(e, s - w, s + w, y0, y1, 0.22, A, M.STEEL, 0, 'tb'); }
+    for (let i = 0; i <= c; i++) { const q = H.on(e, Math.min(e.l - 0.4, Math.max(0.4, (i * e.l) / c)), -0.4, 0); H.S.box(q[0], 7.3, q[2], 0.7, 4.6, 0.7, A, M.STEEL, 'tb'); }
+  }
+  H.house(H.edge(R[0], R[1]), 5, 15, 8, 25, y1, y1 + 5, 0x8d9296, M.STEEL);
+  k.at(k.x, k.z, 0, 0).block(R.map(([x, z]) => [x - k.x, z - k.z] as P2), y0, y1).block(I.map(([x, z]) => [x - k.x, z - k.z] as P2), 4, y0);
+}
+
+/** 3639 N Pine Grove: a darker band at every floor, balconies that turn around the corner. */
+function pinegrove(k: Kit) {
+  const H = new High(k), R: P2[] = [[323.6, -3233.6], [327.5, -3225.1], [329.6, -3226.1], [332, -3220.6], [355.6, -3231.5], [347.2, -3248.7], [324.4, -3237.3]], h = (61.8 - 4.3 - 0.8) / 21;
+  for (let f = 1; f < 21; f++) for (const e of H.edges(R)) if (e.l > 5) H.bar(e, 0, e.l, 4.3 + f * h - 0.32, 4.3 + f * h + 0.18, 0.07, 0x8d6f58, M.BRICK, 0, 'lrtb');
 }
 
 /** 2500 N Lakeview: cream concrete between strips of black glass from bottom to top. The survey lost the south end, so the tower gets a skin of its own. */
@@ -145,7 +183,8 @@ function n2440(k: Kit) {
  *  They make the skyline over the park and the harbors, so they are there from two kilometres off; from that far only their widest pieces are drawn. */
 export function towersnorth(g: Game) {
   const FAR = 2200, put = (id: string, x: number, z: number, ...f: ((k: Kit) => void)[]) => group(g, id, x, z, FAR, (k) => { k.cast = 260; for (const q of f) q(k); });
-  put('tn3900', 380, -3690, n3920, n3800);
+  put('tn3900', 380, -3690, n3920, n3900, n3800);
+  put('tn3750', 390, -3545, n3750);
   put('tn3500', 600, -3000, n3530, n3500);
   put('tn3470', 660, -2845, n3470);
   put('tn3300', 825, -2430, n3300, n3240);
@@ -154,5 +193,7 @@ export function towersnorth(g: Game) {
   put('tn2900', 1070, -1540, joseph);
   put('tn2600', 846, -1215, n2650);
   put('tn2500', 868, -960, n2550, n2500);
+  put('tn340', 921, -1489, plaza);
+  put('tn3639', 340, -3235, pinegrove);
   put('tn2440', 850, -745, n2440);
 }
