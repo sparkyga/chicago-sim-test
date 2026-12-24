@@ -248,7 +248,7 @@ export class Hawk {
     const { g } = this, R = this.R!, n = (h: string) => R.marks.filter((m) => m.how === h).length, back = R.marks.filter((m) => m.back).length;
     this.over = 0; document.body.classList.remove('hawking'); // what is said now belongs below the titles
     const j = judge(g, 'hawk', R.points);
-    card(g).show({ title: 'Ballhawk', big: String(R.points), unit: `of ${MOST}`, ...j, pic: chart(g.world, this.place, R.marks), facts: [['On the fly', String(n('fly'))], ['After a hop, or picked up', String(n('hop') + n('pick'))], ['Thrown back', `${back} of 2`]] }, 600);
+    card(g).show({ title: 'Ballhawk', big: String(R.points), unit: `of ${MOST}`, ...j, art: chart(g.world, this.place, R.marks), facts: [['On the fly', String(n('fly'))], ['After a hop, or picked up', String(n('hop') + n('pick'))], ['Thrown back', `${back} of 2`]] }, 600);
     if (n('fly') >= 5 && !g.quests.has('glovework')) g.quests.complete('glovework');
   }
 

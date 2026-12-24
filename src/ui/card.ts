@@ -15,10 +15,10 @@ export interface Result {
   note?: string; good?: boolean; next?: string;
   /** Rows of dots, such as five crates of five balls: 0 missed, 1 in, 2 in and worth two, -1 not played. */
   dots?: number[][];
-  /** A picture, such as the street from above with a mark for every ball. It is as wide as the card. */
-  pic?: HTMLElement;
   /** Names and values: ["Longest point", "14 strokes"]. */
   facts?: [string, string][];
+  /** Draws a little picture of the round, for instance the field from above, 336 by 252. It is shown half as large. */
+  art?: (c: CanvasRenderingContext2D, w: number, h: number) => void;
   /** Somebody has something to say about it. */
   who?: string; says?: string;
 }
@@ -48,7 +48,7 @@ export class Card {
     this.root.replaceChildren(
       el('div', 'resulthead', r.medal ? medal(r.medal, 58) : null, el('div', '', el('small', '', r.title), el('strong', r.big.length > 4 ? 'wide' : '', r.big, r.unit ? el('span', '', r.unit) : null))),
       r.dots ? el('div', 'dots', ...r.dots.map((row) => el('div', '', ...row.map((v) => { const i = el('i', v < 0 ? 'none' : v > 1 ? 'two' : v ? 'one' : ''); i.style.setProperty('--n', String(n++)); return i; })))) : '',
-      r.pic ? el('div', 'resultpic', r.pic) : '',
+      r.art ? this.draw(r.art) : '',
       r.note ? el('p', r.good ? 'good' : '', r.note) : '',
       r.next ? el('p', 'resultnext', r.next) : '',
       r.facts?.length ? el('dl', '', ...r.facts.flatMap(([a, b]) => [el('dt', '', a), el('dd', '', b)])) : '',
@@ -57,6 +57,7 @@ export class Card {
     this.root.classList.remove('in'); void this.root.offsetWidth; this.root.classList.add('in');
     show(this.root, true);
   }
+  private draw(art: NonNullable<Result['art']>) { const e = el('canvas'), c = ((e.width = 336), (e.height = 252), e.getContext('2d')); if (c) art(c, 336, 252); return e; }
   close() { if (!this.on) return; this.on = null; show(this.root, false); }
 }
 

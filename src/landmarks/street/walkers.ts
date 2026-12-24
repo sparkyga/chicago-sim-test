@@ -68,7 +68,7 @@ export class Walkers {
     w.next = -1;
     for (let k = N.c0[c]; k < N.c0[c + 1]; k++) {
       const o = N.at[k];
-      if (o === w.walk || (this.shut && this.barred(o))) continue;
+      if (o === w.walk || N.off[o] || (this.shut && this.barred(o))) continue;
       const forth = N.wa[o] === c, M = N.line(o), a = forth ? 0 : M.n - 1, b = forth ? 1 : M.n - 2, ox = M.x[b] - M.x[a], oz = M.z[b] - M.z[a], cos = (hx * ox + hz * oz) / (hl * (Math.hypot(ox, oz) || 1)), after = forth ? N.wb[o] : N.wa[o];
       let g = Math.exp(2.4 * cos) * (0.35 + N.busy[o] / 255) * (N.wk[o] === WALK ? 1 : N.wk[w.walk] === WALK ? 0.8 : 0.35);
       if (N.wk[o] !== WALK) g *= 0.4 + this.best(after, o) / 200; // a crossing is worth what lies beyond it

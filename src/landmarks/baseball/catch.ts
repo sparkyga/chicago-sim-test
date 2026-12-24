@@ -43,20 +43,27 @@ export function where(w: Way, t: number, out: number[]) {
 }
 
 export interface Runner { x: number; z: number; /** Metres a second. */ speed: number; /** Seconds before they start. */ notice: number; /** How far the arms reach without a step, and how high. */ reach?: number; high?: number }
-/** The first moment at which a runner can have the ball, or null. `spare` is how many seconds they stand there waiting. `at` may move the place where they stand, away from a wall. */
-export function meet(w: Way, r: Runner, at?: (x: number, z: number) => readonly [number, number]): (Spot & { sx: number; sz: number; spare: number }) | null {
-  const reach = r.reach ?? 0.9, high = r.high ?? 2.3;
-  for (let i = 1; i < w.n; i++) {
-    const x = w.pts[i * 4], y = w.pts[i * 4 + 1], z = w.pts[i * 4 + 2], up = w.pts[i * 4 + 3], t = i * EVERY;
-    if (up > high) continue;
-    const [sx, sz] = at ? at(x, z) : [x, z], off = hypot(sx - x, sz - z);
-    if (off > reach + 0.6) continue;
-    const need = max(0, hypot(sx - r.x, sz - r.z) - (off < 0.05 ? reach * 0.5 : 0)) / r.speed + r.notice;
-    if (need <= t) return { x, y, z, t, up, hops: w.down && t >= w.down.t ? 1 : 0, sx, sz, spare: t - need };
-  }
+/** Where a runner has the ball: `sx`, `sz` the spot below it (away from a wall), `spare` how many seconds they stand there waiting, `far` how many metres are left for the arms. */
+export interface Met extends Spot { sx: number; sz: number; spare: number; far: number }
+/** The best moment for a runner to have the ball, or null: in the air if they get there, else off the ground. Early, but they rather wait a step than dive, and only jump for what they cannot have lower.
+ *  `at` may move the place where they stand. */
+export function meet(w: Way, r: Runner, at?: (x: number, z: number) => readonly [number, number]): Met | null {
+  const reach = r.reach ?? 0.9, high = r.high ?? 2.3, air = w.down ? w.down.t : 1e9;
+  let best: Met | null = null, cost = 1e9;
+  const look = (x: number, y: number, z: number, up: number, t: number) => {
+    const hops = t >= air ? 1 : 0;
+    if (up > high || (hops && best && !best.hops)) return;
+    const [sx, sz] = at ? at(x, z) : [x, z], d = hypot(sx - r.x, sz - r.z), go = max(0, t - r.notice) * r.speed, far = max(0, d - go) + hypot(sx - x, sz - z);
+    if (far > reach) return;
+    const c = t + (far < 0.35 ? 0 : far < 0.75 ? 0.12 : 0.5) + (up > 2.12 ? 0.35 : up < 0.5 && !hops ? 0.08 : 0);
+    if (c < cost) { cost = c; best = { x, y, z, t, up, hops, sx, sz, spare: max(0, t - r.notice - d / r.speed), far }; }
+  };
+  for (const h of w.hands) look(h.x, h.y, h.z, h.up, h.t);
+  for (let i = 1; i < w.n && i * EVERY < cost; i++) look(w.pts[i * 4], w.pts[i * 4 + 1], w.pts[i * 4 + 2], w.pts[i * 4 + 3], i * EVERY);
+  if (best) return best;
   // Too late for all of it: pick it up where it lies.
   const e = w.end, [sx, sz] = at ? at(e.x, e.z) : [e.x, e.z];
-  return hypot(sx - e.x, sz - e.z) > reach + 0.6 ? null : { ...e, t: max(e.t, hypot(sx - r.x, sz - r.z) / r.speed + r.notice), sx, sz, spare: 0 };
+  return hypot(sx - e.x, sz - e.z) > reach + 0.6 ? null : { ...e, t: max(e.t, hypot(sx - r.x, sz - r.z) / r.speed + r.notice), sx, sz, spare: 0, far: 0 };
 }
 
 // --------------------------------------------------------- the player's glove --

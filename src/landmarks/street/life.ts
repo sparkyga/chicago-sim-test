@@ -19,6 +19,8 @@ const HEIGHT = [1.43, 1.72, 2.05, 1.5, 3.1, 1.7];
 /** Traffic and people on foot around the player: how many, where they come from, and what the player notices of them. */
 export class StreetLife {
   net: Net | null = null;
+  /** Called with the lanes once they are loaded, before the first car. */
+  readonly onNet: ((n: Net) => void)[] = [];
   traffic: Traffic | null = null;
   walkers: Walkers | null = null;
   private fleet: Fleet | null = null;
@@ -50,6 +52,7 @@ export class StreetLife {
   constructor(private g: Game) {
     Net.load(g.world.base).then((net) => {
       this.net = net;
+      for (const f of this.onNet) f(net);
       this.traffic = new Traffic(net, g.world, Math.random);
       this.traffic.onHonk = (c) => this.honk(c);
       this.fleet = new Fleet(net);
@@ -128,14 +131,14 @@ export class StreetLife {
     this.gates.length = 0;
     for (const l of this.near) for (const w of [l * 2, l * 2 + 1]) {
       const a = N.first(w);
-      if (a < 0 || this.traffic!.shut.has(w)) continue;
+      if (a < 0 || N.shut[w] || this.traffic!.shut.has(w)) continue;
       const kind = N.kind[l], Q = N.path(a), step = 24;
       let inside = 0;
       for (let s = step / 2; s < Q.len + step / 2; s += step) { at(Q, Math.min(s, Q.len), spot); if (Math.hypot(spot[0] - P.x, spot[1] - P.z) < R) inside += Math.min(step, Q.len); }
       if (!inside) continue;
       for (let t = a; t < a + N.count(w); t++) {
         const bike = N.sort[t] === BIKE;
-        if (!bike && N.sort[t] !== THROUGH) continue;
+        if ((!bike && N.sort[t] !== THROUGH) || N.dead[t]) continue;
         const k = bike ? 2 : kind <= RAMP ? 1 : 0, q = bike ? (N.painted[t] ? inside : inside * 0.02) : inside * Traffic.load(kind) * (k === 0 && N.base[t] ? 0.6 : 1), o = L[k];
         this.size[k] += q;
         if (k === 1 && this.traffic!.gate(w)) { at(Q, 0, spot); if (Math.hypot(spot[0] - P.x, spot[1] - P.z) < R) this.gates.push(t); }
@@ -155,7 +158,7 @@ export class StreetLife {
     let n = 0, local = 0;
     W.total = 0;
     for (const w of W.walk) {
-      if (N.wk[w] !== WALK || this.walkers!.barred(w)) continue;
+      if (N.wk[w] !== WALK || N.off[w] || this.walkers!.barred(w)) continue;
       const A = N.wa[w], B = N.wb[w], len = Math.hypot(N.fx[A] - N.fx[B], N.fz[A] - N.fz[B]), dx = N.fx[B] - N.fx[A], dz = N.fz[B] - N.fz[A], t = Math.max(0, Math.min(1, ((P.x - N.fx[A]) * dx + (P.z - N.fz[A]) * dz) / (len * len || 1))), d = Math.hypot(N.fx[A] + dx * t - P.x, N.fz[A] + dz * t - P.z);
       if (d > FAR) continue;
       const q = (N.busy[w] / 255) * Math.min(len, 2 * Math.sqrt(Math.max(0, FAR * FAR - d * d)));

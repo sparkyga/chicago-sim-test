@@ -160,7 +160,7 @@ export class Strikeout {
         Object.assign(b, { folk: this.kid(), scale: 0.74 + min(0.32, 0.034 * n), hidden: false, phase: Math.random() }); b.x = F.x(1.4, QUEUE); b.z = F.z(1.4, QUEUE); b.y = d.y; b.yaw = F.yaw(0, -1);
         break;
       }
-      case 'over': { this.over = 0; const R = judge(g, 'strikeout', d.ks.length); card(g).show({ title: 'Strikeout', big: String(d.ks.length), unit: d.ks.length === 1 ? 'strikeout' : 'strikeouts', ...R, pic: this.map(), facts: [['Batters', String(d.n + 1)], ['Pitches', String(d.thrown)], ['Struck out looking', String(d.ks.filter((k) => k).length)]] }, 600); break; }
+      case 'over': { this.over = 0; const R = judge(g, 'strikeout', d.ks.length); card(g).show({ title: 'Strikeout', big: String(d.ks.length), unit: d.ks.length === 1 ? 'strikeout' : 'strikeouts', ...R, art: this.map(), facts: [['Batters', String(d.n + 1)], ['Pitches', String(d.thrown)], ['Struck out looking', String(d.ks.filter((k) => k).length)]] }, 600); break; }
     }
   }
 
@@ -168,7 +168,7 @@ export class Strikeout {
   private map() {
     const d = this.D!, F = d.frame, y = this.yard, u = 27;
     return chartOf(this.g.world, { id: `k:${y.id}`, x: F.x(u, 0), z: F.z(u, 0), ux: F.ox, uz: F.oz, w: 66, h: 58 }, d.marks.map((m) => ({ x: m.x, z: m.z, how: m.worth > 3 ? 'fly' : m.worth ? 'hop' : 'lost', points: m.worth, visitors: false, back: false })), (c, at) => {
-      c.strokeStyle = '#f6f3eac0'; c.lineWidth = 3; c.setLineDash([12, 5]);
+      c.strokeStyle = '#f6f3eac0'; c.lineWidth = 2.5; c.setLineDash([9, 4]);
       for (const r of y.arcs) { c.beginPath(); for (let i = 0; i <= 24; i++) { const e = -0.76 + (1.52 * i) / 24; c.lineTo(...at(F.x(cos(e) * r, sin(e) * r), F.z(cos(e) * r, sin(e) * r))); } c.stroke(); }
       c.setLineDash([]);
     });
