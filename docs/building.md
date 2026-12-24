@@ -248,6 +248,15 @@ export function lantern(g: Game) {
 - `Hand` (`table/hand.ts`) is a hand on sixteen bones that looks right at 9 cm and at 225 m. `Out` keeps what stands in the city: on roofs, solid from 20 m above the street, away while a race runs, in the save.
 - `g.ladders.put(l)` puts up a ladder that the module draws itself. An act that lists the key V with another label than `View` has it for itself.
 
+### The man from the walk light
+
+`src/landmarks/walk.ts` and `walk/` are a figure without thickness that walks along real walls. What others can use:
+
+- **Flat figures.** `figure(ink, body, turn)` in `walk/ink.ts` presses any body of the skeleton flat into about twenty strokes, with a dark line where one limb lies over another, so a hand in front of the chest can be read. `Flat` (`walk/flat.ts`) is the sheet on which a shader draws them, sharp from any distance; `lay` puts it on a wall, over the ground or anywhere. `Man` (`walk/man.ts`) walks with the engine of everybody else and has a head on a spring: `peek` moves it to where he looks. `node tests/tools/flat.mjs out.png walk hush offer` draws strips in two seconds.
+- **The walk lights.** The lamp under every traffic light is one sheet whose man and hand the shader draws. `U.uWalk` is how many figures there are, and x, z and radius of a corner where the lamp is lit and empty. The times of the lights are the ones in `street/net.ts`, as before.
+- **A story without an act.** `walk/tale.ts` is written as generators, one step a frame: `yield* this.along(S)`, `yield* this.play(COME())`. The player keeps every key; the figure waits, sits down or hurries. What has been reached is one number in `counts`.
+- The way along the fronts is a table (`FRONTS` in `walk/route.ts`). After a change to the houses between 3600 and 3740 N on the east side of Southport Avenue run the suite `walk`: it holds the table against the solid walls. No car parks and no tree stands where he needs the wall.
+
 ## Journal, settings and maps
 
 A module brings its own section of the journal, its own block of settings and its own marks on the maps. None of that needs a change in `src/ui/`.
