@@ -4,6 +4,8 @@ One sits down in the lawn chair of "Dibs", in the snow, and July goes out from i
 
 Pictures: `july-ring.jpg` (from the chair: the edge comes, the neighbors, the evening), `july-twelve.jpg` (who sits where, and on what), `july-end.jpg` (the white comes back; green prints), `july-january.jpg` (the version for the summer).
 
+`july-ring.jpg` is from the merged state with the new light, the other three are from before that merge.
+
 ## What there is
 
 | File | What |
@@ -43,7 +45,7 @@ Pictures: `july-ring.jpg` (from the chair: the edge comes, the neighbors, the ev
 - `meet-shows` has `july`, `julyeat` and `julygo`.
 - The full headless set of 134 suites, in two halves, before the last merge of the common branch: 131 passed. `net` and `traffic` failed there and pass on the merged state, and so did `visit` (12 of 12), which had failed there over three locals one could walk into by 1 to 2 cm. `light` fails 2 of 17 on the merged state, the same two as on the bare common branch.
 - `tsc` clean, `data.test.mjs` 15 of 15. Browser: `jobs` 15 of 15, `neighbors` 37 of 37. `street` ran into my limit of 280 s in the browser, without a failure up to there.
-- **`sidewalk` in the browser is not clean:** 13, 13 and 12 of 14 in three runs of mine, with other checks failing each time but "Milwaukee Avenue" twice (11 people on average where the common branch had 7). The common branch passed 14 of 14 in its one run. I changed nothing about walkers but the eight spaces without cars, 1.2 km and more away from there, and did not find a cause. The machine was busy in all three.
+- **`sidewalk` in the browser fails now and then, with me and without me.** Here one run of five was clean; "nobody walks through another person" failed in two of them, "Milwaukee Avenue" (too many people) in two, a crossing on red in one. On the common branch five of six were clean, and the sixth failed on the first of these too. I changed nothing about walkers but the eight spaces without parked cars, more than a kilometer from there. That it fails more often with my work is possible and not cleared up.
 
 ## Weak spots (for `LOG.md`)
 
