@@ -367,6 +367,15 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .ring button.locked { opacity: .45; }
 .ring svg { width: 34px; height: 34px; }
 .hub { position: absolute; left: 50%; top: 50%; width: 156px; transform: translate(-50%, -50%); text-align: center; font: 700 25px/1.05 var(--display); text-wrap: balance; }
+/* More than ten: a dot for every page below the name, and on phones two arrows in the corners beside the ring. */
+.leaves { position: absolute; left: 50%; top: calc(50% + 40px); transform: translateX(-50%); display: flex; align-items: center; gap: 6px; }
+.leaves i { width: 6px; height: 6px; border-radius: 50%; background: #f7f5ee59; }
+.leaves .here { background: var(--paper); }
+.leaves kbd { margin-left: 4px; }
+.ring .turn { display: none; }
+.is-touch .ring .turn { display: grid; left: 0; top: auto; bottom: 0; width: 52px; height: 52px; margin: 0; background: #17252fcc; transform: none; }
+.is-touch .ring .onward { left: auto; right: 0; }
+.ring .turn[hidden] { display: none; }
 
 /* ---- phones and tablets ---- */
 .touch { position: absolute; inset: 0; pointer-events: none; }
@@ -535,6 +544,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 /* The same with the bars of a browser. */
 @media (orientation: landscape) and (max-height: 320px) {
   .is-touch .ring { --r: 95px; width: 272px; height: 272px; }
+  .is-touch .ring .turn { width: 44px; height: 44px; }
   .is-touch .ask { max-height: calc(100vh - 24px); padding: 8px 12px; gap: 4px; }
   .is-touch .answers button { min-height: 38px; }
   .is-touch .answers .leave { min-height: 32px; }

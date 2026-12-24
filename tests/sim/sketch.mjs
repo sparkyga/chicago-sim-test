@@ -5,6 +5,7 @@ import { writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import { PALETTE } from '../../src/world/classes';
 import { corners, crowd } from './draw.mjs';
+import { BROAD, VARIANTS, broadIndex, broadleaf } from '../../src/render/species';
 
 const args = process.argv.slice(2), out = args.shift(), opt = { cols: '2', size: '640x360', near: '260', xp: '0', fov: '72', time: '2026-06-21T15:40:00-05:00' }, views = [];
 while (args.length) { const a = args.shift(); if (['--holes', '--door', '--player'].includes(a)) opt[a.slice(2)] = true; else if (a.startsWith('--')) opt[a.slice(2)] = args.shift(); else views.push(a); }
@@ -44,6 +45,13 @@ function collect() {
     if (name === 'far' || name === 'fardeck') { if (Math.hypot(o.position.x - P.x, o.position.z - P.z) > 1500 && o.position.lengthSq() > 0) return; }
     put(g, o.matrixWorld, mat, name === 'water' ? [90, 150, 185] : mat.map ? [235, 232, 220] : undefined, o.userData.bent ? corners(o).P : null);
   });
+  // Trees are put together in the shader. Here they come in their simplest shape, without twigs and thin limbs.
+  const { idx, wood, thin } = broadIndex(2), leafy = opt.time.slice(5, 7) > '04' && opt.time.slice(5, 7) < '11';
+  for (const [key, c] of world.chunks) { const M = c.trees, kinds = world.grove.kinds(key), tones = world.grove.tones(key); for (let o = 0; o < M.length; o += 16) {
+    if (!M[o + 5] || Math.hypot(M[o + 12] + c.x0 - P.x, M[o + 14] + c.z0 - P.z) > Number(opt.near)) continue;
+    const k = kinds[o / 16], a = broadleaf(k, Math.floor(tones[o / 16] * 977) % VARIANTS, 2).v, trunk = Math.min(0.42, 0.1 + M[o + 5] * 0.018), at = (i) => { const q = i * 16, w = a[q + 14] === 0 ? a[q + 3] * trunk : 0; return [c.x0 + M[o + 12] + M[o] * a[q] + M[o + 8] * a[q + 2] + a[q + 4] * w, M[o + 13] + M[o + 5] * a[q + 1], c.z0 + M[o + 14] + M[o + 2] * a[q] + M[o + 10] * a[q + 2] + a[q + 6] * w]; };
+    for (let t = leafy || k >= BROAD ? 0 : wood; t < thin; t += 3) { V.push(...at(idx[t]), ...at(idx[t + 1]), ...at(idx[t + 2])); C.push(...(t < wood ? (k >= BROAD ? [70, 105, 72] : [118, 156, 78]) : [96, 82, 70])); one.push(0); }
+  } }
   const n = one.length, N = new Float32Array(n * 3);
   for (let t = 0; t < n; t++) { const o = t * 9, ax = V[o + 3] - V[o], ay = V[o + 4] - V[o + 1], az = V[o + 5] - V[o + 2], bx = V[o + 6] - V[o], by = V[o + 7] - V[o + 1], bz = V[o + 8] - V[o + 2], x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx, l = Math.hypot(x, y, z) || 1; N[t * 3] = x / l; N[t * 3 + 1] = y / l; N[t * 3 + 2] = z / l; }
   return { V, C, N, one, n, skipped: [...skipped.keys()] };

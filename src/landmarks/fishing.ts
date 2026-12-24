@@ -30,7 +30,6 @@ const WAY: Key = key('KeyE', 'E', 'Pack up'), VIEW: Key = key('KeyV', 'V', 'View
 const { sin, cos, exp, min, max, hypot, PI, abs } = Math;
 const clamp = (v: number, a: number, b: number) => min(b, max(a, v)), ease = (t: number) => { const k = clamp(t, 0, 1); return k * k * (3 - 2 * k); };
 const UP = new THREE.Vector3(0, 1, 0);
-const GHOST = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
 
 /** What decides who bites, read from the sky over the player. */
 export function outside(g: Game, water: Water): Env {
@@ -190,7 +189,6 @@ class Fishing {
     this.angler = null;
     this.pay();
     this.drop();
-    this.behead(false);
     this.rod.mesh.removeFromParent(); this.rod.mesh.geometry.dispose(); (this.rod.mesh.material as THREE.Material).dispose();
     if (this.jumper) scrap(this.jumper);
     this.jumper = this.jumps = null; this.leap = this.hop = this.guest = null;
@@ -449,25 +447,18 @@ class Fishing {
   /** 0 deep down, 1 at the surface: tired fish and fish near the angler come up. */
   private risen(a: Angler) { const f = a.fish; return f ? max(ease((0.4 - f.energy) / 0.3), ease((this.near + 4.5 - a.dist) / 3)) : 0; }
 
-  /** Seen from inside, the head is in the way. It keeps its shadow. */
-  private behead(on: boolean) {
-    const head = this.g.avatar.part('head');
-    head.traverse((o) => { if (o instanceof THREE.Mesh) { o.userData.mat ??= o.material; o.material = on ? GHOST : o.userData.mat; } });
-  }
-
   /** Camera over the right shoulder, or through the eyes. */
-  private view(dt: number) {
+  private view(dt: number): true | 'own' {
     const { g } = this, P = g.player, S = g.stage, a = this.angler!, [x, y, z] = this.base(), look = g.input.held('KeyZ');
     // A little closer to a bobber or a fish far out, so that one sees it go under.
     const out = a.dist - this.near, zoom = look ? 24 - g.settings.fov : a.phase === 'fight' ? -clamp((out - 3) * 1.7, 0, this.first ? 8 : 15) : a.phase === 'wait' ? -clamp((out - 1) * 1.5, 0, this.first ? 10 : 15) : 0;
     if (abs(S.zoom - zoom) > 0.05) { S.zoom += (zoom - S.zoom) * (1 - exp(-(look || S.zoom < -20 ? 9 : a.phase === 'wait' ? 1.1 : 2) * dt)); S.lens(); }
-    this.behead(this.first);
     // Nobody lifts a snapping turtle. This one is met at eye level, from the water.
     if (a.phase === 'land' && this.what?.kind?.id === 'snapper' && this.fish) {
       const o = this.fish.position, s = sin(this.aim), c = cos(this.aim), cx = o.x - s * 1.02 + c * 0.48, cz = o.z - c * 1.02 - s * 0.48;
       if (wet(g.world, cx, cz)) { S.camera.position.set(cx, this.sea + 0.44, cz); S.camera.lookAt(o.x, this.sea - 0.13, o.z); g.rig.cut(); return true; }
     }
-    if (this.first) { const c = cos(P.pitch) * (0.17 - 0.13 * this.stance.now.one); g.rig.first(x - sin(P.yaw) * c, y + 1.6 + sin(P.pitch) * 0.1, z - cos(P.yaw) * c, P.yaw, P.pitch); return true; }
+    if (this.first) { const c = cos(P.pitch) * (0.17 - 0.13 * this.stance.now.one); g.rig.first(x - sin(P.yaw) * c, y + 1.6 + sin(P.pitch) * 0.1, z - cos(P.yaw) * c, P.yaw, P.pitch); return 'own'; }
     const tall = innerHeight > innerWidth, close = a.phase === 'land' && this.what?.kind?.id !== 'snapper' ? (this.stance.now.two > 0.5 ? 2.6 : 2.05) : tall ? 3.7 : 3.3, side = this.boat ? -0.95 : tall ? 0.42 : 0.72; // the flag of the motorboat stands on the right
     // Aim lower, just as far as it takes to keep what is held up above the card, whatever the screen.
     const held = max(this.stance.now.one, this.stance.now.two), L = this.long;

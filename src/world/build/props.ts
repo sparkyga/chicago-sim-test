@@ -75,12 +75,7 @@ function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: P
         STOP_BARS.forEach(([u, v, hu, hv]) => S.quad([0.064, 2.25 + v - hv, -u + hu], [0.064, 2.25 + v - hv, -u - hu], [0.064, 2.25 + v + hv, -u - hu], [0.064, 2.25 + v + hv, -u + hu], 0xf6f4ee));
         S.disc(0.03, 2.25, 0, 0.42, 8, 0x9ba09f, 0, -1, Math.PI / 8);
         break;
-      case P.BENCH:
-        S.box(0.05, 0.45, 0, 0.45, 0.06, 1.7, WOOD);
-        S.box(-0.2, 0.72, 0, 0.06, 0.36, 1.7, WOOD);
-        for (const k of [-0.7, 0.7]) S.box(0, 0.22, k, 0.42, 0.44, 0.06, DARK, 0, 'b');
-        for (const k of [-0.55, 0, 0.55]) solid(0, k, 0.24, 0.48);
-        break;
+      case P.BENCH: drawBench(S); for (const k of [-0.55, 0, 0.55]) solid(0, k, 0.24, 0.48); break;
       case P.BUS:
         S.cyl(0, 0, 0, 2.9, 0.035, 0.035, 4, 0x9aa09f, 0, false);
         S.box(0, 2.5, 0, 0.04, 0.7, 0.42, 0x1f5fa8);
@@ -154,6 +149,13 @@ function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: P
         break;
     }
   }
+}
+
+/** A bench with its seat 0.48 m high, looking along local x. */
+export function drawBench(S: Shape) {
+  S.box(0.05, 0.45, 0, 0.45, 0.06, 1.7, WOOD);
+  S.box(-0.2, 0.72, 0, 0.06, 0.36, 1.7, WOOD);
+  for (const k of [-0.7, 0.7]) S.box(0, 0.22, k, 0.42, 0.44, 0.06, DARK, 0, 'b');
 }
 
 /** A parked bicycle, 1.6 m long, along local x. */

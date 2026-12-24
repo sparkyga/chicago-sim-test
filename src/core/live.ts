@@ -160,6 +160,7 @@ export function conditions(time: Date, w: Weather | null, waves: number | null, 
   return {
     time, cloud: q.cloud ?? 0.2, rain, snow, visibility: q.visibility ?? 16000, thunder: q.kind === 'storm',
     snowCover: m?.snowCover ?? (q.depth !== null && q.depth !== undefined ? clamp(q.depth / 1.6) : clamp(snow * 1.2, 0, 0.7)), wet: m?.wet ?? (rain > 0 ? 1 : snow > 0 ? 0.35 : 0),
+    snowDepth: m || q.depth === null || q.depth === undefined ? undefined : q.depth * 0.0254,
     wind: [Math.sin(to) * mps, -Math.cos(to) * mps], waves: m ? undefined : waves ?? undefined,
   };
 }

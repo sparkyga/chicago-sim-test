@@ -123,11 +123,11 @@ export class Menu {
     const row = ([slot, name, items]: (typeof SLOTS)[number]) => {
       const cur = items.find((i) => i.id === L[slot]) ?? items[0], swatches = slot === 'skin' || slot === 'hairColor';
       return el('section', '', el('h3', '', name, el('small', '', cur.name)), el('div', swatches ? 'swatches' : 'opts', ...items.map((i) => {
-        const ok = open(i), b = button(swatches ? '' : i.name, () => set(slot, i.id), i.id === cur.id ? 'on' : '');
-        if (i.color && slot !== 'hair') { const c = el('i', 'dye'); c.style.background = `#${i.color.toString(16).padStart(6, '0')}`; b.prepend(c); }
+        const ok = open(i), secret = !ok && (i.need!.text ?? '???') === '???', b = button(swatches ? '' : secret ? '???' : i.name, () => set(slot, i.id), i.id === cur.id ? 'on' : '');
+        if (i.color && slot !== 'hair' && !secret) { const c = el('i', 'dye'); c.style.background = `#${i.color.toString(16).padStart(6, '0')}`; b.prepend(c); }
         b.setAttribute('aria-pressed', String(i.id === cur.id));
         if (swatches) b.setAttribute('aria-label', i.name);
-        if (!ok) { b.disabled = true; b.append(el('small', '', i.need!.text)); }
+        if (!ok) { b.disabled = true; if (!secret) b.append(el('small', '', i.need!.text!)); }
         return b;
       })));
     };

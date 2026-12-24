@@ -362,7 +362,7 @@ export interface Seat {
   pose?: (t: number) => Pose;
   /** Runs every frame. Return true to stand up. */
   update?: (dt: number, t: number) => boolean | void;
-  view?: (dt: number, cam: THREE.PerspectiveCamera) => boolean;
+  view?: (dt: number, cam: THREE.PerspectiveCamera) => boolean | 'own';
   /** Always runs once, however it ends. */
   done?: () => void;
 }
