@@ -2,16 +2,19 @@
 // way there is, left and thrown out of. Afterwards the player can walk, the picture is as before, and nothing stays behind.
 //   SIM_ONLY=bags node tests/sim/run.mjs tinker      for the ones whose name has this in it
 import { boot, dice, suite, pause } from './boot.mjs';
+import { PILES } from '../../src/landmarks/lawn/piles';
+import { PLACES as COURTS } from '../../src/landmarks/volley/court';
 
 const t = suite('tinker'), s = await boot({ settings: { life: 0 }, save: { xp: 1e5, door: true, counts: {} } }), { game, garage: G, input: I, player: P, world: W, stage, store } = s, rnd = dice(7);
 const KEYS = ['KeyQ', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyR', 'KeyT', 'KeyF', 'KeyH', 'KeyX', 'KeyV', 'KeyC', 'KeyZ', 'KeyN', 'KeyK', 'KeyB', 'KeyY', 'KeyU', 'KeyI', 'Space', 'Enter', 'Backspace', 'Tab', 'ShiftLeft', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Mouse0', 'Digit1', 'Digit2', 'Digit3', 'Digit7', 'Digit0', 'KeyE'];
-/** What to begin, and where it is offered: x, z, height. */
+/** What to begin, and where it is offered: x, z, height. On the ground without one. */
 const THINGS = [
   ['Pick up the ball', -2647.2, -2839.9, 5.75],
   ['Play bags', -2499.8, -1837.2, 5.1],
   ['Take the racket', -2528.3, -1808.8, 4.93],
   ['Fish here', -2809.3, -1536.5, 3.07],
-  ['Skip a stone', -2787.3, -1534.3, 2.58],
+  ['Skip a stone', ...(({ x, z }) => [x, z])(PILES.find((q) => q.id === 'river'))],
+  ['Join in', ...(({ x, z }) => [x, z])(COURTS.find((q) => q.id === 'quiet'))],
   ['Sit on the swing', -1552.2, 661.8, 4.51],
   ['Take a seat', -1137.91, -3316.08, 7.43],
   ['Step up to the plate', -485, -3100.2, 5.87],
@@ -34,14 +37,14 @@ let opened = 0;
 game.menu = () => { opened++; };
 const things = () => [stage.scene.children.length, W.collision.moving.length, game.rooms.list?.length ?? 0];
 const sane = () => ([P.x, P.y, P.z, P.yaw, P.pitch, stage.camera.fov, stage.camera.position.x].every(Number.isFinite) ? '' : 'a number is not a number');
-const begin = async ([name, x, z, y]) => {
+const begin = async ([name, x, z, h]) => {
   if (game.act) game.leaveAct();
   if (Math.hypot(P.x - x, P.z - z) < 60 && name === 'Pick up the ball') await s.go(2067, 655); // the ball lies where it fell
   I.clear(); I.active = true; G.forget(); game.rig.cut();
   if (Math.hypot(P.x - x, P.z - z) > 60) await s.go(x, z);
   for (let k = 0; k < 8 && !game.act; k++) {
     if (k === 4) s.run(14); // a carousel turns to its end before anybody gets on again
-    game.arrive(x, z, k * 1.57); P.y = y; P.eyeY = y + 1.66; P.grounded = true;
+    const y = h ?? W.surface(x, z).y; game.arrive(x, z, k * 1.57); P.y = y; P.eyeY = y + 1.66; P.grounded = true;
     s.run(name === 'Fish here' ? 1.6 : 0.3);
     if (!game.prompts.current?.label.replace(/\d+/g, '#').replace('Go on with', 'Play').replace(/^Ride the .*/, 'Ride the deer').startsWith(name)) continue;
     s.tap('KeyE'); s.run(0.1); await pause();
@@ -66,7 +69,7 @@ const after = (what, base) => {
 const acts = new Map();
 for (const q of list) {
   const name = q[0], say = (e) => { if (e) bad.push(`${name}: ${e}`); };
-  if (!(await begin(q))) { bad.push(`${name}: was not offered at ${q.slice(1).map((v) => v.toFixed(1))} (${game.prompts.current?.label})`); continue; }
+  if (!(await begin(q))) { bad.push(`${name}: was not offered at ${q.slice(1).map((v) => v.toFixed(1)).join(', ')} (${game.prompts.current?.label})`); continue; }
   const base = things(), title = game.act?.title;
   acts.set(name, title ?? '-');
   if (!title) continue;
@@ -99,7 +102,7 @@ for (const q of list) {
   if (game.act) { const n = s.said.length; s.tap('Digit2'); s.run(0.3); if (!(G.riding && !game.act) && s.said.length === n && game.act) say('2 does nothing and says nothing'); }
   if (process.env.SIM_LOG) console.log(`     ${name}: ${title}`);
 }
-console.log(`     ${list.length} things, ${new Set(acts.values()).size - 1} of them take over the player`);
-t.ok(list.length > 0, 'there is something to try');
+const taken = [...acts.values()].filter((v) => v !== '-').length; // the others are over in a moment, or ask a question
+t.ok(process.env.SIM_ONLY ? list.length > 0 : taken >= 14, `there is something to try: ${list.length} things, ${taken} of them take over the player`);
 t.ok(!bad.length, `nothing sticks${bad.length ? `:\n     ${bad.join('\n     ')}` : ''}`);
 t.done();
