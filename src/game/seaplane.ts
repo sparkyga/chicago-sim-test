@@ -177,7 +177,7 @@ export function plane(): Model {
   plate(S, [[-3.62, 2.2], [-2.75, 2.35], [-3.2, 2.86], [-3.45, 3.02], [-3.62, 3.06]], 0, 0.06, RED, PAINT, true);
   for (const k of [1, -1]) { S.beam([-3.35, 2.24, k * 0.95], [-3.4, 2.75, 0], 0.012, STEEL); S.beam([-3.35, 2.2, k * 0.95], [-3.4, 1.9, 0], 0.012, STEEL); }
   S.ball(-3.98, 2.14, 0, 0.045, 0.045, 0.045, 8, 0xffffff, M.LIT);
-  m.root.add(solid(S)); m.root.add(solid(D, true));
+  m.root.add(solid(S)); { const lining = solid(D, true); lining.castShadow = false; m.root.add(lining); }
 
   const parts: Air = {} as Air;
   parts.ailerons = [];
@@ -209,10 +209,12 @@ export function plane(): Model {
     for (let i = 1; i < a.length; i++) G.quad(a[i - 1], a[i], b[i], b[i - 1], 0xffffff, 0, true);
     F.tube([a[0], ...b, a[4]], [0.007, 0.007, 0.007, 0.007, 0.007, 0.007, 0.007], 6, STEEL, M.GLOSS);
   }
-  m.root.add(solid(F));
+  { const edge = solid(F); edge.castShadow = false; m.root.add(edge); }
   const glass = new THREE.Mesh(geometry(G.done()), PANE); glass.renderOrder = 4; m.root.add(glass);
   m.root.add(lamps([[TOP.back + 0.34, TOP.y, -SPAN - 0.06], [TOP.back + 0.34, TOP.y, SPAN + 0.06], [-4.03, 2.14, 0], [-3.5, 3.1, 0]], [0xff2a20, 0x28ff70, 0x9a9384, 0xff3a28], [0, 0, 0, 1]));
   m.air = parts;
+  // Nobody misses the shadow of a needle, and each one is drawn twice more.
+  for (const o of [parts.stick, parts.lever, ...parts.pedals, ...parts.needles]) o.traverse((q) => { q.castShadow = false; });
   return m;
 }
 
