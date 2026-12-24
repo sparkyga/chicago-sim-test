@@ -78,6 +78,12 @@ t.ok(tries > 150 && hits > 50, `${tries} flights at buildings, ${hits} of them h
 t.ok(!inside.length, `none got inside a building${inside.length ? `: ${inside.slice(0, 5).join('; ')}` : ''}`);
 t.ok(!lost.length, `none was lost${lost.length ? `: ${lost.slice(0, 5).join('; ')}` : ''}`);
 
+// Under a bridge of the North Branch, and up against its deck from below: it goes through, or over, but never stays there.
+await s.put(-1700, -250); for (let i = 0; i < 9 && G.def?.id !== 'plane'; i++) { if (!G.riding) G.summon('jetpack'); s.hold('Space', 2); G.summon('plane'); } v = G.current; f = v.flight;
+let kept = 0, many = 0; for (let i = 0; i < 60; i++) { const yaw = -Math.PI / 2 + (rnd() - 0.5) * 1.6 + (i % 2) * Math.PI, r = 25 + rnd() * 25, x = -1700 + Math.sin(yaw) * r, z = -260 + Math.cos(yaw) * r; if (!W.surface(x, z).water) continue; news.length = 0; air(x, 0.6 + rnd() * 7, z, yaw, 30 + rnd() * 30); let by = 0; s.hold([[], ['Space'], ['KeyW'], ['KeyA', 'Space']][i % 4], 6, (k) => { if (k > 3) by = Math.max(by, Math.hypot(v.x + 1700, v.z + 260)); }); if (news.filter((n) => n === 'wall').length > 14) many++; if (by < 14 && !v.grounded) kept++; }
+t.ok(!many && !kept, `under a low bridge nobody gets caught (${many} bounced about, ${kept} still there)`);
+air(-1725, 1, -260, -Math.PI / 2, 46); news.length = 0; s.run(1.1); t.ok(!news.includes('wall') && v.x > -1690, `and with 3 m of air one fits under it (${v.x.toFixed(0)}, ${v.y.toFixed(1)} m)`);
+
 // Down on land it can be left, and it can take off again from a street or a lawn.
 await s.put(1500, 900); G.summon('jetpack'); s.hold('Space', 2); G.summon('plane'); v = G.current; f = v.flight; s.hold('KeyC', 20, () => v.grounded && f.v < 1);
 t.ok(v.grounded, `comes down on land at (${v.x.toFixed(0)}, ${v.z.toFixed(0)})`); s.run(1); t.ok(G.leave(), 'one gets off there'); s.run(0.5); t.ok(P.grounded && !P.swimming, 'onto the ground');

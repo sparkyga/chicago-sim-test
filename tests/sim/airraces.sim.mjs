@@ -1,0 +1,67 @@
+// What one does with the seaplane: the air courses, the first flight, the landing, the minute of tricks, the August show, and the jetty.
+import { boot, suite } from './boot.mjs';
+import { race } from './airbot.mjs';
+import PLANS from './airplans.json';
+import { AIR } from '../../src/landmarks/races/air';
+import { layout } from '../../src/game/race';
+import { grade, MARK } from '../../src/landmarks/seaplanes/landing';
+import { Judge } from '../../src/landmarks/seaplanes/stunts';
+import { showtime } from '../../src/landmarks/seaplanes/show';
+import { AFLOAT, ASHORE, JETTY } from '../../src/landmarks/seaplanes/sortie';
+
+const t = suite('airraces'), s = await boot({ save: { xp: 0 }, settings: { life: 0 } }), { game, garage: G, player: P, world: W, input: I } = s, R = game.races;
+const settle = async (ok = () => game.settled) => { for (let i = 0; i < 4000 && !ok(); i++) { s.frame(); await new Promise((r) => setImmediate(r)); } return ok(); };
+
+// Every course: laid out where it can be flown, finished by the bot, medals in order. Nobody here owns the plane yet.
+const list = AIR.filter((c) => c.rides[0] === 'plane'); t.ok(list.length >= 5 && list.every((c) => R.list.includes(c)), `${list.length} air courses`);
+for (const c of list) {
+  const r = await race(s, c, PLANS[c.id]), m = c.medals, dry = layout(c).filter((l) => l.mark === 'pylons' && [l.a, l.b].some((k) => !W.surface(l.x + l.rx * k, l.z + l.rz * k).water)).length;
+  t.ok(r && !r.misses && r.medal === 4, `${c.name}: the bot gets round in ${r?.time.toFixed(2)} s${r?.misses ? `, ${r.misses} missed` : ''}`);
+  if (!(m[0] > m[1] && m[1] > m[2] && m[2] > m[3]) || dry) t.ok(false, `${c.name}: medals in order, pylons in the water (${dry} are not)`);
+  if (!R.gold[c.id] || Math.abs(R.gold[c.id].t - (r?.time ?? 0)) > 0.5) t.ok(false, `${c.name}: its fast ghost fits the course (${R.gold[c.id]?.t} s). Run .v2/tools/plane/ghosts.mjs again`);
+  R.leave(); await settle();
+}
+t.ok(!G.riding && P.grounded !== undefined && !W.surface(P.x, P.z).water, 'afterwards one stands on dry land without the lent plane');
+
+// People are slower, but get there.
+const slow = await race(s, list[0], layout(list[0]).map((l) => ({ o: 0, y: 6, cut: 0 })), { late: 0.35, off: 0.15, gas: 'cruise', seed: 3 }); t.ok(slow && slow.medal >= 1, `a hesitant pilot gets round ${list[0].name} in ${slow?.time.toFixed(1)} s, for bronze or better`);
+// The same key at 30 and at 144 frames a second gives the same time.
+const line = async (hz) => { R.leave(); await settle(); R.begin('pylons', false); await settle(() => R.on); for (let i = 0; i < 60 * hz && R.on.splits.length < 1; i++) { I.set('KeyW', R.on.state === 'run'); s.frame(1 / hz); } I.set('KeyW', false); return R.on.splits[0]; }, a = await line(30), b = await line(144);
+t.ok(Math.abs(a - b) < 0.02, `30 and 144 frames a second: ${a.toFixed(3)} and ${b.toFixed(3)} s to the first gate`); R.leave(); await settle();
+
+// The mechanic, and the first flight, flown by keys.
+const { list: L } = game.locals, who = L.find((l) => l.id === 'seaplane-mechanic'); t.ok(!!who, 'somebody is at the hut');
+await s.put(who.x + 0.6, who.z - 1.4); const pick = async (n) => { s.run(0.3); s.tap(`Digit${n}`); await new Promise((r) => setImmediate(r)); };
+who.then(game); await new Promise((r) => setImmediate(r)); await pick(1); await settle(() => !!game.act);
+t.ok(game.act?.title === 'First flight' && G.def?.id === 'plane' && game.store.data.xp < 4800, 'lends the plane for a first flight');
+s.settings.flyByMouse = false; const v = () => G.current, keys = (k, sec, ok) => s.hold(k, sec, ok);
+s.run(1); keys('KeyW', 12, () => v().y > 12); s.run(1); keys('KeyA', 6); keys('Space', 8, () => v().y > 80); s.run(1); s.tap('KeyQ'); s.run(2.2); keys('KeyC', 40, () => v().grounded && Math.abs(v().flight.v) < 3); s.run(1);
+t.ok(game.quests.has('solo'), `five steps later the first solo is done (${s.said.slice(-2).join(' / ')})`); await settle(() => { return !game.act && game.settled; }); s.run(1); t.ok(!G.riding && Math.hypot(P.x - ASHORE.x, P.z - ASHORE.z) < 6, 'and one is back at the jetty'); s.settings.flyByMouse = true;
+
+// Landing on the mark: down and stopped in the lane, by a pilot who throttles back at the right moment.
+t.ok(grade(0, 0, 0.7, 0, 28).all === 100 && grade(0, 0, 0.7, 0, 37).all < 80 && grade(40, 0, 2.5, 1, 30).all < 60 && grade(120, 0, 0.5, 0, 28).place === 0, 'points for the place and for softness');
+who.then(game); await new Promise((r) => setImmediate(r)); await pick(2); await settle(() => !!game.act); t.ok(game.act?.title === 'Down on the mark' && !v().grounded, 'the landing begins in the air');
+const land = (at) => { let k = 0; const f = v().flight; s.run(60, () => { const d = MARK.z - v().z; I.set('KeyC', d < at); I.set('KeyS', d < at); f.aimYaw = Math.PI + Math.max(-0.3, Math.min(0.3, (v().x - MARK.x) * -0.012)); k++; return v().grounded && Math.abs(f.v) < 0.4; }); I.set('KeyC', false); I.set('KeyS', false); s.run(0.5); return game.store.data.best.landing ?? 0; };
+let best = 0, tries = []; for (const at of [420, 360, 300, 260, 230]) { best = land(at); tries.push(`${at} m: ${game.act?.note}`); I.set('KeyR', true); s.run(0.6); I.set('KeyR', false); s.run(0.2); }
+console.log(`     ${tries.join('\n     ')}`); t.ok(best >= 50, `a plain approach gets ${best} of 100`);
+I.set('KeyE', true); s.run(0.8); I.set('KeyE', false); await settle(() => !game.act && game.settled); t.ok(!G.riding, 'E held leaves');
+
+// Tricks: variety pays, repetition does not, the beach has to see it.
+const at = { x: 2300, z: 500, flight: {} }, sum = (list, p = at) => { const j = new Judge(() => {}); for (const w of list) j.news({ what: w, n: 1 }, p); return j.score; };
+t.ok(sum(['loop', 'roll', 'half', 'roll']) > sum(['roll', 'roll', 'roll', 'roll']) * 1.8 && sum(['loop'], { x: 3300, z: 300 }) < sum(['loop']) * 0.4, `a mixed minute beats rolling on (${sum(['loop', 'roll', 'half', 'roll'])} against ${sum(['roll', 'roll', 'roll', 'roll'])})`);
+await s.put(who.x + 0.6, who.z - 1.4); who.then(game); await new Promise((r) => setImmediate(r)); await pick(3); await settle(() => !!game.act);
+t.ok(game.act?.title === 'Sixty seconds' && !v().grounded, 'the minute begins in the air'); let turn = 0;
+s.run(90, (q) => { const f = v().flight, phase = Math.floor(q / 6) % 3, d = Math.hypot(v().x - 2450, v().z - 380); if (!f.trick) { f.aimYaw = d > 220 ? Math.atan2(v().x - 2450, v().z - 380) : null; } const k = q % 6; I.set('Space', k > 1 && k < 1.3 && phase === 0); I.set('KeyQ', phase === 2 ? k > 1 && k < 3 : k > 1.05 && k < 1.2); I.set('KeyW', true); return /points/.test(game.act?.note ?? ''); });
+for (const k of ['Space', 'KeyQ', 'KeyW']) I.set(k, false); t.ok(game.store.data.best.stunts > 300, `loops, rolls and edges in turn make ${game.store.data.best.stunts} points`);
+I.set('KeyE', true); s.run(0.8); I.set('KeyE', false); await settle(() => !game.act && game.settled);
+
+// Getting off at the jetty.
+game.store.data.xp = 5000; await s.go(ASHORE.x, ASHORE.z); s.run(0.5); t.ok(G.summon('plane') && v().grounded && v().flight.wet, `called from the jetty it waits on the water, ${Math.hypot(v().x - P.x, v().z - P.z).toFixed(0)} m away`);
+v().place(JETTY.x + JETTY.gang + 4.5, 0, JETTY.z - 5.2, -Math.PI / 2); s.run(1); G.leave(); s.run(1); t.ok(!G.riding && !P.swimming && P.y > 0.3, `beside the float one gets off onto it (${P.y.toFixed(2)} m)`);
+s.hold('KeyW', 0.1); P.yaw = Math.PI / 2; P.x = JETTY.x + JETTY.gang + 2; P.z = JETTY.z; s.hold('KeyW', 14, () => P.x < JETTY.x - 1); t.ok(P.x < JETTY.x + 1 && P.y > 4, `and walks up to the grass (${P.x.toFixed(0)}, ${P.y.toFixed(1)} m)`);
+
+// August: people on the sand and a plane in the air, only then.
+t.ok(showtime(new Date('2026-08-15T14:00:00-05:00')) && !showtime(new Date('2026-08-12T14:00:00-05:00')) && !showtime(new Date('2026-07-18T14:00:00-05:00')) && !showtime(new Date('2026-08-15T21:00:00-05:00')), 'show days are Friday to Sunday in August, by day');
+G.forget(); s.settings.life = 1; s.conditions.time = new Date('2026-08-12T14:00:00-05:00'); await s.go(2250, 690); s.run(2); const n0 = game.stage.scene.children.length; s.conditions.time = new Date('2026-08-15T14:00:00-05:00'); s.run(3); const more = game.stage.scene.children.length - n0; s.run(70); const planes = game.stage.scene.children.filter((o) => o.children.length > 10 && o.position.y > 3 && Math.hypot(o.position.x - 2500, o.position.z - 200) < 700).length;
+t.ok(more >= 3 && planes >= 1, `there is a show (${more} things more, ${planes} plane up)`); s.conditions.time = new Date('2026-08-12T14:00:00-05:00'); s.run(2); t.ok(game.stage.scene.children.length <= n0 + 1, 'and on Wednesday it is gone');
+t.done();

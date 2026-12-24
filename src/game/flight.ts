@@ -137,7 +137,7 @@ export class Flight {
 
   private fly(h: number, q: Drive) {
     const m = this.m, T = this.trick, S = this.stick;
-    this.t += h; this.dazed = Math.max(0, this.dazed - h); this.away = Math.max(0, this.away - h);
+    this.t += h; this.dazed = Math.max(0, this.dazed - h); this.knocks = Math.max(0, this.knocks - 2.5 * h); this.away = Math.max(0, this.away - h);
     if (T) T.t += h;
     this.look(h);
     // Keys come all at once, a hand on a stick does not. Holding on tightens the turn further.
@@ -304,6 +304,12 @@ export class Flight {
     const T = this.trick, duck = T && T.kind === 'edge' && !T.held && T.t < 1.1 ? -T.side * 7.5 * Math.sin(Math.min(1, T.t / 1.1) * PI) : 0;
     const nx = m.x + (-s * cp * this.v - c * duck * 1) * h, nz = m.z + (-c * cp * this.v + s * duck * 1) * h;
     let ny = m.y + (sp * this.v + this.heave) * h;
+    // Under a bridge: the deck keeps it down, it does not throw it back.
+    if (this.over < 70 && (sp * this.v + this.heave > 0 || this.lid < 1e9)) {
+      this.lid = Math.min(W.ceiling(nx, nz, m.y + 1.2), W.ceiling(nx - s * 2.6, nz - c * 2.6, m.y + 1.2), W.ceiling(nx + s * 3, nz + c * 3, m.y + 1.2));
+      const most = this.lid - MID - 0.96;
+      if (ny > most && m.y <= most + 0.35 && most > this.below(nx, nz, m.y + 0.8).y) { ny = Math.min(ny, Math.max(most, m.y - 0.1)); if (m.pitch > 0) { m.pitch = 0; this.climb = 0; } this.heave = Math.min(0, this.heave); this.hold = most - 0.5; if (this.aimPitch !== null && this.aimPitch > 0) this.aimPitch = 0; }
+    } else this.lid = Infinity;
     const wall = this.touching(nx, ny, nz);
     if (wall) { this.bounce(wall, nx, nz); return; }
     const [cx, cz] = W.clampToPlay(nx, nz);
@@ -338,9 +344,15 @@ export class Flight {
     }
   }
 
+  /** Bottom of the bridge above it, if there is one. */
+  private lid = Infinity;
+  /** Bounces in a row, forgotten with time. Wedged between things it goes up and over. */
+  private knocks = 0;
+
   /** Off a wall: away from it, slower, nose up, and for a moment nobody is in charge. */
   private bounce(n: [number, number], x: number, z: number) {
     const m = this.m, W = this.world, dx = -Math.sin(m.yaw), dz = -Math.cos(m.yaw);
+    if (++this.knocks > 5) for (let y = m.y + 1; y < m.y + 90; y += 1) if (!this.touching(m.x, y, m.z) && this.below(m.x, m.z, y + 0.8).y <= y) { this.knocks = 0; m.y = y + 1; m.pitch = 0.1; m.roll = 0; this.v = 32; this.heave = 4; this.turn = this.climb = 0; this.trick = null; this.aimYaw = this.aimPitch = null; this.dazed = 0.6; this.hold = m.y + 8; this.free = [m.x, m.y, m.z]; return; }
     if (Math.cos(m.pitch) < 0) this.flip();
     const into = dx * n[0] + dz * n[1], hard = clamp(-into, 0, 1);
     if (into < 0.35) {

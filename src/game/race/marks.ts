@@ -29,7 +29,7 @@ function pylon(h: number, color: number) {
   const S = new Shape(), n = 7, r = (k: number) => 1.9 * (1 - k) + 0.25;
   S.cyl(0, 0, -0.5, 0.5, 2.6, 2.4, 16, 0x2b3236);
   for (let i = 0; i < n; i++) S.tube([[0, 0.5 + ((h - 0.5) * i) / n, 0], [0, 0.5 + ((h - 0.5) * (i + 1)) / n, 0]], [r(i / n), r((i + 1) / n)], 14, i % 2 ? WHITE : color, M.GLOSS, i === n - 1);
-  S.ball(0, h + 0.2, 0, 0.3, 0.3, 0.3, 10, color === RED ? 0xff6a50 : 0x59ff9a, M.SIGN);
+  S.ball(0, h + 0.2, 0, 0.3, 0.3, 0.3, 10, color === GREEN ? 0x59ff9a : color === RED ? 0xff6a50 : color, M.SIGN);
   return S;
 }
 function hoop(r: number) { const S = new Shape(), n = 40; S.tube(Array.from({ length: n + 1 }, (_, i) => [0, Math.sin((i / n) * 6.28319) * r, Math.cos((i / n) * 6.28319) * r]), Array(n + 1).fill(Math.max(0.24, r * 0.045)), 9, GOLD, M.LIT, false); return S; }
@@ -154,13 +154,13 @@ export class Marks {
       if (l.mark === 'pair') { post(...at(l.a), -1, l.i, 'can'); post(...at(l.b), 1, l.i, 'cone'); }
       else if (l.mark === 'left') post(l.x, l.z, -1, l.i, 'can');
       else if (l.mark === 'right') post(l.x, l.z, 1, l.i, 'cone');
-      else if (l.mark === 'pylons') { const h = Math.round(Math.min(30, l.hi)); post(...at(l.a), -1, l.i, `g${h}`); post(...at(l.b), 1, l.i, `r${h}`); }
+      else if (l.mark === 'pylons') { const h = Math.round(Math.min(30, l.hi)); const c = l.g.tint, of = (d: number) => `${c === undefined ? d : c}/${h}`; post(...at(l.a), -1, l.i, of(GREEN)); post(...at(l.b), 1, l.i, of(RED)); }
       else if (l.mark === 'arch') { const o = arch((l.b - l.a) / 2, 6.6, name, l.last ? (laps > 1 ? 'START AND FINISH' : 'FINISH') : ''), y = W.surface(l.x, l.z).y, [x, z] = at((l.a + l.b) / 2); o.position.set(x, y, z); o.rotation.y = turn; this.root.add(o); this.arches.push({ o, y, x, z }); }
       else if (l.mark === 'line') this.root.add(stripe(W, l));
       else if (l.mark === 'ring') { const o = solid(hoop((l.b - l.a) / 2)); o.castShadow = false; o.position.set(l.x, W.surface(l.x, l.z).y + (l.lo + l.hi) / 2, l.z); o.rotation.y = turn; this.root.add(o); this.rings.push({ o, gate: l.i }); }
     }
     for (const [k, l] of Object.entries(by)) {
-      const S = k === 'can' ? can() : k === 'cone' ? cone() : pylon(Number(k.slice(1)), k[0] === 'g' ? GREEN : RED), m = new THREE.InstancedMesh(geometry(S.done()), PROP, l.length);
+      const S = k === 'can' ? can() : k === 'cone' ? cone() : pylon(Number(k.split('/')[1]), Number(k.split('/')[0])), m = new THREE.InstancedMesh(geometry(S.done()), PROP, l.length);
       m.castShadow = m.receiveShadow = true; m.frustumCulled = false; this.root.add(m); this.sets.push({ m, l });
     }
     if (this.posts.length) this.halos = new Halos(this.posts.flatMap((p) => [p.x, p.y + 2.4, p.z]), this.posts.flatMap((p) => (p.side < 0 ? C_GREEN : DARK).toArray()), this.posts.map((p) => p.gate));
@@ -169,7 +169,7 @@ export class Marks {
     if (this.halos) this.root.add(this.halos.points);
   }
 
-  private m4 = new THREE.Matrix4(); private q = new THREE.Quaternion(); private e = new THREE.Euler(); private v = new THREE.Vector3(); private one = new THREE.Vector3(1, 1, 1);
+  private tint = new THREE.Color(); private m4 = new THREE.Matrix4(); private q = new THREE.Quaternion(); private e = new THREE.Euler(); private v = new THREE.Vector3(); private one = new THREE.Vector3(1, 1, 1);
   /** `next` counts gates within a lap, `after` is the one behind it or -1. `rise` grows from 0 to 1 while the marks come up. */
   update(dt: number, next: number, after: number, rise: number, wind: number, height: number, eye: THREE.Vector3) {
     this.t += dt;
@@ -191,7 +191,7 @@ export class Marks {
       const l = this.plan[i];
       if (!l) continue;
       const y = W.surface(l.x, l.z).y, H = this.wet ? 13 : 9, foot = l.mark === 'pylons' ? Math.min(30, l.hi) : 1.5, side = (k: number, c: THREE.Color) => this.beams.add(l.x + l.rx * k, y + foot, l.z + l.rz * k, H, c, a), wide = l.mark === 'pair' || l.mark === 'arch' || l.mark === 'pylons' || l.mark === 'line';
-      if (wide) { side(l.a, C_GREEN); side(l.b, C_RED); } else if (l.mark === 'left') side(0, C_GREEN); else if (l.mark === 'right') side(0, C_RED); else if (l.mark === 'none') side((l.a + l.b) / 2, C_GOLD);
+      if (wide) { const c = l.g.tint === undefined ? null : this.tint.set(l.g.tint); side(l.a, c ?? C_GREEN); side(l.b, c ?? C_RED); } else if (l.mark === 'left') side(0, C_GREEN); else if (l.mark === 'right') side(0, C_RED); else if (l.mark === 'none') side((l.a + l.b) / 2, C_GOLD);
       if (i !== next) continue;
       // Grows with the distance, so that it can be read from the gate before.
       const turn = Math.atan2(-l.nz, l.nx), size = Math.max(1, Math.min(5, Math.hypot(l.x - eye.x, l.z - eye.z) / 45)), up = Math.sin(t * 3.2) * 0.16 + (size - 1) * 1.1;

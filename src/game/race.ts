@@ -29,6 +29,8 @@ export interface Gate {
   mark?: Mark;
   /** A turning point: no penalty takes its place, one has to go back for it. The finish always is one. */
   must?: boolean;
+  /** One colour for both pylons, for gates with a rule of their own. */
+  tint?: number;
   /** Looked at on the way through. A text is a mistake and costs as much as a miss: 'Wings level'. */
   rule?: (v: Vehicle | null) => string | null;
 }
