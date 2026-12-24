@@ -108,11 +108,11 @@ export class Barn {
     for (let i = 0; (this.wait -= i ? 0 : dt) <= 0 && i < 9; i++) {
       if (!this.queue.length) this.more(); const s = this.queue.shift(); if (!s) { this.wait = 0.5; break; }
       if ('mark' in s) s.mark(); else if ('rest' in s) this.wait += s.rest; else if ('noise' in s) { noise(s.noise); if (s.noise === 'match') { this.lit = this.evening = true; } this.wait += 0.35; }
-      else if ('hum' in s) { this.humming = LENGTH; this.stopHum = hum(0.9); this.wait += LENGTH + 0.6; show(this.says, false); } else { const long = this.say(s); this.wait += long + 0.28; }
+      else if ('hum' in s) { this.humming = LENGTH; this.stopHum = hum(0.65); this.wait += LENGTH + 0.6; show(this.says, false); } else { const long = this.say(s); this.wait += long + 0.28; }
     }
   }
   private say(s: Extract<Step, { say: string }>) {
-    const c = CAST[s.who], long = reading(s.say), { stop } = utter(s.say, s.close ? { ...c.voice, rough: 0.05, quick: 0.8 } : c.voice, (s.level ?? 1) * (s.close ? 1.9 : 1.15), s.close ? 0.85 : c.pan);
+    const c = CAST[s.who], long = reading(s.say), { stop } = utter(s.say, s.close ? { ...c.voice, rough: 0.05, quick: 0.8 } : c.voice, (s.level ?? 1) * (s.close ? 4.4 : 2.9) * (s.who === 'cow' ? 1.35 : 1), s.close ? 0.85 : c.pan);
     this.log.push({ who: s.who, say: s.say }); this.line = { who: s.who, say: s.say, stop, t: 0, long }; this.caption(this.name(s.who), s.say, s.close ? 0.9 : c.pan, false); return long;
   }
   private caption(who: string, say: string, pan: number, cut: boolean) { text(this.who, who); text(this.words, say); this.box.style.setProperty('--pan', String(pan)); this.says.classList.toggle('cut', cut); this.says.classList.remove('in'); void this.says.offsetWidth; this.says.classList.add('in'); show(this.says, true); }
@@ -140,7 +140,7 @@ export class Barn {
     if (this.blinkAt >= 0) { const k = t - this.blinkAt; this.lid = k < 0.10 ? k / 0.10 : k < 0.30 ? 1 : max(0, 1 - (k - 0.30) / 0.12); if (k >= 0.10 && S.now !== 'row') { scramble(); S.be('row'); this.look('row', true); } if (k > 0.42 && S.now === 'row') { this.blinkAt = -1; if (this.told) { this.told = false; this.finish(); } } }
   }
   /** The pig has said it. */
-  moo() { const c = CAST.pig; utter('Moo.', c.voice, 1.1, 0.15); if (this.on) { this.log.push({ who: 'pig', say: 'Moo.' }); this.caption('', 'Moo.', 0, true); this.cutAt = this.t + 1.7; } else this.g.hud.line('The pig', 'Moo.', 2.4); }
+  moo() { const c = CAST.pig; utter('Moo.', c.voice, 2.2, 0.15); if (this.on) { this.log.push({ who: 'pig', say: 'Moo.' }); this.caption('', 'Moo.', 0, true); this.cutAt = this.t + 1.7; } else this.g.hud.line('The pig', 'Moo.', 2.4); }
 
   // -------------------------------------------------------------------- eyes --
   /** Turn to something: the eyes open where it happens. */

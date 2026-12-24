@@ -43,6 +43,11 @@ s.tap('KeyE'); s.run(0.2); t.ok(!G.act && G.claims.by('farm') === null && !docum
   conditions.time = new Date('2026-07-10T14:00:00-05:00'); await s.go(1376.4, 317.4); s.run(2); const zone = G.sites.live.get('zoo-farm').zone, back = zone.animals.every((q) => !q.a.called && !q.a.away); s.said.length = 0; const m = zone.meetings.find((q) => q.kinds[0] === 'pig'); zone.greet(m, 'pig'); s.run(0.2); t.ok(back && s.said.some((l) => l === 'The pig: Moo.'), `in the morning all are back, and the pig says "${s.said[0]}"`);
 }
 {
+  // It strikes ten while somebody is in there, wherever that is: they can walk out.
+  const wrong = []; for (const [x, z] of [[-1.4, 2.3], [-1.4, -3.4], [-6, -5.1], [0, DOOR.z], [-0.5, 5]]) { conditions.time = new Date('2026-07-10T21:59:00-05:00'); s.run(1.6); await stand(x, z); conditions.time = NIGHT_; s.run(1.6); await pause(); const [a, , b] = DAIRY.local(P.x, 0, P.z); P.x += (DAIRY.world(0, 0, b)[0] - P.x); P.yaw = DAIRY.yaw(0, 1); s.hold(['KeyW'], 5); const [, , c] = DAIRY.local(P.x, 0, P.z); if (c < DOOR.z + 0.5) wrong.push(`from ${x}, ${z} (then ${a.toFixed(1)}, ${b.toFixed(1)}) only to ${c.toFixed(1)}`); }
+  t.ok(!wrong.length, `whoever is inside at ten gets out again${some(wrong)}`);
+}
+{
   // Nothing anybody says is too long to read or to be funny, and no two talks are the same.
   const g = { shirt: 'red shirt', hers: '41,230', beaten: false }, all = [FIRST, AGAIN, KNOWN, NIGHT, EVE, END(g), ...BETWEEN, ...TALKS.map((q) => q.steps(g))].flat().filter((q) => q.say).map((q) => q.say), long = all.filter((l) => l.length > 72); t.ok(!long.length && TALKS.length >= 9 && ENOUGH === 3, `${all.length} lines, none longer than two short sentences${some(long)}`);
 }

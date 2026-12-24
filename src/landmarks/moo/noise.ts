@@ -20,7 +20,7 @@ export function noise(n: Noise) {
     case 'steps': for (let i = 0; i < 15; i++) { const L = 0.13 * (1 - i / 18); h(420 + (i % 4) * 120, 0.8, L, 0.05, i * 0.2 + (i % 3) * 0.04, 0.002); } break;
     case 'lion': VOICES.lion(0.20); break;
     case 'laugh': for (const [s, hz, at] of [['Ha ha ha.', 176, 0], ['Ha ha.', 262, 0.12]] as const) setTimeout(() => murmur(s, { hz, quick: 1.9, rough: 0.5 }, 0.8), at * 1000); break;
-    case 'match': h(2800, 0.7, 0.16, 0.16, 0, 0.004); h(1400, 0.5, 0.09, 0.9, 0.14, 0.12, 'bandpass', 700); break;
+    case 'match': h(2800, 0.7, 0.08, 0.16, 0, 0.004); h(1400, 0.5, 0.045, 0.9, 0.14, 0.12, 'bandpass', 700); break;
   }
 }
 /** Everybody back to their places. */

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { chicagoHour } from '../core/clock';
-import { murmur } from '../core/murmur';
+import { utter } from '../core/murmur';
 import { audio } from '../core/audio';
 import { dark, later } from '../game/news';
 import type { Game } from '../game/game';
@@ -34,7 +34,10 @@ export function moo(g: Game) {
     for (const q of [...z.animals].reverse()) { const mine = q.kind === 'cow' ? !!q.a.h.tied : q.kind !== 'chicken'; q.a.called = on && mine && !got.has(q.kind); if (q.a.called) { got.add(q.kind); q.a.away = true; } }
   };
   const turn = () => {
-    night = hour(); if (barn.on || !doors) return; call(night); if (night === was) return; was = night; doors.set(night); furniture(night); const S = barn.stage; if (S) { S.root.visible = night; S.be('table'); } inside = false;
+    const P = g.player, [x, z] = local(P.x, P.z), here = Math.abs(P.y - FLOOR) < 1.6 && ((Math.abs(x) < 3.8 && z < DOOR.z + 0.7 && z > -7.6) || (x > -11.2 && x < 0 && Math.abs(z + 5.1) < 1.6));
+    if (!doors || barn.on || (here && g.act && hour() !== was)) return; night = hour(); call(night); if (night === was) return; was = night; doors.set(night); furniture(night); const S = barn.stage; if (S) { S.root.visible = night; S.be(night && here ? 'row' : 'table'); } inside = night && here;
+    // Whoever is in there when it strikes ten stays in, in front of them, and gets out again.
+    if (night && here) { doors.open(); if (g.garage.walking && (x < -3.6 || z < -2 || Math.hypot(x - SEAT.x, z - SEAT.z) < 1.1)) { const p = DAIRY.world(-0.2, 0, 4.4); P.x = p[0]; P.z = p[2]; P.y = FLOOR; P.eyeY = FLOOR + 1.66; P.vx = P.vy = P.vz = 0; P.yaw = DAIRY.yaw(0, -1); g.rig.cut(); } }
     const R = NAVE.room; if (R) { was0 ??= { level: R.level, color: R.color }; R.level = night ? 0.36 : was0.level; R.color = night ? 0xffc88a : was0.color; }
   };
   g.sites.add({ id: 'moo', x: mid[0], z: mid[2], r: 60, build() {
@@ -61,7 +64,7 @@ export function moo(g: Game) {
     const free = !g.act && g.garage.walking;
     // Outside one hears them, too low to understand.
     if (doors.to === 0 && dt > 0) {
-      if ((said -= dt) < 0 && d < 24 && g.input.active) { const L = audio.near(front[0], front[2], 24), [w, s] = LOW[i++ % LOW.length]; said = murmur(s, { ...CAST[w].voice }, 0.75 * L) + 0.25 + (i % 4 === 0 ? 1.1 : 0); if (++laughed % 9 === 5 && L > 0.1) { noise('laugh'); said += 1; } }
+      if ((said -= dt) < 0 && d < 24 && g.input.active) { const L = audio.near(front[0], front[2], 24), [w, s] = LOW[i++ % LOW.length]; said = utter(s, CAST[w].voice, 2.4 * L).seconds + 0.25 + (i % 4 === 0 ? 1.1 : 0); if (++laughed % 9 === 5 && L > 0.1) { noise('laugh'); said += 1; } }
       if (free && low && z > DOOR.z && z < DOOR.z + 2.1 && Math.abs(x) < 1.7) g.prompts.offer({ label: 'Slide the door open', dist: Math.abs(x) * 0.4, act: () => { scramble(); S.be('row'); S.t = -2.6; doors!.slide(true); } });
       return;
     }

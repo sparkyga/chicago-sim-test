@@ -207,7 +207,7 @@ export class Play {
     B.board(this.b, l, !!l && d > 0.5 && d < 3.4 && Math.floor(d * 4) % 2 === 1);
     if (again) {
       if (was(100.9)) { B.say('THE VISITOR WINS'); audio.hiss(1200, 3, 0.05, 0.3); this.play(visitor(this.near), true); this.roll = { from: this.T, who: 'theirs', to: this.theirs }; wheel(this.near()); }
-      if (was(102)) H.be('back'); if (H.mood === 'back' && !this.turned) { this.turned = true; this.send(HOME[0] + 0.06, 0, 0, -1, 0.6); } if (d > 3) this.last = -1; if (d > 3) { this.done = 3; this.turned = false; }
+      if (was(102)) { H.be('back'); this.send(HOME[0] + 0.06, 0, 0, -1, 0.6); } if (d > 3) this.last = -1;
       return;
     }
     if (was(1.3)) { B.say('THE VISITOR WINS'); audio.hiss(1200, 3, 0.06, 0.35); audio.tone(118, 0.05, 0.5, 'sawtooth'); }
@@ -223,7 +223,6 @@ export class Play {
     if (was(15.0)) { H.be('look'); this.home(0.4); }
     if (was(17.2)) { this.won(); this.keys(); }
   }
-  private turned = false;
   /** Known from now on, whether or not somebody stayed for the egg. */
   private won() { const { g } = this; if (g.quests.has(ID)) return; g.quests.complete(ID); if (this.booth) this.booth.egg.visible = true; if (this.row > (g.store.data.best[ID] ?? 0) && !MEDALS.includes(this.row)) g.games.result(ID, this.row); }
 

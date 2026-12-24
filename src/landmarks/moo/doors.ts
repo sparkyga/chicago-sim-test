@@ -42,6 +42,7 @@ export class Doors {
 
   /** Night or day, at once: where nobody looks, or when the clock jumps. */
   set(night: boolean) { this.to = this.k = night ? 0 : 1; this.west.visible = night; this.stop(1, night); this.place(); }
+  /** At once, but only the one to the south. */ open() { this.to = this.k = 1; this.place(); }
   slide(open: boolean) { const to = open ? 1 : 0; if (to === this.to) return; this.to = to; const p = DAIRY.world(0, 0, DOOR.z), L = audio.near(p[0], p[2], 40); audio.hiss(260, 0.7, 0.22 * L, 1.0, 0, 0.2, 'bandpass', 380); for (let i = 0; i < 6; i++) audio.tone(88, 0.07 * L, 0.06, 'triangle', i * 0.15, 0.004, 66); }
   private stop(i: 0 | 1, on: boolean) { if (this.stops[i] === on) return; this.stops[i] = on; const C = this.g.world.collision, s = i ? this.side : this.wall; if (on) C.add(s); else C.remove(s); }
   update(dt: number, lit: number) {
