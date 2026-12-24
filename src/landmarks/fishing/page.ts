@@ -4,6 +4,7 @@ import { DARES } from './dares';
 import { draw, drawTurtle } from './forms';
 import { ALL, GOLDEN, JUNK, RODS, type Kind } from './kinds';
 import { best, known, progress } from './log';
+import { wants } from './lure';
 import { drawRod } from './tackle';
 
 /** The fishing section of the journal: lifetime numbers, every kind with its record, and the rods. */
@@ -45,7 +46,7 @@ export function fishingPage(g: Game, again: () => void) {
   const L = g.store.data.fish, k = known(L), top = best(L), tile = (q: Kind) => {
     const r = L.kinds[q.id], secret = q === GOLDEN && !r;
     return el('li', r ? (q === GOLDEN ? 'met golden' : 'met') : '', picture(q, !!r), el('b', '', secret ? 'Something golden' : q.name),
-      r ? el('span', '', `${n(r.n)} caught`) : el('span', '', q.hint), r ? el('span', '', `${inches(r.len)}, ${pounds(r.lb)}`) : null, r ? el('small', '', `First on ${DAY.format(r.at)}`) : null);
+      r ? el('span', '', `${n(r.n)} caught`) : el('span', '', q.hint), r ? el('span', '', `${inches(r.len)}, ${pounds(r.lb)}`) : null, r ? el('small', '', `First on ${DAY.format(r.at)}`) : null, r && wants(q) ? el('small', '', `Lure: ${wants(q)}`) : null);
   };
   const rods = RODS.map((r) => {
     const own = !r.need || !!L.got[r.need], now = L.rod === r.id, p = r.need && !own ? progress(L, r.need) : '';

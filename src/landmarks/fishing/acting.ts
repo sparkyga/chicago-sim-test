@@ -162,6 +162,7 @@ export class Actor {
     if (calm) { r[AT.hip + 2] += 0.011 * sway; r[AT.hs] += 0.012 * sway; r[AT.cs] -= 0.008 * sway; }
     if (s.look) { const k = id === 'hold' || id === 'fight' || id === 'strike' || id === 'eight' || id === 'cast' || id === 'load' ? 0.85 : id === 'sit' ? 0.6 : 0; if (k) { const [u, v, n] = s.look, h = r[AT.hip + 1] + 0.7, yw = clamp(atan2(-n, u), -1, 1), up = clamp(atan2(v - h, hypot(u, n)), -0.9, 0.5); r[AT.left] += (yw - r[AT.left]) * k; r[AT.up] += (up - r[AT.up]) * k; } }
 
+    if (s.boat !== null) { r[AT.rf + 1] += 0.06; r[AT.lf + 1] -= 0.06; r[AT.rf + 2] -= 0.12; r[AT.lf + 2] += 0.12; r[AT.hip + 1] -= 0.025; } // wide, and soft in the knees
     const now = this.r2; now.set(this.flow.toward(r, dt, other));
     // A boat takes the feet along, so there they are counted from its deck.
     this.soles.time = a.phase === 'fight' ? 0.22 : 0.26;

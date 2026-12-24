@@ -100,6 +100,20 @@ t.ok(!A() && !game.act, 'walking on ends it');
   t.ok(!bad.length && paid.length === 2 && paid.every((q) => q >= 5), `E and a teleport end it in all seven phases, and a fish in the hands is paid (${paid.join(', ')} XP)${bad.length ? `, but ${bad.join('; ')}` : ''}`);
 }
 
+// ----------------------------------------------------------- a big one along the shore --
+{
+  const bad = [], went = [];
+  for (const [x, z, yaw] of [[1893.9, 214.5, OUT], [1279.6, -1060, -1.18], [1652.8, 117.8, -1.18], [1578.6, -1108, -1.4], [1411, 330, -0.39], [2441, 578, -2.36]]) for (const to of [1, -1]) {
+    await s.put(x, z, yaw); s.run(2.7); s.tap('KeyE'); s.run(1.5); if (label() === 'Fish the derby' || F.derby) { if (A()) s.tap('KeyE'); s.run(0.3); continue; }
+    if (!A()) { bad.push(`no rod at ${x}, ${z}`); continue; }
+    input.set('Space', true); s.run(0.9); input.set('Space', false); until(() => A().phase === 'wait', 5); const q = K.kind('chinook'), a = A(); a.plan = { what: { kind: q, junk: null, len: 34, lb: 15 }, at: a.t + 0.3, nibbles: [], window: 2, again: false }; until(() => a.biting, 3); s.run(0.15); input.set('Space', true); until(() => a.phase === 'fight', 1); a.fish.slips = 1e9;
+    const x0 = P.x, z0 = P.z; let wet = 0;
+    for (let i = 0; i < 12 * 60 && A()?.fish; i++) { const f = a.fish; f.dir = to; f.turn = 9; f.energy = 1; a.slack = a.strain = 0; a.limit = 1; input.set('Space', a.tension < 0.8 && f.move.name !== 'jump'); s.frame(); const g2 = W.floor(P.x, P.z, P.y + 0.4); if (g2.kind === 'water' || P.swimming || Math.abs(g2.y - P.y) > 0.1 || W.collision.blocked(P.x, P.z, P.y + 0.3, P.y + 1.6)) wet++; }
+    release(); went.push(Math.hypot(P.x - x0, P.z - z0)); if (wet) bad.push(`${wet} frames in the water or inside something at ${x}, ${z}`); s.tap('KeyE'); s.run(0.3); await pause();
+  }
+  t.ok(!bad.length && went.length === 10 && [0, 2, 4, 6].every((i) => Math.max(went[i], went[i + 1]) > 2) && Math.max(...went) < 9.5, `a chinook leads one along the shore, up to ${Math.max(...went).toFixed(1)} m where the water is wide enough, and never off it (${went.map((d) => d.toFixed(1)).join(', ')})${bad.length ? `, but ${bad.slice(0, 4).join('; ')}` : ''}`);
+}
+
 // ------------------------------------------------------------- a cat on the keyboard --
 const keys = ['Space', 'Space', 'Space', 'KeyE', 'KeyV', 'KeyC', 'KeyA', 'KeyD', 'KeyA', 'KeyD', 'KeyW', 'KeyS', 'Digit1', 'Digit2', 'Digit3', 'KeyT', 'KeyX', 'KeyR', 'KeyN', 'KeyF', 'KeyH', 'KeyZ', 'ShiftLeft', 'Backspace'];
 await s.put(1153.7, -775.6, 1.4); s.run(1); await s.put(1893.9, 214.5, OUT); s.run(1); // the way it ends below

@@ -7,6 +7,8 @@ export type Taste = 'steady' | 'stop' | 'twitch';
 /** By the way a kind fights: salmon, trout and drum want it steady; bass, lake trout and burbot stop and go; pike, muskie and walleye short jerks. */
 const LIKES: Partial<Record<Fight, Taste>> = { salmon: 'steady', haul: 'steady', bass: 'stop', sulk: 'stop', burst: 'twitch' };
 const TASTES: Taste[] = ['steady', 'stop', 'twitch'];
+/** What a kind wants from a lure, in words for the log. Empty for those that do not care for one. */
+export const wants = (q: Kind) => (hunts(q) ? { steady: 'at an even pace', stop: 'with stops', twitch: 'in short jerks' }[LIKES[q.fight]!] : '');
 /** Tuned with the players of tests/sim/angling.sim.mjs. */
 export const LURE = {
   reel: 1.9, rise: 0.8, sink: 0.55, deep: 3.2,      // metres per second
