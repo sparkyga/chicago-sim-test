@@ -70,6 +70,8 @@ export class Volley {
   private down = ''; private let = { t: 9, size: 0, q: 0, x: 0, y: 0, z: 0 };
   private stats = { kills: 0, saves: 0, best: 0, long: 0 };
   private closed = 0;
+  /** When two hands meet. */
+  private slaps = 0;
   private local: Local;
   private spin = new THREE.Quaternion(); private roll = new THREE.Vector3(1, 0, 0);
 
@@ -248,11 +250,12 @@ export class Volley {
     // The stick means what one sees.
     let [up, right] = input.move(); right = clamp(right + (input.held('ArrowRight') ? 1 : 0) - (input.held('ArrowLeft') ? 1 : 0), -1, 1);
     if (this.cam.side) { m.pad.x = right; m.pad.z = -up; } else { m.pad.x = up; m.pad.z = right; }
-    if (this.mode === 'card') { if (input.hit('Space') && this.modeT > 0.8) { input.eat('Space'); card(g).close(); this.again(l); } } else this.button(input);
-    if (this.mode === 'game' || this.mode === 'lesson') { m.step(min(dt, 0.1)); for (const n of m.news.splice(0)) this.hear(l, m, n, 1); } else m.t += dt;
+    if (this.mode === 'card') { m.pad.x = m.pad.z = 0; if (input.hit('Space') && this.modeT > 0.8) { input.eat('Space'); card(g).close(); this.again(l); } } else this.button(input);
+    m.step(min(dt, 0.1)); for (const n of m.news.splice(0)) this.hear(l, m, n, 1);
     if (this.mode === 'game' && m.phase === 'over' && this.modeT > 0.2) this.won(l);
     if (this.mode === 'change') this.between(l);
-    if (this.mode === 'five' && this.modeT > 9) this.go('change');
+    if (this.mode === 'five') { if (this.modeT > 12) this.go('change'); else this.greet(l); }
+    if (this.slaps && m.t >= this.slaps) { this.slaps = 0; sound.five(0.8); }
     this.act.keys = this.mode === 'card' ? OVER : this.mode === 'five' ? HANDS : PLAY; this.act.note = this.mode === 'game' && (m.phase === 'ready' || m.phase === 'toss') && m.serving.human ? 'Your serve' : this.note;
     // The player is where the figure is, for the map and for what comes after.
     const me = m.men[0], P = g.player; [P.x, P.z] = l.f.world(me.x, me.z); P.y = l.f.y(me.x, me.z); P.vx = P.vy = P.vz = 0; P.grounded = true; P.eyeY = P.y + EYE; P.yaw = l.f.yaw(me.face);
@@ -320,7 +323,7 @@ export class Volley {
       this.note = this.row === 1 ? 'One pair beaten' : `${this.row} in a row`;
       sound.claps(min(5, 2 + l.watch.length + l.rest.length), 0.7, 2); l.joss.act(GESTURES.cheer(1.3));
       if (this.row >= 5 && !g.quests.has('kings')) g.quests.complete('kings');
-      if (this.row >= 5 && this.row % 5 === 0) { this.go('five'); this.greet(l); } else this.go('change');
+      if (this.row >= 5 && this.row % 5 === 0) { this.go('five'); this.note = `${this.row} in a row`; l.joss.man = null; } else this.go('change');
       this.closed = 0;
       return;
     }
@@ -333,19 +336,24 @@ export class Volley {
   /** Losers off, the next ones on, and a game with them. */
   private between(l: Live) {
     if (this.closed === 0 && this.modeT > 0.5) { this.closed = 1; this.change(l); }
-    if (this.closed === 1 && this.modeT > 1.2 && l.next !== null && l.pair) { this.closed = 2; this.note = `${this.row === 1 ? 'One beaten' : `${this.row} in a row`}. Next: ${l.pair.names.join(' and ')}`; for (const b of l.rest) b.act(GESTURES.clap(1.8)); this.begin(1); this.note = `${this.row === 1 ? 'One beaten' : `${this.row} in a row`}. Next: ${l.pair.names.join(' and ')}`; }
+    if (this.closed === 1 && this.modeT > 1.2 && l.next !== null && l.pair) { this.closed = 2; for (const b of l.rest) b.act(GESTURES.clap(1.8)); this.begin(1); this.note = `${this.row === 0 ? '' : this.row === 1 ? 'One beaten. ' : `${this.row} in a row. `}Next: ${l.pair.names.join(' and ')}`; }
   }
   /** Space on the card: a new row. */
-  private again(l: Live) { this.stats = { kills: 0, saves: 0, best: 0, long: 0 }; this.row = 0; this.match.pts = [0, 0]; this.go('change'); this.closed = 0; l.score.write(0, 0, 0, l.p.id === 'field'); }
+  private again(l: Live) { this.stats = { kills: 0, saves: 0, best: 0, long: 0 }; this.row = 0; this.match.pts = [0, 0]; this.go('change'); this.closed = 0; this.note = 'First to five'; l.score.write(0, 0, 0, l.p.id === 'field'); }
 
   // ------------------------------------------------------------------- high five --
-  private greet(l: Live) { const me = this.match.men[0], j = l.joss; this.note = `${this.row} in a row`; j.man = null; const a = Math.atan2(-(me.z - j.z), me.x - j.x); j.send(me.x - cos(a) * 0.95, me.z + sin(a) * 0.95, a, 'stand', 2.6); }
+  /** Joss comes over and holds a hand up: beside the player as the picture shows them, so that neither hides the other. */
+  private greet(l: Live) {
+    const me = this.match.men[0], j = l.joss, side = this.cam.side, s = side ? (me.x > -1.7 ? -1 : 1) : me.z > 0 ? -1 : 1, x = me.x + (side ? 0.95 * s : 0), z = me.z + (side ? 0 : 0.95 * s);
+    if (j.man || hypot((j.goal ?? j).x - x, (j.goal ?? j).z - z) < 0.3) return;
+    j.send(x, z, side ? (s > 0 ? PI : 0) : s > 0 ? PI / 2 : -PI / 2, 'stand', 2.6);
+  }
   private slap(l: Live) {
     const m = this.match, me = m.men[0], j = l.joss, d = hypot(me.x - j.x, me.z - j.z);
     if (d > 2.2) return;
     const a = Math.atan2(-(j.z - me.z), j.x - me.x), at = m.t + 0.5, go = (x: number, z: number, h: number) => ({ move: 'highfive' as const, at, x, z, face: h, held: false, loose: null, lift: 1, ball: { x: (me.x + j.x) / 2, y: 1.86, z: (me.z + j.z) / 2 } });
     me.face = a; me.doing = go(me.x, me.z, a); const q = m.men[1]; q.x = j.x; q.z = j.z; q.face = a + PI; q.doing = go(j.x, j.z, a + PI); q.vx = q.vz = 0; j.man = q; j.goal = null;
-    setTimeout(() => sound.five(0.8), 500); this.go('change'); this.closed = 0; this.modeT = -1.2;
+    this.slaps = at; this.go('change'); this.closed = 0; this.modeT = -1.2;
   }
 
   // ---------------------------------------------------------------- picture --

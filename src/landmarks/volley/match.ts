@@ -689,6 +689,7 @@ export class Match {
     }
     if (p) { this.stop(m, d); this.turn(m, p, d); return; }
     if (m === this.getter && this.rolling) { this.fetch(m, d); return; }
+    if (this.phase === 'over' || (this.phase === 'point' && T - this.since < 0.8)) { this.stop(m, d); this.turn(m, null, d); return; }
     // Hands off the stick: walk to where one is needed next.
     const [x, z, w] = this.place(m); this.to(m, x, z, min(w, this.phase === 'rally' ? 2.8 : 2.4), d); this.turn(m, null, d);
   }
