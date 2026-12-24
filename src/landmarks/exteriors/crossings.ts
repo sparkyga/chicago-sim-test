@@ -304,6 +304,19 @@ export function pave(k: Kit, w: Way, guard: Rail = parapet(0xc6bda9, 0.85)) {
     { const r = rows[0], q = (o: number, y: number) => top3(r.s, o, y), m = Array.from({ length: 5 }, (_, j) => r.lo + ((r.ro - r.lo) * j) / 4); for (let j = 0; j < 4; j++) { const g = (o: number) => Math.max(-1.4, Math.min(ground(r.s, o), ground(r.s - t, o)) - 0.7), h = r.H[0] - 0.3; const [a, b] = [q(m[j], Math.min(h, g(m[j]))), q(m[j + 1], Math.min(h, g(m[j + 1])))]; P.quad(a, b, q(m[j + 1], h), q(m[j], h), C.WALL, true); shut(a, b, Math.min(a[1], b[1]), h - 0.4); } } // the wall under the end of the slab
     return { t, s0: S[0][0], end, reach, n, rows };
   });
+  // The slab of the map can have holes, most of all near its ends. What is open between two parts of it is closed by a strip just below its surface, which laps under it.
+  { const g0 = d0 + (w.ends?.[0].length ? LAP - 0.2 : 0), g1 = d1 - (w.ends?.[1].length ? LAP - 0.2 : 0), n = Math.max(1, Math.round(g1 - g0)), C0 = 0.2, m = Math.ceil((w.edge[1] - w.edge[0]) / C0);
+    for (let i = 0; i < n; i++) {
+      const A = g0 + ((g1 - g0) * i) / n, B = g0 + ((g1 - g0) * (i + 1)) / n, S = [A + 0.02, (A + B) / 2, B - 0.02], T = top(w, (A + B) / 2);
+      // Per strip across: -1 the map is not here yet, 0 open, else the kind of ground, and 0 wins.
+      const kind = Array.from({ length: m }, (_, j) => { const o = Math.min(w.edge[1] - 0.05, w.edge[0] + (j + 0.5) * C0); let q = -1; for (const s of S) { const [x, z] = spot(w, s, o); k.look(x, z); const D = W.chunkAt(x, z); if (!D) return -1; let c = 0; D.decks?.each(x, z, (h, _t, e) => { if (Math.abs(h - T) < 0.6) c = e || C.STREET; }); if (!c) { const f = W.surface(x, z); if (!f.water && Math.abs(f.y - T) < 0.35) c = f.cls || C.STREET; } if (!c) return 0; q = c; } return q; });
+      for (let j = 0; j < m; j++) {
+        if (kind[j]) continue; let e = j; while (e + 1 < m && !kind[e + 1]) e++;
+        const l = kind[j - 1] ?? 0, r = kind[e + 1] ?? 0, walk = l === C.SIDEWALK && r === C.SIDEWALK, up = (walk ? CURB_H : 0) - 0.012, a = Math.max(w.edge[0], w.edge[0] + j * C0 - 0.25), b = Math.min(w.edge[1], w.edge[0] + (e + 1) * C0 + 0.25), v = (s: number, o: number) => top3(s, o, top(w, s) + up);
+        if (j && e < m - 1 && (e - j + 1) * C0 > 0.3) { const c = walk ? C.SIDEWALK : C.STREET, q = [v(A, a), v(A, b), v(B, b), v(B, a)] as const; P.quad(...q, c, true); k.floors.quad(...(q as unknown as [never, never, never, never]), 0.35, c); }
+        j = e;
+      }
+    } }
   // Height of the road under a line: the approach, else the slab as it is drawn.
   const road = (s: number, o: number) => {
     for (const { t, s0, end, reach, n, rows } of heights) if ((s - s0) * t >= 0 && (end - s) * t >= 0) { const f = Math.min(n - 1e-6, (Math.abs(s - s0) / reach) * n), i = Math.floor(f), h = (r: (typeof rows)[0]) => { const c = Math.min(5.999, Math.max(0, ((o - r.O[0]) / (r.O[6] - r.O[0])) * 6)), j = Math.floor(c); return r.H[j] + (r.H[j + 1] - r.H[j]) * (c - j); }; return h(rows[i]) + (h(rows[i + 1]) - h(rows[i])) * (f - i); }
