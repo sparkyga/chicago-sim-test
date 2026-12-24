@@ -132,6 +132,8 @@ export class Fourteen {
   later(dt: number) { if (this.soon > 0 && (this.soon -= dt) <= 0 && this.calls && this.here) { this.g.emote = null; this.begin(false); } }
 
   // ------------------------------------------------------------------- visit --
+  /** From now on it is in the list of games. */
+  known: () => void = () => {};
   begin(lamp: boolean) {
     const { g } = this, P = g.player, G = g.garage;
     if (g.act || !this.wall) return;
@@ -142,7 +144,7 @@ export class Fourteen {
     this.plan = this.evening(lamp); this.wait = 0; this.skips = false;
     if (lamp) { this.torch = new Torch(); g.stage.scene.add(this.torch.root); }
     const act: Act = { title: 'Act like a building', keys: [], music: 'none', game: 'loop', why: 'Not while somebody is writing to you', update: (dt) => this.run(dt), pose: (dt) => this.pose(dt), view: (dt, cam) => this.view(dt, cam), cancel: () => this.stop() };
-    this.act = act; g.act = act;
+    this.known(); this.act = act; g.act = act;
   }
 
   /** Everything back as it was. Also after a teleport. */
@@ -343,7 +345,9 @@ export const seat: { it: Fourteen | null } = { it: null };
 export function fourteen(g: Game) {
   const F = (seat.it = new Fourteen(g));
   g.quests.add({ id: 'fourteen', name: 'Act like a building', secret: true, xp: 300, hint: 'Five blinks. Two are missing.', what: 'Played trains with somebody on the 14th floor.' });
-  g.games.add({ id: 'loop', name: 'Act like a building', say: (n) => `${n} ${n === 1 ? 'car' : 'cars'}`, x: 2067, z: 655, look: [M14[0], M14[2]], medals: [10, 19, 30] });
+  // The list of games names the place and what to do there: before somebody has found it, that would give the secret away.
+  F.known = () => { if (!g.games.list.some((q) => q.id === 'loop')) g.games.add({ id: 'loop', name: 'Act like a building', say: (n) => `${n} ${n === 1 ? 'car' : 'cars'}`, x: 2067, z: 655, look: [M14[0], M14[2]], medals: [10, 19, 30] }); };
+  if (g.quests.has('fourteen') || g.games.best('loop') !== undefined) F.known();
   g.news.add({ id: 'fourteen', ad: 'TO WHOEVER BLINKS BACK: same time tomorrow.', head: 'TOWER DARK FOR THREE MINUTES. "NOTHING," SAYS FLOOR 14.' });
   // One made-up tree beside the path stood exactly between the start of a new game and the window.
   g.world.clearing([[2045, 690], [2055, 690], [2055, 701], [2045, 701]], { trees: true, furniture: false, cars: false });
