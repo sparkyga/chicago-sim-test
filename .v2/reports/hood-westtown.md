@@ -42,7 +42,7 @@ Were there already and untouched: Holy Trinity Church, St. Stanislaus Kostka Chu
 
 Left to the rules, no photo that surely shows them: Mott St, The Ace on Ashland, Home Depot, Ally, the car dealers and works on Elston, the stores on North Avenue and Willow Street, the filling stations. The Fairgrounds of the Salt Shed are a yard, not a building.
 
-Checks: `book`, `fronts` and `parts` pass. `houses` names no building of this part; it fails on 16 places of other parts and on `edge:124`, the works at the edge of the map along Augusta. After the last merge `tsc` reports two unused names in `streetssouth.ts`, which is not part of this work. On foot (a test of our own with the parts of `free`, not `free` itself): 28 blocks of 160 m around everything new, every doubtful place tried, nobody stuck. Over the 6,000 triangles of the brief: Montessori (three mapped buildings) 11,800, Rowe Elementary 10,400, the fieldhouse 9,600, the settlement house 9,400, Holy Trinity High 8,700, the parish hall with the rectory 8,100.
+Checks: `book`, `fronts` and `parts` pass. `houses` names no building of this part; it fails on places of other parts and on `edge:124`, the works at the edge of the map along Augusta. `tsc` is clean. On foot (a test of our own with the parts of `free`, not `free` itself): 28 blocks of 160 m around everything new, every doubtful place tried, nobody stuck. Over the 6,000 triangles of the brief: Montessori (three mapped buildings) 11,800, Rowe Elementary 10,400, the fieldhouse 9,600, the settlement house 9,400, Holy Trinity High 8,700, the parish hall with the rectory 8,100.
 
 ## Lines for LOG.md
 
