@@ -4,6 +4,7 @@ import type { Room } from '../render/rooms';
 import { U } from '../render/materials';
 import { LIT, withCourts, type Court, type Group } from './courts/data';
 import { grounds } from './courts/grounds';
+import { hall } from './courts/hall';
 import { Hoops } from './courts/hoops';
 import { settle } from './courts/hosts';
 import { furnish } from './courts/look';
@@ -38,6 +39,7 @@ function lights(q: Group): Room[] {
 export function courts(g: Game) {
   const hoops = new Hoops(g), tennis = new Tennis(g);
   shine(g.stage.sun);
+  hall(g, (q, p) => tennis.open(q, p));
   withCourts((groups) => {
     grounds(g, groups);
     // The regulars wait beside the net, on the side away from the racket.
