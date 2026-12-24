@@ -11,12 +11,16 @@ import { BLOWN } from '../../src/landmarks/jobs/dibs';
 import { SHIP } from '../../src/landmarks/beachhouse/plan';
 import { at, DECK_Y, fromHome, TIERS } from '../../src/landmarks/wrigley/plan';
 import { boardAt } from '../../src/landmarks/wrigley/outfield';
+import { ahead } from '../../src/landmarks/baseball/plate';
+import { diamond, FIELDS } from '../../src/landmarks/fields/plan';
 import { BOOTH, HOUSE, MID } from '../../src/landmarks/musicbox/plan';
 import { rowS, rowY } from '../../src/landmarks/wrigley/seats';
 import { PLACES as NETS } from '../../src/landmarks/volley/court';
 import { pause } from './boot.mjs';
 import { Hand, PLAYERS, random } from './volleybot.mjs';
 
+/** Beside the plate of a ball field in a park. */
+const onField = (id, s) => ahead(diamond(FIELDS.find((p) => p.id === id), s.world), -1.3, 1.4);
 const OPEN = [1246, -1500, 3.2], keys = (s, list, on = true) => { for (const k of list) s.input.set(k, on); };
 /** Third person, everything let go, nothing going on. */
 export async function fresh(s, x, z, yaw = 0, y) {
@@ -154,6 +158,15 @@ export const SCENES = {
   /** The two longer games at the plate. They are only on offer after a first round of practice. */
   async derby(s) { s.store.data.counts['rounds:homer'] ??= 1; await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2, answer: 2 }); s.run(6); return { length: 2.4 }; },
   async nine(s) { s.store.data.counts['rounds:homer'] ??= 1; await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2, answer: 3 }); s.run(6); return { length: 2.4 }; },
+  /** 16-inch in Lincoln Park: a good swing, and off to first base. */
+  async sixteen(s) {
+    await take(s, 'Bat an inning', ...onField('south', s), { r: 2 });
+    const S = s.stage.scene.children.find((o) => o.name === 'softball').userData.softball, P = S.plate; S.button.fake = 0;
+    for (let k = 0; k < 9 && S.phase !== 'play'; k++) { s.run(20, () => P.pitch && !P.gone && !P.asked); P.free = true; P.want.x = P.mark.x = P.pitch.r; P.want.y = P.mark.y = P.pitch.y - 0.03; s.run(3, () => P.t >= P.pitch?.time - 0.15); s.tap('Space'); S.button.fake = 0; s.run(6, () => S.phase !== 'pitch'); }
+    s.run(0.6); return { length: 2 };
+  },
+  /** Ten outs under the floodlights of Hamlin Park. */
+  async hamlin(s) { await take(s, 'Step up to the plate', ...onField('hamlin', s), { r: 2 }); s.run(7); return { length: 2.4 }; },
   async batwait(s) { await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2 }); s.run(1); return { length: 2.4 }; },
   async hoops(s) { await take(s, 'Pick up the ball', 224.7, -167.2, { r: 9 }); s.run(1); let on = false; return { length: 2.4, each(t) { if (!on && t > 0.7) { s.input.set('Space', true); on = true; } if (t > 1.4) s.input.set('Space', false); } }; },
   async dribble(s) { await fresh(s, 224.7, -167.2); s.run(12); await take(s, 'Pick up the ball', 224.7, -167.2, { r: 9 }); s.player.yaw = 0; keys(s, ['KeyW']); s.run(0.4); return { length: 1.2 }; },

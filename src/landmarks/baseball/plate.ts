@@ -30,7 +30,7 @@ const PAST = -2.5, WALL = -16;
 
 /** What became of a pitch. `dx`, `dy` are ball minus bat after the assist, `late` seconds. */
 export interface Outcome { kind: 'hit' | 'miss' | 'take'; late: number; dx: number; dy: number; hit: Hit | null; ball: Ball | null; word: string; pitch: Pitch }
-type Doing = 'in' | 'wait' | 'load' | 'swing' | 'stumble' | 'sit' | 'back' | 'reset' | 'watch' | 'trot' | 'cross';
+type Doing = 'in' | 'wait' | 'load' | 'swing' | 'stumble' | 'sit' | 'back' | 'reset' | 'watch' | 'trot' | 'cross' | 'run';
 
 export interface Options {
   make?: 'hard' | 'big';
@@ -126,12 +126,13 @@ export class Plate {
   /** The button went down `ago` seconds before this picture. Call it after `update`. Without a pitch it is a swing at the air. */
   press(ago: number) {
     const p = this.pitch;
-    if (!p || this.gone) { if (this.doing !== 'swing' && this.doing !== 'cross' && this.doing !== 'trot') { this.from = this.param(); this.base = this.began = 0; this.due = SWING; this.aimed = false; this.asked = true; this.go('swing', 0.07); this.whoosh(0.7); } return; }
+    if (!p || this.gone) { if (this.doing !== 'swing' && this.doing !== 'cross' && this.doing !== 'trot') { this.from = this.param(); this.base = this.began = 0; this.due = SWING; this.aimed = false; this.asked = true; this.reels = null; this.go('swing', 0.07); this.whoosh(0.7); } return; }
     if (this.asked) return; // one swing for each
     this.asked = true;
     const { mark, side, make } = this, at = max(0, this.t - ago), late = at + SWING - p.time, A = this.assist, dx = (p.r - mark.x) * (1 - A), dy = (p.y - mark.y) * (1 - A);
     const hit = contact(late, dx, dy, p.r, this.speed * (this.even ? 1 : styleOf(p).speed), this.rnd, make, side), v = verdict(late, dx, dy, hit, make, side);
     this.made = { kind: hit ? 'hit' : 'miss', late, dx, dy, hit, word: say(v) };
+    this.reels = hit ? null : abs(late) > TIMING[make][3][0] && !this.brisk ? 'sit' : 'stumble';
     // The bat waits for the ball after an early swing, and hurries after a late one. Early ones are met a little farther in front, late ones deeper.
     this.base = this.t; this.began = at; this.due = hit ? max(p.time + 0.09 * min(0, late), at + 0.05) : at + SWING;
     const q = this.seen(p, hit ? this.due : p.time), n = 0.7 * (STUFF[make].r + 0.033);
@@ -186,26 +187,36 @@ export class Plate {
   private get swing() { const t = this.base + this.age; return t < this.due ? this.from * (1 - clamp((t - this.began) / max(0.02, this.due - this.began))) : t - this.due; }
   /** One movement ends in the next. */
   private act() {
-    const { doing, age, made: m } = this;
+    const { doing, age } = this;
     if (doing === 'load' && this.pitch && this.t > this.pitch.time + 0.12) this.go('wait', 0.5, 0.05); // let it go: the foot comes back
     if (doing === 'swing') {
       const s = this.swing;
-      if (m && !m.hit && this.aimed && s > 0.20) { this.go(abs(m.late) > TIMING[this.make][3][0] ? 'sit' : 'stumble', 0); this.age = s - 0.20; } else if (s > 0.95 && !this.holds) this.go('reset', 0.12);
+      if (this.reels && s > 0.20) { this.go(this.reels, 0); this.reels = null; this.age = s - 0.20; } else if (s > 0.95 && !this.holds) this.go('reset', 0.12);
     }
     if ((doing === 'stumble' || doing === 'sit') && age > span(doing)[1] - span(doing)[0]) this.go('back', 0);
     if ((doing === 'reset' || doing === 'back') && age > span(doing)[1]) { this.go('wait', 0); if (this.pitch && !this.gone && !this.asked) this.go('load', 0.15); }
     if (doing === 'cross' && age > 0.85) { this.side = -this.side as Side; this.go('wait', 0.35, 0.05); }
   }
+  /** Where a swing at nothing takes the body. It goes on although the round has gone on to the next pitch. `brisk`: no time to sit down. */
+  private reels: 'sit' | 'stumble' | null = null; brisk = false;
   /** Stay in the finish and look after the ball, until `again`. */
   holds = false;
   /** Gone: the bat falls, and one watches it. */
   admire() { if (this.doing === 'swing') { this.holds = true; this.go('watch', 0.18); } }
   /** Off to first base. */
   trot() { if (this.doing === 'watch') this.go('trot', 0); }
+  /** The batter runs, and the bat stays behind. The game says every frame where: metres ahead of the plate and to the right, the heading in radians clockwise from north. Call it from the act's `pose`. */
+  run(dt: number, f: number, r: number, heading: number, speed: number) {
+    const { g, d } = this, A = g.avatar, R = A.root, [x, z] = ahead(d, f, r);
+    if (this.doing !== 'run') { this.go('run', 0); this.holds = true; }
+    R.visible = true; R.position.set(x, d.y(x, z), z); R.rotation.set(0, PI / 2 - heading, 0);
+    A.update(dt, 'stand', speed); A.part('head').getWorldPosition(this.head);
+    this.hang(null, 1, dt);
+  }
   /** Ready for the next one. With `cut` nobody saw what happened in between. */
   again(cut = false) {
     this.holds = false; this.falls = null; this.pitch = null; this.asked = false; this.made = null; if (cut) this.stray = null; if (!this.stray) this.trail.clear();
-    if (cut) { this.go('wait', 0); this.bat.visible = true; if (this.bat.parent !== this.g.avatar.root) this.g.avatar.root.add(this.bat); } else if (this.doing === 'watch' || this.doing === 'trot') this.go('wait', 0.5, 0.05);
+    if (cut) { this.reels = null; this.go('wait', 0); this.bat.visible = true; if (this.bat.parent !== this.g.avatar.root) this.g.avatar.root.add(this.bat); } else if (this.doing === 'watch' || this.doing === 'trot' || this.doing === 'run') this.go('wait', 0.5, 0.05);
   }
   /** To the other side of the plate. It is remembered. */
   flip() {
@@ -220,6 +231,7 @@ export class Plate {
     const { g, S, d, doing, age } = this, A = g.avatar, R = A.root;
     let s = this.side, f = BOX.f, r = -BOX.r * s, yaw = -d.aim + (s > 0 ? 0 : PI), b: Bat | null = null;
     if (doing === 'cross' || doing === 'trot') { this.walk(dt); return; }
+    if (doing === 'run') return;
     const how = { clock: this.clock, calm: 0, meet: null as null | { x: number; y: number; z: number } };
     let move: Move = 'swing', t = -0.95;
     if (doing === 'wait' || doing === 'in') how.calm = soft(0, 0.6, age); else if (doing === 'load') { t = this.param(); how.calm = 1 - soft(-0.95, -0.7, t); }

@@ -97,6 +97,16 @@ A closed interior needs a `Room`: `{ x, z, a, hx, hz, y0, y1, color, level, keep
 - Time and weather: `g.stage.conditions` (time, cloud, rain, snow, wind, wet), `U.uNight.value` from 0 to 1, `g.live.data.cubs`.
 - `g.each.push((dt) => …)` runs every frame, everywhere, also behind the start screen and while loading. Return early when the player is far away.
 
+### Ball games
+
+`src/landmarks/baseball/` has the parts of every game with a bat, a glove or a ball that flies. Nothing in there knows a place.
+
+- `flight.ts` moves a ball (`hard`, `big`, `rubber`) through whatever stops it, `catch.ts` follows it ahead of time and says who can have it where, `swing.ts` has the six pitches and what a swing makes of them. All of it is plain numbers and runs in a suite.
+- `plate.ts` is somebody at bat: the mark, the ring, the button to the millisecond, the swing and its body. `crew.ts` is everybody on the field: a pitcher whose hand holds the ball that comes out of it, fielders who run, scoop, dive, catch and throw. `moves.ts` has their movements as tables of keys; look at them with `tests/tools/strip.mjs`.
+- `cues.ts` (bat, ball, glove, trails, signs, words), `eye.ts` (a camera on springs; `both` keeps a fly ball and the place where it comes down in one picture), `button.ts`, `radio.ts`, `sounds.ts`, `picture.ts` (a field from above for the card), `frame.ts` (clears the screen).
+- `batting.ts` is practice, derby and nine at-bats for any place that `venue.ts` can describe: Wrigley Field, Clemente field, Hamlin Park. Another field is one more entry in `src/landmarks/fields/plan.ts`; `fields/field.ts` draws it, `fields/yard.ts` is what a ball bounces off there.
+- `Person.keen` in `People` gives somebody full detail and a pose in every picture however far away, for a camera with a long lens; `simple` the opposite.
+
 ## Shows and secrets
 
 Parts that shows, quests and small games share. The program says who builds what; these keep it from getting in each other's way.
