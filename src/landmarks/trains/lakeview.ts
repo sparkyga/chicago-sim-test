@@ -58,6 +58,9 @@ export class LakeKit extends Kit {
   /** Like `fine`, for what nobody can make out from a few streets away. */
   tiny(f: () => void) { const a = this.draw.idx.n; this.fine(f); this.specks.push([a, this.draw.idx.n]); }
   private specks: [number, number][] = [];
+  /** For posts and rails: they throw a shadow, but not into the coarse map for what is far away, whose points are ten times as wide. */
+  slim(f: () => void) { const a = this.draw.idx.n; f(); if (!this.inFine) this.poles.push([a, this.draw.idx.n]); }
+  private poles: [number, number][] = [];
   private forms = new Map<string, ShapeGeo>();
   /** One of many equal things: made once around the origin, then copied to a place, turned half way round where `s` is -1. */
   stamp(name: string, make: (D: Shape) => void, x: number, y: number, z: number, s = 1) {
@@ -72,21 +75,22 @@ export class LakeKit extends Kit {
   }
 
   private mesh: THREE.Mesh | null = null;
-  private many = [0, 0];
-  /** Triangles in three parts: those that throw shadows, those that only have to be there, and the specks. */
+  private many = [0, 0, 0];
+  /** Triangles in four parts: those that throw shadows, posts and rails, those that only have to be there, and the specks. */
   override group(...extra: THREE.Object3D[]) {
     const g = Builder.prototype.group.call(this, ...extra), m = (this.mesh = g.children[0] as THREE.Mesh), from = m.geometry.index!.array, to = from.slice(), kind = new Uint8Array(from.length / 3);
-    for (const [a, b] of this.soft) kind.fill(1, a / 3, b / 3);
-    for (const [a, b] of this.specks) kind.fill(2, a / 3, b / 3);
+    [this.poles, this.soft, this.specks].forEach((l, k) => { for (const [a, b] of l) kind.fill(k + 1, a / 3, b / 3); });
     let n = 0;
-    for (const k of [0, 1, 2]) { for (let i = 0; i < kind.length; i++) if (kind[i] === k) { to[n++] = from[i * 3]; to[n++] = from[i * 3 + 1]; to[n++] = from[i * 3 + 2]; } if (k < 2) this.many[k] = n; }
+    for (const k of [0, 1, 2, 3]) { for (let i = 0; i < kind.length; i++) if (kind[i] === k) { to[n++] = from[i * 3]; to[n++] = from[i * 3 + 1]; to[n++] = from[i * 3 + 2]; } if (k < 3) this.many[k] = n; }
     from.set(to);
-    const [solid] = this.many, G = m.geometry; let was = Infinity;
-    m.onBeforeShadow = () => { was = G.drawRange.count; G.setDrawRange(0, solid); };
+    const [big, all] = this.many, G = m.geometry; let was = Infinity;
+    m.onBeforeShadow = (_r, _o, eye, sun) => { const { left, right } = sun as THREE.OrthographicCamera; was = G.drawRange.count; G.setDrawRange(0, !this.shaded(eye.matrixWorld.elements) ? 0 : right - left > 700 ? big : all); };
     m.onAfterShadow = () => { G.setDrawRange(0, was); };
     return g;
   }
-  override lod() { const m = this.mesh!, G = m.geometry, few = this.many[1]; return (d: number) => { G.setDrawRange(0, d > 230 ? few : Infinity); m.castShadow = d < 400; }; } // shadows end 340 m from the eye
+  /** Do shadows reach as far as this station? They end 340 m from the eye, further out for somebody high up (see `render` in stage.ts). */
+  private shaded(e: ArrayLike<number>) { const far = 340 + Math.max(0, e[13] - this.low) * 2.6; let r = 340; while (r < far && r < 1700) r *= 1.35; return Math.hypot(e[12] - this.x, e[14] - this.z) < r + 75; }
+  override lod() { const G = this.mesh!.geometry, few = this.many[2]; return (d: number) => { G.setDrawRange(0, d > 230 ? few : Infinity); }; }
 
   /** The common flight in this station's steel. */
   override flight(...q: Parameters<Kit['flight']>) { const v = this.draw.v; super.flight(...q); tint(this.draw, v, BEAM, GALV); tint(this.draw, v, 0x767f7b, 0xb9c0c1, M.CORRUGATED); return this; }
@@ -99,8 +103,10 @@ export class LakeKit extends Kit {
       this.fine(() => { for (let i = 1; i < k; i++) D.beam(p(i / k, 0.12), p(i / k, t), 0.022, c); });
       this.fence(ax, az, bx, bz, ay - 0.12, ay + t); return;
     }
-    for (let i = 0; i < n + (last ? 1 : 0); i++) { const q = p(i / n, 0); this.stamp(`post ${h}`, (S) => { if (dia) S.beam([0, 0, 0], [0, h, 0], 0.07, GALV); else S.cyl(0, 0, 0, h + 0.05, 0.045, 0.045, 5, GALV, 0, false); }, q[0], q[1], q[2]); }
-    D.tube([p(0, h), p(1, h)], dia ? [0.05, 0.05] : [0.038, 0.038], 6, GALV, 0, last);
+    this.slim(() => {
+      for (let i = 0; i < n + (last ? 1 : 0); i++) { const q = p(i / n, 0); this.stamp(`post ${h}`, (S) => { if (dia) S.beam([0, 0, 0], [0, h, 0], 0.07, GALV); else S.cyl(0, 0, 0, h + 0.05, 0.045, 0.045, 5, GALV, 0, false); }, q[0], q[1], q[2]); }
+      D.tube([p(0, h), p(1, h)], dia ? [0.05, 0.05] : [0.038, 0.038], 6, GALV, 0, last);
+    });
     this.fine(() => D.quad(p(0, 0.15), p(1, 0.15), p(1, h - 0.06), p(0, h - 0.06), PALE, dia ? M.CHAINLINK : M.MESH, true));
     this.tiny(() => {
       D.tube([p(0, 0.13), p(1, 0.13)], [0.034, 0.034], 5, GALV, 0, false);
@@ -206,7 +212,7 @@ const speaker = (D: Shape, y: number) => D.tube([[0, y + 0.03, 0.1], [0, y - 0.0
 /** Diversey's lamp: a bell on a gooseneck at the top of a galvanised post. `s` points to the tracks. */
 export function gooseneck(B: LakeKit, x: number, y: number, z: number, s: number) {
   const c = 0.64;
-  B.stamp('post', (D) => D.cyl(0, 0, 0, 2.78, 0.055, 0.055, 5, GALV, 0, false), x, y, z, s);
+  B.slim(() => B.stamp('post', (D) => D.cyl(0, 0, 0, 2.78, 0.055, 0.055, 5, GALV, 0, false), x, y, z, s));
   B.fine(() => B.stamp('dot', (D) => { D.cyl(0, c, 2.98, 3.36, 0.24, 0.04, 4, IRONY, 0, false); D.cyl(0, 0, 2.76, 3.66, 0.066, 0.066, 4, IRONY, 0, false); }, x, y, z, s)); // all there is of it from afar, hidden inside the rest
   B.tiny(() => B.stamp('bell', (D) => {
     const q = (d: number, h: number) => [0, h, d];
@@ -219,7 +225,7 @@ export function gooseneck(B: LakeKit, x: number, y: number, z: number, s: number
 }
 /** Wellington's lamp: a flat hood on a tall square post. */
 export function hooded(B: LakeKit, x: number, y: number, z: number, s: number) {
-  B.stamp('post', (D) => D.beam([0, 0, 0], [0, 3.86, 0], 0.11, GALV), x, y, z, s);
+  B.slim(() => B.stamp('post', (D) => D.beam([0, 0, 0], [0, 3.86, 0], 0.11, GALV), x, y, z, s));
   B.fine(() => B.stamp('hood', (D) => D.tube([[0, 3.5, 0.02], [0, 3.53, 0.16], [0, 3.52, 0.42], [0, 3.44, 0.74]], [[0.05, 0.05], [0.12, 0.075], [0.16, 0.07], [0.11, 0.025]], 6, 0x555c61), x, y, z, s));
   B.tiny(() => B.stamp('light', (D) => { D.quad([-0.1, 3.432, 0.24], [0.1, 3.432, 0.24], [0.08, 3.405, 0.7], [-0.08, 3.405, 0.7], 0xfaf3e2, M.LAMP); speaker(D, 2.9); D.box(0, 3.87, 0, 0.15, 0.05, 0.15, GALV); }, x, y, z, s));
   B.post(x, z, 0.08, y, y + 3.8);
@@ -228,7 +234,7 @@ export function hooded(B: LakeKit, x: number, y: number, z: number, s: number) {
 /** White litter bin of upright slats with a dished rim and a domed lid. */
 export function litter(B: LakeKit, x: number, y: number, z: number) {
   const W = 0xeceeea, n = 18;
-  B.stamp('bin', (D) => D.cyl(0, 0, 0.04, 0.82, 0.2, 0.21, 8, 0x454b4f, 0, false), x, y, z);
+  B.slim(() => B.stamp('bin', (D) => D.cyl(0, 0, 0.04, 0.82, 0.2, 0.21, 8, 0x454b4f, 0, false), x, y, z));
   B.fine(() => B.stamp('slats', (D) => {
     const q = (a: number, r: number, h: number) => [Math.cos(a) * r, h, Math.sin(a) * r];
     for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, d = 0.12; D.quad(q(a + d, 0.25, 0.05), q(a - d, 0.25, 0.05), q(a - d, 0.265, 0.82), q(a + d, 0.265, 0.82), W); }
@@ -240,7 +246,7 @@ export function litter(B: LakeKit, x: number, y: number, z: number) {
 /** Bench without a back along x: slatted seats with armrests on a steel box. */
 export function seat(B: LakeKit, x: number, y: number, z: number, color: number, w = 1.9) {
   const D = B.draw, steel = 0x8f979a;
-  D.box(x, y + 0.2, z, w - 0.2, 0.4, 0.32, steel, 0, 'tb'); D.box(x, y + 0.42, z, w + 0.04, 0.05, 0.5, steel);
+  B.slim(() => { D.box(x, y + 0.2, z, w - 0.2, 0.4, 0.32, steel, 0, 'tb'); D.box(x, y + 0.42, z, w + 0.04, 0.05, 0.5, steel); });
   B.fine(() => {
     for (let i = 0; i < 3; i++) for (const e of [-0.12, 0.12]) D.box(x + ((i - 1) * w) / 3, y + 0.46, z + e, w / 3 - 0.05, 0.035, 0.21, color, 0, 'b');
     for (const e of [-w / 6, w / 6]) { D.beam([x + e, y + 0.45, z - 0.2], [x + e, y + 0.66, z - 0.17], 0.045, steel); D.beam([x + e, y + 0.45, z + 0.2], [x + e, y + 0.66, z + 0.17], 0.045, steel); D.beam([x + e, y + 0.66, z - 0.2], [x + e, y + 0.66, z + 0.2], 0.05, steel); }
@@ -251,8 +257,7 @@ export function seat(B: LakeKit, x: number, y: number, z: number, color: number,
 /** Steel frame with the line map and a poster in it. `d` is the way it faces along z. */
 export function info(B: LakeKit, S: Sheet, map: Box, x: number, y: number, z: number, d: number) {
   const D = B.draw, steel = 0xa4abad;
-  for (const e of [-0.72, 0.72]) D.box(x + e, y + 1.02, z, 0.1, 2.04, 0.1, steel);
-  D.box(x, y + 1.3, z, 1.36, 1.46, 0.06, steel); S.hang(map, x - d * 0.3, y + 1.22, z + d * 0.035, 0, d, 0.74, 0.84);
+  B.slim(() => { for (const e of [-0.72, 0.72]) D.box(x + e, y + 1.02, z, 0.1, 2.04, 0.1, steel); D.box(x, y + 1.3, z, 1.36, 1.46, 0.06, steel); }); S.hang(map, x - d * 0.3, y + 1.22, z + d * 0.035, 0, d, 0.74, 0.84);
   B.fine(() => { D.box(x, y + 1.82, z + d * 0.035, 1.2, 0.16, 0.02, 0x7d8588); D.box(x + d * 0.4, y + 1.22, z + d * 0.035, 0.5, 0.84, 0.02, 0xf2efe6); D.box(x + d * 0.4, y + 1.46, z + d * 0.045, 0.42, 0.24, 0.02, 0x4f86b0); for (let i = 0; i < 4; i++) D.box(x + d * 0.4, y + 1.24 - i * 0.09, z + d * 0.045, 0.4, 0.03, 0.02, 0x9aa0a2); });
   B.block([[x - 0.77, z - 0.06], [x + 0.77, z - 0.06], [x + 0.77, z + 0.06], [x - 0.77, z + 0.06]], y, y + 2);
 }
@@ -260,19 +265,20 @@ export function info(B: LakeKit, S: Sheet, map: Box, x: number, y: number, z: nu
 /** Frame between two points, `h` high, with mesh in it: walls of windbreaks and stairs. Heights are of the floor at both ends. */
 export function screen(B: LakeKit, a: number[], b: number[], h0: number, h1: number, o: { posts?: number; mid?: boolean; hard?: boolean } = {}) {
   const D = B.draw, { posts = 1, mid = true, hard = true } = o, p = (f: number, y: number) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f + y, a[2] + (b[2] - a[2]) * f];
-  for (let i = 0; i <= posts; i++) D.beam(p(i / posts, h0), p(i / posts, h1), 0.075, GALV);
+  B.slim(() => { for (let i = 0; i <= posts; i++) D.beam(p(i / posts, h0), p(i / posts, h1), 0.075, GALV); });
   B.fine(() => { for (const y of [h0 + 0.05, h1 - 0.04, ...(mid ? [(h0 + h1) / 2] : [])]) D.beam(p(0, y), p(1, y), 0.06, GALV); D.quad(p(0, h0), p(1, h0), p(1, h1), p(0, h1), PALE, M.MESH, true); });
   if (hard) B.fence(a[0], a[2], b[0], b[2], Math.min(a[1], b[1]) + h0 - 0.1, Math.max(a[1], b[1]) + h1);
 }
 
-/** Cage over a stair: mesh between posts up to a sloped roof. `path` is the middle of the floor from the foot to the head. */
-export function cage(B: LakeKit, path: number[][], w: number, h = 2.5, o: { low?: number; roof?: number } = {}) {
+/** Cage over a stair: mesh between posts up to a sloped roof, or `open` where a canopy covers it. `path` is the middle of the floor from the foot to the head. */
+export function cage(B: LakeKit, path: number[][], w: number, h = 2.5, open = false) {
   const D = B.draw, hw = w / 2 + 0.07;
   for (let i = 0; i + 1 < path.length; i++) {
     const a = path[i], b = path[i + 1], l = Math.hypot(b[0] - a[0], b[2] - a[2]), ux = (b[0] - a[0]) / l, uz = (b[2] - a[2]) / l, q = (p: number[], k: number, y: number) => [p[0] - uz * k, p[1] + y, p[2] + ux * k];
-    for (const s of [1, -1]) { screen(B, q(a, s * hw, 0), q(b, s * hw, 0), o.low ?? 1.0, h, { posts: Math.max(1, Math.round(l / 1.9)), mid: false }); // A deep steel channel along the roof on either side.
+    for (const s of [1, -1]) { screen(B, q(a, s * hw, 0), q(b, s * hw, 0), 1.0, h, { posts: Math.max(1, Math.round(l / 1.9)), mid: false }); // A deep steel channel along the roof on either side.
       for (const e of [hw + 0.08, hw - 0.02]) { const [u, v] = s * (e - hw) > 0 ? [a, b] : [b, a]; D.quad(q(u, s * e, h - 0.16), q(v, s * e, h - 0.16), q(v, s * e, h + 0.13), q(u, s * e, h + 0.13), GALV); } D.quad(q(a, s > 0 ? hw - 0.02 : -hw - 0.08, h - 0.16), q(b, s > 0 ? hw - 0.02 : -hw - 0.08, h - 0.16), q(b, s > 0 ? hw + 0.08 : -hw + 0.02, h - 0.16), q(a, s > 0 ? hw + 0.08 : -hw + 0.02, h - 0.16), GALV); }
-    roof(B, [q(a, -hw - 0.14, h + 0.14), q(b, -hw - 0.14, h + 0.14), q(b, hw + 0.14, h + 0.14), q(a, hw + 0.14, h + 0.14)], o.roof ?? PALE, M.CORRUGATED, 0xa9b0b2, 0.07, true);
+    if (open) { const e = hw + 0.085; D.beam(q(b, -hw, h - 0.02), q(b, hw, h - 0.02), 0.12, GALV); D.quad(q(b, -e, h - 0.165), q(b, e, h - 0.165), q(b, e, h + 0.135), q(b, -e, h + 0.135), GALV, 0, true); } // a plate across that ends the channels
+    else roof(B, [q(a, -hw - 0.14, h + 0.14), q(b, -hw - 0.14, h + 0.14), q(b, hw + 0.14, h + 0.14), q(a, hw + 0.14, h + 0.14)], PALE, M.CORRUGATED, 0xa9b0b2, 0.07, true);
   }
 }
 

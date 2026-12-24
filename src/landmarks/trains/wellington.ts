@@ -14,6 +14,8 @@ const G0 = 7.12, P = 13.75, EAST: Box = [-42.4, -38.82, 9.12, 11.82], WEST: Box 
 const FRONT = -28, UP = [6.1, 4.83, 2.81, 1.75, 0.79, -0.21, -1.21, -2.22, -3.22, -5.27, -6.15];
 const LAMPS = [...Array.from({ length: 5 }, (_, i) => -61.4 + 4.4 * i), ...Array.from({ length: 16 }, (_, i) => -4.6 + 4.4 * i)];
 const BOARDS = [-59.2, -50.4, -2.4, 15.2, 32.8, 50.4];
+/** Eaves at the back of a canopy, the space between its columns, and how far these stand from under the ridge. */
+const FAR = (s: number) => (s > 0 ? 12.05 : -11.95), BAY = 4.55, SHIFT = (s: number) => (s > 0 ? -0.55 : -0.42);
 const SLATS = 0x5b4138, ALU = 0xc5c9ca;
 
 /** Windbreak of steel frames with mesh, the name of the station along its back, and a bench under heat lamps. */
@@ -152,14 +154,14 @@ export const wellington: Own = {
   stairs(B, st) {
     for (const s of st.plan.stairs) {
       const p = st.plan.plats[s.to], [, b] = s.up, top = st.height(p, b[3], b[4]), G = st.plan.floor, h = G + (top - G) * 0.55, z = b[1];
-      cage(B, [[-30, h, z], [-25.6, h, z], [-19.6, top, z]], 2, 2.3);
+      cage(B, [[-30, h, z], [-25.6, h, z], [-19.6, top, z]], 2, 2.3, true);
       B.mouths.push(z > 0 ? [-42.6, -38.4, 8.9, 12] : [-42.6, -38.4, -12, -8.9]);
     }
   },
   canopy(B, st, p) {
     const s = p.lo !== undefined ? 1 : -1;
     apron(B, st, p); rim(B, st, p); girder(B, st, p, -22.6, -7.2);
-    for (const r of p.roofs) gable(B, st, p, r, { near: 0.02, far: () => (s > 0 ? 12.05 : -11.95), eave: 2.8, rise: 0.92, bay: 4.55, shift: s > 0 ? -0.55 : -0.42, col: 0.26, gutter: 0xd6d9d8 });
+    for (const r of p.roofs) gable(B, st, p, r, { near: 0.02, far: () => FAR(s), eave: 2.8, rise: 0.92, bay: BAY, shift: SHIFT(s), col: 0.26, gutter: 0xd6d9d8 });
   },
   names(B, S, st, p) {
     const c = signs(S, st), s = p.lo !== undefined ? 1 : -1, art = st.cells(S), i = st.plan.plats.indexOf(p), D = B.draw;
@@ -167,6 +169,8 @@ export const wellington: Own = {
     // The lift is south of everything but the first two boards.
     for (const x of BOARDS) { const r = rear(st, p, x), way = x < -42 ? s < 0 : s > 0; board(B, S, x > 40 ? c.plain : way ? c.right : c.left, c.plain, x, r.y, r.z - s * 0.06, s, 3.5, 1.7); }
     for (const x of [LAMPS[1], LAMPS[8], LAMPS[16]]) { const r = rear(st, p, x); S.hang(c.post[i], x + 0.01, r.y + 1.42, r.z - s * 0.17, 0, -s, 0.34, 0.62, true); }
+    // The same plates on some of the columns, read from both directions.
+    for (const [a, b] of p.roofs) for (const k of [2, 4, 6]) { const n = Math.round((b - a) / BAY), x = a + ((b - a) * k) / n, r = rear(st, p, x), z = (r.e + s * 0.02 + FAR(s)) / 2 + s * SHIFT(s); for (const e of [1, -1]) S.hang(c.post[i], x + e * 0.145, r.y + 1.5, z, e, 0, 0.32, 0.58); }
     const w = new Windbreak(st, p), [x0, x1, z0, z1] = w.box, bz = s > 0 ? z1 : z0; S.hang(s > 0 ? c.right : c.left, (x0 + x1) / 2, w.y + 1.98, bz - s * 0.07, 0, -s, 3.3, 0.56); D.box((x0 + x1) / 2, w.y + 1.98, bz, 3.36, 0.62, 0.1, 0x43494e); S.hang(c.plain, (x0 + x1) / 2, w.y + 1.98, bz + s * 0.07, 0, s, 3.3, 0.56);
     { const r = rear(st, p, -34); info(B, S, art.map, -34, r.y, r.z - s * 0.34, -s); }
     // Posters on the railing by the stairs, and the signs that hang from the canopy.

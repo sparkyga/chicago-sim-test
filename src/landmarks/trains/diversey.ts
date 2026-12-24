@@ -15,7 +15,7 @@ const WINDOWS = [[-9.5, -7.9], [-7.3, -5.5], [4.9, 6.7], [7.35, 9.15]], DOORS = 
 /** Lamp posts stand every 3.55 m on the line of the railing. */
 const LAMPS = Array.from({ length: 36 }, (_, i) => 10.2 + 3.55 * (i - 20));
 /** Name boards hang between two lamp posts, at these places along the platforms. */
-const BOARDS = [-59.05, -44.85, -30.65, -16.45, 15.55, 61.7];
+const BOARDS = [-59.05, -44.85, -30.65, -12.9, 15.55, 61.7];
 
 const shelter = (x: number) => x > -9.9 && x < -5.2, stair = (x: number) => x > -26.2 && x < -21.6, covered = (x: number) => x > 21.4 && x < 57.8;
 
@@ -225,8 +225,8 @@ export const diversey: Own = {
     // The lift is towards +x from the south end and towards -x from the street. Who looks at a board has the back of the platform before them.
     for (const x of BOARDS) { const r = rear(st, p, x), way = x < 2 ? s < 0 : s > 0; board(B, S, x > 50 ? c.plain : way ? c.right : c.left, c.plain, x, r.y, r.z - s * 0.05, s); }
     for (const x of [38.4]) { const r = rear(st, p, x); board(B, S, c.plain, c.plain, x, r.y, r.z - s * 0.3, s, 2.6, 1.9); }
-    for (const x of [LAMPS[4], LAMPS[12], LAMPS[21], LAMPS[34]]) { const r = rear(st, p, x); S.hang(c.post[i], x + 0.02, r.y + 1.42, r.z - s * 0.13, 0, -s, 0.34, 0.62, true); }
-    for (const x of [-19.95]) { const r = rear(st, p, x); info(B, S, art.map, x, r.y, r.z - s * 0.34, -s); }
+    for (const x of [LAMPS[5], LAMPS[12], LAMPS[22], LAMPS[34]]) { const r = rear(st, p, x); S.hang(c.post[i], x + 0.02, r.y + 1.42, r.z - s * 0.13, 0, -s, 0.34, 0.62, true); }
+    for (const x of [-16.45]) { const r = rear(st, p, x); info(B, S, art.map, x, r.y, r.z - s * 0.34, -s); }
     // The way out, on the roof over the head of the stairs, and the lift.
     const r = rear(st, p, -23), z = s * (s > 0 ? 10.02 : 10.62); D.box(-22.75, r.y + 2.34, z, 1.2, 0.38, 0.05, 0x15181a); S.hang(c.out[s > 0 ? 0 : 1], -22.75, r.y + 2.34, z - s * 0.03, 0, -s, 1.15, 0.34);
     D.box(-23.56, r.y + 2.28, s * 11.45, 0.04, 0.37, 0.82, 0xd8d6cf); S.hang(c.exit, -23.59, r.y + 2.28, s * 11.45, -1, 0, 0.8, 0.35);
@@ -235,7 +235,7 @@ export const diversey: Own = {
   },
   furnish(B, st, p) {
     const s = p.lo !== undefined ? 1 : -1;
-    for (const x of [-52, -37.6, 18.95, 44, 50.6]) { const r = rear(st, p, x); if (x === 18.95) { seat(B, x - 1.9 + 0.6, r.y, r.z - s * 0.42, SLATS); continue; } seat(B, x, r.y, r.z - s * 0.42, SLATS); }
+    for (const x of [-52, -37.6, -20.4, 17.65, 44, 50.6]) { const r = rear(st, p, x); seat(B, x, r.y, r.z - s * 0.42, SLATS); }
     for (const x of [-49.6, -28.4, -4.2, 11.9, 25.4, 47.3]) { const r = rear(st, p, x); litter(B, x, r.y, r.z - s * 0.42); }
   },
   warm: (st, p) => new Shelter(st, p),
