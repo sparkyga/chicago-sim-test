@@ -1,6 +1,6 @@
 import { M } from '../../game/art';
 import { bird, cloak, dog, horse, person, type Dress, type Pose } from './figures';
-import { box, plinth, warm, write, type Kit, type Place } from './kit';
+import { box, plinth, railing, warm, write, type Kit, type Place } from './kit';
 
 export const BRONZE = 0x745a38, PATINA = 0x5c7a6a, GRANITE = 0xa19b92, ROSE = 0x9b7266, LIME = 0xd2c8b2;
 const G = M.GLOSS;
@@ -78,88 +78,136 @@ export function storks(k: Kit) {
   p.frame();
 }
 
+/** Goethe is not in this monument at all: an ideal young man in dark bronze, one foot on a rock and an eagle on his knee. */
 export function goethe(k: Kit) {
-  const p = k.at(944.1, -1399.9, -2.25), D = p.draw, K = 2.95;
-  p.box(0.3, 0.1, 0, 9.5, 0.5, 9.5, 0xb5ada0, M.CONCRETE, 'b'); p.box(0.1, 0.45, 0, 6.6, 0.5, 6.6, 0xaea698, M.STONE, 'b');
-  plinth(p, 0, 0, 3.9, 3.9, 2.9, GRANITE);
-  cut(p, 'GOETHE', 2.8, 0.55, 1.99, 1.55, 0, '#a19b92');
-  p.frame(-0.2, 2.9, 0);
-  // One foot up on a rock, an eagle on the knee, a cloak over the shoulder.
-  for (const [x, y, z, r] of [[1.2, 0.2, 0.45, 0.85], [0.75, 0.35, 0.85, 0.6], [1.5, 0.15, -0.05, 0.6], [1.1, 0.75, 0.5, 0.5]]) D.ball(x, y, z, r, r * 0.8, r, 6, 0x4f6b5d, M.ROCK);
-  person(D, { k: K, hips: [0, 0.97, -0.03], chest: [0.02, 1.47, -0.02], look: [-0.25, 0.02], rf: [0.42, 0.38, 0.15], lf: [-0.05, 0, -0.12], rh: [0.34, 1.0, 0.3], re: [-0.8, 0, 1], lh: [0.02, 0.98, -0.3], le: [-0.4, 0, -1] }, { ...metal(PATINA), bulk: 1.1 });
-  cloak(p.thin, K, [-0.02, 1.47, 0], 0.12, PATINA, G, 0.36);
-  p.frame(0.95, 2.9 + 0.86 * K, 0.42 * K * 0.95, 0.5);
-  bird(D, p.thin, 1.7, PATINA, G, { leg: 0.12, neck: [[0.14, 0.22, 0], [0.18, 0.38, 0]], bill: 0.09, wing: 0.35, fat: 1.75 });
+  const p = k.at(944.1, -1399.9, -2.25), D = p.draw, K = 2.9, br = 0x5a4438, st = 0x6f7073, css = '#6f7073', d = { ...metal(br), bulk: 1.16, bare: true, sleeve: 0 };
+  p.box(0.2, 0.05, 0, 7.6, 0.4, 7.6, st, M.CONCRETE, 'b'); p.box(0.1, 0.35, 0, 6.2, 0.4, 6.2, st, M.CONCRETE, 'b');
+  p.box(0, 1.75, 0, 3.3, 3.2, 4.4, st, M.CONCRETE, 'b'); D.box(0, 0.75, 0, 3.6, 0.4, 4.7, st, M.CONCRETE, 'b'); D.box(0, 3.2, 0, 3.66, 0.34, 4.76, 0x7b7c7f, M.CONCRETE); D.box(0, 3.45, 0, 3.5, 0.2, 4.6, 0x7b7c7f);
+  for (const s of [1, -1]) D.tube([[-1.8, 2.98, s * 2.3], [1.84, 2.98, s * 2.3]], [0.3, 0.3], 14, 0x7b7c7f); // scrolls
+  D.box(1.67, 1.85, 0, 0.05, 1.6, 3.3, 0x808184, 0, 'k'); p.board(3.2, 1.5, (c, W, H) => { box(c, 0, 0, W, H, '#66676a'); ['TO', 'GOETHE', 'THE MASTER MIND OF THE', 'GERMAN PEOPLE', '1913'].forEach((t, i) => write(c, t, W / 2, H * (0.14 + i * 0.18), W * 0.84, H * (i === 1 ? 0.15 : 0.105), '#c98d6a', { font: 'Georgia, serif', weight: 700 })); }, 1.705, 1.85, 0, { px: 110 });
+  cut(p, 'GOETHE', 2.4, 0.5, -1.67, 1.85, 0, css, '#33302e', Math.PI);
+  p.post(0, 0, 1.3, 3.4, 9);
+  p.frame(-0.45, 3.55, -0.1);
+  D.ball(0.5, 0.02, 0.1, 1.7, 0.24, 1.7, 14, br, M.ROCK, 0, 1); for (const [x, y, z, r, h] of [[1.15, 0.45, 0.85, 0.85, 0.75], [1.2, 0.95, 0.9, 0.66, 0.6], [0.85, 0.35, 0.45, 0.6, 0.6], [1.45, 0.4, 0.55, 0.55, 0.55]]) D.ball(x, y, z, r, h, r * 0.85, 7, br, M.ROCK);
+  // Right foot on the rock, right hand behind the eagle, left hand on the hip.
+  person(D, { k: K, hips: [0, 0.98, -0.02], chest: [0.05, 1.47, 0], look: [-0.28, 0.12], rf: [0.42, 0.53, 0.28], lf: [0.02, 0, -0.14], rk: [1, 0.35, 0.25], rh: [0.36, 1.18, 0.24], re: [-0.7, -0.3, 1], lh: [0.03, 1.02, -0.2], le: [-0.35, 0, -1] }, d);
+  for (let i = 0; i < 9; i++) { const a = i * 0.7; D.ball((0.075 + Math.cos(a) * 0.075) * K, 1.79 * K + ((i * 5) % 3) * 0.05, Math.sin(a) * 0.08 * K, 0.13, 0.11, 0.13, 6, br, G); } // curls
+  D.tube([[0.12 * K, 1.0 * K, 0.1 * K], [0.02 * K, 0.95 * K, 0], [-0.12 * K, 0.95 * K, -0.08 * K]], [[0.17 * K, 0.1 * K], [0.18 * K, 0.13 * K], [0.12 * K, 0.1 * K]], 9, br, G); // cloth over the lap
+  D.tube([[0.1 * K, 1.0 * K, 0.1 * K], [0.36 * K, 1.02 * K, 0.22 * K], [0.42 * K, 0.88 * K, 0.27 * K]], [0.1 * K, 0.1 * K, 0.05 * K], 8, br, G);
+  cloak(p.thin, K, [-0.06, 1.5, -0.05], 0.62, br, G, 0.26);
+  // The eagle, wings shut, tail hanging out to the side.
+  p.frame(0.72, 3.55 + 1.03 * K, 0.98, -1.15); const E = (pts: number[][], r: (number | [number, number])[], c = br) => D.tube(pts, r, 9, c, G);
+  E([[-1.75, -0.28, 0], [-1.1, 0.06, 0], [-0.45, 0.5, 0], [0.05, 0.92, 0], [0.22, 1.2, 0]], [[0.1, 0.05], [0.24, 0.16], [0.4, 0.42], [0.34, 0.36], [0.17, 0.18]], 0x6a5142); for (const s of [1, -1]) { E([[0.02, 0.98, s * 0.26], [-0.55, 0.55, s * 0.4], [-1.3, 0.02, s * 0.2]], [[0.1, 0.24], [0.09, 0.3], [0.04, 0.1]], 0x634b3d); E([[-0.15, 0.4, s * 0.14], [-0.02, 0.0, s * 0.16]], [0.13, 0.07]); }
+  D.ball(0.3, 1.36, 0, 0.2, 0.17, 0.16, 9, br, G); E([[0.42, 1.38, 0], [0.62, 1.34, 0], [0.68, 1.22, 0]], [0.08, 0.055, 0.015]);
+  p.frame();
 }
 
+/** Hamilton: gilt all over, in a long open coat, on a plain block of dark red granite with a hedge round it. */
 export function hamilton(k: Kit) {
-  const p = k.at(959.1, -1301, -1.4), D = p.draw, gold = 0xe0ae3a;
-  p.box(0, 0.12, 0, 7, 0.55, 7, 0x5a5552, M.CONCRETE, 'b');
-  plinth(p, 0, 0, 2.5, 2.5, 3.1, 0x6e4b45, M.CONCRETE);
-  cut(p, 'HAMILTON', 1.9, 0.3, 1.29, 1.9, 0, '#6e4b45', '#e0c27a');
-  p.frame(0, 3.1, 0);
-  person(D, { k: 2.2, look: [0.15, -0.02], lf: [0.22, 0, -0.1], rf: [-0.05, 0, 0.12], rh: [0.3, 1.0, 0.22], lh: [-0.05, 0.96, -0.24], le: [-0.5, 0, -1] }, { ...metal(gold), hem: 0.52, flare: 1.12 });
-  D.tube([[0.62, 2.12, 0.42], [0.82, 2.3, 0.5]], [0.06, 0.06], 7, gold, G); // rolled paper
-  D.ball(-0.16, 3.6, 0, 0.1, 0.16, 0.12, 7, gold, G); // hair tied back
+  const p = k.at(959.1, -1301, -1.4), D = p.draw, gold = 0xe2b13c, st = 0x7a4f4a;
+  p.box(0, 1.65, 0, 2.7, 3.7, 2.7, st, G, 'b');
+  p.board(2.3, 0.86, (c, W, H) => { box(c, 0, 0, W, H, '#7a4f4a'); write(c, 'ALEXANDER', W / 2, H * 0.27, W * 0.74, H * 0.32, '#e6c877', { font: 'Georgia, serif', weight: 700 }); write(c, 'HAMILTON', W / 2, H * 0.72, W * 0.66, H * 0.32, '#e6c877', { font: 'Georgia, serif', weight: 700 }); }, 1.365, 2.2, 0, { px: 120 });
+  D.box(0, 3.56, 0, 1.6, 0.14, 1.5, gold, G);
+  p.frame(0, 3.62, 0); const K = 2.15, q = (x: number, y: number, z: number) => [x * K, y * K, z * K];
+  person(D, { k: K, look: [0.55, -0.04], lf: [0.16, 0, -0.13], rf: [-0.04, 0, 0.12], rh: [0.02, 0.9, 0.3], lh: [-0.1, 0.98, -0.24], le: [-0.6, 0, -1], re: [-1, 0, 0.6] }, metal(gold));
+  // The coat hangs open: a skirt from the waist to the knee at the back and the sides.
+  const N = 14, ring = (i: number, r: number, y: number) => { const a = 0.75 + (Math.PI * 2 - 1.5) * (i / N), f = r * (1 + 0.07 * Math.sin(i * 2.6)); return q(Math.cos(a) * f * 0.86, y, Math.sin(a) * f); };
+  for (let i = 0; i < N; i++) for (const [a, b, u, v] of [[0.165, 0.235, 1.1, 0.8], [0.235, 0.29, 0.8, 0.5]]) p.thin.quad(ring(i + 1, a, u), ring(i, a, u), ring(i, b, v), ring(i + 1, b, v), gold, G);
+  for (const s of [1, -1]) { D.tube([q(0.11, 1.5, s * 0.07), q(0.15, 1.25, s * 0.1), q(0.17, 0.85, s * 0.17)], [0.07, 0.08, 0.05], 6, gold, G); D.box(0.02 * K, 1.0 * K, s * 0.285 * K, 0.17, 0.2, 0.17, gold, G); }
+  D.tube([q(0.1, 1.55, 0), q(0.14, 1.45, 0), q(0.145, 1.36, 0)], [0.1, 0.13, 0.05], 7, gold, G); D.ball(-0.14 * K, 1.63 * K, 0.05 * K, 0.11, 0.19, 0.13, 7, gold, G); for (const s of [1, -1]) D.ball(0.01 * K, 1.69 * K, s * 0.1 * K, 0.17, 0.12, 0.08, 7, gold, G);
+  for (let i = 0; i < 3; i++) { const a = (i * Math.PI * 2) / 3; p.thin.quad(q(0.04, 0.88, 0.32), q(0.04, 0.88, 0.32), q(0.04 + Math.cos(a) * 0.19, 0.72 + Math.sin(a) * 0.15, 0.345), q(0.04 + Math.cos(a + 2.1) * 0.19, 0.72 + Math.sin(a + 2.1) * 0.15, 0.345), gold, G); } D.ball(0.04 * K, 0.72 * K, 0.35 * K, 0.17, 0.17, 0.12, 8, gold, G); // hat
+  p.frame();
+  // Clipped yew all round, low enough to look over.
+  for (const [x, z, w, d] of [[2.9, 0, 0.9, 6.7], [-2.9, 0, 0.9, 6.7], [0, 2.9, 4.9, 0.9], [0, -2.9, 4.9, 0.9]]) { const g = p.under(x, z); p.box(x, g + 0.38, z, w, 0.9, d, 0x557a45, M.FOLIAGE, 'b'); }
 }
 
-/** The Alarm: an Ottawa family, the man standing, his wife seated with their child, the dog awake. */
+/** The Alarm: an Ottawa man on his feet, listening, his wife on the ground with the child on a cradleboard, the dog up against him. Green
+ *  bronze on a tall red-grey pedestal with four stone pictures. */
 export function alarm(k: Kit) {
-  const p = k.at(1448.9, -1806.4, -2.58), D = p.draw, m = metal(BRONZE);
-  p.box(0, 0.05, 0, 4.4, 0.4, 4.4, 0xaaa395, M.CONCRETE, 'b');
-  plinth(p, 0, 0, 2.7, 2.7, 1.75, GRANITE);
-  for (const [a, x, z] of [[0, 1.38, 0], [1.57, 0, -1.38], [3.14, -1.38, 0], [-1.57, 0, 1.38]]) { p.frame(x, 0, z, a); D.box(0, 0.95, 0, 0.05, 0.75, 1.7, 0x5b4a33, G); for (const u of [-0.5, 0, 0.45]) D.ball(0.04, 0.95, u, 0.04, 0.2, 0.12, 6, BRONZE, G); }
-  p.frame(-0.25, 1.75, 0.45);
-  person(D, { k: 1.28, look: [0.5, -0.05], rh: [0.3, 1.25, 0.34], lh: [0.05, 0.95, -0.26], rf: [0.2, 0, 0.12], lf: [-0.08, 0, -0.1] }, { ...m, long: true, hem: 0.74, flare: 1.0 });
-  D.beam([0.38, 0.05, 0.44], [0.38, 2.6, 0.44], 0.05, BRONZE, G);
-  p.frame(0.35, 1.75, -0.62, 0.3);
-  person(D, { k: 1.15, hips: [0, 0.32, 0], chest: [0.06, 0.8, 0], look: [-0.4, 0.2], rf: [0.52, 0, 0.12], lf: [0.4, 0, -0.16], rh: [0.3, 0.55, 0.12], lh: [0.32, 0.5, -0.08] }, { ...m, long: true, hem: 0.08, flare: 1.35 });
-  D.tube([[0.18, 0.46, -0.05], [0.34, 0.62, 0]], [0.13, 0.11], 8, BRONZE, G); D.ball(0.4, 0.75, 0.01, 0.085, 0.095, 0.08, 8, BRONZE, G);
-  p.frame(0.72, 1.75, 0.55, 0.25); dog(D, 1.15, BRONZE, G, {});
-  p.frame();
-}
-
-/** A Signal of Peace: a Sioux rider in a feathered bonnet, his staff held upright. */
-export function signal(k: Kit) {
-  const p = k.at(1542.4, -1465.3, -2.8), D = p.draw, T = p.thin, hk = 1.2, m = metal(PATINA);
-  p.box(0, 0.05, 0, 6, 0.4, 4.2, 0xaaa395, M.CONCRETE, 'b');
-  plinth(p, 0, 0, 3.5, 1.6, 2.3, ROSE);
-  cut(p, 'A SIGNAL OF PEACE', 2.8, 0.26, 0, 1.4, 0.83, '#9b7266', '#3f2f2a', -Math.PI / 2); cut(p, 'A SIGNAL OF PEACE', 2.8, 0.26, 0, 1.4, -0.83, '#9b7266', '#3f2f2a', Math.PI / 2);
-  p.frame(0, 2.3, 0);
-  horse(D, hk, PATINA, G, { head: 0.15 });
-  rider(p, hk, 1.18, { look: [0.1, -0.05], rh: [0.28, 2.55, 0.34], lh: [0.42, 1.95, -0.08] }, { ...m, sleeve: 1 });
-  const h = 1.6 * hk + 0.71 * 1.18, x = 0.35, z = 0.4;
-  D.beam([x, 1.2, z], [x, 4.6, z], 0.045, PATINA, G); for (let i = 0; i < 4; i++) T.quad([x, 4.55 - i * 0.2, z], [x - 0.34, 4.45 - i * 0.2, z + 0.03], [x - 0.36, 4.35 - i * 0.2, z + 0.03], [x, 4.38 - i * 0.2, z], PATINA, G);
-  // Bonnet: a fan of feathers, and a trail down the back.
-  for (let i = 0; i < 13; i++) { const a = -1.35 + (2.7 * i) / 12, c = Math.cos(a), s = Math.sin(a), y = h + 0.06; T.quad([-0.04, y + 0.1 * c, 0.1 * s - 0.03], [-0.04, y + 0.1 * c, 0.1 * s + 0.03], [-0.17, y + 0.42 * c, 0.42 * s + 0.045], [-0.17, y + 0.42 * c, 0.42 * s - 0.045], PATINA, G); }
-  for (let i = 0; i < 7; i++) { const y = h - 0.05 - i * 0.16; T.quad([-0.17 - i * 0.02, y, -0.05], [-0.17 - i * 0.02, y, 0.05], [-0.3 - i * 0.02, y - 0.22, 0.13], [-0.3 - i * 0.02, y - 0.22, -0.13], PATINA, G); }
-  p.frame();
-}
-
-/** Kwanusila the thunderbird: twelve metres of red cedar, carved and painted. */
-export function totem(k: Kit) {
-  const p = k.at(627.2, -3218.9, 0.55), D = p.draw, T = p.thin, wood = 0xa9643a, red = 0xb23a2b, black = 0x222426, white = 0xf0eadc, green = 0x3b7d6c;
-  D.cyl(0, 0, -0.2, 0.35, 1.7, 1.6, 18, 0xb0a99b, M.CONCRETE); p.post(0, 0, 0.75, -0.2, 12); p.block([[0, -0.5], [1.05, -0.5], [1.05, 0.5], [0, 0.5]], 0, 2.4);
-  D.cyl(0, 0, 0.3, 10.6, 0.68, 0.5, 14, wood, M.BOARDS);
-  const eye = (y: number, r: number, z: number, x = 0.56) => { for (const s of [1, -1]) { D.ball(x, y, s * z, 0.09, r, r * 1.35, 10, white); D.ball(x + 0.06, y, s * z, 0.06, r * 0.55, r * 0.6, 8, black); D.box(x - 0.02, y + r * 1.35, s * z, 0.16, r * 0.4, r * 2.7, black); } };
-  // Bottom: a sea monster with teeth.
-  D.ball(0.25, 1.35, 0, 0.72, 0.95, 0.78, 14, red); eye(1.85, 0.17, 0.34, 0.78); D.box(0.78, 1.12, 0, 0.5, 0.2, 0.95, black); for (let i = 0; i < 6; i++) D.box(1.02, 1.12, -0.37 + i * 0.15, 0.05, 0.16, 0.09, white);
-  for (const s of [1, -1]) { D.box(0.42, 0.62, s * 0.55, 0.62, 0.34, 0.24, green); T.quad([0.1, 1.9, s * 0.62], [0.35, 2.75, s * 0.95], [-0.25, 2.8, s * 0.85], [-0.3, 1.9, s * 0.62], green); }
-  // Middle: a whale going down, and the man who rides it.
-  D.ball(0.2, 3.7, 0, 0.66, 1.0, 0.68, 14, black); eye(3.35, 0.16, 0.32, 0.74); D.box(0.66, 2.95, 0, 0.42, 0.16, 0.8, white); D.box(0.72, 4.15, 0, 0.14, 0.6, 0.5, white);
-  T.quad([-0.1, 5.0, 0.1], [0.05, 5.9, 1.25], [-0.15, 6.1, 1.2], [-0.2, 5.3, 0], black); T.quad([-0.1, 5.0, -0.1], [-0.2, 5.3, 0], [-0.15, 6.1, -1.2], [0.05, 5.9, -1.25], black);
-  D.ball(0.25, 6.0, 0, 0.5, 0.62, 0.5, 12, wood); eye(6.12, 0.1, 0.2, 0.64); D.box(0.72, 5.82, 0, 0.1, 0.1, 0.34, red); D.box(0.78, 6.0, 0, 0.14, 0.18, 0.12, wood); for (const s of [1, -1]) D.tube([[0.1, 5.4, s * 0.5], [0.6, 5.2, s * 0.42], [0.75, 4.85, s * 0.2]], [0.13, 0.11, 0.09], 7, red);
-  // Top: the thunderbird, wings open.
-  D.ball(0.1, 8.0, 0, 0.62, 1.15, 0.64, 14, white); D.box(0.62, 7.9, 0, 0.16, 1.1, 0.6, red); D.box(0.7, 7.9, 0, 0.1, 0.7, 0.34, black);
-  D.ball(0.12, 9.75, 0, 0.58, 0.68, 0.56, 14, green); eye(9.92, 0.15, 0.27, 0.6); D.tube([[0.55, 9.65, 0], [1.05, 9.6, 0], [1.3, 9.25, 0]], [0.22, 0.17, 0.04], 8, red);
-  for (const s of [1, -1]) { D.tube([[0, 10.3, s * 0.3], [-0.02, 10.95, s * 0.52]], [0.12, 0.02], 6, black); D.tube([[0.25, 6.95, s * 0.28], [0.62, 6.75, s * 0.3]], [0.14, 0.1], 7, 0xd9a93a); }
-  for (const s of [1, -1]) {
-    p.board(3.3, 1.9, (c, W, H) => { // a wing: long feathers in three colours
-      c.clearRect(0, 0, W, H); if (s < 0) { c.translate(W, 0); c.scale(-1, 1); }
-      const f = ['#222426', '#f0eadc', '#b23a2b']; for (let i = 0; i < 9; i++) { c.fillStyle = f[i % 3]; c.beginPath(); const x = W * (0.12 + i * 0.1); c.moveTo(x, H * 0.12); c.lineTo(x + W * 0.09, H * 0.12); c.lineTo(x + W * 0.09, H * (0.98 - 0.055 * i)); c.lineTo(x + W * 0.045, H * (1 - 0.055 * i)); c.lineTo(x, H * (0.98 - 0.055 * i)); c.fill(); }
-      box(c, 0, 0, W, H * 0.3, '#3b7d6c'); for (let i = 0; i < 4; i++) { c.fillStyle = i % 2 ? '#f0eadc' : '#222426'; c.beginPath(); c.ellipse(W * (0.16 + i * 0.22), H * 0.15, W * 0.075, H * 0.09, 0, 0, 7); c.fill(); }
-    }, 0.02, 8.55, s * 2.1, { key: `wing${s}`, cut: true }).board(3.3, 1.9, (c, W, H) => { box(c, 0, 0, W, H * 0.3, '#3b7d6c'); for (let i = 0; i < 9; i++) box(c, W * (0.02 + i * 0.1), H * 0.3, W * 0.09, H * (0.3 + 0.045 * i), i % 2 ? '#222426' : '#a9643a'); }, -0.02, 8.55, s * 2.1, { a: Math.PI });
+  const p = k.at(1448.9, -1806.4, -2.58), D = p.draw, gr = 0x4d7f6c, m = metal(gr), st = 0xaa9486, pale = 0xb8a497;
+  p.box(0, 0.05, 0, 5, 0.4, 5, 0xaaa395, M.CONCRETE, 'b'); p.box(0, 0.4, 0, 3.9, 0.45, 3.9, st, M.CONCRETE, 'b');
+  p.box(0, 1.5, 0, 3.0, 1.9, 3.0, st, M.CONCRETE, 'tb'); D.box(0, 0.8, 0, 3.24, 0.3, 3.24, pale, M.CONCRETE, 'b'); p.box(0, 2.62, 0, 3.16, 0.42, 3.16, pale, M.CONCRETE, 'b'); D.box(0, 2.92, 0, 3.5, 0.18, 3.5, pale); p.box(0, 3.08, 0, 3.9, 0.18, 3.9, st, M.CONCRETE); p.box(0, 3.32, 0, 2.5, 0.34, 2.5, st, M.CONCRETE, 'b');
+  for (const e of [0, 1, 2, 3]) {
+    const a = (e * Math.PI) / 2, x = Math.cos(a), z = -Math.sin(a);
+    p.frame(x * 1.5, 0, z * 1.5, a); D.box(0.02, 1.62, 0, 0.08, 1.24, 2.2, 0x9a5c4c, 0, 'k'); for (const w of [-1.12, 1.12]) D.box(0.04, 1.62, w, 0.12, 1.4, 0.1, pale, 0, 'k'); for (let i = 0; i < 7; i++) D.tube([[0.06, 2.62, -1.23 + i * 0.41], [0.12, 2.62, -1.23 + i * 0.41]], [0.13, 0.13], 10, i % 2 ? st : 0xc3b1a4); p.frame();
+    p.board(2.05, 1.08, (c, W, H) => { // cut into the stone: a pipe, a dance, trees, a hunt
+      box(c, 0, 0, W, H, '#9a5c4c'); c.strokeStyle = c.fillStyle = '#e0c3b4'; c.lineWidth = W * 0.012; c.lineCap = 'round'; c.strokeRect(W * 0.03, H * 0.05, W * 0.94, H * 0.9);
+      const man = (u: number, v: number, s: number, up: number) => { c.beginPath(); c.arc(u, v - s * 0.82, s * 0.11, 0, 7); c.fill(); c.beginPath(); c.moveTo(u, v - s * 0.7); c.lineTo(u, v - s * 0.32); c.lineTo(u - s * 0.16, v); c.moveTo(u, v - s * 0.32); c.lineTo(u + s * 0.18, v); c.moveTo(u, v - s * 0.6); c.lineTo(u + s * 0.26, v - s * (0.45 + up)); c.moveTo(u, v - s * 0.6); c.lineTo(u - s * 0.24, v - s * (0.4 + up)); c.stroke(); };
+      c.beginPath(); c.moveTo(W * 0.08, H * 0.86); c.lineTo(W * 0.92, H * 0.86); c.stroke();
+      if (e === 0) { man(W * 0.28, H * 0.86, H * 0.66, 0.1); man(W * 0.72, H * 0.86, H * 0.66, 0.1); c.beginPath(); c.moveTo(W * 0.4, H * 0.46); c.lineTo(W * 0.6, H * 0.42); c.stroke(); } else if (e === 1) for (let i = 0; i < 5; i++) man(W * (0.18 + i * 0.16), H * 0.86, H * 0.52, i % 2 ? 0.35 : 0.1);
+      else if (e === 2) { for (let i = 0; i < 4; i++) { const u = W * (0.18 + i * 0.18); c.beginPath(); c.moveTo(u, H * 0.86); c.lineTo(u, H * 0.2); for (let j = 0; j < 4; j++) { const v = H * (0.28 + j * 0.13); c.moveTo(u, v); c.lineTo(u - W * 0.05, v + H * 0.08); c.moveTo(u, v); c.lineTo(u + W * 0.05, v + H * 0.08); } c.stroke(); } man(W * 0.85, H * 0.86, H * 0.4, 0.3); }
+      else { man(W * 0.22, H * 0.86, H * 0.62, 0.15); c.beginPath(); c.arc(W * 0.33, H * 0.52, H * 0.2, -1.3, 1.3); c.moveTo(W * 0.3, H * 0.52); c.lineTo(W * 0.5, H * 0.5); c.stroke(); c.beginPath(); c.ellipse(W * 0.72, H * 0.56, W * 0.1, H * 0.1, 0, 0, 7); c.fill(); c.beginPath(); for (const u of [0.65, 0.68, 0.76, 0.79]) { c.moveTo(W * u, H * 0.6); c.lineTo(W * u, H * 0.86); } c.moveTo(W * 0.64, H * 0.5); c.lineTo(W * 0.6, H * 0.34); c.lineTo(W * 0.56, H * 0.2); c.moveTo(W * 0.6, H * 0.34); c.lineTo(W * 0.64, H * 0.2); c.stroke(); }
+    }, x * 1.57, 1.62, z * 1.57, { a, px: 110 });
   }
+  D.ball(0, 3.46, 0, 1.18, 0.2, 1.12, 12, gr, M.ROCK, 0, 1); p.post(0, 0, 0.9, 3.3, 6);
+  p.frame(-0.12, 3.6, 0.1);
+  person(D, { k: 1.38, look: [0.3, -0.05], rh: [0.2, 1.22, 0.1], lh: [0.12, 1.12, -0.16], re: [-0.2, -0.4, 1], rf: [0.14, 0, 0.11], lf: [-0.06, 0, -0.1] }, { ...m, long: true, hem: 0.42, flare: 0.98, bulk: 1.12 });
+  D.beam([0.3, 0.9, 0.42], [0.14, 2.5, -0.02], 0.06, gr, G); cloak(p.thin, 1.38, [-0.04, 1.5, 0], 0.2, gr, G, 0.25);
+  p.frame(0.3, 3.52, -0.72, 0.25);
+  person(D, { k: 1.2, hips: [0, 0.3, 0], chest: [0.05, 0.79, 0], look: [-0.3, -0.05], rf: [0.46, 0, 0.14], lf: [0.36, 0, -0.2], rh: [0.3, 0.55, 0.12], lh: [0.32, 0.62, -0.08] }, { ...m, long: true, hem: 0.06, flare: 1.4 });
+  D.box(0.4, 0.72, 0.02, 0.12, 0.72, 0.34, gr, G); D.ball(0.48, 0.98, 0.02, 0.1, 0.12, 0.1, 8, gr, G); D.tube([[0.47, 0.42, 0.02], [0.5, 0.84, 0.02]], [0.11, 0.13], 8, gr, G);
+  p.frame(0.42, 3.52, 0.62, 0.9); dog(D, 1.5, gr, G, { shaggy: true });
+  p.frame();
+}
+
+/** A Signal of Peace: a Sioux rider on a pony that stands quite still, his feathered spear held straight up. */
+export function signal(k: Kit) {
+  const p = k.at(1542.4, -1465.3, -2.8), D = p.draw, T = p.thin, hk = 1.12, gr = 0x4f8a78, m = metal(gr), st = 0x4a4647, lt = 0x5c5859;
+  p.box(0, 0.0, 0, 5.4, 0.3, 4.0, 0x8f897e, M.CONCRETE, 'b');
+  // Dark polished granite: a wide foot, a tall block, and a slope up to the bronze.
+  const slope = (y0: number, y1: number, a: number, b: number, c: number, d: number) => { const v = (x: number, y: number, z: number) => [x, y, z]; for (const s of [1, -1]) { D.quad(v(-a * s, y0, b * s), v(a * s, y0, b * s), v(c * s, y1, d * s), v(-c * s, y1, d * s), lt, G); D.quad(v(a * s, y0, b * s), v(a * s, y0, -b * s), v(c * s, y1, -d * s), v(c * s, y1, d * s), lt, G); } };
+  p.box(0, 0.5, 0, 3.5, 1.1, 2.1, st, M.ROCK, 'b'); slope(1.05, 1.25, 1.75, 1.05, 1.6, 0.9); p.box(0, 2.35, 0, 3.1, 2.3, 1.7, st, G, 'b'); slope(3.5, 3.85, 1.55, 0.85, 1.4, 0.62); D.box(0, 3.93, 0, 2.7, 0.2, 1.1, gr, G); p.block([[-1.4, -0.6], [1.4, -0.6], [1.4, 0.6], [-1.4, 0.6]], 3.4, 4.03);
+  const plate = (c: CanvasRenderingContext2D, W: number, H: number) => { box(c, 0, 0, W, H, '#3f6a5e'); c.strokeStyle = '#8fb8a8'; c.lineWidth = W * 0.012; c.strokeRect(W * 0.03, H * 0.06, W * 0.94, H * 0.88); write(c, 'A SIGNAL OF PEACE', W / 2, H * 0.3, W * 0.82, H * 0.24, '#b9d8ca', { font: 'Georgia, serif', weight: 700 }); write(c, 'THE GIFT OF', W / 2, H * 0.56, W * 0.4, H * 0.12, '#b9d8ca', { font: 'Georgia, serif' }); write(c, 'LAMBERT TREE', W / 2, H * 0.78, W * 0.6, H * 0.18, '#b9d8ca', { font: 'Georgia, serif', weight: 700 }); };
+  D.box(1.57, 2.6, 0, 0.05, 0.66, 1.16, 0x3f6a5e, 0, 'k'); p.board(1.12, 0.62, plate, 1.6, 2.6, 0, { px: 170 }); for (const s of [1, -1]) cut(p, 'A SIGNAL OF PEACE', 2.4, 0.24, 0, 2.7, s * 0.865, '#4a4647', '#b9b2a6', (-s * Math.PI) / 2);
+  p.frame(0, 4.03, 0);
+  horse(D, hk, gr, G, { head: -0.25 }); D.tube([[1.5 * hk, 1.95 * hk, 0.09], [1.05 * hk, 1.62 * hk, 0.2], [0.5 * hk, 1.62 * hk, 0.16]], [0.018, 0.018, 0.018], 4, gr, G);
+  rider(p, hk, 1.16, { look: [0.12, -0.12], rh: [0.3, 2.22, 0.3], re: [0.3, -0.2, 1], lh: [0.22, 1.5, -0.1] }, { ...m, sleeve: 0, bare: true, long: true });
+  const x = 0.35, z = 0.35, h = 1.6 * hk + 0.71 * 1.16;
+  D.beam([x, 1.75, z], [x, 4.7, z], 0.045, gr, G); D.tube([[x, 3.7, z], [x, 3.95, z], [x, 4.2, z]], [[0.03, 0.03], [0.09, 0.04], [0.03, 0.03]], 6, gr, G); D.tube([[x, 4.35, z], [x, 4.62, z], [x, 4.8, z]], [[0.03, 0.03], [0.075, 0.03], [0.02, 0.02]], 6, gr, G);
+  // The bonnet lies back over the shoulders.
+  for (let i = 0; i < 11; i++) { const a = -1.35 + (2.7 * i) / 10, c = Math.cos(a), s = Math.sin(a), y = h + 0.05; T.quad([-0.02, y + 0.1 * c, 0.1 * s - 0.03], [-0.02, y + 0.1 * c, 0.1 * s + 0.03], [-0.34, y + 0.2 * c - 0.02, 0.22 * s + 0.045], [-0.34, y + 0.2 * c - 0.02, 0.22 * s - 0.045], gr, G); }
+  for (let i = 0; i < 6; i++) { const y = h - 0.1 - i * 0.16; T.quad([-0.17 - i * 0.02, y, -0.05], [-0.17 - i * 0.02, y, 0.05], [-0.28 - i * 0.02, y - 0.24, 0.12], [-0.28 - i * 0.02, y - 0.24, -0.12], gr, G); }
+  for (const s of [1, -1]) for (let i = 0; i < 5; i++) T.quad([-0.02 - i * 0.07, 1.55, s * 0.4], [0.05 - i * 0.07, 1.55, s * 0.4], [0.03 - i * 0.07, 1.1 - (i % 2) * 0.12, s * 0.47], [-0.04 - i * 0.07, 1.1 - (i % 2) * 0.12, s * 0.47], gr, G); // fringe of the saddle cloth
+  p.frame();
+}
+
+/** Kwanusila the thunderbird: twelve metres of red cedar in black, white, red and green, behind an iron fence. */
+export function totem(k: Kit) {
+  const p = k.at(627.2, -3218.9, 0.55), D = p.draw, T = p.thin, red = 0xa63a2e, black = 0x26282a, white = 0xeeeae0, green = 0x3f8570, brown = 0x6a4c38, gold = 0xd9a032, WD = M.BOARDS;
+  D.cyl(0, 0, -0.2, 0.18, 3.1, 3.0, 24, 0xc3bbab, M.CONCRETE); p.post(0, 0, 0.75, -0.2, 12);
+  // A painted sheet bent round the front of the pole, `w` radians wide.
+  const wrap = (y0: number, y1: number, r0: number, r1: number, w: number, draw: (c: CanvasRenderingContext2D, W: number, H: number) => void, key: string) => { const n = 6, h = y1 - y0, m = (r0 + r1) / 2; for (let i = 0; i < n; i++) { const a = w / 2 - (w * (i + 0.5)) / n, f = 2 * m * Math.tan(w / n / 2) + 0.012; p.board(f, h, (c, W, H) => { c.translate(-W * i, 0); draw(c, W * n, H); }, Math.cos(a) * m + 0.012, (y0 + y1) / 2, -Math.sin(a) * m * 1, { a, lean: Math.atan2(r0 - r1, h), px: 90, key: `${key}${i}` }); } };
+  type P2 = CanvasRenderingContext2D; const shape = (c: P2, col: string, pts: number[], W: number, H: number, flip = true) => { for (const s of flip ? [0, 1] : [0]) { c.save(); if (s) { c.translate(W, 0); c.scale(-1, 1); } c.fillStyle = col; c.beginPath(); c.moveTo(pts[0] * W, pts[1] * H); for (let i = 2; i < pts.length; i += 4) c.quadraticCurveTo(pts[i] * W, pts[i + 1] * H, pts[i + 2] * W, pts[i + 3] * H); c.closePath(); c.fill(); c.restore(); } };
+  const eye = (c: P2, u: number, v: number, r: number, W: number, H: number, ring = '#eeeae0') => { for (const s of [u, 1 - u]) { const e = (q: number, col: string, k2 = 0.75) => { c.fillStyle = col; c.beginPath(); c.ellipse(s * W, v * H, r * q * W, r * q * k2 * W, s < 0.5 ? 0.25 : -0.25, 0, 7); c.fill(); }; e(1.45, '#26282a'); e(1.2, ring); e(0.75, '#26282a', 1); e(0.25, '#eeeae0', 1); } };
+  // The sea monster at the foot: green brows, red lips, a row of teeth.
+  D.cyl(0, 0, 0.18, 2.3, 0.72, 0.72, 18, black, WD); D.cyl(0, 0, 2.22, 2.34, 0.75, 0.75, 18, white);
+  wrap(0.62, 2.22, 0.73, 0.73, 3.1, (c, W, H) => { box(c, 0, 0, W, H, '#26282a'); shape(c, '#eeeae0', [0.06, 0.08, 0.3, -0.02, 0.5, 0.2, 0.3, 0.5, 0.08, 0.42], W, H); shape(c, '#3f8570', [0.1, 0.14, 0.3, 0.08, 0.44, 0.26, 0.3, 0.44, 0.12, 0.36], W, H); eye(c, 0.28, 0.33, 0.07, W, H); shape(c, '#a63a2e', [0.4, 0.44, 0.5, 0.36, 0.5, 0.52, 0.46, 0.56, 0.4, 0.54], W, H); box(c, W * 0.08, H * 0.6, W * 0.84, H * 0.3, '#a63a2e'); box(c, W * 0.12, H * 0.66, W * 0.76, H * 0.18, '#26282a'); for (let i = 0; i < 9; i++) { box(c, W * (0.135 + i * 0.083), H * 0.665, W * 0.06, H * 0.08, '#eeeae0'); box(c, W * (0.135 + i * 0.083), H * 0.755, W * 0.06, H * 0.08, '#eeeae0'); } }, 'tm');
+  D.tube([[0.66, 1.5, 0], [0.92, 1.38, 0]], [0.18, 0.12], 8, red);
+  // The whale, head down: long face with green eyes, white spots up the body, two fins and a man on its back.
+  D.cyl(0, 0, 2.34, 5.2, 0.66, 0.78, 18, black, WD, false); D.cyl(0, 0, 5.2, 10.4, 0.7, 0.55, 18, black, WD);
+  wrap(2.4, 5.1, 0.67, 0.775, 3.0, (c, W, H) => { box(c, 0, 0, W, H, '#26282a'); shape(c, '#eeeae0', [0.03, 0.12, 0.3, 0.1, 0.42, 0.42, 0.44, 0.8, 0.3, 0.97, 0.1, 0.9, 0.03, 0.12], W, H); shape(c, '#26282a', [0.06, 0.16, 0.28, 0.15, 0.38, 0.42, 0.2, 0.5, 0.07, 0.42], W, H); shape(c, '#3f8570', [0.09, 0.19, 0.26, 0.18, 0.35, 0.4, 0.2, 0.46, 0.09, 0.39], W, H); eye(c, 0.22, 0.31, 0.06, W, H); shape(c, '#3f8570', [0.09, 0.52, 0.2, 0.56, 0.3, 0.72, 0.3, 0.86, 0.2, 0.86, 0.1, 0.8, 0.09, 0.52], W, H); shape(c, '#a63a2e', [0.16, 0.8, 0.26, 0.72, 0.38, 0.82, 0.38, 0.92, 0.24, 0.93], W, H); eye(c, 0.34, 0.87, 0.028, W, H); }, 'wh');
+  for (const [i, y] of [5.75, 6.75, 7.85, 8.95].entries()) for (const s of [0.62, -0.62]) { const r = 0.7 - ((y - 5.2) / 5.2) * 0.15; p.board(0.36, 0.46, (c, W, H) => { c.clearRect(0, 0, W, H); c.fillStyle = '#eeeae0'; c.beginPath(); c.ellipse(W / 2, H / 2, W * 0.48, H * 0.48, 0, 0, 7); c.fill(); }, Math.cos(s) * r + 0.03, y + (i ? 0 : 0.05), -Math.sin(s) * r * 1.02, { a: s, cut: true, key: 'spot', px: 110 }); }
+  for (const s of [1, -1]) { D.tube([[0.1, 5.25, s * 0.6], [0.12, 5.75, s * 0.85]], [[0.16, 0.1], [0.12, 0.08]], 7, red); D.beam([0.12, 5.7, s * 0.82], [0.12, 8.35, s * 1.95], 0.17, black); D.beam([0.21, 5.75, s * 0.84], [0.21, 8.3, s * 1.93], 0.12, white); }
+  D.ball(0.68, 5.5, 0, 0.2, 0.27, 0.26, 10, brown); D.ball(0.8, 5.52, 0, 0.13, 0.17, 0.17, 8, white); D.box(0.91, 5.44, 0, 0.05, 0.07, 0.16, red); for (const s of [1, -1]) D.box(0.91, 5.58, s * 0.08, 0.05, 0.05, 0.06, black);
+  p.frame(0.66, 5.95, 0); person(D, { k: 1.02, hips: [0.06, 0.98, 0], chest: [0.12, 1.42, 0], rh: [0.3, 1.2, 0.02], lh: [0.24, 1.42, -0.3], le: [0.2, -0.6, -1], rf: [0.1, 0.02, 0.24], lf: [0.12, 0.42, -0.5], lk: [0.4, -0.2, -1], look: [0, 0] }, { skin: brown, cloth: brown, hair: black, code: WD, bare: true, sleeve: 0 }); D.box(0.27, 1.72, 0, 0.05, 0.22, 0.2, white); for (const s of [1, -1]) D.box(0.3, 1.77, s * 0.05, 0.03, 0.05, 0.07, green); D.box(0.31, 1.65, 0, 0.03, 0.05, 0.12, red); p.frame();
+  // The flukes of the whale spread under the bird's feet.
+  D.cyl(0, 0, 10.4, 10.7, 0.56, 0.6, 16, white, 0, false);
+  for (const s of [1, -1]) { D.tube([[0.1, 10.35, s * 0.18], [0.14, 11.1, s * 0.62], [0.1, 12.0, s * 1.02]], [[0.38, 0.2], [0.42, 0.22], [0.24, 0.14]], 9, white); D.tube([[0.28, 10.55, s * 0.24], [0.4, 11.1, s * 0.63], [0.24, 11.75, s * 0.96]], [[0.22, 0.16], [0.27, 0.18], [0.15, 0.1]], 8, s > 0 ? red : red); D.ball(0.56, 11.12, s * 0.64, 0.1, 0.3, 0.2, 10, green); D.ball(0.64, 11.12, s * 0.64, 0.05, 0.13, 0.09, 8, black); D.tube([[0.1, 11.95, s * 1.0], [0.1, 12.22, s * 1.08]], [0.16, 0.1], 7, gold); }
+  D.ball(0.42, 10.95, 0, 0.12, 0.34, 0.13, 8, red);
+  // The thunderbird itself.
+  const up = 11.55; D.cyl(0, 0, 10.6, up + 0.2, 0.42, 0.36, 14, white, 0, false);
+  for (const s of [1, -1]) { D.tube([[0.14, up, s * 0.26], [0.16, up + 0.75, s * 0.28]], [0.19, 0.27], 9, white); for (let i = 0; i < 3; i++) D.box(0.39, up + 0.2 + i * 0.2, s * 0.28, 0.05, 0.05, 0.3, black); D.box(0.42, up - 0.02, s * 0.28, 0.34, 0.13, 0.32, gold); }
+  D.tube([[0, up + 0.6, 0], [0.02, up + 1.0, 0], [0.02, up + 1.6, 0], [0, up + 1.95, 0]], [[0.44, 0.52], [0.52, 0.42], [0.5, 0.42], [0.34, 0.32]], 14, white);
+  p.board(0.86, 0.92, (c, W, H) => { box(c, 0, 0, W, H, '#eeeae0'); box(c, W * 0.06, H * 0.06, W * 0.88, H * 0.3, '#a63a2e'); box(c, W * 0.42, 0, W * 0.16, H * 0.22, '#d9a032'); for (const x of [0.1, 0.54]) { box(c, W * x, H * 0.44, W * 0.36, H * 0.24, '#26282a'); box(c, W * (x + 0.04), H * 0.48, W * 0.28, H * 0.16, '#3f8570'); } box(c, W * 0.06, H * 0.76, W * 0.88, H * 0.2, '#a63a2e'); }, 0.46, up + 1.25, 0, { px: 110 });
+  D.ball(0.04, up + 2.3, 0, 0.36, 0.42, 0.34, 14, white); D.ball(0.0, up + 2.46, 0, 0.35, 0.34, 0.35, 12, black, 0, 0.1, 1);
+  D.tube([[0.28, up + 2.36, 0], [0.56, up + 2.32, 0], [0.7, up + 2.1, 0], [0.66, up + 1.96, 0]], [0.18, 0.16, 0.09, 0.02], 9, gold); for (const s of [1, -1]) { D.ball(0.29, up + 2.42, s * 0.2, 0.08, 0.09, 0.13, 8, green); D.ball(0.34, up + 2.42, s * 0.2, 0.06, 0.045, 0.055, 7, black); D.tube([[0, up + 2.6, s * 0.17], [-0.02, up + 2.9, s * 0.3], [0.02, up + 3.05, s * 0.4]], [0.1, 0.07, 0.015], 6, black); }
+  for (const s of [1, -1]) { // a wing: ovals of green and red along the arm, white-tipped feathers below
+    const wing = (c: P2, W: number, H: number) => { c.clearRect(0, 0, W, H); if (s < 0) { c.translate(W, 0); c.scale(-1, 1); } const top = (x: number) => H * (0.1 + 0.24 * x * x), low = (x: number) => H * (0.95 - 0.12 * x - 0.5 * Math.max(0, x - 0.72)); c.fillStyle = '#26282a'; c.beginPath(); c.moveTo(0, top(0)); for (let i = 0; i <= 20; i++) c.lineTo((W * i) / 20, top(i / 20)); for (let i = 20; i >= 0; i--) c.lineTo((W * i) / 20, low(i / 20)); c.fill(); for (let i = 0; i < 13; i++) { const a = (i + 0.12) / 13, b = (i + 0.88) / 13; c.fillStyle = '#eeeae0'; c.beginPath(); c.moveTo(a * W, H * (0.56 + 0.12 * a)); c.lineTo(b * W, H * (0.56 + 0.12 * b)); c.lineTo(b * W, low(b) - H * 0.03); c.lineTo(a * W, low(a) - H * 0.03); c.fill(); c.fillStyle = i % 2 ? '#a63a2e' : '#26282a'; c.fillRect((a + 0.014) * W, H * (0.6 + 0.12 * a), (b - a - 0.028) * W, low(a) - H * (0.75 + 0.12 * a)); } for (let i = 0; i < 4; i++) { const u = 0.13 + i * 0.23, y = top(u) + H * 0.17; for (const [q, col] of [[1, '#eeeae0'], [0.82, i % 2 ? '#a63a2e' : '#3f8570'], [0.36, '#26282a']] as [number, string][]) { c.fillStyle = col; c.beginPath(); c.ellipse(u * W, y, W * 0.095 * q, H * 0.12 * q, 0.1, 0, 7); c.fill(); } } };
+    p.board(3.1, 1.1, wing, 0.1, up + 1.45, s * -1.95, { key: `kw${s}`, cut: true, px: 110 }).board(3.1, 1.1, (c, W, H) => { if (s > 0) { c.translate(W, 0); c.scale(-1, 1); } wing(c, W, H); if (s < 0) return; }, -0.02, up + 1.45, s * -1.95, { a: Math.PI, key: `kwb${s}`, cut: true, px: 110 });
+    void T;
+  }
+  // The fence keeps people off the paint.
+  const F = 2.75; for (const [ax, az, bx, bz] of [[F, -F, F, F], [F, F, -F, F], [-F, F, -F, -F], [-F, -F, F, -F]]) railing(p, [[ax, az], [bx, bz]], 1.25, 0x4a3b33);
 }
 
 /** The self-portrait by Keith Haring at the AIDS Garden: a green figure cut from plate, nine metres tall, all thick strokes with round ends. */

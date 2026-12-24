@@ -30,7 +30,7 @@ export function dentils(D: Shape, x: number, y: number, z0: number, z1: number, 
 
 /** The Vic: red brick between cream terra cotta, five arches on the street and a long black canopy with red neon lines. */
 export function vic(k: Kit) {
-  const p = k.wall(-330.1, -2181.2, -329.2, -2154.6), D = p.draw, L = 26.6, red = 0xad5445, cream = 0xe6dcc0, pale = 0xf0e8d2, H = 16.5, P = 3.96, X = 0.2;
+  const p = k.wall(-330.1, -2181.2, -329.2, -2154.6), D = p.draw, L = 26.6, red = 0xad5e50, cream = 0xe6dcc0, pale = 0xf0e8d2, H = 16.5, P = 3.96, X = 0.2;
   p.box(X / 2, H / 2 - 0.2, 0, X, H + 0.4, L, red, B, 'kb');
   // Street floor: cream courses with a deep joint between them, an arch in every bay and a window for tickets.
   const bay: Draw = (c, W, h) => {

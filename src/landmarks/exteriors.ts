@@ -3,6 +3,7 @@ import { acts } from './exteriors/acts';
 import * as H from './exteriors/churches';
 import { BELMONT, boats, DIVERSEY } from './exteriors/harbors';
 import { honeycomb } from './exteriors/honeycomb';
+import * as D from './exteriors/houses';
 import { clear, clearWall, group, shell } from './exteriors/kit';
 import * as L from './exteriors/lakeview';
 import * as A from './exteriors/lincolnpark';
@@ -69,7 +70,7 @@ export function exteriors(g: Game) {
   group(g, 'hamlin', -2358, -1783, 130, O.hamlinSign);
   clear(g, 949.5, -963.5, 3);
   group(g, 'northpond', 949, -963, 130, O.northPond);
-  group(g, 'lathrop', -2405, -1164, 170, O.lathrop);
+  group(g, 'lathrop', -2405, -1164, 230, D.lathrop);
   group(g, 'belmontharbor', 1005, -2715, 330, boats(BELMONT, 0.5));
   group(g, 'diverseyharbor', 1340, -1120, 340, boats(DIVERSEY, 0.5));
 
@@ -77,18 +78,23 @@ export function exteriors(g: Game) {
   for (const w of [[-2, -719, 10, -707.5], [29.3, -661.1, 18.9, -671.1], [83.1, -956.7, 82.8, -971.2], [128.1, 834, 127.4, 806], [-111.1, 216.7, -126, 217.1], [-1206.2, -204.9, -1200.9, -200], [-1175.7, -226.5, -1180.7, -231.4], [701, -1164.2, 691.2, -1160], [689.9, -1438.5, 704.4, -1439], [1639.6, -766.6, 1595.1, -827.9], [1319.9, 83.5, 1314.7, 104.2], [1211.3, -694.2, 1258.8, -700.6]]) clearWall(g, w[0], w[1], w[2], w[3], 6);
   clear(g, 1337, 98, 8, { trees: false, furniture: false, buildings: true });
   clear(g, -83.5, -500, 4); clear(g, 1385.7, -471.5, 7); clear(g, 1009.6, -107, 4);
+  for (const [x, z, r] of [[697, -1462, 7], [702, -1153, 6]]) clear(g, x, z, r, { trees: false, furniture: false, buildings: true, doors: true }); // drawn in houses.ts
+  for (const [x, z] of [[1235, -710], [1220, -760], [1262, -710], [1225, -704], [1200, -795], [1250, -730]]) g.world.cut(x, z);
+  clear(g, 1241, -688, 9, { furniture: false }); clear(g, -486, -1715, 5, { furniture: false }); clear(g, -508, -1713, 4, { furniture: false });
+  // What the laser survey took for tall trees along these walls were their edges.
+  for (const w of [[706.9, -1439, 706.7, -1486], [689.9, -1438.5, 704.4, -1439], [688.9, -1485.5, 689.5, -1445.5], [1181.8, -806.5, 1214.9, -721.5], [1211.3, -694.2, 1258.8, -700.6]]) clearWall(g, w[0], w[1], w[2], w[3], 5, { furniture: false });
   group(g, 'lincolnave', 12, -690, 190, A.biograph, A.lincolnHall);
   group(g, 'kingston', 83, -964, 170, A.kingston);
   group(g, 'steppenwolf', 128, 820, 200, A.steppenwolf);
   group(g, 'armitage', -118, 217, 170, A.oldTownSchool);
   group(g, 'pequods', -1200, -205, 170, A.pequods);
-  group(g, 'dewes', 698, -1160, 200, A.dewes);
-  group(g, 'brewster', 700, -1445, 190, A.brewster);
+  group(g, 'dewes', 702, -1153, 'chunk', D.dewes);
+  group(g, 'brewster', 698, -1462, 'chunk', D.brewster);
   group(g, 'depaul', -83, -500, 150, A.depaul);
   group(g, 'massacre', 1010, -107, 150, A.massacre);
-  group(g, 'terracotta', -500, -1726, 'chunk', A.terracotta);
-  group(g, 'notebaert', 1235, -697, 200, A.notebaert);
-  group(g, 'theateronthelake', 1605, -788, 'chunk', A.onTheLake);
+  group(g, 'terracotta', -500, -1726, 'chunk', D.terracotta);
+  group(g, 'notebaert', 1235, -725, 'chunk', D.notebaert);
+  group(g, 'theateronthelake', 1605, -788, 'chunk', D.onTheLake);
   group(g, 'brauer', 1332, 97, 'chunk', A.brauer);
   group(g, 'lilygate', 1386, -471, 150, A.lilyGate);
   group(g, 'clocktower', 730, -3547, 'chunk', A.clockTower);
