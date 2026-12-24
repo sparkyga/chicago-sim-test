@@ -76,8 +76,8 @@ export class Meadow {
     }
   }
   /** A lily pad on the water, now and then with a flower. */
-  pad(x: number, y: number, z: number, s: number, flower: boolean) {
-    const r = this.r, a = r() * 6.28, c = rgb([0x5f8f3f, 0x74a24a, 0x4f7f3c][Math.floor(r() * 3)], 1.25), o = this.v(x, y, z, 0, c, BLOOM), N = 7, q = Array.from({ length: N }, (_, i) => this.v(x + Math.cos(a + (i / N) * 6.0) * s, y, z + Math.sin(a + (i / N) * 6.0) * s, 0, c, BLOOM));
+  pad(x: number, y: number, z: number, s: number, flower: boolean, tint?: number) {
+    const r = this.r, a = r() * 6.28, c = tint === undefined ? rgb([0x5f8f3f, 0x74a24a, 0x4f7f3c][Math.floor(r() * 3)], 1.25) : rgb(tint), o = this.v(x, y, z, 0, c, BLOOM), N = 7, e = tint === undefined ? 6 / N : 6 / (N - 1), q = Array.from({ length: N }, (_, i) => this.v(x + Math.cos(a + i * e) * s, y, z + Math.sin(a + i * e) * s, 0, c, BLOOM));
     for (let i = 0; i + 1 < N; i++) this.idx.push(o, q[i + 1], q[i]); if (flower) this.head(x, y + 0.07, z, 0.11, 0.12, 1, rgb(r() < 0.5 ? 0xf8f4ec : 0xf0b8ca, 1), BLOOM);
   }
 

@@ -1,5 +1,6 @@
 // The houses and monuments round the South Pond, and the lily pool: what one can walk through, climb out of and stand on there.
 import { boot, suite } from './boot.mjs';
+import { COUNCIL, PAVILION, POND, TURN } from '../../src/landmarks/exteriors/lilypool';
 
 const s = await boot({ radius: 260, settings: { life: 0 } }), { player: P, world: W } = s, t = suite('memorials');
 /** Walks to points one after another. Gives the way it went, and says where it got stuck. */
@@ -15,7 +16,7 @@ const walk = (pts, keys = ['KeyW'], limit = 14) => {
 { // Café Brauer: both arms are open below, and the paths of the park lead through to the terrace.
   for (const [side, from, ...to] of [['south', [1324.5, 118.6], [1333.6, 117.4], [1346.5, 115.2]], ['north', [1335.2, 73.6], [1341.6, 79.4], [1349.8, 88.2]]]) {
     await s.go(...from); await s.put(...from, 0);
-    const r = walk(to), mid = to[0], over = W.surface(mid[0], mid[1], 12).y;
+    const r = walk(to);
     t.ok(!r.bad && Math.max(...r.way.map((v) => v[1])) < 5.8, `one walks under the ${side} arm of Café Brauer to the terrace${r.bad}`);
   }
   // Upstairs: the floor of the gallery runs from the pavilion to the door of the hall.
@@ -27,6 +28,21 @@ const walk = (pts, keys = ['KeyW'], limit = 14) => {
   await s.go(1372, 86); await s.put(1373.2, 83.2, 0); s.run(1);
   const wet = P.y; s.face(1366.6, 77.2); let n = 0; while (P.y < 3.6 && (n += 0.1) < 14) { s.face(1366.6, 77.2); s.hold(['KeyW', 'Space'], 0.1); }
   t.ok(wet < 3.2 && P.y > 3.6, `one swims to the landing of the boats and gets out onto the terrace (${wet.toFixed(1)} to ${P.y.toFixed(1)})`);
+}
+
+{ // The lily pool. Its terrace is one floor from the path to the water, high enough under the beams, and the way out for swimmers.
+  const c = Math.cos(TURN), q = Math.sin(TURN), at = (x, z) => [PAVILION[0] + x * c + z * q, PAVILION[1] - x * q + z * c], swim = async (from, to, limit = 16) => { await s.put(...from, 0); s.run(1); const wet = P.y; let n = 0; while (P.y < 3.4 && (n += 0.1) < limit) { s.face(...to); s.hold(['KeyW', 'Space'], 0.1); } return [wet, P.y]; };
+  await s.go(...at(-4, 0)); await s.put(...at(-4, 0.9), 0);
+  const r = walk([at(-1.5, 1.6), at(0.2, 1), at(3.9, 0.4), at(3.9, -6), at(4, 4.6)]);
+  t.ok(!r.bad && Math.abs(P.y - 3.72) < 0.08, `one walks from the path over the terrace to the water's edge${r.bad}`);
+  const u = walk([at(4.1, 0.2), at(1.2, 0.4), at(0.4, 3.9), at(0.2, 5.3)]), floor = P.y; s.tap('Space'); let top = 0; s.run(0.8, () => { top = Math.max(top, P.y - floor); }); await s.put(...at(0.2, 5.3), 0, 12); s.run(2); const roof = P.y - floor;
+  t.ok(!u.bad && floor > 4 && roof > 2.6 && top > 0.3, `and stands under the beams of the shelter, its roof ${roof.toFixed(1)} m up, with room to jump (${top.toFixed(1)})${u.bad}`);
+  const [wet, dry] = await swim(at(7, 1), at(2.6, -1)); t.ok(wet < 2.6 && dry > 3.4, `who falls into the pool climbs out at the terrace (${wet.toFixed(1)} to ${dry.toFixed(1)})`);
+  // And at every stretch of the bank, ledges or reeds.
+  const stuck = []; for (let i = 0; i < POND.length; i += 2) { const a = POND[i], b = POND[(i + 1) % POND.length], x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2, l = Math.hypot(x - 1326, z + 548) || 1, m = [1331.5, z < -545 ? -575 : -518], d = Math.hypot(m[0] - x, m[1] - z), from = [x + ((m[0] - x) / d) * 3, z + ((m[1] - z) / d) * 3], to = [x - ((m[0] - x) / d) * 3, z - ((m[1] - z) / d) * 3]; if (W.classAt(...from) !== 29) continue; const e = await swim(from, to, 12); if (e[1] < 3.4) stuck.push(`${x.toFixed(0)}, ${z.toFixed(0)}`); }
+  t.ok(!stuck.length, `one gets out of the pool all round it${stuck.length ? ', but not at ' + stuck.join(' and ') : ''}`);
+  // Into the round bench through its gap, over two steps.
+  await s.go(1342.3, -556); await s.put(1342.3, -556, 0); const k = walk([[COUNCIL[0] - 1.6, COUNCIL[1]], [COUNCIL[0] - 0.4, COUNCIL[1] - 2.2]]); t.ok(!k.bad && Math.hypot(P.x - COUNCIL[0], P.z - COUNCIL[1]) < 2.6, `two steps lead into the round bench${k.bad}`);
 }
 
 t.done();
