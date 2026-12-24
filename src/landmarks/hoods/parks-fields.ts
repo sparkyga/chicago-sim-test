@@ -73,7 +73,7 @@ function butt(p: Place, x: number, z: number, r: number) {
 /** The archery range between the harbor and the bird sanctuary: a line to stand on in the south, targets at 20 to 60 yards, ropes along both sides. Distances and the side one shoots from are guessed. */
 function archery(k: Kit) {
   k.cast = 60;
-  const S0: XZ = [895.9, -2995.2], N0: XZ = [917.6, -3111.1], a = toward(S0, N0), p = k.at(S0[0], S0[1], a), D = p.draw;
+  const S0: XZ = [898.3, -3008], N0: XZ = [917.6, -3111.1], a = toward(S0, N0), p = k.at(S0[0], S0[1], a), D = p.draw;
   const ROW = [[18.3, -15], [18.3, -11], [27.4, -6], [27.4, -1.5], [36.6, 3.2], [45.7, 8], [54.9, 12.5], [54.9, 16.5]]; for (const [d, r] of ROW) { p.frame(); const [x, , z] = p.world(d + 6, 0, r), q = k.at(x, z, a + PI); butt(q, 0, 0, 1.06); }
   const w = (f: number, r: number): XZ => { const [x, , z] = p.world(f, 0, r); return [x, z]; }; for (let r = -18; r < 18; r += 6) { daub(k, [w(6.05, r), w(6.05, r + 6), w(5.95, r + 6), w(5.95, r)], WHITE, 0, 0.05); } p.frame();
   // Posts with a rope, open toward the line.
@@ -82,7 +82,7 @@ function archery(k: Kit) {
   // Racks for bows on the line.
   for (const r of [-13, -4.5, 4.5, 13]) { const y = p.under(5, r); D.cyl(5, r, y - 0.1, y + 0.95, 0.03, 0.03, 6, POST); D.beam([5, y + 0.92, r - 0.35], [5, y + 0.92, r + 0.35], 0.04, POST); }
   const s = k.at(...w(-0.5, -16), a + PI), y = s.under(0, 0); for (const u of [-0.75, 0.75]) { s.draw.box(0, y + 0.95, u, 0.09, 2.1, 0.09, 0x5d4a35, M.BOARDS, 'b'); s.post(0, u, 0.08, y, y + 2); }
-  s.board(1.5, 1.0, (c, W, H) => { box(c, 0, 0, W, H, '#2f4a35'); write(c, 'ARCHERY RANGE', W / 2, H * 0.2, W * 0.9, H * 0.17, '#f2ead2', { weight: 700 }); ['Bows and arrows only.', 'Shoot north, from the white line.', 'Nobody walks out until all have shot.'].forEach((t, i) => write(c, t, W / 2, H * (0.46 + i * 0.17), W * 0.9, H * 0.105, '#e8dfc4')); }, 0.06, y + 1.45, 0, { px: 120 });
+  for (const t of [0, PI]) s.board(1.5, 1.0, (c, W, H) => { box(c, 0, 0, W, H, '#2f4a35'); write(c, 'ARCHERY RANGE', W / 2, H * 0.2, W * 0.9, H * 0.17, '#f2ead2', { weight: 700 }); ['Bows and arrows only.', 'Shoot north, from the white line.', 'Nobody walks out until all have shot.'].forEach((t, i) => write(c, t, W / 2, H * (0.46 + i * 0.17), W * 0.9, H * 0.105, '#e8dfc4')); }, t ? -0.06 : 0.06, y + 1.45, 0, { a: t, px: 120, key: 'range' });
   s.draw.box(0, y + 1.45, 0, 0.06, 1.06, 1.56, 0x24382a);
 }
 
