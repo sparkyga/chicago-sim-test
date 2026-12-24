@@ -118,3 +118,39 @@ Three saves made with the code of version 1 (`early`, `mid`, `late`) and one afl
 - look: in the motorboat the windshield hides half of the figure in the Look tab.
 - figure: a passer-by far away has exactly 420 triangles on your branch, `figures` wants fewer than 420.
 - riding: the flames of the jetpack are flat yellow cones over the thighs. From behind they look like yellow trousers (as in version 1). Farther out, thinner or see-through would help. To see it: jetpack, third person, hold Space.
+
+## Complete rounds of 24 December
+
+### Tests without a browser
+
+Of 146 suites 137 passed at once on 706e4281. `net`, `parade`, `traffic`, `animals`, `stations` and `cardsout` passed on a repeat; why `parade` and `traffic` failed the first time was not looked into. `flatcar-months`, `hoops` and `memorials` were mended and pass. They did not run again on the latest state.
+
+### Browser suites a to l
+
+A browser without a window floods itself with mouse moves while a page holds the mouse, on an empty page too. It cost about three processors, one renderer grew to 9.7 GB, and the system ended it. `tests/browser/lib.cjs` now has a stand-in for the capture of the mouse (`lock: true` keeps the real one). Failures in time and crashes from before that are not reliable. No suite tests the real capture, and a browser with a window was not measured.
+
+With the stand-in 28 of the 44 ran, 23 passed. The other 16 last ran without it: `golf`, `hunt` and `live` passed on ab2dd0ca, 12 more on 36ffd2ff; `green` did not pass.
+
+| Suite | What | State |
+| --- | --- | --- |
+| `after` | In windows 560 points high or less the lines "The picture is gone" and "Loading this block" never showed: the rule that hides older notes hid them too | game fixed, 11 of 11 |
+| `continue` | Up on a platform of the L, one came back 4.5 m away on the ground; earlier 1.6 m away and still up. Passed once in between | open, probably the game, cause not known |
+| `farm` | 2 and 5 geometries more after five rebuilds, at most 1 allowed. It may be the city that still loads around it | open, not decided |
+| `green` | Hedge lights in December only 12 points over February on the phone setting, more than 12 wanted | open, no pictures looked at |
+| `echo` | A page takes 19.6 ms | open, measured beside two other browsers |
+| `dryer` | A step of 38 ms while the drum slows down | open, measured beside two other browsers |
+
+### Compared with version 1 (state 91b7bcb1)
+
+| | Version 1 | Then |
+| --- | --- | --- |
+| Download to the start | 7.9 MB | 13.2 MB |
+| Program | 0.97 MB | 2.90 MB |
+| Start | 10 s | 27 s |
+| Jump to Clark and Addison | 2.4 s | 11.8 s |
+
+The branch for speed came later. These numbers were not measured again.
+
+### Not done
+
+Pictures of the dog walkers on Broadway and in the park, the docks at Belmont and Diversey, the triangles in `figures`, and the words in softball beside the panel.
