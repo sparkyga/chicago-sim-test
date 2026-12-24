@@ -13,6 +13,8 @@ export interface Song {
   where?: Tags; hour?: Tags; sky?: Tags; days?: Tags; doing?: Tags;
   /** Minutes one has to have played before it can come. */
   after?: number;
+  /** One of the friendly ones that come in the first half hour. */
+  early?: boolean;
   /** 1 is normal, 0.2 a surprise. */
   rare?: number;
   /** A record that has to be found first. */
@@ -41,6 +43,7 @@ export function fit(s: Song, at: Scene, minutes: number, loose = false): number 
   if ((s.after ?? 0) > minutes) return 0;
   let w = (s.rare ?? 1) * (d && at.doing !== 'walk' ? 1 + (2 * d[at.doing]) / Object.keys(d).length : 1);
   if (s.after && minutes > 60) w *= 1.5;
+  if (s.early && minutes < 30) w *= 2;
   for (const k of ['where', 'hour', 'sky', 'days'] as const) {
     const t = s[k];
     if (!t) continue;
@@ -129,8 +132,13 @@ export class Jukebox {
 
   /** Play one on purpose. */
   play(id: string) { const s = this.songs.find((q) => q.id === id); if (s) this.start(s, true); return !!s; }
-  /** Something else, now. */
-  next(at: Scene) { const s = this.pick(at) ?? this.songs.find((q) => this.has(q) && q !== this.now); if (s) this.start(s, true); return s ?? null; }
+  /** Something else, now: what fits, or else what was not heard for the longest time. Songs for races only when there is nothing else. */
+  next(at: Scene) {
+    const ago = (s: Song) => this.recent.lastIndexOf(s.id) + (s.doing?.race && at.doing !== 'race' ? 100 : 0), rest = this.songs.filter((s) => s !== this.now && (this.has(s) || !s.disc)).sort((a, b) => ago(a) - ago(b));
+    const p = this.pick(at), s = p && p !== this.now ? p : rest[0];
+    if (s) this.start(s, true);
+    return s ?? null;
+  }
   /** Quiet, and quiet for a while. */
   stop(at: Scene) { if (this.now) this.cut(1.2, 0); this.wait = Math.max(60, this.gap(at)); }
 }

@@ -54,6 +54,7 @@ All of it is optional. What is named and true makes a track likelier, what is na
 | `sky` | clear cloud rain snow storm fog heat |
 | `days` | spring summer autumn winter holidays firstsnow opening |
 | `doing` | walk ride fish game race |
+| `early` | True: friendly and easy to remember, comes more often in the first half hour |
 | `after` | minutes one must have played before it can come |
 | `rare` | 1 is normal, 0.2 is a surprise |
 | `disc` | True: a record that has to be found |

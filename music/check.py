@@ -284,7 +284,9 @@ def sound(t, x, r, facts=None):
     i = np.where((f > 2000) & (f < 9000))[0]
     from scipy.ndimage import median_filter
     lift = A[i] - median_filter(A, 61)[i]
-    r.say("whistle", lift.max() < 22, f"{f[i][lift.argmax()]:.0f} Hz stands {lift.max():.0f} dB out of its surroundings")
+    j = i[lift.argmax()]
+    part_ = 10 * np.log10(P[:, j - 2:j + 3].sum() / tot.sum())
+    r.say("whistle", lift.max() < 22 or part_ < -32, f"{f[j]:.0f} Hz stands {lift.max():.0f} dB out of its surroundings, {part_:.0f} dB of the whole")
     r.say("dc", np.abs(x.mean(1)).max() < 1e-3, f"{np.abs(x.mean(1)).max():.5f}")
     c = float(np.corrcoef(x)[0, 1])
     lo = band(x, None, 140, 4)

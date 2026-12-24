@@ -350,9 +350,9 @@ EARLY = {"clap": 0.0105, "shaker": 0.014}  # their loudest moment comes after th
 class Track:
     """A piece: its time, its chords, its parts, and where in the city it fits."""
 
-    def __init__(self, title, bpm=70, key="C major", meter=4, seed=1, loud=-20.0, kind="calm", swing=0.0, where="", hour="", sky="", days="", doing="", after=0, rare=1.0, disc=False, line=""):
+    def __init__(self, title, bpm=70, key="C major", meter=4, seed=1, loud=-20.0, kind="calm", swing=0.0, where="", hour="", sky="", days="", doing="", early=False, after=0, rare=1.0, disc=False, line=""):
         self.title, self.key, self.meter, self.seed, self.loud, self.kind, self.swing, self.blurb = title, key, meter, seed, loud, kind, swing, line
-        self.fits = dict(where=tags(where, WHERE, "where"), hour=tags(hour, HOURS, "hour"), sky=tags(sky, SKIES, "sky"), days=tags(days, DAYS, "days"), doing=tags(doing, DOING, "doing"), after=after, rare=rare, disc=disc)
+        self.fits = dict(where=tags(where, WHERE, "where"), hour=tags(hour, HOURS, "hour"), sky=tags(sky, SKIES, "sky"), days=tags(days, DAYS, "days"), doing=tags(doing, DOING, "doing"), early=early, after=after, rare=rare, disc=disc)
         self.parts, self.harmony, self.form, self._tempo, self._breath, self._clock = {}, [], [], [(0, bpm)], None, None
         self.bars, self.tail, self.spaces, self.echo, self.free = 0, 6.0, {}, dict(beats=0.75, keep=0.42, times=6, low=260, high=3600), []
         self.excused = {}

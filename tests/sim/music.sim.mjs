@@ -22,6 +22,7 @@ const song = (id, o = {}) => ({ id, title: id, seconds: 180, ...o });
 t.ok(fit(song('a', { where: { lake: 1 } }), at({ where: { lake: 0.9 } }), 5) > 2 && fit(song('a', { where: { lake: 1 } }), at({ where: { home: 1 } }), 5) === 0 && fit(song('a'), at(), 5) === 1, 'the right place makes a song likelier, the wrong one keeps it out, none named does not matter');
 t.ok(fit(song('a', { hour: { night: 1 } }), at(), 5, true) === 0 && fit(song('a', { where: { rail: 1 } }), at(), 5, true) > 0, 'when nothing fits the place is forgiven, the hour is not');
 t.ok(!fit(song('a', { after: 60 }), at(), 59) && fit(song('a', { after: 60 }), at(), 61) > 0, 'some come only after an hour');
+t.ok(fit(song('a', { early: true }), at(), 5) > fit(song('a', { early: true }), at(), 45), 'the friendly ones come early');
 t.ok(!fit(song('a', { doing: { race: 1 } }), at(), 5) && !fit(song('a'), at({ doing: 'race' }), 5) && fit(song('a', { doing: { race: 1 }, where: { water: 1 } }), at({ doing: 'race' }), 5) > 0, 'races have their own songs, and only races');
 
 /** A library as large as the real one will be, and a day in the city. */
@@ -81,6 +82,7 @@ let ducked = 0; f.duck = (n) => { ducked = n; }; G.hud.line('Rosa', 'Hello.'); t
 M.box.play(SONGS[0].id); s.run(1); f.at = 25; s.run(1);
 t.ok(M.found(SONGS[0].id) && G.pages.get('music').count() === `1 of ${SONGS.length}`, 'a song that was heard is kept');
 t.ok(!M.unlock(SONGS[0].id) && !M.unlock('nothing') && M.unlock(SONGS[1].id) && M.box.now.id === SONGS[1].id, 'a record can be found once, and plays');
+{ const was = M.box.now, s = M.box.next(M.scene()); t.ok(s && s !== was && M.box.now === s, 'Next always finds another one'); }
 const desk = { again() {}, show() {}, close() {}, toggle: () => null, slide: () => null, pick: () => null, line: () => null }; G.pages.get('music').build(desk); G.options.get('music').build(desk);
 G.settings.music = false; G.applySettings(); M.box.stop(M.scene()); s.run(200, null, 0.5); t.ok(!M.box.now, 'no music when it is switched off'); G.settings.music = true; G.applySettings();
 // A real walk with the songs there are now, none heard yet: nothing breaks and something plays.

@@ -170,8 +170,8 @@ def vibes(m, v, s, r, hard=1100, motor=0.0):
     """Vibraphone with soft mallets. `motor` is how fast the discs turn, in turns a second; 0 leaves them open."""
     x = bar(m, v, s, r, "vibes", (1, 3.98, 10.3), (1, 0.16, 0.05), (1, 0.30, 0.07), 3.4, hard, 0.7, 0.16, knock=0.02, box=(300, 1800))
     if motor:
-        w = np.sin(TAU * (motor * np.arange(len(x)) / SR) + r.uniform(0, 6))
-        x = np.array([x * (1 - 0.22 * (1 + w)), x * (1 - 0.22 * (1 + np.roll(w, int(0.12 * SR / motor))))], F)
+        w = TAU * (motor * np.arange(len(x)) / SR) + r.uniform(0, 6)
+        x = np.array([x * (1 - 0.22 * (1 + np.sin(w - late))) for late in (0, 0.75)], F)
     return x
 
 
@@ -328,13 +328,13 @@ def upright(m, v, s, r, ring=1.0):
 
 
 @voice("note", 24, 60, 36)
-def bass(m, v, s, r, open=1.0):
-    """The round bass of the trailer: the overtones of a string through a filter that closes."""
-    f, t = float(hz(m)), clock(s + 0.06)
+def bass(m, v, s, r, open=1.0, a=0.005, d=0.055):
+    """The round bass of the trailer: the overtones of a string through a filter that closes. With a=0.15, d=0.4 it comes and goes softly, for calm parts."""
+    f, t = float(hz(m)), clock(s + max(0.06, d))
     x, cut = np.zeros(len(t)), 230 + (260 + 480 * v) * open * np.exp(-t / 0.08)
     for k in range(1, 17):
         x += np.sin(TAU * k * f * t) * k ** -0.8 / (1 + (k * f / cut) ** 2.4)
-    return (np.tanh(1.1 * x * (0.72 + 0.28 * np.exp(-t / 0.22))) * soft(len(t), 0.005, 0.055)).astype(F) * v
+    return (np.tanh(1.1 * x * (0.72 + 0.28 * np.exp(-t / 0.22))) * soft(len(t), a, d)).astype(F) * v
 
 
 @voice("note", 21, 55, 33)

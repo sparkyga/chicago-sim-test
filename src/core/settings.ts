@@ -36,7 +36,7 @@ export const DEFAULTS: Settings = {
   renderScale: 1,
   volume: 0.7,
   music: true,
-  musicVolume: 0.6,
+  musicVolume: 0.5,
   musicOften: 'often',
   musicTitle: true,
   time: 'live',

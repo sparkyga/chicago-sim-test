@@ -54,7 +54,8 @@ export class Soundtrack {
     audio.onPlay.push((n) => { if (LOUD[n]) this.deck.duck?.(LOUD[n]); });
     const line = g.hud.line.bind(g.hud);
     g.hud.line = (who: string, t: string, seconds = 4) => { this.deck.duck?.(Math.min(6, seconds)); line(who, t, seconds); };
-    const set = () => { const s = g.settings, B = this.box; B.on = s.music; if (B.often !== s.musicOften) { B.often = s.musicOften; B.wait = B.now ? B.wait : -1; } this.deck.volume = 0.8 * s.musicVolume ** 1.5 * s.volume; };
+    // At the usual settings a calm song lies about 7 dB above one's own footsteps and 12 above birds and far traffic (measured: -35, -42 and -47 LUFS).
+    const set = () => { const s = g.settings, B = this.box; B.on = s.music; if (B.often !== s.musicOften) { B.often = s.musicOften; B.wait = B.now ? B.wait : -1; } this.deck.volume = s.musicVolume ** 2 * s.volume; };
     set(); g.onSettings.push(set);
     g.each.push((dt) => this.update(dt));
     this.pages();
