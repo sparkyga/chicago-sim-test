@@ -1,6 +1,5 @@
 # Builder "farm": Nobody beats Ruth, and They say moo
 
-**Owner's wish, in our words:** more fun things to do, spread across the map.
 
 By day a hen who has never lost a game of tic-tac-toe, by night the barn, where the animals talk as soon as one shuts one's eyes. The hen is the same hen. Start after `.v2/briefs/w3-kit.md` and `animals`.
 Read `.v2/README.md`, `docs/building.md`, `.v2/briefs/w3-kit.md`, `w3-farm/hen.mts` beside this file (all games of tic-tac-toe worked out; run it with `node --experimental-strip-types`), `src/landmarks/zoo/{farm,barns,life,zones}.ts` in their newest version, `src/landmarks/zoo.ts` (Otto), `src/ui/card.ts`.
