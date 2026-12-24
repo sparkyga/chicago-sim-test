@@ -1,0 +1,3 @@
+import { boot } from './boot.mjs'; import { moment } from './riding.mjs';
+const s = await boot({ save: { xp: 1e6, door: true } }), G = s.garage;
+for (const [id, w] of [['bike','left'],['scooter','left'],['bike','hard']]) { const m = await moment(s, id, w); const v = G.current, c = v.model.craft, o=[]; for (let i=0;i<m.length*60;i++){ m.each(i/60); s.frame(1/60); if(i%8===0) o.push(`${(i/60).toFixed(2)} v${v.speed.toFixed(1)} yaw${v.yaw.toFixed(2)} roll${v.model.root.rotation.z.toFixed(2)}/${v.model.root.rotation.x.toFixed(2)} bend${(c.bend??0).toFixed(2)} (${v.x.toFixed(1)},${v.y.toFixed(1)},${v.z.toFixed(1)}) ${[...s.input.down??[]].join('')}`);} console.log(id, w, '\n'+o.join('\n')); }
