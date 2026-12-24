@@ -25,13 +25,13 @@ Branch `claude/v2-music`. Composers read `.v2/reports/music-1.md` and `music/REA
 
 The marks are the ear's. Measured the same way: the trailer 7.7 and 8.4, the middle of ambient, soundtracks and classical by people 6.8 to 7.2 and 7.3 to 7.5, the best tenth of them 7.6 and 8.2. The first versions of First Light and Late Train had 6.1 and 7.1, 6.9 and 7.0; both are written again from the first bar.
 
-Pictures: `music-late-train.jpg` and `music-high-rise.jpg` (notes, spectrum, loudness, balance, which bars are alike), `music-journal.jpg`.
+Pictures: `music-late-train.jpg`, `music-high-rise.jpg` and `music-right-on-red.jpg` (notes, spectrum, loudness, balance, which bars are alike), `music-journal.jpg`.
 
 ## Decisions
 
-- **Three songs more than asked.** Two for a clear night: the game runs on Chicago's clock, from four to midnight it is night for 61 % of the time over the year, 86 % in December, and only two of the first eight fitted that. One for races: there are eleven courses on the water now, and whoever tries for medals all evening would have heard the same two and a half minutes again and again.
+- **Three songs more than asked.** Two for a clear night: the game runs on Chicago's clock, from four to midnight it is night for 61 % of the time over the year, 86 % in December, and only two of the first eight fitted that. One for races: there are eleven courses on the water and seven in the air now, and whoever tries for medals all evening would have heard the same two and a half minutes again and again.
 - **The city keeps its own sounds.** Rain Delay has no rain in it and First Light no waves: the game makes them already. Only Late Train begins with twelve bars inside the train.
-- **Volume by measurement.** At the usual settings a song lies at about -35 LUFS, 7 dB above one's footsteps (-42) and 12 above birds and far traffic (-47). Beside engines it comes up by 3 dB. In a race on the water music and boat are equally loud: -27.9 LUFS each, recorded side by side over twelve seconds of "First laps".
+- **Volume by measurement.** At the usual settings a song lies at about -35 LUFS, 7 dB above one's footsteps (-42) and 12 above birds and far traffic (-47). Beside engines it comes up by 3 dB. In a race music and vehicle are equally loud, recorded side by side for twelve seconds: -27.9 LUFS each for the boat in "First laps", -28.0 for the music and -28.3 for the seaplane in "Pylon laps".
 - **If nothing that fits is left**, the place is forgiven first, then fair weather, never the hour. After four more minutes the song from longest ago may come again. Without these rules rain would fall silent after one song.
 - **Off means off**, also for a song picked by hand. Whoever has a device that saves data gets only songs they pick.
 - **No radio in the vehicles.** Three stations need about four songs each that fit them. Eleven songs in all are too few. It can come after the composers.
@@ -40,16 +40,16 @@ Pictures: `music-late-train.jpg` and `music-high-rise.jpg` (notes, spectrum, lou
 
 ## How it was tested
 
-- All 38 headless suites pass on the merged state (6:20), `music` with 44 checks of its own: a simulated day in many places (music 44 % of the time at "Often", 26 % "Now and then", 96 % "Always"), six hours in one place without running dry, races, halls, records, offline, Stop, Next, volume through zero.
-- Browser suites: `music` 15 and 3 (a song really sounds, ducks, fades, pauses with the page hidden, nothing is loaded when music is off), `sound` 8, `start` 15, `ui` 25, `jobs` 15, `golf` 12, `range` 10, `lawn` 12, `murmur` 7, all passed. `wrigley` 22 of 23: "a bike rides in through the service gate onto the field (x -382)" fails in the same way on the common branch at 3baba82. The gate is fine. The suite calls the bike one frame after a journey, when the camera is still at the old place and the game thinks one is indoors, so it refuses the bike. With `sim.advance(0.3, 1 / 30);` in front of that `tap('Digit1')` it passes (tried in a copy; the suite itself is not changed here).
-- `tsc` and the data tests pass. Every song passes every check of the studio. All eleven rendered from an empty folder gave the same files byte for byte (about half a minute a song).
-- Two critics read along. One read the scores like a teacher of composition, in two rounds; what it found is corrected in the scores. One read the player and found twelve faults; each is mended and has a check.
+- All 48 headless suites pass on the merged state (common branch at 8027a30), `music` with 46 checks of its own: a simulated day in many places (music 44 % of the time at "Often", 26 % "Now and then", 96 % "Always"), six hours in one place without running dry, half an hour of races, a real race from the flight over the start through a restart to the result card, halls, records, offline, Stop, Next, volume through zero.
+- Browser suites, all passed: `music` 15 and 3 (a song really sounds, ducks, fades, pauses with the page hidden, nothing is loaded when music is off), `races` 26, `jobs` 15, `sound` 8, `start` 15, `ui` 25, `golf` 12, `range` 10, `lawn` 13, `murmur` 7, `wrigley` 23.
+- `tsc` and the seven data tests pass. Every song passes every check of the studio. Every song rendered from an empty folder gave the same file byte for byte (about half a minute a song).
+- Two critics read along. One read the scores like a teacher of composition, in three rounds; what it found is corrected in the scores. In one point I did not follow: the fast version of the tune in Right on Red stays in even steps, because the exact halving stumbles. One read the player and found twelve faults; each is mended and has a check.
 
 ## Wrong or approximate (for LOG.md)
 
 - **Nobody has listened to anything.** The music was judged by its scores, by measurement and by networks.
 - The instruments are computed. Weakest: a horn alone sounds a little like an organ, the choir on "oo" is nearly a pad.
-- Few songs for some moments. By day fog, the boat, the L, high in the air and fishing have two, houses and busy streets three. Races have two that take turns. Whoever stays there hears the first one again after twenty to thirty minutes.
+- Few songs for some moments. By day fog, the boat, the L, high in the air and fishing have two, houses and busy streets three; whoever stays there hears the first one again after twenty to thirty minutes. Races have two that take turns.
 - Tested only in Chromium. Safari, iPhone and Firefox are written by the book and not tried: whether the first touch frees both players on an iPhone, and that other apps' music plays on.
 - On the loudspeaker of a phone the songs lose 2.5 to 5.3 LU, mostly bass. The trailer loses 5.0.
 - "The first snow" is any snow in November and December. Streets count as busy by a list of names.
@@ -60,8 +60,8 @@ Pictures: `music-late-train.jpg` and `music-high-rise.jpg` (notes, spectrum, lou
 - A place with music of its own calls `audio.own()` every frame. `g.music.deck.duck?.(seconds)` only makes it step back.
 - Records: `g.music.discs`, `g.music.unlock(id)`. A song becomes a record with `disc=True` in its score, and then never plays by chance before it is found.
 - `tests/browser/lib.cjs` no longer reports the ended download of a song as a failed request. A stopped song ends its download on purpose. Everything else is reported as before.
-- Files of others that I changed: `wrigley/game/crowd.ts` (the organ), `jobs/{run,buoys,rings,sprint}.ts` and `lawn/{golf,range}.ts` (one word each for the kind of moment), `ui/style.css` (the title), `ui/options.ts` (credits), `docs/building.md`, `README.md`.
-- The suite `animals` once failed in a check of the flocks and passed alone and in the last full run; on the common branch another check of it failed once. It depends on chance.
+- Files of others that I changed: `wrigley/game/crowd.ts` (the organ), `jobs/{run,buoys,rings,sprint}.ts`, `lawn/{golf,range}.ts` and `seaplanes/{sortie,stunts}.ts` (one word each for the kind of moment: the minute of tricks gets the songs with a beat), `ui/style.css` (the title), `ui/options.ts` (credits), `docs/building.md`, `README.md`.
+- Two checks of others hang on chance under load. `street` ("feet are on the ground") failed once in the last three full runs and passed four times alone, `animals` (the flocks) failed once and passed since.
 
 ## What the lead should decide
 
