@@ -40,6 +40,8 @@ export class Man {
   get playing() { return this.M.playing; }
   /** Sit on something at this height with this move, in a loop. */
   sit(h: number, m: Motion, turn = this.turn) { if (this.sitting !== m || this.seat === null) this.sat = 0; this.seat = h; this.sitting = m; this.turn = this.to = turn; this.v = this.want = 0; }
+  /** Seconds he has sat like this. */
+  get since() { return this.sat; }
   /** Off it, with a move that begins there. It ends `far` ahead of the seat. */
   rise(m: Motion) { this.seat = null; this.M.reset(); this.M.play(m, { fade: 0, out: 0.12 }); return m.length; }
 
@@ -70,7 +72,7 @@ export class Man {
     h[0] = max(-0.12, min(0.12, h[0])); h[1] = max(-0.075, min(0.16, h[1]));
     this.look.head = h;
   }
-  private point() { const f = this.M.playing && this.seat === null ? fingers().get(this.M.playing) : undefined, t = this.M.played; this.look.finger = f && t > f[1] && t < f[2] ? f[0] : 0; }
+  private point() { const m = this.seat === null ? this.M.playing : this.sitting, f = m ? fingers().get(m) : undefined, t = this.seat === null ? this.M.played : this.sat; this.look.finger = f && t > f[1] && t < f[2] ? f[0] : 0; }
 
   /** His strokes, from the place where he is on the baseline. */
   draw(ink: Ink) {

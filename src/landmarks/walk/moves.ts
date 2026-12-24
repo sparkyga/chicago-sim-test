@@ -14,6 +14,10 @@ export const RUB = once('rub', () => {
   for (let i = 0; i <= 8; i++) { const s = i % 2 ? 1 : -1, big = i === 4 || i === 5 ? 1 : 0; k.push({ t: i * 0.24 + (i > 4 ? 0.5 : 0), hip: [0, 0.1, 0], hl: 8, cl: 30 - 24 * big, look: [0, big ? 12 : -26], R: [0.36 + 0.05 * s, 0.33 + 0.02 * s, 0.05], L: [0.36 - 0.05 * s, 0.24 - 0.02 * s, -0.04], ...a }); }
   return move(k, { loop: true });
 });
+/** The same finger from the seat: he has been seen. The seat is at 0; the last pose stays. */
+export const SHH = once('shh', () => { const s: Partial<Key> = { lf: [0.36, -0.12, 20, 0, -0.42], rf: [0.36, 0.12, -20, 0, -0.42] }, L: V3 = [-0.14, 0.12, -0.32]; return move([
+  { t: 0, hip: [0, 0.1, 0], hl: 8, cl: 30, look: [0, -26], R: [0.36, 0.33, 0.05], L: [0.36, 0.24, -0.04], rf: [0.3, 0.02, -70, 10, 0.12], lf: [0.4, -0.1, 4, -28, -0.42] }, { t: 0.18, hip: [0, 0.12, 0], hl: -6, cl: -14, look: [0, 12], R: [0.3, 0.5, 0.36], L: [0.2, 0.5, -0.36], ...s },
+  { t: 0.6, hip: [0, 0.1, 0], cl: -2, look: [0, 4], R: [0.2, 0.3, 0.26], L, ...s }, { t: 0.95, hip: [0, 0.1, 0], cs: -8, cl: 6, look: [0, -4, -10], R: [0.24, 0.47, 0.02], eR: [0, -0.35, 1], fR: [0, 1, -0.02], L, ...s }, { t: 1.9, hip: [0, 0.1, 0], cs: -8, cl: 8, look: [0, -4, -10], R: [0.24, 0.47, 0.02], eR: [0, -0.35, 1], fR: [0, 1, -0.02], L, ...s }, { t: 2.2, hip: [0, 0.1, 0], cl: 2, look: [0, 2], R: [-0.14, 0.12, 0.3], L, ...s }]); });
 /** He sits and swings his legs, hands beside him. The seat is at 0. */
 export const DANGLE = once('dangle', () => move([0, 1, 2].map((i) => ({ t: i * 0.95, hip: [0, 0.1, 0] as V3, hl: -6, cl: 4 + 4 * (i % 2), look: [0, i % 2 ? 6 : -4] as [number, number], R: [-0.16, 0.12, 0.24] as V3, L: [-0.16, 0.12, -0.24] as V3, pR: [0, -1, 0] as V3, pL: [0, -1, 0] as V3, rf: [i % 2 ? 0.62 : 0.3, 0.09, -4, -10, i % 2 ? -0.22 : -0.42], lf: [i % 2 ? 0.3 : 0.62, -0.09, 4, -10, i % 2 ? -0.42 : -0.22] })), { loop: true }));
 /** Off the seat: hands down, a push, and he is on his feet, knees soft. It begins on the seat at `h` and ends on the ground. */
@@ -102,4 +106,4 @@ export const SEATED = once('seated', () => move([{ t: 0, hip: [0, 0.1, 0], cl: 2
 
 /** Which hand has a finger out, and when, in seconds of the move. */
 export const FINGER = new Map<Motion, [1 | 2, number, number]>();
-export const fingers = () => { if (!FINGER.size) { FINGER.set(HUSH(), [1, 0.2, 1.55]); FINGER.set(DOWN(), [1, 0.12, 2.1]); } return FINGER; };
+export const fingers = () => { if (!FINGER.size) { FINGER.set(HUSH(), [1, 0.2, 1.55]); FINGER.set(DOWN(), [1, 0.12, 2.1]); FINGER.set(SHH(), [1, 0.72, 2]); } return FINGER; };
