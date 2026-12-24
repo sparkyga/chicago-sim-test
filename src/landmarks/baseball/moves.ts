@@ -21,9 +21,10 @@ export interface Key {
   R?: V3; L?: V3; eR?: V3; eL?: V3; pR?: V3; pL?: V3; gR?: number; gL?: number;
   /** Ball of the foot. One that carries weight keeps x and z. */
   rf?: Foot; lf?: Foot;
-  /** Middle between both hands on the bat, and the way of the bat: around (0 points to the plate, + to the catcher, - to the pitcher) and up.
-   *  A key that also has R has let go with the top hand: a wrist cannot follow the bat round the shoulder. */
+  /** Middle between both hands on the bat, and the way of the bat: around (0 points to the plate, + to the catcher, - to the pitcher) and up. */
   bat?: [x: number, y: number, z: number, around: number, up: number];
+  /** How far the top hand has left the bat for R, and how far its wrist has turned to rest, 0 to 1: a wrist cannot follow the bat round the shoulder. */
+  off?: [hand: number, wrist: number];
   /** How the fingers of the right and the left hand lie around the bat: 0 points up, turning like a screw that goes into the barrel. The wrists roll by it. */
   roll?: [right: number, left: number];
   /** Straight to this key, not on a curve. */
@@ -34,7 +35,7 @@ const { sin, cos, min, max, asin, hypot, PI } = Math, D = PI / 180;
 export const MOVES = {
   /** The swing. Up to -0.15 it goes by the pitch, from then on by the button. */
   swing: [
-    { t: -0.95, hip: [-0.05, 0.83, 0.05], hy: -6, cy: -14, cl: 11, look: [74, 2], bat: [0.15, 1.33, 0.27, 122, 57], roll: [-14, -60], eR: [-0.43, -0.6, 0.68], eL: [0.58, -0.58, -0.58], rf: [0.095, 0.338, -4, 0], lf: [0.144, -0.286, 8, 0] },
+    { t: -0.95, off: [0, 0], hip: [-0.05, 0.83, 0.05], hy: -6, cy: -14, cl: 11, look: [74, 2], bat: [0.15, 1.33, 0.27, 122, 57], roll: [-14, -60], eR: [-0.43, -0.6, 0.68], eL: [0.58, -0.58, -0.58], rf: [0.095, 0.338, -4, 0], lf: [0.144, -0.286, 8, 0] },
     { t: -0.50, hip: [-0.06, 0.84, 0.13], hy: -20, cy: -32, cl: 11, look: [78, 2], bat: [0.2, 1.34, 0.39, 134, 52], roll: [-16, -61], eR: [-0.51, -0.48, 0.71], eL: [0.01, -0.83, -0.56], rf: [0.095, 0.338, -4, 0], lf: [0.147, -0.14, 0, 24, 0.13] },
     { t: -0.24, hip: [-0.04, 0.81, 0.07], hy: -10, cy: -32, cl: 12, look: [76, 6], bat: [0.19, 1.34, 0.42, 135, 50], roll: [-36, -66], eR: [-0.57, -0.4, 0.72], eL: [0.02, -0.64, -0.77], rf: [0.095, 0.338, -4, 0], lf: [0.146, -0.459, 22, 12, 0.03] },
     { t: -0.15, hip: [-0.02, 0.80, 0.01], hy: 18, cy: -22, cl: 13, look: [72, 10], bat: [0.21, 1.3, 0.33, 131, 36], roll: [-42, -57], eR: [-0.43, -0.72, 0.55], eL: [0.09, -0.66, -0.75], rf: [0.095, 0.338, 6, 14], lf: [0.145, -0.514, 34, 0] },
@@ -42,10 +43,56 @@ export const MOVES = {
     { t: -0.035, hip: [0.01, 0.81, -0.05], hy: 64, cy: 30, cl: 15, look: [44, 24], bat: [0.49, 0.95, -0.09, 51, 4], roll: [-85, -98], eR: [-0.56, -0.78, 0.27], eL: [-0.72, -0.57, -0.4], rf: [0.095, 0.338, 40, 42], lf: [0.145, -0.514, 34, 0] },
     { t: 0, hip: [0.02, 0.82, -0.07], hy: 74, cy: 47, cl: 15, look: [36, 27], bat: [0.47, 0.87, -0.25, 1, -4], roll: [-84, -152], eR: [-0.48, -0.68, 0.55], eL: [-0.72, -0.29, -0.63], rf: [0.095, 0.338, 50, 50], lf: [0.145, -0.514, 36, 0] },
     { t: 0.032, hip: [0.02, 0.83, -0.08], hy: 80, cy: 68, cl: 13, look: [34, 26], bat: [0.38, 0.96, -0.41, -47, -2], roll: [-113, -192], eR: [0.43, -0.48, 0.76], eL: [-0.4, 0.09, -0.91], rf: [0.095, 0.338, 56, 55], lf: [0.145, -0.514, 38, 0] },
-    { t: 0.075, hip: [0.02, 0.84, -0.09], hy: 84, cy: 90, cl: 9, look: [44, 18], bat: [0.14, 1.15, -0.54, -110, 5], roll: [-179, -259], R: [0.24, 1.10, -0.60], eR: [0.92, -0.34, 0.19], eL: [-0.57, 0.01, -0.82], rf: [0.095, 0.338, 62, 60], lf: [0.145, -0.514, 38, 0] },
+    { t: 0.052, off: [0, 0.03] },
+    { t: 0.075, off: [1, 0.18], hip: [0.02, 0.84, -0.09], hy: 84, cy: 90, cl: 9, look: [44, 18], bat: [0.14, 1.15, -0.54, -110, 5], roll: [-179, -259], R: [0.24, 1.10, -0.60], eR: [0.92, -0.34, 0.19], eL: [-0.57, 0.01, -0.82], rf: [0.095, 0.338, 62, 60], lf: [0.145, -0.514, 38, 0] },
     { t: 0.145, hip: [0.02, 0.86, -0.10], hy: 88, cy: 106, cl: 4, look: [66, 4], bat: [0, 1.33, -0.48, -176, 35], roll: [-281, -331], R: [0.27, 1.14, -0.50], eR: [0.76, -0.64, 0.1], eL: [-0.87, -0.17, -0.47], rf: [0.095, 0.338, 66, 62], lf: [0.145, -0.514, 40, 0] },
+    { t: 0.19, off: [1, 1] },
     { t: 0.29, hip: [0.02, 0.87, -0.11], hy: 90, cy: 112, cl: 1, look: [80, -4], bat: [-0.08, 1.4, -0.36, -232, 24], roll: [-290, -379], R: [0.29, 1.05, -0.42], eR: [0.7, -0.71, 0.08], eL: [-0.96, -0.29, -0.04], rf: [0.095, 0.338, 68, 64], lf: [0.145, -0.514, 40, 0] },
     { t: 0.70, hip: [0.02, 0.875, -0.11], hy: 90, cy: 108, cl: 0, look: [84, -9], bat: [-0.09, 1.36, -0.35, -236, 18], roll: [-262, -391], R: [0.27, 0.98, -0.36], eR: [0.7, -0.7, 0.09], eL: [-0.94, -0.33, 0], rf: [0.095, 0.338, 68, 62], lf: [0.145, -0.514, 40, 0] },
+  ],
+  /** Back into the box after a swing: the bat comes down in front, taps the plate, and goes up again. Begins where `swing` ends. */
+  reset: [
+    { t: 0, off: [1, 1], R: [0.27, 0.98, -0.36], hip: [0.02, 0.875, -0.11], hy: 90, cy: 108, cl: 0, look: [84, -9], bat: [-0.09, 1.36, -0.35, -236, 18], roll: [-262, -391], eR: [0.7, -0.7, 0.09], eL: [-0.94, -0.33, 0], rf: [0.095, 0.338, 68, 62], lf: [0.145, -0.514, 40, 0] },
+    { t: 0.10, off: [1, 1] },
+    { t: 0.26, R: [0.24, 1.18, -0.46], hip: [0.03, 0.88, -0.08], hy: 70, cy: 74, cl: 3, look: [60, 8], bat: [0.16, 1.24, -0.42, -130, 62], roll: [-262, -380], eR: [0.2, -1, 0.1], eL: [-0.6, -0.8, 0], rf: [0.095, 0.338, 48, 34], lf: [0.145, -0.514, 34, 0] },
+    { t: 0.38, off: [0, 0] },
+    { t: 0.52, hip: [0.0, 0.87, -0.02], hy: 26, cy: 20, cl: 12, look: [22, 34], bat: [0.40, 1.06, -0.12, -40, 24], roll: [-180, -200], eR: [-0.5, -1, 0.3], eL: [-0.2, -1, -0.4], rf: [0.095, 0.338, 8, 4], lf: [0.146, -0.42, 20, 14, 0.05] },
+    { t: 0.76, hip: [-0.02, 0.85, 0.02], hy: 4, cy: 0, cl: 20, look: [14, 46], bat: [0.42, 0.93, 0.0, 2, -46], roll: [-95, -95], eR: [-0.6, -0.9, 0.4], eL: [0, -1, -0.5], rf: [0.095, 0.338, -4, 0], lf: [0.144, -0.286, 8, 0] },
+    { t: 0.90, hip: [-0.02, 0.85, 0.02], hy: 2, cy: -2, cl: 18, look: [24, 36], bat: [0.42, 0.95, 0.01, 6, -42], roll: [-90, -90], eR: [-0.6, -0.9, 0.4], eL: [0.05, -1, -0.5], rf: [0.095, 0.338, -4, 0], lf: [0.144, -0.286, 8, 0] },
+    { t: 1.16, hip: [-0.04, 0.84, 0.04], hy: -4, cy: -10, cl: 13, look: [62, 10], bat: [0.28, 1.20, 0.17, 74, 34], roll: [-50, -70], eR: [-0.5, -0.8, 0.6], eL: [0.4, -0.8, -0.55], rf: [0.095, 0.338, -4, 0], lf: [0.144, -0.286, 8, 0] },
+    { t: 1.42, hip: [-0.05, 0.83, 0.05], hy: -6, cy: -14, cl: 11, look: [74, 2], bat: [0.15, 1.33, 0.27, 122, 57], roll: [-14, -60], eR: [-0.43, -0.6, 0.68], eL: [0.58, -0.58, -0.58], rf: [0.095, 0.338, -4, 0], lf: [0.144, -0.286, 8, 0] },
+  ],
+  /** Nothing but air: the swing takes the body along, the back foot has to follow. Goes on from `swing` at 0.20. */
+  stumble: [
+    { t: 0.20, off: [1, 1], hip: [0.02, 0.866, -0.105], hy: 89, cy: 110, cl: 2, look: [73, 0], bat: [-0.05, 1.38, -0.41, -206, 29], roll: [-286, -356], R: [0.28, 1.10, -0.46], eR: [0.74, -0.68, 0.1], eL: [-0.93, -0.24, -0.2], rf: [0.095, 0.338, 67, 63], lf: [0.145, -0.514, 40, 0] },
+    { t: 0.36, hip: [0.08, 0.80, -0.21], hy: 118, cy: 146, cl: 12, cs: 9, look: [98, 20], bat: [-0.22, 1.30, -0.20, -246, 10], roll: [-270, -410], R: [0.24, 1.18, -0.62], eR: [0.6, -0.6, -0.5], eL: [-0.8, -0.3, 0.5], rf: [0.22, 0.02, 110, 26, 0.13], lf: [0.145, -0.514, 58, 8] },
+    { t: 0.52, hip: [0.12, 0.76, -0.40], hy: 136, cy: 168, cl: 20, cs: 14, look: [112, 26], bat: [-0.34, 1.12, -0.08, -262, -4], roll: [-255, -440], R: [0.10, 1.20, -0.86], eR: [0.5, -0.6, -0.6], eL: [-0.7, -0.4, 0.6], rf: [0.17, -0.70, 132, 0], lf: [0.145, -0.514, 84, 22] },
+    { t: 0.72, hip: [0.10, 0.80, -0.58], hy: 128, cy: 142, cl: 14, cs: 5, look: [104, 16], bat: [-0.30, 0.98, -0.34, -250, -22], roll: [-262, -425], R: [0.20, 1.06, -0.98], eR: [0.6, -0.7, -0.3], eL: [-0.8, -0.5, 0.3], rf: [0.17, -0.70, 126, 0], lf: [0.02, -0.72, 104, 14, 0.07] },
+    { t: 0.98, hip: [0.02, 0.88, -0.66], hy: 108, cy: 110, cl: 5, look: [90, 14], bat: [-0.26, 0.92, -0.62, -236, -34], roll: [-300, -375], R: [0.24, 0.90, -0.88], eR: [0.7, -0.7, 0], eL: [-0.9, -0.4, 0.1], rf: [0.17, -0.70, 118, 0], lf: [-0.13, -0.74, 98, 0] },
+    { t: 1.45, hip: [0.02, 0.90, -0.68], hy: 98, cy: 96, cl: 3, look: [70, 24], bat: [-0.24, 0.90, -0.66, -232, -38], roll: [-330, -362], R: [0.25, 0.87, -0.78], eR: [0.7, -0.7, 0], eL: [-0.9, -0.4, 0.1], rf: [0.17, -0.70, 118, 0], lf: [-0.13, -0.74, 98, 0] },
+  ],
+  /** A tenth of a second off, and all of it in the swing: once round and down on the seat of the trousers. Goes on from `swing` at 0.20. */
+  sit: [
+    { t: 0.20, off: [1, 1], hip: [0.02, 0.866, -0.105], hy: 89, cy: 110, cl: 2, look: [73, 0], bat: [-0.05, 1.38, -0.41, -206, 29], roll: [-286, -356], R: [0.28, 1.10, -0.46], eR: [0.74, -0.68, 0.1], eL: [-0.93, -0.24, -0.2], rf: [0.095, 0.338, 67, 63], lf: [0.145, -0.514, 40, 0] },
+    { t: 0.38, hip: [0.0, 0.72, -0.16], hy: 118, cy: 150, cl: -8, cs: 12, look: [110, -4], bat: [-0.30, 1.30, -0.12, -250, 26], roll: [-290, -430], R: [0.20, 1.34, -0.52], eR: [0.7, -0.3, 0.3], eL: [-0.8, -0.2, 0.5], rf: [0.20, 0.0, 96, 20, 0.12], lf: [0.145, -0.514, 70, 24] },
+    { t: 0.56, hip: [-0.02, 0.42, -0.02], hy: 128, cy: 138, cl: -20, cs: 4, look: [118, 4], bat: [-0.44, 1.05, 0.16, -276, 34], roll: [-290, -470], R: [0.26, 1.08, -0.28], eR: [0.8, 0.1, 0.5], eL: [-0.7, 0.1, 0.6], rf: [0.10, -0.46, 118, -16, 0.10], lf: [-0.10, -0.56, 112, -10, 0.03] },
+    { t: 0.70, hip: [-0.02, 0.14, 0.10], hy: 122, cy: 124, cl: -14, look: [112, 18], bat: [-0.48, 0.52, 0.22, -262, -10], roll: [-200, -424], R: [0.22, 0.32, 0.26], eR: [0.8, 0.2, 0.5], eL: [-0.7, 0.2, 0.6], rf: [0.16, -0.60, 112, -30, 0.09], lf: [-0.16, -0.62, 122, -26, 0.06] },
+    { t: 0.86, hip: [-0.02, 0.115, 0.10], hy: 118, cy: 116, cl: -20, look: [100, 6], bat: [-0.46, 0.22, 0.16, -250, -6], roll: [-150, -366], R: [0.26, 0.09, 0.34], eR: [0.8, 0.3, 0.4], eL: [-0.8, 0.3, 0.4], rf: [0.17, -0.58, 110, -24], lf: [-0.17, -0.60, 124, -22] },
+    { t: 1.50, hip: [-0.02, 0.115, 0.10], hy: 116, cy: 110, cl: -16, look: [84, 12], bat: [-0.46, 0.20, 0.14, -248, -6], roll: [-140, -368], R: [0.26, 0.08, 0.34], eR: [0.8, 0.3, 0.4], eL: [-0.8, 0.3, 0.4], rf: [0.17, -0.58, 110, -24], lf: [-0.17, -0.60, 124, -22] },
+    // Up again, a hand on the ground first.
+    { t: 1.85, hip: [0.0, 0.30, -0.10], hy: 108, cy: 100, cl: 34, look: [92, 24], bat: [-0.40, 0.42, -0.30, -226, 10], roll: [-165, -412], R: [0.26, 0.12, 0.20], eR: [0.8, 0.3, 0.4], eL: [-0.8, 0.0, 0.4], rf: [0.17, -0.40, 108, 0], lf: [-0.10, -0.38, 104, 0] },
+    { t: 2.20, hip: [0.02, 0.74, -0.36], hy: 98, cy: 92, cl: 30, look: [88, 16], bat: [-0.24, 0.78, -0.62, -222, -20], roll: [-262, -402], R: [0.26, 0.72, -0.62], eR: [0.8, -0.2, 0.4], eL: [-0.9, -0.2, 0.3], rf: [0.17, -0.40, 108, 0], lf: [-0.10, -0.38, 100, 0] },
+    { t: 2.60, hip: [0.02, 0.90, -0.68], hy: 98, cy: 96, cl: 3, look: [70, 24], bat: [-0.24, 0.90, -0.66, -232, -38], roll: [-330, -362], R: [0.25, 0.87, -0.78], eR: [0.7, -0.7, 0], eL: [-0.9, -0.4, 0.1], rf: [0.17, -0.70, 118, 0], lf: [-0.13, -0.74, 98, 0] },
+  ],
+  /** From the end of `stumble` or `sit` back into the box, two steps, and the bat up again. */
+  back: [
+    { t: 0, off: [1, 1], hip: [0.02, 0.90, -0.68], hy: 98, cy: 96, cl: 3, look: [70, 24], bat: [-0.24, 0.90, -0.66, -232, -38], roll: [-330, -362], R: [0.25, 0.87, -0.78], eR: [0.7, -0.7, 0], eL: [-0.9, -0.4, 0.1], rf: [0.17, -0.70, 118, 0], lf: [-0.13, -0.74, 98, 0] },
+    { t: 0.30, off: [1, 1], hip: [0.02, 0.88, -0.50], hy: 70, cy: 60, cl: 6, look: [50, 26], bat: [0.0, 0.98, -0.62, -150, -20], roll: [-300, -330], R: [0.30, 0.95, -0.46], eR: [0.2, -1, 0.2], eL: [-0.8, -0.6, 0], rf: [0.10, -0.20, 60, 30, 0.10], lf: [-0.13, -0.74, 90, 0] },
+    { t: 0.52, off: [0.7, 0.6], hip: [0.0, 0.87, -0.22], hy: 40, cy: 30, cl: 10, look: [30, 34], bat: [0.28, 1.02, -0.34, -60, 0], roll: [-200, -220], R: [0.34, 1.02, -0.24], eR: [-0.4, -1, 0.3], eL: [-0.4, -0.9, -0.3], rf: [0.095, 0.338, 10, 0], lf: [-0.10, -0.70, 60, 26, 0.03] },
+    { t: 0.78, off: [0, 0], hip: [-0.02, 0.85, 0.0], hy: 8, cy: 2, cl: 18, look: [14, 44], bat: [0.42, 0.94, -0.02, 0, -40], roll: [-98, -100], eR: [-0.6, -0.9, 0.4], eL: [0, -1, -0.5], rf: [0.095, 0.338, -4, 0], lf: [0.08, -0.38, 20, 14, 0.06] },
+    { t: 0.94, hip: [-0.02, 0.85, 0.02], hy: 2, cy: -2, cl: 18, look: [24, 36], bat: [0.42, 0.95, 0.01, 6, -42], roll: [-90, -90], eR: [-0.6, -0.9, 0.4], eL: [0.05, -1, -0.5], rf: [0.095, 0.338, -4, 0], lf: [0.144, -0.286, 8, 0] },
+    { t: 1.20, hip: [-0.04, 0.84, 0.04], hy: -4, cy: -10, cl: 13, look: [62, 10], bat: [0.28, 1.20, 0.17, 74, 34], roll: [-50, -70], eR: [-0.5, -0.8, 0.6], eL: [0.4, -0.8, -0.55], rf: [0.095, 0.338, -4, 0], lf: [0.144, -0.286, 8, 0] },
+    { t: 1.46, hip: [-0.05, 0.83, 0.05], hy: -6, cy: -14, cl: 11, look: [74, 2], bat: [0.15, 1.33, 0.27, 122, 57], roll: [-14, -60], eR: [-0.43, -0.6, 0.68], eL: [0.58, -0.58, -0.58], rf: [0.095, 0.338, -4, 0], lf: [0.144, -0.286, 8, 0] },
   ],
   /** Overhand, from the stretch. */
   overhand: [
@@ -109,6 +156,39 @@ export const MOVES = {
     { t: 0.14, hip: [0.0, 0.17, 0], cl: 80, look: [0, -30], R: [0.56, 0.08, 0.28], L: [0.92, 0.20, -0.08], pL: [0.2, 1, 0], pR: [0, -1, 0], gR: 0.1, gL: 0.8, rf: [-0.901, 0.12, 0, 88, 0.05], lf: [-0.881, -0.12, 0, 88, 0.2] },
     { t: 0.55, hip: [0.0, 0.15, 0], cl: 72, look: [0, -34], R: [0.44, 0.08, 0.26], L: [0.70, 0.62, -0.16], pL: [1, 0.2, 0], pR: [0, -1, 0], gR: 0.1, gL: 0.8, rf: [-0.901, 0.12, 0, 88, 0], lf: [-0.841, -0.12, 0, 88, 0] },
   ],
+  /** An infielder who waits for the pitch: down on the balls of the feet, hands out in front. */
+  ready: [
+    { t: 0, hip: [0, 0.89, 0], cl: 4, look: [0, 2], R: [0.14, 0.92, 0.24], L: [0.14, 0.92, -0.24], gR: 0.3, gL: 0.3, rf: [0.11, 0.20, -12, 0], lf: [0.11, -0.20, 12, 0] },
+    { t: 0.30, hip: [-0.10, 0.70, 0], cl: 40, look: [0, -4], R: [0.34, 0.62, 0.20], L: [0.34, 0.62, -0.20], gR: 0.2, gL: 0.2, rf: [0.11, 0.34, -18, 4], lf: [0.16, -0.34, 18, 4] },
+    { t: 0.62, hip: [-0.06, 0.73, 0], cl: 36, look: [0, -6], R: [0.40, 0.70, 0.18], L: [0.40, 0.68, -0.18], pR: [0.5, 0.4, -0.7], pL: [0.6, 0.6, 0.5], gR: 0.15, gL: 0.1, rf: [0.15, 0.34, -18, 12], lf: [0.20, -0.34, 18, 12] },
+    { t: 1.40, hip: [-0.05, 0.72, 0], cl: 37, look: [0, -6], R: [0.41, 0.66, 0.18], L: [0.41, 0.64, -0.18], pR: [0.5, 0.4, -0.7], pL: [0.6, 0.6, 0.5], gR: 0.15, gL: 0.1, rf: [0.15, 0.34, -18, 12], lf: [0.20, -0.34, 18, 12] },
+  ],
+  /** A long step to the left and the glove at the end of the arm. */
+  stretch: [
+    { t: -0.40, hip: [0, 0.80, 0], cl: 14, look: [10, -6], R: [0.24, 1.00, 0.26], L: [0.32, 1.02, -0.26], gR: 0.3, gL: 0.2, rf: [0.11, 0.20, -12, 4], lf: [0.12, -0.24, 16, 20, 0.05] },
+    { t: -0.16, hip: [0.02, 0.76, -0.16], cl: 16, cs: -16, look: [36, -4], R: [0.12, 1.04, 0.36], L: [0.32, 1.14, -0.66], pL: [0.8, 0.3, 0.5], gR: 0.25, gL: 0.1, rf: [0.11, 0.20, -6, 20], lf: [0.16, -0.70, 40, -8, 0.03] },
+    { t: 0, hip: [0.04, 0.70, -0.28], hy: 6, cy: 10, cl: 18, cs: -26, look: [50, -2], R: [0.02, 1.02, 0.34], L: [0.32, 1.14, -0.98], pL: [0.8, 0.2, 0.5], gR: 0.25, gL: 0.35, rf: [0.11, 0.20, 4, 36], lf: [0.16, -0.78, 42, 0] },
+    { t: 0.10, hip: [0.04, 0.68, -0.30], hy: 10, cy: 14, cl: 20, cs: -26, look: [50, 8], R: [0.06, 0.96, 0.30], L: [0.26, 1.02, -0.92], pL: [0.6, 0.2, 0.7], gR: 0.25, gL: 0.85, rf: [0.11, 0.20, 8, 40], lf: [0.16, -0.78, 42, 0] },
+    { t: 0.42, hip: [0.02, 0.84, -0.30], cl: 6, look: [6, 16], R: [0.26, 1.10, -0.20], L: [0.28, 1.12, -0.36], pL: [0.2, 0.3, 0.9], gR: 0.4, gL: 0.85, rf: [0.11, -0.06, -8, 8], lf: [0.14, -0.62, 20, 0] },
+  ],
+  /** The glove across the body, for a ball on the right. */
+  backhand: [
+    { t: -0.40, hip: [0, 0.80, 0], cl: 16, look: [-10, 10], R: [0.26, 0.98, 0.26], L: [0.34, 0.94, -0.20], gR: 0.3, gL: 0.2, rf: [0.12, 0.24, -16, 20, 0.05], lf: [0.11, -0.20, 12, 4] },
+    { t: -0.16, hip: [0.02, 0.72, 0.14], hy: -24, cy: -36, cl: 24, look: [-36, 18], R: [0.02, 0.96, 0.46], L: [0.46, 0.80, 0.34], pL: [0.7, 0.2, -0.7], gR: 0.25, gL: 0.1, rf: [0.24, 0.66, -40, -8, 0.03], lf: [0.11, -0.20, -6, 24] },
+    { t: 0, hip: [0.05, 0.64, 0.26], hy: -38, cy: -58, cl: 32, look: [-50, 26], R: [-0.10, 0.92, 0.44], L: [0.50, 0.58, 0.72], pL: [0.7, 0.1, -0.7], gR: 0.25, gL: 0.35, rf: [0.24, 0.72, -44, 0], lf: [0.11, -0.20, -20, 44] },
+    { t: 0.10, hip: [0.05, 0.64, 0.27], hy: -38, cy: -56, cl: 32, look: [-46, 28], R: [-0.04, 0.90, 0.44], L: [0.44, 0.58, 0.66], pL: [0.5, 0.2, -0.8], gR: 0.25, gL: 0.85, rf: [0.24, 0.72, -44, 0], lf: [0.11, -0.20, -20, 46] },
+    { t: 0.42, hip: [0.03, 0.84, 0.28], hy: -16, cy: -22, cl: 8, look: [-6, 10], R: [0.22, 1.10, 0.36], L: [0.28, 1.12, 0.20], pL: [0, 0.2, 1], gR: 0.5, gL: 0.85, rf: [0.20, 0.60, -30, 0], lf: [0.12, 0.04, 0, 10] },
+  ],
+  /** Up for one over the wall or over the head. The feet leave the ground at -0.2. */
+  leap: [
+    { t: -0.55, hip: [0, 0.86, 0], cl: 6, look: [0, -36], R: [0.26, 1.10, 0.22], L: [0.30, 1.20, -0.18], gR: 0.2, gL: 0.15, rf: [0.13, 0.15, -10, 0], lf: [0.07, -0.15, 10, 0] },
+    { t: -0.32, hip: [-0.06, 0.68, 0], cl: 24, look: [0, -44], R: [-0.10, 0.80, 0.30], L: [0.10, 0.90, -0.30], gR: 0.3, gL: 0.15, rf: [0.13, 0.15, -10, 0], lf: [0.07, -0.15, 10, 0] },
+    { t: -0.19, hip: [0.02, 0.96, 0], cl: 2, look: [0, -46], R: [0.24, 1.34, 0.28], L: [0.26, 1.66, -0.16], pL: [0.8, 0.5, 0], gR: 0.2, gL: 0.1, rf: [0.13, 0.15, -10, 58], lf: [0.07, -0.15, 10, 58] },
+    { t: 0, hip: [0.05, 1.27, 0], cl: -6, cs: 8, look: [0, -48], R: [0.10, 1.30, 0.44], L: [0.24, 2.30, -0.16], pL: [0.9, 0.4, 0], gR: 0.2, gL: 0.4, rf: [0.02, 0.14, -8, 62, 0.24], lf: [0.10, -0.14, 8, 46, 0.40] },
+    { t: 0.10, hip: [0.06, 1.22, 0], cl: 0, cs: 6, look: [0, -30], R: [0.12, 1.24, 0.44], L: [0.24, 2.10, -0.14], pL: [0.8, 0.3, 0.3], gR: 0.25, gL: 0.85, rf: [0.06, 0.14, -8, 50, 0.22], lf: [0.12, -0.14, 8, 40, 0.30] },
+    { t: 0.26, hip: [0.04, 0.80, 0], cl: 20, look: [0, 4], R: [0.24, 0.98, 0.40], L: [0.34, 1.34, -0.22], pL: [0.4, 0.3, 0.8], gR: 0.3, gL: 0.85, rf: [0.14, 0.18, -12, 6], lf: [0.10, -0.18, 12, 6] },
+    { t: 0.60, hip: [0, 0.89, 0], cl: 0, look: [0, -4], R: [0.10, 0.92, 0.26], L: [0.20, 1.86, -0.24], pL: [1, 0.1, 0], gR: 0.4, gL: 0.85, rf: [0.14, 0.18, -12, 0], lf: [0.10, -0.18, 12, 0] },
+  ],
   /** Down for a ball on the ground, and up again with it. */
   scoop: [
     { t: -0.45, hip: [0, 0.80, 0], cl: 16, look: [0, 18], R: [0.32, 0.80, 0.20], L: [0.34, 0.80, -0.20], gR: 0.1, gL: 0.1, rf: [0.112, 0.248, -14, 0], lf: [0.212, -0.268, 14, 0] },
@@ -118,10 +198,10 @@ export const MOVES = {
   ],
   /** Gone. The top hand has left the bat, the bat slides out of the other one (`BAT_DROP`), one breath of watching, then the trot. Begins where `swing` ends. */
   watch: [
-    { t: 0, hip: [0.02, 0.875, -0.11], hy: 90, cy: 108, look: [84, -9], cl: 0, R: [0.27, 0.98, -0.36], L: [-0.10, 1.34, -0.34], gR: 0.25, gL: 1, rf: [0.095, 0.338, 68, 62], lf: [0.145, -0.514, 40, 0] },
-    { t: 0.35, hip: [0.02, 0.89, -0.17], hy: 88, cy: 96, look: [88, -16], cl: -4, R: [0.26, 0.92, -0.32], L: [-0.34, 1.02, -0.34], gR: 0.25, gL: 0.9, rf: [0.095, 0.338, 76, 56], lf: [0.145, -0.514, 52, 0] },
-    { t: 0.62, hip: [0.02, 0.90, -0.24], hy: 88, cy: 90, look: [90, -20], cl: -5, R: [0.25, 0.86, -0.30], L: [-0.28, 0.92, -0.32], gR: 0.25, gL: 0.15, rf: [0.131, -0.125, 84, 10], lf: [0.145, -0.514, 70, 0] },
-    { t: 1.30, hip: [0.03, 0.905, -0.30], hy: 90, cy: 90, look: [92, -18], cl: -4, R: [0.25, 0.85, -0.30], L: [-0.22, 0.85, -0.33], gR: 0.25, gL: 0.25, rf: [0.132, -0.334, 84, 0], lf: [-0.084, -0.535, 92, 0] },
+    { t: 0, hip: [0.02, 0.875, -0.11], hy: 90, cy: 108, look: [84, -9], cl: 0, R: [0.27, 0.98, -0.36], L: [-0.075, 1.35, -0.385], eR: [0.7, -0.7, 0.09], eL: [-0.94, -0.33, 0], bat: [0, 0, 0, -236, 18], roll: [-262, -391], gR: 0.25, gL: 1, rf: [0.095, 0.338, 68, 62], lf: [0.145, -0.514, 40, 0] },
+    { t: 0.35, hip: [0.02, 0.89, -0.17], hy: 88, cy: 96, look: [88, -16], cl: -4, R: [0.26, 0.92, -0.32], L: [-0.34, 1.02, -0.34], eR: [0.7, -0.7, 0], eL: [-0.9, -0.5, 0.2], bat: [0, 0, 0, -232, -30], roll: [-262, -385], gR: 0.25, gL: 0.95, rf: [0.095, 0.338, 76, 56], lf: [0.145, -0.514, 52, 0] },
+    { t: 0.62, hip: [0.02, 0.90, -0.24], hy: 88, cy: 90, look: [90, -20], cl: -5, R: [0.25, 0.86, -0.30], L: [-0.28, 0.92, -0.32], eR: [0.7, -0.7, 0], eL: [-0.8, -0.6, 0.3], bat: [0, 0, 0, -226, -58], roll: [-262, -385], gR: 0.25, gL: 0.12, rf: [0.131, -0.125, 84, 10], lf: [0.145, -0.514, 70, 0] },
+    { t: 1.30, hip: [0.03, 0.905, -0.30], hy: 90, cy: 90, look: [92, -18], cl: -4, R: [0.25, 0.85, -0.30], L: [-0.22, 0.85, -0.33], eR: [0.7, -0.7, 0], eL: [-0.8, -0.6, 0.3], gR: 0.25, gL: 0.25, rf: [0.132, -0.334, 84, 0], lf: [-0.084, -0.535, 92, 0] },
   ],
 } satisfies Record<string, Key[]>;
 export type Move = keyof typeof MOVES;
@@ -131,15 +211,15 @@ export const DIVE = 1.7, BAT_DROP = 0.55;
 export const AHEAD = { overhand: 1.16, underhand: 0.44 };
 
 // ---------------------------------------------------------------- the tables --
-const COLUMNS: [keyof Key, number][] = [['hip', 3], ['hy', 1], ['cy', 1], ['cl', 1], ['cs', 1], ['look', 2], ['R', 3], ['L', 3], ['eR', 3], ['eL', 3], ['pR', 3], ['pL', 3], ['gR', 1], ['gL', 1], ['rf', 5], ['lf', 5], ['bat', 5], ['roll', 2]];
+const COLUMNS: [keyof Key, number][] = [['hip', 3], ['hy', 1], ['cy', 1], ['cl', 1], ['cs', 1], ['look', 2], ['R', 3], ['L', 3], ['eR', 3], ['eL', 3], ['pR', 3], ['pL', 3], ['gR', 1], ['gL', 1], ['rf', 5], ['lf', 5], ['bat', 5], ['roll', 2], ['off', 2]];
 const AT = {} as Record<keyof Key, number>;
 let WIDTH = 0;
 for (const [name, w] of COLUMNS) { AT[name] = WIDTH; WIDTH += w; }
 /** One column with its own keys: a key that says nothing about it is left out, so a hand can have more keys than the feet. */
 interface Track { at: number; w: number; n: number; t: Float64Array; v: Float64Array; /** Slopes at the keys. */ m: Float64Array; snap: boolean[] }
-interface Table { from: number; to: number; tracks: Track[]; has: Set<keyof Key>; /** When the top hand begins to leave the bat and when it has left; both after the end if it stays. */ go: number; gone: number }
+interface Table { from: number; to: number; tracks: Track[]; has: Set<keyof Key> }
 function compile(K: Key[]): Table {
-  const tracks: Track[] = [], loose = K[0].bat ? K.findIndex((k) => k.R) : -1;
+  const tracks: Track[] = [];
   for (const [name, w] of COLUMNS) {
     const Q = K.filter((k) => k[name] !== undefined), n = Q.length;
     if (!n) continue;
@@ -149,7 +229,7 @@ function compile(K: Key[]): Table {
     for (let i = 1; i < n - 1; i++) for (let e = 0; e < w; e++) { const p = T.v[(i - 1) * w + e], c = T.v[i * w + e], q = T.v[(i + 1) * w + e]; T.m[i * w + e] = foot && (p === c || c === q) ? 0 : (q - p) / (T.t[i + 1] - T.t[i - 1]); }
     tracks.push(T);
   }
-  return { from: K[0].t, to: K[K.length - 1].t, tracks, has: new Set(tracks.map((t) => COLUMNS.find(([n]) => AT[n] === t.at)![0])), go: loose > 0 ? K[loose - 1].t + 0.02 : Infinity, gone: loose > 0 ? K[loose].t : Infinity };
+  return { from: K[0].t, to: K[K.length - 1].t, tracks, has: new Set(tracks.map((t) => COLUMNS.find(([n]) => AT[n] === t.at)![0])) };
 }
 const TABLES = new Map<Key[], Table>(), table = (K: Key[]) => { let T = TABLES.get(K); if (!T) TABLES.set(K, (T = compile(K))); return T; };
 /** Work the numbers of a move out again, after its keys were changed. */
@@ -191,6 +271,8 @@ export interface How {
   left?: boolean;
   /** Where the bat has to be at t = 0. */
   meet?: Meet | null;
+  /** Seconds on a clock, for somebody who waits: the bat makes small circles, and they breathe. `calm` from 0 to 1 is how much. */
+  clock?: number; calm?: number;
 }
 /** Fill the sketch with a moment of a move. Gives the bat if there is one in it: the same object every time. */
 export function play(S: Sketch, name: Move | Key[], t: number, how: How = {}): Bat | null {
@@ -203,14 +285,16 @@ export function play(S: Sketch, name: Move | Key[], t: number, how: How = {}): B
   if (has.has('eL')) S.bend(1, V[AT.eL], V[AT.eL + 1], V[AT.eL + 2]);
   let b: Bat | null = null;
   if (has.has('bat')) {
-    const o = AT.bat, loose = T.gone < Infinity, k = loose ? clamp((t - T.go) / (T.gone - T.go)) : 0;
+    const o = AT.bat, k = clamp(V[AT.off]), q = clamp(V[AT.off + 1]);
+    if (has.has('L')) return one(S, !!how.left);
+    if (how.calm) { const n = how.calm, c = how.clock ?? 0, w = c * 2.6; V[o] += 0.006 * sin(w * 0.5) * n; V[o + 1] += 0.008 * sin(c * 1.7) * n; V[o + 3] += 6 * sin(w) * n; V[o + 4] += 5 * sin(w * 1.31 + 1) * n; p.hip[1] += 0.004 * sin(c * 1.7) * n; p.hip[2] += 0.012 * sin(c * 0.9) * n; p.twist += 0.03 * sin(c * 0.9) * n; }
     if (how.meet) toward(S, how.left ? { x: how.meet.x, y: how.meet.y, z: -how.meet.z } : how.meet, t, T);
     const a = V[o + 3] * D, u = V[o + 4] * D, c = cos(u), w = bat.way;
     set(w, c * cos(a), sin(u), c * sin(a));
     const on = (i: 0 | 1, d: number) => S.hand(i, V[o] + w[0] * d, V[o + 1] + w[1] * d, V[o + 2] + w[2] * d);
     on(0, 0.045); on(1, -0.045); p.grip[0] = 1 - 0.75 * k; p.grip[1] = 1;
     // The hand that has let go turns on from where it was to where it rests.
-    const q = loose ? ease(T.go - 0.02, T.gone + 0.12, t) : 0, d = hypot(mix(w[0], REST[0], q), mix(w[1], REST[1], q), mix(w[2], REST[2], q)) || 1;
+    const d = hypot(mix(w[0], REST[0], q), mix(w[1], REST[1], q), mix(w[2], REST[2], q)) || 1;
     S.bar(1, w[0], w[1], w[2]).bar(0, mix(w[0], REST[0], q) / d, mix(w[1], REST[1], q) / d, mix(w[2], REST[2], q) / d);
     if (has.has('roll')) for (const i of BOTH) { // up, and to the side of the bat
       const [x, y, z] = p.bar[i]!, l = 1 / (hypot(x, z) || 1), ux = -x * y * l, uy = l - y * y * l, uz = -z * y * l, r = V[AT.roll + i] * D, c = cos(r), n = sin(r);
@@ -230,10 +314,22 @@ export function play(S: Sketch, name: Move | Key[], t: number, how: How = {}): B
   return b;
 }
 
+/** A bat in the left hand alone. */
+function one(S: Sketch, left: boolean): Bat | null {
+  const p = S.p, a = V[AT.bat + 3] * D, u = V[AT.bat + 4] * D, c = cos(u), w = set(bat.way, c * cos(a), sin(u), c * sin(a)), L = AT.L, holds = V[AT.gL] > 0.5;
+  S.hand(0, V[AT.R], V[AT.R + 1], V[AT.R + 2]).hand(1, V[L], V[L + 1], V[L + 2]);
+  p.grip[0] = V[AT.gR]; p.grip[1] = V[AT.gL];
+  S.bar(1, w[0], w[1], w[2]); // also after it is gone: the hand opens and stays as it was
+  const d = KNOB - 0.045; set(bat.knob, V[L] - w[0] * d, V[L + 1] - w[1] * d, V[L + 2] - w[2] * d); bat.on = holds;
+  if (left) { mirror(p); bat.knob[2] *= -1; bat.way[2] *= -1; }
+  return bat;
+}
+
 /** From the ball of the foot, which stays where it is while the heel comes up and the foot turns on it, back to the ankle. */
 function foot(S: Sketch, i: 0 | 1, c: number) {
   const p = S.p, a = V[c + 2] * D, e = V[c + 3] * D, l = 0.115 * cos(e) - 0.045 * sin(e);
-  set(p.feet[i], V[c] - l * cos(a), 0.03 + max(0, V[c + 4]) + 0.115 * sin(e) + 0.045 * cos(e), V[c + 1] + l * sin(a));
+  // With the toes up it stands on its heel.
+  set(p.feet[i], V[c] - l * cos(a), max(0, V[c + 4]) + (e < 0 ? 0.075 * cos(e) - 0.085 * sin(e) : 0.03 + 0.115 * sin(e) + 0.045 * cos(e)), V[c + 1] + l * sin(a));
   p.toe[i] = -e; p.out[i] = (i ? a : -a) - 0.1;
 }
 
@@ -266,6 +362,8 @@ export function mirror(p: Pose) {
   return p;
 }
 
+/** Make one sketch like another. */
+export const copy = (a: Sketch, b: Sketch) => blend(a.rest(), b, 1);
 /** Part of the way from one sketch to another, written into the first. Feet that move are lifted a little on the way. */
 export function blend(a: Sketch, b: Sketch, k: number, lift = 0) {
   if (k <= 0) return a;
