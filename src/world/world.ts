@@ -263,6 +263,11 @@ export class World {
    *  steel, then optionally how far to move it in x and z. Rails higher than `under` stay as they are. The ground is cut back beside rails that lie on it. */
   regrade(path: number[][], under: number) { this.grades.push({ path, under }); }
 
+  private caps: { box: [number, number, number, number]; top: (x: number, z: number) => number }[] = [];
+  /** Cut the ground down to `top(x, z)` metres wherever it is higher inside a box of world x0, z0, x1, z1, before streets, trees, cars and lamps
+   *  are put on it. The survey knows a height every two metres, which turns upright walls into slopes and bridges into hills. Call it while the module registers. */
+  lower(box: [number, number, number, number], top: (x: number, z: number) => number) { this.caps.push({ box, top }); }
+
   private request(i: number, j: number) {
     const k = this.key(i, j);
     this.loading.add(k);
@@ -270,7 +275,12 @@ export class World {
     const clear = this.clearings.filter((c) => c.box[0] < x0 + s && c.box[1] > x0 && c.box[2] < z0 + s && c.box[3] > z0).map((c) => ({ what: c.what, ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
     const cut = this.cuts.filter((c) => c[0] > x0 - 90 && c[0] < x0 + s + 90 && c[1] > z0 - 90 && c[1] < z0 + s + 90).map((c) => [c[0] - x0, c[1] - z0, c[2]]);
     const grade = this.grades.map((g) => ({ under: g.under, path: g.path.filter((q) => q[0] > x0 - 5 && q[0] < x0 + s + 5 && q[1] > z0 - 5 && q[1] < z0 + s + 5).map((q) => [q[0] - x0, q[1] - z0, ...q.slice(2)]) })).filter((g) => g.path.length);
-    this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), size: s, clear, cut, grade })
+    let cap: Int16Array | undefined;
+    for (const { box: b, top } of this.caps) if (b[0] < x0 + s && b[2] > x0 && b[1] < z0 + s && b[3] > z0) {
+      cap ??= new Int16Array(129 * 129).fill(32767);
+      for (let v = Math.max(0, Math.ceil((b[1] - z0) / 2)); v <= Math.min(128, (b[3] - z0) / 2); v++) for (let u = Math.max(0, Math.ceil((b[0] - x0) / 2)); u <= Math.min(128, (b[2] - x0) / 2); u++) cap[v * 129 + u] = Math.min(cap[v * 129 + u], top(x0 + u * 2, z0 + v * 2) * 100);
+    }
+    this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), size: s, clear, cut, grade, cap })
       .then((r) => this.ready.push({ k, r }))
       .catch((e) => {
         this.loading.delete(k);

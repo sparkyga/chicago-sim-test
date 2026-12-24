@@ -6,8 +6,9 @@ import type { Game } from '../../game/game';
 import type { Built } from '../../game/sites';
 import { U } from '../../render/materials';
 import type { Room } from '../../render/rooms';
+import { around, canopy, crook, ways } from './dress';
 import { Boards, booth, fareGates, fareMachine, furnish, heatMesh, mapSpot, shelterAt, Warm } from './furnish';
-import { BEAM, BLUE, CONCRETE, fit, IRON, Kit, PLANK, Sheet, type Box } from './kit';
+import { BLUE, CONCRETE, fit, Kit, PLANK, Sheet, type Box } from './kit';
 import { EDGE, FLOOR, PITCH, type Line } from './line';
 import { LINES, TO, type Plan, type Plat } from './plans';
 
@@ -128,6 +129,7 @@ export class Station {
   /** The shell, piece by piece. Gives true when the next piece needs the ground. */
   private *steps(): Generator<boolean, Built> {
     const { plan } = this, B = new Kit(plan.x, plan.z, plan.a), S = new Sheet(1024, 1024), G = plan.floor;
+    if (plan.paint) { B.iron = plan.paint[0]; B.beam = plan.paint[1]; }
     for (const t of this.tracks.values()) { t.ready(); yield false; }
     this.cells(S);
     yield false;
@@ -140,14 +142,16 @@ export class Station {
         B.skirt(x0, y, z1, x1, y, z1, 0.3); B.skirt(x1, y, z0, x0, y, z0, 0.3); B.skirt(x1, y, z1, x1, y, z0, 0.3); B.skirt(x0, y, z0, x0, y, z1, 0.3);
         B.edge(x0, y, z1 - 0.03, x1, y, z1 - 0.03); B.edge(x1, y, z0 + 0.03, x0, y, z0 + 0.03); B.edge(x1 - 0.03, y, z1, x1 - 0.03, y, z0); B.edge(x0 + 0.03, y, z0, x0 + 0.03, y, z1);
         // Legs under the outer corners.
-        if (y - G > 1) for (const x of [x0 + 0.12, x1 - 0.12]) for (const z of [z0 + 0.12, z1 - 0.12]) { B.draw.box(x, (G + y) / 2 - 0.15, z, 0.14, y - G - 0.3, 0.14, BEAM, 0, 'tb'); B.post(x, z, 0.09, G, y - 0.3); }
+        if (y - G > 1) for (const x of [x0 + 0.12, x1 - 0.12]) for (const z of [z0 + 0.12, z1 - 0.12]) { B.draw.box(x, (G + y) / 2 - 0.15, z, 0.14, y - G - 0.3, 0.14, B.beam, 0, 'tb'); B.post(x, z, 0.09, G, y - 0.3); }
       }
     });
     yield false;
     for (const [i, p] of plan.plats.entries()) { this.platform(B, p); yield false; this.canopy(B, p); yield false; this.names(B, S, p, i); yield false; }
+    if (plan.dress) ways(B, this);
     B.guard();
     yield true;
     this.house(B, S, G);
+    if (plan.dress) around(B, S, this, G);
     yield false;
     this.hard = { solids: B.solids, floors: B.floors };
     // Light on the platforms at night.
@@ -166,6 +170,7 @@ export class Station {
   detail(g: Game, clock: () => number): Built {
     if (!this.hard) this.shell();
     const { plan } = this, B = new Kit(plan.x, plan.z, plan.a), G = plan.floor, hard = this.hard!, H = plan.house, f = H.face, [x0, x1, z0, z1] = H.box, fx = f > 0 ? x1 : x0, bx = f > 0 ? x0 : x1, zc = (z0 + z1) / 2, color = this.lines[[...this.tracks.keys()][0]].route.color;
+    if (plan.paint) { B.iron = plan.paint[0]; B.beam = plan.paint[1]; }
     const warm = plan.plats.map((p) => new Warm(this, p)), boards = new Boards(this, this.lines), P = g.player;
     plan.plats.forEach((p) => furnish(B, this, p));
     for (const w of warm) w.build(B);
@@ -204,7 +209,7 @@ export class Station {
   }
 
   private platform(B: Kit, p: Plat) {
-    const plank = this.plan.deck === 'plank', col = plank ? PLANK : CONCRETE, code = plank ? M.BOARDS : M.CONCRETE, TH = 0.4, h = (x: number, z: number) => this.height(p, x, z), holes = p.holes ?? [];
+    const plank = this.plan.deck === 'plank', col = plank ? PLANK : CONCRETE, code = plank ? (this.plan.dress ? M.PLANKS : M.BOARDS) : M.CONCRETE, TH = 0.4, h = (x: number, z: number) => this.height(p, x, z), holes = p.holes ?? [];
     const cuts = new Set<number>([p.from, p.to]);
     for (let x = Math.ceil(p.from / 2) * 2; x < p.to; x += 2) if (x % 6 === 0 || [p.lo, p.hi].some((r) => r !== undefined && this.tracks.get(r)!.bent(x))) cuts.add(x);
     for (const q of holes) { cuts.add(q[0]); cuts.add(q[1]); }
@@ -264,6 +269,7 @@ export class Station {
   }
 
   private canopy(B: Kit, p: Plat) {
+    if (this.plan.dress) { canopy(B, this, p); return; }
     const D = B.draw, island = p.lo !== undefined && p.hi !== undefined, free = (x: number, z: number) => !B.mouths.some((m) => x > m[0] - 0.3 && x < m[1] + 0.3 && z > m[2] - 0.2 && z < m[3] + 0.2);
     for (const [x0, x1] of p.roofs) {
       const n = Math.max(1, Math.round((x1 - x0) / 6)), step = (x1 - x0) / n;
@@ -281,12 +287,12 @@ export class Station {
       for (let i = 0; i <= n; i++) {
         let x = Math.min(x1 - 0.3, Math.max(x0 + 0.3, x0 + step * i));
         const L = line(x), c = this.columns(p, x);
-        B.fine(() => { for (let j = 0; j + 1 < L.length; j++) { const [m, q] = j ? [L[j + 1], L[j]] : [L[j], L[j + 1]], k = 1 + 0.015 / Math.abs(q[2] - m[2]); D.beam([x, m[1] - 0.13, m[2]], [x, m[1] - 0.13 + (q[1] - m[1]) * k, m[2] + (q[2] - m[2]) * k], 0.16, BEAM); } });
+        B.fine(() => { for (let j = 0; j + 1 < L.length; j++) { const [m, q] = j ? [L[j + 1], L[j]] : [L[j], L[j + 1]], k = 1 + 0.015 / Math.abs(q[2] - m[2]); D.beam([x, m[1] - 0.13, m[2]], [x, m[1] - 0.13 + (q[1] - m[1]) * k, m[2] + (q[2] - m[2]) * k], 0.16, B.beam); } });
         for (const z of c) {
-          if (!free(x, z)) { const alt = [1.2, -1.2, 2, -2].find((d) => free(x + d, z)); if (alt === undefined) continue; D.beam([x, this.height(p, x, z) + 2.98, z], [x + alt, this.height(p, x, z) + 2.98, z], 0.14, BEAM); x += alt; }
+          if (!free(x, z)) { const alt = [1.2, -1.2, 2, -2].find((d) => free(x + d, z)); if (alt === undefined) continue; D.beam([x, this.height(p, x, z) + 2.98, z], [x + alt, this.height(p, x, z) + 2.98, z], 0.14, B.beam); x += alt; }
           const y = this.height(p, x, z);
-          D.box(x, y + 1.5, z, 0.17, 3.0, 0.05, BEAM, 0, 'tb');
-          B.fine(() => { D.box(x, y + 1.5, z, 0.05, 3.0, 0.17, BEAM, 0, 'tb'); D.box(x, y + 0.09, z, 0.3, 0.18, 0.3, 0x59635f, 0, 'b'); });
+          D.box(x, y + 1.5, z, 0.17, 3.0, 0.05, B.beam, 0, 'tb');
+          B.fine(() => { D.box(x, y + 1.5, z, 0.05, 3.0, 0.17, B.beam, 0, 'tb'); D.box(x, y + 0.09, z, 0.3, 0.18, 0.3, 0x59635f, 0, 'b'); });
           B.post(x, z, 0.12, y, y + 3);
         }
       }
@@ -303,7 +309,7 @@ export class Station {
       if (Math.abs(x - box) < 3.4) continue;
       const c = this.columns(p, x), y = this.height(p, x, c[0]), roof = under(x);
       if (B.mouths.some((m) => x > m[0] - 1.6 && x < m[1] + 1.6 && c.some((z) => z > m[2] - 0.4 && z < m[3] + 0.4))) continue;
-      const put = (z: number, dz: number) => { S.hang(name, x, y + 2.44, z, 0, dz, 2.1, 0.44, !island); if (!roof || island) for (const e of [-0.85, 0.85]) D.beam([x + e, y, z - dz * 0.036], [x + e, y + (roof ? 3.05 : 2.69), z - dz * 0.036], 0.06, BEAM); else D.beam([x, y + 2.64, z - dz * 0.036], [x, y + 3.0, z - dz * 0.036], 0.06, BEAM); };
+      const put = (z: number, dz: number) => { S.hang(name, x, y + 2.44, z, 0, dz, 2.1, 0.44, !island); if (!roof || island) for (const e of [-0.85, 0.85]) D.beam([x + e, y, z - dz * 0.036], [x + e, y + (roof ? 3.05 : 2.69), z - dz * 0.036], 0.06, B.beam); else D.beam([x, y + 2.64, z - dz * 0.036], [x, y + 3.0, z - dz * 0.036], 0.06, B.beam); };
       if (island) { put(c[0] - 0.12, -1); put(c[1] + 0.12, 1); } else put(c[0] + (p.lo !== undefined ? -0.14 : 0.14), p.lo !== undefined ? -1 : 1);
     } };
     B.fine(names);
@@ -317,8 +323,9 @@ export class Station {
       if (under(x) || p.roofs.some(([a, b]) => x > a - 2 && x < b + 2) || Math.abs(x - box) < 2.6) continue;
       const [a, b] = this.span(p, x), z = island ? (a + b) / 2 : p.lo !== undefined ? Math.min(b - 0.3, a + 4) : Math.max(a + 0.3, b - 4), y = this.height(p, x, z);
       if (p.holes?.some((h) => x > h[0] - 0.5 && x < h[1] + 0.5 && z > h[2] - 0.4 && z < h[3] + 0.4) || B.mouths.some((m) => x > m[0] - 0.4 && x < m[1] + 0.4 && z > m[2] - 0.4 && z < m[3] + 0.4)) continue;
-      D.cyl(x, z, y, y + 3.7, 0.07, 0.05, 6, IRON, 0, false); B.post(x, z, 0.08, y, y + 3.7);
-      for (const e of island ? [1, -1] : [p.lo !== undefined ? -1 : 1]) { D.beam([x, y + 3.6, z], [x, y + 3.75, z + e * 0.8], 0.05, IRON); D.box(x, y + 3.74, z + e * 1.0, 0.24, 0.07, 0.6, 0xf6efdd, M.LAMP); }
+      if (this.plan.dress === 'damen') { crook(B, x, y, z, island ? [1, -1] : [p.lo !== undefined ? -1 : 1]); continue; }
+      D.cyl(x, z, y, y + 3.7, 0.07, 0.05, 6, B.iron, 0, false); B.post(x, z, 0.08, y, y + 3.7);
+      for (const e of island ? [1, -1] : [p.lo !== undefined ? -1 : 1]) { D.beam([x, y + 3.6, z], [x, y + 3.75, z + e * 0.8], 0.05, B.iron); D.box(x, y + 3.74, z + e * 1.0, 0.24, 0.07, 0.6, 0xf6efdd, M.LAMP); }
     }
     this.boards(B, S, p, i);
   }
@@ -339,11 +346,11 @@ export class Station {
       seen.push(x);
       const [a, b] = this.span(p, x), room = b - a - 0.3, w = island ? 2.3 : Math.min(2.3, room - 0.4), inset = Math.min(1.75, room - w / 2), z = island ? (a + b) / 2 : s > 0 ? a + inset : b - inset, y = this.height(p, x, z), D = B.draw;
       put(x, y + 2.62, z, w);
-      for (const e of [0.2 - w / 2, w / 2 - 0.2]) D.beam([x, y + 2.8, z + e], [x, y + (roof ? 3.2 : 2.85), z + e], 0.05, BEAM);
+      for (const e of [0.2 - w / 2, w / 2 - 0.2]) D.beam([x, y + 2.8, z + e], [x, y + (roof ? 3.2 : 2.85), z + e], 0.05, B.beam);
       if (roof) continue;
       const posts = island ? [z - w / 2 - 0.05, z + w / 2 + 0.05] : [s > 0 ? b - 0.18 : a + 0.18];
-      D.beam([x, y + 2.88, posts[0]], [x, y + 2.88, island ? posts[1] : z - (s * w) / 2], 0.08, BEAM);
-      for (const e of posts) { D.beam([x, y, e], [x, y + 2.92, e], 0.09, BEAM); B.post(x, e, 0.06, y, y + 2.8); }
+      D.beam([x, y + 2.88, posts[0]], [x, y + 2.88, island ? posts[1] : z - (s * w) / 2], 0.08, B.beam);
+      for (const e of posts) { D.beam([x, y, e], [x, y + 2.92, e], 0.09, B.beam); B.post(x, e, 0.06, y, y + 2.8); }
     }
   }
 
@@ -433,11 +440,13 @@ export class Station {
     }
     // Name over the doors, blade signs that can be read along the pavement, line maps inside.
     const nw = Math.min(W - 0.4, 6.1);
+    if (!plan.dress) {
     D.box(fx + f * (T / 2 + 0.07), G + h - 0.52, zc, 0.16, nw * 0.147 + 0.08, nw + 0.08, trim);
     S.hang(art.front, fx + f * (T / 2 + 0.165), G + h - 0.52, zc, f, 0, nw, nw * 0.147);
+    }
     this.stoop(B, fx, f, zc, dw + gap / 2 + 0.6, G);
-    if (H.hall) for (let x = x0 + 3.2; x < x1 - 1.5; x += 5.4) for (const z of [zc - 3.4, zc + 3.4]) if (!plan.stairs.some((s) => s.up.some((q) => x > Math.min(q[0], q[3]) - 1.2 && x < Math.max(q[0], q[3]) + 1.2 && Math.abs(z - q[1]) < 1.8))) { D.box(x, G + 3.32, z, 1.7, 0.07, 0.2, 0xfff4de, M.LIT); for (const e of [-0.6, 0.6]) D.beam([x + e, G + 3.35, z], [x + e, G + 5.6, z], 0.025, IRON); }
-    for (const e of [1, -1]) { const z = zc + e * (W / 2 - 0.1), x = fx + f * 0.85; D.beam([fx, G + 3.1, z], [x + f * 0.5, G + 3.1, z], 0.06, BEAM); S.hang(art.blade, x, G + 2.64, z, 0, 1, 0.86, 0.86, true); }
+    if (H.hall) for (let x = x0 + 3.2; x < x1 - 1.5; x += 5.4) for (const z of [zc - 3.4, zc + 3.4]) if (!plan.stairs.some((s) => s.up.some((q) => x > Math.min(q[0], q[3]) - 1.2 && x < Math.max(q[0], q[3]) + 1.2 && Math.abs(z - q[1]) < 1.8))) { D.box(x, G + 3.32, z, 1.7, 0.07, 0.2, 0xfff4de, M.LIT); for (const e of [-0.6, 0.6]) D.beam([x + e, G + 3.35, z], [x + e, G + 5.6, z], 0.025, B.iron); }
+    for (const e of [1, -1]) { const z = zc + e * (W / 2 - 0.1), x = fx + f * 0.85; D.beam([fx, G + 3.1, z], [x + f * 0.5, G + 3.1, z], 0.06, B.beam); S.hang(art.blade, x, G + 2.64, z, 0, 1, 0.86, 0.86, true); }
     S.hang(art.map, bx + f * (T / 2 + 0.04), G + 1.55, zc + (H.back?.length ? (H.back.length > 1 ? 0 : W / 2 - 0.9) : W / 4), f, 0, 1.15, 1.3);
     // A board over the foot of every stair.
     for (const st of plan.stairs) {
@@ -445,8 +454,8 @@ export class Station {
       if (a[2] !== 0 && !(H.hall && st.up.length > 1)) continue;
       const dx = Math.sign(Math.round((a[3] - a[0]) * 10)), dz = dx ? 0 : Math.sign(a[4] - a[1]), y = G + (a[2] ? a[2] * 6.5 : 0) + 2.56, x = a[0] + dx * 0.15, z = a[1] + dz * 0.15, w = a[6] / 2 + 0.16;
       if (H.hall && !st.moving && a[2] === 0) { S.hang(art.foot[0], x, y + 0.2, z + 0.72, -dx, -dz, 1.4, 0.34); if (art.foot[1]) S.hang(art.foot[1], x, y + 0.2, z - 0.72, -dx, -dz, 1.4, 0.34); } else S.hang(art.foot[st.to], x, y, z, -dx, -dz, 1.75, 0.42);
-      if (a[2] === 0) for (const e of [1, -1]) { const p = [x + dz * w * e, z + dx * w * e]; D.beam([p[0], G, p[1]], [p[0], y + 0.3, p[1]], 0.08, BEAM); D.beam([x, y + 0.3, z], [p[0], y + 0.3, p[1]], 0.08, BEAM); B.post(p[0], p[1], 0.06, G, y); }
-      if (st.moving && art.escalator) { S.hang(art.escalator, a[0] - dx * 0.5, G + 1.05, a[1] + 0.62, -dx, 0, 0.62, 0.13, true); D.beam([a[0] - dx * 0.5, G, a[1] + 0.62], [a[0] - dx * 0.5, G + 0.98, a[1] + 0.62], 0.05, IRON); }
+      if (a[2] === 0) for (const e of [1, -1]) { const p = [x + dz * w * e, z + dx * w * e]; D.beam([p[0], G, p[1]], [p[0], y + 0.3, p[1]], 0.08, B.beam); D.beam([x, y + 0.3, z], [p[0], y + 0.3, p[1]], 0.08, B.beam); B.post(p[0], p[1], 0.06, G, y); }
+      if (st.moving && art.escalator) { S.hang(art.escalator, a[0] - dx * 0.5, G + 1.05, a[1] + 0.62, -dx, 0, 0.62, 0.13, true); D.beam([a[0] - dx * 0.5, G, a[1] + 0.62], [a[0] - dx * 0.5, G + 0.98, a[1] + 0.62], 0.05, B.iron); }
     }
   }
 }
@@ -463,6 +472,8 @@ export function clearStation(g: Game, st: Station) {
   W.clearing(ground(st, [from - 2, to + 2, -13, 13.5]), { furniture: false, cars: false });
   const boxes: Box[] = [plan.house.box, ...plan.yard];
   for (const s of plan.stairs) for (const f of s.up) boxes.push([Math.min(f[0], f[3]) - 0.5, Math.max(f[0], f[3]) + 0.5, Math.min(f[1], f[4]) - 1.3, Math.max(f[1], f[4]) + 1.3]);
+  if (plan.dress === 'western') boxes.push([63.3, 77, 2.4, 6.4], [74, 88, 4, 18.5]);
+  if (plan.dress === 'damen') W.clearing(ground(st, [38, 41, -10.5, -7.5]), { trees: false, furniture: false, cars: false, buildings: true });
   for (const b of boxes) W.clearing(ground(st, [b[0] - 0.6, b[1] + 0.6, b[2] - 0.6, b[3] + 0.6]), { trees: true, furniture: plan.house.hall ? false : true, cars: true });
 }
 

@@ -26,6 +26,8 @@ export const M = {
   CORRUGATED: 29, LOUVER: 30, CHECKER: 31,
   /** Small pools and fountains. */ POOL: 32,
   FOLIAGE: 34, SHINGLE: 35, ROCK: 36, MOWN: 37,
+  /** Panel of welded wire you can see through. Use solid(S, true). */ WIRE: 46,
+  /** Boards that run across: along z on a floor. */ PLANKS: 47,
 } as const;
 
 export function solid(S: Shape, both = false) {
