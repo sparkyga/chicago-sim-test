@@ -20,6 +20,7 @@ export const M = {
   /** Red tail light. */ TAIL: 11,
   /** A window with somebody home: glass by day, lit at night. */ WINDOW: 13,
   /** Bright at any hour. */ LIT: 12,
+  /** Amber warning lamp that blinks. */ FLASH: 14,
   BRICK: 20, STONE: 21, BOARDS: 22, CONCRETE: 23, TILE: 24,
   /** Follows the season. */ IVY: 25,
   FABRIC: 26,

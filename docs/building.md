@@ -85,12 +85,16 @@ A closed interior needs a `Room`: `{ x, z, a, hx, hz, y0, y1, color, level, keep
 - `g.hud.line(who, text)` for speech, `g.hud.say(text)` for a short notice, `g.hud.announce(big, small, xp)` for a title card (rare).
 - `g.act = { title, keys, note, why, update, view, pose, cancel }` takes over the player: a seat, a batter's box, a train. `update` replaces walking. `keys` lists the controls; **on phones each key in it becomes a button**, so everything an act needs must be in that list and nothing may depend on a mouse click alone. Always give a way out with E, and clean up in `cancel`, which also runs on teleport.
 - On a phone the button for getting off a vehicle has its own code, `Leave`, so that it never triggers what a prompt offers. A key that was taken away (a locked phone, a call, a menu) is not a key that was let go: ask `g.input.slipped(code)` before acting on a release.
-- Input: `g.input.hit('Space')`, `held`, `eat`, `move()` for the direction keys or thumb stick, `key(code, name, label)` for the list.
+- Input: `g.input.hit('Space')`, `held`, `eat`, `move()` for the direction keys or thumb stick, `key(code, name, label)` for the list. A press is seen in the next frame. Whatever goes by time subtracts `g.input.late(code)`, the seconds between the press or the release and that frame: at 30 frames a second it is up to 33 ms.
 - `g.quests.complete(id)`, `has(id)`; `g.progress.gain(n, 'why')`; `g.store.data.counts[k]` and `best[k]` for anything to remember, then `g.store.touch()`.
+<<<<<<< HEAD
 - An act with `easy: true` ends by itself when the player calls a vehicle. In first person the figure is hidden; `landmarks/courts/hands.ts` draws a pair of arms for something held in the hands.
+=======
+- An act with `easy: true` ends by itself when the player calls a vehicle. In first person the figure is hidden; `landmarks/courts/hands.ts` draws a pair of arms for something held in the hands. An act that poses the figure itself and puts the camera where its eyes are returns `'own'` from `view`: then the whole body is drawn but the head.
+>>>>>>> origin/claude/happy-hawking-wbnfga
 - An act with `game: '<id>'` is a small game: unlock messages wait until it is over, and on a phone the small map, the street sign and the buttons at the top make room for it.
 - A small game with a best result: `g.games.add({ id, name, say, low?, x, z, look?, spots?, medals?, top? })` when the module registers, `g.games.result(id, value)` at the end of a round. It handles records, XP (20 for the first round, 10 for a new best, three times a day at most; 30, 50 and 80 for each medal, once) and the journal. `top` is a fourth medal, 100 XP, that nobody hears of before reaching it.
-- At the end of a round every small game shows the same card: `card(g).show({ title, big: '17', unit: 'of 30', ...judge(g, id, 17), dots, facts, who, says })` from `src/ui/card.ts`. `judge` hands the result to `g.games` and gives the medal, the difference to the best and what the next medal asks for. The card goes away after 8 seconds or with `close()`; its keys (Space "Again", E "Leave") belong into the `keys` of the act.
+- At the end of a round every small game shows the same card: `card(g).show({ title, big: '17', unit: 'of 30', ...judge(g, id, 17), dots, facts, who, says })` from `src/ui/card.ts`. `judge` hands the result to `g.games` and gives the medal, the difference to the best and what the next medal asks for. The card goes away after 8 seconds or with `close()`; its keys (Space "Again", E "Leave") belong into the `keys` of the act. `art` draws a little picture of the round. A number in the `keys` of an act belongs to the act, not to the vehicles.
 - `g.fx.burst(...)`, `g.fx.add(...)` for particles. `audio.play(name, level)`, `audio.loop(name, level)`, `audio.tone(...)`, `audio.hiss(...)`; multiply by `audio.near(x, z, range)` for sounds that belong to a place.
 - Time and weather: `g.stage.conditions` (time, cloud, rain, snow, wind, wet), `U.uNight.value` from 0 to 1, `g.live.data.cubs`.
 - `g.each.push((dt) => …)` runs every frame, everywhere, also behind the start screen and while loading. Return early when the player is far away.
@@ -116,10 +120,27 @@ g.marks.push({ id: 'races', title: 'Races', pins: () => list, line: () => course
 
 There are two kinds, and neither may be mistaken for a player's avatar. The game is for one player now, but avatars should stay recognisable.
 
-- `People` (`src/render/people.ts`) draws many plain figures in two draw calls: fans, passengers, visitors, staff. Moving them is up to the caller. `folk(rnd)` makes up someone in dull, single-colour clothes. No prints, no names.
+- `People` (`src/render/people.ts`) draws many plain figures in two draw calls: fans, passengers, visitors, staff. Moving them is up to the caller. `folk(rnd)` makes up someone in dull, single-colour clothes. No prints, no names. `WEAR.shorts` and `WEAR.barefoot` are for the beach.
 - `Locals` (`src/game/locals.ts`) are people the player can talk to: `g.locals.add({ id, name, job, x, z, yaw, mode, folk, lines })`. They stand still, carry a small speech mark, say one line per visit and give 20 XP the first time, 5 for each new line and 5 for waving back. They never call out, follow or block the way. Nobody can walk through them; that comes by itself.
 
+A move made by hand is a few key poses and a smooth way through them: `const THROW = new Keyed([{ t: -1, hip, R, L, rf, lf, … }, …])`, with 0 as the moment that counts (`src/anim/keys.ts`, examples in `src/landmarks/lawn/moves.ts`). The player and people play the same one: `avatar.update(dt, 'ride', 0, { motion: { motion: THROW, t: THROW.at(T) } })`, `person.move = { motion: THROW, t: THROW.at(T) }`. Whoever plays it decides how `T` runs: held back while a button is down, fast on the way through. Feet with the same place in neighbouring keys do not slide, and `THROW.feet` keeps them on the ground while the figure turns. `node tests/tools/strip.mjs out.png --with src/landmarks/lawn/moves.ts move:STONE` films it, and the suite `moves` checks joints and feet.
+
 Keep both few. One or two locals per landmark, about fifteen in the whole city. Lines are one or two short sentences: something true about the place, a hint, a bit of dry humour. First names only, never a real person.
+
+## The edge of the map
+
+`World.play` is the outline. There is no wall on it: road works stand 4 m outside, and past them one gets up to 90 m farther before being led home.
+
+- `src/game/edge.ts` runs after every step of the player, on foot or in any vehicle. On land it slows the way out from 55 m on, turns people around on the side with more room and leads them back along the way they came, cars in the lane for it, until they steer themselves. A bus backs out. Whoever is wedged, or keeps pushing for 18 seconds without getting anywhere, is fetched with a veil, vehicle and all. On the lake a current runs home from the buoys, in the air the wind turns the nose from 150 m before the line on.
+- `World.past(x, z)` gives the metres outside, negative inside, and the direction that leads out. `within(x, z, m)` is the test to use where a thing may lie a little outside, `inPlay` where it may not. Nobody passes `FENCE`, 100 m.
+- A craft that turns back by itself sets `vehicle.edge = 1` every frame while it does. It then gets the wind, but nobody turns it a second time.
+- `src/landmarks/border/line.ts` finds every street, alley, track, river and trail that leads out, from the map's own data, so it stays right when the map is rebuilt. A street stays open only if a lane of the traffic leads through it. `zones.ts` decides what closes the others: `plan()` deals out the rows of `fronts.ts` and the designs so that neighbours differ, and the alleys theirs. A big street gets something of its own by an entry in `GATES` (`gates.ts`), named after the street and the side it leaves by: `n`, `s` or `w`.
+- A design is a function `(Z, h, m)` that draws behind the row with the parts of `parts.ts`: +x points into the city, `h` is half the width of the street, `m` is 1 or -1 for the way round. Keep the first two metres behind the row free, one gets past it on the side of `m`.
+- Words are in `art.ts`. `LOCAL` has the line for each street by name, and a second one for its other end; `ALLEY` has those of the alleys. No sign says what another one says. Two short lines, dry, no exclamation marks.
+- `close()` in `line.ts` tells the traffic: `net.shut` marks closed roadways, `net.dead` single lanes from which every move leads into one. Nobody takes either, so check both when choosing a way for a car. A turn into a dead lane goes into the lane beside it. Outside the line cars may turn into a closed street, and are gone 30 m behind the corner.
+- `Zone.lamp` and `Zone.flasher` blink by themselves and glow at night. `g.world.lamp(x, z, r, level)` puts one more pool of lamplight on the ground, for every surface; call it while the game starts.
+
+The suites `border` (what stands there, who gets past), `over-land`, `over-gates` and `over-wet` (trips over the line) cover all of it. `SPOTS=300 WHY=1` makes the trips more and talkative.
 
 ## Animals and traffic
 
