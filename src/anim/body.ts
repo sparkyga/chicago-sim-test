@@ -191,7 +191,7 @@ export function shoes(S: Skin, upper: number, sole: number, lace: number, bare: 
 }
 
 /** Bare arm from under the sleeve, or from the cuff, and the hand with its fingers. */
-function arms(S: Skin, skin: number, from: number) {
+export function arms(S: Skin, skin: number, from: number) {
   const n = 10;
   for (const k of [1, -1] as const) {
     const X = k > 0 ? 'R' : 'L', up = J[`upper${X}`], fo = J[`fore${X}`], ha = J[`hand${X}`];
@@ -226,7 +226,7 @@ function skirt(S: Skin, color: number) {
   S.piece('torso', color, 0, () => { S.bands(R.map(([y, a, b], r) => S.ring(Array.from({ length: cols }, (_, i): V3 => { const t = (i / cols) * TAU, fold = 1 + (r < 7 ? 0.022 : 0.012) * cos(t * 10) * soft(-0.05, -0.3, y); return [b * cos(t) * fold, HIPS + y, a * sin(t) * fold]; }), ([x, Y, z]) => flap(x, z, soft(0.02, -0.1, Y - HIPS))))); });
 }
 
-const NECK: Weigh = ([, Y]) => { const y = Y - HIPS; return y < 0.52 ? [J.neck, soft(0.455, 0.505, y)] : [J.head, 0.85 * soft(0.525, 0.6, y)]; };
+export const NECK: Weigh = ([, Y]) => { const y = Y - HIPS; return y < 0.52 ? [J.neck, soft(0.455, 0.505, y)] : [J.head, 0.85 * soft(0.525, 0.6, y)]; };
 
 /** The front of a shirt with a picture on it. */
 export interface Print { geometry: THREE.BufferGeometry; map: THREE.Texture }

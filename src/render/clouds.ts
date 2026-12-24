@@ -74,7 +74,7 @@ export class Clouds {
           #include <colorspace_fragment>
         }`,
     }));
-    this.mesh.frustumCulled = false; this.mesh.name = 'clouds'; this.mesh.renderOrder = -9;
+    this.mesh.frustumCulled = false; this.mesh.name = 'clouds'; this.mesh.renderOrder = 899; // before the sky, behind the city
     ball.dispose();
   }
 

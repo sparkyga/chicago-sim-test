@@ -11,6 +11,8 @@ import { CHAIRS, TOWELS } from '../../src/landmarks/beachhouse/sand';
 import { BLOWN } from '../../src/landmarks/jobs/dibs';
 import { SHIP } from '../../src/landmarks/beachhouse/plan';
 import { CHAIR as SHELL, CHAIRS as SHELLS, builder as laundry } from '../../src/landmarks/dryer/plan';
+import { builder as stool } from '../../src/landmarks/booth/plan';
+import { doubles, MIDDLE } from '../../src/landmarks/double';
 import { EMOTES } from '../../src/game/emotes';
 import { at, DECK_Y, fromHome, TIERS } from '../../src/landmarks/wrigley/plan';
 import { boardAt } from '../../src/landmarks/wrigley/outfield';
@@ -35,6 +37,11 @@ import { ropes } from '../../src/landmarks/arcade/rope';
 import { SLAPS } from '../../src/landmarks/arcade/rope/rules';
 import { Hand, PLAYERS, random } from './volleybot.mjs';
 
+/** On the stool of the photo booth, with the story this far; so many flashes. */
+const booth = async (s, at, what = 'Sit down', z = 0.46) => { const c = s.store.data.counts, [x, , Z] = stool().world(1.6, 0, z); for (const k of Object.keys(c)) if (/booth/.test(k)) delete c[k]; delete s.store.data.quests.booth; Object.assign(c, { 'booth:at': at, 'booth:n': at }); await take(s, what, x, Z, { r: 1.2 }); };
+const shots = (s, n) => { s.run(1.4); for (let i = 0; i < n; i++) { s.run(0.3); s.tap('Space'); s.run(i < 3 ? 0.95 : 1.4); } };
+/** In the middle of Alta Vista Terrace at night, hand in hand. */
+const doubled = async (s, boot = false) => { s.conditions.time = new Date('2026-07-10T23:10:00-05:00'); delete s.store.data.quests.double; if (boot) s.store.data.fish.junk.boot = 1; else delete s.store.data.fish.junk.boot; await fresh(s, MIDDLE.x, MIDDLE.z + 3, 0); s.run(1); s.hold(['KeyW'], 2); if (s.game.prompts.current?.label !== 'High five') throw new Error(`nobody there: ${s.game.prompts.current?.label}`); s.tap('KeyE'); s.run(0.1); };
 /** Cleo asks two questions, and then the camera runs. */
 async function hired(s) { s.store.data.film = ''; await take(s, 'Talk to Cleo', HIRE.x, HIRE.z, { r: 2.5 }); for (let i = 0; i < 2; i++) { for (let k = 0; k < 40 && s.game.question.root.hidden; k++) { s.run(0.1); await pause(); } s.tap('Digit1'); await pause(3); } s.run(0.1); }
 /** Beside the plate of a ball field in a park. */
@@ -392,10 +399,21 @@ export const SCENES = {
   async recordladder(s) { await jobs(s); const q = REC.ladder; await fresh(s, q.x - q.nx * 0.9, q.z - q.nz * 0.9); for (let i = 0; i < 900 && s.game.prompts.current?.label !== 'Climb up'; i++) { s.frame(); await pause(2); } s.tap('KeyE'); s.run(0.6); return { length: 2 }; },
   async recordcount(s) { await jobs(s, 1, 2, 3, 4, 5, 6, 7); await take(s, 'Count them with Maxine', REC.shop.x + 0.5, REC.shop.z + REC.shop.deep + 1.2); return { length: 4 }; },
   /** A game with Ruth, the hen: her answer to a lamp. */
+  async boothsit(s) { await booth(s, 0); s.run(3); return { length: 2 }; },
+  async boothcard(s) { await booth(s, 4); shots(s, 3); s.run(1.2); return { length: 3 }; },
+  async boothwork(s) { await booth(s, 2); shots(s, 4); s.run(1.6); return { length: 2 }; },
+  async boothstrip(s) { await booth(s, 1); shots(s, 4); s.run(8); return { length: 2 }; },
+  async boothframe(s) { await booth(s, 6, 'Look at the frame', -0.585); s.run(3); return { length: 2 }; },
+  async doublefive(s) { await doubled(s); return { length: 1.9, with: () => [doubles.at(-1).him.root] }; },
+  async doubleboot(s) { await doubled(s, true); s.run(1.6); return { length: 6.4, with: () => [doubles.at(-1).him.root] }; },
   async ruth(s) { s.conditions.time = new Date('2026-07-10T13:00:00-05:00'); await s.go(1340.8, 306.0); s.run(1.5); await take(s, 'Challenge Ruth', 1339.8, 307.2, { r: 2 }); s.run(5); s.tap('KeyD'); s.tap('Space'); return { length: 2 }; },
   /** On a bale in the dairy barn at night, eyes shut in the middle of a talk. */
   async moo(s) { s.conditions.time = new Date('2026-07-10T23:00:00-05:00'); await s.go(1358.3, 266.5); s.run(2); const f = 5.8; await fresh(s, 1358.2, 263.9, 0, f + 0.3); s.run(0.4); if (s.game.prompts.current?.label === 'Slide the door open') { s.tap('KeyE'); s.run(1.6); } await take(s, 'Sit down', 1357.6, 257.2, { y: f + 0.3 }); s.input.set('Space', true); s.run(6); return { length: 2 }; },
 /** The concert of the seventeen sea lions, some seconds into the song; and the gesture that one gets for it. */
+  /** On the step at Roscoe Street, in the middle of the dance, and when the cat comes. */
+  async wedding(s) { Object.assign(s.store.data.counts, { 'ext:coin': 1, 'wedding:due': 0, 'wedding:read': 1, 'wedding:at': 0 }); delete s.store.data.quests.wedding; s.conditions.time = new Date('2026-06-21T23:30:00-05:00'); await take(s, 'Sit down on the step', -2227.0, -2591.7, { r: 1 }); s.game.wedding.t = 80; s.run(1, null, 1 / 30); return { length: 4 }; },
+  async weddingcat(s) { await SCENES.wedding(s); s.game.wedding.t = 101; s.run(1, null, 1 / 30); return { length: 4 }; },
+  async weddingcard(s) { Object.assign(s.store.data.counts, { 'ext:coin': 1, 'wedding:due': 0 }); delete s.store.data.counts['wedding:read']; delete s.store.data.quests.wedding; s.conditions.time = new Date('2026-06-21T23:30:00-05:00'); await take(s, 'Open the tiny envelope', -2229, -2589.6, { r: 1 }); return { length: 2 }; },
   async sealions(s) { for (let i = 1; i <= 17; i++) s.store.data.counts[`lion:${i}`] = 1; delete s.store.data.quests.seventeen; await s.go(1700, 1300); s.run(0.4); await s.go(1294.5, -184.2, Math.PI); s.run(0.4); if (s.game.prompts.current?.label !== 'Listen') throw new Error(`no concert: ${s.game.prompts.current?.label}`); s.tap('KeyE'); s.run(5); return { length: 4 }; },
   async ork(s) { await fresh(s, 1246, -1500, 0.4); s.store.data.quests.seventeen = 1; s.game.gesture(EMOTES.findIndex((e) => e.id === 'ork')); s.run(1 / 60); return { length: 2.4 }; },
   /** A postcard of 1909: in the hand; with the brown running over the street; and in the middle of the afternoon. */
