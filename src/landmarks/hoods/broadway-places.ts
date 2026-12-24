@@ -2,6 +2,7 @@ import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { awning, box, label, railing, write, type Kit, type Place } from '../exteriors/kit';
 import { win } from '../exteriors/facade';
+import * as P from './parts';
 import { pitched, stage, type XZ } from '../exteriors/roofs';
 
 /** The Chicago City Day School, the apartment hotels round Surf Street and Pine Grove Avenue, and the theatres on Clark Street and Broadway, after photos. */
@@ -14,15 +15,16 @@ export function cityday(k: Kit) {
   const skin = (p: Place, l: number, h = H) => { const D = p.draw; D.box(0.1, h / 2 - 0.4, 0, 0.36, h + 0.8, l, st, CUT, 'b'); for (let y = 1.1; y < h - 0.3; y += 1.1) D.box(0.29, y, 0, 0.03, 0.06, l, 0x8e8978, 0, 'k'); D.box(0.1, h + 0.05, 0, 0.5, 0.16, l + 0.06, lt, CUT); p.block([[-0.1, l / 2], [0.28, l / 2], [0.28, -l / 2], [-0.1, -l / 2]], -0.5, h); };
   const pane = (D: Shape, y: number, z: number, w: number, h: number, cols = 1) => win(D, 0.28, y, z, w, h, { cols, rows: 1, frame: fr, trim: lt, sill: false, glass: 0x2a3640 });
   { // East part: name, a ribbon of small windows, tall ones below.
-    const p = k.wall(601.98, -2690.88, 582.55, -2686.41, Y), D = p.draw, l = 19.9; skin(p, l); p.board(11.5, 0.62, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'CHICAGO CITY DAY SCHOOL', w / 2, h / 2, w * 0.98, h * 0.82, '#4d4a40', { weight: 600 }); }, 0.31, 9.3, 0.4, { px: 60, cut: true });
+    const p = k.wall(601.98, -2690.88, 582.55, -2686.41, Y), D = p.draw, l = 20.5; skin(p, l); p.board(11.5, 0.62, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'CHICAGO CITY DAY SCHOOL', w / 2, h / 2, w * 0.98, h * 0.82, '#4d4a40', { weight: 600 }); }, 0.31, 9.3, 0.4, { px: 60, cut: true });
     for (const z of [8.2, 6.2]) pane(D, 5.9, z, 1.5, 1.7); for (let i = 0; i < 5; i++) pane(D, 6.6, 1.2 - i * 1.5, 1.05, 1.05); for (const z of [3.4, 0.9, -1.6, -4.1, -6.6]) pane(D, 1.3, z, 1.9, 2.3, 2);
     // Pavilion with a zinc hat in two steps, over glass doors.
     const z0 = 7.2, x1 = 4.4; for (const s of [1, -1]) for (const x of [0.8, x1 - 0.35]) { D.box(x, 1.5, z0 + s * 2.3, 0.55, 3.6, 0.55, st, CUT, 'b'); p.post(x, z0 + s * 2.3, 0.35, -0.3, 3); } D.box(x1 / 2 + 0.2, 3.35, z0, x1 + 0.5, 0.5, 5.7, zinc, G); D.box(0.36, 1.45, z0, 0.06, 2.9, 3.9, 0x2a3640, M.WINDOW, 'kb'); for (const z of [-1.95, -0.65, 0.65, 1.95]) D.box(0.4, 1.45, z0 + z, 0.1, 2.9, 0.1, fr, 0, 'kb'); D.box(0.4, 2.3, z0, 0.1, 0.1, 3.9, fr);
     const q = (y: number, r: number): number[][] => { const cx = x1 / 2 + 0.2, a = r * 0.48, b = r * 0.56; return [[cx - a, y, z0 + b], [cx + a, y, z0 + b], [cx + a, y, z0 - b], [cx - a, y, z0 - b]]; }, hat = (y0: number, r0: number, y1: number, r1: number) => { const a = q(y0, r0), b = q(y1, r1); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; D.quad(a[i], a[j], b[j], b[i], i % 2 ? zinc : 0x8a949e, G); } }; hat(3.6, 5.1, 4.5, 3); hat(4.5, 3, 4.75, 2.9); hat(4.75, 2.9, 5.6, 0.2); p.block([[0, z0 - 2.8], [x1 + 0.4, z0 - 2.8], [x1 + 0.4, z0 + 2.8], [0, z0 + 2.8]], 3.1, 4.6);
     for (const [x, z] of [[6.4, 3.2], [6.8, -1], [6.4, -5.2]]) { const y = p.under(x, z); D.cyl(x, z, y, y + 0.14, 0.28, 0.3, 12, 0x202225); D.cyl(x, z, y + 0.14, y + 0.75, 0.32, 0.66, 14, 0x202225, G); D.ball(x, y + 0.95, z, 0.72, 0.42, 0.72, 9, 0x6f9a3c, M.FOLIAGE); for (let i = 0; i < 6; i++) { const a = i * 1.05; D.ball(x + Math.cos(a) * 0.42, y + 1.22, z + Math.sin(a) * 0.42, 0.14, 0.14, 0.14, 4, i % 2 ? 0xc8322c : 0xe9b43a); } p.post(x, z, 0.62, y, y + 1.1); }
   }
+  { const c = k.at(582.35, -2686.3, 0.23, Y); c.draw.box(0, H / 2 - 0.4, 0, 0.8, H + 0.9, 0.8, st, CUT, 'b'); }
   { // The tower: stone below, folded zinc above, cut off at a slant, a clock on two sides.
-    const p = k.wall(582.23, -2683.82, 572.61, -2681.77, Y), D = p.draw; skin(p, 9.85); D.box(-1.1, H / 2 - 0.4, 5.05, 2.9, H + 0.8, 0.3, st, CUT, 'b'); D.box(-1.4, H / 2 - 0.4, -5.05, 3.4, H + 0.8, 0.3, st, CUT, 'b'); const z = 3.1, w = 3, d = 2.7, a = -0.3; D.box(a + d / 2, 5.2, z, d, 11.2, w, st, CUT, 'b'); p.block([[a, z - w / 2], [a + d, z - w / 2], [a + d, z + w / 2], [a, z + w / 2]], -0.5, 13);
+    skin(k.wall(582.55, -2686.41, 582.23, -2683.82, Y), 3.3); skin(k.wall(572.61, -2681.77, 573.2, -2679.17, Y), 3.3); const p = k.wall(582.23, -2683.82, 572.61, -2681.77, Y), D = p.draw; skin(p, 9.85); const z = 3.1, w = 3, d = 2.7, a = -0.3; D.box(a + d / 2, 5.2, z, d, 11.2, w, st, CUT, 'b'); p.block([[a, z - w / 2], [a + d, z - w / 2], [a + d, z + w / 2], [a, z + w / 2]], -0.5, 13);
     for (const y of [1.4, 6.6]) win(D, a + d, y, z, 1.2, 1.2, { cols: 1, rows: 1, frame: fr, trim: lt, sill: false }); const y0 = 9.4, F = [[a + d + 0.05, z + w / 2 + 0.05], [a + d + 0.05, z - w / 2 - 0.05], [a, z - w / 2 - 0.05], [a, z + w / 2 + 0.05]], top = [18.4, 15.4, 15.4, 18.4], P = (i: number, y: number, e = 1) => { const [x, v] = F[i % 4], cx = a + d / 2; return [cx + (x - cx) * e, y, z + (v - z) * e]; };
     for (let i = 0; i < 4; i++) D.quad(P(i, y0), P(i + 1, y0), P(i + 1, top[(i + 1) % 4], 0.72), P(i, top[i], 0.72), i % 2 ? 0x707a84 : zinc, G); D.quad(P(0, top[0], 0.72), P(1, top[1], 0.72), P(2, top[2], 0.72), P(3, top[3], 0.72), 0x5d666f, G); for (let i = 1; i < 6; i++) { const e = -0.5 + i / 6, u = z + e * w; D.beam([a + d + 0.07, y0, u], [a + d * 0.86 + 0.06, 15.4 + (0.5 + e) * 3, z + e * w * 0.72], 0.05, 0x68727b); }
     p.board(1.5, 1.5, (c, W, h) => { c.clearRect(0, 0, W, h); const r = W / 2; c.translate(r, h / 2); c.fillStyle = '#23282c'; c.beginPath(); c.arc(0, 0, r * 0.98, 0, 7); c.fill(); c.fillStyle = '#f3efe2'; c.beginPath(); c.arc(0, 0, r * 0.86, 0, 7); c.fill(); c.strokeStyle = '#23282c'; for (let i = 0; i < 12; i++) { c.lineWidth = r * (i % 3 ? 0.05 : 0.09); c.beginPath(); c.moveTo(Math.sin(i * 0.5236) * r * 0.66, -Math.cos(i * 0.5236) * r * 0.66); c.lineTo(Math.sin(i * 0.5236) * r * 0.8, -Math.cos(i * 0.5236) * r * 0.8); c.stroke(); } c.lineWidth = r * 0.08; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 0); c.lineTo(-r * 0.36, -r * 0.26); c.moveTo(0, 0); c.lineTo(r * 0.3, -r * 0.6); c.stroke(); }, a + d + 0.02, 12.6, z, { px: 64, cut: true, lean: 0.08 });
@@ -41,6 +43,7 @@ export function pinegrove(k: Kit) {
   const face = (e: [number, number, number, number], n: number, first = false) => { const q = k.wall(...e, 5.1), S = q.draw, l = Math.hypot(e[2] - e[0], e[3] - e[1]); S.box(0.06, 2.3, 0, 0.24, 5.4, l, CREAM, CUT, 'kb'); S.box(0.16, 4.85, 0, 0.44, 0.34, l + 0.1, 0xcabfa4, CUT, 'k'); if (first) S.box(0.14, 0.4, 0, 0.3, 1, l, 0xbfb496, CUT, 'k'); for (let i = 0; i < n; i++) win(S, 0.19, 0.95, -l / 2 + (l * (i + 0.5)) / n, 1.5, 3.1, { arch: true, cols: 2, rows: 3, frame: gr, trim: 0xe6dec8, surround: 0.26 }); };
   face([704.4, -1490, 660.8, -1490.34], 0); // toward the alley: plain
   face([703.44, -1504.63, 690.83, -1504.66], 4); face([690.83, -1504.66, 690.56, -1517.56], 2); face([690.56, -1517.56, 703.85, -1517.58], 4); face([705.77, -1491.04, 705.71, -1502.94], 2); face([705.08, -1518.94, 704.86, -1530.53], 2);
+  p.frame();
   for (const [x, z] of [[705, -1492], [705, -1503.6], [704.4, -1518.8], [704.2, -1530.6]]) {
     const [u, , v] = p.local(x, 0, z), r = 1.75, N = 14; p.post(u, v, r, -0.5, 24); D.cyl(u, v, -0.5, 4.7, r, r, N, CREAM, CUT, false); D.cyl(u, v, 4.7, 5.1, r + 0.22, r + 0.22, N, 0xe6dec8, CUT); D.cyl(u, v, 5.1, 23.4, r - 0.05, r - 0.05, N, br, B, false); D.cyl(u, v, 17.6, 18, r + 0.35, r + 0.35, N, 0xe6dec8, CUT); D.cyl(u, v, 23.4, 23.8, r + 0.16, r + 0.16, N, 0xe6dec8, CUT); stage(D, u, v, 23.8, 28.6, r + 0.05, 0.22, 8, red, M.SHINGLE); D.ball(u, 28.9, v, 0.28, 0.5, 0.28, 7, 0x3a2a26); for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; D.beam([u + Math.cos(a) * (r + 0.07), 23.8, v + Math.sin(a) * (r + 0.07)], [u + Math.cos(a) * 0.22, 28.6, v + Math.sin(a) * 0.22], 0.08, 0x5c2a22); }
     for (const a of [-0.9, 0, 0.9]) { p.frame(u + Math.cos(a) * r * 0.97, 0, v - Math.sin(a) * r * 0.97, a); win(D, 0.03, 1, 0, 0.95, 3, { arch: true, cols: 1, rows: 3, frame: gr, trim: 0xe6dec8, surround: 0.14 }); for (let f = 0; f < 6; f++) win(D, 0.02, 5.75 + f * 3.02, 0, 1.0, 1.7, { cols: 1, rows: 2, frame: gr, trim: 0xe6dec8, head: 0.16 }); } p.frame();
@@ -86,11 +89,13 @@ export function versey(k: Kit) {
 
 /** Surf Shore: the middle bay in a frame of white terra cotta with twisted columns, white arches along the street. */
 export function surfshore(k: Kit) {
-  const p = k.wall(775.84, -1601.43, 792.45, -1601.15, 5), D = p.draw, wh = 0xddd6c4, sh = 0xc4bba6, w = 16.6, H = 28.2; D.box(0.08, 2.1, 0, 0.3, 5, w, wh, CUT, 'kb'); D.box(0.16, 4.55, 0, 0.5, 0.34, w + 0.1, sh, CUT, 'k');
-  for (const z of [-6.8, -4.5, 4.5, 6.8]) win(D, 0.23, 0.9, z, 1.6, 2.9, { arch: true, cols: 2, rows: 3, frame: 0x24282a, trim: sh, surround: 0.24 }); D.box(0.3, 1.8, 0, 0.4, 4, 4.4, sh, CUT, 'kb'); win(D, 0.51, 0.1, 0, 2.4, 3.3, { arch: true, cols: 2, rows: 3, frame: 0x24282a, trim: wh, surround: 0.34, sill: false, lit: true });
-  D.box(0.06, (H + 4.7) / 2, 0, 0.26, H - 4.7, 7, 0x70513f, B, 'k'); for (let f = 0; f < 7; f++) for (const z of [-2.3, 0, 2.3]) win(D, 0.19, 5.5 + f * 3.3, z, 1.5, 1.95, { cols: 1, rows: 2, frame: 0x24282a, trim: sh });
-  for (const s of [1, -1]) { D.box(0.14, (H + 4.7) / 2, s * 3.5, 0.44, H - 4.4, 0.85, wh, CUT, 'k'); for (let j = 0; j < 22; j++) D.box(0.4, 5.2 + j * 1.03, s * 3.5, 0.18, 0.5, 0.6, j % 2 ? sh : wh, CUT, 'k'); } for (const z of [-1.15, 1.15]) for (let j = 0; j < 15; j++) D.cyl(0.24, z, 5 + j * 1.45, 5 + (j + 1) * 1.45, 0.24, 0.17, 6, j % 2 ? sh : wh, CUT, false);
-  for (let f = 1; f < 8; f++) for (const z of [-2.3, 0, 2.3]) D.box(0.14, 5.5 + f * 3.3 - 0.75, z, 0.28, 0.5, 1.7, wh, CUT, 'k'); D.box(0.1, H + 0.3, 0, 0.8, 1.6, 7.9, wh, CUT, 'b'); D.box(0.14, H + 1.15, 0, 1, 0.22, 8.2, sh, CUT); for (const z of [-3.6, 0, 3.6]) D.ball(0.14, H + 1.6, z, 0.24, 0.4, 0.24, 7, wh, CUT);
+  const wh = 0xddd6c4, sh = 0xc4bba6, H = 28, w = 10.86, fr = 0x24282a, br = 0x70513f, p = k.wall(781.63, -1600.93, 792.45, -1601.15, 5), D = p.draw;
+  const foot = (q: Place, l: number, zs: number[]) => { const S = q.draw; S.box(0.1, 2.2, 0, 0.3, 5.2, l, wh, CUT, 'kb'); S.box(0.18, 4.75, 0, 0.5, 0.34, l + 0.1, sh, CUT, 'k'); for (const z of zs) win(S, 0.25, 0.9, z, 1.6, 3, { arch: true, cols: 2, rows: 3, frame: fr, trim: sh, surround: 0.24 }); };
+  foot(p, w, [-3.7, 3.7]); foot(k.wall(775.84, -1601.43, 781.64, -1601.69, 5), 5.8, [-1.4, 1.4]); foot(k.wall(792.46, -1602.07, 798.25, -1602.17, 5), 5.8, [-1.4, 1.4]); p.frame();
+  D.box(0.3, 1.9, 0, 0.4, 4.2, 4.2, sh, CUT, 'kb'); win(D, 0.51, 0.1, 0, 2.4, 3.5, { arch: true, cols: 2, rows: 3, frame: fr, trim: wh, surround: 0.34, sill: false, lit: true });
+  D.box(0.1, (H + 4.9) / 2, 0, 0.32, H - 4.9, w - 0.1, br, B, 'k'); for (let f = 0; f < 7; f++) for (const z of [-3.05, 0, 3.05]) { win(D, 0.26, 5.6 + f * 3.25, z, 2, 2, { cols: 2, rows: 2, frame: fr, trim: sh }); D.box(0.28, 5.02 + f * 3.25, z, 0.1, 0.5, 2.1, wh, CUT, 'k'); }
+  for (const s of [1, -1]) { D.box(0.2, (H + 4.9) / 2, s * 4.95, 0.5, H - 4.9, 0.85, wh, CUT, 'k'); for (let j = 0; j < 11; j++) D.box(0.47, 5.7 + j * 2.06, s * 4.95, 0.1, 0.9, 0.55, sh, CUT, 'k'); for (let j = 0; j < 15; j++) D.cyl(0.34, s * 1.52, 5 + j * 1.5, 6.5 + j * 1.5, 0.25, 0.18, 6, j % 2 ? sh : wh, CUT, false); }
+  D.box(0.12, H + 0.4, 0, 0.8, 1.7, w + 0.3, wh, CUT, 'b'); D.box(0.16, H + 1.3, 0, 1, 0.24, w + 0.6, sh, CUT); for (const z of [-4.95, 0, 4.95]) D.ball(0.2, H + 1.8, z, 0.26, 0.45, 0.26, 7, wh, CUT);
 }
 
 /** The door of the Majestic: a small gable of carved stone between two arches, a black awning. */
@@ -98,6 +103,29 @@ export function majestic(k: Kit) {
   const p = k.wall(477.6, -3043, 494, -3050.7, 4.4), D = p.draw, st = 0xb7ad99; D.box(0.1, 1.9, 0, 0.4, 4.6, 9.6, st, CUT, 'kb'); D.box(0.2, 4.2, 0, 0.5, 0.26, 9.8, 0xcdc4b0, CUT, 'k'); pitched(D, [0.55, 0], [0, 0], 2, 4.2, 5.7, st, CUT, { wall: st, wallCode: CUT }); D.ball(0.6, 4.85, 0, 0.16, 0.4, 0.34, 7, 0xcdc4b0, CUT);
   for (const z of [-3.3, 3.3]) win(D, 0.3, 0.9, z, 1.9, 2.8, { arch: true, cols: 2, rows: 2, frame: 0x24282a, trim: 0xcdc4b0, surround: 0.3 }); win(D, 0.3, 0.05, 0, 2, 3.3, { arch: true, cols: 2, rows: 2, frame: 0x54301f, trim: 0xcdc4b0, surround: 0.34, sill: false, lit: true, bar: 0.12 });
   awning(p, 0, 2.7, 2.75, 1.5, 0x1b1d1f); p.board(0.9, 0.26, (c, W, h) => { c.clearRect(0, 0, W, h); write(c, '528', W / 2, h / 2, W * 0.9, h * 0.95, '#f2efe4', { weight: 600 }); }, 1.53, 2.61, 0, { px: 80, cut: true }); for (const s of [1, -1]) { D.box(0.45, 2.3, s * 1.75, 0.22, 0.5, 0.22, IRON); D.box(0.45, 2.3, s * 1.75, 0.24, 0.34, 0.14, 0xffdf9a, M.LAMP); p.board(1.1, 0.9, label('MAJESTIC', '#e9e2cf', '#1b1d1f', { pad: 0.16 }), 0.33, 2, s * 5.6 * 0.94, { px: 48, key: 'maj' }); }
+}
+
+/** Evergreen Park on Belmont Avenue, a playground between two houses: rubber ground in tan and green, a fence with a gate to the street and one to the alley. */
+export function evergreen(k: Kit) {
+  P.playground(k.at(358.4, -2199, Math.PI / 2), { size: 1, seed: 3 }); P.parkSign(k.at(362.8, -2214.9, Math.PI / 2), { name: 'EVERGREEN PARK', lines: ['CHICAGO PARK DISTRICT'] });
+  P.ironFence(k, [[351.2, -2214.2], [365.2, -2214.2]], { gates: [[357, -2214.2]] }); P.ironFence(k, [[351, -2177], [365, -2177]], { gates: [[358, -2177]] });
+  P.bench(k.at(352.3, -2205.5, 0), {}); P.bench(k.at(352.3, -2186, 0), {}); P.drinkingFountain(k.at(362.6, -2208)); P.bikeRack(k.at(353.6, -2212, 0), { n: 3 });
+}
+/** The store and gym at 3030 N Broadway: panels of white metal over a storey of glass, ribbons of windows set at different lengths, a thin red line of light. */
+export function market(k: Kit) {
+  const wh = 0xe2e4e2, gy = 0xb9bfc1, H = 26.8;
+  for (const [e, n] of [[[460.8, -1959.4, 463.1, -1874], 0], [[463.1, -1874, 431.8, -1872.9], 1], [[442.3, -1961.3, 460.8, -1959.4], 2]] as const) {
+    if (n === 2) continue; const p = k.wall(e[2], e[3], e[0], e[1], 4.8), q = p.world(1, 0, 0), inside = n === 0 ? q[0] < 462 : q[2] < -1873.4, f = inside ? k.wall(...e, 4.8) : p, D = f.draw, l = Math.hypot(e[2] - e[0], e[3] - e[1]) - 0.2;
+    D.box(0.12, (H + 5.4) / 2, 0, 0.36, H - 5.4, l, wh, G, 'k'); D.box(0.2, H + 0.1, 0, 0.6, 0.3, l + 0.2, gy, G); D.box(0.36, 5.55, 0, 0.7, 0.34, l + 0.1, gy, G, 'k'); D.box(0.72, 5.3, 0, 0.06, 0.14, l, 0xd8362e, M.LAMP); for (let y = 9.6; y < H - 1; y += 4.25) D.box(0.31, y, 0, 0.03, 0.08, l, gy, 0, 'k'); for (let i = 1; i < l / 7.1; i++) D.box(0.31, (H + 5.4) / 2, -l / 2 + i * 7.1, 0.03, H - 5.6, 0.06, gy, 0, 'k');
+    for (let r = 0; r < 4; r++) { let z = -l / 2 + 2 + ((r * 3) % 5); while (z < l / 2 - 5) { const w = Math.min(l / 2 - 2 - z, 7 + ((r * 7 + Math.round(Math.abs(z))) % 4) * 4); win(D, 0.3, 6.7 + r * 4.9 + (r > 1 ? 0.3 : 0), z + w / 2, w, 2.3, { cols: Math.round(w / 1.8), rows: 1, frame: 0x4a5156, trim: gy, sill: false, glass: 0x33434d, lit: r === 3 }); z += w + 2.6 + (r % 2) * 2; } }
+    const m = Math.round(l / 5.2); for (let i = 0; i < m; i++) { const z = -l / 2 + (l * (i + 0.5)) / m, w = l / m - 0.7; D.box(0.1, 2.5, z, 0.12, 5, w, 0x2b3840, i % 4 === 1 ? M.GLASS : M.WINDOW, 'kb'); D.box(0.18, 2.4, z + l / m / 2, 0.36, 5.4, 0.6, gy, G, 'kb'); for (const s of [-0.25, 0.25]) D.box(0.18, 2.5, z + s * w, 0.06, 5, 0.07, 0x4a5156, 0, 'kb'); D.box(0.18, 3.4, z, 0.06, 0.08, w, 0x4a5156, 0, 'k'); }
+    if (n === 0) for (const z of [-14, 16]) { D.box(1.3, 3.5, z, 2.4, 0.2, 5, gy, G); f.board(4.4, 0.62, label(z < 0 ? 'MARKET' : 'FITNESS', '#ffffff', '#b32a26', { lit: true, weight: 700 }), 2.52, 3.55, z, { px: 56 }); f.bump(0, 2.5, z - 2.5, z + 2.5, 3.3, 3.7); }
+  }
+}
+/** Two small schools: a plate beside the door of the Mary Meyer School, the name of the Everbrook Academy on its low building. */
+export function names(k: Kit) {
+  k.cast = 0; const p = k.wall(732.6, -1496.3, 732.9, -1489.9, 5.4); p.board(1.9, 0.62, label('MARY MEYER SCHOOL', '#f5efdf', '#2f5a4a', { border: '#f5efdf', pad: 0.12 }), 0.3, 1.5, 2, { px: 64 }); p.draw.box(0.24, 1.5, 2, 0.08, 0.68, 1.96, 0x2f5a4a);
+  const q = k.wall(546.7, -1435.5, 589.8, -1436.3, 5); q.board(6.4, 0.6, label('EVERBROOK ACADEMY', '#2d3b4a', '#efece2', { pad: 0.16 }), 0.4, 3.7, -15.6, { px: 48 }); q.draw.box(0.32, 3.7, -15.6, 0.12, 0.68, 6.5, 0xefece2);
 }
 
 /** The old Diversey Theatre on Clark Street: six tall arches between twisted columns, rosettes over them, a row of finials; at the south end a bay of its own with

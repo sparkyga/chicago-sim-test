@@ -26,17 +26,19 @@ export function temple(k: Kit) {
   const foot = mine(p, [[588.19, -2934.32], [607.22, -2893.47], [612.41, -2895.12], [613.77, -2892.82], [631.21, -2901.22], [632.29, -2902.57], [630.05, -2908.69], [633.64, -2918.87], [637.15, -2920.82], [628.47, -2939.95], [624.8, -2938.45], [614.16, -2942.19], [611.61, -2947.54], [610.24, -2947.71], [591.12, -2938.72], [592.32, -2936.27]]);
   // The ring at the street: courses of stone over the walls of the map.
   each(p, foot, (S, l, i) => {
+    if (!i) return; // the back, two metres from the next house, stays as the map has it
     S.box(0.1, LOW / 2 - 0.4, 0, 0.3, LOW + 0.8, l + 0.12, st, ST, 'kb'); S.box(0.16, LOW, 0, 0.5, 0.34, l + 0.3, lt, CUT, 'k'); S.box(0.16, 0.3, 0, 0.34, 1, l + 0.2, dk, CUT, 'k');
     if (i === 8) { // three doors to the lake, a row of corbels over each
       S.box(0.5, 0.05, 0, 3.2, 0.24, 17, 0xc9c0ac, CUT, 'k');
+      for (const s of [1, -1]) { S.box(0.4, 1.8, s * 8.3, 0.7, 4, 2.3, lt, CUT, 'kb'); S.box(0.42, 3.9, s * 8.3, 0.84, 0.24, 2.5, st, CUT, 'k'); }
       for (const z of [-5.6, 0, 5.6]) { S.box(0.3, 1.9, z, 0.3, 4, 3.2, lt, CUT, 'kb'); S.box(0.44, 1.65, z, 0.1, 3.1, 2.1, 0x3d2c20, M.BOARDS, 'kb'); S.box(0.5, 1.65, z, 0.05, 3.1, 0.06, 0x20160f); for (const e of [-0.2, 0.2]) S.box(0.54, 1.5, z + e, 0.06, 0.5, 0.05, 0xb08d4a, M.METAL); corbels(S, 0.25, 4.75, z - 1.8, z + 1.8, lt, CUT, { step: 0.6, h: 0.5, d: 0.3 }); }
-    } else if (i === 0) for (const z of [-15, -5, 5, 15]) arches(S, 2, z, 4, 4.4, 2.2, lt, 0.25);
-    else if (l > 9) { const n = l > 15 ? 7 : 2, w = l > 15 ? 9 : 2.6; if (l > 15) { arches(S, 1.7, -1.5, n, w, 2.7, lt, 0.25); S.box(0.3, 1.7, l / 2 - 2.6, 0.5, 4, 3.2, lt, CUT, 'kb'); lancet(S, 0.56, 0, l / 2 - 2.6, 1.9, 3.3, { trim: dk, glass: 0x3d2c20 }); } else { for (const e of [-0.75, 0.75]) win(S, 0.25, 0.3, e, 1.15, 3.1, { arch: true, cols: 2, rows: 3, frame: 0x3d2c20, trim: lt, sill: false, surround: 0.22 }); arches(S, 4.3, 0, 5, 2.2, 0.8, lt, 0.25); S.box(0.26, 2, -l / 2 + 1.8, 0.05, 1.6, 0.4, 0x23282c, M.GLASS, 'k'); } }
+    } else if (l > 9) { const n = l > 15 ? 7 : 2, w = l > 15 ? 9 : 2.6; if (l > 15) { arches(S, 1.7, -1.5, n, w, 2.7, lt, 0.25); S.box(0.3, 1.7, l / 2 - 2.6, 0.5, 4, 3.2, lt, CUT, 'kb'); lancet(S, 0.56, 0, l / 2 - 2.6, 1.9, 3.3, { trim: dk, glass: 0x3d2c20 }); } else { for (const e of [-0.75, 0.75]) win(S, 0.25, 0.3, e, 1.15, 3.1, { arch: true, cols: 2, rows: 3, frame: 0x3d2c20, trim: lt, sill: false, surround: 0.22 }); arches(S, 4.3, 0, 5, 2.2, 0.8, lt, 0.25); S.box(0.26, 2, -l / 2 + 1.8, 0.05, 1.6, 0.4, 0x23282c, M.GLASS, 'k'); } }
   });
   // The great octagon. Toward the alley its corners are square.
   const oct: XZ[] = [[-16.6, -18.8], [-16.6, 18.8], [10.2, 18.8], [18.2, 10.6], [18.2, -10.6], [10.2, -18.8]], up = (h: number) => h;
   walls(D, oct, LOW - 0.3, MID, st, ST); p.block(oct, 5, MID); flat(D, oct, MID - 0.1, 0x8d877b, CUT);
   each(p, oct, (S, l, i) => {
+    if (!i) return;
     corbels(S, 0, MID - 1.25, -l / 2, l / 2, lt, CUT, { step: 0.75, h: 0.55, d: 0.26 }); S.box(0.16, MID - 0.3, 0, 0.5, 0.5, l + 0.4, lt, CUT, 'k'); for (const y of [9.2, 13.4]) S.box(0.03, y, 0, 0.1, 0.5, l + 0.05, lt, CUT, 'k');
     if (i === 1 || i === 3 || i === 5) { const c = i === 1 ? 1.6 : i === 5 ? -1.6 : 0; // three tall arches, a column between them
       for (const e of [-1, 0, 1]) win(S, 0, up(7.4), c + e * 3.05, 2.15, 8.1, { arch: true, cols: 3, rows: 7, frame: 0x2d2f2c, trim: lt, surround: 0.3, glass: 0x27323a });
