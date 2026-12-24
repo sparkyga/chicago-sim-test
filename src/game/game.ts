@@ -19,7 +19,7 @@ import type { Hud } from '../ui/hud';
 import type { Layer, Pin } from '../ui/map';
 import type { Tab } from '../ui/menu';
 import { journalSections, settingSections } from '../ui/pages';
-import { Wheel } from '../ui/wheel';
+import { Wheel, type Choice } from '../ui/wheel';
 import { C } from '../world/classes';
 import type { World } from '../world/world';
 import { Ambience } from './ambience';
@@ -35,6 +35,7 @@ import { Games } from './games';
 import { Garage } from './garage';
 import { Locals } from './locals';
 import { Paper } from './news';
+import { earned } from './looks';
 import { KEYS, Progress } from './progress';
 import { Quests } from './quests';
 import { Sites } from './sites';
@@ -107,7 +108,7 @@ export class Game {
   readonly rooms = new Rooms();
   /** The closed room the camera is in, or null outdoors. */
   inside: Room | null = null;
-  readonly wheel = new Wheel(EMOTES);
+  readonly wheel = new Wheel();
   readonly question = new Ask();
   /** Sections of the journal. A module adds its own: `g.pages.add({ id, title, build })`. */
   readonly pages = journalSections();
@@ -293,28 +294,37 @@ export class Game {
   private answer(i: number | null) { const a = this.asking; this.asking = null; this.question.close(); if (a) { if (i !== null) audio.play('click'); a.done(i); } }
 
   /** What keeps a gesture from being used, or null. */
-  private locked = (i: number) => { const n = EMOTES[i].need, S = this.store.data; return !n || (n.hunt ? S.door : S.xp >= (n.xp ?? 0)) ? null : n.text; };
+  private locked(i: number) { const n = EMOTES[i].need; return !n || earned(n, this.store.data) ? null : n.text; }
+  /** Everything for the wheel: first what one can do, then what is locked. Some keep quiet until they are earned. */
+  private choices(): Choice[] { const l = EMOTES.map((e, i) => ({ i, e, locked: this.locked(i) })).filter((c) => c.locked === null || !c.e.need!.hush); return [...l.filter((c) => c.locked === null), ...l.filter((c) => c.locked !== null)]; }
+  private unfold() { this.wheel.open(this.choices(), this.hud.touch ? '' : this.input.padded ? 'RB' : 'Tab'); }
 
   /** Make a gesture by its place in the list. */
   gesture(i: number) {
-    const e = EMOTES[i], no = this.locked(i) ? `${e.name}: ${this.locked(i)}` : this.garage.riding && !this.garage.walking ? 'Get off first' : this.player.swimming ? 'Not while swimming' : this.act ? this.act.why ?? 'Not right now' : null;
+    const e = EMOTES[i], l = this.locked(i), no = l !== null ? (l === '???' ? 'Not yet' : `${e.name}: ${l}`) : this.garage.riding && !this.garage.walking ? 'Get off first' : this.player.swimming ? 'Not while swimming' : this.act ? this.act.why ?? 'Not right now' : null;
     if (no) { this.hud.say(no, 2.4); audio.play('nope'); return; }
     this.emote = { e, t: 0, m: e.motion?.(this.gestured++) };
     this.player.autoRun = false;
     for (const f of this.onEmote) f(e.id);
   }
   /** Open the wheel until something is picked, for phones. */
-  gestures() { if (this.wheel.on) this.wheel.close(); else { this.wheel.open(this.locked); this.wheelStays = true; } }
+  gestures() { if (this.wheel.on) this.wheel.close(); else { this.unfold(); this.wheelStays = true; } }
 
   private emoting(dt: number, mx: number, my: number) {
     const { input, wheel: W, player: P } = this;
-    if (input.hit('KeyT')) { if (W.on) W.close(); else { W.open(this.locked); this.wheelT = 0; this.wheelStays = false; } }
+    if (input.hit('KeyT')) { if (W.on) W.close(); else { this.unfold(); this.wheelT = 0; this.wheelStays = false; } }
     if (W.on) {
       this.wheelT += dt;
       W.steer(mx, my);
-      const take = () => { const i = W.picked; W.close(); if (i >= 0) this.gesture(i); };
-      EMOTES.forEach((_, i) => { const k = `Digit${(i + 1) % 10}`; if (W.on && input.hit(k)) { input.eat(k); W.close(); this.gesture(i); } });
-      if (input.hit('Mouse0') || input.hit('Enter')) { input.eat('Mouse0'); take(); } else if (input.hit('Backspace')) { input.eat('Backspace'); W.close(); } else if (!input.held('KeyT') && !this.wheelStays) { if (W.picked >= 0) take(); else if (this.wheelT < 0.3) this.wheelStays = true; else W.close(); }
+      // Another page: Tab, back with Shift, the mouse wheel, or the shoulder buttons.
+      const page = input.hit('Tab') ? (input.held('ShiftLeft', 'ShiftRight') ? -1 : 1) : (input.pressed.has(5) ? 1 : 0) - (input.pressed.has(4) ? 1 : 0);
+      if (page) { W.turn(page); for (const k of ['Tab', 'KeyH', 'KeyF']) input.eat(k); }
+      if (input.wheel) W.roll(input.wheel);
+      const take = (i: number) => { W.close(); if (i >= 0) this.gesture(i); };
+      for (let k = 0; k < 10; k++) { const d = `Digit${(k + 1) % 10}`; if (!input.hit(d)) continue; input.eat(d); if (W.on && W.at(k) >= 0) take(W.at(k)); }
+      if (!W.on) return;
+      const a = input.pressed.has(0); // A on a controller: used up here, or it would jump as well
+      if (a || input.hit('Mouse0') || input.hit('Enter')) { if (a) input.clear(); input.eat('Mouse0'); take(W.picked); } else if (input.hit('Backspace')) { input.eat('Backspace'); W.close(); } else if (!input.held('KeyT') && !this.wheelStays) { if (W.picked >= 0) take(W.picked); else if (this.wheelT < 0.3) this.wheelStays = true; else W.close(); }
     }
     const m = this.emote;
     if (!m) return;

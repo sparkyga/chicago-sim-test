@@ -7,8 +7,10 @@ export interface Need {
   fish?: string;
   /** A best result in a small game: at least `at`, or at most `at` where fewer is better. */
   best?: string; at?: number; low?: boolean;
-  /** Shown while it is locked. */
+  /** Shown while it is locked. `???` hides the name as well, for what belongs to a secret. */
   text: string;
+  /** For gestures: not on the wheel at all until it is earned. */
+  hush?: boolean;
 }
 /** Has the player got there? */
 export const earned = (n: Need | undefined, d: Save) => !n || (n.hunt ? d.door : n.fish ? !!d.fish.got[n.fish] : n.quest ? !!d.quests[n.quest] : n.best ? (n.low ? (d.best[n.best] ?? 1e9) <= (n.at ?? 0) : (d.best[n.best] ?? 0) >= (n.at ?? 0)) : (n.xp ?? 0) <= d.xp);
