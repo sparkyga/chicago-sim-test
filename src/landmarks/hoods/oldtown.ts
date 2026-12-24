@@ -1,5 +1,38 @@
 import type { Game } from '../../game/game';
+import { clearWall, group } from '../exteriors/kit';
+import { burtonrow, gardenGate, wings } from './oldtown-burton';
+import { willow, yondorf } from './oldtown-corners';
+import { grounds } from './oldtown-grounds';
+import { crilly } from './oldtown-crilly';
+import { corner172, gables, goldgarden, stjames, studio309, wacker } from './oldtown-triangle';
+import { temple } from './oldtown-temple';
+import { burton, emmel, glunz, hotel, sandburg, stpaul } from './oldtown-south';
 
 /** Old Town: what is added by hand to schools, churches, parks and houses, see world/book/oldtown.ts for the walls themselves. */
-export function oldtown(_g: Game) {
+export function oldtown(g: Game) {
+  group(g, 'crilly', 1172, 752, 210, crilly);
+  group(g, 'eugenie', 1240, 790, 210, corner172);
+  group(g, 'eugeniewest', 1065, 807, 170, studio309);
+  group(g, 'wellsyards', 1248, 668, 170, goldgarden);
+  group(g, 'wacker', 1115, 452, 200, wacker);
+  group(g, 'gables', 1155, 605, 200, gables);
+  group(g, 'stjames', 1059, 717, 260, stjames);
+  group(g, 'mbtemple', 837, 612, 260, temple);
+  group(g, 'burton', 1352, 1214, 180, burton);
+  group(g, 'burtonrow', 1350, 1214, 180, burtonrow);
+  group(g, 'gardenapts0', 943, 1255, 240, wings(true, 1200, 1300), gardenGate);
+  group(g, 'gardenapts1', 945, 1350, 240, wings(true, 1300, 1400));
+  group(g, 'gardenapts2', 947, 1450, 240, wings(true, 1400, 1500));
+  group(g, 'gardenapts3', 862, 1255, 240, wings(false, 1200, 1300));
+  group(g, 'gardenapts4', 865, 1350, 240, wings(false, 1300, 1400));
+  group(g, 'gardenapts5', 867, 1440, 240, wings(false, 1400, 1500));
+  group(g, 'yondorf', 160, 990, 300, yondorf);
+  group(g, 'willowcorner', 1248, 643, 180, willow);
+  group(g, 'glunz', 1275, 1768, 170, glunz);
+  group(g, 'emmel', 1290, 1401, 170, emmel);
+  group(g, 'hotellincoln', 1285, 520, 900, hotel);
+  group(g, 'sandburgrows', 1494, 1400, 220, sandburg);
+  clearWall(g, 1427.87, 1548.13, 1428.33, 1566.58, 5);
+  group(g, 'firststpaul', 1440, 1560, 260, stpaul);
+  grounds(g);
 }

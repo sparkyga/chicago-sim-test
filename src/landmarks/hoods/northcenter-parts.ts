@@ -1,5 +1,6 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
+import { fill } from '../exteriors/arches';
 import { each, mine } from '../exteriors/facade';
 import type { Kit, Place } from '../exteriors/kit';
 import { flat, walls, type XZ } from '../exteriors/roofs';
@@ -21,6 +22,12 @@ export function sashes(S: Shape, y: number, z: number, w: number, h: number, n: 
   sheet(S, x, y, y + h, z - w / 2, z + w / 2, frame); const c = w / n, e = 0.07;
   for (let i = 0; i < n; i++) { const a = z - w / 2 + c * i + e, b = a + c - e * 2, on = lot(seed + i * 0.37) < 0.45; sheet(S, x + 0.02, y + e, y + h * 0.48, a, b, 0x34424b, on ? M.WINDOW : M.GLASS); sheet(S, x + 0.02, y + h * 0.52, y + h - e, a, b, 0x3d4c55, on ? M.WINDOW : M.GLASS); }
 }
+/** Lintel or sill: its front and its upper side, nothing else is seen of it. */
+export const ledge = (S: Shape, y: number, z: number, w: number, h: number, d: number, c: number, x = 0) => S.box(x + d / 2, y, z, d, h, w, c, CUT, 'kblr');
+/** Flat band round an arch, two triangles a stone. */
+export function arc(S: Shape, x: number, y: number, z: number, r: number, w: number, c: number, code = 0, n = 6) { for (let i = 0; i < n; i++) { const a = (Math.PI * i) / n, b = (Math.PI * (i + 1)) / n, q = (t: number, e: number) => [x, y + Math.sin(t) * e, z + Math.cos(t) * e]; S.quad(q(a, r), q(a, r + w), q(b, r + w), q(b, r), c, code); } }
+/** Round-headed window drawn flat: a band, glass, one bar, a sill. A third of the triangles of `lancet`. */
+export function arched(S: Shape, x: number, y: number, z: number, w: number, h: number, band: number, trim: number, glass: number, sill = true) { const r = w / 2, foot = h - r; fill(S, x + 0.03, y, z, r, foot, glass, M.GLASS, 6); arc(S, x + 0.05, y + foot, z, r, band, trim, 0); for (const s of [1, -1]) sheet(S, x + 0.05, y, y + foot, z + (s > 0 ? r : -r - band), z + (s > 0 ? r + band : -r), trim); if (w > 0.7) sheet(S, x + 0.05, y, y + h, z - 0.03, z + 0.03, 0x23292a); if (sill) ledge(S, y - 0.08, z, w + band * 2 + 0.16, 0.16, 0.2, trim, x); }
 /** Course of stone along a wall. */
 export const course = (S: Shape, y: number, l: number, h: number, d: number, c: number, x = 0) => S.box(x + d / 2, y, 0, d, h, l + d * 2, c, CUT, 'k');
 /** Flagpole with a flag that hangs in the still air. */
