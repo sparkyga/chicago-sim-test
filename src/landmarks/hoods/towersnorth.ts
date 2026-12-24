@@ -129,7 +129,8 @@ function joseph(H: High) {
   const { S } = H, G = 0xcfd3c6;
   for (const [a, b] of [[[1077.6, -1581.2], [1055.8, -1585.9]], [[1096.7, -1508.7], [1107.1, -1518.2]], [[1102.7, -1520.6], [1079.9, -1533.9]], [[1058, -1564], [1057.9, -1543.5]], [[1050.9, -1541], [1029.4, -1520.5]], [[1072, -1549.9], [1072, -1562.9]], [[1058.3, -1507], [1073.4, -1513.9]], [[1084.4, -1513.4], [1095.4, -1506.2]], [[1022.8, -1499.1], [1058.3, -1510]]] as [P2, P2][]) {
     const e = H.edge(a, b), n = Math.max(2, Math.round(e.l / 1.5)), w = e.l / n;
-    for (let i = 0; i < n; i++) { const p = H.on(e, i * w, 0.1, 55.7), m = H.on(e, (i + 0.5) * w, 0.95, 55.7), q = H.on(e, (i + 1) * w, 0.1, 55.7), up = (v: number[]) => [v[0], 58.1, v[2]]; S.quad(p, m, up(m), up(p), G, M.CONCRETE, true); S.quad(m, q, up(q), up(m), G, M.CONCRETE, true); }
+    for (let i = 0; i < n; i++) { const p = H.on(e, i * w, 0.1, 55.7), m = H.on(e, (i + 0.5) * w, 0.95, 55.7), q = H.on(e, (i + 1) * w, 0.1, 55.7), up = (v: number[]) => [v[0], 58.1, v[2]]; S.quad(p, m, up(m), up(p), G, M.CONCRETE, true); S.quad(m, q, up(q), up(m), G, M.CONCRETE, true); S.tri(up(p), up(m), up(q), G, M.CONCRETE); S.tri(p, q, m, 0xb4b7ab, M.CONCRETE); }
+    H.bar(e, 0, e.l, 55.6, 58.1, 0.1, G, M.CONCRETE, -0.5);
   }
 }
 
@@ -157,7 +158,7 @@ function plaza(H: High, R: P2[], y0: number, y1: number, n: number, whole: boole
   for (const e of H.edges(O)) {
     H.home(e, 5.4, y0, n, h, 0.05);
     for (let f = 0; f <= n; f++) H.bar(e, 0, e.l, y0 + f * h - 0.3, y0 + f * h + 0.3, 0.1, A, M.CONCRETE, 0, 'lrtb');
-    const c = Math.round(e.l / 5.4); for (let i = 0; i <= c * 3; i++) { const s = Math.min(e.l - 0.14, Math.max(0.14, (i * e.l) / (c * 3))), w = i % 3 ? 0.09 : 0.27; H.bar(e, s - w, s + w, y0, y1, 0.2, A, M.CONCRETE, 0, 'tb'); }
+    const c = Math.round(e.l / 5.4); for (let i = 0; i <= c * 3; i++) { const s = Math.min(e.l - 0.14, Math.max(0.14, (i * e.l) / (c * 3))), w = i % 3 ? 0.14 : 0.3; H.bar(e, s - w, s + w, y0, y1, 0.2, A, M.CONCRETE, 0, 'tb'); }
     if (whole) for (let i = 0; i <= c; i++) { const q = H.on(e, Math.min(e.l - 0.4, Math.max(0.4, (i * e.l) / c)), -0.4, 0); H.S.box(q[0], 7.3, q[2], 0.7, 4.6, 0.7, A, M.CONCRETE, 'tb'); }
   }
   H.house(H.edge(R[0], R[1]), 4, 15.5, R[2][0] - R[0][0] > 40 ? 14 : 8, R[2][0] - R[0][0] > 40 ? 38 : 25, y1, y1 + 5.5, 0xa9aeb0);
@@ -331,7 +332,7 @@ export function towersnorth(g: Game) {
   put('tn320', 994, -1760, oakdale);
   put('tn2800', 1078, -1460, n2800);
   put('tn2700', 666, -1200, hampden);
-  put('tn2400', 877, -651, (H) => plaza(H, [[862.2, -667], [862.9, -634.4], [892, -635.1], [891.3, -667.7]], 11.4, 86.9, 27, false, 0x9a9fa1, 0x343b40));
+  put('tn2400', 877, -651, (H) => plaza(H, [[862.2, -667], [862.9, -634.4], [892, -635.1], [891.3, -667.7]], 11.4, 86.9, 27, false, 0xc3c8ca, 0x2a3036));
   put('tn2440', 850, -745, n2440);
   // What stands at the front doors is only there close by.
   clearWall(g, 552.2, -3100.2, 534, -3140.2, 9.5, { furniture: false });

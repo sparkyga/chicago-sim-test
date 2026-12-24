@@ -1,6 +1,6 @@
 # Towers along the lake, Irving Park Road to Fullerton Avenue
 
-66 pages in `src/world/book/towersnorth.ts`: 65 of the 102 buildings on the worklist, and 3318 N Lake Shore Drive. Made by hand: `src/landmarks/hoods/towersnorth.ts`, `towersnorth-doors.ts` (court of 3550, canopies), `towersnorth-kit.ts` (piers, mansards, dormers, balconies, skins of glass on a mapped tower). Pictures: `hood-towersnorth-skyline.jpg`, `hood-towersnorth-near.jpg`. Scores are my own, from comparing with the photos.
+112 pages in `src/world/book/towersnorth.ts`: 100 of the 102 buildings on the worklist (the Brewster and the Century were made by others), and 12 more, mostly tall houses one row behind the Drive. Made by hand: `src/landmarks/hoods/towersnorth.ts`, `towersnorth-doors.ts` (court of 3550, canopies), `towersnorth-kit.ts` (piers, mansards, dormers, balconies, skins of glass on a mapped tower). Pictures: `hood-towersnorth-skyline.jpg`, `hood-towersnorth-near.jpg`. Scores are my own, from comparing with the photos.
 
 From beyond the detailed blocks one extra mesh stands in for everything made by hand (`Standins`), without small parts. So mansards, crowns and the tower of 2550 are there from the lake too.
 
@@ -30,21 +30,30 @@ From beyond the detailed blocks one extra mesh stands in for everything made by 
 | 2700 N Hampden | one photo | piers, panels on the garage | 3 | 6 |
 | 26 more | mostly one photo each, some only in the background | page only | 2 to 4 | 5 to 6 |
 
-## Not done
+## Second round: pages without a sure photo
 
-37 of the 102 have no page. For 35 of them no photo or description surely showed the building: 3639 N Pine Grove, 534 W Stratford, 434 and 429 W Roscoe, 415 W Aldine, 422 W Melrose, The Eddystone, 420, 426 and 510 W Belmont, 516 and 433 W Briar, 3101, 3100, 3033 and 3000 N Sheridan, 533 W Barry, 442, 352 and 445 W Wellington, 2970, 2950 and 2921 N Sheridan, 431 W Oakdale, 2920 and 2912 N Commonwealth, Britton Budd, Hampden Tower, 2738 N Pine Grove, Hampden Green, 443 W Wrightwood, 444 W Saint James, the outpatient center on Clark, The Park Lincoln, 2450 N Lakeview. The rules draw them, some in a brown that is probably too dark. The other two, the Brewster and the Century, were already made by others.
+46 pages at the end of the file. The page says itself what is not known.
+
+| Kind of source | Buildings | Score |
+|---|---|---|
+| a photo, or surely recognised in one | 2950 N Sheridan, The Park Lincoln, Lake Park Plaza | 6 |
+| recognised in a roof panorama by bearing, so perhaps the neighbor | The Barry, 3000, 3101 and 2970 N Sheridan, 2756 and 2738 N Pine Grove, 426 W Belmont, 415 W Fullerton | 5 |
+| only the survey and the records: storeys, height, free on all sides; **colour guessed** | 18 pages with the word guessed, among them 420, 500 and 510 W Belmont, 3639 N Pine Grove, 533 W Barry, 2450 N Lakeview | 4 |
+| the same, brick left to the rules | 18 pages, among them The Eddystone, 2912 and 2920 N Commonwealth, 415 W Aldine | 4 |
+
+What these pages surely improve: the number of storeys, and windows on all sides of towers that stand free, where the rules had blank walls.
 
 ## For LOG.md
 
 - Guessed: storeys and heights of bands where a photo shows only part of a tower; the colours of 545 W Cornelia, Four50 and 3600 N Lake Shore Drive, known only from far; that 2414 and 2555 N Clark are the two cream grids in the roof pictures of 1997; The Kenwood, said to be much like 3130.
 - The Cornelia has a brown mansard here, as in the newest photo. An older one shows it green.
+- Colours of all pages that say guessed, see the second round.
 - Saint Joseph Hospital is drawn after a photo of 1997, without its name.
 - The west side of the harbor was matched to one photo by working out where the camera stood; the fit is good to about two degrees.
 
 ## Open
 
 - `houses` ends 3 of 4. Four spots on two buildings of this part stay on its list: 3150 and 3180 N Lake Shore Drive (912,-2153), and The Hallmark (1040,-1784; 1046,-1796; 1058,-1802). Both have a page with `made`, but the check `known` compares the point of a page with the ring of each part, and one point cannot lie in all of them. `HUNG=1` settles it.
-- The survey also tore holes in 2912 N Commonwealth, Hampden Tower and a little of 3101 N Sheridan. Without a photo I left them.
-- `fronts` fails at mercury, musicbox and terracotta, on the common branch (7ff4da64) in the same way.
+- The survey also tore holes in 2912 N Commonwealth, Hampden Tower and a little of 3101 N Sheridan. They stay as they are.
 - 3470 N Lake Shore Drive has a thin blank slab behind it that the survey put there. A page can only cut a whole building.
 - `free` was not run. A short check of my own sent the player from 11 places in the court of 3550 (pool, posts, hall, corners) to the Drive, and all of them came out.
