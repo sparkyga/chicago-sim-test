@@ -38,6 +38,8 @@ export class Car {
   aside = 0; readonly swing = [0, 0, 0, 0]; bx = 0; bz = 0;
   /** Seconds since it came. */
   age = 0;
+  /** How the driver is seen to turn the wheel (-1 to 1, left) and to lean, and what that is worked out from. See render/cabin.ts. */
+  readonly eyes = { turn: 0, fore: 0, yaw: 0, v: 0, t: -1 };
   id = 0;
 }
 

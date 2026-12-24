@@ -9,6 +9,7 @@ import { AT as STAND } from '../../src/landmarks/wieners/stand';
 import { CHAIRS, TOWELS } from '../../src/landmarks/beachhouse/sand';
 import { BLOWN } from '../../src/landmarks/jobs/dibs';
 import { SHIP } from '../../src/landmarks/beachhouse/plan';
+import { EMOTES } from '../../src/game/emotes';
 import { at, DECK_Y, fromHome, TIERS } from '../../src/landmarks/wrigley/plan';
 import { boardAt } from '../../src/landmarks/wrigley/outfield';
 import { ahead } from '../../src/landmarks/baseball/plate';
@@ -210,11 +211,30 @@ async function house(s, who, at, length) {
   if (at) s.run(at - 1.2);
   return { length, at: () => ({ x, y, z, yaw: B.yaw(0, 1) }), with: () => [s.stage.scene.getObjectByName('musicbox-crowd')] };
 }
+/** A full swing from a bay of the range, tapped in time. */
+const teeing = (label, up) => async (s) => { const [x, z] = RANGE.out(RANGE.bays[up ? 12 : 4], RANGE.tee - 0.4, -0.35); await take(s, label, x, z, { r: 2, y: (up ? RANGE.deck : RANGE.floor) + 0.2 }); s.run(1.4); const on = (t, a, b) => t > a && t < b; return { length: 3, each(t) { s.input.set('Space', on(t, 0.2, 1.15) || on(t, 1.485, 1.52)); } }; };
+/** Toward something `h` metres high and `d` deep, and up onto it or across. The wall is made for the picture and stays, so film one of these at a time. */
+const over = (h, d, run = 1.1) => async (s) => {
+  await fresh(s, 1185, -1290, 0.4);
+  const P = s.player, x = P.x, z = P.z, y = P.y, f = (a, b) => [x - Math.sin(0.4) * a + Math.cos(0.4) * b, z - Math.cos(0.4) * a - Math.sin(0.4) * b], c = [f(3, -2), f(3, 2), f(3 + d, 2), f(3 + d, -2)], X = c.map((q) => q[0]), Z = c.map((q) => q[1]), m = new THREE.Mesh(new THREE.BoxGeometry(d, h, 4), new THREE.MeshLambertMaterial({ color: 0xb08a78 })), [mx, mz] = f(3 + d / 2, 0);
+  s.world.collision.add({ prisms: [{ minX: Math.min(...X), maxX: Math.max(...X), minZ: Math.min(...Z), maxZ: Math.max(...Z), z0: y - 1, z1: y + h, rings: [new Float32Array(c.flat())], style: -1 }], segs: [], posts: [] });
+  m.position.set(mx, y + h / 2, mz); m.rotation.y = 0.4 + Math.PI / 2;
+  keys(s, ['KeyW']); s.run(run); keys(s, ['Space']); for (let k = 0; !P.climb && k < 60; k++) s.frame(); keys(s, ['Space'], false);
+  return { length: (P.climb?.time ?? 0.9) + 0.3, with: () => [m] };
+};
+/** Swimming at an edge or a ladder until the hands are on it. */
+const grab = (s) => { keys(s, ['KeyW']); for (let k = 0; !s.player.climb && k < 400; k++) s.frame(); };
 export const SCENES = {
   // Somebody in a train or on a platform of the L: who holds on to a pole, sits, gets up for the stop, comes in and sits down; two who talk, somebody who waits, a bench.
   async riderhold(s) { return rider(s, (w, p) => p.led && !w); }, async ridersit(s) { return rider(s, (w, p) => p.mode === 'sit' && !w); }, async riderup(s) { return rider(s, (w) => w?.state === 'ride' && w.act === 'up' && w.at < 0.1, 5); }, async riderdown(s) { return rider(s, (w) => w?.state === 'ride' && w.seat >= 0 && !w.act && w.via.length > 1, 7); },
   async zoochat(s) { return guest(s, (o) => o.wait && !o.boss && o.act && o.mate?.act && o.long > 8, 9); }, async zoowalk(s) { return guest(s, (o) => !o.wait && !o.boss && o.mate && !o.mate.kid, 9); }, async zookid(s) { return guest(s, (o) => o.wait > 6 && o.mate?.kid && o.q.speed === 0, 9); }, async zoorain(s) { return guest(s, (o) => o.q.prop === 'paper' && !o.wait, 3, { rain: 0.8 }); },
   async waitchat(s) { return rider(s, (w) => w?.state === 'wait' && w.mate && w.over, 14, false); }, async waitbench(s) { return rider(s, (w) => w?.act === 'down', 3, false); }, async waitup(s) { return rider(s, (w) => w?.bench && w.act === 'up' && w.at < 0.1, 6, false); },
+  /** The gesture of dryer No. 7: a sock on one hand that has a mind of its own. */
+  async sock(s) { await fresh(s, 1246, -1500, 0.4); s.store.data.quests.dryer = 1; s.game.gesture(EMOTES.findIndex((e) => e.id === 'sock')); s.run(1 / 60); return { length: 8.2 }; },
+  // Over a railing, up a step, up onto a wall, across a fence, out of the harbor onto a dock, up a ladder out of the river.
+  vault: over(1, 0.1, 0.72), step: over(0.9, 3), pull: over(2.2, 3), over: over(2.2, 0.1),
+  async out(s) { await fresh(s, 1240, -1311, 1.57); s.player.y = -1.3; grab(s); return { length: 1.4 }; },
+  async ladder(s) { await fresh(s, -629, 920); const P = s.player, l = s.game.ladders.around(-629, 920)[0]; Object.assign(P, { x: l.x + Math.sin(l.yaw) * 0.6, z: l.z + Math.cos(l.yaw) * 0.6, y: -1.3, yaw: l.yaw }); grab(s); return { length: 2.6 }; },
   /** Carrying the lawn chair, seen from inside. */
   async eyescarry(s) { await take(s, 'Pick up the lawn chair', BLOWN.x, BLOWN.z); s.store.data.camera.foot = 'first'; s.player.pitch = -0.35; keys(s, ['KeyW']); s.run(0.5); return { length: 1 }; },
   async eyeswieners(s) { await SCENES.wieners(s); s.store.data.camera.foot = 'first'; s.player.pitch = -0.2; s.run(0.8); return { length: 1.5 }; },
@@ -257,7 +277,7 @@ export const SCENES = {
   // games
   async bat(s) { await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2 }); const G = s.stage.scene.children.find((o) => o.name === 'ballgame').userData.batting; s.run(20, () => G.phase === 'pitch' && G.t > 0.12); return { length: 0.9, each(t) { s.input.set('Space', t > 0.18 && t < 0.3); } }; },
   /** The secret at home plate: after dark, for those who know the driving range. */
-  async tee(s) { s.store.data.counts['rounds:drive'] = 1; const [x, z] = fromHome(2.1, 0); U.uNight.value = 1; try { await take(s, 'Tee it up', x + 0.3, z + 0.3, { r: 2 }); } finally { U.uNight.value = 0; } s.run(0.6); return { length: 2.4, each(t) { s.input.set('Space', t > 0.2 && t < 1.25); }, with: () => s.stage.scene.children.filter((o) => o.name === 'tee-club') }; },
+  async tee(s) { s.store.data.counts['rounds:drive'] = 1; const [x, z] = fromHome(2.1, 0); U.uNight.value = 1; try { await take(s, 'Tee it up', x + 0.3, z + 0.3, { r: 2 }); } finally { U.uNight.value = 0; } s.run(0.6); return { length: 2.4, each(t) { s.input.set('Space', (t > 0.2 && t < 1.15) || (t > 1.48 && t < 1.55)); }, with: () => s.stage.scene.children.filter((o) => o.name === 'lawn-club') }; },
   hawk: hawk((R) => R.n === 1), hawkfar: hawk((R) => R.n > 1 && Math.hypot(R.hit.spot.x - R.me.x, R.hit.spot.z - R.me.z) > 11), hawkdive: hawk((R) => R.n > 1, 2.0), hawkstretch: hawk((R) => R.n > 1, 1.6), hawkback: hawk(() => true, -1), hawkpark: hawk((R) => R.left > 1.2 && Math.hypot(R.hit.spot.x - R.me.x, R.hit.spot.z - R.me.z) < 6, 0, LINCOLN), hawkparkback: hawk(() => true, -1, LINCOLN),
   strikeout: strike((d) => d.phase === 'set' && d.t > 0.05, 3), strikefield: strike((d) => d.phase === 'play' && d.play.spot?.t > 0.8, 2), strikebat: strike((d) => d.phase === 'wind' && d.t > 0.5 && d.n > 1, 2.2, true), strikehit: strike((d) => d.phase === 'pitch' && d.pitch.hit, 1.6, true),
   /** The two longer games at the plate. They are only on offer after a first round of practice. */
@@ -300,8 +320,13 @@ export const SCENES = {
   async tennis(s) { await take(s, 'Play with Irene', 588.8, -3379, { r: 9, answer: 1 }); s.run(1.2); let on = 0; return { length: 1.6, each(t) { s.input.set('Space', t > 0.3 && !on++); } }; },
   // `bags`, `airmail`: the player's throw and what follows; `ray` to `mavis`: a regular's, seen from their own place
   bags: tossing('gallagher'), airmail: tossing('gallagher', { air: true }), bagsalone: tossing('beach', { answer: 2, more: 3 }), ...Object.fromEntries(LANES.map((l) => [l.who.name.toLowerCase(), tossing(l.id, { them: true })])),
-  async putt(s) { await take(s, 'Take a putter', 1246.2, -1537.2, { r: 2 }); await take(s, 'Play hole 1', ...toWorld(HOLES[0], -0.75, 0), { r: 2 }); s.run(2); return { length: 2, each(t) { s.input.set('Space', t > 0.2 && t < 0.8); } }; },
-  async drive(s) { { const b = RANGE.bays[4]; await take(s, 'Hit ten balls', ...RANGE.out(b, RANGE.tee - 0.4, -0.35), { r: 3 }); } s.run(2); return { length: 2.4, each(t) { s.input.set('Space', t > 0.2 && t < 1.1); } }; },
+  async putt(s) { await take(s, 'Take a putter', 1246.2, -1537.2, { r: 2 }); await take(s, 'Play hole 1', ...toWorld(HOLES[0], -0.75, 0), { r: 2 }); s.tap('Space'); s.run(1.6); return { length: 1.9, each(t) { s.input.set('Space', t > 0.2 && t < 0.8); } }; },
+  // `drive`: from the lower deck, as far as it goes; `flags`: an iron from the upper tier. The second press is the tap at the ball.
+  drive: teeing('Long drive, five balls', false), flags: teeing('Ten balls at the flags', true),
+  async bottle(s) { await s.go(2146, 601); s.run(4.5); await take(s, 'Pick up the bottle', 2151, 601, { r: 2 }); return { length: 2.5 }; },
+  /** The last night at the water, three times with the flashlight. Only for the suites: a strip has nothing to show here. */
+  async bottleblink(s) { const c = s.conditions; Object.assign(c, { time: new Date('2026-07-10T23:10:00-05:00'), cloud: 0.1, visibility: 16000, rain: 0, wet: 0, wind: [2, 0] }); Object.assign(s.store.data.counts, { 'bottle:n': 6, 'bottle:read': 6, 'bottle:hat': 1 }); await s.go(2146, 601); s.run(4.5); await fresh(s, 2151.4, 601, -Math.PI / 2); s.run(0.4); const l = s.game.prompts.current?.label; if (l !== 'Blink three times') throw new Error(`no light at the water, only: ${l}`); s.tap('KeyE'); s.run(3.6); return { length: 2 }; },
+  async bottlethrow(s) { await s.go(2146, 601); s.run(4.5); await take(s, 'Pick up the bottle', 2151, 601, { r: 2 }); s.run(4.7); s.tap('Digit1'); await pause(5); s.run(3.4); return { length: 2.4, each(t) { s.input.set('Space', t > 0.2 && t < 1.05); } }; },
 // `skip`: the throw and what follows; `skippick`: down for a stone; `skipaway`: over the shoulder with it; `skipglad`: a good one, from the last hop on; `skipturn`: aiming to the left and to the right
   skip: skipping('lagoon'), skippick: skipping('lagoon', 'pick'), skipaway: skipping('lagoon', 'away'), skipglad: skipping('lagoon', 'glad'), skipturn: skipping('lagoon', 'turn'),
   async fish(s) { await fresh(s, 1640, 120, -Math.PI / 2); const P = s.player; for (let i = 0; i < 60 && !s.world.surface(P.x + 1.8, P.z).water; i++) s.hold(['KeyW'], 0.1); s.run(3, () => s.game.prompts.current?.label === 'Fish here'); if (s.game.prompts.current?.label !== 'Fish here') throw new Error(`no fishing at ${P.x.toFixed(1)}, ${P.z.toFixed(1)}: ${s.game.prompts.current?.label}`); s.tap('KeyE'); s.run(1.5); return { length: 3, each(t) { s.input.set('Space', t > 0.3 && t < 1.2); } }; },

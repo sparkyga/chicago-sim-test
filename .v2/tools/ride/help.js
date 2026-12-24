@@ -36,3 +36,16 @@ sim.draw = () => {
     cam0.position.copy(pos); cam0.rotation.copy(rot); cam0.fov = fov; cam0.updateProjectionMatrix(); G.avatar.ghost(ghost);
   } else draw();
 };
+/** Traffic: come to a street, let it run, and hang the camera on a car of that kind (0 sedan, 1 SUV, 2 van, 3 taxi, 4 bus) that is near. `moving`: 1 only one that drives, -1 only one that stands. */
+window.traffic = async (at = [560, -1735, 0], secs = 8) => { await sim.teleport(...at, -0.12); P.y = sim.world.floor(at[0], at[1], sim.world.surface(at[0], at[1]).y + 0.3).y; view = null; sim.advance(secs); return sim.game.street.traffic.cars.length; };
+window.car = (kind, moving = 0) => {
+  const T = sim.game.street.traffic;
+  for (let tries = 0; tries < 40; tries++) {
+    const c = T.cars.filter((c) => c.live !== false && c.age > 1 && (tries % 8 === 0 || Math.hypot(c.x - P.x, c.z - P.z) < 70) && (kind === undefined || c.kind === kind) && (!moving || (moving > 0 ? c.v > 2 : c.v < 0.5))).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0];
+    if (!c) { sim.advance(1); continue; }
+    const id = c.id; P.x = c.x + 5 * Math.cos(c.yaw); P.z = c.z - 5 * Math.sin(c.yaw); P.y = c.y; P.eyeY = c.y + 1.66; P.yaw = c.yaw + 1.5; sim.advance(1 / 30); // the player stands beside it: then it is drawn in full
+    if (c.live === false || c.id !== id || Math.hypot(c.x - P.x, c.z - P.z) > 9) continue;
+    window.CAR = c; window.pivot = [c.x, c.z, c.y, c.yaw]; return `${c.kind} ${c.v.toFixed(1)} m/s after ${tries}`;
+  }
+  window.pivot = null; return 'none';
+};

@@ -4,7 +4,7 @@ import { CODE, closeUp, distant } from '../anim/folk';
 import { sway, tip } from '../anim/cut';
 import { DOING, Sketch } from '../anim/modes';
 import { Mover } from '../anim/mover';
-import { B, Body, type V3 } from '../anim/rig';
+import { B, Body, type Bone, type V3 } from '../anim/rig';
 import { Bend, bends, bent, PLAIN, SKIN } from '../anim/skin';
 import { between, cloth, fingers, head, nudge, pose, reach, type Pose, type Reach } from '../anim/solve';
 import { Held, handOf, type Prop } from './held';
@@ -294,6 +294,12 @@ class Actor {
     M.compose(V.set(p.x, p.y, p.z), Q.setFromAxisAngle(UP, p.yaw + Math.PI / 2), V2.setScalar(p.scale));
     o.position.fromArray(b.p, j * 3).applyMatrix4(M); o.quaternion.copy(Q.multiply(Q2.fromArray(b.w, j * 4))); o.scale.setScalar(p.scale);
   }
+  /** The frame of a bone, in the frame of the group. */
+  bone(p: Person, j: number, m: THREE.Matrix4) {
+    const b = this.body;
+    M.compose(V.set(p.x, p.y, p.z), Q.setFromAxisAngle(UP, p.yaw + Math.PI / 2), V2.setScalar(p.scale));
+    m.compose(V.fromArray(b.p, j * 3).applyMatrix4(M), Q.multiply(Q2.fromArray(b.w, j * 4)), V2);
+  }
 }
 const SPARE = new THREE.Object3D(), M = new THREE.Matrix4(), V = new THREE.Vector3(), V2 = new THREE.Vector3(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
 
@@ -446,6 +452,9 @@ export class People {
     near.end(); plain.end(); this.held.end();
     POOL.send();
   }
+
+  /** For something somebody wears on a bone, such as a scarf on the chest: the frame of that bone after `update`. False if they are too far away to have a pose of their own. */
+  bone(p: Person, bone: Bone, m: THREE.Matrix4) { const a = this.acts.get(p); a?.bone(p, B[bone], m); return !!a; }
 
   /** Where somebody's palm is, in the world. */
   hand(p: Person, i: 0 | 1, out = new THREE.Vector3()) {

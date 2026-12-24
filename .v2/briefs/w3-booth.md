@@ -1,6 +1,5 @@
 # Builder "booth": two secrets with your own face
 
-**Owner's wish, in our words:** a few secret quests that show ??? and are found by just playing.
 
 Two small ones that both use the player's own figure a second time. Start after `.v2/briefs/w3-kit.md`, the new bodies and `acting`.
 Read `.v2/README.md`, `docs/building.md`, `.v2/briefs/w3-kit.md`, `src/anim/body.ts` and `.v2/reports/figure-2.md`, `src/game/avatar.ts`, `src/ui/photo.ts`, `src/game/{looks,emotes}.ts`.

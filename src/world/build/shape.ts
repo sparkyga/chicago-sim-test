@@ -19,6 +19,9 @@ export class Shape {
     return this.v++;
   }
 
+  /** One corner of a grid that somebody connects through `idx`: where it is, which way it looks, colour and code. */
+  at0(p: number[], n: number[], h: number, m = 0) { return this.put(p[0], p[1], p[2], n[0], n[1], n[2], h, m); }
+
   /** Four corners, counter-clockwise from outside. */
   quad(a: number[], b: number[], c: number[], d: number[], h: number, m = 0, both = false) {
     // Cross of the diagonals, which also works when two corners coincide.
@@ -30,6 +33,13 @@ export class Shape {
     for (const p of [a, b, c, d]) this.put(p[0], p[1], p[2], nx, ny, nz, h, m);
     this.idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
     if (both) this.quad(d, c, b, a, h, m);
+  }
+
+  /** Three corners, counter-clockwise from outside. A quad with two equal corners looks the same and costs twice as much. */
+  tri(a: number[], b: number[], c: number[], h: number, m = 0) {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = c[0] - a[0], wy = c[1] - a[1], wz = c[2] - a[2], nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx, l = Math.hypot(nx, ny, nz) || 1, k = this.v;
+    for (const p of [a, b, c]) this.put(p[0], p[1], p[2], nx / l, ny / l, nz / l, h, m);
+    this.idx.push(k, k + 1, k + 2);
   }
 
   /** Box by centre and full size. `skip` may list faces to leave out: t b f k l r. */

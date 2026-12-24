@@ -32,7 +32,7 @@ export const PULL = 0.14;
 
 /** Quiet signs over the picture, all in one draw call:
  *  0 an arc beside a ball, 1 a soft shadow on the ground, 2 a thin ring on the ground, 3 a ring around a ball,
- *  4 a number in the air, 5 a number chalked on the ground, 6 a word in the air, 7 a letter chalked on the ground. */
+ *  4 a number in the air, 5 a number chalked on the ground, 5.3 the same with a dark edge, for snow, 6 a word in the air, 7 a letter chalked on the ground. */
 export class Cues {
   readonly mesh: THREE.Mesh;
   private place: THREE.Vector4[] = []; private look: THREE.Vector4[] = [];
@@ -85,8 +85,8 @@ export class Cues {
             if (i < 0.0 || i >= m) discard;
             float n = mod(floor(v.x / pow(10.0, m - 1.0 - i) + 0.001), 10.0);
             vec2 t = texture2D(uFont, vec2((n + clamp(at - i, 0.01, 0.99)) / ${MANY}.0, q.y * 0.5 + 0.5)).rg;
-            c = v.y < 0.0 ? asphalt : mix(c, gold, v.y);
-            if (k < 4.5) { c = mix(dark, c, t.r); a = max(t.g * 0.5, t.r); } else a = t.r;
+            c = v.y < 0.0 ? (k > 5.2 ? dark * 2.0 : asphalt) : mix(c, gold, v.y);
+            if (k < 4.5 || k > 5.2) { c = mix(dark, c, t.r); a = max(t.g * (k > 5.2 ? 0.66 : 0.5), t.r); } else a = t.r;
           }
           a *= v.w;
           if (a < 0.01) discard;

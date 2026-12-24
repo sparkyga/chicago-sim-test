@@ -63,7 +63,8 @@ export function kiosk(g: Game) {
 - Draw everything still in as few meshes as possible. For repeated objects (seats, trees, lamps) use one merged `Shape` or an `InstancedMesh`.
 - Free what you make: meshes under `root` are disposed by `Sites`. Give materials of your own `userData.own = true`; never dispose a shared one. Remove anything added to the scene directly in `dispose`.
 
-- Trees, street furniture and parked cars come from the map data and may stand in the way. `g.world.clearing(ring, { trees, furniture, cars })` leaves them out inside a ring of `[x, z]` corners. With `buildings` or `decks` set it also drops mapped buildings (you draw them then) or platforms and footbridges. `g.world.cut(x, z, top)` lowers a building with a wrong height. Call these when the module registers, not in `build()`.
+- Trees, street furniture and parked cars come from the map data and may stand in the way. `g.world.clearing(ring, { trees, furniture, cars })` leaves them out inside a ring of `[x, z]` corners. With `buildings` or `decks` set it also drops mapped buildings (you draw them then) or platforms and footbridges. `g.world.cut(x, z, top)` lowers a building with a wrong height, `g.world.lower(box, top)` the ground: `top(x, z)` gives its greatest height, for walls and bridges that the survey took for hills. Call these when the module registers, not in `build()`.
+- A bridge on the map is a slab with railings, on posts. To give one a shape of its own, take the slab over with `claim()` from `src/landmarks/exteriors/crossings.ts`: `g.world.level` gives it an even height along a line, `clearing` with `rails` hides its railings (they still hold people) and with `raised` it takes slivers of curb and lawn out of the road before it. `pave()` lays the approaches from the slab to the street's own curbs and paints the lines from street to street. The slab stays the floor of traffic and walkers. `tests/sim/river.sim.mjs` walks over all of them.
 - A trail or a path that leaves a bridge in a step or at a railing gets a line in `src/world/landings.ts`: the ground then rises to the deck, and the railing across the way is left out.
 - `g.world.enclose(ring, [x, z, yaw])` marks a yard or a pond nobody is to be put into, and where people are let out of it. Teleports, R, vehicles that are called and getting off them keep to it. Only for places without a gate. Call it when the module registers.
 - `src/landmarks/ice.ts` freezes the harbor beside the old angler and North Pond from December 15 to March 5. The ice is a floor like any other (class `C.ICE`). `iceAt(x, z)` gives its height, or null where there is none now; `sweep(x, z, r)` keeps a round spot free of snow; `onIce` hears when a sheet forms or melts. Another sheet is one more outline in `SHEETS`.
@@ -73,7 +74,7 @@ export function kiosk(g: Game) {
 
 ### Surfaces
 
-`M` in `src/game/art.ts` is the last argument of drawing calls: BRICK, STONE, BOARDS, CONCRETE, TILE, IVY (follows the season), FABRIC, CHAINLINK (use `solid(S, true)`), METAL (gold and bronze: what it mirrors takes its colour), CORRUGATED, LOUVER, CHECKER, POOL, FOLIAGE, SHINGLE, ROCK, MOWN, MESH (square wire, see-through like CHAINLINK), PLANKS (boards along z, BOARDS run along x); LAMP and SIGN glow at night, LIT is bright at any hour, GLASS is dark reflecting glass, GLOSS is shiny, SHOW is shiny too and stays readable at night, for what has to be seen from far away. `PANE` is the shared see-through glass material. `sign()`, `paint()` and `panel()` make lettering and artwork.
+`M` in `src/game/art.ts` is the last argument of drawing calls: BRICK, STONE, BOARDS (PLANKS run along z), CONCRETE, TILE, IVY (follows the season), FABRIC, CHAINLINK, MESH and WIRE (use `solid(S, true)`), METAL (gold and bronze: what it mirrors takes its colour), CORRUGATED, LOUVER, CHECKER, POOL, FOLIAGE, SHINGLE, ROCK, MOWN; LAMP and SIGN glow at night, LIT is bright at any hour, GLASS is dark reflecting glass, GLOSS is shiny, SHOW is shiny too and stays readable at night, for what has to be seen from far away. `PANE` is the shared see-through glass material. `sign()`, `paint()` and `panel()` make lettering and artwork.
 
 ### Light indoors
 
@@ -83,7 +84,7 @@ A closed interior needs a `Room`: `{ x, z, a, hx, hz, y0, y1, color, level, keep
 
 - `g.prompts.offer({ label, dist, act, hold? })` every frame while something can be used. The nearest offer wins and shows as "E  Label". `hold` is seconds. Offer only within about 2.5 m, and only when `!g.act`.
 - `g.ask(who, line, ['One', 'Two'])` shows a small choice and gives the index, or null if the player walks away. Keep it to four answers.
-- `g.hud.line(who, text)` for speech, `g.hud.say(text)` for a short notice, `g.hud.announce(big, small, xp)` for a title card (rare).
+- `g.hud.line(who, text)` for speech, `g.hud.say(text)` for a short notice, `g.hud.announce(big, small, xp)` for a title card (rare). Title cards wait while a small game is played; `g.hud.entitle(big, small)` is one that belongs to the game itself, such as the name of a hole.
 - `g.act = { title, keys, note, why, update, view, pose, cancel }` takes over the player: a seat, a batter's box, a train. `update` replaces walking. `keys` lists the controls; **on phones each key in it becomes a button**, so everything an act needs must be in that list and nothing may depend on a mouse click alone. Always give a way out with E, and clean up in `cancel`, which also runs on teleport.
 - On a phone the button for getting off a vehicle has its own code, `Leave`, so that it never triggers what a prompt offers. A key that was taken away (a locked phone, a call, a menu) is not a key that was let go: ask `g.input.slipped(code)` before acting on a release.
 - Input: `g.input.hit('Space')`, `held`, `eat`, `move()` for the direction keys or thumb stick, `key(code, name, label)` for the list. Left and right arrow turn the view and are not in `move()`: an act steered with A and D asks for them too. A press is seen in the next frame. Whatever goes by time subtracts `g.input.late(code)`, the seconds between the press or the release and that frame: at 30 frames a second it is up to 33 ms.
@@ -94,6 +95,7 @@ A closed interior needs a `Room`: `{ x, z, a, hx, hz, y0, y1, color, level, keep
 - When a game begins call `g.garage.makeRoom((x, z) => metres to its ground)`: a car parked there is put away. Otherwise people play through it.
 - A small game with a best result: `g.games.add({ id, name, say, low?, x, z, look?, spots?, medals?, top? })` when the module registers, `g.games.result(id, value)` at the end of a round. It handles records, XP (20 for the first round, 10 for a new best, three times a day at most; 30, 50 and 80 for each medal, once) and the journal. `top` is a fourth medal, 100 XP, that nobody hears of before reaching it.
 - At the end of a round every small game shows the same card: `card(g).show({ title, big: '17', unit: 'of 30', ...judge(g, id, 17), dots, facts, who, says })` from `src/ui/card.ts`. `judge` hands the result to `g.games` and gives the medal, the difference to the best and what the next medal asks for. The card goes away after 8 seconds or with `close()`; its keys (Space "Again", E "Leave") belong into the `keys` of the act. `art` draws a little picture of the round. A number in the `keys` of an act belongs to the act, not to the vehicles.
+- Mini golf can stand anywhere: `rounds(g, kit).add({ id, site, holes, … })` in `src/landmarks/lawn/golf.ts` gives tees, putter, the line on the felt, a look at each hole, card and stars; holes are made like those in `artgolf.ts` or `deckgolf.ts`. A full swing with any club: `pins(g, kit, stand)` in `pins.ts` is the whole game from any tee at any flags, `teeOf(g, kit)` only the swing with its camera.
 - `g.fx.burst(...)`, `g.fx.add(...)` for particles. `audio.play(name, level)`, `audio.loop(name, level)`, `audio.tone(...)`, `audio.hiss(...)`; multiply by `audio.near(x, z, range)` for sounds that belong to a place. Set a loop in every frame in which it should be heard: one that nobody has set for a quarter of a second fades out.
 - Time and weather: `g.stage.conditions` (time, cloud, rain, snow, wind, wet), `U.uNight.value` from 0 to 1, `g.live.data.cubs`.
 - `g.each.push((dt) => …)` runs every frame, everywhere, also behind the start screen and while loading. Return early when the player is far away.
@@ -119,7 +121,8 @@ Parts that shows, quests and small games share. The program says who builds what
 - `later(g, who, line, { night: true })` from `game/news.ts` for what is open but needs the dark, snow or a clear sky: it asks and changes the settings. Secrets never use it. `g.news.add({ id, ad, head })` gives the paper a small ad and a headline. Hints are there and in the journal, nowhere else.
 - `day()`, `stamp` and `since` from `core/days.ts` count real days and hours by the clock of the device. The clock of the world can stand at noon for good.
 - `seen(g, x, y, z, r)` from `game/seen.ts`: does any part of that ball show on the screen right now? Things move, come and go while it says no.
-- Clothes come with their quest: `hat`, `hair`, `tee` and `bottom` from `anim/wardrobe.ts`. Gestures: push one into `EMOTES`. Both take `need: { quest, text }`; `text: '???'` hides the name, `hush: true` keeps a gesture off the wheel until it is earned. `g.quests.complete` announces them.
+- Clothes come with their quest: `hat`, `hair`, `tee` and `bottom` from `anim/wardrobe.ts`. Gestures: push one into `EMOTES`. Both take `need: { quest, text }`, or clothes `{ count, text }` for something that is handed over before a quest is done: `count` is a key in `counts` of the save. `text: '???'` hides the name, `hush: true` keeps a gesture off the wheel until it is earned. `g.quests.complete` announces them.
+- For a moment that needs quiet and dark: `g.ambience.hush` at 1 leaves nothing but the surf, and `U.uStill` from `render/materials.ts` at 1 puts out the amber lamps that blink along the edge of the map and on the buoys. Whoever sets them sets them back, also when the act is cut short. `g.garage.lamp(true)` turns the flashlight on, as F does.
 - Every bench is a seat. `sitting(g)` from `landmarks/benches.ts` tells which one and for how long, `g.world.face(x, z, yaw)` turns one of the map, `bench(g, id, [[x, z, yaw]])` puts up another. A place where somebody already is, is not offered: `People.at(x, y, z, r)` finds whoever stands or sits at a spot.
 - A secret has `secret: true`, no pin, and a `hint` that the journal shows after `g.quests.hint(id)`, once somebody has come close.
 
@@ -232,7 +235,7 @@ There are two kinds, and neither may be mistaken for a player's avatar. The game
 - `People` (`src/render/people.ts`) draws many plain figures in two draw calls: fans, passengers, visitors, staff. Moving them is up to the caller. `folk(rnd)` makes up someone in dull, single-colour clothes. No prints, no names. `WEAR.shorts` and `WEAR.barefoot` are for the beach.
 - `Locals` (`src/game/locals.ts`) are people the player can talk to: `g.locals.add({ id, name, job, x, z, yaw, mode, folk, lines })`. They stand still, carry a small speech mark, say one line per visit and give 20 XP the first time, 5 for each new line and 5 for waving back. They never call out, follow or block the way. Nobody can walk through them; that comes by itself.
 - A local who moves about has `led: (person, dt, doing) => …`. It runs every frame while they are around and has the last word about place, direction, mode, pose and clothes; `doing` is `'talk'`, `'wave'` or null. Keep `x` and `z` of the local where the figure is, and keep the player from walking through. `then` runs after they have spoken: a prompt that begins something, such as a game. People who only belong to the picture come with `g.locals.extra({ x, y, z, folk })` and go with `dismiss`; they cost no draw call of their own. `landmarks/courts/shooter.ts` is an example of both.
-- Close up everybody walks, turns and stops with the same engine as the player. A `Person` can also get a `seat` height, a `pose` of its own (one, or one for the time), a `move` with the time in it or a `motion` that plays by itself, `bones` worked out by a game, a `style` of walking, a point to `look` at, things it `holds`, and `on` for a floor that moves. `people.hand(p, 0)` is the palm of the right hand in the world.
+- Close up everybody walks, turns and stops with the same engine as the player. A `Person` can also get a `seat` height, a `pose` of its own (one, or one for the time), a `move` with the time in it or a `motion` that plays by itself, `bones` worked out by a game, a `style` of walking, a point to `look` at, things it `holds`, and `on` for a floor that moves. `people.hand(p, 0)` is the palm of the right hand in the world, `people.bone(p, 'chest', m)` the frame of a bone, for something they wear.
 
 A move made by hand is a few key poses and a smooth way through them: `const THROW = new Keyed([{ t: -1, hip, R, L, rf, lf, … }, …])`, with 0 as the moment that counts (`src/anim/keys.ts`, examples in `src/landmarks/lawn/moves.ts`). The player and people play the same one: `avatar.update(dt, 'ride', 0, { motion: { motion: THROW, t: THROW.at(T) } })`, `person.move = { motion: THROW, t: THROW.at(T) }`. Whoever plays it decides how `T` runs: held back while a button is down, fast on the way through. Feet with the same place in neighbouring keys do not slide, and `THROW.feet` keeps them on the ground while the figure turns. `node tests/tools/strip.mjs out.png --with src/landmarks/lawn/moves.ts move:STONE` films it, and the suite `moves` checks joints and feet.
 
@@ -245,6 +248,35 @@ Which one to take for a movement:
 `Keyed` and `move` are the same code, and the top of `moves.ts` says all that a key can hold. A foot that gets a new place takes a step by itself, `late` makes a whip, `stop` holds a pose, `snap` goes straight through the moment of contact, `turn` bends single joints. `yours.faults()` names what the keys ask for and no body can do.
 
 Keep both few. One or two locals per landmark, about fifteen in the whole city. Lines are one or two short sentences: something true about the place, a hint, a bit of dry humour. First names only, never a real person.
+
+## Nobody gets stuck
+
+From every place a player can get to, on foot, swimming or with a vehicle, there is a way back by ordinary means. That is checked, so a new place has to keep to it.
+
+- **Climbing** (`src/player/climb.ts`) needs no marks. With Space, pushed against something: over railings and walls up to 1.2 m in one swing, up onto edges up to 2.4 m above the feet if a body fits there, and across thin walls of that height. Out of the water it goes by itself against any edge up to 2.7 m above it. On phones the button for jumping does it. It looks at what is solid (`solids`, buildings, the ground, floors), so anything built with `Builder` works at once.
+- What must not be climbed: a wall higher than 2.4 m, an enclosure (`enclose`: nobody climbs into one or onto its wall), or a barrier with `shut: true` in its `Seg`. An invisible barrier should be `shut`, or people climb thin air.
+- `player.climb` is what a figure needs: `kind`, `t` from 0 to 1, `from`, `to`, `edge`, `dir`, the places of `hands` and `feet` and how firmly each holds. `src/player/pose.ts` makes the pose. Look at it with `strip.mjs scene:vault`, `step`, `pull`, `over`, `out` and `ladder`.
+- **Ladders and doors** (`src/world/ladders.ts`). Along the river, the canal and the harbors ladders stand by rule wherever the wall is too high, 40 m apart. Courts and light wells whose walls nobody gets over have theirs in `public/data/ladders.bin`, and where a wall is higher than 16 m a door to the stairs, which leads to the street. A tool finds them and a player has climbed every one. A ladder whose wall is gone is left out by itself.
+- **Water.** `g.world.float(line, r, y)` lifts a mapped pier to one level (the docks lie at 0.55 m), `g.world.abut(line, r, y)` gives a path level ground up to the wall. Call both when the module registers.
+- **Enclosures** let people out: a keeper does it after four seconds. Boats, cars and aircraft that are wedged look for room by themselves after two seconds of throttle.
+
+After a change to buildings, ground, fences or a hand-built place:
+
+```bash
+node tests/sim/run.mjs free
+```
+
+It sends walkers, swimmers, boats, cars and aircraft to random places, others each time; `SIM_SEED=5` repeats a run. The whole map takes four minutes and has to end with 0 places outside enclosures. It writes a list and a map picture:
+
+```bash
+node tests/tools/sweep.mjs /tmp/sweep/a --phases scan,flood,try,sum
+```
+
+If places are left that a ladder can solve, the first line adds them to the list, then run the sweep again:
+
+```bash
+node tests/tools/sweep.mjs /tmp/sweep/a --phases ladders,keep --add
+```
 
 ## Bodies and movement
 
@@ -306,7 +338,7 @@ The suites `border` (what stands there, who gets past), `over-land`, `over-gates
 
 - Front gardens, fences, back yards, tree pits and small plants (`src/world/build/yards.ts`, `sprigs.ts`) grow by rule on every lawn, bed, meadow and pond of the map, and mapped gardens come from `public/data/green.bin` (`pipeline/build_green.py`). They keep out of every ring that `clearing` empties of trees, furniture, buildings or doors, out of every `enclose`d yard and off the way to front doors, and small plants do not grow under a floor of `Floors`. So give a hand-made place on a lawn its `clearing`, or a hedge may run through it.
 - Trees: `g.world.grove.kinds(key)` has the species of the trees of a block (`T` in `src/render/species.ts`), `tones(key)` a number of each tree's own; both come from the place and the measures of the tree and are the same for its distant stand-in. `boughs(kind, tone, n)` gives places on its limbs for lights or birds. Leaves, blossoms, fall colours and bare weeks of every tree and herb are rows of one table in `species.ts`: a date and what it looks like then.
-- Snow lies as a blanket over soft ground: `g.world.snow(x, z)` is how deep one stands in it. `U.uSnow` says how much is covered, `U.uDeep` how deep it is in metres, `U.uIce` how far the shore is frozen.
+- Snow lies as a blanket over soft ground: `g.world.snow(x, z)` is how deep one stands in it. What you build flat on a lawn, such as a lane or a mat, gets buried: `clearing(ring, { trees: false, furniture: false, cars: false, swept: true })` keeps the blanket off a convex ring, `plants: true` instead of `swept` keeps yards and small plants off any ring. `U.uSnow` says how much is covered, `U.uDeep` how deep it is in metres, `U.uIce` how far the shore is frozen.
 
 ## Budgets
 
@@ -401,6 +433,8 @@ node trailer/cut.cjs
 - A frame may have dt = 0. Return early.
 - The ground class under a custom building is PLAZA, and its height follows the ground outside. Read `g.world.surface(x, z).y`.
 - `quad` with a wrong winding is invisible from outside. Check both sides.
+- Shadows begin about 30 cm above the ground, so something low that lies there seems to hover. `shade()` from `landmarks/bottle/glass.ts` is a soft dark spot to put under it.
+- Snow settles on everything made with `solid`, also on what somebody holds in their hands. `SWEPT` from `landmarks/lawn/kit.ts` is the same material without it. The figure itself has none.
 - Two surfaces in the same plane flicker. Keep 2 to 3 cm between them, more when seen from far away.
 - In shader strings `#include` must stand on its own line. Materials that differ need different cache keys (`name`).
 - Never delete or rebuild `public/data` while a dev server is running.

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { audio } from '../../core/audio';
 import { M } from '../../game/art';
+import { around, canopy, crook, repaint, ways } from './blueline';
 import type { Gap } from '../../game/builder';
 import type { Game } from '../../game/game';
 import type { Built } from '../../game/sites';
@@ -162,10 +163,12 @@ export class Station {
     });
     own?.stairs(L, this);
     yield false;
-    for (const [i, p] of plan.plats.entries()) { this.platform(B, p); yield false; if (own) own.canopy(L, this, p); else this.canopy(B, p); yield false; if (own) { own.names(L, S, this, p); this.boards(B, S, p, i); } else this.names(B, S, p, i); yield false; }
+    for (const [i, p] of plan.plats.entries()) { this.platform(B, p); yield false; if (own) own.canopy(L, this, p); else if (plan.blue) canopy(B, this, p); else this.canopy(B, p); yield false; if (own) { own.names(L, S, this, p); this.boards(B, S, p, i); } else this.names(B, S, p, i); yield false; }
+    if (plan.blue) ways(B, this);
     B.guard();
     yield true;
     if (own) own.house(L, S, this, G); else this.house(B, S, G);
+    if (plan.blue) around(B, S, this, G);
     yield false;
     this.hard = { solids: B.solids, floors: B.floors };
     // Light on the platforms at night.
@@ -175,6 +178,7 @@ export class Station {
       // Just inside the glass: panes on the very edge would flicker between lit and dark.
       { x: hx, z: hz, a: plan.a, hx: (h[1] - h[0]) / 2 - 0.06, hz: (h[3] - h[2]) / 2 - 0.06, y0: G - 0.3, y1: G + 3.7, color: 0xffeed2, level: 0.3, keep: plan.house.hall ? 0.9 : 0.55 },
     ];
+    if (plan.blue) repaint(B, plan.blue);
     if (own) pads.splice(0, 2, ...own.rooms(this, G));
     const extra = B.meshes(S), root = B.group(...extra), lod = B.lod();
     return { root, rooms: pads, update: (_, d) => { lod?.(d); const n = U.uNight.value; pads.forEach((r, i) => { r.level = i ? 0.22 + 0.42 * n : 0.62 * n; }); for (const m of extra) m.visible = d < 260; } };
@@ -199,6 +203,7 @@ export class Station {
     plan.plats.forEach((p, i) => this.gantry(B, p, i, 6.4, (x, y, z, w) => { for (const e of [1, -1]) boards.sheet.hang(boards.cells[i], x + e * 0.06, y, z, e, 0, w, w * 0.189); B.draw.box(x, y, z, 0.1, w * 0.189 + 0.066, w + 0.1, 0x14181a); }));
     boards.mesh = boards.sheet.mesh(1);
     const heat = heatMesh(warm, 0, 0, 0), left = warm.map(() => 0), lamp: Room[] = warm.map((w) => { const [a, b, c, d] = w.box, [x, z] = this.world((a + b) / 2, (c + d) / 2); return { x, z, a: plan.a, hx: (b - a) / 2 + 0.1, hz: (d - c) / 2 + 0.25, y0: w.y - 0.1, y1: w.y + 2.4, color: 0xffa55c, level: 0.4, keep: 0.92 }; });
+    if (plan.blue) repaint(B, plan.blue);
     const extra = [...B.meshes(), boards.mesh, ...heat], root = B.group(...extra);
     root.children[0].castShadow = false;
     B.floors.tri.push(...hard.floors.tri); B.floors.flights.push(...hard.floors.flights);
@@ -394,6 +399,7 @@ export class Station {
       if (under(x) || p.roofs.some(([a, b]) => x > a - 2 && x < b + 2) || Math.abs(x - box) < 2.6) continue;
       const [a, b] = this.span(p, x), z = island ? (a + b) / 2 : p.lo !== undefined ? Math.min(b - 0.3, a + 4) : Math.max(a + 0.3, b - 4), y = this.height(p, x, z);
       if (p.holes?.some((h) => x > h[0] - 0.5 && x < h[1] + 0.5 && z > h[2] - 0.4 && z < h[3] + 0.4) || B.mouths.some((m) => x > m[0] - 0.4 && x < m[1] + 0.4 && z > m[2] - 0.4 && z < m[3] + 0.4)) continue;
+      if (this.plan.blue === 'damen') { crook(B, x, y, z, island ? [1, -1] : [p.lo !== undefined ? -1 : 1]); continue; }
       D.cyl(x, z, y, y + 3.7, 0.07, 0.05, 6, B.bars, 0, false); B.post(x, z, 0.08, y, y + 3.7);
       for (const e of island ? [1, -1] : [p.lo !== undefined ? -1 : 1]) { D.beam([x, y + 3.6, z], [x, y + 3.75, z + e * 0.8], 0.05, B.bars); D.box(x, y + 3.74, z + e * 1.0, 0.24, 0.07, 0.6, 0xf6efdd, M.LAMP); }
     }
@@ -558,6 +564,8 @@ export function clearStation(g: Game, st: Station) {
   W.clearing(ground(st, [from - 2, to + 2, -13, 13.5]), { furniture: false, cars: false });
   const boxes: Box[] = [plan.house.box, ...plan.yard];
   for (const s of plan.stairs) for (const f of s.up) boxes.push([Math.min(f[0], f[3]) - 0.5, Math.max(f[0], f[3]) + 0.5, Math.min(f[1], f[4]) - 1.3, Math.max(f[1], f[4]) + 1.3]);
+  if (plan.blue === 'western') boxes.push([63.3, 77, 2.4, 6.4], [74, 88, 4, 18.5]);
+  if (plan.blue === 'damen') W.clearing(ground(st, [38, 41, -10.5, -7.5]), { trees: false, furniture: false, cars: false, buildings: true });
   for (const b of boxes) W.clearing(ground(st, [b[0] - 0.6, b[1] + 0.6, b[2] - 0.6, b[3] + 0.6]), { trees: true, furniture: plan.house.hall ? false : true, cars: true });
 }
 
