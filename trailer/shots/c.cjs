@@ -159,7 +159,7 @@ module.exports = [
       await this.till(() => this.peek().state === 'roll' || Math.hypot(this.peek().x - q.x, this.peek().z - q.z) > 0.02, null, 3); this.ball = sim.stage.scene.children.find((o) => o.name === 'lawn-ball'); const b = this.ball.position; this.v = [-Math.sin(P.yaw), -Math.cos(P.yaw)];
       const left = () => course.ahead(h, this.peek().x, this.peek().z).left; let tick = 0; await this.till(() => { if (tick++ % 12 === 0) this.note(left(), this.peek().state); return left() < this.LEFT; }, () => this.lens(), 9); this.note(left());
     },
-    LEFT: 2.6, // metres to the cup when the shot begins: the ball drops at 1.4 s
+    LEFT: 1.9, // metres to the cup when the shot begins: the ball drops at 1.4 s
     frame(t) { const s = this.peek().state; if (s !== this.was) { this.was = s; this.note(s, t); } },
     /** Behind the ball, turning with it. */
     lens() { const b = this.ball.position, v = this.v; if (this.old) { const dx = b.x - this.old[0], dz = b.z - this.old[1], l = Math.hypot(dx, dz); if (l > 0.004) { v[0] += (dx / l - v[0]) * 0.2; v[1] += (dz / l - v[1]) * 0.2; } } this.old = [b.x, b.z]; return this.soft([b.x, b.y, b.z], 0.5); },
@@ -169,7 +169,7 @@ module.exports = [
   { ...play, id: '505-dogs', date: '2026-06-20T17:50:00-05:00', empty: true,
     async setup() {
       await R.go(1500, 420, 0); await this.luck(55); const A = sim.game.animals, P = sim.player, ok = (d) => { const v = Math.hypot(d.vx, d.vz), x = d.c.p[0] - P.x, z = d.c.p[2] - P.z; return !d.post && v > 0.6 && d.mind !== 'sniff' && Math.hypot(x, z) < 60; }; let tick = 0;
-      await this.till(() => { if (tick++ % 300 === 0) this.note(A.dogs.all.map((d) => [d.kind, +Math.hypot(d.vx, d.vz).toFixed(2), d.mind, Math.round(d.c.p[0]), Math.round(d.c.p[2])]), sim.game.street.walkers.all.length); this.d = A.dogs.all.find(ok); return this.d; }, null, 70); const d = this.d, l = Math.hypot(d.vx, d.vz), f = (this.f = [d.vx / l, d.vz / l]); this.p = [...d.c.p.slice(0, 3)]; this.v = l; this.note(d.kind, this.p, f, l, A.dogs.all.length);
+      await this.till(() => { if (tick++ % 300 === 0) this.note(A.dogs.all.map((d) => [d.kind, +Math.hypot(d.vx, d.vz).toFixed(2), d.mind, Math.round(d.c.p[0]), Math.round(d.c.p[2])]), sim.game.street.walkers.all.length); this.d = A.dogs.all.find(ok); return this.d; }, null, 70); let d = this.d, l = Math.hypot(d.vx, d.vz), f = [d.vx / l, d.vz / l]; this.stand(d.c.p[0] + f[0] * 11, d.c.p[2] + f[1] * 11, 0); /* dogs are only drawn near the player, who stands behind the lens */ await this.run(0.6); l = Math.hypot(d.vx, d.vz); f = this.f = [d.vx / l, d.vz / l]; this.p = [...d.c.p.slice(0, 3)]; this.v = l; this.note(d.kind, this.p, f, l, A.dogs.all.length);
     },
     camera(t) { const [x, y, z] = this.p, f = this.f, r = [-f[1], f[0]], d = this.d.c.p, a = this.v * 1.5 + 0.75, p = (u, v, h) => [x + f[0] * u + r[0] * v, sim.world.surface(x + f[0] * u, z + f[1] * u).y + h, z + f[1] * u + r[1] * v], q = this.soft([d[0], d[1], d[2]], 0.3); this.see(p(a, 0.62 - 0.12 * t, 0.34), [q[0], q[1] + 0.42, q[2]], 50); } },
 
