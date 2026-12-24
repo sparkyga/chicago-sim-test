@@ -94,8 +94,8 @@ export class Shape {
     for (let i = 0; i < 4; i++) { const [p, q] = [K[i], K[(i + 1) % 4]]; this.quad(c(a, q[0], q[1]), c(a, p[0], p[1]), c(b, p[0], p[1]), c(b, q[0], q[1]), h, m); }
   }
 
-  /** Round tube through points, with a radius at each (a number, or [across, up]). */
-  tube(pts: number[][], radii: (number | [number, number])[], n: number, h: number, m = 0, caps = true) {
+  /** Round tube through points, with a radius at each (a number, or [across, up]). With `arc` only that part of the way round, in radians: a trough. */
+  tube(pts: number[][], radii: (number | [number, number])[], n: number, h: number, m = 0, caps = true, arc: [number, number] = [0, Math.PI * 2]) {
     const k = this.v, N = pts.length, dirs: number[][] = [];
     for (let i = 0; i < N; i++) {
       const a = pts[Math.max(0, i - 1)], b = pts[Math.min(N - 1, i + 1)], d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(d[0], d[1], d[2]) || 1;
@@ -116,7 +116,7 @@ export class Shape {
       const [s, t] = frames[i], r = radii[i], [ra, rb] = typeof r === 'number' ? [r, r] : r, j = Math.min(N - 1, i + 1), p = Math.max(0, i - 1), q = radii[j], w = radii[p];
       const slope = -((typeof q === 'number' ? q : q[0]) - (typeof w === 'number' ? w : w[0])) / (Math.hypot(pts[j][0] - pts[p][0], pts[j][1] - pts[p][1], pts[j][2] - pts[p][2]) || 1);
       for (let e = 0; e <= n; e++) {
-        const a = (e / n) * Math.PI * 2, c = Math.cos(a), z = Math.sin(a), P = [0, 1, 2].map((v) => pts[i][v] + s[v] * c * ra + t[v] * z * rb), M = [0, 1, 2].map((v) => s[v] * c * rb + t[v] * z * ra + dirs[i][v] * slope * Math.min(ra, rb)), l = Math.hypot(M[0], M[1], M[2]) || 1;
+        const a = arc[0] + (e / n) * (arc[1] - arc[0]), c = Math.cos(a), z = Math.sin(a), P = [0, 1, 2].map((v) => pts[i][v] + s[v] * c * ra + t[v] * z * rb), M = [0, 1, 2].map((v) => s[v] * c * rb + t[v] * z * ra + dirs[i][v] * slope * Math.min(ra, rb)), l = Math.hypot(M[0], M[1], M[2]) || 1;
         this.put(P[0], P[1], P[2], M[0] / l, M[1] / l, M[2] / l, h, m);
         if (i && e) { const o = k + i * (n + 1) + e, b = o - n - 1; this.idx.push(b - 1, o - 1, o, b - 1, o, b); }
       }

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Shape } from '../world/build/shape';
+import type { Air } from './seaplane';
 import { drawFlag, paint, panel, sign, solid } from './art';
 
 /** Alpha codes understood by the prop material. */
@@ -15,11 +16,13 @@ export interface Model {
   crank?: THREE.Object3D;
   flames: THREE.Object3D[];
   legs: THREE.Object3D[];
+  /** Moving parts of the seaplane. */
+  air?: Air;
 }
-const blank = (): Model => ({ root: new THREE.Group(), wheels: [], steer: [], spin: [], flames: [], legs: [] });
+export const blank = (): Model => ({ root: new THREE.Group(), wheels: [], steer: [], spin: [], flames: [], legs: [] });
 
 /** Put a finished shape into a pivot at (x, y, z). Shape points are relative to the pivot. */
-function part(parent: THREE.Object3D, S: Shape, x = 0, y = 0, z = 0) {
+export function part(parent: THREE.Object3D, S: Shape, x = 0, y = 0, z = 0) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   g.add(solid(S));
@@ -320,15 +323,6 @@ export function jetpack(): Model {
     S.tube([[-0.06, 0.2, s * 1.05], [0.1, 0.23, s * 1.1], [0.17, 0.05, s * 1.05], [0.1, -0.2, s * 1.1]], [0.018, 0.02, 0.02, 0.018], 5, 0x3a3f42);
   }
   S.box(-0.1, 0.02, 0, 0.1, 0.36, 0.2, DARK); S.box(-0.22, 0.14, 0, 0.05, 0.05, 0.05, 0x66e0ff, GLOW);
-  m.root.add(solid(S));
-  return m;
-}
-
-/** Aerobatic biplane on floats. */
-export function plane(): Model {
-  const m = blank(), S = new Shape();
-  S.box(0, 1.9, 0, 6, 0.8, 0.8, RED, GLOSS); S.box(0.3, 2.9, 0, 1.1, 0.08, 8.5, WHITE, GLOSS); S.box(0.1, 1.5, 0, 1.1, 0.08, 8.1, WHITE, GLOSS);
-  for (const s of [1.15, -1.15]) S.box(0.2, 0.2, s, 5.6, 0.5, 0.6, WHITE, GLOSS);
   m.root.add(solid(S));
   return m;
 }

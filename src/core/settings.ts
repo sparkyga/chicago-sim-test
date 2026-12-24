@@ -2,6 +2,8 @@
 export interface Settings {
   sensitivity: number;
   invertY: boolean;
+  /** The seaplane flies where the mouse looks. Off: the mouse only looks around. */
+  flyByMouse: boolean;
   fov: number;
   /** Radius of full-detail chunks in metres. */
   viewRadius: number;
@@ -25,6 +27,7 @@ export interface Settings {
 export const DEFAULTS: Settings = {
   sensitivity: 1,
   invertY: false,
+  flyByMouse: true,
   fov: 72,
   viewRadius: 560,
   shadows: true,

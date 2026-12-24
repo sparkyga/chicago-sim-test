@@ -51,9 +51,17 @@ export class Flight {
   /** Stick to the right, stick back, pedals: -1 to 1, for rudders and hands. */
   readonly stick = { roll: 0, pull: 0, yaw: 0 };
   smoke = false;
+  /** Only for the picture (seaplane.ts): 1 when it turns about its middle, how deep it floats, how fast the propeller turns. */
+  turnOver = 0; draft = 0; rev = 0;
+  /** Set when it was put somewhere: the view starts afresh. */
+  fresh = true;
+  /** Metres a second up or down. */
+  get rise() { return this.m.vy; }
   readonly news: News[] = [];
   private hand = 0; private lever2 = 0;
   private dazed = 0;
+  /** Too slow: the nose is down until it flies again. */
+  private nod = false;
   private side = 1;
   private was = false;
   private t = Math.random() * 20;
@@ -66,12 +74,12 @@ export class Flight {
   /** Start over, on the water. */
   reset() {
     this.v = this.lever = this.turn = this.climb = this.heave = this.sag = this.load = this.nose = this.slip = this.hand = this.lever2 = this.dazed = this.away = this.over = 0;
-    this.aimYaw = this.aimPitch = null; this.trick = null; this.hold = this.m.y; this.was = false; this.free = [this.m.x, this.m.y, this.m.z]; this.news.length = 0;
+    this.aimYaw = this.aimPitch = null; this.trick = null; this.hold = this.m.y; this.was = false; this.fresh = true; this.stuck = 0; this.nod = false; this.free = [this.m.x, this.m.y, this.m.z]; this.news.length = 0;
     Object.assign(this.stick, { roll: 0, pull: 0, yaw: 0 });
   }
 
   /** Put it into the air, already flying. */
-  launch(v: number, pitch = 0) { this.reset(); this.v = v; this.lever = V.cruise; this.m.pitch = pitch; this.m.grounded = false; }
+  launch(v: number, pitch = 0) { this.reset(); this.v = v; this.lever = V.cruise; this.m.pitch = pitch; this.m.grounded = false; this.turnOver = 1; this.rev = 0.8; }
 
   /** Tightest turn at a speed, in rad/s. */
   static turnAt(v: number) { return Math.min(TURN, PULL / Math.max(1, v)) * clamp((v - 17) / 11, 0.2, 1); }
@@ -80,7 +88,7 @@ export class Flight {
     const m = this.m;
     // The mouse says where to; a key or a thumb takes over from it.
     if (q.look && (q.look[0] || q.look[1]) && !this.trick) {
-      if (q.look[0]) this.aimYaw = (this.aimYaw ?? m.yaw + this.turn * 0.15) + q.look[0];
+      if (q.look[0]) this.aimYaw = m.yaw + clamp(wrap((this.aimYaw ?? m.yaw + this.turn * 0.15) + q.look[0] - m.yaw), -2.5, 2.5);
       if (q.look[1]) this.aimPitch = clamp((this.aimPitch ?? (Math.abs(m.pitch) < 0.05 ? 0 : m.pitch)) + q.look[1], -1.25, 1.25);
     }
     if (Math.abs(q.side) > 0.05) this.aimYaw = null;
@@ -100,7 +108,7 @@ export class Flight {
     const T = this.trick, m = this.m;
     // A second press at the top of a loop rolls out of it, the other way round.
     if (T?.kind === 'loop' && m.pitch > 2.2 && m.pitch < 4.1) { this.flip(); this.trick = null; this.tell('half'); this.hold = m.y; return; }
-    if (T || this.sag > 0.4) return;
+    if (T || this.nod) return;
     if (Math.abs(q.side) > 0.2) this.side = -Math.sign(q.side); else if (Math.abs(this.turn) > 0.25) this.side = -Math.sign(this.turn);
     const kind: Trick = q.up > 0.4 ? 'loop' : q.up < -0.4 ? 'over' : 'edge';
     this.trick = { kind, t: 0, side: this.side, held: true, there: false };
@@ -148,7 +156,7 @@ export class Flight {
       if (path > 0) path *= thin; else if (m.y > this.top) path = -0.05;
       m.capped = path > 0 && thin < 0.25 || q.up > 0 && thin < 0.25;
       if (!T || T.kind === 'over') path = Math.max(path, this.flare(down, free));
-      path -= this.sag * 0.55;
+      if (this.nod) path = Math.max(-0.42, this.flare(true, null)); else path -= this.sag * 0.3;
       const rate = Math.min(1.5, (PULL * 0.95) / Math.max(20, this.v)), to = clamp(3.6 * (path - m.pitch), -rate, rate);
       this.climb += (to - this.climb) * ease(8, h);
       m.pitch += this.climb * h;
@@ -165,8 +173,8 @@ export class Flight {
     this.v = Math.max(9, this.v);
 
     // Too slow: it sinks and drops its nose until it has its speed back.
-    const low = clamp((V.stall - this.v) / 7, 0, 1);
-    if (low > 0.35 && this.sag <= 0.35) this.tell('stall');
+    const low = T?.kind === 'loop' ? 0 : this.nod ? 0.6 : clamp((V.stall - this.v) / 7, 0, 1);
+    if (!this.nod && low > 0.11 && !T) { this.nod = true; this.aimPitch = null; this.tell('stall'); } else if (this.nod && (this.v > 31 || T)) { this.nod = false; this.hold = m.y - 4; }
     this.sag += (low - this.sag) * ease(low > this.sag ? 3.2 : 1.8, h);
     const sink = -8 * this.sag - (T?.kind === 'edge' && T.t > 0.9 ? clamp((58 - this.v) / 14, 0, 1) * 3.4 : 0);
     this.heave += this.heave > sink ? Math.max(sink - this.heave, -8 * h) : Math.min(sink - this.heave, 9 * h);
