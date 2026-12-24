@@ -218,6 +218,10 @@ export class Garage {
   }
   private unsolid() { if (this.solid) this.world.collision.remove({ prisms: [this.solid], segs: [], posts: [] }); this.solid = null; }
 
+  /** For the beginning of a game: a vehicle parked where people will stand, run or throw is put away, and so is what the player still sits in or wears.
+   *  `gap` gives the metres from a point to that ground, 0 or less inside it. */
+  makeRoom(gap: (x: number, z: number, y: number) => number) { const v = this.current; if (v && (this.riding || gap(v.x, v.z, v.y) < Math.max(...v.def.off) + v.def.r + 0.3)) this.retire(); }
+
   /** Remove the current vehicle with a small puff. */
   retire(instant = false) {
     const v = this.current;
