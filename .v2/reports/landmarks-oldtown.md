@@ -68,7 +68,7 @@ Full run on `696009d`, with the common branch of 07:00 UTC in it (trees, gardens
 - The eighth, `skyline`, is mine: see "Cost".
 - When everything ran at once on four cores, eight more suites failed or crashed: `batting`, `courts`, `continue`, `sidewalk`, `terrain`, `green`, `fishing` and `benches`. The first seven passed alone, on my state. `benches` was a real fault: a clearing at the student center had swallowed a mapped bench. It is back, 14 of 14.
 
-After the last merges my tree is the common branch of 08:39 UTC plus this report, its pictures and a faster check, so whatever is red there is red on the common branch. Around my work: `exteriors` 22 of 22, `fit` 23 of 23, `places` 5 of 5, `trains-cost` 3 of 3, headless `stoops`, `fronts`, `city`, `visit`, `people`, `pins`, `grid`, `kit` and `halls` all passed. Red, and not from here: `skyline` (209,490 triangles round the Hamilton statue, 46 draw calls at the Cortland Street bridge), `trains` (a door gap of 13 cm), headless `benches` (26 benches where nobody gets) and `green` (yards that reach onto the new streets).
+After the last merges my tree is the common branch as of `17e170c4` (09:10 UTC) plus this report, its pictures and a faster check, so whatever is red there is red on the common branch. Around my work: `exteriors` 23 of 23, headless `stoops`, `fronts`, `city` and `pins` passed on that state; `fit`, `places`, `trains-cost`, `visit`, `people`, `grid`, `kit` and `halls` passed one or two merges earlier. Red, and not from here: `skyline` (in the park, see "Cost"), `trains` (a door gap of 13 cm), headless `benches` (eight left out, on The 606 and in the zoo) and `green` (yards that reach onto the new streets; one merge earlier).
 
 New checks: light pools only after dark; houses stay in the picture while they are built again; the red maple on Dearborn is bare in winter; trees planted by a landmark come and go with it (all in `exteriors`). Headless suite `stoops`, 5 of 5: steps and thresholds of nine doors, nobody walks through the walls, drawn paving carries, nineteen chimneys.
 
@@ -78,17 +78,15 @@ By eye: 32 fixed views after the last three merges, twelve places in deep snow, 
 
 ## Cost
 
-Quiet machine, one group each. Budget: 150,000 triangles, 40 draw calls, 25 ms to build, 1 ms to update.
+Measured on `38cdd3a`, quiet machine, one group each. Budget: 150,000 triangles, 40 draw calls, 25 ms to build, 1 ms to update.
 
 - Largest: St. Michael 31,956 triangles, Second City 25,870, Archbishop's House 20,640, Germania Club 20,218, Fifteen Fifty 19,294, Ambassador 19,050. The median of my 28 groups is 11,100. Two to five draw calls each.
 - Built in 0.3 to 12.7 ms, updated in at most 0.02 ms.
 - The seven groups round the Latin School were cut from 125,846 to 97,400 triangles, Second City from 33,052 to 25,870. In 24 pictures before and after, at most 1.2 % of the pixels changed: edges of window bars and hedges, the shade of a curtain.
 
-**`skyline` adds up all groups within 300 metres.** Its limits were 40,000 triangles and 12 draw calls, from the time when exteriors were signs and statues. The corner of Clark and North Avenue has 138,690 and 32. I left the check alone. With landmarks-west its limits went up to the budget of `docs/building.md` (150,000 and 40), and this corner is inside them.
+**`skyline` adds up all groups within 300 metres.** Its limits were 40,000 triangles and 12 draw calls, from the time when exteriors were signs and statues, and my corner of Clark and North Avenue broke them with 138,690 and 32. I left the check alone. With landmarks-west and landmarks-north it now has the budget of `docs/building.md` (150,000 and 40) and counts what is really drawn, because the kit leaves out pieces narrower than a pixel and a half. That way the fullest of my places is Fifteen Fifty with 66,358 triangles, and the most draw calls are 28, at the Middle School. The check is red at the moment, but in the park: 300,665 triangles round the reeds of South Pond, 78 draw calls at the zoo.
 
-landmarks-north solves the same problem at the root: its kit does not draw pieces narrower than a pixel and a half, and its version of the check keeps 40,000 and 12 but counts only what is drawn. I tried my work on it in a scratch merge: 60,421 triangles and 27 draw calls at the fullest place. So its kit is worth having, and its limits would be red here. 75,000 and 30 would hold.
-
-What a whole picture costs at that corner, shadows included: 1.75 million triangles in 183 draw calls on a desktop, 1.44 million in 158 at the size of a phone. The exteriors are 419,000 and 340,000 of them, and 149,000 and 101,000 with the kit of landmarks-north.
+What a whole picture costs at that corner, shadows included: 1.49 million triangles in 197 draw calls on a desktop, 1.20 million in 169 at the size of a phone. The exteriors are 184,000 and 134,000 of them.
 
 ## What is wrong or approximate (for LOG.md)
 
