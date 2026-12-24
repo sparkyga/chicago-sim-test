@@ -1,10 +1,10 @@
 import { inRing } from '../world/collision';
+import { numbers } from './grid';
 
 export interface Route { line: string; to: string; color: string; step: number; p: number[]; stops: [string, number][] }
 interface NamesFile {
   hoods: { n: string; at: [number, number]; r: number[][] }[];
   streets: { names: string[]; lines: number[][] };
-  addr: { W: [number, number, number]; N: [number, number, number] };
   trains: Route[];
 }
 export interface Hood { name: string; x: number; z: number; rings: Float32Array[] }
@@ -37,8 +37,6 @@ export class Atlas {
   readonly ew: boolean[];
   /** Total mapped length of each street in metres. */
   readonly length: number[];
-  private W: number[];
-  private N: number[];
   private grid = new Map<number, number[]>(); // line, first point index pairs
 
   constructor(d: NamesFile) {
@@ -52,8 +50,6 @@ export class Atlas {
     }
     this.names = d.streets.names;
     this.lines = d.streets.lines;
-    this.W = d.addr.W;
-    this.N = d.addr.N;
     const dx = new Float64Array(this.names.length), dz = new Float64Array(this.names.length);
     this.length = this.names.map(() => 0);
     this.lines.forEach((l, k) => {
@@ -118,17 +114,35 @@ export class Atlas {
   }
 
   /** Address numbers at a point: west (negative means east) and north. */
-  numbers(x: number, z: number) {
-    const f = (a: number[]) => a[0] + a[1] * x + a[2] * z;
-    return { w: f(this.W), n: f(this.N) };
-  }
+  numbers(x: number, z: number) { return numbers(x, z); }
 
   /** "W North Ave" and its number at this point. */
   label(s: number, x: number, z: number): { name: string; number: number; side: string } {
     const { w, n } = this.numbers(x, z), t = this.names[s];
     if (PLAIN.test(t)) return { name: t, number: 0, side: '' };
     const side = this.ew[s] ? (w < 0 ? 'E' : 'W') : 'N';
-    return { name: `${side} ${t}`, number: Math.max(1, Math.round(Math.abs(this.ew[s] ? w : n))), side };
+    return { name: `${side} ${t}`, number: this.door(s, x, z, Math.abs(this.ew[s] ? w : n)), side };
+  }
+  /** A number that can be on a door: even on the north and west sides of a street, odd on the others. */
+  private door(s: number, x: number, z: number, v: number) {
+    let a = Math.round(v);
+    if (a % 100 > 66) a += 100 - (a % 100); // the corner of the next block
+    const q = this.foot(s, x, z), even = !q || (this.ew[s] ? z < q[1] : x < q[0]);
+    return Math.max(1, (a % 2 === 0) === even ? a : a + 1);
+  }
+  /** The point of a street nearest to a point close by. */
+  private foot(s: number, x: number, z: number): [number, number] | null {
+    let bd = 90 * 90, best: [number, number] | null = null;
+    for (let p = Math.floor((x - 90) / CELL); p <= Math.floor((x + 90) / CELL); p++) for (let q = Math.floor((z - 90) / CELL); q <= Math.floor((z + 90) / CELL); q++) {
+      const c = this.grid.get(key(p, q));
+      if (c) for (let k = 0; k < c.length; k += 2) {
+        const l = this.lines[c[k]], i = c[k + 1];
+        if (l[0] !== s) continue;
+        const ex = l[i + 2] - l[i], ez = l[i + 3] - l[i + 1], t = Math.max(0, Math.min(1, ((x - l[i]) * ex + (z - l[i + 1]) * ez) / (ex * ex + ez * ez || 1))), u = l[i] + ex * t, v = l[i + 1] + ez * t, d = (x - u) ** 2 + (z - v) ** 2;
+        if (d < bd) { bd = d; best = [u, v]; }
+      }
+    }
+    return best;
   }
 
   /** Short description of a point, such as "1958 W North Ave, Wicker Park". */
@@ -161,7 +175,11 @@ export class Atlas {
     let best: [number, number] | null = null, err = 60;
     for (const l of this.lines) if (l[0] === s) for (let i = 1; i + 3 < l.length; i += 2) {
       const a = v(l[i], l[i + 1]), b = v(l[i + 2], l[i + 3]), t = Math.max(0, Math.min(1, (want - a) / (b - a || 1))), e = Math.abs(a + (b - a) * t - want);
-      if (e < err) { err = e; best = [l[i] + (l[i + 2] - l[i]) * t, l[i + 1] + (l[i + 3] - l[i + 1]) * t]; }
+      if (e < err) {
+        // On the sidewalk of its side of the street: even numbers north and west, odd ones south and east.
+        const dx = l[i + 2] - l[i], dz = l[i + 3] - l[i + 1], L = Math.hypot(dx, dz) || 1, even = num % 2 === 0, k = ((this.ew[s] ? (dx > 0) === even : (dz < 0) === even) ? 1 : -1) * 11;
+        err = e; best = [l[i] + dx * t + (dz / L) * k, l[i + 1] + dz * t - (dx / L) * k];
+      }
     }
     return best;
   }
