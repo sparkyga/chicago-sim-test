@@ -97,7 +97,7 @@ function greens(k: Kit, x0: number, z0: number, fine: boolean) {
     }
   }); }
   if (!P.size) return;
-  const m = P.mesh(), near = W.lite ? 32 : 55; k.extra.push(m); k.each.push((_, d) => { m.visible = fine ? d < near : d >= near && d < 145; });
+  const near = W.lite ? 32 : 55; k.patch(P.mesh(), fine ? 0 : near, fine ? near : 145);
 }
 
 /** The part of a yard that hooves and paws have worn bare: its outline, drawn in by one to four metres, now more, now less. */
@@ -130,7 +130,7 @@ export function zooGrounds(g: Game) {
     for (const [a, b] of bowls) bowl(p, a - k.x, b - k.z);
     for (const fine of [true, false]) {
       const P = new Meadow(k.x, k.y, k.z, first * 13 + 1, !fine); beds.forEach((r, i) => fill(k, r, P, first + i)); bowls.forEach(([a, b], i) => bouquet(k, a, b, P, first + i)); for (const [a, y, b] of STEPS) if (Math.abs(a - x) < 40) bouquet(k, a, b, P, Math.round(a + b), y);
-      const m = P.mesh(); k.extra.push(m); k.each.push((_, d) => { m.visible = fine ? d < near : d >= near && d < 150; });
+      k.patch(P.mesh(), fine ? 0 : near, fine ? near : 150);
     }
   });
   plant('E', 1393, -204, MALL.slice(0, 3), BOWLS.filter(([x]) => x > 1375), 0); plant('W', 1355, -205, MALL.slice(3), BOWLS.filter(([x]) => x > 1335 && x <= 1375), 3); plant('P', 1297, -208, BEDS, BOWLS.filter(([x]) => x <= 1335), 5);

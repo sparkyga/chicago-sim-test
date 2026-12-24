@@ -34,6 +34,8 @@ export class LiveWidget {
   private wind = el('span'); private arrow: SVGElement; private windT = el('span'); private air = el('span'); private waves = el('span');
   private cubs = el('div', 'cubs'); private tag = el('div', 'tag');
   private dot: SVGElement; private moon: SVGElement; private ray: SVGElement; private done: SVGElement;
+  /** On a phone, what N does on a keyboard. */
+  private light = el('button', 'daylit', 'Daylight'); onLight: () => void = () => {};
   private last = -1e9; private kind = '';
   /** When the open card closes by itself; 0 while it is small. */
   private until = 0;
@@ -42,6 +44,8 @@ export class LiveWidget {
     this.el.setAttribute('aria-label', 'Chicago right now');
     // Small on phones; a tap opens the rest. Any other tap closes it again, or nine seconds: it covers the buttons.
     press(this.el, () => { this.until = this.el.classList.toggle('open') ? performance.now() + 9000 : 0; });
+    press(this.light, () => { this.onLight(); this.last = -1e9; });
+    for (const t of ['pointerdown', 'pointerup', 'click']) this.light.addEventListener(t, (e) => { e.stopPropagation(); if (this.until) this.until = performance.now() + 9000; }); // the card stays open
     addEventListener('pointerdown', (e) => { if (this.until && !this.el.contains(e.target as Node)) this.shut(); }, true);
     const arc = 'M8 33A38 30 0 0 1 84 33';
     this.done = svg('path', { d: arc, stroke: '#ffd166', 'stroke-width': 2.4, 'stroke-dasharray': '0 200' });
@@ -51,7 +55,7 @@ export class LiveWidget {
     const g = svg('svg', { viewBox: '0 0 92 40', width: 92, height: 40, fill: 'none', 'aria-hidden': 'true' }, svg('path', { d: arc, stroke: '#f7f5ee59', 'stroke-width': 1.6 }), this.done, svg('path', { d: 'M2 33.8H90', stroke: '#f7f5ee99', 'stroke-width': 1.4 }), this.dot);
     this.arrow = svg('svg', { viewBox: '0 0 12 12', width: 11, height: 11, 'aria-hidden': 'true' }, svg('path', { d: 'M6 0.6L10 11.2 6 8.8 2 11.2z', fill: 'currentColor' }));
     this.wind.append(this.arrow, this.windT);
-    this.el.append(el('div', 'top', el('div', '', this.time, this.day), el('div', 'sun', g as unknown as Node, this.sunLine)), el('div', 'wx', this.ico, this.temp, this.sky), el('div', 'more', this.wind, this.air, this.waves), this.cubs, this.tag);
+    this.el.append(el('div', 'top', el('div', '', this.time, this.day), el('div', 'sun', g as unknown as Node, this.sunLine)), el('div', 'wx', this.ico, this.temp, this.sky), el('div', 'more', this.wind, this.air, this.waves), this.cubs, this.tag, this.light);
   }
 
   private shut() { this.until = 0; this.el.classList.remove('open'); }
@@ -88,6 +92,7 @@ export class LiveWidget {
     show(this.cubs, !!d.cubs); if (d.cubs) text(this.cubs, d.cubs.text);
     const over = [s.time !== 'live' ? `time: ${s.time === 'noon' ? 'daylight' : s.time}` : '', s.weather !== 'live' ? `weather: ${s.weather}` : '', s.season !== 'live' ? `season: ${s.season}` : ''].filter(Boolean).join(', ');
     show(this.tag, !!over); if (over) text(this.tag, `Outside is set to ${over}`);
+    text(this.light, s.time === 'live' ? 'Daylight' : 'Chicago time');
     void shown;
   }
 }

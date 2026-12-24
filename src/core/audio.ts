@@ -164,7 +164,7 @@ class Audio {
   private make(name: string): Loop {
     const c = this.ctx!, g = c.createGain();
     g.gain.value = 0;
-    if (!this.stood) { this.stood = c.createGain(); this.stood.gain.value = this.held ? 0 : 1; this.stood.connect(this.out); }
+    if (this.stood?.context !== c) { this.stood = c.createGain(); this.stood.gain.value = this.held ? 0 : 1; this.stood.connect(this.out); }
     g.connect(OWN.has(name) ? this.out : this.stood);
     const oscs: [OscillatorNode, number][] = [], filters: [BiquadFilterNode, number][] = [], srcs: AudioScheduledSourceNode[] = [];
     const osc = (f: number, type: OscillatorType, lv: number, lp = 0) => {

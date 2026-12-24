@@ -129,7 +129,7 @@ const chard = (p: Plant, x: number, y: number, z: number, r: () => number) => { 
 const pumpkin = (p: Plant, x: number, y: number, z: number, r: () => number, ripe: boolean) => { for (let i = 0; i < 9; i++) { const a = i * 2.4, d = 0.18 + r() * 0.55; p.card([x + cos(a) * d * 1.5, y + 0.12 + r() * 0.1, z + sin(a) * d * 0.6], [r() - 0.5, 1.4, r() - 0.5], [cos(a), 0, sin(a)], 0.17 + r() * 0.05, [0x5f8f3f, 0x4f7f38, 0x6f9f48][i % 3], L.HEART, 1); } p.solid((S) => { for (let i = 0; i < 2; i++) { const s = 0.15 + r() * 0.08, u = x + (i ? 0.38 : -0.3), v = z + (r() - 0.5) * 0.4; S.ball(u, y + s * 0.68, v, s * 1.08, s * 0.8, s, 8, ripe ? 0xe07a22 : 0x7fa046, L.PLAIN); S.cyl(u, v, y + s * 1.36, y + s * 1.75, 0.02, 0.014, 5, 0x6f7a3a, L.PLAIN); } }); };
 
 /** Everything planted here is one mesh, shown to whoever is near enough to tell a bean from a beet. */
-function planted(k: Kit, p: Plant) { const m = new THREE.Mesh(p.done(), LEAF_OUT); m.geometry.userData.shared = false; m.position.set(-k.x, -k.y, -k.z); m.receiveShadow = m.castShadow = true; k.extra.push(m); k.each.push(() => { const c = k.g.stage.camera.position; m.visible = Math.hypot(c.x - 1342, c.z - 288) < 85; }); }
+function planted(k: Kit, p: Plant) { const m = new THREE.Mesh(p.done(), LEAF_OUT); m.geometry.userData.shared = false; m.position.set(-k.x, -k.y, -k.z); m.receiveShadow = m.castShadow = true; m.userData.reach = 110; m.userData.mid = new THREE.Vector3(); /* lettuce is three pixels high from there */ k.extra.push(m); k.each.push(() => { const c = k.g.stage.camera.position; m.visible = Math.hypot(c.x - 1342, c.z - 288) < 85; }); }
 
 /** The field by the entrance: sunflowers and pumpkins behind an old rail fence, and three beehives. */
 function field(k: Kit) {

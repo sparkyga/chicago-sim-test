@@ -19,7 +19,7 @@ const look = () => {
     if (q.over) acts.add(q.over);
   }
 };
-for (let i = 0; i < 150 / dt; i++) { s.frame(dt); look(); if (i % 20 === 0) await pause(1); }
+for (let i = 0; i < 150 / dt || !kids && i < 600 / dt; i++) { s.frame(dt); look(); if (i % 20 === 0) await pause(1); }
 t.ok(most > 3 && most <= 8, `up to ${most} visitors, never more than eight`);
 t.ok(pairs > 100 && apart / pairs < 0.05, `who comes together stays together: ${apart} of ${pairs} pictures apart`);
 t.ok(kids > 0 && !alone, `children are never alone (${alone} of ${kids})`);

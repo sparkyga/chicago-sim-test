@@ -31,6 +31,12 @@ const at = (b: Bench, f: number, w: number): [number, number] => [b.x - sin(b.ya
 const wrap = (a: number) => Math.atan2(sin(a), cos(a));
 
 let now: Rest | null = null;
+/** How whoever sits there holds themselves, for a bench that wants something of them: `upright` 1 is the way one's mother likes it. */
+export const manner = { upright: 0 };
+/** The benches of the map that are loaded right now. */
+const mapped = new Map<Chunk, Bench[]>();
+/** The bench at a spot of the map, with its height, or null while it is not loaded. */
+export function benchAt(x: number, z: number, r = 0.6): Bench | null { let q: Bench | null = null, d = r; const ask = (b: Bench) => { const e = hypot(b.x - x, b.z - z); if (e < d) { d = e; q = b; } }; for (const l of mapped.values()) l.forEach(ask); brought.forEach(ask); return q; }
 
 /** The bench the player sits on: its middle, which way one looks from it, and for how long, or null. The seconds count from the moment they sit. */
 export function sitting(g: Game): { x: number; z: number; yaw: number; seconds: number } | null { return now && g.act === now.act && now.t > 0 ? { x: now.b.x, z: now.b.z, yaw: now.b.yaw, seconds: now.t } : null; }
@@ -48,7 +54,7 @@ export function bench(g: Game, id: string, list: [x: number, z: number, yaw: num
 }
 
 export function benches(g: Game) {
-  const W = g.world, lists = new Map<Chunk, Bench[]>();
+  const W = g.world, lists = mapped; lists.clear();
   for (const [x, z, deg] of WATERSIDE) W.face(x, z, (deg * PI) / 180);
   W.onChunk.push((c, on) => {
     if (!on) { lists.delete(c); return; }
@@ -161,7 +167,7 @@ export function benches(g: Game) {
         else if (does === 'sit') {
           // Looks where the player looks, as far as a neck goes, and is never quite still.
           const q = wrap(p.yaw - yaw);
-          rest.face = abs(q) < 1.9 ? max(-1.1, min(1.1, q)) : 0; rest.look = max(-0.4, min(0.5, -p.pitch * 0.8)); rest.lean = -0.05 + 0.012 * sin(me.t * 0.7); rest.tilt = 0.03 * sin(me.t * 0.31);
+          rest.face = abs(q) < 1.9 ? max(-1.1, min(1.1, q)) : 0; rest.look = max(-0.4, min(0.5, -p.pitch * 0.8)); rest.lean = -0.05 + 0.09 * manner.upright + 0.012 * sin(me.t * 0.7); rest.shrug = manner.upright > 0.01 ? [[0, 0.10 * manner.upright], [0, 0.10 * manner.upright]] : undefined; rest.tilt = 0.03 * sin(me.t * 0.31);
           A.update(dt, 'ride', 0, { pose: rest });
         } else A.update(dt, 'ride', 0, { motion: { motion: does === 'down' ? down : up, t } });
       },

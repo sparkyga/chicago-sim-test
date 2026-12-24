@@ -20,7 +20,7 @@ import { Stage } from './render/stage';
 import { sunAt, moonAt } from './core/sun';
 import { LAT, LON } from './render/atmosphere';
 import { Compass, type Bearing } from './ui/compass';
-import { el } from './ui/dom';
+import { press, el } from './ui/dom';
 import { Hud } from './ui/hud';
 import { LiveWidget } from './ui/live';
 import { MapBase, MiniMap, type MapModel } from './ui/map';
@@ -48,8 +48,9 @@ async function boot() {
     document.body.classList.toggle('is-touch', input.touch);
     const [man, atlas] = await Promise.all([loadManifest(BASE), Atlas.load(BASE)]);
     const world = new World(man, BASE, settings.viewRadius), live = new Live();
+    world.split = stage.split;
     stage.scene.add(world.root);
-    stage.before.push((cam, reach) => world.view(cam, stage.air.yearday, reach, stage.renderer.domElement.height));
+    stage.before.push((cam, reach) => { const q = stage.conditions; world.halos.update(Math.min(1, Math.max(q.rain * 0.55, q.snow * 0.7, Math.min(1, 700 / q.visibility)))); world.view(cam, stage.air.yearday, reach, stage.renderer.domElement.height); });
     const game = new Game(world, atlas, live, stage, input, hud, settings, store), player = game.player;
     // Hand-built places wait for their programs only where the browser can say when it is done. Asking the others (Firefox) would mean waiting for them.
     // The walls of the houses are begun early everywhere, while the map is still on its way.
@@ -111,8 +112,10 @@ async function boot() {
     };
     const aim = (dt: number) => compass.update(stage.camera.rotation.y, bearings(dt), world.classAt(player.x, player.z) !== C.LAKE, screen.scale(), screen.side ? 176 : 300);
     game.studioBox = () => menu.free();
-    hud.right.append(widget.el);
+    hud.right.append(widget.el); widget.onLight = () => game.daylight();
     hud.low.insertBefore(mini.el, hud.low.lastElementChild);
+    // A finger on the small map opens the large one, wherever there is the button for it.
+    press(mini.el, () => { if (input.touch && game.question.root.hidden && document.querySelector<HTMLElement>('.topkeys button')?.offsetParent) menu.open('map'); });
     hud.mid.insertBefore(game.question.root, hud.mid.querySelector('.ask') ?? hud.mid.lastElementChild); // before the card of a race, which looks the same
     hud.root.append(game.wheel.root);
     const touch = new Touch(input, stage.renderer.domElement, (t) => { if (t === 'gestures') game.gestures(); else menu.open(t); });
@@ -228,7 +231,7 @@ async function boot() {
       started = true;
       if (fresh) { const to = link && back ? last : SPAWN; game.goTo(to.x, to.z, { yaw: to.yaw }); }
       play();
-      if (!store.data.tutorial) game.tutorial.begin();
+      if (!store.data.tutorial) game.tutorial.begin(); else game.progress.welcome();
     };
     game.menu = (t, section) => { menu.open(t, section); };
     game.photo = () => { booth.asked = true; };

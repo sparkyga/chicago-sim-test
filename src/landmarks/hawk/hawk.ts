@@ -156,6 +156,7 @@ export class Hawk {
   private clean() {
     if (!this.on) return;
     const { g, live } = this, P = g.player, m = this.R!.me, st = g.stage;
+    g.games.keep('hawk', this.R!.points);
     this.on = false; CLOSED.box = null; g.claims.give(this.place.claim ?? this.place.id, 'hawk'); card(g).close(); document.body.classList.remove('hawking');
     this.mitt.removeFromParent(); this.team(false); this.group.visible = false; this.trail.clear(); this.signs.clear(); this.hoop.clear(); this.words.clear();
     if (live?.cars) g.world.collision.remove(live.cars);
