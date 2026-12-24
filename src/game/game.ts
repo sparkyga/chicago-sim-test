@@ -33,6 +33,7 @@ import { Locals } from './locals';
 import { KEYS, Progress } from './progress';
 import { Quests } from './quests';
 import { Sites } from './sites';
+import { Soundtrack } from './soundtrack';
 import { Tutorial } from './tutorial';
 import { VEHICLES, type Def } from './vehicles';
 
@@ -64,6 +65,8 @@ export interface Act {
   cancel?: () => void;
   /** Calling a vehicle simply ends it. */
   easy?: boolean;
+  /** What the soundtrack should know: a small game, fishing, a race, or `none` for silence. */
+  music?: 'none' | 'walk' | 'ride' | 'fish' | 'game' | 'race';
   /** Id of the small game it belongs to: the journal then opens at the games. */
   game?: string;
 }
@@ -84,6 +87,8 @@ export class Game {
   readonly sites: Sites;
   readonly tutorial: Tutorial;
   readonly ambience: Ambience;
+  /** The songs, when they come, and which have been heard. */
+  readonly music: Soundtrack;
   /** People who will talk. */
   readonly locals: Locals;
   readonly beacon = new Beacon();
@@ -160,6 +165,7 @@ export class Game {
     });
     this.tutorial = new Tutorial(this);
     this.ambience = new Ambience(this);
+    this.music = new Soundtrack(this);
     this.progress.quiet = () => this.tutorial.running;
     this.locals = new Locals(this);
     this.wheel.onPick = (i) => { this.wheel.close(); this.gesture(i); };

@@ -1,4 +1,4 @@
-/** All sound is synthesised here, so there are no audio files. Nothing plays
+/** All sounds are synthesised here; only the songs are files, see core/music.ts. Nothing plays
  *  until the first click, which browsers require anyway. */
 type Loop = { set: (level: number, pitch: number) => void; stop: () => void };
 
@@ -8,6 +8,16 @@ class Audio {
   private noise!: AudioBuffer;
   private vol = 0.6;
   private loops = new Map<string, Loop>();
+  /** Runs once, inside the first click, with the fresh sound engine. */
+  readonly onStart: ((c: AudioContext) => void)[] = [];
+  /** Runs with the name of every one-shot sound that can be heard. */
+  readonly onPlay: ((name: string) => void)[] = [];
+  /** There is a sound engine, whether or not the menu hushes it. */
+  get ready() { return !!this.ctx; }
+  private ownUntil = 0;
+  /** A place is playing music of its own. Call it every frame while that can be heard: the soundtrack gives way until two seconds after the last call. */
+  own() { this.ownUntil = performance.now() + 2000; }
+  get owned() { return performance.now() < this.ownUntil; }
 
   /** Call from a click. */
   start() {
@@ -21,6 +31,7 @@ class Audio {
     this.noise = c.createBuffer(1, c.sampleRate * 9, c.sampleRate); // long enough that nobody hears it repeat
     const d = this.noise.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    for (const f of this.onStart) f(c);
   }
 
   set volume(v: number) { this.vol = v; if (this.ctx && !this.hushed) this.out.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05); }
@@ -79,6 +90,7 @@ class Audio {
   play(name: string, level = 1) {
     if (!this.ctx || level <= 0.003) return;
     const L = level;
+    if (L > 0.15 && !this.hushed) for (const f of this.onPlay) f(name);
     switch (name) {
       case 'step': this.hiss(200 + Math.random() * 60, 0.7, 1.0 * L, 0.07, 0, 0.003, 'lowpass'); this.hiss(1500 + Math.random() * 600, 0.8, 0.2 * L, 0.045, 0.012); break; // heel, then sole
       case 'step-soft': this.hiss(650 + Math.random() * 350, 0.5, 0.22 * L, 0.11, 0, 0.02); break;

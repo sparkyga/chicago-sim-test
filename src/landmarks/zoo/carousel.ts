@@ -349,6 +349,7 @@ export class Ride {
   private play(dt: number, pace: number) {
     const rate = Math.min(1, 0.45 + pace * 0.6) / 0.37, L = audio.near(CX, CZ, 120) * Math.min(1, pace * 2.2) * 0.9;
     this.beat += dt * rate;
+    if (L > 0.12) audio.own();
     for (; this.next < this.beat + 0.12 * rate; this.next++) {
       if (L < 0.01) continue;
       const at = Math.max(0, (this.next - this.beat) / rate), i = this.next % TUNE.length, bar = CHORDS[Math.floor(i / 3)], t = TUNE[i];

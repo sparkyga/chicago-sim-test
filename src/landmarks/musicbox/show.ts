@@ -104,6 +104,7 @@ export class Show {
   /** Next step of the performance. Only runs while the player sits there. */
   private run(dt: number) {
     const a = this.t!, t = (this.t = a + dt), { g } = this, was = (s: number) => a < s && t >= s;
+    audio.own();
     if (t > ORGAN && t < CURTAIN) this.music.play(t - ORGAN);
     if (was(CURTAIN - 0.9) || was(END + 0.2)) this.clap = 2.6;
     if (was(CURTAIN)) audio.hiss(900, 0.6, 0.05, 2.2, 0, 0.6);

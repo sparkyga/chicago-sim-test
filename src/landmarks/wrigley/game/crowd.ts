@@ -111,6 +111,7 @@ export class Crowd {
   play(level: number) {
     const P = PHRASES[this.tune++ % PHRASES.length];
     let t = 0;
+    this.g.music.deck.duck?.(3);
     for (const [f, l] of P) { if (f) { audio.tone(f, 0.05 * level, l * 0.92, 'square', t, 0.012); audio.tone(f * 2, 0.035 * level, l * 0.9, 'sine', t, 0.012); audio.tone(f / 2, 0.05 * level, l * 0.95, 'triangle', t, 0.015); } t += l; }
   }
 }
