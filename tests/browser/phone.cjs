@@ -136,6 +136,13 @@ const { devices } = require('playwright');
     await tap('.corner .live'); const wide = await wideNow(), v = p.viewportSize(); await p.touchscreen.tap(v.width / 2, v.height / 2);
     t.ok(wide && (await run(() => !document.querySelector('.corner .live').classList.contains('open'))), `${side}: a tap anywhere else closes the clock card`);
 
+    await tap('.mini'); const large = await run(() => sim.menu.isOpen && sim.menu.tab); await run(() => sim.menu.close());
+    t.ok(large === 'map', `${side}: a tap on the small map opens the large one`);
+
+    // What N does on a keyboard.
+    if (!(await wideNow())) await tap('.corner .live'); const was = await run(() => sim.settings.time); await tap('.daylit'); const lit = await run(() => sim.settings.time); if (!(await wideNow())) await tap('.corner .live'); await tap('.daylit'); const back = await run(() => sim.settings.time);
+    t.ok(lit !== was && back !== lit && [lit, back].includes('live'), `${side}: the card of the clock has daylight (${was}, ${lit}, ${back})`); await run((q) => { sim.settings.time = q; document.querySelector('.corner .live').classList.remove('open'); }, was);
+
     // A long place name, a message and a task at the same time: they must not run into each other.
     const clash = await run(() => {
       for (let i = 0; i < 40; i++) sim.hud.tick(1);

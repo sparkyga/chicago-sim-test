@@ -80,8 +80,8 @@ export class Player {
     if (this.climb || this.reach(dt, wx, wz, Math.hypot(f, r) > 0.3, input)) this.climbing(dt, f, input);
     else {
       for (let i = 0; i < n; i++) this.step(dt / n, wx, wz, input);
-      const wants = Math.min(1, Math.hypot(f, r)) * speed * dt, got = (this.x - sx) * wx + (this.z - sz) * wz;
-      this.held = this.wet && wants > 0 && got < 0.65 * wants * speed ? this.held + dt : 0; // also when one slides along it at an angle
+      const wants = (wx * wx + wz * wz) * dt, got = (this.x - sx) * wx + (this.z - sz) * wz; // both with the push squared, or a stick pushed half way would count as held up in open water
+      this.held = this.wet && wants > 0 && got < 0.65 * wants ? this.held + dt : 0; // also when one slides along it at an angle
       this.remember(dt, !!(f || r));
     }
     const k = 1 - Math.exp(-18 * dt);

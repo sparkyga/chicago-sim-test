@@ -1,3 +1,4 @@
+import { U } from '../render/materials';
 import type { Game } from './game';
 
 interface Step { text: string; /** The same for fingers. */ tap: string; keys: string[]; /** The same for a controller, with its buttons. */ pad: [string, string[]]; /** 0..1 */ done: (dt: number) => number; /** Is the vehicle there that the step before has fetched? */ has?: () => boolean }
@@ -40,6 +41,8 @@ export class Tutorial {
     this.g.store.touch();
     if (finished && first) this.g.progress.gain(50, 'Basics done'); else this.g.progress.check();
     this.g.hud.say(finished ? 'That is all of it. On the map, green marks are quests and flags are races. XP unlocks vehicles.' : this.g.hud.how('Skipped. All keys are listed under Esc.', 'Skipped. Menu has the controls.'), 6);
+    // Many come in the evening, and the beach is dark then.
+    if (first && U.uNight.value > 0.6) this.g.hud.say(this.g.hud.how('It is night in Chicago. N brings daylight.', 'It is night in Chicago. Tap the clock for daylight.'), 6);
   }
 
   update(dt: number) {
