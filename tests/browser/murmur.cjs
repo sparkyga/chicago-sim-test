@@ -14,7 +14,7 @@ const { open, suite } = require('./lib.cjs');
     /** What `f` sounds like: loudest sample, loudness, meter, and the largest jolt above 6 kHz. */
     const hear = async (name, sec, f) => {
       let off; const real = window.AudioContext, was = { ctx: audio.ctx, out: audio.out, noise: audio.noise, loops: audio.loops }, R = 44100;
-      window.AudioContext = function () { return (off = new OfflineAudioContext(1, R * sec, R)); };
+      window.AudioContext = function () { off = new OfflineAudioContext(1, R * sec, R); off.createMediaElementSource = () => off.createGain(); return off; }; // songs cannot be drawn offline: silence in their place
       audio.ctx = null; audio.loops = new Map(); audio.start(); audio.out.gain.value = 1; window.AudioContext = real;
       const said = f(off); const d = (await off.startRendering()).getChannelData(0); Object.assign(audio, was);
       const band = async (make) => { const c = new OfflineAudioContext(1, d.length, R), s = c.createBufferSource(), q = c.createBuffer(1, d.length, R); q.copyToChannel(d, 0); s.buffer = q; let n = s; for (const k of make) { const g = c.createBiquadFilter(); g.type = k[0]; g.frequency.value = k[1]; g.Q.value = 0.707; n.connect(g); n = g; } n.connect(c.destination); s.start(); return (await c.startRendering()).getChannelData(0); };

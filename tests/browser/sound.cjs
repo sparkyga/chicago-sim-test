@@ -8,7 +8,7 @@ const { open, suite } = require('./lib.cjs');
     const hear = async (name, sec, f) => {
       let off;
       const real = window.AudioContext, was = { ctx: audio.ctx, out: audio.out, noise: audio.noise, loops: audio.loops };
-      window.AudioContext = function () { return (off = new OfflineAudioContext(2, 44100 * sec, 44100)); };
+      window.AudioContext = function () { off = new OfflineAudioContext(2, 44100 * sec, 44100); off.createMediaElementSource = () => off.createGain(); return off; }; // songs cannot be drawn offline: silence in their place
       audio.ctx = null; audio.loops = new Map(); audio.start(); audio.out.gain.value = 1;
       window.AudioContext = real;
       f(audio);
