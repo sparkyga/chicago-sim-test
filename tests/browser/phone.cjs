@@ -140,6 +140,9 @@ const { devices } = require('playwright');
     t.ok(large === 'map', `${side}: a tap on the small map opens the large one`);
 
     // What N does on a keyboard.
+    // The open card is in view even when a message and the tutorial want the same corner.
+    await run(() => { sim.hud.say('Unlocked: E-scooter. It is under Rides.'); sim.hud.setTask({ text: 'Open the map. Tap any spot to drop a pin, then teleport to it.', keys: [], i: 6, n: 7, p: 0 }); }); if (!(await wideNow())) await tap('.corner .live'); await adv(0.1); await p.waitForTimeout(300);
+    t.ok(await run(() => getComputedStyle(document.querySelector('.daylit')).visibility === 'visible'), `${side}: nothing pushes the open clock card away`); await run(() => { sim.hud.setTask(null); document.querySelector('.notes').replaceChildren(); });
     if (!(await wideNow())) await tap('.corner .live'); const was = await run(() => sim.settings.time); await tap('.daylit'); const lit = await run(() => sim.settings.time); if (!(await wideNow())) await tap('.corner .live'); await tap('.daylit'); const back = await run(() => sim.settings.time);
     t.ok(lit !== was && back !== lit && [lit, back].includes('live'), `${side}: the card of the clock has daylight (${was}, ${lit}, ${back})`); await run((q) => { sim.settings.time = q; document.querySelector('.corner .live').classList.remove('open'); }, was);
 
