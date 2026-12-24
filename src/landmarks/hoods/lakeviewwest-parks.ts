@@ -3,7 +3,7 @@ import { bar } from '../exteriors/roofs';
 import type { Kit, Place } from '../exteriors/kit';
 import * as P from './parts';
 
-/** The four small parks and the yards of Hamilton School and St. Andrew, after photos. */
+/** The four small parks, after photos. */
 const Q = Math.PI / 2, G = M.GLOSS;
 /** Rubber in the outline of the map's playground, in a colour of its own. */
 function rubber(p: Place, ring: [number, number][], color: number) {
@@ -48,16 +48,4 @@ export function wang(k: Kit) {
   const g = 0x565b5e; { const e = k.at(-1890.5, -1470.5, 2.4), D = e.draw, y = e.under(0, 0); D.ball(-0.35, y + 0.42, 0, 0.95, 0.5, 0.62, 10, g, G); D.ball(0.75, y + 0.5, 0, 0.42, 0.4, 0.4, 9, g, G); for (const s of [1, -1]) { D.ball(0.55, y + 0.52, s * 0.42, 0.1, 0.36, 0.3, 7, 0x4c5154, G); D.ball(0.35, y + 0.14, s * 0.55, 0.5, 0.15, 0.17, 7, g, G); } let a = [1.1, y + 0.45, 0]; for (const [x, h] of [[1.38, 0.26], [1.62, 0.2], [1.82, 0.32]]) { const b = [x, y + h, 0]; bar(D, a, b, 0.17, g, G); a = b; } e.bump(-1.2, 1.2, -0.6, 0.6, -0.2, 0.85); }
   { const e = k.at(-1904, -1462.5, -0.7), D = e.draw, y = e.under(0, 0); D.ball(0, y + 0.55, 0, 0.42, 0.55, 0.45, 9, g, G); D.ball(0.14, y + 1.12, 0, 0.23, 0.26, 0.21, 8, g, G); D.ball(0.3, y + 1.05, 0, 0.13, 0.12, 0.14, 6, 0x6b7073, G); for (const s of [1, -1]) { bar(D, [0.05, y + 0.85, s * 0.42], [0.42, y + 0.1, s * 0.4], 0.17, g, G); D.ball(0.25, y + 0.14, s * 0.24, 0.3, 0.15, 0.14, 6, g, G); } e.bump(-0.4, 0.45, -0.5, 0.5, -0.2, 1.3); }
   for (const a of [0.3, 1.1, 1.9]) P.bench(k.at(-1897 + Math.cos(a) * 16.8, -1467 + Math.sin(a) * 16.2, -a + Math.PI)); P.parkSign(k.at(-1869.4, -1479.5, 0), { name: 'CHI CHE WANG PARK' }); P.ironFence(k, [[-1865.7, -1427], [-1868.2, -1528]], { h: 1.2, gates: [[-1866.9, -1474.5], [-1865.9, -1436], [-1867.9, -1518]] });
-}
-
-/** Hamilton School: the portal between its two bays, the name, a flag, a sign at the corner, a climbing tower beside Marshfield Avenue. */
-export function hamilton(k: Kit) {
-  const p = k.wall(-1715.73, -2814, -1707.35, -2814.09); P.portal(p, { doors: 2, name: 'HAMILTON SCHOOL', trim: P.SAND, arch: 'round', columns: true, steps: 0.6 }); P.parapet(p, { y: 17.2, w: 8.2, h: 2.1, shape: 'curved', wall: 0x8d5746, medallion: true });
-  P.flagpole(k.at(-1690.5, -2806.2), { flag: 'us' }); P.schoolSign(k.at(-1683.5, -2805.6, -Q), { name: 'HAMILTON', lines: ['ELEMENTARY SCHOOL', '1650 W CORNELIA'] });
-  P.playground(k.at(-1677.2, -2834.2, Q), { size: 1, w: 10.6, d: 10.6, seed: 2 }); P.playground(k.at(-1677.4, -2815.8, Q), { size: 1, w: 13.4, d: 12.4, seed: 4 }); P.bench(k.at(-1685.2, -2816, 0)); P.bikeRack(k.at(-1720.5, -2806.8, -Q));
-  P.ironFence(k, [[-1672.2, -2805.2], [-1673.3, -2868.4]], { h: 1.4, gates: [[-1672.5, -2826], [-1673, -2848]] }); P.ironFence(k, [[-1751.6, -2806], [-1752.4, -2868]], { h: 1.4, gates: [[-1752, -2826]] });
-}
-/** St. Andrew: the names of parish and school, a flag, a cross over the gable of the church, the yard toward Paulina Street. */
-export function andrew(k: Kit) {
-  const s = k.wall(-1829.7, -3008.92, -1798, -3009.43); P.portal(s, { doors: 2, name: 'SAINT ANDREW SCHOOL', trim: P.SAND, arch: 'round', steps: 0.5 }); P.flagpole(k.at(-1793.5, -3003.4), { flag: 'us', h: 9 }); P.parishSign(k.at(-1775, -2985.5, 0.6), { name: 'SAINT ANDREW', lines: ['CATHOLIC PARISH', 'FOUNDED 1894'] });
 }

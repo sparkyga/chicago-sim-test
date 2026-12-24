@@ -1,12 +1,10 @@
 import type { Page } from './index';
 
-/** Lake View west of Southport Avenue. Burley School, the Church of St. Luke, the flatiron bank, the bindery, the diner, the market and the library are drawn whole in landmarks/hoods. */
+/** Lake View west of Southport Avenue. Burley School, Hamilton School, St. Andrew, the Church of St. Luke, the flatiron bank, the bindery, the diner, the market and the library are drawn whole in landmarks/hoods. */
 export const lakeviewwest: Page[] = [
-  { at: [-1712, -2831], what: 'Hamilton Elementary School, 1650 W Cornelia, 1903: three storeys on a high basement, limestone cornice and lintels (school facility report)', kind: 'civic', is: 'school', floors: 3, base: 1.8, high: 17.2, wall: 0x8d5746, round: true, trim: 'limestone', frame: 'white', win: 'class', head: 'full', top: 'stone', edge: 'frieze', marks: ['belt', 'garden', 'rough'], made: true },
   { at: [-1812, -3015], what: 'Saint Andrew School, 1710 W Addison: a heavy house of brick', kind: 'civic', is: 'school', floors: 3, base: 1.2, high: 13.8, wall: 0x8a5646, round: true, trim: 'limestone', frame: 'white', win: 'class', head: 'stone', top: 'stone', edge: 'band', marks: ['belt'], made: true },
   { at: [-1738, -3026], what: 'Saint Andrew gymnasium, 1658 W Addison', kind: 'civic', is: 'other', floors: 2, high: 11.6, wall: 0x8a5646, round: true, trim: 'limestone', win: 'triple', top: 'coping', edge: 'band' },
   { at: [-1850, -2965], what: 'Saint Andrew rectory and parish center beside the church', kind: 'brick', floors: 3, high: 11.6, wall: 0x8a5646, trim: 'limestone', win: 'pair', head: 'stone', top: 'stone', edge: 'band', flat: true, bay: 'none', porch: 'none' },
-  { at: [-1812, -2973], what: 'Saint Andrew church, 3546 N Paulina, a front in the Lombard manner', kind: 'church', arch: 'round', wall: 0x8a5646, side: 0x8a5646, trim: 'limestone', made: true },
   { at: [-1804, -2815], what: 'Zen Buddhist Temple, 1710 W Cornelia, a lodge hall of 1922: brick and cast stone with geometric ornament', kind: 'brick', floors: 3, high: 12.2, wall: 0x8c5142, trim: 'cream', frame: 'black', win: 'triple', head: 'brick', top: 'step', edge: 'band', set: 3, bay: 'none', porch: 'none', marks: ['belt'], shop: false, made: true },
   { at: [-1256, -1865], what: 'Loft building, 3036 N Lincoln: four storeys of dark red brick in two wide bays, yellow panels under the roof', kind: 'store', floors: 4, high: 16.6, wall: 0x74463a, side: 0xa08a70, trim: 'cream', frame: 'black', win: 'pair', head: 'full', top: 'coping', edge: 'band', bay: 'none', shop: true, set: 2 },
   { at: [-1515, -2115], what: 'Lincoln Theatre building, 3160 N Lincoln, Robert C. Berlin, 1912: four storeys of brown brick, pale lintels, a wide stone cornice', kind: 'store', floors: 4, high: 15.4, wall: 0x75604f, side: 0x75604f, round: true, trim: 'cream', frame: 'black', win: 'pair', head: 'stone', top: 'stone', edge: 'band', bay: 'none', shop: true, marks: ['belt'], made: true },
@@ -16,4 +14,6 @@ export const lakeviewwest: Page[] = [
   { at: [-1622, -2430], what: 'Target, 3300 N Ashland, a high box of painted block', kind: 'bigbox', floors: 1, high: 11.6, shop: false, wall: 0xc9c5ba, side: 0xc9c5ba, round: true, made: true },
   { at: [-1626, -2495], what: 'Lincoln-Belmont YMCA, 3333 N Marshfield, 1927: six storeys of red brick', kind: 'brick', floors: 6, high: 20.4, wall: 0x8d4d3d, side: 0x8d4d3d, round: true, trim: 'limestone', frame: 'white', win: 'tall', head: 'stone', top: 'stone', edge: 'band', bay: 'none', porch: 'none', shop: false, marks: ['belt'], flat: true, made: true },
   { at: [-1538, -2908], what: 'Artis Senior Living, 3535 N Ashland, 2018: orange brick and pale panels on a brown ground floor', kind: 'modern', floors: 5, high: 16.8, wall: 0xb08158, side: 0xc9c3b4, round: true, trim: 'grey', frame: 'black', win: 'wide', top: 'coping', edge: 'band', bay: 'none', shop: false },
+  { at: [-1677, -2483], what: 'House beside the flatiron bank, 3327 N Lincoln: the bank leans on its wall', made: true },
+  { at: [-1590, -2330], what: 'Stores before the brick tower, between Lincoln and Ashland', made: true },
 ];
