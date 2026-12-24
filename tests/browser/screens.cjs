@@ -62,6 +62,10 @@ async function part(t, phone) {
   // Racing: the card before the start, the clock with everything below it, and a flight with a list of what there is to do.
   await run(async () => { sim.game.races.open('hairpins'); sim.hud.say('New in Look: City flag tee.', 99); });
   await all('with the card before a race');
+  await run(() => { const R = sim.game.races, c = R.find('lakefront'), k = c.gates.length; document.body.classList.add('raced'); sim.hud.say('Unlocked: Checker cab. It is under Rides.', 99);
+    R.panel.result({ course: c, base: () => 0, next: k, total: k, plan: [], again() {} }, { course: c, time: 401.23, splits: Array.from({ length: k }, (_, i) => i * 7), laps: [401.23], misses: 2, medal: 1, had: 0, was: 422.2, record: true, xp: 30, clean: false }); });
+  await all('with the card after a race');
+  await run(() => document.body.classList.remove('raced'));
   await run(async () => { sim.game.races.close(); calm(); const { Board } = await import('/src/landmarks/seaplanes/board.ts'); window.board = new Board(sim.hud.root, ['Loop', 'Roll', 'Low pass', 'Tight turn', 'Knife edge', 'Touch and go']); board.set('Tricks', '0:41', '3 in a row', 0.4); board.say('Pull up now, the pier is ahead', true); board.pop('Low pass', '+300'); board.pop('Loop', '+500'); sim.hud.say('A message in the middle of it', 99); });
   await all('with a clock, a list and what has just counted');
   await run(() => { document.body.classList.add('sortie'); }); await all('the same in a flight');

@@ -84,6 +84,7 @@ export class Screen {
     // How much room there is, measured in the size things have now.
     for (const n of [1360, 820]) L.toggle(`w${n}`, w <= n);
     for (const n of [640, 560, 480]) L.toggle(`h${n}`, h <= n);
+    L.toggle('big', k > 1.04);
     if (root === this.hud.root) {
       this.side = this.hud.touch || w <= 900;
       const to = this.side ? this.hud.left : root;
@@ -99,16 +100,16 @@ export class Screen {
     this.clear(root);
   }
 
-  /** Whatever still lies on something more important steps back. It keeps its place while it is away, so nothing jumps and nothing flickers. */
+  /** Whatever still lies on something more important, or reaches out of the window, steps back. It keeps its place while it is away, so nothing jumps and nothing flickers. */
   clear(root = this.hud.root) {
     root.querySelectorAll('.stepped').forEach((e) => e.classList.remove('stepped'));
-    const taken: DOMRect[] = [];
+    const taken: DOMRect[] = [], whole = root === this.hud.root, out = (r: DOMRect) => whole && (r.top < -1 || r.left < -1 || r.bottom > innerHeight + 1 || r.right > innerWidth + 1);
     for (const q of ORDER) {
       const here: DOMRect[] = [];
       for (const e of root.querySelectorAll<HTMLElement>(q)) {
         if (!e.offsetWidth || getComputedStyle(e).visibility === 'hidden') continue;
         const l = q === '.arrive' ? words(e) : [e.getBoundingClientRect()];
-        if (l.some((a) => taken.some((b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1))) e.classList.add('stepped'); else here.push(...l);
+        if ((q !== ORDER[0] && l.some(out)) || l.some((a) => taken.some((b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1))) e.classList.add('stepped'); else here.push(...l);
       }
       taken.push(...here);
     }
