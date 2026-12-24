@@ -132,7 +132,7 @@ export function trousers(S: Skin, color: number, end: number, wide = 0, over = 0
       const X = k > 0 ? 'R' : 'L', th = J[`thigh${X}`], sh = J[`shin${X}`], loop = [...Array.from({ length: cols / 2 + 1 }, (_, i) => F[k > 0 ? i : (cols - i) % cols]), ...under];
       S.flip = k < 0;
       const angle = (i: number) => (i <= half ? -45 + (270 / half) * i : 225 + 22.5 * (i - half)) * (PI / 180), even = (i: number) => (-45 + (360 / n) * i) * (PI / 180), rows = [loop], own = leg[k > 0 ? 0 : 1], outer = melt(0.05, bulk, own);
-      const knee = 0.43, list = (plain ? [0.13, 0.25, 0.385, 0.43, 0.48, 0.6] : [0.125, 0.18, 0.25, 0.32, 0.37, 0.405, 0.43, 0.455, 0.49, 0.54, 0.61, 0.69, 0.77]).filter((y) => y < end - 0.02);
+      const knee = 0.43, list = (plain ? [0.15, 0.36, 0.43, 0.49, 0.61] : [0.125, 0.18, 0.25, 0.32, 0.37, 0.405, 0.43, 0.455, 0.49, 0.54, 0.61, 0.69, 0.77]).filter((y) => y < end - 0.02);
       for (const y of list) {
         S.part = y < 0.15 ? 'torso' : y < knee + 0.01 ? `thigh${X}` : `shin${X}`;
         const u = soft(0.1, 0.4, y), Q = Array.from({ length: n }, (_, i): V3 => { const a = angle(i) * (1 - u) + even(i) * u; return onto(y < 0.2 && sin(a) > -0.3 ? outer : own, [0.085 * cos(a), HIPS - y, k * (0.086 + 0.078 * sin(a))]); });
