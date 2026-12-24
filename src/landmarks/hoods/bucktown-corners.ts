@@ -46,3 +46,9 @@ export function bouchon(k: Kit) {
   p.thin.quad([0.18, 3.2, 3], [0.95, 2.35, 3], [0.95, 2.35, 1.8], [0.18, 3.2, 1.8], 0x1f5c48, M.FABRIC); p.thin.quad([0.95, 2.1, 3], [0.95, 2.1, 1.8], [0.95, 2.35, 1.8], [0.95, 2.35, 3], 0x1f5c48, M.FABRIC);
   p.box(0.5, 0.72, 0.02, 0.4, 0.36, 3.1, 0x2f5a4b, 0); for (let i = 0; i < 5; i++) blooms(p, 0.5, 0.88, -1.25 + i * 0.63, 0.24, 0.32, [0xf0c04a, 0xe9e4da, 0xc9546a], i + 4);
 }
+
+/** A rooster in bold strokes on the black front at 2041 N Western: our own bird in the spirit of the one there. */
+export function rooster(k: Kit) {
+  const p = k.wall(-3090.96, 131.57, -3090.85, 137.49); p.draw.box(0.05, 5.1, 0, 0.1, 3.1, 5.7, 0x2f3033, 0, 'k');
+  p.board(5.4, 2.9, (c, W, H) => { box(c, 0, 0, W, H, '#2f3033'); const C = ['#e8622c', '#f2b632', '#2f8f9a', '#f4ead2', '#c4382f']; for (let i = 0; i < 11; i++) { c.strokeStyle = C[i % 5]; c.lineWidth = W * 0.028; c.beginPath(); c.arc(W * 0.6, H * 0.98, W * (0.14 + i * 0.03), Math.PI * 1.02, Math.PI * (1.5 + i * 0.045)); c.stroke(); } for (let i = 0; i < 6; i++) { c.fillStyle = C[(i * 2) % 5]; c.beginPath(); c.ellipse(W * (0.36 - i * 0.012), H * (0.78 - i * 0.075), W * (0.1 - i * 0.008), H * 0.05, -0.5, 0, 7); c.fill(); } c.fillStyle = '#c4382f'; for (const [x, y] of [[0.25, 0.17], [0.29, 0.13], [0.33, 0.15]]) { c.beginPath(); c.arc(W * x, H * y, W * 0.024, 0, 7); c.fill(); } c.fillStyle = '#f4ead2'; c.beginPath(); c.arc(W * 0.29, H * 0.27, W * 0.045, 0, 7); c.fill(); c.fillStyle = '#f2b632'; c.beginPath(); c.moveTo(W * 0.25, H * 0.24); c.lineTo(W * 0.18, H * 0.3); c.lineTo(W * 0.25, H * 0.33); c.fill(); c.fillStyle = '#1c1d1f'; c.beginPath(); c.arc(W * 0.28, H * 0.25, W * 0.009, 0, 7); c.fill(); }, 0.12, 5.1, 0, { px: 60 });
+}
