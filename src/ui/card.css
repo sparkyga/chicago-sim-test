@@ -73,3 +73,9 @@ body:not(.is-touch) .result:has(canvas) { top: 46%; }
   .is-touch .result.in { animation-name: rise; }
   .is-touch .hud:has(.result:not([hidden])) :is(.notes, .gains) { visibility: hidden; }
 }
+/* The smallest phones, 640 points wide: a smaller picture, or the numbers would stick out of the card. */
+@media (orientation: landscape) and (max-height: 480px) and (max-width: 720px) {
+  .is-touch .result:has(canvas) { grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; }
+  .is-touch .result canvas { width: 100px; height: 75px; }
+  .is-touch .result dl { gap: 1px 8px; }
+}
