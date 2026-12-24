@@ -107,7 +107,8 @@ export class Game {
   /** What modules draw on both maps: pins, and one line such as a race course. */
   readonly marks: Layer[] = [];
   /** The gesture being made. */
-  emote: { e: Emote; t: number } | null = null;
+  emote: { e: Emote; t: number; m?: ReturnType<NonNullable<Emote['motion']>> } | null = null;
+  private gestured = 0;
   /** Called when the player makes a gesture, so people and animals nearby can react. */
   readonly onEmote: ((id: string) => void)[] = [];
   private wheelT = 0;
@@ -271,7 +272,7 @@ export class Game {
   gesture(i: number) {
     const e = EMOTES[i], no = this.locked(i) ? `${e.name}: ${this.locked(i)}` : this.garage.riding && !this.garage.walking ? 'Get off first' : this.player.swimming ? 'Not while swimming' : this.act ? this.act.why ?? 'Not right now' : null;
     if (no) { this.hud.say(no, 2.4); audio.play('nope'); return; }
-    this.emote = { e, t: 0 };
+    this.emote = { e, t: 0, m: e.motion?.(this.gestured++) };
     this.player.autoRun = false;
     for (const f of this.onEmote) f(e.id);
   }
@@ -534,7 +535,7 @@ export class Game {
     R.position.set(P.x, P.y + (this.first ? 0 : P.eyeY - P.y - EYE), P.z);
     R.rotation.set(0, this.faceYaw + Math.PI / 2, 0);
     const gait = pack && !v!.grounded ? 'fly' : P.swimming ? 'swim' : P.grounded || P.vy > -2 && P.vy <= 0 ? 'stand' : 'air';
-    if (this.emote) { A.update(dt, 'ride', 0, { pose: this.emote.e.pose(this.emote.t) }); return; }
+    if (this.emote) { const { e, t, m } = this.emote; A.update(dt, 'ride', 0, m ? { motion: { motion: m.motion, t: t + (m.from ?? 0) } } : { pose: e.pose(t) }); return; }
     A.update(dt, gait, sp, { vy: P.vy, look: this.first ? 0 : Math.max(-0.5, Math.min(0.5, -P.pitch * 0.5)) });
   }
 
