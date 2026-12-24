@@ -105,7 +105,7 @@ export function exteriors(g: Game) {
   group(g, 'depaul', -83, -500, 150, E.depaul);
   clear(g, -108.6, -501.2, 6, { trees: false, furniture: false, buildings: true }); g.world.clearing([[-119, -530.5], [-98.5, -530.5], [-98.5, -470.5], [-119, -470.5]], { furniture: false, cars: false });
   group(g, 'commons', -108, -500, 'chunk', E.commons);
-  for (const w of [[-383.7, -368.3, -382.2, -321.5], [-382.2, -321.5, -308.1, -323.6], [-308.1, -323.6, -308.1, -326.4], [-308.1, -326.4, -303.8, -326.4], [-303.8, -326.4, -305.3, -366.9], [-305.3, -366.9, -308.8, -374], [-308.8, -374, -314.5, -376.1], [-314.5, -376.1, -315.9, -383.2], [-315.9, -383.2, -373.7, -381.7]]) clearWall(g, w[0], w[1], w[2], w[3], 3, { bare: true });
+  for (const w of [[-383.7, -368.3, -382.2, -321.5], [-382.2, -321.5, -308.1, -323.6], [-308.1, -323.6, -308.1, -326.4], [-308.1, -326.4, -303.8, -326.4], [-303.8, -326.4, -305.3, -366.9], [-305.3, -366.9, -308.8, -374], [-308.8, -374, -314.5, -376.1], [-314.5, -376.1, -315.9, -383.2], [-315.9, -383.2, -373.7, -381.7]]) clearWall(g, w[0], w[1], w[2], w[3], 3, { bare: true, furniture: false }); // one of the benches at the statue stands close to the wall
   g.world.cut(-340, -350, 20.3); clear(g, -306, -379, 9);
   group(g, 'studentcenter', -318, -362, 210, E.studentCenter);
   // The Red Line runs under ground here; what shows is a station house and four stairs.
