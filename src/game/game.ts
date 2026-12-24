@@ -976,6 +976,7 @@ export class Game {
   /** The direction nearest to `a` from which the whole avatar can be seen. */
   viewFrom(a: number) { const t = Array.from({ length: 13 }, (_, i) => a + Math.ceil(i / 2) * (i % 2 ? 0.45 : -0.45)); return t.find((q) => this.room(q, 5) >= 5) ?? t.reduce((m, q) => (this.room(q, 5) > this.room(m, 5) ? q : m)); }
 
+  private brow = new THREE.Vector3();
   /** Camera for the Look tab: in front of the avatar. */
   private portrait() {
     const cam = this.stage.camera, R = this.avatar.root, a = this.studio!, W = innerWidth, H = innerHeight, [bx, by, bw, bh] = this.studioBox();
@@ -983,7 +984,8 @@ export class Game {
     // Slide the picture so the figure stands in the part of the screen that the panel leaves free.
     cam.setViewOffset(W, H, W / 2 - bx - bw / 2, H / 2 - by - bh / 2, W, H);
     this.avatar.ghost('none');
-    const need = Math.max(2.15 * (H / Math.max(80, bh)), (1.5 * H) / Math.max(80, bw)), y = R.position.y + 1;
+    const up = Math.max(0, this.avatar.part('head').getWorldPosition(this.brow).y - R.position.y - 1.56); // on the goat the head is higher
+    const need = Math.max((2.15 + up) * (H / Math.max(80, bh)), (1.5 * H) / Math.max(80, bw)), y = R.position.y + 1 + up / 2;
     const r = Math.max(1.6, this.room(a, Math.min(11, need / 2 / Math.tan((34 * Math.PI) / 360))));
     cam.position.set(R.position.x + Math.sin(a) * r, y + 0.06, R.position.z + Math.cos(a) * r);
     cam.rotation.set(-0.02, a, 0);

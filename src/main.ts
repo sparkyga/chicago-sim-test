@@ -230,7 +230,7 @@ async function boot() {
       started = true;
       if (fresh) { const to = link && back ? last : SPAWN; game.goTo(to.x, to.z, { yaw: to.yaw }); }
       play();
-      if (!store.data.tutorial) game.tutorial.begin(); else game.progress.welcome();
+      if (!store.data.tutorial) game.tutorial.begin(); else { const more = game.progress.welcome(); if (more) setTimeout(() => hud.say(more, 6), 5000); }
     };
     game.menu = (t, section) => { menu.open(t, section); };
     game.photo = () => { booth.asked = true; };
