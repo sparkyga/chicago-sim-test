@@ -1,6 +1,8 @@
 // Ballhawk: where the balls come down, what made-up players of different skill get, that nobody gets stuck, that the street opens again, and a round played with keys.
 import { boot, dice, pause, suite } from './boot.mjs';
+import { follow } from '../../src/landmarks/baseball/catch';
 import { STEP, step } from '../../src/landmarks/baseball/flight';
+import { following, through } from '../../src/landmarks/hawk/ahead';
 import { PLACES, within } from '../../src/landmarks/hawk/places';
 import { BALLS, HEAVE, MEDALS, MOST, Round } from '../../src/landmarks/hawk/round';
 import { CLOSED, shutIn } from '../../src/landmarks/street/closed';
@@ -38,15 +40,20 @@ function play(p, k, fps = 60, r = rnd) {
 for (const p of PLACES) {
   await s.put(p.start[0], p.start[1], 0);
   // Real launches, one after the other, until there are 200.
-  const balls = []; for (let n = 0; balls.length < 200 && n < 30; n++) { const R = new Round(W, p, [9 * (rnd() - 0.5), 9 * (rnd() - 0.5)], rnd); while (!R.prepare()); for (const h of R.next) if (!h.dud) balls.push([h, R]); }
+  const balls = []; let asks = 0, wait = 0;
+  for (let n = 0; balls.length < 200 && n < 30; n++) { const R = new Round(W, p, [9 * (rnd() - 0.5), 9 * (rnd() - 0.5)], rnd); for (let i = 1, a = R.block.asked; !R.prepare(); i++) { asks = max(asks, R.block.asked - a); a = R.block.asked; if (!R.next.length) wait = max(wait, i); } for (const h of R.next) if (!h.dud) balls.push([h, R]); }
   const out = balls.filter(([h]) => !within(p.zone, h.spot.x, h.spot.z)), T = balls.map(([h]) => h.spot.t), mph = balls.map(([h]) => hypot(h.ball.vx, h.ball.vy, h.ball.vz) / 0.44704);
   t.ok(balls.length >= 200 && !out.length, `${p.name}: ${balls.length} balls come down in the zone, after ${f1(min(...T))} to ${f1(max(...T))} s, hit at ${min(...mph).toFixed(0)} to ${max(...mph).toFixed(0)} mph`);
+  // On a phone a whole flight at once would hold up the picture. Four slices in a frame until the first ball is there, and 3.2 s before anybody hits it.
+  const alike = balls.slice(0, 12).every(([h, R]) => { const go = (f) => f(h.ball, R.block.reset(), R.block.under_, 9, (q) => q.hits > 1, () => ++n % 3 === 0); let n = 0; const a = go(follow), b = through(go(following)); return a.n === b.n && a.n > 60 && a.pts.every((v, i) => v === b.pts[i]) && JSON.stringify([a.down, a.hands, a.end]) === JSON.stringify([b.down, b.hands, b.end]); });
+  t.ok(alike && asks <= 80 && wait / 4 / 30 < 3, `balls are worked out in slices, ${asks} questions at most in one, with the same result as at once; the first is ready after ${f1(wait / 4 / 30)} s at worst, at 30 pictures a second`);
   // The ball itself does what was worked out for it.
   let off = 0; for (const [h, R] of balls.slice(0, 25)) { const b = { ...h.ball }, B = R.block.reset(); while (b.t < h.spot.t - STEP / 2) step(b, B); off = max(off, hypot(b.x - h.spot.x, b.y - h.spot.y, b.z - h.spot.z)); }
   t.ok(off < 0.02, `the ball agrees with its forecast (${(off * 100).toFixed(1)} cm off at most)`);
   const L = {}; let stuck = 0, ring = 0, hid = 0, where = []; const times = []; for (const [k, n] of [['ring', 14], ['sight', 12], ['rail', 12]]) { L[k] = []; for (let i = 0; i < n; i++) { const q = play(p, k); L[k].push(q.R.points); if (q.stuck > stuck) { stuck = q.stuck; where = q.where; } ring += q.ring; hid += q.hid; times.push(q.time); if (q.R.n !== BALLS || q.R.points > MOST) t.ok(false, `a round of ${q.R.n} balls and ${q.R.points} points`); } }
-  const read = p.park ? 'who judges it from the bat' : 'who follows the people at the rail';
-  t.ok(mid(L.ring) >= 9 && mid(L.ring) <= 17 && mid(L.sight) >= 16 && mid(L.sight) <= 26 && mid(L.rail) >= 23 && mid(L.ring) < mid(L.sight) && mid(L.sight) < mid(L.rail) + 1, `medians: ${mid(L.ring)} for who waits for the ring, ${mid(L.sight)} for who runs when the ball shows, ${mid(L.rail)} for ${read} (medals ${MEDALS.join(', ')} of ${MOST})`);
+  // In the park one sees the ball from the bat on, so there reading the bat is worth as much as running when it shows (24 and 23 in 72 rounds each), and both much more than waiting.
+  const read = p.park ? 'who judges it from the bat' : 'who follows the people at the rail', A = mid(L.ring), B = mid(L.sight), C = mid(L.rail);
+  t.ok(A >= 9 && A <= 17 && (p.park ? B >= 19 && C >= 19 && abs(B - C) <= 6 && min(B, C) >= A + 5 : B >= 16 && B <= 26 && C >= 23 && A < B && B < C + 1), `medians: ${mid(L.ring)} for who waits for the ring, ${mid(L.sight)} for who runs when the ball shows, ${mid(L.rail)} for ${read} (medals ${MEDALS.join(', ')} of ${MOST})`);
   t.ok(stuck < 1.4, `nobody stands before an obstacle for long (${f1(stuck)} s at most${stuck > 1.4 ? `, at ${where.map(f1).join(' ')}` : ''}), a round takes ${mid(times).toFixed(0)} s`);
   t.ok(hid < ring * 0.03, `behind whoever waits under a ring, where the picture is taken from, one of the regulars stands ${((100 * hid) / ring).toFixed(1)}% of the time`);
   if (p === PLACES[0]) { const same = [30, 60, 144].map((f) => mid(Array.from({ length: 9 }, (_, i) => play(p, 'sight', f, dice(900 + i)).R.points))); t.ok(max(...same) - min(...same) <= 5, `about the same at 30, 60 and 144 pictures a second: ${same.join(', ')}`); }

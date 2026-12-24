@@ -82,10 +82,16 @@ export class Block implements Surroundings {
 
   /** Nothing of the ballpark, and no house on the block, is higher than this above the lake: up there a ball needs no questions. */
   private high = 37; private tall = 0;
-  floor = (x: number, z: number, y: number) => (this.out ? (y > this.tall ? -1e9 : this.low(x, z, y)) : this.park.gone && y > this.high ? -1e9 : this.park.floor(x, z, y));
+  floor = (x: number, z: number, y: number) => {
+    if (this.out) return y > this.tall ? -1e9 : this.low(x, z, y);
+    if (this.park.gone) { if (y > this.high) return -1e9; this.asked += 4; }
+    return this.park.floor(x, z, y);
+  };
+  /** How often houses, stands and streets have been asked about, which is what takes the time. A ball over the field asks nothing. */
+  asked = 0;
   /** The highest thing under a point: the ground, a stoop, a roof, a car. */
   private low(x: number, z: number, y: number) {
-    let h = this.world.surface(x, z).y;
+    let h = this.world.surface(x, z).y; this.asked++;
     for (const p of this.cell(x, z).houses) if (x > p.minX && x < p.maxX && z > p.minZ && z < p.maxZ) { const t = topAt(p, x, z); if (t <= y && t > h && inPrism(p, x, z)) h = t; }
     for (const c of this.cars) if (c.top <= y && c.top > h && on(c, x, z)) h = c.top;
     return h;
@@ -112,12 +118,12 @@ export class Block implements Surroundings {
   solid = (b: Ball, x0: number, y0: number, z0: number) => {
     this.uy = b.y;
     if (!this.out) {
-      if (!this.park.gone || b.y < this.high) this.park.solid(b, x0, y0, z0);
+      if (!this.park.gone || b.y < this.high) { if (this.park.gone) this.asked += 4; this.park.solid(b, x0, y0, z0); }
       if (this.park.gone && within(this.place.shut, b.x, b.z)) { this.out = true; this.ux = 1e9; this.hops = b.hits; this.say('street', b); }
       return;
     }
     if (b.hits > this.hops) { const c = this.carAt(b.x, b.z); this.say(c && b.y > c.top - 0.2 ? 'roof' : 'hop', b); }
-    if (b.y < this.tall) this.beyond(b, x0, y0, z0);
+    if (b.y < this.tall) { this.asked++; this.beyond(b, x0, y0, z0); }
     this.hops = b.hits;
   };
   private hops = 0;

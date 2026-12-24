@@ -169,7 +169,7 @@ export class Hawk {
     if (I.hit('KeyV')) { this.first = !this.first; g.store.data.camera.foot = this.foot; this.eye.cut(); }
     if (raw <= 0) return;
     this.clock += raw;
-    R.prepare(3); // one try in a frame, long before anybody hits it
+    for (let k = R.next.length ? 1 : 4; k > 0; k--) R.prepare(3); // a slice in every frame, long before anybody hits it, and more of them when none is ready
     // The mouse has turned the player: here it turns the picture for a while.
     this.eye.turn(wrap(P.yaw - this.last.yaw), P.pitch - this.last.pitch, raw);
     const go = I.hit('Space') || I.hit('Mouse0') || I.hit('Enter'), hold = I.held('Space') || I.held('Enter');

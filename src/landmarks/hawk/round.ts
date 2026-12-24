@@ -2,6 +2,7 @@ import type { World } from '../../world/world';
 import { GRAB, Grab, follow, meet, where, type Spot, type Way } from '../baseball/catch';
 import { MPH, STEP, STREET, carry, launch, step, type Ball, type Surroundings } from '../baseball/flight';
 import { AIM } from '../wrigley/plan';
+import { following, through, type Sliced } from './ahead';
 import { Block, on, type Car, type Event } from './block';
 import { FISH, Legs, wrap } from './legs';
 import { facing, spotAt, within, type Facing, type Place, type Tip } from './places';
@@ -117,43 +118,55 @@ export class Round {
   }
 
   // ------------------------------------------------------------ the balls --
-  /** Work out one more ball, or try to; true when `ahead` of them are ready, or there are no more. A few thousandths of a second each, so call it once in a frame. */
+  /** Work on the next ball for about a thousandth of a second, so call it in every frame; true when `ahead` of them are ready, or there are no more. */
   prepare(ahead = 99): boolean {
     const i = this.k + this.next.length;
     if (i >= this.order.length || this.next.length >= ahead) return true;
-    const { dud, visitors } = this.order[i], q = dud ? this.dud(visitors) : this.draw(visitors, this.next.length + this.n);
-    if (q) this.next.push(q);
+    const { dud, visitors } = this.order[i], r = (this.work ??= dud ? this.dud(visitors) : this.draw(visitors, this.next.length + this.n)).next();
+    if (r.done) { this.work = null; this.next.push(r.value); }
     return false;
   }
-  private tries = 0;
-  private draw(visitors: boolean, i: number): Hit | null {
-    const { place, rnd } = this, [x0, x1, z0, z1] = place.zone, n = ++this.tries, x = x0 + (x1 - x0) * rnd(), z = z0 + (z1 - z0) * rnd(), far = hypot(x - place.start[0], z - place.start[1]);
-    // The first one comes close to where one stands. Later ones may come anywhere, but seldom right there or to the far ends, and not twice to the same place.
-    if (n < 120 && (i ? rnd() > (far < 9 ? 0.5 : far > 32 ? 0.5 : 1) || hypot(x - this.last[0], z - this.last[1]) < 8 : far > 9 || far < 3)) return null;
-    if (!this.stands(x, z)) return null;
-    const more = n > 60 ? 0.06 : 0, up = place.up[0] + (place.up[1] - place.up[0]) * rnd(), b = aimed(place, this.block.wind, x, z, this.surface(x, z) + 0.1, up);
-    const mph = hypot(b.vx, b.vy, b.vz) / MPH;
-    if (mph < place.mph[0] * (1 - more) || mph > place.mph[1] * (1 + more)) return null;
-    const S = place.shut, way = follow(b, this.block.reset(), this.block.under_, 15, (q) => q.hits > 0 && (!this.block.outside || !within(S, q.x, q.z, 6))), s = way.hands[0]; // no further than anybody would follow it
-    if (!s || !way.down || s.hops || !this.block.gone || !within(place.zone, s.x, s.z) || !this.stands(s.x, s.z) || way.down.up > 2.1 || s.t < place.air[0] - more * 10 || s.t > place.air[1] + more * 10) return null;
-    this.tries = 0; this.last = [s.x, s.z];
-    if (place.park && hypot(s.x - place.start[0], s.z - place.start[1]) > 26) return null;
+  private work: Sliced<Hit> | null = null;
+  /** Follow a ball through everything, in slices. No further than anybody would run after it. */
+  private trace(b: Ball, seconds: number, stop: (q: Ball) => boolean) { const B = this.block.reset(); let n = B.asked; return following(b, B, B.under_, seconds, stop, () => B.asked - n > 48 && ((n = B.asked), true)); }
+  private *draw(visitors: boolean, i: number): Sliced<Hit> {
+    const { place, rnd } = this, [x0, x1, z0, z1] = place.zone, S = place.shut;
+    for (let n = 1; ; n++) {
+      const x = x0 + (x1 - x0) * rnd(), z = z0 + (z1 - z0) * rnd(), far = hypot(x - place.start[0], z - place.start[1]);
+      // The first one comes close to where one stands. Later ones may come anywhere, but seldom right there or to the far ends, and not twice to the same place.
+      if (n < 120 && (i ? rnd() > (far < 9 ? 0.5 : far > 32 ? 0.5 : 1) || hypot(x - this.last[0], z - this.last[1]) < 8 : far > 9 || far < 3)) continue;
+      yield;
+      if (!this.stands(x, z)) continue;
+      const more = n > 60 ? 0.06 : 0, up = place.up[0] + (place.up[1] - place.up[0]) * rnd(), b = yield* aimed(place, this.block.wind, x, z, this.surface(x, z) + 0.1, up);
+      const mph = hypot(b.vx, b.vy, b.vz) / MPH;
+      if (mph < place.mph[0] * (1 - more) || mph > place.mph[1] * (1 + more)) continue;
+      const way = yield* this.trace(b, 15, (q) => q.hits > 0 && (!this.block.outside || !within(S, q.x, q.z, 6))), s = way.hands[0];
+      if (!s || !way.down || s.hops || !this.block.gone || !within(place.zone, s.x, s.z) || !this.stands(s.x, s.z) || way.down.up > 2.1 || s.t < place.air[0] - more * 10 || s.t > place.air[1] + more * 10) continue;
+      if (place.park && hypot(s.x - place.start[0], s.z - place.start[1]) > 26) continue;
+      this.last = [s.x, s.z];
+      const shown: number[] = []; for (const [mx, mz] of place.mates) shown.push(yield* this.showing(way, mx, mz));
+      return this.hitting(b, way, s, visitors, shown);
+    }
+  }
+  private hitting(b: Ball, way: Way, s: Spot, visitors: boolean, shown: number[]): Hit {
+    const { place, rnd } = this;
     const F = this.face, tip: Tip | null = place.parts.find(([, axis, line, side]) => ((axis === 'ahead' ? s.x * F.fx + s.z * F.fz : s[axis]) - line) * side > 0)?.[0] ?? null;
-    return { ball: b, way, spot: s, visitors, lefty: tip === 'east' || tip === 'south' || (tip !== 'west' && tip !== 'north' && rnd() < 0.4), tip, dud: false, shown: place.mates.map(([mx, mz]) => this.shown(way, mx, mz)) };
+    return { ball: b, way, spot: s, visitors, lefty: tip === 'east' || tip === 'south' || (tip !== 'west' && tip !== 'north' && rnd() < 0.4), tip, dud: false, shown };
   }
   /** One that comes down in a glove at the foot of the wall. */
-  private dud(visitors: boolean): Hit {
+  private *dud(visitors: boolean): Sliced<Hit> {
     // In a park somebody in the infield has it.
-    const { place, rnd, face, place: { park, bat } } = this, [x, z] = spotAt(face, park ? bat[0] * face.fx + bat[2] * face.fz - 15 - 6 * rnd() : face.end + 21 + 3 * rnd(), park ? bat[0] * face.rx + bat[2] * face.rz + 14 * (rnd() - 0.5) : face.mid + 24 * (rnd() - 0.5)), b = aimed(place, this.block.wind, x, z, park ? bat[1] : 8, (park ? 58 : 30) + 6 * rnd());
-    const way = follow(b, this.block.reset(), this.block.under_, 7, (q) => q.hits > 0), s = way.down ?? way.end;
+    const { place, rnd, face, place: { park, bat } } = this, [x, z] = spotAt(face, park ? bat[0] * face.fx + bat[2] * face.fz - 15 - 6 * rnd() : face.end + 21 + 3 * rnd(), park ? bat[0] * face.rx + bat[2] * face.rz + 14 * (rnd() - 0.5) : face.mid + 24 * (rnd() - 0.5)), b = yield* aimed(place, this.block.wind, x, z, park ? bat[1] : 8, (park ? 58 : 30) + 6 * rnd());
+    const way = yield* this.trace(b, 7, (q) => q.hits > 0), s = way.down ?? way.end;
     return { ball: b, way, spot: s, visitors, lefty: rnd() < 0.4, tip: null, dud: true, shown: [] };
   }
   /** Can one get to a ball there? */
   private stands(x: number, z: number) { const y = this.surface(x, z), p = this.world.collision.resolve(x, z, y, y + 1.75, 0.34, 0.55); return hypot(p.x - x, p.z - z) < 0.8 && this.me.open(p.x, p.z); }
   /** From when on somebody at x, z sees it: the last stretch of its way without anything in between. */
-  shown(w: Way, x: number, z: number) {
+  shown(w: Way, x: number, z: number) { return through(this.showing(w, x, z)); }
+  private *showing(w: Way, x: number, z: number): Sliced<number> {
     const y = this.surface(x, z) + 1.65, p = [0, 0, 0, 0]; let t = w.hands[0]?.t ?? w.end.t;
-    for (; t > 0.4; t -= 0.1) { where(w, t, p); if (!this.block.sees(x, y, z, p[0], p[1], p[2])) break; }
+    for (let i = 1; t > 0.4; t -= 0.1) { where(w, t, p); if (!this.block.sees(x, y, z, p[0], p[1], p[2])) break; if (i++ % 6 === 0) yield; }
     return t;
   }
 
@@ -327,8 +340,8 @@ export class Round {
   get holder() { return this.phase === 'theirs' ? this.mateHas : -1; }
 }
 
-/** A launch that comes down at x, z when nothing is in its way. */
-export function aimed(p: Place, wind: readonly [number, number], x: number, z: number, y: number, up: number): Ball {
+/** A launch that comes down at x, z when nothing is in its way. One trial after the other, a slice each. */
+export function* aimed(p: Place, wind: readonly [number, number], x: number, z: number, y: number, up: number): Sliced<Ball> {
   const [bx, by, bz] = p.bat, far = hypot(x - bx, z - bz), to = atan2(x - bx, -(z - bz)), aim = p.park ? p.park.turn * D : AIM;
   let v = p.park ? 30 : 48, side = to - aim, b!: Ball;
   for (let i = 0; i < 6; i++) {
@@ -336,6 +349,7 @@ export function aimed(p: Place, wind: readonly [number, number], x: number, z: n
     const c = carry(b, y, wind, p.park ? { level: y, open: true } : {}), d = hypot(c.x - bx, c.z - bz), a = atan2(c.x - bx, -(c.z - bz));
     if (abs(d - far) < 0.2 && abs(wrap(a - to)) * far < 0.2) break;
     v *= (far / d) ** 0.75; side -= wrap(a - to);
+    yield;
   }
   return b;
 }
