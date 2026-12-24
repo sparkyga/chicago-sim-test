@@ -38,9 +38,11 @@ import { Locals } from './locals';
 import { Paper } from './news';
 import { KEYS, Progress } from './progress';
 import { Quests } from './quests';
+import { EYES } from './ride/craft';
+import { Rider } from './ride/rider';
 import { Sites } from './sites';
 import { Tutorial } from './tutorial';
-import { VEHICLES, type Def } from './vehicles';
+import { VEHICLES, type Def, type Vehicle } from './vehicles';
 
 /** Size of the player's own body in first person: the eyes of the figure are lower than the camera. */
 const OWN = 1.045;
@@ -84,6 +86,8 @@ export class Game {
   readonly player: Player;
   readonly avatar: Avatar;
   readonly garage: Garage;
+  /** The figure on a vehicle. */
+  readonly aboard: Rider;
   readonly rig: Rig;
   readonly prompts = new Prompts();
   readonly fx = new Fx();
@@ -181,6 +185,7 @@ export class Game {
     People.ground = (x, z, most, from) => world.footing(x, z, most, from);
     this.avatar.onstroke = (x, z) => { const y = this.player.y + WATER; this.fx.burst(x, y, z, 4, 0.7, { life: 0.45, size: 0.05, color: 0xe6f4f8, alpha: 0.6, fall: 9, up: 1.5 }); this.fx.foam.add(x, y + 0.01, z, 0.14, 0.9, 0.35, 0.5); audio.play('step-water', 0.3); };
     this.avatar.onstep = (f, k, x, z) => this.garage.tread.step(f, k, x, z, this.player.y + 0.6, this.avatar.root.rotation.y - Math.PI / 2);
+    this.aboard = new Rider(this.avatar);
     this.rig = new Rig(stage.camera, world);
     stage.scene.add(this.avatar.root, this.fx.points, this.fx.foam.mesh, this.beacon.mesh);
     this.progress = new Progress(store, hud);
@@ -337,7 +342,7 @@ export class Game {
     this.player.place(x, z, yaw);
     this.player.pitch = pitch;
     this.faceYaw = yaw;
-    this.rig.cut();
+    this.rig.cut(); this.aboard.cut();
   }
 
   /** Nearest open spot at street level with a way out on foot, or null. From an enclosure it is the spot where people are let out. */
@@ -419,7 +424,7 @@ export class Game {
       if (this.asking === a && (input.hit('Backspace') || Math.hypot(P.x - a.x, P.z - a.z) > 3)) { input.eat('Backspace'); this.answer(null); }
     }
     this.emoting(dt, mx0, my0);
-    KEYS.forEach(([k], i) => { if (input.hit(k) && !this.act?.keys?.some((q) => q.code === k)) { G.summon(VEHICLES[i].id); this.rig.cut(); } }); // a number that the act wants is not a vehicle
+    KEYS.forEach(([k], i) => { if (input.hit(k) && !this.act?.keys?.some((q) => q.code === k)) G.summon(VEHICLES[i].id); }); // a number that the act wants is not a vehicle
     if (this.tabs()) return;
     if (input.hit('KeyN')) this.daylight();
     if (input.hit('KeyK')) this.photo();
@@ -544,7 +549,9 @@ export class Game {
     A.root.visible = true; R.scale.setScalar(1);
     if (this.studio !== null) A.whole();
     if (this.act && this.studio !== null) { R.position.set(P.x, P.y, P.z); R.rotation.set(0, P.yaw + Math.PI / 2, 0); A.update(dt, 'stand', 0); return; } // to change clothes one stands up
-    if (this.act) { if (this.act.pose) this.act.pose(dt); else A.root.visible = false; return; }
+    if (this.act) { this.aboard.cut(); if (this.act.pose) this.act.pose(dt); else A.root.visible = false; return; }
+    if (v && !pack && v.model.craft && this.studio === null) { this.eyes(v.yaw); this.aboard.ride(dt, v, this.first); this.faceYaw = v.yaw; return; }
+    if (this.studio === null && !this.emote && this.aboard.foot(dt, P.x, P.y, P.z, Math.hypot(P.vx, P.vz) > 0.5, this.first)) { this.faceYaw = R.rotation.y - Math.PI / 2; return; }
     if (v && !pack) {
       const seat = v.riderPose();
       A.root.visible = !!seat && v.age > 0.1;
@@ -575,6 +582,7 @@ export class Game {
       this.back += (n[0] * OWN + 0.13 - this.back) * k; this.lift += ((gait === 'fly' ? EYE - 0.19 - n[1] * OWN : 0) - this.lift) * k;
       R.scale.setScalar(OWN); R.position.set(P.x + Math.sin(this.faceYaw) * this.back, P.y + this.lift, P.z + Math.cos(this.faceYaw) * this.back);
     } else { this.back = 0.13; this.lift = 0; R.position.set(P.x, P.y, P.z); }
+    this.aboard.late(dt, R.position); // just off a vehicle: a step behind
     R.rotation.set(0, this.faceYaw + Math.PI / 2, 0);
     if (this.emote) { const { e, t, m } = this.emote; A.update(dt, 'ride', 0, m ? { motion: { motion: m.motion, t: t + (m.from ?? 0) } } : { pose: e.pose(t) }); return; }
     // The head turns to where the player looks, as far as a neck goes. After a while without the mouse the figure looks around by itself.
@@ -582,6 +590,8 @@ export class Game {
     A.update(dt, gait, sp, { vy: P.vy, high: gait === 'fly' ? P.y - this.world.floor(P.x, P.z, P.y).y : undefined, ...eyes });
   }
 
+  /** Where a rider looks: to the left of where the vehicle points, down, and how much that counts. After a while without the mouse they look where they go. */
+  private eyes(yaw: number) { const left = Math.atan2(Math.sin(this.player.yaw - yaw), Math.cos(this.player.yaw - yaw)), first = this.first, k = first ? 1 : Math.abs(left) > 1.9 ? 0 : 1 - Math.min(1, Math.max(0, (this.still - 0.8) / 1.2)); EYES.left = left; EYES.down = first ? -this.player.pitch : -(this.player.pitch + 0.17) * 0.7; EYES.k += ((k > 0.5 ? k : 0) - EYES.k) * 0.12; }
   /** The figure is drawn as the player's own body, without its head. How far it stands behind the camera and how much higher. */
   private own = false; private back = 0.13; private lift = 0; private neck: [number, number, number] = [0, 0, 0];
   /** The eyes of a rider in the frame of the vehicle, and where their neck is on average from side to side. */
@@ -596,6 +606,8 @@ export class Game {
     return n;
   }
 
+  /** What was ridden in the last picture. */
+  private rode: Vehicle | null = null;
   private view(dt: number, zoom: boolean) {
     if (this.studio !== null) { this.portrait(); return; }
     const near = this.closer;
@@ -603,6 +615,7 @@ export class Game {
     const seen = this.act?.view?.(dt, this.stage.camera);
     if (seen) { if (near.k || this.leant) this.lean(dt); this.hud.dot(false); this.avatar.ghost(seen === 'own' ? 'own' : 'none'); return; }
     const { player: P, garage: G, rig, stage } = this, v = G.riding ? G.current! : null, pack = v?.def.kind === 'pack', first = this.first;
+    if (v !== this.rode) { this.rig.glide(); this.rode = v; }
     if (v && !pack && v.def.kind !== 'air' && this.still > 1.3 && Math.abs(v.speed) > 2) {
       // Ease the view back behind the vehicle once the mouse has rested.
       let d = (v.yaw + (v.speed < 0 ? Math.PI : 0) - P.yaw) % (Math.PI * 2);
@@ -625,11 +638,11 @@ export class Game {
           e.x += (near(n[0] + 0.13, d[0]) - e.x) * k; e.y += (near(n[1] + 0.175, d[1]) - e.y) * k; e.z += (d[2] + (n[2] - e.m) * w - e.z) * k;
         } else { e.x = d[0]; e.y = d[1]; e.z = d[2]; this.seat = null; }
         this.eye.set(e.x, e.y, e.z).applyQuaternion(v.model.root.quaternion).add(v.model.root.position);
-        rig.first(this.eye.x, this.eye.y, this.eye.z, P.yaw, P.pitch, v.def.kind === 'ground' ? -v.roll * 0.35 : -v.roll * 0.6);
+        rig.first(this.eye.x, this.eye.y, this.eye.z, P.yaw, P.pitch, v.def.kind === 'ground' ? -v.roll * 0.35 : -v.roll * 0.6, dt);
       } else {
         // Whoever looks down bends the neck: the eyes come forward and a little lower.
         const s = this.swaying(dt), t = Math.min(1, Math.max(0, (-P.pitch - 0.3) / 1.1)), d = this.own ? t * t * (3 - 2 * t) : 0, sin = Math.sin(P.yaw), cos = Math.cos(P.yaw);
-        rig.first(P.x - sin * 0.1 * d + cos * s.x, P.eyeY - 0.05 * d + s.y, P.z - cos * 0.1 * d - sin * s.x, P.yaw, P.pitch);
+        rig.first(P.x - sin * 0.1 * d + cos * s.x, P.eyeY - 0.05 * d + s.y, P.z - cos * 0.1 * d - sin * s.x, P.yaw, P.pitch, 0, dt);
       }
     } else if (v && !pack) rig.third(dt, v.x, v.y + v.def.cam[1], v.z, P.yaw, P.pitch, v.def.cam[0]);
     else rig.third(dt, P.x, P.eyeY - EYE + 1.55, P.z, P.yaw, P.pitch, pack ? 4.8 : 3.4, 0.32);

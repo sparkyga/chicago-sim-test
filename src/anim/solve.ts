@@ -35,8 +35,10 @@ export interface Pose {
   /** Or: where the palm faces, and where the fingers point. One of them is enough. With a `bar`, `tips` says which way the fingers lie around it: wrists that roll need that, because
    *  otherwise they follow the forearm and turn over at once when the bar passes its line. */
   palm?: [V3 | null, V3 | null]; tips?: [V3 | null, V3 | null];
-  /** 0 flat hand, 0.25 relaxed, 1 fist. And 1 for a finger that points. */
-  grip?: [number, number]; point?: [number, number];
+  /** 0 flat hand, 0.25 relaxed, 1 fist. And 1 for a finger that points, and for a thumb that presses a button or a bell. */
+  grip?: [number, number]; point?: [number, number]; thumb?: [number, number];
+  /** How much `bar`, `palm` and `tips` count, for a hand on its way to something or away from it: 0 hangs loosely from the wrist at `hands`, 1 holds. Left out it is 1. */
+  hold?: [number, number];
   /** Elbows and knees turned outward around the line from shoulder to hand and from hip to foot. */
   elbow?: [number, number]; knee?: [number, number];
   /** Feet turned outward, and tipped onto their outer edge. */
@@ -303,7 +305,11 @@ export function pose(b: Body, p: Pose, floor: number | null = 0) {
     for (const i of UPPER) part(b, i);
   }
   for (const i of [0, 1] as const) step(b, i, wish(STEP, p, i, floor));
-  for (const i of [0, 1] as const) reach(b, i, grab(REACH, p, i));
+  for (const i of [0, 1] as const) {
+    const k = p.hold?.[i] ?? 1, r = grab(REACH, p, i);
+    if (k < 1) { r.bar = r.palm = r.tips = null; r.grip = 0; reach(b, i, r); grab(r, p, i); r.k = k; }
+    if (k > 0) reach(b, i, r);
+  }
   return b;
 }
 const UPPER = [B.spine, B.chest, B.neck, B.head], STEP: Step = { at: [0, 0, 0] }, REACH: Reach = { at: [0, 0, 0] };
@@ -323,13 +329,13 @@ export function read(b: Body, p: Pose) {
 }
 
 // ------------------------------------------------------------ fingers and cloth --
-/** Close the fingers of a hand: 0 flat, 0.25 relaxed, 1 a fist. `point` keeps the index finger out. */
-export function fingers(o: Bend, side: 0 | 1, grip: number, point = 0) {
+/** Close the fingers of a hand: 0 flat, 0.25 relaxed, 1 a fist. `point` keeps the index finger out, `thumb` lifts the thumb off what is held and lays it down along it. */
+export function fingers(o: Bend, side: 0 | 1, grip: number, point = 0, thumb = 0) {
   const X = side ? 'L' : 'R', s = side ? -1 : 1, g = clamp(grip, 0, 1.1), i = g * (1 - point) + 0.02 * point;
   o.turn(J[`fingers${X}`], 0, s * g * 1.42);
   if (o.joints <= J.fingersTipR) return;
   o.turn(J[`fingersTip${X}`], 0, s * (0.05 + g * 1.6)); o.turn(J[`index${X}`], 0, s * i * 1.36); o.turn(J[`indexTip${X}`], 0, s * (0.04 + i * 1.6));
-  o.turn(J[`thumb${X}`], -0.25 * g, s * (0.1 + g * 0.85)); o.turn(J[`thumbTip${X}`], 0.1 * g, s * g * 0.85);
+  o.turn(J[`thumb${X}`], -0.25 * g + 0.35 * thumb, s * (0.1 + g * 0.85) * (1 - 0.75 * thumb)); o.turn(J[`thumbTip${X}`], 0.1 * g, s * g * 0.85 * (1 - thumb));
 }
 /** Angles of the flaps of cloth: front right, front left, back right, back left, front, back. In front cloth lies on the thigh that comes forward, behind it is pushed by the one that goes back,
  *  and somebody who sits, sits on it. Otherwise it hangs straight down, also when the hips are tipped. */

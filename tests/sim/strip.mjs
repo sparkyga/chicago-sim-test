@@ -95,10 +95,12 @@ const kinds = {
           cam = { C: new THREE.Matrix4().multiplyMatrices(c.matrixWorldInverse, M.clone().invert()), fov: c.fov, T: triangles(A.root, M) }; for (const o of extra.with?.() ?? []) triangles(o, M, cam.T); nearby(sim.stage.scene, M, Number(opt.near ?? 2.5), [A.root], cam.T);
         }
         A.ghost('none'); /* also what the player's own eyes do not see */
-        const T = w ? { V: [], N: [], C: [], both: [] } : triangles(A.root, M); for (const o of extra.with?.() ?? []) triangles(o, M, T); if (opt.near) nearby(sim.stage.scene, M, Number(opt.near), [A.root], T); return { T, cam, J: joints(A) }; },
+        const T = w && !extra.self ? { V: [], N: [], C: [], both: [] } : triangles(A.root, M); for (const o of extra.with?.() ?? []) triangles(o, M, T); if (opt.near) nearby(sim.stage.scene, M, Number(opt.near), [A.root], T); return { T, cam, J: joints(A) }; },
     };
   },
   async scene(id) { SCENES ??= (await import('./scenes.mjs')).SCENES; const q = SCENES[id]; if (!q) { console.log(`No scene called ${id}. There are: ${Object.keys(SCENES).join(', ')}`); process.exit(1); } return kinds.game(q, `scene:${id}`); },
+  /** A moment of a ride, seen from the vehicle: ride:bike:start; names in riding.mjs. */
+  async ride(s) { const { moment, WHATS } = await import('./riding.mjs'), [id, what = 'ride'] = s.split(':'); if (!WHATS.includes(what)) { console.log(`No moment called ${what}. There are: ${WHATS.join(', ')}`); process.exit(1); } return kinds.game((q) => moment(q, id, what), `ride:${id}:${what}`); },
   async clip(name) {
     await ready;
     const c = clip(of(clipNames(), name, 'clip')), b = new Body(), F = new Figure(), w = [0, 0, 0];

@@ -1,13 +1,16 @@
 import * as THREE from 'three';
 import { Shape } from '../world/build/shape';
 import { drawFlag, paint, panel, sign, solid } from './art';
+import type { Craft } from './ride/craft';
 
 /** Alpha codes understood by the prop material. */
 const LAMP = 1, LIT = 8, GLASS = 9, GLOSS = 10, TAIL = 11, GLOW = 12;
-const TYRE = 0x1c1c1e, STEEL = 0xb9bec2, DARK = 0x2c3135, BLACK = 0x17191b, WHITE = 0xf5f4ee, SKY = 0x5fb8e2, RED = 0xd31f36;
+const TYRE = 0x1c1c1e, STEEL = 0xb9bec2, DARK = 0x2c3135, BLACK = 0x17191b, WHITE = 0xf5f4ee, RED = 0xd31f36;
 
 export interface Model {
   root: THREE.Group;
+  /** How it is ridden, and what moves on it. See ride/craft.ts. */
+  craft?: Craft;
   wheels: { o: THREE.Object3D; r: number }[];
   /** Turns with the steering. */
   steer: THREE.Object3D[];
@@ -20,10 +23,10 @@ export interface Model {
   /** Arms of the jetpack, which fold down on the ground. */
   grips: THREE.Object3D[];
 }
-const blank = (): Model => ({ root: new THREE.Group(), wheels: [], steer: [], spin: [], flames: [], legs: [], grips: [] });
+export const blank = (): Model => ({ root: new THREE.Group(), wheels: [], steer: [], spin: [], flames: [], legs: [], grips: [] });
 
 /** Put a finished shape into a pivot at (x, y, z). Shape points are relative to the pivot. */
-function part(parent: THREE.Object3D, S: Shape, x = 0, y = 0, z = 0) {
+export function part(parent: THREE.Object3D, S: Shape, x = 0, y = 0, z = 0) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   g.add(solid(S));
@@ -33,7 +36,6 @@ function part(parent: THREE.Object3D, S: Shape, x = 0, y = 0, z = 0) {
 const put = (parent: THREE.Object3D, m: THREE.Object3D, x: number, y: number, z: number, ry = 0) => { m.position.set(x, y, z); m.rotation.y = ry; parent.add(m); return m; };
 
 const wheel = (r: number, w: number, hub = 0xc9ccce, n = 18) => { const S = new Shape(); S.wheel(0, 0, 0, r, w, n, TYRE, hub); S.cylZ(0, 0, 0, r * 0.2, w + 0.05, 8, hub); return S; };
-const hoop = (r: number) => { const S = new Shape(); S.hoop(0, 0, 0, r, 0.022, 20, TYRE, 0xc4c9cc); return S; };
 
 /** Lower body from a side outline, extruded across z with the top edge pulled in. */
 function shell(S: Shape, prof: [number, number][], hw: number, h: number, code = GLOSS, tuck = 0) {
@@ -50,31 +52,7 @@ function shell(S: Shape, prof: [number, number][], hw: number, h: number, code =
   }
 }
 
-export function bike(): Model {
-  const m = blank(), S = new Shape(), f = SKY;
-  S.tube([[-0.08, 0.31, 0], [0.35, 0.8, 0]], [0.03, 0.026], 7, f, GLOSS); S.tube([[-0.13, 0.5, 0], [0.33, 0.86, 0]], [0.02, 0.02], 6, f, GLOSS);
-  S.tube([[-0.08, 0.3, 0], [-0.21, 0.88, 0]], [0.024, 0.02], 7, f, GLOSS); S.tube([[-0.21, 0.85, 0], [-0.235, 0.97, 0]], [0.013, 0.013], 6, STEEL);
-  for (const s of [0.05, -0.05]) { S.tube([[-0.53, 0.34, s], [-0.08, 0.31, s * 0.6]], [0.012, 0.014], 5, f, GLOSS); S.tube([[-0.53, 0.34, s], [-0.18, 0.8, s * 0.4]], [0.01, 0.012], 5, f, GLOSS); }
-  S.ball(-0.27, 0.99, 0, 0.14, 0.045, 0.085, 10, BLACK); S.ball(-0.15, 0.985, 0, 0.12, 0.03, 0.035, 8, BLACK);
-  S.quad([-0.45, 0.41, 0.06], [-0.05, 0.38, 0.06], [-0.05, 0.27, 0.06], [-0.45, 0.31, 0.06], 0x3c4144, 0, true);
-  S.box(-0.86, 0.62, 0, 0.03, 0.07, 0.1, 0xe02020, TAIL);
-  for (let i = 0; i < 7; i++) { const a = 0.35 + i * 0.36, b = a + 0.36, q = (t: number, r: number) => [-0.53 - Math.cos(t + 0.9) * r, 0.34 + Math.sin(t + 0.9) * r]; const [x0, y0] = q(a, 0.375), [x1, y1] = q(b, 0.375); S.quad([x0, y0, 0.035], [x1, y1, 0.035], [x1, y1, -0.035], [x0, y0, -0.035], f, GLOSS, true); }
-  m.root.add(solid(S));
-  const F = new Shape();
-  for (const s of [0.045, -0.045]) F.tube([[0.11, -0.46, s], [0.02, -0.02, s * 0.7]], [0.012, 0.014], 6, f, GLOSS);
-  F.tube([[0.03, -0.05, 0], [-0.03, 0.27, 0]], [0.02, 0.016], 6, STEEL); F.tube([[-0.12, 0.3, 0.31], [-0.03, 0.28, 0.16], [-0.02, 0.27, 0], [-0.03, 0.28, -0.16], [-0.12, 0.3, -0.31]], [0.014, 0.012, 0.012, 0.012, 0.014], 6, DARK);
-  for (const s of [0.27, -0.27]) F.tube([[-0.09, 0.295, s * 0.85], [-0.13, 0.3, s * 1.18]], [0.02, 0.02], 6, BLACK);
-  const bx = 0.2, bw = 0.17, bh = 0.2; // basket
-  for (const s of [bw, -bw]) F.box(bx, 0.13, s, 0.26, bh, 0.012, 0x4a5054); for (const s of [0.13, -0.13]) F.box(bx + s, 0.13, 0, 0.012, bh, bw * 2, 0x4a5054); F.box(bx, 0.03, 0, 0.26, 0.012, bw * 2, 0x4a5054);
-  F.ball(0.14, -0.06, 0, 0.045, 0.045, 0.045, 8, 0xfff4d8, LAMP);
-  const fork = part(m.root, F, 0.42, 0.8);
-  m.steer.push(fork);
-  const w1 = part(fork, hoop(0.34), 0.11, -0.46), w2 = part(m.root, hoop(0.34), -0.53, 0.34);
-  m.wheels.push({ o: w1, r: 0.34 }, { o: w2, r: 0.34 });
-  const C = new Shape(); C.cylZ(0, 0, 0.06, 0.085, 0.012, 14, STEEL); for (const s of [1, -1]) { C.beam([0, 0, s * 0.08], [0.17 * s, 0, s * 0.09], 0.02, STEEL); C.box(0.17 * s, 0, s * 0.14, 0.09, 0.02, 0.09, BLACK); }
-  m.crank = part(m.root, C, -0.08, 0.31);
-  return m;
-}
+export { bike } from './ride/bike';
 
 export function scooter(): Model {
   const m = blank(), S = new Shape();

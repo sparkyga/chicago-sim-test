@@ -13,7 +13,7 @@ export const sides = (t: number, every: number, seed: number) => { const v = sin
 /** A pose that is filled again and again without making anything new. */
 export class Sketch {
   private readonly keep = Array.from({ length: 8 }, (): V3 => [0, 0, 0]);
-  readonly p = { hip: [0, HIP, 0], lean: 0, twist: 0, look: 0, face: 0, tilt: 0, hands: [[0, 0, 0], [0, 0, 0]], feet: [[0, 0, 0], [0, 0, 0]], toe: [0, 0], hips: [0, 0, 0], spine: [0, 0, 0], chest: [0, 0, 0], shrug: [[0, 0], [0, 0]], elbow: [0, 0], knee: [0, 0], out: [0, 0], edge: [0, 0], bend: [null, null], bar: [null, null], palm: [null, null], tips: [null, null], grip: [0.27, 0.27], point: [0, 0], seat: false } as unknown as Required<Pose>;
+  readonly p = { hip: [0, HIP, 0], lean: 0, twist: 0, look: 0, face: 0, tilt: 0, hands: [[0, 0, 0], [0, 0, 0]], feet: [[0, 0, 0], [0, 0, 0]], toe: [0, 0], hips: [0, 0, 0], spine: [0, 0, 0], chest: [0, 0, 0], shrug: [[0, 0], [0, 0]], elbow: [0, 0], knee: [0, 0], out: [0, 0], edge: [0, 0], bend: [null, null], bar: [null, null], palm: [null, null], tips: [null, null], grip: [0.27, 0.27], point: [0, 0], thumb: [0, 0], hold: [1, 1], seat: false } as unknown as Required<Pose>;
   constructor() { this.rest(); }
 
   /** Somebody who stands and lets the arms hang. */
@@ -22,8 +22,8 @@ export class Sketch {
     p.lean = 0.02; p.twist = p.look = p.face = p.tilt = 0; p.seat = false;
     set(p.hip, 0, HIP, 0); set(p.hands[0], 0.05, 0.865, 0.265); set(p.hands[1], 0.05, 0.865, -0.265); set(p.feet[0], 0.01, ANKLE, 0.105); set(p.feet[1], -0.015, ANKLE, -0.105);
     set(p.hips, 0, 0, 0); set(p.spine, 0, 0, 0); set(p.chest, 0, 0, 0);
-    for (const a of [p.toe, p.elbow, p.knee, p.out, p.edge, p.point, p.shrug[0], p.shrug[1]]) a[0] = a[1] = 0;
-    p.grip[0] = p.grip[1] = 0.27;
+    for (const a of [p.toe, p.elbow, p.knee, p.out, p.edge, p.point, p.thumb, p.shrug[0], p.shrug[1]]) a[0] = a[1] = 0;
+    p.grip[0] = p.grip[1] = 0.27; p.hold[0] = p.hold[1] = 1;
     for (const i of [0, 1] as const) p.bend[i] = p.bar[i] = p.palm[i] = p.tips[i] = null;
     return this;
   }

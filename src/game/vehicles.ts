@@ -3,6 +3,7 @@ import type { World } from '../world/world';
 import { ANKLE, type Pose } from './avatar';
 import * as M from './models';
 import type { Model } from './models';
+import { Feel } from './ride/feel';
 import { RIDERS } from './riders';
 import { free } from './sites';
 
@@ -75,6 +76,8 @@ export const IDLE: Drive = { fwd: 0, side: 0, up: 0, boost: false, jump: false, 
 /** One vehicle in the world. Position is the ground point under its middle. */
 export class Vehicle {
   readonly model: Model;
+  /** What somebody who rides it notices. See ride/. */
+  readonly feel = new Feel();
   x = 0; y = 0; z = 0;
   /** Heading: 0 faces north, like the player. */
   yaw = 0; pitch = 0; roll = 0;
@@ -105,6 +108,7 @@ export class Vehicle {
   constructor(readonly def: Def, private world: World) {
     this.model = def.make();
     this.model.root.rotation.order = 'YZX';
+    if (this.model.craft) this.model.craft.ground = (x, z, most) => world.footing(x, z, most);
   }
 
   get kmh() { return Math.hypot(this.vx, this.vz) * 3.6; }
@@ -118,6 +122,7 @@ export class Vehicle {
     this.sunk = false;
     this.dry = null;
     this.pose();
+    this.feel.reset(); this.model.craft?.reset(this.feel);
   }
 
   /** Could this vehicle stand here without touching anything? */
@@ -158,6 +163,7 @@ export class Vehicle {
     for (let i = 0; i < n; i++) this.step(dt / n, q);
     this.throttle += (Math.min(1, Math.abs(q.fwd) + Math.abs(q.up) + (this.def.kind === 'air' ? Math.abs(q.side) : 0)) * (q.boost ? 1 : 0.7) - this.throttle) * (1 - Math.exp(-6 * dt));
     this.pose(dt);
+    this.feel.update(dt, this, q); this.model.craft?.move(this.feel, dt, this, q);
   }
 
   private step(h: number, q: Drive) {

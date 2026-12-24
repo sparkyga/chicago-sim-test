@@ -255,7 +255,7 @@ export class Garage {
     if (P.autoRun) fwd = 1;
     const side = -right + (aim ? 0 : (input.held('ArrowLeft') ? 1 : 0) - (input.held('ArrowRight') ? 1 : 0));
     if (aim) P.yaw += ((input.held('ArrowLeft') ? 1 : 0) - (input.held('ArrowRight') ? 1 : 0)) * 1.9 * dt;
-    if (input.active && input.hit('KeyH')) audio.play(d.horn);
+    if (input.active && input.hit('KeyH')) { audio.play(d.horn); v.feel.horn = 0; }
     if (d.kind === 'pack' && v.grounded) {
       // Walking with the pack on. Space takes off.
       v.x = P.x; v.y = P.y; v.z = P.z; v.vx = P.vx; v.vz = P.vz;
