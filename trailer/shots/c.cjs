@@ -200,9 +200,12 @@ module.exports = [
     camera(t) { const [x, y, z] = this.q, w = this.w, f = [Math.cos(w), -Math.sin(w)], r = [-f[1], f[0]], p = (u, v, h) => [x + f[0] * u + r[0] * v, y + h, z + f[1] * u + r[1] * v]; this.see(p(4.7 - 0.2 * t, 2.5 - 0.6 * t, 1.9), p(1.1, 0.1, 2.6), 52); } },
 
   { ...play, id: '508-pond', date: '2026-06-20T18:15:00-05:00',
-    async setup() { await R.go(1350, -45, 0); await this.luck(58); await this.run(1.5); const Z = sim.game.zoo; this.L = Z.zones.get('water').animals.filter((q) => q.kind === 'flamingo').map((q) => q.a); this.Z = Z; this.note(this.L.map((a) => [+a.x.toFixed(1), +a.z.toFixed(1), a.act])); const n = this.L.length, mid = [this.L.reduce((q, a) => q + a.x, 0) / n, 0, this.L.reduce((q, a) => q + a.z, 0) / n], l = this.L.reduce((a, b) => (b.x < a.x ? b : a)); this.c = [l.x, l.y, l.z]; this.to = [l.x + (mid[0] - l.x) * 0.35, l.y, l.z + (mid[2] - l.z) * 0.35]; },
-    frame(t) { if (t > 0.3 && !this.up) { this.up = true; for (const a of this.L) { a.greet(this.Z.env, true); } } },
-    empty: true, camera(t) { /* Over the water, close to the one that stands farthest out, the others behind. */ const [x, y, z] = this.c, [a, , c] = this.to; this.see([x - 3.3 + 0.35 * t, y + 0.55, z - 1.5 + 0.5 * t], [a, y + 1.0, c], 46); } },
+    async setup() { await R.go(1350, -45, 0); await this.luck(58); await this.run(1.5); const Z = sim.game.zoo; this.L = Z.zones.get('water').animals.filter((q) => q.kind === 'flamingo').map((q) => q.a); this.Z = Z; this.note(this.L.map((a) => [+a.x.toFixed(1), +a.z.toFixed(1), a.act])); const n = this.L.length, mid = [this.L.reduce((q, a) => q + a.x, 0) / n, 0, this.L.reduce((q, a) => q + a.z, 0) / n], l = this.L.reduce((a, b) => (b.x < a.x ? b : a)); 
+      // The others of the flock come and stand beside it along the shore.
+      const G2 = (u, v) => [l.x + 0.41 * v + 0.91 * u, l.z - 0.91 * v + 0.41 * u]; [[0.7, 1.15], [0.2, -1.2], [1.1, -2.1], [0.6, 2.3], [1.4, 0.35], [0.5, -3.2], [1.2, 3.4], [1.7, 1.6], [1.8, -1.0]].forEach(([u, v], i) => { const a = this.L.filter((q) => q !== l)[i]; if (!a) return; const [x, z] = G2(u, v); Object.assign(a.beast, { x, z, y: l.y, a: l.beast.a + ((i * 37) % 11) / 5 - 1 }); a.goal = null; }); await this.run(0.3);
+      this.c = [l.x, l.y, l.z]; this.to = [l.x + (mid[0] - l.x) * 0.35, l.y, l.z + (mid[2] - l.z) * 0.35]; },
+    frame(t) { if (t > 0.3 && !this.up) { this.up = true; this.L.forEach((a) => a.greet(this.Z.env, true)); } },
+    empty: true, camera(t) { /* Over the water, close to the one that stands farthest out, the others behind. */ const [x, y, z] = this.c, [a, , c] = this.to; this.see([x - 3.3 + 0.35 * t, y + 0.55, z - 1.5 + 0.5 * t], [a, y + 0.95, c], 50); } },
 
   { ...play, id: '605-softball', date: '2026-06-20T17:30:00-05:00',
     async setup() {
