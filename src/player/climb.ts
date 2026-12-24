@@ -111,8 +111,10 @@ function cross(W: World, x: number, y: number, z: number, cx: number, cz: number
     if (W.ceiling(cx, cz, y + 1) < top + 0.95 || C.resolve(cx, cz, y + low, top + 0.95, 0.22, 0).hx) return null; // no way up along it
     const rise = top - (wet ? sea : y), lie = land(W, at, top, y, rise, wet);
     if (!lie) return null;
-    const [u, v, h, over] = lie, shut = W.enclosed(u, v);
-    if ((shut && shut !== pen) || !W.inPlay(u, v)) return null;
+    const [u, v, h, over] = lie;
+    // Not in with the animals, nor onto the wall from which the next step leads there.
+    for (const k of [0, 0.6, 1.2, 1.8]) { const shut = W.enclosed(u + ex * k, v + ez * k); if (shut && shut !== pen) return null; }
+    if (!W.inPlay(u, v)) return null;
     const kind: ClimbKind = wet ? 'water' : over ? (rise <= 1.2 ? 'vault' : 'over') : rise <= 1.2 ? 'step' : 'pull';
     const lx = -ez, lz = ex, [mx, mz] = at(R - 0.04), side = (k: number, d: number, up: number): V3 => [mx + lx * SIDE * k + ex * d, top + up, mz + lz * SIDE * k + ez * d];
     const time = kind === 'vault' ? 0.5 : kind === 'step' ? 0.34 + 0.2 * rise : kind === 'over' ? 0.55 + 0.24 * rise : wet ? 0.55 + 0.2 * Math.max(0.3, rise) : 0.42 + 0.22 * rise;

@@ -26,7 +26,7 @@ const HELLO_XP = 10, NEED = 10;
 const REACH = 3;
 /** Enclosures people do not belong in, moats and ponds included, and where they are let out. */
 /** The keepers' yard along the Antelope and Zebra House. There are pens on all sides of it. */
-const YARD: P2[] = [[1455.4, 90.6], [1459.6, 90.6], [1459.8, 116], [1464, 114.6], [1471.4, 114.8], [1471.4, 122.8], [1459.6, 122.8], [1456, 115.6], [1455.8, 107.8], [1444.2, 107.6], [1440.3, 104.4], [1455.6, 104.6]];
+const YARD: P2[] = [[1453.4, 84.2], [1460.4, 84.2], [1460.4, 97.4], [1459.6, 97.4], [1459.8, 116], [1464, 114.6], [1471.4, 114.8], [1471.4, 122.8], [1459.6, 122.8], [1456, 115.6], [1455.8, 107.8], [1444.2, 107.6], [1440.3, 104.4], [1455.6, 104.6], [1455.4, 97.4], [1453.4, 97.4]];
 const CLOSED: [P2[], [number, number, number]][] = [...Object.entries({ ...LET_OUT, ...ASHORE }).map(([id, out]): [P2[], [number, number, number]] => [PENS[id as PenId].ring as P2[], out]), [MOATS.lionW, LET_OUT.lionW], [MOATS.lionE, LET_OUT.lionE], [BASIN, ASIDE], [YARD, LET_OUT.kangaroo]];
 
 /** Floors on closed sides, well above the ground: the carousel's terrace and the glass pavilion. */

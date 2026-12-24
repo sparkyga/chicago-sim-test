@@ -15,9 +15,11 @@ export async function load(s, x, z, r = 60) {
   const { world: W, game, player: P } = s;
   if (!s.wide) { s.wide = true; for (const q of game.sites.list) if (typeof q.r === 'number') q.r += 115; }
   P.x = x; P.z = z; game.landing = null;
+  /** Built, but only as a promise: it waits for more ground, as the parts of the zoo do. */
+  const waits = () => game.sites.list.some((q) => { const b = game.sites.live.get(q.id); return b && !b.root && !b.solids && b.update && typeof q.r === 'number' && Math.hypot(q.x - x, q.z - z) < q.r - 115 + r; });
   for (let i = 0; i < 9000; i++) {
     W.update(x, z); game.sites.update(0, x, z); game.ladders?.update(x, z);
-    if (W.isReady(x, z, r) && game.sites.ready(x, z) && !game.ladders?.todo.length) { for (let k = 0; game.ladders && k < 240; k++) game.ladders.update(x, z); return true; }
+    if (W.isReady(x, z, r) && game.sites.ready(x, z) && !game.ladders?.todo.length && (i > 2500 || !waits())) { for (let k = 0; game.ladders && k < 240; k++) game.ladders.update(x, z); return true; }
     await new Promise((f) => setImmediate(f));
   }
   return false;
@@ -197,14 +199,16 @@ export class Walker {
   get firm() { const P = this.P; return (P.grounded || P.swimming) && !P.climb; }
 }
 
-/** Let a real player look for a way from a place to one that is marked as open. Gives { path, time } or null when every way has been tried. `most` limits the search. */
-export function search(F, w, p0, most = 4000) {
-  const P = w.P, x0 = F.x(F.at(p0)), z0 = F.z(F.at(p0)), y0 = F.height(p0), key = (x, y, z) => `${Math.round(x / 0.6)},${Math.round(y / 0.7)},${Math.round(z / 0.6)}`;
+/** Let a real player look for a way from a place to one that is marked as open. Gives { path, time } or null when every way has been tried. `most` limits the search.
+ *  `good` may ask for something else than an open place, `from` is an exact spot to start at. `known`: the places around lead to the street, so go by their steps and not as the crow flies. */
+export function search(F, w, p0, most = 4000, good = (p) => F.state(p) === 1, from = null, known = false) {
+  const P = w.P, [x0, y0, z0] = from ?? [F.x(F.at(p0)), F.height(p0), F.z(F.at(p0))], key = (x, y, z) => `${Math.round(x / 0.6)},${Math.round(y / 0.7)},${Math.round(z / 0.6)}`;
   // Toward a ladder if there is one on this level, else toward the nearest open place.
   let goal = null, gd = 60;
   for (const l of P.ladders?.(x0, z0) ?? []) { const d = Math.hypot(l.x - x0, l.z - z0); if (Math.abs(l.y0 - y0) < 1.6 && d < gd) { gd = d; goal = [l.x, l.z]; } }
-  for (let r = 1; r < 60 && !goal; r += r < 8 ? 0.5 : 2) for (let i = 0; i < 24; i++) { const u = x0 + Math.cos(i * 0.2618) * r, v = z0 + Math.sin(i * 0.2618) * r; for (const p of F.all(F.cell(u, v))) if (F.state(p) === 1) { goal = [u, v]; break; } if (goal) break; }
-  const far = (x, z) => (goal ? Math.hypot(goal[0] - x, goal[1] - z) : 0), nodes = [{ x: x0, y: y0, z: z0, from: -1, t: 0, d: far(x0, z0) }], open = [0], seen = new Set([key(x0, y0, z0)]);
+  for (let r = 1; r < 60 && !goal; r += r < 8 ? 0.5 : 2) for (let i = 0; i < 24; i++) { const u = x0 + Math.cos(i * 0.2618) * r, v = z0 + Math.sin(i * 0.2618) * r; for (const p of F.all(F.cell(u, v))) if (good(p)) { goal = [u, v]; break; } if (goal) break; }
+  const far = (x, z, y, d = 0) => { if (!known) return goal ? Math.hypot(goal[0] - x, goal[1] - z) : 0; let b = d + 1; for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) for (const p of F.all(F.cell(x + u * CELL, z + v * CELL))) if (F.state(p) === 1 && Math.abs(F.height(p) - y) < 0.7) b = Math.min(b, F.steps(p) * CELL); return b; };
+  const nodes = [{ x: x0, y: y0, z: z0, from: -1, t: 0, d: far(x0, z0, y0, known ? F.steps(p0) * CELL : 0) }], open = [0], seen = new Set([key(x0, y0, z0)]);
   let tried = 0;
   while (open.length && tried < most) {
     let b = 0; for (let i = 1; i < open.length; i++) if (nodes[open[i]].d + nodes[open[i]].t < nodes[open[b]].d + nodes[open[b]].t) b = i;
@@ -218,11 +222,11 @@ export function search(F, w, p0, most = 4000) {
         w.step(yaw, false); t += 1 / 30;
         if (P.climb) how = P.climb.ladder ? 'ladder' : how || P.climb.kind;
         const far2 = Math.hypot(P.x - n.x, P.z - n.z);
-        if (w.firm) { const p = F.find(P.x, P.y, P.z); if (p >= 0 && F.state(p) === 1) { out = true; break; } if (P.grounded && w.door(P.x, P.y, P.z)) { out = true; how = 'door'; break; } if (far2 > 0.85) break; }
+        if (w.firm) { const p = F.find(P.x, P.y, P.z); if (p >= 0 && good(p)) { out = true; break; } if (P.grounded && w.door(P.x, P.y, P.z)) { out = true; how = 'door'; break; } if (far2 > 0.85) break; }
         if (!P.climb && t > (P.swimming ? 2 : 1.1) && w.slow > 0.4) break;
         if (!P.climb && t > 5) break;
       }
-      const m = { x: P.x, y: P.y, z: P.z, from: id, t: n.t + t, d: far(P.x, P.z), how };
+      const m = { x: P.x, y: P.y, z: P.z, from: id, t: n.t + t, d: far(P.x, P.z, P.y, n.d), how };
       if (out) { const path = [m]; for (let i = id; i >= 0; i = nodes[i].from) path.unshift(nodes[i]); return { path, time: m.t, tried }; }
       if (!w.firm) continue;
       const q = key(P.x, P.y, P.z);
@@ -247,8 +251,12 @@ export function follow(F, w, p0, metres = 90) {
   const free = (x, y, z, q) => { const u = F.x(F.at(q)), v = F.z(F.at(q)), n = Math.ceil(Math.hypot(u - x, v - z) / 0.2); let h = y; for (let i = 1; i <= n; i++) { let b = null; for (const p of F.all(F.cell(x + ((u - x) * i) / n, z + ((v - z) * i) / n))) { const e = F.height(p); if (e <= h + 0.5 && Math.max(e, h) * 100 + body <= F.over(p) && (b === null || e > b)) b = e; } if (b === null) return false; h = b; } return Math.abs(h - F.height(q)) < 0.6; };
   let t = 0, still = 0, worst = 0, yaw = 0, last = [P.x, P.z], here = p0;
   while (t < 150) {
-    const p = F.find(P.x, P.y, P.z, 1.3);
-    if (p >= 0 && F.state(p) === 1) {
+    let p = F.find(P.x, P.y, P.z, 1.3);
+    if (p < 0 || F.state(p) !== 1) { // close to a corner: the nearest place beside it
+      p = -1; let d = 1.2;
+      for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) for (const q of F.all(F.cell(P.x + u * CELL, P.z + v * CELL))) { const e = Math.hypot(F.x(F.at(q)) - P.x, F.z(F.at(q)) - P.z) + Math.abs(F.height(q) - P.y); if (F.state(q) === 1 && F.flags(q) & REAL && e < d) { d = e; p = q; } }
+      if (p >= 0) yaw = Math.atan2(P.x - F.x(F.at(p)), P.z - F.z(F.at(p)));
+    } else {
       here = p;
       if (F.steps(p) <= 1 || F.steps(p) < d0 - metres * 2) return { ok: true, t, still: worst };
       const way = []; for (let q = p, i = 0; i < 12 && q >= 0; i++) { q = next(q); if (q >= 0) way.push(q); }
@@ -259,7 +267,7 @@ export function follow(F, w, p0, metres = 90) {
     if (Math.hypot(P.x - last[0], P.z - last[1]) > 0.6) { last = [P.x, P.z]; still = 0; } else worst = Math.max(worst, still += 1 / 30);
     if (still > 8) break;
   }
-  return { ok: false, t, still: worst, at: [+P.x.toFixed(1), +P.y.toFixed(1), +P.z.toFixed(1)], left: F.steps(here) };
+  return { ok: false, t, still: worst, at: [P.x, P.y, P.z], left: F.steps(here), here };
 }
 
 /** Can anybody get into these places (all under something) from beside or from above? The real player pushes at them from every open place around, walking and at a run. */

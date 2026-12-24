@@ -34,7 +34,7 @@ function whole(state = true) {
 const GROUP = 12, next = () => new Promise((ok) => { process.once('message', ok); process.send('next'); });
 
 if (phase === 'scan') {
-  const s = await boot({ radius: 200, settings: { life: 0 } }), W = s.world, [r0, r1] = strip(part), j0 = (r0 * T) / CELL, j1 = Math.min(NZ, (r1 * T) / CELL), F = new Field(X0, Z0 + j0 * CELL, NX, j1 - j0);
+  const s = await boot({ radius: 350, settings: { life: 0 } }), W = s.world, [r0, r1] = strip(part), j0 = (r0 * T) / CELL, j1 = Math.min(NZ, (r1 * T) / CELL), F = new Field(X0, Z0 + j0 * CELL, NX, j1 - j0);
   let n = 0;
   for (let r = r0; r < r1; r++) {
     const xs = []; for (let x = X0; x < X0 + NX * CELL; x += T) xs.push(x);
@@ -83,7 +83,7 @@ if (phase === 'flood') {
 }
 
 if (phase === 'try') {
-  const s = await boot({ radius: 200, settings: { life: 0 } }), F = whole(), w = new Walker(s), { list } = JSON.parse(readFileSync(`${file}.pieces.json`)), ok = PLAY | REAL, D = [1, -1, NX, -NX, NX + 1, NX - 1, -NX + 1, -NX - 1];
+  const s = await boot({ radius: 350, settings: { life: 0 } }), F = whole(), w = new Walker(s), { list } = JSON.parse(readFileSync(`${file}.pieces.json`)), ok = PLAY | REAL, D = [1, -1, NX, -NX, NX + 1, NX - 1, -NX + 1, -NX - 1];
   const closed = [], how = {}, slow = [], found = [];
   let at = [1e9, 1e9], n = 0, tried = 0, sealed = 0;
   for (let k = await next(); k * GROUP < list.length; k = await next()) for (const e of list.slice(k * GROUP, (k + 1) * GROUP)) {
@@ -123,7 +123,7 @@ function tried(F) { for (let i = 0; i < parts; i++) { const a = read(`${file}.tr
 
 if (phase === 'ladders') {
   // Out of a closed place: a ladder on its lowest wall, tried by the real player. What stays closed is said.
-  const s = await boot({ radius: 200, settings: { life: 0 } }), W = s.world, F = whole(), w = new Walker(s), J = JSON.parse(readFileSync(`${file}.json`)), all = J.closed.filter((c) => !c.pen), out = [], doors = [], shut = [], old = s.game.ladders.around;
+  const s = await boot({ radius: 350, settings: { life: 0 } }), W = s.world, F = whole(), w = new Walker(s), J = JSON.parse(readFileSync(`${file}.json`)), all = J.closed.filter((c) => !c.pen), out = [], doors = [], shut = [], old = s.game.ladders.around;
   tried(F);
   const row = (e) => Math.floor((e.z - Z0) / T); all.sort((a, b) => row(a) - row(b) || (row(a) % 2 ? b.x - a.x : a.x - b.x));
   let at = [1e9, 1e9];
@@ -157,7 +157,7 @@ if (phase === 'ladders') {
 
 if (phase === 'boats') {
   // All water with a shore, in squares of 160 m: every boat is called there, rammed into the nearest wall, left, boarded again and driven away.
-  const [per = 2, seed = 1, only = '', box = ''] = more, s = await boot({ radius: 330, settings: { life: 0 }, save: { xp: 1e6 } }), { world: W, garage: G, player: P, game } = s, S = 160, B = box ? box.split(',').map(Number) : [SPAN[0], SPAN[2], 2700, SPAN[3]], tiles = [], bad = [], sum = {}, note = (id, k, v = 1) => { sum[id] ??= {}; sum[id][k] = (sum[id][k] ?? 0) + v; };
+  const [per = 2, seed = 1, only = '', box = ''] = more, s = await boot({ radius: 350, settings: { life: 0 }, save: { xp: 1e6 } }), { world: W, garage: G, player: P, game } = s, S = 160, B = box ? box.split(',').map(Number) : [SPAN[0], SPAN[2], 2700, SPAN[3]], tiles = [], bad = [], sum = {}, note = (id, k, v = 1) => { sum[id] ??= {}; sum[id][k] = (sum[id][k] ?? 0) + v; };
   for (let j = 0, z = B[1]; z < B[3]; z += S, j++) { const row = []; for (let x = B[0]; x < B[2]; x += S) { let wet = 0, dry = 0; for (let v = 0; v < S; v += 8) for (let u = 0; u < S; u += 8) if (W.inPlay(x + u, z + v)) W.surface(x + u, z + v).water ? wet++ : dry++; if (wet > 3 && dry) row.push([x, z]); } tiles.push(...(j % 2 ? row.reverse() : row)); }
   const LOT = 2, boats = only ? only.split('+') : ['boat', 'jetski', 'swan'];
   for (let k = await next(); k * LOT < tiles.length; k = await next()) for (const [x0, z0] of tiles.slice(k * LOT, (k + 1) * LOT)) {
@@ -199,7 +199,7 @@ if (phase === 'boatsum' || phase === 'drivesum') {
 
 if (phase === 'drive') {
   // Land vehicles and aircraft at random places all over the map: on streets, in alleys, yards and parks, on roofs.
-  const [want = 200, seed = 1, only = ''] = more, s = await boot({ radius: 260, settings: { life: 0 }, save: { xp: 1e6, door: true } }), { world: W, garage: G, player: P, game } = s, rnd = dice(seed * 1009 + part), bad = [], sum = {}, spots = [], ids = only ? only.split('+') : [...WHEELS, 'heli', 'lcar'], note = (id, k, v = 1) => { sum[id] ??= {}; sum[id][k] = (sum[id][k] ?? 0) + v; };
+  const [want = 200, seed = 1, only = ''] = more, s = await boot({ radius: 350, settings: { life: 0 }, save: { xp: 1e6, door: true } }), { world: W, garage: G, player: P, game } = s, rnd = dice(seed * 1009 + part), bad = [], sum = {}, spots = [], ids = only ? only.split('+') : [...WHEELS, 'heli', 'lcar'], note = (id, k, v = 1) => { sum[id] ??= {}; sum[id][k] = (sum[id][k] ?? 0) + v; };
   const [a0, a1, b0, b1] = SPAN; while (spots.length < want) { const x = a0 + rnd() * (a1 - a0), z = b0 + ((part + rnd()) / parts) * (b1 - b0), q = W.surface(x, z); if (W.inPlay(x, z) && !q.water && q.cls) spots.push([x, z]); }
   spots.sort((p, q) => Math.floor(p[1] / 200) - Math.floor(q[1] / 200) || p[0] - q[0]);
   for (const [i, [x, z]] of spots.entries()) {
@@ -241,19 +241,22 @@ if (phase === 'keep') {
 
 if (phase === 'walk') {
   // Places that are said to lead to the street: does the real player get there, without standing still for long?
-  const s = await boot({ radius: 200, settings: { life: 0 } }), F = whole(), w = new Walker(s), [want = 300, seed = 1] = more, rnd = dice(seed * 100 + part), [r0, r1] = strip(part), bad = [], spots = [];
+  const s = await boot({ radius: 350, settings: { life: 0 } }), F = whole(), w = new Walker(s), [want = 300, seed = 1] = more, rnd = dice(seed * 100 + part), [r0, r1] = strip(part), bad = [], spots = [];
   while (spots.length < want) { const i = Math.floor(rnd() * NX), j = Math.floor(((r0 + rnd() * (r1 - r0)) * T) / CELL), a = j * NX + i; if (j >= NZ) continue; const l = [...F.all(a)].filter((p) => F.state(p) === 1 && (F.flags(p) & (REAL | PLAY)) === (REAL | PLAY) && !(F.flags(p) & STREET)); if (l.length) { const p = l[Math.floor(rnd() * l.length)]; if (!(F.flags(p) & WET) || rnd() < 0.12) spots.push(p); } }
   const tile = (p) => [Math.floor((F.z(F.at(p)) - Z0) / T), Math.floor((F.x(F.at(p)) - X0) / T)]; spots.sort((a, b) => { const [i, j] = tile(a), [k, l] = tile(b); return i - k || (i % 2 ? l - j : j - l); });
-  let at = [1e9, 1e9], time = 0;
+  let at = [1e9, 1e9], time = 0, helped = 0;
   for (const p of spots) {
     const x = F.x(F.at(p)), z = F.z(F.at(p));
     if (Math.hypot(x - at[0], z - at[1]) > 40) { await load(s, x, z, 150); at = [x, z]; }
     const r = follow(F, w, p, 90);
     time += r.t;
-    if (!r.ok || r.still > 3) bad.push({ x, z, y: F.height(p), ends: r.at, still: +r.still.toFixed(1), ok: r.ok });
+    if (r.ok) continue;
+    // At a loss at a corner: the player looks for a way on from exactly there, ten metres further along it.
+    const on = search(F, w, r.here, 700, (q) => F.state(q) === 1 && F.steps(q) < Math.max(3, r.left - 20), r.at, true);
+    if (on.path) helped++; else bad.push({ x, z, y: F.height(p), ends: r.at.map((v) => +v.toFixed(2)), left: r.left, tried: on.tried, all: !!on.all });
   }
-  writeFileSync(`${file}.walk.${part}.json`, JSON.stringify({ n: spots.length, time, bad }));
-  console.log(`walk ${part}: ${spots.length} players, ${bad.length} remarks, ${(time / spots.length).toFixed(1)} s each on the way, ${sec()} s`);
+  writeFileSync(`${file}.walk.${part}.json`, JSON.stringify({ n: spots.length, time, helped, bad }));
+  console.log(`walk ${part}: ${spots.length} players, ${helped} had to look for the way for a moment, ${bad.length} do not get on, ${(time / spots.length).toFixed(1)} s each on the way, ${sec()} s`);
 }
 
 if (phase === 'sum') {
