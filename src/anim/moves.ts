@@ -33,7 +33,7 @@
  *  How to go about it: key the moment that counts first, then the moment before it when the body is farthest away, then start and end. Three to nine keys do. Hips lead, chest, arms and hands
  *  follow by a few hundredths of a second. Look at it: node tests/tools/strip.mjs $OUT/a.png --with src/…/yours.ts --sides side,quarter,front "body:return X.toss.pose(t - 1, b)" */
 import type { Motion } from './clips';
-import { fromAxes, fromVec, mul, mulInv, type Nums, spin, toVec, toward } from './quat';
+import { fromAxes, fromVec, hypot, mul, mulInv, type Nums, spin, toVec, toward } from './quat';
 import { ARM, B, Body, type Bone, LEG, PARENT, REST, type V3 } from './rig';
 import { face, reach, type Reach, step, type Step } from './solve';
 
@@ -81,7 +81,7 @@ export interface Options {
   ahead?: boolean;
 }
 
-const { sin, cos, min, max, abs, hypot, atan2, asin, sqrt, exp, PI } = Math, D = PI / 180;
+const { sin, cos, min, max, abs, atan2, asin, sqrt, exp, PI } = Math, D = PI / 180;
 /** Where the numbers of a pose are in its row. */
 const HIP = 0, HA = 3, CA = 6, GRIP = 9, HR = 11, HL = 14, ER = 17, EL = 20, RF = 23, LF = 28, LOOK = 33, AT = 36, FR = 39, FL = 43, PR = 47, PL = 51, BR = 55, BL = 59, TOOL = 63, BALL = 67, WR = 71, WL = 74, FIXED = 77;
 /** Groups of four: a place or a direction, and how much it counts. */
