@@ -6,6 +6,7 @@ import type { Game } from '../../game/game';
 import { seen } from '../../game/seen';
 import type { Built } from '../../game/sites';
 import { U } from '../../render/materials';
+import { IN_THE_WAY } from '../street/walkers';
 import { Shape } from '../../world/build/shape';
 import { Lion, Pack } from './lion';
 import type { Stray, XZ } from './plan';
@@ -25,8 +26,10 @@ export interface Scene {
   /** Once, when everything is there. */ ready?: (o: Outing) => void;
   /** Every frame while it waits. True if it looks after the head itself. */ idle?: (o: Outing, dt: number) => boolean | void;
   /** In the moment somebody says hello. */ hello?: (o: Outing) => void;
+  /** Every frame while it answers. */ reply?: (o: Outing, dt: number) => void;
   /** Seconds between its answer and its first step, for something to happen in. */ pause?: number;
   /** When it has answered: how it gets down. It calls `o.walk()` when it is ready. Without it, it simply goes. */ down?: (o: Outing) => void;
+  /** Every frame meanwhile. True as long as it needs longer. */ downing?: (o: Outing, dt: number) => boolean;
   /** Every frame while it is on its way. */ off?: (o: Outing, dt: number) => void;
   /** What people around say meanwhile: seconds after the hello. */ talk?: [number, string, string, Voice][];
   /** A line about it, for the bottom of the screen. */ line: string;
@@ -58,7 +61,7 @@ export class Outing {
   }
   private sleepy() { return U.uNight.value > 0.6; }
   posture(haste = 3) { this.L.hold(this.asleep ? this.scene.asleep ?? 'lie' : this.scene.posture, haste); this.L.body.sleeps = this.asleep; }
-  built(): Built { const [x, z] = this.s.at, c = Math.cos(this.s.a), s = Math.sin(this.s.a), posts = (this.scene.posts ?? []).map(([u, v, r, h]) => ({ x: x + u * c + v * s, z: z - u * s + v * c, r, y0: this.y - 0.3, y1: this.y + h })); return { root: this.root, solids: { posts }, update: (dt) => this.update(dt), dispose: () => { this.scene.dispose?.(this); this.pack.dispose(); if (OUT.get(this.s.n) === this) OUT.delete(this.s.n); } }; }
+  built(): Built { const [x, z] = this.s.at, c = Math.cos(this.s.a), s = Math.sin(this.s.a), posts = (this.scene.posts ?? []).map(([u, v, r, h]) => ({ x: x + u * c + v * s, z: z - u * s + v * c, r, y0: this.y - 0.3, y1: this.y + h })); const way = [this.L, ...posts]; IN_THE_WAY.push(...way); return { root: this.root, solids: { posts }, update: (dt) => this.update(dt), dispose: () => { for (const w of way) { const i = IN_THE_WAY.indexOf(w); if (i >= 0) IN_THE_WAY.splice(i, 1); } this.scene.dispose?.(this); this.pack.dispose(); if (OUT.get(this.s.n) === this) OUT.delete(this.s.n); } }; }
   /** Somebody nearby says something about it. */
   say(who: string, text: string, v: Voice, at: XZ = this.s.at) { return talk(this.g, who, text, v, at); }
   /** The top of whatever is under a point near its own height. */
@@ -67,8 +70,8 @@ export class Outing {
   private update(dt: number) {
     if (!(dt > 0)) return; const { g, L } = this, P = g.player; this.t += dt; this.age += dt; this.near = hypot(P.x - L.x, P.z - L.z);
     if (this.phase === 'waits') this.waits(dt);
-    else if (this.phase === 'answers') this.answers();
-    else if (this.phase === 'gets down') { if (!L.air(dt) && this.t > 8) this.walk(); }
+    else if (this.phase === 'answers') this.answers(dt);
+    else if (this.phase === 'gets down') { if (!this.scene.downing?.(this, dt) && !L.air(dt) && this.t > 12) this.walk(); }
     else if (this.phase === 'goes') this.goes(dt);
     if (this.phase === 'home') { L.shown = false; this.pack.update(dt); return; }
     if (g.garage.walking && !g.act && this.near < 3) L.shove();
@@ -93,8 +96,8 @@ export class Outing {
     if (this.phase !== 'waits') return; this.phase = 'answers'; this.t = 0; this.told = false; this.said = 0; if (this.asleep) { this.asleep = false; this.posture(3); }
     this.done(this.s.n); this.scene.hello?.(this);
   }
-  private answers() {
-    const { L, scene: C } = this; L.watchPlayer(); L.body.haste = 5;
+  private answers(dt: number) {
+    const { L, scene: C } = this; L.watchPlayer(); C.reply?.(this, dt); L.body.haste = 5;
     if (!this.told && this.t > 1) { this.told = true; L.bark({ long: 0.55, level: 1, reach: 110, clean: 0.35 }); this.g.hud.say(C.line, 4.5); }
     const q = C.talk?.[this.said]; if (q && this.t > q[0]) { this.said++; this.say(q[1], q[2], q[3]); }
     if (this.told && this.t > 2.3 + (C.pause ?? 0)) { this.phase = 'gets down'; this.t = 0; if (C.down) C.down(this); else this.walk(); }

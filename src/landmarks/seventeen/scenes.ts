@@ -106,14 +106,18 @@ export const SCENES: Record<number, Scene> = {
       if (o.mind.wet) { o.L.body.free = true; for (const s of [-1.25, 1.25]) thing(o, `rope${s}`, (S) => { for (let i = -34; i < 13; i++) S.box(i * 0.5, 0.02, s, 0.42, 0.07, 0.07, Math.floor((i + 40) / 3) % 2 ? 0xd8443a : 0xf4f1e8, M.GLOSS); }); } else o.L.y = o.y;
     },
     idle: (o, dt) => {
-      wear(o, o.parts.cap); const L = o.L, b = L.body; if (!o.mind.wet) { if (!o.asleep) L.hold('proud'); else L.hold('lie'); return; }
+      const L = o.L, b = L.body; if (!o.mind.wet) { if (!o.asleep) L.hold('proud'); else L.hold('lie'); return; }
       // Up one side of the lane and down the other, with a turn at the wall.
       if (o.asleep) { L.y = o.y + 0.02 + 0.02 * sin(o.age); L.v = 0; b.eye = 0; b.eyeUp = 0; return true; }
       const len = 21, u = ((o.mind.lap = (o.mind.lap ?? 4) + dt * 1.5) % (2 * len + 5)), back = u > len + 2.5, turning = (u > len && u < len + 2.5) || u > 2 * len + 2.5, k = u < len ? u : u < len + 2.5 ? len : u < 2 * len + 2.5 ? 2 * len + 2.5 - u : 0, q = u < len + 2.5 ? (u - len) / 2.5 : (u - 2 * len - 2.5) / 2.5, side = turning ? cos(q * PI) * (back ? -1 : 1) : back ? -1 : 1, bow = turning ? sin(q * PI) * 0.8 * (back ? -1 : 1) : 0;
       const [x, z] = spot(o, 4 - len + k + bow, side * 0.55), dx = x - L.x, dz = z - L.z; if (hypot(dx, dz) > 1e-4) L.turnTo(Math.atan2(-dz, dx), dt, 5); L.x = x; L.z = z; L.v = 1.5; L.y = o.y - 0.05 + 0.03 * sin(o.age * 3); b.eye = null; b.eyeUp = 0.12;
       if ((o.mind.foam = (o.mind.foam ?? 0) - dt) < 0 && o.near < 60) { o.mind.foam = 0.16; o.g.fx.foam.add(L.x - cos(L.a) * 0.5, o.y + 0.015, L.z + sin(L.a) * 0.5, 0.22, 0.5, 0.9, 0.35); } return true;
     },
-    down: (o) => { o.L.body.free = false; const [x, z] = o.s.way[0]; if (o.mind.wet) splash(o, o.L.x, o.y, o.L.z, 34); o.L.hold('stand', 5); o.L.leap([x, o.g.world.surface(x, z).y, z], o.mind.wet ? 1.5 : 0.5, 0.4 + hypot(x - o.L.x, z - o.L.z) * 0.1, () => o.walk()); },
+    hello: (o) => { if (o.mind.wet) { o.L.hold('bob', 5); o.mind.up = 1; } },
+    reply: (o, dt) => { wear(o, o.parts.cap); const L = o.L; if (o.mind.wet) { L.v = 0; L.y += (o.y - 0.52 * L.look.size + 0.03 * sin(o.age * 2.4) - L.y) * min(1, dt * 4); } },
+    down: (o) => { const { L } = o, [x, z] = o.s.way[0], hop = () => { L.body.free = false; if (o.mind.wet) splash(o, L.x, o.y, L.z, 34); L.hold('stand', 6); L.leap([x, o.g.world.surface(x, z).y, z], o.mind.wet ? 0.9 : 0.4, 0.75, () => o.walk()); }; if (!o.mind.wet) { hop(); return; } L.hold('swim', 6); o.mind.up = 0; o.mind.swim = 1; },
+    // To the end of the lane first, in a hurry, and out over the edge there.
+    downing: (o, dt) => { wear(o, o.parts.cap); const { L, mind: m } = o; if (!m.swim) return false; const e = spot(o, 4.3, 0), at = { i: 0 }; L.y += (o.y - 0.05 - L.y) * min(1, dt * 6); if ((m.foam = (m.foam ?? 0) - dt) < 0) { m.foam = 0.1; o.g.fx.foam.add(L.x - cos(L.a) * 0.5, o.y + 0.015, L.z + sin(L.a) * 0.5, 0.26, 0.6, 0.9, 0.4); } L.follow([e], at, 3.6, dt); if (at.i || o.t > 9) { m.swim = 0; L.body.free = false; splash(o, L.x, o.y, L.z, 34); L.hold('stand', 7); const [x, z] = o.s.way[0]; L.v = 0; L.leap([x, o.g.world.surface(x, z).y, z], 0.9, 0.75, () => o.walk()); } return true; },
     off: (o) => wear(o, o.parts.cap),
     dispose: () => {},
   },
@@ -191,17 +195,17 @@ export const SCENES: Record<number, Scene> = {
   },
   // ------------------------------------------------------------ 13: the wind tunnel on Halsted
   13: {
-    posts: [-1.4, -0.7, 0, 0.7, 1.4].flatMap((x) => [-0.7, 0, 0.7].map((z) => [x, z, 0.5, 6.4] as [number, number, number, number])),
+    posts: [-1.4, -0.7, 0, 0.7, 1.4].flatMap((x) => [-0.4, 0.4].map((z) => [x, z, 0.36, 6.4] as [number, number, number, number])),
     posture: 'swim', asleep: 'back', line: 'Indoor flying, by the half hour. It has been up there since Tuesday.',
     props: (S, _T, o) => {
       // A glass shaft in front of the wall, steel at the corners, a net at the bottom and light from above.
-      const h = 6.4, a = 1.7, b = 1.15, c = 0x39444c; for (const x of [-a, a]) for (const z of [-b, b]) { S.box(x, h / 2, z, 0.1, h, 0.1, c, M.METAL); S.box(x * 0.96, h / 2, z * 0.94, 0.03, h - 0.6, 0.03, 0xbfe6ff, M.LIT); } for (const y of [0.35, 4.3, h]) { for (const z of [-b, b]) S.box(0, y, z, a * 2, 0.1, 0.1, c, M.METAL); for (const x of [-a, a]) S.box(x, y, 0, 0.1, 0.1, b * 2, c, M.METAL); } S.box(0, 0.16, 0, a * 2.06, 0.32, b * 2.08, 0x2a3238); S.box(0, h + 0.08, 0, a * 2.06, 0.1, b * 2.08, 0x2a3238); S.box(0, h - 0.01, 0, a * 1.7, 0.03, b * 1.6, 0xdff2ff, M.LIT);
+      const h = 6.4, a = 1.7, b = 0.75, c = 0x39444c; for (const x of [-a, a]) for (const z of [-b, b]) { S.box(x, h / 2, z, 0.1, h, 0.1, c, M.METAL); S.box(x * 0.96, h / 2, z * 0.94, 0.03, h - 0.6, 0.03, 0xbfe6ff, M.LIT); } for (const y of [0.35, 4.3, h]) { for (const z of [-b, b]) S.box(0, y, z, a * 2, 0.1, 0.1, c, M.METAL); for (const x of [-a, a]) S.box(x, y, 0, 0.1, 0.1, b * 2, c, M.METAL); } S.box(0, 0.16, 0, a * 2.06, 0.32, b * 2.08, 0x2a3238); S.box(0, h + 0.08, 0, a * 2.06, 0.1, b * 2.08, 0x2a3238); S.box(0, h - 0.01, 0, a * 1.7, 0.03, b * 1.6, 0xdff2ff, M.LIT);
       const G = new Shape(); for (const z of [b, -b]) G.quad([-a, 0.35, z], [a, 0.35, z], [a, h, z], [-a, h, z], 0xffffff, 0, true); for (const x of [-a, a]) G.quad([x, 0.35, -b], [x, 0.35, b], [x, h, b], [x, h, -b], 0xffffff, 0, true); const g = new THREE.Mesh(geometry(G.done()), PANE); g.renderOrder = 6; o.at.add(g);
       board(o, 1.7, 0.42, 0, 0.72, b + 0.07, -PI / 2, (c2, w, H) => { c2.fillStyle = '#12303f'; c2.fillRect(0, 0, w, H); text(c2, 'LEARN TO FLY', w / 2, H * 0.55, H * 0.66, '#f4f1e8'); }, 0.6);
     },
     ready: (o) => { o.L.body.free = true; },
-    idle: (o, dt) => { const L = o.L, t = o.age; L.y = o.y + 2.45 + 0.5 * sin(t * 0.7) + 0.12 * sin(t * 2.9); L.a = o.s.a + 0.5 * sin(t * 0.33); L.v = 0.5; L.body.eyeUp = 0.25; L.body.eye = 0.3 * sin(t * 0.5); if (!o.asleep) { const r = (t % 16) / 5; L.body.want = { ...L.body.want, roll: r < 1 ? r * TAU : 0 }; if (r >= 1 && r < 1.1) L.body.settle(); L.body.flap = 0.3 + 0.3 * sin(t * 31) * sin(t * 7); }
-      audio.loop('hum', 0.12 * audio.near(L.x, L.z, 22), 1.3); if ((o.mind.w = (o.mind.w ?? 0) - dt) < 0 && o.near < 25) { o.mind.w = 0.12; o.g.fx.add(L.x + (random() - 0.5) * 1.6, o.y + 0.5, L.z + (random() - 0.5) * 2.4, 0, 6.5, 0, 0.85, 0.05, 0xe8f4fa, 0.3); } return true; },
+    idle: (o, dt) => { const L = o.L, t = o.age; L.y = o.y + 2.45 + 0.5 * sin(t * 0.7) + 0.12 * sin(t * 2.9); L.a = o.s.a + 0.3 * sin(t * 0.33); L.v = 0.5; L.body.eyeUp = 0.25; L.body.eye = 0.3 * sin(t * 0.5); if (!o.asleep) { const r = (t % 16) / 5; L.body.want = { ...L.body.want, roll: r < 1 ? r * TAU : 0 }; if (r >= 1 && r < 1.1) L.body.settle(); L.body.flap = 0.3 + 0.3 * sin(t * 31) * sin(t * 7); }
+      audio.loop('hum', 0.12 * audio.near(L.x, L.z, 22), 1.3); if ((o.mind.w = (o.mind.w ?? 0) - dt) < 0 && o.near < 25) { o.mind.w = 0.12; o.g.fx.add(L.x + (random() - 0.5) * 1, o.y + 0.5, L.z + (random() - 0.5) * 2.4, 0, 6.5, 0, 0.85, 0.05, 0xe8f4fa, 0.3); } return true; },
     hello: (o) => { o.L.body.flap = 0; o.L.hold('swim', 4); },
     down: (o) => { const { L } = o, [x, z] = o.s.way[0], x0 = L.x, z0 = L.z; L.hold('stand', 3); L.leap([x0, o.y + 0.34, z0], 0, 1.3, () => { L.body.free = false; audio.play('door', audio.near(x0, z0, 30)); L.leap([x, o.ground(x, z, o.y + 0.3), z], 0.35, 1.1, () => o.walk()); }); },
   },

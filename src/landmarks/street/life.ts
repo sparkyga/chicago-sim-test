@@ -9,7 +9,7 @@ import { cold, report } from './cold';
 import { BIKE, Net, RAMP, THROUGH, WALK, at } from './net';
 import { pave } from './plates';
 import { BUS, CYCLE, SEDAN, SUV, TAXI, Traffic, VAN, type Car, type Obstacle } from './traffic';
-import { FAR, Walkers, type You } from './walkers';
+import { FAR, IN_THE_WAY, Walkers, type You } from './walkers';
 
 /** Cars live within REACH metres of the player and are gone EDGE metres farther out. */
 const REACH = 330, EDGE = 48;
@@ -169,7 +169,7 @@ export class StreetLife {
     const awake = h < 5 ? 0.12 : h < 7 ? 0.5 : h < 21 ? 1 : h < 23 ? 0.6 : 0.35, frost = w && w.temp < 25 ? 0.6 : 1;
     this.crowd = 7 * (1 - Math.exp(-Math.max(0, local - 55) / 640)) * (1 + (FAR - near) / near * 0.8) * awake * frost * (1 - 0.55 * C.rain) * (1 - 0.5 * C.snow) * this.share;
     this.walkers!.cold = this.cold;
-    this.walkers!.posts = g.locals.list.filter((l) => Math.abs(l.x - P.x) < FAR && Math.abs(l.z - P.z) < FAR && g.locals.figure(l));
+    this.walkers!.posts = [...g.locals.list.filter((l) => Math.abs(l.x - P.x) < FAR && Math.abs(l.z - P.z) < FAR && g.locals.figure(l)), ...IN_THE_WAY];
   }
 
   private group(c: Car) { return c.kind === CYCLE ? 2 : this.net!.kind[this.net!.way[c.track] >> 1] <= RAMP ? 1 : 0; }

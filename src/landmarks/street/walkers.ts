@@ -32,6 +32,9 @@ const p: [number, number] = [0, 0], q: [number, number] = [0, 0];
 const turnBy = (from: number, to: number) => { let d = (to - from) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2; return d; };
 
 /** A few people who walk the sidewalks, wait for the light, cross at corners and step around whoever is in the way. */
+/** Others whom walkers go round: animals and things that stand on a walk for a while. Whoever puts something in takes it out again. */
+export const IN_THE_WAY: { x: number; z: number }[] = [];
+
 export class Walkers {
   readonly people = new People(28, FAR + 6, FAR + 6); // so few that all of them can have hands and faces: one mesh
   readonly all: Walker[] = [];
