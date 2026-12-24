@@ -11,7 +11,7 @@ import { NINTH } from '../../src/landmarks/lawn/ninth';
 import { ball, hit, play } from '../../src/landmarks/lawn/putt';
 import { RANGE } from '../../src/landmarks/lawn/range';
 import { UPPER } from '../../src/landmarks/lawn/upperdeck';
-import { LOFT } from '../../src/landmarks/exteriors/sixcorners';
+import { LOFT } from '../../src/landmarks/exteriors/flatiron';
 
 const only = (n) => !process.env.SIM_ONLY || process.env.SIM_ONLY.split(',').includes(String(n)), OLD = { bags: 12, minigolf: 18, drive: 257, skips: 14 };
 const t = suite('golfbreaks'), s = await boot({ radius: 260, save: { xp: 5000, best: { ...OLD }, counts: { 'rounds:bags': 9, 'rounds:skips': 4, 'rounds:minigolf': 2, 'rounds:drive': 3 } }, settings: { life: 0 } }), { game: g, player: P, world: W, input: I, store, stage } = s, S = store.data, D = Math.hypot;
@@ -61,7 +61,7 @@ const anew = async () => { await s.put(1500, 300, 0); s.run(0.3); };
 const teeUp = (list_, site) => async (stage, i) => { const h = list_[stage === 'look' ? i : 0]; if (/end|card/.test(stage)) await anew(); if (!g.sites.live.has(site) || D(P.x - h.x, P.z - h.z) > 60) await s.put(...toWorld(h, -0.75, 0), 0); await live(site); s.run(0.1); P.place(...toWorld(h, -0.75, 0), 0); P.y = course.base[h.id] + 0.05; P.grounded = true; s.run(0.3); if (!/hole/.test(label())) return false; s.tap('KeyE'); return !!peek()?.hole; };
 if (only(1)) { const [n, bad] = await between('Diversey', teeUp(HOLES, 'minigolf'), putting(HOLES)); t.ok(!bad.length && n === 35, `mini golf on Diversey: ${n} times something gets in between, at seven stages, and nothing stays behind${list(bad)}`); }
 if (only(2)) {
-  const [A, B] = LOFT.outline, far = D(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / far, (B[1] - A[1]) / far], step = (d) => [A[0] + u[0] * LOFT.bay * LOFT.door - u[1] * d, A[1] + u[1] * LOFT.bay * LOFT.door + u[0] * d], Y = () => W.surface(...LOFT.ground).y + LOFT.floor;
+  const [A, B] = LOFT.outline, far = D(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / far, (B[1] - A[1]) / far], step = (d) => [A[0] + u[0] * LOFT.door - u[1] * d, A[1] + u[1] * LOFT.door + u[0] * d], Y = () => W.surface(...LOFT.ground).y + LOFT.floor;
   const up = async () => { if (g.sites.live.has('flatiron:room') && Math.abs(P.y - Y()) < 0.4 && course.base[11] !== undefined) return true; await s.put(...step(1.6), 0); s.run(0.4); if (!/elevator/.test(label())) return false; s.tap('KeyE'); for (let n = 0; g.act?.peek?.().game === 'lift' && n < 600; n++) { s.frame(); if (n % 6 === 0) await pause(); } return course.base[11] !== undefined; };
   const [n, bad] = await between('the Flat Iron', async (stage, i) => { if (/end|card/.test(stage)) await anew(); if (!(await up())) return false; const h = ART[stage === 'look' ? i : 0]; [P.x, P.z] = toWorld(h, -0.75, 0); P.y = course.base[h.id] + 0.05; P.vx = P.vy = P.vz = 0; P.grounded = true; s.run(0.3); if (!/hole/.test(label())) return false; s.tap('KeyE'); return !!peek()?.hole; }, putting(ART));
   t.ok(!bad.length && n === 35, `the third floor of the Flat Iron: ${n} times, and nothing stays behind${list(bad)}`);

@@ -5,12 +5,12 @@ import { ART, ROOM, plateAt, PLATES, lit, GATES } from '../../src/landmarks/lawn
 import { toWorld } from '../../src/landmarks/lawn/course';
 import { course } from '../../src/landmarks/lawn/greens';
 import { ball, hit, play } from '../../src/landmarks/lawn/putt';
-import { LOFT } from '../../src/landmarks/exteriors/sixcorners';
+import { LOFT } from '../../src/landmarks/exteriors/flatiron';
 
 const t = suite('art'), s = await boot({ radius: 200, save: { xp: 5000, best: { minigolf: 31 } }, settings: { life: 0 } }), { game: g, player: P, world: W, input: I, store, stage } = s, S = store.data, rnd = dice(Number(process.env.SIM_SEED ?? 7));
 const { C, peek, label, until, press, traces, inHand, walk, finish } = putters(s, ART), SITE = 'flatiron:room', D = Math.hypot;
 const Y = () => W.surface(...LOFT.ground).y + LOFT.floor, inside = () => Math.abs(P.y - Y()) < 0.35 && P.x > ROOM.x - 20.1 && P.x < ROOM.x + 21.1 && P.z > ROOM.z - 12.4 && P.z < ROOM.z + 10.1;
-const [A, B] = LOFT.outline, far = D(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / far, (B[1] - A[1]) / far], arch = [A[0] + u[0] * LOFT.bay * LOFT.door, A[1] + u[1] * LOFT.bay * LOFT.door], step = (d) => [arch[0] - u[1] * d, arch[1] + u[0] * d];
+const [A, B] = LOFT.outline, far = D(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / far, (B[1] - A[1]) / far], arch = [A[0] + u[0] * LOFT.door, A[1] + u[1] * LOFT.door], step = (d) => [arch[0] - u[1] * d, arch[1] + u[0] * d];
 /** Let the room load while the elevator runs. */
 const ride = async () => { let n = 0; while (g.act?.peek?.().game === 'lift' && n < 60 * 9) { s.frame(); n++; if (n % 6 === 0) await pause(); } return n / 60; };
 const up = async () => { if (inside()) return true; if (g.act) { g.act.cancel?.(); g.act = null; } await s.put(...step(1.6), 0); s.run(0.3); if (!/elevator/.test(label())) return false; s.tap('KeyE'); await ride(); return inside(); };
@@ -19,7 +19,7 @@ const at = (x, z) => [ROOM.x + x, ROOM.z + z], to = (...l) => l.map(([x, z]) => 
 // ------------------------------------------------------------------------ the way up --
 {
   await s.put(...step(9), 0); s.run(0.5); walk(...step(1), 0.5, /elevator/); const door = label(), street = P.y; s.tap('KeyE'); const first = peek()?.game, secs = await ride();
-  t.ok(door === 'Freight elevator, third floor' && first === 'lift' && secs > 2.4 && secs < 5 && inside() && !g.act && g.sites.live.get(SITE)?.root && W.collision.blocked(P.x, P.z, P.y + 0.2, P.y + 1.6) === false, `from the sidewalk to the green arch on foot, "${door}", ${secs.toFixed(1)} s later on the third floor, ${(P.y - street).toFixed(1)} m up`);
+  t.ok(door === 'Freight elevator, third floor' && first === 'lift' && secs > 2.4 && secs < 5 && inside() && !g.act && g.sites.live.get(SITE)?.root && W.collision.blocked(P.x, P.z, P.y + 0.2, P.y + 1.6) === false, `from the sidewalk to the studio doors on foot, "${door}", ${secs.toFixed(1)} s later on the third floor, ${(P.y - street).toFixed(1)} m up`);
   s.run(0.5); t.ok(!!g.inside && g.inside.keep === 0 && stage.air.sheltered, 'it counts as a room: its own light, no rain');
   walk(...at(16.7, 3), 0.5, /putter/); const rack = label(); s.tap('KeyE'); s.run(0.2);
   t.ok(rack === 'Take a putter' && inHand() && /par 24/.test(s.said.join()), `putters stand by the elevator: "${rack}"`);

@@ -1,22 +1,32 @@
 import type { Game } from '../game/game';
 import { acts } from './exteriors/acts';
+import { angels, angelsFar, angelsFront, angelsTop } from './exteriors/angels';
 import * as H from './exteriors/churches';
 import { BELMONT, boats, DIVERSEY } from './exteriors/harbors';
 import { honeycomb } from './exteriors/honeycomb';
-import { clear, clearWall, group, shell } from './exteriors/kit';
+import { clear, clearWall, group } from './exteriors/kit';
+import { Standins } from './exteriors/standins';
 import * as L from './exteriors/lakeview';
 import * as A from './exteriors/lincolnpark';
 import * as N from './exteriors/monuments';
-import * as K from './exteriors/polish';
+import { kostka, kostkaFar, kostkaFront, kostkaTop } from './exteriors/kostka';
+import { orthodox, orthodoxFar, orthodoxTop } from './exteriors/orthodox';
+import { chopin } from './exteriors/chopin';
+import { flatIron } from './exteriors/flatiron';
+import { robey, robeyFar } from './exteriors/robey';
+import { trinity, trinityFar, trinityFront, trinityTop } from './exteriors/trinity';
 import * as O from './exteriors/northside';
 import * as T from './exteriors/oldtown';
-import * as W6 from './exteriors/sixcorners';
 import * as P from './exteriors/parks';
 import * as S from './exteriors/statues';
 import * as E from './exteriors/westside';
 import * as WF from './exteriors/fountains';
 import { bloomingdale } from './exteriors/bloomingdale';
 import { endWalls, UNDER } from './exteriors/trail';
+import { banks } from './exteriors/banks';
+import { hideout, saltShed } from './exteriors/elston';
+import { crossings, riverMarks } from './exteriors/river';
+import { works } from './exteriors/works';
 import * as W from './exteriors/west';
 
 /** Signs, statues and small structures that make the places on the map recognisable from the street.
@@ -119,14 +129,15 @@ export function exteriors(g: Game) {
   clear(g, -1046, 679, 5, { trees: false, furniture: false, buildings: true });
   for (const [x, z, r] of [[-1037, 695, 5], [-797.4, 1476.5, 3], [-2264.5, 1066.5, 4], [-1172.1, 320.2, 2], [-1564.5, 719, 3], [-2937.2, -84.8, 3]]) clear(g, x, z, r);
   clear(g, -2223.4, 1078.7, 5, { trees: false, furniture: false, buildings: true }); clear(g, -2337.7, 1041.4, 4, { trees: false, furniture: false, buildings: true });
-  group(g, 'flatiron', -2234, 1083, 'chunk', W6.flatIron);
-  group(g, 'robey', -2338, 1040, 'chunk', W6.robey);
+  group(g, 'flatiron', -2234, 1083, 'chunk', flatIron);
   group(g, 'myopic', -2226, 1126, 200, W.myopic);
   group(g, 'rainbo', -2271, 1908, 170, W.rainbo);
-  group(g, 'chopin', -1396, 1863, 180, W6.chopin);
-  group(g, 'saltshed', -766, 1476, 'chunk', W.saltShed);
-  group(g, 'hideout', -1046, 679, 'chunk', W.hideout);
-  group(g, 'cortland', -1185, 337, 'chunk', W.cortland);
+  group(g, 'chopin', -1395, 1870, 'chunk', chopin); clear(g, -1395, 1888, 6, { trees: false, furniture: false, buildings: true });
+  // The big shed and the stage behind it are drawn whole.
+  clear(g, -752, 1550, 12, { trees: false, furniture: false, buildings: true }); clear(g, -725.5, 1578, 6, { buildings: true }); clear(g, -727.9, 1535.6, 3, { buildings: true });
+  group(g, 'saltshed', -766, 1520, 'chunk', saltShed);
+  group(g, 'hideout', -1046, 679, 'chunk', hideout);
+  g.world.shine(-1036.5, 693.5, 0.6); g.world.shine(-1031, 689, 0.5); for (let i = 0; i < 8; i++) g.world.shine(-785.5 + i * 1.45, 1520 + i * 10.8, 0.45); // its strings of lamps, and those under the eaves of the shed
   // Nothing parks or grows in these, and the benches up on the trail do not belong on the road below.
   UNDER.forEach(([x, z, drive], i) => { const h = drive !== undefined ? 9 : i === 5 ? 14 : 5; g.world.clearing([[x - 15, z - h], [x - 15, z + h], [x + 15, z + h], [x + 15, z - h]]); });
   bloomingdale(g);
@@ -151,14 +162,21 @@ export function exteriors(g: Game) {
   for (const [x, z] of [[-1049.5, 1962.8], [-1789.5, 472.3]]) clear(g, x, z, 5, { furniture: false, cars: true }); // no trees or parked cars on the way to the church doors
   group(g, 'stmichael', 765, 842, 'chunk', H.stMichael);
   group(g, 'alphonsus', -1192, -1763, 'chunk', H.alphonsus);
-  group(g, 'kostka', -1009, 1559, 'chunk', K.kostka);
-  group(g, 'trinity', -1084, 1964, 'chunk', K.trinity);
-  group(g, 'orthodox', -2638, 1996, 'chunk', K.orthodox);
-  group(g, 'angels', -1832, 472, 'chunk', K.angels);
+  group(g, 'kostka', -1009, 1559, 'chunk', kostka);
+  group(g, 'trinity', -1084, 1964, 'chunk', trinity);
+  clear(g, -2631, 2012, 6, { trees: false, furniture: false, buildings: true }); // the rectory
+  group(g, 'orthodox', -2638, 1996, 'chunk', orthodox);
+  group(g, 'angels', -1832, 472, 'chunk', angels);
+  // The river: its bridges and banks, and the works beside it.
+  crossings(g); banks(g); works(g);
   // Spires and domes show from much further away than that.
-  const far = H.steeples(); K.polishSteeples(far); W6.crown(far);
-  const s = shell(far);
-  s.castShadow = false; s.name = 'steeples';
-  g.stage.scene.add(s);
+  const S0 = H.steeples(); riverMarks(S0);
+  const far = new Standins(g, S0);
+  far.add('angelsfront', -1804, 472, [-1832, 472, 38, 29.7], angelsFar, angelsFront, angelsTop);
+  far.add('kostkafront', -1036, 1559, [-1008, 1559, 32, 27.6], kostkaFar, kostkaFront, kostkaTop);
+  far.add('trinityfront', -1057, 1963, [-1083, 1963, 31, 25.2], trinityFar, trinityFront, trinityTop);
+  far.add('orthodoxtower', -2650, 1997, [-2638, 1996.5, 17, 15.7], orthodoxFar, orthodoxTop);
+  far.add('robey', -2338, 1040, [-2337, 1037.7, 15.5, 6.5, 40], robeyFar, robey);
+  g.stage.scene.add(far.mesh());
   acts(g);
 }

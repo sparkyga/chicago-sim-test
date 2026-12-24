@@ -16,6 +16,7 @@ export const M = {
   /** Lit sign. */ SIGN: 8,
   /** Dark reflecting glass. */ GLASS: 9,
   GLOSS: 10,
+  /** Old paint on steel: streaks and rust, dull. */ STEEL: 44,
   /** Red tail light. */ TAIL: 11,
   /** A window with somebody home: glass by day, lit at night. */ WINDOW: 13,
   /** Bright at any hour. */ LIT: 12,

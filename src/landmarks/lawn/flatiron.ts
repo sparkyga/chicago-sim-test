@@ -8,7 +8,7 @@ import { geometry } from '../../render/models';
 import type { Room } from '../../render/rooms';
 import { C } from '../../world/classes';
 import { Shape } from '../../world/build/shape';
-import { LOFT } from '../exteriors/sixcorners';
+import { LOFT } from '../exteriors/flatiron';
 import { ART, lit, plateAt, ROOM } from './artgolf';
 import { ARTY, DIALS, P, sheet } from './arty';
 import type { Hole, Kerb } from './course';
@@ -22,7 +22,7 @@ import { bird, diner, fork, gates, lake, mobile, shop, sunday } from './sculptur
 
 /** The third floor of the Flat Iron: nine holes by nine artists. By day a white room with windows on North Avenue; after dark the
  *  lamps go off, and under black light the paint shows what else it can do. One gets there by the freight elevator behind the
- *  green arch on Milwaukee Avenue. The room only exists while somebody is up there. */
+ *  studio doors at 1579 Milwaukee Avenue. The room only exists while somebody is up there. */
 
 // --------------------------------------------------------------- the lanes --
 /** How a hole is painted: its felt, the line along its border, and the arrows on its slopes. */
@@ -49,8 +49,8 @@ function rim(S: Shape, h: Hole, K: Kerb, line: number, floor: number) {
 /** Edges of the room from its middle, height of the ceiling, how far the lanes stand off the floor. The north wall follows the street. */
 const W0 = -20, E0 = 18, S0 = 10, HIGH = 3.5, LIFT = 0.03, DOOR = 1.32, DEEP = 21.05;
 const street = (x: number) => -12.68 - 0.025614 * (x - 21.67), north = (x: number) => street(x) + 0.42;
-/** Windows on North Avenue: the middle of each, and half its width. They are those of the front outside. */
-const WINDOWS = [12.93, 7.1, 1.27, -4.55, -10.38, -16.2], HALF = 2.3, SILL = 0.72, HEAD = 2.86;
+/** Windows on North Avenue, from x to x: they stand between the piers of the front outside. */
+const SILL = 0.9, HEAD = 2.98, WINDOWS = (() => { const [, , , b, a] = LOFT.outline, k = (b[0] - a[0]) / hypot(b[0] - a[0], b[1] - a[1]), x = (s: number) => a[0] + s * k - ROOM.x; return LOFT.north.slice(1).map((s, i): P2 => [max(W0 + 0.3, x(LOFT.north[i]) + 0.55), min(E0 - 0.3, x(s) - 0.55)]).filter(([p, q]) => q - p > 3); })();
 /** Walls between the rows, from x to x, at z. */
 const SCREENS: [number, number, number][] = [[6.3, 15.4, -3.9], [-5.8, 2.8, -3.9], [-18.2, -9.2, -3.9], [6.3, 15.4, 2.9], [-5.8, 2.8, 2.9], [-18.2, -9.2, 2.9]], TALL = 2.55, THICK = 0.16;
 const LAMP_ROWS = [-9.6, -5.6, 1.6, 5, 8.4];
@@ -70,8 +70,8 @@ export function flatiron(g: Game, kit: Kit) {
   const W = g.world, Q = g.player, SITE = 'flatiron:room', FRONT = 'ext:flatiron', R = rounds(g, kit), foot = () => W.surface(...LOFT.ground).y, level = () => foot() + LOFT.floor;
   /** Somebody is up there, or on the way. */
   let open = false, cabin: THREE.Group | null = null, gate: THREE.Object3D | null = null, front: THREE.Object3D | null = null;
-  // The arch: second bay on Milwaukee Avenue, and the sidewalk in front of it.
-  const [A, B] = LOFT.outline, far = hypot(B[0] - A[0], B[1] - A[1]), ux = (B[0] - A[0]) / far, uz = (B[1] - A[1]) / far, arch: P2 = [A[0] + ux * LOFT.bay * LOFT.door, A[1] + uz * LOFT.bay * LOFT.door], step = (d: number): P2 => [arch[0] - uz * d, arch[1] + ux * d], away = Math.atan2(uz, -ux);
+  // The studio doors on Milwaukee Avenue, and the sidewalk in front of them.
+  const [A, B] = LOFT.outline, far = hypot(B[0] - A[0], B[1] - A[1]), ux = (B[0] - A[0]) / far, uz = (B[1] - A[1]) / far, arch: P2 = [A[0] + ux * LOFT.door, A[1] + uz * LOFT.door], step = (d: number): P2 => [arch[0] - uz * d, arch[1] + ux * d], away = Math.atan2(uz, -ux);
   const room: Room = { x: ROOM.x - 1, z: ROOM.z - 0.73, a: 0.0256, hx: 19.45, hz: 11.33, y0: 0, y1: 0, level: 0.9, keep: 0, color: 0xfff6ea }, car: Room = { x: ROOM.x + 19.7, z: ROOM.z, hx: 1.65, hz: 1.6, y0: 0, y1: 0, level: 0.55, keep: 0, color: 0xffdfae };
   W.clearing([[-2237, 1060.9], [-2187.6, 1060.9], [-2187.6, 1064.2], [-2237, 1065.6]], { furniture: false, cars: false }); // trees that grow through the wall into the room
   g.sites.add({ id: SITE, x: ROOM.x, z: ROOM.z, r: 90, build: () => (open ? build() : sidewalk()) });
@@ -86,7 +86,7 @@ export function flatiron(g: Game, kit: Kit) {
   /** The front of the house is drawn from both sides, so from in here it would hang in the windows. */
   function outside(on: boolean) { const o = g.sites.live.get(FRONT)?.root; if (o) o.visible = on; }
 
-  /** While nobody is up there: a folding board beside the arch. */
+  /** While nobody is up there: a folding board beside the doors. */
   function sidewalk(): Built {
     const BB = new Builder(arch[0], 0, arch[1], 0), art = new Boards(512, 260), [x, z] = [arch[0] - uz * 1.1 + ux * 2.5, arch[1] + ux * 1.1 + uz * 2.5];
     const s = art.draw(0.62, 0.86, (c, w, h) => { c.fillStyle = '#17181a'; c.fillRect(0, 0, w, h); c.strokeStyle = '#fbfaf5'; c.lineWidth = 4; c.strokeRect(8, 8, w - 16, h - 16); ['NINE BY', 'NINE ARTISTS'].forEach((t, i) => letters(c, t, w / 2, h * (0.17 + i * 0.15), w * 0.84, h * 0.145, '#ff8a3c', 800)); ['Mini golf on the', 'third floor. Take', 'the freight elevator.'].forEach((t, i) => letters(c, t, w / 2, h * (0.52 + i * 0.13), w * 0.84, h * 0.095, '#fbfaf5', 650)); });
@@ -156,12 +156,13 @@ export function flatiron(g: Game, kit: Kit) {
     sheet(S, [E0, Y, -12.5], [0, 0, 12.5 - DOOR], [0, HIGH, 0], 18, 7, white, wall); sheet(S, [E0, Y, DOOR], [0, 0, S0 - DOOR], [0, HIGH, 0], 14, 7, white, wall); sheet(S, [E0, Y + 2.5, -DOOR], [0, 0, DOOR * 2], [0, HIGH - 2.5, 0], 4, 2, white, wall);
     { // The wall on the street with its windows, following the front of the house.
       const at = (x: number, y: number, d = 0): V3 => [x, Y + y, north(x) - d], face = (x0: number, x1: number, y0: number, y1: number) => { const a = at(x0, y0), b = at(x1, y0); sheet(S, a, [b[0] - a[0], 0, b[2] - a[2]], [0, y1 - y0, 0], max(1, Math.round((x1 - x0) / 0.7)), max(1, Math.round((y1 - y0) / 0.6)), white, wall); };
-      const cuts = WINDOWS.map((x): P2 => [max(W0, x - HALF), min(E0, x + HALF)]).sort((p, q) => p[0] - q[0]); let x = W0; for (const [p, q] of [...cuts, [E0, E0]] as P2[]) { if (p > x) face(x, p, 0, HIGH); x = max(x, q); }
+      const cuts = WINDOWS; let x = W0; for (const [p, q] of [...cuts, [E0, E0]] as P2[]) { if (p > x) face(x, p, 0, HIGH); x = max(x, q); }
       for (const [p, q] of cuts) {
         face(p, q, 0, SILL); face(p, q, HEAD, HIGH); const D = 0.4;
         S.quad(at(p, SILL), at(q, SILL), at(q, SILL, D), at(p, SILL, D), 0xfaf8f2); S.quad(at(p, HEAD, D), at(q, HEAD, D), at(q, HEAD), at(p, HEAD), 0xd9d6cd); S.quad(at(p, SILL, D), at(p, SILL), at(p, HEAD), at(p, HEAD, D), 0xe2dfd6); S.quad(at(q, SILL), at(q, SILL, D), at(q, HEAD, D), at(q, HEAD), 0xe2dfd6);
-        // Three wide panes in white wood, and a radiator below.
-        for (const f of [0, 1 / 3, 2 / 3, 1]) S.box(mix(p + 0.04, q - 0.04, f), Y + (SILL + HEAD) / 2, north(mix(p, q, f)) - D + 0.05, 0.07, HEAD - SILL, 0.07, 0xf4f1e9); for (const y of [SILL + 0.03, 1.62, HEAD - 0.03]) S.beam(at(p, y, D - 0.05), at(q, y, D - 0.05), 0.06, 0xf4f1e9);
+        // Two or three wide panes between two narrow ones, in white wood, and a radiator below.
+        const a = 0.72 / (q - p), n = q - p > 5.2 ? 3 : 2;
+        for (const f of [0, a, ...Array.from({ length: n - 1 }, (_, i) => a + ((1 - 2 * a) * (i + 1)) / n), 1 - a, 1]) S.box(mix(p + 0.04, q - 0.04, f), Y + (SILL + HEAD) / 2, north(mix(p, q, f)) - D + 0.05, 0.07, HEAD - SILL, 0.07, 0xf4f1e9); for (const y of [SILL + 0.03, mix(SILL, HEAD, 0.54), HEAD - 0.03]) S.beam(at(p, y, D - 0.05), at(q, y, D - 0.05), 0.06, 0xf4f1e9);
         const m = (p + q) / 2; for (let i = 0; i < 13; i++) S.box(m - 0.78 + i * 0.13, Y + 0.33, north(m) + 0.13, 0.075, 0.5, 0.15, 0xe9e5da, 0, 'b'); S.box(m, Y + 0.62, north(m) + 0.13, 1.7, 0.05, 0.13, 0xe9e5da); S.box(m, Y + 0.12, north(m) + 0.13, 1.7, 0.05, 0.12, 0xe9e5da);
       }
       BB.block([[W0, north(W0)], [E0, north(E0)], [E0, north(E0) - 0.3], [W0, north(W0) - 0.3]], Y - 0.2, Y + HIGH + 0.4);

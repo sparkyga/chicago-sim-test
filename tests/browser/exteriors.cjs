@@ -72,8 +72,8 @@ const { open, suite } = require('./lib.cjs');
   });
   t.ok(!trail.length, `six bridges of The 606 rest on walls and have a road between them ${trail.join(', ')}`);
 
-  // Run at the front of each replaced building for a few seconds. `dot` is how far it got towards the wall.
-  const FRONTS = [['St. Michael', 762.5, 796, 762.5, 802.3], ['Moody Church', 1404, 911, 1412.4, 911], ['St. Alphonsus', -1146, -1763, -1155, -1763], ['St. Stanislaus', -1046, 1560, -1038, 1560], ['Holy Trinity', -1045, 1962.8, -1057.4, 1962.8], ['Orthodox cathedral', -2664, 1996.6, -2654, 1996.6], ['St. Mary', -1785, 472.3, -1801.6, 472.3], ['Archbishop', 1769, 1011, 1777.9, 1011], ['Charnley', 1848, 1371, 1860.2, 1371], ['Salt Shed stack', -806, 1476.5, -799.2, 1476.5], ['Hideout', -1034.4, 700.2, -1038.7, 692.3], ['Terra Cotta Row', -509.6, -1710, -509.6, -1718.4]];
+  // Run at the front of each replaced building for a few seconds, through an open porch up to its doors. `dot` is how far it got towards the wall.
+  const FRONTS = [['St. Michael', 762.5, 796, 762.5, 802.3], ['Moody Church', 1404, 911, 1412.4, 911], ['St. Alphonsus', -1146, -1763, -1155, -1763], ['St. Stanislaus', -1046, 1560, -1038, 1560], ['Holy Trinity', -1045, 1962.8, -1058.65, 1962.8], ['Orthodox cathedral', -2664, 1996.6, -2653, 1996.6], ['St. Mary', -1785, 472.3, -1803.7, 472.3], ['Chopin Theatre', -1395, 1855, -1395.1, 1864.8], ['The Robey', -2337.5, 1056, -2337.5, 1046.45], ['Flat Iron', -2252, 1056, -2252, 1064.9], ['Archbishop', 1769, 1011, 1777.9, 1011], ['Charnley', 1848, 1371, 1860.2, 1371], ['Salt Shed', -789.9, 1558.5, -779.6, 1557.1], ['Hideout', -1034.4, 700.2, -1038.7, 692.3], ['Terra Cotta Row', -509.6, -1710, -509.6, -1718.4]];
   const held = await p.evaluate(async (F) => {
     const r = [];
     for (const [n, x, z, tx, tz] of F) {
@@ -87,7 +87,7 @@ const { open, suite } = require('./lib.cjs');
 
   // Land on roofs.
   const roofs = await p.evaluate(async () => {
-    const r = {}; for (const [n, x, z] of [['stmichael', 763.2, 850], ['alphonsus', -1185, -1763], ['moody', 1440, 919], ['hideout', -1046, 679]]) { await go(x, z + 40, x, z); const g = sim.world.surface(x, z).y; r[n] = [+(sim.world.floor(x, z, 1e4).y - g).toFixed(1), +(sim.world.floor(x + 4, z + 4, 1e4).y - g).toFixed(1)]; } return r;
+    const r = {}; for (const [n, x, z] of [['stmichael', 763.2, 850], ['alphonsus', -1185, -1763], ['moody', 1440, 919], ['hideout', -1041, 688.2]]) { await go(x, z + 40, x, z); const g = sim.world.surface(x, z).y; r[n] = [+(sim.world.floor(x, z, 1e4).y - g).toFixed(1), +(sim.world.floor(x + 4, z + 4, 1e4).y - g).toFixed(1)]; } return r;
   });
   t.ok(roofs.stmichael[0] > 28 && roofs.stmichael[1] < roofs.stmichael[0] - 1 && roofs.alphonsus[0] > 26 && roofs.moody[0] > 24 && roofs.hideout[0] > 8, `roofs carry at their slope: ${JSON.stringify(roofs)}`);
 
