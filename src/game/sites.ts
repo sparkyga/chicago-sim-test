@@ -88,8 +88,11 @@ export class Sites {
 
 const full = (s: Partial<Solids>): Solids => ({ prisms: s.prisms ?? [], segs: s.segs ?? [], posts: s.posts ?? [] });
 
+/** Materials with a shader of their own, by that shader: one of each is kept. */
+const kept = new Map<string, THREE.Material>();
 /** Release geometry and textures made for one object. Materials are left alone: with the last one of its kind the
- *  compiled shader would go too, and the next sign or cab would have to wait for it. */
+ *  compiled shader would go too, and the next sign or cab would have to wait for it. Only those with a shader of their own
+ *  are let go but for one: three.js would hold on to every single one for ever. */
 export function free(o: THREE.Object3D) {
   o.traverse((c) => {
     if (!(c instanceof THREE.Mesh)) return;
@@ -97,5 +100,6 @@ export function free(o: THREE.Object3D) {
     if (!c.geometry.userData.shared) c.geometry.dispose();
     const m = c.material as THREE.Material & { map?: THREE.Texture | null };
     if (m.userData.own && m.map && !m.map.userData.shared) m.map.dispose();
+    if (m.userData.own && m instanceof THREE.ShaderMaterial) { const k = m.vertexShader + m.fragmentShader; if (!kept.has(k)) kept.set(k, m); else if (kept.get(k) !== m) m.dispose(); }
   });
 }
