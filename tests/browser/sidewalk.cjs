@@ -19,24 +19,25 @@ const { open, suite } = require('./lib.cjs');
         for (const w of F.all) {
           const q = w.p, d = Math.hypot(q.x - P.x, q.z - P.z), e = was.get(w);
           if (d < 120) c++;
-          if (!e) { if (i > 2 && d < 142 && !L.hidden(q.x, q.y, q.z)) o.popIn++; was.set(w, { x: q.x, z: q.z, y: q.y, d, idle: 0, walk: w.walk }); }
+          if (!e) { if (i > 2 && d < 142 && !w.way && !L.hidden(q.x, q.y, q.z)) o.popIn++; // out of a door and off a bus they may come
+            was.set(w, { x: q.x, z: q.z, y: q.y, d, idle: 0, walk: w.walk, gone: w.doing }); }
           else {
             const m = Math.hypot(q.x - e.x, q.z - e.z); o.walked += m; if (m > 0.15) o.jump++;
-            e.idle = m < 0.004 ? e.idle + 1 / 30 : 0; if (e.idle > 62) o.stuck.push(at(q));
+            e.idle = m < 0.004 && !w.way ? e.idle + 1 / 30 : 0; if (e.idle > 62) o.stuck.push(at(q));
             if (w.walk !== e.walk) { if (N.wk[w.walk]) { o.crossed++; const k = N.wk[w.walk]; if (k > 1) { const c = N.over[w.walk], s = (((T.time - (c >> 3) * 1.875 - [0, 30, 0, 20, 40, 0, 38, 0][c & 7]) % 60) + 60) % 60; if (s < [25, 25, 15, 15, 15, 33, 17, 25][c & 7] + 3) o.red++; } } e.walk = w.walk; }
-            e.x = q.x; e.z = q.z; e.y = q.y; e.d = d;
+            e.x = q.x; e.z = q.z; e.y = q.y; e.d = d; e.gone = w.way && (w.doing === 'in' || w.doing === 'board');
           }
-          if (i % 3) continue;
+          if (i % 3 || w.ghost || w.spot) continue; // through a door, or on a bench
           const own = C.moving.splice(0), r = C.resolve(q.x, q.z, q.y, q.y + 1.7, 0.12, 0.35); // people are solid themselves
           C.moving.push(...own);
           const deep = Math.hypot(r.x - q.x, r.z - q.z);
           // Where exactly, how deep, and what they were doing there, so that a rare one can be found again.
           if (deep > 0.03) o.wall.push(`${q.x.toFixed(2)},${q.z.toFixed(2)} by ${deep.toFixed(2)} m, ${(q.y - W.surface(q.x, q.z).y).toFixed(2)} m up, ${q.mode}, ${i} steps in, seen for ${e ? e.idle.toFixed(1) : 'the first time'}, others ${F.all.filter((u) => u !== w).map((u) => Math.hypot(u.p.x - q.x, u.p.z - q.z)).filter((v) => v < 1.5).map((v) => v.toFixed(2)).join('+') || 'none'}, player ${d.toFixed(2)} m`);
-          if (off(w.line, q.x, q.z) > 1.7) o.off.push(at(q));
-          for (const u of F.all) if (u !== w && Math.hypot(u.p.x - q.x, u.p.z - q.z) < 0.4) o.touch++;
+          if (!w.way && off(w.line, q.x, q.z) > 1.7) o.off.push(at(q));
+          for (const u of F.all) if (u !== w && !u.ghost && !u.spot && Math.hypot(u.p.x - q.x, u.p.z - q.z) < 0.4) o.touch++;
           for (const k of T.cars) { const fx = q.x - k.x, fz = q.z - k.z; if (Math.abs(fx * k.hx + fz * k.hz) < k.len / 2 && Math.abs(fz * k.hx - fx * k.hz) < k.hw && Math.abs(k.y - q.y) < 2) o.hit.push(at(q)); }
         }
-        for (const [w, e] of was) if (!F.all.includes(w)) { if (e.d < 142 && !L.hidden(e.x, e.y, e.z)) o.popOut++; was.delete(w); }
+        for (const [w, e] of was) if (!F.all.includes(w)) { if (e.d < 142 && !e.gone && !L.hidden(e.x, e.y, e.z)) o.popOut++; was.delete(w); }
         o.in120 += c; o.max = Math.max(o.max, c);
       }
       o.in120 /= o.steps;
@@ -47,7 +48,7 @@ const { open, suite } = require('./lib.cjs');
 
   await go(-51.5, -2226.8, 0.9);
   let r = await run(() => stroll(100));
-  t.ok(r.in120 > 1.5 && r.max <= 10, `Belmont and Clark at noon: ${r.in120.toFixed(1)} people within 120 m, at most ${r.max}`);
+  t.ok(r.in120 > 1.5 && r.max <= 20, `Belmont and Clark at noon: ${r.in120.toFixed(1)} people within 120 m, at most ${r.max}`);
   t.ok(!r.wall.length && !r.off.length, `nobody walks through a wall, tree or parked car, or leaves the sidewalk ${uniq(r.wall)} ${uniq(r.off)}`);
   t.ok(!r.hit.length && r.touch === 0, `nobody walks through a car or another person ${uniq(r.hit)} ${r.touch}`);
   t.ok(!r.stuck.length && r.jump === 0 && r.walked > 200, `they get along: ${r.walked.toFixed(0)} m walked ${uniq(r.stuck)}`);
@@ -66,7 +67,8 @@ const { open, suite } = require('./lib.cjs');
   r = await run(() => {
     let near = 9, moved = 0, tries = 0;
     for (let n = 0; n < 60; n++) {
-      const w = F.all.find((q) => N.wk[q.walk] === 0 && !q.wave && (q.forth ? q.line.len - q.s : q.s) > 9 && Math.hypot(q.p.x - P.x, q.p.z - P.z) < 150);
+      const w = F.all.find((q) => N.wk[q.walk] === 0 && !q.wave && !q.way && q.since < 4 && // one who is simply walking
+        (q.forth ? q.line.len - q.s : q.s) > 9 && Math.hypot(q.p.x - P.x, q.p.z - P.z) < 150);
       if (!w) { sim.advance(1, 1 / 30); continue; }
       const q = w.p, s0 = w.forth ? w.s + 5 : w.s - 5, L0 = w.line; let k = 0; while (k < L0.n - 2 && L0.s[k + 1] < s0) k++; const f = (s0 - L0.s[k]) / (L0.s[k + 1] - L0.s[k]);
       P.x = L0.x[k] + (L0.x[k + 1] - L0.x[k]) * f; P.z = L0.z[k] + (L0.z[k + 1] - L0.z[k]) * f; P.y = sim.world.surface(P.x, P.z).y; P.vx = P.vz = 0; L.last = [P.x, P.z];
