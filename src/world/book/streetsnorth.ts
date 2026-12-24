@@ -89,4 +89,11 @@ export const streetsnorth: Page[] = [
   { at: [489, -2052], what: '3121 N Broadway, a garage of the twenties that has become flats: white piers, green panels with a medallion between the windows', kind: 'store', floors: 3, base: 4, wall: 0xdddbd2, side: 0xb8a98f, trim: 'white', frame: 'black', win: 'pair', head: 'none', top: 'coping', edge: 'none', marks: [], set: 0, bay: 'none', shop: true, made: true },
   // Clark and Wellington
   { at: [124.7, -1849.8], what: 'The Ivanhoe, 3000 N Clark, 1920: a restaurant like a castle, later a theatre, now a shop with a round front of plaster on its north side', kind: 'store', wall: 0x8f7355, side: 0x8f7355, trim: 'limestone', frame: 'brown', win: 'small', head: 'arch', top: 'coping', edge: 'corbel', marks: [], set: 0, bay: 'none', shop: false, made: true },
+  // Belmont and Southport
+  { at: [-1132, -2234], what: '1362 W Belmont, two storeys of red brick with a round corner bay of brown metal under a tall pointed roof', kind: 'store', floors: 2, wall: 0x8a4632, trim: 'limestone', frame: 'black', win: 'pair', head: 'none', top: 'metal', metal: 'brown', edge: 'frieze', marks: ['belt'], set: 0, bay: 'none', shop: true, made: true },
+  { at: [-1123, -2217], what: '1360 W Belmont, a wooden house painted pale green with a dark green cornice', kind: 'frame', wall: 0xb9c6ae, trim: 'white', frame: 'white', win: 'tall', head: 'hood', top: 'metal', metal: 'green', shop: true, bay: 'none' },
+  // Belmont and Halsted
+  { at: [43, -2240], what: '800 W Belmont at Halsted, three storeys of rosy tan brick, a cornice on brackets above and a red one over the shops', kind: 'store', floors: 3, base: 4.2, wall: 0x9c7462, trim: 'limestone', frame: 'black', win: 'pair', head: 'none', top: 'coping', edge: 'none', marks: [], set: 0, bay: 'none', shop: true, made: true },
+  // Sheffield south of Belmont, Halsted at Addison
+  { at: [-371, -2136], what: '3140 N Sheffield, 2007, flats beside the old theatre: red brown brick with stone bands', kind: 'store', floors: 7, base: 5.2, wall: 0x6f4339, trim: 'limestone', frame: 'black', win: 'pair', head: 'none', top: 'coping', edge: 'none', marks: ['belt'], set: 0, bay: 'none', shop: true },
 ];

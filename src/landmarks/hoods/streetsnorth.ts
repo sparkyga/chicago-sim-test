@@ -39,6 +39,8 @@ export function streetsnorth(g: Game) {
   group(g, 'lincoln3248', -1640, -2320, 200, gabled);
   group(g, 'broadway3121', 476, -2052, 240, medallion);
   group(g, 'ivanhoe', 148, -1856, 280, ivanhoe);
+  group(g, 'belmont1362', -1134, -2212, 260, belport);
+  group(g, 'belmont800', 45, -2236, 240, brackets);
   group(g, 'broadway3418', 389, -2655, 240, balls);
 }
 
@@ -451,5 +453,28 @@ function ivanhoe(k: Kit) {
     for (let j = 0, n = Math.max(1, Math.round(m / 0.95)); j < n; j++) D.box(0, 8.15, m / 2 - (m * (j + 0.5)) / n, 0.5, 0.56, (m / n) * 0.55, WHITE, CUT, 'b');
     if (arch) for (const [z, w] of bays(m, m > 6 ? 2 : 1, 0.2)) win(D, 0.2, 0.1, z, Math.min(3.2, w - 0.9), 4.3, { cols: 3, rows: 4, arch: true, surround: 0.42, trim: WHITE, frame: 0x2a2d30, sill: false, lit: true });
     if (i === 4) q.board(3.6, 0.8, (c, W, H) => { c.clearRect(0, 0, W, H); write(c, 'WINE  ·  SPIRITS', W / 2, H / 2, W * 0.96, H * 0.6, '#8e2f2a', { lit: true }); }, 0.2, 6, 0, { px: 56, cut: true });
+  }
+}
+
+/** 1362 West Belmont: a round bay of brown pressed metal at the corner with a tall shingled cone, a flat one round the corner on Southport. */
+function belport(k: Kit) {
+  const Y = 6.37, BROWN = 0x5d463f, PALE_ = 0x77605a, t = k.at(-1134.2, -2207.6, 0, Y), S = t.draw, r = 1.95;
+  S.tube([[0, 3.3, 0], [0, 3.7, 0], [0, 4.2, 0]], [0.9, 1.6, r], 16, BROWN); stage(S, 0, 0, 4.1, 10.1, r, r, 16, BROWN, 0, { cap: true });
+  for (const [y, h, e, c] of [[4.2, 0.2, 0.14, PALE_], [4.95, 0.12, 0.08, PALE_], [7.35, 0.16, 0.1, PALE_], [8.1, 0.26, 0.2, PALE_], [8.9, 0.12, 0.08, PALE_], [9.7, 0.2, 0.16, PALE_], [10, 0.22, 0.3, BROWN]] as const) stage(S, 0, 0, y, y + h, r + e, r + e, 16, c, 0, { cap: true, }); 
+  for (let i = 0; i < 20; i++) { const a = -Math.PI + (i * Math.PI) / 10; S.box(Math.cos(a) * (r + 0.05), 8.55, Math.sin(a) * (r + 0.05), 0.12, 0.3, 0.12, PALE_); S.box(Math.cos(a) * (r + 0.04), 9.35, Math.sin(a) * (r + 0.04), 0.1, 0.36, 0.1, PALE_); }
+  stage(S, 0, 0, 10.2, 14.9, r + 0.34, 0.05, 16, 0x8d857b, M.SHINGLE); S.tube([[0, 14.8, 0], [0, 15.3, 0]], [0.09, 0.02], 5, BROWN);
+  for (const a of [-3, -2.2, -1.4, -0.6]) { t.frame(Math.cos(a) * r, 0, -Math.sin(a) * r, a); win(t.draw, 0.02, 5.2, 0, 1.05, 2.05, { cols: 1, rows: 2, frame: 0x2a2423, trim: PALE_, sill: false, lit: lit(a) }); } t.frame();
+  metalBay(k, [[-1135.1, -2220.4], [-1135.9, -2221.1], [-1135.9, -2222.8], [-1135.3, -2223.6]], Y, { y0: 4.3, floors: 1, unit: 3.1, skin: BROWN, trim: PALE_, top: 0.6 });
+  for (const q of [[-1132.5, -2206.8, -1127.6, -2206.9], [-1134.9, -2209.4, -1135.8, -2243.2]] as AB[]) { const [p, l] = q[1] === -2209.4 ? face(k, [-1135.9, -2243.2, -1134.9, -2209.4], Y) : face(k, q, Y); p.draw.box(0.05, 7.35, 0, 0.26, 0.7, l, BROWN, 0, 'k'); cornice(p.draw, 0.08, 7.65, 0, l, 0.5, 0.4, PALE_, { step: 0.5, ends: 0.05 }); }
+}
+
+/** 800 West Belmont: consoles in pairs under the roof, a red shop cornice with scrolls. */
+function brackets(k: Kit) {
+  const Y = 6.75, CREAM = 0xcbbf9f, RED_ = 0x8d3533;
+  for (const q of [[35.1, -2229.4, 48.2, -2229.3], [48.2, -2229.3, 50.4, -2231.5], [50.4, -2231.5, 49.9, -2250.5]] as AB[]) {
+    const [p, l] = face(k, q, Y), S = p.draw; S.box(0.1, 10.45, 0, 0.24, 0.24, l + 0.1, CREAM, CUT, 'k'); S.box(0.3, 11.05, 0, 0.7, 0.24, l + 0.4, CREAM, CUT); S.box(0.06, 11.45, 0, 0.3, 0.5, l, 0x9c7462, M.BRICK);
+    const n = Math.max(1, Math.round(l / 1.7)); for (let i = 0; i < n; i++) for (const e of [0.16, -0.16]) S.box(0.28, 10.8, l / 2 - (l * (i + 0.5)) / n + e, 0.5, 0.34, 0.16, CREAM, CUT, 'k');
+    S.box(0.16, 4.1, 0, 0.36, 0.62, l + 0.06, RED_, 0, 'k'); S.box(0.34, 4.5, 0, 0.74, 0.16, l + 0.4, RED_); for (let i = 0; i <= Math.max(1, Math.round(l / 3)); i++) S.box(0.4, 4.1, l / 2 - 0.15 - ((l - 0.3) * i) / Math.max(1, Math.round(l / 3)), 0.3, 0.72, 0.24, CREAM, CUT, 'k');
+    if (l > 10) for (let i = 0; i < Math.round(l / 3); i++) { const z = l / 2 - (l * (i + 0.5)) / Math.round(l / 3); S.box(0.35, 4.12, z, 0.04, 0.3, 1.9, CREAM); S.box(0.37, 4.12, z, 0.03, 0.2, 1.78, RED_); }
   }
 }
