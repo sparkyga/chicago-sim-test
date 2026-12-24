@@ -145,14 +145,12 @@ export class Game {
   /** Seconds since the mouse last moved the view. */
   private still = 0;
   private faceYaw = 0;
-  /** How far the figure is behind the player in height, and where the player was. */
-  private lag = 0; private wasY = 0;
   private eye = new THREE.Vector3();
 
   constructor(readonly world: World, readonly atlas: Atlas, readonly live: Live, readonly stage: Stage, readonly input: Input, readonly hud: Hud, readonly settings: Settings, readonly store: Store) {
     this.player = new Player(world);
     this.avatar = new Avatar(store.data.look);
-    this.avatar.terrain = (x, z) => world.footing(x, z, this.player.y + 0.62);
+    this.avatar.terrain = (x, z) => (Math.abs(x - this.player.x) + Math.abs(z - this.player.z) < 5 ? world.footing(x, z, this.player.y + 0.62) : null);
     People.ground = (x, z, most) => world.footing(x, z, most);
     this.rig = new Rig(stage.camera, world);
     stage.scene.add(this.avatar.root, this.fx.points, this.fx.foam.mesh, this.beacon.mesh);
@@ -532,11 +530,7 @@ export class Game {
     let d = (aim - this.faceYaw) % (Math.PI * 2);
     if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2;
     this.faceYaw += d * (1 - Math.exp(-12 * dt));
-    // The player takes kerbs and steps in one go. The figure comes after, but slopes, jumps and falls are as they are.
-    const up = P.y - this.wasY, most = 0.75 * sp * dt + 0.004;
-    if (P.grounded && Math.abs(up) < 0.7) this.lag -= up - Math.max(-most, Math.min(most, up));
-    this.lag *= Math.exp(-14 * dt); this.wasY = P.y;
-    R.position.set(P.x, P.y + this.lag, P.z);
+    R.position.set(P.x, P.y, P.z);
     R.rotation.set(0, this.faceYaw + Math.PI / 2, 0);
     const gait = pack && !v!.grounded ? 'fly' : P.swimming ? 'swim' : P.grounded ? 'stand' : 'air';
     if (this.emote) { const { e, t, m } = this.emote; A.update(dt, 'ride', 0, m ? { motion: { motion: m.motion, t: t + (m.from ?? 0) } } : { pose: e.pose(t) }); return; }

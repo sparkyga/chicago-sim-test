@@ -169,10 +169,25 @@ export class Mover {
   /** Height of the ground at a place. What no stairs or hill could lead to, a wall or a hole, counts as level. */
   private ground(x: number, z: number) { const g = this.go, h = g.floor ? g.floor(x, z) : null; if (h === null) return g.y; const d = 0.5 + 0.9 * hypot(x - g.x, z - g.z); return abs(h - g.y) > d ? g.y : h; }
 
+  /** One frame. Much in here hangs on springs that need short steps, or they swing up without end: a slow frame is walked through in several. */
   update(dt: number): Body {
-    const g = this.go;
+    const g = this.go, n = min(3, Math.ceil(dt / 0.034));
     if (dt <= 0) return this.body;
     dt = min(dt, 0.1);
+    const { x, y, z, yaw } = g, { X, Y, Z } = this, turn = wrap(yaw - this.yaw);
+    if (n < 2 || this.fresh || hypot(x - X, z - Z) > 1.2 + 3 * hypot(g.vx, g.vz) * dt || abs(y - Y) > 2.5 + abs(g.vy) * dt * 3) return this.advance(min(dt, 0.034));
+    let a = 0, b = 0, c = 0;
+    for (let i = 1; i <= n; i++) {
+      const k = i / n;
+      if (i < n) { g.x = X + (x - X) * k; g.y = Y + (y - Y) * k; g.z = Z + (z - Z) * k; g.yaw = yaw - turn * (1 - k); } else { g.x = x; g.y = y; g.z = z; g.yaw = yaw; }
+      this.advance(dt / n);
+      a += this.carried[0]; b += this.carried[1]; c += this.carried[2];
+    }
+    this.carried[0] = a; this.carried[1] = b; this.carried[2] = c;
+    return this.body;
+  }
+  private advance(dt: number): Body {
+    const g = this.go;
     const jump = hypot(g.x - this.X, g.z - this.Z), far = jump > 1.2 + 3 * hypot(g.vx, g.vz) * dt || abs(g.y - this.Y) > 2.5 + abs(g.vy) * dt * 3;
     if (this.fresh || far) this.begin();
     this.clock += dt;

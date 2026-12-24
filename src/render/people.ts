@@ -134,7 +134,7 @@ class Actor {
   /** What the body does: walk, a mode, a movement, or a pose of their own. */
   private does: unknown = null; private time = 0;
   /** Where it was, seen from what it stands on. */
-  private x = 0; private y = 0; private z = 0; private yaw = 0; private h = 0; private on = false;
+  private x = 0; private y = 0; private z = 0; private yaw = 0; private on = false;
   private left = 0; private down = 0;
   /** Whoever walks, turns or has just stopped goes with the engine of anim/mover.ts. */
   private mover: Mover | null = null; private roams = false; private calm = 9; private acts = '';
@@ -156,7 +156,7 @@ class Actor {
     if (o) { const c = Math.cos(o.a), s = Math.sin(o.a), dx = x - o.x, dz = z - o.z; x = dx * c - dz * s; z = dx * s + dz * c; y -= o.y; yaw -= o.a; }
     const dx = x - this.x, dz = z - this.z, far = Math.hypot(dx, dz), turn = wrap(yaw - this.yaw);
     if (!first && !!o !== this.on) { // from firm ground onto something that moves, or back
-      this.on = !!o; this.x = x; this.y = y; this.z = z; this.yaw = yaw; this.h = y;
+      this.on = !!o; this.x = x; this.y = y; this.z = z; this.yaw = yaw;
       if (this.roams) { const M = this.mover!, ph = M.phase; this.was.copy(b); this.fade = 0; this.over = 0.15; M.reset(); M.phase = ph; }
       this.update(p, dt, t, close); return;
     }
@@ -164,7 +164,7 @@ class Actor {
     const m = p.motion ?? null, legs = !m && !p.pose && UPRIGHT.has(p.mode), goes = legs && (p.mode === 'walk' || (!first && (far > 0.12 * dt || Math.abs(turn) > 0.4 * dt)));
     this.calm = goes ? 0 : this.calm + dt;
     const roams = legs && (goes || (this.roams && this.calm < 1.1)), does = roams ? 'walk' : m ?? (p.pose ? 'pose' : p.mode);
-    if (first) this.h = y;
+    if (first) this.y = y;
     if (does !== this.does) {
       if (!first) {
         this.was.copy(b); this.fade = 0; this.over = does === 'sit' || this.does === 'sit' ? 0.6 : roams ? 0.24 : 0.42;
@@ -190,22 +190,18 @@ class Actor {
   /** On their feet. What the hands do at the same time lies on top. */
   private walk(p: Person, dt: number, t: number, close: boolean, dx: number, dz: number, x: number, y: number, z: number, yaw: number) {
     const M = this.mover!, g = M.go, k = 1 / p.scale, b = this.body, v = dt > 0 ? k / dt : 0;
-    // Whoever moves them puts them on a kerb in one go. The hips come after.
-    if (Math.abs(y - this.h) > 0.6) this.h = y;
-    this.h += (y - this.h) * (1 - Math.exp(-13 * dt));
-    g.x = x * k; g.y = this.h * k; g.z = z * k; g.yaw = yaw; g.vx = dx * v; g.vz = dz * v; g.vy = 0; g.ground = true; g.floor = close && !p.on && People.ground ? this.floor : null; g.style = styleOf(p);
+    g.x = x * k; g.y = y * k; g.z = z * k; g.yaw = yaw; g.vx = dx * v; g.vz = dz * v; g.vy = 0; g.ground = true; g.floor = close && !p.on && People.ground ? this.floor : null; g.style = styleOf(p);
     g.hands[1] = p.folk.wear & WEAR.bag || p.holds?.[1] ? 0.6 : 0; g.hands[0] = p.holds?.[0] ? 0.6 : 0;
     if (p.look) { this.aim(p); g.look = this.sight; this.sight.yaw = this.toL; this.sight.pitch = -this.toD; } else g.look = null;
     if (p.mode !== this.acts) { const was = this.acts; this.acts = p.mode; if (p.mode !== 'walk' && p.mode !== 'stand') M.play(this.gesture, { upper: true, fade: 0.25, out: 0.3 }); else if (was) M.stop(0.3); }
     this.now = t + p.phase * 60;
     M.update(dt);
     b.copy(M.body);
-    if (this.h !== y) { b.hips[1] += (this.h - y) * k; b.solve(); }
     p.stride = (M.phase - p.phase + 2) % 1;
     for (const i of [0, 1] as const) this.grasp(i, i && p.folk.wear & WEAR.bag ? 0.9 : M.running ? 0.5 : 0.27, 0, dt);
   }
   private now = 0; private sight = { yaw: 0, pitch: 0 };
-  private floor = (x: number, z: number) => { const s = this.who!.scale; return People.ground!(x * s, z * s, this.h + 0.62) / s; };
+  private floor = (x: number, z: number) => { const s = this.who!.scale; return People.ground!(x * s, z * s, this.y + 0.62) / s; };
   /** The mode as a movement for the upper body. */
   private gesture: Motion = { length: 1, loop: true, sample: (_, o) => { const p = this.who!; sketch(p.mode, this.now, p.phase, p.speed); pose(W2, S.p); o.hips.set(W2.hips); o.q.set(W2.q); } };
 
