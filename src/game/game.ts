@@ -27,12 +27,15 @@ import type { Atlas } from './atlas';
 import { WATER } from '../anim/afloat';
 import { Avatar, type Ghost } from './avatar';
 import { Beacon } from './beacon';
+import { Claims } from './claims';
+import { Edge } from './edge';
 import { EMOTES, type Emote } from './emotes';
 import { Explore } from './explore';
 import { far, Finder, minutes } from './finder';
 import { Games } from './games';
 import { Garage } from './garage';
 import { Locals } from './locals';
+import { Paper } from './news';
 import { KEYS, Progress } from './progress';
 import { Quests } from './quests';
 import { Sites } from './sites';
@@ -62,7 +65,7 @@ export interface Act {
   /** Runs instead of walking. */
   update: (dt: number) => void;
   /** Place the camera. Return false to use the normal walking camera. */
-  view?: (dt: number, cam: THREE.PerspectiveCamera) => boolean;
+  view?: (dt: number, cam: THREE.PerspectiveCamera) => boolean | 'own';
   /** Avatar pose while it runs. Null hides the avatar. */
   pose?: (dt: number) => void;
   /** What is drawn of the figure while the player looks through its eyes and the act leaves the camera to the game. Its neck has to be behind the camera then. Left out, it is as it was before the act. */
@@ -71,6 +74,8 @@ export interface Act {
   cancel?: () => void;
   /** Calling a vehicle simply ends it. */
   easy?: boolean;
+  /** What the soundtrack should know: a small game, fishing, a race, or `none` for silence. */
+  music?: 'none' | 'walk' | 'ride' | 'fish' | 'game' | 'race';
   /** Id of the small game it belongs to: the journal then opens at the games, news about unlocked things waits until it is over, and on a phone the small map and
    *  the buttons at the top make room for it (`body.playing` in the style sheet). */
   game?: string;
@@ -90,10 +95,16 @@ export class Game {
   /** Small games with a best result. */
   readonly games: Games;
   readonly sites: Sites;
+  /** What happens to whoever goes past the line around the map. */
+  readonly edge: Edge;
   readonly tutorial: Tutorial;
   readonly ambience: Ambience;
   /** People who will talk. */
   readonly locals: Locals;
+  /** Who is using a place right now, and what may call for attention. */
+  readonly claims: Claims;
+  /** Small ads and headlines. */
+  readonly news = new Paper();
   readonly beacon = new Beacon();
   /** Routes, saved pins, last places, trains, search. */
   readonly finder: Finder;
@@ -129,7 +140,15 @@ export class Game {
   get waypoint(): Pin | null { return this.store.data.pin; }
   set waypoint(p: Pin | null) { this.store.data.pin = p && { x: p.x, z: p.z, label: p.label, ...(p.place ? { place: p.place } : {}) }; this.store.touch(); }
   /** What a landmark is doing with the player, if anything. */
-  act: Act | null = null;
+  get act() { return this.doing; }
+  /** Another one ends the one before, as a teleport would. */
+  set act(a: Act | null) {
+    const was = this.doing;
+    if (a && was && was !== a) { this.doing = null; this.claims.acts(null); was.cancel?.(); }
+    this.doing = a;
+    this.claims?.acts(a);
+  }
+  private doing: Act | null = null;
   /** Called every frame after the player has moved. Landmarks add themselves here. */
   readonly each: ((dt: number) => void)[] = [];
   /** Save a picture of the view. Set by main. */
@@ -140,7 +159,7 @@ export class Game {
   studio: number | null = null;
   /** Neighborhoods and places visited when the quests about them were last looked at. */
   private seen = -1;
-  private landing: { x: number; z: number; yaw: number | null; face: [number, number] | null; along: [number, number] | null; boat: boolean } | null = null;
+  private landing: { x: number; z: number; yaw: number | null; face: [number, number] | null; along: [number, number] | null; boat: boolean; ride?: string } | null = null;
   private clock = 0;
   private trip = 0;
   private lastAt: [number, number] = [0, 0];
@@ -148,6 +167,10 @@ export class Game {
   /** Tells the touch layer which buttons to show. */
   /** What can be done right now, and what going faster is called, if one can. */
   onKeys: (k: Key[], run: string) => void = () => {};
+  /** Set for one frame at a time by `lean` of shows/cues.ts: the angle of view at which its picture fills the screen, and how far to go there. */
+  readonly closer = { fov: 0, k: 0 };
+  /** The lens is where `closer` brought it. */
+  private leant = false;
   /** Seconds since the mouse last moved the view. */
   private still = 0;
   private faceYaw = 0;
@@ -173,11 +196,13 @@ export class Game {
       busy: () => { if (this.act?.easy) this.leaveAct(); return this.act ? this.act.why ?? 'Not right now' : null; },
       indoors: () => !!this.inside && this.inside.keep < 0.5,
     });
+    this.edge = new Edge(this);
     this.tutorial = new Tutorial(this);
     this.ambience = new Ambience(this);
     this.progress.quiet = () => this.tutorial.running || !!this.act?.game; // news waits until a small game is over
     this.locals = new Locals(this);
     this.finder = new Finder(this);
+    this.claims = new Claims(this);
     this.wheel.onPick = (i) => { this.wheel.close(); this.gesture(i); };
     this.question.onPick = (i) => this.answer(i);
     this.applySettings();
@@ -198,7 +223,7 @@ export class Game {
   }
 
   /** Begin again from nothing. */
-  restart() { this.store.reset(); location.reload(); }
+  restart() { this.leaveAct(); this.store.reset(); location.reload(); }
 
   /** Walking and riding remember their own view. */
   private get cam(): 'foot' | 'ride' { return this.garage.walking ? 'foot' : 'ride'; }
@@ -208,14 +233,14 @@ export class Game {
   get stuck(): string | null { return this.act?.why ?? null; }
 
   /** Teleport. The world freezes behind a veil until the ground there has loaded. */
-  goTo(x: number, z: number, o: { yaw?: number; face?: [number, number]; /** Land on the sidewalk of a street that runs this way. */ along?: [number, number] } = {}) {
+  goTo(x: number, z: number, o: { yaw?: number; face?: [number, number]; /** Land on the sidewalk of a street that runs this way. */ along?: [number, number]; /** Bring this vehicle along. */ ride?: string } = {}) {
     this.leaveAct();
     if (!this.garage.parkedBy(x, z)) this.garage.forget();
     const P = this.player, W = this.world;
     [P.x, P.z] = W.clampToPlay(x, z);
     P.vx = P.vy = P.vz = 0;
     P.autoRun = false;
-    this.landing = { x: P.x, z: P.z, yaw: o.yaw ?? null, face: o.face ?? null, along: o.along ?? null, boat: false };
+    this.landing = { x: P.x, z: P.z, yaw: o.yaw ?? null, face: o.face ?? null, along: o.along ?? null, boat: false, ride: o.ride };
     this.settled = false;
     this.onVeil(true);
   }
@@ -246,7 +271,7 @@ export class Game {
     this.store.data.at = { x: Math.round(at[0]), z: Math.round(at[1]), yaw: Math.round(yaw * 100) / 100 };
     this.store.touch();
     audio.play('pop');
-    if (wet && W.surface(l.x, l.z).water && W.depth(l.x, l.z, W.surface(l.x, l.z).cls) > 1) this.garage.summon('boat');
+    if (wet && W.surface(l.x, l.z).water && W.depth(l.x, l.z, W.surface(l.x, l.z).cls) > 1) this.garage.summon('boat'); else if (l.ride) this.garage.summon(l.ride);
     this.onVeil(false);
   }
 
@@ -262,7 +287,8 @@ export class Game {
     return best;
   }
 
-  private leaveAct() { const a = this.act; this.act = null; a?.cancel?.(); this.answer(null); this.wheel.close(); this.emote = null; }
+  /** End whatever a landmark is doing with the player, and questions, wheel and gesture with it. */
+  leaveAct() { const a = this.act; this.act = null; a?.cancel?.(); this.answer(null); this.wheel.close(); this.emote = null; }
 
   /** Ask the player to pick an answer. Gives its index, or null when they walk away. */
   ask(who: string, line: string, options: string[], leave = 'Never mind'): Promise<number | null> {
@@ -362,7 +388,7 @@ export class Game {
     const P = this.player;
     if (this.act) return;
     if (this.garage.flying) { this.hud.say('Land first'); audio.play('nope'); return; }
-    const s = this.openSpot(P.x, P.z), pen = this.world.enclosed(P.x, P.z);
+    const home = this.world.clampToPlay(P.x, P.z), s = this.openSpot(P.x, P.z) ?? this.openSpot(home[0], home[1]), pen = this.world.enclosed(P.x, P.z);
     if (!s) { this.hud.say('No open ground close by. Try the map.'); return; }
     if (this.garage.riding) this.garage.retire();
     P.place(s[0], s[1], pen?.[2]); this.rig.cut(); this.hud.say('Moved to open ground'); audio.play('pop');
@@ -395,7 +421,7 @@ export class Game {
       if (this.asking === a && (input.hit('Backspace') || Math.hypot(P.x - a.x, P.z - a.z) > 3)) { input.eat('Backspace'); this.answer(null); }
     }
     this.emoting(dt, mx0, my0);
-    KEYS.forEach(([k], i) => { if (input.hit(k)) { G.summon(VEHICLES[i].id); this.rig.cut(); } });
+    KEYS.forEach(([k], i) => { if (input.hit(k) && !this.act?.keys?.some((q) => q.code === k)) { G.summon(VEHICLES[i].id); this.rig.cut(); } }); // a number that the act wants is not a vehicle
     if (this.tabs()) return;
     if (input.hit('KeyN')) this.daylight();
     if (input.hit('KeyK')) this.photo();
@@ -414,6 +440,7 @@ export class Game {
     if (this.act) { this.act.update(dt); audio.loop('wind', 0, 1); } else {
       G.update(dt, input, this.prompts, Math.hypot(...this.stage.conditions.wind));
       if (G.walking) P.update(dt, input);
+      this.edge.update(dt);
       if (P.stuck) { P.stuck = false; hud.say(hud.how('Stuck? R takes you to open ground.', 'Stuck? Menu, then Get unstuck.'), 5); }
       G.steps(dt);
     }
@@ -469,13 +496,17 @@ export class Game {
     this.stage.conditions = conditions(worldTime(new Date(), this.settings), this.live.age < 180 ? d.weather : null, d.waves, this.settings);
   }
 
+  /** Another hour or weather from the next frame on: a change of the settings. */
+  outdoors(o: Partial<Pick<Settings, 'time' | 'weather'>>) { Object.assign(this.settings, o); saveSettings(this.settings); this.clock = 0; }
+  /** Weather that `later` (news.ts) has set, and what was set before, for N. */
+  lent: { now: Settings['weather']; was: Settings['weather'] } | null = null;
+
   /** Quick switch between the real time and midday. */
   daylight() {
-    const s = this.settings;
-    s.time = s.time === 'live' ? 'noon' : 'live';
-    saveSettings(s);
-    this.clock = 0;
-    this.hud.say(s.time === 'live' ? 'Back to Chicago time' : this.hud.how('Daylight on. N goes back to Chicago time.', 'Daylight on'));
+    const { settings: s, hud } = this, live = s.time === 'live', lent = s.weather === this.lent?.now ? this.lent : null;
+    this.lent = null;
+    this.outdoors({ time: live && !lent ? 'noon' : 'live', ...(lent ? { weather: lent.was } : {}) });
+    hud.say(s.time !== 'live' ? hud.how('Daylight on. N goes back to Chicago time.', 'Daylight on') : live ? 'Back to the weather of before' : 'Back to Chicago time');
   }
 
   /** Count distance by way of travel, with a little XP for it. */
@@ -490,7 +521,7 @@ export class Game {
     S.far[k] = (S.far[k] ?? 0) + d;
     this.trip += (d / 1000) * PER_KM[k];
     if (this.trip >= 5) { const n = Math.floor(this.trip); this.trip -= n; this.progress.gain(n); }
-    if (!this.act) S.at = { x: Math.round(P.x), z: Math.round(P.z), yaw: Math.round(P.yaw * 100) / 100 };
+    if (!this.act && this.world.inPlay(P.x, P.z)) S.at = { x: Math.round(P.x), z: Math.round(P.z), yaw: Math.round(P.yaw * 100) / 100 };
     this.store.touch();
   }
 
@@ -569,7 +600,10 @@ export class Game {
 
   private view(dt: number, zoom: boolean) {
     if (this.studio !== null) { this.portrait(); return; }
-    if (this.act?.view?.(dt, this.stage.camera)) { this.hud.dot(false); this.avatar.ghost('none'); return; }
+    const near = this.closer;
+    near.k = 0;
+    const seen = this.act?.view?.(dt, this.stage.camera);
+    if (seen) { if (near.k || this.leant) this.lean(dt); this.hud.dot(false); this.avatar.ghost(seen === 'own' ? 'own' : 'none'); return; }
     const { player: P, garage: G, rig, stage } = this, v = G.riding ? G.current! : null, pack = v?.def.kind === 'pack', first = this.first;
     if (v && !pack && v.def.kind !== 'air' && this.still > 1.3 && Math.abs(v.speed) > 2) {
       // Ease the view back behind the vehicle once the mouse has rested.
@@ -579,7 +613,7 @@ export class Game {
       P.yaw += d * k; P.pitch += ((first ? -0.05 : -0.17) - P.pitch) * k * 0.6;
     }
     const fast = Math.min(1, Math.hypot(P.vx, P.vz) / 45) * (v ? 14 : 4), want = zoom ? 24 - this.settings.fov : fast;
-    if (Math.abs(stage.zoom - want) > 0.05) { stage.zoom += (want - stage.zoom) * (1 - Math.exp(-9 * dt)); stage.lens(); }
+    if (first && near.k && !zoom) this.lean(dt); else if (this.leant = false, Math.abs(stage.zoom - want) > 0.05) { stage.zoom += (want - stage.zoom) * (1 - Math.exp(-9 * dt)); stage.lens(); }
     this.avatar.ghost(first ? this.act?.own ?? (v && !pack || this.own ? 'own' : 'all') : rig.dist && rig.dist < 0.9 ? 'all' : 'none');
     this.hud.dot(first || (pack && !v!.grounded) || zoom);
     if (first) {
@@ -601,6 +635,15 @@ export class Game {
       }
     } else if (v && !pack) rig.third(dt, v.x, v.y + v.def.cam[1], v.z, P.yaw, P.pitch, v.def.cam[0]);
     else rig.third(dt, P.x, P.eyeY - EYE + 1.55, P.z, P.yaw, P.pitch, pack ? 4.8 : 3.4, 0.32);
+  }
+
+  /** Bring the lens to where `closer` wants it, or back. */
+  private lean(dt: number) {
+    const { stage: S, closer: c, settings: { fov } } = this, wide = (S.camera.fov * fov) / (fov + S.zoom), want = c.k ? fov * (Math.min(1, c.fov / wide) - 1) * c.k : 0;
+    S.zoom += (want - S.zoom) * (1 - Math.exp(-5 * dt));
+    if (Math.abs(S.zoom - want) < 0.02) S.zoom = want;
+    this.leant = S.zoom !== 0;
+    S.lens();
   }
 
   /** Part of the screen the Look tab leaves free: x, y, width, height. */
@@ -632,7 +675,7 @@ export class Game {
   private playing = false;
   private status() {
     const { garage: G, player: P, hud, act } = this, v = G.riding && !act ? G.current! : null;
-    if (!!act?.game !== this.playing) { this.playing = !!act?.game; document.body.classList.toggle('playing', this.playing); if (!this.playing) this.progress.check(); }
+    if (!!act?.game !== this.playing) { this.playing = !!act?.game; document.body.classList.toggle('playing', this.playing); hud.hold(this.playing); if (!this.playing) this.progress.check(); }
     if (act) { hud.setRide(act.title || act.keys ? { name: act.title ?? '', note: act.note, keys: act.keys ?? [] } : null); this.onKeys(act.keys ?? [], ''); return; }
     if (!v) { hud.setRide(null); this.onKeys(P.swimming ? [VIEW] : [key('Space', 'Space', 'Jump'), VIEW], P.swimming ? '' : 'Run'); return; }
     const d = v.def, air = d.kind === 'air' || d.kind === 'pack', keys: Key[] = [];
