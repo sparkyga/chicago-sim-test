@@ -312,7 +312,7 @@ export class Hawk {
     const want = caught ? 1 : (R.phase === 'air' || (R.phase === 'loose' && R.grab)) && !R.hit!.dud ? soft(0.8, 0.28, left) : 0;
     this.up = want >= this.up ? want : max(want, this.up - 3.2 * dt); // down again it takes its time
     if (this.up < 0.01) return;
-    const glove_ = (x: number, y: number, z: number, k: number, grip = 0.1) => reach(b, 1, { at: [x, y, z], palm: [0.75, 0.45, 0.35], grip, k }), other = (x: number, y: number, z: number, k: number, grip = 0.2) => reach(b, 0, { at: [x, y, z], palm: [0.2, 0.1, -1], grip, k });
+    const glove_ = (x: number, y: number, z: number, k: number, grip = 0.1) => reach(b, 1, { at: [x, y, z], palm: [0.75, 0.45, 0.35], bend: [0.3, -1, -0.55], grip, k }), other = (x: number, y: number, z: number, k: number, grip = 0.2) => reach(b, 0, { at: [x, y, z], palm: [0.2, 0.1, -1], bend: [0.1, -1, 0.6], grip, k });
     const bare = !!this.place.park;
     if (!caught) { // up to where it will be, and at the very end exactly there
       const s = R.grab?.spot ?? m, f = -(s.x - m.x) * sin(m.yaw) - (s.z - m.z) * cos(m.yaw), r = (s.x - m.x) * cos(m.yaw) - (s.z - m.z) * sin(m.yaw), k = m.doing === 'catch' && R.grab ? soft(0.35, 0.08, left) : 0;
@@ -322,7 +322,7 @@ export class Hawk {
       }
       const X = 0.27 + (clamp(f, -0.2, 0.45) - 0.27) * k, Y = 1.60 + 0.2 * this.up, Z = -0.08 + (clamp(r, -0.4, 0.25) + 0.08) * k;
       if (bare) { glove_(X, Y, Z - 0.05, this.up); reach(b, 0, { at: [X, Y, Z + 0.17], palm: [0.75, 0.45, -0.35], grip: 0.1, k: this.up }); return; } // nobody catches a melon with one hand
-      glove_(X, Y, Z, this.up); other(0.27, 1.34 + 0.26 * this.up, 0.12, 0.85 * this.up); return;
+      glove_(X, Y, Z, this.up); other(0.40, 1.24 + 0.24 * this.up, 0.22, 0.85 * this.up); return; // the other hand beside it, clear of the face
     }
     if (R.phase === 'throw' || (this.first && R.phase === 'mine')) { const e = this.first && R.phase === 'mine' ? 1 : 0; glove_(0.26 + 0.18 * e, 1.12 + 0.12 * e, -0.08 + 0.04 * e, 1, 0.6); other(0.27 + 0.17 * e, 1.14 + 0.13 * e, 0.05 + 0.03 * e, 1, 0.6); return; }
     // In to the chest, a look into it, then up with the ball for everybody to see.

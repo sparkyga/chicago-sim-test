@@ -90,7 +90,7 @@ export function chimney(g: Game, book: Book, glint: Glint) {
         if (way > 0) { P.x = head.x; P.z = head.z; P.y = W.floor(head.x, head.z, Q.roof + 0.6).y; } else { P.x = foot.x - L.nx * 0.5; P.z = foot.z - L.nz * 0.5; P.y = W.floor(P.x, P.z, y0 + 1).y; }
         P.eyeY = P.y + EYE; g.act = null;
       },
-      pose: (dt) => { const R = g.avatar.root; R.visible = true; R.position.set(P.x, P.y, P.z); R.rotation.set(0, yaw + PI / 2, 0); g.avatar.update(dt, 'ride', 0, { pose: rungs(h) }); },
+      pose: (dt) => { const R = g.avatar.root; R.visible = true; R.position.set(P.x, P.y, P.z); R.rotation.set(0, yaw + PI / 2, 0); g.avatar.arrive(dt, rungs(h)); },
       cancel: () => { if (P.y > y0 + 1 && g.act === null) { P.x = foot.x - L.nx * 0.5; P.z = foot.z - L.nz * 0.5; } },
     };
   };

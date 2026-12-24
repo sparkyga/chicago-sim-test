@@ -60,7 +60,7 @@ function climb(g: Game, up: boolean) {
       g.act = null;
       if (way > 0 && !g.store.data.counts.loft) { g.store.data.counts.loft = 1; g.store.touch(); g.progress.gain(20, 'Climbed into the scoreboard'); }
     },
-    pose: (dt) => { const R = g.avatar.root; R.visible = true; R.position.set(P.x, P.y, P.z); R.rotation.set(0, YAW + Math.PI / 2, 0); g.avatar.update(dt, 'ride', 0, { pose: climber(h) }); },
+    pose: (dt) => { const R = g.avatar.root; R.visible = true; R.position.set(P.x, P.y, P.z); R.rotation.set(0, YAW + Math.PI / 2, 0); g.avatar.arrive(dt, climber(h)); },
   };
 }
 /** Hands and feet on the rungs, which are 30 cm apart: right hand and left foot, then the other two, each to the one after the next. */

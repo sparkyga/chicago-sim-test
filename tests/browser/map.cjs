@@ -20,7 +20,8 @@ const helpers = () => {
 
 async function desk() {
   const { b, p, errs } = await open({ w: 1280, h: 720, settings: { viewRadius: 200 }, save: SAVE }), run = (f, a) => p.evaluate(f, a); await run(helpers);
-  await run(async () => { await sim.teleport(-459, -3018, 0.3); sim.advance(0.3); sim.menu.open('map'); await settle(); });
+  const off = await run(async () => { await sim.teleport(-459, -3018, 0.3); sim.advance(0.3); sim.menu.open('map'); const m = sim.menu.map, a = m.world(820, 360); m.draw(); const c = m.world(820, 360); await settle(); return Math.hypot(a[0] - c[0], a[1] - c[1]); });
+  t.ok(off < 1, `a finger that is quicker than the first picture of the map points to the same place (${off.toFixed(0)} m off)`);
   // Under the mouse, and a click somewhere.
   await p.mouse.move(820, 420); let r = await run(() => { const m = sim.menu.map, [x, z] = m.world(820, 420 - m.el.getBoundingClientRect().top); return { here: document.querySelector('.here').textContent, want: sim.game.finder.grid(x, z), shown: !document.querySelector('.here').hidden }; });
   t.ok(r.shown && r.here === r.want && /^\d+ N, \d+ W$/.test(r.here), `the address under the mouse: ${r.here}`);
