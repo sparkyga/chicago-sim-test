@@ -39,8 +39,8 @@ export function bench(B: Builder, S: Shape, b: Bench, dark: Shades, back = false
   const a = Math.atan2(b.dx, b.dz);
   turned(S, b.x, 0, b.z, a, () => {
     for (const k of [-0.14, 0, 0.14]) S.box(0, 0.44, k, 1.8, 0.035, 0.115, color, M.BOARDS);
-    if (back) for (const y of [0.62, 0.78]) S.box(0, y, -0.23, 1.8, 0.115, 0.03, color, M.BOARDS);
-    for (const s of [-0.66, 0.66]) { S.box(s, 0.4, 0, 0.05, 0.045, 0.36, STEEL); for (const k of [-0.15, 0.15]) S.box(s, 0.2, k, 0.05, 0.4, 0.045, STEEL, 0, 'tb'); if (back) S.beam([s, 0.4, -0.17], [s, 0.86, -0.25], 0.045, STEEL); }
+    if (back) for (const y of [0.62, 0.78]) S.box(0, y, -0.2 - (y - 0.4) * 0.17, 1.8, 0.115, 0.03, color, M.BOARDS);
+    for (const s of [-0.66, 0.66]) { S.box(s, 0.4, 0, 0.05, 0.045, 0.36, STEEL); for (const k of [-0.15, 0.15]) S.box(s, 0.2, k, 0.05, 0.4, 0.045, STEEL, 0, 'tb'); if (back) S.beam([s, 0.4, -0.2], [s, 0.86, -0.28], 0.045, STEEL); }
   });
   B.block(turnedRing(b.x, b.z, a, 0.9, 0.2), -0.2, 0.46);
   const [hx, hz] = Math.abs(b.dz) > 0.5 ? [0.85, 0.16] : [0.16, 0.85];

@@ -11,6 +11,7 @@ import { BAY, CUT, deck, EAST, FALL, FRAMES, gate, GLOW, IN, LAMPS, LINE, LOW, N
 
 /** Where heaters hang, and the benches one can sit on: middle, and the way they look (local x and z). */
 export const HEATERS: P3[] = [[18.1, 2.95, 0], [9.6, 2.95, -25.0]];
+export const FOUNTAIN: P3 = [17.55, 0.9, IN.z1];
 export const BENCHES: Bench[] = [...[-BAY, 0, BAY].map((z) => ({ x: 4.6, z: z + 6.98, dx: 0, dz: -1 })), { x: 2.2, z: -24.98, dx: 0, dz: 1 }, { x: 6.4, z: -24.98, dx: 0, dz: 1 }];
 /** Where the parts of a list of corners begin and end. While somebody plays, the camera stands outside, behind the wall. What is between it and the court
  *  is then left out: up to `west` when it stands in the west, from `east` on when it stands in the east. The first and the last part, up to `lo` and
@@ -235,10 +236,15 @@ function damen(B: Builder, S: Shape, V: Shape, art: Prints, dark: Shades) {
   lining(E, L, () => deck(IN.x1), bays.map((z) => ({ u0: at(z - 2.35), u1: at(z + 2.35), v0: BLOCKS, v1: HEAD })), [[1.15, DADO, M.TILE], [99, CREAMY, M.STONE]]);
   E.bar(0, 1.15, L, 1.21, 0, 0.03, WOOD);
   const G = new Face(V, IN.x1, 0, IN.z0, 0, 1);
-  for (const z of bays) { G.rect(at(z - 2.35), BLOCKS, at(z + 2.35), HEAD, -0.07, 0x9fb9ba, 1); E.bar(at(z - 2.45), BLOCKS - 0.06, at(z + 2.45), BLOCKS, -0.07, 0.07, 0xd8cfbb); E.bar(at(z - 2.35), HEAD - 0.03, at(z + 2.35), HEAD, -0.07, 0, 0xc9bfa9, 0, 'f'); }
+  for (const z of bays) { G.rect(at(z - 2.35), BLOCKS, at(z + 2.35), HEAD, -0.07, 0x9fb9ba, 1); E.bar(at(z - 2.45), BLOCKS - 0.06, at(z + 2.45), BLOCKS, -0.07, 0.07, 0xd8cfbb); E.bar(at(z - 2.35), HEAD - 0.03, at(z + 2.35), HEAD, -0.07, 0.015, 0xc9bfa9); for (const e of [-2.35, 2.32]) E.bar(at(z + e), BLOCKS, at(z + e + 0.03), HEAD, -0.07, 0.015, 0xc9bfa9); }
   dark.quad([[IN.x1, IN.z0, 0.3], [IN.x1, IN.z1, 0.3], [IN.x1 - 0.5, IN.z1, 0], [IN.x1 - 0.5, IN.z0, 0]]);
   for (const z of FRAMES) B.block([[IN.x1 - 0.43, z - 0.13], [IN.x1, z - 0.13], [IN.x1, z + 0.13], [IN.x1 - 0.43, z + 0.13]], -0.2, 3.9);
   heater(S, HEATERS[0], -1, 0);
+  // At the far end a fountain, which costs nothing, unlike the machine.
+  const [fx, , fz] = FOUNTAIN, F = new Face(S, IN.x1, 0, IN.z1, -1, 0), fu = IN.x1 - fx;
+  F.bar(fu - 0.2, 0.32, fu + 0.2, 0.8, 0, 0.24, 0xe9e6dc); F.bar(fu - 0.24, 0.8, fu + 0.24, 0.86, 0, 0.34, 0xf1eee6); F.bar(fu - 0.2, 0.86, fu + 0.2, 1.0, 0, 0.05, 0xf1eee6); S.box(fx, 0.862, fz - 0.17, 0.36, 0.006, 0.2, 0x9fb0ae); S.tube([[fx - 0.1, 0.86, fz - 0.24], [fx - 0.1, 0.92, fz - 0.24], [fx - 0.06, 0.945, fz - 0.23]], [0.014, 0.014, 0.01], 6, 0xc3c8c6); S.beam([fx, 0.1, fz - 0.03], [fx, 0.34, fz - 0.03], 0.05, 0xc3c8c6);
+  B.block([[fx - 0.24, fz - 0.34], [fx + 0.24, fz - 0.34], [fx + 0.24, fz], [fx - 0.24, fz]], -0.2, 0.95); dark.foot(fx - 0.18, fz - 0.2, fx + 0.18, fz, 0.22, 0.3);
+  F.bar(fu - 0.26, 1.42, fu + 0.26, 1.72, 0, 0.02, DARKGREEN); art.on(F, art.paint(180, 96, (c, w, h) => { c.fillStyle = CREAM; c.fillRect(-4, -4, w + 8, h + 8); words(c, 'WATER', w / 2, 34, w * 0.8, 48, GREEN, 800); words(c, 'free since 1946', w / 2, 74, w * 0.84, 24, GREEN, 600); }), fu - 0.24, 1.44, fu + 0.24, 1.7, 0.024);
   // Radiators that nobody has painted since, and the board with the house rules.
   for (const z of [-11.43, 11.43]) { for (let i = 0; i < 11; i++) S.box(IN.x1 - 0.13, 0.42, z - 0.5 + i * 0.1, 0.17, 0.62, 0.07, 0xd9d3c2, 0, 'b'); B.block([[IN.x1 - 0.24, z - 0.58], [IN.x1, z - 0.58], [IN.x1, z + 0.58], [IN.x1 - 0.24, z + 0.58]], -0.2, 0.75); dark.foot(IN.x1 - 0.2, z - 0.5, IN.x1, z + 0.5, 0.2, 0.36); }
   const rules = art.paint(300, 390, (c, w, h) => {

@@ -2,7 +2,7 @@
 // nothing in the way of the camera, nobody stuck, no snow inside, and what it all costs.
 import { boot, dice, suite, THREE } from './boot.mjs';
 import { BAY, builder, EAST, FENCE, gate, group, HALL, IN, LOBBY, OUT, WEST } from '../../src/landmarks/courts/hall/plan';
-import { BENCHES } from '../../src/landmarks/courts/hall/inside';
+import { BENCHES, FOUNTAIN } from '../../src/landmarks/courts/hall/inside';
 import { BELL, MACHINE, SEAT, SHEET } from '../../src/landmarks/courts/hall/lobby';
 
 const t = suite('hall'), s = await boot({ radius: 200, time: '2026-12-15T20:10:00-06:00' }), { game: g, player: P, world: W, input, store, said, stage } = s, cam = stage.camera, B = builder(), rnd = dice(Number(process.env.SIM_SEED ?? 5));
@@ -14,6 +14,8 @@ const tour = (...pts) => { for (const p of pts) if (!walk(...p)) return ` cannot
 const inside = (m = me()) => m.y > -0.3 && ((m.x > WEST - 0.1 && m.x < IN.x1 && m.z > IN.z0 && m.z < IN.z1) || (m.x > LOBBY.x0 && m.x < LOBBY.x1 && m.z > LOBBY.z0 && m.z < IN.z0 + 0.1));
 const live = () => g.sites.live.get('courts:hall'), part = (k) => live().root.children.find((m) => m.userData[k])?.userData[k], prompt = () => g.prompts.current?.label ?? '';
 const xp = () => store.data.xp;
+/** Take up the racket for whatever is on offer, and just hit if somebody asks. */
+const begin = async () => { s.tap('KeyE'); await null; if (!g.asking) return; const o = g.question.list.children.map((q) => q.children?.[1]?.textContent ?? ''); s.tap(`Digit${Math.max(1, o.findIndex((q) => /hitting/.test(q)) + 1)}`); await new Promise((r) => setTimeout(r, 2)); };
 
 // ------------------------------------------------------------------ on foot --
 await s.go(-2333.6, -724, { face: [-2334.6, -723.9] }); await s.go(-2314.5, -724.8, { face: [-2334.6, -723.9] }); s.run(1.2);
@@ -32,8 +34,9 @@ t.ok(!errs.length, `from Damen Avenue to all three courts and out again${list(er
 // Small things to do.
 { const did = [], bad = [];
   stand(...[14.4, -28.2]); for (const [q, want] of [[BELL, 'Ring the bell'], [SHEET, 'Read the sheet'], [MACHINE, 'Get a drink']]) { const [x, z] = q === BELL ? [14.1, -28.2] : q === SHEET ? [SHEET[0], SHEET[2] - 0.9] : [MACHINE[0], MACHINE[2] + 0.8]; const e = walk(x, z, 0.25); s.run(0.1); const l = prompt(), n = said.length; s.tap('KeyE'); if (!e || l !== want || said.length === n) bad.push(`${want}: ${l}, ${spot()}`); else did.push(said.at(-1)); }
+  stand(FOUNTAIN[0], FOUNTAIN[2] - 0.9); { const l = prompt(), n = said.length; s.tap('KeyE'); if (l !== 'Drink' || said.length === n) bad.push(`fountain: ${l}`); }
   for (const b of [...BENCHES, SEAT]) { stand(b.x + b.dx * 0.8, b.z + b.dz * 0.8); s.run(0.1); const l = prompt(); s.tap('KeyE'); s.run(1); const sat = g.act?.title; s.tap('KeyE'); s.run(0.4); if (l !== 'Sit down' || !sat || g.act || !inside()) bad.push(`bench ${f1(b.x)}, ${f1(b.z)}: ${l}, ${sat}, ${spot()}`); }
-  t.ok(!bad.length, `bell, sheet, machine and ${BENCHES.length + 1} benches work: ${did.join(' | ')}${list(bad)}`); }
+  t.ok(!bad.length, `bell, sheet, machine, fountain and ${BENCHES.length + 1} benches work: ${did.join(' | ')}${list(bad)}`); }
 
 // ---------------------------------------------------------------------- Dev --
 { const l = g.locals.list.find((q) => q.id === 'dev'), c = group().courts[0], [u, v] = c.local(l.x, l.z); await s.put(...at(6, -3), 0, HALL.y + 0.5); s.run(1.3);
@@ -53,7 +56,7 @@ const shut = (T, e, f, near, q) => { const d = [q[0] - e[0], q[1] - e[1], q[2] -
 const began = [], seen = [], wet = [], left = [], lost = [], drawn = new Set(); let rays = 0;
 for (const tall of [false, true]) for (const [i, z] of [-BAY, 0, BAY].entries()) for (const end of [-1, 1]) {
   cam.aspect = tall ? 0.46 : 16 / 9; const name = `court ${i + 1}, ${end < 0 ? 'west' : 'east'} end${tall ? ', phone' : ''}`, c = live().root.children.find((o) => o.userData.court).userData.court.courts.find((q) => Math.abs(B.local(q.x, 0, q.z)[2] - z) < 1);
-  stand(1.2 * end, z + 5.8); s.run(0.3); const l = prompt(); s.tap('KeyE'); await null; if (g.asking) { const o = g.question.list.children.map((q) => q.children?.[1]?.textContent ?? ''); s.tap(`Digit${Math.max(1, o.findIndex((q) => /hitting/.test(q)) + 1)}`); await new Promise((r) => setTimeout(r, 2)); }
+  stand(1.2 * end, z + 5.8); s.run(0.3); const l = prompt(); await begin();
   const T0 = part('tennis'); if (g.act?.title !== 'Tennis' || T0.frame?.court !== c) { began.push(`${name}: "${l}" gives ${g.act?.title}`); continue; }
   s.run(2.6); const r = T0.rally, V = solid();
   // From where the camera stands: when the player is in place, and when he has run as far back and to the sides as he can.
@@ -108,13 +111,13 @@ t.ok(!lost.length && !left.length, `player and ball stay in the hall, and afterw
 
 // ------------------------------------------------------------------- cost --
 { const cost = () => { let tri = 0, calls = 0; for (const id of ['hall', 'courts:hall']) g.sites.live.get(id)?.root.traverseVisible((o) => { const q = o.geometry; if (!q) return; const all = q.index ? q.index.count : q.attributes.position.count, n = o.isInstancedMesh ? o.count : 1, one = (Math.min(all, q.drawRange.count) / 3) * n; if (!one) return; tri += one * (o.castShadow ? 3 : 1); calls += o.castShadow ? 3 : 1; }); return [Math.round(tri), calls]; }, rows = {};
-  await s.put(...at(6, -3), 0, HALL.y + 0.5); s.run(0.5); rows.court = cost(); stand(14.5, -28.2); s.run(0.3); rows.lobby = cost(); stand(1.2, 5.8); s.run(0.3); s.tap('KeyE'); await null; s.tap('Digit1'); await new Promise((r) => setTimeout(r, 2)); s.run(3); rows.play = g.act ? cost() : [1e9, 99]; g.leaveAct(); stand(27, -24, 0, -0.6); s.run(0.5); rows.street = cost(); stand(-26, 0, 0, -1.5); s.run(0.5); rows.west = cost();
+  await s.put(...at(6, -3), 0, HALL.y + 0.5); s.run(0.5); rows.court = cost(); stand(14.5, -28.2); s.run(0.3); rows.lobby = cost(); stand(1.2, 5.8); s.run(0.3); await begin(); s.run(3); rows.play = g.act ? cost() : [1e9, 99]; g.leaveAct(); stand(27, -24, 0, -0.6); s.run(0.5); rows.street = cost(); stand(-26, 0, 0, -1.5); s.run(0.5); rows.west = cost();
   t.ok(['court', 'lobby', 'play'].every((k) => rows[k][0] < 60000 && rows[k][1] <= 20), `with the player inside it costs less than 60,000 triangles and 20 draw calls, shadows included: ${Object.entries(rows).map(([k, v]) => `${k} ${v[0]}/${v[1]}`).join(', ')}`);
   // On the way to the door the hall is made in small pieces, so that no frame has to build all of it.
   const took = {}, build = async (id, n) => { const q = g.sites.list.find((o) => o.id === id); took[id] = Infinity; for (let i = 0; i < n; i++) { await s.put(...at(330, 0), 0); s.run(0.2); await s.put(...at(180, 0), 0); let slow = 0; for (let k = 0; k < 40; k++) { const t0 = performance.now(); s.frame(); slow = Math.max(slow, performance.now() - t0); } const t0 = performance.now(), o = q.build(); took[id] = Math.min(took[id], performance.now() - t0); took.frame = Math.min(took.frame ?? 1e9, slow); if (id === 'courts:hall') o.dispose(); } };
   await build('hall', 4); await build('courts:hall', 6); t.ok(took.hall < 25 && took['courts:hall'] < 25, `each part is built in less than 25 ms: ${Object.entries(took).map(([k, v]) => `${k} ${f1(v)}`).join(', ')}`); }
 
 // ------------------------------------------------------------ nothing stays behind --
-{ await s.put(...at(1.2, 5.8), 0, HALL.y + 0.5); s.run(0.5); s.tap('KeyE'); await null; s.tap('Digit1'); await new Promise((r) => setTimeout(r, 2)); s.run(1); const on = g.act?.title, mine = () => g.rooms.list.filter((r) => [0, 9e4].some((d) => Math.hypot(r.x - HALL.x - d, r.z - HALL.z) < 60)).length, had = mine(); await s.go(-462, -3040); s.run(1.5);
+{ await s.put(...at(1.2, 5.8), 0, HALL.y + 0.5); s.run(1.5); await begin(); s.run(1); const on = g.act?.title, mine = () => g.rooms.list.filter((r) => [0, 9e4].some((d) => Math.hypot(r.x - HALL.x - d, r.z - HALL.z) < 60)).length, had = mine(); await s.go(-462, -3040); s.run(1.5);
   t.ok(on === 'Tennis' && !g.act && !live() && !mine() && !stage.air.sheltered && Math.abs(cam.near - 0.12) < 1e-6, `a jump away in the middle of a game ends it, and the hall is taken down (${mine()} of ${had} boxes of light left)`); }
 t.done();

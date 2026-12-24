@@ -70,7 +70,7 @@ export function outside(B: Builder, art: Prints) {
   // Damen Avenue: u runs north from the corner of Elston.
   const u = (z: number) => 31.96 - z, door: Hole = { u0: u(DOOR.z + DOOR.half), u1: u(DOOR.z - DOOR.half), v0: -0.2, v1: DOOR.h }, big: Hole = { u0: u(-29.35), u1: u(-30.55), v0: 0.62, v1: DOOR.h }, small: Hole = { u0: u(-25.98), u1: u(-26.5), v0: 0.62, v1: DOOR.h };
   row(east, [1.48, 9.1, 16.72, 24.34, 31.96, 39.58, 47.2, 54.82, 63.35, 69.6], 4.7, true, [0, 7], [door, big, small]);
-  row(west, [0, 7.06, 14.68, 22.3, 29.92, 37.54, 45.5], 4.4, false);
+  row(west, [0, 7.06, 14.68, 22.3, 29.92, 37.54, 45.5], 4.4, false, [0]);
   row(south1, [0, 11.65], 5.4, false, [], [], true);
   wall(step1, [], false); wall(step2, [], false); wall(cut, [], true);
   row(south2, [0, 5.2, 10.4], 3.3, false, [], [], true);

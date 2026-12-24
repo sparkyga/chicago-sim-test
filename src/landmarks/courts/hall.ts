@@ -11,7 +11,7 @@ import { Shape } from '../../world/build/shape';
 import { sit } from '../halls/sit';
 import { Prints, roomy, Slow } from '../shows/kit';
 import type { Group } from './data';
-import { BENCHES, CLOCK, HEATERS, inside } from './hall/inside';
+import { BENCHES, CLOCK, FOUNTAIN, HEATERS, inside } from './hall/inside';
 import { Shades, SHELL, spots, VEIL } from './hall/light';
 import { BELL, MACHINE, SEAT, SHEET, SMALL } from './hall/lobby';
 import { outside } from './hall/outside';
@@ -130,6 +130,8 @@ export function hall(g: Game, open: (q: Group, p: Place) => { meshes: THREE.Mesh
     let b: (typeof seats)[number] | null = null, bd = 1.25;
     for (const o of seats) { const d = Math.hypot(o.x - P.x, o.z - P.z); if (d < bd) { bd = d; b = o; } }
     if (b) { const o = b; g.prompts.offer({ label: 'Sit down', dist: bd + 0.3, act: () => sit(g, o) }); }
+    const d0 = Math.hypot(FOUNTAIN[0] - x, FOUNTAIN[2] - z);
+    if (d0 < 1.2) g.prompts.offer({ label: 'Drink', dist: d0, act: () => { audio.hiss(1900, 0.7, 0.07, 1.3, 0, 0.1); audio.tone(420, 0.03, 0.12, 'sine', 0.5, 0.01, 640); g.hud.say('Cold, and it tastes a little of pipe. Free since 1946.'); } });
     if (z > LOBBY.z1) return;
     const d1 = near(BELL, x, z), d2 = near(SHEET, x, z), d3 = near(MACHINE, x, z);
     if (d1 < 1.3) g.prompts.offer({ label: 'Ring the bell', dist: d1, act: () => { audio.tone(2093, 0.16, 1.4); audio.tone(4186, 0.05, 0.7); g.hud.say(['Nobody comes. The courts are open anyway.', 'Still nobody. It is a good bell, though.', 'The sign says once.'][Math.min(2, rung++)]); } });

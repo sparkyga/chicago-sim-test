@@ -32,9 +32,9 @@ export function* lobby(B: Builder, S: Shape, T: Shape, G: Shape, art: Prints, da
     q(o.u0 - t, Math.max(0, o.v0 - t), o.u0, o.v1 + t); q(o.u1, Math.max(0, o.v0 - t), o.u1 + t, o.v1 + t); q(o.u0, o.v1, o.u1, o.v1 + t); if (o.v0) q(o.u0, o.v0 - t, o.u1, o.v0);
   }
   for (const [F, L, H] of [[w, D, []], [n, W, []], [e, D, street], [s, W, court]] as const) { let at = 0; for (const o of [...H, { u0: L, u1: L, v0: 0, v1: 0 }]) { if (o.v0 < 1) { if (o.u0 - at > 0.1) { F.bar(at, 1.02, o.u0 - 0.085, 1.09, 0, 0.03, TIMBER); F.bar(at, 0, o.u0 - 0.085, 0.12, 0, 0.02, DARKGREEN); } at = o.u1 + 0.085; } } F.bar(0, TOP - 0.09, L, TOP, 0, 0.05, TIMBER); }
-  // Panes: the windows to the street and the one to the courts.
-  for (const o of street) if (o.v0) new Face(G, x1 + 0.13, 0, z0, 0, 1).rect(o.u0, o.v0, o.u1, o.v1, 0, 0xffffff);
-  new Face(G, x1, 0, (z1 + IN.z0) / 2, -1, 0).rect(court[1].u0, court[1].v0, court[1].u1, court[1].v1, 0, 0xffffff);
+  // Panes: the windows to the street and the one to the courts. Each lies well inside one box of light, not on the border of two.
+  for (const o of street) if (o.v0) new Face(G, x1 + 0.09, 0, z0, 0, 1).rect(o.u0, o.v0, o.u1, o.v1, 0, 0xffffff);
+  new Face(G, x1, 0, (z1 + IN.z0) / 2 + 0.04, -1, 0).rect(court[1].u0, court[1].v0, court[1].u1, court[1].v1, 0, 0xffffff);
   yield;
 
   // Counter: green top, boards in front, and a gap at its end to walk round it.
