@@ -163,6 +163,42 @@ const WALLS: [[number, number, number, number], number, number, number, number, 
   [[-2009.77, 1361.94, -1985.31, 1333.18], 5.6, -8, 9.5, 11.3, ['THE BEST SOFA', 'ON THE AVENUE', 'IS THE ONE YOU SIT ON']],
 ];
 
+// ------------------------------------------------------------ Ashland Avenue at the Polish Triangle ----
+const COPPER = 0x74a892, PATINA = 0x8fbda8;
+/** 1229 N Ashland, white terra cotta of 1911: round heads on the second floor, three slim shafts of windows above, a tall parapet with tracery. */
+function bank1229(k: Kit) {
+  const c = 0xe6e0d1, l = 0xd0c8b5, side = (w: [number, number, number, number], n: number) => {
+    const [p, D, W, H] = front(k, w, 22), u = W / n, T = H - 2.1;
+    slab(D, -W / 2, W / 2, 4.15, 5.1, 0.24, c); slab(D, -W / 2, W / 2, 8.55, 9.25, 0.16, c); slab(D, -W / 2, W / 2, 11.7, 12.6, 0.12, c); slab(D, -W / 2, W / 2, T - 0.35, H, 0.16, c); if (W > 3) p.board(W - 0.4, 0.5, fret(Math.round(W * 1.6), 1, '#e6e0d1', '#b9ae96', 'o'), 0.26, 4.65, 0);
+    for (let i = 0; i <= n; i++) { const z = W / 2 - u * i, e = i % n ? 0.3 : 0.28; slab(D, Math.max(-W / 2, z - e), Math.min(W / 2, z + e), 5.1, H - 0.2, 0.3, c); if (i % n) { knob(D, 0.3, 8.75, z, 0.24, 0.34, l, 6); knob(D, 0.36, H + 0.35, z, 0.16, 0.5, l, 5); } }
+    for (let i = 0; i < n; i++) {
+      const z = W / 2 - u * (i + 0.5), h = u / 2 - 0.3, two = i % 2 === 0;
+      if (two) { for (const s of [1, -1]) low(D, 0.08, z + (s * h) / 2, h - 0.36, 5.45, 7.75, 0.32, { trim: l, frame: 0x6b4a3a, cols: 1, band: 0.2 }); for (const e of [-h + 0.04, 0, h - 0.04]) D.cyl(0.22, z + e, 5.3, 7.75, 0.1, 0.09, 6, l, CUT, false); } else low(D, 0.08, z, 2 * h - 0.4, 5.45, 7.7, 0.5, { trim: l, frame: 0x6b4a3a, cols: 2, band: 0.22 });
+      for (const [a, b] of [[9.35, 2.3], [12.7, T - 13.1]]) { for (const [v, q] of [[-h * 0.68, h * 0.42], [0, h * 0.72], [h * 0.68, h * 0.42]]) { win(D, 0.06, a, z + v, q, b, { trim: l, frame: 0xd9d2c2, cols: 1, rows: 2, sill: false, lit: (i + Math.round(a)) % 3 === 0 }); strip(D, 0.13, z + v - q / 2, z + v + q / 2, a + b * 0.68, a + b * 0.74, 0xd9d2c2); } for (const v of [-h * 0.4, h * 0.4]) slab(D, z + v - 0.09, z + v + 0.09, a - 0.1, a + b + 0.15, 0.2, c); D.box(0.12, a - 0.08, z, 0.24, 0.16, 2 * h, l, CUT, 'k'); }
+      for (const v of [-0.66, -0.22, 0.22, 0.66]) { const q = z + v * h; strip(D, 0.18, q - h * 0.15, q + h * 0.15, T + 0.2, H - 0.75, l, CUT); arc(D, 0.16, H - 0.75, q, 0, h * 0.15, 0.02, l, CUT, 0, Math.PI, 6); }
+    }
+    D.box(0.14, H + 0.05, 0, 0.6, 0.24, W + 0.1, l, CUT);
+  };
+  side([-1438.29, 1729.22, -1438.08, 1740.19], 3); side([-1438.08, 1740.19, -1435.05, 1743.27], 1);
+}
+/** 1237: a slope of green tiles between two stone kneelers, a pointed door under a hood of stone. */
+function n1237(k: Kit) {
+  const [, D, w, H] = front(k, [-1438.48, 1714.43, -1438.23, 1721.44], 13.6), t = 0x4a6444, st = 0xcfc6b2;
+  D.quad([0.45, H - 0.25, w / 2 - 0.15], [0.45, H - 0.25, -w / 2 + 0.15], [-0.9, H + 1.45, -w / 2 + 0.3], [-0.9, H + 1.45, w / 2 - 0.3], t, M.TILE); D.quad([-0.9, H - 0.3, -w / 2 + 0.3], [-0.9, H - 0.3, w / 2 - 0.3], [-0.9, H + 1.45, w / 2 - 0.3], [-0.9, H + 1.45, -w / 2 + 0.3], 0x7d6a5a); D.box(0.25, H - 0.36, 0, 0.5, 0.2, w - 0.2, 0x2c2f2c, 0); dentils(D, 0.2, H - 0.56, -w / 2 + 0.2, w / 2 - 0.2, 0x2c2f2c, 0.4, 0.14);
+  for (const e of [w / 2 - 0.16, -w / 2 + 0.16]) { D.box(-0.3, H + 0.45, e, 1.3, 2.0, 0.32, st, CUT, 'b'); D.box(-0.75, H + 1.6, e, 0.5, 0.5, 0.36, st, CUT, 'b'); }
+  slab(D, -w / 2, w / 2, 0, 3.7, 0.12, st); D.box(0.14, 3.72, 0, 0.28, 0.14, w, st, CUT, 'k'); D.box(0.16, 3.95, 0, 0.2, 0.3, 0.8, st, CUT, 'k');
+  low(D, 0.12, 0, 1.5, 0.1, 2.1, 0.75, { trim: 0xddd5c3, frame: 0x3a2c22, cols: 2, band: 0.3 }); for (const s of [1, -1]) for (const e of [1.55, 2.35]) win(D, 0.13, 1.6, s * e, 0.62, 1.2, { trim: 0xddd5c3, frame: 0x2a2c2d, cols: 1, rows: 1 });
+}
+/** 1239: rough pale stone, a bay that the map has in its outline, a little copper gable over it and a round copper turret with a crown at the side. */
+function n1239(k: Kit) {
+  const p = k.wall(-1438.2, 1707.12, -1438.1, 1714.2), D = p.draw, H = 16.8 + 0.55 - p.y, w = 7.0, z = -w / 2 + 1.35, x = 0.1, r = 1.3, n = 14;
+  D.cyl(x, z, H - 0.35, H + 0.15, r + 0.1, r + 0.35, n, COPPER, 0); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; D.box(x + Math.cos(a) * (r + 0.22), H + 0.05, z + Math.sin(a) * (r + 0.22), 0.16, 0.22, 0.16, 0x587f6e, 0); }
+  D.cyl(x, z, H + 0.15, H + 1.9, r, r, n, COPPER, 0); D.cyl(x, z, H + 0.75, H + 0.95, r + 0.07, r + 0.07, n, PATINA, 0); for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * Math.PI * 2; D.box(x + Math.cos(a) * (r + 0.02), H + 1.35, z + Math.sin(a) * (r + 0.02), 0.2, 0.55, 0.2, 0x4f7565, 0); }
+  D.cyl(x, z, H + 1.9, H + 2.2, r + 0.05, r + 0.38, n, PATINA, 0); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; D.box(x + Math.cos(a) * (r + 0.25), H + 2.35, z + Math.sin(a) * (r + 0.25), 0.24, 0.32, 0.3, PATINA, 0); }
+  gable(D, 0.75, 2.5, H + 0.1, 1.5, -0.3, 0.75, COPPER, 0, PATINA); arc(D, 0.78, H + 0.35, 0.75, 0.0, 0.42, 0.05, 0x5d8a77, 0, 0, Math.PI, 8); D.quad([-0.3, H, w / 2 - 0.4], [-0.3, H, -0.6], [-1.6, H + 1.9, -0.6], [-1.6, H + 1.9, w / 2 - 0.4], 0x3f4146, M.SHINGLE); D.tri([-1.6, H, w / 2 - 0.4], [-0.3, H, w / 2 - 0.4], [-1.6, H + 1.9, w / 2 - 0.4], 0x3f4146); D.quad([-1.6, H, -0.6], [-1.6, H, w / 2 - 0.4], [-1.6, H + 1.9, w / 2 - 0.4], [-1.6, H + 1.9, -0.6], 0x3f4146);
+  for (const e of [w / 2 - 0.25]) { D.box(0, H + 0.1, e, 0.6, 1.3, 0.5, 0xb5b0a4, M.HEWN, 'b'); D.box(0, H + 0.8, e, 0.7, 0.14, 0.62, 0xc9c4b8, CUT); }
+}
+
 // ------------------------------------------------------------ 1500 block of Milwaukee ----
 /** Peoples Gas Light & Coke Company, 1924: the look of a bank, columns before dark glass, a shell on the roof. */
 function gas(k: Kit) {
@@ -378,7 +414,7 @@ function studios(k: Kit) {
 
 /** Fronts without a tree before them. */
 const OPEN = [[-2404.07, 1068.64, -2420.47, 1069.05], [-2214.98, 1136.45, -2220.65, 1131.24], [-2122.45, 1215.68, -2139.35, 1201.46], [-2168.62, 1176.42, -2174.23, 1171.65], [-2158.43, 1158.67, -2146.77, 1168.52], [-1996.82, 1323.64, -2002.73, 1318.56],
-  [-2037.54, 1288.72, -2042.68, 1283.96], [-2032.94, 1265.89, -2010.48, 1284.99], [-1968.91, 1320.66, -1963.3, 1324.98], [-1848.72, 1422.69, -1837.44, 1432.56], [-1691.74, 1556.97, -1686.44, 1561.58], [-1644.88, 1624.40, -1650.33, 1619.78], [1937.39, 1791.62, 1921.57, 1792.19], [1888.78, 1792, 1842.73, 1794.5], [-2267.85, 967.14, -2267.49, 979.80], [1050.61, -69.73, 1067.51, -29.51]];
+  [-2037.54, 1288.72, -2042.68, 1283.96], [-2032.94, 1265.89, -2010.48, 1284.99], [-1968.91, 1320.66, -1963.3, 1324.98], [-1848.72, 1422.69, -1837.44, 1432.56], [-1691.74, 1556.97, -1686.44, 1561.58], [-1644.88, 1624.40, -1650.33, 1619.78], [1937.39, 1791.62, 1921.57, 1792.19], [1888.78, 1792, 1842.73, 1794.5], [-2267.85, 967.14, -2267.49, 979.80], [1050.61, -69.73, 1067.51, -29.51], [-1438.8, 1700, -1438.08, 1742]];
 
 /** Main streets south of Fullerton Avenue: what is added by hand, see world/book/streetssouth.ts for the walls themselves. */
 export function streetssouth(g: Game) {
@@ -392,6 +428,7 @@ export function streetssouth(g: Game) {
     ['milwaukee1380', -1843, 1428, 200, n1391, n1389], ['milwaukee1360', -1790, 1500, 180, n1360],
     ['milwaukee1310', -1668, 1590, 220, n1323, n1308],
   ]);
+  quarter(g, 'polishtriangle', -1438, 1722, [['ashland1229', -1437, 1735, 220, bank1229], ['ashland1239', -1438, 1714, 220, n1237, n1239]]);
   quarter(g, 'divisioneast', 1800, 1780, [['dearborn1201', 1692, 1760, 220, dearborn], ['division49e', 1929, 1791, 190, rowEast], ['division29e', 1864, 1792, 200, rowStone]]);
   quarter(g, 'lincolnclark', 1140, 250, [['lincoln1853', 1172, 396, 200, wedge], ['clark2024', 1098, 93, 200, studios], ['clark2105', 1060, -50, 200, silsbee]]);
 }
