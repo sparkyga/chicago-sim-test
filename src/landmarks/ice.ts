@@ -159,11 +159,13 @@ function clearOff(g: Game, s: Sheet, forms: boolean) {
   if (v && on(v.x, v.z, v.y)) {
     const wet = v.def.kind === 'water';
     if (forms === wet) { // a boat in the freezing slip, or a bike on the melting one
-      let to: [number, number, number, number] | null = null;
-      for (let r = 4; r < 80 && !to; r += 2) for (let i = 0; i < 24 && !to; i++) {
+      // A boat gets a place with a free way ahead of its bow, so that full throttle leads somewhere. Docks lie low between: it has to fit all along.
+      const CLEAR = 16, way = (x: number, z: number, yaw: number) => { let d = 2; for (; d < CLEAR; d += 2) { const a = x - Math.sin(yaw) * d, b = z - Math.cos(yaw) * d; if (!W.surface(a, b).water || inRing(s.ring, a - Math.sin(yaw) * 3, b - Math.cos(yaw) * 3) || v.fits(a, b, yaw) === null) break; } return d; };
+      let to: [number, number, number, number] | null = null, far = 0;
+      for (let r = 4; r < 80 && far < (wet ? CLEAR : 1); r += 2) for (let i = 0; i < 24 && far < (wet ? CLEAR : 1); i++) {
         const x = v.x + Math.cos(i * 0.2618) * r, z = v.z + Math.sin(i * 0.2618) * r;
         if (inRing(s.ring, x, z) || W.surface(x, z).cls === C.PIER || (forms && [0, 1, 2, 3, 4, 5].some((k) => inRing(s.ring, x + Math.cos(k) * 3.5, z + Math.sin(k) * 3.5)))) continue;
-        for (const t of [0, 0.8, 1.6, 2.4]) { const h = v.fits(x, z, v.yaw + t); if (h !== null) { to = [x, h, z, v.yaw + t]; break; } }
+        for (let t = 0; t < 6.2 && far < (wet ? CLEAR : 1); t += 0.785) { const h = v.fits(x, z, v.yaw + t); if (h === null) continue; const n = wet ? way(x, z, v.yaw + t) : 1; if (n > far) { to = [x, h, z, v.yaw + t]; far = n; } }
       }
       if (to) { v.place(...to); if (G.riding) { P.x = v.x; P.y = v.y; P.z = v.z; P.yaw = v.yaw; } } else { if (G.riding) G.leave(true); G.retire(true); }
       if (G.riding) { g.rig.cut(); return; }
