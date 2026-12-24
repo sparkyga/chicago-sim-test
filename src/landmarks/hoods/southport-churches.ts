@@ -10,7 +10,7 @@ import { pickets, rectangle, to } from './southport-play';
 
 /** The brick church of 1913 at Cornelia and Wolcott, long the Ascension Lutheran Church and a home since 1999, after a photo from the corner: a square tower with
  *  a cross of blue glass let into each side of it, the door in pointed rings of brick, a steep roof of grey slate, a porch toward Wolcott. */
-const B = M.BRICK, CUT = M.CONCRETE, RED = 0xa2563f, TRIM = 0xc9bca4, SLATE = 0x7c8583, Q = Math.PI / 2;
+const B = M.BRICK, CUT = M.CONCRETE, RED = 0xa2563f, TRIM = 0xc9bca4, SLATE = 0x656c6b, Q = Math.PI / 2;
 const sheet = (S: Shape, x: number, a: number, b: number, y0: number, y1: number, c: number, m = 0) => S.quad([x, y0, b], [x, y0, a], [x, y1, a], [x, y1, b], c, m);
 export function ascension(k: Kit) {
   // Frame: +x east, +z south. The nave runs from Cornelia (north) to the back.
@@ -53,5 +53,6 @@ function door(D: Shape, x: number, w: number, h: number, t: number) {
 
 export function churches(g: Game) {
   g.world.clearing(rectangle(-2188.4, -2773.5, -2172.6, -2736), { cars: false, buildings: true, doors: true }); g.world.clearing(rectangle(-2187, -2777, -2171.4, -2769), { trees: false, cars: false, furniture: false, plants: true }); g.world.clearing(rectangle(-2173, -2777, -2171.2, -2737), { trees: false, cars: false, furniture: false, plants: true });
+  g.world.clearing(rectangle(-2181, -2785, -2163, -2772.4), { cars: false, furniture: false });
   group(g, 'ascension', -2179, -2757, 'chunk', ascension);
 }
