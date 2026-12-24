@@ -95,50 +95,11 @@ export function hideout(k: Kit) {
   for (let i = 0; i < 15; i++) { const z = -3.6 + (i * 7.2) / 14, s = Math.abs(((i % 5) - 2.5) / 2.5), y = 2.72 + s * 0.12; D.ball(1.72, y, z, 0.07, 0.09, 0.07, 6, 0xffe2a6, M.LAMP); if (i < 14) D.beam([1.72, y + 0.08, z], [1.72, 2.8 + Math.abs((((i + 1) % 5) - 2.5) / 2.5) * 0.12, z + 7.2 / 14], 0.02, 0x24282a); }
 }
 
-// ------------------------------------------------------------ Cortland ----
+// ------------------------------------------- Cortland, built in river.ts ----
 /** Middle of the deck: +x to the east bank, +z downstream. */
 export const BRIDGE = { x: -1184.85, z: 337.2, a: 0.2973 };
 /** Where the bell hangs: on the north sidewalk, beside the tender's house. */
 export const BELL: XZ = [-1172.1, 320.2];
-export function cortland(k: Kit) {
-  const c = 0x6e322c, lite = 0x84433a, yellow = 0xd9a32a, top = k.g.world.floor(BRIDGE.x, BRIDGE.z, 1e4).y, p = k.at(BRIDGE.x, BRIDGE.z, BRIDGE.a, top), D = p.draw, Z = 13.15, TOP = 6.6;
-  // Two leaves, three trusses each. At the bank each truss ends in a great curved rack, on which the wheels ran that pulled
-  // the leaf up; from its crest the upper chord swoops down to the middle of the river.
-  for (const h of [1, -1]) {
-    const end = h > 0 ? 18.5 : 24.5, crest = end - 7.6; // the tender's house stands close at the east end
-    const up = (x: number) => (x > crest ? 0.35 + (TOP - 0.35) * Math.sqrt(Math.max(0, 1 - ((x - crest) / (end - crest)) ** 2)) : 1.35 + (TOP - 1.35) * (x / crest) ** 2.3), dn = (x: number) => -1.7 - 2.4 * (Math.min(x, crest) / crest) ** 1.8;
-    for (const z of [-Z, 0, Z]) {
-      const v = (x: number, y: number, o = 0) => [h * x, y, z + o], N = 5, X = (i: number) => 0.25 + ((crest - 0.25) * i) / N;
-      for (let i = 0; i < N; i++) { D.beam(v(X(i), up(X(i))), v(X(i + 1), up(X(i + 1))), 0.42, c, G); D.beam(i % 2 ? v(X(i), 0.2) : v(X(i), up(X(i))), i % 2 ? v(X(i + 1), up(X(i + 1))) : v(X(i + 1), 0.2), 0.24, c, G); }
-      for (let i = 0; i <= N; i++) D.beam(v(X(i), i ? 0 : -1.7), v(X(i), up(X(i))), i === N ? 0.5 : 0.28, c, G);
-      if (z) for (let i = 0; i < N; i++) { D.beam(v(X(i), dn(X(i))), v(X(i + 1), dn(X(i + 1))), 0.42, c, G); D.beam(v(X(i), dn(X(i))), v(X(i), 0), 0.26, c, G); D.beam(i % 2 ? v(X(i), dn(X(i))) : v(X(i), -0.6), i % 2 ? v(X(i + 1), -0.6) : v(X(i + 1), dn(X(i + 1))), 0.22, c, G); }
-      // The rack: two plates with rungs between them, and legs that lean together under the crest.
-      const n = 14, A = (i: number) => { const a = (i / n) * Q; return [crest + (end - crest) * Math.sin(a), 0.35 + (TOP - 0.35) * Math.cos(a)]; };
-      for (let i = 0; i < n; i++) { const [a, b] = [A(i), A(i + 1)]; for (const o of [-0.3, 0.3]) D.beam(v(a[0], a[1], o), v(b[0], b[1], o), 0.3, c, G); D.beam(v(a[0], a[1] - 0.32), v(b[0], b[1] - 0.32), 0.34, c, G); for (const f of [0.25, 0.75]) D.box(h * (a[0] + (b[0] - a[0]) * f), a[1] + (b[1] - a[1]) * f + 0.03, z, 0.14, 0.14, 0.46, lite, G); }
-      D.beam(v(crest, TOP - 0.4), v(crest + 2.6, 0.2), 0.34, c, G); D.beam(v(crest + 2.6, 0.2), v(crest + 4.7, up(crest + 4.7) - 0.5), 0.26, c, G); D.beam(v(crest, 2.6), v(crest + 1.7, 2.6), 0.2, c, G);
-      D.box(h * (end / 2 + 0.1), 0.24, z, end - 0.1, 0.5, z ? 0.36 : 0.62, c, G); D.box(h * crest, TOP + 0.16, z, 1.1, 0.3, 0.95, c, G);
-      p.fence(h * 0.25, z, h * end, z, -1, 3); p.post(h * end, z, 0.35, -1, 1.5);
-      if (z) { D.box(h * crest, TOP + 0.55, z, 0.34, 0.5, 0.34, 0xffe2a6, M.LAMP); D.box(h * crest, TOP + 0.85, z, 0.5, 0.1, 0.5, c); }
-    }
-    // Portal over the two roadways, braced crosswise, with a diamond-shaped plate in each half.
-    for (const y of [TOP - 0.1, TOP - 1.65]) D.box(h * crest, y, 0, 0.36, 0.3, Z * 2, c, G);
-    for (const s of [1, -1]) {
-      for (let i = 0; i < 4; i++) { const a = s * (0.3 + i * 3.2), b = a + s * 3.2; if (i === 1 || i === 2) continue; D.beam([h * crest, TOP - 0.2, a], [h * crest, TOP - 1.6, b], 0.14, c, G); D.beam([h * crest, TOP - 1.6, a], [h * crest, TOP - 0.2, b], 0.14, c, G); }
-      for (const a of [3.6, 9.6]) { D.beam([h * crest, TOP - 0.2, s * a], [h * crest, TOP - 1.6, s * (a + 0.9)], 0.12, c, G); }
-      D.beam([h * crest, TOP - 1.7, s * 2.2], [h * crest, 3.4, s * 0.3], 0.3, c, G); D.beam([h * crest, TOP - 1.7, s * (Z - 2.2)], [h * crest, 3.4, s * (Z - 0.3)], 0.3, c, G);
-      D.box(h * crest, TOP - 0.88, s * 6.6, 0.1, 1.24, 2.6, 0x8a7a4a, G); for (const f of [0, Math.PI]) p.board(2.5, 1.16, (q, W, H) => { box(q, 0, 0, W, H, '#e9dfbe'); q.strokeStyle = '#7a6a3a'; q.lineWidth = H * 0.05; q.strokeRect(H * 0.05, H * 0.05, W - H * 0.1, H * 0.9); write(q, 'CORTLAND STREET', W / 2, H * 0.36, W * 0.84, H * 0.24, '#5a3a24', { font: SERIF, weight: 700 }); write(q, '1902', W / 2, H * 0.7, W * 0.4, H * 0.24, '#5a3a24', { font: SERIF, weight: 700 }); }, h * crest + (f ? -0.075 : 0.075), TOP - 0.88, s * 6.6, { a: f, px: 90, key: 'diamond' });
-    }
-    // Yellow curbs in the middle of the road, with the signal that stops the traffic for boats.
-    const yg = (x: number, z: number) => { const [u, , w] = p.world(x, 0, z); return k.g.world.floor(u, w, top + 2).y - top; }, e = h * (end + 1.6);
-    D.box(e, yg(e, 0) + 0.2, 0, 2.6, 0.75, 0.9, yellow, CUT); p.block([[e - 1.3, -0.45], [e + 1.3, -0.45], [e + 1.3, 0.45], [e - 1.3, 0.45]], yg(e, 0) - 0.4, yg(e, 0) + 0.55);
-    D.box(e, yg(e, 0) + 0.95, 0, 0.1, 0.8, 0.1, 0x24282a); D.box(e, yg(e, 0) + 1.65, 0, 0.3, 0.75, 0.34, yellow); for (const y of [1.48, 1.82]) D.tube([[e + h * 0.13, yg(e, 0) + y, 0], [e + h * 0.19, yg(e, 0) + y, 0]], [0.11, 0.11], 10, 0xf2b531, M.LAMP);
-  }
-  // The tender's bell, on the sidewalk by the bridge house.
-  const b = k.at(BELL[0], BELL[1], BRIDGE.a, k.g.world.floor(BELL[0], BELL[1], 1e4).y), E = b.draw, brass = 0xc79a3c;
-  E.cyl(0, 0, -0.1, 0.2, 0.26, 0.22, 12, 0x24282a, G); E.cyl(0, 0, 0.2, 2.15, 0.07, 0.06, 10, 0x24282a, G); E.beam([0, 2.1, -0.42], [0, 2.1, 0.42], 0.09, 0x24282a, G); for (const s of [1, -1]) E.beam([0, 1.45, s * 0.38], [0, 2.1, s * 0.38], 0.07, 0x24282a, G);
-  E.tube([[0.34, 2.0, 0], [0.34, 1.93, 0], [0.34, 1.78, 0], [0.34, 1.6, 0], [0.34, 1.5, 0]], [0.05, 0.13, 0.17, 0.2, 0.27], 14, brass, G); E.beam([0, 2.1, 0], [0.34, 2.02, 0], 0.07, 0x24282a, G); E.ball(0.34, 1.48, 0, 0.055, 0.07, 0.055, 8, 0x3a3f41, G); E.beam([0.34, 1.46, 0], [0.34, 1.1, 0], 0.018, 0xd9d0b8); E.ball(0.34, 1.08, 0, 0.04, 0.05, 0.04, 6, 0xb3271f);
-  b.post(0, 0, 0.16, 0, 2.2);
-}
 
 /** Name of the trail on both sides of its bridge over Damen, readable from the street. */
 export function trail606(k: Kit) {

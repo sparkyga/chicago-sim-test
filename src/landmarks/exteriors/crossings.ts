@@ -2,19 +2,22 @@ import * as THREE from 'three';
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import { groundMaterial } from '../../render/materials';
-import { C, CURB_H } from '../../world/classes';
+import { C, CURB_H, RAISE } from '../../world/classes';
 import type { Shape } from '../../world/build/shape';
 import { SERIF, write, type Kit, type Place } from './kit';
 import type { XZ } from './roofs';
 
 /** Tools for bridges. The map knows them as a slab with a railing on thin posts; what makes each of them itself is drawn around that
  *  slab, which stays the floor for walkers, riders and traffic. */
-const G = M.GLOSS, CUT = M.CONCRETE;
+const G = M.STEEL, CUT = M.CONCRETE, Q = Math.PI / 2;
 
 /** A street over the water: its middle line from `a` to `b`, the height of the roadway at metres from `a`, how far the roadway reaches
  *  to the left (negative) and right of the line, and where the railings stand. In its frame x runs from `a` to `b`, z to the right,
- *  and y is the height above the lake. */
-export interface Way { a: XZ; b: XZ; y: XZ[]; road: XZ; edge: XZ }
+ *  and y is the height above the lake. `deck` says where the slab starts and ends if not at `a` and `b`. `ends` are cross-sections of the
+ *  street before and after it, from the slab outwards: [along, outer left, left curb, right curb, outer right]. */
+export interface Way { a: XZ; b: XZ; y: XZ[]; road: XZ; edge: XZ; deck?: XZ; ends?: [number[][], number[][]]; lines?: Line[] }
+/** A line on the road through points [along, across]. `turn` is a yellow line with a dashed one beside it, `gap` metres to the right. */
+export interface Line { at: XZ[]; kind: 'double' | 'turn' | 'solid' | 'dash'; gap?: number }
 export const long = (w: Way) => Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]);
 export const turn = (w: Way) => Math.atan2(w.a[1] - w.b[1], w.b[0] - w.a[0]);
 /** Height of the roadway at a distance from `a`. */
@@ -25,11 +28,13 @@ export const over = (k: Kit, w: Way) => k.at(w.a[0], w.a[1], turn(w), 0);
 /** The same frame for what shows from far away. */
 export const aim = (S: Shape, w: Way) => S.at(w.a[0], 0, w.a[1], turn(w));
 
-/** Take over the look of a crossing: its slab follows the profile, and its posts, lamps and railings are left to the module. */
-export function claim(g: Game, w: Way, o: { from?: number; to?: number; side?: number; level?: boolean } = {}) {
-  const { from = -5, to = long(w) + 5, side = 1.6, level = true } = o, [l, r] = [w.edge[0] - side, w.edge[1] + side], ring = [spot(w, from, l), spot(w, to, l), spot(w, to, r), spot(w, from, r)];
+/** Take over the look of a crossing: its slab follows the profile, and its posts, lamps, railings and painted lines are left to the module, as is
+ *  the road that leads up to it. */
+export function claim(g: Game, w: Way, o: { to?: number; side?: number; level?: boolean } = {}) {
+  const [d0, d1] = w.deck ?? [0, long(w)], { to = d1 + 5, side = 1.6, level = true } = o, [l, r] = [w.edge[0] - side, w.edge[1] + side], ring = [spot(w, d0 - 5, l), spot(w, to, l), spot(w, to, r), spot(w, d0 - 5, r)];
   g.world.clearing(ring, { trees: false, cars: false, rails: true });
   if (level) g.world.level(ring, [w.a[0], w.a[1], w.b[0], w.b[1]], w.y);
+  w.ends?.forEach((E, i) => { const t = i ? 1 : -1, s0 = i ? d1 : d0, S = [[s0 - t * 9, 0, ...w.road], [s0 - t * 0.5, 0, ...w.road], ...E]; g.world.clearing([...S.map(([s, , c]) => spot(w, s, c + 0.12)), ...S.reverse().map(([s, , , c]) => spot(w, s, c - 0.12))], { trees: false, raised: true }); });
 }
 
 // ------------------------------------------------------------- steel ----
@@ -39,6 +44,11 @@ export function strut(D: Shape, a: number[], b: number[], wz: number, wn: number
   D.quad(P(a, 1, 1), P(b, 1, 1), P(b, 1, -1), P(a, 1, -1), color, code); D.quad(P(a, -1, -1), P(b, -1, -1), P(b, -1, 1), P(a, -1, 1), color, code);
   D.quad(P(a, -1, 1), P(b, -1, 1), P(b, 1, 1), P(a, 1, 1), color, code); D.quad(P(b, -1, -1), P(a, -1, -1), P(a, 1, -1), P(b, 1, -1), color, code);
   if (ends) { D.quad(P(b, -1, 1), P(b, -1, -1), P(b, 1, -1), P(b, 1, 1), color, code); D.quad(P(a, -1, -1), P(a, -1, 1), P(a, 1, 1), P(a, 1, -1), color, code); }
+}
+/** Rows of rivets along a bar of `strut`, on both of its faces. */
+export function rivets(D: Shape, a: number[], b: number[], wz: number, wn: number, color: number, step = 0.22) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), n = Math.floor(l / step), ux = dx / l, uy = dy / l, r = 0.022; if (n < 1) return;
+  for (const t of [1, -1]) for (const e of wn > 0.3 ? [wn / 2 - 0.055, 0.055 - wn / 2] : [0]) for (let i = 0; i < n; i++) { const s = (i + 0.5) * (l / n), x = a[0] + ux * s - uy * e, y = a[1] + uy * s + ux * e, z = a[2] + (t * wz) / 2, T = [x, y, z + t * 0.016], P = (p: number, q: number) => [x + ux * p * r - uy * q * r, y + uy * p * r + ux * q * r, z], [A, B, E, F] = t > 0 ? [P(-1, -1), P(1, -1), P(1, 1), P(-1, 1)] : [P(-1, 1), P(1, 1), P(1, -1), P(-1, -1)]; D.quad(A, B, T, F, color, G); D.quad(E, F, T, B, color, G); }
 }
 /** Box girder along points [x, y] of the plane at z: arches, upper chords, curved racks. */
 export function girder(D: Shape, pts: XZ[], z: number, wz: number, wn: number | ((i: number) => number), color: number, code: number = G) {
@@ -65,41 +75,53 @@ export function plate(D: Shape, c: XZ[], z: number, t: number, color: number) {
 
 /** One leaf of a bridge of the first Chicago type. Behind the crest the upper edge is a quarter circle with rungs, on which wheels ran
  *  that pulled the leaf up; towards the river it swoops down to the tip. Metres along the bridge: `tip` in mid-river, `crest`, `tail`. */
-export interface Leaf { tip: number; crest: number; tail: number; high: number; low: number; y: (s: number) => number; paint: number; light: number; dark: number; n?: number }
+export interface Leaf { tip: number; crest: number; tail: number; high: number; low: number; y: (s: number) => number; paint: number; light: number; dark: number; n?: number; wall?: number }
+/** Where the frame between the trusses stands: the first post beyond the crest. */
+export const gate = (f: Leaf) => f.crest - Math.sign(f.crest - f.tip) * 2.5;
 export function rackLeaf(D: Shape, f: Leaf, z: number, under = true) {
-  const { tip, crest, tail, high, low, y, paint: c, light, dark, n = 5 } = f, h = Math.sign(crest - tip), L = Math.abs(crest - tip), B = Math.abs(tail - crest), base = y(crest);
+  const { tip, crest, tail, high, low, y, paint: c, light, dark, n = 5, wall = 0.95 } = f, h = Math.sign(crest - tip), L = Math.abs(crest - tip), B = Math.abs(tail - crest), base = y(crest);
   const up = (s: number) => { const u = Math.abs(s - tip) / L; return y(s) + (u <= 1 ? low + (high - low) * u ** 2.1 : high); };
-  // Upper chord, then the rack.
-  const chord: XZ[] = Array.from({ length: 13 }, (_, i) => { const s = tip + h * (L * i) / 12; return [s, up(s)]; }); if (h < 0) chord.reverse(); girder(D, chord, z, 0.56, 0.5, c);
-  const R: XZ[] = Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * (Math.PI / 2); return [crest + h * B * Math.sin(a), base + 0.3 + (high - 0.3) * Math.cos(a)]; }); if (h < 0) R.reverse();
-  girder(D, R, z, 0.66, 0.62, c);
-  for (let i = 0; i + 1 < R.length; i++) for (let j = 0; j < 4; j++) {
-    const f0 = (j + 0.25) / 4, f1 = (j + 0.72) / 4, [a, b] = [R[i], R[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), N = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], P = (q: number, o: number, e: number) => [a[0] + (b[0] - a[0]) * q + N[0] * o, a[1] + (b[1] - a[1]) * q + N[1] * o, z + e];
-    D.quad(P(f0, 0.33, 0.2), P(f1, 0.33, 0.2), P(f1, 0.33, -0.2), P(f0, 0.33, -0.2), dark); // the gaps between the rungs
-  }
-  for (const e of [0.3, -0.3]) girder(D, R.map(([x, v], i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(12, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [x - ((b[1] - a[1]) / l) * 0.36, v + ((b[0] - a[0]) / l) * 0.36]; }), z + e, 0.12, 0.14, light);
-  // What stands under the rack: a leaning pair near its foot, a tall pair under the crest.
-  const q = (b: number) => [crest + h * B * b, base + 0.3 + (high - 0.3) * Math.sqrt(Math.max(0, 1 - b * b)) - 0.3, z], foot = (b: number) => [crest + h * B * b, y(crest + h * B * b) + 0.1, z];
-  laced(D, foot(0.62), q(0.7), 0.5, 0.26, c, light); strut(D, foot(0.45), q(0.68), 0.44, 0.34, c); laced(D, foot(0.22), q(0.06), 0.5, 0.3, c, light); laced(D, foot(-0.02), q(0.02), 0.5, 0.3, c, light);
-  strut(D, [crest + h * B * 0.24, base + high * 0.42, z], [crest - h * 0.1, base + high * 0.42, z], 0.3, 0.16, c);
-  // Posts and slanting bars of the river arm. The first post carries the portal and is the heaviest.
-  const X = (i: number) => crest - h * (2.4 + ((L - 2.7) * i) / n), V = (s: number) => [s, up(s) - 0.2, z], W = (s: number) => [s, y(s) + 0.1, z];
-  strut(D, V(X(0)), W(X(0)), 0.6, 0.62, c); plate(D, [[X(0) - 0.9, up(X(0) - 0.9)], [X(0) + 0.9, up(X(0) + 0.9)], [X(0) + 0.28, up(X(0)) - 1.7], [X(0) - 0.28, up(X(0)) - 1.7]], z, 0.5, c); strut(D, [crest, base + high - 0.4, z], W(X(0)), 0.36, 0.26, c);
-  for (let i = 1; i <= n; i++) { const s = X(i); laced(D, V(s), W(s), 0.46, 0.24, c, light); strut(D, V(X(i - 1)), W(s), 0.34, 0.24, c); }
-  // Edge of the roadway, and the lower chord in the water's shade, deepest at the bank.
-  const e0 = Math.min(tip, tail), e1 = Math.max(tip, tail), m = 6; for (let i = 0; i < m; i++) { const a = e0 + ((e1 - e0) * i) / m, b = e0 + ((e1 - e0) * (i + 1)) / m; strut(D, [a, y(a) + 0.15, z], [b, y(b) + 0.15, z], 0.62, 0.7, c); }
+  const flip = <T>(v: T[]) => (h < 0 ? v.reverse() : v);
+  // Upper chord of the river arm, then the rack: a box with rails along its edges and rungs between them.
+  girder(D, flip(Array.from({ length: 13 }, (_, i): XZ => { const s = tip + h * (L * i) / 12; return [s, up(s) - 0.05]; })), z, 0.62, 0.46, c);
+  const m = 16, R: XZ[] = flip(Array.from({ length: m + 1 }, (_, i): XZ => { const a = (i / m) * Q; return [crest + h * B * Math.sin(a), base + 0.3 + (high - 0.3) * Math.cos(a)]; })), N = R.map((_, i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(m, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; }), off = (d: number) => R.map(([x, v], i): XZ => [x + N[i][0] * d, v + N[i][1] * d]);
+  for (const e of [0.31, -0.31]) { girder(D, off(-0.36), z + e, 0.07, 0.72, c); girder(D, off(0.02), z + e * 0.93, 0.2, 0.09, light); girder(D, off(-0.72), z + e * 0.93, 0.18, 0.06, c); } girder(D, off(-0.2), z, 0.56, 0.05, dark);
+  for (let i = 0; i < m; i++) { const k = Math.max(1, Math.round(Math.hypot(R[i + 1][0] - R[i][0], R[i + 1][1] - R[i][1]) / 0.3)); for (let j = 0; j < k; j++) { const q = (j + 0.5) / k, P = (o: number, d: number) => { const [ux, uy] = [N[i][1], -N[i][0]]; return [R[i][0] + (R[i + 1][0] - R[i][0]) * q + N[i][0] * d + ux * o, R[i][1] + (R[i + 1][1] - R[i][1]) * q + N[i][1] * d + uy * o]; }, [a, b] = [P(-0.055, -0.02), P(0.055, -0.02)], [a1, b1] = [P(-0.055, -0.18), P(0.055, -0.18)]; for (const [u, v] of [[a, b], [b, b1], [a1, a]]) D.quad([...u, z + 0.26], [...v, z + 0.26], [...v, z - 0.26], [...u, z - 0.26], light, G, true); } }
+  D.box(crest, base + high + 0.06, z, 1.3, 0.14, 0.86, light, G); for (const e of [0.355, -0.355]) plate(D, [[crest - h * 1.5, up(crest - h * 1.5) + 0.12], [crest, base + high], [crest + h * 0.9, base + high - 0.02], [crest + h * 0.5, base + high - 0.95], [crest - h * 0.9, base + high - 1.05]], z + e, 0.04, c);
+  // Legs in pairs that meet under the rack, laced between their two halves.
+  const q = (b: number, d = 0.7) => [crest + h * B * b, base + 0.3 + (high - 0.3) * Math.sqrt(Math.max(0, 1 - b * b)) - d, z], foot = (b: number) => { const s = crest + h * B * b; return [s, y(s) + 0.1, z]; };
+  for (const [t, b, w] of [[0.5, 0.6, 0.3], [0.46, 0.27, 0.36], [0.07, 0.13, 0.36], [0.0, -0.1, 0.36]]) laced(D, foot(b), q(t), 0.56, w, c, light);
+  // The gate post beyond the crest is solid plate, broad at the top; from there posts and slanting bars go on to the tip.
+  const X = (i: number) => crest - h * (2.5 + ((L - 2.8) * i) / n), V = (s: number, d = 0.25) => [s, up(s) - d, z], W = (s: number) => [s, y(s) + 0.1, z], g = X(0);
+  for (const e of [0.27, -0.27]) plate(D, [[g - 0.62, up(g - 0.62) - 0.2], [g + 0.62, up(g + 0.62) - 0.2], [g + 0.34, y(g)], [g - 0.34, y(g)]], z + e, 0.06, c); strut(D, V(g), W(g), 0.5, 0.42, dark); for (const e of [0.52, -0.52]) rivets(D, [g + e, up(g) - 0.5, z], [g + e * 0.55, y(g) + 0.9, z], 0.61, 0.1, light, 0.16);
+  strut(D, q(-0.02, 0.4), W(g - h * 0.1), 0.34, 0.26, c); strut(D, [crest + h * 0.2, base + high * 0.42, z], [g, y(g) + high * 0.42, z], 0.3, 0.16, c);
+  for (let i = 1; i <= n; i++) { const s = X(i); laced(D, V(s), W(s), 0.5, 0.26, c, light); strut(D, V(X(i - 1)), W(s), 0.36, 0.26, c); if (i < n) strut(D, [X(i - 1), y(X(i - 1)) + 0.3, z], [s, up(s) - 0.4, z], 0.14, 0.14, c); const t = up(s); plate(D, [[s - 0.55, up(s - 0.55) - 0.16], [s + 0.55, up(s + 0.55) - 0.16], [s + 0.3, t - 0.95], [s - 0.3, t - 0.95]], z, 0.6, c); }
+  // A wall of steel plate along the road under the rack, the edge of the roadway, and the lower chord in the shade, deepest at the bank.
+  if (wall) { const e = tail + h * 0.35, a = Math.min(e, g), b = Math.max(e, g), m = (a + b) / 2, l = b - a; D.box(m, y(m) + wall / 2 - 0.1, z, l, wall, 0.8, c, G, 'bt'); D.box(m, y(m) + wall - 0.08, z, l + 0.1, 0.07, 0.96, light, G); D.box(m, y(m) + 0.1, z, l + 0.06, 0.08, 0.92, light, G); for (let i = 1; i < 6; i++) for (const o of [0.42, -0.42]) D.box(a + (l * i) / 6, y(m) + wall / 2 - 0.08, z + o, 0.09, wall - 0.1, 0.05, light, G); }
+  const e0 = Math.min(tip, g), e1 = Math.max(tip, g); for (let i = 0; i < 6; i++) { const a = e0 + ((e1 - e0) * i) / 6, b = e0 + ((e1 - e0) * (i + 1)) / 6; strut(D, [a, y(a) + 0.13, z], [b, y(b) + 0.13, z], 0.66, 0.5, c); }
   if (!under) return;
-  const dn = (s: number) => { const u = Math.min(1, Math.abs(s - tip) / L); return y(s) - 1.5 - 2.3 * u ** 1.7; }, Y: XZ[] = Array.from({ length: 9 }, (_, i) => { const s = tip + (h * L * i) / 8; return [s, dn(s)]; }); if (h < 0) Y.reverse(); girder(D, Y, z, 0.5, 0.42, c);
+  const dn = (s: number) => { const u = Math.min(1, Math.abs(s - tip) / L); return y(s) - 1.5 - 2.3 * u ** 1.7; }; girder(D, flip(Array.from({ length: 9 }, (_, i): XZ => { const s = tip + (h * L * i) / 8; return [s, dn(s)]; })), z, 0.5, 0.42, c);
   for (let i = 0; i <= n; i++) { const s = X(i); strut(D, [s, dn(s), z], [s, y(s) - 0.4, z], 0.34, 0.24, c); if (i) strut(D, [X(i - 1), dn(X(i - 1)), z], [s, y(s) - 0.9, z], 0.28, 0.2, c); }
 }
-/** Bracing between two trusses over the roadway, with a name plate in the middle: two laced beams, crossed bars, brackets at the posts. */
-export function portal(p: Place, s: number, z0: number, z1: number, y0: number, y1: number, c: number, light: number, name?: (q: CanvasRenderingContext2D, w: number, h: number) => void) {
-  const D = p.draw, m = (z0 + z1) / 2, w = z1 - z0; for (const y of [y0, y1]) for (const e of [0.17, -0.17]) D.box(s, y + e, m, 0.4, 0.09, w, c, G);
-  const n = Math.round(w / 0.55); for (const y of [y0, y1]) for (let i = 0; i < n; i++) { const a = z0 + (w * i) / n, b = z0 + (w * (i + 1)) / n, t = i % 2 ? 0.15 : -0.15; D.beam([s, y - t, a], [s, y + t, b], 0.05, light, G); }
-  const k = Math.max(2, Math.round(w / 2.6)); for (let i = 0; i < k; i++) { const a = z0 + (w * i) / k, b = z0 + (w * (i + 1)) / k; D.beam([s, y0 + 0.2, a], [s, y1 - 0.2, b], 0.13, c, G); D.beam([s, y1 - 0.2, a], [s, y0 + 0.2, b], 0.13, c, G); }
-  for (const [z, t] of [[z0, 1], [z1, -1]]) for (let i = 0; i < 5; i++) { const a = (i / 5) * (Math.PI / 2), b = ((i + 1) / 5) * (Math.PI / 2), P = (q: number) => [s, y0 - 0.1 - 1.7 * (1 - Math.cos(q)), z + t * (0.2 + 1.7 * (1 - Math.sin(q)))]; D.beam(P(a), P(b), 0.2, c, G); D.quad(P(a), P(b), [s, y0 - 0.1, z + t * 0.2], [s, y0 - 0.1, z + t * 0.2], c, G, true); }
-  if (name) for (const a of [0, Math.PI]) p.board(1.9, y1 - y0 - 0.45, name, s + (a ? -0.09 : 0.09), (y0 + y1) / 2, m, { a, px: 110, key: `portal${p.x}`, cut: true });
+/** The frame between two trusses, `s` along the bridge: a top beam whose ends curve up to the crests, a lower one on brackets with holes, crossed
+ *  bars, and a shield with a name. */
+export function portal(p: Place, s: number, z0: number, z1: number, y0: number, y1: number, c: number, light: number, dark: number, name?: string[]) {
+  const D = p.draw, m = (z0 + z1) / 2, w = z1 - z0, beam = (a: number[], b: number[], t: number) => D.beam(a, b, t, c, G);
+  for (const y of [y0, y1]) { for (const e of [0.18, -0.18]) D.box(s, y + e, m, 0.42, 0.1, w, c, G); const n = Math.round(w / 0.5); for (let i = 0; i < n; i++) { const a = z0 + (w * i) / n, b = z0 + (w * (i + 1)) / n, t = i % 2 ? 0.15 : -0.15; D.beam([s, y - t, a], [s, y + t, b], 0.06, light, G); } }
+  const k = Math.max(2, Math.round(w / 3.1)); for (let i = 0; i < k; i++) { const a = z0 + (w * i) / k, b = z0 + (w * (i + 1)) / k, u = (a + b) / 2; beam([s, y0 + 0.2, a], [s, y1 - 0.2, b], 0.16); beam([s, y1 - 0.2, a], [s, y0 + 0.2, b], 0.16); for (const [y, z] of [[y0 + 0.28, b], [y1 - 0.28, b], [(y0 + y1) / 2, u]]) if (z < z1 - 0.2) D.box(s, y, z, 0.18, 0.5, 0.5, c, G); }
+  for (const [z, t] of [[z0, 1], [z1, -1]]) {
+    // Bracket: plate below a quarter circle, with three holes that get smaller.
+    const r = Math.min(1.9, w * 0.32), P = (q: number) => [s, y0 - 0.15 - r * (1 - Math.cos(q)), z + t * r * (1 - Math.sin(q))]; for (let i = 0; i < 6; i++) { const [a, b] = [P((i / 6) * Q), P(((i + 1) / 6) * Q)]; for (const e of [0.05, -0.05]) D.quad([s + e, a[1], a[2]], [s + e, b[1], b[2]], [s + e, i < 3 ? y0 - 0.1 : b[1], i < 3 ? b[2] : z], [s + e, i < 3 ? y0 - 0.1 : a[1], i < 3 ? a[2] : z], c, G, true); D.quad([s + 0.16, a[1], a[2]], [s - 0.16, a[1], a[2]], [s - 0.16, b[1], b[2]], [s + 0.16, b[1], b[2]], light, G, true); }
+    for (const [d, u, q] of [[0.34, 0.42, 0.17], [0.74, 0.34, 0.11], [0.32, 0.86, 0.11]]) for (const e of [0.062, -0.062]) D.disc(s + e, y0 - 0.12 - u * r * 0.36, z + t * d * r * 0.52, q, 12, dark);
+    for (let i = 0; i < 6; i++) { const f = (v: number) => [s, y1 + 0.3 + 0.62 * (1 - v) ** 2, z + t * 2.3 * v]; const [a, b] = [f(i / 6), f((i + 1) / 6)]; D.quad([s + 0.4, a[1], a[2]], [s - 0.4, a[1], a[2]], [s - 0.4, b[1], b[2]], [s + 0.4, b[1], b[2]], light, G, true); }
+  }
+  if (name) { const W = 1.9, H = Math.min(1.35, y1 - y0 - 0.1); for (const a of [0, Math.PI]) p.board(W, H, shield(name), s + (a ? -0.12 : 0.12), (y0 + y1) / 2, m, { a, px: 120, key: name.join(), cut: true }); }
 }
+/** Shield with a gilded edge, as on the plaques of these bridges. */
+const shield = (lines: string[]) => (q: CanvasRenderingContext2D, W: number, H: number) => {
+  const P = (k: number) => { const X = (v: number) => W / 2 + (v - 0.5) * W * k, Y = (v: number) => H / 2 + (v - 0.5) * H * k; q.beginPath(); q.moveTo(X(0.36), Y(0.16)); q.lineTo(X(0.38), Y(0.05)); q.lineTo(X(0.5), Y(0)); q.lineTo(X(0.62), Y(0.05)); q.lineTo(X(0.64), Y(0.16)); q.lineTo(X(1), Y(0.42)); q.lineTo(X(0.72), Y(1)); q.lineTo(X(0.28), Y(1)); q.lineTo(X(0), Y(0.42)); q.closePath(); };
+  P(0.98); q.fillStyle = '#b98a35'; q.fill(); P(0.9); q.fillStyle = '#efe6cd'; q.fill(); write(q, lines[0], W / 2, H * 0.17, W * 0.24, H * 0.14, '#6a4a28', { font: SERIF, weight: 700 }); lines.slice(1).forEach((t, i) => write(q, t, W / 2, H * (0.42 + i * 0.19), W * (0.72 - i * 0.14), H * 0.16, '#6a4a28', { font: SERIF, weight: 700 }));
+};
 
 /** Low truss beside the roadway whose upper edge flows down towards mid-river, as the city built them from the 1910s to the 1930s.
  *  `at` are its panel points from the bank to the tip with the height over the road; the bars lean towards the river. */
@@ -110,7 +132,7 @@ export function pony(D: Shape, at: XZ[], z: number, y: (s: number) => number, c:
   const N = (n - 1) * 3, chord: XZ[] = Array.from({ length: N + 1 }, (_, i) => { const s = at[0][0] + ((at[n - 1][0] - at[0][0]) * i) / N; return [s, y(s) + H(s) - 0.28]; });
   // At the bank it bends down to the road, in one curve or straight.
   const s0 = at[0][0], top0 = y(s0) + at[0][1] - 0.28, end: XZ[] = round ? Array.from({ length: 7 }, (_, i) => { const a = ((6 - i) / 6) * (Math.PI / 2); return [s0 - h * round * Math.sin(a), y(s0) + 0.3 + (top0 - y(s0) - 0.3) * Math.cos(a)]; }) : [[s0 - h * 1.7, top0 - 1.1]];
-  const all = [...end.slice(0, round ? 6 : 1), ...chord]; if (h < 0) all.reverse(); girder(D, all, z, 0.66, 0.56, c);
+  const all = [...end.slice(0, round ? 6 : 1), ...chord]; if (h < 0) all.reverse(); girder(D, all, z, 0.66, 0.56, c); for (let i = 0; i + 1 < all.length; i++) rivets(D, [...all[i], z], [...all[i + 1], z], 0.66, 0.56, light);
   if (round) { const e = s0 - h * round; for (let i = 0; i < 6; i++) plate(D, [end[i], end[i + 1], [end[i + 1][0], y(s0) + 0.3], [end[i][0], y(s0) + 0.3]], z, 0.3, c); strut(D, [e, y(e) + 0.2, z], [s0, y(s0) + 0.2, z], 0.6, 0.5, c); } else { const e = s0 - h * 1.7; strut(D, [e, top0 - 1.2, z], [e, y(e) + 0.1, z], 0.6, 0.6, c); laced(D, [e + h * 0.05, y(e) + 0.2, z], [s0 - h * 0.1, top0 - 0.5, z], 0.5, 0.26, c, light); }
   for (let i = 0; i < n; i++) {
     const s = at[i][0], t = y(s) + at[i][1] - 0.4, w = i ? 0.46 : 0.6; if (i === n - 1) { strut(D, [s, t, z], [s, y(s), z], 0.56, 0.3, c); break; }
@@ -133,14 +155,19 @@ export function fascia(D: Shape, w: Way, s0: number, s1: number, side: 0 | 1, up
   for (let i = 0; i < n; i++) { const a = s0 + ((s1 - s0) * i) / n, b = s0 + ((s1 - s0) * (i + 1)) / n, m = (up + dn) / 2; strut(D, [a, top(w, a) + m, z], [b, top(w, b) + m, z], 0.14, up - dn, color, code, true); if (lip !== undefined) for (const e of [up, dn]) strut(D, [a, top(w, a) + e, z + t * 0.05], [b, top(w, b) + e, z + t * 0.05], 0.3, 0.09, lip, code, true); }
   if (ribs) for (let s = s0 + ribs / 2; s < s1; s += ribs) D.box(s, top(w, s) + (up + dn) / 2, z + t * 0.12, 0.08, up - dn, 0.12, color, code);
 }
-/** Wall of concrete across the bridge with round ends, from the river bed up to the slab. */
-export function wallPier(p: Place, s: number, o0: number, o1: number, y1: number, t = 1.5, color = 0xb8ab92, y0 = -1.4) {
-  const D = p.draw, r = t / 2; D.box(s, (y0 + y1) / 2, (o0 + o1) / 2, t, y1 - y0, o1 - o0 - t, color, CUT, 'tb'); for (const [o, e] of [[o0 + r, -1], [o1 - r, 1]]) for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI, b = ((i + 1) / 6) * Math.PI, P = (q: number, y: number) => [s + Math.cos(q) * r * (e > 0 ? 1 : -1), y, o + Math.sin(q) * r * e]; D.quad(P(b, y0), P(a, y0), P(a, y1), P(b, y1), color, CUT, false); }
-  D.box(s, 0.28, (o0 + o1) / 2, t + 0.5, 0.9, o1 - o0 + 0.3, 0x8d8573, CUT, 'b'); p.block([[s - r, o0], [s + r, o0], [s + r, o1], [s - r, o1]], y0, y1);
+/** Wall of concrete across the bridge with round ends, from the river bed up to the slab. `skew` turns it: metres along per metre across. */
+export function wallPier(p: Place, s: number, o0: number, o1: number, y1: number, t = 1.5, color = 0xb8ab92, y0 = -1.4, skew = 0) {
+  const n = Math.hypot(1, skew), m = (o0 + o1) / 2, h = ((o1 - o0) * n) / 2, r = t / 2; p.frame(s + skew * m, 0, m, Math.atan2(skew, 1)); const D = p.draw;
+  D.box(0, (y0 + y1) / 2, 0, t, y1 - y0, h * 2 - t, color, CUT, 'tb'); for (const e of [-1, 1]) for (let i = 0; i < 6; i++) { const P = (q: number, y: number) => [Math.cos(q) * r * e, y, e * (h - r) + Math.sin(q) * r * e], a = (i / 6) * Math.PI, b = ((i + 1) / 6) * Math.PI; D.quad(P(b, y0), P(a, y0), P(a, y1), P(b, y1), color, CUT); }
+  D.box(0, 0.28, 0, t + 0.5, 0.9, h * 2 + 0.3, 0x8d8573, CUT, 'b'); D.box(0, y1 - 0.25, 0, t + 0.24, 0.5, h * 2 + 0.1, color, CUT); p.bump(-r, r, -h, h, y0, y1); p.frame();
 }
 /** A row of round columns under a beam. */
 export function bent(p: Place, s: number, o0: number, o1: number, y1: number, n: number, foot: (o: number) => number, color = 0xb8b1a2) {
   const D = p.draw; D.box(s, y1 - 0.5, (o0 + o1) / 2, 1.2, 1, o1 - o0, color, CUT); for (let i = 0; i < n; i++) { const o = o0 + 1 + ((o1 - o0 - 2) * i) / (n - 1), y = foot(o) - 0.4; D.cyl(s, o, y, y1 - 1, 0.5, 0.5, 12, color, CUT, false); D.box(s, y + 0.55, o, 1.5, 0.5, 1.5, 0x9d968a, CUT, 'b'); p.post(s, o, 0.52, y, y1); }
+}
+/** Height of what one would stand on near a height y, curbs included: the ground or a slab. */
+export function skin(k: Kit, x: number, z: number, y: number) {
+  k.look(x, z); const W = k.g.world, f = W.surface(x, z); let t = f.water || Math.abs(f.y - y) > 0.8 ? -99 : f.y; W.chunkAt(x, z)?.decks?.each(x, z, (h, _t, c) => { const v = h + RAISE[c]; if (Math.abs(v - y) < 0.8 && v > t) t = v; }); return t < -9 ? y : t;
 }
 /** Bundle of timber piles bound with chain, for ships to lean on. Placed in world metres. */
 export function piles(k: Kit, x: number, z: number, r: number, h: number, seed = 1) {
@@ -159,11 +186,11 @@ export function drum(k: Kit, x: number, z: number, r: number, h: number, color =
 // --------------------------------------------------------- railings ----
 /** Where the mapped railings run, which hold people whatever they look like: [along, across] every half metre, left side and right side. */
 export function edges(k: Kit, p: Place, w: Way): [XZ[], XZ[]] {
-  const l = long(w), mid = (w.edge[0] + w.edge[1]) / 2, near = new Set<NonNullable<ReturnType<Game['world']['chunkAt']>>>(), out = [new Map<number, number>(), new Map<number, number>()];
-  for (let s = -8; s <= l + 8; s += 8) for (const o of w.edge) { const [x, , z] = p.world(s, 0, o); k.look(x, z); const c = k.g.world.chunkAt(x, z); if (c) near.add(c); }
+  const l = long(w), [d0, d1] = w.deck ?? [0, l], mid = (w.edge[0] + w.edge[1]) / 2, near = new Set<NonNullable<ReturnType<Game['world']['chunkAt']>>>(), out = [new Map<number, number>(), new Map<number, number>()];
+  for (let s = d0 - 8; s <= d1 + 8; s += 8) for (const o of w.edge) { const [x, , z] = p.world(s, 0, o); k.look(x, z); const c = k.g.world.chunkAt(x, z); if (c) near.add(c); }
   for (const c of near) for (const e of c.solids.segs) {
     const [s0, , o0] = p.local(e.ax, 0, e.az), [s1, , o1] = p.local(e.bx, 0, e.bz), a = Math.min(s0, s1), b = Math.max(s0, s1), m = (o0 + o1) / 2;
-    if (b < -4 || a > l + 4 || m < w.edge[0] - 2.5 || m > w.edge[1] + 2.5 || Math.abs(m - mid) < 3 || Math.abs((e.y0 + e.y1) / 2 - top(w, (a + b) / 2)) > 1.5) continue;
+    if (b < d0 - 4 || a > d1 + 4 || m < w.edge[0] - 2.5 || m > w.edge[1] + 2.5 || Math.abs(m - mid) < 3 || Math.abs((e.y0 + e.y1) / 2 - top(w, (a + b) / 2)) > 1.5) continue;
     const S = out[m < mid ? 0 : 1]; for (let q = Math.ceil(a * 2); q <= b * 2; q++) { const o = o0 + ((o1 - o0) * (q / 2 - s0)) / (s1 - s0 || 1), have = S.get(q); if (have === undefined || Math.abs(o - mid) > Math.abs(have - mid)) S.set(q, o); }
   }
   return out.map((S) => [...S].sort((a, b) => a[0] - b[0]).map(([q, o]): XZ => [q / 2, o])) as [XZ[], XZ[]];
@@ -176,14 +203,14 @@ export function trace(D: Shape, w: Way, line: XZ[], side: 1 | -1, step: number, 
 }
 const lift = (p: number[], y: number, o = 0) => [p[0], p[1] + y, p[2] + o];
 /** Upright bars between broad posts under a round handrail. */
-export const barRail = (c: number, h = 1.12, gap = 0.19): Rail => (D, a, b, _s, first) => {
+export const barRail = (c: number, h = 1.12, gap = 0.19, G: number = M.STEEL): Rail => (D, a, b, _s, first) => {
   for (const q of first ? [a, b] : [b]) D.beam(lift(q, -0.5), lift(q, h - 0.02), 0.14, c, G);
   D.beam(lift(a, h), lift(b, h), 0.12, c, G); for (const y of [0.14, h - 0.16]) D.beam(lift(a, y), lift(b, y), 0.06, c, G);
   const l = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.max(1, Math.round(l / gap)), u = [(b[0] - a[0]) / l, (b[2] - a[2]) / l]; for (let i = 1; i < n; i++) { const f = i / n, x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f, z = a[2] + (b[2] - a[2]) * f, e = 0.014; D.quad([x - u[0] * e, y + 0.14, z - u[1] * e], [x + u[0] * e, y + 0.14, z + u[1] * e], [x + u[0] * e, y + h - 0.16, z + u[1] * e], [x - u[0] * e, y + h - 0.16, z - u[1] * e], c, 0, true); }
 };
 /** Round pipes on posts that lean out over the water. */
-export const pipeRail = (c: number, ys: number[], r: number, o: { h?: number; lean?: number; post?: number; panel?: number } = {}): Rail => (D, a, b, s, first) => {
-  const { h = 1.12, lean = 0.16, post = 0.1, panel } = o, out = (y: number) => s * lean * (y / h); for (const q of first ? [a, b] : [b]) D.beam(lift(q, -0.4), lift(q, h, out(h)), post, c, G);
+export const pipeRail = (c: number, ys: number[], r: number, o: { h?: number; lean?: number; post?: number; panel?: number; code?: number } = {}): Rail => (D, a, b, s, first) => {
+  const { h = 1.12, lean = 0.16, post = 0.1, panel, code: G = 0 } = o, out = (y: number) => s * lean * (y / h); for (const q of first ? [a, b] : [b]) D.beam(lift(q, -0.4), lift(q, h, out(h)), post, c, G);
   ys.forEach((y, i) => { const R = i ? r * 0.62 : r; D.tube([lift(a, y, out(y)), lift(b, y, out(y))], [R, R], 7, c, G, false); });
   if (panel !== undefined) D.quad(lift(a, 0.1, out(0.1)), lift(b, 0.1, out(0.1)), lift(b, h - 0.2, out(h - 0.2)), lift(a, h - 0.2, out(h - 0.2)), panel, M.CHAINLINK, true);
 };
@@ -198,7 +225,7 @@ export const parapet = (c: number, h = 0.95, pipe?: number, down = 1): Rail => (
 };
 /** Barrier between roadway and sidewalk: two pipes or plates on short posts. Stops bicycles, can be jumped. */
 export function barrier(p: Place, w: Way, o: number, s0: number, s1: number, c: number, skip: [number, number][] = [], h = 0.78) {
-  const D = p.draw, step = 2.6, free = (s: number) => !skip.some(([a, b]) => s > a && s < b); for (let s = s0; s < s1 - 0.1; s += step) { const e = Math.min(s1, s + step); if (!free((s + e) / 2)) continue; const a = [s, top(w, s) + 0.1, o], b = [e, top(w, e) + 0.1, o]; D.beam(a, lift(a, h), 0.1, c, G); for (const y of [h, h * 0.55]) D.beam(lift(a, y), lift(b, y), y === h ? 0.13 : 0.1, c, G); p.fence(s, o, e, o, Math.min(a[1], b[1]) - 0.3, Math.max(a[1], b[1]) + h - 0.12); }
+  const G = 0, D = p.draw, step = 2.6, free = (s: number) => !skip.some(([a, b]) => s > a && s < b); for (let s = s0; s < s1 - 0.1; s += step) { const e = Math.min(s1, s + step); if (!free((s + e) / 2)) continue; const a = [s, top(w, s) + 0.1, o], b = [e, top(w, e) + 0.1, o]; D.beam(a, lift(a, h), 0.1, c, G); for (const y of [h, h * 0.55]) D.beam(lift(a, y), lift(b, y), y === h ? 0.13 : 0.1, c, G); p.fence(s, o, e, o, Math.min(a[1], b[1]) - 0.3, Math.max(a[1], b[1]) + h - 0.12); }
 }
 /** Lamp on a dark steel pole that bends over the roadway. `t` is the way it bends across the bridge. */
 export function davit(p: Place, s: number, y: number, o: number, t: 1 | -1, h = 9.2, reach = 2.8, c = 0x23272b) {
@@ -208,39 +235,54 @@ export function davit(p: Place, s: number, y: number, o: number, t: 1 | -1, h = 
 export function nameplate(p: Place, s: number, y: number, o: number, side: 1 | -1, text: string) { p.draw.box(s, y, o + side * 0.03, 2.1, 0.4, 0.06, 0x16181a, G); p.board(2, 0.34, (c, W, H) => { c.fillStyle = '#16181a'; c.fillRect(0, 0, W, H); c.strokeStyle = '#c9a23c'; c.lineWidth = H * 0.07; c.strokeRect(H * 0.08, H * 0.08, W - H * 0.16, H * 0.84); write(c, text, W / 2, H * 0.52, W * 0.86, H * 0.6, '#e2ba4c', { font: SERIF, weight: 700 }); }, s, y, o + side * 0.075, { a: (-side * Math.PI) / 2, px: 110, key: `name:${text}` }); }
 
 // --------------------------------------------------------- pavement ----
-/** Pavement of the same stuff as the streets, as a mesh of its own, with floors to stand on. World corners [x, y, z]. */
-export class Paving {
-  private pos: number[] = []; private nrm: number[] = []; private cls: number[] = [];
-  constructor(private k: Kit) {}
-  quad(a: number[], b: number[], c: number[], d: number[], cls: number, floor = true) {
-    const { k } = this, u = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], w = [d[0] - b[0], d[1] - b[1], d[2] - b[2]], n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(n[0], n[1], n[2]) || 1, up = n[1] < 0 && Math.abs(n[1] / l) > 0.5;
-    for (const q of up ? [a, c, b, a, d, c] : [a, b, c, a, c, d]) { this.pos.push(q[0] - k.x, q[1] - k.y, q[2] - k.z); const s = up ? -1 : 1; this.nrm.push((n[0] / l) * s, (n[1] / l) * s, (n[2] / l) * s); this.cls.push(cls); }
-    if (floor) k.floors.quad(a, b, c, d, 0.35, cls);
-  }
-  done() {
-    if (!this.cls.length) return;
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nrm, 3)); g.setAttribute('cls', new THREE.Float32BufferAttribute(this.cls, 1)); g.computeBoundingSphere();
-    const m = new THREE.Mesh(g, (Paving.mat ??= groundMaterial())); m.receiveShadow = true; this.k.extra.push(m);
-  }
-  private static mat: THREE.Material | null = null;
+let asphalt: THREE.Material | null = null, paint: THREE.Material | null = null;
+/** Surfaces of the same stuff as the streets, in one mesh. World corners [x, y, z], anticlockwise from above; faces both ways if `both`. */
+function paving(k: Kit) {
+  const pos: number[] = [], nrm: number[] = [], cls: number[] = [];
+  const quad = (a: number[], b: number[], c: number[], d: number[], kind: number, both = false) => {
+    const u = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], w = [d[0] - b[0], d[1] - b[1], d[2] - b[2]], n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(n[0], n[1], n[2]) || 1, lie = Math.abs(n[1] / l) > 0.5;
+    for (const s of both ? [1, -1] : [lie && n[1] < 0 ? -1 : 1]) for (const q of s < 0 ? [a, c, b, a, d, c] : [a, b, c, a, c, d]) { pos.push(q[0] - k.x, q[1] - k.y, q[2] - k.z); nrm.push((s * n[0]) / l, (s * n[1]) / l, (s * n[2]) / l); cls.push(kind); }
+  };
+  const done = (lines = false) => {
+    if (!cls.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); g.setAttribute('cls', new THREE.Float32BufferAttribute(cls, 1)); g.computeBoundingSphere();
+    if (lines && !paint) { paint = groundMaterial(); paint.polygonOffset = true; paint.polygonOffsetFactor = paint.polygonOffsetUnits = -3; }
+    const m = new THREE.Mesh(g, lines ? paint! : (asphalt ??= groundMaterial())); m.receiveShadow = true; k.extra.push(m);
+  };
+  return { quad, done };
 }
-/** The last metres between the street and the slab. The survey has gaps, loose curbs and slivers of lawn there; this lays one even
- *  piece over them, from `reach` metres before the end of the slab. `line` is where the double yellow line runs. */
-export function apron(k: Kit, w: Way, end: 0 | 1, reach: number, o: { line?: number; left?: number; right?: number; over?: number } = {}) {
-  const W = k.g.world, l = long(w), P = new Paving(k), t = end ? 1 : -1, s0 = end ? l : 0, N = Math.max(3, Math.round(reach / 1.2)), { left = w.edge[0], right = w.edge[1], over: lap = 0.5 } = o;
-  const across = [left, w.road[0], ...Array.from({ length: 5 }, (_, i) => w.road[0] + ((w.road[1] - w.road[0]) * (i + 1)) / 6), w.road[1], right];
-  const g = (s: number, u: number) => { const [x, z] = spot(w, s, u); k.look(x, z); return W.surface(x, z).y; };
-  // Heights at the street end come from the street, at the other from the slab; between them a straight line that clears every loose piece below.
-  const far = across.map((u, j) => { const e = s0 + t * reach, side = j === 0 || j === across.length - 1, y = g(e, j === 0 ? u + 0.3 : j === across.length - 1 ? u - 0.3 : u) - (side ? CURB_H : 0), m = g(e, (w.road[0] + w.road[1]) / 2); return Math.abs(y - m) < 0.6 ? y : m; }), deck = top(w, s0 - t * lap), smooth = far.map((_, j) => { const q = far.slice(Math.max(0, j - 1), j + 2); return q.reduce((a, b) => a + b) / q.length; });
-  const rows = Array.from({ length: N + 1 }, (_, i) => { const f = i / N, s = s0 - t * lap + t * (reach + lap) * f; return { s, y: across.map((u, j) => { let y = deck + (smooth[j] - deck) * f + 0.018; if (i < N) for (const d of [-0.5, 0, 0.5]) { const h = g(s + d, u); if (h > y && h < y + 0.2) y = h + 0.012; } return y; }) }; });
-  for (let i = 0; i < N; i++) {
-    const A = rows[i], B = rows[i + 1], at = (r: typeof A, j: number, up = 0) => { const [x, z] = spot(w, r.s, across[j]); return [x, r.y[j] + up, z]; };
-    for (let j = 1; j < across.length - 2; j++) P.quad(at(A, j), at(A, j + 1), at(B, j + 1), at(B, j), C.STREET);
-    for (const [e, r] of [[0, 1], [across.length - 1, across.length - 2]]) {
-      const flat = (q: typeof A) => { const [x, z] = spot(w, q.s, across[e]); return [x, q.y[r] + CURB_H, z]; }; P.quad(flat(A), at(A, r, CURB_H), at(B, r, CURB_H), flat(B), C.SIDEWALK); P.quad(at(A, r), at(B, r), at(B, r, CURB_H), at(A, r, CURB_H), C.CURB, false); P.quad(at(B, r), at(A, r), at(A, r, CURB_H), at(B, r, CURB_H), C.CURB, false);
-      const dn = (q: number[]) => [q[0], q[1] - 1.6, q[2]], a = flat(A), b = flat(B); P.quad(dn(a), dn(b), b, a, C.WALL, false); P.quad(dn(b), dn(a), a, b, C.WALL, false);
+const at = (P: number[][], s: number, j: number) => { let i = 0; const up = P[P.length - 1][0] > P[0][0] ? 1 : -1; while (i < P.length - 2 && (P[i + 1][0] - s) * up < 0) i++; const [a, b] = [P[i], P[i + 1] ?? P[i]], f = Math.min(1, Math.max(0, (s - a[0]) / (b[0] - a[0] || 1))); return a[j] + (b[j] - a[j]) * f; };
+
+/** The road and its painted lines, from street to street. Beside the slabs the survey has gaps, loose curbs and strips of lawn: at each end lies one even
+ *  piece that starts at the slab and widens or narrows until it meets the street's own curbs. Walls close it towards the river. */
+export function pave(k: Kit, w: Way) {
+  const W = k.g.world, P = paving(k), L = paving(k), [d0, d1] = w.deck ?? [0, long(w)], ground = (s: number, o: number) => { const [x, z] = spot(w, s, o); k.look(x, z); const f = W.surface(x, z); return f.water ? -1 : f.y; }, bare = (s: number, o: number) => { const [x, z] = spot(w, s, o), f = W.surface(x, z); return f.water ? -1 : f.y - RAISE[f.cls]; };
+  const COL = [0, 0.16, 0.33, 0.5, 0.67, 0.84, 1], top3 = (s: number, o: number, y: number) => { const [x, z] = spot(w, s, o); return [x, y, z]; };
+  const heights = (w.ends ?? []).map((E, i) => {
+    const t = i ? 1 : -1, s0 = i ? d1 : d0, S = [[s0 - t * 0.6, w.edge[0], ...w.road, w.edge[1]], ...E], end = S[S.length - 1][0], reach = Math.abs(end - S[0][0]), n = Math.max(3, Math.ceil(reach / 1.5)), sec = (s: number) => [1, 2, 3, 4].map((j) => at(S, s, j));
+    const [, lc, rc] = sec(end), road = COL.map((c) => bare(end, lc + (rc - lc) * c)).sort((a, b) => a - b), y0 = top(w, S[0][0]), y1 = road[3], line = (s: number) => y0 + ((y1 - y0) * Math.abs(s - S[0][0])) / reach;
+    // Level across, just above whatever lies there already. The last row takes the camber of the street.
+    let Y = Array.from({ length: n + 1 }, (_, i) => { const s = S[0][0] + t * reach * (i / n), [, a, b] = sec(s); let y = line(s); if (i && i < n) for (const d of [-0.6, 0, 0.6]) for (const c of COL) { const h = bare(s + d, a + (b - a) * c); if (h > y && h < line(s) + 0.3) y = h; } return y; });
+    for (let r = 0; r < 2; r++) Y = Y.map((y, i) => (i && i < n ? Math.max(y, (Y[i - 1] + Y[i + 1]) / 2) : y));
+    const rows = Y.map((y, i) => { const s = S[0][0] + t * reach * (i / n), [lo, a, b, ro] = sec(s), O = COL.map((c) => a + (b - a) * c), H = O.map((o) => { const h = i === n ? bare(s, o) : y; return (Math.abs(h - y) < 0.35 ? h : y) + 0.018; }), side = (o: number, h: number) => (i === n ? Math.min(h + 0.25, Math.max(h - 1.4, ground(s, o))) : h + CURB_H); return { s, O, H, lo, ro, l: side(lo, H[0]), r: side(ro, H[6]) }; });
+    for (let i = 0; i < n; i++) {
+      const A = rows[i], B = rows[i + 1], p = (r: typeof A, j: number, up = 0) => top3(r.s, r.O[j], r.H[j] + up);
+      for (let j = 0; j < 6; j++) { P.quad(p(A, j), p(A, j + 1), p(B, j + 1), p(B, j), C.STREET); k.floors.quad(p(A, j), p(A, j + 1), p(B, j + 1), p(B, j), 0.35, C.STREET); }
+      for (const [j, o, y] of [[0, 'lo', 'l'], [6, 'ro', 'r']] as const) {
+        const e = j ? 1 : -1, walk = Math.abs(A[o] - A.O[j]) > 0.4 && Math.abs(B[o] - B.O[j]) > 0.4 ? 1 : 0, q = (r: typeof A) => (walk ? top3(r.s, r[o], r[y]) : p(r, j)), c = (r: typeof A, d: number, up: number) => top3(r.s, r.O[j] + e * d, r.H[j] + CURB_H + up);
+        if (walk) { P.quad(c(A, 0, 0), c(B, 0, 0), q(B), q(A), C.SIDEWALK); k.floors.quad(c(A, 0, 0), c(B, 0, 0), q(B), q(A), 0.35, C.SIDEWALK); P.quad(p(A, j), p(B, j), c(B, 0, 0), c(A, 0, 0), C.CURB, true); P.quad(c(A, 0, 0.006), c(B, 0, 0.006), c(B, 0.16, 0.006), c(A, 0.16, 0.006), C.CURB); }
+        const dn = (v: number[], s: number, o: number) => [v[0], Math.min(v[1] - 0.2, Math.max(-1.4, ground(s, o) - 0.7)), v[2]], u = q(A), v = q(B), oo = (r: typeof A) => (walk ? r[o] : r.O[j]) + e * 0.6; P.quad(dn(u, A.s, oo(A)), dn(v, B.s, oo(B)), v, u, C.WALL, true);
+      }
     }
-    if (o.line !== undefined) for (const d of [-0.15, 0.15]) { const v = (r: typeof A, u: number) => { const [x, z] = spot(w, r.s, u); let j = 1; while (j < across.length - 3 && across[j + 1] < u) j++; const f = (u - across[j]) / (across[j + 1] - across[j]); return [x, r.y[j] + (r.y[j + 1] - r.y[j]) * f + 0.012, z]; }; P.quad(v(A, o.line + d - 0.06), v(A, o.line + d + 0.06), v(B, o.line + d + 0.06), v(B, o.line + d - 0.06), C.PAINT_YELLOW, false); }
+    return { t, s0: S[0][0], end, reach, n, rows };
+  });
+  // Height of the road under a line: the approach, else the slab as it is drawn.
+  const road = (s: number, o: number) => {
+    for (const { t, s0, end, reach, n, rows } of heights) if ((s - s0) * t >= 0 && (end - s) * t >= 0) { const f = Math.min(n - 1e-6, (Math.abs(s - s0) / reach) * n), i = Math.floor(f), h = (r: (typeof rows)[0]) => { const c = Math.min(5.999, Math.max(0, ((o - r.O[0]) / (r.O[6] - r.O[0])) * 6)), j = Math.floor(c); return r.H[j] + (r.H[j + 1] - r.H[j]) * (c - j); }; return h(rows[i]) + (h(rows[i + 1]) - h(rows[i])) * (f - i); }
+    const [x, z] = spot(w, s, o), T = top(w, s); let y: number | undefined; W.chunkAt(x, z)?.decks?.each(x, z, (h) => { if (Math.abs(h - T) < 0.5 && !(h < y!)) y = h; }); return y ?? T;
+  };
+  for (const { at: V, kind, gap = 0.28 } of w.lines ?? []) for (const [d, dash] of kind === 'double' ? [[-0.15, 0], [0.15, 0]] : kind === 'turn' ? [[0, 0], [gap, 1]] : [[0, kind === 'dash' ? 1 : 0]]) {
+    const col = kind === 'double' || kind === 'turn' ? C.PAINT_YELLOW : C.PAINT_WHITE, [s0, s1] = [V[0][0], V[V.length - 1][0]], [on, all] = dash ? [3, 9] : [1.6, 1.6];
+    for (let s = s0; s < s1 - 0.05; s += all) { const e = Math.min(s1, s + on), v = (s: number, u: number) => { const o = at(V, s, 1) + d + u; return top3(s, o, road(s, o) + 0.008); }; if (dash) { const m = (s + e) / 2; L.quad(v(s, -0.06), v(s, 0.06), v(m, 0.06), v(m, -0.06), col); L.quad(v(m, -0.06), v(m, 0.06), v(e, 0.06), v(e, -0.06), col); } else L.quad(v(s, -0.06), v(s, 0.06), v(e, 0.06), v(e, -0.06), col); }
   }
-  P.done();
+  P.done(); L.done(true);
 }

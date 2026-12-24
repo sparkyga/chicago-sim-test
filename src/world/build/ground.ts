@@ -127,6 +127,7 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null): G
     }
     for (let i = 0; i < de; i++) {
       const [ax, az, bx, bz] = [dex[i * 4] * q, dex[i * 4 + 1] * q, dex[i * 4 + 2] * q, dex[i * 4 + 3] * q], ya = dez[i * 2] * 0.01, yb = dez[i * 2 + 1] * 0.01;
+      if (dek[i] === 0 && ((ax === bx && (ax < 0.01 || ax > size - 0.01)) || (az === bz && (az < 0.01 || az > size - 0.01)))) continue; // the slab goes on in the next chunk
       const l = Math.hypot(bx - ax, bz - az) || 1, on = D ? rise((ax + bx) / 2 + ((bz - az) / l) * 0.2, (az + bz) / 2 - ((bx - ax) / l) * 0.2, (ya + yb) / 2) : -1;
       const th = dek[i] ? det[i] * 0.1 : 0.35, up = dek[i] === 2 ? 0.86 : on < 0 ? CURB_H : on;
       face(ax, az, bx, bz, ya - th, yb - th, ya + up, yb + up, 1, dek[i] === 4 ? C.DECK : C.WALL);
