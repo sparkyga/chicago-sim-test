@@ -33,7 +33,7 @@ export function stones(g: Game, kit: Kit) {
   const W = g.world, P = g.player, scene = g.stage.scene, rings = new Rings(), trail = new Trail(), waves = new Swell(), ducks = new Map<string, Ducks>();
   let shown: Many | null = null;
   scene.add(rings.mesh);
-  const spots = PILES.map((p) => { const [x, z] = at(p, -0.6, 0.35), [lx, lz] = at(p, 9, 0); return { name: p.name, x, z, look: [lx, lz] as [number, number] }; }), first = spots[PILES.findIndex((p) => p.id === 'lagoon')];
+  const spots = PILES.map((p) => { const [x, z] = p.from ?? at(p, -0.6, 0.35), [lx, lz] = at(p, 9, 0); return { name: p.name, x, z, look: [lx, lz] as [number, number] }; }), first = spots[PILES.findIndex((p) => p.id === 'lagoon')];
   g.games.add({ id: 'skips', name: 'Skipping stones', say, x: first.x, z: first.z, look: first.look, spots, medals: [12, 20, 28], top: 34 });
   for (const p of PILES) g.sites.add({ id: `stones:${p.id}`, x: p.x, z: p.z, r: 100, build: () => { const b = buildPile(g, p); if (b.ducks) ducks.set(p.id, b.ducks); return { ...b, dispose: () => { ducks.delete(p.id); b.ducks?.dispose(); b.dispose?.(); } }; } });
   const frozen = (p: Pile) => { const [x, z] = at(p, 7, 0); return iceAt(x, z) !== null; };

@@ -17,6 +17,8 @@ export interface Pile {
   id: string; name: string; x: number; z: number; a: number;
   /** Height above which nobody stands, where a boardwalk lies over the ground. */
   top?: number;
+  /** Where a jump from the journal ends, if not right behind the pile: here at the landward end of a deck, which is higher than the shore. */
+  from?: [number, number];
   /** How far one may turn to the left and to the right, degrees. */
   room?: [number, number];
   /** A little cairn that can be seen from the path: toward the water, to the right, size. And the lantern beside it. */
@@ -31,11 +33,11 @@ export interface Pile {
 }
 export const PILES: Pile[] = [
   { id: 'beach', name: 'North Avenue Beach', x: 1855.4, z: 158.7, a: 38 * D, cairn: [-0.45, 2.05, 1], lamp: [-0.1, 1.72], log: true },
-  { id: 'hook', name: 'North Avenue pier, lake side', x: 2440, z: 569, a: 16 * D, top: 2.9, room: [14, 20], cairn: [-1, 1.7, 1], lamp: [-0.72, 1.45] },
+  { id: 'hook', name: 'North Avenue pier, lake side', x: 2440, z: 568.66, a: 16 * D, top: 2.9, room: [14, 20], cairn: [-1, 1.7, 1], lamp: [-0.72, 1.45] },
   { id: 'inside', name: 'North Avenue pier, harbor side', x: 2429.06, z: 586.26, a: -104 * D, room: [38, 17], cairn: [1.7, 2.3, 1], lamp: [1.35, 1.85], calm: 0.12 },
   { id: 'rocks', name: 'Belmont Rocks', x: 1361.2, z: -2153.9, a: 16 * D, cairn: [-0.7, 1.75, 1], lamp: [-0.45, 1.45] },
   { id: 'lagoon', name: 'South Lagoon', x: 1588.7, z: -100.1, a: 8 * D, cairn: [-1.75, 1.25, 1], lamp: [-1.4, 1.2] },
-  { id: 'south', name: 'South Pond', x: 1552, z: 315.5, a: -115 * D, top: 4.3, room: [23, 28], cairn: [-0.3, 1.5, 1], lamp: [-0.55, 1.25], ducks: [[13, -5.6, 1.4], [20, 6, 1.2], [25, -1.6, 3.2], [37, 6.5, 1.8], [43, -7, 1.6]] },
+  { id: 'south', name: 'South Pond', x: 1552, z: 315.5, a: -115 * D, top: 4.3, from: [1557, 316.4], room: [23, 28], cairn: [-0.3, 1.5, 1], lamp: [-0.55, 1.25], ducks: [[13, -5.6, 1.4], [20, 6, 1.2], [25, -1.6, 3.2], [37, 6.5, 1.8], [43, -7, 1.6]] },
   { id: 'river', name: 'River by Hamlin Park', x: -2748.5, z: -1530.3, a: 238 * D, room: [36, 36], cairn: [-0.5, 1.75, 1.2], lamp: [-0.2, 1.45] },
   { id: 'mile', name: 'Wild Mile', x: -157, z: 1471.5, a: -163 * D, room: [30, 23], cairn: [-0.15, 1.6, 1], lamp: [-0.42, 1.38], calm: 0.05, wall: true },
   { id: 'north', name: 'North Pond', x: 971.5, z: -995.5, a: -30 * D, cairn: [-1.2, 1.2, 1], lamp: [-0.9, 1.1] },
