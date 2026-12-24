@@ -209,7 +209,7 @@ export class Vehicle {
         const near = Math.hypot(S[0] - this.x, S[1] - this.z) < 4 && this.floats(S[0], S[1], S[2]), yaw = this.yaw;
         if (near) {
           // But the push to the side stays, however small: a hull that hangs on a corner by some millimetres would hang there for good.
-          if ((px || pz) && this.floats(S[0] + px, S[1] + pz, S[2])) { S[0] += px; S[1] += pz; }
+          if ((px || pz) && this.fits(S[0] + px, S[1] + pz, S[2]) !== null) { S[0] += px; S[1] += pz; }
           [this.x, this.z, this.yaw] = S; if (this.floats(S[0], S[1], S[2] + (yaw - S[2]) * 0.3)) this.yaw = S[2] + (yaw - S[2]) * 0.3; const k = Math.exp(-9 * h); this.vx *= k; this.vz *= k;
         }
       } else { S[0] = this.x; S[1] = this.z; S[2] = this.yaw; }

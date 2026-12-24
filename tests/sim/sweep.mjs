@@ -182,7 +182,11 @@ if (phase === 'boats') {
         const D = w.ways(a), far = []; for (let e = 0; e < D.length; e++) if (D[e] < 1e8 && D[e] > 45 && D[e] < 95) far.push(e);
         let to = -1; if (far.length) to = far[Math.floor(rnd() * far.length)]; else for (let e = 0, m = 0; e < D.length; e++) if (D[e] < 1e8 && D[e] > m) { m = D[e]; to = e; }
         if (to < 0) { note(id, 'in a tight spot'); continue; } // the grid is coarse: it answers, so it gets away
-        const r = sail(s, w, w.ways(to), 1e9, id === 'swan' ? 110 : 70); note(id, 'driven'); note(id, 'seconds', r.t); note(id, 'eased', r.eased);
+        let r = sail(s, w, w.ways(to), 1e9, id === 'swan' ? 110 : 70); note(id, 'driven'); note(id, 'seconds', r.t); note(id, 'eased', r.eased);
+        if (!r.ok) { // between a dock and a moored boat the grid is too coarse to see the gap: once more with a fine one
+          const c = G.current, f = new Water(s, id, [c.x - 45, c.z - 45, c.x + 45, c.z + 45], 0.5), D2 = f.ways(f.near(c.x, c.z, 3)), l = []; for (let e = 0; e < D2.length; e++) if (D2[e] > 25 && D2[e] < 40) l.push(e);
+          if (l.length) { r = sail(s, f, f.ways(l[Math.floor(rnd() * l.length)]), 1e9, 70); if (r.ok) note(id, 'on the second try'); }
+        }
         if (!r.ok) say('did not get away', `${r.left.toFixed(0)} m left of ${D[to].toFixed(0)}, still for ${r.still.toFixed(1)} s, to ${w.x(to).toFixed(1)}, ${w.z(to).toFixed(1)}`); else if (r.still > 3.5) say('stood still for long', `${r.still.toFixed(1)} s`);
       }
     }

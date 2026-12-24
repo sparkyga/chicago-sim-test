@@ -6,31 +6,31 @@ const TURN = Math.PI * 2, norm = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 /** The water a boat of this kind can have its middle on, in a box: x0, z0, x1, z1. Everything in it must be loaded. */
 export class Water {
-  constructor(s, id, [x0, z0, x1, z1]) {
-    Object.assign(this, { W: s.world, x0, z0, nx: Math.ceil((x1 - x0) / GRID), nz: Math.ceil((z1 - z0) / GRID) });
+  constructor(s, id, [x0, z0, x1, z1], grid = GRID) {
+    Object.assign(this, { W: s.world, x0, z0, grid, nx: Math.ceil((x1 - x0) / grid), nz: Math.ceil((z1 - z0) / grid) });
     const v = new Vehicle(byId(id), s.world), W = s.world, d = v.def;
     this.free = new Uint8Array(this.nx * this.nz);
     for (let a = 0; a < this.free.length; a++) {
       const x = this.x(a), z = this.z(a);
-      if (!W.classAt(x, z) || !W.surface(x, z).water || !W.inPlay(x, z) || W.enclosed(x, z) || !v.afloat(x, z)) continue;
+      if (!W.classAt(x, z) || !W.surface(x, z).water || !(W.within ? W.within(x, z, 40) : W.inPlay(x, z)) || W.enclosed(x, z) || !v.afloat(x, z)) continue;
       const y = W.surface(x, z).y, p = W.collision.resolve(x, z, y - 0.4, y + d.h, d.r, 0);
       if (!p.hx && !p.hz) this.free[a] = 1;
     }
     v.dispose();
   }
-  x(a) { return this.x0 + ((a % this.nx) + 0.5) * GRID; }
-  z(a) { return this.z0 + (Math.floor(a / this.nx) + 0.5) * GRID; }
-  cell(x, z) { const i = Math.floor((x - this.x0) / GRID), j = Math.floor((z - this.z0) / GRID); return i < 0 || j < 0 || i >= this.nx || j >= this.nz ? -1 : j * this.nx + i; }
+  x(a) { return this.x0 + ((a % this.nx) + 0.5) * this.grid; }
+  z(a) { return this.z0 + (Math.floor(a / this.nx) + 0.5) * this.grid; }
+  cell(x, z) { const i = Math.floor((x - this.x0) / this.grid), j = Math.floor((z - this.z0) / this.grid); return i < 0 || j < 0 || i >= this.nx || j >= this.nz ? -1 : j * this.nx + i; }
   *next(a) { const i = a % this.nx; for (const [d, l] of [[1, 1], [-1, 1], [this.nx, 1], [-this.nx, 1], [this.nx + 1, 1.41], [this.nx - 1, 1.41], [1 - this.nx, 1.41], [-1 - this.nx, 1.41]]) { const b = a + d; if (b >= 0 && b < this.free.length && Math.abs((b % this.nx) - i) < 2) yield [b, l]; } }
   /** Metres by water from a place, first with room to spare on all sides, then through the narrows, as a careful skipper goes. */
   ways(from) {
     const D = new Float32Array(this.free.length).fill(1e9), q = [from]; D[from] = 0;
     const wide = (a) => this.free[a] && [...this.next(a)].every(([b]) => this.free[b]);
-    for (const ok of [wide, (a) => this.free[a]]) for (let h = 0; h < q.length; h++) for (const [b, l] of this.next(q[h])) if (D[b] > 1e8 && ok(b)) { D[b] = D[q[h]] + l * GRID; q.push(b); }
+    for (const ok of [wide, (a) => this.free[a]]) for (let h = 0; h < q.length; h++) for (const [b, l] of this.next(q[h])) if (D[b] > 1e8 && ok(b)) { D[b] = D[q[h]] + l * this.grid; q.push(b); }
     return D;
   }
   /** Nearest place that is free, within r metres. */
-  near(x, z, r = 9) { let b = -1, d = r; for (let v = -r; v <= r; v += GRID) for (let u = -r; u <= r; u += GRID) { const a = this.cell(x + u, z + v), e = Math.hypot(u, v); if (a >= 0 && this.free[a] && e < d) { d = e; b = a; } } return b; }
+  near(x, z, r = 9) { let b = -1, d = r; for (let v = -r; v <= r; v += this.grid) for (let u = -r; u <= r; u += this.grid) { const a = this.cell(x + u, z + v), e = Math.hypot(u, v); if (a >= 0 && this.free[a] && e < d) { d = e; b = a; } } return b; }
 }
 
 export const keys = (s, ...k) => { for (const c of ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyC', 'Space', 'ShiftLeft']) s.input.set(c, k.includes(c)); };
@@ -47,13 +47,16 @@ export function answers(s) {
 /** Drive the boat one is in by water to where `D` is zero, or until so many metres of the way are done. Careful, but with nothing a player does not have: throttle and rudder. */
 export function sail(s, w, D, far = 1e9, limit = 60) {
   const v = s.garage.current, at = () => { const a = w.cell(v.x, v.z); return a >= 0 && D[a] < 1e8 ? a : w.near(v.x, v.z, 6); };
-  let a0 = at(), t = 0, still = 0, worst = 0, mark = [v.x, v.z, v.yaw], eased = 0, turn = 0;
+  let a0 = at(), t = 0, still = 0, worst = 0, mark = [v.x, v.z, v.yaw], eased = 0, turn = 0, best = 1e9, since = 0, back = 0, side = 1;
   const d0 = a0 < 0 ? 1e9 : D[a0];
   while (t < limit) {
     let a = at();
     if (a >= 0 && (D[a] < 7 || D[a] < d0 - far)) { keys(s); return { ok: true, t, still: worst, eased }; }
+    // No headway for a while: back out and turn, as anybody would. The grid is coarse and may lead over the tip of a dock.
+    if (a >= 0 && D[a] < best - 2) { best = D[a]; since = 0; } else if ((since += 0.1) > 8 && back <= 0) { back = 2.5; since = 0; side = -side; }
+    if (back > 0) { back -= 0.1; keys(s, 'KeyS', side > 0 ? 'KeyA' : 'KeyD'); s.run(0.1); t += 0.1; continue; }
     // Look some 9 m down the way.
-    for (let k = 0; k < 6 && a >= 0; k++) { let b = a; for (const [c] of w.next(a)) if (D[c] < D[b]) b = c; if (b === a) break; a = b; }
+    for (let k = 0; k < 9 / w.grid && a >= 0; k++) { let b = a; for (const [c] of w.next(a)) if (D[c] < D[b]) b = c; if (b === a) break; a = b; }
     const e = a < 0 ? 0 : norm(Math.atan2(v.x - w.x(a), v.z - w.z(a)) - v.yaw), k = [];
     if (Math.abs(e) < 0.6) turn = 0; else if (!turn || Math.abs(e) < 2) turn = Math.sign(e); // once round, not to and fro
     if (turn ? turn > 0 : e > 0.12) k.push('KeyA'); else if (turn ? turn < 0 : e < -0.12) k.push('KeyD');
