@@ -127,6 +127,8 @@ function bake(root: THREE.Object3D, into: { p: number[]; i: number[] }) {
   });
 }
 
+/** What a ghost is drawn in: one's own best run, and the pace of the next medal. Neither is a colour that water, buoys or gates have. */
+export const TINT = { best: 0x8a3ffc, gold: 0xff8a00 } as const;
 /** See-through, brighter toward its edges. Drawn twice: first only its depth, so that nothing shows through from the inside. */
 export class Shade {
   readonly root = new THREE.Group();
@@ -146,11 +148,12 @@ export class Shade {
     this.mat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, uniforms: { uCol: { value: new THREE.Color(color) }, uA: { value: 0 }, uNight: U.uNight },
       vertexShader: 'varying vec3 n, v; void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); n = normalMatrix * normal; v = -p.xyz; gl_Position = projectionMatrix * p; }',
-      fragmentShader: `uniform vec3 uCol; uniform float uA, uNight; varying vec3 n, v; void main() { float f = pow(1.0 - abs(dot(normalize(n), normalize(v))), 1.8); gl_FragColor = vec4(mix(uCol, vec3(1.0), 0.35 + 0.65 * f) * (1.0 - 0.25 * uNight), uA * (0.34 + 0.66 * f));
+      // By day a dark body with a bright rim, by night a bright one: water can be anything from white to black.
+      fragmentShader: `uniform vec3 uCol; uniform float uA, uNight; varying vec3 n, v; void main() { float f = pow(1.0 - abs(dot(normalize(n), normalize(v))), 1.8); gl_FragColor = vec4(mix(uCol * mix(0.82, 1.25, uNight), mix(uCol, vec3(1.0), 0.72), f), uA * mix(0.55 + 0.45 * f, 1.0, smoothstep(14.0, 34.0, length(v)))); // from afar there is not enough of it to look through
         #include <colorspace_fragment>
       }`,
     });
-    const deep = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false })), skin = new THREE.Mesh(g, this.mat);
+    const deep = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true /* or it would be drawn before the wake and punch holes in it */ })), skin = new THREE.Mesh(g, this.mat);
     deep.renderOrder = 8; skin.renderOrder = 9;
     this.root.add(deep, skin);
     this.root.rotation.order = 'YZX';
@@ -164,7 +167,7 @@ export class Shade {
   }
 
   /** `away` is how far it is from the camera: right beside it there would be nothing else to see. */
-  show(p: Spot, away: number, alpha = 0.62) {
+  show(p: Spot, away: number, alpha = 0.95) {
     const a = alpha * Math.max(0, Math.min(1, (away - 5) / 9)), R = this.root;
     R.visible = a > 0.01;
     this.mat.uniforms.uA.value = a;

@@ -7,7 +7,8 @@
 .racebar { position: relative; width: calc(100% - 8px); height: 5px; margin-top: -3px; border-radius: 3px; background: #17252f8c; }
 .racebar i { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .racebar i::before { content: ''; position: absolute; left: -5px; top: -3px; width: 11px; height: 11px; border-radius: 50%; background: var(--flag-red); box-shadow: 0 0 0 2px var(--paper); }
-.racebar .other::before { background: #7fd0f5; box-shadow: 0 0 0 1.5px #17252fcc; }
+.racebar .other::before { background: #b98cff; box-shadow: 0 0 0 1.5px #17252fcc; }
+.racebar .other.gold::before { background: #ffab2e; }
 .racesplit { display: flex; align-items: baseline; gap: 10px; background: #17252fe6; border-radius: 5px; padding: 5px 13px 3px; }
 .racesplit b { font: 800 27px/1 var(--display); font-variant-numeric: tabular-nums; }
 .racesplit small { font-weight: 600; font-size: 15px; color: var(--paper); white-space: nowrap; }
@@ -86,10 +87,13 @@
 .is-touch .racecard kbd { display: none; }
 .is-touch .racewho button { min-height: 40px; align-items: center; padding: 5px 12px 3px; }
 .is-touch .racearrow { padding: 0 8px; top: 36%; }
-@media (orientation: portrait) { .is-touch.racing .topkeys { margin-top: 52px; } .is-touch.racing .race { left: auto; right: calc(10px + env(safe-area-inset-right)); transform: none; } .is-touch .racearrow { top: 40%; } }
+@media (orientation: portrait) and (max-height: 740px) { .is-touch .hud:has(.racecard:not([hidden])) .mid { bottom: calc(14px + env(safe-area-inset-bottom)); } }
+@media (orientation: portrait) and (max-width: 420px) { .is-touch .racehead { gap: 10px; } .is-touch .racehead canvas { width: 92px; height: 69px; } }
+@media (orientation: portrait) { .is-touch .racewho > span { flex: 0 0 100%; } .is-touch.racing .topkeys { margin-top: 52px; } .is-touch.racing .race { left: auto; right: calc(10px + env(safe-area-inset-right)); transform: none; } .is-touch .racearrow { top: 40%; } }
 @media (orientation: landscape) and (max-height: 480px) {
   .is-touch .racelights { top: max(34%, 122px); }
-  .is-touch .racecard { display: grid; grid-template-columns: 1fr; gap: 5px; }
+  .is-touch .racecard { display: grid; grid-template-columns: 1fr; gap: 5px; width: min(540px, calc(100vw - 190px)); max-height: calc(100vh - 20px); }
+  .is-touch .racehead > div { gap: 4px; }
   .is-touch .racehead canvas { width: 92px; height: 69px; }
   .is-touch .racecard .answers { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
   .is-touch .racecard .answers .leave { align-self: center; }

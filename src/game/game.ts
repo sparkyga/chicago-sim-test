@@ -34,6 +34,7 @@ import { Locals } from './locals';
 import { KEYS, Progress } from './progress';
 import { Quests } from './quests';
 import { Races } from './race';
+import { ramp } from './race/bumps';
 import { Sites } from './sites';
 import { Tutorial } from './tutorial';
 import { VEHICLES, type Def } from './vehicles';
@@ -550,7 +551,7 @@ export class Game {
   }
 
   /** How far the view behind a boat hangs back in a turn, and how much it leans. */
-  private sway = 0; private heel = 0;
+  private sway = 0; private heel = 0; private hoist = 0;
   private view(dt: number, zoom: boolean) {
     if (this.studio !== null) { this.portrait(); return; }
     if (this.act?.view?.(dt, this.stage.camera)) { this.hud.dot(false); this.avatar.ghost('none'); return; }
@@ -576,6 +577,7 @@ export class Game {
       const H = v.hull, k = 1 - Math.exp(-6 * dt), D = v.def;
       this.sway += (Math.max(-0.2, Math.min(0.2, H.w * 0.15)) - this.sway) * k; this.heel += ((STILL ? 0 : -v.roll * 0.09) - this.heel) * k;
       rig.third(dt, v.x, v.y * 0.4 + W.surface(v.x, v.z).y * 0.6 + D.cam[1], v.z, P.yaw - this.sway, P.pitch, D.cam[0] * (0.92 + 0.3 * Math.min(1.1, Math.abs(v.speed) / D.fast)), 0, this.heel);
+      if (H.over) { const c = stage.camera.position, up = W.surface(c.x, c.z).y + ramp(H.over, c.x, c.z)[0] + 1.1 - c.y; this.hoist = Math.max(up, this.hoist * Math.exp(-3 * dt), 0); c.y += this.hoist; } // over a ramp, not through it
     } else if (v && !pack) rig.third(dt, v.x, v.y + v.def.cam[1], v.z, P.yaw, P.pitch, v.def.cam[0]);
     else rig.third(dt, P.x, P.eyeY - EYE + 1.55, P.z, P.yaw, P.pitch, pack ? 4.8 : 3.4, 0.32);
   }

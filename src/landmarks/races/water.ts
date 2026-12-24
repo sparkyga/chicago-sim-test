@@ -56,7 +56,7 @@ const oval: Course = {
 /** Buoys at the ends of lanes 32 m apart: at full speed and by wheel alone the boat needs 60 m to come round. Whoever slows down gets there, too. */
 const hairpins: Course = {
   id: 'hairpins', name: 'Four hairpins', kind: 'water', rides: ['boat'], laps: 2, w: 20, sea: 4,
-  line: 'Off the mouth of Diversey Harbor. Turn the wheel and hold Space: the stern swings round and the boat slides about the buoy.',
+  line: 'Buoys off Diversey Harbor, too tight for the wheel alone. Turn in and hold Slide: the stern swings round.',
   at: before(STANDS.hairpins),
   start: { x: 1704, z: -1328, yaw: E },
   gates: [

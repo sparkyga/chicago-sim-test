@@ -354,7 +354,8 @@ export class Garage {
     audio.loop('rotor', kind === 'rotor' ? 0.20 + 0.10 * t : 0, 0.9 + 0.2 * t);
     audio.loop('hover', kind === 'hover' ? 0.10 + 0.14 * t : 0, 0.75 + 0.5 * t);
     audio.loop('hum', kind === 'hum' ? 0.35 + 0.35 * t : 0, 0.8 + 0.7 * s);
-    audio.loop('water', v?.def.kind === 'water' ? (v.grounded ? 0.03 + 0.2 * s + 0.14 * (H?.load ?? 0) : 0.03) : this.player.swimming ? 0.03 : 0, 0.8 + 0.4 * s);
+    // Small waves lift the hull all the time. Only a real jump makes the water quiet.
+    audio.loop('water', H ? 0.03 + (0.2 * s + 0.14 * H.load) * Math.max(0.12, 1 - Math.max(0, H.air - 0.12) * 5) : this.player.swimming ? 0.03 : 0, 0.8 + 0.4 * s);
     audio.loop('wind', Math.min(0.22, Math.max(0, Math.hypot(this.player.vx, this.player.vz, this.player.vy) - 9) * 0.006), 0.8 + s * 0.5);
   }
 
