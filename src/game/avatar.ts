@@ -214,6 +214,13 @@ export class Avatar {
   }
   private half: [number, number] = [0.35, 0.35];
 
+  /** Do in this picture what another figure does, down to the fingers and the eyelids. Its `root` belongs to whoever calls this. */
+  mimic(o: Avatar, dt: number) {
+    const F = this.figure, f = o.figure; this.clock += dt; this.step = dt; this.turnTo('mimic');
+    this.body.copy(o.body); this.blended(dt);
+    F.bend.more.set(f.bend.more); this.grips.set(o.grips); this.points.set(o.points); this.thumbs.set(o.thumbs); this.flaps.set(o.flaps); F.shut = f.shut; F.set(this.body);
+  }
+
   /** Doing something else than before? Then the limbs find their way instead of jumping. */
   private turnTo(what: unknown) { if (what === this.doing) return false; if (this.doing) this.change(typeof what === 'string' ? 0.22 : 0.28); this.doing = what; return true; }
 

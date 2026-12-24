@@ -48,7 +48,7 @@ async function boot() {
     const [man, atlas] = await Promise.all([loadManifest(BASE), Atlas.load(BASE)]);
     const world = new World(man, BASE, settings.viewRadius), live = new Live();
     stage.scene.add(world.root);
-    stage.before.push((cam, reach) => world.view(cam, stage.air.yearday, reach, stage.renderer.domElement.height));
+    stage.before.push((cam, reach) => { const q = stage.conditions; world.halos.update(Math.min(1, Math.max(q.rain * 0.55, q.snow * 0.7, Math.min(1, 700 / q.visibility)))); world.view(cam, stage.air.yearday, reach, stage.renderer.domElement.height); });
     const game = new Game(world, atlas, live, stage, input, hud, settings, store), player = game.player;
     // Hand-built places wait for their programs only where the browser can say when it is done. Asking the others (Firefox) would mean waiting for them.
     // The walls of the houses are begun early everywhere, while the map is still on its way.
@@ -227,7 +227,7 @@ async function boot() {
       started = true;
       if (fresh) { const to = link && back ? last : SPAWN; game.goTo(to.x, to.z, { yaw: to.yaw }); }
       play();
-      if (!store.data.tutorial) game.tutorial.begin();
+      if (!store.data.tutorial) game.tutorial.begin(); else game.progress.welcome();
     };
     game.menu = (t, section) => { menu.open(t, section); };
     game.photo = () => { booth.asked = true; };

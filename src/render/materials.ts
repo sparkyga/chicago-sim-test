@@ -44,6 +44,8 @@ export const U = {
   /** The horizon on the side of the sun, and which side that is, also when it is below the horizon. */
   uSkyWarm: { value: color(0xf2f0de) },
   uDawn: { value: new THREE.Vector2(1, 0) },
+  /** The lake over sand, what stands on the banks of ponds and shows in them, rain that falls on water and in puddles (0 to 1), and mist that lies on the water in the morning. */
+  uShoal: { value: color(0x86bcbc) }, uBank: { value: color(0x4a6b3a) }, uRain: { value: 0 }, uMist: { value: 0 },
   /** Last touch on the colours of everything outdoors: added to the middle tones, black and white stay as they are. */
   uTone: { value: new THREE.Vector3() },
   /** Fog start (m) and density (1/m). */
@@ -193,7 +195,16 @@ export function groundMaterial() {
         c = mix(c, uPal[14] * (0.45 + 0.4 * r.b), smoothstep(0.42, 0.62, r.g) * (0.25 + 0.45 * uGreen));
       } else c *= 0.92 + 0.1 * vnoise(vec2(w.x + w.y, vWP.y) * 1.7);
       gSky = skyOver(k, lies, wide);
+      bool hard_ = !soft(k) && k != 16 && k != 17; float shop = hard_ ? wide.z : 0.0; vec3 shine = vec3(0.0);
+      if (uWet > 0.02 && hard_ && n.y > 0.5 && gDry < 0.2) {
+        float low = nB.g * 0.55 + nA.b * 0.27 + nB.b * 0.18, pool = smoothstep(0.640, 0.655, low + (roadway(k) ? 0.06 * (1.0 - smoothstep(0.2, 1.4, lies.x)) : -0.015)) * smoothstep(0.35, 0.9, uWet) * (1.0 - uSnow);
+        vec2 tilt = vec2(nF.b - 0.5, nF.g - 0.5) * 0.10 * (1.0 - pool); float rings = 0.0;
+        if (uRain > 0.0 && px < 0.06) { vec2 r = rainRings(w, 0.36); rings = r.x * pool; tilt += r.y * 0.05 * pool; }
+        shine = mirrored(w, V, mix(0.30, 1.0, pool), shop, 0.35 + 0.65 * smoothstep(1.0, 9.0, lies.w), tilt) * uWet * (1.0 - 0.8 * uSnow) + uSkyLow * rings * 0.30;
+        c *= 1.0 - 0.45 * pool * uWet;
+      }
       diffuseColor.rgb = groundSnow(c, k, n, w, px, lies, wide, nA, nB, nF, hold, bump);`,
+    glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, max(vWP.y - 9.0, 0.0)) + shine + diffuseColor.rgb * SHOP * (shop * uNight * clamp(uLitP * 2.0, 0.2, 1.0) * (1.0 - gDry) * 0.85);',
   });
 }
 
@@ -273,22 +284,29 @@ vec2 rimIce(vec2 w, float sh, float wide, float dist) {
   }
   return vec2(lie, white);
 }
+uniform vec3 uShoal, uBank; uniform float uMist;
 vec2 gSlope = vec2(0.0); float gCrest = 0.0; // more slope and foam than the wind makes: rollers
 void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
   vec3 ax = k == 27 ? auxAt(w) : vec3(0.0);
   vec2 gu = (w - uGrid.xy) / (uGrid.z * uGrid.w);
   if (gu.x > 0.995 || gu.x < 0.005 || gu.y < 0.005 || gu.y > 0.995) ax.yz = vec2(60.0, 1.0); // past the map edge it is all open lake
-  float sp = length(uWind), open = ax.z, amp = k == 27 ? (uWaves < 0.0 ? clamp(0.25 + sp * 0.09, 0.25, 1.1) : clamp(0.28 + uWaves * 0.16, 0.28, 1.15)) * mix(0.42, 1.0, open) : 0.16 + sp * 0.02, t = uTime;
+  float sp = length(uWind), open = ax.z, amp = k == 27 ? (uWaves < 0.0 ? clamp(0.25 + sp * 0.09, 0.25, 1.1) : clamp(0.28 + uWaves * 0.16, 0.28, 1.15)) * mix(0.42, 1.0, open) : 0.10 + sp * 0.02, t = uTime;
   vec2 wd = uWind / max(sp, 0.01), sd = vec2(-wd.y, wd.x);
   vec2 q = vec2(dot(w, wd), dot(w, sd));
-  // Three wave trains; each fades out once it is finer than the pixels.
+  // Gusts run over the water: ruffled and darker where they are, smooth between them.
+  float ruffle = smoothstep(0.35, 0.72, vnoise(vec2(q.x * 0.013 - t * 0.10, q.y * 0.026)));
+  amp *= mix(0.62, 1.25, ruffle);
+  // Three wave trains; each fades out once it is finer than the pixels. The noise that bends one makes the crests of the next short, or they would be stripes from shore to shore.
   vec2 g = vec2(0.0);
-  float a1 = q.x * 0.42 - t * 1.5 + 1.6 * vnoise(q * 0.09), a2 = q.x * 1.25 + q.y * 0.5 - t * 2.6 + 2.0 * vnoise(q * 0.33 + 9.0), a3 = q.x * 3.1 - q.y * 1.9 - t * 4.2 + 2.0 * vnoise(q * 0.9);
+  float b1 = vnoise(q * vec2(0.10, 0.06)), b2 = vnoise(q * 0.31 + 9.0), b3 = vnoise(q * 0.9);
+  float a1 = q.x * 0.42 + q.y * 0.07 - t * 1.5 + 2.2 * b1, a2 = q.x * 1.15 + q.y * 0.66 - t * 2.6 + 2.4 * b2, a3 = q.x * 2.7 - q.y * 2.3 - t * 4.2 + 2.0 * b3;
   vec3 see = 1.0 - smoothstep(vec3(0.6), vec3(2.2), fwidth(vec3(a1, a2, a3))); // or they would draw rings on the lake
-  g += vec2(1.0, 0.18) * cos(a1) * 0.10 * see.x / (1.0 + dist * dist * 2e-6);
-  g += vec2(0.9, 0.4) * cos(a2) * 0.085 * see.y / (1.0 + dist * dist * 6e-5);
-  g += vec2(0.8, -0.6) * cos(a3) * 0.07 * see.z / (1.0 + dist * dist * 6e-4);
+  g += vec2(1.0, 0.18) * cos(a1) * 0.17 * b2 * see.x / (1.0 + dist * dist * 2e-6);
+  g += vec2(0.87, 0.5) * cos(a2) * 0.15 * b3 * see.y / (1.0 + dist * dist * 6e-5);
+  g += vec2(0.76, -0.65) * cos(a3) * 0.12 * b1 * see.z / (1.0 + dist * dist * 6e-4);
   g = (g.x * wd + g.y * sd) * amp + gSlope;
+  float rings = 0.0;
+  if (uRain > 0.0 && dist < 34.0) { vec2 r = rainRings(w, 0.62); rings = r.x * (1.0 - smoothstep(12.0, 34.0, dist)); g += r.y * 0.10; }
   vec3 N = normalize(vec3(-g.x, 1.0, -g.y));
   float fr = 0.03 + 0.97 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
   fr = min(fr, 0.72);
@@ -298,26 +316,57 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
   vec3 deep = c;
   if (k == 27) {
     float sh = ax.y, bed = gu.x > 0.995 || gu.x < 0.005 || gu.y < 0.005 || gu.y > 0.995 ? 63.0 : 63.75 * texture(uAux, gu).a;
-    deep = mix(c, vec3(0.23, 0.50, 0.50), max(1.0 - smoothstep(2.0, 40.0, bed), 0.3 * (1.0 - smoothstep(1.0, 9.0, sh)))); // pale means shallow, and a little the light along a wall
+    c *= 1.0 - 0.15 * ruffle * open; deep = mix(c, uShoal, max(1.0 - smoothstep(2.0, 40.0, bed), 0.3 * (1.0 - smoothstep(1.0, 9.0, sh)))); // pale means shallow, and a little the light along a wall
     c = deep * (0.92 + 0.14 * vnoise(w * 0.011 + 3.0));
-    float lace = vnoise(w * 1.4 + t * 0.2), edge = sh + 2.5 * vnoise(w * 0.12);
-    float run = fract(edge / 11.0 + t * 0.075);
-    float foam = ((1.0 - smoothstep(0.5, 1.8, sh)) * 0.7 + smoothstep(0.90, 1.0, run) * (1.0 - smoothstep(8.0, 30.0, sh)) * amp) * smoothstep(0.2, 0.8, open);
-    foam = clamp(foam * smoothstep(0.25, 0.7, lace + 0.15), 0.0, 1.0);
-    foam += open * smoothstep(6.5, 13.0, sp) * smoothstep(0.80, 0.93, vnoise(q * vec2(0.35, 0.1) - vec2(t * 0.5, 0.0))) * smoothstep(0.45, 0.8, lace) * 0.8 / (1.0 + dist * 0.002);
+    float foam = 0.0;
+    if (sh < 30.0) { // Lines of foam run up the beach, sharp in front and torn behind; the last one spreads and sinks into the sand. Less along a wall than on sand.
+      float lace = vnoise(w * 1.4 + t * 0.2), edge = sh + 2.5 * vnoise(w * 0.12), sand = 1.0 - smoothstep(14.0, 34.0, bed);
+      float run = fract(edge / 11.0 + t * 0.075), near = 1.0 - smoothstep(6.0, 26.0, sh), wash = (2.6 + 1.6 * sin(t * 0.47 + (edge - sh) * 3.0)) * mix(0.42, 1.0, sand);
+      foam = ((1.0 - smoothstep(wash, wash + 0.5, sh)) * mix(0.55, 1.0, smoothstep(wash - 1.4, wash, sh)) + smoothstep(0.80, 0.97, run) * smoothstep(1.0, 0.98, run) * near * min(1.0, amp * 1.5) * smoothstep(0.62, 1.0, run + 0.5 * lace)) * max(smoothstep(0.2, 0.8, open), 0.8 * sand);
+      lace = lace * 0.55 + 0.45 * vnoise(w * 4.3 - t * 0.3); foam = smoothstep(0.0, 0.16, foam * 1.25 - 0.95 * (1.0 - lace) + 0.12) * min(1.0, foam * 2.0) * 0.92; // torn, not see-through
+    }
+    if (sp > 6.5) foam += open * smoothstep(6.5, 13.0, sp) * smoothstep(0.80, 0.93, vnoise(q * vec2(0.35, 0.1) - vec2(t * 0.5, 0.0))) * smoothstep(0.45, 0.8, vnoise(w * 1.4 + t * 0.2)) * 0.8 / (1.0 + dist * 0.002);
     foam = max(foam, clamp(gCrest, 0.0, 1.0));
     c = mix(c, vec3(0.86, 0.90, 0.90), foam);
     fr *= 1.0 - foam;
   } else c *= 0.9 + 0.2 * vnoise(w * 0.05);
+  // What a pond or the river mirrors low down is not the bright horizon but the trees on the far bank.
+  vec3 sky = skyAt(R);
+  if (k != 27 && R.y < 0.40) {
+    vec2 a = normalize(R.xz + 1e-4);
+    #ifdef LITE
+      float top = 0.15 + 0.16 * vnoise(a * 4.0 + 9.0 + w * 0.004), tone = 0.95;
+    #else
+      float top = 0.13 + 0.16 * vnoise(a * 4.0 + 9.0 + w * 0.004) + 0.05 * vnoise(a * 17.0 + 40.0), tone = 0.7 + 0.5 * vnoise(a * 25.0 + 60.0 + R.y * 30.0);
+    #endif
+    sky = mix(sky, uBank * tone, 0.85 * smoothstep(top + 0.03, top - 0.03, R.y));
+  }
   float open_ = 1.0;
   if (uIce > 0.0 && k != 28) {
     float sh = k == 27 ? ax.y : texture(uAux, gu).g * 63.75;
     if (sh < 28.0) { vec2 ice = rimIce(w, sh, k == 27 ? mix(3.5, 11.0, open) : 4.2, dist); c = mix(c, mix(vec3(0.27, 0.36, 0.41), vec3(0.88, 0.92, 0.98), ice.y * (k == 27 ? 1.0 : smoothstep(3.4, 0.8, sh) * 0.75 + 0.25)), ice.x); open_ = 1.0 - ice.x; fr *= 1.0 - 0.85 * ice.x; }
   }
   c *= 1.0 - fr;
-  glow += skyAt(R) * fr;
+  glow += sky * fr;
   float s = max(dot(R, uSunDir), 0.0);
-  glow += uSunCol * (pow(s, 220.0) * 1.6 + pow(s, 24.0) * 0.10) * open_;
+  glow += uSunCol * (pow(s, 220.0) * 1.1 + pow(s, 24.0) * 0.10) * open_;
+  // Glitter toward the sun: single facets that flash up, as large as a few pixels at any distance.
+  if (uSunCol.r > 0.02) {
+    vec3 F = normalize(vec3(-V.x, V.y + 0.02, -V.z)); vec2 e = normalize(F.xz + 1e-4), u = uSunDir.xz / max(length(uSunDir.xz), 0.01);
+    float way = pow(max(dot(e, u), 0.0), 26.0) * smoothstep(0.75, 0.05, abs(F.y - uSunDir.y)) * open_;
+    if (way > 0.02) {
+      float px = max(length(fwidth(w)) * 0.7, 0.05), size = exp2(ceil(log2(px * 2.0))); vec2 c2 = vec2(dot(w, u) * 1.3, dot(w, vec2(-u.y, u.x)) * 0.8) / size, i = floor(c2), f = abs(fract(c2) - 0.5);
+      float r = h21(i), on = sin(t * (1.6 + 2.0 * r) + r * 90.0);
+      glow += uSunCol * 1.5 * smoothstep(0.99 - 0.45 * way * (0.15 + amp), 1.0, on) * way * smoothstep(0.5, 0.25, f.x + f.y);
+    }
+  }
+  glow += uSkyLow * rings * 0.40;
+  if (uMist > 0.0) { float m = uMist * smoothstep(0.35, 0.75, vnoise(w * 0.020 + vec2(t * 0.03, 0.0)) * 0.65 + vnoise(w * 0.07 - vec2(0.0, t * 0.05)) * 0.35) * smoothstep(6.0, 70.0, dist) * 0.75; c *= 1.0 - m; glow = mix(glow, mix(uSkyLow, uSkyWarm, 0.5) * 0.92, m); }
+  // The city draws strokes of light toward whoever is out on the lake.
+  if (uNight > 0.0 && k == 27 && V.y < 0.30) {
+    vec2 e = normalize(-V.xz + 1e-4); float town = smoothstep(-0.1, 0.7, dot(e, vec2(-0.87, 0.5)));
+    if (town > 0.0) { float a = atan(e.y, e.x) * 70.0 + 1.2 * g.x * 6.0, r = h11(floor(a) + 300.0), x = abs(fract(a) - 0.5); glow += mix(AMBER, vec3(0.95, 0.90, 0.80), fract(r * 7.0)) * uNight * uLitP * town * open_ * (1.0 - hazeTo(900.0)) * step(0.45, r) * r * smoothstep(0.42, 0.08, x) * smoothstep(0.02 + 0.28 * r * r, 0.0, V.y) * (0.35 + 0.65 * smoothstep(-0.3, 0.6, cos(a2 + 2.0 * b3))) * 0.55; }
+  }
   // Street lamps along the shore leave streaks in the water.
   if (uNight > 0.0) glow += LAMP * uNight * fr * 1.6 * auxAt(w - V.xz * (5.0 + 14.0 * mix(0.6, abs(sin(a2)), see.y))).x;
   if (blue_ > 0.0) glow += vec3(0.012, 0.045, 0.085) * uNight * blue_ * (0.7 + 0.6 * vnoise(w * 0.05 + uTime * 0.05)); // it glows a little by itself

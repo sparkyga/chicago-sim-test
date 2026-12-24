@@ -51,11 +51,12 @@ export const FRAMES = {
   shepherd: { tall: 0.66, long: 0.46, wide: 0.12, walk: 1.2, run: 7.0, pin: [-0.29, 0.49], hound: true, how: { ...dog, trot: 1.6, gallop: 3.7, narrow: 0.3 } },
   beagle: { tall: 0.40, long: 0.29, wide: 0.085, walk: 1.0, run: 5.0, pin: [-0.17, 0.31], hound: true, how: { ...dog, trot: 1.3, gallop: 3.0, quick: 1.06, tail: 0.55, busy: 1.4 } },
   terrier: { tall: 0.36, long: 0.25, wide: 0.08, walk: 1.0, run: 4.6, pin: [-0.15, 0.28], hound: true, how: { ...dog, trot: 1.15, gallop: 2.8, quick: 1.06, tail: 0.75, busy: 1.7 } },
+  cat: { tall: 0.27, long: 0.20, wide: 0.055, walk: 0.5, run: 4.0, pin: [-0.13, 0.22], how: { ...dog, trot: 0.95, gallop: 2.2, narrow: 0.92, low: 0.55, crouch: 0.05, sway: 0.16, roll: 0.05, blade: 1.3, lift: [0.13, 0.1], nod: [0.02, 0.05], swish: 0.35, busy: 0.4, stoop: 0 } },
 } satisfies Record<string, Frame>;
 
 /** Number of the first look of every kind, in the order the tables are built (see looks.ts). */
-const COUNT: Record<KindId, number> = { pigeon: 4, gull: 2, goose: 1, mallard: 3, sparrow: 1, cardinal: 1, monarch: 1, squirrel: 2, rabbit: 1, rat: 1, coyote: 1, labrador: 3, shepherd: 1, beagle: 1, terrier: 2 };
+const COUNT: Record<KindId, number> = { pigeon: 4, gull: 2, goose: 1, mallard: 3, sparrow: 1, cardinal: 1, monarch: 1, squirrel: 2, rabbit: 1, rat: 1, coyote: 1, labrador: 3, shepherd: 1, beagle: 1, terrier: 2, cat: 1 };
 const number = (kinds: KindId[]) => { let n = 0; return kinds.map((k) => { const at = n; n += COUNT[k]; return [k, at] as const; }); };
 /** Four-legged ones are counted from a hundred here, and from nought in their own table. */
 export const BEAST = 100;
-export const LOOKS = Object.fromEntries([...number(['pigeon', 'gull', 'goose', 'mallard', 'sparrow', 'cardinal', 'monarch']), ...number(['squirrel', 'rabbit', 'rat', 'coyote', 'labrador', 'shepherd', 'beagle', 'terrier']).map(([k, n]) => [k, n + BEAST] as const)]) as Record<KindId, number>;
+export const LOOKS = Object.fromEntries([...number(['pigeon', 'gull', 'goose', 'mallard', 'sparrow', 'cardinal', 'monarch']), ...number(['squirrel', 'rabbit', 'rat', 'coyote', 'labrador', 'shepherd', 'beagle', 'terrier', 'cat']).map(([k, n]) => [k, n + BEAST] as const)]) as Record<KindId, number>;
