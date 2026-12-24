@@ -1,4 +1,4 @@
-import { Vector3 } from 'three';
+import { type Object3D, Vector3 } from 'three';
 import './ui/style.css';
 import { audio } from './core/audio';
 import { Input } from './core/input';
@@ -40,8 +40,11 @@ async function boot() {
     const world = new World(man, BASE, settings.viewRadius), live = new Live();
     stage.scene.add(world.root);
     const game = new Game(world, atlas, live, stage, input, hud, settings, store), player = game.player;
-    // Only where the browser can say when it is done. Asking the others would mean waiting for them.
-    if (stage.renderer.getContext().getExtension('KHR_parallel_shader_compile')) game.sites.warm = world.warm = (o) => stage.renderer.compileAsync(o, stage.camera, stage.scene);
+    // Hand-built places wait for their programs only where the browser can say when it is done. Asking the others (Firefox) would mean waiting for them.
+    // The walls of the houses are begun early everywhere, while the map is still on its way.
+    const warm = (o: Object3D) => stage.renderer.compileAsync(o, stage.camera, stage.scene);
+    if (stage.renderer.getContext().getExtension('KHR_parallel_shader_compile')) game.sites.warm = warm;
+    world.warm = warm;
     await world.init();
 
     // Interface around the game.
