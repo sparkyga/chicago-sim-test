@@ -33,10 +33,10 @@ void coat(inout vec3 c, inout vec3 glow, int k, vec3 n, vec3 V) {
   vec2 m = vMk, w = max(fwidth(vMk), 0.004);
   float graze = 1.0 - abs(dot(n, V));
   if (k == 2 || k == 16) { // an eye with a pupil and a spark
-    float d = length(m - 0.5) * 2.0, e = max(w.x, w.y) * 2.0;
+    float d = length(m - 0.5) * 2.0, e = max(w.x, w.y) * 2.0, cat = step(c.r * 1.8, c.g);
     c = mix(vec3(0.012), c, smoothstep(0.62 - e, 0.62 + e, d));
     glow += vec3(0.7) * smoothstep(0.95, 0.99, dot(reflect(-V, n), normalize(uSunDir + V * 0.7 + vec3(0.0, 0.5, 0.0))));
-    if (k == 16) glow += vec3(3.0, 2.3, 0.8) * uNight * smoothstep(0.05, 0.6, dot(n, V)); // four-legged ones: it throws the light back
+    if (k == 16) glow += mix(vec3(3.0, 2.3, 0.8), vec3(0.7, 2.6, 0.9), cat) * uNight * smoothstep(0.05, 0.6, dot(n, V)); // four-legged ones: it throws the light back
   } else if (k == 1) c *= 0.93 + 0.09 * vnoise3(q * 60.0) + near * 0.10 * (vnoise3(q * vec3(90.0, 240.0, 240.0)) - 0.5);
   else if (k == 3) { // the neck of a pigeon: green from here, purple from there
     float s = dot(n, V) + 0.35 * (vnoise3(q * 70.0) - 0.5);

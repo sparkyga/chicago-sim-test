@@ -286,6 +286,6 @@ export class Fauna implements Draw {
     if (ground > -90 && d < 70) this.shades.put(c.x, ground, c.z, c.yaw, c.lie, k.long * was, k.wide * was, k.tall * was, sun, grow);
   }
 }
-const REACH = Object.fromEntries([...RULES.map((r) => [r.kind, r.reach]), ...['coyote', 'labrador', 'shepherd', 'beagle', 'terrier'].map((k) => [k, 150])]) as Partial<Record<KindId, number>>;
+const REACH = Object.fromEntries([...RULES.map((r) => [r.kind, r.reach]), ...['coyote', 'labrador', 'shepherd', 'beagle', 'terrier', 'cat'].map((k) => [k, 150])]) as Partial<Record<KindId, number>>;
 const none: never[] = [];
 const far = ([n, i, j]: [number, number, number], P: { x: number; z: number }) => { const c = RULES[n].cell; return Math.hypot((i + 0.5) * c - P.x, (j + 0.5) * c - P.z); };
