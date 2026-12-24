@@ -3,7 +3,7 @@
 import { boot, pause, suite, THREE } from './boot.mjs';
 import { hall, LOOP } from '../../src/landmarks/zoo/lionhouse';
 import { FELLED, LET_OUT, PENS } from '../../src/landmarks/zoo/pens';
-import { treeGeometry } from '../../src/render/models';
+import { VARIANTS, broadleaf } from '../../src/render/species';
 import { inRing } from '../../src/world/collision';
 import { loadPack } from '../../src/world/format';
 
@@ -92,16 +92,19 @@ await visit(1404, -151, -1.57, 7.2);
 
 // ------------------------------------------------------------------------- trees --
 {
-  const tree = treeGeometry(1).getAttribute('position').array, bad = [], box = (cx, cz, a, x0, z0, x1, z1) => new Float32Array([[x0, z0], [x1, z0], [x1, z1], [x0, z1]].flatMap(([x, z]) => [cx + x * Math.cos(a) + z * Math.sin(a), cz - x * Math.sin(a) + z * Math.cos(a)]));
+  /** Corners of a tree as it is drawn close by, for a crown radius and a height of 1: 16 numbers for each, the place first. */
+  const shapes = new Map(), shape = (kind, tone) => { const v = Math.floor(tone * 977) % VARIANTS, k = kind * VARIANTS + v; if (!shapes.has(k)) shapes.set(k, broadleaf(kind, v, 0).v); return shapes.get(k); };
+  const bad = [], box = (cx, cz, a, x0, z0, x1, z1) => new Float32Array([[x0, z0], [x1, z0], [x1, z1], [x0, z1]].flatMap(([x, z]) => [cx + x * Math.cos(a) + z * Math.sin(a), cz - x * Math.sin(a) + z * Math.cos(a)]));
   const rooms = [['the hall', new Float32Array([[-32.2, -7.3], [32.4, -7.3], [32.4, 7.1], [-32.2, 7.1]].flatMap(([x, z]) => hall(x, z))), 7.1, 16.5], ['the pavilion', new Float32Array(LOOP.flatMap(([x, z]) => hall(x, z))), 5.2, 10.7], ['the dairy barn', box(1358, 254.4, 0.02, -15.8, -12.2, 14.1, 7.7), 5.8, 9.1], ['the main barn', box(1354.2, 335, 0.022, -13.4, -13.1, 14.6, 12.9), 6.38, 8.8]];
   let n = 0;
   for (const [x, z] of [[1382, -165], [1360, 312]]) {
     await visit(x, z);
-    for (const c of W.chunks.values()) for (let o = 0; o < c.trees.length; o += 16) {
+    for (const [key, c] of W.chunks) for (let o = 0; o < c.trees.length; o += 16) {
       const m = c.trees, X = c.x0 + m[o + 12], Z = c.z0 + m[o + 14];
-      if (Math.hypot(X - x, Z - z) > 70) continue;
+      if (Math.hypot(X - x, Z - z) > 70 || !m[o + 5]) continue;
       n++;
-      for (const [name, ring, y0, y1] of rooms) for (let i = 0; i < tree.length; i += 3) { const y = m[o + 13] + m[o + 5] * tree[i + 1]; if (y > y0 && y < y1 && inRing(ring, X + m[o] * tree[i] + m[o + 8] * tree[i + 2], Z + m[o + 2] * tree[i] + m[o + 10] * tree[i + 2])) { bad.push(`${name} has the tree at ${X.toFixed(1)}, ${Z.toFixed(1)}`); break; } }
+      const tree = shape(W.grove.kinds(key)[o / 16], W.grove.tones(key)[o / 16]);
+      for (const [name, ring, y0, y1] of rooms) for (let i = 0; i < tree.length; i += 16) { const y = m[o + 13] + m[o + 5] * tree[i + 1]; if (y > y0 && y < y1 && inRing(ring, X + m[o] * tree[i] + m[o + 8] * tree[i + 2], Z + m[o + 2] * tree[i] + m[o + 10] * tree[i + 2])) { bad.push(`${name} has the tree at ${X.toFixed(1)}, ${Z.toFixed(1)}`); break; } }
     }
   }
   t.ok(n > 40 && !bad.length, `no leaves in a room, of ${n} trees around them${list(bad)}`);

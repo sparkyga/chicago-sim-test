@@ -8,7 +8,7 @@ import { Helm, pedestal, wheel } from './beachhouse/helm';
 import { decks, funnels, plating } from './beachhouse/hull';
 import { builder, CEIL, loop, SHIP } from './beachhouse/plan';
 import { rooms } from './beachhouse/rooms';
-import { CHAIRS, LADDER, PARK_COURT, park, sand, TOWELS } from './beachhouse/sand';
+import { CHAIRS, LADDER, sand, TOWELS } from './beachhouse/sand';
 import { flags, type Spot, summer, winter } from './beachhouse/season';
 import { topside } from './beachhouse/topside';
 import { GLAZE, Prints, roomy, seated, sit, warm } from './shows/kit';
@@ -61,7 +61,6 @@ export function beachhouse(g: Game) {
 
   // The sand: only from June to September.
   g.sites.add({ id: 'beach-sand', x: 2180, z: 690, r: 330, build: () => (warm(g) ? watch(sand(g), 'beach-sand', true) : { update: () => { if (warm(g)) g.sites.drop('beach-sand'); } }) });
-  g.sites.add({ id: 'park-court', x: PARK_COURT[0], z: PARK_COURT[1], r: 170, build: () => (warm(g) ? watch(park(g), 'park-court', true) : { update: () => { if (warm(g)) g.sites.drop('park-court'); } }) });
   function watch<T extends { update?: (dt: number, d: number) => void }>(b: T, id: string, was: boolean): T { const u = b.update; b.update = (dt, d) => { u?.(dt, d); if (warm(g) !== was) g.sites.drop(id); }; return b; }
 
   g.each.push(() => {

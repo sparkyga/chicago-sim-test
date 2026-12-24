@@ -1,17 +1,19 @@
 import * as THREE from 'three';
 import type { Look } from '../core/save';
-import { drawFlag, paint, star, DISPLAY } from '../game/art';
+import { drawFlag, star, DISPLAY } from '../game/art';
 import { BOTTOMS, GLASSES, HAIR_COLOR, HATS, pick, SKIN, TOPS, type Item } from '../game/looks';
 import { fishArt, trim } from '../landmarks/fishing/clothes';
 import { Shape } from '../world/build/shape';
 import type { V3 } from './rig';
+import { HAIR_OF, HATS_OF, LOWS_OF, scalp, type Scalp, shirtArt } from './wardrobe';
 import { around, BIND, chain, type Field, HIPS, J, melt, onto, put, Skin, soft, SPREAD, stiff, type Weigh, type Weight } from './skin';
+import { hypot } from './quat';
 
 /* The shapes below can be made with fewer corners (`plain`) for the people of anim/folk.ts. */
 
 /** The player's body in its clothes, as one skin. Figure space with the arms held out, see skin.ts. Heights of the trunk are measured from the hips. */
 
-const GLOSS = 10, LIT = 12, { sin, cos, abs, min, max, hypot, PI } = Math, TAU = PI * 2;
+const GLOSS = 10, LIT = 12, { sin, cos, abs, min, max, PI } = Math, TAU = PI * 2;
 
 /** Smooth curve through rows of numbers; the first of each is where it is. */
 export function curve(R: number[][]) {
@@ -130,7 +132,7 @@ export function trousers(S: Skin, color: number, end: number, wide = 0, over = 0
       const X = k > 0 ? 'R' : 'L', th = J[`thigh${X}`], sh = J[`shin${X}`], loop = [...Array.from({ length: cols / 2 + 1 }, (_, i) => F[k > 0 ? i : (cols - i) % cols]), ...under];
       S.flip = k < 0;
       const angle = (i: number) => (i <= half ? -45 + (270 / half) * i : 225 + 22.5 * (i - half)) * (PI / 180), even = (i: number) => (-45 + (360 / n) * i) * (PI / 180), rows = [loop], own = leg[k > 0 ? 0 : 1], outer = melt(0.05, bulk, own);
-      const knee = 0.43, list = (plain ? [0.13, 0.25, 0.385, 0.43, 0.48, 0.6] : [0.125, 0.18, 0.25, 0.32, 0.37, 0.405, 0.43, 0.455, 0.49, 0.54, 0.61, 0.69, 0.77]).filter((y) => y < end - 0.02);
+      const knee = 0.43, list = (plain ? [0.15, 0.36, 0.43, 0.49, 0.61] : [0.125, 0.18, 0.25, 0.32, 0.37, 0.405, 0.43, 0.455, 0.49, 0.54, 0.61, 0.69, 0.77]).filter((y) => y < end - 0.02);
       for (const y of list) {
         S.part = y < 0.15 ? 'torso' : y < knee + 0.01 ? `thigh${X}` : `shin${X}`;
         const u = soft(0.1, 0.4, y), Q = Array.from({ length: n }, (_, i): V3 => { const a = angle(i) * (1 - u) + even(i) * u; return onto(y < 0.2 && sin(a) > -0.3 ? outer : own, [0.085 * cos(a), HIPS - y, k * (0.086 + 0.078 * sin(a))]); });
@@ -161,10 +163,20 @@ function legs(S: Skin, skin: number, from: number) {
   }
 }
 
+/** High boots around bare legs, with a rim of fleece. */
+function shafts(S: Skin, color: number) {
+  for (const k of [1, -1] as const) {
+    const X = k > 0 ? 'R' : 'L', sh = J[`shin${X}`], z = 0.085 * k, bands = (h: number, R: number[][]) => S.piece(`shin${X}`, h, 26, () => { S.flip = k < 0; S.bands(R.map(([y, r, w, m]) => S.ring(around(12, [m, HIPS - y, z], [1, 0, 0], [0, 0, k], r * 1.06, r), () => (w ? [J[`foot${X}`], w] : [sh, 1])))); });
+    bands(color, [[0.665, 0.052, 0, -0.006], [0.655, 0.066, 0, -0.006], [0.72, 0.063, 0, -0.004], [0.79, 0.056, 0, -0.001], [0.84, 0.054, 0.35, 0], [0.875, 0.058, 0.8, 0.002]]);
+    bands(0xe9e0cc, [[0.662, 0.05, 0, -0.006], [0.64, 0.064, 0, -0.006], [0.645, 0.073, 0, -0.006], [0.672, 0.074, 0, -0.006], [0.682, 0.062, 0, -0.006]]);
+    S.flip = false;
+  }
+}
+
 /** A sneaker, drawn from heel to toe. It bends at the ball of the foot. */
 export function shoes(S: Skin, upper: number, sole: number, lace: number, bare: boolean, boot = 0, plain = false) {
   const H = curve([[-0.092, -0.028], [-0.082, 0.012], [-0.06, 0.036], [-0.02, 0.043], [0.03, 0.041], [0.065, 0.027], [0.1, 0.004], [0.13, -0.009], [0.16, -0.018], [0.185, -0.03], [0.199, -0.047]]), w = curve([[-0.092, 0.018], [-0.082, 0.032], [-0.055, 0.041], [0, 0.043], [0.05, 0.046], [0.09, 0.053], [0.12, 0.056], [0.15, 0.052], [0.175, 0.04], [0.19, 0.026], [0.199, 0.012]]);
-  const X0 = plain ? [-0.092, -0.065, 0.03, 0.09, 0.125, 0.17, 0.199] : [-0.092, -0.08, -0.055, -0.015, 0.03, 0.062, 0.088, 0.105, 0.12, 0.137, 0.16, 0.18, 0.192, 0.199], bend = (j: number, foot: number): Weigh => ([x]) => (x < 0.08 ? [foot, 1] : [j, soft(0.082, 0.15, x)]);
+  const X0 = plain ? [-0.092, -0.06, 0.045, 0.105, 0.165, 0.199] : [-0.092, -0.08, -0.055, -0.015, 0.03, 0.062, 0.088, 0.105, 0.12, 0.137, 0.16, 0.18, 0.192, 0.199], bend = (j: number, foot: number): Weigh => ([x]) => (x < 0.08 ? [foot, 1] : [j, soft(0.082, 0.15, x)]);
   for (const k of [1, -1] as const) {
     const X = k > 0 ? 'R' : 'L', foot = J[`foot${X}`], B = bend(J[`toe${X}`], foot), [, y0, z0] = BIND[foot], turn = 0.09, spring = (x: number) => 0.09 * max(0, x - 0.13), P = (x: number, y: number, z: number): V3 => [x * cos(turn) - z * sin(turn) * 1, y0 + y + spring(x), z0 + k * (x * sin(turn) + z * cos(turn))];
     S.flip = k < 0;
@@ -172,7 +184,7 @@ export function shoes(S: Skin, upper: number, sole: number, lace: number, bare: 
     S.piece(`foot${X}`, upper, 0, () => { S.flip = k > 0; const U = S.bands(X0.map((x) => { const h = H(x)[0] + boot * 0.012, b = w(x)[0] + boot * 0.006, n = plain ? 4 : 7; return S.ring(Array.from({ length: n + 1 }, (_, i) => { const a = -PI * 0.04 + ((i / n) * PI * 1.08), c = cos(a), s = sin(a), y = -0.044 + (h + 0.044) * Math.sign(s) * abs(s) ** 0.8; return P(x, max(y, -0.05), b * Math.sign(c) * abs(c) ** 0.75); }), B); }), false), end = U.length - 1; S.lid([...U[0]].reverse(), P(X0[0] - 0.002, -0.042, 0), [foot, 1]); S.lid(U[end], P(X0[end] + 0.001, -0.05, 0), [J[`toe${X}`], 1]); S.flip = k < 0; });
     // Sole: its wall and its underside.
     const edge = (g: number, y: number) => { const L: V3[] = []; for (const x of X0) L.push(P(x, y, w(x)[0] + g)); for (const x of [...X0].reverse()) L.push(P(x, y, -w(x)[0] - g)); return L; }, wall = 0.004 + boot * 0.006;
-    S.piece(`foot${X}`, sole, 0, () => { const a = S.ring(edge(wall - 0.004, -0.0395), B), b = S.ring(edge(wall, -0.046), B), c = S.ring(edge(wall, -0.069), B), d = S.ring(edge(wall - 0.004, -0.075), B), n = X0.length; S.flip = k > 0; S.bands(plain ? [a, c, d] : [a, b, c, d]); S.flip = k < 0; for (let i = 1; i < n; i++) S.quad(d[i - 1], d[i], d[2 * n - 1 - i], d[2 * n - i]); });
+    S.piece(`foot${X}`, sole, 0, () => { const a = S.ring(edge(wall - 0.004, -0.0395), B), b = S.ring(edge(wall, -0.046), B), c = S.ring(edge(wall, -0.069), B), d = S.ring(edge(wall - 0.004, -0.075), B), n = X0.length; S.flip = k > 0; S.bands(plain ? [a, d] : [a, b, c, d]); for (let i = 1; i < n; i++) S.quad(d[i - 1], d[i], d[2 * n - 1 - i], d[2 * n - i]); S.flip = k < 0; });
     if (lace) { const L = new Shape(); for (const x of bare ? [0.05, 0.074, 0.098] : [0.074, 0.098]) { const h = H(x)[0], g = H(x + 0.01)[0] - H(x - 0.01)[0], t = Math.atan2(g, 0.02), [cx, , cz] = P(x, 0, 0); L.at(0, 0, 0); L.quad([cx - 0.007 * cos(t), y0 + h + 0.0025 - 0.007 * sin(t), cz + 0.02], [cx + 0.007 * cos(t), y0 + h + 0.0025 + 0.007 * sin(t), cz + 0.02], [cx + 0.007 * cos(t), y0 + h + 0.0025 + 0.007 * sin(t), cz - 0.02], [cx - 0.007 * cos(t), y0 + h + 0.0025 - 0.007 * sin(t), cz - 0.02], lace); } S.flip = false; S.shape(L, `foot${X}`, B); }
     S.flip = false;
   }
@@ -222,13 +234,14 @@ export interface Print { geometry: THREE.BufferGeometry; map: THREE.Texture }
 /** Body, clothes, hair and hat for a look, and the picture on the shirt if there is one. */
 export function dress(look: Look): { geometry: THREE.BufferGeometry; print: Print | null } {
   const S = new Skin(), skin = pick(SKIN, look.skin).color, top = pick(TOPS, look.top), low = pick(BOTTOMS, look.bottom), hair = pick(HAIR_COLOR, look.hairColor).color, waders = look.bottom === 'waders', c = { ...CLOTH(top), tuck: waders }, W = trunkWeight(), shiny = top.id === 'gold' ? GLOSS : 0;
-  const bare = look.bottom === 'shorts' || look.bottom === 'skirt';
+  const own = LOWS_OF.get(low.id), cut = own?.cut ?? (low.id === 'shorts' ? 'short' : low.id === 'skirt' ? 'skirt' : 'long'), bare = cut !== 'long', boots = own?.boots;
   const made = shirt(S, top.color, c, shiny);
-  if (look.bottom === 'skirt') { trousers(S, low.color, 0.16, -0.006); skirt(S, low.color); } else trousers(S, low.color, bare ? 0.275 : 0.857, bare ? 0.012 : waders ? 0.008 : 0, waders ? 0.028 : 0);
-  if (bare) legs(S, skin, look.bottom === 'skirt' ? 0.14 : 0.25);
-  if (waders) shoes(S, 0x2f3329, 0x1f221c, 0, false, 1); else shoes(S, 0xf1efe9, 0xd8d4ca, 0xc4c0b6, bare);
+  if (cut === 'skirt') { trousers(S, low.color, 0.16, -0.006); skirt(S, low.color); } else trousers(S, low.color, bare ? 0.275 : 0.857, bare ? 0.012 : waders ? 0.008 : 0, waders ? 0.028 : 0);
+  if (bare) legs(S, skin, cut === 'skirt' ? 0.14 : 0.25);
+  if (waders) shoes(S, 0x2f3329, 0x1f221c, 0, false, 1); else if (boots !== undefined) { shoes(S, boots, 0x2a2724, 0xd8d4ca, false, 1); if (bare) shafts(S, boots); } else shoes(S, 0xf1efe9, 0xd8d4ca, 0xc4c0b6, bare);
   arms(S, skin, c.long ? 0.43 : 0.1);
-  S.piece('torso', skin, 0, () => { S.bands([[0.585, 0.045, 0.045, 0.012], [0.555, 0.0455, 0.045, 0.009], [0.53, 0.046, 0.0455, 0.007], [0.508, 0.0485, 0.0495, 0.004], [0.488, 0.053, 0.0565, 0.002], [0.47, 0.055, 0.059, 0]].map(([y, a, b, x]) => S.ring(around(12, [x, HIPS + y, 0], [1, 0, 0], [0, 0, 1], a, b), NECK))); });
+  // The neck goes with the head: through one's own eyes both are gone.
+  S.piece('head', skin, 0, () => { S.bands([[0.585, 0.045, 0.045, 0.012], [0.555, 0.0455, 0.045, 0.009], [0.53, 0.046, 0.0455, 0.007], [0.508, 0.0485, 0.0495, 0.004], [0.488, 0.053, 0.0565, 0.002], [0.47, 0.055, 0.059, 0]].map(([y, a, b, x]) => S.ring(around(12, [x, HIPS + y, 0], [1, 0, 0], [0, 0, 1], a, b), NECK))); });
   // Trunk decorations are drawn in the frame of the hips.
   const T = new Shape().at(0, HIPS, 0);
   extras(T, look, made.trunk); trim('torso', T, look, (y, a, out) => surface(made.trunk, y, a, out));
@@ -236,7 +249,7 @@ export function dress(look: Look): { geometry: THREE.BufferGeometry; print: Prin
   for (const X of ['R', 'L']) for (const [name, part] of [['foot', 'foot'], ['upper', 'upper']] as const) { const Q = new Shape(); trim(name + X, Q, look); if (Q.v) S.shape(Q, `${part}${X}` as 'footR', stiff(J[name + X]), J[name + X]); }
   head(S, look, skin, hair);
   const art = top.art && !waders ? top.art : null; // the bib covers the picture
-  return { geometry: S.geometry(), print: art ? { geometry: print(S, made.rows), map: shirtArt(top) } : null };
+  return { geometry: S.geometry(), print: art ? { geometry: print(S, made.rows), map: shirtArt(top, (g, w, h) => drawArt(g, art, w, h)) } : null };
 }
 
 /** A point on the trunk at height y above the hips, in the frame of the hips: `a` from the front to the right, `out` in front of the cloth. */
@@ -303,17 +316,19 @@ function head(K: Skin, look: Look, skin: number, hair: number) {
     Z.tube([[0.1065, 0.111, s * 0.031], [0.111, 0.107, s * 0.043], [0.1035, 0.111, s * 0.055]], [0.003, 0.004, 0.003], 4, 0x241c1a); // shut
     if (look.hair !== 'bald' || look.hat === 'none') S.box(0.106, 0.146, s * 0.043, 0.012, 0.009, 0.042, hair);
   }
-  const hat = look.hat !== 'none' && look.hat !== 'hotdog' && look.hat !== 'sweatband';
+  const H = pick(HATS, look.hat), own = HATS_OF.get(H.id), hat = own ? !own.over : H.id !== 'none' && H.id !== 'hotdog' && H.id !== 'sweatband', ways = HAIR_OF.get(look.hair);
+  if (ways && !hat) ways.draw(S, hair);
+  else if (ways) { if (ways.covered) ways.covered(S, hair); else S.ball(-0.05, 0.11, 0, 0.09, 0.125, 0.118, 14, hair, 0, -0.72, 0.98); }
   if (look.hair === 'buzz') S.ball(-0.008, 0.106, 0, 0.12, 0.146, 0.113, 14, hair, 0, 0.18, 1);
   if (look.hair === 'short') { if (!hat) { S.ball(-0.014, 0.112, 0, 0.128, 0.156, 0.12, 14, hair, 0, 0.35, 1); S.ball(0.05, 0.215, 0.02, 0.075, 0.04, 0.085, 10, hair); } S.ball(-0.05, 0.11, 0, 0.09, 0.125, 0.118, 14, hair, 0, -0.72, 0.98); } // flush with the upper half
   if (look.hair === 'long') { if (!hat) S.ball(-0.012, 0.112, 0, 0.13, 0.158, 0.123, 14, hair, 0, 0.15, 1); L.tube([[-0.045, 0.13, 0], [-0.068, 0.045, 0], [-0.078, -0.03, 0], [-0.084, -0.085, 0], [-0.086, -0.135, 0]], [[0.12, 0.085], [0.126, 0.068], [0.123, 0.052], [0.115, 0.04], [0.09, 0.024]], 12, hair); }
   if (look.hair === 'bun') { if (!hat) S.ball(-0.012, 0.112, 0, 0.127, 0.154, 0.119, 14, hair, 0, 0.15, 1); S.ball(-0.05, 0.11, 0, 0.09, 0.122, 0.117, 14, hair, 0, -0.62, 0.98); S.ball(-0.13, hat ? 0.09 : 0.2, 0, 0.055, 0.055, 0.055, 10, hair); }
   if (look.hair === 'curly') { let q = 5; const r = () => (q = (q * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 34; i++) { const a = r() * 6.28, e = hat ? -0.25 + r() * 0.35 : -0.1 + r() * 1.5, x = cos(a) * cos(e), z = sin(a) * cos(e); if (x > 0.35 && e < 0.75) continue; S.ball(-0.012 + x * 0.118, 0.12 + sin(e) * 0.13, z * 0.112, 0.048, 0.048, 0.048, 6, hair); } }
-  const H = pick(HATS, look.hat);
+  own?.draw(S, hat ? scalp('short') : scalp(look.hair));
   if (H.id === 'cap') { S.ball(-0.005, 0.135, 0, 0.135, 0.14, 0.125, 16, H.color, 0, 0.08, 1); S.box(0.165, 0.15, 0, 0.13, 0.012, 0.17, 0xd3243b); S.ball(-0.005, 0.275, 0, 0.014, 0.008, 0.014, 6, 0xd3243b); }
   if (H.id === 'beanie') { S.ball(-0.008, 0.135, 0, 0.134, 0.165, 0.126, 16, H.color, 0, 0.1, 1); S.tube([[-0.008, 0.13, 0], [-0.008, 0.175, 0]], [[0.133, 0.142], [0.13, 0.139]], 16, 0xf3f1ea); S.ball(-0.008, 0.315, 0, 0.04, 0.04, 0.04, 8, 0xf3f1ea); }
   if (H.id === 'fedora') { S.tube([[-0.005, 0.158, 0], [-0.005, 0.17, 0]], [[0.185, 0.215], [0.19, 0.22]], 18, H.color); S.tube([[-0.005, 0.165, 0], [-0.005, 0.2, 0]], [[0.127, 0.138], [0.126, 0.137]], 16, 0x1d1b1a); S.tube([[-0.005, 0.2, 0], [-0.01, 0.285, 0], [-0.015, 0.3, 0]], [[0.125, 0.136], [0.1, 0.12], [0.06, 0.08]], 16, H.color); }
-  if (H.id === 'sweatband') band(S, look.hair, H.color);
+  if (H.id === 'sweatband') band(S, scalp(look.hair), H.color);
   if (H.id === 'hotdog') { for (const s of [0.048, -0.048]) S.tube([[s, 0.29, -0.19], [s, 0.278, -0.15], [s, 0.27, 0], [s, 0.278, 0.15], [s, 0.29, 0.19]], [0.012, 0.047, 0.054, 0.047, 0.012], 12, 0xdba45f); S.tube([[0, 0.345, -0.235], [0, 0.322, -0.18], [0, 0.312, 0], [0, 0.322, 0.18], [0, 0.345, 0.235]], [0.01, 0.036, 0.039, 0.036, 0.01], 12, 0xb1432a, GLOSS); S.tube(Array.from({ length: 21 }, (_, i) => [sin(i * 1.25) * 0.017, 0.353 + abs(i - 10) ** 2 * 0.0001, -0.16 + i * 0.016]), Array(21).fill(0.0075), 6, 0xf6c711); }
   if (H.id === 'golfcap') { S.ball(0.012, 0.158, 0, 0.158, 0.088, 0.139, 18, H.color, 26, -0.05, 1); S.tube([[-0.006, 0.142, 0], [-0.006, 0.166, 0]], [[0.127, 0.138], [0.137, 0.149]], 18, 0x655c43, 26, false); S.ball(0.128, 0.163, 0, 0.058, 0.017, 0.092, 12, H.color, 26); S.ball(0.004, 0.246, 0, 0.013, 0.007, 0.013, 6, 0x4d4632); for (const z of [-0.07, 0, 0.07]) S.tube([[-0.112 + abs(z) * 0.3, 0.194, z], [-0.04, 0.236 - abs(z) * 0.2, z], [0.06, 0.236 - abs(z) * 0.24, z], [0.124 - abs(z) * 0.2, 0.2, z]], [0.0035, 0.0035, 0.0035, 0.003], 4, 0x9a9070, 0, false); }
   const G = pick(GLASSES, look.glasses);
@@ -329,23 +344,12 @@ function head(K: Skin, look: Look, skin: number, hair: number) {
 }
 
 /** A terry band around the forehead, snug on whatever hair there is. */
-function band(S: Shape, hair: string, c: number) {
-  const [x, y, a, b, d] = ({ bald: [0, 0.1, 0.118, 0.142, 0.108], buzz: [-0.008, 0.106, 0.12, 0.146, 0.113], curly: [-0.012, 0.112, 0.161, 0.185, 0.156] } as Record<string, number[]>)[hair] ?? [-0.013, 0.112, 0.13, 0.158, 0.123];
+function band(S: Shape, { x, y, ahead: a, up: b, side: d }: Scalp, c: number) {
   const ring = (rows: [number, number][], h: number) => S.tube(rows.map(([q]) => [x, q, 0]), rows.map(([q, o]): [number, number] => { const f = Math.sqrt(1 - ((q - y) / b) ** 2); return [d * f + o, a * f + o]; }), 20, h, 26, false);
   ring([[0.15, 0.001], [0.157, 0.006], [0.183, 0.007], [0.19, 0.002]], c);
   ring([[0.163, 0.0075], [0.168, 0.0077]], 0x24406e); ring([[0.173, 0.0078], [0.178, 0.008]], 0xc9382f);
 }
 
-const ART = new Map<string, THREE.Texture>();
-export function shirtArt(t: Item) {
-  let a = ART.get(t.id);
-  if (!a) ART.set(t.id, (a = paint(256, 256, (c, w, h) => {
-    // Only the print is drawn, on the cloth of the shirt itself. What is less than half there is left out, but gives the edges their colour.
-    c.globalAlpha = 0.3; c.fillStyle = `#${t.color.toString(16).padStart(6, '0')}`; c.fillRect(0, 0, w, h); c.globalAlpha = 1;
-    drawArt(c, t.art!, w, h);
-  })));
-  return a;
-}
 export function drawArt(c: CanvasRenderingContext2D, art: NonNullable<Item['art']>, w: number, h: number) {
   const text = (s: string, y: number, px: number, fill: string, wt = 800) => { c.fillStyle = fill; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `${wt} ${px}px ${DISPLAY}`; c.fillText(s, w / 2, y); };
   switch (art) {

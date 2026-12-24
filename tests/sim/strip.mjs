@@ -11,14 +11,15 @@ import { Figure } from '../../src/anim/figure';
 import { clip, clipNames, ready } from '../../src/anim/clips';
 import { fingers } from '../../src/anim/solve';
 import { doll } from './doll.mjs';
-import { Canvas, seen, SIDES, triangles } from './draw.mjs';
+import { Canvas, nearby, seen, SIDES, through, triangles } from './draw.mjs';
 import { filmed, MODES } from './folk.mjs';
+import { PATHS, Walker } from './walker.mjs';
 
 const { B, Body } = rig, { Avatar } = avatar, args = process.argv.slice(2), file = args.shift(), list = [], FPS = 60;
 const opt = { n: '8', size: '130x210', zoom: '1', from: '0', slow: '1', ghost: '0', cols: '1' }, FLAGS = ['--trail', '--go', '--numbers', '--doll', '--far'];
 while (args.length) { const a = args.shift(); if (FLAGS.includes(a)) opt[a.slice(2)] = true; else if (a.startsWith('--')) opt[a.slice(2)] = args.shift(); else list.push(a); }
 const [W, H] = opt.size.split('x').map(Number), n = opt.at ? opt.at.split(',').length : Number(opt.n), sides = (opt.sides ?? (opt.sheet ? 'quarter' : 'side,quarter')).split(','), look = { ...FRESH.look, ...(opt.look ? (0, eval)(`(${opt.look})`) : {}) };
-for (const s of sides) if (!SIDES[s]) { console.log(`No side called ${s}. There are: ${Object.keys(SIDES).join(', ')}`); process.exit(1); }
+for (const s of sides) if (!SIDES[s] && s !== 'camera') { console.log(`No side called ${s}. There are: ${Object.keys(SIDES).join(', ')}`); process.exit(1); }
 
 // ---- what can be filmed ----
 // Every subject has step(dt), shot() → { T: triangles, J: joints }, both in the frame of the figure, and go: metres walked so far.
@@ -39,15 +40,15 @@ function bones(b) {
 function solo(name, length, f, speed = 0) {
   const A = new Avatar(look);
   let t = 0;
-  return { name, length, go: 0, step(dt) { f(A, dt, t); t += dt; this.go += speed * dt; }, shot: () => ({ T: triangles(A.root, new THREE.Matrix4().copy(A.root.matrixWorld).invert()), J: joints(A) }) };
+  return { name, length, go: 0, step(dt) { if (speed) A.root.position.x += speed * dt; f(A, dt, t); t += dt; this.go += speed * dt; }, shot: () => { A.root.updateMatrixWorld(true); return { T: triangles(A.root, new THREE.Matrix4().copy(A.root.matrixWorld).invert()), J: joints(A) }; } };
 }
 const code = (args, src) => (0, eval)(`(${args}) => { ${src} }`), of = (list, name, kind) => { const e = list.find((q) => (q.id ?? q) === name); if (!e) { console.log(`No ${kind} called ${name}. There are: ${list.map((q) => q.id ?? q).join(', ')}`); process.exit(1); } return e; };
-Object.assign(globalThis, { THREE, stand: avatar.stand, HIP: avatar.HIP, ANKLE: avatar.ANKLE });
+Object.assign(globalThis, { THREE, X, stand: avatar.stand, HIP: avatar.HIP, ANKLE: avatar.ANKLE });
 
 let sim = null, SCENES = null;
 const kinds = {
   async emote(s) { await ready; const [id, n = '0'] = s.split('#'), e = of(EMOTES, id, 'gesture'), m = e.motion?.(Number(n)); let q = 0; return solo(`emote:${s}`, (e.length ?? 3) + 0.3, (A, dt, t) => { if (!q++) for (let i = 0; i < 40; i++) A.update(1 / FPS, 'stand', 0); if (e.length && t > e.length) A.update(dt, 'stand', 0); else A.update(dt, 'ride', 0, m ? { motion: { motion: m.motion, t: t + (m.from ?? 0) } } : { pose: e.pose(t) }); }); },
-  gait(s) { const [g, v = '0'] = s.split('@'), V = Number(v); const q = solo(`gait:${s}`, g === 'stand' && V > 0.3 ? 1.2 : 2, (A, dt) => A.update(dt, g, g === 'air' ? 0 : V, { vy: g === 'air' ? V : 0 }), g === 'stand' ? V : 0); for (let i = 0; i < 90; i++) q.step(1 / FPS); q.go = 0; return q; },
+  async gait(s) { await ready; const [g, v = '0', style] = s.split('@'), V = Number(v); const q = solo(`gait:${s}`, g === 'stand' && Math.abs(V) > 0.3 ? 1.2 : 2, (A, dt) => A.update(dt, g, g === 'air' ? 0 : V, { vy: g === 'air' ? V : 0, style }), g === 'air' ? 0 : V); for (let i = 0; i < 90; i++) q.step(1 / FPS); q.go = 0; return q; },
   seat(id) { const d = of(VEHICLES.filter((v) => v.seat), id, 'seat'); const q = solo(`seat:${id}`, 1, (A, dt) => A.update(dt, 'ride', 0, { pose: d.seat })); for (let i = 0; i < 60; i++) q.step(1 / FPS); return q; },
   pose(s) { const v = (0, eval)(`(${s})`), f = typeof v === 'function' ? v : () => v; return solo('pose', 2, (A, dt, t) => A.snap(f(t))); },
   js(s) { const f = code('A, t, dt, X', s); return solo('js', 2, (A, dt, t) => f(A, t, dt, X)); },
@@ -55,7 +56,7 @@ const kinds = {
     const f = code('b, t, dt, B, rig, X, F', s), b = new Body(), F = new Figure(), D = opt.doll ? doll(look) : null;
     F.dress(look);
     let t = 0, go = 0;
-    return { name: 'body', length: 2, get go() { return go; }, step(dt) { const r = f(b, t, dt, B, rig, X, F); b.solve(); if (typeof r === 'number') go = r; t += dt; }, shot() { if (D) D.place(b); else F.set(b); return { T: triangles((D ?? F).root), J: bones(b) }; } };
+    return { name: 'body', length: 2, get go() { return go; }, step(dt) { const r = f(b, t, dt, B, rig, X, F); b.solve(); if (typeof r === 'number') go = r; t += dt; }, shot() { if (D) D.place(b); else F.set(b); const T = triangles((D ?? F).root); for (const o of X.things?.(b, s, t) ?? []) triangles(o, undefined, T); return { T, J: bones(b) }; } };
   },
   /** A move made of key poses that the module given with --with exports, such as THROW. Times are those of the keys. A dark ball shows `ball`, a stick `tool`. */
   move(id) {
@@ -72,6 +73,13 @@ const kinds = {
     } };
   },
   mode: (s) => filmed(s, opt),
+  /** The avatar led along a way, as the player leads it: names in walker.mjs. */
+  async path(s) {
+    await ready;
+    const [drive, o] = of(Object.keys(PATHS), s, 'path') && PATHS[s], A = new Avatar(look), W = new Walker(drive, o);
+    if (o.floor) A.terrain = o.floor;
+    return { name: `path:${s}`, length: o.length ?? 3, get go() { return W.far; }, step(dt) { W.step(dt); A.root.position.set(W.x, W.y, W.z); A.root.rotation.set(0, W.yaw + Math.PI / 2, 0); A.update(dt, W.ground ? 'stand' : 'air', Math.hypot(W.vx, W.vz), { vy: W.vy, style: o.style }); }, shot: () => { A.root.updateMatrixWorld(true); return { T: triangles(A.root, new THREE.Matrix4().copy(A.root.matrixWorld).invert()), J: joints(A) }; } };
+  },
   async game(s, name = 'game') {
     const { boot } = await import('./boot.mjs'), start = typeof s === 'function' ? s : null, [setup, each] = start ? [] : s.split(';;'), run = start ?? new Function('s', `return (async () => { ${setup} })()`);
     sim ??= await boot({ save: { xp: 1e5, door: true } });
@@ -81,10 +89,18 @@ const kinds = {
     return {
       name, length: extra.length ?? 2, go: 0,
       step(dt) { f?.(t, dt, sim); sim.frame(dt); t += dt; const d = was.sub(A.root.position).negate(); if (d.length() < 2) this.go += d.dot(ahead.set(1, 0, 0).applyQuaternion(A.root.quaternion)); was.copy(A.root.position); },
-      shot() { A.ghost('none'); /* also what the player's own eyes do not see */ const M = new THREE.Matrix4(), w = extra.at?.(); if (w) M.makeRotationY(w.yaw + Math.PI / 2).setPosition(w.x, w.y, w.z).invert(); else { A.root.updateMatrixWorld(true); M.copy(A.root.matrixWorld).invert(); } const T = w ? { V: [], N: [], C: [], both: [] } : triangles(A.root, M); for (const o of extra.with?.() ?? []) triangles(o, M, T); return { T, J: joints(A) }; },
+      shot() { const M = new THREE.Matrix4(), w = extra.at?.(); if (w) M.makeRotationY(w.yaw + Math.PI / 2).setPosition(w.x, w.y, w.z).invert(); else { A.root.updateMatrixWorld(true); M.copy(A.root.matrixWorld).invert(); } let cam = null;
+        if (sides.includes('camera')) { // what the player sees of the figure and of what is near it
+          const c = sim.stage.camera; c.updateMatrixWorld(true);
+          cam = { C: new THREE.Matrix4().multiplyMatrices(c.matrixWorldInverse, M.clone().invert()), fov: c.fov, T: triangles(A.root, M) }; for (const o of extra.with?.() ?? []) triangles(o, M, cam.T); nearby(sim.stage.scene, M, Number(opt.near ?? 2.5), [A.root], cam.T);
+        }
+        A.ghost('none'); /* also what the player's own eyes do not see */
+        const T = w && !extra.self ? { V: [], N: [], C: [], both: [] } : triangles(A.root, M); for (const o of extra.with?.() ?? []) triangles(o, M, T); if (opt.near) nearby(sim.stage.scene, M, Number(opt.near), [A.root], T); return { T, cam, J: joints(A) }; },
     };
   },
   async scene(id) { SCENES ??= (await import('./scenes.mjs')).SCENES; const q = SCENES[id]; if (!q) { console.log(`No scene called ${id}. There are: ${Object.keys(SCENES).join(', ')}`); process.exit(1); } return kinds.game(q, `scene:${id}`); },
+  /** A moment of a ride, seen from the vehicle: ride:bike:start; names in riding.mjs. */
+  async ride(s) { const { moment, WHATS } = await import('./riding.mjs'), [id, what = 'ride'] = s.split(':'); if (!WHATS.includes(what)) { console.log(`No moment called ${what}. There are: ${WHATS.join(', ')}`); process.exit(1); } return kinds.game((q) => moment(q, id, what), `ride:${id}:${what}`); },
   async clip(name) {
     await ready;
     const c = clip(of(clipNames(), name, 'clip')), b = new Body(), F = new Figure(), w = [0, 0, 0];
@@ -141,7 +157,7 @@ async function main() {
     C.box(px, py, wide, HEAD - 1, [228, 226, 218]);
     C.text(px + 4, py + 2, `${f.S.name}`.slice(0, 90), [30, 30, 30]);
     sides.forEach((side, r) => {
-      const eye = seen(SIDES[side]), Q = tall(side), y0 = py + HEAD + upTo(r), oy = side === 'top' ? y0 + Q / 2 : y0 + H - 16;
+      const eye = seen(SIDES[side] ?? SIDES.side), Q = tall(side), y0 = py + HEAD + upTo(r), oy = side === 'top' ? y0 + Q / 2 : y0 + H - 16;
       const floor = (cell, go) => {
         C.box(cell.x0, oy, cell.w, 1, [170, 168, 160]);
         for (let m = Math.ceil((go - 1) * 4); m <= (go + (opt.go ? 40 : 1)) * 4; m++) { const x = m / 4 - go, a = eye(x, 0, -0.32), b = eye(x, 0, 0.32), u = (q) => [cell.ox + q[0] * k, oy - q[1] * k], [p, q] = [u(a), u(b)]; if (Math.min(p[0], q[0]) < cell.x0 || Math.max(p[0], q[0]) > cell.x0 + cell.w - 1) continue; const c = m % 4 ? [205, 203, 195] : [120, 118, 110]; if (side === 'top') C.line(p[0], p[1], q[0], q[1], c); else { C.line(p[0], p[1], q[0], q[1], c, 0.8); C.line(q[0], q[1], q[0], q[1] + (m % 4 ? 3 : 6), c); } }
@@ -160,6 +176,7 @@ async function main() {
       f.shots.forEach((s, c) => {
         const e = row ? r : c, cell = { x0: px + e * W, y0, w: W, h: Q, ox: px + (e + 0.5) * W, oy, k };
         if (e % 2) C.box(cell.x0, y0, W, Q, [243, 241, 235]);
+        if (side === 'camera') { C.clear(); if (s.cam) C.mesh(s.cam.T, through(s.cam.C, s.cam.fov, k, Q), { ...cell, oy: y0 + Q / 2 }, { under: false }); C.text(cell.x0 + 4, y0 + 3, c ? s.t.toFixed(2) : `${side} ${s.t.toFixed(2)}`, [150, 148, 140]); return; }
         floor(cell, s.go);
         if (opt.focus) { const j = s.J[opt.focus] ?? s.J.hips, q = eye(...j); cell.ox -= q[0] * k; cell.oy = y0 + Q / 2 + q[1] * k; }
         C.clear();

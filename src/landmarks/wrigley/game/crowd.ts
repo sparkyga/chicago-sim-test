@@ -34,6 +34,8 @@ export class Crowd {
   private organ = 25;
   /** What is played on the organ between pitches, one phrase at a time. */
   private tune = 0;
+  /** How exciting it is right now, 0 to 1: the murmur of the seats goes along. And how many more there are than these, as a share of a full house. */
+  heat = 0; house = 0;
   constructor(private g: Game, private people: People) {}
 
   /** How many there should be now. */
@@ -76,6 +78,11 @@ export class Crowd {
   }
   leave() { for (const f of this.fans) this.people.remove(f.p); this.fans.length = 0; audio.loop('crowd', 0); }
 
+  /** How loud everybody is together, 0 to 1. */
+  get loud() { return Math.min(1, this.fans.length / 14 + this.house); }
+  /** Not quite. */
+  groan(level: number) { audio.play('aww', level * (0.6 + 0.4 * this.house) * this.loud); }
+
   /** They get up, each when they notice. `share` of them take part. */
   react(as: Mode, seconds: number, share = 1) { for (const f of this.fans) if (Math.random() < share) { f.wait = Math.random() * 0.7; f.up = seconds * (0.7 + 0.6 * Math.random()); f.as = as; } }
   /** Somebody waves or cheers on purpose: now and then those nearby answer. */
@@ -103,7 +110,8 @@ export class Crowd {
     const n = this.fans.length, P = this.g.player;
     let d = 1e9;
     for (const f of this.fans) d = Math.min(d, Math.hypot(f.p.x - P.x, f.p.z - P.z));
-    audio.loop('crowd', n ? 0.035 * Math.min(1, n / 24) * Math.max(0.35, 1 - d / 90) : 0, 0.9);
+    const full = 0.13 * this.house, rise = 1 + 1.9 * this.heat;
+    audio.loop('crowd', (n ? 0.035 * Math.min(1, n / 24) * Math.max(0.35, 1 - d / 90) : 0) * rise + full * rise * 0.8, 0.9 + 0.22 * this.heat);
     if (n > 5 && P.x > OX - 50 && P.x < OX + 99 && P.z > OZ - 96 && P.z < OZ + 64) audio.own(); // a ballpark has its organ: no other music in here while there are people
     if ((this.organ -= dt) <= 0 && !ball) { this.organ = (playing ? 26 : 70) + Math.random() * 40; if (n > 5) this.play(playing ? 0.5 : 0.3); }
   }

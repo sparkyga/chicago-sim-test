@@ -3,7 +3,6 @@ import { circuit, depart, flutter, Route, spread, steps, Trip, type V3 } from '.
 import { BUILDS, LOOKS } from './kinds';
 import { HARD, SOFT, type Land, type Spot } from './land';
 import { Bird, heading, TAU, type Act } from './moves';
-import { B } from './skin';
 
 const pick = <T,>(l: T[], rnd: () => number) => l[Math.floor(rnd() * l.length)];
 const ANY = new Set([...HARD, ...SOFT]);
@@ -191,7 +190,7 @@ export class Gulls extends Band {
     all.forEach((m, i) => {
       const b = m.bird, call = (this.cry.get(m) ?? 0) - dt;
       this.cry.set(m, call);
-      if (m.trip) { m.trip.step(b, dt, 0.86); if (call > 0) b.p[B.JAW] = 0.38; if (m.trip.done) { m.trip = null; b.act = 'stand'; m.left = 1 + Math.random() * 2; this.floor.set(m, m.at.y); this.fly.set(m, 14 + Math.random() * 55); } return; }
+      if (m.trip) { m.trip.step(b, dt, 0.86); if (call > 0) b.cry = 0.1; if (m.trip.done) { m.trip = null; b.act = 'stand'; m.left = 1 + Math.random() * 2; this.floor.set(m, m.at.y); this.fly.set(m, 14 + Math.random() * 55); } return; }
       const up = m.at.yaw !== undefined, q = Math.hypot(s.x - b.x, s.y - b.y > 2.5 ? s.y - b.y - 1 : Math.max(0, b.y - s.y - 1.5), s.z - b.z);
       if (close && (q < lim || run_over(s, b.x, b.y, b.z)) && this.lift(m, s, 0.3)) return;
       if (close && !up && !m.haste && q < lim * 1.6 && s.v > 0.4) dodge(m, s.x, s.z, h);
@@ -201,7 +200,7 @@ export class Gulls extends Band {
       const mind = q < 11 ? heading(s.x - b.x, s.z - b.z) : null;
       if (s.night && !m.goal && i % 4) b.act = 'sleep'; else if (b.act === 'sleep') b.act = 'stand';
       if (up) { b.pace = 0; if (!s.night && (m.left -= dt) < 0) { b.act = Math.random() < 0.25 ? 'preen' : 'stand'; m.left = 4 + Math.random() * 8; } if (wind !== null) b.turn(wind, 1.5, dt); b.ground(dt, mind); b.put(b.x, m.at.y - b.low, b.z); } else { if (!s.night || m.goal) potter(m, s, { ...h, face: wind === null ? null : wind + (i % 5) * 0.09 - 0.18 }); b.ground(dt, mind); this.floor.set(m, settle(b, land, this.floor.get(m) ?? m.at.y, dt)); }
-      if (call > 0) { b.p[B.JAW] = 0.42; b.p[B.HEAD] = 0.5 * Math.min(1, call); }
+      if (call > 0) b.cry = 0.1;
     });
   }
 

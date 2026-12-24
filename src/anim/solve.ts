@@ -1,5 +1,6 @@
 import { ARM, B, type Body, LEG, N, PARENT, REST, type V3 } from './rig';
 import { type Bend, J } from './skin';
+import { hypot } from './quat';
 
 /** From a few wishes to a whole body: where the hips, hands and feet are, how the trunk leans and turns. Whatever is left out is filled in the way a person
  *  would do it: the trunk bends along the spine, collar bones follow raised arms, elbows hang, knees go with the feet, the head stays level. */
@@ -35,8 +36,10 @@ export interface Pose {
   /** Or: where the palm faces, and where the fingers point. One of them is enough. With a `bar`, `tips` says which way the fingers lie around it: wrists that roll need that, because
    *  otherwise they follow the forearm and turn over at once when the bar passes its line. */
   palm?: [V3 | null, V3 | null]; tips?: [V3 | null, V3 | null];
-  /** 0 flat hand, 0.25 relaxed, 1 fist. And 1 for a finger that points. */
-  grip?: [number, number]; point?: [number, number];
+  /** 0 flat hand, 0.25 relaxed, 1 fist. And 1 for a finger that points, and for a thumb that presses a button or a bell. */
+  grip?: [number, number]; point?: [number, number]; thumb?: [number, number];
+  /** How much `bar`, `palm` and `tips` count, for a hand on its way to something or away from it: 0 hangs loosely from the wrist at `hands`, 1 holds. Left out it is 1. */
+  hold?: [number, number];
   /** Elbows and knees turned outward around the line from shoulder to hand and from hip to foot. */
   elbow?: [number, number]; knee?: [number, number];
   /** Feet turned outward, and tipped onto their outer edge. */
@@ -47,7 +50,7 @@ export interface Pose {
 export const HIP = 0.9, ANKLE = LEG.ankle;
 export function stand(): Pose { return { hip: [0, HIP, 0], lean: 0, twist: 0, look: 0, hands: [[0.05, 0.86, 0.26], [0.05, 0.86, -0.26]], feet: [[0.02, ANKLE, 0.1], [-0.02, ANKLE, -0.1]], toe: [0, 0] }; }
 
-const { sin, cos, min, max, abs, sqrt, acos, asin, atan2, hypot } = Math, PI = Math.PI;
+const { sin, cos, min, max, abs, sqrt, acos, asin, atan2 } = Math, PI = Math.PI;
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v), ramp = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
 // ------------------------------------------------- turns, without making objects --
@@ -188,7 +191,6 @@ function hand(o: Q4, f: Q4, side: 0 | 1, r: Reach, b: Body) {
     return basis(o, XC, XA, XB);
   }
   // Relaxed: the palm a little to the back while the arm hangs, a little down when it is bent, and the wrist nearly straight.
-  void b;
   const e = 2 * acos(clamp(abs(rest(f, b, side)), 0, 1)), k = ramp(0.3, 1.6, e);
   about(QA, 0, 1, 0, s * (0.35 + 0.3 * k)); mul(QB, f, QA); about(QA, 0, 0, 1, -0.06 - 0.1 * k); return mul(o, QB, QA);
 }
@@ -234,9 +236,15 @@ export function plant(b: Body, side: 0 | 1, at: A3, q: ArrayLike<number>) {
   axes(QC, VA, T1); face(b, T, QC); part(b, S, false);
   axes(QC, VB, T1); face(b, S, QC); part(b, F, false); face(b, F, QD); part(b, O);
 }
-/** A body part of the way from `a` to `b`, written into `o` (which may be one of them) and solved. Feet go straight from where they were to where they will be. */
+/** A body part of the way from `a` to `b`, written into `o` (which may be one of them) and solved. Feet that stand in both take a step, one after the other; others go straight there. */
 export function between(a: Body, b: Body, o: Body, k: number) {
-  for (const i of [0, 1] as const) { const f = i ? B.footL : B.footR; for (let e = 0; e < 3; e++) FEET[i][e] = a.p[f * 3 + e] + (b.p[f * 3 + e] - a.p[f * 3 + e]) * k; toward(TURN[i], a.w, b.w, k, f * 4, f * 4); }
+  const R = B.footR * 3, L = B.footL * 3, on = LEG.ankle + 0.035, far = (f: number) => hypot(b.p[f] - a.p[f], b.p[f + 2] - a.p[f + 2]), r = far(R), l = far(L), first = r >= l ? 0 : 1;
+  for (let i = 0; i < 2; i++) {
+    const f = i ? B.footL : B.footR, O = f * 3, d = i ? l : r, steps = d > 0.012 && a.p[O + 1] < on && b.p[O + 1] < on, t = steps ? clamp((k - (i === first ? 0 : 0.42)) / 0.58, 0, 1) : k, u = steps ? t * t * (3 - 2 * t) : t;
+    for (let e = 0; e < 3; e++) FEET[i][e] = a.p[O + e] + (b.p[O + e] - a.p[O + e]) * u;
+    if (steps) FEET[i][1] += sin(PI * t) * min(0.07, 0.02 + d * 0.22);
+    toward(TURN[i], a.w, b.w, u, f * 4, f * 4);
+  }
   for (let i = 0; i < 3; i++) o.hips[i] = a.hips[i] + (b.hips[i] - a.hips[i]) * k;
   for (let i = 0; i < N * 4; i += 4) toward(o.q, a.q, b.q, k, i, i, i);
   o.solve();
@@ -266,8 +274,14 @@ function bow(o: Q4, y: number, z: number, x: number) { about(QA, 0, 0, 1, -z); a
 
 /** Turn the head in the frame of the figure: to the left, down, to the right. The neck takes its share, and neither goes farther than a neck can. */
 export function head(b: Body, left: number, down: number, tip = 0) {
-  part(b, B.neck, false);
   about(QA, 0, 1, 0, left); about(QB, 0, 0, 1, -down); mul(QC, QA, QB); if (tip) { about(QA, 1, 0, 0, tip); mul(QB, QC, QA); QC.set(QB); }
+  bear(b);
+}
+/** The same, but the last number turns the head about the neck: to the left for somebody who lies on their belly and looks down. */
+export function gaze(b: Body, left: number, down: number, about_ = 0) { about(QA, 0, 1, 0, left); about(QB, 0, 0, 1, -down); mul(QC, QA, QB); if (about_) { about(QA, 0, 1, 0, about_); mul(QB, QC, QA); QC.set(QB); } bear(b); }
+/** Give the head the turn in QC. */
+function bear(b: Body) {
+  part(b, B.neck, false);
   const c = B.chest * 4, d = clamp(abs(b.w[c] * QC[0] + b.w[c + 1] * QC[1] + b.w[c + 2] * QC[2] + b.w[c + 3] * QC[3]), 0, 1), a = 2 * acos(d), most = 1.35;
   if (a > most) { toward(QD, b.w, QC, most / a, c); QC.set(QD); }
   toward(QE, b.w, QC, 0.42, c); face(b, B.neck, QE); part(b, B.head, false); face(b, B.head, QC);
@@ -291,7 +305,11 @@ export function pose(b: Body, p: Pose, floor: number | null = 0) {
     for (const i of UPPER) part(b, i);
   }
   for (const i of [0, 1] as const) step(b, i, wish(STEP, p, i, floor));
-  for (const i of [0, 1] as const) reach(b, i, grab(REACH, p, i));
+  for (const i of [0, 1] as const) {
+    const k = p.hold?.[i] ?? 1, r = grab(REACH, p, i);
+    if (k < 1) { r.bar = r.palm = r.tips = null; r.grip = 0; reach(b, i, r); grab(r, p, i); r.k = k; }
+    if (k > 0) reach(b, i, r);
+  }
   return b;
 }
 const UPPER = [B.spine, B.chest, B.neck, B.head], STEP: Step = { at: [0, 0, 0] }, REACH: Reach = { at: [0, 0, 0] };
@@ -311,13 +329,13 @@ export function read(b: Body, p: Pose) {
 }
 
 // ------------------------------------------------------------ fingers and cloth --
-/** Close the fingers of a hand: 0 flat, 0.25 relaxed, 1 a fist. `point` keeps the index finger out. */
-export function fingers(o: Bend, side: 0 | 1, grip: number, point = 0) {
+/** Close the fingers of a hand: 0 flat, 0.25 relaxed, 1 a fist. `point` keeps the index finger out, `thumb` lifts the thumb off what is held and lays it down along it. */
+export function fingers(o: Bend, side: 0 | 1, grip: number, point = 0, thumb = 0) {
   const X = side ? 'L' : 'R', s = side ? -1 : 1, g = clamp(grip, 0, 1.1), i = g * (1 - point) + 0.02 * point;
   o.turn(J[`fingers${X}`], 0, s * g * 1.42);
   if (o.joints <= J.fingersTipR) return;
   o.turn(J[`fingersTip${X}`], 0, s * (0.05 + g * 1.6)); o.turn(J[`index${X}`], 0, s * i * 1.36); o.turn(J[`indexTip${X}`], 0, s * (0.04 + i * 1.6));
-  o.turn(J[`thumb${X}`], -0.25 * g, s * (0.1 + g * 0.85)); o.turn(J[`thumbTip${X}`], 0.1 * g, s * g * 0.85);
+  o.turn(J[`thumb${X}`], -0.25 * g + 0.35 * thumb, s * (0.1 + g * 0.85) * (1 - 0.75 * thumb)); o.turn(J[`thumbTip${X}`], 0.1 * g, s * g * 0.85 * (1 - thumb));
 }
 /** Angles of the flaps of cloth: front right, front left, back right, back left, front, back. In front cloth lies on the thigh that comes forward, behind it is pushed by the one that goes back,
  *  and somebody who sits, sits on it. Otherwise it hangs straight down, also when the hips are tipped. */

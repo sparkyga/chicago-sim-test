@@ -40,6 +40,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .tr { right: 18px; top: 18px; justify-items: end; }
 .bl { left: 18px; bottom: 18px; justify-items: start; }
 .dot { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #17252f80; }
+.dot.path { width: 15px; height: 15px; margin: -7.5px; background: radial-gradient(circle, #fff 0 1.6px, transparent 2.3px); box-shadow: 0 0 0 1px #17252f8c, inset 0 0 0 2px #fff, inset 0 0 0 3px #17252f66; }
 .mid { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); display: grid; justify-items: center; gap: 8px; width: min(560px, 60vw); }
 .notes { display: grid; justify-items: center; gap: 6px; }
 .note { background: #17252fe6; color: var(--paper); border-radius: 4px; padding: 8px 14px 6px; font-weight: 600; text-align: center; text-wrap: balance; animation: rise .22s ease-out; transition: opacity .28s; }
@@ -340,6 +341,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
   .mid { bottom: 74px; }
   /* The panel of a vehicle or a game needs the corner, so messages move above it. */
   body:not(.is-touch) .hud:has(.ride:not([hidden])) .mid { bottom: 142px; }
+  body:not(.is-touch) .hud.aloft:not(:has(.ask:not([hidden]))) .mid { bottom: auto; top: 16px; width: min(560px, calc(100vw - 540px)); }
 }
 
 /* ---- while a menu is open ---- */
@@ -365,6 +367,15 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .ring button.locked { opacity: .45; }
 .ring svg { width: 34px; height: 34px; }
 .hub { position: absolute; left: 50%; top: 50%; width: 156px; transform: translate(-50%, -50%); text-align: center; font: 700 25px/1.05 var(--display); text-wrap: balance; }
+/* More than ten: a dot for every page below the name, and on phones two arrows in the corners beside the ring. */
+.leaves { position: absolute; left: 50%; top: calc(50% + 40px); transform: translateX(-50%); display: flex; align-items: center; gap: 6px; }
+.leaves i { width: 6px; height: 6px; border-radius: 50%; background: #f7f5ee59; }
+.leaves .here { background: var(--paper); }
+.leaves kbd { margin-left: 4px; }
+.ring .turn { display: none; }
+.is-touch .ring .turn { display: grid; left: 0; top: auto; bottom: 0; width: 52px; height: 52px; margin: 0; background: #17252fcc; transform: none; }
+.is-touch .ring .onward { left: auto; right: 0; }
+.ring .turn[hidden] { display: none; }
 
 /* ---- phones and tablets ---- */
 .touch { position: absolute; inset: 0; pointer-events: none; }
@@ -498,6 +509,11 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .is-touch.playing .hud :is(.mini, .xp, .topkeys, .tl) { display: none; }
 .is-touch.playing .br { top: calc(var(--edge) + env(safe-area-inset-top)); right: auto; left: calc(var(--edge) + env(safe-area-inset-left)); justify-items: start; }
 .is-touch.playing .bl { top: calc(var(--edge) + 66px + env(safe-area-inset-top)); }
+.is-touch.playing .ridenote { text-align: left; }
+/* While somebody teaches from across the net, what they say stands at the upper edge, one line at a time: the player and the ball stay in sight. */
+body.coached .hud:has(.ride:not([hidden])) .mid { bottom: auto; top: calc(18px + env(safe-area-inset-top)); }
+body.is-touch.coached .hud:has(.ride:not([hidden])) .mid { top: calc(var(--edge) + 70px + env(safe-area-inset-top)); left: 14px; right: 14px; }
+.coached .note:not(.speech), .coached .speech:has(~ .speech) { display: none; }
 /* One thing at a time on a small screen. With five buttons or more, a title takes the place of the panel for its few seconds. */
 .is-touch .hud:has(.pads > :nth-child(5)):has(.arrive:not([hidden])) .br { visibility: hidden; }
 .is-touch .hud:has(.live.open) :is(.topkeys, .br) { visibility: hidden; }
@@ -533,6 +549,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 /* The same with the bars of a browser. */
 @media (orientation: landscape) and (max-height: 320px) {
   .is-touch .ring { --r: 95px; width: 272px; height: 272px; }
+  .is-touch .ring .turn { width: 44px; height: 44px; }
   .is-touch .ask { max-height: calc(100vh - 24px); padding: 8px 12px; gap: 4px; }
   .is-touch .answers button { min-height: 38px; }
   .is-touch .answers .leave { min-height: 32px; }

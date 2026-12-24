@@ -619,6 +619,76 @@ def tines(m, v, s, r):
     return (np.array([x + 0.3 * one(-3.5), x + 0.3 * one(3.5)]) * gone(s, 0.45, 0.07) * soft(len(t), 0.0022, 0.08)).astype(F) * (0.35 + 0.65 * v)
 
 
+WALNUT = ((290, 8, 0.9), (430, 9, 0.8), (610, 10, 0.7), (880, 11, 0.55), (1270, 12, 0.45), (1900, 13, 0.35), (2700, 14, 0.25))
+
+
+@voice("note", 55, 100, 76)
+def cylinder(m, v, s, r, up=1.0, long=1.2):
+    """A music box of the better kind: two steel teeth for every note, never quite alike, on a case of walnut. Rounder than `musicbox`, and wide."""
+    q, n = dice("tooth", m), int((max(s, 1.6) + 0.7) * SR)
+    f = float(hz(m + q.normal(0, 2.0) / 100)) * np.array([1, 2.003, 3.01, 4.2, 6.27, 9.4, 17.5])  # a bar held at one end, and what the case adds to it
+    a = np.array([1, 0.18 * up, 0.12 * up, 0.06 * up, 0.03 * up, 0.008 * up, 0.006 * up]) * np.exp(q.normal(0, 0.25, 7))
+    t = long * 1.7 * 2 ** ((60 - m) / 28) * np.array([1, 0.55, 0.42, 0.30, 0.16, 0.09, 0.04])
+    apart = q.uniform(0.25, 0.65) * np.array([1, 1.7, 2.4, 3, 4, 5, 6])  # Hz: the two teeth beat slowly, the softer one more on the right
+    x = modes(np.r_[f - apart, f + apart], np.r_[t, t * q.uniform(0.85, 1.2, 7)], np.array([np.r_[a * 0.74, a * 0.14], np.r_[a * 0.66, a * 0.30]]), n, np.r_[np.zeros(7), q.uniform(-0.8, 0.8, 7)])
+    x *= (1 - np.exp(-np.arange(n) / SR / 0.0005)).astype(F)
+    x[:, :1400] += 0.05 * noise(1400, r, 1200, 7000, 1) * np.exp(-np.arange(1400) / SR / 0.0022).astype(F)  # the pin lets go
+    return through(x, box("walnut", WALNUT, 0.7)) * gone(max(s, 1.6), 0.7, 0.18) * v ** 1.1
+
+
+@voice("line", 72, 98, 81)
+def whistle(notes, r, air=1.0, slide=0.075, scoop=110, shake=30, second=0.007):
+    """Somebody who whistles with their hands in their pockets: nearly a sine, a ring of air around it, and slides where others have steps."""
+    p, g, v = phrase(notes, r, a=0.045, d=0.075, vib=(5.9, shake, 0.26), glide=slide, dip=0.10, swell=0.30, wander=7.0)
+    n = len(p)
+    t = np.arange(n) / SR
+    for i, (t0, m, vv, s) in enumerate(notes):  # lips look for the note from below
+        if not i or t0 > notes[i - 1][0] + notes[i - 1][3] + 0.04:
+            p = p - np.where(t >= t0, scoop / 100 * np.exp(-np.maximum(0, t - t0) / 0.045), 0)
+    turns = np.cumsum(hz(p)) / SR
+    x = np.sin(TAU * (turns % 1.0)) + second * np.sin(TAU * ((2 * turns) % 1.0) + 0.4)
+    a = band(r.standard_normal((2, n)), None, 230, 1) * np.sqrt(SR / 690)  # breath that takes the pitch of the mouth
+    near = a[0] * np.sin(TAU * (turns % 1.0)) + a[1] * np.cos(TAU * (turns % 1.0))
+    x = x * (1 + 0.08 * drift(n, 8, r)) + 0.040 * air * near + 0.016 * air * noise(n, r, 1800, 9000, 1)
+    return (x * g ** 1.1 * (1 + 0.12 * v)).astype(F)
+
+
+@voice("note", 45, 90, 64)
+def steel(m, v, s, r, bend=0.0, after=0.12, glide=0.16, swell=0.05, open_=1.0, shake=13, ring=1.0, bright=1.0, where=0.19):
+    """Pedal steel guitar: a string under a bar of steel, knees that pull it to its pitch, and a foot on the volume pedal that opens as the string dies.
+    `bend` is how many half steps away it is picked (-2 is the usual one), `after` how many seconds it stays there, `glide` how long the pull takes, `swell` how slowly the foot comes down."""
+    q = dice("bar", m)
+    f, n = float(hz(m + bend + q.normal(0, 1.2) / 100)), int((s + 0.7) * SR)
+    t, long = np.arange(n) / SR, int(n * 2 ** (max(0, -bend) / 12)) + 400
+    t60 = ring * 9.0 * 2 ** ((55 - m) / 26)
+    x = 0.65 * string(f, long, 0.7 * t60, 0.60 * bright, where, 1500 + 2600 * v, r, 0.03) + 0.35 * string(f * 2 ** (0.9 / 1200), long, t60, 0.80 * bright, where, 1500)
+    k = max(1, int(0.16 * SR / f))  # the pickup, close to the end of the string
+    x = x - 0.55 * np.r_[np.zeros(k), x[:-k]]
+    u = np.clip((t - after) / glide, 0, 1)
+    path = -bend * (0.5 - 0.5 * np.cos(np.pi * u))  # half steps from where it was picked
+    wob = shake / 100 * np.clip((t - after - (glide if bend else 0) - 0.3) / 0.6, 0, 1) * np.sin(TAU * np.cumsum(5.3 * (1 + 0.07 * drift(n, 0.5, r))) / SR + r.uniform(0, 6))
+    y = warp(x.astype(F), np.cumsum(2 ** ((path + wob + 0.02 * drift(n, 0.8, r)) / 12)))
+    foot = np.minimum(1, open_ + (1 - open_) * (t / max(swell, 0.01)) ** 1.4) * 10 ** (np.minimum(6.0, 0.55 * 60 / t60 * t) / 20)
+    y = np.tanh(1.4 * y * foot * (0.5 + v)) / 1.4
+    y = eq(band(y, 100, None), ("bell", 240, 2.0), ("bell", 520, -2.0, 1.0), ("bell", 1700, 2.5, 0.9), ("high", 4200, -5.0))
+    return (y * gone(s, 0.7, 0.16)).astype(F) * (0.35 + 0.65 * v)
+
+
+@voice("line", 28, 98, 64)
+def rewind(notes, r, who="felt", far=0.5):
+    """A tape that runs backwards, with any struck or plucked instrument on it (`who`): a note swells out of nothing and stops at the moment at which it was struck. It is written as it
+    is heard, from the start of the swell to the beat on which it ends, so `line(...).back()` is the real thing. `far` is how long the far end of a note takes to come."""
+    n = int((max(t + s for t, m, v, s in notes) + 0.1) * SR)
+    out = np.zeros((2, n), F)
+    for t0, m, v, s in notes:
+        k = int(s * SR)
+        x = np.atleast_2d(VOICES[who]["f"](m, float(np.clip(v, 0.05, 1)), s, dice("rewind", who, m, round(s, 2))))[:, :k]
+        x = (x if len(x) == 2 else x[[0, 0]]) * soft(x.shape[1], 0.012, far * s)
+        i = int(max(0, t0) * SR)
+        out[:, i:i + x.shape[1]] += x[:, ::-1][:, :n - i]
+    return out
+
+
 @voice("line", 43, 84, 64)
 def slide(notes, r, ring=1.0, scoop=0.7, glide=0.15, shake=8, pick=1.0, tone=1500):
     """Slide guitar: a glass tube on the strings, through a small clean amplifier. Notes that touch are slid into and picked again only after `pick` seconds, the first

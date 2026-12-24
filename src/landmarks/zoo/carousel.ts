@@ -13,10 +13,10 @@ import * as Z from './beasts';
 import { eastGate, fingers } from './gates';
 import { Kit } from './kit';
 import type { P2 } from './life';
-import { apply, Body, rest } from './motion';
+import { stride } from './body';
 import type { Breed } from './parts';
 import { HOUSES } from './pens';
-import { Beast, CARVED, COAT, coarse, FINE, freeze, GONE, Herd, PLAIN, type Model, type Ring } from './rig';
+import { CARVED, COAT, coarse, FINE, freeze, GONE, Herd, PLAIN, type Model, type Ring } from './rig';
 
 /** Middle of the turntable, the terrace it stands on, and the height of the turntable itself. */
 export const CAROUSEL = { x: 1459, z: -166, y: 7.3 };
@@ -130,16 +130,16 @@ function canopy(k: Kit) {
 }
 
 /** Who can be ridden. Everything that stands on four legs leaps; the birds stride. */
-const RIDES: { name: string; make: () => Breed; cloth: number; trim: number; two?: boolean; humps?: boolean }[] = [
-  { name: 'giraffe', make: () => Z.giraffe(0.72), cloth: 0x2f6f73, trim: GOLD },
-  { name: 'lion', make: () => Z.lion(true, 0.62), cloth: 0x9b3038, trim: GOLD },
-  { name: 'zebra', make: () => Z.grevy(0.68), cloth: 0xc4452f, trim: 0xf0e4c6 },
-  { name: 'rhino', make: () => Z.rhino(0.7), cloth: 0x2d4f7c, trim: 0xe9c46a },
-  { name: 'camel', make: () => Z.camel(0.66), cloth: 0x7a2f63, trim: GOLD, humps: true },
-  { name: 'polar bear', make: () => Z.polarBear(0.7), cloth: 0x2f6f73, trim: 0xf0e4c6 },
-  { name: 'red wolf', make: () => Z.redWolf(0.7), cloth: 0x3f6b3c, trim: 0xe9c46a },
-  { name: 'deer', make: () => Z.deer(true, 0.62), cloth: 0x2d4f7c, trim: 0xf0e4c6 },
-  { name: 'ostrich', make: () => Z.ostrich(0.7), cloth: 0xb5462e, trim: GOLD, two: true },
+const RIDES: { name: string; kind: string; make: () => Breed; cloth: number; trim: number; two?: boolean; humps?: boolean }[] = [
+  { name: 'giraffe', kind: 'giraffe', make: () => Z.giraffe(0.72), cloth: 0x2f6f73, trim: GOLD },
+  { name: 'lion', kind: 'lion', make: () => Z.lion(true, 0.62), cloth: 0x9b3038, trim: GOLD },
+  { name: 'zebra', kind: 'grevy', make: () => Z.grevy(0.68), cloth: 0xc4452f, trim: 0xf0e4c6 },
+  { name: 'rhino', kind: 'rhino', make: () => Z.rhino(0.7), cloth: 0x2d4f7c, trim: 0xe9c46a },
+  { name: 'camel', kind: 'camel', make: () => Z.camel(0.66), cloth: 0x7a2f63, trim: GOLD, humps: true },
+  { name: 'polar bear', kind: 'polar', make: () => Z.polarBear(0.7), cloth: 0x2f6f73, trim: 0xf0e4c6 },
+  { name: 'red wolf', kind: 'wolf', make: () => Z.redWolf(0.7), cloth: 0x3f6b3c, trim: 0xe9c46a },
+  { name: 'deer', kind: 'deer', make: () => Z.deer(true, 0.62), cloth: 0x2d4f7c, trim: 0xf0e4c6 },
+  { name: 'ostrich', kind: 'ostrich', make: () => Z.ostrich(0.7), cloth: 0xb5462e, trim: GOLD, two: true },
 ];
 
 interface Mount { model: Model; /** Height of the saddle above the animal's own ground, and where the pole goes through. */ seat: number; pole: number; lift: number; half: number }
@@ -147,7 +147,7 @@ interface Mount { model: Model; /** Height of the saddle above the animal's own 
 /** Cross-section of an animal's body at a distance along it. */
 function slice(m: Model, X: number) {
   let top = -1e9, low = 1e9, wide = 0;
-  const j = m.id.body, on = (i: number) => m.rig[i * 3] === j && m.rig[i * 3 + 1] === j;
+  const j = [m.id.body, m.id.loin, m.id.chest], on = (i: number) => j.includes(m.rig[i * 3]) && j.includes(m.rig[i * 3 + 1]);
   for (let t = 0; t < m.idx.length; t += 3) for (let e = 0; e < 3; e++) {
     const a = m.idx[t + e], b = m.idx[t + ((e + 1) % 3)], xa = m.pos[a * 3], xb = m.pos[b * 3];
     if (xa < X === xb < X || !on(a) || !on(b)) continue;
@@ -158,14 +158,9 @@ function slice(m: Model, X: number) {
 }
 
 /** A carved copy on a brass pole, with a cloth and a saddle. */
-function carve({ make, cloth, trim, two, humps }: (typeof RIDES)[number]): Mount {
-  const b = make(), q = new Body(b), beast = new Beast(b.model, 0), m0 = b.model;
-  apply(beast, q, { ...rest(), neck: 0.1, tail: two ? 0 : -0.5 }, { phase: 0.1, amp: 0, t: 1.2 });
-  beast.shift[1] = 0; beast.set('body', two ? 0 : 0.05);
-  if (two) { beast.set('hr1', 0.75); beast.set('hr2', -0.85); beast.set('hr3', 0.2); beast.set('hl1', -0.6); beast.set('hl2', 0.1); beast.set('hl3', 0.5); } else {
-    beast.set('fr1', 0.95); beast.set('fr2', -1.45); beast.set('fr3', -0.5); beast.set('fl1', 0.6); beast.set('fl2', -1.15); beast.set('fl3', -0.5);
-    beast.set('hr1', -0.5); beast.set('hr2', -0.2); beast.set('hr3', -0.6); beast.set('hl1', -0.78); beast.set('hl2', -0.1); beast.set('hl3', -0.7);
-  }
+function carve({ kind, make, cloth, trim, two, humps }: (typeof RIDES)[number]): Mount {
+  const b = make(), { q, beast } = stride(kind, b, two ? 2.5 : 1.95 * Math.sqrt(9.81 * b.frame.tall), two ? 0.12 : 0.3, { neck: 0.12, head: 0.05 }), m0 = b.model;
+  // Caught in the leap: hind legs pushing off, forelegs folded.
   // Seat, cloth and pole fit the barrel where the rider sits, measured on the skin itself.
   const mid = b.frame.mid[0], here = slice(m0, mid), size = Math.min(1.42 / (q.half * 2), 1.12 / here.top), pole = 0.02 + mid * size, o = freeze(beast, size), y0 = slice(m0, mid - 0.2 / size).top * size;
   if (!humps && !two) {
@@ -312,7 +307,7 @@ export class Ride {
     this.on = i; this.left = TAU; this.beat = this.next = 0;
     audio.play('mount');
     const y = m.seat, x = m.pole - 0.24;
-    this.pose = { hip: [x, y + 0.09, 0], lean: 0.05, hands: [[m.pole - 0.02, y + 0.5, 0.05], [m.pole - 0.02, y + 0.66, -0.05]], feet: [[x + 0.16, y - 0.56 + ANKLE, 0.29], [x + 0.16, y - 0.56 + ANKLE, -0.29]], toe: [0.05, 0.05] };
+    this.pose = { hip: [x, y + 0.09, 0], lean: 0.05, hands: [[m.pole, y + 0.44, 0], [m.pole, y + 0.56, 0]], bar: [[0, 1, 0], [0, 1, 0]], seat: true, feet: [[x + 0.16, y - 0.56 + ANKLE, 0.29], [x + 0.16, y - 0.56 + ANKLE, -0.29]], toe: [0.05, 0.05] };
     P.yaw = s.a + this.angle; P.pitch = 0; P.vx = P.vy = P.vz = 0;
     this.sit();
     g.rig.cut();

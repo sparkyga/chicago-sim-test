@@ -32,7 +32,7 @@ export function sprint(g: Game) {
         // Put them on the path just short of the line, facing the right way.
         [P.x, P.z] = [START[0] - GO[0] * 5, START[1] - GO[1] * 5]; P.y = W.floor(P.x, P.z, P.y + 2).y; P.yaw = Math.atan2(-GO[0], -GO[1]); P.pitch = -0.05;
         if (g.garage.current?.def.id === 'bike') g.garage.retire(true);
-        if (g.garage.summon('bike')) { if (g.garage.current) g.garage.current.yaw = P.yaw; g.hud.say(`Cross the line to start. ${g.hud.touch ? 'Run' : 'Shift'} pedals harder.`, 5); }
+        if (g.garage.summon('bike')) { if (g.garage.current) g.garage.current.yaw = P.yaw; g.hud.say(`Cross the line to start. ${g.hud.how('Shift', 'Run')} pedals harder.`, 5); }
       } });
     }, dispose() { board = null; } });
   } });

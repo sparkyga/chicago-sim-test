@@ -1,0 +1,30 @@
+/* Flights with a clock or a score: one panel at the top, as in a race, and nothing else in the way. */
+.sortie :is(.tl, .tr, .xp, .arrive, .hintline) { display: none !important; }
+.race.airboard { width: 320px; }
+.race.airboard.listed { width: min(440px, 92vw); }
+.airboard .racerow { grid-template-columns: 1fr auto 1fr; }
+.airboard .racerow strong { min-width: 3.2em; }
+.airpops { display: grid; gap: 4px; justify-items: center; }
+.airpops div { display: flex; gap: 9px; align-items: baseline; background: #17252fe6; border-radius: 5px; padding: 6px 13px 3px; font: 800 24px/1 var(--display); animation: airpop .22s cubic-bezier(.2, 1.6, .4, 1); transition: opacity .3s; font-variant-numeric: tabular-nums; }
+.airpops b { color: #7dea9f; font-weight: 800; }
+.airpops .bad b { color: #ff9aa6; }
+.airpops .out { opacity: 0; }
+@keyframes airpop { from { opacity: 0; transform: scale(.7); } }
+.airlist { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 5px; width: min(440px, 92vw); }
+.airlist span { background: #17252fa6; border-radius: 4px; padding: 4px 8px 2px; font-weight: 600; font-size: 13px; line-height: 1.2; opacity: .8; }
+.airlist .on { background: var(--flag-blue); color: var(--ink); opacity: 1; }
+/* A lesson has its step where a clock would be, and what the teacher says below it. With a clock there, that says everything. */
+body.sortie:not(.is-touch) .hud .mid { bottom: auto !important; top: 16px; width: min(560px, calc(100vw - 40px)); }
+.sortie .task { order: -1; }
+.sortie:has(.airboard) .notes, .sortie .note:not(:last-child) { display: none; }
+.under .airboard, .bare .airboard { visibility: hidden; }
+.is-touch .airpops div { font-size: 19px; padding: 5px 10px 2px; }
+.is-touch .race.airboard, .is-touch .race.airboard.listed { width: 236px; }
+.is-touch .airlist { width: 236px; gap: 3px; }
+.is-touch .airlist span { font-size: 11.5px; padding: 3px 6px 1px; }
+.is-touch.sortie .topkeys > :not(:last-child) { display: none; }
+.is-touch.sortie:has(.airboard:not([hidden])) .gains { visibility: hidden; }
+.is-touch.sortie .hud .mid { bottom: auto !important; top: calc(10px + env(safe-area-inset-top)); left: calc(112px + env(safe-area-inset-left)) !important; right: calc(190px + env(safe-area-inset-right)) !important; }
+@media (orientation: portrait) { .is-touch.sortie.playing .br { display: none; } .is-touch.sortie .topkeys { margin-top: 52px; } .is-touch.sortie .race.airboard { left: auto; right: calc(10px + env(safe-area-inset-right)); transform: none; }
+  .is-touch.sortie .hud .mid { top: calc(204px + env(safe-area-inset-top)); left: 14px !important; right: 14px !important; } .is-touch.sortie .note { max-width: calc(100vw - 40px); } }
+@media (prefers-reduced-motion: reduce) { .airpops div { animation: none; } }

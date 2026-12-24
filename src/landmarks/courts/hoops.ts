@@ -82,7 +82,7 @@ export class Hoops {
     this.legs = Object.create(input) as Input;
     this.legs.held = (...c: string[]) => input.held(...c.filter((k) => (k !== 'Space' || ((this.state === 'loose' || this.state === 'back') && slow() === 1 && !g.garage.riding)) && (k !== 'ShiftLeft' && k !== 'ShiftRight' || slow() === 1)));
     this.legs.move = (a?: boolean) => { const m = input.move(a), k = slow(); return [m[0] * k, m[1] * k]; };
-    this.act = { title: 'Shooting hoops', keys: KEYS, easy: true, update: (dt) => this.update(dt), pose: (dt) => this.pose(dt), cancel: () => this.end() };
+    this.act = { title: 'Shooting hoops', keys: KEYS, easy: true, arms: true, update: (dt) => this.update(dt), pose: (dt) => this.pose(dt), cancel: () => this.end() };
     g.each.push((dt) => this.each(dt));
     // A run that is still going when the page is closed must not be lost. If the player comes back, it goes on as if nothing had been.
     let was: number | null = null;
@@ -393,22 +393,25 @@ export class Hoops {
     this.act.note = this.note;
   }
 
+  private hopped = 0;
   /** The player's figure: walking as ever, with the hands on the ball. In first person it only throws the shadow, and the arms are drawn on their own. */
   private pose(dt: number) {
     const { g } = this, P = g.player, A = g.avatar, b = this.ball, first = this.seen, sp = hypot(P.vx, P.vz), load = this.state === 'load', hop = this.hop();
-    A.root.position.set(P.x, P.y + hop + (first ? 0 : P.eyeY - P.y - EYE), P.z);
+    A.root.position.set(P.x, P.y + hop, P.z);
     A.root.rotation.set(0, this.face + PI / 2, 0);
-    A.update(dt, P.grounded || (P.vy > -2 && P.vy <= 0) ? 'stand' : 'air', sp, { vy: P.vy, look: load || this.state === 'loose' ? -0.45 : 0.05 });
+    // The jump of a shot is only in the picture.
+    const rise = dt > 0 ? (hop - this.hopped) / dt : 0; this.hopped = hop;
+    A.update(dt, P.grounded && hop < 0.015 ? 'stand' : 'air', sp, { vy: hop ? rise : P.vy, look: load || this.state === 'loose' ? -0.45 : 0.05 });
     const [x, z, up] = this.mine(b.x, b.y, b.z), h = up - hop;
     // A ball on its way back, and how far the hands have come up for it.
     const dx = b.x - P.x, dz = b.z - P.z, near = hypot(dx, dz), coming = this.state === 'back' ? this.t > this.toss!.T - 0.4 : this.state === 'loose' && this.t > 0.6 && near < 2.6 && dx * b.vx + dz * b.vz < -0.6 * near;
     this.reach += ((coming ? 1 : 0) - this.reach) * (1 - Math.exp(-10 * dt));
     // Right hand and left hand, with the way their elbows point.
-    const hands = (r: V, re: V, l?: V, le?: V) => A.adjust((p) => { p.hands[0] = r; p.bend![0] = re; if (l) { p.hands[1] = l; p.bend![1] = le!; } });
-    if (this.state === 'hands') { if (this.t < 0.16 && h > 0.6) hands([x - 0.04, h, z + 0.13], [-1, -0.4, 0.5], [x - 0.04, h, z - 0.13], [-1, -0.4, -0.5]); else hands([x - 0.05, max(h + 0.13, 0.86), z], [-1, 0.1, 0.7]); }
-    else if (load) { const u = smooth(0.05, 0.3, this.t); hands([x - 0.11 * u, h - 0.04 * u + 0.1 * (1 - u), z + 0.05], [-0.2, -1, 0.9], [x - 0.02, h - 0.02, z - 0.13], [-0.3, -0.9, -0.9]); } else if (this.mark.t < 0.55) { // follow through
+    const hands = (r: V, re: V, l?: V, le?: V, how?: [V, V, V?, V?]) => A.adjust((p) => { p.hands[0] = r; p.bend![0] = re; if (l) { p.hands[1] = l; p.bend![1] = le!; } if (how) { p.palm![0] = how[0]; p.tips![0] = how[1]; if (how[2]) { p.palm![1] = how[2]; p.tips![1] = how[3]!; } p.grip = [0.16, 0.16]; } });
+    if (this.state === 'hands') { if (this.t < 0.16 && h > 0.6) hands([x - 0.04, h, z + 0.13], [-1, -0.4, 0.5], [x - 0.04, h, z - 0.13], [-1, -0.4, -0.5], [[0.2, 0, -1], [1, 0.35, 0], [0.2, 0, 1], [1, 0.35, 0]]); else hands([x - 0.05, max(h + 0.13, 0.86), z], [-1, 0.1, 0.7], undefined, undefined, [[0.1, -1, 0], [1, -0.05, -0.1]]); }
+    else if (load) { const u = smooth(0.05, 0.3, this.t); hands([x - 0.11 * u, h - 0.04 * u + 0.1 * (1 - u), z + 0.05], [-0.2, -1, 0.9], [x - 0.02, h - 0.02, z - 0.13], [-0.3, -0.9, -0.9], [[0.9, 0.5 * u, -0.1], [-0.35 * u, 1, 0], [0.15, 0, 1], [0.35, 1, 0]]); } else if (this.mark.t < 0.55) { // follow through
       const u = 1 - smooth(0.3, 0.55, this.mark.t);
-      hands([0.05 + 0.33 * u, 0.86 + 1.02 * u, 0.26 - 0.18 * u], [-0.2, -1, 0.9], [0.05 + 0.2 * u, 0.86 + 0.85 * u, -0.26 + 0.04 * u], [-0.3, -0.9, -0.9]);
+      hands([0.05 + 0.33 * u, 0.86 + 1.02 * u, 0.26 - 0.18 * u], [-0.2, -1, 0.9], [0.05 + 0.2 * u, 0.86 + 0.85 * u, -0.26 + 0.04 * u], [-0.3, -0.9, -0.9], u > 0.5 ? [[-0.2, -1, 0], [1, -0.25, -0.05], [0.2, 0, 1], [0.4, 1, 0]] : undefined);
     } else if (this.reach > 0.02) { const k = this.reach; hands([0.05 + 0.37 * k, 0.86 + 0.32 * k, 0.26 - 0.11 * k], [-1, -0.55, 0.4], [0.05 + 0.37 * k, 0.86 + 0.32 * k, -0.26 + 0.11 * k], [-1, -0.55, -0.4]); }
     if (!first || !this.arms) return;
     const S = this.sight;

@@ -58,13 +58,11 @@ Wrong or approximate:
   The laser sees the top of a crown, not the trunk. Trunks that would stand in a road, in a wall or against one
   were moved to the nearest lawn or curb. About 9,000 returns over roofs and expressways had no such spot and were left out.
 - 59 buildings stand on only part of the city's outline. The rest of the outline was open ground when the LiDAR was flown.
-- Here and there a curb has a hole the size of a hand, for example across the street from the Biograph Theater.
 - The surveyed ground has holes beside some bridge ends. 36 plates of pavement cover them. Their outer edges have no railing.
 - Traffic signals all share one 60-second cycle.
 - Depths of the lake, river and harbors are made up. Beaches shelve, everything else drops off.
 - The pedestrian tunnels under DuSable Lake Shore Drive are not modelled. Use a bridge or a crosswalk. Where a path dips
   toward one, such as at the Chess Pavilion, the edge of the pavement is ragged.
-- A railing can block the point where stairs meet a footbridge. You can jump it.
 - Land outside the map is a made-up street pattern with no buildings beyond about 125 m.
 - Frame rate was not measured on a real graphics card. The machine this was built on has none.
 
@@ -83,7 +81,6 @@ Wrong or approximate:
 
 - Vehicles follow simple rules, not real physics. They do not tip over, take damage or run out of fuel.
 - The ceiling is a game rule. The tallest building on the map reaches 249 m.
-- Coming back to the game puts you on the ground, even if you left it on an L platform or a roof.
 - One personal vehicle at a time. Calling another one, a teleport, or walking 180 m away removes the old one.
 - Boats can beach anywhere the water ends. Docks have no moorings.
 - Cars, the bus and the helicopter treat fences and railings as walls, and drive through hedges and small signs.

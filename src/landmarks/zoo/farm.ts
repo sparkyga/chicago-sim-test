@@ -138,14 +138,14 @@ class Milking {
   private view(cam: THREE.PerspectiveCamera) { const [x, z] = MILKING.stool, F = MILKING.floor; cam.position.set(x - 1.75, F + 1.35, z + 0.75); cam.lookAt(x + 0.15, F + 0.62, z - 0.55); return true; }
 
   private sit(dt: number) {
-    const { avatar: A } = this.g, [x, z] = MILKING.stool, h = (i: number): [number, number, number] => [0.6, 0.6 - this.pull[i] * 0.09, i ? -0.09 : 0.09];
-    const p: Pose = { hip: [0, 0.45, 0], lean: 0.42, look: -0.25, hands: [h(0), h(1)], feet: [[0.42, ANKLE, 0.27], [0.42, ANKLE, -0.27]], toe: [0, 0] };
+    const { avatar: A } = this.g, [x, z] = MILKING.stool, h = (i: number): [number, number, number] => [0.6, 0.56 - this.pull[i] * 0.09, i ? -0.09 : 0.09];
+    const p: Pose = { hip: [0, 0.45, 0], lean: 0.42, look: -0.25, hands: [h(0), h(1)], bar: [[0, 1, 0], [0, 1, 0]], grip: [0.55 + 0.45 * this.pull[0], 0.55 + 0.45 * this.pull[1]], seat: true, feet: [[0.42, ANKLE, 0.27], [0.42, ANKLE, -0.27]], toe: [0, 0] };
     A.root.position.set(x, MILKING.floor, z); A.root.rotation.set(0, MILKING.yaw + Math.PI / 2, 0);
     A.update(dt, 'ride', 0, { pose: p });
   }
 
   private update(dt: number) {
-    const { g } = this, F = MILKING.floor, r = g.input.move(false)[1], sides = [g.input.hit('KeyA') || r < -0.5 ? -1 : 0, g.input.hit('KeyD') || r > 0.5 ? 1 : 0];
+    const { g } = this, F = MILKING.floor, r = g.input.move(false)[1], I = g.input, sides = [I.hit('KeyA') || I.hit('ArrowLeft') || r < -0.5 ? -1 : 0, I.hit('KeyD') || I.hit('ArrowRight') || r > 0.5 ? 1 : 0];
     this.pull = [this.pull[0] * Math.exp(-7 * dt), this.pull[1] * Math.exp(-7 * dt)];
     if ((this.jet -= dt) <= 0) this.spurt.visible = false;
     if (g.input.hit('KeyE')) { g.input.eat('KeyE'); this.stand(); return; }

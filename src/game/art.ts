@@ -19,6 +19,8 @@ export const M = {
   /** Red tail light. */ TAIL: 11,
   /** A window with somebody home: glass by day, lit at night. */ WINDOW: 13,
   /** Bright at any hour. */ LIT: 12,
+  /** Gloss paint that small lamps light up at night. */ SHOW: 15,
+  /** Amber warning lamp that blinks. */ FLASH: 14,
   BRICK: 20, STONE: 21, BOARDS: 22, CONCRETE: 23, TILE: 24,
   /** Follows the season. */ IVY: 25,
   FABRIC: 26,
@@ -26,6 +28,9 @@ export const M = {
   CORRUGATED: 29, LOUVER: 30, CHECKER: 31,
   /** Small pools and fountains. */ POOL: 32,
   FOLIAGE: 34, SHINGLE: 35, ROCK: 36, MOWN: 37,
+  /** Rock-faced stone blocks in courses. */ HEWN: 38,
+  /** Sheet metal with rows of square holes. */ PUNCHED: 39,
+  /** Milky sheet over somebody's head: the day shines through. */ MILKY: 40,
 } as const;
 
 export function solid(S: Shape, both = false) {

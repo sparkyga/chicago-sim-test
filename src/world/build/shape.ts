@@ -11,7 +11,8 @@ export class Shape {
   /** Angle is a compass-free heading: 0 faces east, quarter turn faces north. */
   at(x: number, y: number, z: number, a = 0) { this.ox = x; this.oy = y; this.oz = z; this.c = Math.cos(a); this.s = Math.sin(a); return this; }
 
-  private put(x: number, y: number, z: number, nx: number, ny: number, nz: number, h: number, m: number) {
+  /** One corner with its own normal, for whoever builds a surface by hand and adds to `idx`. */
+  put(x: number, y: number, z: number, nx: number, ny: number, nz: number, h: number, m: number) {
     this.pos.push(this.ox + x * this.c + z * this.s, this.oy + y, this.oz - x * this.s + z * this.c);
     this.nrm.push((nx * this.c + nz * this.s) * 127, ny * 127, (-nx * this.s + nz * this.c) * 127, 0);
     this.col.push((h >> 16) & 255, (h >> 8) & 255, h & 255, m);
@@ -94,8 +95,8 @@ export class Shape {
     for (let i = 0; i < 4; i++) { const [p, q] = [K[i], K[(i + 1) % 4]]; this.quad(c(a, q[0], q[1]), c(a, p[0], p[1]), c(b, p[0], p[1]), c(b, q[0], q[1]), h, m); }
   }
 
-  /** Round tube through points, with a radius at each (a number, or [across, up]). */
-  tube(pts: number[][], radii: (number | [number, number])[], n: number, h: number, m = 0, caps = true) {
+  /** Round tube through points, with a radius at each (a number, or [across, up]). With `arc` only that part of the way round, in radians: a trough. */
+  tube(pts: number[][], radii: (number | [number, number])[], n: number, h: number, m = 0, caps = true, arc: [number, number] = [0, Math.PI * 2]) {
     const k = this.v, N = pts.length, dirs: number[][] = [];
     for (let i = 0; i < N; i++) {
       const a = pts[Math.max(0, i - 1)], b = pts[Math.min(N - 1, i + 1)], d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(d[0], d[1], d[2]) || 1;
@@ -116,7 +117,7 @@ export class Shape {
       const [s, t] = frames[i], r = radii[i], [ra, rb] = typeof r === 'number' ? [r, r] : r, j = Math.min(N - 1, i + 1), p = Math.max(0, i - 1), q = radii[j], w = radii[p];
       const slope = -((typeof q === 'number' ? q : q[0]) - (typeof w === 'number' ? w : w[0])) / (Math.hypot(pts[j][0] - pts[p][0], pts[j][1] - pts[p][1], pts[j][2] - pts[p][2]) || 1);
       for (let e = 0; e <= n; e++) {
-        const a = (e / n) * Math.PI * 2, c = Math.cos(a), z = Math.sin(a), P = [0, 1, 2].map((v) => pts[i][v] + s[v] * c * ra + t[v] * z * rb), M = [0, 1, 2].map((v) => s[v] * c * rb + t[v] * z * ra + dirs[i][v] * slope * Math.min(ra, rb)), l = Math.hypot(M[0], M[1], M[2]) || 1;
+        const a = arc[0] + (e / n) * (arc[1] - arc[0]), c = Math.cos(a), z = Math.sin(a), P = [0, 1, 2].map((v) => pts[i][v] + s[v] * c * ra + t[v] * z * rb), M = [0, 1, 2].map((v) => s[v] * c * rb + t[v] * z * ra + dirs[i][v] * slope * Math.min(ra, rb)), l = Math.hypot(M[0], M[1], M[2]) || 1;
         this.put(P[0], P[1], P[2], M[0] / l, M[1] / l, M[2] / l, h, m);
         if (i && e) { const o = k + i * (n + 1) + e, b = o - n - 1; this.idx.push(b - 1, o - 1, o, b - 1, o, b); }
       }
@@ -152,6 +153,13 @@ export class Shape {
       if (i % 2 === 0) { const a = (i / n) * 6.28319, e = 0.012 / q; const c = [cx, cy, cz + (i % 4 ? 0.02 : -0.02)]; this.quad(c, [cx + Math.cos(a - e) * q, cy + Math.sin(a - e) * q, cz], [cx + Math.cos(a + e) * q, cy + Math.sin(a + e) * q, cz], c, rim, 0, true); }
     }
     this.cylZ(cx, cy, cz, 0.03, 0.12, 6, rim);
+  }
+
+  /** A grid of points with a normal for each: rows run to the right seen from outside, the next one above. `dir` -1 draws the back of it. */
+  patch(G: number[][][], N: number[][][], h: number, m = 0, dir = 1) {
+    const k = this.v, C = G[0].length;
+    G.forEach((r, i) => r.forEach((p, j) => { const n = N[i][j]; this.put(p[0], p[1], p[2], n[0] * dir, n[1] * dir, n[2] * dir, h, m); }));
+    for (let i = 1; i < G.length; i++) for (let j = 1; j < C; j++) { const a = k + (i - 1) * C + j - 1, b = a + 1, d = a + C, c = d + 1; if (dir > 0) this.idx.push(a, b, c, a, c, d); else this.idx.push(a, c, b, a, d, c); }
   }
 
   /** Short cylinder with its axis along local z. */
