@@ -166,7 +166,7 @@ export class Finder {
     return [blocks(P.x, P.z, x, z) || far(d), this.times(m || d * (this.mode() === 'air' ? 1 : 1.25))];
   }
   /** "4 min by bike, 9 min on foot", the way one travels now first. */
-  times(m: number) { const now = this.mode(), p = this.pace, least: Partial<Record<Way, number>> = { bike: p.foot * 1.3, car: p.foot * 1.7 } /* whoever always runs still rides faster */, t = (k: Way) => `${minutes(m / Math.max(p[k], least[k] ?? 0))} ${ON[k]}`; return now === 'foot' ? `${t('foot')}, ${t('bike')}` : now === 'bike' || now === 'car' ? `${t(now)}, ${t('foot')}` : t(now); }
+  times(m: number) { const now = this.mode(), p = this.pace, least: Partial<Record<Way, number>> = { bike: p.foot * 1.3, car: p.foot * 1.7 } /* whoever always runs still rides faster */, t = (k: Way) => `${minutes(m / Math.max(p[k], least[k] ?? 0))} ${ON[k]}`; if (now !== 'air' && m / p.foot < 45) return 'Less than a minute'; return now === 'foot' ? `${t('foot')}, ${t('bike')}` : now === 'bike' || now === 'car' ? `${t(now)}, ${t('foot')}` : t(now); }
 
   // ----------------------------------------------------- saved, last, parked --
   private get data() { return this.g.store.data; }
