@@ -15,9 +15,8 @@ export function fellger(k: Kit) {
   const p = k.at(-2400, -2203), S = p.draw, G = 0x1f6f55, s = -2184.9, e = -2363;
   pickets(p, [[-2436, s], [-2422, s]]); pickets(p, [[-2418.6, s], [-2394, s]]); pickets(p, [[-2391, s], [-2368, s]]); pickets(p, [[e, -2188.5], [e, -2203]]); pickets(p, [[e, -2206.4], [e, -2221.4]]);
   parkSign(p, [-2371.6, s + 0.1], -Math.PI / 2, 'FELLGER PARK', 1.2);
-  // Soft ground: grey and green in place of the map's orange, as in the photos.
-  const inside = (x: number, z: number) => ((x + 2417) / 17) ** 2 + ((z + 2203) / 13.6) ** 2 < 1 || ((x + 2387) / 12.6) ** 2 + ((z + 2210) / 8) ** 2 < 1 || (x > -2408 && x < -2390 && z < -2203 && z > -2214);
-  mat(p, -2434, -2217, -2374.5, -2189.6, 0x9c948a, 0.05, inside); spot(p, -2387.5, -2210, 6.4, 0x6fa58c, 0.08, 22); spot(p, -2424, -2210.5, 3.4, 0x6fa58c, 0.08);
+  // Soft ground in grey (see `parks`) with spots of green, as in the photos.
+  spot(p, -2387.5, -2210, 6.4, 0x6fa58c, 0.08, 22); spot(p, -2424, -2210.5, 3.4, 0x6fa58c, 0.08);
   climber(p, [-2413, -2201], 0.12, { post: G, panel: G, roof: 0x3c8f74, slide: 0x1c7a5d, bar: 0xb23a34 }, 'FELLGER PARK');
   train(p, [-2390, -2210], Math.PI / 2 + 0.05); swings(p, [-2404, -2210.4], Math.PI / 2, 4, G);
   // The spray post, a ring of drains under it.
@@ -29,7 +28,6 @@ export function fellger(k: Kit) {
 /** Greenview and Waveland: the turning net on wood chips, a wall of limestone blocks to sit on round a plaza with a water table, a low climbing wall, junipers. */
 export function juniper(k: Kit) {
   const p = k.at(-1395, -3179), S = p.draw, e = -1376.7, s = -3164.5;
-  mat(p, -1411.4, -3190, -1381, -3165.6, 0xb48f62, 0.05, (x, z) => x > -1396 || z > -3178.5 - (x + 1396) * 0.2);
   pickets(p, [[e, -3195.2], [e, -3182]]); pickets(p, [[e, -3178.8], [e, s]]); pickets(p, [[-1414, -3195.2], [-1397.4, -3195.3]]); pickets(p, [[-1394.2, -3195.3], [e, -3195.2]]);
   parkSign(p, [e - 0.1, -3185.6], 0, 'JUNIPER PARK', 1.2);
   spinner(p, [-1388, -3180.5]);
@@ -45,7 +43,7 @@ export function juniper(k: Kit) {
 
 // --------------------------------------------------------------- Sheil ----
 /** The community center of 1976: brown brick, a row of tall slits upstairs, shop windows under grey awnings, the door in the corner under a green edge between two bowls of flowers. */
-const BROWN = 0x80584a;
+const BROWN = 0x7d6658;
 export function sheil(k: Kit) {
   const p = k.wall(-1147.27, -2873.65, -1146.42, -2837.8), S = p.draw, l = 35.86, H = 8.1, X = 0.36, door = -l / 2 + 5.2; // the reader's right, -z, is south
   const f = (x: number, z0: number, z1: number, y0: number, y1: number, c: number, m = 0) => S.quad([x, y0, z1], [x, y0, z0], [x, y1, z0], [x, y1, z1], c, m);
@@ -73,6 +71,7 @@ function ground(k: Kit) {
 export function parks(g: Game) {
   yard(g, rectangle(-2434, -2218.5, -2374, -2190)); yard(g, rectangle(-2436.4, -2186, -2362.4, -2184)); yard(g, rectangle(-1398, -3190.4, -1379.5, -3165)); yard(g, rectangle(-1409, -3178, -1396, -3165)); yard(g, rectangle(-1146.4, -2838, -1110.6, -2828.9)); yard(g, rectangle(-1150.5, -2845, -1146, -2836.8));
   g.world.clearing(rectangle(-1147.6, -2873.4, -1146.1, -2838), { trees: false, furniture: false, cars: false, bare: true });
+  repave(g, rectangle(-2436, -2221, -2370, -2186), { [C.PLAYGROUND]: C.TRAIL }, true); repave(g, rectangle(-1413, -3192, -1379, -3164), { [C.PLAYGROUND]: C.DIRT }, true);
   repave(g, rectangle(-1146.3, -2837.4, -1141, -2828.9), { [C.GRASS]: C.PAVED, [C.LAWN]: C.PAVED });
   group(g, 'fellger', -2400, -2203, 230, fellger); group(g, 'juniper', -1395, -3180, 200, juniper); group(g, 'sheil', -1135, -2850, 'chunk', sheil);
 }

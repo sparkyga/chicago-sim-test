@@ -55,7 +55,7 @@ function annexe(k: Kit) {
 /** Along Hoyne: the fence with a letter on every other panel, the yard with its climbing frame in blue and yellow, the sign at the corner of Cornelia. */
 function hoyne(k: Kit) {
   const p = k.at(-2588, -2850), S = p.draw, x = -2575.9;
-  pickets(p, [[x, -2873.2], [x, -2859]]); pickets(p, [[x, -2856.2], [x, -2842.6]]); pickets(p, [[x, -2839], [x, -2812]]); pickets(p, [[x, -2809], [x, -2788.2], [-2590, -2788]]); pickets(p, [[-2593.4, -2788], [-2618, -2787.6]]); pickets(p, [[-2621, -2787.6], [-2655.6, -2787.2]]);
+  pickets(p, [[x, -2873.2], [x, -2859]]); pickets(p, [[x, -2856.2], [x, -2842.6]]); pickets(p, [[x, -2839], [x, -2812]]); pickets(p, [[x, -2809], [x, -2788.2], [-2597.4, -2787.9]]); pickets(p, [[-2601, -2787.9], [-2630, -2787.5]]); pickets(p, [[-2633.4, -2787.5], [-2655.6, -2787.2]]);
   [...'AUDUBON'].forEach((t, i) => { const z = -2841.2 - 2.35 * (i + 1) - (i > 5 ? 3 : 0), [u, v] = to(p, [x + 0.09, z]); p.board(1.05, 1.12, (c, w, h) => { box(c, 0, 0, w, h, '#1f2f55'); write(c, t, w / 2, h / 2, w * 0.7, h * 0.76, '#d9b84a', { outline: '#f3ecd2' }); }, u, p.under(u, v) + 0.72, v, { px: 56, key: t }); S.box(u - 0.05, p.under(u, v) + 0.72, v, 0.03, 1.12, 1.05, 0x1f2f55); });
   climber(p, [-2588.5, -2864], 0.06, { post: 0xe9b820, panel: 0x2348a8, roof: 0x2348a8, slide: 0x2348a8, bar: 0xe9b820 });
   { const [u, v] = to(p, [-2579.4, -2791.4]), y = p.under(u, v), a = -Math.PI / 4; p.frame(u, y, v, a); S.cyl(0, 0, 0, 1.75, 0.1, 0.1, 8, IRON); S.box(0, 2.5, 0, 0.32, 1.6, 2.7, 0x1f2f6a); p.post(u, v, 0.14, 0, 1.8);
