@@ -615,7 +615,7 @@ npm run typecheck
 
 ## The trailer
 
-`trailer/` makes the film. Pictures and sounds on the way land in `trailer/out`, `trailer/clips`, `trailer/text` and `trailer/seg`, which do not belong into the repository. The film is `trailer/cut.json`: every shot with its length, its words and keys, where it is and what happens. `node trailer/plan.cjs` writes that out as `trailer/plan.md`, to read. The shots themselves are in `trailer/shots`. The film of version 1 is `trailer/cut1.json` with `cinema.cjs` and `play.cjs`. It needs a dev server, the Python environment of the pipeline (`pipeline/build.sh` makes it) and ffmpeg.
+`trailer/` makes the film. Pictures and sounds on the way land in `trailer/out`, `trailer/clips`, `trailer/text` and `trailer/seg`, which do not belong into the repository. The finished film is `trailer/film.mp4`. What it is made of is `trailer/cut.json`: every shot with its length, its words and keys, where it is and what happens. `node trailer/plan.cjs` writes that out as `trailer/plan.md`, to read. The shots themselves are in `trailer/shots`. The film of version 1 is `trailer/cut1.json` with `cinema.cjs` and `play.cjs`. It needs a dev server, the Python environment of the pipeline (`pipeline/build.sh` makes it) and ffmpeg.
 
 Film shots picture by picture. With `--every 6 --sheet` it takes every sixth and puts them on one page, with the words drawn in. A full take has no words in it:
 
@@ -633,10 +633,10 @@ The words, key caps and the phone, on a layer of their own (`trailer/layer.cjs`)
 node trailer/text.cjs
 ```
 
-Music, sounds of the shots, both together, and the film. `--draft` makes a small one in a minute, with gray cards for shots that are missing:
+Music, sounds of the shots, both together, and the film. `--draft` makes a small one in a minute, with gray cards for shots that are missing. `--join` makes one in full size to look at, and without either it is packed in two passes to a size, `--mb 90`:
 
 ```bash
-.venv/bin/python trailer/music.py
+.venv/bin/python trailer/score.py
 ```
 
 ```bash
