@@ -14,7 +14,7 @@ import { boardAt } from '../../src/landmarks/wrigley/outfield';
 import { rowS, rowY } from '../../src/landmarks/wrigley/seats';
 import { pause } from './boot.mjs';
 
-const OPEN = [-520, -3040, 0.4], keys = (s, list, on = true) => { for (const k of list) s.input.set(k, on); };
+const OPEN = [1246, -1500, 3.2], keys = (s, list, on = true) => { for (const k of list) s.input.set(k, on); };
 /** Third person, everything let go, nothing going on. */
 async function fresh(s, x, z, yaw = 0, y) {
   s.input.clear?.();
