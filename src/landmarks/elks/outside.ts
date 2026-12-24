@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { drawFlag, M, paint, PANE, panel, PROP, solid } from '../../game/art';
+import { drawFlag, M, paint, PANE, panel } from '../../game/art';
 import { Builder } from '../../game/builder';
 import type { Game } from '../../game/game';
 import type { Built } from '../../game/sites';
@@ -7,74 +7,81 @@ import { Shape } from '../../world/build/shape';
 import { C } from '../../world/classes';
 import { Ahead, kept, put } from '../halls/ahead';
 import { archWall, bar, column, flatFace, innerFace, lathe, niche, outerFace, plate, TAU, type Face, type Order, type Turn } from '../halls/form';
-import { frieze, title } from './frieze';
-import { apron, ARC, ARCHES, DEG, ELK, HALL, IN, NICHES, R, ring, WAY, Y } from './plan';
+import { cut, RELIEF, type Cut } from './frieze';
+import { pic, pics, spot } from './inside';
+import { apron, ARC, ARCHES, DEG, ELK, GATE, HALL, IN, NICHES, R, ring, WAY, Y } from './plan';
 import { elk, group } from './statues';
-import { ASHLAR, GRASS, HALL_LIGHT } from './stone';
+import { CARVED, GRASS, HALL_LIGHT, O, OUTSIDE } from './stone';
 
-const LIME = 0xd6cdb8, TRIM = 0xe0d8c5, PALE = 0xe6dfcf, STEP = 0xd3ccbc, RISE = 0xb0a897, ROOF = 0x9c988f, DOME = 0xb3b6ab, DARK = 0x4a4438, BRONZE = 0x6b5233, OLD = 0x5a5a40;
-const ORDER: Order = { shaft: PALE, shaftCode: 0, stone: TRIM, stoneCode: 0, cap: PALE, capCode: 0, n: 12, plain: true };
-const { PI, sin, cos, asin, sqrt, max, min } = Math;
+/** Limestone, its paler mouldings, tops black with weather; bronze and iron. */
+const LIME = 0xd8cbb1, TRIM = 0xe0d5be, PALE = 0xe6dcc7, SOOT = 0x857c6b, JOINT = 0x91866f, STEP = 0xd0c8b7, RISE = 0xb0a897, ROOF = 0x9a958a, DOME = 0xc9c1ae, IRON = 0x24251f, BRONZE = 0x23271f, GREEN = 0x37452f, LAMP = 0xffdca8;
+const ORDER: Order = { shaft: PALE, shaftCode: 0, stone: TRIM, stoneCode: 0, cap: PALE, capCode: 0, n: 10, plain: true };
+const { PI, sin, cos, asin, sqrt, max, min, ceil } = Math;
 
 /** Casts a shadow but is not drawn itself. */
 const SHADE = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
 const framed = (o: THREE.Group) => { o.position.set(HALL.x, 0, HALL.z); o.rotation.y = HALL.a; return o; };
 
-/** Everything of the outside that does not depend on the ground around it. */
-export const SHELL = new Ahead(function* () {
-  const B = new Builder(HALL.x, 0, HALL.z, HALL.a), D = new Shape(), Q = new Shape();
-  terrace(B, Q); doorway(B); yield;
-  drum(D, Q); yield;
-  crown(D, B.draw); yield;
-  for (const s of [1, -1]) { wing(D, s); link(B, D, s); yield; }
-  west(B, D); yield;
-  walls(B);
-  B.fence(32.9, 14.5, 32.9, 52, 5, 7.1); B.fence(32.9, -52, 32.9, -14.5, 5, 7.1); yield;
-  const front = kept(B.draw), mass = kept(D), round = kept(Q); yield;
-  const cast = kept(shade()); yield;
-  const band = frieze(); yield;
-  return { front, mass, round, cast, band, name: title(), solids: B.solids, floors: B.floors };
+/** What has to be there at once: every wall and floor, inside ones too, the steps, the door. */
+export const BODY = new Ahead(function* () {
+  const B = new Builder(HALL.x, 0, HALL.z, HALL.a);
+  terrace(B); doorway(B.draw); yield;
+  walls(B); yield;
+  const front = kept(B.draw); yield;
+  return { front, solids: B.solids, floors: B.floors };
+});
+/** Everything else that is stone. */
+export const MASS = new Ahead(function* () {
+  const D = new Shape(), E = new Shape();
+  yield* base(D); yield* drum(D); crown(D); yield;
+  for (const s of [1, -1]) { wing(D, s); yield; gallery(D, s); yield; }
+  west(D); yield; windows(D); yield;
+  lathe(E, [[2.75, 39.4], [2.75, 40.1]], TRIM, 0, { n: 36, flip: true }); for (let i = 0; i < 12; i++) { const t = (i * TAU) / 12; E.beam([cos(t) * 2.8, 40.06, sin(t) * 2.8], [0, 40.37, 0], 0.07, 0x7c8078); }
+  const mass = kept(D); yield;
+  return { mass, eye: kept(E), cast: kept(shade()) };
 });
 
-/** The memorial as seen from the street, and every wall and floor of it, inside ones too. `hidden` says when the
- *  eye is in the hall: then only the way in and the steps in front of it are drawn. */
+/** The memorial as seen from the street. `hidden` says when the eye is in the hall: then only the way in and the steps in front of it are drawn. */
 export function outside(g: Game, hidden: () => boolean): Built {
-  const K = SHELL.get(), mass = [put(K.mass, PROP), put(K.round, ASHLAR), K.band, K.name, lawn(g)], eye = new THREE.Mesh(new THREE.ConeGeometry(R.eye + 0.1, 0.35, 24, 1, true), PANE);
-  eye.position.y = 40.2; eye.renderOrder = 3;
+  const K = BODY.get(), root = framed(new THREE.Group()), rest: THREE.Object3D[] = [lawn(g)], eye = new THREE.Mesh(new THREE.ConeGeometry(R.eye + 0.1, 0.35, 24, 1, true), PANE);
+  eye.position.y = 40.2; eye.renderOrder = 3; rest.push(eye);
   // A dark cloth just inside the door while the hall itself is not there.
-  const dark = new THREE.Mesh(new THREE.PlaneGeometry(WAY.half * 2, WAY.top - Y.terrace).rotateY(PI / 2), new THREE.MeshBasicMaterial({ color: 0x0e0c0a }));
+  const dark = new THREE.Mesh(new THREE.PlaneGeometry(WAY.half * 2.2, WAY.top - Y.terrace).rotateY(PI / 2), new THREE.MeshBasicMaterial({ color: 0x0e0c0a }));
   dark.material.userData.own = true;
   dark.position.set(WAY.door - 0.35, (WAY.top + Y.terrace) / 2, 0);
-  const root = framed(new THREE.Group());
-  root.add(put(K.front, PROP), put(K.cast, SHADE, true), ...mass, eye, dark);
-  return { root, solids: K.solids, floors: K.floors, update: () => { dark.visible = !g.sites.live.has('elks-hall') || !HALL_LIGHT.built; const v = !hidden(); if (mass[0].visible !== v) for (const o of mass) o.visible = v; } };
+  root.add(put(K.front, OUTSIDE), ...rest, dark);
+  let whole = false, seen = true;
+  return { root, solids: K.solids, floors: K.floors, update: () => {
+    if (!whole && MASS.work(8)) { const q = MASS.get(), o = [put(q.mass, OUTSIDE), put(q.eye, OUTSIDE)]; whole = true; seen = true; rest.push(...o); root.add(...o, put(q.cast, SHADE, true)); }
+    if (whole && !CARVED.done.value && RELIEF.work(5)) { CARVED.art.value = RELIEF.get(); CARVED.done.value = 1; }
+    dark.visible = !g.sites.live.has('elks-hall') || !HALL_LIGHT.built;
+    const v = !hidden(); if (seen !== v) { seen = v; for (const o of rest) o.visible = v; }
+  } };
 }
 
+/** Elks, lamps, the groups in the niches, flagpoles: what is only seen close by. */
 export const BRONZES = new Ahead(function* () {
-  const near = new Shape(), far = new Shape();
+  const S = new Shape();
   for (const s of [1, -1]) {
-    elk(near, ELK.x, ELK.top, ELK.z * s, s, OLD, M.GLOSS); yield;
-    rail(near, 24.6, Y.land, 19.3, Y.terrace, s * 3.3); rail(near, 32.2, 5.95, 28.9, Y.land, s * 3.3);
-    group(far, ARCH.x - 0.95, ARCH.foot, s * ARCH.z, s, OLD, M.GLOSS); yield;
+    pedestal(S, ELK.x, s * ELK.z, ELK.hx, ELK.hz, ELK.foot, ELK.top); elk(S, ELK.x, ELK.top, s * ELK.z, -s, BRONZE, O.BRONZE, 0x7d6438); yield;
+    group(S, NICHE.x - 0.95, 9.14, s * NICHE.z, s, BRONZE, O.BRONZE); yield;
+    mast(S, 21.75, s > 0 ? 30.54 : -31.48); for (const q of [-3.15, 3.15]) globe(S, NICHE.x, 12.05, s * NICHE.z + q);
+    const t = -s * 10.2 * DEG; sconce(S, cos(t) * R.base, 12.25, sin(t) * R.base, t); yield;
   }
-  windows(far); yield;
-  return { near: kept(near), far: kept(far) };
+  stoneSign(S); yield;
+  return kept(S);
 });
 
-/** What only matters close by: the elks and rails in front, and the bronzes, windows, fence and flags around. */
+/** What only matters close by: the bronzes, fence, shrubs and flags. */
 export function details(g: Game, hidden: () => boolean): Built {
-  const K = BRONZES.get(), S = new Shape();
-  fences(S, g);
-  const poles = flags(S), root = framed(new THREE.Group()), rest = [put(K.far, PROP), solid(S), ...poles];
-  root.add(put(K.near, PROP, true), ...rest);
-  return { root, update: () => { const v = !hidden(); if (rest[0].visible !== v) for (const o of rest) o.visible = v; } };
-}
-
-/** Rail beside the steps, along x. */
-function rail(D: Shape, ax: number, ay: number, bx: number, by: number, z: number) {
-  const n = 3;
-  for (let i = 0; i <= n; i++) { const k = i / n, x = ax + (bx - ax) * k, y = ay + (by - ay) * k; D.beam([x, y, z], [x, y + 0.95, z], 0.05, DARK); }
-  for (const h of [0.95, 0.5]) D.beam([ax, ay + h, z], [bx, by + h, z], 0.05, DARK);
+  const S = new Shape(), T = new Shape(); fences(S, T, g); shrubs(S, g);
+  const mesh = (q: Shape) => { const o = put(kept(q), OUTSIDE); o.geometry.userData.shared = false; return o; }, bars = mesh(T), all = [put(BRONZES.get(), OUTSIDE, true), mesh(S), bars, ...flags()], root = framed(new THREE.Group());
+  root.add(...all);
+  return { root, update: (_dt, dist) => {
+    // From the middle of the hall nothing of this can be seen through the door.
+    const c = g.stage.camera.position, v = !hidden() || Math.hypot(c.x - HALL.x, c.z - HALL.z) > 10.4; for (const o of all) o.visible = v;
+    bars.visible = v && dist < 80; // thinner than a pixel from further away
+  } };
 }
 
 /** Plain volumes that stand in for the building in the shadow map. */
@@ -84,21 +91,27 @@ function shade() {
   for (let i = 0; i < 24; i++) { const t = ((i + 0.5) * TAU) / 24; S.cyl(cos(t) * R.cols, sin(t) * R.cols, Y.walk, 26.6, 0.55, 0.5, 6, 0, 0, false); }
   for (const s of [1, -1]) {
     S.box(-11.5, 10.8, s * 29.7, 27.8, 12.4, 11.6, 0); S.box(4.9, 10.8, s * 30.85, 6.2, 12.4, 9.3, 0); S.box(4.1, 17.4, s * 31, 7.3, 1.6, 7.9, 0); S.cyl(4.1, s * 31, 17.6, 20.8, 1.1, 1, 8, 0);
-    S.box(-0.4, 13.8, s * 21, 4.4, 1.5, 10.4, 0); for (const x of [1.35, -2.1]) for (const z of [18.35, 20.3, 22.3, 24.25]) S.cyl(x, s * z, Y.terrace, 13, 0.3, 0.26, 6, 0, 0, false);
-    S.box(ELK.x - 0.15, 9.1, s * ELK.z, 2.3, 1.6, 2.86, 0);
+    S.box(-0.4, 13.8, s * 21, 4.4, 1.5, 10.4, 0); for (const z of [18.35, 20.3, 22.3, 24.25]) S.cyl(-2.1, s * z, Y.terrace, 13, 0.3, 0.26, 6, 0, 0, false); for (const [a, b] of PIERS) S.box(FRONT - 0.25, 10.6, s * (a + b) / 2, 0.5, 4.2, b - a, 0);
+    S.box(ELK.x, 8.9, s * ELK.z, 1.7, 1.2, 2.4, 0);
   }
   S.box(-19.6, 10.8, 0, 11.6, 12.4, 47.8, 0);
   return S;
 }
+/** Rail beside the steps, along x: two bars on posts. */
+function rail(D: Shape, ax: number, ay: number, bx: number, by: number, z: number) {
+  const n = 5;
+  for (let i = 0; i <= n; i++) { const k = i / n, x = ax + (bx - ax) * k, y = ay + (by - ay) * k; D.beam([x, y, z], [x, y + 0.95, z], 0.05, IRON, O.BRONZE); }
+  for (const h of [0.95, 0.78]) { D.beam([ax, ay + h, z], [bx, by + h, z], 0.06, IRON, O.BRONZE); D.beam([bx, by + h, z], [bx - 0.4, by + h, z], 0.06, IRON, O.BRONZE); }
+}
 
-/** Two flights of round steps with a landing between them. */
-function terrace(B: Builder, Q: Shape) {
+/** Two flights of round steps with a landing between them, rails beside them. */
+function terrace(B: Builder) {
   const D = B.draw, T = 1.4, up: Turn = { n: 44, t0: -T, t1: T };
   /** Steps in a curve, with a pale edge to each so they read from below. */
   const flight = (r: number, y: number, n: number, run: number, o: Turn) => { for (let i = 0; i < n; i++) { const q = r - run * i, h = y + 0.17 * i; lathe(D, [[q, h - 0.12], [q, h + 0.13]], RISE, 0, o); lathe(D, [[q, h + 0.13], [q + 0.025, h + 0.13], [q + 0.025, h + 0.17], [q - run, h + 0.17]], STEP, 0, o); } };
   lathe(D, [[ARC.terrace, Y.terrace], [R.base - 0.2, Y.terrace]], STEP, M.CONCRETE, up);
   flight(ARC.steps, Y.land, 10, 0.49, up);
-  lathe(Q, [[ARC.land, 5.2], [ARC.land, Y.land - 0.16]], LIME, 0, up);
+  lathe(D, [[ARC.land, 5.2], [ARC.land, Y.land - 0.16]], LIME, O.ROUND, up);
   lathe(D, [[ARC.land, Y.land - 0.16], [ARC.land + 0.07, Y.land - 0.16], [ARC.land + 0.07, Y.land], [ARC.steps, Y.land]], STEP, M.CONCRETE, up);
   flight(ARC.front, Y.land - 1.02, 6, 0.5, { n: 14, t0: -ARC.open, t1: ARC.open });
   apron(B, R.hall - 0.2, Y.terrace, ARC.terrace, Y.terrace, -T, T); apron(B, ARC.terrace, Y.terrace, ARC.steps, Y.land, -T, T); apron(B, ARC.steps, Y.land, ARC.land, Y.land, -T, T); apron(B, ARC.land, Y.land, ARC.front, Y.land - 1.02, -ARC.open, ARC.open);
@@ -107,114 +120,172 @@ function terrace(B: Builder, Q: Shape) {
     B.box(3.55, 6.9, s * 21, 3.4, 3.4, 10.2, STEP, M.CONCRETE, 'b');
     B.floors.quad(B.world(-2.6, Y.terrace, s * 15.6), B.world(5.25, Y.terrace, s * 15.6), B.world(5.25, Y.terrace, s * 26.1), B.world(-2.6, Y.terrace, s * 26.1), 0.3);
     B.box(10.2, 6.05, s * 30.7, 4.5, 1.7, 9.3, STEP, M.CONCRETE, 'b');
-    // Low wall that keeps people off the edge.
-    B.box(5.05, Y.terrace + 0.3, s * 22.9, 0.42, 0.6, 6.4, TRIM); B.box(5.05, Y.terrace + 0.66, s * 22.9, 0.58, 0.12, 6.56, PALE);
+    // A clipped hedge keeps people off the edge; under it a band of running waves.
+    B.box(4.85, Y.terrace + 0.36, s * 22.9, 0.7, 0.72, 6.4, 0x5d7a45, M.FOLIAGE, 'b'); const w: Face = (a, y, o) => [5.26 + o, y, s * 22.9 + 3.2 - a]; for (let i = 0; i < 4; i++) pics(D, w, i * 1.6, (i + 1) * 1.6, 8.16, 8.54, 0, cut('scroll'), O.RELIEF, 1);
     // Walls at the ends of the front steps.
     const t = s * (ARC.open + 0.012), p = (r: number): [number, number] => [cos(t) * r, sin(t) * r];
     for (const [r, y] of [[29.6, 7.35], [30.6, 7.0], [31.6, 6.65], [32.4, 6.3]] as const) { const [x, z] = p(r); D.at(x, 0, z, -t); D.box(0, (y + 5.2) / 2, 0, 1.02, y - 5.2, 0.5, LIME, 0, 'b'); }
     D.at(0, 0, 0);
     B.block([[p(29.1)[0], p(29.1)[1] - 0.25 * s], [p(32.9)[0], p(32.9)[1] - 0.25 * s], [p(32.9)[0], p(32.9)[1] + 0.25 * s], [p(29.1)[0], p(29.1)[1] + 0.25 * s]], 5, 7.35);
-    B.fence(24.6, s * 3.3, 19.3, s * 3.3, Y.land - 0.3, Y.terrace + 0.95); B.fence(32.2, s * 3.3, 28.9, s * 3.3, 5.6, Y.land + 0.95);
+    rail(D, 24.6, Y.land, 19.6, Y.terrace, s * 3.3); rail(D, 32.2, 5.95, 28.9, Y.land, s * 3.3); B.fence(24.6, s * 3.3, 19.3, s * 3.3, Y.land - 0.3, Y.terrace + 0.95); B.fence(32.2, s * 3.3, 28.9, s * 3.3, 5.6, Y.land + 0.95);
   }
   ring(B, ARC.land - 0.5, ARC.land, 5, Y.land, { t0: ARC.open, t1: T }); ring(B, ARC.land - 0.5, ARC.land, 5, Y.land, { t0: -T, t1: -ARC.open });
 }
-
-/** The way in: frame, hood, deep sides and the bronze screen with its doors. */
-function doorway(B: Builder) {
-  const D = B.draw;
-  const f = outerFace(R.base, 0), h = WAY.half, w = 0.5;
-  bar(D, f, -h - w, -h, Y.terrace, WAY.top, 0, 0.2, PALE); bar(D, f, h, h + w, Y.terrace, WAY.top, 0, 0.2, PALE); bar(D, f, -h - w, h + w, WAY.top, WAY.top + w, 0, 0.2, PALE, 0, 3);
-  bar(D, f, -h - w - 0.25, h + w + 0.25, WAY.top + w, WAY.top + w + 0.2, 0, 0.3, TRIM, 0, 3);
-  const x0 = WAY.door, x1 = sqrt(R.base ** 2 - h * h), y0 = Y.terrace, y1 = WAY.top;
-  D.quad([x0, y0, -h], [x1, y0, -h], [x1, y1, -h], [x0, y1, -h], LIME, M.STONE); D.quad([x1, y0, h], [x0, y0, h], [x0, y1, h], [x1, y1, h], LIME, M.STONE); D.quad([x1, y1, -h], [x1, y1, h], [x0, y1, h], [x0, y1, -h], TRIM);
-  D.quad([x0 - 3.4, y0 + 0.05, h], [x1 + 0.2, y0 + 0.05, h], [x1 + 0.2, y0 + 0.05, -h], [x0 - 3.4, y0 + 0.05, -h], STEP);
-  screen(D, x0);
+/** The way in: a deep moulded arch with its inscription, and the bronze door with both leaves open. */
+function doorway(D: Shape) {
+  const f = outerFace(R.base, 0), h = WAY.half, y0 = Y.terrace, sp = GATE.spring, a = GATE.out, n = 18, top = 15.42, E = Array.from({ length: n + 1 }, (_, i) => PI * (1 - i / n));
+  // Wall over and beside the arch.
+  for (let i = 0; i < n; i++) { const p = (e: number) => [cos(e) * a, sp + sin(e) * a], [s0, h0] = p(E[i]), [s1, h1] = p(E[i + 1]); D.quad(f(s0, h0, 0), f(s1, h1, 0), f(s1, top, 0), f(s0, top, 0), LIME, O.ROUND); }
+  for (const d of [-1, 1]) { plate(D, f, d > 0 ? a : -3.15, d > 0 ? 3.15 : -a, sp, top, 0, LIME, O.ROUND, 2); plate(D, f, d > 0 ? a : -2.16, d > 0 ? 2.16 : -a, y0 - 0.4, sp, 0, LIME, O.PLAIN); }
+  // Splayed sides in three steps, the last one down to the bronze.
+  const edge = (r: number, o: number | null) => [[-r, y0], ...E.map((e) => [cos(e) * r, sp - (o === null ? 0.1 : 0) + sin(e) * r]), [r, y0]].map(([s, y]) => (o === null ? [GATE.x, y, -s] : f(s, y, o))), band = (p: number[][], q: number[][], c: number) => { for (let i = 0; i + 1 < p.length; i++) D.quad(q[i], q[i + 1], p[i + 1], p[i], c); };
+  band(edge(a, 0), edge(a - 0.1, -0.16), PALE); band(edge(a - 0.1, -0.16), edge(a - 0.18, -0.18), TRIM); band(edge(a - 0.18, -0.18), edge(h + 0.02, null), PALE);
+  // Inscription round the arch, a fine line outside it, the keystone.
+  const P = (r: number, e: number, o = 0.015) => f(cos(e) * r, sp + sin(e) * r, o), N = 12;
+  for (const [n0, e0, e1] of [['arc0', 0.955, 0.56], ['arc1', 0.44, 0.045]] as [Cut, number, number][]) for (let i = 0; i < N; i++) { const p = PI * (e0 + ((e1 - e0) * i) / N), q = PI * (e0 + ((e1 - e0) * (i + 1)) / N); pic(D, [P(2.3, p), P(2.3, q), P(2.72, q), P(2.72, p)], cut(n0), O.RELIEF, [i / N, 0, (i + 1) / N, 1]); }
+  for (let i = 0; i < n; i++) D.quad(P(2.93, E[i], 0.012), P(2.93, E[i + 1], 0.012), P(2.97, E[i + 1], 0.012), P(2.97, E[i], 0.012), JOINT);
+  { const k = (o: number, q = o) => [f(-0.3, sp + a - 0.04, o), f(0.3, sp + a - 0.04, o), f(0.42, 15.62, q), f(-0.42, 15.62, q)], c = k(0.16), b = k(-0.1, 0); pic(D, c, cut('key'), O.RELIEF); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; D.quad(b[i], b[j], c[j], c[i], TRIM); } }
+  // Bronze: strips at both sides, a half round light above, two leaves folded back.
+  const w: Face = (s, y, o) => [GATE.x + o, y, -s], g = WAY.gap, K = 14, S = Array.from({ length: K + 1 }, (_, i) => -h * cos((i / K) * PI)), hi = (s: number) => 12.85 + sqrt(max(0, h * h - s * s));
+  pics(D, w, -h, -g, y0, WAY.head, 0, cut('strip'), O.CAST, 1); pics(D, w, g, h, y0, WAY.head, 0, cut('strip'), O.CAST, 1);
+  for (let i = 0; i < K; i++) { const q = [[S[i], WAY.head], [S[i + 1], WAY.head], [S[i + 1], hi(S[i + 1])], [S[i], hi(S[i])]]; spot(D, q.map(([s, y]) => w(s, y, 0)), q.map(([s, y]) => [(s + h) / (2 * h), (y - WAY.head) / 2.424]), cut('fan'), O.CAST); }
+  bar(D, w, -g, g, WAY.head - 0.05, WAY.head + 0.04, -0.08, 0.05, BRONZE, O.BRONZE); D.ball(GATE.x + 0.07, 12.24, 0, 0.09, 0.17, 0.1, 8, 0x4a4a38, O.BRONZE);
+  for (const d of [-1, 1]) {
+    bar(D, w, d * g - 0.045, d * g + 0.045, y0, WAY.head, -0.08, 0.05, BRONZE, O.BRONZE);
+    const side = [[14.2, y0, -1.68], [GATE.x, y0, -1.68], [GATE.x, 14.5, -1.68], [14.2, 14.5, -1.68]]; if (d > 0) D.quad(side[0], side[1], side[2], side[3], TRIM); else { const m = side.map(([x, y, z]) => [x, y, -z]); D.quad(m[1], m[0], m[3], m[2], TRIM); }
+    const A = (y: number) => [GATE.x - 0.06, y, -d * g], Z = (y: number) => [GATE.x - 1.04, y, -d * (g + 0.17)], lo = y0 + 0.1, up = WAY.head - 0.06; pic(D, d > 0 ? [Z(lo), A(lo), A(up), Z(up)] : [A(lo), Z(lo), Z(up), A(up)], cut('leaf'), O.CAST);
+    D.beam(Z(lo), Z(up), 0.07, BRONZE, O.BRONZE); D.beam([GATE.x - 0.88, 10.0, -d * (g + 0.06)], [GATE.x - 0.88, 10.5, -d * (g + 0.06)], 0.035, 0x8a7440, O.BRONZE);
+  }
+  D.quad([11.2, y0 + 0.05, h + 0.1], [R.base + 0.25, y0 + 0.05, h + 0.1], [R.base + 0.25, y0 + 0.05, -h - 0.1], [11.2, y0 + 0.05, -h - 0.1], STEP); D.quad([R.base + 0.25, y0, h + 0.1], [R.base + 0.25, y0, -h - 0.1], [R.base + 0.25, y0 + 0.05, -h - 0.1], [R.base + 0.25, y0 + 0.05, h + 0.1], RISE);
+  // Open to the public, says a small stand.
+  pic(D, [w(1.72, 9.1, 1.36), w(2.12, 9.1, 1.36), w(2.12, 9.65, 1.28), w(1.72, 9.65, 1.28)], cut('card'), O.SIGN); D.quad(w(2.12, 9.1, 1.35), w(1.72, 9.1, 1.35), w(1.72, 9.65, 1.27), w(2.12, 9.65, 1.27), IRON); for (const s of [1.76, 2.08]) { D.beam(w(s, 8.6, 1.45), w(s, 9.6, 1.27), 0.03, IRON); D.beam(w(s, 8.6, 1.0), w(s, 9.55, 1.26), 0.03, IRON); }
 }
 
-/** Plain base with its carved band, 24 columns on top of it, and the heavy eaves they carry. */
-function drum(D: Shape, Q: Shape) {
-  const e = asin(WAY.half / R.base), open = { n: 72, t0: e, t1: TAU - e }, all = { n: 72 };
-  const pl = asin(4.75 / 16.9);
-  lathe(D, [[16.9, 7.5], [16.9, 9.16], [16.42, 9.16]], TRIM, 0, { n: 66, t0: pl, t1: TAU - pl });
-  lathe(D, [[16.42, 8.3], [16.42, 9.5], [16.32, 9.6], [R.base, 9.62]], TRIM, 0, open);
-  lathe(Q, [[R.base, 9.62], [R.base, 13.1]], LIME, 0, open);
-  lathe(D, [[R.base, 13.1], [16.32, 13.12], [16.32, 13.28], [R.base, 13.3], [R.base, WAY.top]], TRIM, 0, open);
-  lathe(D, [[R.base, WAY.top], [R.base, 14.9], [16.32, 14.92], [16.32, 15.08], [R.base, 15.1]], TRIM, 0, all);
-  lathe(Q, [[R.base, 15.1], [R.base, 16.1]], LIME, 0, all);
-  lathe(D, [[R.base, 16.1], [16.38, 16.14], [16.38, 16.3], [16.62, 16.44], [16.72, 16.62], [16.72, 16.8], [16.6, Y.walk], [R.drum - 0.1, Y.walk]], TRIM, 0, all);
-  for (let i = 0; i < 24; i++) { const t = ((i + 0.5) * TAU) / 24; column(D, cos(t) * R.cols, sin(t) * R.cols, Y.walk, 26.6, 0.56, ORDER, t); }
-  lathe(D, [[R.drum, Y.walk], [R.drum, 17.5], [R.drum - 0.06, 17.56]], TRIM, 0, all); lathe(Q, [[R.drum - 0.06, 17.56], [R.drum - 0.06, 26.9]], LIME, 0, all);
-  // Tall blind panels behind the columns.
-  for (let i = 0; i < 24; i++) { const q = outerFace(R.drum - 0.06, (i * TAU) / 24); bar(D, q, -0.95, 0.95, 18.4, 25.4, 0, 0.09, TRIM); plate(D, q, -0.72, 0.72, 18.63, 25.17, 0.1, 0xc6bda7); }
-  lathe(D, [[14.75, 27.0], [14.75, 26.6], [15.92, 26.6], [15.92, 27.35], [16.0, 27.38], [16.0, 27.46], [15.86, 27.5], [15.86, 28.35], [16.1, 28.42], [16.1, 28.6]], TRIM, 0, { n: 72 });
-  lathe(D, [[R.drum - 0.1, 26.9], [14.8, 26.9]].reverse() as [number, number][], LIME, 0, { n: 72, flip: true });
-  lathe(D, [[16.1, 28.6], [16.72, 28.72], [16.98, 28.9], [16.98, 29.12], [16.9, Y.eave - 0.05], [16.1, Y.eave]], TRIM, 0, { n: 72 });
-  for (let i = 0; i < 120; i++) { const t = (i * TAU) / 120; D.at(cos(t) * 16.34, 28.53, sin(t) * 16.34, -t); D.box(0, 0, 0, 0.5, 0.2, 0.4, PALE, 0, 'tk'); }
-  D.at(0, 0, 0);
+/** Windows of the base, in degrees from the door on either side. */
+const PANES = [30, 44.5, 75];
+/** Sides, sill and head of an opening of half width a, and dark glass with iron bars at its back. */
+function pane(D: Shape, f: Face, a: number, lo: number, hi: number, deep: number, bars: number[]) {
+  const d = -deep; D.quad(f(-a, lo, 0), f(-a, lo, d), f(-a, hi, d), f(-a, hi, 0), PALE); D.quad(f(a, lo, d), f(a, lo, 0), f(a, hi, 0), f(a, hi, d), PALE); D.quad(f(-a, lo, 0), f(a, lo, 0), f(a, lo, d), f(-a, lo, d), TRIM); D.quad(f(-a, hi, d), f(a, hi, d), f(a, hi, 0), f(-a, hi, 0), TRIM);
+  plate(D, f, -a, a, lo, hi, d, 0x161c20, O.GLASS); for (const s of [-a + 0.045, 0, a - 0.045]) bar(D, f, s - 0.045, s + 0.045, lo, hi, d, d + 0.06, IRON); for (const y of [lo + 0.045, ...bars, hi - 0.045]) bar(D, f, -a, a, y - 0.045, y + 0.045, d, d + 0.06, IRON);
+}
+/** The round base: a bench-like foot, six courses of raised blocks with narrow windows, the carved band, a cornice black with weather. */
+function* base(D: Shape) {
+  const all = { n: 72 }, d1 = 2.16 / R.base, hw = 0.53 / R.base, y0 = 9.87, c = 0.515, back = R.base - 0.05, END = 104 * DEG, b0 = 9.7 * DEG;
+  lathe(D, [[16.86, 7.8], [16.86, 8.74], [16.8, 8.95], [16.64, 9.1], [16.42, 9.17], [R.base, 9.17]], TRIM, 0, { n: 68, t0: b0, t1: TAU - b0 }); for (const s of [1, -1]) D.ball(cos(b0) * 16.5, 8.72, s * sin(b0) * 16.5, 0.36, 0.45, 0.3, 9, TRIM);
+  lathe(D, [[R.base, 7.8], [R.base, y0]], LIME, O.ROUND, { n: 72, t0: d1, t1: TAU - d1 }); lathe(D, [[R.base, y0], [R.base, 12.95]], LIME, O.ROUND, { n: 30, t0: END, t1: TAU - END });
+  /** What is left of a stretch of wall once the windows are taken out, on one side of the door. */
+  const left = (a: number, b: number, s: number) => { let L: [number, number][] = [[a, b]]; for (const w of PANES) { const p = w * DEG - hw, q = w * DEG + hw; L = L.flatMap(([u, v]): [number, number][] => (q <= u || p >= v ? [[u, v]] : [[u, min(v, p)], [max(u, q), v]])).filter(([u, v]) => v - u > 0.004); } return L.map(([u, v]): [number, number] => (s > 0 ? [u, v] : [-v, -u])); };
+  for (const s of [1, -1]) {
+    const span = (y: number, z: number, L: [number, number][]) => { for (const [u, v] of L) lathe(D, [[back, y], [back, z]], JOINT, 0, { n: max(1, ceil((v - u) / 0.09)), t0: u, t1: v }); };
+    span(y0, y0 + c, [s > 0 ? [d1, END] : [-END, -d1]]); span(y0 + c, 12.95, left(d1, END, s));
+    for (let j = 0; j < 6; j++) for (let i = 0; i < 28; i++) {
+      const m = (i * 4 + (j % 2) * 2) * DEG, u0 = max(d1, m - 2 * DEG), u1 = min(END, m + 2 * DEG); if (u1 - u0 < 0.012) continue;
+      for (const [p, q] of j ? left(u0, u1, s) : [s > 0 ? [u0, u1] : [-u1, -u0]]) {
+        if (q - p < 0.012) continue;
+        const a = p + 0.0013, b = q - 0.0013, lo = y0 + j * c + 0.02, up = y0 + (j + 1) * c - 0.02, P = (t: number, y: number, r: number) => [cos(t) * r, y, sin(t) * r], e = 0.0016, r1 = R.base + 0.015, h = [0xd8cbb1, 0xdccfb6, 0xd2c5aa, 0xd9cdb6][(i * 7 + j * 3 + (s > 0 ? 1 : 0)) % 4];
+        const o = [P(b, lo, back), P(a, lo, back), P(a, up, back), P(b, up, back)], k = [P(b - e, lo + 0.025, r1), P(a + e, lo + 0.025, r1), P(a + e, up - 0.025, r1), P(b - e, up - 0.025, r1)];
+        D.quad(k[0], k[1], k[2], k[3], h); for (let n = 0; n < 4; n++) { const v = (n + 1) % 4; D.quad(o[n], o[v], k[v], k[n], h); }
+      }
+    }
+    yield; for (const w of PANES) pane(D, outerFace(R.base, s * w * DEG), 0.53, y0 + c, 12.95, 0.32, []);
+  }
+  const d2 = 3.13 / R.base; lathe(D, [[R.base, 12.95], [R.base, 13.85]], LIME, O.ROUND, { n: 70, t0: d2, t1: TAU - d2 });
+  // The carved band starts where the arch over the door leaves off: war to the right, peace to the left.
+  const f = outerFace(R.base, 0), L = 6.2, S0 = 2.05, END2 = PI * R.base, near = (y: number) => sqrt(3.2 ** 2 - (y - GATE.spring) ** 2), ya = 13.85, yb = 15.42;
+  for (const s of [1, -1]) for (let k = 0; k < 8; k++) for (let i = 0; i < 6; i++) {
+    const a = S0 + L * (k + i / 6), b = min(END2, S0 + L * (k + (i + 1) / 6)), n = cut(`f${(k % 4) + (s > 0 ? 0 : 4)}` as Cut), rows = k || i > 1 ? 1 : 4; if (a >= END2) continue;
+    for (let j = 0; j < rows; j++) {
+      const h0 = ya + ((yb - ya) * j) / rows, h1 = ya + ((yb - ya) * (j + 1)) / rows, q = [[max(a, near(h0)), h0], [max(b, near(h0)), h0], [max(b, near(h1)), h1], [max(a, near(h1)), h1]], uv = q.map(([t, y]) => { const u = (t - S0 - L * k) / L; return [s > 0 ? u : 1 - u, (y - ya) / (yb - ya)]; }), p = q.map(([t, y]) => f(s * t, y, 0.02));
+      if (s > 0) spot(D, p, uv, n, O.RELIEF); else spot(D, [p[1], p[0], p[3], p[2]], [uv[1], uv[0], uv[3], uv[2]], n, O.RELIEF);
+    }
+  }
+  lathe(D, [[R.base, 15.42], [16.25, 15.45], [16.25, 15.58], [R.base, 15.62], [R.base, 15.72]], TRIM, 0, all); lathe(D, [[R.base, 15.72], [16.36, 15.82], [16.54, 15.88], [16.64, 16.0]], TRIM, 0, all); lathe(D, [[16.64, 16.0], [16.62, 16.12], [16.48, 16.2], [16.3, 16.22]], SOOT, 0, all);
+  lathe(D, [[16.3, 16.22], [16.3, Y.walk - 0.02]], LIME, O.ROUND, all); lathe(D, [[16.3, Y.walk - 0.02], [16.24, Y.walk], [R.drum - 0.2, Y.walk]], STEP, 0, all); yield;
 }
 
-/** Parapet, attic, the stepped rings and the low dome with its skylight. */
-function crown(D: Shape, E: Shape) {
+/** Twenty-four plain columns, behind them the drum with its tall windows, a band of discs, seated figures in panels, and over them the ring with the inscription. */
+function* drum(D: Shape) {
+  for (let i = 0; i < 24; i++) {
+    const t = (i + 0.5) * 15 * DEG, x = cos(t) * R.cols, z = sin(t) * R.cols, T = { n: 16, cx: x, cz: z };
+    D.at(x, 0, z, -t); D.box(0, 17.05, 0, 1.62, 0.3, 1.62, TRIM, 0, 'b'); D.box(0, 26.48, 0, 1.42, 0.24, 1.42, PALE, 0, 't'); D.at(0, 0, 0);
+    lathe(D, [[0.74, 17.2], [0.79, 17.3], [0.74, 17.42], [0.63, 17.46], [0.6, 17.54], [0.575, 17.62]], TRIM, 0, { ...T, smooth: true }); lathe(D, [[0.565, 17.62], [0.568, 19.6], [0.54, 23], [0.485, 25.8]], PALE, 0, { ...T, smooth: true });
+    lathe(D, [[0.485, 25.8], [0.535, 25.84], [0.535, 25.92], [0.485, 25.96], [0.485, 26.08], [0.6, 26.24], [0.69, 26.33], [0.69, 26.37]], TRIM, 0, T); if (i % 8 === 7) yield;
+  }
+  const r = 13.44, w = 0.85, hw = w / r, all = { n: 72 };
+  for (let k = 0; k < 12; k++) {
+    const t = k * 30 * DEG, f = outerFace(r, t), hi = 21.6; lathe(D, [[r, 16.8], [r, hi]], LIME, O.ROUND, { n: 5, t0: t + hw, t1: t + 30 * DEG - hw }); plate(D, f, -w, w, 16.8, 17.0, 0, LIME); pane(D, f, w, 17.0, hi, 0.38, [18.55, 20.08]);
+    for (const d of [-1, 1]) bar(D, f, d > 0 ? w : -w - 0.36, d > 0 ? w + 0.36 : -w, 16.9, 21.95, -0.02, 0.07, TRIM); bar(D, f, -w, w, hi, 21.95, -0.02, 0.07, TRIM); bar(D, f, -w - 0.4, w + 0.4, 21.95, 22.03, -0.02, 0.11, PALE);
+  }
+  yield; lathe(D, [[r, 21.6], [r, 22.32]], LIME, O.ROUND, all);
+  for (let k = 0; k < 24; k++) {
+    const t = k * 15 * DEG, f = outerFace(13.5, t), h = 7.5 * DEG * 13.5; pics(D, f, -h, h, 22.32, 23.08, 0, cut('discs'), O.RELIEF, 3);
+    pics(D, f, -0.86, 0.86, 23.95, 25.65, 0.03, cut(`p${(k * 3) % 4}` as Cut), O.RELIEF, 2); for (const [a, b, y, z] of [[-0.99, 0.99, 23.82, 23.95], [-0.99, 0.99, 25.65, 25.78], [-0.99, -0.86, 23.95, 25.65], [0.86, 0.99, 23.95, 25.65]]) bar(D, f, a, b, y, z, 0, 0.09, TRIM); pics(D, outerFace(13.5, t + 7.5 * DEG), -0.34, 0.34, 23.95, 25.65, 0.03, cut('palm'), O.RELIEF, 1);
+    // Ceiling between the columns: a rose in a sunk square, a long panel under the beam.
+    const q = (p: number, s: number, y: number) => [cos(t) * p + sin(t) * s, y, sin(t) * p - cos(t) * s]; pic(D, [q(13.96, -0.45, 26.49), q(13.96, 0.45, 26.49), q(14.86, 0.45, 26.49), q(14.86, -0.45, 26.49)], cut('soffit'), O.RELIEF); D.quad(q(15.12, -1.05, 26.59), q(15.12, 1.05, 26.59), q(15.68, 1.05, 26.59), q(15.68, -1.05, 26.59), 0xb5a98f);
+  }
+  yield;
+  lathe(D, [[13.5, 23.08], [13.64, 23.14], [13.72, 23.28], [13.72, 23.36], [13.58, 23.44], [13.5, 23.46]], TRIM, 0, all); lathe(D, [[13.5, 23.46], [13.5, 26.02]], LIME, 0, all); lathe(D, [[13.5, 26.02], [13.62, 26.06], [13.68, 26.2], [13.92, 26.36], [13.92, 26.5]], TRIM, 0, all);
+  const low = { n: 72, flip: true }; lathe(D, [[14.9, 26.5], [13.9, 26.5]], LIME, 0, low); lathe(D, [[14.9, 26.5], [14.9, 26.6]], TRIM, 0, low); lathe(D, [[15.9, 26.6], [14.9, 26.6]], TRIM, 0, low);
+  lathe(D, [[15.9, 26.6], [15.9, 26.95], [15.95, 26.97], [15.95, 27.32], [16.03, 27.37], [16.03, 27.43], [15.92, 27.47]], TRIM, 0, all); lathe(D, [[15.92, 27.47], [15.92, 28.36]], 0xd9ccb2, 0, all);
+  for (const [n, a] of [['words0', 69.5], ['words1', -13.5]] as [Cut, number][]) for (let i = 0; i < 24; i++) { const h = (83 / 48) * DEG * 15.93; pics(D, outerFace(15.93, (a - ((i + 0.5) * 83) / 24) * DEG), -h, h, 27.55, 28.27, 0.01, cut(n), O.RELIEF, 1, [i / 24, 0, (i + 1) / 24, 1]); }
+  lathe(D, [[15.92, 28.36], [16.06, 28.42], [16.06, 28.5], [16.1, 28.5], [16.1, 28.76], [16.36, 28.78]], TRIM, 0, all); for (let i = 0; i < 260; i++) { const t = (i - 129.5) * 0.9 * DEG; D.at(cos(t) * 16.2, 28.63, sin(t) * 16.2, -t); D.box(0, 0, 0, 0.22, 0.24, 0.15, PALE, 0, 'tk'); } D.at(0, 0, 0);
+  lathe(D, [[16.36, 28.78], [16.46, 28.84], [16.86, 28.92], [16.95, 29.02]], TRIM, 0, all); lathe(D, [[16.95, 29.02], [16.98, 29.14], [16.86, Y.eave - 0.02], [16.2, Y.eave + 0.04]], SOOT, 0, all); yield;
+}
+
+/** Parapet, attic, the stepped rings and the low stone dome with its skylight. */
+function crown(D: Shape) {
   const all = { n: 72 }, S = 13.3, cy = 26.72;
-  lathe(D, [[16.1, Y.eave], [16.1, 30.05], [16.2, 30.08], [16.2, 30.25], [14.95, 30.25], [14.95, 30.08], [15.05, 30.05], [15.05, 29.3]], TRIM, 0, all);
-  lathe(D, [[15.05, 29.3], [13.6, 29.3]], ROOF, 0, all);
-  lathe(D, [[13.65, 29.3], [13.65, 32.75], [13.85, 32.85], [13.85, 33.2], [12.45, 33.2]], LIME, 0, all);
-  lathe(D, [[12.45, 33.2], [12.45, 34.1], [11.65, 34.1], [11.65, 34.75], [10.95, 34.75], [10.95, 35.4], [10.2, 35.4]], TRIM, 0, all);
-  const dome: [number, number][] = Array.from({ length: 7 }, (_, i) => { const r = 10.15 - (i / 6) * 7.1; return [r, cy + sqrt(S * S - r * r)]; });
-  lathe(D, dome, DOME, 0, { n: 72, smooth: true });
-  for (let i = 0; i < 24; i++) for (let k = 0; k < 6; k++) { const t = (i * TAU) / 24, a = dome[k], b = dome[k + 1]; D.beam([cos(t) * a[0], a[1], sin(t) * a[0]], [cos(t) * b[0], b[1], sin(t) * b[0]], 0.12, 0xa3a69b); }
+  lathe(D, [[16.2, Y.eave], [16.2, 30.18]], LIME, O.ROUND, all); lathe(D, [[16.2, 30.18], [16.16, 30.25], [14.95, 30.25], [14.95, 30.08], [15.05, 30.05], [15.05, 29.3]], SOOT, 0, all); lathe(D, [[15.05, 29.3], [13.6, 29.3]], ROOF, 0, all);
+  lathe(D, [[13.62, 29.3], [13.62, 32.36]], LIME, O.ROUND, all); lathe(D, [[13.62, 32.36], [13.7, 32.42], [13.76, 32.6], [13.9, 32.74], [13.92, 32.94]], TRIM, 0, all); lathe(D, [[13.92, 32.94], [13.85, 33.14], [12.45, 33.2]], SOOT, 0, all);
+  for (const [r, a, b] of [[12.45, 33.2, 34.1], [11.65, 34.1, 34.75], [10.95, 34.75, 35.4]]) { lathe(D, [[r, a], [r, b - 0.04]], LIME, O.ROUND, all); lathe(D, [[r, b - 0.04], [r - 0.05, b], [r - 0.8, b]], 0xb3aa97, 0, all); }
+  lathe(D, Array.from({ length: 9 }, (_, i): [number, number] => { const r = 10.15 - (i / 8) * 7.1; return [r, cy + sqrt(S * S - r * r)]; }), DOME, O.ROUND, { n: 72, smooth: true });
   lathe(D, [[3.05, 39.55], [3.05, 40.1], [2.75, 40.1]], TRIM, 0, { n: 36 });
-  lathe(E, [[2.75, 39.4], [2.75, 40.1]], TRIM, 0, { n: 36, flip: true });
-  for (let i = 0; i < 12; i++) { const t = (i * TAU) / 12; E.beam([cos(t) * 2.8, 40.06, sin(t) * 2.8], [0, 40.37, 0], 0.07, 0x7c8078); }
 }
 
-const ARCH = { x: 8.0, z: 30.85, half: 4.65, a: 1.5, foot: 8.62, spring: 13.9 };
-/** One wing: a long low block with a pavilion at its park end, and the bronze group in its niche. s is 1 to the south. */
+const NICHE = { x: 8.0, z: 30.85, half: 4.65, a: 1.65, foot: 8.62, spring: 12.98 };
+/** String course and parapet of the low walls: plain stone, black on top. */
+function ledge(D: Shape, f: Face, a: number, b: number) {
+  bar(D, f, a, b, 13.42, 13.54, 0, 0.1, TRIM); bar(D, f, a, b, 13.54, 13.63, 0, 0.16, SOOT); coping(D, f, a, b);
+}
+/** Top of a wall, and the back of the parapet as seen from the roof. */
+function coping(D: Shape, f: Face, a: number, b: number) { bar(D, f, a, b, 16.62, 16.85, -0.45, 0.01, 0xc4b9a1); D.quad(f(b, 16.55, -0.45), f(a, 16.55, -0.45), f(a, 16.85, -0.45), f(b, 16.85, -0.45), LIME); }
+/** One wing: a long low block with a pavilion at its park end, a deep niche in its front, steps and a stone tripod on its roof. s is 1 to the south. */
 function wing(D: Shape, s: number) {
-  const z0 = 26.2, z1 = 35.5, top = 17, x0 = -25.4, x1 = ARCH.x, zi = 23.9;
-  const side: Face = flatFace(s > 0 ? x0 : x1, s * z1, s > 0 ? 0 : PI), L = x1 - x0;
-  // Long outer side, and the front with its arch.
-  plate(D, side, 0, L, 5, top - 0.7, 0, LIME, M.STONE); band(D, side, 0, L);
-  const face = flatFace(x1, s * ARCH.z, -PI / 2);
-  archWall(D, face, -ARCH.half, ARCH.half, 5, top - 0.7, { a: ARCH.a, y0: ARCH.foot, spring: ARCH.spring, deep: 0.35, trim: [0.36, 0.1, PALE, 0], side: TRIM, sideCode: 0 }, LIME, M.STONE, 1);
-  band(D, face, -ARCH.half, ARCH.half);
-  niche(D, face, ARCH.a, ARCH.foot, ARCH.spring, 0.35, 0xb7ad98, 0, 0xc9bfa9, 0);
-  D.box(x1 - 0.9, ARCH.foot - 0.4, s * ARCH.z, 2.2, 0.8, 3.2, TRIM, 0, 'b');
-  bar(D, face, -0.22, 0.22, ARCH.spring + ARCH.a - 0.05, ARCH.spring + ARCH.a + 0.75, 0, 0.24, PALE);
-  // Inner side towards the arcade and the court, and the back of the pavilion above the wing.
-  const inner = flatFace(s > 0 ? x1 : -2.5, s * z0, s > 0 ? PI : 0), xc = -2.5;
-  plate(D, inner, 0, x1 - xc, 5, top - 0.7, 0, LIME, M.STONE); band(D, inner, 0, x1 - xc);
-  const court = flatFace(s > 0 ? xc : -13.8, s * zi, s > 0 ? PI : 0);
-  plate(D, court, 0, 11.3, 5, top - 0.7, 0, LIME, M.STONE); band(D, court, 0, 11.3);
-  const end = flatFace(xc, s > 0 ? z0 : -zi, -PI / 2);
-  plate(D, end, 0, z0 - zi, 5, top - 0.7, 0, LIME, M.STONE); band(D, end, 0, z0 - zi);
-  // Roofs, with a skylight or two.
+  const z0 = 26.2, z1 = 35.5, top = 16.7, x0 = -25.4, x1 = NICHE.x, zi = 23.9, { a, foot, spring: sp, half } = NICHE, cz = s * NICHE.z;
+  const side: Face = flatFace(s > 0 ? x0 : x1, s * z1, s > 0 ? 0 : PI), L = x1 - x0, face = flatFace(x1, cz, -PI / 2);
+  plate(D, side, 0, L, 5, top, 0, LIME, O.FLAT); ledge(D, side, 0, L);
+  archWall(D, face, -half, half, 5, top, { a, y0: foot, spring: sp, deep: 0.3, side: PALE, sideCode: 0, n: 18 }, LIME, O.FLAT, 1); niche(D, face, a, foot, sp, 0.3, 0xc9bda3, 0, 0xd2c7af, 0, 14);
+  // The string course climbs over the arch as a hood; an impost at either side.
+  const g = (r: number, e: number, o: number) => face(cos(e) * r, sp + sin(e) * r, o), e0 = asin(0.52 / 2.3), N = 18;
+  for (let i = 0; i < N; i++) { const p = PI - e0 - ((PI - 2 * e0) * i) / N, q = PI - e0 - ((PI - 2 * e0) * (i + 1)) / N; for (const [r0, r1, o0, o1, c] of [[2.2, 2.32, 0, 0.1, TRIM], [2.32, 2.41, 0.1, 0.16, SOOT]]) { D.quad(g(r0, p, o1), g(r0, q, o1), g(r1, q, o1), g(r1, p, o1), c); D.quad(g(r0, p, o0), g(r0, q, o0), g(r0, q, o1), g(r0, p, o1), c); if (r1 > 2.4) D.quad(g(r1, p, o1), g(r1, q, o1), g(r1, q, 0), g(r1, p, 0), c); } }
+  for (const d of [-1, 1]) { const u = (p: number, q: number): [number, number] => (d > 0 ? [p, q] : [-q, -p]); for (const [y, z, o, c] of [[13.42, 13.54, 0.1, TRIM], [13.54, 13.63, 0.16, SOOT]]) bar(D, face, ...u(2.24, half), y, z, 0, o, c); bar(D, face, ...u(a - 0.02, 2.36), 12.74, 12.88, -0.25, 0.1, TRIM); bar(D, face, ...u(a - 0.05, 2.4), 12.88, 12.97, -0.25, 0.15, PALE); }
+  coping(D, face, -half, half);
+  // Granite under the bronze, a pedestal with wreaths before it, a round bench at its foot.
+  D.box(x1 - 0.7, 8.88, cz, 1.46, 0.52, a * 2, 0x5f4b48, 0, 'bk'); D.box(x1 + 0.2, 7.7, cz, 0.62, 1.84, 4.0, TRIM, 0, 'bk'); D.box(x1 + 0.22, 8.57, cz, 0.74, 0.1, 4.1, PALE, 0, 'bk'); const w: Face = (q, y, o) => [x1 + 0.52 + o, y, cz - q]; for (const q of [-1.6, 1.6]) pics(D, w, q - 0.23, q + 0.23, 7.95, 8.41, 0, cut('wreath'), O.RELIEF, 1);
+  D.box(x1 + 0.85, 6.96, cz, 0.7, 0.14, 4.9, TRIM, 0, 'b'); D.tube([[x1 + 0.8, 7.22, cz - 2.3], [x1 + 0.8, 7.22, cz + 2.3]], [0.22, 0.22], 10, PALE);
+  // Wall towards the gallery and the court, the back of the pavilion over the wing.
+  const xc = -2.5, inner = flatFace(s > 0 ? x1 : xc, s * z0, s > 0 ? PI : 0), court = flatFace(s > 0 ? xc : -13.8, s * zi, s > 0 ? PI : 0), end = flatFace(xc, s > 0 ? z0 : -zi, -PI / 2);
+  for (const [q, l] of [[inner, x1 - xc], [court, 11.3], [end, z0 - zi]] as [Face, number][]) { plate(D, q, 0, l, 5, top, 0, LIME, O.FLAT); ledge(D, q, 0, l); }
   D.box((x0 + xc) / 2, 16.3, s * (zi + z1) / 2, xc - x0, 0.6, z1 - zi, ROOF, 0, 'bfklr'); D.box((xc + x1) / 2, 16.3, s * (z0 + z1) / 2, x1 - xc, 0.6, z1 - z0, ROOF, 0, 'bfklr');
-  for (const x of [-19.5, -12, -6]) { D.box(x, 16.85, s * 30.6, 2.6, 0.5, 1.7, TRIM, 0, 'b'); D.box(x, 17.13, s * 30.6, 2.3, 0.08, 1.4, 0x394449, M.GLASS, 'b'); }
-  // Small stepped dome with a lantern on the pavilion.
-  const cx = 4.1, cz = s * 31, T = { n: 24, cx, cz };
-  D.box(cx, 17.15, cz, 7.3, 1.2, 7.9, TRIM, 0, 'b');
-  lathe(D, [[3.45, 17.7], [3.45, 18.1], [3.05, 18.1], [2.5, 18.48], [1.7, 18.8], [1.2, 18.9]], DOME, 0, T);
-  lathe(D, [[1.05, 18.8], [1.05, 19.12], [0.9, 19.18], [0.9, 20.22]], TRIM, 0, { ...T, n: 16 }); lathe(D, [[0.9, 20.22], [1.1, 20.3], [1.1, 20.46], [0.75, 20.62], [0.4, 20.82], [0.02, 20.9]], DOME, 0, { ...T, n: 16 });
-  for (let i = 0; i < 8; i++) { const t = (i * TAU) / 8; D.at(cx + cos(t) * 0.9, 19.7, cz + sin(t) * 0.9, -t); D.box(0, 0, 0, 0.06, 0.72, 0.34, 0x3a3a34, M.LOUVER, 'k'); }
-  D.at(0, 0, 0);
+  for (const x of [-19.5, -12, -6]) { D.box(x, 16.85, s * 30.6, 2.6, 0.5, 1.7, TRIM, 0, 'b'); D.box(x, 17.13, s * 30.6, 2.3, 0.08, 1.4, 0x394449, O.GLASS, 'b'); }
+  const cx = 4.1; for (const [y, h, a0, b0, c, m] of [[16.75, 0.32, 6.9, 8.2, TRIM, 0], [17.07, 0.1, 7.1, 8.4, SOOT, 0], [17.17, 0.4, 5.5, 6.7, LIME, O.FLAT], [17.57, 0.36, 4.0, 4.6, LIME, O.FLAT], [17.93, 0.52, 2.0, 2.1, TRIM, 0]]) D.box(cx, y + h / 2, cz, a0, h, b0, c, m, 'b');
+  tripod(D, cx, 18.45, cz);
 }
-
-/** Cornice and string course at the top of the low walls. */
-function band(D: Shape, f: Face, a: number, b: number) {
-  bar(D, f, a, b, 13.55, 13.8, 0, 0.08, TRIM); bar(D, f, a, b, 16.25, 16.45, 0, 0.16, TRIM); bar(D, f, a - 0.12, b + 0.12, 16.45, 16.72, -0.2, 0.36, TRIM); bar(D, f, a, b, 16.72, 17.05, -0.45, 0.04, PALE);
-  // The back of the parapet, seen from the roof.
-  D.quad(f(b, 16.55, -0.45), f(a, 16.55, -0.45), f(a, 17.05, -0.45), f(b, 17.05, -0.45), PALE);
-  bar(D, f, a, b, 8.35, 8.62, 0, 0.1, TRIM);
+/** Stone bowl on four lion legs with rams' heads, garlands between them. */
+function tripod(D: Shape, x: number, y: number, z: number) {
+  const T = { n: 14, cx: x, cz: z }, c = 0xd3c5a8, ball = (p: number[], a: number, b: number, d: number, n: number) => D.ball(p[0], p[1], p[2], a, b, d, n, c); lathe(D, [[0.34, y], [0.3, y + 0.12], [0.22, y + 0.3], [0.2, y + 0.6], [0.32, y + 0.75]], c, 0, T); lathe(D, [[0.3, y + 0.7], [0.55, y + 0.85], [0.72, y + 1.12], [0.76, y + 1.32], [0.84, y + 1.4], [0.84, y + 1.48], [0.7, y + 1.5], [0.55, y + 1.36], [0.02, y + 1.3]], c, 0, T);
+  for (let i = 0; i < 4; i++) {
+    const t = PI / 4 + (i * PI) / 2, u = cos(t), v = sin(t), P = (r: number, h: number, s = 0) => [x + u * r - v * s, y + h, z + v * r + u * s]; D.tube([P(0.74, 0.05), P(0.6, 0.12), P(0.6, 0.4), P(0.74, 0.8), P(0.76, 1.12)], [0.11, 0.1, 0.1, 0.17, 0.12], 7, c); ball(P(0.86, 1.22), 0.14, 0.17, 0.14, 7); ball(P(0.98, 1.1), 0.08, 0.1, 0.08, 6); for (const d of [-1, 1]) ball(P(0.86, 1.22, d * 0.16), 0.09, 0.1, 0.06, 6);
+    for (let k = 1; k < 5; k++) { const e = t + (k / 5) * (PI / 2); ball([x + cos(e) * 0.76, y + 1.12 - sin((k / 5) * PI) * 0.24, z + sin(e) * 0.76], 0.09, 0.08, 0.09, 5); }
+  }
 }
 
 function window(D: Shape, f: Face, s: number, y: number, w: number, h: number) {
   bar(D, f, s - w / 2 - 0.2, s + w / 2 + 0.2, y - 0.18, y, 0, 0.18, PALE); bar(D, f, s - w / 2 - 0.2, s + w / 2 + 0.2, y + h, y + h + 0.24, 0, 0.14, PALE);
   for (const k of [-1, 1]) bar(D, f, s + k * (w / 2 + 0.1) - 0.1, s + k * (w / 2 + 0.1) + 0.1, y, y + h, 0, 0.1, PALE);
-  plate(D, f, s - w / 2, s + w / 2, y, y + h, 0.03, 0x232a2c, M.GLASS);
-  bar(D, f, s - 0.04, s + 0.04, y, y + h, 0.03, 0.07, DARK); for (const k of [1 / 3, 2 / 3]) bar(D, f, s - w / 2, s + w / 2, y + h * k - 0.035, y + h * k + 0.035, 0.03, 0.07, DARK);
+  plate(D, f, s - w / 2, s + w / 2, y, y + h, 0.03, 0x232a2c, O.GLASS);
+  bar(D, f, s - 0.04, s + 0.04, y, y + h, 0.03, 0.07, IRON); for (const k of [1 / 3, 2 / 3]) bar(D, f, s - w / 2, s + w / 2, y + h * k - 0.035, y + h * k + 0.035, 0.03, 0.07, IRON);
 }
-
 /** All the plain windows: along the wings, on the courts and at the back. */
 function windows(D: Shape) {
   for (const s of [1, -1]) {
@@ -226,48 +297,45 @@ function windows(D: Shape) {
   for (const z of [16, 19.4, 22.8, 26.2, 29.6, 33]) for (const s of [1, -1]) window(D, back, s * z + 35.5, 9.6, 1.5, 3.9);
   for (const z of [2.9, 12.3]) window(D, mid, z, 9.6, 1.7, 3.9);
 }
-
-/** Open arcade between rotunda and wing: four columns to the park, four to the court. */
-function link(B: Builder, D: Shape, s: number) {
-  const za = 15.9, zb = 26.2, m = (za + zb) / 2, l = zb - za;
-  for (const x of [1.35, -2.1]) {
-    for (const z of [18.35, 20.3, 22.3, 24.25]) { column(D, x, s * z, Y.terrace, 12.9, 0.3, { ...ORDER, n: 10 }); B.post(x, s * z, 0.36, Y.terrace, 13); }
-    D.box(x, 13.3, s * m, 0.72, 0.8, l, TRIM); D.box(x + (x > 0 ? 0.12 : -0.12), 13.78, s * m, 1.0, 0.16, l, PALE); D.box(x, 14.2, s * m, 0.5, 0.7, l, LIME);
+/** Middles of the five openings in the front of a gallery, metres from the axis of the building, and half their width. */
+const OPEN = [17.25, 19.2, 21.15, 23.1, 25.05], HALF = 0.55, FRONT = 1.6;
+/** The pieces of wall between them. */
+const PIERS = [15.9, ...OPEN.flatMap((c) => [c - HALF, c + HALF]), 26.2].reduce<[number, number][]>((o, z, i, a) => (i % 2 ? o : [...o, [z, a[i + 1]]]), []);
+/** Gallery between rotunda and pavilion: to the park five tall openings with glass above and doors folded back below, to the court four columns. One can walk through. */
+function gallery(D: Shape, s: number) {
+  const za = 15.9, zb = 26.2, m = (za + zb) / 2, l = zb - za, x = FRONT, w: Face = s > 0 ? (q, y, o) => [x + o, y, zb - q] : (q, y, o) => [x + o, y, -za - q];
+  for (const [a, b] of PIERS) { const c = s * (a + b) / 2; D.box(x - 0.25, 10.55, c, 0.5, 4.22, b - a, LIME, O.FLAT, 'tb'); D.box(x - 0.2, 12.48, c, 0.5, 0.12, b - a - 0.12, TRIM, 0); D.box(x - 0.2, 8.72, c, 0.52, 0.28, b - a, TRIM, 0, 'b'); }
+  for (const c of OPEN) {
+    const z = s * c; D.quad([x - 0.24, 11.22, z + HALF], [x - 0.24, 11.22, z - HALF], [x - 0.24, 12.66, z - HALF], [x - 0.24, 12.66, z + HALF], 0x2a3a42, O.GLASS, true);
+    for (const y of [11.16, 12.6]) D.box(x - 0.22, y, z, 0.12, 0.14, HALF * 2, IRON, O.BRONZE); D.box(x - 0.22, 11.9, z, 0.08, 1.4, 0.06, IRON, O.BRONZE, 'tb');
+    for (const d of [-1, 1]) { const e = z + d * (HALF - 0.05); D.box(x - 0.22, 10.6, e, 0.12, 4.0, 0.1, IRON, O.BRONZE, 'tb'); for (const u of [0.3, 0.76]) D.box(x - u, 9.9, e - d * 0.03, 0.05, 2.46, 0.05, IRON, O.BRONZE, 'tb'); for (const y of [8.75, 9.6, 11.06]) D.box(x - 0.53, y, e - d * 0.03, 0.46, 0.08, 0.05, IRON, O.BRONZE); }
   }
-  D.box(-0.38, 13.7, s * m, 3.4, 0.35, l, ROOF); D.box(-0.38, 8.35, s * m, 4.3, 0.5, l, STEP, M.CONCRETE, 'b');
+  plate(D, w, 0, l, 12.66, 13.42, 0.02, TRIM); bar(D, w, 0, l, 13.42, 13.52, 0, 0.16, TRIM); bar(D, w, 0, l, 13.52, 13.62, 0, 0.24, SOOT); plate(D, w, 0, l, 13.62, 14.36, -0.06, LIME, O.FLAT); bar(D, w, 0, l, 14.3, 14.42, -0.5, -0.04, 0xc4b9a1);
+  D.quad([x + 0.02, 12.66, s * za], [x + 0.02, 12.66, s * zb], [x - 0.5, 12.66, s * zb], [x - 0.5, 12.66, s * za], TRIM, 0, true); D.quad([x - 0.5, 12.6, s * za], [x - 0.5, 12.6, s * zb], [x - 0.5, 14.36, s * zb], [x - 0.5, 14.36, s * za], LIME, 0, true);
+  for (const z of [18.35, 20.3, 22.3, 24.25]) column(D, -2.1, s * z, Y.terrace, 12.9, 0.3, ORDER);
+  D.box(-2.1, 13.3, s * m, 0.72, 0.8, l, TRIM); D.box(-2.22, 13.78, s * m, 1.0, 0.16, l, PALE); D.box(-2.1, 14.1, s * m, 0.5, 0.52, l, LIME); D.box(-0.38, 13.7, s * m, 3.4, 0.35, l, ROOF); D.box(-0.38, 8.35, s * m, 4.3, 0.5, l, STEP, M.CONCRETE, 'b');
   // Low wall on the court side.
-  D.box(-2.1, 9.05, s * m, 0.24, 0.9, l, LIME); B.block([[-2.22, s * za], [-1.98, s * za], [-1.98, s * zb], [-2.22, s * zb]], 8.5, 9.6); D.box(-2.1, 9.55, s * m, 0.36, 0.1, l, PALE);
-  B.block([[-2.6, s * za], [1.9, s * za], [1.9, s * zb], [-2.6, s * zb]], 12.9, 14.55);
+  D.box(-2.1, 9.05, s * m, 0.24, 0.9, l, LIME); D.box(-2.1, 9.55, s * m, 0.36, 0.1, l, PALE);
 }
 
 /** The block behind: offices, and the reception room in the middle under a hipped roof. */
-function west(B: Builder, D: Shape) {
-  const x0 = -25.4, top = 17, f = flatFace(x0, -35.5, PI / 2);
-  plate(D, f, 0, 71, 5, top - 0.7, 0, LIME, M.STONE); band(D, f, 0, 71);
+function west(D: Shape) {
+  const x0 = -25.4, top = 17.4, f = flatFace(x0, -35.5, PI / 2);
+  plate(D, f, 0, 71, 5, top - 0.7, 0, LIME, O.FLAT); ledge(D, f, 0, 71);
   const m = flatFace(-26.1, -7.6, PI / 2);
-  for (const [p, q] of [[flatFace(-24, -7.6, PI), 0], [flatFace(-26.1, 7.6, 0), 0]] as const) { plate(D, p, q, q + 2.1, 5, top - 0.7, 0, LIME, M.STONE); }
-  archWall(D, m, 0, 15.2, 5, top - 0.7, { a: 1.2, y0: 9.6, spring: 12.4, s: 7.6, deep: 0.3, trim: [0.3, 0.1, PALE, 0] }, LIME, M.STONE, 1); band(D, m, 0, 15.2);
-  plate(D, m, 6.3, 8.9, 9.6, 13.65, -0.28, 0x232a2c, M.GLASS);
+  for (const [p, q] of [[flatFace(-24, -7.6, PI), 0], [flatFace(-26.1, 7.6, 0), 0]] as const) { plate(D, p, q, q + 2.1, 5, top - 0.7, 0, LIME, O.FLAT); }
+  archWall(D, m, 0, 15.2, 5, top - 0.7, { a: 1.2, y0: 9.6, spring: 12.4, s: 7.6, deep: 0.3, trim: [0.3, 0.1, PALE, 0] }, LIME, O.FLAT, 1); ledge(D, m, 0, 15.2);
+  plate(D, m, 6.3, 8.9, 9.6, 13.65, -0.28, 0x232a2c, O.GLASS);
   // Roof, and the walls of the two courts.
   D.box(-19.6, 16.3, 0, 11.6, 0.6, 47.8, ROOF, 0, 'bfklr');
   for (const s of [1, -1]) {
-    const c = flatFace(-13.8, s > 0 ? 23.9 : -10.4, -PI / 2); plate(D, c, 0, 13.5, 5, top - 0.7, 0, LIME, M.STONE); band(D, c, 0, 13.5);
-    B.block([[-13.8, s * 7.8], [-2.5, s * 12], [-2.5, s * 23.9], [-13.8, s * 23.9]], 5, 7.4);
+    const c = flatFace(-13.8, s > 0 ? 23.9 : -10.4, -PI / 2); plate(D, c, 0, 13.5, 5, top - 0.7, 0, LIME, O.FLAT); ledge(D, c, 0, 13.5);
     D.quad(...(s > 0 ? [[-13.8, 7.4, 23.9], [-2.4, 7.4, 23.9], [-2.4, 7.4, 9], [-13.8, 7.4, 9]] : [[-13.8, 7.4, -9], [-2.4, 7.4, -9], [-2.4, 7.4, -23.9], [-13.8, 7.4, -23.9]]) as [number[], number[], number[], number[]], 0x7f9f5a, M.MOWN);
-    D.quad([-2.5, 5, s > 0 ? 15.9 : -23.9], [-2.5, 5, s > 0 ? 23.9 : -15.9], [-2.5, 8.6, s > 0 ? 23.9 : -15.9], [-2.5, 8.6, s > 0 ? 15.9 : -23.9], LIME, M.STONE);
+    D.quad([-2.5, 5, s > 0 ? 15.9 : -23.9], [-2.5, 5, s > 0 ? 23.9 : -15.9], [-2.5, 8.6, s > 0 ? 23.9 : -15.9], [-2.5, 8.6, s > 0 ? 15.9 : -23.9], LIME, O.FLAT);
   }
   const a = [-25.2, 17.05, -10], b = [-25.2, 17.05, 10], c = [-17, 17.05, 10], d = [-17, 17.05, -10], p = [-21.1, 18.6, -6.5], q = [-21.1, 18.6, 6.5];
   D.quad(a, b, q, p, DOME); D.quad(c, d, p, q, DOME); D.quad(b, c, q, q, DOME); D.quad(d, a, p, p, DOME);
 }
-
-/** Bronze frame across the way in with an open double door under a grille. */
-function screen(D: Shape, x: number) {
-  const f = flatFace(x, WAY.half, -PI / 2), w = WAY.half * 2, y = Y.terrace, k = WAY.half - WAY.gap;
-  bar(D, f, 0, k, y, WAY.top, -0.1, 0.06, BRONZE, M.GLOSS); bar(D, f, w - k, w, y, WAY.top, -0.1, 0.06, BRONZE, M.GLOSS); bar(D, f, k, w - k, WAY.head, WAY.head + 0.34, -0.1, 0.1, BRONZE, M.GLOSS); bar(D, f, k, w - k, WAY.top - 0.2, WAY.top, -0.1, 0.06, BRONZE, M.GLOSS);
-  for (let i = 1; i < 6; i++) bar(D, f, k + ((w - 2 * k) * i) / 6 - 0.03, k + ((w - 2 * k) * i) / 6 + 0.03, WAY.head + 0.34, WAY.top - 0.2, -0.05, 0.03, BRONZE, M.GLOSS);
-  for (let i = 1; i < 5; i++) bar(D, f, k, w - k, WAY.head + 0.34 + (1.96 * i) / 5 - 0.03, WAY.head + 0.34 + (1.96 * i) / 5 + 0.03, -0.05, 0.03, BRONZE, M.GLOSS);
-}
-
 /** Grass over the bare ground in front of the wings and beside them, in the same green as the parks. */
 function lawn(g: Game) {
   const B = new Builder(HALL.x, 0, HALL.z, HALL.a), pos: number[] = [], nrm: number[] = [], idx: number[] = [], X1 = 32.7, N = 12;
@@ -288,34 +356,87 @@ function lawn(g: Game) {
   o.receiveShadow = true;
   return o;
 }
-
-/** Iron fence along the sidewalk. */
-function fences(D: Shape, g: Game) {
-  const B = new Builder(HALL.x, 0, HALL.z, HALL.a);
-  for (const s of [1, -1]) {
-    let last: number[] | null = null;
-    for (let z = 14.6; z <= 51.8; z += 2.33) {
-      const [X, , Z] = B.world(32.9, 0, s * z), y = g.world.surface(X, Z).y, p = [32.9, y, s * z];
-      D.box(p[0], y + 0.62, p[2], 0.07, 1.24, 0.07, DARK, 0, 'b');
-      if (last) for (const k of [0.2, 0.7, 1.15]) D.beam([last[0], last[1] + k, last[2]], [p[0], p[1] + k, p[2]], 0.045, DARK);
-      last = p;
-    }
+/** Stone pedestal: a spreading foot, a panelled block, mouldings on top. */
+function pedestal(S: Shape, x: number, z: number, hx: number, hz: number, y0: number, y1: number) {
+  const slope = (a: number, b: number, u: number, v: number, c: number) => { const p = (d: number, y: number) => [[x + hx + d, y, z + hz + d], [x + hx + d, y, z - hz - d], [x - hx - d, y, z - hz - d], [x - hx - d, y, z + hz + d]], P = p(u, a), Q = p(v, b); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; S.quad(P[i], P[j], Q[j], Q[i], c); } }, q = y1 - 0.42;
+  slope(y0, y0 + 0.34, 0.14, 0.14, TRIM); slope(y0 + 0.34, y0 + 0.62, 0.14, -0.1, TRIM); slope(y0 + 0.62, q, -0.1, -0.1, LIME); slope(q, q + 0.04, -0.1, -0.03, PALE); slope(q + 0.04, q + 0.16, -0.03, 0.14, TRIM); slope(q + 0.16, q + 0.24, 0.14, 0.14, PALE); slope(q + 0.24, y1, 0.14, 0.02, TRIM);
+  S.quad([x - hx - 0.02, y1, z + hz + 0.02], [x + hx + 0.02, y1, z + hz + 0.02], [x + hx + 0.02, y1, z - hz - 0.02], [x - hx - 0.02, y1, z - hz - 0.02], TRIM);
+  const m = (y0 + 0.62 + q) / 2, h = min(0.26, (q - y0 - 0.68) / 2), w: Face = (s, y, o) => [x + hx - 0.1 + o, y, z - s]; if (h > 0.1) pics(S, w, -0.9, 0.9, m - h, m + h, 0.015, cut('plaque'), O.SIGN, 1);
+}
+/** Lantern beside the door: black iron with a crown of thorns, on a curled arm. */
+function sconce(S: Shape, x: number, y: number, z: number, t: number) {
+  const c = 0.46, m = O.BRONZE; S.at(x, y, z, -t); S.tube([[0, -0.3, 0], [0.2, -0.62, 0], [0.42, -0.6, 0], [c, -0.36, 0]], [0.06, 0.05, 0.05, 0.08], 6, IRON, m); S.box(0.03, -0.25, 0, 0.06, 0.4, 0.16, IRON, m);
+  S.cyl(c, 0, -0.4, -0.28, 0.09, 0.2, 6, IRON, m); S.cyl(c, 0, -0.28, 0.24, 0.15, 0.17, 6, LAMP, O.LAMP); S.cyl(c, 0, 0.24, 0.36, 0.24, 0.17, 6, IRON, m);
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU, u = cos(a), v = sin(a); S.beam([c + u * 0.17, -0.3, v * 0.17], [c + u * 0.19, 0.26, v * 0.19], 0.03, IRON, m); S.tube([[c + u * 0.2, 0.3, v * 0.2], [c + u * 0.3, 0.5, v * 0.3], [c + u * 0.27, 0.78, v * 0.27]], [0.028, 0.022, 0.005], 5, IRON, m, false); } S.tube([[c, 0.34, 0], [c, 0.6, 0], [c, 0.98, 0]], [0.06, 0.03, 0.005], 6, IRON, m, false); S.at(0, 0, 0);
+}
+/** Round lantern in a cage, hanging from a scrolled arm beside a niche. */
+function globe(S: Shape, x: number, y: number, z: number) {
+  const m = O.BRONZE, c = x + 0.5; S.tube([[x, y + 0.5, z], [x + 0.2, y + 0.62, z], [x + 0.42, y + 0.6, z], [c, y + 0.42, z]], [0.07, 0.05, 0.05, 0.03], 6, IRON, m); S.box(x + 0.03, y + 0.45, z, 0.07, 0.36, 0.2, IRON, m); S.ball(c, y, z, 0.2, 0.23, 0.2, 10, LAMP, O.LAMP); S.cyl(c, z, y + 0.18, y + 0.34, 0.16, 0.04, 8, IRON, m); S.ball(c, y - 0.27, z, 0.05, 0.07, 0.05, 6, IRON, m);
+  for (let i = 0; i < 4; i++) { const a = (i / 4) * PI, u = cos(a), v = sin(a), P = (e: number) => [c + u * sin(e) * 0.215, y + cos(e) * 0.245, z + v * sin(e) * 0.215]; for (let k = 0; k < 10; k++) S.beam(P((k / 10) * TAU), P(((k + 1) / 10) * TAU), 0.018, IRON, m); }
+  for (const h of [-0.1, 0.1]) for (let k = 0; k < 10; k++) { const a = (k / 10) * TAU, b = ((k + 1) / 10) * TAU; S.beam([c + cos(a) * 0.205, y + h, z + sin(a) * 0.205], [c + cos(b) * 0.205, y + h, z + sin(b) * 0.205], 0.018, IRON, m); }
+}
+/** Flagpole on a tall green bronze foot: a white eight-sided plinth, a drum with little eagles, a vase with leaves. */
+function mast(S: Shape, x: number, z: number) {
+  const m = O.BRONZE, L = 0x4a563c, T = { n: 16, cx: x, cz: z }, o8: Turn = { n: 8, t0: PI / 8, t1: TAU + PI / 8, cx: x, cz: z }; lathe(S, [[3.05, 5.2], [3.05, 6.3], [2.98, 6.38], [0.5, 6.38]], 0xe4e0d4, 0, o8);
+  lathe(S, [[2.05, 6.38], [2.0, 6.46], [1.75, 6.5], [1.62, 6.56], [1.62, 6.92], [1.74, 6.96], [1.74, 7.04], [0.9, 7.08]], GREEN, m, o8); lathe(S, [[0.85, 7.04], [0.85, 7.34], [0.74, 7.4], [0.74, 7.48], [0.5, 7.54]], GREEN, m, T);
+  lathe(S, [[0.42, 7.5], [0.38, 7.62], [0.46, 7.72], [0.6, 7.95], [0.66, 8.25], [0.65, 8.6], [0.56, 8.8], [0.42, 8.9]], GREEN, m, { ...T, smooth: true }); lathe(S, [[0.42, 8.9], [0.5, 8.94], [0.5, 9.0], [0.36, 9.05], [0.4, 9.14], [0.58, 9.3], [0.6, 9.42], [0.44, 9.5], [0.36, 9.56], [0.36, 9.9], [0.4, 9.96], [0.4, 10.02], [0.2, 10.06]], GREEN, m, T);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * TAU, u = cos(a), v = sin(a), b = a + PI / 8; S.ball(x + u * 1.7, 6.82, z + v * 1.7, 0.13, 0.2, 0.13, 6, L, m); S.ball(x + u * 1.8, 7.04, z + v * 1.8, 0.08, 0.08, 0.08, 5, L, m); S.ball(x + u * 0.62, 8.48, z + v * 0.62, 0.1, 0.12, 0.1, 6, L, m); S.ball(x + u * 0.5, 9.3, z + v * 0.5, 0.12, 0.14, 0.12, 5, L, m);
+    S.tube([[0.5, 7.66], [0.68, 7.98], [0.72, 8.3]].map(([r, y]) => [x + cos(b) * r, y, z + sin(b) * r]), [0.09, 0.12, 0.03], 5, L, m, false);
   }
+  lathe(S, [[0.17, 10.0], [0.17, 14], [0.13, 18], [0.085, 21.4]], 0x4b4136, m, { n: 10, cx: x, cz: z, smooth: true }); S.ball(x, 21.55, z, 0.2, 0.2, 0.2, 10, 0xb99a4c, m);
+}
+const SIGN = { x: 28.4, z: -40.6, a: 0.25 };
+/** Dark stone with the name in plain letters, near the corner of the lawn. */
+function stoneSign(S: Shape) {
+  const { x, z, a } = SIGN, c = cos(a), s = sin(a), P = (u: number, y: number) => [x + c * 0.225 - s * u, y, z - s * 0.225 - c * u];
+  S.at(x, 0, z, a); S.box(0, 6.05, 0, 0.75, 0.9, 6.1, TRIM, 0, 'b'); S.box(0, 7.35, 0, 0.42, 1.75, 5.9, 0x232427, O.PLAIN, 'b'); S.at(0, 0, 0); pic(S, [P(-2.75, 6.7), P(2.75, 6.7), P(2.75, 7.9), P(-2.75, 7.9)], cut('sign'), O.SIGN);
+}
+
+/** Iron fence along the sidewalk on a low kerb: close bars with their tips bent outwards. The gates stand open in the middle. */
+function fences(S: Shape, T: Shape, g: Game) {
+  const B = new Builder(HALL.x, 0, HALL.z, HALL.a), X = 32.9, y = (z: number) => { const [x, , q] = B.world(X, 0, z); return g.world.surface(x, q).y; };
+  for (const s of [1, -1]) {
+    let q: number[] | null = null;
+    for (let i = 0; i <= 18; i++) {
+      const z = s * (9.4 + i * 2.36), p = [X, y(z), z]; S.box(X, p[1] + 1.05, z, 0.1, 2.1, 0.1, IRON, O.BRONZE, 'b'); S.box(X, p[1] + 2.13, z, 0.14, 0.06, 0.14, IRON, O.BRONZE);
+      if (q) {
+        for (const k of [0.42, 1.72]) S.beam([X, q[1] + k, q[2]], [X, p[1] + k, z], 0.05, IRON, O.BRONZE);
+        for (let j = 1; j < 15; j++) { const k = j / 15, h = q[1] + (p[1] - q[1]) * k, e = q[2] + (z - q[2]) * k; T.box(X, h + 1.16, e, 0.024, 1.56, 0.024, IRON, O.BRONZE, 'tb'); T.beam([X, h + 1.94, e], [X + 0.24, h + 2.24, e], 0.024, IRON, O.BRONZE); }
+        if (i > 2) { const [a, b] = s > 0 ? [p, q] : [q, p]; S.quad([33.2, a[1] - 0.3, a[2]], [33.2, b[1] - 0.3, b[2]], [33.16, b[1] + 0.3, b[2]], [33.16, a[1] + 0.3, a[2]], TRIM); S.quad([33.16, a[1] + 0.3, a[2]], [33.16, b[1] + 0.3, b[2]], [32.7, b[1] + 0.34, b[2]], [32.7, a[1] + 0.34, a[2]], PALE); }
+      }
+      q = p;
+    }
+    // The open leaf of the gate behind the fence, with its cross bars.
+    const a = s * 9.7, b = s * 14.0, ya = y(a) + 0.12, yb = y(b) + 0.12, x = 32.62; for (const [u, v] of [[0, 0], [1.75, 1.75], [0, 1.75], [1.75, 0], [0.9, 0.9]]) S.beam([x, ya + u, a], [x, yb + v, b], 0.06, IRON, O.BRONZE); for (const [z, h] of [[a, ya], [b, yb], [(a + b) / 2, (ya + yb) / 2]]) S.beam([x, h, z], [x, h + 1.75, z], 0.06, IRON, O.BRONZE);
+  }
+}
+/** Low shrubs along the foot of the landing, round bushes at the sign. */
+function shrubs(S: Shape, g: Game) {
+  const B = new Builder(HALL.x, 0, HALL.z, HALL.a), bush = (x: number, z: number, r: number, h: number, c: number) => { const [X, , Z] = B.world(x, 0, z); S.ball(x, g.world.surface(X, Z).y + h * 0.35, z, r, h * 0.75, r, 8, c, M.FOLIAGE); }, n = (i: number) => (((i * 7919) % 101) / 101);
+  for (const s of [1, -1]) for (let i = 0; i < 13; i++) { const t = s * (28.5 + i * 3.1) * DEG, r = ARC.land + 0.75 + n(i) * 0.4; bush(cos(t) * r, sin(t) * r, 0.5 + n(i + 4) * 0.25, 0.75 + n(i + 9) * 0.35, i % 3 ? 0x64833f : 0x55743c); }
+  for (const [x, z] of [[29.4, -36.9], [27.5, -44.2]]) bush(x, z, 1.05, 1.5, 0x47663a);
 }
 
 /** Every solid of the building: the hall inside, the dome over it and the blocks around. */
 function walls(B: Builder) {
   const h = WAY.half;
-  for (const z of [30.54, -31.48]) { B.post(21.75, z, 0.5, 5, 7); B.post(21.75, z, 0.12, 7, 18.4); }
+  for (const z of [30.54, -31.48]) { B.block(Array.from({ length: 8 }, (_, i): [number, number] => { const t = PI / 8 + (i * TAU) / 8; return [21.75 + cos(t) * 3.02, z + sin(t) * 3.02]; }), 4.8, 6.38); B.post(21.75, z, 1.7, 6.3, 7.05); B.post(21.75, z, 0.66, 7, 10); B.post(21.75, z, 0.16, 10, 21.5); }
   ring(B, R.hall, R.base, 4.5, Y.walk, { gap: h });
   for (const s of [1, -1]) {
-    B.block([[WAY.door - 0.1, s * WAY.gap], [WAY.door + 0.08, s * WAY.gap], [WAY.door + 0.08, s * (h + 0.1)], [WAY.door - 0.1, s * (h + 0.1)]], 8, WAY.top);
-    B.block([[-25.4, s * 23.9], [-2.5, s * 23.9], [-2.5, s * 26.2], [ARCH.x, s * 26.2], [ARCH.x, s * 35.5], [-25.4, s * 35.5]], 4.5, 17);
+    B.block([[WAY.door - 0.1, s * WAY.gap], [GATE.x + 0.06, s * WAY.gap], [GATE.x + 0.06, s * (h + 0.1)], [WAY.door - 0.1, s * (h + 0.1)]], 8, WAY.top);
+    B.block([[-25.4, s * 23.9], [-2.5, s * 23.9], [-2.5, s * 26.2], [NICHE.x, s * 26.2], [NICHE.x, s * 35.5], [-25.4, s * 35.5]], 4.5, 17);
     B.block([[0.5, s * 27.1], [7.7, s * 27.1], [7.7, s * 34.9], [0.5, s * 34.9]], 17, 18.2);
-    B.block([[ELK.x - 1.4, s * 1.72], [ELK.x + 1.05, s * 1.72], [ELK.x + 1.05, s * 4.72], [ELK.x - 1.4, s * 4.72]], 8, ELK.top + 0.9);
+    { const x = ELK.hx + 0.06, z = ELK.hz + 0.06; B.block([[ELK.x - x, s * (ELK.z - z)], [ELK.x + x, s * (ELK.z - z)], [ELK.x + x, s * (ELK.z + z)], [ELK.x - x, s * (ELK.z + z)]], ELK.foot - 1, ELK.top + 0.95); }
+    // Pedestal and bench in front of the niche; the pieces of wall between the openings of the gallery, the columns and the low wall behind it, its roof; the court.
+    B.block([[NICHE.x, s * 28.4], [NICHE.x + 1.1, s * 28.4], [NICHE.x + 1.1, s * 33.3], [NICHE.x, s * 33.3]], 5, 7.4); B.block([[NICHE.x, s * 28.85], [NICHE.x + 0.52, s * 28.85], [NICHE.x + 0.52, s * 32.85], [NICHE.x, s * 32.85]], 5, NICHE.foot);
+    for (const [a, b] of PIERS) B.block([[FRONT - 0.5, s * a], [FRONT, s * a], [FRONT, s * b], [FRONT - 0.5, s * b]], 8, 13); for (const z of [18.35, 20.3, 22.3, 24.25]) B.post(-2.1, s * z, 0.36, Y.terrace, 13);
+    B.block([[-2.22, s * 15.9], [-1.98, s * 15.9], [-1.98, s * 26.2], [-2.22, s * 26.2]], 8.5, 9.6); B.block([[-2.6, s * 15.9], [1.9, s * 15.9], [1.9, s * 26.2], [-2.6, s * 26.2]], 12.9, 14.55); B.block([[-13.8, s * 7.8], [-2.5, s * 12], [-2.5, s * 23.9], [-13.8, s * 23.9]], 5, 7.4);
+    B.fence(32.9, s * 9.4, 32.9, s * 52, 5, 7.8);
   }
   B.block([[R.hall - 0.1, -h - 0.05], [R.base, -h - 0.05], [R.base, h + 0.05], [R.hall - 0.1, h + 0.05]], WAY.top, Y.walk);
-  B.block([[WAY.door - 0.12, -h], [WAY.door + 0.1, -h], [WAY.door + 0.1, h], [WAY.door - 0.12, h]], WAY.head, WAY.top);
+  B.block([[WAY.door - 0.12, -h], [GATE.x + 0.06, -h], [GATE.x + 0.06, h], [WAY.door - 0.12, h]], WAY.head, WAY.top);
+  { const c = cos(SIGN.a), q = sin(SIGN.a), p = (u: number, v: number): [number, number] => [SIGN.x + u * c + v * q, SIGN.z - u * q + v * c]; B.block([p(-0.4, -3.1), p(0.4, -3.1), p(0.4, 3.1), p(-0.4, 3.1)], 5, 8.22); }
   B.block([[-26.1, -7.6], [-26.1, 7.6], [-25.4, 7.6], [-25.4, 23.9], [-13.8, 23.9], [-13.8, -23.9], [-25.4, -23.9], [-25.4, -7.6]], 4.5, 17);
   ring(B, R.hall, R.drum, Y.walk, 28.3);
   ring(B, R.drum, 16.95, 26.65, Y.eave); ring(B, 15.0, 16.15, Y.eave, 30.25);
@@ -339,9 +460,8 @@ function walls(B: Builder) {
   const D = [10.2, 8.6, 7, 5, 3.05], up = (r: number) => 26.74 + sqrt(13.3 ** 2 - r * r);
   for (let i = 0; i < 4; i++) apron(B, D[i + 1], up(D[i + 1]), D[i], up(D[i]), 0, TAU, 0.3);
 }
-
-/** Two poles by the front lawn: the national flag and the city's. */
-function flags(D: Shape) {
+/** The national flag to the south, the city's to the north. */
+function flags() {
   const out: THREE.Object3D[] = [];
   const usa = paint(380, 200, (c, w, h) => {
     for (let i = 0; i < 13; i++) { c.fillStyle = i % 2 ? '#f4f1ea' : '#b22234'; c.fillRect(0, (h * i) / 13, w, h / 13 + 1); }
@@ -349,17 +469,10 @@ function flags(D: Shape) {
     c.fillStyle = '#fff'; for (let r = 0; r < 9; r++) for (let k = 0; k < (r % 2 ? 5 : 6); k++) { c.beginPath(); c.arc(w * 0.4 * ((k + (r % 2 ? 1 : 0.5)) / 6), ((h * 7) / 13) * ((r + 0.7) / 9.4), 3.4, 0, 7); c.fill(); }
   });
   for (const [z, t] of [[30.54, usa], [-31.48, paint(380, 200, drawFlag)]] as const) {
-    const x = 21.75;
-    lathe(D, [[0.5, 5.6], [0.5, 6.35], [0.34, 6.4], [0.34, 6.6], [0.1, 6.7]], TRIM, 0, { n: 12, cx: x, cz: z });
-    D.cyl(x, z, 6.6, 18.4, 0.09, 0.05, 8, 0xd9dad6); D.ball(x, 18.5, z, 0.13, 0.13, 0.13, 8, 0xc9a24a, M.GLOSS);
-    const m = panel(t, 2.9, 1.55, 0, true);
-    m.geometry.dispose();
+    const m = panel(t, 2.9, 1.55, 0, true); m.geometry.dispose();
     const G = new THREE.PlaneGeometry(2.9, 1.55, 14, 1).translate(1.45, 0, 0), q = G.getAttribute('position') as THREE.BufferAttribute;
     for (let i = 0; i < q.count; i++) { const k = q.getX(i); q.setZ(i, sin(k * 2.6) * 0.09 * k); q.setY(i, q.getY(i) - k * k * 0.03); }
-    G.computeVertexNormals();
-    m.geometry = G; m.castShadow = true;
-    m.position.set(x + 0.08, 17.4, z); m.rotation.y = -0.35;
-    out.push(m);
+    G.computeVertexNormals(); m.geometry = G; m.castShadow = true; m.position.set(21.85, 20.3, z); m.rotation.y = -0.35; out.push(m);
   }
   return out;
 }

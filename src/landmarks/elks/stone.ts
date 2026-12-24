@@ -1,6 +1,8 @@
 import * as THREE from 'three';
+import { SURFACE } from '../../render/glsl';
 import { groundMaterial, lambert } from '../../render/materials';
-import { cell, cells } from './paint';
+import { CUTS } from './frieze';
+import { cells } from './paint';
 import { HALL, IN } from './plan';
 
 const VARY = { vHead: 'attribute vec4 pcol;\nvarying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;\nvarying vec2 vTx;', vBegin: 'vCol = pcol;\nvOP = position;\nvON = normal;\nvTx = vec2(0.0);', fHead: 'varying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;\nvarying vec2 vTx;\n' };
@@ -8,19 +10,48 @@ const VARY = { vHead: 'attribute vec4 pcol;\nvarying vec4 vCol;\nvarying vec3 vO
 const PICTURE = 40;
 const picture = (n: number) => ({ vHead: `${VARY.vHead}\nuniform vec4 uCell[${n}];`, vBegin: `${VARY.vBegin}\nif (pcol.a * 255.0 > ${PICTURE - 0.5}) { vec4 q = uCell[int(pcol.b * 255.0 + 0.5)]; vTx = q.xy + pcol.rg * q.zw; }` });
 
-/** Cut stone on round walls: the joints follow the curve. The shared stone pattern only works on flat ones. */
-export const ASHLAR = lambert({
-  name: 'elks-ashlar', ...VARY,
-  color: `vec3 c = pow(vCol.rgb, vec3(2.2));
-    float px = max(length(fwidth(vOP)) * 0.6, 1e-4), near = 1.0 - smoothstep(0.02, 0.10, px), mid = 1.0 - smoothstep(0.08, 0.4, px);
-    vec2 q = vec2(atan(vOP.z, vOP.x) * length(vOP.xz), vOP.y);
-    float r = floor(q.y / 0.56), u = q.x / 1.28 + r * 0.5;
-    c *= 0.93 + 0.10 * vnoise(q * 0.35 + 7.0) + mid * 0.11 * (h21(vec2(floor(u), r)) - 0.5) + near * 0.05 * vnoise(q * 14.0);
-    c *= 1.0 - 0.27 * mid * max(1.0 - band(fract(q.y / 0.56), 0.03, 1.2, px / 0.56), 1.0 - band(fract(u), 0.013, 1.2, px / 1.28));
-    diffuseColor.rgb = weathered(c, n, w, 0.9);
-    // At night lamps on the ledge wash the wall behind the columns, and a few low ones the base.
-    float up = vOP.y > 17.0 ? 0.85 * exp(-(vOP.y - 17.0) / 4.4) : 0.16 * exp(-(vOP.y - 8.6) / 3.0);
-    glow = diffuseColor.rgb * vec3(1.0, 0.76, 0.48) * uNight * up * step(length(vOP.xz), 17.0) * (0.8 + 0.2 * cos(atan(vOP.z, vOP.x) * 24.0 + 3.14159));`,
+/** What the last byte of the colour means on the outside. From 20 to 37 the codes of `M` in art.ts hold. */
+export const O = { PLAIN: 0, /** Coursed limestone on walls round the middle, whose joints follow the curve, and on flat ones. */ ROUND: 1, FLAT: 2, GLASS: 3, BRONZE: 4, /** Lamp glass. */ LAMP: 5, /** Carved, cast and lettered pictures. */ RELIEF: 40, CAST: 41, SIGN: 42 } as const;
+const uRelief = { value: null as THREE.Texture | null }, uCarved = { value: 0 };
+/** The sheet of reliefs, and 1 once it is there to be seen. */
+export const CARVED = { art: uRelief, done: uCarved };
+
+/** Everything stone and bronze on the outside in one material: limestone with dark runs under its ledges, glass, bronze, reliefs. */
+export const OUTSIDE = lambert({
+  name: 'elks-outside', ...VARY, ...picture(CUTS.length), uniforms: { uArt: uRelief, uCarved, uCell: { value: CUTS } },
+  fHead: `${VARY.fHead}uniform sampler2D uArt;\nuniform float uCarved, uLeaf;\nuniform vec3 uLeafTint;\n${SURFACE}
+    vec3 limestone(vec3 c, vec2 q, float px, bool cut) {
+      float mid = 1.0 - smoothstep(0.05, 0.3, px), near = 1.0 - smoothstep(0.02, 0.10, px);
+      c *= 0.90 + 0.12 * vnoise(q * vec2(0.5, 0.8) + 7.0) + 0.05 * vnoise(q * vec2(1.1, 6.0)) + near * 0.04 * vnoise(q * 14.0);
+      if (!cut) return c;
+      float r = floor(q.y / 0.52), l = 1.35 + 0.5 * h11(r + 2.0), u = q.x / l + r * 0.47, k = h21(vec2(floor(u), r)); vec2 e = vec2(fract(u) * l, fract(q.y / 0.52) * 0.52);
+      c *= 1.0 + mid * 0.17 * (k - 0.5); c = mix(c, c * vec3(1.03, 0.97, 0.88), mid * step(0.7, h21(vec2(r, floor(u) + 4.0))));
+      float j = max(1.0 - smoothstep(0.004, 0.004 + max(px, 0.006), min(e.x, l - e.x)), 1.0 - smoothstep(0.004, 0.004 + max(px, 0.006), min(e.y, 0.52 - e.y)));
+      return c * (1.0 - 0.22 * mid * j * min(1.0, 0.02 / max(px, 0.006)));
+    }
+    /** Dark runs where rain comes down from a ledge at height h. */
+    float runs(vec2 q, float h, float l) { return smoothstep(0.50, 0.85, vnoise(vec2(q.x * 2.7, q.y * 0.22 + h))) * exp(-(h - q.y) / l) * step(q.y, h); }
+    const vec3 LAMPS[6] = vec3[6](vec3(16.95, 12.3, 2.95), vec3(16.95, 12.3, -2.95), vec3(8.55, 12.05, 27.6), vec3(8.55, 12.05, 33.9), vec3(8.55, 12.05, -27.6), vec3(8.55, 12.05, -33.9));`,
+  color: `int k = int(vCol.a * 255.0 + 0.5);
+    vec3 c = pow(vCol.rgb, vec3(2.2)), m = normalize(vON);
+    float px = max(length(fwidth(vOP)) * 0.6, 1e-4), rad = length(vOP.xz), hold = 0.9;
+    vec2 q = rad < 17.2 && abs(vOP.z) < 17.0 ? vec2(atan(vOP.z, vOP.x) * 16.0, vOP.y) : vec2(dot(vOP.xz, normalize(vec2(-m.z, m.x) + vec2(1e-5, 0.0))), vOP.y);
+    if (k >= ${PICTURE}) c = mix(k == 40 ? vec3(0.42, 0.37, 0.28) : vec3(0.02, 0.022, 0.019), texture(uArt, vTx).rgb, uCarved);
+    if (k <= 2 || k == 40) {
+      if (k < 40) c = limestone(c, q, px, k > 0);
+      if (abs(m.y) < 0.6) { float d = rad < 17.2 && abs(vOP.z) < 17.0 ? 0.55 * runs(q, 16.1, 0.5) + 0.45 * runs(q, 30.3, 1.1) + 0.35 * runs(q, 33.0, 1.6) : 0.55 * runs(q, 16.85, 1.3) + 0.4 * runs(q, 13.5, 1.0) + 0.3 * runs(q, 8.3, 0.8); c *= 1.0 - min(d, 0.6) * vec3(0.72, 0.75, 0.8); }
+      else c *= mix(1.0, 0.80 + 0.25 * vnoise(vOP.xz * 1.3), step(0.6, m.y));
+    } else if (k == 3) { float f = pow(1.0 - abs(dot(n, V)), 4.0); glow = mix(skyAt(reflect(-V, n)) * (0.13 + 0.70 * f), vec3(0.42, 0.29, 0.14), uNight); hold = 0.3; }
+    else if (k == 4 || k == 41) { float f = pow(1.0 - max(dot(n, V), 0.0), 3.0); vec3 R = reflect(-V, n); glow = skyAt(vec3(R.x, max(R.y, 0.0), R.z)) * (0.05 + 0.32 * f) * smoothstep(-0.5, 0.4, R.y) * (k == 41 ? 0.35 + 2.2 * c.g : 1.0) + uSunCol * 0.22 * pow(max(dot(R, uSunDir), 0.0), 18.0); }
+    else if (k == 5) glow = c * (0.10 + 1.7 * uNight);
+    else if (k >= 20 && k < 40) surface(c, glow, k, vOP, m, n, V, px, hold);
+    diffuseColor.rgb = weathered(c, n, w, k == 3 ? 0.3 : hold);
+    if (uNight > 0.0 && k != 3 && k != 5) {
+      // Lamps on the ledge wash the wall behind the columns; the lanterns at the door and the niches light the stone round them.
+      vec3 L = vec3(0.0); if (rad < 14.9 && vOP.y > 16.8 && vOP.y < 26.7) L += 0.85 * exp(-(vOP.y - 17.0) / 4.4) * (0.8 + 0.2 * cos(atan(vOP.z, vOP.x) * 24.0 + 3.14159));
+      for (int i = 0; i < 6; i++) { vec3 d = LAMPS[i] - vOP; float e = dot(d, d); if (e < 60.0) L += 1.5 * (0.25 + 0.75 * max(dot(m, d / sqrt(e)), 0.0)) / (1.0 + 0.55 * e); }
+      glow += diffuseColor.rgb * vec3(1.0, 0.76, 0.48) * uNight * L;
+    }`,
 });
 
 /** The city's own grass, for lawns laid over bare ground. */
@@ -206,4 +237,3 @@ export const INSIDE = lambert({
   // Undo the shading that rooms add by direction: the light above has its own.
   glow: 'totalEmissiveRadiance += diffuseColor.rgb * rm.rgb * (1.0 - (0.76 + 0.20 * n.y + 0.07 * n.x));',
 });
-export { cell };

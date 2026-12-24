@@ -8,7 +8,8 @@ import { put } from './halls/ahead';
 import { ring } from './halls/post';
 import { hallRooms, ROTUNDA } from './elks/inside';
 import { SHEET } from './elks/paint';
-import { BRONZES, details, outside, SHELL } from './elks/outside';
+import { RELIEF } from './elks/frieze';
+import { BODY, BRONZES, details, MASS, outside } from './elks/outside';
 import { ELK, HALL, R, Y } from './elks/plan';
 import { HALL_LIGHT, INSIDE } from './elks/stone';
 
@@ -20,12 +21,12 @@ export function elks(g: Game) {
   const P = g.player;
   // Trees that the laser saw in the courts, in the doorway and on the two flagpoles.
   g.world.clearing([at(-27.5, -37), at(14, -37), at(14, -26), at(24, -21), at(33, -14), at(33, 14), at(24, 21), at(14, 26), at(14, 37), at(-27.5, 37)]);
-  for (const z of [30.54, -31.48]) g.world.clearing(ring(...at(21.75, z), 2.2));
+  for (const z of [30.54, -31.48]) g.world.clearing(ring(...at(21.75, z), 3.4));
   /** The eye is in the round hall, which has no windows. */
   const hidden = () => { const c = g.stage.camera.position; return c.y > Y.floor && c.y < 39 && Math.hypot(c.x - HALL.x, c.z - HALL.z) < R.hall && HALL_LIGHT.built; };
   g.sites.add({ id: 'elks', x: HALL.x, z: HALL.z, r: 'chunk', build: () => outside(g, hidden) }, { id: 'elks-details', x: HALL.x, z: HALL.z, r: 170, build: () => details(g, hidden) }, { id: 'elks-hall', x: HALL.x, z: HALL.z, r: 78, build: hall });
 
-  const [nx, nz] = at(ELK.x + 1.5, 2.05), [sx, sz] = at(0, 0);
+  const [nx, nz] = at(ELK.x + 0.36, ELK.z - 1.26), [sx, sz] = at(0, 0);
   /** Standing on the floor of the hall. */
   const within = () => Math.hypot(P.x - HALL.x, P.z - HALL.z) < R.hall && P.y > Y.floor - 0.4 && P.y < 16;
   g.each.push(() => {
@@ -38,7 +39,7 @@ export function elks(g: Game) {
   });
   steps(g, within);
   // Shape the stone on the way there, a few milliseconds per frame.
-  g.each.push(() => { if (Math.hypot(P.x - HALL.x, P.z - HALL.z) < 1100 && SHELL.work(3) && BRONZES.work(3) && SHEET.work(3)) ROTUNDA.work(3); });
+  g.each.push(() => { if (Math.hypot(P.x - HALL.x, P.z - HALL.z) < 1100 && BODY.work(3) && MASS.work(3) && RELIEF.work(3) && BRONZES.work(3) && SHEET.work(3)) ROTUNDA.work(3); });
 
   const [gx, gz] = at(7.1, 5.0);
   g.locals.add({
@@ -47,10 +48,10 @@ export function elks(g: Game) {
     lines: [
       'Good to see you. Keep your voice down and the dome will not repeat it.',
       'The Elks built this from 1924 to 1926, for their members who died in the First World War. Later wars were added.',
-      'The gold figures are charity, justice, brotherly love and fidelity. The dog is fidelity too.',
+      'The gold figures are charity, justice, brotherly love and fidelity. Fidelity has the sword and has never needed it.',
       'Stand on the star and look up. It is about a hundred feet to the glass.',
       (q) => (U.uNight.value > 0.5 ? 'Quiet tonight. It is quiet every night.' : q.store.data.counts['elks:pat'] ? 'I saw you with the elk outside. Everybody does it. Look at his nose.' : 'The two outside are bronze. One of them has a very shiny nose.'),
-      'No two columns come out the same green. Marble does what it wants.',
+      'Count the marbles. I stopped at a dozen. No two columns look alike, and that is the point of marble.',
     ],
   });
 }

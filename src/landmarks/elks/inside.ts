@@ -16,16 +16,16 @@ const VAULT = [0xe2ddd0, 0xdbd5c6, 0xe5e0d4, 0xdfd9cb];
 const F = IN.wall, S0 = IN.spring, A = IN.a;
 
 type V = number[];
-/** Four corners, counter-clockwise from the lower left, with (a part of) a picture on them. */
-function pic(S: Shape, p: V[], n: Cell, code: number = H.ART, [u0, v0, u1, v1]: number[] = [0, 0, 1, 1]) { spot(S, p, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], n, code); }
+/** Four corners, counter-clockwise from the lower left, with (a part of) a picture on them. A picture of another sheet goes by its number. */
+export function pic(S: Shape, p: V[], n: Cell | number, code: number = H.ART, [u0, v0, u1, v1]: number[] = [0, 0, 1, 1]) { spot(S, p, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], n, code); }
 /** The same with a place on the picture for each corner. */
-function spot(S: Shape, p: V[], uv: number[][], n: Cell, code: number) {
-  const [a, b, c, d] = p, x = c[0] - a[0], y = c[1] - a[1], z = c[2] - a[2], u = d[0] - b[0], v = d[1] - b[1], w = d[2] - b[2], nx = y * w - z * v, ny = z * u - x * w, nz = x * v - y * u, l = Math.hypot(nx, ny, nz) || 1, k = S.v, q = cell(n);
+export function spot(S: Shape, p: V[], uv: number[][], n: Cell | number, code: number) {
+  const [a, b, c, d] = p, x = c[0] - a[0], y = c[1] - a[1], z = c[2] - a[2], u = d[0] - b[0], v = d[1] - b[1], w = d[2] - b[2], nx = y * w - z * v, ny = z * u - x * w, nz = x * v - y * u, l = Math.hypot(nx, ny, nz) || 1, k = S.v, q = typeof n === 'number' ? n : cell(n);
   p.forEach((e, i) => vert(S, e, nx / l, ny / l, nz / l, (round(max(0, min(1, uv[i][0])) * 255) << 16) | (round(max(0, min(1, uv[i][1])) * 255) << 8) | q, code));
   S.idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
 }
 /** Picture on a round wall, in n upright strips. */
-function pics(S: Shape, f: Face, s0: number, s1: number, y0: number, y1: number, o: number, n: Cell, code: number, k: number, r = [0, 0, 1, 1]) {
+export function pics(S: Shape, f: Face, s0: number, s1: number, y0: number, y1: number, o: number, n: Cell | number, code: number, k: number, r = [0, 0, 1, 1]) {
   for (let i = 0; i < k; i++) { const a = s0 + ((s1 - s0) * i) / k, b = s0 + ((s1 - s0) * (i + 1)) / k; pic(S, [f(a, y0, o), f(b, y0, o), f(b, y1, o), f(a, y1, o)], n, code, [r[0] + ((r[2] - r[0]) * i) / k, r[1], r[0] + ((r[2] - r[0]) * (i + 1)) / k, r[3]]); }
 }
 /** Straight frame behind an arch: metres outwards from the middle of the hall, height, and metres to the right as seen from there. */
@@ -156,14 +156,13 @@ function behind(S: Shape, t: number, i: number) {
   if (kind !== 'gallery') rope(S, p);
 }
 
-/** The bronze door from inside: a grille with daylight behind it, and the two leaves folded back against the walls. */
+/** The bronze door from inside: a grille with daylight behind it. */
 function gate(S: Shape, p: (u: number, y: number, v: number) => V) {
   const x = GATE.x - 0.04, w: Face = (s, y, o) => p(x - o, y, s), h = 1.55, sp = 12.85, n = 12, K = 0x2f2a20, G = 1.1;
   for (const d of [-1, 1]) { plate(S, w, d > 0 ? G : -1.7, d > 0 ? 1.7 : -G, Y.floor, 12.0, 0, K, H.BRONZE); for (let i = 0; i < 4; i++) bar(S, w, d > 0 ? G + 0.06 : -h, d > 0 ? h : -G - 0.06, 8.85 + i * 0.78, 9.5 + i * 0.78, 0, 0.03, 0x4d4230, H.BRONZE); bar(S, w, d * G - 0.05, d * G + 0.05, Y.floor, 12.0, 0, 0.08, 0x4d4230, H.BRONZE); }
   bar(S, w, -1.7, 1.7, 12.0, 12.42, 0, 0.07, K, H.BRONZE, 1);
   // Half round light over it, with a sun of bars; the wall round that.
   for (let i = 0; i < n; i++) { const a = PI * (1 - i / n), b = PI * (1 - (i + 1) / n), q = (e: number, r: number, o: number) => w(cos(e) * r, max(12.42, sp - 0.43 + sin(e) * r), o); S.quad(q(a, 0.01, 0), q(b, 0.01, 0), q(b, h, 0), q(a, h, 0), 0xd4e2ea, H.PALE); if (i) S.beam(q(a, 0.5, 0.03), q(a, h, 0.03), 0.045, K, H.BRONZE); for (const r of [0.5, 1.02]) S.beam(q(a, r, 0.03), q(b, r, 0.03), 0.06, K, H.BRONZE); S.quad(q(a, h, 0.02), q(b, h, 0.02), w(cos(b) * 1.75, 14.7, 0.02), w(cos(a) * 1.75, 14.7, 0.02), PALE, H.WHITE); }
-  for (const d of [-1, 1]) { const g: Face = (s, y, o) => p(d > 0 ? x - s : x - 1.05 + s, y, d * (1.6 - o)); bar(S, g, 0, 1.05, 8.72, 12.0, 0.02, 0.09, K, H.BRONZE); for (let i = 0; i < 4; i++) bar(S, g, 0.12, 0.93, 8.85 + i * 0.78, 9.5 + i * 0.78, 0.09, 0.12, 0x4d4230, H.BRONZE); S.beam(g(d > 0 ? 0.94 : 0.11, 10.1, 0.16), g(d > 0 ? 0.94 : 0.11, 10.7, 0.16), 0.04, GOLD, H.GOLD); }
 }
 
 /** Yellow round room behind the passages: a half drum with a low vault, a pair of doors, a lamp, an eagle on a stand. */
