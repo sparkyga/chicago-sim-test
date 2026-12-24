@@ -2,7 +2,7 @@ import { sitDown, standUp } from '../anim/made';
 import type { Pose } from '../anim/solve';
 import { audio } from '../core/audio';
 import { solid } from '../game/art';
-import type { Act, Game } from '../game/game';
+import { always, type Act, type Game } from '../game/game';
 import { RADIUS } from '../player/player';
 import { People } from '../render/people';
 import { drawBench, P } from '../world/build/props';
@@ -89,12 +89,12 @@ export function benches(g: Game) {
     return l.sort((a, b) => a[0] - b[0]).find(([, q]) => fits(q) && way(q, p.x, p.z))?.[1] ?? null;
   };
   let near: Place | null = null, wait = 0;
-  g.each.push((dt) => {
+  g.each.push(always((dt) => { // also while the world stands still
     if ((wait -= dt) <= 0) { wait = 0.5; near = look(); }
     if (!near || g.act || !g.garage.walking) return;
     const [x, z] = at(near.b, 0, near.w), d = hypot(g.player.x - x, g.player.z - z), place = near;
     if (d < REACH + 0.1) g.prompts.offer({ label: 'Sit down', dist: d + 0.45, act: () => sit(place) });
-  });
+  }));
 
   function sit(place: Place) {
     const p = g.player, { b, w } = place, path = way(place, p.x, p.z), [X, Z] = at(b, FRONT, w), A = g.avatar, R = A.root;

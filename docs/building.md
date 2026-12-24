@@ -191,6 +191,9 @@ Parts that shows, quests and small games share. The program says who builds what
 - A film made by the player: `landmarks/extra/` keeps only the keys that were down in every sixtieth of a second (`takes.ts`), and plays the take again on a stage of its own (`studio.ts`, `cinema.ts`) whenever it is shown. A scene there is a `Reel`: `step(keys)` decides everything and never looks at the picture, `pose` only shows it. After a change to the timing of a scene raise `VERSION`, or old films play wrong.
 - `g.stage.instead` draws the picture in place of the city, for a camera one looks through. Take it away in `cancel`.
 - `house` from `landmarks/musicbox.ts` is the theatre for another film: `house.guest` brings a `Bill` (length, picture, music, when to laugh, what happens when the lights come on), `house.board.say([title, left, right])` changes the letters over the door.
+- The hand-turned scoreboard at Wrigley Field is a stage: `PAINT_FACE.board` in `wrigley/faces.ts` paints all of it, `touch('board', (c) => …)` only a part, and says to the graphics card whether anything has changed. `Plates` in `wrigley/zero/plates.ts` hangs ten large plates and 240 small ones; `story.ts` beside it says what hangs there at each second and remembers nothing. `DOWN` in `wrigley/light.ts` turns the floodlights down, `GLOW` in `faces.ts` turns the board up. Whoever sets them sets them back.
+- A show that needs the whole picture puts the class `story` on `document.body`: everything of the interface but the keys fades out. With `still` as well the keys go too. Take both off in `done`.
+- `Hand` from `table/hand.ts` can be put up anywhere: `hand.big` is the mesh, `hand.lamp` its own light at night. Those of the scoreboard are 6.4 times as large as life.
 
 A whole one, with a goose. `tests/sim/kit.sim.mjs` plays it:
 
@@ -236,6 +239,7 @@ export function lantern(g: Game) {
 }
 ```
 
+- `src/landmarks/thirteen/` is the clock tower that strikes thirteen. `Hang` (`hang.ts`) makes everything in the air ring while the world stands still: `begin()` after `g.hold(true)`, `update(dt)` every frame with the time of the player, `end()`. In snow and rain it finds the drops of `render/atmosphere.ts` by the same formula (`air.falling`), so who changes that formula changes both. People who go on in a still world need a crowd of their own with `people.clocked = () => seconds`, particles an `Fx` of their own. The clocks of the city, `present()` in `core/clock.ts`, go on after a hold where they stopped and catch up slowly. A gesture with `wait: () => 'In 4 minutes'` says on the wheel why not now.
 - Somebody who comes along but is never seen moving: `landmarks/snowman/follow.ts`. `Crumbs` remembers where the player has walked, `behind(g, metres)` gives a place on that way where one can stand, that has a clear view of the player, and at which nobody looks; `around`, `shows` and `plain` do the rest. `snowman/along.ts` has a seat for a small passenger on every vehicle and on the L.
 - Something at the player's seat in a train is a `Guest` of the ride (`landmarks/trains/ride.ts`): its keys come after those of the ride, it may use the keys first, move the eyes and give the hands something to do. There is one, the fogged window (`trains/window.ts`). `words(text, x, y, size)` in `trains/window/hand.ts` writes in finger capitals, as strokes; only the letters that are needed so far are in it.
 - `g.roof` in metres keeps rain and snow off the eyes, for an umbrella. `act.takes(code)` keeps digits from calling a vehicle without listing nine keys.

@@ -32,6 +32,7 @@ export function locals(g: Game) {
         'Mind your head. Everything in here has been turned by hand since 1937.',
         'No motors, no buttons. Somebody calls out a score, I find the plate, I hang the plate.',
         (h) => { const [x, z] = h.stage.conditions.wind, v = Math.hypot(x, z), o = x * Math.sin(AIM) - z * Math.cos(AIM); return `Look at the flags before you bat. ${v < 1.3 ? 'Today they just hang there.' : o > v * 0.45 ? 'Today they point at the lake, and so should you.' : o < -v * 0.45 ? 'Today the wind comes in off the lake. Pitchers send it flowers.' : 'Today it blows across, which helps nobody.'}`; },
+        (h) => (h.quests.has('zero') ? 'You stayed for the tenth. Most people leave after nine.' : 'In winter I do other work. There is a chair.'),
         'After a home game the flag goes up. White with a W, you can smile on the train. Blue with an L, you look at your shoes.',
         'There is a small door in the wall on Sheffield Avenue. Three locks, and nobody has the keys. I have only ever heard something chewing.',
         'Go and take ten pitches. I will hang your numbers up here, zeros too.',

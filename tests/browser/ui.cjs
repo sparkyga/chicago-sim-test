@@ -30,7 +30,14 @@ const { open, suite } = require('./lib.cjs');
 
   // XP unlocks.
   r = await run(() => { said(); sim.game.progress.gain(1000, 'test'); return { said: said(), next: document.querySelector('.next').textContent }; });
-  t.ok(/Unlocked: E-scooter/.test(r.said) || /Unlocked: Checker cab/.test(r.said), `XP unlocks vehicles and says so (${r.said.slice(0, 90)})`);
+  t.ok(/Unlocked: [^.|]*Checker cab/.test(r.said), `XP unlocks vehicles and says so (${r.said.slice(0, 90)})`);
+  // What came with it is told in one line of a kind, one line at a time, and not while a task or a menu is up.
+  {
+    const wait = async (n) => { const seen = []; let most = 0; for (let i = 0; i < n; i++) { const l = await run(() => { sim.advance(0.1); return [...document.querySelectorAll('.notes .note')].map((e) => e.textContent); }); most = Math.max(most, l.length); for (const q of l) if (!seen.includes(q)) seen.push(q); await p.waitForTimeout(150); } return { seen, most }; };
+    await run(() => { said(); sim.advance(9); sim.hud.setTask({ text: 'Look around', keys: [], i: 0, n: 7, p: 0 }); sim.hud.news('look', ['Cap']); sim.hud.news('look', ['Scarf', 'Cap']); sim.hud.news('ride', ['Moped'], '6'); });
+    const during = await wait(10); await run(() => sim.menu.open('garage')); await run(() => sim.hud.setTask(null)); const menu = await wait(10); await run(() => sim.menu.close()); const after = await wait(60);
+    t.ok(!during.seen.length && !menu.seen.length && after.most === 1 && after.seen[0] === 'New in Look: Cap, Scarf. Press L.' && after.seen[1] === 'Unlocked: Moped. Press 6.', `news waits for a quiet moment and comes in one line of a kind (${[...during.seen, ...menu.seen].join(' | ') || 'nothing'} before, then ${after.seen.join(' | ')}, ${after.most} at a time)`);
+  }
   r = await run(() => { tap('Digit7'); sim.advance(0.5); const id = sim.garage.def?.id; sim.garage.forget(); return id; });
   t.ok(r === 'cab', 'an unlocked vehicle can be called');
 

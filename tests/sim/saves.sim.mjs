@@ -47,6 +47,16 @@ swap({ value: real });
 
 // After a code was taken over nothing of the old game may be written on the way out.
 { put(old); const s = new Store(), code = await packSave({ ...structuredClone(FRESH), xp: 777 }), q = await unpackSave(`  ${code.slice(0, 30)}\n${code.slice(30)}`), ok = s.replace(q); s.data.xp = 1; s.touch(); s.flush(); t.ok(ok && JSON.parse(real.getItem(KEY)).xp === 777, 'a code replaces the save, and the old game keeps its hands off'); }
+// A tab with version 1 is still open somewhere and writes the save without everything it does not know.
+{
+  real.removeItem(KEY); real.removeItem('chicago-sim.more');
+  const s = new Store(), d = s.data; Object.assign(d, { xp: 900, film: 'plank:WWD', strips: ['a'] }); d.pins.p1 = { x: 1, z: 2, label: 'Mine', color: '#ff0000' }; d.look.walk = 'jaunty'; d.fish.struck = ['boot']; d.fish.holes = [[1, 2, 0.5]]; d.fish.tackle = 'lure'; d.fish.casts = 3; s.touch(); s.flush();
+  const old1 = (xp, casts) => { const q = JSON.parse(real.getItem(KEY)); for (const k of ['pins', 'last', 'strips', 'film']) delete q[k]; delete q.look.walk; for (const k of ['tackle', 'holes', 'dares', 'struck', 'smelt']) delete q.fish[k]; q.xp = xp; q.fish.casts = casts; put(q); return new Store().data; };
+  const a = old1(950, 7), kept = a.xp === 950 && a.fish.casts === 7 && a.film === 'plank:WWD' && a.pins.p1?.label === 'Mine' && a.look.walk === 'jaunty' && a.fish.struck.join() === 'boot' && a.fish.holes[0]?.join() === '1,2,0.5' && a.fish.tackle === 'lure' && !a.counts['new:v2'];
+  const b = old1(10, 0), anew = b.film === '' && !b.pins.p1 && b.look.walk === 'plain' && b.counts['new:v2'] === 1; real.setItem('chicago-sim.more', '{"xp":'); const c = old1(950, 1);
+  t.ok(kept && anew && c.xp === 950, `a tab with version 1 takes nothing away from version 2 (${kept}, ${anew})`);
+  const n = new Store(); n.reset(); t.ok(JSON.parse(real.getItem('chicago-sim.more')).xp === 0, 'erasing erases the second copy too'); real.removeItem('chicago-sim.more');
+}
 // Settings.
 { const r = [['null', DEFAULTS.fov], ['{"fov":"wide"}', DEFAULTS.fov], ['{"fov":1e9}', 100], ['{"fov":-3,"time":"teatime","viewRadius":1e6,"sensitivity":0,"life":9,"sway":"wild"}', 55]].map(([q, f]) => { real.setItem('chicago-sim.settings', q); const s = loadSettings(); return s.fov === f && s.time === 'live' && s.viewRadius <= 760 && s.sensitivity >= 0.2 && s.life <= 2 && s.sway === DEFAULTS.sway; }); t.ok(r.every(Boolean), `settings that make no sense do no harm (${r})`); }
 t.done();

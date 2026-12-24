@@ -1,16 +1,16 @@
 import * as THREE from 'three';
-import { chicagoHour, worldTime } from '../../core/clock';
+import { chicagoHour, present, worldTime } from '../../core/clock';
 import { PROP } from '../../game/art';
 import { geometry } from '../../render/models';
 import { Shape } from '../../world/build/shape';
 import { glow, SERIF, write, type Draw, type Kit } from './kit';
 
 /** Clock faces that show the time. `at` lists the middle of each face and the way it looks, in the group's frame. */
-export function clocks(k: Kit, at: { x: number; y: number; z: number; a: number; r: number }[], ink = 0x1f2224) {
+export function clocks(k: Kit, at: { x: number; y: number; z: number; a: number; r: number }[], ink = 0x1f2224, /** Minutes it is slow. */ slow = () => 0) {
   const hand = (l: number, w: number) => { const S = new Shape(); S.quad([0, -l * 0.18, w], [0, -l * 0.18, -w], [0, l, -w * 0.4], [0, l, w * 0.4], ink, 0, true); return geometry(S.done()); }, H = new THREE.InstancedMesh(hand(0.55, 0.06), PROP, at.length), N = new THREE.InstancedMesh(hand(0.84, 0.04), PROP, at.length), m = new THREE.Matrix4(), t = new THREE.Matrix4(), v = new THREE.Vector3();
   let shown = -1;
   const set = () => {
-    const h = chicagoHour(worldTime(new Date(), k.g.settings)), min = Math.floor(h * 60);
+    const h = (chicagoHour(worldTime(present(), k.g.settings)) - slow() / 60 + 24) % 24, min = Math.floor(h * 60);
     if (min === shown) return;
     shown = min;
     for (const [mesh, turn, out] of [[H, (h / 12) * Math.PI * 2, 0.05], [N, h * Math.PI * 2, 0.08]] as [THREE.InstancedMesh, number, number][]) {
