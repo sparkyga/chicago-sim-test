@@ -227,7 +227,7 @@ async function boot() {
       started = true;
       if (fresh) { const to = link && back ? last : SPAWN; game.goTo(to.x, to.z, { yaw: to.yaw }); }
       play();
-      if (!store.data.tutorial) game.tutorial.begin();
+      if (!store.data.tutorial) game.tutorial.begin(); else game.progress.welcome();
     };
     game.menu = (t, section) => { menu.open(t, section); };
     game.photo = () => { booth.asked = true; };
