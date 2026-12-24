@@ -23,3 +23,14 @@ export class Breakers {
     }
   }
 }
+
+/** Breath in the cold: a small cloud before the mouth of whoever stands or walks outdoors, faster while they run. */
+export class Breath {
+  private t = 1;
+  update(dt: number, fx: Fx, who: { x: number; y: number; z: number; yaw: number }, pace: number) {
+    if ((this.t -= dt) > 0) return;
+    this.t = pace > 3 ? 1.5 : 3.6;
+    const u = -Math.sin(who.yaw), v = -Math.cos(who.yaw);
+    for (let i = 0; i < 4; i++) fx.add(who.x + u * (0.22 + 0.05 * i), who.y + 1.55 - 0.01 * i, who.z + v * (0.22 + 0.05 * i), u * (0.35 + 0.1 * i) + u * pace * 0.8, 0.10, v * (0.35 + 0.1 * i) + v * pace * 0.8, 1.1 + 0.15 * i, 0.10, 0xf2f6fa, 0.16, 0.30, 0);
+  }
+}

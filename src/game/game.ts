@@ -18,7 +18,7 @@ import { doorstep, front } from '../landmarks/exteriors/fronts';
 import { Rig } from '../player/camera';
 import { EYE, HEIGHT, OWN, Player, RADIUS } from '../player/player';
 import { Fx } from '../render/fx';
-import { Breakers } from './breakers';
+import { Breakers, Breath } from './breakers';
 import { U } from '../render/materials';
 import { People } from '../render/people';
 import { Rooms, type Room } from '../render/rooms';
@@ -129,6 +129,7 @@ export class Game {
   readonly prompts = new Prompts();
   readonly fx = new Fx();
   readonly breakers = new Breakers();
+  private breath = new Breath();
   readonly explore: Explore;
   readonly progress: Progress;
   readonly quests: Quests;
@@ -570,7 +571,7 @@ export class Game {
     for (const f of this.posed) try { f(dt); } catch (e) { console.error(e); }
     this.view(dt, zoom);
     this.shelter(dt);
-    { const h = this.stage.renderer.domElement.height, v = G.riding ? G.current : null; if (v?.flight) G.pilot.effects(dt, v, this.stage.camera.position); G.pilot.always(world, h, this.stage.conditions.wind); this.breakers.update(world, this.world, this.fx, this.stage.camera.position, this.stage.conditions.wind, this.stage.conditions.waves, U.uIce.value); this.fx.update(world, h); } this.garage.tread.update(dt);
+    { const h = this.stage.renderer.domElement.height, v = G.riding ? G.current : null; if (v?.flight) G.pilot.effects(dt, v, this.stage.camera.position); G.pilot.always(world, h, this.stage.conditions.wind); this.breakers.update(world, this.world, this.fx, this.stage.camera.position, this.stage.conditions.wind, this.stage.conditions.waves, U.uIce.value); { const P = this.player, q = this.stage.conditions; if ((U.uIce.value > 0.35 || q.snowCover > 0.2) && !this.first && !this.act && !G.riding && P.grounded && !P.swimming && !this.stage.air.sheltered) this.breath.update(world, this.fx, P, Math.hypot(P.vx, P.vz)); } this.fx.update(world, h); } this.garage.tread.update(dt);
     this.status();
     this.guide();
   }
