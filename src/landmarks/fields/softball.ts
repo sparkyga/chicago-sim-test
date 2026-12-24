@@ -283,7 +283,7 @@ export class Softball {
     const kind = f.call === 'homer' ? 'homer' : f.call === 'foul' ? 'foul' : f.call === 'safe' || f.call === 'path' ? 'hit' : 'out';
     I.dots.push({ f: kind === 'homer' ? F : mf, r: kind === 'homer' ? R : mr, kind: this.dared >= 0 && this.arrival(this.goal) >= f.dare!.comes ? 'out' : kind }); I.hardest = max(I.hardest, h.v); if (kind === 'homer' || kind === 'hit') I.longest = max(I.longest, this.feet);
     if (f.call === 'foul') { if (!this.strike(true)) this.next(0.5, this.long); return; }
-    if (f.call === 'homer') { I.safe(4); this.bases.show(I); this.go('hero'); this.eye.cut(); this.plate.admire(); this.white.visible = false; this.trail.clear(); this.words.clear(); this.words.on(0, 'Home run', 0.5, 0.17, 2.1, this.g.hud.touch ? 38 : 60); this.says('homer', true); return; }
+    if (f.call === 'homer') { I.safe(4); this.bases.show(I); this.go('hero'); this.eye.cut(); this.plate.admire(); this.white.visible = false; this.trail.clear(); this.words.clear(); this.words.on(0, 'Home run', 0.5, this.words.high(0.17), 2.1, this.g.hud.touch ? 38 : 60); this.says('homer', true); return; }
     if (f.call === 'caught') I.caught(hypot(mf, mr)); else if (f.call === 'windows') I.caught(0); else if (f.call === 'first') I.grounded(); else if (f.call === 'path') I.safe(1);
     else if (this.dared >= 0) { I.dared++; if (this.arrival(this.goal) < f.dare!.comes) I.safe(this.goal); else I.tagged(this.goal); } else I.safe(this.goal);
     this.next(0.7, true);

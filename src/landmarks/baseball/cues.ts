@@ -184,6 +184,8 @@ export class Words {
   at(slot: number, t: string, x: number, y: number, z: number, seconds: number, px = 30, big = false) { this.put(slot, t, x, y, z, seconds, px, big, big && this.g.hud.touch); }
   /** On the screen: shares of its width and height, from the left and from the top. */
   on(slot: number, t: string, u: number, v: number, seconds: number, px = 30) { this.put(slot, t, u, v, NaN, seconds, px, false, false); }
+  /** The height for a headline: on a phone held upright it goes below the messages. */
+  high(v: number) { const t = this.g.hud.touch; return v + (t ? (innerWidth < innerHeight ? 0.085 : 0.02) : 0); }
   clear(slot = -1) { this.list.forEach((w, i) => { if (slot < 0 || i === slot) { w.t = 0; w.e.hidden = true; } }); }
   /** Is something there? */
   busy(slot: number) { return this.list[slot].t > 0; }

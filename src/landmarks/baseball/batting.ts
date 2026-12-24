@@ -297,7 +297,7 @@ export class Batting {
   /** Words about the swing stand in the lower third beside the plate, on the side where nobody stands: clear of ball, batter, buttons and messages. */
   private below(text: string, seconds: number, size: number) { const t = this.g.hud.touch, tall = innerWidth < innerHeight; this.words.on(0, text, this.first || tall ? 0.5 : 0.5 + 0.13 * this.plate.side, t ? (tall ? 0.60 : 0.66) : min(0.785, 1 - 135 / innerHeight), seconds, t ? size * 0.8 : size); }
   /** Two lines, a large one and what goes with it. */
-  private headline(i: number, a: string, b: string, y: number, seconds: number) { const t = this.g.hud.touch, big = t ? 38 : 64, less = t ? (b.length > 30 ? 15 : 18) : 24; this.words.on(i, a, 0.5, y + (t ? 0.02 : 0), seconds, big); this.words.on(i + 1, b, 0.5, y + (t ? 0.02 : 0) + (big * 0.62 + less * 0.95) / innerHeight, seconds, less); }
+  private headline(i: number, a: string, b: string, y: number, seconds: number) { const t = this.g.hud.touch, big = t ? 38 : 64, less = t ? (b.length > 30 ? 15 : 18) : 24; this.words.on(i, a, 0.5, this.words.high(y), seconds, big); this.words.on(i + 1, b, 0.5, this.words.high(y) + (big * 0.62 + less * 0.95) / innerHeight, seconds, less); }
   private verdict(o: Outcome, more = '') { this.below(o.word + more, o.kind === 'miss' ? 1.3 : 1.15, 32); }
 
   /** Follow a copy of the ball over the field at once, for the cameras and the fielders. */
@@ -360,7 +360,7 @@ export class Batting {
   private judge(f: Fly) {
     const P = f.park, b = f.ball, rest = b.state === 'rest', since = f.t - f.landed, derby = this.round!.mode === 'derby', { words } = this;
     if (P.homer) {
-      if (!f.feet && (f.touched || rest)) { f.feet = max(Math.round(f.far * FEET), f.where ? 0 : Math.round(this.V.wall * FEET)); if (!derby) words.at(1, `${f.feet} ft`, b.x, b.y + 1.5, b.z, 2.4, 46, true); else words.on(1, `${f.feet} ft`, 0.5, 0.2, 1.5, 44); }
+      if (!f.feet && (f.touched || rest)) { f.feet = max(Math.round(f.far * FEET), f.where ? 0 : Math.round(this.V.wall * FEET)); if (!derby) words.at(1, `${f.feet} ft`, b.x, b.y + 1.5, b.z, 2.4, 46, true); else words.on(1, `${f.feet} ft`, 0.5, words.high(0.18), 1.5, 44); }
       if (rest || (f.touched && since > (P.street && this.cutTo ? 1.6 : 0.45)) || f.t > 9.5) this.homer(f);
       return;
     }

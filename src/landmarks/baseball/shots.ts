@@ -47,6 +47,8 @@ export function shot(v: Venue, { phase, t, side: s, first, eyes, gaze: g, fly: f
     const k = soft(0.05, 0.6, f.t) * (1 - soft(1.7, 2.35, f.t)), l = hypot(b.x - bat.eye.x, b.z - bat.eye.z);
     return { eye: { ...bat.eye, y: bat.eye.y + 0.7 * k }, at: between(bat.at, { x: b.x, y: min(b.y, y0 + 0.30 * l), z: b.z }, 0.62 * k), fov: mix(bat.fov, tall ? 50 : 42, k), rate: 5, turn: 7, lens: 4 };
   }
+  // Held upright, the thumbs take the lower third: ball and landing place between them and the messages.
+  if (cut && tall) { const q = both(cut.eye, b, { x: f.x, y: cut.eye.y - 1.8, z: f.z }, aspect, 52, 80); return { eye: cut.eye, at: q.at, fov: q.fov, rate: 1, turn: 12, lens: 4 }; }
   if (cut) return { ...cut, at: between(cut.at, { x: b.x, y: b.y - 0.8, z: b.z }, mix(0.82, 0.45, soft(1, 9, b.y - cut.eye.y))), turn: 7 }; // more and more after the ball, so that it does not come down behind the panel
   if (f.long) {
     // Up and to the side opposite the ball, where its whole arc stands against the sky.
