@@ -1,6 +1,7 @@
 import type { Game } from '../game/game';
 import { acts } from './exteriors/acts';
 import * as H from './exteriors/churches';
+import * as Z from './exteriors/bronzes';
 import { BELMONT, boats, DIVERSEY } from './exteriors/harbors';
 import { garden } from './exteriors/garden';
 import { honeycomb } from './exteriors/honeycomb';
@@ -40,9 +41,11 @@ export function exteriors(g: Game) {
   group(g, 'kwanusila', 627, -3219, 220, S.totem);
   g.world.clearing([[1261, -2124], [1279, -2124], [1291, -2084], [1261, -2084]], { cars: false }); clear(g, 1248, -2101, 5);
   group(g, 'haring', 1296, -2110, 240, garden);
-  group(g, 'alarm', 1449, -1806, 200, S.alarm);
-  group(g, 'signal', 1542, -1465, 200, S.signal);
-  group(g, 'goethe', 950, -1350, 220, S.goethe, S.hamilton);
+  group(g, 'alarm', 1449, -1806, 200, Z.alarm);
+  group(g, 'signal', 1542, -1465, 200, Z.signal);
+  g.world.clearing([[939, -1412], [954, -1393], [934, -1367], [914, -1384]], { furniture: false, cars: false }); clear(g, 1542.4, -1465.3, 8, { furniture: false }); g.world.clearing([[1536, -1470], [1550, -1461], [1569, -1488], [1555, -1498]], { furniture: false, cars: false }); // the views everyone comes for
+  group(g, 'goethe', 944, -1400, 220, Z.goethe);
+  group(g, 'hamilton', 959, -1301, 220, Z.hamilton);
   group(g, 'storks', 1226, -307, 180, S.storks);
   group(g, 'lincoln', 1665, 840, 200, S.lincoln, S.fountainGirl);
   for (const [x, z, r] of [[489.6, -193.1, 4], [466.4, -160.3, 4], [505.7, -21.9, 4], [306.2, -189.3, 4], [-2251.4, 1330.8, 3.5], [-2217.6, 1366.2, 8], [-1425.2, 1824.5, 5], [-2043.6, 2252.7, 2.5], [-2229, -2590.4, 2]]) clear(g, x, z, r);

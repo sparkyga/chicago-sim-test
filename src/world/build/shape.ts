@@ -154,6 +154,12 @@ export class Shape {
     this.cylZ(cx, cy, cz, 0.03, 0.12, 6, rim);
   }
 
+  /** A surface worked out elsewhere, in the local frame: three numbers per point for place, normal and colour (0 to 255), three indices per face. */
+  skin(pos: number[], nrm: number[], col: number[], idx: number[], m = 0) {
+    const k = this.v; for (let i = 0; i < pos.length; i += 3) this.put(pos[i], pos[i + 1], pos[i + 2], nrm[i], nrm[i + 1], nrm[i + 2], (col[i] << 16) | (col[i + 1] << 8) | col[i + 2], m);
+    for (let i = 0; i < idx.length; i += 3) this.idx.push(k + idx[i], k + idx[i + 1], k + idx[i + 2]);
+  }
+
   /** Short cylinder with its axis along local z. */
   cylZ(cx: number, cy: number, cz: number, r: number, w: number, n: number, h: number, m = 0) { this.tube([[cx, cy, cz - w / 2], [cx, cy, cz + w / 2]], [r, r], n, h, m); }
 

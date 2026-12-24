@@ -234,6 +234,10 @@ export function propMaterial(double = false) {
       else if (k == 9 || k == 10) { // glass, gloss paint
         float f = pow(1.0 - abs(dot(n, V)), 4.0);
         glow = skyAt(reflect(-V, n)) * (k == 9 ? 0.10 + 0.75 * f : 0.035 + 0.45 * f);
+      } else if (k == 14) { // metal: sky, sun and the darker ground in it, all in its own colour
+        vec3 r = reflect(-V, n), q = skyAt(vec3(r.x, abs(r.y), r.z));
+        glow = c * (mix(vec3(dot(q, vec3(0.3, 0.5, 0.2))), q, 0.2) * mix(0.12, 1.15, smoothstep(-0.35, 0.45, r.y)) + uSunCol * (pow(max(dot(r, uSunDir), 0.0), 28.0) * 0.9 + pow(max(dot(r, uSunDir), 0.0), 5.0) * 0.16));
+        c *= 0.62;
       } else if (k == 11) glow = c * (0.06 + 1.3 * uNight); // tail light
       else if (k == 12) glow = c * 1.5; // always lit
       else if (k == 13) glow = mix(skyAt(reflect(-V, n)) * (0.10 + 0.75 * pow(1.0 - abs(dot(n, V)), 4.0)), vec3(0.62, 0.44, 0.22), uNight); // a window, lit at night
