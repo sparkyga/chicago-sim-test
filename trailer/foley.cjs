@@ -26,8 +26,8 @@ const pin = (t, l = 1, pan = 0) => [...tone(t, pan, 1568, 0.09 * l, 0.25, 'squar
 /** Somebody talks far off: no words, only the melody of a voice. */
 const babble = (t, n = 6, f = 150, l = 1, pan = 0) => every(t, t + n * 0.16, 0.16, (s) => tone(s, pan, f * rnd(0.9, 1.25), 0.05 * l, 0.11, 'sawtooth', 0, 0.02, f * rnd(0.85, 1.1), [rnd(500, 1100), 2]));
 
-/** The last joke: out of the water at 1.2, in again at 1.55. */
-const FISH = [...hiss(1.2, 0.25, 1300, 0.7, 0.22, 0.12, 0, 0.008, 'bandpass', 2200), ...tone(1.55, 0.35, 300, 0.28, 0.09, 'sine', 0, 0.004, 720), ...hiss(1.555, 0.35, 1100, 0.7, 0.25, 0.14, 0, 0.006, 'bandpass', 500)];
+/** The last joke, by the clock of the clip: out of the water at 1.22, in again at 1.82. The cut leaves out the first quarter of a second. */
+const FISH = [...hiss(1.22, -0.1, 1300, 0.7, 0.22, 0.12, 0, 0.008, 'bandpass', 2200), ...tone(1.82, 0.2, 300, 0.28, 0.09, 'sine', 0, 0.004, 720), ...hiss(1.825, 0.2, 1100, 0.7, 0.25, 0.14, 0, 0.006, 'bandpass', 500)];
 
 const SHOTS = {
   '101-lake': [...gull(1.7, 0.8, -0.6), ...gull(3.5, 1, 0.4), ...wave(0.4, 0.8), ...wave(3, 0.9, 0.2), ...tone(2.4, 0.5, 660, 0.03, 1.2, 'sine', 0, 0.01)],
@@ -130,14 +130,24 @@ const MORE = {
   '101-lake': SHOTS['101-lake'], '104-roofs': SHOTS['104-roofs'], '203-run': gull(1.2, 0.6, 0.5), '204-jump': [...whoosh(0.5, 0.4, 0.6), ...p(0.93, 'land', 1)],
   '206-dive': [...whoosh(0.15, 0.9, 0.7, 900, 400), ...p(1.1, 'splash', 1.6), ...hiss(1.11, 0, 180, 0.7, 0.5, 0.5, 0, 0.01, 'lowpass')], '207-swim': SHOTS['207-swim'],
   '208-ladder': [...p(0.05, 'splash', 0.5), ...hiss(0.35, -0.1, 2600, 0.6, 0.1, 0.9, 0, 0.05), ...every(0.9, 1.5, 0.13, (t) => tone(t, 0.1, rnd(900, 1500), 0.03, 0.04, 'sine', 0, 0.003, 1900))],
-  '302-pin': SHOTS['302-pin'], '303-route': SHOTS['303-route'], '306-skip': whoosh(0.5, 1.4, 0.9, 260, 2600), '506-pigeons': wings(0, 1.4, 1), '808-journal': SHOTS['808-journal'], '1001-look': SHOTS['1001-look'],
-  '412-jetski': p(0.4, 'splash', 0.7), '413-swan': p(0.05, 'creak', 0.35), '705-swans': SHOTS['705-swans'].filter((e) => e[1] !== 'loop'), '707-pylons': whoosh(1.2, 0.6, 1, 900, 250, 0.4),
+  '302-pin': SHOTS['302-pin'], '303-route': SHOTS['303-route'], '306-skip': whoosh(0.5, 1.4, 0.9, 260, 2600), '506-pigeons': wings(0.2, 1.4, 1), '808-journal': SHOTS['808-journal'], '1001-look': SHOTS['1001-look'],
+  '412-jetski': p(0.4, 'splash', 0.7), '413-swan': SHOTS['413-swan'].filter((e) => e[1] !== 'loop'), '705-swans': SHOTS['705-swans'].filter((e) => e[1] !== 'loop'), '707-pylons': whoosh(1.2, 0.6, 1, 900, 250, 0.4),
   '611-fish': every(1.25, 1.9, 0.13, (t) => hiss(t, 0, 1500, 0.7, 0.16, 0.07)), // it does not like to be held
   '804-band': [...bird(0.2, 0.8, 0.6), ...[0.55, 0.7, 1.05].flatMap((t) => clack(t, 1.6, -0.2)), ...hiss(0.9, 0.2, 800, 0.8, 0.05, 0.3, 0, 0.1)], // valves, a breath: they wait
-  '1004-screen': SHOTS['1004-screen'], '1103-edge': FISH,
+  '201-sand': [...wave(0.2, 1, -0.2), ...wave(1.8, 0.8, 0.2)], '205-chair': [...p(0.05, 'step-wood', 0.8), ...p(0.28, 'step-wood', 0.8), ...thud(0.5, 0.5)], '301-corner': [...p(1.35, 'click', 1.6), ...whoosh(1.4, 0.4, 0.5, 400, 1600)],
+  '402-bike': every(0.45, 1.5, 0.06, (t) => clack(t, 0.7)), '410-hover': p(0.45, 'splash', 0.7), '415-lcar': [...p(0.05, 'train-horn', 0.6), ...whoosh(0, 0.5, 0.9, 1200, 300)],
+  '507-lions': [...hiss(0.75, 0.1, 3000, 0.7, 0.1, 0.3, 0, 0.08), ...hiss(1.15, 0.1, 2600, 0.7, 0.08, 0.25, 0, 0.06)], // a giraffe and the leaves
+  '601-bat': [...whoosh(1.7, 0.3, 0.3, 500, 900), ...p(2.12, 'cheer', 1)], '603-glove': p(1.1, 'cheer', 0.5),
+  '802-stars': p(0.5, 'click', 1.6), '803-projector': SHOTS['803-projector'], '809-secret': SHOTS['809-secret'], '901-summer': [...bird(0.4, 1, 0.5), ...bird(1.3, 1, -0.5, 3800)], '902-rain': [...p(0.1, 'step-water', 0.8), ...p(0.8, 'step-water', 0.8)],
+  '1002-photo': SHOTS['1002-photo'], '1005-phone': SHOTS['1005-phone'],
+  '1004-screen': SHOTS['1004-screen'], '1103-edge': [...p(0.3, 'creak', 0.3, -0.4), ...every(0.35, 1.15, 0.36, (t) => hiss(t, -0.4, 700, 0.8, 0.12, 0.16, 0, 0.04, 'bandpass', 420)), ...FISH],
 };
-/** What the game played and the film does not want: people one cannot see, a message that is not in the picture. */
-const SKIP = { '104-roofs': (e) => e[1] !== 'loop', '611-fish': (e) => e[2][0] === 'found' };
+/** What the game played and the film does not want: people one cannot see, messages that are not in the picture, and in the cinema the game's own film music. */
+const found = (e) => e[2][0] === 'found', all = (e) => e[1] !== 'loop';
+const SKIP = {
+  '104-roofs': all, '802-stars': all, '803-projector': all, '404-moped': found, '611-fish': found, '613-putt': found, '409-inside': (e) => e[2][0] === 'step-gravel' || (e[1] === 'tone' && e[2][0] > 2000),
+  '416-up': (e) => ['pop', 'land'].includes(e[2][0]), '901-summer': (e) => e[2][0] === 'chime',
+};
 
 /** Backgrounds in seconds of the film. `loud` is what they reach in LUFS where they are loudest, `in` and `out` how long they take to come and go. */
 const OVER = [
