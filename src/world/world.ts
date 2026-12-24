@@ -277,6 +277,7 @@ export class World {
     // Walls: less behind the windows for phones, and wreaths and lights only in their weeks.
     const deco = U.uDeco.value > 0;
     for (const F of [this.mat.facade, this.mat.big]) if (this.lite !== !!F.defines?.LITE || deco !== !!F.defines?.DECO && F === this.mat.facade) { F.defines = { ...(F === this.mat.big ? { BIG: 1 } : deco ? { DECO: 1 } : {}), ...(this.lite ? { LITE: 1 } : {}) }; F.needsUpdate = true; }
+    if (this.lite !== !!this.mat.water.defines?.LITE) { this.mat.water.defines = this.lite ? { LITE: 1 } : {}; this.mat.water.needsUpdate = true; }
     if (!this.walled && (!this.warm || U.uDeco.value >= 0)) this.prepare();
     for (const [k, c] of this.chunks) {
       const d = this.dist(c.i, c.j);

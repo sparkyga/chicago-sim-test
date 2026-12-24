@@ -46,6 +46,10 @@ const KEYS: [number, ...THREE.Color[]][] = ([
   [20, 0x4699da, 0x99ceee, 0xe2ebe6, 0xf6efd8, 0xffe4b8, 0xfffaf0, 0xb2c4df],
   [60, 0x3b93dc, 0x92cbf1, 0xdcedef, 0xe9f2ea, 0xfff4e2, 0xffffff, 0xb8cce5],
 ] as number[][]).map(([e, ...k]) => [e, ...k.map(c)]);
+/** The lake in winter, in summer and under a lid; the same for its shallows, the river and the ponds. */
+const WATERS = [0x4f7d94, 0x3292c4, 0x6d8791, 0x7a9a9c, 0x62c4c4, 0x8fa5a4, 0x667660, 0x66865f, 0x6f7c6c, 0x5d7a78, 0x4e8f84, 0x6b8583].map(c);
+/** What stands on the banks: bare, in leaf, in snow. */
+const BANKS = [0x4a4238, 0x4f7a3c, 0xb8c2cc].map(c);
 /** Downtown, whose light hangs in the sky at night. */
 const TOWN = [2300, 4300];
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -87,6 +91,7 @@ export class Atmosphere {
   readonly clouds = new Clouds();
   /** Fewer clouds, for phones. */
   lite = false;
+  private wash = new THREE.Color();
   sunElevation = 45;
   private dressed = -9;
   private nextFlash = 8;
@@ -94,7 +99,7 @@ export class Atmosphere {
   constructor(private sun: THREE.Light) {
     noise();
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.ShaderMaterial({
-      name: 'sky', side: THREE.BackSide, depthWrite: false, depthTest: false,
+      name: 'sky', side: THREE.BackSide, depthWrite: false, // as far away as can be, and last of all that is not see-through: only what the city leaves open is worked out
       uniforms: { ...U, ...NOISE, ...this.skyU } as never,
       vertexShader: 'varying vec3 d; void main() { d = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.0); gl_Position = p.xyww; }',
       fragmentShader: `varying vec3 d;
@@ -125,7 +130,7 @@ export class Atmosphere {
           c = mix(c, vec3(1.0, 0.98, 0.90) * uDisc * 1.2, smoothstep(mix(0.99990, 0.99972, low), mix(0.99993, 0.99977, low), s) * min(uDisc.r, 1.0) * up); }
           vec2 at = v.xz / (h + 0.10);
           if (uHigh > 0.0 && v.y > 0.06) { // ice clouds, combed by the wind
-            vec2 p = vec2(at.x * 0.94 + at.y * 0.34, at.y * 0.94 - at.x * 0.34) + uDrift * 0.4; vec4 a = soft4(p, 29.0); p.y += 0.7 * a.r;
+            vec2 p = vec2(at.x * 0.94 + at.y * 0.34, at.y * 0.94 - at.x * 0.34) + uDrift * 0.4; vec4 a = soft4(p, 29.0); p.y += 0.4 * a.r;
             float n = soft4(p * vec2(0.26, 1.0), 6.0).g * 0.5 + soft4(p * vec2(0.40, 2.7) + 3.0, 8.5).b * 0.5, k = smoothstep(0.55, 0.80, n + 0.45 * (a.g * 0.6 + a.r * 0.4 - 0.55));
             c = mix(c, uCloudCol, k * uHigh * smoothstep(0.06, 0.35, v.y) * (1.0 - 0.6 * smoothstep(0.5, 0.95, v.y)));
           }
@@ -151,7 +156,7 @@ export class Atmosphere {
         }`,
     }));
     this.sky.frustumCulled = false;
-    this.sky.renderOrder = -10;
+    this.sky.renderOrder = 900;
 
     // Rain streaks or snowflakes in a box that follows the camera.
     const n = 5000, g = new THREE.InstancedBufferGeometry(), seed = new Float32Array(n * 3);
@@ -212,6 +217,20 @@ export class Atmosphere {
     S.uBolt.value.w = Math.max(0, S.uBolt.value.w - dt * 3.2);
   }
 
+  /** The colours of the water: slate in winter and under a lid, blue in summer, turquoise over the sand. */
+  private waters(q: Conditions, el: number, cloud: number, day: number, night: number) {
+    const d = this.yearday, warm = smooth(125, 175, d) * (1 - smooth(255, 305, d)), dull = smooth(0.4, 1, cloud) * 0.75, wind = Math.hypot(...q.wind), P = U.uPal.value, w = this.wash;
+    const put = (v: THREE.Vector3, a: THREE.Color, b: THREE.Color, grey: THREE.Color) => { w.lerpColors(a, b, warm).lerp(grey, dull); v.set(w.r, w.g, w.b); };
+    put(P[27], WATERS[0], WATERS[1], WATERS[2]); put(P[28], WATERS[6], WATERS[7], WATERS[8]); put(P[29], WATERS[9], WATERS[10], WATERS[11]);
+    U.uShoal.value.lerpColors(WATERS[3], WATERS[4], warm).lerp(WATERS[5], dull);
+    // Banks: leaves in summer, fall colours, bare twigs, snow between them.
+    U.uBank.value.lerpColors(BANKS[0], BANKS[1], U.uLeaf.value); U.uBank.value.r *= U.uLeafTint.value.r; U.uBank.value.g *= U.uLeafTint.value.g; U.uBank.value.lerp(BANKS[2], 0.35 * q.snowCover * (1 - U.uLeaf.value)).multiplyScalar(0.06 + 0.94 * day);
+    U.uRain.value = q.rain;
+    // Mist on still mornings, most of all in spring and fall when the water is colder or warmer than the air.
+    const hour = 1 - smooth(8, 22, Math.abs(el - 4)), am = this.skyU.uSun.value.x > 0 ? 1 : 0.15;
+    U.uMist.value = hour * am * (1 - smooth(1.5, 5, wind)) * (1 - smooth(0.6, 1, cloud)) * (0.45 + 0.55 * (1 - warm)) * (q.rain + q.snow > 0.05 ? 0 : 1) * (1 - 0.5 * night);
+  }
+
   /** Bring lights, sky, fog and surfaces in line with the conditions. */
   apply(q: Conditions, cam: THREE.Vector3, dt: number) {
     // Whole minutes: light that turns a little every second makes the edges of shadows twitch.
@@ -238,18 +257,18 @@ export class Atmosphere {
     const useMoon = el < -2, dir = direction(useMoon && m.elevation > 0.05 ? m : s);
     // Low sun: long shadows, but not endless ones, and enough light on the ground to glow.
     const low_ = 1 - smooth(6, 24, el), gold = low_ * smooth(-5, 3, el) * (1 - smooth(0.3, 0.9, cloud)), snowy = smooth(0.25, 0.8, q.snowCover);
-    if (dir[1] < 0.2) dir[1] = 0.2;
+    if (dir[1] < 0.26) dir[1] = 0.26;
     this.sun.position.set(...dir).normalize();
     if (useMoon) { this.sun.color.setRGB(0.62, 0.74, 1); this.sun.intensity = 0.42 * moonUp * pass * (T ? smooth(-2, -5, el) : 1); }
     else { this.sun.color.copy(sunC); this.sun.intensity = (2.75 + 0.75 * low_) * sunUp * pass; }
     U.uSunDir.value.copy(this.sun.position);
     U.uSunCol.value.copy(this.sun.color).multiplyScalar(this.sun.intensity * 0.55);
-    this.hemi.color.lerpColors(mid, top, 0.4).lerp(new THREE.Color(1, 1, 1).multiplyScalar(0.3 + 0.6 * day), 0.45 * day * (1 - 0.5 * gold)).lerp(warm, 0.16 * gold);
+    this.hemi.color.lerpColors(mid, top, 0.4).lerp(new THREE.Color(1, 1, 1).multiplyScalar(0.3 + 0.6 * day), 0.45 * day * (1 - 0.5 * gold)).lerp(warm, 0.16 * gold + 0.22 * smooth(-13, -5, el) * (1 - smooth(-3, 4, el)));
     this.hemi.color.lerp(new THREE.Color(0.072, 0.086, 0.135), night * 0.8); // brighter than a real night, so parks can be walked in
     // What the ground throws back: brick and pavement, greener in summer, bright over snow, warm in the evening.
     const green = smooth(105, 140, this.yearday) * (1 - smooth(285, 315, this.yearday));
     this.hemi.groundColor.setRGB(0.42 - 0.03 * green + 0.10 * gold, 0.37 + 0.03 * green, 0.31 - 0.03 * green).lerp(new THREE.Color(0.66, 0.72, 0.82), 0.75 * snowy).multiplyScalar(0.25 + 0.9 * day).lerp(new THREE.Color(0.09, 0.09, 0.13), night * 0.8);
-    this.hemi.intensity = ((1.38 + 0.12 * gold) + 1.05 * cloud * day) * (0.35 + 0.65 * day) + night * 3.1 + this.flash * 4;
+    this.hemi.intensity = ((1.38 + 0.34 * gold) + 1.05 * cloud * day) * (0.35 + 0.65 * day) + night * 3.1 + 0.85 * smooth(-13, -5, el) * (1 - smooth(-3, 4, el)) + this.flash * 4;
     // The last touch: gold in the evening, a cool cast under a lid and on snow, a little blue at night.
     const lid = smooth(0.5, 1, cloud) * day, tone = U.uTone.value, dusk = smooth(-12, -4, el) * (1 - smooth(-4, 1, el)) * (1 - 0.7 * lid);
     tone.set(0.15, 0.05, -0.08).multiplyScalar(gold);
@@ -278,6 +297,7 @@ export class Atmosphere {
     U.uGreen.value = se.green;
     { const d = this.yearday; U.uIce.value = d > 200 ? smooth(349, 370, d) : 1 - smooth(48, 68, d); } // from the middle of December until the first week of March
     if (Math.abs(this.yearday - this.dressed) > 0.2) dressLand(U.uPal.value, (this.dressed = this.yearday));
+    this.waters(q, el, cloud, day, night);
     U.uGrassTint.value.setRGB(se.grass[0], se.grass[1], se.grass[2]);
 
     const D = this.dropU, amt = Math.max(q.rain, q.snow);

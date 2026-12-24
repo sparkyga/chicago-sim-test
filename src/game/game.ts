@@ -14,6 +14,7 @@ import { doorstep, front } from '../landmarks/exteriors/fronts';
 import { Rig } from '../player/camera';
 import { EYE, HEIGHT, OWN, Player, RADIUS } from '../player/player';
 import { Fx } from '../render/fx';
+import { Breakers } from './breakers';
 import { U } from '../render/materials';
 import { People } from '../render/people';
 import { Rooms, type Room } from '../render/rooms';
@@ -119,6 +120,7 @@ export class Game {
   readonly rig: Rig;
   readonly prompts = new Prompts();
   readonly fx = new Fx();
+  readonly breakers = new Breakers();
   readonly explore: Explore;
   readonly progress: Progress;
   readonly quests: Quests;
@@ -550,7 +552,7 @@ export class Game {
     this.pose(dt);
     this.view(dt, zoom);
     this.shelter(dt);
-    { const h = this.stage.renderer.domElement.height, v = G.riding ? G.current : null; if (v?.flight) G.pilot.effects(dt, v, this.stage.camera.position); G.pilot.always(dt, h, this.stage.conditions.wind); this.fx.update(dt, h); } this.garage.tread.update(dt);
+    { const h = this.stage.renderer.domElement.height, v = G.riding ? G.current : null; if (v?.flight) G.pilot.effects(dt, v, this.stage.camera.position); G.pilot.always(dt, h, this.stage.conditions.wind); this.breakers.update(dt, this.world, this.fx, this.stage.camera.position, this.stage.conditions.wind, this.stage.conditions.waves, U.uIce.value); this.fx.update(dt, h); } this.garage.tread.update(dt);
     this.status();
     this.guide();
   }

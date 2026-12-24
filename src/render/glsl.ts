@@ -39,6 +39,18 @@ float open_(vec3 R, float y) { return mix(0.3, 1.0, smoothstep(0.0, 0.25, R.y + 
 /** x: street-lamp light, y: distance from shore in metres (0..60), z: open water. */
 vec3 auxAt(vec2 w) { return texture(uAux, (w - uGrid.xy) / (uGrid.z * uGrid.w)).rgb * vec3(1.0, 63.75, 1.0); }
 float band(float x, float a, float b, float w) { return clamp((x - a) / w + 0.5, 0.0, 1.0) * clamp((b - x) / w + 0.5, 0.0, 1.0); }
+uniform float uRain;
+/** Rings of raindrops on water, a drop to each cell now and then. x: how bright, y: how the water tilts there. */
+vec2 rainRings(vec2 w, float cell) {
+  vec2 o = vec2(0.0);
+  for (int i = 0; i < 2; i++) {
+    vec2 q = w / cell + float(i) * 7.31, c = floor(q); float r = h21(c + float(i) * 13.0), T = uTime * 1.25 + r * 9.0, p = fract(T), k = h21(c + floor(T));
+    if (k > uRain * 0.9) continue;
+    float d = length(fract(q) - 0.5 - 0.3 * (vec2(fract(k * 17.0), fract(k * 41.0)) - 0.5)) - p * 0.34, b = smoothstep(0.055, 0.0, abs(d)) * (1.0 - p) * (1.0 - p);
+    o += vec2(b, b * sign(d));
+  }
+  return o;
+}
 const vec3 LAMP = vec3(1.0, 0.72, 0.42);
 vec3 lampLight(vec3 albedo, vec2 w, float above) {
   return uNight > 0.0 ? albedo * LAMP * (auxAt(w).x * uNight * (1.0 - gDry) * 1.15 / (1.0 + above * above * 0.03)) : vec3(0.0);
