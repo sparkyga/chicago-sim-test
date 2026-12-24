@@ -11,7 +11,7 @@ import { anshe, peter, temple } from './broadway-worship';
 /** Lakeview East: Broadway, Sheridan Road and the towers on the lake: what is added by hand to schools, churches, parks and houses, see world/book/broadway.ts for the walls themselves. */
 export function broadway(g: Game) {
   // Mapped trees that stand in a sign, in the court of the Pine Grove Apartments or in the clock tower's view.
-  for (const [x, z, r] of [[470, -2202.6, 5], [373, -1496, 5.5], [698, -1511, 7], [944.5, -1745, 4.5], [589, -1430.5, 5], [595.5, -1440, 4], [586, -2694, 4], [358, -2196, 6.5]]) clear(g, x, z, r, { furniture: false });
+  for (const [x, z, r] of [[470, -2202.6, 5], [373, -1496, 5.5], [698, -1511, 7], [944.5, -1745, 4.5], [589, -1430.5, 5], [594.5, -1432.5, 5], [595.5, -1440, 4], [586, -2694, 4], [358, -2196, 6.5]]) clear(g, x, z, r, { furniture: false });
   clearWall(g, 601.98, -2690.88, 582.55, -2686.41, 15, { furniture: false, doors: false }); // the lawn before the day school is open
   clearWall(g, 636.41, -1852.49, 664.16, -1853.49, 9, { trees: false, furniture: false, plants: true }); // its own steps and shrubs before the Delano house
   group(g, 'templesholom', 613, -2920, 'chunk', temple);

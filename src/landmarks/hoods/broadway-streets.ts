@@ -20,7 +20,7 @@ const lozenge = (D: Shape, y: number, z: number, st: number) => { for (const [a,
 
 /** Sheridan Road and Briar Place, 1914: a row of steep gables with a figure of stone in each; across the street the same architect's bays under round gables. */
 export function briar(k: Kit) {
-  const br = 0x7f463a, st = 0xc8bda6; for (const [e, zs, h] of [[[817.5, -2048.71, 827.87, -2048.94], [0], 13.1], [[831.52, -2047.68, 858.65, -2048.07], [9, 0, -9], 13.2], [[858.65, -2048.07, 858.23, -2071.4], [7.6, -7.6], 13.2]] as const) { const p = k.wall(e[0], e[1], e[2], e[3]), D = p.draw; for (const z of zs) { crest(D, h - 0.2, z, 6.6, 4, br, st); lozenge(D, h + 1.3, z, st); D.box(0.12, h - 0.1, z, 0.12, 0.2, 6.6, st, CUT, 'k'); } }
+  const br = 0x7f463a, st = 0xc8bda6; for (const [e, zs, h] of [[[844.62, -2073.85, 817.1, -2073.4], [-9.5], 13.1], [[855.35, -2074.01, 844.62, -2073.85], [1], 13.2], [[858.65, -2048.07, 858.23, -2071.4], [7.6, 0, -7.6], 13.2]] as const) { const p = k.wall(e[0], e[1], e[2], e[3]), D = p.draw; for (const z of zs) { crest(D, h - 0.2, z, 6.6, 4, br, st); lozenge(D, h + 1.3, z, st); D.box(0.12, h - 0.1, z, 0.12, 0.2, 6.6, st, CUT, 'k'); } }
   for (const [ax, az, bx, bz] of [[858.1, -2093.96, 857.99, -2098.52], [857.87, -2102.64, 857.91, -2107.67], [857.64, -2112.86, 857.53, -2117.58]]) { const p = k.wall(ax, az, bx, bz), D = p.draw; crest(D, 12.7, 0, 4.9, 1.7, 0x73493f, st, true, 0.25); D.box(0.2, 12.65, 0, 0.5, 0.26, 5, st, CUT, 'k'); D.ball(0.36, 13.6, 0, 0.1, 0.36, 0.5, 7, st, CUT); }
 }
 
