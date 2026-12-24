@@ -8,7 +8,7 @@ const CUT = M.CONCRETE, G = M.GLOSS, Q = Math.PI / 2, TAU = Math.PI * 2;
 /** Height and place along the wall: [z, y]. */
 type ZY = [number, number];
 /** Panes behind stone tracery: grey by day, warm at night, and a few coloured roundels that only glow. */
-export const PANE = 0x39434a, TONES = [0x495268, 0x614f54, 0x4a5e53, 0x665c4a];
+export const PANE = 0x39434a, TONES = [0x525c6c, 0x64575b, 0x54635b, 0x686051];
 /** Shadow line under a row of white tiles. */
 const COURSE = 0xc4beb0;
 
@@ -161,3 +161,10 @@ export function steps(p: Place, x0: number, x1: number, y: number, y1: number, w
 }
 /** A wall lantern on an iron arm. Lights up at night. */
 export const lantern = (p: Place, x: number, z: number, y: number) => { const D = p.draw; D.beam([x - 0.4, y + 0.3, z], [x + 0.25, y + 0.42, z], 0.06, 0x24282a, G); D.box(x + 0.25, y, z, 0.24, 0.42, 0.24, 0xffe2a6, M.LAMP); D.box(x + 0.25, y + 0.26, z, 0.34, 0.08, 0.34, 0x24282a, G); D.box(x + 0.25, y - 0.24, z, 0.28, 0.06, 0.28, 0x24282a, G); };
+
+/** Pavement laid over the mapped ground between x0 and x1, z0 and z1 of a place, following every dip of it. */
+export function pave(p: Place, x0: number, x1: number, z0: number, z1: number, color: number, code: number = CUT, step = 1, up = 0.05) {
+  const D = p.draw, n = Math.max(1, Math.round((x1 - x0) / step)), m = Math.max(1, Math.round((z1 - z0) / step)), at = (i: number, j: number) => { const x = x0 + ((x1 - x0) * i) / n, z = z0 + ((z1 - z0) * j) / m, e = 1.7; return [x, Math.max(p.under(x, z), (p.under(x - e, z) + p.under(x + e, z)) / 2, (p.under(x, z - e) + p.under(x, z + e)) / 2) + up, z]; }; // the drawn ground bridges its dips
+  const G2 = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: m + 1 }, (_, j) => at(i, j)));
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) D.quad(G2[i][j + 1], G2[i + 1][j + 1], G2[i + 1][j], G2[i][j], color, code);
+}

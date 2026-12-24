@@ -9,6 +9,7 @@ import { clear, clearWall, group, shell } from './exteriors/kit';
 import * as L from './exteriors/lakeview';
 import * as A from './exteriors/lincolnpark';
 import * as N from './exteriors/monuments';
+import { kostka, kostkaFront, kostkaTop } from './exteriors/kostka';
 import * as K from './exteriors/polish';
 import * as O from './exteriors/northside';
 import * as T from './exteriors/oldtown';
@@ -159,13 +160,14 @@ export function exteriors(g: Game) {
   for (const [x, z] of [[-1049.5, 1962.8], [-1789.5, 472.3]]) clear(g, x, z, 5, { furniture: false, cars: true }); // no trees or parked cars on the way to the church doors
   group(g, 'stmichael', 765, 842, 'chunk', H.stMichael);
   group(g, 'alphonsus', -1192, -1763, 'chunk', H.alphonsus);
-  group(g, 'kostka', -1009, 1559, 'chunk', K.kostka);
+  group(g, 'kostka', -1009, 1559, 'chunk', kostka);
+  group(g, 'kostkafront', -1036, 1559, 'chunk', kostkaFront);
   group(g, 'trinity', -1084, 1964, 'chunk', K.trinity);
   group(g, 'orthodox', -2638, 1996, 'chunk', K.orthodox);
   group(g, 'angels', -1832, 472, 'chunk', angels);
   group(g, 'angelsfront', -1804, 472, 'chunk', angelsFront);
   // Spires and domes show from much further away than that.
-  const far = H.steeples(); K.polishSteeples(far); angelsTop(far); W6.crown(far);
+  const far = H.steeples(); K.polishSteeples(far); angelsTop(far); kostkaTop(far); W6.crown(far);
   const s = shell(far);
   s.castShadow = false; s.name = 'steeples';
   g.stage.scene.add(s);
