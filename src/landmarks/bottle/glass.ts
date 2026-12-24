@@ -133,7 +133,7 @@ export function shade(k = 1) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6, uniforms: { uNight: U.uNight, uK: { value: k } },
     vertexShader: 'varying vec2 q; void main() { q = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: 'uniform float uNight, uK; varying vec2 q; void main() { float r = 1.0 - dot(q, q); if (r <= 0.0) discard; gl_FragColor = vec4(0.10, 0.07, 0.03, uK * min(0.62, r * r * 1.05) * (1.0 - 0.45 * uNight)); }' }));
-  m.name = 'shade';
+  m.name = 'shade'; (m.material as THREE.Material).userData.own = true;
   return m;
 }
 
