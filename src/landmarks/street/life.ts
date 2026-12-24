@@ -5,13 +5,13 @@ import { U } from '../../render/materials';
 import type { Prism } from '../../world/collision';
 import { CARS, PAINT } from '../../world/palette';
 import { Fleet, RIDER } from './cars';
-import { CLOSED, shutIn, type Shut } from './closed';
+import { BARS, CLOSED, shutIn, type Shut } from './closed';
 import { cold, report } from './cold';
 import { BIKE, FAST, Net, THROUGH, WALK, at, type BusStop } from './net';
 import { pave } from './plates';
 import { gantries, NameSigns } from './signs';
 import { BUS, CYCLE, SEDAN, SUV, TAXI, Traffic, VAN, type Car, type Obstacle } from './traffic';
-import { FAR, Walkers, type You } from './walkers';
+import { FAR, IN_THE_WAY, Walkers, type You } from './walkers';
 
 /** Cars live within REACH metres of the player, on fast roads within WIDE metres, and are gone EDGE metres farther out. */
 const REACH = 330, WIDE = 470, EDGE = 48;
@@ -231,7 +231,7 @@ export class StreetLife {
       calls.push({ b, hx: (spot[0] - ax) / d, hz: (spot[1] - az) / d });
     }
     F2.wait(P.x, P.z, U.uTime.value, calls, (x, z) => this.jumped || this.hidden(x, g.world.surface(x, z).y, z));
-    this.walkers!.posts = g.locals.list.filter((l) => Math.abs(l.x - P.x) < FAR && Math.abs(l.z - P.z) < FAR && g.locals.figure(l));
+    this.walkers!.posts = [...g.locals.list.filter((l) => Math.abs(l.x - P.x) < FAR && Math.abs(l.z - P.z) < FAR && g.locals.figure(l)), ...IN_THE_WAY];
   }
 
   /** Streets, bicycles, or 2 for fast roads. */
@@ -368,6 +368,7 @@ export class StreetLife {
       for (const f of v.def.off) { const [x, z] = v.forward(f); put(x, v.y, z, v.def.r, v.vx, v.vz, true, left, left ? 0 : 3.4); } // room to swing out, should the player get off here
     }
     if (G.walking || v?.def.kind === 'pack') put(P.x, P.y, P.z, 0.36, P.vx, P.vz, true);
+    for (const [x, y, z, r] of BARS) put(x, y, z, r, 0, 0, false);
     for (const w of this.walkers!.all) if (this.walkers!.crossing(w)) put(w.p.x, w.p.y, w.p.z, 0.3, w.vx, w.vz, false);
   }
 

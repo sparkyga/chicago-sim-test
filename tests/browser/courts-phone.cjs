@@ -94,7 +94,7 @@ const { open, suite } = require('./lib.cjs');
     t.ok(sent && sent.aim > 2 && sent.z > 0.8 && sent.load > 0.4, `${side}: held with the stick to the right, the ball goes there ${JSON.stringify(sent)}`);
     bad.push(await layout());
     await tap('.pads button', 'Stop'); await adv(0.5);
-    t.ok(await run(() => !sim.game.act && sim.stage.camera.near === 0.12 && [...document.querySelectorAll('.pads button')].some((e) => e.textContent.trim() === 'Jump')), `${side}: Stop goes back to walking`);
+    t.ok(await run(() => !sim.game.act && sim.stage.camera.near === 0.12 && [...document.querySelectorAll('.pads button')].some((e) => e.textContent.trim() === 'Jump')), `${side}: Stop goes back to walking (${await run(() => JSON.stringify([sim.game.act?.title, sim.stage.camera.near, [...document.querySelectorAll('.pads button')].map((e) => e.textContent.trim()).join()]))})`);
     // A regular: the question with its answers, the card at the end, and its two buttons.
     r = await run(async () => { const h = sim.game.locals.list.find((l) => l.id === 'irene'); await sim.teleport(h.x, h.z, 0); sim.advance(1.4); window.T = court('courts:29').tennis; window.Y = court('courts:29').court; const c = Y.mate.spot, [x, z] = c.world(1.1, c.side * (c.w + 0.3)); stand(x, z, 0); sim.advance(0.4); return document.querySelector('.prompt')?.textContent; });
     await tap('.prompt'); await adv(0.1);

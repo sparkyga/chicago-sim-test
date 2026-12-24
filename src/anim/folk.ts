@@ -95,7 +95,7 @@ function face(S: Skin) {
 /** Things some of them wear. */
 function options(S: Skin, F: Field, T: Weigh, near: boolean) {
   const at = J.head, w = stiff(at), n = near ? 10 : 4, on = (k: number, part: 'head' | 'torso', f: (D: Shape) => void, weigh: Weigh, joint = -1) => { const D = new Shape(); f(D); S.zone = k; S.shape(D, part, weigh, joint); S.zone = 0; };
-  on(ON.cap, 'head', (D) => { D.ball(-0.006, 0.125, 0, 0.127, 0.135, 0.12, n, W, ACC, 0.05, 1); D.box(0.152, 0.137, 0, 0.12, 0.012, 0.15, W, ACC, near ? '' : 'kblr'); }, w, at);
+  on(ON.cap, 'head', (D) => { D.ball(-0.006, 0.125, 0, 0.127, 0.135, 0.12, n, W, ACC, 0.05, 1); D.box(0.152, 0.137, 0, 0.12, 0.012, 0.15, W, ACC, near ? '' : 'kblrf'); }, w, at);
   on(ON.longHair, 'head', (D) => D.tube([[-0.045, 0.14, 0], [-0.072, 0.0, 0], [-0.08, -0.13, 0]], [[0.108, 0.08], [0.112, 0.055], [0.088, 0.03]], near ? 8 : 4, W, HAIR), ([, Y]) => [at, 1 - 0.5 * soft(BIND[at][1], BIND[at][1] - 0.13, Y)], at);
   on(ON.beanie, 'head', (D) => { D.ball(-0.008, 0.125, 0, 0.134, 0.16, 0.124, n, W, ACC, 0.08, 1); if (near) D.ball(-0.008, 0.292, 0, 0.034, 0.034, 0.034, 4, W, ACC); }, w, at);
   on(ON.backpack, 'torso', (D) => { D.at(0, HIPS, 0); D.box(-0.185, 0.29, 0, 0.14, 0.4, 0.27, W, ACC, near ? 'f' : 'fb'); if (near) for (const s of [1, -1]) for (const [a, b] of [[0.16, 0.3], [0.3, 0.42]]) { const p = (y: number, d: number) => surface(F, y, s * (0.72 - 0.1 * y) + d, 0.008); D.quad(p(a, s * 0.14), p(a, -s * 0.14), p(b, -s * 0.14), p(b, s * 0.14), W, ACC, true); } }, stiff(J.chest));
@@ -107,7 +107,7 @@ function options(S: Skin, F: Field, T: Weigh, near: boolean) {
   on(ON.vest, 'torso', (D) => { D.at(0, HIPS, 0); const c = near ? 12 : 6, Y = near ? [-0.035, 0.13, 0.29, 0.45] : [-0.03, 0.42]; for (let j = 1; j < Y.length; j++) for (let i = 0; i < c; i++) { const p = (y: number, e: number) => surface(F, y, (e / c) * TAU, near ? 0.013 : 0.03); D.quad(p(Y[j - 1], i + 1), p(Y[j - 1], i), p(Y[j], i), p(Y[j], i + 1), W, ACC); } }, T);
   on(ON.apron, 'torso', (D) => { D.at(0, HIPS, 0); const Y = near ? [-0.36, -0.24, -0.12, 0, 0.14, 0.36] : [-0.36, 0, 0.36], x = (y: number) => 0.012 + (y > -0.04 ? surface(F, max(y, -0.04), 0)[0] : 0.134 + 0.02 * (-y)); for (let j = 1; j < Y.length; j++) { const h = (y: number) => (y > 0.1 ? 0.1 : 0.145); for (const s of near ? [1, 0] : [2]) { const [a, b] = s === 2 ? [1, -1] : s ? [1, 0] : [0, -1], q = (y: number, u: number): V3 => [x(y) - 0.02 * Math.abs(u), y, u * h(y)]; D.quad(q(Y[j - 1], a), q(Y[j - 1], b), q(Y[j], b), q(Y[j], a), W, ACC, near); } } }, (p) => (p[1] > HIPS + 0.005 ? T(p) : flap(p, 0.95 * soft(0.02, -0.12, p[1] - HIPS))));
   if (near) on(ON.tray, 'torso', (D) => { D.at(0, HIPS, 0); D.box(0.4, 0.13, 0, 0.36, 0.03, 0.52, 0xb9bcbf); for (let i = 0; i < 6; i++) D.box(0.3 + (i % 2) * 0.18, 0.19, -0.17 + Math.floor(i / 2) * 0.17, 0.08, 0.1, 0.08, i % 3 ? 0xf3e3b0 : 0xd8432f); }, stiff(J.chest));
-  on(ON.bag, 'torso', (D) => { D.box(0.01, -0.33, 0.01, 0.25, 0.3, 0.09, W, ACC, near ? '' : 'b'); if (near) for (const s of [1, -1]) D.beam([s * 0.06, -0.18, 0.01], [s * 0.02, -0.075, 0], 0.012, W, ACC); }, stiff(J.handL), J.handL);
+  on(ON.bag, 'torso', (D) => { D.box(0.01, -0.33, 0.01, 0.25, 0.3, 0.09, W, ACC, near ? '' : 'bt'); if (near) for (const s of [1, -1]) D.beam([s * 0.06, -0.18, 0.01], [s * 0.02, -0.075, 0], 0.012, W, ACC); }, stiff(J.handL), J.handL);
 }
 function flap(p: V3, w: number): Weight {
   const a = Math.abs(Math.atan2(p[2], p[0])) / PI, k = p[2] >= 0 ? 'R' : 'L';
@@ -130,7 +130,7 @@ export function distant() {
     S.piece('torso', W, SKIN, () => { const R = S.bands([A(0.48, 0.031, [ha, 0.4]), A(0.63, 0.029, [J[`fingers${X}`], 1])]); S.lid(R[1], arm(k, 0.65), [ha, 1]); });
     S.piece('torso', W, LOW, () => { S.bands([L(0, 0.084, [th, 0.35]), L(0.28, 0.074, [th, 1])]); });
     S.piece('torso', W, SHIN, () => { S.bands([L(0.28, 0.074, [th, 1]), L(0.43, 0.062, [sh, 0.5]), L(0.86, 0.055, [sh, 1])]); });
-    const D = new Shape(); D.box(0.05, -0.035, 0, 0.27, 0.08, 0.105, SHOE, 0, 'b'); S.flip = false; shoed(S, () => S.shape(D, 'footR', stiff(ft), ft));
+    const D = new Shape(); D.box(0.05, -0.035, 0, 0.27, 0.08, 0.105, SHOE); S.flip = false; shoed(S, () => S.shape(D, 'footR', stiff(ft), ft));
   }
   const at = J.head, w = stiff(at), D = new Shape();
   D.ball(0.004, 0.08, 0, 0.112, 0.14, 0.1, 6, W, SKIN); D.ball(-0.016, 0.112, 0, 0.12, 0.15, 0.113, 6, W, HAIR, 0.22, 1); D.box(-0.06, 0.08, 0, 0.1, 0.13, 0.19, W, HAIR, 'tbf');

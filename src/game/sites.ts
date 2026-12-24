@@ -25,6 +25,8 @@ export interface Site {
    *  which is what the outside of a building needs: the far view shows a plain box until then. */
   r: number | 'chunk';
   build: () => Built;
+  /** Only to look at, such as grass: nothing in it stands in anybody's way. */
+  soft?: boolean;
 }
 
 /** Stand-ins farther away than this keep nobody waiting: what is missing there is hardly seen. */
@@ -45,10 +47,12 @@ export class Sites {
 
   constructor(private world: World, private scene: THREE.Object3D, private rooms: Rooms) {}
 
-  /** Everything near the point has been built, or cannot be built yet because its ground is out of reach. */
-  ready(x: number, z: number) {
-    return !this.warming.size && this.list.every((s) => {
+  /** Everything near the point has been built, or cannot be built yet because its ground is out of reach. With `near` only what may stand in somebody's
+   *  way counts: solid things within so many metres. */
+  ready(x: number, z: number, near = 0) {
+    return (near > 0 || !this.warming.size) && this.list.every((s) => {
       const b = this.live.get(s.id), u = s.x - x, v = s.z - z, d = Math.sqrt(u * u + v * v);
+      if (near && (s.soft || d > near)) return true;
       return b ? d > NEAR || !b.waits?.() : this.broken.has(s.id) || (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : d >= s.r || !this.world.isReady(s.x, s.z, 30));
     });
   }

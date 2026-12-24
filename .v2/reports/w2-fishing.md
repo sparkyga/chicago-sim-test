@@ -56,9 +56,14 @@ Hammering the button earns 0 in all three ways.
 - Sounds drawn into memory (`hear.cjs`), loudest 50 ms: a bite -32 dB, the strike -34, a line that snaps -34, the drag at full run -30, a footstep of the game -40, the bell of the buoy -20 at 12 m and -28 at 120 m. The strike and the snap were as quiet as a footstep before.
 - Drawing: harbor and ice 5 to 10 draw calls and at most 5,638 triangles (limit 12 and 25,000), the smelt 10 and 10,500. In the browser a hole costs 0.02 to 0.17 ms a frame more than standing beside it.
 - Looked at from the player's camera: noon, sunset, 6 pm in December, sunrise, night; phone upright and sideways; controller; every move as a strip.
-- Trial merge with `origin/claude/v2-free` (docks, ladders, lake depth) at `a10915e`, from my state just before the races and the seaplane came in: one small conflict (imports in `scenes.mjs`), and `ice`, `fishing`, `fishing-winter` and `shores` pass on the result. The common branch of today and `v2-free` do clash in `boats.ts`, `game.ts` and `garage.ts`; that is not about fishing.
+- The new docks, ladders and lake depth of "free" are part of this state; all places still fit.
 
-Final state, after the merge with races, seaplane and tester: type check clean, data tests 7 of 7, all 51 headless suites pass (new: `angling`, `shores`, `fishing-winter`, `meetfishing`, `ice`), and in the browser `fishing`, `fishing-gear`, `fishing-odds`, `fishing-ice` (new), `stones`, `phone`, `pad`, `ui` and `sound`, 213 checks.
+Last state, common branch at `738c4e14` plus this report: type check clean, data tests 14 of 14. Headless `fishing`, `fishing-winter`, `meetfishing`, `shores`, `angling`, `ice`, `slips`, `tinker` and `hoops` pass. In the browser `fishing`, `fishing-gear`, `fishing-odds`, `fishing-ice`, `stones`, `phone`, `pad`, `ui`, `sound` pass, 218 checks. New suites of mine: `angling`, `shores`, `fishing-winter`, `meetfishing`, `ice`, `fishing-ice`.
+
+All 94 headless suites ran once on `fe3d0276`, the state that was merged at 07:36: 86 passed. Of the other eight, `benches`, `meet`, `meet-shows`, `meetfishing`, `tinker` and `wardrobe` pass since the common branch repaired them, `hoops` failed by chance. Two suites fail today, and neither is about fishing:
+
+- `hawk`, 2 of 43: nobody jumps over parked cars.
+- `stones`, 1 of 19: in the new map data one cell of the pier's edge at the hook is lake, x 2440.0 to 2440.5, z 568.5 to 569.0, right in front of the pile. Whoever takes a step ahead there swims. Either the cell gets its ground back or the pile moves by a meter.
 
 Faults that only showed up late, all fixed and with a check of their own:
 
@@ -67,7 +72,7 @@ Faults that only showed up late, all fixed and with a check of their own:
 - In first person on the ice, looking back showed an empty collar.
 - A boat in the slip that freezes lay with its bow against the ice (found by the tester). It now gets a place with 16 m of free way ahead.
 
-Older checks I changed, because the behaviour changed: `fishing.sim`, `slips.sim` and `fishing.cjs` stand at the edge now; `fishing-gear.cjs` allows 10 draw calls instead of 8 (the tackle box); `ice.sim` gives a jet ski two seconds to stop sliding.
+Older checks I changed, because the behaviour changed: `fishing.sim`, `slips.sim`, `tinker.sim` and `fishing.cjs` stand at the edge now; `fishing-gear.cjs` allows 10 draw calls instead of 8 (the tackle box); `ice.sim` gives a jet ski two seconds to stop sliding.
 
 ## What is wrong or approximate (for `LOG.md`)
 
@@ -83,7 +88,7 @@ Older checks I changed, because the behaviour changed: `fishing.sim`, `slips.sim
 ## What others must know
 
 - `card(g).show({ …, strip })` in `src/ui/card.ts`: an element as wide as the card, beside the existing `art`.
-- `behead(avatar, on, turned)` and `eyes(body, out)` in `fishing/acting.ts`: first person with the own arms, for any act that places the camera itself.
+- `Act.view` may also return `'all'`: nothing of the figure is drawn, only its shadow. `inside(turned)` in `fishing/acting.ts` says `'own'` or `'all'` by the angle between view and body, `eyes(body, out)` where the eyes of a pose are. For any act in first person that sits, kneels or bends down.
 - `M.LAMP` glows in the same near-white whatever color it gets. For a lantern that stays warm use `M.SIGN`, for a lit window `M.WINDOW`.
 - `fishing-winter.sim.mjs` now checks that no two games, places or people share an id.
 - Another derby board is a line in `BOARDS` (`derby.ts`), another open hole a line in `OPEN` (`icefield.ts`), another known place a line in `KNOWN` (`odds.ts`) and in `spotAt` (`places.ts`).

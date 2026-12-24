@@ -10,7 +10,7 @@ import { boardAt } from './outfield';
 export type FaceName = 'board' | 'left' | 'right' | 'strip';
 type Painter = (c: CanvasRenderingContext2D, w: number, h: number) => void;
 /** Pixels of each face. The scoreboard has 58 to the metre. */
-export const FACE_SIZE: Record<FaceName, P2> = { board: [1280, 480], left: [1024, 448], right: [640, 232], strip: [640, 64] };
+export const FACE_SIZE: Record<FaceName, P2> = { board: [1280, 480], left: [1024, 448], right: [640, 232], strip: [768, 128] };
 const live = new Map<FaceName, { c: CanvasRenderingContext2D; t: THREE.CanvasTexture }>();
 
 export function repaint(n: FaceName) { const f = live.get(n); if (!f) return; f.c.save(); PAINT_FACE[n](f.c, ...FACE_SIZE[n]); f.c.restore(); f.t.needsUpdate = true; }
@@ -80,13 +80,14 @@ const rightScreen: Painter = (c, w, h) => {
   sky(c, w, h, '#2b6b52', '#17324f');
   text(c, 'ALL GATES ARE OPEN', w / 2, h * 0.3, 60, '#ffffff', w * 0.9, 800); text(c, 'WALK UP, SIT DOWN, STAY A WHILE', w / 2, h * 0.58, 30, '#ffe08a', w * 0.9, 600); text(c, NEWS.line || '1060 WEST ADDISON', w / 2, h * 0.82, 26, '#cfe6da', w * 0.9, 600);
 };
-/** Lines that take turns on the strip under the marquee. Others may add to them. */
-export const MESSAGES: (() => string)[] = [() => 'WELCOME TO WRIGLEY FIELD', () => 'THE GATES ARE OPEN', () => NEWS.line];
+/** Lines that take turns on the letter board of the marquee. Others may add to them. A long one is broken in two. */
+export const MESSAGES: (() => string)[] = [() => 'WELCOME TO WRIGLEY FIELD', () => 'ALL GATES ARE OPEN  WALK RIGHT IN', () => NEWS.line];
 let turn = 0;
 const strip: Painter = (c, w, h) => {
-  const list = MESSAGES.map((f) => f()).filter(Boolean), s = list[turn % list.length] ?? '';
-  c.fillStyle = '#15110d'; c.fillRect(0, 0, w, h); text(c, s.toUpperCase(), w / 2, h / 2, 46, '#ffb62e', w * 0.94, 700);
-  c.fillStyle = 'rgba(12,9,7,0.55)'; for (let x = 0; x < w; x += 5) c.fillRect(x, 0, 1.6, h); for (let y = 0; y < h; y += 5) c.fillRect(0, y, w, 1.6);
+  const list = MESSAGES.map((f) => f()).filter(Boolean), s = (list[turn % list.length] ?? '').toUpperCase(), cut = s.length > 14 ? [...s.matchAll(/, |  | /g)].map((m) => m.index).sort((a, b) => Math.abs(a - s.length / 2) - (s[a] === ',' ? 6 : s[a + 1] === ' ' ? 6 : 0) - Math.abs(b - s.length / 2) + (s[b] === ',' ? 6 : s[b + 1] === ' ' ? 6 : 0))[0] : undefined, rows = cut ? [s.slice(0, cut), s.slice(cut + 1).trim()] : [s];
+  c.fillStyle = '#100e0c'; c.fillRect(0, 0, w, h);
+  rows.forEach((t, i) => { c.fillStyle = '#f7f4ec'; c.textAlign = 'center'; c.textBaseline = 'middle'; let px = rows.length > 1 ? (i ? 46 : 58) : 84; c.font = `800 ${px}px Overpass, Arial, sans-serif`; px *= Math.min(1, (w * 0.93) / c.measureText(t).width); c.font = `800 ${px}px Overpass, Arial, sans-serif`; c.fillText(t, w / 2, h * (rows.length > 1 ? (i ? 0.75 : 0.32) : 0.53)); });
+  c.fillStyle = 'rgba(10,8,7,0.35)'; for (let x = 0; x < w; x += 4) c.fillRect(x, 0, 1, h); for (let y = 0; y < h; y += 4) c.fillRect(0, y, w, 1);
 };
 export const PAINT_FACE: Record<FaceName, Painter> = { board, left: leftScreen, right: rightScreen, strip };
 /** Next line on the strip. */
