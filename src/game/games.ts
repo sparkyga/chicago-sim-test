@@ -17,9 +17,15 @@ export interface Pastime {
   spots?: { name: string; x: number; z: number; look?: [number, number] }[];
   /** Results for bronze, silver and gold. */
   medals?: [number, number, number];
+  /** A fourth one for very few, the dark medal with the skyline. Nobody hears of it before reaching it. */
+  top?: number;
+  /** One more number for the journal, such as a record from before the rules changed: "best turn 12". */
+  also?: () => string;
 }
 
 const FIRST = 20, RECORD = 10, PER_DAY = 3;
+/** XP for a medal, once each: bronze, silver, gold, and the dark one. The same as in the races. */
+const MEDAL = [0, 30, 50, 80, 100], METAL = ['', 'Bronze', 'Silver', 'Gold', 'The dark medal'];
 
 /** Best results and the little XP that goes with them. */
 export class Games {
@@ -29,10 +35,10 @@ export class Games {
   add(...p: Pastime[]) { this.list.push(...p); }
   best(id: string): number | undefined { return this.store.data.best[id]; }
   rounds(id: string) { return this.store.data.counts[`rounds:${id}`] ?? 0; }
-  /** Medal for the best result: 0 none, 1 bronze, 2 silver, 3 gold. */
-  medal(id: string, value = this.best(id)) { const p = this.list.find((q) => q.id === id); return value === undefined || !p?.medals ? 0 : p.medals.filter((m) => (p.low ? value <= m : value >= m)).length; }
+  /** Medal for the best result: 0 none, 1 bronze, 2 silver, 3 gold, 4 the dark one. */
+  medal(id: string, value = this.best(id)) { const p = this.list.find((q) => q.id === id); return value === undefined || !p?.medals ? 0 : [...p.medals, ...(p.top === undefined ? [] : [p.top])].filter((m) => (p.low ? value <= m : value >= m)).length; }
 
-  /** Call once at the end of a round. XP for the very first round and for a new best, a few times a day at most.
+  /** Call once at the end of a round. XP for the very first round, for each medal once, and for a new best, a few times a day at most.
    *  Returns true for a new best. */
   result(id: string, value: number): boolean {
     const p = this.list.find((q) => q.id === id)!, d = this.store.data, was = d.best[id], n = this.rounds(id), record = value > 0 && (was === undefined || (p.low ? value < was : value > was));
@@ -44,6 +50,9 @@ export class Games {
       const day = Math.floor(Date.now() / 86400000), k = `paid:${id}`, paid = Math.floor((d.counts[k] ?? 0) / 10) === day ? (d.counts[k] ?? 0) % 10 : 0;
       if (paid < PER_DAY) { d.counts[k] = day * 10 + paid + 1; this.progress.gain(RECORD, `New best: ${p.say(value)}`); } else this.hud.say(`New best: ${p.say(value)}`);
     }
+    // Every medal is paid once, also those that an older best had earned before there were any.
+    const m = this.medal(id), k = `medal:${id}`, had = d.counts[k] ?? 0;
+    if (m > had) { d.counts[k] = m; this.progress.gain(MEDAL.slice(had + 1, m + 1).reduce((a, b) => a + b, 0), `${METAL[m]}: ${p.name.toLowerCase()}`); }
     if (record) this.progress.check(); // clothes that a best result unlocks
     return record;
   }

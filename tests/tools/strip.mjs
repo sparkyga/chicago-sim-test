@@ -10,6 +10,7 @@
 //   pose:{ hip: ... }       a Pose, or a function of the time that gives one: "pose:(t) => ({ ...stand(), lean: 0.1 * t })"
 //   body:code               code that turns the bones of a Body (src/anim/rig.ts); runs every frame with b, t, dt, B, rig, X. The module of --with may export
 //                           title(code), length(code) and things(b, code, t): objects in the frame of the figure, such as what the hands hold
+//   move:THROW              a move made of key poses (src/anim/keys.ts) that the module given with --with exports, with whatever is in the hand; --from and --to count from its first key
 //   js:code                 code that runs every frame with A (an Avatar), t, dt, X
 //   game:setup;;each        the whole game without drawing: `setup` runs once and gets s from tests/sim/boot.mjs, `each` before every frame gets t, dt, s
 // Options:

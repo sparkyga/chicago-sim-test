@@ -50,14 +50,14 @@ class Audio {
     return g;
   }
 
-  /** One note, for places that bring their own sounds: frequency, loudness, length in seconds, wave shape, start, attack, end frequency. */
-  tone(f: number, level: number, decay: number, type: OscillatorType = 'sine', at = 0, attack = 0.005, to = f) {
+  /** One note, for places that bring their own sounds: frequency, loudness, length in seconds, wave shape, start, attack, end frequency; and the only band of it that gets through (frequency, sharpness), as from a small radio. */
+  tone(f: number, level: number, decay: number, type: OscillatorType = 'sine', at = 0, attack = 0.005, to = f, band?: readonly [number, number]) {
     if (!this.ctx) return;
     const o = this.ctx.createOscillator(), t = this.ctx.currentTime + at;
     o.type = type;
     o.frequency.setValueAtTime(f, t);
     if (to !== f) o.frequency.exponentialRampToValueAtTime(to, t + attack + decay);
-    o.connect(this.env(level, attack, decay, at));
+    if (band) { const b = this.ctx.createBiquadFilter(); b.type = 'bandpass'; [b.frequency.value, b.Q.value] = band; o.connect(b).connect(this.env(level, attack, decay, at)); } else o.connect(this.env(level, attack, decay, at));
     o.start(t);
     o.stop(t + attack + decay + 0.05);
   }

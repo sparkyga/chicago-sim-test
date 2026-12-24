@@ -18,6 +18,8 @@ export interface Motion {
   sample(t: number, b: Pick<Body, 'hips' | 'q'>): void;
   /** How far the figure has come since the start: x forward, z to the right, turn to the left. Missing when it stays where it is. */
   root?(t: number, out: Float32Array | number[]): void;
+  /** After `sample`: how far the right and the left hand are closed, for moves that say so. */
+  readonly grips?: readonly [number, number];
 }
 
 const F = N * 4;

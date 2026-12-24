@@ -57,6 +57,20 @@ const kinds = {
     let t = 0, go = 0;
     return { name: X.title?.(s) ?? 'body', length: X.length?.(s) ?? 2, get go() { return go; }, step(dt) { const r = f(b, t, dt, B, rig, X, F); b.solve(); if (typeof r === 'number') go = r; t += dt; }, shot() { if (D) D.place(b); else F.set(b); const T = triangles((D ?? F).root); for (const o of X.things?.(b, s, t) ?? []) triangles(o, undefined, T); /* what the hands hold */ return { T, J: bones(b) }; } };
   },
+  /** A move made of key poses that the module given with --with exports, such as THROW. Times are those of the keys. A dark ball shows `ball`, a stick `tool`. */
+  move(id) {
+    const m = X[id]; if (!m?.sample) { console.log(`No move called ${id}. There are: ${Object.keys(X).filter((k) => X[k]?.sample).join(', ')}`); process.exit(1); }
+    const b = new Body(), F = new Figure(), G = new THREE.Group(), mat = new THREE.MeshLambertMaterial({ color: 0x2b3034 }), ball = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), mat), rod = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.012, 0.9, 6).translate(0, 0.45, 0), mat), up = new THREE.Vector3(0, 1, 0), d = new THREE.Vector3();
+    F.dress(look); G.add(ball, rod);
+    let t = 0;
+    return { name: `move:${id}, ${(m.from ?? 0).toFixed(2)} to ${(m.to ?? m.length).toFixed(2)} s`, length: m.length, go: 0, off: m.from ?? 0, step(dt) { t += dt; }, shot() {
+      m.sample(t, b); b.solve(); for (const i of [0, 1]) fingers(F.bend, i, m.grips?.[i] ?? 0.3); F.set(b);
+      const T = triangles(F.root); ball.visible = !!m.ball; rod.visible = !!m.tool;
+      if (m.ball) ball.position.fromArray(m.ball); if (m.tool) { rod.position.fromArray(b.p, B.handR * 3); rod.quaternion.setFromUnitVectors(up, d.fromArray(m.tool).normalize()); }
+      G.updateMatrixWorld(true); for (const o of [ball, rod]) if (o.visible) triangles(o, undefined, T);
+      return { T, J: bones(b) };
+    } };
+  },
   mode: (s) => filmed(s, opt),
   async game(s, name = 'game') {
     const { boot } = await import('./boot.mjs'), start = typeof s === 'function' ? s : null, [setup, each] = start ? [] : s.split(';;'), run = start ?? new Function('s', `return (async () => { ${setup} })()`);
@@ -153,7 +167,7 @@ async function main() {
         C.clear();
         if (opt.trail) trail(cell, 0);
         C.mesh(s.T, eye, cell);
-        C.text(cell.x0 + 4, y0 + 3, c ? s.t.toFixed(2) : `${side} ${s.t.toFixed(2)}`, [150, 148, 140]);
+        { const at = (s.t + (f.S.off ?? 0)).toFixed(2); C.text(cell.x0 + 4, y0 + 3, c ? at : `${side} ${at}`, [150, 148, 140]); }
       });
     });
     curves.forEach((name, r) => {

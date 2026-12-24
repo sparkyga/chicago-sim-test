@@ -3,7 +3,7 @@ import type { World } from '../../../world/world';
 import { inCut, inField, isDirt } from '../ground';
 import { BASKET } from '../outfield';
 import { FENCE, FOUL, POLES, diamondY, fieldY, toHome, type P3 } from '../plan';
-import { DIRT, GRASS, R, SEATS, SNOW, STREET, deflect, type Ball, type Ground, type Surroundings } from './flight';
+import { DIRT, GRASS, R, SEATS, SNOW, STREET, deflect, type Ball, type Ground, type Surroundings } from '../../baseball/flight';
 
 /** The ballpark as a ball meets it: ivy, basket, brick, seats, and the streets beyond.
  *  On the field everything comes from the plan, so a forecast costs little and always agrees with the ball. */

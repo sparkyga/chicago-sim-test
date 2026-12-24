@@ -1,4 +1,4 @@
-import { launch, MPH, type Ball } from './flight';
+import { launch, MPH, type Ball } from '../../baseball/flight';
 import { AIM, fieldY, fromHome } from '../plan';
 
 /** Pitches, and what a swing makes of them. Only numbers in here. Places are given from the back tip of home plate:
