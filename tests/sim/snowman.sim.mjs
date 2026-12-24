@@ -67,6 +67,7 @@ const A = S.PAIRS[0][0], Z = S.PAIRS[0][1];
 }
 { // --------------------------------------------------- lost, thaw, menu, next week, night
   await load(); s.run(9); const before = dist(); s.run(6); t.ok(before > 60 && dist() < 27, `ten seconds after a jump it is there (${dist().toFixed(0)} m)`);
+  { const no = []; for (const foot of ['first', 'third']) for (const p of [[-1880, -640], [400, -100], [1230, -60], [1560, 640], [-300, 420]]) { s.store.data.camera.foot = foot; await s.go(...p); await load(); s.run(11.5); if (dist() > 30) no.push(`${p} ${foot}`); } s.store.data.camera.foot = 'first'; t.ok(!no.length, `and so it is after a jump to ten other places${no.length ? `, but not at ${no.join('; ')}` : ''}`); }
   input.active = false; const h = { ...S.here }; for (let i = 0; i < 60; i++) s.frame(); input.active = true; t.ok(h.x === S.here.x, 'a menu stops it');
   P.yaw = Math.atan2(S.here.x - P.x, S.here.z - P.z); c.snowCover = 0; s.run(8); t.ok(S.heap && S.stage === 3, 'in a thaw it gets smaller and sits down'); const at0 = [S.here.x, S.here.z]; walk(6, P.yaw); t.ok(S.here && Math.hypot(S.here.x - at0[0], S.here.z - at0[1]) < 0.1, 'and stays there');
   c.snowCover = 0.9; s.run(1); t.ok(!S.heap, 'until it snows again'); c.time = new Date('2026-01-28T22:00:00-06:00'); await load(); walk(6, P.yaw); s.run(0.3); t.ok(dist() < 22, `then it comes along, also a week later and at night (${dist().toFixed(0)} m)`); c.time = new Date('2026-01-20T14:00:00-06:00');

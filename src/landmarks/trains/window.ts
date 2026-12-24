@@ -83,7 +83,7 @@ export class WindowSeat {
   }
   private get moves() { return this.rules.plays && !this.rules.done && this.mistK > 0.45 && !this.auto && !!this.cold; }
   private get mistK() { return this.mist?.k ?? 0; }
-  takes(c: string) { return /^Digit[1-9]$/.test(c) && this.seated(this.ride.trip); }
+  takes(c: string) { return /^Digit[1-9]$/.test(c) && this.seated(this.ride.trip) && this.moves; }
 
   /** Before the ride looks at the keys. True while the hands are busy here: then nobody stands up. */
   input(dt: number, t: Trip): boolean {

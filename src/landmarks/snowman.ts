@@ -56,7 +56,7 @@ export function snowman(g: Game) {
   };
   const hide = () => { here = null; on = perch = null; seat = -1; if (body) body.root.visible = false; trail?.hide(); };
 
-  let look = 0, unseen = 9, fresh = false, stood = 0, tick = 0, lost = 0, moved = 0, last = [0, 0], shuffle = 0, going = 0, gazed = 0, passing = -1, said = 0, done = 0, melt = 0;
+  let look = 0, unseen = 9, fresh = false, stood = 0, tick = 0, lost = 0, search = 0, moved = 0, last = [0, 0], shuffle = 0, going = 0, gazed = 0, passing = -1, said = 0, done = 0, melt = 0;
   const hello = (first: boolean) => { g.hud.line('', first ? 'It says nothing. It is a snowman.' : 'It says nothing. It looks familiar.', 3.4); audio.play('step-snow', 0.25); };
   /** The noise it makes: something heavy and round, pushed through snow in short goes. */
   const krrsh = (level: number) => { const L = level * (0.85 + random() * 0.3); audio.hiss(520 + random() * 120, 0.7, 0.42 * L, 0.24, 0, 0.09, 'bandpass', 900); audio.hiss(1500 + random() * 300, 1.1, 0.17 * L, 0.22, 0.03, 0.10, 'bandpass', 2300); audio.hiss(170, 0.8, 0.3 * L, 0.10, 0.24, 0.02, 'lowpass'); };
@@ -120,7 +120,7 @@ export function snowman(g: Game) {
     const far = !here || hypot(here.x - P.x, here.z - P.z) > 70;
     if (!far || !free() || !P.grounded) { lost = 0; return; }
     if ((lost += dt) < 10) return;
-    if ((tick -= dt) > 0) return; tick = 0.4;
+    if ((search -= dt) > 0) return; search = 0.4;
     const s = crumbs.behind(g, 13, 24) ?? around(g, 12, 24); if (!s) return;
     lost = 0; goes(s, { k: 0.93, trail: false, as: stage() === COMES && num('looks') >= 2 ? 'card' : 'stand' });
   };

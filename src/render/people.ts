@@ -131,7 +131,7 @@ function walking(name: string): Reel {
   return r;
 }
 /** The recording that comes closest to how somebody walks. */
-const gaitOf = (style: string, v: number) => (v > 3.7 ? 'fast' : v > 2.15 ? 'jog' : style !== 'plain' ? style : v < 1.12 ? 'walk10' : 'walk13');
+const gaitOf = (style: string, v: number) => (v > 3.7 ? 'fast' : v > 2.15 ? 'jog' : style !== 'plain' && style !== 'cold' /* the same legs, only the shoulders are up */ ? style : v < 1.12 ? 'walk10' : 'walk13');
 
 /** Ways to walk, handed out among passers-by. Whoever has gray hair and takes it slowly walks like an old person. */
 const WAYS = ['plain', 'plain', 'plain', 'plain', 'stroll', 'jaunty', 'heavy', 'plain', 'hurried', 'plain', 'tired', 'plain'];
