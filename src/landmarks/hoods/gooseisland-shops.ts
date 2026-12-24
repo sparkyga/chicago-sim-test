@@ -1,15 +1,19 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
-import { each, glaze, volume, win } from '../exteriors/facade';
+import { each, glaze, mine, volume, win } from '../exteriors/facade';
 import { box, write, type Kit } from '../exteriors/kit';
 import { flat, type XZ } from '../exteriors/roofs';
+import { apron } from './gooseisland-river';
 import { ring4 } from './gooseisland-theatre';
+import { ironFence, parkSign, playground, theatreMarquee } from './parts';
 
 /** Offices and shops between Fullerton and the canal that people know by one thing: white fins that wave along the river, a marquee, a painted wall, a bar with glass blocks. */
 const CUT = M.CONCRETE, B = M.BRICK, G = M.GLOSS, IRON = 0x2a2c2e;
 
 /** 1515 W Webster, SOM 2018, after photographs: two bars of glass, four storeys, with a glass hall between them, and round every floor a white fin whose edge swings out and in. */
+const OFFICE: XZ[] = [[-1419.5, -142.1], [-1361.2, -56.4], [-1337.3, -73.2], [-1331.9, -65.4], [-1315.3, -76.5], [-1373.4, -161.8], [-1398.5, -144.9], [-1403.8, -152.8]];
 export function webster1515(k: Kit) {
+  apron(k, OFFICE, 11); // first, because every new place moves the drawing frame
   const p = k.wall(-1419.5, -142.14, -1361.15, -56.43, 3.75), FLOORS = [4.3, 7.75, 11.2, 14.65], WHITE = 0xe8eaeb, UNDER = 0xa3a9ae, bars: [XZ[], number][] = [[ring4(-18.4, -1.5, -50.3, 50.3), 0], [ring4(-47.4, -30.4, -59.9, 40.8), 2.1]];
   const fin = (D: Shape, l: number, y: number, ph: number, long: boolean) => {
     const n = Math.max(6, Math.round(l / 2.6)), at = (i: number): [number, number] => { const t = i / n; return [1.5 - (long ? 1.15 : 0.6) * Math.sin(Math.PI * t) ** 2 * (0.55 + 0.45 * Math.sin(t * (long ? 11 : 5) + ph)), -l / 2 + l * t + (i ? (i === n ? 1.5 : 0) : -1.5)]; };
@@ -19,7 +23,6 @@ export function webster1515(k: Kit) {
     volume(p, ring, -1.5, 14.9, 0x38444c, M.GLASS, { parapet: 0.1, roof: WHITE }); const s = ring.map(([x, z]): XZ => [x + (x > (b ? -39 : -10) ? -2 : 2), z + (z > 0 ? -2 : 2)]); flat(p.draw, s, 14.95, 0x87904f, M.MOWN);
     each(p, ring, (D, l, i) => { D.box(0.05, -0.2, 0, 0.12, 1.4, l, 0x83888b, CUT, 'k'); FLOORS.forEach((y, f) => { fin(D, l, y, ph + f * 1.9 + i, l > 40); glaze(D, 0.05, f ? FLOORS[f - 1] + 0.5 : 0.5, y - 0.6, -l / 2, l / 2, Math.round(l / 1.55), 1, { glass: 0x5b7079, bar: 0x8b959a, lit: 0.3, seed: b * 9 + f * 3 + i }); }); });
   });
-  p.floor(-30.4, -60, -18.4, -47, 0.12, 0xb9b4a8, CUT, 1.8); p.floor(-30.4, 38.5, -18.4, 50, 0.12, 0xb9b4a8, CUT, 1.8);
   // The hall: higher than the bars, braced with crossed bars behind its glass.
   const hall = ring4(-30.4, -18.4, -47, 38.5); volume(p, hall, -1.5, 17.2, 0x46565e, M.GLASS, { parapet: 0.3, roof: 0xb9bcbc });
   each(p, hall, (D, l, i) => { if (l > 20) return; glaze(D, 0.05, 0.2, 17, -l / 2, l / 2, 7, 9, { glass: 0x5b7079, bar: 0x707a80, lit: 0.45, seed: 40 + i }); for (let f = 0; f < 4; f++) for (const s of [1, -1]) D.beam([0.12, 0.4 + f * 4.1, s * l * 0.46], [0.12, 4.5 + f * 4.1, -s * l * 0.46], 0.16, 0xd4d8d9, G); });
@@ -63,4 +66,34 @@ export function halstedStore(k: Kit) {
     for (let i = 0; i < 17; i++) { const x = w * (0.03 + i * 0.06), y = h * (0.93 - (i % 3) * 0.035), r = w * (0.026 + (i % 2) * 0.008); c.strokeStyle = '#2f7a4f'; c.lineWidth = w * 0.006; c.beginPath(); c.moveTo(x, y); c.lineTo(x, h); c.stroke(); c.fillStyle = ['#e4508b', '#f5f0e2', '#f2c53d', '#8f55b5'][i % 4]; for (let j = 0; j < 6; j++) { const a = (j / 6) * Math.PI * 2; c.beginPath(); c.arc(x + Math.cos(a) * r * 0.6, y + Math.sin(a) * r * 0.6, r * 0.5, 0, 7); c.fill(); } c.fillStyle = '#e08a2a'; c.beginPath(); c.arc(x, y, r * 0.35, 0, 7); c.fill(); }
   }, 0.1, 8.3, 0, { px: 26 });
   p.board(9, 2.4, (c, w, h) => { box(c, 0, 0, w, h, '#2a2d33'); box(c, 0, h * 0.84, w, h * 0.16, '#e3b02f'); write(c, 'Self storage', w / 2, h * 0.45, w * 0.84, h * 0.6, '#f3f1ea', { font: 'Arial, sans-serif', weight: 700 }); }, 0.12, 18.2, 0, { px: 40 });
+}
+
+/** Webster Place on Clybourn: a low floor of mauve panels with a glass corner, over it a tall storey of cream panels that is cut off at the tip, windows in dark frames, and
+ *  iron pyramids on the corners of the roof; the way into the cinema is on Webster Avenue. */
+const PLACE: XZ[] = [[-1298.9, -158.8], [-1266.3, -111.6], [-1276.2, -104.6], [-1270.3, -95.9], [-1263.9, -95.9], [-1263.9, -91], [-1163.5, -91.7], [-1119.5, -92.9], [-1162.6, -134.9], [-1265.2, -134], [-1265.1, -135.5], [-1263.4, -137.3], [-1263.6, -157.8], [-1252, -158], [-1252, -164.3], [-1248.2, -164.2], [-1248.1, -169.2], [-1297.8, -169.1], [-1297.5, -159.8]];
+export function websterPlace(k: Kit) {
+  const p = k.at(-1131, -96, 0, 4.5), D0 = p.draw, CREAM = 0xcdbf9c, PILE = 0xb9a988, MAUVE = 0x99837d, low = mine(p, PLACE), up = mine(p, [...PLACE.slice(0, 7), [-1136.5, -92.4], [-1131.7, -104.8], ...PLACE.slice(8)] as XZ[]), y0 = 5.4, y1 = 13.2;
+  volume(p, up, y0, y1, CREAM, CUT, { parapet: 0.7, roof: 0xb5b1a8 });
+  each(p, up, (D, l, i) => {
+    if (l < 3) return; D.box(0.08, y1 - 0.2, 0, 0.3, 0.4, l + 0.1, PILE, CUT, 'k'); D.box(0.05, 11.1, 0, 0.1, 0.18, l, PILE, 0, 'k'); const n = Math.max(1, Math.round(l / 6.2)), w = l / n; for (let j = 0; j <= n; j++) D.box(0.07, (y0 + y1) / 2, -l / 2 + j * w, 0.14, y1 - y0, 0.55, PILE, CUT, 'ktb');
+    if (i === 7) { // the cut corner, with the name
+      for (const s of [1, -1]) { win(D, 0.06, 6.6, s * 4.6, 2.2, 3.8, { cols: 3, rows: 4, frame: IRON, trim: PILE, lit: true }); D.box(0.1, 12, s * 4.6, 0.12, 1.5, 1.5, 0x6f6b5e, 0, 'k'); for (const e of [1, -1]) D.beam([0.18, 11.4, s * 4.6 - e * 0.6], [0.18, 12.6, s * 4.6 + e * 0.6], 0.07, IRON); } win(D, 0.06, 6.6, 0, 4.6, 2.6, { cols: 5, rows: 2, frame: IRON, trim: PILE, lit: true }); D.quad([0.75, 9.1, 2.5], [0.75, 9.1, -2.5], [0.06, 9.9, -2.5], [0.06, 9.9, 2.5], 0x2f7a55, M.FABRIC, true);
+      p.board(6.2, 0.95, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'WEBSTER PLACE', w / 2, h / 2, w * 0.96, h * 0.8, '#2f5a48', { font: 'Georgia, serif', weight: 700 }); }, 0.14, 12.05, 0, { on: true, cut: true });
+    } else if (i === 8 || (i === 6 && l > 20)) for (let j = 0; j < (i === 8 ? n : 1); j++) { const z = i === 8 ? l / 2 - (j + 0.5) * w : -l / 2 + w / 2; win(D, 0.06, 6.5, z, w - 1.9, 3.7, { cols: 4, rows: 3, frame: IRON, trim: PILE, lit: j % 2 === 0 }); }
+  });
+  // The corner: posts, glass, a band of panels round it.
+  each(p, low, (D, l, i) => { if (i === 6 || i === 7) { const s = i === 6 ? 1 : -1, z = (d: number) => s * (-l / 2 + d); D.box(0.1, 4.55, 0, 0.2, 2.3, l, MAUVE, CUT, 'k'); D.box(0.16, 3.4, 0, 0.32, 0.14, l, 0x6e5e5a, 0, 'k'); D.box(0.16, 5.62, 0, 0.4, 0.16, l + 0.2, 0x857069, CUT, 'k'); for (let y = 4.1; y < 5.5; y += 0.7) D.quad([0.215, y, l / 2], [0.215, y, -l / 2], [0.215, y + 0.03, -l / 2], [0.215, y + 0.03, l / 2], 0x7d6963);
+    for (let j = 0; j < (i === 7 ? 9 : 3); j++) { const a = z(0.6 + j * 6), b = z(5.6 + j * 6); if (i === 7 || j < 2) glaze(D, 0.08, 0.35, 3.3, Math.min(a, b), Math.max(a, b), 4, 2, { glass: 0x5d6d72, bar: IRON, lit: 0.7, seed: j + i }); D.box(0.12, 1.6, z(0.2 + j * 6), 0.24, 3.5, 0.45, IRON, 0, 'k'); } } });
+  for (const [x, z] of [[-1137.8, -93.6], [-1133.2, -105.2]]) { const [u, , v] = p.local(x, 0, z), t = [u, y1 + 2, v]; for (const [a, b] of [[-1.3, -1.3], [1.3, -1.3], [1.3, 1.3], [-1.3, 1.3]]) { D0.beam([u + a, y1, v + b], t, 0.09, 0xd9d6cc, G); D0.beam([u + a, y1 + 0.05, v + b], [u - b, y1 + 0.05, v + a], 0.08, 0xd9d6cc, G); D0.beam([u + a / 2, y1 + 1, v + b / 2], [u - b / 2, y1 + 1, v + a / 2], 0.06, 0xd9d6cc, G); } D0.ball(u, y1 + 2.1, v, 0.14, 0.2, 0.14, 5, 0xd9d6cc); }
+}
+export function websterCinema(k: Kit) { const p = k.wall(-1248.1, -169.2, -1297.8, -169.1); p.draw.box(0.08, 1.8, 8, 0.16, 3.4, 9, IRON, 0, 'kb'); glaze(p.draw, 0.17, 0.1, 3.4, 3.7, 12.3, 6, 1, { glass: 0x5d6d72, bar: 0x8b8f90, lit: 1, seed: 2 }); theatreMarquee(p, { z: 8, w: 9, name: 'WEBSTER PLACE', lines: ['ELEVEN SCREENS', 'MATINEE AT NOON'], body: 0x3b4a5a, css: '#3b4a5a' }); }
+
+/** Clover Park: a play frame in green, blue and yellow with flat fir trees on its poles, on wood chips; a pit for gaga ball; two baskets on a slab; an iron fence to the street. */
+export function cloverPark(k: Kit) {
+  const GREEN = 0x55a545, BLUE = 0x2c69b8, YEL = 0xdcc33c, CHIP = 0x7d5a3e; parkSign(k.at(-1108.6, -240.2, 0), { name: 'CLOVER PARK' }); ironFence(k, [[-1106.9, -219.6], [-1107.4, -254.9]], { gates: [[-1107.1, -236.6]], h: 1.2 });
+  { const p = k.at(-1119.4, -247.6, 0.015); playground(p, { size: 2, w: 20.5, d: 12, seed: 1, ground: CHIP, tint: [GREEN, BLUE, BLUE, YEL] }); const D = p.draw; for (const [x, z, h] of [[-8.8, -4.6, 4.6], [-7.2, 4.8, 5.2], [8.6, 4.6, 4.4]]) { const y = p.under(x, z); D.cyl(x, z, y - 0.2, y + h, 0.07, 0.07, 6, GREEN, G); p.post(x, z, 0.09, y - 0.2, y + 3); for (let i = 0; i < 3; i++) for (const t of [[1, 0], [0, 1]]) { const w = 0.62 - i * 0.14, b = y + h - 0.2 + i * 0.4; D.quad([x - t[0] * w, b, z - t[1] * w], [x + t[0] * w, b, z + t[1] * w], [x, b + 0.75, z], [x, b + 0.75, z], i % 2 ? 0x2a6f8e : 0x2f7f63, 0, true); } } }
+  { const p = k.at(-1136.5, -240.5), D = p.draw, r = 3.1, y = (x: number, z: number) => p.under(x, z); for (let i = 0; i < 8; i++) { if (i === 6) continue; const a = (i / 8) * Math.PI * 2 + Math.PI / 8, b = a + Math.PI / 4, A = [Math.cos(a) * r, Math.sin(a) * r], B = [Math.cos(b) * r, Math.sin(b) * r], g = Math.min(y(A[0], A[1]), y(B[0], B[1])); for (let j = 0; j < 3; j++) D.beam([A[0], g + 0.14 + j * 0.24, A[1]], [B[0], g + 0.14 + j * 0.24, B[1]], 0.2, j % 2 ? BLUE : 0xa98a62, 0); D.box(A[0], g + 0.35, A[1], 0.16, 0.9, 0.16, 0x7a6248, 0, 'b'); p.fence(A[0], A[1], B[0], B[1], g - 0.2, g + 0.8); } }
+  { const p = k.at(-1132, -225.2, 0.015), D = p.draw, W = 18, d = 8.4, n = 6, q = (x: number, z: number, h: number) => [x, p.under(x, z) + h, z]; for (let i = 0; i < n; i++) for (const s of [-1, 0]) { const x0 = -W / 2 + (W * i) / n, x1 = x0 + W / n, z0 = (s * d) / 2, z1 = z0 + d / 2; D.quad(q(x0, z1, 0.05), q(x1, z1, 0.05), q(x1, z0, 0.05), q(x0, z0, 0.05), 0x8d8c88, CUT); }
+    for (const [x0, x1, z0, z1] of [[-8.6, 8.6, -4, -3.9], [-8.6, 8.6, 3.9, 4], [-8.6, -8.5, -4, 4], [8.5, 8.6, -4, 4], [-0.05, 0.05, -4, 4], [-4.6, -4.5, -1.8, 1.8], [4.5, 4.6, -1.8, 1.8]]) { const m = x1 - x0 > 4 ? 6 : 1; for (let i = 0; i < m; i++) { const a = x0 + ((x1 - x0) * i) / m, b = x0 + ((x1 - x0) * (i + 1)) / m; D.quad(q(a, z1, 0.065), q(b, z1, 0.065), q(b, z0, 0.065), q(a, z0, 0.065), 0xe6e2d2); } }
+    for (const s of [1, -1]) { const y = p.under(s * 8.9, 0); D.cyl(s * 8.9, 0, y - 0.2, y + 3.3, 0.09, 0.08, 8, 0x8d9497, G); p.post(s * 8.9, 0, 0.12, y - 0.2, y + 3); D.beam([s * 8.9, y + 3.2, 0], [s * 8, y + 3.3, 0], 0.09, 0x8d9497, G); D.box(s * 7.95, y + 3.35, 0, 0.05, 1, 1.6, 0xe9e8e2); D.tube(Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return [s * 7.66 + Math.cos(a) * 0.23, y + 3.05, Math.sin(a) * 0.23]; }), Array(13).fill(0.02), 4, 0xd1552c, G, false); } }
 }

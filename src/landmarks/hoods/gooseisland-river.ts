@@ -1,5 +1,5 @@
 import { M } from '../../game/art';
-import { heap } from '../exteriors/works';
+import { C } from '../../world/classes';
 import { box, write, type Kit, type Place } from '../exteriors/kit';
 import { glaze } from '../exteriors/facade';
 import { stage, type XZ } from '../exteriors/roofs';
@@ -51,8 +51,18 @@ function blocks(k: Kit, L: number[], h = 2.4) {
   for (let i = 0; i + 3 < L.length; i += 2) { const a = [L[i], L[i + 1]], b = [L[i + 2], L[i + 3]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), p = k.at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(a[1] - b[1], b[0] - a[0])), D = p.draw, rows = Math.round(h / 0.8), n = Math.max(1, Math.round(l / 1.6)); for (let r = 0; r < rows; r++) for (let j = 0; j < n; j++) D.box(-l / 2 + ((j + 0.5) * l) / n, r * 0.8 + 0.3, 0, l / n - 0.04, 0.78, 0.8, (r + j) % 3 ? 0xb4aea1 : 0xa29d92, CUT, r < rows - 1 ? 'b' : ''); D.box(0, -0.6, 0, l, 1.1, 0.78, 0xa29d92, CUT, 'tb'); p.block([[-l / 2, -0.4], [l / 2, -0.4], [l / 2, 0.4], [-l / 2, 0.4]], -1, rows * 0.8 - 0.1); }
 }
 
+/** Loose stone as it falls from a belt: a round top, slopes of one angle, a soft foot. One can walk up it. Few and wide faces, because narrow ones go from afar and leave holes. */
+function heap(k: Kit, x: number, z: number, rx: number, rz: number, h: number, color: number, a = 0, seed = 1) {
+  const p = k.at(x, z, a), D = p.draw, n = 10, R = [1.06, 0.74, 0.32], Y = [0, 0.34, 0.9], V = R.map((r, i) => Array.from({ length: n }, (_, j): [number, number, number] => { const b = (j / n) * Math.PI * 2, q = r * (1 + 0.05 * Math.sin(b * 3 + seed) + 0.03 * Math.sin(b * 5 + seed * 2)), X = Math.cos(b) * rx * q, Z = Math.sin(b) * rz * q; return [X, i ? h * Y[i] : p.under(X, Z) - 0.12, Z]; })), w = (q: [number, number, number]) => p.world(...q);
+  for (let i = 0; i < 2; i++) for (let j = 0; j < n; j++) { const e = (j + 1) % n, A = V[i][j], B = V[i][e], c = V[i + 1][e], d = V[i + 1][j]; D.quad(B, A, d, c, color, M.ROCK); p.floors.quad(w(A), w(B), w(c), w(d), 0.4, C.DIRT); }
+  // The top is a low roof of five wide faces.
+  const t = V[2], u: [number, number, number] = [rx * 0.1, h, 0], v: [number, number, number] = [-rx * 0.1, h, 0]; for (const f of [[t[1], t[9], u], [t[4], t[1], u, v], [t[6], t[4], v], [t[9], t[6], v, u]]) { const q = f as [number, number, number][]; D.quad(q[0], q[1], q[2], q[3] ?? q[2], color, M.ROCK); p.floors.quad(w(q[0]), w(q[1]), w(q[2]), w(q[3] ?? q[2]), 0.4, C.DIRT); }
+  for (const [a, b, c] of [[1, 0, 9], [4, 3, 2], [4, 2, 1], [6, 5, 4], [9, 8, 7], [9, 7, 6]]) { D.tri(t[a], t[b], t[c], color, M.ROCK); p.floors.tri3(w(t[a]), w(t[b]), w(t[c]), 0.4, C.DIRT); }
+}
+
 /** The stone yard under the Halsted bridge: pale gravel in rows of cones along the wall, and the long belt that throws them up. */
 export function yard32(k: Kit) {
+  piles(k, [[166, 2468.4], [107, 2454], [47.6, 2439.5], [27.9, 2425.9], [15.4, 2412.1]]);
   const line: XZ[] = [[22, 2432], [42, 2447.5], [66, 2456], [90, 2461.5], [114, 2467], [138, 2472.6], [156, 2477]];
   line.forEach(([x, z], i) => { const a = i < 2 ? -0.66 : -0.24; heap(k, x, z, 8.5, 6.4, 5.4, i % 2 ? 0xccc6b6 : 0xd3cdbd, a, i * 3 + 1); if (i > 1) { heap(k, x - 10.5, z + 6.5, 9, 6.6, 6.4, 0xc8c2b1, a, i * 5 + 2); if (i % 2) heap(k, x + 3, z + 12, 8.5, 6.2, 5.6, 0xd0cab9, a, i * 2); } });
   belt(k, [108, 2492], [20, 2462], 0.8, 13.5, 0x5a4136, 1, 4, 1.9); belt(k, [-4, 2478], [24, 2464], 1, 11.5, 0x35302d, 0.8, 2);
@@ -67,4 +77,23 @@ export function ogdenYard(k: Kit) {
   belt(k, [-97.6, 2337.3], [-107.6, 2347], 1, 8.5, 0xa9aeb0, 0.6, 1, 1); belt(k, [-98.3, 2367.2], [-122.5, 2347.4], 1, 12, 0xa9aeb0, 0.6, 2, 1); belt(k, [-114.8, 2332.3], [-133.1, 2317.4], 1, 10, 0xa9aeb0, 0.6, 1, 1);
   // The tower: two round bins on a frame, a cone under each, a house on top.
   { const p = k.at(-126.5, 2344, 0.7), D = p.draw, c = 0xd8d6cc; for (const u of [-2.6, 2.6]) { D.cyl(u, 0, 6.2, 15, 2.35, 2.35, 16, c, M.CORRUGATED); D.cyl(u, 0, 3.6, 6.2, 0.5, 2.35, 16, 0xb9b8b0); D.cyl(u, 0, 15, 16, 2.35, 0.7, 16, c); for (const [e, f] of [[-1.8, -1.8], [1.8, -1.8], [1.8, 1.8], [-1.8, 1.8]]) { D.beam([u + e, -0.4, f], [u + e, 7, f], 0.28, 0x6f7678, G); p.post(u + e, f, 0.2, -0.4, 4); } } D.box(0, 16.6, 0, 6.6, 1.8, 2.4, 0x9aa1a2, M.CORRUGATED); D.beam([-5.2, 0, 0.3], [-5.2, 16, 0.3], 0.06, 0xc9a53a); D.beam([-5.2, 0, -0.3], [-5.2, 16, -0.3], 0.06, 0xc9a53a); for (let y = 0.6; y < 16; y += 0.7) D.beam([-5.2, y, -0.3], [-5.2, y, 0.3], 0.045, 0xc9a53a); p.block([[-5, -2.4], [5, -2.4], [5, 2.4], [-5, 2.4]], 5, 16); }
+}
+
+/** Ground along the inside of an outline whose mapped house is gone: nothing lies under a house, and ours stands `d` metres further in. */
+export function apron(k: Kit, ring: XZ[], d: number, color = 0xb9b4a8) {
+  const p = k.at(ring[0][0], ring[0][1], 0, 0), D = p.draw, n = ring.length;
+  ring.forEach((a, i) => { const b = ring[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, m = Math.max(1, Math.round(l / 5)); // the inside lies to the left of the way round: (uz, -ux)
+    for (let j = 0; j < m; j++) { const at = (t: number, e: number): [number, number, number] => { const s = Math.max(0.3, Math.min(l - 0.3, t)), x = a[0] + ux * t + uz * e, z = a[1] + uz * t - ux * e; return [x, k.ground(a[0] + ux * s - uz * 0.7, a[1] + uz * s + ux * 0.7) - 0.02, z]; }, q = [at((l * j) / m, -0.15), at((l * j) / m, d), at((l * (j + 1)) / m, d), at((l * (j + 1)) / m, -0.15)] as const, f = (v: [number, number, number]) => p.local(...v); D.quad(f(q[3]), f(q[2]), f(q[1]), f(q[0]), color, CUT, true); p.floors.quad(q[0], q[1], q[2], q[3], 0.5); }
+  });
+}
+
+/** Rusty sheet piles along the yard, with a strip of level ground behind them. The top is low enough for a swimmer to climb. */
+function piles(k: Kit, L: XZ[], top = 2.35) {
+  for (let i = 0; i + 1 < L.length; i++) {
+    let [a, b] = [L[i], L[i + 1]]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l; if (k.ground(a[0] / 2 + b[0] / 2 + nx * 6, a[1] / 2 + b[1] / 2 + nz * 6) > k.ground(a[0] / 2 + b[0] / 2 - nx * 6, a[1] / 2 + b[1] / 2 - nz * 6)) [a, b] = [b, a]; // +x to the water
+    const ox = (-(b[1] - a[1]) / l) * 4.6, oz = ((b[0] - a[0]) / l) * 4.6, p = k.wall(a[0] + ox, a[1] + oz, b[0] + ox, b[1] + oz, 0), D = p.draw, n = Math.round(l / 1.7), w = l / n, c = [0xa9704f, 0x9a6246, 0xb57d59];
+    for (let j = 0; j < n; j++) { const z = -l / 2 + (j + 0.5) * w, o = j % 2 ? 0 : 0.42; D.quad([o, -0.8, z + w * 0.36], [o, -0.8, z - w * 0.36], [o, top, z - w * 0.36], [o, top, z + w * 0.36], c[(j * 7) % 3], G); D.quad([0.42 - o, -0.8, z + w * 0.64], [o, -0.8, z + w * 0.36], [o, top, z + w * 0.36], [0.42 - o, top, z + w * 0.64], 0x7a4c38, G, true); }
+    D.box(0.2, top - 0.12, 0, 0.8, 0.3, l + 0.2, 0x7d553f, G); p.block([[-0.4, -l / 2], [0.4, -l / 2], [0.4, l / 2], [-0.4, l / 2]], -1.5, top);
+    const m = Math.round(l / 6); for (let j = 0; j < m; j++) { const at = (t: number, x: number): [number, number, number] => { const z = l / 2 - (l * t) / m, y = x > -1 ? top : Math.max(top, p.under(x, z)) + 0.02; return [x, y, z]; }, q = [at(j, -0.3), at(j, -9.5), at(j + 1, -9.5), at(j + 1, -0.3)] as const; D.quad(q[3], q[2], q[1], q[0], 0xbdb6a5, M.ROCK, true); p.floors.quad(p.world(...q[0]), p.world(...q[1]), p.world(...q[2]), p.world(...q[3]), 0.5); }
+  }
 }
