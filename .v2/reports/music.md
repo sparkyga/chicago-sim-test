@@ -44,9 +44,10 @@ Pictures: `music-late-train.jpg`, `music-high-rise.jpg` and `music-right-on-red.
 
 ## How it was tested
 
+- **On the state that is handed in** (common branch at bc5ad064): `tsc`, data tests 15 of 15, all 33 scores without an error, headless `music` 49 of 49 and `records` 20 of 20, in the browser `music` 15 and 3, `sound` 8, `start` 15, `races` 26. What follows was run on the states before it; since then only songs, their tests and the reports changed here.
 - `music`, headless, 49 of 49 checks: a simulated day in many places (music 44 % of the time at "Often", 26 % "Now and then", 96 % "Always"), six hours in one place without running dry, half an hour of races, a real race from the flight over the start through a restart to the result card, midnight on December 24, halls, records, offline, Stop, Next, volume through zero.
 - `music`, in the browser, 15 and 3: a song really sounds, ducks, fades, pauses with the page hidden, and nothing is loaded when music is off.
-- The browser suites near it, on the common branch as of e14062df: `races` 26, `fishing` 34, `sound` 8, `start` 15, `ui` 25, `golf` 13, `range` 11, `lawn` 13, `murmur` 7, `wrigley` 23, all passed; `jobs` 13 of 15.
+- The browser suites near it, at e14062df: `races` 26, `fishing` 34, `sound` 8, `start` 15, `ui` 25, `golf` 13, `range` 11, `lawn` 13, `murmur` 7, `wrigley` 23, all passed; `jobs` 13 of 15.
 - All 82 headless suites ran on the state before that (444f462): 77 pass in one go. `green` failed once beside other work and passes alone, three times of three.
 - **What fails in the same words on the common branch without my work:** `benches`, `hall`, `hawk`, `tinker` (at 444f462), and in the browser `jobs`: "there is a real gap between two parked cars", "carried back on foot and put between the cars" (at e14062df).
 - `wrigley` in the browser is a matter of luck since e14062df, with and without my work: the page sometimes grows to 6 GB and is killed. It is the suite and not the game. While somebody plays, memory stays at 1.4 GB (two minutes measured), and with a pause after each check the suite passes with 3.5 GB: it runs thousands of frames in one go.
