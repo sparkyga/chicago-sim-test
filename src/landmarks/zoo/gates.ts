@@ -6,9 +6,9 @@ import type { P2 } from './life';
 import { apply, Body, rest } from './motion';
 import { Beast, COAT, freeze } from './rig';
 
-const BRICK = 0x8c5745, CAP = 0xc9bfa9, IRON = 0x2f3a36;
+const WALL = 0xc6bda9, CAP = 0xd6cebc, IRON = 0x2f3a36;
 
-/** Entrance across a path: two brick piers, an iron arch with a name on both sides, short walls beside them.
+/** Entrance across a path: two walls of split limestone, a branch of iron with leaves and birds with a name on both sides, short walls beside them.
  *  (nx, nz) points away from the zoo, `half` is half the width of the way through. */
 export function gate(k: Kit, x: number, z: number, nx: number, nz: number, half: number, name: string, crop: P2, wings = 2.6) {
   const S = k.S, l = Math.hypot(nx, nz), n: P2 = [nx / l, nz / l], r: P2 = [n[1], -n[0]], at = (u: number, v = 0): P2 => [x + r[0] * u + n[0] * v, z + r[1] * u + n[1] * v], lx = (p: P2): P2 => [p[0] - k.x0, p[1] - k.z0], a = Math.atan2(-r[1], r[0]);
@@ -16,20 +16,24 @@ export function gate(k: Kit, x: number, z: number, nx: number, nz: number, half:
   for (const s of [-1, 1]) {
     const u = s * (half + 0.36), p = at(u), y = k.y(...p), q = lx(p);
     S.at(q[0], 0, q[1], a);
-    S.box(0, (y + top) / 2 - 0.2, 0, 0.72, top - y + 0.4, 0.72, BRICK, M.BRICK, 'tb'); S.box(0, y + 0.18, 0, 0.84, 0.66, 0.84, CAP, M.STONE, 'b'); S.box(0, top + 0.07, 0, 0.9, 0.16, 0.9, CAP, M.STONE);
+    S.box(0, (y + top) / 2 - 0.2, 0, 0.72, top - y + 0.4, 0.72, WALL, M.STONE, 'tb'); S.box(0, y + 0.18, 0, 0.84, 0.66, 0.84, CAP, M.STONE, 'b'); S.box(0, top + 0.07, 0, 0.9, 0.16, 0.9, CAP, M.STONE);
     S.cyl(0, 0, top + 0.15, top + 0.3, 0.09, 0.07, 8, IRON); S.ball(0, top + 0.47, 0, 0.19, 0.21, 0.19, 9, 0xfff0d2, M.LAMP);
     S.at(0, 0, 0, 0);
     k.B.block([at(u - 0.36, -0.36), at(u + 0.36, -0.36), at(u + 0.36, 0.36), at(u - 0.36, 0.36)].map(lx), y - 0.5, top + 0.15);
     if (wings) { // low wall, stepped down at its end
       const e = s * (half + 0.72 + wings), m = at((u + s * 0.36 + e) / 2), ym = Math.min(k.y(...at(u)), k.y(...at(e))), g = lx(m);
-      S.at(g[0], 0, g[1], a); S.box(0, ym + 0.42, 0, wings, 1.5, 0.36, BRICK, M.BRICK, 'b'); S.box(0, ym + 1.22, 0, wings + 0.04, 0.12, 0.48, CAP, M.STONE); S.at(0, 0, 0, 0);
-      k.B.block([at(s * (half + 0.7), -0.2), at(e, -0.2), at(e, 0.2), at(s * (half + 0.7), 0.2)].map(lx), ym - 0.5, ym + 1.28);
+      S.at(g[0], 0, g[1], a); S.box(0, ym + 0.82, 0, wings, 2.3, 0.44, WALL, M.STONE, 'b'); S.box(0, ym + 2.02, 0, wings + 0.04, 0.12, 0.56, CAP, M.STONE); S.at(0, 0, 0, 0);
+      k.B.block([at(s * (half + 0.7), -0.2), at(e, -0.2), at(e, 0.2), at(s * (half + 0.7), 0.2)].map(lx), ym - 0.5, ym + 2.08);
+      // Courses of uneven stones, and planting at its foot.
+      S.at(g[0], 0, g[1], a); for (let c = 0; c < 6; c++) for (let j = 0; j < 4; j++) if ((c * 3 + j * 5) % 7 < 3) S.box(-wings / 2 + (wings * (j + 0.5)) / 4 + (c % 2 ? 0.12 : -0.1), ym + 0.12 + c * 0.33, 0, wings / 4 - 0.12, 0.27, 0.5, c % 2 ? 0xb5ab96 : 0xd2cab8, M.STONE); S.at(0, 0, 0, 0);
     }
   }
   // Arch of two bars with struts, and the board below it.
   const N = 12, bar = (rise: number, y0: number) => Array.from({ length: N + 1 }, (_, i) => { const t = i / N, p = at((t * 2 - 1) * (half + 0.1)); return k.p(p[0], y0 + rise * 4 * t * (1 - t), p[1]); }), A = bar(1.25, top - 0.25), B = bar(1.0, top - 0.55);
   S.tube(A, Array(N + 1).fill(0.055), 6, IRON); S.tube(B, Array(N + 1).fill(0.04), 6, IRON);
   for (let i = 1; i < N; i++) S.beam(A[i], B[i], 0.035, IRON);
+  for (let i = 0; i <= 26; i++) { const t = i / 26, p = at((t * 2 - 1) * (half + 0.1)), y = top - 0.4 + 1.12 * 4 * t * (1 - t), o = k.p(p[0], y + Math.sin(i * 2.3) * 0.22, p[1]); S.ball(o[0] + Math.sin(i * 5.1) * 0.1, o[1], o[2] + Math.cos(i * 4.3) * 0.1, 0.16, 0.05, 0.1, 5, i % 3 ? 0x3c5244 : 0x4a5f3e, M.GLOSS); }
+  for (const t of [0.24, 0.7]) { const p = at((t * 2 - 1) * (half + 0.1)), o = k.p(p[0], top - 0.16 + 5 * t * (1 - t), p[1]); S.ball(o[0], o[1], o[2], 0.17, 0.11, 0.1, 7, IRON, M.GLOSS); S.ball(o[0] + 0.15, o[1] + 0.11, o[2], 0.07, 0.07, 0.06, 6, IRON, M.GLOSS); }
   const w = half * 1.62, h = 0.6, y = top - 0.02, c = at(0);
   for (const s of [1, -1]) k.letters(c[0] + n[0] * 0.05 * s, y, c[1] + n[1] * 0.05 * s, n[0] * s, n[1] * s, w, name, true, h, crop);
   const e = (u: number, v: number) => { const p = at(u); return k.p(p[0], y + v, p[1]); };

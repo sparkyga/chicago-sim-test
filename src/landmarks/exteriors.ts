@@ -16,6 +16,7 @@ import * as P from './exteriors/parks';
 import * as S from './exteriors/statues';
 import { endWalls, UNDER } from './exteriors/trail';
 import * as W from './exteriors/west';
+import { zooHouses } from './exteriors/zoohouses';
 
 /** Signs, statues and small structures that make the places on the map recognisable from the street.
  *  Each group is one site of 150 to 250 m with two draw calls, plus one or two where something moves. */
@@ -94,6 +95,8 @@ export function exteriors(g: Game) {
   group(g, 'brauer', 1332, 97, 'chunk', Y.brauer);
   group(g, 'lilygate', 1386, -471, 150, A.lilyGate);
   group(g, 'clocktower', 730, -3547, 'chunk', A.clockTower);
+
+  zooHouses(g);
 
   // Old Town and the Gold Coast.
   for (const w of [[1253.4, 936, 1253.2, 915], [1257.6, 1054.7, 1257.5, 1047.7], [1573.9, 902.1, 1563.4, 879.5], [1744.8, 1443.4, 1744.4, 1418.9], [1948.4, 1085.5, 1948.6, 1067.4], [1779.5, 1541, 1779.7, 1557], [1974.7, 2121.5, 2011.2, 2121.1]]) clearWall(g, w[0], w[1], w[2], w[3], 6);
