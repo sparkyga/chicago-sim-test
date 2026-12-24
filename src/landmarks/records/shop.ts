@@ -113,7 +113,7 @@ export class Shop {
       extra, rooms: [{ x: rx, z: rz, a: -PI / 2, hx: D / 2 - 0.08, hz: W / 2 - 0.08, y0: B.y - 0.05, y1: B.y + 2.82, color: 0xffdca4, level: 0.72, keep: 0.42 }],
       update: (dt, dist) => {
         if (dist > 70) return;
-        if ((far -= dt) < 0 && clock.visible) { far = 0.25; const h = chicagoHour(g.stage.conditions.time), s = (g.stage.conditions.time.getTime() / 1000) % 60; [(h / 12) % 1, h % 1, Math.floor(s) / 60].forEach((k, i) => { hands.children[i].rotation.x = k * PI * 2; }); }
+        if ((far -= dt) < 0 && clock.visible) { far = 0.25; const h = chicagoHour(g.truth.time), s = (g.truth.time.getTime() / 1000) % 60; [(h / 12) % 1, h % 1, Math.floor(s) / 60].forEach((k, i) => { hands.children[i].rotation.x = k * PI * 2; }); }
         if (this.spins()) { seen.platter.uTurn.value -= dt * 3.4907; if (g.quests.has('records')) seen.looks.uTurn.value -= dt * 3.4907; }
       },
       dispose: () => { if (this.scene === seen) this.scene = null; },
