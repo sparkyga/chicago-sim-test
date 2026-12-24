@@ -60,7 +60,8 @@ What is left are agreements of four or five notes in another rhythm. I would let
 ## Tests
 On the state with the common branch as of `3bc0780`, which already holds an earlier state of this set (`d936685`):
 - `npx tsc --noEmit` clean, `tests/data.test.mjs` 10 of 10, all 32 scores without an error, headless suite `music` 44 of 44, `tests/browser/music.cjs` 18 of 18 in Chromium.
-- All headless suites are running while this is written; the result follows here.
+- All 96 headless suites: 83 pass, 13 do not (`airraces`, `benches`, `free`, `grounds`, `hall`, `halls`, `hawk`, `meet`, `meet-shows`, `meetfishing`, `river`, `tennis`, `tinker`). None of the checks that fail is about music, and outside `music/`, `public/music` and `src/core/songs` this tree is the same as the
+  common branch at that commit, so they come from there. I did not look further.
 - Four of the seven were rendered again from an empty cache with the merged studio and gave the same MP3 byte for byte.
 
 ## Approximate, for LOG.md
