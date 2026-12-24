@@ -32,7 +32,7 @@ export function sprint(g: Game) {
         // Put them on the path just short of the line, facing the right way.
         [P.x, P.z] = [START[0] - GO[0] * 5, START[1] - GO[1] * 5]; P.y = W.floor(P.x, P.z, P.y + 2).y; P.yaw = Math.atan2(-GO[0], -GO[1]); P.pitch = -0.05;
         if (g.garage.current?.def.id === 'bike') g.garage.retire(true);
-        if (g.garage.summon('bike')) { if (g.garage.current) g.garage.current.yaw = P.yaw; g.hud.say(`Cross the line to start. ${g.hud.touch ? 'Run' : 'Shift'} pedals harder.`, 5); }
+        if (g.garage.summon('bike')) { if (g.garage.current) g.garage.current.yaw = P.yaw; g.hud.say(`Cross the line to start. ${g.hud.how('Shift', 'Run')} pedals harder.`, 5); }
       } });
     }, dispose() { board = null; } });
   } });
@@ -67,7 +67,7 @@ export function sprint(g: Game) {
     if (R.current?.id === ID) R.stop();
     let t = 0, off = 0, lost = 0, prev: [number, number] = [g.player.x, g.player.z];
     const first = !g.quests.has(ID);
-    if (!R.start({ id: ID, name: NAME, tick(dt): Status | null {
+    if (!R.start({ id: ID, name: NAME, music: 'race', tick(dt): Status | null {
       const P = g.player, now: [number, number] = [P.x, P.z], on = g.garage.riding && g.garage.def!.id === 'bike', q = ROUTE.near(P.x, P.z), togo = ROUTE.length - q.s;
       t += dt;
       if (q.s > ROUTE.length - 40 && crossed(prev, now, END[0], END[1], IN, HALF + 3.5) === 1) {

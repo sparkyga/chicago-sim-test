@@ -63,7 +63,7 @@ const spot = [P.x, P.z], seat = () => ({ x: spot[0], y: W.surface(...spot).y, z:
   }
   cam.aspect = 16 / 9; await s.go(...spot); store.data.camera.foot = 'third';
   show(G, { ...seat(), length: 1e9, view: (_, c) => { lean(G, c, [spot[0], 6, spot[1] - 14], 4, 3, 1); return false; } }); s.run(2); t.ok(Math.abs(cam.fov - usual) < 0.1 && G.avatar.root.visible, 'behind the player the lens stays as it is, and one sees them sitting'); s.tap('KeyE');
-  store.data.camera.foot = 'first'; show(G, { ...seat(), length: 1e9 }); s.run(1); const hid = !G.avatar.root.visible && Math.hypot(cam.position.x - P.x, cam.position.y - P.eyeY, cam.position.z - P.z) < 0.01; s.tap('KeyV'); s.run(1); const out = G.avatar.root.visible && eye().distanceTo(new THREE.Vector3(P.x, P.eyeY, P.z)) > 1; t.ok(hid && out, 'V steps out of the sitter and back in');
+  store.data.camera.foot = 'first'; show(G, { ...seat(), length: 1e9 }); s.run(1); const hid = G.avatar.root.visible && G.avatar.hidden === 'own' && Math.hypot(cam.position.x - P.x, cam.position.y - P.eyeY, cam.position.z - P.z) < 0.01; s.tap('KeyV'); s.run(1); const out = G.avatar.root.visible && eye().distanceTo(new THREE.Vector3(P.x, P.eyeY, P.z)) > 1; t.ok(hid && out, 'V steps out of the sitter and back in');
   s.tap('KeyV'); s.tap('KeyE');
 }
 

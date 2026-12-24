@@ -8,8 +8,10 @@
 //   clip:walk               a recorded movement (src/anim/clips.ts)
 //   seat:bike               the rider of a vehicle (src/game/vehicles.ts)
 //   scene:bat               a moment from the game with the player in it, or scene:lorna, somebody who lives there: names in tests/sim/scenes.mjs
+//   ride:bike:start         a moment of a ride, with the vehicle: names in tests/sim/riding.mjs
 //   pose:{ hip: ... }       a Pose, or a function of the time that gives one: "pose:(t) => ({ ...stand(), lean: 0.1 * t })"
 //   body:code               code that turns the bones of a Body (src/anim/rig.ts); runs every frame with b, t, dt, B, rig, X
+//                           a function `things(b, code, t)` in the module given with --with may return objects to draw with it, such as a racket and a ball
 //   move:THROW              a move made of key poses (src/anim/keys.ts) that the module given with --with exports, with whatever is in the hand; --from and --to count from its first key
 //   js:code                 code that runs every frame with A (an Avatar), t, dt, X
 //   game:setup;;each        the whole game without drawing: `setup` runs once and gets s from tests/sim/boot.mjs, `each` before every frame gets t, dt, s

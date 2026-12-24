@@ -1,8 +1,8 @@
-import * as THREE from 'three';
 import { Shape } from '../world/build/shape';
 import { arm, shirt, shoes, surface, trousers, trunkWeight, type Cloth } from './body';
 import type { V3 } from './rig';
 import { around, BIND, type Field, HIPS, J, melt, onto, put, Skin, soft, SPREAD, stiff, type Weigh, type Weight } from './skin';
+import { hypot } from './quat';
 
 /** The body of everybody but the player: the same skeleton and the same shapes with fewer corners, in plain cloth. Colours are numbers that stand for skin, top,
  *  trousers, hair and one more; what only some of them wear carries the number of its place in WEAR and is folded away on the others. */
@@ -10,7 +10,7 @@ import { around, BIND, type Field, HIPS, J, melt, onto, put, Skin, soft, SPREAD,
 /** What a colour code stands for. The forearm is skin or, under a coat, sleeve; the shin is trouser leg or, with a skirt or shorts, skin. Shoes keep their own
  *  colour unless somebody goes barefoot. */
 export const CODE = { SKIN: 200, TOP: 201, LOW: 202, HAIR: 203, ACC: 204, FORE: 205, SHIN: 206, SHOE: 207 } as const;
-const W = 0xffffff, SHOE = 0x2a2a2c, { sin, cos, PI, min, max, hypot } = Math, TAU = PI * 2;
+const W = 0xffffff, SHOE = 0x2a2a2c, { sin, cos, PI, min, max } = Math, TAU = PI * 2;
 const { SKIN, TOP, LOW, HAIR, ACC, FORE, SHIN } = CODE;
 /** Places in WEAR, counted from 1. */
 const ON = { cap: 1, longHair: 2, backpack: 3, coat: 4, beanie: 5, apron: 6, tray: 7, bag: 8, skirt: 9, vest: 10 };
@@ -39,7 +39,7 @@ function shoed(S: Skin, f: () => void) { const a = S.n; f(); for (let i = a; i <
 
 /** The lower half of the trouser leg is drawn again in its own colour code, a hair outside. */
 function shins(S: Skin) {
-  const { pos, rig, idx, col } = S;
+  const { pos, idx, col } = S;
   // Corners below the thigh change their code. Those on the border are doubled, so the colour ends in a line.
   const low = (i: number) => col[i * 4 + 3] === LOW && pos[i * 3 + 1] < HIPS - 0.24, twin = new Map<number, number>();
   for (let t = 0; t < idx.length; t += 3) {
@@ -55,7 +55,6 @@ function shins(S: Skin) {
   }
   const top = new Set(twin.values());
   for (let i = 0; i < S.n; i++) if (col[i * 4 + 3] === LOW && (top.has(i) || pos[i * 3 + 1] < HIPS - 0.26)) col[i * 4 + 3] = SHIN;
-  void rig;
 }
 
 function hands(S: Skin) {
@@ -86,7 +85,7 @@ function face(S: Skin) {
     S.lid([...rows[0]].reverse(), headAt(onto(F, [0.012, 0.24, 0])), [at, 1]); S.lid(rows[4], headAt(onto(F, [0.012, -0.04, 0])), [at, 1]);
   });
   const D = new Shape();
-  D.ball(0.113, 0.084, 0, 0.019, 0.022, 0.014, 5, W, SKIN);
+  D.ball(0.113, 0.084, 0, 0.02, 0.023, 0.0145, 4, W, SKIN);
   for (const s of [1, -1]) { D.ball(-0.004, 0.086, s * 0.099, 0.018, 0.029, 0.01, 4, W, SKIN); D.box(0.0955, 0.112, s * 0.038, 0.014, 0.024, 0.017, 0x1f1a19, 0, 'k'); D.box(0.0985, 0.143, s * 0.04, 0.01, 0.007, 0.036, W, HAIR, 'k'); }
   D.quad([0.1075, 0.0335, 0.017], [0.1075, 0.0335, -0.017], [0.1075, 0.0385, -0.019], [0.1075, 0.0385, 0.019], 0x7d3f36);
   D.ball(-0.012, 0.112, 0, 0.117, 0.146, 0.11, 10, W, HAIR, 0.3, 1); D.ball(-0.046, 0.1, 0, 0.082, 0.112, 0.105, 6, W, HAIR, -0.68, 0.8);
@@ -98,17 +97,17 @@ function options(S: Skin, F: Field, T: Weigh, near: boolean) {
   const at = J.head, w = stiff(at), n = near ? 10 : 4, on = (k: number, part: 'head' | 'torso', f: (D: Shape) => void, weigh: Weigh, joint = -1) => { const D = new Shape(); f(D); S.zone = k; S.shape(D, part, weigh, joint); S.zone = 0; };
   on(ON.cap, 'head', (D) => { D.ball(-0.006, 0.125, 0, 0.127, 0.135, 0.12, n, W, ACC, 0.05, 1); D.box(0.152, 0.137, 0, 0.12, 0.012, 0.15, W, ACC, near ? '' : 'kblr'); }, w, at);
   on(ON.longHair, 'head', (D) => D.tube([[-0.045, 0.14, 0], [-0.072, 0.0, 0], [-0.08, -0.13, 0]], [[0.108, 0.08], [0.112, 0.055], [0.088, 0.03]], near ? 8 : 4, W, HAIR), ([, Y]) => [at, 1 - 0.5 * soft(BIND[at][1], BIND[at][1] - 0.13, Y)], at);
-  on(ON.beanie, 'head', (D) => { D.ball(-0.008, 0.125, 0, 0.125, 0.16, 0.118, n, W, ACC, 0.08, 1); if (near) D.ball(-0.008, 0.292, 0, 0.032, 0.032, 0.032, 5, W, ACC); }, w, at);
-  on(ON.backpack, 'torso', (D) => { D.at(0, HIPS, 0); D.box(-0.185, 0.29, 0, 0.14, 0.4, 0.27, W, ACC, near ? 'f' : ''); if (near) for (const s of [1, -1]) for (const [a, b] of [[0.16, 0.3], [0.3, 0.42]]) { const p = (y: number, d: number) => surface(F, y, s * (0.72 - 0.1 * y) + d, 0.008); D.quad(p(a, s * 0.14), p(a, -s * 0.14), p(b, -s * 0.14), p(b, s * 0.14), W, ACC, true); } }, stiff(J.chest));
+  on(ON.beanie, 'head', (D) => { D.ball(-0.008, 0.125, 0, 0.125, 0.16, 0.118, n, W, ACC, 0.08, 1); if (near) D.ball(-0.008, 0.292, 0, 0.034, 0.034, 0.034, 4, W, ACC); }, w, at);
+  on(ON.backpack, 'torso', (D) => { D.at(0, HIPS, 0); D.box(-0.185, 0.29, 0, 0.14, 0.4, 0.27, W, ACC, near ? 'f' : 'fb'); if (near) for (const s of [1, -1]) for (const [a, b] of [[0.16, 0.3], [0.3, 0.42]]) { const p = (y: number, d: number) => surface(F, y, s * (0.72 - 0.1 * y) + d, 0.008); D.quad(p(a, s * 0.14), p(a, -s * 0.14), p(b, -s * 0.14), p(b, s * 0.14), W, ACC, true); } }, stiff(J.chest));
   // A coat to the knees, a skirt: cloth that hangs from the waist.
   const hang = (R: [number, number, number][], code: number, loose: number) => S.piece('torso', W, code, () => { const c = near ? 12 : 4; S.bands(R.map(([y, a, b]) => S.ring(around(c, [-0.002, HIPS + y, 0], [1, 0, 0], [0, 0, 1], b, a, near ? 0 : PI / 4), (p) => (p[1] > HIPS + 0.005 ? T(p) : flap(p, loose * soft(0.02, -0.12, p[1] - HIPS)))))); });
   S.zone = ON.coat; hang(near ? [[0.44, 0.13, 0.088], [0.34, 0.188, 0.133], [0.13, 0.162, 0.125], [0, 0.17, 0.13], [-0.12, 0.192, 0.153], [-0.27, 0.212, 0.172], [-0.262, 0.196, 0.156]] : [[0.42, 0.23, 0.17], [0, 0.23, 0.18], [-0.27, 0.27, 0.21]], TOP, 0.9);
   S.zone = ON.skirt; hang(near ? [[0.03, 0.15, 0.112], [-0.05, 0.17, 0.133], [-0.17, 0.2, 0.166], [-0.34, 0.225, 0.194], [-0.33, 0.21, 0.18], [-0.15, 0.17, 0.13]] : [[0, 0.2, 0.15], [-0.34, 0.3, 0.26]], LOW, 1);
   S.zone = 0;
-  on(ON.vest, 'torso', (D) => { D.at(0, HIPS, 0); const c = near ? 12 : 6, Y = near ? [-0.035, 0.1, 0.22, 0.34, 0.45] : [-0.03, 0.42]; for (let j = 1; j < Y.length; j++) for (let i = 0; i < c; i++) { const p = (y: number, e: number) => surface(F, y, (e / c) * TAU, near ? 0.013 : 0.03); D.quad(p(Y[j - 1], i + 1), p(Y[j - 1], i), p(Y[j], i), p(Y[j], i + 1), W, ACC); } }, T);
+  on(ON.vest, 'torso', (D) => { D.at(0, HIPS, 0); const c = near ? 12 : 6, Y = near ? [-0.035, 0.13, 0.29, 0.45] : [-0.03, 0.42]; for (let j = 1; j < Y.length; j++) for (let i = 0; i < c; i++) { const p = (y: number, e: number) => surface(F, y, (e / c) * TAU, near ? 0.013 : 0.03); D.quad(p(Y[j - 1], i + 1), p(Y[j - 1], i), p(Y[j], i), p(Y[j], i + 1), W, ACC); } }, T);
   on(ON.apron, 'torso', (D) => { D.at(0, HIPS, 0); const Y = near ? [-0.36, -0.24, -0.12, 0, 0.14, 0.36] : [-0.36, 0, 0.36], x = (y: number) => 0.012 + (y > -0.04 ? surface(F, max(y, -0.04), 0)[0] : 0.134 + 0.02 * (-y)); for (let j = 1; j < Y.length; j++) { const h = (y: number) => (y > 0.1 ? 0.1 : 0.145); for (const s of near ? [1, 0] : [2]) { const [a, b] = s === 2 ? [1, -1] : s ? [1, 0] : [0, -1], q = (y: number, u: number): V3 => [x(y) - 0.02 * Math.abs(u), y, u * h(y)]; D.quad(q(Y[j - 1], a), q(Y[j - 1], b), q(Y[j], b), q(Y[j], a), W, ACC, near); } } }, (p) => (p[1] > HIPS + 0.005 ? T(p) : flap(p, 0.95 * soft(0.02, -0.12, p[1] - HIPS))));
   if (near) on(ON.tray, 'torso', (D) => { D.at(0, HIPS, 0); D.box(0.4, 0.13, 0, 0.36, 0.03, 0.52, 0xb9bcbf); for (let i = 0; i < 6; i++) D.box(0.3 + (i % 2) * 0.18, 0.19, -0.17 + Math.floor(i / 2) * 0.17, 0.08, 0.1, 0.08, i % 3 ? 0xf3e3b0 : 0xd8432f); }, stiff(J.chest));
-  on(ON.bag, 'torso', (D) => { D.box(0.01, -0.33, 0.01, 0.25, 0.3, 0.09, W, ACC); if (near) for (const s of [1, -1]) D.beam([s * 0.06, -0.18, 0.01], [s * 0.02, -0.075, 0], 0.012, W, ACC); }, stiff(J.handL), J.handL);
+  on(ON.bag, 'torso', (D) => { D.box(0.01, -0.33, 0.01, 0.25, 0.3, 0.09, W, ACC, near ? '' : 'b'); if (near) for (const s of [1, -1]) D.beam([s * 0.06, -0.18, 0.01], [s * 0.02, -0.075, 0], 0.012, W, ACC); }, stiff(J.handL), J.handL);
 }
 function flap(p: V3, w: number): Weight {
   const a = Math.abs(Math.atan2(p[2], p[0])) / PI, k = p[2] >= 0 ? 'R' : 'L';
@@ -131,7 +130,7 @@ export function distant() {
     S.piece('torso', W, SKIN, () => { const R = S.bands([A(0.48, 0.031, [ha, 0.4]), A(0.63, 0.029, [J[`fingers${X}`], 1])]); S.lid(R[1], arm(k, 0.65), [ha, 1]); });
     S.piece('torso', W, LOW, () => { S.bands([L(0, 0.084, [th, 0.35]), L(0.28, 0.074, [th, 1])]); });
     S.piece('torso', W, SHIN, () => { S.bands([L(0.28, 0.074, [th, 1]), L(0.43, 0.062, [sh, 0.5]), L(0.86, 0.055, [sh, 1])]); });
-    const D = new Shape(); D.box(0.05, -0.035, 0, 0.27, 0.08, 0.105, SHOE); S.flip = false; shoed(S, () => S.shape(D, 'footR', stiff(ft), ft));
+    const D = new Shape(); D.box(0.05, -0.035, 0, 0.27, 0.08, 0.105, SHOE, 0, 'b'); S.flip = false; shoed(S, () => S.shape(D, 'footR', stiff(ft), ft));
   }
   const at = J.head, w = stiff(at), D = new Shape();
   D.ball(0.004, 0.08, 0, 0.112, 0.14, 0.1, 6, W, SKIN); D.ball(-0.016, 0.112, 0, 0.12, 0.15, 0.113, 6, W, HAIR, 0.22, 1); D.box(-0.06, 0.08, 0, 0.1, 0.13, 0.19, W, HAIR, 'tbf');
@@ -140,4 +139,3 @@ export function distant() {
   options(S, flat, T, false);
   return S.geometry();
 }
-void THREE;

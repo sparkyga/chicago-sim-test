@@ -1,10 +1,11 @@
 import { Sketch } from './modes';
 import { B, type Body, type V3 } from './rig';
 import { gaze, reach, step, trunk, type Reach, type Step } from './solve';
+import { hypot } from './quat';
 
 /** Nothing under the feet: swimming, and hanging under a jetpack. Both follow the speed, and whatever hangs loose follows a little later. */
 
-const { sin, cos, min, max, abs, exp, floor, hypot, PI } = Math, TAU = PI * 2;
+const { sin, cos, min, max, abs, exp, floor, PI } = Math, TAU = PI * 2;
 const clamp = (v: number, m: number) => max(-m, min(m, v)), soft = (a: number, b: number, v: number) => { const t = min(1, max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); }, mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
 /** Height of the water over the feet of somebody who swims, as in player.ts. */
@@ -109,7 +110,7 @@ export class Afloat {
       const z = i ? -1 : 1, T = i ? B.thighL : B.thighR, F = this.foot, q = F.at as V3;
       b.solve(T);
       // One leg trails a little more than the other, its knee a little looser. Before the ground they come forward and bend.
-      const a = back + (i ? 0.1 : -0.1) * (1 + 0.4 * fast) + sway * (i ? 1 : -0.8) + L * 0.12, bend = (i ? 0.115 : 0.05) + 0.05 * max(0, -this.up) + 0.12 * this.drop + 0.03 * sin(t * 1.3 + i * 2), l = 0.845 - bend, c = this.side * 0.9 + z * 0.035 + 0.02 * sin(t * 1.1 + i);
+      const a = back + (i ? 0.1 : -0.1) * (1 + 0.4 * fast) + sway * (i ? 1 : -0.8) + L * 0.12, bend = (i ? 0.06 : 0.026) * (1 - 0.35 * fast) + 0.05 * max(0, -this.up) + 0.12 * this.drop + 0.012 * sin(t * 1.3 + i * 2) /* they hang nearly straight, clear of the flames */, l = 0.845 - bend, c = this.side * 0.9 + z * 0.035 + 0.02 * sin(t * 1.1 + i);
       q[0] = b.p[T * 3] - sin(a) * l; q[1] = b.p[T * 3 + 1] - cos(a) * cos(c) * l; q[2] = b.p[T * 3 + 2] + sin(c) * l;
       F.toe = mix(-0.62 - a * 0.9 - 0.12 * max(0, this.up), 0.05, this.drop); F.yaw = -z * 0.1; F.swivel = 0.06; F.floor = null; step(b, i, F);
       // Both hands on the grips of the pack, which move with the chest.
