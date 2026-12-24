@@ -223,9 +223,15 @@ export function plant(b: Body, side: 0 | 1, at: A3, q: ArrayLike<number>) {
   axes(QC, VA, T1); face(b, T, QC); part(b, S, false);
   axes(QC, VB, T1); face(b, S, QC); part(b, F, false); face(b, F, QD); part(b, O);
 }
-/** A body part of the way from `a` to `b`, written into `o` (which may be one of them) and solved. Feet go straight from where they were to where they will be. */
+/** A body part of the way from `a` to `b`, written into `o` (which may be one of them) and solved. Feet that stand in both take a step, one after the other; others go straight there. */
 export function between(a: Body, b: Body, o: Body, k: number) {
-  for (const i of [0, 1] as const) { const f = i ? B.footL : B.footR; for (let e = 0; e < 3; e++) FEET[i][e] = a.p[f * 3 + e] + (b.p[f * 3 + e] - a.p[f * 3 + e]) * k; toward(TURN[i], a.w, b.w, k, f * 4, f * 4); }
+  const R = B.footR * 3, L = B.footL * 3, on = LEG.ankle + 0.035, far = (f: number) => hypot(b.p[f] - a.p[f], b.p[f + 2] - a.p[f + 2]), r = far(R), l = far(L), first = r >= l ? 0 : 1;
+  for (let i = 0; i < 2; i++) {
+    const f = i ? B.footL : B.footR, O = f * 3, d = i ? l : r, steps = d > 0.012 && a.p[O + 1] < on && b.p[O + 1] < on, t = steps ? clamp((k - (i === first ? 0 : 0.42)) / 0.58, 0, 1) : k, u = steps ? t * t * (3 - 2 * t) : t;
+    for (let e = 0; e < 3; e++) FEET[i][e] = a.p[O + e] + (b.p[O + e] - a.p[O + e]) * u;
+    if (steps) FEET[i][1] += sin(PI * t) * min(0.07, 0.02 + d * 0.22);
+    toward(TURN[i], a.w, b.w, u, f * 4, f * 4);
+  }
   for (let i = 0; i < 3; i++) o.hips[i] = a.hips[i] + (b.hips[i] - a.hips[i]) * k;
   for (let i = 0; i < N * 4; i += 4) toward(o.q, a.q, b.q, k, i, i, i);
   o.solve();
@@ -255,8 +261,14 @@ function bow(o: Q4, y: number, z: number, x: number) { about(QA, 0, 0, 1, -z); a
 
 /** Turn the head in the frame of the figure: to the left, down, to the right. The neck takes its share, and neither goes farther than a neck can. */
 export function head(b: Body, left: number, down: number, tip = 0) {
-  part(b, B.neck, false);
   about(QA, 0, 1, 0, left); about(QB, 0, 0, 1, -down); mul(QC, QA, QB); if (tip) { about(QA, 1, 0, 0, tip); mul(QB, QC, QA); QC.set(QB); }
+  bear(b);
+}
+/** The same, but the last number turns the head about the neck: to the left for somebody who lies on their belly and looks down. */
+export function gaze(b: Body, left: number, down: number, about_ = 0) { about(QA, 0, 1, 0, left); about(QB, 0, 0, 1, -down); mul(QC, QA, QB); if (about_) { about(QA, 0, 1, 0, about_); mul(QB, QC, QA); QC.set(QB); } bear(b); }
+/** Give the head the turn in QC. */
+function bear(b: Body) {
+  part(b, B.neck, false);
   const c = B.chest * 4, d = clamp(abs(b.w[c] * QC[0] + b.w[c + 1] * QC[1] + b.w[c + 2] * QC[2] + b.w[c + 3] * QC[3]), 0, 1), a = 2 * acos(d), most = 1.35;
   if (a > most) { toward(QD, b.w, QC, most / a, c); QC.set(QD); }
   toward(QE, b.w, QC, 0.42, c); face(b, B.neck, QE); part(b, B.head, false); face(b, B.head, QC);

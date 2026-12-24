@@ -2,7 +2,8 @@
 //   node tests/tools/strip.mjs out.png [options] what [what ...]
 // What:
 //   emote:wave              a gesture of the player (src/game/emotes.ts)
-//   gait:stand@1.3          the player's figure walking or running at that speed; also air@-4 (up or down), swim@2.4, fly@17, stand@0
+//   gait:stand@1.3          the player's figure walking or running at that speed; also stand@1.3@old (a style from anim/gait.ts), stand@-2, air@-4 (up or down), swim@2.4, fly@17, stand@0
+//   path:leap               the player's figure led along a way, with starts, stops, turns, jumps, stairs: names in tests/sim/walker.mjs
 //   mode:walk@1.4           someone drawn by People (src/render/people.ts), with speed, or progress where the mode has one
 //   clip:walk               a recorded movement (src/anim/clips.ts)
 //   seat:bike               the rider of a vehicle (src/game/vehicles.ts)

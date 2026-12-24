@@ -254,7 +254,7 @@ export class Ride {
     A.root.visible = t.outside;
     if (!t.outside) return;
     A.root.position.set(P.x, P.y, P.z);
-    if (t.seat >= 0) { A.root.rotation.set(0, t.a + SEATS[t.seat][2], 0); A.update(dt, 'ride', 0, { pose: SIT }); } else { A.root.rotation.set(0, t.inYaw + Math.PI / 2, 0); A.update(dt, 'stand', 0, {}); }
+    if (t.seat >= 0) { A.root.rotation.set(0, t.a + SEATS[t.seat][2], 0); A.update(dt, 'ride', 0, { pose: SIT }); } else { A.root.rotation.set(0, t.inYaw + Math.PI / 2, 0); A.update(dt, 'stand', 0, { on: Q }); }
   }
 }
 

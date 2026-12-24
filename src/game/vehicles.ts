@@ -342,6 +342,7 @@ export class Vehicle {
     const m = this.model, R = m.root, d = this.def;
     this.edge = Math.max(0, this.edge - dt);
     for (const f of m.flames) { const p = 0.18 + this.throttle * 0.95; f.visible = this.live && !this.grounded; f.scale.set(1, p * (0.85 + Math.random() * 0.3), 1); }
+    for (const a of m.grips) a.rotation.z += ((this.live && !this.grounded ? 0 : -1.5) - a.rotation.z) * (dt ? 1 - Math.exp(-11 * dt) : 1);
     if (d.kind === 'pack') return; // worn: the avatar carries the model
     R.position.set(this.x, this.y, this.z);
     const lean = d.kind === 'ground' && d.r < 0.4 ? Math.atan((this.speed * this.speed * Math.tan(this.steer)) / (d.base * 9.8)) * 0.8 : d.kind === 'ground' ? -this.steer * Math.min(1, this.speed / 14) * 0.09 : 0;

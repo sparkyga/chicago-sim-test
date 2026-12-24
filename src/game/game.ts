@@ -11,6 +11,7 @@ import { Rig } from '../player/camera';
 import { EYE, HEIGHT, Player, RADIUS } from '../player/player';
 import { Fx } from '../render/fx';
 import { U } from '../render/materials';
+import { People } from '../render/people';
 import { Rooms, type Room } from '../render/rooms';
 import type { Stage } from '../render/stage';
 import { Ask } from '../ui/ask';
@@ -149,6 +150,8 @@ export class Game {
   constructor(readonly world: World, readonly atlas: Atlas, readonly live: Live, readonly stage: Stage, readonly input: Input, readonly hud: Hud, readonly settings: Settings, readonly store: Store) {
     this.player = new Player(world);
     this.avatar = new Avatar(store.data.look);
+    this.avatar.terrain = (x, z) => world.footing(x, z, this.player.y + 0.62);
+    People.ground = (x, z, most) => world.footing(x, z, most);
     this.rig = new Rig(stage.camera, world);
     stage.scene.add(this.avatar.root, this.fx.points, this.fx.foam.mesh, this.beacon.mesh);
     this.progress = new Progress(store, hud);
@@ -529,9 +532,11 @@ export class Game {
     this.faceYaw += d * (1 - Math.exp(-12 * dt));
     R.position.set(P.x, P.y + (this.first ? 0 : P.eyeY - P.y - EYE), P.z);
     R.rotation.set(0, this.faceYaw + Math.PI / 2, 0);
-    const gait = pack && !v!.grounded ? 'fly' : P.swimming ? 'swim' : P.grounded || P.vy > -2 && P.vy <= 0 ? 'stand' : 'air';
+    const gait = pack && !v!.grounded ? 'fly' : P.swimming ? 'swim' : P.grounded ? 'stand' : 'air';
     if (this.emote) { const { e, t, m } = this.emote; A.update(dt, 'ride', 0, m ? { motion: { motion: m.motion, t: t + (m.from ?? 0) } } : { pose: e.pose(t) }); return; }
-    A.update(dt, gait, sp, { vy: P.vy, look: this.first ? 0 : Math.max(-0.5, Math.min(0.5, -P.pitch * 0.5)) });
+    // The head turns to where the player looks, as far as a neck goes. After a while without the mouse the figure looks around by itself.
+    const side = Math.atan2(Math.sin(P.yaw - this.faceYaw), Math.cos(P.yaw - this.faceYaw)), eyes = this.first ? { look: Math.max(-0.7, Math.min(0.9, -P.pitch)), face: side } : this.still < 4 && Math.abs(side) < 1.3 ? { look: Math.max(-0.5, Math.min(0.5, -(P.pitch + 0.17) * 0.7)), face: side } : {};
+    A.update(dt, gait, sp, { vy: P.vy, high: gait === 'fly' ? P.y - this.world.floor(P.x, P.z, P.y).y : undefined, ...eyes });
   }
 
   private view(dt: number, zoom: boolean) {
