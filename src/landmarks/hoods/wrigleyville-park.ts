@@ -33,3 +33,16 @@ export function play(k: Kit) {
   P.drinkingFountain(k.at(-573.4, -3708)); P.parkSign(k.at(-571.6, -3701.5, 0), { name: 'JOHN KELLY PARK' });
 }
 export function ends(k: Kit) { P.parkSign(k.at(-572.2, -3814.5, -Math.PI / 2 + 0.4), { name: 'JOHN KELLY PARK' }); }
+/** Ann Sather Garden, by the railroad on Irving Park Road: neighbors grow vegetables in boxes of old timber around the shelter that is on the map. */
+export function garden(k: Kit) {
+  k.cast = 50; const wood = 0x8a6b4a, LEAF = [0x4f7d3a, 0x6b9440, 0x3f6b3c, 0x7f9a4a], HUE = [0xd2402f, 0xe8b83a, 0xd97fa8, 0x8a4fa0, 0xf0ece0];
+  [[-548.6, -3811], [-548.6, -3805.6], [-545.6, -3797.2], [-545.4, -3792.2], [-541.6, -3808.4], [-541.4, -3803], [-540.6, -3789.4], [-535, -3808.4]].forEach(([x, z], n) => {
+    const p = k.at(x, z), D = p.draw, w = 3.6, d = 1.5; p.block([[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]], -0.2, 0.42);
+    for (const s of [1, -1]) { D.box(0, 0.16, s * d / 2, w, 0.55, 0.09, wood, M.BOARDS, 'b'); D.box(s * w / 2, 0.16, 0, 0.09, 0.55, d + 0.09, wood, M.BOARDS, 'b'); } D.quad([-w / 2, 0.36, d / 2], [w / 2, 0.36, d / 2], [w / 2, 0.36, -d / 2], [-w / 2, 0.36, -d / 2], 0x4a3626);
+    if (n % 3 === 1) for (let i = 0; i < 4; i++) { const u = -1.35 + i * 0.9; for (const e of [[0.25, 0.22], [-0.25, 0.22], [0, -0.25]]) D.beam([u + e[0], 0.35, e[1]], [u, 2.0, 0], 0.03, 0xb89a68); for (const [h, r] of [[0.6, 0.3], [1.05, 0.27], [1.45, 0.2]]) D.ball(u + (h > 1 && h < 1.2 ? 0.06 : -0.03), h, 0, r, r * 0.85, r, 6, LEAF[(n + i) % 4], M.FOLIAGE); D.ball(u + 0.22, 0.95, 0.16, 0.07, 0.07, 0.07, 5, 0xd2402f); D.ball(u - 0.16, 1.25, 0.2, 0.06, 0.06, 0.06, 5, 0xd2402f); }
+    else for (let i = 0; i < 6; i++) for (const s of [1, -1]) { const u = -1.5 + i * 0.6, r = 0.2 + ((i * 3 + n) % 3) * 0.04; D.ball(u, 0.48, s * 0.36, r, r * 0.9, r, 6, LEAF[(n + (s > 0 ? 1 : 0)) % 4], M.FOLIAGE); if (n % 3 === 2) D.ball(u + 0.05, 0.68, s * 0.36, 0.09, 0.08, 0.09, 5, HUE[(i + n) % 5], M.FOLIAGE); }
+  });
+  P.bench(k.at(-544.8, -3788, Math.PI / 2)); P.parkSign(k.at(-545.6, -3816.6, Math.PI / 2), { name: 'ANN SATHER GARDEN', lines: ['NEIGHBORS GROW HERE'] });
+  P.ironFence(k, GARDEN, { h: 1.2, gates: [[-540.5, -3817.9], [-545, -3784]] });
+}
+const GARDEN: XZ[] = [[-551.4, -3817.6], [-531, -3818], [-530.4, -3784], [-547.6, -3783.8], [-548.2, -3800.6], [-551, -3802.8], [-551.4, -3817.6]];

@@ -71,6 +71,8 @@ export function carmel(k: Kit) {
 function door(p: Place, z: number, y: number, w: number, h: number, trim: number, dark: number) {
   const D = p.draw; for (const [d, e, c] of [[0.34, 0.5, trim], [0.22, 0.25, dark]] as const) arch(D, z, y, w + e * 2, h + e, d, e, c);
   arch(D, z, y, w, h, 0.1, 0, 0x2b2320); const s = h - w * 0.866; D.box(0.14, y + s / 2, z, 0.06, s, w * 0.94, WOOD, M.BOARDS, 'k'); D.box(0.19, y + s / 2, z, 0.05, s, 0.08, 0x3a2216, 0, 'k'); D.box(0.2, y + s, z, 0.14, 0.22, w, trim, CUT, 'k');
+  // Carved stone over the doors: a row of small arches under a ring.
+  for (const e of [-1, 0, 1]) { arch(D, z + e * w * 0.27, y + s + 0.1, w * 0.25, h * (e ? 0.17 : 0.25), 0.18, 0, 0x8f8674); arch(D, z + e * w * 0.27, y + s + 0.1, w * 0.27, h * (e ? 0.18 : 0.26), 0.24, 0.05, trim); }
   for (const e of [1, -1]) { D.box(0.2, y + 1.05, z + e * 0.16, 0.06, 0.3, 0.05, 0xc9a24a, M.GLOSS); D.quad([0.2, y + s * 0.5, z + e * w * 0.27 + 0.22], [0.2, y + s * 0.5, z + e * w * 0.27 - 0.22], [0.2, y + s * 0.86, z + e * w * 0.27 - 0.22], [0.2, y + s * 0.86, z + e * w * 0.27 + 0.22], 0x2b343b, M.GLASS); }
 }
 /** Pointed shape on a wall, filled (`e` 0) or as a band `e` wide, standing `d` out. */
