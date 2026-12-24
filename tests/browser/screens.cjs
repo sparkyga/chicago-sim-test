@@ -14,7 +14,7 @@ async function part(t, phone) {
     window.two = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     window.clash = () => {
       const seen = (e) => { for (let q = e; q && q !== document.body; q = q.parentElement) { const s = getComputedStyle(q); if (s.visibility === 'hidden' || s.display === 'none') return false; } const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2; };
-      const L = [...document.querySelectorAll('.hud :is(.result, .sign, .coord, .area, .placeline, .way, .strip, .live, .mini, .xp, .hintline, .ride, .note, .prompt, .task, .job, .ask, .race, .racelights, .sight, .gains > div, .pads button, .topkeys button)')].filter(seen).map((e) => [e.className.split(' ')[0] || e.textContent.slice(0, 16), e.getBoundingClientRect()]);
+      const L = [...document.querySelectorAll('.hud :is(.result, .sign, .coord, .area, .placeline, .way, .strip, .live, .mini, .xp, .hintline, .ride, .note, .prompt, .task, .job, .ask, .race, .racelights, .sight, .bases, .rocalls, .rushtip, .song, .gains > div, .pads button, .topkeys button)')].filter(seen).map((e) => [e.className.split(' ')[0] || e.textContent.slice(0, 16), e.getBoundingClientRect()]);
       // Words have their own width, not that of their line.
       for (const e of document.querySelectorAll('.arrive > *')) if (seen(e)) { const r = document.createRange(); r.selectNodeContents(e); for (const q of r.getClientRects()) L.push([`title ${e.tagName.toLowerCase()}`, q]); }
       const out = L.filter(([, r]) => r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1 || r.top < -1).map(([n]) => `${n} sticks out`);
@@ -59,6 +59,15 @@ async function part(t, phone) {
   await run(() => { calm(); sim.game.act.title = 'Bags'; sim.game.act.note = 'You 14, Joss 17. Two bags left'; sim.hud.say('Airmail! Three points.', 99); document.querySelector('.sight').hidden = false; });
   await all('at bags, with the far board from above');
   await run(() => { document.querySelector('.sight').hidden = true; sim.game.act = null; calm(); sim.advance(0.1); });
+  // Games of others that put the messages somewhere else: at the ballpark wall, in front of the bricks, in the hot dog window; and the sign with bases and outs.
+  const game = (cls, title) => run(([c, name]) => { calm(); if (c) document.body.classList.add(c); sim.game.act = { title: name, note: 'Ball 3 of 10, 2 caught', keys: [['Space', 'Space', 'Catch'], ['KeyA', 'A', 'Left'], ['KeyD', 'D', 'Right'], ['KeyE', 'E', 'Leave']].map(([code, k, label]) => ({ code, name: k, label })) }; sim.advance(0.2); sim.hud.say('It is up there with the wind behind it, and it keeps going', 99); sim.hud.tick(0.1); }, [cls, title]), over = (cls) => run((c) => { if (c) document.body.classList.remove(c); sim.game.act = null; calm(); sim.advance(0.1); }, cls);
+  await game('hawking', 'Ballhawk'); await all('at the wall of the ballpark'); await over('hawking');
+  await game('pitching', 'Strikeout'); await all('pitching at the bricks'); await over('pitching');
+  await run(() => { document.querySelector('.bases').hidden = false; }); await game('atbat', 'Softball'); await all('at softball, with bases and outs'); await run(() => { document.querySelector('.bases').hidden = true; }); await over('atbat');
+  await game('rush', 'The rush'); await run(() => { const e = document.querySelector('.rocalls'), [who, text, red] = e.children; who.textContent = 'Ro'; text.textContent = 'Two char dogs, one with everything,'; red.textContent = 'one no onions'; e.hidden = false; e.classList.add('much'); const t = document.querySelector('.rushtip'); t.textContent = 'Press the letters on the tubs, then Space to hand it over'; t.hidden = false; document.querySelector('.notes').replaceChildren(); });
+  await all('in the hot dog window'); await run(() => { document.querySelector('.rocalls').hidden = document.querySelector('.rushtip').hidden = true; }); await over('rush');
+  // The name of a song beside what has just been earned.
+  await run(() => { const e = document.querySelector('.song'), t = document.createElement('span'); t.textContent = 'Now: The last train to Howard'; e.replaceChildren(t); sim.hud.gain(50, 'First round: mini golf'); sim.hud.tick(0.1); }); await all('with the name of a song'); await run(() => { document.querySelector('.song').replaceChildren(); calm(); });
   // Racing: the card before the start, the clock with everything below it, and a flight with a list of what there is to do.
   await run(async () => { sim.game.races.open('hairpins'); sim.hud.say('New in Look: City flag tee.', 99); });
   await all('with the card before a race');

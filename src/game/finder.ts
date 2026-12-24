@@ -79,6 +79,7 @@ export class Finder {
     if (R.surveyed !== this.knew && !R.seeks('way')) this.key += '?'; // it came while that route was being looked for
     if (g.settled && !train && key !== this.key) { if (!this.key.startsWith(`${w.x} ${w.z} `)) this.course = null; this.key = key; this.way = way; this.none = ''; this.seek(w.x, w.z); }
     const c = this.course, land = this.way === 'foot' || this.way === 'bike' || this.way === 'car';
+    if (land) R.scout.ride(this.way !== 'foot');
     if (land && !train && g.settled && g.input.active) R.scout.work(R.surveyed ? 0.8 : 1.4, P, g.garage.walking ? P.grounded && !P.swimming && P.on.kind !== 'roof' : !!g.garage.current?.grounded, dt);
     if ((this.rest -= dt) <= 0) {
       this.rest = 0.2;

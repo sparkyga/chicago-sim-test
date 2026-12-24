@@ -125,20 +125,22 @@ export class Router {
     }
     if (way === 'water') yield* this.arches(M);
     else {
-      // The 606 lies on a bank with few ways up: on the ground it is something to cross under a street, not to turn onto.
-      for (const l of this.atlas.lines) if (/606|Bloomingdale Trail/.test(this.atlas.names[l[0]])) this.draw(l, (k) => { if (M[k] && M[k] < 45) M[k] = 45; }, 1);
+      // The 606 lies on a bank with few ways up. Only the survey knows them: without it the trail is something to cross under a street, not to turn onto.
+      if (!B) for (const l of this.atlas.lines) if (/606|Bloomingdale Trail/.test(this.atlas.names[l[0]])) this.draw(l, (k) => { if (M[k] && M[k] < 45) M[k] = 45; }, 1);
       yield;
       // Nobody walks up a ramp of the expressway or the Drive.
       if (net && (way === 'foot' || way === 'bike')) { for (let q = 0; q < net.links; q++) if (net.kind[q] <= RAMP) { net.street(q, flat); this.draw(flat, (k) => { M[k] = 0; }); if (q % 150 === 149) yield; } yield; }
       let n = 0;
       const lay = (p: ArrayLike<number>, c: number) => this.draw(p, (k) => { if (!M[k] || M[k] > c + 6) M[k] = c + 6; }); // a little dearer, since much of such a square is wall
-      for (const l of this.atlas.lines) { const name = this.atlas.names[l[0]]; if (/606|Bloomingdale Trail/.test(name) || (way !== 'car' && way !== 'hover' && /Expressway|Lake Shore D/.test(name))) continue; lay(l, /Trail/.test(name) ? cost[C.TRAIL] : cost[C.STREET]); if (++n % 60 === 0) yield; }
+      for (const l of this.atlas.lines) { const name = this.atlas.names[l[0]]; if ((!B && /606|Bloomingdale Trail/.test(name)) || (way !== 'car' && way !== 'hover' && /Expressway|Lake Shore D/.test(name))) continue; lay(l, /Trail/.test(name) ? cost[C.TRAIL] : cost[C.STREET]); if (++n % 60 === 0) yield; }
       if (net && !this.seats) {
         const S = { walk: new Int8Array(2 * w * h), street: new Int8Array(2 * w * h) }, near = new Uint8Array(w * h);
         yield;
         for (let q = 0; q < net.links; q++) { if (net.kind[q] > RAMP) { net.street(q, flat); this.sit(flat, S.street, near); } if (q % 60 === 59) yield; }
         near.fill(0); yield;
         for (let q = 0; q < net.walks; q++) { net.trace(q, flat); this.sit(flat, S.walk, near); if (q % 70 === 69) yield; }
+        // On a trail everybody keeps to the asphalt: beside it are the bank of The 606 or the stones of the lake.
+        for (const w of ['walk', 'street'] as const) { near.fill(0); for (const l of this.atlas.lines) if (/Trail|606/.test(this.atlas.names[l[0]])) this.sit(l.slice(1), S[w], near); yield; }
         this.seats = S;
       }
       // Main streets are a little better: easier to follow, and one stays on them. On wheels one keeps to the middle, away from doors and parked cars.
@@ -167,8 +169,8 @@ export class Router {
       if (j % 3 === 2) yield;
     }
     // Only where somebody has stood. The map of the ground knows neither footbridges nor what lies below a bridge. Nothing keeps one from walking
-    // across the Drive itself, but that is only for where there is no other way within half a mile.
-    if (B) for (let k = 0; k < w * h; k++) { if (!(B[k] & 1)) M[k] = 0; else if (!M[k]) { if (B[k] & 4) M[k] = 14; else if (o[(((k / w) | 0) * SUB + 1) * ow + (k % w) * SUB + 1] === C.HIGHWAY) M[k] = 250; else if (B[k] & 2) M[k] = 14; } if (k % 16000 === 15999) yield; }
+    // across the Drive itself, but that is only for where there is no other way within half a mile. The tracks of the L are not for walking.
+    if (B) for (let k = 0; k < w * h; k++) { if (!(B[k] & 1)) M[k] = 0; else if (!M[k]) { const top = o[(((k / w) | 0) * SUB + 1) * ow + (k % w) * SUB + 1]; if (B[k] & 4) M[k] = 14; else if (top === C.HIGHWAY) M[k] = 250; else if (B[k] & 2 && top !== C.BALLAST && top !== C.TIES) M[k] = 14; } if (k % 16000 === 15999) yield; }
     // Docks, courtyards and other small islands that nothing leads to: no route shall begin or end there.
     const seen = new Uint8Array(w * h), stack: number[] = [], isle: number[] = [];
     let busy = 0;

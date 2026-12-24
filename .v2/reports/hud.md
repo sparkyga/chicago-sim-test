@@ -9,8 +9,8 @@ Branch `claude/v2-hud`. All five points of the brief are built. How modules add 
 **1. The grid** (`src/game/grid.ts`). "2436 N, 912 W" under the street sign, live, in parks and on the lake too. Exact both ways. Search, map, cards, links and pictures use the same numbers.
 
 **2. Finding one's way**
-- Routes (`src/game/route.ts`): along streets, sidewalks and paths, for whatever the player travels with; by water in a boat, straight in the air. Line on both maps, and if wanted as dashes on the ground (Settings, Maps). The arrow and the distance follow the route, not the straight line.
-- `src/game/scout.ts` and `public/data/ways.bin` (105 KB): where one can stand and where a fence, a bank or a wall is in the way, felt out for the whole map with the player's own steps and collisions. Near the player the game checks it again while a waypoint is set.
+- Routes (`src/game/route.ts`): along streets, sidewalks and paths, for whatever the player travels with; by water in a boat, straight in the air. Line on both maps, and if wanted as dashes on the ground (Settings, Maps). The arrow and the distance follow the route, not the straight line. The first line is there about half a second after the waypoint is set, because its map is made while nobody needs it.
+- `src/game/scout.ts` and `public/data/ways.bin` (107 KB): where one can stand and where a fence, a bank or a wall is in the way, felt out for the whole map with the player's own steps and collisions. Each square has one level, streets first; what passes below a bridge or over a street on a deck of its own is kept as a link. While a waypoint is set the game feels out the next steps again, so a wall that was moved since makes no difference.
 - Big map (`src/ui/mapview.ts`, new file): grid lines with numbers, stronger when closer; address under the mouse; a card with blocks, minutes on foot and by bike, address, next trains; a dotted preview of the way; saved pins with names and five colors; a ruler; switches for what both maps show; the list behind the ribbon (waypoint, parked bike, nearest station, pins, last eight places).
 - Search takes names, addresses, "2400 N 800 W", corners, own pins, quests, games, people one has met, the parked bike.
 - "Copy this spot" gives a link such as `…/#2436N-912W`. It works on the website: a start card offers the spot and "Continue in …", a link opened while playing jumps there.
@@ -32,7 +32,8 @@ Branch `claude/v2-hud`. All five points of the brief are built. How modules add 
 - K used to take a picture at once. Now it opens photo mode, and K again takes it.
 - Escape on the map closes list, switches and ruler first. With a card open it goes back to the street, because that is what one wants after "Set waypoint".
 - Routes run on squares of 6 m and not on the street network: its sidewalks fall into three parts that do not touch, and the zoo is missing.
-- `card.css` (the card at the end of a round) and the rules for `body.playing` got new positions: clear of clock and buttons, following size and strength.
+- `card.css` (the card at the end of a round) and the rules for `body.playing` got new positions: clear of clock and buttons, following size and strength. The panels of races, flights, bags, softball, ballhawk, strikeout and the hot dog window follow size and strength too; at 100 % they stand where their builders put them.
+- Where no way leads out, as from a closed yard, the route goes over the nearest fence. At a harbor, whose pin lies in the water, one has arrived where the ground ends.
 
 ## Tested
 
@@ -43,18 +44,21 @@ TESTS
 - House numbers come from 37,000 mapped addresses. Half of them are off by less than 6 m. Numbers above 66 in a block are rounded up to the next hundred for display, since houses only use about 00 to 60.
 - The forty test addresses are written from memory; 34 of them are also tagged so in OpenStreetMap.
 - Routes know no one-way streets, no traffic, no stairs as such, and nothing about ice. A pedestrian is led across the Drive itself only where there is no other way within half a mile. From an enclosed spot, such as a roof, the first metres can be wrong.
-- A walker who only follows the arrow gets there (numbers above). By bike my test rider arrives in 6 of 10 trips; what I looked at was mostly the rider's own steering, not the route.
+- Somebody who does what the arrow says and looks where they are going gets there (numbers above). Now and then the line runs close along parked cars, since they are not on the squares of 6 m.
 - Minutes start from a guess for each way of travel and then learn how fast this player really is.
-- The survey is not the same to the last square from run to run (792 of 1.2 million differed).
 - Photo mode freezes water, flags and rain as well. The dates on the pictures are those of the game: with another season set, that is a day of that season.
 - In windows under about 1000 pixels, or at 140 %, parts such as the clock, coordinates or XP step back while a card, a title or three messages are up.
 - Settings and pins are per browser, as before.
 
+## Found in the map, not mine to change
+
+- **Two streets are shut by a skywalk that stands on the ground as a solid box**: West Division Street at 2352 W (building c322945, x -3013, z 1888) and North Commonwealth Avenue at 2849 N (w1495606287, x 995, z -1566). Nobody gets through, on foot or by car.
+
 ## What others must know
 
-- **After the last merge of anything that changes ground, buildings, bridges, fences or hand-built places: `node tests/tools/ways.mjs`** (five minutes, four processes) and commit `public/data/ways.bin`. Without that, routes may lead against new walls until the player is near.
-- race and plane: `race.css` has fixed `#17252f…` boxes. For size and strength use `rgb(23 37 47 / calc(.9 * var(--back, 1)))`; `.race` and `.racelights` are scaled and in `ORDER` already. The compass hides during a race. `flyByMouse`, `raceAgainst` and the music settings go into `src/ui/options.ts`, no longer into `menu.ts`. The new vehicle kind `plane` counts as flying in `finder.ts`.
-- music: `.song` on phones should stand where `.gains` stands (`position: absolute`, below `--head`), it is in `ORDER` already.
+- **After the last merge of anything that changes ground, buildings, bridges, fences or hand-built places: `node tests/tools/ways.mjs`** (LAST minutes, four processes), then `node tests/sim/run.mjs finder`, and commit `public/data/ways.bin`. The suite follows every street and sidewalk from end to end and names those with a wall across them. Without a new survey routes may lead against new walls until the player is near.
+- A new box over the picture: see "On the screen" in `docs/building.md`. In short: `rgb(23 37 47 / calc(.9 * var(--back, 1)))`, `scale: var(--ui, 1)`, its class in `ORDER` of `screen.ts` and in `tests/browser/screens.cjs`. `position: fixed` inside `.mid` no longer works, because `.mid` is scaled; `hawk.css` shows what to do.
 - `game.photo()` opens photo mode. While it is on, `game.frame` does not run; `game.hold` keeps lamps and rooms right.
+- New settings need a line in `RANGE` or `ONE_OF` (`src/core/settings.ts`).
 - `sim.booth` and `game.mirror` are for tests and the settings preview.
 - A stray copy of `src/game/route.ts` lies at `/route.keep` on my machine, outside the repository. It is of no use and goes away with the machine.

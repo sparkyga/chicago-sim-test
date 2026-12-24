@@ -3,8 +3,8 @@ import type { World } from '../world/world';
 
 /** Eight ways to go from a square, clockwise on the map, beginning in the east. */
 export const DX = [1, 1, 0, -1, -1, -1, 0, 1], DZ = [0, 1, 1, 1, 0, -1, -1, -1];
-/** How high one steps up, how far one lets oneself drop, and how far around the player it looks, in metres: less where the survey has been already. */
-const STEP = 0.55, DROP = 1.4, REACH = 96, SURE = 48;
+/** How high one steps up on foot and on wheels, how far one lets oneself drop, and how far around the player it looks, in metres: less where the survey has been already. */
+const STEP = 0.55, CURB = 0.4, DROP = 1.4, REACH = 96, SURE = 48;
 /** Nobody has set foot on the way yet. */
 const BESIDE = -2;
 /** Metres to the side at which it looks for a gate. */
@@ -29,6 +29,7 @@ export class Scout {
   /** Ways that only work some metres to the side: square * 8 + direction. */
   private bends = new Map<number, number>();
   private queue: number[] = []; private next = 0;
+  private step = STEP;
   /** Squares at the rim, to go on from once the player has come closer. */
   private rim: number[] = [];
   private lookT = 0;
@@ -43,6 +44,9 @@ export class Scout {
   /** May one go this way? Yes, as long as nothing else is known. */
   open(k: number, d: number) { const o = d < 4 ? k : k + DX[d] + DZ[d] * this.w, e = d & 3; return !((this.bits[o] & (1 << e) || !this.base ? this.bits[o] : this.base[o]) & (16 << e)); }
   private note(k: number, d: number, ok: boolean) { const was = this.open(k, d), o = d < 4 ? k : k + DX[d] + DZ[d] * this.w, e = d & 3; this.bits[o] = (this.bits[o] & ~(16 << e)) | (1 << e) | (ok ? 0 : 16 << e); if (was && !ok) this.news++; }
+
+  /** On wheels or on foot: what one can climb is not the same, so what was found out before does not count any more. */
+  ride(wheels: boolean) { const h = wheels ? CURB : STEP; if (h === this.step) return; this.step = h; this.bits.fill(0); this.spots.clear(); this.bends.clear(); this.queue.length = this.next = 0; this.rim = []; this.busy = null; }
 
   /** Begin somewhere: one stands there. */
   begin(s: Stand) { const k = this.at(s[0], s[2]); if (k >= 0 && !this.spots.has(k)) { this.spots.set(k, s); this.queue.push(k); } }
@@ -109,7 +113,7 @@ export class Scout {
     // Not straight? Perhaps a little to the side, through a gate, or the other way round, down a step.
     const l = Math.hypot(DX[d], DZ[d]), nx = -DZ[d] / l, nz = DX[d] / l;
     for (const o of ASIDE) { if (end) break; const a = this.walk(s, s[0] + nx * o, s[2] + nz * o, 0.5); yield; if (!a) continue; const b = this.walk(a, x + nx * o, z + nz * o, 0.5); if (b && (end = there ? this.walk(b, there[0], there[2], near) : b)) this.bends.set(k * 8 + d, o); }
-    if (!end) { const y = this.W.floor(x, z, s[1] + 1.2).y, from: Stand = there ?? [x, y, z], p = there ? null : this.W.collision.resolve(x, z, y, y + HEIGHT, RADIUS, STEP); if (Math.abs(from[1] - s[1]) < 1.6 && !(p && (p.hx || p.hz)) && this.walk(from, s[0], s[2], 0.35)) end = from; }
+    if (!end) { const y = this.W.floor(x, z, s[1] + 1.2).y, from: Stand = there ?? [x, y, z], p = there ? null : this.W.collision.resolve(x, z, y, y + HEIGHT, RADIUS, this.step); if (Math.abs(from[1] - s[1]) < 1.6 && !(p && (p.hx || p.hz)) && this.walk(from, s[0], s[2], 0.35)) end = from; }
     this.note(k, d, !!end);
     if (end && !there) { this.spots.set(q, end); this.queue.push(q); }
   }
@@ -143,16 +147,17 @@ export class Scout {
       const dx = tx - x, dz = tz - z, d = Math.hypot(dx, dz);
       if (d < 0.3) return [x, y, z];
       if (d > best - 0.02) { if (++idle > 5) return d < close ? [x, y, z] : null; } else { idle = 0; best = d; }
-      const k = Math.min(0.21, d) / d, x0 = x, z0 = z, free = (u: number, v: number) => { const g = W.surface(u, v), top = g.water ? y : Math.max(y, g.y); return !((!g.water && g.y > y + STEP) || W.slab(u, v, top + STEP, top + HEIGHT - 0.1)); };
+      const k = Math.min(0.21, d) / d, x0 = x, z0 = z, free = (u: number, v: number) => { const g = W.surface(u, v), top = g.water ? y : Math.max(y, g.y); return !((!g.water && g.y > y + this.step) || W.slab(u, v, top + this.step, top + HEIGHT - 0.1)); };
       if (free(x + dx * k, z)) x += dx * k;
       if (free(x, z + dz * k)) z += dz * k;
-      const p = W.collision.resolve(x, z, y, y + HEIGHT, RADIUS, STEP);
+      const p = W.collision.resolve(x, z, y, y + HEIGHT, RADIUS, this.step);
       if (Math.hypot(p.x - x, p.z - z) > 0.6) return null;
       // Pushed out on the far side of a thin thing, or still wedged in after that, as between a stoop and a tree: one does not get through there.
-      let tight = (p.x - x) * dx + (p.z - z) * dz > 0.1 * d;
-      if (!tight && (p.hx || p.hz)) { const q = W.collision.resolve(p.x, p.z, y, y + HEIGHT, RADIUS - 0.03, STEP); tight = !!(q.hx || q.hz); }
+      // And whoever rides does not slide along a wall or past the end of a fence, but stops there.
+      let tight = (p.x - x) * dx + (p.z - z) * dz > 0.1 * d || (this.step < STEP && Math.hypot(p.x - x, p.z - z) > 0.03);
+      if (!tight && (p.hx || p.hz)) { const q = W.collision.resolve(p.x, p.z, y, y + HEIGHT, RADIUS - 0.03, this.step); tight = !!(q.hx || q.hz); }
       if (tight) { x = x0; z = z0; idle += 2; } else { x = p.x; z = p.z; }
-      const f = W.floor(x, z, y + STEP + 0.02);
+      const f = W.floor(x, z, y + this.step + 0.02);
       if (f.kind === 'water' || f.y < y - DROP) return null;
       y = f.y;
     }
