@@ -180,7 +180,7 @@ export function bent(p: Place, s: number, o0: number, o1: number, y1: number, n:
 }
 /** Height of what one would stand on near a height y, curbs included: the ground or a slab. */
 export function skin(k: Kit, x: number, z: number, y: number) {
-  k.look(x, z); const W = k.g.world, f = W.surface(x, z); let t = f.water || Math.abs(f.y - y) > 0.8 ? -99 : f.y; W.chunkAt(x, z)?.decks?.each(x, z, (h, _t, c) => { const v = h + RAISE[c]; if (Math.abs(v - y) < 0.8 && v > t) t = v; }); return t < -9 ? y : t;
+  k.look(x, z); const W = k.g.world, f = W.surface(x, z); let t = f.water || Math.abs(f.y - y) > 0.8 ? -99 : f.y; W.chunkAt(x, z)?.decks?.each(x, z, (h) => { if (Math.abs(h - y) < 0.8 && h > t) t = h; }); return t < -9 ? y : t;
 }
 /** Weeds and dry grass on a strip from x0 to x1 and z0 to z1. */
 export function weeds(D: Shape, x0: number, x1: number, z0: number, z1: number, y: number | ((x: number, z: number) => number), n: number, seed = 1, h = 0.42) {

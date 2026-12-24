@@ -278,6 +278,7 @@ export class Game {
     this.tutorial = new Tutorial(this);
     this.ambience = new Ambience(this);
     this.music = new Soundtrack(this);
+    hud.busy = () => !!this.act?.game || this.races?.on != null;
     this.progress.quiet = () => this.tutorial.running || !!this.act?.game; // news waits until a small game is over
     this.locals = new Locals(this);
     this.passing = new Passing(this);

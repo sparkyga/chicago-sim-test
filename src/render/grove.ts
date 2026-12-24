@@ -84,6 +84,8 @@ function material(uniforms: Record<string, { value: unknown }>) {
         #endif
         if (vKind > 0.5 && vKind < 1.5 && vFull < 0.02) discard;
       }
+      // A lens that is pushed into a crown looks out of a ragged hole in it, not at the inside of its leaves.
+      if (vKind > 0.5) { float by = length(cameraPosition - vWP); if (by < 3.9 && by < 2.7 + 1.2 * vnoise3(vWP * 4.0)) discard; }
       vec3 c = uBark[int(vSort + 0.5)] * (1.05 + 0.5 * vTone);
       float hold = 0.8, a = 1.0;
       vec3 lean = vec3(0.0);

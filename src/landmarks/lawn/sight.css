@@ -15,8 +15,8 @@
 /* It takes the place of the clock. */
 .is-touch .hud:has(.sight:not([hidden])) .live { display: none; }
 @media (orientation: portrait) { .is-touch .hud:has(.sight:not([hidden])) .ride { max-width: calc(100vw - 146px); } }
-/* Held sideways it stands left of the buttons at the right edge. */
-@media (orientation: landscape) { .is-touch .sight { right: calc(108px + env(safe-area-inset-right)); } }
+/* Held sideways it stands left of the buttons at the right edge, of which there are two in a row. */
+@media (orientation: landscape) { .is-touch .sight { right: calc(24px + 162px * var(--ui, 1) + env(safe-area-inset-right)); } }
 
 /* Any small game on a phone held upright: the panel leaves the corner with the clock free. */
 @media (orientation: portrait) { .is-touch.playing .ride { max-width: calc(100vw - 122px - env(safe-area-inset-left)); } }

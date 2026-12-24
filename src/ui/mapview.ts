@@ -155,7 +155,9 @@ export class MapView {
     const mine = same(w, s) && F.course ? F.course.left : 0, [dir, time] = F.tell(s.x, s.z, mine || (this.way ? span(this.way) : 0));
     text(this.dir, dir); text(this.time, this.way === false && !mine && time ? 'No way there from here' : time);
     text(this.addr, gridAt(s.x, s.z).text);
-    show(this.ownBtn, !!s.mark?.act); text(this.ownBtn, s.mark?.act?.[0] ?? '');
+    // For a race the race comes first, the way there after it.
+    const own = !!s.mark?.act, lead = own ? this.ownBtn : this.goBtn; if (lead.parentElement!.firstElementChild !== lead) lead.parentElement!.prepend(lead); this.ownBtn.className = own ? 'go small' : 'plain'; this.goBtn.className = own ? 'plain' : 'go small';
+    show(this.ownBtn, own); text(this.ownBtn, s.mark?.act?.[0] ?? '');
     this.goBtn.disabled = !!no;
     text(this.goBtn, no ?? 'Teleport here');
     text(this.wayBtn, same(w, s) ? 'Clear waypoint' : 'Set waypoint');
@@ -310,7 +312,7 @@ export class MapView {
   }
   /** Why a search found nothing. */
   private outside(t: string) { const h = this.atlas.search(t, PLACES, () => true)[0]; return h ? `${h.label} is past the road works, where the map ends` : 'Nothing by that name on the map'; }
-  private take(h: Hit) { this.hidehits(); this.find.value = h.kind ? '' : h.label; this.select({ x: h.x, z: h.z, label: h.label, place: h.id }, 0.9); this.goBtn.focus({ preventScroll: true }); }
+  private take(h: Hit) { this.hidehits(); this.find.value = h.kind ? '' : h.label; this.select({ x: h.x, z: h.z, label: h.label, place: h.id }, 0.9); (this.sel?.mark?.act ? this.ownBtn : this.goBtn).focus({ preventScroll: true }); }
 
   // --------------------------------------------------------------- drawing --
   /** Redraw at the next frame. */
