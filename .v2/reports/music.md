@@ -1,11 +1,11 @@
-# Music: studio, player, ten songs
+# Music: studio, player, eleven songs
 
 Branch `claude/v2-music`. Composers read `.v2/reports/music-1.md` and `music/README.md`. Builders read "Music" in `docs/building.md`.
 
 ## What there is
 
-- **Studio** (`music/`, Python): 44 instruments and drums, 8 sounds of places, rooms and effects, a desk that measures and sets levels, a master. `render.py <id>` plays a score, checks it, draws a picture and writes the MP3 for the game only if no limit is broken. `check.py` reads all ten scores in four seconds without playing them. `ear.py` gives a second opinion from networks that were trained on what people said about music. None of it runs in the game.
-- **Ten songs** in `public/music`, 21 MB in all, 2:29 to 3:13 long. Each has a score in `music/tracks/` and its places and hours in `src/core/songs/`.
+- **Studio** (`music/`, Python): 44 instruments and drums, 8 sounds of places, rooms and effects, a desk that measures and sets levels, a master. `render.py <id>` plays a score, checks it, draws a picture and writes the MP3 for the game only if no limit is broken. `check.py` reads all scores in four seconds without playing them. `ear.py` gives a second opinion from networks that were trained on what people said about music. None of it runs in the game.
+- **Eleven songs** in `public/music`, 23.5 MB in all, 2:21 to 3:13 long. Each has a score in `music/tracks/` and its places and hours in `src/core/songs/`.
 - **Player** (`src/core/music.ts`, `src/game/soundtrack.ts`): chooses by place, hour, weather, season, what one does, how long one has played, and chance. Never one of the last eight, one to five minutes of only the city in between, longer at night. A race cuts in with its own song. Places with music of their own silence it (Music Box, organ at Wrigley Field, carousel). It steps back for speech and fanfares and is muffled behind walls. A song is loaded when it begins, never before; with music off nothing is loaded.
 - **Settings** "Music": on, volume, how often, show title. **Journal** page "Music": songs one has heard can be played, the others say where they wait.
 
@@ -20,7 +20,8 @@ Branch `claude/v2-music`. Composers read `.v2/reports/music-1.md` and `music/REA
 | Rain Delay | rain | one E flat drips from first to last bar while the chords under it wander to E major and back | 7.29 | 7.95 |
 | Lake Effect | snow | a tune that only falls over a piano that only climbs; choir and one violin in the middle | 7.06 | 7.83 |
 | No Wake | on the water | in six; at anchor the bass never moves, under way it goes down step by step | 7.37 | 7.91 |
-| Full Ahead | races | the trailer's band at 126, everybody from the first bar | 7.71 | 8.35 |
+| Full Ahead | races, on water first | the trailer's band at 126, everybody from the first bar | 7.71 | 8.35 |
+| Right on Red | races | the bass goes down four steps while the tune goes up four, each time twice as fast; a complete stop, a tunnel, two speeds at once | 7.72 | 8.25 |
 
 The marks are the ear's. Measured the same way: the trailer 7.7 and 8.4, the middle of ambient, soundtracks and classical by people 6.8 to 7.2 and 7.3 to 7.5, the best tenth of them 7.6 and 8.2. The first versions of First Light and Late Train had 6.1 and 7.1, 6.9 and 7.0; both are written again from the first bar.
 
@@ -28,29 +29,29 @@ Pictures: `music-late-train.jpg` and `music-high-rise.jpg` (notes, spectrum, lou
 
 ## Decisions
 
-- **Two songs more than asked, both for a clear night.** The game runs on Chicago's clock. From four to midnight it is night for 61 % of the time over the year, 86 % in December, and only two of the first eight fitted that.
+- **Three songs more than asked.** Two for a clear night: the game runs on Chicago's clock, from four to midnight it is night for 61 % of the time over the year, 86 % in December, and only two of the first eight fitted that. One for races: there are eleven courses on the water now, and whoever tries for medals all evening would have heard the same two and a half minutes again and again.
 - **The city keeps its own sounds.** Rain Delay has no rain in it and First Light no waves: the game makes them already. Only Late Train begins with twelve bars inside the train.
-- **Volume by measurement.** At the usual settings a song lies at about -35 LUFS, 7 dB above one's footsteps (-42) and 12 above birds and far traffic (-47). Beside engines it comes up by 3 dB; a boat at full speed (-29) is still louder.
+- **Volume by measurement.** At the usual settings a song lies at about -35 LUFS, 7 dB above one's footsteps (-42) and 12 above birds and far traffic (-47). Beside engines it comes up by 3 dB. In a race on the water music and boat are equally loud: -27.9 LUFS each, recorded side by side over twelve seconds of "First laps".
 - **If nothing that fits is left**, the place is forgiven first, then fair weather, never the hour. After four more minutes the song from longest ago may come again. Without these rules rain would fall silent after one song.
 - **Off means off**, also for a song picked by hand. Whoever has a device that saves data gets only songs they pick.
-- **No radio in the vehicles.** Three stations need about four songs each that fit them. Ten songs in all are too few. It can come after the composers.
-- **No song is a record (`disc`) yet.** Eight records out of ten songs would leave two. See the end.
+- **No radio in the vehicles.** Three stations need about four songs each that fit them. Eleven songs in all are too few. It can come after the composers.
+- **No song is a record (`disc`) yet.** Eight records out of eleven songs would leave three. See the end.
 - **The ear stays outside the repository** (4 GB, `ear.py --install`). It compares versions; it stops nothing. What stops a file are limits taken from 77 pieces by people, measured and not kept.
 
 ## How it was tested
 
 - All 38 headless suites pass on the merged state (6:20), `music` with 44 checks of its own: a simulated day in many places (music 44 % of the time at "Often", 26 % "Now and then", 96 % "Always"), six hours in one place without running dry, races, halls, records, offline, Stop, Next, volume through zero.
 - Browser suites: `music` 15 and 3 (a song really sounds, ducks, fades, pauses with the page hidden, nothing is loaded when music is off), `sound` 8, `start` 15, `ui` 25, `jobs` 15, `golf` 12, `range` 10, `lawn` 12, `murmur` 7, all passed. `wrigley` 22 of 23: "a bike rides in through the service gate onto the field (x -382)" fails in the same way on the common branch at 3baba82. The gate is fine. The suite calls the bike one frame after a journey, when the camera is still at the old place and the game thinks one is indoors, so it refuses the bike. With `sim.advance(0.3, 1 / 30);` in front of that `tap('Digit1')` it passes (tried in a copy; the suite itself is not changed here).
-- `tsc` and the data tests pass. Every song passes every check of the studio. All ten rendered from an empty folder gave the same files byte for byte (4:40 for all, two at a time).
+- `tsc` and the data tests pass. Every song passes every check of the studio. All eleven rendered from an empty folder gave the same files byte for byte (about half a minute a song).
 - Two critics read along. One read the scores like a teacher of composition, in two rounds; what it found is corrected in the scores. One read the player and found twelve faults; each is mended and has a check.
 
 ## Wrong or approximate (for LOG.md)
 
 - **Nobody has listened to anything.** The music was judged by its scores, by measurement and by networks.
 - The instruments are computed. Weakest: a horn alone sounds a little like an organ, the choir on "oo" is nearly a pad.
-- Few songs for some moments. By day fog, the boat, the L, high in the air and fishing have two, houses and busy streets three. Whoever stays there hears the first one again after twenty to thirty minutes.
+- Few songs for some moments. By day fog, the boat, the L, high in the air and fishing have two, houses and busy streets three. Races have two that take turns. Whoever stays there hears the first one again after twenty to thirty minutes.
 - Tested only in Chromium. Safari, iPhone and Firefox are written by the book and not tried: whether the first touch frees both players on an iPhone, and that other apps' music plays on.
-- On the loudspeaker of a phone the songs lose 2.5 to 4.8 LU, mostly bass. The trailer loses 5.0.
+- On the loudspeaker of a phone the songs lose 2.5 to 5.3 LU, mostly bass. The trailer loses 5.0.
 - "The first snow" is any snow in November and December. Streets count as busy by a list of names.
 
 ## What others must know
