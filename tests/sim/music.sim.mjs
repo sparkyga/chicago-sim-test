@@ -2,7 +2,7 @@
 import { boot, dice, suite } from './boot.mjs';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fit, Jukebox, SONGS } from '../../src/core/music';
-import { dayTags, hint, hourTags, Soundtrack } from '../../src/game/soundtrack';
+import { dayTags, eve, hint, hourTags, Soundtrack } from '../../src/game/soundtrack';
 import { chicago } from '../../src/core/clock';
 
 const t = suite('music'), root = process.env.SIM_ROOT;
@@ -125,6 +125,15 @@ t.ok(!M.unlock(SONGS[0].id) && !M.unlock('nothing') && M.unlock(SONGS[1].id) && 
   s.run(8, () => r.state === 'run'); r.finish(70); s.run(6); const card = r.state === 'over' && M.box.now === first; R.leave(); s.run(2); const gone = !M.box.now && f.log.at(-1) === 'stop 4';
   t.ok(first?.doing?.race && fly === 'fly' && same && card && gone, `a real race: ${first?.title} comes with the ${fly === 'fly' ? 'flight over the start' : fly}, goes on through a restart (${again}) and the card, and leaves with the race (${f.log.join(', ')})`);
   for (let i = 0; i < 4000 && !G.settled; i++) { s.frame(); await new Promise((q) => setImmediate(q)); }
+}
+{ // Christmas Eve and New Year's Eve: five clocks that meet at midnight, if nothing is in the way.
+  const M12 = (y, m, d) => +chicago(y, m, d) - 77000, n = Date.UTC(2026, 11, 24, 7), song = 'nearly-midnight', was = M.clock;
+  t.ok(eve(n) === M12(2026, 12, 25) && eve(M12(2026, 12, 25) + 5000) === M12(2027, 1, 1) && eve(M12(2027, 1, 1) + 5000) === M12(2027, 12, 25) && eve(+chicago(2027, 1, 1) + 60000) === M12(2027, 12, 25), 'two nights a year have an appointment');
+  /** From `from` seconds before midnight on, at ten frames a second. Gives what began, and how many seconds before midnight. */
+  const night = (from, day, set = () => {}) => { const end = +chicago(2026, 12, day), log = []; let at = end - from * 1000; M.date = 0; M.clock = () => at; B.recent = []; B.now = null; B.chosen = false; f.s = null; f.over = false; B.wait = 5; B.often = 'always'; const on = B.onStart; B.onStart = (q) => { log.push([q.id, (end - at) / 1000]); on(q); }; set(); for (; at < end + 5000; at += 100) { f.tick(0.1); M.update(0.1); } B.onStart = on; return log; };
+  const B = M.box, a = night(900, 25), late = a.filter(([id, s]) => s < 377 && id !== song), hit = a.find(([id]) => id === song && a.length), b = night(400, 26), c = night(200, 25, () => { B.play('late-train'); }), d = night(400, 25, () => { M.ask.push(() => 'race'); }); M.ask.pop();
+  const e = night(400, 25, () => { G.settings.season = 'summer'; }); G.settings.season = 'live'; M.clock = was; B.stop(M.scene()); B.often = 'often';
+  t.ok(Math.abs(hit?.[1] - 77) < 0.2 && B && !late.length && !b.some(([id, s]) => id === song && Math.abs(s - 77) < 1) && c.every(([id]) => id !== song) && d.every(([id]) => SONGS.find((q) => q.id === id).doing?.race) && !e.some(([id, s]) => id === song && Math.abs(s - 77) < 1), `it begins ${hit?.[1].toFixed(1)} s before midnight on December 24, not a day later, not over a song that was picked, not in a race and not in a summer that is only set (${a.map(([id, s]) => `${id} ${Math.round(s)}`).join(', ')})`);
 }
 const desk = { again() {}, show() {}, close() {}, toggle: () => null, slide: () => null, pick: () => null, line: () => null }; G.pages.get('music').build(desk); G.options.get('music').build(desk);
 G.settings.music = false; G.applySettings(); M.box.stop(M.scene()); s.run(200, null, 0.5); t.ok(!M.box.now, 'no music when it is switched off'); G.settings.music = true; G.applySettings();

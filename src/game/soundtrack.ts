@@ -1,5 +1,5 @@
 import { audio } from '../core/audio';
-import { chicagoHour, sunDay } from '../core/clock';
+import { chicago, chicagoHour, sunDay } from '../core/clock';
 import { Deck, Jukebox, SONGS, type Doing, type Player, type Scene, type Song, type Tags } from '../core/music';
 import { el } from '../ui/dom';
 import { empty, part, rows, type Row } from '../ui/kit';
@@ -35,6 +35,14 @@ export function dayTags(t: Date, snowing: boolean): Tags {
   return o;
 }
 
+/** Five church clocks that agree once, 77 seconds into their song. Begun at this moment they do it at midnight, on the two nights on which people wait for it. */
+const EVE = 'nearly-midnight', MEET = 77;
+/** When that is next, in milliseconds. */
+export function eve(now: number): number {
+  const y = new Date(now - 6 * HOUR).getUTCFullYear(), l = [25, 32].map((d) => +chicago(y, 12, d) - MEET * 1000);
+  return l.find((t) => t > now - 1000) ?? +chicago(y + 1, 12, 25) - MEET * 1000;
+}
+
 const WHERE: Record<string, string> = { lake: 'by the lake', park: 'in the park', home: 'among the houses', busy: 'in a busy street', river: 'by the river', rail: 'on the L', air: 'high up in the air', water: 'on the water' };
 const WHEN: Record<string, string> = { dawn: 'at dawn', day: 'by day', gold: 'before sunset', night: 'at night', late: 'long after midnight', rain: 'in the rain', snow: 'when it snows', storm: 'in a thunderstorm', fog: 'in fog', heat: 'on a very hot day', holidays: 'around the holidays', firstsnow: 'in the first snow', opening: 'around opening day' };
 const DOING: Record<string, string> = { race: 'in a race', fish: 'while fishing', game: 'in the middle of a game' };
@@ -58,6 +66,9 @@ export class Soundtrack {
   readonly ask: (() => Doing | null | undefined)[] = [];
   /** The walls one was between when the song began. */
   private from = false;
+  /** The real time, whatever the game shows. */
+  clock = () => Date.now();
+  private date = 0;
 
   constructor(private g: Game, deck?: Player, rnd?: () => number) {
     const real = deck ? null : new Deck(import.meta.env.BASE_URL, () => this.box.on && !this.box.mute);
@@ -140,9 +151,22 @@ export class Soundtrack {
   private update(dt: number) {
     if (this.signT > 0 && (this.signT -= dt) <= 0.4) { this.sign.firstElementChild?.classList.add('out'); if (this.signT <= 0) this.sign.replaceChildren(); }
     if (!(dt > 0) || !(this.deck instanceof Deck ? audio.ready : true) || document.hidden) return;
-    this.box.update(dt, () => this.scene(), audio.owned || this.g.act?.music === 'none');
+    const own = audio.owned || this.g.act?.music === 'none';
+    this.midnight(own);
+    this.box.update(dt, () => this.scene(), own);
     const G = this.g.garage;
     this.deck.update?.(this.indoors && !this.from && !this.box.chosen, G.riding && LOUDLY.has(G.def?.sound ?? ''));
+  }
+
+  /** Nobody else begins a song in the five minutes before, and what still plays fades. Only where the game shows the real night, and never in a race. */
+  private midnight(own: boolean) {
+    const { settings: s } = this.g, B = this.box, now = this.clock();
+    if (now > this.date + 1500) this.date = eve(now);
+    const left = (this.date - now) / 1000;
+    B.hold = left < 300 && s.time === 'live' && s.season === 'live' && !own && this.doing() !== 'race';
+    if (!B.hold) return;
+    if (left < 2.5) B.clear(2.2);
+    if (left <= 0) { B.cue(EVE); B.hold = false; this.date = eve(now + 5000); }
   }
 
   private title(s: Song) { this.sign.replaceChildren(el('span', '', `♪ ${s.title}`)); this.signT = 6; }

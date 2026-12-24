@@ -321,11 +321,11 @@ def sound(t, x, r, facts=None):
     r.say("end", tail < -58 and end.max() < lufs - 14, f"last second {end.max():.0f} LUFS, last sample {tail:.0f} dB")
     r.say("start", 20 * np.log10(np.abs(x[:, :441]).max() + 1e-9) < -40, f"begins at {20 * np.log10(np.abs(x[:, :441]).max() + 1e-9):.0f} dB")
     if facts:
-        h = facts["heard"]
+        h = facts["*heard"]
         lost = [k for k, v in h.items() if v < 0.12 and k not in t.excused]
         r.say("covered", not lost, "  ".join(f"{k} {v:.2f}" for k, v in h.items()), soft=True)
-        d = facts["leaned"]
-        r.say("held", facts["held"] < (7 if t.kind == "groove" else 4), f"the limiter presses single peaks down by {facts['held']:.1f} dB at most: more is heard as a gulp")
+        d = facts["*leaned"]
+        r.say("held", facts["*held"] < (7 if t.kind == "groove" else 4), f"the limiter presses single peaks down by {facts['*held']:.1f} dB at most: more is heard as a gulp")
         r.say("leaned", np.abs(d).max() < 2.95, f"the master moved the balance by {d.min():+.1f} to {d.max():+.1f} dB", soft=True)
     return s, o, oref, b, ref
 
@@ -404,7 +404,7 @@ def picture(t, path, ns, M, x=None, got=None, facts=None):
         s.graph(X, 1040, 560, 170, [(got[4], DIM), (got[3], COLORS[0])], -55, 0, (-40, -20, -10))
         s.text(X + 6, 1042, "balance 31 Hz to 16 kHz in thirds, grey is the reference", DIM, 11)
         if facts:
-            for i, (k, v) in enumerate(facts["heard"].items()):
+            for i, (k, v) in enumerate(facts["*heard"].items()):
                 yy = 1044 + i * 15
                 s.text(X + 610, yy, f"{k}", col.get(k, INK), 11)
                 s.d.rectangle((X + 700, yy + 3, X + 700 + 160 * v, yy + 11), fill=col.get(k, INK))

@@ -98,7 +98,7 @@ Name two or three things at most. A track that wants dawn, fog, the lake and a f
 | balance | Ten octaves against the reference: the middle between the trailer and 77 pieces by people. The limits are where nine out of ten of those stay: dark is fine, too much between 200 and 700 Hz is not. Mend it in the score: too many instruments between C3 and C4 |
 | mud, harsh, whistle | Moments when 200 to 400 Hz stands alone, when a third between 2 and 5 kHz jumps out, or one overtone does. `check.py <id> --at 89` lists the strongest tones of every part at that second. Often the part simply plays too high; else a bell cut helps: `fx=[tone(("bell", 2900, -5, 0.8))]` |
 | held | The limiter presses single peaks down, usually crackle, a kick or a joint at too high a level |
-| covered | 0 to 1: how much of a part one can hear while it plays. Below 0.3 move it to another register before making it louder |
+| covered | 0 to 1: how much of a part one can hear while it plays. Below 0.3 move it to another register before making it louder. It looks at half seconds: a click or a rim reads 0.00 and is heard all the same |
 | stereo, tuning, clicks, dc, end, start | As they say. A click names the part and the second |
 
 In the picture: notes over time in the colours of the parts, then the spectrogram on the same time and pitch scale, loudness, balance (grey is the reference), and the likeness of all bars with each other. Look for: a lead with air around it, a bass that has rests, a loudness curve with one hill and not a wall, blank corners where nothing plays.
