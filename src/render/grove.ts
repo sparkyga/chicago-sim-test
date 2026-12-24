@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BROAD, FAN, KINDS, SPREAD, VARIANTS, broadIndex, broadleaf, wears } from './species';
+import { BROAD, FAN, KINDS, SPREAD, VARIANTS, broadIndex, broadleaf, wears, variantOf } from './species';
 import { G, YEAR, pictures } from './leaves';
 import { U, lambert } from './materials';
 import { NOISE, NOISE_GLSL, noise, LEAF_GLSL } from './noise';
@@ -139,7 +139,7 @@ function material(uniforms: Record<string, { value: unknown }>) {
             #endif
             n.y += 0.22 * step(0.0, n.y); // the boughs carry snow although they slope
             hold = vP.y > 1.5 ? 0.0 : 0.56 + 0.34 * smoothstep(0.75, 0.05, vP.y) * 0.8 - 0.35 * vnoise(vec2(way * 40.0, vWP.y * 1.5));
-          } else hold = 0.78;
+          } else { n.y += 0.35 * step(-0.15, n.y); hold = 0.95; } // the pads of a pine carry more than they show
           if (uFest > 0.0 && fract(vTone * 7.31) < 0.42 && vP.y < 1.5) {
             vec3 q = vWP * 2.6, i = floor(q), f = fract(q) - 0.5; float r = h31(i);
             float away = smoothstep(90.0, 25.0, vAway), dot_ = smoothstep(0.20, 0.05, length(f - (vec3(r, h31(i + 7.0), h31(i + 13.0)) - 0.5) * 0.5)) * step(0.45, r);
@@ -250,7 +250,7 @@ class Stand {
     const D = this.data;
     for (const l of L) for (let k = 0; k < l.n; k++, i++) {
       if (where[i] < 0) continue;
-      const o = k * 16, m = l.m, x = m[o + 12] + l.x, z = m[o + 14] + l.z, tone = l.tone[k], turn = Math.atan2(-m[o + 2], m[o]), r = Math.hypot(m[o], m[o + 2]), sort = l.kind[k] * VARIANTS + (Math.floor(tone * 977) % VARIANTS);
+      const o = k * 16, m = l.m, x = m[o + 12] + l.x, z = m[o + 14] + l.z, tone = l.tone[k], turn = Math.atan2(-m[o + 2], m[o]), r = Math.hypot(m[o], m[o + 2]), sort = l.kind[k] * VARIANTS + variantOf(tone);
       for (const s of [where[i], shade[i], green[i]]) { if (s < 0) continue; const q = next[s]++ * 8; D[q] = x; D[q + 1] = m[o + 13]; D[q + 2] = z; D[q + 3] = turn; D[q + 4] = r; D[q + 5] = m[o + 5]; D[q + 6] = sort; D[q + 7] = tone; }
     }
     { const F = this.shade[1], T_ = this.twigs; T_.ring.set(F.ring.x, F.ring.y, 0, T_.ring.w); T_.start = F.start; T_.n = F.n; T_.firs = F.firs; }

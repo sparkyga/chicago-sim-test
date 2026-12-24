@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Grove } from '../render/grove';
 import { U, driftMaterial } from '../render/materials';
-import { own, speciesAt } from '../render/species';
+import { LIMBED, T, own, speciesAt, variantOf } from '../render/species';
 import { Sprigs } from '../render/sprigs';
 import { Covers } from '../render/turf';
 import { Yards } from '../render/yard';
@@ -49,7 +49,7 @@ export class Green {
   }
 
   /** A chunk has come: `group` holds what is drawn of it and goes with it. */
-  add(k: number, r: Grown & { trees: Instances }, x0: number, z0: number, group: THREE.Group) {
+  add(k: number, r: Grown & { trees: Instances; steps: Float32Array }, x0: number, z0: number, group: THREE.Group) {
     if (r.drift) {
       const g = new THREE.BufferGeometry(), D = r.drift, s = this.man.chunk;
       g.setAttribute('position', new THREE.BufferAttribute(D.pos, 3));
@@ -65,7 +65,10 @@ export class Green {
     if (r.sprigs) this.sprigs.add(k, r.sprigs, x0, z0);
     if (r.cover) this.covers.add(k, r.cover);
     const { m: M, n, home } = r.trees, kinds = new Uint8Array(n), tones = new Float32Array(n);
-    for (let q = 0; q < n; q++) { const x = x0 + home![q * 2], z = z0 + home![q * 2 + 1], h = M[q * 16 + 5], R = Math.hypot(M[q * 16], M[q * 16 + 2]); kinds[q] = speciesAt(x, z, h, R, this.cls); tones[q] = own(x, z, h, R)[2]; }
+    for (let q = 0; q < n; q++) { const x = x0 + home![q * 2], z = z0 + home![q * 2 + 1], h = M[q * 16 + 5], R = Math.hypot(M[q * 16], M[q * 16 + 2]); kinds[q] = speciesAt(x, z, h, R, this.cls); tones[q] = own(x, z, h, R)[2];
+      // Beside a door a spruce has no boughs near the ground. A thousandth more or less picks the other shape and shows nowhere else.
+      if (kinds[q] === T.SPRUCE && variantOf(tones[q]) !== LIMBED) for (let e = 0; e < r.steps.length; e += 6) if (Math.abs(r.steps[e] - M[q * 16 + 12]) + Math.abs(r.steps[e + 1] - M[q * 16 + 14]) < R + 6) { tones[q] = (Math.floor(tones[q] * 977) + (tones[q] < 0.9 ? 1 : -1) + 0.5) / 977; break; }
+    }
     this.grove.add(k, M, kinds, tones, x0, z0);
   }
   remove(k: number) { this.grove.remove(k); this.covers.remove(k); this.yards.remove(k); this.sprigs.remove(k); this.drifts.delete(k); }

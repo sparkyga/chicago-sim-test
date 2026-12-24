@@ -139,7 +139,9 @@ function onPlain(l: Lobe, d: V3): V3 { const v = turned(d, -l.s), s = Math.abs(v
 const plans = new Map<number, ReturnType<typeof plan>>();
 const planOf = (k: number, v: number) => { let p = plans.get(k * 8 + v); if (!p) plans.set(k * 8 + v, (p = plan(k, v))); return p; };
 
-const variantOf = (tone: number) => Math.floor(tone * 977) % VARIANTS;
+export const variantOf = (tone: number) => Math.floor(tone * 977) % VARIANTS;
+/** This shape of a spruce has lost its lowest boughs, so that one can walk under it. */
+export const LIMBED = 1;
 /** `n` places along the limbs of a leafy tree with the number `tone` (see `tint` in grove.ts), in its unit shape: crown radius 1, height 1. For lights and birds. */
 export function boughs(k: number, tone: number, n: number): V3[] {
   const P = planOf(k, variantOf(tone)), L = [...P.main, ...P.second, ...P.third], len = (l: Limb) => Math.hypot(l.e[0] - l.a[0], l.e[1] - l.a[1], l.e[2] - l.a[2]), all = L.reduce((s, l) => s + len(l), 0), out: V3[] = [];
@@ -152,7 +154,8 @@ const TURNED = ICO.map((v) => { const y = ICO[0], x = unit(cross(y, [0, 0, 1])),
 interface Tier { c: V3; r: number; y0: number; y1: number; turn: number }
 function tiers(variant: number, n: number): Tier[] {
   const rnd = dice(313 + variant * 71);
-  return Array.from({ length: n }, (_, i) => { const t = i / n, r = (1 - t) ** 0.88 * (0.90 + 0.16 * rnd()), y0 = 0.05 + t * 0.90; return { c: [(rnd() - 0.5) * 0.05, 0, (rnd() - 0.5) * 0.05], r, y0, y1: Math.min(1, y0 + 0.125 + 0.06 * (1 - t) + (n < 14 ? 0.06 : 0)), turn: rnd() * 6 }; });
+  const low = variant === LIMBED ? 0.17 : 0.05;
+  return Array.from({ length: n }, (_, i) => { const t = i / n, r = (1 - t) ** 0.88 * (0.90 + 0.16 * rnd()), y0 = low + t * (0.95 - low); return { c: [(rnd() - 0.5) * 0.05, 0, (rnd() - 0.5) * 0.05], r, y0, y1: Math.min(1, y0 + 0.125 + 0.06 * (1 - t) + (n < 14 ? 0.06 : 0)), turn: rnd() * 6 }; });
 }
 /** Place of a vertex of the ball on a tier: how far out (0 to 1), which way, and whether it is on the under side. */
 function tierAt(j: number): [number, number, boolean] {
@@ -239,7 +242,7 @@ const YEARS: Year[] = [
   [[0, 0x6a3a30, 0, 0xb03028, 0.42], [70, 0x6a3a30, 0, 0x8a3028, 0.12], [108, 0xe8a0b4, 0.1, 0xc85070, 0.7], [122, 0xf0b4c6, 1, 0xf0a8c0, 1], [134, 0xd8a8b0, 0.9, 0xe8b8c4, 0.6], [146, 0x88b364, 1, 0x88b364, 0], [190, 0x75aa52, 1, 0x75aa52, 0], [270, 0x91b354, 1, 0xb84030, 0.3], [292, 0xc89038, 0.8, 0xb83028, 0.5], [310, 0xa07038, 0.1, 0xb83028, 0.55], [330, 0x6a3a30, 0, 0xb83028, 0.52]], // crab apple: pink in May, red fruit into winter
   [[0, 0x6a5038, 0, 0xa83828, 0.26], [70, 0x6a5038, 0, 0x7a3828, 0.05], [118, 0xa6c86a, 0.3, 0xa6c86a, 0.5], [134, 0xa2bf73, 1, 0xf4f2ea, 0.6], [150, 0x9dbd75, 1, 0x94bc68, 0.2], [164, 0x89b95f, 1, 0x89b95f, 0], [190, 0x73ad4c, 1, 0x73ad4c, 0], [275, 0x8f9630, 1, 0xb84030, 0.2], [294, 0xd08030, 0.85, 0xc03828, 0.4], [310, 0xb06030, 0.1, 0xb03828, 0.4], [330, 0x6a5038, 0, 0xa83828, 0.34]], // hawthorn: white in late May
   [[0, 0x45714c, 1, 0, 0], [135, 0x588a5a, 1, 0, 0], [160, 0x74a070, 1, 0, 0], [220, 0x4e8052, 1, 0, 0]], // spruce, with light new shoots
-  [[0, 0x64884c, 1, 0, 0], [150, 0x7ea45c, 1, 0, 0], [220, 0x6c9450, 1, 0, 0]], // pine
+  [[0, 0x4a6a4a, 1, 0, 0], [150, 0x668a56, 1, 0, 0], [220, 0x54764c, 1, 0, 0]], // pine
   // Smaller things. Here `full` is how far a plant has grown, and `bits` are its flowers.
   [[0, 0x5f7446, 1, 0, 0], [95, 0x647a45, 1, 0, 0], [130, 0x86ab55, 1, 0, 0], [175, 0x6b9447, 1, 0, 0], [320, 0x657f48, 1, 0, 0]], // boxwood, yew
   [[0, 0x7a5a40, 0, 0xa88a68, 0.75], [88, 0x7a5a40, 0, 0x9a7a58, 0.5], [104, 0x9cc066, 0.1, 0x9cc066, 0], [135, 0x86b055, 1, 0xa8c878, 0], [172, 0x78a54e, 1, 0xc8dca0, 0.5], [186, 0x78a54e, 1, 0xf2f0e4, 1], [240, 0x7aa450, 1, 0xf0e4d8, 1], [268, 0x88a24e, 1, 0xe2b8b4, 1], [300, 0xa89048, 0.8, 0xc49a80, 0.95], [318, 0x8a6a40, 0.1, 0xb8936c, 0.85], [328, 0x7a5a40, 0, 0xae8e6a, 0.8]], // hydrangea: white, then rosy, then dry heads all winter
@@ -318,7 +321,7 @@ const pick = (list: [number, number][], h: number) => { let s = 0; for (const [,
 const STREET: [number, number][] = [[T.LOCUST, 26], [T.MAPLE, 24], [T.ELM, 17], [T.PEAR, 11], [T.GINKGO, 9], [T.OAK, 6], [T.COTTONWOOD, 2], [T.HAWTHORN, 2], [T.CRAB, 3]];
 const PARK: [number, number][] = [[T.ELM, 22], [T.OAK, 24], [T.MAPLE, 18], [T.LOCUST, 9], [T.COTTONWOOD, 8], [T.GINKGO, 3], [T.CRAB, 5], [T.HAWTHORN, 6]];
 const YARD: [number, number][] = [[T.MAPLE, 30], [T.LOCUST, 14], [T.ELM, 14], [T.COTTONWOOD, 9], [T.CRAB, 10], [T.PEAR, 8], [T.OAK, 8], [T.HAWTHORN, 4]];
-const WATER = new Set<number>([C.LAKE, C.POND, C.RIVER]), ROAD = new Set<number>([C.STREET, C.PAINT_WHITE, C.PAINT_YELLOW, C.PAINT_GREEN]), PARKLAND = new Set<number>([C.GRASS, C.MEADOW, C.WOODS, C.TRAIL, C.PATH, C.SAND, C.PITCH]);
+const WATER = new Set<number>([C.LAKE, C.POND, C.RIVER]), ROAD = new Set<number>([C.STREET, C.PAINT_WHITE, C.PAINT_YELLOW, C.PAINT_GREEN]), WALK = new Set<number>([C.SIDEWALK]), PARKLAND = new Set<number>([C.GRASS, C.MEADOW, C.WOODS, C.TRAIL, C.PATH, C.SAND, C.PITCH]);
 const RING = Array.from({ length: 8 }, (_, i) => [Math.cos(i * 0.785), Math.sin(i * 0.785)]);
 
 /** Three numbers of its own for every tree, from 0 to 1. The distant list keeps places to 2 cm and the detailed one to 4 mm, so only the square
@@ -336,7 +339,8 @@ export function speciesAt(x: number, z: number, h: number, r: number, cls: (x: n
   const around = (d: number, S: Set<number>) => { let n = 0; for (const [c, s] of RING) if (S.has(cls(x + c * d, z + s * d))) n++; return n; };
   const road = around(3, ROAD) + around(6, ROAD), wet = around(9, WATER) + around(16, WATER), park = (PARKLAND.has(here) ? 4 : 0) + around(10, PARKLAND);
   if (wet > 2 && !road) { if (h < 16 && slim < 1.35 && p < 0.55) return T.WILLOW; if (p > 0.55) return T.COTTONWOOD; }
-  if (h > 5 && !road && slim > 1.25 && slim < 3 && r < 4.6 && q < (park > 6 ? 0.30 : 0.24)) return h > 9 && p < 0.35 ? T.PINE : T.SPRUCE;
+  if (h > 5 && !road && slim > 1.25 && slim < 3 && r < 4.6 && q < (park > 6 ? 0.30 : 0.24) && !around(5, WALK) && !around(2.5, WALK)) // their skirts would cover the walk to a door
+    return h > 9 && p < 0.35 ? T.PINE : T.SPRUCE;
   if (h < 6.5 && r > 1.2 && !road && p < 0.72) return q < 0.62 ? T.CRAB : T.HAWTHORN;
   if (road) {
     if (slim > 1.7 && q < 0.6) return p < 0.55 ? T.PEAR : T.GINKGO;
