@@ -31,6 +31,8 @@ function north(k: Kit) {
   shop(k, { a: [-2499.4, -2589.4], b: [-2493.1, -2589.5], top: 3.9, body: 0xbf9455, bays: 'dwdw', cloth: 0xa82a2c, deep: 0.9 });
   // 2038: the oriel of white metal over the bakery, a small roof of shingles over its window.
   { const p = shop(k, { a: [-2492.2, -2589.6], b: [-2484.9, -2589.7], top: 3.6, body: 0x8a2f30, bar: 0xe9e6dd, base: 0.8, bays: 'wwd' }); oriel(p, [0, 0, 0], -1, 2.7, 0.9, 4.3, 7.2, 7.8, MILK); p.frame(); const S = p.draw; S.quad([1.1, 2.75, 3.2], [1.1, 2.75, -3.2], [0.05, 3.6, -3.2], [0.05, 3.6, 3.2], 0x6e6a66, M.SHINGLE); S.quad([0.05, 2.7, 3.2], [0.05, 2.7, -3.2], [1.1, 2.7, -3.2], [1.1, 2.7, 3.2], 0x4c4845, 0, true); for (const s of [1, -1]) S.quad([0.05, 2.7, s * 3.2], [1.1, 2.7, s * 3.2], [1.1, 2.76, s * 3.2], [0.05, 3.6, s * 3.2], 0x7d3a34, 0, true); word(p, 'BAKERY', 2.2, 0.62, 0.95, 3.2, -0.2, '#a83a30', '#efe9dc'); }
+  // 2042 to 2044: three oriels of white boards, each under a pointed roof of brown shingles.
+  { const p = k.wall(-2521.3, -2588.8, -2500.1, -2589.2); for (const z of [7.4, 0, -7.4]) { for (const y of [3.8, 7.1]) oriel(p, [0, 0, 0], z, 3, 1, y, y + 2.9, y + 3.3, { ...MILK, sash: 0x2a2c2e }); p.frame(); const S = p.draw, T: [number, number, number] = [0.3, 13.6, z], r: [number, number, number][] = [[-0.9, 10.4, z + 1.8], [0, 10.4, z + 1.8], [1.35, 10.4, z + 0.85], [1.35, 10.4, z - 0.85], [0, 10.4, z - 1.8], [-0.9, 10.4, z - 1.8]]; for (let i = 0; i < 6; i++) S.quad(r[i], r[(i + 1) % 6], T, T, 0x7a5140, M.SHINGLE, true); S.cyl(0.3, z, 13.5, 14.2, 0.05, 0.01, 5, 0x7a5140); } }
   // 2014: a wide bay of green boards on a base of rough stone, two pairs of windows, a round arch of scales under the gable.
   { const p = k.wall(-2417.7, -2590.5, -2413.7, -2590.7), S = p.draw, G = 0x5f8f68, W = 0xdfe3d2; S.box(0.05, 4.9, 0, 0.12, 6.4, 4.1, G, M.BOARDS, 'k'); for (const y of [1.7, 4.8, 8.05]) S.box(0.12, y, 0, 0.3, 0.16, 4.3, W, 0, 'k'); for (const y of [2.1, 5.2]) for (const z of [0.95, -0.95]) { sheet(S, 0.125, z - 0.8, z + 0.8, y, y + 2.4, W); sheet(S, 0.14, z - 0.68, z + 0.68, y + 0.12, y + 1.4, 0x33424b, M.WINDOW); sheet(S, 0.14, z - 0.68, z + 0.68, y + 1.5, y + 2.28, 0x33424b, M.GLASS); } }
 }
@@ -76,8 +78,8 @@ function wines(k: Kit) {
 }
 /** 2139 and 2151 W Roscoe: a tower of rough pale stone over the door between two stacks of iron balconies; 1924, balconies of the long courtyard. */
 function towers(k: Kit) {
-  for (const [a, b, h] of [[[-2684.9, -2559.4], [-2698.8, -2559.2], 10.6], [[-2722.1, -2557.7], [-2735.9, -2557.5], 10.5]] as [XZ, XZ, number][]) {
-    const p = k.wall(...a, ...b), S = p.draw, X = 0.85, st = 0xd3ccba; S.box(X / 2, h / 2 + 0.3, 0, X, h + 0.9, 2.5, st, M.STONE, 'k'); for (const s of [1, -1]) { S.box(0.2, h / 2, s * 1.65, 0.4, h + 0.3, 0.8, 0xbb8350, B, 'k'); S.box(0.2, h / 2, s * 6.65, 0.4, h + 0.3, 0.6, 0xbb8350, B, 'k'); for (const y of [3.9, 7.2]) balcony(p, S, s * 4.2, 4.2, y, 1.1); }
+  for (const [a, b, h] of [[[-2684.9, -2559.4], [-2698.8, -2559.2], 10.6], [[-2699.4, -2559.3], [-2711.2, -2559.2], 10.6], [[-2722.1, -2557.7], [-2735.9, -2557.5], 10.5]] as [XZ, XZ, number][]) {
+    const p = k.wall(...a, ...b), S = p.draw, w = Math.hypot(b[0] - a[0], b[1] - a[1]) / 2, m = (w + 1.6) / 2, X = 0.85, st = 0xd3ccba; S.box(X / 2, h / 2 + 0.3, 0, X, h + 0.9, 2.5, st, M.STONE, 'k'); for (const s of [1, -1]) { S.box(0.2, h / 2, s * 1.65, 0.4, h + 0.3, 0.8, 0xbb8350, B, 'k'); S.box(0.2, h / 2, s * (w - 0.3), 0.4, h + 0.3, 0.6, 0xbb8350, B, 'k'); for (const y of [3.9, 7.2]) balcony(p, S, s * m, (w - m) * 2 - 0.9, y, 1.1); }
     S.box(X + 0.02, 1.35, 0, 0.08, 2.9, 1.5, 0xe2dccb, CUT); sheet(S, X + 0.07, -0.55, 0.55, 0.05, 2.3, 0x2a2f30, M.GLASS); for (const y of [4.6, 7.9]) for (const z of [-0.6, 0, 0.6]) for (const e of [0, 0.85]) { sheet(S, X + 0.02, z - 0.23, z + 0.23, y + e, y + e + 0.75, 0x33424b, e ? M.WINDOW : M.GLASS); }
     p.block([[0, -1.25], [X, -1.25], [X, 1.25], [0, 1.25]], -0.5, h);
   }
