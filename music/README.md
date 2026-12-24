@@ -179,3 +179,5 @@ The game runs on Chicago's own clock, and people play in the evening. Between fo
 **Houses and busy streets by day** have one song that was written for them, Side Street; after it one hears songs from the lake and the river there. Next the L by day, storm, fog, heat, dusk in a busy street, deep night. Of a place or an hour that has only two songs one gets tired in one evening.
 Songs that name no place or no hour help everywhere. A song for one kind of weather is three times as likely while that weather lasts.
 Four songs now name one thing only that is rarely true. That is right for them, and enough: a song nobody meets is work nobody hears.
+
+Eight of them lie about in the city as records (`src/landmarks/records`, the table `JOBS` in `spots.ts`): Above Freezing, Whose Turn Is It, Four Right Turns, One Sailboat, Home Opener, Nothing Biting, Bucket Brigade and Side B. Whoever finds one can play it from then on. Seven also come by themselves in their season or their moment; only Side B is kept back (`disc=True`).

@@ -20,14 +20,20 @@ const BASE = 9.43, SILL = 9.6, STOREY = 3.36, SASH = 1.79, SPRING = 42.6, CROWN 
 const COL = 1.1, NORTH = [1, 2.8, 5.7, 7.4, 9.1, 11.9, 13.6, 15.3, 18.1, 19.8, 21.5, 24.3, 26.05], MILWAUKEE = [0.9, 2.6, 5.2, 6.9, 8.6, 11.3, 13, 14.7, 17.35, 19.05, 20.75], NP = [4.3, 10.5, 16.7, 22.9], MP = [3.9, 10, 16.1];
 const AX: XZ = [12.17, 4.01], TURN = Math.atan2(R[1][0] - R[0][0], R[0][1] - R[1][1]) + Math.PI / 8;
 
-/** Bronze cap, glazed lantern, cone and mast. */
+/** Bronze cap, glazed lantern, cone and mast. Close by the lantern is a room of its own, see landmarks/table. */
 function cap(S: Shape, near: boolean) {
-  const [x, z] = AX, o = { turn: TURN }, at = (i: number, r: number, y: number) => [x + Math.cos(TURN + (i * Math.PI) / 4) * r, y, z + Math.sin(TURN + (i * Math.PI) / 4) * r];
-  if (near) shaped(S, x, z, 8, [[2.02, 50.1], [1.27, 54.35], [0.82, 55.65]], IRON, 0x8f8f88, { ...o, code: 0, w: 0.09 }); else { tier(S, x, z, 50.1, 54.35, 2.02, 1.27, 8, IRON, 0, o); tier(S, x, z, 54.35, 55.65, 1.27, 0.82, 8, IRON, 0, o); }
-  tier(S, x, z, 55.6, 56.65, 0.7, 0.68, 8, GREEN, G, { ...o, cap: true }); tier(S, x, z, 56.6, 58.1, 0.58, 0.58, 8, 0xffe2a6, M.LAMP, o); tier(S, x, z, 58.02, 58.22, 0.76, 0.78, 8, GREEN, G, { ...o, foot: true });
-  tier(S, x, z, 58.22, 58.75, 0.78, 0.5, 8, 0x5f6259, 0, o); tier(S, x, z, 58.75, 59.75, 0.5, 0.07, 8, 0x5f6259, 0, o); S.cyl(x, z, 59.6, 66.9, 0.075, 0.035, 5, 0x6d6a62, G, false); knob(S, x, 67, z, 0.19, 0.19, 0x6d6a62, 6);
-  if (near) { for (let i = 0; i < 8; i++) { bar(S, at(i, 0.64, 56.6), at(i, 0.64, 58.05), 0.13, GREEN); const [a, y, b] = at(i, 0.93, 55.5); if (i % 2) S.box(a, y, b, 0.2, 0.75, 0.2, GREEN, G); } knob(S, x, 66.45, z, 0.13, 0.13, 0x6d6a62); }
+  const [x, z] = AX, o = { turn: TURN };
+  if (near) { shaped(S, x, z, 8, [[2.02, 50.1], [1.27, 54.35], [0.82, 55.65]], IRON, 0x8f8f88, { ...o, code: 0, w: 0.09 }); return; }
+  tier(S, x, z, 50.1, 54.35, 2.02, 1.27, 8, IRON, 0, o); tier(S, x, z, 54.35, 55.65, 1.27, 0.82, 8, IRON, 0, o); tier(S, x, z, 56.6, 58.1, 0.58, 0.58, 8, 0xffe2a6, M.LAMP, o); crown(S, false);
 }
+/** What holds the glass of the lantern and what is on top of it, in the frame of the tower: `at(HX, RY, HZ)`. */
+export function crown(S: Shape, near: boolean) {
+  const [x, z] = AX, o = { turn: TURN }, at = (i: number, r: number, y: number) => [x + Math.cos(TURN + (i * Math.PI) / 4) * r, y, z + Math.sin(TURN + (i * Math.PI) / 4) * r];
+  tier(S, x, z, 55.6, 56.6, 0.7, 0.68, 8, GREEN, G, { ...o, cap: true }); tier(S, x, z, 58.1, 58.24, 0.76, 0.78, 8, GREEN, G, { ...o, foot: true });
+  tier(S, x, z, 58.24, 58.75, 0.78, 0.5, 8, 0x5f6259, 0, o); tier(S, x, z, 58.75, 59.75, 0.5, 0.07, 8, 0x5f6259, 0, o); S.cyl(x, z, 59.6, 66.9, 0.075, 0.035, 5, 0x6d6a62, G, false); knob(S, x, 67, z, 0.19, 0.19, 0x6d6a62, 6);
+  if (near) { for (let i = 1; i < 8; i += 2) { const [a, y, b] = at(i, 0.93, 55.5); S.box(a, y, b, 0.2, 0.75, 0.2, GREEN, G); } knob(S, x, 66.45, z, 0.13, 0.13, 0x6d6a62); }
+}
+export const FOOT: [number, number, number] = [HX, RY, HZ];
 /** The tower from far away, instead of the mapped box. What is painted on it stands well off the walls, or it flickers. */
 export function robeyFar(S: Shape) {
   S.at(HX, RY, HZ, 0); walls(S, R, 0, WALL, STONE); flat(S, R, WALL, 0x8f8a7e); walls(S, front(4.72), WALL, TOP - 0.4, STONE); flat(S, front(4.72), TOP - 0.4, 0x8f8a7e); cap(S, false);
@@ -90,7 +96,7 @@ function side(p: Place, l: number, Z: (s: number) => number, cols: number[], bro
 
 export function robey(k: Kit) {
   const p = k.at(HX, HZ, 0, RY), D = p.draw, len = (i: number) => { const a = R[i], b = R[(i + 1) % 5]; return Math.hypot(b[0] - a[0], b[1] - a[1]); }, wall = (i: number) => { const [a, b] = [R[i], R[(i + 1) % 5]].map(([x, z]) => [x + HX, z + HZ]); return k.wall(a[0], a[1], b[0], b[1], RY); }, g = 0.95, e0 = (len(0) - g) / 2;
-  const T = front(4.72), U = front(4.2); walls(D, R, -0.8, WALL, STONE, CUT); flat(D, R, DECK, 0x8f8a7e); p.block(FACE.map(([x, z]): XZ => [x - HX, z - HZ]), -0.8, DECK); walls(D, T, DECK, SHOULDER, STONE, CUT); flat(D, T, SHOULDER, 0x9a9184); walls(D, U, SHOULDER, TOP, STONE, CUT); flat(D, U, TOP, 0x8f8a7e); p.block(T, DECK, TOP); p.post(AX[0], AX[1], 1.6, TOP, 55); p.post(AX[0], AX[1], 0.6, 55, 59.5);
+  const T = front(4.72), U = front(4.2); walls(D, R, -0.8, WALL, STONE, CUT); flat(D, R, DECK, 0x8f8a7e); p.block(FACE.map(([x, z]): XZ => [x - HX, z - HZ]), -0.8, DECK); walls(D, T, DECK, SHOULDER, STONE, CUT); flat(D, T, SHOULDER, 0x9a9184); walls(D, U, SHOULDER, TOP, STONE, CUT); flat(D, U, TOP, 0x8f8a7e); p.block(T, DECK, TOP); p.post(AX[0], AX[1], 1.6, TOP, 54); p.post(AX[0], AX[1], 0.9, 54, 55.6); p.post(AX[0], AX[1], 0.62, 55.6, 59.5);
   R.forEach((a, i) => { const b = R[(i + 1) % 5], u = go(a, b, 0, -0.35), v = go(a, b, len(i), -0.35); D.quad([v[0], DECK, v[1]], [u[0], DECK, u[1]], [u[0], WALL, u[1]], [v[0], WALL, v[1]], 0xa3998d, B); p.block([a, b, v, u], DECK, WALL); });
   cap(D, true);
   // The narrow end: two piers folded round the corners from the sidewalk to the top, a column of windows between them.
@@ -116,5 +122,5 @@ export function robey(k: Kit) {
     for (const [x, z, c] of sun) { D.cyl(x, z, DECK, DECK + 2.6, 0.04, 0.04, 5, 0x4a4b4c, G, false); tier(D, x, z, DECK + 2.1, DECK + 2.65, 1.35, 0.05, 8, c, M.FABRIC); D.cyl(x, z, DECK + 0.72, DECK + 0.77, 0.45, 0.45, 8, 0xc9c2b2); p.post(x, z, 0.4, DECK, DECK + 0.77); for (const a of [0.6, 2.7, 4.8]) D.box(x + Math.cos(a) * 0.85, DECK + 0.24, z + Math.sin(a) * 0.85, 0.42, 0.48, 0.42, 0x3d4446, 0, 'b'); }
     for (const [x, z] of [[5.6, 5], [0.6, 5.2], [-3.2, 5.2], [-2.6, -4.2]]) { D.box(x, DECK + 0.3, z, 1.5, 0.6, 0.5, 0x5b635f, 0, 'b'); D.ball(x, DECK + 0.75, z, 0.75, 0.36, 0.34, 6, 0x5d7a4c, M.FOLIAGE); } for (const [x, z] of [[7.2, 3.6], [-3.6, 0.6], [1.9, -3.4]]) { D.cyl(x, z, DECK, DECK + 2.4, 0.035, 0.035, 5, 0x4a4b4c, G, false); knob(D, x, DECK + 2.5, z, 0.14, 0.14, 0xffe2a6); } }
   // The back of the front section, with a door to the terrace.
-  { const a = T[2], b = T[3], q = k.wall(a[0] + HX, a[1] + HZ, b[0] + HX, b[1] + HZ, RY).frame(), E = q.draw, l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (const z of [-l * 0.32, 0, l * 0.32]) { strip(E, 0.04, z - 0.45, z + 0.45, z ? DECK + 0.9 : DECK, DECK + 2.5, z ? PANE : 0x3d4446, z ? M.WINDOW : 0); E.box(0.08, DECK + 2.58, z, 0.16, 0.16, 1.2, PALE, 0, 'k'); } for (const z of [-l * 0.16, l * 0.16, l * 0.48, -l * 0.48]) E.box(0.1, (DECK + SHOULDER) / 2, z, 0.2, SHOULDER - DECK, 0.4, STONE, CUT, 'kb'); }
+  { const a = T[2], b = T[3], q = k.wall(a[0] + HX, a[1] + HZ, b[0] + HX, b[1] + HZ, RY).frame(), E = q.draw, l = Math.hypot(b[0] - a[0], b[1] - a[1]); /* The ladder to the lantern goes up between them, see landmarks/table. */ for (const z of [-l * 0.32, l * 0.32]) { strip(E, 0.04, z - 0.45, z + 0.45, z > 0 ? DECK + 0.9 : DECK, DECK + 2.5, z > 0 ? PANE : 0x3d4446, z > 0 ? M.WINDOW : 0); E.box(0.08, DECK + 2.58, z, 0.16, 0.16, 1.2, PALE, 0, 'k'); } for (const z of [-l * 0.16, l * 0.16, l * 0.48, -l * 0.48]) E.box(0.1, (DECK + SHOULDER) / 2, z, 0.2, SHOULDER - DECK, 0.4, STONE, CUT, 'kb'); }
 }

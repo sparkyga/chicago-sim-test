@@ -171,7 +171,7 @@ export class Game {
   /** A question is on the screen, and somebody waits for the answer. */
   get asks() { return !!this.asking; }
   private asking: { done: (i: number | null) => void; n: number; x: number; z: number } | null = null;
-  private coverT = 0;
+  private coverT = 0; private coverAt = [0, 0];
   /** False while the ground around the player is still loading. */
   settled = false;
   /** Radians the view has turned, for the tutorial. */
@@ -309,7 +309,8 @@ export class Game {
       let far = 0;
       find: for (const k of [0, 8, -8, 17, -17, 28, -28]) for (const s of [1, -1]) for (let r = 5; r < 17; r++) {
         const u = l.x + dx * k - dz * r * s, v = l.z + dz * k + dx * r * s;
-        if (W.surface(u, v).cls !== C.SIDEWALK) continue;
+        const on = W.surface(u, v).cls;
+        if (on !== C.SIDEWALK && on !== C.BRICKS) continue;
         const o = this.openSpot(u, v);
         if (!o || Math.hypot(o[0] - u, o[1] - v) > 2) continue;
         for (const a of to) { const d = this.open(o[0], o[1], a); if (d > far + 2) { far = d; at[0] = o[0]; at[1] = o[1]; l.yaw = a; } }
@@ -506,7 +507,7 @@ export class Game {
     if (input.hit('KeyN')) this.daylight();
     if (input.hit('KeyK') && !this.act?.keys?.some((q) => q.code === 'KeyK')) this.photo(); // an act may have a picture of its own to save
     if (input.hit('KeyP')) { document.body.classList.toggle('bare'); if (document.body.classList.contains('bare')) setTimeout(() => hud.say(hud.how('P shows it again', 'P shows it again'), 2, true), 0); }
-    if (input.hit('KeyV')) { const k = this.cam, c = this.store.data.camera; c[k] = c[k] === 'first' ? 'third' : 'first'; this.store.touch(); }
+    if (input.hit('KeyV') && !this.act?.keys?.some((q) => q.code === 'KeyV' && q.label !== 'View')) { const k = this.cam, c = this.store.data.camera; c[k] = c[k] === 'first' ? 'third' : 'first'; this.store.touch(); }
     if (input.hit('KeyR')) this.unstick();
     if (!this.act && input.hit('KeyX')) { P.autoRun = !P.autoRun; hud.say(P.autoRun ? hud.how('Auto-walk on. X or S to stop.', 'Auto-walk on') : 'Auto-walk off', 2); }
     // With the jetpack on, E also does what the prompt says, but nothing that is only on offer because the jetpack is off.
@@ -612,8 +613,9 @@ export class Game {
   private shelter(dt: number) {
     const c = this.stage.camera.position;
     this.rooms.update(c);
-    if ((this.coverT -= dt) > 0) return;
-    this.coverT = 0.12;
+    const far = Math.hypot(c.x - this.coverAt[0], c.z - this.coverAt[1]) > 5; // after a jump the last answer is worth nothing
+    if ((this.coverT -= dt) > 0 && !far) return;
+    this.coverT = 0.12; this.coverAt = [c.x, c.z];
     this.inside = this.rooms.at(c.x, c.y, c.z);
     this.stage.air.sheltered = !!this.inside && this.inside.keep < 0.9;
     this.stage.air.cover = this.inside || this.world.ceiling(c.x, c.z, c.y) < Infinity ? 5 : 0;

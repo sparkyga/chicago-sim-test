@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { PALETTE } from '../world/classes';
 import { G, YEAR } from './leaves';
 import { DRIFT_LIFT, DRIFT_V, FAR_SNOW, TURF, TURF_GLSL } from './turf';
-import { BEAM, FACADE, GROUND, LIB, SPRAWL, SURFACE } from './glsl';
+import { BEAM, FACADE, GROUND, LIB, SPRAWL, SURFACE, UNDER } from './glsl';
 
 const color = (h: number) => new THREE.Color().setHex(h, THREE.SRGBColorSpace);
 const v3 = (c: THREE.Color) => new THREE.Vector3(c.r, c.g, c.b);
@@ -65,6 +65,9 @@ export const U = {
   /** The open boat somebody is driving: from the world into its hull, and 1 while there is one. The lake is left out inside of it, or it would stand in the cockpit whenever the stern goes down. */
   uHull: { value: new THREE.Matrix4() },
   uAfloat: { value: 0 },
+  /** Something as large as a block that hangs over the city, a hand (landmarks/table): its middle, x, height and z, and how dark its shadow is; which way it points, cosine and sine. */
+  uOver: { value: new THREE.Vector4(0, 0, 0, 0) },
+  uOverD: { value: new THREE.Vector2(1, 0) },
 };
 
 interface Patch {
@@ -82,6 +85,14 @@ interface Patch {
   normal?: string;
   uniforms?: Record<string, { value: unknown }>;
 }
+
+/** The place where a shadow is looked up moves off the surface along its normal. On the far side of a double-sided sheet that has to be the other way, or a sheet
+ *  that is drawn once for each side shades itself in stripes. */
+const SHADOWS = THREE.ShaderChunk.shadowmap_pars_fragment.replace('vSunShadowWorldNormal * sunLightShadow', `
+#ifdef DOUBLE_SIDED
+  (gl_FrontFacing ? 1.0 : -1.0) *
+#endif
+vSunShadowWorldNormal * sunLightShadow`);
 
 /** Lambert material with world position, weather, lamp light and sky fog. */
 export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = {}) {
@@ -105,7 +116,8 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
     if (p.vNormal) v = v.replace('#include <beginnormal_vertex>', p.vNormal);
     s.vertexShader = v;
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vWP;\nvarying vec3 vWN;\n${LIB}${BEAM}\n${p.fHead ?? ''}`)
+      .replace('#include <shadowmap_pars_fragment>', SHADOWS)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vWP;\nvarying vec3 vWN;\n${LIB}${BEAM}${UNDER}\n${p.fHead ?? ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 n = normalize(vWN), V = normalize(cameraPosition - vWP), glow = vec3(0.0);
         #ifdef DOUBLE_SIDED
@@ -118,6 +130,7 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${p.normal ?? ''}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         reflectedLight.directDiffuse *= rm.a;
+        if (uOver.w > 0.0) { float o = overhead(vWP); reflectedLight.directDiffuse *= 1.0 - o; reflectedLight.indirectDiffuse *= 1.0 - 0.22 * o; }
         reflectedLight.indirectDiffuse = reflectedLight.indirectDiffuse * rm.a + diffuseColor.rgb * rm.rgb * (0.76 + 0.20 * n.y + 0.07 * n.x);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += glow + beam(diffuseColor.rgb, n);\n${p.glow ?? 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, max(vWP.y - 9.0, 0.0));'}`)
       .replace('#include <fog_fragment>', 'gl_FragColor.rgb = fogged(gl_FragColor.rgb, vWP);');
@@ -142,7 +155,7 @@ export function groundMaterial() {
     name: 'ground', uniforms: TURF, normal: TILT,
     vHead: 'attribute float cls;\nflat varying float vCls;',
     vBegin: 'vCls = cls;',
-    fHead: `flat varying float vCls;\nuniform vec3 uPal[48];\n${GROUND}\n${TURF_GLSL}`,
+    fHead: `flat varying float vCls;\nuniform vec3 uPal[49];\n${GROUND}\n${TURF_GLSL}`,
     color: `int k = int(vCls + 0.5);
       vec3 c = uPal[k];
       float hold = 1.0;
@@ -163,7 +176,7 @@ export function driftMaterial() {
   return lambert({
     name: 'drift', uniforms: TURF, normal: TILT,
     vHead: DRIFT_V, vBegin: DRIFT_LIFT,
-    fHead: `varying vec2 vSide;\nvarying float vBank;\nuniform vec3 uPal[48];\n${TURF_GLSL}`,
+    fHead: `varying vec2 vSide;\nvarying float vBank;\nuniform vec3 uPal[49];\n${TURF_GLSL}`,
     color: `${LOOK}
       vec3 c;
       if (vBank > 0.5) { // clean on top, grey where the plow and the cars have been
@@ -195,7 +208,7 @@ export function rollerMaterial() {
     vHead: ROLLERS,
     vNormal: 'vec4 rr = rollers((modelMatrix * vec4(position, 1.0)).xz); vec3 objectNormal = normalize(vec3(0.0, 1.0, rr.y));',
     vBegin: 'transformed.y += rr.x + 0.015;',
-    fHead: `uniform vec3 uPal[48];\nuniform vec2 uWind;\nuniform float uWaves;\n${WATER}\n${ROLLERS}`,
+    fHead: `uniform vec3 uPal[49];\nuniform vec2 uWind;\nuniform float uWaves;\n${WATER}\n${ROLLERS}`,
     color: `vec4 r = rollers(w); gSlope = -uSwA.zw * r.y; vec2 q = vec2(dot(w, vec2(uSwA.w, -uSwA.z)), dot(w, uSwA.zw)); // along a crest, and across it
       float lace = vnoise(q * vec2(1.5, 2.6)) * 0.42 + vnoise(q * vec2(4.6, 7.0) + 5.0) * 0.36 + vnoise(q * vec2(13.0, 17.0)) * 0.22, over = smoothstep(0.66, 1.0, r.z), back = smoothstep(0.15, 0.8, r.z) * step(0.0, -r.y);
       gCrest = 0.88 * smoothstep(0.74, 0.86, lace + 0.25 * over + 0.08 * back) * smoothstep(0.1, 0.4, r.z);
@@ -210,7 +223,7 @@ export function waterMaterial() {
     vHead: 'attribute float cls;\nflat varying float vCls;',
     vNormal: 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);',
     vBegin: 'vCls = cls;',
-    fHead: `flat varying float vCls;\nuniform vec3 uPal[48];\nuniform vec2 uWind;\nuniform float uWaves;\nuniform mat4 uHull;\nuniform float uAfloat;\n${WATER}`,
+    fHead: `flat varying float vCls;\nuniform vec3 uPal[49];\nuniform vec2 uWind;\nuniform float uWaves;\nuniform mat4 uHull;\nuniform float uAfloat;\n${WATER}`,
     // The inside of the motorboat in game/models.ts, seen from above; a little wider toward the rail.
     color: 'if (uAfloat > 0.5) { vec3 h = (uHull * vec4(vWP, 1.0)).xyz; float u = h.x + 0.6; if (h.x > -2.69 && abs(h.z) < min(min(0.98 + u * 0.048, 0.98 - u * 0.065), min(1.22 - h.x * 0.318, 1.895 - h.x * 0.625)) + 0.2 * (h.y - 0.14)) discard; }\nint k = int(vCls + 0.5);\nvec3 c = uPal[k];\nwater(c, glow, k, w, V, length(cameraPosition - vWP));\ndiffuseColor.rgb = c;',
     glow: '',
@@ -375,7 +388,8 @@ export function propMaterial(double = false, bend?: Bending) {
       } else if (k == 8) glow = c * (0.25 + 1.2 * uNight);
       else if (k == 9 || k == 10 || k == 15) { // glass, gloss paint, gloss paint with lamps on it at night
         float f = pow(1.0 - abs(dot(n, V)), 4.0);
-        glow = skyAt(reflect(-V, n)) * (k == 9 ? 0.10 + 0.75 * f : 0.035 + 0.45 * f) + (k == 15 ? c * uNight * 0.3 : vec3(0.0));
+        vec3 R = reflect(-V, n);
+        glow = skyAt(R) * (k == 9 ? (0.10 + 0.75 * f) * open_(R, vWP.y) : 0.035 + 0.45 * f) + (k == 15 ? c * uNight * 0.3 : vec3(0.0));
       } else if (k == 16) { // metal: sky, sun and the darker ground in it, all in its own colour
         vec3 r = reflect(-V, n), q = skyAt(vec3(r.x, abs(r.y), r.z));
         glow = c * (mix(vec3(dot(q, vec3(0.3, 0.5, 0.2))), q, 0.2) * mix(0.12, 1.15, smoothstep(-0.35, 0.45, r.y)) + uSunCol * (pow(max(dot(r, uSunDir), 0.0), 28.0) * 0.9 + pow(max(dot(r, uSunDir), 0.0), 5.0) * 0.16));
@@ -383,7 +397,7 @@ export function propMaterial(double = false, bend?: Bending) {
       } else if (k == 11) glow = c * (0.06 + 1.3 * uNight); // tail light
       else if (k == 12) glow = c * 1.5; // always lit
       else if (k == 14) { float f = step(fract(uTime * 0.85 + dot(floor(w * 0.7), vec2(0.37, 0.61))), 0.42) * (1.0 - uStill); glow = c * f * (1.2 + 1.6 * uNight); c *= 0.45 + 0.55 * f; } // amber lamp that blinks
-      else if (k == 13) glow = mix(skyAt(reflect(-V, n)) * (0.10 + 0.75 * pow(1.0 - abs(dot(n, V)), 4.0)), vec3(0.62, 0.44, 0.22), uNight); // a window, lit at night
+      else if (k == 13) { vec3 R = reflect(-V, n); glow = mix(skyAt(R) * ((0.10 + 0.75 * pow(1.0 - abs(dot(n, V)), 4.0)) * open_(R, vWP.y)), vec3(0.62, 0.44, 0.22), uNight); } // a window, lit at night
       else if (k >= 20) surface(c, glow, k, vOP, normalize(vON), n, V, max(length(fwidth(vOP)) * 0.6, 1e-4), hold);
       diffuseColor.rgb = weathered(c, n, w, k == 9 ? 0.3 : hold);`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, max(vWP.y - 9.0, 0.0)) * 0.8;',
@@ -469,7 +483,7 @@ export function farDeckMaterial() {
     vHead: 'attribute float ch;\nattribute float cls;\nflat varying float vCls;',
     vBegin: `vCls = cls;\n${HIDE}`,
     vNormal: 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);',
-    fHead: 'flat varying float vCls;\nuniform vec3 uPal[48];',
+    fHead: 'flat varying float vCls;\nuniform vec3 uPal[49];',
     color: 'diffuseColor.rgb = weathered(uPal[int(vCls + 0.5)], n, w, 0.8);',
   }, { side: THREE.DoubleSide });
 }
@@ -480,7 +494,7 @@ export function farGroundMaterial(classes: THREE.DataTexture, res: number, outer
   return lambert({
     name: 'farground',
     uniforms: { uCls: { value: classes }, uOuter: { value: outer }, uRes: { value: new THREE.Vector2(res, half) } },
-    fHead: `uniform sampler2D uCls;\nuniform sampler2D uOuter;\nuniform vec2 uRes;\nuniform vec3 uPal[48];\nuniform vec2 uWind;\nuniform float uWaves, uAround;\nuniform sampler2D uMask;\n${SPRAWL}\n${WATER}\n${FAR_SNOW}\nbool loaded(vec2 g) { return g.x >= 0.0 && g.y >= 0.0 && g.x < uGrid.w && g.y < uGrid.w && texelFetch(uMask, ivec2(g), 0).r > 0.5; }`,
+    fHead: `uniform sampler2D uCls;\nuniform sampler2D uOuter;\nuniform vec2 uRes;\nuniform vec3 uPal[49];\nuniform vec2 uWind;\nuniform float uWaves, uAround;\nuniform sampler2D uMask;\n${SPRAWL}\n${WATER}\n${FAR_SNOW}\nbool loaded(vec2 g) { return g.x >= 0.0 && g.y >= 0.0 && g.x < uGrid.w && g.y < uGrid.w && texelFetch(uMask, ivec2(g), 0).r > 0.5; }`,
     color: `
       vec2 g = (w - uGrid.xy) / uGrid.z;
       ivec2 q = ivec2(floor((w - uGrid.xy) / uRes.x)), sz = textureSize(uCls, 0);
