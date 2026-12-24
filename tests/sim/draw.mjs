@@ -15,26 +15,27 @@ export function png(file, w, h, px) {
   writeFileSync(file, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', hd), chunk('IDAT', deflateSync(raw, { level: 6 })), chunk('IEND', Buffer.alloc(0))]));
 }
 
-/** Places of a mesh's corners in its own frame. A skinned body is bent here the way the shader does it. */
+/** Places and normals of a mesh's corners in its own frame. A skin is bent here the way its shader does it (`userData.bent`). */
 export function corners(o) {
+  if (o.userData.bent) return o.userData.bent();
   const g = o.geometry, p = g.attributes.position, nr = g.attributes.normal, n = p.count, P = new Float32Array(n * 3), N = nr ? new Float32Array(n * 3) : null, v = new THREE.Vector3();
   for (let i = 0; i < n; i++) { v.fromBufferAttribute(p, i); P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z; if (N) { v.fromBufferAttribute(nr, i); N[i * 3] = v.x; N[i * 3 + 1] = v.y; N[i * 3 + 2] = v.z; } }
-  if (!o.isSkinnedMesh || !o.skeleton) return { P, N };
-  o.skeleton.update();
-  const M = o.skeleton.boneMatrices, S = g.attributes.skinIndex, W = g.attributes.skinWeight, k = S.itemSize;
-  for (let i = 0; i < n; i++) {
-    const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], a = N ? N[i * 3] : 0, b = N ? N[i * 3 + 1] : 0, c = N ? N[i * 3 + 2] : 0;
-    let X = 0, Y = 0, Z = 0, A = 0, B = 0, C = 0;
-    for (let j = 0; j < k; j++) {
-      const w = W.getComponent(i, j), m = S.getComponent(i, j) * 16;
-      if (!w) continue;
-      X += w * (M[m] * x + M[m + 4] * y + M[m + 8] * z + M[m + 12]); Y += w * (M[m + 1] * x + M[m + 5] * y + M[m + 9] * z + M[m + 13]); Z += w * (M[m + 2] * x + M[m + 6] * y + M[m + 10] * z + M[m + 14]);
-      A += w * (M[m] * a + M[m + 4] * b + M[m + 8] * c); B += w * (M[m + 1] * a + M[m + 5] * b + M[m + 9] * c); C += w * (M[m + 2] * a + M[m + 6] * b + M[m + 10] * c);
-    }
-    P[i * 3] = X; P[i * 3 + 1] = Y; P[i * 3 + 2] = Z;
-    if (N) { N[i * 3] = A; N[i * 3 + 1] = B; N[i * 3 + 2] = C; }
-  }
   return { P, N };
+}
+
+const HEAD = 200, NAMES = ['cSkin', 'cTop', 'cLow', 'cHair', 'cAcc', 'cSkin', 'cLow'], srgb = (v) => 255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+/** Everybody in a mesh of render/people.ts, in the world, dressed and bent as the shader does it. Calls `put` with three corners, their normals and a colour. */
+export function crowd(o, put) {
+  const g = o.geometry, A = g.attributes, I = g.index, K = A.pcol, R = A.rig;
+  for (let q = 0; q < g.instanceCount; q++) {
+    const { P, N } = o.userData.instance(q), a = A.at.getW(q) + Math.PI / 2, c = Math.cos(a), s = Math.sin(a), k = A.doing.getY(q), on = Math.round(A.doing.getZ(q)), X = A.at.getX(q), Y = A.at.getY(q), Z = A.at.getZ(q);
+    for (let t = 0; t < I.count; t += 3) {
+      const v = [I.getX(t), I.getX(t + 1), I.getX(t + 2)], z = R.getW(v[0]);
+      if (z && !((on >> (z - 1)) & 1)) continue;
+      const m = Math.round(K.getW(v[0]) * 255), n = m < HEAD ? null : m === 205 && on & 8 ? 'cTop' : m === 206 && on & 256 ? 'cSkin' : NAMES[m - HEAD];
+      put(v.flatMap((i) => [(P[i * 3] * c + P[i * 3 + 2] * s) * k + X, P[i * 3 + 1] * k + Y, (P[i * 3 + 2] * c - P[i * 3] * s) * k + Z]), v.flatMap((i) => [N[i * 3] * c + N[i * 3 + 2] * s, N[i * 3 + 1], N[i * 3 + 2] * c - N[i * 3] * s]), n ? [A[n].getX(q), A[n].getY(q), A[n].getZ(q)].map(srgb) : [K.getX(v[0]) * 255, K.getY(v[0]) * 255, K.getZ(v[0]) * 255]);
+    }
+  }
 }
 
 /** All visible triangles of an object, in the frame `from` (a matrix that takes world places there): places, normals and colours per corner. */
@@ -43,11 +44,13 @@ export function triangles(root, from = new THREE.Matrix4(), out = { V: [], N: []
   const M = new THREE.Matrix4(), Q = new THREE.Matrix3(), v = new THREE.Vector3();
   root.traverseVisible((o) => {
     const mat = Array.isArray(o.material) ? o.material[0] : o.material;
+    if (o.userData.instance) { M.multiplyMatrices(from, o.matrixWorld); Q.getNormalMatrix(M); crowd(o, (p, n, c) => { for (let e = 0; e < 9; e += 3) { v.set(p[e], p[e + 1], p[e + 2]).applyMatrix4(M); out.V.push(v.x, v.y, v.z); v.set(n[e], n[e + 1], n[e + 2]).applyMatrix3(Q).normalize(); out.N.push(v.x, v.y, v.z); out.C.push(...c); } out.both.push(0); }); return; }
     if (!o.isMesh || !o.geometry?.attributes.position || mat.colorWrite === false || mat.type === 'ShaderMaterial' || mat.opacity < 0.5 || mat.map) return;
     const g = o.geometry, { P, N } = corners(o), I = g.index, n = I ? I.count : g.attributes.position.count, start = g.drawRange.start, end = Math.min(n, start + g.drawRange.count), pc = g.attributes.pcol, base = mat.color ? hex(mat.color.getHex(THREE.SRGBColorSpace)) : [200, 200, 200], dbl = mat.side === THREE.DoubleSide;
     M.multiplyMatrices(from, o.matrixWorld); Q.getNormalMatrix(M);
     for (let t = start; t < end; t += 3) {
       const id = [0, 1, 2].map((k) => (I ? I.getX(t + k) : t + k));
+      if (Number.isNaN(P[id[0] * 3])) continue; // a hidden part
       let f = null;
       if (!N) { const [a, b, c] = id.map((i) => new THREE.Vector3(P[i * 3], P[i * 3 + 1], P[i * 3 + 2])); f = b.sub(a).cross(c.sub(a)); }
       for (const i of id) {

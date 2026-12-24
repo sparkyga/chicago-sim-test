@@ -1,0 +1,16 @@
+# Builder "green": trees, gardens, parks and the ground
+
+Nature and ground look plain beside the landmarks. Trees today are big faceted blobs on a stick, lawns are flat colours. There are 120,000 trees from laser data with real heights and crown widths. You raise everything that grows and the ground between things, in the same low-poly style, not in higher resolution.
+
+Files: `src/world/build/plants.ts`, `ground.ts`, `props.ts` (planters, fences), `src/render/materials.ts` (foliage, seasons, snow), `spread.ts`, `pipeline/build_props.py` (only the tree part; "street" owns the rest). Others do houses, streets, animals and landmarks. The zoo, conservatory and parks modules use tree helpers: `grep -rl "plants" src`.
+
+1. Look first: 40 spots at eye height and from 30 m up: parkway trees along residential streets, Lincoln Park with its big old elms and oaks, lawns, ponds with reeds, the lakefront, gardens in front of houses, back yards, winter. Compare with photos (`ref`).
+2. Trees: a handful of types that read as different species: vase-shaped elm, round maple, spreading oak, airy honey locust, upright pear and ginkgo along streets, cottonwood by the lake, willow at the ponds, spruce and pine, small crab apple and hawthorn that bloom in spring. A trunk that forks, branches seen from below, crowns of several masses with gaps and light through them, not one ball; a lighter and a darker side; variation in size, turn and
+   tint; gentle movement in the wind that follows `conditions.wind`; the season: buds, blossom, summer, fall colours by species with leaves on the ground, bare winter crowns that show real branching, snow on branches. Species by place: street trees by rule and neighborhood, parks mixed, willows only at water.
+   Far away they must stay cheap: from the air the canopy is what one sees of the neighborhoods, so its colour and texture matter; no popping when they change detail.
+3. Ground: grass with tufts at edges and around trunks near the player, worn paths, mown stripes on fields, clover and dandelions in spring, leaf piles in fall, soil in tree pits with a low iron fence or a ring of flowers, prairie planting where the park has it (North Pond, the lakefront preserve), reeds and lily pads at ponds, beach grass and dunes at the beaches, sand with footprints and lines of washed-up weed, puddles after rain, snow that
+   lies thicker on lawns than on paths, ice at the lake's edge in deep winter. Shader work where it needs no silhouette, sparse instances near the player otherwise.
+4. Yards and small green: front gardens behind low iron fences with hydrangeas, hostas, roses, a flag, a lawn chair, a garden gnome now and then; hedges; window boxes; community gardens with raised beds where the map has allotments; back yards with a grill, a table, a trampoline, a doghouse, laundry; alleys with weeds in the cracks. Rules by lot, cheap, never in the way of doors, sidewalks or hand-built places.
+5. Budgets: at most 20 % more triangles in view than today on "Far", no more on phones, no more than two or three extra draw calls. Measure 20 dense views before and after. Trunks are solid as now, crowns are not.
+
+Prove it with the same 40 spots before and after in summer, fall, winter with snow, spring, at night, and from the air.

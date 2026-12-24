@@ -7,13 +7,15 @@ import { FRESH } from '../../src/core/save';
 import * as avatar from '../../src/game/avatar';
 import { EMOTES } from '../../src/game/emotes';
 import { VEHICLES } from '../../src/game/vehicles';
-import { WEAR } from '../../src/render/people';
+import { Figure } from '../../src/anim/figure';
+import { clip, clipNames, ready } from '../../src/anim/clips';
+import { fingers } from '../../src/anim/solve';
 import { doll } from './doll.mjs';
 import { Canvas, seen, SIDES, triangles } from './draw.mjs';
-import { MODES, oldPerson, pace } from './people-v1.mjs';
+import { filmed, MODES } from './folk.mjs';
 
 const { B, Body } = rig, { Avatar } = avatar, args = process.argv.slice(2), file = args.shift(), list = [], FPS = 60;
-const opt = { n: '8', size: '130x210', zoom: '1', from: '0', slow: '1', ghost: '0', cols: '1' }, FLAGS = ['--trail', '--go', '--numbers', '--floor'];
+const opt = { n: '8', size: '130x210', zoom: '1', from: '0', slow: '1', ghost: '0', cols: '1' }, FLAGS = ['--trail', '--go', '--numbers', '--doll', '--far'];
 while (args.length) { const a = args.shift(); if (FLAGS.includes(a)) opt[a.slice(2)] = true; else if (a.startsWith('--')) opt[a.slice(2)] = args.shift(); else list.push(a); }
 const [W, H] = opt.size.split('x').map(Number), n = opt.at ? opt.at.split(',').length : Number(opt.n), sides = (opt.sides ?? (opt.sheet ? 'quarter' : 'side,quarter')).split(','), look = { ...FRESH.look, ...(opt.look ? (0, eval)(`(${opt.look})`) : {}) };
 for (const s of sides) if (!SIDES[s]) { console.log(`No side called ${s}. There are: ${Object.keys(SIDES).join(', ')}`); process.exit(1); }
@@ -44,32 +46,38 @@ Object.assign(globalThis, { THREE, stand: avatar.stand, HIP: avatar.HIP, ANKLE: 
 
 let sim = null, SCENES = null;
 const kinds = {
-  emote(id) { const e = of(EMOTES, id, 'gesture'); let q = 0; return solo(`emote:${id}`, e.length ?? 3, (A, dt, t) => { if (!q++) A.snap(avatar.stand()); A.update(dt, 'ride', 0, { pose: e.pose(t) }); }); },
+  async emote(s) { await ready; const [id, n = '0'] = s.split('#'), e = of(EMOTES, id, 'gesture'), m = e.motion?.(Number(n)); let q = 0; return solo(`emote:${s}`, (e.length ?? 3) + 0.3, (A, dt, t) => { if (!q++) for (let i = 0; i < 40; i++) A.update(1 / FPS, 'stand', 0); if (e.length && t > e.length) A.update(dt, 'stand', 0); else A.update(dt, 'ride', 0, m ? { motion: { motion: m.motion, t: t + (m.from ?? 0) } } : { pose: e.pose(t) }); }); },
   gait(s) { const [g, v = '0'] = s.split('@'), V = Number(v); const q = solo(`gait:${s}`, g === 'stand' && V > 0.3 ? 1.2 : 2, (A, dt) => A.update(dt, g, g === 'air' ? 0 : V, { vy: g === 'air' ? V : 0 }), g === 'stand' ? V : 0); for (let i = 0; i < 90; i++) q.step(1 / FPS); q.go = 0; return q; },
-  seat(id) { const d = of(VEHICLES.filter((v) => v.seat), id, 'seat'); return solo(`seat:${id}`, 1, (A, dt) => A.update(dt, 'ride', 0, { pose: d.seat })); },
+  seat(id) { const d = of(VEHICLES.filter((v) => v.seat), id, 'seat'); const q = solo(`seat:${id}`, 1, (A, dt) => A.update(dt, 'ride', 0, { pose: d.seat })); for (let i = 0; i < 60; i++) q.step(1 / FPS); return q; },
   pose(s) { const v = (0, eval)(`(${s})`), f = typeof v === 'function' ? v : () => v; return solo('pose', 2, (A, dt, t) => A.snap(f(t))); },
   js(s) { const f = code('A, t, dt, X', s); return solo('js', 2, (A, dt, t) => f(A, t, dt, X)); },
   body(s) {
-    const f = code('b, t, dt, B, rig, X', s), b = new Body(), D = doll(look);
+    const f = code('b, t, dt, B, rig, X, F', s), b = new Body(), F = new Figure(), D = opt.doll ? doll(look) : null;
+    F.dress(look);
     let t = 0, go = 0;
-    return { name: 'body', length: 2, get go() { return go; }, step(dt) { const r = f(b, t, dt, B, rig, X); b.solve(); if (typeof r === 'number') go = r; t += dt; }, shot() { D.place(b); return { T: triangles(D.root), J: bones(b) }; } };
+    return { name: 'body', length: 2, get go() { return go; }, step(dt) { const r = f(b, t, dt, B, rig, X, F); b.solve(); if (typeof r === 'number') go = r; t += dt; }, shot() { if (D) D.place(b); else F.set(b); return { T: triangles((D ?? F).root), J: bones(b) }; } };
   },
-  mode(s) {
-    const [m, v] = s.split('@'), V = v === undefined ? (m === 'walk' ? 1.4 : 0) : Number(v), once = v === undefined && ['pitch', 'bat', 'toss'].includes(m), d = { mode: of(MODES, m, 'mode'), phase: 0, speed: V }, folk = { skin: 0xc78a5f, hair: 0x2c1f18, top: 0x4b6f63, low: 0x3d5a80, accent: 0xb5653f, wear: opt.wear ? opt.wear.split(',').reduce((a, k) => a | WEAR[k], 0) : 0 };
-    let t = 0;
-    return { name: `mode:${s}`, length: once ? 1 : m === 'walk' ? 1.2 : 2, go: 0, step(dt) { t += dt; if (once) d.speed = Math.min(1, t); if (m === 'walk') { d.phase = (d.phase + dt * V * pace(V)) % 1; this.go += V * dt; } }, shot: () => oldPerson(d, t, folk) };
-  },
+  mode: (s) => filmed(s, opt),
   async game(s, name = 'game') {
-    const { boot } = await import('./boot.mjs'), [setup, each] = s.split(';;'), run = new Function('s', `return (async () => { ${setup} })()`), f = each ? code('s, t, dt', each) : null;
+    const { boot } = await import('./boot.mjs'), start = typeof s === 'function' ? s : null, [setup, each] = start ? [] : s.split(';;'), run = start ?? new Function('s', `return (async () => { ${setup} })()`);
     sim ??= await boot({ save: { xp: 1e5, door: true } });
     globalThis.s = sim;
-    const extra = (await run(sim)) ?? {}, A = sim.game.avatar;
+    const extra = (await run(sim)) ?? {}, f = each ? code('t, dt, s', each) : extra.each, A = sim.game.avatar, was = new THREE.Vector3().copy(A.root.position), ahead = new THREE.Vector3();
     let t = 0;
-    const was = new THREE.Vector3().copy(A.root.position), ahead = new THREE.Vector3();
-    return { name, length: extra.length ?? 2, go: 0, step(dt) { f?.(sim, t, dt); sim.frame(dt); t += dt; const d = was.sub(A.root.position).negate(); if (d.length() < 2) this.go += d.dot(ahead.set(1, 0, 0).applyQuaternion(A.root.quaternion)); was.copy(A.root.position); }, shot() { const M = new THREE.Matrix4(); A.root.updateMatrixWorld(true); M.copy(A.root.matrixWorld).invert(); const T = triangles(A.root, M); for (const o of extra.with?.() ?? []) triangles(o, M, T); return { T, J: joints(A) }; } };
+    return {
+      name, length: extra.length ?? 2, go: 0,
+      step(dt) { f?.(t, dt, sim); sim.frame(dt); t += dt; const d = was.sub(A.root.position).negate(); if (d.length() < 2) this.go += d.dot(ahead.set(1, 0, 0).applyQuaternion(A.root.quaternion)); was.copy(A.root.position); },
+      shot() { A.ghost('none'); /* also what the player's own eyes do not see */ const M = new THREE.Matrix4(), w = extra.at?.(); if (w) M.makeRotationY(w.yaw + Math.PI / 2).setPosition(w.x, w.y, w.z).invert(); else { A.root.updateMatrixWorld(true); M.copy(A.root.matrixWorld).invert(); } const T = w ? { V: [], N: [], C: [], both: [] } : triangles(A.root, M); for (const o of extra.with?.() ?? []) triangles(o, M, T); return { T, J: joints(A) }; },
+    };
   },
   async scene(id) { SCENES ??= (await import('./scenes.mjs')).SCENES; const q = SCENES[id]; if (!q) { console.log(`No scene called ${id}. There are: ${Object.keys(SCENES).join(', ')}`); process.exit(1); } return kinds.game(q, `scene:${id}`); },
-  clip() { console.log('There is no src/anim/clips.ts yet. Use body: with --with.'); process.exit(1); },
+  async clip(name) {
+    await ready;
+    const c = clip(of(clipNames(), name, 'clip')), b = new Body(), F = new Figure(), w = [0, 0, 0];
+    F.dress(look);
+    let t = 0;
+    return { name: `clip:${name} ${c.length.toFixed(1)} s${c.loop ? ', loop' : ''}${c.speed ? `, ${c.speed.toFixed(1)} m/s` : ''}`, length: c.speed ? c.length * 1.5 : c.length, go: 0, step(dt) { t += dt; if (c.speed) this.go = c.speed * t; else { c.root(t, w); this.go = w[0]; } }, shot() { c.sample(t, b); b.solve(); for (const i of [0, 1]) fingers(F.bend, i, c.runs ? 0.6 : 0.3); F.set(b); return { T: triangles(F.root), J: bones(b) }; } };
+  },
 };
 // ---- angles ----
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], deg = 180 / Math.PI, between = (a, b) => Math.acos(Math.max(-1, Math.min(1, (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (Math.hypot(...a) * Math.hypot(...b) || 1)))) * deg, turned = (a) => Math.atan2(a[0], a[2]) * deg;
@@ -88,8 +96,8 @@ for (const c of curves) if (!ANGLES[c]) { console.log(`No curve called ${c}. The
 /** Everything that waits is in here: the game is loaded only when it is needed, and it could not be while this file is still waiting. */
 async function main() {
   if (opt.sheet) {
-    const all = { gestures: () => EMOTES.map((e) => `emote:${e.id}`), modes: () => MODES.map((m) => `mode:${m}`), gaits: () => ['stand@0', 'stand@0.8', 'stand@1.4', 'stand@2.4', 'stand@3.6', 'stand@5', 'stand@9', 'air@5', 'air@-5', 'swim@0', 'swim@2.4', 'fly@0', 'fly@17', 'fly@30'].map((g) => `gait:${g}`), seats: () => VEHICLES.filter((v) => v.seat).map((v) => `seat:${v.id}`), scenes: async () => Object.keys((await import('./scenes.mjs')).SCENES).map((q) => `scene:${q}`) }[opt.sheet];
-    if (!all) { console.log('--sheet gestures, modes, gaits, seats or scenes'); process.exit(1); }
+    const all = { gestures: () => EMOTES.map((e) => `emote:${e.id}`), modes: () => MODES.map((m) => `mode:${m}`), gaits: () => ['stand@0', 'stand@0.8', 'stand@1.4', 'stand@2.4', 'stand@3.6', 'stand@5', 'stand@9', 'air@5', 'air@-5', 'swim@0', 'swim@2.4', 'fly@0', 'fly@17', 'fly@30'].map((g) => `gait:${g}`), clips: async () => (await ready, clipNames().map((n) => `clip:${n}`)), seats: () => VEHICLES.filter((v) => v.seat).map((v) => `seat:${v.id}`), scenes: async () => Object.keys((await import('./scenes.mjs')).SCENES).map((q) => `scene:${q}`) }[opt.sheet];
+    if (!all) { console.log('--sheet gestures, modes, gaits, clips, seats or scenes'); process.exit(1); }
     list.push(...(await all()));
   }
 
@@ -97,7 +105,9 @@ async function main() {
   for (const what of list) {
     const i = what.indexOf(':'), kind = what.slice(0, i);
     if (!kinds[kind]) { console.log(`What is ${what}? Kinds: ${Object.keys(kinds).join(', ')}`); process.exit(1); }
-    const S = await kinds[kind](what.slice(i + 1)), from = Number(opt.from), to = Number(opt.to ?? S.length), at = opt.at ? opt.at.split(',').map(Number) : Array.from({ length: n }, (_, k) => from + ((to - from) * k) / Math.max(1, n - 1)), g = Number(opt.ghost), last = Math.max(...at), shots = [], ghosts = [], line = [];
+    let S;
+    try { S = await kinds[kind](what.slice(i + 1)); } catch (e) { console.log(`${what}: ${e.message}`); continue; }
+    const from = Number(opt.from), to = Number(opt.to ?? S.length), at = opt.at ? opt.at.split(',').map(Number) : Array.from({ length: n }, (_, k) => from + ((to - from) * k) / Math.max(1, n - 1)), g = Number(opt.ghost), last = Math.max(...at), shots = [], ghosts = [], line = [];
     const t0 = performance.now(), dt = 1 / FPS / Number(opt.slow), want = at.flatMap((t, k) => [{ t, k, main: true }, ...(k < at.length - 1 ? Array.from({ length: g }, (_, j) => ({ t: t + ((at[k + 1] - t) * (j + 1)) / (g + 1), k })) : [])]).sort((a, b) => a.t - b.t);
     S.step(1e-4);
     for (let t = 0; ; t += dt) {
@@ -111,10 +121,10 @@ async function main() {
     films.push({ S, shots, ghosts, line, from, to: last });
   }
 
-  const HEAD = 12, CURVE = 74, cols = Math.min(Number(opt.cols), films.length), tall = (s) => (s === 'top' ? Math.round(H * 0.5) : H), upTo = (r) => sides.slice(0, r).reduce((a, s) => a + tall(s), 0), rowH = HEAD + upTo(9) + curves.length * CURVE + 6, PW = cols * (n * W + 8), PH = Math.ceil(films.length / cols) * rowH, C = new Canvas(PW, PH), k = ((H - 26) / 2.05) * Number(opt.zoom), RED = [214, 60, 50], BLUE = [45, 95, 200], paths = { wristR: RED, wristL: BLUE, ankleR: [235, 140, 30], ankleL: [30, 150, 90], hips: [120, 120, 120] };
+  const HEAD = 12, CURVE = 74, cols = Math.min(Number(opt.cols), films.length), row = n === 1 && !opt.go, tall = (s) => (s === 'top' && !row ? Math.round(H * 0.5) : H), upTo = (r) => (row ? (r === 9 ? H : 0) : sides.slice(0, r).reduce((a, s) => a + tall(s), 0)), wide = (row ? sides.length : n) * W, rowH = HEAD + upTo(9) + curves.length * CURVE + 6, PW = cols * (wide + 8), PH = Math.ceil(films.length / cols) * rowH, C = new Canvas(PW, PH), k = ((H - 26) / 2.05) * Number(opt.zoom), RED = [214, 60, 50], BLUE = [45, 95, 200], paths = { wristR: RED, wristL: BLUE, ankleR: [235, 140, 30], ankleL: [30, 150, 90], hips: [120, 120, 120] };
   films.forEach((f, i) => {
-    const px = (i % cols) * (n * W + 8), py = Math.floor(i / cols) * rowH;
-    C.box(px, py, n * W, HEAD - 1, [228, 226, 218]);
+    const px = (i % cols) * (wide + 8), py = Math.floor(i / cols) * rowH;
+    C.box(px, py, wide, HEAD - 1, [228, 226, 218]);
     C.text(px + 4, py + 2, `${f.S.name}`.slice(0, 90), [30, 30, 30]);
     sides.forEach((side, r) => {
       const eye = seen(SIDES[side]), Q = tall(side), y0 = py + HEAD + upTo(r), oy = side === 'top' ? y0 + Q / 2 : y0 + H - 16;
@@ -134,9 +144,10 @@ async function main() {
         return;
       }
       f.shots.forEach((s, c) => {
-        const cell = { x0: px + c * W, y0, w: W, h: Q, ox: px + (c + 0.5) * W, oy, k };
-        if (c % 2) C.box(cell.x0, y0, W, Q, [243, 241, 235]);
+        const e = row ? r : c, cell = { x0: px + e * W, y0, w: W, h: Q, ox: px + (e + 0.5) * W, oy, k };
+        if (e % 2) C.box(cell.x0, y0, W, Q, [243, 241, 235]);
         floor(cell, s.go);
+        if (opt.focus) { const j = s.J[opt.focus] ?? s.J.hips, q = eye(...j); cell.ox -= q[0] * k; cell.oy = y0 + Q / 2 + q[1] * k; }
         C.clear();
         for (const g of f.ghosts) if (g.k === c) C.mesh(g.T, eye, cell, { alpha: 0.25 });
         C.clear();

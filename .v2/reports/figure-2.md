@@ -1,0 +1,38 @@
+# figure, part 2: how to pose the player and a Person now
+
+State: the new body draws the player and everybody else, all old poses run on it unchanged, all gestures and all of People's modes are new. Walking and running of the player still use V1's steps on the new body;
+the Mover of "moves" replaces them soon, behind the same calls.
+
+## The player (`src/game/avatar.ts`, `src/anim/solve.ts`)
+
+`Avatar` has its old interface: `update`, `adjust`, `snap`, `hold`, `wear`, `carrying`, `hand(i)`, `part(name)`, `root`. A `Pose` with only the old fields already looks natural: legs nearly straight, back bent along the spine, collar bones, relaxed hands.
+Everything new is optional; the comments in `solve.ts` explain each field. What helps most:
+
+- `bar: [dir, dir]`: the hand grips something that runs this way **from the little finger to the thumb**; it closes the fist, turns the wrist and half of the forearm. With a bar, `hands` is the middle of the grip itself, not the wrist.
+- `palm`, `tips`: where the palm faces and the fingers point (one is enough), `grip` 0 flat, 0.25 relaxed, 1 fist, `point` 1 for a pointing finger.
+- `seat: true`: the hips stay exactly at `hip` (joint about 10 cm above the seat). Without it a standing figure straightens up by itself.
+- `hips`, `spine`, `chest` as [turn left, forward, to the right] on top of `lean` and `twist`; `shrug`, `tilt`, `face`; `elbow`, `knee` swivel; `out`, `edge` for feet. A foot with its heel up (`toe` below 0) keeps its toes on the ground.
+
+```ts
+// Holding a club with both hands, address
+A.update(dt, 'ride', 0, { pose: { hip: [-0.06, 0.88, 0], lean: 0.5, hands: [[0.36, 0.78, 0.02], [0.37, 0.85, -0.03]], bar: [shaft, shaft], feet: [[0, ANKLE, 0.2], [0, ANKLE, -0.2]], look: 0.3 } });
+// A recorded clip, or a hand-made move with the same sample(t, body)
+A.update(dt, 'ride', 0, { motion: { motion: clip('drink'), t, grip: 0.8 } });
+```
+
+When the kind of pose changes, the body fades over about 0.2 s and the feet stay on the ground. `snap` jumps, for whoever works out every frame. Hang things on `A.hand(0)`: -y is down the hand, +x the thumb side, the palm of the right hand is at (0, -0.064, -0.017).
+
+## Somebody else (`src/render/people.ts`)
+
+New optional fields of `Person` (and `pose`, `seat` of a `Local`): `pose` (a Pose or a function of the time, in place of the mode), `seat` (height for `sit`), `look` (a point in the world; head and neck follow), `holds: [right, left]` (objects that follow the hands).
+`people.hand(p, i, out)` gives the palm in the world. Hand-made poses that move: `src/anim/modes.ts`, a `Sketch` is a pose that is filled again without new objects.
+
+```ts
+const S = new Sketch();
+local.pose = (t) => { S.rest(); DOING.stand(S, t, 0.02, 0); S.hand(1, 0.13, 0.93, -0.25); S.p.grip[1] = 0.95; return S.p; };   // stands about and holds a leash
+```
+
+## Looking at it
+
+`node tests/tools/strip.mjs $OUT/a.png --sides side,quarter --trail scene:bat` and so on: names in `tests/sim/scenes.mjs`; add your own moment there (a few lines: bring the player there with `take(s, 'Prompt', x, z)`, return the length). `clip:drink`, `mode:stand>wave>walk@1.4`,
+`emote:wave`, `"pose:(t) => ({ ...stand(), lean: 0.2 * t })"`, `--focus wristR --zoom 5` for a close look at a hand. Before and after strips of every pose of V1 are in the lead's machine.
