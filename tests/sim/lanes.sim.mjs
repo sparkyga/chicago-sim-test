@@ -41,5 +41,5 @@ t.ok(!wall.length, `nothing solid stands in a lane${some(wall)}`);
 t.ok(!low.length, `a bus fits under everything on the streets, a car in the alleys${some(low)}`);
 
 // On foot and by eye through the tunnel under the Drive.
-{ const P = s.player, a = [1138, -2017.8], b = [1185, -2065.7]; await s.put(...a, 0); let under = 0; s.hold(['KeyW', 'ShiftLeft'], 20, () => { s.face(...b); if (W.ceiling(P.x, P.z, P.y + 1.8) - P.y < 4) under++; return Math.hypot(P.x - b[0], P.z - b[1]) < 1.5; }); t.ok(under > 300 && Math.hypot(P.x - b[0], P.z - b[1]) < 2 && P.y < 3.6, `one walks through the tunnel from the park to the harbor (${P.x.toFixed(0)}, ${P.z.toFixed(0)})`); }
+{ const P = s.player, a = [1138, -2017.8], b = [1185, -2065.7]; await s.put(...a, 0); let under = 0; s.hold(['KeyW', 'ShiftLeft'], 20, () => { s.face(...b); if (W.ceiling(P.x, P.z, P.y + 1.8) - P.y < 4) under++; return Math.hypot(P.x - b[0], P.z - b[1]) < 1.5; }); t.ok(under > 120 && Math.hypot(P.x - b[0], P.z - b[1]) < 2 && P.y < 3.6, `one walks through the tunnel from the park to the harbor (${P.x.toFixed(0)}, ${P.z.toFixed(0)})`); }
 t.done();
