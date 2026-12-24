@@ -2,6 +2,7 @@ import { M } from '../../../game/art';
 import type { Shape } from '../../../world/build/shape';
 import { box, write, type Kit, type Place } from '../kit';
 import { bar } from '../roofs';
+import { dice, strand } from './garden';
 import { along, CROSSINGS, lowAt, midZ, northZ, pathY, southZ, SPLITS, type Crossing, type P2 } from './line';
 import { mural } from './murals';
 import { COPE, flatPlace, WALL, WINE } from './strip';
@@ -33,7 +34,7 @@ function fascia(f: Frame, side: 1 | -1) {
     p.frame(m, t, (z(x0) + z(x1)) / 2, g); // +x looks out from the bridge
     D.box(-0.12, -0.5, 0, 0.24, 1.36, l + 0.02, WALL, CUT, 'k'); D.box(0.03, 0.13, 0, 0.16, 0.18, l + 0.02, COPE, CUT, 'k'); D.box(0.02, -1.1, 0, 0.12, 0.2, l + 0.02, COPE, CUT, 'k');
     for (const e of [1, -1]) D.box(0.03, -0.48, e * (l / 2 - 0.16), 0.08, 1.05, 0.32, COPE, CUT, 'k');
-    const r = (k * 7 + Math.round(-a) + i * 3) % 5; if (r < 2) for (let j = 0; j < 5; j++) { const u = -l / 2 + 0.4 + ((j * 37 + r * 11) % 10) * 0.12, h = 0.35 + ((j * 53) % 7) * 0.11; D.quad([0.13, 0.2 - h, u + 0.11], [0.13, 0.2 - h, u - 0.09], [0.13, 0.26, u - 0.16], [0.13, 0.26, u + 0.17], j % 2 ? 0x66753a : 0x55682f, M.IVY); }
+    const r = dice(k * 7 + Math.round(-a) + i * 3); if (r() < 0.45) for (let j = 0; j < 5; j++) { const u = -l / 2 + 0.3 + r() * (l - 0.6); strand(D, (e, y, o) => [0.12 + o, 0.26 + y, u + e], 0.35 + r() * 0.85, r); }
     p.frame();
   }
   if (c.clear) { // how high a truck may be

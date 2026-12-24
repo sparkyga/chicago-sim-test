@@ -133,7 +133,7 @@ export function exteriors(g: Game) {
   group(g, 'drive1', 1554, -680, 220, endWalls(13));
   group(g, 'drive2', 966, -2275, 220, endWalls(14));
   group(g, 'drive3', 1962, 781, 220, endWalls(15));
-  group(g, 'walsh', -1564, 719, 130, W.walshSign);
+  group(g, 'walsh', -1564, 719, 130, W.walshSign); group(g, 'dogrun', -1503, 662, 150, E.dogRun);
   clear(g, -2911, -171.5, 6.5, { furniture: false, cars: false }); // trees before the door
   group(g, 'holstein', -2920, -140, 190, W.holsteinSign, E.holsteinHouse, E.holsteinWalk); group(g, 'holsteinpool', -2912, -218, 170, E.holsteinPool);
 

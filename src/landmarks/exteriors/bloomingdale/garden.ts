@@ -8,7 +8,7 @@ import { lampAt } from './places';
 
 /** The planting of the trail as the photographs show it: low flowers and grasses along the lanes, shrubs behind them, the tall ones
  *  at the railing. All of it is low-poly and follows the season; only the junipers stay green. */
-const Q = Math.PI / 2, LEAF = [0x6a7f3b, 0x57702f, 0x7f8d45, 0x4f6a34, 0x8a9150, 0x73803a], REED = [0xa39c5c, 0x8f9853, 0xb3a266, 0x7f8f4a], STRAW = [0xb59a68, 0xa38a5c, 0xc2a877], BLOOM = [0xc977a2, 0xe6b43a, 0x8878bd, 0xb5425a, 0xe9e4d3, 0xe08a3c];
+const Q = Math.PI / 2, LEAF = [0x6a7f3b, 0x57702f, 0x7f8d45, 0x4f6a34, 0x8a9150, 0x73803a], REED = [0xa39c5c, 0x8f9853, 0xb3a266, 0x7f8f4a], STRAW = [0xb59a68, 0xa38a5c, 0xc2a877], BLADE = [0x7d9148, 0x6b843c, 0x8e9c50, 0x5f7a38], BLOOM = [0xc977a2, 0xe6b43a, 0x8878bd, 0xb5425a, 0xe9e4d3, 0xe08a3c];
 export type Rnd = () => number;
 export const dice = (seed: number): Rnd => { let r = (Math.abs(Math.round(seed)) * 7919 + 13) % 2147483647 || 7; return () => (r = (r * 16807) % 2147483647) / 2147483647; };
 
@@ -17,10 +17,14 @@ export function lump(D: Shape, x: number, y: number, z: number, w: number, h: nu
   const n = 6, a0 = r() * 6.3, ring = (t: number, q: number, y1: number) => Array.from({ length: n }, (_, i) => { const a = a0 + ((i + t) / n) * 6.2832, e = q * w * (0.86 + r() * 0.3); return [x + Math.cos(a) * e, y + y1 * h * (0.93 + r() * 0.14), z + Math.sin(a) * e]; }), A = ring(0, 0.72, 0.8), B = ring(0.5, 1, 0.34), C = ring(0, 0.7, 0), T = [x + (r() - 0.5) * w * 0.4, y + h, z + (r() - 0.5) * w * 0.4];
   for (let i = 0; i < n; i++) { const j = (i + 1) % n; D.quad(A[j], A[i], T, T, c, code); D.quad(B[i], A[i], A[j], A[j], c, code); D.quad(B[j], B[i], A[j], A[j], c, code); D.quad(C[j], C[i], B[i], B[i], c, code); D.quad(C[j], B[i], B[j], B[j], c, code); }
 }
-/** A bush of one to four lumps, about `h` high. */
+/** A bush of one to three lumps, about `h` high. */
 export function bush(D: Shape, x: number, y: number, z: number, h: number, r: Rnd, code: number = M.IVY, tint?: number) {
-  const n = h > 1.2 ? 4 : h > 0.85 ? 3 : h > 0.6 ? 2 : 1, a = r() * 6.3, c = tint ?? LEAF[Math.floor(r() * LEAF.length)];
+  const n = h > 1.1 ? 3 : h > 0.7 ? 2 : 1, a = r() * 6.3, c = tint ?? LEAF[Math.floor(r() * LEAF.length)];
   for (let i = 0; i < n; i++) { const b = a + (i / n) * 6.3, q = n > 1 ? h * (0.2 + r() * 0.12) : 0, s = h * (n > 2 ? 0.3 : 0.38) * (0.9 + r() * 0.3); lump(D, x + Math.cos(b) * q, y - 0.05, z + Math.sin(b) * q, s, h * (i ? 0.6 + r() * 0.3 : 1), r, c + (i % 2 ? 0 : 0x080a04), code); }
+}
+/** A strand of ivy that hangs down from a point on a wall, leaf by leaf. `P` places it: sideways, down, and out from the wall. */
+export function strand(D: Shape, P: (u: number, y: number, o: number) => number[], h: number, r: Rnd) {
+  let u = 0; for (let y = 0; y < h; y += 0.14 + r() * 0.05) { u += (r() - 0.5) * 0.11; const s = (0.14 + r() * 0.08) * (1 - (0.45 * y) / h), o = 0.02 + r() * 0.07, c = [0x66753a, 0x55682f, 0x748443, 0x4f652f][Math.floor(r() * 4)], t = (r() - 0.5) * 0.08; D.quad(P(u - t, -y + s * 0.5, o * 0.6), P(u + s, -y - s * 0.3 - t, o), P(u + t, -y - s * 1.35, o * 0.4), P(u - s, -y - s * 0.3 + t, o), c, M.IVY); }
 }
 /** The same bush without its leaves: twigs that fan out from the ground. */
 export function twigs(D: Shape, x: number, y: number, z: number, h: number, r: Rnd) {
@@ -35,7 +39,7 @@ export function tuft(D: Shape, x: number, y: number, z: number, h: number, r: Rn
 export function flowers(D: Shape, x: number, y: number, z: number, h: number, r: Rnd, on: boolean) {
   if (!on) { twigs(D, x, y, z, h * 0.8, r); return; }
   const c = BLOOM[Math.floor(r() * BLOOM.length)], n = 5 + Math.floor(r() * 4); lump(D, x, y - 0.03, z, 0.32, 0.3, r, 0x5f7a38, M.IVY);
-  for (let i = 0; i < n; i++) { const a = i * 2.4 + r(), d = 0.1 + r() * 0.24, u = x + Math.cos(a) * d, v = z + Math.sin(a) * d, t = y + h * (0.65 + r() * 0.35), s = 0.04 + r() * 0.022; D.quad([u - 0.008, y, v], [u + 0.008, y, v], [u + 0.008, t, v], [u - 0.008, t, v], 0x5f7a38, 0, true); D.quad([u - s, t, v], [u, t + 0.02, v + s], [u + s, t, v], [u, t + 0.02, v - s], c, 0, true); D.quad([u - s, t, v], [u, t - s * 0.7, v], [u + s, t, v], [u, t + s * 0.9, v], c, 0, true); D.quad([u, t, v - s], [u, t - s * 0.7, v], [u, t, v + s], [u, t + s * 0.9, v], c, 0, true); }
+  for (let i = 0; i < n; i++) { const a = i * 2.4 + r(), d = 0.1 + r() * 0.24, u = x + Math.cos(a) * d, v = z + Math.sin(a) * d, t = y + h * (0.65 + r() * 0.35), s = 0.04 + r() * 0.022; D.quad([u - 0.01, y, v], [u + 0.01, y, v], [u + 0.01, t, v], [u - 0.01, t, v], 0x5f7a38, 0, true); D.quad([u - s, t, v], [u, t + 0.02, v + s], [u + s, t, v], [u, t + 0.02, v - s], c, 0, true); const e = i % 2 ? s : 0, f = s - e; D.quad([u - e, t, v - f], [u, t - s * 0.8, v], [u + e, t, v + f], [u, t + s, v], c, 0, true); }
 }
 
 /** Lamps, all on one side of a stretch, so that they stand in a row like in the pictures. */
@@ -50,12 +54,14 @@ export const garden = (x0: number, x1: number) => (k: Kit) => {
   // Without leaves a shrub is a bunch of twigs and the grasses are straw; only the junipers stay as they are.
   const shrub = (q: readonly number[], h: number, green = false) => { const [x, y, z] = q; if (green) bush(D, x, y, z, h, r, M.FOLIAGE, 0x3f5a38); else if (on) bush(D, x, y, z, h, r); else twigs(D, x, y, z, h, r); };
   const grass = (q: readonly number[], h: number, n?: number) => { const [x, y, z] = q; tuft(D, x, y, z, h, r, on ? undefined : STRAW[Math.floor(r() * 3)], n); };
-  for (const side of [-1, 1] as const) for (let x = Math.max(WEST + 2, x0) + r(); x < Math.min(EAST - 1, x1); x += 0.62 + r() * 0.5) {
+  for (const side of [-1, 1] as const) for (let x = Math.max(WEST + 2, x0) + r(); x < Math.min(EAST - 1, x1); x += 0.7 + r() * 0.52) {
     const run = sideAt(side, x); if (run.kind === 'deck' || run.kind === 'gate' || bridgeAt(x) || split(x) || BARE.some(([a, b, s]) => s === side && x > a && x < b)) continue;
     const m = midZ(x), wide = Math.abs((side < 0 ? northZ(x) : southZ(x)) - m) - 0.62, room = wide - EDGE; if (room < 0.4) continue;
     const t = r(), o = EDGE + 0.3 + t * (room - 0.2), [u, w] = dirAt(x), X = x - w * side * o, Z = m + u * side * o, y = pathY(x) + 0.03 + 0.1 * t, L = [X - k.x, y - k.y, Z - k.z] as const, q = r();
     // Drifts: the same kind comes in groups of some metres.
     const drift = dice(Math.floor(x / 7) * 3 + (side > 0 ? 1 : 0) + (t < 0.45 ? 0 : 50))();
+    // Low blades all along the lanes, so that the bed looks grown over.
+    { const e = EDGE + 0.16 + r() * Math.min(1.1, room), a = x + (r() - 0.5) * 0.8, [u2, w2] = dirAt(a), m2 = midZ(a); tuft(D, a - w2 * side * e - k.x, pathY(a) + 0.03 - k.y, m2 + u2 * side * e - k.z, 0.24 + r() * 0.26, r, on ? BLADE[Math.floor(r() * 4)] : STRAW[Math.floor(r() * 3)], 5); }
     if (t < 0.45) { if (drift < 0.36) grass(L, 0.45 + q * 0.35); else if (drift < 0.8) flowers(D, ...L, 0.5 + q * 0.4, r, on); else shrub(L, 0.4 + q * 0.25); }
     else if (drift < 0.16) shrub(L, 0.7 + q * 0.5, true); else if (drift < 0.72) shrub(L, (0.65 + q * 0.6) * (t > 0.7 ? 1.25 : 0.85)); else grass(L, 0.9 + q * 0.5, 11);
   }
@@ -77,7 +83,7 @@ export const walls = (x0: number, x1: number) => (k: Kit) => {
       const lo = (lowAt(side, x) || pathY(x) - 3) - 0.4, hi = pathY(x) - 0.3, a = turn(x), r = dice(x * 3 + side); if (hi - lo < 1.5) continue;
       p.frame(x - k.x, 0, z(x) - k.z, a);
       if (Math.round(x / 8) % 2 === 0) { D.box(0.05, (lo + hi) / 2 - k.y, 0, 0.1, hi - lo, 0.42, COPE, M.CONCRETE, 'k'); D.quad([0.03, lo - k.y, 0.75], [0.03, lo - k.y, 0.5], [0.03, hi - k.y, 0.42], [0.03, hi - k.y, 0.95], 0x8b8174, M.CONCRETE); }
-      if (r() < 0.42) for (let j = 0; j < 9; j++) { const u = (r() - 0.5) * 4.6, h = 0.4 + r() * 1.5, w = 0.16 + r() * 0.2; D.quad([0.11, hi + 0.42 - h - k.y, u + w * 0.4], [0.11, hi + 0.42 - h - k.y, u - w * 0.4], [0.11, hi + 0.62 - k.y, u - w], [0.11, hi + 0.62 - k.y, u + w], j % 2 ? 0x66753a : 0x4f652f, M.IVY); }
+      if (r() < 0.42) for (let j = 0; j < 7; j++) { const u = (r() - 0.5) * 4.2; strand(D, (a, y, o) => [0.08 + o, hi + 0.62 - k.y + y, u + a], 0.5 + r() * 1.5, r); }
       p.frame();
     }
     // Paintings on the side of Bloomingdale Avenue, in rows near the corners.
