@@ -62,6 +62,7 @@ Eighteen musicians wait at the light at Fullerton and Stockton. At green all lef
 - The first steps after a start can be up to 0.15 s off, more when they start at a run.
 - Where there is no room for three files they walk behind each other at 40 cm.
 - Lanterns glow but light nobody up.
+- Where Fullerton ends at the theater a car sometimes stops in front of the player and waits for the player to step aside. One can always walk round it. The walker of the suite did not, about once in sixty times, and now does.
 - The frozen trumpet in the snow and the tuba's echo under the bridge are in the code and were not checked on their own.
 - Not tried: sitting down in a train while leading. The snow picture is only of the walk.
 - The film strip shows the walk at the pace before the last change.
