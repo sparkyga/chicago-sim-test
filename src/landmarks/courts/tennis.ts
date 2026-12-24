@@ -115,8 +115,8 @@ export class Tennis {
 
   constructor(private g: Game) {
     g.games.add(
-      { id: 'tennis', name: 'Tennis rally', say: (n) => `a rally of ${n}`, medals: [12, 25, 50], x: 600, z: -3362, look: [588.8, -3379] },
-      { id: 'tennis-points', name: 'Tennis for points', say: (n) => (n === 1 ? '1 win' : `${n} wins in a row`), medals: [2, 5, 9], x: 600, z: -3362, look: [588.8, -3379] },
+      { id: 'tennis', name: 'Tennis rally', say: (n) => `a rally of ${n}`, medals: [12, 25, 50], x: 602.2, z: -3380.6, look: [599.7, -3382.5] },
+      { id: 'tennis-points', name: 'Tennis for points', say: (n) => (n === 1 ? '1 win' : `${n} wins in a row`), medals: [2, 5, 9], x: 602.2, z: -3380.6, look: [599.7, -3382.5] },
       { id: 'pickle', name: 'Pickleball', say: (n) => (n === 1 ? '1 win' : `${n} wins in a row`), medals: [2, 5, 9], x: -802.6, z: 1284, look: [-802.6, 1287.6] },
     );
     this.act = { title: 'Tennis', keys: SERVE, easy: true, update: (dt) => this.update(dt), view: (dt, cam) => this.look(dt, cam), pose: (dt) => this.pose(dt), cancel: () => this.end() };
