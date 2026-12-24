@@ -8,8 +8,8 @@ import { buildCars, buildTrees } from './build/plants';
 import { C, RAISE, isWater } from './classes';
 import { buildDecks, DeckGrid } from './decks';
 
-/** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 the look of railings on bridges, 128 slivers of raised ground in a roadway. */
-export interface Clearing { ring: Float32Array; what: number }
+/** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 the look of railings on bridges, 128 painted lines and slivers of raised ground in a roadway, 256 what is drawn of slivers beside it. The last two only above `y` metres. */
+export interface Clearing { ring: Float32Array; what: number; y?: number }
 export interface NearJob { id: number; type: 'near'; url: string; size: number; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[]; /** Bridges to straighten: a ring, a line and the heights along it. */ level?: Level[] }
 export interface Level { ring: Float32Array; line: number[]; y: number[][] }
 export interface FarJob { id: number; type: 'far'; url: string }
@@ -44,13 +44,14 @@ function clear(a: Record<string, any>, rings: Clearing[], size: number) {
     }
     if (at(8, x / n, z / n)) a.bflag[b] |= 4;
   }
-  const P = rings.filter((c) => c.what & 128), hit = (x: number, z: number) => P.some((c) => inRing(c.ring, x, z));
+  const P = rings.filter((c) => c.what & 384);
   if (P.length) {
-    const tri: number[] = [], curb: number[] = [], inside = Array.from({ length: a.gk.length }, (_, i) => RAISE[a.gk[i]] > 0 && !isWater(a.gk[i]) && hit(a.gxy[i * 2] * q, a.gxy[i * 2 + 1] * q));
+    const H = new HeightGrid(a.hgt), hit = (x: number, z: number, bit = 384) => P.some((c) => c.what & bit && inRing(c.ring, x, z) && H.at(x, z) > c.y!), tri: number[] = [], curb: number[] = [];
+    const inside = Array.from({ length: a.gk.length }, (_, i) => { const x = a.gxy[i * 2] * q, z = a.gxy[i * 2 + 1] * q, k = a.gk[i]; return !isWater(k) && (RAISE[k] > 0 ? hit(x, z) : (k === C.PAINT_WHITE || k === C.PAINT_YELLOW) && hit(x, z, 128)); });
     for (let i = 0; i < a.gi.length; i += 3) if (!inside[a.gi[i]] || !inside[a.gi[i + 1]] || !inside[a.gi[i + 2]]) tri.push(a.gi[i], a.gi[i + 1], a.gi[i + 2]);
     for (let i = 0; i < a.sk.length; i += 6) if (isWater(a.sk[i + 5]) || !hit(((a.sk[i] + a.sk[i + 2]) / 2) * q, ((a.sk[i + 1] + a.sk[i + 3]) / 2) * q)) for (let j = 0; j < 6; j++) curb.push(a.sk[i + j]);
     a.gi = a.gi.constructor.from(tri); a.sk = a.sk.constructor.from(curb); a.cls = a.cls.slice();
-    for (const { ring } of P) { const X = [...ring].filter((_, i) => !(i % 2)), Z = [...ring].filter((_, i) => i % 2), lo = (v: number[]) => Math.max(0, Math.floor(Math.min(...v) * 2)), hi = (v: number[]) => Math.min(size * 2 - 1, Math.ceil(Math.max(...v) * 2)); for (let j = lo(Z); j <= hi(Z); j++) for (let i = lo(X); i <= hi(X); i++) { const o = j * size * 2 + i; if (RAISE[a.cls[o]] > 0 && !isWater(a.cls[o]) && inRing(ring, i / 2 + 0.25, j / 2 + 0.25)) a.cls[o] = C.STREET; } }
+    for (const { ring, what } of P) if (what & 128) { const X = [...ring].filter((_, i) => !(i % 2)), Z = [...ring].filter((_, i) => i % 2), lo = (v: number[]) => Math.max(0, Math.floor(Math.min(...v) * 2)), hi = (v: number[]) => Math.min(size * 2 - 1, Math.ceil(Math.max(...v) * 2)); for (let j = lo(Z); j <= hi(Z); j++) for (let i = lo(X); i <= hi(X); i++) { const o = j * size * 2 + i; if (RAISE[a.cls[o]] > 0 && !isWater(a.cls[o]) && hit(i / 2 + 0.25, j / 2 + 0.25, 128)) a.cls[o] = C.STREET; } }
   }
 }
 

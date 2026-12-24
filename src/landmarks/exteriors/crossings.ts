@@ -13,9 +13,10 @@ const G = M.STEEL, CUT = M.CONCRETE, Q = Math.PI / 2;
 
 /** A street over the water: its middle line from `a` to `b`, the height of the roadway at metres from `a`, how far the roadway reaches
  *  to the left (negative) and right of the line, and where the railings stand. In its frame x runs from `a` to `b`, z to the right,
- *  and y is the height above the lake. `deck` says where the slab starts and ends if not at `a` and `b`. `ends` are cross-sections of the
- *  street before and after it, from the slab outwards: [along, outer left, left curb, right curb, outer right]. */
-export interface Way { a: XZ; b: XZ; y: XZ[]; road: XZ; edge: XZ; deck?: XZ; ends?: [number[][], number[][]]; lines?: Line[] }
+ *  and y is the height above the lake. `deck` says where the slab is whole from side to side. `ends` are cross-sections of the
+ *  street before and after it, from the slab outwards: [along, outer left, left curb, right curb, outer right]. `span` is how
+ *  far loose strips of it reach, if further than that. */
+export interface Way { a: XZ; b: XZ; y: XZ[]; road: XZ; edge: XZ; deck?: XZ; ends?: [number[][], number[][]]; lines?: Line[]; span?: XZ }
 /** A line on the road through points [along, across]. `turn` is a yellow line with a dashed one beside it, `gap` metres to the right. */
 export interface Line { at: XZ[]; kind: 'double' | 'turn' | 'solid' | 'dash'; gap?: number }
 export const long = (w: Way) => Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]);
@@ -28,13 +29,18 @@ export const over = (k: Kit, w: Way) => k.at(w.a[0], w.a[1], turn(w), 0);
 /** The same frame for what shows from far away. */
 export const aim = (S: Shape, w: Way) => S.at(w.a[0], 0, w.a[1], turn(w));
 
+/** How far the approaches lap over the slab, whose ends are not cut square. */
+const LAP = 3;
 /** Take over the look of a crossing: its slab follows the profile, and its posts, lamps, railings and painted lines are left to the module, as is
  *  the road that leads up to it. */
 export function claim(g: Game, w: Way, o: { to?: number; side?: number; level?: boolean } = {}) {
-  const [d0, d1] = w.deck ?? [0, long(w)], { to = d1 + 5, side = 1.6, level = true } = o, [l, r] = [w.edge[0] - side, w.edge[1] + side], ring = [spot(w, d0 - 5, l), spot(w, to, l), spot(w, to, r), spot(w, d0 - 5, r)];
+  const [d0, d1] = w.deck ?? [0, long(w)], [e0, e1] = w.span ?? [0, long(w)], { to = e1 + 5, side = 1.6, level = true } = o, [l, r] = [w.edge[0] - side, w.edge[1] + side], ring = [spot(w, e0 - 5, l), spot(w, to, l), spot(w, to, r), spot(w, e0 - 5, r)];
   g.world.clearing(ring, { trees: false, cars: false, rails: true });
   if (level) g.world.level(ring, [w.a[0], w.a[1], w.b[0], w.b[1]], w.y);
-  w.ends?.forEach((E, i) => { const t = i ? 1 : -1, s0 = i ? d1 : d0, S = [[s0 - t * 9, 0, ...w.road], [s0 - t * 0.5, 0, ...w.road], ...E]; g.world.clearing([...S.map(([s, , c]) => spot(w, s, c + 0.12)), ...S.reverse().map(([s, , , c]) => spot(w, s, c - 0.12))], { trees: false, raised: true }); });
+  w.ends?.forEach((E, i) => {
+    const t = i ? 1 : -1, s0 = i ? d1 : d0, cut = (S: number[][], y: number) => { const ring = (l: number, r: number, d: number) => [...S.map((c) => spot(w, c[0], c[l] + d)), ...[...S].reverse().map((c) => spot(w, c[0], c[r] - d))]; g.world.clearing(ring(2, 3, 0.12), { trees: false, raised: y }); g.world.clearing(ring(1, 4, 0), { trees: false, furniture: false, cars: false, raised: y, beside: true }); }, X = (s: number) => [s, w.edge[0], ...w.road, w.edge[1]];
+    cut([X(s0 - t * LAP), X(s0 - t * 0.5), ...E], -99); cut([X(s0 - t * 11), X(s0 - t * LAP)], Math.min(top(w, s0), top(w, s0 - t * 11)) - 1.1); // over the bank only what comes through the slab
+  });
 }
 
 // ------------------------------------------------------------- steel ----
@@ -80,7 +86,7 @@ export interface Leaf { tip: number; crest: number; tail: number; high: number; 
 export const gate = (f: Leaf) => f.crest - Math.sign(f.crest - f.tip) * 2.5;
 export function rackLeaf(D: Shape, f: Leaf, z: number, under = true) {
   const { tip, crest, tail, high, low, y, paint: c, light, dark, n = 5, wall = 0.95 } = f, h = Math.sign(crest - tip), L = Math.abs(crest - tip), B = Math.abs(tail - crest), base = y(crest);
-  const up = (s: number) => { const u = Math.abs(s - tip) / L; return y(s) + (u <= 1 ? low + (high - low) * u ** 2.1 : high); };
+  const up = (s: number) => { const u = Math.abs(s - tip) / L; return y(s) + (u <= 1 ? low + (high - low) * u ** 1.15 : high); };
   const flip = <T>(v: T[]) => (h < 0 ? v.reverse() : v);
   // Upper chord of the river arm, then the rack: a box with rails along its edges and rungs between them.
   girder(D, flip(Array.from({ length: 13 }, (_, i): XZ => { const s = tip + h * (L * i) / 12; return [s, up(s) - 0.05]; })), z, 0.62, 0.46, c);
@@ -113,9 +119,13 @@ export function portal(p: Place, s: number, z0: number, z1: number, y0: number, 
     // Bracket: plate below a quarter circle, with three holes that get smaller.
     const r = Math.min(1.9, w * 0.32), P = (q: number) => [s, y0 - 0.15 - r * (1 - Math.cos(q)), z + t * r * (1 - Math.sin(q))]; for (let i = 0; i < 6; i++) { const [a, b] = [P((i / 6) * Q), P(((i + 1) / 6) * Q)]; for (const e of [0.05, -0.05]) D.quad([s + e, a[1], a[2]], [s + e, b[1], b[2]], [s + e, i < 3 ? y0 - 0.1 : b[1], i < 3 ? b[2] : z], [s + e, i < 3 ? y0 - 0.1 : a[1], i < 3 ? a[2] : z], c, G, true); D.quad([s + 0.16, a[1], a[2]], [s - 0.16, a[1], a[2]], [s - 0.16, b[1], b[2]], [s + 0.16, b[1], b[2]], light, G, true); }
     for (const [d, u, q] of [[0.34, 0.42, 0.17], [0.74, 0.34, 0.11], [0.32, 0.86, 0.11]]) for (const e of [0.062, -0.062]) D.disc(s + e, y0 - 0.12 - u * r * 0.36, z + t * d * r * 0.52, q, 12, dark);
-    for (let i = 0; i < 6; i++) { const f = (v: number) => [s, y1 + 0.3 + 0.62 * (1 - v) ** 2, z + t * 2.3 * v]; const [a, b] = [f(i / 6), f((i + 1) / 6)]; D.quad([s + 0.4, a[1], a[2]], [s - 0.4, a[1], a[2]], [s - 0.4, b[1], b[2]], [s + 0.4, b[1], b[2]], light, G, true); }
   }
   if (name) { const W = 1.9, H = Math.min(1.35, y1 - y0 - 0.1); for (const a of [0, Math.PI]) p.board(W, H, shield(name), s + (a ? -0.12 : 0.12), (y0 + y1) / 2, m, { a, px: 120, key: name.join(), cut: true }); }
+}
+/** Beam that joins two crests, its ends swept up to them. */
+export function sweep(D: Shape, s: number, z0: number, z1: number, y: number, c: number, light: number) {
+  const n = 14, f = (i: number) => { const z = z0 + ((z1 - z0) * i) / n, d = Math.max(0, 1 - Math.min(z - z0, z1 - z) / Math.min(2.6, (z1 - z0) * 0.3)); return [y - 0.72 + 0.62 * d * d, z]; };
+  for (let i = 0; i < n; i++) { const [a, u] = f(i), [b, v] = f(i + 1); for (const [h, w, k] of [[0, 0.3, light], [-0.34, 0.24, c]]) { D.quad([s + w, a + h, u], [s - w, a + h, u], [s - w, b + h, v], [s + w, b + h, v], k, G); D.quad([s + w, b + h - 0.07, v], [s - w, b + h - 0.07, v], [s - w, a + h - 0.07, u], [s + w, a + h - 0.07, u], k, G); } for (const e of [0.05, -0.05]) D.quad([s + e, a - 0.36, u], [s + e, b - 0.36, v], [s + e, b, v], [s + e, a, u], c, G, true); }
 }
 /** Shield with a gilded edge, as on the plaques of these bridges. */
 const shield = (lines: string[]) => (q: CanvasRenderingContext2D, W: number, H: number) => {
@@ -169,6 +179,11 @@ export function bent(p: Place, s: number, o0: number, o1: number, y1: number, n:
 export function skin(k: Kit, x: number, z: number, y: number) {
   k.look(x, z); const W = k.g.world, f = W.surface(x, z); let t = f.water || Math.abs(f.y - y) > 0.8 ? -99 : f.y; W.chunkAt(x, z)?.decks?.each(x, z, (h, _t, c) => { const v = h + RAISE[c]; if (Math.abs(v - y) < 0.8 && v > t) t = v; }); return t < -9 ? y : t;
 }
+/** Weeds and dry grass on a strip from x0 to x1 and z0 to z1. */
+export function weeds(D: Shape, x0: number, x1: number, z0: number, z1: number, y: number | ((x: number, z: number) => number), n: number, seed = 1, h = 0.42) {
+  let q = seed * 7919 + 3; const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647, C = [0x7f9a4e, 0x6d8a45, 0x94a85a, 0xb9a765, 0x8b9b52];
+  for (let i = 0; i < n; i++) { const x = x0 + (x1 - x0) * rnd(), z = z0 + (z1 - z0) * rnd(), u = typeof y === 'number' ? y : y(x, z), c = C[Math.floor(rnd() * 5)], t = h * (0.55 + rnd() * 0.8); for (let j = 0; j < 3; j++) { const a = rnd() * 6.28, r = 0.05 + rnd() * 0.07, l = (rnd() - 0.5) * 0.3, m = (rnd() - 0.5) * 0.3, dx = Math.cos(a) * r, dz = Math.sin(a) * r; D.quad([x - dx, u - 0.03, z - dz], [x + dx, u - 0.03, z + dz], [x + l + dx * 0.2, u + t, z + m + dz * 0.2], [x + l - dx * 0.2, u + t, z + m - dz * 0.2], c, M.FOLIAGE, true); } }
+}
 /** Bundle of timber piles bound with chain, for ships to lean on. Placed in world metres. */
 export function piles(k: Kit, x: number, z: number, r: number, h: number, seed = 1) {
   const p = k.at(x, z, 0, 0), D = p.draw, wood = [0x7d7264, 0x6a5f52, 0x8c8272, 0x73685a]; let q = seed * 7919 + 1; const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647;
@@ -186,7 +201,7 @@ export function drum(k: Kit, x: number, z: number, r: number, h: number, color =
 // --------------------------------------------------------- railings ----
 /** Where the mapped railings run, which hold people whatever they look like: [along, across] every half metre, left side and right side. */
 export function edges(k: Kit, p: Place, w: Way): [XZ[], XZ[]] {
-  const l = long(w), [d0, d1] = w.deck ?? [0, l], mid = (w.edge[0] + w.edge[1]) / 2, near = new Set<NonNullable<ReturnType<Game['world']['chunkAt']>>>(), out = [new Map<number, number>(), new Map<number, number>()];
+  const [d0, d1] = w.span ?? [0, long(w)], mid = (w.edge[0] + w.edge[1]) / 2, near = new Set<NonNullable<ReturnType<Game['world']['chunkAt']>>>(), out = [new Map<number, number>(), new Map<number, number>()];
   for (let s = d0 - 8; s <= d1 + 8; s += 8) for (const o of w.edge) { const [x, , z] = p.world(s, 0, o); k.look(x, z); const c = k.g.world.chunkAt(x, z); if (c) near.add(c); }
   for (const c of near) for (const e of c.solids.segs) {
     const [s0, , o0] = p.local(e.ax, 0, e.az), [s1, , o1] = p.local(e.bx, 0, e.bz), a = Math.min(s0, s1), b = Math.max(s0, s1), m = (o0 + o1) / 2;
@@ -258,8 +273,8 @@ export function pave(k: Kit, w: Way) {
   const W = k.g.world, P = paving(k), L = paving(k), [d0, d1] = w.deck ?? [0, long(w)], ground = (s: number, o: number) => { const [x, z] = spot(w, s, o); k.look(x, z); const f = W.surface(x, z); return f.water ? -1 : f.y; }, bare = (s: number, o: number) => { const [x, z] = spot(w, s, o), f = W.surface(x, z); return f.water ? -1 : f.y - RAISE[f.cls]; };
   const COL = [0, 0.16, 0.33, 0.5, 0.67, 0.84, 1], top3 = (s: number, o: number, y: number) => { const [x, z] = spot(w, s, o); return [x, y, z]; };
   const heights = (w.ends ?? []).map((E, i) => {
-    const t = i ? 1 : -1, s0 = i ? d1 : d0, S = [[s0 - t * 0.6, w.edge[0], ...w.road, w.edge[1]], ...E], end = S[S.length - 1][0], reach = Math.abs(end - S[0][0]), n = Math.max(3, Math.ceil(reach / 1.5)), sec = (s: number) => [1, 2, 3, 4].map((j) => at(S, s, j));
-    const [, lc, rc] = sec(end), road = COL.map((c) => bare(end, lc + (rc - lc) * c)).sort((a, b) => a - b), y0 = top(w, S[0][0]), y1 = road[3], line = (s: number) => y0 + ((y1 - y0) * Math.abs(s - S[0][0])) / reach;
+    const t = i ? 1 : -1, s0 = i ? d1 : d0, S = [[s0 - t * LAP, w.edge[0], ...w.road, w.edge[1]], [s0, w.edge[0], ...w.road, w.edge[1]], ...E], end = S[S.length - 1][0], reach = Math.abs(end - S[0][0]), n = Math.max(3, Math.ceil(reach / 1.5)), sec = (s: number) => [1, 2, 3, 4].map((j) => at(S, s, j));
+    const [, lc, rc] = sec(end), road = COL.map((c) => bare(end, lc + (rc - lc) * c)).sort((a, b) => a - b), y1 = road[3], line = (s: number) => top(w, s) + (y1 - top(w, end)) * Math.max(0, (s - s0) / (end - s0));
     // Level across, just above whatever lies there already. The last row takes the camber of the street.
     let Y = Array.from({ length: n + 1 }, (_, i) => { const s = S[0][0] + t * reach * (i / n), [, a, b] = sec(s); let y = line(s); if (i && i < n) for (const d of [-0.6, 0, 0.6]) for (const c of COL) { const h = bare(s + d, a + (b - a) * c); if (h > y && h < line(s) + 0.3) y = h; } return y; });
     for (let r = 0; r < 2; r++) Y = Y.map((y, i) => (i && i < n ? Math.max(y, (Y[i - 1] + Y[i + 1]) / 2) : y));
@@ -273,12 +288,13 @@ export function pave(k: Kit, w: Way) {
         const dn = (v: number[], s: number, o: number) => [v[0], Math.min(v[1] - 0.2, Math.max(-1.4, ground(s, o) - 0.7)), v[2]], u = q(A), v = q(B), oo = (r: typeof A) => (walk ? r[o] : r.O[j]) + e * 0.6; P.quad(dn(u, A.s, oo(A)), dn(v, B.s, oo(B)), v, u, C.WALL, true);
       }
     }
+    { const r = rows[0], q = (o: number, y: number) => top3(r.s, o, y), m = Array.from({ length: 5 }, (_, j) => r.lo + ((r.ro - r.lo) * j) / 4); for (let j = 0; j < 4; j++) { const g = (o: number) => Math.max(-1.4, Math.min(ground(r.s, o), ground(r.s - t, o)) - 0.7), h = r.H[0] - 0.3; P.quad(q(m[j], Math.min(h, g(m[j]))), q(m[j + 1], Math.min(h, g(m[j + 1]))), q(m[j + 1], h), q(m[j], h), C.WALL, true); } } // the wall under the end of the slab
     return { t, s0: S[0][0], end, reach, n, rows };
   });
   // Height of the road under a line: the approach, else the slab as it is drawn.
   const road = (s: number, o: number) => {
     for (const { t, s0, end, reach, n, rows } of heights) if ((s - s0) * t >= 0 && (end - s) * t >= 0) { const f = Math.min(n - 1e-6, (Math.abs(s - s0) / reach) * n), i = Math.floor(f), h = (r: (typeof rows)[0]) => { const c = Math.min(5.999, Math.max(0, ((o - r.O[0]) / (r.O[6] - r.O[0])) * 6)), j = Math.floor(c); return r.H[j] + (r.H[j + 1] - r.H[j]) * (c - j); }; return h(rows[i]) + (h(rows[i + 1]) - h(rows[i])) * (f - i); }
-    const [x, z] = spot(w, s, o), T = top(w, s); let y: number | undefined; W.chunkAt(x, z)?.decks?.each(x, z, (h) => { if (Math.abs(h - T) < 0.5 && !(h < y!)) y = h; }); return y ?? T;
+    const [x, z] = spot(w, s, o), T = top(w, s); let y: number | undefined; W.chunkAt(x, z)?.decks?.each(x, z, (h) => { if (Math.abs(h - T) < 0.5 && !(h < y!)) y = h; }); const b = bare(s, o); return Math.max(y ?? T, Math.abs(b - T) < 0.3 ? b : -9);
   };
   for (const { at: V, kind, gap = 0.28 } of w.lines ?? []) for (const [d, dash] of kind === 'double' ? [[-0.15, 0], [0.15, 0]] : kind === 'turn' ? [[0, 0], [gap, 1]] : [[0, kind === 'dash' ? 1 : 0]]) {
     const col = kind === 'double' || kind === 'turn' ? C.PAINT_YELLOW : C.PAINT_WHITE, [s0, s1] = [V[0][0], V[V.length - 1][0]], [on, all] = dash ? [3, 9] : [1.6, 1.6];

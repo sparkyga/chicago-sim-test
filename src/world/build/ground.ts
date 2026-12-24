@@ -128,7 +128,9 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null): G
     for (let i = 0; i < de; i++) {
       const [ax, az, bx, bz] = [dex[i * 4] * q, dex[i * 4 + 1] * q, dex[i * 4 + 2] * q, dex[i * 4 + 3] * q], ya = dez[i * 2] * 0.01, yb = dez[i * 2 + 1] * 0.01;
       if (dek[i] === 0 && ((ax === bx && (ax < 0.01 || ax > size - 0.01)) || (az === bz && (az < 0.01 || az > size - 0.01)))) continue; // the slab goes on in the next chunk
-      const l = Math.hypot(bx - ax, bz - az) || 1, on = D ? rise((ax + bx) / 2 + ((bz - az) / l) * 0.2, (az + bz) / 2 - ((bx - ax) / l) * 0.2, (ya + yb) / 2) : -1;
+      // The face rises as high as the lowest thing behind it, so that nothing crosses a road.
+      const l = Math.hypot(bx - ax, bz - az) || 1; let on = -1;
+      if (D) for (const f of l > 1 && dek[i] === 0 ? [0.5, 0.1, 0.9] : [0.5]) { const h = rise(ax + (bx - ax) * f + ((bz - az) / l) * 0.2, az + (bz - az) * f - ((bx - ax) / l) * 0.2, ya + (yb - ya) * f); if (h >= 0 && (on < 0 || h < on)) on = h; }
       const th = dek[i] ? det[i] * 0.1 : 0.35, up = dek[i] === 2 ? 0.86 : on < 0 ? CURB_H : on;
       face(ax, az, bx, bz, ya - th, yb - th, ya + up, yb + up, 1, dek[i] === 4 ? C.DECK : C.WALL);
       if (dek[i] !== 2) continue;
