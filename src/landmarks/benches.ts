@@ -105,9 +105,14 @@ export function benches(g: Game) {
     p.autoRun = false; p.vx = p.vy = p.vz = 0;
     near = null;
     /** The camera goes with the neck of the figure: through one's own eyes 13 cm before and 17 cm above it, a little more when one stands. */
-    const eyes = () => {
+    // Where the neck is just then depends on how the figure was swaying: the first picture starts from where the eyes were, and the rest is made up for.
+    let late: [number, number, number] | null = null;
+    const eyes = (dt: number) => {
+      const was = [p.x, p.eyeY, p.z];
       const n = A.joint('neck', neck), f = g.first ? n[0] * OWN + 0.13 : A.body.hips[0];
       p.x = x - sin(yaw) * f; p.z = z - cos(yaw) * f; p.y = y; p.eyeY = y + (g.first ? n[1] * OWN + 0.17 + 0.037 * min(1, max(0, (n[1] - 1.05) / 0.34)) : n[1] + 0.27);
+      const k = Math.exp(-9 * dt); late = late ? [late[0] * k, late[1] * k, late[2] * k] : [was[0] - p.x, was[1] - p.eyeY, was[2] - p.z];
+      p.x += late[0]; p.eyeY += late[1]; p.z += late[2];
     };
     /** On one's feet in front of the bench, wherever one was in all this. Where there is no room to walk between the bench and a wall or a car, or something
      *  has been put there meanwhile, half a step ahead or where one came from. */
@@ -150,7 +155,7 @@ export function benches(g: Game) {
           // The feet carry again: from here on it is walking.
           if (t >= (step ? 0.86 : up.length)) { off(); g.act = null; return; }
         }
-        eyes();
+        eyes(dt);
       },
       pose: (dt) => {
         R.visible = true; R.position.set(x, y, z); R.rotation.set(0, yaw + PI / 2, 0); R.scale.setScalar(g.first ? OWN : 1);

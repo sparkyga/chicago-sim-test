@@ -70,8 +70,8 @@ for (const b of [...all.filter((q) => !out.includes(q)), ...up]) {
   done++;
 }
 const MANY = process.env.ALL ? 99 : 6, list = (l) => `${l.slice(0, MANY).join('; ')}${l.length > MANY ? ` and ${l.length - MANY} more` : ''}`;
-t.ok(all.length === 281 && out.length === 1 && bad.gone.length === 7 && bad.works.length === 1, `the map has ${all.length} benches: ${bad.gone.length} on bridges of The 606, which have been put up there, ${past} past the line, of which the road works have taken away ${bad.works.length}, and ${out.length} where nobody gets`);
-t.ok(done === all.length - out.length - bad.works.length && !bad.none.length && !bad.sit.length, `one can sit on ${done} of the ${all.length - out.length - bad.works.length} others ${list([...bad.none, ...bad.sit])}`);
+t.ok(all.length === 297 && out.length === 26 && bad.gone.length === 1 && bad.works.length === 1, `the map has ${all.length} benches: ${bad.gone.length} on bridges of The 606, which have been put up there, ${past} past the line, of which the road works have taken away ${bad.works.length}, and ${out.length} where nobody gets`);
+t.ok(done === all.length - out.length - bad.works.length - bad.gone.length + up.length && !bad.none.length && !bad.sit.length, `one can sit on ${done} of the ${all.length - out.length - bad.works.length - bad.gone.length + up.length} others ${list([...bad.none, ...bad.sit])}`);
 t.ok(!bad.body.length, `on the bench and in the open, feet on the ground or just above it; seats ${(high[0] * 100).toFixed(0)} to ${(high[1] * 100).toFixed(0)} cm high ${list(bad.body)}`);
 t.ok(!bad.view.length, `eyes at the height of somebody who sits, looking ahead ${list(bad.view)}`);
 t.ok(!bad.up.length, `E or a step gets up again, on free ground (${shy} walked on into the water) ${list(bad.up)}`);
