@@ -1,5 +1,9 @@
 import * as THREE from 'three';
+import type { Motion } from '../../anim/clips';
 import { Sketch } from '../../anim/modes';
+import { Mover } from '../../anim/mover';
+import type { Body } from '../../anim/rig';
+import { head, pose, reach } from '../../anim/solve';
 import { audio } from '../../core/audio';
 import { chicagoHour } from '../../core/clock';
 import { key, type Key } from '../../core/input';
@@ -11,11 +15,11 @@ import { People, WEAR, folk, type Folk, type Person } from '../../render/people'
 import { card, judge } from '../../ui/card';
 import { ball as ballShape, dye, glove, GOLD, PALE, Signs, Trail, Words } from '../baseball/cues';
 import { tamed } from '../baseball/flight';
-import { blend, play } from '../baseball/moves';
+import { play } from '../baseball/moves';
 import { Radio } from '../baseball/radio';
 import { CLOSED } from '../street/closed';
 import type { Car } from './block';
-import { body, KEYS, SPAN } from './bodies';
+import { body, KEYS } from './bodies';
 import { chart } from './chart';
 import './hawk.css';
 import { Eye } from './eye';
@@ -47,7 +51,7 @@ export class Hawk {
   private live: { place: Place; people: People; mates: Person[]; rail: Person[]; bars: THREE.Mesh; glove: THREE.Object3D; root: THREE.Object3D; heap: THREE.Mesh | null } | null = null;
   private group = new THREE.Group(); private white = ballShape(); private trail = new Trail(150); private signs = new Signs(SIGNS); /** Seen through trees. */ private hoop = new Signs(['dot', 'ring']); private words: Words; private radio: Radio; private mitt = glove();
   private eye: Eye; private first = false; private foot: 'first' | 'third' = 'third';
-  private S = new Sketch(); private W = new Sketch(); private was: Doing | 'show' | 'heave' | 'wait' = 'run'; private mixed = 1;
+  private S = new Sketch(); private was: Doing | 'heave' | '' = 'run';
   private pressed = { t: -1e9 }; private last = { yaw: 0, pitch: 0 }; private clock = 0; private hush = 0; private over = 0; private seen = false; private glint = { from: 9, till: 9 };
   private alarm: { car: Car; t: number; next: number } | null = null; private rounds = 0; private roof: Car | null = null;
   /** Where the ball is drawn: the glove takes it over at the moment of the catch. */
@@ -56,6 +60,7 @@ export class Hawk {
   constructor(private g: Game) {
     this.eye = new Eye(PI); this.words = new Words(g, 3); this.radio = new Radio(g);
     this.group.add(this.white, this.trail.mesh, this.signs.mesh, this.hoop.mesh); (this.hoop.mesh.material as THREE.Material).depthTest = false; this.group.visible = false; this.group.name = 'hawk';
+    this.mover.onstep = (_, force) => { if (this.on) audio.play(U.uSnow.value > 0.3 ? 'step-soft' : 'step', 0.55 * force); };
     this.white.frustumCulled = false; this.white.receiveShadow = false;
     g.stage.scene.add(this.group);
     this.act = { title: 'Ballhawk', game: 'hawk', keys: [], why: 'Finish the round first, or leave it with E', update: (dt) => this.update(dt), view: (dt, cam) => this.view(dt, cam), pose: (dt) => this.pose(dt), cancel: () => this.clean() };
@@ -107,7 +112,7 @@ export class Hawk {
   }
   private deal() {
     const { g, place: p, live } = this;
-    card(g).close(); this.over = 0; this.alarm = null; this.hush = 0; this.seen = false; this.was = 'run'; this.mixed = 1;
+    card(g).close(); this.over = 0; this.alarm = null; this.hush = 0; this.seen = false; this.was = 'run'; this.up = 0; this.mover.reset();
     CLOSED.box = p.shut; live!.bars.visible = true; document.body.classList.add('hawking');
     this.R = new Round(g.world, p, tamed(g.stage.conditions.wind)); this.R.say = (e) => this.heard(e);
     if (this.rounds++) { this.eye.begin(p.start[2]); this.R.T = -2.4; }
@@ -215,12 +220,11 @@ export class Hawk {
   private sounds(dt: number) {
     const R = this.R!, T = R.T; this.hush = max(0, this.hush - dt);
     this.radio.update(dt, this.hush ? 0 : 0.42, R.phase === 'air' && T > 0.4 && T < 3.4 ? 1 : R.phase === 'throw' ? 0.6 : 0);
-    if (R.me.free) { this.step += R.me.speed * dt; if (this.step > 1.15) { this.step = 0; const s = U.uSnow.value > 0.3; audio.play(s ? 'step-soft' : 'step', 0.5); } }
     // Throw it back: they clap in time and mean it.
     if (R.phase === 'throw' && !R.flung && !this.hush) { this.beat -= dt; if (this.beat < 0) { this.beat = 0.46; this.bars_ = (this.bars_ + 1) % 4; if (this.bars_ < 3) { audio.hiss(1300, 0.8, 0.20, 0.06, 0, 0.002); audio.hiss(520, 0.6, 0.16, 0.2, 0, 0.02); } } }
     const A = this.alarm; if (A) { A.t -= dt; A.next -= dt; if (A.next < 0) { A.next = 0.42; const n = 0.05 * audio.near(A.car.x, A.car.z, 60); audio.tone(620, n, 0.17, 'square', 0, 0.01, 790); audio.tone(790, n, 0.17, 'square', 0.2, 0.01, 620); } if (A.t < 0) this.alarm = null; }
   }
-  private step = 0; private beat = 0; private bars_ = 0;
+  private beat = 0; private bars_ = 0;
   /** On a clear day the sun swallows it for a moment, unless one has sunglasses. */
   private sun() {
     const C = this.g.stage.conditions, h = chicagoHour(C.time), s = this.R!.hit!.spot;
@@ -239,25 +243,48 @@ export class Hawk {
 
   // --------------------------------------------------------------- the figure --
   private pose(dt: number) {
-    const { g, S } = this, R = this.R!, A = g.avatar, me = R.me, b = R.ball, left = R.left;
+    const { g, S } = this, R = this.R!, A = g.avatar, me = R.me;
     A.root.visible = true; A.root.position.set(me.x, me.y, me.z); A.root.rotation.set(0, me.yaw + PI / 2, 0);
-    const flung = R.flung, heave = R.phase === 'throw' && (R.wind >= 0 || (flung && flung.t < 0.8)), shows = (R.phase === 'mine' || (R.phase === 'throw' && !heave)) && me.doing === 'run', what: Hawk['was'] = heave ? 'heave' : shows ? 'show' : me.doing;
-    if (what !== this.was) { if (what !== 'run') { this.mixed = 0; A.adjust((p) => { copy(this.W, p); }); } else A.change(0.2); this.was = what; }
+    const flung = R.flung, heave = R.phase === 'throw' && (R.wind >= 0 || (flung && flung.t < 0.8)), what: Hawk['was'] = heave ? 'heave' : me.doing === 'catch' ? 'run' : me.doing;
+    if (what !== this.was) { if (what === 'run') this.mover.adopt(A.body); this.was = what; }
     if (what === 'run') {
-      const e = b && (R.phase === 'air' || R.phase === 'loose') && !R.hit!.dud ? b : null, up = e ? atan2(e.y - me.y - 1.6, hypot(e.x - me.x, e.z - me.z)) : 0;
-      A.update(dt, 'stand', me.speed < 0.25 ? 0 : me.speed, { look: e ? -clamp(up, -0.4, 0.75) * 0.9 : 0 });
-      // The glove goes up while the ball comes down.
-      const k = R.phase === 'air' && left < 1 ? soft(1, 0.4, left) : 0;
-      if (k > 0.01) A.adjust((p) => { const h = p.hands; h[1] = [h[1][0] + (0.30 - h[1][0]) * k, h[1][1] + (1.62 - h[1][1]) * k, h[1][2] + (-0.15 - h[1][2]) * k]; h[0] = [h[0][0] + (0.27 - h[0][0]) * k * 0.7, h[0][1] + (1.36 - h[0][1]) * k * 0.7, h[0][2]]; });
+      this.go(dt); this.arms(dt); // real steps below, and the arms on top of them
+      A.update(dt, 'ride', 0, { motion: { motion: this.gait, t: 0, grip: 0.3 } });
     } else {
-      const t = what === 'heave' ? (flung ? flung.t : R.wind - HEAVE.wind) : what === 'show' ? (R.phase === 'mine' ? R.since : 1 + R.since) : me.t;
-      if (what === 'heave') play(S, 'overhand', max(-0.95, t)); else if (what === 'show') play(S, KEYS.show, min(SPAN.show[1], t)); else body(S, what as Exclude<Doing, 'run'>, t);
-      this.mixed = min(1, this.mixed + dt / 0.13);
-      if (this.mixed < 1) blend(S, this.W, 1 - soft(0, 1, this.mixed));
-      A.snap(S.p);
+      const t = what === 'heave' ? (flung ? flung.t : R.wind - HEAVE.wind) : me.t;
+      A.update(dt, 'ride', 0, { motion: { motion: (this.does[what] ??= shown(S, what as Exclude<Doing, 'run'> | 'heave')), t, grip: 0.45 } }); // the figure finds its way into it by itself
+      this.up = 0;
     }
     A.part('head').visible = !this.first;
     this.people(dt); this.draw();
+  }
+
+  /** The walking engine: it hears where the figure is and how fast it goes, and makes the steps. */
+  private mover = new Mover(11);
+  private gait: Motion = { length: 1, loop: true, sample: (_, b) => { b.hips.set(this.mover.body.hips); b.q.set(this.mover.body.q); } };
+  private go(dt: number) {
+    const R = this.R!, m = R.me, q = this.mover.go, W = this.g.world, b = R.ball && (R.phase === 'air' || R.phase === 'loose') && !R.hit!.dud ? R.ball : null;
+    q.x = m.x; q.y = m.y; q.z = m.z; q.yaw = m.yaw; q.vx = m.vx; q.vz = m.vz; q.vy = 0; q.ground = true; q.floor ??= (x, z) => W.floor(x, z, this.R ? this.R.me.y + 0.6 : 1e3).y;
+    if (!b) q.look = null; else { const l = (q.look ??= { yaw: 0, pitch: 0 }); l.yaw = wrap(atan2(m.x - b.x, m.z - b.z) - m.yaw); l.pitch = atan2(b.y - m.y - 1.6, max(0.5, hypot(b.x - m.x, b.z - m.z))); }
+    q.hands[1] = this.up; this.mover.update(dt);
+  }
+  private does: Record<string, Motion> = {};
+  /** How far the glove is up, 0 to 1. */
+  private up = 0;
+  private arms(dt: number) {
+    const R = this.R!, m = R.me, b = this.mover.body, left = R.left, caught = R.phase === 'mine' || R.phase === 'throw', t = R.since;
+    const want = caught ? 1 : (R.phase === 'air' || (R.phase === 'loose' && R.grab)) && !R.hit!.dud ? soft(0.8, 0.28, left) : 0;
+    this.up = want >= this.up ? want : max(want, this.up - 3.2 * dt); // down again it takes its time
+    if (this.up < 0.01) return;
+    const glove_ = (x: number, y: number, z: number, k: number, grip = 0.1) => reach(b, 1, { at: [x, y, z], palm: [0.75, 0.45, 0.35], grip, k }), other = (x: number, y: number, z: number, k: number, grip = 0.2) => reach(b, 0, { at: [x, y, z], palm: [0.2, 0.1, -1], grip, k });
+    if (!caught) { // up to where it will be, and at the very end exactly there
+      const s = R.grab?.spot ?? m, f = -(s.x - m.x) * sin(m.yaw) - (s.z - m.z) * cos(m.yaw), r = (s.x - m.x) * cos(m.yaw) - (s.z - m.z) * sin(m.yaw), k = m.doing === 'catch' && R.grab ? soft(0.35, 0.08, left) : 0;
+      glove_(0.27 + (clamp(f, -0.2, 0.45) - 0.27) * k, 1.60 + 0.2 * this.up, -0.08 + (clamp(r, -0.4, 0.25) + 0.08) * k, this.up); other(0.27, 1.34 + 0.26 * this.up, 0.12, 0.85 * this.up); return;
+    }
+    if (R.phase === 'throw' || (this.first && R.phase === 'mine')) { glove_(0.26, 1.12, -0.08, 1, 0.6); other(0.27, 1.14, 0.05, 1, 0.6); return; }
+    // In to the chest, a look into it, then up with the ball for everybody to see.
+    const k = soft(0, 0.24, t), h = soft(0.36, 0.62, t); glove_(0.26 - 0.04 * h, 1.78 - 0.62 * k - 0.08 * h, -0.06 - 0.14 * h, 1, 0.5);
+    other(0.27 - 0.17 * h, 1.60 - 0.42 * k + 0.78 * h, 0.10 + 0.15 * h, 1, 0.6); head(b, -0.25 * h, 0.4 * k - 0.8 * h);
   }
 
   /** The regulars, and the six at the rail. */
@@ -301,7 +328,7 @@ export class Hawk {
       const y = W.surface(b.x, b.z).y, h = max(0, b.y - y);
       if (R.phase === 'loose' || (R.block && b.z < this.place.zone[3])) S.put(SHADE, b.x, y + 0.04, b.z, 0.2 + h * 0.022, 0.55 / (1 + h * 0.03));
       if (!seen && b) { const d = hypot(b.x - C.x, b.y - C.y, b.z - C.z); S.put(GLARE, b.x, b.y, b.z, d * 0.16, 0.85, [1, 0.97, 0.82]); }
-    } else if (R.phase === 'mine' || (R.phase === 'throw' && !R.flung)) { g.avatar.root.updateMatrixWorld(true); this.palm(this.at, R.phase === 'mine' && me.doing === 'run' ? R.since > 0.34 : R.phase === 'throw'); white.visible = true; white.position.copy(this.at); white.scale.setScalar(0.0375); }
+    } else if (R.phase === 'mine' || (R.phase === 'throw' && !R.flung)) { g.avatar.root.updateMatrixWorld(true); this.palm(this.at, R.phase === 'mine' && me.doing === 'run' ? R.since > 0.4 : R.phase === 'throw'); white.visible = true; white.position.copy(this.at); white.scale.setScalar(0.0375); }
     else if (R.flung) { const q = R.flung.way, p = q.pts, i = min(q.n - 1, floor(R.flung.t / 0.05)); this.at.set(p[i * 4], p[i * 4 + 1], p[i * 4 + 2]); white.visible = true; this.put(this.at, 3.4 * px, C); trail.add(this.at.x, this.at.y, this.at.z, 0.6); }
     else if (R.phase === 'theirs' && R.holder >= 0 && this.live) { this.live.people.hand(this.live.mates[R.holder], 1, this.at); white.visible = true; white.position.copy(this.at); white.scale.setScalar(0.0375); }
     trail.color.setRGB(PALE[0], PALE[1], PALE[2]);
@@ -341,13 +368,8 @@ function aimArm(S: Sketch, down: number, i: number) {
   S.foot(0, -0.12, 0.075, 0.13, 0, 0.1).foot(1, 0.10, 0.075, -0.13, 0, 0.1);
   return p;
 }
-/** Remember a pose. */
-function copy(S: Sketch, p: Parameters<Parameters<Game['avatar']['adjust']>[0]>[0]) {
-  S.rest(); const q = S.p;
-  for (const k of ['hip', 'hips', 'spine', 'chest', 'toe', 'out', 'edge', 'elbow', 'knee'] as const) { const v = p[k] as number[] | undefined; if (v) for (let i = 0; i < v.length; i++) (q[k] as number[])[i] = v[i]; }
-  for (const i of [0, 1] as const) { for (let e = 0; e < 3; e++) { q.hands[i][e] = p.hands[i][e]; q.feet[i][e] = p.feet[i][e]; } if (p.shrug) { q.shrug[i][0] = p.shrug[i][0]; q.shrug[i][1] = p.shrug[i][1]; } }
-  q.lean = p.lean; q.twist = p.twist ?? 0; q.look = p.look ?? 0; q.face = p.face ?? 0; q.tilt = p.tilt ?? 0;
-}
+/** A move of ours as something the figure can play. */
+const shown = (S: Sketch, what: Exclude<Doing, 'run'> | 'heave'): Motion => ({ length: 1, loop: false, sample: (t, b) => { if (what === 'heave') play(S, 'overhand', max(-0.95, t)); else body(S, what, t); pose(b as Body, S.p, 0); } });
 
 /** Put it into the game. */
 export function ballhawk(g: Game) {

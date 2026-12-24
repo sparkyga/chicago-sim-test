@@ -12,7 +12,8 @@ import { SHIP } from '../../src/landmarks/beachhouse/plan';
 import { at, DECK_Y, fromHome, TIERS } from '../../src/landmarks/wrigley/plan';
 import { boardAt } from '../../src/landmarks/wrigley/outfield';
 import { rowS, rowY } from '../../src/landmarks/wrigley/seats';
-import { pause } from './boot.mjs';
+import { WAVELAND } from '../../src/landmarks/hawk/places';
+import { dice, pause } from './boot.mjs';
 
 const OPEN = [-520, -3040, 0.4], keys = (s, list, on = true) => { for (const k of list) s.input.set(k, on); };
 /** Third person, everything let go, nothing going on. */
@@ -53,6 +54,18 @@ const local = (id, seconds = 3) => async (s) => {
   const q = s.game.locals.figure(l); if (!q) throw new Error(`${id} is not there`);
   return { length: seconds, at: () => q, with: () => [s.game.locals.people.root, ...[...s.game.sites.live].filter(([k]) => k === id).map(([, b]) => b.root)] };
 };
+/** Ballhawk: from the moment the ring shows under a ball that `want` likes until the second after. With `short` the figure stops that many metres before the spot and reaches. */
+const hawk = (want, short = 0) => async (s) => {
+  const p = WAVELAND, H = s.game.hawk, K = ['KeyW', 'KeyS', 'KeyA', 'KeyD'], on = () => H.peek().round, seed = Math.random; Math.random = dice(41);
+  await take(s, 'Pick up the glove', p.chair[0] - 1, p.chair[1] - 1, { r: 2 });
+  const drive = () => {
+    const R = on(), E = H.peek().eye, m = R.me, S = R.grab?.spot, to = (R.phase === 'air' || R.phase === 'loose') && S && R.T > 1.8 ? [S.x, S.z] : R.phase === 'lull' ? p.start : null, press = [];
+    if (to) { const dx = to[0] - m.x, dz = to[1] - m.z, d = Math.hypot(dx, dz), a = E.yaw + E.off, f = -dx * Math.sin(a) - dz * Math.cos(a), r = dx * Math.cos(a) - dz * Math.sin(a); if (d > Math.max(0.45, R.left > 0.33 ? short : 0)) { if (f > d * 0.38) press.push('KeyW'); if (f < -d * 0.38) press.push('KeyS'); if (r > d * 0.38) press.push('KeyD'); if (r < -d * 0.38) press.push('KeyA'); } }
+    for (const k of K) s.input.set(k, press.includes(k)); s.input.set('Space', !!short && R.phase === 'air' && R.left < 0.32 && R.left > 0.2 && want(R));
+  };
+  for (let i = 0; i < 9000 && !(on().phase === 'air' && !on().hit.dud && want(on()) && on().left < 1.9); i++) { drive(); s.frame(); }
+  Math.random = seed; return { length: 3.3, each: drive };
+};
 export const SCENES = {
   // on foot
   async idle(s) { await fresh(s, ...OPEN); s.run(1); return { length: 4 }; },
@@ -77,6 +90,7 @@ export const SCENES = {
   jetpack: ride('jetpack', ['Space', 'KeyW'], 1.6), async hang(s) { await ride('jetpack', ['Space'], 1.2)(s); keys(s, ['Space'], false); s.run(0.8); return { length: 2 }; },
   // games
   async bat(s) { await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2 }); const G = s.stage.scene.children.find((o) => o.name === 'ballgame').userData.batting; s.run(20, () => G.phase === 'pitch' && G.t > 0.12); return { length: 0.9, each(t) { s.input.set('Space', t > 0.18 && t < 0.3); } }; },
+  hawk: hawk((R) => R.n === 1), hawkfar: hawk((R) => R.n > 1 && Math.hypot(R.hit.spot.x - R.me.x, R.hit.spot.z - R.me.z) > 11), hawkdive: hawk((R) => R.n > 1, 2.0), hawkstretch: hawk((R) => R.n > 1, 1.6),
   async batwait(s) { await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2 }); s.run(1); return { length: 2.4 }; },
   async hoops(s) { await take(s, 'Pick up the ball', 224.7, -167.2, { r: 9 }); s.run(1); let on = false; return { length: 2.4, each(t) { if (!on && t > 0.7) { s.input.set('Space', true); on = true; } if (t > 1.4) s.input.set('Space', false); } }; },
   async dribble(s) { await fresh(s, 224.7, -167.2); s.run(12); await take(s, 'Pick up the ball', 224.7, -167.2, { r: 9 }); s.player.yaw = 0; keys(s, ['KeyW']); s.run(0.4); return { length: 1.2 }; },
