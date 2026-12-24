@@ -1,13 +1,39 @@
 import type { Motion } from '../../anim/clips';
 import type { Keyed } from '../../anim/keys';
-import { clamp, cos, max, min, sin } from './kit';
-import { LEVEL, TOOK, type Skips } from './moves';
+import { clamp, cos, D, ease, hypot, max, min, PI, sin } from './kit';
+import { BL, BR, LEVEL, TOOK, type Skips } from './moves';
 import { FULL, WHIP } from './skip';
 
 /** Places in the moves: ready, the arm all the way back, watching with the hands on the knee, both feet back; ready again after picking a stone; over the shoulder, and after it. */
 const READY = -1.2, BACK = -0.5, WATCH = 1, FEET = 1.42, HOME = 1.78, PICKED = 1.8, TOSS = -0.42, TOSSED = 0.55;
 /** An arm that is only half back comes through from the place that is most like it. */
 const through = (T: number) => (T < -0.86 ? -0.16 - 0.14 * clamp((T - READY) / 0.34) : -0.3 - 0.2 * clamp((T + 0.86) / 0.36));
+
+/** Feet of somebody who turns on the spot: they stay where they are on the ground until they are too far off, then they take a small step, one after the other. */
+class Stance {
+  /** Right and left, as `Keyed.feet` wants them. */
+  readonly off = [[0, 0, 0, 0], [0, 0, 0, 0]];
+  private k = [1, 1]; private from = [[0, 0, 0], [0, 0, 0]];
+  /** The figure has turned to the left by so many radians, and the ground with the feet has not. */
+  turned(d: number) {
+    if (!d) return;
+    const c = cos(d), s = sin(d);
+    for (const i of [0, 1]) for (const o of [this.off[i], this.from[i]]) { const h = i ? BL : BR, x = h[0] + o[0], z = h[1] + o[1]; o[0] = x * c - z * s - h[0]; o[1] = z * c + x * s - h[1]; o[2] -= d / D; }
+  }
+  /** `may`: which foot is free to step now. A foot that is on its way through the air by itself just loses what it was off by. */
+  update(dt: number, may: (i: number) => boolean, air: (i: number) => boolean) {
+    const far = (i: number) => hypot(this.off[i][0], this.off[i][1]) / 0.05 + Math.abs(this.off[i][2]) / 11;
+    if (this.k[0] >= 1 && this.k[1] >= 1) { const i = far(0) > far(1) ? 0 : 1; if (far(i) > 1 && may(i)) { this.k[i] = 0; for (let j = 0; j < 3; j++) this.from[i][j] = this.off[i][j]; } }
+    for (const i of [0, 1]) {
+      const o = this.off[i];
+      if (air(i)) { for (let j = 0; j < 4; j++) o[j] *= Math.exp(-14 * dt); this.k[i] = 1; continue; }
+      if (this.k[i] >= 1) { o[3] = 0; o[2] = clamp(o[2], -38, 38); continue; }
+// Up first, then over, and straight down where it is to stand from now on.
+      const was = this.k[i], k = (this.k[i] = min(1, was + dt / 0.19)); o[3] = 0.035 * sin(PI * k);
+      if (was < 0.86) { const e = 1 - ease((k - 0.14) / 0.72); for (let j = 0; j < 3; j++) o[j] = this.from[i][j] * e; }
+    }
+  }
+}
 
 /** The figure of somebody who skips stones: down for a stone, a look at it, the arm back for as long as it is told, the throw, and a while of watching. */
 export class Skipper {
@@ -22,6 +48,8 @@ export class Skipper {
   hurry = false; more = true;
   /** The moves, on level ground or on a bank. */
   moves: Skips = LEVEL;
+  /** Feet that stay put while the figure turns with the aim. */
+  readonly stance = new Stance();
   private T = 0; private rate = 1; private clock = 0; private feel: 'glad' | 'sad' | null = null;
 
   /** Is there a stone in the hand? */
@@ -61,6 +89,9 @@ export class Skipper {
       case 'mood': this.T += dt * fast; if (this.T >= this.moves[this.feel!].to) { this.feel = null; this.mode = 'home'; this.T = FEET; } break;
       case 'away': this.T += dt * 1.15 * fast; this.tossed = was < 0 && this.T >= 0; if (this.T >= TOSSED) { this.mode = 'pick'; this.T = 0; } break;
     }
-    const p = this.play, m = this.mode, k: Keyed = this.moves[m === 'pick' || m === 'away' ? m : m === 'mood' ? this.feel! : 'stone']; p.motion = k; p.t = k.at(this.T);
+    // On both feet one may take a small step; with the arm back only the front foot does. It strides by itself in the throw.
+    const both = this.mode === 'ready' || this.mode === 'pick' || this.mode === 'away' || this.mode === 'stand';
+    this.stance.update(dt, (i) => both || (i === 1 && this.mode === 'back'), (i) => i === 1 && (this.mode === 'go' || this.mode === 'out' || this.mode === 'home'));
+    const p = this.play, m = this.mode, k: Keyed = this.moves[m === 'pick' || m === 'away' ? m : m === 'mood' ? this.feel! : 'stone']; p.motion = k; p.t = k.at(this.T); k.feet = this.stance.off;
   }
 }

@@ -75,7 +75,7 @@ export const UP = 1.35, CATCH = 1.83;
 
 // ---------------------------------------------------------------- stones
 /** The right foot stays where it is, on its toes at the end; the left one strides toward the water and comes back. */
-const BR = [-0.02, 0.13, -34], BL = [0.13, -0.11, -4], FAR = [0.6, -0.11, 3];
+export const BR = [-0.02, 0.13, -34], BL = [0.13, -0.11, -4]; const FAR = [0.6, -0.11, 3];
 const HOME: Omit<Key, 't'> = { hip: [0, 0.905, 0.01], hl: 3, cl: 6, hy: -10, cy: -14, look: [6, -8], R: [0.27, 1.03, 0.17], L: [0.28, 1.01, 0.0], rf: [...BR, 0], lf: [...BL, 0], fR: [0.75, 0.1, -0.6], pR: [0, 1, 0], fL: [0.5, 0.05, 0.85], pL: [0, 1, 0.1], gR: 0.24, gL: 0.35 };
 /** Side-arm and low: a stride, the hips first, the hand past the knee, a flick of the wrist at 0. While the button is held it goes from -1.2 to -0.5. */
 const stone: Key[] = [

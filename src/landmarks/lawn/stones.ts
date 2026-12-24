@@ -156,7 +156,7 @@ export function stones(g: Game, kit: Kit) {
         if (st === 'over') { him.update(dt); P.yaw = dir; P.pitch = 0; if (I.hit('Space')) { I.eat('Space'); if (wait > 0.6) again(); } return; }
 
         // Aim and lean stay where they were left. While a stone is on its way nothing moves.
-        if (st === 'pick' || st === 'aim') { kit.aim(dt, mid, PI, 0.7); P.yaw = mid + clamp(turnTo(mid, P.yaw), -right * D, left * D); dir = P.yaw; lean = clamp(lean + kit.lean() * 0.5 * dt, 0.05, 0.85); } else P.yaw = dir;
+        if (st === 'pick' || st === 'aim') { kit.aim(dt, mid, PI, 0.7); P.yaw = mid + clamp(turnTo(mid, P.yaw), -right * D, left * D); him.stance.turned(turnTo(dir, P.yaw)); dir = P.yaw; lean = clamp(lean + kit.lean() * 0.5 * dt, 0.05, 0.85); } else P.yaw = dir;
         P.pitch = clamp(P.pitch, -0.3, 0.25);
 
         if (st === 'pick') {
@@ -265,7 +265,10 @@ export function stones(g: Game, kit: Kit) {
         // Low over the water behind the stone, closer to it the longer it takes.
         const s = stone!, x = s.x, u = HAND[0] + x - (3.6 + 0.07 * x), shoreward = clamp((u + 1.5 - shore.from) / 3);
         spot(O, u, HAND[2] + 0.75, mix(y0 + 1.75, shore.y + 1.1, shoreward)); spot(T, HAND[0] + x + 0.4, HAND[2] - 0.1, shore.y + 0.28 + 0.4 * s.y); want = mix(45, 22, clamp((x - 2) / 32)); soft = 7; turn = 9;
-      } else if (st === 'over') { spot(O, tall ? -4.6 : -3.9, tall ? 0.5 : 1.35, y0 + 1.7); spot(T, 6, tall ? 0.1 : 1.6, y0 + (tall ? -0.9 : 0.75)); want = tall ? 52 : 42; } else {
+      } else if (st === 'over') {
+        // Whoever has thrown stands beside the card: left of it, above it on a phone held upright, right of it on one held sideways.
+        const w = tall ? 0.35 : g.hud.touch ? -0.62 : 1.35; spot(O, tall ? -4.6 : -3.9, w, y0 + 1.7); spot(T, 6, w + (tall ? -0.4 : 0.25), y0 + (tall ? -0.9 : 0.75)); want = tall ? 52 : 42;
+      } else {
         const down = Math.atan2(y0 + 1.95 - bank.y, touch(0.88, GOLD.lean, bank.hand) + 4) * 0.62;
         spot(O, tall ? -4.3 : -3.5, tall ? 0.62 : 0.98, y0 + (tall ? 2.15 : 1.95)); T.set(O.x - sin(P.yaw) * 10, O.y - Math.tan(down - P.pitch) * 10, O.z - cos(P.yaw) * 10); want = tall ? 56 : 45;
       }
