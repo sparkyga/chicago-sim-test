@@ -41,12 +41,12 @@ module.exports = [
     async setup() { await this.derby(); await this.run(this.WAIT / 30); },
     frame(t) { if (!this.hit && this.swing(0.07, -0.02)) this.hit = t; const f = this.hitBall(); if (f && !this.on) { this.on = t; this.note('ball flies at', t, 'swing', this.hit); } },
     camera(t) {
-      // Low behind the plate, and with the crack after the ball, until the camera flies behind it as in the next shot.
-      const b = this.hitBall()?.ball, k = b ? R.ease((t - 2.05) / 2.1) : 0, [f, r, h, tf, tr, th] = this.way([[0, -3.9, 2.35, 0.62, 8, -1.15, 1.75], [2, -3.0, 2.1, 0.66, 8, -1.1, 1.85], [4.4, -2.4, 2.0, 0.7, 8, -1.1, 2.0]], t), a = this.spot(tf, tr, th), c = this.spot(f, r, h);
-      if (!b) { this.see(c, a, 48); return; }
+      // Close over the batter's shoulder, slowly nearer, and with the crack after the ball, until the camera flies behind it as in the next shot.
+      const b = this.hitBall()?.ball, k = b ? R.ease((t - 2.05) / 2.1) : 0, [f, r, h, tf, tr, th] = this.way([[0, -3.35, -2.35, 1.05, 18.4, 0.9, 1.75], [2, -2.55, -2.05, 0.98, 18.4, 0.75, 1.7], [4.4, -2.2, -1.95, 1.0, 18.4, 0.6, 1.8]], t), a = this.spot(tf, tr, th), c = this.spot(f, r, h);
+      if (!b) { this.see(c, a, 40); return; }
       const m = (p, q, e) => p.map((v, i) => v + (q[i] - v) * e), q = [b.x, b.y, b.z], up = R.ease((t - 2.0) / 0.7), l = Math.hypot(q[0] - c[0], q[1] - c[1], q[2] - c[2]), near = m(c, q, Math.min(1, 12 / l));
       const over = m(c, [q[0] - 2.5, q[1] + 1.2, q[2] + 9], k ** 1.3); over[1] += 1.3 * R.ease((t - 2.05) / 0.45) * (1 - k); // over the batter's head
-      this.see(over, m(m(a, near, up * 0.75), [q[0] + 2.5, q[1] - 3, q[2] - 12], k ** 1.6), 48 + 8 * k);
+      this.see(over, m(m(a, near, up * 0.75), [q[0] + 2.5, q[1] - 3, q[2] - 12], k ** 1.6), 40 + 16 * k);
     } },
 
   { ...play, ...plate, id: '602-out', date: '2026-06-20T18:30:00-05:00', weather: OUT, 
@@ -67,12 +67,14 @@ module.exports = [
     },
     async setup() {
       await R.go(-457.6, -3232.4, 0.2); await this.luck(63); await this.run(0.4); R.tap('KeyE'); await this.run(0.4); const H = sim.game.hawk, r = () => H.peek().round;
+      // The two regulars want the same ball. Here they stop to the left and right of it, a few steps behind.
+      r().mates.forEach((m, i) => { const step = m.step.bind(m); m.step = (...a) => { const g = r().grab?.spot; if (g && m.goal && Math.hypot(m.goal[0] - g.x, m.goal[1] - g.z) < 3) m.goal = [g.x + (i ? 2.6 : -3.4), g.z + 3.2]; step(...a); }; });
       // A ball that comes down in the middle of the street, where no tree is over it.
       await this.till(() => { const q = r(), g = q.grab?.spot; if (g && this.seen !== q.n) { this.seen = q.n; this.note(q.n, g.x, g.z); } if (q.phase === 'over') throw new Error('round over'); return q.phase === 'air' && g && ((Math.abs(g.x + 464) < 6 && g.z < -3236 && g.z > -3246) || g.z > -3229.5) && q.left <= 1.0 + 1 / 60; }, () => this.chase(true), 140);
       this.spot = { ...r().grab.spot }; this.note(r().n, r().left, this.spot, r().me.x, r().me.z);
     },
     frame(t) { this.chase(true); const r = sim.game.hawk.peek().round; if (r.phase !== 'air' && !this.got) { this.got = t; this.note('in the glove', t, r.phase); } },
-    camera(t) { const g = this.spot, y = sim.player.y, [x, h, z, tx, th, tz] = this.way([[0, 0.8, 0.5, -3.9, -0.1, 2.8, 2], [1, 0.55, 0.55, -3.4, 0, 2.3, 2], [2.4, 0.1, 0.7, -2.9, 0.1, 1.7, 2]], t); this.see([g.x + x, y + h, g.z + z], [g.x + tx, y + th, g.z + tz], 58); } },
+    camera(t) { const g = this.spot, y = sim.player.y, [x, h, z, tx, th, tz] = this.way([[0, 0.75, 0.6, -3.5, -0.2, 2.5, 1], [1, 0.5, 0.8, -2.6, -0.05, 2.0, 1], [2.4, 0.1, 0.95, -2.3, 0.05, 1.7, 1]], t); this.see([g.x + x, y + h, g.z + z], [g.x + tx, y + th, g.z + tz], 58); } },
 
   { ...play, id: '604-strike', date: '2026-06-20T17:20:00-05:00',
     async setup() {
@@ -96,7 +98,7 @@ module.exports = [
     },
     shoot() { const H = this.H; if (H.state === 'load' && H.move.t > H.move.rise - 0.02) this.gone = true; this.hold('Space', !this.gone); },
     frame(t) { this.shoot(); const b = this.H.ball; if (b?.made && !this.made) { this.made = t; this.note('through', t); } },
-    camera(t) { const h = this.h, r = [-h.dz, h.dx], k = [[0, -0.75, 1.15, -1.85], [1.9, -0.45, 0.9, -2.0]], [u, v, y] = this.way(k, t); this.see([h.x + h.dx * u + r[0] * v, h.y + y, h.z + h.dz * u + r[1] * v], [h.x + h.dx * 0.9, h.y - 0.45, h.z + h.dz * 0.9], 74); } },
+    camera(t) { const h = this.h, r = [-h.dz, h.dx], k = [[0, -2.0, 1.7, -2.25], [1.9, -1.7, 1.45, -2.35]], [u, v, y] = this.way(k, t); this.see([h.x + h.dx * u + r[0] * v, h.y + y, h.z + h.dz * u + r[1] * v], [h.x + h.dx * 2.2, h.y - 0.9, h.z + h.dz * 2.2], 64); } },
 
   { ...play, id: '607-tennis', date: '2026-06-20T18:05:00-05:00',
     async setup() {
@@ -262,12 +264,13 @@ module.exports = [
       // Half a second before the hand opens, at the next door that looks at this street.
       await this.till(() => {
         const v = S.garage.current, sp = Math.hypot(v.vx, v.vz), hx = -Math.sin(v.yaw), hz = -Math.cos(v.yaw); if (sp < 7) return false;
-        return Q.street.doors.some((d) => { if (Math.abs(d.nx * hx + d.nz * hz) > 0.35 || Q.s < d.s - 26) return false; const [mx, mz] = X.matOf(d), e = (mx - v.x) * hx + (mz - v.z) * hz, w = (mx - v.x) * -hz + (mz - v.z) * hx, t = e / sp - X.AIR - (Math.abs(w) > X.NEAR_MOST + 0.3 ? 0.24 : 0.05); if (t < 0.4 || t > 0.5) return false; this.side = Math.sign(w) || 1; this.note(e, w, t); return true; });
+        return Q.street.doors.some((d) => { if (Math.abs(d.nx * hx + d.nz * hz) > 0.35 || Q.s < d.s - 26) return false; const [mx, mz] = X.matOf(d), e = (mx - v.x) * hx + (mz - v.z) * hz, w = (mx - v.x) * -hz + (mz - v.z) * hx, t = e / sp - X.AIR - (Math.abs(w) > X.NEAR_MOST + 0.3 ? 0.24 : 0.05); if (t < 0.4 || t > 0.5) return false; this.side = Math.sign(w) || 1; const i = Q.street.doors.indexOf(d); this.mat = [mx, Q.street.y[i], mz]; this.h = [hx, hz]; this.out = [d.nx, d.nz]; this.note(e, w, t, d); return true; });
       }, () => this.pedal(), 40); this.note(n, Q.throws.length, Q.s, this.side);
     },
     pedal() { this.go((this.clock += 1 / 30)); this.down = sim.input.held('Mouse0'); },
     frame(t) { this.pedal(); const n = this.Q.throws.length; if (n !== this.n) { this.n = n; this.note('throws', n, t); } },
-    camera(t) { const v = sim.garage.current, a = (this.a_ = (this.a_ ?? v.yaw) + Math.atan2(Math.sin(v.yaw - (this.a_ ?? v.yaw)), Math.cos(v.yaw - (this.a_ ?? v.yaw))) * 0.15), f = [-Math.sin(a), -Math.cos(a)], r = [-f[1], f[0]], y = sim.player.y, p = (u, w, h) => [v.x + f[0] * u + r[0] * w, y + h, v.z + f[1] * u + r[1] * w]; const s = this.side; this.see(p(2.9 + 0.3 * t, -s * (1.3 - 0.3 * t), 0.85), p(-0.4, s * 0.9, 1.25), 62); } },
+    // On the porch, beside the mat: the bike comes up the street, the paper flies toward the door and slaps down in front.
+    camera(t) { const [x, y, z] = this.mat, h = this.h, n = this.out, p = (u, v, q) => [x + h[0] * u + n[0] * v, y + q, z + h[1] * u + n[1] * v]; this.see(p(1.55 - 0.15 * t, 0.15, 0.95 - 0.1 * t), p(-1.4, 1.25, 0.8), 62); } },
 
   { ...play, ...plate, id: '618-best', date: '2026-06-20T19:35:00-05:00', weather: OUT, save: { xp: 1310, camera: { foot: 'third', ride: 'third' }, best: { homer: 398, derby: 11 }, counts: { 'rounds:homer': 7, 'medal:homer': 1, 'rounds:derby': 5, 'medal:derby': 2 } }, hud: true,
     // A whole derby in front of full seats: eighteen over the wall, then ten swings at nothing.
