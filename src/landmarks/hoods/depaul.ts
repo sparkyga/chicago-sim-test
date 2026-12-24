@@ -24,6 +24,7 @@ export function depaul(g: Game) {
   group(g, 'holtschneider', 70, -500, 'chunk', O.music); group(g, 'welcome', -407, -606, 300, O.welcome); group(g, 'ozanam', -615, -575, 'chunk', O.ozanam); group(g, 'mayerschool', -609, -330, 260, O.mayer); g.world.noPorch(-573, -500);
   clear(g, -604, -328.7, 6);
   mccormick(g);
+  clear(g, -232.8, -890.9, 3, gone); group(g, 'apollo', -226, -893, 'chunk', T.apollo);
   T.stadiumGround(g); group(g, 'cacciatore', -205, -445, 'chunk', T.stadium); group(g, 'vincentstatue', -453.4, -517.9, 200, T.vincent);
   // Signs, parks and the church on Sheffield.
   G.groundwork(g); group(g, 'stgeorge', -285.7, -1229, 'chunk', G.george); quarter(g, 'depaulsigns', -500, -450, [['campussigns', -500, -450, 420, G.signs], ['depaulquad', -531, -508, 200, G.quad], ['depaulgate', -533, -572, 'chunk', G.gate]]);
