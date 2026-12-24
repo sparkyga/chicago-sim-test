@@ -5,6 +5,7 @@ import * as H from './depaul-church';
 import * as G from './depaul-grounds';
 import * as L from './depaul-halls';
 import * as O from './depaul-more';
+import { mccormick } from './depaul-rows';
 
 /** Houses that are drawn whole: id, the average of the corners of the mapped house, by which `clear` finds it, and what draws it. Their pages in the book colour them in the distance. */
 const WHOLE: [string, number, number, (k: Kit) => void][] = [
@@ -21,6 +22,7 @@ export function depaul(g: Game) {
   for (const [x, z] of [[-418.7, -460.8], [-417.2, -419.2]]) clear(g, x, z, 4, gone); group(g, 'levan', -417, -445, 'chunk', C.levan);
   group(g, 'holtschneider', 70, -500, 'chunk', O.music); group(g, 'welcome', -407, -606, 300, O.welcome); group(g, 'ozanam', -615, -575, 'chunk', O.ozanam); group(g, 'mayerschool', -609, -330, 260, O.mayer); g.world.noPorch(-573, -500);
   clear(g, -604, -328.7, 6);
+  mccormick(g);
   // Signs, parks and the church on Sheffield.
   G.groundwork(g); group(g, 'stgeorge', -285.7, -1229, 'chunk', G.george); quarter(g, 'depaulsigns', -500, -450, [['campussigns', -500, -450, 420, G.signs], ['depaulquad', -531, -508, 200, G.quad], ['depaulgate', -533, -572, 'chunk', G.gate]]);
   quarter(g, 'jonquils', -380, -950, [['jonquil', -390, -945, 260, G.jonquil], ['eagles', -326, -984, 'chunk', G.eagles]]);
