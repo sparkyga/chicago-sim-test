@@ -118,7 +118,7 @@ By taking one thing away at a time (`liking`):
 
 ## Tests
 On this branch as it is pushed: `tsc` clean, data tests pass, all headless suites pass (`music` 44 of 44, with 18 songs), `tests/browser/music.cjs` 18 of 18.
-Before the last round all eight were rendered from an empty cache; seven gave the same MP3 byte for byte, the eighth had been changed in between.
+At the end all eight were rendered once more from an empty cache and gave the same MP3 byte for byte.
 
 ## Merging
 - `claude/v2-music`: nothing to do, it is in here.
