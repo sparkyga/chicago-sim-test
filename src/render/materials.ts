@@ -274,11 +274,12 @@ export function propMaterial(double = false, bend?: Bending) {
         glow = c * o * 2.2;
         c *= 0.25 + 0.75 * o;
       } else if (k == 8) glow = c * (0.25 + 1.2 * uNight);
-      else if (k == 9 || k == 10 || k == 14) { // glass, gloss paint, gloss paint with lamps on it at night
+      else if (k == 9 || k == 10 || k == 15) { // glass, gloss paint, gloss paint with lamps on it at night
         float f = pow(1.0 - abs(dot(n, V)), 4.0);
-        glow = skyAt(reflect(-V, n)) * (k == 9 ? 0.10 + 0.75 * f : 0.035 + 0.45 * f) + (k == 14 ? c * uNight * 0.3 : vec3(0.0));
+        glow = skyAt(reflect(-V, n)) * (k == 9 ? 0.10 + 0.75 * f : 0.035 + 0.45 * f) + (k == 15 ? c * uNight * 0.3 : vec3(0.0));
       } else if (k == 11) glow = c * (0.06 + 1.3 * uNight); // tail light
       else if (k == 12) glow = c * 1.5; // always lit
+      else if (k == 14) { float f = step(fract(uTime * 0.85 + dot(floor(w * 0.7), vec2(0.37, 0.61))), 0.42); glow = c * f * (1.2 + 1.6 * uNight); c *= 0.45 + 0.55 * f; } // amber lamp that blinks
       else if (k == 13) glow = mix(skyAt(reflect(-V, n)) * (0.10 + 0.75 * pow(1.0 - abs(dot(n, V)), 4.0)), vec3(0.62, 0.44, 0.22), uNight); // a window, lit at night
       else if (k >= 20) surface(c, glow, k, vOP, normalize(vON), n, V, max(length(fwidth(vOP)) * 0.6, 1e-4), hold);
       diffuseColor.rgb = weathered(c, n, w, k == 9 ? 0.3 : hold);`,

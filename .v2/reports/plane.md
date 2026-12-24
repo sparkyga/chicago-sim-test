@@ -1,6 +1,6 @@
 # plane: the seaplane, seven courses in the air, and what one does with it off the jetty
 
-Branch `claude/v2-plane`, with `claude/v2-race` (dac020c) and the common branch (3baba82) merged. Replaces `plane-handover.md`.
+Branch `claude/v2-plane`, with `claude/v2-race` (dac020c) and the common branch (b4811f4) merged. Replaces `plane-handover.md`.
 
 ![Ghost ahead on the Gold Coast slalom](plane-towers.jpg)
 
@@ -31,7 +31,8 @@ The courses, the easy ones first: Pylon laps, Shoreline run (inside the breakwat
 - Medals are measured: simulated newcomers get bronze (with mouse or thumb silver on the slalom and the lamps), practised ones silver, good ones gold. The fourth lies 0.7 to 2.2 seconds above the best line known.
 - A landing is judged by where it stops (60), where it touches down (25) and the middle of the lane (15). Engine after touching down and bounces cost points. How softly one lands is not judged, because the plane flares by itself.
 - After a round only the keys stay on the screen that one still needs.
-- The plane always levels out by itself. No wind, no torque, no engine trouble.
+- The plane always levels out by itself. No torque, no engine trouble, and no wind but the one at the edge of the map.
+- At the edge it turns back by itself, about 50 m before the line. `src/game/edge.ts` adds the wind and the words, and afloat the current.
 
 ![Under the bridge at Cortland Street](plane-bridge.jpg)
 
@@ -77,7 +78,7 @@ The courses, the easy ones first: Pylon laps, Shoreline run (inside the breakwat
 - `Gate.line` and `rule` for the air, `Sortie` for short flights, `controls()`, `Spray(most)` with `soft` sheets, `lamps()` for small lights: all in `docs/building.md` or in the comments.
 - After a change to `flight.ts` or to a course every shipped ghost is wrong. `.v2/tools/plane/`: `bot.mjs <course> 38 save`, `ghosts.mjs`, `people.mjs <course>`, then the medals. Run them with `node .v2/tools/plane/run.mjs <script> …`.
 - Pictures: `course.cjs` films a course as somebody flies it, `pic.cjs` takes any moment, `show.sh` the August show, `cost.cjs` measures.
-- Shared files touched: `race.ts`, `race/marks.ts`, `race/panel.ts`, `render/spray.ts`, `render/materials.ts` (`M.SHOW`), `world/build/shape.ts` (`put` is public), `ui/hud.ts`, `ui/options.ts`, `core/settings.ts` (`flyByMouse`).
+- Shared files touched: `race.ts`, `race/marks.ts`, `race/panel.ts`, `render/spray.ts`, `render/materials.ts` (`M.SHOW`), `world/build/shape.ts` (`put` is public), `ui/hud.ts`, `ui/options.ts`, `core/settings.ts` (`flyByMouse`), `game/edge.ts` (the plane keeps its own turn and view). `M.SHOW` is surface 15 now, because `M.FLASH` took 14.
 
 ![Takeoff](plane-takeoff.jpg)
 

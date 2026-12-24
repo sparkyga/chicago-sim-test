@@ -318,7 +318,7 @@ export class Flight {
     if (this.hop) { this.vault(h); return; }
     const wall = this.touching(nx, ny, nz);
     if (wall) { if (!this.low(nx, nz)) this.bounce(wall, nx, nz); return; }
-    const [cx, cz] = W.clampToPlay(nx, nz);
+    const [cx, cz] = W.fence(nx, nz);
     if (cx !== nx || cz !== nz) m.edge = 1;
     m.x = cx; m.z = cz;
     const f = this.below(cx, cz, Math.max(m.y, ny) + 0.8);
@@ -429,7 +429,7 @@ export class Flight {
 
     const s = Math.sin(m.yaw), c = Math.cos(m.yaw), nx = m.x - s * v * h, nz = m.z - c * v * h, dir = Math.sign(v) || 1, fx = nx - s * 3.4 * dir, fz = nz - c * 3.4 * dir;
     const g = W.surface(fx, fz), shut = (!g.water && g.y > m.y + 0.75) || W.slab(fx, fz, m.y + 0.9, m.y + 2.6), push2 = this.shove(nx, nz);
-    if (shut || !W.inPlay(nx, nz) || (push2 && Math.hypot(push2[0], push2[1]) > 2)) { m.bump = Math.max(m.bump, clamp(a / 16, 0, 1)); if (a > 5) this.tell('wall', clamp(a / 25, 0, 1)); this.v *= -0.22; if (!W.inPlay(nx, nz)) m.edge = 1; } else {
+    if (shut || !W.within(nx, nz, 95) || (push2 && Math.hypot(push2[0], push2[1]) > 2)) { m.bump = Math.max(m.bump, clamp(a / 16, 0, 1)); if (a > 5) this.tell('wall', clamp(a / 25, 0, 1)); this.v *= -0.22; } else {
       m.x = nx + (push2?.[0] ?? 0); m.z = nz + (push2?.[1] ?? 0);
       if (push2 && a > 2) { this.v *= 1 - 1.4 * h; m.bump = Math.max(m.bump, clamp(a / 40, 0, 0.5)); }
     }
