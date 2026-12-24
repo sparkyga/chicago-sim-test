@@ -20,11 +20,12 @@ float h2(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + uFrame * 3.1
 void main() {
   vec2 p = vUv + vec2((h1(uFrame) - 0.5) * 0.0022, (h1(uFrame + 7.0) - 0.5) * 0.004 + (h1(uFrame + 3.0) > 0.988 ? 0.016 : 0.0));
   vec3 c = pow(max(texture2D(tScene, p).rgb, 0.0), vec3(0.4545));
-  float s = dot(c, vec3(0.20, 0.45, 0.35)), v = texture2D(tCard, p).r;
+  float s = dot(c, vec3(0.34, 0.41, 0.25)), v = texture2D(tCard, p).r;
   // A little light spills from bright places, and the lens is soft at the sides.
   float b = 0.0; for (int i = 0; i < 8; i++) { float a = float(i) * 0.785; b += dot(texture2D(tScene, p + vec2(cos(a), sin(a) * uAspect) * 0.007).rgb, vec3(0.2, 0.45, 0.35)); }
   s = mix(s, pow(b / 8.0, 0.4545), 0.22 + 0.4 * smoothstep(0.35, 0.75, length(vUv - 0.5)));
-  s = clamp((s - 0.12) * 1.5, 0.0, 1.0); s = pow(s, 0.8); s = mix(s, s * s * (3.0 - 2.0 * s), 0.55);
+  // Exposed for faces, all of them: what is dark keeps its shape, and only what is painted black is black.
+  s = clamp((s - 0.09) * 1.42, 0.0, 1.0); s = pow(s, 0.78); s = mix(s, s * s * (3.0 - 2.0 * s), 0.6);
   if (uSnow > 0.0) for (int l = 0; l < 3; l++) { float k = 9.0 + float(l) * 6.0; vec2 q = vUv * vec2(k * 1.333, k); q.y += uFrame * (0.5 - float(l) * 0.09); q.x += sin(uFrame * 0.05 + q.y * 0.7 + float(l)) * 0.4; vec2 g = floor(q), f = fract(q) - 0.5; float r = fract(sin(dot(g, vec2(41.3, 289.1)) + float(l) * 7.0) * 43758.5); if (r < 0.34 * uSnow) s = mix(s, 1.0, smoothstep(0.16, 0.05, length(f - vec2(r * 2.0 - 0.34, 0.2 - r)))); }
   s = mix(s, v, uCard);
   s += (h2(floor(vUv * vec2(420.0, 315.0))) - 0.5) * 0.085 * (0.4 + s);

@@ -7,11 +7,14 @@ import { nudge, toward } from '../../anim/solve';
 import { scalp } from '../../anim/wardrobe';
 import { solid } from '../../game/art';
 import { Avatar } from '../../game/avatar';
-import { type Item, TOPS } from '../../game/looks';
+import { type Item, pick, SKIN, TOPS } from '../../game/looks';
 import { Shape } from '../../world/build/shape';
 
 const { sin, cos, atan2, PI, exp, min, max } = Math;
 export const wrap = (a: number) => atan2(sin(a), cos(a));
+
+/** Somebody holds a white board under every face, as on any set: the old stock would swallow dark skin, and with it all that the face does. The darker, the more light; the order stays. */
+const lit = (c: number) => { const v = [16, 8, 0].map((s) => (c >> s) & 255), l = (0.34 * v[0] + 0.41 * v[1] + 0.25 * v[2]) / 255, k = l < 0.6 ? (0.34 + 0.44 * l) / l : 1; return v.reduce((o, q) => (o << 8) | min(255, Math.round(q * k)), 0); };
 
 /** A straw boater. Drawn around the hair, in the frame of the head: it sits level and a little back. */
 export function boater(S: Shape, on: { x: number; y: number; ahead: number; up: number; side: number }) {
@@ -43,7 +46,8 @@ export class Actor {
   x = 0; z = 0; y = 0; yaw = 0;
   constructor(readonly root: THREE.Group, look: Look, hat: (S: Shape, on: ReturnType<typeof scalp>) => void, readonly scale = 1, dressed?: (a: Avatar) => void, tops: Item[] = []) {
     // Clothes from the costume box are in the list only while they are put on.
-    TOPS.push(...tops); try { this.A = new Avatar(look, 7); } finally { TOPS.splice(TOPS.length - tops.length, tops.length); }
+    const own = pick(SKIN, look.skin); TOPS.push(...tops); SKIN.push({ ...own, id: 'x-lit', color: lit(own.color) });
+    try { this.A = new Avatar({ ...look, skin: 'x-lit' }, 7); } finally { TOPS.splice(TOPS.length - tops.length, tops.length); SKIN.pop(); }
     const S = new Shape(); hat(S, scalp(look.hair)); this.hat.add(solid(S)); this.A.root.scale.setScalar(scale); root.add(this.A.root); this.A.part('head').add(this.hat); dressed?.(this.A);
   }
   /** Standing somewhere, for the engine that walks. */
