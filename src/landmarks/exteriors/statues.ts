@@ -1,5 +1,5 @@
 import { M } from '../../game/art';
-import { bird, person, type Dress } from './figures';
+import { person, type Dress } from './figures';
 import { box, plinth, railing, warm, write, type Kit, type Place } from './kit';
 
 export const BRONZE = 0x745a38, PATINA = 0x5c7a6a, GRANITE = 0xa19b92, ROSE = 0x9b7266, LIME = 0xd2c8b2;
@@ -8,30 +8,6 @@ const metal = (c: number): Dress => ({ skin: c, cloth: c, code: G });
 
 /** Name cut into stone, dark on the stone's own colour. */
 export const cut = (p: Place, t: string, w: number, h: number, x: number, y: number, z: number, stone: string, ink = '#4a443b', a = 0) => p.board(w, h, (c, W, H) => { box(c, 0, 0, W, H, stone); write(c, t, W / 2, H / 2, W * 0.92, H * 0.8, ink, { font: "Georgia, serif", weight: 700 }); }, x, y, z, { a });
-
-export function lincoln(k: Kit) {
-  const p = k.at(1638, 818.5, -Math.PI / 2), D = p.draw;
-  // Wide steps and a curved bench by the same architect.
-  p.box(0.4, 0.12, 0, 9, 0.5, 11, 0xc4bdad, M.CONCRETE, 'b');
-  plinth(p, 0, 0, 2.9, 3.6, 1.35, 0xb9b1a2);
-  cut(p, 'LINCOLN', 2.2, 0.36, 1.82, 0.72, 0, '#b9b1a2');
-  const R = 7.6, N = 16;
-  for (let i = 0; i < N; i++) {
-    const a = Math.PI * (0.62 + (0.76 * (i + 0.5)) / N), x = 2.2 + Math.cos(a) * R, z = Math.sin(a) * R, l = (Math.PI * 0.76 * R) / N + 0.06, t = a, c = Math.cos(t), s = Math.sin(t);
-    p.frame(x, 0.35, z, -t);
-    D.box(0, 0.22, 0, 0.62, 0.46, l, LIME, M.STONE, 'b'); D.box(0.34, 0.5, 0, 0.2, 1.1, l, LIME, M.STONE, 'b'); D.box(0.34, 1.08, 0, 0.3, 0.1, l + 0.02, 0xdad1bd, M.CONCRETE);
-    p.frame();
-    const q = (u: number, v: number): [number, number] => [x + c * u - s * v, z + s * u + c * v];
-    p.block([q(-0.3, -l / 2), q(-0.3, l / 2), q(0.45, l / 2), q(0.45, -l / 2)], 0, 0.8); p.block([q(0.22, -l / 2), q(0.22, l / 2), q(0.45, l / 2), q(0.45, -l / 2)], 0.8, 1.5);
-  }
-  for (const s of [1, -1]) { const a = Math.PI * (1 + s * 0.38), x = 2.2 + Math.cos(a) * R, z = Math.sin(a) * R; D.ball(x, 1.62, z, 0.42, 0.42, 0.42, 12, BRONZE, G); p.column(x, z, 0.2, 1.3, 0.5, LIME, M.STONE); p.post(x, z, 0.42, 1, 2.1); }
-  p.frame(0.35, 1.35, 0);
-  person(D, { k: 2.05, chest: [0.03, 1.46, 0], look: [0.05, 0.42], rh: [-0.2, 0.98, 0.09], re: [-0.6, 0, 1], lh: [0.16, 1.32, -0.05], le: [0, -0.5, -1], lf: [0.2, 0, -0.1], rf: [-0.04, 0, 0.11] }, { ...metal(BRONZE), hem: 0.6, flare: 1.02, beard: true });
-  // The chair he has just left.
-  p.frame(-0.95, 1.35, 0);
-  D.box(0, 0.5, 0, 1.0, 0.2, 1.3, BRONZE, G); D.box(-0.42, 1.3, 0, 0.2, 1.5, 1.3, BRONZE, G); for (const s of [1, -1]) { D.box(0, 0.45, s * 0.6, 1.0, 0.9, 0.12, BRONZE, G); D.box(0.02, 0.95, s * 0.62, 1.0, 0.12, 0.2, BRONZE, G); }
-  D.ball(-0.42, 2.12, 0, 0.14, 0.24, 0.34, 8, BRONZE, G);
-}
 
 export function fountainGirl(k: Kit) {
   const p = k.at(1707.1, 870.3, -0.96), D = p.draw;
@@ -43,36 +19,6 @@ export function fountainGirl(k: Kit) {
   p.frame(0, 1.45, 0);
   person(D, { k: 0.7, rh: [0.32, 1.12, 0.12], lh: [0.32, 1.12, -0.12], look: [0, 0.25], rf: [0.06, 0, 0.08], lf: [-0.04, 0, -0.08] }, { ...metal(BRONZE), hem: 0.42, flare: 1.25, long: true, bare: true, sleeve: 0 });
   D.cyl(0.25, 0, 0.74, 0.82, 0.05, 0.13, 12, BRONZE, G); D.ball(0.25, 0.8, 0, 0.11, 0.03, 0.11, 10, warm() ? 0x9cc7d2 : BRONZE, G);
-}
-
-/** The Bates fountain in front of the conservatory: herons among reeds, and boys with fish as big as they are. */
-export function storks(k: Kit) {
-  const p = k.at(1226.5, -306.9), D = p.draw, on = warm(), R = 5.8, N = 28;
-  for (let i = 0; i < N; i++) {
-    const a = ((i + 0.5) / N) * Math.PI * 2, l = (Math.PI * 2 * R) / N + 0.08;
-    p.frame(Math.cos(a) * R, 0, Math.sin(a) * R, -a);
-    D.box(0, 0.22, 0, 0.42, 0.74, l, 0xb9a99a, M.STONE, 'b'); D.box(0, 0.62, 0, 0.56, 0.1, l + 0.05, 0xc6b8a8, M.CONCRETE);
-    const q = (u: number, v: number): [number, number] => [Math.cos(a) * (R + u) - Math.sin(a) * v, Math.sin(a) * (R + u) + Math.cos(a) * v];
-    p.block([q(-0.25, -l / 2), q(-0.25, l / 2), q(0.25, l / 2), q(0.25, -l / 2)], -0.2, 0.67);
-  }
-  p.frame();
-  D.cyl(0, 0, -0.1, on ? 0.42 : 0.1, R - 0.15, R - 0.15, 28, on ? 0x79b4bf : 0x9a948a, on ? M.POOL : M.CONCRETE);
-  p.post(0, 0, 1.9, -0.2, 3);
-  for (let i = 0; i < 9; i++) { const a = i * 0.7, r = 1.3 + 0.5 * Math.sin(i * 2.3); D.ball(Math.cos(a) * r, 0.35, Math.sin(a) * r, 0.75, 0.42, 0.6, 7, 0x8a8175, M.ROCK); }
-  // Reeds and cattails.
-  for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.2 + 0.035 * i, x = Math.cos(a) * r, z = Math.sin(a) * r, h = 1.7 + 0.9 * ((i * 7) % 10) / 10, e = 0.16; D.tube([[x, 0.4, z], [x + Math.cos(a) * e * 0.4, h * 0.6, z + Math.sin(a) * e * 0.4], [x + Math.cos(a) * e, h, z + Math.sin(a) * e]], [0.028, 0.024, 0.01], 4, PATINA, G); if (i % 3 === 0) D.tube([[x + Math.cos(a) * e, h - 0.02, z + Math.sin(a) * e], [x + Math.cos(a) * e, h + 0.26, z + Math.sin(a) * e]], [0.045, 0.04], 6, BRONZE, G); }
-  for (let i = 0; i < 3; i++) {
-    const a = (i / 3) * Math.PI * 2, b = a + 1.05;
-    p.frame(Math.cos(a) * 1.35, 0.7, Math.sin(a) * 1.35, -a);
-    bird(D, p.thin, 1.75, PATINA, G, { leg: 0.42, wing: i === 0 ? 0.9 : 0.45, neck: [[0.18, 0.2, 0], [0.24, 0.44, 0], [0.16, 0.68, 0], [0.2, 0.76, 0]], bill: 0.24 });
-    if (on) p.thin.tube([0, 1, 2, 3, 4, 5, 6, 7].map((j) => { const t = j / 7; return [0.75 + 2.3 * t, 2.0 + 1.4 * t - 3.65 * t * t, 0]; }), [0.02, 0.024, 0.028, 0.032, 0.036, 0.04, 0.046, 0.055], 5, 0xe8f4f6, G, false);
-    // Boy and fish.
-    p.post(Math.cos(b) * 1.85, Math.sin(b) * 1.85, 0.6, 0, 2); p.post(Math.cos(a) * 1.6, Math.sin(a) * 1.6, 0.6, 0, 3);
-    p.frame(Math.cos(b) * 1.75, 0.55, Math.sin(b) * 1.75, -b);
-    person(D, { k: 0.62, hips: [0, 0.62, 0], chest: [0.1, 1.08, 0], rh: [0.42, 1.0, 0.2], lh: [0.42, 0.85, -0.2], look: [0.3, -0.1], rf: [0.25, 0, 0.2], lf: [-0.2, 0, -0.18] }, metal(PATINA));
-    D.tube([[0.3, 0.12, 0.05], [0.42, 0.45, 0.02], [0.36, 0.85, 0], [0.5, 1.08, 0]], [[0.05, 0.1], [0.13, 0.19], [0.12, 0.16], [0.05, 0.05]], 8, PATINA, G); p.thin.quad([0.2, -0.08, 0.2], [0.42, 0.02, 0.05], [0.32, 0.16, 0.05], [0.2, 0.05, -0.18], PATINA, G);
-  }
-  p.frame();
 }
 
 /** Kwanusila the thunderbird: twelve metres of red cedar in black, white, red and green, behind an iron fence. */

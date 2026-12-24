@@ -5,6 +5,7 @@ import { box, glow, lamplight, SERIF, write, type Kit, type Place } from './kit'
 import { bead } from './openings';
 import { bar, stage, type XZ } from './roofs';
 import { skin } from './stages';
+import { potted } from './trees';
 
 const B = M.BRICK, CUT = M.CONCRETE, G = M.GLOSS, IRON = 0x24282a, BLACK = 0x1b1d1f, LAMP = 0xffe3ad;
 type C = CanvasRenderingContext2D;
@@ -132,7 +133,7 @@ function house(p: Place, a: number, b: number) {
   { const T = p.thin, o = 0xd9683a, y = 3.7, e = 2.55, q = 1.5, u = 17.6, v = 14.75; T.quad([0.4, y, u], [q, e, u], [q, e, v], [0.4, y, v], o, M.FABRIC); for (const s of [u, v]) T.quad([0.4, y, s], [0.4, e, s], [q, e, s], [q, e, s], o, M.FABRIC); for (let i = 0; i < 9; i++) { const s = u - ((u - v) * i) / 9, t = u - ((u - v) * (i + 1)) / 9; T.quad([q, e, s], [q, e - 0.22, s - 0.04], [q, e - 0.22, t + 0.04], [q, e, t], o, M.FABRIC); } }
   D.beam([0.4, 4.85, 16.9], [2.0, 4.85, 16.9], 0.05, IRON); for (const x of [1.0, 1.75]) D.beam([x, 4.85, 16.9], [x, 4.3, 16.9], 0.025, IRON); p.frame(1.4, 3.95, 16.9, -Q); for (const s of [1, -1]) { const n = 18; for (let i = 0; i < n; i++) { const f = (j: number) => [s * 0.05, Math.sin((j / n) * 6.2832) * 0.42, Math.cos((j / n) * 6.2832) * 0.66], g = (j: number) => { const k = f(j); return [-k[0], k[1], k[2]]; }; D.quad([s * 0.05, 0, 0], [s * 0.05, 0, 0], f(i), f(i + 1), 0x7b3b26); if (s > 0) D.quad(f(i), f(i + 1), g(i + 1), g(i), 0x7b3b26); } } p.frame();
   for (const s of [1, -1]) p.board(1.2, 0.74, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#efdcb8'; c.beginPath(); c.ellipse(w / 2, h / 2, w * 0.49, h * 0.48, 0, 0, 7); c.fill(); write(c, 'Cantina', w / 2, h * 0.52, w * 0.74, h * 0.34, '#7b3b26', { font: SERIF, weight: 800, italic: true }); }, 1.4, 3.95, 16.9 + s * 0.075, { a: -s * Q, cut: true, key: 'cantina', px: 130 });
-  p.box(1.0, 0.3, a + 1.6, 0.45, 0.62, 1.7, 0x2b2420, M.BOARDS, 'b'); for (let i = 0; i < 12; i++) D.ball(0.9 + (i % 2) * 0.2, 0.68 + (i % 3) * 0.05, a + 0.88 + i * 0.13, 0.15, 0.15, 0.15, 5, i % 3 ? 0x5a7f3c : 0x9c2f5a, M.FOLIAGE);
+  p.box(1.0, 0.3, a + 1.6, 0.45, 0.62, 1.7, 0x2b2420, M.BOARDS, 'b'); for (let i = 0; i < 12; i++) D.ball(0.9 + (i % 2) * 0.2, 0.68 + (i % 3) * 0.05, a + 0.88 + i * 0.13, 0.15, 0.15, 0.15, 5, potted([0x9c2f5a, 0x5a7f3c, 0x5a7f3c])[i % 3], M.FOLIAGE);
 }
 
 // ------------------------------------------------ red brick up to the alley ----

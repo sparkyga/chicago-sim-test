@@ -51,6 +51,19 @@ addEventListener('click', (e) => {
   e.preventDefault();
 }, true);
 
+/** Put text on the clipboard, and say so on the button for a moment. */
+export async function copy(b: HTMLElement, t: string) {
+  const was = b.dataset.was ?? b.textContent ?? '';
+  let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch {
+    // No clipboard on pages that are not https, such as a phone on the same Wi-Fi.
+    const e = el('textarea'); e.value = t; e.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.append(e); e.select();
+    ok = document.execCommand('copy'); e.remove(); b.focus({ preventScroll: true });
+  }
+  b.dataset.was = was; text(b, ok ? 'Copied' : t);
+  setTimeout(() => { text(b, was); delete b.dataset.was; }, ok ? 1600 : 9000);
+}
+
 /** Set text only when it changed, so the browser does no layout work. */
 export function text(e: HTMLElement, t: string) { if (e.textContent !== t) e.textContent = t; }
 export function show(e: HTMLElement, on: boolean) { if (e.hidden === on) e.hidden = !on; }
