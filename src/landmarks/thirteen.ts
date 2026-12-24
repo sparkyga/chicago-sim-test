@@ -178,6 +178,7 @@ export function thirteen(g: Game) {
   const step = (dt: number) => {
     for (let i = 0; i < late.length; i++) if ((late[i][0] -= dt) <= 0) late.splice(i--, 1)[0][1]();
     minute.update(dt); hang.update(dt);
+    if (!g.settled && !hang.on) hang.dispose();
     if (!flock) return;
     if (!g.settled) { if (show || clock >= 0) free(); return; }
     const away = hypot(P.x - 706, P.z + 3528);

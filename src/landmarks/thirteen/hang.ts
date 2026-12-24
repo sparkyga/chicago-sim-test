@@ -9,7 +9,7 @@ const { sin, cos, min, max, hypot, floor, random } = Math;
 const WIDE = 0.34, TALL = 1.8;
 /** What hangs in the air when neither snow nor rain does: bits of frost, leaves, the fluff of the cottonwoods, fireflies in the middle of a blink. `n` of them in a box of SIZE metres. */
 export type Bits = 'frost' | 'leaf' | 'fluff' | 'fly';
-const SIZE = 18, KINDS: Record<Bits, { n: number; id: number; dust: number }> = { frost: { n: 2000, id: 0, dust: 0xdfeaff }, leaf: { n: 760, id: 1, dust: 0xc98a3c }, fluff: { n: 1300, id: 2, dust: 0xffffff }, fly: { n: 1500, id: 3, dust: 0xe6ff9a } };
+const SIZE = 18, KINDS: Record<Bits, { n: number; id: number; dust: number }> = { frost: { n: 2000, id: 0, dust: 0xdfeaff }, leaf: { n: 1050, id: 1, dust: 0xc98a3c }, fluff: { n: 1300, id: 2, dust: 0xffffff }, fly: { n: 1500, id: 3, dust: 0xe6ff9a } };
 /** By the day of the year, with nothing falling. */
 export const season = (day: number, green: number): Bits => (day > 268 && day < 330 ? 'leaf' : day > 142 && day < 182 ? 'fluff' : day >= 182 && day < 245 ? 'fly' : green > 0.9 && day > 100 && day < 300 ? 'fluff' : 'frost');
 
@@ -51,7 +51,7 @@ export class Hang {
   private bare() { if (!this.mesh) return; this.mesh.removeFromParent(); this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); this.mesh = null; this.seed = null; this.attr = null; }
 
   update(dt: number) {
-    if (this.fx) { this.fx.update(dt, this.g.stage.renderer.domElement.height); if (!this.on && (this.rest += dt) > 2) { this.fx.points.removeFromParent(); this.fx.points.geometry.dispose(); (this.fx.points.material as THREE.Material).dispose(); this.fx = null; } }
+    if (this.fx) { this.fx.update(dt, this.g.stage.renderer.domElement.height); if (!this.on && (this.rest += dt) > 2) this.swept(); }
     if (this.mesh) {
       this.u.uCam.value.copy(this.g.stage.camera.position);
       if (this.on) this.u.uK.value = min(1, this.u.uK.value + dt / 0.9); else { this.u.uGone.value += dt; if ((this.u.uK.value -= dt / 2.2) <= 0) this.bare(); }
@@ -62,7 +62,7 @@ export class Hang {
     if (this.fresh || hypot(P.x - this.x, P.y - this.y, P.z - this.z) > 6) { const quiet = this.touch(P.x, P.y, P.z, P.x, P.y, P.z, 1.0); void quiet; this.fresh = false; }
     else if (hypot(P.x - this.x, P.y - this.y, P.z - this.z) > 0.004) {
       let n = 0;
-      for (const [small, x, y, z] of this.touch(this.x, this.y, this.z, P.x, P.y, P.z, v ? 1.3 : WIDE)) {
+      for (const [small, x, y, z] of this.touch(this.x, this.y, this.z, P.x, P.y, P.z, v ? 1.3 : this.mesh && this.kind === 'leaf' ? 0.5 : WIDE)) {
         this.dust(x, y, z); this.rung++;
         if (n++ > 1 || this.wait > 0) continue;
         const dx = x - P.x, dz = z - P.z; this.wait = 0.055; this.note = glass(small, (dx * cos(P.yaw) - dz * sin(P.yaw)) * 1.6) ?? -1;
@@ -96,7 +96,8 @@ export class Hang {
     this.rest = 0; const c = this.mesh ? KINDS[this.kind].dust : 0xf4f8ff, n = this.kind === 'leaf' && this.mesh ? 7 : 5;
     for (let i = 0; i < n; i++) this.fx.add(x + (random() - 0.5) * 0.04, y + (random() - 0.5) * 0.04, z + (random() - 0.5) * 0.04, (random() - 0.5) * 0.35, 0.15 * random(), (random() - 0.5) * 0.35, 0.7 + random() * 0.6, 0.016 + random() * 0.014, c, 0.85, 0, 0.9);
   }
-  dispose() { this.end(); this.bare(); }
+  private swept() { const p = this.fx?.points; if (!p) return; p.removeFromParent(); p.geometry.dispose(); (p.material as THREE.Material).dispose(); this.fx = null; }
+  dispose() { this.end(); this.bare(); this.swept(); }
 }
 
 const MAT = (u: Record<string, THREE.IUniform>) => new THREE.ShaderMaterial({
