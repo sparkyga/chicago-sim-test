@@ -252,7 +252,7 @@ export function nameplate(p: Place, s: number, y: number, o: number, side: 1 | -
 // --------------------------------------------------------- pavement ----
 let asphalt: THREE.Material | null = null, paint: THREE.Material | null = null;
 /** Surfaces of the same stuff as the streets, in one mesh. World corners [x, y, z], anticlockwise from above; faces both ways if `both`. */
-function paving(k: Kit) {
+export function paving(k: Kit) {
   const pos: number[] = [], nrm: number[] = [], cls: number[] = [];
   const quad = (a: number[], b: number[], c: number[], d: number[], kind: number, both = false) => {
     const u = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], w = [d[0] - b[0], d[1] - b[1], d[2] - b[2]], n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(n[0], n[1], n[2]) || 1, lie = Math.abs(n[1] / l) > 0.5;

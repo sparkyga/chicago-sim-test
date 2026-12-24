@@ -17,6 +17,7 @@ import * as S from './exteriors/statues';
 import * as E from './exteriors/westside';
 import { damenSigns, stretch, trailClear, walshClear, walshSigns } from './exteriors/bloomingdale';
 import { endWalls, UNDER } from './exteriors/trail';
+import { banks } from './exteriors/banks';
 import { crossings, riverMarks } from './exteriors/river';
 import * as W from './exteriors/west';
 
@@ -163,7 +164,7 @@ export function exteriors(g: Game) {
   group(g, 'orthodox', -2638, 1996, 'chunk', K.orthodox);
   group(g, 'angels', -1832, 472, 'chunk', K.angels);
   // The river: its bridges and banks.
-  crossings(g);
+  crossings(g); banks(g);
   // Spires and domes show from much further away than that.
   const far = H.steeples(); K.polishSteeples(far); W6.crown(far); riverMarks(far);
   const s = shell(far);
