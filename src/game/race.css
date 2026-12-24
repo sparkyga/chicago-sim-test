@@ -58,8 +58,10 @@
 
 /* Only what one needs at speed. */
 .racing :is(.tl, .tr, .xp, .arrive, .gains, .hintline) { display: none !important; }
+.racing:not(.raced) .notes { visibility: hidden; }
 .under :is(.race, .racelights, .racearrow, .racecard), .bare :is(.race, .racelights, .racearrow, .racecard) { visibility: hidden; }
 
+.is-touch.racing .topkeys > :not(:last-child) { display: none; }
 .is-touch .race { top: calc(10px + env(safe-area-inset-top)); width: 236px; }
 .is-touch .racerow { padding: 5px 11px 4px; font-size: 12.5px; gap: 8px; }
 .is-touch .racerow strong { font-size: 29px; }
@@ -69,7 +71,7 @@
 .is-touch .racecard kbd { display: none; }
 .is-touch .racewho button { min-height: 40px; align-items: center; padding: 5px 12px 3px; }
 .is-touch .racearrow { padding: 0 8px; top: 36%; }
-@media (orientation: portrait) { .is-touch.racing .race { left: auto; right: calc(10px + env(safe-area-inset-right)); transform: none; } .is-touch .racearrow { top: 40%; } }
+@media (orientation: portrait) { .is-touch.racing .topkeys { margin-top: 52px; } .is-touch.racing .race { left: auto; right: calc(10px + env(safe-area-inset-right)); transform: none; } .is-touch .racearrow { top: 40%; } }
 @media (orientation: landscape) and (max-height: 480px) {
   .is-touch .racelights { top: 34%; }
   .is-touch .racecard { display: grid; grid-template-columns: 1fr; gap: 5px; }

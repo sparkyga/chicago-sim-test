@@ -32,7 +32,7 @@ function pylon(h: number, color: number) {
   S.ball(0, h + 0.2, 0, 0.3, 0.3, 0.3, 10, color === RED ? 0xff6a50 : 0x59ff9a, M.SIGN);
   return S;
 }
-function hoop(r: number) { const S = new Shape(), n = 40; S.tube(Array.from({ length: n + 1 }, (_, i) => [0, Math.sin((i / n) * 6.28319) * r, Math.cos((i / n) * 6.28319) * r]), Array(n + 1).fill(0.24), 9, GOLD, M.LIT, false); return S; }
+function hoop(r: number) { const S = new Shape(), n = 40; S.tube(Array.from({ length: n + 1 }, (_, i) => [0, Math.sin((i / n) * 6.28319) * r, Math.cos((i / n) * 6.28319) * r]), Array(n + 1).fill(Math.max(0.24, r * 0.045)), 9, GOLD, M.LIT, false); return S; }
 
 /** An air-filled arch over the finish, with the name on it. +x is the way through. */
 function arch(half: number, h: number, name: string, small: string) {
@@ -52,11 +52,24 @@ function arch(half: number, h: number, name: string, small: string) {
     c.fillStyle = '#f7f5ee'; c.fillRect(0, 0, W, H); c.fillStyle = '#8fcbe8'; c.fillRect(0, 0, W, 20); c.fillRect(0, H - 20, W, 20);
     star(c, 74, H / 2, 46); star(c, W - 74, H / 2, 46);
     c.fillStyle = '#17252f'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    let f = 104; c.font = `850 ${f}px ${DISPLAY}`; f *= Math.min(1, (W - 300) / c.measureText(name).width); c.font = `850 ${f}px ${DISPLAY}`; c.fillText(name, W / 2, small ? 74 : 92);
-    if (small) { c.font = `700 40px ${DISPLAY}`; c.fillStyle = '#c4202c'; c.fillText(small, W / 2, 134); }
+    let f = small ? 82 : 104; c.font = `850 ${f}px ${DISPLAY}`; f *= Math.min(1, (W - 300) / c.measureText(name).width); c.font = `850 ${f}px ${DISPLAY}`; c.fillText(name, W / 2, small ? 68 : 92);
+    if (small) { c.font = `800 34px ${DISPLAY}`; c.fillStyle = '#c4202c'; c.fillText(small, W / 2, 132); }
   });
   for (const s of [1, -1]) { const q = panel(t, w, (w * 176) / 1024, 0.35); q.position.set(s * 0.1, h - r - (w * 176) / 2048 - 0.1, 0); if (s < 0) q.rotation.y = Math.PI; g.add(q); }
   return g;
+}
+
+/** For land: striped poles left and right and a chequered line that follows the ground between them. */
+function stripe(W: World, l: Line) {
+  const S = new Shape(), at = (k: number, f: number) => { const x = l.x + l.rx * k + l.nx * f, z = l.z + l.rz * k + l.nz * f; return [x, W.floor(x, z, W.surface(x, z).y + 1.5).y + 0.045, z]; }, n = Math.max(2, Math.round((l.b - l.a) / 0.7)), w = (l.b - l.a) / n;
+  for (let i = 0; i < n; i++) for (const f of [0, 1]) { const u = l.a + i * w, q = [at(u, f * 0.7 - 0.7), at(u + w, f * 0.7 - 0.7), at(u + w, f * 0.7), at(u, f * 0.7)]; S.quad(q[0], q[1], q[2], q[3], (i + f) % 2 ? WHITE : 0x1d2124); }
+  for (const [k, c] of [[l.a - 0.3, GREEN], [l.b + 0.3, RED]] as const) {
+    const [x, y, z] = at(k, 0);
+    S.cyl(x, z, y - 0.02, y + 0.1, 0.26, 0.24, 12, 0x2b3236);
+    for (let i = 0; i < 6; i++) S.tube([[x, y + 0.1 + i * 0.42, z], [x, y + 0.52 + i * 0.42, z]], [0.07, 0.07], 8, i % 2 ? WHITE : c, M.GLOSS, false);
+    S.ball(x, y + 2.68, z, 0.13, 0.13, 0.13, 10, k < 0 ? 0x59ff9a : 0xff6a50, M.SIGN);
+  }
+  return solid(S);
 }
 
 /** Points sideways toward +z, seen from both ends of x. */
@@ -84,8 +97,8 @@ class Beams {
     this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uTime: U.uTime },
       vertexShader: `attribute vec4 at, col; varying vec2 q; varying vec4 c; void main() { q = position.xy; vec3 d = cameraPosition - at.xyz; float l = length(d.xz); vec2 s = vec2(d.z, -d.x) / max(l, 0.01);
-        c = col; c.a *= smoothstep(4.0, 16.0, l); float w = max(0.5, l * 0.0075); vec3 p = at.xyz + vec3(s.x, 0.0, s.y) * position.x * w + vec3(0.0, position.y * at.w * (1.0 + l * 0.004), 0.0); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`,
-      fragmentShader: `uniform float uTime; varying vec2 q; varying vec4 c; void main() { float x = abs(q.x), a = (1.0 - smoothstep(0.0, 1.0, x)) * pow(1.0 - q.y, 1.3) * c.a * (0.82 + 0.18 * sin(q.y * 26.0 - uTime * 7.0)); if (a < 0.01) discard; gl_FragColor = vec4(mix(c.rgb, vec3(1.0), smoothstep(0.45, 0.0, x) * 0.55), a);
+        c = col; c.a *= smoothstep(4.0, 16.0, l); float w = max(0.5, l * 0.012); vec3 p = at.xyz + vec3(s.x, 0.0, s.y) * position.x * w + vec3(0.0, position.y * at.w * (1.0 + l * 0.004), 0.0); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`,
+      fragmentShader: `uniform float uTime; varying vec2 q; varying vec4 c; void main() { float x = abs(q.x), a = (1.0 - smoothstep(0.0, 1.0, x)) * pow(1.0 - q.y, 1.3) * c.a * (0.82 + 0.18 * sin(q.y * 26.0 - uTime * 7.0)); if (a < 0.01) discard; gl_FragColor = vec4(mix(c.rgb, vec3(1.0), smoothstep(0.35, 0.0, x) * 0.3), a);
         #include <colorspace_fragment>
       }`,
     }));
@@ -133,7 +146,8 @@ export class Marks {
   private left = solid(pointer(0x35d47e)); private right = solid(pointer(0xff6a55)); private ahead = solid(chevrons());
   private t = 0;
 
-  constructor(private W: World, private plan: Line[], name: string, private wet: boolean) {
+  constructor(private W: World, private plan: Line[], name: string, private wet: boolean, laps = 1) {
+    this.root.name = 'race';
     const by: Record<string, Post[]> = {}, post = (x: number, z: number, side: 1 | -1, gate: number, kind: string) => { const p: Post = { x, z, y: W.surface(x, z).y, side, gate, tip: 0, tx: 0, tz: 0, flat: !wet }; this.posts.push(p); (by[kind] ??= []).push(p); };
     for (const l of plan) {
       const at = (k: number): [number, number] => [l.x + l.rx * k, l.z + l.rz * k], turn = Math.atan2(-l.nz, l.nx);
@@ -141,7 +155,8 @@ export class Marks {
       else if (l.mark === 'left') post(l.x, l.z, -1, l.i, 'can');
       else if (l.mark === 'right') post(l.x, l.z, 1, l.i, 'cone');
       else if (l.mark === 'pylons') { const h = Math.round(Math.min(30, l.hi)); post(...at(l.a), -1, l.i, `g${h}`); post(...at(l.b), 1, l.i, `r${h}`); }
-      else if (l.mark === 'arch') { const o = arch((l.b - l.a) / 2, 6.6, name, l.last ? 'FINISH' : ''), y = W.surface(l.x, l.z).y, [x, z] = at((l.a + l.b) / 2); o.position.set(x, y, z); o.rotation.y = turn; this.root.add(o); this.arches.push({ o, y, x, z }); }
+      else if (l.mark === 'arch') { const o = arch((l.b - l.a) / 2, 6.6, name, l.last ? (laps > 1 ? 'START AND FINISH' : 'FINISH') : ''), y = W.surface(l.x, l.z).y, [x, z] = at((l.a + l.b) / 2); o.position.set(x, y, z); o.rotation.y = turn; this.root.add(o); this.arches.push({ o, y, x, z }); }
+      else if (l.mark === 'line') this.root.add(stripe(W, l));
       else if (l.mark === 'ring') { const o = solid(hoop((l.b - l.a) / 2)); o.castShadow = false; o.position.set(l.x, W.surface(l.x, l.z).y + (l.lo + l.hi) / 2, l.z); o.rotation.y = turn; this.root.add(o); this.rings.push({ o, gate: l.i }); }
     }
     for (const [k, l] of Object.entries(by)) {
@@ -156,7 +171,7 @@ export class Marks {
 
   private m4 = new THREE.Matrix4(); private q = new THREE.Quaternion(); private e = new THREE.Euler(); private v = new THREE.Vector3(); private one = new THREE.Vector3(1, 1, 1);
   /** `next` counts gates within a lap, `after` is the one behind it or -1. `rise` grows from 0 to 1 while the marks come up. */
-  update(dt: number, next: number, after: number, rise: number, wind: number, height: number) {
+  update(dt: number, next: number, after: number, rise: number, wind: number, height: number, eye: THREE.Vector3) {
     this.t += dt;
     const { t, W } = this, A = this.wet ? 0.05 + 0.11 * Math.min(1, wind / 9) : 0, down = this.wet ? -3.2 * (1 - rise) ** 2 : 0;
     for (const { m, l } of this.sets) {
@@ -175,11 +190,12 @@ export class Marks {
     if (rise > 0.6) for (const [i, a] of [[after, 0.3], [next, 0.95]] as const) {
       const l = this.plan[i];
       if (!l) continue;
-      const y = W.surface(l.x, l.z).y, H = this.wet ? 13 : 9, side = (k: number, c: THREE.Color) => this.beams.add(l.x + l.rx * k, y + 1.5, l.z + l.rz * k, H, c, a), wide = l.mark === 'pair' || l.mark === 'arch' || l.mark === 'pylons' || l.mark === 'line';
+      const y = W.surface(l.x, l.z).y, H = this.wet ? 13 : 9, foot = l.mark === 'pylons' ? Math.min(30, l.hi) : 1.5, side = (k: number, c: THREE.Color) => this.beams.add(l.x + l.rx * k, y + foot, l.z + l.rz * k, H, c, a), wide = l.mark === 'pair' || l.mark === 'arch' || l.mark === 'pylons' || l.mark === 'line';
       if (wide) { side(l.a, C_GREEN); side(l.b, C_RED); } else if (l.mark === 'left') side(0, C_GREEN); else if (l.mark === 'right') side(0, C_RED); else if (l.mark === 'none') side((l.a + l.b) / 2, C_GOLD);
       if (i !== next) continue;
-      const turn = Math.atan2(-l.nz, l.nx), up = Math.sin(t * 3.2) * 0.16;
-      if (l.mark === 'left' || l.mark === 'right') { const s = l.mark === 'left' ? 1 : -1, o = s > 0 ? this.left : this.right; o.visible = true; o.position.set(l.x + l.rx * s * 2.2, y + 3 + up, l.z + l.rz * s * 2.2); o.rotation.y = turn + (s > 0 ? 0 : Math.PI); } else if (l.mark !== 'ring') { const k = (l.a + l.b) / 2; this.ahead.visible = true; this.ahead.position.set(l.x + l.rx * k, y + (l.mark === 'arch' ? 3 : Math.max(2.6, (l.lo + Math.min(l.hi, 40)) / 2)) + up, l.z + l.rz * k); this.ahead.rotation.y = turn; this.ahead.scale.setScalar(this.wet ? 1.25 : 1); }
+      // Grows with the distance, so that it can be read from the gate before.
+      const turn = Math.atan2(-l.nz, l.nx), size = Math.max(1, Math.min(5, Math.hypot(l.x - eye.x, l.z - eye.z) / 45)), up = Math.sin(t * 3.2) * 0.16 + (size - 1) * 1.1;
+      if (l.mark === 'left' || l.mark === 'right') { const s = l.mark === 'left' ? 1 : -1, o = s > 0 ? this.left : this.right; o.visible = true; o.position.set(l.x + l.rx * s * 2.2 * size, y + 3 + up, l.z + l.rz * s * 2.2 * size); o.scale.setScalar(size); o.rotation.y = turn + (s > 0 ? 0 : Math.PI); } else if (l.mark !== 'ring') { const k = (l.a + l.b) / 2; this.ahead.visible = true; this.ahead.position.set(l.x + l.rx * k, y + (l.mark === 'arch' ? 3 : Math.max(2.6, (l.lo + Math.min(l.hi, 40)) / 2)) + up, l.z + l.rz * k); this.ahead.rotation.y = turn; this.ahead.scale.setScalar((this.wet ? 1.25 : 1) * size); }
     }
     this.beams.done();
     this.halos?.update(next, height);

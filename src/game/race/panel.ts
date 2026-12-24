@@ -69,6 +69,7 @@ export class Panel {
 
   /** The arrow at the edge of the picture while the next gate is out of view. */
   private point(r: Race) {
+    this.g.stage.camera.updateMatrixWorld(); // or it would point from where the camera was a frame ago
     const l = r.next < r.total && (r.state === 'run' || r.state === 'lights') ? r.plan[r.next % r.plan.length] : null, cam = this.g.stage.camera;
     if (!l) { show(this.arrow, false); return; }
     const k = l.mark === 'left' ? 4 : l.mark === 'right' ? -4 : 0, x = l.x + l.rx * k, z = l.z + l.rz * k, v = this.v.set(x, r.spot.y + 1.5, z).applyMatrix4(cam.matrixWorldInverse.copy(cam.matrixWorld).invert()), d = Math.hypot(x - r.spot.x, z - r.spot.z);

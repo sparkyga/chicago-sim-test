@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { audio } from '../core/audio';
 import { key, type Input, type Key } from '../core/input';
-import { worldTime } from '../core/clock';
+import { atHour, worldTime } from '../core/clock';
 import { conditions, type Live } from '../core/live';
 import { Prompts } from '../core/prompts';
 import type { Store } from '../core/save';
@@ -446,8 +446,12 @@ export class Game {
     if ((this.clock -= dt) > 0) return;
     this.clock = 1;
     const d = this.live.data;
-    this.stage.conditions = conditions(worldTime(new Date(), this.settings), this.live.age < 180 ? d.weather : null, d.waves, this.settings);
+    const h = this.races.on?.course.hour, now = new Date();
+    this.stage.conditions = conditions(h === undefined ? worldTime(now, this.settings) : atHour(worldTime(now, this.settings), h), this.live.age < 180 ? d.weather : null, d.waves, this.settings);
   }
+
+  /** Look at the time and the weather now, not within the next second. */
+  relight() { this.clock = 0; }
 
   /** Quick switch between the real time and midday. */
   daylight() {

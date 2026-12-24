@@ -57,7 +57,7 @@ export function stand(g: Game, id: string, at: Stand) {
   const R = g.races, W = g.world, course = () => R.find(id);
   g.sites.add({ id: `race-${id}`, x: at.x, z: at.z, r: 230, build() {
     const y = W.floor(at.x, at.z, W.surface(at.x, at.z).y + 3).y, B = new Builder(at.x, y, at.z, at.a), D = B.draw, extra: THREE.Object3D[] = [], wet = at.jetty !== undefined, flat = (u: number, v: number): [number, number] => { const p = B.world(u, 0, v); return [p[0], p[2]]; }, sea = wet ? W.surface(...flat(at.jetty! + 6, 0)).y - y : 0;
-    const top = sea + 0.5, x0 = wet ? at.jetty! : 0, bd = at.board ?? (wet ? { x: x0 + 1.1, z: 1.05, a: Math.PI } : { x: 0, z: 0, a: 0 }), by = wet && !at.board ? top : W.floor(...flat(bd.x, bd.z), y + 1.5).y - y;
+    const top = sea + 0.5, x0 = wet ? at.jetty! : 0, bd = at.board ?? (wet ? { x: -0.3, z: 1.75, a: Math.PI } : { x: 0, z: 0, a: 0 }), by = W.floor(...flat(bd.x, bd.z), y + 1.5).y - y;
     if (wet) {
       // Gangway, then a float on two rows of barrels.
       B.stairs(-0.6, 0.02, 0, x0 + 0.4, top + 0.02, 0, 1.5, 0x9a7a55, M.BOARDS, C.BOARDWALK);
@@ -97,7 +97,7 @@ export function stand(g: Game, id: string, at: Stand) {
       const G = g.garage, d = Math.hypot(P.x - bx, P.z - bz);
       if (G.walking && d < 2.6 && Math.abs(P.y - y - by) < 1.6) g.prompts.offer({ label: `Race: ${course().name}`, dist: d, act: () => R.open(id) });
       // Afloat it only asks whoever has come to a stop beside the jetty.
-      else if (wet && G.riding && !G.walking && course().rides.includes(G.def!.id)) { const e = Math.hypot(P.x - ex, P.z - ez); if (e < 11 && Math.abs(G.current!.speed) < 2.5) g.prompts.offer({ label: `Race: ${course().name}`, dist: e, key: 'Enter', keyName: 'Enter', act: () => R.open(id) }); }
+      else if (wet && G.riding && !G.walking && course().rides.includes(G.def!.id)) { const e = Math.hypot(P.x - ex, P.z - ez); if (e < 11 && Math.abs(G.current!.speed) < 2.5) g.prompts.offer({ label: `Race: ${course().name}`, dist: e, ...(g.input.padded ? { key: 'Space', keyName: 'Space' } : { key: 'Enter', keyName: 'Enter' }), act: () => R.open(id) }); }
     } });
   } });
 }

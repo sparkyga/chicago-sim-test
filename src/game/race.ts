@@ -223,6 +223,7 @@ export class Races {
     const { g, card } = this;
     if (card && (g.act || !g.settled || Math.hypot(g.player.x - card.x, g.player.z - card.z) > 5)) this.close();
     if (this.on && !this.on.alive()) this.on.stop();
+    g.prompts.quiet = !!(this.card || this.on);
     this.panel.tick(dt);
   }
 
@@ -262,7 +263,7 @@ export class Race {
     this.plan = layout(course);
     this.total = this.plan.length * (course.laps ?? 1);
     this.rival = races.rival(course.id);
-    this.marks = new Marks(g.world, this.plan, course.name, course.kind === 'water');
+    this.marks = new Marks(g.world, this.plan, course.name, course.kind === 'water', course.laps);
     const hop = course.rides.map(byId).find((d) => d.jump), keys: Key[] = [];
     if (course.kind === 'air') keys.push(key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down')); else if (course.kind !== 'foot') keys.push(key('Space', 'Space', hop ? 'Hop' : 'Brake'));
     keys.push(key('KeyR', 'R', 'Restart'), key('KeyE', 'E', 'Leave'), key('KeyV', 'V', 'View'));
@@ -280,10 +281,11 @@ export class Race {
     } else if (G.riding) G.retire();
     g.act = this.act;
     g.stage.scene.add(this.marks.root);
-    if (this.rival) { this.shade = new Shade(c.rides.length ? this.rival.run.ride : null, g.store.data.look, g.settings.raceAgainst === 'gold' ? 0xffc23a : 0x7fd0f5); g.stage.scene.add(this.shade.root); }
+    this.ghost();
     this.scene = c.scene?.(g, this) ?? null;
     if (this.scene?.root) g.stage.scene.add(this.scene.root);
     document.body.classList.add('racing');
+    if (c.hour !== undefined) g.relight();
     this.grid();
     this.races.panel.begin(this);
     if (fly) { this.state = 'fly'; this.clock = 0; } else this.lights();
@@ -301,7 +303,14 @@ export class Race {
     this.here(this.now); Object.assign(this.was, this.now);
   }
   /** Once more, without the flight. */
-  again() { this.grid(); this.rival = this.races.rival(this.course.id); this.shade?.dispose(); this.shade = null; if (this.rival) { this.shade = new Shade(this.course.rides.length ? this.rival.run.ride : null, this.g.store.data.look, this.g.settings.raceAgainst === 'gold' ? 0xffc23a : 0x7fd0f5); this.g.stage.scene.add(this.shade.root); } this.races.panel.begin(this); this.lights(true); }
+  again() { this.grid(); this.rival = this.races.rival(this.course.id); this.ghost(); document.body.classList.remove('raced'); this.races.panel.begin(this); this.lights(true); }
+  private ghost() {
+    const { g, rival } = this;
+    this.shade?.dispose(); this.shade = null;
+    if (!rival) return;
+    this.shade = new Shade(this.course.rides.length ? rival.run.ride : null, g.store.data.look, g.settings.raceAgainst === 'gold' ? 0xffc23a : 0x7fd0f5);
+    g.stage.scene.add(this.shade.root);
+  }
 
   private short = false;
   private lights(short = false) { this.state = 'lights'; this.clock = 0; this.short = short; this.g.rig.cut(); }
@@ -323,7 +332,7 @@ export class Race {
     else if (this.state === 'run') this.run(dt);
     this.scene?.update?.(dt, this);
     const n = this.plan.length, go = this.state !== 'over', i = go && this.next < this.total ? this.next % n : -1, j = go && this.next + 1 < this.total ? (this.next + 1) % n : -1;
-    this.marks.update(dt, i, j, this.rise, wind, g.stage.renderer.domElement.height);
+    this.marks.update(dt, i, j, this.rise, wind, g.stage.renderer.domElement.height, g.stage.camera.position);
     this.follow();
     this.hint.t -= dt;
     this.races.panel.run(this, this.hint.t > 0 ? this.hint : null, this.held / HOLD, this.holding);
@@ -411,6 +420,7 @@ export class Race {
     this.result = this.races.finish(this.course, time, [...this.splits], [...this.laps], this.misses, this.tape, v?.def.id ?? '');
     if (v) v.auto = { fwd: 0, side: 0.35, up: 0, boost: false, jump: false, brake: false, yaw: v.yaw };
     const r = this.result;
+    document.body.classList.add('raced');
     audio.play(r.medal > r.had ? 'fanfare' : r.record ? 'level' : 'found');
     for (let i = 0; i < (r.medal > r.had ? 60 : r.record ? 30 : 0); i++) { const l = this.plan[this.plan.length - 1], k = (Math.random() - 0.5) * (l.b - l.a); g.fx.add(l.x + l.rx * k, 6 + this.now.y + Math.random() * 2, l.z + l.rz * k, (Math.random() - 0.5) * 3, 1 + Math.random() * 3, (Math.random() - 0.5) * 3, 2.6 + Math.random(), 0.16, [0xe4002b, 0x8fcbe8, 0xffffff, 0xffc83a][i % 4], 0.95, 0, 2.2); }
     this.races.panel.result(this, r);
@@ -459,6 +469,8 @@ export class Race {
       const a = v.yaw + 2.5 + this.clock * 0.14, r = v.def.cam[0] * 1.15 + 1.5, y = Math.max(P.y + v.def.cam[1] * 1.6, g.world.surface(P.x + Math.sin(a) * r, P.z + Math.cos(a) * r).y + 1);
       cam.position.set(P.x + Math.sin(a) * r, y, P.z + Math.cos(a) * r);
       cam.lookAt(P.x, P.y + 0.9, P.z);
+      // Beside the card, or above it on a phone held upright.
+      if (cam.aspect > 1) cam.rotateY(-0.78); else cam.rotateX(-0.3);
       return true;
     }
     if (this.state !== 'fly') return false;
@@ -480,7 +492,8 @@ export class Race {
     if (v) { v.hold = false; v.auto = null; }
     this.marks.dispose(); this.shade?.dispose();
     if (this.scene) { this.scene.dispose?.(); this.scene.root?.removeFromParent(); }
-    document.body.classList.remove('racing');
+    document.body.classList.remove('racing', 'raced');
+    if (this.course.hour !== undefined) g.relight();
     R.panel.end();
     g.rig.cut();
   }
