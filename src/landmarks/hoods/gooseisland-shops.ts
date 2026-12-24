@@ -1,7 +1,7 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { each, glaze, mine, volume, win } from '../exteriors/facade';
-import { box, write, type Kit } from '../exteriors/kit';
+import { box, write, type Kit, type Place } from '../exteriors/kit';
 import { flat, type XZ } from '../exteriors/roofs';
 import { rnd } from '../exteriors/townhouses';
 import { apron } from './gooseisland-river';
@@ -99,24 +99,55 @@ export function cloverPark(k: Kit) {
     for (const s of [1, -1]) { const y = p.under(s * 8.9, 0); D.cyl(s * 8.9, 0, y - 0.2, y + 3.3, 0.09, 0.08, 8, 0x8d9497, G); p.post(s * 8.9, 0, 0.12, y - 0.2, y + 3); D.beam([s * 8.9, y + 3.2, 0], [s * 8, y + 3.3, 0], 0.09, 0x8d9497, G); D.box(s * 7.95, y + 3.35, 0, 0.05, 1, 1.6, 0xe9e8e2); D.tube(Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return [s * 7.66 + Math.cos(a) * 0.23, y + 3.05, Math.sin(a) * 0.23]; }), Array(13).fill(0.02), 4, 0xd1552c, G, false); } }
 }
 
+interface Loft { brick: number; stone: number; h: number; /** Sill and height of every row of windows. */ rows: [number, number][]; bay: number; pier: number; /** Panes side by side, and one over the other. */ cols: number; up: number; caps?: boolean; weave?: number; base: number; /** Walls without trimmings, and bays with doors by wall. */ back?: number[]; doors?: Record<number, number[]> }
+/** Brick works with wide windows between piers, all walls of an outline. The page of the building is `made`, and `bare` keeps the rules off these walls. */
+function loft(k: Kit, ring: XZ[], o: Loft) {
+  const FR = 0x26282a, { brick: RED, stone: STONE, h: H, rows } = o;
+  ring.forEach((a, i) => {
+    const b = ring[(i + 1) % ring.length], p = k.wall(a[0], a[1], b[0], b[1]), D = p.draw, l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / o.bay)), w = l / n, back = !!o.back?.includes(i), door = o.doors?.[i] ?? [], pane = w - o.pier - 0.2, band = rows[1][0] - 0.25;
+    D.quad([0.06, -1, l / 2], [0.06, -1, -l / 2], [0.06, H, -l / 2], [0.06, H, l / 2], RED, B); D.box(0.12, band, 0, 0.32, 0.26, l, STONE, CUT, 'k'); D.box(0.1, 0.2, 0, 0.2, 1.2, l, o.base, B, 'kb'); D.box(-0.08, H + 0.02, 0, 0.5, 0.18, l, STONE, CUT, 'k');
+    for (let j = 0; j <= n; j++) { const z = -l / 2 + j * w; D.box(0.2, H / 2 - 0.2, z, 0.32, H + (o.caps ? 0.6 : 0.3), o.pier, RED, B, 'kbt'); if (o.caps) { D.box(0.12, H + 0.45, z, 0.7, 0.5, o.pier + 0.15, STONE, CUT, 'b'); if (!back) D.box(0.4, band, z, 0.12, 0.42, 0.42, STONE, 0, 'k'); } else if (!back) { const y = rows[rows.length - 1][0] + 0.2; D.tri([0.39, y - 0.9, z], [0.39, y, z - 0.4], [0.39, y, z + 0.4], STONE, CUT); } }
+    for (let j = 0; j < n; j++) {
+      const z = -l / 2 + (j + 0.5) * w; if (!back && o.weave) { const y = rows[1][0] + rows[1][1], t = rows[2][0]; D.quad([0.09, y + 0.25, z + pane / 2], [0.09, y + 0.25, z - pane / 2], [0.09, t - 0.25, z - pane / 2], [0.09, t - 0.25, z + pane / 2], o.weave, B); }
+      rows.forEach(([y, h], r) => {
+        if (!r && door.includes(j)) { D.box(0.1, 1.75, z, 0.1, 3.5, pane, FR, 0, 'kb'); glaze(D, 0.16, 0.05, 3.3, z - pane / 2 + 0.2, z + pane / 2 - 0.2, o.cols, 2, { glass: 0x59676c, bar: FR, lit: 1, seed: j }); D.box(1, 3.75, z, 2, 0.24, pane, FR, M.STEEL, 'k'); p.block([[0, z - pane / 2], [2, z - pane / 2], [2, z + pane / 2], [0, z + pane / 2]], 3.6, 3.9); return; }
+        const lit = rnd(j * 7 + y + i) > 0.6; D.quad([0.1, y, z + pane / 2], [0.1, y, z - pane / 2], [0.1, y + h, z - pane / 2], [0.1, y + h, z + pane / 2], lit ? 0x545c5a : 0x2d373d, lit ? M.WINDOW : M.GLASS); for (let q = 0; q <= o.cols; q++) { const u = z - pane / 2 + (pane * q) / o.cols; D.quad([0.14, y, u + 0.07], [0.14, y, u - 0.07], [0.14, y + h, u - 0.07], [0.14, y + h, u + 0.07], FR); }
+        for (let q = 0; q <= o.up; q++) { const v = y + (h * q) / o.up; D.quad([0.145, v - 0.05, z + pane / 2], [0.145, v - 0.05, z - pane / 2], [0.145, v + 0.05, z - pane / 2], [0.145, v + 0.05, z + pane / 2], FR); } if (r !== 1) D.box(0.16, y - 0.12, z, 0.2, 0.2, pane + 0.1, STONE, CUT, 'k');
+      });
+    }
+  });
+}
+/** Upright board at a wall, readable from both ways of the street: letters one under the other. */
+function upright(p: Place, z: number, y: number, text: string, css: string, ink: string) { const h = text.length * 0.86; p.draw.box(0.95, y, z, 1.1, h, 0.12, parseInt(css.slice(1), 16)); for (const s of [1, -1]) p.board(1.05, h - 0.1, (c, W, H) => { box(c, 0, 0, W, H, css); text.split('').forEach((t, q) => write(c, t, W / 2, (H * (q + 0.55)) / (text.length + 0.1), W * 0.6, (H / text.length) * 0.76, ink, { font: 'Georgia, serif', weight: 700 })); }, 0.95, y, z + s * 0.07, { a: (-s * Math.PI) / 2, key: text }); }
+
 /** The Ludlow, 2032 N Clybourn: works of 1913 where machines for setting type were made, flats and shops since 2024. Red brick, wide windows in fours between piers with
- *  caps of stone, woven brick under the upper row. All four walls are drawn after the photographs of the one towards the southeast. */
+ *  caps of stone, woven brick under the upper row. All walls are drawn after the photographs of the one towards the southeast. */
 const LUDLOW: XZ[] = [[-916.2, 140.9], [-912.5, 163.6], [-845.3, 229.2], [-816.3, 199.8], [-896.9, 121.3]];
 export function ludlow(k: Kit) {
-  const RED = 0x8e4a3e, WEAVE = 0x74392f, STONE = 0xcdc2a8, FR = 0x26282a, H = 13.4;
-  LUDLOW.forEach((a, i) => {
-    const b = LUDLOW[(i + 1) % LUDLOW.length], p = k.wall(a[0], a[1], b[0], b[1]), D = p.draw, l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(3, Math.round(l / 5.1)), w = l / n, back = i === 1, door = i === 3 ? [5, 14] : i === 2 ? [6] : [], pane = w - 1.45;
-    D.quad([0.06, -1, l / 2], [0.06, -1, -l / 2], [0.06, H, -l / 2], [0.06, H, l / 2], RED, B); D.box(0.12, 5.05, 0, 0.32, 0.26, l, STONE, CUT, 'k'); D.box(0.1, 0.2, 0, 0.2, 1.2, l, 0x7b4036, B, 'kb'); D.box(-0.08, H + 0.02, 0, 0.5, 0.18, l, STONE, CUT, 'k');
-    for (let j = 0; j <= n; j++) { const z = -l / 2 + j * w; D.box(0.2, H / 2 - 0.2, z, 0.32, H + 0.6, 1.25, RED, B, 'kbt'); D.box(0.12, H + 0.45, z, 0.7, 0.5, 1.4, STONE, CUT, 'b'); if (!back) D.box(0.4, 5.05, z, 0.12, 0.42, 0.42, STONE, 0, 'k'); }
-    for (let j = 0; j < n; j++) {
-      const z = -l / 2 + (j + 0.5) * w; if (!back) D.quad([0.09, 8, z + pane / 2], [0.09, 8, z - pane / 2], [0.09, 9.2, z - pane / 2], [0.09, 9.2, z + pane / 2], WEAVE, B);
-      for (const [y, h] of [[1, 2.6], [5.3, 2.45], [9.45, 2.45]]) {
-        if (y < 2 && door.includes(j)) { D.box(0.1, 1.75, z, 0.1, 3.5, pane, FR, 0, 'kb'); glaze(D, 0.16, 0.05, 3.3, z - pane / 2 + 0.2, z + pane / 2 - 0.2, 4, 2, { glass: 0x59676c, bar: FR, lit: 1, seed: j }); D.box(1, 3.75, z, 2, 0.24, pane, FR, M.STEEL, 'k'); p.block([[0, z - pane / 2], [2, z - pane / 2], [2, z + pane / 2], [0, z + pane / 2]], 3.6, 3.9); continue; }
-        const lit = rnd(j * 7 + y + i) > 0.6; D.quad([0.1, y, z + pane / 2], [0.1, y, z - pane / 2], [0.1, y + h, z - pane / 2], [0.1, y + h, z + pane / 2], lit ? 0x545c5a : 0x2d373d, lit ? M.WINDOW : M.GLASS); for (let q = 0; q <= 4; q++) { const u = z - pane / 2 + (pane * q) / 4; D.quad([0.14, y, u + 0.07], [0.14, y, u - 0.07], [0.14, y + h, u - 0.07], [0.14, y + h, u + 0.07], FR); }
-        for (const v of [0, 0.5, 1]) D.quad([0.145, y + h * v - 0.05, z + pane / 2], [0.145, y + h * v - 0.05, z - pane / 2], [0.145, y + h * v + 0.05, z - pane / 2], [0.145, y + h * v + 0.05, z + pane / 2], FR); if (y !== 5.3) D.box(0.16, y - 0.12, z, 0.2, 0.2, pane + 0.1, STONE, CUT, 'k');
-      }
-    }
-    // A sign down the corner pier, readable from both ways of the street.
-    if (i === 3) { D.box(0.95, 8.6, l / 2 - 0.4, 1.1, 5.2, 0.12, 0x23312b); p.board(1.05, 5.1, (c, W, h) => { box(c, 0, 0, W, h, '#23312b'); 'LUDLOW'.split('').forEach((t, q) => write(c, t, W / 2, h * (0.11 + q * 0.156), W * 0.6, h * 0.12, '#e6d9b0', { font: 'Georgia, serif', weight: 700 })); }, 0.95, 8.6, l / 2 - 0.4 + 0.07, { a: -Math.PI / 2, key: 'lud' }).board(1.05, 5.1, (c, W, h) => { box(c, 0, 0, W, h, '#23312b'); 'LUDLOW'.split('').forEach((t, q) => write(c, t, W / 2, h * (0.11 + q * 0.156), W * 0.6, h * 0.12, '#e6d9b0', { font: 'Georgia, serif', weight: 700 })); }, 0.95, 8.6, l / 2 - 0.4 - 0.07, { a: Math.PI / 2, key: 'lud' }); }
-  });
+  loft(k, LUDLOW, { brick: 0x8e4a3e, stone: 0xcdc2a8, h: 13.4, rows: [[1, 2.6], [5.3, 2.45], [9.45, 2.45]], bay: 5.1, pier: 1.25, cols: 4, up: 2, caps: true, weave: 0x74392f, base: 0x7b4036, back: [1], doors: { 3: [5, 14], 2: [6] } });
+  const p = k.wall(-816.3, 199.8, -896.9, 121.3); upright(p, 55.8, 8.6, 'LUDLOW', '#23312b', '#e6d9b0');
+}
+/** Southport Lofts, 2061 to 2071 N Southport: four storeys of purple brown brick from 1914, timber inside, large steel windows, the door in the blunt corner to the south. */
+const SOUTHPORT: XZ[] = [[-1080.5, -1.7], [-1078.9, 67.1], [-1064.6, 81.2], [-1054.6, 71.4], [-1054.8, 53.7], [-1040.4, 54], [-1040.8, 36.7], [-1064.5, 37], [-1064.8, 28.6], [-1046.3, 28.3], [-1060.3, -2.1]];
+export function southportLofts(k: Kit) {
+  loft(k, SOUTHPORT, { brick: 0x7b5450, stone: 0xa59a92, h: 15.2, rows: [[1.3, 2.4], [4.95, 2.4], [8.6, 2.4], [12.2, 2.2]], bay: 5.2, pier: 1.05, cols: 4, up: 3, base: 0x3a3b3e, back: [4, 5, 6, 7, 8, 9, 10], doors: { 1: [1] } });
+  const p = k.wall(-1078.9, 67.1, -1064.6, 81.2), D = p.draw; for (const [z, x, w, h] of [[-12, -9, 5, 3.2], [2, -14, 6, 4.5]]) D.box(x, 15 + h / 2, z, w, h, w * 1.2, 0x6f7073, M.CORRUGATED, 'b');
+}
+/** The last tannery of the city: dark clinker brick, window frames painted oxblood (both from the page), and a black board with the name. */
+export function horween(k: Kit) { const p = k.wall(-1475.8, 168.3, -1464.7, 188.4); p.draw.box(0.12, 4.35, 0, 0.16, 0.95, 10.4, 0x17191b, M.BOARDS, 'k'); p.board(10.2, 0.8, (c, w, h) => { box(c, 0, 0, w, h, '#17191b'); write(c, 'HORWEEN LEATHER CO', w / 2, h * 0.54, w * 0.94, h * 0.74, '#efece2', { font: 'Overpass, Arial, sans-serif', weight: 700 }); }, 0.22, 4.35, 0); }
+
+/** 1237 W Fullerton, Pappageorge Haymes 2007, after photographs: six storeys of glass between black slabs, and before them a frame of black steel that stands free on the sidewalk,
+ *  carries a beam along the roof and a shade of wooden slats over the shops. */
+const FULLERTON: XZ[] = [[-891.65, -574.12], [-890.82, -537.4], [-752.11, -540.5], [-752.93, -577.22]];
+export function fullerton1237(k: Kit) {
+  apron(k, FULLERTON, 5, 0xc3beb3); const p = k.wall(-752.93, -577.22, -891.65, -574.12), L = 138.75, BLACK = 0x232426, WOOD = 0x8a5230, X = -2.9, SLABS = [4.7, 8.4, 12.1, 15.8, 19.5, 23.3], ring = ring4(-36.4, X, -L / 2 + 0.2, L / 2 - 0.2);
+  volume(p, ring, -1, 23.9, 0x3c474e, M.GLASS, { parapet: 0.5, roof: 0xa9a7a1 });
+  each(p, ring, (D, l, i) => SLABS.forEach((y, f) => {
+    const y0 = f ? SLABS[f - 1] + 0.4 : 0.1, wall = !f && i !== 2; D.box(0.14, y, 0, 0.4, 0.8, l + 0.4, BLACK, 0, 'k'); if (wall) { D.box(0.06, 2.1, 0, 0.2, 4.6, l, 0x6f5c55, CUT, 'kb'); return; }
+    glaze(D, 0.05, y0, y - 0.4, -l / 2, l / 2, Math.round(l / (i === 2 ? 1.75 : 2.6)), 1, { glass: 0x506169, bar: 0xb9bfc2, lit: f ? 0.35 : 0.75, seed: f * 5 + i }); if (f) D.quad([0.12, y0 + 0.85, l / 2], [0.12, y0 + 0.85, -l / 2], [0.12, y0 + 0.93, -l / 2], [0.12, y0 + 0.93, l / 2], 0xb9bfc2);
+  }));
+  const D = p.draw, n = 17, step = (L - 0.8) / n; D.box(-0.35, 23.5, 0, 0.45, 0.7, L - 0.4, BLACK, G);
+  for (let i = 0; i <= n; i++) { const z = -L / 2 + 0.4 + i * step; D.box(-0.35, 11.5, z, 0.42, 24, 0.42, BLACK, G, 'b'); p.post(-0.35, z, 0.26, -0.5, 24); D.box((X - 0.35) / 2, 23.5, z, 2.4, 0.4, 0.3, BLACK, G, 'fk'); if (i % 3 === 1) D.box((X - 0.35) / 2, 12.1, z, 2.4, 0.24, 0.2, BLACK, G, 'fk'); }
+  p.frame(X, 0, 0); for (let i = 0; i < 26; i++) { const z = -L / 2 + 2.7 + i * 5.34; D.box(0.14, 14.3, z, 0.12, 18.4, 0.2, 0xb9bfc2, 0, 'ktb'); D.box(0.14, 2.3, z, 0.12, 4.4, 0.24, BLACK, 0, 'ktb'); if (i % 3 === 1) { D.box(0.12, 1.35, z + 2.6, 0.12, 2.7, 1.9, BLACK, 0, 'kb'); for (const s of [1, -1]) D.quad([0.2, 0.3, z + 2.6 + s * 0.45 + 0.34], [0.2, 0.3, z + 2.6 + s * 0.45 - 0.34], [0.2, 2.45, z + 2.6 + s * 0.45 - 0.34], [0.2, 2.45, z + 2.6 + s * 0.45 + 0.34], 0x5a6a70, M.WINDOW); } } p.frame(); // wide posts, which one still sees from across the street, and doors
+  for (let i = 0; i < n * 3; i++) D.box((X - 0.35) / 2, 4.85, -L / 2 + 0.4 + (i + 0.5) * (step / 3), 2.3, 0.34, 0.12, WOOD, M.BOARDS, 'fk'); D.box(-0.35, 4.85, 0, 0.24, 0.4, L - 0.8, BLACK, G);
 }
