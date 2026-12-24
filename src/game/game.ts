@@ -24,6 +24,7 @@ import { C } from '../world/classes';
 import type { World } from '../world/world';
 import { Ambience } from './ambience';
 import type { Atlas } from './atlas';
+import { WATER } from '../anim/afloat';
 import { Avatar } from './avatar';
 import { Beacon } from './beacon';
 import { EMOTES, type Emote } from './emotes';
@@ -154,6 +155,8 @@ export class Game {
     this.avatar = new Avatar(store.data.look);
     this.avatar.terrain = (x, z) => (Math.abs(x - this.player.x) + Math.abs(z - this.player.z) < 5 ? world.footing(x, z, this.player.y + 0.62) : null);
     People.ground = (x, z, most) => world.footing(x, z, most);
+    this.avatar.onstroke = (x, z) => { const y = this.player.y + WATER; this.fx.burst(x, y, z, 4, 0.7, { life: 0.45, size: 0.05, color: 0xe6f4f8, alpha: 0.6, fall: 9, up: 1.5 }); this.fx.foam.add(x, y + 0.01, z, 0.14, 0.9, 0.35, 0.5); audio.play('step-water', 0.3); };
+    this.avatar.onstep = (f, k, x, z) => this.garage.tread.step(f, k, x, z, this.player.y + 0.6, this.avatar.root.rotation.y - Math.PI / 2);
     this.rig = new Rig(stage.camera, world);
     stage.scene.add(this.avatar.root, this.fx.points, this.fx.foam.mesh, this.beacon.mesh);
     this.progress = new Progress(store, hud);
@@ -424,7 +427,7 @@ export class Game {
     this.pose(dt);
     this.view(dt, zoom);
     this.shelter(dt);
-    this.fx.update(dt, this.stage.renderer.domElement.height);
+    this.fx.update(dt, this.stage.renderer.domElement.height); this.garage.tread.update(dt);
     this.status();
     this.guide();
   }
