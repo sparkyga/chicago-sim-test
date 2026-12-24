@@ -7,7 +7,7 @@ import { U } from '../../render/materials';
 import { geometry } from '../../render/models';
 import type { Room } from '../../render/rooms';
 import { Shape } from '../../world/build/shape';
-import { builder, low, SHIP } from '../beachhouse/plan';
+import { builder, half as reach, low, SHIP } from '../beachhouse/plan';
 import { toWorld, type Hole, type Kerb, type Patch } from './course';
 import { rounds } from './golf';
 import { course, cup, felt, flags, tees } from './greens';
@@ -50,12 +50,12 @@ export function deckgolf(g: Game, kit: Kit) {
     F.at(0, 0, 0);
     // ---- what stands: feet under the lanes, signs, lantern posts, a dial that shows the roll ----
     for (const h of DECK) for (let x = 0.4; x < h.kerbs[0].p[1][0]; x += 2.4) { const [X, Z_] = toWorld(h, x, 0), [lx] = B.local(X, 0, Z_), y = SHIP.y + low(lx); S.at(X - MID.x, y, Z_ - MID.z, h.a); S.box(0, (base - 0.07 - y) / 2, 0, 0.16, max(0.02, base - 0.07 - y), 0.5, 0x6b7378); }
-    const posts: V3[] = []; for (const x of [-31.6, -16.4, -2, 13.4]) { const y = low(x), p = local(x, y, Z - 1.75), q = local(x, y + 2.35, Z - 1.75), r = local(x, y + 2.35, Z - 1.35); S.at(0, 0, 0); S.beam(p, q, 0.06, NAVY); S.beam(q, r, 0.04, NAVY); S.at(...p, SHIP.a); S.cyl(0, 0, 0, 0.05, 0.12, 0.1, 10, NAVY); S.at(0, 0, 0); posts.push(r); BB.post(p[0], p[2], 0.09, y + SHIP.y, y + SHIP.y + 2.3); }
+    const posts: V3[] = []; for (const x of [-31.6, -16.4, -2, 13.4]) { const y = low(x), z = Math.max(Z - 1.75, 0.48 - reach(x)), p = local(x, y, z), q = local(x, y + 2.35, z), r = local(x, y + 2.35, z + 0.4); S.at(0, 0, 0); S.beam(p, q, 0.06, NAVY); S.beam(q, r, 0.04, NAVY); S.at(...p, SHIP.a); S.cyl(0, 0, 0, 0.05, 0.12, 0.1, 10, NAVY); S.at(0, 0, 0); posts.push(r); BB.post(p[0], p[2], 0.09, y + SHIP.y, y + SHIP.y + 2.3); }
     const dial = local(-28.4, low(-28.4) + 1.35, Z - 1.85); { S.at(dial[0], dial[1], dial[2], SHIP.a + PI); S.box(-0.03, -0.68, 0, 0.06, 1.36, 0.06, NAVY); S.box(-0.01, 0.02, 0, 0.03, 0.5, 0.78, 0x8a6a48, M.BOARDS); }
     const face = signs.draw(0.7, 0.42, (c, w, h) => { c.fillStyle = '#f7f1dc'; c.fillRect(0, 0, w, h); c.strokeStyle = '#17252f'; c.lineWidth = 2; const x = w / 2, y = h * 0.08, r = h * 0.8; for (let i = -6; i <= 6; i++) { const a = PI / 2 - i * 0.11; c.beginPath(); c.moveTo(x + cos(a) * r, y + sin(a) * r); c.lineTo(x + cos(a) * r * (i % 3 ? 0.93 : 0.86), y + sin(a) * r * (i % 3 ? 0.93 : 0.86)); c.stroke(); } letters(c, 'PORT', w * 0.14, h * 0.3, w * 0.2, h * 0.13, '#c02c22', 750); letters(c, 'STARBOARD', w * 0.83, h * 0.3, w * 0.3, h * 0.13, '#2f7f4f', 750); });
     signs.put(face, dial[0] + cos(SHIP.a + PI) * 0.012, dial[1] + 0.02, dial[2] - sin(SHIP.a + PI) * 0.012, SHIP.a + PI);
     const note = signs.draw(1.0, 0.5, (c, w, h) => { c.fillStyle = '#16365f'; c.fillRect(0, 0, w, h); c.strokeStyle = '#f7f5ee'; c.lineWidth = 3; c.strokeRect(6, 6, w - 12, h - 12); letters(c, 'DECK GOLF', w / 2, h * 0.24, w * 0.8, h * 0.26, '#f7c81e', 800); letters(c, 'The building does not move.', w / 2, h * 0.55, w * 0.86, h * 0.16, '#f7f5ee', 600); letters(c, 'The ball disagrees.', w / 2, h * 0.78, w * 0.8, h * 0.16, '#f7f5ee', 600); });
-    { const p = local(-32.4, low(-32.4) + 1.25, Z + 1.95), a = SHIP.a + PI + 0.35; S.at(p[0], p[1], p[2], a); for (const s of [-0.4, 0.4]) S.box(0, -0.55, s, 0.05, 1.4, 0.05, NAVY); S.box(0, 0, 0, 0.04, 0.54, 1.04, NAVY); signs.put(note, p[0] + cos(a) * 0.025, p[1], p[2] - sin(a) * 0.025, a); BB.post(p[0], p[2], 0.2, p[1] - 1.2, p[1] + 0.4); }
+    { const p = local(-31.1, low(-31.1) + 1.25, Z + 1.75), a = SHIP.a + PI + 0.65; S.at(p[0], p[1], p[2], a); for (const s of [-0.4, 0.4]) S.box(0, -0.55, s, 0.05, 1.4, 0.05, NAVY); S.box(0, 0, 0, 0.04, 0.54, 1.04, NAVY); signs.put(note, p[0] + cos(a) * 0.025, p[1], p[2] - sin(a) * 0.025, a); BB.post(p[0], p[2], 0.2, p[1] - 1.2, p[1] + 0.4); }
     S.at(0, 0, 0);
     const stars = tees(signs, S, DECK, MID, (x, z) => SHIP.y + low(B.local(x, 0, z)[0]), (h) => R.star(h), { paper: '#f7f5ee', ink: '#16365f', band: '#c02c22', post: 0x8b9195 }, (h) => [1.5, h.hw + 0.55]);
     // Lanterns: they show the roll three times as large as it is.

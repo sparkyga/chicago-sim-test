@@ -83,10 +83,10 @@ const clean = () => !g.act && !R.on && !R.shift && !document.body.classList.cont
 {
   // Out at any beat, in every way.
   const ways = { E: () => s.tap('KeyE'), teleport: async () => { g.goTo(700, -900); for (let i = 0; i < 3000 && !g.settled; i++) { s.frame(); await pause(); } }, 'another act': () => { g.act = { update() {} }; g.act = null; }, 'the start over': () => g.leaveAct() }, bad = []; let n = 0;
-  const scene = () => s.stage.scene.children.length, fov = s.stage.camera.fov;
+  const scene = () => s.stage.scene.children.length, fov = s.stage.camera.fov, rooms = g.rooms.list.length;
   for (const [name, out] of Object.entries(ways)) for (const after of name === 'E' ? [0.05, 1.1, 2.4, 4.3, 6.8, 9.1, 11.7] : [0.6, 5.2, 8.3]) {
     await at(); R.begin(); const T = R.T + after; until(() => R.T >= T, 20); await out(); n++; s.stage.lens(); s.frame();
-    if (!clean() || Math.abs(s.stage.camera.fov - fov) > 8 || g.rooms.list?.some?.((r) => r.level === 0.82)) bad.push(`${name} after ${after} s`);
+    if (!clean() || Math.abs(s.stage.camera.fov - fov) > 8 || g.rooms.list.length !== rooms) bad.push(`${name} after ${after} s`);
   }
   t.ok(!bad.length, `${n} times out in the middle, nothing left behind ${bad.join('; ')}`); void scene;
 }
@@ -114,6 +114,18 @@ const clean = () => !g.act && !R.on && !R.shift && !document.body.classList.cont
   const go = (sec, runs) => { const T = R.T + sec; waits.length = 0; while (R.T < T && R.shift && !R.shift.over) { if (runs) clock.t += 1 / 60; step(); } return waits.length; };
   await at(); R.begin(); const well = go(12, true), once = go(1, false), again = go(6, true), n = R.shift.served, dead = go(20, false), more = R.shift.served - n; R.wait = wait; delete audio.on; delete audio.desk; R.patient = true;
   t.ok(!well && once === 1 && !again && dead === 1 && more >= 2, `the clock of the sound runs: ${well} breaks, stops for a second: ${once}, runs again: ${again}, never again: ${dead}, and ${more} more are served`); s.tap('KeyE');
+}
+{
+  // Whoever stands at the window is whose hot dog is on the counter, whatever happened before: a child there is the only sign that ketchup is allowed.
+  const line = async (name, spoil) => {
+    await at(); R.begin(); const c = R.shift, seen = new Set(), wrong = []; let kids = 0, n = 0;
+    until(() => { const b = c.now; if (b.job && !seen.has(b) && b.stop === undefined && R.T > b.at + 3.3 * b.beat) { seen.add(b); n++; const kid = b.job.red === 'kid', o = R.scene.crowd.front, near = HUT.local(o.p.x, o.p.y, o.p.z)[0] < 0.9; if (kid) kids++; if (o.kid !== kid || (kid && !near)) wrong.push(`dog ${b.n + 1}: ${kid ? 'a child' : 'nobody small'} was meant, ${o.kid ? 'a child' : 'a grown-up'} ${near ? 'is there' : 'is on the way'}`); } spoil(c); return c.over || c.served >= 32; }, 400);
+    s.tap('KeyE'); return [name, n, kids, wrong];
+  };
+  let did = 0; const calm = await line('nothing', () => {}); did = 0;
+  const red = await line('the bottle at dog 10 or so', (c) => { const b = c.now; if (!did && b.job?.red === 'and' && R.T > b.at + 3.45 * b.beat) { did = 1; c.press(b.at + 3.5 * b.beat + R.ear.late); } }); did = 0;
+  const menu = await line('a menu during a wrong one', (c) => { const b = c.now; if (!did && b.n === 12 && b.ok === null && R.T > b.at + 2.2 * b.beat) { did = 1; b.bad = 1; s.input.active = false; s.run(1); s.input.active = true; } });
+  t.ok([calm, red, menu].every(([, n, kids, wrong]) => n > 25 && kids > 0 && !wrong.length), `whoever is at the window is whose hot dog it is: ${[calm, red, menu].map(([name, n, kids, wrong]) => `${name}: ${n} dogs, ${kids} children${wrong.length ? `, wrong: ${wrong.slice(0, 3).join('; ')}` : ''}`).join(' | ')}`);
 }
 {
   // By day there is a hat only for those who can order, and an old save has no idea of any of this.

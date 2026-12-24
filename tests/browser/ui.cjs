@@ -26,7 +26,7 @@ const { open, suite } = require('./lib.cjs');
   await p.click('.spot .plain'); await p.keyboard.press('Escape'); await run(() => sim.advance(0.2));
   const way = await run(() => document.querySelector('.way').hidden ? null : document.querySelector('.way').textContent);
   r = await run(() => { hold(['KeyW'], 24); return { way: sim.game.waypoint, said: said() }; });
-  t.ok(/Test corner, \d+ ft/.test(way) && !r.way && /You are at Test corner/.test(r.said), `a waypoint shows "${way}" and clears on arrival`);
+  t.ok(/Test corner, \d+\sft/.test(way) && !r.way && /You are at Test corner/.test(r.said), `a waypoint shows "${way}" and clears on arrival`);
 
   // XP unlocks.
   r = await run(() => { said(); sim.game.progress.gain(1000, 'test'); return { said: said(), next: document.querySelector('.next').textContent }; });
@@ -99,11 +99,11 @@ const { open, suite } = require('./lib.cjs');
   await p.waitForFunction(() => window.sim && !document.querySelector('.go').disabled, null, { timeout: 150000 });
   t.ok(/not a complete code/.test(bad) && (await run(() => JSON.stringify([sim.store.data.xp, sim.store.data.look, sim.store.data.places]))) === keep, `a ${code.length}-letter code carries progress to another device, half a code does not`);
 
-  // A picture.
-  await run(() => { sim.paused = true; sim.play(); sim.advance(0.3); });
+  // K opens photo mode, and there it takes the picture. More about it in photo.cjs.
+  await run(() => { sim.paused = true; sim.play(); sim.advance(0.3); tap('KeyK'); sim.advance(0.1); });
   const [dl] = await Promise.all([p.waitForEvent('download'), run(() => tap('KeyK'))]);
-  const png = require('fs').readFileSync(await dl.path());
-  t.ok(/^chicago-20\d\d-\d\d-\d\d-\d{6}\.png$/.test(dl.suggestedFilename()) && png.length > 60000, `K saves a picture (${dl.suggestedFilename()}, ${Math.round(png.length / 1024)} KB)`);
+  const png = require('fs').readFileSync(await dl.path()); await p.waitForFunction(() => !sim.booth.busy); await p.keyboard.press('Escape');
+  t.ok(/^chicago-20\d\d-\d\d-\d\d-\d{6}\.png$/.test(dl.suggestedFilename()) && png.length > 60000 && (await run(() => !sim.booth.on && !sim.menu.isOpen)), `K twice saves a picture (${dl.suggestedFilename()}, ${Math.round(png.length / 1024)} KB)`);
 
   // Keys: menus toggle, hide interface, daylight.
   await run(() => { sim.paused = true; sim.play(); sim.advance(0.5); });

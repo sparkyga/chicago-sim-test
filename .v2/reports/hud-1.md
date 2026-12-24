@@ -17,7 +17,7 @@ g.pages.add({
 });
 ```
 
-- Usual ids and their places: overview 0, quests 10, games 20, races 30, finds 40, places 50, wildlife 60, locals 70, fishing 80, music 90. Others get 95.
+- Usual ids and their places: overview 0, quests 10, games 20, races 30, finds 40, places 50, wildlife 60, locals 70, fishing 80, music 90, messages 92. Others get 95.
 - `finds` is empty and hidden until something is put `into: 'finds'`. Several modules can do that; each gets its own heading there.
 - The heading is made from title and count. Content that begins with its own h2 or h3 keeps it.
 - `build` gets a desk `d`: `d.again()` builds the section again (scroll and focus stay), `d.show(x, z, label, placeId?)` opens the map with a card, `d.close()` goes back to the street.
@@ -28,7 +28,7 @@ g.pages.add({
 
 Same fields. `build(k)` gets the desk plus rows in the usual style: `k.toggle(key, name, note?)`, `k.pick(key, name, [[value, 'Label'], ...], note?)`, `k.slide(key, name, min, max, step, say, note?)`, `k.line(name, element, note?)`.
 `key` is a field of `Settings`; put it into the interface and `DEFAULTS` in `src/core/settings.ts`. Changes are saved, then `g.onSettings` (array of `(s) => void`) runs.
-Places: outside 0, sound 10, music 12, controls 20, picture 30, screen 40, races 50, others 95, progress 100.
+Places: outside 0, sound 10, music 12, controls 20, picture 30, screen 40, maps 42, races 50, others 95, progress 100.
 
 ## Maps: `g.marks.push({ id, title, pins?, line? })`
 

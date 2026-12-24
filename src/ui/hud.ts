@@ -7,7 +7,9 @@ import { button, el, noClick, press, show, text } from './dom';
 const KEY = '<svg viewBox="0 0 26 12" width="26" height="12" aria-hidden="true"><path d="M6 .9a5.1 5.1 0 1 0 4.7 7.1h4.1l1.3-1.4 1.4 1.4 1.4-1.4 1.4 1.4h2.2L25 5.6 22.9 4H10.7A5.1 5.1 0 0 0 6 .9zM5 4.3a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4z"/></svg>';
 
 export interface Task { text: string; keys: string[]; /** Words and buttons for a controller. */ pad?: [string, string[]]; i: number; n: number; p: number }
-export interface Where { street: string; block: string; area: string; place: string }
+export interface Where { street: string; block: string; grid: string; area: string; place: string }
+/** Something that was on the screen: when, who said it, and what. */
+export interface Told { at: number; who: string; text: string }
 /** The panel at the bottom right: a vehicle, or whatever a landmark is doing with the player. */
 export interface RideInfo { name: string; speed?: number; altitude?: number | null; capped?: boolean; note?: string; keys: Key[] }
 
@@ -45,8 +47,8 @@ export class Hud {
   private aim = el('div', 'dot');
   private keyLine = '';
   private sign = el('div', 'sign'); private street = el('b'); private block = el('span');
-  private area = el('div', 'area'); private place = el('div', 'placeline');
-  private way = el('div', 'way'); private wayI = el('i', 'dir'); private wayT = el('span');
+  private coord = el('div', 'coord'); private area = el('div', 'area'); private place = el('div', 'placeline');
+  private way = el('div', 'way'); private wayI = el('i', 'dir'); private wayT = el('b'); private wayN = el('span');
   private xp = el('div', 'xp'); private xpN = el('b'); private xpBar = el('i'); private xpNext = el('span', 'next'); private slots = el('span', 'slots'); private gains = el('div', 'gains');
   private task = el('div', 'task'); private taskKeys = el('span', 'tkeys'); private taskText = el('span', 'ttext'); private taskPips = el('span', 'pips'); private taskKey = '';
   private again: HTMLButtonElement;
@@ -55,7 +57,7 @@ export class Hud {
   private pad = false;
   setPad(on: boolean) { if (on === this.pad) return; this.pad = on; this.keyLine = this.taskKey = ''; this.hint.replaceChildren(...hints(on)); }
   name(code: string, name: string) { return this.pad ? PADS[code] ?? cap(name) : cap(name); }
-  /** Runs when a start button is pressed. True means begin at the beach. */
+  /** Runs when a start button is pressed. True means the second one: the beach, or where one was last. */
   onStart: (fresh: boolean) => void = () => {};
 
   constructor(host: HTMLElement) {
@@ -71,8 +73,8 @@ export class Hud {
     this.prompt.append(this.promptKey, this.promptText, this.promptBar);
     this.ride.append(el('div', 'row', this.rideName, this.rideSpeed, this.rideAlt), this.rideNote, this.rideKeys);
     this.sign.append(this.street, this.block);
-    this.way.append(this.wayI, this.wayT);
-    this.left.append(this.sign, this.area, this.place, this.way);
+    this.way.append(this.wayI, el('div', '', this.wayT, el('i', '', ', '), this.wayN));
+    this.left.append(this.sign, this.coord, this.area, this.place, this.way);
     for (let i = 0; i < 3; i++) { const k = el('i', 'slot'); k.innerHTML = KEY; this.slots.append(k); }
     this.xp.append(el('div', 'xprow', this.xpN, this.slots), el('div', 'bar', this.xpBar), this.xpNext);
     this.gains.setAttribute('role', 'status');
@@ -101,7 +103,7 @@ export class Hud {
     this.aim.classList.toggle('path', !!at);
     this.aim.style.left = at ? `${(50 + at[0] * 50).toFixed(2)}%` : ''; this.aim.style.top = at ? `${(50 - at[1] * 50).toFixed(2)}%` : '';
   }
-  ready(label = 'Start', again = false) { this.go.disabled = false; text(this.go, label); show(this.again, again); this.go.focus(); }
+  ready(label = 'Start', again = '') { this.go.disabled = false; text(this.go, label); if (again) text(this.again, again); show(this.again, !!again); this.go.focus(); }
   private failed = false;
   /** How much of the map has arrived, 0 to 1. Null while there is no connection. */
   loading(share: number | null) { if (this.go.disabled && !this.failed) text(this.go, share === null ? 'Waiting for a connection' : `Loading map, ${Math.min(99, Math.floor(share * 100))}%`); }
@@ -114,8 +116,13 @@ export class Hud {
   /** A line that stays while it is true. */
   message(t: string | null) { show(this.fixed, !!t); if (t) text(this.fixed, t); }
 
+  /** What was said lately, the newest last. The journal shows it. */
+  readonly told: Told[] = [];
+  private keep(who: string, t: string) { const l = this.told[this.told.length - 1]; if (l?.text === t && l.who === who) { l.at = Date.now(); return; } this.told.push({ at: Date.now(), who, text: t }); if (this.told.length > 60) this.told.shift(); }
+
   /** A line that goes away by itself. With `always` it shows even while the interface is hidden. */
   say(t: string, seconds = 3.6, always = false) {
+    this.keep('', t);
     const last = this.notes.lastElementChild as HTMLElement | null;
     if (last?.textContent === t) last.remove();
     this.waiting = this.waiting.filter((w) => w.n.textContent !== t);
@@ -139,8 +146,12 @@ export class Hud {
 
   /** Someone speaking. */
   line(who: string, t: string, seconds = 4) {
+    this.keep(who, t);
     this.put(el('div', 'note speech', el('b', '', who), t), seconds);
   }
+
+  /** Whoever was speaking is not any more: their lines go at once, to make room for what comes now. */
+  unsay() { this.waiting = this.waiting.filter((w) => !w.n.classList.contains('speech')); for (const e of [...this.notes.querySelectorAll('.speech')]) e.remove(); }
 
   /** What Backspace does: skip, stop, never mind. */
   skip = () => {};
@@ -178,19 +189,20 @@ export class Hud {
     if (line !== this.keyLine) { this.keyLine = line; this.rideKeys.replaceChildren(...r.keys.map((k) => el('span', '', el('kbd', '', this.name(k.code, k.name)), k.label))); }
   }
 
-  /** Street sign, neighborhood and place at the top left. */
+  /** Street sign, coordinates, neighborhood and place at the top left. */
   setWhere(w: Where) {
     show(this.sign, !!w.street);
     text(this.street, w.street); text(this.block, w.block);
+    text(this.coord, w.grid);
     text(this.area, w.area);
     show(this.place, !!w.place); text(this.place, w.place);
   }
 
-  /** Distance and direction to the waypoint; angle 0 is straight ahead, positive to the right. */
-  setWay(label: string | null, angle = 0) {
+  /** Name of the waypoint, what is left to it, such as "0.5 mi, 2 min", and its direction; angle 0 is straight ahead, positive to the right. */
+  setWay(label: string | null, left = '', angle = 0) {
     show(this.way, label !== null);
     if (label === null) return;
-    text(this.wayT, label);
+    text(this.wayT, label); text(this.wayN, left.replace(/ (?=[a-z])/g, '\u00a0')); // a number stays with its unit
     this.wayI.style.transform = `rotate(${angle.toFixed(2)}rad)`;
   }
 
@@ -204,6 +216,7 @@ export class Hud {
 
   /** "+50 XP" above the bar. */
   gain(n: number, why: string) {
+    this.keep('', `+${n} XP. ${why}`);
     const e = el('div', '', el('b', '', `+${n} XP`), why);
     this.gains.append(e);
     while (this.gains.children.length > 4) this.gains.firstElementChild!.remove();
@@ -229,7 +242,7 @@ export class Hud {
 
   /** Title card for a place. Several in a row wait their turn. A soft card is shorter and is dropped when others wait.
    *  `here` marks a card about where the player is right now. */
-  announce(big: string, small: string, xp = '', soft = false, here = false) { if (this.arriveQ.length < 4 && !(soft && (this.arriveQ.length || this.arriveT > 0))) this.arriveQ.push({ big, small, xp, soft, here }); }
+  announce(big: string, small: string, xp = '', soft = false, here = false) { if (!soft) this.keep('', [big, small, xp].filter(Boolean).join('. ').replace(/([.?!])\. /g, '$1 ')); if (this.arriveQ.length < 4 && !(soft && (this.arriveQ.length || this.arriveT > 0))) this.arriveQ.push({ big, small, xp, soft, here }); }
 
   /** A title that belongs to the small game that is on, such as the name of a hole: it does not wait, and goes with the game. */
   entitle(big: string, small: string) { this.arriveQ = [{ big, small, xp: '', soft: true, here: true, own: true }, ...this.arriveQ.filter((q) => !q.own)]; if (this.arriveT > 0) this.arriveT = Math.min(this.arriveT, 0.01); }
