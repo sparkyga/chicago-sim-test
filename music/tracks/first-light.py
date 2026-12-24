@@ -42,6 +42,9 @@ c.play(24, "e4:1 a4 c#5:3 b4:2 -:1 | a4:1.5 g#4:.5 f#4:3 e4:2 -:1 | g#4:2 e4:1 b
 s = t.part("strings", level=-8, a=2.2, d=3.0, hall=-4, spread=0.4, pan=0.1)
 s.play(16, "e3+b3:8 f#3+a3:8 e3+b3:8 f#3+a3:4 f#3+b3:4 e3+b3:8 f#3+a3:8 g#3+b3:4 a3+c#4:4 f#3+a3:4 f#3+b3:4", v=(.35, .5, .6, .6, .4))
 s.play(24, "b5:16 b5:4 c#6:4", v=(.3, .34, .24))
+# The light comes before the sun and stays a while after it.
+glow = t.part("glow", "strings", level=-14, a=3.0, d=4.5, mute=0.7, hall=-3, spread=0.4)
+glow.play(8, "a3+e4:8 b3+e4 a3+e4:12 b3+e4:4", v=(.2, .4)).play(32, "b3+e4:16 a3+e4:24", v=(.5, .2))
 g = t.part("glass", level=-12, rub=0.08, hall=-5, sky=-9, pan=0.25)
 g.play(8, "-:6 d6:8 e6:7 c#6:3 -:2 -:1 a5:5", v=(.32, .4))
 g.play(32, "-:6 e6:8 e6:9 b5:7 g#5:8", v=(.36, .22))

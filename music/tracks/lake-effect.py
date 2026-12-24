@@ -1,5 +1,5 @@
-"""Lake Effect. The first snow of the year. A tune that only falls, a piano under it that only climbs, like flakes and chimney smoke. A music box
-catches the end of every line. In the middle (bar 24) the city is muffled: a far choir, and one violin two floors up. Then the tune again, and flakes further and further apart."""
+"""Lake Effect. The first snow of the year. A tune that only falls, a piano under it that only climbs, like flakes and chimney smoke. In the rest
+after every line a music box remembers how it began. In the middle (bar 24) the city is muffled: a far choir, and one violin two floors up. Then the tune again, and flakes further and further apart."""
 from studio import *
 
 t = Track("Lake Effect", bpm=72, meter=3, key="Db major", seed=31, where="", hour="", sky="snow", days="firstsnow winter:.6 holidays:.6", doing="walk ride:.5 fish game:.4", line="Nobody has walked here yet")
@@ -33,15 +33,17 @@ d = t.part("tune", "felt", level=0, pedal=True, room=-15, hall=-7, pan=0.05)
 d.play(8, TUNE, v=(.42, .54, .44)).play(40, TUNE, v=(.48, .6, .42))
 d.play(58, "f5:2 eb5:1 | c5:3 | -:3 | -:3 | f5:2 eb5:1 | -:3 | -:3 | f5:3", v=(.4, .26))
 c.play(58, "f6:2 eb6:1 | c6:3 | -:3 | -:3 | f6:2 eb6:1 | -:3 | -:3 | f6:3", v=(.42, .26))
-m = t.part("musicbox", level=-4, hall=-4, sky=-9, pan=-0.35, spread=0.2)
-m.play(16, "-:3 | eb7:1 c7:1 -:1 | -:3 | bb6:1 ab6:1 -:1 | -:3 | db7:1 f7:1 -:1 | -:3 | bb6:1 -:2", v=.4, up=-12)
-m.play(40, "-:3 | eb7:1 c7:1 -:1 | -:3 | bb6:1 ab6:1 -:1 | -:3 | db7:1 f7:1 -:1 | -:3 | db7:1 bb6:1 -:1 | -:3 | eb7:1 c7:1 -:1 | -:3 | bb6:1 ab6:1 -:1 | -:3 | f7:1 db7:1 -:1 | -:3 | bb6:1 -:2", v=(.4, .46, .36), up=-12)
+m = t.part("musicbox", level=-9, hall=-4, sky=-9, pan=-0.35, spread=0.2)  # in the rest after every line, what the line began with, quickly
+for bar, what in ((11, "f6 eb6 c6"), (15, "eb6 db6 bb5"), (19, "f6 eb6 c6"), (23, "gb6 eb6 db6")):
+    for i, n in enumerate(what.split()):
+        for later, v_ in ((0, .40), (32, .44)):
+            m.note(bar + later, n, 1, v_ - .04 * i, beat=1.5 + i / 2)
 
-h = t.part("choir", level=-6, a=1.4, d=2.4, hall=-3, sky=-10, spread=0.4)
-h.play(24, "bb3+f4:6 bb3+gb4 c4+f4 db4+gb4 bb3+f4 a3+eb4 ab3+eb4 bb3+eb4", v=(.4, .56, .44))
+h = t.part("choir", level=-7, a=1.4, d=2.4, hall=-3, sky=-10, spread=0.4)
+h.play(24, "f4+bb4:6 gb4+bb4 f4+ab4 gb4+bb4 f4+bb4 eb4+a4 eb4+ab4 eb4+bb4", v=(.4, .56, .44))
 h.play(40, "ab3+f4:6 ab3+f4 bb3+f4 bb3+eb4 ab3+f4 ab3+f4 bb3+gb4 bb3+eb4", v=(.4, .46, .34))
-v = t.part("violin", level=-2, mute=0.8, press=0.25, hall=-2, sky=-10, pan=0.22, fx=[tone(("bell", 2400, -9, 0.6), ("high", 3600, -5, 0.6))])
-v.play(24, "db5:2 f5:1 | bb5:3 | -:1 ab5:1 gb5 | db5:2 -:1 | c5:2 f5:1 | ab5:3 | -:1 gb5:1 eb5 | bb4:2 -:1 | db5:2 f5:1 | bb5:2 db6:1 | eb6:3 | db6:1 a5 -:1 | ab5:3 | f5:2 eb5:1 | bb4:2 db5:1 | eb5:3", v=(.4, .62, .4))
+v = t.part("violin", level=-1, mute=0.6, press=0.25, hall=-2, sky=-10, pan=0.22)
+v.play(24, "db5:2 f5:1 | bb5:3 | -:1 ab5:1 gb5 | db5:2 -:1 | c5:2 f5:1 | ab5:3 | -:1 gb5:1 eb5 | bb4:2 -:1 | db5:2 f5:1 | bb5:2 db6:1 | eb6:3 | db6:1 a5 -:1 | ab5:3 | f5:2 eb5:1 | bb4:2 db5:1 | eb5:3", v=(.4, .62, .4), up=-12)
 g = t.part("glass", level=-11, rub=0.01, hall=-4, sky=-8, pan=0.4, spread=0.5)
 g.drops(2, 8, each=5, lo=77, hi=90, v=.3, long=4, grid=1).drops(57, 65, each=6, lo=77, hi=90, v=.28, long=4, grid=1)
 t.tail = 9

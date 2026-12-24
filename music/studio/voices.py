@@ -565,7 +565,7 @@ def trumpet(notes, r, far=0.6):
     return eq(x, ("bell", 1500, 5.0, 1.6), ("bell", 550, -4.0, 1.0), ("high", 3400, -9 * far))
 
 
-def bowed(notes, r, who, take=0, mute=0.35, press=0.4, vib=(5.3, 17, 0.35)):
+def bowed(notes, r, who, take=0, mute=0.35, press=0.4, vib=(5.3, 17, 0.35), fine=6.5):
     """One bowed string: the harder the bow the more of the edge, a grip that is never even, some hair on the string, and the box it all goes through."""
     p, g, v = phrase(notes, r, a=0.11, d=0.20, vib=vib, glide=0.032, dip=0.22, swell=0.42, wander=4.0)
     n, f0 = len(p), float(hz(np.mean([m for _, m, _, _ in notes])))
@@ -579,7 +579,7 @@ def bowed(notes, r, who, take=0, mute=0.35, press=0.4, vib=(5.3, 17, 0.35)):
         i, e = int(t0 * SR), np.arange(5000) / 500
         k = noise(5000, r, 250, 4500, 1) * np.exp(-e / 2.6) * np.minimum(1, e) * 0.10 * vv
         x[i:i + 5000] += k[:max(0, n - i)][:len(x[i:i + 5000])]
-    return fftconvolve(x, wood(who, take))[:n].astype(F)
+    return fftconvolve(x, wood(who, take, fine))[:n].astype(F)
 
 
 @voice("line", 36, 81, 57)
@@ -600,8 +600,9 @@ def lead(notes, r, glide=0.07, bright=0.35, warble=6):
 # ------------------------------------------------------------ later arrivals --
 @voice("line", 55, 100, 74)
 def violin(notes, r, mute=0.45, press=0.4):
-    """One violin, somebody practising two floors up."""
-    return bowed(notes, r, "violin", 0, mute, press, (5.6, 16, 0.3))
+    """One violin, somebody practising two floors up. `mute` is a real one, a clamp on the bridge: it takes the glare between 2 and 4 kHz away."""
+    x = bowed(notes, r, "violin", 6, mute, press, (5.6, 16, 0.3), 4.5)  # the sixth of twelve: the one without a hill where the ear is sorest
+    return eq(x, ("bell", 2450, -8 * mute, 0.6), ("high", 4200, -6 * mute, 0.6))
 
 
 @voice("note", 33, 96, 60)
