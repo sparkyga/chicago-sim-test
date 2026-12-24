@@ -245,19 +245,19 @@ One day, from the first light to the last train. Whoever has seen it knows how t
   - Where: The same place, the other side
   - Camera: long lens on a passer-by
   - What: the passer-by waves back without stopping
-- **505-dogs** · 1:20.0 · 1.5 s · camera C · 06-20 17:50
-  - Where: Belmont Harbor Dog Beach, Paula (798.7, -2809.3)
-  - Camera: at the height of a dog, sideways
-  - What: dogs run through the water toward the lens and past
-- **506-pigeons** · 1:21.5 · 1.5 s · camera C · 06-20 18:00
+- **506-pigeons** · 1:20.0 · 1.5 s · camera C · 06-20 18:00
   - Where: A square with pigeons (the fountain in Wicker Park, a station plaza)
   - Camera: low and still, the player runs into the picture
   - What: all the pigeons go up through the picture
-- **507-lions** · 1:23.0 · 1.5 s · camera C · 06-20 18:10
-  - Where: Lincoln Park Zoo, Lion House outside or another large animal (giraffe, gorilla, polar bear)
-  - Camera: slow past a head to the visitors behind
-  - What: an animal that does something: gets up, eats, turns its head
+- **505-dogs** · 1:21.5 · 1.5 s · camera C · 06-20 18:05
+  - Where: Lincoln Park Zoo, the Lion House yard
+  - Camera: close, from the side, evening sun and towers behind
+  - What: a lion gets up and roars
   - Caption: "The zoo is free"
+- **507-lions** · 1:23.0 · 1.5 s · camera C · 06-20 18:10
+  - Where: Lincoln Park Zoo, the giraffes
+  - Camera: slow past a head to the visitors behind
+  - What: a giraffe bows its long neck to the leaves
 - **508-pond** · 1:24.5 · 1.5 s · camera C · 06-20 18:15
   - Where: Flamingos or seals or swans at the zoo, city behind
   - Camera: low over the water

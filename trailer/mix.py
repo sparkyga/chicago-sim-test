@@ -26,7 +26,8 @@ from music import SR, band, db, limit, soft, write
 
 HERE = Path(__file__).resolve().parent
 IN, OUT = 0.03, 0.06  # seconds in which a shot fades in after its cut, and out after the next one
-FRONT = {"101": (0.4, 0), "102": (0.7, 0), "103": (0.8, 0), "104": (0.8, 0), **{str(k): (1.5, 2) for k in range(201, 210)}, "302": (1.3, 0)}  # by the number of a shot: how much louder the game, and how many dB the music gives way. At dawn all is quiet, on the beach the feet lead
+FRONT = {"101": (0.4, 0), "102": (0.7, 0), "103": (0.8, 0), "104": (0.8, 0), **{str(k): (1.5, 2) for k in range(201, 210)}, "302": (1.3, 0), "505": (1.7, 5)}  # by the number of a shot: how much louder the game, and how many dB the music gives way. At dawn all is quiet, on the beach the feet lead
+LONG = {"505": 0.5}  # the roar goes on for so many seconds over the next picture
 QUIET = [(138.6, 140.5), (173.5, 176.0)]  # nobody may be heard in the dark cinema, and on the phone only the phone, softly
 STEP = 480  # loudness is followed in steps of 10 ms
 DIP = {"408-platform": 3, "409-inside": 1.5, "305-hood": 1.5}  # trains have something to say for as long as one sees them, in dB. "dip" in the cut comes first
@@ -112,7 +113,7 @@ def place(cut, shots, music):
         if top < -65:
             notes.append((c, None, "nothing to hear"))
             continue
-        g, tail = db(min(14, want - top)) * c.get("gain", more), c.get("tail", OUT)
+        g, tail = db(min(14, want - top)) * c.get("gain", more), c.get("tail", LONG.get(c["shot"][:3], OUT))
         m = min(x.shape[1], k + int(tail * SR), game.shape[1] - i)
         game[:, i:i + m] += (band(x[:, :m], 80) * g * soft(m, IN, tail)).astype(np.float32)
         notes.append((c, top, f"{20 * np.log10(g):+.1f} dB" + (", OLDER THAN ITS clip" if old else "")))

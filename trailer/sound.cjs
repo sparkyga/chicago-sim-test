@@ -1,4 +1,4 @@
-// Makes the sound of all shots of the cut. The rig wrote down what the game wanted to hear and when (clips/<shot>.sound.json, or out/<shot>/sound.json).
+// Makes the sound of all shots of the cut. The rig wrote down what the game wanted to hear and when (clips/<shot>.sound.json, lists/<shot>.sound.json or out/<shot>/sound.json).
 // Here the game's own sound engine plays that into memory, picture by picture, and the result goes to out/sound/<shot>.wav. A shot that is not filmed yet
 // gets the sounds that foley.cjs has for it, and the backgrounds that run across the cuts are made too.
 //   node trailer/sound.cjs [--fetch] [shot id ...]          without ids: every shot. 60 is all that begin with 60. --fetch brings the lists of the cameras first
@@ -46,7 +46,7 @@ const dB = (v) => (v > 1e-6 ? `${(20 * Math.log10(v)).toFixed(1)} dB` : 'silent'
 
 /** All sounds of a shot, in the form of the rig: what the game wrote down, or else what foley.cjs says, and what it always adds. */
 function sounds(shot, start, seconds) {
-  const files = [path.join(CLIPS, `${shot}.sound.json`), path.join(OUT, shot, 'sound.json')], f = files.find((e) => fs.existsSync(e)), hand = (l) => (l ?? []).map(([t, ...e]) => [Math.round(t * FPS), ...e]);
+  const files = [path.join(CLIPS, `${shot}.sound.json`), path.join(__dirname, 'lists', `${shot}.sound.json`), path.join(OUT, shot, 'sound.json')], f = files.find((e) => fs.existsSync(e)), hand = (l) => (l ?? []).map(([t, ...e]) => [Math.round(t * FPS), ...e]);
   if (!f) return { log: hand(SHOTS[shot]), from: 'by hand' };
   // Backgrounds that already run across the cuts are not needed twice.
   const under = OVER.some((o) => o.start <= start + 0.1 && o.start + o.seconds >= start + seconds - 0.1), log = JSON.parse(fs.readFileSync(f, 'utf8')).filter((e) => !SKIP[shot]?.(e) && !(under && e[1] === 'loop' && ['city', 'breeze', 'crickets'].includes(e[2][0])));
@@ -56,8 +56,8 @@ function sounds(shot, start, seconds) {
 function fetch() {
   const git = (...a) => execFileSync('git', a, { cwd: __dirname, encoding: 'utf8', maxBuffer: 1 << 28 }); let n = 0;
   fs.mkdirSync(CLIPS, { recursive: true });
-  for (const c of 'abcd') { let names = []; try { git('fetch', '-q', 'origin', `claude/v2-film-${c}`); names = git('ls-tree', '--full-tree', '--name-only', 'FETCH_HEAD', 'trailer/clips/').split('\n').filter((f) => f.endsWith('.sound.json')); } catch { console.log(`nothing from camera ${c} yet`); }
-    for (const f of names) { fs.writeFileSync(path.join(CLIPS, path.basename(f)), git('show', `FETCH_HEAD:${f}`)); n++; } }
+  for (const c of 'abcd') { let names = []; try { git('fetch', '-q', 'origin', `+claude/v2-film-${c}:refs/remotes/origin/claude/v2-film-${c}`); names = git('ls-tree', '--full-tree', '--name-only', `origin/claude/v2-film-${c}`, 'trailer/clips/').split('\n').filter((f) => f.endsWith('.sound.json')); } catch { console.log(`nothing from camera ${c} yet`); }
+    for (const f of names) { fs.writeFileSync(path.join(CLIPS, path.basename(f)), git('show', `origin/claude/v2-film-${c}:${f}`)); n++; } }
   console.log(`${n} lists of sounds from the cameras`);
 }
 

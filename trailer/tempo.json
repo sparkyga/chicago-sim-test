@@ -1517,20 +1517,20 @@
    "what": "and back"
   },
   {
-   "at": 80.0,
-   "frame": 2400,
+   "at": 80.5,
+   "frame": 2415,
    "bar": 40,
-   "beat": 1.0,
-   "strength": 1,
-   "what": "dogs"
+   "beat": 2.0,
+   "strength": 2,
+   "what": "pigeons: a run upwards"
   },
   {
    "at": 81.5,
    "frame": 2445,
    "bar": 40,
    "beat": 4.0,
-   "strength": 2,
-   "what": "pigeons: a run upwards"
+   "strength": 1,
+   "what": "a lion, low; at 82.2 it roars and the music makes room"
   },
   {
    "at": 83.0,
@@ -1538,7 +1538,7 @@
    "bar": 41,
    "beat": 3.0,
    "strength": 1,
-   "what": "lions"
+   "what": "a giraffe"
   },
   {
    "at": 84.5,
@@ -1546,7 +1546,7 @@
    "bar": 42,
    "beat": 2.0,
    "strength": 1,
-   "what": "the pond"
+   "what": "flamingos"
   },
   {
    "at": 86.0,
@@ -1781,6 +1781,22 @@
    "what": "seaplane"
   },
   {
+   "at": 127.4,
+   "frame": 3822,
+   "bar": 63,
+   "beat": 3.8000000000000114,
+   "strength": 1,
+   "what": "a ring"
+  },
+  {
+   "at": 129.9,
+   "frame": 3897,
+   "bar": 64,
+   "beat": 4.800000000000011,
+   "strength": 1,
+   "what": "and the next"
+  },
+  {
    "at": 130.0,
    "frame": 3900,
    "bar": 65,
@@ -1797,10 +1813,10 @@
    "what": "the clock stops"
   },
   {
-   "at": 133.0,
-   "frame": 3990,
+   "at": 132.9,
+   "frame": 3987,
    "bar": 66,
-   "beat": 3.0,
+   "beat": 2.8000000000000114,
    "strength": 2,
    "what": "the medal lands"
   },
