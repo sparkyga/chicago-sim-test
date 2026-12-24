@@ -90,6 +90,8 @@ export class Atmosphere {
     uLid: { value: 0 }, uHigh: { value: 0 }, uCloudCol: { value: new THREE.Color() }, uCloudDark: { value: new THREE.Color() }, uMoonDir: { value: new THREE.Vector3() }, uMoonLit: { value: 1 }, uMoonSide: { value: 1 },
     uStars: { value: 0 }, uDrift: { value: new THREE.Vector2() }, uDisc: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3() }, uTown: { value: new THREE.Vector4() }, uBolt: { value: new THREE.Vector4(1, 0, 0, 0) },
   };
+  /** Where the drops hang: `seed` times the size of their box and what wind and time add, see the shader. One whose second seed is above 1 is not drawn. */
+  falling!: { seed: THREE.InstancedBufferAttribute; u: { uKind: { value: number }; uAmt: { value: number }; uBlown: { value: THREE.Vector2 } } };
   private dropU = { uKind: { value: 0 }, uAmt: { value: 0 }, uCam: { value: new THREE.Vector3() }, uCover: { value: 0 }, uTint: { value: new THREE.Color() }, uBlown: { value: new THREE.Vector2() } };
   private blown = 0;
   private col = Array.from({ length: 7 }, () => new THREE.Color());
@@ -168,7 +170,7 @@ export class Atmosphere {
     for (let i = 0; i < seed.length; i++) seed[i] = Math.random();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), 3));
     g.setIndex([0, 1, 2, 0, 2, 3]);
-    g.setAttribute('seed', new THREE.InstancedBufferAttribute(seed, 3));
+    g.setAttribute('seed', new THREE.InstancedBufferAttribute(seed, 3)); this.falling = { seed: g.getAttribute('seed') as THREE.InstancedBufferAttribute, u: this.dropU };
     this.drops = new THREE.Mesh(g, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, side: THREE.DoubleSide,
       uniforms: { uTime: U.uTime, uWind: U.uWind, uAux: U.uAux, uGrid: U.uGrid, uNight: U.uNight, ...PATCH, ...this.dropU } as never,
