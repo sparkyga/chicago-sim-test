@@ -219,9 +219,9 @@ export class Kit {
     const { root } = this, b = this.only === 'models' ? null : this.boards.mesh(), camera = this.g.stage.camera, view = this.g.stage.renderer.domElement, eye = new THREE.Vector3();
     /** How wide one metre at a distance of one metre is on the screen, in pixels. */
     const focal = (high = view.height || 1080) => (camera.projectionMatrix.elements[5] * high) / 2;
-    let body: Layered | null = null, signs: Layered | null = null; const bulks = new Set<Bulk>(), bulk = (m: THREE.Mesh) => { m.userData.still = true; const b = Bulk.of(this.g, m.material as THREE.Material); if (b) { b.take(m, root); bulks.add(b); } };
-    if (this.T.v) fold(this.S, this.T);
-    if (this.S.v) { const g = this.S.done(), sizes = sortBySize(g, this.S.whole, this.closed), m = hull(g), far = this.cast; root.add(m); bulk(m); body = new Layered(m, sizes.from); if (far <= 0) m.castShadow = false; else if (far < Infinity) this.each.push((_, d) => { m.castShadow = d < far; }); }
+    let body: Layered | null = null, signs: Layered | null = null; const bulks = new Set<Bulk>(), bulk = (m: THREE.Mesh, spare = false) => { m.userData.still = true; const b = Bulk.of(this.g, m.material as THREE.Material); if (b) { b.take(m, root, spare); bulks.add(b); } };
+    if (this.T.v) { fold(this.S, this.T); this.T.let(); }
+    if (this.S.v) { const g = this.S.done(), sizes = sortBySize(g, this.S.whole, this.closed), m = hull(g), far = this.cast; this.S.let(); root.add(m); bulk(m, true); body = new Layered(m, sizes.from); if (far <= 0) m.castShadow = false; else if (far < Infinity) this.each.push((_, d) => { m.castShadow = d < far; }); }
     // Signs are painted a little at a time while the player is still on the way, and at once when he is near one of them or on a jump.
     const P = this.g.player, close = () => this.boards.near(P.x - this.x, P.z - this.z, 90);
     if (b) { let done = false; root.add(b.mesh); signs = new Layered(b.mesh, b.from, SIGN_PX); this.each.unshift((dt) => { if (!done) done = b.paint(!this.g.settled || close() ? Infinity : Math.max(3, dt * 250)); if (done) b.mesh.visible = signs!.see(eye, focal()); }); }

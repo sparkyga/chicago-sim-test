@@ -150,6 +150,8 @@ export class Station {
     }
   }
   private stuck = false;
+  /** Let go of a shell that was made ahead and never put up, with its sheet of signs: the player went another way. */
+  forget() { this.job = this.made = null; }
 
   /** The shell, piece by piece. Gives true when the next piece needs the ground. */
   private *steps(): Generator<boolean, Built> {

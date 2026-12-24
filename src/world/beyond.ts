@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { blockMaterial, carPoints, lampPoints, landMaterial, rowMaterial, setPlan, spanMaterial } from '../render/beyond';
 import { U } from '../render/materials';
-import type { BeyondTile, PlanGeo, RowGeo } from './build/beyond';
+import { sheet, type BeyondTile, type PlanGeo, type RowGeo } from './build/beyond';
 import type { BoxGeo } from './build/buildings';
 import type { World } from './world';
 
@@ -99,7 +99,8 @@ export class Beyond {
   }
 
   private ground(p: PlanGeo) {
-    setPlan(p.near, p.far);
+    const { cls } = p;
+    setPlan(p.near, p.far, (s) => { const near = s === p.near; return sheet(near ? cls.near : cls.far, s.of[0], s.of[1], s.box, s.of[2]).px; });
     // The ground in four quarters. It has few triangles, and one looks at two or three of the quarters at a time.
     for (const L of [0, 1, 2, 3].map((q) => p.land.filter((g) => (g.x > 0 ? 1 : 0) + (g.z > 0 ? 2 : 0) === q)).filter((l) => l.length)) {
       const n = L.reduce((s, g) => s + g.cls.length, 0), pos = new Float32Array(n * 3), nrm = new Int8Array(n * 4), cls = new Uint8Array(n), idx = new Uint32Array(L.reduce((s, g) => s + g.idx.length, 0)), q = new THREE.BufferGeometry(); let v = 0, o = 0;

@@ -47,7 +47,7 @@ export function trains(g: Game) {
   let arrived: Station | null = null, next: Station | null = null, look = 0;
   g.each.push((dt) => {
     // Build the next station on the way there, a little per frame.
-    if ((look -= dt) <= 0) { const P = g.player, far = (s: Station) => Math.hypot(s.plan.x - P.x, s.plan.z - P.z); look = 0.7; next = stations.filter((s) => far(s) < 1100 && !g.sites.live.has(`station:${s.plan.id}`)).sort((a, b) => far(a) - far(b))[0] ?? null; }
+    if ((look -= dt) <= 0) { const P = g.player, far = (s: Station) => Math.hypot(s.plan.x - P.x, s.plan.z - P.z); look = 0.7; next = stations.filter((s) => far(s) < 1100 && !g.sites.live.has(`station:${s.plan.id}`)).sort((a, b) => far(a) - far(b))[0] ?? null; for (const s of stations) if (far(s) > 1150) s.forget(); }
     next?.work(2, !!g.world.chunkAt(next.plan.x, next.plan.z));
     // Until the first ride, say once per visit where the stairs are.
     if (arrived && g.settled) { if (!g.store.data.quests.lride) g.hud.say(arrived.plan.gates ? 'The stairs to the trains are inside, past the gates' : 'The stairs to the trains are right beside the station house', 6); arrived = null; }
