@@ -33,9 +33,9 @@ Branch `claude/v2-race`. The interface for other builders is in `race-1.md` and 
 
 ## Tested
 
-- Data 7/7. All 34 headless suites, among them `races` 52/52 and `courses` 24/24 (new: the bot drives all eleven courses to the fourth medal in the whole game, 0 gates missed). `fishing` failed once ("nothing left lying about") in the full run and passed the four times it was repeated, so look out for it.
+- Data 7/7. All 39 headless suites, among them `races` 52/52 and `courses` 24/24 (new: the bot drives all eleven courses to the fourth medal in the whole game, 0 gates missed). Two checks of others are touchy: `fishing` ("nothing left lying about") failed once and passed in all six runs since, `kit` ("takes 7.5 µs a time") failed once on a busy machine and passed twice on a quiet one.
 - Browser, all passed: `races` (new, 26: two thumbs both ways, a controller, every card on four phone sizes, the ghost by noon, evening and night, the dry cockpit; the last two fail with the old faults put back), `phone` 47, `ui` 25, `fit` 23, `ride` 21, `jobs` 15, `start` 15, `rides` 10, `pad` 9, `sound` 8, `places` 5, `stream` 4.
-- `figures` 5/6 fails in the same way on the common branch ("2352 triangles").
+- `figures` 5/6 failed in the same way on the common branch as it was at `aba3ecb` ("2352 triangles").
 - The same keys give the same time at 30, 60 and 144 frames per second. A race adds 10 to 19 draw calls and at most 41,000 triangles. 25 restarts and 12 new races leave nothing in memory.
 - Trial merges. With `v2-plane`: `airraces` 44/44, `plane` 46/46, `races`, `courses`; the ghost and its ribbon work in the air as they are. With `v2-free`: `races`, `courses`, `slips`.
 
@@ -51,6 +51,6 @@ Branch `claude/v2-race`. The interface for other builders is in `race-1.md` and 
 ## For whoever merges
 
 - **Please merge `v2-free` together with this branch**, or the harbor is a trap in between.
-- `v2-free`: `boats.ts` take race; `game.ts` both, `this.act?.update(dt)` before `wayOutOfWater`; in `status()` race's line for `act` and free's line for `!v`.
-- `v2-plane`: in `race.ts`, `ghost.ts`, `panel.ts` only imports and one line clash: keep both, `show(this.top, false)` from plane and the `gold` class from race. `garage.ts`: both constructors, `if (!v?.flight)` before race's line for the water noise. `vehicles.ts`: plane's line with `this.flight` first, then race's rider.
+- `v2-free` (tried at `093c7b7`) clashes in three files. `boats.ts`: take race. `game.ts`: both, `this.act?.update(dt)` before `wayOutOfWater`; in `status()` race's line for `act` and free's line for `!v`. `tests/sim/scenes.mjs`: take the common one.
+- `v2-plane` (tried at `93305a4`) has merged this branch already. What is left: three lines in `game.ts`, where plane's contain race's, and the list in `landmarks/index.ts` (`…, courts, volley, lawn, races, seaplanes`).
 - After a change to boats or a course: `docs/building.md` has the order of work.
