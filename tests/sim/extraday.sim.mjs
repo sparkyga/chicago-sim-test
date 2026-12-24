@@ -41,6 +41,6 @@ const evening = async (seconds) => { await inside(BOOTH.x - 1.4, BOOTH.z, 1, 0);
   await evening(); await answer(1); await inside(MID, 17); s.tap('KeyE'); s.run(30, null, 1 / 30); t.ok(house.show.bill === null && house.show.film > 0 && G.quests.has('movie'), 'the goat still runs, for whoever asks for it'); s.tap('KeyE'); s.run(0.5);
   await lot(); t.ok(!now.premiere, 'the reel is put away'); const was = store.data.film; await hire(); await play(() => ({})); s.run(0.5); t.ok(store.data.film === was && !G.question.root.hidden, 'the second film: which one?'); await answer(1); await pause(5); t.ok(store.data.film !== was && !!unpack(store.data.film), 'the new one'); await lot(); await hire(); const two = store.data.film; await play((R) => ({ right: R.id === 'house' && R.z < 0.88 })); s.run(0.5); await answer(2); await pause(5); t.ok(store.data.film === two, 'or the old one');
 }
-{ store.data.film = JSON.stringify({ v: 0 }); await evening(); t.ok(s.said.some((l) => /laboratory/.test(typeof l === 'string' ? l : JSON.stringify(l))), 'a film of another time is at the laboratory'); store.data.film = ''; }
+{ store.data.film = JSON.stringify({ v: 0 }); await evening(); t.ok(s.said.some((l) => /The print is at the lab\b/.test(typeof l === 'string' ? l : JSON.stringify(l))), 'a film of another time is at the lab'); store.data.film = ''; }
 t.ok(store.data.counts.old === 2, 'nothing else in the save has changed');
 t.done();
