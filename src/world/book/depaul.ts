@@ -63,4 +63,6 @@ export const depaul: Page[] = [
   { at: [-144, -868], what: '2519 N Lincoln: tan plaster in steps with terraces over a floor of brick', kind: 'modern', floors: 4, wall: 0xbba98a, round: true, trim: 'brown', frame: 'brown', win: 'wide', head: 'none', top: 'coping', shop: true },
   { at: [-203, -1386], what: 'Holy Covenant Church, 925 W Diversey: red brick, a corner tower, a low steep roof, a painted wall on Wilton', kind: 'church', arch: 'pointed', high: 11, wall: 0x87493c, round: true, made: true },
   { at: [80, -650], what: 'The Porter, 2411 N Lincoln, 2023: five storeys of orange red brick in a triangle; newer than the survey, which has 8.5 metres', kind: 'modern', wall: 0x91503c, round: true, flat: true, made: true },
+  { at: [40, -628], what: '2400 N Lincoln, at Fullerton: two storeys of brown brick, a small house on the roof at the point', kind: 'store', wall: 0x6d5241, flat: true, made: true },
+  { at: [126, -653], what: '750 W Fullerton, at Halsted: two storeys of red brown brick, a band of stone, wide shop windows', kind: 'store', floors: 2, wall: 0x7f4c3a, round: true, trim: 'limestone', frame: 'black', win: 'pair', head: 'none', top: 'coping', edge: 'band', marks: ['belt'], shop: true, bay: 'none', flat: true },
 ];

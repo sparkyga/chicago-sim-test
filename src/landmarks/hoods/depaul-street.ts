@@ -141,3 +141,12 @@ export function family(k: Kit) {
   // The brick room before the house with a terrace on it, and the roof over the door at the south end.
   { const [a, b] = o(-336.6, -1222); p.box(a, 2.1, b, 4.2, 4.4, 30, br, B, 'b'); p.frame(a + 2.1, 0, b, 0); bays(D, 30, 6, [{ y: 0.5, w: 3.6, h: 3, cols: 3, rows: 2, frame: blk, glass: 0x3f5560, lit: 0.8, sill: false }]); D.box(-0.1, 4.75, 0, 0.06, 0.9, 30, 0x7f99a2, M.GLASS); p.frame(); const [c, d] = o(-331.8, -1190); D.box(c, 3.5, d, 4.6, 0.2, 12, 0xe3e4e1); for (const e of [-5, 5]) p.box(c + 1.8, 1.7, d + e, 0.5, 3.6, 0.5, br, B, 'b'); }
 }
+
+/** The corner of Lincoln and Fullerton west of The Porter, 2400 N Lincoln, seen in the same picture: two storeys of brown brick, a dark cornice, and on its roof at the point a small brick house of its own. */
+export function point(k: Kit) {
+  const br = 0x6d5241, y = k.ground(78, -615), H = 8, { p } = body(k, { ring: [[16.51, -638.96], [17.24, -614.27], [74.09, -615.49], [75.33, -617.93], [33.58, -657.12]], y, h: H, wall: br, parapet: 0.6, coping: 0xa08a6a }, (S, l, i) => {
+    brick(S, l, H, br); course(S, H - 0.55, l, 0.45, 0x2f3a36, 0.35); course(S, 3.9, l, 0.24, LIMB, 0.08); if (l < 4) { light(S, 0.1, 0, 1.6, 3, { cols: 1, rows: 1, frame: blk, glass: 0x4c4a42, lit: 1, sill: false }); light(S, 4.7, 0, 1.4, 1.8, { trim: LIMB, head: 0.4 }); return; }
+    bays(S, l, Math.round(l / 5.4), [{ y: 0.6, w: 4.2, h: 2.8, cols: 3, rows: 1, lit: 0.9, frame: blk, glass: 0x4c5a5a, trim: LIMB }, { y: 4.7, w: 1.25, h: 1.8, at: [-1.2, 1.2], frame: blk, glass: 0x5a6266, trim: LIMB, head: 0.4 }], { seed: i });
+  });
+  const [u, , v] = p.frame().local(70.9, 0, -617.9), D = p.draw; p.box(u, H + 1.1, v, 3.6, 3.4, 3.4, 0x7d4f3f, B, 'b'); D.box(u, H + 2.8, v, 4.2, 0.4, 4, 0x2f3a36); D.box(u, H + 3.1, v, 3.8, 0.3, 3.6, 0xa08a6a, CUT);
+}
