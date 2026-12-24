@@ -1,6 +1,6 @@
 # Lincoln Park south of Fullerton, from Halsted Street to the big park
 
-Files: `src/world/book/lincolneast.ts`, `src/landmarks/hoods/lincolneast.ts` and `lincolneast-*.ts`. Pictures: `hood-lincolneast-1.jpg`, `hood-lincolneast-2.jpg`.
+Files: `src/world/book/lincolneast.ts`, `src/landmarks/hoods/lincolneast.ts` and `lincolneast-*.ts`. Pictures: `hood-lincolneast-1.jpg`, `hood-lincolneast-2.jpg`; second round: `hood-lincolneast-3.jpg` (638-642 and 441-447 W Belden, 2013-2019 N Sedgwick, 601-607 W Fullerton, 1848-1854 N Howe, 1921-1929 N Sedgwick).
 
 Scores are my own, 0 to 10, for the likeness with the photo from the street. "Before" is what the rules drew.
 
@@ -58,6 +58,6 @@ Scores are my own, 0 to 10, for the likeness with the photo from the street. "Be
 
 ## Checks
 
-- On the last merge with the common branch: `book` 4/4, the data tests 15/15. `houses` 3/4: it names walls beside hand-made pieces in other parts, none in this one. `fronts` 7/8: the jumps to mercury, musicbox and terracotta do not end where they should; the common branch without this part fails on the same three.
+- After the last merge with the common branch, on the final state: tsc clean, `book` 4/4, the data tests 15/15, `fronts` 9/9. `houses` 3/4: it names about 22 spots beside hand-made pieces, all in other parts, none in this one. The map-wide sweep was not run again in the second round, which added pages only.
 - `tests/tools/sweep.mjs` over the whole map, phases scan, flood, try and sum, before the last small pieces (eaves of the Shakespeare, gate of the Brighton): 17 places without a way out, all of them in enclosures. The phase `gaps` was not run.
 - Triangles close by, in a picture 720 pixels high: palace 5,900, St. Paul's 5,400, playground 7,000, Reebie 4,800; College of Education 4,700; two are over the budget of 6,000: the high school with 9,600 (it had 13,500) and the Cobden with 6,700.
