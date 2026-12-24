@@ -38,6 +38,7 @@ export function goldcoast(g: Game) {
     ['gc-state1356', 1744, 1386, 230, T.state1356, T.state1364, T.state1350],
   ]);
   clear(g, 1620.3, 1236.7, 2, { trees: false, furniture: false, buildings: true }); // 1438 Dearborn, the same with its porch
+  for (const [x, z] of [[1742.9, 1271.7], [1740.5, 1259.5], [1744.5, 1389.5], [1660.8, 1092.4], [1660.5, 1118.5], [1669.7, 1466.7], [1669.7, 1483.7], [1627.8, 1101.8], [1640.5, 1691.5], [1846.5, 1583.5], [1868.5, 1670.5], [1864.5, 1532.5]]) clear(g, x, z, 0.8, { furniture: false }); // trees that stood in front steps
   g.world.clearing([[1671, 1649], [1678, 1649], [1678, 1671], [1671, 1671]], { furniture: false, cars: false }); // a fir that hid the row of three
   quarter(g, 'gc-dearborn', 1652, 1300, [
     ['gc-dearborn1527', 1662, 1100, 230, D.dearborn1527, D.dearborn1525, D.dearborn1523, D.dearborn1519, D.dearborn1517, D.dearborn1515],
@@ -63,6 +64,7 @@ export function goldcoast(g: Game) {
   quarter(g, 'gc-rows2', 1910, 1985, [
     ['gc-bellevue', 1896, 2028, 230, R.bellevue24, R.bellevue28, R.bellevue32, R.bellevue34],
     ['gc-fortnightly', 2068, 2025, 230, R.fortnightly],
+    ['gc-waller', 1650, 2106, 230, Y.waller],
     ['gc-cedar', 1945, 1940, 230, R.cedar30, R.cedar42],
   ]);
   group(g, 'gc-astor1210', 1904, 1758, 260, astor1210);

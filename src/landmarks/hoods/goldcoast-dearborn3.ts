@@ -21,4 +21,16 @@ export function dearborn1320(k: Kit) {
   // 1324: yellow painted brick, a full bay at the right, white sashes of many panes under stone caps.
   { const st = 0xd2bd84, hi = 0xc9b88c, wh = 0xe2dece, f = front(k, [[1635.53, 1497.82], [1635.56, 1495.22], [1636.48, 1493.86], [1636.35, 1491.88], [1635.44, 1490.66]], 11.4, [[11.4, st, B]], 6.3), P = f.panels, q = P[0], o: W = { cols: 3, rows: [0.33, 0.66], frame: wh, trim: hi, head: 0.26, key: true }; q.door(1.3, 0.9, 1.2, 2.8, DK, { ring: 0.24, trim: hi }).grid([1.3], [[4.9, 2.0], [8.0, 1.8]], 1.3, o); q.stoop(1.3, 1.7, 0.9, { color: hi }); for (const i of [1, 2, 3]) P[i].grid([P[i].l / 2], [[1.3, 2.4], [4.9, 2.0], [8.0, 1.8]], Math.min(1.25, P[i].l * 0.62), { ...o, iron: false }); f.course(0.8, 1.05, 0.08, hi); f.cornice(10.4, 0.6, 0.35, hi, 0.35); f.course(11.1, 11.4, 0.1, hi); f.done(); }
 }
-
+/** 1012 North Dearborn Street, the William Waller house of 1876, now the Palette and Chisel, after a photo. */
+export function waller(k: Kit) {
+  const st = 0xb8a684, hi = 0xc6b591, br = 0x937a6b, wd = 0xb8a08c, f = front(k, [[1648.78, 2113.17], [1648.55, 2105.25], [1650.4, 2103.58], [1650.42, 2101.45], [1648.44, 2099.91], [1648.45, 2099.15]], 11.7, [[1.7, hi, CUT], [11.7, st, CUT]], 5.4), P = f.panels, q = P[0], L = q.l, u = 6.2, o: W = { arch: 'seg', trim: hi, ring: 0.2, frame: wd };
+  q.win(2.6, 2.0, 2.0, 3.2, { ...o, cols: 2, key: true }).win(2.6, 6.8, 1.9, 2.2, { ...o, cols: 2, key: true }).door(u, 1.8, 1.7, 3.6, 0x2b2320, { arch: 'seg', ring: 0.26, trim: hi, leaves: 2, key: true }).win(u, 6.8, 1.25, 2.2, { ...o, key: true }).stoop(u, 2.3, 1.8, { color: 0xa8a294 });
+  for (const i of [1, 2, 3]) { const w = Math.min(0.98, P[i].l * 0.46); P[i].win(P[i].l / 2, 2.0, w, 3.2, { ...o, key: true }).win(P[i].l / 2, 6.8, w, 2.2, { ...o, key: true }); }
+  // Cut stone: deep joints on the wall, smooth blocks at the corner and beside the door.
+  for (let y = 2.1; y < 9.6; y += 0.52) if (y < 5.5 || y > 6.9) for (const [a, b] of [[0.35, 1.25], [3.95, 4.9]]) q.box((a + b) / 2, y, b - a, 0.05, 0.02, 0x9a8560, CUT);
+  q.pilaster(0.2, 1.7, 9.8, 0.36, hi, 0.08).pilaster(5.0, 1.7, 9.8, 0.2, hi, 0.08).pilaster(L - 0.2, 1.7, 9.8, 0.3, hi, 0.08);
+  f.course(1.6, 1.82, 0.1, hi); f.course(6.25, 6.6, 0.12, hi); f.course(9.75, 9.95, 0.1, br); f.cornice(11.05, 0.65, 0.75, br, 0.4);
+  // Small windows under the roof between pairs of long scrolled brackets.
+  for (const [w, us, at] of [[q, [0.3, 4.6, L - 0.45], [2.6, u]], [P[1], [0.2, P[1].l - 0.2], [P[1].l / 2]], [P[2], [0.15, P[2].l - 0.15], [P[2].l / 2]], [P[3], [0.2, P[3].l - 0.2], [P[3].l / 2]]] as const) { for (const v of us) for (const e of w === q ? [-0.16, 0.16] : [0]) { w.box(v + e, 10.3, 0.17, 0.8, 0.5, br); w.box(v + e, 9.7, 0.17, 0.65, 0.24, br); } for (const v of at) w.win(v, 10.25, Math.min(0.9, w.l * 0.42), 0.55, { rows: [], trim: br, frame: br, sill: false }); }
+  f.done();
+}
