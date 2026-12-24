@@ -233,7 +233,7 @@ class Swing {
         const R = g.avatar.root, [sx, sy, sz] = this.at();
         R.position.set(sx, sy, sz); R.rotation.set(0, face + Math.PI / 2, dir * this.q);
         const f = legs;
-        g.avatar.update(dt, 'ride', 0, { pose: { hip: [0.01, 0.09, 0], lean: -0.2 * f - 0.05, look: 0.1, hands: [[0.01, 0.52, 0.25], [0.01, 0.52, -0.25]], bar: [[0, 1, 0], [0, 1, 0]], seat: true, feet: [[0.5 + 0.2 * f, -0.2 + 0.18 * f, 0.09], [0.48 + 0.2 * f, -0.2 + 0.18 * f, -0.09]], toe: [0.3 * f, 0.3 * f], bend: [[-0.6, -1, 0.5], [-0.6, -1, -0.5]] } });
+        g.avatar.update(dt, 'ride', 0, { pose: { hip: [0.01, 0.09, 0], lean: -0.2 * f - 0.05, look: 0.1, hands: [[0.01, 0.31, 0.25], [0.01, 0.31, -0.25]], bar: [[0, 1, 0], [0, 1, 0]], seat: true, feet: [[0.5 + 0.2 * f, -0.2 + 0.18 * f, 0.09], [0.48 + 0.2 * f, -0.2 + 0.18 * f, -0.09]], toe: [0.3 * f, 0.3 * f], bend: [[-1, -0.35, 0.35], [-1, -0.35, -0.35]] } });
       },
       cancel: free,
     };

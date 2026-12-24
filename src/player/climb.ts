@@ -165,19 +165,21 @@ export function follow(c: Climb): V3 {
   const { t, from: [x0, y0, z0], to: [x1, y1, z1], edge: [mx, top, mz], dir: [ex, ez], hold } = c;
   // Along the way across: how far each point lies before (negative) or behind the edge.
   const cx = mx - ex * (R + 0.02), cz = mz - ez * (R + 0.02), h = (a: number, b: number) => (t > a - 0.08 && t < b + 0.1 ? Math.min(1, (t - a + 0.08) / 0.08, (b + 0.1 - t) / 0.1) : 0);
+  /** A hand: it takes its time to come down again, or it would be there within three pictures. */
+  const palm = (a: number, b: number) => (t > a - 0.08 ? Math.min(1, (t - a + 0.08) / 0.08, 1 - part(t, b, Math.min(1, b + 0.36))) : 0);
   if (c.kind === 'vault') {
     const k = t, up = Math.max(top - 0.42, y0 + 0.15), q = k < 0.5 ? mix(y0, up, Math.sin(k * Math.PI)) : mix(y1, up, Math.sin(k * Math.PI));
-    hold[c.side > 0 ? 1 : 0] = h(0.16, 0.62); hold[c.side > 0 ? 0 : 1] = 0; hold[2] = hold[3] = 0;
+    hold[c.side > 0 ? 1 : 0] = palm(0.16, 0.6); hold[c.side > 0 ? 0 : 1] = 0; hold[2] = hold[3] = 0;
     return [mix(x0, x1, k), q, mix(z0, z1, k)];
   }
   if (c.kind === 'step') {
-    hold[0] = hold[1] = h(0.05, 0.55); hold[2] = h(0.2, 1); hold[3] = 0;
+    hold[0] = hold[1] = palm(0.05, 0.52); hold[2] = h(0.2, 1); hold[3] = 0;
     const a = part(t, 0, 0.35), b = part(t, 0.3, 1);
     return [mix(mix(x0, cx, a), x1, b), mix(y0, y1, part(t, 0.02, 0.8)), mix(mix(z0, cz, a), z1, b)];
   }
   // First the hands find the edge, then the arms pull, then a knee comes over it.
   const hang = Math.max(y0, top - HANG), chest = top - 0.62, grab = 0.16, pull = c.kind === 'over' ? 0.5 : 0.7;
-  hold[0] = hold[1] = c.kind === 'over' ? h(0.1, 0.74) : h(0.1, 0.84); hold[2] = hold[3] = h(0.14, pull - 0.12);
+  hold[0] = hold[1] = c.kind === 'over' ? palm(0.1, 0.7) : palm(0.1, 0.72); hold[2] = hold[3] = h(0.14, pull - 0.12);
   const a = part(t, 0, grab), up = mix(mix(y0, hang, a), chest, part(t, grab * 0.7, pull)), x = mix(x0, cx, a), z = mix(z0, cz, a);
   if (c.kind === 'over') {
     const on = top - 0.3, b = part(t, pull - 0.06, 0.8), d = part(t, 0.7, 1);

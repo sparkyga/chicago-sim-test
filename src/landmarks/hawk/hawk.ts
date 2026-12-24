@@ -326,8 +326,8 @@ export class Hawk {
     }
     if (R.phase === 'throw' || (this.first && R.phase === 'mine')) { const e = this.first && R.phase === 'mine' ? 1 : 0; glove_(0.26 + 0.18 * e, 1.12 + 0.12 * e, -0.08 + 0.04 * e, 1, 0.6); other(0.27 + 0.17 * e, 1.14 + 0.13 * e, 0.05 + 0.03 * e, 1, 0.6); return; }
     // In to the chest, a look into it, then up with the ball for everybody to see.
-    const k = soft(0, 0.24, t), h = soft(0.36, 0.62, t); glove_(0.26 - 0.04 * h, 1.78 - 0.62 * k - 0.08 * h, -0.06 - 0.14 * h, 1, 0.5);
-    other(0.27 - 0.17 * h, 1.60 - 0.42 * k + 0.78 * h, 0.10 + 0.15 * h, 1, 0.6); head(b, -0.25 * h, 0.4 * k - 0.8 * h);
+    const k = soft(0, 0.24, t), h = soft(0.36, 0.78, t), out = sin(PI * h); // the hand goes up in front of the shoulder, not through the face glove_(0.26 - 0.04 * h, 1.78 - 0.62 * k - 0.08 * h, -0.06 - 0.14 * h, 1, 0.5);
+    other(0.27 - 0.17 * h + 0.22 * out, 1.60 - 0.42 * k + 0.78 * h, 0.10 + 0.15 * h + 0.12 * out, 1, 0.6); head(b, -0.25 * h, 0.4 * k - 0.8 * h);
   }
 
   /** The regulars, and the six at the rail. */
