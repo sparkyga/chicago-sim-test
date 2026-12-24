@@ -9,7 +9,7 @@ import type { Land } from './land';
 import { clamp, Critter, dice, gain, heading, smooth, turnBy } from './moves';
 
 /** Somebody on foot, as the street keeps them. */
-export interface Owner { p: Person; vx: number; vz: number; /** Their size, before the distance makes them smaller. */ scale?: number }
+export interface Owner { p: Person; vx: number; vz: number; /** Their size, before the distance makes them smaller. */ scale?: number; /** Somebody who walks at their left. */ mate?: Person | null; /** On an errand: through a door, on a bench, at the bus stop. */ way?: number[] | null }
 /** What a dog has in mind. heel: beside its person. ahead: pulls. sniff: stays with a smell until the leash calls. wait: its person stands. greet: goes to see the player. shy: behind its person. */
 type Mind = 'heel' | 'ahead' | 'sniff' | 'wait' | 'greet' | 'shy';
 
@@ -48,13 +48,13 @@ export class Dogs {
   /** `most`: no more dogs than this. `prey`: the closest squirrel or bird to a place, if one is near. */
   update(s: Scene, folk: readonly Owner[], most: number, prey: (x: number, z: number, r: number) => { x: number; z: number } | null) {
     this.now = s.now; let n = 0; for (const d of this.all) if (!d.post) n++;
-    for (const f of folk) if (!this.known.has(f)) { this.known.add(f); if (n < most && !(f.p.folk.wear & (WEAR.bag | WEAR.tray)) && (f.p.phase * 13.713) % 1 < (this.land.cls(f.p.x, f.p.z) === C.PATH ? 0.4 : 0.2)) { this.all.push(this.join(f)); n++; } } // more of them in the parks
+    for (const f of folk) if (!this.known.has(f)) { this.known.add(f); if (n < most && !f.way && !(f.p.folk.wear & (WEAR.bag | WEAR.tray)) && (f.p.phase * 13.713) % 1 < (this.land.cls(f.p.x, f.p.z) === C.PATH ? 0.4 : 0.2)) { this.all.push(this.join(f)); n++; } } // more of them in the parks
     for (let i = this.all.length - 1; i >= 0; i--) if (this.all[i].post ? s.now - this.all[i].post!.at > 0.5 : !folk.includes(this.all[i].who)) { this.free(this.all[i]); this.all.splice(i, 1); }
     for (const d of this.all) this.step(d, s, prey);
   }
 
   private join(who: Owner, is?: Breed, as?: number, at?: 1 | -1): Dog {
-    const rnd = dice(Math.floor(who.p.phase * 1e9)), kinds = Object.keys(BREEDS) as Breed[], kind = is ?? kinds[Math.floor(rnd() * kinds.length)], look = LOOKS[kind] + (as ?? Math.floor(rnd() * BREEDS[kind].length)), c = new Critter(FRAMES[kind], look, 0.93 + 0.14 * rnd()), side = at ?? (rnd() < 0.7 ? -1 : 1), p = who.p;
+    const rnd = dice(Math.floor(who.p.phase * 1e9)), kinds = Object.keys(BREEDS) as Breed[], kind = is ?? kinds[Math.floor(rnd() * kinds.length)], look = LOOKS[kind] + (as ?? Math.floor(rnd() * BREEDS[kind].length)), c = new Critter(FRAMES[kind], look, 0.93 + 0.14 * rnd()), side = at ?? (!who.mate && rnd() < 0.7 ? -1 : 1), p = who.p; // on the free side of two who walk together
     const d: Dog = { who, c, kind, hand: side < 0 ? 1 : 0, side, long: 1.55 + 0.5 * rnd(), out: 1, taut: 0, px: 0, pz: 0, mind: 'heel', left: 2 + 6 * rnd(), v: 0, vx: 0, vz: 0, pace: Math.hypot(who.vx, who.vz), stood: 0, at: null, back: 0, next: 3 + 6 * rnd(), way: rnd() * 9, sun: 1, shine: 0, barked: 6, prey: rnd() };
     const [x, z] = this.beside(d, 0.3, 0.5); c.put(x, this.land.ground(x, z, p.y), z, p.yaw);
     if (!is) p.led = this.holding(d);
@@ -97,10 +97,14 @@ export class Dogs {
     let x = c.x - Math.sin(c.yaw) * d.v * dt, z = c.z - Math.cos(c.yaw) * d.v * dt;
     // The leash is as long as it is.
     const lx = x - p.x, lz = z - p.z, l = Math.hypot(lx, lz) || 1e-3; if (l > d.long) { x = p.x + (lx / l) * d.long; z = p.z + (lz / l) * d.long; }
-    if (l < 0.36 && level0(c.y, p.y)) { const k = Math.max((0.36 - l) * gain(16, dt), 0.27 - l) / l, ax = lx + Math.cos(p.yaw) * d.side * 0.1, az = lz - Math.sin(p.yaw) * d.side * 0.1; x += ax * k; z += az * k; } // out of the way of somebody who turns round
+    // Out of the way of the companion, and of its person when they turn round: that one comes last, or it would be pushed under their feet.
+    for (const q of [who.mate, p]) if (q && level0(c.y, q.y)) {
+      const own = q === p, room = own ? 0.36 : 0.45, ex = x - q.x, ez = z - q.z, e = Math.hypot(ex, ez) || 1e-3; if (e >= room) continue;
+      const k = Math.max((room - e) * gain(16, dt), room - 0.09 - e) / e, a = own ? d.side * 0.1 : 0; x += (ex + Math.cos(p.yaw) * a) * k; z += (ez - Math.sin(p.yaw) * a) * k;
+    }
     const y0 = this.land.ground(x, z, c.y), hit = this.land.g.world.collision;
     for (let i = 0; i < 4; i++) { // a wall pushes it out and the leash pulls it back: together that leads along the wall
-      const q = hit.resolve(x, z, y0 + 0.05, y0 + T, 0.15, 0.12); x = q.x; z = q.z; if (!q.hx && !q.hz) break; if (!i && d.mind === 'heel' && l > 0.9) d.side = d.side < 0 ? 1 : -1;
+      const q = hit.resolve(x, z, y0 + 0.05, y0 + T, 0.15, 0.12); x = q.x; z = q.z; if (!q.hx && !q.hz) break; if (!i && d.mind === 'heel' && l > 0.9 && !who.mate) d.side = d.side < 0 ? 1 : -1;
       const ex = x - p.x, ez = z - p.z, e = Math.hypot(ex, ez) || 1e-3; if (e <= d.long || i === 3) break; x = p.x + (ex / e) * d.long; z = p.z + (ez / e) * d.long;
     }
     const far = Math.hypot(x - c.x, z - c.z), most = 5 * dt; if (far > most) { x = c.x + ((x - c.x) * most) / far; z = c.z + ((z - c.z) * most) / far; } // pulled round a corner, it does not fly
