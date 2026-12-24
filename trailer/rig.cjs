@@ -12,7 +12,7 @@ const FPS = 30, HERE = __dirname, TAIL = 10; // pictures more than the cut needs
 /** A phone held sideways: its screen in pixels, and pixels a point. */
 const PHONE = { size: [1624, 750], k: 2 };
 /** What the plan (cut.json) says about a shot comes before what its own file says: length, caption, keys, chapter, fades. */
-const planned = (S) => { const c = JSON.parse(fs.readFileSync(path.join(HERE, 'cut.json'), 'utf8')).find((e) => e.shot === S.id); if (!c) return S; const { seconds, caption, keys, chapter, hud, phone, fadeIn, fadeOut, from = 0 } = c; return { ...S, seconds: from + seconds, tail: TAIL / FPS, caption, keys, chapter, hud: S.hud ?? hud, phone, fadeIn, fadeOut }; };
+const planned = (S) => { const c = JSON.parse(fs.readFileSync(path.join(HERE, 'cut.json'), 'utf8')).find((e) => e.shot === S.id); if (!c) return S; const { seconds, caption, keys, chapter, hud, phone, fadeIn, fadeOut, chapterPlate, from = 0 } = c; return { ...S, seconds: from + seconds, tail: TAIL / FPS, caption, keys, chapter, hud: S.hud ?? hud, phone, fadeIn, fadeOut, chapterPlate }; };
 
 /** Runs in the page before anything else: a clock that only moves with the pictures. */
 const CLOCK = (base) => {

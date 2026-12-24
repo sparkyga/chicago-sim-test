@@ -10,6 +10,7 @@ const css = `
   .film .cap i { display: block; height: 5px; width: 74px; border-radius: 3px; background: var(--flag-red); margin-bottom: 13px; }
   .film .cap.plate { background: #17252fe8; border-radius: 8px; padding: 13px 24px 11px; text-shadow: none; }
   .film .chapter { position: absolute; left: 34px; top: 50%; display: flex; align-items: center; gap: 11px; font: 800 33px/1 var(--display); letter-spacing: .3px; text-shadow: 0 2px 5px #0e1a20b0, 0 0 26px #0e1a2090; }
+  .film .chapter.plate { background: #17252fe8; border-radius: 8px; padding: 10px 18px 9px 14px; text-shadow: none; }
   .film .chapter svg { position: static; width: 25px; height: 25px; filter: drop-shadow(0 1px 2px #0e1a2070); }
   .film .keys { position: absolute; left: 0; right: 0; bottom: 34px; display: flex; justify-content: center; align-items: flex-end; gap: 14px; }
   .film .keys.side { right: 46px; bottom: 46px; justify-content: flex-end; } /* without the interface that corner is free, and the caption keeps its place */
@@ -41,7 +42,7 @@ const LAYER = (css) => {
       for (const k of S.keys) if (!four || !'WASD'.includes(k)) cap(k, row);
     }
     if (S.chapter && S.chapterName !== false) {
-      const a = S.chapterFrom ?? 0.1, b = Math.min(S.chapterTo ?? 1.9, end); if (t >= a && t <= b) { const e = div('chapter'); e.style.opacity = fades(a, b, 0.25, 0.25); e.style.transform = `translate(${px((1 - ease((t - a) / 0.35)) * -16)}, -50%)`; e.innerHTML = `<svg viewBox="0 0 24 24"><polygon points="${STAR}" fill="#e4002b"/></svg>`; e.append(S.chapter); }
+      const a = S.chapterFrom ?? 0.1, b = Math.min(S.chapterTo ?? 1.9, end); if (t >= a && t <= b) { const e = div(`chapter${S.chapterPlate ? ' plate' : ''}`); e.style.opacity = fades(a, b, 0.25, 0.25); e.style.transform = `translate(${px((1 - ease((t - a) / 0.35)) * -16)}, -50%)`; e.innerHTML = `<svg viewBox="0 0 24 24"><polygon points="${STAR}" fill="#e4002b"/></svg>`; e.append(S.chapter); }
     }
     for (const c of [S.caption ?? []].flat()) {
       const a = c.from ?? (end <= 1.5 ? 0 : 0.2), b = c.to ?? end, quick = end <= 1.5; if (t < a || t > b) continue;
