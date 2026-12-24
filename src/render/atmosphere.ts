@@ -166,8 +166,8 @@ export class Atmosphere {
     g.setAttribute('seed', new THREE.InstancedBufferAttribute(seed, 3));
     this.drops = new THREE.Mesh(g, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, side: THREE.DoubleSide,
-      uniforms: { uTime: U.uTime, uWind: U.uWind, ...this.dropU },
-      vertexShader: `attribute vec3 seed; uniform float uTime, uKind, uAmt, uCover; uniform vec2 uWind; uniform vec3 uCam; varying vec2 q; varying float fade;
+      uniforms: { uTime: U.uTime, uWind: U.uWind, uAux: U.uAux, uGrid: U.uGrid, uNight: U.uNight, ...this.dropU } as never,
+      vertexShader: `attribute vec3 seed; uniform float uTime, uKind, uAmt, uCover; uniform vec2 uWind; uniform vec3 uCam; uniform sampler2D uAux; uniform vec4 uGrid; uniform float uNight; varying vec2 q; varying float fade, lit;
         void main() {
           float snow = uKind, sp = mix(15.0, 1.5, snow) * (0.8 + 0.4 * seed.x), size = mix(26.0, 18.0, snow);
           vec3 vel = vec3(uWind.x * 0.8, -sp, uWind.y * 0.8);
@@ -179,11 +179,12 @@ export class Atmosphere {
           if (snow > 0.5) dir = cross(view, side);
           p += side * position.x * w * (1.0 + dist * 0.05) + dir * position.y * len * (1.0 + snow * dist * 0.05);
           if (seed.y > uAmt) p = vec3(0.0, -1e5, 0.0);
+          lit = uNight > 0.0 ? uNight * texture2D(uAux, (p.xz - uGrid.xy) / (uGrid.z * uGrid.w)).r * smoothstep(9.5, 2.0, p.y - cameraPosition.y + 1.7) : 0.0; // it glitters under the lamps
           q = position.xy; fade = smoothstep(size * 0.5, size * 0.3, dist) * smoothstep(uCover + 0.4, uCover + 1.4, dist);
           gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
         }`,
-      fragmentShader: `uniform vec3 uTint; uniform float uKind; varying vec2 q; varying float fade;
-        void main() { float a = uKind > 0.5 ? smoothstep(1.0, 0.3, length(vec2(q.x, q.y * 2.0 - 1.0))) * 0.9 : (1.0 - abs(q.x)) * 0.34; gl_FragColor = vec4(uTint, a * fade);
+      fragmentShader: `uniform vec3 uTint; uniform float uKind; varying vec2 q; varying float fade, lit;
+        void main() { float a = uKind > 0.5 ? smoothstep(1.0, 0.3, length(vec2(q.x, q.y * 2.0 - 1.0))) * 0.9 : (1.0 - abs(q.x)) * 0.34; gl_FragColor = vec4(uTint * (1.0 - 0.35 * lit) + vec3(1.0, 0.74, 0.44) * lit * 0.75, min(1.0, a * fade * (1.0 + 0.7 * lit)));
           #include <colorspace_fragment>
         }`,
     }));
@@ -200,7 +201,7 @@ export class Atmosphere {
     const lid = smooth(0.62, 0.94, cloud), full = 1 - smooth(0.80, 0.97, cloud), wet = Math.max(q.rain, q.snow * 0.7);
     litC.lerp(grey.clone().multiplyScalar(1.12), k * 0.8); shadeC.lerp(grey.clone().multiplyScalar(0.72), k * 0.8);
     K.uFrom.value.set(s[0], Math.max(s[1], -0.12), s[2]).normalize(); if (el < -8) K.uFrom.value.set(...md).normalize();
-    K.uLitC.value.copy(litC); K.uShadeC.value.copy(shadeC); K.uTownC.value.setRGB(0.050, 0.030, 0.018).multiplyScalar(night * (1 - 0.4 * lid));
+    K.uLitC.value.copy(litC); K.uShadeC.value.copy(shadeC); K.uTownC.value.setRGB(0.030, 0.019, 0.016).multiplyScalar(night * (1 - 0.4 * lid));
     if (this.flash > 0) { K.uLitC.value.addScalar(this.flash * 0.4); K.uShadeC.value.addScalar(this.flash * 0.3); }
     K.uTall.value = 0.60 + 0.20 * summer + 0.75 * summer * Math.min(1, late) * smooth(0.10, 0.35, cloud); K.uVeil.value = smooth(9000, 3500, q.visibility);
     C.show(smooth(0.01, 0.10, cloud) * (0.12 + 1.15 * cloud) * full, 0.62 + 0.75 * cloud, this.lite);

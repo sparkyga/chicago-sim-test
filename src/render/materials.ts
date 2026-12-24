@@ -180,7 +180,16 @@ export function groundMaterial() {
         c = mix(c, uPal[14] * (0.45 + 0.4 * r.b), smoothstep(0.42, 0.62, r.g) * (0.25 + 0.45 * uGreen));
       } else c *= 0.92 + 0.1 * vnoise(vec2(w.x + w.y, vWP.y) * 1.7);
       gSky = skyOver(k, lies, wide);
+      bool hard_ = !soft(k) && k != 16 && k != 17; float shop = hard_ ? wide.z : 0.0; vec3 shine = vec3(0.0);
+      if (uWet > 0.02 && hard_ && n.y > 0.5 && gDry < 0.2) {
+        float low = nB.g * 0.55 + nA.b * 0.27 + nB.b * 0.18, pool = smoothstep(0.640, 0.655, low + (roadway(k) ? 0.06 * (1.0 - smoothstep(0.2, 1.4, lies.x)) : -0.015)) * smoothstep(0.35, 0.9, uWet) * (1.0 - uSnow);
+        vec2 tilt = vec2(nF.b - 0.5, nF.g - 0.5) * 0.10 * (1.0 - pool); float rings = 0.0;
+        if (uRain > 0.0 && px < 0.06) { vec2 r = rainRings(w, 0.36); rings = r.x * pool; tilt += r.y * 0.05 * pool; }
+        shine = mirrored(w, V, mix(0.30, 1.0, pool), shop, 0.35 + 0.65 * smoothstep(1.0, 9.0, lies.w), tilt) * uWet * (1.0 - 0.8 * uSnow) + uSkyLow * rings * 0.30;
+        c *= 1.0 - 0.45 * pool * uWet;
+      }
       diffuseColor.rgb = groundSnow(c, k, n, w, px, lies, wide, nA, nB, nF, hold, bump);`,
+    glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, max(vWP.y - 9.0, 0.0)) + shine + diffuseColor.rgb * SHOP * (shop * uNight * clamp(uLitP * 2.0, 0.2, 1.0) * (1.0 - gDry) * 0.85);',
   });
 }
 
@@ -330,13 +339,18 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
     vec3 F = normalize(vec3(-V.x, V.y + 0.02, -V.z)); vec2 e = normalize(F.xz + 1e-4), u = uSunDir.xz / max(length(uSunDir.xz), 0.01);
     float way = pow(max(dot(e, u), 0.0), 26.0) * smoothstep(0.75, 0.05, abs(F.y - uSunDir.y)) * open_;
     if (way > 0.02) {
-      float px = max(length(fwidth(w)) * 0.7, 0.05), size = exp2(ceil(log2(px * 2.0))); vec2 c2 = vec2(dot(w, e) * 1.3, dot(w, vec2(-e.y, e.x)) * 0.8) / size, i = floor(c2), f = abs(fract(c2) - 0.5);
+      float px = max(length(fwidth(w)) * 0.7, 0.05), size = exp2(ceil(log2(px * 2.0))); vec2 c2 = vec2(dot(w, u) * 1.3, dot(w, vec2(-u.y, u.x)) * 0.8) / size, i = floor(c2), f = abs(fract(c2) - 0.5);
       float r = h21(i), on = sin(t * (1.6 + 2.0 * r) + r * 90.0);
       glow += uSunCol * 1.5 * smoothstep(0.99 - 0.45 * way * (0.15 + amp), 1.0, on) * way * smoothstep(0.5, 0.25, f.x + f.y);
     }
   }
   glow += uSkyLow * rings * 0.40;
   if (uMist > 0.0) { float m = uMist * smoothstep(0.35, 0.75, vnoise(w * 0.020 + vec2(t * 0.03, 0.0)) * 0.65 + vnoise(w * 0.07 - vec2(0.0, t * 0.05)) * 0.35) * smoothstep(6.0, 70.0, dist) * 0.75; c *= 1.0 - m; glow = mix(glow, mix(uSkyLow, uSkyWarm, 0.5) * 0.92, m); }
+  // The city draws strokes of light toward whoever is out on the lake.
+  if (uNight > 0.0 && k == 27 && V.y < 0.30) {
+    vec2 e = normalize(-V.xz + 1e-4); float town = smoothstep(-0.1, 0.7, dot(e, vec2(-0.87, 0.5)));
+    if (town > 0.0) { float a = atan(e.y, e.x) * 70.0 + 1.2 * g.x * 6.0, r = h11(floor(a) + 300.0), x = abs(fract(a) - 0.5); glow += mix(LAMP, vec3(0.95, 0.90, 0.80), fract(r * 7.0)) * uNight * uLitP * town * open_ * (1.0 - hazeTo(900.0)) * step(0.45, r) * r * smoothstep(0.42, 0.08, x) * smoothstep(0.02 + 0.28 * r * r, 0.0, V.y) * (0.35 + 0.65 * smoothstep(-0.3, 0.6, cos(a2 + 2.0 * b3))) * 0.55; }
+  }
   // Street lamps along the shore leave streaks in the water.
   if (uNight > 0.0) glow += LAMP * uNight * fr * 1.6 * auxAt(w - V.xz * (5.0 + 14.0 * mix(0.6, abs(sin(a2)), see.y))).x;
 }

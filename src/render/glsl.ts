@@ -53,7 +53,24 @@ vec2 rainRings(vec2 w, float cell) {
 }
 const vec3 LAMP = vec3(1.0, 0.72, 0.42);
 vec3 lampLight(vec3 albedo, vec2 w, float above) {
-  return uNight > 0.0 ? albedo * LAMP * (auxAt(w).x * uNight * (1.0 - gDry) * 1.15 / (1.0 + above * above * 0.03)) : vec3(0.0);
+  if (uNight <= 0.0) return vec3(0.0);
+  float l = auxAt(w).x; l *= mix(0.62, 1.5, smoothstep(0.25, 0.95, l)); // pools, and dusk between them
+  return albedo * LAMP * (l * uNight * (1.0 - gDry) * 1.15 / (1.0 + above * above * 0.03));
+}
+const vec3 SHOP = vec3(1.0, 0.80, 0.55);
+/** What a wet street mirrors: the sky above, and lamps and shop windows drawn out into long strokes toward the eye. film is how wet the spot is, 1 for a puddle; shop the light of a window next to it. */
+vec3 mirrored(vec2 w, vec3 V, float film, float shop, float open, vec2 tilt) {
+  vec3 R = normalize(vec3(-V.x + tilt.x, max(V.y, 0.03), -V.z + tilt.y)); float f = 0.05 + 0.95 * pow(1.0 - max(V.y, 0.0), 4.0);
+  vec3 g = skyAt(R) * f * film * open;
+  if (uNight > 0.0) {
+    vec2 d = R.xz / R.y; float s = 1.0 + 0.55 * (1.0 - smoothstep(0.15, 0.7, V.y)) * (2.0 * smoothstep(0.2, 0.8, vnoise(vec2(atan(V.x, V.z) * 26.0 + 200.0, length(d) * 0.06))) - 1.0); // strokes, not a sheen
+    float l = auxAt(w + d * min(7.5, 40.0 * R.y)).x;
+    #ifndef LITE
+      l = max(l, 0.8 * auxAt(w + d * min(4.0, 26.0 * R.y)).x);
+    #endif
+    g += uNight * s * (LAMP * smoothstep(0.12, 0.85, l) * (0.22 + 1.3 * f) + SHOP * shop * (0.6 + f) * uLitP * 2.0) * (0.35 + 0.65 * film) * 1.25;
+  }
+  return g;
 }
 /** Rain darkens, snow covers whatever faces up. */
 vec3 weathered(vec3 c, vec3 n, vec2 w, float hold) {
