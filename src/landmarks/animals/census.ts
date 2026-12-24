@@ -24,7 +24,7 @@ interface Rule {
 const within = (x: number, z: number, size: number, d: Dice): [number, number] => [x + d() * size, z + d() * size];
 /** Share of some random places in the square that lie on certain ground. */
 const share = (l: Land, x: number, z: number, size: number, d: Dice, on: Set<number>, n = 14) => { let k = 0; for (let i = 0; i < n; i++) if (on.has(l.cls(...within(x, z, size, d)))) k++; return k / n; };
-const WALKS = new Set<number>([C.SIDEWALK, C.PLAZA, C.PATH, C.PAVED]), PLAZA = new Set<number>([C.PLAZA]), SHORE = new Set<number>([C.SAND, C.PIER, C.ROCK, C.PLAZA, C.PAVED, C.PATH, C.TRAIL, C.GRASS]), WATER = new Set<number>([C.POND, C.LAKE, C.RIVER]), FLOWERY = new Set<number>([C.FLOWERS, C.MEADOW]);
+const WALKS = new Set<number>([C.SIDEWALK, C.PLAZA, C.PATH, C.PAVED, C.BRICKS]), PLAZA = new Set<number>([C.PLAZA, C.BRICKS]), SHORE = new Set<number>([C.SAND, C.PIER, C.ROCK, C.PLAZA, C.PAVED, C.PATH, C.TRAIL, C.GRASS]), WATER = new Set<number>([C.POND, C.LAKE, C.RIVER]), FLOWERY = new Set<number>([C.FLOWERS, C.MEADOW]);
 
 /** Distance to water around a point in steps, and the way to it. */
 function water(l: Land, x: number, z: number, far: number, on: Set<number>): { d: number; a: number } | null {

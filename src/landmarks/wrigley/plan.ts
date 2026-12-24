@@ -197,8 +197,6 @@ export const BOARD = { x: -384.57, z: -3204.63, half: 10.95, y0: 23.4, y1: 31.6,
 export const MAST = { x: -382.3, z: -3206.3, y0: 31.6, y1: 45.8, yard: 40.8, half: 3 };
 /** Video boards: middle of the face, half width, bottom, top and direction. */
 export const SCREENS = [{ x: -439.3, z: -3215.9, half: 14.6, y0: 18.6, y1: 31.4, nx: 0, nz: 1 }, { x: -370.95, z: -3124.8, half: 11.3, y0: 16.4, y1: 24.6, nx: -1, nz: 0 }];
-/** Flagpoles on the wall by the main gate and by the bleacher gate. */
-export const FLAGPOLES: P2[] = [[-536.87, -3056.09], [-521.9, -3042.87], [-541, -3062.22], [-527.97, -3047.09], [-374.78, -3213.8]];
 
 // ------------------------------------------------------------------ getting in
 /** Ways in. x, z is on the sidewalk in front of the gate and yaw looks through it. All stand open. */

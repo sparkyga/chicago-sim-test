@@ -1,6 +1,7 @@
 import { M } from '../../game/art';
 import { C } from '../../world/classes';
 import { Bay } from './bay';
+import { PALE, apron, skirtRing } from './corner';
 import { Kit, PAINT, Signs, UP, shade } from './kit';
 import { BOARD, DECK_Y, FENCE, MAST, SCREENS, SHEFFIELD_X, TERRACE_Y, along, fieldY, lengthOf, type P2 } from './plan';
 import { yardY } from './ground';
@@ -252,13 +253,11 @@ export function bleachers(signs: Signs): Kit {
   const edge = DECK.map((s) => s[1]).filter((p, i, a) => !i || Math.hypot(p[0] - a[i - 1][0], p[1] - a[i - 1][1]) > 0.3);
   for (let i = 0; i + 1 < edge.length; i++) {
     const B = Bay.world(K, edge[i + 1], edge[i]), w = B.w, n = Math.max(1, Math.round(w / 3));
-    B.rect(0, w, Y - 0.95, Y + 0.12, 0, GREEN).back(0, w, Y - 0.01, Y + 0.12, -0.07, GREEN).level(0, w, -0.07, 0, Y + 0.12, GREEN).back(0, w, Y - 0.95, Y - th, -0.15, shade(GREEN, 0.7)).level(0, w, -0.15, 0, Y - 0.95, shade(GREEN, 0.8), 0, true).rect(0, w, Y - 0.3, Y - 0.2, 0.02, PAINT.cream);
-    const screen = (a: number, b: number, t: number) => B.rect(a + 0.06, b - 0.06, Y + 0.12, Y + t, -0.065, GREEN, M.BOARDS).back(a + 0.06, b - 0.06, Y + 0.12, Y + t, -0.065, shade(GREEN, 0.85), M.BOARDS);
-    let from = -1, to = 0;
-    for (let j = 0; j < n; j++) { const a = (w * j) / n, b = (w * (j + 1)) / n; const m = (a + b) / 2 / w, X = edge[i + 1][0] + (edge[i][0] - edge[i + 1][0]) * m, Z = edge[i + 1][1] + (edge[i][1] - edge[i + 1][1]) * m, open = (Z < -3218 && X > -503 && X < -437) || (X > -366.5 && Z > -3174); // where Kenmore Avenue comes in, and along Sheffield, one sees who stands up there
-      if (open) { if (from < 0) from = a; to = b; } else screen(a, b, 1.2); K.bar(B.p(a, Y, -0.065), B.p(a, Y + 1.3, -0.065), 0.07, GREEN); K.bar(B.p(a, Y - 0.5, -0.1), B.p(a, Y - 0.5, -2.2), 0.2, GREEN, 0, 2); }
-    if (from >= 0) screen(from, to, 0.5); // half as high, in one piece, and two rails above it
-    if (from >= 0) for (const h of [0.5, 0.88]) K.bar(B.p(from, Y + h, -0.065), B.p(to, Y + h, -0.065), 0.045, GREEN);
+    // Two flanges with pale panels between stiffeners, and a rail with wire mesh on top.
+    B.rect(0, w, Y - 0.95, Y + 0.12, -0.05, 0x9fb0a4).box(0, w, Y - 0.95, Y - 0.8, -0.15, 0.07, GREEN, 0, 'lr').box(0, w, Y - 0.03, Y + 0.12, -0.07, 0.07, GREEN, 0, 'lr').back(0, w, Y - 0.95, Y - th, -0.15, shade(GREEN, 0.7));
+    { const m = Math.max(1, Math.round(w / 1.15)); for (let j = 0; j < m; j++) { const u = (w * j) / m; B.rect(u, u + 0.12, Y - 0.8, Y - 0.03, 0.03, GREEN).side(u + 0.12, Y - 0.8, Y - 0.03, -0.05, 0.03, GREEN, 0, true).side(u, Y - 0.8, Y - 0.03, -0.05, 0.03, GREEN); } }
+    K.thin.quad(B.p(0, Y + 0.2, -0.065), B.p(w, Y + 0.2, -0.065), B.p(w, Y + 1.24, -0.065), B.p(0, Y + 1.24, -0.065), shade(GREEN, 0.95), M.CHAINLINK); B.strip(0, Y + 0.72, w, Y + 0.72, -0.065, 0.04, GREEN);
+    for (let j = 0; j < n; j++) { const a = (w * j) / n, b = (w * (j + 0.5)) / n; K.bar(B.p(a, Y, -0.065), B.p(a, Y + 1.3, -0.065), 0.07, GREEN); B.strip(b, Y + 0.12, b, Y + 1.27, -0.065, 0.05, GREEN); K.bar(B.p(a, Y - 0.5, -0.1), B.p(a, Y - 0.62, -2.4), 0.2, PAINT.cream, 0, 2); }
     K.bar(B.p(0, Y + 1.27, -0.065), B.p(w, Y + 1.27, -0.065), 0.08, GREEN); K.bar(B.p(w, Y, -0.065), B.p(w, Y + 1.3, -0.065), 0.07, GREEN);
     B.solid(0, w, Y - 0.95, Y + 1.3, -0.15, 0);
     for (let j = 0; j < n; j++) { const u = (w * (j + 0.5)) / n; if (j % 2 === 0) { K.bar(B.p(u, Y, -0.1), B.p(u, Y + 3.1, -0.1), 0.07, GREEN); B.level(u - 0.2, u + 0.2, -0.62, -0.06, Y + 3.05, 0xfff2d8, M.LAMP, true).box(u - 0.2, u + 0.2, Y + 3.05, Y + 3.13, -0.62, -0.06, GREEN, 0, 'b'); } }
@@ -346,27 +345,33 @@ function patio(K: Kit) {
 
 // ---------------------------------------------------------------- boards
 /** Outline of the scoreboard behind its face, from the end by the left field line round the back. */
-const SHELL: P2[] = [[-392.55, -3212.1], [-391.4, -3213.26], [-387.07, -3212.3], [-383.18, -3209.97], [-378.71, -3205.44], [-375.92, -3200.24], [-375.29, -3198.05], [-376.58, -3197.16]];
+export const SHELL: P2[] = [[-392.55, -3212.1], [-391.4, -3213.26], [-387.07, -3212.3], [-383.18, -3209.97], [-378.71, -3205.44], [-375.92, -3200.24], [-375.29, -3198.05], [-376.58, -3197.16]];
 /** Frames of the scoreboard, its clock and mast, and of both video boards. The faces themselves are in faces.ts. The scoreboard is hollow. */
-export function boards(): Kit {
+export function boards(signs: Signs): Kit {
   const K = new Kit(), D = K.draw, { y0, y1, half } = BOARD, green = 0x1f4d38, back = shade(green, 1.1), P = (e: number, p: number, y: number) => { const q = boardAt(e, p); return K.w(q[0], y, q[1]); };
   // Face: a thin wall. The painted sheet hangs 5 cm in front of it.
   for (const [a, b, lo, hi] of PANES) { D.quad(P(a, 0, lo), P(b, 0, lo), P(b, 0, hi), P(a, 0, hi), green, M.BOARDS); D.quad(P(b, -0.12, lo), P(a, -0.12, lo), P(a, -0.12, hi), P(b, -0.12, hi), shade(green, 0.7), M.BOARDS); } // around two small openings to look out of
   K.block([xz(P(-half, 0, 0)), xz(P(half, 0, 0)), xz(P(half, -0.12, 0)), xz(P(-half, -0.12, 0))], y0, y1);
-  for (let i = 0; i + 1 < SHELL.length; i++) { const B = Bay.world(K, SHELL[i + 1], SHELL[i]); B.rect(0, B.w, y0, y1 + 0.12, 0, back, M.CORRUGATED).back(0, B.w, y0, y1, -0.1, shade(green, 0.6), M.BOARDS); B.solid(0, B.w, y0, y1, -0.1, 0); }
+  for (let i = 0; i + 1 < SHELL.length; i++) { const B = Bay.world(K, SHELL[i + 1], SHELL[i]); B.rect(0, B.w, y0, y1 + 0.12, 0, PALE).box(0, B.w, y0 - 0.02, y0 + 0.16, 0, 0.07, shade(PALE, 0.86)).box(0, B.w, y1 - 0.06, y1 + 0.14, 0, 0.07, shade(PALE, 0.86)); for (let u = 0.45; u < B.w; u += 0.9) B.box(u - 0.02, u + 0.02, y0, y1 + 0.1, 0, 0.03, shade(PALE, 0.93), 0, 'ktb'); B.back(0, B.w, y0, y1, -0.1, shade(green, 0.6), M.BOARDS); B.solid(0, B.w, y0, y1, -0.1, 0); }
   const top = SHELL.map((p) => K.w(p[0], y1 + 0.12, p[1])), low = SHELL.map((p) => K.w(p[0], y0, p[1]));
   for (let i = 1; i + 1 < SHELL.length; i++) { D.quad(top[0], top[i + 1], top[i], top[i], shade(green, 1.2)); D.quad(low[0], low[i], low[i + 1], low[i + 1], shade(green, 0.8), M.BOARDS); D.quad(K.w(SHELL[0][0], y0 + 0.1, SHELL[0][1]), K.w(SHELL[i + 1][0], y0 + 0.1, SHELL[i + 1][1]), K.w(SHELL[i][0], y0 + 0.1, SHELL[i][1]), K.w(SHELL[i][0], y0 + 0.1, SHELL[i][1]), PAINT.wood, M.BOARDS); D.quad(K.w(SHELL[0][0], y1, SHELL[0][1]), K.w(SHELL[i][0], y1, SHELL[i][1]), K.w(SHELL[i + 1][0], y1, SHELL[i + 1][1]), K.w(SHELL[i + 1][0], y1, SHELL[i + 1][1]), shade(green, 0.6), M.BOARDS); K.floors.tri3([SHELL[0][0], y1 + 0.12, SHELL[0][1]], [SHELL[i][0], y1 + 0.12, SHELL[i][1]], [SHELL[i + 1][0], y1 + 0.12, SHELL[i + 1][1]], 0.12, C.DECK).tri3([SHELL[0][0], y0 + 0.1, SHELL[0][1]], [SHELL[i][0], y0 + 0.1, SHELL[i][1]], [SHELL[i + 1][0], y0 + 0.1, SHELL[i + 1][1]], 0.1, C.DECK); }
   for (const y of [y0, y1]) { K.bar(P(-half - 0.1, 0.06, y), P(half + 0.1, 0.06, y), 0.22, shade(green, 1.25), 0, 3); } for (const e of [-half, half]) K.bar(P(e, 0.06, y0), P(e, 0.06, y1), 0.22, shade(green, 1.25));
   // Legs, braces and a walkway in front for whoever changes the plates.
-  for (const e of [-9.8, -5, 0, 5, 9.8]) for (const p of [-0.6, -4]) { if (p < -1 && Math.abs(e) > 6) continue; const a = P(e, p, 0); D.box(a[0], (DECK_Y + y0) / 2, a[2], 0.34, y0 - DECK_Y, 0.34, GREEN, 0, 'tb'); K.post(a[0], a[2], 0.24, DECK_Y - 0.5, y0); }
+  for (const e of [-9.8, -5, 0, 5, 9.8]) for (const p of [-0.6, -4]) { if (p < -1 && Math.abs(e) > 6) continue; const a = P(e, p, 0); D.box(a[0], (DECK_Y + y0) / 2, a[2], 0.34, y0 - DECK_Y, 0.34, p < -1 ? 0xd6d2c4 : GREEN, 0, 'tb'); K.post(a[0], a[2], 0.24, DECK_Y - 0.5, y0); }
   for (const e of [-9.8, -5, 0, 5]) { K.bar(P(e, -0.6, 20.8), P(e + 4.9, -0.6, y0), 0.12, GREEN).bar(P(e + 4.9, -0.6, 20.8), P(e, -0.6, y0), 0.12, GREEN); }
+  apron(K, SHELL); skirtRing(K, SHELL, signs); for (const [a, b] of [[-5, 0], [0, 5]]) { K.bar(P(a, -4, 19.4), P(b, -4, 19.4), 0.3, 0xd6d2c4); K.bar(P(a, -4, 17.6), P((a + b) / 2, -4, 19.4), 0.16, 0xd6d2c4).bar(P(b, -4, 17.6), P((a + b) / 2, -4, 19.4), 0.16, 0xd6d2c4); }
   // Clock: a drum on the top edge. Its face and hands are in faces.ts.
   { const c = BOARD.clock, n = 28, R = c.r + 0.2; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, b = ((i + 1) / n) * Math.PI * 2, q = (t: number, p: number) => P(Math.cos(t) * R, p, c.y + Math.sin(t) * R); D.quad(q(a, 0.1), q(a, -0.55), q(b, -0.55), q(b, 0.1), green); D.quad(P(0, 0.1, c.y), q(a, 0.1), q(b, 0.1), q(b, 0.1), green); D.quad(P(0, -0.55, c.y), q(b, -0.55), q(a, -0.55), q(a, -0.55), back); } D.box(P(0, -0.2, 0)[0], y1 + 0.2, P(0, -0.2, 0)[2], 1.2, 0.5, 1.2, green, 0, 'b'); const g = P(0, -0.2, 0); K.post(g[0], g[2], 1.3, y1, c.y + R); }
   { const x = MAST.x - K.x, z = MAST.z - K.z; D.cyl(x, z, MAST.y0, MAST.y1, 0.11, 0.06, 8, 0xe9e8e2); D.ball(x, MAST.y1 + 0.1, z, 0.14, 0.14, 0.14, 8, PAINT.brass); K.bar([x - 0.73 * MAST.half, MAST.yard, z - 0.683 * MAST.half], [x + 0.73 * MAST.half, MAST.yard, z + 0.683 * MAST.half], 0.09, 0xe9e8e2); for (const s of [-1, 1]) K.strip([x, MAST.y1 - 1.6, z], [x + 0.73 * MAST.half * s, MAST.yard, z + 0.683 * MAST.half * s], 0.02, [BOARD.nx, 0, BOARD.nz], 0xb9b7ae); K.post(x, z, 0.14, MAST.y0 - 0.5, MAST.y1); }
   // Video boards.
   SCREENS.forEach((s, i) => {
     const r: P2 = [s.nz, -s.nx], Q = (e: number, p: number, y: number) => K.w(s.x + r[0] * e + s.nx * p, y, s.z + r[1] * e + s.nz * p), w = s.half + 0.35, a = s.y0 - 0.35, b = s.y1 + 0.35, dp = i ? 3.9 : 4.2, box = (e0: number, e1: number, p0: number, p1: number, lo: number, hi: number, c: number, m = 0) => { const v = (e: number, p: number, y: number) => Q(e, p, y); D.quad(v(e0, p1, lo), v(e1, p1, lo), v(e1, p1, hi), v(e0, p1, hi), c, m); D.quad(v(e1, p0, lo), v(e0, p0, lo), v(e0, p0, hi), v(e1, p0, hi), c, m); D.quad(v(e0, p0, lo), v(e0, p1, lo), v(e0, p1, hi), v(e0, p0, hi), c, m); D.quad(v(e1, p1, lo), v(e1, p0, lo), v(e1, p0, hi), v(e1, p1, hi), c, m); D.quad(v(e0, p1, hi), v(e1, p1, hi), v(e1, p0, hi), v(e0, p0, hi), c, m); D.quad(v(e0, p0, lo), v(e1, p0, lo), v(e1, p1, lo), v(e0, p1, lo), c, m); };
-    box(-w, w, -dp, 0, a, b, green, 0); box(-w - 0.12, w + 0.12, -dp - 0.05, 0.14, b, b + 0.3, shade(green, 1.25)); box(-w - 0.12, w + 0.12, -0.3, 0.14, a - 0.25, a, shade(green, 1.25));
+    box(-w, w, -dp, 0, a, b, green, 0);
+    // Pale sheet metal in a green frame on the back and on both ends.
+    { const pale = 0xb9bdb0, m = i ? 6 : 8, h = (b - a) / 4, F = (e0: number, e1: number, y0: number, y1: number, d: number, c: number) => D.quad(Q(e1, -dp - d, y0), Q(e0, -dp - d, y0), Q(e0, -dp - d, y1), Q(e1, -dp - d, y1), c), E = (s: number, p0: number, p1: number, y0: number, y1: number, d: number, c: number) => { const v = [Q(s * (w + d), p0, y0), Q(s * (w + d), p1, y0), Q(s * (w + d), p1, y1), Q(s * (w + d), p0, y1)]; if (s > 0) v.reverse(); D.quad(v[0], v[1], v[2], v[3], c); };
+      F(-w, w, a, b, 0.03, pale); for (let j = 0; j <= m; j++) { const e = -w + 0.12 + ((2 * w - 0.24) * j) / m; box(e - 0.12, e + 0.12, -dp - 0.16, -dp - 0.02, a, b, GREEN); } for (let j = 0; j <= 4; j++) F(-w, w, a + h * j - (j ? 0.14 : 0), a + h * j + (j < 4 ? 0.14 : 0), 0.08, GREEN);
+      for (const s of [1, -1]) { E(s, -dp, 0, a, b, 0.03, pale); for (let j = 0; j <= 4; j++) E(s, -dp, 0, a + h * j - (j ? 0.14 : 0), a + h * j + (j < 4 ? 0.14 : 0), 0.06, GREEN); for (const p of [-dp, -dp / 2, 0]) E(s, Math.max(-dp, p - 0.12), Math.min(0, p + 0.12), a, b, 0.07, GREEN); } }
+    box(-w - 0.12, w + 0.12, -dp - 0.05, 0.14, b, b + 0.3, shade(green, 1.25)); box(-w - 0.12, w + 0.12, -0.3, 0.14, a - 0.25, a, shade(green, 1.25));
     K.block([xz(Q(-w, 0.1, 0)), xz(Q(w, 0.1, 0)), xz(Q(w, -dp, 0)), xz(Q(-w, -dp, 0))], a - 0.25, b + 0.3);
     for (const y of [b + 0.3, a + 0.05]) K.floors.quad(...([[-w, 0.14], [w, 0.14], [w, -dp], [-w, -dp]].map(([e, p]) => { const q = Q(e, p, y); return [q[0] + K.x, q[1], q[2] + K.z]; }) as [number[], number[], number[], number[]]), 0.3, C.DECK); // its top, and its underside for whoever jumps in the last row
     for (let e = -w + 0.6; e < w; e += (2 * w - 1.2) / 4) for (const p of [-0.5, -dp + 0.4]) { const q = Q(e, p, 0), foot = !i && p > -1 && e < -5 ? 15.45 : DECK_Y; /* two of them stand in the last row of the bleachers, the others on the walkway */ D.box(q[0], (foot - 0.2 + a) / 2, q[2], 0.32, a - foot + 0.2, 0.32, GREEN, 0, 'tb'); K.post(q[0], q[2], 0.22, foot - 0.4, a); }

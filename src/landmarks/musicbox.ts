@@ -39,13 +39,13 @@ export function musicbox(g: Game) {
     const out = B.built({ extra: [new THREE.Mesh(geometry(glass.done()), GLAZE), art.mesh(0.12)], update: () => { out.root!.visible = !deep(); } });
     return out;
   } }, { id: 'musicbox-front', x: front.x, z: front.z, r: 'chunk', build() {
-    const B = builder(), glass = new Shape(), art = new Prints(720, 110);
+    const B = builder();
     roomy(B.draw, 34000);
     board.next = ''; board.tick(new Date()); // drawn again now that the lettering has loaded
-    const extra = theatre(B, glass, art, board), mid = at((CANOPY.x0 + 2.0) / 2, 0, (CANOPY.z0 + CANOPY.z1) / 2);
+    const extra = theatre(B, board), mid = at((CANOPY.x0 + 2.0) / 2, 0, (CANOPY.z0 + CANOPY.z1) / 2);
     const under = { x: mid.x, z: mid.z, a: HOUSE.a, hx: (2.0 - CANOPY.x0) / 2, hz: (CANOPY.z1 - CANOPY.z0) / 2, y0: HOUSE.y - 0.9, y1: HOUSE.y + 3.2, color: 0xffdca0, level: 0.3, keep: 0.46 };
     let clock = 0;
-    const out = B.built({ extra: [new THREE.Mesh(geometry(glass.done()), GLAZE), art.mesh(0.12), ...extra], rooms: [under], update: (dt) => {
+    const out = B.built({ extra, rooms: [under], update: (dt) => {
       out.root!.visible = !deep();
       under.level = 0.30 + 0.5 * U.uNight.value;
       under.x = show.playing ? mid.x + 9e4 : mid.x; // only three rooms are lit at a time, and during a show the organ needs one

@@ -9,11 +9,12 @@ export const C = {
   /** Ribbed plates where the curb is lowered. */ TACTILE: 45,
   /** Only for looks, given to paved ground by landmarks (`repave` with `looks`). They never come from the map. */
   REDBRICK: 46, YELLOWBRICK: 47,
+  /** Brick pavers. Not in the map data: landmarks turn paving around them into it. */ BRICKS: 48,
 } as const;
 
 /** Surface colours (sRGB hex), indexed by class id. */
 export const PALETTE: number[] = (() => {
-  const p = new Array<number>(48).fill(0xa9b48c);
+  const p = new Array<number>(49).fill(0xa9b48c);
   const set = (id: number, hex: number) => { p[id] = hex; };
   set(C.STREET, 0x62646d); set(C.HIGHWAY, 0x6c6d75); set(C.ALLEY, 0x918d87); set(C.SERVICE, 0x84827f);
   set(C.PARKING, 0x70717a); set(C.SIDEWALK, 0xd3ccbf); set(C.PLAZA, 0xd9ccb3); set(C.PATH, 0xe0cfa6);
@@ -27,6 +28,7 @@ export const PALETTE: number[] = (() => {
   set(C.CITY, 0xbfb6a6); set(C.BOARDWALK, 0xb08a5f); set(C.LOT_PAINT, 0xe9e6de); set(C.COURT_PAINT, 0xf4f1ea);
   set(C.CURB, 0xddd8cd); set(C.WALL, 0xaaa59b); set(C.TIES, 0x5d5148); set(C.PLATFORM, 0xc6beb0); set(C.ICE, 0xb9ccd6); set(C.TACTILE, 0xa85c45);
   set(C.REDBRICK, 0x8e5546); set(C.YELLOWBRICK, 0xcdb28a);
+  set(C.BRICKS, 0xb08672);
   return p;
 })();
 
