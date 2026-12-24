@@ -770,6 +770,7 @@ body:not(.is-touch) .w1360.aloft:not(:has(.ask:not([hidden]))) .mid { bottom: au
 /* Night, dawn, day, dusk of this very day. */
 .hour input { width: 232px; background: linear-gradient(90deg, #22345c calc(var(--rise) - 5%), #f3a15c var(--rise), #9fd6f2 calc(var(--rise) + 7%) calc(var(--set) - 7%), #f3a15c var(--set), #22345c calc(var(--set) + 5%)); }
 .skies, .yes { display: flex; gap: 4px; }
+.booth [hidden] { display: none !important; }
 .booth button:not(.go) { appearance: none; min-width: 40px; height: 40px; border: 0; border-radius: 5px; background: #f7f5ee1f; color: var(--paper); font-weight: 600; font-size: 14.5px; padding: 2px 11px 0; display: grid; place-items: center; cursor: pointer; }
 .booth .skies button { padding: 0; }
 .booth .skies button span { font-size: 13px; padding: 2px 4px 0; }

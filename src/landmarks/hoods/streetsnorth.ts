@@ -12,14 +12,11 @@ export function streetsnorth(g: Game) {
   // The best fronts are not hidden behind a tree.
   for (const [x, z, r] of [[-369, -2206, 6], [-1568, -2207, 6], [-1580, -2193, 5], [-1561, -2171, 8], [-693, -1362, 6], [-1700, -2460, 6], [-1650, -2181, 6], [-1660, -2181, 6], [-1671, -2181, 6]]) clear(g, x, z, r, { furniture: false });
   quarter(g, 'lincolnbelmont', -1560, -2180, [
-    ['lba:1600', -1579, -2205, 260, deco],
     ['lba:klee', -1580, -2165, 260, klee],
     ['lba:goldblatt', -1462, -2118, 300, goldblatt],
-    ['lba:belmont', -1661, -2176, 280, theatre],
     ['lba:citizens', -1618, -2272, 240, citizens],
   ]);
   group(g, 'lincoln3316', -1700, -2456, 260, terracotta);
-  quarter(g, 'lincolnwellington', -1205, -1826, [['lw:3010', -1186, -1824, 220, taproom], ['lw:3014', -1205, -1842, 220, colonnade]]);
   group(g, 'lincolnracine', -702, -1358, 300, corner2780);
   group(g, 'belmontbank', -369, -2200, 280, trust);
   group(g, 'clark2616', 520, -1112, 240, castle);
@@ -27,7 +24,6 @@ export function streetsnorth(g: Game) {
   quarter(g, 'belmonthalsted', 150, -2207, [
     ['bh:3171', 85, -2204, 220, saloon], ['bh:739', 124, -2208, 240, tudor], ['bh:711', 218, -2208, 240, belmar], ['bh:705', 235, -2204, 240, schoeneman],
   ]);
-  group(g, 'bakery3329', -1692, -2487, 200, bakery);
   group(g, 'clark3264', -180, -2392, 240, rosettes);
   group(g, 'halsted3356', 38, -2607, 240, painted);
   group(g, 'clark2531', 648, -985, 240, deming);
@@ -36,7 +32,6 @@ export function streetsnorth(g: Game) {
   group(g, 'lincoln2575', -272, -975, 200, diner);
   group(g, 'diversey601', 518, -1405, 240, pairs);
   group(g, 'clark2701', 484, -1280, 220, keys);
-  group(g, 'lincoln3248', -1640, -2320, 200, gabled);
   group(g, 'broadway3121', 476, -2052, 240, medallion);
   group(g, 'ivanhoe', 148, -1856, 280, ivanhoe);
   group(g, 'belmont1362', -1134, -2212, 260, belport);
@@ -59,38 +54,6 @@ const seeded = (n: number) => { const v = Math.sin(n * 12.9898 + 4.1) * 43758.54
 const lit = (n: number) => seeded(n) > 0.55;
 /** n places side by side: the middle of each and its width. */
 const bays = (l: number, n: number, edge = 0): [number, number][] => Array.from({ length: n }, (_, i) => [l / 2 - edge - ((l - edge * 2) * (i + 0.5)) / n, (l - edge * 2) / n]);
-
-/** 1600 West Belmont: black glazed tiles with white ornament, all of it painted. */
-function deco(k: Kit) {
-  const BLACK = '#23262e', WHITE = '#e9e8e0', H0 = 4.05, H1 = 9.15;
-  const art = (l: number, seed: number): Draw => (c, W, H) => {
-    const u = W / l, y = (m: number) => (H1 - m) * u; box(c, 0, 0, W, H, BLACK);
-    c.strokeStyle = 'rgba(150,160,180,.22)'; c.lineWidth = 1; for (let m = H0; m < H1; m += 0.42) { c.beginPath(); c.moveTo(0, y(m)); c.lineTo(W, y(m)); c.stroke(); } for (let x = 0; x < l; x += 0.78) { c.beginPath(); c.moveTo(x * u, 0); c.lineTo(x * u, H); c.stroke(); }
-    const flower = (x: number, m: number, r: number) => { c.fillStyle = WHITE; for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2; c.beginPath(); c.ellipse(x + Math.cos(a) * r * 0.5, m + Math.sin(a) * r * 0.5, r * 0.5, r * 0.3, a, 0, 7); c.fill(); } c.fillStyle = BLACK; c.beginPath(); c.arc(x, m, r * 0.16, 0, 7); c.fill(); };
-    // The large band at the top: arrows from both sides toward flowers and pairs of shells.
-    const n = Math.max(2, Math.round(l / 1.5)), s = W / n, t = y(8.95), b = y(8.12), mid = (t + b) / 2, h = b - t;
-    box(c, 0, y(9.08), W, h * 0.07, WHITE); box(c, 0, y(8.06), W, h * 0.07, WHITE);
-    for (let i = 0; i < n; i++) {
-      const x = s * i; c.strokeStyle = WHITE; c.lineWidth = Math.max(2, u * 0.05);
-      for (let e = 0; e < 5; e++) for (const q of [1, -1]) { const v = x + s / 2 + q * s * (0.16 + e * 0.066); c.beginPath(); c.moveTo(v + q * s * 0.035, t + h * 0.06); c.lineTo(v, mid); c.lineTo(v + q * s * 0.035, b - h * 0.06); c.stroke(); }
-      if (i % 2) flower(x + s / 2, mid, h * 0.34); else { c.fillStyle = WHITE; for (const q of [1, -1]) { c.beginPath(); c.ellipse(x + s / 2, mid + q * h * 0.24, s * 0.1, h * 0.23, 0, 0, 7); c.fill(); } }
-    }
-    // Scallops over the windows and small fans under them.
-    for (const [m, r, up] of [[7.02, 0.16, 1], [4.42, 0.19, 1]] as const) { box(c, 0, y(m) + 1, W, u * 0.06, WHITE); const q = Math.round(l / (r * 2.4)), w = W / q; for (let i = 0; i < q; i++) { c.fillStyle = WHITE; c.beginPath(); c.moveTo(w * (i + 0.12), y(m)); c.quadraticCurveTo(w * (i + 0.5), y(m) - r * u * 2.3 * up, w * (i + 0.88), y(m)); c.fill(); c.fillStyle = BLACK; c.beginPath(); c.moveTo(w * (i + 0.36), y(m)); c.quadraticCurveTo(w * (i + 0.5), y(m) - r * u * 1.1, w * (i + 0.64), y(m)); c.fill(); } }
-    const cols = Math.max(1, Math.round(l / 1.75)), w = W / cols;
-    for (let i = 0; i < cols; i++) {
-      const x = w * (i + 0.5), a = w * 0.33; box(c, x - a - u * 0.07, y(6.72), a * 2 + u * 0.14, u * 1.96, '#5b5f66');
-      const on = lit(seed + i); c.save(); c.globalAlpha = on ? 0.62 : 1; if (on) c.clearRect(x - a, y(6.66), a * 2, u * 1.84); c.fillStyle = on ? '#b3aa92' : '#7f888e'; c.fillRect(x - a, y(6.66), a * 2, u * 1.84); c.restore(); box(c, x - a, y(5.76), a * 2, u * 0.06, '#4a4e55');
-    }
-    for (let i = 0; i <= cols; i++) for (let j = 0; j < 4; j++) { const x = w * i, a = u * 0.23; box(c, x - a, y(6.62 - j * 0.48), a * 2, u * 0.26, WHITE); c.fillStyle = BLACK; c.beginPath(); c.arc(x, y(6.49 - j * 0.48), u * 0.06, 0, 7); c.fill(); }
-  };
-  const F: AB[] = [[-1586.4, -2198.1, -1572.3, -2198.6], [-1572.3, -2198.6, -1572.8, -2214.4], [-1572.8, -2214.4, -1574.6, -2217.6]];
-  F.forEach((q, i) => {
-    const [p, l] = face(k, q, 6.27), S = p.draw;
-    p.board(l, H1 - H0, art(l, i * 11), 0.07, (H0 + H1) / 2, 0, { px: 62 });
-    S.box(0.02, H1 + 0.06, 0, 0.3, 0.14, l + 0.1, 0xd9d8d0, CUT, 'k'); S.box(0.1, H0 - 0.08, 0, 0.24, 0.14, l + 0.08, 0xd9d8d0, CUT, 'k'); S.box(0.09, 7.86, 0, 0.12, 0.08, l + 0.06, 0xd9d8d0, 0, 'k');
-  });
-}
 
 /** Klee Brothers, 1930: smooth pale stone, fluted piers, windows in broad groups, the name high up. */
 function klee(k: Kit) {
@@ -149,26 +112,6 @@ function terracotta(k: Kit) {
     S.box(0.1, 8.1, z, 0.18, 0.3, w - 1, DARK_, CUT, 'k');
   });
   for (let i = 0; i <= 5; i++) { const z = l / 2 - 0.75 - ((l - 1.5) * i) / 5, broad = i < 2 || i > 3; S.box(0.16, 13.4, z, 0.32, 17.6 + (broad ? 0.9 : 0.3), broad ? 0.86 : 0.6, CLAY, CUT, 'kb'); S.box(0.16, broad ? 22.75 : 22.4, z, 0.2, 0.7, 0.3, CLAY, CUT, 'b'); }
-}
-
-/** 3010 North Lincoln: eight round windows under a curved gable and a pointed one. */
-function taproom(k: Kit) {
-  const [p, l] = face(k, [-1177.4, -1816.1, -1194, -1832.1], 6.47), S = p.draw, WALL = 0xd6cca6, TRIM_ = 0xe0d8b8;
-  sheet(S, -l / 2, l / 2, 4.1, 9.8, WALL, CUT);
-  for (const [i, [z]] of bays(l, 8, 0.6).entries()) win(S, 0.06, 5.5, z, 1.5, 2.75, { cols: 2, rows: 2, arch: true, surround: 0.2, trim: TRIM_, frame: 0x2a2c2c, lit: lit(i) });
-  for (const [z] of bays(l, 8, 0.6).slice(1)) S.box(0.1, 6.7, z + l / 16 - 0.05, 0.14, 2.5, 0.2, TRIM_, CUT, 'k');
-  cornice(S, 0.05, 8.75, 0, l, 0.42, 0.5, TRIM_, { step: 0.5, code: CUT, ends: 0.05 }); S.box(-0.05, 9.85, 0, 0.35, 0.2, l, TRIM_, CUT);
-  const top = (z: number, w: number, h: number, round: boolean) => { const n = round ? 10 : 2, y = 9.7, q = (i: number): [number, number] => { const u = i / n; return [z + w / 2 - w * u, y + (round ? Math.sin(Math.PI * u) : 1 - Math.abs(u * 2 - 1)) * h]; }; for (let i = 0; i < n; i++) { const [a, ya] = q(i), [b, yb] = q(i + 1); for (const x of [0.06, -0.24]) S.quad([x, y, a], [x, y, b], [x, yb, b], [x, ya, a], WALL, CUT, true); S.quad([-0.3, ya, a], [0.16, ya, a], [0.16, yb, b], [-0.3, yb, b], TRIM_, CUT, true); } };
-  top(-l / 4, l * 0.26, 1.7, false); top(l / 4, l * 0.2, 1.3, true); for (const z of [l / 2 - 0.4, 0, -l / 2 + 0.4]) S.box(0.02, 10.1, z, 0.5, 0.9, 0.7, TRIM_, CUT);
-  S.box(0.1, 4.3, 0, 0.26, 0.7, l, 0x2b2b2a, 0, 'k'); p.board(6.6, 0.62, (c, W, H) => { box(c, 0, 0, W, H, '#e6cf74'); write(c, 'TAP ROOM', W / 2, H / 2, W * 0.8, H * 0.68, '#2a2622', { lit: true }); }, 0.24, 4.3, l / 2 - 4, { px: 56 });
-}
-
-/** 3014 to 3022 North Lincoln: a long row of tall windows with clustered columns between them, rough stone below and above. */
-function colonnade(k: Kit) {
-  const [p, l] = face(k, [-1194, -1832.1, -1215.5, -1852.6], 6.51), S = p.draw, LIME = 0xc0b69c, n = 14;
-  sheet(S, -l / 2, l / 2, 4.2, 10.7, LIME); S.box(0.12, 5.3, 0, 0.2, 0.75, l, 0xaaa088, M.ROCK, 'k'); S.box(0.14, 5.74, 0, 0.3, 0.16, l, LIME, CUT, 'k');
-  for (const [i, [z, w]] of bays(l, n, 0.8).entries()) { win(S, 0.06, 5.95, z, w - 0.62, 2.75, { cols: 1, rows: 2, sill: false, frame: 0x34322e, lit: lit(i * 3) }); for (const e of [0.12, -0.12]) S.box(0.17, 7.2, z + w / 2 + e, 0.2, 2.5, 0.15, LIME, CUT, 'kb'); S.box(0.19, 8.55, z + w / 2, 0.28, 0.24, 0.56, LIME, CUT, 'k'); S.box(0.17, 9.2, z + w / 2, 0.12, 0.3, 0.3, 0xaaa088, CUT, 'k'); }
-  S.box(0.12, 9.2, 0, 0.16, 0.7, l, 0xaaa088, M.ROCK, 'k'); cornice(S, 0.05, 9.55, 0, l, 0.5, 0.55, LIME, { step: 0.55, code: CUT, ends: 0.05 }); S.box(-0.02, 10.6, 0, 0.36, 0.9, l, LIME, STONE);
 }
 
 /** 2780 North Lincoln: red brick with a slate mansard between brick piers, green metal bays, and the round tower at the point. */
@@ -279,41 +222,6 @@ function schoeneman(k: Kit) {
   p.board(l - 0.4, 0.6, (c, W, H) => { box(c, 0, 0, W, H, '#8a625a'); c.fillStyle = '#b08a80'; const s = H / 2; for (let i = 0; i * s < W; i++) c.fillRect(i * s, (i % 2) * s, s, s); }, 0.06, 7.35, 0, { px: 36 });
 }
 
-/** The old bakery: an upright sign with lamps round its edge. */
-function bakery(k: Kit) { const [p, l] = face(k, [-1697.1, -2496.4, -1690, -2482.9], 6.53); blade(p, 'BAKERY', { z: l / 2 - 1.6, y: 4, h: 5.6, d: 1.25, body: 0x23262a, css: '#23262a', color: '#f3ead2', edge: 0xc9a24a }); }
-
-/** The Belmont Theatre of 1925: eight twisted columns between two pavilions of brick with baroque window frames, a balustrade and urns over all. */
-function theatre(k: Kit) {
-  const CREAM = 0xd6cab0, PALE_ = 0xe0d6be, BR = 0x86684f, [p, l] = face(k, [-1644, -2176, -1686.7, -2175.1], 6.03), S = p.draw, W = 35, m = l / 2 - W / 2 - 0.2, end = 6.6, C = W - end * 2, n = 9, w = C / n;
-  p.box(-0.36, 10.2, m, 0.8, 11.4, W, BR, M.BRICK); S.box(0.16, 5.15, m, 0.4, 0.7, W + 0.1, CREAM, CUT, 'k'); S.box(0.24, 5.6, m, 0.56, 0.22, W + 0.2, PALE_, CUT, 'k');
-  // The hall of columns: small arches below, tall windows, lattice with a roundel over them.
-  sheet(S, m - C / 2, m + C / 2, 5.6, 14.3, 0xb7ab90, CUT, 0.07); sheet(S, m - W / 2, m + W / 2, 3.7, 4.9, 0xa89c83, CUT, 0.07);
-  const lattice: Draw = (c, A, H) => { box(c, 0, 0, A, H, '#cfc3a8'); c.fillStyle = '#a89b80'; const s = A / 9; for (let i = 0; i < 9; i++) for (let j = 0; j * s < H; j++) c.fillRect(i * s + s * 0.25, j * s + s * 0.25, s * 0.5, s * 0.5); c.fillStyle = '#d8cdb4'; c.beginPath(); c.arc(A / 2, H * 0.56, A * 0.33, 0, 7); c.fill(); c.strokeStyle = '#857a62'; c.lineWidth = 5; c.stroke(); c.fillStyle = '#978b71'; c.beginPath(); c.arc(A / 2, H * 0.5, A * 0.12, 0, 7); c.fill(); c.beginPath(); c.ellipse(A / 2, H * 0.68, A * 0.18, A * 0.12, 0, Math.PI, 0); c.fill(); };
-  for (let i = 0; i < n; i++) { const z = m + C / 2 - w * (i + 0.5); win(S, 0.08, 6, z, 1.05, 1.5, { cols: 1, rows: 1, arch: true, sill: false, surround: 0.12, trim: PALE_, frame: 0x5a5244, lit: lit(i) }); win(S, 0.08, 7.95, z, w - 0.85, 3.3, { cols: 2, rows: 4, frame: 0x4a453c, trim: PALE_, lit: lit(i * 5 + 1) }); p.board(w - 0.7, 2.5, lattice, 0.1, 12.75, z, { px: 48, key: 'lattice' }); }
-  for (let i = 1; i < n; i++) {
-    const z = m + C / 2 - w * i, x = 0.52, pts = Array.from({ length: 19 }, (_, j) => { const a = j * 1.05; return [x + Math.cos(a) * 0.075, 7.9 + j * 0.31, z + Math.sin(a) * 0.075]; });
-    S.box(x, 6.6, z, 0.74, 1.8, 0.74, CREAM, CUT, 'b'); S.box(x, 7.6, z, 0.86, 0.22, 0.86, PALE_, CUT); S.tube(pts, pts.map(() => 0.33), 7, CREAM, CUT);
-  }
-  S.box(0.42, 14.6, m, 0.9, 0.6, W + 0.4, CREAM, CUT); for (let i = 0; i < 48; i++) S.box(0.9, 15, m + W / 2 - ((i + 0.5) * W) / 48, 0.24, 0.24, 0.3, CREAM); S.box(0.55, 15.25, m, 1.25, 0.26, W + 0.9, PALE_, CUT);
-  for (let i = 0; i <= n; i++) { const z = m + C / 2 - w * i; S.box(0.4, 14, z, 0.78, 0.7, 0.8, CREAM, CUT); }
-  // Balustrade and urns.
-  S.box(0.3, 15.55, m, 0.5, 0.34, W + 0.2, CREAM, CUT); S.box(0.3, 16.75, m, 0.5, 0.2, W + 0.2, PALE_, CUT); S.box(-0.1, 16.1, m, 0.14, 1, W, 0x9b8e74, CUT);
-  for (let i = 0; i < 60; i++) { const z = m + W / 2 - ((i + 0.5) * W) / 60; S.box(0.3, 16.18, z, 0.18, 1, 0.2, CREAM, 0, 'tb'); }
-  const urn = (z: number, h = 1.9) => { S.box(0.3, 16.35, z, 0.66, 1.3, 0.8, CREAM, CUT); const y = 16.95, q = h / 1.9; S.tube([[0.3, y, z], [0.3, y + 0.25 * q, z], [0.3, y + 0.6 * q, z], [0.3, y + 0.95 * q, z], [0.3, y + 1.15 * q, z], [0.3, y + 1.6 * q, z], [0.3, y + 1.9 * q, z]], [0.3, 0.16, 0.36, 0.3, 0.16, 0.22, 0.05], 7, CREAM, CUT); };
-  for (let i = 0; i <= n; i += 1) if (i % 2 === 1 || i === 0 || i === n) urn(m + C / 2 - w * i); for (const s of [1, -1]) { urn(m + s * (W / 2 - 0.5)); urn(m + s * (W / 2 - 1.5), 2.3); }
-  // Pavilions: brick between corners of cut stone, a frame like an altar, an oval shield over it.
-  const shield: Draw = (c, A, H) => { c.clearRect(0, 0, A, H); const o = (rx: number, ry: number, f: string) => { c.fillStyle = f; c.beginPath(); c.ellipse(A / 2, H / 2, A * rx, H * ry, 0, 0, 7); c.fill(); }; c.fillStyle = '#d6cab0'; for (let i = 0; i < 12; i++) { const a = i * 0.5236; c.beginPath(); c.arc(A / 2 + Math.cos(a) * A * 0.36, H / 2 + Math.sin(a) * H * 0.39, A * 0.13, 0, 7); c.fill(); } o(0.38, 0.4, '#d6cab0'); o(0.29, 0.33, '#8f8267'); o(0.24, 0.28, '#cdc1a6'); c.strokeStyle = '#8f8267'; c.lineWidth = 4; for (let i = -2; i < 3; i++) { c.beginPath(); c.ellipse(A / 2, H / 2 + i * H * 0.09, A * 0.17, H * 0.03, 0, 0, Math.PI); c.stroke(); } };
-  for (const s of [1, -1]) {
-    const z = m + s * (W / 2 - end / 2);
-    for (const e of [1, -1]) for (let i = 0; i < 12; i++) S.box(0.07, 5.98 + i * 0.7, z + e * (end / 2 - (i % 2 ? 0.45 : 0.32)), 0.16, 0.66, i % 2 ? 0.9 : 0.64, PALE_, CUT, 'k');
-    S.box(0.42, 5.75, z, 0.86, 0.5, 4.3, CREAM, CUT); S.box(0.3, 5.35, z, 0.6, 0.4, 3.4, CREAM, CUT); sheet(S, z - 1.95, z + 1.95, 6, 11.2, CREAM, CUT, 0.09);
-    win(S, 0.11, 6.4, z, 1.7, 3.9, { cols: 2, rows: 6, arch: true, sill: false, surround: 0.3, trim: PALE_, frame: 0x8a7e66, lit: true });
-    for (const e of [1, -1]) { S.tube([[0.34, 6, z + e * 1.65], [0.34, 7.2, z + e * 1.65], [0.34, 8.6, z + e * 1.65], [0.34, 10.3, z + e * 1.65]], [0.22, 0.3, 0.2, 0.26], 6, CREAM, CUT); S.box(0.34, 10.5, z + e * 1.65, 0.6, 0.4, 0.66, PALE_, CUT); S.tube(Array.from({ length: 7 }, (_, i) => { const a = i * 0.75; return [0.4, 11.45 + Math.sin(a) * (0.55 - i * 0.06), z + e * (1.35 + Math.cos(a) * (0.55 - i * 0.06))]; }), [0.14, 0.14, 0.14, 0.14, 0.13, 0.12, 0.1], 5, PALE_, CUT); }
-    S.box(0.4, 10.85, z, 0.8, 0.3, 4.3, PALE_, CUT); S.box(0.3, 11.5, z, 0.5, 1, 1.3, CREAM, CUT); S.quad([0.56, 11.95, z + 0.95], [0.56, 11.95, z - 0.95], [0.56, 12.65, z], [0.56, 12.65, z], PALE_, CUT, true);
-    p.board(1.9, 2.3, shield, 0.14, 13.25, z, { px: 60, key: 'shield', cut: true });
-  }
-}
-
 /** A bay that the map has in its outline: metal or brick on all its sides, windows in every storey, painted panels between them and a cornice. */
 function metalBay(k: Kit, pts: number[][], y: number, o: { y0: number; floors: number; unit: number; skin: number; trim: number; code?: number; panel?: Draw; key?: string; top?: number; frame?: number }) {
   const { y0, floors, unit, skin, trim, code = 0, panel, key, top = 0.9, frame = 0x2c2a28 } = o, end = y0 + floors * unit;
@@ -401,20 +309,6 @@ function keys(k: Kit) {
     const [p, l] = face(k, q, 7.1), S = p.draw; S.box(0.1, 4.2, 0, 0.26, 0.36, l + 0.1, LIME, CUT, 'k'); S.box(0.06, 11.95, 0, 0.36, 0.2, l + 0.1, LIME, CUT);
     S.box(0.1, 11.4, 0, 0.2, 0.14, l - 2.4, LIME, CUT, 'k'); for (const s of [1, -1]) S.box(0.1, 11.2, s * (l / 2 - 1.2), 0.2, 0.5, 0.14, LIME, CUT, 'k');
   }
-}
-
-/** 3248 North Lincoln: cream blocks, a stepped gable with a roundel, two narrow niches, a carved line over the shop. */
-function gabled(k: Kit) {
-  const [p, l] = face(k, [-1630.5, -2325, -1633.9, -2331.8], 6.36), S = p.draw, Y0 = 3.95, CLAY = 0xcfbd96;
-  // The outline of the gable from the reader's left to the right, in metres from the middle.
-  const top: [number, number][] = [[l / 2, 8.3], [l / 2 - 0.75, 8.3], [l / 2 - 0.75, 8], [l / 2 - 1.7, 8], [l / 2 - 1.7, 8.35], [0.45, 9.05], [0.45, 9.25], [-0.45, 9.25], [-0.45, 9.05], [1.7 - l / 2, 8.35], [1.7 - l / 2, 8], [0.75 - l / 2, 8], [0.75 - l / 2, 8.3], [-l / 2, 8.3]];
-  for (let i = 0; i + 1 < top.length; i++) { const [a, ya] = top[i], [b, yb] = top[i + 1]; if (a - b > 0.01) { S.quad([0.05, 7.4, a], [0.05, 7.4, b], [0.05, yb, b], [0.05, ya, a], CLAY, STONE); S.quad([-0.25, 7.4, b], [-0.25, 7.4, a], [-0.25, ya, a], [-0.25, yb, b], CLAY, STONE); S.quad([0.16, ya, a], [0.16, yb, b], [-0.3, yb + 0.1, b], [-0.3, ya + 0.1, a], 0xdccba4, CUT, true); S.quad([0.16, ya - 0.14, a], [0.16, yb - 0.14, b], [0.16, yb, b], [0.16, ya, a], 0xdccba4, CUT, true); } }
-  sheet(S, -l / 2, l / 2, Y0, 7.42, CLAY); win(S, 0.07, 5.25, 0, 3.2, 1.5, { cols: 4, rows: 2, frame: 0x2f2a26, trim: 0xdccba4, sill: true, lit: true }); S.box(0.1, 5.02, 0, 0.18, 0.12, l, 0xb7a67f, CUT, 'k'); S.box(0.1, 7.35, 0, 0.18, 0.14, l, 0xb7a67f, CUT, 'k'); S.box(0.1, Y0 + 0.06, 0, 0.24, 0.2, l + 0.05, 0xdccba4, CUT, 'k');
-  p.board(4, 0.56, (c, W, H) => { box(c, 0, 0, W, H, '#cbb98f'); c.strokeStyle = '#8f7f5c'; c.lineWidth = 3; c.strokeRect(3, 3, W - 6, H - 6); write(c, 'SCHMIDT & SON', W / 2, H / 2, W * 0.8, H * 0.52, '#7d6d4c', { font: SERIF, weight: 700 }); }, 0.07, 4.55, 0, { px: 60 });
-  const niche: Draw = (c, W, H) => { box(c, 0, 0, W, H, '#cdbb94'); c.fillStyle = '#9d8d68'; c.beginPath(); c.moveTo(W * 0.2, H); c.lineTo(W * 0.2, H * 0.3); c.quadraticCurveTo(W * 0.24, H * 0.12, W / 2, H * 0.03); c.quadraticCurveTo(W * 0.76, H * 0.12, W * 0.8, H * 0.3); c.lineTo(W * 0.8, H); c.fill(); c.strokeStyle = '#d9c9a3'; c.lineWidth = 4; for (const y of [0.42, 0.68]) { c.beginPath(); c.moveTo(W * 0.2, H * y); c.quadraticCurveTo(W / 2, H * (y - 0.18), W * 0.8, H * y); c.stroke(); } };
-  const round: Draw = (c, W, H) => { c.clearRect(0, 0, W, H); for (const [r, f] of [[0.48, '#b5a47c'], [0.38, '#d9c9a3'], [0.3, '#8d7d5a']] as const) { c.fillStyle = f; c.beginPath(); c.arc(W / 2, H / 2, W * r, 0, 7); c.fill(); } c.strokeStyle = '#d9c9a3'; c.lineWidth = W * 0.07; for (let i = 0; i < 3; i++) { const a = i * 2.094; c.beginPath(); c.arc(W / 2 + Math.cos(a) * W * 0.12, H / 2 + Math.sin(a) * H * 0.12, W * 0.11, a, a + 3); c.stroke(); } };
-  for (const s of [1, -1]) { p.board(0.7, 1.75, niche, 0.075, 6.2, s * (l / 2 - 0.95), { px: 60, key: 'niche' }); p.board(0.5, 0.5, round, 0.08, 4.55, s * (l / 2 - 0.85), { px: 60, key: 'knot', cut: true }); p.board(0.44, 0.55, (c, W, H) => { c.clearRect(0, 0, W, H); c.fillStyle = '#9d8d68'; c.beginPath(); c.moveTo(0, 0); c.lineTo(W, 0); c.lineTo(W, H * 0.6); c.quadraticCurveTo(W * 0.8, H * 0.9, W / 2, H); c.quadraticCurveTo(W * 0.2, H * 0.9, 0, H * 0.6); c.fill(); }, 0.08, 7.75, s * (l / 2 - 1.2), { px: 60, key: 'arms', cut: true }); }
-  p.board(0.84, 0.84, round, 0.08, 8.2, 0, { px: 60, key: 'knot2', cut: true });
 }
 
 /** 3121 North Broadway: white piers from the second floor to the roof, green panels with a dark medallion. */
