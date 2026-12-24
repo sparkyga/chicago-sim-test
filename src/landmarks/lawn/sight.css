@@ -1,13 +1,14 @@
-/* The far board from above, for bags: src/landmarks/lawn/sight.ts. Above the panel with the score on a desktop, below the clock on a phone. */
-.sight { position: absolute; right: 18px; bottom: 132px; display: grid; gap: 5px; justify-items: center; }
+/* The far board from above, for bags: src/landmarks/lawn/sight.ts. Above the panel with the score on a desktop, below the clock on a phone.
+   --ui, --br and the classes for the height of the window come from ui/screen.ts. */
+.sight { position: absolute; right: 18px; bottom: calc(18px + (var(--br, 0px) + 14px) * var(--ui, 1)); display: grid; gap: 5px; justify-items: center; scale: var(--ui, 1); transform-origin: 100% 100%; }
 .sight canvas { display: block; width: 170px; height: 310px; border-radius: 6px; border: 2px solid var(--paper); box-sizing: content-box; box-shadow: 0 2px 12px #17252f55; }
 .sight .shots { display: flex; gap: 4px; font: 700 15px/1 var(--display); letter-spacing: .01em; }
 .sight .shots span { padding: 5px 9px 4px; border-radius: 4px; background: #17252f99; color: #f7f5eeb0; transition: background .15s, color .15s; }
 .sight .shots .on { background: var(--paper); color: var(--ink); }
 .under .sight, .bare .sight { visibility: hidden; }
-@media (max-height: 640px) { .sight { bottom: 122px; } .sight canvas { width: 126px; height: 230px; } }
-@media (max-height: 500px) { .sight canvas { width: 104px; height: 190px; } }
-.is-touch .sight { right: calc(10px + env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top)); bottom: auto; }
+.h640 .sight canvas { width: 126px; height: 230px; }
+.h480 .sight canvas { width: 104px; height: 190px; }
+.is-touch .sight { right: calc(10px + env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top)); bottom: auto; transform-origin: 100% 0; }
 .is-touch .sight canvas { width: 110px; height: 200px; }
 .is-touch .sight .shots { font-size: 13.5px; gap: 3px; } .is-touch .sight .shots span { padding: 4px 6px 3px; }
 .is-touch .hud:has(.ask:not([hidden])) .sight { visibility: hidden; }

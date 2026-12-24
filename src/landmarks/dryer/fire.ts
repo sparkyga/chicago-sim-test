@@ -144,7 +144,7 @@ export function cards(p: Pen, b: number) {
   for (const [i, at] of [0.36, 0.76, 1.16].entries()) { const k = seg(b, at, at + 0.4), away = soft(b, 2.0, 2.25); if (k <= 0) continue; const x1 = 166 + i * 31, y1 = 430 + Math.abs(i - 1) * 5; care(p, lerp(lerp(340, x1, k), 158 + i * 40, away), lerp(lerp(350, y1, k) - sin(k * PI) * 70, 462 - i * 4, away), lerp((1 - k) * 9 + (i - 1) * 0.24, 1.25 + i * 0.5, away), 1.08, [2, 1, 3][i]); }
   // The hands of the others.
   for (const [x, y, s, n] of [[336 - in1, 440, 0.98, 3], [204, 296, 0.5, 3], [308, 296, 0.5, 2]] as const) for (let i = 0; i < n; i++) care(p, x + (i - (n - 1) / 2) * 25 * s, y + Math.abs(i - (n - 1) / 2) * 6 * s, (i - (n - 1) / 2) * 0.26, s, (i + n) % 4, 1);
-  glow(p, FIRE.x, FIRE.y - 50, 420, b, 0.72, up === 0 && near < 1.001);
+  glow(p, FIRE.x, FIRE.y - 50, 420, b, 0.72, up === 0);
   // It sails down as a leaf does, left and right, and comes to rest on his nose.
   if (b > 4.95) { const k = seg(b, 4.95, 6.1), rest = b >= 6.1, w = sin(k * PI * 3) * (1 - k * 0.55); if (!rest) yarn(p, lerp(236, nose.toe[0] - 10, k) + w * 52, lerp(96, nose.toe[1] - 22, k) + 12 * cos(k * PI * 6), w * 0.5, 1.12); else yarn(p, nose.toe[0] - 14, nose.toe[1] - 20 + 3 * sway(b, 6.1, 1, 2, 2), -me.nod! * 0.6 + 0.1, 1.12); }
   // Up there: light in squares.

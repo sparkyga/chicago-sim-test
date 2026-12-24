@@ -54,10 +54,20 @@ function bench(B: Kit, x: number, y: number, z: number, s: number) {
   for (const e of [-0.14, 0.14]) D.box(x, y + 0.43, z + e, 1.75, 0.045, 0.2, WOOD, 0);
   D.box(x, y + 0.74, z + s * 0.24, 1.75, 0.24, 0.04, WOOD, 0);
   for (const e of [-0.72, 0.72]) { D.box(x + e, y + 0.21, z, 0.06, 0.4, 0.42, IRON, 0, 'b'); D.box(x + e, y + 0.62, z + s * 0.27, 0.05, 0.46, 0.04, IRON, 0, 'b'); }
+  for (const e of [-0.42, 0.42]) B.seats.push([...B.world(x + e, y, z), B.yaw(0, -s)]);
   B.block([[x - 0.88, z - 0.25], [x + 0.88, z - 0.25], [x + 0.88, z + 0.25], [x - 0.88, z + 0.25]], y, y + 0.88);
 }
 
-function bin(B: Kit, x: number, y: number, z: number) { B.draw.cyl(x, z, y, y + 0.82, 0.23, 0.25, 8, 0x3f6b57); B.draw.cyl(x, z, y + 0.82, y + 0.9, 0.27, 0.2, 8, DARK); B.post(x, z, 0.25, y, y + 0.9); }
+function bin(B: Kit, x: number, y: number, z: number) {
+  const c = B.look.bin, white = c > 0xc00000; B.draw.cyl(x, z, y, y + 0.82, 0.23, 0.25, 8, c); B.draw.cyl(x, z, y + 0.82, y + 0.9, 0.27, 0.2, 8, white ? 0xc9cdca : DARK); B.post(x, z, 0.25, y, y + 0.9);
+  if (white) { B.fine(() => { for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2, p = (k: number, r: number) => [x + Math.cos(a) * r, y + k, z + Math.sin(a) * r]; B.draw.beam(p(0.08, 0.235), p(0.78, 0.255), 0.022, 0x8b9294); } }); B.box(x + 0.56, y + 0.56, z, 0.44, 1.12, 0.44, 0x2f7cc4); B.draw.box(x + 0.56, y + 0.86, z, 0.45, 0.1, 0.45, 0x1d3f63, 0, 'tb'); } // and a blue one for paper and cans
+}
+/** White chest with a sloped lid for salt and sand. `s` is the side it opens to. */
+export function saltBox(B: Kit, x: number, y: number, z: number, s: number) {
+  const D = B.draw, c = 0xe9e8e1, q = (u: number, h: number, d: number) => [x + u, y + h, z + s * d], lid = [q(-0.52, 0.64, 0.36), q(0.52, 0.64, 0.36), q(0.52, 0.8, -0.34), q(-0.52, 0.8, -0.34)];
+  D.box(x, y + 0.31, z, 0.96, 0.62, 0.6, c, 0, 'tb'); for (const e of [-0.48, 0.48]) D.quad(q(e, 0.6, 0.3), q(e, 0.6, -0.3), q(e, 0.78, -0.3), q(e, 0.64, 0.3), c, 0, true); D.quad(q(-0.48, 0.6, -0.3), q(0.48, 0.6, -0.3), q(0.48, 0.78, -0.3), q(-0.48, 0.78, -0.3), c, 0, true);
+  if (s > 0) D.quad(lid[0], lid[1], lid[2], lid[3], 0xf4f3ee); else D.quad(lid[3], lid[2], lid[1], lid[0], 0xf4f3ee); B.block([[x - 0.5, z - 0.32], [x + 0.5, z - 0.32], [x + 0.5, z + 0.32], [x - 0.5, z + 0.32]], y, y + 0.8);
+}
 
 /** Frame with a pane in it that keeps the wind off. */
 function glazed(B: Kit, ax: number, az: number, bx: number, bz: number, y: number, h = 2.1) {

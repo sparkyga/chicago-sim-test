@@ -144,9 +144,16 @@ Known weak spots: a horn alone still sounds a little like an organ, the choir on
 | Long Shadows | park, golden hour | F major, 4, 60 | the trailer's plucked line, electric piano, horn |
 | Late Train | L at night | E dorian, 4, 78 | muted guitar, far trumpet |
 | Rain Delay | rain | A flat major, 4, 54 | vibraphone, one drop of felt piano |
+| Where the Lake Was | fog, by the lake first of all | D flat major, 6, 64 | horn, harp |
+| How Far Off | thunderstorm | F minor, 5, 60 | piano, cello, violin |
+| Window Fan | heat | B major, 3, 52 | slide guitar |
 | Lake Effect | snow | D flat major, 3, 72 | felt piano with celesta, violin and choir |
 | No Wake | on the water | B flat major, 6, 52 in twos | flute over kalimba |
 | Porch Light | houses at night | E flat major, 4, 66 light swing | electric piano and guitar by turns, a whistle |
+| Open Late | busy street, dusk and night | F sharp major, 4, 91 with a light beat | the trailer's electric piano |
+| Other People's Windows | houses in the evening | G major, 4, 72 | piano, violin, guitar, music box |
+| Some Nights, Michigan | lake, clear night | D dorian, 7, 71 | piano and its mirror image |
+| Don't Walk | streets after midnight | F major and D dorian, 4, 88 | walking bass, somebody who whistles |
 | High Rise | lake and park at night | C lydian and three more, 4, 54 | harp, reed piano, strings |
 | Full Ahead | a race, on water first of all | A dorian, 4, 126 | plucked line, the trailer's band |
 | Right on Red | a race, anywhere | E minor, 4, 168 with a broken beat | vibraphone, guitar and plucked line by turns |
@@ -180,3 +187,5 @@ The game runs on Chicago's own clock, and people play in the evening. Between fo
 Songs that name no place or no hour help everywhere. A song for one kind of weather is three times as likely while that weather lasts.
 Several songs now wait for something that is rarely true: a storm, fog, a very hot day, the holidays, opening day. That is right for them, and enough: a song nobody meets is work nobody hears.
 All of them together are 74 MB, about 2.2 each. That is where it should stay: a new one takes the place of an old one, or the lead agrees to more.
+
+Eight of them lie about in the city as records (`src/landmarks/records`, the table `JOBS` in `spots.ts`): Above Freezing, Whose Turn Is It, Four Right Turns, One Sailboat, Home Opener, Nothing Biting, Bucket Brigade and Side B. Whoever finds one can play it from then on. Seven also come by themselves in their season or their moment; only Side B is kept back (`disc=True`).

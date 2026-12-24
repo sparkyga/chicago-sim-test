@@ -41,7 +41,7 @@ t.ok(!errs.length, `from Damen Avenue to all three courts and out again${list(er
 
 // ---------------------------------------------------------------------- Dev --
 { const l = g.locals.list.find((q) => q.id === 'dev'), c = group().courts[0], [u, v] = c.local(l.x, l.z); await s.put(...at(6, -3), 0, HALL.y + 0.5); s.run(1.3);
-  const q = g.locals.figure(l), up = q ? Math.abs(q.y - HALL.y) : 9; stand(3.0, -4.4); s.run(0.2); const x0 = xp(), told = l.lines.map(() => { s.frame(); const w = prompt(); s.tap('KeyE'); s.run(3.6); return [w, said.at(-1)]; });
+  const q = g.locals.figure(l), up = q ? Math.abs(q.y - HALL.y) : 9; stand(3.0, -4.4); s.run(0.2); const x0 = xp(), told = l.lines.map(() => { s.frame(); const w = prompt(); s.tap('KeyE'); s.run(9, () => /^Talk to/.test(prompt())); /* until they have said it */ return [w, said.at(-1)]; });
   const hours = []; for (const [h, want] of [['03:00', false], ['07:00', true], ['23:30', true]]) { s.conditions.time = new Date(`2026-12-15T${h}:00-06:00`); s.run(1.2); if (!!g.locals.figure(l) !== want) hours.push(h); } s.conditions.time = new Date('2026-12-15T20:10:00-06:00'); s.run(1.2);
   t.ok(up < 0.02 && Math.abs(u - 1.6) < 0.01 && Math.abs(v + c.side * (c.w - 0.6)) < 0.01 && told.every(([w, a]) => /^Talk to Dev, night nurse/.test(w) && /^Dev: /.test(a)) && xp() - x0 >= 20 && !hours.length, `Dev waits beside the net of the middle court from six to midnight and has ${told.length} things to say (${xp() - x0} XP)${list(hours)}${told.every(([w]) => /^Talk to Dev/.test(w)) ? '' : `: ${told.map(([w]) => w)}`}`); }
 

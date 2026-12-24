@@ -16,6 +16,8 @@ const tour = (...pts) => { trod.push(...pts); for (const p of pts) if (!walk(...
 const stand = (x, z, y, yaw = P.yaw) => { [P.x, P.z] = at(x, z); P.y = y; P.vx = P.vy = P.vz = 0; P.yaw = yaw; P.eyeY = y + 1.66; P.grounded = true; s.run(0.3); };
 const prompt = () => G.prompts.current?.label ?? '';
 /** Press E on whatever is offered: the label, the XP it gave, and what was said. */
+/** Until the person has said it and one can talk to them again, however long the sentence is. */
+const heard = () => { s.run(1); s.run(20, () => /^Talk to/.test(prompt())); };
 const use = () => { s.frame(); const l = prompt(), a = xp(), n = said.length; s.tap('KeyE'); return [l, xp() - a, said.slice(n).join(' | ')]; };
 
 // ---------------------------------------------------------------- Elks
@@ -33,7 +35,7 @@ t.ok(Object.values(ends).every(Boolean), `E, a step or a teleport end it early $
 
 await s.put(...at(34.3, 8), 0, 6); r = tour([33.7, 13.3, 0.35]); const pats = [use(), use(), use()];
 t.ok(!r && pats[0][0] === 'Pat the elk' && pats[0][1] === 5 && pats[1][1] === 0 && pats[2][1] === 0 && new Set(pats.map((p) => p[2])).size === 3, `the elk gives ${pats.map((p) => p[1]).join(', ')} XP: ${pats[0][2]} ${r}`);
-r = tour([34.3, 7], [27, 0.2], [17, 0], [12, 0], [8.0, 4.0, 0.4]); s.run(1.2); const guide = G.locals.list.find((l) => l.id === 'elks-guide'), tips = guide.lines.map(() => { const u = use(); s.run(3.5); return u; }), again = use();
+r = tour([34.3, 7], [27, 0.2], [17, 0], [12, 0], [8.0, 4.0, 0.4]); s.run(1.2); const guide = G.locals.list.find((l) => l.id === 'elks-guide'), tips = guide.lines.map(() => { const u = use(); heard(); return u; }), again = use();
 t.ok(!r && /^Talk to Merle/.test(tips[0][0]) && tips[0][1] === 20 && tips.at(-1)[1] === 5 && again[1] === 0, `the guide has ${tips.length} things to say: ${tips.map((u) => u[1]).join(', ')}, then ${again[1]} XP ${r}`);
 
 const rnd = dice(5), bad = [];
@@ -49,7 +51,7 @@ frame(SITE); trod.length = 0;
 await s.go(1223.7, -425.6, { face: [1223.7, -425.6] }); s.run(0.5); m = me();
 t.ok(m.z > 26 && m.z < 30 && Math.abs(m.x) < 4, `a teleport to the conservatory ends at its front steps (${m.x.toFixed(1)}, ${m.z.toFixed(1)})`);
 r = tour([0.3, 25], [0, 22], [-1.4, 15.3]); t.ok(!r && Math.abs(P.y - 6.86) < 0.03, `in by the front door ${r}`);
-s.run(0.8); const gardener = G.locals.list.find((l) => l.id === 'conservatory-gardener'), talk = gardener.lines.map(() => { const u = use(); s.run(3.5); return u; });
+s.run(0.8); const gardener = G.locals.list.find((l) => l.id === 'conservatory-gardener'), talk = gardener.lines.map(() => { const u = use(); heard(); return u; });
 t.ok(/^Talk to Odalys/.test(talk[0][0]) && talk[0][1] === 20 && talk.slice(1).every((u) => u[1] === 5), `the gardener talks: ${talk.map((u) => u[1]).join(', ')} XP`);
 const read = {}, go = (name, label, ...pts) => { const e = tour(...pts); let l = null; if (label) l = read[label] = use(); t.ok(!e && (!l || (l[0] === 'Read the label' && l[1] === 10)), `${name}${l ? `: ${l[2]}` : ''} ${e}`); return e; };
 go('fig', 'fig', [0, 13.6]);

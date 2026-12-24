@@ -116,6 +116,18 @@ const clean = () => !g.act && !R.on && !R.shift && !document.body.classList.cont
   t.ok(!well && once === 1 && !again && dead === 1 && more >= 2, `the clock of the sound runs: ${well} breaks, stops for a second: ${once}, runs again: ${again}, never again: ${dead}, and ${more} more are served`); s.tap('KeyE');
 }
 {
+  // Whoever stands at the window is whose hot dog is on the counter, whatever happened before: a child there is the only sign that ketchup is allowed.
+  const line = async (name, spoil) => {
+    await at(); R.begin(); const c = R.shift, seen = new Set(), wrong = []; let kids = 0, n = 0;
+    until(() => { const b = c.now; if (b.job && !seen.has(b) && b.stop === undefined && R.T > b.at + 3.3 * b.beat) { seen.add(b); n++; const kid = b.job.red === 'kid', o = R.scene.crowd.front, near = HUT.local(o.p.x, o.p.y, o.p.z)[0] < 0.9; if (kid) kids++; if (o.kid !== kid || (kid && !near)) wrong.push(`dog ${b.n + 1}: ${kid ? 'a child' : 'nobody small'} was meant, ${o.kid ? 'a child' : 'a grown-up'} ${near ? 'is there' : 'is on the way'}`); } spoil(c); return c.over || c.served >= 32; }, 400);
+    s.tap('KeyE'); return [name, n, kids, wrong];
+  };
+  let did = 0; const calm = await line('nothing', () => {}); did = 0;
+  const red = await line('the bottle at dog 10 or so', (c) => { const b = c.now; if (!did && b.job?.red === 'and' && R.T > b.at + 3.45 * b.beat) { did = 1; c.press(b.at + 3.5 * b.beat + R.ear.late); } }); did = 0;
+  const menu = await line('a menu during a wrong one', (c) => { const b = c.now; if (!did && b.n === 12 && b.ok === null && R.T > b.at + 2.2 * b.beat) { did = 1; b.bad = 1; s.input.active = false; s.run(1); s.input.active = true; } });
+  t.ok([calm, red, menu].every(([, n, kids, wrong]) => n > 25 && kids > 0 && !wrong.length), `whoever is at the window is whose hot dog it is: ${[calm, red, menu].map(([name, n, kids, wrong]) => `${name}: ${n} dogs, ${kids} children${wrong.length ? `, wrong: ${wrong.slice(0, 3).join('; ')}` : ''}`).join(' | ')}`);
+}
+{
   // By day there is a hat only for those who can order, and an old save has no idea of any of this.
   s.conditions.time = new Date('2026-06-21T13:00:00-05:00'); s.conditions.snow = s.conditions.snowCover = 0; await at(); s.run(1); const none = label(); D.quests.hotdog = 1; const hat = label();
   t.ok(none !== 'Put on the paper hat' && hat === 'Put on the paper hat' && !R.scene.crowd.on, `at noon "${none || 'nothing'}", and "${hat}" once the quest at the window is done`);

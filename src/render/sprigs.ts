@@ -69,7 +69,7 @@ vec4 a = texelFetch(uForms, cellOf(at_), 0), b = texelFetch(uForms, cellOf(at_ +
 function material(uniforms: Record<string, { value: unknown }>) {
   return lambert({
     name: 'sprigs', uniforms: { ...G, ...NOISE, ...uniforms },
-    vHead: `attribute float vi, ii;\nuniform highp sampler2D uForms, uSprigs;\nuniform vec4 uRing;\nuniform float uSnow, uDeep, uFallen, uGreen, uYears[${SHAPES}];\nuniform vec3 uPal[48];\n${YEAR}\nivec2 cellOf(int i) { return ivec2(i & ${W - 1}, i >> 10); }\nflat varying float vKind, vTone, vPart;\nflat varying vec4 vLeaf, vBit;\nvarying float vShade;\nvarying vec2 vSpot;\nconst float HEADS[${SHAPES}] = float[${SHAPES}](${Array.from({ length: SHAPES }, (_, k) => (HEADS[k] ?? 0.04).toFixed(3)).join(', ')});`,
+    vHead: `attribute float vi, ii;\nuniform highp sampler2D uForms, uSprigs;\nuniform vec4 uRing;\nuniform float uSnow, uDeep, uFallen, uGreen, uYears[${SHAPES}];\nuniform vec3 uPal[49];\n${YEAR}\nivec2 cellOf(int i) { return ivec2(i & ${W - 1}, i >> 10); }\nflat varying float vKind, vTone, vPart;\nflat varying vec4 vLeaf, vBit;\nvarying float vShade;\nvarying vec2 vSpot;\nconst float HEADS[${SHAPES}] = float[${SHAPES}](${Array.from({ length: SHAPES }, (_, k) => (HEADS[k] ?? 0.04).toFixed(3)).join(', ')});`,
     vNormal: 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);',
     vBegin: `${GROW}
       float tone = B.z, size = B.y, dist = distance(cameraPosition, A.xyz), grow = 1.0 - smoothstep(B.w * 0.70, B.w, dist), herb = uYears[kind] + ${KINDS.toFixed(1)};

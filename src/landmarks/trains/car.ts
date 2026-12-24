@@ -15,7 +15,7 @@ for (const s of [1, -1]) {
   for (const e of [1, -1]) for (const x of [5.2, 5.75, 6.3]) SEATS.push([x * e, 1.04 * s, s > 0 ? Math.PI / 2 : -Math.PI / 2]);
 }
 /** Where people stand: by the doors and in the aisle. */
-export const STAND: [number, number][] = [[3.1, -0.55], [4.05, 0.6], [-3.05, 0.5], [-4.1, -0.6], [2.45, 0.1], [-2.5, -0.05], [4.75, 0.05], [-4.8, 0.1]];
+export const STAND: [number, number][] = [[2.94, -0.52], [4.19, 0.57], [-2.95, 0.5], [-4.19, -0.56], [2.45, 0.1], [-2.5, -0.05], [4.75, 0.05], [-4.8, 0.1]];
 
 /** Surface codes of the train material. */
 const T = { STEEL: 40, BAND: 41, HEADLIGHT: 42, TAIL: 43, LAMP: 44, FLOOR: 45, WINDOW: 46, SEAT: 47, STRIP: 48 } as const;

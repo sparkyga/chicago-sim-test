@@ -8,9 +8,9 @@ const { open, suite } = require('./lib.cjs');
   await run(() => {
     window.P = sim.player; window.g = sim.game; window.C = () => sim.store.data.counts;
     window.who = (id) => g.locals.list.find((l) => l.id === id);
-    window.spoken = () => [...document.querySelectorAll('.notes .speech'), ...sim.hud.waiting.map((w) => w.n).filter((e) => e.classList.contains('speech'))].pop()?.textContent ?? '';
+    window.spoken = () => { const l = sim.hud.told.filter((q) => q.who).pop(); return l ? l.who + l.text : ''; }; // not from the screen: there nine lines wait at most, and a fast machine talks faster than that
     /** Talk once: press E next to them and wait until they are done. */
-    window.talk = () => { sim.advance(4, 1 / 30); sim.hud.waiting.length = 0; /* real time is too short here to show it all, and a tenth message in the queue is dropped */ const l = g.prompts.current?.label ?? ''; const xp = sim.store.data.xp; tap('KeyE'); return { l, xp: sim.store.data.xp - xp }; };
+    window.talk = () => { sim.advance(4, 1 / 30); for (let n = 0; n < 30 && !/^Talk to/.test(g.prompts.current?.label ?? ''); n++) sim.advance(0.5, 1 / 30); /* a long sentence takes its time */ sim.hud.waiting.length = 0; /* real time is too short here to show it all, and a tenth message in the queue is dropped */ const l = g.prompts.current?.label ?? ''; const xp = sim.store.data.xp; tap('KeyE'); return { l, xp: sim.store.data.xp - xp }; };
   });
   const ids = ['lorna', 'walt', 'bruno', 'paula', 'nadia'], front = { lorna: [-1.7, 0.4], walt: [-1.75, 0.6], bruno: [1.7, 0.3], paula: [-1.7, -0.5], nadia: [1.1, -1.3] };
 
