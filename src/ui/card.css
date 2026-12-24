@@ -56,7 +56,7 @@ body:not(.is-touch) .result:has(canvas) { top: 46%; }
 /* A title card about something else goes above it, and lines about XP stay where they are. */
 .under .result, .bare .result { visibility: hidden; }
 /* A low window: it stands on the panel at the bottom right, and the clock keeps its corner. --br and --ui come from ui/screen.ts. */
-@media (max-height: 800px) { .result { top: auto; bottom: calc(18px + (var(--br, 0px) + 12px) * var(--ui, 1)); transform: none; transform-origin: 100% 100%; } .result.in { animation-name: rise; } }
+@media (max-height: 800px) { .result, body:not(.is-touch) .result:has(canvas) { top: auto; } .result { bottom: calc(18px + (var(--br, 0px) + 12px) * var(--ui, 1)); transform: none; transform-origin: 100% 100%; } .result.in { animation-name: rise; } }
 @media (max-height: 660px) { .result { padding: 10px 15px; gap: 4px; width: 290px; } .resulthead strong { font-size: 46px; } .dots { gap: 3px; } .dots i { width: 12px; height: 12px; } }
 .is-touch .dots:has(> div:nth-child(8)) { gap: 3px; }
 .is-touch .dots:has(> div:nth-child(8)) i { width: 4px; height: 4px; }

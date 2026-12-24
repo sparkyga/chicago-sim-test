@@ -20,6 +20,8 @@ export class Stage {
   gone = 0;
   /** Everything stands still (`g.hold`): the sky as well. */
   still = false;
+  /** Somebody else draws the picture in place of the city: a film camera one looks through. Whoever sets it takes it away again. */
+  instead: ((r: THREE.WebGLRenderer, aspect: number) => void) | null = null;
   private reach = 0;
 
   constructor(host: HTMLElement, private settings: Settings) {
@@ -71,6 +73,7 @@ export class Stage {
 
   /** `height` is the eye's height above the ground: shadows reach further from up high. */
   render(dt = 0, height = 2) {
+    if (this.instead) { this.air.apply(this.conditions, this.camera.position, this.still ? 0 : dt, this.still); this.instead(this.renderer, this.camera.aspect); return; }
     const near = this.settings.viewRadius < 400 ? 230 : 340; // phones: sharper, and fewer things to draw twice
     let r = near;
     while (r < near + height * 2.6 && r < 1700) r *= 1.35; // steps, so shadows do not crawl
