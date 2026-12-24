@@ -14,6 +14,8 @@ export interface Settings {
   season: 'live' | 'spring' | 'summer' | 'autumn' | 'winter';
   /** People, cars and animals: 0 none, 1 some, 2 more. */
   life: 0 | 1 | 2;
+  /** The way to the waypoint: on the maps, on the ground as well, or not at all. */
+  route: 'maps' | 'ground' | 'off';
   minimap: boolean;
   hints: boolean;
   /** Lower the picture quality by itself when frames get slow. */
@@ -34,6 +36,7 @@ export const DEFAULTS: Settings = {
   weather: 'live',
   season: 'live',
   life: 1,
+  route: 'maps',
   minimap: true,
   hints: true,
   auto: true,
@@ -48,7 +51,7 @@ const PHONE: Partial<Settings> = { viewRadius: 320, renderScale: 0.8 };
 const KEY = 'chicago-sim.settings';
 /** What makes sense. A damaged entry must not leave the player with a view of 3 degrees and no way to see the settings. */
 const RANGE: Partial<Record<keyof Settings, [number, number]>> = { sensitivity: [0.2, 3], fov: [55, 100], viewRadius: [160, 760], renderScale: [0.3, 1], volume: [0, 1], life: [0, 2] };
-const ONE_OF: Partial<Record<keyof Settings, readonly unknown[]>> = { time: ['live', 'morning', 'noon', 'sunset', 'night'], weather: ['live', 'clear', 'cloudy', 'rain', 'storm', 'snow', 'fog'], season: ['live', 'spring', 'summer', 'autumn', 'winter'] };
+const ONE_OF: Partial<Record<keyof Settings, readonly unknown[]>> = { time: ['live', 'morning', 'noon', 'sunset', 'night'], weather: ['live', 'clear', 'cloudy', 'rain', 'storm', 'snow', 'fog'], season: ['live', 'spring', 'summer', 'autumn', 'winter'], route: ['maps', 'ground', 'off'] };
 
 export function loadSettings(): Settings {
   try {

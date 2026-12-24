@@ -1,18 +1,16 @@
-import { packSave, unpackSave, type Look } from '../core/save';
+import type { Look } from '../core/save';
 import { typing } from '../core/input';
 import { cap, codeOf } from '../core/keys';
-import { saveSettings, type Settings } from '../core/settings';
 import { earned, SLOTS, type Item } from '../game/looks';
-import { PLACES } from '../game/places';
 import { KEYS } from '../game/progress';
-import { QUESTS } from '../game/quests';
 import { VEHICLES } from '../game/vehicles';
 import type { Game } from '../game/game';
-import { clue } from '../landmarks/hunt/keys';
-import { spotted, WILDLIFE } from '../landmarks/animals/kinds';
-import { fishingPage } from '../landmarks/fishing/page';
-import { button, el, show, text } from './dom';
+import { Binder } from './binder';
+import { button, el, show } from './dom';
+import { journal } from './journal';
 import { MapView, type MapBase, type MapModel } from './map';
+import { kit, options } from './options';
+import type { Desk, Kit } from './pages';
 
 export type Tab = 'map' | 'garage' | 'journal' | 'look' | 'settings' | 'help';
 const TABS: [Tab, string, string][] = [['map', 'Map', 'M'], ['garage', 'Garage', 'G'], ['journal', 'Journal', 'J'], ['look', 'Look', 'L'], ['settings', 'Settings', 'O'], ['help', 'Controls', 'Esc']];
@@ -27,9 +25,6 @@ const FINGERS: [string, string[]][] = [
   ['Finding your way', ['Map: tap a spot, then teleport or set a waypoint. Two fingers zoom.', 'Journal: quests, places and neighborhoods.', 'Tap the clock for weather, air and lake.']],
 ];
 const STICKS: [string, [string[], string][]] = ['Controller', [[['Left stick'], 'Walk, ride. Press it to run'], [['Right stick'], 'Look around'], [['A'], 'Jump, hop or climb'], [['X'], 'Use what is in front of you'], [['Y'], 'First or third person'], [['B'], 'Descend, stop, close'], [['LB', 'RB'], 'Horn, light'], [['Up'], 'Garage'], [['Down'], 'Journal'], [['Left'], 'Look'], [['Right'], 'Gestures'], [['Back'], 'Map'], [['Start'], 'This page']]];
-/** Fill the screen, where the browser allows it. */
-export const fullscreen = (on: boolean) => (on ? document.documentElement.requestFullscreen({ navigationUI: 'hide' }) : document.exitFullscreen()).catch(() => {});
-const MILES = 1609.34, FT = 3.28084;
 
 /** Full-screen menu with one tab per hotkey. */
 export class Menu {
@@ -40,10 +35,11 @@ export class Menu {
   /** Runs after the menu has closed, to hand the controls back. */
   onClose: () => void = () => {};
   onOpen: () => void = () => {};
+  /** The two pages with many sections. Modules add theirs through `g.pages` and `g.options`. */
+  readonly journal: Binder<Desk>;
+  readonly settings: Binder<Kit>;
   private panes = new Map<Tab, HTMLElement>();
   private tabs = new Map<Tab, HTMLButtonElement>();
-  /** Erasing takes two presses, and a double-click is only one. */
-  private wipe = 0; private wipeAt = 0;
 
   constructor(host: HTMLElement, private game: Game, base: MapBase, model: MapModel) {
     this.map = new MapView(base, game.atlas, model);
@@ -56,6 +52,11 @@ export class Menu {
     this.panes.set('map', this.map.el);
     for (const id of ['garage', 'journal', 'look', 'settings', 'help'] as Tab[]) this.panes.set(id, el('div', `pane ${id}`));
     this.root.append(...this.panes.values());
+    const desk = (again: () => void): Desk => ({ again, close: () => this.close(), show: (x, z, label, place) => { this.open('map'); this.map.select({ x, z, label, place }, 0.8); } });
+    this.journal = new Binder(this.panes.get('journal')!, 'Sections of the journal', game.pages, desk);
+    this.settings = new Binder(this.panes.get('settings')!, 'Groups of settings', game.options, (again) => kit(game, desk(again)));
+    journal(game); options(game);
+    for (const [tab, src, b] of [['journal', game.pages, this.journal], ['settings', game.options, this.settings]] as const) { src.onOpen = (id) => this.open(tab, id); src.onAgain = (id) => { if (this.isOpen && this.tab === tab) b.again(id); }; }
     this.root.hidden = true;
     this.root.setAttribute('role', 'dialog');
     this.root.setAttribute('aria-label', 'Menu');
@@ -69,8 +70,9 @@ export class Menu {
     });
   }
 
-  open(tab: Tab) {
+  open(tab: Tab, section?: string) {
     const was = this.isOpen;
+    if (was && tab !== this.tab) this.leave();
     this.isOpen = true;
     this.tab = tab;
     show(this.root, true);
@@ -80,14 +82,17 @@ export class Menu {
     if (!was) this.onOpen();
     if (tab === 'map') this.map.opened();
     if (tab === 'garage') this.garage();
-    if (tab === 'journal') this.journal();
+    if (tab === 'journal') this.journal.open(section);
     if (tab === 'look') this.look();
-    if (tab === 'settings') this.settings();
+    if (tab === 'settings') this.settings.open(section);
     if (tab === 'help') this.help();
     if (tab !== 'map') this.panes.get(tab)!.scrollTop = 0;
   }
+  /** The binder of the page that is open, if it is one. */
+  get binder() { return !this.isOpen ? null : this.tab === 'journal' ? this.journal : this.tab === 'settings' ? this.settings : null; }
+  private leave() { this.binder?.shut(); }
 
-  close() { if (!this.isOpen) return; this.isOpen = false; show(this.root, false); this.onClose(); }
+  close() { if (!this.isOpen) return; this.leave(); this.isOpen = false; show(this.root, false); this.onClose(); }
 
   // ---------------------------------------------------------------- garage --
   private garage() {
@@ -101,42 +106,6 @@ export class Menu {
       if (!open && !hide) { const f = el('i', 'meter'); f.style.setProperty('--p', String(Math.min(1, xp / v.xp))); b.append(f); }
       return b;
     })));
-  }
-
-  // --------------------------------------------------------------- journal --
-  private journal() {
-    const g = this.game, d = g.store.data, P = this.panes.get('journal')!, next = g.progress.next, at = g.player;
-    const seen = PLACES.filter((p) => d.places.includes(p.id)).length, jump = (x: number, z: number, label: string, place?: string) => { this.open('map'); this.map.select({ x, z, label, place }, 0.8); };
-    const far = (m: number) => (m < 160 ? `${Math.round((m * FT) / 10) * 10} ft` : `${(m / MILES).toFixed(1)} mi`);
-    const dist = d.far, total = (k: string) => far(dist[k] ?? 0);
-    const quests = QUESTS.map((q) => {
-      const done = g.quests.has(q.id), c = g.quests.count(q.id), e = el('li', done ? 'done' : '', el('div', '', el('b', '', q.secret && !done ? '???' : q.name), el('span', '', g.quests.text(q)), c && !done && !q.secret ? el('small', '', c) : null), el('em', '', done ? 'Done' : `${q.xp.toLocaleString('en-US')} XP`));
-      if (q.x !== undefined && !done && !q.secret) e.append(button('Show', () => jump(q.x!, q.z!, q.name), 'plain'));
-      return e;
-    });
-    const by = new Map<string, HTMLElement[]>();
-    for (const p of PLACES) {
-      const h = g.atlas.hoodAt(p.x, p.z)?.name ?? 'The lakefront', v = d.places.includes(p.id), b = button('', () => jump(p.x, p.z, p.n, p.id), v ? 'seen' : '');
-      b.append(el('i', 'sw star' + (v ? ' on' : '')), el('span', '', p.n), el('small', '', far(Math.hypot(p.x - at.x, p.z - at.z))));
-      by.set(h, [...(by.get(h) ?? []), b]);
-    }
-    const hoods = [...g.atlas.hoods].sort((a, b) => a.name.localeCompare(b.name)).map((h) => { const v = d.hoods.includes(h.name), b = button(h.name, () => jump(h.x, h.z, h.name), v ? 'chip on' : 'chip'); b.title = v ? 'Visited' : 'Not visited yet'; return b; });
-    const L = g.locals, folks = L.list.map((l) => { const met = !!L.heard(l), h = g.atlas.hoodAt(l.x, l.z)?.name, b = button(met ? `${l.name}, ${l.job}` : h ? `Someone in ${h}` : 'Someone on the lakefront', () => jump(l.x, l.z, l.name), met ? 'chip on' : 'chip'); b.disabled = !met; return b; });
-    const wild = WILDLIFE.map((k) => { const v = !!d.counts[`seen:${k.id}`], b = button(v ? k.name[0].toUpperCase() + k.name.slice(1) : k.hint, () => {}, v ? 'chip on' : 'chip'); b.disabled = true; b.title = v ? 'Spotted' : 'Not spotted yet'; return b; });
-    const keys = d.door ? 'The small door at Wrigley Field is open.' : d.keys.length ? `${d.keys.length} of 3 old keys found. ${clue(d.keys)}` : '';
-    P.replaceChildren(
-      el('div', 'cols',
-        el('div', '',
-          el('section', 'score', el('h2', '', `${d.xp.toLocaleString('en-US')} XP`), el('p', '', next ? `${next.def.name} unlocks at ${next.def.xp.toLocaleString('en-US')}.` : 'Every vehicle that takes XP is unlocked.'), keys ? el('p', 'hunt', keys) : null),
-          el('section', '', el('h3', '', `Quests, ${QUESTS.filter((q) => g.quests.has(q.id)).length} of ${QUESTS.length}`), el('ul', 'quests', ...quests)),
-          g.games.list.length ? el('section', '', el('h3', '', 'Games'), el('ul', 'quests', ...g.games.list.map((q) => { const n = g.games.rounds(q.id), b = g.games.best(q.id), e = el('li', '', el('div', '', el('b', '', q.name), el('span', '', b !== undefined ? `Best: ${q.say(b)}` : n ? 'No best yet' : 'Not played yet'))); if (q.x !== undefined) e.append(button('Show', () => jump(q.x!, q.z!, q.name), 'plain')); return e; }))) : null,
-          el('section', '', el('h3', '', 'Distance'), el('dl', 'stats', ...[['On foot', 'foot'], ['On wheels', 'wheels'], ['On water', 'water'], ['In the air', 'air'], ['On the L', 'rail']].flatMap(([n, k]) => [el('dt', '', n), el('dd', '', total(k))])))),
-        el('div', '',
-          el('section', '', el('h3', '', `Neighborhoods, ${g.atlas.hoods.filter((h) => d.hoods.includes(h.name)).length} of ${g.atlas.hoods.length}`), el('div', 'chips', ...hoods)),
-          el('section', '', el('h3', '', `Wildlife, ${spotted(d.counts)} of ${WILDLIFE.length}`), el('div', 'chips', ...wild)),
-          folks.length ? el('section', '', el('h3', '', `Locals, ${L.met} of ${folks.length} met`), el('div', 'chips', ...folks)) : null,
-          el('section', '', el('h3', '', `Places, ${seen} of ${PLACES.length}`), el('div', 'places', ...[...by.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([h, l]) => el('div', '', el('h4', '', h), ...l)))))), fishingPage(g, () => { const y = P.scrollTop; this.journal(); P.scrollTop = y; }));
-    if (g.act?.title === 'Fishing') setTimeout(() => P.querySelector('.fishlog')?.scrollIntoView());
   }
 
   /** Build a page again after a choice. The keyboard keeps its place in it. */
@@ -175,61 +144,6 @@ export class Menu {
     const p = this.panes.get('look')!.firstElementChild?.getBoundingClientRect(), y = this.root.firstElementChild!.getBoundingClientRect().bottom;
     if (!p || !p.width) return [0, 0, innerWidth, innerHeight];
     return p.left < 20 ? [0, y, innerWidth, Math.max(60, p.top - y)] : [0, y, p.left, innerHeight - y];
-  }
-
-  // -------------------------------------------------------------- settings --
-  private settings() {
-    const g = this.game, s = g.settings, P = this.panes.get('settings')!;
-    const save = () => { saveSettings(s); g.applySettings(); };
-    const pick = <K extends keyof Settings>(k: K, name: string, opts: [Settings[K], string][], note = '') => el('div', 'set', el('div', '', el('b', '', name), note ? el('span', '', note) : null), el('div', 'seg', ...opts.map(([v, t]) => { const b = button(t, () => { s[k] = v; save(); this.again('settings', () => this.settings()); }, s[k] === v ? 'on' : ''); b.setAttribute('aria-pressed', String(s[k] === v)); return b; })));
-    const slide = (k: 'sensitivity' | 'fov' | 'volume', name: string, min: number, max: number, step: number, fmt: (v: number) => string) => {
-      const i = el('input'), o = el('output', '', fmt(s[k]));
-      i.type = 'range'; i.min = String(min); i.max = String(max); i.step = String(step); i.value = String(s[k]); i.setAttribute('aria-label', name);
-      i.oninput = () => { s[k] = Number(i.value); text(o, fmt(s[k])); save(); };
-      return el('div', 'set', el('div', '', el('b', '', name)), el('div', 'slide', i, o));
-    };
-    const onoff: [boolean, string][] = [[true, 'On'], [false, 'Off']], w = g.live.data.weather;
-    const wipe = button(this.wipe ? 'Really erase everything' : 'Erase progress', () => { if (!this.wipe) { this.wipe = 1; this.wipeAt = performance.now(); this.settings(); setTimeout(() => { if (this.wipe) { this.wipe = 0; if (this.isOpen && this.tab === 'settings') this.again('settings', () => this.settings()); } }, 5000); } else if (performance.now() - this.wipeAt > 700) { this.wipe = 0; g.restart(); } }, this.wipe ? 'go small' : 'plain');
-    P.replaceChildren(el('div', 'cols',
-      el('div', '',
-        el('h3', '', 'Outside'),
-        pick('time', 'Time', [['live', 'Live'], ['morning', 'Morning'], ['noon', 'Midday'], ['sunset', 'Sunset'], ['night', 'Night']], 'Live follows the clock in Chicago'),
-        pick('weather', 'Weather', [['live', 'Live'], ['clear', 'Clear'], ['cloudy', 'Cloudy'], ['rain', 'Rain'], ['storm', 'Storm'], ['snow', 'Snow'], ['fog', 'Fog']], w ? `From ${w.source}` : 'No live weather yet'),
-        pick('season', 'Season', [['live', 'Live'], ['spring', 'Spring'], ['summer', 'Summer'], ['autumn', 'Fall'], ['winter', 'Winter']], 'Leaves and grass'),
-        pick('life', 'Street life', [[0, 'Off'], [1, 'Some'], [2, 'More']], 'People, cars and animals'),
-        el('h3', '', 'Sound and controls'),
-        slide('volume', 'Volume', 0, 1, 0.05, (v) => `${Math.round(v * 100)}%`),
-        slide('sensitivity', 'Look speed', 0.2, 3, 0.05, (v) => `${v.toFixed(2)}×`),
-        pick('invertY', 'Flip up and down', onoff)),
-      el('div', '',
-        el('h3', '', 'Picture'),
-        slide('fov', 'Field of view', 55, 100, 1, (v) => `${v}°`),
-        pick('viewRadius', 'Detail distance', [[320, 'Near'], [440, 'Medium'], [560, 'Far'], [760, 'Very far']]),
-        pick('renderScale', 'Sharpness', [[0.6, 'Low'], [0.8, 'Medium'], [1, 'Full']]),
-        pick('shadows', 'Shadows', onoff),
-        pick('auto', 'Adjust by itself', onoff, 'Lowers the picture settings when it runs slowly'),
-        pick('calm', 'Save battery', onoff, 'At most 30 frames a second'),
-        el('h3', '', 'On screen'),
-        document.fullscreenEnabled ? el('div', 'set', el('div', '', el('b', '', 'Full screen')), button(document.fullscreenElement ? 'Leave' : 'Turn on', () => { void fullscreen(!document.fullscreenElement).then(() => this.settings()); }, 'plain')) : null,
-        pick('minimap', 'Small map', onoff),
-        g.hud.touch ? null : pick('hints', 'Key hints', onoff),
-        el('h3', '', 'Progress'),
-        el('div', 'row', button('Run the tutorial', () => { this.close(); g.tutorial.begin(); }, 'plain'), button('Move to another device', () => { this.moving = !this.moving; this.again('settings', () => this.settings()); }, 'plain'), wipe),
-        this.moving ? this.move() : null,
-        el('p', 'fine', `Saved in this browser only.${/iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? ' Safari can forget a page after a week without a visit. An icon on the Home Screen keeps its progress.' : ''} Map data © OpenStreetMap contributors (ODbL). Buildings and neighborhoods from the City of Chicago data portal, heights from USGS LiDAR. Weather and waves by Open-Meteo.com (CC BY 4.0) or the National Weather Service.`))));
-  }
-
-  private moving = false;
-  /** Progress as a text code: the phone and the computer each keep their own. */
-  private move() {
-    const g = this.game, out = el('textarea', 'code'), inp = el('textarea', 'code'), note = el('p', 'fine');
-    out.readOnly = true; out.rows = 3; out.setAttribute('aria-label', 'Code with your progress'); out.onfocus = () => out.select();
-    inp.rows = 3; inp.placeholder = 'Paste a code from the other device'; inp.setAttribute('aria-label', 'Code from the other device'); inp.spellcheck = false;
-    void packSave(g.store.data).then((t) => { out.value = t; });
-    const copy = button('Copy', () => { out.select(); const ok = () => text(copy, 'Copied'); if (navigator.clipboard) void navigator.clipboard.writeText(out.value).then(ok, () => { if (document.execCommand('copy')) ok(); }); else if (document.execCommand('copy')) ok(); }, 'plain');
-    let warned = 0;
-    const load = button('Use this code', () => { if (performance.now() - warned < 700) return; void unpackSave(inp.value).then((s) => { if (!s) { text(note, 'That is not a complete code. Copy all of it, from CHI- to the end.'); return; } if (s.xp < g.store.data.xp && load.textContent === 'Use this code') { text(note, `This code has ${s.xp.toLocaleString('en-US')} XP. You have ${g.store.data.xp.toLocaleString('en-US')} here, and it would be replaced.`); text(load, 'Replace it'); warned = performance.now(); return; } if (!g.store.replace(s)) { text(note, 'This browser has no room to keep progress, so nothing was changed.'); return; } location.reload(); }); }, 'plain');
-    return el('div', 'move', el('p', '', 'Copy this on one device, send it to yourself, and paste it on the other.'), out, copy, inp, load, note);
   }
 
   private help() {

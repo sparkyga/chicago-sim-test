@@ -36,6 +36,9 @@ export interface Save {
   at: { x: number; z: number; yaw: number; y?: number } | null;
   /** The waypoint, and the id of the vehicle the player was on. */
   pin: { x: number; z: number; label: string; place?: string } | null;
+  /** Saved spots by id, and the last ones reached through the map by the time of it. */
+  pins: Record<string, { x: number; z: number; label: string; color: string; place?: string }>;
+  last: Record<string, { x: number; z: number; label: string; place?: string }>;
   ride: string;
   camera: { foot: 'first' | 'third'; ride: 'first' | 'third' };
   /** Metres covered, by way of travel. */
@@ -47,7 +50,7 @@ export interface Save {
 export const FRESH: Save = {
   v: 1, xp: 0, hoods: [], places: [], quests: {}, best: {},
   look: { skin: 'tan', hair: 'short', hairColor: 'brown', top: 'red', bottom: 'jeans', hat: 'none', glasses: 'none' },
-  known: [], keys: [], door: false, tutorial: false, at: null, pin: null, ride: '', camera: { foot: 'first', ride: 'third' }, far: {}, counts: {},
+  known: [], keys: [], door: false, tutorial: false, at: null, pin: null, pins: {}, last: {}, ride: '', camera: { foot: 'first', ride: 'third' }, far: {}, counts: {},
   fish: { casts: 0, landed: 0, lost: 0, days: 0, day: '', kinds: {}, junk: {}, got: {}, rod: 'cane', view: 'third' },
 };
 
@@ -91,6 +94,7 @@ function check(q: any): Save | null {
   if (d.at && ![d.at.x, d.at.z, d.at.yaw].every(Number.isFinite)) d.at = null;
   if (d.at && !Number.isFinite(d.at.y)) delete d.at.y;
   if (d.pin && !([d.pin.x, d.pin.z].every(Number.isFinite) && typeof d.pin.label === 'string')) d.pin = null;
+  for (const l of [d.pins, d.last] as Record<string, { x: number; z: number; label: string; color?: string }>[]) for (const k of Object.keys(l)) { const p = l[k]; if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.z) || typeof p.label !== 'string' || (l === d.pins && !/^#[0-9a-f]{6}$/i.test(p.color ?? ''))) delete l[k]; }
   return d;
 }
 

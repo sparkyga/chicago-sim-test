@@ -58,10 +58,12 @@ async function boot() {
       visited: (id) => store.data.places.includes(id),
       hoodVisited: (n) => store.data.hoods.includes(n),
       quests: () => QUESTS.filter((q) => q.x !== undefined && !q.secret && !game.quests.has(q.id)),
+      marks: () => game.marks,
       stuck: () => game.stuck,
+      close: () => menu.close(),
       go: (p) => {
         menu.close();
-        const at = (q: { x?: number; z?: number }) => q.x === p.x && q.z === p.z, f = FRONTS[p.place ?? PLACES.find(at)?.id ?? ''], q = [...QUESTS, ...game.games.list].find(at);
+        const at = (q: { x?: number; z?: number }) => q.x === p.x && q.z === p.z, f = FRONTS[p.place ?? PLACES.find(at)?.id ?? ''], q = [...QUESTS, ...game.games.list, ...game.games.list.flatMap((v) => v.spots ?? []), ...game.marks.flatMap((l) => l.pins?.() ?? [])].find(at);
         if (game.waypoint && Math.hypot(game.waypoint.x - p.x, game.waypoint.z - p.z) < 60) game.waypoint = null;
         if (f) { game.goTo(f[0], f[1], { face: [f[2], f[3]] }); return; }
         const s = !p.place && !q && atlas.hoods.some(at) ? atlas.closest(p.x, p.z) : null; // a neighborhood is a name on the map: go to a street in it
@@ -167,7 +169,7 @@ async function boot() {
       play();
       if (!store.data.tutorial) game.tutorial.begin();
     };
-    game.menu = (t) => { menu.open(t); };
+    game.menu = (t, section) => { menu.open(t, section); };
     game.photo = () => { void photo(stage, (t) => hud.say(t, 2.4)); };
     menu.onOpen = () => { input.active = false; input.clear(); input.unlock(); audio.hush(true); show(true); };
     menu.onClose = () => { game.studio = null; stage.lens(); show(false); input.clear(); if (started) play(); }; // the key that closed it must not open it again
@@ -194,7 +196,7 @@ async function boot() {
     for (const t of ['gesturestart', 'gesturechange']) addEventListener(t, (e) => e.preventDefault(), { passive: false });
     stage.renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
     const facing = () => { const q = new Vector3(1, 0, 0).applyQuaternion(game.avatar.root.quaternion); return Math.atan2(-q.z, q.x); }, tab = menu.open.bind(menu);
-    menu.open = (t) => { tab(t); game.studio = t === 'look' ? game.studio ?? game.viewFrom(facing() + Math.PI / 2 - 0.35) : null; if (t !== 'look') stage.lens(); if (t === 'map') game.mapOpened = true; };
+    menu.open = (t, section) => { tab(t, section); game.studio = t === 'look' ? game.studio ?? game.viewFrom(facing() + Math.PI / 2 - 0.35) : null; if (t !== 'look') stage.lens(); if (t === 'map') game.mapOpened = true; };
 
     /** Hooks for tests and the browser console. */
     const sim = {
