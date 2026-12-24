@@ -21,7 +21,7 @@ export const goldcoast: Page[] = [
   { at: [1831, 1323], what: '1406 N Astor, the Joseph T. Ryerson house by David Adler, 1922', kind: 'greystone', floors: 3, high: 12.4, flat: true, wall: 0xcfc5ae, side: 0xb29b82, door: 0.5, ...by },
   { at: [1840, 1313], what: '1412 N Astor, the Thomas W. Hinde house, 1892', kind: 'brick', floors: 3, high: 10.2, flat: true, wall: 0xb28d63, side: 0x917660, door: 0.85, ...by },
   { at: [1834, 1250], what: '1432 N Astor, tan brick with bands of windows', kind: 'modern', floors: 3, wall: 0xb6a489, side: 0xa8957a, door: 0.15, ...by },
-  { at: [1833, 1243], what: '1434 N Astor, yellow stone with a corner bay under a point', kind: 'greystone', floors: 3, high: 8, flat: true, wall: 0xc5b085, side: 0x8b7060, door: 0.8, ...by },
+  { at: [1833, 1243], what: '1434 N Astor, yellow stone with a corner bay under a point', kind: 'greystone', floors: 2, high: 8, flat: true, wall: 0xc5b085, side: 0x8b7060, door: 0.8, ...by },
   { at: [1829, 1234], what: '1436 N Astor, cream limestone with a loggia', kind: 'greystone', floors: 3, high: 11.2, flat: true, wall: 0xd3c298, side: 0x8b7060, door: 0.65, ...by },
   { at: [1830, 1220], what: '1442 N Astor, tan brick with a pointed porch', kind: 'brick', floors: 3, high: 11.4, wall: 0xa68e6d, side: 0x927c64, door: 0.8, ...by },
   { at: [1834, 1212], what: '1444 N Astor, the Edward P. Russell house by Holabird and Root, 1929', kind: 'greystone', floors: 4, high: 17.4, wall: 0xe0dacb, side: 0xc9b795, door: 0.4, ...by },
