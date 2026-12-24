@@ -102,7 +102,7 @@ export class Volley {
   private build(p: Place): Built {
     const { g } = this, cold = !warm(g), id = `volley:${p.id}`;
     if (cold && !p.winter) return { update: () => { if (warm(g)) g.sites.drop(id); } };
-    const yard = dress(g, p, cold), people = new People(26, 150, 60, 19.5), root = new THREE.Group(), signs = new Signs(['shade', 'land', 'aim', 'line', 'ring', 'ring']), score = new Score(), trail = new Trail(26), ball = volleyball(), order = shuffle(PAIRS.length), pair = PAIRS[order[0]];
+    const yard = dress(g, p, cold), people = new People(26, 150, 60), root = new THREE.Group(), signs = new Signs(['shade', 'land', 'aim', 'line', 'ring', 'ring']), score = new Score(), trail = new Trail(26), ball = volleyball(), order = shuffle(PAIRS.length), pair = PAIRS[order[0]];
     dye(ball, cold);
     const body = (folk: Parameters<People['add']>[0]['folk'], size = 1) => { const b = new Body(people, folk!).cool(cold); b.size = size; b.A.onstep = (x, z, k) => this.step(l, x, z, k); return b; }, f = yard.frame;
     const l: Live = { p, yard, f, people, ball, score, signs, trail, flame: null, cold, m: new Match(Math.random, false, p.half, [0.42, 0.5, FRIENDS, FRIENDS]), joss: body(joss(cold)), friend: body(friend(cold)), them: [body(dressed(pair, 0, cold, 0), pair.size[0]), body(dressed(pair, 1, cold, 1), pair.size[1])], next: null, pair, coming: null, rest: [], watch: [], busy: [], idle: 'play', since: 0, order, turn: 0, lit: false, spark: 0, seen: seen() };
@@ -440,9 +440,9 @@ export class Volley {
     const m = playing ? this.match : l.m, b = m.where(B), t = m.t, ready = waits(m) ? 1 : 0.35, look = (q: Body) => (playing || l.idle === 'play' ? b : null) && q.rests !== 'gone' ? b : null;
     for (const q of playing ? [this.me, l.joss, ...l.them] : [l.friend, l.joss, ...l.them]) if (q.man) { q.holds = m.holds(q.man); q.calm = eases(m, q.man); } else q.holds = false;
     if (playing) this.me.update(dt, l.f, t, b, ready);
-    // From afar nobody has to be worked out.
+    // The other side of the net and whoever watches have the simple body, and from afar nobody has to be worked out.
     const eye = this.g.stage.camera.position, away = (x: number, z: number) => { const [X, Z] = l.f.world(x, z); return hypot(X - eye.x, Z - eye.z); }, far = away(0, 0) > 66;
-    for (const q of [l.friend, l.joss, ...l.them, ...(l.next ?? []), ...l.rest, ...l.watch]) { q.far = far; q.update(dt, l.f, t, look(q), ready); }
+    for (const q of [l.friend, l.joss, ...l.them, ...(l.next ?? []), ...l.rest, ...l.watch]) { q.far = far; if (q.person) q.person.simple = away(q.x, q.z) > 19.5; q.update(dt, l.f, t, look(q), ready); }
     // Joss himself is there while he can be talked to.
     const real = this.g.locals.figure(this.local), here = hypot(this.local.x - l.f.world(...JOSS_AT(l.p))[0], this.local.z - l.f.world(...JOSS_AT(l.p))[1]) < 1;
     if (this.near === l && !here) { [this.local.x, this.local.z] = l.f.world(...JOSS_AT(l.p)); this.local.yaw = l.f.yaw(faceOf(l.p)); this.local.folk = joss(l.cold); }
@@ -451,7 +451,7 @@ export class Volley {
     this.frame++;
     for (const [k, c] of l.busy.entries()) {
       const e = c.m.where(E), d = away(...c.at), due = d < 14 || (this.frame + k) % 2 === 0; c.wait += dt;
-      if (due) c.b.forEach((q, i) => { const n = c.m.men[i]; Q.x = n.x; Q.z = n.z; q.man = n; q.holds = c.m.holds(n); q.calm = eases(c.m, n); q.far = d > 66; q.update(c.wait, off(l.f, c.at), c.m.t, e, waits(c.m) ? 1 : 0.35); });
+      if (due) c.b.forEach((q, i) => { const n = c.m.men[i]; Q.x = n.x; Q.z = n.z; q.man = n; q.holds = c.m.holds(n); q.calm = eases(c.m, n); q.far = d > 66; q.person!.simple = d > 15; q.update(c.wait, off(l.f, c.at), c.m.t, e, waits(c.m) ? 1 : 0.35); });
       if (due) c.wait = 0;
       this.inHands(c.m, c.b, e); this.place(c.ball, off(l.f, c.at), this.follow(c.seen, e, c.m, dt), 1.3, null, dt);
     }

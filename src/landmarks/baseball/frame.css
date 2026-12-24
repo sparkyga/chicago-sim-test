@@ -1,0 +1,3 @@
+/* During a game with a bat the picture belongs to the ball: map, sign, XP and hints go on a large screen too, and messages stand at the side instead of on the ring. */
+body.atbat .hud :is(.tl, .tr, .mini, .xp, .gains, .hintline, .dot) { display: none !important; }
+body.atbat:not(.is-touch) .hud:not(:has(.ask:not([hidden]))) .mid { left: 18px; bottom: 18px; transform: none; justify-items: start; width: min(420px, 40vw); }
