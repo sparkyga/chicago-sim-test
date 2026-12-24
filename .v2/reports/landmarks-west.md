@@ -61,13 +61,13 @@ Every place stands at 7.5 or more. The weakest are Walsh Park, Holstein and the 
 
 ## Tests
 
-The common branch is merged in as of `MERGED`.
+The common branch is merged in as of `d9c53e22`.
 
 - `npx tsc --noEmit` is clean, the data tests pass (15).
-- The full headless set ran once, before that merge: 119 of 126 suites passed. The other seven were `finder` and `lakeview` (time limits, three runs shared the machine), `dogs`, `animals`, `green`, `street-player` and `tennis`. All seven pass after the merge, one after the other.
-- On the final state: `river` 12 of 12, `gap` 39, `lanes` 10, `bloomingdale` 38, `westside` 12, `benches` 14, `steps` 96, `visit` 12, `fronts` 8, `finder` 29. After the bridges had their shape: `plane` 47, `airraces` 46, `races` 52, `courses` 24, `street` 10, `net` 6.
-- Browser suites that pass: `exteriors` 23, `phone` 51, `neighbors` 37, `ui` 25, `fit` 23, `street` 20, `hunt` 19, `walk` 7, `places` 5, `stream` 4, `trains-clear` 3, `trains-cost` 3.
-- Browser suites that fail, and fail in the same way on the common branch without this one: `skyline` 6 of 8 (the zoo and the farm are over the budget), `trains` 4 of 7 (Addison's Red Line station cannot be reached, the gap at Sheridan is 19 cm wide and at Diversey a train touches the platform), `rides` 8 of 10 (Lakefront sprint takes too long), `jobs` 14 of 15 (the lawn chair after a reload), `terrain` 5 of 7 (below), and `sidewalk` in one of three runs (at most 11 people on Milwaukee Avenue, 12 or 13 were there).
+- The full headless set ran one merge earlier: 145 of 151 suites passed. `finder`, `hoops`, `net` and `street` passed on repetition without other load. `memorials` (the lily pool was too heavy) and `traffic` (a car that stood too long) passed after the last merge.
+- On the final state: `river` 12 of 12, `gap` 39, `lanes` 10, `bloomingdale` 38, `westside` 12, `fronts` 8, `traffic` 9, `memorials` 21.
+- Browser suites on the final state or one merge earlier: `exteriors` 23, `phone` 57, `neighbors` 37, `jobs` 15, `rides` 10, `skyline` 8, `terrain` 7, `trains` 7. Three merges earlier: `ui` 25, `fit` 23, `street` 20, `hunt` 19, `walk` 7, `places` 5, `stream` 4, `trains-clear` 3, `trains-cost` 3.
+- `sidewalk` fails now and then, on the common branch without this one too. It allows 11 people on Milwaukee Avenue, and in about one of three runs 12 or 13 are there. Once somebody also walked into somebody else.
 - Every place was looked at by day and as the player arrives, most of them also at night, in winter and in snow. All ten street bridges were looked at from above and along each walk, at both ends. The frame rate on a real phone is not measured.
 
 The races along the river had to follow. The pylons at North Avenue and the lift bridge stood in the dotted line of "River run", so the course has a ring between the pylons and two over the lift bridge. Its line and ghost, and those of the boat race "Under the bridges", were made again with their builder's tools. The bot flies 48.47 s, the medals are unchanged.
@@ -80,7 +80,7 @@ Checks I changed:
 - `skyline`: its limits for all groups in one place, 40,000 triangles and 12 draw calls, date from version 1. It now holds the budget of `docs/building.md`, 150,000 and 40.
 - `benches`: counts the benches that modules bring, and eight of the map that are left out.
 - `river`: told roads from rails by a field that nine bridges no longer have. It drives 5.6 km of lanes now, 1.2 km before.
-- `bloomingdale`: a new check that nothing lies over the paths and stairs where they reach the trail; 155 of 611 places had soil on them. And the bike has to stay up on the path. Before, it also passed when it rode on the ground below. The map is loaded before the bike gets there, which under load it was not.
+- `bloomingdale`: a new check that nothing lies over the paths and stairs where they reach the trail; with the old beds 99 of 617 places had soil on them. And the bike has to stay up on the path. Before, it also passed when it rode on the ground below. The map is loaded before the bike gets there, which under load it was not.
 
 Costs:
 
@@ -94,8 +94,6 @@ Costs:
 
 - A figure whose first movement goes backwards stopped the frame loop with an error ("reading 'feet'"), for example when an arrival is pushed out of a wall. Fixed in `src/anim/mover.ts` with one condition; a check in `steps` covers it.
 - `s.put()` of the headless harness waits for the map within 60 m. A suite that then drives farther without a pause may find no map there, and with it no landmark. Loading the far end first helps.
-- `terrain` fails on the common branch too: three to five railings of the railroad's bridge over North Avenue near (-1250, 1015) let one through, and the swim at North Avenue Beach. Not looked into.
-- `skyline` finds up to 300,000 triangles and 78 draw calls together at the zoo and the farm. None of these groups is from here.
 - Bed and slope of The 606 ran on over the paths and stairs that come up at Milwaukee, Leavitt and Damen Avenue, by up to 60 cm. One climbed the grass instead of the steps, so no suite noticed. They make room now. The nearly level flight in the park at Milwaukee Avenue is a piece of path, and the stairs at Leavitt Street begin 2.3 m farther out.
 - The ground is drawn in larger pieces since the last merge. What lies a few centimetres above it can sink in where it dips; the rubber mats before the swing bridge did. Whoever has flat things on uneven ground should look at them.
 - A trunk and a signal pole of the new map stood right before those who arrive at The 606 and The Robey. Both arrivals moved a few steps.
