@@ -4,6 +4,7 @@ import { blade, box, write, type Kit } from '../exteriors/kit';
 import { bar, flat, roofed, skirt, type XZ } from '../exteriors/roofs';
 import { mine } from '../exteriors/facade';
 import { doorway } from './lincolnwest-church';
+import { flight } from './parts/schools';
 import { DARK, long, oriel, Q, turret, type Oriel } from './lincolnwest-parts';
 
 /** The corner houses of the landmark district along Armitage Avenue and Halsted Street, after photographs: their walls are pages in world/book/lincolnwest.ts,
@@ -141,17 +142,34 @@ export function flame(k: Kit) {
   for (const s of [1, -1]) { D.box(0.08, E - 0.2, s * (l / 2 - 0.3), 0.55, 1.9, 0.6, st, M.STONE, 'b'); D.box(0.08, E + 0.85, s * (l / 2 - 0.3), 0.68, 0.2, 0.74, 0xc8b492); } D.box(0.16, E - 0.05, 0, 0.18, 0.2, l, 0xc8b492, 0, 'k');
 }
 
-/** Bissell Street, 1883: over the middle pair of the row stands a steep slate tower with a dormer, between two small rounded caps. */
-export function mansards(k: Kit) {
-  const a: XZ = [-169.6, -80.2], b: XZ = [-167.7, -66], p = k.wall(...a, ...b, 6.1), D = p.draw, E = 9.7, sl = 0x4c5157, iron = 0x2c2d30, br = 0x9a5540, cr = 0xd9cba6;
-  const roof = (z: number, w: number, d: number, x: number, h: number, f: number) => { const A = [[x, E, z + w], [x, E, z - w], [x - d, E, z - w], [x - d, E, z + w]], B2 = [[x - f, E + h, z + w - f], [x - f, E + h, z - w + f], [x - d + f, E + h, z - w + f], [x - d + f, E + h, z + w - f]]; for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; D.quad(A[i], A[j], B2[j], B2[i], sl, M.SHINGLE); D.beam(B2[i], B2[j], 0.16, iron); } D.quad(B2[0], B2[1], B2[2], B2[3], 0x5a5d60); };
-  // A shallow projection of brick, the tower on it, a dormer with a pointed gable.
-  D.box(0.25, E / 2, 0, 0.7, E, 4.6, br, M.BRICK, 'kb'); p.bump(0, 0.6, -2.3, 2.3, 0, E); for (const y of [2.6, 6.4]) { for (const z of [0.75, -0.75]) win(D, 0.6, y, z, 1.05, 2.3, { cols: 1, rows: 2, frame: DARK, trim: cr }); D.box(0.68, y + 2.5, 0, 0.2, 0.34, 3.2, cr); D.box(0.7, y + 2.8, 0, 0.18, 0.3, 1.1, cr); for (const s of [1, -1]) D.box(0.68, y + 1.9, s * 1.6, 0.18, 1, 0.28, cr, 0, 'k'); }
-  cornice(D, 0.6, E - 0.35, 0, 4.6, 0.55, 0.6, iron, { step: 0.5, ends: 0.3 }); roof(0, 2.3, 4, 0.6, 2.7, 0.6);
-  D.box(0.35, E + 1.05, 0, 1, 1.7, 1.5, iron); win(D, 0.86, E + 0.5, 0, 0.9, 1.3, { cols: 1, rows: 2, frame: 0x55585c, trim: iron }); for (const s of [1, -1]) D.quad([1, E + 1.8, s * 1.05], [1, E + 2.9, 0], [-0.6, E + 2.9, 0], [-0.6, E + 1.8, s * 1.05], sl, M.SHINGLE, true); D.quad([0.9, E + 1.8, 0.95], [0.9, E + 1.8, -0.95], [0.9, E + 2.85, 0], [0.9, E + 2.85, 0], iron);
-  for (const s of [1, -1]) { D.box(0.1, E + 0.15, s * 3.7, 0.7, 0.4, 1.7, iron); D.ball(-0.1, E + 0.3, s * 3.7, 0.55, 0.85, 0.85, 10, sl, M.SHINGLE, 0, 1);
-    for (let i = 0; i < 9; i++) D.box(0.95 + i * 0.28, (1.7 - i * 0.19) / 2 - 0.1, s * 3.7, 0.3, 1.7 - i * 0.19 + 0.2, 1.3, 0x6c6a66, M.CONCRETE, 'kb'); win(D, 0.04, 1.75, s * 3.7, 1.1, 2.5, { cols: 2, rows: 3, frame: 0x24282a, trim: cr, surround: 0.12, sill: false, lit: true }); D.box(0.1, 4.75, s * 3.7, 0.2, 0.34, 1.9, cr); for (const e of [0.62, -0.62]) D.beam([0.4, 2.65, s * 3.7 + e], [3.2, 0.95, s * 3.7 + e], 0.05, DARK); }
+/** The double houses of the Bissell Street landmark district, 2100 block, 1883: orange-red brick, cream stone cut like ears around the windows, black wooden cornices, one high
+ *  flight of steps. `twin`: the doors between two brick piers that end in little slate towers. `tower`: a projecting middle under a steep slate roof with a dormer. `gable`: a low
+ *  pediment over the middle. */
+function pair(k: Kit, a: XZ, b: XZ, y: number, kind: 'twin' | 'tower' | 'gable') {
+  const p = k.wall(...a, ...b, y), D = p.draw, l = long(a, b), E = 9.8, F = 1.75, sl = 0x4c5157, iron = 0x26272a, br = 0xa05c44, cr = 0xd9cba6, G = 0x24282a;
+  D.box(0.05, E / 2 - 0.2, 0, 0.1, E + 0.4, l + 0.04, br, M.BRICK, 'kb'); for (const [y1, h] of [[F - 0.15, 0.26], [5.35, 0.2]]) D.box(0.1, y1, 0, 0.14, h, l + 0.06, cr, M.CONCRETE, 'k');
+  /** A window with its stone: a lintel that is higher in the middle and hangs down at both sides. */
+  const ears = (x: number, y0: number, z: number, w: number, h: number) => { win(D, x, y0, z, w, h, { cols: 1, rows: 2, frame: G, trim: cr, lit: Math.abs(z * 7 + y0) % 3 < 1.2 }); D.box(x + 0.08, y0 + h + 0.17, z, 0.17, 0.34, w + 0.5, cr, M.CONCRETE, 'k'); D.box(x + 0.09, y0 + h + 0.42, z, 0.17, 0.2, w * 0.5, cr, M.CONCRETE, 'k'); for (const s of [1, -1]) D.box(x + 0.08, y0 + h - 0.25, z + s * (w / 2 + 0.14), 0.17, 0.55, 0.26, cr, M.CONCRETE, 'k'); };
+  const eave = (x: number, z: number, w: number) => cornice(D, x, E - 0.75, z, w, 0.75, 1, iron, { step: 0.55, ends: 0.1 });
+  /** A steep roof with a flat top, `w` half as wide as it is. */
+  const roof = (x: number, z: number, w: number, d: number, h: number, f: number, e: number) => { const A = [[x, e, z + w], [x, e, z - w], [x - d, e, z - w], [x - d, e, z + w]], T = [[x - f, e + h, z + w - f], [x - f, e + h, z - w + f], [x - d + f, e + h, z - w + f], [x - d + f, e + h, z + w - f]]; for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; D.quad(A[i], A[j], T[j], T[i], sl, M.SHINGLE); D.beam(T[i], T[j], 0.14, iron); } D.quad(T[0], T[1], T[2], T[3], 0x55585b); };
+  const dormer = (x: number, e: number, w: number, h: number) => { D.box(x - 0.5, e + h * 0.3, 0, 1, h * 0.6, w, iron); win(D, x + 0.01, e + 0.15, 0, w * 0.6, h * 0.45, { cols: 1, rows: 2, frame: 0x55585c, trim: iron }); for (const s of [1, -1]) D.quad([x + 0.15, e + h * 0.6, s * w * 0.72], [x + 0.15, e + h, 0], [x - 1.5, e + h, 0], [x - 1.5, e + h * 0.6, s * w * 0.72], sl, M.SHINGLE, true); D.quad([x + 0.05, e + h * 0.6, w * 0.65], [x + 0.05, e + h * 0.6, -w * 0.65], [x + 0.05, e + h - 0.04, 0], [x + 0.05, e + h - 0.04, 0], iron); };
+  const u = l / 2 - 1.05; for (const s of [1, -1]) for (const z of [u, u - (kind === 'tower' ? 1.35 : 1.75)]) { ears(0.1, F + 0.75, s * z, 0.95, 2.1); ears(0.1, 6.3, s * z, 0.95, 1.9); win(D, 0.1, 0.35, s * z, 0.95, 0.95, { cols: 2, rows: 1, frame: G, trim: cr }); }
+  if (kind === 'tower') { // two doors beside the projecting middle
+    D.box(0.3, E / 2, 0, 0.7, E, 3.9, br, M.BRICK, 'kb'); p.bump(0, 0.65, -1.95, 1.95, 0, E); for (const z of [0.72, -0.72]) { ears(0.65, F + 0.75, z, 0.95, 2.1); ears(0.65, 6.3, z, 0.95, 1.9); } eave(0.65, 0, 3.9); roof(0.7, 0, 1.95, 3.6, 2.7, 0.55, E + 0.2); dormer(1, E + 0.3, 1.5, 2.9);
+    for (const s of [1, -1]) { eave(0.1, s * (l / 4 + 0.98), l / 2 - 1.95); p.frame(0, 0, 0); win(D, 0.1, F + 0.05, s * 2.75, 0.85, 2.5, { cols: 1, rows: 3, frame: G, trim: cr, surround: 0.12, sill: false, lit: true }); ears(0.1, 6.3, s * 2.75, 0.55, 1.9); flight(p, 0.1, s * 2.75, 1.25, 1.1, F, 0x77736c); D.ball(-0.2, E + 0.35, s * 2.9, 0.55, 0.8, 0.85, 10, sl, M.SHINGLE, 0, 1); }
+  } else {
+    const c = kind === 'gable' ? 0.27 : 0.1; eave(0.1, 0, l); for (const z of [0.42, -0.42]) win(D, c, 6.45, z, 0.55, 1.75, { cols: 1, rows: 2, frame: G, trim: cr, surround: 0.1 }); for (const z of [0.68, -0.68]) { p.frame(0, F, 0); D.box(c + 0.02, 1.35, z, 0.06, 2.8, 1.25, br - 0x101010, 0, 'k'); p.frame(0, F, 0); doorway(D, c + 0.03, z, 0.95, 1.95, { trim: cr, wood: 0x1f2b33, round: true, rings: 1, deep: 0.06, leaves: 1 }); p.frame(); }
+    D.box(0.65, 5.1, 0, 1.2, 0.3, 4.6, iron); D.box(0.6, 4.85, 0, 0.9, 0.25, 4.2, iron); for (const s of [1, -1]) for (const z of [2.1, 1.9]) D.box(0.4, 4.55, s * z, 0.6, 0.5, 0.12, iron); flight(p, 0.1, 0, 2.7, 1.2, F, 0x77736c);
+    if (kind === 'twin') for (const s of [1, -1]) { const z = s * 1.85; D.box(0.35, 7.4, z, 0.6, 5.6, 1.05, br, M.BRICK, 'k'); D.box(0.38, 4.75, z, 0.75, 0.3, 1.25, cr, M.CONCRETE); win(D, 0.65, 6.7, z, 0.45, 1.5, { arch: true, cols: 1, rows: 1, frame: G, trim: cr, surround: 0.14 }); D.box(0.2, E + 0.35, z, 1.3, 0.6, 1.35, iron); roof(0.85, z, 0.68, 1.3, 1.5, 0.22, E + 0.6); D.box(0.2, E + 2.12, z, 1.05, 0.16, 1.1, iron); }
+    else { D.box(0.18, E / 2 - 0.3, 0, 0.16, E - 0.9, 5.4, br, M.BRICK, 'k'); for (const s of [1, -1]) D.box(0.2, E / 2 - 0.3, s * 2.75, 0.2, E - 0.9, 0.3, cr, M.CONCRETE, 'k'); const t = E + 0.25; D.quad([0.95, t, 3.6], [0.95, t, -3.6], [0.95, t + 1.35, 0], [0.95, t + 1.35, 0], iron); for (const s of [1, -1]) { D.beam([1, t, s * 3.75], [1, t + 1.45, 0], 0.26, 0x35373a); D.quad([1, t + 0.04, s * 3.7], [-1.6, t + 0.04, s * 3.7], [-1.6, t + 1.45, 0], [1, t + 1.45, 0], sl, M.SHINGLE, true); } D.box(1, t + 1.5, 0, 0.3, 0.5, 0.5, iron); }
+    if (kind === 'twin') dormer(0.25, E + 0.2, 1.5, 1.9);
+  }
 }
+export function bissellRow(k: Kit) {
+  pair(k, [-201.2, -3.6], [-201.2, -17.4], 5.81, 'gable'); pair(k, [-201.6, -19.5], [-201.6, -32.9], 5.9, 'gable'); pair(k, [-202, -35.1], [-202.2, -48.4], 5.89, 'tower'); pair(k, [-202.3, -50.3], [-202.6, -63.9], 5.89, 'twin');
+}
+export function bissellRow2(k: Kit) { pair(k, [-202.2, -72], [-202.9, -86.3], 5.92, 'tower'); pair(k, [-203.2, -88.4], [-203.7, -102.1], 5.97, 'twin'); pair(k, [-203.7, -103.4], [-203.6, -116.9], 5.96, 'gable'); pair(k, [-204, -118.9], [-204.1, -132], 6, 'twin'); }
 /** The tower from which the trains are sent to the Brown Line or on to Howard. */
 export function signal(k: Kit) {
   const p = k.at(-230.6, 164.2, 0, 5.51), D = p.draw, w = 0xd2cab6, r = 0x6b5d4f; const x0 = -3.9, x1 = 4.7, z0 = -5.5, z1 = 5; p.block([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], 9.2, 13.4);
@@ -266,4 +284,16 @@ export function veranda(k: Kit) {
   // The canopy over the walk, and the door at its end.
   for (const s of [1, -1]) for (const u of [x + 0.4, 5]) { D.beam([u, -0.1, s * 1.05], [u, 2.75, s * 1.05], 0.1, wh); p.post(u, s * 1.05, 0.08, -0.2, 2.7); } for (const s of [1, -1]) { D.beam([x, 2.75, s * 1.05], [5, 2.75, s * 1.05], 0.1, wh); D.quad([x, 2.78, s * 1.15], [5.1, 2.78, s * 1.15], [5.1, 4.2, 0], [x, 4.2, 0], red, M.FABRIC, true); } D.beam([5, 2.75, 1.05], [5, 2.75, -1.05], 0.1, wh); D.quad([5.09, 2.8, 1.1], [5.09, 2.8, -1.1], [5.09, 4.15, 0], [5.09, 4.15, 0], red, M.FABRIC, true);
   D.box(0.06, 1.3, 0, 0.1, 2.6, 1.6, 0x2c2320, M.BOARDS, 'k');
+}
+
+/** 2226 N Dayton: red brick with windows like horseshoes, the one on the second floor nearly a full circle. */
+export function horseshoes(k: Kit) {
+  const a: XZ = [-3.9, -286.4], b: XZ = [-4.4, -293.5], p = k.wall(...a, ...b, 6.24), D = p.draw, l = long(a, b), br = 0xa8503c, rim = 0x9a4635, tc = 0xb25a43, G = 0x22282b, H = 12.2, B = M.BRICK;
+  D.box(0.06, H / 2 - 0.2, 0, 0.12, H, l, br, B, 'kb'); D.box(0.2, H / 2 - 0.2, 1.35, 0.4, H, 4.1, br, B, 'kb'); p.bump(0, 0.4, -0.7, 3.4, -0.3, H);
+  /** Glass inside a ring of brick that closes again below its middle; `low` is how far it goes round. */
+  const shoe = (x: number, y: number, z: number, r: number, low: number, w = 0.3) => { const N = 16, P = (i: number, e: number, u: number): number[] => { const t = -low + ((Math.PI + low * 2) * i) / N; return [u, y + Math.sin(t) * e, z + Math.cos(t) * e]; }; D.quad([x + 0.03, y, z], [x + 0.03, y, z], P(0, r, x + 0.03), P(N, r, x + 0.03), 0x3a4a52, M.WINDOW); for (let i = 0; i < N; i++) { D.quad([x + 0.03, y, z], [x + 0.03, y, z], P(i + 1, r, x + 0.03), P(i, r, x + 0.03), 0x3a4a52, M.WINDOW); for (const [e, f, u, c] of [[r, r + 0.07, 0.12, G], [r + 0.07, r + w, 0.16, rim], [r + w, r + w * 1.35, 0.1, tc]] as const) D.quad(P(i, e, x + u), P(i, f, x + u), P(i + 1, f, x + u), P(i + 1, e, x + u), c, c === G ? 0 : B); D.quad(P(i, r + w, x + 0.16), P(i, r + w, x), P(i + 1, r + w, x), P(i + 1, r + w, x + 0.16), rim, B); } };
+  const X = 0.4, z = 1.35; shoe(X, 7, z, 1.3, 0.75, 0.42); D.box(X + 0.08, 5.98, z, 0.14, 0.2, 2.2, tc, 0, 'k'); for (const s of [0.42, -0.42]) D.box(X + 0.08, 7.05, z + s, 0.08, 2.4, 0.09, G, 0, 'k'); D.box(X + 0.08, 7.3, z, 0.08, 0.09, 0.8, G);
+  shoe(X, 3.2, z, 1.35, 0.1, 0.4); D.quad([X + 0.04, 1.2, z + 1.34], [X + 0.04, 1.2, z - 1.34], [X + 0.04, 3.2, z - 1.34], [X + 0.04, 3.2, z + 1.34], 0x3a4a52, M.WINDOW); for (const s of [1.34, 0.5, -0.5, -1.34]) D.box(X + 0.08, 2.25, z + s, 0.1, 2.1, 0.12, G, 0, 'k'); D.box(X + 0.08, 3.2, z, 0.1, 0.12, 2.7, G, 0, 'k'); D.box(X + 0.1, 1.1, z, 0.2, 0.2, 3, tc, 0, 'k');
+  for (const [u, r, y0] of [[z + 0.95, 0.42, 8.95], [z - 0.95, 0.42, 8.95], [-2.35, 0.48, 8.95], [-2.35, 0.48, 5.6]] as const) { const x = u > 0 ? X : 0.12, y1 = y0 + 1.9; shoe(x, y1, u, r, 0.5, 0.2); win(D, x + 0.02, y0, u, r * 1.75, y1 - y0 - 0.2, { cols: 1, rows: 1, frame: G, trim: tc, lit: u > 1 }); } win(D, X, 9.15, z, 0.45, 1.5, { cols: 1, rows: 1, frame: G, trim: tc }); D.disc(X + 0.06, 11.4, z, 0.32, 10, tc, B); D.box(0.25, 8.7, 0.9, 0.42, 0.16, 5, tc, 0, 'k');
+  doorway(D, 0.12, -2.35, 1.3, 2.7, { trim: rim, wood: 0x232a2c, round: true, rings: 2, deep: 0.16, leaves: 1 }); cornice(D, 0.1, H - 0.7, 0, l, 0.75, 0.95, 0x2a2c2e, { step: 0.5, ends: 0.1 }); D.box(0.55, H - 0.05, z, 0.8, 0.2, 4.3, 0x2a2c2e);
 }

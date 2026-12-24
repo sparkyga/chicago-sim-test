@@ -1,6 +1,6 @@
 # Lincoln Park south of Fullerton, west of Halsted
 
-255 pages in `src/world/book/lincolnwest.ts`; made by hand in `src/landmarks/hoods/lincolnwest-church.ts`, `-park.ts`, `-corners.ts` (turrets and bays of pressed metal in `-parts.ts`).
+269 pages in `src/world/book/lincolnwest.ts`; made by hand in `src/landmarks/hoods/lincolnwest-church.ts`, `-park.ts`, `-corners.ts` (turrets and bays of pressed metal in `-parts.ts`).
 Pictures: `hood-lincolnwest-1.jpg`, `hood-lincolnwest-2.jpg`. Scores are mine, 0 to 10, against photographs.
 
 | Building | Seen in | What was done | Before | After |
@@ -24,7 +24,8 @@ Pictures: `hood-lincolnwest-1.jpg`, `hood-lincolnwest-2.jpg`. Scores are mine, 0
 | 1125 W Belden, 1920 N Seminary, 922 W Webster, 962 W Dickens, Willow and Bissell | 1 to 3 photos | turrets, bays | 4 | 8 |
 | Armitage Tower of the CTA | one photo | glass cabin under a flat roof | 2 | 7 |
 | Schnitzius cottage, 1925 N Fremont | 2 photos | whole front | 3 | 8 |
-| Bissell Street row houses, 2101-2145 | 7 photos | pages, slate tower over the middle pair; the bays of the others are not placed after photos | 4 | 7 |
+| Bissell Street landmark district, 2100 block | 9 photos, most without a house number | eight double houses on the west side with their stone, steps and slate towers; pages for the single houses. Which front belongs to which number is guessed except 2116-2118 and, by its height, 2110 | 4 | 8 |
+| 2226 N Dayton | 4 photos | whole front with the horseshoe windows | 4 | 8 |
 | 954 W Webster, 2149-2159 N Seminary | 1 to 3 photos | gable; white doors | 4 | 7 |
 | 850 W North Avenue | 2 photos | drawn whole, no name on it | 2 | 7 |
 | 1834-1854 N Clybourn | 5 photos | page, two towers | 3 | 7 |
@@ -35,13 +36,14 @@ Pictures: `hood-lincolnwest-1.jpg`, `hood-lincolnwest-2.jpg`. Scores are mine, 0
 Not done: Mount Olive Church on Willow (no photograph found; one listing even gives another address), the shops at North and Sheffield, the south side of Armitage west of Kenmore. They follow the rules.
 
 Checks: `book` 4/4, `fronts` 8/8. `houses` 3/4: Saint James School has two outlines and a page reaches one of them, so `src/world/hung.ts` needs the spot [-53.4, -24.1] (`HUNG=1 node tests/sim/run.mjs houses` writes it).
-Cost at the most crowded spot (Armitage and Clifton): 47,000 triangles and 11 draw calls of everything by hand in the picture, 20,000 of them from here.
+Cost at the most crowded spot (Armitage and Clifton): 52,000 triangles and 12 draw calls of everything by hand in the picture, 21,000 of them from here.
 SWEEP
 
 ## Lines for LOG.md
 
 - Lincoln Park west of Halsted: the tower of Saint James is 26 m high, 33 m with its spirelet, by estimate from a photograph, the survey only gives the roof. The map draws the church with a block before its front that no photograph shows; it is left out.
 - The upper floors of Saint James School are guessed: the only photograph shows its corner on the ground.
+- The fronts of the double houses on the 2100 block of N Bissell are after photographs, their order along the street is mostly guessed.
 - 1967 N Bissell keeps the old front of the Lindau building; the name itself is not on it.
 - The turrets of Armitage Avenue have the colours of photographs from 2006 to 2022, whichever was the newest; some have been repainted since (921 was red until about 2010).
 - Street trees right in front of the turrets are left out.
