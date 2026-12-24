@@ -149,6 +149,13 @@ export const SCENES = {
   // people one can talk to
   lorna: local('lorna', 9), bruno: local('bruno'), paula: local('paula'), walt: local('walt'), casimir: local('casimir'), marta: local('marta'), vern: local('vern'),
   // seats and the like
+  /** A bench at North Pond: from its front, from behind round its end, sitting, and up again. */
+  async bench(s) { await fresh(s, 966.9, -1024.5, 1.2); s.run(0.6); s.tap('KeyE'); return { length: 2.6 }; },
+  async benchback(s) { await fresh(s, 964.9, -1024.4, -1.5); s.run(0.6); s.tap('KeyE'); return { length: 3 }; },
+  async benchsit(s) { await fresh(s, 967.0, -1024.2, 1.2); s.run(0.6); s.tap('KeyE'); s.run(4); return { length: 6, each: (t) => { s.player.yaw = -1.64 + 0.9 * Math.sin(t); } }; },
+  async benchup(s) { await fresh(s, 967.0, -1024.2, 1.2); s.run(0.6); s.tap('KeyE'); s.run(4); s.tap('KeyE'); return { length: 1.5 }; },
+  async benchwalk(s) { await fresh(s, 967.0, -1024.2, 1.2); s.run(0.6); s.tap('KeyE'); s.run(4); keys(s, ['KeyW']); return { length: 1.4 }; },
+  async eyesbench(s) { await fresh(s, 967.0, -1024.2, 1.2); s.store.data.camera.foot = 'first'; s.run(0.6); s.tap('KeyE'); return { length: 3, each: (t) => { if (t > 2) s.player.pitch = -1; } }; },
   async seat(s) { const [x, z, y] = seat(); await take(s, 'Take a seat', x, z, { y: y + 0.3, r: 1.5 }); s.run(1.2); return { length: 2 }; },
   async loft(s) { const [x, z] = boardAt(3.7, -2.3); await take(s, 'Climb into the scoreboard', x, z, { y: DECK_Y + 0.3 }); s.run(1); return { length: 1.6 }; },
   async wieners(s) { const c = Math.cos(STAND.a), n = Math.sin(STAND.a), [x, z] = [1.4, -8]; await take(s, 'Order', STAND.x + x * c + z * n, STAND.z - x * n + z * c, { r: 2, answer: 3 }); for (let i = 0; i < 4 && !s.game.avatar.held; i++) { s.tap('Digit1'); await pause(5); s.run(0.1); } s.run(1); return { length: 2 }; },
