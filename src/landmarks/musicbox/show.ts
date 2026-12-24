@@ -6,7 +6,7 @@ import type { Room } from '../../render/rooms';
 import { lean } from '../shows/cues';
 import { ease, sit, type Tune } from '../shows/kit';
 import { CUES, type Film, LENGTH } from './film';
-import { CONSOLE, floorAt, HOUSE, builder, MID, PER_ROW, PITCH, ROW0, ROWS, seatAt, STAGE } from './plan';
+import { AISLE, CONSOLE, floorAt, HOUSE, builder, MID, PER_ROW, PITCH, ROW0, ROWS, seatAt, STAGE } from './plan';
 import { noise, overture, pit } from './score';
 
 /** Seconds after the player sits down: organ, curtain, film, lights. */
@@ -113,6 +113,8 @@ export class Show {
     const { g, B } = this, s = seatAt(row, k), [x, , z] = B.world(s.x, 0, s.z - 0.02), y = HOUSE.y + floorAt(s.z), P = g.player, i = row * PER_ROW + k, d = STAGE.screen - s.z, eye = floorAt(s.z) + 1.19, up = Math.atan2(STAGE.low + STAGE.high / 2 - eye, d), yaw = B.yaw((MID - s.x) / d, 1), screen = B.world(MID, STAGE.low + STAGE.high / 2, STAGE.screen);
     this.fold(i, true);
     this.t = 0; this.cue = 0; this.music.rewind(); this.piano.rewind(); if (!bill) this.hands?.film.blank();
+    // Behind the last rows is the way to the lobby. A lens over the shoulder would show its walls instead of the hall, so one looks through one's own eyes there.
+    const last = s.z - AISLE <= 3.4;
     const act = sit(g, {
       x, y, z, yaw, h: 0.45, title: 'Music Box Theatre', leave: 'Leave',
       busy: () => this.since >= 0 && !!bill?.busy?.(),
@@ -120,7 +122,7 @@ export class Show {
       view: (dt, cam) => {
         const END = this.end;
         if (this.since >= 0 && bill?.view?.(dt, cam, this.since)) return true;
-        if (!g.first) return false;
+        if (!g.first && !last) return false;
         g.rig.first(P.x, P.eyeY, P.z, P.yaw, P.pitch);
         // Lean in a little for the picture, so that it fills the view on any screen.
         const t = this.t;
@@ -130,7 +132,7 @@ export class Show {
       done: () => { this.t = null; this.taken = null; this.fold(i, false); g.claims.give('musicbox', 'film'); bill?.done?.(); },
     });
     bill?.sat?.(act, { x, y, z, yaw });
-    P.pitch = g.first ? Math.min(0.32, up) : -0.28; // looking up would swing the camera behind a seat back
+    P.pitch = g.first || last ? Math.min(0.32, up) : -0.28; // looking up would swing the camera behind a seat back
   }
 
   /** Next step of the performance. Only runs while the player sits there. */

@@ -24,6 +24,8 @@ export interface Emote {
   aim?: (left: number, up: number) => void;
   /** Something in the hands. */
   gear?: (A: Avatar) => Gear;
+  /** Earned, but not at this moment: why not, for the wheel, or null. */
+  wait?: () => string | null;
   /** How one gets up from it before walking on. */
   rise?: Motion;
 }
