@@ -1,6 +1,6 @@
 // Helpers for pic.cjs and for the console of the browser.
 Object.assign(window, {
-  AT: { irene: ['courts:29', 595.42, -3379.68], dana: ['courts:5', -2506.76, -1807.91], oskar: ['courts:36', 1403.37, -1570.66], etta: ['courts:34', 1558.64, 1113.97], dev: ['courts:hall', -2350, -698], roof: ['courts:19', -695.46, -3136.68], throop: ['courts:12', -802.61, 1287.59], throop2: ['courts:13', -945.45, 764.46], oz: ['courts:27', 466, -28] },
+  AT: { irene: ['courts:29', 595.42, -3379.68], dana: ['courts:5', -2506.76, -1807.91], oskar: ['courts:36', 1403.37, -1570.66], etta: ['courts:34', 1558.64, 1113.97], dev: ['courts:hall', -2351.23, -694.4], roof: ['courts:19', -695.46, -3136.68], throop: ['courts:12', -802.61, 1287.59], throop2: ['courts:13', -945.45, 764.46], oz: ['courts:27', 466, -28] },
   P: sim.player,
   part(id, k, kind) { for (const [n, s] of sim.game.sites.live) if (n === id) { const all = []; s.root.traverse((m) => { if (m.userData[k]) all.push(m.userData); }); const o = kind ? all.find((u) => u.court?.kind === kind) ?? all[0] : all[0]; return o?.[k] ?? null; } return null; },
   run(s) { sim.advance(s, 1 / 60); },

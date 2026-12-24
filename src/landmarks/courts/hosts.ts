@@ -51,7 +51,7 @@ export const HOSTS: Host[] = [
     ] },
   },
   {
-    id: 'dev', name: 'Dev', s: 0.6, lob: 0.05, drop: 0.03, hard: 0.4, x: -2350, z: -698, place: 'Indoor courts on Elston',
+    id: 'dev', name: 'Dev', s: 0.6, lob: 0.05, drop: 0.03, hard: 0.4, x: -2351.23, z: -694.4, place: 'Indoor courts on Elston',
     ask: 'Forty minutes before I should be asleep. Play?',
     won: ['I have been awake for nineteen hours. Enjoy it.', 'Your pulse is up. Good sign.'], lost: ['Go home and sleep. That is medical advice.', 'It will hurt tomorrow. That is normal.'],
     long: ['I lost count, and I count for a living.', 'Breathe. In, and out.'], short: ['Next patient, please.', 'Fast floor. It takes everybody a while.'], mine: ['Sorry. Closed my eyes for a second.'],

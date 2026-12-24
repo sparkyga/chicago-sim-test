@@ -93,7 +93,7 @@ export class Path {
       const cross = this.net === null ? this.cross(l, 0) : -1;
       if (cross > l.t + 1e-4 && cross < end) { const q = this.on(l, cross); if (abs(q.z) < K.posts && q.y - K.r * 0.5 < netAt(q.z, K)) { end = cross; what = 'net'; } }
       const F = A.fence;
-      if (F) for (let k = 0; k < 4; k++) { const c = k < 2 ? this.cross(l, F[k]) : l.vz ? l.t + (F[k] - l.z) / l.vz : -1; if (c > l.t + 1e-3 && c < end && (k < 2 ? (k ? l.vx > 0 : l.vx < 0) : k === 3 ? l.vz > 0 : l.vz < 0) && this.on(l, c).y < F[4]) { end = c; what = 'fence'; wall = k; } }
+      if (F) for (let k = 0; k < 4; k++) { const past = k === 0 ? F[0] - l.x : k === 1 ? l.x - F[1] : k === 2 ? F[2] - l.z : l.z - F[3], c = past > -0.005 && past < 0.06 ? l.t /* it has come down right at its foot */ : this.cross(l, F[k], k > 1); if (c >= l.t && c < end && (k < 2 ? (k ? l.vx > 0 : l.vx < 0) : k === 3 ? l.vz > 0 : l.vz < 0)) { const q = this.on(l, c); if (q.y < F[4] && (k < 2 ? q.z > F[2] - 0.06 && q.z < F[3] + 0.06 : q.x > F[0] - 0.06 && q.x < F[1] + 0.06)) { end = c; what = 'fence'; wall = k; } } }
       const q = this.on(l, end), d = end - l.t, ux = l.vx + this.ax * d, uy = l.vy - G * d, uz = l.vz + this.az * d;
       if (what === 'net') { this.net = end; l = { t: end, x: -sign(ux) * 0.05, y: q.y, z: q.z, vx: -ux * 0.045, vy: min(0, uy) * 0.2, vz: uz * 0.15, why: what }; continue; } // caught by the net: it drops at its foot
       if (what === 'fence') { const b = wall < 2; l = { t: end, x: b ? F![wall] - sign(ux) * 0.03 : q.x, y: q.y, z: b ? q.z : F![wall] - sign(uz) * 0.03, vx: ux * (b ? -0.2 : 0.5), vy: uy * 0.5, vz: uz * (b ? 0.5 : -0.2), why: what }; continue; }
@@ -105,9 +105,9 @@ export class Path {
     }
   }
 
-  /** When an arc is at this x, or -1. */
-  private cross(l: Leg, X: number) {
-    const a = this.ax / 2, b = l.vx, c = l.x - X;
+  /** When an arc is at this x, or at this z, or -1. */
+  private cross(l: Leg, X: number, aside = false) {
+    const a = (aside ? this.az : this.ax) / 2, b = aside ? l.vz : l.vx, c = (aside ? l.z : l.x) - X;
     if (abs(a) < 1e-6) return b ? l.t - c / b : -1;
     const D = b * b - 4 * a * c;
     if (D < 0) return -1;
