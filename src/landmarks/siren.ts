@@ -43,7 +43,7 @@ const SLEEPERS: readonly Sleeper[] = [
 const ASKS: Voice = { hz: 168, quick: 0.95 }, TELLS: Voice = { hz: 205, quick: 1 }, KNOWS: Voice = { hz: 118, quick: 0.8, rough: 0.3 };
 
 /** The siren: two hollow tones a fourth apart that climb out of the cellar and sink back into it, and the house fronts that give them back. */
-class Howl {
+export class Howl {
   private n: { a: OscillatorNode; b: OscillatorNode; knob: GainNode } | null = null;
   /** Hertz of the lower tone at second `t` of `long`. */
   static pitch(t: number, long: number) { const up = ease(t, 0, 5.4), down = ease(t, long - 6.6, long); return 60 * (460 / 60) ** (up * (1 - down)) + (up > 0.98 && down < 0.02 ? 5 * Math.sin(t * 2.2) : 0); }
@@ -97,7 +97,8 @@ export function siren(g: Game) {
     const w = new Shape(); w.quad([-0.44, 0, 0], [0.44, 0, 0], [0.44, 1.42, 0], [-0.44, 1.42, 0], 0xffe0a4, M.LIT); w.box(0, 0.71, 0.01, 0.9, 0.05, 0.02, 0x3a2a24); w.ball(0.12, 0.42, 0.012, 0.15, 0.17, 0.004, 12, 0x3a2d28); w.box(0.12, 0.13, 0.012, 0.46, 0.26, 0.006, 0x3a2d28); const pane = solid(w); pane.position.set(-540.98, 8.1 + 5.44, -3238.17); pane.visible = false; pane.castShadow = false;
     const b = new Shape(); b.beam([-0.045, -0.075, -0.03], [0.125, -0.075, -0.03], 0.011, 0x3fa0d8, M.GLOSS); b.box(0.112, -0.062, -0.03, 0.028, 0.016, 0.012, 0xf6f6f0); const brush = solid(b); brush.visible = false; brush.castShadow = false;
     const root = new THREE.Group(), low = B.built({ extra: [sign, arm] }), high = top.built({ extra: [drum] }); root.add(low.root!, high.root!, ...doors, pane, brush); site = { arm, drum, doors, pane, sign: t0, brush };
-    return { root, solids: high.solids, dispose: () => { if (site?.sign === t0) site = null; } };
+    root.traverse((o) => { o.castShadow = false; });
+    return { root, solids: high.solids, update: (_, d) => { root.visible = d < 125; }, dispose: () => { if (site?.sign === t0) site = null; } };
   } });
 
   const busy = () => t !== null || again !== null;
@@ -150,7 +151,7 @@ export function siren(g: Game) {
     if (t !== null) {
       const a = t, now = (t += dt), at = (s: number) => a < s && now >= s, T = TIME;
       // The breath.
-      const h = now - T.howl; if (h > 0 && h < T.long) { howl.set(Howl.pitch(h, T.long), 0.075 * Howl.loud(h, T.long) * (0.25 + 0.75 * audio.near(ROOF.x, ROOF.z, 320))); audio.own(); if (site) site.drum.rotation.y += dt * 0.055 * Howl.pitch(h, T.long); } else if (h >= T.long) howl.stop();
+      const h = now - T.howl; if (h > 0 && h < T.long) { howl.set(Howl.pitch(h, T.long), 0.055 * Howl.loud(h, T.long) * (0.25 + 0.75 * audio.near(ROOF.x, ROOF.z, 320))); audio.own(); if (site) site.drum.rotation.y += dt * 0.055 * Howl.pitch(h, T.long); } else if (h >= T.long) howl.stop();
       // Whoever pulls it stands with their nose to the wall. The head turns to the street by itself, unless somebody is already looking around.
       if (a === 0) gaze = P.yaw; if (now < 3 && !g.act && Math.abs(P.yaw - gaze) < 1e-6 && Math.hypot(P.vx, P.vz) < 0.3) { P.yaw += Math.atan2(Math.sin(EAST - P.yaw), Math.cos(EAST - P.yaw)) * (ease(now, 0.9, 2.9) > 0 ? 1 - Math.exp(-3.2 * dt * ease(now, 0.9, 1.6)) : 0); gaze = P.yaw; }
       if (at(T.ring)) g.lamps.wake(LEVER.x, LEVER.z, RING);

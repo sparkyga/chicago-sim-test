@@ -27,9 +27,10 @@ const NIGHT = '2026-01-17T22:30:00-06:00', t = suite('zero'), some = (l) => (l.l
   t.ok(worst < 13, `no jumps: ${worst.toFixed(1)} pixels at most between two pictures (${who})`);
   const shown = (s) => S.cast(s).filter((a) => a.down < 0.05 && a.flip > 0.9).map((a) => a.s).join('');
   t.ok(shown(S.yearAt(0) + 1).startsWith('1908') && shown(S.yearAt(37) + 0.5).startsWith('1945') && shown(S.YEARS_END + 0.4).startsWith('2015'), 'the years run from 1908 to 2015');
-  const count = (s) => S.PLACES.filter((i) => { const v = S.plate(i, s); return ((v >> 4) & 15) === S.PIC.zeros && !(v & 15); }).length, goats = (s) => S.PLACES.filter((i) => ((S.plate(i, s) >> 4) & 15) === S.PIC.goat).length;
+  const count = (s) => S.PLACES.filter((i) => { const v = S.plate(i, s); return ((v >> 4) & 15) === S.PIC.zeros && !(v & 15); }).length, goats = (s) => S.PLACES.filter((i) => !S.GOATS.includes(i) && ((S.plate(i, s) >> 4) & 15) === S.PIC.goat).length;
   t.ok(new Set(S.PLACES).size === 107 && count(S.YEARS_END + 0.6) === 107 && count(S.yearAt(0) + 1) === 0, `${count(S.YEARS_END + 0.6)} zeros in the end, one for every season`);
   t.ok(goats(S.yearAt(37) + 0.5) === 1 && goats(S.yearAt(37) - 0.1) === 0 && goats(S.yearAt(38) + 0.1) === 0, 'one plate is a goat in 1945, for one beat');
+  { const g = (s) => S.GOATS.filter((i) => S.plate(i, s) === S.PIC.goat * 272).length; t.ok(g(S.yearAt(37) + 0.5) === 32 && g(S.yearAt(37) - 0.05) === 0 && g(S.yearAt(38) + 0.1) === 0 && S.GOATS.every((i) => !S.PLACES.slice(0, 37).includes(i)), 'and below it, just as long, one looks out of 32 plates'); }
   let most = 0; for (let s = 0; s < S.LENGTH; s += 1 / 60) { const w = S.wave(s); if (!w) continue; const [a, d] = S.WAVES[w]; let n = 0; for (let i = 0; i < 240; i++) { const u = (s - a - S.order(w, Math.floor(i / 30), i % 30) * d) / S.TURN; if (u > 0 && u < 1) n++; } most = Math.max(most, n); }
   t.ok(most <= 60, `in the great waves at most ${most} plates turn at once`);
   const read = (s) => S.cast(s).sort((a, b) => a.x - b.x).map((a) => a.s).join('');
@@ -83,6 +84,10 @@ const calm = () => {
   t.ok(state === 'day' && label === 'Sit down' && asked?.includes('After dark') && !G.act, `by day there is a tag on it: "${asked}"`); conditions.time = new Date(NIGHT); s.run(1);
   G.claims.take('wrigley', 'hawk'); await chair(); s.run(0.5); const away = Z().state, none = offered(); G.claims.give('wrigley', 'hawk'); await s.put(-470, -3115, 2); s.run(1); await chair(); s.run(1);
   t.ok(away === 'away' && none !== 'Sit down' && offered() === 'Sit down', 'while somebody else has the park it is folded at the wall, and back afterwards');
+}
+{
+  await chair(); G.claims.take('waveland', 'siren'); s.run(0.2); const n = s.said.length; s.tap('KeyE'); await pause(2); s.run(0.2); const no = !G.act && s.said.slice(n).some((l) => String(l).includes('Not now')); G.claims.give('waveland', 'siren');
+  t.ok(no, 'while the siren howls next door a hand says not now');
 }
 {
   // Batting after the story: everybody is back.

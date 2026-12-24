@@ -1,5 +1,5 @@
 import { DISPLAY } from '../../../game/art';
-import { type Actor, BASE, cast, FIELD, flying, H, LAMP, LAMPS, lit, drops, order, PIC, plate, rain, SLOT, slotX, TURN, W, wave, WAVES } from './story';
+import { type Actor, BASE, cast, FIELD, FIRST, flying, GOAT, H, LAMP, LAMPS, lit, drops, order, PIC, PLACES, plate, rain, SLOT, slotX, TURN, W, wave, WAVES } from './story';
 
 /** The painter of the scoreboard while it tells its story. It knows what hangs there already and paints only what has changed: the row of big plates when
  *  somebody in it moves, and of the small ones at most sixty in a picture. The rest have their turn in the next. */
@@ -65,7 +65,15 @@ export class Plates {
     /** Letters as tall as some plates, cut by the gaps between them. */
     const tall = (s: string, y: number, rows: number, color: string, most: number) => write(c, s, W / 2, y + (rows * h) / 2, rows * h * 1.16, color, most, 800);
     const seams = () => { c.fillStyle = 'rgba(8,22,16,0.9)'; for (let x = 1; x < 30; x++) c.fillRect(x * w - 1.1, 0, 2.2, e.height); for (let y = 1; y < 8; y++) c.fillRect(0, y * h - 1.1, W, 2.2); };
-    if (n === PIC.zeros || n === PIC.left || n === PIC.right || n === PIC.goat) cells((x, y) => { c.save(); c.translate(x, y + 9); if (n === PIC.left) c.transform(1, 0, 0.42, 1, -3, 0); else if (n === PIC.right) c.transform(1, 0, -0.42, 1, 3, 0); if (n === PIC.goat) { write(c, 'G', 0, -9, 31, GOLD, 30, 900); c.strokeStyle = GOLD; c.lineWidth = 2; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 5, -18); c.quadraticCurveTo(s * 13, -23, s * 12, -14); c.stroke(); } } else write(c, '0', 0, -9, 28, INK, 30, 750); c.restore(); });
+    if (n === PIC.zeros || n === PIC.left || n === PIC.right) cells((x, y) => { c.save(); c.translate(x, y + 9); if (n === PIC.left) c.transform(1, 0, 0.42, 1, -3, 0); else if (n === PIC.right) c.transform(1, 0, -0.42, 1, 3, 0); write(c, '0', 0, -9, 28, INK, 30, 750); c.restore(); });
+    else if (n === PIC.goat) {
+      // The plate of 1945 says G, and below it the one who was not let in: horns, ears, a long face and a beard.
+      cells((x, y, i) => { if (i === PLACES[GOAT - FIRST - 1]) write(c, 'G', x, y, 29, GOLD, 30, 900); });
+      c.save(); c.translate(15 * w, 4 * h); c.fillStyle = GOLD; c.strokeStyle = GOLD; c.lineCap = 'round'; c.lineWidth = 11;
+      for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 13, 26); c.quadraticCurveTo(s * 22, 2, s * 58, 9); c.stroke(); c.beginPath(); c.moveTo(s * 24, 32); c.quadraticCurveTo(s * 62, 28, s * 84, 48); c.quadraticCurveTo(s * 52, 58, s * 24, 46); c.fill(); }
+      c.beginPath(); c.moveTo(-29, 26); c.quadraticCurveTo(0, 14, 29, 26); c.quadraticCurveTo(30, 58, 18, 82); c.lineTo(9, 90); c.lineTo(0, 107); c.lineTo(-9, 90); c.lineTo(-18, 82); c.quadraticCurveTo(-30, 58, -29, 26); c.fill();
+      c.fillStyle = '#19402e'; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s * 15, 44, 6, 4.5, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(s * 6, 74, 2.6, 3.6, 0, 0, 7); c.fill(); } c.restore(); seams();
+    }
     else if (n === PIC.title) { cells(); tall('NOTHING TO NOTHING', 0, 4, INK, W * 0.88); tall('A LOVE STORY', h * 4, 4, GOLD, W * 0.66); seams(); }
     else if (n === PIC.rain) { cells(); tall('RAIN DELAY', 0, 5, INK, W * 0.62); tall('17 MINUTES', h * 5, 3, '#a9c4b4', W * 0.4); seams(); }
     else if (n === PIC.now) { cells(); tall('2016', h * 0.5, 7, INK, W * 0.5); seams(); }

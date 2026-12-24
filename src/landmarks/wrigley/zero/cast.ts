@@ -17,6 +17,7 @@ const PLAIN: Look = { skin: 'tan', hair: 'short', hairColor: 'brown', top: 'red'
 /** Sleeves of the three who work up there. */
 const SLEEVES = [0xb8443a, 0x3f6fae, 0xd9a441];
 
+const ARM = new THREE.Matrix4().makeScale(0.42, 1, 1);
 const CLOTH = { w: 5.6, h: 3.5 };
 const a = new THREE.Matrix4(), b = new THREE.Matrix4(), v = new THREE.Vector3();
 export class Cast {
@@ -46,7 +47,7 @@ export class Cast {
     const l = t < 0 ? [] : hands(t), left = l.filter((q) => q.left), right = l.filter((q) => !q.left);
     this.hands.forEach((q, i) => { const m = (i % 2 ? left : right)[i >> 1]; q.box.visible = !!m; if (m) this.put(q, m, t); });
     const r = t < 0 ? 0 : roof(t), m = l.find((q) => q.roof); this.brolly.visible = r > 0.02 && !!m;
-    if (m && this.brolly.visible) { const s = ease(r, 0.45, 1); this.brolly.position.set((m.x - W / 2) / PX, (H / 2 - m.y) / PY - 3.4 * (1 - ease(r, 0, 0.8)), 0.34); this.brolly.rotation.set(0.10, 0, 0.26 - m.a); this.brolly.scale.set(0.18 + 0.82 * s, 1, 0.18 + 0.82 * s); }
+    if (m && this.brolly.visible) { const s = ease(r, 0.45, 1); this.brolly.position.set((m.x - W / 2) / PX, (H / 2 - m.y) / PY - 3.4 * (1 - ease(r, 0, 0.8)), 0.34); this.brolly.rotation.set(0.10, 0, 0.42 - m.a); this.brolly.scale.set(0.18 + 0.82 * s, 1, 0.18 + 0.82 * s); }
     const k = t < 0 ? 0 : hoist(t); this.flag.visible = k > 0;
     if (k > 0) { this.flag.position.y = MAST.y0 + 3.2 + (MAST.y1 - 2.6 - MAST.y0 - 3.2) * k; const p = this.flag.geometry.getAttribute('position'); for (let i = 0; i < p.count; i++) { const u = p.getX(i) / CLOTH.w, f = u * 7 - t * 4.2; p.setZ(i, 0.42 * u * Math.sin(f)); p.setY(i, this.rest[i] - 0.55 * u * u + 0.10 * u * Math.sin(f * 0.7 + 1)); } p.needsUpdate = true; }
   }
@@ -56,7 +57,7 @@ export class Cast {
     a.makeBasis(v.set(0, 1, 0).clone(), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)); // x of the hand up, its back out, its z to the right
     b.makeRotationZ(-m.a); const M4 = q.box.matrix; M4.makeTranslation(x, y - 1.1 * (1 - o) - 0.42, 0.30 - 0.75 * (1 - o)); M4.multiply(b); b.makeRotationX(-tip - 0.5 * (1 - o)); M4.multiply(b); b.makeScale(s, 1, 1); M4.multiply(b); M4.multiply(a); b.makeScale(SIZE, SIZE, SIZE); M4.multiply(b);
     const k = 1 - Math.exp(-0.25), to = HELD[m.grip]; q.held = blend(q.held, to, k); const live = 0.05 * Math.sin(t * 3.1 + m.x);
-    b.makeRotationZ(0.82); q.h.bend(q.held.map(([p, r, w, e]) => [p + live, r + live, w, e] as Held[number]), b, 2);
+    b.makeRotationZ(0.82 + 0.5 * (1 - o)).multiply(ARM); /* short, or it would come out under the board */ q.h.bend(q.held.map(([p, r, w, e]) => [p + live, r + live, w, e] as Held[number]), b, 2);
     q.box.matrixWorldNeedsUpdate = true;
   }
   dispose() { for (const q of this.hands) q.h.dispose(); this.hands.length = 0; for (const o of [this.brolly, this.flag]) o.traverse((e) => { const g = (e as THREE.Mesh).geometry; if (g) g.dispose(); }); }

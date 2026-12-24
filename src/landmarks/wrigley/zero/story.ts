@@ -131,7 +131,7 @@ export interface Drop { x: number; y: number; color: number; r: number; /** Spla
 /** x of every lamp: three balls, two strikes, two outs. */
 export const LAMP: readonly (readonly [x: number, color: number])[] = [[338, 0], [362, 0], [386, 0], [662, 1], [686, 1], [938, 2], [962, 2]];
 /** Which are on. Two strikes: one who left, and one who was somebody else. */
-export function lit(t: number, i: number) { if (t > AT.rain + 0.6 && t < WAVES.ten[0]) return t < falls(i)[0]; if (t >= WAVES.ten[0]) return false; return i === 3 ? t > M.gone + 0.6 : i === 4 ? t > M.nine + 0.6 : i === 5 ? t > 52 && t < 62 : i === 6 ? t > YEARS_END + 0.4 && t < 62 : false; }
+export function lit(t: number, i: number) { if (t > AT.rain + 0.6 && t < WAVES.ten[0]) return t < falls(i)[0]; if (t >= WAVES.ten[0]) return false; return i === 3 ? t > M.gone + 0.6 : i === 4 ? t > M.nine + 0.6 : false; }
 const ORDER = [2, 5, 0, 3, 6, 1, 4];
 /** When a lamp comes loose, and how long it falls. */
 const falls = (i: number): [number, number] => [72.4 + 1.75 * ORDER.indexOf(i), 2.5];
@@ -149,11 +149,15 @@ export const PIC = { blank: 0, title: 1, zeros: 2, left: 3, right: 4, rain: 5, n
 const cell = (r: number, c: number) => r * FIELD.cols + c, fuzz = (i: number) => { const v = sin(i * 127.1 + 3.7) * 43758.5; return v - floor(v); };
 /** Where the zeros of 107 years hang: row by row from the third, the last ones in the middle. */
 export const PLACES: number[] = Array.from({ length: LAST - FIRST }, (_, i) => (i < 90 ? cell(2 + floor(i / 30), i % 30) : cell(5, 6 + i - 90)));
+/** Below the zeros of 1945: for one beat a goat looks out of 8 by 4 plates. It had a ticket. */
+export const GOATS: number[] = Array.from({ length: 32 }, (_, i) => cell(4 + floor(i / 8), 11 + (i % 8)));
 /** For every plate what it turns to, and when. */
 const PLAN: [number, number][][] = (() => {
   const l: [number, number][][] = Array.from({ length: 240 }, () => []), all = (f: (r: number, c: number, i: number) => [number, number] | null) => { for (let i = 0; i < 240; i++) { const e = f(floor(i / 30), i % 30, i); if (e) l[i].push(e); } };
   all((r, c) => (r < 4 ? [2.5 + c * 0.034 + r * 0.03, PIC.title] : [4.5 + c * 0.034 + (r - 4) * 0.03, PIC.title])); all((r, c) => [7.0 + c * 0.018 + r * 0.02, PIC.blank]);
   PLACES.forEach((i, n) => { if (FIRST + n + 1 === GOAT) l[i].push([YEAR[n + 1], PIC.goat], [YEAR[n + 2] - 0.12, PIC.zeros]); else l[i].push([YEAR[n + 1] + 0.03, PIC.zeros]); });
+  for (const i of GOATS) l[i].push([YEAR[GOAT - FIRST] + 0.05 + 0.012 * (i % 30 - 11), PIC.goat], [YEAR[GOAT - FIRST + 1] - 0.16, PIC.blank]);
+  for (const e of l) e.sort((a, b) => a[0] - b[0]);
   for (let bar = 0; bar < 4; bar++) for (const i of PLACES) l[i].push([STRETCH.from + bar * 3 * STRETCH.beat + 0.30 + fuzz(i) * 0.16, bar % 2 ? PIC.right : PIC.left]);
   for (const i of PLACES) l[i].push([69.0 + fuzz(i) * 0.2, PIC.zeros], [M.blank + fuzz(i * 3) * 0.5, PIC.blank]);
   all((r, c) => [71.6 + c * 0.03 + r * 0.03, PIC.rain]); all((_r, _c, i) => [86.0 + fuzz(i) * 0.6, PIC.blank]);
@@ -199,7 +203,7 @@ export function hands(t: number): Hand[] {
     put({ x: slotX(9) + r * cos(a), y: SLOT.y + SLOT.top + SLOT.ph / 2 + r * sin(a) + 14, a: keys(s, [0, 0.5], [PI, -0.45]), left: false, grip: 'hold', out: e });
   }
   // An umbrella for the zero.
-  if (t > M.roof[0] - 0.2 && t < M.roof[1] + 0.8) put({ x: slotX(10) + 36, y: low + 4 + 1.5 * sin(t * 1.3), a: 0.06 + 0.03 * sin(t * 1.1), left: false, grip: 'hold', out: reach(t, M.roof[0], M.roof[1], 0.8), roof: true });
+  if (t > M.roof[0] - 0.2 && t < M.roof[1] + 0.8) put({ x: slotX(10) + 45, y: low + 4 + 1.5 * sin(t * 1.3), a: 0.06 + 0.03 * sin(t * 1.1), left: false, grip: 'hold', out: reach(t, M.roof[0], M.roof[1], 0.8), roof: true });
   // THE EDN: a finger that thinks about it, then both.
   if (t > 107.2 && t < 111) {
     put({ x: keys(t, [107.6, slotX(8) + 30], [108.0, slotX(8) + 2], [M.swap, slotX(8) + 2], [M.swap + 0.75, slotX(9) + 2]), y: low + 4 - 26 * (() => { const k = keys(t, [M.swap, 0], [M.swap + 0.75, 1]); return 4 * k * (1 - k); })(), a: 0.1, left: false, grip: t < 108.25 ? 'point' : 'hold', out: reach(t, 107.4, 109.75, 0.45) });

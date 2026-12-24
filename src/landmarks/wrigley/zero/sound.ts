@@ -24,9 +24,9 @@ const waltz = new Tune([
 ], 60 / STRETCH.beat, (f, s, v, at) => organ(f, s, v * 1.05, at));
 
 /** Two hands, alone in a ballpark: the scoreboard answers, then the upper deck. */
-export function clap(v = 1) { audio.play('clap', 0.8 * v); for (const [at, l, f] of [[0.28, 0.11, 1150], [0.55, 0.055, 800], [0.92, 0.024, 600]] as const) audio.hiss(f, 0.8, l * v, 0.09, at, 0.004); }
+export function clap(v = 1) { audio.play('clap', v); for (const [at, l, f] of [[0.28, 0.11, 1150], [0.55, 0.055, 800], [0.92, 0.024, 600]] as const) audio.hiss(f, 0.8, l * v, 0.09, at, 0.004); }
 /** Somebody up there claps back. Once. */
-export function answer() { audio.hiss(1250, 1, 0.13, 0.07, 0, 0.002); for (const [at, l, f] of [[0.21, 0.06, 900], [0.47, 0.034, 700], [0.83, 0.016, 520]] as const) audio.hiss(f, 0.8, l, 0.1, at, 0.006); }
+export function answer() { audio.hiss(1250, 1, 0.085, 0.07, 0, 0.002); for (const [at, l, f] of [[0.21, 0.04, 900], [0.47, 0.022, 700], [0.83, 0.011, 520]] as const) audio.hiss(f, 0.8, l, 0.1, at, 0.006); }
 /** The switch of the floodlights. */
 export const lamps = (on: boolean) => { audio.tone(on ? 74 : 62, 0.16, 0.22, 'sine', 0, 0.003, 44); audio.hiss(900, 0.8, 0.12, 0.05, 0, 0.001); audio.tone(120, 0.012, on ? 0.5 : 0.25, 'square', 0.02, 0.01, 120, [700, 2]); };
 
@@ -39,7 +39,7 @@ export function hear(a: number, b: number, L = 1) {
   const calm = b > AT.years && b < 62 ? 0.8 : b > AT.sevens && b < 70 ? 0.5 : 0.85; ticks(turning(a, b), calm * L);
   const k = wave(b); if (k) { const [w, long] = WAVES[k]; let n = 0; for (let i = 0; i < 240; i++) { const s = w + order(k, Math.floor(i / 30), i % 30) * long; if (s > a && s <= b) n++; } ticks(n, (k === 'ten' ? 1.25 : 0.8) * L, k === 'ten' ? 0.8 + 0.55 * ((b - w) / long) : 1); if (k === 'ten' && n) audio.hiss(420 + 500 * ((b - w) / long), 0.7, 0.05 * L, 0.1, 0, 0.03); }
   // The years: the last figure falls every time, and in the end it is one roar of steel.
-  for (let n = 0; n <= LAST - FIRST; n++) if (at(yearAt(n))) { const s = Math.max(0, n - 40) / 67; clack((n < 38 ? 0.62 : 0.34) * L, 0.1, 0, 1 + s * 0.35); if (n > 38) audio.hiss(500 + 900 * s, 0.6, (0.05 + 0.10 * s) * L, 0.12, 0, 0.02); if (n === 37) { audio.play('bleat', 0.35 * L); } }
+  for (let n = 0; n <= LAST - FIRST; n++) if (at(yearAt(n))) { const s = Math.max(0, n - 40) / 67; clack((n < 38 ? 0.62 : 0.5) * L, 0.1, 0, 1 + s * 0.35); if (n > 38) audio.hiss(500 + 900 * s, 0.6, (0.10 + 0.16 * s) * L, 0.12, 0, 0.02); if (n === 37) { audio.play('bleat', 0.35 * L); } }
   if (at(YEARS_END + 0.06)) { audio.tone(196, 0.03 * L, 1.6, 'sine', 0, 0.01); audio.tone(519, 0.014 * L, 1.1, 'sine', 0, 0.01); }
   // One after the other.
   if (at(M.hung)) { clack(L, slot(10)); squeak(0.5, 0.25 * L, 0.8); }
@@ -59,7 +59,7 @@ export function hear(a: number, b: number, L = 1) {
   for (let i = 0; i < 7; i++) if (at(AT.sevens + 0.8 + i * 0.09)) clack(0.45 * L, slot(i + 1), 0, 1 + i * 0.03);
   // Rain: a hush, and single drops on tin.
   const wet = rain(b);
-  if (wet > 0) { audio.loop('rain', 0.30 * wet * L); if (rnd() < (b - a) * 9 * wet) { const f = 900 + rnd() * 1900; side(rnd() * 2 - 1, () => { audio.tone(f, (0.008 + 0.016 * rnd()) * L, 0.07, 'sine', 0, 0.001, f * 0.82); audio.hiss(f * 1.6, 3, 0.02 * L, 0.02, 0, 0.001); }); } }
+  if (wet > 0) { audio.loop('rain', 0.17 * wet * L); if (rnd() < (b - a) * 9 * wet) { const f = 900 + rnd() * 1900; side(rnd() * 2 - 1, () => { audio.tone(f, (0.008 + 0.016 * rnd()) * L, 0.07, 'sine', 0, 0.001, f * 0.82); audio.hiss(f * 1.6, 3, 0.02 * L, 0.02, 0, 0.001); }); } }
   if (at(M.roof[0] + 0.55)) { audio.hiss(700, 0.6, 0.16 * L, 0.12, 0, 0.03); thud(0.3 * L, 0.05); }
   for (let i = 0; i < 7; i++) if (at(72.4 + 1.75 * i + 2.5)) { const f = [880, 784, 659, 587, 523, 440, 392][i]; audio.tone(f, 0.05 * L, 0.7, 'sine', 0, 0.002, f * 0.995); audio.tone(f * 2.01, 0.014 * L, 0.3, 'sine', 0, 0.002); }
   // Steps of steel, no hurry.

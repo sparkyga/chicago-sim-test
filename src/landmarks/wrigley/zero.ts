@@ -8,6 +8,7 @@ import type { Pose } from '../../game/avatar';
 import type { Game } from '../../game/game';
 import { dark, later } from '../../game/news';
 import { seen } from '../../game/seen';
+import type { Built } from '../../game/sites';
 import { U } from '../../render/materials';
 import { lean, show } from '../shows/cues';
 import { ease, seated } from '../shows/kit';
@@ -45,11 +46,13 @@ export function zero(g: Game, house: House): Zero {
   PAINT_FACE.board = (c, w, h) => { if (t !== null) { plates.again(); plates.paint(c, t, true); } else { closing = null; plain(c, w, h); } };
   for (const n of ['left', 'right'] as const) PAINT_FACE[n] = (c, w, h) => { if (t !== null) { c.fillStyle = '#050807'; c.fillRect(0, 0, w, h); } else night[n](c, w, h); };
 
+  /** Small things: their shadow is seen from close by, and they from no farther than the infield. */
+  const near = (b: Built): Built => { let cast = true; return { ...b, update: (_, d) => { b.root!.visible = d < 75; if (cast !== d < 30) { cast = d < 30; b.root!.traverse((o) => { o.castShadow = cast; }); } } }; };
   const free = () => g.claims.free('wrigley', ID) && !house.busy(), now = (): Zero['state'] => (t !== null ? 'night' : !free() ? 'away' : dark(g) ? 'night' : 'day');
   g.sites.add({ id: 'wrigley:chair', x: CHAIR.x, z: CHAIR.z, r: 110, build() {
     state = now(); const y = g.world.surface(CHAIR.x, CHAIR.z).y;
-    if (state === 'away') { props = null; return leaning(y); }
-    const s = standing(y); props = s.props; props.tag.visible = state === 'day'; return s.built;
+    if (state === 'away') { props = null; return near(leaning(y)); }
+    const s = standing(y); props = s.props; props.tag.visible = state === 'day'; return near(s.built);
   } });
   g.sites.add({ id: 'wrigley:hands', x: MID[0], z: MID[2], r: 90, build() {
     const C = (cast = new Cast()), root = new THREE.Group(); root.add(C.root, C.mast); C.pose(-1);
