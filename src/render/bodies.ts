@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { CARS } from '../world/palette';
 import { Shape } from '../world/build/shape';
+import type { Cabin } from './cabin';
 import { lambert } from './materials';
 
 /** Car bodies, for those at the curb and those in traffic. All of them sit in one texture, in three versions with less and less detail,
@@ -35,6 +36,8 @@ const SPECS: Spec[] = [
 
 /** Rear and front axle of each body, metres ahead of the middle. */
 export const AXLES = SPECS.map((q) => q.axles);
+/** Where people sit in each body, for render/cabin.ts. */
+export const CABINS: Cabin[] = SPECS.map((q, b) => ({ x: q.cab, belt: q.belt, roof: q.roof, half: CARS[b][1] }));
 
 type P3 = number[];
 function body(b: number, near: boolean) {
@@ -175,6 +178,8 @@ function plain(lod: number) {
   const got: THREE.BufferGeometry[] = [];
   return (b: number) => (got[b] ??= (() => { const q = parts[lod][b], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(q.pos, 3)); g.setAttribute('pcol', new THREE.BufferAttribute(q.col, 4, true)); g.setIndex(new THREE.BufferAttribute(q.idx, 1)); return g; })());
 }
+/** The mesh of one body for whoever draws a car into a shape of their own: `col` holds colour and code, 255 for paint. */
+export const bodyMesh = (b: number) => parts[0][b];
 export function bodies<T extends THREE.BufferGeometry>(g: T, lod: 0 | 1 | 2) { g.setAttribute('position', numbers(lod)); g.userData.body = plain(lod); return g; }
 
 /** `part(b)` fetches a vertex of body b: place `cp`, normal `cn`, colour and code `pcol`, wheel `wh` and its hub. */

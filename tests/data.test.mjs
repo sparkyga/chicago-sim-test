@@ -174,6 +174,13 @@ test('cars, signs and lamps stand where they belong', () => {
   for (const [k, l] of Object.entries(out)) assert.ok(l.length <= (MAY[k] ?? 0), `${k}: ${l.length}, e.g. ${l.slice(0, 8).map((q) => `${q[0].toFixed(0)},${q[1].toFixed(0)} ${q[2]}`).join('  ')}`);
 });
 
+test('no file has the marks of an unfinished merge', () => {
+  const R = new URL('../', import.meta.url), bad = [], text = /\.(ts|[mc]?js|css|html|json|md|py|sh)$/;
+  const look = (d) => { for (const e of readdirSync(new URL(d, R), { withFileTypes: true })) { const f = d + e.name; if (e.isDirectory()) { if (d && e.name !== 'out') look(`${f}/`); } else if (text.test(f) && /^(<{7} |>{7} )/m.test(readFileSync(new URL(f, R), 'utf8'))) bad.push(f); } };
+  for (const d of ['', 'src/', 'tests/', 'docs/', 'pipeline/', 'tools/', 'trailer/']) look(d);
+  assert.deepEqual(bad, []);
+});
+
 test('gardens lie on the map, each with an outline', () => {
   const { a, m } = read('green.bin'), n = a.gk.length, x1 = man.x0 + man.nx * man.chunk, z1 = man.z0 + man.nz * man.chunk;
   assert.equal(m.x0, man.x0); assert.equal(m.z0, man.z0);

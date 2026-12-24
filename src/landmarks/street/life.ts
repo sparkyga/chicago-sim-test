@@ -5,6 +5,7 @@ import { U } from '../../render/materials';
 import type { Prism } from '../../world/collision';
 import { CARS, PAINT } from '../../world/palette';
 import { Fleet, RIDER } from './cars';
+import { CLOSED, shutIn, type Shut } from './closed';
 import { cold, report } from './cold';
 import { BIKE, FAST, Net, THROUGH, WALK, at, type BusStop } from './net';
 import { pave } from './plates';
@@ -100,6 +101,7 @@ export class StreetLife {
     this.last = [P.x, P.z];
     this.level = life;
     T.time = U.uTime.value;
+    if (this.boxed !== CLOSED.box) this.close();
     g.stage.camera.updateMatrixWorld();
     this.jumped = changed;
     if (jump) { T.clear(); F.clear(); this.boxes.clear(); }
@@ -122,6 +124,22 @@ export class StreetLife {
     this.ms = performance.now() - t0;
   }
 
+  private boxed: Shut | null = null;
+  /** A street has been closed, or is open again. */
+  private close() {
+    const b = CLOSED.box, T = this.traffic!, F = this.walkers!, N = this.net!;
+    this.boxed = b; T.shut.clear(); F.shut = b; this.sinceLook = 9;
+    if (!b) return;
+    const ways: number[] = [];
+    N.near((b[0] + b[1]) / 2, (b[2] + b[3]) / 2, Math.hypot(b[1] - b[0], b[3] - b[2]) / 2, ways);
+    for (const l of ways) for (const w of [l * 2, l * 2 + 1]) { const t = N.first(w); if (t < 0) continue; const Q = N.path(t); for (let s = 0; s < Q.len; s += 3) if (shutIn(b, ...at(Q, s, spot))) { T.shut.add(w); break; } }
+    for (const c of [...T.cars]) {
+      const out = c.move >= 0 && T.shut.has(N.way[N.out[c.move]]);
+      if (T.shut.has(N.way[c.track]) || shutIn(b, c.x, c.z) || (out && c.crossing)) { T.remove(c); this.boxes.delete(c); } else if (out) T.plan(c, c.track); // the next corner is another one now
+    }
+    for (const w of [...F.all]) if (F.barred(w.walk) || (w.next >= 0 && F.barred(w.next))) F.remove(w);
+  }
+
   /** Take stock of the lanes around the player, the hour and the weather. */
   private near: number[] = [];
   private look() {
@@ -140,7 +158,7 @@ export class StreetLife {
     let fast = 0;
     for (const l of this.near) for (const w of [l * 2, l * 2 + 1]) {
       const a = N.first(w);
-      if (a < 0 || N.shut[w]) continue;
+      if (a < 0 || N.shut[w] || this.traffic!.shut.has(w)) continue;
       const kind = N.kind[l], Q = N.path(a), step = 24;
       if (kind === FAST) {
         for (let t = a; t < a + N.count(w); t++) {
@@ -190,7 +208,7 @@ export class StreetLife {
     let n = 0, local = 0;
     W.total = 0;
     for (const w of W.walk) {
-      if (N.wk[w] !== WALK || N.off[w]) continue;
+      if (N.wk[w] !== WALK || N.off[w] || this.walkers!.barred(w)) continue;
       const A = N.wa[w], B = N.wb[w], len = Math.hypot(N.fx[A] - N.fx[B], N.fz[A] - N.fz[B]), dx = N.fx[B] - N.fx[A], dz = N.fz[B] - N.fz[A], t = Math.max(0, Math.min(1, ((P.x - N.fx[A]) * dx + (P.z - N.fz[A]) * dz) / (len * len || 1))), d = Math.hypot(N.fx[A] + dx * t - P.x, N.fz[A] + dz * t - P.z);
       if (d > FAR) continue;
       const q = (N.busy[w] / 255) * Math.min(len, 2 * Math.sqrt(Math.max(0, FAR * FAR - d * d)));

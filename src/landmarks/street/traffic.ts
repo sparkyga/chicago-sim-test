@@ -56,6 +56,8 @@ export class Car {
   steer = 0;
   /** Seconds since it came, and whether it came by a fast road, where cars are seen from farther away. */
   age = 0; far = false;
+  /** How the driver is seen to turn the wheel (-1 to 1, left) and to lean, and what that is worked out from. See render/cabin.ts. */
+  readonly eyes = { turn: 0, fore: 0, yaw: 0, v: 0, t: -1 };
   id = 0;
   /** Is it standing where it wants to be, so that others have to go around it? */
   get parked() { return this.errand?.state === 1; }
@@ -114,6 +116,8 @@ export class Traffic {
   flow = 1;
   /** How likely it is that a delivery stops in the second row. */
   errands = 0.5;
+  /** Ways nobody turns into for now: a closed street. */
+  readonly shut = new Set<number>();
   /** For tests: cars that crossed a stop line on red, and pairs that touched. */
   readonly faults = { red: 0, touch: 0 };
 
@@ -645,6 +649,7 @@ export class Traffic {
       if ((N.sort[t] === BIKE) !== bike || N.base[t] !== base) continue;
       for (let m = N.m0[t]; m < N.m0[t + 1]; m++) {
         const o = N.out[m], k = N.kind[N.way[o] >> 1];
+        if (this.shut.size && this.shut.has(N.way[o])) continue;
         if (!any && (N.shut[N.way[o]] || N.dead[o])) continue; // road works
         let q = bike ? (N.painted[o] ? 6 : k === SIDE ? 0.6 : 1) * (N.turn[m] === AHEAD ? 3 : 0.7) : LURE[k] * (N.turn[m] === AHEAD ? (N.same[m] ? 7 : 3) : N.turn[m] === LEFT ? 0.8 : 1);
         if (c.kind === BUS) q = N.turn[m] === AHEAD ? (N.same[m] ? 1000 : 5) : 0.0001 * N.curve(m).len; // a bus keeps to its street

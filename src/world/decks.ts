@@ -20,9 +20,9 @@ export function buildDecks(p: Pack, size: number): DeckPack | null {
   }
   if (a.dek) for (let i = 0; i < a.dek.length; i++) {
     const k = a.dek[i];
-    if (k !== 1 && k !== 2 && k !== 5) continue;
+    if (k !== 1 && k !== 2 && k !== 5 && k !== 7) continue; // 5: the wall of a bank, 7: a railing that a landmark draws itself
     const ya = a.dez[i * 2] * 0.01, yb = a.dez[i * 2 + 1] * 0.01;
-    segs.push(a.dex[i * 4] * q, a.dex[i * 4 + 1] * q, a.dex[i * 4 + 2] * q, a.dex[i * 4 + 3] * q, Math.min(ya, yb) - (k === 5 ? a.det[i] * 0.1 : 0.4), Math.max(ya, yb) + (k === 1 ? 1.05 : 0.86));
+    segs.push(a.dex[i * 4] * q, a.dex[i * 4 + 1] * q, a.dex[i * 4 + 2] * q, a.dex[i * 4 + 3] * q, Math.min(ya, yb) - (k === 5 ? a.det[i] * 0.1 : 0.4), Math.max(ya, yb) + (k === 1 || k === 7 ? 1.05 : 0.86));
   }
   if (a.t0) for (let l = 0; l + 1 < a.t0.length; l++) for (let i = a.t0[l]; i + 1 < a.t0[l + 1]; i++) {
     if (!(a.tf[i] & 1)) continue;

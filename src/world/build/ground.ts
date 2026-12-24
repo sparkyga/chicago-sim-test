@@ -1,4 +1,5 @@
 import type { Pack } from '../format';
+import type { DeckGrid } from '../decks';
 import { C, CURB_H, RAISE, isWater } from '../classes';
 import { packIndex } from './mesh';
 
@@ -44,24 +45,61 @@ export interface GroundGeo {
   wpos: Float32Array; wkind: Uint8Array; widx: Uint16Array | Uint32Array;
 }
 
-export function buildGround(p: Pack, size: number): GroundGeo {
+/** Longest face that closes the end of a curb, in metres. */
+const CAP = 1.5;
+/** Where a curb or a bank ends at the border of the chunk: it goes on in the next one, but a few centimetres further left or right, and one
+ *  would look into the ground through the step. So the raised side gets a face in the plane of the border there; where the two fit it is out
+ *  of sight. Six numbers each: the two ends of the face (x, z), then the classes above and below. */
+export function curbEnds(sk: ArrayLike<number>, size: number): number[] {
+  const q = size / 65535, out: number[] = [];
+  for (const [axis, at, side] of [[0, 0, -1], [0, 65535, 1], [1, 0, -1], [1, 65535, 1]] as const) {
+    const ends: [number, number, number, number][] = []; // place along the border, way to the raised side, classes
+    for (let o = 0; o < sk.length; o += 6) {
+      const a = sk[o + axis] === at, b = sk[o + 2 + axis] === at;
+      if (a === b) continue;
+      const up = axis ? Math.sign(sk[o + 3] - sk[o + 1]) : Math.sign(sk[o] - sk[o + 2]);
+      if (up) ends.push([sk[o + (b ? 2 : 0) + 1 - axis] * q, up, sk[o + 4], sk[o + 5]]);
+    }
+    for (const [t, up, hi, lo] of ends) {
+      let l = Math.min(CAP, up > 0 ? size - t : t);
+      for (const [u] of ends) if ((u - t) * up > 1e-6) l = Math.min(l, (u - t) * up);
+      if (l < 0.02) continue;
+      const v = t + up * l, [r, s] = (axis ? side : -side) * up > 0 ? [t, v] : [v, t], w = at * q; // seen from the next chunk
+      out.push(...(axis ? [r, w, s, w] : [w, r, w, s]), hi, lo);
+    }
+  }
+  return out;
+}
+
+/** `D` are the bridges over this ground. Where a road runs onto one, neither a curb nor the lip of the slab may cross it. */
+export function buildGround(p: Pack, size: number, D: DeckGrid | null = null): GroundGeo {
   const a = p.a;
   const gxy = a.gxy as Uint16Array, gk = a.gk as Uint8Array, gi = a.gi, sk = a.sk as Uint16Array;
   const wxy = a.wxy as Uint16Array, wk = a.wk as Uint8Array, wi = a.wi;
   const wy = a.wy as Int16Array | undefined;
   const H = new HeightGrid(a.hgt as Int16Array);
   const q = size / 65535;
-  const nv = gk.length, ns = sk.length / 6;
+  const nv = gk.length;
+  /** How high the bridge surface lies above its slab at a point near height y: 0 for its roadway, a curb for its sidewalks, -1 where there is none. */
+  let hit = -1;
+  const rise = (x: number, z: number, y: number) => { hit = -1; D?.each(x, z, (h, _t, c) => { if (Math.abs(h - y) < 0.45 && (hit < 0 || RAISE[c] < hit)) hit = RAISE[c]; }); return hit; };
+  const steps: number[] = [];
+  for (let s = 0; s < sk.length / 6; s++) {
+    if (D && !isWater(sk[s * 6 + 5])) { const x = (sk[s * 6] + sk[s * 6 + 2]) * q / 2, z = (sk[s * 6 + 1] + sk[s * 6 + 3]) * q / 2, y = H.at(x, z) + RAISE[sk[s * 6 + 4]]; if ([[0, 0], [0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]].some(([a, b]) => rise(x + a, z + b, y) === 0)) continue; }
+    steps.push(s);
+  }
+  const ns = steps.length;
   // Each height step adds a vertical face, kerbs also a light top strip.
   let kerbs = 0;
-  for (let s = 0; s < ns; s++) if (!isWater(sk[s * 6 + 5])) kerbs++;
+  for (const s of steps) if (!isWater(sk[s * 6 + 5])) kerbs++;
   // Decks: top, underside, kerbs and edges.
   const dk = a.dk as Uint8Array | undefined, nd = dk ? dk.length : 0, di = a.di, dkb = a.dkbx ? a.dkbx.length / 4 : 0, de = a.dek ? a.dek.length : 0;
   let par = 0;
   for (let i = 0; i < de; i++) if (a.dek[i] === 2 || a.dek[i] === 5) par++;
-  const V = nv + ns * 4 + kerbs * 4 + nd * 2 + (dkb + de + par * 2) * 4;
+  const ends = curbEnds(ns < sk.length / 6 ? steps.flatMap((s) => Array.from(sk.subarray(s * 6, s * 6 + 6))) : sk, size), caps = ends.length / 6;
+  const V = nv + (ns + caps) * 4 + kerbs * 4 + nd * 2 + (dkb + de + par * 2) * 4;
   const pos = new Float32Array(V * 3), nrm = new Int8Array(V * 4), cls = new Uint8Array(V);
-  const idx = new Uint32Array(gi.length + (ns + kerbs) * 6 + (nd ? di.length * 2 : 0) + (dkb + de + par * 2) * 6);
+  const idx = new Uint32Array(gi.length + (ns + caps + kerbs) * 6 + (nd ? di.length * 2 : 0) + (dkb + de + par * 2) * 6);
   for (let i = 0; i < nv; i++) {
     const x = gxy[i * 2] * q, z = gxy[i * 2 + 1] * q;
     pos[i * 3] = x;
@@ -86,10 +124,10 @@ export function buildGround(p: Pack, size: number): GroundGeo {
     nrm[i * 4] = nx * 127; nrm[i * 4 + 1] = ny * 127; nrm[i * 4 + 2] = nz * 127;
     cls[i] = c;
   };
-  for (let s = 0; s < ns; s++) {
-    const o = s * 6;
-    const ax = sk[o] * q, az = sk[o + 1] * q, bx = sk[o + 2] * q, bz = sk[o + 3] * q;
-    const hi = sk[o + 4], lo = sk[o + 5];
+  for (let s = 0; s < ns + caps; s++) {
+    const cap = s >= ns, o = (cap ? s - ns : steps[s]) * 6, S = cap ? ends : sk, k0 = cap ? 1 : q;
+    const ax = S[o] * k0, az = S[o + 1] * k0, bx = S[o + 2] * k0, bz = S[o + 3] * k0;
+    const hi = S[o + 4], lo = S[o + 5];
     const ya = H.at(ax, az) + RAISE[hi], yb = H.at(bx, bz) + RAISE[hi];
     const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1;
     const nx = -dz / l, nz = dx / l; // towards the lower side
@@ -104,6 +142,7 @@ export function buildGround(p: Pack, size: number): GroundGeo {
       put(0, ax, ya - d, az, nx, 0, nz, C.CURB); put(1, bx, yb - d, bz, nx, 0, nz, C.CURB);
       put(2, bx, yb, bz, nx, 0, nz, C.CURB); put(3, ax, ya, az, nx, 0, nz, C.CURB);
       quad();
+      if (cap) continue;
       const w = 0.16, e = 0.006;
       put(0, ax, ya + e, az, 0, 1, 0, C.CURB); put(1, bx, yb + e, bz, 0, 1, 0, C.CURB);
       put(2, bx - nx * w, yb + e, bz - nz * w, 0, 1, 0, C.CURB); put(3, ax - nx * w, ya + e, az - nz * w, 0, 1, 0, C.CURB);
@@ -138,10 +177,11 @@ export function buildGround(p: Pack, size: number): GroundGeo {
     }
     for (let i = 0; i < de; i++) {
       const [ax, az, bx, bz] = [dex[i * 4] * q, dex[i * 4 + 1] * q, dex[i * 4 + 2] * q, dex[i * 4 + 3] * q], ya = dez[i * 2] * 0.01, yb = dez[i * 2 + 1] * 0.01;
-      const wall = dek[i] === 2 || dek[i] === 5, th = dek[i] ? det[i] * 0.1 : 0.35, up = wall ? 0.86 : CURB_H; // 5 is the wall of a bank, 6 its side
+      if (dek[i] === 0 && ((ax === bx && (ax < 0.01 || ax > size - 0.01)) || (az === bz && (az < 0.01 || az > size - 0.01)))) continue; // the slab goes on in the next chunk
+      const wall = dek[i] === 2 || dek[i] === 5, l = Math.hypot(bx - ax, bz - az) || 1, th = dek[i] ? det[i] * 0.1 : 0.35, up = wall ? 0.86 : CURB_H; // 5 is the wall of a bank, 6 its side
       face(ax, az, bx, bz, ya - th, yb - th, ya + up, yb + up, 1, dek[i] === 4 ? C.DECK : C.WALL);
       if (!wall) continue;
-      const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1, w = 0.24, ix = (dz / l) * w, iz = (-dx / l) * w;
+      const w = 0.24, ix = ((bz - az) / l) * w, iz = (-(bx - ax) / l) * w;
       face(ax + ix, az + iz, bx + ix, bz + iz, ya, yb, ya + up, yb + up, -1, C.WALL);
       put(0, ax, ya + up, az, 0, 1, 0, C.DECK); put(1, bx, yb + up, bz, 0, 1, 0, C.DECK); put(2, bx + ix, yb + up, bz + iz, 0, 1, 0, C.DECK); put(3, ax + ix, ya + up, az + iz, 0, 1, 0, C.DECK);
       quad();

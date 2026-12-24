@@ -31,9 +31,9 @@ const ends = {}; s.tap('KeyE'); s.run(2.5); s.tap('KeyE'); s.run(2); ends.key = 
 s.tap('KeyE'); s.run(2); ends.mid = !!G.act; await s.go(1793, 214); s.run(0.5); ends.teleport = !G.act && Math.abs(cam.rotation.x) < 0.2;
 t.ok(Object.values(ends).every(Boolean), `E, a step or a teleport end it early ${JSON.stringify(ends)}`);
 
-await s.put(...at(19.5, 5.4), 0, 9); r = tour([18.75, 2.0, 0.35]); const pats = [use(), use(), use()];
+await s.put(...at(34.3, 8), 0, 6); r = tour([33.7, 13.3, 0.35]); const pats = [use(), use(), use()];
 t.ok(!r && pats[0][0] === 'Pat the elk' && pats[0][1] === 5 && pats[1][1] === 0 && pats[2][1] === 0 && new Set(pats.map((p) => p[2])).size === 3, `the elk gives ${pats.map((p) => p[1]).join(', ')} XP: ${pats[0][2]} ${r}`);
-r = tour([17, 0], [12, 0], [8.0, 4.0, 0.4]); s.run(1.2); const guide = G.locals.list.find((l) => l.id === 'elks-guide'), tips = guide.lines.map(() => { const u = use(); s.run(3.5); return u; }), again = use();
+r = tour([34.3, 7], [27, 0.2], [17, 0], [12, 0], [8.0, 4.0, 0.4]); s.run(1.2); const guide = G.locals.list.find((l) => l.id === 'elks-guide'), tips = guide.lines.map(() => { const u = use(); s.run(3.5); return u; }), again = use();
 t.ok(!r && /^Talk to Merle/.test(tips[0][0]) && tips[0][1] === 20 && tips.at(-1)[1] === 5 && again[1] === 0, `the guide has ${tips.length} things to say: ${tips.map((u) => u[1]).join(', ')}, then ${again[1]} XP ${r}`);
 
 const rnd = dice(5), bad = [];

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { DISPLAY, paint } from '../../game/art';
-import { bodies, BODY as LOOKUP, bodyUniform, CODE, HUB_Y } from '../../render/bodies';
+import { bodies, BODY as LOOKUP, bodyUniform, CABINS, CODE, HUB_Y } from '../../render/bodies';
+import { cabin, CABIN_V, COACH, crew } from '../../render/cabin';
 import { lambert, U } from '../../render/materials';
 import { Shape } from '../../world/build/shape';
 import { BUS, CYCLE, TAXI, type Car } from './traffic';
@@ -83,10 +84,12 @@ attribute vec3 tint;
 varying vec4 vCol;
 varying vec3 vTint;
 flat varying vec4 vKd;
+vec3 raw;
 void turnXY(vec2 o, float a) { float c = cos(a), s = sin(a); vec2 d = cp.xy - o; cp.xy = o + vec2(d.x * c - d.y * s, d.x * s + d.y * c); cn.xy = vec2(cn.x * c - cn.y * s, cn.x * s + cn.y * c); }
 /** Front wheels: o is the hub, a the angle to the left. */
 void steer(vec2 o, float a) { float c = cos(a), s = sin(a); vec2 d = cp.xz - o; cp.xz = o + vec2(d.x * c + d.y * s, d.y * c - d.x * s); cn.xz = vec2(cn.x * c + cn.z * s, cn.z * c - cn.x * s); }
 void stand() {
+  raw = cp; // before it is turned into the world
   cp *= mo.w;
   float c = cos(mo.y), s = sin(mo.y);
   cp.yz = vec2(cp.y * c - cp.z * s, cp.y * s + cp.z * c); cn.yz = vec2(cn.y * c - cn.z * s, cn.y * s + cn.z * c);
@@ -127,19 +130,23 @@ const BODY: Record<string, string> = {
     }`,
 };
 
+/** Bodies without a back seat: pickup and delivery van. */
+const ALONE = new Set([3, 5]);
+
 function material(name: 'car' | 'bus' | 'cycle', signs?: THREE.Texture) {
+  const inside = name !== 'cycle';
   const m = lambert({
     name: `street-${name}`,
-    vHead: `${HEADER[name]}${GLSL}${BODY[name]}`,
-    vNormal: 'body();\nvec3 objectNormal = cn;',
+    vHead: `${HEADER[name]}${GLSL}${BODY[name]}${inside ? CABIN_V : ''}`,
+    vNormal: `body();${inside ? ' vIn = raw; vEye = homeward(cameraPosition, at, mo.x, mo.y, mo.w); vWho = who;' : ''}\nvec3 objectNormal = cn;`,
     vBegin: 'transformed = cp;\nvCol = pcol; vTint = tint; vKd = kd;',
     uniforms: { ...(signs ? { uSigns: { value: signs } } : {}), ...(name === 'car' ? { uBody: bodyUniform } : {}) },
-    fHead: `varying vec4 vCol;\nvarying vec3 vTint;\nflat varying vec4 vKd;\n${signs ? 'uniform sampler2D uSigns;\nvarying vec2 vS;' : ''}${name === 'cycle' ? 'uniform float uNone;' : ''}`,
+    fHead: `varying vec4 vCol;\nvarying vec3 vTint;\nflat varying vec4 vKd;\n${signs ? 'uniform sampler2D uSigns;\nvarying vec2 vS;' : ''}${name === 'cycle' ? 'uniform float uNone;' : ''}${inside ? cabin(CABINS) : ''}${name === 'bus' ? COACH : ''}`,
     color: `int k = int(vCol.a${name === 'car' ? '' : ' * 255.0'} + 0.5);
       vec3 c = pow(vCol.rgb, vec3(2.2));
       float blink = step(0.5, fract(uTime * 1.35));
       if (k == ${PAINT}) { c *= vTint; float f = 0.05 + 0.7 * pow(1.0 - max(dot(n, V), 0.0), 4.0); glow = skyAt(reflect(-V, n)) * f * 0.55; }
-      else if (k == ${GLASS}) glow = skyAt(reflect(-V, n)) * (0.05 + 0.6 * pow(1.0 - max(dot(n, V), 0.0), 4.0));
+      else if (k == ${GLASS}) { float f = 0.05 + 0.6 * pow(1.0 - max(dot(n, V), 0.0), 4.0); glow = skyAt(reflect(-V, n)) * f; ${name === 'car' ? 'int b = int(vKd.x + 0.5); vec4 q = cabin(b % 8, distance(vWP, cameraPosition));' : name === 'bus' ? 'vec4 q = coach(distance(vWP, cameraPosition));' : 'vec4 q = vec4(0.0);'} c *= 1.0 - q.a; glow += q.rgb * q.a * (1.0 - f) * vec3(0.86, 0.9, 0.88); }
       else if (k == ${HEAD}) glow = vec3(1.0, 0.95, 0.84) * (0.06 + 3.0 * uNight);
       else if (k == ${TAIL}) glow = c * (0.05 + 1.5 * uNight + 2.4 * vKd.y);
       else if (k == ${BLINK_L}) glow = c * 2.6 * step(0.5, max(-vKd.z, vKd.z - 1.0)) * blink;
@@ -162,7 +169,7 @@ function shade(name: 'car' | 'bus' | 'cycle') {
   return m;
 }
 
-const FIELDS: [string, number][] = [['at', 4], ['mo', 4], ['kd', 4], ['tint', 3]];
+const FIELDS: [string, number][] = [['at', 4], ['mo', 4], ['kd', 4], ['who', 4], ['tint', 3]];
 class Batch {
   readonly mesh: THREE.Mesh;
   private a: Record<string, THREE.InstancedBufferAttribute> = {};
@@ -182,6 +189,7 @@ class Batch {
     if (this.n >= this.max) return;
     const i = this.n++, A = this.a;
     A.at.setXYZW(i, c.x, c.y, c.z, c.yaw); A.mo.setXYZW(i, c.pitch, c.roll, c.spin, size); A.kd.setXYZW(i, body, c.brake, blink, last);
+    attend(c); const [seed, also] = crew(c.id, c.kind === TAXI); A.who.setXYZW(i, seed, c.eyes.turn, c.eyes.fore, c.kind !== BUS && ALONE.has(body & 7) ? also & 1 : also);
     tint.setHex(c.tint, THREE.SRGBColorSpace); A.tint.setXYZ(i, tint.r, tint.g, tint.b);
     this.box.expandByPoint(this.at.set(c.x, c.y, c.z));
   }
@@ -196,6 +204,13 @@ class Batch {
   }
 }
 const tint = new THREE.Color();
+/** Hands and head of the driver go with the bend the car is in. */
+function attend(c: Car) {
+  const e = c.eyes, now = U.uTime.value, dt = now - e.t;
+  if (dt <= 0) return;
+  if (dt < 0.4) { const w = Math.atan2(Math.sin(c.yaw - e.yaw), Math.cos(c.yaw - e.yaw)) / dt, k = 1 - Math.exp(-6 * dt); if (c.v > 0.6) e.turn += (Math.max(-1, Math.min(1, (6 * w) / Math.max(2, c.v))) - e.turn) * k; e.fore += (Math.max(-0.05, Math.min(0.09, -((c.v - e.v) / dt) * 0.014)) - e.fore) * k * 0.7; }
+  e.t = now; e.yaw = c.yaw; e.v = c.v;
+}
 
 function geometry(g: Geo, more: Record<string, [ArrayLike<number>, number]> = {}) {
   const s = g.S.done(), I = new THREE.InstancedBufferGeometry();
