@@ -78,6 +78,11 @@ const few = play(24, roam, { set: { often: 'rare' } }), much = play(6, roam, { s
 t.ok(few.share < day.share - 0.1 && much.share > 0.9, `now and then ${(few.share * 100).toFixed(0)} %, always ${(much.share * 100).toFixed(0)} %`);
 t.ok(play(3, roam, { set: { on: false } }).starts.length === 0, 'off is off');
 t.ok(play(24, roam, { found: ['disc'] }).starts.includes('disc'), 'a record that was found joins in');
+{ // Whoever races for half an hour hears the songs for it in turn, without a wait between them.
+  const f = new Fake(), B = new Jukebox(SONGS, f, () => false, dice(5)), l = []; let quiet = 0, most = 0; B.onStart = (q) => l.push(q.id);
+  for (let i = 0; i < 3600; i++) { f.tick(0.5); B.update(0.5, () => at({ where: { water: 1 }, doing: 'race' })); quiet = B.now ? 0 : quiet + 0.5; most = Math.max(most, quiet); }
+  const own = SONGS.filter((q) => q.doing?.race).length; t.ok(own > 1 && new Set(l).size === own && l.every((q, i) => q !== l[i - 1]) && most < 3, `half an hour of races: ${own} songs take turns, ${l.length} in all, ${most} s between them at most`);
+}
 { // A race begins two minutes into a song and lasts four minutes.
   const r = play(0.5, (h) => at({ where: { water: 1 }, doing: h > 0.12 && h < 0.18 ? 'race' : 'walk' }), { set: { often: 'always' } }), i = r.f.log.findIndex((s) => /^race/.test(s));
   t.ok(i > 0 && /^stop/.test(r.f.log[i - 1]) && r.starts.filter((s) => /^race/.test(s)).length >= 1 && /^stop/.test(r.f.log[r.f.log.findLastIndex((s) => /^race/.test(s)) + 1]), `a race cuts in and its song leaves with it (${r.f.log.join(', ')})`);
