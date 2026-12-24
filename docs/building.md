@@ -93,6 +93,64 @@ A closed interior needs a `Room`: `{ x, z, a, hx, hz, y0, y1, color, level, keep
 - Time and weather: `g.stage.conditions` (time, cloud, rain, snow, wind, wet), `U.uNight.value` from 0 to 1, `g.live.data.cubs`.
 - `g.each.push((dt) => …)` runs every frame, everywhere, also behind the start screen and while loading. Return early when the player is far away.
 
+## Shows and secrets
+
+Parts that shows, quests and small games share. The program says who builds what; these keep it from getting in each other's way.
+
+- `show(g, seat)` from `landmarks/shows/cues.ts` sits the player down and runs `cues`, `[second, what]`, as long as they stay. `done(full)` runs once, whatever ends it: E, a teleport, starting over, another act. Put everything away there. The soundtrack is silent. `lean(g, cam, to, w, h, k)`, called from `view`, brings the lens in until a picture fills the screen.
+- `talk(g, who, line, voice, [x, z])` from `core/murmur.ts` shows a line and murmurs it, one soft tone a syllable, never a word. It gives the seconds the line stays. At most two short sentences, two lines at a time, then something to see.
+- `g.claims.take(place, who)` in the moment the act begins: one show at a time in the ballpark, on Waveland Avenue, at the Cortland bridge, the zoo farm, on Newport Avenue, in the Music Box. Ask `free` before offering anything there. It is given back when the act ends. `g.claims.calls('beach', id)` says whether something may blink or ring near the start.
+- `later(g, who, line, { night: true })` from `game/news.ts` for what is open but needs the dark, snow or a clear sky: it asks and changes the settings. Secrets never use it. `g.news.add({ id, ad, head })` gives the paper a small ad and a headline. Hints are there and in the journal, nowhere else.
+- `day()`, `stamp` and `since` from `core/days.ts` count real days and hours by the clock of the device. The clock of the world can stand at noon for good.
+- `seen(g, x, y, z, r)` from `game/seen.ts`: does any part of that ball show on the screen right now? Things move, come and go while it says no.
+- Clothes come with their quest: `hat`, `hair`, `tee` and `bottom` from `anim/wardrobe.ts`. Gestures: push one into `EMOTES`. Both take `need: { quest, text }`; `text: '???'` hides the name, `hush: true` keeps a gesture off the wheel until it is earned. `g.quests.complete` announces them.
+- Every bench is a seat. `sitting(g)` from `landmarks/benches.ts` tells which one and for how long, `g.world.face(x, z, yaw)` turns one of the map, `bench(g, id, [[x, z, yaw]])` puts up another.
+- A secret has `secret: true`, no pin, and a `hint` that the journal shows after `g.quests.hint(id)`, once somebody has come close.
+
+A whole one, with a goose. `tests/sim/kit.sim.mjs` plays it:
+
+```ts
+import * as THREE from 'three';
+import { talk, type Voice } from '../core/murmur';
+import { M, solid } from '../game/art';
+import type { Game } from '../game/game';
+import { later } from '../game/news';
+import { lean, show } from './shows/cues';
+import { ease } from './shows/kit';
+import { Shape } from '../world/build/shape';
+
+const SEAT = { x: 1290, z: -2380, yaw: 0.4 }, AT = [SEAT.x - Math.sin(SEAT.yaw) * 7, 0, SEAT.z - Math.cos(SEAT.yaw) * 7], VERA: Voice = { hz: 190, quick: 0.9 };
+
+/** A bed sheet between two poles, a lantern behind it, and a goose. */
+export function lantern(g: Game) {
+  let goose: THREE.Object3D, lit = false, y = 0;
+  g.quests.add({ id: 'lantern', name: 'Light on a sheet', what: 'Vera shows something on a bed sheet, once it is dark.', xp: 100, x: SEAT.x, z: SEAT.z });
+  g.news.add({ id: 'lantern', ad: 'Bring nothing. I bring the sheet. After dark at the harbor. V.', head: 'GOOSE BRINGS DOWN THE HOUSE' });
+  g.sites.add({ id: 'lantern', x: SEAT.x, z: SEAT.z, r: 120, build() {
+    const S = new Shape(), B = new Shape(), root = new THREE.Group();
+    y = g.world.surface(SEAT.x, SEAT.z).y; AT[1] = y + 1.6;
+    for (const s of [-1.6, 1.6]) S.box(s, -0.3, 0, 0.05, 2.6, 0.05, 0x5a4a3a);
+    S.box(0, 0, 0, 3.2, 2, 0.01, 0xf4efe2, M.FABRIC); B.ball(0, 0, 0.03, 0.35, 0.2, 0.01, 12, 0x2a2622);
+    root.add(solid(S), (goose = solid(B))); root.position.set(AT[0], AT[1], AT[2]); root.rotation.y = SEAT.yaw;
+    return { root, update: () => { goose.visible = lit; } };
+  } });
+  const say = (line: string) => talk(g, 'Vera', line, VERA, [AT[0], AT[2]]), start = async () => {
+    if (!(await later(g, 'Vera', 'It needs the dark. Most good things do.', { night: true })) || g.act || !g.claims.take('sheet', 'vera')) return;
+    show(g, {
+      ...SEAT, y, title: 'Light on a sheet', length: 16,
+      cues: [[0.5, () => say('Sit down. It starts when the moth is gone.')], [5, () => { lit = true; }], [11, () => say('That was the goose. Did you like the goose?')]],
+      update: (_dt, t) => { goose.position.x = (ease(t, 5, 11) - 0.5) * 2.4; },
+      view: (_dt, cam, t) => { lean(g, cam, AT, 3.2, 2, ease(t, 4, 6)); return false; },
+      done: (full) => { lit = false; if (full) g.quests.complete('lantern'); },
+    });
+  };
+  g.each.push(() => {
+    const d = Math.hypot(g.player.x - SEAT.x, g.player.z - SEAT.z);
+    if (d < 2 && !g.act && g.garage.walking && g.claims.free('sheet', 'vera')) g.prompts.offer({ label: 'Sit down', dist: d, act: () => { void start(); } });
+  });
+}
+```
+
 ## Journal, settings and maps
 
 A module brings its own section of the journal, its own block of settings and its own marks on the maps. None of that needs a change in `src/ui/`.
