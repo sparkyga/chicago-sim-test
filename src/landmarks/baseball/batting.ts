@@ -252,7 +252,7 @@ export class Batting {
     const { g, round: r } = this;
     if (!(r instanceof Practice)) return;
     const n = r.marks.length;
-    if (n === 1) this.wind();
+    if (n === (this.hinted ? 6 : 1)) this.wind(); // who is still being told how to swing does not need a second line in front of the pitcher
     if (n === 2 && this.hinted === 1) { this.hinted = 2; g.hud.say(r.marks.every((q) => q === 'take') ? g.hud.how('Space swings the bat', 'Swing is the big button') : g.hud.how('Put the bat where the ring is, with W A S D or the mouse', 'Put the bat where the ring is, with the stick'), 4.5); }
     if (n === 4 && this.hinted === 2) { this.hinted = 3; g.hud.say('A little under it flies farther', 4); }
   }

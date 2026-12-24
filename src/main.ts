@@ -110,7 +110,7 @@ async function boot() {
     };
     const aim = (dt: number) => compass.update(stage.camera.rotation.y, bearings(dt), world.classAt(player.x, player.z) !== C.LAKE, screen.scale(), screen.side ? 176 : 300);
     game.studioBox = () => menu.free();
-    hud.right.append(widget.el);
+    hud.right.append(widget.el); widget.onLight = () => game.daylight();
     hud.low.insertBefore(mini.el, hud.low.lastElementChild);
     hud.mid.insertBefore(game.question.root, hud.mid.querySelector('.ask') ?? hud.mid.lastElementChild); // before the card of a race, which looks the same
     hud.root.append(game.wheel.root);
