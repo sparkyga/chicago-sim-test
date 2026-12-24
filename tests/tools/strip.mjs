@@ -8,6 +8,7 @@
 //   clip:walk               a recorded movement (src/anim/clips.ts)
 //   trade:coffee            somebody at work, with what they hold (src/game/trades.ts); trade:coffee!A line. says it with their hands; trade:-!A line. with nothing in them
 //   meet:coffee             the same person, and the player who comes along, hears a line and goes on (src/game/manners.ts); meet:coffee!Another line. or meet:coffee!!wave
+//   idle:doze               somebody who is only there: ways to sit, to wait and to talk in pairs (src/anim/company.ts); idle:chat2, idle:sitchat, idle:popcorn
 //   seat:bike               the rider of a vehicle (src/game/vehicles.ts)
 //   scene:bat               a moment from the game with the player in it, or scene:lorna, somebody who lives there: names in tests/sim/scenes.mjs
 //   ride:bike:start         a moment of a ride, with the vehicle: names in tests/sim/riding.mjs

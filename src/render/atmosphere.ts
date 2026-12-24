@@ -105,6 +105,9 @@ export class Atmosphere {
             k += uSunCol * 0.10 * pow(s, 5.0) * (1.0 - a * 0.7);
             c = mix(c, mix(uSkyLow, k, smoothstep(0.0, 0.22, v.y)), a * smoothstep(0.0, 0.09, v.y) * 0.96);
           }
+          // Rain and fog hide the sky as well, at least as much as a tower in the same direction, or it would stand there as a hole in the clouds.
+          float bad = smoothstep(0.00013, 0.0004, uFog.y);
+          if (bad > 0.0) c = mix(c, skyAt(normalize(vec3(v.x, max(v.y, 0.0) * 0.6 + 1e-4, v.z))), bad * hazeTo(500.0 / max(v.y, 0.01)));
           gl_FragColor = vec4(c, 1.0);
           #include <colorspace_fragment>
         }`,

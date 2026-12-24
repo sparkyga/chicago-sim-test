@@ -18,7 +18,7 @@ export interface Stage {
   hold?: number;
 }
 interface Pin { on: boolean; at: V3; q: Float32Array }
-interface Still { t: number; hips: Float32Array; q: Float32Array; grip: [number, number]; point: [number, number]; rest: boolean; limbs: { at: V3; q: Float32Array }[] }
+interface Still { t: number; of: number; hips: Float32Array; q: Float32Array; grip: [number, number]; point: [number, number]; rest: boolean; limbs: { at: V3; q: Float32Array }[] }
 const LIMBS = [B.handR, B.handL, B.footR, B.footL], W = new Body();
 
 export class Flow implements Motion {
@@ -27,7 +27,7 @@ export class Flow implements Motion {
   private keys: Still[] | null = null; private pins: Pin[][] = [];
   private readonly times: { t: number; rest: boolean; of: number }[] = [];
 
-  constructor(private stages: readonly Stage[], private o: { back?: number; top?: (t: number, b: Body) => void } = {}) {
+  constructor(private stages: readonly Stage[], private o: { back?: number; top?: (t: number, b: Body) => void; /** `top` may move hands that the keys hold still. */ loose?: boolean } = {}) {
     this.loop = o.back !== undefined;
     let more = 0;
     stages.forEach((s, i) => { this.times.push({ t: s.t + more, rest: !!s.hold, of: i }); if (s.hold) { more += s.hold; this.times.push({ t: s.t + more, rest: true, of: i }); } });
@@ -41,8 +41,8 @@ export class Flow implements Motion {
       s.p(S.rest()); pose(b, S.p);
       return { hips: new Float32Array(b.hips), q: new Float32Array(b.q), grip: [...S.p.grip] as [number, number], point: [...S.p.point] as [number, number], limbs: LIMBS.map((l) => ({ at: [b.p[l * 3], b.p[l * 3 + 1], b.p[l * 3 + 2]] as V3, q: new Float32Array(b.w.subarray(l * 4, l * 4 + 4)) })) };
     });
-    const K = this.times.map((k) => ({ t: k.t, rest: k.rest, ...made[k.of] }));
-    this.pins = K.map((k, i) => { const n = K[i + 1]; return LIMBS.map((_, l) => { const a = k.limbs[l], c = n?.limbs[l], d = c ? Math.hypot(a.at[0] - c.at[0], a.at[1] - c.at[1], a.at[2] - c.at[2]) : 1; return { on: d < 0.012, at: a.at, q: a.q }; }); });
+    const K = this.times.map((k) => ({ t: k.t, rest: k.rest, of: k.of, ...made[k.of] }));
+    this.pins = K.map((k, i) => { const n = K[i + 1]; return LIMBS.map((_, l) => { const a = k.limbs[l], c = n?.limbs[l], d = c ? Math.hypot(a.at[0] - c.at[0], a.at[1] - c.at[1], a.at[2] - c.at[2]) : 1; return { on: d < 0.012 && !(this.o.loose && l < 2 && n?.of === k.of), at: a.at, q: a.q }; }); }); // a pose that is only held needs no help, and a hand brought there again would lose the shoulders
     return (this.keys = K);
   }
 
@@ -68,8 +68,9 @@ export class Flow implements Motion {
     b.solve();
     const P = this.pins[i];
     if (P[2].on) plant(b, 0, P[2].at, P[2].q); if (P[3].on) plant(b, 1, P[3].at, P[3].q);
-    this.o.top?.(t, b);
+    if (!this.o.loose) this.o.top?.(t, b);
     if (P[0].on) hand(b, 0, { at: P[0].at }); if (P[1].on) hand(b, 1, { at: P[1].at });
+    if (this.o.loose) this.o.top?.(t, b);
     for (const e of [0, 1] as const) { this.grips[e] = a.grip[e] + (c.grip[e] - a.grip[e]) * c2; this.points[e] = a.point[e] + (c.point[e] - a.point[e]) * c2; }
     out.hips[0] = b.hips[0]; out.hips[1] = b.hips[1]; out.hips[2] = b.hips[2]; out.q.set(b.q);
   }

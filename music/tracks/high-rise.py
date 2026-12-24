@@ -1,5 +1,5 @@
 """High Rise. The skyline over the dark lake. Every chord is a tower: a harp puts one fifth on the other, a window at a time, and the strings keep the lights
-on. From the top a reed piano takes the elevator, four notes down, and while the towers go up the tune sinks from floor to floor over sixteen bars. The four
+on. From the top a reed piano takes the elevator, down a fifth, up a fourth, one step down, and while the towers go up the tune sinks from floor to floor over sixteen bars. The four
 towers stand a third apart, and C and G are lit in all of them. Then all of it once more with the strings singing (bar 16), and the lights go out from the top."""
 from studio import *
 
@@ -36,19 +36,20 @@ for j, m in enumerate("ab2 eb3 bb3 f4".split()):
 for j, m in enumerate("c2 g2 d3".split()):
     h.note(38, m, 9, .30 - .03 * j, beat=1.5 * j)
 
-DOWN = line("f#5:2 e5:1 d5 | b4:3 -:1"), line("d5:2 c5:1 bb4 | g4:3 -:1"), line("b4:2 a4:1 g4 | e4:3 -:1"), line("g4:2 f4:1 eb4 | c4:3 -:1")
+DOWN = line("f#5:2 b4:1 e5 | d5:3 -:1"), line("d5:2 g4:1 c5 | bb4:3 -:1"), line("b4:2 e4:1 a4 | g4:3 -:1"), line("g4:2 c4:1 f4 | eb4:3 -:1")
 w = t.part("wurli", level=0, room=-13, hall=-8, pan=0.15, spread=0.1, fx=[tremolo(4.2, 0.2), chorus(0.25)])
 for i, d in enumerate(DOWN):
     w.play(4 * i + 2, d, v=(.5, .44), long=1.15)
-w.play(34, "f#5:2 e5:2 | -:4", v=.42).play(37, "d5:4", v=.32)
+w.play(34, "f#5:2 b4:2 | -:4", v=.42).play(37, "d5:4", v=.32)
 
 # The lights that stay on: the upper floors of each tower, low and soft the first time.
 s = t.part("strings", level=-9, a=2.4, d=3.4, mute=0.6, hall=-4, spread=0.5)
-s.play(1, "a3+e4:12 bb3+f4:4", v=(.3, .36)).play(5, "bb3+f4:12 g3+d4:4", v=(.34, .4)).play(9, "g3+d4:12 bb3+f4:4", v=.38).play(13, "bb3+f4:12", v=(.4, .36))
-s.play(16, "a3+e4:16 bb3+f4 g3+d4 bb3+f4", v=(.4, .5, .46)).play(32, "a3+e4:16 bb3+f4:8 a3+e4:12", v=(.4, .22))
+s.play(1, "a3+e4:12 bb3+f4:4", v=(.3, .36)).play(5, "bb3+f4:12 g3+d4:4", v=(.34, .4)).play(9, "g3+d4:12 eb3+bb3:4", v=.38).play(13, "eb3+bb3:12", v=(.4, .36))
+s.play(16, "a3+e4:16 bb3+f4 g3+d4 eb3+bb3", v=(.4, .5, .46)).play(32, "a3+e4:16 bb3+f4:8 a3+e4:12", v=(.4, .22))
+s.play(20, "g5:48", v=(.3, .45, .3))  # one light that all of them share
 # The second time the strings have the tune, longer and with a way back up.
 v = t.part("violins", "strings", level=-2, a=0.35, d=0.9, players=9, mute=0.45, hall=-4, pan=-0.1, spread=0.2)
-v.play(16, "-:4 | f#5:3 e5:1 | d5:2 b4:1 d5 | e5:3 -:1 | -:4 | d5:3 c5:1 | bb4:2 g4:1 bb4 | c5:3 -:1 | -:4 | b4:3 a4:1 | g4:2 e4:1 g4 | a4:3 -:1 | -:4 | g4:3 f4:1 | eb4:2 c4:1 eb4 | f4:3 -:1", v=(.5, .62, .56, .44))
+v.play(16, "-:4 | f#5:3 b4:1 | e5:2 d5:1 e5 | f#5:3 -:1 | -:4 | d5:3 g4:1 | c5:2 bb4:1 c5 | d5:3 -:1 | -:4 | b4:3 e4:1 | a4:2 g4:1 a4 | b4:3 -:1 | -:4 | g4:3 c4:1 | f4:2 eb4:1 f4 | g4:3 -:1", v=(.5, .62, .56, .44))
 b = t.part("sub", level=-6, warm=0.45, a=0.5, d=1.6)
 for a, m, long in ((0, "c2", 15), (4, "ab1", 15), (8, "f1", 15), (12, "db2", 15), (16, "c2", 15), (20, "ab1", 15), (24, "f1", 15), (28, "db2", 15), (32, "c2", 15), (36, "ab1", 7.5), (38, "c2", 9)):
     b.note(a, m, long, .5)

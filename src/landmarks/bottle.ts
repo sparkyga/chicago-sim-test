@@ -7,7 +7,7 @@ import { clear, later } from '../game/news';
 import { LAT, LON } from '../render/atmosphere';
 import { U } from '../render/materials';
 import { button, el } from '../ui/dom';
-import { clink, pickUp } from './bottle/act';
+import { clink, pickUp, snap } from './bottle/act';
 import { Flask, Glint, REST, shade, spark } from './bottle/glass';
 import { dog } from './bottle/dog';
 import { GIVEN, lakeHat } from './bottle/hat';
@@ -189,7 +189,7 @@ export function bottle(g: Game) {
     if (!show) return;
     const s = show, was = s.t; s.t += dt;
     if (s.mine < 3) { // on, off, on, off, on, off
-      for (let i = 0; i < 3; i++) { const a = -1.95 + i * 0.62; if (was <= a && s.t > a) { g.garage.lamp(true); audio.play('click', 0.7); } if (was <= a + 0.33 && s.t > a + 0.33) { g.garage.lamp(false); audio.play('click', 0.5); s.mine = i + 1; } }
+      for (let i = 0; i < 3; i++) { const a = -1.95 + i * 0.62; if (was <= a && s.t > a) { g.garage.lamp(true); snap(); } if (was <= a + 0.33 && s.t > a + 0.33) { g.garage.lamp(false); snap(0.7); s.mine = i + 1; } }
       if (s.mine >= 3) s.t = max(0, s.t);
       return;
     }
@@ -237,13 +237,13 @@ export function bottle(g: Game) {
   };
   const water = (x: number, z: number) => { const s = W.surface(x, z); return s.water && W.floor(x, z, 0.4).kind === 'water' ? s.y : null; };
   const thrown = (n: number) => { state = 'hand'; told = n; };
-  const splash = (x: number, y: number, z: number, v: THREE.Vector3) => {
+  const splash = (x: number, y: number, z: number) => {
     const L = 0.3 + 0.7 * audio.near(x, z, 70);
     audio.play('splash', 0.7 * L); audio.tone(180, 0.10 * L, 0.18, 'sine', 0.05, 0.01, 90);
     g.fx.burst(x, y + 0.05, z, 16, 1.6, { color: 0xf2fafc, size: 0.11, life: 0.7, up: 3.4 });
     for (const [s, l] of [[0.25, 1.1], [0.5, 1.7], [0.8, 2.3]]) g.fx.foam.add(x, y + 0.02, z, s, l, s * 0.7, 0.6);
     state = 'out'; flask!.root.position.set(x, y, z); flask!.free = 0.3;
-    drift = { x, z, t: 0, a: 0.8, from: [x, z] }; void v;
+    drift = { x, z, t: 0, a: 0.8, from: [x, z] };
     wind = 1.5;
   };
   let wind = 0;

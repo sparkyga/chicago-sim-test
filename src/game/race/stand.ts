@@ -43,8 +43,10 @@ function pennant(root: THREE.Object3D, x: number, y: number, z: number) {
 export function stand(g: Game, id: string, at: Stand) {
   const R = g.races, W = g.world, course = () => R.find(id);
   g.sites.add({ id: `race-${id}`, x: at.x, z: at.z, r: 230, build() {
-    const y = W.floor(at.x, at.z, W.surface(at.x, at.z).y + 3).y, B = new Builder(at.x, y, at.z, at.a), D = B.draw, extra: THREE.Object3D[] = [], wet = at.jetty !== undefined, flat = (u: number, v: number): [number, number] => { const p = B.world(u, 0, v); return [p[0], p[2]]; }, sea = wet ? W.surface(...flat(at.jetty! + 6, 0)).y - y : 0;
-    const top = sea + 0.5, x0 = wet ? at.jetty! : 0, bd = at.board ?? (wet ? { x: -0.3, z: 1.75, a: Math.PI } : { x: 0, z: 0, a: 0 }), by = W.floor(...flat(bd.x, bd.z), y + 1.5).y - y;
+    // A board at a wall may stand in the water, which is deep there: then its posts end just below the surface.
+    const base = (x: number, z: number, up: number) => { const q = W.surface(x, z), f = W.floor(x, z, up).y; return q.water ? Math.max(f, q.y - 0.3) : f; };
+    const y = base(at.x, at.z, W.surface(at.x, at.z).y + 3), B = new Builder(at.x, y, at.z, at.a), D = B.draw, extra: THREE.Object3D[] = [], wet = at.jetty !== undefined, flat = (u: number, v: number): [number, number] => { const p = B.world(u, 0, v); return [p[0], p[2]]; }, sea = wet ? W.surface(...flat(at.jetty! + 6, 0)).y - y : 0;
+    const top = sea + 0.5, x0 = wet ? at.jetty! : 0, bd = at.board ?? (wet ? { x: -0.3, z: 1.75, a: Math.PI } : { x: 0, z: 0, a: 0 }), by = base(...flat(bd.x, bd.z), y + 1.5) - y;
     if (wet) {
       // Gangway, then a float on two rows of barrels.
       B.stairs(-0.6, 0.02, 0, x0 + 0.4, top + 0.02, 0, 1.5, 0x9a7a55, M.BOARDS, C.BOARDWALK);

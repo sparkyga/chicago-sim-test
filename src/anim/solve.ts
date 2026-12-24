@@ -143,7 +143,7 @@ export function reach(b: Body, side: 0 | 1, r: Reach) {
   const pole = VH;
   if (r.bend) { pole[0] = r.bend[0]; pole[1] = r.bend[1]; pole[2] = r.bend[2]; } else { T2[0] /= far; T2[1] /= far; T2[2] /= far * s; hang(T1, T2); spin(pole, b.w, ch, T1[0], T1[1], T1[2] * s); }
   if (r.swivel) { T1[0] = T[0] - S[0]; T1[1] = T[1] - S[1]; T1[2] = T[2] - S[2]; unit(T1); about(QC, T1[0], T1[1], T1[2], s * r.swivel); spin(pole, QC, 0, pole[0], pole[1], pole[2]); }
-  for (let pass = grips ? 0 : 1; pass < 2; pass++) {
+  for (let pass = grips ? 0 : 1; pass < 6; pass++) {
     middle(S, T, ARM.upper, ARM.fore, pole, 2.62);
     // The axis of the elbow: right across the plane of the arm.
     cross(T1, VE, VD); // z of both bones
@@ -153,10 +153,11 @@ export function reach(b: Body, side: 0 | 1, r: Reach) {
     // Half of the twist goes to the forearm, the rest to the wrist.
     rel(QA, QD, QE); const tw = 2 * atan2(QA[1], QA[3]), t = clamp(tw > PI ? tw - 2 * PI : tw < -PI ? tw + 2 * PI : tw, -1.9, 1.9);
     about(QB, 0, 1, 0, t / 2); mul(QA, QD, QB); face(b, F, QA); part(b, H, false); face(b, H, QE);
-    if (pass) break;
-    // What is held lies in the palm, not at the wrist.
+    if (!grips || (pass && !r.bar)) break;
+    // What is held lies in the palm, not at the wrist. The hand turns with the arm that brings it there: once more, until the two agree.
     spin(T2, QE, 0, r.bar ? 0.004 : 0, -PALM, -s * (r.bar ? HOLD : DEEP));
-    for (let i = 0; i < 3; i++) T[i] = r.at[i] + (r.bar ? 0 : VB[i] * OLD) - T2[i];
+    let off = 0; for (let i = 0; i < 3; i++) { const q = r.at[i] + (r.bar ? 0 : VB[i] * OLD) - T2[i]; off = max(off, abs(q - T[i])); T[i] = q; }
+    if (pass && off < 0.003) break;
   }
   if (k < 1) { for (let i = 0; i < 4; i++) toward(b.q, G.q, b.q, k, i * 4, (C + i) * 4, (C + i) * 4); for (let i = C; i <= H; i++) part(b, i); }
 }

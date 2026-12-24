@@ -17,11 +17,13 @@ import numpy as np
 import shapely
 from binfmt import pack
 from scipy import ndimage as ndi
-from common import CHUNK, CX0, CY1, LAT0, LON0, NCX, NCY, OUT, OUTER_HALF, OUTER_RES, PLAY, WORK, Grid, chunk_box, footprint, log
+from common import CHUNK, CX0, CY1, LAT0, LON0, NCX, NCY, OUT, OUTER_HALF, OUTER_RES, PLAN_BOX, PLAN_RES, PLAY, WORK, Grid, chunk_box, footprint, log
+from depth import depth_raster
 
 STAGE = int(sys.argv[sys.argv.index("--stage") + 1]) if "--stage" in sys.argv else 4
 FLAT = STAGE == 1
 FAR = 4  # far tiles are FAR x FAR chunks
+MID = np.array([CX0 + NCX * CHUNK / 2, CY1 - NCY * CHUNK / 2])  # middle of the grid
 G = {}
 
 
@@ -185,7 +187,7 @@ def decks(ds, x0, y1):
         A[name + "x"] = np.stack([u16(E[:, 0], x0), u16(y1 - E[:, 1], 0), u16(E[:, 3], x0), u16(y1 - E[:, 4], 0)], 1).ravel()
         A[name + "z"] = np.stack([cm(E[:, 2]), cm(E[:, 5])], 1).ravel()
     A["dek"] = np.concatenate([q[5] for q in ds]).astype(np.uint8)
-    A["det"] = np.concatenate([np.full(len(q[5]), q[6]) for q in ds]).astype(np.uint8)
+    A["det"] = np.concatenate([np.full(len(q[5]), q[6]) if len(q) < 8 else np.clip(np.round(q[7] * 10), 1, 255) for q in ds]).astype(np.uint8)
     return A
 
 
@@ -233,6 +235,8 @@ def near(job):
         Q = X.get("props")
         if Q is not None and len(Q):
             A.update(px=u16(Q[:, 0], x0), py=u16(y1 - Q[:, 1], 0), pt=Q[:, 2].astype(np.uint8), pa=np.round(Q[:, 3] / (2 * np.pi) * 256).astype(int).astype(np.uint8), pv=np.clip(Q[:, 4], 0, 255).astype(np.uint8))
+            if np.isfinite(Q[:, 5]).any():  # what stands on a bridge
+                A["ph"] = np.where(np.isfinite(Q[:, 5]), cm(np.nan_to_num(Q[:, 5])), -32768).astype(np.int16)
     A.update(pack_buildings(bs, (x0 + x1) / 2, (y0 + y1) / 2, flat))
     blob = pack(A, {"i": i, "j": j})
     (OUT / "c" / f"{i}_{j}.bin").write_bytes(blob)
@@ -247,8 +251,8 @@ def split_extras():
     """Assign decks, rails, trees, cars and furniture to chunks."""
     X = {}
     D = pickle.loads((WORK / "decks.pkl").read_bytes())
-    THICK = dict(motorway=11, road=10, foot=4, steps=3, boardwalk=3, platform=4)  # decimetres
-    RAIL = dict(motorway=2, road=1, foot=1, steps=1, boardwalk=3, platform=4)
+    THICK = dict(motorway=11, road=10, foot=4, steps=3, boardwalk=3, platform=4, bank=4)  # decimetres
+    RAIL = dict(motorway=2, road=1, foot=1, steps=1, boardwalk=3, platform=4, bank=0)
     rt = shapely.STRtree([shapely.LineString(r["xy"]) for r in D["rails"] if r["el"].any()])
     OPEN = pickle.loads((WORK / "streets_open.pkl").read_bytes()) if (WORK / "streets_open.pkl").exists() else {}  # from build_streets.py
     for d in D["decks"]:
@@ -260,6 +264,8 @@ def split_extras():
             sets.append(by_chunk(m[:, 0], m[:, 1]))
         kind = np.where(d["drop"] > 0.45, RAIL[d["kind"]], 0)
         kind[OPEN.get((d["id"], len(kind)), [])] = 0  # the road goes on there
+        if d["kind"] == "bank":  # a wall beside a street: each edge is as high as the bank
+            kind = d["ekind"]
         if d["kind"] == "platform":  # open towards the track, railed elsewhere
             m = (d["edge"][:, :2] + d["edge"][:, 3:5]) / 2
             by_track = np.zeros(len(m), bool)
@@ -268,7 +274,7 @@ def split_extras():
         for i, j in {(int(a), int(b)) for a, b in zip(ti, tj)}:
             m = (ti == i) & (tj == j)
             k, e = [(q[0] == i) & (q[1] == j) for q in sets]
-            X.setdefault((i, j), {}).setdefault("decks", []).append((d["tri"][m], d["z"][m], d["k"][m], d["kerb"][k], d["edge"][e], kind[e], THICK[d["kind"]]))
+            X.setdefault((i, j), {}).setdefault("decks", []).append((d["tri"][m], d["z"][m], d["k"][m], d["kerb"][k], d["edge"][e], kind[e], THICK[d["kind"]], *([d["ethick"][e]] if d["kind"] == "bank" else [])))
     for r in D["rails"]:
         xy, z = r["xy"], r["z"]
         m = (xy[1:] + xy[:-1]) / 2
@@ -280,6 +286,14 @@ def split_extras():
                 X.setdefault((int(ti[s]), int(tj[s])), {}).setdefault("rails", []).append((xy[s: q + 1], z[s: q + 1], np.append(f[s:q], f[q - 1])))
                 s = q
     P = pickle.loads((WORK / "props.pkl").read_bytes())
+    P["props"] = np.column_stack([P["props"], P["high"]])
+    for w in P["walls"]:  # barriers along the expressways, drawn like the parapet of a bridge
+        E = np.column_stack([w[:-1], w[1:]])
+        m = (w[:-1] + w[1:]) / 2
+        ti, tj = by_chunk(m[:, 0], m[:, 1])
+        for i, j in {(int(a), int(b)) for a, b in zip(ti, tj)}:
+            e = E[(ti == i) & (tj == j)]
+            X.setdefault((i, j), {}).setdefault("decks", []).append((np.zeros((0, 3, 2)), np.zeros((0, 3)), np.zeros(0, np.uint8), np.zeros((0, 6)), e, np.full(len(e), 2), 4))
     for name in ("trees", "cars", "props"):
         a = P[name]
         ti, tj = by_chunk(a[:, 0], a[:, 1])
@@ -340,6 +354,7 @@ def main():
     full = np.zeros((NCY * 512, NCX * 512), np.uint8)
     for i, j in have:
         full[j * 512: j * 512 + 512, i * 512: i * 512 + 512] = np.load(gdir / f"{i}_{j}.npz")["ras"]
+    bare = full[2::4, 2::4].copy()  # what is water stays water under a bridge
     for b in B:
         foot = b["poly"] if FLAT or b["custom"] else footprint(b)
         for p in getattr(foot, "geoms", [foot]):
@@ -360,7 +375,12 @@ def main():
         v = ((OUTER_HALF - CY1 + (r + 0.5) * 2) / OUTER_RES).astype(int)
         whole = small.copy()
         whole[r, c] = np.where(outer[np.clip(v, 0, len(outer) - 1), np.clip(u, 0, len(outer) - 1)] == 1, K.LAKE, 0)
-        ov["aux"] = aux_raster(whole, P["props"]).ravel()
+        if (WORK / "beyond_plan_a.npy").exists():  # the shore around the map as it is drawn, not in steps of 40 m
+            plan = np.load(WORK / "beyond_plan_a.npy")
+            whole[r, c] = np.where(plan[((PLAN_BOX[3] - CY1 + (r + 0.5) * 2) / PLAN_RES).astype(int), ((CX0 + (c + 0.5) * 2 - PLAN_BOX[0]) / PLAN_RES).astype(int)] == K.LAKE, K.LAKE, 0)
+        aux = aux_raster(whole, P["props"])
+        aux[..., 3] = depth_raster(bare)
+        ov["aux"] = aux.ravel()
     outer = np.load(WORK / "outer.npy")
     ov["outer"] = np.where(outer == 1, K.LAKE, K.CITY).astype(np.uint8).ravel()
     (OUT / "overview.bin").write_bytes(pack(ov, {"on": outer.shape[0], "ohalf": OUTER_HALF, "ores": OUTER_RES, "w": small.shape[1], "h": small.shape[0], "res": 2, "hw": NCX * 32 + 1, "hh": NCY * 32 + 1, "hres": 8}))
@@ -399,7 +419,7 @@ def far_decks(D):
         d = np.gradient(xy, axis=0)
         d /= np.maximum(np.hypot(d[:, 0], d[:, 1]), 1e-6)[:, None]
         w = np.stack([-d[:, 1], d[:, 0]], 1) * 1.5
-        inside = np.abs(xy).max(1) < 4080  # 16-bit coordinates stop at 4,096 m
+        inside = (np.abs(xy - MID) < 4080).all(1)  # 16-bit coordinates stop at 4,096 m from the middle
         for k in np.nonzero(el[1:] & el[:-1] & inside[1:] & inside[:-1])[0]:
             a, b, c, e = xy[k] + w[k], xy[k] - w[k], xy[k + 1] - w[k + 1], xy[k + 1] + w[k + 1]
             q = np.array([[a[0], z[k], -a[1]], [b[0], z[k], -b[1]], [c[0], z[k + 1], -c[1]], [e[0], z[k + 1], -e[1]]])
@@ -410,17 +430,17 @@ def far_decks(D):
             I.append(np.array([0, 1, 2, 0, 2, 3]) + n)
             n += 4
     P, C, N, I = np.vstack(P), np.concatenate(C), np.concatenate(N), np.concatenate(I)
-    q = np.round(P * [8, 32, 8]).astype(np.int32)
+    q = np.round((P - [MID[0], 0, -MID[1]]) * [8, 32, 8]).astype(np.int32)
     ok = (N >= 0) & (N < NCX * NCY)
     N = np.where(ok, N, 0)
     key, first, inv = np.unique(np.column_stack([q, C, N]), axis=0, return_index=True, return_inverse=True)
     inv = inv.ravel()
-    return pack({"pos": key[:, :3].astype(np.int16).ravel(), "k": key[:, 3].astype(np.uint8), "ch": key[:, 4].astype(np.uint16), "i": inv[I].astype(np.uint32)})
+    return pack({"pos": key[:, :3].astype(np.int16).ravel(), "k": key[:, 3].astype(np.uint8), "ch": key[:, 4].astype(np.uint16), "i": inv[I].astype(np.uint32)}, {"cx": float(MID[0]), "cz": float(-MID[1])})
 
 
 def aux_raster(cls2, props):
-    """4 m raster: street-lamp light, distance from shore, and how open the water is
-    (0 in harbors and lagoons, 255 on the open lake)."""
+    """4 m raster: street-lamp light, distance from shore, how open the water is
+    (0 in harbors and lagoons, 255 on the open lake), and room for the depth (depth.py)."""
     n = NCX * 64
     lamp = props[props[:, 2] == 0]
     A = np.zeros((n, n), np.float32)

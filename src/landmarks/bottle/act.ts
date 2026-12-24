@@ -5,6 +5,7 @@ import { key, type Key } from '../../core/input';
 import { ANKLE, type Pose } from '../../game/avatar';
 import type { Act, Game } from '../../game/game';
 import { decalMaterial, U } from '../../render/materials';
+import { C } from '../../world/classes';
 import { ease, E, VIEW } from '../shows/kit';
 import type { Flask } from './glass';
 import { loose } from './hat';
@@ -17,12 +18,15 @@ type V3 = [number, number, number];
 const lag = (k: number, dt: number) => 1 - exp(-k * dt), turnTo = (a: number, b: number) => atan2(sin(b - a), cos(b - a));
 
 // ---------------------------------------------------------------- the noises --
-export const clink = (x: number, z: number, v = 1) => { const L = audio.near(x, z, 30) * v, k = 0.94 + Math.random() * 0.12; if (L < 0.004) return; for (const [f, l, d] of [[2310, 0.055, 0.22], [3905, 0.040, 0.15], [6120, 0.018, 0.09]] as const) audio.tone(f * k, l * L, d, 'sine', 0, 0.001); audio.hiss(3400, 2.2, 0.05 * L, 0.018, 0, 0.001); };
+/** Glass on pebbles. It dies away more slowly than other things do, or one would not hear it over the surf from 30 metres. */
+export const clink = (x: number, z: number, v = 1) => { const L = 1.5 * Math.sqrt(audio.near(x, z, 44)) * v, k = 0.94 + Math.random() * 0.12; if (L < 0.004) return; for (const [f, l, d] of [[2310, 0.055, 0.22], [3905, 0.040, 0.15], [6120, 0.018, 0.09]] as const) audio.tone(f * k, l * L, d, 'sine', 0, 0.001); audio.hiss(3400, 2.2, 0.05 * L, 0.018, 0, 0.001); };
 const rustle = (v = 1) => { for (let i = 0; i < 6; i++) audio.hiss(2400 + Math.random() * 3800, 0.9, (0.05 + Math.random() * 0.07) * v, 0.035 + Math.random() * 0.06, i * 0.075 + Math.random() * 0.05, 0.008); };
-const pull = () => { for (let i = 0; i < 5; i++) audio.tone(520 + i * 46 + Math.random() * 30, 0.028, 0.035, 'triangle', i * 0.045, 0.006, 560 + i * 60); audio.tone(300, 0.16, 0.09, 'sine', 0.27, 0.003, 720); audio.hiss(900, 0.8, 0.12, 0.05, 0.27, 0.002); };
+const pull = () => { for (let i = 0; i < 5; i++) audio.tone(520 + i * 46 + Math.random() * 30, 0.028, 0.035, 'triangle', i * 0.045, 0.006, 560 + i * 60); audio.tone(300, 0.115, 0.09, 'sine', 0.27, 0.003, 720); audio.hiss(900, 0.8, 0.085, 0.05, 0.27, 0.002); };
+/** The switch of a flashlight. */
+export const snap = (v = 1) => { audio.hiss(2300, 1.1, 0.34 * v, 0.010, 0, 0.001); audio.tone(980, 0.05 * v, 0.016, 'square', 0.001, 0.001, 620); };
 const stopper = () => { audio.tone(210, 0.12, 0.07, 'sine', 0, 0.003, 150); audio.hiss(700, 1.2, 0.10, 0.05, 0, 0.004); };
 /** A pencil that writes so many letters. */
-const jot = (n: number, long: number) => { for (let i = 0; i < n; i++) audio.hiss(3300 + Math.random() * 1700, 1.7, 0.030 + Math.random() * 0.028, 0.045 + Math.random() * 0.05, (i / n) * long + Math.random() * 0.02, 0.012, 'bandpass', 2600 + Math.random() * 1400); };
+const jot = (n: number, long: number) => { for (let i = 0; i < n; i++) audio.hiss(3300 + Math.random() * 1700, 1.7, 0.042 + Math.random() * 0.036, 0.045 + Math.random() * 0.05, (i / n) * long + Math.random() * 0.02, 0.012, 'bandpass', 2600 + Math.random() * 1400); };
 
 // ------------------------------------------------------------------ the body --
 /** Overarm, as one throws a bottle that should not break. t = 0 is where it leaves the hand. */
@@ -78,7 +82,7 @@ export interface Letterbox {
   /** Goes on drawing the pages. */
   ahead(dt: number): void;
   thrown(n: number): void; put(): void;
-  splash(x: number, y: number, z: number, v: THREE.Vector3): void;
+  splash(x: number, y: number, z: number): void;
   /** Is there something in the neck, before the letter? And it has been taken out. */
   gift(n: number): boolean; given(): void;
 }
@@ -94,7 +98,7 @@ export function pickUp(o: Letterbox) {
   const sides = o.sides(n), list = o.answers(n), go = (p: typeof phase) => { phase = p; t = 0; };
   let wool: THREE.Group | null = null, sheet: THREE.Mesh | null = null, pose: Pose = holding(0, HELP, 0), swinging = false, back = 0.13;
   P.vx = P.vz = P.vy = 0; P.autoRun = false;
-  audio.play('mount', 0.4);
+  audio.play(W.floor(P.x, P.z, P.y + 0.6).cls === C.ICE ? 'step-ice' : 'step-sand', 0.7);
 
   const paper = () => { // the page in the hands of whoever is seen from behind
     const e = reader.picture;
@@ -125,15 +129,15 @@ export function pickUp(o: Letterbox) {
       if (over || phase !== 'read') return;
       if (i === null) { shut(); return; }
       answer = list[i].i;
-      const s = reader.note(list[i].say);
-      jot(max(5, Math.round(list[i].say.length * 0.9)), 1.1); void s;
+      reader.note(list[i].say);
+      jot(max(5, Math.round(list[i].say.length * 0.9)), 1.1);
       go('note');
     });
   };
 
   const K = (code: string, name: string, label: string): Key => key(code, name, label);
   const act: Act = {
-    title: 'Bottle post', music: 'none', keys: [],
+    title: 'Bottle post', music: 'none', keys: [], own: 'own', // `show` keeps the neck under the eyes, before the bottle goes into the hand
     update: (dt) => {
       const I = g.input;
       t += dt;
@@ -144,7 +148,7 @@ export function pickUp(o: Letterbox) {
       const down = phase === 'lift' ? sin(PI * min(1, t / LIFT)) : 0;
       P.eyeY = P.y + 1.66 - 0.42 * down * down;
       if (phase === 'lift') { P.yaw = from.yaw + turnTo(from.yaw, base) * ease(t, 0, 0.5); P.pitch = from.pitch + (-0.95 - from.pitch) * ease(t, 0, 0.45) + 0.62 * ease(t, 0.65, LIFT); }
-      if (phase === 'lift') { act.keys = [E('Put it back')]; act.note = 'There is a letter in it'; if (t > LIFT) { go('cork'); pull(); } } else if (phase === 'cork') { if (t > SPAN.cork) { if (o.gift(n)) { gifted = true; wool = loose(); g.stage.scene.add(wool); rustle(0.25); go('gift'); } else go('draw'); } } else if (phase === 'gift') { act.note = t > 0.5 ? 'A hat' : 'Something is in the neck'; if (t - dt < 0.34 && t >= 0.34) audio.tone(260, 0.10, 0.10, 'sine', 0, 0.01, 520); if (t > SPAN.gift) { o.given(); clearWool(); go('draw'); } } else if (phase === 'draw') { if (t > SPAN.draw) read(); } else if (phase === 'read') {
+      if (phase === 'lift') { act.keys = [E('Put it back')]; act.note = 'There is a letter in it'; if (t - dt < 0.52 && t >= 0.52) clink(P.x, P.z, 0.45); if (t > LIFT) { go('cork'); pull(); } } else if (phase === 'cork') { if (t > SPAN.cork) { if (o.gift(n)) { gifted = true; wool = loose(); g.stage.scene.add(wool); rustle(0.25); go('gift'); } else go('draw'); } } else if (phase === 'gift') { act.note = t > 0.5 ? 'A hat' : 'Something is in the neck'; if (t - dt < 0.34 && t >= 0.34) audio.tone(260, 0.10, 0.10, 'sine', 0, 0.01, 520); if (t > SPAN.gift) { o.given(); clearWool(); go('draw'); } } else if (phase === 'draw') { if (t > SPAN.draw) read(); } else if (phase === 'read') {
         const more = !reader.last;
         act.note = n === CARD ? 'A postcard' : `Letter ${n} of ${LAST}`;
         act.keys = more ? [E('Turn the page'), K('Backspace', 'Backspace', 'Put it back')] : list.length ? [E('Put it back')] : [E('Fold it up')];
@@ -192,7 +196,7 @@ export function pickUp(o: Letterbox) {
       vel.y -= 9.8 * k; vel.multiplyScalar(1 - 0.05 * k); p.addScaledVector(vel, k);
       F.root.quaternion.premultiply(Q0.setFromAxisAngle(spinAxis, -8.5 * k)); F.update(dt);
       const y = o.water(p.x, p.z) ?? W.surface(p.x, p.z).y;
-      if (p.y < y + 0.02 && vel.y < 0) { p.y = y; sunk = 0.001; o.splash(p.x, y, p.z, vel); }
+      if (p.y < y + 0.02 && vel.y < 0) { p.y = y; sunk = 0.001; o.splash(p.x, y, p.z); }
     } else if ((sunk += dt) > 1.9) { leave(false); return; }
     // The eyes go along. Seen from behind, the bottle would come down exactly behind the shoulder, so the view turns a little past it.
     const p = F.root.position, e = P.eyeY, d = hypot(p.x - P.x, p.z - P.z), k = lag(5, dt) * ease(t, 0.12, 0.5);

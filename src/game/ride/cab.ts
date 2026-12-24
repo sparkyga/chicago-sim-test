@@ -130,7 +130,7 @@ export abstract class Driver extends Craft {
     this.bob.x = clamp(this.bob.x - f.jolt * 0.35 - f.bump * 0.15, -0.05, 0.05);
     const bob = this.bob.to(0, 2.4, 0.4, dt), fore = this.fore.to(clamp(-f.a * 0.0095, -0.07, 0.12), 1.7, 0.5, dt), out = this.side.to(clamp(f.c * 0.011, -0.13, 0.13), 1.5, 0.55, dt);
     s.hip(x, y + max(0, bob) * 0.7, z + out * 0.12); p.seat = true;
-    p.lean = (o.lean ?? -0.12) + fore * 1.5 - min(0, bob) * 1.6; p.hips[1] = -0.12; p.spine[1] = 0.08 - min(0, bob) * 2; p.chest[1] = 0.04;
+    p.lean = (o.lean ?? -0.06) + fore * 1.5 - min(0, bob) * 1.6; p.hips[1] = -0.12; p.spine[1] = 0.08 - min(0, bob) * 2; p.chest[1] = 0.04;
     // Thrown out of the bend, and the head works against it.
     p.chest[2] = out * 1.5; p.spine[2] = out * 0.8; p.hips[2] = out * 0.3; p.twist = clamp(this.hands.turn * 0.05, -0.12, 0.12);
     this.hands.hold(s);
@@ -138,7 +138,7 @@ export abstract class Driver extends Craft {
     this.foot += ((f.brake > 0.15 ? 1 : 0) - this.foot) * lag(dt, 0.05);
     const gas = 0.32 + 0.3 * max(0, f.gas) * (f.flat ? 1 : 0.6), a = o.apart ?? 0.1;
     s.foot(0, px - 0.03 * max(0, f.gas) + 0.01 * this.foot, floor + 0.08, z + mix(a, a - 0.13, this.foot), mix(0.62 - gas, 0.42 - 0.22 * f.brake, this.foot), 0.02); s.foot(1, px - 0.12, floor + 0.075, z - a - 0.04, 0.12, 0.12); p.knee[0] = o.knees ?? 0.08; p.knee[1] = (o.knees ?? 0.08) + 0.06;
-    this.floor = null;
+    this.floor = null; this.holds(s, 0.535, p.lean + 0.4, dt);
     // Backing out one looks over the shoulder.
     const back = this.head(f, s, dt, { down: 0.02, level: -0.2 }); p.tilt = clamp(-out * 1.6 - f.roll * 0.5, -0.3, 0.3);
     if (back) { p.twist += -0.35 * (1 - EYES.k); }
@@ -147,7 +147,7 @@ export abstract class Driver extends Craft {
 }
 
 export class Cab extends Driver {
-  plan = IN; gaze = -0.1; hop = null; half: [number, number] = [2.6, 0.95]; pipe = [-2.62, 0.3, 0.52] as const;
+  plan = IN; gaze = -0.1; brow = [0.145, 0.19] as const; hop = null; half: [number, number] = [2.6, 0.95]; pipe = [-2.62, 0.3, 0.52] as const;
   private readonly swing = new Spring(); private readonly sway = new Spring();
   constructor(m: Model, private o: { body: THREE.Object3D; doors: Door[]; helm: THREE.Object3D; tree: THREE.Object3D }, lamps: Lamps) {
     super(m, new Hands(WHEEL_AT), new Sprung(o.body, { dive: 0.0052, lean: 0.0068, hz: 1.45, firm: 0.34, room: 0.07, cy: 0.42 }), lamps);

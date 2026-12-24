@@ -5,13 +5,12 @@ import type { World } from '../world/world';
 import { ANKLE, type Pose } from './avatar';
 import { Hull } from './boats';
 import { Flight, V } from './flight';
-import { animate, EYE, pilot } from './seaplane';
+import { animate, EYE } from './seaplane';
 import { plane } from './ride/cockpit';
 import * as M from './models';
 import type { Model } from './models';
 import { Feel } from './ride/feel';
 import { arrival, touches } from './ride/flair';
-import { RIDERS, type Going } from './riders';
 import { free } from './sites';
 
 export type Kind = 'ground' | 'water' | 'hover' | 'air' | 'pack' | 'plane';
@@ -119,8 +118,6 @@ export class Vehicle {
   private t = Math.random() * 10;
   private roll0 = 0;
   private dry: [number, number, number] | null = null;
-  private crank = 0;
-  private legs = 0;
   private slope = 0;
   /** How the seaplane flies. */
   readonly flight: Flight | null;
@@ -161,6 +158,7 @@ export class Vehicle {
     this.flight?.reset();
     this.rest = 0; this.ahead = [0, 0, 0];
     this.hull?.still();
+    this.sound = [x, z, yaw]; this.drift = null; this.idle = 0;
     this.pose();
     this.feel.reset(); this.model.craft?.reset(this.feel);
   }
@@ -192,7 +190,7 @@ export class Vehicle {
   }
 
   /** Deep, open water with headroom all round the circle. */
-  private afloat(x: number, z: number) {
+  afloat(x: number, z: number) {
     const W = this.world, r = this.def.r * 0.8;
     for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) {
       const s = W.surface(x + a, z + b);
@@ -231,33 +229,131 @@ export class Vehicle {
     const A = this.ahead;
     this.x -= A[0]; this.z -= A[1]; this.yaw -= A[2];
     let turn = 0;
-    for (this.rest += dt; this.rest > STEP - 1e-7; this.rest -= STEP) { const a = this.yaw; this.hull!.drive(STEP, this.hold ? IDLE : q); this.glide(STEP); this.hull!.float(STEP); turn = (this.yaw - a) / STEP; }
+    for (this.rest += dt; this.rest > STEP - 1e-7; this.rest -= STEP) { const a = this.yaw; this.hull!.drive(STEP, this.hold ? IDLE : q); this.glide(STEP, this.hold ? IDLE : q); this.hull!.float(STEP); turn = (this.yaw - a) / STEP; }
     A[0] = this.vx * this.rest; A[1] = this.vz * this.rest; A[2] = turn * this.rest;
     this.x += A[0]; this.z += A[1]; this.yaw += A[2];
   }
 
-  /** Move a boat past the shore, docks and walls. */
-  private glide(h: number) {
-    const W = this.world, d = this.def, s = Math.sin(this.yaw), c = Math.cos(this.yaw), ox = this.x, oz = this.z;
-    const ok = (x: number, z: number) => d.off.every((o) => this.afloat(x - s * o, z - c * o)), nx = ox + this.vx * h, nz = oz + this.vz * h;
-    if (ok(nx, nz)) { this.x = nx; this.z = nz; } else {
-      this.hit(Math.hypot(this.vx, this.vz), 0.6);
-      if (ok(nx, oz)) { this.x = nx; this.vz *= -0.2; } else if (ok(ox, nz)) { this.z = nz; this.vx *= -0.2; } else {
-        this.vx *= -0.3; this.vz *= -0.3;
-        // Wedged against the shore: ease out toward deeper water.
-        let best = -1, bx = 0, bz = 0;
-        for (let i = 0; i < 12; i++) { const a = i * 0.5236, x = ox + Math.cos(a) * 1.2, z = oz + Math.sin(a) * 1.2; let g = 0; for (const o of d.off) if (this.afloat(x - s * o, z - c * o)) g++; if (g > best) { best = g; bx = Math.cos(a); bz = Math.sin(a); } }
-        if (best > 0) { this.x += bx * 0.9 * h; this.z += bz * 0.9 * h; }
-      }
+  /** Move a boat past the shore, docks and walls. It slides along them, turns with them, and is never left where it cannot float. */
+  private glide(h: number, q: Drive) {
+    const W = this.world;
+    if (this.drift) this.ease(h, q); else {
+      this.x += this.vx * h; this.z += this.vz * h;
+      // The way the rudder turns the hull. What it lies against shoves it off then, and does not turn it back.
+      this.helm = Math.abs(q.side) > 0.3 ? Math.sign(q.side) * (this.speed < -0.3 ? -1 : 1) : 0;
+      this.walls(h, this.y - 0.4, 0.1);
+      const mx = this.x, mz = this.z;
+      for (let i = 0; i < 3 && this.ashore(h); i++);
+      const S = this.sound, px = this.x - mx, pz = this.z - mz;
+      if (!this.floats(this.x, this.z, this.yaw)) {
+        // No way to slide: back to where it last floated. Turning alone may be what does not fit.
+        // (If that place is no good either, what has been pushed so far counts.)
+        const near = Math.hypot(S[0] - this.x, S[1] - this.z) < 4 && this.floats(S[0], S[1], S[2]), yaw = this.yaw;
+        if (near) {
+          // But the push to the side stays, however small: a hull that hangs on a corner by some millimetres would hang there for good.
+          if ((px || pz) && this.fits(S[0] + px, S[1] + pz, S[2]) !== null) { S[0] += px; S[1] += pz; }
+          [this.x, this.z, this.yaw] = S; if (this.floats(S[0], S[1], S[2] + (yaw - S[2]) * 0.3)) this.yaw = S[2] + (yaw - S[2]) * 0.3; const k = Math.exp(-9 * h); this.vx *= k; this.vz *= k;
+        }
+      } else { S[0] = this.x; S[1] = this.z; S[2] = this.yaw; }
+      this.wedged(h, q);
     }
-    this.walls(h, this.y - 0.4, 0.1);
     this.cls = W.surface(this.x, this.z).cls;
     this.speed = -this.vx * Math.sin(this.yaw) - this.vz * Math.cos(this.yaw);
   }
+  /** Where a boat last floated free: x, z, yaw. */
+  private sound: [number, number, number] = [NaN, NaN, 0];
+  private helm = 0;
+  private idle = 0;
+  private mark: [number, number, number] = [0, 0, 0];
+  private drift: { to: [number, number, number]; t: number; way: number } | null = null;
+
+  /** Is there water under the whole hull, and room for it? */
+  private floats(x: number, z: number, yaw: number) { const s = Math.sin(yaw), c = Math.cos(yaw); return this.def.off.every((o) => this.afloat(x - s * o, z - c * o)); }
+
+  /** Push the hull off the shore, turning it when one end touches. Says whether anything touched. */
+  private ashore(h: number): boolean {
+    const d = this.def, W = this.world, r = d.r * 0.85;
+    let sx = 0, sz = 0, tq = 0, n = 0;
+    for (const o of d.off) {
+      const [px, pz] = this.forward(o);
+      let ax = 0, az = 0, deep = 0;
+      for (let i = 0; i < 12; i++) {
+        // Also where `afloat` looks, or a tooth of the raster between the two would hold the hull.
+        const u = Math.cos(i * 0.5236), v = Math.sin(i * 0.5236);
+        if (this.open(W, px + u * r, pz + v * r) && (i % 3 || this.open(W, px + u * d.r * 0.8, pz + v * d.r * 0.8))) continue;
+        let k = 1; while (k > 0.1 && !this.open(W, px + u * r * (k - 0.25), pz + v * r * (k - 0.25))) k -= 0.25;
+        ax -= u; az -= v; deep = Math.max(deep, r * (1.05 - k + 0.1));
+      }
+      const l = Math.hypot(ax, az);
+      if (l < 0.1) continue;
+      ax *= deep / l; az *= deep / l;
+      sx += ax; sz += az; n++;
+      if (o) tq += (-ax * Math.cos(this.yaw) + az * Math.sin(this.yaw)) / o;
+    }
+    if (!n) return false;
+    const l = Math.hypot(sx, sz);
+    if (l < 1e-4) return false;
+    const ux = sx / l, uz = sz / l, dot = this.vx * ux + this.vz * uz, push = Math.min(l / n, 1.5 * h + Math.max(0, -dot) * h * 1.02);
+    this.x += ux * push; this.z += uz * push;
+    if (dot < 0) { this.hit(dot, 1); this.vx -= dot * ux * 1.08; this.vz -= dot * uz * 1.08; }
+    if (tq * this.helm >= 0) this.yaw += Math.max(-1.1 * h, Math.min(1.1 * h, tq * 0.5));
+    return true;
+  }
+  private open(W: World, x: number, z: number) { const s = W.surface(x, z); return s.water && W.depth(x, z, s.cls) >= 0.45 && !W.slab(x, z, s.y - 1.5, s.y + this.def.h); }
+
+  /** Two seconds of throttle or rudder without getting anywhere or turning, however much it shakes between two walls: look for the nearest place with room ahead. */
+  private wedged(h: number, q: Drive) {
+    const boat = this.def.kind === 'water';
+    if ((Math.abs(q.fwd) > 0.3 || (boat && Math.abs(q.side) > 0.3)) && Math.abs(this.yaw - this.mark[2]) < 0.35 && Math.hypot(this.x - this.mark[0], this.z - this.mark[1]) < 0.7) this.idle += h; else { this.idle = 0; this.mark = [this.x, this.z, this.yaw]; }
+    if (this.idle < 2) return;
+    this.idle = 0;
+    const to = this.wayOff(boat ? 14 : 8, Math.sign(q.fwd) || 1, Math.abs(q.fwd) > 0.3 ? 0 : this.helm);
+    if (to) this.drift = { to, t: 0, way: Math.sign(q.fwd) };
+  }
+  /** Nearest pose with a clear run the way one wants to go, preferring little turning. Land vehicles may also back out. With `turn`, for a boat that only wants to turn (1 left, -1 right), the nearest one that far round. */
+  private wayOff(far: number, way: number, turn = 0): [number, number, number] | null {
+    if (turn) for (let r = 0; r < far; r += 0.75) for (let i = 0; i < (r ? 12 : 1); i++) { const x = this.x + Math.cos(i * 0.5236) * r, z = this.z + Math.sin(i * 0.5236) * r, a = this.yaw + turn * 0.9; if (!this.world.enclosed(x, z) && this.fits(x, z, a) !== null) return [x, z, a]; }
+    const boat = this.def.kind === 'water', len = Math.max(...this.def.off) + (boat ? 14 : 5), clear = (x: number, z: number, a: number, d: number, y: number) => {
+      for (let k = boat ? 2 : 1.5; k < len; k += 1.5) { const u = x - Math.sin(a) * k * d, v = z - Math.cos(a) * k * d; if (boat) { if (!this.afloat(u, v)) return false; } else { const e = this.fits(u, v, a, this.world.floor(u, v, y + this.def.step).y); if (e === null) return false; y = e; } }
+      return true;
+    };
+    let best: [number, number, number] | null = null, cost = 1e9;
+    for (let r = 0; r < far && r < cost; r += boat ? 1 : 0.75) for (let i = 0; i < (r ? 12 : 1); i++) {
+      const x = this.x + Math.cos(i * 0.5236) * r, z = this.z + Math.sin(i * 0.5236) * r, y = boat ? undefined : this.world.floor(x, z, this.y + this.def.step + 0.1).y;
+      if (this.world.enclosed(x, z) || (boat ? !this.world.surface(x, z).water : Math.abs(y! - this.y) > 1)) continue;
+      const shut = r && this.shut(x, z) ? 7 : 0; // the far side of a wall or a dock is for those who have nothing else
+      // Not where a boat has just been held, or it would find nothing wrong with the place.
+      for (let t = 0; t < 16; t++) { const a = boat ? t * 0.3927 : this.yaw + Math.ceil(t / 2) * (t % 2 ? 0.3927 : -0.3927), c = r + shut + Math.abs(Math.atan2(Math.sin(a - this.yaw), Math.cos(a - this.yaw))) * 1.5; if (c >= cost || (boat && c < 0.3)) continue; const e = this.fits(x, z, a, y); if (e === null) continue; const d = clear(x, z, a, boat ? 1 : way, e) ? 0 : !boat && clear(x, z, a, -way, e) ? 0.6 : 9; if (d < 9 && c + d < cost) { cost = c + d; best = [x, z, a]; } }
+    }
+    return best;
+  }
+  /** Is there something solid on the straight line from the middle of this vehicle to that point? */
+  private shut(x: number, z: number) {
+    const W = this.world, dx = x - this.x, dz = z - this.z, n = Math.ceil(Math.hypot(dx, dz) / 0.35), boat = this.def.kind === 'water', y = this.y;
+    for (let i = 1; i <= n; i++) { const u = this.x + (dx * i) / n, v = this.z + (dz * i) / n, p = W.collision.resolve(u, v, y + (boat ? 0.1 : 0.75), y + (boat ? 0.6 : 1.3), 0.1, 0); if (p.hx || p.hz || (boat && !this.open(W, u, v))) return true; }
+    return false;
+  }
+  /** Drift to such a place, slowly, whatever is in between. Whoever wants the other way now gets it, as soon as the hull has room. */
+  private ease(h: number, q: Drive) {
+    if (Math.abs(q.fwd) > 0.3 && this.drift!.way && Math.sign(q.fwd) === -this.drift!.way && this.drift!.t > 0.2 && (this.def.kind === 'water' ? this.floats(this.x, this.z, this.yaw) : this.fits(this.x, this.z, this.yaw, this.y) !== null)) { this.drift = null; this.idle = 0; return; }
+    const D = this.drift!, [x, z, a] = D.to, dx = x - this.x, dz = z - this.z, l = Math.hypot(dx, dz), da = Math.atan2(Math.sin(a - this.yaw), Math.cos(a - this.yaw)), v = Math.min(l / h, 1.6);
+    this.vx = l > 1e-3 ? (dx / l) * v * 0.2 : 0; this.vz = l > 1e-3 ? (dz / l) * v * 0.2 : 0;
+    if (l > 1e-3) { this.x += (dx / l) * v * h; this.z += (dz / l) * v * h; }
+    this.yaw += Math.sign(da) * Math.min(Math.abs(da), 0.8 * h);
+    if ((D.t += h) > 14 || (l < 0.05 && Math.abs(da) < 0.05)) { this.drift = null; this.sound = [this.x, this.z, this.yaw]; this.spot = [this.x, this.z, this.yaw]; this.vx = this.vz = this.speed = 0; }
+  }
+  /** Somebody else moves it in this frame, as at the edge of the map: then it is not wedged, whatever the throttle says. */
+  led() { this.idle = 0; this.drift = null; this.mark = [this.x, this.z, this.yaw]; }
+  /** On something, or hanging a hand above it with any part. */
+  get down() { return this.grounded || (Math.abs(this.vy) < 1 && this.y - Math.max(...this.def.off.map((o) => this.world.floor(...this.forward(o), this.y + 0.5).y)) < 0.5); }
+  /** Easing off the shore, or out of a gap, by itself. */
+  get adrift() { return !!this.drift; }
 
   private step(h: number, q: Drive) {
     const k = this.def.kind;
-    if (k === 'ground') this.stepGround(h, q); else if (k === 'air' || k === 'pack') this.stepAir(h, q); else this.stepSlide(h, q);
+    if (this.drift) { this.ease(h, q); const f = this.world.floor(this.x, this.z, this.y + 1.2); if (f.kind !== 'water') this.y += (f.y - this.y) * (1 - Math.exp(-10 * h)); this.vy = 0; return; }
+    if (k === 'ground' || k === 'hover') { if (k === 'ground') this.stepGround(h, q); else this.stepSlide(h, q); if (this.live) this.wedged(h, q); return; }
+    this.stepAir(h, q);
   }
 
   /** Forward speed after throttle, brakes and slope. */
@@ -388,7 +484,7 @@ export class Vehicle {
     if (sx || sz) {
       const l = Math.hypot(sx, sz), n = (-Math.sin(this.yaw) * sx - Math.cos(this.yaw) * sz) / l, v = this.speed;
       if (d.kind === 'ground') { if (v * n < 0) { this.hit(v, Math.abs(n)); this.speed *= Math.abs(n) > 0.75 ? -0.12 : 1 - Math.abs(n) * 0.5; } } else { const dot = (this.vx * sx + this.vz * sz) / l; if (dot < 0) { this.hit(dot, 1); this.vx -= (1.15 * dot * sx) / l; this.vz -= (1.15 * dot * sz) / l; } }
-      this.yaw += Math.max(-1.6 * h, Math.min(1.6 * h, tq * 0.6));
+      if (d.kind !== 'water' || tq * this.helm >= 0) this.yaw += Math.max(-1.6 * h, Math.min(1.6 * h, tq * 0.6));
     }
     [this.x, this.z] = W.fence(this.x, this.z);
     this.spot = [this.x, this.z, this.yaw];
@@ -418,39 +514,20 @@ export class Vehicle {
     if (!dt) return;
     for (const w of m.wheels) w.o.rotation.z -= (this.speed * dt) / w.r;
     for (const g of m.steer) g.rotation.y = this.steer * (d.kind === 'water' ? -0.6 : 1);
-    const power = d.kind === 'air' ? (this.live ? 1 : 0) : d.kind === 'hover' ? 0.15 + this.throttle : 1;
-    this.spin += (power - this.spin) * (1 - Math.exp(-1.6 * dt));
-    for (const r of m.spin) r.o.rotation[r.axis] += r.rate * this.spin * dt;
-    if (m.helm) m.helm.rotation.x = -this.steer * 1.8;
-    if (m.crank) { if (Math.abs(this.throttle) > 0.05 || d.kind === 'water') this.crank += (this.speed / (d.kind === 'water' ? 0.8 : 0.95)) * dt; m.crank.rotation.z = -this.crank; }
     if (m.beast) this.trot(dt, m.beast.billy, m.beast.mount);
   }
-  /** The goat walks on its own legs: its feet find the steps, stones and slopes under them. The saddle, and with it the rider, goes where its back goes. */
+  /** The goat walks on its own legs: its feet find the steps, stones and slopes under them. */
   private trot(dt: number, b: Billy, mount: THREE.Group) {
     const W = this.world, y0 = this.y, a = this.yaw + Math.PI / 2, q = b.quad, still = Math.abs(this.speed) < 0.3, under = (x: number, z: number) => { const f = W.floor(x, z, y0 + 0.75).y; return Math.abs(f - y0) < 0.8 ? f : y0; };
-    q.aloft = !this.grounded; q.climb = this.vy; this.idle = still && this.grounded ? this.idle + dt : 0;
+    q.aloft = !this.grounded; q.climb = this.vy; this.chew = still && this.grounded ? this.chew + dt : 0;
     // It chews when nothing happens, and grows long with its neck when it runs.
-    b.update(dt, this.x, this.y, this.z, a, under, still ? { jaw: this.idle > 2 ? 0.03 + 0.07 * Math.max(0, Math.sin(this.t * 7)) * (Math.sin(this.t * 0.6) > -0.2 ? 1 : 0) : 0, neck: 0.03 * Math.sin(this.t * 0.5) } : { neck: 0.05, ears: -0.1 }, this.live);
+    b.update(dt, this.x, this.y, this.z, a, under, still ? { jaw: this.chew > 2 ? 0.03 + 0.07 * Math.max(0, Math.sin(this.t * 7)) * (Math.sin(this.t * 0.6) > -0.2 ? 1 : 0) : 0, neck: 0.03 * Math.sin(this.t * 0.5) } : { neck: 0.05, ears: -0.1 }, this.live);
     // Its bones know the way it looks and the slope it stands on. Only the lean into a bend comes from here.
     mount.quaternion.copy(this.model.root.quaternion).invert().multiply(TURN.setFromAxisAngle(UP, a)).multiply(LEAN.setFromAxisAngle(AHEAD, this.roll)).multiply(TURN.setFromAxisAngle(UP, -a));
-    const s = b.seat(), c = Math.cos(this.pitch), n = Math.sin(this.pitch), back = (x: number, y: number): [number, number] => [x * c + y * n, y * c - x * n], h = 1.12;
-    const [bx, by] = back(0.03 + s.x, h + s.y), [nx, ny] = back(0.45 + s.nx, 1.25 + s.ny); this.saddle = { x: bx - 0.03, y: by - h, tilt: s.tilt - this.pitch, nx: nx - 0.45, ny: ny - 1.25 }; this.legs = q.S.phase * Math.PI;
   }
-  private idle = 0; private saddle: Going['saddle'];
+  private chew = 0;
   /** Someone is driving. */
   live = false;
-  private spin = 0;
-
-  /** The rider now: see riders.ts. A vehicle without an entry there has somebody who sits still. */
-  riderPose(): Pose | null {
-    if (this.flight) return pilot(this.flight, this.throttle, this.roll);
-    const p = this.def.seat, f = RIDERS[this.def.id], H = this.hull && this.def.id !== 'swan' ? this.hull : null;
-    if (!p || !f) return p;
-    const P = f({ steer: this.steer, speed: this.speed, roll: this.roll, pitch: this.pitch, grounded: this.grounded || !!H, vy: this.vy, throttle: this.throttle, crank: this.crank, legs: this.legs, t: this.t, saddle: this.saddle });
-    // On the water one sits with the hull: into the turn, and off the seat where it jumps. In a boat with a wheel and chairs, less so.
-    if (H) { const k = this.def.id === 'jetski' ? 1 : 0.4; P.hip = [P.hip[0], P.hip[1] + H.rise * k, P.hip[2] + H.shift * k]; P.lean += H.rise * k * 0.7; }
-    return P;
-  }
 
   takeBump() { const b = this.bump; this.bump = 0; return b; }
 

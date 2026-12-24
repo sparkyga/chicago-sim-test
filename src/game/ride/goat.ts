@@ -23,7 +23,7 @@ const LEAP: Plan = { time: 0.46, beside: [0, 0, 0], hip: { a: 0, b: 1, via: [[-0
 
 /** A back that is never still: the hips go with it, the trunk above them stays quiet, the hands go with the neck. */
 export class Goat extends Craft {
-  plan = ON; hop = LEAP; gaze = -0.2; half: [number, number] = [0.75, 0.3];
+  plan = ON; hop = LEAP; gaze = -0.2; brow = [0.14, 0.19] as const; half: [number, number] = [0.75, 0.3];
   private readonly saddle = new THREE.Vector3(-0.05, 1.16, 0); private readonly irons = [new THREE.Vector3(), new THREE.Vector3()]; private readonly reins = [new THREE.Vector3(), new THREE.Vector3()];
   private readonly seat = new Spring(); private readonly fore = new Spring(); private readonly side = new Spring(); private readonly calm = new Spring(); private tip = 0; private high = 1.16; private readonly at: V3 = [0, 0, 0];
   reset(_f: Feel) { for (const s of [this.fore, this.side]) s.set(0); this.seat.set(1.16); this.calm.set(1.16); }
@@ -45,8 +45,8 @@ export class Goat extends Craft {
     for (const i of [0, 1] as const) {
       const z = i ? -1 : 1, r = this.reins[i], o = this.irons[i], turn = clamp(f.w * z * -0.02, -0.03, 0.05);
       // Reins in both fists, thumbs on top; the inner hand opens a little in a bend.
-      s.hand(i, r.x - 0.01, r.y + 0.012, r.z + z * max(0, turn)).bar(i, 0.35, 0.92, -0.2 * z); p.grip[i] = 0.92; p.elbow[i] = 0.05;
-      const toe = 0.16 + 0.1 * run; ball(this.at, o.x + 0.012, o.y + 0.012, o.z, toe); s.foot(i, this.at[0], this.at[1], this.at[2], toe, 0.12); p.knee[i] = 0.22;
+      s.hand(i, r.x, r.y, r.z + z * max(0, turn)).bar(i, 0.35, 0.92, -0.2 * z); p.grip[i] = 0.92; p.elbow[i] = 0.05;
+      const toe = 0.16 + 0.1 * run; ball(this.at, o.x + 0.005, o.y - 0.011, o.z, toe); s.foot(i, this.at[0], this.at[1], this.at[2], toe, 0.12); p.knee[i] = 0.22;
     }
     this.floor = null; this.within(s, 0.83); this.holds(s, 0.55); this.head(f, s, dt, { down: 0.04 + 0.12 * up, level: 0.8, reach: 1.1 }); p.look -= rise * 0.8;
     void sin; void cos;

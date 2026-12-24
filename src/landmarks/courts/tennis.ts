@@ -246,6 +246,7 @@ export class Tennis {
 
   private start(y: Yard, court: Court, mode: 'hit' | 'points', lesson = 0) {
     const { g } = this, P = g.player, [u] = court.local(P.x, P.z), end = u > 0 ? -1 : 1, f = new Frame(court, end, g), K = this.kind(court, y.kind, y.place), r = (this.rally = new Rally(Math.random, mode, K)), m = y.mate, C = g.stage.camera;
+    g.garage.makeRoom((x, z) => court.off(x, z)); // what stands on the paving
     this.yard = y; this.frame = f; this.learn(lesson); this.down = ''; this.inrow = 0; this.caught = false; r.hints = !g.store.data.counts['tennis:stands'];
     this.borrow(y); y.mate.who.keen = true; y.cast.hide(MATE + 1);
     [r.near.x, r.near.z] = f.local(P.x, P.z);

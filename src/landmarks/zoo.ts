@@ -1,12 +1,15 @@
 import { View } from '../anim/view';
 import { audio } from '../core/audio';
 import { chicagoHour } from '../core/clock';
+import { talk } from '../core/murmur';
 import type { Game } from '../game/game';
 import type { Built } from '../game/sites';
 import { EYE, RADIUS } from '../player/player';
 import { U } from '../render/materials';
 import { WEAR } from '../render/people';
 import { inRing } from '../world/collision';
+import { CAST } from './moo/talk';
+import { cow as line, LOSSES } from './ruth/otto';
 import { barns } from './zoo/barns';
 import { CAROUSEL, carveNext, Ride, terrace } from './zoo/carousel';
 import { body, far, kindOf, LOOKS, out, type KindId } from './zoo/kinds';
@@ -26,13 +29,15 @@ const HELLO_XP = 10, NEED = 10;
 /** How far from a fence people can still say hello: enough to do it while reading the sign. */
 const REACH = 3;
 /** Enclosures people do not belong in, moats and ponds included, and where they are let out. */
-const CLOSED: [P2[], [number, number, number]][] = [...Object.entries({ ...LET_OUT, ...ASHORE }).map(([id, out]): [P2[], [number, number, number]] => [PENS[id as PenId].ring as P2[], out]), [MOATS.lionW, LET_OUT.lionW], [MOATS.lionE, LET_OUT.lionE], [BASIN, ASIDE]];
+/** The keepers' yard along the Antelope and Zebra House. There are pens on all sides of it. */
+const YARD: P2[] = [[1453.4, 84.2], [1460.4, 84.2], [1460.4, 97.4], [1459.6, 97.4], [1459.8, 116], [1464, 114.6], [1471.4, 114.8], [1471.4, 122.8], [1459.6, 122.8], [1456, 115.6], [1455.8, 107.8], [1444.2, 107.6], [1440.3, 104.4], [1455.6, 104.6], [1455.4, 97.4], [1453.4, 97.4]];
+const CLOSED: [P2[], [number, number, number]][] = [...Object.entries({ ...LET_OUT, ...ASHORE }).map(([id, out]): [P2[], [number, number, number]] => [PENS[id as PenId].ring as P2[], out]), [MOATS.lionW, LET_OUT.lionW], [MOATS.lionE, LET_OUT.lionE], [BASIN, ASIDE], [YARD, LET_OUT.kangaroo]];
 
 /** Floors on closed sides, well above the ground: the carousel's terrace and the glass pavilion. */
 const RAISED = [HOUSES.carousel as P2[], LOOP.map(([a, b]) => hall(a, b))].map((r) => new Float32Array(r.flat()));
 
 /** Lincoln Park Zoo: enclosures, animals to greet, the Lion House, the farm and the carousel. */
-export function zoo(g: Game) { new Zoo(g); }
+export function zoo(g: Game) { Object.assign(g, { zoo: new Zoo(g) }); }
 
 class Zoo {
   readonly zones = new Map<string, Zone>();
@@ -62,7 +67,7 @@ class Zoo {
       p.make(z);
       const b = z.done(p.reach, this.env), drop = b.dispose;
       this.zones.set(p.id, z);
-      z.greet = (m, kind) => { const n = this.nearest(m, kind); if (n) { n[0].greet(this.env); this.met(kind); } };
+      z.greet = (m, kind) => { const n = this.nearest(m, kind); if (n) this.hail(n[0], kind); };
       this.roster(true);
       return { ...b, dispose: () => { this.zones.delete(p.id); drop?.(); } };
     }) });
@@ -115,7 +120,7 @@ class Zoo {
     const cam = g.stage.camera;
     for (const z of this.zones.values()) z.cold = this.cold;
     for (const z of this.zones.values()) for (const { kind, a } of z.animals) {
-      const away = !out(kind, e.night, this.cold);
+      const away = a.called || !out(kind, e.night, this.cold);
       if (away === a.away) continue;
       const dx = a.x - cam.position.x, dz = a.z - cam.position.z, d = Math.hypot(dx, dz), ahead = -dx * Math.sin(cam.rotation.y) - dz * Math.cos(cam.rotation.y);
       if (!first && d < 60 && ahead > 0 && this.now - this.jump > 2) continue;
@@ -178,7 +183,7 @@ class Zoo {
         if (inside && dist > 3) continue;
         // Two kinds in one yard: the board one is reading comes first, then whoever has not been greeted.
         const met = !!g.store.data.counts[`zoo:${kind}`], reading = m.kinds.length > 1 && z.kit.boards.some(([x, w, n]) => n === kind && Math.hypot(x - e.x, w - e.z) < 2);
-        g.prompts.offer({ label: `Say hello to the ${kindOf(kind).name}`, dist: (inside ? dist * 0.5 : d) + (met ? 0.5 : 0) - (reading ? 0.9 : 0) + Math.min(0.3, dist * 0.004), act: () => { a.greet(e); this.met(kind); } });
+        g.prompts.offer({ label: `Say hello to the ${kindOf(kind).name}`, dist: (inside ? dist * 0.5 : d) + (met ? 0.5 : 0) - (reading ? 0.9 : 0) + Math.min(0.3, dist * 0.004), act: () => this.hail(a, kind) });
       }
       if (inside && !m.open) g.prompts.offer({ label: 'Ask the keeper to let you out', dist: 2.2, act: () => this.letOut(m) });
       if (!m.animals.some((a) => !a.away) && this.now - (this.told.get(m) ?? -99) > 90 && e.still > 0.8) {
@@ -193,6 +198,12 @@ class Zoo {
     let best: [Meeting['animals'][number], number] | null = null;
     for (const a of m.animals) if (!a.away && a.kind === kind) { const d = Math.hypot(a.x - this.env.x, a.z - this.env.z); if (!best || d < best[1]) best = [a, d]; }
     return best;
+  }
+
+  /** It answers. The pig has said moo ever since somebody sat in the barn with their eyes shut. */
+  private hail(a: Meeting['animals'][number], kind: KindId) {
+    const moo = kind === 'pig' && this.g.quests.has('moo') && !a.asleep && a.hello < 0; a.greet(this.env, moo); if (moo) talk(this.g, 'The pig', 'Moo.', CAST.pig.voice, [a.x, a.z]);
+    this.met(kind);
   }
 
   /** The first hello to each kind counts. */
@@ -210,7 +221,7 @@ class Zoo {
   /** Waving works as well as words. */
   private wave() {
     const e = this.env;
-    for (const z of this.zones.values()) for (const m of z.meetings) if (inRing(m.grounds ?? m.yard.ring, e.x, e.z) || away(m.lines, e.x, e.z) < 4) for (const kind of m.kinds) { const n = this.nearest(m, kind); if (n) { n[0].greet(e); this.met(kind); return; } }
+    for (const z of this.zones.values()) for (const m of z.meetings) if (inRing(m.grounds ?? m.yard.ring, e.x, e.z) || away(m.lines, e.x, e.z) < 4) for (const kind of m.kinds) { const n = this.nearest(m, kind); if (n) { this.hail(n[0], kind); return; } }
   }
 
   private letOut(m: Meeting) { const [x, z, yaw] = m.out; this.g.arrive(x, z, yaw); this.g.hud.say('A keeper shows you out. No questions asked.', 3.5); }
@@ -234,10 +245,13 @@ function staff(g: Game) {
     folk: { skin: 0xe3ad88, hair: 0xa9a7a3, top: 0x4f6f9a, low: 0x55606a, accent: 0x9c3b2e, wear: WEAR.vest | WEAR.cap },
     lines: [
       'The gates are open, walk in. The goats will check your pockets.',
+      () => (g.quests.has('ruth') ? 'She had not lost since 1994. We do not bring it up.' : 'Ruth? She has not lost since 1994.'),
       'Want to milk her? Left, right, left, right. She keeps count.',
+      'She practices at night. I hear the lamps.',
       'The pig has a plan for that mud. I stay out of it.',
+      () => line(g),
       () => (cold() ? 'Cold morning. The cow is the warmest thing on this farm.' : 'Ponies are not small horses, they tell me. They are, though.'),
-    ],
+    ].map((q) => (h: Game) => ((h.store.data.counts['ruth:won'] ?? 0) >= LOSSES && !h.store.data.counts['ruth:hint'] && !h.quests.has('ruth') ? line(h) : typeof q === 'function' ? q() : q)),
   });
 }
 

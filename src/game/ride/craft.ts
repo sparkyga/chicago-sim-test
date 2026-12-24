@@ -109,6 +109,8 @@ export abstract class Craft {
   tilt = 0;
   /** How one gets on and off, what one does when it appears out of nothing (null: one is in it at once), and half its length and width, if one has to walk around it. */
   plan?: Plan; hop?: Plan | null; half?: [number, number];
+  /** The way in for somebody who comes swimming: hands on the edge, the belly over it, the legs last. */
+  swim?: Plan;
   /** Wheels that slide, 0 to 1. Where the exhaust comes out: ahead, up, right. */
   slip = 0; pipe?: readonly [number, number, number];
   /** Where the eyes rest while one rides, up from the horizon: far enough down that one sees what one holds. */
@@ -162,17 +164,24 @@ export abstract class Craft {
     p.hip[1] -= low;
     return low;
   }
-  /** Lean the trunk forward until both arms reach what they hold. `most` is how far a hand is from its shoulder with the elbow nearly straight. Nobody leans farther than `top` for it: then the hips slide forward. */
-  protected holds(s: Sketch, most = 0.545, top = 1) {
-    const p = s.p, b = BODY;
+  /** Reach for what the hands hold: with the shoulder first, then the trunk leans forward. `most` is how far a hand is from its shoulder with the elbow nearly straight. Nobody leans farther than `top` for it: then the hips slide forward.
+   *  Forward it goes at once, back again without haste. */
+  protected holds(s: Sketch, most = 0.545, top = 1, dt = 1) {
+    const p = s.p, b = BODY, was = p.lean;
     for (let n = 0; n < 7; n++) {
       trunk(b, p); b.solve();
       let far = 0;
-      for (const i of [0, 1] as const) { const o = (i ? B.upperL : B.upperR) * 3, h = p.hands[i]; if (p.hold[i] > 0.5) far = max(far, hypot(h[0] - b.p[o], h[1] - b.p[o + 1], h[2] - b.p[o + 2]) - most); }
-      if (far < 0.002) return;
+      for (const i of [0, 1] as const) {
+        const o = (i ? B.upperL : B.upperR) * 3, h = p.hands[i]; if (p.hold[i] < 0.5) continue;
+        const d = hypot(h[0] - b.p[o], h[1] - b.p[o + 1], h[2] - b.p[o + 2]) - most, a = p.shrug[i], more = clamp(d * 4, 0, 0.34 - a[1]); if (d > 0) { a[1] += more; far = max(far, d - 0.13 * a[1]); }
+      }
+      if (far < 0.002) break;
       const room = max(0, top - p.lean), more = min(0.25, far * 2.3); p.lean += min(room, more); if (more > room) p.hip[0] += min(0.05, (more - room) * 0.5);
     }
+    this.out = max(p.lean - was, this.out - 0.7 * dt); p.lean = max(p.lean, min(top, was + this.out));
   }
+  /** How far the trunk has gone out to reach something. */
+  private out = 0;
 }
 const BODY = new Body();
 

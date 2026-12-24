@@ -8,6 +8,7 @@ import { geometry } from '../../render/models';
 import { Shape, type ShapeGeo } from '../../world/build/shape';
 import type { Solids } from '../../world/collision';
 import { Floors } from '../../world/walk';
+import { SEAT, seat } from '../benches/seats';
 
 export type Draw = (c: CanvasRenderingContext2D, w: number, h: number) => void;
 type V = [number, number, number];
@@ -103,6 +104,12 @@ export class Place extends Builder {
     const [x, y, z, a] = this.turned, c = Math.cos(a), s = Math.sin(a), q = (u: number, v: number): [number, number] => [x + c * u + s * v, z - s * u + c * v];
     return this.block([q(x0, z0), q(x1, z0), q(x1, z1), q(x0, z1)], y + y0, y + y1);
   }
+  /** What is drawn in the drawing frame is a bench `w` metres long with its seat `h` over the ground: people can sit down there and look along +x. `places`:
+   *  metres along z from its middle, the best first, where arms divide it or it is short. */
+  seat(w: number, h = SEAT, places?: number[]) {
+    const [x, y, z, a] = this.turned, [X, Y, Z] = this.world(x, y, z);
+    this.kit.gone.push(seat({ x: X, y: Y + h - SEAT, z: Z, yaw: this.a + a - Math.PI / 2, half: w / 2, places })); return this;
+  }
   /** Something to land on: the volume under a pitched roof with its ridge from a to b, `half` metres from ridge to eaves. `hip`
    *  is the length of the slope at the ends, 0 for gables. */
   slopes(a: [number, number], b: [number, number], half: number, y0: number, y1: number, hip = 0) {
@@ -163,6 +170,18 @@ export class Kit {
   wall(ax: number, az: number, bx: number, bz: number, y?: number) {
     const l = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / l, nz = (bx - ax) / l, x = (ax + bx) / 2, z = (az + bz) / 2;
     return this.at(x, z, Math.atan2(-nz, nx), y ?? this.ground(x + nx * 1.5, z + nz * 1.5));
+  }
+
+  /** Something at the place of `p` that moves, or comes and goes: shapes, signs, walls and floors of its own. `mesh()` gives the meshes on a group whose middle is the place's origin, not
+   *  turned; whoever asked puts it where it belongs. Walls and floors are in the world and theirs to add and to take away. */
+  part(p: Place) {
+    const S = new Shape(), T = new Shape(), boards = new Boards(), solids: Solids = { prisms: [], segs: [], posts: [] }, floors = new Floors(), q = Place.in(this, boards, p.x, p.y, p.z, p.a);
+    Object.assign(q, { draw: S, thin: T, solids, floors, home: [p.x, p.y, p.z] }); q.frame(); p.frame();
+    return { q, solids, floors, mesh: () => {
+      const o = new THREE.Group(), b = boards.mesh(); if (T.v) fold(S, T); if (S.v) o.add(shell(S));
+      if (b) { o.add(b.mesh); this.each.push((dt, d) => { if (!b.mesh.visible) b.paint(d < 110 || !this.g.settled ? Infinity : Math.max(3, dt * 250)); }); }
+      return o;
+    } };
   }
 
   private jobs: { key: string; S: Shape; work: Generator<unknown> }[] = [];

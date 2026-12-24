@@ -9,7 +9,7 @@ import { dry } from './glass';
 const { sin, cos, min, PI } = Math, OWN = 1.045;
 
 /** The player's flashlight, held out over the water, with a little of its beam in the damp air. Its light goes along +y. */
-class Torch {
+export class Torch {
   readonly root = new THREE.Group();
   private beam: THREE.Mesh; private glass: THREE.Mesh;
   private u = { uK: { value: 0 } };
@@ -31,7 +31,7 @@ class Torch {
 }
 
 /** Standing at the water with the lamp in hand; `up` 1 holds it out, 0 lets it hang. */
-const POSE = (up: number, t: number): Pose => ({
+export const POSE = (up: number, t: number): Pose => ({
   hip: [0, HIP, 0.008 * sin(t * 0.7)], lean: 0.02, twist: 0.10 * up, look: 0,
   hands: [[0.05 + 0.46 * up, 0.86 + 0.55 * up, 0.27 - 0.09 * up], [0.05, 0.86, -0.26]], bar: [[0.35 + 0.65 * up, -0.9 + 0.93 * up, 0], null], palm: [null, null], grip: [0.92, 0.3],
   feet: [[-0.06, ANKLE, 0.12], [0.08, ANKLE, -0.12]], toe: [0, 0],
@@ -44,7 +44,7 @@ export function stand(g: Game, o: { yaw: number; up: () => number; over: () => b
   const neck: [number, number, number] = [0, 0, 0], end = () => { if (over) return; over = true; torch.dispose(); };
   torch.root.name = 'bottle-torch'; g.stage.scene.add(torch.root);
   const act: Act = {
-    music: 'none', keys: [], easy: true,
+    music: 'none', keys: [], easy: true, own: 'own',
     update: (dt) => {
       const I = g.input; t += dt;
       P.vx = P.vz = P.vy = 0; P.grounded = true; P.y = g.world.floor(P.x, P.z, P.y + 0.6).y; P.eyeY += (P.y + 1.66 - P.eyeY) * min(1, dt * 8);
