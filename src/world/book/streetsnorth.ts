@@ -108,5 +108,5 @@ export const streetsnorth: Page[] = [
   { at: [-401.7, -2829.4], what: '3473 N Clark, dark painted brick with large steel windows', kind: 'store', floors: 4, wall: 0x33363c, trim: 'dark', frame: 'grey', win: 'steel', head: 'none', top: 'coping', edge: 'none', marks: [], set: 0, bay: 'none', shop: true },
   // Diversey west of Southport
   { at: [-1241, -1362], what: '1435 W Diversey, a wooden house with cream boards and green window frames, a shop built on in front', kind: 'frame', wall: 0xd9d2b4, side: 0xd9d2b4, trim: 'green', frame: 'green', win: 'pair', head: 'wood', bay: 'slant', shop: true },
-  { at: [-291, -1426], what: 'The Diversey-Sheffield Building, 946 to 958 W Diversey, 1916: two storeys that lost their white glazed brick to plain brown brick', kind: 'store', floors: 2, wall: 0x7a6252, side: 0x7a6252, trim: 'dark', frame: 'black', win: 'pair', head: 'none', top: 'coping', edge: 'band', marks: [], bay: 'none', shop: true },
+  { at: [-291, -1426], what: 'The Diversey-Sheffield Building, 946 to 958 W Diversey, 1916: two storeys that lost their white glazed brick to plain brown brick', kind: 'store', wall: 0x7a6252, side: 0x7a6252, trim: 'dark', frame: 'black', win: 'pair', head: 'none', top: 'coping', edge: 'band', marks: [], bay: 'none', shop: true },
 ];
