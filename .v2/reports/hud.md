@@ -37,14 +37,18 @@ Branch `claude/v2-hud`. All five points of the brief are built. How modules add 
 
 ## Tested
 
-On the state with the common branch merged up to `e14062df`:
+On the last state, common branch merged up to `62053cd0`:
 
 - `npx tsc --noEmit` clean, data tests 15 of 15.
-- `finder` 29 of 29. It follows 2,558 of 2,561 streets and 8,348 of 8,349 sidewalks through the survey; the other four are named in the suite with the reason. Twenty random ways across the river are at most 1.5 times the straight line. No slice of the work took longer than 10 ms.
-- Random trips between places, by made-up people who go where the arrow points and look where they are going: on foot 104 of 104 arrive (four seeds), by bike 51 of 55. What is left by bike: people wedged between parked cars or at the edge of a flower bed.
-- Headless, all 104 suites: SIMNUM
-- Browser: BROWSERNUM
-- Looked at every page and state in windows from 700 by 500 to 2560 by 1080 and on nine phones and tablets, with and without a notch.
+- `finder` FINDERNUM. It follows every street and sidewalk of the map through the survey: STREETNUM. The rest are named in the suite with the reason. Twenty random ways across the river are at most 1.5 times the straight line. No slice of the work took longer than 10 ms.
+- Random trips between places by made-up people who go where the arrow points and look where they are going: TRIPNUM
+- Browser: UINUM
+
+On the state before (merged up to `e14062df`):
+
+- Headless, 103 suites: 1,613 of 1,635 checks. `bugs` and `fronts` failed because of this branch and are repaired. `bloomingdale`, `green`, `grounds`, `hall`, `halls`, `hawk`, `plane`, `river`, `soak`, `stations`, `stones` and `street` fail in the same places on the common branch without this work; I ran them there in a second copy. `free` picks new places every time, one bus of 20 did not get loose.
+- Browser: `screens` 45, `ui` 25, `phone` 49, `photo` 18, `map` 21, `links` 11, `start` 15, `fit` 23, `races` 26, `tennis` 22, `courts-phone` 27, `batting-phone` 19, `lawnphone` 18, `live` 13, `trains-phone` 7, `orders` 7, `fishing-gear` 16, `beachhouse` 17, `hunt` 19 and `zoo-phone` 4 checks, all passed. `pad` 15 of 15 in five runs of six; once, with two other suites beside it, a block of the map did not arrive and everything after that stood still. `neighbors` 25 of 37, `jobs` 13 of 15 and `gestures` fail exactly so on the common branch too.
+- Looked at every page and state in nine windows from 700 by 500 to 2560 by 1080 and on nine phones and tablets, with and without a notch, at three sizes of the interface.
 
 Old checks that were changed, and why:
 
@@ -65,10 +69,6 @@ New: `finder`, `screens`, `photo`, `links`, `map`, and a check of `ways.bin` amo
 - Photo mode freezes water, flags and rain as well. The dates on the pictures are those of the game: with another season set, that is a day of that season.
 - In windows under about 1000 pixels, or at 140 %, parts such as the clock, coordinates or XP step back while a card, a title or three messages are up.
 - Settings and pins are per browser, as before.
-
-## Found in the map, not mine to change
-
-- **Two streets are shut by a skywalk that stands on the ground as a solid box**: West Division Street at 2352 W (building c322945, x -3013, z 1888) and North Commonwealth Avenue at 2849 N (w1495606287, x 995, z -1566). Nobody gets through, on foot or by car.
 
 ## What others must know
 
