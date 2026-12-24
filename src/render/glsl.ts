@@ -359,7 +359,7 @@ void surface(inout vec3 c, inout vec3 glow, int k, vec3 p, vec3 m, vec3 n, vec3 
     // Close up the wires, a little thicker with every metre so that they stay whole. Before they are as fine as the pixels, which would make
     // plaid, the fence turns into an even veil, one pixel in four; the change goes by blocks of pixels, not by chance, which would sparkle.
     vec2 P = floor(gl_FragCoord.xy), B = mod(floor(P * 0.5), 2.0);
-    if (smoothstep(0.013, 0.027, px) > (B.x * 2.0 + abs(B.x - B.y)) * 0.25 + 0.125 ? mod(P.x, 2.0) + mod(P.y, 2.0) > 0.5 : max(f.x, f.y) < 0.5 - (link ? 0.035 + px * 5.0 : 0.055 + px * 2.5)) discard;
+    if (smoothstep(0.013, 0.027, px) > (B.x * 2.0 + abs(B.x - B.y)) * 0.25 + 0.125 ? mod(P.x, 2.0) + mod(P.y, 2.0) > 0.5 : max(f.x, f.y) < 0.5 - (k != 41 ? 0.035 + px * 5.0 : 0.055 + px * 2.5)) discard;
   } else if (k == 29) { c *= 0.86 + 0.14 * n1 + 0.14 * (1.0 - smoothstep(0.026, 0.068, px)) * sin(q.x * 6.2832 / 0.16); } // corrugated sheet; like the bricks gone before it makes rings
   else if (k == 30) { c *= 1.0 - 0.45 * mid * mix(0.28, 1.0 - band(fract(q.y / 0.12), 0.28, 1.2, px / 0.12), 1.0 - smoothstep(0.02, 0.051, px)); } // louvers, an even tone from afar
   else if (k == 32) { // pool water
