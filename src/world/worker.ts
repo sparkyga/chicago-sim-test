@@ -3,6 +3,7 @@ import { loadPack } from './format';
 import { HeightGrid, buildGround, docked, type Level } from './build/ground';
 import { C, isWater, RAISE } from './classes';
 import { buildFar } from './build/buildings';
+import { buildModel } from './build/model';
 import { buildFacades } from './build/facades';
 import { buildProps, P } from './build/props';
 import { buildCars, buildTrees } from './build/plants';
@@ -15,7 +16,9 @@ export interface Clearing { ring: Float32Array; what: number; y?: number }
 export interface NearJob { id: number; type: 'near'; url: string; size: number; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[]; /** Bridges to straighten: a ring, a line and the heights along it. */ level?: Straight[]; /** Greatest height of the ground at each point of its grid, in centimetres. */ cap?: Int16Array; /** Benches to turn: x, z, yaw. */ face?: number[][]; /** Ends of bridges to put right, in chunk metres. */ land?: number[][]; /** Docks that lie on the water: a line in chunk metres, how far around it, and their height. */ float?: number[][] }
 export interface Straight { ring: Float32Array; line: number[]; y: number[][] }
 export interface FarJob { id: number; type: 'far'; url: string }
-export type Job = NearJob | FarJob;
+/** The same tile cut from small blocks, for the model in the lantern. `coarse` for phones. */
+export interface ModelJob { id: number; type: 'model'; url: string; coarse: boolean }
+export type Job = NearJob | FarJob | ModelJob;
 
 const buffers = (o: unknown, out: Set<ArrayBuffer>) => {
   if (ArrayBuffer.isView(o)) out.add(o.buffer as ArrayBuffer);
@@ -175,7 +178,8 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       if (banks.length) keep.banks = new Float32Array(banks);
       res = { ground, facades, props, trees, cars, decks, keep, posts: new Float32Array(posts), steps: new Float32Array(steps), ms: performance.now() - t0 };
       Object.assign(res, green);
-    } else {
+    } else if (j.type === 'model') res = { ...buildModel(p, j.coarse), m: p.m };
+    else {
       const t: Record<string, unknown> = {};
       if (a.tx) {
         const n = a.tx.length, pos = new Float32Array(n * 4), dat = new Float32Array(n * 3);

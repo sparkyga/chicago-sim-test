@@ -1,0 +1,2 @@
+.liftveil { position: fixed; inset: 0; background: #0b0908; opacity: 0; pointer-events: none; transition: opacity .55s; }
+.liftveil.on { opacity: 1; transition: opacity .35s; }
