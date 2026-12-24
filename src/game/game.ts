@@ -27,12 +27,14 @@ import type { Atlas } from './atlas';
 import { WATER } from '../anim/afloat';
 import { Avatar } from './avatar';
 import { Beacon } from './beacon';
+import { Claims } from './claims';
 import { EMOTES, type Emote } from './emotes';
 import { Explore } from './explore';
 import { far, Finder, minutes } from './finder';
 import { Games } from './games';
 import { Garage } from './garage';
 import { Locals } from './locals';
+import { Paper } from './news';
 import { KEYS, Progress } from './progress';
 import { Quests } from './quests';
 import { Sites } from './sites';
@@ -69,6 +71,8 @@ export interface Act {
   cancel?: () => void;
   /** Calling a vehicle simply ends it. */
   easy?: boolean;
+  /** What the soundtrack should know: a small game, fishing, a race, or `none` for silence. */
+  music?: 'none' | 'walk' | 'ride' | 'fish' | 'game' | 'race';
   /** Id of the small game it belongs to: the journal then opens at the games, news about unlocked things waits until it is over, and on a phone the small map and
    *  the buttons at the top make room for it (`body.playing` in the style sheet). */
   game?: string;
@@ -92,6 +96,10 @@ export class Game {
   readonly ambience: Ambience;
   /** People who will talk. */
   readonly locals: Locals;
+  /** Who is using a place right now, and what may call for attention. */
+  readonly claims: Claims;
+  /** Small ads and headlines. */
+  readonly news = new Paper();
   readonly beacon = new Beacon();
   /** Routes, saved pins, last places, trains, search. */
   readonly finder: Finder;
@@ -127,7 +135,15 @@ export class Game {
   get waypoint(): Pin | null { return this.store.data.pin; }
   set waypoint(p: Pin | null) { this.store.data.pin = p && { x: p.x, z: p.z, label: p.label, ...(p.place ? { place: p.place } : {}) }; this.store.touch(); }
   /** What a landmark is doing with the player, if anything. */
-  act: Act | null = null;
+  get act() { return this.doing; }
+  /** Another one ends the one before, as a teleport would. */
+  set act(a: Act | null) {
+    const was = this.doing;
+    if (a && was && was !== a) { this.doing = null; this.claims.acts(null); was.cancel?.(); }
+    this.doing = a;
+    this.claims?.acts(a);
+  }
+  private doing: Act | null = null;
   /** Called every frame after the player has moved. Landmarks add themselves here. */
   readonly each: ((dt: number) => void)[] = [];
   /** Save a picture of the view. Set by main. */
@@ -146,6 +162,10 @@ export class Game {
   /** Tells the touch layer which buttons to show. */
   /** What can be done right now, and what going faster is called, if one can. */
   onKeys: (k: Key[], run: string) => void = () => {};
+  /** Set for one frame at a time by `lean` of shows/cues.ts: the angle of view at which its picture fills the screen, and how far to go there. */
+  readonly closer = { fov: 0, k: 0 };
+  /** The lens is where `closer` brought it. */
+  private leant = false;
   /** Seconds since the mouse last moved the view. */
   private still = 0;
   private faceYaw = 0;
@@ -176,6 +196,7 @@ export class Game {
     this.progress.quiet = () => this.tutorial.running || !!this.act?.game; // news waits until a small game is over
     this.locals = new Locals(this);
     this.finder = new Finder(this);
+    this.claims = new Claims(this);
     this.wheel.onPick = (i) => { this.wheel.close(); this.gesture(i); };
     this.question.onPick = (i) => this.answer(i);
     this.applySettings();
@@ -196,7 +217,7 @@ export class Game {
   }
 
   /** Begin again from nothing. */
-  restart() { this.store.reset(); location.reload(); }
+  restart() { this.leaveAct(); this.store.reset(); location.reload(); }
 
   /** Walking and riding remember their own view. */
   private get cam(): 'foot' | 'ride' { return this.garage.walking ? 'foot' : 'ride'; }
@@ -260,7 +281,8 @@ export class Game {
     return best;
   }
 
-  private leaveAct() { const a = this.act; this.act = null; a?.cancel?.(); this.answer(null); this.wheel.close(); this.emote = null; }
+  /** End whatever a landmark is doing with the player, and questions, wheel and gesture with it. */
+  leaveAct() { const a = this.act; this.act = null; a?.cancel?.(); this.answer(null); this.wheel.close(); this.emote = null; }
 
   /** Ask the player to pick an answer. Gives its index, or null when they walk away. */
   ask(who: string, line: string, options: string[], leave = 'Never mind'): Promise<number | null> {
@@ -467,13 +489,17 @@ export class Game {
     this.stage.conditions = conditions(worldTime(new Date(), this.settings), this.live.age < 180 ? d.weather : null, d.waves, this.settings);
   }
 
+  /** Another hour or weather from the next frame on: a change of the settings. */
+  outdoors(o: Partial<Pick<Settings, 'time' | 'weather'>>) { Object.assign(this.settings, o); saveSettings(this.settings); this.clock = 0; }
+  /** Weather that `later` (news.ts) has set, and what was set before, for N. */
+  lent: { now: Settings['weather']; was: Settings['weather'] } | null = null;
+
   /** Quick switch between the real time and midday. */
   daylight() {
-    const s = this.settings;
-    s.time = s.time === 'live' ? 'noon' : 'live';
-    saveSettings(s);
-    this.clock = 0;
-    this.hud.say(s.time === 'live' ? 'Back to Chicago time' : this.hud.how('Daylight on. N goes back to Chicago time.', 'Daylight on'));
+    const { settings: s, hud } = this, live = s.time === 'live', lent = s.weather === this.lent?.now ? this.lent : null;
+    this.lent = null;
+    this.outdoors({ time: live && !lent ? 'noon' : 'live', ...(lent ? { weather: lent.was } : {}) });
+    hud.say(s.time !== 'live' ? hud.how('Daylight on. N goes back to Chicago time.', 'Daylight on') : live ? 'Back to the weather of before' : 'Back to Chicago time');
   }
 
   /** Count distance by way of travel, with a little XP for it. */
@@ -567,8 +593,10 @@ export class Game {
 
   private view(dt: number, zoom: boolean) {
     if (this.studio !== null) { this.portrait(); return; }
+    const near = this.closer;
+    near.k = 0;
     const seen = this.act?.view?.(dt, this.stage.camera);
-    if (seen) { this.hud.dot(false); this.avatar.ghost(seen === 'own' ? 'own' : 'none'); return; }
+    if (seen) { if (near.k || this.leant) this.lean(dt); this.hud.dot(false); this.avatar.ghost(seen === 'own' ? 'own' : 'none'); return; }
     const { player: P, garage: G, rig, stage } = this, v = G.riding ? G.current! : null, pack = v?.def.kind === 'pack', first = this.first;
     if (v && !pack && v.def.kind !== 'air' && this.still > 1.3 && Math.abs(v.speed) > 2) {
       // Ease the view back behind the vehicle once the mouse has rested.
@@ -578,7 +606,7 @@ export class Game {
       P.yaw += d * k; P.pitch += ((first ? -0.05 : -0.17) - P.pitch) * k * 0.6;
     }
     const fast = Math.min(1, Math.hypot(P.vx, P.vz) / 45) * (v ? 14 : 4), want = zoom ? 24 - this.settings.fov : fast;
-    if (Math.abs(stage.zoom - want) > 0.05) { stage.zoom += (want - stage.zoom) * (1 - Math.exp(-9 * dt)); stage.lens(); }
+    if (first && near.k && !zoom) this.lean(dt); else if (this.leant = false, Math.abs(stage.zoom - want) > 0.05) { stage.zoom += (want - stage.zoom) * (1 - Math.exp(-9 * dt)); stage.lens(); }
     this.avatar.ghost(first ? (v && !pack || this.own ? 'own' : 'all') : rig.dist && rig.dist < 0.9 ? 'all' : 'none');
     this.hud.dot(first || (pack && !v!.grounded) || zoom);
     if (first) {
@@ -600,6 +628,15 @@ export class Game {
       }
     } else if (v && !pack) rig.third(dt, v.x, v.y + v.def.cam[1], v.z, P.yaw, P.pitch, v.def.cam[0]);
     else rig.third(dt, P.x, P.eyeY - EYE + 1.55, P.z, P.yaw, P.pitch, pack ? 4.8 : 3.4, 0.32);
+  }
+
+  /** Bring the lens to where `closer` wants it, or back. */
+  private lean(dt: number) {
+    const { stage: S, closer: c, settings: { fov } } = this, wide = (S.camera.fov * fov) / (fov + S.zoom), want = c.k ? fov * (Math.min(1, c.fov / wide) - 1) * c.k : 0;
+    S.zoom += (want - S.zoom) * (1 - Math.exp(-5 * dt));
+    if (Math.abs(S.zoom - want) < 0.02) S.zoom = want;
+    this.leant = S.zoom !== 0;
+    S.lens();
   }
 
   /** Part of the screen the Look tab leaves free: x, y, width, height. */

@@ -499,6 +499,25 @@ export class World {
     return hit;
   }
 
+  /** Is a wall, a roof, a bridge or the ground between two points? Buildings are cut exactly; ground and decks are looked at every two metres or so.
+   *  The ground does not count for whoever is below it. */
+  hidden(ax: number, ay: number, az: number, bx: number, by: number, bz: number): boolean {
+    if (this.collision.between(ax, ay, az, bx, by, bz)) return true;
+    const dx = bx - ax, dy = by - ay, dz = bz - az, n = Math.min(60, Math.ceil(Math.hypot(dx, dy, dz) / 2)), h = Math.abs(dy / n) / 2, S = this.slit, land = ay > this.soil(ax, az);
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n, x = ax + dx * t, z = az + dz * t, y = ay + dy * t;
+      if (land && this.soil(x, z) > y + 0.15) return true;
+      S.lo = y - h; S.hi = y + h; S.hit = false;
+      this.decks(x, z, this.slits);
+      if (S.hit) return true;
+    }
+    return false;
+  }
+  private slit = { lo: 0, hi: 0, hit: false };
+  private slits = (y: number, th: number) => { const S = this.slit; if (y > S.lo && y - th < S.hi) S.hit = true; };
+  /** Height of the terrain alone. */
+  private soil(x: number, z: number) { const c = this.chunkAt(x, z); return c ? c.H.at(x - c.x0, z - c.z0) : this.roughHeight(x, z); }
+
   inPlay(x: number, z: number) { return inRing(this.play, x, z); }
 
   /** Nearest point inside the playable area. */
