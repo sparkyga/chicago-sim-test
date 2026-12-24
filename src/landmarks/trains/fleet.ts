@@ -23,6 +23,8 @@ export interface Train {
   late: number; rate: number;
   /** Metres from the camera to the closest car, seen from above. */
   near: number;
+  /** The car without walls, which flatcar.ts draws, or -1. */
+  flat: number;
 }
 
 /** What one instanced mesh needs besides its matrices. */
@@ -61,6 +63,9 @@ class Shade {
   }
   end() { const a = this.mesh.instanceMatrix; this.mesh.count = this.n; this.mesh.visible = this.n > 0; if (!this.n) return; a.clearUpdateRanges(); a.addUpdateRange(0, this.n * 16); a.needsUpdate = true; }
 }
+
+/** Cars nobody sits in and whose doors stay shut: the two beside a flatcar. */
+export const shut = (tr: Train, i: number) => tr.flat >= 0 && Math.abs(i - tr.flat) === 1;
 
 /** Small steady roll of a car at speed. */
 export const sway = (tr: Train, i: number, clock: number) => (0.0065 * Math.sin(clock * 2.3 + i * 1.9 + tr.run) + 0.003 * Math.sin(clock * 5.1 + i * 3.1)) * Math.min(1, tr.v / 11);
@@ -124,8 +129,9 @@ export class Fleet {
         l.at(s, P);
         if (Math.hypot(P.x - cam.x, P.z - cam.z) > FAR) { known.delete(key); continue; }
         let tr = known.get(key);
-        if (!tr) { tr = { key, line: l, run, cars: this.consist(l), t, s, v: 0, halt: -1, open: 0, side: 1, late: 0, rate: 1, near: 1e9 }; known.set(key, tr); }
+        if (!tr) { tr = { key, line: l, run, cars: this.consist(l), t, s, v: 0, halt: -1, open: 0, side: 1, late: 0, rate: 1, near: 1e9, flat: -1 }; known.set(key, tr); }
         tr.t = t; tr.s = s; tr.v = Math.max(0, l.speed(t)) * (o?.rate ?? 1); tr.late = o?.late ?? 0; tr.rate = o?.rate ?? 1;
+        tr.flat = l.flat(run, t);
         tr.halt = l.stopAt(t); tr.open = tr.halt < 0 ? 0 : doorsAt(l.halts[tr.halt], t);
         if (tr.halt >= 0) tr.side = this.sideAt(l, tr.halt);
         list.push(tr);
@@ -145,6 +151,7 @@ export class Fleet {
       tr.line.car(s, Q);
       const d2 = Math.hypot(Q.x - cam.x, Q.z - cam.z), d = Math.hypot(d2, Q.y + 2 - cam.y), roll = sway(tr, i, this.clock);
       if (d2 < tr.near) tr.near = d2;
+      if (i === tr.flat) continue;
       if (d2 < SHADE && this.shade.n < MAX_SHADE) matrix(this.shade.mesh.instanceMatrix.array as Float32Array, this.shade.n++ * 16, Q, roll);
       this.ball.center.set(Q.x, Q.y + 2, Q.z);
       if (!this.view.intersectsSphere(this.ball)) continue;
@@ -152,8 +159,8 @@ export class Fleet {
       if (r.n >= r.max) continue;
       const k = r.n++;
       matrix(r.mesh.instanceMatrix.array as Float32Array, k * 16, Q, roll);
-      r.line.setXYZW(k, c.r, c.g, c.b, tr.line.index);
-      r.door.setXYZW(k, tr.side > 0 ? tr.open : 0, tr.side < 0 ? tr.open : 0, (i ? 0 : 1) + (i === tr.cars - 1 ? 2 : 0), (tr.run * 8 + i) % 97);
+      r.line.setXYZW(k, c.r, c.g, c.b, tr.flat < 0 ? tr.line.index : 7);
+      r.door.setXYZW(k, tr.side > 0 && !shut(tr, i) ? tr.open : 0, tr.side < 0 && !shut(tr, i) ? tr.open : 0, (i ? 0 : 1) + (i === tr.cars - 1 ? 2 : 0), shut(tr, i) ? -1 - i : (tr.run * 8 + i) % 97);
       if (close) for (const f of this.onCar) f(tr, i, Q, d);
     }
   }
