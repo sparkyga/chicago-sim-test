@@ -1,5 +1,336 @@
+import { M } from '../../game/art';
 import type { Game } from '../../game/game';
+import type { Shape } from '../../world/build/shape';
+import { dentils } from '../exteriors/facades';
+import { cornice, glaze, shellTop, win } from '../exteriors/facade';
+import { box, quarter, SERIF, write, type Draw, type Kit, type Place } from '../exteriors/kit';
+import { arc, fan, knob, run, strip, type ZY } from '../exteriors/masonry';
+import type { XZ } from '../exteriors/roofs';
 
-/** Main streets south of Fullerton Avenue: the rows of shops: what is added by hand, see world/book/streetssouth.ts for the walls themselves. */
-export function streetssouth(_g: Game) {
+/** Main streets south of Fullerton Avenue: bays, gables and terra cotta on the rows of shops, after the pictures in the city's landmark reports. The walls themselves are in
+ *  world/book/streetssouth.ts. Frame of a front: +x out of the wall, y from the sidewalk, the reader's right is -z. */
+const CUT = M.CONCRETE, B = M.BRICK, GLASS = 0x2d373e, IRON = 0x2a2c2d;
+const TERRA = 0xe6dfcf;
+
+/** A front between two corners of the map. `top` is the height above the lake at which its walls end; the last number is how high that is over the sidewalk. */
+const front = (k: Kit, w: [number, number, number, number], top: number): [Place, Shape, number, number] => { const p = k.wall(...w); return [p, p.draw, Math.hypot(w[2] - w[0], w[3] - w[1]), top + 0.55 - p.y]; };
+/** Upright piece of wall in front of the old one, from z0 to z1 and y0 to y1. */
+const slab = (D: Shape, z0: number, z1: number, y0: number, y1: number, d: number, color: number, code: number = CUT) => D.box(d / 2, (y0 + y1) / 2, (z0 + z1) / 2, d, y1 - y0, Math.abs(z1 - z0), color, code, 'k');
+/** Parapet whose top follows a line of [z, y] points from the reader's right to the left, with a coping. */
+function crown(D: Shape, x0: number, x1: number, y0: number, pts: ZY[], color: number, code: number = CUT, cap = color) {
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const [a, b] = [pts[i], pts[i + 1]]; if (b[0] - a[0] < 0.001) continue;
+    D.quad([x1, y0, b[0]], [x1, y0, a[0]], [x1, a[1], a[0]], [x1, b[1], b[0]], color, code); D.quad([x0, y0, a[0]], [x0, y0, b[0]], [x0, b[1], b[0]], [x0, a[1], a[0]], color, code);
+  }
+  const [r, l] = [pts[0], pts[pts.length - 1]]; D.quad([x1, y0, r[0]], [x0, y0, r[0]], [x0, r[1], r[0]], [x1, r[1], r[0]], color, code); D.quad([x0, y0, l[0]], [x1, y0, l[0]], [x1, l[1], l[0]], [x0, l[1], l[0]], color, code);
+  run(D, x0 - 0.05, pts.map(([z, y]): ZY => [z, y + 0.1]), 0.18, x1 - x0 + 0.17, cap);
+}
+/** Points of a low arch from z0 to z1 that rises from y to y + h. */
+const bow = (z0: number, z1: number, y: number, h: number, n = 10): ZY[] => Array.from({ length: n + 1 }, (_, i) => { const f = (i / n) * 2 - 1; return [z0 + ((z1 - z0) * i) / n, y + h * (1 - f * f)]; });
+/** Gable of brick or stone on top of a front or before it, with a coping on both slopes. */
+function gable(D: Shape, z: number, w: number, y0: number, h: number, x0: number, x1: number, color: number, code: number, cap: number) {
+  D.tri([x1, y0, z + w / 2], [x1, y0, z - w / 2], [x1, y0 + h, z], color, code); D.tri([x0, y0, z - w / 2], [x0, y0, z + w / 2], [x0, y0 + h, z], color, code);
+  run(D, x0 - 0.05, [[z - w / 2 - 0.1, y0 - 0.02], [z, y0 + h + 0.14], [z + w / 2 + 0.1, y0 - 0.02]], 0.2, x1 - x0 + 0.17, cap);
+}
+/** Window under a flat arch: glass with bars, and a stone band around its head. */
+function low(D: Shape, x: number, z: number, w: number, y0: number, spring: number, rise: number, o: { trim: number; frame: number; cols?: number; band?: number }) {
+  const { trim, frame, cols = 3, band = 0.3 } = o, R = (w * w * 0.25 + rise * rise) / (2 * rise), c = spring + rise - R, a0 = Math.asin((spring - c) / R), n = 8;
+  fan(D, [[x + 0.02, y0, z + w / 2], [x + 0.02, y0, z - w / 2], ...Array.from({ length: n + 1 }, (_, i) => { const a = Math.PI - a0 - ((Math.PI - 2 * a0) * i) / n; return [x + 0.02, c + Math.sin(a) * R, z + Math.cos(a) * R]; })], GLASS, M.WINDOW);
+  arc(D, x, c, z, R, R + band, 0.14, trim, CUT, a0, Math.PI - a0, n);
+  for (let i = 0; i <= cols; i++) { const u = z - w / 2 + (w * i) / cols; strip(D, x + 0.05, u - 0.05, u + 0.05, y0, c + Math.sqrt(Math.max(0, R * R - (u - z) ** 2)), frame); }
+  strip(D, x + 0.055, z - w / 2, z + w / 2, spring - 0.32, spring - 0.22, frame); D.box(x + 0.09, y0 - 0.08, z, 0.18, 0.16, w + 0.3, trim, CUT, 'k');
+}
+
+interface Bay { body: number; trim: number; /** Foot and height of the windows on each floor. */ rows: [number, number][]; frame?: number; /** Round heads in the top row. */ round?: boolean; /** Colour of the panels between the floors. */ panel?: number; /** What closes it: nothing, or a roof that rises to a point by this much. */ up?: number; roof?: number; tail?: number; teeth?: boolean; panes?: number }
+/** A bay of pressed metal that hangs on a front, y0 to y1. `ring` holds its corners from the reader's left to the right, both ends at the wall. */
+function oriel(p: Place, ring: XZ[], y0: number, y1: number, o: Bay) {
+  const D = p.draw, { body, trim, rows, frame = trim, panel = body, tail = 0.7, panes = 1.25 } = o, zm = (ring[0][1] + ring[ring.length - 1][1]) / 2, xm = ring[0][0];
+  ring.slice(0, -1).forEach((q, i) => {
+    const r = ring[i + 1], l = Math.hypot(r[0] - q[0], r[1] - q[1]); if (l < 0.05) return;
+    p.frame((q[0] + r[0]) / 2, 0, (q[1] + r[1]) / 2, Math.atan2(-(r[0] - q[0]), -(r[1] - q[1])));
+    strip(D, 0, -l / 2, l / 2, y0, y1, body);
+    for (const [y, t, d] of [[y0 + 0.1, 0.24, 0.12], ...rows.flatMap(([a, b]) => [[a - 0.12, 0.14, 0.1], [a + b + 0.12, 0.14, 0.08]]), [y1 - 0.5, 0.12, 0.1], [y1 - 0.08, 0.2, 0.26]]) D.box(d / 2, y, 0, d, t, l + d * 0.5, trim, 0, 'k');
+    if (o.teeth !== false) dentils(D, 0.1, y1 - 0.27, -l / 2, l / 2, trim, 0.32, 0.16);
+    for (const e of [-1, 1]) D.box(0.03, (y0 + y1) / 2, e * (l / 2 - 0.05), 0.06, y1 - y0, 0.1, trim, 0, 'ktb');
+    const n = Math.max(1, Math.round((l - 0.3) / panes)), u = (l - 0.24) / n;
+    rows.forEach(([a, b], j) => {
+      if (l > 0.55) for (let c = 0; c < n; c++) {
+        const z = -l / 2 + 0.12 + u * (c + 0.5), w = Math.min(u - 0.16, 1.5); if (w < 0.24) continue;
+        const arch = !!o.round && j === rows.length - 1, r = w / 2, s = a + b - r;
+        if (arch) { fan(D, [[0.03, a, z + r], [0.03, a, z - r], ...Array.from({ length: 7 }, (_, i) => { const t = (1 - i / 6) * Math.PI; return [0.03, s + Math.sin(t) * r, z + Math.cos(t) * r]; })], GLASS, M.WINDOW); arc(D, 0, s, z, r, r + 0.09, 0.07, frame, 0, 0, Math.PI, 6); }
+        else strip(D, 0.03, z - r, z + r, a, a + b, GLASS, (c + j + i) % 3 ? M.GLASS : M.WINDOW);
+        const h = arch ? b - r : b; for (const e of [-1, 1]) strip(D, 0.06, z + e * r - 0.045, z + e * r + 0.045, a, a + h, frame); strip(D, 0.055, z - r, z + r, a + b * 0.5 - 0.03, a + b * 0.5 + 0.03, frame); if (!arch) strip(D, 0.06, z - r, z + r, a + b - 0.05, a + b + 0.03, frame);
+      }
+      const v = j + 1 < rows.length ? rows[j + 1][0] - 0.3 : 0, g = a + b + 0.3; if (v - g > 0.3 && l > 0.5) strip(D, 0.03, -l / 2 + 0.16, l / 2 - 0.16, g, v, panel);
+    });
+  });
+  p.frame();
+  // Foot: it draws in to the wall. Top: a lid or a pointed roof.
+  const low = (q: XZ, f: number): number[] => [xm + (q[0] - xm) * f, y0 - tail, zm + (q[1] - zm) * (0.35 + 0.65 * f)], at = (q: XZ, y: number, o2 = 0): number[] => [q[0] + (q[0] > xm + 0.05 ? o2 : 0), y, q[1] + Math.sign(q[1] - zm) * o2];
+  for (let i = 0; i + 1 < ring.length; i++) {
+    const a = ring[i], b = ring[i + 1]; D.quad(low(a, 0.15), low(b, 0.15), at(b, y0), at(a, y0), trim);
+    if (o.up) D.tri(at(a, y1, 0.22), at(b, y1, 0.22), [xm + 0.12, y1 + o.up, zm], o.roof ?? trim, M.GLOSS); else D.tri(at(a, y1, 0.2), at(b, y1, 0.2), [xm, y1 + 0.12, zm], o.roof ?? trim);
+  }
+  if (o.up) knob(D, xm + 0.12, y1 + o.up + 0.12, zm, 0.12, 0.24, trim);
+  p.block(ring, y0 - tail * 0.5, y1);
+}
+/** Corners of a bay: slanted, square or round, `w` wide and `d` deep around z. */
+const slant = (z: number, w: number, d: number, s = d * 0.85): XZ[] => [[0, z + w / 2], [d, z + w / 2 - s], [d, z - w / 2 + s], [0, z - w / 2]];
+const square = (z: number, w: number, d: number): XZ[] => [[0, z + w / 2], [d, z + w / 2], [d, z - w / 2], [0, z - w / 2]];
+
+/** Leaves, garlands and scrolls of terra cotta or pressed metal, painted flat: n of them side by side. */
+const garland = (n: number, bg: string, light: string, dark: string, frame = ''): Draw => (c, W, H) => {
+  box(c, 0, 0, W, H, bg); const u = W / n; c.lineCap = 'round';
+  for (let i = 0; i < n; i++) {
+    const x = u * (i + 0.5), y = H * 0.36, r = Math.min(u * 0.36, H * 1.1);
+    for (const [col, w, o] of [[dark, H * 0.16, H * 0.035], [light, H * 0.12, 0]] as [string, number, number][]) { c.strokeStyle = c.fillStyle = col; c.lineWidth = w; c.beginPath(); c.ellipse(x, y + o, r, H * 0.36, 0, 0.12 * Math.PI, 0.88 * Math.PI); c.stroke(); for (const s of [-1, 1]) { c.beginPath(); c.arc(x + s * r, y + o, H * 0.13, 0, 7); c.fill(); c.lineWidth = w * 0.45; c.beginPath(); c.moveTo(x + s * r, y + o); c.lineTo(x + s * r * 1.05, y + H * 0.45 + o); c.stroke(); c.lineWidth = w; } }
+    c.fillStyle = dark; for (let k = -2; k <= 2; k++) { c.beginPath(); c.arc(x + k * r * 0.33, y + H * (0.34 - k * k * 0.055), H * 0.035, 0, 7); c.fill(); }
+  }
+  if (frame) { c.strokeStyle = frame; c.lineWidth = Math.max(2, H * 0.05); c.strokeRect(c.lineWidth, c.lineWidth, W - c.lineWidth * 2, H - c.lineWidth * 2); }
+};
+/** Rows of little squares, circles or lozenges in a frame. */
+const fret = (n: number, m: number, bg: string, fg: string, kind: 'o' | 'x' = 'x'): Draw => (c, W, H) => {
+  box(c, 0, 0, W, H, bg); const u = W / n, v = H / m; c.fillStyle = fg;
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const x = u * (i + 0.5), y = v * (j + 0.5), r = Math.min(u, v) * 0.32; c.beginPath(); if (kind === 'o') c.arc(x, y, r, 0, 7); else { c.moveTo(x, y - r); c.lineTo(x + r, y); c.lineTo(x, y + r); c.lineTo(x - r, y); } c.fill(); }
+};
+const words = (t: string, fg: string, bg: string, o: { font?: string; weight?: number; pad?: number; stretch?: number } = {}): Draw => (c, W, H) => { box(c, 0, 0, W, H, bg); write(c, t, W / 2, H / 2, W * (1 - (o.pad ?? 0.05) * 2), H * 0.66, fg, { font: o.font ?? SERIF, weight: o.weight ?? 700, stretch: o.stretch }); };
+
+// ------------------------------------------------------------ North, Damen and Milwaukee ----
+/** North Avenue Baths, 1921: white terra cotta, five flat arches, fish and scrolls in green, the name in blue on the raised parapet. */
+function baths(k: Kit) {
+  const [p, D, w, H] = front(k, [-2404.07, 1068.64, -2420.47, 1069.05], 19.2), n = 5, m = 1.0, u = (w - m) / n, green = 0x5f8f78, E = H - 1.7;
+  slab(D, -w / 2, w / 2, 3.7, E, 0.16, TERRA); slab(D, -w / 2, w / 2, 0, 0.55, 0.2, 0x2f2f31, M.GLOSS);
+  for (let i = 0; i <= n; i++) {
+    const z = w / 2 - m / 2 - u * i, e = i % n ? 0.36 : 0.5; slab(D, z - e, z + e, 0.55, 3.8, 0.3, TERRA); slab(D, z - e, z + e, 3.8, E, 0.24, TERRA);
+    p.board(0.4, 2.3, (c, W, Y) => { box(c, 0, 0, W, Y, '#e6dfcf'); c.strokeStyle = c.fillStyle = '#5f8f78'; c.lineWidth = W * 0.06; for (const s of [1, -1]) { c.beginPath(); c.moveTo(W / 2, Y / 2 + s * Y * 0.2); c.lineTo(W / 2, Y / 2 + s * Y * 0.47); c.stroke(); for (let j = 0; j < 4; j++) { c.beginPath(); c.arc(W / 2, Y / 2 + s * Y * (0.25 + j * 0.06), W * (0.2 - j * 0.035), s > 0 ? 0 : Math.PI, s > 0 ? Math.PI : 0); c.stroke(); } } c.fillStyle = '#d3cab4'; c.beginPath(); c.ellipse(W / 2, Y / 2, W * 0.42, Y * 0.16, 0, 0, 7); c.fill(); c.fillStyle = '#efe9da'; c.beginPath(); c.ellipse(W / 2, Y / 2, W * 0.33, Y * 0.13, 0, 0, 7); c.fill(); write(c, 'B', W / 2, Y / 2, W * 0.4, Y * 0.15, '#2f4a8c', { font: SERIF }); }, 0.27, 6.5, z, { key: 'pier' });
+    for (const s of [1, -1]) strip(D, 0.31, z + s * (e - 0.08) - 0.03, z + s * (e - 0.08) + 0.03, 0.7, 3.6, 0xb9ae98);
+    D.box(0.2, E - 0.3, z, 0.4, 0.5, 0.5, 0xd5ccb8, CUT, 'k'); knob(D, 0.36, E - 0.1, z, 0.2, 0.2, green);
+  }
+  for (let i = 0; i < n; i++) {
+    const z = w / 2 - m / 2 - u * (i + 0.5), v = u - 0.74; // ground floor, flat arch, a fish on the keystone, a pair of windows
+    glaze(D, 0.05, 0.55, 3.55, z - v / 2, z + v / 2, i === 2 ? 2 : 3, 2, { glass: 0x39444a, bar: 0x2c3a33, seed: i + 3 }); D.box(0.12, 3.62, z, 0.2, 0.2, v, 0xd5ccb8, CUT, 'k');
+    p.board(v, 0.5, garland(2, '#e2dac8', '#f1ecdf', '#8fa892'), 0.19, 4.35, z, { key: 'swag' });
+    low(D, 0.16, z, v, 4.95, 7.45, 0.6, { trim: 0xd5ccb8, frame: 0x2f4a40, cols: 3 });
+    for (const s of [1, -1]) D.tube([[0.3, 8.5, z + s * 0.06], [0.34, 8.44, z + s * 0.32], [0.32, 8.62, z + s * 0.5], [0.3, 8.82, z + s * 0.36]], [0.07, 0.085, 0.06, 0.02], 5, 0x7f9685, 0); knob(D, 0.32, 8.78, z, 0.1, 0.24, 0xe9d9a8);
+    for (const s of [1, -1]) win(D, 0.17, 9.25, z + (s * v) / 4, v / 2 - 0.12, 1.75, { trim: 0xd5ccb8, frame: 0x26302c, cols: 1, rows: 2, lit: (i + s) % 3 === 0 });
+  }
+  cornice(D, 0.16, E - 0.1, 0, w, 0.5, 0.5, 0xddd4c1, { step: 0.5, code: CUT });
+  const t = H - 0.35, c0 = 4.3; crown(D, -0.25, 0.2, E + 0.3, [[-w / 2, t], [-c0 - 0.02, t], ...bow(-c0, c0, t + 0.35, 1.25, 12), [c0 + 0.02, t], [w / 2, t]], TERRA, CUT, 0xd5ccb8);
+  for (const s of [1, -1]) D.box(0.02, t + 0.25, s * (w / 2 - 0.4), 0.6, 1.1, 0.7, TERRA, CUT, 'b');
+  p.board(8.2, 0.82, words('NORTH AVENUE BATHS', '#2f4a8c', '#e6dfcf'), 0.23, E + 0.98, 0); for (const [s, a] of [[1, 'TURKISH'], [-1, 'RUSSIAN']] as [number, string][]) p.board(2, 0.42, words(a, '#2f4a8c', '#e6dfcf'), 0.23, E + 0.94, s * 5.6);
+  for (const s of [1, -1]) D.tube(Array.from({ length: 10 }, (_, i) => [0.24, t + 0.62 + Math.sin(i * 0.9) * 0.16 - i * 0.03, s * (0.35 + i * 0.27)]), Array.from({ length: 10 }, (_, i) => 0.14 - i * 0.01), 5, s > 0 ? green : 0x7ba08a, 0);
+  D.ball(0.26, t + 0.75, 0, 0.14, 0.34, 0.3, 8, 0xd9b7a4, 0);
+}
+
+/** 1560: a white bay of pressed metal with round windows, and flowers on its crown. The map has the bay in the outline, so this goes around it. */
+function n1560(k: Kit) {
+  const p = k.wall(-2214.98, 1136.45, -2220.65, 1131.24), D = p.draw, H = 18.9 + 0.55 - p.y, L = (x: number, z: number): XZ => { const [u, , v] = p.local(x, 0, z); return [u, v]; };
+  const R = [L(-2217.24, 1134.12), L(-2217.6, 1132.33), L(-2219.12, 1131.25), L(-2220.65, 1131.24)], m = (R[0][1] + R[3][1]) / 2, ring = R.map(([x, z], i): XZ => [i % 3 ? x + 0.12 : x - 0.05, z + (z > m ? 0.1 : -0.02)]);
+  oriel(p, ring, 4.5, H + 0.35, { body: 0xddd8ca, trim: 0xf0ecdf, rows: [[5.2, 2.2], [8.55, 2.5]], round: true, frame: 0x8b8678, panel: 0xc9c3b2, up: 0.5, roof: 0xd4cebe });
+  for (const [x, z] of ring.slice(1, 3)) { D.cyl(x, z, H + 0.3, H + 1.0, 0.1, 0.06, 6, 0xe6e1d2); knob(D, x, H + 1.15, z, 0.16, 0.2, 0xe6e1d2); }
+}
+
+// ------------------------------------------------------------ 1500 block of Milwaukee ----
+/** Peoples Gas Light & Coke Company, 1924: the look of a bank, columns before dark glass, a shell on the roof. */
+function gas(k: Kit) {
+  const [p, D, w, H] = front(k, [-2122.45, 1215.68, -2133.81, 1205.96], 11.2), c = 0xd3c8b2, dark = 0x23352f, in_ = w / 2 - 1.7;
+  for (const s of [1, -1]) { slab(D, s * (w / 2 - 0.65) - 0.65, s * (w / 2 - 0.65) + 0.65, 0, H - 1.0, 0.45, c); D.box(0.26, H - 1.42, s * (w / 2 - 0.65), 0.56, 0.4, 1.4, 0xc4b89f, CUT, 'k'); D.box(0.26, 0.25, s * (w / 2 - 0.65), 0.56, 0.5, 1.4, 0xa89f8d, CUT, 'kb');
+    const z = s * (in_ - 0.1); D.cyl(0.36, z, 0.5, H - 1.75, 0.34, 0.29, 12, c, CUT, false); D.cyl(0.36, z, 0, 0.28, 0.46, 0.46, 12, 0xb8ad98, CUT); D.cyl(0.36, z, 0.28, 0.5, 0.42, 0.35, 12, c, CUT); D.box(0.36, H - 1.52, z, 0.76, 0.2, 0.86, c, CUT); for (const e of [1, -1]) D.tube([[0.72, H - 1.66, z + e * 0.4], [0.02, H - 1.66, z + e * 0.4]], [0.17, 0.17], 8, 0xc4b89f, CUT); }
+  const g = in_ - 0.5; slab(D, -in_ - 0.3, in_ + 0.3, H - 1.42, H - 0.95, 0.3, 0xc4b89f); slab(D, -g, g, H - 2.2, H - 1.42, 0.14, c); p.board(2 * g - 0.4, 0.55, words('THE PEOPLES GAS LIGHT & COKE COMPANY', '#7d725e', '#d3c8b2', { weight: 400 }), 0.16, H - 1.8, 0);
+  glaze(D, 0.08, 0.55, H - 2.2, -g, g, 8, 2, { glass: 0x3b474b, bar: dark, seed: 4, wide: 0.14 }); slab(D, -g, g, 0, 0.55, 0.16, dark, M.GLOSS); slab(D, -g, g, 2.35, 2.75, 0.14, dark, M.GLOSS); for (const e of [-0.9, 0, 0.9]) slab(D, e - 0.06, e + 0.06, 0, 2.4, 0.18, dark, M.GLOSS);
+  dentils(D, 0.5, H - 0.72, -w / 2, w / 2, 0xd8ceb9, 0.36, 0.2); cornice(D, 0.1, H - 0.95, 0, w - 0.5, 0.75, 0.7, c, { code: CUT, ends: 0.2 }); D.box(0, H - 0.05, 0, 0.5, 0.42, w, c, CUT, 'b');
+  shellTop(D, -0.1, H + 0.2, 0, 0.85, 0.4, 0xd8ceb9, 0xb8ab92, c, 10, 1.25); for (const s of [1, -1]) { D.box(0.05, H + 0.3, s * 1.5, 0.4, 0.3, 1.4, c, CUT, 'b'); D.tube(Array.from({ length: 9 }, (_, i) => { const a = i * 0.7, r = 0.34 * (1 - i / 11); return [0.12, H + 0.72 + Math.sin(a) * r, s * (2.2 + Math.cos(a) * r)]; }), Array(9).fill(0.09), 5, c, CUT); }
+}
+/** 1524: three floors of a green metal bay beside the gas company. */
+function n1524(k: Kit) {
+  const [p, , w, H] = front(k, [-2134.11, 1205.96, -2139.35, 1201.46], 21.4);
+  oriel(p, slant(w / 2 - 1.75, 3.2, 1.05), 4.9, H - 1.4, { body: 0x6f9f86, trim: 0x8fbca2, rows: [[5.7, 1.9], [8.9, 1.9], [12, 1.8]], panel: 0x557f6b, frame: 0x4a6c5c });
+}
+/** 1540, from 1877: a cast iron storefront, the year in stone, an oval in the parapet. */
+function n1540(k: Kit) {
+  const [p, D, w, H] = front(k, [-2168.62, 1176.42, -2174.23, 1171.65], 21.8), red = 0x74332c, iron = 0x6b2d28, t = 0xcbbd9e;
+  crown(D, -0.3, 0.08, H - 0.6, [[-1.7, H + 0.75], [1.7, H + 0.75]], red, B, t); for (const e of [-1, 1]) { D.box(0, H + 0.35, e * (w / 2 - 0.4), 0.5, 0.9, 0.8, red, B, 'b'); D.box(0, H + 0.85, e * (w / 2 - 0.4), 0.6, 0.14, 0.92, t, CUT); }
+  D.tube([[0.04, H + 0.1, 0], [0.18, H + 0.1, 0]], [[0.32, 0.45], [0.26, 0.38]], 12, t, CUT); p.board(1.15, 0.42, words('1877', '#6b5c42', '#cbbd9e'), 0.13, 8.06, 0);
+  D.box(0.16, 3.95, 0, 0.32, 0.5, w, iron, 0, 'k'); D.box(0.26, 4.3, 0, 0.5, 0.16, w + 0.1, iron, 0, 'k'); dentils(D, 0.3, 3.95, -w / 2, w / 2, 0x82403a, 0.45, 0.14);
+  for (const z of [-w / 2 + 0.2, -1.25, 1.25, w / 2 - 0.2]) { D.cyl(0.2, z, 0.35, 3.3, 0.13, 0.11, 8, iron, M.GLOSS, false); D.box(0.2, 0.18, z, 0.36, 0.36, 0.36, iron, 0, 'kb'); D.tube([[0.2, 3.3, z], [0.2, 3.5, z], [0.2, 3.7, z]], [0.12, 0.2, 0.26], 8, 0x82403a, 0); }
+}
+/** The Bell of 1912, a movie house of one floor: cream and blue, two round doorways, a cartouche. */
+function bell(k: Kit) {
+  const [p, D, w, H] = front(k, [-2158.43, 1158.67, -2146.77, 1168.52], 12.8), c = 0xe6dcc6, blue = 0x86aec4, g = 3.9;
+  slab(D, -w / 2, w / 2, 4.35, H, 0.14, c); for (const s of [1, -1]) { slab(D, s * g, s * (w / 2), 0, 4.4, 0.14, c); slab(D, s * (g + 0.12), s * (g + 0.75), 0.6, 4.9, 0.2, blue); slab(D, s * (w / 2 - 0.75), s * (w / 2 - 0.15), 0.6, 4.9, 0.2, blue); slab(D, s * g, s * (w / 2), 0, 0.6, 0.24, 0x5d7f96);
+    const z = s * (g + 1.85), r = 0.82; D.quad([0.17, 0.05, z + r], [0.17, 0.05, z - r], [0.17, 2.7, z - r], [0.17, 2.7, z + r], GLASS, M.WINDOW); arc(D, 0.15, 2.7, z, 0, r, 0.02, GLASS, M.WINDOW, 0, Math.PI, 10); arc(D, 0.12, 2.7, z, r, r + 0.24, 0.16, 0xd2c5a8, CUT, 0, Math.PI, 12); for (const e of [1, -1]) D.box(0.2, 1.35, z + e * (r + 0.12), 0.16, 2.7, 0.24, 0xd2c5a8, CUT, 'kb'); strip(D, 0.2, z - 0.05, z + 0.05, 0.05, 2.7, 0x2b3a34); strip(D, 0.2, z - r, z + r, 2.6, 2.75, 0x2b3a34); D.tube([[0.16, 3.62, z], [0.32, 3.72, z]], [0.2, 0.12], 6, 0xd2c5a8, CUT); }
+  glaze(D, 0.05, 0.5, 4.35, -g, g, 8, 3, { glass: 0x35403f, bar: 0x2f4238, seed: 9, wide: 0.12 }); slab(D, -g, g, 0, 0.5, 0.12, 0x2f4238); slab(D, -g, g, 4.25, 4.55, 0.24, 0xd2c5a8);
+  for (const z of [-5.6, -2.6, 2.6, 5.6]) { D.tube([[0.14, 5.35, z], [0.22, 5.35, z]], [0.34, 0.3], 14, 0xcdb27a, CUT); D.ball(0.22, 5.35, z, 0.08, 0.17, 0.17, 8, 0x8a7443, 0); } for (const z of [-4.1, 0, 4.1]) slab(D, z - 0.95, z + 0.95, 5.05, 5.65, 0.17, blue);
+  cornice(D, 0.14, H - 0.95, 0, w, 0.4, 0.4, 0xd2c5a8, { step: 0.55, code: CUT }); crown(D, -0.25, 0.16, H - 0.6, [[-w / 2, H - 0.1], [-2.3, H - 0.1], ...bow(-2.2, 2.2, H + 0.6, 0.35, 6), [2.3, H - 0.1], [w / 2, H - 0.1]], c, CUT, 0xd2c5a8); p.board(3.3, 0.5, words('BELL THEATER', '#5d6f7c', '#e6dcc6'), 0.19, H + 0.3, 0);
+}
+
+/** 1462: the whole front one square bay of grey pressed metal, full of garlands. */
+function n1462(k: Kit) {
+  const [p, D, w, H] = front(k, [-2037.54, 1288.72, -2042.68, 1283.96], 18.0), v = w - 1.5, c = 0xbdb6a8, l = 0xd4cdbe, T = H + 0.5;
+  oriel(p, square(0, v, 0.6), 4.55, T, { body: c, trim: l, rows: [[5.35, 2.1], [8.75, 2.1]], panes: 1.8, frame: 0x4b5a5e, panel: 0xaaa293, tail: 0.35 });
+  p.board(v - 0.5, 0.72, garland(3, '#aaa293', '#dcd5c6', '#6f695d', '#d4cdbe'), 0.66, 8.05, 0); p.board(v - 0.5, 0.95, fret(11, 2, '#bdb6a8', '#8b8475'), 0.66, T - 1.05, 0); p.board(v - 0.5, 0.34, garland(5, '#bdb6a8', '#dcd5c6', '#7a7467'), 0.67, 11.3, 0);
+  for (const e of [-1, 1]) knob(D, 0.5, T + 0.2, e * (v / 2 - 0.1), 0.16, 0.26, l);
+}
+/** Zuehlke's house, 1891: a rounded bay of red metal, which the map has in its outline. */
+function n1439(k: Kit) {
+  const p = k.wall(-1968.91, 1320.66, -1963.3, 1324.98), H = 21.5 + 0.55 - p.y, L = (x: number, z: number): XZ => { const [u, , v] = p.local(x, 0, z); return [u, v]; }, a = L(-1966.63, 1322.51), b = L(-1963.3, 1324.98), zm = (a[1] + b[1]) / 2, r = (a[1] - b[1]) / 2, d = 0.25 + Math.max(L(-1966.49, 1323.88)[0], L(-1964.68, 1325.27)[0]);
+  const ring: XZ[] = Array.from({ length: 6 }, (_, i) => { const t = (Math.PI * i) / 5; return [Math.sin(t) ** 0.6 * d, zm + Math.cos(t) * (r + 0.12)]; });
+  oriel(p, ring, 4.55, H - 0.05, { body: 0x8a4239, trim: 0x9c5247, rows: [[5.4, 2.0], [8.7, 2.0], [12.0, 1.9]], frame: 0x6b2f29, panel: 0x793730, roof: 0x6b2f29 });
+  const D = p.draw; run(D, d + 0.05, [[zm - 1.0, 7.75], [zm, 8.35], [zm + 1.0, 7.75]], 0.14, 0.12, 0x9c5247);
+}
+/** Niederman, furniture and carpets: a storefront of white terra cotta from 1922 under the brick of 1886. */
+function n1459(k: Kit) {
+  const [p, D, w] = front(k, [-2021.21, 1274.85, -2010.48, 1284.99], 20.8), y = 4.75, c = 0xe3dac6;
+  slab(D, -w / 2, w / 2, 3.55, y, 0.26, c); for (const s of [1, -1]) { slab(D, s * (w / 2 - 0.62), s * (w / 2), 0, 3.6, 0.26, c); p.board(0.4, 3.2, fret(1, 9, '#d6ccb4', '#9b8e72', 'o'), 0.28, 1.95, s * (w / 2 - 0.31), { key: 'rose' }); }
+  cornice(D, 0.26, y - 0.1, 0, w, 0.34, 0.34, 0xd2c8b0, { code: CUT, ends: 0.05 }); p.board(5.2, 0.72, words('NIEDERMAN', '#4f7396', '#e3dac6', { weight: 400 }), 0.28, 4.13, 0); for (const s of [1, -1]) p.board(3.4, 0.6, garland(2, '#e3dac6', '#cdbf9f', '#8f8265'), 0.28, 4.13, s * 4.6, { key: 'swag' });
+  strip(D, 0.03, -w / 2 + 0.6, w / 2 - 0.6, 2.85, 3.55, 0x2b2d2f, M.GLOSS);
+}
+/** 1463, from 1929: pale stone with waves and the sun cut into it. */
+function n1463(k: Kit) {
+  const [p, D, w, H] = front(k, [-2026.51, 1270.27, -2021.78, 1274.22], 13.2), c = 0xcfc9ba; slab(D, -w / 2, w / 2, 4.2, H - 0.2, 0.16, c); slab(D, -w / 2, -w / 2 + 0.5, 0, 4.2, 0.2, c); slab(D, w / 2 - 0.5, w / 2, 0, 4.2, 0.2, c);
+  glaze(D, 0.18, 4.95, 7.0, -1.35, 1.35, 3, 2, { glass: 0x3b474e, bar: 0x2b2d2f, seed: 2 });
+  for (const s of [1, -1]) p.board(1.25, 2.3, (a, W, Y) => { box(a, 0, 0, W, Y, '#c3bcab'); a.save(); if (s < 0) { a.translate(W, 0); a.scale(-1, 1); } a.strokeStyle = '#e4dfd2'; a.lineWidth = W * 0.035; for (let i = 0; i < 9; i++) { a.beginPath(); a.moveTo(W, 0); a.lineTo(W - W * 1.7 * Math.sin(i * 0.19), Y * 0.95 * Math.cos(i * 0.19)); a.stroke(); } a.fillStyle = '#e4dfd2'; a.beginPath(); a.arc(W, 0, W * 0.32, 0, 7); a.fill(); for (const [q, r, col] of [[0.98, 0.62, '#8e8778'], [1, 0.55, '#dcd6c8'], [1.02, 0.4, '#b4ad9c']] as [number, number, string][]) { a.fillStyle = col; a.beginPath(); a.arc(W * 0.35, Y * q, W * r, 0, 7); a.fill(); } a.lineWidth = W * 0.08; a.strokeStyle = '#8e8778'; for (const [u, v, r] of [[0.62, 0.42, 0.16], [0.4, 0.26, 0.12]]) { a.beginPath(); a.arc(W * u, Y * v, W * r, 0.4, 5.2); a.stroke(); } a.restore(); a.strokeStyle = '#8e8778'; a.lineWidth = 3; a.strokeRect(2, 2, W - 4, Y - 4); }, 0.18, 5.95, s * 2.2, { px: 90 });
+  crown(D, -0.3, 0.16, H - 0.5, [[-w / 2, H - 0.15], [-1.7, H - 0.15], [-1.69, H + 0.25], [-0.9, H + 0.25], [-0.89, H + 0.6], [0.89, H + 0.6], [0.9, H + 0.25], [1.69, H + 0.25], [1.7, H - 0.15], [w / 2, H - 0.15]], c); for (const z of [-0.45, 0, 0.45]) slab(D, z - 0.1, z + 0.1, H - 0.9, H + 0.4, 0.24, 0xddd7c9);
+}
+/** Fitzgerald's house by Frederick Schock, 1895: yellow brown brick, a row of wreaths, a dark green bay. */
+function n1467(k: Kit) {
+  const [p, D, w, H] = front(k, [-2032.94, 1265.89, -2027.34, 1270.67], 17.3), g = 0x2f4238, z = -w / 2 + 2.0;
+  oriel(p, slant(z, 3.3, 1.0), 4.7, H - 2.15, { body: g, trim: 0x3d5447, rows: [[5.4, 2.0], [8.5, 1.65]], frame: 0x24332b, panel: 0x3a5044, roof: 0x24332b });
+  p.board(w - 0.5, 0.62, (c, W, Y) => { box(c, 0, 0, W, Y, '#94714f'); c.strokeStyle = '#d9c39a'; c.lineWidth = Y * 0.12; for (let i = 0; i < 6; i++) { const x = (W * (i + 0.5)) / 6; c.beginPath(); c.arc(x, Y * 0.52, Y * 0.27, -1.1, Math.PI + 1.1); c.stroke(); } }, 0.06, H - 1.35, 0);
+  const u = w / 2 - 1.7; shellTop(D, 0.02, H - 2.85, u, 0.62, 0.2, 0xc09a6c, 0xa67f55, 0xb58f63, 8); D.box(0.12, H - 2.92, u, 0.24, 0.16, 1.7, 0xb58f63, CUT, 'k');
+}
+
+// ------------------------------------------------------------ 1200 and 1300 blocks ----
+/** 1391: four floors behind a flat bay of painted metal, beside a strip of brick. */
+function n1391(k: Kit) {
+  const [p, , w, H] = front(k, [-1848.72, 1422.69, -1843.43, 1427.14], 20.1);
+  oriel(p, square(w / 2 - 2.4, 4.5, 0.3), 4.35, H - 0.35, { body: 0xb08a82, trim: 0xc29b92, rows: [[5.0, 2.1], [8.3, 2.1], [11.6, 2.1]], panes: 1.05, frame: 0xb08d55, panel: 0xa37d76, tail: 0.1 });
+}
+/** Friend's house, 1894: rough limestone, a pointed gable over the left pair of windows. */
+function n1389(k: Kit) {
+  const [, D, w, H] = front(k, [-1842.88, 1427.95, -1837.44, 1432.56], 17.5), z = w / 2 - 1.95, c = 0xb0a897;
+  gable(D, z, 3.3, H - 0.1, 2.3, -0.35, 0.16, c, M.HEWN, 0xc2baa8); knob(D, -0.1, H + 2.6, z, 0.17, 0.3, 0xc2baa8); D.box(0.1, H - 0.35, 0, 0.2, 0.3, w, 0xc2baa8, CUT, 'k'); for (const e of [w / 2 - 0.3, z - 1.9, -w / 2 + 0.3]) { D.box(-0.05, H + 0.2, e, 0.55, 0.7, 0.55, c, M.HEWN, 'b'); D.box(-0.05, H + 0.6, e, 0.66, 0.12, 0.66, 0xc2baa8, CUT); }
+}
+/** 1360, on the corner of Wood Street: stone posts with balls on the corners of the cornice. */
+function n1360(k: Kit) {
+  const [, D, w, H] = front(k, [-1786.40, 1502.72, -1792.00, 1497.94], 17.2);
+  for (const [x, z] of [[0.05, w / 2 - 0.35], [0.05, -w / 2 + 0.35], [-22.6, w / 2 - 0.35]]) { D.box(x, H + 0.25, z, 0.75, 1.1, 0.75, 0xb9ac92, CUT, 'b'); D.box(x, H + 0.85, z, 0.95, 0.16, 0.95, 0xcabda2, CUT); D.tube([[x, H + 0.9, z], [x, H + 1.15, z], [x, H + 1.35, z], [x, H + 1.75, z]], [0.36, 0.2, 0.3, 0.02], 8, 0xcabda2, CUT); }
+  for (const s of [1, -1]) D.box(0.12, 2.0, s * (w / 2 - 0.2), 0.24, 4.0, 0.4, IRON, M.GLOSS, 'kb'); D.box(0.16, 3.95, 0, 0.32, 0.4, w, IRON, M.GLOSS, 'k');
+}
+/** C. Schroeder, 1885: the name in a half circle of red clay over the middle window. */
+function n1323(k: Kit) {
+  const [p, D, , H] = front(k, [-1691.74, 1556.97, -1686.44, 1561.58], 18.0), t = 0xcdbd9c, y = H - 0.95, r = 1.0;
+  D.box(0.06, H - 0.1, 0, 0.3, 2.3, 3.0, 0x8a5241, B, 'b'); crown(D, -0.2, 0.22, H + 1.0, [[-1.5, H + 1.15], [1.5, H + 1.15]], 0x8a5241, B, t); D.box(0.26, H + 0.5, 0, 0.16, 1.1, 0.9, t, CUT, 'k');
+  p.board(2 * r, r, (c, W, Y) => { box(c, 0, 0, W, Y, '#8a4433'); write(c, '1885', W / 2, Y * 0.36, W * 0.5, Y * 0.24, '#d9b48f', { font: SERIF }); write(c, 'C. SCHROEDER', W / 2, Y * 0.76, W * 0.86, Y * 0.24, '#d9b48f', { font: SERIF }); }, 0.24, y + r / 2, 0, { px: 110 });
+  arc(D, 0.2, y, 0, r, r + 0.36, 0.14, t, CUT, 0, Math.PI, 12); for (const s of [1, -1]) { D.box(0.24, y - 0.2, s * (r + 0.28), 0.22, 0.4, 0.75, t, CUT, 'k'); knob(D, 0.36, y - 0.42, s * (r + 0.45), 0.14, 0.16, 0x4a403a); for (const e of [0.12, 0.34, 0.56]) D.box(0.08, y - 1.6, s * (r + e - 0.02), 0.16, 2.5, 0.12, 0x7f4837, B, 'kb'); }
+}
+/** Rabinovitch & Ogus, milliners: glass across the whole front, green tiles around it, flowers on a bowed parapet. */
+function n1308(k: Kit) {
+  const [p, D, w, H] = front(k, [-1644.88, 1624.40, -1650.33, 1619.78], 20.1), g = 0x86a894, i = w / 2 - 0.95, E = H - 1.4;
+  slab(D, -w / 2, w / 2, 3.9, 4.75, 0.2, TERRA); slab(D, -w / 2, w / 2, 8.2, 8.75, 0.2, TERRA); slab(D, -w / 2, w / 2, 12.0, E, 0.2, TERRA); for (const s of [1, -1]) { slab(D, s * i, s * (w / 2), 0, E, 0.24, TERRA); for (const [a, b] of [[4.75, 8.2], [8.75, 12.0]]) slab(D, s * (i - 0.14), s * i, a, b, 0.18, g, M.GLOSS); p.board(0.4, 1.9, garland(1, '#dfe0cf', '#86a894', '#b06d63'), 0.26, E - 1.0, s * (w / 2 - 0.47), { key: 'drop' }); }
+  for (const [a, b] of [[4.75, 8.2], [8.75, 12.0]]) { glaze(D, 0.06, a + 0.12, b - 0.12, -i, i, 5, 3, { glass: 0x323c43, bar: IRON, seed: a }); for (const y of [a + 0.06, b - 0.06]) D.box(0.09, y, 0, 0.18, 0.14, 2 * i, g, M.GLOSS, 'k'); }
+  dentils(D, 0.24, E - 0.32, -w / 2, w / 2, 0xd5ccb8, 0.42, 0.24); D.box(0.2, E - 0.08, 0, 0.44, 0.22, w + 0.1, 0xd5ccb8, CUT, 'k'); crown(D, -0.25, 0.18, E, [[-w / 2, E + 0.75], [-w / 2 + 0.7, E + 0.75], ...bow(-w / 2 + 0.75, w / 2 - 0.75, E + 0.8, 1.0, 10), [w / 2 - 0.7, E + 0.75], [w / 2, E + 0.75]], TERRA, CUT, 0xd5ccb8);
+  p.board(3.6, 1.05, (c, W, Y) => { box(c, 0, 0, W, Y, '#e6dfcf'); for (let n = -7; n <= 7; n++) for (let j = 0; j < 3; j++) { const x = W / 2 + n * W * 0.062, y = Y * (0.86 - (1 - (n / 8) ** 2) * 0.24 * j); c.fillStyle = (n + j) % 3 ? '#86a894' : '#b5746a'; c.beginPath(); c.ellipse(x, y, W * 0.026, Y * 0.085, n * 0.2, 0, 7); c.fill(); } c.fillStyle = '#efe9da'; c.beginPath(); c.ellipse(W / 2, Y * 0.52, W * 0.1, Y * 0.36, 0, 0, 7); c.fill(); c.strokeStyle = '#b5746a'; c.lineWidth = 3; c.stroke(); write(c, 'R·O', W / 2, Y * 0.52, W * 0.14, Y * 0.3, '#5d7f6c', { font: SERIF }); }, 0.2, E + 0.75, 0);
+}
+
+// ------------------------------------------------------------ Division Street ----
+/** 1201 N Dearborn: two streets of pale terra cotta, green panels between the floors, a garland over every pier. */
+function dearborn(k: Kit) {
+  const c = 0xd6cdb9, l = 0xe2dac8, green = 0x4c5a4c, side = (w: [number, number, number, number], n: number) => {
+    const [p, D, L, H] = front(k, w, 16.2), u = L / n, T = H - 0.1;
+    slab(D, -L / 2, L / 2, 3.75, 4.35, 0.2, c); slab(D, -L / 2, L / 2, T - 1.75, T, 0.2, c);
+    for (let i = 0; i <= n; i++) { const z = L / 2 - u * i; slab(D, Math.max(-L / 2, z - 0.5), Math.min(L / 2, z + 0.5), i % n ? 3.75 : 0, T - 1.7, 0.26, c); if (i % n) { D.box(0.34, T - 1.25, z, 0.24, 0.9, 0.62, l, CUT, 'k'); knob(D, 0.46, T - 1.7, z, 0.24, 0.42, l, 6); } }
+    for (let i = 0; i < n; i++) { const z = L / 2 - u * (i + 0.5), h = u / 2 - 0.5;
+      for (const [a, b] of [[4.35, 6.25], [6.95, T - 1.75]]) { const m = 3; for (let j = 0; j < m; j++) { const v = z - h + ((2 * h) * (j + 0.5)) / m; win(D, 0.05, a + 0.08, v, (2 * h) / m - 0.16, b - a - 0.16, { frame: 0x272b2c, cols: 2, rows: 2, sill: false, lit: (i * 3 + j) % 5 === 0 }); } }
+      slab(D, z - h, z + h, 6.25, 6.95, 0.12, green, M.GLOSS); p.board(2 * h - 0.5, 0.55, fret(8, 1, '#4c5a4c', '#64745f'), 0.14, 6.6, z, { key: 'panel' }); slab(D, z - h + 0.25, z + h - 0.25, T - 1.35, T - 0.75, 0.24, l); }
+    cornice(D, 0.1, T - 0.35, 0, L, 0.5, 0.4, l, { code: CUT, ends: 0.15 }); for (let i = 0; i <= n * 3; i++) D.box(0.35, T + 0.16, L / 2 - (L * i) / (n * 3), 0.28, 0.26, 0.4, l, CUT, 'b');
+  };
+  side([1672.07, 1738.18, 1672.46, 1774.55], 6); side([1672.46, 1774.55, 1712.76, 1774.11], 7);
+}
+/** A round door on the reader's left and a round window beside it, with one ring of rough stone over both. */
+function doorways(D: Shape, w: number, c: number) {
+  const u = w / 4 - 0.05, r = u - 0.3; for (const s of [1, -1]) { arc(D, 0.03, 2.5, s * u, r, r + 0.34, 0.14, c, M.HEWN, 0, Math.PI, 10); arc(D, 0.03, 2.5, s * u, 0, r, 0.03, s > 0 ? 0x3a2c22 : GLASS, s > 0 ? 0 : M.WINDOW, 0, Math.PI, 8); strip(D, 0.06, s * u - r, s * u + r, s > 0 ? 0 : 1.1, 2.5, s > 0 ? 0x4a3527 : GLASS, s > 0 ? 0 : M.WINDOW); }
+  strip(D, 0.09, -u - 0.05, -u + 0.05, 1.1, 2.5 + r, 0x2b2f33); strip(D, 0.09, -u - r, -u + r, 2.45, 2.57, 0x2b2f33);
+}
+/** 47 to 51 E Division, row houses of the 1880s: a curved arch, a black bay under a gable with rays, one under a pointed roof. */
+function rowEast(k: Kit) {
+  const iron = 0x2b2f33, light = 0x3d4349, stone = 0xb09160;
+  {
+    const [p, D, w, H] = front(k, [1932.91, 1791.77, 1926.72, 1792.15], 16.9), z = -0.75; D.box(0.1, H - 2.0, 0, 0.2, 3.5, w, iron, M.SHINGLE, 'k'); win(D, 0.2, H - 3.2, w / 2 - 0.95, 0.85, 1.6, { trim: light, frame: light, cols: 1, head: 0.14 });
+    oriel(p, slant(z, 3.3, 1.05), 4.5, H - 0.4, { body: iron, trim: light, rows: [[5.3, 2.1], [8.7, 1.9]], frame: 0x4a5057, panel: 0x363c42 }); gable(D, z, 3.6, H - 0.35, 2.7, -0.1, 0.95, iron, 0, light);
+    for (let i = 1; i < 8; i++) { const a = (Math.PI * i) / 8; D.beam([1.0, H - 0.15, z], [1.0, H - 0.15 + Math.sin(a) * 1.45, z + Math.cos(a) * 1.05], 0.07, 0x565d64); } arc(D, 0.96, H - 0.15, z, 0, 0.36, 0.06, light, 0, 0, Math.PI, 8); knob(D, 0.4, H + 2.7, z, 0.12, 0.3, light);
+  }
+  {
+    const [p, D, w, H] = front(k, [1926.72, 1791.99, 1921.57, 1792.19], 16.9), z = -0.7;
+    oriel(p, slant(z, 3.1, 1.05), 4.5, H - 0.1, { body: iron, trim: light, rows: [[5.3, 2.1], [8.6, 1.9]], frame: 0x4a5057, panel: 0x363c42, up: 2.4, roof: 0x414b57 });
+    doorways(D, w, 0xa87058);
+  }
+  {
+    const [p, D, , H] = front(k, [1937.39, 1791.62, 1932.91, 1791.77], 16.9), z = 0, y = H - 1.75, r = 1.15;
+    D.box(0.08, H - 1.2, z, 0.16, 3.6, 3.2, stone, M.HEWN, 'k'); arc(D, 0.14, y, z, 0, r, 0.03, GLASS, M.WINDOW, 0, Math.PI, 10); strip(D, 0.17, -r, r, y - 1.0, y, GLASS, M.WINDOW); arc(D, 0.12, y, z, r, r + 0.34, 0.16, 0xc0a270, CUT, 0, Math.PI, 14); for (const e of [-r, -0.4, 0.4, r]) strip(D, 0.2, e - 0.05, e + 0.05, y - 1.0, y + Math.sqrt(Math.max(0, r * r - e * e)), iron); strip(D, 0.2, -r, r, y - 0.06, y + 0.06, iron);
+    D.tri([0.26, y + r + 0.18, 0.75], [0.26, y + r + 0.18, -0.75], [0.26, y + r + 1.35, 0], 0xc0a270, CUT); D.tri([-0.1, y + r + 0.18, -0.75], [-0.1, y + r + 0.18, 0.75], [-0.1, y + r + 1.35, 0], 0xc0a270, CUT); run(D, -0.12, [[-0.85, y + r + 0.1], [0, y + r + 1.42], [0.85, y + r + 0.1]], 0.16, 0.44, 0xc0a270, CUT); knob(D, 0.1, y + r + 1.6, 0, 0.13, 0.26, 0xc0a270);
+    oriel(p, slant(z, 2.9, 0.85), 4.5, y - 1.15, { body: iron, trim: light, rows: [[5.3, 1.9]], frame: 0x4a5057 }); doorways(D, 4.48, 0xc0a270);
+    for (let i = 0; i <= 12; i++) D.beam([0.82, y - 1.05, -1.0 + i / 6], [0.82, y - 0.35, -1.0 + i / 6], 0.035, iron); D.beam([0.82, y - 0.33, -1.05], [0.82, y - 0.33, 1.05], 0.06, iron);
+  }
+}
+
+/** 21 to 35 E Division, limestone row houses that mirror each other: arches, a gable, two round doorways, a gable, arches; then a bay of ochre brick. */
+function rowStone(k: Kit) {
+  const c = 0xb5ac9b, l = 0xc4bbaa, dark = 0x2b2f33, T = 18.4, stone = { body: c, trim: l, frame: 0x26282a, panel: c, teeth: false, tail: 0, roof: 0x34383b, panes: 1.3 };
+  for (const [w, s, g] of [[[1850.5, 1794.28, 1842.73, 1794.52], -1, 0], [[1881.6, 1793.61, 1874.75, 1793.7], 1, 0], [[1855.69, 1794.01, 1850.5, 1794.28], -1, 1], [[1874.75, 1793.7, 1868.36, 1793.79], 1, 1]] as [[number, number, number, number], number, number][]) {
+    const [p, D, W, H] = front(k, w, T), bw = Math.min(3.3, W - 2.2), z = s * (W / 2 - bw / 2 - 0.15), y1 = 8.35, round: XZ[] = Array.from({ length: 6 }, (_, i) => { const t = (Math.PI * i) / 5; return [Math.sin(t) ** 0.7 * 0.95, z + (Math.cos(t) * bw) / 2]; });
+    oriel(p, g ? round : slant(z, bw, 0.95), -0.3, y1, { ...stone, rows: [[1.7, 2.5], [5.4, 2.1]] });
+    const d = -s * (W / 2 - 0.95); D.box(0.35, 4.75, d, 0.7, 0.18, 1.8, l, CUT); for (const e of [-0.7, 0.7]) D.box(0.25, 4.45, d + e, 0.5, 0.45, 0.2, l, CUT, 'k'); for (let i = 0; i <= 6; i++) D.box(0.66, 5.1, d - 0.8 + i * 0.267, 0.07, 0.5, 0.07, l, 0); D.box(0.66, 5.4, d, 0.12, 0.1, 1.8, l, CUT); // stone balcony over the door
+    slab(D, -W / 2, W / 2, y1 + 0.2, H - (g ? 0.3 : 1.15), 0.1, c);
+    if (g) { gable(D, z * 0.55, W - 0.7, H - 0.7, 3.0, -0.4, 0.12, c, CUT, l); for (const e of [-0.62, 0.62]) win(D, 0.12, 9.4, z * 0.55 + e, 1.0, 1.8, { trim: l, frame: dark, cols: 1, head: 0.16 }); knob(D, -0.1, H + 2.6, z * 0.55, 0.14, 0.24, l); }
+    else { for (const e of [-1, 0, 1]) { const u = z * 0.45 + e * 1.5; arc(D, 0.1, 10.1, u, 0.45, 0.68, 0.12, l, CUT, 0, Math.PI, 8); arc(D, 0.1, 10.1, u, 0, 0.45, 0.02, GLASS, M.WINDOW, 0, Math.PI, 8); strip(D, 0.12, u - 0.45, u + 0.45, 8.9, 10.1, GLASS, M.WINDOW); strip(D, 0.14, u - 0.03, u + 0.03, 8.9, 10.5, dark); D.cyl(0.2, u + 0.75, 8.9, 10.05, 0.09, 0.08, 6, l, CUT); } }
+    for (let i = 0; i <= 14; i++) { const u = z - bw / 2 + 0.3 + ((bw - 0.6) * i) / 14; D.beam([0.82, y1 + 0.1, u], [0.82, y1 + 0.75, u], 0.03, dark); } D.beam([0.82, y1 + 0.75, z - bw / 2 + 0.25], [0.82, y1 + 0.75, z + bw / 2 - 0.25], 0.05, dark);
+  }
+  {
+    const [, D, W, H] = front(k, [1866.97, 1792.88, 1856.31, 1793.25], T); // the double house in the middle
+    slab(D, -2.7, 2.7, 0, 8.3, 0.12, c); for (const s of [1, -1]) { const z = s * 1.32; arc(D, 0.12, 2.75, z, 0.98, 1.3, 0.2, l, M.HEWN, 0, Math.PI, 12); arc(D, 0.12, 2.75, z, 0, 0.98, 0.02, 0x1e2022, 0, 0, Math.PI, 10); strip(D, 0.14, z - 0.98, z + 0.98, 0, 2.75, 0x1e2022); strip(D, 0.17, z - 0.5, z + 0.5, 0.9, 3.1, 0x4c3426); strip(D, 0.13, z - 1.15, z + 1.15, 5.3, 7.6, 0x1e2022); win(D, 0.14, 5.5, z, 0.9, 2.0, { frame: 0x34383b, cols: 1, trim: l, sill: false }); D.box(0.4, 5.1, z, 0.7, 0.16, 2.5, l, CUT); D.box(0.4, 0.45, z, 0.8, 0.9, 1.9, 0x9d9585, CUT, 'kb'); }
+    for (const z of [-2.55, 0, 2.55]) { D.cyl(0.42, z, 5.2, 7.2, 0.2, 0.17, 8, l, CUT); D.box(0.36, 7.4, z, 0.6, 0.4, 0.6, l, CUT); } D.box(0.28, 7.85, 0, 0.5, 0.5, 5.9, c, CUT, 'k'); D.box(0.16, H - 0.25, 0, 0.32, 0.4, W, l, CUT, 'k');
+  }
+  {
+    const [p, D, , H] = front(k, [1888.78, 1790.62, 1884.36, 1790.74], 17.8), L = (x: number, z: number): number[] => { const [u, , v] = p.local(x, 0, z); return [u + 0.15, H + 0.05, v]; }, q = [L(1889.0, 1790.4), L(1884.2, 1790.5), L(1881.2, 1793.5), L(1881.4, 1796), L(1889.0, 1796)], t = [-2.6, H + 2.5, -0.9];
+    q.forEach((a, n) => D.tri(a, q[(n + 1) % 5], t, 0x4d5660, M.SHINGLE)); knob(D, -2.6, H + 2.75, -0.9, 0.14, 0.36, 0x4d6a5c); for (const e of [-0.8, 0.8]) D.tube([[0.02, H - 0.95, e], [0.08, H - 0.95, e]], [[0.24, 0.36], [0.22, 0.34]], 12, 0x39434a, M.GLOSS);
+  }
+}
+
+// ------------------------------------------------------------ Lincoln Avenue and Clark Street ----
+/** 1853 N Lincoln: black metal bays on both long sides of the wedge. */
+function wedge(k: Kit) {
+  for (const [w, z] of [[[1161.21, 394.75, 1178.76, 411.2], -3.4], [[1189.89, 391.17, 1161.84, 391.87], 6.5]] as [[number, number, number, number], number][]) {
+    const [p, D, , H] = front(k, w, 22.6); oriel(p, slant(z, 3.4, 1.0), 5.2, H - 1.9, { body: 0x25282a, trim: 0x34383b, rows: [[6.0, 1.9], [9.6, 1.9]], frame: 0x454a4e, panel: 0x2f3336, roof: 0x25282a });
+    D.box(0.35, 2.1, z, 0.7, 0.25, 2.0, 0xd8ccb0, CUT, 'k'); for (const e of [-0.8, 0.8]) D.box(0.35, 1.0, z + e, 0.5, 2.1, 0.3, 0xd8ccb0, CUT, 'kb'); strip(D, 0.05, z - 0.62, z + 0.62, 0, 2.0, 0x33291f);
+  }
+}
+/** 2024 N Clark: red tiles between two curved parapets, a round door in the middle. */
+function studios(k: Kit) {
+  const [, D, w, H] = front(k, [1105.32, 103.22, 1095.13, 81.5], 21.2), c = 0xd5c9ae, tile = 0x96483a, g = [-4.6, 4.6], R = 1.75;
+  slab(D, -w / 2, w / 2, 3.55, 4.4, 0.18, c); for (const z of [-w / 2 + 0.5, -4.6 - R, -4.6 + R, 0, 4.6 - R, 4.6 + R, w / 2 - 0.5]) slab(D, z - 0.24, z + 0.24, 4.4, H - 0.2, 0.18, c);
+  for (const [a, b] of [[-w / 2 + 0.4, g[0] - R], [g[0] + R, g[1] - R], [g[1] + R, w / 2 - 0.4]]) { D.quad([0.35, H - 0.1, b], [0.35, H - 0.1, a], [-1.7, H + 2.1, a], [-1.7, H + 2.1, b], tile, M.TILE); D.quad([-1.7, H - 0.3, a], [-1.7, H - 0.3, b], [-1.7, H + 2.1, b], [-1.7, H + 2.1, a], 0x8a8072); D.box(0.2, H - 0.18, (a + b) / 2, 0.5, 0.2, b - a, c, CUT); }
+  for (const z of g) { crown(D, -1.7, 0.2, H - 0.4, [[z - R, H + 0.9], [z - R + 0.5, H + 0.95], [z - R + 0.52, H + 1.5], ...bow(z - R + 0.7, z + R - 0.7, H + 1.95, 0.65, 8), [z + R - 0.52, H + 1.5], [z + R - 0.5, H + 0.95], [z + R, H + 0.9]], c, CUT, 0xe0d6bf); for (const e of [-0.55, 0.55]) { arc(D, 0.06, H - 1.0, z + e, 0.4, 0.56, 0.1, 0xe0d6bf, CUT, 0, Math.PI, 8); arc(D, 0.06, H - 1.0, z + e, 0, 0.4, 0.02, GLASS, M.WINDOW, 0, Math.PI, 8); } D.box(0.24, H + 0.6, z, 0.12, 1.0, 0.7, 0xe0d6bf, CUT, 'k'); }
+  for (const s of [1, -1]) crown(D, -1.9, 0.2, H - 0.4, s > 0 ? [[w / 2 - 0.42, H + 2.35], [w / 2, H + 2.35]] : [[-w / 2, H + 2.35], [-w / 2 + 0.42, H + 2.35]], c);
+  arc(D, 0.1, 2.5, 0, 0.75, 1.15, 0.2, 0xe0d6bf, CUT, 0, Math.PI, 12); for (const s of [1, -1]) D.box(0.2, 1.25, s * 0.95, 0.2, 2.5, 0.4, 0xe0d6bf, CUT, 'kb'); arc(D, 0.08, 2.5, 0, 0, 0.75, 0.03, GLASS, M.WINDOW, 0, Math.PI, 8); strip(D, 0.12, -0.75, 0.75, 0, 2.5, 0x4a3527);
+}
+
+/** Fronts without a tree before them. */
+const OPEN = [[-2404.07, 1068.64, -2420.47, 1069.05], [-2214.98, 1136.45, -2220.65, 1131.24], [-2122.45, 1215.68, -2139.35, 1201.46], [-2168.62, 1176.42, -2174.23, 1171.65], [-2158.43, 1158.67, -2146.77, 1168.52], [-1996.82, 1323.64, -2002.73, 1318.56],
+  [-2037.54, 1288.72, -2042.68, 1283.96], [-2032.94, 1265.89, -2010.48, 1284.99], [-1968.91, 1320.66, -1963.3, 1324.98], [-1848.72, 1422.69, -1837.44, 1432.56], [-1691.74, 1556.97, -1686.44, 1561.58], [-1644.88, 1624.40, -1650.33, 1619.78], [1937.39, 1791.62, 1921.57, 1792.19], [1888.78, 1792, 1842.73, 1794.5]];
+
+/** Main streets south of Fullerton Avenue: what is added by hand, see world/book/streetssouth.ts for the walls themselves. */
+export function streetssouth(g: Game) {
+  // The map has a tree before every second house. The fronts one comes to see stay in sight.
+  for (const [ax, az, bx, bz] of OPEN) { const l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, q = (x: number, z: number, d: number, e: number): [number, number] => [x - uz * d + ux * e, z + ux * d + uz * e]; g.world.clearing([q(ax, az, 0.5, -2.5), q(bx, bz, 0.5, 2.5), q(bx, bz, 8, 2.5), q(ax, az, 8, -2.5)], { furniture: false, cars: false }); }
+  quarter(g, 'milwaukeeave', -1980, 1330, [
+    ['northbaths', -2412, 1068, 230, baths],
+    ['milwaukee1560', -2218, 1133, 200, n1560],
+    ['milwaukee1500', -2145, 1190, 230, gas, n1524, n1540, bell],
+    ['milwaukee1450', -2017, 1300, 230, n1462, n1459, n1463, n1467, n1439],
+    ['milwaukee1380', -1843, 1428, 200, n1391, n1389], ['milwaukee1360', -1790, 1500, 180, n1360],
+    ['milwaukee1310', -1668, 1590, 220, n1323, n1308],
+  ]);
+  quarter(g, 'divisioneast', 1800, 1780, [['dearborn1201', 1692, 1760, 220, dearborn], ['division49e', 1929, 1791, 190, rowEast], ['division29e', 1864, 1792, 200, rowStone]]);
+  quarter(g, 'lincolnclark', 1140, 250, [['lincoln1853', 1172, 396, 200, wedge], ['clark2024', 1098, 93, 200, studios]]);
 }
