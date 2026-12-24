@@ -10,7 +10,7 @@ type E = [number, number, number, number];
 
 interface Porch { w: number; d: number; z?: number; h?: number; at?: number; post: number; brick?: number; roof: number; trim: number; n?: number; step?: number; flat?: boolean; base?: number }
 /** Porch along a wall that faces +x: a floor at the height of the front door, posts or brick piers, a parapet or a rail, a lean-to roof, steps in front of the door. */
-function porch(p: Place, o: Porch) {
+export function porch(p: Place, o: Porch) {
   const { w, d, z = 0, h = 3.5, at = z, post, brick, roof, trim, n = 4, step = 2.6, flat, base = 0.9 } = o, D = p.draw, a = z - w / 2, b = z + w / 2, wall = brick ?? 0x6d675c;
   p.floor(0.02, a, d, b, base, brick ? 0xb8ae9a : 0x8a8478, brick ? CUT : WOOD, 0.16); D.box(d - 0.12, base / 2 - 0.35, z, 0.16, base + 0.5, w, wall, brick ? B : CUT, 'b'); for (const s of [a + 0.08, b - 0.08]) D.box(d / 2, base / 2 - 0.35, s, d, base + 0.5, 0.16, wall, brick ? B : CUT, 'b');
   for (let i = 0; i < n; i++) { const u = a + 0.3 + ((w - 0.6) * i) / (n - 1); if (Math.abs(u - at) < step / 2 - 0.1) continue; if (brick) { p.box(d - 0.35, (base + h) / 2, u, 0.62, h - base, 0.62, brick, B, 'b'); D.box(d - 0.35, h - 0.25, u, 0.78, 0.28, 0.78, trim, CUT); } else { D.cyl(d - 0.3, u, base, h, 0.17, 0.14, 9, post); D.box(d - 0.3, base + 0.12, u, 0.46, 0.24, 0.46, post); D.box(d - 0.3, h - 0.1, u, 0.46, 0.2, 0.46, post); p.post(d - 0.3, u, 0.2, base, h); } }
@@ -23,18 +23,18 @@ function porch(p: Place, o: Porch) {
   const y = h + 0.3, t = y + d * 0.38, x = d + 0.55; D.quad([x, y, b + 0.55], [x, y, a - 0.55], [0.02, t, a + 0.4], [0.02, t, b - 0.4], roof, SH); D.quad([x, y, a - 0.55], [0.02, y, a - 0.55], [0.02, t, a + 0.4], [0.02, t, a + 0.4], roof, SH); D.quad([0.02, y, b + 0.55], [x, y, b + 0.55], [0.02, t, b - 0.4], [0.02, t, b - 0.4], roof, SH); D.quad([0.02, y - 0.02, b + 0.55], [0.02, y - 0.02, a - 0.55], [x, y - 0.02, a - 0.55], [x, y - 0.02, b + 0.55], trim); D.box(x - 0.03, y, z, 0.08, 0.18, w + 1.1, trim); p.bump(0, d + 0.4, a, b, h, h + 0.5);
 }
 /** Hipped roof with wide eaves over the block behind a front `w` wide and `dep` deep, its eaves `over` metres out. */
-function hipped(p: Place, w: number, dep: number, y0: number, y1: number, over: number, color: number, trim: number) {
+export function hipped(p: Place, w: number, dep: number, y0: number, y1: number, over: number, color: number, trim: number) {
   const D = p.draw, along = dep >= w, half = Math.min(w, dep) / 2, run = Math.min(half, Math.max(w, dep) / 2 - 0.4);
   roofed(p, along ? [0, 0] : [-dep / 2, w / 2], along ? [-dep, 0] : [-dep / 2, -w / 2], half, y0, y1, color, SH, { hipA: run, hipB: run, over }); const e = y0 - (over * (y1 - y0)) / half;
   D.box(-dep / 2, e - 0.02, 0, dep + over * 2 - 0.05, 0.14, w + over * 2 - 0.05, trim); // the soffit, seen from below
 }
 /** Dormer that looks out along +x: its face at x, `w` wide, from y0 to y1, with a roof that runs back into the big one. */
-function dormer(D: Shape, x: number, z: number, w: number, y0: number, y1: number, back: number, o: { wall: number; code?: number; roof: number; trim: number; n?: number; hip?: boolean }) {
+export function dormer(D: Shape, x: number, z: number, w: number, y0: number, y1: number, back: number, o: { wall: number; code?: number; roof: number; trim: number; n?: number; hip?: boolean }) {
   D.box(x - back / 2, (y0 + y1) / 2, z, back, y1 - y0, w, o.wall, o.code ?? WOOD, 'b'); const n = o.n ?? 1, s = (w - 0.2) / n; for (let i = 0; i < n; i++) win(D, x, y0 + 0.35, z - w / 2 + 0.1 + s * (i + 0.5), s - 0.22, y1 - y0 - 0.6, { cols: 1, rows: 2, trim: o.trim, frame: o.trim, sill: false });
   if (o.hip) { const e = 0.35, h = y1 + 0.75; D.quad([x + e, y1, z + w / 2 + e], [x + e, y1, z - w / 2 - e], [x - back * 0.5, h, z - w * 0.1], [x - back * 0.5, h, z + w * 0.1], o.roof, SH); for (const q of [1, -1]) { const a = [x + e, y1, z + q * (w / 2 + e)], b = [x - back, y1, z + q * (w / 2 + e)], c = [x - back, h, z + q * w * 0.1], d = [x - back * 0.5, h, z + q * w * 0.1]; if (q > 0) D.quad(b, a, d, c, o.roof, SH); else D.quad(a, b, c, d, o.roof, SH); } D.box(x - back / 2 + 0.17, y1 - 0.03, z, back + 0.35, 0.1, w + 0.7, o.trim); }
   else pitched(D, [x + 0.25, z], [x - back, z], w / 2 + 0.25, y1, y1 + w * 0.42, o.roof, SH, { wall: o.wall, wallCode: o.code ?? WOOD, over: 0.12 });
 }
-const chimney = (p: Place, x: number, z: number, y0: number, y1: number, c: number, w = 0.9, d = 0.7) => { p.box(x, (y0 + y1) / 2, z, w, y1 - y0, d, c, B, 'b'); p.draw.box(x, y1 - 0.08, z, w + 0.2, 0.22, d + 0.2, 0xb5ab98, CUT); };
+export const chimney = (p: Place, x: number, z: number, y0: number, y1: number, c: number, w = 0.9, d = 0.7) => { p.box(x, (y0 + y1) / 2, z, w, y1 - y0, d, c, B, 'b'); p.draw.box(x, y1 - 0.08, z, w + 0.2, 0.22, d + 0.2, 0xb5ab98, CUT); };
 const wall = (k: Kit, e: E, y: number) => k.wall(...e, y);
 
 /** 538: yellow brick, a long hipped roof, a low wide dormer, a deep porch. */

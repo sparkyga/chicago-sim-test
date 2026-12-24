@@ -21,7 +21,7 @@ function arches(S: Shape, y: number, z: number, n: number, w: number, h: number,
 }
 
 /** Opening with a pointed head, a flat pane of any colour in a stone frame. */
-function ogive(S: Shape, x: number, y: number, z: number, w: number, h: number, trim: number, fill: number, code: number = M.GLASS) {
+export function ogive(S: Shape, x: number, y: number, z: number, w: number, h: number, trim: number, fill: number, code: number = M.GLASS) {
   const r = w / 2, t = 0.2, N = 5, foot = h - w * 0.866, arc = (e: number): XZ[] => Array.from({ length: N + 1 }, (_, i) => { const b = Math.acos(r / (w + e)) * (i / N); return [(w + e) * Math.cos(b) - r, foot + (w + e) * Math.sin(b)]; }), inn: XZ[] = [[r, 0], ...arc(0)], out: XZ[] = [[r + t, 0], ...arc(t)], P = (d: number, [s, v]: XZ, m: number) => [x + d, y + v, z + s * m];
   for (let i = 0; i <= N; i++) { S.quad(P(0.03, inn[i], 1), P(0.03, inn[i], -1), P(0.03, inn[i + 1], -1), P(0.03, inn[i + 1], 1), fill, code); for (const m of [1, -1]) { const a = P(0.14, out[i], m), b = P(0.14, inn[i], m), c = P(0.14, inn[i + 1], m), d = P(0.14, out[i + 1], m), e = P(0, out[i], m), f = P(0, out[i + 1], m); if (m > 0) { S.quad(a, b, c, d, trim, CUT); S.quad(e, a, d, f, trim, CUT); } else { S.quad(b, a, d, c, trim, CUT); S.quad(a, e, f, d, trim, CUT); } } }
 }
